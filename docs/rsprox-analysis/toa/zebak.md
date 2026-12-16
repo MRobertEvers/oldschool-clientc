@@ -4,7 +4,7 @@ Read from 8 kills: 14 (solo, Entry) and 1852 (2, 2, 2, 3, 6, 6, 6 raiders,
 Expert). Ticks are relative to entry (E) unless marked. Full inventory:
 [zebak.out](zebak.out). Common entry/leaving: [README](README.md).
 
-**Ours:** `minigame_toa/scripts/toa_zebak.rs2`, compared 2026-10-18 in [Ours vs recorded](#ours-vs-recorded) at the end.
+**Ours:** `minigame_toa/osrs243/toa_zebak.rs2`, compared 2026-10-18 in [Ours vs recorded](#ours-vs-recorded) at the end.
 
 ## Layout at entry (E+0)
 

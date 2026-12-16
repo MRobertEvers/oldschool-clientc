@@ -7,7 +7,7 @@ Apmeken." (crossing the entry barrier). Tiles are square-local, base
 (3776,5248). Full inventory of the first 8 visits:
 [apmeken.out](apmeken.out). Common entry/leaving: [README](README.md).
 
-**Ours:** `minigame_toa/scripts/toa_apmeken.rs2`, compared below.
+**Ours:** `minigame_toa/osrs243/toa_apmeken.rs2`, compared below.
 
 Room song: "Test of Companionship". At entry the raiders take supplies:
 potions from `toa_path_apmeken_potions` (19,37), (22,25), (42,39) ("You take

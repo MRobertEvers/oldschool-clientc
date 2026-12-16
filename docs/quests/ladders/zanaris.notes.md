@@ -1,6 +1,6 @@
 # zanaris (Lost City) -- notes (parity3d pass, LostCity checked leg by leg)
 
-Source: LostCity quest_zanaris. Content: OSRS-Content/osrs-content/server/scripts/osrs243/quests/quest_zanaris/scripts/leprechaun_tree.rs2.
+Source: LostCity quest_zanaris. Content: OSRS-Content/osrs-content/scripts/quests/quest_zanaris/osrs243/leprechaun_tree.rs2.
 Driven headless: scratch runs parity_zanaris (62 rows), parity_zanaris_z4 / _z (zombie drops), parity_zanaris_ent (Entrana ladder). Not committed tests.
 
 - Zanaris is map square m38_69 here. LostCity 225 used m50_149 with the same local coords, so a coord
@@ -15,7 +15,7 @@ Driven headless: scratch runs parity_zanaris (62 rows), parity_zanaris_z4 / _z (
   The player_teleport proc ends in if_close, so completion is a queue that runs after it.
 - Shed door from inside or unwielded: plain walk-through, stays in the swamp.
 - 239 splits LostCity's one zombie_entranan into five cache variants; all share one drop label
-  (drop_tables/scripts/zombie.rs2). Roll is 8/128 nothing; a single empty kill is not a bug, two in a
+  (drop_tables/osrs243/zombie.rs2). Roll is 8/128 nothing; a single empty kill is not a bug, two in a
   row on one variant is worth a re-run.
 - Entrana ladder at 2820,3374 needs cave_monk within 2 tiles; the choice sends you to 2822,9774.
 - The Zanaris exit ladder (zanarisladderout 2410 / 2 5488) is in no map of this cache, so it is

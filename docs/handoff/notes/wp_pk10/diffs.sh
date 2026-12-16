@@ -5,5 +5,5 @@ SHOW=50 python3 $S/measure.py . torirs torirs_extras | grep -E "^        " | whi
   echo "=== $n   $a  vs  $b"
   diff <(N=200 python3 $S/blocks.py . <(echo "$n $b") | tail -n +2 | grep -v '^    $') <(N=200 python3 $S/blocks.py . <(echo "$n $a") | tail -n +2 | grep -v '^    $') | head -12
 done
-grep -c . configs/torirs/enum.names configs/torirs_extras/enum.names; grep -c "^\[" configs/torirs/torirslive.enum configs/torirs_extras/summoning.enum server/scripts/torirs/halloween2026/halloween2026.varp
+grep -c . configs/torirs/enum.names configs/torirs_extras/enum.names; grep -c "^\[" configs/torirs/torirslive.enum configs/torirs_extras/summoning.enum scripts/seasonal/halloween2026/torirs/halloween2026.varp
 grep -n "generated" pack/torirs/dbrow.packsources | head -3

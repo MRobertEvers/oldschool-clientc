@@ -1,5 +1,5 @@
 -- Ranges that offered Cook and answered nothing before 2026-11-17 (no
--- category; OSRS-Content skill_cooking/configs/cooking_sources.loc): Port
+-- category; OSRS-Content skill_cooking/osrs243/cooking_sources.loc): Port
 -- Phasmatys's range (ahoy_range) and a Kourend clay oven (iznot_clay_range).
 local function cook_at(t, label, loc, tele)
     t.cheat("::clearinv")

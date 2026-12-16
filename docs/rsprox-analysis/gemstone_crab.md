@@ -1,6 +1,6 @@
 # Gemstone Crab (Tlati Rainforest world boss) from RSProx
 
-Content: `OSRS-Content/osrs-content/server/scripts/osrs243/areas/area_varlamore/` —
+Content: `OSRS-Content/osrs-content/scripts/areas/area_varlamore/osrs243/` —
 `scripts/gemstone_crab.rs2` (the world cycle, the crab, its strike, the burrow,
 the shell and its mining), `scripts/gemstone_crab_cave.rs2` (the three caves),
 `scripts/gemstone_crab_merald.rs2` (Ru Merald), `configs/gemstone_crab.{npc,varp,

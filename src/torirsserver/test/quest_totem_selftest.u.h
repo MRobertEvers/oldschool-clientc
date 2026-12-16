@@ -71,7 +71,7 @@ selftest_quest_totem(struct ToriRSServer* srv, struct ToriRSServerPlayer* player
             /*
              * C-side: the combination-lock door's real [if_button] dispatch.
              * The wheels are the lock's own varbits (totemquest_combodoor_code1..4,
-             * quest_totem/configs/totem_combodoor.varp), stepped by the real
+             * quest_totem/osrs243/totem_combodoor.varp), stepped by the real
              * arrow buttons -- never %if1..%if4, which carry the Slayer
              * assignment (seam21 tribal_totem_lock_clobbers_slayer). ::totemrun
              * leaves the lock open with every wheel at A.

@@ -221,7 +221,7 @@ def load(content):
                 "choices": len(enum_values(enums, p["param_1091"])) if "param_1091" in p else 0,
             })
 
-    # The tree's clientscripts: scripts/<rev>/ (first seen, name_ids.tree_asset_dir).
+    # The tree's clientscripts: clientscripts/<rev>/ (first seen, name_ids.tree_asset_dir).
     scripts = read_scripts(name_ids.tree_asset_dir(content, "scripts"))
     hubs = {}
     for name, body in scripts.items():

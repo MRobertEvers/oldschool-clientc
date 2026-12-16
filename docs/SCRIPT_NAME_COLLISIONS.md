@@ -24,7 +24,7 @@ just ran a script that was not its own. It is how these became dead content:
 | A Tail of Two Cats | Unferth's quest start; the fireplace chore | its own later stanzas |
 | Romeo & Juliet, One Small Favour | the Varrock Apothecary | `quest_atailoftwocats` |
 | Giant Mole | mud never extinguished a light | a `return;` stub in `giantmole_ai.rs2` |
-| The Great Brain Robbery | every bookcase in the game searched for its book | vs `general_use/scripts/bookcases.rs2` |
+| The Great Brain Robbery | every bookcase in the game searched for its book | vs `general_use/osrs243/bookcases.rs2` |
 | Fletching, leather craft, cooking | knife / needle / leather / cooked_meat uses | assorted quest `[opheldu]`s |
 
 67 groups in all, spanning `opnpc1`, `oploc1`, `oplocu`, `opheldu`, `opnpcu`,
@@ -38,7 +38,7 @@ base quest for a quest's own npc. Every other file keeps its body in a
 quest's varp:
 
 ```
-// areas/area_lumbridge/scripts/fred_the_farmer.rs2 — the ONE trigger
+// areas/area_lumbridge/osrs243/fred_the_farmer.rs2 — the ONE trigger
 [opnpc1,fred_the_farmer]
 if (%peng_quest = ^coldwar_fred) {
     @coldwar_fred_talk;          // body lives in quest_coldwar
@@ -116,7 +116,7 @@ literal bracket name.
 
 What it reports now is 1 label (`not_written_yet`, a deliberate placeholder), 2
 queues (the trawler flood control, a deferral stated in its own file), and 69
-procs. 32 of those are the `general/scripts/misc` parity library and ~19 more
+procs. 32 of those are the `general/osrs243/misc` parity library and ~19 more
 carry a stated deferral. The remaining **18 are silent** — a helper written and
 its caller never wired:
 

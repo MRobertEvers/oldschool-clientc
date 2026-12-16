@@ -1,8 +1,8 @@
 # Ernest the Chicken (quest_haunted) against RSProx
 
-Written 2026-10-24. Content: `quests/quest_haunted/scripts/quest_haunted.rs2`,
-`areas/area_draynor/scripts/{veronica,professor_oddenstein,draynor_manor_chairs}.rs2`,
-`areas/area_draynor/configs/draynor_manor.{spawn,npc}`, `general_use/scripts/wardrobes.rs2`;
+Written 2026-10-24. Content: `quests/quest_haunted/osrs243/quest_haunted.rs2`,
+`areas/area_draynor/osrs243/{veronica,professor_oddenstein,draynor_manor_chairs}.rs2`,
+`areas/area_draynor/osrs243/draynor_manor.{spawn,npc}`, `general_use/osrs243/wardrobes.rs2`;
 test `test/quests/haunted.lua`. The manor's two monsters (skeleton, nasty
 tree) are audited separately in `ernest_the_chicken_combat.md`.
 

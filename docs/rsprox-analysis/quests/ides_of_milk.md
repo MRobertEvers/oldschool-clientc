@@ -12,7 +12,7 @@ Both quest sessions agree page for page except the one fork (Seth's taxes line, 
 Lines no recording shows come from the wiki's `Transcript:The_Ides_of_Milk` (read
 2026-10-22) and are marked `[wiki]` in the scripts; their moods are unrecorded.
 
-Content: `OSRS-Content/osrs-content/server/scripts/osrs243/quests/quest_idesofmilk/`
+Content: `OSRS-Content/osrs-content/scripts/quests/quest_idesofmilk/osrs243/`
 (`idesofmilk.rs2` talks, lamp, journal; `idesofmilk_locs.rs2` shelf, book, samples,
 pen gate, arena, Brutus). Test: `test/quests/idesofmilk.lua` (106/106 live;
 scriptrun 105/106, the journal row needs the clientscript VM scriptrun lacks).
@@ -62,7 +62,7 @@ when the lamp is used (4129 [807]).
   every model row hidden, clientscript 2524 before each mount; a page turn sets
   `pagepos` and plays `readbook_spotanim_turnright` (92) + `human_readbook_turnright`;
   the close clears the seq. New shared procs `~book_read_open` / `~book_read_spread`
-  (`interface_book/scripts/book.rs2`).
+  (`interface_book/osrs243/book.rs2`).
 - **First sample** (both sessions): O stage 8, `human_eat`, synth `liquid`, a player
   page with no continue; O+3 1 damage on the poison splat, `wgs_player_coughs`, the
   recorder's hit synth (510 `female_hit_2` female, 519 `human_hit_2` male); O+5 the
@@ -94,7 +94,7 @@ when the lamp is used (4129 [807]).
   tag game line and stage 20; the tag box a tick later; its continue: boss bar off,
   fade out, E+1 minimap off, E+2 back on the same tile of the real field, E+4
   minimap on + fade in, E+6 overlay off. No kill count during the quest.
-- **Completion** (shared, `quests/scripts/questpoints.rs2`, `questscroll.rs2`): the
+- **Completion** (shared, `quests/osrs243/questpoints.rs2`, `questscroll.rs2`): the
   "Congratulations, you've completed a quest: @q_mes@..." line, song 147 with a zero
   envelope then the jingle (8/8 recorded completions), the model at zoom 400 placed
   at 78,128, all seven rows blanked then written, 2524, the mount; `quest_points`

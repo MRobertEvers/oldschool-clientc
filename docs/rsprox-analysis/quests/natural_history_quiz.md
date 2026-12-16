@@ -9,7 +9,7 @@ completion": all fourteen plaques clicked after the quiz), and **4348** (rev 241
 4337 is an earlier cut of
 4340 (identical rolls), not a second sample. Ticks below are 4340's unless marked.
 
-Content: `OSRS-Content/osrs-content/server/scripts/osrs243/areas/area_varrock/scripts/`
+Content: `OSRS-Content/osrs-content/scripts/areas/area_varrock/osrs243/`
 (`vm_natural_history_quiz.rs2`, `vm_natural_historian.rs2`, `vm_basement_stairs.rs2`).
 Tests: `test/quests/naturalhistoryquiz.lua` (scriptrun 603/603) and
 `test/quests/naturalhistorylectures.lua` (all fourteen lectures, 114/114), 2026-10-23. Engine:

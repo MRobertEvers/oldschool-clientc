@@ -1,7 +1,7 @@
 # Inferno sound — the search, the sources, and what is still open
 
 > **Layout note (2026-12-15).** Parts of this page predate the current content layout: every
-> record is now authored whole in one home under `server/scripts/<rev>/<area or feature>/configs/`,
+> record is now authored whole in one home under `scripts/<area or feature>/<rev>/`,
 > named by `pack/<world>/<type>.packsources` (docs/PACK_REVCONFIG.md, "The content layout as it is").
 > Where it names a `configs/<rev>/all.<type>` export, a `*.generated.<type>` layer or a tracked
 > `_unpack`, read the record in its home; a server-only param is a `server_param=` line.
@@ -302,7 +302,7 @@ Two smaller traps:
 - **loop count 1, never 0.** `RS_Audio_QueueEffect` refuses zero, matching the
   reference's `queueSoundEffect` requiring `var1 != 0`, because the count it
   hands the mixer is `loops - 1`. `~sound_area` and `~sound_within_distance` in
-  `general/scripts/misc/sound.rs2` both pass 0 and would be silent; they have no
+  `general/osrs243/misc/sound.rs2` both pass 0 and would be silent; they have no
   live callers and were left as the port found them.
 - **`sound_synth`'s delay is client cycles**, the same unit `~player_projectile`
   and `~npc_projectile` return — which is why the impact sounds pass the flight

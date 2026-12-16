@@ -1,257 +1,257 @@
 type	id	name	home_folder	home_file	confidence	reason
-npc	15335	sailing_crew_captain_siad_ship_no_op	sailing	configs/sailing.npc	high	stem sailing_crew; dbrow crew captain
-npc	15334	sailing_crew_captain_siad_ship_op	sailing	configs/sailing.npc	high	stem sailing_crew; dbrow crew captain
-npc	15331	sailing_crew_captain_siad_world	sailing	configs/sailing.npc	high	stem sailing_crew; recruited crew npc
-npc	15317	sailing_crew_fremennik_cargo	sailing	configs/sailing.npc	high	stem sailing_crew; dbrow crew
-npc	15318	sailing_crew_fremennik_cargo_2	sailing	configs/sailing.npc	high	stem sailing_crew; dbrow crew
-npc	15319	sailing_crew_fremennik_cargo_3	sailing	configs/sailing.npc	high	stem sailing_crew; dbrow crew
-npc	15313	sailing_crew_fremennik_dock	sailing	configs/sailing.npc	high	stem sailing_crew; crew on dock
-npc	15314	sailing_crew_fremennik_ship	sailing	configs/sailing.npc	high	stem sailing_crew; dbrow crew
-npc	15316	sailing_crew_fremennik_ship_no_op	sailing	configs/sailing.npc	high	stem sailing_crew; dbrow crew
-npc	15315	sailing_crew_fremennik_ship_op	sailing	configs/sailing.npc	high	stem sailing_crew; dbrow crew
-npc	15312	sailing_crew_fremennik_world	sailing	configs/sailing.npc	high	stem sailing_crew; recruited crew npc
-npc	15258	sailing_crew_generic_1_cargo	sailing	configs/sailing.npc	high	stem sailing_crew; dbrow crew
-npc	15259	sailing_crew_generic_1_cargo_2	sailing	configs/sailing.npc	high	stem sailing_crew; dbrow crew
-npc	15260	sailing_crew_generic_1_cargo_3	sailing	configs/sailing.npc	high	stem sailing_crew; dbrow crew
-npc	15255	sailing_crew_generic_1_ship	sailing	configs/sailing.npc	high	stem sailing_crew; dbrow crew
-npc	15257	sailing_crew_generic_1_ship_no_op	sailing	configs/sailing.npc	high	stem sailing_crew; dbrow crew
-npc	15256	sailing_crew_generic_1_ship_op	sailing	configs/sailing.npc	high	stem sailing_crew; dbrow crew
-npc	15253	sailing_crew_generic_1_world	sailing	configs/sailing.npc	high	stem sailing_crew; recruited crew npc
-npc	15267	sailing_crew_generic_2_cargo	sailing	configs/sailing.npc	high	stem sailing_crew; dbrow crew
-npc	15268	sailing_crew_generic_2_cargo_2	sailing	configs/sailing.npc	high	stem sailing_crew; dbrow crew
-npc	15269	sailing_crew_generic_2_cargo_3	sailing	configs/sailing.npc	high	stem sailing_crew; dbrow crew
-npc	15263	sailing_crew_generic_2_dock	sailing	configs/sailing.npc	high	stem sailing_crew; crew on dock
-npc	15264	sailing_crew_generic_2_ship	sailing	configs/sailing.npc	high	stem sailing_crew; dbrow crew
-npc	15266	sailing_crew_generic_2_ship_no_op	sailing	configs/sailing.npc	high	stem sailing_crew; dbrow crew
-npc	15265	sailing_crew_generic_2_ship_op	sailing	configs/sailing.npc	high	stem sailing_crew; dbrow crew
-npc	15262	sailing_crew_generic_2_world	sailing	configs/sailing.npc	high	stem sailing_crew; recruited crew npc
-npc	15277	sailing_crew_generic_3_cargo	sailing	configs/sailing.npc	high	stem sailing_crew; dbrow crew
-npc	15278	sailing_crew_generic_3_cargo_2	sailing	configs/sailing.npc	high	stem sailing_crew; dbrow crew
-npc	15279	sailing_crew_generic_3_cargo_3	sailing	configs/sailing.npc	high	stem sailing_crew; dbrow crew
-npc	15273	sailing_crew_generic_3_dock	sailing	configs/sailing.npc	high	stem sailing_crew; crew on dock
-npc	15274	sailing_crew_generic_3_ship	sailing	configs/sailing.npc	high	stem sailing_crew; dbrow crew
-npc	15276	sailing_crew_generic_3_ship_no_op	sailing	configs/sailing.npc	high	stem sailing_crew; dbrow crew
-npc	15275	sailing_crew_generic_3_ship_op	sailing	configs/sailing.npc	high	stem sailing_crew; dbrow crew
-npc	15272	sailing_crew_generic_3_world	sailing	configs/sailing.npc	high	stem sailing_crew; recruited crew npc
-npc	15287	sailing_crew_generic_4_cargo	sailing	configs/sailing.npc	high	stem sailing_crew; dbrow crew
-npc	15288	sailing_crew_generic_4_cargo_2	sailing	configs/sailing.npc	high	stem sailing_crew; dbrow crew
-npc	15289	sailing_crew_generic_4_cargo_3	sailing	configs/sailing.npc	high	stem sailing_crew; dbrow crew
-npc	15283	sailing_crew_generic_4_dock	sailing	configs/sailing.npc	high	stem sailing_crew; crew on dock
-npc	15284	sailing_crew_generic_4_ship	sailing	configs/sailing.npc	high	stem sailing_crew; dbrow crew
-npc	15286	sailing_crew_generic_4_ship_no_op	sailing	configs/sailing.npc	high	stem sailing_crew; dbrow crew
-npc	15285	sailing_crew_generic_4_ship_op	sailing	configs/sailing.npc	high	stem sailing_crew; dbrow crew
-npc	15282	sailing_crew_generic_4_world	sailing	configs/sailing.npc	high	stem sailing_crew; recruited crew npc
-npc	15297	sailing_crew_generic_5_cargo	sailing	configs/sailing.npc	high	stem sailing_crew; dbrow crew
-npc	15298	sailing_crew_generic_5_cargo_2	sailing	configs/sailing.npc	high	stem sailing_crew; dbrow crew
-npc	15299	sailing_crew_generic_5_cargo_3	sailing	configs/sailing.npc	high	stem sailing_crew; dbrow crew
-npc	15293	sailing_crew_generic_5_dock	sailing	configs/sailing.npc	high	stem sailing_crew; crew on dock
-npc	15294	sailing_crew_generic_5_ship	sailing	configs/sailing.npc	high	stem sailing_crew; dbrow crew
-npc	15296	sailing_crew_generic_5_ship_no_op	sailing	configs/sailing.npc	high	stem sailing_crew; dbrow crew
-npc	15295	sailing_crew_generic_5_ship_op	sailing	configs/sailing.npc	high	stem sailing_crew; dbrow crew
-npc	15292	sailing_crew_generic_5_world	sailing	configs/sailing.npc	high	stem sailing_crew; recruited crew npc
-npc	15343	sailing_crew_ghost_jenkins_ship	sailing	configs/sailing.npc	high	stem sailing_crew; dbrow crew
-npc	15350	sailing_crew_locked_dummy	sailing	configs/sailing.npc	medium	stem sailing_crew; crew UI dummy
-npc	15244	sailing_crew_manager	sailing	configs/sailing.npc	high	stem sailing_crew; Manage-crew op
-npc	15349	sailing_crew_no_crewmate_dummy	sailing	configs/sailing.npc	medium	stem sailing_crew; crew UI dummy
-npc	15327	sailing_crew_spirit_angler_cargo	sailing	configs/sailing.npc	high	stem sailing_crew; dbrow crew
-npc	15328	sailing_crew_spirit_angler_cargo_2	sailing	configs/sailing.npc	high	stem sailing_crew; dbrow crew
-npc	15329	sailing_crew_spirit_angler_cargo_3	sailing	configs/sailing.npc	high	stem sailing_crew; dbrow crew
-npc	15323	sailing_crew_spirit_angler_dock	sailing	configs/sailing.npc	high	stem sailing_crew; crew on dock
-npc	15324	sailing_crew_spirit_angler_ship	sailing	configs/sailing.npc	high	stem sailing_crew; dbrow crew
-npc	15326	sailing_crew_spirit_angler_ship_no_op	sailing	configs/sailing.npc	high	stem sailing_crew; dbrow crew
-npc	15325	sailing_crew_spirit_angler_ship_op	sailing	configs/sailing.npc	high	stem sailing_crew; dbrow crew
-npc	15322	sailing_crew_spirit_angler_world	sailing	configs/sailing.npc	high	stem sailing_crew; recruited crew npc
-npc	15307	sailing_crew_werewolf_cargo	sailing	configs/sailing.npc	high	stem sailing_crew; dbrow crew
-npc	15308	sailing_crew_werewolf_cargo_2	sailing	configs/sailing.npc	high	stem sailing_crew; dbrow crew
-npc	15309	sailing_crew_werewolf_cargo_3	sailing	configs/sailing.npc	high	stem sailing_crew; dbrow crew
-npc	15303	sailing_crew_werewolf_dock	sailing	configs/sailing.npc	high	stem sailing_crew; crew on dock
-npc	15304	sailing_crew_werewolf_ship	sailing	configs/sailing.npc	high	stem sailing_crew; dbrow crew
-npc	15306	sailing_crew_werewolf_ship_no_op	sailing	configs/sailing.npc	high	stem sailing_crew; dbrow crew
-npc	15305	sailing_crew_werewolf_ship_op	sailing	configs/sailing.npc	high	stem sailing_crew; dbrow crew
-npc	15302	sailing_crew_werewolf_world	sailing	configs/sailing.npc	high	stem sailing_crew; recruited crew npc
-npc	14964	sailing_intro_anne_vis	quests/quest_pandemonium	configs/pandemonium.npc	high	stem sailing_intro; used_by pandemonium npc
-npc	14965	sailing_intro_anne_vis_noop	quests/quest_pandemonium	configs/pandemonium.npc	medium	stem sailing_intro; Anne intro boat
-npc	14977	sailing_intro_grog_vis	quests/quest_pandemonium	configs/pandemonium.npc	high	used_by pandemonium npc; follows owner
-npc	14971	sailing_intro_ribs_vis	quests/quest_pandemonium	configs/pandemonium.npc	medium	stem sailing_intro; Ribs intro bar
-npc	14959	sailing_intro_will_vis	quests/quest_pandemonium	configs/pandemonium.npc	high	stem sailing_intro; used_by pandemonium npc
-npc	14960	sailing_intro_will_vis_noop	quests/quest_pandemonium	configs/pandemonium.npc	medium	stem sailing_intro; Will intro boat
-npc	15446	sailing_npc_boat_charter_1	transport_charter	configs/trader_stan.npc	medium	Trader Crewmember charter boat
-npc	15447	sailing_npc_boat_charter_2	transport_charter	configs/trader_stan.npc	medium	Trader Crewmember charter boat
-npc	15448	sailing_npc_boat_charter_3	transport_charter	configs/trader_stan.npc	medium	Trader Crewmember charter boat
-npc	15449	sailing_npc_boat_charter_4	transport_charter	configs/trader_stan.npc	medium	Trader Crewmember charter boat
-npc	15442	sailing_npc_boat_pirate_1	sailing	configs/sailing.npc	medium	stem sailing_npc_boat
-npc	15443	sailing_npc_boat_pirate_2	sailing	configs/sailing.npc	medium	stem sailing_npc_boat
-npc	15444	sailing_npc_boat_pirate_3	sailing	configs/sailing.npc	medium	stem sailing_npc_boat
-npc	15445	sailing_npc_boat_pirate_4	sailing	configs/sailing.npc	medium	stem sailing_npc_boat
-npc	14874	sailing_pirate_1	sailing	configs/sailing.npc	medium	stem sailing_pirate
-npc	14875	sailing_pirate_2	sailing	configs/sailing.npc	medium	stem sailing_pirate
-npc	14876	sailing_pirate_3	sailing	configs/sailing.npc	medium	stem sailing_pirate
-npc	15378	sailing_port_wizard_1	sailing	configs/sailing.npc	medium	stem sailing_port_wizard
-npc	15379	sailing_port_wizard_2	sailing	configs/sailing.npc	medium	stem sailing_port_wizard
-npc	15380	sailing_port_wizard_3	sailing	configs/sailing.npc	medium	stem sailing_port_wizard
-npc	15381	sailing_port_wizard_4	sailing	configs/sailing.npc	medium	stem sailing_port_wizard
-npc	15352	sailing_shipyard_manager_vis	sailing	configs/sailing.npc	medium	stem sailing_shipyard; Repair-boat op
-npc	1555	sailing_shipyard_worker_10	sailing	configs/sailing.npc	medium	stem sailing_shipyard
-npc	3906	sailing_shipyard_worker_13	sailing	configs/sailing.npc	medium	stem sailing_shipyard
-npc	1328	sailing_transport_trader_stan	transport_charter	configs/trader_stan.npc	high	transport_charter scripts; placed 47_49
-npc	12780	sailing_transport_trader_stan_aldarin	transport_charter	configs/trader_stan.npc	high	stem trader_stan; charter op
-npc	15526	sailing_transport_trader_stan_barracuda_hq	transport_charter	configs/trader_stan.npc	high	stem trader_stan; charter op
-npc	9300	sailing_transport_trader_stan_brimhaven	transport_charter	configs/trader_stan.npc	high	stem trader_stan; charter op
-npc	9301	sailing_transport_trader_stan_catherby	transport_charter	configs/trader_stan.npc	high	stem trader_stan; charter op
-npc	9309	sailing_transport_trader_stan_corsaircove	transport_charter	configs/trader_stan.npc	high	stem trader_stan; charter op
-npc	1329	sailing_transport_trader_stan_crew_man1	transport_charter	configs/trader_stan.npc	high	transport_charter scripts; placed ports
-npc	1330	sailing_transport_trader_stan_crew_man2	transport_charter	configs/trader_stan.npc	high	transport_charter scripts; placed ports
-npc	1331	sailing_transport_trader_stan_crew_man3	transport_charter	configs/trader_stan.npc	high	transport_charter scripts; placed ports
-npc	12784	sailing_transport_trader_stan_crew_man1_aldarin	transport_charter	configs/trader_stan.npc	high	stem trader_stan; charter op
-npc	15527	sailing_transport_trader_stan_crew_man1_barracuda_hq	transport_charter	configs/trader_stan.npc	high	stem trader_stan; charter op
-npc	9313	sailing_transport_trader_stan_crew_man1_brimhaven	transport_charter	configs/trader_stan.npc	high	stem trader_stan; charter op
-npc	9314	sailing_transport_trader_stan_crew_man1_catherby	transport_charter	configs/trader_stan.npc	high	stem trader_stan; charter op
-npc	9322	sailing_transport_trader_stan_crew_man1_corsaircove	transport_charter	configs/trader_stan.npc	high	stem trader_stan; charter op
-npc	15534	sailing_transport_trader_stan_crew_man1_deepfin_point	transport_charter	configs/trader_stan.npc	high	stem trader_stan; charter op
-npc	12633	sailing_transport_trader_stan_crew_man1_landsend	transport_charter	configs/trader_stan.npc	high	stem trader_stan; charter op
-npc	9315	sailing_transport_trader_stan_crew_man1_mosleharmless	transport_charter	configs/trader_stan.npc	high	stem trader_stan; charter op
-npc	9316	sailing_transport_trader_stan_crew_man1_musapoint	transport_charter	configs/trader_stan.npc	high	stem trader_stan; charter op
-npc	15506	sailing_transport_trader_stan_crew_man1_pandemonium	transport_charter	configs/trader_stan.npc	high	stem trader_stan; charter op
-npc	15541	sailing_transport_trader_stan_crew_man1_port_roberts	transport_charter	configs/trader_stan.npc	high	stem trader_stan; charter op
-npc	9317	sailing_transport_trader_stan_crew_man1_portkhazard	transport_charter	configs/trader_stan.npc	high	stem trader_stan; charter op
-npc	9318	sailing_transport_trader_stan_crew_man1_portphasmatys	transport_charter	configs/trader_stan.npc	high	stem trader_stan; charter op
-npc	9321	sailing_transport_trader_stan_crew_man1_porttyras	transport_charter	configs/trader_stan.npc	high	stem trader_stan; charter op
-npc	9323	sailing_transport_trader_stan_crew_man1_prifddinas	transport_charter	configs/trader_stan.npc	high	stem trader_stan; charter op
-npc	15520	sailing_transport_trader_stan_crew_man1_red_rock	transport_charter	configs/trader_stan.npc	high	stem trader_stan; charter op
-npc	9320	sailing_transport_trader_stan_crew_man1_shipyard	transport_charter	configs/trader_stan.npc	high	stem trader_stan; charter op
-npc	15513	sailing_transport_trader_stan_crew_man1_summer_shore	transport_charter	configs/trader_stan.npc	high	stem trader_stan; charter op
-npc	12785	sailing_transport_trader_stan_crew_man1_sunsetcoast	transport_charter	configs/trader_stan.npc	high	stem trader_stan; charter op
-npc	12786	sailing_transport_trader_stan_crew_man1_tempestus	transport_charter	configs/trader_stan.npc	high	stem trader_stan; charter op
-npc	12788	sailing_transport_trader_stan_crew_man2_aldarin	transport_charter	configs/trader_stan.npc	high	stem trader_stan; charter op
-npc	15528	sailing_transport_trader_stan_crew_man2_barracuda_hq	transport_charter	configs/trader_stan.npc	high	stem trader_stan; charter op
-npc	9324	sailing_transport_trader_stan_crew_man2_base	transport_charter	configs/trader_stan.npc	high	stem trader_stan; charter op
-npc	9325	sailing_transport_trader_stan_crew_man2_brimhaven	transport_charter	configs/trader_stan.npc	high	stem trader_stan; charter op
-npc	9326	sailing_transport_trader_stan_crew_man2_catherby	transport_charter	configs/trader_stan.npc	high	stem trader_stan; charter op
-npc	9334	sailing_transport_trader_stan_crew_man2_corsaircove	transport_charter	configs/trader_stan.npc	high	stem trader_stan; charter op
-npc	15535	sailing_transport_trader_stan_crew_man2_deepfin_point	transport_charter	configs/trader_stan.npc	high	stem trader_stan; charter op
-npc	12635	sailing_transport_trader_stan_crew_man2_landsend	transport_charter	configs/trader_stan.npc	high	stem trader_stan; charter op
-npc	9327	sailing_transport_trader_stan_crew_man2_mosleharmless	transport_charter	configs/trader_stan.npc	high	stem trader_stan; charter op
-npc	9328	sailing_transport_trader_stan_crew_man2_musapoint	transport_charter	configs/trader_stan.npc	high	stem trader_stan; charter op
-npc	15507	sailing_transport_trader_stan_crew_man2_pandemonium	transport_charter	configs/trader_stan.npc	high	stem trader_stan; charter op
-npc	12634	sailing_transport_trader_stan_crew_man2_piscarilius	transport_charter	configs/trader_stan.npc	high	stem trader_stan; charter op
-npc	15542	sailing_transport_trader_stan_crew_man2_port_roberts	transport_charter	configs/trader_stan.npc	high	stem trader_stan; charter op
-npc	9329	sailing_transport_trader_stan_crew_man2_portkhazard	transport_charter	configs/trader_stan.npc	high	stem trader_stan; charter op
-npc	9330	sailing_transport_trader_stan_crew_man2_portphasmatys	transport_charter	configs/trader_stan.npc	high	stem trader_stan; charter op
-npc	9333	sailing_transport_trader_stan_crew_man2_porttyras	transport_charter	configs/trader_stan.npc	high	stem trader_stan; charter op
-npc	9335	sailing_transport_trader_stan_crew_man2_prifddinas	transport_charter	configs/trader_stan.npc	high	stem trader_stan; charter op
-npc	15521	sailing_transport_trader_stan_crew_man2_red_rock	transport_charter	configs/trader_stan.npc	high	stem trader_stan; charter op
-npc	9332	sailing_transport_trader_stan_crew_man2_shipyard	transport_charter	configs/trader_stan.npc	high	stem trader_stan; charter op
-npc	15514	sailing_transport_trader_stan_crew_man2_summer_shore	transport_charter	configs/trader_stan.npc	high	stem trader_stan; charter op
-npc	12789	sailing_transport_trader_stan_crew_man2_sunsetcoast	transport_charter	configs/trader_stan.npc	high	stem trader_stan; charter op
-npc	12790	sailing_transport_trader_stan_crew_man2_tempestus	transport_charter	configs/trader_stan.npc	high	stem trader_stan; charter op
-npc	12792	sailing_transport_trader_stan_crew_man3_aldarin	transport_charter	configs/trader_stan.npc	high	stem trader_stan; charter op
-npc	15529	sailing_transport_trader_stan_crew_man3_barracuda_hq	transport_charter	configs/trader_stan.npc	high	stem trader_stan; charter op
-npc	9336	sailing_transport_trader_stan_crew_man3_base	transport_charter	configs/trader_stan.npc	high	stem trader_stan; charter op
-npc	9337	sailing_transport_trader_stan_crew_man3_brimhaven	transport_charter	configs/trader_stan.npc	high	stem trader_stan; charter op
-npc	9338	sailing_transport_trader_stan_crew_man3_catherby	transport_charter	configs/trader_stan.npc	high	stem trader_stan; charter op
-npc	9346	sailing_transport_trader_stan_crew_man3_corsaircove	transport_charter	configs/trader_stan.npc	high	stem trader_stan; charter op
-npc	15536	sailing_transport_trader_stan_crew_man3_deepfin_point	transport_charter	configs/trader_stan.npc	high	stem trader_stan; charter op
-npc	12637	sailing_transport_trader_stan_crew_man3_landsend	transport_charter	configs/trader_stan.npc	high	stem trader_stan; charter op
-npc	9339	sailing_transport_trader_stan_crew_man3_mosleharmless	transport_charter	configs/trader_stan.npc	high	stem trader_stan; charter op
-npc	9340	sailing_transport_trader_stan_crew_man3_musapoint	transport_charter	configs/trader_stan.npc	high	stem trader_stan; charter op
-npc	15508	sailing_transport_trader_stan_crew_man3_pandemonium	transport_charter	configs/trader_stan.npc	high	stem trader_stan; charter op
-npc	12636	sailing_transport_trader_stan_crew_man3_piscarilius	transport_charter	configs/trader_stan.npc	high	stem trader_stan; charter op
-obj	25851	amethyst_dart_p	skill_combat	configs/ranged/darts.obj	medium	skill_combat script; poisoned dart
-npc	15543	sailing_transport_trader_stan_crew_man3_port_roberts	transport_charter	configs/trader_stan.npc	high	stem trader_stan; charter op
-npc	9341	sailing_transport_trader_stan_crew_man3_portkhazard	transport_charter	configs/trader_stan.npc	high	stem trader_stan; charter op
-npc	9342	sailing_transport_trader_stan_crew_man3_portphasmatys	transport_charter	configs/trader_stan.npc	high	stem trader_stan; charter op
-npc	9345	sailing_transport_trader_stan_crew_man3_porttyras	transport_charter	configs/trader_stan.npc	high	stem trader_stan; charter op
-npc	9347	sailing_transport_trader_stan_crew_man3_prifddinas	transport_charter	configs/trader_stan.npc	high	stem trader_stan; charter op
-npc	15522	sailing_transport_trader_stan_crew_man3_red_rock	transport_charter	configs/trader_stan.npc	high	stem trader_stan; charter op
-npc	9344	sailing_transport_trader_stan_crew_man3_shipyard	transport_charter	configs/trader_stan.npc	high	stem trader_stan; charter op
-npc	15515	sailing_transport_trader_stan_crew_man3_summer_shore	transport_charter	configs/trader_stan.npc	high	stem trader_stan; charter op
-npc	12793	sailing_transport_trader_stan_crew_man3_sunsetcoast	transport_charter	configs/trader_stan.npc	high	stem trader_stan; charter op
-npc	12794	sailing_transport_trader_stan_crew_man3_tempestus	transport_charter	configs/trader_stan.npc	high	stem trader_stan; charter op
-npc	1332	sailing_transport_trader_stan_crew_woman1	transport_charter	configs/trader_stan.npc	high	transport_charter scripts; placed ports
-npc	1333	sailing_transport_trader_stan_crew_woman2	transport_charter	configs/trader_stan.npc	high	transport_charter scripts; placed ports
-npc	1334	sailing_transport_trader_stan_crew_woman3	transport_charter	configs/trader_stan.npc	high	transport_charter scripts; placed ports
-npc	12796	sailing_transport_trader_stan_crew_woman1_aldarin	transport_charter	configs/trader_stan.npc	high	stem trader_stan; charter op
-loc	33702	celastrus_tree_3	skill_farming	configs/farming_trees.loc	high	farming celastrus patch; name family
-npc	15530	sailing_transport_trader_stan_crew_woman1_barracuda_hq	transport_charter	configs/trader_stan.npc	high	stem trader_stan; charter op
-npc	9348	sailing_transport_trader_stan_crew_woman1_base	transport_charter	configs/trader_stan.npc	high	stem trader_stan; charter op
-npc	9349	sailing_transport_trader_stan_crew_woman1_brimhaven	transport_charter	configs/trader_stan.npc	high	stem trader_stan; charter op
-npc	9350	sailing_transport_trader_stan_crew_woman1_catherby	transport_charter	configs/trader_stan.npc	high	stem trader_stan; charter op
-npc	9358	sailing_transport_trader_stan_crew_woman1_corsaircove	transport_charter	configs/trader_stan.npc	high	stem trader_stan; charter op
-npc	15537	sailing_transport_trader_stan_crew_woman1_deepfin_point	transport_charter	configs/trader_stan.npc	high	stem trader_stan; charter op
-npc	12639	sailing_transport_trader_stan_crew_woman1_landsend	transport_charter	configs/trader_stan.npc	high	stem trader_stan; charter op
-npc	9351	sailing_transport_trader_stan_crew_woman1_mosleharmless	transport_charter	configs/trader_stan.npc	high	stem trader_stan; charter op
-npc	9352	sailing_transport_trader_stan_crew_woman1_musapoint	transport_charter	configs/trader_stan.npc	high	stem trader_stan; charter op
-npc	15509	sailing_transport_trader_stan_crew_woman1_pandemonium	transport_charter	configs/trader_stan.npc	high	stem trader_stan; charter op
-npc	12638	sailing_transport_trader_stan_crew_woman1_piscarilius	transport_charter	configs/trader_stan.npc	high	stem trader_stan; charter op
-npc	15544	sailing_transport_trader_stan_crew_woman1_port_roberts	transport_charter	configs/trader_stan.npc	high	stem trader_stan; charter op
-npc	9353	sailing_transport_trader_stan_crew_woman1_portkhazard	transport_charter	configs/trader_stan.npc	high	stem trader_stan; charter op
-npc	9354	sailing_transport_trader_stan_crew_woman1_portphasmatys	transport_charter	configs/trader_stan.npc	high	stem trader_stan; charter op
-varp	2322	varp_gauntlet_transmit	minigames/minigame_gauntlet	configs/gauntlet.varp	high	used_by gauntlet varbits; gauntlet.varp
-npc	9357	sailing_transport_trader_stan_crew_woman1_porttyras	transport_charter	configs/trader_stan.npc	high	stem trader_stan; charter op
-npc	9359	sailing_transport_trader_stan_crew_woman1_prifddinas	transport_charter	configs/trader_stan.npc	high	stem trader_stan; charter op
-npc	15523	sailing_transport_trader_stan_crew_woman1_red_rock	transport_charter	configs/trader_stan.npc	high	stem trader_stan; charter op
-npc	9356	sailing_transport_trader_stan_crew_woman1_shipyard	transport_charter	configs/trader_stan.npc	high	stem trader_stan; charter op
-npc	15516	sailing_transport_trader_stan_crew_woman1_summer_shore	transport_charter	configs/trader_stan.npc	high	stem trader_stan; charter op
-npc	12797	sailing_transport_trader_stan_crew_woman1_sunsetcoast	transport_charter	configs/trader_stan.npc	high	stem trader_stan; charter op
-npc	12798	sailing_transport_trader_stan_crew_woman1_tempestus	transport_charter	configs/trader_stan.npc	high	stem trader_stan; charter op
-npc	12800	sailing_transport_trader_stan_crew_woman2_aldarin	transport_charter	configs/trader_stan.npc	high	stem trader_stan; charter op
-npc	15531	sailing_transport_trader_stan_crew_woman2_barracuda_hq	transport_charter	configs/trader_stan.npc	high	stem trader_stan; charter op
-npc	9360	sailing_transport_trader_stan_crew_woman2_base	transport_charter	configs/trader_stan.npc	high	stem trader_stan; charter op
-npc	9361	sailing_transport_trader_stan_crew_woman2_brimhaven	transport_charter	configs/trader_stan.npc	high	stem trader_stan; charter op
-npc	9362	sailing_transport_trader_stan_crew_woman2_catherby	transport_charter	configs/trader_stan.npc	high	stem trader_stan; charter op
-npc	9370	sailing_transport_trader_stan_crew_woman2_corsaircove	transport_charter	configs/trader_stan.npc	high	stem trader_stan; charter op
-npc	15538	sailing_transport_trader_stan_crew_woman2_deepfin_point	transport_charter	configs/trader_stan.npc	high	stem trader_stan; charter op
-loc	8189	hammer_hops_1_dead	skill_farming	configs/farming_hops.loc	high	farming hops patch; used_by hops patches
-npc	12641	sailing_transport_trader_stan_crew_woman2_landsend	transport_charter	configs/trader_stan.npc	high	stem trader_stan; charter op
-npc	9363	sailing_transport_trader_stan_crew_woman2_mosleharmless	transport_charter	configs/trader_stan.npc	high	stem trader_stan; charter op
-npc	9364	sailing_transport_trader_stan_crew_woman2_musapoint	transport_charter	configs/trader_stan.npc	high	stem trader_stan; charter op
-npc	15510	sailing_transport_trader_stan_crew_woman2_pandemonium	transport_charter	configs/trader_stan.npc	high	stem trader_stan; charter op
-npc	12640	sailing_transport_trader_stan_crew_woman2_piscarilius	transport_charter	configs/trader_stan.npc	high	stem trader_stan; charter op
-npc	15545	sailing_transport_trader_stan_crew_woman2_port_roberts	transport_charter	configs/trader_stan.npc	high	stem trader_stan; charter op
-npc	9365	sailing_transport_trader_stan_crew_woman2_portkhazard	transport_charter	configs/trader_stan.npc	high	stem trader_stan; charter op
-npc	9366	sailing_transport_trader_stan_crew_woman2_portphasmatys	transport_charter	configs/trader_stan.npc	high	stem trader_stan; charter op
-npc	9369	sailing_transport_trader_stan_crew_woman2_porttyras	transport_charter	configs/trader_stan.npc	high	stem trader_stan; charter op
-npc	9371	sailing_transport_trader_stan_crew_woman2_prifddinas	transport_charter	configs/trader_stan.npc	high	stem trader_stan; charter op
-npc	15524	sailing_transport_trader_stan_crew_woman2_red_rock	transport_charter	configs/trader_stan.npc	high	stem trader_stan; charter op
-npc	9368	sailing_transport_trader_stan_crew_woman2_shipyard	transport_charter	configs/trader_stan.npc	high	stem trader_stan; charter op
-npc	15517	sailing_transport_trader_stan_crew_woman2_summer_shore	transport_charter	configs/trader_stan.npc	high	stem trader_stan; charter op
-npc	12801	sailing_transport_trader_stan_crew_woman2_sunsetcoast	transport_charter	configs/trader_stan.npc	high	stem trader_stan; charter op
-loc	8524	yew_tree_diseased_fullygrown	skill_farming	configs/farming_trees.loc	high	farming tree patch; used_by tree patches
-npc	12802	sailing_transport_trader_stan_crew_woman2_tempestus	transport_charter	configs/trader_stan.npc	high	stem trader_stan; charter op
-npc	12804	sailing_transport_trader_stan_crew_woman3_aldarin	transport_charter	configs/trader_stan.npc	high	stem trader_stan; charter op
-npc	15532	sailing_transport_trader_stan_crew_woman3_barracuda_hq	transport_charter	configs/trader_stan.npc	high	stem trader_stan; charter op
-npc	9372	sailing_transport_trader_stan_crew_woman3_base	transport_charter	configs/trader_stan.npc	high	stem trader_stan; charter op
-npc	9373	sailing_transport_trader_stan_crew_woman3_brimhaven	transport_charter	configs/trader_stan.npc	high	stem trader_stan; charter op
-npc	9374	sailing_transport_trader_stan_crew_woman3_catherby	transport_charter	configs/trader_stan.npc	high	stem trader_stan; charter op
-npc	9382	sailing_transport_trader_stan_crew_woman3_corsaircove	transport_charter	configs/trader_stan.npc	high	stem trader_stan; charter op
-npc	15539	sailing_transport_trader_stan_crew_woman3_deepfin_point	transport_charter	configs/trader_stan.npc	high	stem trader_stan; charter op
-npc	12643	sailing_transport_trader_stan_crew_woman3_landsend	transport_charter	configs/trader_stan.npc	high	stem trader_stan; charter op
-npc	9375	sailing_transport_trader_stan_crew_woman3_mosleharmless	transport_charter	configs/trader_stan.npc	high	stem trader_stan; charter op
-npc	9376	sailing_transport_trader_stan_crew_woman3_musapoint	transport_charter	configs/trader_stan.npc	high	stem trader_stan; charter op
-npc	15511	sailing_transport_trader_stan_crew_woman3_pandemonium	transport_charter	configs/trader_stan.npc	high	stem trader_stan; charter op
-npc	12642	sailing_transport_trader_stan_crew_woman3_piscarilius	transport_charter	configs/trader_stan.npc	high	stem trader_stan; charter op
-npc	15546	sailing_transport_trader_stan_crew_woman3_port_roberts	transport_charter	configs/trader_stan.npc	high	stem trader_stan; charter op
-varp	3539	varp_settings_varp_ehc_4	player	configs/settings_ehc.varp	medium	name family varp_settings_varp_ehc; player majority
-npc	9377	sailing_transport_trader_stan_crew_woman3_portkhazard	transport_charter	configs/trader_stan.npc	high	stem trader_stan; charter op
-npc	9378	sailing_transport_trader_stan_crew_woman3_portphasmatys	transport_charter	configs/trader_stan.npc	high	stem trader_stan; charter op
-npc	9381	sailing_transport_trader_stan_crew_woman3_porttyras	transport_charter	configs/trader_stan.npc	high	stem trader_stan; charter op
-npc	9383	sailing_transport_trader_stan_crew_woman3_prifddinas	transport_charter	configs/trader_stan.npc	high	stem trader_stan; charter op
-npc	15525	sailing_transport_trader_stan_crew_woman3_red_rock	transport_charter	configs/trader_stan.npc	high	stem trader_stan; charter op
-npc	9380	sailing_transport_trader_stan_crew_woman3_shipyard	transport_charter	configs/trader_stan.npc	high	stem trader_stan; charter op
-npc	15518	sailing_transport_trader_stan_crew_woman3_summer_shore	transport_charter	configs/trader_stan.npc	high	stem trader_stan; charter op
-npc	12805	sailing_transport_trader_stan_crew_woman3_sunsetcoast	transport_charter	configs/trader_stan.npc	high	stem trader_stan; charter op
-npc	12806	sailing_transport_trader_stan_crew_woman3_tempestus	transport_charter	configs/trader_stan.npc	high	stem trader_stan; charter op
-npc	15533	sailing_transport_trader_stan_deepfin_point	transport_charter	configs/trader_stan.npc	high	stem trader_stan; charter op
-npc	12631	sailing_transport_trader_stan_landsend	transport_charter	configs/trader_stan.npc	high	stem trader_stan; charter op
-npc	9302	sailing_transport_trader_stan_mosleharmless	transport_charter	configs/trader_stan.npc	high	stem trader_stan; charter op
-npc	9303	sailing_transport_trader_stan_musapoint	transport_charter	configs/trader_stan.npc	high	stem trader_stan; charter op
-npc	15505	sailing_transport_trader_stan_pandemonium	transport_charter	configs/trader_stan.npc	high	stem trader_stan; charter op
-npc	12630	sailing_transport_trader_stan_piscarilius	transport_charter	configs/trader_stan.npc	high	stem trader_stan; charter op
-npc	15540	sailing_transport_trader_stan_port_roberts	transport_charter	configs/trader_stan.npc	high	stem trader_stan; charter op
-npc	9304	sailing_transport_trader_stan_portkhazard	transport_charter	configs/trader_stan.npc	high	stem trader_stan; charter op
-npc	9305	sailing_transport_trader_stan_portphasmatys	transport_charter	configs/trader_stan.npc	high	stem trader_stan; charter op
-npc	9307	sailing_transport_trader_stan_portsarim	transport_charter	configs/trader_stan.npc	high	transport_charter script; charter op
-npc	9311	sailing_transport_trader_stan_porttyras	transport_charter	configs/trader_stan.npc	high	stem trader_stan; charter op
-npc	9310	sailing_transport_trader_stan_prifddinas	transport_charter	configs/trader_stan.npc	high	stem trader_stan; charter op
-npc	15519	sailing_transport_trader_stan_red_rock	transport_charter	configs/trader_stan.npc	high	stem trader_stan; charter op
-npc	9308	sailing_transport_trader_stan_shipyard	transport_charter	configs/trader_stan.npc	high	stem trader_stan; charter op
+npc	15335	sailing_crew_captain_siad_ship_no_op	sailing	sailing.npc	high	stem sailing_crew; dbrow crew captain
+npc	15334	sailing_crew_captain_siad_ship_op	sailing	sailing.npc	high	stem sailing_crew; dbrow crew captain
+npc	15331	sailing_crew_captain_siad_world	sailing	sailing.npc	high	stem sailing_crew; recruited crew npc
+npc	15317	sailing_crew_fremennik_cargo	sailing	sailing.npc	high	stem sailing_crew; dbrow crew
+npc	15318	sailing_crew_fremennik_cargo_2	sailing	sailing.npc	high	stem sailing_crew; dbrow crew
+npc	15319	sailing_crew_fremennik_cargo_3	sailing	sailing.npc	high	stem sailing_crew; dbrow crew
+npc	15313	sailing_crew_fremennik_dock	sailing	sailing.npc	high	stem sailing_crew; crew on dock
+npc	15314	sailing_crew_fremennik_ship	sailing	sailing.npc	high	stem sailing_crew; dbrow crew
+npc	15316	sailing_crew_fremennik_ship_no_op	sailing	sailing.npc	high	stem sailing_crew; dbrow crew
+npc	15315	sailing_crew_fremennik_ship_op	sailing	sailing.npc	high	stem sailing_crew; dbrow crew
+npc	15312	sailing_crew_fremennik_world	sailing	sailing.npc	high	stem sailing_crew; recruited crew npc
+npc	15258	sailing_crew_generic_1_cargo	sailing	sailing.npc	high	stem sailing_crew; dbrow crew
+npc	15259	sailing_crew_generic_1_cargo_2	sailing	sailing.npc	high	stem sailing_crew; dbrow crew
+npc	15260	sailing_crew_generic_1_cargo_3	sailing	sailing.npc	high	stem sailing_crew; dbrow crew
+npc	15255	sailing_crew_generic_1_ship	sailing	sailing.npc	high	stem sailing_crew; dbrow crew
+npc	15257	sailing_crew_generic_1_ship_no_op	sailing	sailing.npc	high	stem sailing_crew; dbrow crew
+npc	15256	sailing_crew_generic_1_ship_op	sailing	sailing.npc	high	stem sailing_crew; dbrow crew
+npc	15253	sailing_crew_generic_1_world	sailing	sailing.npc	high	stem sailing_crew; recruited crew npc
+npc	15267	sailing_crew_generic_2_cargo	sailing	sailing.npc	high	stem sailing_crew; dbrow crew
+npc	15268	sailing_crew_generic_2_cargo_2	sailing	sailing.npc	high	stem sailing_crew; dbrow crew
+npc	15269	sailing_crew_generic_2_cargo_3	sailing	sailing.npc	high	stem sailing_crew; dbrow crew
+npc	15263	sailing_crew_generic_2_dock	sailing	sailing.npc	high	stem sailing_crew; crew on dock
+npc	15264	sailing_crew_generic_2_ship	sailing	sailing.npc	high	stem sailing_crew; dbrow crew
+npc	15266	sailing_crew_generic_2_ship_no_op	sailing	sailing.npc	high	stem sailing_crew; dbrow crew
+npc	15265	sailing_crew_generic_2_ship_op	sailing	sailing.npc	high	stem sailing_crew; dbrow crew
+npc	15262	sailing_crew_generic_2_world	sailing	sailing.npc	high	stem sailing_crew; recruited crew npc
+npc	15277	sailing_crew_generic_3_cargo	sailing	sailing.npc	high	stem sailing_crew; dbrow crew
+npc	15278	sailing_crew_generic_3_cargo_2	sailing	sailing.npc	high	stem sailing_crew; dbrow crew
+npc	15279	sailing_crew_generic_3_cargo_3	sailing	sailing.npc	high	stem sailing_crew; dbrow crew
+npc	15273	sailing_crew_generic_3_dock	sailing	sailing.npc	high	stem sailing_crew; crew on dock
+npc	15274	sailing_crew_generic_3_ship	sailing	sailing.npc	high	stem sailing_crew; dbrow crew
+npc	15276	sailing_crew_generic_3_ship_no_op	sailing	sailing.npc	high	stem sailing_crew; dbrow crew
+npc	15275	sailing_crew_generic_3_ship_op	sailing	sailing.npc	high	stem sailing_crew; dbrow crew
+npc	15272	sailing_crew_generic_3_world	sailing	sailing.npc	high	stem sailing_crew; recruited crew npc
+npc	15287	sailing_crew_generic_4_cargo	sailing	sailing.npc	high	stem sailing_crew; dbrow crew
+npc	15288	sailing_crew_generic_4_cargo_2	sailing	sailing.npc	high	stem sailing_crew; dbrow crew
+npc	15289	sailing_crew_generic_4_cargo_3	sailing	sailing.npc	high	stem sailing_crew; dbrow crew
+npc	15283	sailing_crew_generic_4_dock	sailing	sailing.npc	high	stem sailing_crew; crew on dock
+npc	15284	sailing_crew_generic_4_ship	sailing	sailing.npc	high	stem sailing_crew; dbrow crew
+npc	15286	sailing_crew_generic_4_ship_no_op	sailing	sailing.npc	high	stem sailing_crew; dbrow crew
+npc	15285	sailing_crew_generic_4_ship_op	sailing	sailing.npc	high	stem sailing_crew; dbrow crew
+npc	15282	sailing_crew_generic_4_world	sailing	sailing.npc	high	stem sailing_crew; recruited crew npc
+npc	15297	sailing_crew_generic_5_cargo	sailing	sailing.npc	high	stem sailing_crew; dbrow crew
+npc	15298	sailing_crew_generic_5_cargo_2	sailing	sailing.npc	high	stem sailing_crew; dbrow crew
+npc	15299	sailing_crew_generic_5_cargo_3	sailing	sailing.npc	high	stem sailing_crew; dbrow crew
+npc	15293	sailing_crew_generic_5_dock	sailing	sailing.npc	high	stem sailing_crew; crew on dock
+npc	15294	sailing_crew_generic_5_ship	sailing	sailing.npc	high	stem sailing_crew; dbrow crew
+npc	15296	sailing_crew_generic_5_ship_no_op	sailing	sailing.npc	high	stem sailing_crew; dbrow crew
+npc	15295	sailing_crew_generic_5_ship_op	sailing	sailing.npc	high	stem sailing_crew; dbrow crew
+npc	15292	sailing_crew_generic_5_world	sailing	sailing.npc	high	stem sailing_crew; recruited crew npc
+npc	15343	sailing_crew_ghost_jenkins_ship	sailing	sailing.npc	high	stem sailing_crew; dbrow crew
+npc	15350	sailing_crew_locked_dummy	sailing	sailing.npc	medium	stem sailing_crew; crew UI dummy
+npc	15244	sailing_crew_manager	sailing	sailing.npc	high	stem sailing_crew; Manage-crew op
+npc	15349	sailing_crew_no_crewmate_dummy	sailing	sailing.npc	medium	stem sailing_crew; crew UI dummy
+npc	15327	sailing_crew_spirit_angler_cargo	sailing	sailing.npc	high	stem sailing_crew; dbrow crew
+npc	15328	sailing_crew_spirit_angler_cargo_2	sailing	sailing.npc	high	stem sailing_crew; dbrow crew
+npc	15329	sailing_crew_spirit_angler_cargo_3	sailing	sailing.npc	high	stem sailing_crew; dbrow crew
+npc	15323	sailing_crew_spirit_angler_dock	sailing	sailing.npc	high	stem sailing_crew; crew on dock
+npc	15324	sailing_crew_spirit_angler_ship	sailing	sailing.npc	high	stem sailing_crew; dbrow crew
+npc	15326	sailing_crew_spirit_angler_ship_no_op	sailing	sailing.npc	high	stem sailing_crew; dbrow crew
+npc	15325	sailing_crew_spirit_angler_ship_op	sailing	sailing.npc	high	stem sailing_crew; dbrow crew
+npc	15322	sailing_crew_spirit_angler_world	sailing	sailing.npc	high	stem sailing_crew; recruited crew npc
+npc	15307	sailing_crew_werewolf_cargo	sailing	sailing.npc	high	stem sailing_crew; dbrow crew
+npc	15308	sailing_crew_werewolf_cargo_2	sailing	sailing.npc	high	stem sailing_crew; dbrow crew
+npc	15309	sailing_crew_werewolf_cargo_3	sailing	sailing.npc	high	stem sailing_crew; dbrow crew
+npc	15303	sailing_crew_werewolf_dock	sailing	sailing.npc	high	stem sailing_crew; crew on dock
+npc	15304	sailing_crew_werewolf_ship	sailing	sailing.npc	high	stem sailing_crew; dbrow crew
+npc	15306	sailing_crew_werewolf_ship_no_op	sailing	sailing.npc	high	stem sailing_crew; dbrow crew
+npc	15305	sailing_crew_werewolf_ship_op	sailing	sailing.npc	high	stem sailing_crew; dbrow crew
+npc	15302	sailing_crew_werewolf_world	sailing	sailing.npc	high	stem sailing_crew; recruited crew npc
+npc	14964	sailing_intro_anne_vis	quests/quest_pandemonium	pandemonium.npc	high	stem sailing_intro; used_by pandemonium npc
+npc	14965	sailing_intro_anne_vis_noop	quests/quest_pandemonium	pandemonium.npc	medium	stem sailing_intro; Anne intro boat
+npc	14977	sailing_intro_grog_vis	quests/quest_pandemonium	pandemonium.npc	high	used_by pandemonium npc; follows owner
+npc	14971	sailing_intro_ribs_vis	quests/quest_pandemonium	pandemonium.npc	medium	stem sailing_intro; Ribs intro bar
+npc	14959	sailing_intro_will_vis	quests/quest_pandemonium	pandemonium.npc	high	stem sailing_intro; used_by pandemonium npc
+npc	14960	sailing_intro_will_vis_noop	quests/quest_pandemonium	pandemonium.npc	medium	stem sailing_intro; Will intro boat
+npc	15446	sailing_npc_boat_charter_1	transport_charter	trader_stan.npc	medium	Trader Crewmember charter boat
+npc	15447	sailing_npc_boat_charter_2	transport_charter	trader_stan.npc	medium	Trader Crewmember charter boat
+npc	15448	sailing_npc_boat_charter_3	transport_charter	trader_stan.npc	medium	Trader Crewmember charter boat
+npc	15449	sailing_npc_boat_charter_4	transport_charter	trader_stan.npc	medium	Trader Crewmember charter boat
+npc	15442	sailing_npc_boat_pirate_1	sailing	sailing.npc	medium	stem sailing_npc_boat
+npc	15443	sailing_npc_boat_pirate_2	sailing	sailing.npc	medium	stem sailing_npc_boat
+npc	15444	sailing_npc_boat_pirate_3	sailing	sailing.npc	medium	stem sailing_npc_boat
+npc	15445	sailing_npc_boat_pirate_4	sailing	sailing.npc	medium	stem sailing_npc_boat
+npc	14874	sailing_pirate_1	sailing	sailing.npc	medium	stem sailing_pirate
+npc	14875	sailing_pirate_2	sailing	sailing.npc	medium	stem sailing_pirate
+npc	14876	sailing_pirate_3	sailing	sailing.npc	medium	stem sailing_pirate
+npc	15378	sailing_port_wizard_1	sailing	sailing.npc	medium	stem sailing_port_wizard
+npc	15379	sailing_port_wizard_2	sailing	sailing.npc	medium	stem sailing_port_wizard
+npc	15380	sailing_port_wizard_3	sailing	sailing.npc	medium	stem sailing_port_wizard
+npc	15381	sailing_port_wizard_4	sailing	sailing.npc	medium	stem sailing_port_wizard
+npc	15352	sailing_shipyard_manager_vis	sailing	sailing.npc	medium	stem sailing_shipyard; Repair-boat op
+npc	1555	sailing_shipyard_worker_10	sailing	sailing.npc	medium	stem sailing_shipyard
+npc	3906	sailing_shipyard_worker_13	sailing	sailing.npc	medium	stem sailing_shipyard
+npc	1328	sailing_transport_trader_stan	transport_charter	trader_stan.npc	high	transport_charter scripts; placed 47_49
+npc	12780	sailing_transport_trader_stan_aldarin	transport_charter	trader_stan.npc	high	stem trader_stan; charter op
+npc	15526	sailing_transport_trader_stan_barracuda_hq	transport_charter	trader_stan.npc	high	stem trader_stan; charter op
+npc	9300	sailing_transport_trader_stan_brimhaven	transport_charter	trader_stan.npc	high	stem trader_stan; charter op
+npc	9301	sailing_transport_trader_stan_catherby	transport_charter	trader_stan.npc	high	stem trader_stan; charter op
+npc	9309	sailing_transport_trader_stan_corsaircove	transport_charter	trader_stan.npc	high	stem trader_stan; charter op
+npc	1329	sailing_transport_trader_stan_crew_man1	transport_charter	trader_stan.npc	high	transport_charter scripts; placed ports
+npc	1330	sailing_transport_trader_stan_crew_man2	transport_charter	trader_stan.npc	high	transport_charter scripts; placed ports
+npc	1331	sailing_transport_trader_stan_crew_man3	transport_charter	trader_stan.npc	high	transport_charter scripts; placed ports
+npc	12784	sailing_transport_trader_stan_crew_man1_aldarin	transport_charter	trader_stan.npc	high	stem trader_stan; charter op
+npc	15527	sailing_transport_trader_stan_crew_man1_barracuda_hq	transport_charter	trader_stan.npc	high	stem trader_stan; charter op
+npc	9313	sailing_transport_trader_stan_crew_man1_brimhaven	transport_charter	trader_stan.npc	high	stem trader_stan; charter op
+npc	9314	sailing_transport_trader_stan_crew_man1_catherby	transport_charter	trader_stan.npc	high	stem trader_stan; charter op
+npc	9322	sailing_transport_trader_stan_crew_man1_corsaircove	transport_charter	trader_stan.npc	high	stem trader_stan; charter op
+npc	15534	sailing_transport_trader_stan_crew_man1_deepfin_point	transport_charter	trader_stan.npc	high	stem trader_stan; charter op
+npc	12633	sailing_transport_trader_stan_crew_man1_landsend	transport_charter	trader_stan.npc	high	stem trader_stan; charter op
+npc	9315	sailing_transport_trader_stan_crew_man1_mosleharmless	transport_charter	trader_stan.npc	high	stem trader_stan; charter op
+npc	9316	sailing_transport_trader_stan_crew_man1_musapoint	transport_charter	trader_stan.npc	high	stem trader_stan; charter op
+npc	15506	sailing_transport_trader_stan_crew_man1_pandemonium	transport_charter	trader_stan.npc	high	stem trader_stan; charter op
+npc	15541	sailing_transport_trader_stan_crew_man1_port_roberts	transport_charter	trader_stan.npc	high	stem trader_stan; charter op
+npc	9317	sailing_transport_trader_stan_crew_man1_portkhazard	transport_charter	trader_stan.npc	high	stem trader_stan; charter op
+npc	9318	sailing_transport_trader_stan_crew_man1_portphasmatys	transport_charter	trader_stan.npc	high	stem trader_stan; charter op
+npc	9321	sailing_transport_trader_stan_crew_man1_porttyras	transport_charter	trader_stan.npc	high	stem trader_stan; charter op
+npc	9323	sailing_transport_trader_stan_crew_man1_prifddinas	transport_charter	trader_stan.npc	high	stem trader_stan; charter op
+npc	15520	sailing_transport_trader_stan_crew_man1_red_rock	transport_charter	trader_stan.npc	high	stem trader_stan; charter op
+npc	9320	sailing_transport_trader_stan_crew_man1_shipyard	transport_charter	trader_stan.npc	high	stem trader_stan; charter op
+npc	15513	sailing_transport_trader_stan_crew_man1_summer_shore	transport_charter	trader_stan.npc	high	stem trader_stan; charter op
+npc	12785	sailing_transport_trader_stan_crew_man1_sunsetcoast	transport_charter	trader_stan.npc	high	stem trader_stan; charter op
+npc	12786	sailing_transport_trader_stan_crew_man1_tempestus	transport_charter	trader_stan.npc	high	stem trader_stan; charter op
+npc	12788	sailing_transport_trader_stan_crew_man2_aldarin	transport_charter	trader_stan.npc	high	stem trader_stan; charter op
+npc	15528	sailing_transport_trader_stan_crew_man2_barracuda_hq	transport_charter	trader_stan.npc	high	stem trader_stan; charter op
+npc	9324	sailing_transport_trader_stan_crew_man2_base	transport_charter	trader_stan.npc	high	stem trader_stan; charter op
+npc	9325	sailing_transport_trader_stan_crew_man2_brimhaven	transport_charter	trader_stan.npc	high	stem trader_stan; charter op
+npc	9326	sailing_transport_trader_stan_crew_man2_catherby	transport_charter	trader_stan.npc	high	stem trader_stan; charter op
+npc	9334	sailing_transport_trader_stan_crew_man2_corsaircove	transport_charter	trader_stan.npc	high	stem trader_stan; charter op
+npc	15535	sailing_transport_trader_stan_crew_man2_deepfin_point	transport_charter	trader_stan.npc	high	stem trader_stan; charter op
+npc	12635	sailing_transport_trader_stan_crew_man2_landsend	transport_charter	trader_stan.npc	high	stem trader_stan; charter op
+npc	9327	sailing_transport_trader_stan_crew_man2_mosleharmless	transport_charter	trader_stan.npc	high	stem trader_stan; charter op
+npc	9328	sailing_transport_trader_stan_crew_man2_musapoint	transport_charter	trader_stan.npc	high	stem trader_stan; charter op
+npc	15507	sailing_transport_trader_stan_crew_man2_pandemonium	transport_charter	trader_stan.npc	high	stem trader_stan; charter op
+npc	12634	sailing_transport_trader_stan_crew_man2_piscarilius	transport_charter	trader_stan.npc	high	stem trader_stan; charter op
+npc	15542	sailing_transport_trader_stan_crew_man2_port_roberts	transport_charter	trader_stan.npc	high	stem trader_stan; charter op
+npc	9329	sailing_transport_trader_stan_crew_man2_portkhazard	transport_charter	trader_stan.npc	high	stem trader_stan; charter op
+npc	9330	sailing_transport_trader_stan_crew_man2_portphasmatys	transport_charter	trader_stan.npc	high	stem trader_stan; charter op
+npc	9333	sailing_transport_trader_stan_crew_man2_porttyras	transport_charter	trader_stan.npc	high	stem trader_stan; charter op
+npc	9335	sailing_transport_trader_stan_crew_man2_prifddinas	transport_charter	trader_stan.npc	high	stem trader_stan; charter op
+npc	15521	sailing_transport_trader_stan_crew_man2_red_rock	transport_charter	trader_stan.npc	high	stem trader_stan; charter op
+npc	9332	sailing_transport_trader_stan_crew_man2_shipyard	transport_charter	trader_stan.npc	high	stem trader_stan; charter op
+npc	15514	sailing_transport_trader_stan_crew_man2_summer_shore	transport_charter	trader_stan.npc	high	stem trader_stan; charter op
+npc	12789	sailing_transport_trader_stan_crew_man2_sunsetcoast	transport_charter	trader_stan.npc	high	stem trader_stan; charter op
+npc	12790	sailing_transport_trader_stan_crew_man2_tempestus	transport_charter	trader_stan.npc	high	stem trader_stan; charter op
+npc	12792	sailing_transport_trader_stan_crew_man3_aldarin	transport_charter	trader_stan.npc	high	stem trader_stan; charter op
+npc	15529	sailing_transport_trader_stan_crew_man3_barracuda_hq	transport_charter	trader_stan.npc	high	stem trader_stan; charter op
+npc	9336	sailing_transport_trader_stan_crew_man3_base	transport_charter	trader_stan.npc	high	stem trader_stan; charter op
+npc	9337	sailing_transport_trader_stan_crew_man3_brimhaven	transport_charter	trader_stan.npc	high	stem trader_stan; charter op
+npc	9338	sailing_transport_trader_stan_crew_man3_catherby	transport_charter	trader_stan.npc	high	stem trader_stan; charter op
+npc	9346	sailing_transport_trader_stan_crew_man3_corsaircove	transport_charter	trader_stan.npc	high	stem trader_stan; charter op
+npc	15536	sailing_transport_trader_stan_crew_man3_deepfin_point	transport_charter	trader_stan.npc	high	stem trader_stan; charter op
+npc	12637	sailing_transport_trader_stan_crew_man3_landsend	transport_charter	trader_stan.npc	high	stem trader_stan; charter op
+npc	9339	sailing_transport_trader_stan_crew_man3_mosleharmless	transport_charter	trader_stan.npc	high	stem trader_stan; charter op
+npc	9340	sailing_transport_trader_stan_crew_man3_musapoint	transport_charter	trader_stan.npc	high	stem trader_stan; charter op
+npc	15508	sailing_transport_trader_stan_crew_man3_pandemonium	transport_charter	trader_stan.npc	high	stem trader_stan; charter op
+npc	12636	sailing_transport_trader_stan_crew_man3_piscarilius	transport_charter	trader_stan.npc	high	stem trader_stan; charter op
+obj	25851	amethyst_dart_p	skill_combat	ranged/darts.obj	medium	skill_combat script; poisoned dart
+npc	15543	sailing_transport_trader_stan_crew_man3_port_roberts	transport_charter	trader_stan.npc	high	stem trader_stan; charter op
+npc	9341	sailing_transport_trader_stan_crew_man3_portkhazard	transport_charter	trader_stan.npc	high	stem trader_stan; charter op
+npc	9342	sailing_transport_trader_stan_crew_man3_portphasmatys	transport_charter	trader_stan.npc	high	stem trader_stan; charter op
+npc	9345	sailing_transport_trader_stan_crew_man3_porttyras	transport_charter	trader_stan.npc	high	stem trader_stan; charter op
+npc	9347	sailing_transport_trader_stan_crew_man3_prifddinas	transport_charter	trader_stan.npc	high	stem trader_stan; charter op
+npc	15522	sailing_transport_trader_stan_crew_man3_red_rock	transport_charter	trader_stan.npc	high	stem trader_stan; charter op
+npc	9344	sailing_transport_trader_stan_crew_man3_shipyard	transport_charter	trader_stan.npc	high	stem trader_stan; charter op
+npc	15515	sailing_transport_trader_stan_crew_man3_summer_shore	transport_charter	trader_stan.npc	high	stem trader_stan; charter op
+npc	12793	sailing_transport_trader_stan_crew_man3_sunsetcoast	transport_charter	trader_stan.npc	high	stem trader_stan; charter op
+npc	12794	sailing_transport_trader_stan_crew_man3_tempestus	transport_charter	trader_stan.npc	high	stem trader_stan; charter op
+npc	1332	sailing_transport_trader_stan_crew_woman1	transport_charter	trader_stan.npc	high	transport_charter scripts; placed ports
+npc	1333	sailing_transport_trader_stan_crew_woman2	transport_charter	trader_stan.npc	high	transport_charter scripts; placed ports
+npc	1334	sailing_transport_trader_stan_crew_woman3	transport_charter	trader_stan.npc	high	transport_charter scripts; placed ports
+npc	12796	sailing_transport_trader_stan_crew_woman1_aldarin	transport_charter	trader_stan.npc	high	stem trader_stan; charter op
+loc	33702	celastrus_tree_3	skill_farming	farming_trees.loc	high	farming celastrus patch; name family
+npc	15530	sailing_transport_trader_stan_crew_woman1_barracuda_hq	transport_charter	trader_stan.npc	high	stem trader_stan; charter op
+npc	9348	sailing_transport_trader_stan_crew_woman1_base	transport_charter	trader_stan.npc	high	stem trader_stan; charter op
+npc	9349	sailing_transport_trader_stan_crew_woman1_brimhaven	transport_charter	trader_stan.npc	high	stem trader_stan; charter op
+npc	9350	sailing_transport_trader_stan_crew_woman1_catherby	transport_charter	trader_stan.npc	high	stem trader_stan; charter op
+npc	9358	sailing_transport_trader_stan_crew_woman1_corsaircove	transport_charter	trader_stan.npc	high	stem trader_stan; charter op
+npc	15537	sailing_transport_trader_stan_crew_woman1_deepfin_point	transport_charter	trader_stan.npc	high	stem trader_stan; charter op
+npc	12639	sailing_transport_trader_stan_crew_woman1_landsend	transport_charter	trader_stan.npc	high	stem trader_stan; charter op
+npc	9351	sailing_transport_trader_stan_crew_woman1_mosleharmless	transport_charter	trader_stan.npc	high	stem trader_stan; charter op
+npc	9352	sailing_transport_trader_stan_crew_woman1_musapoint	transport_charter	trader_stan.npc	high	stem trader_stan; charter op
+npc	15509	sailing_transport_trader_stan_crew_woman1_pandemonium	transport_charter	trader_stan.npc	high	stem trader_stan; charter op
+npc	12638	sailing_transport_trader_stan_crew_woman1_piscarilius	transport_charter	trader_stan.npc	high	stem trader_stan; charter op
+npc	15544	sailing_transport_trader_stan_crew_woman1_port_roberts	transport_charter	trader_stan.npc	high	stem trader_stan; charter op
+npc	9353	sailing_transport_trader_stan_crew_woman1_portkhazard	transport_charter	trader_stan.npc	high	stem trader_stan; charter op
+npc	9354	sailing_transport_trader_stan_crew_woman1_portphasmatys	transport_charter	trader_stan.npc	high	stem trader_stan; charter op
+varp	2322	varp_gauntlet_transmit	minigames/minigame_gauntlet	gauntlet.varp	high	used_by gauntlet varbits; gauntlet.varp
+npc	9357	sailing_transport_trader_stan_crew_woman1_porttyras	transport_charter	trader_stan.npc	high	stem trader_stan; charter op
+npc	9359	sailing_transport_trader_stan_crew_woman1_prifddinas	transport_charter	trader_stan.npc	high	stem trader_stan; charter op
+npc	15523	sailing_transport_trader_stan_crew_woman1_red_rock	transport_charter	trader_stan.npc	high	stem trader_stan; charter op
+npc	9356	sailing_transport_trader_stan_crew_woman1_shipyard	transport_charter	trader_stan.npc	high	stem trader_stan; charter op
+npc	15516	sailing_transport_trader_stan_crew_woman1_summer_shore	transport_charter	trader_stan.npc	high	stem trader_stan; charter op
+npc	12797	sailing_transport_trader_stan_crew_woman1_sunsetcoast	transport_charter	trader_stan.npc	high	stem trader_stan; charter op
+npc	12798	sailing_transport_trader_stan_crew_woman1_tempestus	transport_charter	trader_stan.npc	high	stem trader_stan; charter op
+npc	12800	sailing_transport_trader_stan_crew_woman2_aldarin	transport_charter	trader_stan.npc	high	stem trader_stan; charter op
+npc	15531	sailing_transport_trader_stan_crew_woman2_barracuda_hq	transport_charter	trader_stan.npc	high	stem trader_stan; charter op
+npc	9360	sailing_transport_trader_stan_crew_woman2_base	transport_charter	trader_stan.npc	high	stem trader_stan; charter op
+npc	9361	sailing_transport_trader_stan_crew_woman2_brimhaven	transport_charter	trader_stan.npc	high	stem trader_stan; charter op
+npc	9362	sailing_transport_trader_stan_crew_woman2_catherby	transport_charter	trader_stan.npc	high	stem trader_stan; charter op
+npc	9370	sailing_transport_trader_stan_crew_woman2_corsaircove	transport_charter	trader_stan.npc	high	stem trader_stan; charter op
+npc	15538	sailing_transport_trader_stan_crew_woman2_deepfin_point	transport_charter	trader_stan.npc	high	stem trader_stan; charter op
+loc	8189	hammer_hops_1_dead	skill_farming	farming_hops.loc	high	farming hops patch; used_by hops patches
+npc	12641	sailing_transport_trader_stan_crew_woman2_landsend	transport_charter	trader_stan.npc	high	stem trader_stan; charter op
+npc	9363	sailing_transport_trader_stan_crew_woman2_mosleharmless	transport_charter	trader_stan.npc	high	stem trader_stan; charter op
+npc	9364	sailing_transport_trader_stan_crew_woman2_musapoint	transport_charter	trader_stan.npc	high	stem trader_stan; charter op
+npc	15510	sailing_transport_trader_stan_crew_woman2_pandemonium	transport_charter	trader_stan.npc	high	stem trader_stan; charter op
+npc	12640	sailing_transport_trader_stan_crew_woman2_piscarilius	transport_charter	trader_stan.npc	high	stem trader_stan; charter op
+npc	15545	sailing_transport_trader_stan_crew_woman2_port_roberts	transport_charter	trader_stan.npc	high	stem trader_stan; charter op
+npc	9365	sailing_transport_trader_stan_crew_woman2_portkhazard	transport_charter	trader_stan.npc	high	stem trader_stan; charter op
+npc	9366	sailing_transport_trader_stan_crew_woman2_portphasmatys	transport_charter	trader_stan.npc	high	stem trader_stan; charter op
+npc	9369	sailing_transport_trader_stan_crew_woman2_porttyras	transport_charter	trader_stan.npc	high	stem trader_stan; charter op
+npc	9371	sailing_transport_trader_stan_crew_woman2_prifddinas	transport_charter	trader_stan.npc	high	stem trader_stan; charter op
+npc	15524	sailing_transport_trader_stan_crew_woman2_red_rock	transport_charter	trader_stan.npc	high	stem trader_stan; charter op
+npc	9368	sailing_transport_trader_stan_crew_woman2_shipyard	transport_charter	trader_stan.npc	high	stem trader_stan; charter op
+npc	15517	sailing_transport_trader_stan_crew_woman2_summer_shore	transport_charter	trader_stan.npc	high	stem trader_stan; charter op
+npc	12801	sailing_transport_trader_stan_crew_woman2_sunsetcoast	transport_charter	trader_stan.npc	high	stem trader_stan; charter op
+loc	8524	yew_tree_diseased_fullygrown	skill_farming	farming_trees.loc	high	farming tree patch; used_by tree patches
+npc	12802	sailing_transport_trader_stan_crew_woman2_tempestus	transport_charter	trader_stan.npc	high	stem trader_stan; charter op
+npc	12804	sailing_transport_trader_stan_crew_woman3_aldarin	transport_charter	trader_stan.npc	high	stem trader_stan; charter op
+npc	15532	sailing_transport_trader_stan_crew_woman3_barracuda_hq	transport_charter	trader_stan.npc	high	stem trader_stan; charter op
+npc	9372	sailing_transport_trader_stan_crew_woman3_base	transport_charter	trader_stan.npc	high	stem trader_stan; charter op
+npc	9373	sailing_transport_trader_stan_crew_woman3_brimhaven	transport_charter	trader_stan.npc	high	stem trader_stan; charter op
+npc	9374	sailing_transport_trader_stan_crew_woman3_catherby	transport_charter	trader_stan.npc	high	stem trader_stan; charter op
+npc	9382	sailing_transport_trader_stan_crew_woman3_corsaircove	transport_charter	trader_stan.npc	high	stem trader_stan; charter op
+npc	15539	sailing_transport_trader_stan_crew_woman3_deepfin_point	transport_charter	trader_stan.npc	high	stem trader_stan; charter op
+npc	12643	sailing_transport_trader_stan_crew_woman3_landsend	transport_charter	trader_stan.npc	high	stem trader_stan; charter op
+npc	9375	sailing_transport_trader_stan_crew_woman3_mosleharmless	transport_charter	trader_stan.npc	high	stem trader_stan; charter op
+npc	9376	sailing_transport_trader_stan_crew_woman3_musapoint	transport_charter	trader_stan.npc	high	stem trader_stan; charter op
+npc	15511	sailing_transport_trader_stan_crew_woman3_pandemonium	transport_charter	trader_stan.npc	high	stem trader_stan; charter op
+npc	12642	sailing_transport_trader_stan_crew_woman3_piscarilius	transport_charter	trader_stan.npc	high	stem trader_stan; charter op
+npc	15546	sailing_transport_trader_stan_crew_woman3_port_roberts	transport_charter	trader_stan.npc	high	stem trader_stan; charter op
+varp	3539	varp_settings_varp_ehc_4	player	settings_ehc.varp	medium	name family varp_settings_varp_ehc; player majority
+npc	9377	sailing_transport_trader_stan_crew_woman3_portkhazard	transport_charter	trader_stan.npc	high	stem trader_stan; charter op
+npc	9378	sailing_transport_trader_stan_crew_woman3_portphasmatys	transport_charter	trader_stan.npc	high	stem trader_stan; charter op
+npc	9381	sailing_transport_trader_stan_crew_woman3_porttyras	transport_charter	trader_stan.npc	high	stem trader_stan; charter op
+npc	9383	sailing_transport_trader_stan_crew_woman3_prifddinas	transport_charter	trader_stan.npc	high	stem trader_stan; charter op
+npc	15525	sailing_transport_trader_stan_crew_woman3_red_rock	transport_charter	trader_stan.npc	high	stem trader_stan; charter op
+npc	9380	sailing_transport_trader_stan_crew_woman3_shipyard	transport_charter	trader_stan.npc	high	stem trader_stan; charter op
+npc	15518	sailing_transport_trader_stan_crew_woman3_summer_shore	transport_charter	trader_stan.npc	high	stem trader_stan; charter op
+npc	12805	sailing_transport_trader_stan_crew_woman3_sunsetcoast	transport_charter	trader_stan.npc	high	stem trader_stan; charter op
+npc	12806	sailing_transport_trader_stan_crew_woman3_tempestus	transport_charter	trader_stan.npc	high	stem trader_stan; charter op
+npc	15533	sailing_transport_trader_stan_deepfin_point	transport_charter	trader_stan.npc	high	stem trader_stan; charter op
+npc	12631	sailing_transport_trader_stan_landsend	transport_charter	trader_stan.npc	high	stem trader_stan; charter op
+npc	9302	sailing_transport_trader_stan_mosleharmless	transport_charter	trader_stan.npc	high	stem trader_stan; charter op
+npc	9303	sailing_transport_trader_stan_musapoint	transport_charter	trader_stan.npc	high	stem trader_stan; charter op
+npc	15505	sailing_transport_trader_stan_pandemonium	transport_charter	trader_stan.npc	high	stem trader_stan; charter op
+npc	12630	sailing_transport_trader_stan_piscarilius	transport_charter	trader_stan.npc	high	stem trader_stan; charter op
+npc	15540	sailing_transport_trader_stan_port_roberts	transport_charter	trader_stan.npc	high	stem trader_stan; charter op
+npc	9304	sailing_transport_trader_stan_portkhazard	transport_charter	trader_stan.npc	high	stem trader_stan; charter op
+npc	9305	sailing_transport_trader_stan_portphasmatys	transport_charter	trader_stan.npc	high	stem trader_stan; charter op
+npc	9307	sailing_transport_trader_stan_portsarim	transport_charter	trader_stan.npc	high	transport_charter script; charter op
+npc	9311	sailing_transport_trader_stan_porttyras	transport_charter	trader_stan.npc	high	stem trader_stan; charter op
+npc	9310	sailing_transport_trader_stan_prifddinas	transport_charter	trader_stan.npc	high	stem trader_stan; charter op
+npc	15519	sailing_transport_trader_stan_red_rock	transport_charter	trader_stan.npc	high	stem trader_stan; charter op
+npc	9308	sailing_transport_trader_stan_shipyard	transport_charter	trader_stan.npc	high	stem trader_stan; charter op

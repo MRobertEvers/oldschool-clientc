@@ -1,251 +1,251 @@
 type	id	name	home_folder	home_file	confidence	reason
-loc	1840	loc_1840	ladders_stairs	configs/ladders.loc	low	ladder or stairs near ids
-loc	1841	loc_1841	ladders_stairs	configs/ladders.loc	low	ladder or stairs near ids
-loc	1843	loc_1843	ladders_stairs	configs/ladders.loc	low	ladder or stairs near ids
-loc	1844	loc_1844	ladders_stairs	configs/ladders.loc	low	ladder or stairs near ids
-loc	1845	loc_1845	areas/area_ardougne_west	configs/ardougne_west.loc	low	placed area_ardougne_west
-loc	1846	loc_1846	ladders_stairs	configs/ladders.loc	low	ladder or stairs near ids
-loc	1847	loc_1847	ladders_stairs	configs/ladders.loc	low	ladder or stairs near ids
-loc	1848	loc_1848	ladders_stairs	configs/ladders.loc	low	ladder or stairs near ids
-loc	1849	loc_1849	ladders_stairs	configs/ladders.loc	low	ladder or stairs near ids
-loc	1850	loc_1850	areas/area_taverly	configs/taverly.loc	low	placed area_taverly
-loc	1851	loc_1851	ladders_stairs	configs/ladders.loc	low	ladder or stairs near ids
-loc	1853	loc_1853	general	configs/bay_window.loc	low	many areas; near ids only
-loc	1854	loc_1854	general	configs/bay_window.loc	low	many areas; near ids only
-loc	1855	loc_1855	general	configs/bay_window.loc	low	many areas; near ids only
-loc	1856	loc_1856	areas/area_yanille	configs/yanille.loc	low	unplaced; near ids only
-loc	1857	loc_1857	areas/area_yanille	configs/yanille.loc	low	unplaced; near ids only
-loc	1858	loc_1858	areas/area_alkharid	configs/alkharid.loc	low	placed area_alkharid
-loc	1859	loc_1859	general	configs/bay_window.loc	low	many areas; near ids only
-loc	1860	loc_1860	general	configs/bay_window.loc	low	many areas; near ids only
-loc	1862	loc_1862	general	configs/bay_window.loc	low	many areas; near ids only
-loc	1863	loc_1863	general	configs/bay_window.loc	low	many areas; near ids only
-loc	1865	loc_1865	general	configs/timberdefence.loc	low	many areas; near ids only
-loc	1867	loc_1867	general	configs/timberdefence.loc	low	many areas; near ids only
-loc	1868	loc_1868	general	configs/timberdefence.loc	low	many areas; near ids only
-loc	1869	loc_1869	general	configs/timberdefence.loc	low	many areas; near ids only
-loc	1870	loc_1870	general	configs/timberdefence.loc	low	many areas; near ids only
-loc	1871	loc_1871	general	configs/timberdefence.loc	low	many areas; near ids only
-loc	1872	loc_1872	general	configs/timberdefence.loc	low	many areas; near ids only
-loc	1873	loc_1873	general	configs/timberdefence.loc	low	many areas; near ids only
-loc	1874	loc_1874	general	configs/timberdefence.loc	low	many areas; near ids only
-loc	1875	loc_1875	areas/area_ardougne_east	configs/ardougne_east.loc	low	placed area_ardougne_east
-loc	1878	loc_1878	general	configs/altar_slab.loc	low	many areas; near ids only
-loc	1879	loc_1879	general	configs/altar_slab.loc	low	many areas; near ids only
-loc	1880	loc_1880	areas/area_misthalin_underground	configs/misthalin_underground.loc	low	placed area_misthalin_undergrou
-loc	1881	loc_1881	general	configs/altar_slab.loc	low	many areas; near ids only
-loc	1886	loc_1886	areas/area_wilderness	configs/wilderness.loc	low	placed area_wilderness
-loc	1887	loc_1887	general	configs/altar_slab.loc	low	many areas; near ids only
-loc	1889	loc_1889	areas/area_yanille	configs/yanille.loc	low	placed area_yanille
-loc	1890	loc_1890	areas/area_yanille	configs/yanille.loc	low	placed area_yanille
-loc	1891	loc_1891	areas/area_yanille	configs/yanille.loc	low	placed area_yanille
-loc	1893	loc_1893	general	configs/altar_slab.loc	low	many areas; near ids only
-loc	1894	loc_1894	areas/area_ardougne_east	configs/ardougne_east.loc	low	placed area_ardougne_east
-loc	1895	loc_1895	areas/area_ardougne_east	configs/ardougne_east.loc	low	placed area_ardougne_east
-loc	1902	loc_1902	general	configs/oldlongtable.loc	low	many areas; near ids only
-loc	1903	loc_1903	general	configs/oldlongtable.loc	low	many areas; near ids only
-loc	1904	loc_1904	general	configs/oldlongtable.loc	low	many areas; near ids only
-loc	1905	loc_1905	general	configs/oldlongtable.loc	low	many areas; near ids only
-loc	1907	loc_1907	areas/area_yanille	configs/yanille.loc	low	placed area_yanille
-loc	1908	loc_1908	areas/area_ardougne_east	configs/ardougne_east.loc	low	placed area_ardougne_east
-loc	1909	loc_1909	general	configs/oldlongtable.loc	low	many areas; near ids only
-loc	1911	loc_1911	general	configs/oldlongtable.loc	low	many areas; near ids only
-loc	1912	loc_1912	general	configs/oldlongtable.loc	low	many areas; near ids only
-loc	1913	loc_1913	general	configs/oldlongtable.loc	low	many areas; near ids only
-loc	1914	loc_1914	general	configs/oldlongtable.loc	low	many areas; near ids only
-loc	1920	loc_1920	areas/area_yanille	configs/yanille.loc	low	placed area_yanille
-loc	1923	loc_1923	general	configs/oldlongtable.loc	low	many areas; near ids only
-loc	1924	loc_1924	general	configs/oldlongtable.loc	low	many areas; near ids only
-loc	1925	loc_1925	general	configs/oldlongtable.loc	low	many areas; near ids only
-loc	1926	loc_1926	general	configs/oldlongtable.loc	low	many areas; near ids only
-loc	1927	loc_1927	general	configs/oldlongtable.loc	low	many areas; near ids only
-loc	1928	loc_1928	general	configs/oldlongtable.loc	low	many areas; near ids only
-loc	1929	loc_1929	general	configs/oldlongtable.loc	low	many areas; near ids only
-loc	1930	loc_1930	general	configs/oldlongtable.loc	low	many areas; near ids only
-loc	1931	loc_1931	general	configs/oldlongtable.loc	low	many areas; near ids only
-loc	1933	loc_1933	general	configs/oldlongtable.loc	low	many areas; near ids only
-loc	1934	loc_1934	general	configs/oldlongtable.loc	low	many areas; near ids only
-loc	1935	loc_1935	general	configs/oldlongtable.loc	low	many areas; near ids only
-loc	1936	loc_1936	general	configs/oldlongtable.loc	low	many areas; near ids only
-loc	1937	loc_1937	areas/area_ardougne_east	configs/ardougne_east.loc	low	placed area_ardougne_east
-loc	1938	loc_1938	general	configs/oldlongtable.loc	low	many areas; near ids only
-loc	1940	loc_1940	general	configs/oldwall_castletower.loc	low	many areas; near ids only
-loc	1943	loc_1943	areas/area_burthorpe	configs/burthorpe.loc	low	placed area_burthorpe
-loc	1944	loc_1944	areas/area_burthorpe	configs/burthorpe.loc	low	placed area_burthorpe
-loc	1945	loc_1945	general	configs/oldwall_castletower.loc	low	many areas; near ids only
-loc	1946	loc_1946	general	configs/oldwall_castletower.loc	low	many areas; near ids only
-loc	1954	loc_1954	general	configs/pileofbricks.loc	low	many areas; near ids only
-loc	1955	loc_1955	general	configs/pileofbricks.loc	low	many areas; near ids only
-loc	1956	loc_1956	areas/area_gnome	configs/gnome.loc	low	placed area_gnome
-loc	1957	loc_1957	areas/area_gnome	configs/gnome.loc	low	placed area_gnome
-loc	1958	loc_1958	areas/area_gnome	configs/gnome.loc	low	placed area_gnome
-loc	1959	loc_1959	areas/area_gnome	configs/gnome.loc	low	placed area_gnome
-loc	1960	loc_1960	areas/area_gnome	configs/gnome.loc	low	placed area_gnome
-loc	1961	loc_1961	areas/area_gnome	configs/gnome.loc	low	placed area_gnome
-loc	1962	loc_1962	areas/area_gnome	configs/gnome.loc	low	placed area_gnome
-loc	1963	loc_1963	areas/area_gnome	configs/gnome.loc	low	placed area_gnome
-loc	1964	loc_1964	areas/area_gnome	configs/gnome.loc	low	placed area_gnome
-loc	1965	loc_1965	areas/area_gnome	configs/gnome.loc	low	placed area_gnome
-loc	1966	loc_1966	areas/area_gnome	configs/gnome.loc	low	placed area_gnome
-loc	1971	loc_1971	areas/area_gnome	configs/gnome.loc	low	placed area_gnome
-loc	1972	loc_1972	areas/area_gnome	configs/gnome.loc	low	placed area_gnome
-loc	1973	loc_1973	areas/area_gnome	configs/gnome.loc	low	placed area_gnome
-loc	1974	loc_1974	areas/area_gnome	configs/gnome.loc	low	placed area_gnome
-loc	1975	loc_1975	areas/area_gnome	configs/gnome.loc	low	placed area_gnome
-loc	1976	loc_1976	areas/area_gnome	configs/gnome.loc	low	placed area_gnome
-loc	1977	loc_1977	areas/area_gnome	configs/gnome.loc	low	placed area_gnome
-loc	1978	loc_1978	areas/area_gnome	configs/gnome.loc	low	placed area_gnome
-loc	1979	loc_1979	areas/area_gnome	configs/gnome.loc	low	placed area_gnome
-loc	1980	loc_1980	areas/area_gnome	configs/gnome.loc	low	placed area_gnome
-loc	1981	loc_1981	areas/area_gnome	configs/gnome.loc	low	placed area_gnome
-loc	1982	loc_1982	doors	configs/doors.loc	low	door in many areas
-loc	1983	loc_1983	doors	configs/doors.loc	low	door in many areas
-loc	1984	loc_1984	doors	configs/doors.loc	low	door in many areas
-loc	1992	loc_1992	quests/quest_waterfall	configs/waterfall.loc	medium	near ids; neighbours in quest_waterfall
-loc	1993	loc_1993	quests/quest_waterfall	configs/waterfall.loc	low	near ids; neighbours in quest_waterfall
-loc	1994	loc_1994	quests/quest_waterfall	configs/waterfall.loc	low	near ids; neighbours in quest_waterfall
-loc	2005	loc_2005	quests/quest_waterfall	configs/waterfall.loc	medium	near ids; neighbours in quest_waterfall
-loc	2007	loc_2007	quests/quest_waterfall	configs/waterfall.loc	low	near ids; neighbours in quest_waterfall
-loc	2008	loc_2008	quests/quest_waterfall	configs/waterfall.loc	low	near ids; neighbours in quest_waterfall
-loc	2009	loc_2009	quests/quest_waterfall	configs/waterfall.loc	low	near ids; neighbours in quest_waterfall
-loc	2010	loc_2010	quests/quest_waterfall	configs/waterfall.loc	medium	near ids; neighbours in quest_waterfall
-loc	2014	loc_2014	quests/quest_legends	configs/legends.loc	low	Chalice of Eternity, Legends' Quest
-loc	2016	loc_2016	general	configs/red_worm_corner.loc	low	many areas; near ids only
-loc	2017	loc_2017	areas/area_seers	configs/seers.loc	low	unplaced; near ids only
-loc	2018	loc_2018	areas/area_seers	configs/seers.loc	low	unplaced; near ids only
-loc	2020	loc_2020	quests/quest_waterfall	configs/waterfall.loc	low	dead tree or whirlpool by waterfall run
-loc	2021	loc_2021	quests/quest_waterfall	configs/waterfall.loc	low	dead tree or whirlpool by waterfall run
-loc	2025	loc_2025	quests/quest_hetty	configs/hetty.loc	medium	near ids; neighbours in quest_hetty
-loc	2026	loc_2026	skill_fishing	configs/fishing.loc	high	fishing spot
-loc	2073	loc_2073	areas/area_karamja	configs/karamja.loc	medium	placed area_karamja
-loc	2078	loc_2078	areas/area_desert	configs/desert.loc	medium	placed area_desert
-loc	2090	loc_2090	skill_mining	configs/rocks.loc	high	rocks Mine option
-loc	2091	loc_2091	skill_mining	configs/rocks.loc	high	rocks Mine option
-loc	2092	loc_2092	skill_mining	configs/rocks.loc	high	rocks Mine option
-loc	2093	loc_2093	skill_mining	configs/rocks.loc	high	rocks Mine option
-loc	2094	loc_2094	skill_mining	configs/rocks.loc	high	rocks Mine option
-loc	2095	loc_2095	skill_mining	configs/rocks.loc	high	rocks Mine option
-loc	2096	loc_2096	skill_mining	configs/rocks.loc	high	rocks Mine option
-loc	2097	loc_2097	skill_mining	configs/rocks.loc	high	rocks Mine option
-loc	2098	loc_2098	skill_mining	configs/rocks.loc	high	rocks Mine option
-loc	2099	loc_2099	skill_mining	configs/rocks.loc	high	rocks Mine option
-loc	2100	loc_2100	skill_mining	configs/rocks.loc	high	rocks Mine option
-loc	2101	loc_2101	skill_mining	configs/rocks.loc	high	rocks Mine option
-loc	2102	loc_2102	skill_mining	configs/rocks.loc	high	rocks Mine option
-loc	2103	loc_2103	skill_mining	configs/rocks.loc	high	rocks Mine option
-loc	2104	loc_2104	skill_mining	configs/rocks.loc	high	rocks Mine option
-loc	2105	loc_2105	skill_mining	configs/rocks.loc	high	rocks Mine option
-loc	2106	loc_2106	skill_mining	configs/rocks.loc	high	rocks Mine option
-loc	2107	loc_2107	skill_mining	configs/rocks.loc	high	rocks Mine option
-loc	2108	loc_2108	skill_mining	configs/rocks.loc	high	rocks Mine option
-loc	2109	loc_2109	skill_mining	configs/rocks.loc	high	rocks Mine option
-loc	2110	loc_2110	skill_mining	configs/rocks.loc	high	rocks Mine option
-loc	2113	loc_2113	areas/area_falador	configs/falador.loc	medium	placed area_falador
-loc	2118	loc_2118	quests/quest_waterfall	configs/waterfall.loc	low	dead tree or whirlpool by waterfall run
-loc	2119	loc_2119	skill_mining	configs/rocks.loc	high	rocks Mine option
-loc	2120	loc_2120	skill_mining	configs/rocks.loc	high	rocks Mine option
-loc	2121	loc_2121	skill_mining	configs/rocks.loc	high	rocks Mine option
-loc	2122	loc_2122	skill_mining	configs/rocks.loc	high	rocks Mine option
-loc	2123	loc_2123	skill_mining	configs/rocks.loc	high	rocks Mine option
-loc	2124	loc_2124	skill_mining	configs/rocks.loc	high	rocks Mine option
-loc	2125	loc_2125	skill_mining	configs/rocks.loc	high	rocks Mine option
-loc	2126	loc_2126	skill_mining	configs/rocks.loc	high	rocks Mine option
-loc	2127	loc_2127	skill_mining	configs/rocks.loc	high	rocks Mine option
-loc	2128	loc_2128	skill_mining	configs/rocks.loc	high	rocks Mine option
-loc	2129	loc_2129	skill_mining	configs/rocks.loc	high	rocks Mine option
-loc	2130	loc_2130	skill_mining	configs/rocks.loc	high	rocks Mine option
-loc	2131	loc_2131	skill_mining	configs/rocks.loc	high	rocks Mine option
-loc	2132	loc_2132	skill_mining	configs/rocks.loc	high	rocks Mine option
-loc	2133	loc_2133	skill_mining	configs/rocks.loc	high	rocks Mine option
-loc	2134	loc_2134	skill_mining	configs/rocks.loc	high	rocks Mine option
-loc	2135	loc_2135	skill_mining	configs/rocks.loc	high	rocks Mine option
-loc	2136	loc_2136	skill_mining	configs/rocks.loc	high	rocks Mine option
-loc	2137	loc_2137	skill_mining	configs/rocks.loc	high	rocks Mine option
-loc	2138	loc_2138	skill_mining	configs/rocks.loc	high	rocks Mine option
-loc	2139	loc_2139	skill_mining	configs/rocks.loc	high	rocks Mine option
-loc	2140	loc_2140	skill_mining	configs/rocks.loc	high	rocks Mine option
-loc	2146	loc_2146	quests/quest_priest	configs/priest.loc	low	near ids; neighbours in quest_priest
-loc	2156	loc_2156	areas/area_yanille	configs/yanille.loc	medium	placed area_yanille
-loc	2157	loc_2157	areas/area_yanille	configs/yanille.loc	medium	placed area_yanille
-loc	2158	loc_2158	areas/area_yanille	configs/yanille.loc	medium	placed area_yanille
-loc	2164	loc_2164	minigames/game_trawler	configs/trawler.loc	medium	trawler net, hull, leak, gangplank
-loc	2165	loc_2165	minigames/game_trawler	configs/trawler.loc	medium	trawler net, hull, leak, gangplank
-loc	2167	loc_2167	minigames/game_trawler	configs/trawler.loc	medium	trawler net, hull, leak, gangplank
-loc	2171	loc_2171	minigames/game_trawler	configs/trawler.loc	low	near ids; neighbours in game_trawler
-loc	2172	loc_2172	minigames/game_trawler	configs/trawler.loc	medium	trawler net, hull, leak, gangplank
-loc	2173	loc_2173	minigames/game_trawler	configs/trawler.loc	medium	trawler net, hull, leak, gangplank
-loc	2174	loc_2174	minigames/game_trawler	configs/trawler.loc	medium	trawler net, hull, leak, gangplank
-loc	2175	loc_2175	minigames/game_trawler	configs/trawler.loc	medium	trawler net, hull, leak, gangplank
-loc	2177	loc_2177	minigames/game_trawler	configs/trawler.loc	medium	trawler net, hull, leak, gangplank
-loc	2178	loc_2178	minigames/game_trawler	configs/trawler.loc	medium	trawler net, hull, leak, gangplank
-loc	2179	loc_2179	minigames/game_trawler	configs/trawler.loc	medium	trawler net, hull, leak, gangplank
-loc	2188	loc_2188	doors	configs/doors.loc	medium	door near ids
-loc	2189	loc_2189	doors	configs/doors.loc	medium	door near ids
-loc	2192	loc_2192	quests/quest_itgronigen	configs/itgronigen.loc	medium	near ids; neighbours in quest_itgronigen
-loc	2193	loc_2193	quests/quest_itgronigen	configs/itgronigen.loc	medium	near ids; neighbours in quest_itgronigen
-loc	2195	loc_2195	quests/quest_itgronigen	configs/itgronigen.loc	low	near ids; neighbours in quest_itgronigen
-loc	2196	loc_2196	quests/quest_itgronigen	configs/itgronigen.loc	low	near ids; neighbours in quest_itgronigen
-loc	2197	loc_2197	quests/quest_itgronigen	configs/itgronigen.loc	low	near ids; neighbours in quest_itgronigen
-loc	2198	loc_2198	quests/quest_itgronigen	configs/itgronigen.loc	low	near ids; neighbours in quest_itgronigen
-loc	2201	loc_2201	doors	configs/doors.loc	low	door near ids
-loc	2202	loc_2202	doors	configs/doors.loc	low	door near ids
-loc	2204	loc_2204	doors	configs/doors.loc	low	door near ids
-loc	2205	loc_2205	doors	configs/doors.loc	low	door in many areas
-loc	2206	loc_2206	doors	configs/doors.loc	low	door near ids
-loc	2213	loc_2213	interface_bank	configs/interface_bank.loc	medium	bank booth
-loc	2216	loc_2216	areas/area_shilo	configs/shilo.loc	medium	placed area_shilo
-loc	2228	loc_2228	quests/quest_zombiequeen	configs/zombiequeen.loc	low	near ids; neighbours in quest_zombiequeen
-loc	2232	loc_2232	areas/area_karamja	configs/karamja.loc	low	placed area_karamja
-loc	2233	loc_2233	areas/area_karamja	configs/karamja.loc	low	placed area_karamja
-loc	2266	loc_2266	areas/area_shilo	configs/shilo.loc	medium	placed area_shilo
-loc	2274	loc_2274	skill_agility	configs/agility.loc	medium	agility obstacle
-loc	2275	loc_2275	general	configs/rock.loc	low	named scenery, many areas
-loc	2282	loc_2282	skill_agility	configs/agility.loc	medium	agility obstacle
-loc	2283	loc_2283	skill_agility	configs/agility.loc	medium	agility obstacle
-loc	2285	loc_2285	skill_agility	configs/agility.loc	medium	agility obstacle
-loc	2286	loc_2286	skill_agility	configs/agility.loc	medium	agility obstacle
-loc	2290	loc_2290	skill_woodcutting	configs/trees.loc	low	near ids; neighbours in skill_woodcutting
-loc	2291	loc_2291	general	configs/hollow_tree.loc	low	many areas; near ids only
-loc	2292	loc_2292	general	configs/hollow_tree.loc	low	many areas; near ids only
-loc	2293	loc_2293	general	configs/hollow_tree.loc	low	many areas; near ids only
-loc	2294	loc_2294	skill_agility	configs/agility.loc	medium	agility obstacle
-loc	2295	loc_2295	skill_agility	configs/agility.loc	medium	agility obstacle
-loc	2296	loc_2296	skill_agility	configs/agility.loc	medium	agility obstacle
-loc	2297	loc_2297	skill_agility	configs/agility.loc	medium	agility obstacle
-loc	2298	loc_2298	skill_agility	configs/agility.loc	medium	agility obstacle
-loc	2302	loc_2302	skill_agility	configs/agility.loc	medium	agility obstacle
-loc	2303	loc_2303	skill_agility	configs/agility.loc	medium	agility obstacle
-loc	2306	loc_2306	general	configs/spikes_many.loc	low	many areas; near ids only
-loc	2307	loc_2307	areas/area_wilderness	configs/wilderness.loc	medium	placed area_wilderness
-loc	2308	loc_2308	areas/area_wilderness	configs/wilderness.loc	medium	placed area_wilderness
-loc	2309	loc_2309	areas/area_wilderness	configs/wilderness.loc	medium	placed area_wilderness
-loc	2311	loc_2311	skill_agility	configs/agility.loc	medium	agility obstacle
-loc	2312	loc_2312	skill_agility	configs/agility.loc	medium	agility obstacle
-loc	2316	loc_2316	areas/area_yanille	configs/yanille.loc	medium	placed area_yanille
-loc	2320	loc_2320	skill_agility	configs/agility.loc	medium	agility obstacle
-loc	2321	loc_2321	skill_agility	configs/agility.loc	medium	agility obstacle
-loc	2322	loc_2322	skill_agility	configs/agility.loc	medium	agility obstacle
-loc	2323	loc_2323	skill_agility	configs/agility.loc	medium	agility obstacle
-loc	2324	loc_2324	skill_agility	configs/agility.loc	medium	agility obstacle
-loc	2329	loc_2329	areas/area_wilderness	configs/wilderness.loc	low	placed area_wilderness
-loc	2330	loc_2330	areas/area_wilderness	configs/wilderness.loc	low	placed area_wilderness
-loc	2331	loc_2331	areas/area_wilderness	configs/wilderness.loc	low	placed area_wilderness
-loc	2333	loc_2333	skill_agility	configs/agility.loc	medium	agility obstacle
-loc	2334	loc_2334	skill_agility	configs/agility.loc	medium	agility obstacle
-loc	2335	loc_2335	skill_agility	configs/agility.loc	medium	agility obstacle
-loc	2340	loc_2340	quests/quest_blackknight	configs/blackknight.loc	low	near ids; neighbours in quest_blackknight
-loc	2359	loc_2359	quests/quest_itexam	configs/itexam.loc	low	near ids; neighbours in quest_itexam
-loc	2384	loc_2384	general	configs/swamp_digdugupsoil.loc	low	many areas; near ids only
-loc	2385	loc_2385	general	configs/swamp_digdugupsoil.loc	low	many areas; near ids only
-loc	2386	loc_2386	general	configs/swamp_digdugupsoil.loc	low	many areas; near ids only
-loc	2387	loc_2387	general	configs/swamp_digdugupsoil.loc	low	many areas; near ids only
-loc	2388	loc_2388	general	configs/swamp_digdugupsoil.loc	low	many areas; near ids only
-loc	2389	loc_2389	general	configs/swamp_digdugupsoil.loc	low	many areas; near ids only
-loc	2390	loc_2390	general	configs/swamp_digdugupsoil.loc	low	many areas; near ids only
-loc	2402	loc_2402	quests/quest_blackarmgang	configs/blackarmgang.loc	low	near ids; neighbours in quest_blackarmgang
-loc	2444	loc_2444	quests/quest_grandtree	configs/grandtree.loc	low	near ids; neighbours in quest_grandtree
-loc	2446	loc_2446	quests/quest_grandtree	configs/grandtree.loc	low	near ids; neighbours in quest_grandtree
-loc	2452	loc_2452	skill_runecraft	configs/runecraft.loc	low	mysterious ruins or rune portal
-loc	2453	loc_2453	skill_runecraft	configs/runecraft.loc	low	mysterious ruins or rune portal
-loc	2454	loc_2454	skill_runecraft	configs/runecraft.loc	low	mysterious ruins or rune portal
-loc	2455	loc_2455	skill_runecraft	configs/runecraft.loc	low	mysterious ruins or rune portal
+loc	1840	loc_1840	ladders_stairs	ladders.loc	low	ladder or stairs near ids
+loc	1841	loc_1841	ladders_stairs	ladders.loc	low	ladder or stairs near ids
+loc	1843	loc_1843	ladders_stairs	ladders.loc	low	ladder or stairs near ids
+loc	1844	loc_1844	ladders_stairs	ladders.loc	low	ladder or stairs near ids
+loc	1845	loc_1845	areas/area_ardougne_west	ardougne_west.loc	low	placed area_ardougne_west
+loc	1846	loc_1846	ladders_stairs	ladders.loc	low	ladder or stairs near ids
+loc	1847	loc_1847	ladders_stairs	ladders.loc	low	ladder or stairs near ids
+loc	1848	loc_1848	ladders_stairs	ladders.loc	low	ladder or stairs near ids
+loc	1849	loc_1849	ladders_stairs	ladders.loc	low	ladder or stairs near ids
+loc	1850	loc_1850	areas/area_taverly	taverly.loc	low	placed area_taverly
+loc	1851	loc_1851	ladders_stairs	ladders.loc	low	ladder or stairs near ids
+loc	1853	loc_1853	general	bay_window.loc	low	many areas; near ids only
+loc	1854	loc_1854	general	bay_window.loc	low	many areas; near ids only
+loc	1855	loc_1855	general	bay_window.loc	low	many areas; near ids only
+loc	1856	loc_1856	areas/area_yanille	yanille.loc	low	unplaced; near ids only
+loc	1857	loc_1857	areas/area_yanille	yanille.loc	low	unplaced; near ids only
+loc	1858	loc_1858	areas/area_alkharid	alkharid.loc	low	placed area_alkharid
+loc	1859	loc_1859	general	bay_window.loc	low	many areas; near ids only
+loc	1860	loc_1860	general	bay_window.loc	low	many areas; near ids only
+loc	1862	loc_1862	general	bay_window.loc	low	many areas; near ids only
+loc	1863	loc_1863	general	bay_window.loc	low	many areas; near ids only
+loc	1865	loc_1865	general	timberdefence.loc	low	many areas; near ids only
+loc	1867	loc_1867	general	timberdefence.loc	low	many areas; near ids only
+loc	1868	loc_1868	general	timberdefence.loc	low	many areas; near ids only
+loc	1869	loc_1869	general	timberdefence.loc	low	many areas; near ids only
+loc	1870	loc_1870	general	timberdefence.loc	low	many areas; near ids only
+loc	1871	loc_1871	general	timberdefence.loc	low	many areas; near ids only
+loc	1872	loc_1872	general	timberdefence.loc	low	many areas; near ids only
+loc	1873	loc_1873	general	timberdefence.loc	low	many areas; near ids only
+loc	1874	loc_1874	general	timberdefence.loc	low	many areas; near ids only
+loc	1875	loc_1875	areas/area_ardougne_east	ardougne_east.loc	low	placed area_ardougne_east
+loc	1878	loc_1878	general	altar_slab.loc	low	many areas; near ids only
+loc	1879	loc_1879	general	altar_slab.loc	low	many areas; near ids only
+loc	1880	loc_1880	areas/area_misthalin_underground	misthalin_underground.loc	low	placed area_misthalin_undergrou
+loc	1881	loc_1881	general	altar_slab.loc	low	many areas; near ids only
+loc	1886	loc_1886	areas/area_wilderness	wilderness.loc	low	placed area_wilderness
+loc	1887	loc_1887	general	altar_slab.loc	low	many areas; near ids only
+loc	1889	loc_1889	areas/area_yanille	yanille.loc	low	placed area_yanille
+loc	1890	loc_1890	areas/area_yanille	yanille.loc	low	placed area_yanille
+loc	1891	loc_1891	areas/area_yanille	yanille.loc	low	placed area_yanille
+loc	1893	loc_1893	general	altar_slab.loc	low	many areas; near ids only
+loc	1894	loc_1894	areas/area_ardougne_east	ardougne_east.loc	low	placed area_ardougne_east
+loc	1895	loc_1895	areas/area_ardougne_east	ardougne_east.loc	low	placed area_ardougne_east
+loc	1902	loc_1902	general	oldlongtable.loc	low	many areas; near ids only
+loc	1903	loc_1903	general	oldlongtable.loc	low	many areas; near ids only
+loc	1904	loc_1904	general	oldlongtable.loc	low	many areas; near ids only
+loc	1905	loc_1905	general	oldlongtable.loc	low	many areas; near ids only
+loc	1907	loc_1907	areas/area_yanille	yanille.loc	low	placed area_yanille
+loc	1908	loc_1908	areas/area_ardougne_east	ardougne_east.loc	low	placed area_ardougne_east
+loc	1909	loc_1909	general	oldlongtable.loc	low	many areas; near ids only
+loc	1911	loc_1911	general	oldlongtable.loc	low	many areas; near ids only
+loc	1912	loc_1912	general	oldlongtable.loc	low	many areas; near ids only
+loc	1913	loc_1913	general	oldlongtable.loc	low	many areas; near ids only
+loc	1914	loc_1914	general	oldlongtable.loc	low	many areas; near ids only
+loc	1920	loc_1920	areas/area_yanille	yanille.loc	low	placed area_yanille
+loc	1923	loc_1923	general	oldlongtable.loc	low	many areas; near ids only
+loc	1924	loc_1924	general	oldlongtable.loc	low	many areas; near ids only
+loc	1925	loc_1925	general	oldlongtable.loc	low	many areas; near ids only
+loc	1926	loc_1926	general	oldlongtable.loc	low	many areas; near ids only
+loc	1927	loc_1927	general	oldlongtable.loc	low	many areas; near ids only
+loc	1928	loc_1928	general	oldlongtable.loc	low	many areas; near ids only
+loc	1929	loc_1929	general	oldlongtable.loc	low	many areas; near ids only
+loc	1930	loc_1930	general	oldlongtable.loc	low	many areas; near ids only
+loc	1931	loc_1931	general	oldlongtable.loc	low	many areas; near ids only
+loc	1933	loc_1933	general	oldlongtable.loc	low	many areas; near ids only
+loc	1934	loc_1934	general	oldlongtable.loc	low	many areas; near ids only
+loc	1935	loc_1935	general	oldlongtable.loc	low	many areas; near ids only
+loc	1936	loc_1936	general	oldlongtable.loc	low	many areas; near ids only
+loc	1937	loc_1937	areas/area_ardougne_east	ardougne_east.loc	low	placed area_ardougne_east
+loc	1938	loc_1938	general	oldlongtable.loc	low	many areas; near ids only
+loc	1940	loc_1940	general	oldwall_castletower.loc	low	many areas; near ids only
+loc	1943	loc_1943	areas/area_burthorpe	burthorpe.loc	low	placed area_burthorpe
+loc	1944	loc_1944	areas/area_burthorpe	burthorpe.loc	low	placed area_burthorpe
+loc	1945	loc_1945	general	oldwall_castletower.loc	low	many areas; near ids only
+loc	1946	loc_1946	general	oldwall_castletower.loc	low	many areas; near ids only
+loc	1954	loc_1954	general	pileofbricks.loc	low	many areas; near ids only
+loc	1955	loc_1955	general	pileofbricks.loc	low	many areas; near ids only
+loc	1956	loc_1956	areas/area_gnome	gnome.loc	low	placed area_gnome
+loc	1957	loc_1957	areas/area_gnome	gnome.loc	low	placed area_gnome
+loc	1958	loc_1958	areas/area_gnome	gnome.loc	low	placed area_gnome
+loc	1959	loc_1959	areas/area_gnome	gnome.loc	low	placed area_gnome
+loc	1960	loc_1960	areas/area_gnome	gnome.loc	low	placed area_gnome
+loc	1961	loc_1961	areas/area_gnome	gnome.loc	low	placed area_gnome
+loc	1962	loc_1962	areas/area_gnome	gnome.loc	low	placed area_gnome
+loc	1963	loc_1963	areas/area_gnome	gnome.loc	low	placed area_gnome
+loc	1964	loc_1964	areas/area_gnome	gnome.loc	low	placed area_gnome
+loc	1965	loc_1965	areas/area_gnome	gnome.loc	low	placed area_gnome
+loc	1966	loc_1966	areas/area_gnome	gnome.loc	low	placed area_gnome
+loc	1971	loc_1971	areas/area_gnome	gnome.loc	low	placed area_gnome
+loc	1972	loc_1972	areas/area_gnome	gnome.loc	low	placed area_gnome
+loc	1973	loc_1973	areas/area_gnome	gnome.loc	low	placed area_gnome
+loc	1974	loc_1974	areas/area_gnome	gnome.loc	low	placed area_gnome
+loc	1975	loc_1975	areas/area_gnome	gnome.loc	low	placed area_gnome
+loc	1976	loc_1976	areas/area_gnome	gnome.loc	low	placed area_gnome
+loc	1977	loc_1977	areas/area_gnome	gnome.loc	low	placed area_gnome
+loc	1978	loc_1978	areas/area_gnome	gnome.loc	low	placed area_gnome
+loc	1979	loc_1979	areas/area_gnome	gnome.loc	low	placed area_gnome
+loc	1980	loc_1980	areas/area_gnome	gnome.loc	low	placed area_gnome
+loc	1981	loc_1981	areas/area_gnome	gnome.loc	low	placed area_gnome
+loc	1982	loc_1982	doors	doors.loc	low	door in many areas
+loc	1983	loc_1983	doors	doors.loc	low	door in many areas
+loc	1984	loc_1984	doors	doors.loc	low	door in many areas
+loc	1992	loc_1992	quests/quest_waterfall	waterfall.loc	medium	near ids; neighbours in quest_waterfall
+loc	1993	loc_1993	quests/quest_waterfall	waterfall.loc	low	near ids; neighbours in quest_waterfall
+loc	1994	loc_1994	quests/quest_waterfall	waterfall.loc	low	near ids; neighbours in quest_waterfall
+loc	2005	loc_2005	quests/quest_waterfall	waterfall.loc	medium	near ids; neighbours in quest_waterfall
+loc	2007	loc_2007	quests/quest_waterfall	waterfall.loc	low	near ids; neighbours in quest_waterfall
+loc	2008	loc_2008	quests/quest_waterfall	waterfall.loc	low	near ids; neighbours in quest_waterfall
+loc	2009	loc_2009	quests/quest_waterfall	waterfall.loc	low	near ids; neighbours in quest_waterfall
+loc	2010	loc_2010	quests/quest_waterfall	waterfall.loc	medium	near ids; neighbours in quest_waterfall
+loc	2014	loc_2014	quests/quest_legends	legends.loc	low	Chalice of Eternity, Legends' Quest
+loc	2016	loc_2016	general	red_worm_corner.loc	low	many areas; near ids only
+loc	2017	loc_2017	areas/area_seers	seers.loc	low	unplaced; near ids only
+loc	2018	loc_2018	areas/area_seers	seers.loc	low	unplaced; near ids only
+loc	2020	loc_2020	quests/quest_waterfall	waterfall.loc	low	dead tree or whirlpool by waterfall run
+loc	2021	loc_2021	quests/quest_waterfall	waterfall.loc	low	dead tree or whirlpool by waterfall run
+loc	2025	loc_2025	quests/quest_hetty	hetty.loc	medium	near ids; neighbours in quest_hetty
+loc	2026	loc_2026	skill_fishing	fishing.loc	high	fishing spot
+loc	2073	loc_2073	areas/area_karamja	karamja.loc	medium	placed area_karamja
+loc	2078	loc_2078	areas/area_desert	desert.loc	medium	placed area_desert
+loc	2090	loc_2090	skill_mining	rocks.loc	high	rocks Mine option
+loc	2091	loc_2091	skill_mining	rocks.loc	high	rocks Mine option
+loc	2092	loc_2092	skill_mining	rocks.loc	high	rocks Mine option
+loc	2093	loc_2093	skill_mining	rocks.loc	high	rocks Mine option
+loc	2094	loc_2094	skill_mining	rocks.loc	high	rocks Mine option
+loc	2095	loc_2095	skill_mining	rocks.loc	high	rocks Mine option
+loc	2096	loc_2096	skill_mining	rocks.loc	high	rocks Mine option
+loc	2097	loc_2097	skill_mining	rocks.loc	high	rocks Mine option
+loc	2098	loc_2098	skill_mining	rocks.loc	high	rocks Mine option
+loc	2099	loc_2099	skill_mining	rocks.loc	high	rocks Mine option
+loc	2100	loc_2100	skill_mining	rocks.loc	high	rocks Mine option
+loc	2101	loc_2101	skill_mining	rocks.loc	high	rocks Mine option
+loc	2102	loc_2102	skill_mining	rocks.loc	high	rocks Mine option
+loc	2103	loc_2103	skill_mining	rocks.loc	high	rocks Mine option
+loc	2104	loc_2104	skill_mining	rocks.loc	high	rocks Mine option
+loc	2105	loc_2105	skill_mining	rocks.loc	high	rocks Mine option
+loc	2106	loc_2106	skill_mining	rocks.loc	high	rocks Mine option
+loc	2107	loc_2107	skill_mining	rocks.loc	high	rocks Mine option
+loc	2108	loc_2108	skill_mining	rocks.loc	high	rocks Mine option
+loc	2109	loc_2109	skill_mining	rocks.loc	high	rocks Mine option
+loc	2110	loc_2110	skill_mining	rocks.loc	high	rocks Mine option
+loc	2113	loc_2113	areas/area_falador	falador.loc	medium	placed area_falador
+loc	2118	loc_2118	quests/quest_waterfall	waterfall.loc	low	dead tree or whirlpool by waterfall run
+loc	2119	loc_2119	skill_mining	rocks.loc	high	rocks Mine option
+loc	2120	loc_2120	skill_mining	rocks.loc	high	rocks Mine option
+loc	2121	loc_2121	skill_mining	rocks.loc	high	rocks Mine option
+loc	2122	loc_2122	skill_mining	rocks.loc	high	rocks Mine option
+loc	2123	loc_2123	skill_mining	rocks.loc	high	rocks Mine option
+loc	2124	loc_2124	skill_mining	rocks.loc	high	rocks Mine option
+loc	2125	loc_2125	skill_mining	rocks.loc	high	rocks Mine option
+loc	2126	loc_2126	skill_mining	rocks.loc	high	rocks Mine option
+loc	2127	loc_2127	skill_mining	rocks.loc	high	rocks Mine option
+loc	2128	loc_2128	skill_mining	rocks.loc	high	rocks Mine option
+loc	2129	loc_2129	skill_mining	rocks.loc	high	rocks Mine option
+loc	2130	loc_2130	skill_mining	rocks.loc	high	rocks Mine option
+loc	2131	loc_2131	skill_mining	rocks.loc	high	rocks Mine option
+loc	2132	loc_2132	skill_mining	rocks.loc	high	rocks Mine option
+loc	2133	loc_2133	skill_mining	rocks.loc	high	rocks Mine option
+loc	2134	loc_2134	skill_mining	rocks.loc	high	rocks Mine option
+loc	2135	loc_2135	skill_mining	rocks.loc	high	rocks Mine option
+loc	2136	loc_2136	skill_mining	rocks.loc	high	rocks Mine option
+loc	2137	loc_2137	skill_mining	rocks.loc	high	rocks Mine option
+loc	2138	loc_2138	skill_mining	rocks.loc	high	rocks Mine option
+loc	2139	loc_2139	skill_mining	rocks.loc	high	rocks Mine option
+loc	2140	loc_2140	skill_mining	rocks.loc	high	rocks Mine option
+loc	2146	loc_2146	quests/quest_priest	priest.loc	low	near ids; neighbours in quest_priest
+loc	2156	loc_2156	areas/area_yanille	yanille.loc	medium	placed area_yanille
+loc	2157	loc_2157	areas/area_yanille	yanille.loc	medium	placed area_yanille
+loc	2158	loc_2158	areas/area_yanille	yanille.loc	medium	placed area_yanille
+loc	2164	loc_2164	minigames/game_trawler	trawler.loc	medium	trawler net, hull, leak, gangplank
+loc	2165	loc_2165	minigames/game_trawler	trawler.loc	medium	trawler net, hull, leak, gangplank
+loc	2167	loc_2167	minigames/game_trawler	trawler.loc	medium	trawler net, hull, leak, gangplank
+loc	2171	loc_2171	minigames/game_trawler	trawler.loc	low	near ids; neighbours in game_trawler
+loc	2172	loc_2172	minigames/game_trawler	trawler.loc	medium	trawler net, hull, leak, gangplank
+loc	2173	loc_2173	minigames/game_trawler	trawler.loc	medium	trawler net, hull, leak, gangplank
+loc	2174	loc_2174	minigames/game_trawler	trawler.loc	medium	trawler net, hull, leak, gangplank
+loc	2175	loc_2175	minigames/game_trawler	trawler.loc	medium	trawler net, hull, leak, gangplank
+loc	2177	loc_2177	minigames/game_trawler	trawler.loc	medium	trawler net, hull, leak, gangplank
+loc	2178	loc_2178	minigames/game_trawler	trawler.loc	medium	trawler net, hull, leak, gangplank
+loc	2179	loc_2179	minigames/game_trawler	trawler.loc	medium	trawler net, hull, leak, gangplank
+loc	2188	loc_2188	doors	doors.loc	medium	door near ids
+loc	2189	loc_2189	doors	doors.loc	medium	door near ids
+loc	2192	loc_2192	quests/quest_itgronigen	itgronigen.loc	medium	near ids; neighbours in quest_itgronigen
+loc	2193	loc_2193	quests/quest_itgronigen	itgronigen.loc	medium	near ids; neighbours in quest_itgronigen
+loc	2195	loc_2195	quests/quest_itgronigen	itgronigen.loc	low	near ids; neighbours in quest_itgronigen
+loc	2196	loc_2196	quests/quest_itgronigen	itgronigen.loc	low	near ids; neighbours in quest_itgronigen
+loc	2197	loc_2197	quests/quest_itgronigen	itgronigen.loc	low	near ids; neighbours in quest_itgronigen
+loc	2198	loc_2198	quests/quest_itgronigen	itgronigen.loc	low	near ids; neighbours in quest_itgronigen
+loc	2201	loc_2201	doors	doors.loc	low	door near ids
+loc	2202	loc_2202	doors	doors.loc	low	door near ids
+loc	2204	loc_2204	doors	doors.loc	low	door near ids
+loc	2205	loc_2205	doors	doors.loc	low	door in many areas
+loc	2206	loc_2206	doors	doors.loc	low	door near ids
+loc	2213	loc_2213	interface_bank	interface_bank.loc	medium	bank booth
+loc	2216	loc_2216	areas/area_shilo	shilo.loc	medium	placed area_shilo
+loc	2228	loc_2228	quests/quest_zombiequeen	zombiequeen.loc	low	near ids; neighbours in quest_zombiequeen
+loc	2232	loc_2232	areas/area_karamja	karamja.loc	low	placed area_karamja
+loc	2233	loc_2233	areas/area_karamja	karamja.loc	low	placed area_karamja
+loc	2266	loc_2266	areas/area_shilo	shilo.loc	medium	placed area_shilo
+loc	2274	loc_2274	skill_agility	agility.loc	medium	agility obstacle
+loc	2275	loc_2275	general	rock.loc	low	named scenery, many areas
+loc	2282	loc_2282	skill_agility	agility.loc	medium	agility obstacle
+loc	2283	loc_2283	skill_agility	agility.loc	medium	agility obstacle
+loc	2285	loc_2285	skill_agility	agility.loc	medium	agility obstacle
+loc	2286	loc_2286	skill_agility	agility.loc	medium	agility obstacle
+loc	2290	loc_2290	skill_woodcutting	trees.loc	low	near ids; neighbours in skill_woodcutting
+loc	2291	loc_2291	general	hollow_tree.loc	low	many areas; near ids only
+loc	2292	loc_2292	general	hollow_tree.loc	low	many areas; near ids only
+loc	2293	loc_2293	general	hollow_tree.loc	low	many areas; near ids only
+loc	2294	loc_2294	skill_agility	agility.loc	medium	agility obstacle
+loc	2295	loc_2295	skill_agility	agility.loc	medium	agility obstacle
+loc	2296	loc_2296	skill_agility	agility.loc	medium	agility obstacle
+loc	2297	loc_2297	skill_agility	agility.loc	medium	agility obstacle
+loc	2298	loc_2298	skill_agility	agility.loc	medium	agility obstacle
+loc	2302	loc_2302	skill_agility	agility.loc	medium	agility obstacle
+loc	2303	loc_2303	skill_agility	agility.loc	medium	agility obstacle
+loc	2306	loc_2306	general	spikes_many.loc	low	many areas; near ids only
+loc	2307	loc_2307	areas/area_wilderness	wilderness.loc	medium	placed area_wilderness
+loc	2308	loc_2308	areas/area_wilderness	wilderness.loc	medium	placed area_wilderness
+loc	2309	loc_2309	areas/area_wilderness	wilderness.loc	medium	placed area_wilderness
+loc	2311	loc_2311	skill_agility	agility.loc	medium	agility obstacle
+loc	2312	loc_2312	skill_agility	agility.loc	medium	agility obstacle
+loc	2316	loc_2316	areas/area_yanille	yanille.loc	medium	placed area_yanille
+loc	2320	loc_2320	skill_agility	agility.loc	medium	agility obstacle
+loc	2321	loc_2321	skill_agility	agility.loc	medium	agility obstacle
+loc	2322	loc_2322	skill_agility	agility.loc	medium	agility obstacle
+loc	2323	loc_2323	skill_agility	agility.loc	medium	agility obstacle
+loc	2324	loc_2324	skill_agility	agility.loc	medium	agility obstacle
+loc	2329	loc_2329	areas/area_wilderness	wilderness.loc	low	placed area_wilderness
+loc	2330	loc_2330	areas/area_wilderness	wilderness.loc	low	placed area_wilderness
+loc	2331	loc_2331	areas/area_wilderness	wilderness.loc	low	placed area_wilderness
+loc	2333	loc_2333	skill_agility	agility.loc	medium	agility obstacle
+loc	2334	loc_2334	skill_agility	agility.loc	medium	agility obstacle
+loc	2335	loc_2335	skill_agility	agility.loc	medium	agility obstacle
+loc	2340	loc_2340	quests/quest_blackknight	blackknight.loc	low	near ids; neighbours in quest_blackknight
+loc	2359	loc_2359	quests/quest_itexam	itexam.loc	low	near ids; neighbours in quest_itexam
+loc	2384	loc_2384	general	swamp_digdugupsoil.loc	low	many areas; near ids only
+loc	2385	loc_2385	general	swamp_digdugupsoil.loc	low	many areas; near ids only
+loc	2386	loc_2386	general	swamp_digdugupsoil.loc	low	many areas; near ids only
+loc	2387	loc_2387	general	swamp_digdugupsoil.loc	low	many areas; near ids only
+loc	2388	loc_2388	general	swamp_digdugupsoil.loc	low	many areas; near ids only
+loc	2389	loc_2389	general	swamp_digdugupsoil.loc	low	many areas; near ids only
+loc	2390	loc_2390	general	swamp_digdugupsoil.loc	low	many areas; near ids only
+loc	2402	loc_2402	quests/quest_blackarmgang	blackarmgang.loc	low	near ids; neighbours in quest_blackarmgang
+loc	2444	loc_2444	quests/quest_grandtree	grandtree.loc	low	near ids; neighbours in quest_grandtree
+loc	2446	loc_2446	quests/quest_grandtree	grandtree.loc	low	near ids; neighbours in quest_grandtree
+loc	2452	loc_2452	skill_runecraft	runecraft.loc	low	mysterious ruins or rune portal
+loc	2453	loc_2453	skill_runecraft	runecraft.loc	low	mysterious ruins or rune portal
+loc	2454	loc_2454	skill_runecraft	runecraft.loc	low	mysterious ruins or rune portal
+loc	2455	loc_2455	skill_runecraft	runecraft.loc	low	mysterious ruins or rune portal

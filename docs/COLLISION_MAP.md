@@ -201,7 +201,7 @@ share a bit**. Three ways they do:
 | A blockwalk ground-decor loc and the map square's own `Block` tile setting | `FLOOR` |
 | A door swung open onto a tile a wall already covers | whatever that wall stamps |
 
-The third is what a **swinging door** does. `doors/scripts/doors.rs2` opens a
+The third is what a **swinging door** does. `doors/osrs243/doors.rs2` opens a
 door with `loc_del` on its own tile and `loc_add` a quarter turn on; where the
 tile it swings to already carries a wall, closing the door used to clear that
 wall's bits and nothing put them back. Measured across every map square in

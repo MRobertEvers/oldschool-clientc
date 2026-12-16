@@ -1,248 +1,248 @@
 type	id	name	home_folder	home_file	confidence	reason
-loc	51477	steps_ror_corner01	areas/area_varlamore_underground	configs/varlamore_underground.loc	medium	placed varlamore underground 26_148
-loc	51480	steps_ror_corner02	areas/area_varlamore_underground	configs/varlamore_underground.loc	medium	placed varlamore underground 26_148
-loc	51478	steps_ror_corner01_dark01	areas/area_varlamore_underground	configs/varlamore_underground.loc	medium	placed varlamore underground 26_148
-loc	51479	steps_ror_corner01_dark02	areas/area_varlamore_underground	configs/varlamore_underground.loc	medium	placed varlamore underground 26_148
-loc	51481	steps_ror_corner02_dark01	areas/area_varlamore_underground	configs/varlamore_underground.loc	medium	placed varlamore underground 26_148
-loc	51482	steps_ror_corner02_dark02	areas/area_varlamore_underground	configs/varlamore_underground.loc	medium	placed varlamore underground 26_148
-loc	51474	steps_ror_default01	areas/area_varlamore_underground	configs/varlamore_underground.loc	medium	placed varlamore underground 26_148
-loc	51475	steps_ror_default01_dark01	areas/area_varlamore_underground	configs/varlamore_underground.loc	medium	placed varlamore underground 26_148
-loc	51476	steps_ror_default01_dark02	areas/area_varlamore_underground	configs/varlamore_underground.loc	medium	placed varlamore underground 26_148
-loc	61107	steps_sangvesti01_broken01	areas/area_vampyrium	configs/vampyrium.loc	medium	sangvesti stem; placed Vampyrium
-loc	61108	steps_sangvesti01_broken02	areas/area_vampyrium	configs/vampyrium.loc	medium	sangvesti stem; placed Vampyrium
-loc	61106	steps_sangvesti01_default01	areas/area_vampyrium	configs/vampyrium.loc	medium	sangvesti stem; placed Vampyrium
-loc	48455	steps_strangler01_broken01	areas/area_stranglewood	configs/stranglewood.loc	high	stem strangler; placed Stranglewood
-loc	48456	steps_strangler01_broken02	areas/area_stranglewood	configs/stranglewood.loc	high	stem strangler; placed Stranglewood
-loc	48457	steps_strangler01_broken03	areas/area_stranglewood	configs/stranglewood.loc	high	stem strangler; placed Stranglewood
-loc	48458	steps_strangler01_broken04	areas/area_stranglewood	configs/stranglewood.loc	high	stem strangler; placed Stranglewood
-loc	48459	steps_strangler01_corner01	areas/area_stranglewood	configs/stranglewood.loc	high	stem strangler; placed Stranglewood
-loc	48461	steps_strangler01_corner02	areas/area_stranglewood	configs/stranglewood.loc	high	stem strangler; placed Stranglewood
-loc	48462	steps_strangler01_corner02_m	areas/area_stranglewood	configs/stranglewood.loc	high	stem strangler; placed Stranglewood
-loc	48453	steps_strangler01_default01	areas/area_stranglewood	configs/stranglewood.loc	high	stem strangler; placed Stranglewood
-loc	48454	steps_strangler01_default02	areas/area_stranglewood	configs/stranglewood.loc	high	stem strangler; placed Stranglewood
-loc	57356	steps_talkasti01_broken02	areas/area_varlamore	configs/varlamore.loc	medium	stem talkasti; placed Varlamore
-loc	57354	steps_talkasti01_default01	areas/area_varlamore	configs/varlamore.loc	medium	stem talkasti; placed Varlamore
+loc	51477	steps_ror_corner01	areas/area_varlamore_underground	varlamore_underground.loc	medium	placed varlamore underground 26_148
+loc	51480	steps_ror_corner02	areas/area_varlamore_underground	varlamore_underground.loc	medium	placed varlamore underground 26_148
+loc	51478	steps_ror_corner01_dark01	areas/area_varlamore_underground	varlamore_underground.loc	medium	placed varlamore underground 26_148
+loc	51479	steps_ror_corner01_dark02	areas/area_varlamore_underground	varlamore_underground.loc	medium	placed varlamore underground 26_148
+loc	51481	steps_ror_corner02_dark01	areas/area_varlamore_underground	varlamore_underground.loc	medium	placed varlamore underground 26_148
+loc	51482	steps_ror_corner02_dark02	areas/area_varlamore_underground	varlamore_underground.loc	medium	placed varlamore underground 26_148
+loc	51474	steps_ror_default01	areas/area_varlamore_underground	varlamore_underground.loc	medium	placed varlamore underground 26_148
+loc	51475	steps_ror_default01_dark01	areas/area_varlamore_underground	varlamore_underground.loc	medium	placed varlamore underground 26_148
+loc	51476	steps_ror_default01_dark02	areas/area_varlamore_underground	varlamore_underground.loc	medium	placed varlamore underground 26_148
+loc	61107	steps_sangvesti01_broken01	areas/area_vampyrium	vampyrium.loc	medium	sangvesti stem; placed Vampyrium
+loc	61108	steps_sangvesti01_broken02	areas/area_vampyrium	vampyrium.loc	medium	sangvesti stem; placed Vampyrium
+loc	61106	steps_sangvesti01_default01	areas/area_vampyrium	vampyrium.loc	medium	sangvesti stem; placed Vampyrium
+loc	48455	steps_strangler01_broken01	areas/area_stranglewood	stranglewood.loc	high	stem strangler; placed Stranglewood
+loc	48456	steps_strangler01_broken02	areas/area_stranglewood	stranglewood.loc	high	stem strangler; placed Stranglewood
+loc	48457	steps_strangler01_broken03	areas/area_stranglewood	stranglewood.loc	high	stem strangler; placed Stranglewood
+loc	48458	steps_strangler01_broken04	areas/area_stranglewood	stranglewood.loc	high	stem strangler; placed Stranglewood
+loc	48459	steps_strangler01_corner01	areas/area_stranglewood	stranglewood.loc	high	stem strangler; placed Stranglewood
+loc	48461	steps_strangler01_corner02	areas/area_stranglewood	stranglewood.loc	high	stem strangler; placed Stranglewood
+loc	48462	steps_strangler01_corner02_m	areas/area_stranglewood	stranglewood.loc	high	stem strangler; placed Stranglewood
+loc	48453	steps_strangler01_default01	areas/area_stranglewood	stranglewood.loc	high	stem strangler; placed Stranglewood
+loc	48454	steps_strangler01_default02	areas/area_stranglewood	stranglewood.loc	high	stem strangler; placed Stranglewood
+loc	57356	steps_talkasti01_broken02	areas/area_varlamore	varlamore.loc	medium	stem talkasti; placed Varlamore
+loc	57354	steps_talkasti01_default01	areas/area_varlamore	varlamore.loc	medium	stem talkasti; placed Varlamore
 loc	56856	steps_tonali_broken01	stay	-	medium	no placement evidence
 loc	56857	steps_tonali_broken02	stay	-	medium	no placement evidence
 loc	56855	steps_tonali_default01	stay	-	medium	no placement evidence
-loc	54433	steps_twilight_corner01	areas/area_varlamore	configs/varlamore.loc	medium	placed Varlamore 26_50
-loc	54432	steps_twilight_default01	areas/area_varlamore	configs/varlamore.loc	medium	placed Varlamore 26_50
+loc	54433	steps_twilight_corner01	areas/area_varlamore	varlamore.loc	medium	placed Varlamore 26_50
+loc	54432	steps_twilight_default01	areas/area_varlamore	varlamore.loc	medium	placed Varlamore 26_50
 loc	253	stern	stay	-	medium	unnamed; only a dbrow ref
-loc	1248	sticks_twigs	general	configs/sticks_twigs.loc	medium	placed in several areas
-loc	1592	stone_arched_doorbase_l	areas/area_taverly	configs/taverly.loc	medium	placed Taverley 45_54
-loc	1591	stone_arched_doorbase_r	areas/area_taverly	configs/taverly.loc	medium	placed Taverley 45_54
-loc	1588	stone_arched_doortop	areas/area_taverly	configs/taverly.loc	medium	placed Taverley 45_54
-loc	1589	stone_arched_doortop_b_l	areas/area_taverly	configs/taverly.loc	medium	placed Taverley 45_54
-loc	1590	stone_arched_doortop_b_r	areas/area_taverly	configs/taverly.loc	medium	placed Taverley 45_54
-loc	51852	stonecutter_cave01	areas/area_varlamore	configs/varlamore.loc	high	Stonecutter Outpost; placed Varlamore
-loc	51844	stonecutter_dugupsoil1	areas/area_varlamore	configs/varlamore.loc	high	Stonecutter Outpost; placed Varlamore
-loc	51845	stonecutter_dugupsoil2	areas/area_varlamore	configs/varlamore.loc	high	Stonecutter Outpost; placed Varlamore
-loc	51846	stonecutter_dugupsoil3	areas/area_varlamore	configs/varlamore.loc	high	Stonecutter Outpost; placed Varlamore
-loc	51847	stonecutter_dugupsoil1_light	areas/area_varlamore	configs/varlamore.loc	high	Stonecutter Outpost; placed Varlamore
-loc	51848	stonecutter_dugupsoil2_light	areas/area_varlamore	configs/varlamore.loc	high	Stonecutter Outpost; placed Varlamore
-loc	51849	stonecutter_dugupsoil3_light	areas/area_varlamore	configs/varlamore.loc	high	Stonecutter Outpost; placed Varlamore
-loc	756	stonedisc	general	configs/stonedisc.loc	medium	placed in many areas
-loc	757	stonedisc_darkbrown	general	configs/stonedisc.loc	medium	placed in many areas
-loc	759	stonedisc_darkgrey	general	configs/stonedisc.loc	medium	placed in many areas
-loc	758	stonedisc_lightbrown	general	configs/stonedisc.loc	medium	placed in many areas
-loc	1867	stonepillar	general	configs/stonepillar.loc	medium	placed in several areas
-loc	34965	stonepillar_small_waterfall_quest_noop	quests/quest_waterfall	configs/quest_waterfall.loc	high	stem waterfall_quest; used_by
-loc	34966	stonepillar_small_waterfall_quest_op	quests/quest_waterfall	configs/quest_waterfall.loc	high	stem waterfall_quest; used_by
-loc	1095	stool2	general	configs/stool.loc	medium	stool in many areas
-loc	1102	stool	general	configs/stool.loc	medium	stool in many areas
-loc	1113	stool_bamboo	general	configs/stool.loc	medium	stool in many areas
-loc	30379	stool_light_inactive	areas/area_lovakengj	configs/lovakengj.loc	medium	placed Lovakengj
-loc	57332	stove_clay01_talkasti01	areas/area_varlamore	configs/varlamore.loc	medium	stem talkasti; placed Varlamore
-loc	57333	stove_clay01_talkasti01_noop	areas/area_varlamore	configs/varlamore.loc	medium	stem talkasti; placed Varlamore
-loc	11411	straight_rope	quests/quest_waterfall	configs/quest_waterfall.loc	medium	LostCity waterfall.loc
-loc	11413	straight_rope_end	quests/quest_waterfall	configs/quest_waterfall.loc	medium	LostCity waterfall.loc
-loc	1865	straightledge	general	configs/straightledge.loc	medium	placed Yanille and Barbarian Outpost
-loc	48586	strangler_bones01_default01	areas/area_stranglewood	configs/stranglewood.loc	high	stem strangler; placed Stranglewood
-loc	48587	strangler_bones01_default02	areas/area_stranglewood	configs/stranglewood.loc	high	stem strangler; placed Stranglewood
-loc	48588	strangler_bones01_default03	areas/area_stranglewood	configs/stranglewood.loc	high	stem strangler; placed Stranglewood
-loc	48583	strangler_bones01_skeleton01	areas/area_stranglewood	configs/stranglewood.loc	high	stem strangler; placed Stranglewood
-loc	48584	strangler_bones01_skeleton02	areas/area_stranglewood	configs/stranglewood.loc	high	stem strangler; placed Stranglewood
-loc	48585	strangler_bones01_skeleton03	areas/area_stranglewood	configs/stranglewood.loc	high	stem strangler; placed Stranglewood
-loc	48595	strangler_campsite_barrel01	areas/area_stranglewood	configs/stranglewood.loc	high	stem strangler; placed Stranglewood
-loc	48598	strangler_campsite_boat01	areas/area_stranglewood	configs/stranglewood.loc	high	stem strangler; placed Stranglewood
-loc	48596	strangler_campsite_crate01	areas/area_stranglewood	configs/stranglewood.loc	high	stem strangler; placed Stranglewood
-loc	48597	strangler_campsite_crate02	areas/area_stranglewood	configs/stranglewood.loc	high	stem strangler; placed Stranglewood
-loc	48594	strangler_campsite_sack01	areas/area_stranglewood	configs/stranglewood.loc	high	stem strangler; placed Stranglewood
-loc	48504	strangler_dugupsoil_02	areas/area_stranglewood	configs/stranglewood.loc	high	stem strangler; placed Stranglewood
-loc	48505	strangler_dugupsoil_03	areas/area_stranglewood	configs/stranglewood.loc	high	stem strangler; placed Stranglewood
-loc	48506	strangler_dugupsoil_04	areas/area_stranglewood	configs/stranglewood.loc	high	stem strangler; placed Stranglewood
-loc	48507	strangler_dugupsoil_05	areas/area_stranglewood	configs/stranglewood.loc	high	stem strangler; placed Stranglewood
-loc	48508	strangler_dugupsoil_06	areas/area_stranglewood	configs/stranglewood.loc	high	stem strangler; placed Stranglewood
-loc	48509	strangler_dugupsoil_07	areas/area_stranglewood	configs/stranglewood.loc	high	stem strangler; placed Stranglewood
-loc	48510	strangler_dugupsoil_09	areas/area_stranglewood	configs/stranglewood.loc	high	stem strangler; placed Stranglewood
-loc	48511	strangler_dugupsoil_10	areas/area_stranglewood	configs/stranglewood.loc	high	stem strangler; placed Stranglewood
-loc	48512	strangler_dugupsoil_11	areas/area_stranglewood	configs/stranglewood.loc	high	stem strangler; placed Stranglewood
-loc	48523	strangler_dugupsoil_cliff01	areas/area_stranglewood	configs/stranglewood.loc	high	stem strangler; placed Stranglewood
-loc	48524	strangler_dugupsoil_cliff02	areas/area_stranglewood	configs/stranglewood.loc	high	stem strangler; placed Stranglewood
-loc	48525	strangler_dugupsoil_cliff03	areas/area_stranglewood	configs/stranglewood.loc	high	stem strangler; placed Stranglewood
-loc	48513	strangler_dugupsoil_dark01	areas/area_stranglewood	configs/stranglewood.loc	high	stem strangler; placed Stranglewood
-loc	48516	strangler_dugupsoil_dark04	areas/area_stranglewood	configs/stranglewood.loc	high	stem strangler; placed Stranglewood
-loc	48517	strangler_dugupsoil_dark05	areas/area_stranglewood	configs/stranglewood.loc	high	stem strangler; placed Stranglewood
-loc	48518	strangler_dugupsoil_dark06	areas/area_stranglewood	configs/stranglewood.loc	high	stem strangler; placed Stranglewood
-loc	48519	strangler_dugupsoil_dark07	areas/area_stranglewood	configs/stranglewood.loc	high	stem strangler; placed Stranglewood
-loc	48520	strangler_dugupsoil_dark09	areas/area_stranglewood	configs/stranglewood.loc	high	stem strangler; placed Stranglewood
-loc	48521	strangler_dugupsoil_dark10	areas/area_stranglewood	configs/stranglewood.loc	high	stem strangler; placed Stranglewood
-loc	48527	strangler_mud_dugupsoil02	areas/area_stranglewood	configs/stranglewood.loc	high	stem strangler; placed Stranglewood
-loc	48528	strangler_mud_dugupsoil03	areas/area_stranglewood	configs/stranglewood.loc	high	stem strangler; placed Stranglewood
-loc	48529	strangler_mud_dugupsoil04	areas/area_stranglewood	configs/stranglewood.loc	high	stem strangler; placed Stranglewood
-loc	48530	strangler_mud_dugupsoil05	areas/area_stranglewood	configs/stranglewood.loc	high	stem strangler; placed Stranglewood
-loc	48531	strangler_mud_dugupsoil06	areas/area_stranglewood	configs/stranglewood.loc	high	stem strangler; placed Stranglewood
-loc	48532	strangler_mud_dugupsoil07	areas/area_stranglewood	configs/stranglewood.loc	high	stem strangler; placed Stranglewood
-loc	48590	strangler_tent_default01	areas/area_stranglewood	configs/stranglewood.loc	high	stem strangler; placed Stranglewood
-loc	48591	strangler_tent_strangled01	areas/area_stranglewood	configs/stranglewood.loc	high	stem strangler; placed Stranglewood
-loc	48592	strangler_tent_strangled02	areas/area_stranglewood	configs/stranglewood.loc	high	stem strangler; placed Stranglewood
-loc	48593	strangler_tent_strangled03	areas/area_stranglewood	configs/stranglewood.loc	high	stem strangler; placed Stranglewood
-loc	48714	stranglewood_barricade_1	areas/area_stranglewood	configs/stranglewood.loc	high	stem strangler; placed Stranglewood
-loc	48715	stranglewood_barricade_2	areas/area_stranglewood	configs/stranglewood.loc	high	stem strangler; placed Stranglewood
-loc	48716	stranglewood_interesting_campfire	areas/area_stranglewood	configs/stranglewood.loc	high	stem strangler; placed Stranglewood
-loc	5620	string_of_garlic	areas/draynor	configs/draynor.loc	medium	placed Draynor 48_50
-loc	48349	stump_strangler01_default01	areas/area_stranglewood	configs/stranglewood.loc	high	stem strangler; placed Stranglewood
-loc	48350	stump_strangler01_default02	areas/area_stranglewood	configs/stranglewood.loc	high	stem strangler; placed Stranglewood
-loc	48351	stump_strangler01_default03	areas/area_stranglewood	configs/stranglewood.loc	high	stem strangler; placed Stranglewood
-loc	48352	stump_strangler01_default04	areas/area_stranglewood	configs/stranglewood.loc	high	stem strangler; placed Stranglewood
-loc	817	suitofarmour	general	configs/suit_of_armour.loc	medium	placed in many areas
-loc	818	suitofarmour_darkknight	general	configs/suit_of_armour.loc	medium	placed in many areas
-loc	7100	suitofarmour_saradomin	general	configs/suit_of_armour.loc	medium	placed in many areas
-loc	820	suitofarmour_varrock	general	configs/suit_of_armour.loc	medium	placed in many areas
-loc	819	suitofarmour_whiteknight	general	configs/suit_of_armour.loc	medium	placed in many areas
-loc	28554	sulphur_dugupsoil_1	areas/area_lovakengj	configs/lovakengj.loc	medium	placed Lovakengj 22_60
-loc	28555	sulphur_dugupsoil_2	areas/area_lovakengj	configs/lovakengj.loc	medium	placed Lovakengj 22_60
-loc	28556	sulphur_dugupsoil_3	areas/area_lovakengj	configs/lovakengj.loc	medium	placed Lovakengj 22_60
-loc	28557	sulphur_dugupsoil_4	areas/area_lovakengj	configs/lovakengj.loc	medium	placed Lovakengj 22_60
-loc	28558	sulphur_dugupsoil_5	areas/area_lovakengj	configs/lovakengj.loc	medium	placed Lovakengj 22_60
-loc	28496	sulphur_rock_01	skill_mining	configs/mining.loc	medium	mineable rock
-loc	28497	sulphur_rock_02	skill_mining	configs/mining.loc	medium	mineable rock
-loc	28498	sulphur_rock_03	skill_mining	configs/mining.loc	medium	mineable rock
-loc	60129	sunbleak_cave_entrance	areas/area_sunbleak_island	configs/sunbleak_island.loc	medium	stem sunbleak_; 16 records
-loc	60133	sunbleak_cave_rocks_1	areas/area_sunbleak_island	configs/sunbleak_island.loc	medium	stem sunbleak_; 16 records
-loc	60134	sunbleak_cave_rocks_2	areas/area_sunbleak_island	configs/sunbleak_island.loc	medium	stem sunbleak_; 16 records
-loc	60136	sunbleak_cave_rocks_2x2_1	areas/area_sunbleak_island	configs/sunbleak_island.loc	medium	stem sunbleak_; 16 records
-loc	60137	sunbleak_cave_rocks_2x2_2	areas/area_sunbleak_island	configs/sunbleak_island.loc	medium	stem sunbleak_; 16 records
-loc	60138	sunbleak_cave_rocks_2x2_3	areas/area_sunbleak_island	configs/sunbleak_island.loc	medium	stem sunbleak_; 16 records
-loc	60139	sunbleak_cave_stalagmite_1	areas/area_sunbleak_island	configs/sunbleak_island.loc	medium	stem sunbleak_; 16 records
-loc	60140	sunbleak_cave_stalagmite_2	areas/area_sunbleak_island	configs/sunbleak_island.loc	medium	stem sunbleak_; 16 records
-loc	60141	sunbleak_cave_wall_outer	areas/area_sunbleak_island	configs/sunbleak_island.loc	medium	stem sunbleak_; 16 records
-loc	60142	sunbleak_cave_wall_upper	areas/area_sunbleak_island	configs/sunbleak_island.loc	medium	stem sunbleak_; 16 records
-loc	60143	sunbleak_cave_wall_upper_active	areas/area_sunbleak_island	configs/sunbleak_island.loc	medium	stem sunbleak_; 16 records
-loc	60144	sunbleak_dungeon_exit	areas/area_sunbleak_island	configs/sunbleak_island.loc	medium	stem sunbleak_; 16 records
-loc	60132	sunbleak_mining_stone_pick_noop	areas/area_sunbleak_island	configs/sunbleak_island.loc	medium	stem sunbleak_; 16 records
-loc	60130	sunbleak_seagull_nest	areas/area_sunbleak_island	configs/sunbleak_island.loc	medium	stem sunbleak_; 16 records
-loc	60131	sunbleak_spade_brown	areas/area_sunbleak_island	configs/sunbleak_island.loc	medium	stem sunbleak_; 16 records
-loc	62393	sunstonerock1	skill_mining	configs/mining.loc	medium	mineable rock
-loc	62394	sunstonerock2	skill_mining	configs/mining.loc	medium	mineable rock
-loc	48190	surface_stall01_broken01	areas/area_lassar_undercity	configs/lassar_undercity.loc	medium	placed Lassar Undercity
-loc	47951	surface_stall01_broken01_shadow	areas/area_lassar_undercity	configs/lassar_undercity.loc	medium	placed Lassar Undercity
-loc	23063	surok_bandit_camp_fire	quests/quest_whatliesbelow	configs/whatliesbelow.loc	medium	stem surok_ What Lies Below
-loc	23061	surok_bandit_camp_tent	quests/quest_whatliesbelow	configs/whatliesbelow.loc	medium	stem surok_ What Lies Below
-loc	23062	surok_bandit_camp_tent_diag	quests/quest_whatliesbelow	configs/whatliesbelow.loc	medium	stem surok_ What Lies Below
-loc	23091	surok_bookcase	quests/quest_whatliesbelow	configs/whatliesbelow.loc	medium	stem surok_ What Lies Below
-loc	23092	surok_bookcase2	quests/quest_whatliesbelow	configs/whatliesbelow.loc	medium	stem surok_ What Lies Below
-loc	23056	surok_newdoor	quests/quest_whatliesbelow	configs/whatliesbelow.loc	medium	stem surok_ What Lies Below
-loc	23055	surok_rat_cart	quests/quest_whatliesbelow	configs/whatliesbelow.loc	medium	stem surok_ What Lies Below
-loc	23059	surok_statue_01	quests/quest_whatliesbelow	configs/whatliesbelow.loc	medium	stem surok_ What Lies Below
-loc	23060	surok_statue_02	quests/quest_whatliesbelow	configs/whatliesbelow.loc	medium	stem surok_ What Lies Below
-loc	23096	surok_statuebase	quests/quest_whatliesbelow	configs/whatliesbelow.loc	medium	stem surok_ What Lies Below
-loc	24663	surok_timeline_tomb_multi	quests/quest_whatliesbelow	configs/whatliesbelow.loc	medium	stem surok_ What Lies Below
-loc	23067	surok_tunnel_bed	quests/quest_whatliesbelow	configs/whatliesbelow.loc	medium	stem surok_ What Lies Below
-loc	23080	surok_tunnel_dugupsoil_01	quests/quest_whatliesbelow	configs/whatliesbelow.loc	medium	stem surok_ What Lies Below
-loc	23081	surok_tunnel_dugupsoil_02	quests/quest_whatliesbelow	configs/whatliesbelow.loc	medium	stem surok_ What Lies Below
-loc	23082	surok_tunnel_dugupsoil_03	quests/quest_whatliesbelow	configs/whatliesbelow.loc	medium	stem surok_ What Lies Below
-loc	23083	surok_tunnel_dugupsoil_04	quests/quest_whatliesbelow	configs/whatliesbelow.loc	medium	stem surok_ What Lies Below
-loc	23084	surok_tunnel_dugupsoil_05	quests/quest_whatliesbelow	configs/whatliesbelow.loc	medium	stem surok_ What Lies Below
-loc	23064	surok_tunnel_locker	quests/quest_whatliesbelow	configs/whatliesbelow.loc	medium	stem surok_ What Lies Below
-loc	23085	surok_tunnel_rocks_small_01	quests/quest_whatliesbelow	configs/whatliesbelow.loc	medium	stem surok_ What Lies Below
-loc	23086	surok_tunnel_rocks_small_02	quests/quest_whatliesbelow	configs/whatliesbelow.loc	medium	stem surok_ What Lies Below
-loc	23087	surok_tunnel_rocks_small_03	quests/quest_whatliesbelow	configs/whatliesbelow.loc	medium	stem surok_ What Lies Below
-loc	23088	surok_tunnel_stalagtite_01	quests/quest_whatliesbelow	configs/whatliesbelow.loc	medium	stem surok_ What Lies Below
-loc	23089	surok_tunnel_stalagtite_02	quests/quest_whatliesbelow	configs/whatliesbelow.loc	medium	stem surok_ What Lies Below
-loc	23090	surok_tunnel_stalagtite_falloff	quests/quest_whatliesbelow	configs/whatliesbelow.loc	medium	stem surok_ What Lies Below
-loc	23065	surok_tunnel_stool	quests/quest_whatliesbelow	configs/whatliesbelow.loc	medium	stem surok_ What Lies Below
-loc	23068	surok_tunnel_wall	quests/quest_whatliesbelow	configs/whatliesbelow.loc	medium	stem surok_ What Lies Below
-loc	23072	surok_tunnel_wall_lamp	quests/quest_whatliesbelow	configs/whatliesbelow.loc	medium	stem surok_ What Lies Below
-loc	23077	surok_tunnel_wall_lvl1	quests/quest_whatliesbelow	configs/whatliesbelow.loc	medium	stem surok_ What Lies Below
-loc	23069	surok_tunnel_wall_support_left	quests/quest_whatliesbelow	configs/whatliesbelow.loc	medium	stem surok_ What Lies Below
-loc	23070	surok_tunnel_wall_support_right	quests/quest_whatliesbelow	configs/whatliesbelow.loc	medium	stem surok_ What Lies Below
-loc	23071	surok_tunnel_wall_support_mid	quests/quest_whatliesbelow	configs/whatliesbelow.loc	medium	stem surok_ What Lies Below
-loc	23075	surok_tunnel_wall_top	quests/quest_whatliesbelow	configs/whatliesbelow.loc	medium	stem surok_ What Lies Below
-loc	23076	surok_tunnel_wall_top5	quests/quest_whatliesbelow	configs/whatliesbelow.loc	medium	stem surok_ What Lies Below
-loc	23079	surok_tunnel_wall_top5_lvl1	quests/quest_whatliesbelow	configs/whatliesbelow.loc	medium	stem surok_ What Lies Below
-loc	23078	surok_tunnel_wall_top_lvl1	quests/quest_whatliesbelow	configs/whatliesbelow.loc	medium	stem surok_ What Lies Below
+loc	1248	sticks_twigs	general	sticks_twigs.loc	medium	placed in several areas
+loc	1592	stone_arched_doorbase_l	areas/area_taverly	taverly.loc	medium	placed Taverley 45_54
+loc	1591	stone_arched_doorbase_r	areas/area_taverly	taverly.loc	medium	placed Taverley 45_54
+loc	1588	stone_arched_doortop	areas/area_taverly	taverly.loc	medium	placed Taverley 45_54
+loc	1589	stone_arched_doortop_b_l	areas/area_taverly	taverly.loc	medium	placed Taverley 45_54
+loc	1590	stone_arched_doortop_b_r	areas/area_taverly	taverly.loc	medium	placed Taverley 45_54
+loc	51852	stonecutter_cave01	areas/area_varlamore	varlamore.loc	high	Stonecutter Outpost; placed Varlamore
+loc	51844	stonecutter_dugupsoil1	areas/area_varlamore	varlamore.loc	high	Stonecutter Outpost; placed Varlamore
+loc	51845	stonecutter_dugupsoil2	areas/area_varlamore	varlamore.loc	high	Stonecutter Outpost; placed Varlamore
+loc	51846	stonecutter_dugupsoil3	areas/area_varlamore	varlamore.loc	high	Stonecutter Outpost; placed Varlamore
+loc	51847	stonecutter_dugupsoil1_light	areas/area_varlamore	varlamore.loc	high	Stonecutter Outpost; placed Varlamore
+loc	51848	stonecutter_dugupsoil2_light	areas/area_varlamore	varlamore.loc	high	Stonecutter Outpost; placed Varlamore
+loc	51849	stonecutter_dugupsoil3_light	areas/area_varlamore	varlamore.loc	high	Stonecutter Outpost; placed Varlamore
+loc	756	stonedisc	general	stonedisc.loc	medium	placed in many areas
+loc	757	stonedisc_darkbrown	general	stonedisc.loc	medium	placed in many areas
+loc	759	stonedisc_darkgrey	general	stonedisc.loc	medium	placed in many areas
+loc	758	stonedisc_lightbrown	general	stonedisc.loc	medium	placed in many areas
+loc	1867	stonepillar	general	stonepillar.loc	medium	placed in several areas
+loc	34965	stonepillar_small_waterfall_quest_noop	quests/quest_waterfall	quest_waterfall.loc	high	stem waterfall_quest; used_by
+loc	34966	stonepillar_small_waterfall_quest_op	quests/quest_waterfall	quest_waterfall.loc	high	stem waterfall_quest; used_by
+loc	1095	stool2	general	stool.loc	medium	stool in many areas
+loc	1102	stool	general	stool.loc	medium	stool in many areas
+loc	1113	stool_bamboo	general	stool.loc	medium	stool in many areas
+loc	30379	stool_light_inactive	areas/area_lovakengj	lovakengj.loc	medium	placed Lovakengj
+loc	57332	stove_clay01_talkasti01	areas/area_varlamore	varlamore.loc	medium	stem talkasti; placed Varlamore
+loc	57333	stove_clay01_talkasti01_noop	areas/area_varlamore	varlamore.loc	medium	stem talkasti; placed Varlamore
+loc	11411	straight_rope	quests/quest_waterfall	quest_waterfall.loc	medium	LostCity waterfall.loc
+loc	11413	straight_rope_end	quests/quest_waterfall	quest_waterfall.loc	medium	LostCity waterfall.loc
+loc	1865	straightledge	general	straightledge.loc	medium	placed Yanille and Barbarian Outpost
+loc	48586	strangler_bones01_default01	areas/area_stranglewood	stranglewood.loc	high	stem strangler; placed Stranglewood
+loc	48587	strangler_bones01_default02	areas/area_stranglewood	stranglewood.loc	high	stem strangler; placed Stranglewood
+loc	48588	strangler_bones01_default03	areas/area_stranglewood	stranglewood.loc	high	stem strangler; placed Stranglewood
+loc	48583	strangler_bones01_skeleton01	areas/area_stranglewood	stranglewood.loc	high	stem strangler; placed Stranglewood
+loc	48584	strangler_bones01_skeleton02	areas/area_stranglewood	stranglewood.loc	high	stem strangler; placed Stranglewood
+loc	48585	strangler_bones01_skeleton03	areas/area_stranglewood	stranglewood.loc	high	stem strangler; placed Stranglewood
+loc	48595	strangler_campsite_barrel01	areas/area_stranglewood	stranglewood.loc	high	stem strangler; placed Stranglewood
+loc	48598	strangler_campsite_boat01	areas/area_stranglewood	stranglewood.loc	high	stem strangler; placed Stranglewood
+loc	48596	strangler_campsite_crate01	areas/area_stranglewood	stranglewood.loc	high	stem strangler; placed Stranglewood
+loc	48597	strangler_campsite_crate02	areas/area_stranglewood	stranglewood.loc	high	stem strangler; placed Stranglewood
+loc	48594	strangler_campsite_sack01	areas/area_stranglewood	stranglewood.loc	high	stem strangler; placed Stranglewood
+loc	48504	strangler_dugupsoil_02	areas/area_stranglewood	stranglewood.loc	high	stem strangler; placed Stranglewood
+loc	48505	strangler_dugupsoil_03	areas/area_stranglewood	stranglewood.loc	high	stem strangler; placed Stranglewood
+loc	48506	strangler_dugupsoil_04	areas/area_stranglewood	stranglewood.loc	high	stem strangler; placed Stranglewood
+loc	48507	strangler_dugupsoil_05	areas/area_stranglewood	stranglewood.loc	high	stem strangler; placed Stranglewood
+loc	48508	strangler_dugupsoil_06	areas/area_stranglewood	stranglewood.loc	high	stem strangler; placed Stranglewood
+loc	48509	strangler_dugupsoil_07	areas/area_stranglewood	stranglewood.loc	high	stem strangler; placed Stranglewood
+loc	48510	strangler_dugupsoil_09	areas/area_stranglewood	stranglewood.loc	high	stem strangler; placed Stranglewood
+loc	48511	strangler_dugupsoil_10	areas/area_stranglewood	stranglewood.loc	high	stem strangler; placed Stranglewood
+loc	48512	strangler_dugupsoil_11	areas/area_stranglewood	stranglewood.loc	high	stem strangler; placed Stranglewood
+loc	48523	strangler_dugupsoil_cliff01	areas/area_stranglewood	stranglewood.loc	high	stem strangler; placed Stranglewood
+loc	48524	strangler_dugupsoil_cliff02	areas/area_stranglewood	stranglewood.loc	high	stem strangler; placed Stranglewood
+loc	48525	strangler_dugupsoil_cliff03	areas/area_stranglewood	stranglewood.loc	high	stem strangler; placed Stranglewood
+loc	48513	strangler_dugupsoil_dark01	areas/area_stranglewood	stranglewood.loc	high	stem strangler; placed Stranglewood
+loc	48516	strangler_dugupsoil_dark04	areas/area_stranglewood	stranglewood.loc	high	stem strangler; placed Stranglewood
+loc	48517	strangler_dugupsoil_dark05	areas/area_stranglewood	stranglewood.loc	high	stem strangler; placed Stranglewood
+loc	48518	strangler_dugupsoil_dark06	areas/area_stranglewood	stranglewood.loc	high	stem strangler; placed Stranglewood
+loc	48519	strangler_dugupsoil_dark07	areas/area_stranglewood	stranglewood.loc	high	stem strangler; placed Stranglewood
+loc	48520	strangler_dugupsoil_dark09	areas/area_stranglewood	stranglewood.loc	high	stem strangler; placed Stranglewood
+loc	48521	strangler_dugupsoil_dark10	areas/area_stranglewood	stranglewood.loc	high	stem strangler; placed Stranglewood
+loc	48527	strangler_mud_dugupsoil02	areas/area_stranglewood	stranglewood.loc	high	stem strangler; placed Stranglewood
+loc	48528	strangler_mud_dugupsoil03	areas/area_stranglewood	stranglewood.loc	high	stem strangler; placed Stranglewood
+loc	48529	strangler_mud_dugupsoil04	areas/area_stranglewood	stranglewood.loc	high	stem strangler; placed Stranglewood
+loc	48530	strangler_mud_dugupsoil05	areas/area_stranglewood	stranglewood.loc	high	stem strangler; placed Stranglewood
+loc	48531	strangler_mud_dugupsoil06	areas/area_stranglewood	stranglewood.loc	high	stem strangler; placed Stranglewood
+loc	48532	strangler_mud_dugupsoil07	areas/area_stranglewood	stranglewood.loc	high	stem strangler; placed Stranglewood
+loc	48590	strangler_tent_default01	areas/area_stranglewood	stranglewood.loc	high	stem strangler; placed Stranglewood
+loc	48591	strangler_tent_strangled01	areas/area_stranglewood	stranglewood.loc	high	stem strangler; placed Stranglewood
+loc	48592	strangler_tent_strangled02	areas/area_stranglewood	stranglewood.loc	high	stem strangler; placed Stranglewood
+loc	48593	strangler_tent_strangled03	areas/area_stranglewood	stranglewood.loc	high	stem strangler; placed Stranglewood
+loc	48714	stranglewood_barricade_1	areas/area_stranglewood	stranglewood.loc	high	stem strangler; placed Stranglewood
+loc	48715	stranglewood_barricade_2	areas/area_stranglewood	stranglewood.loc	high	stem strangler; placed Stranglewood
+loc	48716	stranglewood_interesting_campfire	areas/area_stranglewood	stranglewood.loc	high	stem strangler; placed Stranglewood
+loc	5620	string_of_garlic	areas/draynor	draynor.loc	medium	placed Draynor 48_50
+loc	48349	stump_strangler01_default01	areas/area_stranglewood	stranglewood.loc	high	stem strangler; placed Stranglewood
+loc	48350	stump_strangler01_default02	areas/area_stranglewood	stranglewood.loc	high	stem strangler; placed Stranglewood
+loc	48351	stump_strangler01_default03	areas/area_stranglewood	stranglewood.loc	high	stem strangler; placed Stranglewood
+loc	48352	stump_strangler01_default04	areas/area_stranglewood	stranglewood.loc	high	stem strangler; placed Stranglewood
+loc	817	suitofarmour	general	suit_of_armour.loc	medium	placed in many areas
+loc	818	suitofarmour_darkknight	general	suit_of_armour.loc	medium	placed in many areas
+loc	7100	suitofarmour_saradomin	general	suit_of_armour.loc	medium	placed in many areas
+loc	820	suitofarmour_varrock	general	suit_of_armour.loc	medium	placed in many areas
+loc	819	suitofarmour_whiteknight	general	suit_of_armour.loc	medium	placed in many areas
+loc	28554	sulphur_dugupsoil_1	areas/area_lovakengj	lovakengj.loc	medium	placed Lovakengj 22_60
+loc	28555	sulphur_dugupsoil_2	areas/area_lovakengj	lovakengj.loc	medium	placed Lovakengj 22_60
+loc	28556	sulphur_dugupsoil_3	areas/area_lovakengj	lovakengj.loc	medium	placed Lovakengj 22_60
+loc	28557	sulphur_dugupsoil_4	areas/area_lovakengj	lovakengj.loc	medium	placed Lovakengj 22_60
+loc	28558	sulphur_dugupsoil_5	areas/area_lovakengj	lovakengj.loc	medium	placed Lovakengj 22_60
+loc	28496	sulphur_rock_01	skill_mining	mining.loc	medium	mineable rock
+loc	28497	sulphur_rock_02	skill_mining	mining.loc	medium	mineable rock
+loc	28498	sulphur_rock_03	skill_mining	mining.loc	medium	mineable rock
+loc	60129	sunbleak_cave_entrance	areas/area_sunbleak_island	sunbleak_island.loc	medium	stem sunbleak_; 16 records
+loc	60133	sunbleak_cave_rocks_1	areas/area_sunbleak_island	sunbleak_island.loc	medium	stem sunbleak_; 16 records
+loc	60134	sunbleak_cave_rocks_2	areas/area_sunbleak_island	sunbleak_island.loc	medium	stem sunbleak_; 16 records
+loc	60136	sunbleak_cave_rocks_2x2_1	areas/area_sunbleak_island	sunbleak_island.loc	medium	stem sunbleak_; 16 records
+loc	60137	sunbleak_cave_rocks_2x2_2	areas/area_sunbleak_island	sunbleak_island.loc	medium	stem sunbleak_; 16 records
+loc	60138	sunbleak_cave_rocks_2x2_3	areas/area_sunbleak_island	sunbleak_island.loc	medium	stem sunbleak_; 16 records
+loc	60139	sunbleak_cave_stalagmite_1	areas/area_sunbleak_island	sunbleak_island.loc	medium	stem sunbleak_; 16 records
+loc	60140	sunbleak_cave_stalagmite_2	areas/area_sunbleak_island	sunbleak_island.loc	medium	stem sunbleak_; 16 records
+loc	60141	sunbleak_cave_wall_outer	areas/area_sunbleak_island	sunbleak_island.loc	medium	stem sunbleak_; 16 records
+loc	60142	sunbleak_cave_wall_upper	areas/area_sunbleak_island	sunbleak_island.loc	medium	stem sunbleak_; 16 records
+loc	60143	sunbleak_cave_wall_upper_active	areas/area_sunbleak_island	sunbleak_island.loc	medium	stem sunbleak_; 16 records
+loc	60144	sunbleak_dungeon_exit	areas/area_sunbleak_island	sunbleak_island.loc	medium	stem sunbleak_; 16 records
+loc	60132	sunbleak_mining_stone_pick_noop	areas/area_sunbleak_island	sunbleak_island.loc	medium	stem sunbleak_; 16 records
+loc	60130	sunbleak_seagull_nest	areas/area_sunbleak_island	sunbleak_island.loc	medium	stem sunbleak_; 16 records
+loc	60131	sunbleak_spade_brown	areas/area_sunbleak_island	sunbleak_island.loc	medium	stem sunbleak_; 16 records
+loc	62393	sunstonerock1	skill_mining	mining.loc	medium	mineable rock
+loc	62394	sunstonerock2	skill_mining	mining.loc	medium	mineable rock
+loc	48190	surface_stall01_broken01	areas/area_lassar_undercity	lassar_undercity.loc	medium	placed Lassar Undercity
+loc	47951	surface_stall01_broken01_shadow	areas/area_lassar_undercity	lassar_undercity.loc	medium	placed Lassar Undercity
+loc	23063	surok_bandit_camp_fire	quests/quest_whatliesbelow	whatliesbelow.loc	medium	stem surok_ What Lies Below
+loc	23061	surok_bandit_camp_tent	quests/quest_whatliesbelow	whatliesbelow.loc	medium	stem surok_ What Lies Below
+loc	23062	surok_bandit_camp_tent_diag	quests/quest_whatliesbelow	whatliesbelow.loc	medium	stem surok_ What Lies Below
+loc	23091	surok_bookcase	quests/quest_whatliesbelow	whatliesbelow.loc	medium	stem surok_ What Lies Below
+loc	23092	surok_bookcase2	quests/quest_whatliesbelow	whatliesbelow.loc	medium	stem surok_ What Lies Below
+loc	23056	surok_newdoor	quests/quest_whatliesbelow	whatliesbelow.loc	medium	stem surok_ What Lies Below
+loc	23055	surok_rat_cart	quests/quest_whatliesbelow	whatliesbelow.loc	medium	stem surok_ What Lies Below
+loc	23059	surok_statue_01	quests/quest_whatliesbelow	whatliesbelow.loc	medium	stem surok_ What Lies Below
+loc	23060	surok_statue_02	quests/quest_whatliesbelow	whatliesbelow.loc	medium	stem surok_ What Lies Below
+loc	23096	surok_statuebase	quests/quest_whatliesbelow	whatliesbelow.loc	medium	stem surok_ What Lies Below
+loc	24663	surok_timeline_tomb_multi	quests/quest_whatliesbelow	whatliesbelow.loc	medium	stem surok_ What Lies Below
+loc	23067	surok_tunnel_bed	quests/quest_whatliesbelow	whatliesbelow.loc	medium	stem surok_ What Lies Below
+loc	23080	surok_tunnel_dugupsoil_01	quests/quest_whatliesbelow	whatliesbelow.loc	medium	stem surok_ What Lies Below
+loc	23081	surok_tunnel_dugupsoil_02	quests/quest_whatliesbelow	whatliesbelow.loc	medium	stem surok_ What Lies Below
+loc	23082	surok_tunnel_dugupsoil_03	quests/quest_whatliesbelow	whatliesbelow.loc	medium	stem surok_ What Lies Below
+loc	23083	surok_tunnel_dugupsoil_04	quests/quest_whatliesbelow	whatliesbelow.loc	medium	stem surok_ What Lies Below
+loc	23084	surok_tunnel_dugupsoil_05	quests/quest_whatliesbelow	whatliesbelow.loc	medium	stem surok_ What Lies Below
+loc	23064	surok_tunnel_locker	quests/quest_whatliesbelow	whatliesbelow.loc	medium	stem surok_ What Lies Below
+loc	23085	surok_tunnel_rocks_small_01	quests/quest_whatliesbelow	whatliesbelow.loc	medium	stem surok_ What Lies Below
+loc	23086	surok_tunnel_rocks_small_02	quests/quest_whatliesbelow	whatliesbelow.loc	medium	stem surok_ What Lies Below
+loc	23087	surok_tunnel_rocks_small_03	quests/quest_whatliesbelow	whatliesbelow.loc	medium	stem surok_ What Lies Below
+loc	23088	surok_tunnel_stalagtite_01	quests/quest_whatliesbelow	whatliesbelow.loc	medium	stem surok_ What Lies Below
+loc	23089	surok_tunnel_stalagtite_02	quests/quest_whatliesbelow	whatliesbelow.loc	medium	stem surok_ What Lies Below
+loc	23090	surok_tunnel_stalagtite_falloff	quests/quest_whatliesbelow	whatliesbelow.loc	medium	stem surok_ What Lies Below
+loc	23065	surok_tunnel_stool	quests/quest_whatliesbelow	whatliesbelow.loc	medium	stem surok_ What Lies Below
+loc	23068	surok_tunnel_wall	quests/quest_whatliesbelow	whatliesbelow.loc	medium	stem surok_ What Lies Below
+loc	23072	surok_tunnel_wall_lamp	quests/quest_whatliesbelow	whatliesbelow.loc	medium	stem surok_ What Lies Below
+loc	23077	surok_tunnel_wall_lvl1	quests/quest_whatliesbelow	whatliesbelow.loc	medium	stem surok_ What Lies Below
+loc	23069	surok_tunnel_wall_support_left	quests/quest_whatliesbelow	whatliesbelow.loc	medium	stem surok_ What Lies Below
+loc	23070	surok_tunnel_wall_support_right	quests/quest_whatliesbelow	whatliesbelow.loc	medium	stem surok_ What Lies Below
+loc	23071	surok_tunnel_wall_support_mid	quests/quest_whatliesbelow	whatliesbelow.loc	medium	stem surok_ What Lies Below
+loc	23075	surok_tunnel_wall_top	quests/quest_whatliesbelow	whatliesbelow.loc	medium	stem surok_ What Lies Below
+loc	23076	surok_tunnel_wall_top5	quests/quest_whatliesbelow	whatliesbelow.loc	medium	stem surok_ What Lies Below
+loc	23079	surok_tunnel_wall_top5_lvl1	quests/quest_whatliesbelow	whatliesbelow.loc	medium	stem surok_ What Lies Below
+loc	23078	surok_tunnel_wall_top_lvl1	quests/quest_whatliesbelow	whatliesbelow.loc	medium	stem surok_ What Lies Below
 loc	60571	suspicious_circle	stay	-	medium	one square, no area evidence
-loc	40725	sw_anvil	areas/area_isle_of_souls	configs/isle_of_souls.loc	low	stem sw_; Isle of Souls squares
-loc	40728	sw_camp_fire	areas/area_isle_of_souls	configs/isle_of_souls.loc	low	stem sw_; Isle of Souls squares
-loc	40737	sw_dungeon_exit	areas/area_isle_of_souls	configs/isle_of_souls.loc	low	stem sw_; Isle of Souls squares
-loc	40742	sw_dungeon_key_chest_closed	areas/area_isle_of_souls	configs/isle_of_souls.loc	low	stem sw_; Isle of Souls squares
-loc	40743	sw_dungeon_key_chest_open	areas/area_isle_of_souls	configs/isle_of_souls.loc	low	stem sw_; Isle of Souls squares
-loc	40739	sw_dungeon_thieving_chest_closed	areas/area_isle_of_souls	configs/isle_of_souls.loc	low	stem sw_; Isle of Souls squares
-loc	40740	sw_dungeon_thieving_chest_open	areas/area_isle_of_souls	configs/isle_of_souls.loc	low	stem sw_; Isle of Souls squares
-loc	1796	sw_isle_basement_wall	areas/area_isle_of_souls	configs/isle_of_souls.loc	low	stem sw_; Isle of Souls squares
-loc	40766	sw_potterywheel	areas/area_isle_of_souls	configs/isle_of_souls.loc	low	stem sw_; Isle of Souls squares
-loc	40732	sw_potterywheel_broken	areas/area_isle_of_souls	configs/isle_of_souls.loc	low	stem sw_; Isle of Souls squares
-loc	40767	sw_spinningwheel	areas/area_isle_of_souls	configs/isle_of_souls.loc	low	stem sw_; Isle of Souls squares
-loc	40734	sw_spinningwheel_broken	areas/area_isle_of_souls	configs/isle_of_souls.loc	low	stem sw_; Isle of Souls squares
-loc	40731	sw_tent	areas/area_isle_of_souls	configs/isle_of_souls.loc	low	stem sw_; Isle of Souls squares
-loc	40744	sw_tower_basement_barrel	areas/area_isle_of_souls	configs/isle_of_souls.loc	low	stem sw_; Isle of Souls squares
-loc	40747	sw_tower_basement_wall_skeleton	areas/area_isle_of_souls	configs/isle_of_souls.loc	low	stem sw_; Isle of Souls squares
-loc	5002	swamp_bridge1	areas/area_mortmyre	configs/mortmyre.loc	medium	placed Mortmyre; route_swampbridge
-loc	5919	swamp_cavewall1	areas/area_misthalin_underground	configs/misthalin_underground.loc	medium	Lumbridge swamp caves squares
-loc	5922	swamp_cavewall2	areas/area_misthalin_underground	configs/misthalin_underground.loc	medium	Lumbridge swamp caves squares
-loc	5923	swamp_cavewall3	areas/area_misthalin_underground	configs/misthalin_underground.loc	medium	Lumbridge swamp caves squares
-loc	5924	swamp_cavewall4	areas/area_misthalin_underground	configs/misthalin_underground.loc	medium	Lumbridge swamp caves squares
-loc	5925	swamp_cavewall5	areas/area_misthalin_underground	configs/misthalin_underground.loc	medium	Lumbridge swamp caves squares
-loc	5926	swamp_cavewall6	areas/area_misthalin_underground	configs/misthalin_underground.loc	medium	Lumbridge swamp caves squares
-loc	5927	swamp_cavewall7	areas/area_misthalin_underground	configs/misthalin_underground.loc	medium	Lumbridge swamp caves squares
-loc	5928	swamp_cavewall8	areas/area_misthalin_underground	configs/misthalin_underground.loc	medium	Lumbridge swamp caves squares
-loc	5929	swamp_cavewall9	areas/area_misthalin_underground	configs/misthalin_underground.loc	medium	Lumbridge swamp caves squares
-loc	5930	swamp_cavewall10	areas/area_misthalin_underground	configs/misthalin_underground.loc	medium	Lumbridge swamp caves squares
-loc	5931	swamp_cavewall11	areas/area_misthalin_underground	configs/misthalin_underground.loc	medium	Lumbridge swamp caves squares
-loc	5932	swamp_cavewall12	areas/area_misthalin_underground	configs/misthalin_underground.loc	medium	Lumbridge swamp caves squares
-loc	5917	swamp_cavewall1_gashole	areas/area_misthalin_underground	configs/misthalin_underground.loc	medium	Lumbridge swamp caves squares
-loc	5918	swamp_cavewall1_gashole2	areas/area_misthalin_underground	configs/misthalin_underground.loc	medium	Lumbridge swamp caves squares
-loc	5920	swamp_cavewall1_gungywater1	areas/area_misthalin_underground	configs/misthalin_underground.loc	medium	Lumbridge swamp caves squares
-loc	5916	swamp_cavewall1_stalagmite1	areas/area_misthalin_underground	configs/misthalin_underground.loc	medium	Lumbridge swamp caves squares
-loc	5933	swamp_cavewall1_warning1	areas/area_misthalin_underground	configs/misthalin_underground.loc	medium	Lumbridge swamp caves squares
-loc	22536	swamp_cavewall_edge_top1	areas/area_misthalin_underground	configs/misthalin_underground.loc	medium	Lumbridge swamp caves squares
-loc	6925	swamp_cavewall_formarker	areas/area_misthalin_underground	configs/misthalin_underground.loc	medium	Lumbridge swamp caves squares
-loc	5912	swamp_cavewall_outsidecorner	areas/area_misthalin_underground	configs/misthalin_underground.loc	medium	Lumbridge swamp caves squares
-loc	5914	swamp_cavewall_top5	areas/area_misthalin_underground	configs/misthalin_underground.loc	medium	Lumbridge swamp caves squares
-loc	5915	swamp_cavewall_top1	areas/area_misthalin_underground	configs/misthalin_underground.loc	medium	Lumbridge swamp caves squares
-loc	5913	swamp_cavewallinsidecorner	areas/area_misthalin_underground	configs/misthalin_underground.loc	medium	Lumbridge swamp caves squares
-loc	5934	swamp_cavewallmoss1	areas/area_misthalin_underground	configs/misthalin_underground.loc	medium	Lumbridge swamp caves squares
-loc	5935	swamp_cavewallmoss2	areas/area_misthalin_underground	configs/misthalin_underground.loc	medium	Lumbridge swamp caves squares
-loc	5936	swamp_cavewallmoss3	areas/area_misthalin_underground	configs/misthalin_underground.loc	medium	Lumbridge swamp caves squares
-loc	5937	swamp_cavewallmoss4	areas/area_misthalin_underground	configs/misthalin_underground.loc	medium	Lumbridge swamp caves squares
-loc	5938	swamp_cavewallmoss5	areas/area_misthalin_underground	configs/misthalin_underground.loc	medium	Lumbridge swamp caves squares
-loc	5939	swamp_cavewallmoss6	areas/area_misthalin_underground	configs/misthalin_underground.loc	medium	Lumbridge swamp caves squares
-loc	5940	swamp_cavewallmoss7	areas/area_misthalin_underground	configs/misthalin_underground.loc	medium	Lumbridge swamp caves squares
-loc	5941	swamp_cavewallmoss8	areas/area_misthalin_underground	configs/misthalin_underground.loc	medium	Lumbridge swamp caves squares
-loc	5942	swamp_cavewallmoss9	areas/area_misthalin_underground	configs/misthalin_underground.loc	medium	Lumbridge swamp caves squares
-loc	5943	swamp_cavewallmoss10	areas/area_misthalin_underground	configs/misthalin_underground.loc	medium	Lumbridge swamp caves squares
-loc	5944	swamp_cavewallmoss11	areas/area_misthalin_underground	configs/misthalin_underground.loc	medium	Lumbridge swamp caves squares
-loc	5945	swamp_cavewallmoss12	areas/area_misthalin_underground	configs/misthalin_underground.loc	medium	Lumbridge swamp caves squares
-loc	2381	swamp_digdugupsoil1	general	configs/swamp_scenery.loc	medium	placed Lumbridge, Kebos, Mortmyre
-loc	2382	swamp_digdugupsoil2	general	configs/swamp_scenery.loc	medium	placed Lumbridge, Kebos, Mortmyre
-loc	2383	swamp_digdugupsoil3	general	configs/swamp_scenery.loc	medium	placed Lumbridge, Kebos, Mortmyre
-loc	1364	swamp_root	general	configs/swamp_scenery.loc	medium	placed Lumbridge, Kebos, Mortmyre
-loc	1366	swamp_roots_1	general	configs/swamp_scenery.loc	medium	placed Lumbridge, Kebos, Mortmyre
-loc	1367	swamp_roots_2	general	configs/swamp_scenery.loc	medium	placed Lumbridge, Kebos, Mortmyre
-loc	1368	swamp_roots_3	general	configs/swamp_scenery.loc	medium	placed Lumbridge, Kebos, Mortmyre
-loc	5911	swampfall_foam	areas/area_misthalin_underground	configs/misthalin_underground.loc	medium	Lumbridge swamp caves squares
-loc	42969	swampletics_memorial	areas/area_mortmyre	configs/mortmyre.loc	medium	placed Mortmyre
-loc	13600	swan_barrel_fish	quests/quest_swansong	configs/swansong.loc	high	stem swan_; placed Piscatoris
-loc	13602	swan_barrel_rack	quests/quest_swansong	configs/swansong.loc	high	stem swan_; placed Piscatoris
-loc	13604	swan_barrow_empty	quests/quest_swansong	configs/swansong.loc	high	stem swan_; placed Piscatoris
-loc	13605	swan_barrow_fish	quests/quest_swansong	configs/swansong.loc	high	stem swan_; placed Piscatoris
-loc	13606	swan_barrow_leaning	quests/quest_swansong	configs/swansong.loc	high	stem swan_; placed Piscatoris
-loc	13583	swan_broken_wall_1	quests/quest_swansong	configs/swansong.loc	high	stem swan_; placed Piscatoris
-loc	13584	swan_broken_wall_2	quests/quest_swansong	configs/swansong.loc	high	stem swan_; placed Piscatoris
-loc	13585	swan_broken_wall_3	quests/quest_swansong	configs/swansong.loc	high	stem swan_; placed Piscatoris
-loc	13589	swan_cogs	quests/quest_swansong	configs/swansong.loc	high	stem swan_; placed Piscatoris
-loc	13590	swan_conveyer_cogs	quests/quest_swansong	configs/swansong.loc	high	stem swan_; placed Piscatoris
-loc	13598	swan_crates1	quests/quest_swansong	configs/swansong.loc	high	stem swan_; placed Piscatoris
-loc	13599	swan_crates2	quests/quest_swansong	configs/swansong.loc	high	stem swan_; placed Piscatoris
-loc	13597	swan_cupboard	quests/quest_swansong	configs/swansong.loc	high	stem swan_; placed Piscatoris
+loc	40725	sw_anvil	areas/area_isle_of_souls	isle_of_souls.loc	low	stem sw_; Isle of Souls squares
+loc	40728	sw_camp_fire	areas/area_isle_of_souls	isle_of_souls.loc	low	stem sw_; Isle of Souls squares
+loc	40737	sw_dungeon_exit	areas/area_isle_of_souls	isle_of_souls.loc	low	stem sw_; Isle of Souls squares
+loc	40742	sw_dungeon_key_chest_closed	areas/area_isle_of_souls	isle_of_souls.loc	low	stem sw_; Isle of Souls squares
+loc	40743	sw_dungeon_key_chest_open	areas/area_isle_of_souls	isle_of_souls.loc	low	stem sw_; Isle of Souls squares
+loc	40739	sw_dungeon_thieving_chest_closed	areas/area_isle_of_souls	isle_of_souls.loc	low	stem sw_; Isle of Souls squares
+loc	40740	sw_dungeon_thieving_chest_open	areas/area_isle_of_souls	isle_of_souls.loc	low	stem sw_; Isle of Souls squares
+loc	1796	sw_isle_basement_wall	areas/area_isle_of_souls	isle_of_souls.loc	low	stem sw_; Isle of Souls squares
+loc	40766	sw_potterywheel	areas/area_isle_of_souls	isle_of_souls.loc	low	stem sw_; Isle of Souls squares
+loc	40732	sw_potterywheel_broken	areas/area_isle_of_souls	isle_of_souls.loc	low	stem sw_; Isle of Souls squares
+loc	40767	sw_spinningwheel	areas/area_isle_of_souls	isle_of_souls.loc	low	stem sw_; Isle of Souls squares
+loc	40734	sw_spinningwheel_broken	areas/area_isle_of_souls	isle_of_souls.loc	low	stem sw_; Isle of Souls squares
+loc	40731	sw_tent	areas/area_isle_of_souls	isle_of_souls.loc	low	stem sw_; Isle of Souls squares
+loc	40744	sw_tower_basement_barrel	areas/area_isle_of_souls	isle_of_souls.loc	low	stem sw_; Isle of Souls squares
+loc	40747	sw_tower_basement_wall_skeleton	areas/area_isle_of_souls	isle_of_souls.loc	low	stem sw_; Isle of Souls squares
+loc	5002	swamp_bridge1	areas/area_mortmyre	mortmyre.loc	medium	placed Mortmyre; route_swampbridge
+loc	5919	swamp_cavewall1	areas/area_misthalin_underground	misthalin_underground.loc	medium	Lumbridge swamp caves squares
+loc	5922	swamp_cavewall2	areas/area_misthalin_underground	misthalin_underground.loc	medium	Lumbridge swamp caves squares
+loc	5923	swamp_cavewall3	areas/area_misthalin_underground	misthalin_underground.loc	medium	Lumbridge swamp caves squares
+loc	5924	swamp_cavewall4	areas/area_misthalin_underground	misthalin_underground.loc	medium	Lumbridge swamp caves squares
+loc	5925	swamp_cavewall5	areas/area_misthalin_underground	misthalin_underground.loc	medium	Lumbridge swamp caves squares
+loc	5926	swamp_cavewall6	areas/area_misthalin_underground	misthalin_underground.loc	medium	Lumbridge swamp caves squares
+loc	5927	swamp_cavewall7	areas/area_misthalin_underground	misthalin_underground.loc	medium	Lumbridge swamp caves squares
+loc	5928	swamp_cavewall8	areas/area_misthalin_underground	misthalin_underground.loc	medium	Lumbridge swamp caves squares
+loc	5929	swamp_cavewall9	areas/area_misthalin_underground	misthalin_underground.loc	medium	Lumbridge swamp caves squares
+loc	5930	swamp_cavewall10	areas/area_misthalin_underground	misthalin_underground.loc	medium	Lumbridge swamp caves squares
+loc	5931	swamp_cavewall11	areas/area_misthalin_underground	misthalin_underground.loc	medium	Lumbridge swamp caves squares
+loc	5932	swamp_cavewall12	areas/area_misthalin_underground	misthalin_underground.loc	medium	Lumbridge swamp caves squares
+loc	5917	swamp_cavewall1_gashole	areas/area_misthalin_underground	misthalin_underground.loc	medium	Lumbridge swamp caves squares
+loc	5918	swamp_cavewall1_gashole2	areas/area_misthalin_underground	misthalin_underground.loc	medium	Lumbridge swamp caves squares
+loc	5920	swamp_cavewall1_gungywater1	areas/area_misthalin_underground	misthalin_underground.loc	medium	Lumbridge swamp caves squares
+loc	5916	swamp_cavewall1_stalagmite1	areas/area_misthalin_underground	misthalin_underground.loc	medium	Lumbridge swamp caves squares
+loc	5933	swamp_cavewall1_warning1	areas/area_misthalin_underground	misthalin_underground.loc	medium	Lumbridge swamp caves squares
+loc	22536	swamp_cavewall_edge_top1	areas/area_misthalin_underground	misthalin_underground.loc	medium	Lumbridge swamp caves squares
+loc	6925	swamp_cavewall_formarker	areas/area_misthalin_underground	misthalin_underground.loc	medium	Lumbridge swamp caves squares
+loc	5912	swamp_cavewall_outsidecorner	areas/area_misthalin_underground	misthalin_underground.loc	medium	Lumbridge swamp caves squares
+loc	5914	swamp_cavewall_top5	areas/area_misthalin_underground	misthalin_underground.loc	medium	Lumbridge swamp caves squares
+loc	5915	swamp_cavewall_top1	areas/area_misthalin_underground	misthalin_underground.loc	medium	Lumbridge swamp caves squares
+loc	5913	swamp_cavewallinsidecorner	areas/area_misthalin_underground	misthalin_underground.loc	medium	Lumbridge swamp caves squares
+loc	5934	swamp_cavewallmoss1	areas/area_misthalin_underground	misthalin_underground.loc	medium	Lumbridge swamp caves squares
+loc	5935	swamp_cavewallmoss2	areas/area_misthalin_underground	misthalin_underground.loc	medium	Lumbridge swamp caves squares
+loc	5936	swamp_cavewallmoss3	areas/area_misthalin_underground	misthalin_underground.loc	medium	Lumbridge swamp caves squares
+loc	5937	swamp_cavewallmoss4	areas/area_misthalin_underground	misthalin_underground.loc	medium	Lumbridge swamp caves squares
+loc	5938	swamp_cavewallmoss5	areas/area_misthalin_underground	misthalin_underground.loc	medium	Lumbridge swamp caves squares
+loc	5939	swamp_cavewallmoss6	areas/area_misthalin_underground	misthalin_underground.loc	medium	Lumbridge swamp caves squares
+loc	5940	swamp_cavewallmoss7	areas/area_misthalin_underground	misthalin_underground.loc	medium	Lumbridge swamp caves squares
+loc	5941	swamp_cavewallmoss8	areas/area_misthalin_underground	misthalin_underground.loc	medium	Lumbridge swamp caves squares
+loc	5942	swamp_cavewallmoss9	areas/area_misthalin_underground	misthalin_underground.loc	medium	Lumbridge swamp caves squares
+loc	5943	swamp_cavewallmoss10	areas/area_misthalin_underground	misthalin_underground.loc	medium	Lumbridge swamp caves squares
+loc	5944	swamp_cavewallmoss11	areas/area_misthalin_underground	misthalin_underground.loc	medium	Lumbridge swamp caves squares
+loc	5945	swamp_cavewallmoss12	areas/area_misthalin_underground	misthalin_underground.loc	medium	Lumbridge swamp caves squares
+loc	2381	swamp_digdugupsoil1	general	swamp_scenery.loc	medium	placed Lumbridge, Kebos, Mortmyre
+loc	2382	swamp_digdugupsoil2	general	swamp_scenery.loc	medium	placed Lumbridge, Kebos, Mortmyre
+loc	2383	swamp_digdugupsoil3	general	swamp_scenery.loc	medium	placed Lumbridge, Kebos, Mortmyre
+loc	1364	swamp_root	general	swamp_scenery.loc	medium	placed Lumbridge, Kebos, Mortmyre
+loc	1366	swamp_roots_1	general	swamp_scenery.loc	medium	placed Lumbridge, Kebos, Mortmyre
+loc	1367	swamp_roots_2	general	swamp_scenery.loc	medium	placed Lumbridge, Kebos, Mortmyre
+loc	1368	swamp_roots_3	general	swamp_scenery.loc	medium	placed Lumbridge, Kebos, Mortmyre
+loc	5911	swampfall_foam	areas/area_misthalin_underground	misthalin_underground.loc	medium	Lumbridge swamp caves squares
+loc	42969	swampletics_memorial	areas/area_mortmyre	mortmyre.loc	medium	placed Mortmyre
+loc	13600	swan_barrel_fish	quests/quest_swansong	swansong.loc	high	stem swan_; placed Piscatoris
+loc	13602	swan_barrel_rack	quests/quest_swansong	swansong.loc	high	stem swan_; placed Piscatoris
+loc	13604	swan_barrow_empty	quests/quest_swansong	swansong.loc	high	stem swan_; placed Piscatoris
+loc	13605	swan_barrow_fish	quests/quest_swansong	swansong.loc	high	stem swan_; placed Piscatoris
+loc	13606	swan_barrow_leaning	quests/quest_swansong	swansong.loc	high	stem swan_; placed Piscatoris
+loc	13583	swan_broken_wall_1	quests/quest_swansong	swansong.loc	high	stem swan_; placed Piscatoris
+loc	13584	swan_broken_wall_2	quests/quest_swansong	swansong.loc	high	stem swan_; placed Piscatoris
+loc	13585	swan_broken_wall_3	quests/quest_swansong	swansong.loc	high	stem swan_; placed Piscatoris
+loc	13589	swan_cogs	quests/quest_swansong	swansong.loc	high	stem swan_; placed Piscatoris
+loc	13590	swan_conveyer_cogs	quests/quest_swansong	swansong.loc	high	stem swan_; placed Piscatoris
+loc	13598	swan_crates1	quests/quest_swansong	swansong.loc	high	stem swan_; placed Piscatoris
+loc	13599	swan_crates2	quests/quest_swansong	swansong.loc	high	stem swan_; placed Piscatoris
+loc	13597	swan_cupboard	quests/quest_swansong	swansong.loc	high	stem swan_; placed Piscatoris

@@ -1,7 +1,7 @@
 # Zogre Flesh Eaters (zogreflesheaters) -- content brief (wiki-sourced)
 
 > **Layout note (2026-12-15).** Parts of this page predate the current content layout: every
-> record is now authored whole in one home under `server/scripts/<rev>/<area or feature>/configs/`,
+> record is now authored whole in one home under `scripts/<area or feature>/<rev>/`,
 > named by `pack/<world>/<type>.packsources` (docs/PACK_REVCONFIG.md, "The content layout as it is").
 > Where it names a `configs/<rev>/all.<type>` export, a `*.generated.<type>` layer or a tracked
 > `_unpack`, read the record in its home; a server-only param is a `server_param=` line.
@@ -89,7 +89,7 @@ ceremonial grounds"):
 
 Port: `[oploc1,zogre_stand]` at stage 8 does `npc_add(^zfe_slash_bash_spawn,
 zogre_slash_bash, 500)`. 500 ticks = 5 minutes, then `npc_setmode(opplayer2)`.
-Damage goes through `skill_combat/scripts/player/player_hit_npc_prepare.rs2`
+Damage goes through `skill_combat/osrs243/player/player_hit_npc_prepare.rs2`
 -> `[proc,zfe_slash_bash_prepare_hit]`: comp bow (`zogre_bow`) + brutal
 arrows do full damage, Crumble Undead (`%zfe_crumble_undead_cast`) does half
 capped at 7, and everything else is divided by 4. Proof `parity_zogreflesheaters5`

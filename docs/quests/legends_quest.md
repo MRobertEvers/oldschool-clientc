@@ -246,7 +246,7 @@ The mossy `lgshamancaverock1` has no quest handler, nor do the corresponding
 exit, bookcase/crevice and marked-wall route. Add the 50 Agility squeeze with
 the correct boost/failure/damage behavior and bidirectional recovery. The
 bottom lockpick gate is currently captured by
-`general_use/scripts/door_locked_fallback.rs2` and always says it is locked.
+`general_use/osrs243/door_locked_fallback.rs2` and always says it is locked.
 It must use the 50 Thieving check, lockpick requirements/break chance and exact
 open traversal. The three `mine_test_boulder*` objects have no 52 Mining
 handler. The strength gate falls into generic double-door behavior and opens
@@ -284,7 +284,7 @@ recipe and currently refuses gold smithing until completion.
 **Gujuo's blessing roll is UNSOURCED (seam32, 2026-09-30).** The port keeps
 LostCity's roll verbatim: `gujuo.rs2` `gujuo_bless_bowl`,
 `if (stat_random(prayer, 80, 250) = true)` is the FAILURE branch (LostCity
-`quest_legends/scripts/gujuo.rs2:362`, whose own comment reads "guess but it
+`quest_legends/osrs243/gujuo.rs2:362`, whose own comment reads "guess but it
 seems pretty common"). Because `stat_random` interpolates from 80/256 at level 1
 to 250/256 at level 99, a higher Prayer level fails MORE often: about 59% at 42,
 61% at 45 and 71% at 60. Every other LostCity `stat_random` skill check reads the

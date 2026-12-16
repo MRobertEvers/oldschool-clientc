@@ -56,7 +56,7 @@ The client boots from a cache built from `OSRS-Content/osrs-content/`:
 
 | Step | Command | Output |
 |---|---|---|
-| ServerScript pack | `make -C src torirsserver-scripts` | `server/scripts/build/script.dat` |
+| ServerScript pack | `make -C src torirsserver-scripts` | `build/scripts/osrs243/script.dat` |
 | Server bands | `make -C src torirsserver-servpack` | `server/pack/` (no cache opened) |
 | Cache bake | `make -C src torirsserver-cache` | `cache.osrs239.baked` |
 | Table check | `make -C src torirsserver-cache-check` | asserts all 23 tables |

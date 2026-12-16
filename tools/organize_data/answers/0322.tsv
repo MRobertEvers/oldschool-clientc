@@ -1,137 +1,137 @@
 type	id	name	home_folder	home_file	confidence	reason
-loc	52265	wallkit_colosseum04_entrance02_m	minigames/minigame_colosseum	configs/colosseum.loc	high	stem colosseum; placed colosseum
-loc	52278	wallkit_colosseum04_gate02	minigames/minigame_colosseum	configs/colosseum.loc	high	stem colosseum; placed colosseum
-loc	52279	wallkit_colosseum04_gate03	minigames/minigame_colosseum	configs/colosseum.loc	high	stem colosseum; placed colosseum
-loc	52281	wallkit_colosseum04_gate04	minigames/minigame_colosseum	configs/colosseum.loc	high	stem colosseum; placed colosseum
-loc	52282	wallkit_colosseum04_gate05	minigames/minigame_colosseum	configs/colosseum.loc	high	stem colosseum; placed colosseum
-loc	52284	wallkit_colosseum04_gate06	minigames/minigame_colosseum	configs/colosseum.loc	high	stem colosseum; placed colosseum
-loc	52280	wallkit_colosseum04_gate03_m	minigames/minigame_colosseum	configs/colosseum.loc	high	stem colosseum; placed colosseum
-loc	52283	wallkit_colosseum04_gate05_m	minigames/minigame_colosseum	configs/colosseum.loc	high	stem colosseum; placed colosseum
-loc	52285	wallkit_colosseum04_gate06_m	minigames/minigame_colosseum	configs/colosseum.loc	high	stem colosseum; placed colosseum
-loc	52258	wallkit_colosseum04_wall01	minigames/minigame_colosseum	configs/colosseum.loc	high	stem colosseum; placed colosseum
-loc	52260	wallkit_colosseum04_wall02	minigames/minigame_colosseum	configs/colosseum.loc	high	stem colosseum; placed colosseum
-loc	52259	wallkit_colosseum04_wall01_m	minigames/minigame_colosseum	configs/colosseum.loc	high	stem colosseum; placed colosseum
-loc	52261	wallkit_colosseum04_wall02_m	minigames/minigame_colosseum	configs/colosseum.loc	high	stem colosseum; placed colosseum
-loc	50764	wallkit_colosseum10_arch01	minigames/minigame_colosseum	configs/colosseum.loc	high	stem colosseum; placed colosseum
-loc	50765	wallkit_colosseum10_arch02	minigames/minigame_colosseum	configs/colosseum.loc	high	stem colosseum; placed colosseum
-loc	50766	wallkit_colosseum10_arch01_m	minigames/minigame_colosseum	configs/colosseum.loc	high	stem colosseum; placed colosseum
-loc	50767	wallkit_colosseum10_arch02_m	minigames/minigame_colosseum	configs/colosseum.loc	high	stem colosseum; placed colosseum
-loc	50763	wallkit_colosseum10_corner01	minigames/minigame_colosseum	configs/colosseum.loc	high	stem colosseum; placed colosseum
-loc	50761	wallkit_colosseum10_default01	minigames/minigame_colosseum	configs/colosseum.loc	high	stem colosseum; placed colosseum
-loc	50762	wallkit_colosseum10_default02	minigames/minigame_colosseum	configs/colosseum.loc	high	stem colosseum; placed colosseum
-loc	50768	wallkit_colosseum10_walltop01	minigames/minigame_colosseum	configs/colosseum.loc	high	stem colosseum; placed colosseum
-loc	50769	wallkit_colosseum10_walltop02	minigames/minigame_colosseum	configs/colosseum.loc	high	stem colosseum; placed colosseum
-loc	62518	wallkit_colosseum10_walltop03	minigames/minigame_colosseum	configs/colosseum.loc	high	stem colosseum; placed colosseum
-loc	61520	wallkit_drakan01_damaged01_darkmeyer	areas/area_darkmeyer	configs/darkmeyer.loc	medium	stem drakan..darkmeyer variant
-loc	61521	wallkit_drakan01_damaged03_darkmeyer	areas/area_darkmeyer	configs/darkmeyer.loc	medium	stem drakan..darkmeyer variant
-loc	61522	wallkit_drakan01_damaged03_m_darkmeyer	areas/area_darkmeyer	configs/darkmeyer.loc	medium	stem drakan..darkmeyer variant
-loc	61518	wallkit_drakan01_default01_darkmeyer	areas/area_darkmeyer	configs/darkmeyer.loc	medium	stem drakan..darkmeyer variant
-loc	61319	wallkit_drakan01_noble01	areas/area_castle_drakan	configs/castle_drakan.loc	medium	stem drakan; Castle Drakan wallkit
-loc	61324	wallkit_drakan01_noble02	areas/area_castle_drakan	configs/castle_drakan.loc	medium	stem drakan; Castle Drakan wallkit
-loc	61326	wallkit_drakan01_noble01_damaged_a	areas/area_castle_drakan	configs/castle_drakan.loc	medium	stem drakan; Castle Drakan wallkit
-loc	61327	wallkit_drakan01_noble01_damaged_a_mirror	areas/area_castle_drakan	configs/castle_drakan.loc	medium	stem drakan; Castle Drakan wallkit
-loc	61328	wallkit_drakan01_noble01_damaged_b	areas/area_castle_drakan	configs/castle_drakan.loc	medium	stem drakan; Castle Drakan wallkit
-loc	61330	wallkit_drakan01_noble01_damaged_b_mirror	areas/area_castle_drakan	configs/castle_drakan.loc	medium	stem drakan; Castle Drakan wallkit
-loc	61329	wallkit_drakan01_noble01_damaged_b_no_blockrange	areas/area_castle_drakan	configs/castle_drakan.loc	medium	stem drakan; Castle Drakan wallkit
-loc	61331	wallkit_drakan01_noble01_damaged_c	areas/area_castle_drakan	configs/castle_drakan.loc	medium	stem drakan; Castle Drakan wallkit
-loc	61332	wallkit_drakan01_noble01_damaged_c_mirror	areas/area_castle_drakan	configs/castle_drakan.loc	medium	stem drakan; Castle Drakan wallkit
-loc	61333	wallkit_drakan01_noble01_damaged_c_mirror_no_blockrange	areas/area_castle_drakan	configs/castle_drakan.loc	medium	stem drakan; Castle Drakan wallkit
-loc	61338	wallkit_drakan01_noble01_doubledoor_damaged_l	areas/area_castle_drakan	configs/castle_drakan.loc	medium	stem drakan; Castle Drakan wallkit
-loc	61339	wallkit_drakan01_noble01_doubledoor_damaged_r	areas/area_castle_drakan	configs/castle_drakan.loc	medium	stem drakan; Castle Drakan wallkit
-loc	61336	wallkit_drakan01_noble01_doubledoor_l	areas/area_castle_drakan	configs/castle_drakan.loc	medium	stem drakan; Castle Drakan wallkit
-loc	61337	wallkit_drakan01_noble01_doubledoor_r	areas/area_castle_drakan	configs/castle_drakan.loc	medium	stem drakan; Castle Drakan wallkit
-loc	61334	wallkit_drakan01_noble01_window01	areas/area_castle_drakan	configs/castle_drakan.loc	medium	stem drakan; Castle Drakan wallkit
-loc	61335	wallkit_drakan01_noble01_window01_mirror	areas/area_castle_drakan	configs/castle_drakan.loc	medium	stem drakan; Castle Drakan wallkit
-loc	61357	wallkit_drakan01_prison01	areas/area_castle_drakan	configs/castle_drakan.loc	medium	stem drakan; Castle Drakan wallkit
-loc	61856	wallkit_drakan01_prison01_bank01	areas/area_castle_drakan	configs/castle_drakan.loc	medium	stem drakan; Castle Drakan wallkit
-loc	61359	wallkit_drakan01_prison01_end01	areas/area_castle_drakan	configs/castle_drakan.loc	medium	stem drakan; Castle Drakan wallkit
-loc	61360	wallkit_drakan01_prison01_end02	areas/area_castle_drakan	configs/castle_drakan.loc	medium	stem drakan; Castle Drakan wallkit
-loc	61340	wallkit_drakan01_servant01_a	areas/area_castle_drakan	configs/castle_drakan.loc	medium	stem drakan; Castle Drakan wallkit
-loc	61538	wallkit_drakan01_servant01_a_darkmeyer	areas/area_darkmeyer	configs/darkmeyer.loc	medium	stem drakan..darkmeyer variant
-loc	61541	wallkit_drakan01_servant01_a_type8a_darkmeyer	areas/area_darkmeyer	configs/darkmeyer.loc	medium	stem drakan..darkmeyer variant
-loc	61542	wallkit_drakan01_servant01_a_type8b_darkmeyer	areas/area_darkmeyer	configs/darkmeyer.loc	medium	stem drakan..darkmeyer variant
-loc	61543	wallkit_drakan01_servant01_a_type8c_darkmeyer	areas/area_darkmeyer	configs/darkmeyer.loc	medium	stem drakan..darkmeyer variant
-loc	61544	wallkit_drakan01_servant01_a_type8d_darkmeyer	areas/area_darkmeyer	configs/darkmeyer.loc	medium	stem drakan..darkmeyer variant
-loc	61347	wallkit_drakan01_servant01_b	areas/area_castle_drakan	configs/castle_drakan.loc	medium	stem drakan; Castle Drakan wallkit
-loc	61545	wallkit_drakan01_servant01_b_darkmeyer	areas/area_darkmeyer	configs/darkmeyer.loc	medium	stem drakan..darkmeyer variant
-loc	61348	wallkit_drakan01_servant01_c	areas/area_castle_drakan	configs/castle_drakan.loc	medium	stem drakan; Castle Drakan wallkit
-loc	61546	wallkit_drakan01_servant01_c_darkmeyer	areas/area_darkmeyer	configs/darkmeyer.loc	medium	stem drakan..darkmeyer variant
-loc	61349	wallkit_drakan01_servant01_d	areas/area_castle_drakan	configs/castle_drakan.loc	medium	stem drakan; Castle Drakan wallkit
-loc	61547	wallkit_drakan01_servant01_d_darkmeyer	areas/area_darkmeyer	configs/darkmeyer.loc	medium	stem drakan..darkmeyer variant
-loc	61352	wallkit_drakan01_servant01_door	areas/area_castle_drakan	configs/castle_drakan.loc	medium	stem drakan; Castle Drakan wallkit
-loc	61550	wallkit_drakan01_servant01_door_darkmeyer	areas/area_darkmeyer	configs/darkmeyer.loc	medium	stem drakan..darkmeyer variant
-loc	61341	wallkit_drakan01_servant01_no_blockrange	areas/area_castle_drakan	configs/castle_drakan.loc	medium	stem drakan; Castle Drakan wallkit
-loc	61350	wallkit_drakan01_servant01_window01	areas/area_castle_drakan	configs/castle_drakan.loc	medium	stem drakan; Castle Drakan wallkit
-loc	61351	wallkit_drakan01_servant01_window01_mirror	areas/area_castle_drakan	configs/castle_drakan.loc	medium	stem drakan; Castle Drakan wallkit
-loc	61551	wallkit_drakan01_servant_internal01_a_darkmeyer	areas/area_darkmeyer	configs/darkmeyer.loc	medium	stem drakan..darkmeyer variant
-loc	61552	wallkit_drakan01_servant_internal01_b_darkmeyer	areas/area_darkmeyer	configs/darkmeyer.loc	medium	stem drakan..darkmeyer variant
-loc	61553	wallkit_drakan01_servant_internal01_c_darkmeyer	areas/area_darkmeyer	configs/darkmeyer.loc	medium	stem drakan..darkmeyer variant
-loc	61554	wallkit_drakan01_servant_internal01_d_darkmeyer	areas/area_darkmeyer	configs/darkmeyer.loc	medium	stem drakan..darkmeyer variant
-loc	61523	wallkit_drakan01_upper01_darkmeyer	areas/area_darkmeyer	configs/darkmeyer.loc	medium	stem drakan..darkmeyer variant
-loc	61515	wallkit_drakan01_walltop01	areas/area_castle_drakan	configs/castle_drakan.loc	medium	stem drakan; Castle Drakan wallkit
-loc	61325	wallkit_drakan01_window02	areas/area_castle_drakan	configs/castle_drakan.loc	medium	stem drakan; Castle Drakan wallkit
-loc	61519	wallkit_drakan01_window01_darkmeyer	areas/area_darkmeyer	configs/darkmeyer.loc	medium	stem drakan..darkmeyer variant
-loc	61524	wallkit_drakan01_window02_darkmeyer	areas/area_darkmeyer	configs/darkmeyer.loc	medium	stem drakan..darkmeyer variant
-loc	61363	wallkit_drakan04_default01	areas/area_castle_drakan	configs/castle_drakan.loc	medium	stem drakan; Castle Drakan wallkit
-loc	61525	wallkit_drakan04_default01_darkmeyer	areas/area_darkmeyer	configs/darkmeyer.loc	medium	stem drakan..darkmeyer variant
-loc	53057	wallkit_easter24_crypt01	seasonal	configs/easter.loc	medium	Easter event wallkit
-loc	53097	wallkit_easter24_default01	seasonal	configs/easter.loc	medium	Easter event wallkit
-loc	53098	wallkit_easter24_end01	seasonal	configs/easter.loc	medium	Easter event wallkit
-loc	53104	wallkit_easter24_window01	seasonal	configs/easter.loc	medium	Easter event wallkit
-loc	53106	wallkit_easter24_window02	seasonal	configs/easter.loc	medium	Easter event wallkit
-loc	53110	wallkit_easter24_window03	seasonal	configs/easter.loc	medium	Easter event wallkit
-loc	53108	wallkit_easter24_window02_m	seasonal	configs/easter.loc	medium	Easter event wallkit
-loc	53112	wallkit_easter24_window03_m	seasonal	configs/easter.loc	medium	Easter event wallkit
-loc	53167	wallkit_easter24_workshop01	seasonal	configs/easter.loc	medium	Easter event wallkit
-loc	53168	wallkit_easter24_workshop01_top01	seasonal	configs/easter.loc	medium	Easter event wallkit
-loc	53169	wallkit_easter24_workshop01_top02	seasonal	configs/easter.loc	medium	Easter event wallkit
-loc	56285	wallkit_easter25_cave01	seasonal	configs/easter.loc	medium	Easter event wallkit
-loc	52286	wallkit_fortis01_wall01	areas/area_varlamore	configs/varlamore.loc	medium	placed area_varlamore
-loc	52289	wallkit_fortis01_wall02	areas/area_varlamore	configs/varlamore.loc	medium	placed area_varlamore
-loc	52290	wallkit_fortis01_wall01_gatehouse_corner	areas/area_varlamore	configs/varlamore.loc	medium	placed area_varlamore
-loc	52287	wallkit_fortis01_wall01_inverse	areas/area_varlamore	configs/varlamore.loc	medium	placed area_varlamore
-loc	23692	wallkit_fortis01_wall01_noskew	areas/area_varlamore	configs/varlamore.loc	medium	placed area_varlamore
-loc	23693	wallkit_fortis01_wall01_noskew_m	areas/area_varlamore	configs/varlamore.loc	medium	placed area_varlamore
-loc	52294	wallkit_fortis02_arrowslit01	areas/area_varlamore	configs/varlamore.loc	medium	placed area_varlamore
-loc	52298	wallkit_fortis02_bricks01	areas/area_varlamore	configs/varlamore.loc	medium	placed area_varlamore
-loc	52299	wallkit_fortis02_bricks02	areas/area_varlamore	configs/varlamore.loc	medium	placed area_varlamore
-loc	52302	wallkit_fortis02_gatehouse01	areas/area_varlamore	configs/varlamore.loc	medium	placed area_varlamore
-loc	52292	wallkit_fortis02_wall01	areas/area_varlamore	configs/varlamore.loc	medium	placed area_varlamore
-loc	53261	wallkit_fortis02_wall01_noskew	areas/area_varlamore	configs/varlamore.loc	medium	placed area_varlamore
-loc	52300	wallkit_fortis03_bricks01	areas/area_varlamore	configs/varlamore.loc	medium	placed area_varlamore
-loc	52301	wallkit_fortis03_bricks02	areas/area_varlamore	configs/varlamore.loc	medium	placed area_varlamore
-loc	52296	wallkit_fortis03_parapet01	areas/area_varlamore	configs/varlamore.loc	medium	placed area_varlamore
-loc	52297	wallkit_fortis03_parapet02	areas/area_varlamore	configs/varlamore.loc	medium	placed area_varlamore
-loc	53262	wallkit_fortis03_parapet01_noskew	areas/area_varlamore	configs/varlamore.loc	medium	placed area_varlamore
-loc	52316	wallkit_fortis_dock_lower_left	areas/area_varlamore	configs/varlamore.loc	medium	placed area_varlamore
-loc	52317	wallkit_fortis_dock_lower_right	areas/area_varlamore	configs/varlamore.loc	medium	placed area_varlamore
-loc	52318	wallkit_fortis_dock_mid	areas/area_varlamore	configs/varlamore.loc	medium	placed area_varlamore
-loc	52319	wallkit_fortis_dock_top	areas/area_varlamore	configs/varlamore.loc	medium	placed area_varlamore
-loc	52303	wallkit_fortis_gatehouse_02	areas/area_varlamore	configs/varlamore.loc	medium	placed area_varlamore
-loc	52305	wallkit_fortis_gatehouse_03	areas/area_varlamore	configs/varlamore.loc	medium	placed area_varlamore
-loc	52310	wallkit_fortis_gatehouse_04	areas/area_varlamore	configs/varlamore.loc	medium	placed area_varlamore
-loc	52311	wallkit_fortis_gatehouse_05	areas/area_varlamore	configs/varlamore.loc	medium	placed area_varlamore
-loc	52313	wallkit_fortis_gatehouse_06	areas/area_varlamore	configs/varlamore.loc	medium	placed area_varlamore
-loc	52304	wallkit_fortis_gatehouse_02_door	areas/area_varlamore	configs/varlamore.loc	medium	placed area_varlamore
-loc	52306	wallkit_fortis_gatehouse_03_door	areas/area_varlamore	configs/varlamore.loc	medium	placed area_varlamore
-loc	52309	wallkit_fortis_gatehouse_04_door	areas/area_varlamore	configs/varlamore.loc	medium	placed area_varlamore
-loc	52307	wallkit_fortis_gatehouse_04_fix	areas/area_varlamore	configs/varlamore.loc	medium	placed area_varlamore
-loc	52308	wallkit_fortis_gatehouse_04_fix_mirror	areas/area_varlamore	configs/varlamore.loc	medium	placed area_varlamore
-loc	52312	wallkit_fortis_gatehouse_05_door	areas/area_varlamore	configs/varlamore.loc	medium	placed area_varlamore
+loc	52265	wallkit_colosseum04_entrance02_m	minigames/minigame_colosseum	colosseum.loc	high	stem colosseum; placed colosseum
+loc	52278	wallkit_colosseum04_gate02	minigames/minigame_colosseum	colosseum.loc	high	stem colosseum; placed colosseum
+loc	52279	wallkit_colosseum04_gate03	minigames/minigame_colosseum	colosseum.loc	high	stem colosseum; placed colosseum
+loc	52281	wallkit_colosseum04_gate04	minigames/minigame_colosseum	colosseum.loc	high	stem colosseum; placed colosseum
+loc	52282	wallkit_colosseum04_gate05	minigames/minigame_colosseum	colosseum.loc	high	stem colosseum; placed colosseum
+loc	52284	wallkit_colosseum04_gate06	minigames/minigame_colosseum	colosseum.loc	high	stem colosseum; placed colosseum
+loc	52280	wallkit_colosseum04_gate03_m	minigames/minigame_colosseum	colosseum.loc	high	stem colosseum; placed colosseum
+loc	52283	wallkit_colosseum04_gate05_m	minigames/minigame_colosseum	colosseum.loc	high	stem colosseum; placed colosseum
+loc	52285	wallkit_colosseum04_gate06_m	minigames/minigame_colosseum	colosseum.loc	high	stem colosseum; placed colosseum
+loc	52258	wallkit_colosseum04_wall01	minigames/minigame_colosseum	colosseum.loc	high	stem colosseum; placed colosseum
+loc	52260	wallkit_colosseum04_wall02	minigames/minigame_colosseum	colosseum.loc	high	stem colosseum; placed colosseum
+loc	52259	wallkit_colosseum04_wall01_m	minigames/minigame_colosseum	colosseum.loc	high	stem colosseum; placed colosseum
+loc	52261	wallkit_colosseum04_wall02_m	minigames/minigame_colosseum	colosseum.loc	high	stem colosseum; placed colosseum
+loc	50764	wallkit_colosseum10_arch01	minigames/minigame_colosseum	colosseum.loc	high	stem colosseum; placed colosseum
+loc	50765	wallkit_colosseum10_arch02	minigames/minigame_colosseum	colosseum.loc	high	stem colosseum; placed colosseum
+loc	50766	wallkit_colosseum10_arch01_m	minigames/minigame_colosseum	colosseum.loc	high	stem colosseum; placed colosseum
+loc	50767	wallkit_colosseum10_arch02_m	minigames/minigame_colosseum	colosseum.loc	high	stem colosseum; placed colosseum
+loc	50763	wallkit_colosseum10_corner01	minigames/minigame_colosseum	colosseum.loc	high	stem colosseum; placed colosseum
+loc	50761	wallkit_colosseum10_default01	minigames/minigame_colosseum	colosseum.loc	high	stem colosseum; placed colosseum
+loc	50762	wallkit_colosseum10_default02	minigames/minigame_colosseum	colosseum.loc	high	stem colosseum; placed colosseum
+loc	50768	wallkit_colosseum10_walltop01	minigames/minigame_colosseum	colosseum.loc	high	stem colosseum; placed colosseum
+loc	50769	wallkit_colosseum10_walltop02	minigames/minigame_colosseum	colosseum.loc	high	stem colosseum; placed colosseum
+loc	62518	wallkit_colosseum10_walltop03	minigames/minigame_colosseum	colosseum.loc	high	stem colosseum; placed colosseum
+loc	61520	wallkit_drakan01_damaged01_darkmeyer	areas/area_darkmeyer	darkmeyer.loc	medium	stem drakan..darkmeyer variant
+loc	61521	wallkit_drakan01_damaged03_darkmeyer	areas/area_darkmeyer	darkmeyer.loc	medium	stem drakan..darkmeyer variant
+loc	61522	wallkit_drakan01_damaged03_m_darkmeyer	areas/area_darkmeyer	darkmeyer.loc	medium	stem drakan..darkmeyer variant
+loc	61518	wallkit_drakan01_default01_darkmeyer	areas/area_darkmeyer	darkmeyer.loc	medium	stem drakan..darkmeyer variant
+loc	61319	wallkit_drakan01_noble01	areas/area_castle_drakan	castle_drakan.loc	medium	stem drakan; Castle Drakan wallkit
+loc	61324	wallkit_drakan01_noble02	areas/area_castle_drakan	castle_drakan.loc	medium	stem drakan; Castle Drakan wallkit
+loc	61326	wallkit_drakan01_noble01_damaged_a	areas/area_castle_drakan	castle_drakan.loc	medium	stem drakan; Castle Drakan wallkit
+loc	61327	wallkit_drakan01_noble01_damaged_a_mirror	areas/area_castle_drakan	castle_drakan.loc	medium	stem drakan; Castle Drakan wallkit
+loc	61328	wallkit_drakan01_noble01_damaged_b	areas/area_castle_drakan	castle_drakan.loc	medium	stem drakan; Castle Drakan wallkit
+loc	61330	wallkit_drakan01_noble01_damaged_b_mirror	areas/area_castle_drakan	castle_drakan.loc	medium	stem drakan; Castle Drakan wallkit
+loc	61329	wallkit_drakan01_noble01_damaged_b_no_blockrange	areas/area_castle_drakan	castle_drakan.loc	medium	stem drakan; Castle Drakan wallkit
+loc	61331	wallkit_drakan01_noble01_damaged_c	areas/area_castle_drakan	castle_drakan.loc	medium	stem drakan; Castle Drakan wallkit
+loc	61332	wallkit_drakan01_noble01_damaged_c_mirror	areas/area_castle_drakan	castle_drakan.loc	medium	stem drakan; Castle Drakan wallkit
+loc	61333	wallkit_drakan01_noble01_damaged_c_mirror_no_blockrange	areas/area_castle_drakan	castle_drakan.loc	medium	stem drakan; Castle Drakan wallkit
+loc	61338	wallkit_drakan01_noble01_doubledoor_damaged_l	areas/area_castle_drakan	castle_drakan.loc	medium	stem drakan; Castle Drakan wallkit
+loc	61339	wallkit_drakan01_noble01_doubledoor_damaged_r	areas/area_castle_drakan	castle_drakan.loc	medium	stem drakan; Castle Drakan wallkit
+loc	61336	wallkit_drakan01_noble01_doubledoor_l	areas/area_castle_drakan	castle_drakan.loc	medium	stem drakan; Castle Drakan wallkit
+loc	61337	wallkit_drakan01_noble01_doubledoor_r	areas/area_castle_drakan	castle_drakan.loc	medium	stem drakan; Castle Drakan wallkit
+loc	61334	wallkit_drakan01_noble01_window01	areas/area_castle_drakan	castle_drakan.loc	medium	stem drakan; Castle Drakan wallkit
+loc	61335	wallkit_drakan01_noble01_window01_mirror	areas/area_castle_drakan	castle_drakan.loc	medium	stem drakan; Castle Drakan wallkit
+loc	61357	wallkit_drakan01_prison01	areas/area_castle_drakan	castle_drakan.loc	medium	stem drakan; Castle Drakan wallkit
+loc	61856	wallkit_drakan01_prison01_bank01	areas/area_castle_drakan	castle_drakan.loc	medium	stem drakan; Castle Drakan wallkit
+loc	61359	wallkit_drakan01_prison01_end01	areas/area_castle_drakan	castle_drakan.loc	medium	stem drakan; Castle Drakan wallkit
+loc	61360	wallkit_drakan01_prison01_end02	areas/area_castle_drakan	castle_drakan.loc	medium	stem drakan; Castle Drakan wallkit
+loc	61340	wallkit_drakan01_servant01_a	areas/area_castle_drakan	castle_drakan.loc	medium	stem drakan; Castle Drakan wallkit
+loc	61538	wallkit_drakan01_servant01_a_darkmeyer	areas/area_darkmeyer	darkmeyer.loc	medium	stem drakan..darkmeyer variant
+loc	61541	wallkit_drakan01_servant01_a_type8a_darkmeyer	areas/area_darkmeyer	darkmeyer.loc	medium	stem drakan..darkmeyer variant
+loc	61542	wallkit_drakan01_servant01_a_type8b_darkmeyer	areas/area_darkmeyer	darkmeyer.loc	medium	stem drakan..darkmeyer variant
+loc	61543	wallkit_drakan01_servant01_a_type8c_darkmeyer	areas/area_darkmeyer	darkmeyer.loc	medium	stem drakan..darkmeyer variant
+loc	61544	wallkit_drakan01_servant01_a_type8d_darkmeyer	areas/area_darkmeyer	darkmeyer.loc	medium	stem drakan..darkmeyer variant
+loc	61347	wallkit_drakan01_servant01_b	areas/area_castle_drakan	castle_drakan.loc	medium	stem drakan; Castle Drakan wallkit
+loc	61545	wallkit_drakan01_servant01_b_darkmeyer	areas/area_darkmeyer	darkmeyer.loc	medium	stem drakan..darkmeyer variant
+loc	61348	wallkit_drakan01_servant01_c	areas/area_castle_drakan	castle_drakan.loc	medium	stem drakan; Castle Drakan wallkit
+loc	61546	wallkit_drakan01_servant01_c_darkmeyer	areas/area_darkmeyer	darkmeyer.loc	medium	stem drakan..darkmeyer variant
+loc	61349	wallkit_drakan01_servant01_d	areas/area_castle_drakan	castle_drakan.loc	medium	stem drakan; Castle Drakan wallkit
+loc	61547	wallkit_drakan01_servant01_d_darkmeyer	areas/area_darkmeyer	darkmeyer.loc	medium	stem drakan..darkmeyer variant
+loc	61352	wallkit_drakan01_servant01_door	areas/area_castle_drakan	castle_drakan.loc	medium	stem drakan; Castle Drakan wallkit
+loc	61550	wallkit_drakan01_servant01_door_darkmeyer	areas/area_darkmeyer	darkmeyer.loc	medium	stem drakan..darkmeyer variant
+loc	61341	wallkit_drakan01_servant01_no_blockrange	areas/area_castle_drakan	castle_drakan.loc	medium	stem drakan; Castle Drakan wallkit
+loc	61350	wallkit_drakan01_servant01_window01	areas/area_castle_drakan	castle_drakan.loc	medium	stem drakan; Castle Drakan wallkit
+loc	61351	wallkit_drakan01_servant01_window01_mirror	areas/area_castle_drakan	castle_drakan.loc	medium	stem drakan; Castle Drakan wallkit
+loc	61551	wallkit_drakan01_servant_internal01_a_darkmeyer	areas/area_darkmeyer	darkmeyer.loc	medium	stem drakan..darkmeyer variant
+loc	61552	wallkit_drakan01_servant_internal01_b_darkmeyer	areas/area_darkmeyer	darkmeyer.loc	medium	stem drakan..darkmeyer variant
+loc	61553	wallkit_drakan01_servant_internal01_c_darkmeyer	areas/area_darkmeyer	darkmeyer.loc	medium	stem drakan..darkmeyer variant
+loc	61554	wallkit_drakan01_servant_internal01_d_darkmeyer	areas/area_darkmeyer	darkmeyer.loc	medium	stem drakan..darkmeyer variant
+loc	61523	wallkit_drakan01_upper01_darkmeyer	areas/area_darkmeyer	darkmeyer.loc	medium	stem drakan..darkmeyer variant
+loc	61515	wallkit_drakan01_walltop01	areas/area_castle_drakan	castle_drakan.loc	medium	stem drakan; Castle Drakan wallkit
+loc	61325	wallkit_drakan01_window02	areas/area_castle_drakan	castle_drakan.loc	medium	stem drakan; Castle Drakan wallkit
+loc	61519	wallkit_drakan01_window01_darkmeyer	areas/area_darkmeyer	darkmeyer.loc	medium	stem drakan..darkmeyer variant
+loc	61524	wallkit_drakan01_window02_darkmeyer	areas/area_darkmeyer	darkmeyer.loc	medium	stem drakan..darkmeyer variant
+loc	61363	wallkit_drakan04_default01	areas/area_castle_drakan	castle_drakan.loc	medium	stem drakan; Castle Drakan wallkit
+loc	61525	wallkit_drakan04_default01_darkmeyer	areas/area_darkmeyer	darkmeyer.loc	medium	stem drakan..darkmeyer variant
+loc	53057	wallkit_easter24_crypt01	seasonal	easter.loc	medium	Easter event wallkit
+loc	53097	wallkit_easter24_default01	seasonal	easter.loc	medium	Easter event wallkit
+loc	53098	wallkit_easter24_end01	seasonal	easter.loc	medium	Easter event wallkit
+loc	53104	wallkit_easter24_window01	seasonal	easter.loc	medium	Easter event wallkit
+loc	53106	wallkit_easter24_window02	seasonal	easter.loc	medium	Easter event wallkit
+loc	53110	wallkit_easter24_window03	seasonal	easter.loc	medium	Easter event wallkit
+loc	53108	wallkit_easter24_window02_m	seasonal	easter.loc	medium	Easter event wallkit
+loc	53112	wallkit_easter24_window03_m	seasonal	easter.loc	medium	Easter event wallkit
+loc	53167	wallkit_easter24_workshop01	seasonal	easter.loc	medium	Easter event wallkit
+loc	53168	wallkit_easter24_workshop01_top01	seasonal	easter.loc	medium	Easter event wallkit
+loc	53169	wallkit_easter24_workshop01_top02	seasonal	easter.loc	medium	Easter event wallkit
+loc	56285	wallkit_easter25_cave01	seasonal	easter.loc	medium	Easter event wallkit
+loc	52286	wallkit_fortis01_wall01	areas/area_varlamore	varlamore.loc	medium	placed area_varlamore
+loc	52289	wallkit_fortis01_wall02	areas/area_varlamore	varlamore.loc	medium	placed area_varlamore
+loc	52290	wallkit_fortis01_wall01_gatehouse_corner	areas/area_varlamore	varlamore.loc	medium	placed area_varlamore
+loc	52287	wallkit_fortis01_wall01_inverse	areas/area_varlamore	varlamore.loc	medium	placed area_varlamore
+loc	23692	wallkit_fortis01_wall01_noskew	areas/area_varlamore	varlamore.loc	medium	placed area_varlamore
+loc	23693	wallkit_fortis01_wall01_noskew_m	areas/area_varlamore	varlamore.loc	medium	placed area_varlamore
+loc	52294	wallkit_fortis02_arrowslit01	areas/area_varlamore	varlamore.loc	medium	placed area_varlamore
+loc	52298	wallkit_fortis02_bricks01	areas/area_varlamore	varlamore.loc	medium	placed area_varlamore
+loc	52299	wallkit_fortis02_bricks02	areas/area_varlamore	varlamore.loc	medium	placed area_varlamore
+loc	52302	wallkit_fortis02_gatehouse01	areas/area_varlamore	varlamore.loc	medium	placed area_varlamore
+loc	52292	wallkit_fortis02_wall01	areas/area_varlamore	varlamore.loc	medium	placed area_varlamore
+loc	53261	wallkit_fortis02_wall01_noskew	areas/area_varlamore	varlamore.loc	medium	placed area_varlamore
+loc	52300	wallkit_fortis03_bricks01	areas/area_varlamore	varlamore.loc	medium	placed area_varlamore
+loc	52301	wallkit_fortis03_bricks02	areas/area_varlamore	varlamore.loc	medium	placed area_varlamore
+loc	52296	wallkit_fortis03_parapet01	areas/area_varlamore	varlamore.loc	medium	placed area_varlamore
+loc	52297	wallkit_fortis03_parapet02	areas/area_varlamore	varlamore.loc	medium	placed area_varlamore
+loc	53262	wallkit_fortis03_parapet01_noskew	areas/area_varlamore	varlamore.loc	medium	placed area_varlamore
+loc	52316	wallkit_fortis_dock_lower_left	areas/area_varlamore	varlamore.loc	medium	placed area_varlamore
+loc	52317	wallkit_fortis_dock_lower_right	areas/area_varlamore	varlamore.loc	medium	placed area_varlamore
+loc	52318	wallkit_fortis_dock_mid	areas/area_varlamore	varlamore.loc	medium	placed area_varlamore
+loc	52319	wallkit_fortis_dock_top	areas/area_varlamore	varlamore.loc	medium	placed area_varlamore
+loc	52303	wallkit_fortis_gatehouse_02	areas/area_varlamore	varlamore.loc	medium	placed area_varlamore
+loc	52305	wallkit_fortis_gatehouse_03	areas/area_varlamore	varlamore.loc	medium	placed area_varlamore
+loc	52310	wallkit_fortis_gatehouse_04	areas/area_varlamore	varlamore.loc	medium	placed area_varlamore
+loc	52311	wallkit_fortis_gatehouse_05	areas/area_varlamore	varlamore.loc	medium	placed area_varlamore
+loc	52313	wallkit_fortis_gatehouse_06	areas/area_varlamore	varlamore.loc	medium	placed area_varlamore
+loc	52304	wallkit_fortis_gatehouse_02_door	areas/area_varlamore	varlamore.loc	medium	placed area_varlamore
+loc	52306	wallkit_fortis_gatehouse_03_door	areas/area_varlamore	varlamore.loc	medium	placed area_varlamore
+loc	52309	wallkit_fortis_gatehouse_04_door	areas/area_varlamore	varlamore.loc	medium	placed area_varlamore
+loc	52307	wallkit_fortis_gatehouse_04_fix	areas/area_varlamore	varlamore.loc	medium	placed area_varlamore
+loc	52308	wallkit_fortis_gatehouse_04_fix_mirror	areas/area_varlamore	varlamore.loc	medium	placed area_varlamore
+loc	52312	wallkit_fortis_gatehouse_05_door	areas/area_varlamore	varlamore.loc	medium	placed area_varlamore
 loc	60183	wallkit_hideout01_damaged01	stay	-	medium	no area evidence
 loc	60184	wallkit_hideout01_damaged02	stay	-	medium	no area evidence
 loc	60182	wallkit_hideout01_default01	stay	-	medium	no area evidence
 loc	60186	wallkit_hideout01_door01	stay	-	medium	no area evidence
 loc	60185	wallkit_hideout01_window01	stay	-	medium	no area evidence
-loc	51015	wallkit_imcando01_rail01	areas/area_cam_torum	configs/cam_torum.loc	medium	placed area_cam_torum
-loc	51018	wallkit_imcando01_rail01_end_l	areas/area_cam_torum	configs/cam_torum.loc	medium	placed area_cam_torum
-loc	51017	wallkit_imcando01_rail01_end_r	areas/area_cam_torum	configs/cam_torum.loc	medium	placed area_cam_torum
-loc	51016	wallkit_imcando01_rail01_noblock	areas/area_cam_torum	configs/cam_torum.loc	medium	placed area_cam_torum
-loc	51019	wallkit_imcando02_low01	areas/area_cam_torum	configs/cam_torum.loc	medium	placed area_cam_torum
-loc	51020	wallkit_imcando02_low02	areas/area_cam_torum	configs/cam_torum.loc	medium	placed area_cam_torum
-loc	57312	wallkit_irrigation01_default01	areas/area_varlamore	configs/varlamore.loc	medium	placed area_varlamore
-loc	57313	wallkit_irrigation01_default01_offset01	areas/area_varlamore	configs/varlamore.loc	medium	placed area_varlamore
-loc	57314	wallkit_irrigation01_low01	areas/area_varlamore	configs/varlamore.loc	medium	placed area_varlamore
+loc	51015	wallkit_imcando01_rail01	areas/area_cam_torum	cam_torum.loc	medium	placed area_cam_torum
+loc	51018	wallkit_imcando01_rail01_end_l	areas/area_cam_torum	cam_torum.loc	medium	placed area_cam_torum
+loc	51017	wallkit_imcando01_rail01_end_r	areas/area_cam_torum	cam_torum.loc	medium	placed area_cam_torum
+loc	51016	wallkit_imcando01_rail01_noblock	areas/area_cam_torum	cam_torum.loc	medium	placed area_cam_torum
+loc	51019	wallkit_imcando02_low01	areas/area_cam_torum	cam_torum.loc	medium	placed area_cam_torum
+loc	51020	wallkit_imcando02_low02	areas/area_cam_torum	cam_torum.loc	medium	placed area_cam_torum
+loc	57312	wallkit_irrigation01_default01	areas/area_varlamore	varlamore.loc	medium	placed area_varlamore
+loc	57313	wallkit_irrigation01_default01_offset01	areas/area_varlamore	varlamore.loc	medium	placed area_varlamore
+loc	57314	wallkit_irrigation01_low01	areas/area_varlamore	varlamore.loc	medium	placed area_varlamore
 loc	62051	wallkit_jovkai01_door01_l	stay	-	medium	no area evidence
 loc	62050	wallkit_jovkai01_door01_middle	stay	-	medium	no area evidence
 loc	62049	wallkit_jovkai01_door01_r	stay	-	medium	no area evidence
@@ -157,95 +157,95 @@ loc	62066	wallkit_jovkai01_rubble06_tile01_end	stay	-	medium	no area evidence
 loc	62038	wallkit_jovkai01_wall01	stay	-	medium	no area evidence
 loc	62039	wallkit_jovkai01_wall02	stay	-	medium	no area evidence
 loc	62048	wallkit_jovkai01_window02	stay	-	medium	no area evidence
-loc	47658	wallkit_lassar01_church01	areas/area_lassar_undercity	configs/lassar_undercity.loc	high	stem lassar; placed lassar_undercity
-loc	47661	wallkit_lassar01_church01_arch01	areas/area_lassar_undercity	configs/lassar_undercity.loc	high	stem lassar; placed lassar_undercity
-loc	47728	wallkit_lassar01_church01_arch01_shadow	areas/area_lassar_undercity	configs/lassar_undercity.loc	high	stem lassar; placed lassar_undercity
-loc	47659	wallkit_lassar01_church01_pillar01	areas/area_lassar_undercity	configs/lassar_undercity.loc	high	stem lassar; placed lassar_undercity
-loc	47727	wallkit_lassar01_church01_pillar01_dark01_shadow	areas/area_lassar_undercity	configs/lassar_undercity.loc	high	stem lassar; placed lassar_undercity
-loc	47726	wallkit_lassar01_church01_pillar01_shadow	areas/area_lassar_undercity	configs/lassar_undercity.loc	high	stem lassar; placed lassar_undercity
-loc	47725	wallkit_lassar01_church01_shadow	areas/area_lassar_undercity	configs/lassar_undercity.loc	high	stem lassar; placed lassar_undercity
-loc	47663	wallkit_lassar01_church01_tunnel01	areas/area_lassar_undercity	configs/lassar_undercity.loc	high	stem lassar; placed lassar_undercity
-loc	47730	wallkit_lassar01_church01_tunnel01_shadow	areas/area_lassar_undercity	configs/lassar_undercity.loc	high	stem lassar; placed lassar_undercity
-loc	47609	wallkit_lassar01_damage01	areas/area_lassar_undercity	configs/lassar_undercity.loc	high	stem lassar; placed lassar_undercity
-loc	47676	wallkit_lassar01_damage01_shadow	areas/area_lassar_undercity	configs/lassar_undercity.loc	high	stem lassar; placed lassar_undercity
-loc	47610	wallkit_lassar01_end01_right	areas/area_lassar_undercity	configs/lassar_undercity.loc	high	stem lassar; placed lassar_undercity
-loc	47611	wallkit_lassar01_end01_left	areas/area_lassar_undercity	configs/lassar_undercity.loc	high	stem lassar; placed lassar_undercity
-loc	47678	wallkit_lassar01_end01_left_shadow	areas/area_lassar_undercity	configs/lassar_undercity.loc	high	stem lassar; placed lassar_undercity
-loc	47677	wallkit_lassar01_end01_right_shadow	areas/area_lassar_undercity	configs/lassar_undercity.loc	high	stem lassar; placed lassar_undercity
-loc	47608	wallkit_lassar01_frame01	areas/area_lassar_undercity	configs/lassar_undercity.loc	high	stem lassar; placed lassar_undercity
-loc	47675	wallkit_lassar01_frame01_shadow	areas/area_lassar_undercity	configs/lassar_undercity.loc	high	stem lassar; placed lassar_undercity
-loc	47614	wallkit_lassar01_inner01	areas/area_lassar_undercity	configs/lassar_undercity.loc	high	stem lassar; placed lassar_undercity
-loc	47681	wallkit_lassar01_inner01_shadow	areas/area_lassar_undercity	configs/lassar_undercity.loc	high	stem lassar; placed lassar_undercity
-loc	47605	wallkit_lassar01_middle01	areas/area_lassar_undercity	configs/lassar_undercity.loc	high	stem lassar; placed lassar_undercity
-loc	47606	wallkit_lassar01_middle02	areas/area_lassar_undercity	configs/lassar_undercity.loc	high	stem lassar; placed lassar_undercity
-loc	47673	wallkit_lassar01_middle01_shadow	areas/area_lassar_undercity	configs/lassar_undercity.loc	high	stem lassar; placed lassar_undercity
-loc	47615	wallkit_lassar01_sconce01	areas/area_lassar_undercity	configs/lassar_undercity.loc	high	stem lassar; placed lassar_undercity
-loc	47682	wallkit_lassar01_sconce01_shadow	areas/area_lassar_undercity	configs/lassar_undercity.loc	high	stem lassar; placed lassar_undercity
-loc	47616	wallkit_lassar01_window01	areas/area_lassar_undercity	configs/lassar_undercity.loc	high	stem lassar; placed lassar_undercity
-loc	47683	wallkit_lassar01_window01_shadow	areas/area_lassar_undercity	configs/lassar_undercity.loc	high	stem lassar; placed lassar_undercity
-loc	47612	wallkit_lassar02_end01_right	areas/area_lassar_undercity	configs/lassar_undercity.loc	high	stem lassar; placed lassar_undercity
-loc	47613	wallkit_lassar02_end01_left	areas/area_lassar_undercity	configs/lassar_undercity.loc	high	stem lassar; placed lassar_undercity
-loc	47680	wallkit_lassar02_end01_left_shadow	areas/area_lassar_undercity	configs/lassar_undercity.loc	high	stem lassar; placed lassar_undercity
-loc	47679	wallkit_lassar02_end01_right_shadow	areas/area_lassar_undercity	configs/lassar_undercity.loc	high	stem lassar; placed lassar_undercity
-loc	47607	wallkit_lassar02_middle01	areas/area_lassar_undercity	configs/lassar_undercity.loc	high	stem lassar; placed lassar_undercity
-loc	47674	wallkit_lassar02_middle01_shadow	areas/area_lassar_undercity	configs/lassar_undercity.loc	high	stem lassar; placed lassar_undercity
-loc	47617	wallkit_lassar02_window01	areas/area_lassar_undercity	configs/lassar_undercity.loc	high	stem lassar; placed lassar_undercity
-loc	47684	wallkit_lassar02_window01_shadow	areas/area_lassar_undercity	configs/lassar_undercity.loc	high	stem lassar; placed lassar_undercity
-loc	47625	wallkit_lassar03_default01	areas/area_lassar_undercity	configs/lassar_undercity.loc	high	stem lassar; placed lassar_undercity
-loc	47626	wallkit_lassar03_default02	areas/area_lassar_undercity	configs/lassar_undercity.loc	high	stem lassar; placed lassar_undercity
-loc	47692	wallkit_lassar03_default01_shadow	areas/area_lassar_undercity	configs/lassar_undercity.loc	high	stem lassar; placed lassar_undercity
-loc	47693	wallkit_lassar03_default02_shadow	areas/area_lassar_undercity	configs/lassar_undercity.loc	high	stem lassar; placed lassar_undercity
-loc	47627	wallkit_lassar03_oppulent01_value01	areas/area_lassar_undercity	configs/lassar_undercity.loc	high	stem lassar; placed lassar_undercity
-loc	47628	wallkit_lassar03_oppulent01_value02	areas/area_lassar_undercity	configs/lassar_undercity.loc	high	stem lassar; placed lassar_undercity
-loc	47694	wallkit_lassar03_oppulent01_value01_shadow	areas/area_lassar_undercity	configs/lassar_undercity.loc	high	stem lassar; placed lassar_undercity
-loc	47695	wallkit_lassar03_oppulent01_value02_shadow	areas/area_lassar_undercity	configs/lassar_undercity.loc	high	stem lassar; placed lassar_undercity
-loc	47629	wallkit_lassar04_default01	areas/area_lassar_undercity	configs/lassar_undercity.loc	high	stem lassar; placed lassar_undercity
-loc	47696	wallkit_lassar04_default01_shadow	areas/area_lassar_undercity	configs/lassar_undercity.loc	high	stem lassar; placed lassar_undercity
-loc	47640	wallkit_lassar05_archway01	areas/area_lassar_undercity	configs/lassar_undercity.loc	high	stem lassar; placed lassar_undercity
-loc	47648	wallkit_lassar05_archway01_dark01	areas/area_lassar_undercity	configs/lassar_undercity.loc	high	stem lassar; placed lassar_undercity
-loc	47715	wallkit_lassar05_archway01_dark01_shadow	areas/area_lassar_undercity	configs/lassar_undercity.loc	high	stem lassar; placed lassar_undercity
-loc	47641	wallkit_lassar05_archway01_offset128	areas/area_lassar_undercity	configs/lassar_undercity.loc	high	stem lassar; placed lassar_undercity
-loc	47649	wallkit_lassar05_archway01_offset128_dark01	areas/area_lassar_undercity	configs/lassar_undercity.loc	high	stem lassar; placed lassar_undercity
-loc	47716	wallkit_lassar05_archway01_offset128_dark01_shadow	areas/area_lassar_undercity	configs/lassar_undercity.loc	high	stem lassar; placed lassar_undercity
-loc	47708	wallkit_lassar05_archway01_offset128_shadow	areas/area_lassar_undercity	configs/lassar_undercity.loc	high	stem lassar; placed lassar_undercity
-loc	47707	wallkit_lassar05_archway01_shadow	areas/area_lassar_undercity	configs/lassar_undercity.loc	high	stem lassar; placed lassar_undercity
-loc	47646	wallkit_lassar05_cap01	areas/area_lassar_undercity	configs/lassar_undercity.loc	high	stem lassar; placed lassar_undercity
-loc	47653	wallkit_lassar05_cap01_dark01	areas/area_lassar_undercity	configs/lassar_undercity.loc	high	stem lassar; placed lassar_undercity
-loc	47720	wallkit_lassar05_cap01_dark01_shadow	areas/area_lassar_undercity	configs/lassar_undercity.loc	high	stem lassar; placed lassar_undercity
-loc	47713	wallkit_lassar05_cap01_shadow	areas/area_lassar_undercity	configs/lassar_undercity.loc	high	stem lassar; placed lassar_undercity
-loc	47642	wallkit_lassar05_pillar01	areas/area_lassar_undercity	configs/lassar_undercity.loc	high	stem lassar; placed lassar_undercity
-loc	47643	wallkit_lassar05_pillar02	areas/area_lassar_undercity	configs/lassar_undercity.loc	high	stem lassar; placed lassar_undercity
-loc	47644	wallkit_lassar05_pillar01_2x2	areas/area_lassar_undercity	configs/lassar_undercity.loc	high	stem lassar; placed lassar_undercity
-loc	47652	wallkit_lassar05_pillar01_2x2_dark01	areas/area_lassar_undercity	configs/lassar_undercity.loc	high	stem lassar; placed lassar_undercity
-loc	47719	wallkit_lassar05_pillar01_2x2_dark01_shadow	areas/area_lassar_undercity	configs/lassar_undercity.loc	high	stem lassar; placed lassar_undercity
-loc	47711	wallkit_lassar05_pillar01_2x2_shadow	areas/area_lassar_undercity	configs/lassar_undercity.loc	high	stem lassar; placed lassar_undercity
-loc	47645	wallkit_lassar05_pillar01_5x5	areas/area_lassar_undercity	configs/lassar_undercity.loc	high	stem lassar; placed lassar_undercity
-loc	47712	wallkit_lassar05_pillar01_5x5_shadow	areas/area_lassar_undercity	configs/lassar_undercity.loc	high	stem lassar; placed lassar_undercity
-loc	47650	wallkit_lassar05_pillar01_dark01	areas/area_lassar_undercity	configs/lassar_undercity.loc	high	stem lassar; placed lassar_undercity
-loc	47651	wallkit_lassar05_pillar02_dark01	areas/area_lassar_undercity	configs/lassar_undercity.loc	high	stem lassar; placed lassar_undercity
-loc	47718	wallkit_lassar05_pillar02_dark01_shadow	areas/area_lassar_undercity	configs/lassar_undercity.loc	high	stem lassar; placed lassar_undercity
-loc	47710	wallkit_lassar05_pillar02_shadow	areas/area_lassar_undercity	configs/lassar_undercity.loc	high	stem lassar; placed lassar_undercity
-loc	47633	wallkit_lassar06_arch01_left	areas/area_lassar_undercity	configs/lassar_undercity.loc	high	stem lassar; placed lassar_undercity
-loc	47634	wallkit_lassar06_arch01_right	areas/area_lassar_undercity	configs/lassar_undercity.loc	high	stem lassar; placed lassar_undercity
-loc	47638	wallkit_lassar06_arch01_left_dark01	areas/area_lassar_undercity	configs/lassar_undercity.loc	high	stem lassar; placed lassar_undercity
-loc	47705	wallkit_lassar06_arch01_left_dark01_shadow	areas/area_lassar_undercity	configs/lassar_undercity.loc	high	stem lassar; placed lassar_undercity
-loc	47700	wallkit_lassar06_arch01_left_shadow	areas/area_lassar_undercity	configs/lassar_undercity.loc	high	stem lassar; placed lassar_undercity
-loc	47639	wallkit_lassar06_arch01_right_dark01	areas/area_lassar_undercity	configs/lassar_undercity.loc	high	stem lassar; placed lassar_undercity
-loc	47706	wallkit_lassar06_arch01_right_dark01_shadow	areas/area_lassar_undercity	configs/lassar_undercity.loc	high	stem lassar; placed lassar_undercity
-loc	47701	wallkit_lassar06_arch01_right_shadow	areas/area_lassar_undercity	configs/lassar_undercity.loc	high	stem lassar; placed lassar_undercity
-loc	47630	wallkit_lassar06_default01	areas/area_lassar_undercity	configs/lassar_undercity.loc	high	stem lassar; placed lassar_undercity
-loc	47635	wallkit_lassar06_default01_dark01	areas/area_lassar_undercity	configs/lassar_undercity.loc	high	stem lassar; placed lassar_undercity
-loc	47702	wallkit_lassar06_default01_dark01_shadow	areas/area_lassar_undercity	configs/lassar_undercity.loc	high	stem lassar; placed lassar_undercity
-loc	47632	wallkit_lassar06_default01_diag	areas/area_lassar_undercity	configs/lassar_undercity.loc	high	stem lassar; placed lassar_undercity
-loc	47637	wallkit_lassar06_default01_diag_dark01	areas/area_lassar_undercity	configs/lassar_undercity.loc	high	stem lassar; placed lassar_undercity
-loc	47704	wallkit_lassar06_default01_diag_dark01_shadow	areas/area_lassar_undercity	configs/lassar_undercity.loc	high	stem lassar; placed lassar_undercity
-loc	47699	wallkit_lassar06_default01_diag_shadow	areas/area_lassar_undercity	configs/lassar_undercity.loc	high	stem lassar; placed lassar_undercity
-loc	47631	wallkit_lassar06_default01_edge	areas/area_lassar_undercity	configs/lassar_undercity.loc	high	stem lassar; placed lassar_undercity
-loc	47636	wallkit_lassar06_default01_edge_dark01	areas/area_lassar_undercity	configs/lassar_undercity.loc	high	stem lassar; placed lassar_undercity
-loc	47703	wallkit_lassar06_default01_edge_dark01_shadow	areas/area_lassar_undercity	configs/lassar_undercity.loc	high	stem lassar; placed lassar_undercity
-loc	47698	wallkit_lassar06_default01_edge_shadow	areas/area_lassar_undercity	configs/lassar_undercity.loc	high	stem lassar; placed lassar_undercity
-loc	47697	wallkit_lassar06_default01_shadow	areas/area_lassar_undercity	configs/lassar_undercity.loc	high	stem lassar; placed lassar_undercity
-loc	47665	wallkit_lassar06_grate01	areas/area_lassar_undercity	configs/lassar_undercity.loc	high	stem lassar; placed lassar_undercity
-loc	47732	wallkit_lassar06_grate01_shadow	areas/area_lassar_undercity	configs/lassar_undercity.loc	high	stem lassar; placed lassar_undercity
-loc	47669	wallkit_lassar07_cave01	areas/area_lassar_undercity	configs/lassar_undercity.loc	high	stem lassar; placed lassar_undercity
-loc	47670	wallkit_lassar07_cave02	areas/area_lassar_undercity	configs/lassar_undercity.loc	high	stem lassar; placed lassar_undercity
+loc	47658	wallkit_lassar01_church01	areas/area_lassar_undercity	lassar_undercity.loc	high	stem lassar; placed lassar_undercity
+loc	47661	wallkit_lassar01_church01_arch01	areas/area_lassar_undercity	lassar_undercity.loc	high	stem lassar; placed lassar_undercity
+loc	47728	wallkit_lassar01_church01_arch01_shadow	areas/area_lassar_undercity	lassar_undercity.loc	high	stem lassar; placed lassar_undercity
+loc	47659	wallkit_lassar01_church01_pillar01	areas/area_lassar_undercity	lassar_undercity.loc	high	stem lassar; placed lassar_undercity
+loc	47727	wallkit_lassar01_church01_pillar01_dark01_shadow	areas/area_lassar_undercity	lassar_undercity.loc	high	stem lassar; placed lassar_undercity
+loc	47726	wallkit_lassar01_church01_pillar01_shadow	areas/area_lassar_undercity	lassar_undercity.loc	high	stem lassar; placed lassar_undercity
+loc	47725	wallkit_lassar01_church01_shadow	areas/area_lassar_undercity	lassar_undercity.loc	high	stem lassar; placed lassar_undercity
+loc	47663	wallkit_lassar01_church01_tunnel01	areas/area_lassar_undercity	lassar_undercity.loc	high	stem lassar; placed lassar_undercity
+loc	47730	wallkit_lassar01_church01_tunnel01_shadow	areas/area_lassar_undercity	lassar_undercity.loc	high	stem lassar; placed lassar_undercity
+loc	47609	wallkit_lassar01_damage01	areas/area_lassar_undercity	lassar_undercity.loc	high	stem lassar; placed lassar_undercity
+loc	47676	wallkit_lassar01_damage01_shadow	areas/area_lassar_undercity	lassar_undercity.loc	high	stem lassar; placed lassar_undercity
+loc	47610	wallkit_lassar01_end01_right	areas/area_lassar_undercity	lassar_undercity.loc	high	stem lassar; placed lassar_undercity
+loc	47611	wallkit_lassar01_end01_left	areas/area_lassar_undercity	lassar_undercity.loc	high	stem lassar; placed lassar_undercity
+loc	47678	wallkit_lassar01_end01_left_shadow	areas/area_lassar_undercity	lassar_undercity.loc	high	stem lassar; placed lassar_undercity
+loc	47677	wallkit_lassar01_end01_right_shadow	areas/area_lassar_undercity	lassar_undercity.loc	high	stem lassar; placed lassar_undercity
+loc	47608	wallkit_lassar01_frame01	areas/area_lassar_undercity	lassar_undercity.loc	high	stem lassar; placed lassar_undercity
+loc	47675	wallkit_lassar01_frame01_shadow	areas/area_lassar_undercity	lassar_undercity.loc	high	stem lassar; placed lassar_undercity
+loc	47614	wallkit_lassar01_inner01	areas/area_lassar_undercity	lassar_undercity.loc	high	stem lassar; placed lassar_undercity
+loc	47681	wallkit_lassar01_inner01_shadow	areas/area_lassar_undercity	lassar_undercity.loc	high	stem lassar; placed lassar_undercity
+loc	47605	wallkit_lassar01_middle01	areas/area_lassar_undercity	lassar_undercity.loc	high	stem lassar; placed lassar_undercity
+loc	47606	wallkit_lassar01_middle02	areas/area_lassar_undercity	lassar_undercity.loc	high	stem lassar; placed lassar_undercity
+loc	47673	wallkit_lassar01_middle01_shadow	areas/area_lassar_undercity	lassar_undercity.loc	high	stem lassar; placed lassar_undercity
+loc	47615	wallkit_lassar01_sconce01	areas/area_lassar_undercity	lassar_undercity.loc	high	stem lassar; placed lassar_undercity
+loc	47682	wallkit_lassar01_sconce01_shadow	areas/area_lassar_undercity	lassar_undercity.loc	high	stem lassar; placed lassar_undercity
+loc	47616	wallkit_lassar01_window01	areas/area_lassar_undercity	lassar_undercity.loc	high	stem lassar; placed lassar_undercity
+loc	47683	wallkit_lassar01_window01_shadow	areas/area_lassar_undercity	lassar_undercity.loc	high	stem lassar; placed lassar_undercity
+loc	47612	wallkit_lassar02_end01_right	areas/area_lassar_undercity	lassar_undercity.loc	high	stem lassar; placed lassar_undercity
+loc	47613	wallkit_lassar02_end01_left	areas/area_lassar_undercity	lassar_undercity.loc	high	stem lassar; placed lassar_undercity
+loc	47680	wallkit_lassar02_end01_left_shadow	areas/area_lassar_undercity	lassar_undercity.loc	high	stem lassar; placed lassar_undercity
+loc	47679	wallkit_lassar02_end01_right_shadow	areas/area_lassar_undercity	lassar_undercity.loc	high	stem lassar; placed lassar_undercity
+loc	47607	wallkit_lassar02_middle01	areas/area_lassar_undercity	lassar_undercity.loc	high	stem lassar; placed lassar_undercity
+loc	47674	wallkit_lassar02_middle01_shadow	areas/area_lassar_undercity	lassar_undercity.loc	high	stem lassar; placed lassar_undercity
+loc	47617	wallkit_lassar02_window01	areas/area_lassar_undercity	lassar_undercity.loc	high	stem lassar; placed lassar_undercity
+loc	47684	wallkit_lassar02_window01_shadow	areas/area_lassar_undercity	lassar_undercity.loc	high	stem lassar; placed lassar_undercity
+loc	47625	wallkit_lassar03_default01	areas/area_lassar_undercity	lassar_undercity.loc	high	stem lassar; placed lassar_undercity
+loc	47626	wallkit_lassar03_default02	areas/area_lassar_undercity	lassar_undercity.loc	high	stem lassar; placed lassar_undercity
+loc	47692	wallkit_lassar03_default01_shadow	areas/area_lassar_undercity	lassar_undercity.loc	high	stem lassar; placed lassar_undercity
+loc	47693	wallkit_lassar03_default02_shadow	areas/area_lassar_undercity	lassar_undercity.loc	high	stem lassar; placed lassar_undercity
+loc	47627	wallkit_lassar03_oppulent01_value01	areas/area_lassar_undercity	lassar_undercity.loc	high	stem lassar; placed lassar_undercity
+loc	47628	wallkit_lassar03_oppulent01_value02	areas/area_lassar_undercity	lassar_undercity.loc	high	stem lassar; placed lassar_undercity
+loc	47694	wallkit_lassar03_oppulent01_value01_shadow	areas/area_lassar_undercity	lassar_undercity.loc	high	stem lassar; placed lassar_undercity
+loc	47695	wallkit_lassar03_oppulent01_value02_shadow	areas/area_lassar_undercity	lassar_undercity.loc	high	stem lassar; placed lassar_undercity
+loc	47629	wallkit_lassar04_default01	areas/area_lassar_undercity	lassar_undercity.loc	high	stem lassar; placed lassar_undercity
+loc	47696	wallkit_lassar04_default01_shadow	areas/area_lassar_undercity	lassar_undercity.loc	high	stem lassar; placed lassar_undercity
+loc	47640	wallkit_lassar05_archway01	areas/area_lassar_undercity	lassar_undercity.loc	high	stem lassar; placed lassar_undercity
+loc	47648	wallkit_lassar05_archway01_dark01	areas/area_lassar_undercity	lassar_undercity.loc	high	stem lassar; placed lassar_undercity
+loc	47715	wallkit_lassar05_archway01_dark01_shadow	areas/area_lassar_undercity	lassar_undercity.loc	high	stem lassar; placed lassar_undercity
+loc	47641	wallkit_lassar05_archway01_offset128	areas/area_lassar_undercity	lassar_undercity.loc	high	stem lassar; placed lassar_undercity
+loc	47649	wallkit_lassar05_archway01_offset128_dark01	areas/area_lassar_undercity	lassar_undercity.loc	high	stem lassar; placed lassar_undercity
+loc	47716	wallkit_lassar05_archway01_offset128_dark01_shadow	areas/area_lassar_undercity	lassar_undercity.loc	high	stem lassar; placed lassar_undercity
+loc	47708	wallkit_lassar05_archway01_offset128_shadow	areas/area_lassar_undercity	lassar_undercity.loc	high	stem lassar; placed lassar_undercity
+loc	47707	wallkit_lassar05_archway01_shadow	areas/area_lassar_undercity	lassar_undercity.loc	high	stem lassar; placed lassar_undercity
+loc	47646	wallkit_lassar05_cap01	areas/area_lassar_undercity	lassar_undercity.loc	high	stem lassar; placed lassar_undercity
+loc	47653	wallkit_lassar05_cap01_dark01	areas/area_lassar_undercity	lassar_undercity.loc	high	stem lassar; placed lassar_undercity
+loc	47720	wallkit_lassar05_cap01_dark01_shadow	areas/area_lassar_undercity	lassar_undercity.loc	high	stem lassar; placed lassar_undercity
+loc	47713	wallkit_lassar05_cap01_shadow	areas/area_lassar_undercity	lassar_undercity.loc	high	stem lassar; placed lassar_undercity
+loc	47642	wallkit_lassar05_pillar01	areas/area_lassar_undercity	lassar_undercity.loc	high	stem lassar; placed lassar_undercity
+loc	47643	wallkit_lassar05_pillar02	areas/area_lassar_undercity	lassar_undercity.loc	high	stem lassar; placed lassar_undercity
+loc	47644	wallkit_lassar05_pillar01_2x2	areas/area_lassar_undercity	lassar_undercity.loc	high	stem lassar; placed lassar_undercity
+loc	47652	wallkit_lassar05_pillar01_2x2_dark01	areas/area_lassar_undercity	lassar_undercity.loc	high	stem lassar; placed lassar_undercity
+loc	47719	wallkit_lassar05_pillar01_2x2_dark01_shadow	areas/area_lassar_undercity	lassar_undercity.loc	high	stem lassar; placed lassar_undercity
+loc	47711	wallkit_lassar05_pillar01_2x2_shadow	areas/area_lassar_undercity	lassar_undercity.loc	high	stem lassar; placed lassar_undercity
+loc	47645	wallkit_lassar05_pillar01_5x5	areas/area_lassar_undercity	lassar_undercity.loc	high	stem lassar; placed lassar_undercity
+loc	47712	wallkit_lassar05_pillar01_5x5_shadow	areas/area_lassar_undercity	lassar_undercity.loc	high	stem lassar; placed lassar_undercity
+loc	47650	wallkit_lassar05_pillar01_dark01	areas/area_lassar_undercity	lassar_undercity.loc	high	stem lassar; placed lassar_undercity
+loc	47651	wallkit_lassar05_pillar02_dark01	areas/area_lassar_undercity	lassar_undercity.loc	high	stem lassar; placed lassar_undercity
+loc	47718	wallkit_lassar05_pillar02_dark01_shadow	areas/area_lassar_undercity	lassar_undercity.loc	high	stem lassar; placed lassar_undercity
+loc	47710	wallkit_lassar05_pillar02_shadow	areas/area_lassar_undercity	lassar_undercity.loc	high	stem lassar; placed lassar_undercity
+loc	47633	wallkit_lassar06_arch01_left	areas/area_lassar_undercity	lassar_undercity.loc	high	stem lassar; placed lassar_undercity
+loc	47634	wallkit_lassar06_arch01_right	areas/area_lassar_undercity	lassar_undercity.loc	high	stem lassar; placed lassar_undercity
+loc	47638	wallkit_lassar06_arch01_left_dark01	areas/area_lassar_undercity	lassar_undercity.loc	high	stem lassar; placed lassar_undercity
+loc	47705	wallkit_lassar06_arch01_left_dark01_shadow	areas/area_lassar_undercity	lassar_undercity.loc	high	stem lassar; placed lassar_undercity
+loc	47700	wallkit_lassar06_arch01_left_shadow	areas/area_lassar_undercity	lassar_undercity.loc	high	stem lassar; placed lassar_undercity
+loc	47639	wallkit_lassar06_arch01_right_dark01	areas/area_lassar_undercity	lassar_undercity.loc	high	stem lassar; placed lassar_undercity
+loc	47706	wallkit_lassar06_arch01_right_dark01_shadow	areas/area_lassar_undercity	lassar_undercity.loc	high	stem lassar; placed lassar_undercity
+loc	47701	wallkit_lassar06_arch01_right_shadow	areas/area_lassar_undercity	lassar_undercity.loc	high	stem lassar; placed lassar_undercity
+loc	47630	wallkit_lassar06_default01	areas/area_lassar_undercity	lassar_undercity.loc	high	stem lassar; placed lassar_undercity
+loc	47635	wallkit_lassar06_default01_dark01	areas/area_lassar_undercity	lassar_undercity.loc	high	stem lassar; placed lassar_undercity
+loc	47702	wallkit_lassar06_default01_dark01_shadow	areas/area_lassar_undercity	lassar_undercity.loc	high	stem lassar; placed lassar_undercity
+loc	47632	wallkit_lassar06_default01_diag	areas/area_lassar_undercity	lassar_undercity.loc	high	stem lassar; placed lassar_undercity
+loc	47637	wallkit_lassar06_default01_diag_dark01	areas/area_lassar_undercity	lassar_undercity.loc	high	stem lassar; placed lassar_undercity
+loc	47704	wallkit_lassar06_default01_diag_dark01_shadow	areas/area_lassar_undercity	lassar_undercity.loc	high	stem lassar; placed lassar_undercity
+loc	47699	wallkit_lassar06_default01_diag_shadow	areas/area_lassar_undercity	lassar_undercity.loc	high	stem lassar; placed lassar_undercity
+loc	47631	wallkit_lassar06_default01_edge	areas/area_lassar_undercity	lassar_undercity.loc	high	stem lassar; placed lassar_undercity
+loc	47636	wallkit_lassar06_default01_edge_dark01	areas/area_lassar_undercity	lassar_undercity.loc	high	stem lassar; placed lassar_undercity
+loc	47703	wallkit_lassar06_default01_edge_dark01_shadow	areas/area_lassar_undercity	lassar_undercity.loc	high	stem lassar; placed lassar_undercity
+loc	47698	wallkit_lassar06_default01_edge_shadow	areas/area_lassar_undercity	lassar_undercity.loc	high	stem lassar; placed lassar_undercity
+loc	47697	wallkit_lassar06_default01_shadow	areas/area_lassar_undercity	lassar_undercity.loc	high	stem lassar; placed lassar_undercity
+loc	47665	wallkit_lassar06_grate01	areas/area_lassar_undercity	lassar_undercity.loc	high	stem lassar; placed lassar_undercity
+loc	47732	wallkit_lassar06_grate01_shadow	areas/area_lassar_undercity	lassar_undercity.loc	high	stem lassar; placed lassar_undercity
+loc	47669	wallkit_lassar07_cave01	areas/area_lassar_undercity	lassar_undercity.loc	high	stem lassar; placed lassar_undercity
+loc	47670	wallkit_lassar07_cave02	areas/area_lassar_undercity	lassar_undercity.loc	high	stem lassar; placed lassar_undercity

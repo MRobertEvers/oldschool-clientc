@@ -139,7 +139,7 @@ def main() -> int:
     # header is not enough on its own. Folded in here so the next regeneration
     # keeps them: dropping ^curse_stat_* alone would fail the whole tree's
     # compile, and ^curse_berserker_percent is live in
-    # player/scripts/stat_restore.rs2.
+    # player/osrs243/stat_restore.rs2.
     out += ["",
             "// Stat selectors for the leech/drain meters. A varp cannot be addressed by",
             "// index, so these pick a branch rather than an array slot.",
@@ -154,7 +154,7 @@ def main() -> int:
             "^curse_drain_cap = 25",
             "",
             "// Berserker: \"Boosted combat stats last 15% longer\" (2011 wiki). Read by",
-            "// player/scripts/stat_restore.rs2, which lengthens its restore interval by this",
+            "// player/osrs243/stat_restore.rs2, which lengthens its restore interval by this",
             "// percentage while the curse is on.",
             "^curse_berserker_percent = 15"]
     out += ["",
@@ -170,7 +170,7 @@ def main() -> int:
     config_text.write_config(target("curses.dbtable"), 
         GENERATED +
         "//\n"
-        "// Mirrors skill_prayer/configs/prayers.dbtable. `bit` and `curse` hold the\n"
+        "// Mirrors skill_prayer/osrs243/prayers.dbtable. `bit` and `curse` hold the\n"
         "// same number here, unlike the standard book, because the cache lists the\n"
         "// curses in book order — position IS the bit. Both columns are kept so the\n"
         "// two tables read alike and a future reordering has somewhere to go.\n"

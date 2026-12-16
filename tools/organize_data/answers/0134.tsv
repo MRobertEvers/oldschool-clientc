@@ -1,50 +1,50 @@
 type	id	name	home_folder	home_file	confidence	reason
-obj	23935	prif_clan_crystal_crwys	areas/area_prifddinas	configs/prifddinas.obj	medium	prif_ stem; shop or books enums
-obj	23939	prif_clan_crystal_hefin	areas/area_prifddinas	configs/prifddinas.obj	medium	prif_ stem; shop or books enums
-obj	23929	prif_clan_crystal_iorwerth	areas/area_prifddinas	configs/prifddinas.obj	medium	prif_ stem; shop or books enums
-obj	23927	prif_clan_crystal_ithell	areas/area_prifddinas	configs/prifddinas.obj	medium	prif_ stem; shop or books enums
-obj	23937	prif_clan_crystal_meilyr	areas/area_prifddinas	configs/prifddinas.obj	medium	prif_ stem; shop or books enums
-obj	23931	prif_clan_crystal_trahaearn	areas/area_prifddinas	configs/prifddinas.obj	medium	prif_ stem; shop or books enums
-obj	24000	prif_crystal_grail	areas/area_prifddinas	configs/prifddinas.obj	medium	prif_ stem; no other refs
-obj	23951	prif_crystal_key	minigames/minigame_gauntlet	configs/gauntlet.obj	medium	gauntlet scripts; gauntlet_crystal_shard
-obj	23962	prif_crystal_shard	minigames/minigame_gauntlet	configs/gauntlet.obj	medium	gauntlet scripts; gauntlet_crystal_shard
-obj	23966	prif_crystal_shard_2	minigames/minigame_gauntlet	configs/gauntlet.obj	medium	gauntlet scripts; gauntlet_crystal_shard
-obj	23967	prif_crystal_shard_3	minigames/minigame_gauntlet	configs/gauntlet.obj	medium	gauntlet scripts; gauntlet_crystal_shard
-obj	23968	prif_crystal_shard_4	minigames/minigame_gauntlet	configs/gauntlet.obj	medium	gauntlet scripts; gauntlet_crystal_shard
-obj	23969	prif_crystal_shard_5	minigames/minigame_gauntlet	configs/gauntlet.obj	medium	gauntlet scripts; gauntlet_crystal_shard
-obj	23970	prif_crystal_shard_25	minigames/minigame_gauntlet	configs/gauntlet.obj	medium	gauntlet scripts; gauntlet_crystal_shard
-obj	23964	prif_crystal_shard_crushed	skill_herblore	configs/herblore.obj	medium	herblore script; crystal dust
-obj	24065	prif_ebrill_book	areas/area_prifddinas	configs/prifddinas.obj	medium	prif_ stem; shop or books enums
-obj	24003	prif_elven_boots	areas/area_prifddinas	configs/prifddinas.obj	medium	prif_ stem; shop or books enums
-obj	24012	prif_elven_clothes_bottoms_1	areas/area_prifddinas	configs/prifddinas.obj	medium	prif_ stem; shop or books enums
-obj	24018	prif_elven_clothes_bottoms_2	areas/area_prifddinas	configs/prifddinas.obj	medium	prif_ stem; shop or books enums
-obj	24024	prif_elven_clothes_bottoms_3	areas/area_prifddinas	configs/prifddinas.obj	medium	prif_ stem; shop or books enums
-obj	24009	prif_elven_clothes_top_1	areas/area_prifddinas	configs/prifddinas.obj	medium	prif_ stem; shop or books enums
-obj	24015	prif_elven_clothes_top_2	areas/area_prifddinas	configs/prifddinas.obj	medium	prif_ stem; shop or books enums
-obj	24021	prif_elven_clothes_top_3	areas/area_prifddinas	configs/prifddinas.obj	medium	prif_ stem; shop or books enums
-obj	24027	prif_elven_clothes_top_4	areas/area_prifddinas	configs/prifddinas.obj	medium	prif_ stem; shop or books enums
-obj	23948	prif_elven_dawn	areas/area_prifddinas	configs/prifddinas.obj	medium	prif_ stem; shop or books enums
-obj	24006	prif_elven_gloves	areas/area_prifddinas	configs/prifddinas.obj	medium	prif_ stem; shop or books enums
-obj	24071	prif_gargoyle_book	areas/area_prifddinas	configs/prifddinas.obj	medium	prif_ stem; shop or books enums
-obj	24059	prif_gollwyn_book	areas/area_prifddinas	configs/prifddinas.obj	medium	prif_ stem; shop or books enums
-varp	83	varp_prayer0	skill_prayer	configs/prayers.varp	medium	prayer varbits; family varp_prayer
-obj	24057	prif_hymn_scroll	areas/area_prifddinas	configs/prifddinas.obj	medium	prif_ stem; shop or books enums
-obj	24053	prif_leprechaun_book	areas/area_prifddinas	configs/prifddinas.obj	medium	prif_ stem; shop or books enums
-obj	24075	prif_mountain_book	areas/area_prifddinas	configs/prifddinas.obj	medium	prif_ stem; shop or books enums
-obj	24061	prif_poem_scroll	areas/area_prifddinas	configs/prifddinas.obj	medium	prif_ stem; shop or books enums
-obj	24049	prif_randas_book	areas/area_prifddinas	configs/prifddinas.obj	medium	prif_ stem; shop or books enums
-obj	24529	prif_seren_book	areas/area_prifddinas	configs/prifddinas.obj	medium	prif_ stem; shop or books enums
-obj	24063	prif_soggy_book	areas/area_prifddinas	configs/prifddinas.obj	medium	prif_ stem; shop or books enums
-obj	23946	prif_teleport_crystal	minigames/minigame_gauntlet	configs/gauntlet.obj	medium	gauntlet scripts; gauntlet_crystal_shard
-obj	23959	prif_teleport_seed	minigames/minigame_gauntlet	configs/gauntlet.obj	medium	gauntlet scripts; gauntlet_crystal_shard
-obj	23953	prif_tool_seed	minigames/minigame_gauntlet	configs/gauntlet.obj	medium	gauntlet scripts; gauntlet_crystal_shard
-obj	25859	prif_weapon_seed_enhanced	minigames/minigame_gauntlet	configs/gauntlet.obj	medium	gauntlet scripts; gauntlet_crystal_shard
-obj	24073	prif_zalcano_book	areas/area_prifddinas	configs/prifddinas.obj	medium	prif_ stem; shop or books enums
-obj	24067	prif_zulrah_book	areas/area_prifddinas	configs/prifddinas.obj	medium	prif_ stem; shop or books enums
-obj	12644	primepet	minigames/minigame_dagannothkings	configs/dks.obj	medium	Prime name; dagcave boss model
+obj	23935	prif_clan_crystal_crwys	areas/area_prifddinas	prifddinas.obj	medium	prif_ stem; shop or books enums
+obj	23939	prif_clan_crystal_hefin	areas/area_prifddinas	prifddinas.obj	medium	prif_ stem; shop or books enums
+obj	23929	prif_clan_crystal_iorwerth	areas/area_prifddinas	prifddinas.obj	medium	prif_ stem; shop or books enums
+obj	23927	prif_clan_crystal_ithell	areas/area_prifddinas	prifddinas.obj	medium	prif_ stem; shop or books enums
+obj	23937	prif_clan_crystal_meilyr	areas/area_prifddinas	prifddinas.obj	medium	prif_ stem; shop or books enums
+obj	23931	prif_clan_crystal_trahaearn	areas/area_prifddinas	prifddinas.obj	medium	prif_ stem; shop or books enums
+obj	24000	prif_crystal_grail	areas/area_prifddinas	prifddinas.obj	medium	prif_ stem; no other refs
+obj	23951	prif_crystal_key	minigames/minigame_gauntlet	gauntlet.obj	medium	gauntlet scripts; gauntlet_crystal_shard
+obj	23962	prif_crystal_shard	minigames/minigame_gauntlet	gauntlet.obj	medium	gauntlet scripts; gauntlet_crystal_shard
+obj	23966	prif_crystal_shard_2	minigames/minigame_gauntlet	gauntlet.obj	medium	gauntlet scripts; gauntlet_crystal_shard
+obj	23967	prif_crystal_shard_3	minigames/minigame_gauntlet	gauntlet.obj	medium	gauntlet scripts; gauntlet_crystal_shard
+obj	23968	prif_crystal_shard_4	minigames/minigame_gauntlet	gauntlet.obj	medium	gauntlet scripts; gauntlet_crystal_shard
+obj	23969	prif_crystal_shard_5	minigames/minigame_gauntlet	gauntlet.obj	medium	gauntlet scripts; gauntlet_crystal_shard
+obj	23970	prif_crystal_shard_25	minigames/minigame_gauntlet	gauntlet.obj	medium	gauntlet scripts; gauntlet_crystal_shard
+obj	23964	prif_crystal_shard_crushed	skill_herblore	herblore.obj	medium	herblore script; crystal dust
+obj	24065	prif_ebrill_book	areas/area_prifddinas	prifddinas.obj	medium	prif_ stem; shop or books enums
+obj	24003	prif_elven_boots	areas/area_prifddinas	prifddinas.obj	medium	prif_ stem; shop or books enums
+obj	24012	prif_elven_clothes_bottoms_1	areas/area_prifddinas	prifddinas.obj	medium	prif_ stem; shop or books enums
+obj	24018	prif_elven_clothes_bottoms_2	areas/area_prifddinas	prifddinas.obj	medium	prif_ stem; shop or books enums
+obj	24024	prif_elven_clothes_bottoms_3	areas/area_prifddinas	prifddinas.obj	medium	prif_ stem; shop or books enums
+obj	24009	prif_elven_clothes_top_1	areas/area_prifddinas	prifddinas.obj	medium	prif_ stem; shop or books enums
+obj	24015	prif_elven_clothes_top_2	areas/area_prifddinas	prifddinas.obj	medium	prif_ stem; shop or books enums
+obj	24021	prif_elven_clothes_top_3	areas/area_prifddinas	prifddinas.obj	medium	prif_ stem; shop or books enums
+obj	24027	prif_elven_clothes_top_4	areas/area_prifddinas	prifddinas.obj	medium	prif_ stem; shop or books enums
+obj	23948	prif_elven_dawn	areas/area_prifddinas	prifddinas.obj	medium	prif_ stem; shop or books enums
+obj	24006	prif_elven_gloves	areas/area_prifddinas	prifddinas.obj	medium	prif_ stem; shop or books enums
+obj	24071	prif_gargoyle_book	areas/area_prifddinas	prifddinas.obj	medium	prif_ stem; shop or books enums
+obj	24059	prif_gollwyn_book	areas/area_prifddinas	prifddinas.obj	medium	prif_ stem; shop or books enums
+varp	83	varp_prayer0	skill_prayer	prayers.varp	medium	prayer varbits; family varp_prayer
+obj	24057	prif_hymn_scroll	areas/area_prifddinas	prifddinas.obj	medium	prif_ stem; shop or books enums
+obj	24053	prif_leprechaun_book	areas/area_prifddinas	prifddinas.obj	medium	prif_ stem; shop or books enums
+obj	24075	prif_mountain_book	areas/area_prifddinas	prifddinas.obj	medium	prif_ stem; shop or books enums
+obj	24061	prif_poem_scroll	areas/area_prifddinas	prifddinas.obj	medium	prif_ stem; shop or books enums
+obj	24049	prif_randas_book	areas/area_prifddinas	prifddinas.obj	medium	prif_ stem; shop or books enums
+obj	24529	prif_seren_book	areas/area_prifddinas	prifddinas.obj	medium	prif_ stem; shop or books enums
+obj	24063	prif_soggy_book	areas/area_prifddinas	prifddinas.obj	medium	prif_ stem; shop or books enums
+obj	23946	prif_teleport_crystal	minigames/minigame_gauntlet	gauntlet.obj	medium	gauntlet scripts; gauntlet_crystal_shard
+obj	23959	prif_teleport_seed	minigames/minigame_gauntlet	gauntlet.obj	medium	gauntlet scripts; gauntlet_crystal_shard
+obj	23953	prif_tool_seed	minigames/minigame_gauntlet	gauntlet.obj	medium	gauntlet scripts; gauntlet_crystal_shard
+obj	25859	prif_weapon_seed_enhanced	minigames/minigame_gauntlet	gauntlet.obj	medium	gauntlet scripts; gauntlet_crystal_shard
+obj	24073	prif_zalcano_book	areas/area_prifddinas	prifddinas.obj	medium	prif_ stem; shop or books enums
+obj	24067	prif_zulrah_book	areas/area_prifddinas	prifddinas.obj	medium	prif_ stem; shop or books enums
+obj	12644	primepet	minigames/minigame_dagannothkings	dks.obj	medium	Prime name; dagcave boss model
 obj	13231	primordial_crystal	stay	-	high	no scripts or placement; enum only
 obj	29950	principum_red	stay	-	high	no refs, scripts or placement
-obj	6966	prisonpete_key	macro_prison_pete	configs/macro_prison_pete.obj	high	prison pete script
+obj	6966	prisonpete_key	macro_prison_pete	macro_prison_pete.obj	high	prison pete script
 obj	24585	promissory_note_lootingbag	stay	-	high	shared enums only; no home
 obj	24587	promissory_note_runepouch	stay	-	high	shared enums only; no home
 obj	34471	pug_black_object	stay	-	high	pet placeholders only; no home
@@ -54,204 +54,204 @@ obj	34541	pug_brown_puppy_object	stay	-	high	pet placeholders only; no home
 obj	34467	pug_fawn_object	stay	-	high	pet placeholders only; no home
 obj	34539	pug_fawn_puppy_object	stay	-	high	pet placeholders only; no home
 obj	33671	pulsating_maggot_egg	stay	-	high	no refs, scripts or placement
-obj	30783	purifying_sigil_left	minigames/minigame_chasm_of_fire	configs/yama.obj	medium	chasm_of_fire script; sigil family
-obj	30785	purifying_sigil_right	minigames/minigame_chasm_of_fire	configs/yama.obj	medium	chasm_of_fire script; sigil family
-obj	30793	purifying_sigil	minigames/minigame_chasm_of_fire	configs/yama.obj	medium	chasm_of_fire script; sigil family
-obj	30791	purifying_sigil_bottom	minigames/minigame_chasm_of_fire	configs/yama.obj	medium	chasm_of_fire script; sigil family
-obj	30787	purifying_sigil_middle	minigames/minigame_chasm_of_fire	configs/yama.obj	medium	chasm_of_fire script; sigil family
-obj	30789	purifying_sigil_top	minigames/minigame_chasm_of_fire	configs/yama.obj	medium	chasm_of_fire script; sigil family
-obj	27087	pvp_arena_rankpoints	minigames/game_pvparena	configs/pvparena.obj	medium	pvp_arena stem; bought dbrow
-obj	26723	pvpa_arena_wristbands	minigames/game_pvparena	configs/pvparena.obj	medium	pvpa stem; imbued and trouver items
-obj	26696	pvpa_arena_wristbands_broken	minigames/game_pvparena	configs/pvparena.obj	medium	pvpa stem; imbued and trouver items
-obj	26725	pvpa_arena_wristbands_charged	minigames/game_pvparena	configs/pvparena.obj	medium	pvpa stem; imbued and trouver items
-obj	26726	pvpa_arena_wristbands_charged_trouver	minigames/game_pvparena	configs/pvparena.obj	medium	pvpa stem; imbued and trouver items
-obj	26727	pvpa_arena_wristbands_i	minigames/game_pvparena	configs/pvparena.obj	medium	pvpa stem; imbued and trouver items
-obj	26697	pvpa_arena_wristbands_i_broken	minigames/game_pvparena	configs/pvparena.obj	medium	pvpa stem; imbued and trouver items
-obj	26729	pvpa_arena_wristbands_i_charged	minigames/game_pvparena	configs/pvparena.obj	medium	pvpa stem; imbued and trouver items
-obj	26730	pvpa_arena_wristbands_i_charged_trouver	minigames/game_pvparena	configs/pvparena.obj	medium	pvpa stem; imbued and trouver items
-obj	26728	pvpa_arena_wristbands_i_trouver	minigames/game_pvparena	configs/pvparena.obj	medium	pvpa stem; imbued and trouver items
-obj	26724	pvpa_arena_wristbands_trouver	minigames/game_pvparena	configs/pvparena.obj	medium	pvpa stem; imbued and trouver items
-obj	26713	pvpa_armadyl_armour_kit	minigames/game_pvparena	configs/pvparena.obj	medium	pvpa stem; imbued and trouver items
-obj	26717	pvpa_bandos_armour_kit	minigames/game_pvparena	configs/pvparena.obj	medium	pvpa stem; imbued and trouver items
-obj	26770	pvpa_berzerker_ring	minigames/game_pvparena	configs/pvparena.obj	medium	pvpa stem; imbued and trouver items
-obj	26771	pvpa_black_mask_10	minigames/game_pvparena	configs/pvparena.obj	medium	pvpa stem; imbued and trouver items
-obj	26772	pvpa_black_mask_9	minigames/game_pvparena	configs/pvparena.obj	medium	pvpa stem; imbued and trouver items
-obj	26773	pvpa_black_mask_8	minigames/game_pvparena	configs/pvparena.obj	medium	pvpa stem; imbued and trouver items
-obj	26774	pvpa_black_mask_7	minigames/game_pvparena	configs/pvparena.obj	medium	pvpa stem; imbued and trouver items
-varp	524	varp_forget_puzzle_var	quests/quest_forgettabletale	configs/forgettabletale.varp	high	forget varbits; name family
-obj	26775	pvpa_black_mask_6	minigames/game_pvparena	configs/pvparena.obj	medium	pvpa stem; imbued and trouver items
-obj	26776	pvpa_black_mask_5	minigames/game_pvparena	configs/pvparena.obj	medium	pvpa stem; imbued and trouver items
-obj	26777	pvpa_black_mask_4	minigames/game_pvparena	configs/pvparena.obj	medium	pvpa stem; imbued and trouver items
-obj	26778	pvpa_black_mask_3	minigames/game_pvparena	configs/pvparena.obj	medium	pvpa stem; imbued and trouver items
-npc	3898	viking_enemy2	quests/quest_viking	configs/quest_viking.npc	high	LostCity viking.npc; viking script
-obj	26779	pvpa_black_mask_2	minigames/game_pvparena	configs/pvparena.obj	medium	pvpa stem; imbued and trouver items
-obj	26780	pvpa_black_mask_1	minigames/game_pvparena	configs/pvparena.obj	medium	pvpa stem; imbued and trouver items
-obj	26781	pvpa_black_mask	skill_slayer	configs/slayer.obj	medium	slayer script; black mask family
-obj	26692	pvpa_calamity_breeches_broken	minigames/game_pvparena	configs/pvparena.obj	medium	pvpa stem; imbued and trouver items
-obj	26756	pvpa_calamity_breeches_trouver	minigames/game_pvparena	configs/pvparena.obj	medium	pvpa stem; imbued and trouver items
-obj	26689	pvpa_calamity_chest_broken	minigames/game_pvparena	configs/pvparena.obj	medium	pvpa stem; imbued and trouver items
-obj	26750	pvpa_calamity_chest_trouver	minigames/game_pvparena	configs/pvparena.obj	medium	pvpa stem; imbued and trouver items
-obj	26721	pvpa_centurion_cuirass	minigames/game_pvparena	configs/pvparena.obj	medium	pvpa stem; imbued and trouver items
-obj	26695	pvpa_centurion_cuirass_broken	minigames/game_pvparena	configs/pvparena.obj	medium	pvpa stem; imbued and trouver items
-obj	26722	pvpa_centurion_cuirass_trouver	minigames/game_pvparena	configs/pvparena.obj	medium	pvpa stem; imbued and trouver items
-obj	27121	pvpa_dagonhai_robes_kit	minigames/game_pvparena	configs/pvparena.obj	medium	pvpa stem; imbued and trouver items
-obj	26707	pvpa_dragon_claws_kit	minigames/game_pvparena	configs/pvparena.obj	medium	pvpa stem; imbued and trouver items
-obj	26709	pvpa_dragon_warhammer_kit	minigames/game_pvparena	configs/pvparena.obj	medium	pvpa stem; imbued and trouver items
-obj	27098	pvpa_elder_maul_kit	minigames/game_pvparena	configs/pvparena.obj	medium	pvpa stem; imbued and trouver items
-obj	27113	pvpa_elderchaos_robes_kit	minigames/game_pvparena	configs/pvparena.obj	medium	pvpa stem; imbued and trouver items
-obj	26694	pvpa_elite_calamity_breeches_broken	minigames/game_pvparena	configs/pvparena.obj	medium	pvpa stem; imbued and trouver items
-obj	26760	pvpa_elite_calamity_breeches_trouver	minigames/game_pvparena	configs/pvparena.obj	medium	pvpa stem; imbued and trouver items
-obj	26691	pvpa_elite_calamity_chest_broken	minigames/game_pvparena	configs/pvparena.obj	medium	pvpa stem; imbued and trouver items
-obj	26754	pvpa_elite_calamity_chest_trouver	minigames/game_pvparena	configs/pvparena.obj	medium	pvpa stem; imbued and trouver items
-obj	26685	pvpa_granite_ring	minigames/game_pvparena	configs/pvparena.obj	medium	pvpa stem; imbued and trouver items
-obj	26711	pvpa_heavy_ballista_kit	minigames/game_pvparena	configs/pvparena.obj	medium	pvpa stem; imbued and trouver items
-obj	26765	pvpa_heavy_ring	minigames/game_pvparena	configs/pvparena.obj	medium	pvpa stem; imbued and trouver items
-obj	26706	pvpa_imbuing_scroll	minigames/game_pvparena	configs/pvparena.obj	medium	pvpa stem; imbued and trouver items
-obj	26700	pvpa_koriffs_coif_broken	minigames/game_pvparena	configs/pvparena.obj	medium	pvpa stem; imbued and trouver items
-obj	26742	pvpa_koriffs_coif_trouver	minigames/game_pvparena	configs/pvparena.obj	medium	pvpa stem; imbued and trouver items
-obj	26699	pvpa_koriffs_cowl_broken	minigames/game_pvparena	configs/pvparena.obj	medium	pvpa stem; imbued and trouver items
-obj	26740	pvpa_koriffs_cowl_trouver	minigames/game_pvparena	configs/pvparena.obj	medium	pvpa stem; imbued and trouver items
-obj	26698	pvpa_koriffs_headband_broken	minigames/game_pvparena	configs/pvparena.obj	medium	pvpa stem; imbued and trouver items
-obj	26738	pvpa_koriffs_headband_trouver	minigames/game_pvparena	configs/pvparena.obj	medium	pvpa stem; imbued and trouver items
-obj	33443	pvpa_league_6_slayer_helm1_i	minigames/game_pvparena	configs/pvparena.obj	medium	pvpa stem; imbued and trouver items
-obj	33449	pvpa_league_6_slayer_helm2_i	minigames/game_pvparena	configs/pvparena.obj	medium	pvpa stem; imbued and trouver items
-obj	26687	pvpa_maomas_full_helm_broken	minigames/game_pvparena	configs/pvparena.obj	medium	pvpa stem; imbued and trouver items
-obj	26746	pvpa_maomas_full_helm_trouver	minigames/game_pvparena	configs/pvparena.obj	medium	pvpa stem; imbued and trouver items
-obj	26688	pvpa_maomas_great_helm_broken	minigames/game_pvparena	configs/pvparena.obj	medium	pvpa stem; imbued and trouver items
-obj	26748	pvpa_maomas_great_helm_trouver	minigames/game_pvparena	configs/pvparena.obj	medium	pvpa stem; imbued and trouver items
-obj	26686	pvpa_maomas_med_helm_broken	minigames/game_pvparena	configs/pvparena.obj	medium	pvpa stem; imbued and trouver items
-obj	26744	pvpa_maomas_med_helm_trouver	minigames/game_pvparena	configs/pvparena.obj	medium	pvpa stem; imbued and trouver items
-obj	26768	pvpa_ranger_ring	minigames/game_pvparena	configs/pvparena.obj	medium	pvpa stem; imbued and trouver items
-obj	26764	pvpa_rotg	minigames/game_pvparena	configs/pvparena.obj	medium	pvpa stem; imbued and trouver items
-obj	27086	pvpa_rune_replacement	minigames/game_pvparena	configs/pvparena.obj	medium	pvpa stem; imbued and trouver items
-obj	26701	pvpa_saikas_hood_broken	minigames/game_pvparena	configs/pvparena.obj	medium	pvpa stem; imbued and trouver items
-obj	26732	pvpa_saikas_hood_trouver	minigames/game_pvparena	configs/pvparena.obj	medium	pvpa stem; imbued and trouver items
-obj	26703	pvpa_saikas_shroud_broken	minigames/game_pvparena	configs/pvparena.obj	medium	pvpa stem; imbued and trouver items
-obj	26736	pvpa_saikas_shroud_trouver	minigames/game_pvparena	configs/pvparena.obj	medium	pvpa stem; imbued and trouver items
-obj	26702	pvpa_saikas_veil_broken	minigames/game_pvparena	configs/pvparena.obj	medium	pvpa stem; imbued and trouver items
-obj	26734	pvpa_saikas_veil_trouver	minigames/game_pvparena	configs/pvparena.obj	medium	pvpa stem; imbued and trouver items
-obj	26763	pvpa_salve_amulet	minigames/game_pvparena	configs/pvparena.obj	medium	pvpa stem; imbued and trouver items
-obj	26782	pvpa_salve_amulet_e	minigames/game_pvparena	configs/pvparena.obj	medium	pvpa stem; imbued and trouver items
-obj	26767	pvpa_seer_ring	minigames/game_pvparena	configs/pvparena.obj	medium	pvpa stem; imbued and trouver items
-loc	4633	posh_doubledoor_reverse_r	minigames/game_gamesroom/general	configs/boardgames.loc	high	LostCity boardgames.loc; games room square
-obj	26766	pvpa_sharp_ring	minigames/game_pvparena	configs/pvparena.obj	medium	pvpa stem; imbued and trouver items
-obj	26674	pvpa_slayer_helm_i	minigames/game_pvparena	configs/pvparena.obj	medium	pvpa stem; imbued and trouver items
-obj	29822	pvpa_slayer_helm_i_araxyte	minigames/game_pvparena	configs/pvparena.obj	medium	pvpa stem; imbued and trouver items
-obj	26675	pvpa_slayer_helm_i_black	minigames/game_pvparena	configs/pvparena.obj	medium	pvpa stem; imbued and trouver items
-obj	26676	pvpa_slayer_helm_i_green	minigames/game_pvparena	configs/pvparena.obj	medium	pvpa stem; imbued and trouver items
-obj	33072	pvpa_slayer_helm_i_hooded	minigames/game_pvparena	configs/pvparena.obj	medium	pvpa stem; imbued and trouver items
-obj	26680	pvpa_slayer_helm_i_hydra	minigames/game_pvparena	configs/pvparena.obj	medium	pvpa stem; imbued and trouver items
-obj	26682	pvpa_slayer_helm_i_jad	minigames/game_pvparena	configs/pvparena.obj	medium	pvpa stem; imbued and trouver items
-obj	26678	pvpa_slayer_helm_i_purple	minigames/game_pvparena	configs/pvparena.obj	medium	pvpa stem; imbued and trouver items
-obj	26677	pvpa_slayer_helm_i_red	minigames/game_pvparena	configs/pvparena.obj	medium	pvpa stem; imbued and trouver items
-obj	26679	pvpa_slayer_helm_i_turquoise	minigames/game_pvparena	configs/pvparena.obj	medium	pvpa stem; imbued and trouver items
-obj	26681	pvpa_slayer_helm_i_twisted	minigames/game_pvparena	configs/pvparena.obj	medium	pvpa stem; imbued and trouver items
-obj	26683	pvpa_slayer_helm_i_verzik	minigames/game_pvparena	configs/pvparena.obj	medium	pvpa stem; imbued and trouver items
-obj	26684	pvpa_slayer_helm_i_zuk	minigames/game_pvparena	configs/pvparena.obj	medium	pvpa stem; imbued and trouver items
-obj	26693	pvpa_superior_calamity_breeches_broken	minigames/game_pvparena	configs/pvparena.obj	medium	pvpa stem; imbued and trouver items
-obj	26758	pvpa_superior_calamity_breeches_trouver	minigames/game_pvparena	configs/pvparena.obj	medium	pvpa stem; imbued and trouver items
-obj	26690	pvpa_superior_calamity_chest_broken	minigames/game_pvparena	configs/pvparena.obj	medium	pvpa stem; imbued and trouver items
-obj	26752	pvpa_superior_calamity_chest_trouver	minigames/game_pvparena	configs/pvparena.obj	medium	pvpa stem; imbued and trouver items
-obj	26769	pvpa_warrior_ring	minigames/game_pvparena	configs/pvparena.obj	medium	pvpa stem; imbued and trouver items
-obj	21396	pvpchamp_teamcape_1	minigames/game_clanwars	configs/clanwars.obj	medium	Clan wars cape; pvpchamp stem
-obj	21412	pvpchamp_teamcape_2	minigames/game_clanwars	configs/clanwars.obj	medium	Clan wars cape; pvpchamp stem
-obj	21410	pvpchamp_teamcape_1_dali	minigames/game_clanwars	configs/clanwars.obj	medium	Clan wars cape; pvpchamp stem
-obj	21397	pvpchamp_teamcape_1_goaty	minigames/game_clanwars	configs/clanwars.obj	medium	Clan wars cape; pvpchamp stem
-obj	21405	pvpchamp_teamcape_1_handlebar	minigames/game_clanwars	configs/clanwars.obj	medium	Clan wars cape; pvpchamp stem
-obj	21398	pvpchamp_teamcape_1_long	minigames/game_clanwars	configs/clanwars.obj	medium	Clan wars cape; pvpchamp stem
-obj	21399	pvpchamp_teamcape_1_medium	minigames/game_clanwars	configs/clanwars.obj	medium	Clan wars cape; pvpchamp stem
-obj	21400	pvpchamp_teamcape_1_moustache	minigames/game_clanwars	configs/clanwars.obj	medium	Clan wars cape; pvpchamp stem
-obj	21408	pvpchamp_teamcape_1_moustache4	minigames/game_clanwars	configs/clanwars.obj	medium	Clan wars cape; pvpchamp stem
-obj	21406	pvpchamp_teamcape_1_mutton	minigames/game_clanwars	configs/clanwars.obj	medium	Clan wars cape; pvpchamp stem
-obj	21407	pvpchamp_teamcape_1_muttonfull	minigames/game_clanwars	configs/clanwars.obj	medium	Clan wars cape; pvpchamp stem
-obj	21401	pvpchamp_teamcape_1_none	minigames/game_clanwars	configs/clanwars.obj	medium	Clan wars cape; pvpchamp stem
-obj	21402	pvpchamp_teamcape_1_short	minigames/game_clanwars	configs/clanwars.obj	medium	Clan wars cape; pvpchamp stem
-obj	21403	pvpchamp_teamcape_1_short2	minigames/game_clanwars	configs/clanwars.obj	medium	Clan wars cape; pvpchamp stem
-obj	21404	pvpchamp_teamcape_1_split	minigames/game_clanwars	configs/clanwars.obj	medium	Clan wars cape; pvpchamp stem
-obj	21411	pvpchamp_teamcape_1_vizier	minigames/game_clanwars	configs/clanwars.obj	medium	Clan wars cape; pvpchamp stem
-obj	21409	pvpchamp_teamcape_1_waxed	minigames/game_clanwars	configs/clanwars.obj	medium	Clan wars cape; pvpchamp stem
-obj	21426	pvpchamp_teamcape_2_dali	minigames/game_clanwars	configs/clanwars.obj	medium	Clan wars cape; pvpchamp stem
-obj	21413	pvpchamp_teamcape_2_goaty	minigames/game_clanwars	configs/clanwars.obj	medium	Clan wars cape; pvpchamp stem
-obj	21421	pvpchamp_teamcape_2_handlebar	minigames/game_clanwars	configs/clanwars.obj	medium	Clan wars cape; pvpchamp stem
-obj	21414	pvpchamp_teamcape_2_long	minigames/game_clanwars	configs/clanwars.obj	medium	Clan wars cape; pvpchamp stem
-obj	21415	pvpchamp_teamcape_2_medium	minigames/game_clanwars	configs/clanwars.obj	medium	Clan wars cape; pvpchamp stem
-obj	21416	pvpchamp_teamcape_2_moustache	minigames/game_clanwars	configs/clanwars.obj	medium	Clan wars cape; pvpchamp stem
-obj	21424	pvpchamp_teamcape_2_moustache4	minigames/game_clanwars	configs/clanwars.obj	medium	Clan wars cape; pvpchamp stem
-obj	21422	pvpchamp_teamcape_2_mutton	minigames/game_clanwars	configs/clanwars.obj	medium	Clan wars cape; pvpchamp stem
-obj	21423	pvpchamp_teamcape_2_muttonfull	minigames/game_clanwars	configs/clanwars.obj	medium	Clan wars cape; pvpchamp stem
-obj	21417	pvpchamp_teamcape_2_none	minigames/game_clanwars	configs/clanwars.obj	medium	Clan wars cape; pvpchamp stem
-obj	21418	pvpchamp_teamcape_2_short	minigames/game_clanwars	configs/clanwars.obj	medium	Clan wars cape; pvpchamp stem
-obj	21419	pvpchamp_teamcape_2_short2	minigames/game_clanwars	configs/clanwars.obj	medium	Clan wars cape; pvpchamp stem
-obj	21420	pvpchamp_teamcape_2_split	minigames/game_clanwars	configs/clanwars.obj	medium	Clan wars cape; pvpchamp stem
-varp	2074	varp_total_hydraboss_kills	interface_hiscores	configs/hiscores.varp	medium	hiscores boss dbrow
-obj	21427	pvpchamp_teamcape_2_vizier	minigames/game_clanwars	configs/clanwars.obj	medium	Clan wars cape; pvpchamp stem
-obj	21425	pvpchamp_teamcape_2_waxed	minigames/game_clanwars	configs/clanwars.obj	medium	Clan wars cape; pvpchamp stem
-obj	34643	pvptut_combo_eating_supply_crate	minigames/minigame_pvptutorial	configs/pvptutorial.obj	medium	pvptut stem; tutorial minigame
-obj	34641	pvptut_fabric	minigames/minigame_pvptutorial	configs/pvptutorial.obj	medium	pvptut stem; tutorial minigame
-obj	34644	pvptut_reward_voucher	minigames/minigame_pvptutorial	configs/pvptutorial.obj	medium	pvptut stem; tutorial minigame
-obj	20710	pyromancer_boots	minigames/minigame_wintertodt	configs/wintertodt.obj	high	wintertodt scripts; warm items
-obj	20706	pyromancer_bottom	minigames/minigame_wintertodt	configs/wintertodt.obj	high	wintertodt scripts; warm items
-obj	20712	pyromancer_gloves	minigames/minigame_wintertodt	configs/wintertodt.obj	high	wintertodt scripts; warm items
-obj	20708	pyromancer_hood	minigames/minigame_wintertodt	configs/wintertodt.obj	high	wintertodt scripts; warm items
-obj	20704	pyromancer_top	minigames/minigame_wintertodt	configs/wintertodt.obj	high	wintertodt scripts; warm items
-obj	9628	qip_digsite_objects	quests/quest_itexam	configs/quest_itexam.obj	high	itexam script
-obj	11661	qip_obs_lens_book	quests/quest_itgronigen	configs/quest_itgronigen.obj	high	itgronigen script
-obj	11662	qip_obs_star_book	quests/quest_itgronigen	configs/quest_itgronigen.obj	high	itgronigen script
-obj	11660	qip_obs_tele_book3	quests/quest_itgronigen	configs/quest_itgronigen.obj	high	itgronigen script
+obj	30783	purifying_sigil_left	minigames/minigame_chasm_of_fire	yama.obj	medium	chasm_of_fire script; sigil family
+obj	30785	purifying_sigil_right	minigames/minigame_chasm_of_fire	yama.obj	medium	chasm_of_fire script; sigil family
+obj	30793	purifying_sigil	minigames/minigame_chasm_of_fire	yama.obj	medium	chasm_of_fire script; sigil family
+obj	30791	purifying_sigil_bottom	minigames/minigame_chasm_of_fire	yama.obj	medium	chasm_of_fire script; sigil family
+obj	30787	purifying_sigil_middle	minigames/minigame_chasm_of_fire	yama.obj	medium	chasm_of_fire script; sigil family
+obj	30789	purifying_sigil_top	minigames/minigame_chasm_of_fire	yama.obj	medium	chasm_of_fire script; sigil family
+obj	27087	pvp_arena_rankpoints	minigames/game_pvparena	pvparena.obj	medium	pvp_arena stem; bought dbrow
+obj	26723	pvpa_arena_wristbands	minigames/game_pvparena	pvparena.obj	medium	pvpa stem; imbued and trouver items
+obj	26696	pvpa_arena_wristbands_broken	minigames/game_pvparena	pvparena.obj	medium	pvpa stem; imbued and trouver items
+obj	26725	pvpa_arena_wristbands_charged	minigames/game_pvparena	pvparena.obj	medium	pvpa stem; imbued and trouver items
+obj	26726	pvpa_arena_wristbands_charged_trouver	minigames/game_pvparena	pvparena.obj	medium	pvpa stem; imbued and trouver items
+obj	26727	pvpa_arena_wristbands_i	minigames/game_pvparena	pvparena.obj	medium	pvpa stem; imbued and trouver items
+obj	26697	pvpa_arena_wristbands_i_broken	minigames/game_pvparena	pvparena.obj	medium	pvpa stem; imbued and trouver items
+obj	26729	pvpa_arena_wristbands_i_charged	minigames/game_pvparena	pvparena.obj	medium	pvpa stem; imbued and trouver items
+obj	26730	pvpa_arena_wristbands_i_charged_trouver	minigames/game_pvparena	pvparena.obj	medium	pvpa stem; imbued and trouver items
+obj	26728	pvpa_arena_wristbands_i_trouver	minigames/game_pvparena	pvparena.obj	medium	pvpa stem; imbued and trouver items
+obj	26724	pvpa_arena_wristbands_trouver	minigames/game_pvparena	pvparena.obj	medium	pvpa stem; imbued and trouver items
+obj	26713	pvpa_armadyl_armour_kit	minigames/game_pvparena	pvparena.obj	medium	pvpa stem; imbued and trouver items
+obj	26717	pvpa_bandos_armour_kit	minigames/game_pvparena	pvparena.obj	medium	pvpa stem; imbued and trouver items
+obj	26770	pvpa_berzerker_ring	minigames/game_pvparena	pvparena.obj	medium	pvpa stem; imbued and trouver items
+obj	26771	pvpa_black_mask_10	minigames/game_pvparena	pvparena.obj	medium	pvpa stem; imbued and trouver items
+obj	26772	pvpa_black_mask_9	minigames/game_pvparena	pvparena.obj	medium	pvpa stem; imbued and trouver items
+obj	26773	pvpa_black_mask_8	minigames/game_pvparena	pvparena.obj	medium	pvpa stem; imbued and trouver items
+obj	26774	pvpa_black_mask_7	minigames/game_pvparena	pvparena.obj	medium	pvpa stem; imbued and trouver items
+varp	524	varp_forget_puzzle_var	quests/quest_forgettabletale	forgettabletale.varp	high	forget varbits; name family
+obj	26775	pvpa_black_mask_6	minigames/game_pvparena	pvparena.obj	medium	pvpa stem; imbued and trouver items
+obj	26776	pvpa_black_mask_5	minigames/game_pvparena	pvparena.obj	medium	pvpa stem; imbued and trouver items
+obj	26777	pvpa_black_mask_4	minigames/game_pvparena	pvparena.obj	medium	pvpa stem; imbued and trouver items
+obj	26778	pvpa_black_mask_3	minigames/game_pvparena	pvparena.obj	medium	pvpa stem; imbued and trouver items
+npc	3898	viking_enemy2	quests/quest_viking	quest_viking.npc	high	LostCity viking.npc; viking script
+obj	26779	pvpa_black_mask_2	minigames/game_pvparena	pvparena.obj	medium	pvpa stem; imbued and trouver items
+obj	26780	pvpa_black_mask_1	minigames/game_pvparena	pvparena.obj	medium	pvpa stem; imbued and trouver items
+obj	26781	pvpa_black_mask	skill_slayer	slayer.obj	medium	slayer script; black mask family
+obj	26692	pvpa_calamity_breeches_broken	minigames/game_pvparena	pvparena.obj	medium	pvpa stem; imbued and trouver items
+obj	26756	pvpa_calamity_breeches_trouver	minigames/game_pvparena	pvparena.obj	medium	pvpa stem; imbued and trouver items
+obj	26689	pvpa_calamity_chest_broken	minigames/game_pvparena	pvparena.obj	medium	pvpa stem; imbued and trouver items
+obj	26750	pvpa_calamity_chest_trouver	minigames/game_pvparena	pvparena.obj	medium	pvpa stem; imbued and trouver items
+obj	26721	pvpa_centurion_cuirass	minigames/game_pvparena	pvparena.obj	medium	pvpa stem; imbued and trouver items
+obj	26695	pvpa_centurion_cuirass_broken	minigames/game_pvparena	pvparena.obj	medium	pvpa stem; imbued and trouver items
+obj	26722	pvpa_centurion_cuirass_trouver	minigames/game_pvparena	pvparena.obj	medium	pvpa stem; imbued and trouver items
+obj	27121	pvpa_dagonhai_robes_kit	minigames/game_pvparena	pvparena.obj	medium	pvpa stem; imbued and trouver items
+obj	26707	pvpa_dragon_claws_kit	minigames/game_pvparena	pvparena.obj	medium	pvpa stem; imbued and trouver items
+obj	26709	pvpa_dragon_warhammer_kit	minigames/game_pvparena	pvparena.obj	medium	pvpa stem; imbued and trouver items
+obj	27098	pvpa_elder_maul_kit	minigames/game_pvparena	pvparena.obj	medium	pvpa stem; imbued and trouver items
+obj	27113	pvpa_elderchaos_robes_kit	minigames/game_pvparena	pvparena.obj	medium	pvpa stem; imbued and trouver items
+obj	26694	pvpa_elite_calamity_breeches_broken	minigames/game_pvparena	pvparena.obj	medium	pvpa stem; imbued and trouver items
+obj	26760	pvpa_elite_calamity_breeches_trouver	minigames/game_pvparena	pvparena.obj	medium	pvpa stem; imbued and trouver items
+obj	26691	pvpa_elite_calamity_chest_broken	minigames/game_pvparena	pvparena.obj	medium	pvpa stem; imbued and trouver items
+obj	26754	pvpa_elite_calamity_chest_trouver	minigames/game_pvparena	pvparena.obj	medium	pvpa stem; imbued and trouver items
+obj	26685	pvpa_granite_ring	minigames/game_pvparena	pvparena.obj	medium	pvpa stem; imbued and trouver items
+obj	26711	pvpa_heavy_ballista_kit	minigames/game_pvparena	pvparena.obj	medium	pvpa stem; imbued and trouver items
+obj	26765	pvpa_heavy_ring	minigames/game_pvparena	pvparena.obj	medium	pvpa stem; imbued and trouver items
+obj	26706	pvpa_imbuing_scroll	minigames/game_pvparena	pvparena.obj	medium	pvpa stem; imbued and trouver items
+obj	26700	pvpa_koriffs_coif_broken	minigames/game_pvparena	pvparena.obj	medium	pvpa stem; imbued and trouver items
+obj	26742	pvpa_koriffs_coif_trouver	minigames/game_pvparena	pvparena.obj	medium	pvpa stem; imbued and trouver items
+obj	26699	pvpa_koriffs_cowl_broken	minigames/game_pvparena	pvparena.obj	medium	pvpa stem; imbued and trouver items
+obj	26740	pvpa_koriffs_cowl_trouver	minigames/game_pvparena	pvparena.obj	medium	pvpa stem; imbued and trouver items
+obj	26698	pvpa_koriffs_headband_broken	minigames/game_pvparena	pvparena.obj	medium	pvpa stem; imbued and trouver items
+obj	26738	pvpa_koriffs_headband_trouver	minigames/game_pvparena	pvparena.obj	medium	pvpa stem; imbued and trouver items
+obj	33443	pvpa_league_6_slayer_helm1_i	minigames/game_pvparena	pvparena.obj	medium	pvpa stem; imbued and trouver items
+obj	33449	pvpa_league_6_slayer_helm2_i	minigames/game_pvparena	pvparena.obj	medium	pvpa stem; imbued and trouver items
+obj	26687	pvpa_maomas_full_helm_broken	minigames/game_pvparena	pvparena.obj	medium	pvpa stem; imbued and trouver items
+obj	26746	pvpa_maomas_full_helm_trouver	minigames/game_pvparena	pvparena.obj	medium	pvpa stem; imbued and trouver items
+obj	26688	pvpa_maomas_great_helm_broken	minigames/game_pvparena	pvparena.obj	medium	pvpa stem; imbued and trouver items
+obj	26748	pvpa_maomas_great_helm_trouver	minigames/game_pvparena	pvparena.obj	medium	pvpa stem; imbued and trouver items
+obj	26686	pvpa_maomas_med_helm_broken	minigames/game_pvparena	pvparena.obj	medium	pvpa stem; imbued and trouver items
+obj	26744	pvpa_maomas_med_helm_trouver	minigames/game_pvparena	pvparena.obj	medium	pvpa stem; imbued and trouver items
+obj	26768	pvpa_ranger_ring	minigames/game_pvparena	pvparena.obj	medium	pvpa stem; imbued and trouver items
+obj	26764	pvpa_rotg	minigames/game_pvparena	pvparena.obj	medium	pvpa stem; imbued and trouver items
+obj	27086	pvpa_rune_replacement	minigames/game_pvparena	pvparena.obj	medium	pvpa stem; imbued and trouver items
+obj	26701	pvpa_saikas_hood_broken	minigames/game_pvparena	pvparena.obj	medium	pvpa stem; imbued and trouver items
+obj	26732	pvpa_saikas_hood_trouver	minigames/game_pvparena	pvparena.obj	medium	pvpa stem; imbued and trouver items
+obj	26703	pvpa_saikas_shroud_broken	minigames/game_pvparena	pvparena.obj	medium	pvpa stem; imbued and trouver items
+obj	26736	pvpa_saikas_shroud_trouver	minigames/game_pvparena	pvparena.obj	medium	pvpa stem; imbued and trouver items
+obj	26702	pvpa_saikas_veil_broken	minigames/game_pvparena	pvparena.obj	medium	pvpa stem; imbued and trouver items
+obj	26734	pvpa_saikas_veil_trouver	minigames/game_pvparena	pvparena.obj	medium	pvpa stem; imbued and trouver items
+obj	26763	pvpa_salve_amulet	minigames/game_pvparena	pvparena.obj	medium	pvpa stem; imbued and trouver items
+obj	26782	pvpa_salve_amulet_e	minigames/game_pvparena	pvparena.obj	medium	pvpa stem; imbued and trouver items
+obj	26767	pvpa_seer_ring	minigames/game_pvparena	pvparena.obj	medium	pvpa stem; imbued and trouver items
+loc	4633	posh_doubledoor_reverse_r	minigames/game_gamesroom/general	boardgames.loc	high	LostCity boardgames.loc; games room square
+obj	26766	pvpa_sharp_ring	minigames/game_pvparena	pvparena.obj	medium	pvpa stem; imbued and trouver items
+obj	26674	pvpa_slayer_helm_i	minigames/game_pvparena	pvparena.obj	medium	pvpa stem; imbued and trouver items
+obj	29822	pvpa_slayer_helm_i_araxyte	minigames/game_pvparena	pvparena.obj	medium	pvpa stem; imbued and trouver items
+obj	26675	pvpa_slayer_helm_i_black	minigames/game_pvparena	pvparena.obj	medium	pvpa stem; imbued and trouver items
+obj	26676	pvpa_slayer_helm_i_green	minigames/game_pvparena	pvparena.obj	medium	pvpa stem; imbued and trouver items
+obj	33072	pvpa_slayer_helm_i_hooded	minigames/game_pvparena	pvparena.obj	medium	pvpa stem; imbued and trouver items
+obj	26680	pvpa_slayer_helm_i_hydra	minigames/game_pvparena	pvparena.obj	medium	pvpa stem; imbued and trouver items
+obj	26682	pvpa_slayer_helm_i_jad	minigames/game_pvparena	pvparena.obj	medium	pvpa stem; imbued and trouver items
+obj	26678	pvpa_slayer_helm_i_purple	minigames/game_pvparena	pvparena.obj	medium	pvpa stem; imbued and trouver items
+obj	26677	pvpa_slayer_helm_i_red	minigames/game_pvparena	pvparena.obj	medium	pvpa stem; imbued and trouver items
+obj	26679	pvpa_slayer_helm_i_turquoise	minigames/game_pvparena	pvparena.obj	medium	pvpa stem; imbued and trouver items
+obj	26681	pvpa_slayer_helm_i_twisted	minigames/game_pvparena	pvparena.obj	medium	pvpa stem; imbued and trouver items
+obj	26683	pvpa_slayer_helm_i_verzik	minigames/game_pvparena	pvparena.obj	medium	pvpa stem; imbued and trouver items
+obj	26684	pvpa_slayer_helm_i_zuk	minigames/game_pvparena	pvparena.obj	medium	pvpa stem; imbued and trouver items
+obj	26693	pvpa_superior_calamity_breeches_broken	minigames/game_pvparena	pvparena.obj	medium	pvpa stem; imbued and trouver items
+obj	26758	pvpa_superior_calamity_breeches_trouver	minigames/game_pvparena	pvparena.obj	medium	pvpa stem; imbued and trouver items
+obj	26690	pvpa_superior_calamity_chest_broken	minigames/game_pvparena	pvparena.obj	medium	pvpa stem; imbued and trouver items
+obj	26752	pvpa_superior_calamity_chest_trouver	minigames/game_pvparena	pvparena.obj	medium	pvpa stem; imbued and trouver items
+obj	26769	pvpa_warrior_ring	minigames/game_pvparena	pvparena.obj	medium	pvpa stem; imbued and trouver items
+obj	21396	pvpchamp_teamcape_1	minigames/game_clanwars	clanwars.obj	medium	Clan wars cape; pvpchamp stem
+obj	21412	pvpchamp_teamcape_2	minigames/game_clanwars	clanwars.obj	medium	Clan wars cape; pvpchamp stem
+obj	21410	pvpchamp_teamcape_1_dali	minigames/game_clanwars	clanwars.obj	medium	Clan wars cape; pvpchamp stem
+obj	21397	pvpchamp_teamcape_1_goaty	minigames/game_clanwars	clanwars.obj	medium	Clan wars cape; pvpchamp stem
+obj	21405	pvpchamp_teamcape_1_handlebar	minigames/game_clanwars	clanwars.obj	medium	Clan wars cape; pvpchamp stem
+obj	21398	pvpchamp_teamcape_1_long	minigames/game_clanwars	clanwars.obj	medium	Clan wars cape; pvpchamp stem
+obj	21399	pvpchamp_teamcape_1_medium	minigames/game_clanwars	clanwars.obj	medium	Clan wars cape; pvpchamp stem
+obj	21400	pvpchamp_teamcape_1_moustache	minigames/game_clanwars	clanwars.obj	medium	Clan wars cape; pvpchamp stem
+obj	21408	pvpchamp_teamcape_1_moustache4	minigames/game_clanwars	clanwars.obj	medium	Clan wars cape; pvpchamp stem
+obj	21406	pvpchamp_teamcape_1_mutton	minigames/game_clanwars	clanwars.obj	medium	Clan wars cape; pvpchamp stem
+obj	21407	pvpchamp_teamcape_1_muttonfull	minigames/game_clanwars	clanwars.obj	medium	Clan wars cape; pvpchamp stem
+obj	21401	pvpchamp_teamcape_1_none	minigames/game_clanwars	clanwars.obj	medium	Clan wars cape; pvpchamp stem
+obj	21402	pvpchamp_teamcape_1_short	minigames/game_clanwars	clanwars.obj	medium	Clan wars cape; pvpchamp stem
+obj	21403	pvpchamp_teamcape_1_short2	minigames/game_clanwars	clanwars.obj	medium	Clan wars cape; pvpchamp stem
+obj	21404	pvpchamp_teamcape_1_split	minigames/game_clanwars	clanwars.obj	medium	Clan wars cape; pvpchamp stem
+obj	21411	pvpchamp_teamcape_1_vizier	minigames/game_clanwars	clanwars.obj	medium	Clan wars cape; pvpchamp stem
+obj	21409	pvpchamp_teamcape_1_waxed	minigames/game_clanwars	clanwars.obj	medium	Clan wars cape; pvpchamp stem
+obj	21426	pvpchamp_teamcape_2_dali	minigames/game_clanwars	clanwars.obj	medium	Clan wars cape; pvpchamp stem
+obj	21413	pvpchamp_teamcape_2_goaty	minigames/game_clanwars	clanwars.obj	medium	Clan wars cape; pvpchamp stem
+obj	21421	pvpchamp_teamcape_2_handlebar	minigames/game_clanwars	clanwars.obj	medium	Clan wars cape; pvpchamp stem
+obj	21414	pvpchamp_teamcape_2_long	minigames/game_clanwars	clanwars.obj	medium	Clan wars cape; pvpchamp stem
+obj	21415	pvpchamp_teamcape_2_medium	minigames/game_clanwars	clanwars.obj	medium	Clan wars cape; pvpchamp stem
+obj	21416	pvpchamp_teamcape_2_moustache	minigames/game_clanwars	clanwars.obj	medium	Clan wars cape; pvpchamp stem
+obj	21424	pvpchamp_teamcape_2_moustache4	minigames/game_clanwars	clanwars.obj	medium	Clan wars cape; pvpchamp stem
+obj	21422	pvpchamp_teamcape_2_mutton	minigames/game_clanwars	clanwars.obj	medium	Clan wars cape; pvpchamp stem
+obj	21423	pvpchamp_teamcape_2_muttonfull	minigames/game_clanwars	clanwars.obj	medium	Clan wars cape; pvpchamp stem
+obj	21417	pvpchamp_teamcape_2_none	minigames/game_clanwars	clanwars.obj	medium	Clan wars cape; pvpchamp stem
+obj	21418	pvpchamp_teamcape_2_short	minigames/game_clanwars	clanwars.obj	medium	Clan wars cape; pvpchamp stem
+obj	21419	pvpchamp_teamcape_2_short2	minigames/game_clanwars	clanwars.obj	medium	Clan wars cape; pvpchamp stem
+obj	21420	pvpchamp_teamcape_2_split	minigames/game_clanwars	clanwars.obj	medium	Clan wars cape; pvpchamp stem
+varp	2074	varp_total_hydraboss_kills	interface_hiscores	hiscores.varp	medium	hiscores boss dbrow
+obj	21427	pvpchamp_teamcape_2_vizier	minigames/game_clanwars	clanwars.obj	medium	Clan wars cape; pvpchamp stem
+obj	21425	pvpchamp_teamcape_2_waxed	minigames/game_clanwars	clanwars.obj	medium	Clan wars cape; pvpchamp stem
+obj	34643	pvptut_combo_eating_supply_crate	minigames/minigame_pvptutorial	pvptutorial.obj	medium	pvptut stem; tutorial minigame
+obj	34641	pvptut_fabric	minigames/minigame_pvptutorial	pvptutorial.obj	medium	pvptut stem; tutorial minigame
+obj	34644	pvptut_reward_voucher	minigames/minigame_pvptutorial	pvptutorial.obj	medium	pvptut stem; tutorial minigame
+obj	20710	pyromancer_boots	minigames/minigame_wintertodt	wintertodt.obj	high	wintertodt scripts; warm items
+obj	20706	pyromancer_bottom	minigames/minigame_wintertodt	wintertodt.obj	high	wintertodt scripts; warm items
+obj	20712	pyromancer_gloves	minigames/minigame_wintertodt	wintertodt.obj	high	wintertodt scripts; warm items
+obj	20708	pyromancer_hood	minigames/minigame_wintertodt	wintertodt.obj	high	wintertodt scripts; warm items
+obj	20704	pyromancer_top	minigames/minigame_wintertodt	wintertodt.obj	high	wintertodt scripts; warm items
+obj	9628	qip_digsite_objects	quests/quest_itexam	quest_itexam.obj	high	itexam script
+obj	11661	qip_obs_lens_book	quests/quest_itgronigen	quest_itgronigen.obj	high	itgronigen script
+obj	11662	qip_obs_star_book	quests/quest_itgronigen	quest_itgronigen.obj	high	itgronigen script
+obj	11660	qip_obs_tele_book3	quests/quest_itgronigen	quest_itgronigen.obj	high	itgronigen script
 obj	11164	qip_soa_arravshield_complete	stay	-	high	unnamed Null; no refs
-obj	11169	qip_soa_newspaper1	areas/varrock	configs/varrock.obj	medium	newspaper pair; varrock script
-obj	11171	qip_soa_newspaper2	areas/varrock	configs/varrock.obj	medium	varrock script
-obj	10485	qip_watchtower_scroll	quests/quest_itwatchtower	configs/quest_itwatchtower.obj	medium	qip_watchtower stem; read-scroll seqs
+obj	11169	qip_soa_newspaper1	areas/varrock	varrock.obj	medium	newspaper pair; varrock script
+obj	11171	qip_soa_newspaper2	areas/varrock	varrock.obj	medium	varrock script
+obj	10485	qip_watchtower_scroll	quests/quest_itwatchtower	quest_itwatchtower.obj	medium	qip_watchtower stem; read-scroll seqs
 obj	30394	queenly_echoing_orb	stay	-	high	leagues echo dbrow only
-obj	9077	quest_lunar_magic_bar	quests/quest_lunardiplomacy	configs/lunardiplomacy.obj	medium	quest_lunar_magic stem
-obj	9076	quest_lunar_magic_ore	quests/quest_lunardiplomacy	configs/lunardiplomacy.obj	medium	quest_lunar_magic stem
-obj	5092	quest_start_icon_dummy	tutorial	configs/tutorial.obj	medium	tutorial script
-obj	28962	quetzalpet	skill_hunter	configs/hunter.obj	medium	hunter script; quetzal
+obj	9077	quest_lunar_magic_bar	quests/quest_lunardiplomacy	lunardiplomacy.obj	medium	quest_lunar_magic stem
+obj	9076	quest_lunar_magic_ore	quests/quest_lunardiplomacy	lunardiplomacy.obj	medium	quest_lunar_magic stem
+obj	5092	quest_start_icon_dummy	tutorial	tutorial.obj	medium	tutorial script
+obj	28962	quetzalpet	skill_hunter	hunter.obj	medium	hunter script; quetzal
 obj	22803	rada_blessing_dummy	stay	-	high	enum only; no home
-obj	19687	raedwald_helm	minigames/minigame_wintertodt	configs/wintertodt.obj	high	wintertodt script
-obj	34966	rag3_bone_angry_giant_rat	quests/quest_ragandboneman	configs/ragandboneman.obj	medium	rag3 stem; bone family
-obj	34968	rag3_bone_ankou	quests/quest_ragandboneman	configs/ragandboneman.obj	medium	rag3 stem; bone family
-obj	34970	rag3_bone_armoured_zombie	quests/quest_ragandboneman	configs/ragandboneman.obj	medium	rag3 stem; bone family
-obj	34972	rag3_bone_aviansie	quests/quest_ragandboneman	configs/ragandboneman.obj	medium	rag3 stem; bone family
-obj	34974	rag3_bone_blue_dragon	quests/quest_ragandboneman	configs/ragandboneman.obj	medium	rag3 stem; bone family
-obj	34976	rag3_bone_boar	quests/quest_ragandboneman	configs/ragandboneman.obj	medium	rag3 stem; bone family
-obj	34978	rag3_bone_catablepon	quests/quest_ragandboneman	configs/ragandboneman.obj	medium	rag3 stem; bone family
-obj	34980	rag3_bone_cave_horror	quests/quest_ragandboneman	configs/ragandboneman.obj	medium	rag3 stem; bone family
-obj	34982	rag3_bone_chicken	quests/quest_ragandboneman	configs/ragandboneman.obj	medium	rag3 stem; bone family
-obj	34984	rag3_bone_colonel_radick	quests/quest_ragandboneman	configs/ragandboneman.obj	medium	rag3 stem; bone family
-obj	34986	rag3_bone_cow	quests/quest_ragandboneman	configs/ragandboneman.obj	medium	rag3 stem; bone family
-obj	34988	rag3_bone_crawling_hand	quests/quest_ragandboneman	configs/ragandboneman.obj	medium	rag3 stem; bone family
-obj	34990	rag3_bone_crocodile	quests/quest_ragandboneman	configs/ragandboneman.obj	medium	rag3 stem; bone family
-obj	34992	rag3_bone_cyclops	quests/quest_ragandboneman	configs/ragandboneman.obj	medium	rag3 stem; bone family
-obj	34994	rag3_bone_druid	quests/quest_ragandboneman	configs/ragandboneman.obj	medium	rag3 stem; bone family
-obj	34996	rag3_bone_fox	quests/quest_ragandboneman	configs/ragandboneman.obj	medium	rag3 stem; bone family
-obj	34998	rag3_bone_frogeel	quests/quest_ragandboneman	configs/ragandboneman.obj	medium	rag3 stem; bone family
-obj	35000	rag3_bone_gnome_child	quests/quest_ragandboneman	configs/ragandboneman.obj	medium	rag3 stem; bone family
-obj	35002	rag3_bone_goat	quests/quest_ragandboneman	configs/ragandboneman.obj	medium	rag3 stem; bone family
-obj	35004	rag3_bone_hill_giant	quests/quest_ragandboneman	configs/ragandboneman.obj	medium	rag3 stem; bone family
-obj	35006	rag3_bone_infernal_mage	quests/quest_ragandboneman	configs/ragandboneman.obj	medium	rag3 stem; bone family
-obj	35008	rag3_bone_lizardman	quests/quest_ragandboneman	configs/ragandboneman.obj	medium	rag3 stem; bone family
-obj	35010	rag3_bone_lynx	quests/quest_ragandboneman	configs/ragandboneman.obj	medium	rag3 stem; bone family
-obj	35012	rag3_bone_minotaur	quests/quest_ragandboneman	configs/ragandboneman.obj	medium	rag3 stem; bone family
-varp	702	varp_templetrek_temp_var	minigames/minigame_templetrek	configs/templetrek.varp	medium	templetrek varbits
-obj	35014	rag3_bone_ork	quests/quest_ragandboneman	configs/ragandboneman.obj	medium	rag3 stem; bone family
-obj	35016	rag3_bone_sorebones	quests/quest_ragandboneman	configs/ragandboneman.obj	medium	rag3 stem; bone family
-obj	35018	rag3_bone_tortoise	quests/quest_ragandboneman	configs/ragandboneman.obj	medium	rag3 stem; bone family
-obj	35020	rag3_bone_turoth	quests/quest_ragandboneman	configs/ragandboneman.obj	medium	rag3 stem; bone family
-obj	35022	rag3_bone_ugthanki	quests/quest_ragandboneman	configs/ragandboneman.obj	medium	rag3 stem; bone family
-obj	35024	rag3_bone_wallasalki	quests/quest_ragandboneman	configs/ragandboneman.obj	medium	rag3 stem; bone family
-obj	34846	rag3_bonepot_angry_giant_rat	quests/quest_ragandboneman	configs/ragandboneman.obj	medium	rag3 stem; bone family
-obj	34848	rag3_bonepot_ankou	quests/quest_ragandboneman	configs/ragandboneman.obj	medium	rag3 stem; bone family
-obj	34850	rag3_bonepot_armoured_zombie	quests/quest_ragandboneman	configs/ragandboneman.obj	medium	rag3 stem; bone family
-obj	34852	rag3_bonepot_aviansie	quests/quest_ragandboneman	configs/ragandboneman.obj	medium	rag3 stem; bone family
-obj	34854	rag3_bonepot_blue_dragon	quests/quest_ragandboneman	configs/ragandboneman.obj	medium	rag3 stem; bone family
-obj	34856	rag3_bonepot_boar	quests/quest_ragandboneman	configs/ragandboneman.obj	medium	rag3 stem; bone family
-obj	34858	rag3_bonepot_catablepon	quests/quest_ragandboneman	configs/ragandboneman.obj	medium	rag3 stem; bone family
-obj	34860	rag3_bonepot_cave_horror	quests/quest_ragandboneman	configs/ragandboneman.obj	medium	rag3 stem; bone family
-obj	34862	rag3_bonepot_chicken	quests/quest_ragandboneman	configs/ragandboneman.obj	medium	rag3 stem; bone family
-obj	34864	rag3_bonepot_colonel_radick	quests/quest_ragandboneman	configs/ragandboneman.obj	medium	rag3 stem; bone family
-obj	34866	rag3_bonepot_cow	quests/quest_ragandboneman	configs/ragandboneman.obj	medium	rag3 stem; bone family
-obj	34868	rag3_bonepot_crawling_hand	quests/quest_ragandboneman	configs/ragandboneman.obj	medium	rag3 stem; bone family
-obj	34870	rag3_bonepot_crocodile	quests/quest_ragandboneman	configs/ragandboneman.obj	medium	rag3 stem; bone family
-obj	34872	rag3_bonepot_cyclops	quests/quest_ragandboneman	configs/ragandboneman.obj	medium	rag3 stem; bone family
-obj	34874	rag3_bonepot_druid	quests/quest_ragandboneman	configs/ragandboneman.obj	medium	rag3 stem; bone family
+obj	19687	raedwald_helm	minigames/minigame_wintertodt	wintertodt.obj	high	wintertodt script
+obj	34966	rag3_bone_angry_giant_rat	quests/quest_ragandboneman	ragandboneman.obj	medium	rag3 stem; bone family
+obj	34968	rag3_bone_ankou	quests/quest_ragandboneman	ragandboneman.obj	medium	rag3 stem; bone family
+obj	34970	rag3_bone_armoured_zombie	quests/quest_ragandboneman	ragandboneman.obj	medium	rag3 stem; bone family
+obj	34972	rag3_bone_aviansie	quests/quest_ragandboneman	ragandboneman.obj	medium	rag3 stem; bone family
+obj	34974	rag3_bone_blue_dragon	quests/quest_ragandboneman	ragandboneman.obj	medium	rag3 stem; bone family
+obj	34976	rag3_bone_boar	quests/quest_ragandboneman	ragandboneman.obj	medium	rag3 stem; bone family
+obj	34978	rag3_bone_catablepon	quests/quest_ragandboneman	ragandboneman.obj	medium	rag3 stem; bone family
+obj	34980	rag3_bone_cave_horror	quests/quest_ragandboneman	ragandboneman.obj	medium	rag3 stem; bone family
+obj	34982	rag3_bone_chicken	quests/quest_ragandboneman	ragandboneman.obj	medium	rag3 stem; bone family
+obj	34984	rag3_bone_colonel_radick	quests/quest_ragandboneman	ragandboneman.obj	medium	rag3 stem; bone family
+obj	34986	rag3_bone_cow	quests/quest_ragandboneman	ragandboneman.obj	medium	rag3 stem; bone family
+obj	34988	rag3_bone_crawling_hand	quests/quest_ragandboneman	ragandboneman.obj	medium	rag3 stem; bone family
+obj	34990	rag3_bone_crocodile	quests/quest_ragandboneman	ragandboneman.obj	medium	rag3 stem; bone family
+obj	34992	rag3_bone_cyclops	quests/quest_ragandboneman	ragandboneman.obj	medium	rag3 stem; bone family
+obj	34994	rag3_bone_druid	quests/quest_ragandboneman	ragandboneman.obj	medium	rag3 stem; bone family
+obj	34996	rag3_bone_fox	quests/quest_ragandboneman	ragandboneman.obj	medium	rag3 stem; bone family
+obj	34998	rag3_bone_frogeel	quests/quest_ragandboneman	ragandboneman.obj	medium	rag3 stem; bone family
+obj	35000	rag3_bone_gnome_child	quests/quest_ragandboneman	ragandboneman.obj	medium	rag3 stem; bone family
+obj	35002	rag3_bone_goat	quests/quest_ragandboneman	ragandboneman.obj	medium	rag3 stem; bone family
+obj	35004	rag3_bone_hill_giant	quests/quest_ragandboneman	ragandboneman.obj	medium	rag3 stem; bone family
+obj	35006	rag3_bone_infernal_mage	quests/quest_ragandboneman	ragandboneman.obj	medium	rag3 stem; bone family
+obj	35008	rag3_bone_lizardman	quests/quest_ragandboneman	ragandboneman.obj	medium	rag3 stem; bone family
+obj	35010	rag3_bone_lynx	quests/quest_ragandboneman	ragandboneman.obj	medium	rag3 stem; bone family
+obj	35012	rag3_bone_minotaur	quests/quest_ragandboneman	ragandboneman.obj	medium	rag3 stem; bone family
+varp	702	varp_templetrek_temp_var	minigames/minigame_templetrek	templetrek.varp	medium	templetrek varbits
+obj	35014	rag3_bone_ork	quests/quest_ragandboneman	ragandboneman.obj	medium	rag3 stem; bone family
+obj	35016	rag3_bone_sorebones	quests/quest_ragandboneman	ragandboneman.obj	medium	rag3 stem; bone family
+obj	35018	rag3_bone_tortoise	quests/quest_ragandboneman	ragandboneman.obj	medium	rag3 stem; bone family
+obj	35020	rag3_bone_turoth	quests/quest_ragandboneman	ragandboneman.obj	medium	rag3 stem; bone family
+obj	35022	rag3_bone_ugthanki	quests/quest_ragandboneman	ragandboneman.obj	medium	rag3 stem; bone family
+obj	35024	rag3_bone_wallasalki	quests/quest_ragandboneman	ragandboneman.obj	medium	rag3 stem; bone family
+obj	34846	rag3_bonepot_angry_giant_rat	quests/quest_ragandboneman	ragandboneman.obj	medium	rag3 stem; bone family
+obj	34848	rag3_bonepot_ankou	quests/quest_ragandboneman	ragandboneman.obj	medium	rag3 stem; bone family
+obj	34850	rag3_bonepot_armoured_zombie	quests/quest_ragandboneman	ragandboneman.obj	medium	rag3 stem; bone family
+obj	34852	rag3_bonepot_aviansie	quests/quest_ragandboneman	ragandboneman.obj	medium	rag3 stem; bone family
+obj	34854	rag3_bonepot_blue_dragon	quests/quest_ragandboneman	ragandboneman.obj	medium	rag3 stem; bone family
+obj	34856	rag3_bonepot_boar	quests/quest_ragandboneman	ragandboneman.obj	medium	rag3 stem; bone family
+obj	34858	rag3_bonepot_catablepon	quests/quest_ragandboneman	ragandboneman.obj	medium	rag3 stem; bone family
+obj	34860	rag3_bonepot_cave_horror	quests/quest_ragandboneman	ragandboneman.obj	medium	rag3 stem; bone family
+obj	34862	rag3_bonepot_chicken	quests/quest_ragandboneman	ragandboneman.obj	medium	rag3 stem; bone family
+obj	34864	rag3_bonepot_colonel_radick	quests/quest_ragandboneman	ragandboneman.obj	medium	rag3 stem; bone family
+obj	34866	rag3_bonepot_cow	quests/quest_ragandboneman	ragandboneman.obj	medium	rag3 stem; bone family
+obj	34868	rag3_bonepot_crawling_hand	quests/quest_ragandboneman	ragandboneman.obj	medium	rag3 stem; bone family
+obj	34870	rag3_bonepot_crocodile	quests/quest_ragandboneman	ragandboneman.obj	medium	rag3 stem; bone family
+obj	34872	rag3_bonepot_cyclops	quests/quest_ragandboneman	ragandboneman.obj	medium	rag3 stem; bone family
+obj	34874	rag3_bonepot_druid	quests/quest_ragandboneman	ragandboneman.obj	medium	rag3 stem; bone family

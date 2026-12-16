@@ -157,7 +157,7 @@ obj	31512	placeholder_coral_elkhorn_frag	stay	-	high	placeholder obj; no authore
 obj	31486	placeholder_coral_pillar	stay	-	high	placeholder obj; no authored data
 obj	31514	placeholder_coral_pillar_frag	stay	-	high	placeholder obj; no authored data
 obj	31489	placeholder_coral_umbral	stay	-	high	placeholder obj; no authored data
-obj	7443	hundred_skewer	skill_combat	configs/combat.obj	medium	weapon; attack level requirement
+obj	7443	hundred_skewer	skill_combat	combat.obj	medium	weapon; attack level requirement
 obj	31516	placeholder_coral_umbral_frag	stay	-	high	placeholder obj; no authored data
 obj	15301	placeholder_corepet	stay	-	high	placeholder obj; no authored data
 obj	34450	placeholder_corgi_tan_object	stay	-	high	placeholder obj; no authored data
@@ -175,7 +175,7 @@ obj	31546	placeholder_cotton_seed	stay	-	high	placeholder obj; no authored data
 obj	31471	placeholder_cotton_yarn	stay	-	high	placeholder obj; no authored data
 obj	18166	placeholder_cow_gloves	stay	-	high	placeholder obj; no authored data
 obj	16274	placeholder_cow_hide	stay	-	high	placeholder obj; no authored data
-npc	986	horror_dagganoth_earth	quests/quest_horror	configs/quest_horror.npc	high	stem horror; lostcity quest_horror
+npc	986	horror_dagganoth_earth	quests/quest_horror	quest_horror.npc	high	stem horror; lostcity quest_horror
 obj	18165	placeholder_cow_legs	stay	-	high	placeholder obj; no authored data
 obj	18163	placeholder_cow_mask	stay	-	high	placeholder obj; no authored data
 obj	18167	placeholder_cow_shoes	stay	-	high	placeholder obj; no authored data
@@ -193,7 +193,7 @@ obj	22393	placeholder_cox_challenge_cape_t3	stay	-	high	placeholder obj; no auth
 obj	22395	placeholder_cox_challenge_cape_t4	stay	-	high	placeholder obj; no authored data
 obj	22397	placeholder_cox_challenge_cape_t5	stay	-	high	placeholder obj; no authored data
 obj	17399	placeholder_crab_claw_broken	stay	-	high	placeholder obj; no authored data
-loc	8113	papaya_tree_fruit_2	skill_farming	configs/farming.loc	high	papaya tree farming patch
+loc	8113	papaya_tree_fruit_2	skill_farming	farming.loc	high	papaya tree farming patch
 obj	31709	placeholder_crab_paste	stay	-	high	placeholder obj; no authored data
 obj	17400	placeholder_crab_shell_broken	stay	-	high	placeholder obj; no authored data
 obj	34590	placeholder_crab_shell_container	stay	-	high	placeholder obj; no authored data
@@ -211,7 +211,7 @@ obj	33024	placeholder_crystal_chestplate_deadman	stay	-	high	placeholder obj; no
 obj	27698	placeholder_crystal_chestplate_hefin	stay	-	high	placeholder obj; no authored data
 obj	23978	placeholder_crystal_chestplate_inactive	stay	-	high	placeholder obj; no authored data
 obj	27772	placeholder_crystal_chestplate_inactive_amlodd	stay	-	high	placeholder obj; no authored data
-obj	32695	cargo_crate_coal_port_tyras	sailing	configs/cargo_crates_bas.obj	high	cargo crate; sailing courier task
+obj	32695	cargo_crate_coal_port_tyras	sailing	cargo_crates_bas.obj	high	cargo crate; sailing courier task
 obj	27748	placeholder_crystal_chestplate_inactive_cadarn	stay	-	high	placeholder obj; no authored data
 obj	27760	placeholder_crystal_chestplate_inactive_crwys	stay	-	high	placeholder obj; no authored data
 obj	33026	placeholder_crystal_chestplate_inactive_deadman	stay	-	high	placeholder obj; no authored data
@@ -229,7 +229,7 @@ obj	23918	placeholder_crystal_crown_cadarn	stay	-	high	placeholder obj; no autho
 obj	23920	placeholder_crystal_crown_crwys	stay	-	high	placeholder obj; no authored data
 obj	23924	placeholder_crystal_crown_hefin	stay	-	high	placeholder obj; no authored data
 obj	23914	placeholder_crystal_crown_iorwerth	stay	-	high	placeholder obj; no authored data
-loc	39755	herb_tarromin_3	skill_farming	configs/farming.loc	high	herb farming patch loc
+loc	39755	herb_tarromin_3	skill_farming	farming.loc	high	herb farming patch loc
 obj	23912	placeholder_crystal_crown_ithell	stay	-	high	placeholder obj; no authored data
 obj	23922	placeholder_crystal_crown_meilyr	stay	-	high	placeholder obj; no authored data
 obj	23916	placeholder_crystal_crown_trahaearn	stay	-	high	placeholder obj; no authored data
@@ -247,7 +247,7 @@ obj	27768	placeholder_crystal_helmet_inactive_crwys	stay	-	high	placeholder obj;
 obj	33034	placeholder_crystal_helmet_inactive_deadman	stay	-	high	placeholder obj; no authored data
 obj	27708	placeholder_crystal_helmet_inactive_hefin	stay	-	high	placeholder obj; no authored data
 obj	27732	placeholder_crystal_helmet_inactive_iorwerth	stay	-	high	placeholder obj; no authored data
-obj	2179	unfinished_chocolate_bomb1	skill_cooking	configs/gnome_cooking/gnome_products.obj	high	unfinished gnome bowl; lostcity gnomebowls
+obj	2179	unfinished_chocolate_bomb1	skill_cooking	gnome_cooking/gnome_products.obj	high	unfinished gnome bowl; lostcity gnomebowls
 obj	27720	placeholder_crystal_helmet_inactive_ithell	stay	-	high	placeholder obj; no authored data
 obj	27744	placeholder_crystal_helmet_inactive_trahaearn	stay	-	high	placeholder obj; no authored data
 obj	27730	placeholder_crystal_helmet_iorwerth	stay	-	high	placeholder obj; no authored data

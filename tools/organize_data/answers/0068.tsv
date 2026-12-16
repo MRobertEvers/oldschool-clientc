@@ -51,7 +51,7 @@ obj	12948	cert_plantpot_orange_sapling	stay	-	high	noted copy of unfiled base; n
 obj	12952	cert_plantpot_palm_sapling	stay	-	high	noted copy of unfiled base; no home
 obj	12951	cert_plantpot_papaya_sapling	stay	-	high	noted copy of unfiled base; no home
 obj	12950	cert_plantpot_pineapple_sapling	stay	-	high	noted copy of unfiled base; no home
-obj	22860	cert_plantpot_redwood_tree_sapling	skill_farming	configs/farming.loc	high	farming patch loc; name family
+obj	22860	cert_plantpot_redwood_tree_sapling	skill_farming	farming.loc	high	farming patch loc; name family
 obj	31509	cert_plantpot_rosewood_sapling	stay	-	high	noted copy of unfiled base; no home
 obj	5357	cert_plantpot_supercompost	stay	-	high	noted copy of unfiled base; no home
 obj	21478	cert_plantpot_teak_sapling	stay	-	high	noted copy of unfiled base; no home
@@ -156,7 +156,7 @@ obj	8641	cert_poh_flatpack_globe6	stay	-	high	noted copy of unfiled base; no hom
 obj	8643	cert_poh_flatpack_globe7	stay	-	high	noted copy of unfiled base; no home
 obj	8529	cert_poh_flatpack_kitchentable1	stay	-	high	noted copy of unfiled base; no home
 obj	8531	cert_poh_flatpack_kitchentable2	stay	-	high	noted copy of unfiled base; no home
-loc	29593	herb_kwuarm_diseased_2	skill_farming	configs/farming.loc	high	farming patch loc; name family
+loc	29593	herb_kwuarm_diseased_2	skill_farming	farming.loc	high	farming patch loc; name family
 obj	8533	cert_poh_flatpack_kitchentable3	stay	-	high	noted copy of unfiled base; no home
 obj	8535	cert_poh_flatpack_lecturn1	stay	-	high	noted copy of unfiled base; no home
 obj	8537	cert_poh_flatpack_lecturn2	stay	-	high	noted copy of unfiled base; no home
@@ -171,7 +171,7 @@ obj	9879	cert_poh_flatpack_magic_wardrobe3	stay	-	high	noted copy of unfiled bas
 obj	9880	cert_poh_flatpack_magic_wardrobe4	stay	-	high	noted copy of unfiled base; no home
 obj	9881	cert_poh_flatpack_magic_wardrobe5	stay	-	high	noted copy of unfiled base; no home
 obj	9882	cert_poh_flatpack_magic_wardrobe6	stay	-	high	noted copy of unfiled base; no home
-loc	58788	rosewood_tree_2_diseased	skill_farming	configs/farming.loc	high	farming patch loc; name family
+loc	58788	rosewood_tree_2_diseased	skill_farming	farming.loc	high	farming patch loc; name family
 obj	9883	cert_poh_flatpack_magic_wardrobe7	stay	-	high	noted copy of unfiled base; no home
 obj	8645	cert_poh_flatpack_telescope1	stay	-	high	noted copy of unfiled base; no home
 obj	8647	cert_poh_flatpack_telescope2	stay	-	high	noted copy of unfiled base; no home
@@ -186,7 +186,7 @@ obj	8611	cert_poh_flatpack_wardrobe1	stay	-	high	noted copy of unfiled base; no 
 obj	8613	cert_poh_flatpack_wardrobe2	stay	-	high	noted copy of unfiled base; no home
 obj	8615	cert_poh_flatpack_wardrobe3	stay	-	high	noted copy of unfiled base; no home
 obj	8617	cert_poh_flatpack_wardrobe4	stay	-	high	noted copy of unfiled base; no home
-loc	8296	yanillian_hops_1_watered	skill_farming	configs/farming.loc	high	farming patch loc; name family
+loc	8296	yanillian_hops_1_watered	skill_farming	farming.loc	high	farming patch loc; name family
 obj	8619	cert_poh_flatpack_wardrobe5	stay	-	high	noted copy of unfiled base; no home
 obj	8621	cert_poh_flatpack_wardrobe6	stay	-	high	noted copy of unfiled base; no home
 obj	8623	cert_poh_flatpack_wardrobe7	stay	-	high	noted copy of unfiled base; no home
@@ -201,7 +201,7 @@ obj	8689	cert_poh_helmet_dragon	stay	-	high	noted copy of unfiled base; no home
 obj	8471	cert_poh_helmet_dragon_rune	stay	-	high	noted copy of unfiled base; no home
 obj	8691	cert_poh_helmet_fairy	stay	-	high	noted copy of unfiled base; no home
 obj	8693	cert_poh_helmet_guthix	stay	-	high	noted copy of unfiled base; no home
-npc	11749	toa_warden_tumeken_phase1	minigames/minigame_toa	configs/toa.npc	high	stem toa_; script toa
+npc	11749	toa_warden_tumeken_phase1	minigames/minigame_toa	toa.npc	high	stem toa_; script toa
 obj	8695	cert_poh_helmet_ham	stay	-	high	noted copy of unfiled base; no home
 obj	8697	cert_poh_helmet_horse	stay	-	high	noted copy of unfiled base; no home
 obj	8699	cert_poh_helmet_jogre	stay	-	high	noted copy of unfiled base; no home
@@ -216,7 +216,7 @@ obj	8707	cert_poh_helmet_saradomin	stay	-	high	noted copy of unfiled base; no ho
 obj	8489	cert_poh_helmet_saradomin_rune	stay	-	high	noted copy of unfiled base; no home
 obj	8709	cert_poh_helmet_skull	stay	-	high	noted copy of unfiled base; no home
 obj	8491	cert_poh_helmet_skull_rune	stay	-	high	noted copy of unfiled base; no home
-npc	12831	colosseum_colossi_gib	minigames/minigame_colosseum	configs/colosseum.npc	high	stem colosseum; script colosseum
+npc	12831	colosseum_colossi_gib	minigames/minigame_colosseum	colosseum.npc	high	stem colosseum; script colosseum
 obj	8711	cert_poh_helmet_varrock	stay	-	high	noted copy of unfiled base; no home
 obj	8493	cert_poh_helmet_varrock_rune	stay	-	high	noted copy of unfiled base; no home
 obj	8713	cert_poh_helmet_zamorak	stay	-	high	noted copy of unfiled base; no home
@@ -231,7 +231,7 @@ obj	8460	cert_poh_sapling_flowera2	stay	-	high	noted copy of unfiled base; no ho
 obj	8462	cert_poh_sapling_flowera3	stay	-	high	noted copy of unfiled base; no home
 obj	8452	cert_poh_sapling_flowerb1	stay	-	high	noted copy of unfiled base; no home
 obj	8454	cert_poh_sapling_flowerb2	stay	-	high	noted copy of unfiled base; no home
-obj	32604	cargo_crate_mahogany_logs_neitiznot	sailing	configs/cargo_crates_bas.obj	medium	sailing cargo crate family
+obj	32604	cargo_crate_mahogany_logs_neitiznot	sailing	cargo_crates_bas.obj	medium	sailing cargo crate family
 obj	8456	cert_poh_sapling_flowerb3	stay	-	high	noted copy of unfiled base; no home
 obj	8438	cert_poh_sapling_hedge1	stay	-	high	noted copy of unfiled base; no home
 obj	8440	cert_poh_sapling_hedge2	stay	-	high	noted copy of unfiled base; no home

@@ -21,7 +21,7 @@
 -- -> app_send_if_button -> IF_BUTTONX, the dispatcher a real click reaches.
 -- The server answers with `[if_button,prayerbook:prayerN]` ->
 -- `~prayerbook_button` -> `[proc,prayer_toggle]`
--- (OSRS-Content/osrs-content/server/scripts/osrs243/skill_prayer/scripts/
+-- (OSRS-Content/osrs-content/scripts/skill_prayer/osrs243/
 -- prayer.rs2:365-532).  There is no C prayer mask: the varbits ARE the state
 -- (`~prayer_set`, prayer.rs2), all on `varp_prayer0` (transmit=yes), so the
 -- verb settles on the varbit as the server sent it (QD._var_server_varbit).
@@ -70,7 +70,7 @@
 
 -- {name, button, varbit, headicon or nil} in button order, prayer.rs2:467-532
 -- (button) and configs/osrs243/all.varbit (varbit, basevar=varp_prayer0).  The
--- headicon column is skill_prayer/configs/prayers.constant:11-16.
+-- headicon column is skill_prayer/osrs243/prayers.constant:11-16.
 QD.prayer.TABLE = {
     { "thickskin",           "prayerbook:prayer1",  "varbit_prayer_thickskin" },
     { "burstofstrength",     "prayerbook:prayer2",  "varbit_prayer_burstofstrength" },
@@ -105,8 +105,8 @@ QD.prayer.TABLE = {
 
 -- THE EXCLUSION GROUPS (raid seam31 play_library_faults).  "Two prayers that
 -- share a group cannot be up together: switching one on switches the other
--- off" (skill_prayer/configs/prayers.constant:69-70); each prayer's groups are
--- its `data=group` lines in skill_prayer/configs/prayers.dbrow, copied here
+-- off" (skill_prayer/osrs243/prayers.constant:69-70); each prayer's groups are
+-- its `data=group` lines in skill_prayer/osrs243/prayers.dbrow, copied here
 -- in the same order, and the server applies them in `[proc,prayer_toggle]` ->
 -- `~prayer_deactivate_conflicting` (prayer.rs2:309-318) BEFORE it lights the
 -- new one.  A press is a toggle, so a caller lighting X must never also send
@@ -289,7 +289,7 @@ end
 -- Sotetseg ball calls `~prayer_block_protection` (tob_sotetseg.rs2), which
 -- puts all three protections out and makes `[proc,prayer_can_use]` REFUSE
 -- every protection press while `%varp_torirs_prayer_protect_blocked > map_clock`
--- (skill_prayer/scripts/prayer.rs2:108, 137-141).  A plan pressing into it is
+-- (skill_prayer/osrs243/prayer.rs2:108, 137-141).  A plan pressing into it is
 -- not losing the press: the server is saying no, in these words.  Reported as
 -- "the press path loses the prayer on consecutive ticks" because the reason
 -- was cut off at 160 characters right where it sat ("the server said 'You ").
@@ -497,7 +497,7 @@ end
 -- in, in order, before the next tick.  Two protection prayers pressed in one
 -- tick: the LATER press wins -- `[proc,prayer_toggle]` lights a prayer with
 -- `~prayer_deactivate_conflicting($prayer, $data)` first
--- (skill_prayer/scripts/prayer.rs2), and the three protections share
+-- (skill_prayer/osrs243/prayer.rs2), and the three protections share
 -- `data=group,^prayer_group_overhead` (configs/prayers.dbrow).  switch answers
 -- the earlier one as "displaced by" the later.
 --

@@ -34,7 +34,7 @@
 -- The part tables are generated from the osrs243 world's dbrow records (sailing_boat_skiff's
 -- keel/hull/sail/steering options and its seven hotspot rows; schematic-gated
 -- parts left out) -- cache data, not hand numbers. `xp` is the whole
--- Construction xp a self-build grants: sailing/scripts/boat_build_xp.rs2's
+-- Construction xp a self-build grants: sailing/osrs243/boat_build_xp.rs2's
 -- ~sailing_build_xp (tenths) / 10.
 --
 -- Two bring-alongs inside run, both said in the ledger: materials (::give,
@@ -390,7 +390,7 @@ return {
         t.ticks(1)
         t.exec("task.take", t.sail.cargo_take, COURIER.take_ledger, 3)
         -- A crate is carried in both arms: the cache's crate-carry walk set
-        -- (sailing/configs/cargo_crates_bas.obj), back to the bare-handed set
+        -- (sailing/osrs243/cargo_crates_bas.obj), back to the bare-handed set
         -- once it is stowed.
         t.ticks(1)
         t.exec("task.carry_walk", t.sail.walk_set, { ready = "dttd_carrying_crate_ready",

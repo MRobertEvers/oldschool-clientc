@@ -25,9 +25,9 @@ for w in $WORLDS; do
     make -C src -j16 $O torirsserver-servcache-world WORLD=osrs1 WORLD_SERVCACHE_OUT=$C
   elif [ $w = osrs243 ]; then
     # FRESH=1: the osrs243 script build from nothing (else its incremental state is reused)
-    if [ -n "${FRESH:-}" ]; then rm -rf $TREE/server/scripts/build; fi
-    mkdir -p $TREE/server/scripts/build
-    $B/sscompile --sources $TREE/pack/osrs243/script.packsources --out $TREE/server/scripts/build --content-root $TREE
+    if [ -n "${FRESH:-}" ]; then rm -rf $TREE/build/scripts/osrs243; fi
+    mkdir -p $TREE/build/scripts/osrs243
+    $B/sscompile --sources $TREE/pack/osrs243/script.packsources --out $TREE/build/scripts/osrs243 --content-root $TREE
     mkdir -p $C
     $B/torirspack build $TREE/pack/osrs243/pack_revconfig_osrs243.ini --exact --client-out $C/client --server-out $C/server --state $C/pack.state
     $B/torirspack stamp-check $C/client $C/server

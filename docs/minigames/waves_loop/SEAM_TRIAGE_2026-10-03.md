@@ -26,7 +26,7 @@ Facts the fixer starts from (measured by the orchestrator on 2026-10-03):
   (`tools/wiki_droptable.py` is also both-changed and is not part of this seam.)
 - In OSRS-Content the raid branch's base is `315ffdff00`; outside the three raids'
   own directories it changed the consumption scripts (the eat-delay port, raid
-  content commit `7936c59bf9`), `player/death.rs2`, `general/scripts/food.rs2`,
+  content commit `7936c59bf9`), `player/death.rs2`, `general/osrs243/food.rs2`,
   `pack/varp.alloc` and a few others. None of that is this seam: it is behaviour,
   it belongs to seam pass 2's engine findings, and it must not be copied here.
 
@@ -61,7 +61,7 @@ Files: `script/plugins/plugin_api.meta.lua`, `script/plugins/quest_driver.lua`,
 Summary. Bring the raid loop's seven driver rows onto the waves branch and prove them
 here: the tests-directory override (`TORIRS_QUEST_TESTS_DIR`, `TORIRS_QUEST_PUBLISH_DIR`
 in `tools/quest_gate/quest_list.py` and `run.py`, changing nothing when unset, with
-evidence under `selftest/minigames/`), `t.prayer.set / read / points`, `t.npc.state /
+evidence under `selftest/osrs243/minigames/`), `t.prayer.set / read / points`, `t.npc.state /
 await_anim`, `t.world.spotanims / projectiles / hazard_at`, the server tick and the
 per-tick server log with `t.ticklog.start / rows / gaps / mark / slot`,
 `t.player.step_tick`, and the fast attack press (`t.player.attack` and `t.player.cast`
@@ -90,7 +90,7 @@ offered). Method, in this order:
    recording half.
 5. Tools: `tools/raid_gate/run.py`, `gate.py`, `suite.py` and `README.md` are copied to
    `tools/waves_gate/` and then changed to read `test/waves/` and publish under
-   `selftest/minigames/<game>/<unit>/play/`; the four tools already copied there
+   `selftest/osrs243/minigames/<game>/<unit>/play/`; the four tools already copied there
    (`spec_check.py`, `waves_coverage.py`, `frame_count.py`, `vtt_to_md.py`) are changed
    to the waves layout (`docs/minigames/inferno|colosseum/encounters/<unit>.tsv`, test id
    `<game>_<unit>`, e.g. `inferno_nibblers`, `colosseum_sol_heredit`). A wave id must

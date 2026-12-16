@@ -1,7 +1,7 @@
 # The OSRS rev-230 server
 
 > **Layout note (2026-12-15).** Parts of this page predate the current content layout: every
-> record is now authored whole in one home under `server/scripts/<rev>/<area or feature>/configs/`,
+> record is now authored whole in one home under `scripts/<area or feature>/<rev>/`,
 > named by `pack/<world>/<type>.packsources` (docs/PACK_REVCONFIG.md, "The content layout as it is").
 > Where it names a `configs/<rev>/all.<type>` export, a `*.generated.<type>` layer or a tracked
 > `_unpack`, read the record in its home; a server-only param is a `server_param=` line.
@@ -166,7 +166,7 @@ its shape rather than its wire format (xrsps runs a bespoke WebSocket protocol �
 - **`game/equipment.ts`** — `deriveAdditionalEquipSlotsFromParams` reads the
   *cache* for the extra slots an item claims rather than hard-coding a
   two-handed list. This does the same, and since 2026-08-02 it does it in
-  **content**: `~wearpos_conflicts` (`player/scripts/equip.rs2`) over
+  **content**: `~wearpos_conflicts` (`player/osrs243/equip.rs2`) over
   `oc_wearpos` / `oc_wearpos2` / `oc_wearpos3`, which read the obj record's
   config opcodes 13/14/27. The C that used to do it (`equip_from_slot`) is gone
   with `TORIRSSERVER_FALLBACK_OPHELD` (§3.18). `wearpos_2`/`_3` are still read from C
@@ -445,14 +445,14 @@ appearance hiding rules come out right for free.
 The **wield requirement** was "the engine's to enforce and content's to
 describe" until 2026-08-02, and it is content's on both halves now.
 `ToriRSServer_EquipmentMayWear` and the `equip_level_message` hook are deleted;
-`~levelrequire_check` (`skill_combat/scripts/levelrequire.rs2`) decides and
+`~levelrequire_check` (`skill_combat/osrs243/levelrequire.rs2`) decides and
 speaks, from `[opheld2,_]`, and the hook table is now gone entirely (removed
 2026-08-03) — triggers are the only engine→content entry.
 
 What survives from that paragraph is the half that was already right: the words
 are content's. `[proc,equip_level_message]` takes the `stat` id rather than its
 name, and the 23 skill names it used to be handed were a C table in
-`torirs_server_equipment.c` — `general/configs/stat.enum` and `[proc,stat_name]` hold
+`torirs_server_equipment.c` — `general/osrs243/stat.enum` and `[proc,stat_name]` hold
 them now, so renaming or translating a skill is a content edit. The selftest
 still asserts the sentence off the wire ("the wield refusal is content's, words
 and all"), but it now measures something different: it used to prove the wording
@@ -524,7 +524,7 @@ where work goes whereas an absent one invites putting it wherever is nearest.
 ## 3.10 Content is RuneScript, not C
 
 Behaviour that a server operator would want to change lives in
-`OSRS-Content/osrs-content/server/scripts/`, compiled by `src/serverscript`'s `sscompile`
+`OSRS-Content/osrs-content/scripts/`, compiled by `src/serverscript`'s `sscompile`
 and executed by the ServerScript VM. See `docs/serverscript.md` for the
 toolchain and [`torirs_server_content.md`](torirs_server_content.md) for the tree.
 
@@ -986,7 +986,7 @@ where the drop tables already are, and a trigger that fires from nowhere is wors
 than one that does not fire.
 
 The first behaviour on top of it is the imp
-(`areas/area_lumbridge/scripts/imp.rs2`), which is the reference's: a 50 % roll on a
+(`areas/area_lumbridge/osrs243/imp.rs2`), which is the reference's: a 50 % roll on a
 50-200 tick timer teleports it up to twenty tiles away. Two new opcodes were
 needed and both are small:
 
@@ -1018,7 +1018,7 @@ protocol has no RUNCLIENTSCRIPT at all — the reference has nothing to port.
 `runclientscript_ss(clientscript, string, string)` is the third command in the
 `EXTRA_OPCODES` band (11002), and the clientscript id is an **argument**: it is a
 cache id, and content names it (`^clientscript_chatbox_multi_init` in
-`interface_chat/configs/chat.constant`, read out of the decompiled script 58).
+`interface_chat/osrs243/chat.constant`, read out of the decompiled script 58).
 
 **The answer is `last_slot`, not `last_com`.** Every row is a child of the same
 component, so the reference's `switch_component (last_com)` cannot work here; the
@@ -1126,7 +1126,7 @@ same relationship `::item` has to `::give`.
 
 `::runes [count]` and `::maxstats` are the two bulk shortcuts that saved typing
 `::give` twenty-two times or `::xp` twenty-four times, and both are content
-(`general/scripts/misc/cheat_runes.rs2`, `cheat_xp.rs2`) rather than engine
+(`general/osrs243/misc/cheat_runes.rs2`, `cheat_xp.rs2`) rather than engine
 branches, for the reason §4.1 gives: the cheat handler offers every line to a
 `[debugproc]` first.
 
@@ -1472,7 +1472,7 @@ aggressive for one phase used to stay aggressive for every life after it.
 Selftest: *death releases an npc's aggression*.
 
 What it leaves behind expires on `^lootdrop_duration`
-(`drop_tables/configs/lootdrop.constant`), which the engine now reads through
+(`drop_tables/osrs243/lootdrop.constant`), which the engine now reads through
 `ToriRSServer_Ids()` instead of keeping its own 200 in `TORIRSSERVER_LOOT_TICKS`.
 
 **Every tick count in that sentence is the npc's record, not a constant**
@@ -1656,12 +1656,12 @@ The loader order also moved out of `main()` into `torirs_server_boot.c`, because
 callers now need it and it is order-dependent in three places that all fail
 *silently* when reversed (see that file's header).
 
-Authored `.dbtable`/`.dbrow` under `server/scripts` load first
+Authored `.dbtable`/`.dbrow` under `scripts` load first
 (`ToriRSServer_DbLoad`). Cache kinds 38/39 then fill via `ToriRSServer_DbLoadCache`
 (`torirs_server_dbinfo.c`) so ServerScript can `db_find(quest:id, …)` the same
 tables CS2 already reads — the machine export `configs/osrs243/all.dbtable` /
 `all.dbrow` uses `columndef=`/`values=` and is skipped by the text reader.
-Authored schemas keep priority (e.g. `interface_questjournal/configs/quest.dbtable`
+Authored schemas keep priority (e.g. `interface_questjournal/osrs243/quest.dbtable`
 names columns 0..19); boot reports `db tables loaded (N tables, M rows …)`.
 `TORIRSSERVER_DB_COLUMN_MAX` is 64 so sparse cache columns (quest's 48) fit.
 
@@ -1784,7 +1784,7 @@ until the reach content states.
 
 ### The projectile: a table keyed by ammo, and the bows that are their own
 
-`ranged_ammo_table` (`skill_combat/configs/ranged/ranged_ammo.dbrow`) maps an
+`ranged_ammo_table` (`skill_combat/osrs243/ranged/ranged_ammo.dbrow`) maps an
 **ammo** obj to its `proj_launch` / `proj_travel` spotanims, and
 `~player_ranged_check_ammo` answers a crystal bow or an ether bow with the
 *weapon* — on those the bow IS the ammo, because they make their arrows
@@ -1794,7 +1794,7 @@ guard skipped `~npc_projectile` entirely. The swing animated, the hitsplat lande
 on the right tick, and nothing crossed the gap.
 
 `TORIRSSERVER_PROJ_DEBUG=1` is the line that separates "never sent" from "the client
-dropped it" (§the `projanim_pl` finding in `skill_combat/scripts/projectile.rs2`
+dropped it" (§the `projanim_pl` finding in `skill_combat/osrs243/projectile.rs2`
 is the same shape). Fourteen rows now cover the crystal bow, the nine bows of
 Faerdhinen and the two charged wilderness bows. The spotanims are the cache's
 own, one pair per variant (`sp_attack_arrow_{travel,launch}_faerdhinen*`, 1887/1888
@@ -1919,7 +1919,7 @@ The event mask is **v1**, and that is a trap worth stating: rev 230 sends
 ops moved to bits 32+). This server speaks the 230 wire against a 239 cache, so
 the v1 layout is correct even though the cache is newer, and a v2 mask over a v1
 packet arms nothing and reports no error. `^if_event_op1` and friends are in
-`server/scripts/osrs243/engine_osrs230.constant`, kept out of `engine.constant` because
+`scripts/general/osrs243/engine_osrs230.constant`, kept out of `engine.constant` because
 that file is a byte-for-byte port of the reference's.
 
 One consequence for content authors: a component uid is `(interface << 16) |
@@ -2198,7 +2198,7 @@ The three lines are the three claims: the mask carries the block with deltas
 relative to the *post-teleport* tile, the script is already standing at the
 destination on its next line, and the client reconstructed the absolute pair
 three tiles apart. `[debugproc,exactmove]` is in
-`general/scripts/misc/engine_op_debug.rs2` with the other engine-op proofs; the
+`general/osrs243/misc/engine_op_debug.rs2` with the other engine-op proofs; the
 `cycles 60..0` inversion is the decoder's naming, not a transposition — this
 client's `move_end` is the glide's *start* cycle (`world_cycle.c`).
 
@@ -2932,7 +2932,7 @@ torirsserver: 5 engine fallback(s) still answer triggers content does not bind
 ```
 
 Seven rows, then six, five, four. `ai_queue3` went first (below), `opobj`
-second — `[opobj3,_]` in `player/scripts/pickup.rs2`, the whole sequence
+second — `[opobj3,_]` in `player/osrs243/pickup.rs2`, the whole sequence
 recorded below as the worked example — and `opheld` third, one day later,
 `[opheld2,_]` and `[opheld5,_]` together.
 
@@ -2951,7 +2951,7 @@ in some other lane and nobody came back — and the fourth was never right.
 | `ai_queue3` | "drop tables need npc categories (§7.6b, §9 step 3b)" | categories, the category rung and 69 drop-table files had all landed; **nothing** blocked it | `ff2d172f` → `44d42dff`, two lane merges |
 | `oploc` | "doors, bank booths and stairs need `loc_*` and a per-loc destination" | `loc_find/change/add/del/coord/type/angle/shape` and `p_teleport` all landed; the real gate is that `[oploc<n>]` binds no active loc | `ff2d172f` (the `loc_*` family) |
 | `opobj` | "no `obj_take` / `inv_add`-from-ground opcode pair yet" | not a pair and not opcodes first — `SSVM_ENT_OBJ` has zero writers, so no obj opcode would have a subject | never true as stated |
-| `opheld` | "equipment is C" | `torirs_server_equipment.c` is 134 lines of component→worn-slot map and the equipment *screen* is content (`interface_equipment/scripts/equipment.rs2`) | since the screen moved |
+| `opheld` | "equipment is C" | `torirs_server_equipment.c` is 134 lines of component→worn-slot map and the equipment *screen* is content (`interface_equipment/osrs243/equipment.rs2`) | since the screen moved |
 
 The three that were *directionally* right carried stale numbers — combat 858 →
 **1,061**, bank 1,370 → **1,395** — and `inv_button`/`if_button` both blamed
@@ -3014,7 +3014,7 @@ be checked in one command is the thing to avoid.
 
 **One check was costed and deliberately not built**, and the reason generalises.
 `if_button`'s second defect is that the content meant to replace it is compiled
-and *inert*: `interface_bank/scripts/` binds eleven `[if_button,bankmain:*]`
+and *inert*: `interface_bank/osrs243/` binds eleven `[if_button,bankmain:*]`
 components — `swap_insert_graphic`, `note_graphic`, `quantity1_text`,
 `quantity5_text`, `quantity10_text`, `quantityx_text`, `quantityall_text`,
 `deposit_line`, `depositcontainers_graphic`, `potionstore_container`,
@@ -3158,8 +3158,8 @@ was reachable — and the row still could not go:
 
 | behaviour | where it lives | proof |
 |---|---|---|
-| the door swap | `doors/scripts/doors.rs2` + `door_procs.rs2`, the reference verbatim — `[oploc1,_door_closed]`, `[oploc1,_door_opened]`, `[oploc2,_door_opened]` | `SELFTEST_CHECK(0)` at the top of `interaction_engine_loc`'s `next_loc_stage` branch, whole selftest + a client session: never fired |
-| the climb | `ladders_stairs/scripts/ladders.rs2` + generated `climb_shared.rs2`, keyed on four allocated categories | the same probe inside `climb()`: never fired. And a real client session — right-click "Climb-up Ladder" at Lumbridge castle, left-click, player is on the first floor |
+| the door swap | `doors/osrs243/doors.rs2` + `door_procs.rs2`, the reference verbatim — `[oploc1,_door_closed]`, `[oploc1,_door_opened]`, `[oploc2,_door_opened]` | `SELFTEST_CHECK(0)` at the top of `interaction_engine_loc`'s `next_loc_stage` branch, whole selftest + a client session: never fired |
+| the climb | `ladders_stairs/osrs243/ladders.rs2` + generated `climb_shared.rs2`, keyed on four allocated categories | the same probe inside `climb()`: never fired. And a real client session — right-click "Climb-up Ladder" at Lumbridge castle, left-click, player is on the first floor |
 
 **The doors now SWING**, which is a behaviour change and the point of porting
 verbatim: the reference is `loc_del(500)` then `loc_add` on the *adjacent* tile
@@ -3177,7 +3177,7 @@ have silently lost 77 booths, and **nothing in the suite would have gone red**:
 there was no bank-booth coverage anywhere. A row can be one unglamorous list away
 from going, and the list is the part that has no engineering in it.
 
-`tools/bank_import.py` writes it — `interface_bank/scripts/bank_booths.rs2`, 78
+`tools/bank_import.py` writes it — `interface_bank/osrs243/bank_booths.rs2`, 78
 `[oploc<n>,<name>] ~openbank;` on the slot the cache states the verb on (op1 ×18,
 op2 ×60) — with `--check` in `test-port` so the file and the cache cannot drift.
 `~openbank` is unchanged and `ToriRSServer_BankOpen` stays engine; what moved is
@@ -3341,7 +3341,7 @@ there is no pack, and the load prints a banner:
 
 ```
 torirsserver: ============================================================
-torirsserver: NO SCRIPT PACK at OSRS-Content/osrs-content/server/scripts/build
+torirsserver: NO SCRIPT PACK at OSRS-Content/osrs-content/build/scripts/osrs243
 torirsserver:   cannot read .../script.dat
 torirsserver: The game's behaviour is content, not C. Without the pack the
 torirsserver: engine's fallbacks stay OFF and almost nothing will work —
@@ -3479,7 +3479,7 @@ What landed in stage one:
 - **Five opcodes**, in a fifth per-domain file `torirsserver/torirs_server_ops_obj.c`:
   `obj_type` (3511), `obj_count` (3503), `obj_coord` (3502), `obj_takeitem`
   (3510), `obj_del` (3504). Coverage 250 → **255** of 401.
-- **The content.** `player/scripts/pickup.rs2`, ported from the reference file
+- **The content.** `player/osrs243/pickup.rs2`, ported from the reference file
   of the same name, binding `[opobj3,_]` — op **3** because a rev-230 obj record
   names no Take verb and the client synthesises the row at menu index 2
   (`rs_minimenu_world.c:472`, `REVCONFIG_MINIMENU_OPOBJ3`).
@@ -3562,7 +3562,7 @@ state ground ops at those indices — **75 lines**: 30 `op4=Light` (logs), 18
 `op5=Remove`, 9 `op1=Study`, three `op4=Lay` on hunter traps, one
 `op4=Activate`. Every one of those was being answered by *taking the item*.
 The reference answers them in **content** — `[opobj4,_category_22]` is
-firemaking's Light (`skill_firemaking/scripts/firemaking.rs2:2`),
+firemaking's Light (`skill_firemaking/osrs243/firemaking.rs2:2`),
 `[opobj1,yommiseeds]` is Legends' Quest — and its engine answers an unbound one
 with `Player.defaultOp`: the message, and the walk that already happened. So the
 dispatch arm now says `[proc,nothing_interesting_message]` on
@@ -3714,15 +3714,15 @@ the next stage's, **measured before it is written**.
 
 #### What is written, and how it is proven without a binding
 
-`player/scripts/equip.rs2` (`~equip`, `~unequip`, `~try_equip`,
+`player/osrs243/equip.rs2` (`~equip`, `~unequip`, `~try_equip`,
 `~unequip_conflicts_space`, `~unequip_conflicts`, `~wearpos_conflicts`) and
-`player/scripts/drop.rs2` (`~dropslot`), ported from the reference files of the
+`player/osrs243/drop.rs2` (`~dropslot`), ported from the reference files of the
 same name minus what this tree has no model for — the duel arena, gnomeball,
 tutorial island, `elemental_shield`, `ibanstaff`, `%sa_attack`, and
 `~update_all`, each named in the file rather than dropped quietly.
 
 They are reached by `[debugproc,equip]` / `[debugproc,dropslot]` in
-`general/scripts/misc/cheat_equip.rs2`. **That makes the evidence unambiguous by
+`general/osrs243/misc/cheat_equip.rs2`. **That makes the evidence unambiguous by
 construction rather than by a discriminating leg**: with `[opheld2,_]` unbound,
 `::equip` can only reach content, and `handle_opheld`'s verb ladder is not in
 the path at all. The selftest stanza *"equipping is content's rule"* drives it,
@@ -3800,7 +3800,7 @@ those two, and it reads them from C.
 
 The go/no-go stage one set was "can the `levelrequire` dbtable be authored and
 read in this lane?" It can, and it is
-`skill_combat/configs/levelrequire.dbtable` — but building it turned up
+`skill_combat/osrs243/levelrequire.dbtable` — but building it turned up
 something worth more than the table.
 
 **The requirement comes from two sources and the `.obj` overlay is 59% of it.**
@@ -3829,7 +3829,7 @@ list exists to prevent, arriving through the replacement rather than through the
 thing being replaced.
 
 So nothing was relocated. `~levelrequire_check`
-(`skill_combat/scripts/levelrequire.rs2`) reads **both halves, each in its own
+(`skill_combat/osrs243/levelrequire.rs2`) reads **both halves, each in its own
 natural form**: the overlay from the dbtable, the cache's two pairs through
 `oc_param`, which is already the opcode for reading a cache param.
 
@@ -3869,7 +3869,7 @@ That trap is already on record — the `stat_heal(hitpoints, 3, 0)` that healed
 nothing — and its fix, `compiler->arg_kind_hint`, only reaches *arguments of the
 `stat_*` command family*. A bare comparison has no command to take a hint from,
 so **a comparison against a stat literal has no safe spelling in this compiler
-at all.** The seven skills live in `skill_combat/configs/levelrequire.enum`
+at all.** The seven skills live in `skill_combat/osrs243/levelrequire.enum`
 instead, keyed `inputtype=stat`, because a config's keys are resolved by the
 loader against the declared type and never by the symbol table.
 
@@ -4399,7 +4399,7 @@ category bindings.
 `last_slot`↔`last_useslot`, so a script bound to one of the two items always
 finds *itself* in `last_item` and the other item in `last_useitem`, whichever
 order the player clicked them in. Content depends on it:
-`skill_crafting/scripts/jewellery/stringing.rs2` binds
+`skill_crafting/osrs243/jewellery/stringing.rs2` binds
 `[opheldu,ball_of_wool]` and `[opheldu,unstrung_sapphire_amulet]` and reads
 `last_useitem` in both, and only one of them can be the clicked item on any given
 click.
@@ -4963,7 +4963,7 @@ with consequences and it is dispatched now (§3.22); what is still true of it is
 the *cleanup* half: `Player.cleanup()` clears the queue, the weak queue, the
 engine queue and the timers, and nothing here clears any of them. And
 `advancestat`'s 19 uses are all in
-`levelup/scripts/levelup.rs2` — one file, and it is the level-up handler, so what
+`levelup/osrs243/levelup.rs2` — one file, and it is the level-up handler, so what
 an undispatched `advancestat` looks like from outside is an XP bug.
 
 ### 6. What deliberately did not change
@@ -5428,7 +5428,7 @@ unblocks the next:
 An item that slots between steps 4 and 5: **read the server band at boot.**
 `cachepack pack` writes `<content>/server/pack` — the split
 `CONTENT_PACK_PLAN.md` §5.4 landed — but `ToriRSServer_ContentLoad` still
-re-parses the `server/scripts` text overlays at every boot, which is exactly
+re-parses the `scripts` text overlays at every boot, which is exactly
 the condition `torirs_server_servercodec.h` says the band exists to remove; the
 decode half has no caller outside its own test. Wiring it into
 `torirs_server_boot.c`, and then deleting `bake_npc_params` / `bake_loc_params`

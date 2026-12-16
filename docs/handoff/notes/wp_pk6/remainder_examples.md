@@ -57,16 +57,16 @@ non-default keys; `(every key default)` = an empty record in Jagex's cache. `nea
 
 ## idk: 305 (every key default: 0)
 
-- idk_0 (id 0) [nothing (LostCity proposal: player/configs/man.idk)]: bodypart=0
-- idk_30 (id 30) [nothing (LostCity proposal: player/configs/man.idk)]: bodypart=3
-- idk_60 (id 60) [nothing (LostCity proposal: player/configs/woman.idk)]: bodypart=9; near: +22 idk_82@general, +23 idk_83@general
-- idk_92 (id 92) [nothing (LostCity proposal: player/configs/woman.idk)]: bodypart=9; near: -9 idk_83@general, -10 idk_82@general
-- idk_122 (id 122) [nothing (LostCity proposal: player/configs/woman.idk)]: bodypart=7; near: -39 idk_83@general, -40 idk_82@general
-- idk_152 (id 152) [nothing (LostCity proposal: player/configs/woman.idk)]: bodypart=7
-- idk_182 (id 182) [nothing (LostCity proposal: player/configs/woman.idk)]: bodypart=7
-- idk_212 (id 212) [nothing (LostCity proposal: player/configs/man.idk)]: bodypart=0
-- idk_242 (id 242) [nothing (LostCity proposal: player/configs/man.idk)]: bodypart=0
-- idk_272 (id 272) [nothing (LostCity proposal: player/configs/woman.idk)]: bodypart=9
+- idk_0 (id 0) [nothing (LostCity proposal: player/osrs243/man.idk)]: bodypart=0
+- idk_30 (id 30) [nothing (LostCity proposal: player/osrs243/man.idk)]: bodypart=3
+- idk_60 (id 60) [nothing (LostCity proposal: player/osrs243/woman.idk)]: bodypart=9; near: +22 idk_82@general, +23 idk_83@general
+- idk_92 (id 92) [nothing (LostCity proposal: player/osrs243/woman.idk)]: bodypart=9; near: -9 idk_83@general, -10 idk_82@general
+- idk_122 (id 122) [nothing (LostCity proposal: player/osrs243/woman.idk)]: bodypart=7; near: -39 idk_83@general, -40 idk_82@general
+- idk_152 (id 152) [nothing (LostCity proposal: player/osrs243/woman.idk)]: bodypart=7
+- idk_182 (id 182) [nothing (LostCity proposal: player/osrs243/woman.idk)]: bodypart=7
+- idk_212 (id 212) [nothing (LostCity proposal: player/osrs243/man.idk)]: bodypart=0
+- idk_242 (id 242) [nothing (LostCity proposal: player/osrs243/man.idk)]: bodypart=0
+- idk_272 (id 272) [nothing (LostCity proposal: player/osrs243/woman.idk)]: bodypart=9
 
 ## mapelement: 13 (every key default: 0)
 

@@ -1,7 +1,7 @@
 # The NPC editor (design, 2026-11-08)
 
 > **Layout note (2026-12-15).** Parts of this page predate the current content layout: every
-> record is now authored whole in one home under `server/scripts/<rev>/<area or feature>/configs/`,
+> record is now authored whole in one home under `scripts/<area or feature>/<rev>/`,
 > named by `pack/<world>/<type>.packsources` (docs/PACK_REVCONFIG.md, "The content layout as it is").
 > Where it names a `configs/<rev>/all.<type>` export, a `*.generated.<type>` layer or a tracked
 > `_unpack`, read the record in its home; a server-only param is a `server_param=` line.
@@ -33,11 +33,11 @@ facts are spread over six files, and no panel shows them together:
 | fact | file | statement |
 |---|---|---|
 | appearance, ops ("Talk-to", "Age"), size, walk/ready anims | `configs/osrs243/all.npc` (cache block) | the cache's own record |
-| hp 10, attack/defence/strength 1, anims, death_delay, blockwalk, `facing=south`, `wanderrange=5`, `huntmode=none` | `server/scripts/osrs243/_explicit/configs/server_fields.generated.npc` (GENERATED, never written) | the defaults every npc gets |
-| `maxrange=50`, `defaultmode=patrol`, `patrol1..patrol10=<level>_<mx>_<mz>_<lx>_<lz>,<pause>` | `server/scripts/osrs243/areas/area_lumbridge/configs/lumbridge.npc` (authored overlay) | the ring, LostCity's verbatim |
+| hp 10, attack/defence/strength 1, anims, death_delay, blockwalk, `facing=south`, `wanderrange=5`, `huntmode=none` | `scripts/general/osrs243/server_fields.generated.npc` (GENERATED, never written) | the defaults every npc gets |
+| `maxrange=50`, `defaultmode=patrol`, `patrol1..patrol10=<level>_<mx>_<mz>_<lx>_<lz>,<pause>` | `scripts/areas/area_lumbridge/osrs243/lumbridge.npc` (authored overlay) | the ring, LostCity's verbatim |
 | `movement = wanders`, `restrict = outdoors`, `source = generated` | `npc_movement/h/hans.move` (ledger) | five other servers' votes |
-| where he stands: `hans 3207 3233 0` | `server/scripts/osrs243/areas/world/configs/m50_50.spawn` (GENERATED) | one spawn |
-| what he says and does: `[opnpc1,hans]`, `[ai_queue5,hans]`, the playerescape run | `areas/area_lumbridge/scripts/hans.rs2` (hand-authored) | the script |
+| where he stands: `hans 3207 3233 0` | `scripts/areas/world/osrs243/m50_50.spawn` (GENERATED) | one spawn |
+| what he says and does: `[opnpc1,hans]`, `[ai_queue5,hans]`, the playerescape run | `areas/area_lumbridge/osrs243/hans.rs2` (hand-authored) | the script |
 
 What the server does with it (`torirs_server_world.c:4508-4519`): a
 `patrol_count > 0` makes the mode PATROL whatever else is stated; otherwise a
@@ -186,7 +186,7 @@ tree (1600x1000, chrome 1x, `TORIRS_EDITOR_SPAWNS=3207,3233,0,record`,
 - **D3 Issue rows overflow the panel.** With Hans open, the three warnings
   ("ai_queue5,hans: hand-authored in .../hans.rs2; the builder cannot add
   it", "opnpc1,hans: ...", "opnpcu,hans: hand-authored in
-  server/scripts/osrs243/selftest_useon.rs2") are drawn past the panel's bottom
+  scripts/selftest/osrs243/selftest_useon.rs2") are drawn past the panel's bottom
   edge, over the Preview panel and the Console. `BP_ISSUE_ROWS` labels are
   not clipped to the panel. The third warning is a test fixture's trigger
   (memory: selftest bindings are live in game) and should be filtered or
@@ -533,10 +533,10 @@ edit:
 
 1. the highest AUTHORED overlay that already states the field;
 2. else the highest authored overlay that states the record (Hans:
-   `areas/area_lumbridge/configs/lumbridge.npc`);
-3. else the editor's own `server/scripts/<world>/edited/<npc>/configs/<npc>.npc`
+   `areas/area_lumbridge/osrs243/lumbridge.npc`);
+3. else the editor's own `scripts/edited/<npc>/<world>/<npc>.npc`
    (the builder's directory, created with a `[<npc>]` block by
-   `CFG_BLOCK` -- the loader merges every `.npc` under `server/scripts`);
+   `CFG_BLOCK` -- the loader merges every `.npc` under `scripts`);
 4. never a generated file, never the cache block for a server field.
 
 A "Write to" override dropdown (the Record panel's) lists only the authored

@@ -3,7 +3,7 @@ Monkey Madness I notes (parity pass 2026-10-01, source = LostCity quest_mm)
 Ape Atoll dungeon ladder (leg 3, enterDungeonForAmuletRun):
 - loc mm_bamboo_ladder_dungeon_entrance, south Ape Atoll, stand at 2765,2704.
 - Its one op is Climb-down (op1). The handler is bound in
-  quest_monkeymadnessii/scripts/monkeymadnessii.rs2:335 (one trigger per loc),
+  quest_monkeymadnessii/osrs243/monkeymadnessii.rs2:335 (one trigger per loc),
   body = LostCity ape_atoll_dungeon.rs2:1-6 (+6400 z), lands 2764,9103.
 - The maplink row keys on the exact tile 2763,2703, so a click from the
   adjacent tile never matched it. Do not rely on maplink here.

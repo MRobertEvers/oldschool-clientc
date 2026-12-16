@@ -1,251 +1,251 @@
 type	id	name	home_folder	home_file	confidence	reason
-obj	79	obj_79	quests/quest_ikov	configs/ikov.obj	high	user ice_arrow; near ikov
-obj	80	obj_80	quests/quest_ikov	configs/ikov.obj	high	user ice_arrow; near ikov
-obj	81	obj_81	quests/quest_ikov	configs/ikov.obj	high	user ice_arrow; near ikov
-obj	82	obj_82	quests/quest_ikov	configs/ikov.obj	high	user ice_arrow; near ikov
-obj	91	obj_91	skill_herblore	configs/herblore.obj	medium	unfinished potion
-obj	93	obj_93	skill_herblore	configs/herblore.obj	medium	unfinished potion
-obj	95	obj_95	skill_herblore	configs/herblore.obj	medium	unfinished potion
-obj	97	obj_97	skill_herblore	configs/herblore.obj	medium	unfinished potion
-obj	99	obj_99	skill_herblore	configs/herblore.obj	medium	unfinished potion
-obj	101	obj_101	skill_herblore	configs/herblore.obj	medium	unfinished potion
-obj	103	obj_103	skill_herblore	configs/herblore.obj	medium	unfinished potion
-obj	105	obj_105	skill_herblore	configs/herblore.obj	medium	unfinished potion
-obj	107	obj_107	skill_herblore	configs/herblore.obj	medium	unfinished potion
-obj	109	obj_109	skill_herblore	configs/herblore.obj	medium	unfinished potion
-obj	111	obj_111	skill_herblore	configs/herblore.obj	medium	unfinished potion
-obj	199	obj_199	skill_herblore	configs/herblore.obj	medium	herb; near herblore
-obj	245	obj_245	skill_herblore	configs/herblore.obj	medium	herb; near herblore
-obj	540	obj_540	skill_prayer	configs/prayer.obj	low	monk robes; near prayer
-obj	544	obj_544	skill_prayer	configs/prayer.obj	low	monk robes; near prayer
-obj	546	obj_546	skill_prayer	configs/prayer.obj	low	monk robes; near prayer
-obj	577	obj_577	skill_magic	configs/magic.obj	medium	wizard robe/hat; near magic
-obj	579	obj_579	skill_magic	configs/magic.obj	medium	wizard robe/hat; near magic
-obj	626	obj_626	general	configs/clothing.obj	low	boots/robe set; near ids split
-obj	628	obj_628	general	configs/clothing.obj	low	boots/robe set; near ids split
-obj	630	obj_630	general	configs/clothing.obj	low	boots/robe set; near ids split
-obj	632	obj_632	general	configs/clothing.obj	low	boots/robe set; near ids split
-obj	634	obj_634	general	configs/clothing.obj	low	boots/robe set; near ids split
-obj	636	obj_636	general	configs/clothing.obj	low	boots/robe set; near ids split
-obj	638	obj_638	general	configs/clothing.obj	low	boots/robe set; near ids split
-obj	640	obj_640	general	configs/clothing.obj	low	boots/robe set; near ids split
-obj	642	obj_642	general	configs/clothing.obj	low	boots/robe set; near ids split
-obj	644	obj_644	general	configs/clothing.obj	low	boots/robe set; near ids split
-obj	646	obj_646	general	configs/clothing.obj	low	boots/robe set; near ids split
-obj	648	obj_648	general	configs/clothing.obj	low	boots/robe set; near ids split
-obj	650	obj_650	general	configs/clothing.obj	low	boots/robe set; near ids split
-obj	652	obj_652	general	configs/clothing.obj	low	boots/robe set; near ids split
-obj	654	obj_654	general	configs/clothing.obj	low	boots/robe set; near ids split
-obj	656	obj_656	general	configs/clothing.obj	low	boots/robe set; near ids split
-obj	658	obj_658	general	configs/clothing.obj	low	boots/robe set; near ids split
-obj	660	obj_660	general	configs/clothing.obj	low	boots/robe set; near ids split
-obj	662	obj_662	general	configs/clothing.obj	low	boots/robe set; near ids split
-obj	664	obj_664	general	configs/clothing.obj	low	boots/robe set; near ids split
-obj	716	obj_716	quests/quest_legends	configs/legends.obj	high	user bull roarer seq legends
-obj	796	obj_796	quests/quest_itwatchtower	configs/itwatchtower.obj	high	user exploding vial seq
-obj	797	obj_797	skill_herblore	configs/herblore.obj	medium	herb bowl/grinder herbing seqs
-obj	798	obj_798	skill_herblore	configs/herblore.obj	medium	herb bowl/grinder herbing seqs
-obj	799	obj_799	general	configs/note_template.obj	low	2850 users; note template
-obj	894	obj_894	skill_combat	configs/equipment.obj	high	arrows; user combat arrows
-obj	895	obj_895	skill_combat	configs/equipment.obj	high	arrows; user combat arrows
-obj	896	obj_896	skill_combat	configs/equipment.obj	high	arrows; user combat arrows
-obj	897	obj_897	skill_combat	configs/equipment.obj	high	arrows; user combat arrows
-obj	898	obj_898	skill_combat	configs/equipment.obj	high	arrows; user combat arrows
-obj	899	obj_899	skill_combat	configs/equipment.obj	high	arrows; user combat arrows
-obj	900	obj_900	skill_combat	configs/equipment.obj	high	arrows; user combat arrows
-obj	901	obj_901	skill_combat	configs/equipment.obj	high	arrows; user combat arrows
-obj	902	obj_902	skill_combat	configs/equipment.obj	high	arrows; user combat arrows
-obj	903	obj_903	skill_combat	configs/equipment.obj	high	arrows; user combat arrows
-obj	904	obj_904	skill_combat	configs/equipment.obj	high	arrows; user combat arrows
-obj	905	obj_905	skill_combat	configs/equipment.obj	high	arrows; user combat arrows
-obj	906	obj_906	skill_combat	configs/equipment.obj	high	arrows; user combat arrows
-obj	907	obj_907	skill_combat	configs/equipment.obj	high	arrows; user combat arrows
-obj	908	obj_908	skill_combat	configs/equipment.obj	high	arrows; user combat arrows
-obj	909	obj_909	skill_combat	configs/equipment.obj	high	arrows; user combat arrows
-obj	910	obj_910	skill_combat	configs/equipment.obj	high	arrows; user combat arrows
-obj	911	obj_911	skill_combat	configs/equipment.obj	high	arrows; user combat arrows
-obj	912	obj_912	skill_combat	configs/equipment.obj	high	arrows; user combat arrows
-obj	913	obj_913	skill_combat	configs/equipment.obj	high	arrows; user combat arrows
-obj	914	obj_914	skill_combat	configs/equipment.obj	high	arrows; user combat arrows
-obj	915	obj_915	skill_combat	configs/equipment.obj	high	arrows; user combat arrows
-obj	916	obj_916	skill_combat	configs/equipment.obj	high	arrows; user combat arrows
-obj	917	obj_917	skill_combat	configs/equipment.obj	high	arrows; user combat arrows
-obj	918	obj_918	skill_combat	configs/equipment.obj	high	arrows; user combat arrows
-obj	919	obj_919	skill_combat	configs/equipment.obj	high	arrows; user combat arrows
-obj	920	obj_920	skill_combat	configs/equipment.obj	high	arrows; user combat arrows
-obj	921	obj_921	skill_combat	configs/equipment.obj	high	arrows; user combat arrows
-obj	922	obj_922	skill_combat	configs/equipment.obj	high	arrows; user combat arrows
-obj	923	obj_923	skill_combat	configs/equipment.obj	high	arrows; user combat arrows
-obj	924	obj_924	skill_combat	configs/equipment.obj	high	arrows; user combat arrows
-obj	925	obj_925	skill_combat	configs/equipment.obj	high	arrows; user combat arrows
-obj	926	obj_926	skill_combat	configs/equipment.obj	high	arrows; user combat arrows
-obj	927	obj_927	skill_combat	configs/equipment.obj	high	arrows; user combat arrows
-obj	928	obj_928	skill_combat	configs/equipment.obj	high	arrows; user combat arrows
-obj	929	obj_929	skill_combat	configs/equipment.obj	high	arrows; user combat arrows
-obj	930	obj_930	skill_combat	configs/equipment.obj	high	arrows; user combat arrows
-obj	931	obj_931	skill_combat	configs/equipment.obj	high	arrows; user combat arrows
-obj	932	obj_932	skill_combat	configs/equipment.obj	high	arrows; user combat arrows
-obj	933	obj_933	skill_combat	configs/equipment.obj	high	arrows; user combat arrows
-obj	934	obj_934	skill_combat	configs/equipment.obj	high	arrows; user combat arrows
-obj	935	obj_935	skill_combat	configs/equipment.obj	high	arrows; user combat arrows
-obj	936	obj_936	skill_combat	configs/equipment.obj	high	arrows; user combat arrows
-obj	937	obj_937	skill_combat	configs/equipment.obj	high	arrows; user combat arrows
-obj	938	obj_938	skill_combat	configs/equipment.obj	high	arrows; user combat arrows
-obj	939	obj_939	skill_combat	configs/equipment.obj	high	arrows; user combat arrows
-obj	940	obj_940	skill_combat	configs/equipment.obj	high	arrows; user combat arrows
-obj	941	obj_941	skill_combat	configs/equipment.obj	high	arrows; user combat arrows
-obj	956	obj_956	general	configs/flier.obj	low	near general
-obj	981	obj_981	general	configs/disk_of_returning.obj	low	near ids mixed
-obj	985	obj_985	general	configs/crystal_key.obj	low	tooth/loop key halves
-obj	987	obj_987	general	configs/crystal_key.obj	low	tooth/loop key halves
-obj	996	obj_996	general	configs/coins.obj	high	user coins general
-obj	997	obj_997	general	configs/coins.obj	high	user coins general
-obj	998	obj_998	general	configs/coins.obj	high	user coins general
-obj	999	obj_999	general	configs/coins.obj	high	user coins general
-obj	1000	obj_1000	general	configs/coins.obj	high	user coins general
-obj	1001	obj_1001	general	configs/coins.obj	high	user coins general
-obj	1002	obj_1002	general	configs/coins.obj	high	user coins general
-obj	1003	obj_1003	general	configs/coins.obj	high	user coins general
-obj	1004	obj_1004	general	configs/coins.obj	high	user coins general
-obj	1007	obj_1007	general	configs/clothing.obj	low	cape/robe; near mixed
-obj	1019	obj_1019	general	configs/clothing.obj	low	cape/robe; near mixed
-obj	1021	obj_1021	general	configs/clothing.obj	low	cape/robe; near mixed
-obj	1023	obj_1023	general	configs/clothing.obj	low	cape/robe; near mixed
-obj	1025	obj_1025	general	configs/clothing.obj	low	cape/robe; near mixed
-obj	1027	obj_1027	general	configs/clothing.obj	low	cape/robe; near mixed
-obj	1029	obj_1029	general	configs/clothing.obj	low	cape/robe; near mixed
-obj	1031	obj_1031	general	configs/clothing.obj	low	cape/robe; near mixed
-obj	1033	obj_1033	general	configs/clothing.obj	low	cape/robe; near mixed
-obj	1035	obj_1035	general	configs/clothing.obj	low	cape/robe; near mixed
-obj	1053	obj_1053	general_use	configs/holiday.obj	medium	h'ween mask; near general_use
-obj	1055	obj_1055	general_use	configs/holiday.obj	medium	h'ween mask; near general_use
-obj	1057	obj_1057	general_use	configs/holiday.obj	medium	h'ween mask; near general_use
-obj	1065	obj_1065	skill_crafting	configs/leather/leather_gear.obj	medium	d-hide/leather; near crafting
-obj	1277	obj_1277	skill_combat	configs/equipment.obj	medium	weapon/armour; near combat
-obj	1279	obj_1279	skill_combat	configs/equipment.obj	medium	weapon/armour; near combat
-obj	1281	obj_1281	skill_combat	configs/equipment.obj	medium	weapon/armour; near combat
-obj	1283	obj_1283	skill_combat	configs/equipment.obj	medium	weapon/armour; near combat
-obj	1285	obj_1285	skill_combat	configs/equipment.obj	medium	weapon/armour; near combat
-obj	1287	obj_1287	skill_combat	configs/equipment.obj	medium	weapon/armour; near combat
-obj	1289	obj_1289	skill_combat	configs/equipment.obj	medium	weapon/armour; near combat
-obj	1345	obj_1345	skill_combat	configs/equipment.obj	medium	weapon/armour; near combat
-obj	1673	obj_1673	skill_crafting	configs/crafting.obj	medium	amulet; near crafting
-obj	1675	obj_1675	skill_crafting	configs/crafting.obj	medium	amulet; near crafting
-obj	1677	obj_1677	skill_crafting	configs/crafting.obj	medium	amulet; near crafting
-obj	1679	obj_1679	skill_crafting	configs/crafting.obj	medium	amulet; near crafting
-obj	1681	obj_1681	skill_crafting	configs/crafting.obj	medium	amulet; near crafting
-obj	1683	obj_1683	skill_crafting	configs/crafting.obj	medium	amulet; near crafting
-obj	1702	obj_1702	skill_crafting	configs/crafting.obj	medium	amulet; near crafting
-obj	1745	obj_1745	skill_crafting	configs/leather/leather_gear.obj	medium	d-hide/leather; near crafting
-obj	2203	obj_2203	skill_cooking	configs/cooking.obj	medium	cooking item; near cooking
-obj	2303	obj_2303	skill_cooking	configs/cooking.obj	medium	cooking item; near cooking
-obj	2460	obj_2460	skill_farming	configs/farming.obj	low	mithril flowers; near herblore
-obj	2462	obj_2462	skill_farming	configs/farming.obj	low	mithril flowers; near herblore
-obj	2464	obj_2464	skill_farming	configs/farming.obj	low	mithril flowers; near herblore
-obj	2466	obj_2466	skill_farming	configs/farming.obj	low	mithril flowers; near herblore
-obj	2468	obj_2468	skill_farming	configs/farming.obj	low	mithril flowers; near herblore
-obj	2470	obj_2470	skill_farming	configs/farming.obj	low	mithril flowers; near herblore
-obj	2472	obj_2472	skill_farming	configs/farming.obj	low	mithril flowers; near herblore
-obj	2474	obj_2474	skill_farming	configs/farming.obj	low	mithril flowers; near herblore
-obj	2476	obj_2476	skill_farming	configs/farming.obj	low	mithril flowers; near herblore
-obj	2483	obj_2483	skill_herblore	configs/herblore.obj	medium	unfinished potion
-obj	2487	obj_2487	skill_crafting	configs/leather/leather_gear.obj	medium	d-hide/leather; near crafting
-obj	2489	obj_2489	skill_crafting	configs/leather/leather_gear.obj	medium	d-hide/leather; near crafting
-obj	2491	obj_2491	skill_crafting	configs/leather/leather_gear.obj	medium	d-hide/leather; near crafting
-obj	2505	obj_2505	skill_crafting	configs/leather/leather_gear.obj	medium	d-hide/leather; near crafting
-obj	2509	obj_2509	skill_crafting	configs/leather/leather_gear.obj	medium	d-hide/leather; near crafting
-obj	2520	obj_2520	areas/draynor	configs/draynor.obj	medium	user toy horsey seq draynor
-obj	2522	obj_2522	areas/draynor	configs/draynor.obj	medium	user toy horsey seq draynor
-obj	2524	obj_2524	areas/draynor	configs/draynor.obj	medium	user toy horsey seq draynor
-obj	2526	obj_2526	areas/draynor	configs/draynor.obj	medium	user toy horsey seq draynor
-obj	2542	obj_2542	skill_magic	configs/magic.obj	low	no name; near magic
-obj	2543	obj_2543	skill_magic	configs/magic.obj	low	no name; near magic
-obj	2544	obj_2544	skill_magic	configs/magic.obj	low	no name; near magic
-obj	2545	obj_2545	skill_magic	configs/magic.obj	low	no name; near magic
-obj	2546	obj_2546	skill_magic	configs/magic.obj	low	no name; near magic
-obj	2547	obj_2547	skill_magic	configs/magic.obj	low	no name; near magic
-obj	2548	obj_2548	skill_magic	configs/magic.obj	low	no name; near magic
-obj	2549	obj_2549	skill_magic	configs/magic.obj	low	no name; near magic
-obj	2581	obj_2581	skill_combat	configs/equipment.obj	medium	weapon/armour; near combat
-obj	2587	obj_2587	skill_combat	configs/equipment.obj	medium	weapon/armour; near combat
-obj	2595	obj_2595	skill_combat	configs/equipment.obj	medium	weapon/armour; near combat
-obj	2599	obj_2599	skill_combat	configs/equipment.obj	medium	weapon/armour; near combat
-obj	2601	obj_2601	skill_combat	configs/equipment.obj	medium	weapon/armour; near combat
-obj	2603	obj_2603	skill_combat	configs/equipment.obj	medium	weapon/armour; near combat
-obj	2605	obj_2605	skill_combat	configs/equipment.obj	medium	weapon/armour; near combat
-obj	2607	obj_2607	skill_combat	configs/equipment.obj	medium	weapon/armour; near combat
-obj	2609	obj_2609	skill_combat	configs/equipment.obj	medium	weapon/armour; near combat
-obj	2611	obj_2611	skill_combat	configs/equipment.obj	medium	weapon/armour; near combat
-obj	2613	obj_2613	skill_combat	configs/equipment.obj	medium	weapon/armour; near combat
-obj	2619	obj_2619	skill_combat	configs/equipment.obj	medium	weapon/armour; near combat
-obj	2661	obj_2661	skill_combat	configs/equipment.obj	medium	weapon/armour; near combat
-obj	2663	obj_2663	skill_combat	configs/equipment.obj	medium	weapon/armour; near combat
-obj	2665	obj_2665	skill_combat	configs/equipment.obj	medium	weapon/armour; near combat
-obj	2667	obj_2667	skill_combat	configs/equipment.obj	medium	weapon/armour; near combat
-obj	2867	obj_2867	skill_combat	configs/equipment.obj	high	arrows; user combat arrows
-obj	2868	obj_2868	skill_combat	configs/equipment.obj	high	arrows; user combat arrows
-obj	2869	obj_2869	skill_combat	configs/equipment.obj	high	arrows; user combat arrows
-obj	2870	obj_2870	skill_combat	configs/equipment.obj	high	arrows; user combat arrows
-obj	2894	obj_2894	general	configs/clothing.obj	low	boots/robe set; near ids split
-obj	2896	obj_2896	general	configs/clothing.obj	low	boots/robe set; near ids split
-obj	2898	obj_2898	general	configs/clothing.obj	low	boots/robe set; near ids split
-obj	2900	obj_2900	general	configs/clothing.obj	low	boots/robe set; near ids split
-obj	2902	obj_2902	general	configs/clothing.obj	low	boots/robe set; near ids split
-obj	2904	obj_2904	general	configs/clothing.obj	low	boots/robe set; near ids split
-obj	2906	obj_2906	general	configs/clothing.obj	low	boots/robe set; near ids split
-obj	2908	obj_2908	general	configs/clothing.obj	low	boots/robe set; near ids split
-obj	2910	obj_2910	general	configs/clothing.obj	low	boots/robe set; near ids split
-obj	2912	obj_2912	general	configs/clothing.obj	low	boots/robe set; near ids split
-obj	2914	obj_2914	general	configs/clothing.obj	low	boots/robe set; near ids split
-obj	2916	obj_2916	general	configs/clothing.obj	low	boots/robe set; near ids split
-obj	2918	obj_2918	general	configs/clothing.obj	low	boots/robe set; near ids split
-obj	2920	obj_2920	general	configs/clothing.obj	low	boots/robe set; near ids split
-obj	2922	obj_2922	general	configs/clothing.obj	low	boots/robe set; near ids split
-obj	2924	obj_2924	general	configs/clothing.obj	low	boots/robe set; near ids split
-obj	2926	obj_2926	general	configs/clothing.obj	low	boots/robe set; near ids split
-obj	2928	obj_2928	general	configs/clothing.obj	low	boots/robe set; near ids split
-obj	2930	obj_2930	general	configs/clothing.obj	low	boots/robe set; near ids split
-obj	2932	obj_2932	general	configs/clothing.obj	low	boots/robe set; near ids split
-obj	2934	obj_2934	general	configs/clothing.obj	low	boots/robe set; near ids split
-obj	2936	obj_2936	general	configs/clothing.obj	low	boots/robe set; near ids split
-obj	2938	obj_2938	general	configs/clothing.obj	low	boots/robe set; near ids split
-obj	2940	obj_2940	general	configs/clothing.obj	low	boots/robe set; near ids split
-obj	2942	obj_2942	general	configs/clothing.obj	low	boots/robe set; near ids split
-obj	2963	obj_2963	quests/quest_druidspirit	configs/druidspirit.obj	high	user druidic spirit seq; near
-obj	3002	obj_3002	skill_herblore	configs/herblore.obj	medium	unfinished potion
-obj	3004	obj_3004	skill_herblore	configs/herblore.obj	medium	unfinished potion
-obj	3177	obj_3177	general	configs/banana.obj	medium	user eat banana seq general
-obj	3231	obj_3231	quests/quest_regicide	configs/regicide.obj	low	symbols; near regicide
-obj	3233	obj_3233	quests/quest_regicide	configs/regicide.obj	low	symbols; near regicide
-obj	3235	obj_3235	quests/quest_regicide	configs/regicide.obj	low	symbols; near regicide
-obj	3237	obj_3237	quests/quest_regicide	configs/regicide.obj	low	symbols; near regicide
-obj	3325	obj_3325	skill_crafting	configs/crafting.obj	low	vampire dust; near crafting
-obj	3337	obj_3337	skill_crafting	configs/snelm/snelm.obj	high	snelm; near crafting
-obj	3339	obj_3339	skill_crafting	configs/snelm/snelm.obj	high	snelm; near crafting
-obj	3341	obj_3341	skill_crafting	configs/snelm/snelm.obj	high	snelm; near crafting
-obj	3343	obj_3343	skill_crafting	configs/snelm/snelm.obj	high	snelm; near crafting
-obj	3379	obj_3379	skill_fishing	configs/fishing.obj	medium	slimy eel; near fishing
-obj	3474	obj_3474	skill_combat	configs/equipment.obj	medium	weapon/armour; near combat
-obj	3475	obj_3475	skill_combat	configs/equipment.obj	medium	weapon/armour; near combat
-obj	3479	obj_3479	skill_combat	configs/equipment.obj	medium	weapon/armour; near combat
-obj	3759	obj_3759	quests/quest_viking	configs/viking.obj	medium	fremennik clothes; near viking
-obj	3761	obj_3761	quests/quest_viking	configs/viking.obj	medium	fremennik clothes; near viking
-obj	3763	obj_3763	quests/quest_viking	configs/viking.obj	medium	fremennik clothes; near viking
-obj	3765	obj_3765	quests/quest_viking	configs/viking.obj	medium	fremennik clothes; near viking
-obj	3767	obj_3767	quests/quest_viking	configs/viking.obj	medium	fremennik clothes; near viking
-obj	3769	obj_3769	quests/quest_viking	configs/viking.obj	medium	fremennik clothes; near viking
-obj	3771	obj_3771	quests/quest_viking	configs/viking.obj	medium	fremennik clothes; near viking
-obj	3773	obj_3773	quests/quest_viking	configs/viking.obj	medium	fremennik clothes; near viking
-obj	3775	obj_3775	quests/quest_viking	configs/viking.obj	medium	fremennik clothes; near viking
-obj	3777	obj_3777	quests/quest_viking	configs/viking.obj	medium	fremennik clothes; near viking
-obj	3779	obj_3779	quests/quest_viking	configs/viking.obj	medium	fremennik clothes; near viking
-obj	3781	obj_3781	quests/quest_viking	configs/viking.obj	medium	fremennik clothes; near viking
-obj	3783	obj_3783	quests/quest_viking	configs/viking.obj	medium	fremennik clothes; near viking
-obj	3785	obj_3785	quests/quest_viking	configs/viking.obj	medium	fremennik clothes; near viking
-obj	3787	obj_3787	quests/quest_viking	configs/viking.obj	medium	fremennik clothes; near viking
-obj	3789	obj_3789	quests/quest_viking	configs/viking.obj	medium	fremennik clothes; near viking
-obj	3799	obj_3799	quests/quest_viking	configs/viking.obj	medium	fremennik clothes; near viking
-obj	3803	obj_3803	general	configs/beer.obj	medium	user walk anims general
-obj	3807	obj_3807	skill_combat	configs/equipment.obj	medium	user bolt combat
-obj	3808	obj_3808	skill_combat	configs/equipment.obj	medium	user bolt combat
-obj	3809	obj_3809	skill_combat	configs/equipment.obj	medium	user bolt combat
+obj	79	obj_79	quests/quest_ikov	ikov.obj	high	user ice_arrow; near ikov
+obj	80	obj_80	quests/quest_ikov	ikov.obj	high	user ice_arrow; near ikov
+obj	81	obj_81	quests/quest_ikov	ikov.obj	high	user ice_arrow; near ikov
+obj	82	obj_82	quests/quest_ikov	ikov.obj	high	user ice_arrow; near ikov
+obj	91	obj_91	skill_herblore	herblore.obj	medium	unfinished potion
+obj	93	obj_93	skill_herblore	herblore.obj	medium	unfinished potion
+obj	95	obj_95	skill_herblore	herblore.obj	medium	unfinished potion
+obj	97	obj_97	skill_herblore	herblore.obj	medium	unfinished potion
+obj	99	obj_99	skill_herblore	herblore.obj	medium	unfinished potion
+obj	101	obj_101	skill_herblore	herblore.obj	medium	unfinished potion
+obj	103	obj_103	skill_herblore	herblore.obj	medium	unfinished potion
+obj	105	obj_105	skill_herblore	herblore.obj	medium	unfinished potion
+obj	107	obj_107	skill_herblore	herblore.obj	medium	unfinished potion
+obj	109	obj_109	skill_herblore	herblore.obj	medium	unfinished potion
+obj	111	obj_111	skill_herblore	herblore.obj	medium	unfinished potion
+obj	199	obj_199	skill_herblore	herblore.obj	medium	herb; near herblore
+obj	245	obj_245	skill_herblore	herblore.obj	medium	herb; near herblore
+obj	540	obj_540	skill_prayer	prayer.obj	low	monk robes; near prayer
+obj	544	obj_544	skill_prayer	prayer.obj	low	monk robes; near prayer
+obj	546	obj_546	skill_prayer	prayer.obj	low	monk robes; near prayer
+obj	577	obj_577	skill_magic	magic.obj	medium	wizard robe/hat; near magic
+obj	579	obj_579	skill_magic	magic.obj	medium	wizard robe/hat; near magic
+obj	626	obj_626	general	clothing.obj	low	boots/robe set; near ids split
+obj	628	obj_628	general	clothing.obj	low	boots/robe set; near ids split
+obj	630	obj_630	general	clothing.obj	low	boots/robe set; near ids split
+obj	632	obj_632	general	clothing.obj	low	boots/robe set; near ids split
+obj	634	obj_634	general	clothing.obj	low	boots/robe set; near ids split
+obj	636	obj_636	general	clothing.obj	low	boots/robe set; near ids split
+obj	638	obj_638	general	clothing.obj	low	boots/robe set; near ids split
+obj	640	obj_640	general	clothing.obj	low	boots/robe set; near ids split
+obj	642	obj_642	general	clothing.obj	low	boots/robe set; near ids split
+obj	644	obj_644	general	clothing.obj	low	boots/robe set; near ids split
+obj	646	obj_646	general	clothing.obj	low	boots/robe set; near ids split
+obj	648	obj_648	general	clothing.obj	low	boots/robe set; near ids split
+obj	650	obj_650	general	clothing.obj	low	boots/robe set; near ids split
+obj	652	obj_652	general	clothing.obj	low	boots/robe set; near ids split
+obj	654	obj_654	general	clothing.obj	low	boots/robe set; near ids split
+obj	656	obj_656	general	clothing.obj	low	boots/robe set; near ids split
+obj	658	obj_658	general	clothing.obj	low	boots/robe set; near ids split
+obj	660	obj_660	general	clothing.obj	low	boots/robe set; near ids split
+obj	662	obj_662	general	clothing.obj	low	boots/robe set; near ids split
+obj	664	obj_664	general	clothing.obj	low	boots/robe set; near ids split
+obj	716	obj_716	quests/quest_legends	legends.obj	high	user bull roarer seq legends
+obj	796	obj_796	quests/quest_itwatchtower	itwatchtower.obj	high	user exploding vial seq
+obj	797	obj_797	skill_herblore	herblore.obj	medium	herb bowl/grinder herbing seqs
+obj	798	obj_798	skill_herblore	herblore.obj	medium	herb bowl/grinder herbing seqs
+obj	799	obj_799	general	note_template.obj	low	2850 users; note template
+obj	894	obj_894	skill_combat	equipment.obj	high	arrows; user combat arrows
+obj	895	obj_895	skill_combat	equipment.obj	high	arrows; user combat arrows
+obj	896	obj_896	skill_combat	equipment.obj	high	arrows; user combat arrows
+obj	897	obj_897	skill_combat	equipment.obj	high	arrows; user combat arrows
+obj	898	obj_898	skill_combat	equipment.obj	high	arrows; user combat arrows
+obj	899	obj_899	skill_combat	equipment.obj	high	arrows; user combat arrows
+obj	900	obj_900	skill_combat	equipment.obj	high	arrows; user combat arrows
+obj	901	obj_901	skill_combat	equipment.obj	high	arrows; user combat arrows
+obj	902	obj_902	skill_combat	equipment.obj	high	arrows; user combat arrows
+obj	903	obj_903	skill_combat	equipment.obj	high	arrows; user combat arrows
+obj	904	obj_904	skill_combat	equipment.obj	high	arrows; user combat arrows
+obj	905	obj_905	skill_combat	equipment.obj	high	arrows; user combat arrows
+obj	906	obj_906	skill_combat	equipment.obj	high	arrows; user combat arrows
+obj	907	obj_907	skill_combat	equipment.obj	high	arrows; user combat arrows
+obj	908	obj_908	skill_combat	equipment.obj	high	arrows; user combat arrows
+obj	909	obj_909	skill_combat	equipment.obj	high	arrows; user combat arrows
+obj	910	obj_910	skill_combat	equipment.obj	high	arrows; user combat arrows
+obj	911	obj_911	skill_combat	equipment.obj	high	arrows; user combat arrows
+obj	912	obj_912	skill_combat	equipment.obj	high	arrows; user combat arrows
+obj	913	obj_913	skill_combat	equipment.obj	high	arrows; user combat arrows
+obj	914	obj_914	skill_combat	equipment.obj	high	arrows; user combat arrows
+obj	915	obj_915	skill_combat	equipment.obj	high	arrows; user combat arrows
+obj	916	obj_916	skill_combat	equipment.obj	high	arrows; user combat arrows
+obj	917	obj_917	skill_combat	equipment.obj	high	arrows; user combat arrows
+obj	918	obj_918	skill_combat	equipment.obj	high	arrows; user combat arrows
+obj	919	obj_919	skill_combat	equipment.obj	high	arrows; user combat arrows
+obj	920	obj_920	skill_combat	equipment.obj	high	arrows; user combat arrows
+obj	921	obj_921	skill_combat	equipment.obj	high	arrows; user combat arrows
+obj	922	obj_922	skill_combat	equipment.obj	high	arrows; user combat arrows
+obj	923	obj_923	skill_combat	equipment.obj	high	arrows; user combat arrows
+obj	924	obj_924	skill_combat	equipment.obj	high	arrows; user combat arrows
+obj	925	obj_925	skill_combat	equipment.obj	high	arrows; user combat arrows
+obj	926	obj_926	skill_combat	equipment.obj	high	arrows; user combat arrows
+obj	927	obj_927	skill_combat	equipment.obj	high	arrows; user combat arrows
+obj	928	obj_928	skill_combat	equipment.obj	high	arrows; user combat arrows
+obj	929	obj_929	skill_combat	equipment.obj	high	arrows; user combat arrows
+obj	930	obj_930	skill_combat	equipment.obj	high	arrows; user combat arrows
+obj	931	obj_931	skill_combat	equipment.obj	high	arrows; user combat arrows
+obj	932	obj_932	skill_combat	equipment.obj	high	arrows; user combat arrows
+obj	933	obj_933	skill_combat	equipment.obj	high	arrows; user combat arrows
+obj	934	obj_934	skill_combat	equipment.obj	high	arrows; user combat arrows
+obj	935	obj_935	skill_combat	equipment.obj	high	arrows; user combat arrows
+obj	936	obj_936	skill_combat	equipment.obj	high	arrows; user combat arrows
+obj	937	obj_937	skill_combat	equipment.obj	high	arrows; user combat arrows
+obj	938	obj_938	skill_combat	equipment.obj	high	arrows; user combat arrows
+obj	939	obj_939	skill_combat	equipment.obj	high	arrows; user combat arrows
+obj	940	obj_940	skill_combat	equipment.obj	high	arrows; user combat arrows
+obj	941	obj_941	skill_combat	equipment.obj	high	arrows; user combat arrows
+obj	956	obj_956	general	flier.obj	low	near general
+obj	981	obj_981	general	disk_of_returning.obj	low	near ids mixed
+obj	985	obj_985	general	crystal_key.obj	low	tooth/loop key halves
+obj	987	obj_987	general	crystal_key.obj	low	tooth/loop key halves
+obj	996	obj_996	general	coins.obj	high	user coins general
+obj	997	obj_997	general	coins.obj	high	user coins general
+obj	998	obj_998	general	coins.obj	high	user coins general
+obj	999	obj_999	general	coins.obj	high	user coins general
+obj	1000	obj_1000	general	coins.obj	high	user coins general
+obj	1001	obj_1001	general	coins.obj	high	user coins general
+obj	1002	obj_1002	general	coins.obj	high	user coins general
+obj	1003	obj_1003	general	coins.obj	high	user coins general
+obj	1004	obj_1004	general	coins.obj	high	user coins general
+obj	1007	obj_1007	general	clothing.obj	low	cape/robe; near mixed
+obj	1019	obj_1019	general	clothing.obj	low	cape/robe; near mixed
+obj	1021	obj_1021	general	clothing.obj	low	cape/robe; near mixed
+obj	1023	obj_1023	general	clothing.obj	low	cape/robe; near mixed
+obj	1025	obj_1025	general	clothing.obj	low	cape/robe; near mixed
+obj	1027	obj_1027	general	clothing.obj	low	cape/robe; near mixed
+obj	1029	obj_1029	general	clothing.obj	low	cape/robe; near mixed
+obj	1031	obj_1031	general	clothing.obj	low	cape/robe; near mixed
+obj	1033	obj_1033	general	clothing.obj	low	cape/robe; near mixed
+obj	1035	obj_1035	general	clothing.obj	low	cape/robe; near mixed
+obj	1053	obj_1053	general_use	holiday.obj	medium	h'ween mask; near general_use
+obj	1055	obj_1055	general_use	holiday.obj	medium	h'ween mask; near general_use
+obj	1057	obj_1057	general_use	holiday.obj	medium	h'ween mask; near general_use
+obj	1065	obj_1065	skill_crafting	leather/leather_gear.obj	medium	d-hide/leather; near crafting
+obj	1277	obj_1277	skill_combat	equipment.obj	medium	weapon/armour; near combat
+obj	1279	obj_1279	skill_combat	equipment.obj	medium	weapon/armour; near combat
+obj	1281	obj_1281	skill_combat	equipment.obj	medium	weapon/armour; near combat
+obj	1283	obj_1283	skill_combat	equipment.obj	medium	weapon/armour; near combat
+obj	1285	obj_1285	skill_combat	equipment.obj	medium	weapon/armour; near combat
+obj	1287	obj_1287	skill_combat	equipment.obj	medium	weapon/armour; near combat
+obj	1289	obj_1289	skill_combat	equipment.obj	medium	weapon/armour; near combat
+obj	1345	obj_1345	skill_combat	equipment.obj	medium	weapon/armour; near combat
+obj	1673	obj_1673	skill_crafting	crafting.obj	medium	amulet; near crafting
+obj	1675	obj_1675	skill_crafting	crafting.obj	medium	amulet; near crafting
+obj	1677	obj_1677	skill_crafting	crafting.obj	medium	amulet; near crafting
+obj	1679	obj_1679	skill_crafting	crafting.obj	medium	amulet; near crafting
+obj	1681	obj_1681	skill_crafting	crafting.obj	medium	amulet; near crafting
+obj	1683	obj_1683	skill_crafting	crafting.obj	medium	amulet; near crafting
+obj	1702	obj_1702	skill_crafting	crafting.obj	medium	amulet; near crafting
+obj	1745	obj_1745	skill_crafting	leather/leather_gear.obj	medium	d-hide/leather; near crafting
+obj	2203	obj_2203	skill_cooking	cooking.obj	medium	cooking item; near cooking
+obj	2303	obj_2303	skill_cooking	cooking.obj	medium	cooking item; near cooking
+obj	2460	obj_2460	skill_farming	farming.obj	low	mithril flowers; near herblore
+obj	2462	obj_2462	skill_farming	farming.obj	low	mithril flowers; near herblore
+obj	2464	obj_2464	skill_farming	farming.obj	low	mithril flowers; near herblore
+obj	2466	obj_2466	skill_farming	farming.obj	low	mithril flowers; near herblore
+obj	2468	obj_2468	skill_farming	farming.obj	low	mithril flowers; near herblore
+obj	2470	obj_2470	skill_farming	farming.obj	low	mithril flowers; near herblore
+obj	2472	obj_2472	skill_farming	farming.obj	low	mithril flowers; near herblore
+obj	2474	obj_2474	skill_farming	farming.obj	low	mithril flowers; near herblore
+obj	2476	obj_2476	skill_farming	farming.obj	low	mithril flowers; near herblore
+obj	2483	obj_2483	skill_herblore	herblore.obj	medium	unfinished potion
+obj	2487	obj_2487	skill_crafting	leather/leather_gear.obj	medium	d-hide/leather; near crafting
+obj	2489	obj_2489	skill_crafting	leather/leather_gear.obj	medium	d-hide/leather; near crafting
+obj	2491	obj_2491	skill_crafting	leather/leather_gear.obj	medium	d-hide/leather; near crafting
+obj	2505	obj_2505	skill_crafting	leather/leather_gear.obj	medium	d-hide/leather; near crafting
+obj	2509	obj_2509	skill_crafting	leather/leather_gear.obj	medium	d-hide/leather; near crafting
+obj	2520	obj_2520	areas/draynor	draynor.obj	medium	user toy horsey seq draynor
+obj	2522	obj_2522	areas/draynor	draynor.obj	medium	user toy horsey seq draynor
+obj	2524	obj_2524	areas/draynor	draynor.obj	medium	user toy horsey seq draynor
+obj	2526	obj_2526	areas/draynor	draynor.obj	medium	user toy horsey seq draynor
+obj	2542	obj_2542	skill_magic	magic.obj	low	no name; near magic
+obj	2543	obj_2543	skill_magic	magic.obj	low	no name; near magic
+obj	2544	obj_2544	skill_magic	magic.obj	low	no name; near magic
+obj	2545	obj_2545	skill_magic	magic.obj	low	no name; near magic
+obj	2546	obj_2546	skill_magic	magic.obj	low	no name; near magic
+obj	2547	obj_2547	skill_magic	magic.obj	low	no name; near magic
+obj	2548	obj_2548	skill_magic	magic.obj	low	no name; near magic
+obj	2549	obj_2549	skill_magic	magic.obj	low	no name; near magic
+obj	2581	obj_2581	skill_combat	equipment.obj	medium	weapon/armour; near combat
+obj	2587	obj_2587	skill_combat	equipment.obj	medium	weapon/armour; near combat
+obj	2595	obj_2595	skill_combat	equipment.obj	medium	weapon/armour; near combat
+obj	2599	obj_2599	skill_combat	equipment.obj	medium	weapon/armour; near combat
+obj	2601	obj_2601	skill_combat	equipment.obj	medium	weapon/armour; near combat
+obj	2603	obj_2603	skill_combat	equipment.obj	medium	weapon/armour; near combat
+obj	2605	obj_2605	skill_combat	equipment.obj	medium	weapon/armour; near combat
+obj	2607	obj_2607	skill_combat	equipment.obj	medium	weapon/armour; near combat
+obj	2609	obj_2609	skill_combat	equipment.obj	medium	weapon/armour; near combat
+obj	2611	obj_2611	skill_combat	equipment.obj	medium	weapon/armour; near combat
+obj	2613	obj_2613	skill_combat	equipment.obj	medium	weapon/armour; near combat
+obj	2619	obj_2619	skill_combat	equipment.obj	medium	weapon/armour; near combat
+obj	2661	obj_2661	skill_combat	equipment.obj	medium	weapon/armour; near combat
+obj	2663	obj_2663	skill_combat	equipment.obj	medium	weapon/armour; near combat
+obj	2665	obj_2665	skill_combat	equipment.obj	medium	weapon/armour; near combat
+obj	2667	obj_2667	skill_combat	equipment.obj	medium	weapon/armour; near combat
+obj	2867	obj_2867	skill_combat	equipment.obj	high	arrows; user combat arrows
+obj	2868	obj_2868	skill_combat	equipment.obj	high	arrows; user combat arrows
+obj	2869	obj_2869	skill_combat	equipment.obj	high	arrows; user combat arrows
+obj	2870	obj_2870	skill_combat	equipment.obj	high	arrows; user combat arrows
+obj	2894	obj_2894	general	clothing.obj	low	boots/robe set; near ids split
+obj	2896	obj_2896	general	clothing.obj	low	boots/robe set; near ids split
+obj	2898	obj_2898	general	clothing.obj	low	boots/robe set; near ids split
+obj	2900	obj_2900	general	clothing.obj	low	boots/robe set; near ids split
+obj	2902	obj_2902	general	clothing.obj	low	boots/robe set; near ids split
+obj	2904	obj_2904	general	clothing.obj	low	boots/robe set; near ids split
+obj	2906	obj_2906	general	clothing.obj	low	boots/robe set; near ids split
+obj	2908	obj_2908	general	clothing.obj	low	boots/robe set; near ids split
+obj	2910	obj_2910	general	clothing.obj	low	boots/robe set; near ids split
+obj	2912	obj_2912	general	clothing.obj	low	boots/robe set; near ids split
+obj	2914	obj_2914	general	clothing.obj	low	boots/robe set; near ids split
+obj	2916	obj_2916	general	clothing.obj	low	boots/robe set; near ids split
+obj	2918	obj_2918	general	clothing.obj	low	boots/robe set; near ids split
+obj	2920	obj_2920	general	clothing.obj	low	boots/robe set; near ids split
+obj	2922	obj_2922	general	clothing.obj	low	boots/robe set; near ids split
+obj	2924	obj_2924	general	clothing.obj	low	boots/robe set; near ids split
+obj	2926	obj_2926	general	clothing.obj	low	boots/robe set; near ids split
+obj	2928	obj_2928	general	clothing.obj	low	boots/robe set; near ids split
+obj	2930	obj_2930	general	clothing.obj	low	boots/robe set; near ids split
+obj	2932	obj_2932	general	clothing.obj	low	boots/robe set; near ids split
+obj	2934	obj_2934	general	clothing.obj	low	boots/robe set; near ids split
+obj	2936	obj_2936	general	clothing.obj	low	boots/robe set; near ids split
+obj	2938	obj_2938	general	clothing.obj	low	boots/robe set; near ids split
+obj	2940	obj_2940	general	clothing.obj	low	boots/robe set; near ids split
+obj	2942	obj_2942	general	clothing.obj	low	boots/robe set; near ids split
+obj	2963	obj_2963	quests/quest_druidspirit	druidspirit.obj	high	user druidic spirit seq; near
+obj	3002	obj_3002	skill_herblore	herblore.obj	medium	unfinished potion
+obj	3004	obj_3004	skill_herblore	herblore.obj	medium	unfinished potion
+obj	3177	obj_3177	general	banana.obj	medium	user eat banana seq general
+obj	3231	obj_3231	quests/quest_regicide	regicide.obj	low	symbols; near regicide
+obj	3233	obj_3233	quests/quest_regicide	regicide.obj	low	symbols; near regicide
+obj	3235	obj_3235	quests/quest_regicide	regicide.obj	low	symbols; near regicide
+obj	3237	obj_3237	quests/quest_regicide	regicide.obj	low	symbols; near regicide
+obj	3325	obj_3325	skill_crafting	crafting.obj	low	vampire dust; near crafting
+obj	3337	obj_3337	skill_crafting	snelm/snelm.obj	high	snelm; near crafting
+obj	3339	obj_3339	skill_crafting	snelm/snelm.obj	high	snelm; near crafting
+obj	3341	obj_3341	skill_crafting	snelm/snelm.obj	high	snelm; near crafting
+obj	3343	obj_3343	skill_crafting	snelm/snelm.obj	high	snelm; near crafting
+obj	3379	obj_3379	skill_fishing	fishing.obj	medium	slimy eel; near fishing
+obj	3474	obj_3474	skill_combat	equipment.obj	medium	weapon/armour; near combat
+obj	3475	obj_3475	skill_combat	equipment.obj	medium	weapon/armour; near combat
+obj	3479	obj_3479	skill_combat	equipment.obj	medium	weapon/armour; near combat
+obj	3759	obj_3759	quests/quest_viking	viking.obj	medium	fremennik clothes; near viking
+obj	3761	obj_3761	quests/quest_viking	viking.obj	medium	fremennik clothes; near viking
+obj	3763	obj_3763	quests/quest_viking	viking.obj	medium	fremennik clothes; near viking
+obj	3765	obj_3765	quests/quest_viking	viking.obj	medium	fremennik clothes; near viking
+obj	3767	obj_3767	quests/quest_viking	viking.obj	medium	fremennik clothes; near viking
+obj	3769	obj_3769	quests/quest_viking	viking.obj	medium	fremennik clothes; near viking
+obj	3771	obj_3771	quests/quest_viking	viking.obj	medium	fremennik clothes; near viking
+obj	3773	obj_3773	quests/quest_viking	viking.obj	medium	fremennik clothes; near viking
+obj	3775	obj_3775	quests/quest_viking	viking.obj	medium	fremennik clothes; near viking
+obj	3777	obj_3777	quests/quest_viking	viking.obj	medium	fremennik clothes; near viking
+obj	3779	obj_3779	quests/quest_viking	viking.obj	medium	fremennik clothes; near viking
+obj	3781	obj_3781	quests/quest_viking	viking.obj	medium	fremennik clothes; near viking
+obj	3783	obj_3783	quests/quest_viking	viking.obj	medium	fremennik clothes; near viking
+obj	3785	obj_3785	quests/quest_viking	viking.obj	medium	fremennik clothes; near viking
+obj	3787	obj_3787	quests/quest_viking	viking.obj	medium	fremennik clothes; near viking
+obj	3789	obj_3789	quests/quest_viking	viking.obj	medium	fremennik clothes; near viking
+obj	3799	obj_3799	quests/quest_viking	viking.obj	medium	fremennik clothes; near viking
+obj	3803	obj_3803	general	beer.obj	medium	user walk anims general
+obj	3807	obj_3807	skill_combat	equipment.obj	medium	user bolt combat
+obj	3808	obj_3808	skill_combat	equipment.obj	medium	user bolt combat
+obj	3809	obj_3809	skill_combat	equipment.obj	medium	user bolt combat

@@ -1,251 +1,251 @@
 type	id	name	home_folder	home_file	confidence	reason
-varbit	9535	varbit_current_runeday	interface_collection	configs/interface_collection.varbit	medium	script folder interface_collection
+varbit	9535	varbit_current_runeday	interface_collection	interface_collection.varbit	medium	script folder interface_collection
 varbit	13713	varbit_curseofzaros	stay	-	high	only generic quests script
-varbit	12154	varbit_cutscene_force_sidepanel	quests/quest_enlightenedjourney	configs/quest_enlightenedjourney.varbit	medium	single script folder
-varbit	542	varbit_cutscene_status	general	configs/cutscene.varbit	medium	many quests and locs share it
-varbit	3854	varbit_cws_warning_4	areas/area_stronghold	configs/area_stronghold.varbit	medium	single script folder
-varbit	3859	varbit_cws_warning_9	quests/quest_itgronigen	configs/quest_itgronigen.varbit	medium	single script folder
-varbit	3860	varbit_cws_warning_10	areas/area_alkharid	configs/area_alkharid.varbit	medium	single script folder
-varbit	3861	varbit_cws_warning_11	quests/quest_deserttreasure	configs/quest_deserttreasure.varbit	medium	single script folder
-varbit	3862	varbit_cws_warning_12	quests/quest_itwatchtower	configs/quest_itwatchtower.varbit	medium	single script folder
-varbit	3870	varbit_cws_warning_20	quests/quest_druidspirit	configs/quest_druidspirit.varbit	medium	single script folder
-varbit	3872	varbit_cws_warning_24	quests/quest_death	configs/quest_death.varbit	medium	single script folder
-varbit	10568	varbit_daddyshome_bed	quests/quest_daddyshome	configs/quest_daddyshome.varbit	high	stem daddyshome; quest scripts
-varbit	10569	varbit_daddyshome_carpet	quests/quest_daddyshome	configs/quest_daddyshome.varbit	high	stem daddyshome; quest scripts
-varbit	10565	varbit_daddyshome_chair	quests/quest_daddyshome	configs/quest_daddyshome.varbit	high	stem daddyshome; quest scripts
-varbit	10570	varbit_daddyshome_status	quests/quest_daddyshome	configs/quest_daddyshome.varbit	high	stem daddyshome; quest scripts
-varbit	10563	varbit_daddyshome_stool_1	quests/quest_daddyshome	configs/quest_daddyshome.varbit	high	stem daddyshome; quest scripts
-varbit	10564	varbit_daddyshome_stool_2	quests/quest_daddyshome	configs/quest_daddyshome.varbit	high	stem daddyshome; quest scripts
-varbit	10566	varbit_daddyshome_table_1	quests/quest_daddyshome	configs/quest_daddyshome.varbit	high	stem daddyshome; quest scripts
-varbit	10567	varbit_daddyshome_table_2	quests/quest_daddyshome	configs/quest_daddyshome.varbit	high	stem daddyshome; quest scripts
-varbit	814	varbit_dag_island_quick_travel	areas/area_rellekka	configs/area_rellekka.varbit	medium	used by Rellekka dagannoth ferryman
-varbit	812	varbit_dagannoth_island_exposition_spam	quests/quest_viking	configs/quest_viking.varbit	medium	single script folder
-varbit	11707	varbit_dagboss_chamber_entrance	minigames/minigame_dagannothkings	configs/minigame_dagannothkings.varbit	medium	dagexp boss room ladder loc
-varbit	10449	varbit_darkm_shortcut_inner	areas/area_darkmeyer	configs/area_darkmeyer.varbit	high	stem darkm_; darkmeyer shortcut locs
-varbit	10450	varbit_darkm_shortcut_outer	areas/area_darkmeyer	configs/area_darkmeyer.varbit	high	stem darkm_; darkmeyer shortcut locs
-varbit	278	varbit_darkness_level	general	configs/darkness.varbit	medium	shared by several quests
-varbit	2449	varbit_deadman_finalarea_hidenpcs	minigames/minigame_deadman	configs/minigame_deadman.varbit	high	stem deadman_
-varbit	12425	varbit_deadman_guarded_mode	minigames/minigame_deadman	configs/minigame_deadman.varbit	high	stem deadman_
-varbit	4153	varbit_deadman_mode	minigames/minigame_deadman	configs/minigame_deadman.varbit	high	stem deadman_
-varbit	1354	varbit_deal_barrel	quests/quest_rumdeal	configs/quest_rumdeal.varbit	high	stem deal_; rumdeal scripts
-varbit	1366	varbit_deal_farming	quests/quest_rumdeal	configs/quest_rumdeal.varbit	high	stem deal_; rumdeal scripts
-varbit	1355	varbit_deal_multi_hopper	quests/quest_rumdeal	configs/quest_rumdeal.varbit	high	stem deal_; rumdeal scripts
-varbit	19567	varbit_deepfin_dwarf_durrik_met	areas/area_deepfin_point	configs/area_deepfin_point.varbit	high	stem deepfin_; deepfin npc
-varbit	2572	varbit_delrith_dark_wizards_killed	quests/quest_demon	configs/quest_demon.varbit	high	stem delrith_; demon scripts
-varbit	2568	varbit_delrith_drain_key	quests/quest_demon	configs/quest_demon.varbit	high	stem delrith_; demon scripts
-varbit	2562	varbit_delrith_incantation_1	quests/quest_demon	configs/quest_demon.varbit	high	stem delrith_; demon scripts
-varbit	2563	varbit_delrith_incantation_2	quests/quest_demon	configs/quest_demon.varbit	high	stem delrith_; demon scripts
-varbit	2564	varbit_delrith_incantation_3	quests/quest_demon	configs/quest_demon.varbit	high	stem delrith_; demon scripts
-varbit	2565	varbit_delrith_incantation_4	quests/quest_demon	configs/quest_demon.varbit	high	stem delrith_; demon scripts
-varbit	2566	varbit_delrith_incantation_5	quests/quest_demon	configs/quest_demon.varbit	high	stem delrith_; demon scripts
-varbit	2569	varbit_delrith_seen_summoning_cutscene	quests/quest_demon	configs/quest_demon.varbit	high	stem delrith_; demon scripts
-varbit	2567	varbit_delrith_silverlight_case	quests/quest_demon	configs/quest_demon.varbit	high	stem delrith_; demon scripts
-varbit	16777	varbit_demon_slayer_lamps	quests/quest_demon	configs/quest_demon.varbit	medium	demon slayer name
-varbit	2561	varbit_demonslayer_main	quests/quest_demon	configs/quest_demon.varbit	high	stem demonslayer; demon scripts
-varbit	1353	varbit_desert_alkharid_alis_visible	areas/area_alkharid	configs/area_alkharid.varbit	medium	name alkharid; Ali npcs
-varbit	4483	varbit_desert_diary_easy_complete	interface_diaries	configs/interface_diaries.varbit	high	diary vars; interface_diaries scripts
-varbit	4486	varbit_desert_diary_elite_complete	interface_diaries	configs/interface_diaries.varbit	high	diary vars; interface_diaries scripts
-varbit	4485	varbit_desert_diary_hard_complete	interface_diaries	configs/interface_diaries.varbit	high	diary vars; interface_diaries scripts
-varbit	4484	varbit_desert_diary_medium_complete	interface_diaries	configs/interface_diaries.varbit	high	diary vars; interface_diaries scripts
-varbit	6295	varbit_desert_easy_count	interface_diaries	configs/interface_diaries.varbit	high	diary vars; interface_diaries scripts
-varbit	6298	varbit_desert_elite_count	interface_diaries	configs/interface_diaries.varbit	high	diary vars; interface_diaries scripts
-varbit	6297	varbit_desert_hard_count	interface_diaries	configs/interface_diaries.varbit	high	diary vars; interface_diaries scripts
-varbit	6296	varbit_desert_med_count	interface_diaries	configs/interface_diaries.varbit	high	diary vars; interface_diaries scripts
-varbit	358	varbit_deserttreasure	quests/quest_deserttreasure	configs/quest_deserttreasure.varbit	high	stem deserttreasure; quest scripts
-varbit	1466	varbit_devious_altar	quests/quest_deviousminds	configs/quest_deviousminds.varbit	high	stem devious; quest scripts
-varbit	14786	varbit_devious_cutscene	quests/quest_deviousminds	configs/quest_deviousminds.varbit	high	stem devious; quest scripts
-varbit	1465	varbit_devious_main	quests/quest_deviousminds	configs/quest_deviousminds.varbit	high	stem devious; quest scripts
-varbit	1467	varbit_devious_monk	quests/quest_deviousminds	configs/quest_deviousminds.varbit	high	stem devious; quest scripts
-varbit	14784	varbit_devious_monk_met	quests/quest_deviousminds	configs/quest_deviousminds.varbit	high	stem devious; quest scripts
-varbit	14785	varbit_devious_monk_orb_given	quests/quest_deviousminds	configs/quest_deviousminds.varbit	high	stem devious; quest scripts
-varbit	254	varbit_directionalsfixed	quests/quest_onesmallfavour	configs/quest_onesmallfavour.varbit	medium	single script folder
-varbit	5607	varbit_displayname_changedthissession	tutorial	configs/tutorial.varbit	medium	tutorial scripts
-varbit	5605	varbit_displayname_status	tutorial	configs/tutorial.varbit	medium	tutorial scripts
-varbit	10448	varbit_dmine_daeyalt_converter_intro	areas/area_daeyalt_mine	configs/area_daeyalt_mine.varbit	high	stem dmine_; follows owner
-varbit	15833	varbit_dog_unlock_1	quests/quest_ruffsituation	configs/quest_ruffsituation.varbit	medium	dogq quest and its unlocked dog pets
-varbit	15834	varbit_dog_unlock_2	quests/quest_ruffsituation	configs/quest_ruffsituation.varbit	medium	dogq quest and its unlocked dog pets
-varbit	15835	varbit_dog_unlock_3	quests/quest_ruffsituation	configs/quest_ruffsituation.varbit	medium	dogq quest and its unlocked dog pets
-varbit	15836	varbit_dog_unlock_4	quests/quest_ruffsituation	configs/quest_ruffsituation.varbit	medium	dogq quest and its unlocked dog pets
-varbit	15837	varbit_dog_unlock_5	quests/quest_ruffsituation	configs/quest_ruffsituation.varbit	medium	dogq quest and its unlocked dog pets
-varbit	15838	varbit_dog_unlock_6	quests/quest_ruffsituation	configs/quest_ruffsituation.varbit	medium	dogq quest and its unlocked dog pets
-varbit	15839	varbit_dog_unlock_7	quests/quest_ruffsituation	configs/quest_ruffsituation.varbit	medium	dogq quest and its unlocked dog pets
-varbit	15840	varbit_dog_unlock_8	quests/quest_ruffsituation	configs/quest_ruffsituation.varbit	medium	dogq quest and its unlocked dog pets
-varbit	15841	varbit_dog_unlock_9	quests/quest_ruffsituation	configs/quest_ruffsituation.varbit	medium	dogq quest and its unlocked dog pets
-varbit	15894	varbit_dogq_puppy_one_den	quests/quest_ruffsituation	configs/quest_ruffsituation.varbit	medium	dogq quest and its unlocked dog pets
-varbit	15896	varbit_dogq_puppy_three_den	quests/quest_ruffsituation	configs/quest_ruffsituation.varbit	medium	dogq quest and its unlocked dog pets
-varbit	15895	varbit_dogq_puppy_two_den	quests/quest_ruffsituation	configs/quest_ruffsituation.varbit	medium	dogq quest and its unlocked dog pets
-varbit	15897	varbit_dogq_stray_follower	quests/quest_ruffsituation	configs/quest_ruffsituation.varbit	medium	dogq quest and its unlocked dog pets
-varbit	15898	varbit_dogq_stray_follower_goblin	quests/quest_ruffsituation	configs/quest_ruffsituation.varbit	medium	dogq quest and its unlocked dog pets
-varbit	15889	varbit_dogquest	quests/quest_ruffsituation	configs/quest_ruffsituation.varbit	medium	dogq quest and its unlocked dog pets
-varbit	33	varbit_dorgesh_light_bulb_00	areas/dorgeshkaan	configs/dorgeshkaan.varbit	high	stem dorgesh; dorgesh lamp locs
-varbit	297	varbit_dorgesh_light_bulb_01	areas/dorgeshkaan	configs/dorgeshkaan.varbit	high	stem dorgesh; dorgesh lamp locs
-varbit	998	varbit_dorgesh_light_bulb_03	areas/dorgeshkaan	configs/dorgeshkaan.varbit	high	stem dorgesh; dorgesh lamp locs
-varbit	3263	varbit_dorgesh_light_bulb_04	areas/dorgeshkaan	configs/dorgeshkaan.varbit	high	stem dorgesh; dorgesh lamp locs
-varbit	3469	varbit_dorgesh_light_bulb_10	areas/dorgeshkaan	configs/dorgeshkaan.varbit	high	stem dorgesh; dorgesh lamp locs
-varbit	3470	varbit_dorgesh_light_bulb_11	areas/dorgeshkaan	configs/dorgeshkaan.varbit	high	stem dorgesh; dorgesh lamp locs
-varbit	3471	varbit_dorgesh_light_bulb_12	areas/dorgeshkaan	configs/dorgeshkaan.varbit	high	stem dorgesh; dorgesh lamp locs
-varbit	3472	varbit_dorgesh_light_bulb_13	areas/dorgeshkaan	configs/dorgeshkaan.varbit	high	stem dorgesh; dorgesh lamp locs
-varbit	3473	varbit_dorgesh_light_bulb_14	areas/dorgeshkaan	configs/dorgeshkaan.varbit	high	stem dorgesh; dorgesh lamp locs
-varbit	3474	varbit_dorgesh_light_bulb_15	areas/dorgeshkaan	configs/dorgeshkaan.varbit	high	stem dorgesh; dorgesh lamp locs
-varbit	3475	varbit_dorgesh_light_bulb_16	areas/dorgeshkaan	configs/dorgeshkaan.varbit	high	stem dorgesh; dorgesh lamp locs
-varbit	3476	varbit_dorgesh_light_bulb_17	areas/dorgeshkaan	configs/dorgeshkaan.varbit	high	stem dorgesh; dorgesh lamp locs
-varbit	3477	varbit_dorgesh_light_bulb_18	areas/dorgeshkaan	configs/dorgeshkaan.varbit	high	stem dorgesh; dorgesh lamp locs
-varbit	3478	varbit_dorgesh_light_bulb_19	areas/dorgeshkaan	configs/dorgeshkaan.varbit	high	stem dorgesh; dorgesh lamp locs
-varbit	3479	varbit_dorgesh_light_bulb_20	areas/dorgeshkaan	configs/dorgeshkaan.varbit	high	stem dorgesh; dorgesh lamp locs
-varbit	3480	varbit_dorgesh_light_bulb_21	areas/dorgeshkaan	configs/dorgeshkaan.varbit	high	stem dorgesh; dorgesh lamp locs
-varbit	3481	varbit_dorgesh_light_bulb_22	areas/dorgeshkaan	configs/dorgeshkaan.varbit	high	stem dorgesh; dorgesh lamp locs
-varbit	3482	varbit_dorgesh_light_bulb_23	areas/dorgeshkaan	configs/dorgeshkaan.varbit	high	stem dorgesh; dorgesh lamp locs
-varbit	3483	varbit_dorgesh_light_bulb_24	areas/dorgeshkaan	configs/dorgeshkaan.varbit	high	stem dorgesh; dorgesh lamp locs
-varbit	3484	varbit_dorgesh_light_bulb_25	areas/dorgeshkaan	configs/dorgeshkaan.varbit	high	stem dorgesh; dorgesh lamp locs
-varbit	3485	varbit_dorgesh_light_bulb_26	areas/dorgeshkaan	configs/dorgeshkaan.varbit	high	stem dorgesh; dorgesh lamp locs
-varbit	3486	varbit_dorgesh_light_bulb_27	areas/dorgeshkaan	configs/dorgeshkaan.varbit	high	stem dorgesh; dorgesh lamp locs
-varbit	3487	varbit_dorgesh_light_bulb_28	areas/dorgeshkaan	configs/dorgeshkaan.varbit	high	stem dorgesh; dorgesh lamp locs
-varbit	3488	varbit_dorgesh_light_bulb_29	areas/dorgeshkaan	configs/dorgeshkaan.varbit	high	stem dorgesh; dorgesh lamp locs
-varbit	3489	varbit_dorgesh_light_bulb_30	areas/dorgeshkaan	configs/dorgeshkaan.varbit	high	stem dorgesh; dorgesh lamp locs
-varbit	3490	varbit_dorgesh_light_bulb_31	areas/dorgeshkaan	configs/dorgeshkaan.varbit	high	stem dorgesh; dorgesh lamp locs
-varbit	3491	varbit_dorgesh_light_bulb_32	areas/dorgeshkaan	configs/dorgeshkaan.varbit	high	stem dorgesh; dorgesh lamp locs
-varbit	3492	varbit_dorgesh_light_bulb_33	areas/dorgeshkaan	configs/dorgeshkaan.varbit	high	stem dorgesh; dorgesh lamp locs
-varbit	3493	varbit_dorgesh_light_bulb_34	areas/dorgeshkaan	configs/dorgeshkaan.varbit	high	stem dorgesh; dorgesh lamp locs
-varbit	3494	varbit_dorgesh_light_bulb_35	areas/dorgeshkaan	configs/dorgeshkaan.varbit	high	stem dorgesh; dorgesh lamp locs
-varbit	3495	varbit_dorgesh_light_bulb_36	areas/dorgeshkaan	configs/dorgeshkaan.varbit	high	stem dorgesh; dorgesh lamp locs
-varbit	3496	varbit_dorgesh_light_bulb_37	areas/dorgeshkaan	configs/dorgeshkaan.varbit	high	stem dorgesh; dorgesh lamp locs
-varbit	3497	varbit_dorgesh_light_bulb_38	areas/dorgeshkaan	configs/dorgeshkaan.varbit	high	stem dorgesh; dorgesh lamp locs
-varbit	3498	varbit_dorgesh_light_bulb_39	areas/dorgeshkaan	configs/dorgeshkaan.varbit	high	stem dorgesh; dorgesh lamp locs
-varbit	3499	varbit_dorgesh_light_bulb_40	areas/dorgeshkaan	configs/dorgeshkaan.varbit	high	stem dorgesh; dorgesh lamp locs
-varbit	3500	varbit_dorgesh_light_bulb_41	areas/dorgeshkaan	configs/dorgeshkaan.varbit	high	stem dorgesh; dorgesh lamp locs
-varbit	3501	varbit_dorgesh_light_bulb_42	areas/dorgeshkaan	configs/dorgeshkaan.varbit	high	stem dorgesh; dorgesh lamp locs
-varbit	3502	varbit_dorgesh_light_bulb_43	areas/dorgeshkaan	configs/dorgeshkaan.varbit	high	stem dorgesh; dorgesh lamp locs
-varbit	3503	varbit_dorgesh_light_bulb_44	areas/dorgeshkaan	configs/dorgeshkaan.varbit	high	stem dorgesh; dorgesh lamp locs
-varbit	3504	varbit_dorgesh_light_bulb_45	areas/dorgeshkaan	configs/dorgeshkaan.varbit	high	stem dorgesh; dorgesh lamp locs
-varbit	3505	varbit_dorgesh_light_bulb_46	areas/dorgeshkaan	configs/dorgeshkaan.varbit	high	stem dorgesh; dorgesh lamp locs
-varbit	3506	varbit_dorgesh_light_bulb_47	areas/dorgeshkaan	configs/dorgeshkaan.varbit	high	stem dorgesh; dorgesh lamp locs
-varbit	3507	varbit_dorgesh_light_bulb_48	areas/dorgeshkaan	configs/dorgeshkaan.varbit	high	stem dorgesh; dorgesh lamp locs
-varbit	3508	varbit_dorgesh_light_bulb_49	areas/dorgeshkaan	configs/dorgeshkaan.varbit	high	stem dorgesh; dorgesh lamp locs
-varbit	3509	varbit_dorgesh_light_bulb_50	areas/dorgeshkaan	configs/dorgeshkaan.varbit	high	stem dorgesh; dorgesh lamp locs
-varbit	3510	varbit_dorgesh_light_bulb_51	areas/dorgeshkaan	configs/dorgeshkaan.varbit	high	stem dorgesh; dorgesh lamp locs
-varbit	3511	varbit_dorgesh_light_bulb_52	areas/dorgeshkaan	configs/dorgeshkaan.varbit	high	stem dorgesh; dorgesh lamp locs
-varbit	3512	varbit_dorgesh_light_bulb_53	areas/dorgeshkaan	configs/dorgeshkaan.varbit	high	stem dorgesh; dorgesh lamp locs
-varbit	3513	varbit_dorgesh_light_bulb_54	areas/dorgeshkaan	configs/dorgeshkaan.varbit	high	stem dorgesh; dorgesh lamp locs
-varbit	3514	varbit_dorgesh_light_bulb_55	areas/dorgeshkaan	configs/dorgeshkaan.varbit	high	stem dorgesh; dorgesh lamp locs
-varbit	3515	varbit_dorgesh_light_bulb_56	areas/dorgeshkaan	configs/dorgeshkaan.varbit	high	stem dorgesh; dorgesh lamp locs
-varbit	3516	varbit_dorgesh_light_bulb_57	areas/dorgeshkaan	configs/dorgeshkaan.varbit	high	stem dorgesh; dorgesh lamp locs
-varbit	3517	varbit_dorgesh_light_bulb_58	areas/dorgeshkaan	configs/dorgeshkaan.varbit	high	stem dorgesh; dorgesh lamp locs
-varbit	3518	varbit_dorgesh_light_bulb_59	areas/dorgeshkaan	configs/dorgeshkaan.varbit	high	stem dorgesh; dorgesh lamp locs
-varbit	3519	varbit_dorgesh_light_bulb_60	areas/dorgeshkaan	configs/dorgeshkaan.varbit	high	stem dorgesh; dorgesh lamp locs
-varbit	3520	varbit_dorgesh_light_bulb_61	areas/dorgeshkaan	configs/dorgeshkaan.varbit	high	stem dorgesh; dorgesh lamp locs
-varbit	3521	varbit_dorgesh_light_bulb_62	areas/dorgeshkaan	configs/dorgeshkaan.varbit	high	stem dorgesh; dorgesh lamp locs
-varbit	3522	varbit_dorgesh_light_bulb_63	areas/dorgeshkaan	configs/dorgeshkaan.varbit	high	stem dorgesh; dorgesh lamp locs
-varbit	4032	varbit_dorgesh_light_bulb_05	areas/dorgeshkaan	configs/dorgeshkaan.varbit	high	stem dorgesh; dorgesh lamp locs
-varbit	4033	varbit_dorgesh_light_bulb_07	areas/dorgeshkaan	configs/dorgeshkaan.varbit	high	stem dorgesh; dorgesh lamp locs
-varbit	4034	varbit_dorgesh_light_bulb_08	areas/dorgeshkaan	configs/dorgeshkaan.varbit	high	stem dorgesh; dorgesh lamp locs
-varbit	4035	varbit_dorgesh_light_bulb_06	areas/dorgeshkaan	configs/dorgeshkaan.varbit	high	stem dorgesh; dorgesh lamp locs
-varbit	4036	varbit_dorgesh_light_bulb_09	areas/dorgeshkaan	configs/dorgeshkaan.varbit	high	stem dorgesh; dorgesh lamp locs
-varbit	4037	varbit_dorgesh_light_bulb_02	areas/dorgeshkaan	configs/dorgeshkaan.varbit	high	stem dorgesh; dorgesh lamp locs
-varbit	3980	varbit_dorgesh_zanik_in_city	quests/quest_anothersliceofham	configs/quest_anothersliceofham.varbit	medium	quest script; Zanik npc
-varbit	11210	varbit_doti	quests/quest_deathontheisle	configs/quest_deathontheisle.varbit	high	stem doti; quest scripts
-varbit	11240	varbit_doti_accused_constantinius	quests/quest_deathontheisle	configs/quest_deathontheisle.varbit	high	stem doti; quest scripts
-varbit	11239	varbit_doti_accused_cozyac	quests/quest_deathontheisle	configs/quest_deathontheisle.varbit	high	stem doti; quest scripts
-varbit	11248	varbit_doti_accused_patzi	quests/quest_deathontheisle	configs/quest_deathontheisle.varbit	high	stem doti; quest scripts
-varbit	11242	varbit_doti_accused_pavo	quests/quest_deathontheisle	configs/quest_deathontheisle.varbit	high	stem doti; quest scripts
-varbit	11241	varbit_doti_accused_xocotla	quests/quest_deathontheisle	configs/quest_deathontheisle.varbit	high	stem doti; quest scripts
-varbit	11253	varbit_doti_actors_chat	quests/quest_deathontheisle	configs/quest_deathontheisle.varbit	high	stem doti; quest scripts
-varbit	11229	varbit_doti_adala_fight_outcome	quests/quest_deathontheisle	configs/quest_deathontheisle.varbit	high	stem doti; quest scripts
-varbit	11249	varbit_doti_backstage_intro	quests/quest_deathontheisle	configs/quest_deathontheisle.varbit	high	stem doti; quest scripts
-varbit	11223	varbit_doti_bodycheck	quests/quest_deathontheisle	configs/quest_deathontheisle.varbit	high	stem doti; quest scripts
-varbit	11254	varbit_doti_bookshelf_chat	quests/quest_deathontheisle	configs/quest_deathontheisle.varbit	high	stem doti; quest scripts
-varbit	11250	varbit_doti_bookshelf_clue	quests/quest_deathontheisle	configs/quest_deathontheisle.varbit	high	stem doti; quest scripts
-varbit	11256	varbit_doti_clothing_chat	quests/quest_deathontheisle	configs/quest_deathontheisle.varbit	high	stem doti; quest scripts
-varbit	11252	varbit_doti_clothing_clue	quests/quest_deathontheisle	configs/quest_deathontheisle.varbit	high	stem doti; quest scripts
-varbit	11218	varbit_doti_clue1	quests/quest_deathontheisle	configs/quest_deathontheisle.varbit	high	stem doti; quest scripts
-varbit	11219	varbit_doti_clue2	quests/quest_deathontheisle	configs/quest_deathontheisle.varbit	high	stem doti; quest scripts
-varbit	11220	varbit_doti_clue3	quests/quest_deathontheisle	configs/quest_deathontheisle.varbit	high	stem doti; quest scripts
-varbit	11221	varbit_doti_clue4	quests/quest_deathontheisle	configs/quest_deathontheisle.varbit	high	stem doti; quest scripts
-varbit	11222	varbit_doti_clue5	quests/quest_deathontheisle	configs/quest_deathontheisle.varbit	high	stem doti; quest scripts
-varbit	11257	varbit_doti_final_accusation_intro	quests/quest_deathontheisle	configs/quest_deathontheisle.varbit	high	stem doti; quest scripts
-varbit	11258	varbit_doti_final_fight	quests/quest_deathontheisle	configs/quest_deathontheisle.varbit	high	stem doti; quest scripts
-varbit	11233	varbit_doti_given_items	quests/quest_deathontheisle	configs/quest_deathontheisle.varbit	high	stem doti; quest scripts
-varbit	11230	varbit_doti_initial_conversation	quests/quest_deathontheisle	configs/quest_deathontheisle.varbit	high	stem doti; quest scripts
-varbit	11227	varbit_doti_investigated_constantinius	quests/quest_deathontheisle	configs/quest_deathontheisle.varbit	high	stem doti; quest scripts
-varbit	11238	varbit_doti_investigated_contract	quests/quest_deathontheisle	configs/quest_deathontheisle.varbit	high	stem doti; quest scripts
-varbit	11225	varbit_doti_investigated_cozyac	quests/quest_deathontheisle	configs/quest_deathontheisle.varbit	high	stem doti; quest scripts
-varbit	11235	varbit_doti_investigated_flask	quests/quest_deathontheisle	configs/quest_deathontheisle.varbit	high	stem doti; quest scripts
-varbit	11236	varbit_doti_investigated_labels	quests/quest_deathontheisle	configs/quest_deathontheisle.varbit	high	stem doti; quest scripts
-varbit	11237	varbit_doti_investigated_letter	quests/quest_deathontheisle	configs/quest_deathontheisle.varbit	high	stem doti; quest scripts
-varbit	11234	varbit_doti_investigated_patzi	quests/quest_deathontheisle	configs/quest_deathontheisle.varbit	high	stem doti; quest scripts
-varbit	11226	varbit_doti_investigated_pavo	quests/quest_deathontheisle	configs/quest_deathontheisle.varbit	high	stem doti; quest scripts
-varbit	11224	varbit_doti_investigated_xocotla	quests/quest_deathontheisle	configs/quest_deathontheisle.varbit	high	stem doti; quest scripts
-varbit	11231	varbit_doti_mask_assignment	quests/quest_deathontheisle	configs/quest_deathontheisle.varbit	high	stem doti; quest scripts
-varbit	11259	varbit_doti_mask_dialogue	quests/quest_deathontheisle	configs/quest_deathontheisle.varbit	high	stem doti; quest scripts
-varbit	11214	varbit_doti_met_constantinius	quests/quest_deathontheisle	configs/quest_deathontheisle.varbit	high	stem doti; quest scripts
-varbit	11212	varbit_doti_met_cozyac	quests/quest_deathontheisle	configs/quest_deathontheisle.varbit	high	stem doti; quest scripts
-varbit	11213	varbit_doti_met_pavo	quests/quest_deathontheisle	configs/quest_deathontheisle.varbit	high	stem doti; quest scripts
-varbit	11211	varbit_doti_met_xocotla	quests/quest_deathontheisle	configs/quest_deathontheisle.varbit	high	stem doti; quest scripts
-varbit	11228	varbit_doti_pickpocket_adala	quests/quest_deathontheisle	configs/quest_deathontheisle.varbit	high	stem doti; quest scripts
-varbit	11216	varbit_doti_pickpocket_cozyac	quests/quest_deathontheisle	configs/quest_deathontheisle.varbit	high	stem doti; quest scripts
-varbit	11217	varbit_doti_pickpocket_pavo	quests/quest_deathontheisle	configs/quest_deathontheisle.varbit	high	stem doti; quest scripts
-varbit	11215	varbit_doti_pickpocket_xocotla	quests/quest_deathontheisle	configs/quest_deathontheisle.varbit	high	stem doti; quest scripts
-varbit	11255	varbit_doti_poison_chat	quests/quest_deathontheisle	configs/quest_deathontheisle.varbit	high	stem doti; quest scripts
-varbit	11251	varbit_doti_poison_clue	quests/quest_deathontheisle	configs/quest_deathontheisle.varbit	high	stem doti; quest scripts
-varbit	11244	varbit_doti_questioned_constantinius	quests/quest_deathontheisle	configs/quest_deathontheisle.varbit	high	stem doti; quest scripts
-varbit	11243	varbit_doti_questioned_cozyac	quests/quest_deathontheisle	configs/quest_deathontheisle.varbit	high	stem doti; quest scripts
-varbit	11247	varbit_doti_questioned_patzi	quests/quest_deathontheisle	configs/quest_deathontheisle.varbit	high	stem doti; quest scripts
-varbit	11246	varbit_doti_questioned_pavo	quests/quest_deathontheisle	configs/quest_deathontheisle.varbit	high	stem doti; quest scripts
-varbit	11245	varbit_doti_questioned_xocotla	quests/quest_deathontheisle	configs/quest_deathontheisle.varbit	high	stem doti; quest scripts
-varbit	9655	varbit_dov	quests/quest_defenderofvarrock	configs/quest_defenderofvarrock.varbit	high	stem dov; quest scripts
-varbit	9659	varbit_dov_hunting_trail_1	quests/quest_defenderofvarrock	configs/quest_defenderofvarrock.varbit	high	stem dov; quest scripts
-varbit	9660	varbit_dov_hunting_trail_2	quests/quest_defenderofvarrock	configs/quest_defenderofvarrock.varbit	high	stem dov; quest scripts
-varbit	9661	varbit_dov_hunting_trail_3	quests/quest_defenderofvarrock	configs/quest_defenderofvarrock.varbit	high	stem dov; quest scripts
-varbit	9662	varbit_dov_hunting_trail_4	quests/quest_defenderofvarrock	configs/quest_defenderofvarrock.varbit	high	stem dov; quest scripts
-varbit	9663	varbit_dov_hunting_trail_5	quests/quest_defenderofvarrock	configs/quest_defenderofvarrock.varbit	high	stem dov; quest scripts
-varbit	9664	varbit_dov_hunting_trail_6	quests/quest_defenderofvarrock	configs/quest_defenderofvarrock.varbit	high	stem dov; quest scripts
-varbit	9668	varbit_dov_read_census	quests/quest_defenderofvarrock	configs/quest_defenderofvarrock.varbit	high	stem dov; quest scripts
-varbit	9670	varbit_dov_shield_aeonisig	quests/quest_defenderofvarrock	configs/quest_defenderofvarrock.varbit	high	stem dov; quest scripts
-varbit	9676	varbit_dov_shield_haig	quests/quest_defenderofvarrock	configs/quest_defenderofvarrock.varbit	high	stem dov; quest scripts
-varbit	9672	varbit_dov_shield_horvik	quests/quest_defenderofvarrock	configs/quest_defenderofvarrock.varbit	high	stem dov; quest scripts
-varbit	9671	varbit_dov_shield_prysin	quests/quest_defenderofvarrock	configs/quest_defenderofvarrock.varbit	high	stem dov; quest scripts
-varbit	9669	varbit_dov_shield_roald	quests/quest_defenderofvarrock	configs/quest_defenderofvarrock.varbit	high	stem dov; quest scripts
-varbit	9673	varbit_dov_shield_romeo	quests/quest_defenderofvarrock	configs/quest_defenderofvarrock.varbit	high	stem dov; quest scripts
-varbit	19537	varbit_dragon_island_dungeon_entrance_roped	sailing	configs/sailing.varbit	medium	sailing islands loc
-varbit	3753	varbit_dragonslayer_asked_generals	quests/quest_dragon	configs/quest_dragon.varbit	high	stem dragonslayer; quest scripts
-varbit	3751	varbit_dragonslayer_asked_ned	quests/quest_dragon	configs/quest_dragon.varbit	high	stem dragonslayer; quest scripts
-varbit	18306	varbit_dragonslayer_champion_explained_elvarg	quests/quest_dragon	configs/quest_dragon.varbit	high	stem dragonslayer; quest scripts
-varbit	3741	varbit_dragonslayer_crandor_found_secret_door	quests/quest_dragon	configs/quest_dragon.varbit	high	stem dragonslayer; quest scripts
-varbit	3742	varbit_dragonslayer_instructions_melzar	quests/quest_dragon	configs/quest_dragon.varbit	high	stem dragonslayer; quest scripts
-varbit	3743	varbit_dragonslayer_instructions_oracle	quests/quest_dragon	configs/quest_dragon.varbit	high	stem dragonslayer; quest scripts
-varbit	3746	varbit_dragonslayer_instructions_shield	quests/quest_dragon	configs/quest_dragon.varbit	high	stem dragonslayer; quest scripts
-varbit	3745	varbit_dragonslayer_instructions_ship	quests/quest_dragon	configs/quest_dragon.varbit	high	stem dragonslayer; quest scripts
-varbit	3744	varbit_dragonslayer_instructions_wormbrain	quests/quest_dragon	configs/quest_dragon.varbit	high	stem dragonslayer; quest scripts
-varbit	3752	varbit_dragonslayer_ned_knows_ship_is_fixed	quests/quest_dragon	configs/quest_dragon.varbit	high	stem dragonslayer; quest scripts
-varbit	1832	varbit_dragonslayer_secret_told	quests/quest_dragon	configs/quest_dragon.varbit	high	stem dragonslayer; quest scripts
-varbit	1837	varbit_dragonslayer_ship_fullyfixed	quests/quest_dragon	configs/quest_dragon.varbit	high	stem dragonslayer; quest scripts
-varbit	1835	varbit_dragonslayer_ship_onethird_fixed	quests/quest_dragon	configs/quest_dragon.varbit	high	stem dragonslayer; quest scripts
-varbit	1836	varbit_dragonslayer_ship_twothird_fixed	quests/quest_dragon	configs/quest_dragon.varbit	high	stem dragonslayer; quest scripts
-varbit	3748	varbit_dragonslayer_used_bowl_unfired	quests/quest_dragon	configs/quest_dragon.varbit	high	stem dragonslayer; quest scripts
-varbit	3749	varbit_dragonslayer_used_lobster_pot	quests/quest_dragon	configs/quest_dragon.varbit	high	stem dragonslayer; quest scripts
-varbit	3747	varbit_dragonslayer_used_silk	quests/quest_dragon	configs/quest_dragon.varbit	high	stem dragonslayer; quest scripts
-varbit	3750	varbit_dragonslayer_used_wizards_mind_bomb	quests/quest_dragon	configs/quest_dragon.varbit	high	stem dragonslayer; quest scripts
-varbit	18141	varbit_draw_distance_max_override	general	configs/draw_distance.varbit	medium	shared by many quest scripts
-varbit	3627	varbit_dream_arma_item1	quests/quest_dreammentor	configs/quest_dreammentor.varbit	high	stem dream; quest scripts
-varbit	3628	varbit_dream_arma_item2	quests/quest_dreammentor	configs/quest_dreammentor.varbit	high	stem dream; quest scripts
-varbit	3629	varbit_dream_arma_item3	quests/quest_dreammentor	configs/quest_dreammentor.varbit	high	stem dream; quest scripts
-varbit	3630	varbit_dream_arma_item4	quests/quest_dreammentor	configs/quest_dreammentor.varbit	high	stem dream; quest scripts
-varbit	3631	varbit_dream_arma_item5	quests/quest_dreammentor	configs/quest_dreammentor.varbit	high	stem dream; quest scripts
-varbit	3623	varbit_dream_armament	quests/quest_dreammentor	configs/quest_dreammentor.varbit	high	stem dream; quest scripts
-varbit	3624	varbit_dream_banker_intro	quests/quest_dreammentor	configs/quest_dreammentor.varbit	high	stem dream; quest scripts
-varbit	3619	varbit_dream_combattype	quests/quest_dreammentor	configs/quest_dreammentor.varbit	high	stem dream; quest scripts
-varbit	3625	varbit_dream_cutscene_seen	quests/quest_dreammentor	configs/quest_dreammentor.varbit	high	stem dream; quest scripts
-varbit	3634	varbit_dream_cyris_multi	quests/quest_dreammentor	configs/quest_dreammentor.varbit	high	stem dream; quest scripts
-varbit	3633	varbit_dream_damagedealt	quests/quest_dreammentor	configs/quest_dreammentor.varbit	high	stem dream; quest scripts
-varbit	3621	varbit_dream_health	quests/quest_dreammentor	configs/quest_dreammentor.varbit	high	stem dream; quest scripts
-varbit	3618	varbit_dream_prog	quests/quest_dreammentor	configs/quest_dreammentor.varbit	high	stem dream; quest scripts
-varbit	3622	varbit_dream_spirit	quests/quest_dreammentor	configs/quest_dreammentor.varbit	high	stem dream; quest scripts
-varbit	3626	varbit_dream_spirit_ques	quests/quest_dreammentor	configs/quest_dreammentor.varbit	high	stem dream; quest scripts
-varbit	6104	varbit_ds2	quests/quest_dragonslayer2	configs/quest_dragonslayer2.varbit	high	stem ds2; quest scripts
-varbit	6115	varbit_ds2_amik	quests/quest_dragonslayer2	configs/quest_dragonslayer2.varbit	high	stem ds2; quest scripts
-varbit	6114	varbit_ds2_brundt	quests/quest_dragonslayer2	configs/quest_dragonslayer2.varbit	high	stem ds2; quest scripts
-varbit	6111	varbit_ds2_dragon_head_east	quests/quest_dragonslayer2	configs/quest_dragonslayer2.varbit	high	stem ds2; quest scripts
-varbit	6110	varbit_ds2_dragon_head_north	quests/quest_dragonslayer2	configs/quest_dragonslayer2.varbit	high	stem ds2; quest scripts
-varbit	6109	varbit_ds2_dragon_head_west	quests/quest_dragonslayer2	configs/quest_dragonslayer2.varbit	high	stem ds2; quest scripts
-varbit	6108	varbit_ds2_frem	quests/quest_dragonslayer2	configs/quest_dragonslayer2.varbit	high	stem ds2; quest scripts
-varbit	6106	varbit_ds2_karam	quests/quest_dragonslayer2	configs/quest_dragonslayer2.varbit	high	stem ds2; quest scripts
-varbit	6113	varbit_ds2_lathas	quests/quest_dragonslayer2	configs/quest_dragonslayer2.varbit	high	stem ds2; quest scripts
+varbit	12154	varbit_cutscene_force_sidepanel	quests/quest_enlightenedjourney	quest_enlightenedjourney.varbit	medium	single script folder
+varbit	542	varbit_cutscene_status	general	cutscene.varbit	medium	many quests and locs share it
+varbit	3854	varbit_cws_warning_4	areas/area_stronghold	area_stronghold.varbit	medium	single script folder
+varbit	3859	varbit_cws_warning_9	quests/quest_itgronigen	quest_itgronigen.varbit	medium	single script folder
+varbit	3860	varbit_cws_warning_10	areas/area_alkharid	area_alkharid.varbit	medium	single script folder
+varbit	3861	varbit_cws_warning_11	quests/quest_deserttreasure	quest_deserttreasure.varbit	medium	single script folder
+varbit	3862	varbit_cws_warning_12	quests/quest_itwatchtower	quest_itwatchtower.varbit	medium	single script folder
+varbit	3870	varbit_cws_warning_20	quests/quest_druidspirit	quest_druidspirit.varbit	medium	single script folder
+varbit	3872	varbit_cws_warning_24	quests/quest_death	quest_death.varbit	medium	single script folder
+varbit	10568	varbit_daddyshome_bed	quests/quest_daddyshome	quest_daddyshome.varbit	high	stem daddyshome; quest scripts
+varbit	10569	varbit_daddyshome_carpet	quests/quest_daddyshome	quest_daddyshome.varbit	high	stem daddyshome; quest scripts
+varbit	10565	varbit_daddyshome_chair	quests/quest_daddyshome	quest_daddyshome.varbit	high	stem daddyshome; quest scripts
+varbit	10570	varbit_daddyshome_status	quests/quest_daddyshome	quest_daddyshome.varbit	high	stem daddyshome; quest scripts
+varbit	10563	varbit_daddyshome_stool_1	quests/quest_daddyshome	quest_daddyshome.varbit	high	stem daddyshome; quest scripts
+varbit	10564	varbit_daddyshome_stool_2	quests/quest_daddyshome	quest_daddyshome.varbit	high	stem daddyshome; quest scripts
+varbit	10566	varbit_daddyshome_table_1	quests/quest_daddyshome	quest_daddyshome.varbit	high	stem daddyshome; quest scripts
+varbit	10567	varbit_daddyshome_table_2	quests/quest_daddyshome	quest_daddyshome.varbit	high	stem daddyshome; quest scripts
+varbit	814	varbit_dag_island_quick_travel	areas/area_rellekka	area_rellekka.varbit	medium	used by Rellekka dagannoth ferryman
+varbit	812	varbit_dagannoth_island_exposition_spam	quests/quest_viking	quest_viking.varbit	medium	single script folder
+varbit	11707	varbit_dagboss_chamber_entrance	minigames/minigame_dagannothkings	minigame_dagannothkings.varbit	medium	dagexp boss room ladder loc
+varbit	10449	varbit_darkm_shortcut_inner	areas/area_darkmeyer	area_darkmeyer.varbit	high	stem darkm_; darkmeyer shortcut locs
+varbit	10450	varbit_darkm_shortcut_outer	areas/area_darkmeyer	area_darkmeyer.varbit	high	stem darkm_; darkmeyer shortcut locs
+varbit	278	varbit_darkness_level	general	darkness.varbit	medium	shared by several quests
+varbit	2449	varbit_deadman_finalarea_hidenpcs	minigames/minigame_deadman	minigame_deadman.varbit	high	stem deadman_
+varbit	12425	varbit_deadman_guarded_mode	minigames/minigame_deadman	minigame_deadman.varbit	high	stem deadman_
+varbit	4153	varbit_deadman_mode	minigames/minigame_deadman	minigame_deadman.varbit	high	stem deadman_
+varbit	1354	varbit_deal_barrel	quests/quest_rumdeal	quest_rumdeal.varbit	high	stem deal_; rumdeal scripts
+varbit	1366	varbit_deal_farming	quests/quest_rumdeal	quest_rumdeal.varbit	high	stem deal_; rumdeal scripts
+varbit	1355	varbit_deal_multi_hopper	quests/quest_rumdeal	quest_rumdeal.varbit	high	stem deal_; rumdeal scripts
+varbit	19567	varbit_deepfin_dwarf_durrik_met	areas/area_deepfin_point	area_deepfin_point.varbit	high	stem deepfin_; deepfin npc
+varbit	2572	varbit_delrith_dark_wizards_killed	quests/quest_demon	quest_demon.varbit	high	stem delrith_; demon scripts
+varbit	2568	varbit_delrith_drain_key	quests/quest_demon	quest_demon.varbit	high	stem delrith_; demon scripts
+varbit	2562	varbit_delrith_incantation_1	quests/quest_demon	quest_demon.varbit	high	stem delrith_; demon scripts
+varbit	2563	varbit_delrith_incantation_2	quests/quest_demon	quest_demon.varbit	high	stem delrith_; demon scripts
+varbit	2564	varbit_delrith_incantation_3	quests/quest_demon	quest_demon.varbit	high	stem delrith_; demon scripts
+varbit	2565	varbit_delrith_incantation_4	quests/quest_demon	quest_demon.varbit	high	stem delrith_; demon scripts
+varbit	2566	varbit_delrith_incantation_5	quests/quest_demon	quest_demon.varbit	high	stem delrith_; demon scripts
+varbit	2569	varbit_delrith_seen_summoning_cutscene	quests/quest_demon	quest_demon.varbit	high	stem delrith_; demon scripts
+varbit	2567	varbit_delrith_silverlight_case	quests/quest_demon	quest_demon.varbit	high	stem delrith_; demon scripts
+varbit	16777	varbit_demon_slayer_lamps	quests/quest_demon	quest_demon.varbit	medium	demon slayer name
+varbit	2561	varbit_demonslayer_main	quests/quest_demon	quest_demon.varbit	high	stem demonslayer; demon scripts
+varbit	1353	varbit_desert_alkharid_alis_visible	areas/area_alkharid	area_alkharid.varbit	medium	name alkharid; Ali npcs
+varbit	4483	varbit_desert_diary_easy_complete	interface_diaries	interface_diaries.varbit	high	diary vars; interface_diaries scripts
+varbit	4486	varbit_desert_diary_elite_complete	interface_diaries	interface_diaries.varbit	high	diary vars; interface_diaries scripts
+varbit	4485	varbit_desert_diary_hard_complete	interface_diaries	interface_diaries.varbit	high	diary vars; interface_diaries scripts
+varbit	4484	varbit_desert_diary_medium_complete	interface_diaries	interface_diaries.varbit	high	diary vars; interface_diaries scripts
+varbit	6295	varbit_desert_easy_count	interface_diaries	interface_diaries.varbit	high	diary vars; interface_diaries scripts
+varbit	6298	varbit_desert_elite_count	interface_diaries	interface_diaries.varbit	high	diary vars; interface_diaries scripts
+varbit	6297	varbit_desert_hard_count	interface_diaries	interface_diaries.varbit	high	diary vars; interface_diaries scripts
+varbit	6296	varbit_desert_med_count	interface_diaries	interface_diaries.varbit	high	diary vars; interface_diaries scripts
+varbit	358	varbit_deserttreasure	quests/quest_deserttreasure	quest_deserttreasure.varbit	high	stem deserttreasure; quest scripts
+varbit	1466	varbit_devious_altar	quests/quest_deviousminds	quest_deviousminds.varbit	high	stem devious; quest scripts
+varbit	14786	varbit_devious_cutscene	quests/quest_deviousminds	quest_deviousminds.varbit	high	stem devious; quest scripts
+varbit	1465	varbit_devious_main	quests/quest_deviousminds	quest_deviousminds.varbit	high	stem devious; quest scripts
+varbit	1467	varbit_devious_monk	quests/quest_deviousminds	quest_deviousminds.varbit	high	stem devious; quest scripts
+varbit	14784	varbit_devious_monk_met	quests/quest_deviousminds	quest_deviousminds.varbit	high	stem devious; quest scripts
+varbit	14785	varbit_devious_monk_orb_given	quests/quest_deviousminds	quest_deviousminds.varbit	high	stem devious; quest scripts
+varbit	254	varbit_directionalsfixed	quests/quest_onesmallfavour	quest_onesmallfavour.varbit	medium	single script folder
+varbit	5607	varbit_displayname_changedthissession	tutorial	tutorial.varbit	medium	tutorial scripts
+varbit	5605	varbit_displayname_status	tutorial	tutorial.varbit	medium	tutorial scripts
+varbit	10448	varbit_dmine_daeyalt_converter_intro	areas/area_daeyalt_mine	area_daeyalt_mine.varbit	high	stem dmine_; follows owner
+varbit	15833	varbit_dog_unlock_1	quests/quest_ruffsituation	quest_ruffsituation.varbit	medium	dogq quest and its unlocked dog pets
+varbit	15834	varbit_dog_unlock_2	quests/quest_ruffsituation	quest_ruffsituation.varbit	medium	dogq quest and its unlocked dog pets
+varbit	15835	varbit_dog_unlock_3	quests/quest_ruffsituation	quest_ruffsituation.varbit	medium	dogq quest and its unlocked dog pets
+varbit	15836	varbit_dog_unlock_4	quests/quest_ruffsituation	quest_ruffsituation.varbit	medium	dogq quest and its unlocked dog pets
+varbit	15837	varbit_dog_unlock_5	quests/quest_ruffsituation	quest_ruffsituation.varbit	medium	dogq quest and its unlocked dog pets
+varbit	15838	varbit_dog_unlock_6	quests/quest_ruffsituation	quest_ruffsituation.varbit	medium	dogq quest and its unlocked dog pets
+varbit	15839	varbit_dog_unlock_7	quests/quest_ruffsituation	quest_ruffsituation.varbit	medium	dogq quest and its unlocked dog pets
+varbit	15840	varbit_dog_unlock_8	quests/quest_ruffsituation	quest_ruffsituation.varbit	medium	dogq quest and its unlocked dog pets
+varbit	15841	varbit_dog_unlock_9	quests/quest_ruffsituation	quest_ruffsituation.varbit	medium	dogq quest and its unlocked dog pets
+varbit	15894	varbit_dogq_puppy_one_den	quests/quest_ruffsituation	quest_ruffsituation.varbit	medium	dogq quest and its unlocked dog pets
+varbit	15896	varbit_dogq_puppy_three_den	quests/quest_ruffsituation	quest_ruffsituation.varbit	medium	dogq quest and its unlocked dog pets
+varbit	15895	varbit_dogq_puppy_two_den	quests/quest_ruffsituation	quest_ruffsituation.varbit	medium	dogq quest and its unlocked dog pets
+varbit	15897	varbit_dogq_stray_follower	quests/quest_ruffsituation	quest_ruffsituation.varbit	medium	dogq quest and its unlocked dog pets
+varbit	15898	varbit_dogq_stray_follower_goblin	quests/quest_ruffsituation	quest_ruffsituation.varbit	medium	dogq quest and its unlocked dog pets
+varbit	15889	varbit_dogquest	quests/quest_ruffsituation	quest_ruffsituation.varbit	medium	dogq quest and its unlocked dog pets
+varbit	33	varbit_dorgesh_light_bulb_00	areas/dorgeshkaan	dorgeshkaan.varbit	high	stem dorgesh; dorgesh lamp locs
+varbit	297	varbit_dorgesh_light_bulb_01	areas/dorgeshkaan	dorgeshkaan.varbit	high	stem dorgesh; dorgesh lamp locs
+varbit	998	varbit_dorgesh_light_bulb_03	areas/dorgeshkaan	dorgeshkaan.varbit	high	stem dorgesh; dorgesh lamp locs
+varbit	3263	varbit_dorgesh_light_bulb_04	areas/dorgeshkaan	dorgeshkaan.varbit	high	stem dorgesh; dorgesh lamp locs
+varbit	3469	varbit_dorgesh_light_bulb_10	areas/dorgeshkaan	dorgeshkaan.varbit	high	stem dorgesh; dorgesh lamp locs
+varbit	3470	varbit_dorgesh_light_bulb_11	areas/dorgeshkaan	dorgeshkaan.varbit	high	stem dorgesh; dorgesh lamp locs
+varbit	3471	varbit_dorgesh_light_bulb_12	areas/dorgeshkaan	dorgeshkaan.varbit	high	stem dorgesh; dorgesh lamp locs
+varbit	3472	varbit_dorgesh_light_bulb_13	areas/dorgeshkaan	dorgeshkaan.varbit	high	stem dorgesh; dorgesh lamp locs
+varbit	3473	varbit_dorgesh_light_bulb_14	areas/dorgeshkaan	dorgeshkaan.varbit	high	stem dorgesh; dorgesh lamp locs
+varbit	3474	varbit_dorgesh_light_bulb_15	areas/dorgeshkaan	dorgeshkaan.varbit	high	stem dorgesh; dorgesh lamp locs
+varbit	3475	varbit_dorgesh_light_bulb_16	areas/dorgeshkaan	dorgeshkaan.varbit	high	stem dorgesh; dorgesh lamp locs
+varbit	3476	varbit_dorgesh_light_bulb_17	areas/dorgeshkaan	dorgeshkaan.varbit	high	stem dorgesh; dorgesh lamp locs
+varbit	3477	varbit_dorgesh_light_bulb_18	areas/dorgeshkaan	dorgeshkaan.varbit	high	stem dorgesh; dorgesh lamp locs
+varbit	3478	varbit_dorgesh_light_bulb_19	areas/dorgeshkaan	dorgeshkaan.varbit	high	stem dorgesh; dorgesh lamp locs
+varbit	3479	varbit_dorgesh_light_bulb_20	areas/dorgeshkaan	dorgeshkaan.varbit	high	stem dorgesh; dorgesh lamp locs
+varbit	3480	varbit_dorgesh_light_bulb_21	areas/dorgeshkaan	dorgeshkaan.varbit	high	stem dorgesh; dorgesh lamp locs
+varbit	3481	varbit_dorgesh_light_bulb_22	areas/dorgeshkaan	dorgeshkaan.varbit	high	stem dorgesh; dorgesh lamp locs
+varbit	3482	varbit_dorgesh_light_bulb_23	areas/dorgeshkaan	dorgeshkaan.varbit	high	stem dorgesh; dorgesh lamp locs
+varbit	3483	varbit_dorgesh_light_bulb_24	areas/dorgeshkaan	dorgeshkaan.varbit	high	stem dorgesh; dorgesh lamp locs
+varbit	3484	varbit_dorgesh_light_bulb_25	areas/dorgeshkaan	dorgeshkaan.varbit	high	stem dorgesh; dorgesh lamp locs
+varbit	3485	varbit_dorgesh_light_bulb_26	areas/dorgeshkaan	dorgeshkaan.varbit	high	stem dorgesh; dorgesh lamp locs
+varbit	3486	varbit_dorgesh_light_bulb_27	areas/dorgeshkaan	dorgeshkaan.varbit	high	stem dorgesh; dorgesh lamp locs
+varbit	3487	varbit_dorgesh_light_bulb_28	areas/dorgeshkaan	dorgeshkaan.varbit	high	stem dorgesh; dorgesh lamp locs
+varbit	3488	varbit_dorgesh_light_bulb_29	areas/dorgeshkaan	dorgeshkaan.varbit	high	stem dorgesh; dorgesh lamp locs
+varbit	3489	varbit_dorgesh_light_bulb_30	areas/dorgeshkaan	dorgeshkaan.varbit	high	stem dorgesh; dorgesh lamp locs
+varbit	3490	varbit_dorgesh_light_bulb_31	areas/dorgeshkaan	dorgeshkaan.varbit	high	stem dorgesh; dorgesh lamp locs
+varbit	3491	varbit_dorgesh_light_bulb_32	areas/dorgeshkaan	dorgeshkaan.varbit	high	stem dorgesh; dorgesh lamp locs
+varbit	3492	varbit_dorgesh_light_bulb_33	areas/dorgeshkaan	dorgeshkaan.varbit	high	stem dorgesh; dorgesh lamp locs
+varbit	3493	varbit_dorgesh_light_bulb_34	areas/dorgeshkaan	dorgeshkaan.varbit	high	stem dorgesh; dorgesh lamp locs
+varbit	3494	varbit_dorgesh_light_bulb_35	areas/dorgeshkaan	dorgeshkaan.varbit	high	stem dorgesh; dorgesh lamp locs
+varbit	3495	varbit_dorgesh_light_bulb_36	areas/dorgeshkaan	dorgeshkaan.varbit	high	stem dorgesh; dorgesh lamp locs
+varbit	3496	varbit_dorgesh_light_bulb_37	areas/dorgeshkaan	dorgeshkaan.varbit	high	stem dorgesh; dorgesh lamp locs
+varbit	3497	varbit_dorgesh_light_bulb_38	areas/dorgeshkaan	dorgeshkaan.varbit	high	stem dorgesh; dorgesh lamp locs
+varbit	3498	varbit_dorgesh_light_bulb_39	areas/dorgeshkaan	dorgeshkaan.varbit	high	stem dorgesh; dorgesh lamp locs
+varbit	3499	varbit_dorgesh_light_bulb_40	areas/dorgeshkaan	dorgeshkaan.varbit	high	stem dorgesh; dorgesh lamp locs
+varbit	3500	varbit_dorgesh_light_bulb_41	areas/dorgeshkaan	dorgeshkaan.varbit	high	stem dorgesh; dorgesh lamp locs
+varbit	3501	varbit_dorgesh_light_bulb_42	areas/dorgeshkaan	dorgeshkaan.varbit	high	stem dorgesh; dorgesh lamp locs
+varbit	3502	varbit_dorgesh_light_bulb_43	areas/dorgeshkaan	dorgeshkaan.varbit	high	stem dorgesh; dorgesh lamp locs
+varbit	3503	varbit_dorgesh_light_bulb_44	areas/dorgeshkaan	dorgeshkaan.varbit	high	stem dorgesh; dorgesh lamp locs
+varbit	3504	varbit_dorgesh_light_bulb_45	areas/dorgeshkaan	dorgeshkaan.varbit	high	stem dorgesh; dorgesh lamp locs
+varbit	3505	varbit_dorgesh_light_bulb_46	areas/dorgeshkaan	dorgeshkaan.varbit	high	stem dorgesh; dorgesh lamp locs
+varbit	3506	varbit_dorgesh_light_bulb_47	areas/dorgeshkaan	dorgeshkaan.varbit	high	stem dorgesh; dorgesh lamp locs
+varbit	3507	varbit_dorgesh_light_bulb_48	areas/dorgeshkaan	dorgeshkaan.varbit	high	stem dorgesh; dorgesh lamp locs
+varbit	3508	varbit_dorgesh_light_bulb_49	areas/dorgeshkaan	dorgeshkaan.varbit	high	stem dorgesh; dorgesh lamp locs
+varbit	3509	varbit_dorgesh_light_bulb_50	areas/dorgeshkaan	dorgeshkaan.varbit	high	stem dorgesh; dorgesh lamp locs
+varbit	3510	varbit_dorgesh_light_bulb_51	areas/dorgeshkaan	dorgeshkaan.varbit	high	stem dorgesh; dorgesh lamp locs
+varbit	3511	varbit_dorgesh_light_bulb_52	areas/dorgeshkaan	dorgeshkaan.varbit	high	stem dorgesh; dorgesh lamp locs
+varbit	3512	varbit_dorgesh_light_bulb_53	areas/dorgeshkaan	dorgeshkaan.varbit	high	stem dorgesh; dorgesh lamp locs
+varbit	3513	varbit_dorgesh_light_bulb_54	areas/dorgeshkaan	dorgeshkaan.varbit	high	stem dorgesh; dorgesh lamp locs
+varbit	3514	varbit_dorgesh_light_bulb_55	areas/dorgeshkaan	dorgeshkaan.varbit	high	stem dorgesh; dorgesh lamp locs
+varbit	3515	varbit_dorgesh_light_bulb_56	areas/dorgeshkaan	dorgeshkaan.varbit	high	stem dorgesh; dorgesh lamp locs
+varbit	3516	varbit_dorgesh_light_bulb_57	areas/dorgeshkaan	dorgeshkaan.varbit	high	stem dorgesh; dorgesh lamp locs
+varbit	3517	varbit_dorgesh_light_bulb_58	areas/dorgeshkaan	dorgeshkaan.varbit	high	stem dorgesh; dorgesh lamp locs
+varbit	3518	varbit_dorgesh_light_bulb_59	areas/dorgeshkaan	dorgeshkaan.varbit	high	stem dorgesh; dorgesh lamp locs
+varbit	3519	varbit_dorgesh_light_bulb_60	areas/dorgeshkaan	dorgeshkaan.varbit	high	stem dorgesh; dorgesh lamp locs
+varbit	3520	varbit_dorgesh_light_bulb_61	areas/dorgeshkaan	dorgeshkaan.varbit	high	stem dorgesh; dorgesh lamp locs
+varbit	3521	varbit_dorgesh_light_bulb_62	areas/dorgeshkaan	dorgeshkaan.varbit	high	stem dorgesh; dorgesh lamp locs
+varbit	3522	varbit_dorgesh_light_bulb_63	areas/dorgeshkaan	dorgeshkaan.varbit	high	stem dorgesh; dorgesh lamp locs
+varbit	4032	varbit_dorgesh_light_bulb_05	areas/dorgeshkaan	dorgeshkaan.varbit	high	stem dorgesh; dorgesh lamp locs
+varbit	4033	varbit_dorgesh_light_bulb_07	areas/dorgeshkaan	dorgeshkaan.varbit	high	stem dorgesh; dorgesh lamp locs
+varbit	4034	varbit_dorgesh_light_bulb_08	areas/dorgeshkaan	dorgeshkaan.varbit	high	stem dorgesh; dorgesh lamp locs
+varbit	4035	varbit_dorgesh_light_bulb_06	areas/dorgeshkaan	dorgeshkaan.varbit	high	stem dorgesh; dorgesh lamp locs
+varbit	4036	varbit_dorgesh_light_bulb_09	areas/dorgeshkaan	dorgeshkaan.varbit	high	stem dorgesh; dorgesh lamp locs
+varbit	4037	varbit_dorgesh_light_bulb_02	areas/dorgeshkaan	dorgeshkaan.varbit	high	stem dorgesh; dorgesh lamp locs
+varbit	3980	varbit_dorgesh_zanik_in_city	quests/quest_anothersliceofham	quest_anothersliceofham.varbit	medium	quest script; Zanik npc
+varbit	11210	varbit_doti	quests/quest_deathontheisle	quest_deathontheisle.varbit	high	stem doti; quest scripts
+varbit	11240	varbit_doti_accused_constantinius	quests/quest_deathontheisle	quest_deathontheisle.varbit	high	stem doti; quest scripts
+varbit	11239	varbit_doti_accused_cozyac	quests/quest_deathontheisle	quest_deathontheisle.varbit	high	stem doti; quest scripts
+varbit	11248	varbit_doti_accused_patzi	quests/quest_deathontheisle	quest_deathontheisle.varbit	high	stem doti; quest scripts
+varbit	11242	varbit_doti_accused_pavo	quests/quest_deathontheisle	quest_deathontheisle.varbit	high	stem doti; quest scripts
+varbit	11241	varbit_doti_accused_xocotla	quests/quest_deathontheisle	quest_deathontheisle.varbit	high	stem doti; quest scripts
+varbit	11253	varbit_doti_actors_chat	quests/quest_deathontheisle	quest_deathontheisle.varbit	high	stem doti; quest scripts
+varbit	11229	varbit_doti_adala_fight_outcome	quests/quest_deathontheisle	quest_deathontheisle.varbit	high	stem doti; quest scripts
+varbit	11249	varbit_doti_backstage_intro	quests/quest_deathontheisle	quest_deathontheisle.varbit	high	stem doti; quest scripts
+varbit	11223	varbit_doti_bodycheck	quests/quest_deathontheisle	quest_deathontheisle.varbit	high	stem doti; quest scripts
+varbit	11254	varbit_doti_bookshelf_chat	quests/quest_deathontheisle	quest_deathontheisle.varbit	high	stem doti; quest scripts
+varbit	11250	varbit_doti_bookshelf_clue	quests/quest_deathontheisle	quest_deathontheisle.varbit	high	stem doti; quest scripts
+varbit	11256	varbit_doti_clothing_chat	quests/quest_deathontheisle	quest_deathontheisle.varbit	high	stem doti; quest scripts
+varbit	11252	varbit_doti_clothing_clue	quests/quest_deathontheisle	quest_deathontheisle.varbit	high	stem doti; quest scripts
+varbit	11218	varbit_doti_clue1	quests/quest_deathontheisle	quest_deathontheisle.varbit	high	stem doti; quest scripts
+varbit	11219	varbit_doti_clue2	quests/quest_deathontheisle	quest_deathontheisle.varbit	high	stem doti; quest scripts
+varbit	11220	varbit_doti_clue3	quests/quest_deathontheisle	quest_deathontheisle.varbit	high	stem doti; quest scripts
+varbit	11221	varbit_doti_clue4	quests/quest_deathontheisle	quest_deathontheisle.varbit	high	stem doti; quest scripts
+varbit	11222	varbit_doti_clue5	quests/quest_deathontheisle	quest_deathontheisle.varbit	high	stem doti; quest scripts
+varbit	11257	varbit_doti_final_accusation_intro	quests/quest_deathontheisle	quest_deathontheisle.varbit	high	stem doti; quest scripts
+varbit	11258	varbit_doti_final_fight	quests/quest_deathontheisle	quest_deathontheisle.varbit	high	stem doti; quest scripts
+varbit	11233	varbit_doti_given_items	quests/quest_deathontheisle	quest_deathontheisle.varbit	high	stem doti; quest scripts
+varbit	11230	varbit_doti_initial_conversation	quests/quest_deathontheisle	quest_deathontheisle.varbit	high	stem doti; quest scripts
+varbit	11227	varbit_doti_investigated_constantinius	quests/quest_deathontheisle	quest_deathontheisle.varbit	high	stem doti; quest scripts
+varbit	11238	varbit_doti_investigated_contract	quests/quest_deathontheisle	quest_deathontheisle.varbit	high	stem doti; quest scripts
+varbit	11225	varbit_doti_investigated_cozyac	quests/quest_deathontheisle	quest_deathontheisle.varbit	high	stem doti; quest scripts
+varbit	11235	varbit_doti_investigated_flask	quests/quest_deathontheisle	quest_deathontheisle.varbit	high	stem doti; quest scripts
+varbit	11236	varbit_doti_investigated_labels	quests/quest_deathontheisle	quest_deathontheisle.varbit	high	stem doti; quest scripts
+varbit	11237	varbit_doti_investigated_letter	quests/quest_deathontheisle	quest_deathontheisle.varbit	high	stem doti; quest scripts
+varbit	11234	varbit_doti_investigated_patzi	quests/quest_deathontheisle	quest_deathontheisle.varbit	high	stem doti; quest scripts
+varbit	11226	varbit_doti_investigated_pavo	quests/quest_deathontheisle	quest_deathontheisle.varbit	high	stem doti; quest scripts
+varbit	11224	varbit_doti_investigated_xocotla	quests/quest_deathontheisle	quest_deathontheisle.varbit	high	stem doti; quest scripts
+varbit	11231	varbit_doti_mask_assignment	quests/quest_deathontheisle	quest_deathontheisle.varbit	high	stem doti; quest scripts
+varbit	11259	varbit_doti_mask_dialogue	quests/quest_deathontheisle	quest_deathontheisle.varbit	high	stem doti; quest scripts
+varbit	11214	varbit_doti_met_constantinius	quests/quest_deathontheisle	quest_deathontheisle.varbit	high	stem doti; quest scripts
+varbit	11212	varbit_doti_met_cozyac	quests/quest_deathontheisle	quest_deathontheisle.varbit	high	stem doti; quest scripts
+varbit	11213	varbit_doti_met_pavo	quests/quest_deathontheisle	quest_deathontheisle.varbit	high	stem doti; quest scripts
+varbit	11211	varbit_doti_met_xocotla	quests/quest_deathontheisle	quest_deathontheisle.varbit	high	stem doti; quest scripts
+varbit	11228	varbit_doti_pickpocket_adala	quests/quest_deathontheisle	quest_deathontheisle.varbit	high	stem doti; quest scripts
+varbit	11216	varbit_doti_pickpocket_cozyac	quests/quest_deathontheisle	quest_deathontheisle.varbit	high	stem doti; quest scripts
+varbit	11217	varbit_doti_pickpocket_pavo	quests/quest_deathontheisle	quest_deathontheisle.varbit	high	stem doti; quest scripts
+varbit	11215	varbit_doti_pickpocket_xocotla	quests/quest_deathontheisle	quest_deathontheisle.varbit	high	stem doti; quest scripts
+varbit	11255	varbit_doti_poison_chat	quests/quest_deathontheisle	quest_deathontheisle.varbit	high	stem doti; quest scripts
+varbit	11251	varbit_doti_poison_clue	quests/quest_deathontheisle	quest_deathontheisle.varbit	high	stem doti; quest scripts
+varbit	11244	varbit_doti_questioned_constantinius	quests/quest_deathontheisle	quest_deathontheisle.varbit	high	stem doti; quest scripts
+varbit	11243	varbit_doti_questioned_cozyac	quests/quest_deathontheisle	quest_deathontheisle.varbit	high	stem doti; quest scripts
+varbit	11247	varbit_doti_questioned_patzi	quests/quest_deathontheisle	quest_deathontheisle.varbit	high	stem doti; quest scripts
+varbit	11246	varbit_doti_questioned_pavo	quests/quest_deathontheisle	quest_deathontheisle.varbit	high	stem doti; quest scripts
+varbit	11245	varbit_doti_questioned_xocotla	quests/quest_deathontheisle	quest_deathontheisle.varbit	high	stem doti; quest scripts
+varbit	9655	varbit_dov	quests/quest_defenderofvarrock	quest_defenderofvarrock.varbit	high	stem dov; quest scripts
+varbit	9659	varbit_dov_hunting_trail_1	quests/quest_defenderofvarrock	quest_defenderofvarrock.varbit	high	stem dov; quest scripts
+varbit	9660	varbit_dov_hunting_trail_2	quests/quest_defenderofvarrock	quest_defenderofvarrock.varbit	high	stem dov; quest scripts
+varbit	9661	varbit_dov_hunting_trail_3	quests/quest_defenderofvarrock	quest_defenderofvarrock.varbit	high	stem dov; quest scripts
+varbit	9662	varbit_dov_hunting_trail_4	quests/quest_defenderofvarrock	quest_defenderofvarrock.varbit	high	stem dov; quest scripts
+varbit	9663	varbit_dov_hunting_trail_5	quests/quest_defenderofvarrock	quest_defenderofvarrock.varbit	high	stem dov; quest scripts
+varbit	9664	varbit_dov_hunting_trail_6	quests/quest_defenderofvarrock	quest_defenderofvarrock.varbit	high	stem dov; quest scripts
+varbit	9668	varbit_dov_read_census	quests/quest_defenderofvarrock	quest_defenderofvarrock.varbit	high	stem dov; quest scripts
+varbit	9670	varbit_dov_shield_aeonisig	quests/quest_defenderofvarrock	quest_defenderofvarrock.varbit	high	stem dov; quest scripts
+varbit	9676	varbit_dov_shield_haig	quests/quest_defenderofvarrock	quest_defenderofvarrock.varbit	high	stem dov; quest scripts
+varbit	9672	varbit_dov_shield_horvik	quests/quest_defenderofvarrock	quest_defenderofvarrock.varbit	high	stem dov; quest scripts
+varbit	9671	varbit_dov_shield_prysin	quests/quest_defenderofvarrock	quest_defenderofvarrock.varbit	high	stem dov; quest scripts
+varbit	9669	varbit_dov_shield_roald	quests/quest_defenderofvarrock	quest_defenderofvarrock.varbit	high	stem dov; quest scripts
+varbit	9673	varbit_dov_shield_romeo	quests/quest_defenderofvarrock	quest_defenderofvarrock.varbit	high	stem dov; quest scripts
+varbit	19537	varbit_dragon_island_dungeon_entrance_roped	sailing	sailing.varbit	medium	sailing islands loc
+varbit	3753	varbit_dragonslayer_asked_generals	quests/quest_dragon	quest_dragon.varbit	high	stem dragonslayer; quest scripts
+varbit	3751	varbit_dragonslayer_asked_ned	quests/quest_dragon	quest_dragon.varbit	high	stem dragonslayer; quest scripts
+varbit	18306	varbit_dragonslayer_champion_explained_elvarg	quests/quest_dragon	quest_dragon.varbit	high	stem dragonslayer; quest scripts
+varbit	3741	varbit_dragonslayer_crandor_found_secret_door	quests/quest_dragon	quest_dragon.varbit	high	stem dragonslayer; quest scripts
+varbit	3742	varbit_dragonslayer_instructions_melzar	quests/quest_dragon	quest_dragon.varbit	high	stem dragonslayer; quest scripts
+varbit	3743	varbit_dragonslayer_instructions_oracle	quests/quest_dragon	quest_dragon.varbit	high	stem dragonslayer; quest scripts
+varbit	3746	varbit_dragonslayer_instructions_shield	quests/quest_dragon	quest_dragon.varbit	high	stem dragonslayer; quest scripts
+varbit	3745	varbit_dragonslayer_instructions_ship	quests/quest_dragon	quest_dragon.varbit	high	stem dragonslayer; quest scripts
+varbit	3744	varbit_dragonslayer_instructions_wormbrain	quests/quest_dragon	quest_dragon.varbit	high	stem dragonslayer; quest scripts
+varbit	3752	varbit_dragonslayer_ned_knows_ship_is_fixed	quests/quest_dragon	quest_dragon.varbit	high	stem dragonslayer; quest scripts
+varbit	1832	varbit_dragonslayer_secret_told	quests/quest_dragon	quest_dragon.varbit	high	stem dragonslayer; quest scripts
+varbit	1837	varbit_dragonslayer_ship_fullyfixed	quests/quest_dragon	quest_dragon.varbit	high	stem dragonslayer; quest scripts
+varbit	1835	varbit_dragonslayer_ship_onethird_fixed	quests/quest_dragon	quest_dragon.varbit	high	stem dragonslayer; quest scripts
+varbit	1836	varbit_dragonslayer_ship_twothird_fixed	quests/quest_dragon	quest_dragon.varbit	high	stem dragonslayer; quest scripts
+varbit	3748	varbit_dragonslayer_used_bowl_unfired	quests/quest_dragon	quest_dragon.varbit	high	stem dragonslayer; quest scripts
+varbit	3749	varbit_dragonslayer_used_lobster_pot	quests/quest_dragon	quest_dragon.varbit	high	stem dragonslayer; quest scripts
+varbit	3747	varbit_dragonslayer_used_silk	quests/quest_dragon	quest_dragon.varbit	high	stem dragonslayer; quest scripts
+varbit	3750	varbit_dragonslayer_used_wizards_mind_bomb	quests/quest_dragon	quest_dragon.varbit	high	stem dragonslayer; quest scripts
+varbit	18141	varbit_draw_distance_max_override	general	draw_distance.varbit	medium	shared by many quest scripts
+varbit	3627	varbit_dream_arma_item1	quests/quest_dreammentor	quest_dreammentor.varbit	high	stem dream; quest scripts
+varbit	3628	varbit_dream_arma_item2	quests/quest_dreammentor	quest_dreammentor.varbit	high	stem dream; quest scripts
+varbit	3629	varbit_dream_arma_item3	quests/quest_dreammentor	quest_dreammentor.varbit	high	stem dream; quest scripts
+varbit	3630	varbit_dream_arma_item4	quests/quest_dreammentor	quest_dreammentor.varbit	high	stem dream; quest scripts
+varbit	3631	varbit_dream_arma_item5	quests/quest_dreammentor	quest_dreammentor.varbit	high	stem dream; quest scripts
+varbit	3623	varbit_dream_armament	quests/quest_dreammentor	quest_dreammentor.varbit	high	stem dream; quest scripts
+varbit	3624	varbit_dream_banker_intro	quests/quest_dreammentor	quest_dreammentor.varbit	high	stem dream; quest scripts
+varbit	3619	varbit_dream_combattype	quests/quest_dreammentor	quest_dreammentor.varbit	high	stem dream; quest scripts
+varbit	3625	varbit_dream_cutscene_seen	quests/quest_dreammentor	quest_dreammentor.varbit	high	stem dream; quest scripts
+varbit	3634	varbit_dream_cyris_multi	quests/quest_dreammentor	quest_dreammentor.varbit	high	stem dream; quest scripts
+varbit	3633	varbit_dream_damagedealt	quests/quest_dreammentor	quest_dreammentor.varbit	high	stem dream; quest scripts
+varbit	3621	varbit_dream_health	quests/quest_dreammentor	quest_dreammentor.varbit	high	stem dream; quest scripts
+varbit	3618	varbit_dream_prog	quests/quest_dreammentor	quest_dreammentor.varbit	high	stem dream; quest scripts
+varbit	3622	varbit_dream_spirit	quests/quest_dreammentor	quest_dreammentor.varbit	high	stem dream; quest scripts
+varbit	3626	varbit_dream_spirit_ques	quests/quest_dreammentor	quest_dreammentor.varbit	high	stem dream; quest scripts
+varbit	6104	varbit_ds2	quests/quest_dragonslayer2	quest_dragonslayer2.varbit	high	stem ds2; quest scripts
+varbit	6115	varbit_ds2_amik	quests/quest_dragonslayer2	quest_dragonslayer2.varbit	high	stem ds2; quest scripts
+varbit	6114	varbit_ds2_brundt	quests/quest_dragonslayer2	quest_dragonslayer2.varbit	high	stem ds2; quest scripts
+varbit	6111	varbit_ds2_dragon_head_east	quests/quest_dragonslayer2	quest_dragonslayer2.varbit	high	stem ds2; quest scripts
+varbit	6110	varbit_ds2_dragon_head_north	quests/quest_dragonslayer2	quest_dragonslayer2.varbit	high	stem ds2; quest scripts
+varbit	6109	varbit_ds2_dragon_head_west	quests/quest_dragonslayer2	quest_dragonslayer2.varbit	high	stem ds2; quest scripts
+varbit	6108	varbit_ds2_frem	quests/quest_dragonslayer2	quest_dragonslayer2.varbit	high	stem ds2; quest scripts
+varbit	6106	varbit_ds2_karam	quests/quest_dragonslayer2	quest_dragonslayer2.varbit	high	stem ds2; quest scripts
+varbit	6113	varbit_ds2_lathas	quests/quest_dragonslayer2	quest_dragonslayer2.varbit	high	stem ds2; quest scripts

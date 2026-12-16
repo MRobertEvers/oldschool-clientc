@@ -78,7 +78,7 @@ dump(struct SSVM_State* state)
 
 /*
  * `~priest_journal` at %prieststart = ^priest_spoken_ghost, with the constants
- * from interface_questjournal/configs/questjournal.constant substituted in:
+ * from interface_questjournal/osrs243/questjournal.constant substituted in:
  * ^journal_done = "<str>", ^journal_todo = "<col=000080>",
  * ^journal_highlight = "<col=800000>".
  */

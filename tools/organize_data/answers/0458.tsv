@@ -1,251 +1,251 @@
 type	id	name	home_folder	home_file	confidence	reason
-varbit	8605	varbit_sote_pillar_1_b_8_to_2_b_8	quests/quest_songoftheelves	configs/songoftheelves.varbit	high	stem sote; song of the elves
-varbit	8606	varbit_sote_pillar_1_c_7_to_2_c_7	quests/quest_songoftheelves	configs/songoftheelves.varbit	high	stem sote; song of the elves
-varbit	8607	varbit_sote_pillar_1_c_8_to_2_c_8	quests/quest_songoftheelves	configs/songoftheelves.varbit	high	stem sote; song of the elves
-varbit	8609	varbit_sote_pillar_1_e_6_to_2_e_6	quests/quest_songoftheelves	configs/songoftheelves.varbit	high	stem sote; song of the elves
-varbit	8610	varbit_sote_pillar_1_e_7_to_2_e_7	quests/quest_songoftheelves	configs/songoftheelves.varbit	high	stem sote; song of the elves
-varbit	8611	varbit_sote_pillar_1_e_8_to_2_e_8	quests/quest_songoftheelves	configs/songoftheelves.varbit	high	stem sote; song of the elves
-varbit	8602	varbit_sote_pillar_1_f_4_to_2_f_4	quests/quest_songoftheelves	configs/songoftheelves.varbit	high	stem sote; song of the elves
-varbit	8613	varbit_sote_pillar_1_f_7_to_2_f_7	quests/quest_songoftheelves	configs/songoftheelves.varbit	high	stem sote; song of the elves
-varbit	8614	varbit_sote_pillar_1_f_8_to_2_f_8	quests/quest_songoftheelves	configs/songoftheelves.varbit	high	stem sote; song of the elves
-varbit	8615	varbit_sote_pillar_1_g_8_to_2_g_8	quests/quest_songoftheelves	configs/songoftheelves.varbit	high	stem sote; song of the elves
-varbit	8616	varbit_sote_pillar_1_h_3_to_2_h_3	quests/quest_songoftheelves	configs/songoftheelves.varbit	high	stem sote; song of the elves
-varbit	8617	varbit_sote_pillar_1_h_4_to_2_h_4	quests/quest_songoftheelves	configs/songoftheelves.varbit	high	stem sote; song of the elves
-varbit	8619	varbit_sote_pillar_1_h_7_to_2_h_7	quests/quest_songoftheelves	configs/songoftheelves.varbit	high	stem sote; song of the elves
-varbit	8620	varbit_sote_pillar_1_h_8_to_2_h_8	quests/quest_songoftheelves	configs/songoftheelves.varbit	high	stem sote; song of the elves
-varbit	8621	varbit_sote_pillar_1_i_3_to_2_i_3	quests/quest_songoftheelves	configs/songoftheelves.varbit	high	stem sote; song of the elves
-varbit	8624	varbit_sote_pillar_1_i_6_to_2_i_6	quests/quest_songoftheelves	configs/songoftheelves.varbit	high	stem sote; song of the elves
-varbit	8625	varbit_sote_pillar_1_i_7_to_2_i_7	quests/quest_songoftheelves	configs/songoftheelves.varbit	high	stem sote; song of the elves
-varbit	8626	varbit_sote_pillar_1_i_8_to_2_i_8	quests/quest_songoftheelves	configs/songoftheelves.varbit	high	stem sote; song of the elves
-varbit	9037	varbit_sote_symbol_1	quests/quest_songoftheelves	configs/songoftheelves.varbit	high	stem sote; song of the elves
-varbit	9038	varbit_sote_symbol_2	quests/quest_songoftheelves	configs/songoftheelves.varbit	high	stem sote; song of the elves
-varbit	9039	varbit_sote_symbol_3	quests/quest_songoftheelves	configs/songoftheelves.varbit	high	stem sote; song of the elves
-varbit	9040	varbit_sote_symbol_4	quests/quest_songoftheelves	configs/songoftheelves.varbit	high	stem sote; song of the elves
-varbit	9041	varbit_sote_symbol_5	quests/quest_songoftheelves	configs/songoftheelves.varbit	high	stem sote; song of the elves
-varbit	9018	varbit_sote_trah	quests/quest_songoftheelves	configs/songoftheelves.varbit	high	stem sote; song of the elves
-varbit	9019	varbit_sote_trah_vis	quests/quest_songoftheelves	configs/songoftheelves.varbit	high	stem sote; song of the elves
-varbit	9042	varbit_sote_upass_hole_1	quests/quest_songoftheelves	configs/songoftheelves.varbit	high	stem sote; song of the elves
-varbit	9043	varbit_sote_upass_hole_2	quests/quest_songoftheelves	configs/songoftheelves.varbit	high	stem sote; song of the elves
-varbit	9044	varbit_sote_upass_hole_3	quests/quest_songoftheelves	configs/songoftheelves.varbit	high	stem sote; song of the elves
-varbit	9045	varbit_sote_upass_hole_4	quests/quest_songoftheelves	configs/songoftheelves.varbit	high	stem sote; song of the elves
-varbit	9047	varbit_sote_upass_hole_5	quests/quest_songoftheelves	configs/songoftheelves.varbit	high	stem sote; song of the elves
-varbit	9048	varbit_sote_upass_hole_6	quests/quest_songoftheelves	configs/songoftheelves.varbit	high	stem sote; song of the elves
-varbit	9049	varbit_sote_upass_hole_7	quests/quest_songoftheelves	configs/songoftheelves.varbit	high	stem sote; song of the elves
-varbit	9058	varbit_sote_west_food1	quests/quest_songoftheelves	configs/songoftheelves.varbit	high	stem sote; song of the elves
-varbit	9059	varbit_sote_west_food2	quests/quest_songoftheelves	configs/songoftheelves.varbit	high	stem sote; song of the elves
-varbit	9060	varbit_sote_west_food3	quests/quest_songoftheelves	configs/songoftheelves.varbit	high	stem sote; song of the elves
-varbit	14722	varbit_sotn	quests/quest_secretsofthenorth	configs/secretsofthenorth.varbit	high	stem sotn; quest script
-varbit	14740	varbit_sotn_clivet_vis	quests/quest_secretsofthenorth	configs/secretsofthenorth.varbit	high	stem sotn; quest script
-varbit	14739	varbit_sotn_entry_cultist	quests/quest_secretsofthenorth	configs/secretsofthenorth.varbit	high	stem sotn; quest script
-varbit	14730	varbit_sotn_explained_body	quests/quest_secretsofthenorth	configs/secretsofthenorth.varbit	high	stem sotn; quest script
-varbit	14732	varbit_sotn_explained_chest	quests/quest_secretsofthenorth	configs/secretsofthenorth.varbit	high	stem sotn; quest script
-varbit	14731	varbit_sotn_explained_window	quests/quest_secretsofthenorth	configs/secretsofthenorth.varbit	high	stem sotn; quest script
-varbit	14754	varbit_sotn_ghorrock_brazier_1	quests/quest_secretsofthenorth	configs/secretsofthenorth.varbit	high	stem sotn; quest script
-varbit	14755	varbit_sotn_ghorrock_brazier_2	quests/quest_secretsofthenorth	configs/secretsofthenorth.varbit	high	stem sotn; quest script
-varbit	14756	varbit_sotn_ghorrock_brazier_3	quests/quest_secretsofthenorth	configs/secretsofthenorth.varbit	high	stem sotn; quest script
-varbit	14757	varbit_sotn_ghorrock_brazier_4	quests/quest_secretsofthenorth	configs/secretsofthenorth.varbit	high	stem sotn; quest script
-varbit	14758	varbit_sotn_ghorrock_brazier_chest	quests/quest_secretsofthenorth	configs/secretsofthenorth.varbit	high	stem sotn; quest script
-varbit	14759	varbit_sotn_ghorrock_gate_1	quests/quest_secretsofthenorth	configs/secretsofthenorth.varbit	high	stem sotn; quest script
-varbit	14760	varbit_sotn_ghorrock_gate_2	quests/quest_secretsofthenorth	configs/secretsofthenorth.varbit	high	stem sotn; quest script
-varbit	14753	varbit_sotn_ghorrock_lever	quests/quest_secretsofthenorth	configs/secretsofthenorth.varbit	high	stem sotn; quest script
-varbit	14743	varbit_sotn_ghorrock_question	quests/quest_secretsofthenorth	configs/secretsofthenorth.varbit	high	stem sotn; quest script
-varbit	14733	varbit_sotn_hunting_trail_1	quests/quest_secretsofthenorth	configs/secretsofthenorth.varbit	high	stem sotn; quest script
-varbit	14734	varbit_sotn_hunting_trail_2	quests/quest_secretsofthenorth	configs/secretsofthenorth.varbit	high	stem sotn; quest script
-varbit	14735	varbit_sotn_hunting_trail_3	quests/quest_secretsofthenorth	configs/secretsofthenorth.varbit	high	stem sotn; quest script
-varbit	14736	varbit_sotn_hunting_trail_4	quests/quest_secretsofthenorth	configs/secretsofthenorth.varbit	high	stem sotn; quest script
-varbit	14737	varbit_sotn_hunting_trail_5	quests/quest_secretsofthenorth	configs/secretsofthenorth.varbit	high	stem sotn; quest script
-varbit	14738	varbit_sotn_hunting_trail_6	quests/quest_secretsofthenorth	configs/secretsofthenorth.varbit	high	stem sotn; quest script
-varbit	14727	varbit_sotn_inspected_body	quests/quest_secretsofthenorth	configs/secretsofthenorth.varbit	high	stem sotn; quest script
-varbit	14729	varbit_sotn_inspected_chest	quests/quest_secretsofthenorth	configs/secretsofthenorth.varbit	high	stem sotn; quest script
-varbit	14726	varbit_sotn_inspected_wall	quests/quest_secretsofthenorth	configs/secretsofthenorth.varbit	high	stem sotn; quest script
-varbit	14728	varbit_sotn_inspected_window	quests/quest_secretsofthenorth	configs/secretsofthenorth.varbit	high	stem sotn; quest script
-varbit	14747	varbit_sotn_khazard_scout	quests/quest_secretsofthenorth	configs/secretsofthenorth.varbit	high	stem sotn; quest script
-varbit	14744	varbit_sotn_ritual_question	quests/quest_secretsofthenorth	configs/secretsofthenorth.varbit	high	stem sotn; quest script
-varbit	14724	varbit_sotn_start_ready	quests/quest_secretsofthenorth	configs/secretsofthenorth.varbit	high	stem sotn; quest script
-varbit	14725	varbit_sotn_window_broken	quests/quest_secretsofthenorth	configs/secretsofthenorth.varbit	high	stem sotn; quest script
-varbit	3804	varbit_soul_wars_finished_tutorial	minigames/minigame_soul_wars	configs/soul_wars.varbit	high	stem soul_wars; declared minigame
-varbit	3798	varbit_soul_wars_tutorial	minigames/minigame_soul_wars	configs/soul_wars.varbit	high	stem soul_wars; declared minigame
-varbit	2036	varbit_soulbane_anger_damagedealt	quests/quest_soulsbane	configs/soulsbane.varbit	high	stem soulbane; quest script
-varbit	2042	varbit_soulbane_anger_donespecial	quests/quest_soulsbane	configs/soulsbane.varbit	high	stem soulbane; quest script
-varbit	2028	varbit_soulbane_anger_flamepres	quests/quest_soulsbane	configs/soulsbane.varbit	high	stem soulbane; quest script
-varbit	2029	varbit_soulbane_anger_weaponmulti	quests/quest_soulsbane	configs/soulsbane.varbit	high	stem soulbane; quest script
-varbit	2014	varbit_soulbane_confu_door1pres	quests/quest_soulsbane	configs/soulsbane.varbit	high	stem soulbane; quest script
-varbit	2015	varbit_soulbane_confu_door2pres	quests/quest_soulsbane	configs/soulsbane.varbit	high	stem soulbane; quest script
-varbit	2016	varbit_soulbane_confu_door3pres	quests/quest_soulsbane	configs/soulsbane.varbit	high	stem soulbane; quest script
-varbit	2017	varbit_soulbane_confu_door4pres	quests/quest_soulsbane	configs/soulsbane.varbit	high	stem soulbane; quest script
-varbit	2018	varbit_soulbane_confu_door5pres	quests/quest_soulsbane	configs/soulsbane.varbit	high	stem soulbane; quest script
-varbit	2031	varbit_soulbane_confu_door6open	quests/quest_soulsbane	configs/soulsbane.varbit	high	stem soulbane; quest script
-varbit	2037	varbit_soulbane_confu_hitcount1	quests/quest_soulsbane	configs/soulsbane.varbit	high	stem soulbane; quest script
-varbit	2038	varbit_soulbane_confu_hitcount2	quests/quest_soulsbane	configs/soulsbane.varbit	high	stem soulbane; quest script
-varbit	2039	varbit_soulbane_confu_hitcount3	quests/quest_soulsbane	configs/soulsbane.varbit	high	stem soulbane; quest script
-varbit	2040	varbit_soulbane_confu_hitcount4	quests/quest_soulsbane	configs/soulsbane.varbit	high	stem soulbane; quest script
-varbit	2012	varbit_soulbane_fear_enemydoor	quests/quest_soulsbane	configs/soulsbane.varbit	high	stem soulbane; quest script
-varbit	2027	varbit_soulbane_fear_enemydoor_old	quests/quest_soulsbane	configs/soulsbane.varbit	high	stem soulbane; quest script
-varbit	2030	varbit_soulbane_fear_exitlit	quests/quest_soulsbane	configs/soulsbane.varbit	high	stem soulbane; quest script
-varbit	2019	varbit_soulbane_fear_killedtally	quests/quest_soulsbane	configs/soulsbane.varbit	high	stem soulbane; quest script
-varbit	2035	varbit_soulbane_fear_monspres	quests/quest_soulsbane	configs/soulsbane.varbit	high	stem soulbane; quest script
-varbit	2033	varbit_soulbane_final_seencut	quests/quest_soulsbane	configs/soulsbane.varbit	high	stem soulbane; quest script
-varbit	2022	varbit_soulbane_final_tol1dead	quests/quest_soulsbane	configs/soulsbane.varbit	high	stem soulbane; quest script
-varbit	2023	varbit_soulbane_final_tol2dead	quests/quest_soulsbane	configs/soulsbane.varbit	high	stem soulbane; quest script
-varbit	2024	varbit_soulbane_final_tol3dead	quests/quest_soulsbane	configs/soulsbane.varbit	high	stem soulbane; quest script
-varbit	2020	varbit_soulbane_hope_bridgepres	quests/quest_soulsbane	configs/soulsbane.varbit	high	stem soulbane; quest script
-varbit	2021	varbit_soulbane_hope_killedtally	quests/quest_soulsbane	configs/soulsbane.varbit	high	stem soulbane; quest script
-varbit	2041	varbit_soulbane_hope_monmes	quests/quest_soulsbane	configs/soulsbane.varbit	high	stem soulbane; quest script
-varbit	2026	varbit_soulbane_launa_pres	quests/quest_soulsbane	configs/soulsbane.varbit	high	stem soulbane; quest script
-varbit	2011	varbit_soulbane_prog	quests/quest_soulsbane	configs/soulsbane.varbit	high	stem soulbane; quest script
-varbit	2032	varbit_soulbane_riftrope_pres	quests/quest_soulsbane	configs/soulsbane.varbit	high	stem soulbane; quest script
-varbit	2025	varbit_soulbane_tolna_pres	quests/quest_soulsbane	configs/soulsbane.varbit	high	stem soulbane; quest script
-varbit	2034	varbit_soulbane_warning_pres	quests/quest_soulsbane	configs/soulsbane.varbit	high	stem soulbane; quest script
-varbit	2560	varbit_soulbane_watchedcutscene	quests/quest_soulsbane	configs/soulsbane.varbit	high	stem soulbane; quest script
+varbit	8605	varbit_sote_pillar_1_b_8_to_2_b_8	quests/quest_songoftheelves	songoftheelves.varbit	high	stem sote; song of the elves
+varbit	8606	varbit_sote_pillar_1_c_7_to_2_c_7	quests/quest_songoftheelves	songoftheelves.varbit	high	stem sote; song of the elves
+varbit	8607	varbit_sote_pillar_1_c_8_to_2_c_8	quests/quest_songoftheelves	songoftheelves.varbit	high	stem sote; song of the elves
+varbit	8609	varbit_sote_pillar_1_e_6_to_2_e_6	quests/quest_songoftheelves	songoftheelves.varbit	high	stem sote; song of the elves
+varbit	8610	varbit_sote_pillar_1_e_7_to_2_e_7	quests/quest_songoftheelves	songoftheelves.varbit	high	stem sote; song of the elves
+varbit	8611	varbit_sote_pillar_1_e_8_to_2_e_8	quests/quest_songoftheelves	songoftheelves.varbit	high	stem sote; song of the elves
+varbit	8602	varbit_sote_pillar_1_f_4_to_2_f_4	quests/quest_songoftheelves	songoftheelves.varbit	high	stem sote; song of the elves
+varbit	8613	varbit_sote_pillar_1_f_7_to_2_f_7	quests/quest_songoftheelves	songoftheelves.varbit	high	stem sote; song of the elves
+varbit	8614	varbit_sote_pillar_1_f_8_to_2_f_8	quests/quest_songoftheelves	songoftheelves.varbit	high	stem sote; song of the elves
+varbit	8615	varbit_sote_pillar_1_g_8_to_2_g_8	quests/quest_songoftheelves	songoftheelves.varbit	high	stem sote; song of the elves
+varbit	8616	varbit_sote_pillar_1_h_3_to_2_h_3	quests/quest_songoftheelves	songoftheelves.varbit	high	stem sote; song of the elves
+varbit	8617	varbit_sote_pillar_1_h_4_to_2_h_4	quests/quest_songoftheelves	songoftheelves.varbit	high	stem sote; song of the elves
+varbit	8619	varbit_sote_pillar_1_h_7_to_2_h_7	quests/quest_songoftheelves	songoftheelves.varbit	high	stem sote; song of the elves
+varbit	8620	varbit_sote_pillar_1_h_8_to_2_h_8	quests/quest_songoftheelves	songoftheelves.varbit	high	stem sote; song of the elves
+varbit	8621	varbit_sote_pillar_1_i_3_to_2_i_3	quests/quest_songoftheelves	songoftheelves.varbit	high	stem sote; song of the elves
+varbit	8624	varbit_sote_pillar_1_i_6_to_2_i_6	quests/quest_songoftheelves	songoftheelves.varbit	high	stem sote; song of the elves
+varbit	8625	varbit_sote_pillar_1_i_7_to_2_i_7	quests/quest_songoftheelves	songoftheelves.varbit	high	stem sote; song of the elves
+varbit	8626	varbit_sote_pillar_1_i_8_to_2_i_8	quests/quest_songoftheelves	songoftheelves.varbit	high	stem sote; song of the elves
+varbit	9037	varbit_sote_symbol_1	quests/quest_songoftheelves	songoftheelves.varbit	high	stem sote; song of the elves
+varbit	9038	varbit_sote_symbol_2	quests/quest_songoftheelves	songoftheelves.varbit	high	stem sote; song of the elves
+varbit	9039	varbit_sote_symbol_3	quests/quest_songoftheelves	songoftheelves.varbit	high	stem sote; song of the elves
+varbit	9040	varbit_sote_symbol_4	quests/quest_songoftheelves	songoftheelves.varbit	high	stem sote; song of the elves
+varbit	9041	varbit_sote_symbol_5	quests/quest_songoftheelves	songoftheelves.varbit	high	stem sote; song of the elves
+varbit	9018	varbit_sote_trah	quests/quest_songoftheelves	songoftheelves.varbit	high	stem sote; song of the elves
+varbit	9019	varbit_sote_trah_vis	quests/quest_songoftheelves	songoftheelves.varbit	high	stem sote; song of the elves
+varbit	9042	varbit_sote_upass_hole_1	quests/quest_songoftheelves	songoftheelves.varbit	high	stem sote; song of the elves
+varbit	9043	varbit_sote_upass_hole_2	quests/quest_songoftheelves	songoftheelves.varbit	high	stem sote; song of the elves
+varbit	9044	varbit_sote_upass_hole_3	quests/quest_songoftheelves	songoftheelves.varbit	high	stem sote; song of the elves
+varbit	9045	varbit_sote_upass_hole_4	quests/quest_songoftheelves	songoftheelves.varbit	high	stem sote; song of the elves
+varbit	9047	varbit_sote_upass_hole_5	quests/quest_songoftheelves	songoftheelves.varbit	high	stem sote; song of the elves
+varbit	9048	varbit_sote_upass_hole_6	quests/quest_songoftheelves	songoftheelves.varbit	high	stem sote; song of the elves
+varbit	9049	varbit_sote_upass_hole_7	quests/quest_songoftheelves	songoftheelves.varbit	high	stem sote; song of the elves
+varbit	9058	varbit_sote_west_food1	quests/quest_songoftheelves	songoftheelves.varbit	high	stem sote; song of the elves
+varbit	9059	varbit_sote_west_food2	quests/quest_songoftheelves	songoftheelves.varbit	high	stem sote; song of the elves
+varbit	9060	varbit_sote_west_food3	quests/quest_songoftheelves	songoftheelves.varbit	high	stem sote; song of the elves
+varbit	14722	varbit_sotn	quests/quest_secretsofthenorth	secretsofthenorth.varbit	high	stem sotn; quest script
+varbit	14740	varbit_sotn_clivet_vis	quests/quest_secretsofthenorth	secretsofthenorth.varbit	high	stem sotn; quest script
+varbit	14739	varbit_sotn_entry_cultist	quests/quest_secretsofthenorth	secretsofthenorth.varbit	high	stem sotn; quest script
+varbit	14730	varbit_sotn_explained_body	quests/quest_secretsofthenorth	secretsofthenorth.varbit	high	stem sotn; quest script
+varbit	14732	varbit_sotn_explained_chest	quests/quest_secretsofthenorth	secretsofthenorth.varbit	high	stem sotn; quest script
+varbit	14731	varbit_sotn_explained_window	quests/quest_secretsofthenorth	secretsofthenorth.varbit	high	stem sotn; quest script
+varbit	14754	varbit_sotn_ghorrock_brazier_1	quests/quest_secretsofthenorth	secretsofthenorth.varbit	high	stem sotn; quest script
+varbit	14755	varbit_sotn_ghorrock_brazier_2	quests/quest_secretsofthenorth	secretsofthenorth.varbit	high	stem sotn; quest script
+varbit	14756	varbit_sotn_ghorrock_brazier_3	quests/quest_secretsofthenorth	secretsofthenorth.varbit	high	stem sotn; quest script
+varbit	14757	varbit_sotn_ghorrock_brazier_4	quests/quest_secretsofthenorth	secretsofthenorth.varbit	high	stem sotn; quest script
+varbit	14758	varbit_sotn_ghorrock_brazier_chest	quests/quest_secretsofthenorth	secretsofthenorth.varbit	high	stem sotn; quest script
+varbit	14759	varbit_sotn_ghorrock_gate_1	quests/quest_secretsofthenorth	secretsofthenorth.varbit	high	stem sotn; quest script
+varbit	14760	varbit_sotn_ghorrock_gate_2	quests/quest_secretsofthenorth	secretsofthenorth.varbit	high	stem sotn; quest script
+varbit	14753	varbit_sotn_ghorrock_lever	quests/quest_secretsofthenorth	secretsofthenorth.varbit	high	stem sotn; quest script
+varbit	14743	varbit_sotn_ghorrock_question	quests/quest_secretsofthenorth	secretsofthenorth.varbit	high	stem sotn; quest script
+varbit	14733	varbit_sotn_hunting_trail_1	quests/quest_secretsofthenorth	secretsofthenorth.varbit	high	stem sotn; quest script
+varbit	14734	varbit_sotn_hunting_trail_2	quests/quest_secretsofthenorth	secretsofthenorth.varbit	high	stem sotn; quest script
+varbit	14735	varbit_sotn_hunting_trail_3	quests/quest_secretsofthenorth	secretsofthenorth.varbit	high	stem sotn; quest script
+varbit	14736	varbit_sotn_hunting_trail_4	quests/quest_secretsofthenorth	secretsofthenorth.varbit	high	stem sotn; quest script
+varbit	14737	varbit_sotn_hunting_trail_5	quests/quest_secretsofthenorth	secretsofthenorth.varbit	high	stem sotn; quest script
+varbit	14738	varbit_sotn_hunting_trail_6	quests/quest_secretsofthenorth	secretsofthenorth.varbit	high	stem sotn; quest script
+varbit	14727	varbit_sotn_inspected_body	quests/quest_secretsofthenorth	secretsofthenorth.varbit	high	stem sotn; quest script
+varbit	14729	varbit_sotn_inspected_chest	quests/quest_secretsofthenorth	secretsofthenorth.varbit	high	stem sotn; quest script
+varbit	14726	varbit_sotn_inspected_wall	quests/quest_secretsofthenorth	secretsofthenorth.varbit	high	stem sotn; quest script
+varbit	14728	varbit_sotn_inspected_window	quests/quest_secretsofthenorth	secretsofthenorth.varbit	high	stem sotn; quest script
+varbit	14747	varbit_sotn_khazard_scout	quests/quest_secretsofthenorth	secretsofthenorth.varbit	high	stem sotn; quest script
+varbit	14744	varbit_sotn_ritual_question	quests/quest_secretsofthenorth	secretsofthenorth.varbit	high	stem sotn; quest script
+varbit	14724	varbit_sotn_start_ready	quests/quest_secretsofthenorth	secretsofthenorth.varbit	high	stem sotn; quest script
+varbit	14725	varbit_sotn_window_broken	quests/quest_secretsofthenorth	secretsofthenorth.varbit	high	stem sotn; quest script
+varbit	3804	varbit_soul_wars_finished_tutorial	minigames/minigame_soul_wars	soul_wars.varbit	high	stem soul_wars; declared minigame
+varbit	3798	varbit_soul_wars_tutorial	minigames/minigame_soul_wars	soul_wars.varbit	high	stem soul_wars; declared minigame
+varbit	2036	varbit_soulbane_anger_damagedealt	quests/quest_soulsbane	soulsbane.varbit	high	stem soulbane; quest script
+varbit	2042	varbit_soulbane_anger_donespecial	quests/quest_soulsbane	soulsbane.varbit	high	stem soulbane; quest script
+varbit	2028	varbit_soulbane_anger_flamepres	quests/quest_soulsbane	soulsbane.varbit	high	stem soulbane; quest script
+varbit	2029	varbit_soulbane_anger_weaponmulti	quests/quest_soulsbane	soulsbane.varbit	high	stem soulbane; quest script
+varbit	2014	varbit_soulbane_confu_door1pres	quests/quest_soulsbane	soulsbane.varbit	high	stem soulbane; quest script
+varbit	2015	varbit_soulbane_confu_door2pres	quests/quest_soulsbane	soulsbane.varbit	high	stem soulbane; quest script
+varbit	2016	varbit_soulbane_confu_door3pres	quests/quest_soulsbane	soulsbane.varbit	high	stem soulbane; quest script
+varbit	2017	varbit_soulbane_confu_door4pres	quests/quest_soulsbane	soulsbane.varbit	high	stem soulbane; quest script
+varbit	2018	varbit_soulbane_confu_door5pres	quests/quest_soulsbane	soulsbane.varbit	high	stem soulbane; quest script
+varbit	2031	varbit_soulbane_confu_door6open	quests/quest_soulsbane	soulsbane.varbit	high	stem soulbane; quest script
+varbit	2037	varbit_soulbane_confu_hitcount1	quests/quest_soulsbane	soulsbane.varbit	high	stem soulbane; quest script
+varbit	2038	varbit_soulbane_confu_hitcount2	quests/quest_soulsbane	soulsbane.varbit	high	stem soulbane; quest script
+varbit	2039	varbit_soulbane_confu_hitcount3	quests/quest_soulsbane	soulsbane.varbit	high	stem soulbane; quest script
+varbit	2040	varbit_soulbane_confu_hitcount4	quests/quest_soulsbane	soulsbane.varbit	high	stem soulbane; quest script
+varbit	2012	varbit_soulbane_fear_enemydoor	quests/quest_soulsbane	soulsbane.varbit	high	stem soulbane; quest script
+varbit	2027	varbit_soulbane_fear_enemydoor_old	quests/quest_soulsbane	soulsbane.varbit	high	stem soulbane; quest script
+varbit	2030	varbit_soulbane_fear_exitlit	quests/quest_soulsbane	soulsbane.varbit	high	stem soulbane; quest script
+varbit	2019	varbit_soulbane_fear_killedtally	quests/quest_soulsbane	soulsbane.varbit	high	stem soulbane; quest script
+varbit	2035	varbit_soulbane_fear_monspres	quests/quest_soulsbane	soulsbane.varbit	high	stem soulbane; quest script
+varbit	2033	varbit_soulbane_final_seencut	quests/quest_soulsbane	soulsbane.varbit	high	stem soulbane; quest script
+varbit	2022	varbit_soulbane_final_tol1dead	quests/quest_soulsbane	soulsbane.varbit	high	stem soulbane; quest script
+varbit	2023	varbit_soulbane_final_tol2dead	quests/quest_soulsbane	soulsbane.varbit	high	stem soulbane; quest script
+varbit	2024	varbit_soulbane_final_tol3dead	quests/quest_soulsbane	soulsbane.varbit	high	stem soulbane; quest script
+varbit	2020	varbit_soulbane_hope_bridgepres	quests/quest_soulsbane	soulsbane.varbit	high	stem soulbane; quest script
+varbit	2021	varbit_soulbane_hope_killedtally	quests/quest_soulsbane	soulsbane.varbit	high	stem soulbane; quest script
+varbit	2041	varbit_soulbane_hope_monmes	quests/quest_soulsbane	soulsbane.varbit	high	stem soulbane; quest script
+varbit	2026	varbit_soulbane_launa_pres	quests/quest_soulsbane	soulsbane.varbit	high	stem soulbane; quest script
+varbit	2011	varbit_soulbane_prog	quests/quest_soulsbane	soulsbane.varbit	high	stem soulbane; quest script
+varbit	2032	varbit_soulbane_riftrope_pres	quests/quest_soulsbane	soulsbane.varbit	high	stem soulbane; quest script
+varbit	2025	varbit_soulbane_tolna_pres	quests/quest_soulsbane	soulsbane.varbit	high	stem soulbane; quest script
+varbit	2034	varbit_soulbane_warning_pres	quests/quest_soulsbane	soulsbane.varbit	high	stem soulbane; quest script
+varbit	2560	varbit_soulbane_watchedcutscene	quests/quest_soulsbane	soulsbane.varbit	high	stem soulbane; quest script
 varbit	14527	varbit_speedrunning_shop_owner_met	stay	-	medium	one npc only; no placement
-varbit	4070	varbit_spellbook	skill_magic	configs/magic.varbit	medium	magic and construction scripts
-varbit	9730	varbit_spellbook_sublist	skill_magic	configs/magic.varbit	high	skill_magic script only
+varbit	4070	varbit_spellbook	skill_magic	magic.varbit	medium	magic and construction scripts
+varbit	9730	varbit_spellbook_sublist	skill_magic	magic.varbit	high	skill_magic script only
 varbit	20252	varbit_spirit_tree_previous	stay	-	medium	construction and gnome scripts split
 varbit	16643	varbit_spiritofadventure	stay	-	medium	one npc family; no placement
-varbit	2495	varbit_spy_armour_hint	quests/quest_blackknight	configs/quest_blackknight.varbit	high	blackknight script
-varbit	2494	varbit_spy_cauldron_multi	quests/quest_blackknight	configs/quest_blackknight.varbit	high	blackknight script
-varbit	25	varbit_stamina_active	player	configs/player.varbit	medium	player script mostly
-varbit	24	varbit_stamina_duration	player	configs/player.varbit	high	player script only
-varbit	11887	varbit_star_trader_met	minigames/game_shootingstars	configs/star.varbit	high	follows star trader npc
-varbit	7924	varbit_started_kourend_diary	interface_diaries	configs/diaries.varbit	medium	diary started family
-varbit	4453	varbit_started_lumbridge_diary	interface_diaries	configs/diaries.varbit	medium	diary started family
-varbit	4454	varbit_started_morytania_diary	interface_diaries	configs/diaries.varbit	medium	diary started family
-varbit	4455	varbit_started_varrock_diary	interface_diaries	configs/diaries.varbit	medium	diary started family
-varbit	6517	varbit_stone_account_key	interface_settings_side	configs/settings_side.varbit	high	settings_side script only
-varbit	4683	varbit_stone_clanchat_key	interface_settings_side	configs/settings_side.varbit	high	settings_side script only
-varbit	4675	varbit_stone_combat_key	interface_settings_side	configs/settings_side.varbit	high	settings_side script only
-varbit	4684	varbit_stone_friends_key	interface_settings_side	configs/settings_side.varbit	high	settings_side script only
-varbit	4678	varbit_stone_inv_key	interface_settings_side	configs/settings_side.varbit	high	settings_side script only
-varbit	4677	varbit_stone_journal_key	interface_settings_side	configs/settings_side.varbit	high	settings_side script only
-varbit	4689	varbit_stone_logout_key	interface_settings_side	configs/settings_side.varbit	high	settings_side script only
-varbit	4682	varbit_stone_magic_key	interface_settings_side	configs/settings_side.varbit	high	settings_side script only
-varbit	4688	varbit_stone_music_key	interface_settings_side	configs/settings_side.varbit	high	settings_side script only
-varbit	4686	varbit_stone_options1_key	interface_settings_side	configs/settings_side.varbit	high	settings_side script only
-varbit	4687	varbit_stone_options2_key	interface_settings_side	configs/settings_side.varbit	high	settings_side script only
-varbit	4680	varbit_stone_prayer_key	interface_settings_side	configs/settings_side.varbit	high	settings_side script only
-varbit	4676	varbit_stone_stats_key	interface_settings_side	configs/settings_side.varbit	high	settings_side script only
-varbit	4679	varbit_stone_worn_key	interface_settings_side	configs/settings_side.varbit	high	settings_side script only
-varbit	13987	varbit_subquests_completed_count	quests/quest_recipefordisaster	configs/recipefordisaster.varbit	high	quest script only
+varbit	2495	varbit_spy_armour_hint	quests/quest_blackknight	quest_blackknight.varbit	high	blackknight script
+varbit	2494	varbit_spy_cauldron_multi	quests/quest_blackknight	quest_blackknight.varbit	high	blackknight script
+varbit	25	varbit_stamina_active	player	player.varbit	medium	player script mostly
+varbit	24	varbit_stamina_duration	player	player.varbit	high	player script only
+varbit	11887	varbit_star_trader_met	minigames/game_shootingstars	star.varbit	high	follows star trader npc
+varbit	7924	varbit_started_kourend_diary	interface_diaries	diaries.varbit	medium	diary started family
+varbit	4453	varbit_started_lumbridge_diary	interface_diaries	diaries.varbit	medium	diary started family
+varbit	4454	varbit_started_morytania_diary	interface_diaries	diaries.varbit	medium	diary started family
+varbit	4455	varbit_started_varrock_diary	interface_diaries	diaries.varbit	medium	diary started family
+varbit	6517	varbit_stone_account_key	interface_settings_side	settings_side.varbit	high	settings_side script only
+varbit	4683	varbit_stone_clanchat_key	interface_settings_side	settings_side.varbit	high	settings_side script only
+varbit	4675	varbit_stone_combat_key	interface_settings_side	settings_side.varbit	high	settings_side script only
+varbit	4684	varbit_stone_friends_key	interface_settings_side	settings_side.varbit	high	settings_side script only
+varbit	4678	varbit_stone_inv_key	interface_settings_side	settings_side.varbit	high	settings_side script only
+varbit	4677	varbit_stone_journal_key	interface_settings_side	settings_side.varbit	high	settings_side script only
+varbit	4689	varbit_stone_logout_key	interface_settings_side	settings_side.varbit	high	settings_side script only
+varbit	4682	varbit_stone_magic_key	interface_settings_side	settings_side.varbit	high	settings_side script only
+varbit	4688	varbit_stone_music_key	interface_settings_side	settings_side.varbit	high	settings_side script only
+varbit	4686	varbit_stone_options1_key	interface_settings_side	settings_side.varbit	high	settings_side script only
+varbit	4687	varbit_stone_options2_key	interface_settings_side	settings_side.varbit	high	settings_side script only
+varbit	4680	varbit_stone_prayer_key	interface_settings_side	settings_side.varbit	high	settings_side script only
+varbit	4676	varbit_stone_stats_key	interface_settings_side	settings_side.varbit	high	settings_side script only
+varbit	4679	varbit_stone_worn_key	interface_settings_side	settings_side.varbit	high	settings_side script only
+varbit	13987	varbit_subquests_completed_count	quests/quest_recipefordisaster	recipefordisaster.varbit	high	quest script only
 varbit	6101	varbit_super_antifire_potion	stay	-	medium	player, dragon, combat scripts split
-varbit	3525	varbit_surok_foldercheck	quests/quest_whatliesbelow	configs/whatliesbelow.varbit	high	stem surok; quest script
-varbit	3529	varbit_surok_portal	quests/quest_whatliesbelow	configs/whatliesbelow.varbit	high	stem surok; quest script
-varbit	3523	varbit_surok_quest	quests/quest_whatliesbelow	configs/whatliesbelow.varbit	high	stem surok; quest script
-varbit	3526	varbit_surok_spoken	quests/quest_whatliesbelow	configs/whatliesbelow.varbit	high	stem surok; quest script
-varbit	3524	varbit_surok_tunnelcheck	quests/quest_whatliesbelow	configs/whatliesbelow.varbit	high	stem surok; quest script
-varbit	9654	varbit_surok_vis	quests/quest_whatliesbelow	configs/whatliesbelow.varbit	high	stem surok; quest script
+varbit	3525	varbit_surok_foldercheck	quests/quest_whatliesbelow	whatliesbelow.varbit	high	stem surok; quest script
+varbit	3529	varbit_surok_portal	quests/quest_whatliesbelow	whatliesbelow.varbit	high	stem surok; quest script
+varbit	3523	varbit_surok_quest	quests/quest_whatliesbelow	whatliesbelow.varbit	high	stem surok; quest script
+varbit	3526	varbit_surok_spoken	quests/quest_whatliesbelow	whatliesbelow.varbit	high	stem surok; quest script
+varbit	3524	varbit_surok_tunnelcheck	quests/quest_whatliesbelow	whatliesbelow.varbit	high	stem surok; quest script
+varbit	9654	varbit_surok_vis	quests/quest_whatliesbelow	whatliesbelow.varbit	high	stem surok; quest script
 varbit	11717	varbit_sw_potterywheel_built	stay	-	medium	one loc only; no placement
 varbit	11716	varbit_sw_spinningwheel_built	stay	-	medium	one loc only; no placement
-varbit	279	varbit_swamp_caves_roped_entrance	quests/quest_anothersliceofham	configs/quest_anothersliceofham.varbit	medium	slice quest script only
-varbit	2098	varbit_swansong	quests/quest_swansong	configs/swansong.varbit	high	stem swansong; quest script
-varbit	2111	varbit_swansong_ambush	quests/quest_swansong	configs/swansong.varbit	high	stem swansong; quest script
-varbit	2105	varbit_swansong_arnold	quests/quest_swansong	configs/swansong.varbit	high	stem swansong; quest script
-varbit	2112	varbit_swansong_colony	quests/quest_swansong	configs/swansong.varbit	high	stem swansong; quest script
-varbit	2099	varbit_swansong_franklin	quests/quest_swansong	configs/swansong.varbit	high	stem swansong; quest script
-varbit	2110	varbit_swansong_hatchet	quests/quest_swansong	configs/swansong.varbit	high	stem swansong; quest script
-varbit	2109	varbit_swansong_pickaxe	quests/quest_swansong	configs/swansong.varbit	high	stem swansong; quest script
-varbit	2107	varbit_swansong_trolls	quests/quest_swansong	configs/swansong.varbit	high	stem swansong; quest script
-varbit	2100	varbit_swansong_wall_1	quests/quest_swansong	configs/swansong.varbit	high	stem swansong; quest script
-varbit	2101	varbit_swansong_wall_2	quests/quest_swansong	configs/swansong.varbit	high	stem swansong; quest script
-varbit	2102	varbit_swansong_wall_3	quests/quest_swansong	configs/swansong.varbit	high	stem swansong; quest script
-varbit	2103	varbit_swansong_wall_4	quests/quest_swansong	configs/swansong.varbit	high	stem swansong; quest script
-varbit	2104	varbit_swansong_wall_5	quests/quest_swansong	configs/swansong.varbit	high	stem swansong; quest script
+varbit	279	varbit_swamp_caves_roped_entrance	quests/quest_anothersliceofham	quest_anothersliceofham.varbit	medium	slice quest script only
+varbit	2098	varbit_swansong	quests/quest_swansong	swansong.varbit	high	stem swansong; quest script
+varbit	2111	varbit_swansong_ambush	quests/quest_swansong	swansong.varbit	high	stem swansong; quest script
+varbit	2105	varbit_swansong_arnold	quests/quest_swansong	swansong.varbit	high	stem swansong; quest script
+varbit	2112	varbit_swansong_colony	quests/quest_swansong	swansong.varbit	high	stem swansong; quest script
+varbit	2099	varbit_swansong_franklin	quests/quest_swansong	swansong.varbit	high	stem swansong; quest script
+varbit	2110	varbit_swansong_hatchet	quests/quest_swansong	swansong.varbit	high	stem swansong; quest script
+varbit	2109	varbit_swansong_pickaxe	quests/quest_swansong	swansong.varbit	high	stem swansong; quest script
+varbit	2107	varbit_swansong_trolls	quests/quest_swansong	swansong.varbit	high	stem swansong; quest script
+varbit	2100	varbit_swansong_wall_1	quests/quest_swansong	swansong.varbit	high	stem swansong; quest script
+varbit	2101	varbit_swansong_wall_2	quests/quest_swansong	swansong.varbit	high	stem swansong; quest script
+varbit	2102	varbit_swansong_wall_3	quests/quest_swansong	swansong.varbit	high	stem swansong; quest script
+varbit	2103	varbit_swansong_wall_4	quests/quest_swansong	swansong.varbit	high	stem swansong; quest script
+varbit	2104	varbit_swansong_wall_5	quests/quest_swansong	swansong.varbit	high	stem swansong; quest script
 varbit	11181	varbit_tapoyauik_stepping_stones_in_progress	stay	-	medium	one loc only; no placement
-varbit	1960	varbit_templetrek_debug_room_id	minigames/minigame_templetrek	configs/templetrek.varbit	high	templetrek script
-varbit	1958	varbit_templetrek_event_flash	minigames/minigame_templetrek	configs/templetrek.varbit	high	templetrek script
-varbit	1957	varbit_templetrek_last_event	minigames/minigame_templetrek	configs/templetrek.varbit	high	templetrek script
-varbit	1955	varbit_templetrek_npc_point_value	minigames/minigame_templetrek	configs/templetrek.varbit	high	templetrek script
-varbit	1954	varbit_templetrek_npcs_visible	minigames/minigame_templetrek	configs/templetrek.varbit	high	templetrek script
-varbit	2459	varbit_templetrek_reward_selected	minigames/minigame_templetrek	configs/templetrek.varbit	high	templetrek script
-varbit	11936	varbit_tempoross_rewardpermits	minigames/minigame_tempoross	configs/tempoross.varbit	high	stem tempoross; declared minigame
-varbit	11895	varbit_tempoross_tethered	minigames/minigame_tempoross	configs/tempoross.varbit	high	stem tempoross; declared minigame
-varbit	12120	varbit_tentacle_port	minigames/game_trawler	configs/trawler.varbit	high	follows trawler tentacle npc
-varbit	12121	varbit_tentacle_starboard	minigames/game_trawler	configs/trawler.varbit	high	follows trawler tentacle npc
-varbit	16419	varbit_tfa_cape_claim_t1_visible	areas/area_guthixian_archive	configs/guthixian_archive.varbit	high	stem tfa; archive scripts
-varbit	16421	varbit_tfa_cape_claim_t2_visible	areas/area_guthixian_archive	configs/guthixian_archive.varbit	high	stem tfa; archive scripts
-varbit	16422	varbit_tfa_cape_claim_t3_visible	areas/area_guthixian_archive	configs/guthixian_archive.varbit	high	stem tfa; archive scripts
-varbit	16423	varbit_tfa_cape_claim_t4_visible	areas/area_guthixian_archive	configs/guthixian_archive.varbit	high	stem tfa; archive scripts
-varbit	16424	varbit_tfa_cape_claim_t5_visible	areas/area_guthixian_archive	configs/guthixian_archive.varbit	high	stem tfa; archive scripts
-varbit	16387	varbit_tfa_client_p0	areas/area_guthixian_archive	configs/guthixian_archive.varbit	high	stem tfa; archive scripts
-varbit	16386	varbit_tfa_client_partystatus	areas/area_guthixian_archive	configs/guthixian_archive.varbit	high	stem tfa; archive scripts
-varbit	16405	varbit_tfa_client_spectate_mode	areas/area_guthixian_archive	configs/guthixian_archive.varbit	high	stem tfa; archive scripts
-varbit	16416	varbit_tfa_has_claimable_loot	areas/area_guthixian_archive	configs/guthixian_archive.varbit	high	stem tfa; archive scripts
-varbit	16426	varbit_tfa_miniquest	areas/area_guthixian_archive	configs/guthixian_archive.varbit	high	stem tfa; archive scripts
-varbit	16384	varbit_tfa_ocellus_met	areas/area_guthixian_archive	configs/guthixian_archive.varbit	high	stem tfa; archive scripts
-varbit	16383	varbit_tfa_records_room_unlocked	areas/area_guthixian_archive	configs/guthixian_archive.varbit	high	stem tfa; archive scripts
-varbit	16433	varbit_tfa_vault_own_chest	areas/area_guthixian_archive	configs/guthixian_archive.varbit	high	stem tfa; archive scripts
-varbit	14609	varbit_tgod	quests/quest_gardenofdeath	configs/gardenofdeath.varbit	high	stem tgod; quest script
-varbit	14675	varbit_tgod_fully_translated	quests/quest_gardenofdeath	configs/gardenofdeath.varbit	high	stem tgod; quest script
-varbit	9578	varbit_this_is_a_beta_world_maingame	general	configs/world_type.varbit	medium	world-type flag shared by locs, npcs
-varbit	13679	varbit_this_is_a_pvp_arena_world	general	configs/world_type.varbit	medium	world-type flag shared by locs, npcs
-varbit	5401	varbit_this_is_a_pvp_or_bh_world	general	configs/world_type.varbit	medium	world-type flag shared by locs, npcs
-varbit	3984	varbit_this_is_a_pvp_world	general	configs/world_type.varbit	medium	world-type flag shared by locs, npcs
-varbit	4621	varbit_this_is_a_tournament_world	general	configs/world_type.varbit	medium	world-type flag shared by locs, npcs
-varbit	2496	varbit_thsfm_spoken_allmyreque	quests/quest_routequest	configs/quest_routequest.varbit	medium	routequest script only
-varbit	396	varbit_thsfm_vanstrom_hide	quests/quest_routequest	configs/quest_routequest.varbit	medium	routequest script only
-varbit	496	varbit_thzfe_blocking_barricade	quests/quest_zogreflesheaters	configs/zogreflesheaters.varbit	high	stem thzfe; quest script
-varbit	499	varbit_thzfe_makebrutalarrow	quests/quest_zogreflesheaters	configs/zogreflesheaters.varbit	high	stem thzfe; quest script
-varbit	500	varbit_thzfe_makecompozogrebow	quests/quest_zogreflesheaters	configs/zogreflesheaters.varbit	high	stem thzfe; quest script
-varbit	498	varbit_thzfe_makecuredisease	quests/quest_zogreflesheaters	configs/zogreflesheaters.varbit	high	stem thzfe; quest script
-varbit	488	varbit_thzfe_prismsearch	quests/quest_zogreflesheaters	configs/zogreflesheaters.varbit	high	stem thzfe; quest script
-varbit	495	varbit_thzfe_sithik_transformed	quests/quest_zogreflesheaters	configs/zogreflesheaters.varbit	high	stem thzfe; quest script
-varbit	502	varbit_thzfe_sold_balm	quests/quest_zogreflesheaters	configs/zogreflesheaters.varbit	high	stem thzfe; quest script
-varbit	17225	varbit_tlati_lost_lover_fabia	areas/area_tlati	configs/tlati.varbit	medium	stem tlati; lost lover npcs
-varbit	17224	varbit_tlati_lost_lover_xilo	areas/area_tlati	configs/tlati.varbit	medium	stem tlati; lost lover npcs
-varbit	14446	varbit_toa_camel_name_learned	minigames/minigame_toa	configs/toa.varbit	high	stem toa; toa script/locs
-varbit	14379	varbit_toa_client_apmeken_level	minigames/minigame_toa	configs/toa.varbit	high	stem toa; toa script/locs
-varbit	14376	varbit_toa_client_crondis_level	minigames/minigame_toa	configs/toa.varbit	high	stem toa; toa script/locs
-varbit	14381	varbit_toa_client_current_path	minigames/minigame_toa	configs/toa.varbit	high	stem toa; toa script/locs
-varbit	14378	varbit_toa_client_het_level	minigames/minigame_toa	configs/toa.varbit	high	stem toa; toa script/locs
-varbit	14346	varbit_toa_client_p0	minigames/minigame_toa	configs/toa.varbit	high	stem toa; toa script/locs
-varbit	14347	varbit_toa_client_p1	minigames/minigame_toa	configs/toa.varbit	high	stem toa; toa script/locs
-varbit	14348	varbit_toa_client_p2	minigames/minigame_toa	configs/toa.varbit	high	stem toa; toa script/locs
-varbit	14349	varbit_toa_client_p3	minigames/minigame_toa	configs/toa.varbit	high	stem toa; toa script/locs
-varbit	14350	varbit_toa_client_p4	minigames/minigame_toa	configs/toa.varbit	high	stem toa; toa script/locs
-varbit	14351	varbit_toa_client_p5	minigames/minigame_toa	configs/toa.varbit	high	stem toa; toa script/locs
-varbit	14352	varbit_toa_client_p6	minigames/minigame_toa	configs/toa.varbit	high	stem toa; toa script/locs
-varbit	14353	varbit_toa_client_p7	minigames/minigame_toa	configs/toa.varbit	high	stem toa; toa script/locs
-varbit	14354	varbit_toa_client_partyslot	minigames/minigame_toa	configs/toa.varbit	high	stem toa; toa script/locs
-varbit	14345	varbit_toa_client_partystatus	minigames/minigame_toa	configs/toa.varbit	high	stem toa; toa script/locs
-varbit	14380	varbit_toa_client_raid_level	minigames/minigame_toa	configs/toa.varbit	high	stem toa; toa script/locs
-varbit	14377	varbit_toa_client_scabaras_level	minigames/minigame_toa	configs/toa.varbit	high	stem toa; toa script/locs
-varbit	14325	varbit_toa_damage_done	minigames/minigame_toa	configs/toa.varbit	high	stem toa; toa script/locs
-varbit	14374	varbit_toa_damage_done_current	minigames/minigame_toa	configs/toa.varbit	high	stem toa; toa script/locs
-varbit	14323	varbit_toa_damage_taken	minigames/minigame_toa	configs/toa.varbit	high	stem toa; toa script/locs
-varbit	14375	varbit_toa_damage_taken_current	minigames/minigame_toa	configs/toa.varbit	high	stem toa; toa script/locs
-varbit	13837	varbit_toa_entrance_open	minigames/minigame_toa	configs/toa.varbit	high	stem toa; toa script/locs
-varbit	14542	varbit_toa_found_secret_passage	minigames/minigame_toa	configs/toa.varbit	high	stem toa; toa script/locs
-varbit	14321	varbit_toa_midraidloot_claimed	minigames/minigame_toa	configs/toa.varbit	high	stem toa; toa script/locs
-varbit	14322	varbit_toa_midraidloot_rolled	minigames/minigame_toa	configs/toa.varbit	high	stem toa; toa script/locs
-varbit	14344	varbit_toa_midraidloot_stats_timer	minigames/minigame_toa	configs/toa.varbit	high	stem toa; toa script/locs
-varbit	14318	varbit_toa_partylist_filter	minigames/minigame_toa	configs/toa.varbit	high	stem toa; toa script/locs
-varbit	14440	varbit_toa_pickaxe_stored	minigames/minigame_toa	configs/toa.varbit	high	stem toa; toa script/locs
-varbit	14541	varbit_toa_preset_selected	minigames/minigame_toa	configs/toa.varbit	high	stem toa; toa script/locs
-varbit	14320	varbit_toa_scoreboard_tab	minigames/minigame_toa	configs/toa.varbit	high	stem toa; toa script/locs
-varbit	14447	varbit_toa_secret_chest_status	minigames/minigame_toa	configs/toa.varbit	high	stem toa; toa script/locs
-varbit	14319	varbit_toa_should_have_loot	minigames/minigame_toa	configs/toa.varbit	high	stem toa; toa script/locs
-varbit	14356	varbit_toa_vault_chest_0	minigames/minigame_toa	configs/toa.varbit	high	stem toa; toa script/locs
-varbit	14357	varbit_toa_vault_chest_1	minigames/minigame_toa	configs/toa.varbit	high	stem toa; toa script/locs
-varbit	14358	varbit_toa_vault_chest_2	minigames/minigame_toa	configs/toa.varbit	high	stem toa; toa script/locs
-varbit	14359	varbit_toa_vault_chest_3	minigames/minigame_toa	configs/toa.varbit	high	stem toa; toa script/locs
-varbit	14360	varbit_toa_vault_chest_4	minigames/minigame_toa	configs/toa.varbit	high	stem toa; toa script/locs
-varbit	14370	varbit_toa_vault_chest_5	minigames/minigame_toa	configs/toa.varbit	high	stem toa; toa script/locs
-varbit	14371	varbit_toa_vault_chest_6	minigames/minigame_toa	configs/toa.varbit	high	stem toa; toa script/locs
-varbit	14372	varbit_toa_vault_chest_7	minigames/minigame_toa	configs/toa.varbit	high	stem toa; toa script/locs
-varbit	14373	varbit_toa_vault_sarcophagus	minigames/minigame_toa	configs/toa.varbit	high	stem toa; toa script/locs
-varbit	6442	varbit_tob_client_p0	minigames/minigame_tob	configs/tob.varbit	high	stem tob; tob script/locs
-varbit	6443	varbit_tob_client_p1	minigames/minigame_tob	configs/tob.varbit	high	stem tob; tob script/locs
-varbit	6444	varbit_tob_client_p2	minigames/minigame_tob	configs/tob.varbit	high	stem tob; tob script/locs
-varbit	6445	varbit_tob_client_p3	minigames/minigame_tob	configs/tob.varbit	high	stem tob; tob script/locs
-varbit	6446	varbit_tob_client_p4	minigames/minigame_tob	configs/tob.varbit	high	stem tob; tob script/locs
-varbit	6441	varbit_tob_client_partyslot	minigames/minigame_tob	configs/tob.varbit	high	stem tob; tob script/locs
-varbit	6440	varbit_tob_client_partystatus	minigames/minigame_tob	configs/tob.varbit	high	stem tob; tob script/locs
-varbit	6449	varbit_tob_client_waveprogress_max	minigames/minigame_tob	configs/tob.varbit	high	stem tob; tob script/locs
-varbit	6447	varbit_tob_client_waveprogress_type	minigames/minigame_tob	configs/tob.varbit	high	stem tob; tob script/locs
-varbit	6448	varbit_tob_client_waveprogress_val	minigames/minigame_tob	configs/tob.varbit	high	stem tob; tob script/locs
-varbit	12988	varbit_tob_lobby_friends_filter	minigames/minigame_tob	configs/tob.varbit	high	stem tob; tob script/locs
-varbit	6455	varbit_tob_lobby_well_contents	minigames/minigame_tob	configs/tob.varbit	high	stem tob; tob script/locs
-varbit	12272	varbit_tob_midwaychest_last_x	minigames/minigame_tob	configs/tob.varbit	high	stem tob; tob script/locs
-varbit	6460	varbit_tob_midwaychest_points	minigames/minigame_tob	configs/tob.varbit	high	stem tob; tob script/locs
-varbit	12271	varbit_tob_midwaychest_staminapot	minigames/minigame_tob	configs/tob.varbit	high	stem tob; tob script/locs
-varbit	12270	varbit_tob_scoreboard_tab	minigames/minigame_tob	configs/tob.varbit	high	stem tob; tob script/locs
-varbit	11958	varbit_tob_should_have_loot	minigames/minigame_tob	configs/tob.varbit	high	stem tob; tob script/locs
+varbit	1960	varbit_templetrek_debug_room_id	minigames/minigame_templetrek	templetrek.varbit	high	templetrek script
+varbit	1958	varbit_templetrek_event_flash	minigames/minigame_templetrek	templetrek.varbit	high	templetrek script
+varbit	1957	varbit_templetrek_last_event	minigames/minigame_templetrek	templetrek.varbit	high	templetrek script
+varbit	1955	varbit_templetrek_npc_point_value	minigames/minigame_templetrek	templetrek.varbit	high	templetrek script
+varbit	1954	varbit_templetrek_npcs_visible	minigames/minigame_templetrek	templetrek.varbit	high	templetrek script
+varbit	2459	varbit_templetrek_reward_selected	minigames/minigame_templetrek	templetrek.varbit	high	templetrek script
+varbit	11936	varbit_tempoross_rewardpermits	minigames/minigame_tempoross	tempoross.varbit	high	stem tempoross; declared minigame
+varbit	11895	varbit_tempoross_tethered	minigames/minigame_tempoross	tempoross.varbit	high	stem tempoross; declared minigame
+varbit	12120	varbit_tentacle_port	minigames/game_trawler	trawler.varbit	high	follows trawler tentacle npc
+varbit	12121	varbit_tentacle_starboard	minigames/game_trawler	trawler.varbit	high	follows trawler tentacle npc
+varbit	16419	varbit_tfa_cape_claim_t1_visible	areas/area_guthixian_archive	guthixian_archive.varbit	high	stem tfa; archive scripts
+varbit	16421	varbit_tfa_cape_claim_t2_visible	areas/area_guthixian_archive	guthixian_archive.varbit	high	stem tfa; archive scripts
+varbit	16422	varbit_tfa_cape_claim_t3_visible	areas/area_guthixian_archive	guthixian_archive.varbit	high	stem tfa; archive scripts
+varbit	16423	varbit_tfa_cape_claim_t4_visible	areas/area_guthixian_archive	guthixian_archive.varbit	high	stem tfa; archive scripts
+varbit	16424	varbit_tfa_cape_claim_t5_visible	areas/area_guthixian_archive	guthixian_archive.varbit	high	stem tfa; archive scripts
+varbit	16387	varbit_tfa_client_p0	areas/area_guthixian_archive	guthixian_archive.varbit	high	stem tfa; archive scripts
+varbit	16386	varbit_tfa_client_partystatus	areas/area_guthixian_archive	guthixian_archive.varbit	high	stem tfa; archive scripts
+varbit	16405	varbit_tfa_client_spectate_mode	areas/area_guthixian_archive	guthixian_archive.varbit	high	stem tfa; archive scripts
+varbit	16416	varbit_tfa_has_claimable_loot	areas/area_guthixian_archive	guthixian_archive.varbit	high	stem tfa; archive scripts
+varbit	16426	varbit_tfa_miniquest	areas/area_guthixian_archive	guthixian_archive.varbit	high	stem tfa; archive scripts
+varbit	16384	varbit_tfa_ocellus_met	areas/area_guthixian_archive	guthixian_archive.varbit	high	stem tfa; archive scripts
+varbit	16383	varbit_tfa_records_room_unlocked	areas/area_guthixian_archive	guthixian_archive.varbit	high	stem tfa; archive scripts
+varbit	16433	varbit_tfa_vault_own_chest	areas/area_guthixian_archive	guthixian_archive.varbit	high	stem tfa; archive scripts
+varbit	14609	varbit_tgod	quests/quest_gardenofdeath	gardenofdeath.varbit	high	stem tgod; quest script
+varbit	14675	varbit_tgod_fully_translated	quests/quest_gardenofdeath	gardenofdeath.varbit	high	stem tgod; quest script
+varbit	9578	varbit_this_is_a_beta_world_maingame	general	world_type.varbit	medium	world-type flag shared by locs, npcs
+varbit	13679	varbit_this_is_a_pvp_arena_world	general	world_type.varbit	medium	world-type flag shared by locs, npcs
+varbit	5401	varbit_this_is_a_pvp_or_bh_world	general	world_type.varbit	medium	world-type flag shared by locs, npcs
+varbit	3984	varbit_this_is_a_pvp_world	general	world_type.varbit	medium	world-type flag shared by locs, npcs
+varbit	4621	varbit_this_is_a_tournament_world	general	world_type.varbit	medium	world-type flag shared by locs, npcs
+varbit	2496	varbit_thsfm_spoken_allmyreque	quests/quest_routequest	quest_routequest.varbit	medium	routequest script only
+varbit	396	varbit_thsfm_vanstrom_hide	quests/quest_routequest	quest_routequest.varbit	medium	routequest script only
+varbit	496	varbit_thzfe_blocking_barricade	quests/quest_zogreflesheaters	zogreflesheaters.varbit	high	stem thzfe; quest script
+varbit	499	varbit_thzfe_makebrutalarrow	quests/quest_zogreflesheaters	zogreflesheaters.varbit	high	stem thzfe; quest script
+varbit	500	varbit_thzfe_makecompozogrebow	quests/quest_zogreflesheaters	zogreflesheaters.varbit	high	stem thzfe; quest script
+varbit	498	varbit_thzfe_makecuredisease	quests/quest_zogreflesheaters	zogreflesheaters.varbit	high	stem thzfe; quest script
+varbit	488	varbit_thzfe_prismsearch	quests/quest_zogreflesheaters	zogreflesheaters.varbit	high	stem thzfe; quest script
+varbit	495	varbit_thzfe_sithik_transformed	quests/quest_zogreflesheaters	zogreflesheaters.varbit	high	stem thzfe; quest script
+varbit	502	varbit_thzfe_sold_balm	quests/quest_zogreflesheaters	zogreflesheaters.varbit	high	stem thzfe; quest script
+varbit	17225	varbit_tlati_lost_lover_fabia	areas/area_tlati	tlati.varbit	medium	stem tlati; lost lover npcs
+varbit	17224	varbit_tlati_lost_lover_xilo	areas/area_tlati	tlati.varbit	medium	stem tlati; lost lover npcs
+varbit	14446	varbit_toa_camel_name_learned	minigames/minigame_toa	toa.varbit	high	stem toa; toa script/locs
+varbit	14379	varbit_toa_client_apmeken_level	minigames/minigame_toa	toa.varbit	high	stem toa; toa script/locs
+varbit	14376	varbit_toa_client_crondis_level	minigames/minigame_toa	toa.varbit	high	stem toa; toa script/locs
+varbit	14381	varbit_toa_client_current_path	minigames/minigame_toa	toa.varbit	high	stem toa; toa script/locs
+varbit	14378	varbit_toa_client_het_level	minigames/minigame_toa	toa.varbit	high	stem toa; toa script/locs
+varbit	14346	varbit_toa_client_p0	minigames/minigame_toa	toa.varbit	high	stem toa; toa script/locs
+varbit	14347	varbit_toa_client_p1	minigames/minigame_toa	toa.varbit	high	stem toa; toa script/locs
+varbit	14348	varbit_toa_client_p2	minigames/minigame_toa	toa.varbit	high	stem toa; toa script/locs
+varbit	14349	varbit_toa_client_p3	minigames/minigame_toa	toa.varbit	high	stem toa; toa script/locs
+varbit	14350	varbit_toa_client_p4	minigames/minigame_toa	toa.varbit	high	stem toa; toa script/locs
+varbit	14351	varbit_toa_client_p5	minigames/minigame_toa	toa.varbit	high	stem toa; toa script/locs
+varbit	14352	varbit_toa_client_p6	minigames/minigame_toa	toa.varbit	high	stem toa; toa script/locs
+varbit	14353	varbit_toa_client_p7	minigames/minigame_toa	toa.varbit	high	stem toa; toa script/locs
+varbit	14354	varbit_toa_client_partyslot	minigames/minigame_toa	toa.varbit	high	stem toa; toa script/locs
+varbit	14345	varbit_toa_client_partystatus	minigames/minigame_toa	toa.varbit	high	stem toa; toa script/locs
+varbit	14380	varbit_toa_client_raid_level	minigames/minigame_toa	toa.varbit	high	stem toa; toa script/locs
+varbit	14377	varbit_toa_client_scabaras_level	minigames/minigame_toa	toa.varbit	high	stem toa; toa script/locs
+varbit	14325	varbit_toa_damage_done	minigames/minigame_toa	toa.varbit	high	stem toa; toa script/locs
+varbit	14374	varbit_toa_damage_done_current	minigames/minigame_toa	toa.varbit	high	stem toa; toa script/locs
+varbit	14323	varbit_toa_damage_taken	minigames/minigame_toa	toa.varbit	high	stem toa; toa script/locs
+varbit	14375	varbit_toa_damage_taken_current	minigames/minigame_toa	toa.varbit	high	stem toa; toa script/locs
+varbit	13837	varbit_toa_entrance_open	minigames/minigame_toa	toa.varbit	high	stem toa; toa script/locs
+varbit	14542	varbit_toa_found_secret_passage	minigames/minigame_toa	toa.varbit	high	stem toa; toa script/locs
+varbit	14321	varbit_toa_midraidloot_claimed	minigames/minigame_toa	toa.varbit	high	stem toa; toa script/locs
+varbit	14322	varbit_toa_midraidloot_rolled	minigames/minigame_toa	toa.varbit	high	stem toa; toa script/locs
+varbit	14344	varbit_toa_midraidloot_stats_timer	minigames/minigame_toa	toa.varbit	high	stem toa; toa script/locs
+varbit	14318	varbit_toa_partylist_filter	minigames/minigame_toa	toa.varbit	high	stem toa; toa script/locs
+varbit	14440	varbit_toa_pickaxe_stored	minigames/minigame_toa	toa.varbit	high	stem toa; toa script/locs
+varbit	14541	varbit_toa_preset_selected	minigames/minigame_toa	toa.varbit	high	stem toa; toa script/locs
+varbit	14320	varbit_toa_scoreboard_tab	minigames/minigame_toa	toa.varbit	high	stem toa; toa script/locs
+varbit	14447	varbit_toa_secret_chest_status	minigames/minigame_toa	toa.varbit	high	stem toa; toa script/locs
+varbit	14319	varbit_toa_should_have_loot	minigames/minigame_toa	toa.varbit	high	stem toa; toa script/locs
+varbit	14356	varbit_toa_vault_chest_0	minigames/minigame_toa	toa.varbit	high	stem toa; toa script/locs
+varbit	14357	varbit_toa_vault_chest_1	minigames/minigame_toa	toa.varbit	high	stem toa; toa script/locs
+varbit	14358	varbit_toa_vault_chest_2	minigames/minigame_toa	toa.varbit	high	stem toa; toa script/locs
+varbit	14359	varbit_toa_vault_chest_3	minigames/minigame_toa	toa.varbit	high	stem toa; toa script/locs
+varbit	14360	varbit_toa_vault_chest_4	minigames/minigame_toa	toa.varbit	high	stem toa; toa script/locs
+varbit	14370	varbit_toa_vault_chest_5	minigames/minigame_toa	toa.varbit	high	stem toa; toa script/locs
+varbit	14371	varbit_toa_vault_chest_6	minigames/minigame_toa	toa.varbit	high	stem toa; toa script/locs
+varbit	14372	varbit_toa_vault_chest_7	minigames/minigame_toa	toa.varbit	high	stem toa; toa script/locs
+varbit	14373	varbit_toa_vault_sarcophagus	minigames/minigame_toa	toa.varbit	high	stem toa; toa script/locs
+varbit	6442	varbit_tob_client_p0	minigames/minigame_tob	tob.varbit	high	stem tob; tob script/locs
+varbit	6443	varbit_tob_client_p1	minigames/minigame_tob	tob.varbit	high	stem tob; tob script/locs
+varbit	6444	varbit_tob_client_p2	minigames/minigame_tob	tob.varbit	high	stem tob; tob script/locs
+varbit	6445	varbit_tob_client_p3	minigames/minigame_tob	tob.varbit	high	stem tob; tob script/locs
+varbit	6446	varbit_tob_client_p4	minigames/minigame_tob	tob.varbit	high	stem tob; tob script/locs
+varbit	6441	varbit_tob_client_partyslot	minigames/minigame_tob	tob.varbit	high	stem tob; tob script/locs
+varbit	6440	varbit_tob_client_partystatus	minigames/minigame_tob	tob.varbit	high	stem tob; tob script/locs
+varbit	6449	varbit_tob_client_waveprogress_max	minigames/minigame_tob	tob.varbit	high	stem tob; tob script/locs
+varbit	6447	varbit_tob_client_waveprogress_type	minigames/minigame_tob	tob.varbit	high	stem tob; tob script/locs
+varbit	6448	varbit_tob_client_waveprogress_val	minigames/minigame_tob	tob.varbit	high	stem tob; tob script/locs
+varbit	12988	varbit_tob_lobby_friends_filter	minigames/minigame_tob	tob.varbit	high	stem tob; tob script/locs
+varbit	6455	varbit_tob_lobby_well_contents	minigames/minigame_tob	tob.varbit	high	stem tob; tob script/locs
+varbit	12272	varbit_tob_midwaychest_last_x	minigames/minigame_tob	tob.varbit	high	stem tob; tob script/locs
+varbit	6460	varbit_tob_midwaychest_points	minigames/minigame_tob	tob.varbit	high	stem tob; tob script/locs
+varbit	12271	varbit_tob_midwaychest_staminapot	minigames/minigame_tob	tob.varbit	high	stem tob; tob script/locs
+varbit	12270	varbit_tob_scoreboard_tab	minigames/minigame_tob	tob.varbit	high	stem tob; tob script/locs
+varbit	11958	varbit_tob_should_have_loot	minigames/minigame_tob	tob.varbit	high	stem tob; tob script/locs

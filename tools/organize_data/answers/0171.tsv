@@ -1,82 +1,82 @@
 type	id	name	home_folder	home_file	confidence	reason
-loc	22441	brain_rock_wall_corner	quests/quest_thegreatbrainrobbery	configs/thegreatbrainrobbery.loc	high	stem brain_; placed Harmony Island
-loc	22442	brain_rock_wall_corner2	quests/quest_thegreatbrainrobbery	configs/thegreatbrainrobbery.loc	high	stem brain_; placed Harmony Island
-loc	22449	brain_rock_wall_end_1	quests/quest_thegreatbrainrobbery	configs/thegreatbrainrobbery.loc	high	stem brain_; placed Harmony Island
-loc	22450	brain_rock_wall_end_2	quests/quest_thegreatbrainrobbery	configs/thegreatbrainrobbery.loc	high	stem brain_; placed Harmony Island
-loc	22451	brain_rock_wall_end_1_m	quests/quest_thegreatbrainrobbery	configs/thegreatbrainrobbery.loc	high	stem brain_; placed Harmony Island
-loc	22452	brain_rock_wall_end_2_m	quests/quest_thegreatbrainrobbery	configs/thegreatbrainrobbery.loc	high	stem brain_; placed Harmony Island
-loc	22443	brain_rock_wall_repaired_1	quests/quest_thegreatbrainrobbery	configs/thegreatbrainrobbery.loc	high	stem brain_; placed Harmony Island
-loc	22444	brain_rock_wall_repaired_2	quests/quest_thegreatbrainrobbery	configs/thegreatbrainrobbery.loc	high	stem brain_; placed Harmony Island
-loc	22338	brain_searock	quests/quest_thegreatbrainrobbery	configs/thegreatbrainrobbery.loc	high	stem brain_; placed Harmony Island
-loc	22339	brain_searock_small	quests/quest_thegreatbrainrobbery	configs/thegreatbrainrobbery.loc	high	stem brain_; placed Harmony Island
-loc	22091	brain_secret_room	quests/quest_thegreatbrainrobbery	configs/thegreatbrainrobbery.loc	high	stem brain_; placed Harmony Island
-loc	22025	brain_secret_room_corner_01	quests/quest_thegreatbrainrobbery	configs/thegreatbrainrobbery.loc	high	stem brain_; placed Harmony Island
-loc	22026	brain_secret_room_corner_02	quests/quest_thegreatbrainrobbery	configs/thegreatbrainrobbery.loc	high	stem brain_; placed Harmony Island
-loc	22027	brain_secret_room_corner_03	quests/quest_thegreatbrainrobbery	configs/thegreatbrainrobbery.loc	high	stem brain_; placed Harmony Island
-loc	22028	brain_secret_room_corner_04	quests/quest_thegreatbrainrobbery	configs/thegreatbrainrobbery.loc	high	stem brain_; placed Harmony Island
-loc	22022	brain_secret_room_livingwall_01	quests/quest_thegreatbrainrobbery	configs/thegreatbrainrobbery.loc	high	stem brain_; placed Harmony Island
-loc	22023	brain_secret_room_livingwall_02	quests/quest_thegreatbrainrobbery	configs/thegreatbrainrobbery.loc	high	stem brain_; placed Harmony Island
-loc	22024	brain_secret_room_livingwall_mid	quests/quest_thegreatbrainrobbery	configs/thegreatbrainrobbery.loc	high	stem brain_; placed Harmony Island
-loc	22096	brain_secret_room_lower_crubled_side_mirror	quests/quest_thegreatbrainrobbery	configs/thegreatbrainrobbery.loc	high	stem brain_; placed Harmony Island
-loc	22092	brain_secret_room_lower_crumble_side	quests/quest_thegreatbrainrobbery	configs/thegreatbrainrobbery.loc	high	stem brain_; placed Harmony Island
-loc	22095	brain_secret_room_lower_crumble_side_mirror	quests/quest_thegreatbrainrobbery	configs/thegreatbrainrobbery.loc	high	stem brain_; placed Harmony Island
-loc	22093	brain_secret_room_lower_crumbled_side	quests/quest_thegreatbrainrobbery	configs/thegreatbrainrobbery.loc	high	stem brain_; placed Harmony Island
-loc	22480	brain_secret_room_mid_wall	quests/quest_thegreatbrainrobbery	configs/thegreatbrainrobbery.loc	high	stem brain_; placed Harmony Island
-loc	22094	brain_secret_room_mirror	quests/quest_thegreatbrainrobbery	configs/thegreatbrainrobbery.loc	high	stem brain_; placed Harmony Island
-loc	22019	brain_secret_room_ousidewall_01	quests/quest_thegreatbrainrobbery	configs/thegreatbrainrobbery.loc	high	stem brain_; placed Harmony Island
-loc	22020	brain_secret_room_ousidewall_02	quests/quest_thegreatbrainrobbery	configs/thegreatbrainrobbery.loc	high	stem brain_; placed Harmony Island
-loc	22021	brain_secret_room_ousidewall_mid	quests/quest_thegreatbrainrobbery	configs/thegreatbrainrobbery.loc	high	stem brain_; placed Harmony Island
-loc	22481	brain_secret_room_side_wall	quests/quest_thegreatbrainrobbery	configs/thegreatbrainrobbery.loc	high	stem brain_; placed Harmony Island
-loc	22482	brain_secret_room_side_wall_m	quests/quest_thegreatbrainrobbery	configs/thegreatbrainrobbery.loc	high	stem brain_; placed Harmony Island
-loc	22103	brain_secret_room_upper	quests/quest_thegreatbrainrobbery	configs/thegreatbrainrobbery.loc	high	stem brain_; placed Harmony Island
-loc	22015	brain_secret_room_upper_corner_01	quests/quest_thegreatbrainrobbery	configs/thegreatbrainrobbery.loc	high	stem brain_; placed Harmony Island
-loc	22016	brain_secret_room_upper_corner_02	quests/quest_thegreatbrainrobbery	configs/thegreatbrainrobbery.loc	high	stem brain_; placed Harmony Island
-loc	22017	brain_secret_room_upper_corner_03	quests/quest_thegreatbrainrobbery	configs/thegreatbrainrobbery.loc	high	stem brain_; placed Harmony Island
-loc	22018	brain_secret_room_upper_corner_04	quests/quest_thegreatbrainrobbery	configs/thegreatbrainrobbery.loc	high	stem brain_; placed Harmony Island
-loc	22014	brain_secret_room_upper_living_wall	quests/quest_thegreatbrainrobbery	configs/thegreatbrainrobbery.loc	high	stem brain_; placed Harmony Island
-loc	22104	brain_secret_room_upper_mirror	quests/quest_thegreatbrainrobbery	configs/thegreatbrainrobbery.loc	high	stem brain_; placed Harmony Island
-loc	22008	brain_secret_room_upper_outside_wall_01	quests/quest_thegreatbrainrobbery	configs/thegreatbrainrobbery.loc	high	stem brain_; placed Harmony Island
-loc	22010	brain_secret_room_upper_outside_wall_02	quests/quest_thegreatbrainrobbery	configs/thegreatbrainrobbery.loc	high	stem brain_; placed Harmony Island
-loc	22009	brain_secret_room_upper_outside_wall_01_floor	quests/quest_thegreatbrainrobbery	configs/thegreatbrainrobbery.loc	high	stem brain_; placed Harmony Island
-loc	22011	brain_secret_room_upper_outside_wall_02_floor	quests/quest_thegreatbrainrobbery	configs/thegreatbrainrobbery.loc	high	stem brain_; placed Harmony Island
-loc	22012	brain_secret_room_upper_outside_wall_plain	quests/quest_thegreatbrainrobbery	configs/thegreatbrainrobbery.loc	high	stem brain_; placed Harmony Island
-loc	22013	brain_secret_room_upper_outside_wall_plain_floor	quests/quest_thegreatbrainrobbery	configs/thegreatbrainrobbery.loc	high	stem brain_; placed Harmony Island
-loc	22352	brain_statue_saradomin_opening	quests/quest_thegreatbrainrobbery	configs/thegreatbrainrobbery.loc	high	stem brain_; placed Harmony Island
-loc	22356	brain_underwater_falloff	quests/quest_thegreatbrainrobbery	configs/thegreatbrainrobbery.loc	high	stem brain_; placed Harmony Island
-loc	22366	brain_underwater_falloff_repaired_stairs	quests/quest_thegreatbrainrobbery	configs/thegreatbrainrobbery.loc	high	stem brain_; placed Harmony Island
-loc	22365	brain_underwater_falloff_stairs	quests/quest_thegreatbrainrobbery	configs/thegreatbrainrobbery.loc	high	stem brain_; placed Harmony Island
-loc	22466	brain_underwater_floor	quests/quest_thegreatbrainrobbery	configs/thegreatbrainrobbery.loc	high	stem brain_; placed Harmony Island
-loc	22467	brain_underwater_floor_2	quests/quest_thegreatbrainrobbery	configs/thegreatbrainrobbery.loc	high	stem brain_; placed Harmony Island
-loc	22468	brain_underwater_floor_3	quests/quest_thegreatbrainrobbery	configs/thegreatbrainrobbery.loc	high	stem brain_; placed Harmony Island
-loc	22361	brain_underwater_wall	quests/quest_thegreatbrainrobbery	configs/thegreatbrainrobbery.loc	high	stem brain_; placed Harmony Island
-loc	22458	brain_underwater_wall2	quests/quest_thegreatbrainrobbery	configs/thegreatbrainrobbery.loc	high	stem brain_; placed Harmony Island
-loc	22462	brain_underwater_wall3	quests/quest_thegreatbrainrobbery	configs/thegreatbrainrobbery.loc	high	stem brain_; placed Harmony Island
-loc	22459	brain_underwater_wall2_m	quests/quest_thegreatbrainrobbery	configs/thegreatbrainrobbery.loc	high	stem brain_; placed Harmony Island
-loc	22464	brain_underwater_wall2_5_m	quests/quest_thegreatbrainrobbery	configs/thegreatbrainrobbery.loc	high	stem brain_; placed Harmony Island
-loc	22460	brain_underwater_wall2_piller	quests/quest_thegreatbrainrobbery	configs/thegreatbrainrobbery.loc	high	stem brain_; placed Harmony Island
-obj	6135	dagganoth_ranged_legs	skill_combat	configs/combat.obj	medium	combat gear; family skill_combat
-loc	22461	brain_underwater_wall2_piller_m	quests/quest_thegreatbrainrobbery	configs/thegreatbrainrobbery.loc	high	stem brain_; placed Harmony Island
-loc	22463	brain_underwater_wall3_m	quests/quest_thegreatbrainrobbery	configs/thegreatbrainrobbery.loc	high	stem brain_; placed Harmony Island
-loc	22465	brain_underwater_wall3_5_m	quests/quest_thegreatbrainrobbery	configs/thegreatbrainrobbery.loc	high	stem brain_; placed Harmony Island
-varp	4645	varp_collection_overview_last_item11	interface_collection	configs/collection.varp	high	script folder interface_collection
-loc	22358	brain_underwater_wall_falloff	quests/quest_thegreatbrainrobbery	configs/thegreatbrainrobbery.loc	high	stem brain_; placed Harmony Island
-loc	22360	brain_underwater_wall_falloff_02	quests/quest_thegreatbrainrobbery	configs/thegreatbrainrobbery.loc	high	stem brain_; placed Harmony Island
-loc	22359	brain_underwater_wall_falloff_mirror	quests/quest_thegreatbrainrobbery	configs/thegreatbrainrobbery.loc	high	stem brain_; placed Harmony Island
-loc	22362	brain_underwater_wall_hole	quests/quest_thegreatbrainrobbery	configs/thegreatbrainrobbery.loc	high	stem brain_; placed Harmony Island
-loc	22363	brain_underwater_wall_top	quests/quest_thegreatbrainrobbery	configs/thegreatbrainrobbery.loc	high	stem brain_; placed Harmony Island
-loc	22364	brain_underwater_wall_top5	quests/quest_thegreatbrainrobbery	configs/thegreatbrainrobbery.loc	high	stem brain_; placed Harmony Island
-loc	22357	brain_underwater_water	quests/quest_thegreatbrainrobbery	configs/thegreatbrainrobbery.loc	high	stem brain_; placed Harmony Island
-loc	22485	brain_walkway_01	quests/quest_thegreatbrainrobbery	configs/thegreatbrainrobbery.loc	high	stem brain_; placed Harmony Island
-loc	22486	brain_walkway_02	quests/quest_thegreatbrainrobbery	configs/thegreatbrainrobbery.loc	high	stem brain_; placed Harmony Island
-loc	22487	brain_walkway_03	quests/quest_thegreatbrainrobbery	configs/thegreatbrainrobbery.loc	high	stem brain_; placed Harmony Island
-loc	22488	brain_walkway_04	quests/quest_thegreatbrainrobbery	configs/thegreatbrainrobbery.loc	high	stem brain_; placed Harmony Island
-loc	56976	brazier_camtorum01_default01_2x2	areas/area_cam_torum	configs/cam_torum.loc	medium	stem camtorum/imcando; placed Cam Torum
-loc	51342	brazier_dungeon01_pmoon01	quests/quest_perilousmoons	configs/perilousmoons.loc	medium	stem pmoon
-loc	51343	brazier_dungeon01_pmoon02	quests/quest_perilousmoons	configs/perilousmoons.loc	medium	stem pmoon
-loc	51344	brazier_dungeon01_pmoon03	quests/quest_perilousmoons	configs/perilousmoons.loc	medium	stem pmoon
-loc	51345	brazier_dungeon01_pmoon04	quests/quest_perilousmoons	configs/perilousmoons.loc	medium	stem pmoon
-loc	51578	brazier_imcando01_ralos01	areas/area_cam_torum	configs/cam_torum.loc	medium	stem camtorum/imcando; placed Cam Torum
-loc	51312	brazier_pmoon01_lit01	quests/quest_perilousmoons	configs/perilousmoons.loc	medium	stem pmoon
+loc	22441	brain_rock_wall_corner	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.loc	high	stem brain_; placed Harmony Island
+loc	22442	brain_rock_wall_corner2	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.loc	high	stem brain_; placed Harmony Island
+loc	22449	brain_rock_wall_end_1	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.loc	high	stem brain_; placed Harmony Island
+loc	22450	brain_rock_wall_end_2	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.loc	high	stem brain_; placed Harmony Island
+loc	22451	brain_rock_wall_end_1_m	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.loc	high	stem brain_; placed Harmony Island
+loc	22452	brain_rock_wall_end_2_m	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.loc	high	stem brain_; placed Harmony Island
+loc	22443	brain_rock_wall_repaired_1	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.loc	high	stem brain_; placed Harmony Island
+loc	22444	brain_rock_wall_repaired_2	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.loc	high	stem brain_; placed Harmony Island
+loc	22338	brain_searock	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.loc	high	stem brain_; placed Harmony Island
+loc	22339	brain_searock_small	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.loc	high	stem brain_; placed Harmony Island
+loc	22091	brain_secret_room	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.loc	high	stem brain_; placed Harmony Island
+loc	22025	brain_secret_room_corner_01	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.loc	high	stem brain_; placed Harmony Island
+loc	22026	brain_secret_room_corner_02	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.loc	high	stem brain_; placed Harmony Island
+loc	22027	brain_secret_room_corner_03	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.loc	high	stem brain_; placed Harmony Island
+loc	22028	brain_secret_room_corner_04	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.loc	high	stem brain_; placed Harmony Island
+loc	22022	brain_secret_room_livingwall_01	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.loc	high	stem brain_; placed Harmony Island
+loc	22023	brain_secret_room_livingwall_02	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.loc	high	stem brain_; placed Harmony Island
+loc	22024	brain_secret_room_livingwall_mid	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.loc	high	stem brain_; placed Harmony Island
+loc	22096	brain_secret_room_lower_crubled_side_mirror	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.loc	high	stem brain_; placed Harmony Island
+loc	22092	brain_secret_room_lower_crumble_side	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.loc	high	stem brain_; placed Harmony Island
+loc	22095	brain_secret_room_lower_crumble_side_mirror	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.loc	high	stem brain_; placed Harmony Island
+loc	22093	brain_secret_room_lower_crumbled_side	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.loc	high	stem brain_; placed Harmony Island
+loc	22480	brain_secret_room_mid_wall	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.loc	high	stem brain_; placed Harmony Island
+loc	22094	brain_secret_room_mirror	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.loc	high	stem brain_; placed Harmony Island
+loc	22019	brain_secret_room_ousidewall_01	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.loc	high	stem brain_; placed Harmony Island
+loc	22020	brain_secret_room_ousidewall_02	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.loc	high	stem brain_; placed Harmony Island
+loc	22021	brain_secret_room_ousidewall_mid	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.loc	high	stem brain_; placed Harmony Island
+loc	22481	brain_secret_room_side_wall	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.loc	high	stem brain_; placed Harmony Island
+loc	22482	brain_secret_room_side_wall_m	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.loc	high	stem brain_; placed Harmony Island
+loc	22103	brain_secret_room_upper	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.loc	high	stem brain_; placed Harmony Island
+loc	22015	brain_secret_room_upper_corner_01	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.loc	high	stem brain_; placed Harmony Island
+loc	22016	brain_secret_room_upper_corner_02	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.loc	high	stem brain_; placed Harmony Island
+loc	22017	brain_secret_room_upper_corner_03	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.loc	high	stem brain_; placed Harmony Island
+loc	22018	brain_secret_room_upper_corner_04	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.loc	high	stem brain_; placed Harmony Island
+loc	22014	brain_secret_room_upper_living_wall	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.loc	high	stem brain_; placed Harmony Island
+loc	22104	brain_secret_room_upper_mirror	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.loc	high	stem brain_; placed Harmony Island
+loc	22008	brain_secret_room_upper_outside_wall_01	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.loc	high	stem brain_; placed Harmony Island
+loc	22010	brain_secret_room_upper_outside_wall_02	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.loc	high	stem brain_; placed Harmony Island
+loc	22009	brain_secret_room_upper_outside_wall_01_floor	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.loc	high	stem brain_; placed Harmony Island
+loc	22011	brain_secret_room_upper_outside_wall_02_floor	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.loc	high	stem brain_; placed Harmony Island
+loc	22012	brain_secret_room_upper_outside_wall_plain	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.loc	high	stem brain_; placed Harmony Island
+loc	22013	brain_secret_room_upper_outside_wall_plain_floor	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.loc	high	stem brain_; placed Harmony Island
+loc	22352	brain_statue_saradomin_opening	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.loc	high	stem brain_; placed Harmony Island
+loc	22356	brain_underwater_falloff	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.loc	high	stem brain_; placed Harmony Island
+loc	22366	brain_underwater_falloff_repaired_stairs	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.loc	high	stem brain_; placed Harmony Island
+loc	22365	brain_underwater_falloff_stairs	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.loc	high	stem brain_; placed Harmony Island
+loc	22466	brain_underwater_floor	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.loc	high	stem brain_; placed Harmony Island
+loc	22467	brain_underwater_floor_2	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.loc	high	stem brain_; placed Harmony Island
+loc	22468	brain_underwater_floor_3	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.loc	high	stem brain_; placed Harmony Island
+loc	22361	brain_underwater_wall	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.loc	high	stem brain_; placed Harmony Island
+loc	22458	brain_underwater_wall2	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.loc	high	stem brain_; placed Harmony Island
+loc	22462	brain_underwater_wall3	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.loc	high	stem brain_; placed Harmony Island
+loc	22459	brain_underwater_wall2_m	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.loc	high	stem brain_; placed Harmony Island
+loc	22464	brain_underwater_wall2_5_m	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.loc	high	stem brain_; placed Harmony Island
+loc	22460	brain_underwater_wall2_piller	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.loc	high	stem brain_; placed Harmony Island
+obj	6135	dagganoth_ranged_legs	skill_combat	combat.obj	medium	combat gear; family skill_combat
+loc	22461	brain_underwater_wall2_piller_m	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.loc	high	stem brain_; placed Harmony Island
+loc	22463	brain_underwater_wall3_m	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.loc	high	stem brain_; placed Harmony Island
+loc	22465	brain_underwater_wall3_5_m	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.loc	high	stem brain_; placed Harmony Island
+varp	4645	varp_collection_overview_last_item11	interface_collection	collection.varp	high	script folder interface_collection
+loc	22358	brain_underwater_wall_falloff	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.loc	high	stem brain_; placed Harmony Island
+loc	22360	brain_underwater_wall_falloff_02	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.loc	high	stem brain_; placed Harmony Island
+loc	22359	brain_underwater_wall_falloff_mirror	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.loc	high	stem brain_; placed Harmony Island
+loc	22362	brain_underwater_wall_hole	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.loc	high	stem brain_; placed Harmony Island
+loc	22363	brain_underwater_wall_top	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.loc	high	stem brain_; placed Harmony Island
+loc	22364	brain_underwater_wall_top5	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.loc	high	stem brain_; placed Harmony Island
+loc	22357	brain_underwater_water	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.loc	high	stem brain_; placed Harmony Island
+loc	22485	brain_walkway_01	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.loc	high	stem brain_; placed Harmony Island
+loc	22486	brain_walkway_02	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.loc	high	stem brain_; placed Harmony Island
+loc	22487	brain_walkway_03	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.loc	high	stem brain_; placed Harmony Island
+loc	22488	brain_walkway_04	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.loc	high	stem brain_; placed Harmony Island
+loc	56976	brazier_camtorum01_default01_2x2	areas/area_cam_torum	cam_torum.loc	medium	stem camtorum/imcando; placed Cam Torum
+loc	51342	brazier_dungeon01_pmoon01	quests/quest_perilousmoons	perilousmoons.loc	medium	stem pmoon
+loc	51343	brazier_dungeon01_pmoon02	quests/quest_perilousmoons	perilousmoons.loc	medium	stem pmoon
+loc	51344	brazier_dungeon01_pmoon03	quests/quest_perilousmoons	perilousmoons.loc	medium	stem pmoon
+loc	51345	brazier_dungeon01_pmoon04	quests/quest_perilousmoons	perilousmoons.loc	medium	stem pmoon
+loc	51578	brazier_imcando01_ralos01	areas/area_cam_torum	cam_torum.loc	medium	stem camtorum/imcando; placed Cam Torum
+loc	51312	brazier_pmoon01_lit01	quests/quest_perilousmoons	perilousmoons.loc	medium	stem pmoon
 loc	45378	brazier_tomb01_left01	stay	-	medium	tomb braziers unplaced area
 loc	45379	brazier_tomb01_right01	stay	-	medium	tomb braziers unplaced area
 loc	45244	brazier_tomb02_broken01	stay	-	medium	tomb braziers unplaced area
@@ -84,174 +84,174 @@ loc	45245	brazier_tomb02_default01	stay	-	medium	tomb braziers unplaced area
 loc	45246	brazier_tomb03_default01	stay	-	medium	tomb braziers unplaced area
 loc	45247	brazier_tomb03_ornate01	stay	-	medium	tomb braziers unplaced area
 loc	45248	brazier_tomb03_ornate02	stay	-	medium	tomb braziers unplaced area
-loc	51906	brazier_varlamore01_default01_2x3	areas/area_varlamore	configs/varlamore.loc	medium	stem varlamore
-loc	51907	brazier_varlamore01_default01_2x2	areas/area_varlamore	configs/varlamore.loc	medium	stem varlamore
-loc	15894	brew_bamboo_ladder_2_reverse	minigames/minigame_trouble_brewing	configs/trouble_brewing.loc	high	stem brew_; placed 59_46 island
-loc	15957	brew_bamboo_tree_base	minigames/minigame_trouble_brewing	configs/trouble_brewing.loc	high	stem brew_; placed 59_46 island
-loc	15958	brew_bamboo_tree_mid	minigames/minigame_trouble_brewing	configs/trouble_brewing.loc	high	stem brew_; placed 59_46 island
-loc	15960	brew_bamboo_tree_top	minigames/minigame_trouble_brewing	configs/trouble_brewing.loc	high	stem brew_; placed 59_46 island
-loc	15959	brew_bamboo_tree_uppermid	minigames/minigame_trouble_brewing	configs/trouble_brewing.loc	high	stem brew_; placed 59_46 island
-loc	15889	brew_bamboo_upper_wall	minigames/minigame_trouble_brewing	configs/trouble_brewing.loc	high	stem brew_; placed 59_46 island
-loc	15988	brew_bark_sign	minigames/minigame_trouble_brewing	configs/trouble_brewing.loc	high	stem brew_; placed 59_46 island
-loc	16003	brew_barrel	minigames/minigame_trouble_brewing	configs/trouble_brewing.loc	high	stem brew_; placed 59_46 island
-loc	15982	brew_bigtable	minigames/minigame_trouble_brewing	configs/trouble_brewing.loc	high	stem brew_; placed 59_46 island
-loc	15986	brew_bitternut_sign	minigames/minigame_trouble_brewing	configs/trouble_brewing.loc	high	stem brew_; placed 59_46 island
-loc	15961	brew_bitternut_tree	minigames/minigame_trouble_brewing	configs/trouble_brewing.loc	high	stem brew_; placed 59_46 island
-loc	15964	brew_bitternut_tree_climb_blue	minigames/minigame_trouble_brewing	configs/trouble_brewing.loc	high	stem brew_; placed 59_46 island
-loc	15965	brew_bitternut_tree_climb_red	minigames/minigame_trouble_brewing	configs/trouble_brewing.loc	high	stem brew_; placed 59_46 island
-loc	15968	brew_bitternut_tree_fight_blue_defend	minigames/minigame_trouble_brewing	configs/trouble_brewing.loc	high	stem brew_; placed 59_46 island
-loc	15969	brew_bitternut_tree_fight_red_defend	minigames/minigame_trouble_brewing	configs/trouble_brewing.loc	high	stem brew_; placed 59_46 island
-loc	15966	brew_bitternut_tree_ready_blue	minigames/minigame_trouble_brewing	configs/trouble_brewing.loc	high	stem brew_; placed 59_46 island
-loc	15967	brew_bitternut_tree_ready_red	minigames/minigame_trouble_brewing	configs/trouble_brewing.loc	high	stem brew_; placed 59_46 island
-loc	15962	brew_bitternut_tree_throw_blue	minigames/minigame_trouble_brewing	configs/trouble_brewing.loc	high	stem brew_; placed 59_46 island
-loc	15963	brew_bitternut_tree_throw_red	minigames/minigame_trouble_brewing	configs/trouble_brewing.loc	high	stem brew_; placed 59_46 island
-loc	15922	brew_bottle_machine	minigames/minigame_trouble_brewing	configs/trouble_brewing.loc	high	stem brew_; placed 59_46 island
-loc	15881	brew_bridge_blue	minigames/minigame_trouble_brewing	configs/trouble_brewing.loc	high	stem brew_; placed 59_46 island
-loc	15882	brew_bridge_blue_burning_1	minigames/minigame_trouble_brewing	configs/trouble_brewing.loc	high	stem brew_; placed 59_46 island
-loc	15883	brew_bridge_blue_burning_2	minigames/minigame_trouble_brewing	configs/trouble_brewing.loc	high	stem brew_; placed 59_46 island
-loc	15884	brew_bridge_blue_damaged_1	minigames/minigame_trouble_brewing	configs/trouble_brewing.loc	high	stem brew_; placed 59_46 island
-loc	15885	brew_bridge_blue_damaged_2	minigames/minigame_trouble_brewing	configs/trouble_brewing.loc	high	stem brew_; placed 59_46 island
-loc	15888	brew_bridge_blue_destroyed	minigames/minigame_trouble_brewing	configs/trouble_brewing.loc	high	stem brew_; placed 59_46 island
-loc	15886	brew_bridge_blue_wet_1	minigames/minigame_trouble_brewing	configs/trouble_brewing.loc	high	stem brew_; placed 59_46 island
-loc	15887	brew_bridge_blue_wet_2	minigames/minigame_trouble_brewing	configs/trouble_brewing.loc	high	stem brew_; placed 59_46 island
-loc	15855	brew_bridge_red	minigames/minigame_trouble_brewing	configs/trouble_brewing.loc	high	stem brew_; placed 59_46 island
-loc	15856	brew_bridge_red_burning_1	minigames/minigame_trouble_brewing	configs/trouble_brewing.loc	high	stem brew_; placed 59_46 island
-loc	15857	brew_bridge_red_burning_2	minigames/minigame_trouble_brewing	configs/trouble_brewing.loc	high	stem brew_; placed 59_46 island
-loc	15858	brew_bridge_red_damaged_1	minigames/minigame_trouble_brewing	configs/trouble_brewing.loc	high	stem brew_; placed 59_46 island
-loc	15859	brew_bridge_red_damaged_2	minigames/minigame_trouble_brewing	configs/trouble_brewing.loc	high	stem brew_; placed 59_46 island
-loc	15862	brew_bridge_red_destroyed	minigames/minigame_trouble_brewing	configs/trouble_brewing.loc	high	stem brew_; placed 59_46 island
-loc	15860	brew_bridge_red_wet_1	minigames/minigame_trouble_brewing	configs/trouble_brewing.loc	high	stem brew_; placed 59_46 island
-loc	15861	brew_bridge_red_wet_2	minigames/minigame_trouble_brewing	configs/trouble_brewing.loc	high	stem brew_; placed 59_46 island
-loc	15981	brew_chair	minigames/minigame_trouble_brewing	configs/trouble_brewing.loc	high	stem brew_; placed 59_46 island
-loc	15990	brew_colour_water_blue_sign	minigames/minigame_trouble_brewing	configs/trouble_brewing.loc	high	stem brew_; placed 59_46 island
-loc	15989	brew_colour_water_red_sign	minigames/minigame_trouble_brewing	configs/trouble_brewing.loc	high	stem brew_; placed 59_46 island
-loc	15924	brew_conveyer_belt	minigames/minigame_trouble_brewing	configs/trouble_brewing.loc	high	stem brew_; placed 59_46 island
-loc	15926	brew_conveyer_belt_bottle	minigames/minigame_trouble_brewing	configs/trouble_brewing.loc	high	stem brew_; placed 59_46 island
-loc	15925	brew_conveyer_belt_bottle_anim	minigames/minigame_trouble_brewing	configs/trouble_brewing.loc	high	stem brew_; placed 59_46 island
-loc	15927	brew_conveyer_belt_bottle_break	minigames/minigame_trouble_brewing	configs/trouble_brewing.loc	high	stem brew_; placed 59_46 island
-loc	15900	brew_copper_ladder_2_reverse	minigames/minigame_trouble_brewing	configs/trouble_brewing.loc	high	stem brew_; placed 59_46 island
-loc	16001	brew_crate	minigames/minigame_trouble_brewing	configs/trouble_brewing.loc	high	stem brew_; placed 59_46 island
-loc	15871	brew_crate_blue	minigames/minigame_trouble_brewing	configs/trouble_brewing.loc	high	stem brew_; placed 59_46 island
-loc	15845	brew_crate_red	minigames/minigame_trouble_brewing	configs/trouble_brewing.loc	high	stem brew_; placed 59_46 island
-loc	16002	brew_crates_stacked	minigames/minigame_trouble_brewing	configs/trouble_brewing.loc	high	stem brew_; placed 59_46 island
-loc	15999	brew_cut_throat_picture	minigames/minigame_trouble_brewing	configs/trouble_brewing.loc	high	stem brew_; placed 59_46 island
-loc	15902	brew_end_post	minigames/minigame_trouble_brewing	configs/trouble_brewing.loc	high	stem brew_; placed 59_46 island
-loc	15996	brew_exit_portal	minigames/minigame_trouble_brewing	configs/trouble_brewing.loc	high	stem brew_; placed 59_46 island
-loc	15983	brew_flower_kettle	minigames/minigame_trouble_brewing	configs/trouble_brewing.loc	high	stem brew_; placed 59_46 island
-loc	15940	brew_flowers_blue	minigames/minigame_trouble_brewing	configs/trouble_brewing.loc	high	stem brew_; placed 59_46 island
-loc	15942	brew_flowers_blue_fire	minigames/minigame_trouble_brewing	configs/trouble_brewing.loc	high	stem brew_; placed 59_46 island
-obj	12768	darkbow_white	skill_combat	configs/combat.obj	medium	combat gear; family skill_combat
-loc	15939	brew_flowers_red	minigames/minigame_trouble_brewing	configs/trouble_brewing.loc	high	stem brew_; placed 59_46 island
-loc	15941	brew_flowers_red_fire	minigames/minigame_trouble_brewing	configs/trouble_brewing.loc	high	stem brew_; placed 59_46 island
-loc	16000	brew_guilded_smile_picture	minigames/minigame_trouble_brewing	configs/trouble_brewing.loc	high	stem brew_; placed 59_46 island
-loc	15992	brew_hopper_sign_1	minigames/minigame_trouble_brewing	configs/trouble_brewing.loc	high	stem brew_; placed 59_46 island
-loc	15993	brew_hopper_sign_2	minigames/minigame_trouble_brewing	configs/trouble_brewing.loc	high	stem brew_; placed 59_46 island
-obj	32761	cargo_crate_maces_sunset_coast	sailing	configs/cargo_crates_bas.obj	high	sailing cargo crate family
-loc	15994	brew_hopper_sign_3	minigames/minigame_trouble_brewing	configs/trouble_brewing.loc	high	stem brew_; placed 59_46 island
-loc	15995	brew_jimmys_stall	minigames/minigame_trouble_brewing	configs/trouble_brewing.loc	high	stem brew_; placed 59_46 island
-loc	15978	brew_jungle_plant	minigames/minigame_trouble_brewing	configs/trouble_brewing.loc	high	stem brew_; placed 59_46 island
-loc	15948	brew_jungle_tree_1	minigames/minigame_trouble_brewing	configs/trouble_brewing.loc	high	stem brew_; placed 59_46 island
-loc	15951	brew_jungle_tree_2	minigames/minigame_trouble_brewing	configs/trouble_brewing.loc	high	stem brew_; placed 59_46 island
-loc	15954	brew_jungle_tree_3	minigames/minigame_trouble_brewing	configs/trouble_brewing.loc	high	stem brew_; placed 59_46 island
-loc	15949	brew_jungle_tree_1_fire	minigames/minigame_trouble_brewing	configs/trouble_brewing.loc	high	stem brew_; placed 59_46 island
-loc	15950	brew_jungle_tree_1_stump	minigames/minigame_trouble_brewing	configs/trouble_brewing.loc	high	stem brew_; placed 59_46 island
-loc	15952	brew_jungle_tree_2_fire	minigames/minigame_trouble_brewing	configs/trouble_brewing.loc	high	stem brew_; placed 59_46 island
-loc	15953	brew_jungle_tree_2_stump	minigames/minigame_trouble_brewing	configs/trouble_brewing.loc	high	stem brew_; placed 59_46 island
-loc	15955	brew_jungle_tree_3_fire	minigames/minigame_trouble_brewing	configs/trouble_brewing.loc	high	stem brew_; placed 59_46 island
-loc	15956	brew_jungle_tree_3_stump	minigames/minigame_trouble_brewing	configs/trouble_brewing.loc	high	stem brew_; placed 59_46 island
-loc	15916	brew_kettle_middle_section_1	minigames/minigame_trouble_brewing	configs/trouble_brewing.loc	high	stem brew_; placed 59_46 island
-loc	15918	brew_kettle_middle_section_2	minigames/minigame_trouble_brewing	configs/trouble_brewing.loc	high	stem brew_; placed 59_46 island
-loc	15917	brew_kettle_middle_section_1_mirror	minigames/minigame_trouble_brewing	configs/trouble_brewing.loc	high	stem brew_; placed 59_46 island
-loc	15919	brew_kettle_middle_section_2_mirror	minigames/minigame_trouble_brewing	configs/trouble_brewing.loc	high	stem brew_; placed 59_46 island
-loc	15920	brew_kettle_middle_section_pipe	minigames/minigame_trouble_brewing	configs/trouble_brewing.loc	high	stem brew_; placed 59_46 island
-loc	15921	brew_kettle_middle_section_pipe_mirror	minigames/minigame_trouble_brewing	configs/trouble_brewing.loc	high	stem brew_; placed 59_46 island
-loc	16011	brew_land_step_1	minigames/minigame_trouble_brewing	configs/trouble_brewing.loc	high	stem brew_; placed 59_46 island
-loc	15980	brew_landscape_karamja_1	minigames/minigame_trouble_brewing	configs/trouble_brewing.loc	high	stem brew_; placed 59_46 island
-loc	15931	brew_log_store	minigames/minigame_trouble_brewing	configs/trouble_brewing.loc	high	stem brew_; placed 59_46 island
-loc	15933	brew_parts_table_empty	minigames/minigame_trouble_brewing	configs/trouble_brewing.loc	high	stem brew_; placed 59_46 island
-loc	15934	brew_parts_table_full	minigames/minigame_trouble_brewing	configs/trouble_brewing.loc	high	stem brew_; placed 59_46 island
-loc	15976	brew_pier_corner	minigames/minigame_trouble_brewing	configs/trouble_brewing.loc	high	stem brew_; placed 59_46 island
-loc	15977	brew_pier_corner_m	minigames/minigame_trouble_brewing	configs/trouble_brewing.loc	high	stem brew_; placed 59_46 island
-loc	15972	brew_pier_cutoff	minigames/minigame_trouble_brewing	configs/trouble_brewing.loc	high	stem brew_; placed 59_46 island
-loc	15973	brew_pier_cutoff_2	minigames/minigame_trouble_brewing	configs/trouble_brewing.loc	high	stem brew_; placed 59_46 island
-loc	16004	brew_pier_rail	minigames/minigame_trouble_brewing	configs/trouble_brewing.loc	high	stem brew_; placed 59_46 island
-loc	15975	brew_pier_raised	minigames/minigame_trouble_brewing	configs/trouble_brewing.loc	high	stem brew_; placed 59_46 island
-loc	41419	brew_pier_raised_nomap	minigames/minigame_trouble_brewing	configs/trouble_brewing.loc	high	stem brew_; placed 59_46 island
-loc	15974	brew_pier_underside	minigames/minigame_trouble_brewing	configs/trouble_brewing.loc	high	stem brew_; placed 59_46 island
-loc	15863	brew_pipes_blue	minigames/minigame_trouble_brewing	configs/trouble_brewing.loc	high	stem brew_; placed 59_46 island
-loc	15864	brew_pipes_blue_burning_1	minigames/minigame_trouble_brewing	configs/trouble_brewing.loc	high	stem brew_; placed 59_46 island
-loc	15865	brew_pipes_blue_burning_2	minigames/minigame_trouble_brewing	configs/trouble_brewing.loc	high	stem brew_; placed 59_46 island
-loc	15866	brew_pipes_blue_damaged_1	minigames/minigame_trouble_brewing	configs/trouble_brewing.loc	high	stem brew_; placed 59_46 island
-loc	15867	brew_pipes_blue_damaged_2	minigames/minigame_trouble_brewing	configs/trouble_brewing.loc	high	stem brew_; placed 59_46 island
-loc	15870	brew_pipes_blue_destroyed	minigames/minigame_trouble_brewing	configs/trouble_brewing.loc	high	stem brew_; placed 59_46 island
-loc	15868	brew_pipes_blue_wet_1	minigames/minigame_trouble_brewing	configs/trouble_brewing.loc	high	stem brew_; placed 59_46 island
-loc	15869	brew_pipes_blue_wet_2	minigames/minigame_trouble_brewing	configs/trouble_brewing.loc	high	stem brew_; placed 59_46 island
-loc	15837	brew_pipes_red	minigames/minigame_trouble_brewing	configs/trouble_brewing.loc	high	stem brew_; placed 59_46 island
-loc	15838	brew_pipes_red_burning_1	minigames/minigame_trouble_brewing	configs/trouble_brewing.loc	high	stem brew_; placed 59_46 island
-loc	15839	brew_pipes_red_burning_2	minigames/minigame_trouble_brewing	configs/trouble_brewing.loc	high	stem brew_; placed 59_46 island
-loc	15840	brew_pipes_red_damaged_1	minigames/minigame_trouble_brewing	configs/trouble_brewing.loc	high	stem brew_; placed 59_46 island
-loc	15841	brew_pipes_red_damaged_2	minigames/minigame_trouble_brewing	configs/trouble_brewing.loc	high	stem brew_; placed 59_46 island
-loc	15844	brew_pipes_red_destroyed	minigames/minigame_trouble_brewing	configs/trouble_brewing.loc	high	stem brew_; placed 59_46 island
-loc	15842	brew_pipes_red_wet_1	minigames/minigame_trouble_brewing	configs/trouble_brewing.loc	high	stem brew_; placed 59_46 island
-loc	15843	brew_pipes_red_wet_2	minigames/minigame_trouble_brewing	configs/trouble_brewing.loc	high	stem brew_; placed 59_46 island
-loc	15970	brew_scrapey_tree	minigames/minigame_trouble_brewing	configs/trouble_brewing.loc	high	stem brew_; placed 59_46 island
-loc	15971	brew_scrapey_tree_stump	minigames/minigame_trouble_brewing	configs/trouble_brewing.loc	high	stem brew_; placed 59_46 island
-loc	15930	brew_steam_pump_active	minigames/minigame_trouble_brewing	configs/trouble_brewing.loc	high	stem brew_; placed 59_46 island
-loc	16005	brew_stepping_log1	minigames/minigame_trouble_brewing	configs/trouble_brewing.loc	high	stem brew_; placed 59_46 island
-loc	16006	brew_stepping_log2	minigames/minigame_trouble_brewing	configs/trouble_brewing.loc	high	stem brew_; placed 59_46 island
-loc	16007	brew_stepping_log3	minigames/minigame_trouble_brewing	configs/trouble_brewing.loc	high	stem brew_; placed 59_46 island
-loc	16008	brew_stepping_log_bits	minigames/minigame_trouble_brewing	configs/trouble_brewing.loc	high	stem brew_; placed 59_46 island
-loc	16009	brew_stepping_log_bits2	minigames/minigame_trouble_brewing	configs/trouble_brewing.loc	high	stem brew_; placed 59_46 island
-loc	15903	brew_still_boiler	minigames/minigame_trouble_brewing	configs/trouble_brewing.loc	high	stem brew_; placed 59_46 island
-loc	15909	brew_still_boiler_corner	minigames/minigame_trouble_brewing	configs/trouble_brewing.loc	high	stem brew_; placed 59_46 island
-loc	15911	brew_still_boiler_corner_fire	minigames/minigame_trouble_brewing	configs/trouble_brewing.loc	high	stem brew_; placed 59_46 island
-loc	15914	brew_still_boiler_corner_fire_mirror	minigames/minigame_trouble_brewing	configs/trouble_brewing.loc	high	stem brew_; placed 59_46 island
-loc	15910	brew_still_boiler_corner_logs	minigames/minigame_trouble_brewing	configs/trouble_brewing.loc	high	stem brew_; placed 59_46 island
-loc	15913	brew_still_boiler_corner_logs_mirror	minigames/minigame_trouble_brewing	configs/trouble_brewing.loc	high	stem brew_; placed 59_46 island
-loc	15912	brew_still_boiler_corner_mirror	minigames/minigame_trouble_brewing	configs/trouble_brewing.loc	high	stem brew_; placed 59_46 island
-loc	15905	brew_still_boiler_fire	minigames/minigame_trouble_brewing	configs/trouble_brewing.loc	high	stem brew_; placed 59_46 island
-loc	15908	brew_still_boiler_fire_mirror	minigames/minigame_trouble_brewing	configs/trouble_brewing.loc	high	stem brew_; placed 59_46 island
-loc	15904	brew_still_boiler_logs	minigames/minigame_trouble_brewing	configs/trouble_brewing.loc	high	stem brew_; placed 59_46 island
-loc	15907	brew_still_boiler_logs_mirror	minigames/minigame_trouble_brewing	configs/trouble_brewing.loc	high	stem brew_; placed 59_46 island
-loc	15906	brew_still_boiler_mirror	minigames/minigame_trouble_brewing	configs/trouble_brewing.loc	high	stem brew_; placed 59_46 island
-loc	15987	brew_sweet_grubs_sign	minigames/minigame_trouble_brewing	configs/trouble_brewing.loc	high	stem brew_; placed 59_46 island
-loc	15946	brew_sweetgrub_mound	minigames/minigame_trouble_brewing	configs/trouble_brewing.loc	high	stem brew_; placed 59_46 island
-loc	15947	brew_sweetgrub_mound_depeleted	minigames/minigame_trouble_brewing	configs/trouble_brewing.loc	high	stem brew_; placed 59_46 island
-loc	15935	brew_water_dummy	minigames/minigame_trouble_brewing	configs/trouble_brewing.loc	high	stem brew_; placed 59_46 island
-loc	15938	brew_water_pump_damaged	minigames/minigame_trouble_brewing	configs/trouble_brewing.loc	high	stem brew_; placed 59_46 island
-loc	15937	brew_water_pump_fire	minigames/minigame_trouble_brewing	configs/trouble_brewing.loc	high	stem brew_; placed 59_46 island
-loc	15991	brew_water_sign	minigames/minigame_trouble_brewing	configs/trouble_brewing.loc	high	stem brew_; placed 59_46 island
-loc	15932	brew_workbench	minigames/minigame_trouble_brewing	configs/trouble_brewing.loc	high	stem brew_; placed 59_46 island
-loc	20795	brewing_barrel_2	skill_herblore	configs/brewing/brewing.loc	medium	brewing vats; herblore brewing
-loc	55340	brewing_barrel_3	skill_herblore	configs/brewing/brewing.loc	medium	brewing vats; herblore brewing
-loc	62188	brewing_barrel_4	skill_herblore	configs/brewing/brewing.loc	medium	brewing vats; herblore brewing
-loc	34818	bodytemple_ruined	skill_runecraft	configs/runecraft.loc	high	lostcity skill_runecraft counterpart
-loc	8723	brewing_icon	skill_herblore	configs/brewing/brewing.loc	medium	brewing vats; herblore brewing
-inv	507	frisd_oreshop	shop/jatizso	configs/jatizso.inv	high	script folder shop/jatizso
-loc	24956	brewing_vat_2	skill_herblore	configs/brewing/brewing.loc	medium	brewing vats; herblore brewing
-loc	55338	brewing_vat_3	skill_herblore	configs/brewing/brewing.loc	medium	brewing vats; herblore brewing
-loc	62190	brewing_vat_4	skill_herblore	configs/brewing/brewing.loc	medium	brewing vats; herblore brewing
-loc	51566	brewvat_hopper01_imcando01	areas/area_cam_torum	configs/cam_torum.loc	medium	stem imcando; placed Cam Torum
-loc	51567	brewvat_hopper02_imcando01	areas/area_cam_torum	configs/cam_torum.loc	medium	stem imcando; placed Cam Torum
-loc	51568	brewvat_pipes01_imcando01	areas/area_cam_torum	configs/cam_torum.loc	medium	stem imcando; placed Cam Torum
-loc	51569	brewvat_tank01_imcando01	areas/area_cam_torum	configs/cam_torum.loc	medium	stem imcando; placed Cam Torum
+loc	51906	brazier_varlamore01_default01_2x3	areas/area_varlamore	varlamore.loc	medium	stem varlamore
+loc	51907	brazier_varlamore01_default01_2x2	areas/area_varlamore	varlamore.loc	medium	stem varlamore
+loc	15894	brew_bamboo_ladder_2_reverse	minigames/minigame_trouble_brewing	trouble_brewing.loc	high	stem brew_; placed 59_46 island
+loc	15957	brew_bamboo_tree_base	minigames/minigame_trouble_brewing	trouble_brewing.loc	high	stem brew_; placed 59_46 island
+loc	15958	brew_bamboo_tree_mid	minigames/minigame_trouble_brewing	trouble_brewing.loc	high	stem brew_; placed 59_46 island
+loc	15960	brew_bamboo_tree_top	minigames/minigame_trouble_brewing	trouble_brewing.loc	high	stem brew_; placed 59_46 island
+loc	15959	brew_bamboo_tree_uppermid	minigames/minigame_trouble_brewing	trouble_brewing.loc	high	stem brew_; placed 59_46 island
+loc	15889	brew_bamboo_upper_wall	minigames/minigame_trouble_brewing	trouble_brewing.loc	high	stem brew_; placed 59_46 island
+loc	15988	brew_bark_sign	minigames/minigame_trouble_brewing	trouble_brewing.loc	high	stem brew_; placed 59_46 island
+loc	16003	brew_barrel	minigames/minigame_trouble_brewing	trouble_brewing.loc	high	stem brew_; placed 59_46 island
+loc	15982	brew_bigtable	minigames/minigame_trouble_brewing	trouble_brewing.loc	high	stem brew_; placed 59_46 island
+loc	15986	brew_bitternut_sign	minigames/minigame_trouble_brewing	trouble_brewing.loc	high	stem brew_; placed 59_46 island
+loc	15961	brew_bitternut_tree	minigames/minigame_trouble_brewing	trouble_brewing.loc	high	stem brew_; placed 59_46 island
+loc	15964	brew_bitternut_tree_climb_blue	minigames/minigame_trouble_brewing	trouble_brewing.loc	high	stem brew_; placed 59_46 island
+loc	15965	brew_bitternut_tree_climb_red	minigames/minigame_trouble_brewing	trouble_brewing.loc	high	stem brew_; placed 59_46 island
+loc	15968	brew_bitternut_tree_fight_blue_defend	minigames/minigame_trouble_brewing	trouble_brewing.loc	high	stem brew_; placed 59_46 island
+loc	15969	brew_bitternut_tree_fight_red_defend	minigames/minigame_trouble_brewing	trouble_brewing.loc	high	stem brew_; placed 59_46 island
+loc	15966	brew_bitternut_tree_ready_blue	minigames/minigame_trouble_brewing	trouble_brewing.loc	high	stem brew_; placed 59_46 island
+loc	15967	brew_bitternut_tree_ready_red	minigames/minigame_trouble_brewing	trouble_brewing.loc	high	stem brew_; placed 59_46 island
+loc	15962	brew_bitternut_tree_throw_blue	minigames/minigame_trouble_brewing	trouble_brewing.loc	high	stem brew_; placed 59_46 island
+loc	15963	brew_bitternut_tree_throw_red	minigames/minigame_trouble_brewing	trouble_brewing.loc	high	stem brew_; placed 59_46 island
+loc	15922	brew_bottle_machine	minigames/minigame_trouble_brewing	trouble_brewing.loc	high	stem brew_; placed 59_46 island
+loc	15881	brew_bridge_blue	minigames/minigame_trouble_brewing	trouble_brewing.loc	high	stem brew_; placed 59_46 island
+loc	15882	brew_bridge_blue_burning_1	minigames/minigame_trouble_brewing	trouble_brewing.loc	high	stem brew_; placed 59_46 island
+loc	15883	brew_bridge_blue_burning_2	minigames/minigame_trouble_brewing	trouble_brewing.loc	high	stem brew_; placed 59_46 island
+loc	15884	brew_bridge_blue_damaged_1	minigames/minigame_trouble_brewing	trouble_brewing.loc	high	stem brew_; placed 59_46 island
+loc	15885	brew_bridge_blue_damaged_2	minigames/minigame_trouble_brewing	trouble_brewing.loc	high	stem brew_; placed 59_46 island
+loc	15888	brew_bridge_blue_destroyed	minigames/minigame_trouble_brewing	trouble_brewing.loc	high	stem brew_; placed 59_46 island
+loc	15886	brew_bridge_blue_wet_1	minigames/minigame_trouble_brewing	trouble_brewing.loc	high	stem brew_; placed 59_46 island
+loc	15887	brew_bridge_blue_wet_2	minigames/minigame_trouble_brewing	trouble_brewing.loc	high	stem brew_; placed 59_46 island
+loc	15855	brew_bridge_red	minigames/minigame_trouble_brewing	trouble_brewing.loc	high	stem brew_; placed 59_46 island
+loc	15856	brew_bridge_red_burning_1	minigames/minigame_trouble_brewing	trouble_brewing.loc	high	stem brew_; placed 59_46 island
+loc	15857	brew_bridge_red_burning_2	minigames/minigame_trouble_brewing	trouble_brewing.loc	high	stem brew_; placed 59_46 island
+loc	15858	brew_bridge_red_damaged_1	minigames/minigame_trouble_brewing	trouble_brewing.loc	high	stem brew_; placed 59_46 island
+loc	15859	brew_bridge_red_damaged_2	minigames/minigame_trouble_brewing	trouble_brewing.loc	high	stem brew_; placed 59_46 island
+loc	15862	brew_bridge_red_destroyed	minigames/minigame_trouble_brewing	trouble_brewing.loc	high	stem brew_; placed 59_46 island
+loc	15860	brew_bridge_red_wet_1	minigames/minigame_trouble_brewing	trouble_brewing.loc	high	stem brew_; placed 59_46 island
+loc	15861	brew_bridge_red_wet_2	minigames/minigame_trouble_brewing	trouble_brewing.loc	high	stem brew_; placed 59_46 island
+loc	15981	brew_chair	minigames/minigame_trouble_brewing	trouble_brewing.loc	high	stem brew_; placed 59_46 island
+loc	15990	brew_colour_water_blue_sign	minigames/minigame_trouble_brewing	trouble_brewing.loc	high	stem brew_; placed 59_46 island
+loc	15989	brew_colour_water_red_sign	minigames/minigame_trouble_brewing	trouble_brewing.loc	high	stem brew_; placed 59_46 island
+loc	15924	brew_conveyer_belt	minigames/minigame_trouble_brewing	trouble_brewing.loc	high	stem brew_; placed 59_46 island
+loc	15926	brew_conveyer_belt_bottle	minigames/minigame_trouble_brewing	trouble_brewing.loc	high	stem brew_; placed 59_46 island
+loc	15925	brew_conveyer_belt_bottle_anim	minigames/minigame_trouble_brewing	trouble_brewing.loc	high	stem brew_; placed 59_46 island
+loc	15927	brew_conveyer_belt_bottle_break	minigames/minigame_trouble_brewing	trouble_brewing.loc	high	stem brew_; placed 59_46 island
+loc	15900	brew_copper_ladder_2_reverse	minigames/minigame_trouble_brewing	trouble_brewing.loc	high	stem brew_; placed 59_46 island
+loc	16001	brew_crate	minigames/minigame_trouble_brewing	trouble_brewing.loc	high	stem brew_; placed 59_46 island
+loc	15871	brew_crate_blue	minigames/minigame_trouble_brewing	trouble_brewing.loc	high	stem brew_; placed 59_46 island
+loc	15845	brew_crate_red	minigames/minigame_trouble_brewing	trouble_brewing.loc	high	stem brew_; placed 59_46 island
+loc	16002	brew_crates_stacked	minigames/minigame_trouble_brewing	trouble_brewing.loc	high	stem brew_; placed 59_46 island
+loc	15999	brew_cut_throat_picture	minigames/minigame_trouble_brewing	trouble_brewing.loc	high	stem brew_; placed 59_46 island
+loc	15902	brew_end_post	minigames/minigame_trouble_brewing	trouble_brewing.loc	high	stem brew_; placed 59_46 island
+loc	15996	brew_exit_portal	minigames/minigame_trouble_brewing	trouble_brewing.loc	high	stem brew_; placed 59_46 island
+loc	15983	brew_flower_kettle	minigames/minigame_trouble_brewing	trouble_brewing.loc	high	stem brew_; placed 59_46 island
+loc	15940	brew_flowers_blue	minigames/minigame_trouble_brewing	trouble_brewing.loc	high	stem brew_; placed 59_46 island
+loc	15942	brew_flowers_blue_fire	minigames/minigame_trouble_brewing	trouble_brewing.loc	high	stem brew_; placed 59_46 island
+obj	12768	darkbow_white	skill_combat	combat.obj	medium	combat gear; family skill_combat
+loc	15939	brew_flowers_red	minigames/minigame_trouble_brewing	trouble_brewing.loc	high	stem brew_; placed 59_46 island
+loc	15941	brew_flowers_red_fire	minigames/minigame_trouble_brewing	trouble_brewing.loc	high	stem brew_; placed 59_46 island
+loc	16000	brew_guilded_smile_picture	minigames/minigame_trouble_brewing	trouble_brewing.loc	high	stem brew_; placed 59_46 island
+loc	15992	brew_hopper_sign_1	minigames/minigame_trouble_brewing	trouble_brewing.loc	high	stem brew_; placed 59_46 island
+loc	15993	brew_hopper_sign_2	minigames/minigame_trouble_brewing	trouble_brewing.loc	high	stem brew_; placed 59_46 island
+obj	32761	cargo_crate_maces_sunset_coast	sailing	cargo_crates_bas.obj	high	sailing cargo crate family
+loc	15994	brew_hopper_sign_3	minigames/minigame_trouble_brewing	trouble_brewing.loc	high	stem brew_; placed 59_46 island
+loc	15995	brew_jimmys_stall	minigames/minigame_trouble_brewing	trouble_brewing.loc	high	stem brew_; placed 59_46 island
+loc	15978	brew_jungle_plant	minigames/minigame_trouble_brewing	trouble_brewing.loc	high	stem brew_; placed 59_46 island
+loc	15948	brew_jungle_tree_1	minigames/minigame_trouble_brewing	trouble_brewing.loc	high	stem brew_; placed 59_46 island
+loc	15951	brew_jungle_tree_2	minigames/minigame_trouble_brewing	trouble_brewing.loc	high	stem brew_; placed 59_46 island
+loc	15954	brew_jungle_tree_3	minigames/minigame_trouble_brewing	trouble_brewing.loc	high	stem brew_; placed 59_46 island
+loc	15949	brew_jungle_tree_1_fire	minigames/minigame_trouble_brewing	trouble_brewing.loc	high	stem brew_; placed 59_46 island
+loc	15950	brew_jungle_tree_1_stump	minigames/minigame_trouble_brewing	trouble_brewing.loc	high	stem brew_; placed 59_46 island
+loc	15952	brew_jungle_tree_2_fire	minigames/minigame_trouble_brewing	trouble_brewing.loc	high	stem brew_; placed 59_46 island
+loc	15953	brew_jungle_tree_2_stump	minigames/minigame_trouble_brewing	trouble_brewing.loc	high	stem brew_; placed 59_46 island
+loc	15955	brew_jungle_tree_3_fire	minigames/minigame_trouble_brewing	trouble_brewing.loc	high	stem brew_; placed 59_46 island
+loc	15956	brew_jungle_tree_3_stump	minigames/minigame_trouble_brewing	trouble_brewing.loc	high	stem brew_; placed 59_46 island
+loc	15916	brew_kettle_middle_section_1	minigames/minigame_trouble_brewing	trouble_brewing.loc	high	stem brew_; placed 59_46 island
+loc	15918	brew_kettle_middle_section_2	minigames/minigame_trouble_brewing	trouble_brewing.loc	high	stem brew_; placed 59_46 island
+loc	15917	brew_kettle_middle_section_1_mirror	minigames/minigame_trouble_brewing	trouble_brewing.loc	high	stem brew_; placed 59_46 island
+loc	15919	brew_kettle_middle_section_2_mirror	minigames/minigame_trouble_brewing	trouble_brewing.loc	high	stem brew_; placed 59_46 island
+loc	15920	brew_kettle_middle_section_pipe	minigames/minigame_trouble_brewing	trouble_brewing.loc	high	stem brew_; placed 59_46 island
+loc	15921	brew_kettle_middle_section_pipe_mirror	minigames/minigame_trouble_brewing	trouble_brewing.loc	high	stem brew_; placed 59_46 island
+loc	16011	brew_land_step_1	minigames/minigame_trouble_brewing	trouble_brewing.loc	high	stem brew_; placed 59_46 island
+loc	15980	brew_landscape_karamja_1	minigames/minigame_trouble_brewing	trouble_brewing.loc	high	stem brew_; placed 59_46 island
+loc	15931	brew_log_store	minigames/minigame_trouble_brewing	trouble_brewing.loc	high	stem brew_; placed 59_46 island
+loc	15933	brew_parts_table_empty	minigames/minigame_trouble_brewing	trouble_brewing.loc	high	stem brew_; placed 59_46 island
+loc	15934	brew_parts_table_full	minigames/minigame_trouble_brewing	trouble_brewing.loc	high	stem brew_; placed 59_46 island
+loc	15976	brew_pier_corner	minigames/minigame_trouble_brewing	trouble_brewing.loc	high	stem brew_; placed 59_46 island
+loc	15977	brew_pier_corner_m	minigames/minigame_trouble_brewing	trouble_brewing.loc	high	stem brew_; placed 59_46 island
+loc	15972	brew_pier_cutoff	minigames/minigame_trouble_brewing	trouble_brewing.loc	high	stem brew_; placed 59_46 island
+loc	15973	brew_pier_cutoff_2	minigames/minigame_trouble_brewing	trouble_brewing.loc	high	stem brew_; placed 59_46 island
+loc	16004	brew_pier_rail	minigames/minigame_trouble_brewing	trouble_brewing.loc	high	stem brew_; placed 59_46 island
+loc	15975	brew_pier_raised	minigames/minigame_trouble_brewing	trouble_brewing.loc	high	stem brew_; placed 59_46 island
+loc	41419	brew_pier_raised_nomap	minigames/minigame_trouble_brewing	trouble_brewing.loc	high	stem brew_; placed 59_46 island
+loc	15974	brew_pier_underside	minigames/minigame_trouble_brewing	trouble_brewing.loc	high	stem brew_; placed 59_46 island
+loc	15863	brew_pipes_blue	minigames/minigame_trouble_brewing	trouble_brewing.loc	high	stem brew_; placed 59_46 island
+loc	15864	brew_pipes_blue_burning_1	minigames/minigame_trouble_brewing	trouble_brewing.loc	high	stem brew_; placed 59_46 island
+loc	15865	brew_pipes_blue_burning_2	minigames/minigame_trouble_brewing	trouble_brewing.loc	high	stem brew_; placed 59_46 island
+loc	15866	brew_pipes_blue_damaged_1	minigames/minigame_trouble_brewing	trouble_brewing.loc	high	stem brew_; placed 59_46 island
+loc	15867	brew_pipes_blue_damaged_2	minigames/minigame_trouble_brewing	trouble_brewing.loc	high	stem brew_; placed 59_46 island
+loc	15870	brew_pipes_blue_destroyed	minigames/minigame_trouble_brewing	trouble_brewing.loc	high	stem brew_; placed 59_46 island
+loc	15868	brew_pipes_blue_wet_1	minigames/minigame_trouble_brewing	trouble_brewing.loc	high	stem brew_; placed 59_46 island
+loc	15869	brew_pipes_blue_wet_2	minigames/minigame_trouble_brewing	trouble_brewing.loc	high	stem brew_; placed 59_46 island
+loc	15837	brew_pipes_red	minigames/minigame_trouble_brewing	trouble_brewing.loc	high	stem brew_; placed 59_46 island
+loc	15838	brew_pipes_red_burning_1	minigames/minigame_trouble_brewing	trouble_brewing.loc	high	stem brew_; placed 59_46 island
+loc	15839	brew_pipes_red_burning_2	minigames/minigame_trouble_brewing	trouble_brewing.loc	high	stem brew_; placed 59_46 island
+loc	15840	brew_pipes_red_damaged_1	minigames/minigame_trouble_brewing	trouble_brewing.loc	high	stem brew_; placed 59_46 island
+loc	15841	brew_pipes_red_damaged_2	minigames/minigame_trouble_brewing	trouble_brewing.loc	high	stem brew_; placed 59_46 island
+loc	15844	brew_pipes_red_destroyed	minigames/minigame_trouble_brewing	trouble_brewing.loc	high	stem brew_; placed 59_46 island
+loc	15842	brew_pipes_red_wet_1	minigames/minigame_trouble_brewing	trouble_brewing.loc	high	stem brew_; placed 59_46 island
+loc	15843	brew_pipes_red_wet_2	minigames/minigame_trouble_brewing	trouble_brewing.loc	high	stem brew_; placed 59_46 island
+loc	15970	brew_scrapey_tree	minigames/minigame_trouble_brewing	trouble_brewing.loc	high	stem brew_; placed 59_46 island
+loc	15971	brew_scrapey_tree_stump	minigames/minigame_trouble_brewing	trouble_brewing.loc	high	stem brew_; placed 59_46 island
+loc	15930	brew_steam_pump_active	minigames/minigame_trouble_brewing	trouble_brewing.loc	high	stem brew_; placed 59_46 island
+loc	16005	brew_stepping_log1	minigames/minigame_trouble_brewing	trouble_brewing.loc	high	stem brew_; placed 59_46 island
+loc	16006	brew_stepping_log2	minigames/minigame_trouble_brewing	trouble_brewing.loc	high	stem brew_; placed 59_46 island
+loc	16007	brew_stepping_log3	minigames/minigame_trouble_brewing	trouble_brewing.loc	high	stem brew_; placed 59_46 island
+loc	16008	brew_stepping_log_bits	minigames/minigame_trouble_brewing	trouble_brewing.loc	high	stem brew_; placed 59_46 island
+loc	16009	brew_stepping_log_bits2	minigames/minigame_trouble_brewing	trouble_brewing.loc	high	stem brew_; placed 59_46 island
+loc	15903	brew_still_boiler	minigames/minigame_trouble_brewing	trouble_brewing.loc	high	stem brew_; placed 59_46 island
+loc	15909	brew_still_boiler_corner	minigames/minigame_trouble_brewing	trouble_brewing.loc	high	stem brew_; placed 59_46 island
+loc	15911	brew_still_boiler_corner_fire	minigames/minigame_trouble_brewing	trouble_brewing.loc	high	stem brew_; placed 59_46 island
+loc	15914	brew_still_boiler_corner_fire_mirror	minigames/minigame_trouble_brewing	trouble_brewing.loc	high	stem brew_; placed 59_46 island
+loc	15910	brew_still_boiler_corner_logs	minigames/minigame_trouble_brewing	trouble_brewing.loc	high	stem brew_; placed 59_46 island
+loc	15913	brew_still_boiler_corner_logs_mirror	minigames/minigame_trouble_brewing	trouble_brewing.loc	high	stem brew_; placed 59_46 island
+loc	15912	brew_still_boiler_corner_mirror	minigames/minigame_trouble_brewing	trouble_brewing.loc	high	stem brew_; placed 59_46 island
+loc	15905	brew_still_boiler_fire	minigames/minigame_trouble_brewing	trouble_brewing.loc	high	stem brew_; placed 59_46 island
+loc	15908	brew_still_boiler_fire_mirror	minigames/minigame_trouble_brewing	trouble_brewing.loc	high	stem brew_; placed 59_46 island
+loc	15904	brew_still_boiler_logs	minigames/minigame_trouble_brewing	trouble_brewing.loc	high	stem brew_; placed 59_46 island
+loc	15907	brew_still_boiler_logs_mirror	minigames/minigame_trouble_brewing	trouble_brewing.loc	high	stem brew_; placed 59_46 island
+loc	15906	brew_still_boiler_mirror	minigames/minigame_trouble_brewing	trouble_brewing.loc	high	stem brew_; placed 59_46 island
+loc	15987	brew_sweet_grubs_sign	minigames/minigame_trouble_brewing	trouble_brewing.loc	high	stem brew_; placed 59_46 island
+loc	15946	brew_sweetgrub_mound	minigames/minigame_trouble_brewing	trouble_brewing.loc	high	stem brew_; placed 59_46 island
+loc	15947	brew_sweetgrub_mound_depeleted	minigames/minigame_trouble_brewing	trouble_brewing.loc	high	stem brew_; placed 59_46 island
+loc	15935	brew_water_dummy	minigames/minigame_trouble_brewing	trouble_brewing.loc	high	stem brew_; placed 59_46 island
+loc	15938	brew_water_pump_damaged	minigames/minigame_trouble_brewing	trouble_brewing.loc	high	stem brew_; placed 59_46 island
+loc	15937	brew_water_pump_fire	minigames/minigame_trouble_brewing	trouble_brewing.loc	high	stem brew_; placed 59_46 island
+loc	15991	brew_water_sign	minigames/minigame_trouble_brewing	trouble_brewing.loc	high	stem brew_; placed 59_46 island
+loc	15932	brew_workbench	minigames/minigame_trouble_brewing	trouble_brewing.loc	high	stem brew_; placed 59_46 island
+loc	20795	brewing_barrel_2	skill_herblore	brewing/brewing.loc	medium	brewing vats; herblore brewing
+loc	55340	brewing_barrel_3	skill_herblore	brewing/brewing.loc	medium	brewing vats; herblore brewing
+loc	62188	brewing_barrel_4	skill_herblore	brewing/brewing.loc	medium	brewing vats; herblore brewing
+loc	34818	bodytemple_ruined	skill_runecraft	runecraft.loc	high	lostcity skill_runecraft counterpart
+loc	8723	brewing_icon	skill_herblore	brewing/brewing.loc	medium	brewing vats; herblore brewing
+inv	507	frisd_oreshop	shop/jatizso	jatizso.inv	high	script folder shop/jatizso
+loc	24956	brewing_vat_2	skill_herblore	brewing/brewing.loc	medium	brewing vats; herblore brewing
+loc	55338	brewing_vat_3	skill_herblore	brewing/brewing.loc	medium	brewing vats; herblore brewing
+loc	62190	brewing_vat_4	skill_herblore	brewing/brewing.loc	medium	brewing vats; herblore brewing
+loc	51566	brewvat_hopper01_imcando01	areas/area_cam_torum	cam_torum.loc	medium	stem imcando; placed Cam Torum
+loc	51567	brewvat_hopper02_imcando01	areas/area_cam_torum	cam_torum.loc	medium	stem imcando; placed Cam Torum
+loc	51568	brewvat_pipes01_imcando01	areas/area_cam_torum	cam_torum.loc	medium	stem imcando; placed Cam Torum
+loc	51569	brewvat_tank01_imcando01	areas/area_cam_torum	cam_torum.loc	medium	stem imcando; placed Cam Torum
 loc	9547	brickwall_bars	stay	-	medium	generic wall, no clear area
-loc	1954	brickwall_blackback_a	areas/area_taverly	configs/taverly.loc	medium	placement high Taverley
-loc	1955	brickwall_blackback_b	areas/area_taverly	configs/taverly.loc	medium	placement high Taverley
-loc	6965	brickwall_church	areas/lumbridge	configs/lumbridge.loc	medium	placement high Lumbridge church
-loc	6966	brickwall_church_frame	areas/lumbridge	configs/lumbridge.loc	medium	placement high Lumbridge church
-loc	6959	brickwall_churchbigglass1	areas/lumbridge	configs/lumbridge.loc	medium	placement high Lumbridge church
-loc	6961	brickwall_churchbigglass2	areas/lumbridge	configs/lumbridge.loc	medium	placement high Lumbridge church
-loc	6960	brickwall_churchbigglass1l	areas/lumbridge	configs/lumbridge.loc	medium	placement high Lumbridge church
-loc	6962	brickwall_churchbigglass2l	areas/lumbridge	configs/lumbridge.loc	medium	placement high Lumbridge church
-loc	6955	brickwall_churchbigwindow1	areas/lumbridge	configs/lumbridge.loc	medium	placement high Lumbridge church
-loc	6957	brickwall_churchbigwindow2	areas/lumbridge	configs/lumbridge.loc	medium	placement high Lumbridge church
-loc	6956	brickwall_churchbigwindow1l	areas/lumbridge	configs/lumbridge.loc	medium	placement high Lumbridge church
-loc	6958	brickwall_churchbigwindow2l	areas/lumbridge	configs/lumbridge.loc	medium	placement high Lumbridge church
-loc	6963	brickwall_churchwindow1	areas/lumbridge	configs/lumbridge.loc	medium	placement high Lumbridge church
-loc	6964	brickwall_churchwindow2	areas/lumbridge	configs/lumbridge.loc	medium	placement high Lumbridge church
+loc	1954	brickwall_blackback_a	areas/area_taverly	taverly.loc	medium	placement high Taverley
+loc	1955	brickwall_blackback_b	areas/area_taverly	taverly.loc	medium	placement high Taverley
+loc	6965	brickwall_church	areas/lumbridge	lumbridge.loc	medium	placement high Lumbridge church
+loc	6966	brickwall_church_frame	areas/lumbridge	lumbridge.loc	medium	placement high Lumbridge church
+loc	6959	brickwall_churchbigglass1	areas/lumbridge	lumbridge.loc	medium	placement high Lumbridge church
+loc	6961	brickwall_churchbigglass2	areas/lumbridge	lumbridge.loc	medium	placement high Lumbridge church
+loc	6960	brickwall_churchbigglass1l	areas/lumbridge	lumbridge.loc	medium	placement high Lumbridge church
+loc	6962	brickwall_churchbigglass2l	areas/lumbridge	lumbridge.loc	medium	placement high Lumbridge church
+loc	6955	brickwall_churchbigwindow1	areas/lumbridge	lumbridge.loc	medium	placement high Lumbridge church
+loc	6957	brickwall_churchbigwindow2	areas/lumbridge	lumbridge.loc	medium	placement high Lumbridge church
+loc	6956	brickwall_churchbigwindow1l	areas/lumbridge	lumbridge.loc	medium	placement high Lumbridge church
+loc	6958	brickwall_churchbigwindow2l	areas/lumbridge	lumbridge.loc	medium	placement high Lumbridge church
+loc	6963	brickwall_churchwindow1	areas/lumbridge	lumbridge.loc	medium	placement high Lumbridge church
+loc	6964	brickwall_churchwindow2	areas/lumbridge	lumbridge.loc	medium	placement high Lumbridge church
 loc	13090	brickwall_nosharelight	stay	-	medium	generic wall, no clear area
-loc	5633	brickwall_riveredge	areas/lumbridge	configs/lumbridge.loc	medium	placement high Lumbridge church
+loc	5633	brickwall_riveredge	areas/lumbridge	lumbridge.loc	medium	placement high Lumbridge church
 loc	1903	brickwallskew	stay	-	medium	generic wall, no clear area
-loc	4045	bridge_corner_viz	areas/area_gnome	configs/gnome.loc	medium	placement high gnome squares
-loc	1702	bridge_cornerfloor	areas/area_gnome	configs/gnome.loc	medium	placement high gnome squares
+loc	4045	bridge_corner_viz	areas/area_gnome	gnome.loc	medium	placement high gnome squares
+loc	1702	bridge_cornerfloor	areas/area_gnome	gnome.loc	medium	placement high gnome squares

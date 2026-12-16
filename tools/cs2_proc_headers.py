@@ -35,7 +35,7 @@ def audit(tree, graph, write=False):
         number = int(number)
         # lc_pack's trailing hashname/hashcode columns describe archive
         # identity; they are not part of the source filename. Its file("...")
-        # is: scripts/<rev>/, the first cache the script was in.
+        # is: clientscripts/<rev>/, the first cache the script was in.
         stem = rest.split()[0]
         where = re.search(r'file\("([^"]*)"\)', rest)
         path = tree / "scripts" / ((where.group(1) if where else stem) + ".cs2")

@@ -1002,8 +1002,8 @@ Triggers panel's Links list shows them. Coordinates computed at run time
 `{rule, target, header, note, copy_of}`: where the header would go, by the
 first rule that matches: 1 the entity's triggers already in a file of the
 world's own (one in its place); 2 the world's own record -> its feature's scripts/ (the feature from
-the record's file: configs/torirs/thistle.npc -> server/scripts/torirs/thistle/);
-3 an official entity with no `[trigger,name]` -> server/scripts/<world>/<feature>/scripts/<feature>.rs2
+the record's file: scripts/areas/area_thistlewick/torirs/thistle.npc -> scripts/areas/area_thistlewick/torirs/);
+3 an official entity with no `[trigger,name]` -> scripts/<feature>/<world>/<feature>.rs2
 (`feature=` picks it; the note says when it overrides a category); 4 an
 official entity that has one -> refused, `copy_of` names the file to Make
 this world's own file of; 5 `quest=<q>` with no entity ->
@@ -1021,8 +1021,8 @@ world's place (the revision's, or another world's: Editor_WorldFileInPlace;
 one in the world's place is its own and is edited, whoever else's lists
 name it). The path comes from src/editor/editor_worldfile.h
 (Editor_WorldFileNew, the one place that knows the layout): the file's place
-in the world's tree (server/scripts/osrs243/areas/area_alkharid/scripts/
-tanner.rs2 -> server/scripts/torirs/areas/area_alkharid/scripts/tanner.rs2);
+in the world's tree (scripts/areas/area_alkharid/osrs243/
+tanner.rs2 -> scripts/areas/area_alkharid/torirs/tanner.rs2);
 when that is the file itself or is taken by a file no list names,
 `<stem>_<world>.<ext>` beside it. The server is told "this new file is made
 from that one" (links op MAKE_COPY, never worked out from a folder); the
@@ -1030,8 +1030,8 @@ save that creates the file puts its line in pack/<world>/script.packsources
 in place of the other file's, under a provenance note (read only to draw the
 arrow and say "changed upstream"):
 
-    // version of server/scripts/osrs243/areas/area_alkharid/scripts/tanner.rs2 hash da5eff15e53177f9
-    server/scripts/torirs/areas/area_alkharid/scripts/tanner.rs2
+    // version of scripts/areas/area_alkharid/osrs243/tanner.rs2 hash da5eff15e53177f9
+    scripts/areas/area_alkharid/torirs/tanner.rs2
 
 `hash` is the other file's FNV-1a 64 when the world's file was made: the
 Triggers panel says when that file has changed since. The bytes go in

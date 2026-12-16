@@ -1,251 +1,251 @@
 type	id	name	home_folder	home_file	confidence	reason
-loc	14877	loc_14877	areas/area_lumbridge	configs/lumbridge.loc	medium	placed 50_50 Lumbridge
-loc	14878	loc_14878	areas/area_lumbridge	configs/lumbridge.loc	medium	placed 50_50 Lumbridge
-loc	14881	loc_14881	general	configs/scenery.loc	low	scenery in several areas
-loc	14882	loc_14882	general	configs/scenery.loc	low	scenery in several areas
-loc	14883	loc_14883	skill_mining	configs/mining.loc	medium	Rocks Mine,Prospect
-loc	14884	loc_14884	skill_mining	configs/mining.loc	medium	Rocks Mine,Prospect
-loc	14885	loc_14885	skill_mining	configs/mining.loc	medium	Rocks Mine,Prospect
-loc	14886	loc_14886	skill_mining	configs/mining.loc	medium	Rocks Mine,Prospect
-loc	14887	loc_14887	skill_mining	configs/mining.loc	medium	Rocks Mine,Prospect
-loc	14888	loc_14888	skill_mining	configs/mining.loc	medium	Rocks Mine,Prospect
-loc	14889	loc_14889	skill_mining	configs/mining.loc	medium	Rocks Mine,Prospect
-loc	14890	loc_14890	skill_mining	configs/mining.loc	medium	Rocks Mine,Prospect
-loc	14902	loc_14902	skill_mining	configs/mining.loc	medium	Rocks Mine,Prospect
-loc	14903	loc_14903	skill_mining	configs/mining.loc	medium	Rocks Mine,Prospect
-loc	14904	loc_14904	skill_mining	configs/mining.loc	medium	Rocks Mine,Prospect
-loc	14905	loc_14905	skill_mining	configs/mining.loc	medium	Rocks Mine,Prospect
-loc	14906	loc_14906	skill_mining	configs/mining.loc	medium	Rocks Mine,Prospect
-loc	14907	loc_14907	skill_mining	configs/mining.loc	medium	Rocks Mine,Prospect
-loc	14908	loc_14908	quests/quest_swansong	configs/swansong.loc	low	names swansong records
-loc	14909	loc_14909	quests/quest_swansong	configs/swansong.loc	low	names swansong records
-loc	14911	loc_14911	quests/quest_swansong	configs/swansong.loc	low	names swansong records
-loc	14913	loc_14913	skill_mining	configs/mining.loc	medium	Rocks Mine,Prospect
-loc	14914	loc_14914	skill_mining	configs/mining.loc	medium	Rocks Mine,Prospect
-loc	14917	loc_14917	areas/area_piscatoris	configs/piscatoris.loc	low	Sink at 36_57 Piscatoris colony
-loc	14921	loc_14921	skill_smithing	configs/smithing.loc	medium	Small furnace Smelt
-loc	14923	loc_14923	areas/area_piscatoris	configs/piscatoris.loc	medium	door/crates at 36_57 Piscatoris colony
-loc	14924	loc_14924	areas/area_piscatoris	configs/piscatoris.loc	medium	door/crates at 36_57 Piscatoris colony
-loc	14925	loc_14925	quests/quest_swansong	configs/swansong.loc	low	36_57 unnamed; near swansong ids
-loc	14926	loc_14926	quests/quest_swansong	configs/swansong.loc	low	36_57 unnamed; near swansong ids
-loc	14927	loc_14927	quests/quest_swansong	configs/swansong.loc	low	36_57 unnamed; near swansong ids
-loc	14928	loc_14928	quests/quest_swansong	configs/swansong.loc	low	36_57 unnamed; near swansong ids
-loc	14929	loc_14929	quests/quest_swansong	configs/swansong.loc	medium	quest wall/gate/cogs; names swansong
-loc	14931	loc_14931	quests/quest_swansong	configs/swansong.loc	medium	quest wall/gate/cogs; names swansong
-loc	14933	loc_14933	quests/quest_swansong	configs/swansong.loc	low	36_57 unnamed; near swansong ids
-loc	14934	loc_14934	quests/quest_swansong	configs/swansong.loc	low	36_57 unnamed; near swansong ids
-loc	14935	loc_14935	quests/quest_swansong	configs/swansong.loc	low	36_57 unnamed; near swansong ids
-loc	14936	loc_14936	quests/quest_swansong	configs/swansong.loc	low	36_57 unnamed; near swansong ids
-loc	14937	loc_14937	quests/quest_swansong	configs/swansong.loc	low	36_57 unnamed; near swansong ids
-loc	14938	loc_14938	skill_fishing	configs/fishing.loc	high	Fishing spot Net
-loc	14939	loc_14939	quests/quest_swansong	configs/swansong.loc	low	36_57 unnamed; near swansong ids
-loc	14940	loc_14940	quests/quest_swansong	configs/swansong.loc	low	36_57 unnamed; near swansong ids
-loc	14941	loc_14941	quests/quest_swansong	configs/swansong.loc	low	36_57 unnamed; near swansong ids
-loc	14942	loc_14942	quests/quest_swansong	configs/swansong.loc	low	36_57 unnamed; near swansong ids
-loc	14943	loc_14943	quests/quest_swansong	configs/swansong.loc	low	36_57 unnamed; near swansong ids
-loc	14944	loc_14944	quests/quest_swansong	configs/swansong.loc	low	36_57 unnamed; near swansong ids
-loc	14945	loc_14945	quests/quest_swansong	configs/swansong.loc	medium	quest wall/gate/cogs; names swansong
-loc	14946	loc_14946	quests/quest_swansong	configs/swansong.loc	medium	quest wall/gate/cogs; names swansong
-loc	14947	loc_14947	quests/quest_swansong	configs/swansong.loc	medium	quest wall/gate/cogs; names swansong
-loc	14948	loc_14948	quests/quest_swansong	configs/swansong.loc	medium	quest wall/gate/cogs; names swansong
-loc	14949	loc_14949	quests/quest_swansong	configs/swansong.loc	medium	quest wall/gate/cogs; names swansong
-loc	14950	loc_14950	quests/quest_swansong	configs/swansong.loc	medium	quest wall/gate/cogs; names swansong
-loc	14951	loc_14951	quests/quest_swansong	configs/swansong.loc	medium	quest wall/gate/cogs; names swansong
-loc	14952	loc_14952	quests/quest_swansong	configs/swansong.loc	medium	quest wall/gate/cogs; names swansong
-loc	14954	loc_14954	quests/quest_swansong	configs/swansong.loc	medium	quest wall/gate/cogs; names swansong
-loc	14955	loc_14955	quests/quest_swansong	configs/swansong.loc	medium	quest wall/gate/cogs; names swansong
-loc	14962	loc_14962	areas/area_piscatoris	configs/piscatoris.loc	medium	door/crates at 36_57 Piscatoris colony
-loc	14963	loc_14963	areas/area_piscatoris	configs/piscatoris.loc	medium	door/crates at 36_57 Piscatoris colony
-loc	14964	loc_14964	areas/area_piscatoris	configs/piscatoris.loc	medium	door/crates at 36_57 Piscatoris colony
-loc	14965	loc_14965	areas/area_piscatoris	configs/piscatoris.loc	medium	door/crates at 36_57 Piscatoris colony
-loc	14974	loc_14974	areas/area_ape_atoll	configs/ape_atoll.loc	low	placed 43_143 Ape Atoll only
-loc	14977	loc_14977	macro_evil_twin	configs/macro_evil_twin.loc	low	near macro_evil_twin ids; z=80 instance
-loc	14979	loc_14979	macro_evil_twin	configs/macro_evil_twin.loc	low	near macro_evil_twin ids; z=80 instance
-loc	14980	loc_14980	macro_evil_twin	configs/macro_evil_twin.loc	low	near macro_evil_twin ids; z=80 instance
-loc	14981	loc_14981	macro_evil_twin	configs/macro_evil_twin.loc	low	near macro_evil_twin ids; z=80 instance
-loc	14982	loc_14982	macro_evil_twin	configs/macro_evil_twin.loc	low	near macro_evil_twin ids; z=80 instance
-loc	14984	loc_14984	macro_evil_twin	configs/macro_evil_twin.loc	low	near macro_evil_twin ids; z=80 instance
-loc	14988	loc_14988	macro_evil_twin	configs/macro_evil_twin.loc	low	near macro_evil_twin ids; z=80 instance
-loc	14989	loc_14989	macro_evil_twin	configs/macro_evil_twin.loc	low	near macro_evil_twin ids; z=80 instance
-loc	14996	loc_14996	macro_evil_twin	configs/macro_evil_twin.loc	low	near macro_evil_twin ids; z=80 instance
-loc	14997	loc_14997	macro_evil_twin	configs/macro_evil_twin.loc	low	near macro_evil_twin ids; z=80 instance
-loc	15000	loc_15000	macro_pinball	configs/macro_pinball.loc	high	Pinball Post; names macro_pinball
-loc	15001	loc_15001	macro_pinball	configs/macro_pinball.loc	high	Pinball Post; names macro_pinball
-loc	15002	loc_15002	macro_pinball	configs/macro_pinball.loc	high	Pinball Post; names macro_pinball
-loc	15003	loc_15003	macro_pinball	configs/macro_pinball.loc	high	Pinball Post; names macro_pinball
-loc	15004	loc_15004	macro_pinball	configs/macro_pinball.loc	high	Pinball Post; names macro_pinball
-loc	15005	loc_15005	macro_pinball	configs/macro_pinball.loc	high	Pinball Post; names macro_pinball
-loc	15006	loc_15006	macro_pinball	configs/macro_pinball.loc	high	Pinball Post; names macro_pinball
-loc	15007	loc_15007	macro_pinball	configs/macro_pinball.loc	high	Pinball Post; names macro_pinball
-loc	15008	loc_15008	macro_pinball	configs/macro_pinball.loc	high	Pinball Post; names macro_pinball
-loc	15009	loc_15009	macro_pinball	configs/macro_pinball.loc	high	Pinball Post; names macro_pinball
-loc	15013	loc_15013	macro_pinball	configs/macro_pinball.loc	high	Pinball Post; names macro_pinball
-loc	15014	loc_15014	macro_pinball	configs/macro_pinball.loc	high	Pinball Post; names macro_pinball
-loc	15015	loc_15015	macro_pinball	configs/macro_pinball.loc	high	Pinball Post; names macro_pinball
-loc	15016	loc_15016	macro_pinball	configs/macro_pinball.loc	high	Pinball Post; names macro_pinball
-loc	15017	loc_15017	macro_pinball	configs/macro_pinball.loc	high	Pinball Post; names macro_pinball
-loc	15018	loc_15018	macro_pinball	configs/macro_pinball.loc	high	Pinball Post; names macro_pinball
-loc	15019	loc_15019	macro_pinball	configs/macro_pinball.loc	high	Pinball Post; names macro_pinball
-loc	15020	loc_15020	macro_pinball	configs/macro_pinball.loc	high	Pinball Post; names macro_pinball
-loc	15021	loc_15021	macro_pinball	configs/macro_pinball.loc	high	Pinball Post; names macro_pinball
-loc	15024	loc_15024	macro_pinball	configs/macro_pinball.loc	high	Pinball Post; names macro_pinball
-loc	15025	loc_15025	macro_pinball	configs/macro_pinball.loc	high	Pinball Post; names macro_pinball
-loc	15026	loc_15026	macro_pinball	configs/macro_pinball.loc	high	Pinball Post; names macro_pinball
-loc	15027	loc_15027	macro_pinball	configs/macro_pinball.loc	high	Pinball Post; names macro_pinball
-loc	15028	loc_15028	macro_pinball	configs/macro_pinball.loc	high	Pinball Post; names macro_pinball
-loc	15029	loc_15029	macro_pinball	configs/macro_pinball.loc	high	Pinball Post; names macro_pinball
-loc	15033	loc_15033	areas/area_karamja	configs/karamja.loc	medium	placed 45_49 Karamja
-loc	15034	loc_15034	areas/area_karamja	configs/karamja.loc	medium	placed 45_49 Karamja
-loc	15035	loc_15035	areas/area_karamja	configs/karamja.loc	medium	placed 45_49 Karamja
-loc	15036	loc_15036	areas/area_karamja	configs/karamja.loc	medium	placed 45_49 Karamja
-loc	15037	loc_15037	areas/area_karamja	configs/karamja.loc	medium	placed 45_49 Karamja
-loc	15038	loc_15038	areas/area_karamja	configs/karamja.loc	medium	placed 45_49 Karamja
-loc	15042	loc_15042	areas/area_port_sarim	configs/port_sarim.loc	medium	placed 47_50 Port Sarim
-loc	15054	loc_15054	areas/area_lumbridge	configs/lumbridge.loc	low	placed 49/50_49 Lumbridge; near priest
-loc	15055	loc_15055	areas/area_lumbridge	configs/lumbridge.loc	low	placed 49/50_49 Lumbridge; near priest
-loc	15058	loc_15058	areas/area_lumbridge	configs/lumbridge.loc	low	placed 49/50_49 Lumbridge; near priest
-loc	15060	loc_15060	quests/quest_priest	configs/priest.loc	medium	names priest records
-loc	15061	loc_15061	quests/quest_priest	configs/priest.loc	medium	names priest records
-loc	15062	loc_15062	skill_woodcutting	configs/woodcutting.loc	high	Teak Chop down
-loc	15067	loc_15067	skill_farming	configs/farming.loc	medium	names farming records; Miscellania
-loc	15071	loc_15071	skill_farming	configs/farming.loc	medium	names farming records; Miscellania
-loc	15074	loc_15074	skill_farming	configs/farming.loc	medium	names farming records; Miscellania
-loc	15079	loc_15079	areas/area_miscellania	configs/miscellania.loc	medium	names miscellania; placed 39_60
-loc	15084	loc_15084	skill_farming	configs/farming.loc	medium	names farming records; Miscellania
-loc	15085	loc_15085	quests/quest_royaltrouble	configs/royaltrouble.loc	medium	placed 39/40_160; near royaltrouble
-loc	15086	loc_15086	quests/quest_royaltrouble	configs/royaltrouble.loc	medium	placed 39/40_160; near royaltrouble
-loc	15087	loc_15087	quests/quest_royaltrouble	configs/royaltrouble.loc	medium	placed 39/40_160; near royaltrouble
-loc	15089	loc_15089	quests/quest_royaltrouble	configs/royaltrouble.loc	medium	placed 39/40_160; near royaltrouble
-loc	15090	loc_15090	quests/quest_royaltrouble	configs/royaltrouble.loc	medium	placed 39/40_160; near royaltrouble
-loc	15122	loc_15122	quests/quest_royaltrouble	configs/royaltrouble.loc	medium	placed 39/40_160; near royaltrouble
-loc	15123	loc_15123	quests/quest_royaltrouble	configs/royaltrouble.loc	medium	placed 39/40_160; near royaltrouble
-loc	15124	loc_15124	quests/quest_royaltrouble	configs/royaltrouble.loc	medium	placed 39/40_160; near royaltrouble
-loc	15125	loc_15125	quests/quest_royaltrouble	configs/royaltrouble.loc	medium	placed 39/40_160; near royaltrouble
-loc	15126	loc_15126	quests/quest_royaltrouble	configs/royaltrouble.loc	medium	placed 39/40_160; near royaltrouble
-loc	15129	loc_15129	quests/quest_royaltrouble	configs/royaltrouble.loc	medium	placed 39/40_160; near royaltrouble
-loc	15130	loc_15130	quests/quest_royaltrouble	configs/royaltrouble.loc	medium	placed 39/40_160; near royaltrouble
-loc	15131	loc_15131	quests/quest_royaltrouble	configs/royaltrouble.loc	medium	placed 39/40_160; near royaltrouble
-loc	15132	loc_15132	quests/quest_royaltrouble	configs/royaltrouble.loc	medium	placed 39/40_160; near royaltrouble
-loc	15133	loc_15133	quests/quest_royaltrouble	configs/royaltrouble.loc	medium	placed 39/40_160; near royaltrouble
-loc	15138	loc_15138	quests/quest_royaltrouble	configs/royaltrouble.loc	medium	placed 39/40_160; near royaltrouble
-loc	15146	loc_15146	quests/quest_royaltrouble	configs/royaltrouble.loc	medium	placed 39/40_160; near royaltrouble
-loc	15147	loc_15147	quests/quest_royaltrouble	configs/royaltrouble.loc	medium	placed 39/40_160; near royaltrouble
-loc	15148	loc_15148	quests/quest_royaltrouble	configs/royaltrouble.loc	medium	placed 39/40_160; near royaltrouble
-loc	15149	loc_15149	quests/quest_royaltrouble	configs/royaltrouble.loc	medium	placed 39/40_160; near royaltrouble
-loc	15150	loc_15150	quests/quest_royaltrouble	configs/royaltrouble.loc	medium	placed 39/40_160; near royaltrouble
-loc	15151	loc_15151	quests/quest_royaltrouble	configs/royaltrouble.loc	medium	placed 39/40_160; near royaltrouble
-loc	15152	loc_15152	quests/quest_royaltrouble	configs/royaltrouble.loc	medium	placed 39/40_160; near royaltrouble
-loc	15153	loc_15153	quests/quest_royaltrouble	configs/royaltrouble.loc	medium	placed 39/40_160; near royaltrouble
-loc	15154	loc_15154	quests/quest_royaltrouble	configs/royaltrouble.loc	medium	placed 39/40_160; near royaltrouble
-loc	15155	loc_15155	quests/quest_royaltrouble	configs/royaltrouble.loc	medium	placed 39/40_160; near royaltrouble
-loc	15157	loc_15157	quests/quest_royaltrouble	configs/royaltrouble.loc	medium	placed 39/40_160; near royaltrouble
-loc	15159	loc_15159	quests/quest_royaltrouble	configs/royaltrouble.loc	medium	placed 39/40_160; near royaltrouble
-loc	15160	loc_15160	quests/quest_royaltrouble	configs/royaltrouble.loc	medium	placed 39/40_160; near royaltrouble
-loc	15161	loc_15161	quests/quest_royaltrouble	configs/royaltrouble.loc	medium	placed 39/40_160; near royaltrouble
-loc	15162	loc_15162	quests/quest_royaltrouble	configs/royaltrouble.loc	medium	placed 39/40_160; near royaltrouble
-loc	15163	loc_15163	quests/quest_royaltrouble	configs/royaltrouble.loc	medium	placed 39/40_160; near royaltrouble
-loc	15164	loc_15164	quests/quest_royaltrouble	configs/royaltrouble.loc	medium	placed 39/40_160; near royaltrouble
-loc	15168	loc_15168	quests/quest_royaltrouble	configs/royaltrouble.loc	medium	placed 39/40_160; near royaltrouble
-loc	15169	loc_15169	quests/quest_royaltrouble	configs/royaltrouble.loc	medium	placed 39/40_160; near royaltrouble
-loc	15170	loc_15170	quests/quest_royaltrouble	configs/royaltrouble.loc	medium	placed 39/40_160; near royaltrouble
-loc	15171	loc_15171	quests/quest_royaltrouble	configs/royaltrouble.loc	medium	placed 39/40_160; near royaltrouble
-loc	15172	loc_15172	quests/quest_royaltrouble	configs/royaltrouble.loc	medium	placed 39/40_160; near royaltrouble
-loc	15173	loc_15173	quests/quest_royaltrouble	configs/royaltrouble.loc	medium	placed 39/40_160; near royaltrouble
-loc	15175	loc_15175	quests/quest_royaltrouble	configs/royaltrouble.loc	medium	placed 39/40_160; near royaltrouble
-loc	15177	loc_15177	quests/quest_royaltrouble	configs/royaltrouble.loc	medium	placed 39/40_160; near royaltrouble
-loc	15178	loc_15178	quests/quest_royaltrouble	configs/royaltrouble.loc	medium	placed 39/40_160; near royaltrouble
-loc	15179	loc_15179	quests/quest_royaltrouble	configs/royaltrouble.loc	medium	placed 39/40_160; near royaltrouble
-loc	15192	loc_15192	quests/quest_royaltrouble	configs/royaltrouble.loc	medium	placed 39/40_160; near royaltrouble
-loc	15193	loc_15193	quests/quest_royaltrouble	configs/royaltrouble.loc	medium	placed 39/40_160; near royaltrouble
-loc	15200	loc_15200	quests/quest_royaltrouble	configs/royaltrouble.loc	medium	placed 39/40_160; near royaltrouble
-loc	15203	loc_15203	quests/quest_royaltrouble	configs/royaltrouble.loc	medium	placed 39/40_160; near royaltrouble
-loc	15238	loc_15238	quests/quest_royaltrouble	configs/royaltrouble.loc	high	names royaltrouble records; placed
-loc	15239	loc_15239	quests/quest_royaltrouble	configs/royaltrouble.loc	high	names royaltrouble records; placed
-loc	15240	loc_15240	quests/quest_royaltrouble	configs/royaltrouble.loc	high	names royaltrouble records; placed
-loc	15241	loc_15241	quests/quest_royaltrouble	configs/royaltrouble.loc	high	names royaltrouble records; placed
-loc	15242	loc_15242	quests/quest_royaltrouble	configs/royaltrouble.loc	high	names royaltrouble records; placed
-loc	15246	loc_15246	skill_mining	configs/mining.loc	medium	Rocks Mine,Prospect
-loc	15247	loc_15247	skill_mining	configs/mining.loc	medium	Rocks Mine,Prospect
-loc	15248	loc_15248	skill_mining	configs/mining.loc	medium	Rocks Mine,Prospect
-loc	15252	loc_15252	quests/quest_royaltrouble	configs/royaltrouble.loc	high	names royaltrouble records; placed
-loc	15253	loc_15253	skill_mining	configs/mining.loc	medium	Rocks Mine,Prospect
-loc	15254	loc_15254	skill_mining	configs/mining.loc	medium	Rocks Mine,Prospect
-loc	15255	loc_15255	skill_mining	configs/mining.loc	medium	Rocks Mine,Prospect
-loc	15268	loc_15268	skill_construction	configs/construction.loc	high	POH build space/region 29_79
-loc	15410	loc_15410	skill_construction	configs/construction.loc	high	POH build space/region 29_79
-loc	15411	loc_15411	skill_construction	configs/construction.loc	high	POH build space/region 29_79
-loc	15412	loc_15412	skill_construction	configs/construction.loc	high	POH build space/region 29_79
-loc	15413	loc_15413	skill_construction	configs/construction.loc	high	POH build space/region 29_79
-loc	15414	loc_15414	skill_construction	configs/construction.loc	high	POH build space/region 29_79
-loc	15415	loc_15415	skill_construction	configs/construction.loc	high	POH build space/region 29_79
-loc	15416	loc_15416	skill_construction	configs/construction.loc	high	POH build space/region 29_79
-loc	15418	loc_15418	skill_construction	configs/construction.loc	high	POH build space/region 29_79
-loc	15419	loc_15419	skill_construction	configs/construction.loc	high	POH build space/region 29_79
-loc	15453	loc_15453	skill_construction	configs/construction.loc	high	POH build space/region 29_79
-loc	15454	loc_15454	skill_construction	configs/construction.loc	high	POH build space/region 29_79
-loc	15455	loc_15455	skill_construction	configs/construction.loc	high	POH build space/region 29_79
-loc	15456	loc_15456	skill_construction	configs/construction.loc	high	POH build space/region 29_79
-loc	15457	loc_15457	skill_construction	configs/construction.loc	high	POH build space/region 29_79
-loc	15458	loc_15458	skill_construction	configs/construction.loc	high	POH build space/region 29_79
-loc	15459	loc_15459	skill_construction	configs/construction.loc	high	POH build space/region 29_79
-loc	15460	loc_15460	skill_construction	configs/construction.loc	high	POH build space/region 29_79
-loc	15470	loc_15470	skill_construction	configs/construction.loc	low	POH/taxidermist anim; near construction
-loc	15474	loc_15474	skill_construction	configs/construction.loc	low	POH/taxidermist anim; near construction
-loc	15475	loc_15475	skill_construction	configs/construction.loc	low	POH/taxidermist anim; near construction
-loc	15476	loc_15476	skill_construction	configs/construction.loc	low	POH/taxidermist anim; near construction
-loc	15482	loc_15482	skill_construction	configs/construction.loc	low	POH/taxidermist anim; near construction
-loc	15483	loc_15483	areas/area_varrock	configs/varrock.loc	low	placed 51_54 east Varrock
-loc	15484	loc_15484	areas/area_varrock	configs/varrock.loc	medium	placed Varrock squares
-loc	15485	loc_15485	areas/area_varrock	configs/varrock.loc	medium	placed Varrock squares
-loc	15488	loc_15488	areas/area_varrock	configs/varrock.loc	medium	placed Varrock squares
-loc	15491	loc_15491	skill_mining	configs/mining.loc	medium	Rocks Mine,Prospect
-loc	15492	loc_15492	skill_mining	configs/mining.loc	medium	Rocks Mine,Prospect
-loc	15493	loc_15493	skill_mining	configs/mining.loc	medium	Rocks Mine,Prospect
-loc	15494	loc_15494	areas/area_misthalin_underground	configs/misthalin_underground.loc	low	placed 50_152 Misthalin underground
-loc	15495	loc_15495	areas/area_misthalin_underground	configs/misthalin_underground.loc	low	placed 50_152 Misthalin underground
-loc	15496	loc_15496	areas/area_misthalin_underground	configs/misthalin_underground.loc	low	placed 50_152 Misthalin underground
-loc	15497	loc_15497	areas/area_misthalin_underground	configs/misthalin_underground.loc	low	placed 50_152 Misthalin underground
-loc	15498	loc_15498	areas/area_misthalin_underground	configs/misthalin_underground.loc	low	placed 50_152 Misthalin underground
-loc	15499	loc_15499	areas/area_misthalin_underground	configs/misthalin_underground.loc	low	placed 50_152 Misthalin underground
-loc	15500	loc_15500	areas/area_misthalin_underground	configs/misthalin_underground.loc	low	placed 50_152 Misthalin underground
-loc	15501	loc_15501	areas/area_misthalin_underground	configs/misthalin_underground.loc	low	placed 50_152 Misthalin underground
-loc	15503	loc_15503	skill_mining	configs/mining.loc	medium	Rocks Mine,Prospect
-loc	15504	loc_15504	skill_mining	configs/mining.loc	medium	Rocks Mine,Prospect
-loc	15505	loc_15505	skill_mining	configs/mining.loc	medium	Rocks Mine,Prospect
-loc	15509	loc_15509	areas/area_varrock	configs/varrock.loc	medium	placed Varrock squares
-loc	15520	loc_15520	areas/area_white_wolf_mountain	configs/white_wolf_mountain.loc	medium	placed 44_54 White Wolf Mountain
-loc	15525	loc_15525	quests/quest_grimtales	configs/grimtales.loc	low	near grimtales ids; z=86 instance
-loc	15527	loc_15527	quests/quest_grimtales	configs/grimtales.loc	low	near grimtales ids; z=86 instance
-loc	15528	loc_15528	quests/quest_grimtales	configs/grimtales.loc	low	near grimtales ids; z=86 instance
-loc	15529	loc_15529	quests/quest_grimtales	configs/grimtales.loc	low	near grimtales ids; z=86 instance
-loc	15530	loc_15530	quests/quest_grimtales	configs/grimtales.loc	low	near grimtales ids; z=86 instance
-loc	15531	loc_15531	general	configs/scenery.loc	low	scenery in many areas
-loc	15532	loc_15532	general	configs/scenery.loc	low	scenery in many areas
-loc	15533	loc_15533	areas/area_varrock	configs/varrock.loc	low	placed 51_54 east Varrock
-loc	15534	loc_15534	areas/area_keldagrim	configs/keldagrim.loc	medium	placed 44_159 Keldagrim
-loc	15535	loc_15535	areas/area_varrock	configs/varrock.loc	medium	placed Varrock squares
-loc	15536	loc_15536	areas/area_varrock	configs/varrock.loc	medium	placed Varrock squares
-loc	15537	loc_15537	areas/area_varrock	configs/varrock.loc	medium	placed Varrock squares
-loc	15538	loc_15538	areas/area_varrock	configs/varrock.loc	medium	placed Varrock squares
-loc	15539	loc_15539	areas/area_varrock	configs/varrock.loc	medium	placed Varrock squares
-loc	15540	loc_15540	areas/area_varrock	configs/varrock.loc	medium	placed Varrock squares
-loc	15542	loc_15542	areas/area_varrock	configs/varrock.loc	medium	placed Varrock squares
-loc	15543	loc_15543	areas/area_varrock	configs/varrock.loc	medium	placed Varrock squares
-loc	15545	loc_15545	areas/area_varrock	configs/varrock.loc	medium	placed Varrock squares
-loc	15547	loc_15547	areas/area_varrock	configs/varrock.loc	medium	placed Varrock squares
-loc	15548	loc_15548	areas/area_varrock	configs/varrock.loc	medium	placed Varrock squares
-loc	15549	loc_15549	areas/area_varrock	configs/varrock.loc	medium	placed Varrock squares
-loc	15550	loc_15550	areas/area_varrock	configs/varrock.loc	medium	placed Varrock squares
-loc	15551	loc_15551	areas/area_varrock	configs/varrock.loc	medium	placed Varrock squares
-loc	15552	loc_15552	areas/area_varrock	configs/varrock.loc	medium	placed Varrock squares
-loc	15553	loc_15553	areas/area_varrock	configs/varrock.loc	medium	placed Varrock squares
-loc	15554	loc_15554	areas/area_varrock	configs/varrock.loc	medium	placed Varrock squares
-loc	15555	loc_15555	areas/area_varrock	configs/varrock.loc	medium	placed Varrock squares
-loc	15556	loc_15556	areas/area_varrock	configs/varrock.loc	medium	placed Varrock squares
-loc	15557	loc_15557	areas/area_varrock	configs/varrock.loc	medium	placed Varrock squares
-loc	15558	loc_15558	areas/area_varrock	configs/varrock.loc	medium	placed Varrock squares
-loc	15559	loc_15559	areas/area_varrock	configs/varrock.loc	medium	placed Varrock squares
-loc	15560	loc_15560	areas/area_varrock	configs/varrock.loc	medium	placed Varrock squares
-loc	15567	loc_15567	areas/area_falador	configs/falador.loc	medium	placed 46_52 Falador
-loc	15568	loc_15568	areas/area_falador	configs/falador.loc	medium	placed 46_52 Falador
-loc	15570	loc_15570	skill_mining	configs/mining.loc	medium	Rocks Mine,Prospect
+loc	14877	loc_14877	areas/area_lumbridge	lumbridge.loc	medium	placed 50_50 Lumbridge
+loc	14878	loc_14878	areas/area_lumbridge	lumbridge.loc	medium	placed 50_50 Lumbridge
+loc	14881	loc_14881	general	scenery.loc	low	scenery in several areas
+loc	14882	loc_14882	general	scenery.loc	low	scenery in several areas
+loc	14883	loc_14883	skill_mining	mining.loc	medium	Rocks Mine,Prospect
+loc	14884	loc_14884	skill_mining	mining.loc	medium	Rocks Mine,Prospect
+loc	14885	loc_14885	skill_mining	mining.loc	medium	Rocks Mine,Prospect
+loc	14886	loc_14886	skill_mining	mining.loc	medium	Rocks Mine,Prospect
+loc	14887	loc_14887	skill_mining	mining.loc	medium	Rocks Mine,Prospect
+loc	14888	loc_14888	skill_mining	mining.loc	medium	Rocks Mine,Prospect
+loc	14889	loc_14889	skill_mining	mining.loc	medium	Rocks Mine,Prospect
+loc	14890	loc_14890	skill_mining	mining.loc	medium	Rocks Mine,Prospect
+loc	14902	loc_14902	skill_mining	mining.loc	medium	Rocks Mine,Prospect
+loc	14903	loc_14903	skill_mining	mining.loc	medium	Rocks Mine,Prospect
+loc	14904	loc_14904	skill_mining	mining.loc	medium	Rocks Mine,Prospect
+loc	14905	loc_14905	skill_mining	mining.loc	medium	Rocks Mine,Prospect
+loc	14906	loc_14906	skill_mining	mining.loc	medium	Rocks Mine,Prospect
+loc	14907	loc_14907	skill_mining	mining.loc	medium	Rocks Mine,Prospect
+loc	14908	loc_14908	quests/quest_swansong	swansong.loc	low	names swansong records
+loc	14909	loc_14909	quests/quest_swansong	swansong.loc	low	names swansong records
+loc	14911	loc_14911	quests/quest_swansong	swansong.loc	low	names swansong records
+loc	14913	loc_14913	skill_mining	mining.loc	medium	Rocks Mine,Prospect
+loc	14914	loc_14914	skill_mining	mining.loc	medium	Rocks Mine,Prospect
+loc	14917	loc_14917	areas/area_piscatoris	piscatoris.loc	low	Sink at 36_57 Piscatoris colony
+loc	14921	loc_14921	skill_smithing	smithing.loc	medium	Small furnace Smelt
+loc	14923	loc_14923	areas/area_piscatoris	piscatoris.loc	medium	door/crates at 36_57 Piscatoris colony
+loc	14924	loc_14924	areas/area_piscatoris	piscatoris.loc	medium	door/crates at 36_57 Piscatoris colony
+loc	14925	loc_14925	quests/quest_swansong	swansong.loc	low	36_57 unnamed; near swansong ids
+loc	14926	loc_14926	quests/quest_swansong	swansong.loc	low	36_57 unnamed; near swansong ids
+loc	14927	loc_14927	quests/quest_swansong	swansong.loc	low	36_57 unnamed; near swansong ids
+loc	14928	loc_14928	quests/quest_swansong	swansong.loc	low	36_57 unnamed; near swansong ids
+loc	14929	loc_14929	quests/quest_swansong	swansong.loc	medium	quest wall/gate/cogs; names swansong
+loc	14931	loc_14931	quests/quest_swansong	swansong.loc	medium	quest wall/gate/cogs; names swansong
+loc	14933	loc_14933	quests/quest_swansong	swansong.loc	low	36_57 unnamed; near swansong ids
+loc	14934	loc_14934	quests/quest_swansong	swansong.loc	low	36_57 unnamed; near swansong ids
+loc	14935	loc_14935	quests/quest_swansong	swansong.loc	low	36_57 unnamed; near swansong ids
+loc	14936	loc_14936	quests/quest_swansong	swansong.loc	low	36_57 unnamed; near swansong ids
+loc	14937	loc_14937	quests/quest_swansong	swansong.loc	low	36_57 unnamed; near swansong ids
+loc	14938	loc_14938	skill_fishing	fishing.loc	high	Fishing spot Net
+loc	14939	loc_14939	quests/quest_swansong	swansong.loc	low	36_57 unnamed; near swansong ids
+loc	14940	loc_14940	quests/quest_swansong	swansong.loc	low	36_57 unnamed; near swansong ids
+loc	14941	loc_14941	quests/quest_swansong	swansong.loc	low	36_57 unnamed; near swansong ids
+loc	14942	loc_14942	quests/quest_swansong	swansong.loc	low	36_57 unnamed; near swansong ids
+loc	14943	loc_14943	quests/quest_swansong	swansong.loc	low	36_57 unnamed; near swansong ids
+loc	14944	loc_14944	quests/quest_swansong	swansong.loc	low	36_57 unnamed; near swansong ids
+loc	14945	loc_14945	quests/quest_swansong	swansong.loc	medium	quest wall/gate/cogs; names swansong
+loc	14946	loc_14946	quests/quest_swansong	swansong.loc	medium	quest wall/gate/cogs; names swansong
+loc	14947	loc_14947	quests/quest_swansong	swansong.loc	medium	quest wall/gate/cogs; names swansong
+loc	14948	loc_14948	quests/quest_swansong	swansong.loc	medium	quest wall/gate/cogs; names swansong
+loc	14949	loc_14949	quests/quest_swansong	swansong.loc	medium	quest wall/gate/cogs; names swansong
+loc	14950	loc_14950	quests/quest_swansong	swansong.loc	medium	quest wall/gate/cogs; names swansong
+loc	14951	loc_14951	quests/quest_swansong	swansong.loc	medium	quest wall/gate/cogs; names swansong
+loc	14952	loc_14952	quests/quest_swansong	swansong.loc	medium	quest wall/gate/cogs; names swansong
+loc	14954	loc_14954	quests/quest_swansong	swansong.loc	medium	quest wall/gate/cogs; names swansong
+loc	14955	loc_14955	quests/quest_swansong	swansong.loc	medium	quest wall/gate/cogs; names swansong
+loc	14962	loc_14962	areas/area_piscatoris	piscatoris.loc	medium	door/crates at 36_57 Piscatoris colony
+loc	14963	loc_14963	areas/area_piscatoris	piscatoris.loc	medium	door/crates at 36_57 Piscatoris colony
+loc	14964	loc_14964	areas/area_piscatoris	piscatoris.loc	medium	door/crates at 36_57 Piscatoris colony
+loc	14965	loc_14965	areas/area_piscatoris	piscatoris.loc	medium	door/crates at 36_57 Piscatoris colony
+loc	14974	loc_14974	areas/area_ape_atoll	ape_atoll.loc	low	placed 43_143 Ape Atoll only
+loc	14977	loc_14977	macro_evil_twin	macro_evil_twin.loc	low	near macro_evil_twin ids; z=80 instance
+loc	14979	loc_14979	macro_evil_twin	macro_evil_twin.loc	low	near macro_evil_twin ids; z=80 instance
+loc	14980	loc_14980	macro_evil_twin	macro_evil_twin.loc	low	near macro_evil_twin ids; z=80 instance
+loc	14981	loc_14981	macro_evil_twin	macro_evil_twin.loc	low	near macro_evil_twin ids; z=80 instance
+loc	14982	loc_14982	macro_evil_twin	macro_evil_twin.loc	low	near macro_evil_twin ids; z=80 instance
+loc	14984	loc_14984	macro_evil_twin	macro_evil_twin.loc	low	near macro_evil_twin ids; z=80 instance
+loc	14988	loc_14988	macro_evil_twin	macro_evil_twin.loc	low	near macro_evil_twin ids; z=80 instance
+loc	14989	loc_14989	macro_evil_twin	macro_evil_twin.loc	low	near macro_evil_twin ids; z=80 instance
+loc	14996	loc_14996	macro_evil_twin	macro_evil_twin.loc	low	near macro_evil_twin ids; z=80 instance
+loc	14997	loc_14997	macro_evil_twin	macro_evil_twin.loc	low	near macro_evil_twin ids; z=80 instance
+loc	15000	loc_15000	macro_pinball	macro_pinball.loc	high	Pinball Post; names macro_pinball
+loc	15001	loc_15001	macro_pinball	macro_pinball.loc	high	Pinball Post; names macro_pinball
+loc	15002	loc_15002	macro_pinball	macro_pinball.loc	high	Pinball Post; names macro_pinball
+loc	15003	loc_15003	macro_pinball	macro_pinball.loc	high	Pinball Post; names macro_pinball
+loc	15004	loc_15004	macro_pinball	macro_pinball.loc	high	Pinball Post; names macro_pinball
+loc	15005	loc_15005	macro_pinball	macro_pinball.loc	high	Pinball Post; names macro_pinball
+loc	15006	loc_15006	macro_pinball	macro_pinball.loc	high	Pinball Post; names macro_pinball
+loc	15007	loc_15007	macro_pinball	macro_pinball.loc	high	Pinball Post; names macro_pinball
+loc	15008	loc_15008	macro_pinball	macro_pinball.loc	high	Pinball Post; names macro_pinball
+loc	15009	loc_15009	macro_pinball	macro_pinball.loc	high	Pinball Post; names macro_pinball
+loc	15013	loc_15013	macro_pinball	macro_pinball.loc	high	Pinball Post; names macro_pinball
+loc	15014	loc_15014	macro_pinball	macro_pinball.loc	high	Pinball Post; names macro_pinball
+loc	15015	loc_15015	macro_pinball	macro_pinball.loc	high	Pinball Post; names macro_pinball
+loc	15016	loc_15016	macro_pinball	macro_pinball.loc	high	Pinball Post; names macro_pinball
+loc	15017	loc_15017	macro_pinball	macro_pinball.loc	high	Pinball Post; names macro_pinball
+loc	15018	loc_15018	macro_pinball	macro_pinball.loc	high	Pinball Post; names macro_pinball
+loc	15019	loc_15019	macro_pinball	macro_pinball.loc	high	Pinball Post; names macro_pinball
+loc	15020	loc_15020	macro_pinball	macro_pinball.loc	high	Pinball Post; names macro_pinball
+loc	15021	loc_15021	macro_pinball	macro_pinball.loc	high	Pinball Post; names macro_pinball
+loc	15024	loc_15024	macro_pinball	macro_pinball.loc	high	Pinball Post; names macro_pinball
+loc	15025	loc_15025	macro_pinball	macro_pinball.loc	high	Pinball Post; names macro_pinball
+loc	15026	loc_15026	macro_pinball	macro_pinball.loc	high	Pinball Post; names macro_pinball
+loc	15027	loc_15027	macro_pinball	macro_pinball.loc	high	Pinball Post; names macro_pinball
+loc	15028	loc_15028	macro_pinball	macro_pinball.loc	high	Pinball Post; names macro_pinball
+loc	15029	loc_15029	macro_pinball	macro_pinball.loc	high	Pinball Post; names macro_pinball
+loc	15033	loc_15033	areas/area_karamja	karamja.loc	medium	placed 45_49 Karamja
+loc	15034	loc_15034	areas/area_karamja	karamja.loc	medium	placed 45_49 Karamja
+loc	15035	loc_15035	areas/area_karamja	karamja.loc	medium	placed 45_49 Karamja
+loc	15036	loc_15036	areas/area_karamja	karamja.loc	medium	placed 45_49 Karamja
+loc	15037	loc_15037	areas/area_karamja	karamja.loc	medium	placed 45_49 Karamja
+loc	15038	loc_15038	areas/area_karamja	karamja.loc	medium	placed 45_49 Karamja
+loc	15042	loc_15042	areas/area_port_sarim	port_sarim.loc	medium	placed 47_50 Port Sarim
+loc	15054	loc_15054	areas/area_lumbridge	lumbridge.loc	low	placed 49/50_49 Lumbridge; near priest
+loc	15055	loc_15055	areas/area_lumbridge	lumbridge.loc	low	placed 49/50_49 Lumbridge; near priest
+loc	15058	loc_15058	areas/area_lumbridge	lumbridge.loc	low	placed 49/50_49 Lumbridge; near priest
+loc	15060	loc_15060	quests/quest_priest	priest.loc	medium	names priest records
+loc	15061	loc_15061	quests/quest_priest	priest.loc	medium	names priest records
+loc	15062	loc_15062	skill_woodcutting	woodcutting.loc	high	Teak Chop down
+loc	15067	loc_15067	skill_farming	farming.loc	medium	names farming records; Miscellania
+loc	15071	loc_15071	skill_farming	farming.loc	medium	names farming records; Miscellania
+loc	15074	loc_15074	skill_farming	farming.loc	medium	names farming records; Miscellania
+loc	15079	loc_15079	areas/area_miscellania	miscellania.loc	medium	names miscellania; placed 39_60
+loc	15084	loc_15084	skill_farming	farming.loc	medium	names farming records; Miscellania
+loc	15085	loc_15085	quests/quest_royaltrouble	royaltrouble.loc	medium	placed 39/40_160; near royaltrouble
+loc	15086	loc_15086	quests/quest_royaltrouble	royaltrouble.loc	medium	placed 39/40_160; near royaltrouble
+loc	15087	loc_15087	quests/quest_royaltrouble	royaltrouble.loc	medium	placed 39/40_160; near royaltrouble
+loc	15089	loc_15089	quests/quest_royaltrouble	royaltrouble.loc	medium	placed 39/40_160; near royaltrouble
+loc	15090	loc_15090	quests/quest_royaltrouble	royaltrouble.loc	medium	placed 39/40_160; near royaltrouble
+loc	15122	loc_15122	quests/quest_royaltrouble	royaltrouble.loc	medium	placed 39/40_160; near royaltrouble
+loc	15123	loc_15123	quests/quest_royaltrouble	royaltrouble.loc	medium	placed 39/40_160; near royaltrouble
+loc	15124	loc_15124	quests/quest_royaltrouble	royaltrouble.loc	medium	placed 39/40_160; near royaltrouble
+loc	15125	loc_15125	quests/quest_royaltrouble	royaltrouble.loc	medium	placed 39/40_160; near royaltrouble
+loc	15126	loc_15126	quests/quest_royaltrouble	royaltrouble.loc	medium	placed 39/40_160; near royaltrouble
+loc	15129	loc_15129	quests/quest_royaltrouble	royaltrouble.loc	medium	placed 39/40_160; near royaltrouble
+loc	15130	loc_15130	quests/quest_royaltrouble	royaltrouble.loc	medium	placed 39/40_160; near royaltrouble
+loc	15131	loc_15131	quests/quest_royaltrouble	royaltrouble.loc	medium	placed 39/40_160; near royaltrouble
+loc	15132	loc_15132	quests/quest_royaltrouble	royaltrouble.loc	medium	placed 39/40_160; near royaltrouble
+loc	15133	loc_15133	quests/quest_royaltrouble	royaltrouble.loc	medium	placed 39/40_160; near royaltrouble
+loc	15138	loc_15138	quests/quest_royaltrouble	royaltrouble.loc	medium	placed 39/40_160; near royaltrouble
+loc	15146	loc_15146	quests/quest_royaltrouble	royaltrouble.loc	medium	placed 39/40_160; near royaltrouble
+loc	15147	loc_15147	quests/quest_royaltrouble	royaltrouble.loc	medium	placed 39/40_160; near royaltrouble
+loc	15148	loc_15148	quests/quest_royaltrouble	royaltrouble.loc	medium	placed 39/40_160; near royaltrouble
+loc	15149	loc_15149	quests/quest_royaltrouble	royaltrouble.loc	medium	placed 39/40_160; near royaltrouble
+loc	15150	loc_15150	quests/quest_royaltrouble	royaltrouble.loc	medium	placed 39/40_160; near royaltrouble
+loc	15151	loc_15151	quests/quest_royaltrouble	royaltrouble.loc	medium	placed 39/40_160; near royaltrouble
+loc	15152	loc_15152	quests/quest_royaltrouble	royaltrouble.loc	medium	placed 39/40_160; near royaltrouble
+loc	15153	loc_15153	quests/quest_royaltrouble	royaltrouble.loc	medium	placed 39/40_160; near royaltrouble
+loc	15154	loc_15154	quests/quest_royaltrouble	royaltrouble.loc	medium	placed 39/40_160; near royaltrouble
+loc	15155	loc_15155	quests/quest_royaltrouble	royaltrouble.loc	medium	placed 39/40_160; near royaltrouble
+loc	15157	loc_15157	quests/quest_royaltrouble	royaltrouble.loc	medium	placed 39/40_160; near royaltrouble
+loc	15159	loc_15159	quests/quest_royaltrouble	royaltrouble.loc	medium	placed 39/40_160; near royaltrouble
+loc	15160	loc_15160	quests/quest_royaltrouble	royaltrouble.loc	medium	placed 39/40_160; near royaltrouble
+loc	15161	loc_15161	quests/quest_royaltrouble	royaltrouble.loc	medium	placed 39/40_160; near royaltrouble
+loc	15162	loc_15162	quests/quest_royaltrouble	royaltrouble.loc	medium	placed 39/40_160; near royaltrouble
+loc	15163	loc_15163	quests/quest_royaltrouble	royaltrouble.loc	medium	placed 39/40_160; near royaltrouble
+loc	15164	loc_15164	quests/quest_royaltrouble	royaltrouble.loc	medium	placed 39/40_160; near royaltrouble
+loc	15168	loc_15168	quests/quest_royaltrouble	royaltrouble.loc	medium	placed 39/40_160; near royaltrouble
+loc	15169	loc_15169	quests/quest_royaltrouble	royaltrouble.loc	medium	placed 39/40_160; near royaltrouble
+loc	15170	loc_15170	quests/quest_royaltrouble	royaltrouble.loc	medium	placed 39/40_160; near royaltrouble
+loc	15171	loc_15171	quests/quest_royaltrouble	royaltrouble.loc	medium	placed 39/40_160; near royaltrouble
+loc	15172	loc_15172	quests/quest_royaltrouble	royaltrouble.loc	medium	placed 39/40_160; near royaltrouble
+loc	15173	loc_15173	quests/quest_royaltrouble	royaltrouble.loc	medium	placed 39/40_160; near royaltrouble
+loc	15175	loc_15175	quests/quest_royaltrouble	royaltrouble.loc	medium	placed 39/40_160; near royaltrouble
+loc	15177	loc_15177	quests/quest_royaltrouble	royaltrouble.loc	medium	placed 39/40_160; near royaltrouble
+loc	15178	loc_15178	quests/quest_royaltrouble	royaltrouble.loc	medium	placed 39/40_160; near royaltrouble
+loc	15179	loc_15179	quests/quest_royaltrouble	royaltrouble.loc	medium	placed 39/40_160; near royaltrouble
+loc	15192	loc_15192	quests/quest_royaltrouble	royaltrouble.loc	medium	placed 39/40_160; near royaltrouble
+loc	15193	loc_15193	quests/quest_royaltrouble	royaltrouble.loc	medium	placed 39/40_160; near royaltrouble
+loc	15200	loc_15200	quests/quest_royaltrouble	royaltrouble.loc	medium	placed 39/40_160; near royaltrouble
+loc	15203	loc_15203	quests/quest_royaltrouble	royaltrouble.loc	medium	placed 39/40_160; near royaltrouble
+loc	15238	loc_15238	quests/quest_royaltrouble	royaltrouble.loc	high	names royaltrouble records; placed
+loc	15239	loc_15239	quests/quest_royaltrouble	royaltrouble.loc	high	names royaltrouble records; placed
+loc	15240	loc_15240	quests/quest_royaltrouble	royaltrouble.loc	high	names royaltrouble records; placed
+loc	15241	loc_15241	quests/quest_royaltrouble	royaltrouble.loc	high	names royaltrouble records; placed
+loc	15242	loc_15242	quests/quest_royaltrouble	royaltrouble.loc	high	names royaltrouble records; placed
+loc	15246	loc_15246	skill_mining	mining.loc	medium	Rocks Mine,Prospect
+loc	15247	loc_15247	skill_mining	mining.loc	medium	Rocks Mine,Prospect
+loc	15248	loc_15248	skill_mining	mining.loc	medium	Rocks Mine,Prospect
+loc	15252	loc_15252	quests/quest_royaltrouble	royaltrouble.loc	high	names royaltrouble records; placed
+loc	15253	loc_15253	skill_mining	mining.loc	medium	Rocks Mine,Prospect
+loc	15254	loc_15254	skill_mining	mining.loc	medium	Rocks Mine,Prospect
+loc	15255	loc_15255	skill_mining	mining.loc	medium	Rocks Mine,Prospect
+loc	15268	loc_15268	skill_construction	construction.loc	high	POH build space/region 29_79
+loc	15410	loc_15410	skill_construction	construction.loc	high	POH build space/region 29_79
+loc	15411	loc_15411	skill_construction	construction.loc	high	POH build space/region 29_79
+loc	15412	loc_15412	skill_construction	construction.loc	high	POH build space/region 29_79
+loc	15413	loc_15413	skill_construction	construction.loc	high	POH build space/region 29_79
+loc	15414	loc_15414	skill_construction	construction.loc	high	POH build space/region 29_79
+loc	15415	loc_15415	skill_construction	construction.loc	high	POH build space/region 29_79
+loc	15416	loc_15416	skill_construction	construction.loc	high	POH build space/region 29_79
+loc	15418	loc_15418	skill_construction	construction.loc	high	POH build space/region 29_79
+loc	15419	loc_15419	skill_construction	construction.loc	high	POH build space/region 29_79
+loc	15453	loc_15453	skill_construction	construction.loc	high	POH build space/region 29_79
+loc	15454	loc_15454	skill_construction	construction.loc	high	POH build space/region 29_79
+loc	15455	loc_15455	skill_construction	construction.loc	high	POH build space/region 29_79
+loc	15456	loc_15456	skill_construction	construction.loc	high	POH build space/region 29_79
+loc	15457	loc_15457	skill_construction	construction.loc	high	POH build space/region 29_79
+loc	15458	loc_15458	skill_construction	construction.loc	high	POH build space/region 29_79
+loc	15459	loc_15459	skill_construction	construction.loc	high	POH build space/region 29_79
+loc	15460	loc_15460	skill_construction	construction.loc	high	POH build space/region 29_79
+loc	15470	loc_15470	skill_construction	construction.loc	low	POH/taxidermist anim; near construction
+loc	15474	loc_15474	skill_construction	construction.loc	low	POH/taxidermist anim; near construction
+loc	15475	loc_15475	skill_construction	construction.loc	low	POH/taxidermist anim; near construction
+loc	15476	loc_15476	skill_construction	construction.loc	low	POH/taxidermist anim; near construction
+loc	15482	loc_15482	skill_construction	construction.loc	low	POH/taxidermist anim; near construction
+loc	15483	loc_15483	areas/area_varrock	varrock.loc	low	placed 51_54 east Varrock
+loc	15484	loc_15484	areas/area_varrock	varrock.loc	medium	placed Varrock squares
+loc	15485	loc_15485	areas/area_varrock	varrock.loc	medium	placed Varrock squares
+loc	15488	loc_15488	areas/area_varrock	varrock.loc	medium	placed Varrock squares
+loc	15491	loc_15491	skill_mining	mining.loc	medium	Rocks Mine,Prospect
+loc	15492	loc_15492	skill_mining	mining.loc	medium	Rocks Mine,Prospect
+loc	15493	loc_15493	skill_mining	mining.loc	medium	Rocks Mine,Prospect
+loc	15494	loc_15494	areas/area_misthalin_underground	misthalin_underground.loc	low	placed 50_152 Misthalin underground
+loc	15495	loc_15495	areas/area_misthalin_underground	misthalin_underground.loc	low	placed 50_152 Misthalin underground
+loc	15496	loc_15496	areas/area_misthalin_underground	misthalin_underground.loc	low	placed 50_152 Misthalin underground
+loc	15497	loc_15497	areas/area_misthalin_underground	misthalin_underground.loc	low	placed 50_152 Misthalin underground
+loc	15498	loc_15498	areas/area_misthalin_underground	misthalin_underground.loc	low	placed 50_152 Misthalin underground
+loc	15499	loc_15499	areas/area_misthalin_underground	misthalin_underground.loc	low	placed 50_152 Misthalin underground
+loc	15500	loc_15500	areas/area_misthalin_underground	misthalin_underground.loc	low	placed 50_152 Misthalin underground
+loc	15501	loc_15501	areas/area_misthalin_underground	misthalin_underground.loc	low	placed 50_152 Misthalin underground
+loc	15503	loc_15503	skill_mining	mining.loc	medium	Rocks Mine,Prospect
+loc	15504	loc_15504	skill_mining	mining.loc	medium	Rocks Mine,Prospect
+loc	15505	loc_15505	skill_mining	mining.loc	medium	Rocks Mine,Prospect
+loc	15509	loc_15509	areas/area_varrock	varrock.loc	medium	placed Varrock squares
+loc	15520	loc_15520	areas/area_white_wolf_mountain	white_wolf_mountain.loc	medium	placed 44_54 White Wolf Mountain
+loc	15525	loc_15525	quests/quest_grimtales	grimtales.loc	low	near grimtales ids; z=86 instance
+loc	15527	loc_15527	quests/quest_grimtales	grimtales.loc	low	near grimtales ids; z=86 instance
+loc	15528	loc_15528	quests/quest_grimtales	grimtales.loc	low	near grimtales ids; z=86 instance
+loc	15529	loc_15529	quests/quest_grimtales	grimtales.loc	low	near grimtales ids; z=86 instance
+loc	15530	loc_15530	quests/quest_grimtales	grimtales.loc	low	near grimtales ids; z=86 instance
+loc	15531	loc_15531	general	scenery.loc	low	scenery in many areas
+loc	15532	loc_15532	general	scenery.loc	low	scenery in many areas
+loc	15533	loc_15533	areas/area_varrock	varrock.loc	low	placed 51_54 east Varrock
+loc	15534	loc_15534	areas/area_keldagrim	keldagrim.loc	medium	placed 44_159 Keldagrim
+loc	15535	loc_15535	areas/area_varrock	varrock.loc	medium	placed Varrock squares
+loc	15536	loc_15536	areas/area_varrock	varrock.loc	medium	placed Varrock squares
+loc	15537	loc_15537	areas/area_varrock	varrock.loc	medium	placed Varrock squares
+loc	15538	loc_15538	areas/area_varrock	varrock.loc	medium	placed Varrock squares
+loc	15539	loc_15539	areas/area_varrock	varrock.loc	medium	placed Varrock squares
+loc	15540	loc_15540	areas/area_varrock	varrock.loc	medium	placed Varrock squares
+loc	15542	loc_15542	areas/area_varrock	varrock.loc	medium	placed Varrock squares
+loc	15543	loc_15543	areas/area_varrock	varrock.loc	medium	placed Varrock squares
+loc	15545	loc_15545	areas/area_varrock	varrock.loc	medium	placed Varrock squares
+loc	15547	loc_15547	areas/area_varrock	varrock.loc	medium	placed Varrock squares
+loc	15548	loc_15548	areas/area_varrock	varrock.loc	medium	placed Varrock squares
+loc	15549	loc_15549	areas/area_varrock	varrock.loc	medium	placed Varrock squares
+loc	15550	loc_15550	areas/area_varrock	varrock.loc	medium	placed Varrock squares
+loc	15551	loc_15551	areas/area_varrock	varrock.loc	medium	placed Varrock squares
+loc	15552	loc_15552	areas/area_varrock	varrock.loc	medium	placed Varrock squares
+loc	15553	loc_15553	areas/area_varrock	varrock.loc	medium	placed Varrock squares
+loc	15554	loc_15554	areas/area_varrock	varrock.loc	medium	placed Varrock squares
+loc	15555	loc_15555	areas/area_varrock	varrock.loc	medium	placed Varrock squares
+loc	15556	loc_15556	areas/area_varrock	varrock.loc	medium	placed Varrock squares
+loc	15557	loc_15557	areas/area_varrock	varrock.loc	medium	placed Varrock squares
+loc	15558	loc_15558	areas/area_varrock	varrock.loc	medium	placed Varrock squares
+loc	15559	loc_15559	areas/area_varrock	varrock.loc	medium	placed Varrock squares
+loc	15560	loc_15560	areas/area_varrock	varrock.loc	medium	placed Varrock squares
+loc	15567	loc_15567	areas/area_falador	falador.loc	medium	placed 46_52 Falador
+loc	15568	loc_15568	areas/area_falador	falador.loc	medium	placed 46_52 Falador
+loc	15570	loc_15570	skill_mining	mining.loc	medium	Rocks Mine,Prospect

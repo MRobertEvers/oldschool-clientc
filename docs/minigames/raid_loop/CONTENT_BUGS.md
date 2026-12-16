@@ -1,7 +1,7 @@
 # Content bugs the raid loop found, and the commits that fixed them
 
 > **Layout note (2026-12-15).** Parts of this page predate the current content layout: every
-> record is now authored whole in one home under `server/scripts/<rev>/<area or feature>/configs/`,
+> record is now authored whole in one home under `scripts/<area or feature>/<rev>/`,
 > named by `pack/<world>/<type>.packsources` (docs/PACK_REVCONFIG.md, "The content layout as it is").
 > Where it names a `configs/<rev>/all.<type>` export, a `*.generated.<type>` layer or a tracked
 > `_unpack`, read the record in its home; a server-only param is a `server_param=` line.
@@ -20,7 +20,7 @@ is removed only by the commit that fixes it, named here in its place.
   boss uid set) but the player ends on 6452,162 or 6454,161 and `walk_to` 6437,160 stalls
   at the barrier: the arena cannot be reached (runs rre_toacox1, rre_toacox3, rre_toacox4).
   Het's map-placed barrier crosses correctly (rre_het1: 6442,159, started=1). Source to
-  settle it: Near Reality's `TOARaidArea.walkBarrier`. Files: `minigame_toa/scripts/toa_barrier.rs2`,
+  settle it: Near Reality's `TOARaidArea.walkBarrier`. Files: `minigame_toa/osrs243/toa_barrier.rs2`,
   `~toa_add_barrier`. Found by the raid_room_entry_verbs fixer.
 - ToA, Wardens P1: `::toa 10` lands STARTED. The entry tile (31,56) is 10 tiles from the
   fight tile (32,46), inside `^toa_room_arena_radius` 12, so the proximity watchdog
@@ -81,7 +81,7 @@ The spec pass's 65 ToB rows. Seam pass 2 (`matthew-mbp-m4-raid-b1-seam2`) fixed 
 them; each fixed row is replaced here by the commit that fixed it and what the server
 measures now (run directories under `build/quest_gate/`, named in SEAM_LEDGER.md). What
 is still open is listed in full under "Still open". Paths: `minigame_tob/` is
-`OSRS-Content/osrs-content/server/scripts/osrs243/minigames/minigame_tob/`; tables are
+`OSRS-Content/osrs-content/scripts/minigames/minigame_tob/osrs243/`; tables are
 `docs/minigames/theater_of_blood/encounters/<room>.tsv`.
 
 ### Fixed by seam2
@@ -277,7 +277,7 @@ Found and left open:
 
 Fixed in OSRS-Content d2134f89f5 (seam5): the rows above marked so. Found and left open:
 
-- Tree-wide, eating: an eat held every queued npc hit (food.rs2 `eat_food`/`eat_anglerfish` `p_delay(^eat_delay)`, `p_delay` in seven other consumption files and `p_delay(1)` in the potion files; a Sotetseg melee due +1 landed +3/+4, a young dark wizard's spell the same; LostCity consume.rs2:101-110 never `p_delay`s). FIXED in OSRS-Content 7936c59bf9 (seam6 eat_delay_port, landed 2026-10-03 on the owner's decision): the three consume clocks in player/scripts/consumption/consume_shared.rs2 (varps 7218-7220), no `p_delay` and no `p_stopaction` in any consume script. Sotetseg melee +1 x8 with an eat on the swing tick (landeat_sote_eat), wizard eaten +1 as plain (landeat_eat), conformance seam.eat_does_not_hold_queued_hit and seam.eat_delay_clocks. The ToA supply drinks are not covered (row in "From seam6").
+- Tree-wide, eating: an eat held every queued npc hit (food.rs2 `eat_food`/`eat_anglerfish` `p_delay(^eat_delay)`, `p_delay` in seven other consumption files and `p_delay(1)` in the potion files; a Sotetseg melee due +1 landed +3/+4, a young dark wizard's spell the same; LostCity consume.rs2:101-110 never `p_delay`s). FIXED in OSRS-Content 7936c59bf9 (seam6 eat_delay_port, landed 2026-10-03 on the owner's decision): the three consume clocks in player/osrs243/consumption/consume_shared.rs2 (varps 7218-7220), no `p_delay` and no `p_stopaction` in any consume script. Sotetseg melee +1 x8 with an eat on the swing tick (landeat_sote_eat), wizard eaten +1 as plain (landeat_eat), conformance seam.eat_does_not_hold_queued_hit and seam.eat_delay_clocks. The ToA supply drinks are not covered (row in "From seam6").
 - ToB, Maiden: `~tob_spawn_boss` (tob_raid.rs2) still adds the Normal `tob_maiden_100` in every mode, and its comment is stale; `~tob_maiden_mode_form` is idempotent, so spawning the mode record there would make it a no-op.
 - ToB, Maiden: `::tobboss` knew only the 100 % bodies and `::tobcrab*` / `tob_dbg_slugs` only the Normal records. FIXED in OSRS-Content 2cddff56d5 (seam6): every Maiden body, crab and slug in every mode (s6m_after2: record=entry at 100/70/30).
 - ToB, Maiden freeze curve: Ice Rush and Ice Blitz go through `~pvm_default_spell` -> `~pvm_spell_hit_roll` (player_magic.rs2:642), not the Matomenos curve, while the wiki says binding and grasping scale too; the curve reads equipment magic attack only (`~equip_get_bonuses`) where Jagex's line counts Void and prayers.
@@ -303,13 +303,13 @@ Fixed in OSRS-Content d2134f89f5 (seam5): the rows above marked so. Found and le
 
 Fixed in OSRS-Content 2cddff56d5 (seam6): the rows above marked so. Found and left open:
 
-- Tree-wide, eating: the eat-delay port (LostCity consume.rs2:96-110 as three clocks in a new player/scripts/consumption/consume_shared.rs2, varps 7218-7220; no `p_delay` and no `p_stopaction` in food.rs2, td_consumables.rs2, nightmarezone_potion.rs2 and 32 consumption files; an eat adds 3 to a running weapon delay per wiki Food/Fast foods). The seam6 closer held it back because the suite moved troll and regicide green -> RED. FIXED in OSRS-Content 7936c59bf9 (landed 2026-10-03 on the owner's decision, with the C selftest's full-health bite waiting 3 ticks): conformance 267/267, C selftest 11 (baseline), ::tobrun OK 56; suite 116 green + deserttreasure RED (baseline) + troll and regicide RED, accepted (row under "Quest loop impact of the eat-delay port").
-- ToA, supplies: minigame_toa/scripts/toa_supplies.rs2 (the supply consumes, :43 to :258) `p_delay(1)` after every drink, so they hold queued hits too; the eat-delay port did not cover them.
+- Tree-wide, eating: the eat-delay port (LostCity consume.rs2:96-110 as three clocks in a new player/osrs243/consumption/consume_shared.rs2, varps 7218-7220; no `p_delay` and no `p_stopaction` in food.rs2, td_consumables.rs2, nightmarezone_potion.rs2 and 32 consumption files; an eat adds 3 to a running weapon delay per wiki Food/Fast foods). The seam6 closer held it back because the suite moved troll and regicide green -> RED. FIXED in OSRS-Content 7936c59bf9 (landed 2026-10-03 on the owner's decision, with the C selftest's full-health bite waiting 3 ticks): conformance 267/267, C selftest 11 (baseline), ::tobrun OK 56; suite 116 green + deserttreasure RED (baseline) + troll and regicide RED, accepted (row under "Quest loop impact of the eat-delay port").
+- ToA, supplies: minigame_toa/osrs243/toa_supplies.rs2 (the supply consumes, :43 to :258) `p_delay(1)` after every drink, so they hold queued hits too; the eat-delay port did not cover them.
 - Tree-wide, eating: OSRS fast-food data the port leaves unported. The other combo foods (gnome battas, crunchies and bowls; crystal and corrupted paddlefish outside the Gauntlet; smelly kebab), the members' pie halves at 1 tick (wiki Template:Fast_foods_table says 1,1 for wild, summer and dragonfruit pies; LostCity's rule gives 1,2) and giant crab meat's 2-tick bites. Not on any raid path.
 - ToB, Nylocas: spec rows the table lacks, for the next spec pass. `nylocas.prayer_reduction`: a wave nylocas hit under the matching protection prayer is 0 (D; wiki Protection_prayers + Protect_from_Melee; measured 0 of 52, s6np_waves_after6). `nylocas.vasilias_prayed_max`: Normal ranged/magic 1-17 under the matching prayer, melee 0 (D; wiki_Theatre_of_Blood_Strategies.wikitext:752).
 - ToB, Nylocas: `^tob_vasilias_prayed_max` = 17 is applied in Entry (off-prayer 24) and Hard (off-prayer 105); only the Normal figure is sourced. Disclose as grade E rows `nylocas.vasilias_prayed_max_entry` / `_hard`.
 - ToB, Nylocas: every nylocas and Vasilias hit is `add(1, random(max))` with no accuracy roll, so an off-prayer hit is never 0. No source in the tree states their accuracy.
-- ToB, Nylocas: `combat_damage_player` (skill_combat/scripts/npc_combat_magic.rs2:261) applies `~gear_reduce_damage` with `^magic_style` for every caller, so a nylocas melee or ranged hit is reduced by the magic defence bonus.
+- ToB, Nylocas: `combat_damage_player` (skill_combat/osrs243/npc_combat_magic.rs2:261) applies `~gear_reduce_damage` with `^magic_style` for every caller, so a nylocas melee or ranged hit is reduced by the magic defence bonus.
 - ToB, Nylocas: the prayer is read on the swing tick (as Vasilias and the tree's playerhit_n_* do); no source states the tick for wave nylocas specifically.
 - ToB, Verzik: `~tob_verzik_p2_purple_due`'s first Athanatos cast is a 25 % roll per attack with no ceiling; with the changed P2 pool one run cast first at 18 against spec `p2_purple_first` 0-12 (s6copy_verzik).
 - ToB, Verzik: tob.constant's comments at :2380-2384 and :3080-3087 still describe the shared P1 + 2 x P2 peel; the figures are right.
@@ -342,7 +342,7 @@ Seam 7 was the presentation pass (OSRS-Content a006110486). Found by the fixers 
   2026-10-07 content_bugs: the scoreboard loc now opens the cache's `tob_scoreboard` interface
   (`~tob_board_scoreboard_open`, OSRS-Content e11e84535d); compiled, not driven. The rest of the row stands.
 - ToB, lobby: apply, withdraw, accept, reject, Unblock, kick, leave, the leader's re-order arrows, the friends filter and the members' call-in are implemented but not run (one client). `~tob_join_raid` still joins whatever raid carries the flag, not this party's.
-- Tree-wide, retrieval: `~retrieval_room_for_all` (player/scripts/retrieval.rs2) passes its running count as `inv_itemspace`'s 4th argument, which the engine reads as a slot limit, so `~retrieval_reclaim_all` refuses 'Not enough space' when the service holds 2+ stacks. The ToB claim chest works around it; every other retrieval service (Nex excepted) still has it.
+- Tree-wide, retrieval: `~retrieval_room_for_all` (player/osrs243/retrieval.rs2) passes its running count as `inv_itemspace`'s 4th argument, which the engine reads as a slot limit, so `~retrieval_reclaim_all` refuses 'Not enough space' when the service holds 2+ stacks. The ToB claim chest works around it; every other retrieval service (Nex excepted) still has it.
 - Tree-wide, God Wars: `~gwd_in_bounds_coord` (godwars_chamber.rs2) translates the Nex chamber rectangle into whatever instance the player is in, so `~gwd_nex_on_death` claims deaths in other instanced activities (Inferno, Fight Caves, ToA, CoX) whose tile falls in that local box. death.rs2 now skips it for Theatre deaths only.
 - ToB, vault: the common table, the per-player unique and the unread Entry/Hard shares. FIXED in OSRS-Content 26ba1bd604 (seam8 tob_rewards_and_completion): one team roll 10/91 | 10/77, the wiki's 29-row table, Entry 20 / Hard 115 / 130 in time, tertiaries, completions Normal/Hard only, CA thresholds and six new tasks. Open: [M22] the deaths/performance scaling, the Cabbage + Message deadweight, Lil' Zik as a follower, HM Grandmaster 385 (needs varp3057 declared and a Hard counter), the 27 mechanical/restriction CA tasks, the perfect bits set on a raid resumed at Verzik, the six-slot chest overflow.
 - ToB, vault: the vault stairs `tob_treasureroom_stairsup` 32995 have no handler; which orb slot owns which side chest is not sourced (slots 1-4 follow the wiki pin order); Discard-all has no confirmation; 'You find: <unique>' is printed at roll time; unclaimed loot from a previous raid adds to the next (six slots; real rule unsourced); the vault reservation carries no resume flag (a logout forfeits the loot anyway). The jingle half FIXED in OSRS-Content 26ba1bd604 (seam8: every raider hears it once).
@@ -432,7 +432,7 @@ Fixed in OSRS-Content 26ba1bd604 and the seam8 parent commit 0397a0b29: the rows
 - ToB, Verzik: the Entry Matomenos reads att/str 100 from the generated block where the Normal record reads 1 (it never attacks; unsourced).
 - ToB, lobby: the supply chest loc_added at 6405,97 is not listed by `t.world.loc_near` from the fight tile 6439,95 even after 20 ticks (driver or scene window; goto 6406,97 first).
 - Content, flavour: Lumbridge cows never say Moo (`[ai_timer,cow]` in cows.rs2 is never armed: lumbridge.npc [cow] has no timer= and no `[ai_spawn,cow]` calls npc_settimer; chickens and sheep look the same), and Al Kharid warriors never call for help on a hit (their `[ai_queue1]` does not fire).
-- Content evidence: two seam8 regression runs without `--no-publish` rewrote OSRS-Content selftest/quests/quest_cook/play and quest_druid/play (113 PNGs renamed, 2 ledgers); the closer's restore was refused by the session's permission check, so the working tree still differs from HEAD there (not committed).
+- Content evidence: two seam8 regression runs without `--no-publish` rewrote OSRS-Content selftest/osrs243/quests/quest_cook/play and quest_druid/play (113 PNGs renamed, 2 ledgers); the closer's restore was refused by the session's permission check, so the working tree still differs from HEAD there (not committed).
 - Room tests to re-author: test/raids/tob_maiden.lua names tob_maiden_100..._30 (Entry spawns the _story records since seam5; with the four symbols it runs 64/64) and its row 20 passes a string slot to `t.ticklog.rows`; test/raids/tob_verzik.lua addresses the Normal symbols and ids (the id-mapped copy reaches 67/69, out of food in P2); tob_sotetseg's solo runner dies to three tornado hits in maze 1 (eat before the walk-back).
 
 ## From seam9 (matthew-mbp-m4-raid-b1-seam9, 2026-10-03)
@@ -714,7 +714,7 @@ Open:
 ## From seam18 (matthew-mbp-m4-raid-b1-seam18, 2026-10-04)
 
 - **FIXED seam18** Potions, Saradomin brew: `[label,consume_effect_sara_brew]`
-  (player/scripts/consumption/sara_brew.rs2) ran `stat_drain(defence, 2, 10)`, so every dose
+  (player/osrs243/consumption/sara_brew.rs2) ran `stat_drain(defence, 2, 10)`, so every dose
   LOWERED Defence 2 + 10% (99 -> 88) and every accuracy-rolled hit on a brewing raider landed
   more often. Now `stat_boost(defence, 2, 20)`. Wiki [Saradomin brew] revid 15322175
   (2026-08-27), pinned at docs/minigames/theater_of_blood/sources/wiki_Saradomin_brew.wikitext
@@ -1841,7 +1841,7 @@ cap_pre20_hard / cap_increase_gate already carry it (grade B/C).
 
 ### Mage level 112 in Blert -- the heart EXISTS in content (correction of the seam40 row)
 
-skill_slayer/scripts/imbued_heart.rs2: `[opheld1,imbued_heart]` -> `stat_boost(magic, 1, 10)` (99 -> 109) and
+skill_slayer/osrs243/imbued_heart.rs2: `[opheld1,imbued_heart]` -> `stat_boost(magic, 1, 10)` (99 -> 109) and
 `[opheld1,saturated_heart]` -> `stat_boost(magic, 4, 10)` (99 -> 112). Blert's 112 is the SATURATED heart
 exactly. OPEN, DRIVER (plan): give the mage seat a saturated heart and invigorate at the door instead of the
 magic potion (103). Not a content row.
@@ -1903,7 +1903,7 @@ reference was the KIT and the reference's own number:
   room are crystal-halberd specials. Regressed per kind over 29 recorded rooms (Bloat HP
   drop in down 1 against attack counts): scythe **46** per swing, halberd special 72.5,
   claw special 50. The scythe's 46 is inside the noise of the wiki's 42.6-43.8.
-- OPEN (not my file): `skill_combat/configs/combat.dbrow:72`, `weapon_scythe_table` slot 1
+- OPEN (not my file): `skill_combat/osrs243/combat.dbrow:72`, `weapon_scythe_table` slot 1
   ("Chop") is `^stab_style`; the wiki's Module:CombatStyles (sources/wiki_Module_CombatStyles.lua
   :547-549) has `'Chop', 'Slash', Aggressive`, and wiki_Scythe_of_vitur :41 "it does not
   have a Stab combat style". Fix: `data=damagetype,^slash_style` on line 72. Until it lands
@@ -1946,7 +1946,7 @@ empty and reached Bloat with nothing (seam53 relay, seam54 Maiden). maiden.tsv a
 ## 2026-10-06 seam55 (orchestrator, from the Nylocas fixer's combat-tab probe): powered staves show the melee staff's styles
 
 The combat tab shows Bash / Pound / - / Focus for the Eye of Ayak (and so for every powered staff: there is no
-`weapon_powered_staff_table` in skill_combat/configs/combat.dbrow, only `weapon_staff_table`, and all.obj gives
+`weapon_powered_staff_table` in skill_combat/osrs243/combat.dbrow, only `weapon_staff_table`, and all.obj gives
 the Ayak and the Sanguinesti staff the same category 1 / param_1564 3). OSRS: a powered staff's styles are
 Accurate / Accurate / Longrange (wiki_Eye_of_Ayak.wikitext:71 "combatstyle = Powered Staff") and every style
 casts its built-in spell. The damage TYPE was already made magic for powered staves (seam36 content row), so the
@@ -2021,7 +2021,7 @@ off a splat re-casts after the step; nothing changed.
 
 ## 2026-10-06 owner_tob_normal: FIXED the seam52 OPEN row -- the scythe's "Chop" was stab
 
-`skill_combat/configs/combat.dbrow` `weapon_scythe_table` slot 1 was `^stab_style`; the wiki's Module:CombatStyles
+`skill_combat/osrs243/combat.dbrow` `weapon_scythe_table` slot 1 was `^stab_style`; the wiki's Module:CombatStyles
 (sources/wiki_Module_CombatStyles.lua :547-549) has `'Chop', 'Slash', Aggressive` and wiki_Scythe_of_vitur :41 "it does not
 have a Stab combat style". Now `^slash_style`. The Maiden scythe seats swing on Chop (+3 Strength levels at a target drained
 to 0 Defence). Pack compiled.
@@ -2155,9 +2155,9 @@ reference ToB raider bows and pipes in elite ranged void (Blert equipmentDeltas,
 
 ## 2026-10-07 content_bugs: authored ranged defence disagrees with the wiki
 
-- OPEN, CONTENT (found by the heavy-defence pass; source in hand, not this pass's npcs): areas/area_burthorpe/configs/
+- OPEN, CONTENT (found by the heavy-defence pass; source in hand, not this pass's npcs): areas/area_burthorpe/osrs243/
   troll_thrower.npc `death_troll_thrower1..5` param=rangedefence,200 against the Thrower Troll page's dstandard 120;
-  npc/configs/dragon.npc `green_dragon` rangedefence 20 against the Green dragon page's dstandard 50 (wiki/monsters
+  npc/osrs243/dragon.npc `green_dragon` rangedefence 20 against the Green dragon page's dstandard 50 (wiki/monsters
   corpus). Each is a hand-authored block; whoever authored them should say why before they move.
 
 ## 2026-10-07 content_bugs: an npc's queue held eight, and a trio's Dragon claws special aborted on Bloat
@@ -2386,7 +2386,7 @@ Fixed (OSRS-Content 7a70ed5169, 8491f556a5, 55d34897e9, 964c87af49, f0478f39c7):
 
 Open:
 - (fixed, below) Engine, every room (parent 1e90c684a): the npc_anim op now ships seq < 0 as a cancel, and ~40 player-attack scripts
-  play the defender's block as `npc_anim(npc_param(defend_anim), d)` (skill_combat/scripts/player/player_ranged.rs2:165,
+  play the defender's block as `npc_anim(npc_param(defend_anim), d)` (skill_combat/osrs243/player/player_ranged.rs2:165,
   292, gear/powered_staff.rs2:544, specs/pvm_*.rs2). For an npc whose defend_anim is null (Xarpus, Maiden, Sotetseg,
   Vasilias, wave nylocas, Bloat, Verzik P3, her reds) each hit now sends a cancel that erases the boss's own attack
   seq: Xarpus' 8059 spit cancelled on the same tick 6 of 6 times in one trio run, Sotetseg 2 of 9, Vasilias 7 of 40.

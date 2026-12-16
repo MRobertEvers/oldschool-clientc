@@ -1,7 +1,7 @@
 # Meat and Greet (wiki-pinned brief)
 
 Pinned 2026-10-03 for parity b55. Not a LostCity quest. Quest dir
-`OSRS-Content/osrs-content/server/scripts/osrs243/quests/quest_meatandgreet/`, progress
+`OSRS-Content/osrs-content/scripts/quests/quest_meatandgreet/osrs243/`, progress
 var `varbit_mag` (carrier `varp_mag_primary`), complete = 26.
 
 ## Sources (wiki oldids, fetched through api.php)

@@ -1,251 +1,251 @@
 type	id	name	home_folder	home_file	confidence	reason
-varbit	839	varbit_forget_tunnel_cutscene1	quests/quest_forgettabletale	configs/forgettabletale.varbit	high	stem forget_; scripts forgettabletale
-varbit	840	varbit_forget_tunnel_cutscene2	quests/quest_forgettabletale	configs/forgettabletale.varbit	high	stem forget_; scripts forgettabletale
-varbit	841	varbit_forget_tunnel_cutscene3	quests/quest_forgettabletale	configs/forgettabletale.varbit	high	stem forget_; scripts forgettabletale
-varbit	824	varbit_forget_veldaban_exposition	quests/quest_forgettabletale	configs/forgettabletale.varbit	high	stem forget_; scripts forgettabletale
-varbit	245	varbit_fossil_activity_driftnet	skill_hunter	configs/hunter.varbit	high	scripts skill_hunter; drift net herbiboar
-varbit	5800	varbit_fossil_bank	areas/area_fossil_island	configs/fossil_island.varbit	high	stem fossil_; used by island locs/npcs
-varbit	5801	varbit_fossil_bench	areas/area_fossil_island	configs/fossil_island.varbit	high	stem fossil_; used by island locs/npcs
-varbit	5808	varbit_fossil_cep	skill_woodcutting	configs/woodcutting.varbit	high	scripts skill_woodcutting; cep trees
-varbit	5812	varbit_fossil_drift_net1	skill_hunter	configs/hunter.varbit	high	scripts skill_hunter; drift net herbiboar
-varbit	5814	varbit_fossil_drift_net2	skill_hunter	configs/hunter.varbit	high	scripts skill_hunter; drift net herbiboar
-varbit	5813	varbit_fossil_drift_net1_catch	skill_hunter	configs/hunter.varbit	high	scripts skill_hunter; drift net herbiboar
-varbit	5815	varbit_fossil_drift_net2_catch	skill_hunter	configs/hunter.varbit	high	scripts skill_hunter; drift net herbiboar
-varbit	243	varbit_fossil_driftnet_store	skill_hunter	configs/hunter.varbit	high	scripts skill_hunter; drift net herbiboar
-varbit	242	varbit_fossil_driftnet_unlimitedaccess	skill_hunter	configs/hunter.varbit	high	scripts skill_hunter; drift net herbiboar
-varbit	13031	varbit_fossil_herbiboar_already_caught_ignore_warning	skill_hunter	configs/hunter.varbit	high	scripts skill_hunter; drift net herbiboar
-varbit	5945	varbit_fossil_herbiboar_anim	skill_hunter	configs/hunter.varbit	high	scripts skill_hunter; drift net herbiboar
-varbit	5943	varbit_fossil_herbiboar_visible	skill_hunter	configs/hunter.varbit	high	scripts skill_hunter; drift net herbiboar
-varbit	5805	varbit_fossil_loom	areas/area_fossil_island	configs/fossil_island.varbit	high	stem fossil_; used by island locs/npcs
-varbit	5934	varbit_fossil_mine_temp_pts	minigames/minigame_volcanic_mine	configs/volcanic_mine.varbit	low	fossil mine temperature points
-varbit	5809	varbit_fossil_mushroom_bed	areas/area_fossil_island	configs/fossil_island.varbit	high	stem fossil_; used by island locs/npcs
-varbit	5930	varbit_fossil_pool_bob	areas/area_fossil_island	configs/fossil_island.varbit	high	stem fossil_; used by island locs/npcs
-varbit	5929	varbit_fossil_pool_rinsed	areas/area_fossil_island	configs/fossil_island.varbit	high	stem fossil_; used by island locs/npcs
-varbit	8355	varbit_fossil_puffer_seefish	areas/area_fossil_island	configs/fossil_island.varbit	high	stem fossil_; used by island locs/npcs
-varbit	5803	varbit_fossil_range	areas/area_fossil_island	configs/fossil_island.varbit	high	stem fossil_; used by island locs/npcs
-varbit	5804	varbit_fossil_spinning_wheel	areas/area_fossil_island	configs/fossil_island.varbit	high	stem fossil_; used by island locs/npcs
-varbit	5807	varbit_fossil_underwater_bowl	areas/area_fossil_island	configs/fossil_island.varbit	high	stem fossil_; used by island locs/npcs
-varbit	5885	varbit_fossil_vm_display_10_state	areas/varrock	configs/varrock.varbit	medium	vm_ museum displays; varrock vm_ vars
-varbit	5886	varbit_fossil_vm_display_11_state	areas/varrock	configs/varrock.varbit	medium	vm_ museum displays; varrock vm_ vars
-varbit	5887	varbit_fossil_vm_display_12_state	areas/varrock	configs/varrock.varbit	medium	vm_ museum displays; varrock vm_ vars
-varbit	5888	varbit_fossil_vm_display_13_state	areas/varrock	configs/varrock.varbit	medium	vm_ museum displays; varrock vm_ vars
-varbit	5889	varbit_fossil_vm_display_14_state	areas/varrock	configs/varrock.varbit	medium	vm_ museum displays; varrock vm_ vars
-varbit	5890	varbit_fossil_vm_display_15_state	areas/varrock	configs/varrock.varbit	medium	vm_ museum displays; varrock vm_ vars
-varbit	5891	varbit_fossil_vm_display_16_state	areas/varrock	configs/varrock.varbit	medium	vm_ museum displays; varrock vm_ vars
-varbit	5892	varbit_fossil_vm_display_17_state	areas/varrock	configs/varrock.varbit	medium	vm_ museum displays; varrock vm_ vars
-varbit	5893	varbit_fossil_vm_display_18_state	areas/varrock	configs/varrock.varbit	medium	vm_ museum displays; varrock vm_ vars
-varbit	5894	varbit_fossil_vm_display_19_state	areas/varrock	configs/varrock.varbit	medium	vm_ museum displays; varrock vm_ vars
-varbit	5876	varbit_fossil_vm_display_1_state	areas/varrock	configs/varrock.varbit	medium	vm_ museum displays; varrock vm_ vars
-varbit	5895	varbit_fossil_vm_display_20_state	areas/varrock	configs/varrock.varbit	medium	vm_ museum displays; varrock vm_ vars
-varbit	5896	varbit_fossil_vm_display_21_state	areas/varrock	configs/varrock.varbit	medium	vm_ museum displays; varrock vm_ vars
-varbit	5897	varbit_fossil_vm_display_22_state	areas/varrock	configs/varrock.varbit	medium	vm_ museum displays; varrock vm_ vars
-varbit	5898	varbit_fossil_vm_display_23_state	areas/varrock	configs/varrock.varbit	medium	vm_ museum displays; varrock vm_ vars
-varbit	5899	varbit_fossil_vm_display_24_state	areas/varrock	configs/varrock.varbit	medium	vm_ museum displays; varrock vm_ vars
-varbit	5900	varbit_fossil_vm_display_25_state	areas/varrock	configs/varrock.varbit	medium	vm_ museum displays; varrock vm_ vars
-varbit	5901	varbit_fossil_vm_display_26_state	areas/varrock	configs/varrock.varbit	medium	vm_ museum displays; varrock vm_ vars
-varbit	5902	varbit_fossil_vm_display_27_state	areas/varrock	configs/varrock.varbit	medium	vm_ museum displays; varrock vm_ vars
-varbit	5903	varbit_fossil_vm_display_28_state	areas/varrock	configs/varrock.varbit	medium	vm_ museum displays; varrock vm_ vars
-varbit	5904	varbit_fossil_vm_display_29_state	areas/varrock	configs/varrock.varbit	medium	vm_ museum displays; varrock vm_ vars
-varbit	5877	varbit_fossil_vm_display_2_state	areas/varrock	configs/varrock.varbit	medium	vm_ museum displays; varrock vm_ vars
-varbit	5905	varbit_fossil_vm_display_30_state	areas/varrock	configs/varrock.varbit	medium	vm_ museum displays; varrock vm_ vars
-varbit	5906	varbit_fossil_vm_display_31_state	areas/varrock	configs/varrock.varbit	medium	vm_ museum displays; varrock vm_ vars
-varbit	5907	varbit_fossil_vm_display_32_state	areas/varrock	configs/varrock.varbit	medium	vm_ museum displays; varrock vm_ vars
-varbit	5908	varbit_fossil_vm_display_33_state	areas/varrock	configs/varrock.varbit	medium	vm_ museum displays; varrock vm_ vars
-varbit	5909	varbit_fossil_vm_display_34_state	areas/varrock	configs/varrock.varbit	medium	vm_ museum displays; varrock vm_ vars
-varbit	5910	varbit_fossil_vm_display_35_state	areas/varrock	configs/varrock.varbit	medium	vm_ museum displays; varrock vm_ vars
-varbit	5911	varbit_fossil_vm_display_36_state	areas/varrock	configs/varrock.varbit	medium	vm_ museum displays; varrock vm_ vars
-varbit	5878	varbit_fossil_vm_display_3_state	areas/varrock	configs/varrock.varbit	medium	vm_ museum displays; varrock vm_ vars
-varbit	5879	varbit_fossil_vm_display_4_state	areas/varrock	configs/varrock.varbit	medium	vm_ museum displays; varrock vm_ vars
-varbit	5880	varbit_fossil_vm_display_5_state	areas/varrock	configs/varrock.varbit	medium	vm_ museum displays; varrock vm_ vars
-varbit	5881	varbit_fossil_vm_display_6_state	areas/varrock	configs/varrock.varbit	medium	vm_ museum displays; varrock vm_ vars
-varbit	5882	varbit_fossil_vm_display_7_state	areas/varrock	configs/varrock.varbit	medium	vm_ museum displays; varrock vm_ vars
-varbit	5883	varbit_fossil_vm_display_8_state	areas/varrock	configs/varrock.varbit	medium	vm_ museum displays; varrock vm_ vars
-varbit	5884	varbit_fossil_vm_display_9_state	areas/varrock	configs/varrock.varbit	medium	vm_ museum displays; varrock vm_ vars
-varbit	5802	varbit_fossil_well	areas/area_fossil_island	configs/fossil_island.varbit	high	stem fossil_; used by island locs/npcs
-varbit	5796	varbit_fossilquest_lucky_charm	quests/quest_bonevoyage	configs/bonevoyage.varbit	high	scripts quest_bonevoyage
-varbit	5797	varbit_fossilquest_potion	quests/quest_bonevoyage	configs/bonevoyage.varbit	high	scripts quest_bonevoyage
-varbit	5795	varbit_fossilquest_progress	quests/quest_bonevoyage	configs/bonevoyage.varbit	high	scripts quest_bonevoyage
-varbit	5798	varbit_fossilquest_sailing_progress	quests/quest_bonevoyage	configs/bonevoyage.varbit	high	scripts quest_bonevoyage
-varbit	4606	varbit_fov_clamp	general	configs/fov_clamp.varbit	medium	used by many quests
-varbit	4491	varbit_fremennik_diary_easy_complete	interface_diaries	configs/diaries.varbit	medium	diary vars; scripts interface_diaries
-varbit	4494	varbit_fremennik_diary_elite_complete	interface_diaries	configs/diaries.varbit	medium	diary vars; scripts interface_diaries
-varbit	4493	varbit_fremennik_diary_hard_complete	interface_diaries	configs/diaries.varbit	medium	diary vars; scripts interface_diaries
-varbit	4492	varbit_fremennik_diary_medium_complete	interface_diaries	configs/diaries.varbit	medium	diary vars; scripts interface_diaries
-varbit	6303	varbit_fremennik_easy_count	interface_diaries	configs/diaries.varbit	medium	diary vars; scripts interface_diaries
-varbit	6306	varbit_fremennik_elite_count	interface_diaries	configs/diaries.varbit	medium	diary vars; scripts interface_diaries
-varbit	6305	varbit_fremennik_hard_count	interface_diaries	configs/diaries.varbit	medium	diary vars; scripts interface_diaries
-varbit	6304	varbit_fremennik_med_count	interface_diaries	configs/diaries.varbit	medium	diary vars; scripts interface_diaries
-varbit	3316	varbit_fris_king	quests/quest_thefremennikisles	configs/thefremennikisles.varbit	high	stem fris; scripts thefremennikisles
-varbit	3313	varbit_fris_m_b3	quests/quest_thefremennikisles	configs/thefremennikisles.varbit	high	stem fris; scripts thefremennikisles
-varbit	3314	varbit_fris_m_b4	quests/quest_thefremennikisles	configs/thefremennikisles.varbit	high	stem fris; scripts thefremennikisles
-varbit	3315	varbit_fris_m_b5	quests/quest_thefremennikisles	configs/thefremennikisles.varbit	high	stem fris; scripts thefremennikisles
-varbit	3311	varbit_fris_quest	quests/quest_thefremennikisles	configs/thefremennikisles.varbit	high	stem fris; scripts thefremennikisles
-varbit	3312	varbit_fris_task	quests/quest_thefremennikisles	configs/thefremennikisles.varbit	high	stem fris; scripts thefremennikisles
-varbit	3323	varbit_frisd_armourmerchant_taxcollected	quests/quest_thefremennikisles	configs/thefremennikisles.varbit	high	stem fris; scripts thefremennikisles
-varbit	3325	varbit_frisd_cook_taxcollected	quests/quest_thefremennikisles	configs/thefremennikisles.varbit	high	stem fris; scripts thefremennikisles
-varbit	3322	varbit_frisd_fishmonger_taxcollected	quests/quest_thefremennikisles	configs/thefremennikisles.varbit	high	stem fris; scripts thefremennikisles
-varbit	3321	varbit_frisd_oremerchant_taxcollected	quests/quest_thefremennikisles	configs/thefremennikisles.varbit	high	stem fris; scripts thefremennikisles
-varbit	3326	varbit_frisd_pub_favours	quests/quest_thefremennikisles	configs/thefremennikisles.varbit	high	stem fris; scripts thefremennikisles
-varbit	3324	varbit_frisd_pub_taxcollected	quests/quest_thefremennikisles	configs/thefremennikisles.varbit	high	stem fris; scripts thefremennikisles
-varbit	3320	varbit_frisd_weaponmerchant_taxcollected	quests/quest_thefremennikisles	configs/thefremennikisles.varbit	high	stem fris; scripts thefremennikisles
-varbit	9844	varbit_frog_quest	quests/quest_ribbitingtale	configs/ribbitingtale.varbit	high	scripts quest_ribbitingtale
-varbit	9845	varbit_frog_quest_patch_unlocked	quests/quest_ribbitingtale	configs/ribbitingtale.varbit	high	scripts quest_ribbitingtale
+varbit	839	varbit_forget_tunnel_cutscene1	quests/quest_forgettabletale	forgettabletale.varbit	high	stem forget_; scripts forgettabletale
+varbit	840	varbit_forget_tunnel_cutscene2	quests/quest_forgettabletale	forgettabletale.varbit	high	stem forget_; scripts forgettabletale
+varbit	841	varbit_forget_tunnel_cutscene3	quests/quest_forgettabletale	forgettabletale.varbit	high	stem forget_; scripts forgettabletale
+varbit	824	varbit_forget_veldaban_exposition	quests/quest_forgettabletale	forgettabletale.varbit	high	stem forget_; scripts forgettabletale
+varbit	245	varbit_fossil_activity_driftnet	skill_hunter	hunter.varbit	high	scripts skill_hunter; drift net herbiboar
+varbit	5800	varbit_fossil_bank	areas/area_fossil_island	fossil_island.varbit	high	stem fossil_; used by island locs/npcs
+varbit	5801	varbit_fossil_bench	areas/area_fossil_island	fossil_island.varbit	high	stem fossil_; used by island locs/npcs
+varbit	5808	varbit_fossil_cep	skill_woodcutting	woodcutting.varbit	high	scripts skill_woodcutting; cep trees
+varbit	5812	varbit_fossil_drift_net1	skill_hunter	hunter.varbit	high	scripts skill_hunter; drift net herbiboar
+varbit	5814	varbit_fossil_drift_net2	skill_hunter	hunter.varbit	high	scripts skill_hunter; drift net herbiboar
+varbit	5813	varbit_fossil_drift_net1_catch	skill_hunter	hunter.varbit	high	scripts skill_hunter; drift net herbiboar
+varbit	5815	varbit_fossil_drift_net2_catch	skill_hunter	hunter.varbit	high	scripts skill_hunter; drift net herbiboar
+varbit	243	varbit_fossil_driftnet_store	skill_hunter	hunter.varbit	high	scripts skill_hunter; drift net herbiboar
+varbit	242	varbit_fossil_driftnet_unlimitedaccess	skill_hunter	hunter.varbit	high	scripts skill_hunter; drift net herbiboar
+varbit	13031	varbit_fossil_herbiboar_already_caught_ignore_warning	skill_hunter	hunter.varbit	high	scripts skill_hunter; drift net herbiboar
+varbit	5945	varbit_fossil_herbiboar_anim	skill_hunter	hunter.varbit	high	scripts skill_hunter; drift net herbiboar
+varbit	5943	varbit_fossil_herbiboar_visible	skill_hunter	hunter.varbit	high	scripts skill_hunter; drift net herbiboar
+varbit	5805	varbit_fossil_loom	areas/area_fossil_island	fossil_island.varbit	high	stem fossil_; used by island locs/npcs
+varbit	5934	varbit_fossil_mine_temp_pts	minigames/minigame_volcanic_mine	volcanic_mine.varbit	low	fossil mine temperature points
+varbit	5809	varbit_fossil_mushroom_bed	areas/area_fossil_island	fossil_island.varbit	high	stem fossil_; used by island locs/npcs
+varbit	5930	varbit_fossil_pool_bob	areas/area_fossil_island	fossil_island.varbit	high	stem fossil_; used by island locs/npcs
+varbit	5929	varbit_fossil_pool_rinsed	areas/area_fossil_island	fossil_island.varbit	high	stem fossil_; used by island locs/npcs
+varbit	8355	varbit_fossil_puffer_seefish	areas/area_fossil_island	fossil_island.varbit	high	stem fossil_; used by island locs/npcs
+varbit	5803	varbit_fossil_range	areas/area_fossil_island	fossil_island.varbit	high	stem fossil_; used by island locs/npcs
+varbit	5804	varbit_fossil_spinning_wheel	areas/area_fossil_island	fossil_island.varbit	high	stem fossil_; used by island locs/npcs
+varbit	5807	varbit_fossil_underwater_bowl	areas/area_fossil_island	fossil_island.varbit	high	stem fossil_; used by island locs/npcs
+varbit	5885	varbit_fossil_vm_display_10_state	areas/varrock	varrock.varbit	medium	vm_ museum displays; varrock vm_ vars
+varbit	5886	varbit_fossil_vm_display_11_state	areas/varrock	varrock.varbit	medium	vm_ museum displays; varrock vm_ vars
+varbit	5887	varbit_fossil_vm_display_12_state	areas/varrock	varrock.varbit	medium	vm_ museum displays; varrock vm_ vars
+varbit	5888	varbit_fossil_vm_display_13_state	areas/varrock	varrock.varbit	medium	vm_ museum displays; varrock vm_ vars
+varbit	5889	varbit_fossil_vm_display_14_state	areas/varrock	varrock.varbit	medium	vm_ museum displays; varrock vm_ vars
+varbit	5890	varbit_fossil_vm_display_15_state	areas/varrock	varrock.varbit	medium	vm_ museum displays; varrock vm_ vars
+varbit	5891	varbit_fossil_vm_display_16_state	areas/varrock	varrock.varbit	medium	vm_ museum displays; varrock vm_ vars
+varbit	5892	varbit_fossil_vm_display_17_state	areas/varrock	varrock.varbit	medium	vm_ museum displays; varrock vm_ vars
+varbit	5893	varbit_fossil_vm_display_18_state	areas/varrock	varrock.varbit	medium	vm_ museum displays; varrock vm_ vars
+varbit	5894	varbit_fossil_vm_display_19_state	areas/varrock	varrock.varbit	medium	vm_ museum displays; varrock vm_ vars
+varbit	5876	varbit_fossil_vm_display_1_state	areas/varrock	varrock.varbit	medium	vm_ museum displays; varrock vm_ vars
+varbit	5895	varbit_fossil_vm_display_20_state	areas/varrock	varrock.varbit	medium	vm_ museum displays; varrock vm_ vars
+varbit	5896	varbit_fossil_vm_display_21_state	areas/varrock	varrock.varbit	medium	vm_ museum displays; varrock vm_ vars
+varbit	5897	varbit_fossil_vm_display_22_state	areas/varrock	varrock.varbit	medium	vm_ museum displays; varrock vm_ vars
+varbit	5898	varbit_fossil_vm_display_23_state	areas/varrock	varrock.varbit	medium	vm_ museum displays; varrock vm_ vars
+varbit	5899	varbit_fossil_vm_display_24_state	areas/varrock	varrock.varbit	medium	vm_ museum displays; varrock vm_ vars
+varbit	5900	varbit_fossil_vm_display_25_state	areas/varrock	varrock.varbit	medium	vm_ museum displays; varrock vm_ vars
+varbit	5901	varbit_fossil_vm_display_26_state	areas/varrock	varrock.varbit	medium	vm_ museum displays; varrock vm_ vars
+varbit	5902	varbit_fossil_vm_display_27_state	areas/varrock	varrock.varbit	medium	vm_ museum displays; varrock vm_ vars
+varbit	5903	varbit_fossil_vm_display_28_state	areas/varrock	varrock.varbit	medium	vm_ museum displays; varrock vm_ vars
+varbit	5904	varbit_fossil_vm_display_29_state	areas/varrock	varrock.varbit	medium	vm_ museum displays; varrock vm_ vars
+varbit	5877	varbit_fossil_vm_display_2_state	areas/varrock	varrock.varbit	medium	vm_ museum displays; varrock vm_ vars
+varbit	5905	varbit_fossil_vm_display_30_state	areas/varrock	varrock.varbit	medium	vm_ museum displays; varrock vm_ vars
+varbit	5906	varbit_fossil_vm_display_31_state	areas/varrock	varrock.varbit	medium	vm_ museum displays; varrock vm_ vars
+varbit	5907	varbit_fossil_vm_display_32_state	areas/varrock	varrock.varbit	medium	vm_ museum displays; varrock vm_ vars
+varbit	5908	varbit_fossil_vm_display_33_state	areas/varrock	varrock.varbit	medium	vm_ museum displays; varrock vm_ vars
+varbit	5909	varbit_fossil_vm_display_34_state	areas/varrock	varrock.varbit	medium	vm_ museum displays; varrock vm_ vars
+varbit	5910	varbit_fossil_vm_display_35_state	areas/varrock	varrock.varbit	medium	vm_ museum displays; varrock vm_ vars
+varbit	5911	varbit_fossil_vm_display_36_state	areas/varrock	varrock.varbit	medium	vm_ museum displays; varrock vm_ vars
+varbit	5878	varbit_fossil_vm_display_3_state	areas/varrock	varrock.varbit	medium	vm_ museum displays; varrock vm_ vars
+varbit	5879	varbit_fossil_vm_display_4_state	areas/varrock	varrock.varbit	medium	vm_ museum displays; varrock vm_ vars
+varbit	5880	varbit_fossil_vm_display_5_state	areas/varrock	varrock.varbit	medium	vm_ museum displays; varrock vm_ vars
+varbit	5881	varbit_fossil_vm_display_6_state	areas/varrock	varrock.varbit	medium	vm_ museum displays; varrock vm_ vars
+varbit	5882	varbit_fossil_vm_display_7_state	areas/varrock	varrock.varbit	medium	vm_ museum displays; varrock vm_ vars
+varbit	5883	varbit_fossil_vm_display_8_state	areas/varrock	varrock.varbit	medium	vm_ museum displays; varrock vm_ vars
+varbit	5884	varbit_fossil_vm_display_9_state	areas/varrock	varrock.varbit	medium	vm_ museum displays; varrock vm_ vars
+varbit	5802	varbit_fossil_well	areas/area_fossil_island	fossil_island.varbit	high	stem fossil_; used by island locs/npcs
+varbit	5796	varbit_fossilquest_lucky_charm	quests/quest_bonevoyage	bonevoyage.varbit	high	scripts quest_bonevoyage
+varbit	5797	varbit_fossilquest_potion	quests/quest_bonevoyage	bonevoyage.varbit	high	scripts quest_bonevoyage
+varbit	5795	varbit_fossilquest_progress	quests/quest_bonevoyage	bonevoyage.varbit	high	scripts quest_bonevoyage
+varbit	5798	varbit_fossilquest_sailing_progress	quests/quest_bonevoyage	bonevoyage.varbit	high	scripts quest_bonevoyage
+varbit	4606	varbit_fov_clamp	general	fov_clamp.varbit	medium	used by many quests
+varbit	4491	varbit_fremennik_diary_easy_complete	interface_diaries	diaries.varbit	medium	diary vars; scripts interface_diaries
+varbit	4494	varbit_fremennik_diary_elite_complete	interface_diaries	diaries.varbit	medium	diary vars; scripts interface_diaries
+varbit	4493	varbit_fremennik_diary_hard_complete	interface_diaries	diaries.varbit	medium	diary vars; scripts interface_diaries
+varbit	4492	varbit_fremennik_diary_medium_complete	interface_diaries	diaries.varbit	medium	diary vars; scripts interface_diaries
+varbit	6303	varbit_fremennik_easy_count	interface_diaries	diaries.varbit	medium	diary vars; scripts interface_diaries
+varbit	6306	varbit_fremennik_elite_count	interface_diaries	diaries.varbit	medium	diary vars; scripts interface_diaries
+varbit	6305	varbit_fremennik_hard_count	interface_diaries	diaries.varbit	medium	diary vars; scripts interface_diaries
+varbit	6304	varbit_fremennik_med_count	interface_diaries	diaries.varbit	medium	diary vars; scripts interface_diaries
+varbit	3316	varbit_fris_king	quests/quest_thefremennikisles	thefremennikisles.varbit	high	stem fris; scripts thefremennikisles
+varbit	3313	varbit_fris_m_b3	quests/quest_thefremennikisles	thefremennikisles.varbit	high	stem fris; scripts thefremennikisles
+varbit	3314	varbit_fris_m_b4	quests/quest_thefremennikisles	thefremennikisles.varbit	high	stem fris; scripts thefremennikisles
+varbit	3315	varbit_fris_m_b5	quests/quest_thefremennikisles	thefremennikisles.varbit	high	stem fris; scripts thefremennikisles
+varbit	3311	varbit_fris_quest	quests/quest_thefremennikisles	thefremennikisles.varbit	high	stem fris; scripts thefremennikisles
+varbit	3312	varbit_fris_task	quests/quest_thefremennikisles	thefremennikisles.varbit	high	stem fris; scripts thefremennikisles
+varbit	3323	varbit_frisd_armourmerchant_taxcollected	quests/quest_thefremennikisles	thefremennikisles.varbit	high	stem fris; scripts thefremennikisles
+varbit	3325	varbit_frisd_cook_taxcollected	quests/quest_thefremennikisles	thefremennikisles.varbit	high	stem fris; scripts thefremennikisles
+varbit	3322	varbit_frisd_fishmonger_taxcollected	quests/quest_thefremennikisles	thefremennikisles.varbit	high	stem fris; scripts thefremennikisles
+varbit	3321	varbit_frisd_oremerchant_taxcollected	quests/quest_thefremennikisles	thefremennikisles.varbit	high	stem fris; scripts thefremennikisles
+varbit	3326	varbit_frisd_pub_favours	quests/quest_thefremennikisles	thefremennikisles.varbit	high	stem fris; scripts thefremennikisles
+varbit	3324	varbit_frisd_pub_taxcollected	quests/quest_thefremennikisles	thefremennikisles.varbit	high	stem fris; scripts thefremennikisles
+varbit	3320	varbit_frisd_weaponmerchant_taxcollected	quests/quest_thefremennikisles	thefremennikisles.varbit	high	stem fris; scripts thefremennikisles
+varbit	9844	varbit_frog_quest	quests/quest_ribbitingtale	ribbitingtale.varbit	high	scripts quest_ribbitingtale
+varbit	9845	varbit_frog_quest_patch_unlocked	quests/quest_ribbitingtale	ribbitingtale.varbit	high	scripts quest_ribbitingtale
 varbit	13175	varbit_frozen_door	stay	-	high	no evidence of home
-varbit	693	varbit_ga	quests/quest_gettingahead	configs/gettingahead.varbit	high	stem ga; scripts gettingahead
-varbit	696	varbit_ga_mary_dialogue	quests/quest_gettingahead	configs/gettingahead.varbit	high	stem ga; scripts gettingahead
-varbit	694	varbit_ga_reward	quests/quest_gettingahead	configs/gettingahead.varbit	high	stem ga; scripts gettingahead
-varbit	1995	varbit_gadderanks_blood_tithe_chat	quests/quest_inaidofthemyreque	configs/myreque2.varbit	high	scripts inaidofthemyreque
-varbit	2004	varbit_gadderanks_warhammer_give	quests/quest_inaidofthemyreque	configs/myreque2.varbit	high	scripts inaidofthemyreque
-varbit	977	varbit_garden_althric_varbit	quests/quest_gardenoftranquility	configs/gardenoftranquility.varbit	high	stem garden; scripts gardenoftranquility
-varbit	988	varbit_garden_bernald_varbit	quests/quest_gardenoftranquility	configs/gardenoftranquility.varbit	high	stem garden; scripts gardenoftranquility
-varbit	962	varbit_garden_cutscene_billybob	quests/quest_gardenoftranquility	configs/gardenoftranquility.varbit	high	stem garden; scripts gardenoftranquility
-varbit	976	varbit_garden_dantaera_varbit	quests/quest_gardenoftranquility	configs/gardenoftranquility.varbit	high	stem garden; scripts gardenoftranquility
-varbit	982	varbit_garden_delphiniums_varbit	quests/quest_gardenoftranquility	configs/gardenoftranquility.varbit	high	stem garden; scripts gardenoftranquility
-varbit	967	varbit_garden_elstan_varbit	quests/quest_gardenoftranquility	configs/gardenoftranquility.varbit	high	stem garden; scripts gardenoftranquility
-varbit	964	varbit_garden_king_statue_varbit	quests/quest_gardenoftranquility	configs/gardenoftranquility.varbit	high	stem garden; scripts gardenoftranquility
-varbit	971	varbit_garden_kragen_varbit	quests/quest_gardenoftranquility	configs/gardenoftranquility.varbit	high	stem garden; scripts gardenoftranquility
-varbit	968	varbit_garden_lyra_varbit	quests/quest_gardenoftranquility	configs/gardenoftranquility.varbit	high	stem garden; scripts gardenoftranquility
-varbit	984	varbit_garden_orchids_pink_varbit	quests/quest_gardenoftranquility	configs/gardenoftranquility.varbit	high	stem garden; scripts gardenoftranquility
-varbit	986	varbit_garden_orchids_yellow_varbit	quests/quest_gardenoftranquility	configs/gardenoftranquility.varbit	high	stem garden; scripts gardenoftranquility
-varbit	974	varbit_garden_patch_5_varbit	quests/quest_gardenoftranquility	configs/gardenoftranquility.varbit	high	stem garden; scripts gardenoftranquility
-varbit	975	varbit_garden_patch_6_varbit	quests/quest_gardenoftranquility	configs/gardenoftranquility.varbit	high	stem garden; scripts gardenoftranquility
-varbit	969	varbit_garden_patch_7_varbit	quests/quest_gardenoftranquility	configs/gardenoftranquility.varbit	high	stem garden; scripts gardenoftranquility
-varbit	970	varbit_garden_patch_8_varbit	quests/quest_gardenoftranquility	configs/gardenoftranquility.varbit	high	stem garden; scripts gardenoftranquility
-varbit	961	varbit_garden_quest	quests/quest_gardenoftranquility	configs/gardenoftranquility.varbit	high	stem garden; scripts gardenoftranquility
-varbit	966	varbit_garden_ring_in_well_varbit	quests/quest_gardenoftranquility	configs/gardenoftranquility.varbit	high	stem garden; scripts gardenoftranquility
-varbit	981	varbit_garden_rosebush_pink_varbit	quests/quest_gardenoftranquility	configs/gardenoftranquility.varbit	high	stem garden; scripts gardenoftranquility
-varbit	979	varbit_garden_rosebush_red_varbit	quests/quest_gardenoftranquility	configs/gardenoftranquility.varbit	high	stem garden; scripts gardenoftranquility
-varbit	980	varbit_garden_rosebush_white_varbit	quests/quest_gardenoftranquility	configs/gardenoftranquility.varbit	high	stem garden; scripts gardenoftranquility
-varbit	963	varbit_garden_saradomin_statue_varbit	quests/quest_gardenoftranquility	configs/gardenoftranquility.varbit	high	stem garden; scripts gardenoftranquility
-varbit	983	varbit_garden_snowdrops_varbit	quests/quest_gardenoftranquility	configs/gardenoftranquility.varbit	high	stem garden; scripts gardenoftranquility
-varbit	965	varbit_garden_trolley_varbit	quests/quest_gardenoftranquility	configs/gardenoftranquility.varbit	high	stem garden; scripts gardenoftranquility
-varbit	987	varbit_garden_vines_varbit	quests/quest_gardenoftranquility	configs/gardenoftranquility.varbit	high	stem garden; scripts gardenoftranquility
-varbit	985	varbit_garden_white_tree_varbit	quests/quest_gardenoftranquility	configs/gardenoftranquility.varbit	high	stem garden; scripts gardenoftranquility
-varbit	4600	varbit_gargboss_dawn_statue_hidden	minigames/minigame_grotesque	configs/grotesque.varbit	medium	gargoyle boss; grotesque guardians
-varbit	3318	varbit_gargboss_dusk_statue_hidden	minigames/minigame_grotesque	configs/grotesque.varbit	medium	gargoyle boss; grotesque guardians
-varbit	4445	varbit_gargboss_healsphere1	minigames/minigame_grotesque	configs/grotesque.varbit	medium	gargoyle boss; grotesque guardians
-varbit	6022	varbit_gargboss_healsphere2	minigames/minigame_grotesque	configs/grotesque.varbit	medium	gargoyle boss; grotesque guardians
-varbit	6023	varbit_gargboss_healsphere3	minigames/minigame_grotesque	configs/grotesque.varbit	medium	gargoyle boss; grotesque guardians
-varbit	2468	varbit_gargboss_unlocked_roof	minigames/minigame_grotesque	configs/grotesque.varbit	medium	gargoyle boss; grotesque guardians
-varbit	15478	varbit_garlic_cocktail_shop_unlocked	areas/area_darkmeyer	configs/darkmeyer.varbit	medium	used by darkm npc
-varbit	9177	varbit_gauntlet_boss_started	minigames/minigame_gauntlet	configs/gauntlet.varbit	high	stem gauntlet; scripts minigame_gauntlet
-varbit	9292	varbit_gauntlet_corrupted	minigames/minigame_gauntlet	configs/gauntlet.varbit	high	stem gauntlet; scripts minigame_gauntlet
-varbit	9289	varbit_gauntlet_current_room_x	minigames/minigame_gauntlet	configs/gauntlet.varbit	high	stem gauntlet; scripts minigame_gauntlet
-varbit	9290	varbit_gauntlet_current_room_z	minigames/minigame_gauntlet	configs/gauntlet.varbit	high	stem gauntlet; scripts minigame_gauntlet
-varbit	9179	varbit_gauntlet_reward_available	minigames/minigame_gauntlet	configs/gauntlet.varbit	high	stem gauntlet; scripts minigame_gauntlet
-varbit	9240	varbit_gauntlet_room_0_found	minigames/minigame_gauntlet	configs/gauntlet.varbit	high	stem gauntlet; scripts minigame_gauntlet
-varbit	9250	varbit_gauntlet_room_10_found	minigames/minigame_gauntlet	configs/gauntlet.varbit	high	stem gauntlet; scripts minigame_gauntlet
-varbit	9251	varbit_gauntlet_room_11_found	minigames/minigame_gauntlet	configs/gauntlet.varbit	high	stem gauntlet; scripts minigame_gauntlet
-varbit	9252	varbit_gauntlet_room_12_found	minigames/minigame_gauntlet	configs/gauntlet.varbit	high	stem gauntlet; scripts minigame_gauntlet
-varbit	9253	varbit_gauntlet_room_13_found	minigames/minigame_gauntlet	configs/gauntlet.varbit	high	stem gauntlet; scripts minigame_gauntlet
-varbit	9254	varbit_gauntlet_room_14_found	minigames/minigame_gauntlet	configs/gauntlet.varbit	high	stem gauntlet; scripts minigame_gauntlet
-varbit	9255	varbit_gauntlet_room_15_found	minigames/minigame_gauntlet	configs/gauntlet.varbit	high	stem gauntlet; scripts minigame_gauntlet
-varbit	9256	varbit_gauntlet_room_16_found	minigames/minigame_gauntlet	configs/gauntlet.varbit	high	stem gauntlet; scripts minigame_gauntlet
-varbit	9257	varbit_gauntlet_room_17_found	minigames/minigame_gauntlet	configs/gauntlet.varbit	high	stem gauntlet; scripts minigame_gauntlet
-varbit	9258	varbit_gauntlet_room_18_found	minigames/minigame_gauntlet	configs/gauntlet.varbit	high	stem gauntlet; scripts minigame_gauntlet
-varbit	9259	varbit_gauntlet_room_19_found	minigames/minigame_gauntlet	configs/gauntlet.varbit	high	stem gauntlet; scripts minigame_gauntlet
-varbit	9241	varbit_gauntlet_room_1_found	minigames/minigame_gauntlet	configs/gauntlet.varbit	high	stem gauntlet; scripts minigame_gauntlet
-varbit	9260	varbit_gauntlet_room_20_found	minigames/minigame_gauntlet	configs/gauntlet.varbit	high	stem gauntlet; scripts minigame_gauntlet
-varbit	9261	varbit_gauntlet_room_21_found	minigames/minigame_gauntlet	configs/gauntlet.varbit	high	stem gauntlet; scripts minigame_gauntlet
-varbit	9262	varbit_gauntlet_room_22_found	minigames/minigame_gauntlet	configs/gauntlet.varbit	high	stem gauntlet; scripts minigame_gauntlet
-varbit	9263	varbit_gauntlet_room_23_found	minigames/minigame_gauntlet	configs/gauntlet.varbit	high	stem gauntlet; scripts minigame_gauntlet
-varbit	9264	varbit_gauntlet_room_24_found	minigames/minigame_gauntlet	configs/gauntlet.varbit	high	stem gauntlet; scripts minigame_gauntlet
-varbit	9265	varbit_gauntlet_room_25_found	minigames/minigame_gauntlet	configs/gauntlet.varbit	high	stem gauntlet; scripts minigame_gauntlet
-varbit	9266	varbit_gauntlet_room_26_found	minigames/minigame_gauntlet	configs/gauntlet.varbit	high	stem gauntlet; scripts minigame_gauntlet
-varbit	9267	varbit_gauntlet_room_27_found	minigames/minigame_gauntlet	configs/gauntlet.varbit	high	stem gauntlet; scripts minigame_gauntlet
-varbit	9268	varbit_gauntlet_room_28_found	minigames/minigame_gauntlet	configs/gauntlet.varbit	high	stem gauntlet; scripts minigame_gauntlet
-varbit	9269	varbit_gauntlet_room_29_found	minigames/minigame_gauntlet	configs/gauntlet.varbit	high	stem gauntlet; scripts minigame_gauntlet
-varbit	9242	varbit_gauntlet_room_2_found	minigames/minigame_gauntlet	configs/gauntlet.varbit	high	stem gauntlet; scripts minigame_gauntlet
-varbit	9270	varbit_gauntlet_room_30_found	minigames/minigame_gauntlet	configs/gauntlet.varbit	high	stem gauntlet; scripts minigame_gauntlet
-varbit	9271	varbit_gauntlet_room_31_found	minigames/minigame_gauntlet	configs/gauntlet.varbit	high	stem gauntlet; scripts minigame_gauntlet
-varbit	9272	varbit_gauntlet_room_32_found	minigames/minigame_gauntlet	configs/gauntlet.varbit	high	stem gauntlet; scripts minigame_gauntlet
-varbit	9273	varbit_gauntlet_room_33_found	minigames/minigame_gauntlet	configs/gauntlet.varbit	high	stem gauntlet; scripts minigame_gauntlet
-varbit	9274	varbit_gauntlet_room_34_found	minigames/minigame_gauntlet	configs/gauntlet.varbit	high	stem gauntlet; scripts minigame_gauntlet
-varbit	9275	varbit_gauntlet_room_35_found	minigames/minigame_gauntlet	configs/gauntlet.varbit	high	stem gauntlet; scripts minigame_gauntlet
-varbit	9276	varbit_gauntlet_room_36_found	minigames/minigame_gauntlet	configs/gauntlet.varbit	high	stem gauntlet; scripts minigame_gauntlet
-varbit	9277	varbit_gauntlet_room_37_found	minigames/minigame_gauntlet	configs/gauntlet.varbit	high	stem gauntlet; scripts minigame_gauntlet
-varbit	9278	varbit_gauntlet_room_38_found	minigames/minigame_gauntlet	configs/gauntlet.varbit	high	stem gauntlet; scripts minigame_gauntlet
-varbit	9279	varbit_gauntlet_room_39_found	minigames/minigame_gauntlet	configs/gauntlet.varbit	high	stem gauntlet; scripts minigame_gauntlet
-varbit	9243	varbit_gauntlet_room_3_found	minigames/minigame_gauntlet	configs/gauntlet.varbit	high	stem gauntlet; scripts minigame_gauntlet
-varbit	9280	varbit_gauntlet_room_40_found	minigames/minigame_gauntlet	configs/gauntlet.varbit	high	stem gauntlet; scripts minigame_gauntlet
-varbit	9281	varbit_gauntlet_room_41_found	minigames/minigame_gauntlet	configs/gauntlet.varbit	high	stem gauntlet; scripts minigame_gauntlet
-varbit	9282	varbit_gauntlet_room_42_found	minigames/minigame_gauntlet	configs/gauntlet.varbit	high	stem gauntlet; scripts minigame_gauntlet
-varbit	9283	varbit_gauntlet_room_43_found	minigames/minigame_gauntlet	configs/gauntlet.varbit	high	stem gauntlet; scripts minigame_gauntlet
-varbit	9284	varbit_gauntlet_room_44_found	minigames/minigame_gauntlet	configs/gauntlet.varbit	high	stem gauntlet; scripts minigame_gauntlet
-varbit	9285	varbit_gauntlet_room_45_found	minigames/minigame_gauntlet	configs/gauntlet.varbit	high	stem gauntlet; scripts minigame_gauntlet
-varbit	9286	varbit_gauntlet_room_46_found	minigames/minigame_gauntlet	configs/gauntlet.varbit	high	stem gauntlet; scripts minigame_gauntlet
-varbit	9287	varbit_gauntlet_room_47_found	minigames/minigame_gauntlet	configs/gauntlet.varbit	high	stem gauntlet; scripts minigame_gauntlet
-varbit	9288	varbit_gauntlet_room_48_found	minigames/minigame_gauntlet	configs/gauntlet.varbit	high	stem gauntlet; scripts minigame_gauntlet
-varbit	9244	varbit_gauntlet_room_4_found	minigames/minigame_gauntlet	configs/gauntlet.varbit	high	stem gauntlet; scripts minigame_gauntlet
-varbit	9245	varbit_gauntlet_room_5_found	minigames/minigame_gauntlet	configs/gauntlet.varbit	high	stem gauntlet; scripts minigame_gauntlet
-varbit	9246	varbit_gauntlet_room_6_found	minigames/minigame_gauntlet	configs/gauntlet.varbit	high	stem gauntlet; scripts minigame_gauntlet
-varbit	9247	varbit_gauntlet_room_7_found	minigames/minigame_gauntlet	configs/gauntlet.varbit	high	stem gauntlet; scripts minigame_gauntlet
-varbit	9248	varbit_gauntlet_room_8_found	minigames/minigame_gauntlet	configs/gauntlet.varbit	high	stem gauntlet; scripts minigame_gauntlet
-varbit	9249	varbit_gauntlet_room_9_found	minigames/minigame_gauntlet	configs/gauntlet.varbit	high	stem gauntlet; scripts minigame_gauntlet
-varbit	9291	varbit_gauntlet_start	minigames/minigame_gauntlet	configs/gauntlet.varbit	high	stem gauntlet; scripts minigame_gauntlet
-varbit	4396	varbit_ge_newoffer_quantity	interface_grandexchange	configs/ge.varbit	high	scripts interface_grandexchange
-varbit	4397	varbit_ge_newoffer_type	interface_grandexchange	configs/ge.varbit	high	scripts interface_grandexchange
-varbit	4439	varbit_ge_selectedslot	interface_grandexchange	configs/ge.varbit	high	scripts interface_grandexchange
-varbit	17223	varbit_gemstone_crab_intro	areas/area_varlamore	configs/gemstone_crab.varbit	high	scripts area_varlamore; gemstone crab
-varbit	574	varbit_giantdwarf_cousin_introduced	quests/quest_giantdwarf	configs/giantdwarf.varbit	high	stem giantdwarf; scripts quest_giantdwarf
-varbit	578	varbit_giantdwarf_current_company	quests/quest_giantdwarf	configs/giantdwarf.varbit	high	stem giantdwarf; scripts quest_giantdwarf
-varbit	579	varbit_giantdwarf_cutscene_guard_visible	quests/quest_giantdwarf	configs/giantdwarf.varbit	high	stem giantdwarf; scripts quest_giantdwarf
-varbit	2782	varbit_giantdwarf_gotpair	quests/quest_giantdwarf	configs/giantdwarf.varbit	high	stem giantdwarf; scripts quest_giantdwarf
-varbit	576	varbit_giantdwarf_model_state	quests/quest_giantdwarf	configs/giantdwarf.varbit	high	stem giantdwarf; scripts quest_giantdwarf
-varbit	577	varbit_giantdwarf_original_company	quests/quest_giantdwarf	configs/giantdwarf.varbit	high	stem giantdwarf; scripts quest_giantdwarf
-varbit	580	varbit_giantdwarf_pie_given	quests/quest_giantdwarf	configs/giantdwarf.varbit	high	stem giantdwarf; scripts quest_giantdwarf
-varbit	2781	varbit_giantdwarf_player_had_completely_fixed_axe_at_least_once	quests/quest_giantdwarf	configs/giantdwarf.varbit	high	stem giantdwarf; scripts quest_giantdwarf
-varbit	571	varbit_giantdwarf_quest	quests/quest_giantdwarf	configs/giantdwarf.varbit	high	stem giantdwarf; scripts quest_giantdwarf
-varbit	582	varbit_giantdwarf_red_axe_gone	quests/quest_giantdwarf	configs/giantdwarf.varbit	high	stem giantdwarf; scripts quest_giantdwarf
-varbit	581	varbit_giantdwarf_red_traders_gone	quests/quest_giantdwarf	configs/giantdwarf.varbit	high	stem giantdwarf; scripts quest_giantdwarf
-varbit	573	varbit_giantdwarf_sculptor_introduced	quests/quest_giantdwarf	configs/giantdwarf.varbit	high	stem giantdwarf; scripts quest_giantdwarf
-varbit	575	varbit_giantdwarf_statue_invis	quests/quest_giantdwarf	configs/giantdwarf.varbit	high	stem giantdwarf; scripts quest_giantdwarf
-varbit	572	varbit_giantdwarf_veldaban_introduced	quests/quest_giantdwarf	configs/giantdwarf.varbit	high	stem giantdwarf; scripts quest_giantdwarf
-varbit	584	varbit_giantdwarf_vermundi_givenbook	quests/quest_giantdwarf	configs/giantdwarf.varbit	high	stem giantdwarf; scripts quest_giantdwarf
-varbit	13931	varbit_giants_foundry_bronze_count	quests/quest_sleepinggiants	configs/sleepinggiants.varbit	medium	scripts quest_sleepinggiants
-varbit	13907	varbit_giants_foundry_commission_word_1	quests/quest_sleepinggiants	configs/sleepinggiants.varbit	medium	scripts quest_sleepinggiants
-varbit	13908	varbit_giants_foundry_commission_word_2	quests/quest_sleepinggiants	configs/sleepinggiants.varbit	medium	scripts quest_sleepinggiants
-varbit	13937	varbit_giants_foundry_crucible_state	quests/quest_sleepinggiants	configs/sleepinggiants.varbit	medium	scripts quest_sleepinggiants
-varbit	13932	varbit_giants_foundry_iron_count	quests/quest_sleepinggiants	configs/sleepinggiants.varbit	medium	scripts quest_sleepinggiants
-varbit	13913	varbit_giants_foundry_mould_alloy_dificulty	quests/quest_sleepinggiants	configs/sleepinggiants.varbit	medium	scripts quest_sleepinggiants
-varbit	13909	varbit_giants_foundry_mould_current_tab	quests/quest_sleepinggiants	configs/sleepinggiants.varbit	medium	scripts quest_sleepinggiants
-varbit	13911	varbit_giants_foundry_mould_selected_blade	quests/quest_sleepinggiants	configs/sleepinggiants.varbit	medium	scripts quest_sleepinggiants
-varbit	13910	varbit_giants_foundry_mould_selected_ricasso	quests/quest_sleepinggiants	configs/sleepinggiants.varbit	medium	scripts quest_sleepinggiants
-varbit	13912	varbit_giants_foundry_mould_selected_tip	quests/quest_sleepinggiants	configs/sleepinggiants.varbit	medium	scripts quest_sleepinggiants
-varbit	13914	varbit_giants_foundry_mould_state	quests/quest_sleepinggiants	configs/sleepinggiants.varbit	medium	scripts quest_sleepinggiants
-varbit	13949	varbit_giants_foundry_preform_completion	quests/quest_sleepinggiants	configs/sleepinggiants.varbit	medium	scripts quest_sleepinggiants
-varbit	13938	varbit_giants_foundry_preform_dificulty	quests/quest_sleepinggiants	configs/sleepinggiants.varbit	medium	scripts quest_sleepinggiants
-varbit	13939	varbit_giants_foundry_preform_quality	quests/quest_sleepinggiants	configs/sleepinggiants.varbit	medium	scripts quest_sleepinggiants
-varbit	13950	varbit_giants_foundry_preform_start_quality	quests/quest_sleepinggiants	configs/sleepinggiants.varbit	medium	scripts quest_sleepinggiants
-varbit	13947	varbit_giants_foundry_preform_stored	quests/quest_sleepinggiants	configs/sleepinggiants.varbit	medium	scripts quest_sleepinggiants
-varbit	13948	varbit_giants_foundry_preform_temperature	quests/quest_sleepinggiants	configs/sleepinggiants.varbit	medium	scripts quest_sleepinggiants
-varbit	13940	varbit_giants_foundry_seed_1	quests/quest_sleepinggiants	configs/sleepinggiants.varbit	medium	scripts quest_sleepinggiants
-varbit	13941	varbit_giants_foundry_seed_2	quests/quest_sleepinggiants	configs/sleepinggiants.varbit	medium	scripts quest_sleepinggiants
-varbit	13946	varbit_giants_foundry_seed_0	quests/quest_sleepinggiants	configs/sleepinggiants.varbit	medium	scripts quest_sleepinggiants
-varbit	2517	varbit_gnome_chosen_cuisine	skill_cooking	configs/cooking.varbit	medium	scripts skill_cooking
-varbit	599	varbit_gnometracker_h	quests/quest_tree	configs/quest_tree.varbit	high	scripts quest_tree
-varbit	601	varbit_gnometracker_x	quests/quest_tree	configs/quest_tree.varbit	high	scripts quest_tree
-varbit	600	varbit_gnometracker_y	quests/quest_tree	configs/quest_tree.varbit	high	scripts quest_tree
+varbit	693	varbit_ga	quests/quest_gettingahead	gettingahead.varbit	high	stem ga; scripts gettingahead
+varbit	696	varbit_ga_mary_dialogue	quests/quest_gettingahead	gettingahead.varbit	high	stem ga; scripts gettingahead
+varbit	694	varbit_ga_reward	quests/quest_gettingahead	gettingahead.varbit	high	stem ga; scripts gettingahead
+varbit	1995	varbit_gadderanks_blood_tithe_chat	quests/quest_inaidofthemyreque	myreque2.varbit	high	scripts inaidofthemyreque
+varbit	2004	varbit_gadderanks_warhammer_give	quests/quest_inaidofthemyreque	myreque2.varbit	high	scripts inaidofthemyreque
+varbit	977	varbit_garden_althric_varbit	quests/quest_gardenoftranquility	gardenoftranquility.varbit	high	stem garden; scripts gardenoftranquility
+varbit	988	varbit_garden_bernald_varbit	quests/quest_gardenoftranquility	gardenoftranquility.varbit	high	stem garden; scripts gardenoftranquility
+varbit	962	varbit_garden_cutscene_billybob	quests/quest_gardenoftranquility	gardenoftranquility.varbit	high	stem garden; scripts gardenoftranquility
+varbit	976	varbit_garden_dantaera_varbit	quests/quest_gardenoftranquility	gardenoftranquility.varbit	high	stem garden; scripts gardenoftranquility
+varbit	982	varbit_garden_delphiniums_varbit	quests/quest_gardenoftranquility	gardenoftranquility.varbit	high	stem garden; scripts gardenoftranquility
+varbit	967	varbit_garden_elstan_varbit	quests/quest_gardenoftranquility	gardenoftranquility.varbit	high	stem garden; scripts gardenoftranquility
+varbit	964	varbit_garden_king_statue_varbit	quests/quest_gardenoftranquility	gardenoftranquility.varbit	high	stem garden; scripts gardenoftranquility
+varbit	971	varbit_garden_kragen_varbit	quests/quest_gardenoftranquility	gardenoftranquility.varbit	high	stem garden; scripts gardenoftranquility
+varbit	968	varbit_garden_lyra_varbit	quests/quest_gardenoftranquility	gardenoftranquility.varbit	high	stem garden; scripts gardenoftranquility
+varbit	984	varbit_garden_orchids_pink_varbit	quests/quest_gardenoftranquility	gardenoftranquility.varbit	high	stem garden; scripts gardenoftranquility
+varbit	986	varbit_garden_orchids_yellow_varbit	quests/quest_gardenoftranquility	gardenoftranquility.varbit	high	stem garden; scripts gardenoftranquility
+varbit	974	varbit_garden_patch_5_varbit	quests/quest_gardenoftranquility	gardenoftranquility.varbit	high	stem garden; scripts gardenoftranquility
+varbit	975	varbit_garden_patch_6_varbit	quests/quest_gardenoftranquility	gardenoftranquility.varbit	high	stem garden; scripts gardenoftranquility
+varbit	969	varbit_garden_patch_7_varbit	quests/quest_gardenoftranquility	gardenoftranquility.varbit	high	stem garden; scripts gardenoftranquility
+varbit	970	varbit_garden_patch_8_varbit	quests/quest_gardenoftranquility	gardenoftranquility.varbit	high	stem garden; scripts gardenoftranquility
+varbit	961	varbit_garden_quest	quests/quest_gardenoftranquility	gardenoftranquility.varbit	high	stem garden; scripts gardenoftranquility
+varbit	966	varbit_garden_ring_in_well_varbit	quests/quest_gardenoftranquility	gardenoftranquility.varbit	high	stem garden; scripts gardenoftranquility
+varbit	981	varbit_garden_rosebush_pink_varbit	quests/quest_gardenoftranquility	gardenoftranquility.varbit	high	stem garden; scripts gardenoftranquility
+varbit	979	varbit_garden_rosebush_red_varbit	quests/quest_gardenoftranquility	gardenoftranquility.varbit	high	stem garden; scripts gardenoftranquility
+varbit	980	varbit_garden_rosebush_white_varbit	quests/quest_gardenoftranquility	gardenoftranquility.varbit	high	stem garden; scripts gardenoftranquility
+varbit	963	varbit_garden_saradomin_statue_varbit	quests/quest_gardenoftranquility	gardenoftranquility.varbit	high	stem garden; scripts gardenoftranquility
+varbit	983	varbit_garden_snowdrops_varbit	quests/quest_gardenoftranquility	gardenoftranquility.varbit	high	stem garden; scripts gardenoftranquility
+varbit	965	varbit_garden_trolley_varbit	quests/quest_gardenoftranquility	gardenoftranquility.varbit	high	stem garden; scripts gardenoftranquility
+varbit	987	varbit_garden_vines_varbit	quests/quest_gardenoftranquility	gardenoftranquility.varbit	high	stem garden; scripts gardenoftranquility
+varbit	985	varbit_garden_white_tree_varbit	quests/quest_gardenoftranquility	gardenoftranquility.varbit	high	stem garden; scripts gardenoftranquility
+varbit	4600	varbit_gargboss_dawn_statue_hidden	minigames/minigame_grotesque	grotesque.varbit	medium	gargoyle boss; grotesque guardians
+varbit	3318	varbit_gargboss_dusk_statue_hidden	minigames/minigame_grotesque	grotesque.varbit	medium	gargoyle boss; grotesque guardians
+varbit	4445	varbit_gargboss_healsphere1	minigames/minigame_grotesque	grotesque.varbit	medium	gargoyle boss; grotesque guardians
+varbit	6022	varbit_gargboss_healsphere2	minigames/minigame_grotesque	grotesque.varbit	medium	gargoyle boss; grotesque guardians
+varbit	6023	varbit_gargboss_healsphere3	minigames/minigame_grotesque	grotesque.varbit	medium	gargoyle boss; grotesque guardians
+varbit	2468	varbit_gargboss_unlocked_roof	minigames/minigame_grotesque	grotesque.varbit	medium	gargoyle boss; grotesque guardians
+varbit	15478	varbit_garlic_cocktail_shop_unlocked	areas/area_darkmeyer	darkmeyer.varbit	medium	used by darkm npc
+varbit	9177	varbit_gauntlet_boss_started	minigames/minigame_gauntlet	gauntlet.varbit	high	stem gauntlet; scripts minigame_gauntlet
+varbit	9292	varbit_gauntlet_corrupted	minigames/minigame_gauntlet	gauntlet.varbit	high	stem gauntlet; scripts minigame_gauntlet
+varbit	9289	varbit_gauntlet_current_room_x	minigames/minigame_gauntlet	gauntlet.varbit	high	stem gauntlet; scripts minigame_gauntlet
+varbit	9290	varbit_gauntlet_current_room_z	minigames/minigame_gauntlet	gauntlet.varbit	high	stem gauntlet; scripts minigame_gauntlet
+varbit	9179	varbit_gauntlet_reward_available	minigames/minigame_gauntlet	gauntlet.varbit	high	stem gauntlet; scripts minigame_gauntlet
+varbit	9240	varbit_gauntlet_room_0_found	minigames/minigame_gauntlet	gauntlet.varbit	high	stem gauntlet; scripts minigame_gauntlet
+varbit	9250	varbit_gauntlet_room_10_found	minigames/minigame_gauntlet	gauntlet.varbit	high	stem gauntlet; scripts minigame_gauntlet
+varbit	9251	varbit_gauntlet_room_11_found	minigames/minigame_gauntlet	gauntlet.varbit	high	stem gauntlet; scripts minigame_gauntlet
+varbit	9252	varbit_gauntlet_room_12_found	minigames/minigame_gauntlet	gauntlet.varbit	high	stem gauntlet; scripts minigame_gauntlet
+varbit	9253	varbit_gauntlet_room_13_found	minigames/minigame_gauntlet	gauntlet.varbit	high	stem gauntlet; scripts minigame_gauntlet
+varbit	9254	varbit_gauntlet_room_14_found	minigames/minigame_gauntlet	gauntlet.varbit	high	stem gauntlet; scripts minigame_gauntlet
+varbit	9255	varbit_gauntlet_room_15_found	minigames/minigame_gauntlet	gauntlet.varbit	high	stem gauntlet; scripts minigame_gauntlet
+varbit	9256	varbit_gauntlet_room_16_found	minigames/minigame_gauntlet	gauntlet.varbit	high	stem gauntlet; scripts minigame_gauntlet
+varbit	9257	varbit_gauntlet_room_17_found	minigames/minigame_gauntlet	gauntlet.varbit	high	stem gauntlet; scripts minigame_gauntlet
+varbit	9258	varbit_gauntlet_room_18_found	minigames/minigame_gauntlet	gauntlet.varbit	high	stem gauntlet; scripts minigame_gauntlet
+varbit	9259	varbit_gauntlet_room_19_found	minigames/minigame_gauntlet	gauntlet.varbit	high	stem gauntlet; scripts minigame_gauntlet
+varbit	9241	varbit_gauntlet_room_1_found	minigames/minigame_gauntlet	gauntlet.varbit	high	stem gauntlet; scripts minigame_gauntlet
+varbit	9260	varbit_gauntlet_room_20_found	minigames/minigame_gauntlet	gauntlet.varbit	high	stem gauntlet; scripts minigame_gauntlet
+varbit	9261	varbit_gauntlet_room_21_found	minigames/minigame_gauntlet	gauntlet.varbit	high	stem gauntlet; scripts minigame_gauntlet
+varbit	9262	varbit_gauntlet_room_22_found	minigames/minigame_gauntlet	gauntlet.varbit	high	stem gauntlet; scripts minigame_gauntlet
+varbit	9263	varbit_gauntlet_room_23_found	minigames/minigame_gauntlet	gauntlet.varbit	high	stem gauntlet; scripts minigame_gauntlet
+varbit	9264	varbit_gauntlet_room_24_found	minigames/minigame_gauntlet	gauntlet.varbit	high	stem gauntlet; scripts minigame_gauntlet
+varbit	9265	varbit_gauntlet_room_25_found	minigames/minigame_gauntlet	gauntlet.varbit	high	stem gauntlet; scripts minigame_gauntlet
+varbit	9266	varbit_gauntlet_room_26_found	minigames/minigame_gauntlet	gauntlet.varbit	high	stem gauntlet; scripts minigame_gauntlet
+varbit	9267	varbit_gauntlet_room_27_found	minigames/minigame_gauntlet	gauntlet.varbit	high	stem gauntlet; scripts minigame_gauntlet
+varbit	9268	varbit_gauntlet_room_28_found	minigames/minigame_gauntlet	gauntlet.varbit	high	stem gauntlet; scripts minigame_gauntlet
+varbit	9269	varbit_gauntlet_room_29_found	minigames/minigame_gauntlet	gauntlet.varbit	high	stem gauntlet; scripts minigame_gauntlet
+varbit	9242	varbit_gauntlet_room_2_found	minigames/minigame_gauntlet	gauntlet.varbit	high	stem gauntlet; scripts minigame_gauntlet
+varbit	9270	varbit_gauntlet_room_30_found	minigames/minigame_gauntlet	gauntlet.varbit	high	stem gauntlet; scripts minigame_gauntlet
+varbit	9271	varbit_gauntlet_room_31_found	minigames/minigame_gauntlet	gauntlet.varbit	high	stem gauntlet; scripts minigame_gauntlet
+varbit	9272	varbit_gauntlet_room_32_found	minigames/minigame_gauntlet	gauntlet.varbit	high	stem gauntlet; scripts minigame_gauntlet
+varbit	9273	varbit_gauntlet_room_33_found	minigames/minigame_gauntlet	gauntlet.varbit	high	stem gauntlet; scripts minigame_gauntlet
+varbit	9274	varbit_gauntlet_room_34_found	minigames/minigame_gauntlet	gauntlet.varbit	high	stem gauntlet; scripts minigame_gauntlet
+varbit	9275	varbit_gauntlet_room_35_found	minigames/minigame_gauntlet	gauntlet.varbit	high	stem gauntlet; scripts minigame_gauntlet
+varbit	9276	varbit_gauntlet_room_36_found	minigames/minigame_gauntlet	gauntlet.varbit	high	stem gauntlet; scripts minigame_gauntlet
+varbit	9277	varbit_gauntlet_room_37_found	minigames/minigame_gauntlet	gauntlet.varbit	high	stem gauntlet; scripts minigame_gauntlet
+varbit	9278	varbit_gauntlet_room_38_found	minigames/minigame_gauntlet	gauntlet.varbit	high	stem gauntlet; scripts minigame_gauntlet
+varbit	9279	varbit_gauntlet_room_39_found	minigames/minigame_gauntlet	gauntlet.varbit	high	stem gauntlet; scripts minigame_gauntlet
+varbit	9243	varbit_gauntlet_room_3_found	minigames/minigame_gauntlet	gauntlet.varbit	high	stem gauntlet; scripts minigame_gauntlet
+varbit	9280	varbit_gauntlet_room_40_found	minigames/minigame_gauntlet	gauntlet.varbit	high	stem gauntlet; scripts minigame_gauntlet
+varbit	9281	varbit_gauntlet_room_41_found	minigames/minigame_gauntlet	gauntlet.varbit	high	stem gauntlet; scripts minigame_gauntlet
+varbit	9282	varbit_gauntlet_room_42_found	minigames/minigame_gauntlet	gauntlet.varbit	high	stem gauntlet; scripts minigame_gauntlet
+varbit	9283	varbit_gauntlet_room_43_found	minigames/minigame_gauntlet	gauntlet.varbit	high	stem gauntlet; scripts minigame_gauntlet
+varbit	9284	varbit_gauntlet_room_44_found	minigames/minigame_gauntlet	gauntlet.varbit	high	stem gauntlet; scripts minigame_gauntlet
+varbit	9285	varbit_gauntlet_room_45_found	minigames/minigame_gauntlet	gauntlet.varbit	high	stem gauntlet; scripts minigame_gauntlet
+varbit	9286	varbit_gauntlet_room_46_found	minigames/minigame_gauntlet	gauntlet.varbit	high	stem gauntlet; scripts minigame_gauntlet
+varbit	9287	varbit_gauntlet_room_47_found	minigames/minigame_gauntlet	gauntlet.varbit	high	stem gauntlet; scripts minigame_gauntlet
+varbit	9288	varbit_gauntlet_room_48_found	minigames/minigame_gauntlet	gauntlet.varbit	high	stem gauntlet; scripts minigame_gauntlet
+varbit	9244	varbit_gauntlet_room_4_found	minigames/minigame_gauntlet	gauntlet.varbit	high	stem gauntlet; scripts minigame_gauntlet
+varbit	9245	varbit_gauntlet_room_5_found	minigames/minigame_gauntlet	gauntlet.varbit	high	stem gauntlet; scripts minigame_gauntlet
+varbit	9246	varbit_gauntlet_room_6_found	minigames/minigame_gauntlet	gauntlet.varbit	high	stem gauntlet; scripts minigame_gauntlet
+varbit	9247	varbit_gauntlet_room_7_found	minigames/minigame_gauntlet	gauntlet.varbit	high	stem gauntlet; scripts minigame_gauntlet
+varbit	9248	varbit_gauntlet_room_8_found	minigames/minigame_gauntlet	gauntlet.varbit	high	stem gauntlet; scripts minigame_gauntlet
+varbit	9249	varbit_gauntlet_room_9_found	minigames/minigame_gauntlet	gauntlet.varbit	high	stem gauntlet; scripts minigame_gauntlet
+varbit	9291	varbit_gauntlet_start	minigames/minigame_gauntlet	gauntlet.varbit	high	stem gauntlet; scripts minigame_gauntlet
+varbit	4396	varbit_ge_newoffer_quantity	interface_grandexchange	ge.varbit	high	scripts interface_grandexchange
+varbit	4397	varbit_ge_newoffer_type	interface_grandexchange	ge.varbit	high	scripts interface_grandexchange
+varbit	4439	varbit_ge_selectedslot	interface_grandexchange	ge.varbit	high	scripts interface_grandexchange
+varbit	17223	varbit_gemstone_crab_intro	areas/area_varlamore	gemstone_crab.varbit	high	scripts area_varlamore; gemstone crab
+varbit	574	varbit_giantdwarf_cousin_introduced	quests/quest_giantdwarf	giantdwarf.varbit	high	stem giantdwarf; scripts quest_giantdwarf
+varbit	578	varbit_giantdwarf_current_company	quests/quest_giantdwarf	giantdwarf.varbit	high	stem giantdwarf; scripts quest_giantdwarf
+varbit	579	varbit_giantdwarf_cutscene_guard_visible	quests/quest_giantdwarf	giantdwarf.varbit	high	stem giantdwarf; scripts quest_giantdwarf
+varbit	2782	varbit_giantdwarf_gotpair	quests/quest_giantdwarf	giantdwarf.varbit	high	stem giantdwarf; scripts quest_giantdwarf
+varbit	576	varbit_giantdwarf_model_state	quests/quest_giantdwarf	giantdwarf.varbit	high	stem giantdwarf; scripts quest_giantdwarf
+varbit	577	varbit_giantdwarf_original_company	quests/quest_giantdwarf	giantdwarf.varbit	high	stem giantdwarf; scripts quest_giantdwarf
+varbit	580	varbit_giantdwarf_pie_given	quests/quest_giantdwarf	giantdwarf.varbit	high	stem giantdwarf; scripts quest_giantdwarf
+varbit	2781	varbit_giantdwarf_player_had_completely_fixed_axe_at_least_once	quests/quest_giantdwarf	giantdwarf.varbit	high	stem giantdwarf; scripts quest_giantdwarf
+varbit	571	varbit_giantdwarf_quest	quests/quest_giantdwarf	giantdwarf.varbit	high	stem giantdwarf; scripts quest_giantdwarf
+varbit	582	varbit_giantdwarf_red_axe_gone	quests/quest_giantdwarf	giantdwarf.varbit	high	stem giantdwarf; scripts quest_giantdwarf
+varbit	581	varbit_giantdwarf_red_traders_gone	quests/quest_giantdwarf	giantdwarf.varbit	high	stem giantdwarf; scripts quest_giantdwarf
+varbit	573	varbit_giantdwarf_sculptor_introduced	quests/quest_giantdwarf	giantdwarf.varbit	high	stem giantdwarf; scripts quest_giantdwarf
+varbit	575	varbit_giantdwarf_statue_invis	quests/quest_giantdwarf	giantdwarf.varbit	high	stem giantdwarf; scripts quest_giantdwarf
+varbit	572	varbit_giantdwarf_veldaban_introduced	quests/quest_giantdwarf	giantdwarf.varbit	high	stem giantdwarf; scripts quest_giantdwarf
+varbit	584	varbit_giantdwarf_vermundi_givenbook	quests/quest_giantdwarf	giantdwarf.varbit	high	stem giantdwarf; scripts quest_giantdwarf
+varbit	13931	varbit_giants_foundry_bronze_count	quests/quest_sleepinggiants	sleepinggiants.varbit	medium	scripts quest_sleepinggiants
+varbit	13907	varbit_giants_foundry_commission_word_1	quests/quest_sleepinggiants	sleepinggiants.varbit	medium	scripts quest_sleepinggiants
+varbit	13908	varbit_giants_foundry_commission_word_2	quests/quest_sleepinggiants	sleepinggiants.varbit	medium	scripts quest_sleepinggiants
+varbit	13937	varbit_giants_foundry_crucible_state	quests/quest_sleepinggiants	sleepinggiants.varbit	medium	scripts quest_sleepinggiants
+varbit	13932	varbit_giants_foundry_iron_count	quests/quest_sleepinggiants	sleepinggiants.varbit	medium	scripts quest_sleepinggiants
+varbit	13913	varbit_giants_foundry_mould_alloy_dificulty	quests/quest_sleepinggiants	sleepinggiants.varbit	medium	scripts quest_sleepinggiants
+varbit	13909	varbit_giants_foundry_mould_current_tab	quests/quest_sleepinggiants	sleepinggiants.varbit	medium	scripts quest_sleepinggiants
+varbit	13911	varbit_giants_foundry_mould_selected_blade	quests/quest_sleepinggiants	sleepinggiants.varbit	medium	scripts quest_sleepinggiants
+varbit	13910	varbit_giants_foundry_mould_selected_ricasso	quests/quest_sleepinggiants	sleepinggiants.varbit	medium	scripts quest_sleepinggiants
+varbit	13912	varbit_giants_foundry_mould_selected_tip	quests/quest_sleepinggiants	sleepinggiants.varbit	medium	scripts quest_sleepinggiants
+varbit	13914	varbit_giants_foundry_mould_state	quests/quest_sleepinggiants	sleepinggiants.varbit	medium	scripts quest_sleepinggiants
+varbit	13949	varbit_giants_foundry_preform_completion	quests/quest_sleepinggiants	sleepinggiants.varbit	medium	scripts quest_sleepinggiants
+varbit	13938	varbit_giants_foundry_preform_dificulty	quests/quest_sleepinggiants	sleepinggiants.varbit	medium	scripts quest_sleepinggiants
+varbit	13939	varbit_giants_foundry_preform_quality	quests/quest_sleepinggiants	sleepinggiants.varbit	medium	scripts quest_sleepinggiants
+varbit	13950	varbit_giants_foundry_preform_start_quality	quests/quest_sleepinggiants	sleepinggiants.varbit	medium	scripts quest_sleepinggiants
+varbit	13947	varbit_giants_foundry_preform_stored	quests/quest_sleepinggiants	sleepinggiants.varbit	medium	scripts quest_sleepinggiants
+varbit	13948	varbit_giants_foundry_preform_temperature	quests/quest_sleepinggiants	sleepinggiants.varbit	medium	scripts quest_sleepinggiants
+varbit	13940	varbit_giants_foundry_seed_1	quests/quest_sleepinggiants	sleepinggiants.varbit	medium	scripts quest_sleepinggiants
+varbit	13941	varbit_giants_foundry_seed_2	quests/quest_sleepinggiants	sleepinggiants.varbit	medium	scripts quest_sleepinggiants
+varbit	13946	varbit_giants_foundry_seed_0	quests/quest_sleepinggiants	sleepinggiants.varbit	medium	scripts quest_sleepinggiants
+varbit	2517	varbit_gnome_chosen_cuisine	skill_cooking	cooking.varbit	medium	scripts skill_cooking
+varbit	599	varbit_gnometracker_h	quests/quest_tree	quest_tree.varbit	high	scripts quest_tree
+varbit	601	varbit_gnometracker_x	quests/quest_tree	quest_tree.varbit	high	scripts quest_tree
+varbit	600	varbit_gnometracker_y	quests/quest_tree	quest_tree.varbit	high	scripts quest_tree
 varbit	15726	varbit_goat_pit_state	stay	-	high	no evidence of home
-varbit	2379	varbit_gobdip_crate1_searched	quests/quest_gobdip	configs/quest_gobdip.varbit	high	stem gobdip; scripts quest_gobdip
-varbit	2380	varbit_gobdip_crate2_searched	quests/quest_gobdip	configs/quest_gobdip.varbit	high	stem gobdip; scripts quest_gobdip
-varbit	2381	varbit_gobdip_crate3_searched	quests/quest_gobdip	configs/quest_gobdip.varbit	high	stem gobdip; scripts quest_gobdip
-varbit	13594	varbit_gobdip_grubfoot_vis	quests/quest_gobdip	configs/quest_gobdip.varbit	high	stem gobdip; scripts quest_gobdip
-varbit	13595	varbit_gobdip_know_about_armour	quests/quest_gobdip	configs/quest_gobdip.varbit	high	stem gobdip; scripts quest_gobdip
-varbit	13596	varbit_gobdip_know_about_dye	quests/quest_gobdip	configs/quest_gobdip.varbit	high	stem gobdip; scripts quest_gobdip
-varbit	2378	varbit_gobdip_main	quests/quest_gobdip	configs/quest_gobdip.varbit	high	stem gobdip; scripts quest_gobdip
-varbit	13597	varbit_gobdip_met_aggie	quests/quest_gobdip	configs/quest_gobdip.varbit	high	stem gobdip; scripts quest_gobdip
-varbit	3973	varbit_godwars_counter_armadyl	areas/area_godwars	configs/godwars.varbit	high	stem godwars; scripts area_godwars
-varbit	3975	varbit_godwars_counter_bandos	areas/area_godwars	configs/godwars.varbit	high	stem godwars; scripts area_godwars
-varbit	3972	varbit_godwars_counter_saradomin	areas/area_godwars	configs/godwars.varbit	high	stem godwars; scripts area_godwars
-varbit	3976	varbit_godwars_counter_zamorak	areas/area_godwars	configs/godwars.varbit	high	stem godwars; scripts area_godwars
-varbit	13080	varbit_godwars_counter_zaros	areas/area_godwars	configs/godwars.varbit	high	stem godwars; scripts area_godwars
-varbit	11708	varbit_godwars_entrance	areas/area_godwars	configs/godwars.varbit	high	stem godwars; scripts area_godwars
-varbit	3966	varbit_godwars_entrance_rope	areas/area_godwars	configs/godwars.varbit	high	stem godwars; scripts area_godwars
-varbit	3969	varbit_godwars_palladin1	areas/area_godwars	configs/godwars.varbit	high	stem godwars; scripts area_godwars
-varbit	3970	varbit_godwars_palladin2	areas/area_godwars	configs/godwars.varbit	high	stem godwars; scripts area_godwars
-varbit	4733	varbit_godwars_saradomin_light	areas/area_godwars	configs/godwars.varbit	high	stem godwars; scripts area_godwars
-varbit	3967	varbit_godwars_saradomin_rope1	areas/area_godwars	configs/godwars.varbit	high	stem godwars; scripts area_godwars
-varbit	3968	varbit_godwars_saradomin_rope2	areas/area_godwars	configs/godwars.varbit	high	stem godwars; scripts area_godwars
-varbit	346	varbit_golem_a	quests/quest_golem	configs/golem.varbit	high	stem golem; scripts quest_golem
-varbit	347	varbit_golem_b	quests/quest_golem	configs/golem.varbit	high	stem golem; scripts quest_golem
+varbit	2379	varbit_gobdip_crate1_searched	quests/quest_gobdip	quest_gobdip.varbit	high	stem gobdip; scripts quest_gobdip
+varbit	2380	varbit_gobdip_crate2_searched	quests/quest_gobdip	quest_gobdip.varbit	high	stem gobdip; scripts quest_gobdip
+varbit	2381	varbit_gobdip_crate3_searched	quests/quest_gobdip	quest_gobdip.varbit	high	stem gobdip; scripts quest_gobdip
+varbit	13594	varbit_gobdip_grubfoot_vis	quests/quest_gobdip	quest_gobdip.varbit	high	stem gobdip; scripts quest_gobdip
+varbit	13595	varbit_gobdip_know_about_armour	quests/quest_gobdip	quest_gobdip.varbit	high	stem gobdip; scripts quest_gobdip
+varbit	13596	varbit_gobdip_know_about_dye	quests/quest_gobdip	quest_gobdip.varbit	high	stem gobdip; scripts quest_gobdip
+varbit	2378	varbit_gobdip_main	quests/quest_gobdip	quest_gobdip.varbit	high	stem gobdip; scripts quest_gobdip
+varbit	13597	varbit_gobdip_met_aggie	quests/quest_gobdip	quest_gobdip.varbit	high	stem gobdip; scripts quest_gobdip
+varbit	3973	varbit_godwars_counter_armadyl	areas/area_godwars	godwars.varbit	high	stem godwars; scripts area_godwars
+varbit	3975	varbit_godwars_counter_bandos	areas/area_godwars	godwars.varbit	high	stem godwars; scripts area_godwars
+varbit	3972	varbit_godwars_counter_saradomin	areas/area_godwars	godwars.varbit	high	stem godwars; scripts area_godwars
+varbit	3976	varbit_godwars_counter_zamorak	areas/area_godwars	godwars.varbit	high	stem godwars; scripts area_godwars
+varbit	13080	varbit_godwars_counter_zaros	areas/area_godwars	godwars.varbit	high	stem godwars; scripts area_godwars
+varbit	11708	varbit_godwars_entrance	areas/area_godwars	godwars.varbit	high	stem godwars; scripts area_godwars
+varbit	3966	varbit_godwars_entrance_rope	areas/area_godwars	godwars.varbit	high	stem godwars; scripts area_godwars
+varbit	3969	varbit_godwars_palladin1	areas/area_godwars	godwars.varbit	high	stem godwars; scripts area_godwars
+varbit	3970	varbit_godwars_palladin2	areas/area_godwars	godwars.varbit	high	stem godwars; scripts area_godwars
+varbit	4733	varbit_godwars_saradomin_light	areas/area_godwars	godwars.varbit	high	stem godwars; scripts area_godwars
+varbit	3967	varbit_godwars_saradomin_rope1	areas/area_godwars	godwars.varbit	high	stem godwars; scripts area_godwars
+varbit	3968	varbit_godwars_saradomin_rope2	areas/area_godwars	godwars.varbit	high	stem godwars; scripts area_godwars
+varbit	346	varbit_golem_a	quests/quest_golem	golem.varbit	high	stem golem; scripts quest_golem
+varbit	347	varbit_golem_b	quests/quest_golem	golem.varbit	high	stem golem; scripts quest_golem

@@ -1,7 +1,7 @@
 Least sure decisions (batches 0560-0563, all objs):
-- dummy_* appearance items (about 190): all to player/configs/dummy.obj (medium). Alternatives: trail, pestcontrol, skillcape homes by theme.
+- dummy_* appearance items (about 190): all to player/osrs243/dummy.obj (medium). Alternatives: trail, pestcontrol, skillcape homes by theme.
 - pattern_*_dummy (about 105) plus pattern_reward (Book of Knowledge): proposed macro_surprise_exam (Surprise Exam random event). Near ids said skill_construction.
-- dni23_* test clothing: general/configs/dni23.obj, low (near ids only).
+- dni23_* test clothing: general/osrs243/dni23.obj, low (near ids only).
 - *_icon_dummy: split by feature (skill icons to the skill, tutor icons to tutorial, rest general/icon_dummy.obj). Alternative: all tutorial.
 - Leagues echo orbs, event helpers, wwf, xmas, pride: seasonal. fai_varrock_* furniture: areas/varrock (alt skill_construction).
 - castle_drakan vs area_vampyrium for maggot eggs, tarnished gear, sangvesti keys (castle_drakan) and grapes/potions (vampyrium).

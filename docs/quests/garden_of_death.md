@@ -18,6 +18,6 @@ Farming XP. Four dungeons (Mount Quidamortem camp, Molch Island, Xeric's Shrine,
 one stone tablet each, a word-translation interface (Attempt Translation) and carvings, chest
 labels and a compass that teach the words. No npcs, no combat, no dialogue.
 
-Implementation: `quest_gardenofdeath/scripts/gardenofdeath.rs2` (state ladder in its header),
+Implementation: `quest_gardenofdeath/osrs243/gardenofdeath.rs2` (state ladder in its header),
 `gardenofdeath_words.rs2` (32 words, 77 meanings, four tablets). Stage word sets are Quest Helper's
 inputWords1..4. Walkthrough: docs/quests/ladders/gardenofdeath.notes.md.

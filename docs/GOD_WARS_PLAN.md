@@ -1,7 +1,7 @@
 # God Wars Dungeon implementation plan
 
 > **Layout note (2026-12-15).** Parts of this page predate the current content layout: every
-> record is now authored whole in one home under `server/scripts/<rev>/<area or feature>/configs/`,
+> record is now authored whole in one home under `scripts/<area or feature>/<rev>/`,
 > named by `pack/<world>/<type>.packsources` (docs/PACK_REVCONFIG.md, "The content layout as it is").
 > Where it names a `configs/<rev>/all.<type>` export, a `*.generated.<type>` layer or a tracked
 > `_unpack`, read the record in its home; a server-only param is a `server_param=` line.
@@ -493,8 +493,8 @@ diagnostic evidence.
 ## Audit-start repository baseline and known gaps
 
 At the start of this audit, the implementation lived in
-`OSRS-Content/osrs-content/server/scripts/osrs243/areas/area_godwars/`, with classic
-spawns in `areas/world/configs/m44_82.spawn`, `m44_83.spawn`, `m45_82.spawn`, and
+`OSRS-Content/osrs-content/scripts/areas/area_godwars/osrs243/`, with classic
+spawns in `areas/world/osrs243/m44_82.spawn`, `m44_83.spawn`, `m45_82.spawn`, and
 `m45_83.spawn`. It is useful scaffolding, but it is not the acceptance baseline:
 
 - `godwars_entrance.rs2` has rope access, four faction counters, 40-KC doors,

@@ -131,24 +131,24 @@ dbrow	15532	node164	stay	-	medium	unnamed talent node; no refs
 dbrow	15533	node165	stay	-	medium	unnamed talent node; no refs
 dbrow	15534	node166	stay	-	medium	unnamed talent node; no refs
 dbrow	15535	node167	stay	-	medium	unnamed talent node; no refs
-dbrow	2344	none_facial_hair	player	configs/player_design.dbrow	medium	character design style table
-dbrow	6029	null_hotspot	skill_construction	configs/poh_runtime_generated.dbrow	medium	poh hotspot table; construction scripts
-dbrow	17129	obligator_smash	skill_combat	configs/combat.dbrow	high	combat anim; skill_combat script
-dbrow	16949	omnishop_currency_abyssal_pearl	minigames/minigame_gotr	configs/gotr_shop.dbrow	medium	currency used by feature shop dbrows
-dbrow	2466	omnishop_currency_bh_points	minigames/game_bountyhunter	configs/bountyhunter_shop.dbrow	medium	currency used by feature shop dbrows
+dbrow	2344	none_facial_hair	player	player_design.dbrow	medium	character design style table
+dbrow	6029	null_hotspot	skill_construction	poh_runtime_generated.dbrow	medium	poh hotspot table; construction scripts
+dbrow	17129	obligator_smash	skill_combat	combat.dbrow	high	combat anim; skill_combat script
+dbrow	16949	omnishop_currency_abyssal_pearl	minigames/minigame_gotr	gotr_shop.dbrow	medium	currency used by feature shop dbrows
+dbrow	2466	omnishop_currency_bh_points	minigames/game_bountyhunter	bountyhunter_shop.dbrow	medium	currency used by feature shop dbrows
 dbrow	3545	omnishop_currency_brew_pieces	stay	-	medium	trouble brewing currency; no folder
-dbrow	5105	omnishop_currency_cw_plaudits	minigames/minigame_castlewars	configs/castlewars_shop.dbrow	medium	currency used by feature shop dbrows
-dbrow	5104	omnishop_currency_cw_tickets	minigames/minigame_castlewars	configs/castlewars_shop.dbrow	medium	currency used by feature shop dbrows
-dbrow	1206	omnishop_currency_deadman_points	minigames/minigame_deadman	configs/deadman_shop.dbrow	medium	currency used by feature shop dbrows
-dbrow	9576	omnishop_currency_deadman_skull_points	minigames/minigame_deadman	configs/deadman_shop.dbrow	medium	currency used by feature shop dbrows
-dbrow	5460	omnishop_currency_ent_totems_research_points	minigames/minigame_ent_totems	configs/ent_totems_shop.dbrow	medium	currency used by feature shop dbrows
-dbrow	17341	omnishop_currency_marks_of_grace	skill_agility	configs/rooftops_shop.dbrow	medium	rooftops shop; marks of grace
-dbrow	3747	omnishop_currency_mixology_aga	minigames/minigame_mastering_mixology	configs/mastering_mixology.dbrow	high	stem mixology; declared minigame
-dbrow	3749	omnishop_currency_mixology_lye	minigames/minigame_mastering_mixology	configs/mastering_mixology.dbrow	high	stem mixology; declared minigame
-dbrow	3748	omnishop_currency_mixology_mox	minigames/minigame_mastering_mixology	configs/mastering_mixology.dbrow	high	stem mixology; declared minigame
-dbrow	16954	omnishop_currency_spirit_flakes	minigames/minigame_tempoross	configs/tempoross_shop.dbrow	medium	currency used by feature shop dbrows
-dbrow	17149	omnishop_currency_tfa_supply_points	areas/area_guthixian_archive	configs/guthixian_archive_shop.dbrow	medium	currency used by feature shop dbrows
-dbrow	4982	omnishop_currency_tithe_points	skill_farming	configs/farming_shop.dbrow	medium	currency used by feature shop dbrows
+dbrow	5105	omnishop_currency_cw_plaudits	minigames/minigame_castlewars	castlewars_shop.dbrow	medium	currency used by feature shop dbrows
+dbrow	5104	omnishop_currency_cw_tickets	minigames/minigame_castlewars	castlewars_shop.dbrow	medium	currency used by feature shop dbrows
+dbrow	1206	omnishop_currency_deadman_points	minigames/minigame_deadman	deadman_shop.dbrow	medium	currency used by feature shop dbrows
+dbrow	9576	omnishop_currency_deadman_skull_points	minigames/minigame_deadman	deadman_shop.dbrow	medium	currency used by feature shop dbrows
+dbrow	5460	omnishop_currency_ent_totems_research_points	minigames/minigame_ent_totems	ent_totems_shop.dbrow	medium	currency used by feature shop dbrows
+dbrow	17341	omnishop_currency_marks_of_grace	skill_agility	rooftops_shop.dbrow	medium	rooftops shop; marks of grace
+dbrow	3747	omnishop_currency_mixology_aga	minigames/minigame_mastering_mixology	mastering_mixology.dbrow	high	stem mixology; declared minigame
+dbrow	3749	omnishop_currency_mixology_lye	minigames/minigame_mastering_mixology	mastering_mixology.dbrow	high	stem mixology; declared minigame
+dbrow	3748	omnishop_currency_mixology_mox	minigames/minigame_mastering_mixology	mastering_mixology.dbrow	high	stem mixology; declared minigame
+dbrow	16954	omnishop_currency_spirit_flakes	minigames/minigame_tempoross	tempoross_shop.dbrow	medium	currency used by feature shop dbrows
+dbrow	17149	omnishop_currency_tfa_supply_points	areas/area_guthixian_archive	guthixian_archive_shop.dbrow	medium	currency used by feature shop dbrows
+dbrow	4982	omnishop_currency_tithe_points	skill_farming	farming_shop.dbrow	medium	currency used by feature shop dbrows
 dbrow	2469	omnishop_test_shop_1_stock_0	stay	-	high	omnishop test shop
 dbrow	2470	omnishop_test_shop_1_stock_1	stay	-	high	omnishop test shop
 dbrow	2471	omnishop_test_shop_1_stock_2	stay	-	high	omnishop test shop
@@ -163,89 +163,89 @@ dbrow	2481	omnishop_test_shop_3_stock_1	stay	-	high	omnishop test shop
 dbrow	2482	omnishop_test_shop_3_stock_2	stay	-	high	omnishop test shop
 dbrow	2483	omnishop_test_shop_3_stock_3	stay	-	high	omnishop test shop
 dbrow	2484	omnishop_test_shop_3_stock_4	stay	-	high	omnishop test shop
-dbrow	6097	oubliette_trap_hotspot	skill_construction	configs/poh_runtime_generated.dbrow	high	poh hotspot table; construction scripts
-dbrow	9650	ourania_teleport	skill_magic	configs/teleport_generic.dbrow	high	teleport_generic table; magic spells
-dbrow	6149	outfitstand_hotspot	skill_construction	configs/poh_runtime_generated.dbrow	high	poh hotspot table; construction scripts
-dbrow	9647	paddewwa_teleport	skill_magic	configs/teleport_generic.dbrow	high	teleport_generic table; magic spells
-dbrow	6054	party_game_hotspot	skill_construction	configs/poh_runtime_generated.dbrow	high	poh hotspot table; construction scripts
-dbrow	6129	pet_combatring_hotspot	skill_construction	configs/poh_runtime_generated.dbrow	high	poh hotspot table; construction scripts
-dbrow	6131	petfeeder_hotspot	skill_construction	configs/poh_runtime_generated.dbrow	high	poh hotspot table; construction scripts
-dbrow	6127	pethouse_hotspot	skill_construction	configs/poh_runtime_generated.dbrow	high	poh hotspot table; construction scripts
-dbrow	6130	petlist_hotspot	skill_construction	configs/poh_runtime_generated.dbrow	high	poh hotspot table; construction scripts
-dbrow	3624	pigtails	player	configs/player_design.dbrow	medium	character design style table
-dbrow	2414	plaits	player	configs/player_design.dbrow	medium	character design style table
-dbrow	6110	plant_big_1_hotspot	skill_construction	configs/poh_runtime_generated.dbrow	high	poh hotspot table; construction scripts
-dbrow	6111	plant_big_2_hotspot	skill_construction	configs/poh_runtime_generated.dbrow	high	poh hotspot table; construction scripts
-dbrow	6112	plant_small_1_hotspot	skill_construction	configs/poh_runtime_generated.dbrow	high	poh hotspot table; construction scripts
-dbrow	6113	plant_small_2_hotspot	skill_construction	configs/poh_runtime_generated.dbrow	high	poh hotspot table; construction scripts
-dbrow	2351	pointy_facial_hair	player	configs/player_design.dbrow	medium	character design style table
-dbrow	2400	pompadour	player	configs/player_design.dbrow	medium	character design style table
-dbrow	3628	ponytail	player	configs/player_design.dbrow	medium	character design style table
-dbrow	16271	port_khazard_teleport	skill_magic	configs/teleport_generic.dbrow	medium	teleport_generic table; magic spells
-dbrow	6090	portal_focus_hotspot	skill_construction	configs/poh_runtime_generated.dbrow	high	poh hotspot table; construction scripts
-dbrow	6089	portal_hotspot	skill_construction	configs/poh_runtime_generated.dbrow	high	poh hotspot table; construction scripts
-dbrow	6091	portal_nexus_hotspot	skill_construction	configs/poh_runtime_generated.dbrow	high	poh hotspot table; construction scripts
-dbrow	6068	portrait_hotspot	skill_construction	configs/poh_runtime_generated.dbrow	high	poh hotspot table; construction scripts
-dbrow	922	pride17_scarf	seasonal	configs/seasonal.dbrow	medium	seasonal pride/halloween transmog
-dbrow	176	pride22_flower_crown_asexual	seasonal	configs/seasonal.dbrow	medium	seasonal pride/halloween transmog
-dbrow	175	pride22_flower_crown_bisexual	seasonal	configs/seasonal.dbrow	medium	seasonal pride/halloween transmog
-dbrow	2319	pride22_flower_crown_gay	seasonal	configs/seasonal.dbrow	medium	seasonal pride/halloween transmog
-dbrow	2317	pride22_flower_crown_genderqueer	seasonal	configs/seasonal.dbrow	medium	seasonal pride/halloween transmog
-dbrow	2318	pride22_flower_crown_lesbian	seasonal	configs/seasonal.dbrow	medium	seasonal pride/halloween transmog
-dbrow	179	pride22_flower_crown_nonbinary	seasonal	configs/seasonal.dbrow	medium	seasonal pride/halloween transmog
-dbrow	178	pride22_flower_crown_pansexual	seasonal	configs/seasonal.dbrow	medium	seasonal pride/halloween transmog
-dbrow	177	pride22_flower_crown_transgender	seasonal	configs/seasonal.dbrow	medium	seasonal pride/halloween transmog
-dbrow	2499	pride23_jumper_asexual	seasonal	configs/seasonal.dbrow	medium	seasonal pride/halloween transmog
-dbrow	2498	pride23_jumper_bisexual	seasonal	configs/seasonal.dbrow	medium	seasonal pride/halloween transmog
-dbrow	2505	pride23_jumper_gay	seasonal	configs/seasonal.dbrow	medium	seasonal pride/halloween transmog
-dbrow	2503	pride23_jumper_genderqueer	seasonal	configs/seasonal.dbrow	medium	seasonal pride/halloween transmog
-dbrow	2504	pride23_jumper_lesbian	seasonal	configs/seasonal.dbrow	medium	seasonal pride/halloween transmog
-dbrow	2502	pride23_jumper_nonbinary	seasonal	configs/seasonal.dbrow	medium	seasonal pride/halloween transmog
-dbrow	2501	pride23_jumper_pansexual	seasonal	configs/seasonal.dbrow	medium	seasonal pride/halloween transmog
-dbrow	2500	pride23_jumper_transgender	seasonal	configs/seasonal.dbrow	medium	seasonal pride/halloween transmog
-dbrow	2490	pride23_scarf_asexual	seasonal	configs/seasonal.dbrow	medium	seasonal pride/halloween transmog
-dbrow	2489	pride23_scarf_bisexual	seasonal	configs/seasonal.dbrow	medium	seasonal pride/halloween transmog
-dbrow	2496	pride23_scarf_gay	seasonal	configs/seasonal.dbrow	medium	seasonal pride/halloween transmog
-dbrow	2494	pride23_scarf_genderqueer	seasonal	configs/seasonal.dbrow	medium	seasonal pride/halloween transmog
-dbrow	2495	pride23_scarf_lesbian	seasonal	configs/seasonal.dbrow	medium	seasonal pride/halloween transmog
-dbrow	2493	pride23_scarf_nonbinary	seasonal	configs/seasonal.dbrow	medium	seasonal pride/halloween transmog
-dbrow	2492	pride23_scarf_pansexual	seasonal	configs/seasonal.dbrow	medium	seasonal pride/halloween transmog
-dbrow	2491	pride23_scarf_transgender	seasonal	configs/seasonal.dbrow	medium	seasonal pride/halloween transmog
-dbrow	3578	pride24_cape_asexual	seasonal	configs/seasonal.dbrow	medium	seasonal pride/halloween transmog
-dbrow	3577	pride24_cape_bisexual	seasonal	configs/seasonal.dbrow	medium	seasonal pride/halloween transmog
-dbrow	3584	pride24_cape_gay	seasonal	configs/seasonal.dbrow	medium	seasonal pride/halloween transmog
-dbrow	3582	pride24_cape_genderqueer	seasonal	configs/seasonal.dbrow	medium	seasonal pride/halloween transmog
-dbrow	3583	pride24_cape_lesbian	seasonal	configs/seasonal.dbrow	medium	seasonal pride/halloween transmog
-dbrow	3581	pride24_cape_nonbinary	seasonal	configs/seasonal.dbrow	medium	seasonal pride/halloween transmog
-dbrow	3580	pride24_cape_pansexual	seasonal	configs/seasonal.dbrow	medium	seasonal pride/halloween transmog
-dbrow	3579	pride24_cape_transgender	seasonal	configs/seasonal.dbrow	medium	seasonal pride/halloween transmog
-dbrow	3587	pride24_shirt_asexual	seasonal	configs/seasonal.dbrow	medium	seasonal pride/halloween transmog
-dbrow	3586	pride24_shirt_bisexual	seasonal	configs/seasonal.dbrow	medium	seasonal pride/halloween transmog
-dbrow	3593	pride24_shirt_gay	seasonal	configs/seasonal.dbrow	medium	seasonal pride/halloween transmog
-dbrow	3591	pride24_shirt_genderqueer	seasonal	configs/seasonal.dbrow	medium	seasonal pride/halloween transmog
-dbrow	3592	pride24_shirt_lesbian	seasonal	configs/seasonal.dbrow	medium	seasonal pride/halloween transmog
-dbrow	3590	pride24_shirt_nonbinary	seasonal	configs/seasonal.dbrow	medium	seasonal pride/halloween transmog
-dbrow	3589	pride24_shirt_pansexual	seasonal	configs/seasonal.dbrow	medium	seasonal pride/halloween transmog
-dbrow	3588	pride24_shirt_transgender	seasonal	configs/seasonal.dbrow	medium	seasonal pride/halloween transmog
-dbrow	2372	princely	player	configs/player_design.dbrow	medium	character design style table
-dbrow	6055	prize_chest_hotspot	skill_construction	configs/poh_runtime_generated.dbrow	high	poh hotspot table; construction scripts
-dbrow	16961	pug	quests/quest_ruffsituation	configs/ruffsituation.dbrow	low	dog pet colours; dogq adoptable pets
-dbrow	2408	punk	player	configs/player_design.dbrow	medium	character design style table
-dbrow	0	quest_animalmagnetism	quests/quest_animalmagnetism	configs/animalmagnetism.dbrow	high	quest row; quest folder
-dbrow	1	quest_anothersliceofham	quests/quest_anothersliceofham	configs/anothersliceofham.dbrow	high	quest row; quest folder
-dbrow	3	quest_ascentofarceuus	quests/quest_ascentofarceuus	configs/ascentofarceuus.dbrow	high	quest row; quest folder
-dbrow	3513	quest_atfirstlight	quests/quest_atfirstlight	configs/atfirstlight.dbrow	high	quest row; quest folder
-dbrow	6	quest_belowicemountain	quests/quest_belowicemountain	configs/belowicemountain.dbrow	high	quest row; quest folder
-dbrow	168	quest_beneathcursedsands	quests/quest_beneathcursedsands	configs/beneathcursedsands.dbrow	high	quest row; quest folder
-dbrow	7	quest_betweenarock	quests/quest_betweenarock	configs/betweenarock.dbrow	high	quest row; quest folder
-dbrow	8	quest_bigchompybirdhunting	quests/quest_chompybird	configs/chompybird.dbrow	high	quest row; quest folder
-dbrow	9	quest_biohazard	quests/quest_biohazard	configs/biohazard.dbrow	high	quest row; quest folder
-dbrow	17316	quest_birdsandthewasps	quests/quest_birdsandthewasps	configs/birdsandthewasps.dbrow	medium	quest row; quest folder
-dbrow	10	quest_blackknightsfortress	quests/quest_blackknight	configs/blackknight.dbrow	high	quest row; quest folder
-dbrow	16414	quest_bloodmoonrises	quests/quest_bloodmoonrises	configs/bloodmoonrises.dbrow	medium	quest row; quest folder
-dbrow	11	quest_bonevoyage	quests/quest_bonevoyage	configs/bonevoyage.dbrow	high	quest row; quest folder
-dbrow	12	quest_cabinfever	quests/quest_cabinfever	configs/cabinfever.dbrow	high	quest row; quest folder
-dbrow	3450	quest_childrenofthesun	quests/quest_childrenofthesun	configs/childrenofthesun.dbrow	high	quest row; quest folder
-dbrow	13	quest_clientofkourend	quests/quest_clientofkourend	configs/clientofkourend.dbrow	high	quest row; quest folder
-dbrow	14	quest_clocktower	quests/quest_cog	configs/cog.dbrow	high	quest row; quest folder
-dbrow	15	quest_coldwar	quests/quest_coldwar	configs/coldwar.dbrow	high	quest row; quest folder
+dbrow	6097	oubliette_trap_hotspot	skill_construction	poh_runtime_generated.dbrow	high	poh hotspot table; construction scripts
+dbrow	9650	ourania_teleport	skill_magic	teleport_generic.dbrow	high	teleport_generic table; magic spells
+dbrow	6149	outfitstand_hotspot	skill_construction	poh_runtime_generated.dbrow	high	poh hotspot table; construction scripts
+dbrow	9647	paddewwa_teleport	skill_magic	teleport_generic.dbrow	high	teleport_generic table; magic spells
+dbrow	6054	party_game_hotspot	skill_construction	poh_runtime_generated.dbrow	high	poh hotspot table; construction scripts
+dbrow	6129	pet_combatring_hotspot	skill_construction	poh_runtime_generated.dbrow	high	poh hotspot table; construction scripts
+dbrow	6131	petfeeder_hotspot	skill_construction	poh_runtime_generated.dbrow	high	poh hotspot table; construction scripts
+dbrow	6127	pethouse_hotspot	skill_construction	poh_runtime_generated.dbrow	high	poh hotspot table; construction scripts
+dbrow	6130	petlist_hotspot	skill_construction	poh_runtime_generated.dbrow	high	poh hotspot table; construction scripts
+dbrow	3624	pigtails	player	player_design.dbrow	medium	character design style table
+dbrow	2414	plaits	player	player_design.dbrow	medium	character design style table
+dbrow	6110	plant_big_1_hotspot	skill_construction	poh_runtime_generated.dbrow	high	poh hotspot table; construction scripts
+dbrow	6111	plant_big_2_hotspot	skill_construction	poh_runtime_generated.dbrow	high	poh hotspot table; construction scripts
+dbrow	6112	plant_small_1_hotspot	skill_construction	poh_runtime_generated.dbrow	high	poh hotspot table; construction scripts
+dbrow	6113	plant_small_2_hotspot	skill_construction	poh_runtime_generated.dbrow	high	poh hotspot table; construction scripts
+dbrow	2351	pointy_facial_hair	player	player_design.dbrow	medium	character design style table
+dbrow	2400	pompadour	player	player_design.dbrow	medium	character design style table
+dbrow	3628	ponytail	player	player_design.dbrow	medium	character design style table
+dbrow	16271	port_khazard_teleport	skill_magic	teleport_generic.dbrow	medium	teleport_generic table; magic spells
+dbrow	6090	portal_focus_hotspot	skill_construction	poh_runtime_generated.dbrow	high	poh hotspot table; construction scripts
+dbrow	6089	portal_hotspot	skill_construction	poh_runtime_generated.dbrow	high	poh hotspot table; construction scripts
+dbrow	6091	portal_nexus_hotspot	skill_construction	poh_runtime_generated.dbrow	high	poh hotspot table; construction scripts
+dbrow	6068	portrait_hotspot	skill_construction	poh_runtime_generated.dbrow	high	poh hotspot table; construction scripts
+dbrow	922	pride17_scarf	seasonal	seasonal.dbrow	medium	seasonal pride/halloween transmog
+dbrow	176	pride22_flower_crown_asexual	seasonal	seasonal.dbrow	medium	seasonal pride/halloween transmog
+dbrow	175	pride22_flower_crown_bisexual	seasonal	seasonal.dbrow	medium	seasonal pride/halloween transmog
+dbrow	2319	pride22_flower_crown_gay	seasonal	seasonal.dbrow	medium	seasonal pride/halloween transmog
+dbrow	2317	pride22_flower_crown_genderqueer	seasonal	seasonal.dbrow	medium	seasonal pride/halloween transmog
+dbrow	2318	pride22_flower_crown_lesbian	seasonal	seasonal.dbrow	medium	seasonal pride/halloween transmog
+dbrow	179	pride22_flower_crown_nonbinary	seasonal	seasonal.dbrow	medium	seasonal pride/halloween transmog
+dbrow	178	pride22_flower_crown_pansexual	seasonal	seasonal.dbrow	medium	seasonal pride/halloween transmog
+dbrow	177	pride22_flower_crown_transgender	seasonal	seasonal.dbrow	medium	seasonal pride/halloween transmog
+dbrow	2499	pride23_jumper_asexual	seasonal	seasonal.dbrow	medium	seasonal pride/halloween transmog
+dbrow	2498	pride23_jumper_bisexual	seasonal	seasonal.dbrow	medium	seasonal pride/halloween transmog
+dbrow	2505	pride23_jumper_gay	seasonal	seasonal.dbrow	medium	seasonal pride/halloween transmog
+dbrow	2503	pride23_jumper_genderqueer	seasonal	seasonal.dbrow	medium	seasonal pride/halloween transmog
+dbrow	2504	pride23_jumper_lesbian	seasonal	seasonal.dbrow	medium	seasonal pride/halloween transmog
+dbrow	2502	pride23_jumper_nonbinary	seasonal	seasonal.dbrow	medium	seasonal pride/halloween transmog
+dbrow	2501	pride23_jumper_pansexual	seasonal	seasonal.dbrow	medium	seasonal pride/halloween transmog
+dbrow	2500	pride23_jumper_transgender	seasonal	seasonal.dbrow	medium	seasonal pride/halloween transmog
+dbrow	2490	pride23_scarf_asexual	seasonal	seasonal.dbrow	medium	seasonal pride/halloween transmog
+dbrow	2489	pride23_scarf_bisexual	seasonal	seasonal.dbrow	medium	seasonal pride/halloween transmog
+dbrow	2496	pride23_scarf_gay	seasonal	seasonal.dbrow	medium	seasonal pride/halloween transmog
+dbrow	2494	pride23_scarf_genderqueer	seasonal	seasonal.dbrow	medium	seasonal pride/halloween transmog
+dbrow	2495	pride23_scarf_lesbian	seasonal	seasonal.dbrow	medium	seasonal pride/halloween transmog
+dbrow	2493	pride23_scarf_nonbinary	seasonal	seasonal.dbrow	medium	seasonal pride/halloween transmog
+dbrow	2492	pride23_scarf_pansexual	seasonal	seasonal.dbrow	medium	seasonal pride/halloween transmog
+dbrow	2491	pride23_scarf_transgender	seasonal	seasonal.dbrow	medium	seasonal pride/halloween transmog
+dbrow	3578	pride24_cape_asexual	seasonal	seasonal.dbrow	medium	seasonal pride/halloween transmog
+dbrow	3577	pride24_cape_bisexual	seasonal	seasonal.dbrow	medium	seasonal pride/halloween transmog
+dbrow	3584	pride24_cape_gay	seasonal	seasonal.dbrow	medium	seasonal pride/halloween transmog
+dbrow	3582	pride24_cape_genderqueer	seasonal	seasonal.dbrow	medium	seasonal pride/halloween transmog
+dbrow	3583	pride24_cape_lesbian	seasonal	seasonal.dbrow	medium	seasonal pride/halloween transmog
+dbrow	3581	pride24_cape_nonbinary	seasonal	seasonal.dbrow	medium	seasonal pride/halloween transmog
+dbrow	3580	pride24_cape_pansexual	seasonal	seasonal.dbrow	medium	seasonal pride/halloween transmog
+dbrow	3579	pride24_cape_transgender	seasonal	seasonal.dbrow	medium	seasonal pride/halloween transmog
+dbrow	3587	pride24_shirt_asexual	seasonal	seasonal.dbrow	medium	seasonal pride/halloween transmog
+dbrow	3586	pride24_shirt_bisexual	seasonal	seasonal.dbrow	medium	seasonal pride/halloween transmog
+dbrow	3593	pride24_shirt_gay	seasonal	seasonal.dbrow	medium	seasonal pride/halloween transmog
+dbrow	3591	pride24_shirt_genderqueer	seasonal	seasonal.dbrow	medium	seasonal pride/halloween transmog
+dbrow	3592	pride24_shirt_lesbian	seasonal	seasonal.dbrow	medium	seasonal pride/halloween transmog
+dbrow	3590	pride24_shirt_nonbinary	seasonal	seasonal.dbrow	medium	seasonal pride/halloween transmog
+dbrow	3589	pride24_shirt_pansexual	seasonal	seasonal.dbrow	medium	seasonal pride/halloween transmog
+dbrow	3588	pride24_shirt_transgender	seasonal	seasonal.dbrow	medium	seasonal pride/halloween transmog
+dbrow	2372	princely	player	player_design.dbrow	medium	character design style table
+dbrow	6055	prize_chest_hotspot	skill_construction	poh_runtime_generated.dbrow	high	poh hotspot table; construction scripts
+dbrow	16961	pug	quests/quest_ruffsituation	ruffsituation.dbrow	low	dog pet colours; dogq adoptable pets
+dbrow	2408	punk	player	player_design.dbrow	medium	character design style table
+dbrow	0	quest_animalmagnetism	quests/quest_animalmagnetism	animalmagnetism.dbrow	high	quest row; quest folder
+dbrow	1	quest_anothersliceofham	quests/quest_anothersliceofham	anothersliceofham.dbrow	high	quest row; quest folder
+dbrow	3	quest_ascentofarceuus	quests/quest_ascentofarceuus	ascentofarceuus.dbrow	high	quest row; quest folder
+dbrow	3513	quest_atfirstlight	quests/quest_atfirstlight	atfirstlight.dbrow	high	quest row; quest folder
+dbrow	6	quest_belowicemountain	quests/quest_belowicemountain	belowicemountain.dbrow	high	quest row; quest folder
+dbrow	168	quest_beneathcursedsands	quests/quest_beneathcursedsands	beneathcursedsands.dbrow	high	quest row; quest folder
+dbrow	7	quest_betweenarock	quests/quest_betweenarock	betweenarock.dbrow	high	quest row; quest folder
+dbrow	8	quest_bigchompybirdhunting	quests/quest_chompybird	chompybird.dbrow	high	quest row; quest folder
+dbrow	9	quest_biohazard	quests/quest_biohazard	biohazard.dbrow	high	quest row; quest folder
+dbrow	17316	quest_birdsandthewasps	quests/quest_birdsandthewasps	birdsandthewasps.dbrow	medium	quest row; quest folder
+dbrow	10	quest_blackknightsfortress	quests/quest_blackknight	blackknight.dbrow	high	quest row; quest folder
+dbrow	16414	quest_bloodmoonrises	quests/quest_bloodmoonrises	bloodmoonrises.dbrow	medium	quest row; quest folder
+dbrow	11	quest_bonevoyage	quests/quest_bonevoyage	bonevoyage.dbrow	high	quest row; quest folder
+dbrow	12	quest_cabinfever	quests/quest_cabinfever	cabinfever.dbrow	high	quest row; quest folder
+dbrow	3450	quest_childrenofthesun	quests/quest_childrenofthesun	childrenofthesun.dbrow	high	quest row; quest folder
+dbrow	13	quest_clientofkourend	quests/quest_clientofkourend	clientofkourend.dbrow	high	quest row; quest folder
+dbrow	14	quest_clocktower	quests/quest_cog	cog.dbrow	high	quest row; quest folder
+dbrow	15	quest_coldwar	quests/quest_coldwar	coldwar.dbrow	high	quest row; quest folder

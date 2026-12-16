@@ -4,7 +4,7 @@ Recording (rev 242.1, the owner's, 2026-11-21): **4634** "In Aid of the Myreque"
 in one 8,409-tick session, stage 0 to 430. Transcripts: `rsprox_index.py get 4634` (default,
 `--raw`, `--bas`). Ticks below are `[tick]` of 4634.
 
-Our content (`OSRS-Content/osrs-content/server/scripts/osrs243/quests/quest_inaidofthemyreque/`) was a
+Our content (`OSRS-Content/osrs-content/scripts/quests/quest_inaidofthemyreque/osrs243/`) was a
 quest-helper/wiki "compatibility port": invented dialogue, op2 "Repair" overlays the cache does not
 have, the cellar and the crate collapsed to one click, invented stage values, the completion icon
 the Gadderhammer. None of the recording's pages matched it. It is rebuilt here from the recording;
@@ -255,5 +255,5 @@ could not talk to him: he drifted to 3492,3211, three tiles across the booth, ou
   pick from the 22 two copies used.
 - The silver panel's Ivandis cell is not shown/hidden by the server; Modern day Morytania's spreads
   after the eighth are unrecorded; the tomb's exit says "too small" (recorded) with no other way out.
-- Commit: `quest_routequest/scripts/routequest_hideout.rs2` (the Radigad call, added by the In
+- Commit: `quest_routequest/osrs243/routequest_hideout.rs2` (the Radigad call, added by the In
   Search session, 6 lines) goes in the same commit as these files.

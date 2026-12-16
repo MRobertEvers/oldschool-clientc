@@ -1,7 +1,7 @@
 # Charter ships — Trader Stan's fleet
 
 > **Layout note (2026-12-15).** Parts of this page predate the current content layout: every
-> record is now authored whole in one home under `server/scripts/<rev>/<area or feature>/configs/`,
+> record is now authored whole in one home under `scripts/<area or feature>/<rev>/`,
 > named by `pack/<world>/<type>.packsources` (docs/PACK_REVCONFIG.md, "The content layout as it is").
 > Where it names a `configs/<rev>/all.<type>` export, a `*.generated.<type>` layer or a tracked
 > `_unpack`, read the record in its home; a server-only param is a `server_param=` line.
@@ -10,7 +10,7 @@
 > contains** — transport, fares, the shop and the cache's own map picker are
 > built and verified. The wiki's Gielinor-map voyage animation is **not in
 > `cache.osrs239`**; §5.3 is the evidence. The implementation is
-> `server/scripts/osrs243/transport_charter/` — read its README first. §12 is the
+> `scripts/transport_charter/osrs243/` — read its README first. §12 is the
 > as-built record and §13 is what is genuinely still open.
 >
 > **Behaviour authority (wiki):**
@@ -27,7 +27,7 @@
 > the wiki. Where a number is still unmeasured it is marked *(to measure)*.
 > Reference implementation availability: **LostCity: none** (charter ships are 2006
 > content, post-254). **Kronos / 2009scape: no port in this tree** — grep for
-> `charter`/`trader_stan` under `CT/server/scripts/` returns nothing.
+> `charter`/`trader_stan` under `CT/scripts/` returns nothing.
 >
 > Wiki revisions should be pinned through the OSRS Wiki API before this doc is treated
 > as final, per `docs/quests/desert_treasure_i.md:27`.
@@ -57,7 +57,7 @@ Two things are **not** in the cache and are ours to author:
 
 1. **The fare matrix.** `chartering_costs` is dbtable 207 with `columns=0` and one empty
    dbrow (9454). Fares live only on the wiki.
-2. **Every line of server script.** Nothing under `CT/server/scripts/` mentions charter.
+2. **Every line of server script.** Nothing under `CT/scripts/` mentions charter.
 
 This is a content slice, not an engine slice.
 
@@ -188,7 +188,7 @@ us nothing and need no server work.
 
 ### 3.2 Where the ports are, and what still needs spawning
 
-Already spawned, from the generated roster `CT/server/scripts/osrs243/areas/world/configs/`:
+Already spawned, from the generated roster `CT/scripts/areas/world/osrs243/`:
 
 | port | spawn file | NPCs and tiles |
 |---|---|---|
@@ -219,7 +219,7 @@ to interact, so each crewmember goes one or two tiles off it, nudged clear of th
 footprint and checked against `maps/*.jl2` blocking flags. That is exactly the derivation
 `canoes.spawn`'s header documents.
 
-**Never hand-edit `areas/world/configs/`.** `tools/gen_spawns.py` rewrites that directory
+**Never hand-edit `areas/world/osrs243/`.** `tools/gen_spawns.py` rewrites that directory
 wholesale from an external dump; feature-owned spawns go in the feature's own `.spawn`.
 
 ---
@@ -291,7 +291,7 @@ Wiki examine texts, one per crew model
 for locs (`src/torirsserver/torirs_server_scene.c:354`) but no npc equivalent — grep for `multinpc`
 under `src/torirsserver/` finds only comments. Triggers therefore dispatch against the
 **parent** name. Bind the seven parents, and belt-and-braces the leaves, exactly as
-`CT/server/scripts/osrs243/quests/quest_ethicallyacquiredantiquities/scripts/ethicallyacquiredantiquities.rs2:68`
+`CT/scripts/quests/quest_ethicallyacquiredantiquities/osrs243/ethicallyacquiredantiquities.rs2:68`
 already does:
 
 ```runescript
@@ -354,7 +354,7 @@ returns early for `sub == 0` on a registered resume button, so the first row wou
 silently swallowed — the trap `docs/CANOES.md:213` records. Use
 `if_setevents(<container>, 0, <max>, ^if_event_op1)` and read `last_slot` inside an
 `[if_button1,…]` trigger, as
-`CT/server/scripts/osrs243/minigames/minigame_templetrek/scripts/templetrek_rewards.rs2:283`
+`CT/scripts/minigames/minigame_templetrek/osrs243/templetrek_rewards.rs2:283`
 and `…/minigame_rs2012_qbd/scripts/rs2012_qbd_ui.rs2:139` do.
 
 ### 5.2 The availability gates the client already applies
@@ -425,7 +425,7 @@ in this tree ever calls `script_2380`, which is the only thing that binds a boat
 component to `script_2382` and arms its `if_setonvartransmit(...{var75})`. And
 the journey numbers content actually writes — `0`, `11`, `12` (Fishing Trawler)
 and `14`, `15` (Pest Control) — are none of them in `script_2382`'s switch,
-which knows only `-2, -1, 1..6`. So `minigames/minigame_pestcontrol/scripts/pest_sail.rs2`
+which knows only `-2, -1, 1..6`. So `minigames/minigame_pestcontrol/osrs243/pest_sail.rs2`
 and the trawler open `ship_journey`, set a varp nothing is listening to, on a
 component nobody bound, and show a static ship. Recorded here rather than fixed:
 remapping their routes into `1..6` is their content's decision, not this
@@ -545,7 +545,7 @@ Stock, per the wiki (30 lines):
 
 Generate the `.inv` and the `.rs2` with `tools/gen_shop_scripts.py`
 (`docs/SHOPS_PLAN.md` §4), same as the other 273 shops, and open it with the existing
-proc (`CT/server/scripts/osrs243/shop/scripts/shop.rs2:95`):
+proc (`CT/scripts/shop/osrs243/shop.rs2:95`):
 
 ```runescript
 [opnpc3,sailing_transport_trader_stan]
@@ -561,7 +561,7 @@ proc (`CT/server/scripts/osrs243/shop/scripts/shop.rs2:95`):
 ## 8. Content layout and phased plan
 
 ```
-CT/server/scripts/osrs243/transport_charter/
+CT/scripts/transport_charter/osrs243/
   README.md                     # scope, pointer here, Files table,
                                 # "Three things that will bite", Testing
   configs/
@@ -590,15 +590,15 @@ every npc, interface, varbit and inv already exists in `pack/*.pack`.
 
 | need | existing |
 |---|---|
-| shop open | `~openshop(inv, buy, sell, haggle, title)` — `shop/scripts/shop.rs2:95` |
+| shop open | `~openshop(inv, buy, sell, haggle, title)` — `shop/osrs243/shop.rs2:95` |
 | shop `.inv` + `.rs2` generation | `tools/gen_shop_scripts.py`, `docs/SHOPS_PLAN.md` §4 |
-| fare confirm menu | `~p_choice3_header` — `interface_chat/scripts/chat.rs2:246` |
-| narrated hop, rum confiscation | `[proc,shanks_sail]` — `areas/area_karamja/scripts/captain_shanks.rs2` |
-| interface voyage | `[proc,pest_sail]` — `minigames/minigame_pestcontrol/scripts/pest_sail.rs2` |
-| coord-keyed dbtable | `canoes/configs/canoe_station.dbtable` |
+| fare confirm menu | `~p_choice3_header` — `interface_chat/osrs243/chat.rs2:246` |
+| narrated hop, rum confiscation | `[proc,shanks_sail]` — `areas/area_karamja/osrs243/captain_shanks.rs2` |
+| interface voyage | `[proc,pest_sail]` — `minigames/minigame_pestcontrol/osrs243/pest_sail.rs2` |
+| coord-keyed dbtable | `canoes/osrs243/canoe_station.dbtable` |
 | index → coord / name | `[proc,canoe_dest_coord]`, `[proc,canoe_dest_name]` |
-| dynamic-row picker, `last_slot` decode | `skill_construction/scripts/poh_portal_nexus.rs2` (41 destinations) |
-| feature-owned spawns | `canoes/configs/canoes.spawn` |
+| dynamic-row picker, `last_slot` decode | `skill_construction/osrs243/poh_portal_nexus.rs2` (41 destinations) |
+| feature-owned spawns | `canoes/osrs243/canoes.spawn` |
 | world coord → literal | `coord_literal()` — `tools/gen_tele_table.py:358` |
 
 ### Phases
@@ -707,7 +707,7 @@ port's own jetty. Locked ports are refused with the fare untouched; bedsheets,
 ectoplasm bedsheets and Crandor are refused too, and Karamjan rum is lost to a
 dice game mid-voyage as it is on the Karamja ferry.
 
-**Files.** `OSRS-Content/osrs-content/server/scripts/osrs243/transport_charter/`
+**Files.** `OSRS-Content/osrs-content/scripts/transport_charter/osrs243/`
 (README, 7 configs, 6 scripts), `tools/gen_charter_tables.py`,
 `tools/check_charter_contract.py`, a `check-charter-contract` target wired into
 `torirsserver-scripts`, and a `torirs_server_world.c` selftest section with four new
@@ -768,7 +768,7 @@ Inferno, movement) and were failing before this branch touched anything.
 1. **`[opnpc4]` was unbound.** The first selftest run failed everything, and the
    direct trigger probe named it: `npc 1328 should have an [opnpc4]`. The cause
    was the harness — `ToriRSServer --selftest` ignores `TORIRSSERVER_SCRIPTS` and loads
-   `server/scripts/build` unconditionally, so it was running a pack that
+   `build/scripts/osrs243` unconditionally, so it was running a pack that
    predated the feature. **Check `strings script.dat | grep -c <feature>` before
    believing a selftest failure.**
 2. **Speech aborts inside an interface trigger.** Moving the refusal from

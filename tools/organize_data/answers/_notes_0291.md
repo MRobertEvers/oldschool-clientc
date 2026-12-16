@@ -7,4 +7,4 @@
 - snakeboss_* to minigame_zulrah (Zul-Andra shrine guess); snailquest_* and snail_bush to area_mortmyre (no quest folder exists).
 - wint_potion1 to Wintertodt (script) though its enum is herblore's; raids_vial_twisted_weak_2 to herblore.
 - Unnamed terrain (snow*, snowy_*, small_grass_stones, 20_100 squares) left as stay; the alternative is general/configs.
-- small_plant1-3 ("Plant", many areas) to general/configs/plant.loc.
+- small_plant1-3 ("Plant", many areas) to general/osrs243/plant.loc.

@@ -43,7 +43,7 @@ worth knowing before you start:
 | The clip (1080p, 3 s padding either side) and its sidecar | `~/Documents/osrs_cutscenes/<test_id>/<test_id>-<index>-<slug>.mp4` and `meta-<same>.txt`; mirror on `/Volumes/MatthewLLM_Shared/osrs_cutscenes/` |
 | The wiki's trigger, participants, description, evidence line | `TRIAGE.tsv` |
 | The wiki transcript | the `source` URL in `../CUTSCENES.tsv` (with revision); `Transcript:<Quest>` |
-| The quest's scripts | `OSRS-Content/osrs-content/server/scripts/osrs243/quests/<quest_dir>/scripts/*.rs2` |
+| The quest's scripts | `OSRS-Content/osrs-content/scripts/quests/<quest_dir>/osrs243/*.rs2` |
 | The quest's test | `test/quests/<test_id>.lua`; it must be `green` in `test/quests/QUEUE.tsv` |
 | What is already ported | `PORTS.tsv` |
 
@@ -169,7 +169,7 @@ if_closesub(toplevel_osrs_stretch:overlay_atmosphere);
 ```
 
 `^canoe_fade_trans_client` (7060) and `^canoe_fade_cycles` (50) are in
-`canoes/configs/canoes.constant`; reuse them. `if_settab`, `minimap_toggle`
+`canoes/osrs243/canoes.constant`; reuse them. `if_settab`, `minimap_toggle`
 and `tut_*` are not implemented here; do not reach for them.
 
 ### Narration, title cards, dialogue during a cutscene
@@ -183,7 +183,7 @@ and `tut_*` are not implemented here; do not reach for them.
   Grade those as `partial` on Words/HUD and note them; do not invent an
   interface.
 - A chapter card ("Monkey Madness: Chapter 2") is a `~mesbox`
-  (`quest_mm/scripts/mm_waydar.rs2:157-166`).
+  (`quest_mm/osrs243/mm_waydar.rs2:157-166`).
 - An npc line with a chathead: `~chatnpc(...)` or the quest's own speaker proc.
 - Copy every line from the wiki transcript verbatim.
 
@@ -200,19 +200,19 @@ spotanim_map(<spotanim>, <coord>, <height>, 0); loc_add(...); loc_del(...); soun
 ```
 
 An npc walks one tile a tick; `p_delay(distance)` lets it arrive. References:
-`quest_tbwt/scripts/tbwt_tamayu.rs2:207-319` (a staged fight), LostCity
+`quest_tbwt/osrs243/tbwt_tamayu.rs2:207-319` (a staged fight), LostCity
 `quest_arena/scripts/quest_arena.rs2:140-225` (a walk-in with doors),
-`quest_grandtree/scripts/glough.rs2:111-150` (a private actor and a shake).
+`quest_grandtree/osrs243/glough.rs2:111-150` (a private actor and a shake).
 
 ### A scene somewhere else
 
 - Live world, far from the player: `remote_view_start(<coord>, <ticks 1..200>)`
   rebuilds the client around that coord without moving the player; camera
-  commands; `remote_view_end()` (`skill_construction/scripts/poh_portal_nexus.rs2:641-646`).
+  commands; `remote_view_end()` (`skill_construction/osrs243/poh_portal_nexus.rs2:641-646`).
 - A private copy of a map square (a flashback in a place the player must not
   really be): `~map_instance_from_square(<coord>)`, then
   `p_teleport(map_instance_coord($handle, dx, dz, level))`, and
-  `~map_instance_release_here` after (`quest_dragonslayer2/scripts/dragonslayer2.rs2:1601-1682`).
+  `~map_instance_release_here` after (`quest_dragonslayer2/osrs243/dragonslayer2.rs2:1601-1682`).
 - Otherwise `p_telejump` the player to the stage and back, as TBWT and the
   canoe do.
 

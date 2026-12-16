@@ -1,7 +1,7 @@
 set -e
 cd ~/mi-pk11/OSRS-Content; export GIT_AUTHOR_NAME='Matt Evers' GIT_AUTHOR_EMAIL='mrobertevers@gmail.com' GIT_COMMITTER_NAME='Matt Evers' GIT_COMMITTER_EMAIL='mrobertevers@gmail.com'
 git status --porcelain | grep -v '^??' | grep -v '^ D' 
-E=osrs-content/server/scripts/osrs1/general/configs/unused.enum
+E=osrs-content/scripts/general/osrs1/unused.enum
 git add -u -- . ":!$E"
 git ls-files --others --exclude-standard -z | xargs -0 git add --
 git commit -q -F - <<'MSG'

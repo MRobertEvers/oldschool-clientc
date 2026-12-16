@@ -1,257 +1,257 @@
 type	id	name	home_folder	home_file	confidence	reason
-dbrow	3714	eaa_shame_game_choice_1	quests/quest_ethicallyacquiredantiquities	configs/ethicallyacquiredantiquities.dbrow	high	eaa_ stem; table home quest
-dbrow	3715	eaa_shame_game_choice_2	quests/quest_ethicallyacquiredantiquities	configs/ethicallyacquiredantiquities.dbrow	high	eaa_ stem; table home quest
-dbrow	3716	eaa_shame_game_choice_3	quests/quest_ethicallyacquiredantiquities	configs/ethicallyacquiredantiquities.dbrow	high	eaa_ stem; table home quest
-dbrow		charter_fare_tyras_aldarin	transport_charter	configs/charter_fare.dbrow	high	charter fare; table home
-dbrow	3717	eaa_shame_game_choice_4	quests/quest_ethicallyacquiredantiquities	configs/ethicallyacquiredantiquities.dbrow	high	eaa_ stem; table home quest
-dbrow	3718	eaa_shame_game_choice_5	quests/quest_ethicallyacquiredantiquities	configs/ethicallyacquiredantiquities.dbrow	high	eaa_ stem; table home quest
-dbrow	3719	eaa_shame_game_choice_6	quests/quest_ethicallyacquiredantiquities	configs/ethicallyacquiredantiquities.dbrow	high	eaa_ stem; table home quest
-dbrow	3720	eaa_shame_game_choice_7	quests/quest_ethicallyacquiredantiquities	configs/ethicallyacquiredantiquities.dbrow	high	eaa_ stem; table home quest
-dbrow	3721	eaa_shame_game_choice_8	quests/quest_ethicallyacquiredantiquities	configs/ethicallyacquiredantiquities.dbrow	high	eaa_ stem; table home quest
-dbrow	3722	eaa_shame_game_choice_9	quests/quest_ethicallyacquiredantiquities	configs/ethicallyacquiredantiquities.dbrow	high	eaa_ stem; table home quest
-dbrow	3723	eaa_shame_game_choice_10	quests/quest_ethicallyacquiredantiquities	configs/ethicallyacquiredantiquities.dbrow	high	eaa_ stem; table home quest
-dbrow	3724	eaa_shame_game_choice_11	quests/quest_ethicallyacquiredantiquities	configs/ethicallyacquiredantiquities.dbrow	high	eaa_ stem; table home quest
-dbrow	3725	eaa_shame_game_choice_12	quests/quest_ethicallyacquiredantiquities	configs/ethicallyacquiredantiquities.dbrow	high	eaa_ stem; table home quest
-dbrow	3726	eaa_shame_game_choice_13	quests/quest_ethicallyacquiredantiquities	configs/ethicallyacquiredantiquities.dbrow	high	eaa_ stem; table home quest
-dbrow	3727	eaa_shame_game_choice_14	quests/quest_ethicallyacquiredantiquities	configs/ethicallyacquiredantiquities.dbrow	high	eaa_ stem; table home quest
-dbrow	3728	eaa_shame_game_choice_15	quests/quest_ethicallyacquiredantiquities	configs/ethicallyacquiredantiquities.dbrow	high	eaa_ stem; table home quest
-dbrow	3729	eaa_shame_game_choice_16	quests/quest_ethicallyacquiredantiquities	configs/ethicallyacquiredantiquities.dbrow	high	eaa_ stem; table home quest
-dbrow	3730	eaa_shame_game_choice_17	quests/quest_ethicallyacquiredantiquities	configs/ethicallyacquiredantiquities.dbrow	high	eaa_ stem; table home quest
-dbrow	3731	eaa_shame_game_choice_18	quests/quest_ethicallyacquiredantiquities	configs/ethicallyacquiredantiquities.dbrow	high	eaa_ stem; table home quest
-dbrow	3732	eaa_shame_game_choice_19	quests/quest_ethicallyacquiredantiquities	configs/ethicallyacquiredantiquities.dbrow	high	eaa_ stem; table home quest
-dbrow	2342	easter_2023	seasonal	configs/events.dbrow	medium	holiday event row
-dbrow	3528	easter_2024	seasonal	configs/events.dbrow	medium	holiday event row
-dbrow	5107	easter_2025	seasonal	configs/events.dbrow	medium	holiday event row
-dbrow	13319	easter_2026	seasonal	configs/events.dbrow	medium	holiday event row
-dbrow	13312	easter26_egg_companion_archibald	seasonal	configs/transmog.dbrow	high	easter26 reward; seasonal
-dbrow	13314	easter26_egg_companion_bunny	seasonal	configs/transmog.dbrow	high	easter26 reward; seasonal
-dbrow	13316	easter26_egg_companion_chick	seasonal	configs/transmog.dbrow	high	easter26 reward; seasonal
-dbrow	13315	easter26_egg_companion_diamonds	seasonal	configs/transmog.dbrow	high	easter26 reward; seasonal
-dbrow	13318	easter26_egg_companion_dragon	seasonal	configs/transmog.dbrow	high	easter26 reward; seasonal
-dbrow	13313	easter26_egg_companion_grid	seasonal	configs/transmog.dbrow	high	easter26 reward; seasonal
-dbrow	13317	easter26_egg_companion_melted	seasonal	configs/transmog.dbrow	high	easter26 reward; seasonal
-dbrow	16453	efaritay_drakan_stats	areas/area_castle_drakan	configs/castle_drakan.dbrow	high	efaritay drakan fight ally
-dbrow	6928	empty_reward_selection	general	configs/reward_selection.dbrow	medium	empty reward selection; general
-dbrow	6927	event1_grid1	general	configs/bingo_grids.dbrow	medium	bingo grid; names general challenges
-dbrow	3786	fairyrings_aip	general	configs/fairy_rings.dbrow	medium	fairy rings; general has fairy_rings.varp
-dbrow	3789	fairyrings_aiq	general	configs/fairy_rings.dbrow	medium	fairy rings; general has fairy_rings.varp
-dbrow		hunter_lucky_master_000	skill_hunter	configs/hunter.dbrow	medium	impling loot; hunter
-dbrow	3788	fairyrings_air	general	configs/fairy_rings.dbrow	medium	fairy rings; general has fairy_rings.varp
-dbrow	3787	fairyrings_ais	general	configs/fairy_rings.dbrow	medium	fairy rings; general has fairy_rings.varp
-dbrow	3798	fairyrings_ajp	general	configs/fairy_rings.dbrow	medium	fairy rings; general has fairy_rings.varp
-dbrow	3801	fairyrings_ajq	general	configs/fairy_rings.dbrow	medium	fairy rings; general has fairy_rings.varp
-dbrow	3800	fairyrings_ajr	general	configs/fairy_rings.dbrow	medium	fairy rings; general has fairy_rings.varp
-dbrow	3799	fairyrings_ajs	general	configs/fairy_rings.dbrow	medium	fairy rings; general has fairy_rings.varp
-dbrow	3794	fairyrings_akp	general	configs/fairy_rings.dbrow	medium	fairy rings; general has fairy_rings.varp
-dbrow	3797	fairyrings_akq	general	configs/fairy_rings.dbrow	medium	fairy rings; general has fairy_rings.varp
-dbrow	3796	fairyrings_akr	general	configs/fairy_rings.dbrow	medium	fairy rings; general has fairy_rings.varp
-dbrow	3795	fairyrings_aks	general	configs/fairy_rings.dbrow	medium	fairy rings; general has fairy_rings.varp
-dbrow	3790	fairyrings_alp	general	configs/fairy_rings.dbrow	medium	fairy rings; general has fairy_rings.varp
-dbrow	3793	fairyrings_alq	general	configs/fairy_rings.dbrow	medium	fairy rings; general has fairy_rings.varp
-dbrow	3792	fairyrings_alr	general	configs/fairy_rings.dbrow	medium	fairy rings; general has fairy_rings.varp
-dbrow	3791	fairyrings_als	general	configs/fairy_rings.dbrow	medium	fairy rings; general has fairy_rings.varp
-dbrow	4127	fairyrings_bip	general	configs/fairy_rings.dbrow	medium	fairy rings; general has fairy_rings.varp
-dbrow	4130	fairyrings_biq	general	configs/fairy_rings.dbrow	medium	fairy rings; general has fairy_rings.varp
-dbrow	4129	fairyrings_bir	general	configs/fairy_rings.dbrow	medium	fairy rings; general has fairy_rings.varp
-dbrow	4128	fairyrings_bis	general	configs/fairy_rings.dbrow	medium	fairy rings; general has fairy_rings.varp
-dbrow	4139	fairyrings_bjp	general	configs/fairy_rings.dbrow	medium	fairy rings; general has fairy_rings.varp
-dbrow	4142	fairyrings_bjq	general	configs/fairy_rings.dbrow	medium	fairy rings; general has fairy_rings.varp
-dbrow	4141	fairyrings_bjr	general	configs/fairy_rings.dbrow	medium	fairy rings; general has fairy_rings.varp
-dbrow	4140	fairyrings_bjs	general	configs/fairy_rings.dbrow	medium	fairy rings; general has fairy_rings.varp
-dbrow	4135	fairyrings_bkp	general	configs/fairy_rings.dbrow	medium	fairy rings; general has fairy_rings.varp
-dbrow	4138	fairyrings_bkq	general	configs/fairy_rings.dbrow	medium	fairy rings; general has fairy_rings.varp
-dbrow	4137	fairyrings_bkr	general	configs/fairy_rings.dbrow	medium	fairy rings; general has fairy_rings.varp
-dbrow	4136	fairyrings_bks	general	configs/fairy_rings.dbrow	medium	fairy rings; general has fairy_rings.varp
-dbrow	4131	fairyrings_blp	general	configs/fairy_rings.dbrow	medium	fairy rings; general has fairy_rings.varp
-dbrow	4134	fairyrings_blq	general	configs/fairy_rings.dbrow	medium	fairy rings; general has fairy_rings.varp
-dbrow	4133	fairyrings_blr	general	configs/fairy_rings.dbrow	medium	fairy rings; general has fairy_rings.varp
-dbrow	4132	fairyrings_bls	general	configs/fairy_rings.dbrow	medium	fairy rings; general has fairy_rings.varp
-dbrow	4111	fairyrings_cip	general	configs/fairy_rings.dbrow	medium	fairy rings; general has fairy_rings.varp
-dbrow	4114	fairyrings_ciq	general	configs/fairy_rings.dbrow	medium	fairy rings; general has fairy_rings.varp
-dbrow	4113	fairyrings_cir	general	configs/fairy_rings.dbrow	medium	fairy rings; general has fairy_rings.varp
-dbrow	4112	fairyrings_cis	general	configs/fairy_rings.dbrow	medium	fairy rings; general has fairy_rings.varp
-dbrow	4123	fairyrings_cjp	general	configs/fairy_rings.dbrow	medium	fairy rings; general has fairy_rings.varp
-dbrow	4126	fairyrings_cjq	general	configs/fairy_rings.dbrow	medium	fairy rings; general has fairy_rings.varp
-dbrow	4125	fairyrings_cjr	general	configs/fairy_rings.dbrow	medium	fairy rings; general has fairy_rings.varp
-dbrow	4124	fairyrings_cjs	general	configs/fairy_rings.dbrow	medium	fairy rings; general has fairy_rings.varp
-dbrow	4119	fairyrings_ckp	general	configs/fairy_rings.dbrow	medium	fairy rings; general has fairy_rings.varp
-dbrow	4122	fairyrings_ckq	general	configs/fairy_rings.dbrow	medium	fairy rings; general has fairy_rings.varp
-dbrow	4121	fairyrings_ckr	general	configs/fairy_rings.dbrow	medium	fairy rings; general has fairy_rings.varp
-dbrow	4120	fairyrings_cks	general	configs/fairy_rings.dbrow	medium	fairy rings; general has fairy_rings.varp
-dbrow	4115	fairyrings_clp	general	configs/fairy_rings.dbrow	medium	fairy rings; general has fairy_rings.varp
-dbrow	4118	fairyrings_clq	general	configs/fairy_rings.dbrow	medium	fairy rings; general has fairy_rings.varp
-dbrow	4117	fairyrings_clr	general	configs/fairy_rings.dbrow	medium	fairy rings; general has fairy_rings.varp
-dbrow	4116	fairyrings_cls	general	configs/fairy_rings.dbrow	medium	fairy rings; general has fairy_rings.varp
-dbrow	3802	fairyrings_dip	general	configs/fairy_rings.dbrow	medium	fairy rings; general has fairy_rings.varp
-dbrow	3805	fairyrings_diq	general	configs/fairy_rings.dbrow	medium	fairy rings; general has fairy_rings.varp
-dbrow	3804	fairyrings_dir	general	configs/fairy_rings.dbrow	medium	fairy rings; general has fairy_rings.varp
-dbrow	3803	fairyrings_dis	general	configs/fairy_rings.dbrow	medium	fairy rings; general has fairy_rings.varp
-dbrow	4107	fairyrings_djp	general	configs/fairy_rings.dbrow	medium	fairy rings; general has fairy_rings.varp
-dbrow	4110	fairyrings_djq	general	configs/fairy_rings.dbrow	medium	fairy rings; general has fairy_rings.varp
-dbrow	4109	fairyrings_djr	general	configs/fairy_rings.dbrow	medium	fairy rings; general has fairy_rings.varp
-dbrow	4108	fairyrings_djs	general	configs/fairy_rings.dbrow	medium	fairy rings; general has fairy_rings.varp
-dbrow	4103	fairyrings_dkp	general	configs/fairy_rings.dbrow	medium	fairy rings; general has fairy_rings.varp
-dbrow	4106	fairyrings_dkq	general	configs/fairy_rings.dbrow	medium	fairy rings; general has fairy_rings.varp
-dbrow	4105	fairyrings_dkr	general	configs/fairy_rings.dbrow	medium	fairy rings; general has fairy_rings.varp
-dbrow	4104	fairyrings_dks	general	configs/fairy_rings.dbrow	medium	fairy rings; general has fairy_rings.varp
-dbrow	3806	fairyrings_dlp	general	configs/fairy_rings.dbrow	medium	fairy rings; general has fairy_rings.varp
-dbrow	3809	fairyrings_dlq	general	configs/fairy_rings.dbrow	medium	fairy rings; general has fairy_rings.varp
-dbrow	3808	fairyrings_dlr	general	configs/fairy_rings.dbrow	medium	fairy rings; general has fairy_rings.varp
-dbrow	3807	fairyrings_dls	general	configs/fairy_rings.dbrow	medium	fairy rings; general has fairy_rings.varp
-dbrow	5398	fletch_greenman_statue	minigames/minigame_ent_totems	configs/ent_totems.dbrow	medium	greenman fletch data; names ent_totems
-dbrow	5399	fletch_greenman_wall_decoration	minigames/minigame_ent_totems	configs/ent_totems.dbrow	medium	greenman fletch data; names ent_totems
-dbrow	170	fsw_info_fresh	minigames/minigame_deadman	configs/deadman.dbrow	low	fresh start world info; names deadman
-dbrow	171	fsw_info_normal	minigames/minigame_deadman	configs/deadman.dbrow	low	fresh start world info; names deadman
-dbrow	5396	greenman_mask_magic_transmog	minigames/minigame_ent_totems	configs/ent_totems.dbrow	medium	greenman mask; ent totems reward
-dbrow	5394	greenman_mask_maple_transmog	minigames/minigame_ent_totems	configs/ent_totems.dbrow	medium	greenman mask; ent totems reward
-dbrow	5392	greenman_mask_oak_transmog	minigames/minigame_ent_totems	configs/ent_totems.dbrow	medium	greenman mask; ent totems reward
-dbrow	5391	greenman_mask_regular_transmog	minigames/minigame_ent_totems	configs/ent_totems.dbrow	medium	greenman mask; ent totems reward
-dbrow	5390	greenman_mask_transmog	minigames/minigame_ent_totems	configs/ent_totems.dbrow	medium	greenman mask; ent totems reward
-dbrow	5393	greenman_mask_willow_transmog	minigames/minigame_ent_totems	configs/ent_totems.dbrow	medium	greenman mask; ent totems reward
-dbrow	5395	greenman_mask_yew_transmog	minigames/minigame_ent_totems	configs/ent_totems.dbrow	medium	greenman mask; ent totems reward
-dbrow	3319	group_gathering_resource_arctic_pine	forestry	configs/forestry.dbrow	high	group gathering tree; forestry
-dbrow	9428	group_gathering_resource_camphor_tree	forestry	configs/forestry.dbrow	high	group gathering tree; forestry
-dbrow	3327	group_gathering_resource_hollow_tree	forestry	configs/forestry.dbrow	high	group gathering tree; forestry
-dbrow	9434	group_gathering_resource_ironwood_tree	forestry	configs/forestry.dbrow	high	group gathering tree; forestry
-dbrow	9438	group_gathering_resource_jatoba_tree	forestry	configs/forestry.dbrow	high	group gathering tree; forestry
-dbrow	3275	group_gathering_resource_magic_tree	forestry	configs/forestry.dbrow	high	group gathering tree; forestry
-dbrow	3265	group_gathering_resource_mahogany_tree	forestry	configs/forestry.dbrow	high	group gathering tree; forestry
-dbrow	3270	group_gathering_resource_maple_tree	forestry	configs/forestry.dbrow	high	group gathering tree; forestry
-dbrow	3348	group_gathering_resource_misc_mahogany_tree	forestry	configs/forestry.dbrow	high	group gathering tree; forestry
-dbrow	3342	group_gathering_resource_misc_maple_tree	forestry	configs/forestry.dbrow	high	group gathering tree; forestry
-dbrow	3345	group_gathering_resource_misc_teak_tree	forestry	configs/forestry.dbrow	high	group gathering tree; forestry
-dbrow	3332	group_gathering_resource_oak_tree	forestry	configs/forestry.dbrow	high	group gathering tree; forestry
-dbrow	3280	group_gathering_resource_redwood_tree	forestry	configs/forestry.dbrow	high	group gathering tree; forestry
-dbrow	3335	group_gathering_resource_rising_roots_tree	forestry	configs/forestry.dbrow	high	group gathering tree; forestry
-dbrow	9444	group_gathering_resource_rosewood_tree	forestry	configs/forestry.dbrow	high	group gathering tree; forestry
-dbrow	3260	group_gathering_resource_teak_tree	forestry	configs/forestry.dbrow	high	group gathering tree; forestry
-dbrow	3324	group_gathering_resource_willow_tree	forestry	configs/forestry.dbrow	high	group gathering tree; forestry
-dbrow	3255	group_gathering_resource_yew_tree	forestry	configs/forestry.dbrow	high	group gathering tree; forestry
-dbrow	3431	halloween_2023	seasonal	configs/events.dbrow	medium	holiday event row
-dbrow	3935	halloween_2024	seasonal	configs/events.dbrow	medium	holiday event row
-dbrow	6989	halloween_2025	seasonal	configs/events.dbrow	medium	holiday event row
-dbrow	17178	halloween_2026	seasonal	configs/events.dbrow	medium	holiday event row
-dbrow	4093	home_tele_anim_toggle_list	general	configs/toggle_list.dbrow	medium	animation toggle list; table home
-dbrow	2325	hw22_wig_01	seasonal	configs/transmog.dbrow	high	halloween reward transmog; seasonal
-dbrow	2326	hw22_wig_02	seasonal	configs/transmog.dbrow	high	halloween reward transmog; seasonal
-dbrow	2327	hw22_wig_03	seasonal	configs/transmog.dbrow	high	halloween reward transmog; seasonal
-dbrow	2328	hw22_wig_04	seasonal	configs/transmog.dbrow	high	halloween reward transmog; seasonal
-dbrow	2329	hw22_wig_05	seasonal	configs/transmog.dbrow	high	halloween reward transmog; seasonal
-dbrow	2330	hw22_wig_06	seasonal	configs/transmog.dbrow	high	halloween reward transmog; seasonal
-dbrow	3426	hw23_spiderhat	seasonal	configs/transmog.dbrow	high	halloween reward transmog; seasonal
-dbrow	3427	hw23_spiderhat_02	seasonal	configs/transmog.dbrow	high	halloween reward transmog; seasonal
-dbrow	3428	hw23_spiderhat_03	seasonal	configs/transmog.dbrow	high	halloween reward transmog; seasonal
-dbrow	3429	hw23_spiderhat_04	seasonal	configs/transmog.dbrow	high	halloween reward transmog; seasonal
-dbrow	3430	hw23_spiderhat_05	seasonal	configs/transmog.dbrow	high	halloween reward transmog; seasonal
-dbrow	3823	hw24_pumpkin_bycol_beige_derp	seasonal	configs/transmog.dbrow	high	halloween reward transmog; seasonal
-dbrow	3837	hw24_pumpkin_bycol_beige_evil	seasonal	configs/transmog.dbrow	high	halloween reward transmog; seasonal
-dbrow	3477	hw24_pumpkin_bycol_beige_ew	seasonal	configs/transmog.dbrow	high	halloween reward transmog; seasonal
-dbrow	3851	hw24_pumpkin_bycol_beige_grr	seasonal	configs/transmog.dbrow	high	halloween reward transmog; seasonal
-dbrow	3865	hw24_pumpkin_bycol_beige_meh	seasonal	configs/transmog.dbrow	high	halloween reward transmog; seasonal
-dbrow	3879	hw24_pumpkin_bycol_beige_oh	seasonal	configs/transmog.dbrow	high	halloween reward transmog; seasonal
-dbrow	3893	hw24_pumpkin_bycol_beige_sad	seasonal	configs/transmog.dbrow	high	halloween reward transmog; seasonal
-dbrow	3907	hw24_pumpkin_bycol_beige_woo	seasonal	configs/transmog.dbrow	high	halloween reward transmog; seasonal
-dbrow	3921	hw24_pumpkin_bycol_beige_yay	seasonal	configs/transmog.dbrow	high	halloween reward transmog; seasonal
-dbrow	3833	hw24_pumpkin_bycol_darkgreen_derp	seasonal	configs/transmog.dbrow	high	halloween reward transmog; seasonal
-dbrow	3847	hw24_pumpkin_bycol_darkgreen_evil	seasonal	configs/transmog.dbrow	high	halloween reward transmog; seasonal
-dbrow	3819	hw24_pumpkin_bycol_darkgreen_ew	seasonal	configs/transmog.dbrow	high	halloween reward transmog; seasonal
-dbrow	3861	hw24_pumpkin_bycol_darkgreen_grr	seasonal	configs/transmog.dbrow	high	halloween reward transmog; seasonal
-dbrow	3875	hw24_pumpkin_bycol_darkgreen_meh	seasonal	configs/transmog.dbrow	high	halloween reward transmog; seasonal
-dbrow	3889	hw24_pumpkin_bycol_darkgreen_oh	seasonal	configs/transmog.dbrow	high	halloween reward transmog; seasonal
-dbrow	14367	league_task_complete_a_medium_temple_trek	seasonal	configs/league_tasks.dbrow	medium	league task action; near seasonal
-dbrow	3903	hw24_pumpkin_bycol_darkgreen_sad	seasonal	configs/transmog.dbrow	high	halloween reward transmog; seasonal
-dbrow	3917	hw24_pumpkin_bycol_darkgreen_woo	seasonal	configs/transmog.dbrow	high	halloween reward transmog; seasonal
-dbrow	3931	hw24_pumpkin_bycol_darkgreen_yay	seasonal	configs/transmog.dbrow	high	halloween reward transmog; seasonal
-dbrow	3829	hw24_pumpkin_bycol_orange_derp	seasonal	configs/transmog.dbrow	high	halloween reward transmog; seasonal
-dbrow	3843	hw24_pumpkin_bycol_orange_evil	seasonal	configs/transmog.dbrow	high	halloween reward transmog; seasonal
-dbrow	3815	hw24_pumpkin_bycol_orange_ew	seasonal	configs/transmog.dbrow	high	halloween reward transmog; seasonal
-dbrow	3857	hw24_pumpkin_bycol_orange_grr	seasonal	configs/transmog.dbrow	high	halloween reward transmog; seasonal
-dbrow	3871	hw24_pumpkin_bycol_orange_meh	seasonal	configs/transmog.dbrow	high	halloween reward transmog; seasonal
-dbrow	3885	hw24_pumpkin_bycol_orange_oh	seasonal	configs/transmog.dbrow	high	halloween reward transmog; seasonal
-dbrow	3899	hw24_pumpkin_bycol_orange_sad	seasonal	configs/transmog.dbrow	high	halloween reward transmog; seasonal
-dbrow	3913	hw24_pumpkin_bycol_orange_woo	seasonal	configs/transmog.dbrow	high	halloween reward transmog; seasonal
-dbrow	3927	hw24_pumpkin_bycol_orange_yay	seasonal	configs/transmog.dbrow	high	halloween reward transmog; seasonal
-dbrow	3835	hw24_pumpkin_bycol_powdergrey_derp	seasonal	configs/transmog.dbrow	high	halloween reward transmog; seasonal
-dbrow	3849	hw24_pumpkin_bycol_powdergrey_evil	seasonal	configs/transmog.dbrow	high	halloween reward transmog; seasonal
-dbrow	3821	hw24_pumpkin_bycol_powdergrey_ew	seasonal	configs/transmog.dbrow	high	halloween reward transmog; seasonal
-dbrow	3863	hw24_pumpkin_bycol_powdergrey_grr	seasonal	configs/transmog.dbrow	high	halloween reward transmog; seasonal
-dbrow	3877	hw24_pumpkin_bycol_powdergrey_meh	seasonal	configs/transmog.dbrow	high	halloween reward transmog; seasonal
-dbrow	3891	hw24_pumpkin_bycol_powdergrey_oh	seasonal	configs/transmog.dbrow	high	halloween reward transmog; seasonal
-dbrow	3905	hw24_pumpkin_bycol_powdergrey_sad	seasonal	configs/transmog.dbrow	high	halloween reward transmog; seasonal
-dbrow	3919	hw24_pumpkin_bycol_powdergrey_woo	seasonal	configs/transmog.dbrow	high	halloween reward transmog; seasonal
-dbrow	3933	hw24_pumpkin_bycol_powdergrey_yay	seasonal	configs/transmog.dbrow	high	halloween reward transmog; seasonal
-dbrow	3831	hw24_pumpkin_bycol_red_derp	seasonal	configs/transmog.dbrow	high	halloween reward transmog; seasonal
-dbrow	3845	hw24_pumpkin_bycol_red_evil	seasonal	configs/transmog.dbrow	high	halloween reward transmog; seasonal
-dbrow	3817	hw24_pumpkin_bycol_red_ew	seasonal	configs/transmog.dbrow	high	halloween reward transmog; seasonal
-dbrow	3859	hw24_pumpkin_bycol_red_grr	seasonal	configs/transmog.dbrow	high	halloween reward transmog; seasonal
-dbrow		poh_runtime_hotspot_poh_chapelwindow_hotspot_rimmington	skill_construction	configs/poh_runtime_generated.dbrow	high	poh hotspot; construction
-dbrow	3873	hw24_pumpkin_bycol_red_meh	seasonal	configs/transmog.dbrow	high	halloween reward transmog; seasonal
-dbrow	3887	hw24_pumpkin_bycol_red_oh	seasonal	configs/transmog.dbrow	high	halloween reward transmog; seasonal
-dbrow	3901	hw24_pumpkin_bycol_red_sad	seasonal	configs/transmog.dbrow	high	halloween reward transmog; seasonal
-dbrow	3915	hw24_pumpkin_bycol_red_woo	seasonal	configs/transmog.dbrow	high	halloween reward transmog; seasonal
-dbrow	3929	hw24_pumpkin_bycol_red_yay	seasonal	configs/transmog.dbrow	high	halloween reward transmog; seasonal
-dbrow	3825	hw24_pumpkin_bycol_white_derp	seasonal	configs/transmog.dbrow	high	halloween reward transmog; seasonal
-dbrow	3839	hw24_pumpkin_bycol_white_evil	seasonal	configs/transmog.dbrow	high	halloween reward transmog; seasonal
-dbrow	3681	hw24_pumpkin_bycol_white_ew	seasonal	configs/transmog.dbrow	high	halloween reward transmog; seasonal
-dbrow	3853	hw24_pumpkin_bycol_white_grr	seasonal	configs/transmog.dbrow	high	halloween reward transmog; seasonal
-dbrow	3867	hw24_pumpkin_bycol_white_meh	seasonal	configs/transmog.dbrow	high	halloween reward transmog; seasonal
-dbrow	3881	hw24_pumpkin_bycol_white_oh	seasonal	configs/transmog.dbrow	high	halloween reward transmog; seasonal
-dbrow	3895	hw24_pumpkin_bycol_white_sad	seasonal	configs/transmog.dbrow	high	halloween reward transmog; seasonal
-dbrow	3909	hw24_pumpkin_bycol_white_woo	seasonal	configs/transmog.dbrow	high	halloween reward transmog; seasonal
-dbrow	3923	hw24_pumpkin_bycol_white_yay	seasonal	configs/transmog.dbrow	high	halloween reward transmog; seasonal
-dbrow	3827	hw24_pumpkin_bycol_yellow_derp	seasonal	configs/transmog.dbrow	high	halloween reward transmog; seasonal
-dbrow	3841	hw24_pumpkin_bycol_yellow_evil	seasonal	configs/transmog.dbrow	high	halloween reward transmog; seasonal
-dbrow	3694	hw24_pumpkin_bycol_yellow_ew	seasonal	configs/transmog.dbrow	high	halloween reward transmog; seasonal
-dbrow	3855	hw24_pumpkin_bycol_yellow_grr	seasonal	configs/transmog.dbrow	high	halloween reward transmog; seasonal
-dbrow	3869	hw24_pumpkin_bycol_yellow_meh	seasonal	configs/transmog.dbrow	high	halloween reward transmog; seasonal
-dbrow	3883	hw24_pumpkin_bycol_yellow_oh	seasonal	configs/transmog.dbrow	high	halloween reward transmog; seasonal
-dbrow	3897	hw24_pumpkin_bycol_yellow_sad	seasonal	configs/transmog.dbrow	high	halloween reward transmog; seasonal
-dbrow	3911	hw24_pumpkin_bycol_yellow_woo	seasonal	configs/transmog.dbrow	high	halloween reward transmog; seasonal
-dbrow	3925	hw24_pumpkin_bycol_yellow_yay	seasonal	configs/transmog.dbrow	high	halloween reward transmog; seasonal
-dbrow	3824	hw24_pumpkin_byface_beige_derp	seasonal	configs/transmog.dbrow	high	halloween reward transmog; seasonal
-dbrow	3838	hw24_pumpkin_byface_beige_evil	seasonal	configs/transmog.dbrow	high	halloween reward transmog; seasonal
-dbrow	3680	hw24_pumpkin_byface_beige_ew	seasonal	configs/transmog.dbrow	high	halloween reward transmog; seasonal
-dbrow	3852	hw24_pumpkin_byface_beige_grr	seasonal	configs/transmog.dbrow	high	halloween reward transmog; seasonal
-dbrow	3866	hw24_pumpkin_byface_beige_meh	seasonal	configs/transmog.dbrow	high	halloween reward transmog; seasonal
-dbrow	3880	hw24_pumpkin_byface_beige_oh	seasonal	configs/transmog.dbrow	high	halloween reward transmog; seasonal
-dbrow	3894	hw24_pumpkin_byface_beige_sad	seasonal	configs/transmog.dbrow	high	halloween reward transmog; seasonal
-dbrow	7980	sailing_charting_spyglass_weiss_melt_core	sailing	configs/sailing.dbrow	high	sailing charting; table home
-dbrow	3908	hw24_pumpkin_byface_beige_woo	seasonal	configs/transmog.dbrow	high	halloween reward transmog; seasonal
-dbrow	3922	hw24_pumpkin_byface_beige_yay	seasonal	configs/transmog.dbrow	high	halloween reward transmog; seasonal
-dbrow	3834	hw24_pumpkin_byface_darkgreen_derp	seasonal	configs/transmog.dbrow	high	halloween reward transmog; seasonal
-dbrow	3848	hw24_pumpkin_byface_darkgreen_evil	seasonal	configs/transmog.dbrow	high	halloween reward transmog; seasonal
-dbrow	3820	hw24_pumpkin_byface_darkgreen_ew	seasonal	configs/transmog.dbrow	high	halloween reward transmog; seasonal
-dbrow	3862	hw24_pumpkin_byface_darkgreen_grr	seasonal	configs/transmog.dbrow	high	halloween reward transmog; seasonal
-dbrow	3876	hw24_pumpkin_byface_darkgreen_meh	seasonal	configs/transmog.dbrow	high	halloween reward transmog; seasonal
-dbrow	3890	hw24_pumpkin_byface_darkgreen_oh	seasonal	configs/transmog.dbrow	high	halloween reward transmog; seasonal
-dbrow	3904	hw24_pumpkin_byface_darkgreen_sad	seasonal	configs/transmog.dbrow	high	halloween reward transmog; seasonal
-dbrow	3918	hw24_pumpkin_byface_darkgreen_woo	seasonal	configs/transmog.dbrow	high	halloween reward transmog; seasonal
-dbrow	3932	hw24_pumpkin_byface_darkgreen_yay	seasonal	configs/transmog.dbrow	high	halloween reward transmog; seasonal
-dbrow	3830	hw24_pumpkin_byface_orange_derp	seasonal	configs/transmog.dbrow	high	halloween reward transmog; seasonal
-dbrow	3844	hw24_pumpkin_byface_orange_evil	seasonal	configs/transmog.dbrow	high	halloween reward transmog; seasonal
-dbrow	3816	hw24_pumpkin_byface_orange_ew	seasonal	configs/transmog.dbrow	high	halloween reward transmog; seasonal
-dbrow	3858	hw24_pumpkin_byface_orange_grr	seasonal	configs/transmog.dbrow	high	halloween reward transmog; seasonal
-dbrow	3872	hw24_pumpkin_byface_orange_meh	seasonal	configs/transmog.dbrow	high	halloween reward transmog; seasonal
-dbrow	3886	hw24_pumpkin_byface_orange_oh	seasonal	configs/transmog.dbrow	high	halloween reward transmog; seasonal
-dbrow	3900	hw24_pumpkin_byface_orange_sad	seasonal	configs/transmog.dbrow	high	halloween reward transmog; seasonal
-dbrow	3914	hw24_pumpkin_byface_orange_woo	seasonal	configs/transmog.dbrow	high	halloween reward transmog; seasonal
-dbrow	3928	hw24_pumpkin_byface_orange_yay	seasonal	configs/transmog.dbrow	high	halloween reward transmog; seasonal
-dbrow	3836	hw24_pumpkin_byface_powdergrey_derp	seasonal	configs/transmog.dbrow	high	halloween reward transmog; seasonal
-dbrow	3850	hw24_pumpkin_byface_powdergrey_evil	seasonal	configs/transmog.dbrow	high	halloween reward transmog; seasonal
-dbrow	3822	hw24_pumpkin_byface_powdergrey_ew	seasonal	configs/transmog.dbrow	high	halloween reward transmog; seasonal
-dbrow	3864	hw24_pumpkin_byface_powdergrey_grr	seasonal	configs/transmog.dbrow	high	halloween reward transmog; seasonal
-dbrow	3878	hw24_pumpkin_byface_powdergrey_meh	seasonal	configs/transmog.dbrow	high	halloween reward transmog; seasonal
-dbrow	3892	hw24_pumpkin_byface_powdergrey_oh	seasonal	configs/transmog.dbrow	high	halloween reward transmog; seasonal
-dbrow	1499	cluehelper_anagram_beginner_ranael	minigames/game_trail	configs/trail.dbrow	high	clue anagram; table home
-dbrow	3906	hw24_pumpkin_byface_powdergrey_sad	seasonal	configs/transmog.dbrow	high	halloween reward transmog; seasonal
-dbrow	3920	hw24_pumpkin_byface_powdergrey_woo	seasonal	configs/transmog.dbrow	high	halloween reward transmog; seasonal
-dbrow	3934	hw24_pumpkin_byface_powdergrey_yay	seasonal	configs/transmog.dbrow	high	halloween reward transmog; seasonal
-dbrow	3832	hw24_pumpkin_byface_red_derp	seasonal	configs/transmog.dbrow	high	halloween reward transmog; seasonal
-dbrow	3846	hw24_pumpkin_byface_red_evil	seasonal	configs/transmog.dbrow	high	halloween reward transmog; seasonal
-dbrow	3818	hw24_pumpkin_byface_red_ew	seasonal	configs/transmog.dbrow	high	halloween reward transmog; seasonal
-dbrow	3860	hw24_pumpkin_byface_red_grr	seasonal	configs/transmog.dbrow	high	halloween reward transmog; seasonal
-dbrow	3874	hw24_pumpkin_byface_red_meh	seasonal	configs/transmog.dbrow	high	halloween reward transmog; seasonal
-dbrow	3888	hw24_pumpkin_byface_red_oh	seasonal	configs/transmog.dbrow	high	halloween reward transmog; seasonal
-dbrow	3902	hw24_pumpkin_byface_red_sad	seasonal	configs/transmog.dbrow	high	halloween reward transmog; seasonal
-dbrow	3916	hw24_pumpkin_byface_red_woo	seasonal	configs/transmog.dbrow	high	halloween reward transmog; seasonal
-dbrow	3930	hw24_pumpkin_byface_red_yay	seasonal	configs/transmog.dbrow	high	halloween reward transmog; seasonal
+dbrow	3714	eaa_shame_game_choice_1	quests/quest_ethicallyacquiredantiquities	ethicallyacquiredantiquities.dbrow	high	eaa_ stem; table home quest
+dbrow	3715	eaa_shame_game_choice_2	quests/quest_ethicallyacquiredantiquities	ethicallyacquiredantiquities.dbrow	high	eaa_ stem; table home quest
+dbrow	3716	eaa_shame_game_choice_3	quests/quest_ethicallyacquiredantiquities	ethicallyacquiredantiquities.dbrow	high	eaa_ stem; table home quest
+dbrow		charter_fare_tyras_aldarin	transport_charter	charter_fare.dbrow	high	charter fare; table home
+dbrow	3717	eaa_shame_game_choice_4	quests/quest_ethicallyacquiredantiquities	ethicallyacquiredantiquities.dbrow	high	eaa_ stem; table home quest
+dbrow	3718	eaa_shame_game_choice_5	quests/quest_ethicallyacquiredantiquities	ethicallyacquiredantiquities.dbrow	high	eaa_ stem; table home quest
+dbrow	3719	eaa_shame_game_choice_6	quests/quest_ethicallyacquiredantiquities	ethicallyacquiredantiquities.dbrow	high	eaa_ stem; table home quest
+dbrow	3720	eaa_shame_game_choice_7	quests/quest_ethicallyacquiredantiquities	ethicallyacquiredantiquities.dbrow	high	eaa_ stem; table home quest
+dbrow	3721	eaa_shame_game_choice_8	quests/quest_ethicallyacquiredantiquities	ethicallyacquiredantiquities.dbrow	high	eaa_ stem; table home quest
+dbrow	3722	eaa_shame_game_choice_9	quests/quest_ethicallyacquiredantiquities	ethicallyacquiredantiquities.dbrow	high	eaa_ stem; table home quest
+dbrow	3723	eaa_shame_game_choice_10	quests/quest_ethicallyacquiredantiquities	ethicallyacquiredantiquities.dbrow	high	eaa_ stem; table home quest
+dbrow	3724	eaa_shame_game_choice_11	quests/quest_ethicallyacquiredantiquities	ethicallyacquiredantiquities.dbrow	high	eaa_ stem; table home quest
+dbrow	3725	eaa_shame_game_choice_12	quests/quest_ethicallyacquiredantiquities	ethicallyacquiredantiquities.dbrow	high	eaa_ stem; table home quest
+dbrow	3726	eaa_shame_game_choice_13	quests/quest_ethicallyacquiredantiquities	ethicallyacquiredantiquities.dbrow	high	eaa_ stem; table home quest
+dbrow	3727	eaa_shame_game_choice_14	quests/quest_ethicallyacquiredantiquities	ethicallyacquiredantiquities.dbrow	high	eaa_ stem; table home quest
+dbrow	3728	eaa_shame_game_choice_15	quests/quest_ethicallyacquiredantiquities	ethicallyacquiredantiquities.dbrow	high	eaa_ stem; table home quest
+dbrow	3729	eaa_shame_game_choice_16	quests/quest_ethicallyacquiredantiquities	ethicallyacquiredantiquities.dbrow	high	eaa_ stem; table home quest
+dbrow	3730	eaa_shame_game_choice_17	quests/quest_ethicallyacquiredantiquities	ethicallyacquiredantiquities.dbrow	high	eaa_ stem; table home quest
+dbrow	3731	eaa_shame_game_choice_18	quests/quest_ethicallyacquiredantiquities	ethicallyacquiredantiquities.dbrow	high	eaa_ stem; table home quest
+dbrow	3732	eaa_shame_game_choice_19	quests/quest_ethicallyacquiredantiquities	ethicallyacquiredantiquities.dbrow	high	eaa_ stem; table home quest
+dbrow	2342	easter_2023	seasonal	events.dbrow	medium	holiday event row
+dbrow	3528	easter_2024	seasonal	events.dbrow	medium	holiday event row
+dbrow	5107	easter_2025	seasonal	events.dbrow	medium	holiday event row
+dbrow	13319	easter_2026	seasonal	events.dbrow	medium	holiday event row
+dbrow	13312	easter26_egg_companion_archibald	seasonal	transmog.dbrow	high	easter26 reward; seasonal
+dbrow	13314	easter26_egg_companion_bunny	seasonal	transmog.dbrow	high	easter26 reward; seasonal
+dbrow	13316	easter26_egg_companion_chick	seasonal	transmog.dbrow	high	easter26 reward; seasonal
+dbrow	13315	easter26_egg_companion_diamonds	seasonal	transmog.dbrow	high	easter26 reward; seasonal
+dbrow	13318	easter26_egg_companion_dragon	seasonal	transmog.dbrow	high	easter26 reward; seasonal
+dbrow	13313	easter26_egg_companion_grid	seasonal	transmog.dbrow	high	easter26 reward; seasonal
+dbrow	13317	easter26_egg_companion_melted	seasonal	transmog.dbrow	high	easter26 reward; seasonal
+dbrow	16453	efaritay_drakan_stats	areas/area_castle_drakan	castle_drakan.dbrow	high	efaritay drakan fight ally
+dbrow	6928	empty_reward_selection	general	reward_selection.dbrow	medium	empty reward selection; general
+dbrow	6927	event1_grid1	general	bingo_grids.dbrow	medium	bingo grid; names general challenges
+dbrow	3786	fairyrings_aip	general	fairy_rings.dbrow	medium	fairy rings; general has fairy_rings.varp
+dbrow	3789	fairyrings_aiq	general	fairy_rings.dbrow	medium	fairy rings; general has fairy_rings.varp
+dbrow		hunter_lucky_master_000	skill_hunter	hunter.dbrow	medium	impling loot; hunter
+dbrow	3788	fairyrings_air	general	fairy_rings.dbrow	medium	fairy rings; general has fairy_rings.varp
+dbrow	3787	fairyrings_ais	general	fairy_rings.dbrow	medium	fairy rings; general has fairy_rings.varp
+dbrow	3798	fairyrings_ajp	general	fairy_rings.dbrow	medium	fairy rings; general has fairy_rings.varp
+dbrow	3801	fairyrings_ajq	general	fairy_rings.dbrow	medium	fairy rings; general has fairy_rings.varp
+dbrow	3800	fairyrings_ajr	general	fairy_rings.dbrow	medium	fairy rings; general has fairy_rings.varp
+dbrow	3799	fairyrings_ajs	general	fairy_rings.dbrow	medium	fairy rings; general has fairy_rings.varp
+dbrow	3794	fairyrings_akp	general	fairy_rings.dbrow	medium	fairy rings; general has fairy_rings.varp
+dbrow	3797	fairyrings_akq	general	fairy_rings.dbrow	medium	fairy rings; general has fairy_rings.varp
+dbrow	3796	fairyrings_akr	general	fairy_rings.dbrow	medium	fairy rings; general has fairy_rings.varp
+dbrow	3795	fairyrings_aks	general	fairy_rings.dbrow	medium	fairy rings; general has fairy_rings.varp
+dbrow	3790	fairyrings_alp	general	fairy_rings.dbrow	medium	fairy rings; general has fairy_rings.varp
+dbrow	3793	fairyrings_alq	general	fairy_rings.dbrow	medium	fairy rings; general has fairy_rings.varp
+dbrow	3792	fairyrings_alr	general	fairy_rings.dbrow	medium	fairy rings; general has fairy_rings.varp
+dbrow	3791	fairyrings_als	general	fairy_rings.dbrow	medium	fairy rings; general has fairy_rings.varp
+dbrow	4127	fairyrings_bip	general	fairy_rings.dbrow	medium	fairy rings; general has fairy_rings.varp
+dbrow	4130	fairyrings_biq	general	fairy_rings.dbrow	medium	fairy rings; general has fairy_rings.varp
+dbrow	4129	fairyrings_bir	general	fairy_rings.dbrow	medium	fairy rings; general has fairy_rings.varp
+dbrow	4128	fairyrings_bis	general	fairy_rings.dbrow	medium	fairy rings; general has fairy_rings.varp
+dbrow	4139	fairyrings_bjp	general	fairy_rings.dbrow	medium	fairy rings; general has fairy_rings.varp
+dbrow	4142	fairyrings_bjq	general	fairy_rings.dbrow	medium	fairy rings; general has fairy_rings.varp
+dbrow	4141	fairyrings_bjr	general	fairy_rings.dbrow	medium	fairy rings; general has fairy_rings.varp
+dbrow	4140	fairyrings_bjs	general	fairy_rings.dbrow	medium	fairy rings; general has fairy_rings.varp
+dbrow	4135	fairyrings_bkp	general	fairy_rings.dbrow	medium	fairy rings; general has fairy_rings.varp
+dbrow	4138	fairyrings_bkq	general	fairy_rings.dbrow	medium	fairy rings; general has fairy_rings.varp
+dbrow	4137	fairyrings_bkr	general	fairy_rings.dbrow	medium	fairy rings; general has fairy_rings.varp
+dbrow	4136	fairyrings_bks	general	fairy_rings.dbrow	medium	fairy rings; general has fairy_rings.varp
+dbrow	4131	fairyrings_blp	general	fairy_rings.dbrow	medium	fairy rings; general has fairy_rings.varp
+dbrow	4134	fairyrings_blq	general	fairy_rings.dbrow	medium	fairy rings; general has fairy_rings.varp
+dbrow	4133	fairyrings_blr	general	fairy_rings.dbrow	medium	fairy rings; general has fairy_rings.varp
+dbrow	4132	fairyrings_bls	general	fairy_rings.dbrow	medium	fairy rings; general has fairy_rings.varp
+dbrow	4111	fairyrings_cip	general	fairy_rings.dbrow	medium	fairy rings; general has fairy_rings.varp
+dbrow	4114	fairyrings_ciq	general	fairy_rings.dbrow	medium	fairy rings; general has fairy_rings.varp
+dbrow	4113	fairyrings_cir	general	fairy_rings.dbrow	medium	fairy rings; general has fairy_rings.varp
+dbrow	4112	fairyrings_cis	general	fairy_rings.dbrow	medium	fairy rings; general has fairy_rings.varp
+dbrow	4123	fairyrings_cjp	general	fairy_rings.dbrow	medium	fairy rings; general has fairy_rings.varp
+dbrow	4126	fairyrings_cjq	general	fairy_rings.dbrow	medium	fairy rings; general has fairy_rings.varp
+dbrow	4125	fairyrings_cjr	general	fairy_rings.dbrow	medium	fairy rings; general has fairy_rings.varp
+dbrow	4124	fairyrings_cjs	general	fairy_rings.dbrow	medium	fairy rings; general has fairy_rings.varp
+dbrow	4119	fairyrings_ckp	general	fairy_rings.dbrow	medium	fairy rings; general has fairy_rings.varp
+dbrow	4122	fairyrings_ckq	general	fairy_rings.dbrow	medium	fairy rings; general has fairy_rings.varp
+dbrow	4121	fairyrings_ckr	general	fairy_rings.dbrow	medium	fairy rings; general has fairy_rings.varp
+dbrow	4120	fairyrings_cks	general	fairy_rings.dbrow	medium	fairy rings; general has fairy_rings.varp
+dbrow	4115	fairyrings_clp	general	fairy_rings.dbrow	medium	fairy rings; general has fairy_rings.varp
+dbrow	4118	fairyrings_clq	general	fairy_rings.dbrow	medium	fairy rings; general has fairy_rings.varp
+dbrow	4117	fairyrings_clr	general	fairy_rings.dbrow	medium	fairy rings; general has fairy_rings.varp
+dbrow	4116	fairyrings_cls	general	fairy_rings.dbrow	medium	fairy rings; general has fairy_rings.varp
+dbrow	3802	fairyrings_dip	general	fairy_rings.dbrow	medium	fairy rings; general has fairy_rings.varp
+dbrow	3805	fairyrings_diq	general	fairy_rings.dbrow	medium	fairy rings; general has fairy_rings.varp
+dbrow	3804	fairyrings_dir	general	fairy_rings.dbrow	medium	fairy rings; general has fairy_rings.varp
+dbrow	3803	fairyrings_dis	general	fairy_rings.dbrow	medium	fairy rings; general has fairy_rings.varp
+dbrow	4107	fairyrings_djp	general	fairy_rings.dbrow	medium	fairy rings; general has fairy_rings.varp
+dbrow	4110	fairyrings_djq	general	fairy_rings.dbrow	medium	fairy rings; general has fairy_rings.varp
+dbrow	4109	fairyrings_djr	general	fairy_rings.dbrow	medium	fairy rings; general has fairy_rings.varp
+dbrow	4108	fairyrings_djs	general	fairy_rings.dbrow	medium	fairy rings; general has fairy_rings.varp
+dbrow	4103	fairyrings_dkp	general	fairy_rings.dbrow	medium	fairy rings; general has fairy_rings.varp
+dbrow	4106	fairyrings_dkq	general	fairy_rings.dbrow	medium	fairy rings; general has fairy_rings.varp
+dbrow	4105	fairyrings_dkr	general	fairy_rings.dbrow	medium	fairy rings; general has fairy_rings.varp
+dbrow	4104	fairyrings_dks	general	fairy_rings.dbrow	medium	fairy rings; general has fairy_rings.varp
+dbrow	3806	fairyrings_dlp	general	fairy_rings.dbrow	medium	fairy rings; general has fairy_rings.varp
+dbrow	3809	fairyrings_dlq	general	fairy_rings.dbrow	medium	fairy rings; general has fairy_rings.varp
+dbrow	3808	fairyrings_dlr	general	fairy_rings.dbrow	medium	fairy rings; general has fairy_rings.varp
+dbrow	3807	fairyrings_dls	general	fairy_rings.dbrow	medium	fairy rings; general has fairy_rings.varp
+dbrow	5398	fletch_greenman_statue	minigames/minigame_ent_totems	ent_totems.dbrow	medium	greenman fletch data; names ent_totems
+dbrow	5399	fletch_greenman_wall_decoration	minigames/minigame_ent_totems	ent_totems.dbrow	medium	greenman fletch data; names ent_totems
+dbrow	170	fsw_info_fresh	minigames/minigame_deadman	deadman.dbrow	low	fresh start world info; names deadman
+dbrow	171	fsw_info_normal	minigames/minigame_deadman	deadman.dbrow	low	fresh start world info; names deadman
+dbrow	5396	greenman_mask_magic_transmog	minigames/minigame_ent_totems	ent_totems.dbrow	medium	greenman mask; ent totems reward
+dbrow	5394	greenman_mask_maple_transmog	minigames/minigame_ent_totems	ent_totems.dbrow	medium	greenman mask; ent totems reward
+dbrow	5392	greenman_mask_oak_transmog	minigames/minigame_ent_totems	ent_totems.dbrow	medium	greenman mask; ent totems reward
+dbrow	5391	greenman_mask_regular_transmog	minigames/minigame_ent_totems	ent_totems.dbrow	medium	greenman mask; ent totems reward
+dbrow	5390	greenman_mask_transmog	minigames/minigame_ent_totems	ent_totems.dbrow	medium	greenman mask; ent totems reward
+dbrow	5393	greenman_mask_willow_transmog	minigames/minigame_ent_totems	ent_totems.dbrow	medium	greenman mask; ent totems reward
+dbrow	5395	greenman_mask_yew_transmog	minigames/minigame_ent_totems	ent_totems.dbrow	medium	greenman mask; ent totems reward
+dbrow	3319	group_gathering_resource_arctic_pine	forestry	forestry.dbrow	high	group gathering tree; forestry
+dbrow	9428	group_gathering_resource_camphor_tree	forestry	forestry.dbrow	high	group gathering tree; forestry
+dbrow	3327	group_gathering_resource_hollow_tree	forestry	forestry.dbrow	high	group gathering tree; forestry
+dbrow	9434	group_gathering_resource_ironwood_tree	forestry	forestry.dbrow	high	group gathering tree; forestry
+dbrow	9438	group_gathering_resource_jatoba_tree	forestry	forestry.dbrow	high	group gathering tree; forestry
+dbrow	3275	group_gathering_resource_magic_tree	forestry	forestry.dbrow	high	group gathering tree; forestry
+dbrow	3265	group_gathering_resource_mahogany_tree	forestry	forestry.dbrow	high	group gathering tree; forestry
+dbrow	3270	group_gathering_resource_maple_tree	forestry	forestry.dbrow	high	group gathering tree; forestry
+dbrow	3348	group_gathering_resource_misc_mahogany_tree	forestry	forestry.dbrow	high	group gathering tree; forestry
+dbrow	3342	group_gathering_resource_misc_maple_tree	forestry	forestry.dbrow	high	group gathering tree; forestry
+dbrow	3345	group_gathering_resource_misc_teak_tree	forestry	forestry.dbrow	high	group gathering tree; forestry
+dbrow	3332	group_gathering_resource_oak_tree	forestry	forestry.dbrow	high	group gathering tree; forestry
+dbrow	3280	group_gathering_resource_redwood_tree	forestry	forestry.dbrow	high	group gathering tree; forestry
+dbrow	3335	group_gathering_resource_rising_roots_tree	forestry	forestry.dbrow	high	group gathering tree; forestry
+dbrow	9444	group_gathering_resource_rosewood_tree	forestry	forestry.dbrow	high	group gathering tree; forestry
+dbrow	3260	group_gathering_resource_teak_tree	forestry	forestry.dbrow	high	group gathering tree; forestry
+dbrow	3324	group_gathering_resource_willow_tree	forestry	forestry.dbrow	high	group gathering tree; forestry
+dbrow	3255	group_gathering_resource_yew_tree	forestry	forestry.dbrow	high	group gathering tree; forestry
+dbrow	3431	halloween_2023	seasonal	events.dbrow	medium	holiday event row
+dbrow	3935	halloween_2024	seasonal	events.dbrow	medium	holiday event row
+dbrow	6989	halloween_2025	seasonal	events.dbrow	medium	holiday event row
+dbrow	17178	halloween_2026	seasonal	events.dbrow	medium	holiday event row
+dbrow	4093	home_tele_anim_toggle_list	general	toggle_list.dbrow	medium	animation toggle list; table home
+dbrow	2325	hw22_wig_01	seasonal	transmog.dbrow	high	halloween reward transmog; seasonal
+dbrow	2326	hw22_wig_02	seasonal	transmog.dbrow	high	halloween reward transmog; seasonal
+dbrow	2327	hw22_wig_03	seasonal	transmog.dbrow	high	halloween reward transmog; seasonal
+dbrow	2328	hw22_wig_04	seasonal	transmog.dbrow	high	halloween reward transmog; seasonal
+dbrow	2329	hw22_wig_05	seasonal	transmog.dbrow	high	halloween reward transmog; seasonal
+dbrow	2330	hw22_wig_06	seasonal	transmog.dbrow	high	halloween reward transmog; seasonal
+dbrow	3426	hw23_spiderhat	seasonal	transmog.dbrow	high	halloween reward transmog; seasonal
+dbrow	3427	hw23_spiderhat_02	seasonal	transmog.dbrow	high	halloween reward transmog; seasonal
+dbrow	3428	hw23_spiderhat_03	seasonal	transmog.dbrow	high	halloween reward transmog; seasonal
+dbrow	3429	hw23_spiderhat_04	seasonal	transmog.dbrow	high	halloween reward transmog; seasonal
+dbrow	3430	hw23_spiderhat_05	seasonal	transmog.dbrow	high	halloween reward transmog; seasonal
+dbrow	3823	hw24_pumpkin_bycol_beige_derp	seasonal	transmog.dbrow	high	halloween reward transmog; seasonal
+dbrow	3837	hw24_pumpkin_bycol_beige_evil	seasonal	transmog.dbrow	high	halloween reward transmog; seasonal
+dbrow	3477	hw24_pumpkin_bycol_beige_ew	seasonal	transmog.dbrow	high	halloween reward transmog; seasonal
+dbrow	3851	hw24_pumpkin_bycol_beige_grr	seasonal	transmog.dbrow	high	halloween reward transmog; seasonal
+dbrow	3865	hw24_pumpkin_bycol_beige_meh	seasonal	transmog.dbrow	high	halloween reward transmog; seasonal
+dbrow	3879	hw24_pumpkin_bycol_beige_oh	seasonal	transmog.dbrow	high	halloween reward transmog; seasonal
+dbrow	3893	hw24_pumpkin_bycol_beige_sad	seasonal	transmog.dbrow	high	halloween reward transmog; seasonal
+dbrow	3907	hw24_pumpkin_bycol_beige_woo	seasonal	transmog.dbrow	high	halloween reward transmog; seasonal
+dbrow	3921	hw24_pumpkin_bycol_beige_yay	seasonal	transmog.dbrow	high	halloween reward transmog; seasonal
+dbrow	3833	hw24_pumpkin_bycol_darkgreen_derp	seasonal	transmog.dbrow	high	halloween reward transmog; seasonal
+dbrow	3847	hw24_pumpkin_bycol_darkgreen_evil	seasonal	transmog.dbrow	high	halloween reward transmog; seasonal
+dbrow	3819	hw24_pumpkin_bycol_darkgreen_ew	seasonal	transmog.dbrow	high	halloween reward transmog; seasonal
+dbrow	3861	hw24_pumpkin_bycol_darkgreen_grr	seasonal	transmog.dbrow	high	halloween reward transmog; seasonal
+dbrow	3875	hw24_pumpkin_bycol_darkgreen_meh	seasonal	transmog.dbrow	high	halloween reward transmog; seasonal
+dbrow	3889	hw24_pumpkin_bycol_darkgreen_oh	seasonal	transmog.dbrow	high	halloween reward transmog; seasonal
+dbrow	14367	league_task_complete_a_medium_temple_trek	seasonal	league_tasks.dbrow	medium	league task action; near seasonal
+dbrow	3903	hw24_pumpkin_bycol_darkgreen_sad	seasonal	transmog.dbrow	high	halloween reward transmog; seasonal
+dbrow	3917	hw24_pumpkin_bycol_darkgreen_woo	seasonal	transmog.dbrow	high	halloween reward transmog; seasonal
+dbrow	3931	hw24_pumpkin_bycol_darkgreen_yay	seasonal	transmog.dbrow	high	halloween reward transmog; seasonal
+dbrow	3829	hw24_pumpkin_bycol_orange_derp	seasonal	transmog.dbrow	high	halloween reward transmog; seasonal
+dbrow	3843	hw24_pumpkin_bycol_orange_evil	seasonal	transmog.dbrow	high	halloween reward transmog; seasonal
+dbrow	3815	hw24_pumpkin_bycol_orange_ew	seasonal	transmog.dbrow	high	halloween reward transmog; seasonal
+dbrow	3857	hw24_pumpkin_bycol_orange_grr	seasonal	transmog.dbrow	high	halloween reward transmog; seasonal
+dbrow	3871	hw24_pumpkin_bycol_orange_meh	seasonal	transmog.dbrow	high	halloween reward transmog; seasonal
+dbrow	3885	hw24_pumpkin_bycol_orange_oh	seasonal	transmog.dbrow	high	halloween reward transmog; seasonal
+dbrow	3899	hw24_pumpkin_bycol_orange_sad	seasonal	transmog.dbrow	high	halloween reward transmog; seasonal
+dbrow	3913	hw24_pumpkin_bycol_orange_woo	seasonal	transmog.dbrow	high	halloween reward transmog; seasonal
+dbrow	3927	hw24_pumpkin_bycol_orange_yay	seasonal	transmog.dbrow	high	halloween reward transmog; seasonal
+dbrow	3835	hw24_pumpkin_bycol_powdergrey_derp	seasonal	transmog.dbrow	high	halloween reward transmog; seasonal
+dbrow	3849	hw24_pumpkin_bycol_powdergrey_evil	seasonal	transmog.dbrow	high	halloween reward transmog; seasonal
+dbrow	3821	hw24_pumpkin_bycol_powdergrey_ew	seasonal	transmog.dbrow	high	halloween reward transmog; seasonal
+dbrow	3863	hw24_pumpkin_bycol_powdergrey_grr	seasonal	transmog.dbrow	high	halloween reward transmog; seasonal
+dbrow	3877	hw24_pumpkin_bycol_powdergrey_meh	seasonal	transmog.dbrow	high	halloween reward transmog; seasonal
+dbrow	3891	hw24_pumpkin_bycol_powdergrey_oh	seasonal	transmog.dbrow	high	halloween reward transmog; seasonal
+dbrow	3905	hw24_pumpkin_bycol_powdergrey_sad	seasonal	transmog.dbrow	high	halloween reward transmog; seasonal
+dbrow	3919	hw24_pumpkin_bycol_powdergrey_woo	seasonal	transmog.dbrow	high	halloween reward transmog; seasonal
+dbrow	3933	hw24_pumpkin_bycol_powdergrey_yay	seasonal	transmog.dbrow	high	halloween reward transmog; seasonal
+dbrow	3831	hw24_pumpkin_bycol_red_derp	seasonal	transmog.dbrow	high	halloween reward transmog; seasonal
+dbrow	3845	hw24_pumpkin_bycol_red_evil	seasonal	transmog.dbrow	high	halloween reward transmog; seasonal
+dbrow	3817	hw24_pumpkin_bycol_red_ew	seasonal	transmog.dbrow	high	halloween reward transmog; seasonal
+dbrow	3859	hw24_pumpkin_bycol_red_grr	seasonal	transmog.dbrow	high	halloween reward transmog; seasonal
+dbrow		poh_runtime_hotspot_poh_chapelwindow_hotspot_rimmington	skill_construction	poh_runtime_generated.dbrow	high	poh hotspot; construction
+dbrow	3873	hw24_pumpkin_bycol_red_meh	seasonal	transmog.dbrow	high	halloween reward transmog; seasonal
+dbrow	3887	hw24_pumpkin_bycol_red_oh	seasonal	transmog.dbrow	high	halloween reward transmog; seasonal
+dbrow	3901	hw24_pumpkin_bycol_red_sad	seasonal	transmog.dbrow	high	halloween reward transmog; seasonal
+dbrow	3915	hw24_pumpkin_bycol_red_woo	seasonal	transmog.dbrow	high	halloween reward transmog; seasonal
+dbrow	3929	hw24_pumpkin_bycol_red_yay	seasonal	transmog.dbrow	high	halloween reward transmog; seasonal
+dbrow	3825	hw24_pumpkin_bycol_white_derp	seasonal	transmog.dbrow	high	halloween reward transmog; seasonal
+dbrow	3839	hw24_pumpkin_bycol_white_evil	seasonal	transmog.dbrow	high	halloween reward transmog; seasonal
+dbrow	3681	hw24_pumpkin_bycol_white_ew	seasonal	transmog.dbrow	high	halloween reward transmog; seasonal
+dbrow	3853	hw24_pumpkin_bycol_white_grr	seasonal	transmog.dbrow	high	halloween reward transmog; seasonal
+dbrow	3867	hw24_pumpkin_bycol_white_meh	seasonal	transmog.dbrow	high	halloween reward transmog; seasonal
+dbrow	3881	hw24_pumpkin_bycol_white_oh	seasonal	transmog.dbrow	high	halloween reward transmog; seasonal
+dbrow	3895	hw24_pumpkin_bycol_white_sad	seasonal	transmog.dbrow	high	halloween reward transmog; seasonal
+dbrow	3909	hw24_pumpkin_bycol_white_woo	seasonal	transmog.dbrow	high	halloween reward transmog; seasonal
+dbrow	3923	hw24_pumpkin_bycol_white_yay	seasonal	transmog.dbrow	high	halloween reward transmog; seasonal
+dbrow	3827	hw24_pumpkin_bycol_yellow_derp	seasonal	transmog.dbrow	high	halloween reward transmog; seasonal
+dbrow	3841	hw24_pumpkin_bycol_yellow_evil	seasonal	transmog.dbrow	high	halloween reward transmog; seasonal
+dbrow	3694	hw24_pumpkin_bycol_yellow_ew	seasonal	transmog.dbrow	high	halloween reward transmog; seasonal
+dbrow	3855	hw24_pumpkin_bycol_yellow_grr	seasonal	transmog.dbrow	high	halloween reward transmog; seasonal
+dbrow	3869	hw24_pumpkin_bycol_yellow_meh	seasonal	transmog.dbrow	high	halloween reward transmog; seasonal
+dbrow	3883	hw24_pumpkin_bycol_yellow_oh	seasonal	transmog.dbrow	high	halloween reward transmog; seasonal
+dbrow	3897	hw24_pumpkin_bycol_yellow_sad	seasonal	transmog.dbrow	high	halloween reward transmog; seasonal
+dbrow	3911	hw24_pumpkin_bycol_yellow_woo	seasonal	transmog.dbrow	high	halloween reward transmog; seasonal
+dbrow	3925	hw24_pumpkin_bycol_yellow_yay	seasonal	transmog.dbrow	high	halloween reward transmog; seasonal
+dbrow	3824	hw24_pumpkin_byface_beige_derp	seasonal	transmog.dbrow	high	halloween reward transmog; seasonal
+dbrow	3838	hw24_pumpkin_byface_beige_evil	seasonal	transmog.dbrow	high	halloween reward transmog; seasonal
+dbrow	3680	hw24_pumpkin_byface_beige_ew	seasonal	transmog.dbrow	high	halloween reward transmog; seasonal
+dbrow	3852	hw24_pumpkin_byface_beige_grr	seasonal	transmog.dbrow	high	halloween reward transmog; seasonal
+dbrow	3866	hw24_pumpkin_byface_beige_meh	seasonal	transmog.dbrow	high	halloween reward transmog; seasonal
+dbrow	3880	hw24_pumpkin_byface_beige_oh	seasonal	transmog.dbrow	high	halloween reward transmog; seasonal
+dbrow	3894	hw24_pumpkin_byface_beige_sad	seasonal	transmog.dbrow	high	halloween reward transmog; seasonal
+dbrow	7980	sailing_charting_spyglass_weiss_melt_core	sailing	sailing.dbrow	high	sailing charting; table home
+dbrow	3908	hw24_pumpkin_byface_beige_woo	seasonal	transmog.dbrow	high	halloween reward transmog; seasonal
+dbrow	3922	hw24_pumpkin_byface_beige_yay	seasonal	transmog.dbrow	high	halloween reward transmog; seasonal
+dbrow	3834	hw24_pumpkin_byface_darkgreen_derp	seasonal	transmog.dbrow	high	halloween reward transmog; seasonal
+dbrow	3848	hw24_pumpkin_byface_darkgreen_evil	seasonal	transmog.dbrow	high	halloween reward transmog; seasonal
+dbrow	3820	hw24_pumpkin_byface_darkgreen_ew	seasonal	transmog.dbrow	high	halloween reward transmog; seasonal
+dbrow	3862	hw24_pumpkin_byface_darkgreen_grr	seasonal	transmog.dbrow	high	halloween reward transmog; seasonal
+dbrow	3876	hw24_pumpkin_byface_darkgreen_meh	seasonal	transmog.dbrow	high	halloween reward transmog; seasonal
+dbrow	3890	hw24_pumpkin_byface_darkgreen_oh	seasonal	transmog.dbrow	high	halloween reward transmog; seasonal
+dbrow	3904	hw24_pumpkin_byface_darkgreen_sad	seasonal	transmog.dbrow	high	halloween reward transmog; seasonal
+dbrow	3918	hw24_pumpkin_byface_darkgreen_woo	seasonal	transmog.dbrow	high	halloween reward transmog; seasonal
+dbrow	3932	hw24_pumpkin_byface_darkgreen_yay	seasonal	transmog.dbrow	high	halloween reward transmog; seasonal
+dbrow	3830	hw24_pumpkin_byface_orange_derp	seasonal	transmog.dbrow	high	halloween reward transmog; seasonal
+dbrow	3844	hw24_pumpkin_byface_orange_evil	seasonal	transmog.dbrow	high	halloween reward transmog; seasonal
+dbrow	3816	hw24_pumpkin_byface_orange_ew	seasonal	transmog.dbrow	high	halloween reward transmog; seasonal
+dbrow	3858	hw24_pumpkin_byface_orange_grr	seasonal	transmog.dbrow	high	halloween reward transmog; seasonal
+dbrow	3872	hw24_pumpkin_byface_orange_meh	seasonal	transmog.dbrow	high	halloween reward transmog; seasonal
+dbrow	3886	hw24_pumpkin_byface_orange_oh	seasonal	transmog.dbrow	high	halloween reward transmog; seasonal
+dbrow	3900	hw24_pumpkin_byface_orange_sad	seasonal	transmog.dbrow	high	halloween reward transmog; seasonal
+dbrow	3914	hw24_pumpkin_byface_orange_woo	seasonal	transmog.dbrow	high	halloween reward transmog; seasonal
+dbrow	3928	hw24_pumpkin_byface_orange_yay	seasonal	transmog.dbrow	high	halloween reward transmog; seasonal
+dbrow	3836	hw24_pumpkin_byface_powdergrey_derp	seasonal	transmog.dbrow	high	halloween reward transmog; seasonal
+dbrow	3850	hw24_pumpkin_byface_powdergrey_evil	seasonal	transmog.dbrow	high	halloween reward transmog; seasonal
+dbrow	3822	hw24_pumpkin_byface_powdergrey_ew	seasonal	transmog.dbrow	high	halloween reward transmog; seasonal
+dbrow	3864	hw24_pumpkin_byface_powdergrey_grr	seasonal	transmog.dbrow	high	halloween reward transmog; seasonal
+dbrow	3878	hw24_pumpkin_byface_powdergrey_meh	seasonal	transmog.dbrow	high	halloween reward transmog; seasonal
+dbrow	3892	hw24_pumpkin_byface_powdergrey_oh	seasonal	transmog.dbrow	high	halloween reward transmog; seasonal
+dbrow	1499	cluehelper_anagram_beginner_ranael	minigames/game_trail	trail.dbrow	high	clue anagram; table home
+dbrow	3906	hw24_pumpkin_byface_powdergrey_sad	seasonal	transmog.dbrow	high	halloween reward transmog; seasonal
+dbrow	3920	hw24_pumpkin_byface_powdergrey_woo	seasonal	transmog.dbrow	high	halloween reward transmog; seasonal
+dbrow	3934	hw24_pumpkin_byface_powdergrey_yay	seasonal	transmog.dbrow	high	halloween reward transmog; seasonal
+dbrow	3832	hw24_pumpkin_byface_red_derp	seasonal	transmog.dbrow	high	halloween reward transmog; seasonal
+dbrow	3846	hw24_pumpkin_byface_red_evil	seasonal	transmog.dbrow	high	halloween reward transmog; seasonal
+dbrow	3818	hw24_pumpkin_byface_red_ew	seasonal	transmog.dbrow	high	halloween reward transmog; seasonal
+dbrow	3860	hw24_pumpkin_byface_red_grr	seasonal	transmog.dbrow	high	halloween reward transmog; seasonal
+dbrow	3874	hw24_pumpkin_byface_red_meh	seasonal	transmog.dbrow	high	halloween reward transmog; seasonal
+dbrow	3888	hw24_pumpkin_byface_red_oh	seasonal	transmog.dbrow	high	halloween reward transmog; seasonal
+dbrow	3902	hw24_pumpkin_byface_red_sad	seasonal	transmog.dbrow	high	halloween reward transmog; seasonal
+dbrow	3916	hw24_pumpkin_byface_red_woo	seasonal	transmog.dbrow	high	halloween reward transmog; seasonal
+dbrow	3930	hw24_pumpkin_byface_red_yay	seasonal	transmog.dbrow	high	halloween reward transmog; seasonal

@@ -1,257 +1,257 @@
 type	id	name	home_folder	home_file	confidence	reason
-obj	34876	rag3_bonepot_fox	quests/quest_ragandboneman	configs/ragandboneman.obj	high	stem rag_; Rag and Bone Man item
-obj	34878	rag3_bonepot_frogeel	quests/quest_ragandboneman	configs/ragandboneman.obj	high	stem rag_; Rag and Bone Man item
-obj	34880	rag3_bonepot_gnome_child	quests/quest_ragandboneman	configs/ragandboneman.obj	high	stem rag_; Rag and Bone Man item
-obj	34882	rag3_bonepot_goat	quests/quest_ragandboneman	configs/ragandboneman.obj	high	stem rag_; Rag and Bone Man item
-obj	34884	rag3_bonepot_hill_giant	quests/quest_ragandboneman	configs/ragandboneman.obj	high	stem rag_; Rag and Bone Man item
-obj	34886	rag3_bonepot_infernal_mage	quests/quest_ragandboneman	configs/ragandboneman.obj	high	stem rag_; Rag and Bone Man item
-obj	34888	rag3_bonepot_lizardman	quests/quest_ragandboneman	configs/ragandboneman.obj	high	stem rag_; Rag and Bone Man item
-obj	34890	rag3_bonepot_lynx	quests/quest_ragandboneman	configs/ragandboneman.obj	high	stem rag_; Rag and Bone Man item
-obj	34892	rag3_bonepot_minotaur	quests/quest_ragandboneman	configs/ragandboneman.obj	high	stem rag_; Rag and Bone Man item
-obj	34894	rag3_bonepot_ork	quests/quest_ragandboneman	configs/ragandboneman.obj	high	stem rag_; Rag and Bone Man item
-obj	34896	rag3_bonepot_sorebonepots	quests/quest_ragandboneman	configs/ragandboneman.obj	high	stem rag_; Rag and Bone Man item
-obj	34898	rag3_bonepot_tortoise	quests/quest_ragandboneman	configs/ragandboneman.obj	high	stem rag_; Rag and Bone Man item
-obj	34900	rag3_bonepot_turoth	quests/quest_ragandboneman	configs/ragandboneman.obj	high	stem rag_; Rag and Bone Man item
-obj	34902	rag3_bonepot_ugthanki	quests/quest_ragandboneman	configs/ragandboneman.obj	high	stem rag_; Rag and Bone Man item
-obj	34904	rag3_bonepot_wallasalki	quests/quest_ragandboneman	configs/ragandboneman.obj	high	stem rag_; Rag and Bone Man item
-obj	34839	rag3_book	quests/quest_ragandboneman	configs/ragandboneman.obj	high	stem rag_; Rag and Bone Man item
-obj	34906	rag3_clean_bone_angry_giant_rat	quests/quest_ragandboneman	configs/ragandboneman.obj	high	stem rag_; Rag and Bone Man item
-obj	34908	rag3_clean_bone_ankou	quests/quest_ragandboneman	configs/ragandboneman.obj	high	stem rag_; Rag and Bone Man item
-obj	34910	rag3_clean_bone_armoured_zombie	quests/quest_ragandboneman	configs/ragandboneman.obj	high	stem rag_; Rag and Bone Man item
-obj	34912	rag3_clean_bone_aviansie	quests/quest_ragandboneman	configs/ragandboneman.obj	high	stem rag_; Rag and Bone Man item
-obj	34914	rag3_clean_bone_blue_dragon	quests/quest_ragandboneman	configs/ragandboneman.obj	high	stem rag_; Rag and Bone Man item
-obj	34916	rag3_clean_bone_boar	quests/quest_ragandboneman	configs/ragandboneman.obj	high	stem rag_; Rag and Bone Man item
-loc	8200	barley_3_watered	skill_farming	configs/farming.loc	high	hops patch crop stage
-obj	34918	rag3_clean_bone_catablepon	quests/quest_ragandboneman	configs/ragandboneman.obj	high	stem rag_; Rag and Bone Man item
-obj	34920	rag3_clean_bone_cave_horror	quests/quest_ragandboneman	configs/ragandboneman.obj	high	stem rag_; Rag and Bone Man item
-obj	34922	rag3_clean_bone_chicken	quests/quest_ragandboneman	configs/ragandboneman.obj	high	stem rag_; Rag and Bone Man item
-obj	34924	rag3_clean_bone_colonel_radick	quests/quest_ragandboneman	configs/ragandboneman.obj	high	stem rag_; Rag and Bone Man item
-obj	34926	rag3_clean_bone_cow	quests/quest_ragandboneman	configs/ragandboneman.obj	high	stem rag_; Rag and Bone Man item
-obj	34928	rag3_clean_bone_crawling_hand	quests/quest_ragandboneman	configs/ragandboneman.obj	high	stem rag_; Rag and Bone Man item
-obj	34930	rag3_clean_bone_crocodile	quests/quest_ragandboneman	configs/ragandboneman.obj	high	stem rag_; Rag and Bone Man item
-obj	34932	rag3_clean_bone_cyclops	quests/quest_ragandboneman	configs/ragandboneman.obj	high	stem rag_; Rag and Bone Man item
-obj	34934	rag3_clean_bone_druid	quests/quest_ragandboneman	configs/ragandboneman.obj	high	stem rag_; Rag and Bone Man item
-obj	34936	rag3_clean_bone_fox	quests/quest_ragandboneman	configs/ragandboneman.obj	high	stem rag_; Rag and Bone Man item
-obj	34938	rag3_clean_bone_frogeel	quests/quest_ragandboneman	configs/ragandboneman.obj	high	stem rag_; Rag and Bone Man item
-obj	34940	rag3_clean_bone_gnome_child	quests/quest_ragandboneman	configs/ragandboneman.obj	high	stem rag_; Rag and Bone Man item
-obj	34942	rag3_clean_bone_goat	quests/quest_ragandboneman	configs/ragandboneman.obj	high	stem rag_; Rag and Bone Man item
-obj	34944	rag3_clean_bone_hill_giant	quests/quest_ragandboneman	configs/ragandboneman.obj	high	stem rag_; Rag and Bone Man item
-obj	34946	rag3_clean_bone_infernal_mage	quests/quest_ragandboneman	configs/ragandboneman.obj	high	stem rag_; Rag and Bone Man item
-obj	34948	rag3_clean_bone_lizardman	quests/quest_ragandboneman	configs/ragandboneman.obj	high	stem rag_; Rag and Bone Man item
-obj	34950	rag3_clean_bone_lynx	quests/quest_ragandboneman	configs/ragandboneman.obj	high	stem rag_; Rag and Bone Man item
-obj	34952	rag3_clean_bone_minotaur	quests/quest_ragandboneman	configs/ragandboneman.obj	high	stem rag_; Rag and Bone Man item
-obj	34954	rag3_clean_bone_ork	quests/quest_ragandboneman	configs/ragandboneman.obj	high	stem rag_; Rag and Bone Man item
-obj	34956	rag3_clean_bone_sorebones	quests/quest_ragandboneman	configs/ragandboneman.obj	high	stem rag_; Rag and Bone Man item
-obj	34958	rag3_clean_bone_tortoise	quests/quest_ragandboneman	configs/ragandboneman.obj	high	stem rag_; Rag and Bone Man item
-obj	34960	rag3_clean_bone_turoth	quests/quest_ragandboneman	configs/ragandboneman.obj	high	stem rag_; Rag and Bone Man item
-obj	34962	rag3_clean_bone_ugthanki	quests/quest_ragandboneman	configs/ragandboneman.obj	high	stem rag_; Rag and Bone Man item
-obj	34964	rag3_clean_bone_wallasalki	quests/quest_ragandboneman	configs/ragandboneman.obj	high	stem rag_; Rag and Bone Man item
-obj	34844	rag3_gatestone	quests/quest_ragandboneman	configs/ragandboneman.obj	high	stem rag_; Rag and Bone Man item
-obj	34845	rag3_gatestone_empty	quests/quest_ragandboneman	configs/ragandboneman.obj	high	stem rag_; Rag and Bone Man item
-obj	34836	rag3_key	quests/quest_ragandboneman	configs/ragandboneman.obj	high	stem rag_; Rag and Bone Man item
-obj	34837	rag3_prayer_lamp	quests/quest_ragandboneman	configs/ragandboneman.obj	high	stem rag_; Rag and Bone Man item
-obj	34838	rag3_slayer_lamp	quests/quest_ragandboneman	configs/ragandboneman.obj	high	stem rag_; Rag and Bone Man item
-obj	34835	rag3_staff	quests/quest_ragandboneman	configs/ragandboneman.obj	high	stem rag_; Rag and Bone Man item
-obj	7899	rag_baby_basilisk_bone	quests/quest_ragandboneman	configs/ragandboneman.obj	medium	stem rag_; Rag and Bone Man item
-obj	7839	rag_baby_blue_dragon_bone	quests/quest_ragandboneman	configs/ragandboneman.obj	medium	stem rag_; Rag and Bone Man item
-obj	7833	rag_bat_bone	quests/quest_ragandboneman	configs/ragandboneman.obj	medium	stem rag_; Rag and Bone Man item
-obj	7815	rag_bear_bone	quests/quest_ragandboneman	configs/ragandboneman.obj	high	stem rag_; Rag and Bone Man item
-obj	7918	rag_bonesack	quests/quest_ragandboneman	configs/ragandboneman.obj	medium	stem rag_; Rag and Bone Man item
-obj	7921	rag_bottle_empty	quests/quest_ragandboneman	configs/ragandboneman.obj	medium	stem rag_; Rag and Bone Man item
-obj	7919	rag_bottle_wine	quests/quest_ragandboneman	configs/ragandboneman.obj	medium	stem rag_; Rag and Bone Man item
-obj	7905	rag_cave_goblin_bone	quests/quest_ragandboneman	configs/ragandboneman.obj	medium	stem rag_; Rag and Bone Man item
-obj	7857	rag_dagganoth_bone	quests/quest_ragandboneman	configs/ragandboneman.obj	medium	stem rag_; Rag and Bone Man item
-obj	7902	rag_desert_lizard_bone	quests/quest_ragandboneman	configs/ragandboneman.obj	medium	stem rag_; Rag and Bone Man item
-obj	7893	rag_experiment_bone	quests/quest_ragandboneman	configs/ragandboneman.obj	medium	stem rag_; Rag and Bone Man item
-obj	7872	rag_fire_giant_bone	quests/quest_ragandboneman	configs/ragandboneman.obj	medium	stem rag_; Rag and Bone Man item
-obj	7881	rag_ghoul_bone	quests/quest_ragandboneman	configs/ragandboneman.obj	medium	stem rag_; Rag and Bone Man item
-obj	7827	rag_giant_bat_bone	quests/quest_ragandboneman	configs/ragandboneman.obj	high	stem rag_; Rag and Bone Man item
-obj	7824	rag_giant_rat_bone	quests/quest_ragandboneman	configs/ragandboneman.obj	high	stem rag_; Rag and Bone Man item
-obj	7812	rag_goblin_bone	quests/quest_ragandboneman	configs/ragandboneman.obj	high	stem rag_; Rag and Bone Man item
-obj	7875	rag_ice_giant_bone	quests/quest_ragandboneman	configs/ragandboneman.obj	medium	stem rag_; Rag and Bone Man item
-obj	7914	rag_jackal_bone	quests/quest_ragandboneman	configs/ragandboneman.obj	medium	stem rag_; Rag and Bone Man item
-obj	7845	rag_jogre_bone	quests/quest_ragandboneman	configs/ragandboneman.obj	medium	stem rag_; Rag and Bone Man item
-obj	7908	rag_medium_frog_bone	quests/quest_ragandboneman	configs/ragandboneman.obj	high	stem rag_; Rag and Bone Man item
-obj	7851	rag_mogre_bone	quests/quest_ragandboneman	configs/ragandboneman.obj	medium	stem rag_; Rag and Bone Man item
-loc	50750	colosseum_exit_lobby	minigames/minigame_colosseum	configs/colosseum.loc	medium	placed colosseum; twilightspromise script
-loc	10363	zanarisdoor_open	quests/quest_zanaris	configs/quest_zanaris.loc	high	zanaris script; door variant
-obj	7854	rag_monkey_bone	quests/quest_ragandboneman	configs/ragandboneman.obj	high	stem rag_; Rag and Bone Man item
-obj	7869	rag_moss_giant_bone	quests/quest_ragandboneman	configs/ragandboneman.obj	medium	stem rag_; Rag and Bone Man item
-obj	7842	rag_ogre_bone	quests/quest_ragandboneman	configs/ragandboneman.obj	medium	stem rag_; Rag and Bone Man item
-obj	7901	rag_polished_baby_basilisk_bone	quests/quest_ragandboneman	configs/ragandboneman.obj	medium	stem rag_; Rag and Bone Man item
-obj	7841	rag_polished_baby_blue_dragon_bone	quests/quest_ragandboneman	configs/ragandboneman.obj	medium	stem rag_; Rag and Bone Man item
-obj	7835	rag_polished_bat_bone	quests/quest_ragandboneman	configs/ragandboneman.obj	medium	stem rag_; Rag and Bone Man item
-obj	7817	rag_polished_bear_bone	quests/quest_ragandboneman	configs/ragandboneman.obj	high	stem rag_; Rag and Bone Man item
-obj	7907	rag_polished_cave_goblin_bone	quests/quest_ragandboneman	configs/ragandboneman.obj	medium	stem rag_; Rag and Bone Man item
-obj	7859	rag_polished_dagganoth_bone	quests/quest_ragandboneman	configs/ragandboneman.obj	medium	stem rag_; Rag and Bone Man item
-obj	7904	rag_polished_desert_lizard_bone	quests/quest_ragandboneman	configs/ragandboneman.obj	medium	stem rag_; Rag and Bone Man item
-obj	7895	rag_polished_experiment_bone	quests/quest_ragandboneman	configs/ragandboneman.obj	medium	stem rag_; Rag and Bone Man item
-obj	7874	rag_polished_fire_giant_bone	quests/quest_ragandboneman	configs/ragandboneman.obj	medium	stem rag_; Rag and Bone Man item
-obj	7883	rag_polished_ghoul_bone	quests/quest_ragandboneman	configs/ragandboneman.obj	medium	stem rag_; Rag and Bone Man item
-obj	7829	rag_polished_giant_bat_bone	quests/quest_ragandboneman	configs/ragandboneman.obj	high	stem rag_; Rag and Bone Man item
-obj	7826	rag_polished_giant_rat_bone	quests/quest_ragandboneman	configs/ragandboneman.obj	high	stem rag_; Rag and Bone Man item
-obj	7814	rag_polished_goblin_bone	quests/quest_ragandboneman	configs/ragandboneman.obj	high	stem rag_; Rag and Bone Man item
-obj	7877	rag_polished_ice_giant_bone	quests/quest_ragandboneman	configs/ragandboneman.obj	medium	stem rag_; Rag and Bone Man item
-obj	7916	rag_polished_jackal_bone	quests/quest_ragandboneman	configs/ragandboneman.obj	medium	stem rag_; Rag and Bone Man item
-obj	7847	rag_polished_jogre_bone	quests/quest_ragandboneman	configs/ragandboneman.obj	medium	stem rag_; Rag and Bone Man item
-obj	7910	rag_polished_medium_frog_bone	quests/quest_ragandboneman	configs/ragandboneman.obj	high	stem rag_; Rag and Bone Man item
-obj	7853	rag_polished_mogre_bone	quests/quest_ragandboneman	configs/ragandboneman.obj	medium	stem rag_; Rag and Bone Man item
-obj	7856	rag_polished_monkey_bone	quests/quest_ragandboneman	configs/ragandboneman.obj	high	stem rag_; Rag and Bone Man item
-obj	7871	rag_polished_moss_giant_bone	quests/quest_ragandboneman	configs/ragandboneman.obj	medium	stem rag_; Rag and Bone Man item
-obj	7844	rag_polished_ogre_bone	quests/quest_ragandboneman	configs/ragandboneman.obj	medium	stem rag_; Rag and Bone Man item
-obj	7898	rag_polished_rabbit_bone	quests/quest_ragandboneman	configs/ragandboneman.obj	medium	stem rag_; Rag and Bone Man item
-obj	7820	rag_polished_ram_bone	quests/quest_ragandboneman	configs/ragandboneman.obj	high	stem rag_; Rag and Bone Man item
-obj	7838	rag_polished_rat_bone	quests/quest_ragandboneman	configs/ragandboneman.obj	medium	stem rag_; Rag and Bone Man item
-obj	7889	rag_polished_seagull_bone	quests/quest_ragandboneman	configs/ragandboneman.obj	medium	stem rag_; Rag and Bone Man item
-obj	7862	rag_polished_snake_bone	quests/quest_ragandboneman	configs/ragandboneman.obj	medium	stem rag_; Rag and Bone Man item
-obj	7880	rag_polished_terrorbird_bone	quests/quest_ragandboneman	configs/ragandboneman.obj	medium	stem rag_; Rag and Bone Man item
-obj	7886	rag_polished_troll_bone	quests/quest_ragandboneman	configs/ragandboneman.obj	medium	stem rag_; Rag and Bone Man item
-obj	7892	rag_polished_undead_cow_bone	quests/quest_ragandboneman	configs/ragandboneman.obj	medium	stem rag_; Rag and Bone Man item
-obj	7823	rag_polished_unicorn_bone	quests/quest_ragandboneman	configs/ragandboneman.obj	high	stem rag_; Rag and Bone Man item
-obj	7913	rag_polished_vulture_bone	quests/quest_ragandboneman	configs/ragandboneman.obj	medium	stem rag_; Rag and Bone Man item
-obj	7868	rag_polished_werewolf_bone	quests/quest_ragandboneman	configs/ragandboneman.obj	medium	stem rag_; Rag and Bone Man item
-obj	7832	rag_polished_wolf_bone	quests/quest_ragandboneman	configs/ragandboneman.obj	medium	stem rag_; Rag and Bone Man item
-obj	7850	rag_polished_zogre_bone	quests/quest_ragandboneman	configs/ragandboneman.obj	medium	stem rag_; Rag and Bone Man item
-obj	7865	rag_polished_zombie_bone	quests/quest_ragandboneman	configs/ragandboneman.obj	medium	stem rag_; Rag and Bone Man item
-obj	7900	rag_pot_baby_basilisk_bone	quests/quest_ragandboneman	configs/ragandboneman.obj	medium	stem rag_; Rag and Bone Man item
-obj	7840	rag_pot_baby_blue_dragon_bone	quests/quest_ragandboneman	configs/ragandboneman.obj	medium	stem rag_; Rag and Bone Man item
-obj	7834	rag_pot_bat_bone	quests/quest_ragandboneman	configs/ragandboneman.obj	medium	stem rag_; Rag and Bone Man item
-obj	7816	rag_pot_bear_bone	quests/quest_ragandboneman	configs/ragandboneman.obj	high	stem rag_; Rag and Bone Man item
-obj	7906	rag_pot_cave_goblin_bone	quests/quest_ragandboneman	configs/ragandboneman.obj	medium	stem rag_; Rag and Bone Man item
-obj	7858	rag_pot_dagganoth_bone	quests/quest_ragandboneman	configs/ragandboneman.obj	medium	stem rag_; Rag and Bone Man item
-obj	7903	rag_pot_desert_lizard_bone	quests/quest_ragandboneman	configs/ragandboneman.obj	medium	stem rag_; Rag and Bone Man item
-obj	7894	rag_pot_experiment_bone	quests/quest_ragandboneman	configs/ragandboneman.obj	medium	stem rag_; Rag and Bone Man item
-obj	7873	rag_pot_fire_giant_bone	quests/quest_ragandboneman	configs/ragandboneman.obj	medium	stem rag_; Rag and Bone Man item
-obj	7882	rag_pot_ghoul_bone	quests/quest_ragandboneman	configs/ragandboneman.obj	medium	stem rag_; Rag and Bone Man item
-obj	7828	rag_pot_giant_bat_bone	quests/quest_ragandboneman	configs/ragandboneman.obj	high	stem rag_; Rag and Bone Man item
-npc	2648	mmsnailround_orange	areas/area_mortmyre	configs/mortmyre.npc	high	placed mortmyre; script
-obj	7825	rag_pot_giant_rat_bone	quests/quest_ragandboneman	configs/ragandboneman.obj	high	stem rag_; Rag and Bone Man item
-obj	7813	rag_pot_goblin_bone	quests/quest_ragandboneman	configs/ragandboneman.obj	high	stem rag_; Rag and Bone Man item
-obj	7876	rag_pot_ice_giant_bone	quests/quest_ragandboneman	configs/ragandboneman.obj	medium	stem rag_; Rag and Bone Man item
-obj	7915	rag_pot_jackal_bone	quests/quest_ragandboneman	configs/ragandboneman.obj	medium	stem rag_; Rag and Bone Man item
-obj	7846	rag_pot_jogre_bone	quests/quest_ragandboneman	configs/ragandboneman.obj	medium	stem rag_; Rag and Bone Man item
-obj	7909	rag_pot_medium_frog_bone	quests/quest_ragandboneman	configs/ragandboneman.obj	high	stem rag_; Rag and Bone Man item
-obj	7852	rag_pot_mogre_bone	quests/quest_ragandboneman	configs/ragandboneman.obj	medium	stem rag_; Rag and Bone Man item
-obj	7855	rag_pot_monkey_bone	quests/quest_ragandboneman	configs/ragandboneman.obj	high	stem rag_; Rag and Bone Man item
-obj	7870	rag_pot_moss_giant_bone	quests/quest_ragandboneman	configs/ragandboneman.obj	medium	stem rag_; Rag and Bone Man item
-obj	7843	rag_pot_ogre_bone	quests/quest_ragandboneman	configs/ragandboneman.obj	medium	stem rag_; Rag and Bone Man item
-obj	7897	rag_pot_rabbit_bone	quests/quest_ragandboneman	configs/ragandboneman.obj	medium	stem rag_; Rag and Bone Man item
-obj	7819	rag_pot_ram_bone	quests/quest_ragandboneman	configs/ragandboneman.obj	high	stem rag_; Rag and Bone Man item
-obj	7837	rag_pot_rat_bone	quests/quest_ragandboneman	configs/ragandboneman.obj	medium	stem rag_; Rag and Bone Man item
-obj	7888	rag_pot_seagull_bone	quests/quest_ragandboneman	configs/ragandboneman.obj	medium	stem rag_; Rag and Bone Man item
-obj	7861	rag_pot_snake_bone	quests/quest_ragandboneman	configs/ragandboneman.obj	medium	stem rag_; Rag and Bone Man item
-obj	7879	rag_pot_terrorbird_bone	quests/quest_ragandboneman	configs/ragandboneman.obj	medium	stem rag_; Rag and Bone Man item
-obj	7885	rag_pot_troll_bone	quests/quest_ragandboneman	configs/ragandboneman.obj	medium	stem rag_; Rag and Bone Man item
-obj	7891	rag_pot_undead_cow_bone	quests/quest_ragandboneman	configs/ragandboneman.obj	medium	stem rag_; Rag and Bone Man item
-obj	7822	rag_pot_unicorn_bone	quests/quest_ragandboneman	configs/ragandboneman.obj	high	stem rag_; Rag and Bone Man item
-obj	7811	rag_pot_vinegar	quests/quest_ragandboneman	configs/ragandboneman.obj	high	stem rag_; Rag and Bone Man item
-obj	7912	rag_pot_vulture_bone	quests/quest_ragandboneman	configs/ragandboneman.obj	medium	stem rag_; Rag and Bone Man item
-obj	7867	rag_pot_werewolf_bone	quests/quest_ragandboneman	configs/ragandboneman.obj	medium	stem rag_; Rag and Bone Man item
-obj	7831	rag_pot_wolf_bone	quests/quest_ragandboneman	configs/ragandboneman.obj	medium	stem rag_; Rag and Bone Man item
-obj	7849	rag_pot_zogre_bone	quests/quest_ragandboneman	configs/ragandboneman.obj	medium	stem rag_; Rag and Bone Man item
-obj	7864	rag_pot_zombie_bone	quests/quest_ragandboneman	configs/ragandboneman.obj	medium	stem rag_; Rag and Bone Man item
-obj	7896	rag_rabbit_bone	quests/quest_ragandboneman	configs/ragandboneman.obj	medium	stem rag_; Rag and Bone Man item
-obj	7818	rag_ram_bone	quests/quest_ragandboneman	configs/ragandboneman.obj	high	stem rag_; Rag and Bone Man item
-obj	7917	rag_ram_helm	quests/quest_ragandboneman	configs/ragandboneman.obj	medium	stem rag_; Rag and Bone Man item
-obj	7836	rag_rat_bone	quests/quest_ragandboneman	configs/ragandboneman.obj	medium	stem rag_; Rag and Bone Man item
-obj	7887	rag_seagull_bone	quests/quest_ragandboneman	configs/ragandboneman.obj	medium	stem rag_; Rag and Bone Man item
-obj	7860	rag_snake_bone	quests/quest_ragandboneman	configs/ragandboneman.obj	medium	stem rag_; Rag and Bone Man item
-obj	7878	rag_terrorbird_bone	quests/quest_ragandboneman	configs/ragandboneman.obj	medium	stem rag_; Rag and Bone Man item
-obj	7884	rag_troll_bone	quests/quest_ragandboneman	configs/ragandboneman.obj	medium	stem rag_; Rag and Bone Man item
-obj	7890	rag_undead_cow_bone	quests/quest_ragandboneman	configs/ragandboneman.obj	medium	stem rag_; Rag and Bone Man item
-obj	7821	rag_unicorn_bone	quests/quest_ragandboneman	configs/ragandboneman.obj	high	stem rag_; Rag and Bone Man item
-obj	7810	rag_vinegar	quests/quest_ragandboneman	configs/ragandboneman.obj	high	stem rag_; Rag and Bone Man item
-obj	7911	rag_vulture_bone	quests/quest_ragandboneman	configs/ragandboneman.obj	medium	stem rag_; Rag and Bone Man item
-obj	7866	rag_werewolf_bone	quests/quest_ragandboneman	configs/ragandboneman.obj	medium	stem rag_; Rag and Bone Man item
-obj	7830	rag_wolf_bone	quests/quest_ragandboneman	configs/ragandboneman.obj	high	stem rag_; Rag and Bone Man item
-obj	7848	rag_zogre_bone	quests/quest_ragandboneman	configs/ragandboneman.obj	medium	stem rag_; Rag and Bone Man item
-obj	7863	rag_zombie_bone	quests/quest_ragandboneman	configs/ragandboneman.obj	medium	stem rag_; Rag and Bone Man item
-obj	21027	raids_ancient_relic	minigames/minigame_cox	configs/cox.obj	high	stem raids_; cox scripts
-obj	20871	raids_bat0_cooked	minigames/minigame_cox	configs/cox.obj	high	stem raids_; cox scripts
-obj	20870	raids_bat0_raw	minigames/minigame_cox	configs/cox.obj	high	stem raids_; cox scripts
-obj	20873	raids_bat1_cooked	minigames/minigame_cox	configs/cox.obj	high	stem raids_; cox scripts
-obj	20872	raids_bat1_raw	minigames/minigame_cox	configs/cox.obj	high	stem raids_; cox scripts
-obj	20875	raids_bat2_cooked	minigames/minigame_cox	configs/cox.obj	high	stem raids_; cox scripts
-obj	20874	raids_bat2_raw	minigames/minigame_cox	configs/cox.obj	high	stem raids_; cox scripts
-obj	20877	raids_bat3_cooked	minigames/minigame_cox	configs/cox.obj	high	stem raids_; cox scripts
-obj	20876	raids_bat3_raw	minigames/minigame_cox	configs/cox.obj	high	stem raids_; cox scripts
-npc	7706	inferno_tzkalzuk_placeholder	minigames/minigame_inferno	configs/inferno.npc	high	inferno script; stem inferno_
-obj	20879	raids_bat4_cooked	minigames/minigame_cox	configs/cox.obj	high	stem raids_; cox scripts
-obj	20878	raids_bat4_raw	minigames/minigame_cox	configs/cox.obj	high	stem raids_; cox scripts
-obj	20881	raids_bat5_cooked	minigames/minigame_cox	configs/cox.obj	high	stem raids_; cox scripts
-obj	20880	raids_bat5_raw	minigames/minigame_cox	configs/cox.obj	high	stem raids_; cox scripts
-obj	20883	raids_bat6_cooked	minigames/minigame_cox	configs/cox.obj	high	stem raids_; cox scripts
-obj	20882	raids_bat6_raw	minigames/minigame_cox	configs/cox.obj	high	stem raids_; cox scripts
-obj	20908	raids_buchuleaf	minigames/minigame_cox	configs/cox.obj	high	stem raids_; cox scripts
-obj	22386	raids_challenge_morph	minigames/minigame_cox	configs/cox.obj	high	stem raids_; cox scripts
-obj	20912	raids_cicely	minigames/minigame_cox	configs/cox.obj	high	stem raids_; cox scripts
-obj	20838	raids_cluefest_helm	minigames/minigame_cox	configs/cox.obj	medium	stem raids_; Chambers armour
-obj	20840	raids_cluefest_platebody	minigames/minigame_cox	configs/cox.obj	medium	stem raids_; Chambers armour
-obj	20842	raids_cluefest_platelegs	minigames/minigame_cox	configs/cox.obj	medium	stem raids_; Chambers armour
-obj	20844	raids_cluefest_plateskirt	minigames/minigame_cox	configs/cox.obj	medium	stem raids_; Chambers armour
-obj	20911	raids_endarkened_juice	minigames/minigame_cox	configs/cox.obj	high	stem raids_; cox scripts
-obj	20856	raids_fish0_cooked	minigames/minigame_cox	configs/cox.obj	high	stem raids_; cox scripts
-obj	20855	raids_fish0_raw	minigames/minigame_cox	configs/cox.obj	high	stem raids_; cox scripts
-obj	20858	raids_fish1_cooked	minigames/minigame_cox	configs/cox.obj	high	stem raids_; cox scripts
-obj	20857	raids_fish1_raw	minigames/minigame_cox	configs/cox.obj	high	stem raids_; cox scripts
-obj	20860	raids_fish2_cooked	minigames/minigame_cox	configs/cox.obj	high	stem raids_; cox scripts
-obj	20859	raids_fish2_raw	minigames/minigame_cox	configs/cox.obj	high	stem raids_; cox scripts
-obj	20862	raids_fish3_cooked	minigames/minigame_cox	configs/cox.obj	high	stem raids_; cox scripts
-obj	20861	raids_fish3_raw	minigames/minigame_cox	configs/cox.obj	high	stem raids_; cox scripts
-obj	20864	raids_fish4_cooked	minigames/minigame_cox	configs/cox.obj	high	stem raids_; cox scripts
-obj	20863	raids_fish4_raw	minigames/minigame_cox	configs/cox.obj	high	stem raids_; cox scripts
-obj	20866	raids_fish5_cooked	minigames/minigame_cox	configs/cox.obj	high	stem raids_; cox scripts
-obj	20865	raids_fish5_raw	minigames/minigame_cox	configs/cox.obj	high	stem raids_; cox scripts
-obj	20868	raids_fish6_cooked	minigames/minigame_cox	configs/cox.obj	high	stem raids_; cox scripts
-obj	20867	raids_fish6_raw	minigames/minigame_cox	configs/cox.obj	high	stem raids_; cox scripts
-obj	20853	raids_fishingbait	minigames/minigame_cox	configs/cox.obj	high	stem raids_; cox scripts
-obj	20905	raids_golpar	minigames/minigame_cox	configs/cox.obj	high	stem raids_; cox scripts
-obj	20907	raids_grimy_buchuleaf	minigames/minigame_cox	configs/cox.obj	high	stem raids_; cox scripts
-obj	20904	raids_grimy_golpar	minigames/minigame_cox	configs/cox.obj	high	stem raids_; cox scripts
-obj	20901	raids_grimy_noxifer	minigames/minigame_cox	configs/cox.obj	high	stem raids_; cox scripts
-obj	20897	raids_houndmaster_book	minigames/minigame_cox	configs/cox.obj	high	stem raids_; cox scripts
-obj	20902	raids_noxifer	minigames/minigame_cox	configs/cox.obj	high	stem raids_; cox scripts
-obj	21036	raids_plank	minigames/minigame_cox	configs/cox.obj	high	stem raids_; cox scripts
-obj	21034	raids_prayerscroll	minigames/minigame_cox	configs/cox.obj	high	stem raids_; cox scripts
-obj	21079	raids_prayerscroll_augury	minigames/minigame_cox	configs/cox.obj	high	stem raids_; cox scripts
-obj	21047	raids_prayerscroll_preserve	minigames/minigame_cox	configs/cox.obj	high	stem raids_; cox scripts
-obj	20899	raids_reward_book	minigames/minigame_cox	configs/cox.obj	high	stem raids_; cox scripts
-obj	20909	raids_seed_buchuleaf	minigames/minigame_cox	configs/cox.obj	high	stem raids_; cox scripts
-obj	20906	raids_seed_golpar	minigames/minigame_cox	configs/cox.obj	high	stem raids_; cox scripts
-obj	20903	raids_seed_noxifer	minigames/minigame_cox	configs/cox.obj	high	stem raids_; cox scripts
-obj	21046	raids_spellunlock_tablet	minigames/minigame_cox	configs/cox.obj	high	stem raids_; cox scripts
-obj	20910	raids_stinkhorn_mushroom	minigames/minigame_cox	configs/cox.obj	high	stem raids_; cox scripts
-obj	21037	raids_storage_1	minigames/minigame_cox	configs/cox.obj	high	stem raids_; cox scripts
-obj	21038	raids_storage_2	minigames/minigame_cox	configs/cox.obj	high	stem raids_; cox scripts
-obj	21039	raids_storage_3	minigames/minigame_cox	configs/cox.obj	high	stem raids_; cox scripts
-obj	24660	raids_storage_4	minigames/minigame_cox	configs/cox.obj	high	stem raids_; cox scripts
-obj	21040	raids_storage_2from1	minigames/minigame_cox	configs/cox.obj	medium	stem raids_storage; upgrade variant
+obj	34876	rag3_bonepot_fox	quests/quest_ragandboneman	ragandboneman.obj	high	stem rag_; Rag and Bone Man item
+obj	34878	rag3_bonepot_frogeel	quests/quest_ragandboneman	ragandboneman.obj	high	stem rag_; Rag and Bone Man item
+obj	34880	rag3_bonepot_gnome_child	quests/quest_ragandboneman	ragandboneman.obj	high	stem rag_; Rag and Bone Man item
+obj	34882	rag3_bonepot_goat	quests/quest_ragandboneman	ragandboneman.obj	high	stem rag_; Rag and Bone Man item
+obj	34884	rag3_bonepot_hill_giant	quests/quest_ragandboneman	ragandboneman.obj	high	stem rag_; Rag and Bone Man item
+obj	34886	rag3_bonepot_infernal_mage	quests/quest_ragandboneman	ragandboneman.obj	high	stem rag_; Rag and Bone Man item
+obj	34888	rag3_bonepot_lizardman	quests/quest_ragandboneman	ragandboneman.obj	high	stem rag_; Rag and Bone Man item
+obj	34890	rag3_bonepot_lynx	quests/quest_ragandboneman	ragandboneman.obj	high	stem rag_; Rag and Bone Man item
+obj	34892	rag3_bonepot_minotaur	quests/quest_ragandboneman	ragandboneman.obj	high	stem rag_; Rag and Bone Man item
+obj	34894	rag3_bonepot_ork	quests/quest_ragandboneman	ragandboneman.obj	high	stem rag_; Rag and Bone Man item
+obj	34896	rag3_bonepot_sorebonepots	quests/quest_ragandboneman	ragandboneman.obj	high	stem rag_; Rag and Bone Man item
+obj	34898	rag3_bonepot_tortoise	quests/quest_ragandboneman	ragandboneman.obj	high	stem rag_; Rag and Bone Man item
+obj	34900	rag3_bonepot_turoth	quests/quest_ragandboneman	ragandboneman.obj	high	stem rag_; Rag and Bone Man item
+obj	34902	rag3_bonepot_ugthanki	quests/quest_ragandboneman	ragandboneman.obj	high	stem rag_; Rag and Bone Man item
+obj	34904	rag3_bonepot_wallasalki	quests/quest_ragandboneman	ragandboneman.obj	high	stem rag_; Rag and Bone Man item
+obj	34839	rag3_book	quests/quest_ragandboneman	ragandboneman.obj	high	stem rag_; Rag and Bone Man item
+obj	34906	rag3_clean_bone_angry_giant_rat	quests/quest_ragandboneman	ragandboneman.obj	high	stem rag_; Rag and Bone Man item
+obj	34908	rag3_clean_bone_ankou	quests/quest_ragandboneman	ragandboneman.obj	high	stem rag_; Rag and Bone Man item
+obj	34910	rag3_clean_bone_armoured_zombie	quests/quest_ragandboneman	ragandboneman.obj	high	stem rag_; Rag and Bone Man item
+obj	34912	rag3_clean_bone_aviansie	quests/quest_ragandboneman	ragandboneman.obj	high	stem rag_; Rag and Bone Man item
+obj	34914	rag3_clean_bone_blue_dragon	quests/quest_ragandboneman	ragandboneman.obj	high	stem rag_; Rag and Bone Man item
+obj	34916	rag3_clean_bone_boar	quests/quest_ragandboneman	ragandboneman.obj	high	stem rag_; Rag and Bone Man item
+loc	8200	barley_3_watered	skill_farming	farming.loc	high	hops patch crop stage
+obj	34918	rag3_clean_bone_catablepon	quests/quest_ragandboneman	ragandboneman.obj	high	stem rag_; Rag and Bone Man item
+obj	34920	rag3_clean_bone_cave_horror	quests/quest_ragandboneman	ragandboneman.obj	high	stem rag_; Rag and Bone Man item
+obj	34922	rag3_clean_bone_chicken	quests/quest_ragandboneman	ragandboneman.obj	high	stem rag_; Rag and Bone Man item
+obj	34924	rag3_clean_bone_colonel_radick	quests/quest_ragandboneman	ragandboneman.obj	high	stem rag_; Rag and Bone Man item
+obj	34926	rag3_clean_bone_cow	quests/quest_ragandboneman	ragandboneman.obj	high	stem rag_; Rag and Bone Man item
+obj	34928	rag3_clean_bone_crawling_hand	quests/quest_ragandboneman	ragandboneman.obj	high	stem rag_; Rag and Bone Man item
+obj	34930	rag3_clean_bone_crocodile	quests/quest_ragandboneman	ragandboneman.obj	high	stem rag_; Rag and Bone Man item
+obj	34932	rag3_clean_bone_cyclops	quests/quest_ragandboneman	ragandboneman.obj	high	stem rag_; Rag and Bone Man item
+obj	34934	rag3_clean_bone_druid	quests/quest_ragandboneman	ragandboneman.obj	high	stem rag_; Rag and Bone Man item
+obj	34936	rag3_clean_bone_fox	quests/quest_ragandboneman	ragandboneman.obj	high	stem rag_; Rag and Bone Man item
+obj	34938	rag3_clean_bone_frogeel	quests/quest_ragandboneman	ragandboneman.obj	high	stem rag_; Rag and Bone Man item
+obj	34940	rag3_clean_bone_gnome_child	quests/quest_ragandboneman	ragandboneman.obj	high	stem rag_; Rag and Bone Man item
+obj	34942	rag3_clean_bone_goat	quests/quest_ragandboneman	ragandboneman.obj	high	stem rag_; Rag and Bone Man item
+obj	34944	rag3_clean_bone_hill_giant	quests/quest_ragandboneman	ragandboneman.obj	high	stem rag_; Rag and Bone Man item
+obj	34946	rag3_clean_bone_infernal_mage	quests/quest_ragandboneman	ragandboneman.obj	high	stem rag_; Rag and Bone Man item
+obj	34948	rag3_clean_bone_lizardman	quests/quest_ragandboneman	ragandboneman.obj	high	stem rag_; Rag and Bone Man item
+obj	34950	rag3_clean_bone_lynx	quests/quest_ragandboneman	ragandboneman.obj	high	stem rag_; Rag and Bone Man item
+obj	34952	rag3_clean_bone_minotaur	quests/quest_ragandboneman	ragandboneman.obj	high	stem rag_; Rag and Bone Man item
+obj	34954	rag3_clean_bone_ork	quests/quest_ragandboneman	ragandboneman.obj	high	stem rag_; Rag and Bone Man item
+obj	34956	rag3_clean_bone_sorebones	quests/quest_ragandboneman	ragandboneman.obj	high	stem rag_; Rag and Bone Man item
+obj	34958	rag3_clean_bone_tortoise	quests/quest_ragandboneman	ragandboneman.obj	high	stem rag_; Rag and Bone Man item
+obj	34960	rag3_clean_bone_turoth	quests/quest_ragandboneman	ragandboneman.obj	high	stem rag_; Rag and Bone Man item
+obj	34962	rag3_clean_bone_ugthanki	quests/quest_ragandboneman	ragandboneman.obj	high	stem rag_; Rag and Bone Man item
+obj	34964	rag3_clean_bone_wallasalki	quests/quest_ragandboneman	ragandboneman.obj	high	stem rag_; Rag and Bone Man item
+obj	34844	rag3_gatestone	quests/quest_ragandboneman	ragandboneman.obj	high	stem rag_; Rag and Bone Man item
+obj	34845	rag3_gatestone_empty	quests/quest_ragandboneman	ragandboneman.obj	high	stem rag_; Rag and Bone Man item
+obj	34836	rag3_key	quests/quest_ragandboneman	ragandboneman.obj	high	stem rag_; Rag and Bone Man item
+obj	34837	rag3_prayer_lamp	quests/quest_ragandboneman	ragandboneman.obj	high	stem rag_; Rag and Bone Man item
+obj	34838	rag3_slayer_lamp	quests/quest_ragandboneman	ragandboneman.obj	high	stem rag_; Rag and Bone Man item
+obj	34835	rag3_staff	quests/quest_ragandboneman	ragandboneman.obj	high	stem rag_; Rag and Bone Man item
+obj	7899	rag_baby_basilisk_bone	quests/quest_ragandboneman	ragandboneman.obj	medium	stem rag_; Rag and Bone Man item
+obj	7839	rag_baby_blue_dragon_bone	quests/quest_ragandboneman	ragandboneman.obj	medium	stem rag_; Rag and Bone Man item
+obj	7833	rag_bat_bone	quests/quest_ragandboneman	ragandboneman.obj	medium	stem rag_; Rag and Bone Man item
+obj	7815	rag_bear_bone	quests/quest_ragandboneman	ragandboneman.obj	high	stem rag_; Rag and Bone Man item
+obj	7918	rag_bonesack	quests/quest_ragandboneman	ragandboneman.obj	medium	stem rag_; Rag and Bone Man item
+obj	7921	rag_bottle_empty	quests/quest_ragandboneman	ragandboneman.obj	medium	stem rag_; Rag and Bone Man item
+obj	7919	rag_bottle_wine	quests/quest_ragandboneman	ragandboneman.obj	medium	stem rag_; Rag and Bone Man item
+obj	7905	rag_cave_goblin_bone	quests/quest_ragandboneman	ragandboneman.obj	medium	stem rag_; Rag and Bone Man item
+obj	7857	rag_dagganoth_bone	quests/quest_ragandboneman	ragandboneman.obj	medium	stem rag_; Rag and Bone Man item
+obj	7902	rag_desert_lizard_bone	quests/quest_ragandboneman	ragandboneman.obj	medium	stem rag_; Rag and Bone Man item
+obj	7893	rag_experiment_bone	quests/quest_ragandboneman	ragandboneman.obj	medium	stem rag_; Rag and Bone Man item
+obj	7872	rag_fire_giant_bone	quests/quest_ragandboneman	ragandboneman.obj	medium	stem rag_; Rag and Bone Man item
+obj	7881	rag_ghoul_bone	quests/quest_ragandboneman	ragandboneman.obj	medium	stem rag_; Rag and Bone Man item
+obj	7827	rag_giant_bat_bone	quests/quest_ragandboneman	ragandboneman.obj	high	stem rag_; Rag and Bone Man item
+obj	7824	rag_giant_rat_bone	quests/quest_ragandboneman	ragandboneman.obj	high	stem rag_; Rag and Bone Man item
+obj	7812	rag_goblin_bone	quests/quest_ragandboneman	ragandboneman.obj	high	stem rag_; Rag and Bone Man item
+obj	7875	rag_ice_giant_bone	quests/quest_ragandboneman	ragandboneman.obj	medium	stem rag_; Rag and Bone Man item
+obj	7914	rag_jackal_bone	quests/quest_ragandboneman	ragandboneman.obj	medium	stem rag_; Rag and Bone Man item
+obj	7845	rag_jogre_bone	quests/quest_ragandboneman	ragandboneman.obj	medium	stem rag_; Rag and Bone Man item
+obj	7908	rag_medium_frog_bone	quests/quest_ragandboneman	ragandboneman.obj	high	stem rag_; Rag and Bone Man item
+obj	7851	rag_mogre_bone	quests/quest_ragandboneman	ragandboneman.obj	medium	stem rag_; Rag and Bone Man item
+loc	50750	colosseum_exit_lobby	minigames/minigame_colosseum	colosseum.loc	medium	placed colosseum; twilightspromise script
+loc	10363	zanarisdoor_open	quests/quest_zanaris	quest_zanaris.loc	high	zanaris script; door variant
+obj	7854	rag_monkey_bone	quests/quest_ragandboneman	ragandboneman.obj	high	stem rag_; Rag and Bone Man item
+obj	7869	rag_moss_giant_bone	quests/quest_ragandboneman	ragandboneman.obj	medium	stem rag_; Rag and Bone Man item
+obj	7842	rag_ogre_bone	quests/quest_ragandboneman	ragandboneman.obj	medium	stem rag_; Rag and Bone Man item
+obj	7901	rag_polished_baby_basilisk_bone	quests/quest_ragandboneman	ragandboneman.obj	medium	stem rag_; Rag and Bone Man item
+obj	7841	rag_polished_baby_blue_dragon_bone	quests/quest_ragandboneman	ragandboneman.obj	medium	stem rag_; Rag and Bone Man item
+obj	7835	rag_polished_bat_bone	quests/quest_ragandboneman	ragandboneman.obj	medium	stem rag_; Rag and Bone Man item
+obj	7817	rag_polished_bear_bone	quests/quest_ragandboneman	ragandboneman.obj	high	stem rag_; Rag and Bone Man item
+obj	7907	rag_polished_cave_goblin_bone	quests/quest_ragandboneman	ragandboneman.obj	medium	stem rag_; Rag and Bone Man item
+obj	7859	rag_polished_dagganoth_bone	quests/quest_ragandboneman	ragandboneman.obj	medium	stem rag_; Rag and Bone Man item
+obj	7904	rag_polished_desert_lizard_bone	quests/quest_ragandboneman	ragandboneman.obj	medium	stem rag_; Rag and Bone Man item
+obj	7895	rag_polished_experiment_bone	quests/quest_ragandboneman	ragandboneman.obj	medium	stem rag_; Rag and Bone Man item
+obj	7874	rag_polished_fire_giant_bone	quests/quest_ragandboneman	ragandboneman.obj	medium	stem rag_; Rag and Bone Man item
+obj	7883	rag_polished_ghoul_bone	quests/quest_ragandboneman	ragandboneman.obj	medium	stem rag_; Rag and Bone Man item
+obj	7829	rag_polished_giant_bat_bone	quests/quest_ragandboneman	ragandboneman.obj	high	stem rag_; Rag and Bone Man item
+obj	7826	rag_polished_giant_rat_bone	quests/quest_ragandboneman	ragandboneman.obj	high	stem rag_; Rag and Bone Man item
+obj	7814	rag_polished_goblin_bone	quests/quest_ragandboneman	ragandboneman.obj	high	stem rag_; Rag and Bone Man item
+obj	7877	rag_polished_ice_giant_bone	quests/quest_ragandboneman	ragandboneman.obj	medium	stem rag_; Rag and Bone Man item
+obj	7916	rag_polished_jackal_bone	quests/quest_ragandboneman	ragandboneman.obj	medium	stem rag_; Rag and Bone Man item
+obj	7847	rag_polished_jogre_bone	quests/quest_ragandboneman	ragandboneman.obj	medium	stem rag_; Rag and Bone Man item
+obj	7910	rag_polished_medium_frog_bone	quests/quest_ragandboneman	ragandboneman.obj	high	stem rag_; Rag and Bone Man item
+obj	7853	rag_polished_mogre_bone	quests/quest_ragandboneman	ragandboneman.obj	medium	stem rag_; Rag and Bone Man item
+obj	7856	rag_polished_monkey_bone	quests/quest_ragandboneman	ragandboneman.obj	high	stem rag_; Rag and Bone Man item
+obj	7871	rag_polished_moss_giant_bone	quests/quest_ragandboneman	ragandboneman.obj	medium	stem rag_; Rag and Bone Man item
+obj	7844	rag_polished_ogre_bone	quests/quest_ragandboneman	ragandboneman.obj	medium	stem rag_; Rag and Bone Man item
+obj	7898	rag_polished_rabbit_bone	quests/quest_ragandboneman	ragandboneman.obj	medium	stem rag_; Rag and Bone Man item
+obj	7820	rag_polished_ram_bone	quests/quest_ragandboneman	ragandboneman.obj	high	stem rag_; Rag and Bone Man item
+obj	7838	rag_polished_rat_bone	quests/quest_ragandboneman	ragandboneman.obj	medium	stem rag_; Rag and Bone Man item
+obj	7889	rag_polished_seagull_bone	quests/quest_ragandboneman	ragandboneman.obj	medium	stem rag_; Rag and Bone Man item
+obj	7862	rag_polished_snake_bone	quests/quest_ragandboneman	ragandboneman.obj	medium	stem rag_; Rag and Bone Man item
+obj	7880	rag_polished_terrorbird_bone	quests/quest_ragandboneman	ragandboneman.obj	medium	stem rag_; Rag and Bone Man item
+obj	7886	rag_polished_troll_bone	quests/quest_ragandboneman	ragandboneman.obj	medium	stem rag_; Rag and Bone Man item
+obj	7892	rag_polished_undead_cow_bone	quests/quest_ragandboneman	ragandboneman.obj	medium	stem rag_; Rag and Bone Man item
+obj	7823	rag_polished_unicorn_bone	quests/quest_ragandboneman	ragandboneman.obj	high	stem rag_; Rag and Bone Man item
+obj	7913	rag_polished_vulture_bone	quests/quest_ragandboneman	ragandboneman.obj	medium	stem rag_; Rag and Bone Man item
+obj	7868	rag_polished_werewolf_bone	quests/quest_ragandboneman	ragandboneman.obj	medium	stem rag_; Rag and Bone Man item
+obj	7832	rag_polished_wolf_bone	quests/quest_ragandboneman	ragandboneman.obj	medium	stem rag_; Rag and Bone Man item
+obj	7850	rag_polished_zogre_bone	quests/quest_ragandboneman	ragandboneman.obj	medium	stem rag_; Rag and Bone Man item
+obj	7865	rag_polished_zombie_bone	quests/quest_ragandboneman	ragandboneman.obj	medium	stem rag_; Rag and Bone Man item
+obj	7900	rag_pot_baby_basilisk_bone	quests/quest_ragandboneman	ragandboneman.obj	medium	stem rag_; Rag and Bone Man item
+obj	7840	rag_pot_baby_blue_dragon_bone	quests/quest_ragandboneman	ragandboneman.obj	medium	stem rag_; Rag and Bone Man item
+obj	7834	rag_pot_bat_bone	quests/quest_ragandboneman	ragandboneman.obj	medium	stem rag_; Rag and Bone Man item
+obj	7816	rag_pot_bear_bone	quests/quest_ragandboneman	ragandboneman.obj	high	stem rag_; Rag and Bone Man item
+obj	7906	rag_pot_cave_goblin_bone	quests/quest_ragandboneman	ragandboneman.obj	medium	stem rag_; Rag and Bone Man item
+obj	7858	rag_pot_dagganoth_bone	quests/quest_ragandboneman	ragandboneman.obj	medium	stem rag_; Rag and Bone Man item
+obj	7903	rag_pot_desert_lizard_bone	quests/quest_ragandboneman	ragandboneman.obj	medium	stem rag_; Rag and Bone Man item
+obj	7894	rag_pot_experiment_bone	quests/quest_ragandboneman	ragandboneman.obj	medium	stem rag_; Rag and Bone Man item
+obj	7873	rag_pot_fire_giant_bone	quests/quest_ragandboneman	ragandboneman.obj	medium	stem rag_; Rag and Bone Man item
+obj	7882	rag_pot_ghoul_bone	quests/quest_ragandboneman	ragandboneman.obj	medium	stem rag_; Rag and Bone Man item
+obj	7828	rag_pot_giant_bat_bone	quests/quest_ragandboneman	ragandboneman.obj	high	stem rag_; Rag and Bone Man item
+npc	2648	mmsnailround_orange	areas/area_mortmyre	mortmyre.npc	high	placed mortmyre; script
+obj	7825	rag_pot_giant_rat_bone	quests/quest_ragandboneman	ragandboneman.obj	high	stem rag_; Rag and Bone Man item
+obj	7813	rag_pot_goblin_bone	quests/quest_ragandboneman	ragandboneman.obj	high	stem rag_; Rag and Bone Man item
+obj	7876	rag_pot_ice_giant_bone	quests/quest_ragandboneman	ragandboneman.obj	medium	stem rag_; Rag and Bone Man item
+obj	7915	rag_pot_jackal_bone	quests/quest_ragandboneman	ragandboneman.obj	medium	stem rag_; Rag and Bone Man item
+obj	7846	rag_pot_jogre_bone	quests/quest_ragandboneman	ragandboneman.obj	medium	stem rag_; Rag and Bone Man item
+obj	7909	rag_pot_medium_frog_bone	quests/quest_ragandboneman	ragandboneman.obj	high	stem rag_; Rag and Bone Man item
+obj	7852	rag_pot_mogre_bone	quests/quest_ragandboneman	ragandboneman.obj	medium	stem rag_; Rag and Bone Man item
+obj	7855	rag_pot_monkey_bone	quests/quest_ragandboneman	ragandboneman.obj	high	stem rag_; Rag and Bone Man item
+obj	7870	rag_pot_moss_giant_bone	quests/quest_ragandboneman	ragandboneman.obj	medium	stem rag_; Rag and Bone Man item
+obj	7843	rag_pot_ogre_bone	quests/quest_ragandboneman	ragandboneman.obj	medium	stem rag_; Rag and Bone Man item
+obj	7897	rag_pot_rabbit_bone	quests/quest_ragandboneman	ragandboneman.obj	medium	stem rag_; Rag and Bone Man item
+obj	7819	rag_pot_ram_bone	quests/quest_ragandboneman	ragandboneman.obj	high	stem rag_; Rag and Bone Man item
+obj	7837	rag_pot_rat_bone	quests/quest_ragandboneman	ragandboneman.obj	medium	stem rag_; Rag and Bone Man item
+obj	7888	rag_pot_seagull_bone	quests/quest_ragandboneman	ragandboneman.obj	medium	stem rag_; Rag and Bone Man item
+obj	7861	rag_pot_snake_bone	quests/quest_ragandboneman	ragandboneman.obj	medium	stem rag_; Rag and Bone Man item
+obj	7879	rag_pot_terrorbird_bone	quests/quest_ragandboneman	ragandboneman.obj	medium	stem rag_; Rag and Bone Man item
+obj	7885	rag_pot_troll_bone	quests/quest_ragandboneman	ragandboneman.obj	medium	stem rag_; Rag and Bone Man item
+obj	7891	rag_pot_undead_cow_bone	quests/quest_ragandboneman	ragandboneman.obj	medium	stem rag_; Rag and Bone Man item
+obj	7822	rag_pot_unicorn_bone	quests/quest_ragandboneman	ragandboneman.obj	high	stem rag_; Rag and Bone Man item
+obj	7811	rag_pot_vinegar	quests/quest_ragandboneman	ragandboneman.obj	high	stem rag_; Rag and Bone Man item
+obj	7912	rag_pot_vulture_bone	quests/quest_ragandboneman	ragandboneman.obj	medium	stem rag_; Rag and Bone Man item
+obj	7867	rag_pot_werewolf_bone	quests/quest_ragandboneman	ragandboneman.obj	medium	stem rag_; Rag and Bone Man item
+obj	7831	rag_pot_wolf_bone	quests/quest_ragandboneman	ragandboneman.obj	medium	stem rag_; Rag and Bone Man item
+obj	7849	rag_pot_zogre_bone	quests/quest_ragandboneman	ragandboneman.obj	medium	stem rag_; Rag and Bone Man item
+obj	7864	rag_pot_zombie_bone	quests/quest_ragandboneman	ragandboneman.obj	medium	stem rag_; Rag and Bone Man item
+obj	7896	rag_rabbit_bone	quests/quest_ragandboneman	ragandboneman.obj	medium	stem rag_; Rag and Bone Man item
+obj	7818	rag_ram_bone	quests/quest_ragandboneman	ragandboneman.obj	high	stem rag_; Rag and Bone Man item
+obj	7917	rag_ram_helm	quests/quest_ragandboneman	ragandboneman.obj	medium	stem rag_; Rag and Bone Man item
+obj	7836	rag_rat_bone	quests/quest_ragandboneman	ragandboneman.obj	medium	stem rag_; Rag and Bone Man item
+obj	7887	rag_seagull_bone	quests/quest_ragandboneman	ragandboneman.obj	medium	stem rag_; Rag and Bone Man item
+obj	7860	rag_snake_bone	quests/quest_ragandboneman	ragandboneman.obj	medium	stem rag_; Rag and Bone Man item
+obj	7878	rag_terrorbird_bone	quests/quest_ragandboneman	ragandboneman.obj	medium	stem rag_; Rag and Bone Man item
+obj	7884	rag_troll_bone	quests/quest_ragandboneman	ragandboneman.obj	medium	stem rag_; Rag and Bone Man item
+obj	7890	rag_undead_cow_bone	quests/quest_ragandboneman	ragandboneman.obj	medium	stem rag_; Rag and Bone Man item
+obj	7821	rag_unicorn_bone	quests/quest_ragandboneman	ragandboneman.obj	high	stem rag_; Rag and Bone Man item
+obj	7810	rag_vinegar	quests/quest_ragandboneman	ragandboneman.obj	high	stem rag_; Rag and Bone Man item
+obj	7911	rag_vulture_bone	quests/quest_ragandboneman	ragandboneman.obj	medium	stem rag_; Rag and Bone Man item
+obj	7866	rag_werewolf_bone	quests/quest_ragandboneman	ragandboneman.obj	medium	stem rag_; Rag and Bone Man item
+obj	7830	rag_wolf_bone	quests/quest_ragandboneman	ragandboneman.obj	high	stem rag_; Rag and Bone Man item
+obj	7848	rag_zogre_bone	quests/quest_ragandboneman	ragandboneman.obj	medium	stem rag_; Rag and Bone Man item
+obj	7863	rag_zombie_bone	quests/quest_ragandboneman	ragandboneman.obj	medium	stem rag_; Rag and Bone Man item
+obj	21027	raids_ancient_relic	minigames/minigame_cox	cox.obj	high	stem raids_; cox scripts
+obj	20871	raids_bat0_cooked	minigames/minigame_cox	cox.obj	high	stem raids_; cox scripts
+obj	20870	raids_bat0_raw	minigames/minigame_cox	cox.obj	high	stem raids_; cox scripts
+obj	20873	raids_bat1_cooked	minigames/minigame_cox	cox.obj	high	stem raids_; cox scripts
+obj	20872	raids_bat1_raw	minigames/minigame_cox	cox.obj	high	stem raids_; cox scripts
+obj	20875	raids_bat2_cooked	minigames/minigame_cox	cox.obj	high	stem raids_; cox scripts
+obj	20874	raids_bat2_raw	minigames/minigame_cox	cox.obj	high	stem raids_; cox scripts
+obj	20877	raids_bat3_cooked	minigames/minigame_cox	cox.obj	high	stem raids_; cox scripts
+obj	20876	raids_bat3_raw	minigames/minigame_cox	cox.obj	high	stem raids_; cox scripts
+npc	7706	inferno_tzkalzuk_placeholder	minigames/minigame_inferno	inferno.npc	high	inferno script; stem inferno_
+obj	20879	raids_bat4_cooked	minigames/minigame_cox	cox.obj	high	stem raids_; cox scripts
+obj	20878	raids_bat4_raw	minigames/minigame_cox	cox.obj	high	stem raids_; cox scripts
+obj	20881	raids_bat5_cooked	minigames/minigame_cox	cox.obj	high	stem raids_; cox scripts
+obj	20880	raids_bat5_raw	minigames/minigame_cox	cox.obj	high	stem raids_; cox scripts
+obj	20883	raids_bat6_cooked	minigames/minigame_cox	cox.obj	high	stem raids_; cox scripts
+obj	20882	raids_bat6_raw	minigames/minigame_cox	cox.obj	high	stem raids_; cox scripts
+obj	20908	raids_buchuleaf	minigames/minigame_cox	cox.obj	high	stem raids_; cox scripts
+obj	22386	raids_challenge_morph	minigames/minigame_cox	cox.obj	high	stem raids_; cox scripts
+obj	20912	raids_cicely	minigames/minigame_cox	cox.obj	high	stem raids_; cox scripts
+obj	20838	raids_cluefest_helm	minigames/minigame_cox	cox.obj	medium	stem raids_; Chambers armour
+obj	20840	raids_cluefest_platebody	minigames/minigame_cox	cox.obj	medium	stem raids_; Chambers armour
+obj	20842	raids_cluefest_platelegs	minigames/minigame_cox	cox.obj	medium	stem raids_; Chambers armour
+obj	20844	raids_cluefest_plateskirt	minigames/minigame_cox	cox.obj	medium	stem raids_; Chambers armour
+obj	20911	raids_endarkened_juice	minigames/minigame_cox	cox.obj	high	stem raids_; cox scripts
+obj	20856	raids_fish0_cooked	minigames/minigame_cox	cox.obj	high	stem raids_; cox scripts
+obj	20855	raids_fish0_raw	minigames/minigame_cox	cox.obj	high	stem raids_; cox scripts
+obj	20858	raids_fish1_cooked	minigames/minigame_cox	cox.obj	high	stem raids_; cox scripts
+obj	20857	raids_fish1_raw	minigames/minigame_cox	cox.obj	high	stem raids_; cox scripts
+obj	20860	raids_fish2_cooked	minigames/minigame_cox	cox.obj	high	stem raids_; cox scripts
+obj	20859	raids_fish2_raw	minigames/minigame_cox	cox.obj	high	stem raids_; cox scripts
+obj	20862	raids_fish3_cooked	minigames/minigame_cox	cox.obj	high	stem raids_; cox scripts
+obj	20861	raids_fish3_raw	minigames/minigame_cox	cox.obj	high	stem raids_; cox scripts
+obj	20864	raids_fish4_cooked	minigames/minigame_cox	cox.obj	high	stem raids_; cox scripts
+obj	20863	raids_fish4_raw	minigames/minigame_cox	cox.obj	high	stem raids_; cox scripts
+obj	20866	raids_fish5_cooked	minigames/minigame_cox	cox.obj	high	stem raids_; cox scripts
+obj	20865	raids_fish5_raw	minigames/minigame_cox	cox.obj	high	stem raids_; cox scripts
+obj	20868	raids_fish6_cooked	minigames/minigame_cox	cox.obj	high	stem raids_; cox scripts
+obj	20867	raids_fish6_raw	minigames/minigame_cox	cox.obj	high	stem raids_; cox scripts
+obj	20853	raids_fishingbait	minigames/minigame_cox	cox.obj	high	stem raids_; cox scripts
+obj	20905	raids_golpar	minigames/minigame_cox	cox.obj	high	stem raids_; cox scripts
+obj	20907	raids_grimy_buchuleaf	minigames/minigame_cox	cox.obj	high	stem raids_; cox scripts
+obj	20904	raids_grimy_golpar	minigames/minigame_cox	cox.obj	high	stem raids_; cox scripts
+obj	20901	raids_grimy_noxifer	minigames/minigame_cox	cox.obj	high	stem raids_; cox scripts
+obj	20897	raids_houndmaster_book	minigames/minigame_cox	cox.obj	high	stem raids_; cox scripts
+obj	20902	raids_noxifer	minigames/minigame_cox	cox.obj	high	stem raids_; cox scripts
+obj	21036	raids_plank	minigames/minigame_cox	cox.obj	high	stem raids_; cox scripts
+obj	21034	raids_prayerscroll	minigames/minigame_cox	cox.obj	high	stem raids_; cox scripts
+obj	21079	raids_prayerscroll_augury	minigames/minigame_cox	cox.obj	high	stem raids_; cox scripts
+obj	21047	raids_prayerscroll_preserve	minigames/minigame_cox	cox.obj	high	stem raids_; cox scripts
+obj	20899	raids_reward_book	minigames/minigame_cox	cox.obj	high	stem raids_; cox scripts
+obj	20909	raids_seed_buchuleaf	minigames/minigame_cox	cox.obj	high	stem raids_; cox scripts
+obj	20906	raids_seed_golpar	minigames/minigame_cox	cox.obj	high	stem raids_; cox scripts
+obj	20903	raids_seed_noxifer	minigames/minigame_cox	cox.obj	high	stem raids_; cox scripts
+obj	21046	raids_spellunlock_tablet	minigames/minigame_cox	cox.obj	high	stem raids_; cox scripts
+obj	20910	raids_stinkhorn_mushroom	minigames/minigame_cox	cox.obj	high	stem raids_; cox scripts
+obj	21037	raids_storage_1	minigames/minigame_cox	cox.obj	high	stem raids_; cox scripts
+obj	21038	raids_storage_2	minigames/minigame_cox	cox.obj	high	stem raids_; cox scripts
+obj	21039	raids_storage_3	minigames/minigame_cox	cox.obj	high	stem raids_; cox scripts
+obj	24660	raids_storage_4	minigames/minigame_cox	cox.obj	high	stem raids_; cox scripts
+obj	21040	raids_storage_2from1	minigames/minigame_cox	cox.obj	medium	stem raids_storage; upgrade variant
 loc	12460	seabed2_cavewall_mudskipper_caveentrancel	stay	-	medium	one square; no area known
-obj	21041	raids_storage_3from1	minigames/minigame_cox	configs/cox.obj	medium	stem raids_storage; upgrade variant
-obj	21042	raids_storage_3from2	minigames/minigame_cox	configs/cox.obj	medium	stem raids_storage; upgrade variant
-obj	24661	raids_storage_4from1	minigames/minigame_cox	configs/cox.obj	medium	stem raids_storage; upgrade variant
-obj	24662	raids_storage_4from2	minigames/minigame_cox	configs/cox.obj	medium	stem raids_storage; upgrade variant
-obj	24663	raids_storage_4from3	minigames/minigame_cox	configs/cox.obj	medium	stem raids_storage; upgrade variant
-obj	20890	raids_tekton_book	minigames/minigame_cox	configs/cox.obj	high	stem raids_; cox scripts
-obj	20886	raids_thievingchest_book	minigames/minigame_cox	configs/cox.obj	high	stem raids_; cox scripts
-obj	20885	raids_thievingchest_grubs	minigames/minigame_cox	configs/cox.obj	high	stem raids_; cox scripts
-obj	20884	raids_tightrope_keystone	minigames/minigame_cox	configs/cox.obj	high	stem raids_; cox scripts
-obj	20895	raids_vanguard_book	minigames/minigame_cox	configs/cox.obj	high	stem raids_; cox scripts
-obj	20888	raids_vasanistirio_book	minigames/minigame_cox	configs/cox.obj	high	stem raids_; cox scripts
-obj	20893	raids_vespula_book	minigames/minigame_cox	configs/cox.obj	high	stem raids_; cox scripts
-obj	20892	raids_vespula_herb	minigames/minigame_cox	configs/cox.obj	high	stem raids_; cox scripts
-obj	20800	raids_vial_empty	minigames/minigame_cox	configs/cox.obj	high	stem raids_; cox scripts
-obj	20801	raids_vial_water	minigames/minigame_cox	configs/cox.obj	high	stem raids_; cox scripts
-obj	20799	raids_wood	minigames/minigame_cox	configs/cox.obj	medium	stem raids_; cox scripts
-obj	31677	rainbow_crab_a	skill_hunter	configs/hunter.obj	medium	hunter rainbow crab dbrow
-obj	31680	rainbow_crab_b	skill_hunter	configs/hunter.obj	medium	hunter rainbow crab dbrow
-obj	31683	rainbow_crab_c	skill_hunter	configs/hunter.obj	medium	hunter rainbow crab dbrow
-obj	31703	rainbow_crab_meat	skill_hunter	configs/hunter.obj	medium	hunter rainbow crab dbrow
-obj	31710	rainbow_crab_paste	skill_herblore	configs/herblore.obj	medium	armadyl brew herblore dbrow
+obj	21041	raids_storage_3from1	minigames/minigame_cox	cox.obj	medium	stem raids_storage; upgrade variant
+obj	21042	raids_storage_3from2	minigames/minigame_cox	cox.obj	medium	stem raids_storage; upgrade variant
+obj	24661	raids_storage_4from1	minigames/minigame_cox	cox.obj	medium	stem raids_storage; upgrade variant
+obj	24662	raids_storage_4from2	minigames/minigame_cox	cox.obj	medium	stem raids_storage; upgrade variant
+obj	24663	raids_storage_4from3	minigames/minigame_cox	cox.obj	medium	stem raids_storage; upgrade variant
+obj	20890	raids_tekton_book	minigames/minigame_cox	cox.obj	high	stem raids_; cox scripts
+obj	20886	raids_thievingchest_book	minigames/minigame_cox	cox.obj	high	stem raids_; cox scripts
+obj	20885	raids_thievingchest_grubs	minigames/minigame_cox	cox.obj	high	stem raids_; cox scripts
+obj	20884	raids_tightrope_keystone	minigames/minigame_cox	cox.obj	high	stem raids_; cox scripts
+obj	20895	raids_vanguard_book	minigames/minigame_cox	cox.obj	high	stem raids_; cox scripts
+obj	20888	raids_vasanistirio_book	minigames/minigame_cox	cox.obj	high	stem raids_; cox scripts
+obj	20893	raids_vespula_book	minigames/minigame_cox	cox.obj	high	stem raids_; cox scripts
+obj	20892	raids_vespula_herb	minigames/minigame_cox	cox.obj	high	stem raids_; cox scripts
+obj	20800	raids_vial_empty	minigames/minigame_cox	cox.obj	high	stem raids_; cox scripts
+obj	20801	raids_vial_water	minigames/minigame_cox	cox.obj	high	stem raids_; cox scripts
+obj	20799	raids_wood	minigames/minigame_cox	cox.obj	medium	stem raids_; cox scripts
+obj	31677	rainbow_crab_a	skill_hunter	hunter.obj	medium	hunter rainbow crab dbrow
+obj	31680	rainbow_crab_b	skill_hunter	hunter.obj	medium	hunter rainbow crab dbrow
+obj	31683	rainbow_crab_c	skill_hunter	hunter.obj	medium	hunter rainbow crab dbrow
+obj	31703	rainbow_crab_meat	skill_hunter	hunter.obj	medium	hunter rainbow crab dbrow
+obj	31710	rainbow_crab_paste	skill_herblore	herblore.obj	medium	armadyl brew herblore dbrow
 obj	11863	rainbow_partyhat	stay	-	medium	holiday hat; enum refs only
-obj	5341	rake	skill_farming	configs/farming.obj	high	farming tool
-obj	5347	rake_handle	skill_farming	configs/farming.obj	high	farming tool
-obj	5348	rake_head	skill_farming	configs/farming.obj	high	farming tool
-obj	31734	ralphs_fabric_roll	sailing	configs/sailing.obj	high	sailing boat flag dbrows
-obj	10944	ramble_blue_token_var	minigames/minigame_templetrek	configs/templetrek.obj	medium	Paterdomus trek reward
-obj	10933	ramble_lumberjack_boots	minigames/minigame_templetrek	configs/templetrek.obj	medium	Paterdomus trek reward
+obj	5341	rake	skill_farming	farming.obj	high	farming tool
+obj	5347	rake_handle	skill_farming	farming.obj	high	farming tool
+obj	5348	rake_head	skill_farming	farming.obj	high	farming tool
+obj	31734	ralphs_fabric_roll	sailing	sailing.obj	high	sailing boat flag dbrows
+obj	10944	ramble_blue_token_var	minigames/minigame_templetrek	templetrek.obj	medium	Paterdomus trek reward
+obj	10933	ramble_lumberjack_boots	minigames/minigame_templetrek	templetrek.obj	medium	Paterdomus trek reward

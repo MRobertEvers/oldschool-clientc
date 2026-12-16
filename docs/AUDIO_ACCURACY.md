@@ -710,7 +710,7 @@ column, with the exceptions the wiki and
 [a well-known 2007scape thread](https://www.reddit.com/r/2007scape/comments/y78sdo/)
 document (Recruitment Drive and Regicide play nothing; Sins of the Father and
 Mountain Daughter have their own jingle; Monkey Madness II plays a sound
-effect, not a jingle) — see `quests/scripts/questpoints.rs2`'s
+effect, not a jingle) — see `quests/osrs243/questpoints.rs2`'s
 `[proc,quest_complete_jingle]`.
 
 ## 4. What is left

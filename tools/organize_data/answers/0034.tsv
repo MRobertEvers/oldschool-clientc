@@ -1,257 +1,257 @@
 type	id	name	home_folder	home_file	confidence	reason
-npc	16071	myq6_aranei_m4_weapon_cutscene_size3_passthru_all	quests/quest_bloodmoonrises	configs/bloodmoonrises.npc	medium	stem myq6; aranei family
-npc	16056	myq6_aranei_m5_anon	quests/quest_bloodmoonrises	configs/bloodmoonrises.npc	medium	stem myq6; aranei family
-npc	16094	myq6_aranei_m5_casting_cutscene	quests/quest_bloodmoonrises	configs/bloodmoonrises.npc	medium	stem myq6; aranei family
-npc	16041	myq6_aranei_m5_cutscene	quests/quest_bloodmoonrises	configs/bloodmoonrises.npc	medium	stem myq6; aranei family
-npc	16086	myq6_aranei_m5_maintain_spell_cutscene	quests/quest_bloodmoonrises	configs/bloodmoonrises.npc	medium	stem myq6; aranei family
-npc	16072	myq6_aranei_m5_weapon_cutscene	quests/quest_bloodmoonrises	configs/bloodmoonrises.npc	medium	stem myq6; aranei family
-npc	16057	myq6_aranei_m6_anon	quests/quest_bloodmoonrises	configs/bloodmoonrises.npc	medium	stem myq6; aranei family
-npc	16042	myq6_aranei_m6_cutscene	quests/quest_bloodmoonrises	configs/bloodmoonrises.npc	medium	stem myq6; aranei family
-npc	16043	myq6_aranei_m6_cutscene_size2_passthru_all	quests/quest_bloodmoonrises	configs/bloodmoonrises.npc	medium	stem myq6; aranei family
-npc	16087	myq6_aranei_m6_maintain_spell_cutscene	quests/quest_bloodmoonrises	configs/bloodmoonrises.npc	medium	stem myq6; aranei family
-npc	16073	myq6_aranei_m6_weapon_cutscene	quests/quest_bloodmoonrises	configs/bloodmoonrises.npc	medium	stem myq6; aranei family
-npc	16074	myq6_aranei_m6_weapon_cutscene_size3_passthru_all	quests/quest_bloodmoonrises	configs/bloodmoonrises.npc	medium	stem myq6; aranei family
-npc	16118	myq6_aranei_sleeping01	quests/quest_bloodmoonrises	configs/bloodmoonrises.npc	medium	stem myq6; aranei family
-npc	16119	myq6_aranei_sleeping02	quests/quest_bloodmoonrises	configs/bloodmoonrises.npc	medium	stem myq6; aranei family
-npc	16035	myq6_aranei_watcher	quests/quest_bloodmoonrises	configs/bloodmoonrises.npc	medium	stem myq6; aranei family
-npc	15858	myq6_ivan_cutscene	quests/quest_bloodmoonrises	configs/bloodmoonrises.npc	medium	stem myq6; Ivan Strom cutscene
-npc	15859	myq6_ivan_cutscene_alt	quests/quest_bloodmoonrises	configs/bloodmoonrises.npc	medium	stem myq6; Ivan Strom cutscene
-npc	15860	myq6_ivan_cutscene_disguised	quests/quest_bloodmoonrises	configs/bloodmoonrises.npc	medium	stem myq6; Ivan Strom cutscene
-npc	15857	myq6_ivan_postquest_vis	quests/quest_bloodmoonrises	configs/bloodmoonrises.npc	medium	stem myq6; used_by myq6_ivan_postquest
-npc	16149	myq6_prisoner_1	quests/quest_bloodmoonrises	configs/bloodmoonrises.npc	medium	stem myq6; prisoner
-npc	16150	myq6_prisoner_2	quests/quest_bloodmoonrises	configs/bloodmoonrises.npc	medium	stem myq6; prisoner
-npc	16151	myq6_prisoner_3	quests/quest_bloodmoonrises	configs/bloodmoonrises.npc	medium	stem myq6; prisoner
-npc	16152	myq6_prisoner_4	quests/quest_bloodmoonrises	configs/bloodmoonrises.npc	medium	stem myq6; prisoner
-npc	16153	myq6_prisoner_5	quests/quest_bloodmoonrises	configs/bloodmoonrises.npc	medium	stem myq6; prisoner
-npc	15897	myq6_safalaan_cutscene	quests/quest_bloodmoonrises	configs/bloodmoonrises.npc	medium	stem myq6; Safalaan Hallow
-npc	15898	myq6_safalaan_cutscene_bound	quests/quest_bloodmoonrises	configs/bloodmoonrises.npc	medium	stem myq6; Safalaan Hallow
-npc	15896	myq6_safalaan_cutscene_trapped	quests/quest_bloodmoonrises	configs/bloodmoonrises.npc	medium	stem myq6; Safalaan Hallow
-npc	15893	myq6_safalaan_vis	quests/quest_bloodmoonrises	configs/bloodmoonrises.npc	medium	stem myq6; used_by castle prison
-npc	15895	myq6_safalaan_vis_noop	quests/quest_bloodmoonrises	configs/bloodmoonrises.npc	medium	stem myq6; used_by hideout npc
-npc	16007	myq6_sarei_cutscene	quests/quest_bloodmoonrises	configs/bloodmoonrises.npc	medium	stem myq6; Sarei
-npc	16009	myq6_sarei_cutscene_maintain_spell	quests/quest_bloodmoonrises	configs/bloodmoonrises.npc	medium	stem myq6; Sarei
-npc	16008	myq6_sarei_cutscene_weapon	quests/quest_bloodmoonrises	configs/bloodmoonrises.npc	medium	stem myq6; Sarei
-npc	16006	myq6_sarei_vis	quests/quest_bloodmoonrises	configs/bloodmoonrises.npc	medium	stem myq6; used_by sugadinti hideout
-npc	15838	myq6_sarius_guile_graveyard	quests/quest_bloodmoonrises	configs/bloodmoonrises.npc	high	stem myq6; dbrow quest_bloodmoonrises
-npc	15839	myq6_sarius_guile_vis	quests/quest_bloodmoonrises	configs/bloodmoonrises.npc	high	stem myq6; used_by sarius graveyard
-npc	15965	myq6_sugadinti_casting_cutscene	quests/quest_bloodmoonrises	configs/bloodmoonrises.npc	medium	stem myq6; Sugadinti Vitur
-npc	15963	myq6_sugadinti_cutscene	quests/quest_bloodmoonrises	configs/bloodmoonrises.npc	medium	stem myq6; Sugadinti Vitur
-npc	15964	myq6_sugadinti_cutscene_unknown	quests/quest_bloodmoonrises	configs/bloodmoonrises.npc	medium	stem myq6; Sugadinti Vitur
-npc	16268	myq6_sugadinti_hideout_bank_aranei	quests/quest_bloodmoonrises	configs/bloodmoonrises.npc	medium	stem myq6; sugadinti hideout
-npc	15962	myq6_sugadinti_human_vis	quests/quest_bloodmoonrises	configs/bloodmoonrises.npc	medium	stem myq6; Sugadinti Vitur
-npc	15961	myq6_sugadinti_postquest_vis	quests/quest_bloodmoonrises	configs/bloodmoonrises.npc	medium	stem myq6; used_by postquest
-npc	15960	myq6_sugadinti_vis	quests/quest_bloodmoonrises	configs/bloodmoonrises.npc	medium	stem myq6; used_by castle_drakan variants
-npc	15881	myq6_veliaf_cutscene	quests/quest_bloodmoonrises	configs/bloodmoonrises.npc	medium	stem myq6; Veliaf Hurtz
-npc	15883	myq6_veliaf_cutscene_ill	quests/quest_bloodmoonrises	configs/bloodmoonrises.npc	medium	stem myq6; Veliaf Hurtz
-npc	15882	myq6_veliaf_cutscene_injured	quests/quest_bloodmoonrises	configs/bloodmoonrises.npc	medium	stem myq6; Veliaf Hurtz
-npc	15880	myq6_veliaf_injured_vis	quests/quest_bloodmoonrises	configs/bloodmoonrises.npc	medium	stem myq6; used_by castle_drakan npc
-npc	15879	myq6_veliaf_postquest_vis	quests/quest_bloodmoonrises	configs/bloodmoonrises.npc	medium	stem myq6; used_by postquest
-npc	15824	myreque_pt3_female_citizen10_post_myq6	quests/quest_darknessofhallowvale	configs/darknessofhallowvale.npc	medium	stem myreque_pt3; Meiyerditch citizen
-npc	15814	myreque_pt3_female_citizen10_vis	quests/quest_darknessofhallowvale	configs/darknessofhallowvale.npc	medium	stem myreque_pt3; Meiyerditch citizen
-npc	15815	myreque_pt3_female_citizen1_post_myq6	quests/quest_darknessofhallowvale	configs/darknessofhallowvale.npc	medium	stem myreque_pt3; Meiyerditch citizen
-npc	15805	myreque_pt3_female_citizen1_vis	quests/quest_darknessofhallowvale	configs/darknessofhallowvale.npc	medium	stem myreque_pt3; Meiyerditch citizen
-npc	15816	myreque_pt3_female_citizen2_post_myq6	quests/quest_darknessofhallowvale	configs/darknessofhallowvale.npc	medium	stem myreque_pt3; Meiyerditch citizen
-npc	15806	myreque_pt3_female_citizen2_vis	quests/quest_darknessofhallowvale	configs/darknessofhallowvale.npc	medium	stem myreque_pt3; Meiyerditch citizen
-npc	15817	myreque_pt3_female_citizen3_post_myq6	quests/quest_darknessofhallowvale	configs/darknessofhallowvale.npc	medium	stem myreque_pt3; Meiyerditch citizen
-npc	15807	myreque_pt3_female_citizen3_vis	quests/quest_darknessofhallowvale	configs/darknessofhallowvale.npc	medium	stem myreque_pt3; Meiyerditch citizen
-npc	15818	myreque_pt3_female_citizen4_post_myq6	quests/quest_darknessofhallowvale	configs/darknessofhallowvale.npc	medium	stem myreque_pt3; Meiyerditch citizen
-npc	15808	myreque_pt3_female_citizen4_vis	quests/quest_darknessofhallowvale	configs/darknessofhallowvale.npc	medium	stem myreque_pt3; Meiyerditch citizen
-npc	15819	myreque_pt3_female_citizen5_post_myq6	quests/quest_darknessofhallowvale	configs/darknessofhallowvale.npc	medium	stem myreque_pt3; Meiyerditch citizen
-npc	15809	myreque_pt3_female_citizen5_vis	quests/quest_darknessofhallowvale	configs/darknessofhallowvale.npc	medium	stem myreque_pt3; Meiyerditch citizen
-npc	15820	myreque_pt3_female_citizen6_post_myq6	quests/quest_darknessofhallowvale	configs/darknessofhallowvale.npc	medium	stem myreque_pt3; Meiyerditch citizen
-npc	15810	myreque_pt3_female_citizen6_vis	quests/quest_darknessofhallowvale	configs/darknessofhallowvale.npc	medium	stem myreque_pt3; Meiyerditch citizen
-npc	15821	myreque_pt3_female_citizen7_post_myq6	quests/quest_darknessofhallowvale	configs/darknessofhallowvale.npc	medium	stem myreque_pt3; Meiyerditch citizen
-npc	15811	myreque_pt3_female_citizen7_vis	quests/quest_darknessofhallowvale	configs/darknessofhallowvale.npc	medium	stem myreque_pt3; Meiyerditch citizen
-npc	15822	myreque_pt3_female_citizen8_post_myq6	quests/quest_darknessofhallowvale	configs/darknessofhallowvale.npc	medium	stem myreque_pt3; Meiyerditch citizen
-npc	15812	myreque_pt3_female_citizen8_vis	quests/quest_darknessofhallowvale	configs/darknessofhallowvale.npc	medium	stem myreque_pt3; Meiyerditch citizen
-npc	15823	myreque_pt3_female_citizen9_post_myq6	quests/quest_darknessofhallowvale	configs/darknessofhallowvale.npc	medium	stem myreque_pt3; Meiyerditch citizen
-npc	15813	myreque_pt3_female_citizen9_vis	quests/quest_darknessofhallowvale	configs/darknessofhallowvale.npc	medium	stem myreque_pt3; Meiyerditch citizen
-npc	15825	myreque_pt3_female_huddled1_vis	quests/quest_darknessofhallowvale	configs/darknessofhallowvale.npc	medium	stem myreque_pt3; Meiyerditch citizen
-npc	15826	myreque_pt3_female_huddled2_vis	quests/quest_darknessofhallowvale	configs/darknessofhallowvale.npc	medium	stem myreque_pt3; Meiyerditch citizen
-npc	15788	myreque_pt3_male_citizen1_post_myq6	quests/quest_darknessofhallowvale	configs/darknessofhallowvale.npc	medium	stem myreque_pt3; Meiyerditch citizen
-npc	15780	myreque_pt3_male_citizen1_vis	quests/quest_darknessofhallowvale	configs/darknessofhallowvale.npc	medium	stem myreque_pt3; Meiyerditch citizen
-npc	15789	myreque_pt3_male_citizen2_post_myq6	quests/quest_darknessofhallowvale	configs/darknessofhallowvale.npc	medium	stem myreque_pt3; Meiyerditch citizen
-npc	15781	myreque_pt3_male_citizen2_vis	quests/quest_darknessofhallowvale	configs/darknessofhallowvale.npc	medium	stem myreque_pt3; Meiyerditch citizen
-npc	15790	myreque_pt3_male_citizen3_post_myq6	quests/quest_darknessofhallowvale	configs/darknessofhallowvale.npc	medium	stem myreque_pt3; Meiyerditch citizen
-npc	15782	myreque_pt3_male_citizen3_vis	quests/quest_darknessofhallowvale	configs/darknessofhallowvale.npc	medium	stem myreque_pt3; Meiyerditch citizen
-npc	15791	myreque_pt3_male_citizen4_post_myq6	quests/quest_darknessofhallowvale	configs/darknessofhallowvale.npc	medium	stem myreque_pt3; Meiyerditch citizen
-npc	15783	myreque_pt3_male_citizen4_vis	quests/quest_darknessofhallowvale	configs/darknessofhallowvale.npc	medium	stem myreque_pt3; Meiyerditch citizen
-npc	15792	myreque_pt3_male_citizen5_post_myq6	quests/quest_darknessofhallowvale	configs/darknessofhallowvale.npc	medium	stem myreque_pt3; Meiyerditch citizen
-npc	15784	myreque_pt3_male_citizen5_vis	quests/quest_darknessofhallowvale	configs/darknessofhallowvale.npc	medium	stem myreque_pt3; Meiyerditch citizen
-npc	15793	myreque_pt3_male_citizen6_post_myq6	quests/quest_darknessofhallowvale	configs/darknessofhallowvale.npc	medium	stem myreque_pt3; Meiyerditch citizen
-npc	15785	myreque_pt3_male_citizen6_vis	quests/quest_darknessofhallowvale	configs/darknessofhallowvale.npc	medium	stem myreque_pt3; Meiyerditch citizen
-npc	15794	myreque_pt3_male_citizen7_post_myq6	quests/quest_darknessofhallowvale	configs/darknessofhallowvale.npc	medium	stem myreque_pt3; Meiyerditch citizen
-npc	15786	myreque_pt3_male_citizen7_vis	quests/quest_darknessofhallowvale	configs/darknessofhallowvale.npc	medium	stem myreque_pt3; Meiyerditch citizen
-npc	15795	myreque_pt3_male_citizen8_post_myq6	quests/quest_darknessofhallowvale	configs/darknessofhallowvale.npc	medium	stem myreque_pt3; Meiyerditch citizen
-npc	15787	myreque_pt3_male_citizen8_vis	quests/quest_darknessofhallowvale	configs/darknessofhallowvale.npc	medium	stem myreque_pt3; Meiyerditch citizen
-npc	15798	myreque_pt3_male_huddled1_vis	quests/quest_darknessofhallowvale	configs/darknessofhallowvale.npc	medium	stem myreque_pt3; Meiyerditch citizen
-npc	15799	myreque_pt3_male_huddled2_vis	quests/quest_darknessofhallowvale	configs/darknessofhallowvale.npc	medium	stem myreque_pt3; Meiyerditch citizen
-npc	15800	myreque_pt3_male_huddled3_vis	quests/quest_darknessofhallowvale	configs/darknessofhallowvale.npc	medium	stem myreque_pt3; Meiyerditch citizen
-npc	15796	myreque_pt3_male_looking_out1_vis	quests/quest_darknessofhallowvale	configs/darknessofhallowvale.npc	medium	stem myreque_pt3; Meiyerditch citizen
-npc	15797	myreque_pt3_male_looking_out2_vis	quests/quest_darknessofhallowvale	configs/darknessofhallowvale.npc	medium	stem myreque_pt3; Meiyerditch citizen
-npc	15827	myreque_pt3_miner1_vis	quests/quest_darknessofhallowvale	configs/darknessofhallowvale.npc	medium	stem myreque_pt3; Meiyerditch miner
-npc	15828	myreque_pt3_miner2_vis	quests/quest_darknessofhallowvale	configs/darknessofhallowvale.npc	medium	stem myreque_pt3; Meiyerditch miner
-npc	15829	myreque_pt3_miner3_vis	quests/quest_darknessofhallowvale	configs/darknessofhallowvale.npc	medium	stem myreque_pt3; Meiyerditch miner
-npc	15830	myreque_pt3_miner4_vis	quests/quest_darknessofhallowvale	configs/darknessofhallowvale.npc	medium	stem myreque_pt3; Meiyerditch miner
-npc	15831	myreque_pt3_miner5_vis	quests/quest_darknessofhallowvale	configs/darknessofhallowvale.npc	medium	stem myreque_pt3; Meiyerditch miner
-npc	15832	myreque_pt3_miner6_vis	quests/quest_darknessofhallowvale	configs/darknessofhallowvale.npc	medium	stem myreque_pt3; Meiyerditch miner
-npc	3775	myreque_pt3_safalaan	quests/quest_darknessofhallowvale	configs/darknessofhallowvale.npc	medium	stem myreque_pt3; hallowvale script
-npc	8037	myths_guild_cape_seller	shop/myths_guild	configs/myths_guild.npc	medium	stem myths_guild; shopkeeper Jack
-npc	7951	myths_guild_dungeon_guard	areas/area_feldip_underground	configs/feldip_underground.npc	medium	placed area_feldip_underground
+npc	16071	myq6_aranei_m4_weapon_cutscene_size3_passthru_all	quests/quest_bloodmoonrises	bloodmoonrises.npc	medium	stem myq6; aranei family
+npc	16056	myq6_aranei_m5_anon	quests/quest_bloodmoonrises	bloodmoonrises.npc	medium	stem myq6; aranei family
+npc	16094	myq6_aranei_m5_casting_cutscene	quests/quest_bloodmoonrises	bloodmoonrises.npc	medium	stem myq6; aranei family
+npc	16041	myq6_aranei_m5_cutscene	quests/quest_bloodmoonrises	bloodmoonrises.npc	medium	stem myq6; aranei family
+npc	16086	myq6_aranei_m5_maintain_spell_cutscene	quests/quest_bloodmoonrises	bloodmoonrises.npc	medium	stem myq6; aranei family
+npc	16072	myq6_aranei_m5_weapon_cutscene	quests/quest_bloodmoonrises	bloodmoonrises.npc	medium	stem myq6; aranei family
+npc	16057	myq6_aranei_m6_anon	quests/quest_bloodmoonrises	bloodmoonrises.npc	medium	stem myq6; aranei family
+npc	16042	myq6_aranei_m6_cutscene	quests/quest_bloodmoonrises	bloodmoonrises.npc	medium	stem myq6; aranei family
+npc	16043	myq6_aranei_m6_cutscene_size2_passthru_all	quests/quest_bloodmoonrises	bloodmoonrises.npc	medium	stem myq6; aranei family
+npc	16087	myq6_aranei_m6_maintain_spell_cutscene	quests/quest_bloodmoonrises	bloodmoonrises.npc	medium	stem myq6; aranei family
+npc	16073	myq6_aranei_m6_weapon_cutscene	quests/quest_bloodmoonrises	bloodmoonrises.npc	medium	stem myq6; aranei family
+npc	16074	myq6_aranei_m6_weapon_cutscene_size3_passthru_all	quests/quest_bloodmoonrises	bloodmoonrises.npc	medium	stem myq6; aranei family
+npc	16118	myq6_aranei_sleeping01	quests/quest_bloodmoonrises	bloodmoonrises.npc	medium	stem myq6; aranei family
+npc	16119	myq6_aranei_sleeping02	quests/quest_bloodmoonrises	bloodmoonrises.npc	medium	stem myq6; aranei family
+npc	16035	myq6_aranei_watcher	quests/quest_bloodmoonrises	bloodmoonrises.npc	medium	stem myq6; aranei family
+npc	15858	myq6_ivan_cutscene	quests/quest_bloodmoonrises	bloodmoonrises.npc	medium	stem myq6; Ivan Strom cutscene
+npc	15859	myq6_ivan_cutscene_alt	quests/quest_bloodmoonrises	bloodmoonrises.npc	medium	stem myq6; Ivan Strom cutscene
+npc	15860	myq6_ivan_cutscene_disguised	quests/quest_bloodmoonrises	bloodmoonrises.npc	medium	stem myq6; Ivan Strom cutscene
+npc	15857	myq6_ivan_postquest_vis	quests/quest_bloodmoonrises	bloodmoonrises.npc	medium	stem myq6; used_by myq6_ivan_postquest
+npc	16149	myq6_prisoner_1	quests/quest_bloodmoonrises	bloodmoonrises.npc	medium	stem myq6; prisoner
+npc	16150	myq6_prisoner_2	quests/quest_bloodmoonrises	bloodmoonrises.npc	medium	stem myq6; prisoner
+npc	16151	myq6_prisoner_3	quests/quest_bloodmoonrises	bloodmoonrises.npc	medium	stem myq6; prisoner
+npc	16152	myq6_prisoner_4	quests/quest_bloodmoonrises	bloodmoonrises.npc	medium	stem myq6; prisoner
+npc	16153	myq6_prisoner_5	quests/quest_bloodmoonrises	bloodmoonrises.npc	medium	stem myq6; prisoner
+npc	15897	myq6_safalaan_cutscene	quests/quest_bloodmoonrises	bloodmoonrises.npc	medium	stem myq6; Safalaan Hallow
+npc	15898	myq6_safalaan_cutscene_bound	quests/quest_bloodmoonrises	bloodmoonrises.npc	medium	stem myq6; Safalaan Hallow
+npc	15896	myq6_safalaan_cutscene_trapped	quests/quest_bloodmoonrises	bloodmoonrises.npc	medium	stem myq6; Safalaan Hallow
+npc	15893	myq6_safalaan_vis	quests/quest_bloodmoonrises	bloodmoonrises.npc	medium	stem myq6; used_by castle prison
+npc	15895	myq6_safalaan_vis_noop	quests/quest_bloodmoonrises	bloodmoonrises.npc	medium	stem myq6; used_by hideout npc
+npc	16007	myq6_sarei_cutscene	quests/quest_bloodmoonrises	bloodmoonrises.npc	medium	stem myq6; Sarei
+npc	16009	myq6_sarei_cutscene_maintain_spell	quests/quest_bloodmoonrises	bloodmoonrises.npc	medium	stem myq6; Sarei
+npc	16008	myq6_sarei_cutscene_weapon	quests/quest_bloodmoonrises	bloodmoonrises.npc	medium	stem myq6; Sarei
+npc	16006	myq6_sarei_vis	quests/quest_bloodmoonrises	bloodmoonrises.npc	medium	stem myq6; used_by sugadinti hideout
+npc	15838	myq6_sarius_guile_graveyard	quests/quest_bloodmoonrises	bloodmoonrises.npc	high	stem myq6; dbrow quest_bloodmoonrises
+npc	15839	myq6_sarius_guile_vis	quests/quest_bloodmoonrises	bloodmoonrises.npc	high	stem myq6; used_by sarius graveyard
+npc	15965	myq6_sugadinti_casting_cutscene	quests/quest_bloodmoonrises	bloodmoonrises.npc	medium	stem myq6; Sugadinti Vitur
+npc	15963	myq6_sugadinti_cutscene	quests/quest_bloodmoonrises	bloodmoonrises.npc	medium	stem myq6; Sugadinti Vitur
+npc	15964	myq6_sugadinti_cutscene_unknown	quests/quest_bloodmoonrises	bloodmoonrises.npc	medium	stem myq6; Sugadinti Vitur
+npc	16268	myq6_sugadinti_hideout_bank_aranei	quests/quest_bloodmoonrises	bloodmoonrises.npc	medium	stem myq6; sugadinti hideout
+npc	15962	myq6_sugadinti_human_vis	quests/quest_bloodmoonrises	bloodmoonrises.npc	medium	stem myq6; Sugadinti Vitur
+npc	15961	myq6_sugadinti_postquest_vis	quests/quest_bloodmoonrises	bloodmoonrises.npc	medium	stem myq6; used_by postquest
+npc	15960	myq6_sugadinti_vis	quests/quest_bloodmoonrises	bloodmoonrises.npc	medium	stem myq6; used_by castle_drakan variants
+npc	15881	myq6_veliaf_cutscene	quests/quest_bloodmoonrises	bloodmoonrises.npc	medium	stem myq6; Veliaf Hurtz
+npc	15883	myq6_veliaf_cutscene_ill	quests/quest_bloodmoonrises	bloodmoonrises.npc	medium	stem myq6; Veliaf Hurtz
+npc	15882	myq6_veliaf_cutscene_injured	quests/quest_bloodmoonrises	bloodmoonrises.npc	medium	stem myq6; Veliaf Hurtz
+npc	15880	myq6_veliaf_injured_vis	quests/quest_bloodmoonrises	bloodmoonrises.npc	medium	stem myq6; used_by castle_drakan npc
+npc	15879	myq6_veliaf_postquest_vis	quests/quest_bloodmoonrises	bloodmoonrises.npc	medium	stem myq6; used_by postquest
+npc	15824	myreque_pt3_female_citizen10_post_myq6	quests/quest_darknessofhallowvale	darknessofhallowvale.npc	medium	stem myreque_pt3; Meiyerditch citizen
+npc	15814	myreque_pt3_female_citizen10_vis	quests/quest_darknessofhallowvale	darknessofhallowvale.npc	medium	stem myreque_pt3; Meiyerditch citizen
+npc	15815	myreque_pt3_female_citizen1_post_myq6	quests/quest_darknessofhallowvale	darknessofhallowvale.npc	medium	stem myreque_pt3; Meiyerditch citizen
+npc	15805	myreque_pt3_female_citizen1_vis	quests/quest_darknessofhallowvale	darknessofhallowvale.npc	medium	stem myreque_pt3; Meiyerditch citizen
+npc	15816	myreque_pt3_female_citizen2_post_myq6	quests/quest_darknessofhallowvale	darknessofhallowvale.npc	medium	stem myreque_pt3; Meiyerditch citizen
+npc	15806	myreque_pt3_female_citizen2_vis	quests/quest_darknessofhallowvale	darknessofhallowvale.npc	medium	stem myreque_pt3; Meiyerditch citizen
+npc	15817	myreque_pt3_female_citizen3_post_myq6	quests/quest_darknessofhallowvale	darknessofhallowvale.npc	medium	stem myreque_pt3; Meiyerditch citizen
+npc	15807	myreque_pt3_female_citizen3_vis	quests/quest_darknessofhallowvale	darknessofhallowvale.npc	medium	stem myreque_pt3; Meiyerditch citizen
+npc	15818	myreque_pt3_female_citizen4_post_myq6	quests/quest_darknessofhallowvale	darknessofhallowvale.npc	medium	stem myreque_pt3; Meiyerditch citizen
+npc	15808	myreque_pt3_female_citizen4_vis	quests/quest_darknessofhallowvale	darknessofhallowvale.npc	medium	stem myreque_pt3; Meiyerditch citizen
+npc	15819	myreque_pt3_female_citizen5_post_myq6	quests/quest_darknessofhallowvale	darknessofhallowvale.npc	medium	stem myreque_pt3; Meiyerditch citizen
+npc	15809	myreque_pt3_female_citizen5_vis	quests/quest_darknessofhallowvale	darknessofhallowvale.npc	medium	stem myreque_pt3; Meiyerditch citizen
+npc	15820	myreque_pt3_female_citizen6_post_myq6	quests/quest_darknessofhallowvale	darknessofhallowvale.npc	medium	stem myreque_pt3; Meiyerditch citizen
+npc	15810	myreque_pt3_female_citizen6_vis	quests/quest_darknessofhallowvale	darknessofhallowvale.npc	medium	stem myreque_pt3; Meiyerditch citizen
+npc	15821	myreque_pt3_female_citizen7_post_myq6	quests/quest_darknessofhallowvale	darknessofhallowvale.npc	medium	stem myreque_pt3; Meiyerditch citizen
+npc	15811	myreque_pt3_female_citizen7_vis	quests/quest_darknessofhallowvale	darknessofhallowvale.npc	medium	stem myreque_pt3; Meiyerditch citizen
+npc	15822	myreque_pt3_female_citizen8_post_myq6	quests/quest_darknessofhallowvale	darknessofhallowvale.npc	medium	stem myreque_pt3; Meiyerditch citizen
+npc	15812	myreque_pt3_female_citizen8_vis	quests/quest_darknessofhallowvale	darknessofhallowvale.npc	medium	stem myreque_pt3; Meiyerditch citizen
+npc	15823	myreque_pt3_female_citizen9_post_myq6	quests/quest_darknessofhallowvale	darknessofhallowvale.npc	medium	stem myreque_pt3; Meiyerditch citizen
+npc	15813	myreque_pt3_female_citizen9_vis	quests/quest_darknessofhallowvale	darknessofhallowvale.npc	medium	stem myreque_pt3; Meiyerditch citizen
+npc	15825	myreque_pt3_female_huddled1_vis	quests/quest_darknessofhallowvale	darknessofhallowvale.npc	medium	stem myreque_pt3; Meiyerditch citizen
+npc	15826	myreque_pt3_female_huddled2_vis	quests/quest_darknessofhallowvale	darknessofhallowvale.npc	medium	stem myreque_pt3; Meiyerditch citizen
+npc	15788	myreque_pt3_male_citizen1_post_myq6	quests/quest_darknessofhallowvale	darknessofhallowvale.npc	medium	stem myreque_pt3; Meiyerditch citizen
+npc	15780	myreque_pt3_male_citizen1_vis	quests/quest_darknessofhallowvale	darknessofhallowvale.npc	medium	stem myreque_pt3; Meiyerditch citizen
+npc	15789	myreque_pt3_male_citizen2_post_myq6	quests/quest_darknessofhallowvale	darknessofhallowvale.npc	medium	stem myreque_pt3; Meiyerditch citizen
+npc	15781	myreque_pt3_male_citizen2_vis	quests/quest_darknessofhallowvale	darknessofhallowvale.npc	medium	stem myreque_pt3; Meiyerditch citizen
+npc	15790	myreque_pt3_male_citizen3_post_myq6	quests/quest_darknessofhallowvale	darknessofhallowvale.npc	medium	stem myreque_pt3; Meiyerditch citizen
+npc	15782	myreque_pt3_male_citizen3_vis	quests/quest_darknessofhallowvale	darknessofhallowvale.npc	medium	stem myreque_pt3; Meiyerditch citizen
+npc	15791	myreque_pt3_male_citizen4_post_myq6	quests/quest_darknessofhallowvale	darknessofhallowvale.npc	medium	stem myreque_pt3; Meiyerditch citizen
+npc	15783	myreque_pt3_male_citizen4_vis	quests/quest_darknessofhallowvale	darknessofhallowvale.npc	medium	stem myreque_pt3; Meiyerditch citizen
+npc	15792	myreque_pt3_male_citizen5_post_myq6	quests/quest_darknessofhallowvale	darknessofhallowvale.npc	medium	stem myreque_pt3; Meiyerditch citizen
+npc	15784	myreque_pt3_male_citizen5_vis	quests/quest_darknessofhallowvale	darknessofhallowvale.npc	medium	stem myreque_pt3; Meiyerditch citizen
+npc	15793	myreque_pt3_male_citizen6_post_myq6	quests/quest_darknessofhallowvale	darknessofhallowvale.npc	medium	stem myreque_pt3; Meiyerditch citizen
+npc	15785	myreque_pt3_male_citizen6_vis	quests/quest_darknessofhallowvale	darknessofhallowvale.npc	medium	stem myreque_pt3; Meiyerditch citizen
+npc	15794	myreque_pt3_male_citizen7_post_myq6	quests/quest_darknessofhallowvale	darknessofhallowvale.npc	medium	stem myreque_pt3; Meiyerditch citizen
+npc	15786	myreque_pt3_male_citizen7_vis	quests/quest_darknessofhallowvale	darknessofhallowvale.npc	medium	stem myreque_pt3; Meiyerditch citizen
+npc	15795	myreque_pt3_male_citizen8_post_myq6	quests/quest_darknessofhallowvale	darknessofhallowvale.npc	medium	stem myreque_pt3; Meiyerditch citizen
+npc	15787	myreque_pt3_male_citizen8_vis	quests/quest_darknessofhallowvale	darknessofhallowvale.npc	medium	stem myreque_pt3; Meiyerditch citizen
+npc	15798	myreque_pt3_male_huddled1_vis	quests/quest_darknessofhallowvale	darknessofhallowvale.npc	medium	stem myreque_pt3; Meiyerditch citizen
+npc	15799	myreque_pt3_male_huddled2_vis	quests/quest_darknessofhallowvale	darknessofhallowvale.npc	medium	stem myreque_pt3; Meiyerditch citizen
+npc	15800	myreque_pt3_male_huddled3_vis	quests/quest_darknessofhallowvale	darknessofhallowvale.npc	medium	stem myreque_pt3; Meiyerditch citizen
+npc	15796	myreque_pt3_male_looking_out1_vis	quests/quest_darknessofhallowvale	darknessofhallowvale.npc	medium	stem myreque_pt3; Meiyerditch citizen
+npc	15797	myreque_pt3_male_looking_out2_vis	quests/quest_darknessofhallowvale	darknessofhallowvale.npc	medium	stem myreque_pt3; Meiyerditch citizen
+npc	15827	myreque_pt3_miner1_vis	quests/quest_darknessofhallowvale	darknessofhallowvale.npc	medium	stem myreque_pt3; Meiyerditch miner
+npc	15828	myreque_pt3_miner2_vis	quests/quest_darknessofhallowvale	darknessofhallowvale.npc	medium	stem myreque_pt3; Meiyerditch miner
+npc	15829	myreque_pt3_miner3_vis	quests/quest_darknessofhallowvale	darknessofhallowvale.npc	medium	stem myreque_pt3; Meiyerditch miner
+npc	15830	myreque_pt3_miner4_vis	quests/quest_darknessofhallowvale	darknessofhallowvale.npc	medium	stem myreque_pt3; Meiyerditch miner
+npc	15831	myreque_pt3_miner5_vis	quests/quest_darknessofhallowvale	darknessofhallowvale.npc	medium	stem myreque_pt3; Meiyerditch miner
+npc	15832	myreque_pt3_miner6_vis	quests/quest_darknessofhallowvale	darknessofhallowvale.npc	medium	stem myreque_pt3; Meiyerditch miner
+npc	3775	myreque_pt3_safalaan	quests/quest_darknessofhallowvale	darknessofhallowvale.npc	medium	stem myreque_pt3; hallowvale script
+npc	8037	myths_guild_cape_seller	shop/myths_guild	myths_guild.npc	medium	stem myths_guild; shopkeeper Jack
+npc	7951	myths_guild_dungeon_guard	areas/area_feldip_underground	feldip_underground.npc	medium	placed area_feldip_underground
 npc	13911	nasty_nick	stay	-	low	no placement, refs or stem home
-npc	5864	ned_1op	quests/quest_dragon	configs/quest_dragon.npc	high	dragon scripts; used_by dragonslayer_ned
+npc	5864	ned_1op	quests/quest_dragon	quest_dragon.npc	high	dragon scripts; used_by dragonslayer_ned
 npc	11287	nex_messenger	stay	-	low	no area folder; no refs
 npc	11288	nex_story_npc_1op	stay	-	low	no area folder; no refs
-npc	9473	nightmare_challenge_sister	bosses/boss_nightmare	configs/nightmare.npc	high	stem nightmare; placed morytania underground
-npc	9471	nightmare_challenge_sister_1op	bosses/boss_nightmare	configs/nightmare.npc	high	stem nightmare; used_by sister
-npc	9472	nightmare_challenge_sister_2op	bosses/boss_nightmare	configs/nightmare.npc	high	stem nightmare; used_by sister
-npc	1030	nightmare_sleepwalker_pre2	bosses/boss_nightmare	configs/nightmare.npc	medium	stem nightmare
-npc	1031	nightmare_sleepwalker_pre3	bosses/boss_nightmare	configs/nightmare.npc	medium	stem nightmare
-npc	1032	nightmare_sleepwalker_pre4	bosses/boss_nightmare	configs/nightmare.npc	medium	stem nightmare
-npc	9801	nightmare_sleepwalker_pre3_canifis	bosses/boss_nightmare	configs/nightmare.npc	medium	stem nightmare; placed canifis
-npc	9802	nightmare_sleepwalker_pre4_canifis	bosses/boss_nightmare	configs/nightmare.npc	medium	stem nightmare; placed canifis
+npc	9473	nightmare_challenge_sister	bosses/boss_nightmare	nightmare.npc	high	stem nightmare; placed morytania underground
+npc	9471	nightmare_challenge_sister_1op	bosses/boss_nightmare	nightmare.npc	high	stem nightmare; used_by sister
+npc	9472	nightmare_challenge_sister_2op	bosses/boss_nightmare	nightmare.npc	high	stem nightmare; used_by sister
+npc	1030	nightmare_sleepwalker_pre2	bosses/boss_nightmare	nightmare.npc	medium	stem nightmare
+npc	1031	nightmare_sleepwalker_pre3	bosses/boss_nightmare	nightmare.npc	medium	stem nightmare
+npc	1032	nightmare_sleepwalker_pre4	bosses/boss_nightmare	nightmare.npc	medium	stem nightmare
+npc	9801	nightmare_sleepwalker_pre3_canifis	bosses/boss_nightmare	nightmare.npc	medium	stem nightmare; placed canifis
+npc	9802	nightmare_sleepwalker_pre4_canifis	bosses/boss_nightmare	nightmare.npc	medium	stem nightmare; placed canifis
 npc	14879	npc_bones	stay	-	low	no placement or refs
 npc	14880	npc_brain	stay	-	low	no placement or refs
-npc	12103	oasis_knight_morgiana	areas/area_desert	configs/desert.npc	medium	stem oasis; family placed desert
-npc	12104	oasis_mage_cassim	areas/area_desert	configs/desert.npc	medium	stem oasis; family placed desert
-npc	12102	oasis_tea_ali	areas/area_desert	configs/desert.npc	high	stem oasis; placed area_desert
-npc	16631	ocellus_pet	areas/area_guthixian_archive	configs/tfa_ocellus.npc	medium	stem ocellus; Archive boss pet
-npc	16632	ocellus_pet_variant_1	areas/area_guthixian_archive	configs/tfa_ocellus.npc	medium	stem ocellus; Archive boss pet
-npc	16983	olaf_volf_2op	quests/quest_olafsquest	configs/olafsquest.npc	medium	stem olaf; Volf Olafson
+npc	12103	oasis_knight_morgiana	areas/area_desert	desert.npc	medium	stem oasis; family placed desert
+npc	12104	oasis_mage_cassim	areas/area_desert	desert.npc	medium	stem oasis; family placed desert
+npc	12102	oasis_tea_ali	areas/area_desert	desert.npc	high	stem oasis; placed area_desert
+npc	16631	ocellus_pet	areas/area_guthixian_archive	tfa_ocellus.npc	medium	stem ocellus; Archive boss pet
+npc	16632	ocellus_pet_variant_1	areas/area_guthixian_archive	tfa_ocellus.npc	medium	stem ocellus; Archive boss pet
+npc	16983	olaf_volf_2op	quests/quest_olafsquest	olafsquest.npc	medium	stem olaf; Volf Olafson
 npc	12121	osb10_post_architect_1op	stay	-	low	stem osb10 unidentified; no placement
 npc	12122	osb10_post_architect_3op	stay	-	low	stem osb10 unidentified; no placement
-npc	14870	pandemonium_preston	quests/quest_pandemonium	configs/pandemonium.npc	medium	stem pandemonium
+npc	14870	pandemonium_preston	quests/quest_pandemonium	pandemonium.npc	medium	stem pandemonium
 npc	1171	paranoid_check_monk	stay	-	low	no placement or refs
 npc	5870	patchy_the_pirate	stay	-	low	placed square unknown; no refs
-npc	5513	pest_voidknight_elite	minigames/minigame_pestcontrol	configs/pestcontrol.npc	high	stem pest; Void Knight
-npc	382	pillory_tramp_thrower_seers	macro_pillory	configs/macro_pillory.npc	high	stem pillory; random event
-npc	383	pillory_tramp_thrower_yanille	macro_pillory	configs/macro_pillory.npc	high	stem pillory; random event
-npc	6972	piscarilius_captain_khaled_task	areas/area_piscarilius	configs/piscarilius.npc	medium	stem piscarilius
-npc	6968	piscarilius_dockworker_deliver	areas/area_piscarilius	configs/piscarilius.npc	high	stem piscarilius; placed area_piscarilius
-npc	6975	piscarilius_patrolman_n_1	areas/area_piscarilius	configs/piscarilius.npc	medium	stem piscarilius
-npc	6976	piscarilius_patrolman_n_2	areas/area_piscarilius	configs/piscarilius.npc	medium	stem piscarilius
-npc	6977	piscarilius_patrolman_n_3	areas/area_piscarilius	configs/piscarilius.npc	medium	stem piscarilius
-npc	6973	piscarilius_patrolman_nw_1	areas/area_piscarilius	configs/piscarilius.npc	medium	stem piscarilius
-npc	6974	piscarilius_patrolman_nw_2	areas/area_piscarilius	configs/piscarilius.npc	medium	stem piscarilius
-npc	6978	piscarilius_patrolman_s_1	areas/area_piscarilius	configs/piscarilius.npc	medium	stem piscarilius
-npc	6979	piscarilius_patrolman_sw_1	areas/area_piscarilius	configs/piscarilius.npc	medium	stem piscarilius
-npc	7910	piscquest_councillor_jailed	areas/area_piscarilius	configs/piscarilius.npc	medium	stem piscquest; Piscarilius councillor
+npc	5513	pest_voidknight_elite	minigames/minigame_pestcontrol	pestcontrol.npc	high	stem pest; Void Knight
+npc	382	pillory_tramp_thrower_seers	macro_pillory	macro_pillory.npc	high	stem pillory; random event
+npc	383	pillory_tramp_thrower_yanille	macro_pillory	macro_pillory.npc	high	stem pillory; random event
+npc	6972	piscarilius_captain_khaled_task	areas/area_piscarilius	piscarilius.npc	medium	stem piscarilius
+npc	6968	piscarilius_dockworker_deliver	areas/area_piscarilius	piscarilius.npc	high	stem piscarilius; placed area_piscarilius
+npc	6975	piscarilius_patrolman_n_1	areas/area_piscarilius	piscarilius.npc	medium	stem piscarilius
+npc	6976	piscarilius_patrolman_n_2	areas/area_piscarilius	piscarilius.npc	medium	stem piscarilius
+npc	6977	piscarilius_patrolman_n_3	areas/area_piscarilius	piscarilius.npc	medium	stem piscarilius
+npc	6973	piscarilius_patrolman_nw_1	areas/area_piscarilius	piscarilius.npc	medium	stem piscarilius
+npc	6974	piscarilius_patrolman_nw_2	areas/area_piscarilius	piscarilius.npc	medium	stem piscarilius
+npc	6978	piscarilius_patrolman_s_1	areas/area_piscarilius	piscarilius.npc	medium	stem piscarilius
+npc	6979	piscarilius_patrolman_sw_1	areas/area_piscarilius	piscarilius.npc	medium	stem piscarilius
+npc	7910	piscquest_councillor_jailed	areas/area_piscarilius	piscarilius.npc	medium	stem piscquest; Piscarilius councillor
 npc	15735	player_axe_clickbox_vis	stay	-	low	clickbox helper; no placement
 npc	6946	pmod_town_crier_kingstown	stay	-	medium	pmod town crier family spans areas
 npc	10887	pmod_town_crier_kingstown_vis	stay	-	medium	pmod town crier family spans areas
 npc	280	pmod_town_crier_seers	stay	-	medium	pmod town crier family spans areas
 npc	6823	pmod_town_crier_zeah	stay	-	medium	pmod town crier family spans areas
-npc	13367	pmoon_attala_gates	quests/quest_perilousmoons	configs/perilousmoons.npc	high	stem pmoon; dbrow quest_perilousmoons
-npc	13485	pmoon_blood_boss_invis	quests/quest_perilousmoons	configs/perilousmoons.npc	high	stem pmoon; Blood Moon boss
-npc	13486	pmoon_blue_boss_invis	quests/quest_perilousmoons	configs/perilousmoons.npc	high	stem pmoon; Blue Moon boss
-npc	12872	pmoon_builder1_chathead_spoof	quests/quest_perilousmoons	configs/perilousmoons.npc	medium	stem pmoon
-npc	12873	pmoon_builder2_chathead_spoof	quests/quest_perilousmoons	configs/perilousmoons.npc	medium	stem pmoon
-npc	13487	pmoon_eclipse_boss_invis	quests/quest_perilousmoons	configs/perilousmoons.npc	high	stem pmoon; Eclipse Moon boss
-npc	12870	pmoon_eyatlalli_vis_postquest	quests/quest_perilousmoons	configs/perilousmoons.npc	high	stem pmoon; used_by eyatlalli postquest
-npc	12862	pmoon_jessica	quests/quest_perilousmoons	configs/perilousmoons.npc	medium	stem pmoon
-npc	12881	pmoon_quest_guard_vis	quests/quest_perilousmoons	configs/perilousmoons.npc	high	stem pmoon; used_by pmoon_quest_guard
-npc	12859	pmoon_zuma_cutscene	quests/quest_perilousmoons	configs/perilousmoons.npc	medium	stem pmoon
-npc	13363	pmoon_zuma_gates	quests/quest_perilousmoons	configs/perilousmoons.npc	high	stem pmoon; dbrow quest_perilousmoons
-npc	12477	pog_fluffie_evil_1	quests/quest_pathofglouphrie	configs/pathofglouphrie.npc	high	stem pog; used_by pog_watcher
-npc	12487	pog_golrie_crate_1x1	quests/quest_pathofglouphrie	configs/pathofglouphrie.npc	medium	stem pog; Golrie monolith
-npc	12489	pog_golrie_crate_1x1_noop	quests/quest_pathofglouphrie	configs/pathofglouphrie.npc	medium	stem pog; Golrie monolith
-npc	12486	pog_golrie_crate_2x2	quests/quest_pathofglouphrie	configs/pathofglouphrie.npc	medium	stem pog; Golrie monolith
-npc	12488	pog_golrie_crate_2x2_noop	quests/quest_pathofglouphrie	configs/pathofglouphrie.npc	medium	stem pog; Golrie monolith
-npc	16771	poh_bork_pet	skill_construction	configs/poh_pets.npc	medium	stem poh; house pet category
-npc	16543	poh_chihuahua_tan	skill_construction	configs/poh_pets.npc	medium	stem poh; house pet category
-npc	16545	poh_chihuahua_toasted	skill_construction	configs/poh_pets.npc	medium	stem poh; house pet category
-npc	16544	poh_chihuahua_white	skill_construction	configs/poh_pets.npc	medium	stem poh; house pet category
-npc	16548	poh_collie_bw	skill_construction	configs/poh_pets.npc	medium	stem poh; house pet category
-npc	16546	poh_collie_choco	skill_construction	configs/poh_pets.npc	medium	stem poh; house pet category
-npc	16547	poh_collie_merle	skill_construction	configs/poh_pets.npc	medium	stem poh; house pet category
-npc	16549	poh_corgi_tan	skill_construction	configs/poh_pets.npc	medium	stem poh; house pet category
-npc	16551	poh_corgi_toasted	skill_construction	configs/poh_pets.npc	medium	stem poh; house pet category
-obj	9747	skillcape_attack	skill_combat	configs/skillcapes.obj	medium	Attack skillcape; skill_combat scripts
-npc	16550	poh_corgi_yellow	skill_construction	configs/poh_pets.npc	medium	stem poh; house pet category
-npc	16768	poh_dagonhai_pet	skill_construction	configs/poh_pets.npc	medium	stem poh; house pet category
-npc	16769	poh_ezekiel_pet	skill_construction	configs/poh_pets.npc	medium	stem poh; house pet category
-npc	3102	poh_garden_supplier	areas/area_falador	configs/falador.npc	medium	placed area_falador; falador script
-npc	16333	poh_goat_pit_pet	skill_construction	configs/poh_pets.npc	medium	stem poh; house pet category
-npc	16554	poh_greyhound_cream	skill_construction	configs/poh_pets.npc	medium	stem poh; house pet category
-npc	16553	poh_greyhound_grey	skill_construction	configs/poh_pets.npc	medium	stem poh; house pet category
-npc	16552	poh_greyhound_tan	skill_construction	configs/poh_pets.npc	medium	stem poh; house pet category
-npc	16766	poh_guardian_pet	skill_construction	configs/poh_pets.npc	medium	stem poh; house pet category
-npc	16555	poh_husky_bw	skill_construction	configs/poh_pets.npc	medium	stem poh; house pet category
-npc	16557	poh_husky_choco	skill_construction	configs/poh_pets.npc	medium	stem poh; house pet category
-npc	16556	poh_husky_grey	skill_construction	configs/poh_pets.npc	medium	stem poh; house pet category
-npc	16767	poh_jelly_pet	skill_construction	configs/poh_pets.npc	medium	stem poh; house pet category
-npc	16542	poh_labrador_black	skill_construction	configs/poh_pets.npc	medium	stem poh; house pet category
-npc	16541	poh_labrador_brown	skill_construction	configs/poh_pets.npc	medium	stem poh; house pet category
-npc	16540	poh_labrador_yellow	skill_construction	configs/poh_pets.npc	medium	stem poh; house pet category
-loc	39753	herb_tarromin_1	skill_farming	configs/farming_herbs.loc	high	farming herb patch; name family
-npc	16334	poh_mad_angel_pet	skill_construction	configs/poh_pets.npc	medium	stem poh; house pet category
-npc	16770	poh_moia_pet	skill_construction	configs/poh_pets.npc	medium	stem poh; house pet category
-npc	14160	poh_mounted_crawlinghand_gilded	skill_construction	configs/poh_mounted.npc	medium	stem poh_mounted; trophy head
-npc	14159	poh_mounted_crawlinghand_mahogany	skill_construction	configs/poh_mounted.npc	medium	stem poh_mounted; trophy head
-npc	14158	poh_mounted_crawlinghand_teak	skill_construction	configs/poh_mounted.npc	medium	stem poh_mounted; trophy head
-npc	125	poh_mounted_kbd_left	skill_construction	configs/poh_mounted.npc	medium	stem poh_mounted; trophy head
-npc	127	poh_mounted_kbd_right	skill_construction	configs/poh_mounted.npc	medium	stem poh_mounted; trophy head
-npc	126	poh_mounted_kbd_middle	skill_construction	configs/poh_mounted.npc	medium	stem poh_mounted; trophy head
-npc	14173	poh_mounted_kurask_gilded	skill_construction	configs/poh_mounted.npc	medium	stem poh_mounted; trophy head
-npc	14172	poh_mounted_kurask_mahogany	skill_construction	configs/poh_mounted.npc	medium	stem poh_mounted; trophy head
-npc	8026	poh_mounted_vorkath	skill_construction	configs/poh_mounted.npc	medium	stem poh_mounted; trophy head
-npc	16763	poh_ocellus_pet	skill_construction	configs/poh_pets.npc	medium	stem poh; house pet category
-npc	16764	poh_ocellus_pet_variant_1	skill_construction	configs/poh_pets.npc	medium	stem poh; house pet category
-npc	16560	poh_pug_black	skill_construction	configs/poh_pets.npc	medium	stem poh; house pet category
-npc	16559	poh_pug_brown	skill_construction	configs/poh_pets.npc	medium	stem poh; house pet category
-npc	16558	poh_pug_fawn	skill_construction	configs/poh_pets.npc	medium	stem poh; house pet category
-loc	18236	slug2_baitshop_ladder	quests/quest_theslugmenace	configs/theslugmenace.loc	medium	stem slug2; Slug Menace quest
-npc	16563	poh_samoyed_black	skill_construction	configs/poh_pets.npc	medium	stem poh; house pet category
-npc	16561	poh_samoyed_white	skill_construction	configs/poh_pets.npc	medium	stem poh; house pet category
-npc	16562	poh_samoyed_yellow	skill_construction	configs/poh_pets.npc	medium	stem poh; house pet category
-npc	7329	poh_servant_cook_woman_cutscene	skill_construction	configs/poh_servant.npc	high	stem poh_servant; servant file exists
-npc	16564	poh_shepard_choco	skill_construction	configs/poh_pets.npc	medium	stem poh; house pet category
-npc	16565	poh_shepard_merle	skill_construction	configs/poh_pets.npc	medium	stem poh; house pet category
-npc	16566	poh_shepard_toasted	skill_construction	configs/poh_pets.npc	medium	stem poh; house pet category
-npc	16567	poh_shiba_tan	skill_construction	configs/poh_pets.npc	medium	stem poh; house pet category
-npc	16569	poh_shiba_toasted	skill_construction	configs/poh_pets.npc	medium	stem poh; house pet category
-npc	16568	poh_shiba_white	skill_construction	configs/poh_pets.npc	medium	stem poh; house pet category
-npc	16572	poh_spaniel_black	skill_construction	configs/poh_pets.npc	medium	stem poh; house pet category
-npc	16570	poh_spaniel_red	skill_construction	configs/poh_pets.npc	medium	stem poh; house pet category
-npc	16571	poh_spaniel_white	skill_construction	configs/poh_pets.npc	medium	stem poh; house pet category
-npc	16765	poh_xarth_pet	skill_construction	configs/poh_pets.npc	medium	stem poh; house pet category
-npc	16573	poh_yorkie_brown	skill_construction	configs/poh_pets.npc	medium	stem poh; house pet category
-npc	16574	poh_yorkie_white	skill_construction	configs/poh_pets.npc	medium	stem poh; house pet category
-npc	7527	raids_vanguard_melee	minigames/minigame_cox	configs/cox.npc	high	real data; cox script
-npc	16575	poh_yorkie_yellow	skill_construction	configs/poh_pets.npc	medium	stem poh; house pet category
-npc	10439	porcine_sheepdog_anon	quests/quest_porcineofinterest	configs/porcineofinterest.npc	high	stem porcine; used_by sheepdog multi
-npc	10438	porcine_sheepdog_rosie	quests/quest_porcineofinterest	configs/porcineofinterest.npc	high	stem porcine; used_by sheepdog multi
-npc	14903	port_roberts_campbell	areas/area_port_roberts	configs/port_roberts.npc	medium	stem port_roberts
-npc	14901	port_roberts_gerardus	areas/area_port_roberts	configs/port_roberts.npc	medium	stem port_roberts
-npc	14902	port_roberts_madison	areas/area_port_roberts	configs/port_roberts.npc	medium	stem port_roberts
-npc	14904	port_roberts_masked_man	areas/area_port_roberts	configs/port_roberts.npc	high	stem port_roberts; placed 29_51
-npc	14891	port_roberts_netmaster_kellan	areas/area_port_roberts	configs/port_roberts.npc	high	stem port_roberts; placed 29_51
-npc	14892	port_roberts_sailor_m1	areas/area_port_roberts	configs/port_roberts.npc	medium	stem port_roberts
-npc	14893	port_roberts_sailor_m2	areas/area_port_roberts	configs/port_roberts.npc	high	stem port_roberts; placed 29_51
-npc	14894	port_roberts_sailor_f1	areas/area_port_roberts	configs/port_roberts.npc	high	stem port_roberts; placed 29_51
-npc	14895	port_roberts_sailor_f2	areas/area_port_roberts	configs/port_roberts.npc	high	stem port_roberts; placed 29_51
-npc	14896	port_roberts_worker_m1	areas/area_port_roberts	configs/port_roberts.npc	high	stem port_roberts; placed 29_51
-npc	14897	port_roberts_worker_m2	areas/area_port_roberts	configs/port_roberts.npc	high	stem port_roberts; placed 29_51
-npc	14898	port_roberts_worker_f1	areas/area_port_roberts	configs/port_roberts.npc	medium	stem port_roberts
-npc	14899	port_roberts_worker_f2	areas/area_port_roberts	configs/port_roberts.npc	high	stem port_roberts; placed 29_51
-loc	24369	canafis_door_ground	doors	configs/doors.loc	high	placed two areas; doors script
-npc	15477	port_task_master_aldarin	sailing	configs/port_tasks.npc	medium	stem port_task_master; sailing port tasks
-npc	15465	port_task_master_brimhaven	sailing	configs/port_tasks.npc	medium	stem port_task_master; sailing port tasks
-npc	15474	port_task_master_cairn_isle	sailing	configs/port_tasks.npc	medium	stem port_task_master; sailing port tasks
-npc	15462	port_task_master_catherby	sailing	configs/port_tasks.npc	medium	stem port_task_master; sailing port tasks
-npc	15470	port_task_master_civitas_illa_fortis	sailing	configs/port_tasks.npc	medium	stem port_task_master; sailing port tasks
-npc	15467	port_task_master_corsair_cove	sailing	configs/port_tasks.npc	medium	stem port_task_master; sailing port tasks
-npc	15484	port_task_master_deepfin_point	sailing	configs/port_tasks.npc	medium	stem port_task_master; sailing port tasks
-npc	15463	port_task_master_entrana	sailing	configs/port_tasks.npc	medium	stem port_task_master; sailing port tasks
-npc	15482	port_task_master_etceteria	sailing	configs/port_tasks.npc	medium	stem port_task_master; sailing port tasks
-npc	15473	port_task_master_hosidius	sailing	configs/port_tasks.npc	medium	stem port_task_master; sailing port tasks
-npc	15485	port_task_master_jatizso	sailing	configs/port_tasks.npc	medium	stem port_task_master; sailing port tasks
-npc	15472	port_task_master_lands_end	sailing	configs/port_tasks.npc	medium	stem port_task_master; sailing port tasks
-npc	15489	port_task_master_lunar_isle	sailing	configs/port_tasks.npc	medium	stem port_task_master; sailing port tasks
-npc	15481	port_task_master_mos_leharmless	sailing	configs/port_tasks.npc	medium	stem port_task_master; sailing port tasks
-npc	15460	port_task_master_musa_point	sailing	configs/port_tasks.npc	medium	stem port_task_master; sailing port tasks
-npc	15486	port_task_master_neitiznot	sailing	configs/port_tasks.npc	medium	stem port_task_master; sailing port tasks
-obj	801	iron_thrownaxe	skill_combat	configs/ranged/thrownaxes.obj	high	LostCity thrownaxes.obj; ranged ammo dbrow
-npc	15488	port_task_master_piscatoris	sailing	configs/port_tasks.npc	medium	stem port_task_master; sailing port tasks
-npc	15466	port_task_master_port_khazard	sailing	configs/port_tasks.npc	medium	stem port_task_master; sailing port tasks
-npc	15469	port_task_master_port_piscarillius	sailing	configs/port_tasks.npc	medium	stem port_task_master; sailing port tasks
+npc	13367	pmoon_attala_gates	quests/quest_perilousmoons	perilousmoons.npc	high	stem pmoon; dbrow quest_perilousmoons
+npc	13485	pmoon_blood_boss_invis	quests/quest_perilousmoons	perilousmoons.npc	high	stem pmoon; Blood Moon boss
+npc	13486	pmoon_blue_boss_invis	quests/quest_perilousmoons	perilousmoons.npc	high	stem pmoon; Blue Moon boss
+npc	12872	pmoon_builder1_chathead_spoof	quests/quest_perilousmoons	perilousmoons.npc	medium	stem pmoon
+npc	12873	pmoon_builder2_chathead_spoof	quests/quest_perilousmoons	perilousmoons.npc	medium	stem pmoon
+npc	13487	pmoon_eclipse_boss_invis	quests/quest_perilousmoons	perilousmoons.npc	high	stem pmoon; Eclipse Moon boss
+npc	12870	pmoon_eyatlalli_vis_postquest	quests/quest_perilousmoons	perilousmoons.npc	high	stem pmoon; used_by eyatlalli postquest
+npc	12862	pmoon_jessica	quests/quest_perilousmoons	perilousmoons.npc	medium	stem pmoon
+npc	12881	pmoon_quest_guard_vis	quests/quest_perilousmoons	perilousmoons.npc	high	stem pmoon; used_by pmoon_quest_guard
+npc	12859	pmoon_zuma_cutscene	quests/quest_perilousmoons	perilousmoons.npc	medium	stem pmoon
+npc	13363	pmoon_zuma_gates	quests/quest_perilousmoons	perilousmoons.npc	high	stem pmoon; dbrow quest_perilousmoons
+npc	12477	pog_fluffie_evil_1	quests/quest_pathofglouphrie	pathofglouphrie.npc	high	stem pog; used_by pog_watcher
+npc	12487	pog_golrie_crate_1x1	quests/quest_pathofglouphrie	pathofglouphrie.npc	medium	stem pog; Golrie monolith
+npc	12489	pog_golrie_crate_1x1_noop	quests/quest_pathofglouphrie	pathofglouphrie.npc	medium	stem pog; Golrie monolith
+npc	12486	pog_golrie_crate_2x2	quests/quest_pathofglouphrie	pathofglouphrie.npc	medium	stem pog; Golrie monolith
+npc	12488	pog_golrie_crate_2x2_noop	quests/quest_pathofglouphrie	pathofglouphrie.npc	medium	stem pog; Golrie monolith
+npc	16771	poh_bork_pet	skill_construction	poh_pets.npc	medium	stem poh; house pet category
+npc	16543	poh_chihuahua_tan	skill_construction	poh_pets.npc	medium	stem poh; house pet category
+npc	16545	poh_chihuahua_toasted	skill_construction	poh_pets.npc	medium	stem poh; house pet category
+npc	16544	poh_chihuahua_white	skill_construction	poh_pets.npc	medium	stem poh; house pet category
+npc	16548	poh_collie_bw	skill_construction	poh_pets.npc	medium	stem poh; house pet category
+npc	16546	poh_collie_choco	skill_construction	poh_pets.npc	medium	stem poh; house pet category
+npc	16547	poh_collie_merle	skill_construction	poh_pets.npc	medium	stem poh; house pet category
+npc	16549	poh_corgi_tan	skill_construction	poh_pets.npc	medium	stem poh; house pet category
+npc	16551	poh_corgi_toasted	skill_construction	poh_pets.npc	medium	stem poh; house pet category
+obj	9747	skillcape_attack	skill_combat	skillcapes.obj	medium	Attack skillcape; skill_combat scripts
+npc	16550	poh_corgi_yellow	skill_construction	poh_pets.npc	medium	stem poh; house pet category
+npc	16768	poh_dagonhai_pet	skill_construction	poh_pets.npc	medium	stem poh; house pet category
+npc	16769	poh_ezekiel_pet	skill_construction	poh_pets.npc	medium	stem poh; house pet category
+npc	3102	poh_garden_supplier	areas/area_falador	falador.npc	medium	placed area_falador; falador script
+npc	16333	poh_goat_pit_pet	skill_construction	poh_pets.npc	medium	stem poh; house pet category
+npc	16554	poh_greyhound_cream	skill_construction	poh_pets.npc	medium	stem poh; house pet category
+npc	16553	poh_greyhound_grey	skill_construction	poh_pets.npc	medium	stem poh; house pet category
+npc	16552	poh_greyhound_tan	skill_construction	poh_pets.npc	medium	stem poh; house pet category
+npc	16766	poh_guardian_pet	skill_construction	poh_pets.npc	medium	stem poh; house pet category
+npc	16555	poh_husky_bw	skill_construction	poh_pets.npc	medium	stem poh; house pet category
+npc	16557	poh_husky_choco	skill_construction	poh_pets.npc	medium	stem poh; house pet category
+npc	16556	poh_husky_grey	skill_construction	poh_pets.npc	medium	stem poh; house pet category
+npc	16767	poh_jelly_pet	skill_construction	poh_pets.npc	medium	stem poh; house pet category
+npc	16542	poh_labrador_black	skill_construction	poh_pets.npc	medium	stem poh; house pet category
+npc	16541	poh_labrador_brown	skill_construction	poh_pets.npc	medium	stem poh; house pet category
+npc	16540	poh_labrador_yellow	skill_construction	poh_pets.npc	medium	stem poh; house pet category
+loc	39753	herb_tarromin_1	skill_farming	farming_herbs.loc	high	farming herb patch; name family
+npc	16334	poh_mad_angel_pet	skill_construction	poh_pets.npc	medium	stem poh; house pet category
+npc	16770	poh_moia_pet	skill_construction	poh_pets.npc	medium	stem poh; house pet category
+npc	14160	poh_mounted_crawlinghand_gilded	skill_construction	poh_mounted.npc	medium	stem poh_mounted; trophy head
+npc	14159	poh_mounted_crawlinghand_mahogany	skill_construction	poh_mounted.npc	medium	stem poh_mounted; trophy head
+npc	14158	poh_mounted_crawlinghand_teak	skill_construction	poh_mounted.npc	medium	stem poh_mounted; trophy head
+npc	125	poh_mounted_kbd_left	skill_construction	poh_mounted.npc	medium	stem poh_mounted; trophy head
+npc	127	poh_mounted_kbd_right	skill_construction	poh_mounted.npc	medium	stem poh_mounted; trophy head
+npc	126	poh_mounted_kbd_middle	skill_construction	poh_mounted.npc	medium	stem poh_mounted; trophy head
+npc	14173	poh_mounted_kurask_gilded	skill_construction	poh_mounted.npc	medium	stem poh_mounted; trophy head
+npc	14172	poh_mounted_kurask_mahogany	skill_construction	poh_mounted.npc	medium	stem poh_mounted; trophy head
+npc	8026	poh_mounted_vorkath	skill_construction	poh_mounted.npc	medium	stem poh_mounted; trophy head
+npc	16763	poh_ocellus_pet	skill_construction	poh_pets.npc	medium	stem poh; house pet category
+npc	16764	poh_ocellus_pet_variant_1	skill_construction	poh_pets.npc	medium	stem poh; house pet category
+npc	16560	poh_pug_black	skill_construction	poh_pets.npc	medium	stem poh; house pet category
+npc	16559	poh_pug_brown	skill_construction	poh_pets.npc	medium	stem poh; house pet category
+npc	16558	poh_pug_fawn	skill_construction	poh_pets.npc	medium	stem poh; house pet category
+loc	18236	slug2_baitshop_ladder	quests/quest_theslugmenace	theslugmenace.loc	medium	stem slug2; Slug Menace quest
+npc	16563	poh_samoyed_black	skill_construction	poh_pets.npc	medium	stem poh; house pet category
+npc	16561	poh_samoyed_white	skill_construction	poh_pets.npc	medium	stem poh; house pet category
+npc	16562	poh_samoyed_yellow	skill_construction	poh_pets.npc	medium	stem poh; house pet category
+npc	7329	poh_servant_cook_woman_cutscene	skill_construction	poh_servant.npc	high	stem poh_servant; servant file exists
+npc	16564	poh_shepard_choco	skill_construction	poh_pets.npc	medium	stem poh; house pet category
+npc	16565	poh_shepard_merle	skill_construction	poh_pets.npc	medium	stem poh; house pet category
+npc	16566	poh_shepard_toasted	skill_construction	poh_pets.npc	medium	stem poh; house pet category
+npc	16567	poh_shiba_tan	skill_construction	poh_pets.npc	medium	stem poh; house pet category
+npc	16569	poh_shiba_toasted	skill_construction	poh_pets.npc	medium	stem poh; house pet category
+npc	16568	poh_shiba_white	skill_construction	poh_pets.npc	medium	stem poh; house pet category
+npc	16572	poh_spaniel_black	skill_construction	poh_pets.npc	medium	stem poh; house pet category
+npc	16570	poh_spaniel_red	skill_construction	poh_pets.npc	medium	stem poh; house pet category
+npc	16571	poh_spaniel_white	skill_construction	poh_pets.npc	medium	stem poh; house pet category
+npc	16765	poh_xarth_pet	skill_construction	poh_pets.npc	medium	stem poh; house pet category
+npc	16573	poh_yorkie_brown	skill_construction	poh_pets.npc	medium	stem poh; house pet category
+npc	16574	poh_yorkie_white	skill_construction	poh_pets.npc	medium	stem poh; house pet category
+npc	7527	raids_vanguard_melee	minigames/minigame_cox	cox.npc	high	real data; cox script
+npc	16575	poh_yorkie_yellow	skill_construction	poh_pets.npc	medium	stem poh; house pet category
+npc	10439	porcine_sheepdog_anon	quests/quest_porcineofinterest	porcineofinterest.npc	high	stem porcine; used_by sheepdog multi
+npc	10438	porcine_sheepdog_rosie	quests/quest_porcineofinterest	porcineofinterest.npc	high	stem porcine; used_by sheepdog multi
+npc	14903	port_roberts_campbell	areas/area_port_roberts	port_roberts.npc	medium	stem port_roberts
+npc	14901	port_roberts_gerardus	areas/area_port_roberts	port_roberts.npc	medium	stem port_roberts
+npc	14902	port_roberts_madison	areas/area_port_roberts	port_roberts.npc	medium	stem port_roberts
+npc	14904	port_roberts_masked_man	areas/area_port_roberts	port_roberts.npc	high	stem port_roberts; placed 29_51
+npc	14891	port_roberts_netmaster_kellan	areas/area_port_roberts	port_roberts.npc	high	stem port_roberts; placed 29_51
+npc	14892	port_roberts_sailor_m1	areas/area_port_roberts	port_roberts.npc	medium	stem port_roberts
+npc	14893	port_roberts_sailor_m2	areas/area_port_roberts	port_roberts.npc	high	stem port_roberts; placed 29_51
+npc	14894	port_roberts_sailor_f1	areas/area_port_roberts	port_roberts.npc	high	stem port_roberts; placed 29_51
+npc	14895	port_roberts_sailor_f2	areas/area_port_roberts	port_roberts.npc	high	stem port_roberts; placed 29_51
+npc	14896	port_roberts_worker_m1	areas/area_port_roberts	port_roberts.npc	high	stem port_roberts; placed 29_51
+npc	14897	port_roberts_worker_m2	areas/area_port_roberts	port_roberts.npc	high	stem port_roberts; placed 29_51
+npc	14898	port_roberts_worker_f1	areas/area_port_roberts	port_roberts.npc	medium	stem port_roberts
+npc	14899	port_roberts_worker_f2	areas/area_port_roberts	port_roberts.npc	high	stem port_roberts; placed 29_51
+loc	24369	canafis_door_ground	doors	doors.loc	high	placed two areas; doors script
+npc	15477	port_task_master_aldarin	sailing	port_tasks.npc	medium	stem port_task_master; sailing port tasks
+npc	15465	port_task_master_brimhaven	sailing	port_tasks.npc	medium	stem port_task_master; sailing port tasks
+npc	15474	port_task_master_cairn_isle	sailing	port_tasks.npc	medium	stem port_task_master; sailing port tasks
+npc	15462	port_task_master_catherby	sailing	port_tasks.npc	medium	stem port_task_master; sailing port tasks
+npc	15470	port_task_master_civitas_illa_fortis	sailing	port_tasks.npc	medium	stem port_task_master; sailing port tasks
+npc	15467	port_task_master_corsair_cove	sailing	port_tasks.npc	medium	stem port_task_master; sailing port tasks
+npc	15484	port_task_master_deepfin_point	sailing	port_tasks.npc	medium	stem port_task_master; sailing port tasks
+npc	15463	port_task_master_entrana	sailing	port_tasks.npc	medium	stem port_task_master; sailing port tasks
+npc	15482	port_task_master_etceteria	sailing	port_tasks.npc	medium	stem port_task_master; sailing port tasks
+npc	15473	port_task_master_hosidius	sailing	port_tasks.npc	medium	stem port_task_master; sailing port tasks
+npc	15485	port_task_master_jatizso	sailing	port_tasks.npc	medium	stem port_task_master; sailing port tasks
+npc	15472	port_task_master_lands_end	sailing	port_tasks.npc	medium	stem port_task_master; sailing port tasks
+npc	15489	port_task_master_lunar_isle	sailing	port_tasks.npc	medium	stem port_task_master; sailing port tasks
+npc	15481	port_task_master_mos_leharmless	sailing	port_tasks.npc	medium	stem port_task_master; sailing port tasks
+npc	15460	port_task_master_musa_point	sailing	port_tasks.npc	medium	stem port_task_master; sailing port tasks
+npc	15486	port_task_master_neitiznot	sailing	port_tasks.npc	medium	stem port_task_master; sailing port tasks
+obj	801	iron_thrownaxe	skill_combat	ranged/thrownaxes.obj	high	LostCity thrownaxes.obj; ranged ammo dbrow
+npc	15488	port_task_master_piscatoris	sailing	port_tasks.npc	medium	stem port_task_master; sailing port tasks
+npc	15466	port_task_master_port_khazard	sailing	port_tasks.npc	medium	stem port_task_master; sailing port tasks
+npc	15469	port_task_master_port_piscarillius	sailing	port_tasks.npc	medium	stem port_task_master; sailing port tasks

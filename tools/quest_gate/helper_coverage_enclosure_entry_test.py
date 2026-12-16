@@ -13,7 +13,7 @@ no ObjectStep on that door, so door_entries had nothing to key on.
 `enclosure_entries` reads the map's walls (MapWalls) instead.
 
 The fixture is that accepted-then-reverted run: the Lua at 8f3c5b544 and its
-published ledger (OSRS-Content selftest/quests/quest_taleoftherighteous/play/
+published ledger (OSRS-Content selftest/osrs243/quests/quest_taleoftherighteous/play/
 ledger.tsv at b6c144c108), both read from git, graded against the real guide,
 content and map. Each case edits the ledger and checks the two steps:
 

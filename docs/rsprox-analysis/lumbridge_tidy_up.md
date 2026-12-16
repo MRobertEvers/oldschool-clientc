@@ -67,7 +67,7 @@ on the predecessor's rev-241 tile, which the wiki's map marker sits beside;
   (3163,3504) and lost property merchant (3166,3504), recorded in rev 241 and
   242 and absent from our roster; Edgeville's emblem trader is 3096,3504 in
   14/14 lives, ours 3096,3505.
-- `general/scripts/misc/tele_destinations.rs2` (generated) still sends
+- `general/osrs243/misc/tele_destinations.rs2` (generated) still sends
   `::tele hatius_cosaintus` to Lumbridge.
 
 ## Test

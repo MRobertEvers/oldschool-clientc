@@ -1,257 +1,257 @@
 type	id	name	home_folder	home_file	confidence	reason
-npc	4736	sir_vyvin	areas/area_falador	configs/falador.npc	high	placed falador high; lostcity falador
-npc	11961	sire_transmog	bosses/boss_abyssal_sire	configs/abyssal_sire.npc	medium	Abyssal Sire transmog
+npc	4736	sir_vyvin	areas/area_falador	falador.npc	high	placed falador high; lostcity falador
+npc	11961	sire_transmog	bosses/boss_abyssal_sire	abyssal_sire.npc	medium	Abyssal Sire transmog
 npc	9456	siren_salamander	stay	-	medium	no placement or refs
-npc	4380	skavidtalker5	quests/quest_itwatchtower	configs/quest_itwatchtower.npc	medium	skavid talker; watchtower skavids
+npc	4380	skavidtalker5	quests/quest_itwatchtower	quest_itwatchtower.npc	medium	skavid talker; watchtower skavids
 npc	3615	skeletal_miner	stay	-	medium	no area or quest evidence
 npc	3614	skeletal_miner_sitting	stay	-	medium	placed unknown squares only
-npc	78	skeleton_armed2	npc	configs/skeleton.npc	medium	generic skeleton many areas
-npc	79	skeleton_armed3	npc	configs/skeleton.npc	medium	generic skeleton many areas
-npc	80	skeleton_armed4	npc	configs/skeleton.npc	medium	generic skeleton many areas
-npc	81	skeleton_armed5	npc	configs/skeleton.npc	medium	generic skeleton many areas
-npc	10718	skeleton_armed2_shortrange	npc	configs/skeleton.npc	medium	generic skeleton family
-npc	10719	skeleton_armed3_shortrange	npc	configs/skeleton.npc	medium	generic skeleton family
-npc	10720	skeleton_armed4_shortrange	npc	configs/skeleton.npc	medium	generic skeleton family
-npc	10721	skeleton_armed5_shortrange	npc	configs/skeleton.npc	medium	generic skeleton family
-npc	10717	skeleton_armed_shortrange	npc	configs/skeleton.npc	medium	generic skeleton family
-npc	7351	skillpet_agility	skill_agility	configs/agility.npc	high	stem skillpet_agility
-obj	27552	infernal_defender_ghommal_6	skill_combat	configs/combat.obj	medium	name family combat; avernic defender
-npc	14044	skillpet_agility_bone	skill_agility	configs/agility.npc	high	stem skillpet_agility
-npc	9637	skillpet_agility_dark	skill_agility	configs/agility.npc	high	stem skillpet_agility
-npc	7352	skillpet_farming	skill_farming	configs/farming.npc	high	stem skillpet_farming
-npc	9497	skillpet_farming_crystal	skill_farming	configs/farming.npc	high	stem skillpet_farming
-npc	9498	skillpet_farming_dragon	skill_farming	configs/farming.npc	high	stem skillpet_farming
-npc	9499	skillpet_farming_herb	skill_farming	configs/farming.npc	high	stem skillpet_farming
-npc	9500	skillpet_farming_lily	skill_farming	configs/farming.npc	high	stem skillpet_farming
-npc	9501	skillpet_farming_redwood	skill_farming	configs/farming.npc	high	stem skillpet_farming
-npc	6722	skillpet_fish	skill_fishing	configs/fishing.npc	high	stem skillpet_fish
-npc	10636	skillpet_fish_tempoross	skill_fishing	configs/fishing.npc	medium	stem skillpet_fish; tempoross
-npc	6758	skillpet_hunter_black	skill_hunter	configs/hunter.npc	high	stem skillpet_hunter
-npc	6759	skillpet_hunter_gold	skill_hunter	configs/hunter.npc	high	stem skillpet_hunter
-npc	6757	skillpet_hunter_grey	skill_hunter	configs/hunter.npc	high	stem skillpet_hunter
-npc	6756	skillpet_hunter_red	skill_hunter	configs/hunter.npc	high	stem skillpet_hunter
-npc	7647	skillpet_mining_adamantite	skill_mining	configs/mining.npc	high	stem skillpet_mining
-npc	7711	skillpet_mining_amethyst	skill_mining	configs/mining.npc	high	stem skillpet_mining
-npc	7455	skillpet_mining_blurite	skill_mining	configs/mining.npc	high	stem skillpet_mining
-npc	7643	skillpet_mining_coal	skill_mining	configs/mining.npc	high	stem skillpet_mining
-npc	7453	skillpet_mining_copper	skill_mining	configs/mining.npc	high	stem skillpet_mining
-npc	7741	skillpet_mining_daeyalt	skill_mining	configs/mining.npc	high	stem skillpet_mining
-npc	7451	skillpet_mining_default	skill_mining	configs/mining.npc	high	stem skillpet_mining
-npc	7740	skillpet_mining_elemental	skill_mining	configs/mining.npc	high	stem skillpet_mining
-npc	7644	skillpet_mining_gold	skill_mining	configs/mining.npc	high	stem skillpet_mining
-npc	7646	skillpet_mining_granite	skill_mining	configs/mining.npc	high	stem skillpet_mining
-npc	7454	skillpet_mining_iron	skill_mining	configs/mining.npc	high	stem skillpet_mining
-npc	14923	skillpet_mining_lead	skill_mining	configs/mining.npc	high	stem skillpet_mining
-npc	7739	skillpet_mining_lovakite	skill_mining	configs/mining.npc	high	stem skillpet_mining
-npc	7645	skillpet_mining_mithril	skill_mining	configs/mining.npc	high	stem skillpet_mining
-npc	14925	skillpet_mining_nickel	skill_mining	configs/mining.npc	high	stem skillpet_mining
-loc	26017	kr_courthouse_stairs_top	quests/quest_kingsransom	configs/kingsransom.loc	high	stem kr_; script folder kingsransom
-npc	14924	skillpet_mining_rubium	skill_mining	configs/mining.npc	high	stem skillpet_mining
-npc	7648	skillpet_mining_runite	skill_mining	configs/mining.npc	high	stem skillpet_mining
-npc	7642	skillpet_mining_silver	skill_mining	configs/mining.npc	high	stem skillpet_mining
-npc	7452	skillpet_mining_tin	skill_mining	configs/mining.npc	high	stem skillpet_mining
-npc	7355	skillpet_runecrafting_air	skill_runecraft	configs/runecraft.npc	high	stem skillpet_runecrafting
-npc	7366	skillpet_runecrafting_astral	skill_runecraft	configs/runecraft.npc	high	stem skillpet_runecrafting
-npc	7367	skillpet_runecrafting_blood	skill_runecraft	configs/runecraft.npc	high	stem skillpet_runecrafting
-npc	7359	skillpet_runecrafting_body	skill_runecraft	configs/runecraft.npc	high	stem skillpet_runecrafting
-npc	7361	skillpet_runecrafting_chaos	skill_runecraft	configs/runecraft.npc	high	stem skillpet_runecrafting
-npc	7360	skillpet_runecrafting_cosmic	skill_runecraft	configs/runecraft.npc	high	stem skillpet_runecrafting
-npc	7364	skillpet_runecrafting_death	skill_runecraft	configs/runecraft.npc	high	stem skillpet_runecrafting
-npc	7358	skillpet_runecrafting_earth	skill_runecraft	configs/runecraft.npc	high	stem skillpet_runecrafting
-npc	7354	skillpet_runecrafting_fire	skill_runecraft	configs/runecraft.npc	high	stem skillpet_runecrafting
-npc	11428	skillpet_runecrafting_gotr	minigames/minigame_gotr	configs/gotr.npc	medium	Greatish guardian; Guardians of the Rift
-npc	7363	skillpet_runecrafting_law	skill_runecraft	configs/runecraft.npc	high	stem skillpet_runecrafting
-npc	7356	skillpet_runecrafting_mind	skill_runecraft	configs/runecraft.npc	high	stem skillpet_runecrafting
-npc	7362	skillpet_runecrafting_nature	skill_runecraft	configs/runecraft.npc	high	stem skillpet_runecrafting
-npc	7365	skillpet_runecrafting_soul	skill_runecraft	configs/runecraft.npc	high	stem skillpet_runecrafting
-npc	7357	skillpet_runecrafting_water	skill_runecraft	configs/runecraft.npc	high	stem skillpet_runecrafting
-npc	8028	skillpet_runecrafting_wrath	skill_runecraft	configs/runecraft.npc	high	stem skillpet_runecrafting
-npc	14930	skillpet_sailing	sailing	configs/sailing.npc	high	stem skillpet_sailing
-npc	7353	skillpet_thieving	skill_thieving	configs/thieving.npc	high	stem skillpet_thieving
-npc	9852	skillpet_thieving_panda	skill_thieving	configs/thieving.npc	medium	stem skillpet_thieving
-npc	9853	skillpet_thieving_tanuki	skill_thieving	configs/thieving.npc	medium	stem skillpet_thieving
-npc	12190	skillpet_wc_arctic	skill_woodcutting	configs/woodcutting.npc	high	stem skillpet_wc; tree enum
-npc	14926	skillpet_wc_camphor	skill_woodcutting	configs/woodcutting.npc	high	stem skillpet_wc; tree enum
-npc	12550	skillpet_wc_fox	skill_woodcutting	configs/woodcutting.npc	high	stem skillpet_wc; tree enum
-npc	14927	skillpet_wc_ironwood	skill_woodcutting	configs/woodcutting.npc	high	stem skillpet_wc; tree enum
-npc	14928	skillpet_wc_jatoba	skill_woodcutting	configs/woodcutting.npc	high	stem skillpet_wc; tree enum
-obj	8848	mithril_parryingdagger	minigames/minigame_warriorsguild	configs/warriorsguild.obj	high	defender; script folder warriorsguild
-npc	12186	skillpet_wc_magic	skill_woodcutting	configs/woodcutting.npc	high	stem skillpet_wc; tree enum
-npc	12189	skillpet_wc_mahogany	skill_woodcutting	configs/woodcutting.npc	high	stem skillpet_wc; tree enum
-npc	12184	skillpet_wc_maple	skill_woodcutting	configs/woodcutting.npc	high	stem skillpet_wc; tree enum
-npc	12182	skillpet_wc_oak	skill_woodcutting	configs/woodcutting.npc	high	stem skillpet_wc; tree enum
-npc	12549	skillpet_wc_pheasant	skill_woodcutting	configs/woodcutting.npc	high	stem skillpet_wc; tree enum
-npc	12187	skillpet_wc_redwood	skill_woodcutting	configs/woodcutting.npc	high	stem skillpet_wc; tree enum
-npc	14929	skillpet_wc_rosewood	skill_woodcutting	configs/woodcutting.npc	high	stem skillpet_wc; tree enum
-npc	12188	skillpet_wc_teak	skill_woodcutting	configs/woodcutting.npc	high	stem skillpet_wc; tree enum
-npc	12183	skillpet_wc_willow	skill_woodcutting	configs/woodcutting.npc	high	stem skillpet_wc; tree enum
-npc	12185	skillpet_wc_yew	skill_woodcutting	configs/woodcutting.npc	high	stem skillpet_wc; tree enum
-npc	12181	skillpetwc	skill_woodcutting	configs/woodcutting.npc	high	stem skillpetwc beaver
-npc	2591	skippy_target	areas/rimmington	configs/rimmington.npc	low	Skippy quest glass; near rimmington
-npc	7671	skotizo_pet	bosses/boss_skotizo	configs/skotizo.npc	medium	Skotizo pet
-npc	1364	slagilith_birth	areas/area_ardougne_underground	configs/ardougne_underground.npc	low	slagilith family; rock pile placement
-npc	1363	slagilith_hybernate	areas/area_ardougne_underground	configs/ardougne_underground.npc	medium	placed ardougne underground
-npc	4634	slave_rowdy	quests/quest_desertrescue	configs/desertrescue.npc	high	placed desertrescue square; lostcity quest
-npc	2	slayer_abberant_spectre_1	skill_slayer	configs/slayer.npc	high	stem slayer_; slayer monster
-npc	3	slayer_abberant_spectre_2	skill_slayer	configs/slayer.npc	high	stem slayer_; slayer monster
-npc	4	slayer_abberant_spectre_3	skill_slayer	configs/slayer.npc	high	stem slayer_; slayer monster
-npc	5	slayer_abberant_spectre_4	skill_slayer	configs/slayer.npc	high	stem slayer_; slayer monster
-npc	6	slayer_aberrantspectre_1_strongholdcave	skill_slayer	configs/slayer.npc	high	stem slayer_; slayer monster
-npc	7	slayer_aberrantspectre_2_strongholdcave	skill_slayer	configs/slayer.npc	high	stem slayer_; slayer monster
-npc	415	slayer_abyssal	skill_slayer	configs/slayer.npc	high	stem slayer_; slayer monster
-npc	416	slayer_abyssal_strongholdcave	skill_slayer	configs/slayer.npc	high	stem slayer_; slayer monster
-npc	15497	slayer_aquanite	skill_slayer	configs/slayer.npc	high	stem slayer_; slayer monster
-npc	15498	slayer_aquanite_nolure	skill_slayer	configs/slayer.npc	high	stem slayer_; slayer monster
-npc	417	slayer_basilisk	skill_slayer	configs/slayer.npc	high	stem slayer_; slayer monster
-npc	491	slayer_cave_entomologist	skill_slayer	configs/slayer.npc	medium	stem slayer_; slayer cave npc
-npc	419	slayer_cockatrice	skill_slayer	configs/slayer.npc	high	stem slayer_; slayer monster
-varp	2071	varp_arcquest_main	quests/quest_ascentofarceuus	configs/ascentofarceuus.varp	medium	arcquest; arceuus spellbook varbit
-npc	455	slayer_crawling_hand_big_3	skill_slayer	configs/slayer.npc	high	stem slayer_; slayer monster
-npc	456	slayer_crawling_hand_big_4	skill_slayer	configs/slayer.npc	high	stem slayer_; slayer monster
-npc	457	slayer_crawling_hand_big_5	skill_slayer	configs/slayer.npc	high	stem slayer_; slayer monster
-npc	11161	slayer_dust_devil_guard	skill_slayer	configs/slayer.npc	medium	stem slayer_; dust devil
-npc	413	slayer_gargoyle_dead	skill_slayer	configs/slayer.npc	high	stem slayer_; slayer monster
-npc	14857	slayer_gryphon_1	skill_slayer	configs/slayer.npc	medium	stem slayer_; gryphon
-npc	14858	slayer_gryphon_2	skill_slayer	configs/slayer.npc	medium	stem slayer_; gryphon
-npc	14862	slayer_gryphon_boss_guardian	skill_slayer	configs/slayer.npc	medium	stem slayer_; gryphon boss
-npc	14863	slayer_gryphon_boss_guardian_vis	skill_slayer	configs/slayer.npc	medium	stem slayer_; gryphon boss
-npc	14861	slayer_gryphon_guardian	skill_slayer	configs/slayer.npc	medium	stem slayer_; gryphon guardian
-npc	464	slayer_harpiebugswarm	skill_slayer	configs/slayer.npc	high	stem slayer_; slayer monster
-npc	443	slayer_infernal_mage_1	skill_slayer	configs/slayer.npc	high	stem slayer_; slayer monster
-npc	444	slayer_infernal_mage_2	skill_slayer	configs/slayer.npc	high	stem slayer_; slayer monster
-npc	445	slayer_infernal_mage_3	skill_slayer	configs/slayer.npc	high	stem slayer_; slayer monster
-npc	446	slayer_infernal_mage_4	skill_slayer	configs/slayer.npc	high	stem slayer_; slayer monster
-npc	447	slayer_infernal_mage_5	skill_slayer	configs/slayer.npc	high	stem slayer_; slayer monster
-npc	437	slayer_jelly_1	skill_slayer	configs/slayer.npc	high	stem slayer_; slayer monster
-npc	438	slayer_jelly_2	skill_slayer	configs/slayer.npc	high	stem slayer_; slayer monster
-npc	439	slayer_jelly_3	skill_slayer	configs/slayer.npc	high	stem slayer_; slayer monster
-npc	440	slayer_jelly_4	skill_slayer	configs/slayer.npc	high	stem slayer_; slayer monster
-npc	441	slayer_jelly_5	skill_slayer	configs/slayer.npc	high	stem slayer_; slayer monster
-npc	442	slayer_jelly_6	skill_slayer	configs/slayer.npc	high	stem slayer_; slayer monster
-npc	470	slayer_killerwatt_ball	skill_slayer	configs/slayer.npc	high	stem slayer_; slayer monster
-npc	492	slayer_kraken	skill_slayer	configs/slayer.npc	high	stem slayer_; cave kraken
-npc	5535	slayer_kraken_boss_tentacle	minigames/minigame_kraken	configs/kraken.npc	medium	kraken boss tentacle
-npc	5534	slayer_kraken_boss_tentacle_whirlpool	minigames/minigame_kraken	configs/kraken.npc	medium	kraken boss whirlpool
-npc	493	slayer_kraken_sub	skill_slayer	configs/slayer.npc	medium	stem slayer_; cave kraken whirlpool
-npc	8699	slayer_larran	minigames/minigame_larran	configs/larran.npc	medium	Larran boss; larran folder
-npc	15500	slayer_lava_strykewyrm	skill_slayer	configs/slayer.npc	high	stem slayer_; slayer monster
-obj	23718	1dosedivinestrength	skill_herblore	configs/herblore.obj	medium	divine potion; herblore skill
-npc	459	slayer_lizard_large1_green	skill_slayer	configs/slayer.npc	high	stem slayer_; desert lizard
-npc	12003	slayer_lizard_large1_green_lowrange	skill_slayer	configs/slayer.npc	high	stem slayer_; desert lizard
-npc	460	slayer_lizard_large2_sandy	skill_slayer	configs/slayer.npc	high	stem slayer_; desert lizard
-npc	461	slayer_lizard_large3_sandy	skill_slayer	configs/slayer.npc	high	stem slayer_; desert lizard
-npc	458	slayer_lizard_massive	skill_slayer	configs/slayer.npc	high	stem slayer_; desert lizard
-npc	462	slayer_lizard_small1_green	skill_slayer	configs/slayer.npc	high	stem slayer_; desert lizard
-npc	12004	slayer_lizard_small1_green_lowrange	skill_slayer	configs/slayer.npc	high	stem slayer_; desert lizard
-npc	463	slayer_lizard_small2_sandy	skill_slayer	configs/slayer.npc	high	stem slayer_; desert lizard
-npc	537	slayer_mutated_zygomite_adolescent	skill_slayer	configs/slayer.npc	high	stem slayer_; zygomite
-npc	536	slayer_mutated_zygomite_adolescent_cap	skill_slayer	configs/slayer.npc	high	stem slayer_; zygomite
-npc	535	slayer_mutated_zygomite_adolescent_cap_noop	skill_slayer	configs/slayer.npc	high	stem slayer_; zygomite
-npc	533	slayer_mutated_zygomite_adolescent_cap_withop	skill_slayer	configs/slayer.npc	high	stem slayer_; zygomite
-npc	1024	slayer_mutated_zygomite_adult	skill_slayer	configs/slayer.npc	high	stem slayer_; zygomite
-npc	1023	slayer_mutated_zygomite_adult_cap	skill_slayer	configs/slayer.npc	high	stem slayer_; zygomite
-npc	637	slayer_mutated_zygomite_adult_cap_noop	skill_slayer	configs/slayer.npc	high	stem slayer_; zygomite
-npc	538	slayer_mutated_zygomite_adult_cap_withop	skill_slayer	configs/slayer.npc	high	stem slayer_; zygomite
-npc	8	slayer_nechryael	skill_slayer	configs/slayer.npc	high	stem slayer_; slayer monster
-npc	10	slayer_nechryael_spawn	skill_slayer	configs/slayer.npc	high	stem slayer_; slayer monster
-npc	11	slayer_nechryael_strongholdcave	skill_slayer	configs/slayer.npc	high	stem slayer_; slayer monster
-npc	433	slayer_pyrefiend_1	skill_slayer	configs/slayer.npc	high	stem slayer_; slayer monster
-npc	434	slayer_pyrefiend_2	skill_slayer	configs/slayer.npc	high	stem slayer_; slayer monster
-npc	435	slayer_pyrefiend_3	skill_slayer	configs/slayer.npc	high	stem slayer_; slayer monster
-npc	436	slayer_pyrefiend_4	skill_slayer	configs/slayer.npc	high	stem slayer_; slayer monster
-npc	15499	slayer_reef_snake	skill_slayer	configs/slayer.npc	high	stem slayer_; slayer monster
-npc	421	slayer_rockslug	skill_slayer	configs/slayer.npc	high	stem slayer_; slayer monster
-npc	422	slayer_rockslug_baby	skill_slayer	configs/slayer.npc	high	stem slayer_; slayer monster
-npc	14423	slayer_rockslug_crypt_of_tonali	skill_slayer	configs/slayer.npc	medium	stem slayer_; rockslug family
-npc	430	slayer_turoth_baby	skill_slayer	configs/slayer.npc	high	stem slayer_; slayer monster
-npc	429	slayer_turoth_child	skill_slayer	configs/slayer.npc	high	stem slayer_; slayer monster
-npc	427	slayer_turoth_dad	skill_slayer	configs/slayer.npc	high	stem slayer_; slayer monster
-npc	428	slayer_turoth_mum	skill_slayer	configs/slayer.npc	high	stem slayer_; slayer monster
-npc	8267	slepe_boatman	areas/area_slepe	configs/slepe.npc	medium	stem slepe_; boat to Slepe
-npc	8268	slepe_boatman_return	areas/area_slepe	configs/slepe.npc	medium	stem slepe_; boat from Slepe
-npc	9836	slepe_child_male_2	areas/area_slepe	configs/slepe.npc	medium	stem slepe_; placed 57_51
-npc	9838	slepe_child_male_3	areas/area_slepe	configs/slepe.npc	medium	stem slepe_; placed 58_51
-npc	9840	slepe_child_male_4	areas/area_slepe	configs/slepe.npc	medium	stem slepe_; placed 57_51
-npc	9842	slepe_child_female_1	areas/area_slepe	configs/slepe.npc	medium	stem slepe_; placed 57_51
-npc	9844	slepe_child_female_2	areas/area_slepe	configs/slepe.npc	medium	stem slepe_; placed 57_51
-npc	9846	slepe_child_female_3	areas/area_slepe	configs/slepe.npc	medium	stem slepe_; placed 57_51
-npc	9848	slepe_child_female_4	areas/area_slepe	configs/slepe.npc	medium	stem slepe_; placed 57_51
-npc	9843	slepe_child_female_1_inside	areas/area_slepe	configs/slepe.npc	medium	stem slepe_; placed 57_51
-npc	9789	slepe_child_female_1_vis	areas/area_slepe	configs/slepe.npc	medium	stem slepe_; child variant
-npc	9845	slepe_child_female_2_inside	areas/area_slepe	configs/slepe.npc	medium	stem slepe_; placed 57_51
-npc	9790	slepe_child_female_2_vis	areas/area_slepe	configs/slepe.npc	medium	stem slepe_; child variant
-npc	9847	slepe_child_female_3_post	areas/area_slepe	configs/slepe.npc	medium	stem slepe_; placed 57_52
-npc	9791	slepe_child_female_3_vis	areas/area_slepe	configs/slepe.npc	medium	stem slepe_; child variant
-npc	9849	slepe_child_female_4_post	areas/area_slepe	configs/slepe.npc	medium	stem slepe_; placed 57_52
-npc	9792	slepe_child_female_4_vis	areas/area_slepe	configs/slepe.npc	medium	stem slepe_; child variant
-npc	9837	slepe_child_male_2_inside	areas/area_slepe	configs/slepe.npc	medium	stem slepe_; placed 57_51
-npc	9786	slepe_child_male_2_vis	areas/area_slepe	configs/slepe.npc	medium	stem slepe_; child variant
-npc	9839	slepe_child_male_3_inside	areas/area_slepe	configs/slepe.npc	medium	stem slepe_; placed 57_51
-npc	9787	slepe_child_male_3_vis	areas/area_slepe	configs/slepe.npc	medium	stem slepe_; child variant
-npc	9841	slepe_child_male_4_post	areas/area_slepe	configs/slepe.npc	medium	stem slepe_; placed 57_51
-npc	9788	slepe_child_male_4_vis	areas/area_slepe	configs/slepe.npc	medium	stem slepe_; child variant
-npc	9826	slepe_crombwick	areas/area_slepe	configs/slepe.npc	medium	stem slepe_; placed 58_52
-npc	9825	slepe_damien	areas/area_slepe	configs/slepe.npc	medium	stem slepe_; placed 58_52
-npc	8273	slepe_lector	areas/area_slepe	configs/slepe.npc	medium	stem slepe_; Lector Gura
-npc	9827	slepe_monk	areas/area_slepe	configs/slepe.npc	medium	stem slepe_; placed 57_51
-npc	9829	slepe_poor_man1_inside	areas/area_slepe	configs/slepe.npc	medium	stem slepe_; placed 57_51
-npc	9831	slepe_poor_man2_inside	areas/area_slepe	configs/slepe.npc	medium	stem slepe_; placed 57_51
-npc	9832	slepe_poor_woman1	areas/area_slepe	configs/slepe.npc	medium	stem slepe_; placed 57_51
-npc	9833	slepe_poor_woman1_inside	areas/area_slepe	configs/slepe.npc	medium	stem slepe_; placed 57_51
-npc	9835	slepe_poor_woman2_inside	areas/area_slepe	configs/slepe.npc	medium	stem slepe_; placed 57_51
-npc	8269	slepe_posh_man1	areas/area_slepe	configs/slepe.npc	medium	stem slepe_; placed 58_51
-npc	8270	slepe_posh_man2	areas/area_slepe	configs/slepe.npc	medium	stem slepe_; placed 58_51
-npc	8271	slepe_posh_man3	areas/area_slepe	configs/slepe.npc	medium	stem slepe_; placed 58_51
-npc	8274	slepe_sister1	areas/area_slepe	configs/slepe.npc	medium	stem slepe_; placed 58_51
-npc	8275	slepe_sister2	areas/area_slepe	configs/slepe.npc	medium	stem slepe_; placed 58_51
-npc	5163	slice_cave_goblin1	quests/quest_anothersliceofham	configs/slice_tunnel.npc	medium	stem slice_; tunnel creatures
-npc	5164	slice_cave_goblin2	quests/quest_anothersliceofham	configs/slice_tunnel.npc	medium	stem slice_; tunnel creatures
-npc	5165	slice_cave_goblin3	quests/quest_anothersliceofham	configs/slice_tunnel.npc	medium	stem slice_; tunnel creatures
-npc	5166	slice_cave_goblin4	quests/quest_anothersliceofham	configs/slice_tunnel.npc	medium	stem slice_; tunnel creatures
-npc	5167	slice_cave_goblin5	quests/quest_anothersliceofham	configs/slice_tunnel.npc	medium	stem slice_; tunnel creatures
-npc	5168	slice_cave_goblin6	quests/quest_anothersliceofham	configs/slice_tunnel.npc	medium	stem slice_; tunnel creatures
-npc	5169	slice_cave_goblin_inspector	quests/quest_anothersliceofham	configs/slice_tunnel.npc	medium	stem slice_; tunnel creatures
-npc	5170	slice_dwarf1	quests/quest_anothersliceofham	configs/slice_tunnel.npc	medium	stem slice_; tunnel creatures
-npc	5171	slice_dwarf2	quests/quest_anothersliceofham	configs/slice_tunnel.npc	medium	stem slice_; tunnel creatures
-npc	5172	slice_dwarf3	quests/quest_anothersliceofham	configs/slice_tunnel.npc	medium	stem slice_; tunnel creatures
-npc	5173	slice_dwarf4	quests/quest_anothersliceofham	configs/slice_tunnel.npc	medium	stem slice_; tunnel creatures
-npc	5174	slice_dwarf5	quests/quest_anothersliceofham	configs/slice_tunnel.npc	medium	stem slice_; tunnel creatures
-npc	5175	slice_dwarf6	quests/quest_anothersliceofham	configs/slice_tunnel.npc	medium	stem slice_; tunnel creatures
-npc	6283	slice_dwarf_alvijar_postquest	quests/quest_anothersliceofham	configs/slice.npc	high	stem slice_; placed dorgeshkaan
-npc	5176	slice_dwarf_inspector	quests/quest_anothersliceofham	configs/slice_tunnel.npc	medium	stem slice_; tunnel creatures
-npc	5184	slice_zanik_multi_there	quests/quest_anothersliceofham	configs/slice.npc	high	stem slice_; Zanik
-npc	5159	slice_zanik_speech	quests/quest_anothersliceofham	configs/slice.npc	high	stem slice_; Zanik
-npc	4799	slug2_giant_lobster_peaceful	quests/quest_theslugmenace	configs/theslugmenace.npc	high	stem slug2; Slug Menace
-npc	4805	slug2_hobgoblin_armed_1	quests/quest_theslugmenace	configs/theslugmenace.npc	high	stem slug2; Slug Menace
-npc	6251	slug2_invisi_lobster	quests/quest_theslugmenace	configs/theslugmenace.npc	high	stem slug2; Slug Menace
-npc	4789	slug2_lovecraft	quests/quest_theslugmenace	configs/theslugmenace.npc	high	stem slug2; placed witchaven
-npc	4798	slug2_prince_noncombat	quests/quest_theslugmenace	configs/theslugmenace.npc	high	stem slug2; Slug Prince
-npc	4801	slug2_seaslug	quests/quest_theslugmenace	configs/theslugmenace.npc	high	stem slug2; Slug Menace
-npc	4796	slug2_the_slug_queen	quests/quest_theslugmenace	configs/theslugmenace.npc	high	stem slug2; Slug Queen
-npc	2827	small_bat	npc	configs/bat.npc	medium	generic bat many areas
-npc	10888	small_bat_outdoors	npc	configs/bat.npc	medium	generic bat many areas
-npc	14042	small_bat_outdoors_lowwander	npc	configs/bat.npc	medium	generic bat family
-npc	3026	smallscorpion	npc	configs/scorpion.npc	medium	generic scorpion many areas
-npc	7655	smoke_devil_smokecloud	minigames/minigame_thermy	configs/thermy.npc	medium	smoke devil boss cloud
-npc	6639	smoke_pet	minigames/minigame_thermy	configs/thermy.npc	medium	smoke devil pet
-npc	8483	smoke_pet_old	minigames/minigame_thermy	configs/thermy.npc	medium	smoke devil pet
-npc	2845	snake	npc	configs/snake.npc	medium	generic snake many areas
-npc	2132	snake_pet_blue	minigames/minigame_zulrah	configs/zulrah.npc	medium	Zulrah snakeling pet
-npc	2130	snake_pet_green	minigames/minigame_zulrah	configs/zulrah.npc	medium	Zulrah snakeling pet
-npc	2131	snake_pet_orange	minigames/minigame_zulrah	configs/zulrah.npc	medium	Zulrah snakeling pet
-npc	12857	solheredit_pet	minigames/minigame_colosseum	configs/colosseum.npc	medium	Sol Heredit pet; colosseum
-npc	2514	sos_death_ankou	areas/area_stronghold	configs/stronghold.npc	medium	stem sos_; placed stronghold
-obj	1073	adamant_platelegs	skill_combat	configs/combat.obj	medium	lostcity skill_combat; armour
-npc	2515	sos_death_ankou2	areas/area_stronghold	configs/stronghold.npc	medium	stem sos_; placed stronghold
-npc	2516	sos_death_ankou3	areas/area_stronghold	configs/stronghold.npc	medium	stem sos_; placed stronghold
-npc	2517	sos_death_ankou_strongholdcave	areas/area_stronghold	configs/stronghold.npc	medium	stem sos_; stronghold family
-npc	2518	sos_death_ankou_strongholdcave_2	areas/area_stronghold	configs/stronghold.npc	medium	stem sos_; stronghold family
-npc	2519	sos_death_ankou_strongholdcave_3	areas/area_stronghold	configs/stronghold.npc	medium	stem sos_; stronghold family
-npc	2527	sos_death_ghost	areas/area_stronghold	configs/stronghold.npc	medium	stem sos_; placed stronghold
-npc	2531	sos_death_ghost2	areas/area_stronghold	configs/stronghold.npc	medium	stem sos_; placed stronghold
-npc	2532	sos_death_ghost2_b	areas/area_stronghold	configs/stronghold.npc	medium	stem sos_; ghost2 family
-npc	2533	sos_death_ghost2_c	areas/area_stronghold	configs/stronghold.npc	medium	stem sos_; ghost2 family
-npc	2534	sos_death_ghost2_d	areas/area_stronghold	configs/stronghold.npc	medium	stem sos_; ghost2 family
-npc	2528	sos_death_ghost_b	areas/area_stronghold	configs/stronghold.npc	medium	stem sos_; placed stronghold
-npc	2529	sos_death_ghost_c	areas/area_stronghold	configs/stronghold.npc	medium	stem sos_; placed stronghold
-npc	2530	sos_death_ghost_d	areas/area_stronghold	configs/stronghold.npc	medium	stem sos_; placed stronghold
+npc	78	skeleton_armed2	npc	skeleton.npc	medium	generic skeleton many areas
+npc	79	skeleton_armed3	npc	skeleton.npc	medium	generic skeleton many areas
+npc	80	skeleton_armed4	npc	skeleton.npc	medium	generic skeleton many areas
+npc	81	skeleton_armed5	npc	skeleton.npc	medium	generic skeleton many areas
+npc	10718	skeleton_armed2_shortrange	npc	skeleton.npc	medium	generic skeleton family
+npc	10719	skeleton_armed3_shortrange	npc	skeleton.npc	medium	generic skeleton family
+npc	10720	skeleton_armed4_shortrange	npc	skeleton.npc	medium	generic skeleton family
+npc	10721	skeleton_armed5_shortrange	npc	skeleton.npc	medium	generic skeleton family
+npc	10717	skeleton_armed_shortrange	npc	skeleton.npc	medium	generic skeleton family
+npc	7351	skillpet_agility	skill_agility	agility.npc	high	stem skillpet_agility
+obj	27552	infernal_defender_ghommal_6	skill_combat	combat.obj	medium	name family combat; avernic defender
+npc	14044	skillpet_agility_bone	skill_agility	agility.npc	high	stem skillpet_agility
+npc	9637	skillpet_agility_dark	skill_agility	agility.npc	high	stem skillpet_agility
+npc	7352	skillpet_farming	skill_farming	farming.npc	high	stem skillpet_farming
+npc	9497	skillpet_farming_crystal	skill_farming	farming.npc	high	stem skillpet_farming
+npc	9498	skillpet_farming_dragon	skill_farming	farming.npc	high	stem skillpet_farming
+npc	9499	skillpet_farming_herb	skill_farming	farming.npc	high	stem skillpet_farming
+npc	9500	skillpet_farming_lily	skill_farming	farming.npc	high	stem skillpet_farming
+npc	9501	skillpet_farming_redwood	skill_farming	farming.npc	high	stem skillpet_farming
+npc	6722	skillpet_fish	skill_fishing	fishing.npc	high	stem skillpet_fish
+npc	10636	skillpet_fish_tempoross	skill_fishing	fishing.npc	medium	stem skillpet_fish; tempoross
+npc	6758	skillpet_hunter_black	skill_hunter	hunter.npc	high	stem skillpet_hunter
+npc	6759	skillpet_hunter_gold	skill_hunter	hunter.npc	high	stem skillpet_hunter
+npc	6757	skillpet_hunter_grey	skill_hunter	hunter.npc	high	stem skillpet_hunter
+npc	6756	skillpet_hunter_red	skill_hunter	hunter.npc	high	stem skillpet_hunter
+npc	7647	skillpet_mining_adamantite	skill_mining	mining.npc	high	stem skillpet_mining
+npc	7711	skillpet_mining_amethyst	skill_mining	mining.npc	high	stem skillpet_mining
+npc	7455	skillpet_mining_blurite	skill_mining	mining.npc	high	stem skillpet_mining
+npc	7643	skillpet_mining_coal	skill_mining	mining.npc	high	stem skillpet_mining
+npc	7453	skillpet_mining_copper	skill_mining	mining.npc	high	stem skillpet_mining
+npc	7741	skillpet_mining_daeyalt	skill_mining	mining.npc	high	stem skillpet_mining
+npc	7451	skillpet_mining_default	skill_mining	mining.npc	high	stem skillpet_mining
+npc	7740	skillpet_mining_elemental	skill_mining	mining.npc	high	stem skillpet_mining
+npc	7644	skillpet_mining_gold	skill_mining	mining.npc	high	stem skillpet_mining
+npc	7646	skillpet_mining_granite	skill_mining	mining.npc	high	stem skillpet_mining
+npc	7454	skillpet_mining_iron	skill_mining	mining.npc	high	stem skillpet_mining
+npc	14923	skillpet_mining_lead	skill_mining	mining.npc	high	stem skillpet_mining
+npc	7739	skillpet_mining_lovakite	skill_mining	mining.npc	high	stem skillpet_mining
+npc	7645	skillpet_mining_mithril	skill_mining	mining.npc	high	stem skillpet_mining
+npc	14925	skillpet_mining_nickel	skill_mining	mining.npc	high	stem skillpet_mining
+loc	26017	kr_courthouse_stairs_top	quests/quest_kingsransom	kingsransom.loc	high	stem kr_; script folder kingsransom
+npc	14924	skillpet_mining_rubium	skill_mining	mining.npc	high	stem skillpet_mining
+npc	7648	skillpet_mining_runite	skill_mining	mining.npc	high	stem skillpet_mining
+npc	7642	skillpet_mining_silver	skill_mining	mining.npc	high	stem skillpet_mining
+npc	7452	skillpet_mining_tin	skill_mining	mining.npc	high	stem skillpet_mining
+npc	7355	skillpet_runecrafting_air	skill_runecraft	runecraft.npc	high	stem skillpet_runecrafting
+npc	7366	skillpet_runecrafting_astral	skill_runecraft	runecraft.npc	high	stem skillpet_runecrafting
+npc	7367	skillpet_runecrafting_blood	skill_runecraft	runecraft.npc	high	stem skillpet_runecrafting
+npc	7359	skillpet_runecrafting_body	skill_runecraft	runecraft.npc	high	stem skillpet_runecrafting
+npc	7361	skillpet_runecrafting_chaos	skill_runecraft	runecraft.npc	high	stem skillpet_runecrafting
+npc	7360	skillpet_runecrafting_cosmic	skill_runecraft	runecraft.npc	high	stem skillpet_runecrafting
+npc	7364	skillpet_runecrafting_death	skill_runecraft	runecraft.npc	high	stem skillpet_runecrafting
+npc	7358	skillpet_runecrafting_earth	skill_runecraft	runecraft.npc	high	stem skillpet_runecrafting
+npc	7354	skillpet_runecrafting_fire	skill_runecraft	runecraft.npc	high	stem skillpet_runecrafting
+npc	11428	skillpet_runecrafting_gotr	minigames/minigame_gotr	gotr.npc	medium	Greatish guardian; Guardians of the Rift
+npc	7363	skillpet_runecrafting_law	skill_runecraft	runecraft.npc	high	stem skillpet_runecrafting
+npc	7356	skillpet_runecrafting_mind	skill_runecraft	runecraft.npc	high	stem skillpet_runecrafting
+npc	7362	skillpet_runecrafting_nature	skill_runecraft	runecraft.npc	high	stem skillpet_runecrafting
+npc	7365	skillpet_runecrafting_soul	skill_runecraft	runecraft.npc	high	stem skillpet_runecrafting
+npc	7357	skillpet_runecrafting_water	skill_runecraft	runecraft.npc	high	stem skillpet_runecrafting
+npc	8028	skillpet_runecrafting_wrath	skill_runecraft	runecraft.npc	high	stem skillpet_runecrafting
+npc	14930	skillpet_sailing	sailing	sailing.npc	high	stem skillpet_sailing
+npc	7353	skillpet_thieving	skill_thieving	thieving.npc	high	stem skillpet_thieving
+npc	9852	skillpet_thieving_panda	skill_thieving	thieving.npc	medium	stem skillpet_thieving
+npc	9853	skillpet_thieving_tanuki	skill_thieving	thieving.npc	medium	stem skillpet_thieving
+npc	12190	skillpet_wc_arctic	skill_woodcutting	woodcutting.npc	high	stem skillpet_wc; tree enum
+npc	14926	skillpet_wc_camphor	skill_woodcutting	woodcutting.npc	high	stem skillpet_wc; tree enum
+npc	12550	skillpet_wc_fox	skill_woodcutting	woodcutting.npc	high	stem skillpet_wc; tree enum
+npc	14927	skillpet_wc_ironwood	skill_woodcutting	woodcutting.npc	high	stem skillpet_wc; tree enum
+npc	14928	skillpet_wc_jatoba	skill_woodcutting	woodcutting.npc	high	stem skillpet_wc; tree enum
+obj	8848	mithril_parryingdagger	minigames/minigame_warriorsguild	warriorsguild.obj	high	defender; script folder warriorsguild
+npc	12186	skillpet_wc_magic	skill_woodcutting	woodcutting.npc	high	stem skillpet_wc; tree enum
+npc	12189	skillpet_wc_mahogany	skill_woodcutting	woodcutting.npc	high	stem skillpet_wc; tree enum
+npc	12184	skillpet_wc_maple	skill_woodcutting	woodcutting.npc	high	stem skillpet_wc; tree enum
+npc	12182	skillpet_wc_oak	skill_woodcutting	woodcutting.npc	high	stem skillpet_wc; tree enum
+npc	12549	skillpet_wc_pheasant	skill_woodcutting	woodcutting.npc	high	stem skillpet_wc; tree enum
+npc	12187	skillpet_wc_redwood	skill_woodcutting	woodcutting.npc	high	stem skillpet_wc; tree enum
+npc	14929	skillpet_wc_rosewood	skill_woodcutting	woodcutting.npc	high	stem skillpet_wc; tree enum
+npc	12188	skillpet_wc_teak	skill_woodcutting	woodcutting.npc	high	stem skillpet_wc; tree enum
+npc	12183	skillpet_wc_willow	skill_woodcutting	woodcutting.npc	high	stem skillpet_wc; tree enum
+npc	12185	skillpet_wc_yew	skill_woodcutting	woodcutting.npc	high	stem skillpet_wc; tree enum
+npc	12181	skillpetwc	skill_woodcutting	woodcutting.npc	high	stem skillpetwc beaver
+npc	2591	skippy_target	areas/rimmington	rimmington.npc	low	Skippy quest glass; near rimmington
+npc	7671	skotizo_pet	bosses/boss_skotizo	skotizo.npc	medium	Skotizo pet
+npc	1364	slagilith_birth	areas/area_ardougne_underground	ardougne_underground.npc	low	slagilith family; rock pile placement
+npc	1363	slagilith_hybernate	areas/area_ardougne_underground	ardougne_underground.npc	medium	placed ardougne underground
+npc	4634	slave_rowdy	quests/quest_desertrescue	desertrescue.npc	high	placed desertrescue square; lostcity quest
+npc	2	slayer_abberant_spectre_1	skill_slayer	slayer.npc	high	stem slayer_; slayer monster
+npc	3	slayer_abberant_spectre_2	skill_slayer	slayer.npc	high	stem slayer_; slayer monster
+npc	4	slayer_abberant_spectre_3	skill_slayer	slayer.npc	high	stem slayer_; slayer monster
+npc	5	slayer_abberant_spectre_4	skill_slayer	slayer.npc	high	stem slayer_; slayer monster
+npc	6	slayer_aberrantspectre_1_strongholdcave	skill_slayer	slayer.npc	high	stem slayer_; slayer monster
+npc	7	slayer_aberrantspectre_2_strongholdcave	skill_slayer	slayer.npc	high	stem slayer_; slayer monster
+npc	415	slayer_abyssal	skill_slayer	slayer.npc	high	stem slayer_; slayer monster
+npc	416	slayer_abyssal_strongholdcave	skill_slayer	slayer.npc	high	stem slayer_; slayer monster
+npc	15497	slayer_aquanite	skill_slayer	slayer.npc	high	stem slayer_; slayer monster
+npc	15498	slayer_aquanite_nolure	skill_slayer	slayer.npc	high	stem slayer_; slayer monster
+npc	417	slayer_basilisk	skill_slayer	slayer.npc	high	stem slayer_; slayer monster
+npc	491	slayer_cave_entomologist	skill_slayer	slayer.npc	medium	stem slayer_; slayer cave npc
+npc	419	slayer_cockatrice	skill_slayer	slayer.npc	high	stem slayer_; slayer monster
+varp	2071	varp_arcquest_main	quests/quest_ascentofarceuus	ascentofarceuus.varp	medium	arcquest; arceuus spellbook varbit
+npc	455	slayer_crawling_hand_big_3	skill_slayer	slayer.npc	high	stem slayer_; slayer monster
+npc	456	slayer_crawling_hand_big_4	skill_slayer	slayer.npc	high	stem slayer_; slayer monster
+npc	457	slayer_crawling_hand_big_5	skill_slayer	slayer.npc	high	stem slayer_; slayer monster
+npc	11161	slayer_dust_devil_guard	skill_slayer	slayer.npc	medium	stem slayer_; dust devil
+npc	413	slayer_gargoyle_dead	skill_slayer	slayer.npc	high	stem slayer_; slayer monster
+npc	14857	slayer_gryphon_1	skill_slayer	slayer.npc	medium	stem slayer_; gryphon
+npc	14858	slayer_gryphon_2	skill_slayer	slayer.npc	medium	stem slayer_; gryphon
+npc	14862	slayer_gryphon_boss_guardian	skill_slayer	slayer.npc	medium	stem slayer_; gryphon boss
+npc	14863	slayer_gryphon_boss_guardian_vis	skill_slayer	slayer.npc	medium	stem slayer_; gryphon boss
+npc	14861	slayer_gryphon_guardian	skill_slayer	slayer.npc	medium	stem slayer_; gryphon guardian
+npc	464	slayer_harpiebugswarm	skill_slayer	slayer.npc	high	stem slayer_; slayer monster
+npc	443	slayer_infernal_mage_1	skill_slayer	slayer.npc	high	stem slayer_; slayer monster
+npc	444	slayer_infernal_mage_2	skill_slayer	slayer.npc	high	stem slayer_; slayer monster
+npc	445	slayer_infernal_mage_3	skill_slayer	slayer.npc	high	stem slayer_; slayer monster
+npc	446	slayer_infernal_mage_4	skill_slayer	slayer.npc	high	stem slayer_; slayer monster
+npc	447	slayer_infernal_mage_5	skill_slayer	slayer.npc	high	stem slayer_; slayer monster
+npc	437	slayer_jelly_1	skill_slayer	slayer.npc	high	stem slayer_; slayer monster
+npc	438	slayer_jelly_2	skill_slayer	slayer.npc	high	stem slayer_; slayer monster
+npc	439	slayer_jelly_3	skill_slayer	slayer.npc	high	stem slayer_; slayer monster
+npc	440	slayer_jelly_4	skill_slayer	slayer.npc	high	stem slayer_; slayer monster
+npc	441	slayer_jelly_5	skill_slayer	slayer.npc	high	stem slayer_; slayer monster
+npc	442	slayer_jelly_6	skill_slayer	slayer.npc	high	stem slayer_; slayer monster
+npc	470	slayer_killerwatt_ball	skill_slayer	slayer.npc	high	stem slayer_; slayer monster
+npc	492	slayer_kraken	skill_slayer	slayer.npc	high	stem slayer_; cave kraken
+npc	5535	slayer_kraken_boss_tentacle	minigames/minigame_kraken	kraken.npc	medium	kraken boss tentacle
+npc	5534	slayer_kraken_boss_tentacle_whirlpool	minigames/minigame_kraken	kraken.npc	medium	kraken boss whirlpool
+npc	493	slayer_kraken_sub	skill_slayer	slayer.npc	medium	stem slayer_; cave kraken whirlpool
+npc	8699	slayer_larran	minigames/minigame_larran	larran.npc	medium	Larran boss; larran folder
+npc	15500	slayer_lava_strykewyrm	skill_slayer	slayer.npc	high	stem slayer_; slayer monster
+obj	23718	1dosedivinestrength	skill_herblore	herblore.obj	medium	divine potion; herblore skill
+npc	459	slayer_lizard_large1_green	skill_slayer	slayer.npc	high	stem slayer_; desert lizard
+npc	12003	slayer_lizard_large1_green_lowrange	skill_slayer	slayer.npc	high	stem slayer_; desert lizard
+npc	460	slayer_lizard_large2_sandy	skill_slayer	slayer.npc	high	stem slayer_; desert lizard
+npc	461	slayer_lizard_large3_sandy	skill_slayer	slayer.npc	high	stem slayer_; desert lizard
+npc	458	slayer_lizard_massive	skill_slayer	slayer.npc	high	stem slayer_; desert lizard
+npc	462	slayer_lizard_small1_green	skill_slayer	slayer.npc	high	stem slayer_; desert lizard
+npc	12004	slayer_lizard_small1_green_lowrange	skill_slayer	slayer.npc	high	stem slayer_; desert lizard
+npc	463	slayer_lizard_small2_sandy	skill_slayer	slayer.npc	high	stem slayer_; desert lizard
+npc	537	slayer_mutated_zygomite_adolescent	skill_slayer	slayer.npc	high	stem slayer_; zygomite
+npc	536	slayer_mutated_zygomite_adolescent_cap	skill_slayer	slayer.npc	high	stem slayer_; zygomite
+npc	535	slayer_mutated_zygomite_adolescent_cap_noop	skill_slayer	slayer.npc	high	stem slayer_; zygomite
+npc	533	slayer_mutated_zygomite_adolescent_cap_withop	skill_slayer	slayer.npc	high	stem slayer_; zygomite
+npc	1024	slayer_mutated_zygomite_adult	skill_slayer	slayer.npc	high	stem slayer_; zygomite
+npc	1023	slayer_mutated_zygomite_adult_cap	skill_slayer	slayer.npc	high	stem slayer_; zygomite
+npc	637	slayer_mutated_zygomite_adult_cap_noop	skill_slayer	slayer.npc	high	stem slayer_; zygomite
+npc	538	slayer_mutated_zygomite_adult_cap_withop	skill_slayer	slayer.npc	high	stem slayer_; zygomite
+npc	8	slayer_nechryael	skill_slayer	slayer.npc	high	stem slayer_; slayer monster
+npc	10	slayer_nechryael_spawn	skill_slayer	slayer.npc	high	stem slayer_; slayer monster
+npc	11	slayer_nechryael_strongholdcave	skill_slayer	slayer.npc	high	stem slayer_; slayer monster
+npc	433	slayer_pyrefiend_1	skill_slayer	slayer.npc	high	stem slayer_; slayer monster
+npc	434	slayer_pyrefiend_2	skill_slayer	slayer.npc	high	stem slayer_; slayer monster
+npc	435	slayer_pyrefiend_3	skill_slayer	slayer.npc	high	stem slayer_; slayer monster
+npc	436	slayer_pyrefiend_4	skill_slayer	slayer.npc	high	stem slayer_; slayer monster
+npc	15499	slayer_reef_snake	skill_slayer	slayer.npc	high	stem slayer_; slayer monster
+npc	421	slayer_rockslug	skill_slayer	slayer.npc	high	stem slayer_; slayer monster
+npc	422	slayer_rockslug_baby	skill_slayer	slayer.npc	high	stem slayer_; slayer monster
+npc	14423	slayer_rockslug_crypt_of_tonali	skill_slayer	slayer.npc	medium	stem slayer_; rockslug family
+npc	430	slayer_turoth_baby	skill_slayer	slayer.npc	high	stem slayer_; slayer monster
+npc	429	slayer_turoth_child	skill_slayer	slayer.npc	high	stem slayer_; slayer monster
+npc	427	slayer_turoth_dad	skill_slayer	slayer.npc	high	stem slayer_; slayer monster
+npc	428	slayer_turoth_mum	skill_slayer	slayer.npc	high	stem slayer_; slayer monster
+npc	8267	slepe_boatman	areas/area_slepe	slepe.npc	medium	stem slepe_; boat to Slepe
+npc	8268	slepe_boatman_return	areas/area_slepe	slepe.npc	medium	stem slepe_; boat from Slepe
+npc	9836	slepe_child_male_2	areas/area_slepe	slepe.npc	medium	stem slepe_; placed 57_51
+npc	9838	slepe_child_male_3	areas/area_slepe	slepe.npc	medium	stem slepe_; placed 58_51
+npc	9840	slepe_child_male_4	areas/area_slepe	slepe.npc	medium	stem slepe_; placed 57_51
+npc	9842	slepe_child_female_1	areas/area_slepe	slepe.npc	medium	stem slepe_; placed 57_51
+npc	9844	slepe_child_female_2	areas/area_slepe	slepe.npc	medium	stem slepe_; placed 57_51
+npc	9846	slepe_child_female_3	areas/area_slepe	slepe.npc	medium	stem slepe_; placed 57_51
+npc	9848	slepe_child_female_4	areas/area_slepe	slepe.npc	medium	stem slepe_; placed 57_51
+npc	9843	slepe_child_female_1_inside	areas/area_slepe	slepe.npc	medium	stem slepe_; placed 57_51
+npc	9789	slepe_child_female_1_vis	areas/area_slepe	slepe.npc	medium	stem slepe_; child variant
+npc	9845	slepe_child_female_2_inside	areas/area_slepe	slepe.npc	medium	stem slepe_; placed 57_51
+npc	9790	slepe_child_female_2_vis	areas/area_slepe	slepe.npc	medium	stem slepe_; child variant
+npc	9847	slepe_child_female_3_post	areas/area_slepe	slepe.npc	medium	stem slepe_; placed 57_52
+npc	9791	slepe_child_female_3_vis	areas/area_slepe	slepe.npc	medium	stem slepe_; child variant
+npc	9849	slepe_child_female_4_post	areas/area_slepe	slepe.npc	medium	stem slepe_; placed 57_52
+npc	9792	slepe_child_female_4_vis	areas/area_slepe	slepe.npc	medium	stem slepe_; child variant
+npc	9837	slepe_child_male_2_inside	areas/area_slepe	slepe.npc	medium	stem slepe_; placed 57_51
+npc	9786	slepe_child_male_2_vis	areas/area_slepe	slepe.npc	medium	stem slepe_; child variant
+npc	9839	slepe_child_male_3_inside	areas/area_slepe	slepe.npc	medium	stem slepe_; placed 57_51
+npc	9787	slepe_child_male_3_vis	areas/area_slepe	slepe.npc	medium	stem slepe_; child variant
+npc	9841	slepe_child_male_4_post	areas/area_slepe	slepe.npc	medium	stem slepe_; placed 57_51
+npc	9788	slepe_child_male_4_vis	areas/area_slepe	slepe.npc	medium	stem slepe_; child variant
+npc	9826	slepe_crombwick	areas/area_slepe	slepe.npc	medium	stem slepe_; placed 58_52
+npc	9825	slepe_damien	areas/area_slepe	slepe.npc	medium	stem slepe_; placed 58_52
+npc	8273	slepe_lector	areas/area_slepe	slepe.npc	medium	stem slepe_; Lector Gura
+npc	9827	slepe_monk	areas/area_slepe	slepe.npc	medium	stem slepe_; placed 57_51
+npc	9829	slepe_poor_man1_inside	areas/area_slepe	slepe.npc	medium	stem slepe_; placed 57_51
+npc	9831	slepe_poor_man2_inside	areas/area_slepe	slepe.npc	medium	stem slepe_; placed 57_51
+npc	9832	slepe_poor_woman1	areas/area_slepe	slepe.npc	medium	stem slepe_; placed 57_51
+npc	9833	slepe_poor_woman1_inside	areas/area_slepe	slepe.npc	medium	stem slepe_; placed 57_51
+npc	9835	slepe_poor_woman2_inside	areas/area_slepe	slepe.npc	medium	stem slepe_; placed 57_51
+npc	8269	slepe_posh_man1	areas/area_slepe	slepe.npc	medium	stem slepe_; placed 58_51
+npc	8270	slepe_posh_man2	areas/area_slepe	slepe.npc	medium	stem slepe_; placed 58_51
+npc	8271	slepe_posh_man3	areas/area_slepe	slepe.npc	medium	stem slepe_; placed 58_51
+npc	8274	slepe_sister1	areas/area_slepe	slepe.npc	medium	stem slepe_; placed 58_51
+npc	8275	slepe_sister2	areas/area_slepe	slepe.npc	medium	stem slepe_; placed 58_51
+npc	5163	slice_cave_goblin1	quests/quest_anothersliceofham	slice_tunnel.npc	medium	stem slice_; tunnel creatures
+npc	5164	slice_cave_goblin2	quests/quest_anothersliceofham	slice_tunnel.npc	medium	stem slice_; tunnel creatures
+npc	5165	slice_cave_goblin3	quests/quest_anothersliceofham	slice_tunnel.npc	medium	stem slice_; tunnel creatures
+npc	5166	slice_cave_goblin4	quests/quest_anothersliceofham	slice_tunnel.npc	medium	stem slice_; tunnel creatures
+npc	5167	slice_cave_goblin5	quests/quest_anothersliceofham	slice_tunnel.npc	medium	stem slice_; tunnel creatures
+npc	5168	slice_cave_goblin6	quests/quest_anothersliceofham	slice_tunnel.npc	medium	stem slice_; tunnel creatures
+npc	5169	slice_cave_goblin_inspector	quests/quest_anothersliceofham	slice_tunnel.npc	medium	stem slice_; tunnel creatures
+npc	5170	slice_dwarf1	quests/quest_anothersliceofham	slice_tunnel.npc	medium	stem slice_; tunnel creatures
+npc	5171	slice_dwarf2	quests/quest_anothersliceofham	slice_tunnel.npc	medium	stem slice_; tunnel creatures
+npc	5172	slice_dwarf3	quests/quest_anothersliceofham	slice_tunnel.npc	medium	stem slice_; tunnel creatures
+npc	5173	slice_dwarf4	quests/quest_anothersliceofham	slice_tunnel.npc	medium	stem slice_; tunnel creatures
+npc	5174	slice_dwarf5	quests/quest_anothersliceofham	slice_tunnel.npc	medium	stem slice_; tunnel creatures
+npc	5175	slice_dwarf6	quests/quest_anothersliceofham	slice_tunnel.npc	medium	stem slice_; tunnel creatures
+npc	6283	slice_dwarf_alvijar_postquest	quests/quest_anothersliceofham	slice.npc	high	stem slice_; placed dorgeshkaan
+npc	5176	slice_dwarf_inspector	quests/quest_anothersliceofham	slice_tunnel.npc	medium	stem slice_; tunnel creatures
+npc	5184	slice_zanik_multi_there	quests/quest_anothersliceofham	slice.npc	high	stem slice_; Zanik
+npc	5159	slice_zanik_speech	quests/quest_anothersliceofham	slice.npc	high	stem slice_; Zanik
+npc	4799	slug2_giant_lobster_peaceful	quests/quest_theslugmenace	theslugmenace.npc	high	stem slug2; Slug Menace
+npc	4805	slug2_hobgoblin_armed_1	quests/quest_theslugmenace	theslugmenace.npc	high	stem slug2; Slug Menace
+npc	6251	slug2_invisi_lobster	quests/quest_theslugmenace	theslugmenace.npc	high	stem slug2; Slug Menace
+npc	4789	slug2_lovecraft	quests/quest_theslugmenace	theslugmenace.npc	high	stem slug2; placed witchaven
+npc	4798	slug2_prince_noncombat	quests/quest_theslugmenace	theslugmenace.npc	high	stem slug2; Slug Prince
+npc	4801	slug2_seaslug	quests/quest_theslugmenace	theslugmenace.npc	high	stem slug2; Slug Menace
+npc	4796	slug2_the_slug_queen	quests/quest_theslugmenace	theslugmenace.npc	high	stem slug2; Slug Queen
+npc	2827	small_bat	npc	bat.npc	medium	generic bat many areas
+npc	10888	small_bat_outdoors	npc	bat.npc	medium	generic bat many areas
+npc	14042	small_bat_outdoors_lowwander	npc	bat.npc	medium	generic bat family
+npc	3026	smallscorpion	npc	scorpion.npc	medium	generic scorpion many areas
+npc	7655	smoke_devil_smokecloud	minigames/minigame_thermy	thermy.npc	medium	smoke devil boss cloud
+npc	6639	smoke_pet	minigames/minigame_thermy	thermy.npc	medium	smoke devil pet
+npc	8483	smoke_pet_old	minigames/minigame_thermy	thermy.npc	medium	smoke devil pet
+npc	2845	snake	npc	snake.npc	medium	generic snake many areas
+npc	2132	snake_pet_blue	minigames/minigame_zulrah	zulrah.npc	medium	Zulrah snakeling pet
+npc	2130	snake_pet_green	minigames/minigame_zulrah	zulrah.npc	medium	Zulrah snakeling pet
+npc	2131	snake_pet_orange	minigames/minigame_zulrah	zulrah.npc	medium	Zulrah snakeling pet
+npc	12857	solheredit_pet	minigames/minigame_colosseum	colosseum.npc	medium	Sol Heredit pet; colosseum
+npc	2514	sos_death_ankou	areas/area_stronghold	stronghold.npc	medium	stem sos_; placed stronghold
+obj	1073	adamant_platelegs	skill_combat	combat.obj	medium	lostcity skill_combat; armour
+npc	2515	sos_death_ankou2	areas/area_stronghold	stronghold.npc	medium	stem sos_; placed stronghold
+npc	2516	sos_death_ankou3	areas/area_stronghold	stronghold.npc	medium	stem sos_; placed stronghold
+npc	2517	sos_death_ankou_strongholdcave	areas/area_stronghold	stronghold.npc	medium	stem sos_; stronghold family
+npc	2518	sos_death_ankou_strongholdcave_2	areas/area_stronghold	stronghold.npc	medium	stem sos_; stronghold family
+npc	2519	sos_death_ankou_strongholdcave_3	areas/area_stronghold	stronghold.npc	medium	stem sos_; stronghold family
+npc	2527	sos_death_ghost	areas/area_stronghold	stronghold.npc	medium	stem sos_; placed stronghold
+npc	2531	sos_death_ghost2	areas/area_stronghold	stronghold.npc	medium	stem sos_; placed stronghold
+npc	2532	sos_death_ghost2_b	areas/area_stronghold	stronghold.npc	medium	stem sos_; ghost2 family
+npc	2533	sos_death_ghost2_c	areas/area_stronghold	stronghold.npc	medium	stem sos_; ghost2 family
+npc	2534	sos_death_ghost2_d	areas/area_stronghold	stronghold.npc	medium	stem sos_; ghost2 family
+npc	2528	sos_death_ghost_b	areas/area_stronghold	stronghold.npc	medium	stem sos_; placed stronghold
+npc	2529	sos_death_ghost_c	areas/area_stronghold	stronghold.npc	medium	stem sos_; placed stronghold
+npc	2530	sos_death_ghost_d	areas/area_stronghold	stronghold.npc	medium	stem sos_; placed stronghold

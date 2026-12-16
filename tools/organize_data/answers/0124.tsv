@@ -1,257 +1,257 @@
 type	id	name	home_folder	home_file	confidence	reason
-obj	26806	placeholder_tiara_elemental	skill_runecraft	configs/runecraft.obj	medium	tiara family; runecraft
-obj	19254	placeholder_tiara_fire	skill_runecraft	configs/runecraft.obj	medium	tiara family; runecraft
-obj	26790	placeholder_tiara_gold	skill_runecraft	configs/runecraft.obj	medium	tiara family; runecraft
-obj	19258	placeholder_tiara_law	skill_runecraft	configs/runecraft.obj	medium	tiara family; runecraft
-obj	19250	placeholder_tiara_mind	skill_runecraft	configs/runecraft.obj	medium	tiara family; runecraft
-obj	19247	placeholder_tiara_mould	skill_runecraft	configs/runecraft.obj	medium	tiara family; runecraft
-obj	19256	placeholder_tiara_nature	skill_runecraft	configs/runecraft.obj	medium	tiara family; runecraft
-obj	19251	placeholder_tiara_water	skill_runecraft	configs/runecraft.obj	medium	tiara family; runecraft
-obj	10034	chinchompa_big_captured	skill_hunter	configs/hunter.obj	medium	hunter box chinchompa product
-obj	22123	placeholder_tiara_wrath	skill_runecraft	configs/runecraft.obj	medium	tiara family; runecraft
+obj	26806	placeholder_tiara_elemental	skill_runecraft	runecraft.obj	medium	tiara family; runecraft
+obj	19254	placeholder_tiara_fire	skill_runecraft	runecraft.obj	medium	tiara family; runecraft
+obj	26790	placeholder_tiara_gold	skill_runecraft	runecraft.obj	medium	tiara family; runecraft
+obj	19258	placeholder_tiara_law	skill_runecraft	runecraft.obj	medium	tiara family; runecraft
+obj	19250	placeholder_tiara_mind	skill_runecraft	runecraft.obj	medium	tiara family; runecraft
+obj	19247	placeholder_tiara_mould	skill_runecraft	runecraft.obj	medium	tiara family; runecraft
+obj	19256	placeholder_tiara_nature	skill_runecraft	runecraft.obj	medium	tiara family; runecraft
+obj	19251	placeholder_tiara_water	skill_runecraft	runecraft.obj	medium	tiara family; runecraft
+obj	10034	chinchompa_big_captured	skill_hunter	hunter.obj	medium	hunter box chinchompa product
+obj	22123	placeholder_tiara_wrath	skill_runecraft	runecraft.obj	medium	tiara family; runecraft
 obj	17642	placeholder_timberbeam	stay	-	medium	no evidence for home
-obj	16234	placeholder_tin_ore	skill_mining	configs/mining.obj	medium	ore resource
-obj	18882	placeholder_tinderbox	skill_firemaking	configs/firemaking.obj	medium	firemaking tool
+obj	16234	placeholder_tin_ore	skill_mining	mining.obj	medium	ore resource
+obj	18882	placeholder_tinderbox	skill_firemaking	firemaking.obj	medium	firemaking tool
 obj	18803	placeholder_tiny_net	stay	-	medium	no evidence for home
-obj	18474	placeholder_tithe_reward_feet_male	skill_farming	configs/farming.obj	medium	Tithe Farm reward outfit
-obj	18475	placeholder_tithe_reward_feet_female	skill_farming	configs/farming.obj	medium	Tithe Farm reward outfit
-obj	18476	placeholder_tithe_reward_hat_male	skill_farming	configs/farming.obj	medium	Tithe Farm reward outfit
-obj	18477	placeholder_tithe_reward_hat_female	skill_farming	configs/farming.obj	medium	Tithe Farm reward outfit
-obj	18470	placeholder_tithe_reward_legs_male	skill_farming	configs/farming.obj	medium	Tithe Farm reward outfit
-obj	18471	placeholder_tithe_reward_legs_female	skill_farming	configs/farming.obj	medium	Tithe Farm reward outfit
-obj	18472	placeholder_tithe_reward_torso_male	skill_farming	configs/farming.obj	medium	Tithe Farm reward outfit
-obj	18473	placeholder_tithe_reward_torso_female	skill_farming	configs/farming.obj	medium	Tithe Farm reward outfit
-obj	27224	placeholder_toa_akkha_ashes	minigames/minigame_toa	configs/toa.obj	high	stem toa_; minigame folder
-obj	27371	placeholder_toa_amascut_mask	minigames/minigame_toa	configs/toa.obj	high	stem toa_; minigame folder
-obj	27222	placeholder_toa_baba_banana	minigames/minigame_toa	configs/toa.obj	high	stem toa_; minigame folder
-obj	27303	placeholder_toa_book_akkha	minigames/minigame_toa	configs/toa.obj	high	stem toa_; minigame folder
-obj	27305	placeholder_toa_book_baba	minigames/minigame_toa	configs/toa.obj	high	stem toa_; minigame folder
-obj	27313	placeholder_toa_book_icthlarin	minigames/minigame_toa	configs/toa.obj	high	stem toa_; minigame folder
-obj	27307	placeholder_toa_book_kephri	minigames/minigame_toa	configs/toa.obj	high	stem toa_; minigame folder
-obj	27301	placeholder_toa_book_lobby	minigames/minigame_toa	configs/toa.obj	high	stem toa_; minigame folder
-obj	27311	placeholder_toa_book_wardens	minigames/minigame_toa	configs/toa.obj	high	stem toa_; minigame folder
-obj	27309	placeholder_toa_book_zebak	minigames/minigame_toa	configs/toa.obj	high	stem toa_; minigame folder
-obj	27215	placeholder_toa_kephri_poo	minigames/minigame_toa	configs/toa.obj	high	stem toa_; minigame folder
-obj	27218	placeholder_toa_loot_poo	minigames/minigame_toa	configs/toa.obj	high	stem toa_; minigame folder
-obj	27294	placeholder_toa_rune_cache	minigames/minigame_toa	configs/toa.obj	high	stem toa_; minigame folder
-obj	27220	placeholder_toa_zebak_fang	minigames/minigame_toa	configs/toa.obj	high	stem toa_; minigame folder
-obj	19058	placeholder_toad_batta	skill_cooking	configs/gnome_cooking/gnome_products.obj	medium	gnome cooking product
-obj	19056	placeholder_toad_crunchies	skill_cooking	configs/gnome_cooking/gnome_products.obj	medium	gnome cooking product
-obj	15222	placeholder_toadflax	skill_herblore	configs/herblore.obj	medium	herb and potion vial
-obj	13770	placeholder_toadflax_seed	skill_farming	configs/farming.obj	medium	farming seed
-obj	19292	placeholder_toadflaxvial	skill_herblore	configs/herblore.obj	medium	herb and potion vial
-obj	22507	placeholder_tob_book_bloat	minigames/minigame_tob	configs/tob.obj	high	stem tob_; minigame folder
-obj	22505	placeholder_tob_book_maiden	minigames/minigame_tob	configs/tob.obj	high	stem tob_; minigame folder
-obj	22509	placeholder_tob_book_nylocas	minigames/minigame_tob	configs/tob.obj	high	stem tob_; minigame folder
-obj	22511	placeholder_tob_book_sotetseg	minigames/minigame_tob	configs/tob.obj	high	stem tob_; minigame folder
-obj	22515	placeholder_tob_book_verzik	minigames/minigame_tob	configs/tob.obj	high	stem tob_; minigame folder
-obj	22513	placeholder_tob_book_xarpus	minigames/minigame_tob	configs/tob.obj	high	stem tob_; minigame folder
-obj	25747	placeholder_tob_hardmode_dust	minigames/minigame_tob	configs/tob.obj	high	stem tob_; minigame folder
-obj	25743	placeholder_tob_hardmode_kit	minigames/minigame_tob	configs/tob.obj	high	stem tob_; minigame folder
-npc	1399	king_roald_cutscene	npc	configs/king_roald.npc	medium	two quests use; real; generic person
-obj	25745	placeholder_tob_hardmode_kit_blood	minigames/minigame_tob	configs/tob.obj	high	stem tob_; minigame folder
-obj	22518	placeholder_tob_teleport	minigames/minigame_tob	configs/tob.obj	high	stem tob_; minigame folder
+obj	18474	placeholder_tithe_reward_feet_male	skill_farming	farming.obj	medium	Tithe Farm reward outfit
+obj	18475	placeholder_tithe_reward_feet_female	skill_farming	farming.obj	medium	Tithe Farm reward outfit
+obj	18476	placeholder_tithe_reward_hat_male	skill_farming	farming.obj	medium	Tithe Farm reward outfit
+obj	18477	placeholder_tithe_reward_hat_female	skill_farming	farming.obj	medium	Tithe Farm reward outfit
+obj	18470	placeholder_tithe_reward_legs_male	skill_farming	farming.obj	medium	Tithe Farm reward outfit
+obj	18471	placeholder_tithe_reward_legs_female	skill_farming	farming.obj	medium	Tithe Farm reward outfit
+obj	18472	placeholder_tithe_reward_torso_male	skill_farming	farming.obj	medium	Tithe Farm reward outfit
+obj	18473	placeholder_tithe_reward_torso_female	skill_farming	farming.obj	medium	Tithe Farm reward outfit
+obj	27224	placeholder_toa_akkha_ashes	minigames/minigame_toa	toa.obj	high	stem toa_; minigame folder
+obj	27371	placeholder_toa_amascut_mask	minigames/minigame_toa	toa.obj	high	stem toa_; minigame folder
+obj	27222	placeholder_toa_baba_banana	minigames/minigame_toa	toa.obj	high	stem toa_; minigame folder
+obj	27303	placeholder_toa_book_akkha	minigames/minigame_toa	toa.obj	high	stem toa_; minigame folder
+obj	27305	placeholder_toa_book_baba	minigames/minigame_toa	toa.obj	high	stem toa_; minigame folder
+obj	27313	placeholder_toa_book_icthlarin	minigames/minigame_toa	toa.obj	high	stem toa_; minigame folder
+obj	27307	placeholder_toa_book_kephri	minigames/minigame_toa	toa.obj	high	stem toa_; minigame folder
+obj	27301	placeholder_toa_book_lobby	minigames/minigame_toa	toa.obj	high	stem toa_; minigame folder
+obj	27311	placeholder_toa_book_wardens	minigames/minigame_toa	toa.obj	high	stem toa_; minigame folder
+obj	27309	placeholder_toa_book_zebak	minigames/minigame_toa	toa.obj	high	stem toa_; minigame folder
+obj	27215	placeholder_toa_kephri_poo	minigames/minigame_toa	toa.obj	high	stem toa_; minigame folder
+obj	27218	placeholder_toa_loot_poo	minigames/minigame_toa	toa.obj	high	stem toa_; minigame folder
+obj	27294	placeholder_toa_rune_cache	minigames/minigame_toa	toa.obj	high	stem toa_; minigame folder
+obj	27220	placeholder_toa_zebak_fang	minigames/minigame_toa	toa.obj	high	stem toa_; minigame folder
+obj	19058	placeholder_toad_batta	skill_cooking	gnome_cooking/gnome_products.obj	medium	gnome cooking product
+obj	19056	placeholder_toad_crunchies	skill_cooking	gnome_cooking/gnome_products.obj	medium	gnome cooking product
+obj	15222	placeholder_toadflax	skill_herblore	herblore.obj	medium	herb and potion vial
+obj	13770	placeholder_toadflax_seed	skill_farming	farming.obj	medium	farming seed
+obj	19292	placeholder_toadflaxvial	skill_herblore	herblore.obj	medium	herb and potion vial
+obj	22507	placeholder_tob_book_bloat	minigames/minigame_tob	tob.obj	high	stem tob_; minigame folder
+obj	22505	placeholder_tob_book_maiden	minigames/minigame_tob	tob.obj	high	stem tob_; minigame folder
+obj	22509	placeholder_tob_book_nylocas	minigames/minigame_tob	tob.obj	high	stem tob_; minigame folder
+obj	22511	placeholder_tob_book_sotetseg	minigames/minigame_tob	tob.obj	high	stem tob_; minigame folder
+obj	22515	placeholder_tob_book_verzik	minigames/minigame_tob	tob.obj	high	stem tob_; minigame folder
+obj	22513	placeholder_tob_book_xarpus	minigames/minigame_tob	tob.obj	high	stem tob_; minigame folder
+obj	25747	placeholder_tob_hardmode_dust	minigames/minigame_tob	tob.obj	high	stem tob_; minigame folder
+obj	25743	placeholder_tob_hardmode_kit	minigames/minigame_tob	tob.obj	high	stem tob_; minigame folder
+npc	1399	king_roald_cutscene	npc	king_roald.npc	medium	two quests use; real; generic person
+obj	25745	placeholder_tob_hardmode_kit_blood	minigames/minigame_tob	tob.obj	high	stem tob_; minigame folder
+obj	22518	placeholder_tob_teleport	minigames/minigame_tob	tob.obj	high	stem tob_; minigame folder
 obj	17078	placeholder_toban_key	stay	-	medium	no evidence for home
-obj	15752	placeholder_tog_bowl	minigames/game_tearsofguthix	configs/tog.obj	high	stem tog_; minigame folder
-obj	15748	placeholder_tog_sapphire_lantern_empty	minigames/game_tearsofguthix	configs/tog.obj	high	stem tog_; minigame folder
-obj	15749	placeholder_tog_sapphire_lantern_unlit	minigames/game_tearsofguthix	configs/tog.obj	high	stem tog_; minigame folder
-obj	15750	placeholder_tog_sapphire_lantern_lit	minigames/game_tearsofguthix	configs/tog.obj	high	stem tog_; minigame folder
-obj	15751	placeholder_tog_stone	minigames/game_tearsofguthix	configs/tog.obj	high	stem tog_; minigame folder
-obj	16592	placeholder_tol_bar	quests/quest_toweroflife	configs/toweroflife.obj	high	stem tol_; Tower of Life
-obj	16596	placeholder_tol_black_sack	quests/quest_toweroflife	configs/toweroflife.obj	high	stem tol_; Tower of Life
-obj	16586	placeholder_tol_glue	quests/quest_toweroflife	configs/toweroflife.obj	high	stem tol_; Tower of Life
-obj	16597	placeholder_tol_gold_sack	quests/quest_toweroflife	configs/toweroflife.obj	high	stem tol_; Tower of Life
-obj	16594	placeholder_tol_green_sack	quests/quest_toweroflife	configs/toweroflife.obj	high	stem tol_; Tower of Life
-obj	16589	placeholder_tol_metal_sheet	quests/quest_toweroflife	configs/toweroflife.obj	high	stem tol_; Tower of Life
-obj	16587	placeholder_tol_pipe	quests/quest_toweroflife	configs/toweroflife.obj	high	stem tol_; Tower of Life
-obj	16593	placeholder_tol_plain_sack	quests/quest_toweroflife	configs/toweroflife.obj	high	stem tol_; Tower of Life
-obj	16584	placeholder_tol_player_construction_boots	quests/quest_toweroflife	configs/toweroflife.obj	high	stem tol_; Tower of Life
-obj	16581	placeholder_tol_player_construction_hardhat	quests/quest_toweroflife	configs/toweroflife.obj	high	stem tol_; Tower of Life
-obj	16582	placeholder_tol_player_construction_shirt	quests/quest_toweroflife	configs/toweroflife.obj	high	stem tol_; Tower of Life
-obj	16583	placeholder_tol_player_construction_trousers	quests/quest_toweroflife	configs/toweroflife.obj	high	stem tol_; Tower of Life
-obj	16590	placeholder_tol_pressure_ball	quests/quest_toweroflife	configs/toweroflife.obj	high	stem tol_; Tower of Life
-obj	16595	placeholder_tol_red_sack	quests/quest_toweroflife	configs/toweroflife.obj	high	stem tol_; Tower of Life
-obj	16588	placeholder_tol_ring	quests/quest_toweroflife	configs/toweroflife.obj	high	stem tol_; Tower of Life
-obj	16585	placeholder_tol_rivets	quests/quest_toweroflife	configs/toweroflife.obj	high	stem tol_; Tower of Life
-obj	16598	placeholder_tol_rune_sack	quests/quest_toweroflife	configs/toweroflife.obj	high	stem tol_; Tower of Life
-obj	16580	placeholder_tol_tea	quests/quest_toweroflife	configs/toweroflife.obj	high	stem tol_; Tower of Life
-obj	16591	placeholder_tol_wheel	quests/quest_toweroflife	configs/toweroflife.obj	high	stem tol_; Tower of Life
-obj	13800	placeholder_tomato_seed	skill_farming	configs/farming.obj	medium	farming seed
+obj	15752	placeholder_tog_bowl	minigames/game_tearsofguthix	tog.obj	high	stem tog_; minigame folder
+obj	15748	placeholder_tog_sapphire_lantern_empty	minigames/game_tearsofguthix	tog.obj	high	stem tog_; minigame folder
+obj	15749	placeholder_tog_sapphire_lantern_unlit	minigames/game_tearsofguthix	tog.obj	high	stem tog_; minigame folder
+obj	15750	placeholder_tog_sapphire_lantern_lit	minigames/game_tearsofguthix	tog.obj	high	stem tog_; minigame folder
+obj	15751	placeholder_tog_stone	minigames/game_tearsofguthix	tog.obj	high	stem tog_; minigame folder
+obj	16592	placeholder_tol_bar	quests/quest_toweroflife	toweroflife.obj	high	stem tol_; Tower of Life
+obj	16596	placeholder_tol_black_sack	quests/quest_toweroflife	toweroflife.obj	high	stem tol_; Tower of Life
+obj	16586	placeholder_tol_glue	quests/quest_toweroflife	toweroflife.obj	high	stem tol_; Tower of Life
+obj	16597	placeholder_tol_gold_sack	quests/quest_toweroflife	toweroflife.obj	high	stem tol_; Tower of Life
+obj	16594	placeholder_tol_green_sack	quests/quest_toweroflife	toweroflife.obj	high	stem tol_; Tower of Life
+obj	16589	placeholder_tol_metal_sheet	quests/quest_toweroflife	toweroflife.obj	high	stem tol_; Tower of Life
+obj	16587	placeholder_tol_pipe	quests/quest_toweroflife	toweroflife.obj	high	stem tol_; Tower of Life
+obj	16593	placeholder_tol_plain_sack	quests/quest_toweroflife	toweroflife.obj	high	stem tol_; Tower of Life
+obj	16584	placeholder_tol_player_construction_boots	quests/quest_toweroflife	toweroflife.obj	high	stem tol_; Tower of Life
+obj	16581	placeholder_tol_player_construction_hardhat	quests/quest_toweroflife	toweroflife.obj	high	stem tol_; Tower of Life
+obj	16582	placeholder_tol_player_construction_shirt	quests/quest_toweroflife	toweroflife.obj	high	stem tol_; Tower of Life
+obj	16583	placeholder_tol_player_construction_trousers	quests/quest_toweroflife	toweroflife.obj	high	stem tol_; Tower of Life
+obj	16590	placeholder_tol_pressure_ball	quests/quest_toweroflife	toweroflife.obj	high	stem tol_; Tower of Life
+obj	16595	placeholder_tol_red_sack	quests/quest_toweroflife	toweroflife.obj	high	stem tol_; Tower of Life
+obj	16588	placeholder_tol_ring	quests/quest_toweroflife	toweroflife.obj	high	stem tol_; Tower of Life
+obj	16585	placeholder_tol_rivets	quests/quest_toweroflife	toweroflife.obj	high	stem tol_; Tower of Life
+obj	16598	placeholder_tol_rune_sack	quests/quest_toweroflife	toweroflife.obj	high	stem tol_; Tower of Life
+obj	16580	placeholder_tol_tea	quests/quest_toweroflife	toweroflife.obj	high	stem tol_; Tower of Life
+obj	16591	placeholder_tol_wheel	quests/quest_toweroflife	toweroflife.obj	high	stem tol_; Tower of Life
+obj	13800	placeholder_tomato_seed	skill_farming	farming.obj	medium	farming seed
 obj	30065	placeholder_tome_of_earth	stay	-	medium	no evidence for home
-obj	20715	placeholder_tome_of_fire	minigames/minigame_wintertodt	configs/wintertodt.obj	medium	Wintertodt reward tome
-obj	25575	placeholder_tome_of_water	minigames/minigame_tempoross	configs/tempoross.obj	medium	Tempoross reward tome
+obj	20715	placeholder_tome_of_fire	minigames/minigame_wintertodt	wintertodt.obj	medium	Wintertodt reward tome
+obj	25575	placeholder_tome_of_water	minigames/minigame_tempoross	tempoross.obj	medium	Tempoross reward tome
 obj	29960	placeholder_tonameyo_white	stay	-	medium	no evidence for home
 obj	15964	placeholder_top_hat	stay	-	medium	no evidence for home
-obj	21125	placeholder_topaz_bracelet	skill_crafting	configs/crafting.obj	medium	crafted topaz jewellery
-obj	21098	placeholder_topaz_necklace	skill_crafting	configs/crafting.obj	medium	crafted topaz jewellery
-obj	21089	placeholder_topaz_ring	skill_crafting	configs/crafting.obj	medium	crafted topaz jewellery
+obj	21125	placeholder_topaz_bracelet	skill_crafting	crafting.obj	medium	crafted topaz jewellery
+obj	21098	placeholder_topaz_necklace	skill_crafting	crafting.obj	medium	crafted topaz jewellery
+obj	21089	placeholder_topaz_ring	skill_crafting	crafting.obj	medium	crafted topaz jewellery
 obj	15965	placeholder_tophat_monacle	stay	-	medium	no evidence for home
 obj	18884	placeholder_torch_lit	stay	-	medium	no evidence for home
 obj	18885	placeholder_torch_unlit	stay	-	medium	no evidence for home
-obj	23350	placeholder_tormented_kit	bosses/boss_tormented_demons	configs/tormented_demons.obj	medium	tormented demon drop and kit
-loc	7794	calquat_tree_3_diseased	skill_farming	configs/farming.loc	high	farming patch loc; used by patches
-obj	29582	placeholder_tormented_synapse	bosses/boss_tormented_demons	configs/tormented_demons.obj	medium	tormented demon drop and kit
-obj	15227	placeholder_torstol	skill_herblore	configs/herblore.obj	medium	herb and potion vial
-obj	13778	placeholder_torstol_seed	skill_farming	configs/farming.obj	medium	farming seed
-obj	19300	placeholder_torstolvial	skill_herblore	configs/herblore.obj	medium	herb and potion vial
-obj	31394	placeholder_tortugan_scute	quests/quest_troubledtortugans	configs/troubledtortugans.obj	medium	stem tortugan; Troubled Tortugans
-obj	31399	placeholder_tortugan_shield	quests/quest_troubledtortugans	configs/troubledtortugans.obj	medium	stem tortugan; Troubled Tortugans
+obj	23350	placeholder_tormented_kit	bosses/boss_tormented_demons	tormented_demons.obj	medium	tormented demon drop and kit
+loc	7794	calquat_tree_3_diseased	skill_farming	farming.loc	high	farming patch loc; used by patches
+obj	29582	placeholder_tormented_synapse	bosses/boss_tormented_demons	tormented_demons.obj	medium	tormented demon drop and kit
+obj	15227	placeholder_torstol	skill_herblore	herblore.obj	medium	herb and potion vial
+obj	13778	placeholder_torstol_seed	skill_farming	farming.obj	medium	farming seed
+obj	19300	placeholder_torstolvial	skill_herblore	herblore.obj	medium	herb and potion vial
+obj	31394	placeholder_tortugan_scute	quests/quest_troubledtortugans	troubledtortugans.obj	medium	stem tortugan; Troubled Tortugans
+obj	31399	placeholder_tortugan_shield	quests/quest_troubledtortugans	troubledtortugans.obj	medium	stem tortugan; Troubled Tortugans
 obj	20064	placeholder_torture_kit	stay	-	medium	no evidence for home
-obj	26385	placeholder_torva_chest	skill_combat	configs/combat.obj	medium	combat armour
-obj	28257	placeholder_torva_chest_sanguine	skill_combat	configs/combat.obj	medium	combat armour
-obj	26383	placeholder_torva_helm	skill_combat	configs/combat.obj	medium	combat armour
-obj	28255	placeholder_torva_helm_sanguine	skill_combat	configs/combat.obj	medium	combat armour
-obj	26387	placeholder_torva_legs	skill_combat	configs/combat.obj	medium	combat armour
-obj	28259	placeholder_torva_legs_sanguine	skill_combat	configs/combat.obj	medium	combat armour
-obj	33327	placeholder_tots_i_charged_orn	skill_combat	configs/combat.obj	medium	ornament weapon variants
-obj	33325	placeholder_tots_orn	skill_combat	configs/combat.obj	medium	ornament weapon variants
+obj	26385	placeholder_torva_chest	skill_combat	combat.obj	medium	combat armour
+obj	28257	placeholder_torva_chest_sanguine	skill_combat	combat.obj	medium	combat armour
+obj	26383	placeholder_torva_helm	skill_combat	combat.obj	medium	combat armour
+obj	28255	placeholder_torva_helm_sanguine	skill_combat	combat.obj	medium	combat armour
+obj	26387	placeholder_torva_legs	skill_combat	combat.obj	medium	combat armour
+obj	28259	placeholder_torva_legs_sanguine	skill_combat	combat.obj	medium	combat armour
+obj	33327	placeholder_tots_i_charged_orn	skill_combat	combat.obj	medium	ornament weapon variants
+obj	33325	placeholder_tots_orn	skill_combat	combat.obj	medium	ornament weapon variants
 obj	33435	placeholder_tots_uncharged_orn	stay	-	medium	no evidence for home
 obj	17275	placeholder_touch_paper	stay	-	medium	no evidence for home
 obj	21732	placeholder_tourmaline_core	stay	-	medium	no evidence for home
-obj	17223	placeholder_tourtrap_qip_sailing_book	quests/quest_touristtrap	configs/touristtrap.obj	medium	stem tourtrap; Tourist Trap
+obj	17223	placeholder_tourtrap_qip_sailing_book	quests/quest_touristtrap	touristtrap.obj	medium	stem tourtrap; Tourist Trap
 obj	20242	placeholder_town_crier_coat	stay	-	medium	no evidence for home
-obj	28692	placeholder_toxic_blowpipe_ornament_kit	skill_combat	configs/combat.obj	medium	ornament weapon variants
-obj	33037	placeholder_toxic_sotd_charged_deadman	minigames/minigame_deadman	configs/deadman.obj	medium	deadman variant
-obj	33315	placeholder_toxic_tots_charged_orn	skill_combat	configs/combat.obj	medium	ornament weapon variants
-obj	33319	placeholder_toxic_tots_i_charged_orn	skill_combat	configs/combat.obj	medium	ornament weapon variants
-obj	16091	placeholder_trail_amulet_of_glory	trail	configs/trail.obj	high	stem trail_; clue scroll items
-obj	21443	placeholder_trail_amulet_of_glory_6	trail	configs/trail.obj	high	stem trail_; clue scroll items
-obj	21444	placeholder_trail_amulet_of_glory_1	trail	configs/trail.obj	high	stem trail_; clue scroll items
-obj	16093	placeholder_trail_amulet_of_magic	trail	configs/trail.obj	high	stem trail_; clue scroll items
-obj	16092	placeholder_trail_amulet_of_strength	trail	configs/trail.obj	high	stem trail_; clue scroll items
-obj	15981	placeholder_trail_ancient_chest	trail	configs/trail.obj	high	stem trail_; clue scroll items
-obj	15983	placeholder_trail_ancient_coif	trail	configs/trail.obj	high	stem trail_; clue scroll items
-obj	15989	placeholder_trail_armadyl_chest	trail	configs/trail.obj	high	stem trail_; clue scroll items
-obj	15985	placeholder_trail_bandos_chest	trail	configs/trail.obj	high	stem trail_; clue scroll items
-obj	16073	placeholder_trail_bob_shirt_black	trail	configs/trail.obj	high	stem trail_; clue scroll items
-obj	16071	placeholder_trail_bob_shirt_blue	trail	configs/trail.obj	high	stem trail_; clue scroll items
-obj	16072	placeholder_trail_bob_shirt_green	trail	configs/trail.obj	high	stem trail_; clue scroll items
-obj	16074	placeholder_trail_bob_shirt_purple	trail	configs/trail.obj	high	stem trail_; clue scroll items
-obj	16070	placeholder_trail_bob_shirt_red	trail	configs/trail.obj	high	stem trail_; clue scroll items
-obj	15908	placeholder_trail_briefcase	trail	configs/trail.obj	high	stem trail_; clue scroll items
-obj	15755	placeholder_trail_chart	trail	configs/trail.obj	high	stem trail_; clue scroll items
-loc	8457	maple_tree_dead_4	skill_farming	configs/farming.loc	high	farming tree patch; family skill_farming
-obj	15900	placeholder_trail_crier_hat	trail	configs/trail.obj	high	stem trail_; clue scroll items
-obj	16111	placeholder_trail_elegant_pants_male	trail	configs/trail.obj	high	stem trail_; clue scroll items
-obj	16121	placeholder_trail_elegant_pants_female	trail	configs/trail.obj	high	stem trail_; clue scroll items
-obj	16125	placeholder_trail_elegant_pants_female_b	trail	configs/trail.obj	high	stem trail_; clue scroll items
-obj	16127	placeholder_trail_elegant_pants_female_g	trail	configs/trail.obj	high	stem trail_; clue scroll items
-obj	15913	placeholder_trail_elegant_pants_female_gold	trail	configs/trail.obj	high	stem trail_; clue scroll items
-obj	16129	placeholder_trail_elegant_pants_female_p	trail	configs/trail.obj	high	stem trail_; clue scroll items
-obj	15911	placeholder_trail_elegant_pants_female_pink	trail	configs/trail.obj	high	stem trail_; clue scroll items
-obj	16123	placeholder_trail_elegant_pants_female_r	trail	configs/trail.obj	high	stem trail_; clue scroll items
-obj	16115	placeholder_trail_elegant_pants_male_b	trail	configs/trail.obj	high	stem trail_; clue scroll items
-obj	16117	placeholder_trail_elegant_pants_male_g	trail	configs/trail.obj	high	stem trail_; clue scroll items
-obj	15915	placeholder_trail_elegant_pants_male_gold	trail	configs/trail.obj	high	stem trail_; clue scroll items
-obj	16119	placeholder_trail_elegant_pants_male_p	trail	configs/trail.obj	high	stem trail_; clue scroll items
-obj	15899	placeholder_trail_elegant_pants_male_pink	trail	configs/trail.obj	high	stem trail_; clue scroll items
-obj	16113	placeholder_trail_elegant_pants_male_r	trail	configs/trail.obj	high	stem trail_; clue scroll items
-obj	16110	placeholder_trail_elegant_shirt_male	trail	configs/trail.obj	high	stem trail_; clue scroll items
-obj	16120	placeholder_trail_elegant_shirt_female	trail	configs/trail.obj	high	stem trail_; clue scroll items
-obj	16124	placeholder_trail_elegant_shirt_female_b	trail	configs/trail.obj	high	stem trail_; clue scroll items
-obj	16126	placeholder_trail_elegant_shirt_female_g	trail	configs/trail.obj	high	stem trail_; clue scroll items
-obj	15912	placeholder_trail_elegant_shirt_female_gold	trail	configs/trail.obj	high	stem trail_; clue scroll items
-obj	16128	placeholder_trail_elegant_shirt_female_p	trail	configs/trail.obj	high	stem trail_; clue scroll items
-obj	15910	placeholder_trail_elegant_shirt_female_pink	trail	configs/trail.obj	high	stem trail_; clue scroll items
-obj	16122	placeholder_trail_elegant_shirt_female_r	trail	configs/trail.obj	high	stem trail_; clue scroll items
-obj	16114	placeholder_trail_elegant_shirt_male_b	trail	configs/trail.obj	high	stem trail_; clue scroll items
-obj	16116	placeholder_trail_elegant_shirt_male_g	trail	configs/trail.obj	high	stem trail_; clue scroll items
-obj	15914	placeholder_trail_elegant_shirt_male_gold	trail	configs/trail.obj	high	stem trail_; clue scroll items
-obj	16118	placeholder_trail_elegant_shirt_male_p	trail	configs/trail.obj	high	stem trail_; clue scroll items
-obj	15898	placeholder_trail_elegant_shirt_male_pink	trail	configs/trail.obj	high	stem trail_; clue scroll items
-obj	16112	placeholder_trail_elegant_shirt_male_r	trail	configs/trail.obj	high	stem trail_; clue scroll items
-obj	16089	placeholder_trail_fighter_helm	trail	configs/trail.obj	high	stem trail_; clue scroll items
-obj	16107	placeholder_trail_flared_pants	trail	configs/trail.obj	high	stem trail_; clue scroll items
-obj	23269	placeholder_trail_gilded_dhide_chaps	trail	configs/trail.obj	high	stem trail_; clue scroll items
-obj	23260	placeholder_trail_gilded_dhide_coif	trail	configs/trail.obj	high	stem trail_; clue scroll items
-obj	23266	placeholder_trail_gilded_dhide_top	trail	configs/trail.obj	high	stem trail_; clue scroll items
-obj	23263	placeholder_trail_gilded_dhide_vambraces	trail	configs/trail.obj	high	stem trail_; clue scroll items
-obj	23278	placeholder_trail_gilded_pickaxe	skill_combat	configs/combat.obj	high	follows owner obj in skill_combat
-obj	16075	placeholder_trail_gnomish_firelighter_purple	trail	configs/trail.obj	high	stem trail_; clue scroll items
-obj	16076	placeholder_trail_gnomish_firelighter_white	trail	configs/trail.obj	high	stem trail_; clue scroll items
-obj	16099	placeholder_trail_guthix_chest	trail	configs/trail.obj	high	stem trail_; clue scroll items
-obj	16137	placeholder_trail_guthix_mitre	trail	configs/trail.obj	high	stem trail_; clue scroll items
-obj	16143	placeholder_trail_guthix_robe_l	trail	configs/trail.obj	high	stem trail_; clue scroll items
-obj	16141	placeholder_trail_guthix_robe_t	trail	configs/trail.obj	high	stem trail_; clue scroll items
-obj	16078	placeholder_trail_logs_purple	trail	configs/trail.obj	high	stem trail_; clue scroll items
-obj	16077	placeholder_trail_logs_white	trail	configs/trail.obj	high	stem trail_; clue scroll items
-obj	16086	placeholder_trail_mage_amulet	trail	configs/trail.obj	high	stem trail_; clue scroll items
-obj	16108	placeholder_trail_pantaloons	trail	configs/trail.obj	high	stem trail_; clue scroll items
-obj	15918	placeholder_trail_pirate_hat	trail	configs/trail.obj	high	stem trail_; clue scroll items
-obj	23356	placeholder_trail_power_ammy	trail	configs/trail.obj	high	stem trail_; clue scroll items
-obj	16081	placeholder_trail_ranger_coif	trail	configs/trail.obj	high	stem trail_; clue scroll items
-obj	16080	placeholder_trail_ranger_legs	trail	configs/trail.obj	high	stem trail_; clue scroll items
-obj	16079	placeholder_trail_ranger_torso	trail	configs/trail.obj	high	stem trail_; clue scroll items
-obj	16082	placeholder_trail_ranger_vambraces	trail	configs/trail.obj	high	stem trail_; clue scroll items
-loc	24077	fai_falador_castle_stairs	areas/area_falador	configs/falador.loc	high	stem fai_falador; placed Falador
-obj	16103	placeholder_trail_saradomin_chest	trail	configs/trail.obj	high	stem trail_; clue scroll items
-obj	16136	placeholder_trail_saradomin_mitre	trail	configs/trail.obj	high	stem trail_; clue scroll items
-obj	16142	placeholder_trail_saradomin_robe_l	trail	configs/trail.obj	high	stem trail_; clue scroll items
-obj	16139	placeholder_trail_saradomin_robe_t	trail	configs/trail.obj	high	stem trail_; clue scroll items
-obj	15753	placeholder_trail_sextant	trail	configs/trail.obj	high	stem trail_; clue scroll items
-obj	16088	placeholder_trail_silver_plate_chest	trail	configs/trail.obj	high	stem trail_; clue scroll items
-obj	16087	placeholder_trail_silver_plate_legs	trail	configs/trail.obj	high	stem trail_; clue scroll items
-obj	23244	placeholder_trail_silver_plate_skirt	trail	configs/trail.obj	high	stem trail_; clue scroll items
-obj	16109	placeholder_trail_sleeping_cap	trail	configs/trail.obj	high	stem trail_; clue scroll items
-obj	16148	placeholder_trail_sweets	trail	configs/trail.obj	high	stem trail_; clue scroll items
-obj	15967	placeholder_trail_third_cape	trail	configs/trail.obj	high	stem trail_; clue scroll items
-obj	15754	placeholder_trail_watch	trail	configs/trail.obj	high	stem trail_; clue scroll items
-obj	16106	placeholder_trail_wig	trail	configs/trail.obj	high	stem trail_; clue scroll items
-obj	16095	placeholder_trail_zamorak_chest	trail	configs/trail.obj	high	stem trail_; clue scroll items
-obj	16138	placeholder_trail_zamorak_mitre	trail	configs/trail.obj	high	stem trail_; clue scroll items
-obj	16144	placeholder_trail_zamorak_robe_l	trail	configs/trail.obj	high	stem trail_; clue scroll items
-obj	16140	placeholder_trail_zamorak_robe_t	trail	configs/trail.obj	high	stem trail_; clue scroll items
+obj	28692	placeholder_toxic_blowpipe_ornament_kit	skill_combat	combat.obj	medium	ornament weapon variants
+obj	33037	placeholder_toxic_sotd_charged_deadman	minigames/minigame_deadman	deadman.obj	medium	deadman variant
+obj	33315	placeholder_toxic_tots_charged_orn	skill_combat	combat.obj	medium	ornament weapon variants
+obj	33319	placeholder_toxic_tots_i_charged_orn	skill_combat	combat.obj	medium	ornament weapon variants
+obj	16091	placeholder_trail_amulet_of_glory	trail	trail.obj	high	stem trail_; clue scroll items
+obj	21443	placeholder_trail_amulet_of_glory_6	trail	trail.obj	high	stem trail_; clue scroll items
+obj	21444	placeholder_trail_amulet_of_glory_1	trail	trail.obj	high	stem trail_; clue scroll items
+obj	16093	placeholder_trail_amulet_of_magic	trail	trail.obj	high	stem trail_; clue scroll items
+obj	16092	placeholder_trail_amulet_of_strength	trail	trail.obj	high	stem trail_; clue scroll items
+obj	15981	placeholder_trail_ancient_chest	trail	trail.obj	high	stem trail_; clue scroll items
+obj	15983	placeholder_trail_ancient_coif	trail	trail.obj	high	stem trail_; clue scroll items
+obj	15989	placeholder_trail_armadyl_chest	trail	trail.obj	high	stem trail_; clue scroll items
+obj	15985	placeholder_trail_bandos_chest	trail	trail.obj	high	stem trail_; clue scroll items
+obj	16073	placeholder_trail_bob_shirt_black	trail	trail.obj	high	stem trail_; clue scroll items
+obj	16071	placeholder_trail_bob_shirt_blue	trail	trail.obj	high	stem trail_; clue scroll items
+obj	16072	placeholder_trail_bob_shirt_green	trail	trail.obj	high	stem trail_; clue scroll items
+obj	16074	placeholder_trail_bob_shirt_purple	trail	trail.obj	high	stem trail_; clue scroll items
+obj	16070	placeholder_trail_bob_shirt_red	trail	trail.obj	high	stem trail_; clue scroll items
+obj	15908	placeholder_trail_briefcase	trail	trail.obj	high	stem trail_; clue scroll items
+obj	15755	placeholder_trail_chart	trail	trail.obj	high	stem trail_; clue scroll items
+loc	8457	maple_tree_dead_4	skill_farming	farming.loc	high	farming tree patch; family skill_farming
+obj	15900	placeholder_trail_crier_hat	trail	trail.obj	high	stem trail_; clue scroll items
+obj	16111	placeholder_trail_elegant_pants_male	trail	trail.obj	high	stem trail_; clue scroll items
+obj	16121	placeholder_trail_elegant_pants_female	trail	trail.obj	high	stem trail_; clue scroll items
+obj	16125	placeholder_trail_elegant_pants_female_b	trail	trail.obj	high	stem trail_; clue scroll items
+obj	16127	placeholder_trail_elegant_pants_female_g	trail	trail.obj	high	stem trail_; clue scroll items
+obj	15913	placeholder_trail_elegant_pants_female_gold	trail	trail.obj	high	stem trail_; clue scroll items
+obj	16129	placeholder_trail_elegant_pants_female_p	trail	trail.obj	high	stem trail_; clue scroll items
+obj	15911	placeholder_trail_elegant_pants_female_pink	trail	trail.obj	high	stem trail_; clue scroll items
+obj	16123	placeholder_trail_elegant_pants_female_r	trail	trail.obj	high	stem trail_; clue scroll items
+obj	16115	placeholder_trail_elegant_pants_male_b	trail	trail.obj	high	stem trail_; clue scroll items
+obj	16117	placeholder_trail_elegant_pants_male_g	trail	trail.obj	high	stem trail_; clue scroll items
+obj	15915	placeholder_trail_elegant_pants_male_gold	trail	trail.obj	high	stem trail_; clue scroll items
+obj	16119	placeholder_trail_elegant_pants_male_p	trail	trail.obj	high	stem trail_; clue scroll items
+obj	15899	placeholder_trail_elegant_pants_male_pink	trail	trail.obj	high	stem trail_; clue scroll items
+obj	16113	placeholder_trail_elegant_pants_male_r	trail	trail.obj	high	stem trail_; clue scroll items
+obj	16110	placeholder_trail_elegant_shirt_male	trail	trail.obj	high	stem trail_; clue scroll items
+obj	16120	placeholder_trail_elegant_shirt_female	trail	trail.obj	high	stem trail_; clue scroll items
+obj	16124	placeholder_trail_elegant_shirt_female_b	trail	trail.obj	high	stem trail_; clue scroll items
+obj	16126	placeholder_trail_elegant_shirt_female_g	trail	trail.obj	high	stem trail_; clue scroll items
+obj	15912	placeholder_trail_elegant_shirt_female_gold	trail	trail.obj	high	stem trail_; clue scroll items
+obj	16128	placeholder_trail_elegant_shirt_female_p	trail	trail.obj	high	stem trail_; clue scroll items
+obj	15910	placeholder_trail_elegant_shirt_female_pink	trail	trail.obj	high	stem trail_; clue scroll items
+obj	16122	placeholder_trail_elegant_shirt_female_r	trail	trail.obj	high	stem trail_; clue scroll items
+obj	16114	placeholder_trail_elegant_shirt_male_b	trail	trail.obj	high	stem trail_; clue scroll items
+obj	16116	placeholder_trail_elegant_shirt_male_g	trail	trail.obj	high	stem trail_; clue scroll items
+obj	15914	placeholder_trail_elegant_shirt_male_gold	trail	trail.obj	high	stem trail_; clue scroll items
+obj	16118	placeholder_trail_elegant_shirt_male_p	trail	trail.obj	high	stem trail_; clue scroll items
+obj	15898	placeholder_trail_elegant_shirt_male_pink	trail	trail.obj	high	stem trail_; clue scroll items
+obj	16112	placeholder_trail_elegant_shirt_male_r	trail	trail.obj	high	stem trail_; clue scroll items
+obj	16089	placeholder_trail_fighter_helm	trail	trail.obj	high	stem trail_; clue scroll items
+obj	16107	placeholder_trail_flared_pants	trail	trail.obj	high	stem trail_; clue scroll items
+obj	23269	placeholder_trail_gilded_dhide_chaps	trail	trail.obj	high	stem trail_; clue scroll items
+obj	23260	placeholder_trail_gilded_dhide_coif	trail	trail.obj	high	stem trail_; clue scroll items
+obj	23266	placeholder_trail_gilded_dhide_top	trail	trail.obj	high	stem trail_; clue scroll items
+obj	23263	placeholder_trail_gilded_dhide_vambraces	trail	trail.obj	high	stem trail_; clue scroll items
+obj	23278	placeholder_trail_gilded_pickaxe	skill_combat	combat.obj	high	follows owner obj in skill_combat
+obj	16075	placeholder_trail_gnomish_firelighter_purple	trail	trail.obj	high	stem trail_; clue scroll items
+obj	16076	placeholder_trail_gnomish_firelighter_white	trail	trail.obj	high	stem trail_; clue scroll items
+obj	16099	placeholder_trail_guthix_chest	trail	trail.obj	high	stem trail_; clue scroll items
+obj	16137	placeholder_trail_guthix_mitre	trail	trail.obj	high	stem trail_; clue scroll items
+obj	16143	placeholder_trail_guthix_robe_l	trail	trail.obj	high	stem trail_; clue scroll items
+obj	16141	placeholder_trail_guthix_robe_t	trail	trail.obj	high	stem trail_; clue scroll items
+obj	16078	placeholder_trail_logs_purple	trail	trail.obj	high	stem trail_; clue scroll items
+obj	16077	placeholder_trail_logs_white	trail	trail.obj	high	stem trail_; clue scroll items
+obj	16086	placeholder_trail_mage_amulet	trail	trail.obj	high	stem trail_; clue scroll items
+obj	16108	placeholder_trail_pantaloons	trail	trail.obj	high	stem trail_; clue scroll items
+obj	15918	placeholder_trail_pirate_hat	trail	trail.obj	high	stem trail_; clue scroll items
+obj	23356	placeholder_trail_power_ammy	trail	trail.obj	high	stem trail_; clue scroll items
+obj	16081	placeholder_trail_ranger_coif	trail	trail.obj	high	stem trail_; clue scroll items
+obj	16080	placeholder_trail_ranger_legs	trail	trail.obj	high	stem trail_; clue scroll items
+obj	16079	placeholder_trail_ranger_torso	trail	trail.obj	high	stem trail_; clue scroll items
+obj	16082	placeholder_trail_ranger_vambraces	trail	trail.obj	high	stem trail_; clue scroll items
+loc	24077	fai_falador_castle_stairs	areas/area_falador	falador.loc	high	stem fai_falador; placed Falador
+obj	16103	placeholder_trail_saradomin_chest	trail	trail.obj	high	stem trail_; clue scroll items
+obj	16136	placeholder_trail_saradomin_mitre	trail	trail.obj	high	stem trail_; clue scroll items
+obj	16142	placeholder_trail_saradomin_robe_l	trail	trail.obj	high	stem trail_; clue scroll items
+obj	16139	placeholder_trail_saradomin_robe_t	trail	trail.obj	high	stem trail_; clue scroll items
+obj	15753	placeholder_trail_sextant	trail	trail.obj	high	stem trail_; clue scroll items
+obj	16088	placeholder_trail_silver_plate_chest	trail	trail.obj	high	stem trail_; clue scroll items
+obj	16087	placeholder_trail_silver_plate_legs	trail	trail.obj	high	stem trail_; clue scroll items
+obj	23244	placeholder_trail_silver_plate_skirt	trail	trail.obj	high	stem trail_; clue scroll items
+obj	16109	placeholder_trail_sleeping_cap	trail	trail.obj	high	stem trail_; clue scroll items
+obj	16148	placeholder_trail_sweets	trail	trail.obj	high	stem trail_; clue scroll items
+obj	15967	placeholder_trail_third_cape	trail	trail.obj	high	stem trail_; clue scroll items
+obj	15754	placeholder_trail_watch	trail	trail.obj	high	stem trail_; clue scroll items
+obj	16106	placeholder_trail_wig	trail	trail.obj	high	stem trail_; clue scroll items
+obj	16095	placeholder_trail_zamorak_chest	trail	trail.obj	high	stem trail_; clue scroll items
+obj	16138	placeholder_trail_zamorak_mitre	trail	trail.obj	high	stem trail_; clue scroll items
+obj	16144	placeholder_trail_zamorak_robe_l	trail	trail.obj	high	stem trail_; clue scroll items
+obj	16140	placeholder_trail_zamorak_robe_t	trail	trail.obj	high	stem trail_; clue scroll items
 obj	25041	placeholder_trailblazer_100_trophy	stay	-	high	null test record
-obj	25058	placeholder_trailblazer_banner	seasonal	configs/trailblazer.obj	medium	Trailblazer league items
-obj	25015	placeholder_trailblazer_cane	seasonal	configs/trailblazer.obj	medium	Trailblazer league items
-obj	25101	placeholder_trailblazer_graceful_kit	seasonal	configs/trailblazer.obj	medium	Trailblazer league items
-obj	25089	placeholder_trailblazer_home_teleport_scroll	seasonal	configs/trailblazer.obj	medium	Trailblazer league items
-obj	25065	placeholder_trailblazer_pickaxe	skill_combat	configs/combat.obj	high	follows owner obj in skill_combat
-obj	25370	placeholder_trailblazer_pickaxe_empty	skill_combat	configs/combat.obj	high	follows owner obj in skill_combat
-obj	25377	placeholder_trailblazer_pickaxe_no_infernal	skill_combat	configs/combat.obj	high	follows owner obj in skill_combat
-obj	25012	placeholder_trailblazer_relic_hunter_boots_t3	seasonal	configs/trailblazer.obj	medium	Trailblazer league items
-obj	25027	placeholder_trailblazer_relic_hunter_boots_t2	seasonal	configs/trailblazer.obj	medium	Trailblazer league items
-obj	25039	placeholder_trailblazer_relic_hunter_boots_t1	seasonal	configs/trailblazer.obj	medium	Trailblazer league items
-obj	25003	placeholder_trailblazer_relic_hunter_hood_t3	seasonal	configs/trailblazer.obj	medium	Trailblazer league items
-obj	25018	placeholder_trailblazer_relic_hunter_hood_t2	seasonal	configs/trailblazer.obj	medium	Trailblazer league items
-obj	25030	placeholder_trailblazer_relic_hunter_hood_t1	seasonal	configs/trailblazer.obj	medium	Trailblazer league items
-obj	25009	placeholder_trailblazer_relic_hunter_legs_t3	seasonal	configs/trailblazer.obj	medium	Trailblazer league items
-obj	25024	placeholder_trailblazer_relic_hunter_legs_t2	seasonal	configs/trailblazer.obj	medium	Trailblazer league items
-obj	25036	placeholder_trailblazer_relic_hunter_legs_t1	seasonal	configs/trailblazer.obj	medium	Trailblazer league items
-obj	25006	placeholder_trailblazer_relic_hunter_top_t3	seasonal	configs/trailblazer.obj	medium	Trailblazer league items
-obj	25021	placeholder_trailblazer_relic_hunter_top_t2	seasonal	configs/trailblazer.obj	medium	Trailblazer league items
-obj	25033	placeholder_trailblazer_relic_hunter_top_t1	seasonal	configs/trailblazer.obj	medium	Trailblazer league items
-obj	25098	placeholder_trailblazer_rug	seasonal	configs/trailblazer.obj	medium	Trailblazer league items
-obj	25095	placeholder_trailblazer_statue	seasonal	configs/trailblazer.obj	medium	Trailblazer league items
-loc	10172	deal_gate_closed	quests/quest_rumdeal	configs/rumdeal.loc	high	script folder rumdeal; stem deal_
-obj	25092	placeholder_trailblazer_tool_ornamentkit	seasonal	configs/trailblazer.obj	medium	Trailblazer league items
+obj	25058	placeholder_trailblazer_banner	seasonal	trailblazer.obj	medium	Trailblazer league items
+obj	25015	placeholder_trailblazer_cane	seasonal	trailblazer.obj	medium	Trailblazer league items
+obj	25101	placeholder_trailblazer_graceful_kit	seasonal	trailblazer.obj	medium	Trailblazer league items
+obj	25089	placeholder_trailblazer_home_teleport_scroll	seasonal	trailblazer.obj	medium	Trailblazer league items
+obj	25065	placeholder_trailblazer_pickaxe	skill_combat	combat.obj	high	follows owner obj in skill_combat
+obj	25370	placeholder_trailblazer_pickaxe_empty	skill_combat	combat.obj	high	follows owner obj in skill_combat
+obj	25377	placeholder_trailblazer_pickaxe_no_infernal	skill_combat	combat.obj	high	follows owner obj in skill_combat
+obj	25012	placeholder_trailblazer_relic_hunter_boots_t3	seasonal	trailblazer.obj	medium	Trailblazer league items
+obj	25027	placeholder_trailblazer_relic_hunter_boots_t2	seasonal	trailblazer.obj	medium	Trailblazer league items
+obj	25039	placeholder_trailblazer_relic_hunter_boots_t1	seasonal	trailblazer.obj	medium	Trailblazer league items
+obj	25003	placeholder_trailblazer_relic_hunter_hood_t3	seasonal	trailblazer.obj	medium	Trailblazer league items
+obj	25018	placeholder_trailblazer_relic_hunter_hood_t2	seasonal	trailblazer.obj	medium	Trailblazer league items
+obj	25030	placeholder_trailblazer_relic_hunter_hood_t1	seasonal	trailblazer.obj	medium	Trailblazer league items
+obj	25009	placeholder_trailblazer_relic_hunter_legs_t3	seasonal	trailblazer.obj	medium	Trailblazer league items
+obj	25024	placeholder_trailblazer_relic_hunter_legs_t2	seasonal	trailblazer.obj	medium	Trailblazer league items
+obj	25036	placeholder_trailblazer_relic_hunter_legs_t1	seasonal	trailblazer.obj	medium	Trailblazer league items
+obj	25006	placeholder_trailblazer_relic_hunter_top_t3	seasonal	trailblazer.obj	medium	Trailblazer league items
+obj	25021	placeholder_trailblazer_relic_hunter_top_t2	seasonal	trailblazer.obj	medium	Trailblazer league items
+obj	25033	placeholder_trailblazer_relic_hunter_top_t1	seasonal	trailblazer.obj	medium	Trailblazer league items
+obj	25098	placeholder_trailblazer_rug	seasonal	trailblazer.obj	medium	Trailblazer league items
+obj	25095	placeholder_trailblazer_statue	seasonal	trailblazer.obj	medium	Trailblazer league items
+loc	10172	deal_gate_closed	quests/quest_rumdeal	rumdeal.loc	high	script folder rumdeal; stem deal_
+obj	25092	placeholder_trailblazer_tool_ornamentkit	seasonal	trailblazer.obj	medium	Trailblazer league items
 obj	29279	placeholder_trappers_tipple	stay	-	medium	no evidence for home
-obj	15596	placeholder_trawler_reward_boots	minigames/game_trawler	configs/trawler.obj	high	stem trawler; minigame folder
-obj	15593	placeholder_trawler_reward_hat	minigames/game_trawler	configs/trawler.obj	high	stem trawler; minigame folder
-obj	15595	placeholder_trawler_reward_legs	minigames/game_trawler	configs/trawler.obj	high	stem trawler; minigame folder
-obj	15594	placeholder_trawler_reward_top	minigames/game_trawler	configs/trawler.obj	high	stem trawler; minigame folder
-obj	31822	placeholder_trawlers_trust	minigames/game_trawler	configs/trawler.obj	high	stem trawler; minigame folder
+obj	15596	placeholder_trawler_reward_boots	minigames/game_trawler	trawler.obj	high	stem trawler; minigame folder
+obj	15593	placeholder_trawler_reward_hat	minigames/game_trawler	trawler.obj	high	stem trawler; minigame folder
+obj	15595	placeholder_trawler_reward_legs	minigames/game_trawler	trawler.obj	high	stem trawler; minigame folder
+obj	15594	placeholder_trawler_reward_top	minigames/game_trawler	trawler.obj	high	stem trawler; minigame folder
+obj	31822	placeholder_trawlers_trust	minigames/game_trawler	trawler.obj	high	stem trawler; minigame folder
 obj	16619	placeholder_tray_empty	stay	-	medium	no evidence for home
 obj	16620	placeholder_tray_gold	stay	-	medium	no evidence for home
 obj	16621	placeholder_tray_mud	stay	-	medium	no evidence for home
-obj	18088	placeholder_triangle_sandwich	macro_sandwich_lady	configs/sandwich_lady.obj	medium	sandwich lady random event food
-obj	17994	placeholder_tribal_totem	quests/quest_totem	configs/totem.obj	high	Tribal Totem quest item
-obj	17995	placeholder_tribal_totem_label	quests/quest_totem	configs/totem.obj	high	Tribal Totem quest item
-obj	18162	placeholder_trick_or_treat_head	seasonal	configs/halloween.obj	medium	holiday event item
-obj	16959	placeholder_troll_key_eadgar	quests/quest_troll	configs/quest_troll.obj	medium	Troll Stronghold cell keys
-obj	16958	placeholder_troll_key_godric	quests/quest_troll	configs/quest_troll.obj	medium	Troll Stronghold cell keys
-obj	16957	placeholder_troll_key_prison	quests/quest_troll	configs/quest_troll.obj	medium	Troll Stronghold cell keys
-obj	16416	placeholder_trollromance_toboggon	quests/quest_troll_love	configs/quest_troll_love.obj	high	stem trollromance; Troll Romance
-obj	16418	placeholder_trollromance_wax	quests/quest_troll_love	configs/quest_troll_love.obj	high	stem trollromance; Troll Romance
-obj	15448	placeholder_trout	skill_fishing	configs/fishing.obj	medium	fish catch
+obj	18088	placeholder_triangle_sandwich	macro_sandwich_lady	sandwich_lady.obj	medium	sandwich lady random event food
+obj	17994	placeholder_tribal_totem	quests/quest_totem	totem.obj	high	Tribal Totem quest item
+obj	17995	placeholder_tribal_totem_label	quests/quest_totem	totem.obj	high	Tribal Totem quest item
+obj	18162	placeholder_trick_or_treat_head	seasonal	halloween.obj	medium	holiday event item
+obj	16959	placeholder_troll_key_eadgar	quests/quest_troll	quest_troll.obj	medium	Troll Stronghold cell keys
+obj	16958	placeholder_troll_key_godric	quests/quest_troll	quest_troll.obj	medium	Troll Stronghold cell keys
+obj	16957	placeholder_troll_key_prison	quests/quest_troll	quest_troll.obj	medium	Troll Stronghold cell keys
+obj	16416	placeholder_trollromance_toboggon	quests/quest_troll_love	quest_troll_love.obj	high	stem trollromance; Troll Romance
+obj	16418	placeholder_trollromance_wax	quests/quest_troll_love	quest_troll_love.obj	high	stem trollromance; Troll Romance
+obj	15448	placeholder_trout	skill_fishing	fishing.obj	medium	fish catch
 obj	24188	placeholder_trouver_parchment	stay	-	medium	no evidence for home
 obj	16618	placeholder_trowel	stay	-	medium	no evidence for home
 obj	31404	placeholder_trr_diving_backpack	stay	-	medium	no evidence for home
 obj	31402	placeholder_trr_diving_helmet	stay	-	medium	no evidence for home
 obj	25988	placeholder_tumekens_heka	stay	-	medium	no evidence for home
-obj	15461	placeholder_tuna	skill_fishing	configs/fishing.obj	medium	fish catch
+obj	15461	placeholder_tuna	skill_fishing	fishing.obj	medium	fish catch
 obj	17054	placeholder_turnip_book	stay	-	medium	no evidence for home
 obj	17185	placeholder_turnleft_trackjunction_control_card	stay	-	medium	no evidence for home
 obj	17184	placeholder_turnright_trackjunction_control_card	stay	-	medium	no evidence for home
-obj	24651	placeholder_tut2_logs	tutorial	configs/tutorial.obj	medium	stem tut2_; tutorial items
-obj	24654	placeholder_tut2_raw_shrimp	tutorial	configs/tutorial.obj	medium	stem tut2_; tutorial items
+obj	24651	placeholder_tut2_logs	tutorial	tutorial.obj	medium	stem tut2_; tutorial items
+obj	24654	placeholder_tut2_raw_shrimp	tutorial	tutorial.obj	medium	stem tut2_; tutorial items

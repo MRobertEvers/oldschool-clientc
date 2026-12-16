@@ -1,8 +1,8 @@
 # Daddy's Home, from RSProx
 
-Written 2026-10-20. Content: `OSRS-Content/osrs-content/server/scripts/osrs243/quests/quest_daddyshome/`,
-the sawmill's Buy-plank and Trade in `skill_construction/scripts/poh_sawmill.rs2`, and the
-sawmill's stock in `shop/sawmill/configs/construction_supplies.inv`. Test: `test/quests/daddyshome.lua`.
+Written 2026-10-20. Content: `OSRS-Content/osrs-content/scripts/quests/quest_daddyshome/osrs243/`,
+the sawmill's Buy-plank and Trade in `skill_construction/osrs243/poh_sawmill.rs2`, and the
+sawmill's stock in `shop/sawmill/osrs243/construction_supplies.inv`. Test: `test/quests/daddyshome.lua`.
 
 ## Sessions
 
@@ -41,7 +41,7 @@ Each piece has its own varbit (10563 stool_1, 10564 stool_2, 10565 chair, 10566 
 multilocs (`multiloc1..4` = `*_broken_0op`, `*_broken_1op`, `*_hotspot`, `*_fixed`).
 
 Varp 393 was `scope=temp, transmit=no` in the generated layer. The recording transmits every bit and the
-state has to persist, so `quest_daddyshome/configs/daddyshome.varp` states it `perm` and `transmit`. The
+state has to persist, so `quest_daddyshome/osrs243/daddyshome.varp` states it `perm` and `transmit`. The
 same varp also carries the Karamja dungeon, God Wars entrance and Kalphite rope bits.
 
 ## Timelines
@@ -126,7 +126,7 @@ needs Mahogany Homes contracts, which this tree does not have.
 
 ## The lecture's cutscene (index 4350 [280..450])
 
-`quest_daddyshome/scripts/daddyshome_lecture.rs2`, drafted with `tools/rsprox/rsprox_cutscene.py` from the
+`quest_daddyshome/osrs243/daddyshome_lecture.rs2`, drafted with `tools/rsprox/rsprox_cutscene.py` from the
 **`--raw`** transcript, one origin per copy (13008,10264 / 12816,10456 / 12432,10648), and cut into per-click
 segments by `build/daddyshome_private/gen_lecture.py`.
 

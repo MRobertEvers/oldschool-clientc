@@ -13,7 +13,7 @@ where the recorder was mid-quest; check the quest's stage before porting.
 ## Fixed in this pass
 
 - Chocolate dust: knife or pestle and mortar on a chocolate bar, no Herblore gate, every
-  bar in the pack (skill_herblore/scripts/chocolate_dust.rs2, test/skills/chocolate_dust.lua).
+  bar in the pack (skill_herblore/osrs243/chocolate_dust.rs2, test/skills/chocolate_dust.lua).
 - 19 `[opheldu]` handlers (11 unstrung bows, 8 javelin heads) did the work and then fell
   through to "Nothing interesting happens." as well: a missing `return`.
 - 480 fallbacks in 140 files: an `[opheldu,X]` that did not know the other item said
@@ -29,14 +29,14 @@ where the recorder was mid-quest; check the quest's stage before porting.
 
 | family | recordings (index) | ours now |
 |---|---|---|
-| Rune pouch, divine rune pouch | 4574 [354..420], 4498 [7811], 820 | a rune tops up its slot or takes the first empty one (type = enum982 index), 16,000 a slot, the rest stays; anything else declines (skill_magic/scripts/rune_pouch.rs2) |
-| Dizana's quiver | 4120 [357] [1636] [1749] [2928], 4123 [60] [178] [187] [701] [1294] [1362], 3413 [1379] | ammo in ("You put the ammo...", synth equip_ranged), other ammo swapped back into the new ammo's slot ("You swap some ammo..."), not ammo declines; sunfire splinters: count prompt "(0 - N)", charges on the quiver (item var), objbox lines; varps 4141/4142 now `scope=perm` (interface_equipment/scripts/quiver.rs2) |
-| Seed box | 3885 [1660], 4267 [5214] [20592], 4269 [14650] | a seed used on either box stores every seed of its kind, Fill's spam line (skill_farming/scripts/seed_box.rs2) |
-| Evil Dave's spices | 3196, 3199, 3202, 4651 (65 stew adds, 1 spoil, 1 "different stew") | shakers of one colour fill the target to 4 ("into two/three/four doses"); a shaker on a stew: +1 on hundred_dave_red/yellow/brown/orange (max 3, then "...you'll spoil it."), a plain stew clears all four first and becomes Evil Dave's stew; varp 680 sent and saved (quest_recipefordisaster/scripts/recipefordisaster_spices.rs2) |
-| Blessed bone shards | 1101 [29892..29901] (dagannoth 100, 35/35), 4031 [3462] (sun-kissed 45, 20/20) | chisel on the bones or Break-down: human_cutting_restart + synth chisel, a bone every 4 ticks as a weak queue, the first bone's slot takes the shards; the other 19 kinds from the wiki table, which matches both recorded values (skill_crafting/scripts/bone_shards/blessed_bone_shards.rs2) |
-| Max cape | 821 [9477..9491], 1014 [4281..4297], 4240 [447..466], 3326 [6108..6124], 842 [259], 3430 [124] [289..297] | the hood check, the Blessed-quiver line, the lose / (l) menus, the slots (cape -> max cape's slot, hood -> item's slot, hood's slot emptied), the objbox; the knife on an (l) max cape: two mesboxes, the menu, the knife seq, the two-item box three ticks on (general_use/scripts/max_cape_combine.rs2) |
-| Looting bag | 820 [15613..15637], [539663] and 68 quick deposits | outside the Wilderness refused; the warning objbox, "Do you still wish to store items in the bag?", "How many do you want to deposit?" One/Five/All/X; with Settings' "Store everything" (varbit 6068) the stack goes in at once; Open's line (areas/area_wilderness/scripts/looting_bag.rs2) |
-| God book pages | 4517 [2928..2990] | a page into its unfinished book, "You add the page to the book.", the fourth completes it; pages kept in varbits 12..23 on varp 350, now perm (quest_horror/scripts/horror_godbook_pages.rs2) |
+| Rune pouch, divine rune pouch | 4574 [354..420], 4498 [7811], 820 | a rune tops up its slot or takes the first empty one (type = enum982 index), 16,000 a slot, the rest stays; anything else declines (skill_magic/osrs243/rune_pouch.rs2) |
+| Dizana's quiver | 4120 [357] [1636] [1749] [2928], 4123 [60] [178] [187] [701] [1294] [1362], 3413 [1379] | ammo in ("You put the ammo...", synth equip_ranged), other ammo swapped back into the new ammo's slot ("You swap some ammo..."), not ammo declines; sunfire splinters: count prompt "(0 - N)", charges on the quiver (item var), objbox lines; varps 4141/4142 now `scope=perm` (interface_equipment/osrs243/quiver.rs2) |
+| Seed box | 3885 [1660], 4267 [5214] [20592], 4269 [14650] | a seed used on either box stores every seed of its kind, Fill's spam line (skill_farming/osrs243/seed_box.rs2) |
+| Evil Dave's spices | 3196, 3199, 3202, 4651 (65 stew adds, 1 spoil, 1 "different stew") | shakers of one colour fill the target to 4 ("into two/three/four doses"); a shaker on a stew: +1 on hundred_dave_red/yellow/brown/orange (max 3, then "...you'll spoil it."), a plain stew clears all four first and becomes Evil Dave's stew; varp 680 sent and saved (quest_recipefordisaster/osrs243/recipefordisaster_spices.rs2) |
+| Blessed bone shards | 1101 [29892..29901] (dagannoth 100, 35/35), 4031 [3462] (sun-kissed 45, 20/20) | chisel on the bones or Break-down: human_cutting_restart + synth chisel, a bone every 4 ticks as a weak queue, the first bone's slot takes the shards; the other 19 kinds from the wiki table, which matches both recorded values (skill_crafting/osrs243/bone_shards/blessed_bone_shards.rs2) |
+| Max cape | 821 [9477..9491], 1014 [4281..4297], 4240 [447..466], 3326 [6108..6124], 842 [259], 3430 [124] [289..297] | the hood check, the Blessed-quiver line, the lose / (l) menus, the slots (cape -> max cape's slot, hood -> item's slot, hood's slot emptied), the objbox; the knife on an (l) max cape: two mesboxes, the menu, the knife seq, the two-item box three ticks on (general_use/osrs243/max_cape_combine.rs2) |
+| Looting bag | 820 [15613..15637], [539663] and 68 quick deposits | outside the Wilderness refused; the warning objbox, "Do you still wish to store items in the bag?", "How many do you want to deposit?" One/Five/All/X; with Settings' "Store everything" (varbit 6068) the stack goes in at once; Open's line (areas/area_wilderness/osrs243/looting_bag.rs2) |
+| God book pages | 4517 [2928..2990] | a page into its unfinished book, "You add the page to the book.", the fourth completes it; pages kept in varbits 12..23 on varp 350, now perm (quest_horror/osrs243/horror_godbook_pages.rs2) |
 | Lanterns | 3290 [322] [325], 4647 [3155] | sapphire on the lens-less bullseye lantern; tinderbox on the empty sapphire lantern ("add some oil") and on the bullseye lantern (lit, synth skill_light_candle) |
 
 ### Still open from these families

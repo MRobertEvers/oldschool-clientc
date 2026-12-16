@@ -74,23 +74,23 @@ buy quantities q1..q4) and `omnishop_stock_data` (obj, filter, cost rows
 
 ## Done so far (2026-11-16)
 
-- Omnishop (shop/scripts/omnishop.rs2): open per index 4474 [231]; the
+- Omnishop (shop/osrs243/omnishop.rs2): open per index 4474 [231]; the
   rev 242 triggers trigger_buy (shop, slot, qty), trigger_examine (obj),
   trigger_request_info (shop, slot) routed in torirs_server_world.c
   IF_SCRIPT_TRIGGER_ROUTES; buy pays every cost row (wiki Forestry Shop);
   varps 3869/3870/3874/4271 now transmit (were generated transmit=no).
 - Friendly Forester (forestry/): 4 spawns from every recorded add, standing,
   talk from the current wiki transcript with the recording's moods, Trade.
-- Forestry kit (forestry/scripts/forestry_kit.rs2): View/Wear/Fill, deposit
+- Forestry kit (forestry/osrs243/forestry_kit.rs2): View/Wear/Fill, deposit
   and withdraw with the client's op shuffle (varbit 14985), ~fkit_add.
 
-- Rising Roots (forestry/scripts/rising_roots.rs2), index 1834 [7914..8045].
-- Friendly Ent (forestry/scripts/friendly_ent.rs2), index 1101 [6184..6388]:
+- Rising Roots (forestry/osrs243/rising_roots.rs2), index 1834 [7914..8045].
+- Friendly Ent (forestry/osrs243/friendly_ent.rs2), index 1101 [6184..6388]:
   five entlings, requests said every few ticks, Prune chatmenu and op3/4/5,
   the wrong-cut stun, the pruned form, the warning at +155, the despawn seq
   at +199 and the end's rewards. Needs npc vars 16/17; the npc var cap went
   64 -> 96 for the events (torirs_server.h).
-- Struggling Sapling (forestry/scripts/struggling_sapling.rs2), below.
+- Struggling Sapling (forestry/osrs243/struggling_sapling.rs2), below.
 
 ## Struggling Sapling (index 1095 [31918..32318], index 1707 [5127..5346])
 

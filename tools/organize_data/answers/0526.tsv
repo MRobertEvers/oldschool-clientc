@@ -1,18 +1,18 @@
 type	id	name	home_folder	home_file	confidence	reason
-dbtable	207	chartering_costs	transport_charter	configs/chartering_costs.dbtable	medium	near chartering_destinations; charter costs
-dbtable	162	sailing_combat_facility	sailing	configs/sailing_combat_facility.dbtable	high	sailing rows use it
-dbtable	230	sailing_boat_sail_pattern	sailing	configs/sailing_boat_sail_pattern.dbtable	high	sailing boat rows use it
-dbtable	268	combat_dynamic_anim_random	skill_combat	configs/combat_dynamic_anim_random.dbtable	medium	near combat_dynamic_anim siblings
-dbtable	211	cowboss_scenerynpcs	general	configs/cowboss_scenerynpcs.dbtable	low	cowboss unknown; near ids only
-dbtable	2	cr_module	interface_chrome	configs/cr_module.dbtable	low	cr_module tabs; guess client frame
-dbtable	29	dbg_dummy_table	general	configs/dbg_dummy_table.dbtable	low	debug dummy table
-dbtable	76	dynamic_builders_demo_sets	general	configs/dynamic_builders_demo_sets.dbtable	low	demo table, no feature
-dbtable	208	patchy_data	sailing	configs/patchy_data.dbtable	low	eyepatch hats; guess sailing crew look
-dbtable	77	prepot_device_loadout_ui	general	configs/prepot_device_loadout_ui.dbtable	low	loadout ui; no user folder
-dbtable		farming_saplings	skill_farming	configs/farming_saplings.dbtable	high	all users skill_farming
-dbtable	272	snailquest_objects	quests	configs/snailquest_objects.dbtable	low	snail quest; no folder, matches rows
-dbtable	273	dbtable_273	general	configs/dbtable_273.dbtable	low	near ids only
-dbtable	43	whisperer_seed_spawns	bosses/boss_dt2	configs/whisperer_seed_spawns.dbtable	high	users in boss_dt2
-dbtable	100	poh_heraldic_decor_variant	skill_construction	configs/poh_heraldic_decor_variant.dbtable	high	users in skill_construction
-dbtable	274	dbtable_274	general	configs/dbtable_274.dbtable	low	near ids only
-dbtable	178	sailing_boat_hull	sailing	configs/sailing_boat_hull.dbtable	high	sailing boat rows use it
+dbtable	207	chartering_costs	transport_charter	chartering_costs.dbtable	medium	near chartering_destinations; charter costs
+dbtable	162	sailing_combat_facility	sailing	sailing_combat_facility.dbtable	high	sailing rows use it
+dbtable	230	sailing_boat_sail_pattern	sailing	sailing_boat_sail_pattern.dbtable	high	sailing boat rows use it
+dbtable	268	combat_dynamic_anim_random	skill_combat	combat_dynamic_anim_random.dbtable	medium	near combat_dynamic_anim siblings
+dbtable	211	cowboss_scenerynpcs	general	cowboss_scenerynpcs.dbtable	low	cowboss unknown; near ids only
+dbtable	2	cr_module	interface_chrome	cr_module.dbtable	low	cr_module tabs; guess client frame
+dbtable	29	dbg_dummy_table	general	dbg_dummy_table.dbtable	low	debug dummy table
+dbtable	76	dynamic_builders_demo_sets	general	dynamic_builders_demo_sets.dbtable	low	demo table, no feature
+dbtable	208	patchy_data	sailing	patchy_data.dbtable	low	eyepatch hats; guess sailing crew look
+dbtable	77	prepot_device_loadout_ui	general	prepot_device_loadout_ui.dbtable	low	loadout ui; no user folder
+dbtable		farming_saplings	skill_farming	farming_saplings.dbtable	high	all users skill_farming
+dbtable	272	snailquest_objects	quests	snailquest_objects.dbtable	low	snail quest; no folder, matches rows
+dbtable	273	dbtable_273	general	dbtable_273.dbtable	low	near ids only
+dbtable	43	whisperer_seed_spawns	bosses/boss_dt2	whisperer_seed_spawns.dbtable	high	users in boss_dt2
+dbtable	100	poh_heraldic_decor_variant	skill_construction	poh_heraldic_decor_variant.dbtable	high	users in skill_construction
+dbtable	274	dbtable_274	general	dbtable_274.dbtable	low	near ids only
+dbtable	178	sailing_boat_hull	sailing	sailing_boat_hull.dbtable	high	sailing boat rows use it

@@ -11,7 +11,7 @@ Sessions (all rev 241, world 329, recorder "Das Idle", not seasonal):
 | index 4296 | one solo Guardian fight [361..840] (the recorder dies) |
 | index 4297 | the lobby's party flow [327..341], three solo Guardian fights [97..259], [353..641], [817..1180] (each a wipe) |
 
-Content: `OSRS-Content/osrs-content/server/scripts/osrs243/areas/area_guthixian_archive/`
+Content: `OSRS-Content/osrs-content/scripts/areas/area_guthixian_archive/osrs243/`
 (`gt_temple.rs2` items 0 and 0b, `tfa_cutscene.rs2` item 2, `tfa_raid.rs2`
 the lobby party, the room, its HUD and the deaths, `tfa_guardian.rs2` the
 Archive Guardian; its spec, audit table and gaps are `guardian_plan.md`).

@@ -13,8 +13,8 @@ sub('''TEXT = {"rs2",''', '''# Two record files of one feature and name, no reco
 # the first (old path -> the old path of the file it joins). Any other two
 # files for one path are a problem the plan stops on.
 JOINS = {
-    "configs/torirs_extras/curses.varp": "server/scripts/torirs_extras/curses/configs/curses.varp",
-    "configs/torirs_extras/summoning.varp": "server/scripts/torirs_extras/summoning/configs/summoning.varp",
+    "scripts/skill_prayer/torirs_extras/curses/curses.varp": "scripts/skill_prayer/torirs_extras/curses/curses.varp",
+    "scripts/skill_summoning/torirs_extras/summoning.varp": "scripts/skill_summoning/torirs_extras/summoning.varp",
 }
 
 TEXT = {"rs2",''')

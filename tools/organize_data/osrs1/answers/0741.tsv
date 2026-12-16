@@ -1,251 +1,251 @@
 type	id	name	home_folder	home_file	confidence	reason
-loc	22077	loc_22077	quests/quest_thegreatbrainrobbery	configs/thegreatbrainrobbery.loc	medium	placed 59_44; near greatbrainrobbery ids
-loc	22078	loc_22078	quests/quest_thegreatbrainrobbery	configs/thegreatbrainrobbery.loc	medium	placed 59_44; near greatbrainrobbery ids
-loc	22079	loc_22079	quests/quest_thegreatbrainrobbery	configs/thegreatbrainrobbery.loc	medium	placed 59_44; near greatbrainrobbery ids
-loc	22080	loc_22080	quests/quest_thegreatbrainrobbery	configs/thegreatbrainrobbery.loc	medium	placed 59_44; near greatbrainrobbery ids
-loc	22081	loc_22081	quests/quest_thegreatbrainrobbery	configs/thegreatbrainrobbery.loc	medium	placed 59_44; near greatbrainrobbery ids
-loc	22082	loc_22082	quests/quest_thegreatbrainrobbery	configs/thegreatbrainrobbery.loc	medium	placed 59_44; near greatbrainrobbery ids
-loc	22083	loc_22083	quests/quest_thegreatbrainrobbery	configs/thegreatbrainrobbery.loc	medium	placed 59_44; near greatbrainrobbery ids
-loc	22087	loc_22087	quests/quest_thegreatbrainrobbery	configs/thegreatbrainrobbery.loc	medium	placed 59_44; near greatbrainrobbery ids
-loc	22088	loc_22088	quests/quest_thegreatbrainrobbery	configs/thegreatbrainrobbery.loc	medium	placed 59_44; near greatbrainrobbery ids
-loc	22089	loc_22089	quests/quest_thegreatbrainrobbery	configs/thegreatbrainrobbery.loc	medium	placed 59_44; near greatbrainrobbery ids
-loc	22090	loc_22090	quests/quest_thegreatbrainrobbery	configs/thegreatbrainrobbery.loc	medium	placed 59_44; near greatbrainrobbery ids
-loc	22100	loc_22100	quests/quest_thegreatbrainrobbery	configs/thegreatbrainrobbery.loc	medium	names greatbrainrobbery records; harmony island
-loc	22101	loc_22101	quests/quest_thegreatbrainrobbery	configs/thegreatbrainrobbery.loc	medium	names greatbrainrobbery records; harmony island
-loc	22102	loc_22102	quests/quest_thegreatbrainrobbery	configs/thegreatbrainrobbery.loc	medium	names greatbrainrobbery records; harmony island
-loc	22103	loc_22103	quests/quest_thegreatbrainrobbery	configs/thegreatbrainrobbery.loc	medium	names greatbrainrobbery records; harmony island
-loc	22111	loc_22111	quests/quest_thegreatbrainrobbery	configs/thegreatbrainrobbery.loc	medium	names greatbrainrobbery records; harmony island
-loc	22112	loc_22112	quests/quest_thegreatbrainrobbery	configs/thegreatbrainrobbery.loc	medium	names greatbrainrobbery records; harmony island
-loc	22119	loc_22119	quests/quest_thegreatbrainrobbery	configs/thegreatbrainrobbery.loc	medium	names greatbrainrobbery records; harmony island
-loc	22130	loc_22130	quests/quest_thegreatbrainrobbery	configs/thegreatbrainrobbery.loc	medium	placed 59_44; near greatbrainrobbery ids
-loc	22165	loc_22165	quests/quest_thegreatbrainrobbery	configs/thegreatbrainrobbery.loc	medium	59_144 under harmony; near greatbrainrobbery
-loc	22169	loc_22169	quests/quest_thegreatbrainrobbery	configs/thegreatbrainrobbery.loc	medium	59_144 under harmony; near greatbrainrobbery
-loc	22170	loc_22170	quests/quest_thegreatbrainrobbery	configs/thegreatbrainrobbery.loc	medium	59_144 under harmony; near greatbrainrobbery
-loc	22171	loc_22171	quests/quest_thegreatbrainrobbery	configs/thegreatbrainrobbery.loc	medium	59_144 under harmony; near greatbrainrobbery
-loc	22174	loc_22174	areas/area_harmony_island	configs/harmony_island.loc	medium	placed 59_44 harmony island; near stairs doors
-loc	22175	loc_22175	areas/area_harmony_island	configs/harmony_island.loc	medium	placed 59_44 harmony island; near stairs doors
-loc	22176	loc_22176	areas/area_harmony_island	configs/harmony_island.loc	medium	placed 59_44 harmony island; near stairs doors
-loc	22177	loc_22177	areas/area_harmony_island	configs/harmony_island.loc	medium	placed 59_44 harmony island; near stairs doors
-loc	22178	loc_22178	areas/area_harmony_island	configs/harmony_island.loc	medium	placed 59_44 harmony island; near stairs doors
-loc	22179	loc_22179	areas/area_harmony_island	configs/harmony_island.loc	medium	placed 59_44 harmony island; near stairs doors
-loc	22180	loc_22180	areas/area_harmony_island	configs/harmony_island.loc	medium	placed 59_44 harmony island; near stairs doors
-loc	22181	loc_22181	areas/area_harmony_island	configs/harmony_island.loc	medium	placed 59_44 harmony island; near stairs doors
-loc	22182	loc_22182	areas/area_harmony_island	configs/harmony_island.loc	medium	placed 59_44 harmony island; near stairs doors
-loc	22183	loc_22183	areas/area_harmony_island	configs/harmony_island.loc	medium	placed 59_44 harmony island; near stairs doors
-loc	22184	loc_22184	areas/area_harmony_island	configs/harmony_island.loc	medium	placed 59_44 harmony island; near stairs doors
-loc	22185	loc_22185	areas/area_harmony_island	configs/harmony_island.loc	medium	placed 59_44 harmony island; near stairs doors
-loc	22186	loc_22186	areas/area_harmony_island	configs/harmony_island.loc	medium	placed 59_44 harmony island; near stairs doors
-loc	22187	loc_22187	areas/area_harmony_island	configs/harmony_island.loc	medium	placed 59_44 harmony island; near stairs doors
-loc	22188	loc_22188	areas/area_harmony_island	configs/harmony_island.loc	medium	placed 59_44 harmony island; near stairs doors
-loc	22189	loc_22189	areas/area_harmony_island	configs/harmony_island.loc	medium	placed 59_44 harmony island; near stairs doors
-loc	22190	loc_22190	areas/area_harmony_island	configs/harmony_island.loc	medium	placed 59_44 harmony island; near stairs doors
-loc	22191	loc_22191	areas/area_harmony_island	configs/harmony_island.loc	medium	placed 59_44 harmony island; near stairs doors
-loc	22192	loc_22192	areas/area_harmony_island	configs/harmony_island.loc	medium	placed 59_44 harmony island; near stairs doors
-loc	22193	loc_22193	areas/area_harmony_island	configs/harmony_island.loc	medium	placed 59_44 harmony island; near stairs doors
-loc	22194	loc_22194	areas/area_harmony_island	configs/harmony_island.loc	medium	placed 59_44 harmony island; near stairs doors
-loc	22195	loc_22195	areas/area_harmony_island	configs/harmony_island.loc	medium	placed 59_44 harmony island; near stairs doors
-loc	22196	loc_22196	areas/area_harmony_island	configs/harmony_island.loc	medium	placed 59_44 harmony island; near stairs doors
-loc	22197	loc_22197	areas/area_harmony_island	configs/harmony_island.loc	medium	placed 59_44 harmony island; near stairs doors
-loc	22198	loc_22198	areas/area_harmony_island	configs/harmony_island.loc	medium	placed 59_44 harmony island; near stairs doors
-loc	22200	loc_22200	areas/area_harmony_island	configs/harmony_island.loc	medium	placed 59_44 harmony island; near stairs doors
-loc	22201	loc_22201	areas/area_harmony_island	configs/harmony_island.loc	medium	placed 59_44 harmony island; near stairs doors
-loc	22204	loc_22204	areas/area_harmony_island	configs/harmony_island.loc	medium	placed 59_44 harmony island; near stairs doors
-loc	22205	loc_22205	areas/area_harmony_island	configs/harmony_island.loc	medium	placed 59_44 harmony island; near stairs doors
-loc	22206	loc_22206	areas/area_harmony_island	configs/harmony_island.loc	medium	placed 59_44 harmony island; near stairs doors
-loc	22207	loc_22207	areas/area_harmony_island	configs/harmony_island.loc	medium	placed 59_44 harmony island; near stairs doors
-loc	22208	loc_22208	areas/area_harmony_island	configs/harmony_island.loc	medium	placed 59_44 harmony island; near stairs doors
-loc	22209	loc_22209	areas/area_harmony_island	configs/harmony_island.loc	medium	placed 59_44 harmony island; near stairs doors
-loc	22210	loc_22210	areas/area_harmony_island	configs/harmony_island.loc	medium	placed 59_44 harmony island; near stairs doors
-loc	22211	loc_22211	areas/area_harmony_island	configs/harmony_island.loc	medium	placed 59_44 harmony island; near stairs doors
-loc	22212	loc_22212	areas/area_harmony_island	configs/harmony_island.loc	medium	placed 59_44 harmony island; near stairs doors
-loc	22213	loc_22213	areas/area_harmony_island	configs/harmony_island.loc	medium	placed 59_44 harmony island; near stairs doors
-loc	22214	loc_22214	areas/area_harmony_island	configs/harmony_island.loc	medium	placed 59_44 harmony island; near stairs doors
-loc	22215	loc_22215	areas/area_harmony_island	configs/harmony_island.loc	medium	placed 59_44 harmony island; near stairs doors
-loc	22216	loc_22216	areas/area_harmony_island	configs/harmony_island.loc	medium	placed 59_44 harmony island; near stairs doors
-loc	22217	loc_22217	areas/area_harmony_island	configs/harmony_island.loc	medium	placed 59_44 harmony island; near stairs doors
-loc	22218	loc_22218	areas/area_harmony_island	configs/harmony_island.loc	medium	placed 59_44 harmony island; near stairs doors
-loc	22219	loc_22219	areas/area_harmony_island	configs/harmony_island.loc	medium	placed 59_44 harmony island; near stairs doors
-loc	22220	loc_22220	areas/area_harmony_island	configs/harmony_island.loc	medium	placed 59_44 harmony island; near stairs doors
-loc	22221	loc_22221	areas/area_harmony_island	configs/harmony_island.loc	medium	placed 59_44 harmony island; near stairs doors
-loc	22222	loc_22222	areas/area_harmony_island	configs/harmony_island.loc	medium	placed 59_44 harmony island; near stairs doors
-loc	22223	loc_22223	areas/area_harmony_island	configs/harmony_island.loc	medium	placed 59_44 harmony island; near stairs doors
-loc	22224	loc_22224	areas/area_harmony_island	configs/harmony_island.loc	medium	placed 59_44 harmony island; near stairs doors
-loc	22225	loc_22225	areas/area_harmony_island	configs/harmony_island.loc	medium	placed 59_44 harmony island; near stairs doors
-loc	22226	loc_22226	areas/area_harmony_island	configs/harmony_island.loc	medium	placed 59_44 harmony island; near stairs doors
-loc	22227	loc_22227	areas/area_harmony_island	configs/harmony_island.loc	medium	placed 59_44 harmony island; near stairs doors
-loc	22228	loc_22228	areas/area_harmony_island	configs/harmony_island.loc	medium	placed 59_44 harmony island; near stairs doors
-loc	22229	loc_22229	areas/area_harmony_island	configs/harmony_island.loc	medium	placed 59_44 harmony island; near stairs doors
-loc	22230	loc_22230	areas/area_harmony_island	configs/harmony_island.loc	medium	placed 59_44 harmony island; near stairs doors
-loc	22231	loc_22231	areas/area_harmony_island	configs/harmony_island.loc	medium	placed 59_44 harmony island; near stairs doors
-loc	22232	loc_22232	areas/area_harmony_island	configs/harmony_island.loc	medium	placed 59_44 harmony island; near stairs doors
-loc	22233	loc_22233	areas/area_harmony_island	configs/harmony_island.loc	medium	placed 59_44 harmony island; near stairs doors
-loc	22234	loc_22234	areas/area_harmony_island	configs/harmony_island.loc	medium	placed 59_44 harmony island; near stairs doors
-loc	22235	loc_22235	areas/area_harmony_island	configs/harmony_island.loc	medium	placed 59_44 harmony island; near stairs doors
-loc	22236	loc_22236	areas/area_harmony_island	configs/harmony_island.loc	medium	placed 59_44 harmony island; near stairs doors
-loc	22237	loc_22237	areas/area_harmony_island	configs/harmony_island.loc	medium	placed 59_44 harmony island; near stairs doors
-loc	22238	loc_22238	areas/area_harmony_island	configs/harmony_island.loc	medium	placed 59_44 harmony island; near stairs doors
-loc	22239	loc_22239	areas/area_harmony_island	configs/harmony_island.loc	medium	placed 59_44 harmony island; near stairs doors
-loc	22240	loc_22240	areas/area_harmony_island	configs/harmony_island.loc	medium	placed 59_44 harmony island; near stairs doors
-loc	22241	loc_22241	areas/area_harmony_island	configs/harmony_island.loc	medium	placed 59_44 harmony island; near stairs doors
-loc	22242	loc_22242	areas/area_harmony_island	configs/harmony_island.loc	medium	placed 59_44 harmony island; near stairs doors
-loc	22243	loc_22243	areas/area_harmony_island	configs/harmony_island.loc	medium	placed 59_44 harmony island; near stairs doors
-loc	22244	loc_22244	areas/area_harmony_island	configs/harmony_island.loc	medium	placed 59_44 harmony island; near stairs doors
-loc	22245	loc_22245	areas/area_harmony_island	configs/harmony_island.loc	medium	placed 59_44 harmony island; near stairs doors
-loc	22246	loc_22246	areas/area_harmony_island	configs/harmony_island.loc	medium	placed 59_44 harmony island; near stairs doors
-loc	22249	loc_22249	areas/area_harmony_island	configs/harmony_island.loc	medium	placed 59_44 harmony island; near stairs doors
-loc	22251	loc_22251	areas/area_harmony_island	configs/harmony_island.loc	medium	placed 59_44 harmony island; near stairs doors
-loc	22255	loc_22255	quests/quest_thegreatbrainrobbery	configs/thegreatbrainrobbery.loc	medium	placed 59_44; near greatbrainrobbery ids
-loc	22256	loc_22256	quests/quest_thegreatbrainrobbery	configs/thegreatbrainrobbery.loc	medium	placed 59_44; near greatbrainrobbery ids
-loc	22257	loc_22257	quests/quest_thegreatbrainrobbery	configs/thegreatbrainrobbery.loc	medium	placed 59_44; near greatbrainrobbery ids
-loc	22258	loc_22258	quests/quest_thegreatbrainrobbery	configs/thegreatbrainrobbery.loc	medium	placed 59_44; near greatbrainrobbery ids
-loc	22259	loc_22259	quests/quest_thegreatbrainrobbery	configs/thegreatbrainrobbery.loc	medium	placed 59_44; near greatbrainrobbery ids
-loc	22260	loc_22260	quests/quest_thegreatbrainrobbery	configs/thegreatbrainrobbery.loc	medium	placed 59_44; near greatbrainrobbery ids
-loc	22261	loc_22261	quests/quest_thegreatbrainrobbery	configs/thegreatbrainrobbery.loc	medium	placed 59_44; near greatbrainrobbery ids
-loc	22262	loc_22262	quests/quest_thegreatbrainrobbery	configs/thegreatbrainrobbery.loc	medium	placed 59_44; near greatbrainrobbery ids
-loc	22263	loc_22263	quests/quest_thegreatbrainrobbery	configs/thegreatbrainrobbery.loc	medium	placed 59_44; near greatbrainrobbery ids
-loc	22264	loc_22264	quests/quest_thegreatbrainrobbery	configs/thegreatbrainrobbery.loc	medium	placed 59_44; near greatbrainrobbery ids
-loc	22265	loc_22265	quests/quest_thegreatbrainrobbery	configs/thegreatbrainrobbery.loc	medium	placed 59_44; near greatbrainrobbery ids
-loc	22266	loc_22266	quests/quest_thegreatbrainrobbery	configs/thegreatbrainrobbery.loc	medium	placed 59_44; near greatbrainrobbery ids
-loc	22267	loc_22267	quests/quest_thegreatbrainrobbery	configs/thegreatbrainrobbery.loc	medium	placed 59_44; near greatbrainrobbery ids
-loc	22268	loc_22268	quests/quest_thegreatbrainrobbery	configs/thegreatbrainrobbery.loc	medium	placed 59_44; near greatbrainrobbery ids
-loc	22269	loc_22269	quests/quest_thegreatbrainrobbery	configs/thegreatbrainrobbery.loc	medium	placed 59_44; near greatbrainrobbery ids
-loc	22276	loc_22276	quests/quest_thegreatbrainrobbery	configs/thegreatbrainrobbery.loc	medium	placed 59_44; near greatbrainrobbery ids
-loc	22284	loc_22284	quests/quest_thegreatbrainrobbery	configs/thegreatbrainrobbery.loc	medium	placed 59_44; near greatbrainrobbery ids
-loc	22285	loc_22285	quests/quest_thegreatbrainrobbery	configs/thegreatbrainrobbery.loc	medium	placed 59_44; near greatbrainrobbery ids
-loc	22286	loc_22286	quests/quest_thegreatbrainrobbery	configs/thegreatbrainrobbery.loc	medium	placed 59_44; near greatbrainrobbery ids
-loc	22287	loc_22287	quests/quest_thegreatbrainrobbery	configs/thegreatbrainrobbery.loc	medium	placed 59_44; near greatbrainrobbery ids
-loc	22288	loc_22288	quests/quest_thegreatbrainrobbery	configs/thegreatbrainrobbery.loc	medium	placed 59_44; near greatbrainrobbery ids
-loc	22289	loc_22289	quests/quest_thegreatbrainrobbery	configs/thegreatbrainrobbery.loc	medium	placed 59_44; near greatbrainrobbery ids
-loc	22290	loc_22290	quests/quest_thegreatbrainrobbery	configs/thegreatbrainrobbery.loc	medium	placed 59_44; near greatbrainrobbery ids
-loc	22291	loc_22291	quests/quest_thegreatbrainrobbery	configs/thegreatbrainrobbery.loc	medium	placed 59_44; near greatbrainrobbery ids
-loc	22292	loc_22292	quests/quest_thegreatbrainrobbery	configs/thegreatbrainrobbery.loc	medium	placed 59_44; near greatbrainrobbery ids
-loc	22293	loc_22293	quests/quest_thegreatbrainrobbery	configs/thegreatbrainrobbery.loc	medium	placed 59_44; near greatbrainrobbery ids
-loc	22294	loc_22294	quests/quest_thegreatbrainrobbery	configs/thegreatbrainrobbery.loc	medium	placed 59_44; near greatbrainrobbery ids
-loc	22295	loc_22295	quests/quest_thegreatbrainrobbery	configs/thegreatbrainrobbery.loc	medium	placed 59_44; near greatbrainrobbery ids
-loc	22296	loc_22296	quests/quest_thegreatbrainrobbery	configs/thegreatbrainrobbery.loc	medium	placed 59_44; near greatbrainrobbery ids
-loc	22297	loc_22297	quests/quest_thegreatbrainrobbery	configs/thegreatbrainrobbery.loc	medium	placed 59_44; near greatbrainrobbery ids
-loc	22303	loc_22303	quests/quest_thegreatbrainrobbery	configs/thegreatbrainrobbery.loc	medium	placed 59_44; near greatbrainrobbery ids
-loc	22304	loc_22304	quests/quest_thegreatbrainrobbery	configs/thegreatbrainrobbery.loc	medium	placed 59_44; near greatbrainrobbery ids
-loc	22305	loc_22305	quests/quest_thegreatbrainrobbery	configs/thegreatbrainrobbery.loc	medium	placed 59_44; near greatbrainrobbery ids
-loc	22306	loc_22306	quests/quest_thegreatbrainrobbery	configs/thegreatbrainrobbery.loc	medium	placed 59_44; near greatbrainrobbery ids
-loc	22307	loc_22307	quests/quest_thegreatbrainrobbery	configs/thegreatbrainrobbery.loc	medium	placed 59_44; near greatbrainrobbery ids
-loc	22308	loc_22308	quests/quest_thegreatbrainrobbery	configs/thegreatbrainrobbery.loc	medium	placed 59_44; near greatbrainrobbery ids
-loc	22309	loc_22309	quests/quest_thegreatbrainrobbery	configs/thegreatbrainrobbery.loc	medium	placed 59_44; near greatbrainrobbery ids
-loc	22310	loc_22310	quests/quest_thegreatbrainrobbery	configs/thegreatbrainrobbery.loc	medium	placed 59_44; near greatbrainrobbery ids
-loc	22311	loc_22311	quests/quest_thegreatbrainrobbery	configs/thegreatbrainrobbery.loc	medium	placed 59_44; near greatbrainrobbery ids
-loc	22312	loc_22312	quests/quest_thegreatbrainrobbery	configs/thegreatbrainrobbery.loc	medium	placed 59_44; near greatbrainrobbery ids
-loc	22313	loc_22313	quests/quest_thegreatbrainrobbery	configs/thegreatbrainrobbery.loc	medium	placed 59_44; near greatbrainrobbery ids
-loc	22314	loc_22314	quests/quest_thegreatbrainrobbery	configs/thegreatbrainrobbery.loc	medium	placed 59_44; near greatbrainrobbery ids
-loc	22315	loc_22315	quests/quest_thegreatbrainrobbery	configs/thegreatbrainrobbery.loc	medium	placed 59_44; near greatbrainrobbery ids
-loc	22316	loc_22316	quests/quest_thegreatbrainrobbery	configs/thegreatbrainrobbery.loc	medium	placed 59_44; near greatbrainrobbery ids
-loc	22317	loc_22317	quests/quest_thegreatbrainrobbery	configs/thegreatbrainrobbery.loc	medium	placed 59_44; near greatbrainrobbery ids
-loc	22318	loc_22318	quests/quest_thegreatbrainrobbery	configs/thegreatbrainrobbery.loc	medium	placed 59_44; near greatbrainrobbery ids
-loc	22319	loc_22319	quests/quest_thegreatbrainrobbery	configs/thegreatbrainrobbery.loc	medium	placed 59_44; near greatbrainrobbery ids
-loc	22320	loc_22320	quests/quest_thegreatbrainrobbery	configs/thegreatbrainrobbery.loc	medium	placed 59_44; near greatbrainrobbery ids
-loc	22321	loc_22321	quests/quest_thegreatbrainrobbery	configs/thegreatbrainrobbery.loc	medium	placed 59_44; near greatbrainrobbery ids
-loc	22322	loc_22322	quests/quest_thegreatbrainrobbery	configs/thegreatbrainrobbery.loc	medium	placed 59_44; near greatbrainrobbery ids
-loc	22323	loc_22323	quests/quest_thegreatbrainrobbery	configs/thegreatbrainrobbery.loc	medium	placed 59_44; near greatbrainrobbery ids
-loc	22324	loc_22324	quests/quest_thegreatbrainrobbery	configs/thegreatbrainrobbery.loc	medium	placed 59_44; near greatbrainrobbery ids
-loc	22325	loc_22325	quests/quest_thegreatbrainrobbery	configs/thegreatbrainrobbery.loc	medium	placed 59_44; near greatbrainrobbery ids
-loc	22326	loc_22326	quests/quest_thegreatbrainrobbery	configs/thegreatbrainrobbery.loc	medium	placed 59_44; near greatbrainrobbery ids
-loc	22327	loc_22327	quests/quest_thegreatbrainrobbery	configs/thegreatbrainrobbery.loc	medium	placed 59_44; near greatbrainrobbery ids
-loc	22328	loc_22328	quests/quest_thegreatbrainrobbery	configs/thegreatbrainrobbery.loc	medium	placed 59_44; near greatbrainrobbery ids
-loc	22329	loc_22329	quests/quest_thegreatbrainrobbery	configs/thegreatbrainrobbery.loc	medium	placed 59_44; near greatbrainrobbery ids
-loc	22330	loc_22330	quests/quest_thegreatbrainrobbery	configs/thegreatbrainrobbery.loc	medium	placed 59_44; near greatbrainrobbery ids
-loc	22331	loc_22331	quests/quest_thegreatbrainrobbery	configs/thegreatbrainrobbery.loc	medium	placed 59_44; near greatbrainrobbery ids
-loc	22332	loc_22332	quests/quest_thegreatbrainrobbery	configs/thegreatbrainrobbery.loc	medium	placed 59_44; near greatbrainrobbery ids
-loc	22333	loc_22333	quests/quest_thegreatbrainrobbery	configs/thegreatbrainrobbery.loc	medium	placed 59_44; near greatbrainrobbery ids
-loc	22334	loc_22334	quests/quest_thegreatbrainrobbery	configs/thegreatbrainrobbery.loc	medium	placed 59_44; near greatbrainrobbery ids
-loc	22335	loc_22335	quests/quest_thegreatbrainrobbery	configs/thegreatbrainrobbery.loc	medium	placed 59_44; near greatbrainrobbery ids
-loc	22336	loc_22336	quests/quest_thegreatbrainrobbery	configs/thegreatbrainrobbery.loc	medium	placed 59_44; near greatbrainrobbery ids
-loc	22337	loc_22337	quests/quest_thegreatbrainrobbery	configs/thegreatbrainrobbery.loc	medium	placed 59_44; near greatbrainrobbery ids
-loc	22338	loc_22338	quests/quest_thegreatbrainrobbery	configs/thegreatbrainrobbery.loc	medium	names greatbrainrobbery records; harmony island
-loc	22339	loc_22339	quests/quest_thegreatbrainrobbery	configs/thegreatbrainrobbery.loc	medium	names greatbrainrobbery records; harmony island
-loc	22340	loc_22340	quests/quest_thegreatbrainrobbery	configs/thegreatbrainrobbery.loc	medium	placed 59_44; near greatbrainrobbery ids
-loc	22341	loc_22341	quests/quest_thegreatbrainrobbery	configs/thegreatbrainrobbery.loc	medium	placed 59_44; near greatbrainrobbery ids
-loc	22344	loc_22344	quests/quest_thegreatbrainrobbery	configs/thegreatbrainrobbery.loc	medium	placed 59_44; near greatbrainrobbery ids
-loc	22345	loc_22345	quests/quest_thegreatbrainrobbery	configs/thegreatbrainrobbery.loc	medium	placed 59_44; near greatbrainrobbery ids
-loc	22346	loc_22346	quests/quest_thegreatbrainrobbery	configs/thegreatbrainrobbery.loc	medium	placed 59_44; near greatbrainrobbery ids
-loc	22347	loc_22347	quests/quest_thegreatbrainrobbery	configs/thegreatbrainrobbery.loc	medium	placed 59_44; near greatbrainrobbery ids
-loc	22348	loc_22348	quests/quest_thegreatbrainrobbery	configs/thegreatbrainrobbery.loc	medium	placed 59_44; near greatbrainrobbery ids
-loc	22349	loc_22349	quests/quest_thegreatbrainrobbery	configs/thegreatbrainrobbery.loc	medium	placed 59_44; near greatbrainrobbery ids
-loc	22350	loc_22350	quests/quest_thegreatbrainrobbery	configs/thegreatbrainrobbery.loc	medium	placed 59_44; near greatbrainrobbery ids
-loc	22351	loc_22351	quests/quest_thegreatbrainrobbery	configs/thegreatbrainrobbery.loc	medium	placed 59_44; near greatbrainrobbery ids
-loc	22355	loc_22355	quests/quest_thegreatbrainrobbery	configs/thegreatbrainrobbery.loc	medium	names greatbrainrobbery records; harmony island
-loc	22356	loc_22356	quests/quest_thegreatbrainrobbery	configs/thegreatbrainrobbery.loc	low	59_144 under harmony; ladders near
-loc	22357	loc_22357	quests/quest_thegreatbrainrobbery	configs/thegreatbrainrobbery.loc	low	59_144 under harmony; ladders near
-loc	22358	loc_22358	quests/quest_thegreatbrainrobbery	configs/thegreatbrainrobbery.loc	low	59_144 under harmony; ladders near
-loc	22359	loc_22359	quests/quest_thegreatbrainrobbery	configs/thegreatbrainrobbery.loc	low	59_144 under harmony; ladders near
-loc	22360	loc_22360	quests/quest_thegreatbrainrobbery	configs/thegreatbrainrobbery.loc	low	59_144 under harmony; ladders near
-loc	22361	loc_22361	quests/quest_thegreatbrainrobbery	configs/thegreatbrainrobbery.loc	low	59_144 under harmony; ladders near
-loc	22362	loc_22362	quests/quest_thegreatbrainrobbery	configs/thegreatbrainrobbery.loc	low	59_144 under harmony; ladders near
-loc	22363	loc_22363	quests/quest_thegreatbrainrobbery	configs/thegreatbrainrobbery.loc	low	59_144 under harmony; ladders near
-loc	22364	loc_22364	quests/quest_thegreatbrainrobbery	configs/thegreatbrainrobbery.loc	low	59_144 under harmony; ladders near
-loc	22370	loc_22370	quests/quest_thegreatbrainrobbery	configs/thegreatbrainrobbery.loc	low	59_144 under harmony; ladders near
-loc	22381	loc_22381	quests/quest_thegreatbrainrobbery	configs/thegreatbrainrobbery.loc	medium	placed 59_44; near greatbrainrobbery ids
-loc	22382	loc_22382	quests/quest_thegreatbrainrobbery	configs/thegreatbrainrobbery.loc	medium	placed 59_44; near greatbrainrobbery ids
-loc	22383	loc_22383	quests/quest_thegreatbrainrobbery	configs/thegreatbrainrobbery.loc	medium	placed 59_44; near greatbrainrobbery ids
-loc	22384	loc_22384	quests/quest_thegreatbrainrobbery	configs/thegreatbrainrobbery.loc	medium	placed 59_44; near greatbrainrobbery ids
-loc	22423	loc_22423	quests/quest_thegreatbrainrobbery	configs/thegreatbrainrobbery.loc	medium	placed 59_44; near greatbrainrobbery ids
-loc	22425	loc_22425	quests/quest_thegreatbrainrobbery	configs/thegreatbrainrobbery.loc	medium	placed 59_44; near greatbrainrobbery ids
-loc	22428	loc_22428	quests/quest_thegreatbrainrobbery	configs/thegreatbrainrobbery.loc	medium	placed 59_44; near greatbrainrobbery ids
-loc	22458	loc_22458	quests/quest_thegreatbrainrobbery	configs/thegreatbrainrobbery.loc	medium	59_144 under harmony; near greatbrainrobbery
-loc	22459	loc_22459	quests/quest_thegreatbrainrobbery	configs/thegreatbrainrobbery.loc	medium	59_144 under harmony; near greatbrainrobbery
-loc	22460	loc_22460	quests/quest_thegreatbrainrobbery	configs/thegreatbrainrobbery.loc	medium	59_144 under harmony; near greatbrainrobbery
-loc	22461	loc_22461	quests/quest_thegreatbrainrobbery	configs/thegreatbrainrobbery.loc	medium	59_144 under harmony; near greatbrainrobbery
-loc	22466	loc_22466	quests/quest_thegreatbrainrobbery	configs/thegreatbrainrobbery.loc	medium	59_144 under harmony; near greatbrainrobbery
-loc	22467	loc_22467	quests/quest_thegreatbrainrobbery	configs/thegreatbrainrobbery.loc	medium	59_144 under harmony; near greatbrainrobbery
-loc	22468	loc_22468	quests/quest_thegreatbrainrobbery	configs/thegreatbrainrobbery.loc	medium	59_144 under harmony; near greatbrainrobbery
-loc	22469	loc_22469	quests/quest_thegreatbrainrobbery	configs/thegreatbrainrobbery.loc	medium	placed 59_44; near greatbrainrobbery ids
-loc	22470	loc_22470	quests/quest_thegreatbrainrobbery	configs/thegreatbrainrobbery.loc	medium	placed 59_44; near greatbrainrobbery ids
-loc	22471	loc_22471	quests/quest_thegreatbrainrobbery	configs/thegreatbrainrobbery.loc	medium	placed 59_44; near greatbrainrobbery ids
-loc	22485	loc_22485	areas/area_harmony_island	configs/harmony_island.loc	low	placed 59_44; near templetrek ids
-loc	22486	loc_22486	areas/area_harmony_island	configs/harmony_island.loc	low	placed 59_44; near templetrek ids
-loc	22487	loc_22487	areas/area_harmony_island	configs/harmony_island.loc	low	placed 59_44; near templetrek ids
-loc	22488	loc_22488	areas/area_harmony_island	configs/harmony_island.loc	low	placed 59_44; near templetrek ids
-loc	22489	loc_22489	quests/quest_thegreatbrainrobbery	configs/thegreatbrainrobbery.loc	medium	names greatbrainrobbery records; harmony island
-loc	22490	loc_22490	quests/quest_thegreatbrainrobbery	configs/thegreatbrainrobbery.loc	medium	names greatbrainrobbery records; harmony island
-loc	22491	loc_22491	quests/quest_thegreatbrainrobbery	configs/thegreatbrainrobbery.loc	medium	names greatbrainrobbery records; harmony island
-loc	22492	loc_22492	quests/quest_thegreatbrainrobbery	configs/thegreatbrainrobbery.loc	medium	names greatbrainrobbery records; harmony island
-loc	22493	loc_22493	quests/quest_thegreatbrainrobbery	configs/thegreatbrainrobbery.loc	medium	names greatbrainrobbery records; harmony island
-loc	22494	loc_22494	quests/quest_recipefordisaster	configs/recipefordisaster.loc	low	square 45_85 as recipefordisaster
-loc	22495	loc_22495	quests/quest_recipefordisaster	configs/recipefordisaster.loc	low	square 45_85 as recipefordisaster
-loc	22536	loc_22536	areas/dorgeshkaan	configs/dorgeshkaan.loc	medium	square 42_81/42_83 dorgeshkaan; near
-loc	22539	loc_22539	areas/area_misthalin_underground	configs/misthalin_underground.loc	medium	placed 51_150 misthalin underground
-loc	22540	loc_22540	areas/area_misthalin_underground	configs/misthalin_underground.loc	medium	placed 51_150 misthalin underground
-loc	22546	loc_22546	areas/dorgeshkaan	configs/dorgeshkaan.loc	medium	square 42_81/42_83 dorgeshkaan; near
-loc	22547	loc_22547	areas/dorgeshkaan	configs/dorgeshkaan.loc	medium	square 42_81/42_83 dorgeshkaan; near
-loc	22548	loc_22548	areas/dorgeshkaan	configs/dorgeshkaan.loc	medium	square 42_81/42_83 dorgeshkaan; near
-loc	22553	loc_22553	areas/dorgeshkaan	configs/dorgeshkaan.loc	medium	square 42_81/42_83 dorgeshkaan; near
-loc	22554	loc_22554	areas/dorgeshkaan	configs/dorgeshkaan.loc	medium	square 42_81/42_83 dorgeshkaan; near
-loc	22555	loc_22555	areas/dorgeshkaan	configs/dorgeshkaan.loc	medium	square 42_81/42_83 dorgeshkaan; near
-loc	22558	loc_22558	areas/dorgeshkaan	configs/dorgeshkaan.loc	medium	square 42_81/42_83 dorgeshkaan; near
-loc	22559	loc_22559	areas/dorgeshkaan	configs/dorgeshkaan.loc	medium	square 42_81/42_83 dorgeshkaan; near
-loc	22560	loc_22560	areas/dorgeshkaan	configs/dorgeshkaan.loc	medium	square 42_81/42_83 dorgeshkaan; near
-loc	22565	loc_22565	areas/dorgeshkaan	configs/dorgeshkaan.loc	medium	square 42_81/42_83 dorgeshkaan; near
-loc	22573	loc_22573	areas/dorgeshkaan	configs/dorgeshkaan.loc	medium	square 42_81/42_83 dorgeshkaan; near
-loc	22574	loc_22574	areas/dorgeshkaan	configs/dorgeshkaan.loc	medium	square 42_81/42_83 dorgeshkaan; near
-loc	22575	loc_22575	areas/dorgeshkaan	configs/dorgeshkaan.loc	medium	square 42_81/42_83 dorgeshkaan; near
-loc	22577	loc_22577	areas/dorgeshkaan	configs/dorgeshkaan.loc	medium	square 42_81/42_83 dorgeshkaan; near
-loc	22578	loc_22578	areas/dorgeshkaan	configs/dorgeshkaan.loc	medium	square 42_81/42_83 dorgeshkaan; near
-loc	22579	loc_22579	areas/dorgeshkaan	configs/dorgeshkaan.loc	medium	square 42_81/42_83 dorgeshkaan; near
-loc	22580	loc_22580	areas/dorgeshkaan	configs/dorgeshkaan.loc	medium	square 42_81/42_83 dorgeshkaan; near
-loc	22581	loc_22581	areas/dorgeshkaan	configs/dorgeshkaan.loc	medium	square 42_81/42_83 dorgeshkaan; near
-loc	22582	loc_22582	areas/dorgeshkaan	configs/dorgeshkaan.loc	medium	square 42_81/42_83 dorgeshkaan; near
-loc	22583	loc_22583	areas/dorgeshkaan	configs/dorgeshkaan.loc	medium	square 42_81/42_83 dorgeshkaan; near
-loc	22584	loc_22584	areas/dorgeshkaan	configs/dorgeshkaan.loc	medium	square 42_81/42_83 dorgeshkaan; near
-loc	22585	loc_22585	areas/dorgeshkaan	configs/dorgeshkaan.loc	medium	square 42_81/42_83 dorgeshkaan; near
-loc	22586	loc_22586	areas/dorgeshkaan	configs/dorgeshkaan.loc	medium	square 42_81/42_83 dorgeshkaan; near
-loc	22587	loc_22587	areas/dorgeshkaan	configs/dorgeshkaan.loc	medium	square 42_81/42_83 dorgeshkaan; near
-loc	22588	loc_22588	areas/dorgeshkaan	configs/dorgeshkaan.loc	medium	square 42_81/42_83 dorgeshkaan; near
-loc	22603	loc_22603	areas/dorgeshkaan	configs/dorgeshkaan.loc	medium	square 42_81/42_83 dorgeshkaan; near
-loc	22604	loc_22604	areas/dorgeshkaan	configs/dorgeshkaan.loc	medium	square 42_81/42_83 dorgeshkaan; near
-loc	22605	loc_22605	areas/dorgeshkaan	configs/dorgeshkaan.loc	medium	square 42_81/42_83 dorgeshkaan; near
-loc	22606	loc_22606	areas/dorgeshkaan	configs/dorgeshkaan.loc	medium	square 42_81/42_83 dorgeshkaan; near
-loc	22610	loc_22610	areas/dorgeshkaan	configs/dorgeshkaan.loc	medium	square 42_81/42_83 dorgeshkaan; near
-loc	22611	loc_22611	areas/dorgeshkaan	configs/dorgeshkaan.loc	medium	square 42_81/42_83 dorgeshkaan; near
-loc	22612	loc_22612	areas/dorgeshkaan	configs/dorgeshkaan.loc	medium	square 42_81/42_83 dorgeshkaan; near
-loc	22613	loc_22613	areas/dorgeshkaan	configs/dorgeshkaan.loc	medium	square 42_81/42_83 dorgeshkaan; near
-loc	22614	loc_22614	areas/dorgeshkaan	configs/dorgeshkaan.loc	medium	square 42_81/42_83 dorgeshkaan; near
-loc	22616	loc_22616	areas/dorgeshkaan	configs/dorgeshkaan.loc	medium	square 42_81/42_83 dorgeshkaan; near
-loc	22618	loc_22618	areas/dorgeshkaan	configs/dorgeshkaan.loc	medium	square 42_81/42_83 dorgeshkaan; near
+loc	22077	loc_22077	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.loc	medium	placed 59_44; near greatbrainrobbery ids
+loc	22078	loc_22078	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.loc	medium	placed 59_44; near greatbrainrobbery ids
+loc	22079	loc_22079	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.loc	medium	placed 59_44; near greatbrainrobbery ids
+loc	22080	loc_22080	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.loc	medium	placed 59_44; near greatbrainrobbery ids
+loc	22081	loc_22081	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.loc	medium	placed 59_44; near greatbrainrobbery ids
+loc	22082	loc_22082	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.loc	medium	placed 59_44; near greatbrainrobbery ids
+loc	22083	loc_22083	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.loc	medium	placed 59_44; near greatbrainrobbery ids
+loc	22087	loc_22087	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.loc	medium	placed 59_44; near greatbrainrobbery ids
+loc	22088	loc_22088	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.loc	medium	placed 59_44; near greatbrainrobbery ids
+loc	22089	loc_22089	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.loc	medium	placed 59_44; near greatbrainrobbery ids
+loc	22090	loc_22090	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.loc	medium	placed 59_44; near greatbrainrobbery ids
+loc	22100	loc_22100	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.loc	medium	names greatbrainrobbery records; harmony island
+loc	22101	loc_22101	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.loc	medium	names greatbrainrobbery records; harmony island
+loc	22102	loc_22102	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.loc	medium	names greatbrainrobbery records; harmony island
+loc	22103	loc_22103	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.loc	medium	names greatbrainrobbery records; harmony island
+loc	22111	loc_22111	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.loc	medium	names greatbrainrobbery records; harmony island
+loc	22112	loc_22112	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.loc	medium	names greatbrainrobbery records; harmony island
+loc	22119	loc_22119	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.loc	medium	names greatbrainrobbery records; harmony island
+loc	22130	loc_22130	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.loc	medium	placed 59_44; near greatbrainrobbery ids
+loc	22165	loc_22165	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.loc	medium	59_144 under harmony; near greatbrainrobbery
+loc	22169	loc_22169	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.loc	medium	59_144 under harmony; near greatbrainrobbery
+loc	22170	loc_22170	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.loc	medium	59_144 under harmony; near greatbrainrobbery
+loc	22171	loc_22171	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.loc	medium	59_144 under harmony; near greatbrainrobbery
+loc	22174	loc_22174	areas/area_harmony_island	harmony_island.loc	medium	placed 59_44 harmony island; near stairs doors
+loc	22175	loc_22175	areas/area_harmony_island	harmony_island.loc	medium	placed 59_44 harmony island; near stairs doors
+loc	22176	loc_22176	areas/area_harmony_island	harmony_island.loc	medium	placed 59_44 harmony island; near stairs doors
+loc	22177	loc_22177	areas/area_harmony_island	harmony_island.loc	medium	placed 59_44 harmony island; near stairs doors
+loc	22178	loc_22178	areas/area_harmony_island	harmony_island.loc	medium	placed 59_44 harmony island; near stairs doors
+loc	22179	loc_22179	areas/area_harmony_island	harmony_island.loc	medium	placed 59_44 harmony island; near stairs doors
+loc	22180	loc_22180	areas/area_harmony_island	harmony_island.loc	medium	placed 59_44 harmony island; near stairs doors
+loc	22181	loc_22181	areas/area_harmony_island	harmony_island.loc	medium	placed 59_44 harmony island; near stairs doors
+loc	22182	loc_22182	areas/area_harmony_island	harmony_island.loc	medium	placed 59_44 harmony island; near stairs doors
+loc	22183	loc_22183	areas/area_harmony_island	harmony_island.loc	medium	placed 59_44 harmony island; near stairs doors
+loc	22184	loc_22184	areas/area_harmony_island	harmony_island.loc	medium	placed 59_44 harmony island; near stairs doors
+loc	22185	loc_22185	areas/area_harmony_island	harmony_island.loc	medium	placed 59_44 harmony island; near stairs doors
+loc	22186	loc_22186	areas/area_harmony_island	harmony_island.loc	medium	placed 59_44 harmony island; near stairs doors
+loc	22187	loc_22187	areas/area_harmony_island	harmony_island.loc	medium	placed 59_44 harmony island; near stairs doors
+loc	22188	loc_22188	areas/area_harmony_island	harmony_island.loc	medium	placed 59_44 harmony island; near stairs doors
+loc	22189	loc_22189	areas/area_harmony_island	harmony_island.loc	medium	placed 59_44 harmony island; near stairs doors
+loc	22190	loc_22190	areas/area_harmony_island	harmony_island.loc	medium	placed 59_44 harmony island; near stairs doors
+loc	22191	loc_22191	areas/area_harmony_island	harmony_island.loc	medium	placed 59_44 harmony island; near stairs doors
+loc	22192	loc_22192	areas/area_harmony_island	harmony_island.loc	medium	placed 59_44 harmony island; near stairs doors
+loc	22193	loc_22193	areas/area_harmony_island	harmony_island.loc	medium	placed 59_44 harmony island; near stairs doors
+loc	22194	loc_22194	areas/area_harmony_island	harmony_island.loc	medium	placed 59_44 harmony island; near stairs doors
+loc	22195	loc_22195	areas/area_harmony_island	harmony_island.loc	medium	placed 59_44 harmony island; near stairs doors
+loc	22196	loc_22196	areas/area_harmony_island	harmony_island.loc	medium	placed 59_44 harmony island; near stairs doors
+loc	22197	loc_22197	areas/area_harmony_island	harmony_island.loc	medium	placed 59_44 harmony island; near stairs doors
+loc	22198	loc_22198	areas/area_harmony_island	harmony_island.loc	medium	placed 59_44 harmony island; near stairs doors
+loc	22200	loc_22200	areas/area_harmony_island	harmony_island.loc	medium	placed 59_44 harmony island; near stairs doors
+loc	22201	loc_22201	areas/area_harmony_island	harmony_island.loc	medium	placed 59_44 harmony island; near stairs doors
+loc	22204	loc_22204	areas/area_harmony_island	harmony_island.loc	medium	placed 59_44 harmony island; near stairs doors
+loc	22205	loc_22205	areas/area_harmony_island	harmony_island.loc	medium	placed 59_44 harmony island; near stairs doors
+loc	22206	loc_22206	areas/area_harmony_island	harmony_island.loc	medium	placed 59_44 harmony island; near stairs doors
+loc	22207	loc_22207	areas/area_harmony_island	harmony_island.loc	medium	placed 59_44 harmony island; near stairs doors
+loc	22208	loc_22208	areas/area_harmony_island	harmony_island.loc	medium	placed 59_44 harmony island; near stairs doors
+loc	22209	loc_22209	areas/area_harmony_island	harmony_island.loc	medium	placed 59_44 harmony island; near stairs doors
+loc	22210	loc_22210	areas/area_harmony_island	harmony_island.loc	medium	placed 59_44 harmony island; near stairs doors
+loc	22211	loc_22211	areas/area_harmony_island	harmony_island.loc	medium	placed 59_44 harmony island; near stairs doors
+loc	22212	loc_22212	areas/area_harmony_island	harmony_island.loc	medium	placed 59_44 harmony island; near stairs doors
+loc	22213	loc_22213	areas/area_harmony_island	harmony_island.loc	medium	placed 59_44 harmony island; near stairs doors
+loc	22214	loc_22214	areas/area_harmony_island	harmony_island.loc	medium	placed 59_44 harmony island; near stairs doors
+loc	22215	loc_22215	areas/area_harmony_island	harmony_island.loc	medium	placed 59_44 harmony island; near stairs doors
+loc	22216	loc_22216	areas/area_harmony_island	harmony_island.loc	medium	placed 59_44 harmony island; near stairs doors
+loc	22217	loc_22217	areas/area_harmony_island	harmony_island.loc	medium	placed 59_44 harmony island; near stairs doors
+loc	22218	loc_22218	areas/area_harmony_island	harmony_island.loc	medium	placed 59_44 harmony island; near stairs doors
+loc	22219	loc_22219	areas/area_harmony_island	harmony_island.loc	medium	placed 59_44 harmony island; near stairs doors
+loc	22220	loc_22220	areas/area_harmony_island	harmony_island.loc	medium	placed 59_44 harmony island; near stairs doors
+loc	22221	loc_22221	areas/area_harmony_island	harmony_island.loc	medium	placed 59_44 harmony island; near stairs doors
+loc	22222	loc_22222	areas/area_harmony_island	harmony_island.loc	medium	placed 59_44 harmony island; near stairs doors
+loc	22223	loc_22223	areas/area_harmony_island	harmony_island.loc	medium	placed 59_44 harmony island; near stairs doors
+loc	22224	loc_22224	areas/area_harmony_island	harmony_island.loc	medium	placed 59_44 harmony island; near stairs doors
+loc	22225	loc_22225	areas/area_harmony_island	harmony_island.loc	medium	placed 59_44 harmony island; near stairs doors
+loc	22226	loc_22226	areas/area_harmony_island	harmony_island.loc	medium	placed 59_44 harmony island; near stairs doors
+loc	22227	loc_22227	areas/area_harmony_island	harmony_island.loc	medium	placed 59_44 harmony island; near stairs doors
+loc	22228	loc_22228	areas/area_harmony_island	harmony_island.loc	medium	placed 59_44 harmony island; near stairs doors
+loc	22229	loc_22229	areas/area_harmony_island	harmony_island.loc	medium	placed 59_44 harmony island; near stairs doors
+loc	22230	loc_22230	areas/area_harmony_island	harmony_island.loc	medium	placed 59_44 harmony island; near stairs doors
+loc	22231	loc_22231	areas/area_harmony_island	harmony_island.loc	medium	placed 59_44 harmony island; near stairs doors
+loc	22232	loc_22232	areas/area_harmony_island	harmony_island.loc	medium	placed 59_44 harmony island; near stairs doors
+loc	22233	loc_22233	areas/area_harmony_island	harmony_island.loc	medium	placed 59_44 harmony island; near stairs doors
+loc	22234	loc_22234	areas/area_harmony_island	harmony_island.loc	medium	placed 59_44 harmony island; near stairs doors
+loc	22235	loc_22235	areas/area_harmony_island	harmony_island.loc	medium	placed 59_44 harmony island; near stairs doors
+loc	22236	loc_22236	areas/area_harmony_island	harmony_island.loc	medium	placed 59_44 harmony island; near stairs doors
+loc	22237	loc_22237	areas/area_harmony_island	harmony_island.loc	medium	placed 59_44 harmony island; near stairs doors
+loc	22238	loc_22238	areas/area_harmony_island	harmony_island.loc	medium	placed 59_44 harmony island; near stairs doors
+loc	22239	loc_22239	areas/area_harmony_island	harmony_island.loc	medium	placed 59_44 harmony island; near stairs doors
+loc	22240	loc_22240	areas/area_harmony_island	harmony_island.loc	medium	placed 59_44 harmony island; near stairs doors
+loc	22241	loc_22241	areas/area_harmony_island	harmony_island.loc	medium	placed 59_44 harmony island; near stairs doors
+loc	22242	loc_22242	areas/area_harmony_island	harmony_island.loc	medium	placed 59_44 harmony island; near stairs doors
+loc	22243	loc_22243	areas/area_harmony_island	harmony_island.loc	medium	placed 59_44 harmony island; near stairs doors
+loc	22244	loc_22244	areas/area_harmony_island	harmony_island.loc	medium	placed 59_44 harmony island; near stairs doors
+loc	22245	loc_22245	areas/area_harmony_island	harmony_island.loc	medium	placed 59_44 harmony island; near stairs doors
+loc	22246	loc_22246	areas/area_harmony_island	harmony_island.loc	medium	placed 59_44 harmony island; near stairs doors
+loc	22249	loc_22249	areas/area_harmony_island	harmony_island.loc	medium	placed 59_44 harmony island; near stairs doors
+loc	22251	loc_22251	areas/area_harmony_island	harmony_island.loc	medium	placed 59_44 harmony island; near stairs doors
+loc	22255	loc_22255	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.loc	medium	placed 59_44; near greatbrainrobbery ids
+loc	22256	loc_22256	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.loc	medium	placed 59_44; near greatbrainrobbery ids
+loc	22257	loc_22257	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.loc	medium	placed 59_44; near greatbrainrobbery ids
+loc	22258	loc_22258	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.loc	medium	placed 59_44; near greatbrainrobbery ids
+loc	22259	loc_22259	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.loc	medium	placed 59_44; near greatbrainrobbery ids
+loc	22260	loc_22260	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.loc	medium	placed 59_44; near greatbrainrobbery ids
+loc	22261	loc_22261	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.loc	medium	placed 59_44; near greatbrainrobbery ids
+loc	22262	loc_22262	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.loc	medium	placed 59_44; near greatbrainrobbery ids
+loc	22263	loc_22263	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.loc	medium	placed 59_44; near greatbrainrobbery ids
+loc	22264	loc_22264	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.loc	medium	placed 59_44; near greatbrainrobbery ids
+loc	22265	loc_22265	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.loc	medium	placed 59_44; near greatbrainrobbery ids
+loc	22266	loc_22266	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.loc	medium	placed 59_44; near greatbrainrobbery ids
+loc	22267	loc_22267	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.loc	medium	placed 59_44; near greatbrainrobbery ids
+loc	22268	loc_22268	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.loc	medium	placed 59_44; near greatbrainrobbery ids
+loc	22269	loc_22269	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.loc	medium	placed 59_44; near greatbrainrobbery ids
+loc	22276	loc_22276	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.loc	medium	placed 59_44; near greatbrainrobbery ids
+loc	22284	loc_22284	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.loc	medium	placed 59_44; near greatbrainrobbery ids
+loc	22285	loc_22285	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.loc	medium	placed 59_44; near greatbrainrobbery ids
+loc	22286	loc_22286	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.loc	medium	placed 59_44; near greatbrainrobbery ids
+loc	22287	loc_22287	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.loc	medium	placed 59_44; near greatbrainrobbery ids
+loc	22288	loc_22288	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.loc	medium	placed 59_44; near greatbrainrobbery ids
+loc	22289	loc_22289	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.loc	medium	placed 59_44; near greatbrainrobbery ids
+loc	22290	loc_22290	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.loc	medium	placed 59_44; near greatbrainrobbery ids
+loc	22291	loc_22291	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.loc	medium	placed 59_44; near greatbrainrobbery ids
+loc	22292	loc_22292	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.loc	medium	placed 59_44; near greatbrainrobbery ids
+loc	22293	loc_22293	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.loc	medium	placed 59_44; near greatbrainrobbery ids
+loc	22294	loc_22294	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.loc	medium	placed 59_44; near greatbrainrobbery ids
+loc	22295	loc_22295	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.loc	medium	placed 59_44; near greatbrainrobbery ids
+loc	22296	loc_22296	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.loc	medium	placed 59_44; near greatbrainrobbery ids
+loc	22297	loc_22297	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.loc	medium	placed 59_44; near greatbrainrobbery ids
+loc	22303	loc_22303	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.loc	medium	placed 59_44; near greatbrainrobbery ids
+loc	22304	loc_22304	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.loc	medium	placed 59_44; near greatbrainrobbery ids
+loc	22305	loc_22305	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.loc	medium	placed 59_44; near greatbrainrobbery ids
+loc	22306	loc_22306	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.loc	medium	placed 59_44; near greatbrainrobbery ids
+loc	22307	loc_22307	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.loc	medium	placed 59_44; near greatbrainrobbery ids
+loc	22308	loc_22308	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.loc	medium	placed 59_44; near greatbrainrobbery ids
+loc	22309	loc_22309	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.loc	medium	placed 59_44; near greatbrainrobbery ids
+loc	22310	loc_22310	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.loc	medium	placed 59_44; near greatbrainrobbery ids
+loc	22311	loc_22311	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.loc	medium	placed 59_44; near greatbrainrobbery ids
+loc	22312	loc_22312	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.loc	medium	placed 59_44; near greatbrainrobbery ids
+loc	22313	loc_22313	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.loc	medium	placed 59_44; near greatbrainrobbery ids
+loc	22314	loc_22314	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.loc	medium	placed 59_44; near greatbrainrobbery ids
+loc	22315	loc_22315	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.loc	medium	placed 59_44; near greatbrainrobbery ids
+loc	22316	loc_22316	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.loc	medium	placed 59_44; near greatbrainrobbery ids
+loc	22317	loc_22317	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.loc	medium	placed 59_44; near greatbrainrobbery ids
+loc	22318	loc_22318	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.loc	medium	placed 59_44; near greatbrainrobbery ids
+loc	22319	loc_22319	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.loc	medium	placed 59_44; near greatbrainrobbery ids
+loc	22320	loc_22320	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.loc	medium	placed 59_44; near greatbrainrobbery ids
+loc	22321	loc_22321	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.loc	medium	placed 59_44; near greatbrainrobbery ids
+loc	22322	loc_22322	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.loc	medium	placed 59_44; near greatbrainrobbery ids
+loc	22323	loc_22323	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.loc	medium	placed 59_44; near greatbrainrobbery ids
+loc	22324	loc_22324	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.loc	medium	placed 59_44; near greatbrainrobbery ids
+loc	22325	loc_22325	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.loc	medium	placed 59_44; near greatbrainrobbery ids
+loc	22326	loc_22326	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.loc	medium	placed 59_44; near greatbrainrobbery ids
+loc	22327	loc_22327	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.loc	medium	placed 59_44; near greatbrainrobbery ids
+loc	22328	loc_22328	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.loc	medium	placed 59_44; near greatbrainrobbery ids
+loc	22329	loc_22329	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.loc	medium	placed 59_44; near greatbrainrobbery ids
+loc	22330	loc_22330	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.loc	medium	placed 59_44; near greatbrainrobbery ids
+loc	22331	loc_22331	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.loc	medium	placed 59_44; near greatbrainrobbery ids
+loc	22332	loc_22332	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.loc	medium	placed 59_44; near greatbrainrobbery ids
+loc	22333	loc_22333	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.loc	medium	placed 59_44; near greatbrainrobbery ids
+loc	22334	loc_22334	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.loc	medium	placed 59_44; near greatbrainrobbery ids
+loc	22335	loc_22335	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.loc	medium	placed 59_44; near greatbrainrobbery ids
+loc	22336	loc_22336	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.loc	medium	placed 59_44; near greatbrainrobbery ids
+loc	22337	loc_22337	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.loc	medium	placed 59_44; near greatbrainrobbery ids
+loc	22338	loc_22338	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.loc	medium	names greatbrainrobbery records; harmony island
+loc	22339	loc_22339	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.loc	medium	names greatbrainrobbery records; harmony island
+loc	22340	loc_22340	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.loc	medium	placed 59_44; near greatbrainrobbery ids
+loc	22341	loc_22341	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.loc	medium	placed 59_44; near greatbrainrobbery ids
+loc	22344	loc_22344	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.loc	medium	placed 59_44; near greatbrainrobbery ids
+loc	22345	loc_22345	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.loc	medium	placed 59_44; near greatbrainrobbery ids
+loc	22346	loc_22346	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.loc	medium	placed 59_44; near greatbrainrobbery ids
+loc	22347	loc_22347	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.loc	medium	placed 59_44; near greatbrainrobbery ids
+loc	22348	loc_22348	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.loc	medium	placed 59_44; near greatbrainrobbery ids
+loc	22349	loc_22349	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.loc	medium	placed 59_44; near greatbrainrobbery ids
+loc	22350	loc_22350	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.loc	medium	placed 59_44; near greatbrainrobbery ids
+loc	22351	loc_22351	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.loc	medium	placed 59_44; near greatbrainrobbery ids
+loc	22355	loc_22355	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.loc	medium	names greatbrainrobbery records; harmony island
+loc	22356	loc_22356	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.loc	low	59_144 under harmony; ladders near
+loc	22357	loc_22357	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.loc	low	59_144 under harmony; ladders near
+loc	22358	loc_22358	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.loc	low	59_144 under harmony; ladders near
+loc	22359	loc_22359	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.loc	low	59_144 under harmony; ladders near
+loc	22360	loc_22360	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.loc	low	59_144 under harmony; ladders near
+loc	22361	loc_22361	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.loc	low	59_144 under harmony; ladders near
+loc	22362	loc_22362	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.loc	low	59_144 under harmony; ladders near
+loc	22363	loc_22363	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.loc	low	59_144 under harmony; ladders near
+loc	22364	loc_22364	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.loc	low	59_144 under harmony; ladders near
+loc	22370	loc_22370	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.loc	low	59_144 under harmony; ladders near
+loc	22381	loc_22381	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.loc	medium	placed 59_44; near greatbrainrobbery ids
+loc	22382	loc_22382	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.loc	medium	placed 59_44; near greatbrainrobbery ids
+loc	22383	loc_22383	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.loc	medium	placed 59_44; near greatbrainrobbery ids
+loc	22384	loc_22384	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.loc	medium	placed 59_44; near greatbrainrobbery ids
+loc	22423	loc_22423	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.loc	medium	placed 59_44; near greatbrainrobbery ids
+loc	22425	loc_22425	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.loc	medium	placed 59_44; near greatbrainrobbery ids
+loc	22428	loc_22428	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.loc	medium	placed 59_44; near greatbrainrobbery ids
+loc	22458	loc_22458	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.loc	medium	59_144 under harmony; near greatbrainrobbery
+loc	22459	loc_22459	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.loc	medium	59_144 under harmony; near greatbrainrobbery
+loc	22460	loc_22460	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.loc	medium	59_144 under harmony; near greatbrainrobbery
+loc	22461	loc_22461	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.loc	medium	59_144 under harmony; near greatbrainrobbery
+loc	22466	loc_22466	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.loc	medium	59_144 under harmony; near greatbrainrobbery
+loc	22467	loc_22467	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.loc	medium	59_144 under harmony; near greatbrainrobbery
+loc	22468	loc_22468	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.loc	medium	59_144 under harmony; near greatbrainrobbery
+loc	22469	loc_22469	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.loc	medium	placed 59_44; near greatbrainrobbery ids
+loc	22470	loc_22470	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.loc	medium	placed 59_44; near greatbrainrobbery ids
+loc	22471	loc_22471	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.loc	medium	placed 59_44; near greatbrainrobbery ids
+loc	22485	loc_22485	areas/area_harmony_island	harmony_island.loc	low	placed 59_44; near templetrek ids
+loc	22486	loc_22486	areas/area_harmony_island	harmony_island.loc	low	placed 59_44; near templetrek ids
+loc	22487	loc_22487	areas/area_harmony_island	harmony_island.loc	low	placed 59_44; near templetrek ids
+loc	22488	loc_22488	areas/area_harmony_island	harmony_island.loc	low	placed 59_44; near templetrek ids
+loc	22489	loc_22489	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.loc	medium	names greatbrainrobbery records; harmony island
+loc	22490	loc_22490	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.loc	medium	names greatbrainrobbery records; harmony island
+loc	22491	loc_22491	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.loc	medium	names greatbrainrobbery records; harmony island
+loc	22492	loc_22492	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.loc	medium	names greatbrainrobbery records; harmony island
+loc	22493	loc_22493	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.loc	medium	names greatbrainrobbery records; harmony island
+loc	22494	loc_22494	quests/quest_recipefordisaster	recipefordisaster.loc	low	square 45_85 as recipefordisaster
+loc	22495	loc_22495	quests/quest_recipefordisaster	recipefordisaster.loc	low	square 45_85 as recipefordisaster
+loc	22536	loc_22536	areas/dorgeshkaan	dorgeshkaan.loc	medium	square 42_81/42_83 dorgeshkaan; near
+loc	22539	loc_22539	areas/area_misthalin_underground	misthalin_underground.loc	medium	placed 51_150 misthalin underground
+loc	22540	loc_22540	areas/area_misthalin_underground	misthalin_underground.loc	medium	placed 51_150 misthalin underground
+loc	22546	loc_22546	areas/dorgeshkaan	dorgeshkaan.loc	medium	square 42_81/42_83 dorgeshkaan; near
+loc	22547	loc_22547	areas/dorgeshkaan	dorgeshkaan.loc	medium	square 42_81/42_83 dorgeshkaan; near
+loc	22548	loc_22548	areas/dorgeshkaan	dorgeshkaan.loc	medium	square 42_81/42_83 dorgeshkaan; near
+loc	22553	loc_22553	areas/dorgeshkaan	dorgeshkaan.loc	medium	square 42_81/42_83 dorgeshkaan; near
+loc	22554	loc_22554	areas/dorgeshkaan	dorgeshkaan.loc	medium	square 42_81/42_83 dorgeshkaan; near
+loc	22555	loc_22555	areas/dorgeshkaan	dorgeshkaan.loc	medium	square 42_81/42_83 dorgeshkaan; near
+loc	22558	loc_22558	areas/dorgeshkaan	dorgeshkaan.loc	medium	square 42_81/42_83 dorgeshkaan; near
+loc	22559	loc_22559	areas/dorgeshkaan	dorgeshkaan.loc	medium	square 42_81/42_83 dorgeshkaan; near
+loc	22560	loc_22560	areas/dorgeshkaan	dorgeshkaan.loc	medium	square 42_81/42_83 dorgeshkaan; near
+loc	22565	loc_22565	areas/dorgeshkaan	dorgeshkaan.loc	medium	square 42_81/42_83 dorgeshkaan; near
+loc	22573	loc_22573	areas/dorgeshkaan	dorgeshkaan.loc	medium	square 42_81/42_83 dorgeshkaan; near
+loc	22574	loc_22574	areas/dorgeshkaan	dorgeshkaan.loc	medium	square 42_81/42_83 dorgeshkaan; near
+loc	22575	loc_22575	areas/dorgeshkaan	dorgeshkaan.loc	medium	square 42_81/42_83 dorgeshkaan; near
+loc	22577	loc_22577	areas/dorgeshkaan	dorgeshkaan.loc	medium	square 42_81/42_83 dorgeshkaan; near
+loc	22578	loc_22578	areas/dorgeshkaan	dorgeshkaan.loc	medium	square 42_81/42_83 dorgeshkaan; near
+loc	22579	loc_22579	areas/dorgeshkaan	dorgeshkaan.loc	medium	square 42_81/42_83 dorgeshkaan; near
+loc	22580	loc_22580	areas/dorgeshkaan	dorgeshkaan.loc	medium	square 42_81/42_83 dorgeshkaan; near
+loc	22581	loc_22581	areas/dorgeshkaan	dorgeshkaan.loc	medium	square 42_81/42_83 dorgeshkaan; near
+loc	22582	loc_22582	areas/dorgeshkaan	dorgeshkaan.loc	medium	square 42_81/42_83 dorgeshkaan; near
+loc	22583	loc_22583	areas/dorgeshkaan	dorgeshkaan.loc	medium	square 42_81/42_83 dorgeshkaan; near
+loc	22584	loc_22584	areas/dorgeshkaan	dorgeshkaan.loc	medium	square 42_81/42_83 dorgeshkaan; near
+loc	22585	loc_22585	areas/dorgeshkaan	dorgeshkaan.loc	medium	square 42_81/42_83 dorgeshkaan; near
+loc	22586	loc_22586	areas/dorgeshkaan	dorgeshkaan.loc	medium	square 42_81/42_83 dorgeshkaan; near
+loc	22587	loc_22587	areas/dorgeshkaan	dorgeshkaan.loc	medium	square 42_81/42_83 dorgeshkaan; near
+loc	22588	loc_22588	areas/dorgeshkaan	dorgeshkaan.loc	medium	square 42_81/42_83 dorgeshkaan; near
+loc	22603	loc_22603	areas/dorgeshkaan	dorgeshkaan.loc	medium	square 42_81/42_83 dorgeshkaan; near
+loc	22604	loc_22604	areas/dorgeshkaan	dorgeshkaan.loc	medium	square 42_81/42_83 dorgeshkaan; near
+loc	22605	loc_22605	areas/dorgeshkaan	dorgeshkaan.loc	medium	square 42_81/42_83 dorgeshkaan; near
+loc	22606	loc_22606	areas/dorgeshkaan	dorgeshkaan.loc	medium	square 42_81/42_83 dorgeshkaan; near
+loc	22610	loc_22610	areas/dorgeshkaan	dorgeshkaan.loc	medium	square 42_81/42_83 dorgeshkaan; near
+loc	22611	loc_22611	areas/dorgeshkaan	dorgeshkaan.loc	medium	square 42_81/42_83 dorgeshkaan; near
+loc	22612	loc_22612	areas/dorgeshkaan	dorgeshkaan.loc	medium	square 42_81/42_83 dorgeshkaan; near
+loc	22613	loc_22613	areas/dorgeshkaan	dorgeshkaan.loc	medium	square 42_81/42_83 dorgeshkaan; near
+loc	22614	loc_22614	areas/dorgeshkaan	dorgeshkaan.loc	medium	square 42_81/42_83 dorgeshkaan; near
+loc	22616	loc_22616	areas/dorgeshkaan	dorgeshkaan.loc	medium	square 42_81/42_83 dorgeshkaan; near
+loc	22618	loc_22618	areas/dorgeshkaan	dorgeshkaan.loc	medium	square 42_81/42_83 dorgeshkaan; near

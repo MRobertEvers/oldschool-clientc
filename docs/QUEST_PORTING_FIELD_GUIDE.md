@@ -1,7 +1,7 @@
 # Quest & content porting — field guide for agents
 
 > **Layout note (2026-12-15).** Parts of this page predate the current content layout: every
-> record is now authored whole in one home under `server/scripts/<rev>/<area or feature>/configs/`,
+> record is now authored whole in one home under `scripts/<area or feature>/<rev>/`,
 > named by `pack/<world>/<type>.packsources` (docs/PACK_REVCONFIG.md, "The content layout as it is").
 > Where it names a `configs/<rev>/all.<type>` export, a `*.generated.<type>` layer or a tracked
 > `_unpack`, read the record in its home; a server-only param is a `server_param=` line.
@@ -128,7 +128,7 @@ so any client you spawn from the same shell stays clean.
 =======
 **Named Gate D BMPs live in the `OSRS-Content` submodule.** Parent-verify
 with `git -C OSRS-Content ls-tree -r --name-only <gitlink-sha> --
-osrs-content/server/scripts/osrs243/selftest/<quest_dir>` and unique MD5s.
+osrs-content/selftest/osrs243/<quest_dir>` and unique MD5s.
 `git ls-tree` on the parent branch only shows the gitlink — it will
 report 0 `.bmp` files even when the content SHA has them. Commit the
 BMPs in OSRS-Content **and** push that SHA, then move the parent
@@ -169,7 +169,7 @@ for the whole walk. Only a step whose assertion *is* death sends
 Rules that keep this honest:
 
 - **Two script packs exist.** `ToriRSServer --selftest` reads
-  `server/scripts/build/`; `./run-live.sh <manifest>` reads whatever the
+  `build/scripts/osrs243/`; `./run-live.sh <manifest>` reads whatever the
   manifest's `scripts=` names (e.g. `build_summoning_curses`, a *different
   compile* with lanes on). Compiling one and verifying against it proves
   nothing about the other — this cost a 5-hour session of "you didn't fix
@@ -279,7 +279,7 @@ not a missing statement.
   varbit ladder is usually the quest's own feature gate.
 - **`op<N>` on an obj = GROUND action, `iop<N>` = inventory.** Cache
   `op3=Crush` means `[opobj3,...]`; ground slot 3 is the Take slot and your
-  name-bound rung shadows `player/scripts/pickup.rs2` — bind the wrong
+  name-bound rung shadows `player/osrs243/pickup.rs2` — bind the wrong
   number and the player silently pockets the thing. Probe the negative
   (gone from floor AND absent from backpack).
 - **`p_oploc` validates the op against the multiloc-RESOLVED child** (a base
@@ -545,7 +545,7 @@ reading as "it got harder at 70%"):
   after one that frees its pack (check with `grep -n
   ToriRSServer_ScriptsFree` around your insertion point), reload your own
   copy at the top (`ToriRSServer_ScriptsLoad(srv, "OSRS-Content/
-  osrs-content/server/scripts/build")`, with the `../` fallback and
+  osrs-content/build/scripts/osrs243")`, with the `../` fallback and
   `ToriRSServer_ScriptsFree` at your own end, same as `::elenarun`/
   `::waterfallrun` already do) rather than assuming a pack is already
   loaded. Cost the Jungle Potion audit (2026-08-20) a long detour chasing a
@@ -617,7 +617,7 @@ reading as "it got harder at 70%"):
 ## 8. The two-minute pre-flight, verbatim
 
 ```sh
-# in OSRS-Content/osrs-content/server/scripts, before compiling:
+# in OSRS-Content/osrs-content/scripts, before compiling:
 grep -rEn '^\[[a-z_0-9]+,[^]]+,[^]]+\]' <your files>        # stacked-name headers
 grep -rEn 'return\(.* (&|\|) .*\);' <your files>            # boolean returns
 # non-ASCII inside STRING LITERALS only (comments may use any typography):

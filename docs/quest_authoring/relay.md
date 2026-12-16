@@ -33,7 +33,7 @@ Each step shows:
 - the instruction text (cut at 160 characters), `subs` (the `addSubSteps` children folded into the
   step), `items` (its item requirements by display name), `dialog` (the `addDialogSteps` options).
 - `trig` -- the content trigger for the target, `path.rs2:line trigger`, relative to
-  `OSRS-Content/osrs-content/server/scripts/`. The quest's own directory comes first, then
+  `OSRS-Content/osrs-content/scripts/`. The quest's own directory comes first, then
   shared scripts (an npc's area file, `ladders_stairs`), another quest's last; op1 before other ops;
   `+N` says how many more there are. This is the grep you no longer run.
 
@@ -239,7 +239,7 @@ return {
 - After the run, `run.py` wraps each save as `build/quest_gate/<run>/checkpoints/<k>.ckpt`. The
   `[checkpoint]` manifest holds the test id, k, the leg names, and sha256 hashes of legs 1..k's
   source text, the setup list, the `bind` table, the content pack
-  (`server/scripts/build/script.dat` + `.idx`) and the engine binary. It also holds the fixture
+  (`build/scripts/osrs243/script.dat` + `.idx`) and the engine binary. It also holds the fixture
   name, the saved tile, the source run and the time. A leg whose checkpoint was refused leaves
   `checkpoints/<k>.refused` with the reason.
 
@@ -357,7 +357,7 @@ the full run saw. Measured on legends leg 1 (`_s31_legends`, leg 2 = one swing):
 `%action_delay=320`, answer "You start to swing"; `--from-leg 2` before the fix `%action_delay=263`
 "too busy", after it `%action_delay=322` "You start to swing".
 
-- The class, by `grep -rhoE '%[a-z0-9_]+ *= *[^;]*map_clock'` over `server/scripts/` (2026-09-30):
+- The class, by `grep -rhoE '%[a-z0-9_]+ *= *[^;]*map_clock'` over `scripts/` (2026-09-30):
   60 vars, 52 of them player varps -- 50 `scope=temp` (`action_delay`, `frozen`,
   `blackjack_ko_expire`, `vengeance_ready`, `gauntlet_eat_delay`, the `*_pipe_used` /
   `*_ropeswing_used` agility stamps, the ToB/Nex/Inferno/Zulrah timers, ...) and 2 `scope=perm`

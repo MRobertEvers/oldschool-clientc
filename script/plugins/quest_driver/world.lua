@@ -695,7 +695,7 @@ QD.player._antipoison_doses = { "1doseantipoison", "2doseantipoison", "3doseanti
 -- cross_trap and climb grade the tile, and the tile lands BEFORE the content
 -- is done with the player: a clean zq_logbalance crossing is `p_teleport` onto
 -- the far end, then `p_delay(2)` and `~update_bas`
--- (skill_agility/scripts/shortcuts_karamja_river.rs2 [oploc1,zq_logbalance]).
+-- (skill_agility/osrs243/shortcuts_karamja_river.rs2 [oploc1,zq_logbalance]).
 -- While that delay runs the server REFUSES the held-item and inventory-button
 -- packets outright (torirs_server_world.c player_delayed_blocks_packet,
 -- LostCity's OpHeld*Handler), so the use or eat a test pressed on the very

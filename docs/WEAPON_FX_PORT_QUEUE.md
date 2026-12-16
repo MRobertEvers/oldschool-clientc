@@ -1,7 +1,7 @@
 # Weapon FX port — guide and queue
 
 > **Layout note (2026-12-15).** Parts of this page predate the current content layout: every
-> record is now authored whole in one home under `server/scripts/<rev>/<area or feature>/configs/`,
+> record is now authored whole in one home under `scripts/<area or feature>/<rev>/`,
 > named by `pack/<world>/<type>.packsources` (docs/PACK_REVCONFIG.md, "The content layout as it is").
 > Where it names a `configs/<rev>/all.<type>` export, a `*.generated.<type>` layer or a tracked
 > `_unpack`, read the record in its home; a server-only param is a `server_param=` line.
@@ -118,11 +118,11 @@ file it does not own must stop and report instead.
 
 | Lane | Slices | Files it owns (exclusive write) | May run concurrently with |
 |---|---|---|---|
-| **A — resolver** | 1 | `skill_combat/configs/combat.param`, `skill_combat/combat_stats.rs2` | C, D, E (not B) |
+| **A — resolver** | 1 | `skill_combat/osrs243/combat.param`, `skill_combat/combat_stats.rs2` | C, D, E (not B) |
 | **B — data** | 2, 3, 4, 5 | `skill_combat/configs/bas/attack_anims_modern*.obj`, `.../attack_anims_bycategory.obj`, `.../attack_anims_manual.obj` | C, D, E (needs A done) |
 | **C — sound wire** | 6, 7 | `src/net/rev/osrs230/packetin.h`, `src/torirsserver/torirs_server_encode.c`, `src/torirsserver/torirs_server_scripts.c`, `src/torirsserver/test/embed_test.c` | A, B, D, E |
 | **D — client audio** | 9 | `src/engine/dat2/task_dat2_sequence_load.c`, `src/game/rs_audio.c`, the anim tick | A, B, C, E |
-| **E — specials data** | 10 | `skill_combat/configs/special_attack.obj` | A, B, C, D |
+| **E — specials data** | 10 | `skill_combat/osrs243/special_attack.obj` | A, B, C, D |
 | **F — sound content** | 8 | the `skill_combat/**/*.rs2` files listed in slice 8 | B, D, E (needs A, C done) |
 | **G — specials FX/behaviour** | 11, 12 | one `skill_combat/scripts/player/specs/pvm_<weapon>.rs2` per agent | itself, sharded (needs E, F done) |
 
@@ -136,7 +136,7 @@ Slices 3, 10 and 12 are shardable — many independent items, one file each.
 ```sh
 # slice 3 — N agents, disjoint by construction, verified below
 python3 tools/port_weapon_fx.py --write \
-  OSRS-Content/osrs-content/server/scripts/osrs243/skill_combat/configs/bas/attack_anims_modern_<i>.obj \
+  OSRS-Content/osrs-content/scripts/skill_combat/osrs243/bas/attack_anims_modern_<i>.obj \
   --shard <i>/<n>
 ```
 
@@ -192,7 +192,7 @@ agents on this port.
 keying, keep damage-type keying as the fallback.** Additive — the 170 existing
 overlays must keep working with no edit.
 
-**Files you may write:** `skill_combat/configs/combat.param`,
+**Files you may write:** `skill_combat/osrs243/combat.param`,
 `skill_combat/combat_stats.rs2`. Nothing else.
 
 **Steps.**
@@ -200,7 +200,7 @@ overlays must keep working with no edit.
 1. Read `OSRS-Content/osrs-content/fields/param.ini` and find out whether a
    `synth` param type exists. If it does, use it; if not, use `type=int` and
    write one comment line saying which and why. Do not invent a type.
-2. In `skill_combat/configs/combat.param`, add nine blocks, copying the comment
+2. In `skill_combat/osrs243/combat.param`, add nine blocks, copying the comment
    style of the file (it explains *why*, not *what*):
    - `attack_anim_stance1` … `attack_anim_stance4`, `type=seq`,
      `default=human_unarmedpunch` for 1/3/4 and `default=human_unarmedkick` for
@@ -281,7 +281,7 @@ and reports 0 problems.
 
 ```sh
 cd /Users/matthewevers/Documents/git_repos/3draster
-OUT=OSRS-Content/osrs-content/server/scripts/osrs243/skill_combat/configs/bas
+OUT=OSRS-Content/osrs-content/scripts/skill_combat/osrs243/bas
 python3 tools/port_weapon_fx.py --write $OUT/attack_anims_modern.obj      # 667 records
 # or, sharded across n agents:
 python3 tools/port_weapon_fx.py --write $OUT/attack_anims_modern_<i>.obj --shard <i>/<n>
@@ -387,7 +387,7 @@ already names the source and the method; do not edit it.
   > across the whole spawn table, not the nearest loaded one — at the plain
   > Lumbridge spawn that is a 2054-tile-away chicken and no swing ever happens.
   > Teleport onto a spawn-file-confirmed tile first (e.g. `::tele 3229 3298`,
-  > `areas/area_lumbridge/configs/lumbridge.spawn:133`) and it lands every time.
+  > `areas/area_lumbridge/osrs243/lumbridge.spawn:133`) and it lands every time.
 - `python3 tools/port_weapon_fx.py --summary` shows `swing the param default
   today` down from 913 by the number you wrote.
 
@@ -447,7 +447,7 @@ Equip sound is inaudible until lane C lands; verify the param reads back with
 > `walk_{f,b,l,r}_baseanim=slayer_abyssal_whip_walk` and
 > `running_baseanim=slayer_abyssal_whip_run`, and both names exist in
 > `configs/osrs243/all.seq`. The read path is intact
-> (`player/scripts/appearance.rs2:20-26` → `oc_param` →
+> (`player/osrs243/appearance.rs2:20-26` → `oc_param` →
 > `SS_OP_READYANIM/WALKANIM/RUNANIM`, `torirs_server_scripts.c:4755-4825` → APPEARANCE
 > mask). **But nobody has yet watched the stance change while the player moves**
 > — the one run made equipped and teleported without walking, so "while moving"
@@ -509,13 +509,13 @@ Needs slices 1 and 7.
 
 1. Call `~combat_attack_sound` from the swing in `skill_combat/combat_stats.rs2`
    beside `anim(%com_attackanim, 0)` (line 463), through `%com_attacksound`
-   (`skill_combat/configs/combat.varp:143` — the varp already exists and is
+   (`skill_combat/osrs243/combat.varp:143` — the varp already exists and is
    unwritten).
 2. Restore the `sound_synth` calls the LostCity port dropped, file by file. Each
    file names itself in its own header:
 
    ```sh
-   grep -rn "drop sound_synth\|sound_synth dropped" OSRS-Content/osrs-content/server/scripts/
+   grep -rn "drop sound_synth\|sound_synth dropped" OSRS-Content/osrs-content/scripts/
    ```
 
    Upstream, `[proc,combat_swing_anim_and_synth]`
@@ -570,7 +570,7 @@ Data only. No behaviour.
 python3 tools/port_weapon_fx.py --specials | head        # obj, display, already_declared, wiki
 ```
 
-`skill_combat/configs/special_attack.obj` currently has 12 rows (LostCity's set,
+`skill_combat/osrs243/special_attack.obj` currently has 12 rows (LostCity's set,
 stopping in 2004). The wiki's
 [Special attack](https://oldschool.runescape.wiki/w/Special_attack) page is the
 authority for **which weapons have one and what it costs** — ~63 melee, 20
@@ -755,7 +755,7 @@ cited in the log, and `--check` is still 0.
 
 From slice 2's one `tree-wrong` verdict. Seven `*_2h_sword` records
 (adamant/black/bronze/iron/mithril/rune/steel) in
-`skill_combat/configs/bas/attack_anims.obj` set
+`skill_combat/osrs243/bas/attack_anims.obj` set
 `param=defend_anim,human_sword_def` — the 1h-sword block — while their own
 `slashattack_anim`/`crushattack_anim` on the same records already use the
 `human_dhsword_*` family. Every genuine 1h sword/dagger/longsword in the same
@@ -986,7 +986,7 @@ blocks with `human_dhsword_block` and not `human_sword_def`.
 
   **The id is `0`, and that is correct, not a bug.** No weapon in the tree
   carries an authored `attack_sound_stanceN` value —
-  `grep -rn "attack_sound_stance" …/server/scripts/` finds only `combat.param`'s
+  `grep -rn "attack_sound_stance" …/scripts/` finds only `combat.param`'s
   declarations and this new read, and
   `port_weapon_fx.py --sources abyssal_whip` prints
   `overlay <none — swings the param default>`. Lane B's
@@ -1158,7 +1158,7 @@ blocks with `human_dhsword_block` and not `human_sword_def`.
   queue has not made:
   - `npc_combat_magic.rs2`, `player_magic.rs2`, `crumble_undead.rs2`,
     `god_iban.rs2` read `magic_spell_table:sound_success` / `sound_fail`.
-    **Those columns do not exist** in `skill_magic/configs/magic.dbtable`, which
+    **Those columns do not exist** in `skill_magic/osrs243/magic.dbtable`, which
     is outside lane F and not a `.rs2` file.
   - `npc_combat_ranged.rs2` reads `npc_param(rangeattack_sound)`, **undeclared**;
     the only places to declare it are `npc_combat.param` / `combat.param`
@@ -1175,7 +1175,7 @@ blocks with `human_dhsword_block` and not `human_sword_def`.
 
   **A transient failure worth recording.** Mid-run,
   `make -C src torirsserver-scripts` failed on
-  `quests/quest_legends/scripts/irvig_senay.rs2:20: unknown variable
+  `quests/quest_legends/osrs243/irvig_senay.rs2:20: unknown variable
   '%lastcombat'` — the concurrent actor's in-flight file, not this port's. It
   self-resolved. The lane correctly refused to park or silence it (§0.1) and
   reported the bar as failed instead of working around it. Re-measured after:
@@ -1280,7 +1280,7 @@ blocks with `human_dhsword_block` and not `human_sword_def`.
   1. **No npc-side poison/burn application from a player script.** Blocks
      `pvm_wild_cave_webweaver_charged.rs2`'s poison chance, `pvm_bone_claws.rs2`
      and `pvm_arkan_blade.rs2`'s burn DoT, and would block `scorching_bow`/
-     `eclipse_atlatl` if picked up next. `skill_combat/scripts/poison.rs2`
+     `eclipse_atlatl` if picked up next. `skill_combat/osrs243/poison.rs2`
      is player-target and single-severity only.
   2. **No demon/undead-style attribute read from a script** beyond the
      existing `undead` param (`pvm_darklight.rs2`, `pvm_emberlight.rs2`,
@@ -1448,7 +1448,7 @@ weapon's block show. Found on the Desert Treasure I audit: the dragon scimitar's
 
 `tools/port_weapon_defend.py --write` mines every cached `--bas` transcript (351). For each splat
 on a player, it reads the hands they wore and the sequence on that tick. It writes
-`skill_combat/configs/bas/defend_anims_recorded.obj`:
+`skill_combat/osrs243/bas/defend_anims_recorded.obj`:
 
 - **38 recorded objs** (the dragon scimitar, thunder khopesh, sulphur blades, the axes and
   pickaxes, blowpipes, sceptres, the non-dragon parrying daggers, the elemental, dragonfire and

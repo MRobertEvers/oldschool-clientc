@@ -16,7 +16,7 @@ The slope (trollromance_sled.rs2):
   "teleport with a full inventory loses it" (sled monitor timer).
 
 Doors and tunnels between steps: Trollheim cave entrance, the crevasse, the piste top and the
-exit tunnels are cache maplink rows (ladders_stairs/configs/maplink.dbrow), not scripts.
+exit tunnels are cache maplink rows (ladders_stairs/osrs243/maplink.dbrow), not scripts.
 
 Item flow: swamp tar used ON the bucket of wax (cake tin in pack) makes wax and eats the tin;
 wax on the sled gives the waxed sled and hands the tin back (LostCity). Stage 22 -> 25 on waxing.

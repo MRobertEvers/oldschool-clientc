@@ -4,8 +4,8 @@ The server boots from three packs built out of `OSRS-Content/osrs-content`:
 
 | pack | built by | where | what |
 |---|---|---|---|
-| osrs243 script pack | `sscompile` | `server/scripts/build/` | `script.dat` + `script.idx`, the official scripts |
-| a world's script pack | `sscompile --sources pack/<world>/script.packsources --content-root <content>` | `server/scripts/build_torirs_extras/` (torirs_extras) | the world's own scripts, with its copies of official scripts in place of the official ones |
+| osrs243 script pack | `sscompile` | `build/scripts/osrs243/` | `script.dat` + `script.idx`, the official scripts |
+| a world's script pack | `sscompile --sources pack/<world>/script.packsources --content-root <content>` | `build/scripts/torirs_extras/` (torirs_extras) | the world's own scripts, with its copies of official scripts in place of the official ones |
 | server pack | `cachepack pack --server-only` | `server/pack/` | a dat2 store of every config record the server reads |
 
 One command builds all three, full or incremental — they are the same command:
@@ -44,7 +44,7 @@ Where the time went (sampled with `sample`):
   an add `qsort`ed it — dbtable columns, builtins and constants all interleave adds
   with lookups); 11% a linear duplicate-name scan per declaration (quadratic in
   the tree); `stat()` on every one of the ~50,000 selftest screenshots under
-  `server/scripts`. Now a hash index, a hashed script-name table, and `d_type`.
+  `scripts`. Now a hash index, a hashed script-name table, and `d_type`.
 - **cachepack**: linear `lc_pack_find` (every name lookup scanned every id, ~3 per
   record × 62,000 locs), linear key-table and register lookups per merged line,
   a quadratic duplicate-block check per config file, `cp_walk_find` copying and
@@ -146,7 +146,7 @@ staleness against and what a reload diffs. Paths are relative to the content
 root (absolute when outside it). Hashes are `ssc_hash_bytes` (64-bit, in both
 tools and the server).
 
-`server/scripts/build/pack.manifest`:
+`build/scripts/osrs243/pack.manifest`:
 
 ```
 torirs-script-pack 1
@@ -193,7 +193,7 @@ manifest:
 ```
 torirsserver: ------------------------------------------------------------
 torirsserver: the script pack was built before these change(s) to its sources:
-torirsserver:   edited   server/scripts/osrs243/skill_afk/scripts/afk.rs2
+torirsserver:   edited   scripts/skill_afk/osrs243/afk.rs2
 torirsserver: 1 stale; the pack at …/build runs as it was built.
 torirsserver: Rebuild (incremental, seconds): make -C src torirsserver-packs
 ```
@@ -385,8 +385,8 @@ last summary line:
 
 ```
 == script pack (base) -> …/build
-compiled  server/scripts/osrs243/minigames/minigame_tob/scripts/tob_verzik.rs2 — edited
-compiled  server/scripts/osrs243/player/containers.rs2 — answer changed: constant ^if_event_worn_slot (now "1031")
+compiled  scripts/minigames/minigame_tob/osrs243/tob_verzik.rs2 — edited
+compiled  scripts/player/osrs243/containers.rs2 — answer changed: constant ^if_event_worn_slot (now "1031")
 sscompile: 2 compiled, 3016 reused, 0 removed; 43572 scripts in 43572 ids (0 new, 0 retired) -> …/script.dat
   phases: walk 0.08s, symbols 0.34s, declare 0.01s, check 0.01s, compile 0.01s, write 0.05s; total 0.50s
 == server pack -> …/server/pack
@@ -400,7 +400,7 @@ is stale — edited, new, or which recorded answers moved and what they are now 
 and builds nothing:
 
 ```
-stale     server/scripts/osrs243/interface_bank/scripts/bank_worn.rs2 — 1 of 98 recorded answer(s) changed
+stale     scripts/interface_bank/osrs243/bank_worn.rs2 — 1 of 98 recorded answer(s) changed
             answer changed: constant ^if_event_worn_slot (now "1030")
 ```
 

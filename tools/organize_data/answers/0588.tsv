@@ -1,257 +1,257 @@
 type	id	name	home_folder	home_file	confidence	reason
-spotanim	2284	gub_xmas_2006_snowballgolden_throw_proj_anim	seasonal	configs/xmas.spotanim	medium	stem gub_xmas christmas event
-spotanim	858	gublinch_miss_spotanim	seasonal	configs/xmas.spotanim	low	gublinch xmas event creature
-spotanim	1249	gublinch_snow_spell	seasonal	configs/xmas.spotanim	medium	stem gub_xmas christmas event
-spotanim	1511	guthix_claw_green	areas/area_mage_arena	configs/mage_arena.spotanim	medium	guthix claw mage arena spell
-spotanim	84	heal_casting	general	configs/casting.spotanim	medium	used by many npc scripts
-spotanim	1641	hespori_magic_impact	minigames/minigame_hespori	configs/hespori.spotanim	medium	stem hespori boss attacks
-spotanim	3142	hespori_magic_impact_echo	minigames/minigame_hespori	configs/hespori.spotanim	medium	stem hespori boss attacks
-spotanim	1640	hespori_magic_proj	minigames/minigame_hespori	configs/hespori.spotanim	medium	stem hespori boss attacks
-spotanim	3141	hespori_magic_proj_echo	minigames/minigame_hespori	configs/hespori.spotanim	medium	stem hespori boss attacks
-spotanim	1639	hespori_range_proj	minigames/minigame_hespori	configs/hespori.spotanim	medium	stem hespori boss attacks
-spotanim	3140	hespori_range_proj_echo	minigames/minigame_hespori	configs/hespori.spotanim	medium	stem hespori boss attacks
-spotanim	3144	hespori_vine_impact_echo	minigames/minigame_hespori	configs/hespori.spotanim	low	hespori echo; anim in quest folder
-spotanim	1642	hespori_vine_proj	minigames/minigame_hespori	configs/hespori.spotanim	medium	stem hespori boss attacks
-spotanim	3143	hespori_vine_proj_echo	minigames/minigame_hespori	configs/hespori.spotanim	medium	stem hespori boss attacks
-spotanim	295	horror_spines_travel_air	quests/quest_horror	configs/horror.spotanim	high	horror_spines siblings in quest
-spotanim	298	horror_spines_travel_earth	quests/quest_horror	configs/horror.spotanim	high	horror_spines siblings in quest
-spotanim	297	horror_spines_travel_fire	quests/quest_horror	configs/horror.spotanim	high	horror_spines siblings in quest
-spotanim	300	horror_spines_travel_melee	quests/quest_horror	configs/horror.spotanim	high	horror_spines siblings in quest
-spotanim	1287	horror_spines_travel_necro	quests/quest_horror	configs/horror.spotanim	low	horror spines variant, id far
-spotanim	299	horror_spines_travel_ranged	quests/quest_horror	configs/horror.spotanim	high	horror_spines siblings in quest
-spotanim	296	horror_spines_travel_water	quests/quest_horror	configs/horror.spotanim	high	horror_spines siblings in quest
-spotanim	191	huge_teleport_reverse	general	configs/teleport.spotanim	low	npc teleport reverse anim
-spotanim	190	hugespider_teleport_reverse	general	configs/teleport.spotanim	low	npc teleport reverse anim
-spotanim	432	human_to_skeleton_death	general	configs/misc.spotanim	low	no users, transform death anim
-spotanim	941	hunter_graahk_leaptrap_proj1	skill_hunter	configs/hunter.spotanim	high	hunter stem
-spotanim	942	hunter_graahk_leaptrap_proj2	skill_hunter	configs/hunter.spotanim	high	hunter stem
-spotanim	937	hunter_kyatt_leaptrap_proj1	skill_hunter	configs/hunter.spotanim	high	hunter stem
-spotanim	938	hunter_kyatt_leaptrap_proj2	skill_hunter	configs/hunter.spotanim	high	hunter stem
-spotanim	939	hunter_larupia_leaptrap_proj1	skill_hunter	configs/hunter.spotanim	high	hunter stem
-spotanim	940	hunter_larupia_leaptrap_proj2	skill_hunter	configs/hunter.spotanim	high	hunter stem
-spotanim	955	hunter_xbow_launch	skill_hunter	configs/hunter.spotanim	high	hunter stem
-spotanim	320	hw07_arm_from_the_ground_spotanim	seasonal	configs/halloween.spotanim	medium	stem hw halloween event
-spotanim	1994	hw21_spotanim_shake_bottle	seasonal	configs/halloween.spotanim	medium	stem hw halloween event
-spotanim	2570	hw23_emote_bat_spotanim	seasonal	configs/halloween.spotanim	medium	stem hw halloween event
-spotanim	3259	vfx_yama_shadow_root_spotanim_01	minigames/minigame_chasm_of_fire	configs/chasm_of_fire.spotanim	high	yama scripts, stem
-spotanim	1668	hydraboss_fire	minigames/minigame_hydra	configs/hydra.spotanim	high	stem hydraboss
-spotanim	3236	hydraboss_fire_30	minigames/minigame_hydra	configs/hydra.spotanim	high	stem hydraboss
-spotanim	1667	hydraboss_fire_travel	minigames/minigame_hydra	configs/hydra.spotanim	high	stem hydraboss
-spotanim	1664	hydraboss_lightning_caster	minigames/minigame_hydra	configs/hydra.spotanim	high	stem hydraboss
-spotanim	1665	hydraboss_lightning_travel	minigames/minigame_hydra	configs/hydra.spotanim	high	stem hydraboss
-spotanim	1662	hydraboss_magic_proj	minigames/minigame_hydra	configs/hydra.spotanim	high	stem hydraboss
-spotanim	1654	hydraboss_pools_landed_0	minigames/minigame_hydra	configs/hydra.spotanim	high	stem hydraboss
-spotanim	1655	hydraboss_pools_landed_45	minigames/minigame_hydra	configs/hydra.spotanim	high	stem hydraboss
-spotanim	1656	hydraboss_pools_landed_90	minigames/minigame_hydra	configs/hydra.spotanim	high	stem hydraboss
-spotanim	1657	hydraboss_pools_landed_135	minigames/minigame_hydra	configs/hydra.spotanim	high	stem hydraboss
-spotanim	1658	hydraboss_pools_landed_180	minigames/minigame_hydra	configs/hydra.spotanim	high	stem hydraboss
-spotanim	1659	hydraboss_pools_landed_225	minigames/minigame_hydra	configs/hydra.spotanim	high	stem hydraboss
-spotanim	1660	hydraboss_pools_landed_270	minigames/minigame_hydra	configs/hydra.spotanim	high	stem hydraboss
-spotanim	1661	hydraboss_pools_landed_315	minigames/minigame_hydra	configs/hydra.spotanim	high	stem hydraboss
-spotanim	1646	hydraboss_pools_landing_0	minigames/minigame_hydra	configs/hydra.spotanim	high	stem hydraboss
-spotanim	1647	hydraboss_pools_landing_45	minigames/minigame_hydra	configs/hydra.spotanim	high	stem hydraboss
-spotanim	1648	hydraboss_pools_landing_90	minigames/minigame_hydra	configs/hydra.spotanim	high	stem hydraboss
-spotanim	1649	hydraboss_pools_landing_135	minigames/minigame_hydra	configs/hydra.spotanim	high	stem hydraboss
-spotanim	1650	hydraboss_pools_landing_180	minigames/minigame_hydra	configs/hydra.spotanim	high	stem hydraboss
-spotanim	1651	hydraboss_pools_landing_225	minigames/minigame_hydra	configs/hydra.spotanim	high	stem hydraboss
-spotanim	1652	hydraboss_pools_landing_270	minigames/minigame_hydra	configs/hydra.spotanim	high	stem hydraboss
-spotanim	1653	hydraboss_pools_landing_315	minigames/minigame_hydra	configs/hydra.spotanim	high	stem hydraboss
-spotanim	1644	hydraboss_pools_proj	minigames/minigame_hydra	configs/hydra.spotanim	high	stem hydraboss
-spotanim	1645	hydraboss_pools_splash	minigames/minigame_hydra	configs/hydra.spotanim	high	stem hydraboss
-spotanim	1663	hydraboss_ranged_proj	minigames/minigame_hydra	configs/hydra.spotanim	high	stem hydraboss
-spotanim	1666	hydraboss_shockwave	minigames/minigame_hydra	configs/hydra.spotanim	high	stem hydraboss
-spotanim	3720	ibanblast_casting_orn	skill_combat	configs/combat.spotanim	medium	iban blast ornament spell
-spotanim	3719	ibanblast_impact_orn	skill_combat	configs/combat.spotanim	medium	iban blast ornament spell
-spotanim	3718	ibanblast_travel_orn	skill_combat	configs/combat.spotanim	medium	iban blast ornament spell
-spotanim	25	ice_arrow_launch	skill_combat	configs/combat.spotanim	high	ice spell siblings in combat
-spotanim	16	ice_arrow_travel	skill_combat	configs/combat.spotanim	high	ice spell siblings in combat
-spotanim	370	ice_barrage_impact2	skill_combat	configs/combat.spotanim	high	ice spell siblings in combat
-spotanim	371	ice_barrage_impact3	skill_combat	configs/combat.spotanim	high	ice spell siblings in combat
-spotanim	2377	ice_barrage_impact4	skill_combat	configs/combat.spotanim	high	ice spell siblings in combat
-spotanim	2378	ice_barrage_impact4_long	skill_combat	configs/combat.spotanim	high	ice spell siblings in combat
-spotanim	2376	ice_barrage_impact_short	skill_combat	configs/combat.spotanim	high	ice spell siblings in combat
-spotanim	364	ice_blitz_impact2	skill_combat	configs/combat.spotanim	high	ice spell siblings in combat
-spotanim	365	ice_blitz_impact3	skill_combat	configs/combat.spotanim	high	ice spell siblings in combat
-spotanim	3203	ice_minion_death_spotanim	seasonal	configs/league_5.spotanim	high	stem league5
-spotanim	108	curse_casting	skill_combat	configs/combat.spotanim	high	magic_spell_curse dbrow
-spotanim	3206	ice_minion_explode_spotanim	seasonal	configs/league_5.spotanim	high	stem league5
-spotanim	3202	ice_minion_spawn_spotanim	seasonal	configs/league_5.spotanim	high	stem league5
-spotanim	358	icebeam	quests/quest_deserttreasure	configs/deserttreasure.spotanim	low	sibling icebeam_impact; anim legends
-spotanim	1121	ii_dragon_arrow_magic_projanim	skill_combat	configs/combat.spotanim	high	dragon arrow siblings combat
-spotanim	1133	ii_impling10_escape	minigames/minigame_puropuro	configs/puropuro.spotanim	high	stem ii_ impetuous impulses
-spotanim	1143	ii_impling10_kick	minigames/minigame_puropuro	configs/puropuro.spotanim	high	stem ii_ impetuous impulses
-spotanim	1153	ii_impling10_travel	minigames/minigame_puropuro	configs/puropuro.spotanim	high	stem ii_ impetuous impulses
-spotanim	209	ii_impling11_escape	minigames/minigame_puropuro	configs/puropuro.spotanim	high	stem ii_ impetuous impulses
-spotanim	210	ii_impling11_kick	minigames/minigame_puropuro	configs/puropuro.spotanim	high	stem ii_ impetuous impulses
-spotanim	211	ii_impling11_travel	minigames/minigame_puropuro	configs/puropuro.spotanim	high	stem ii_ impetuous impulses
-spotanim	1124	ii_impling1_escape	minigames/minigame_puropuro	configs/puropuro.spotanim	high	stem ii_ impetuous impulses
-spotanim	1134	ii_impling1_kick	minigames/minigame_puropuro	configs/puropuro.spotanim	high	stem ii_ impetuous impulses
-spotanim	1144	ii_impling1_travel	minigames/minigame_puropuro	configs/puropuro.spotanim	high	stem ii_ impetuous impulses
-spotanim	1125	ii_impling2_escape	minigames/minigame_puropuro	configs/puropuro.spotanim	high	stem ii_ impetuous impulses
-spotanim	1135	ii_impling2_kick	minigames/minigame_puropuro	configs/puropuro.spotanim	high	stem ii_ impetuous impulses
-spotanim	1145	ii_impling2_travel	minigames/minigame_puropuro	configs/puropuro.spotanim	high	stem ii_ impetuous impulses
-spotanim	1126	ii_impling3_escape	minigames/minigame_puropuro	configs/puropuro.spotanim	high	stem ii_ impetuous impulses
-spotanim	1136	ii_impling3_kick	minigames/minigame_puropuro	configs/puropuro.spotanim	high	stem ii_ impetuous impulses
-spotanim	2176	zebak_mage_projanim_initial	minigames/minigame_toa	configs/toa.spotanim	high	toa stem
-spotanim	1146	ii_impling3_travel	minigames/minigame_puropuro	configs/puropuro.spotanim	high	stem ii_ impetuous impulses
-spotanim	1127	ii_impling4_escape	minigames/minigame_puropuro	configs/puropuro.spotanim	high	stem ii_ impetuous impulses
-spotanim	1137	ii_impling4_kick	minigames/minigame_puropuro	configs/puropuro.spotanim	high	stem ii_ impetuous impulses
-spotanim	1147	ii_impling4_travel	minigames/minigame_puropuro	configs/puropuro.spotanim	high	stem ii_ impetuous impulses
-spotanim	1128	ii_impling5_escape	minigames/minigame_puropuro	configs/puropuro.spotanim	high	stem ii_ impetuous impulses
-spotanim	1138	ii_impling5_kick	minigames/minigame_puropuro	configs/puropuro.spotanim	high	stem ii_ impetuous impulses
-spotanim	1148	ii_impling5_travel	minigames/minigame_puropuro	configs/puropuro.spotanim	high	stem ii_ impetuous impulses
-spotanim	1129	ii_impling6_escape	minigames/minigame_puropuro	configs/puropuro.spotanim	high	stem ii_ impetuous impulses
-spotanim	1139	ii_impling6_kick	minigames/minigame_puropuro	configs/puropuro.spotanim	high	stem ii_ impetuous impulses
-spotanim	1149	ii_impling6_travel	minigames/minigame_puropuro	configs/puropuro.spotanim	high	stem ii_ impetuous impulses
-spotanim	1130	ii_impling7_escape	minigames/minigame_puropuro	configs/puropuro.spotanim	high	stem ii_ impetuous impulses
-spotanim	359	icebeam_impact	quests/quest_deserttreasure	configs/deserttreasure.spotanim	medium	used dt_kamil.rs2
-spotanim	1140	ii_impling7_kick	minigames/minigame_puropuro	configs/puropuro.spotanim	high	stem ii_ impetuous impulses
-spotanim	1150	ii_impling7_travel	minigames/minigame_puropuro	configs/puropuro.spotanim	high	stem ii_ impetuous impulses
-spotanim	1131	ii_impling8_escape	minigames/minigame_puropuro	configs/puropuro.spotanim	high	stem ii_ impetuous impulses
-spotanim	1141	ii_impling8_kick	minigames/minigame_puropuro	configs/puropuro.spotanim	high	stem ii_ impetuous impulses
-spotanim	1151	ii_impling8_travel	minigames/minigame_puropuro	configs/puropuro.spotanim	high	stem ii_ impetuous impulses
-spotanim	1132	ii_impling9_escape	minigames/minigame_puropuro	configs/puropuro.spotanim	high	stem ii_ impetuous impulses
-spotanim	1142	ii_impling9_kick	minigames/minigame_puropuro	configs/puropuro.spotanim	high	stem ii_ impetuous impulses
-spotanim	1152	ii_impling9_travel	minigames/minigame_puropuro	configs/puropuro.spotanim	high	stem ii_ impetuous impulses
-spotanim	1117	ii_jar_maker_spotanim	minigames/minigame_puropuro	configs/puropuro.spotanim	high	stem ii_ impetuous impulses
-spotanim	1118	ii_portal_spotanim	minigames/minigame_puropuro	configs/puropuro.spotanim	high	stem ii_ impetuous impulses
-spotanim	1119	ii_smokepuff_spotanim	minigames/minigame_puropuro	configs/puropuro.spotanim	high	stem ii_ impetuous impulses
-spotanim	2287	imbued_heart_impact02	skill_combat	configs/combat.spotanim	low	imbued heart item effect
-spotanim	2288	imbued_heart_impact03	skill_combat	configs/combat.spotanim	low	imbued heart item effect
-spotanim	3233	impact_muspah_attack_magic_01_small	bosses/boss_muspah	configs/muspah.spotanim	high	stem muspah
-spotanim	1742	jormungand_entomb_proj	quests/quest_fremennikexiles	configs/fremennikexiles.spotanim	high	jormungand fremennik exiles
-spotanim	1738	jormungand_magic_impact	quests/quest_fremennikexiles	configs/fremennikexiles.spotanim	high	jormungand fremennik exiles
-spotanim	1737	jormungand_magic_travel	quests/quest_fremennikexiles	configs/fremennikexiles.spotanim	high	jormungand fremennik exiles
-spotanim	3177	kalphite_queen_echo_ranged	areas/area_kalphite	configs/kalphite.spotanim	medium	kalphite queen siblings
-spotanim	3179	kalphite_update_flying_queen_emerge_echo_spotanim	areas/area_kalphite	configs/kalphite.spotanim	medium	kalphite queen siblings
-spotanim	598	karamel_ranged	quests/quest_recipefordisaster	configs/recipefordisaster.spotanim	high	karamel rfd subquest
-spotanim	2140	kephri_lightning	minigames/minigame_toa	configs/toa.spotanim	high	toa stem
-spotanim	2128	keris_partisan_special01	minigames/minigame_toa	configs/toa.spotanim	medium	keris partisan toa fx
-spotanim	4451	killer_wasp_dart_launch	quests/quest_ragandboneman	configs/ragandboneman.spotanim	medium	id block 4444-4466 rag2
-spotanim	4449	killer_wasp_dart_travel	quests/quest_ragandboneman	configs/ragandboneman.spotanim	medium	id block 4444-4466 rag2
-spotanim	2651	killerwatt_transform	skill_slayer	configs/slayer.spotanim	medium	killerwatt slayer monster
-spotanim	486	kitten_angel_of_death	quests/quest_ratcatchers	configs/ratcatchers.spotanim	low	near ratcatcher anims
-spotanim	1921	kualti_dagger_thrown	quests/quest_kingdomdivided	configs/kingdomdivided.spotanim	high	kualti kingdom divided; near
-spotanim	1403	lavabeast_bomb_proj	minigames/minigame_volcanic_mine	configs/volcanic_mine.spotanim	medium	lava beast volcanic mine
-spotanim	2025	league03_home_teleport_spotanim_1	seasonal	configs/league_3.spotanim	high	stem league3
-spotanim	2026	league03_home_teleport_spotanim_2	seasonal	configs/league_3.spotanim	high	stem league3
-spotanim	2027	league03_home_teleport_spotanim_3	seasonal	configs/league_3.spotanim	high	stem league3
-spotanim	2028	league03_home_teleport_spotanim_4	seasonal	configs/league_3.spotanim	high	stem league3
-spotanim	2029	league03_home_teleport_spotanim_5	seasonal	configs/league_3.spotanim	high	stem league3
-spotanim	2030	league03_home_teleport_spotanim_6	seasonal	configs/league_3.spotanim	high	stem league3
-spotanim	2024	league03_trophy_dragon_firebreath_spotanim	seasonal	configs/league_3.spotanim	high	stem league3
-spotanim	3063	league05_guardian_attack_magic_impactanim_01	seasonal	configs/league_5.spotanim	high	stem league5
-spotanim	3062	league05_guardian_attack_magic_projanim_01	seasonal	configs/league_5.spotanim	high	stem league5
-spotanim	3061	league05_guardian_attack_magic_spotanim_01	seasonal	configs/league_5.spotanim	high	stem league5
-spotanim	2032	league3_area_teleport_spotanim_reverse	seasonal	configs/league_3.spotanim	high	stem league3
-spotanim	2604	league4_area_teleport_spotanim	seasonal	configs/league_4.spotanim	high	stem league4 relics
-spotanim	3046	league5_area_teleport_spotanim	seasonal	configs/league_5.spotanim	high	stem league5
-spotanim	3069	league5_attack_puncture_spotanim	seasonal	configs/league_5.spotanim	high	stem league5
-spotanim	3064	league5_guardian_01_attack_magic_01_projanim_01	seasonal	configs/league_5.spotanim	high	stem league5
-spotanim	3060	league5_guardian_01_attack_magic_01_spotanim_01	seasonal	configs/league_5.spotanim	high	stem league5
-spotanim	3065	league5_guardian_01_attack_ranged_01_projanim_01	seasonal	configs/league_5.spotanim	high	stem league5
-spotanim	3068	league5_spawn_spotanim	seasonal	configs/league_5.spotanim	high	stem league5
-spotanim	3066	league5_summon_guardian_player_01_spotanim_01	seasonal	configs/league_5.spotanim	high	stem league5
-spotanim	3067	league5_zamorak_flame	seasonal	configs/league_5.spotanim	high	stem league5
-spotanim	3076	leagues5_herspray_attack_impact01	seasonal	configs/league_5.spotanim	high	stem league5
-spotanim	3077	leagues5_herspray_attack_impact02	seasonal	configs/league_5.spotanim	high	stem league5
-spotanim	3078	leagues5_herspray_attack_impact03	seasonal	configs/league_5.spotanim	high	stem league5
-spotanim	3073	leagues5_herspray_attack_proj01	seasonal	configs/league_5.spotanim	high	stem league5
-spotanim	3074	leagues5_herspray_attack_proj02	seasonal	configs/league_5.spotanim	high	stem league5
-spotanim	3075	leagues5_herspray_attack_proj03	seasonal	configs/league_5.spotanim	high	stem league5
-spotanim	3070	leagues5_herspray_attack_spot01	seasonal	configs/league_5.spotanim	high	stem league5
-spotanim	3071	leagues5_herspray_attack_spot02	seasonal	configs/league_5.spotanim	high	stem league5
-spotanim	3072	leagues5_herspray_attack_spot03	seasonal	configs/league_5.spotanim	high	stem league5
-spotanim	3047	leagues_5_coin_sacrifice	seasonal	configs/league_5.spotanim	high	stem league5
-spotanim	3053	leagues_5_death_trail	seasonal	configs/league_5.spotanim	high	stem league5
-spotanim	3054	leagues_5_death_trail_f	seasonal	configs/league_5.spotanim	high	stem league5
-spotanim	3109	leagues_5_gargboss_exploding_projectile	seasonal	configs/league_5.spotanim	high	stem league5
-spotanim	3114	leagues_5_gargboss_healing_sphere_large	seasonal	configs/league_5.spotanim	high	stem league5
-spotanim	3115	leagues_5_gargboss_healing_sphere_large_impact	seasonal	configs/league_5.spotanim	high	stem league5
-spotanim	3112	leagues_5_gargboss_healing_sphere_med	seasonal	configs/league_5.spotanim	high	stem league5
-spotanim	3113	leagues_5_gargboss_healing_sphere_med_impact	seasonal	configs/league_5.spotanim	high	stem league5
-spotanim	3110	leagues_5_gargboss_healing_sphere_small	seasonal	configs/league_5.spotanim	high	stem league5
-spotanim	3111	leagues_5_gargboss_healing_sphere_small_impact	seasonal	configs/league_5.spotanim	high	stem league5
-spotanim	3116	leagues_5_gargboss_standard_ranged_projectile	seasonal	configs/league_5.spotanim	high	stem league5
-spotanim	3117	leagues_5_gargboss_stun_ranged_projectile	seasonal	configs/league_5.spotanim	high	stem league5
-spotanim	3096	leagues_5_gg_dawn_lightning_1	seasonal	configs/league_5.spotanim	high	stem league5
-spotanim	3097	leagues_5_gg_dawn_lightning_2	seasonal	configs/league_5.spotanim	high	stem league5
-spotanim	3098	leagues_5_gg_dawn_lightning_3	seasonal	configs/league_5.spotanim	high	stem league5
-spotanim	1509	barbassault_blunt_arrow_launch	minigames/minigame_barbarianassault	configs/barbarianassault.spotanim	high	stem barbassault
-spotanim	3099	leagues_5_gg_dawn_lightning_4	seasonal	configs/league_5.spotanim	high	stem league5
-spotanim	3100	leagues_5_gg_dawn_lightning_5	seasonal	configs/league_5.spotanim	high	stem league5
-spotanim	3101	leagues_5_gg_dawn_lightning_6	seasonal	configs/league_5.spotanim	high	stem league5
-spotanim	3102	leagues_5_gg_dawn_lightning_7	seasonal	configs/league_5.spotanim	high	stem league5
-spotanim	3103	leagues_5_gg_dawn_lightning_8	seasonal	configs/league_5.spotanim	high	stem league5
-spotanim	3105	leagues_5_gg_dawn_lightning_death	seasonal	configs/league_5.spotanim	high	stem league5
-spotanim	3104	leagues_5_gg_dawn_lightning_fast	seasonal	configs/league_5.spotanim	high	stem league5
-spotanim	3088	leagues_5_gg_dusk_lightning_1	seasonal	configs/league_5.spotanim	high	stem league5
-spotanim	3089	leagues_5_gg_dusk_lightning_2	seasonal	configs/league_5.spotanim	high	stem league5
-spotanim	3090	leagues_5_gg_dusk_lightning_3	seasonal	configs/league_5.spotanim	high	stem league5
-spotanim	3091	leagues_5_gg_dusk_lightning_4	seasonal	configs/league_5.spotanim	high	stem league5
-spotanim	3092	leagues_5_gg_dusk_lightning_5	seasonal	configs/league_5.spotanim	high	stem league5
-spotanim	3093	leagues_5_gg_dusk_lightning_6	seasonal	configs/league_5.spotanim	high	stem league5
-spotanim	3094	leagues_5_gg_dusk_lightning_7	seasonal	configs/league_5.spotanim	high	stem league5
-spotanim	3095	leagues_5_gg_dusk_lightning_8	seasonal	configs/league_5.spotanim	high	stem league5
-spotanim	3106	leagues_5_gg_dusk_lightning_dawn_death	seasonal	configs/league_5.spotanim	high	stem league5
-spotanim	3107	leagues_5_gg_dusk_lightning_enraged	seasonal	configs/league_5.spotanim	high	stem league5
-spotanim	3108	leagues_5_gg_dusk_lightning_enraged_start	seasonal	configs/league_5.spotanim	high	stem league5
-spotanim	3055	leagues_5_npc_contact	seasonal	configs/league_5.spotanim	high	stem league5
-spotanim	3607	leagues_6_bank_heist	seasonal	configs/league_6.spotanim	high	stem leagues_6
-spotanim	3661	leagues_6_cerberus_special_attack_flame	seasonal	configs/league_6.spotanim	high	stem leagues_6
-spotanim	2155	toa_scarab_ranged_impact02	minigames/minigame_toa	configs/toa.spotanim	high	toa stem
-spotanim	3689	leagues_6_crystal_hunleff_crystals_hit	seasonal	configs/league_6.spotanim	high	stem leagues_6
-spotanim	3683	leagues_6_crystal_hunleff_magic_impact	seasonal	configs/league_6.spotanim	high	stem leagues_6
-spotanim	3682	leagues_6_crystal_hunleff_magic_travel	seasonal	configs/league_6.spotanim	high	stem leagues_6
-spotanim	3686	leagues_6_crystal_hunleff_prayer_impact	seasonal	configs/league_6.spotanim	high	stem leagues_6
-spotanim	3685	leagues_6_crystal_hunleff_prayer_travel	seasonal	configs/league_6.spotanim	high	stem leagues_6
-spotanim	3684	leagues_6_crystal_hunleff_range_travel	seasonal	configs/league_6.spotanim	high	stem leagues_6
-spotanim	3690	leagues_6_dagannoth_spine_spotanim_travel	seasonal	configs/league_6.spotanim	high	stem leagues_6
-spotanim	3693	leagues_6_dagannoth_whirlpool	seasonal	configs/league_6.spotanim	high	stem leagues_6
-spotanim	3704	leagues_6_dragon_ranged_attack	seasonal	configs/league_6.spotanim	high	stem leagues_6
-spotanim	3617	leagues_6_echo_arrow	seasonal	configs/league_6.spotanim	high	stem leagues_6
-spotanim	3606	leagues_6_evil_eye	seasonal	configs/league_6.spotanim	high	stem leagues_6
-spotanim	3692	leagues_6_failedspell_impact	seasonal	configs/league_6.spotanim	high	stem leagues_6
-spotanim	3612	leagues_6_fire_consume	seasonal	configs/league_6.spotanim	high	stem leagues_6
-spotanim	3660	leagues_6_fire_liquid	seasonal	configs/league_6.spotanim	high	stem leagues_6
-spotanim	3624	leagues_6_fire_reduce_melee	seasonal	configs/league_6.spotanim	high	stem leagues_6
-spotanim	3613	leagues_6_fire_shield	seasonal	configs/league_6.spotanim	high	stem leagues_6
-spotanim	3646	leagues_6_gargboss_exploding_projectile	seasonal	configs/league_6.spotanim	high	stem leagues_6
-spotanim	3651	leagues_6_gargboss_healing_sphere_large	seasonal	configs/league_6.spotanim	high	stem leagues_6
-spotanim	3652	leagues_6_gargboss_healing_sphere_large_impact	seasonal	configs/league_6.spotanim	high	stem leagues_6
-spotanim	3649	leagues_6_gargboss_healing_sphere_med	seasonal	configs/league_6.spotanim	high	stem leagues_6
-spotanim	3650	leagues_6_gargboss_healing_sphere_med_impact	seasonal	configs/league_6.spotanim	high	stem leagues_6
-spotanim	3647	leagues_6_gargboss_healing_sphere_small	seasonal	configs/league_6.spotanim	high	stem leagues_6
-spotanim	3648	leagues_6_gargboss_healing_sphere_small_impact	seasonal	configs/league_6.spotanim	high	stem leagues_6
-spotanim	3653	leagues_6_gargboss_standard_ranged_projectile	seasonal	configs/league_6.spotanim	high	stem leagues_6
-spotanim	3654	leagues_6_gargboss_stun_ranged_projectile	seasonal	configs/league_6.spotanim	high	stem leagues_6
-spotanim	3633	leagues_6_gg_dawn_lightning_1	seasonal	configs/league_6.spotanim	high	stem leagues_6
-spotanim	3634	leagues_6_gg_dawn_lightning_2	seasonal	configs/league_6.spotanim	high	stem leagues_6
-spotanim	3635	leagues_6_gg_dawn_lightning_3	seasonal	configs/league_6.spotanim	high	stem leagues_6
-spotanim	3636	leagues_6_gg_dawn_lightning_4	seasonal	configs/league_6.spotanim	high	stem leagues_6
-spotanim	3637	leagues_6_gg_dawn_lightning_5	seasonal	configs/league_6.spotanim	high	stem leagues_6
-spotanim	3638	leagues_6_gg_dawn_lightning_6	seasonal	configs/league_6.spotanim	high	stem leagues_6
-spotanim	3639	leagues_6_gg_dawn_lightning_7	seasonal	configs/league_6.spotanim	high	stem leagues_6
-spotanim	3640	leagues_6_gg_dawn_lightning_8	seasonal	configs/league_6.spotanim	high	stem leagues_6
-spotanim	3642	leagues_6_gg_dawn_lightning_death	seasonal	configs/league_6.spotanim	high	stem leagues_6
-spotanim	3641	leagues_6_gg_dawn_lightning_fast	seasonal	configs/league_6.spotanim	high	stem leagues_6
-spotanim	3625	leagues_6_gg_dusk_lightning_1	seasonal	configs/league_6.spotanim	high	stem leagues_6
-spotanim	3626	leagues_6_gg_dusk_lightning_2	seasonal	configs/league_6.spotanim	high	stem leagues_6
-spotanim	3627	leagues_6_gg_dusk_lightning_3	seasonal	configs/league_6.spotanim	high	stem leagues_6
-spotanim	3628	leagues_6_gg_dusk_lightning_4	seasonal	configs/league_6.spotanim	high	stem leagues_6
-spotanim	3629	leagues_6_gg_dusk_lightning_5	seasonal	configs/league_6.spotanim	high	stem leagues_6
-spotanim	3630	leagues_6_gg_dusk_lightning_6	seasonal	configs/league_6.spotanim	high	stem leagues_6
-spotanim	3631	leagues_6_gg_dusk_lightning_7	seasonal	configs/league_6.spotanim	high	stem leagues_6
-spotanim	3632	leagues_6_gg_dusk_lightning_8	seasonal	configs/league_6.spotanim	high	stem leagues_6
-spotanim	3643	leagues_6_gg_dusk_lightning_dawn_death	seasonal	configs/league_6.spotanim	high	stem leagues_6
-spotanim	3644	leagues_6_gg_dusk_lightning_enraged	seasonal	configs/league_6.spotanim	high	stem leagues_6
-spotanim	3645	leagues_6_gg_dusk_lightning_enraged_start	seasonal	configs/league_6.spotanim	high	stem leagues_6
-spotanim	3614	leagues_6_health_regen	seasonal	configs/league_6.spotanim	high	stem leagues_6
-spotanim	3679	leagues_6_hespori_magic_impact	seasonal	configs/league_6.spotanim	high	stem leagues_6
-spotanim	3678	leagues_6_hespori_magic_proj	seasonal	configs/league_6.spotanim	high	stem leagues_6
-spotanim	3677	leagues_6_hespori_range_proj	seasonal	configs/league_6.spotanim	high	stem leagues_6
-spotanim	3681	leagues_6_hespori_vine_impact	seasonal	configs/league_6.spotanim	high	stem leagues_6
-spotanim	3680	leagues_6_hespori_vine_proj	seasonal	configs/league_6.spotanim	high	stem leagues_6
-spotanim	3658	leagues_6_hh_bone_ball_burst	seasonal	configs/league_6.spotanim	high	stem leagues_6
-spotanim	3659	leagues_6_hh_bone_ball_spin	seasonal	configs/league_6.spotanim	high	stem leagues_6
-spotanim	3656	leagues_6_hh_hellfire_burst	seasonal	configs/league_6.spotanim	high	stem leagues_6
+spotanim	2284	gub_xmas_2006_snowballgolden_throw_proj_anim	seasonal	xmas.spotanim	medium	stem gub_xmas christmas event
+spotanim	858	gublinch_miss_spotanim	seasonal	xmas.spotanim	low	gublinch xmas event creature
+spotanim	1249	gublinch_snow_spell	seasonal	xmas.spotanim	medium	stem gub_xmas christmas event
+spotanim	1511	guthix_claw_green	areas/area_mage_arena	mage_arena.spotanim	medium	guthix claw mage arena spell
+spotanim	84	heal_casting	general	casting.spotanim	medium	used by many npc scripts
+spotanim	1641	hespori_magic_impact	minigames/minigame_hespori	hespori.spotanim	medium	stem hespori boss attacks
+spotanim	3142	hespori_magic_impact_echo	minigames/minigame_hespori	hespori.spotanim	medium	stem hespori boss attacks
+spotanim	1640	hespori_magic_proj	minigames/minigame_hespori	hespori.spotanim	medium	stem hespori boss attacks
+spotanim	3141	hespori_magic_proj_echo	minigames/minigame_hespori	hespori.spotanim	medium	stem hespori boss attacks
+spotanim	1639	hespori_range_proj	minigames/minigame_hespori	hespori.spotanim	medium	stem hespori boss attacks
+spotanim	3140	hespori_range_proj_echo	minigames/minigame_hespori	hespori.spotanim	medium	stem hespori boss attacks
+spotanim	3144	hespori_vine_impact_echo	minigames/minigame_hespori	hespori.spotanim	low	hespori echo; anim in quest folder
+spotanim	1642	hespori_vine_proj	minigames/minigame_hespori	hespori.spotanim	medium	stem hespori boss attacks
+spotanim	3143	hespori_vine_proj_echo	minigames/minigame_hespori	hespori.spotanim	medium	stem hespori boss attacks
+spotanim	295	horror_spines_travel_air	quests/quest_horror	horror.spotanim	high	horror_spines siblings in quest
+spotanim	298	horror_spines_travel_earth	quests/quest_horror	horror.spotanim	high	horror_spines siblings in quest
+spotanim	297	horror_spines_travel_fire	quests/quest_horror	horror.spotanim	high	horror_spines siblings in quest
+spotanim	300	horror_spines_travel_melee	quests/quest_horror	horror.spotanim	high	horror_spines siblings in quest
+spotanim	1287	horror_spines_travel_necro	quests/quest_horror	horror.spotanim	low	horror spines variant, id far
+spotanim	299	horror_spines_travel_ranged	quests/quest_horror	horror.spotanim	high	horror_spines siblings in quest
+spotanim	296	horror_spines_travel_water	quests/quest_horror	horror.spotanim	high	horror_spines siblings in quest
+spotanim	191	huge_teleport_reverse	general	teleport.spotanim	low	npc teleport reverse anim
+spotanim	190	hugespider_teleport_reverse	general	teleport.spotanim	low	npc teleport reverse anim
+spotanim	432	human_to_skeleton_death	general	misc.spotanim	low	no users, transform death anim
+spotanim	941	hunter_graahk_leaptrap_proj1	skill_hunter	hunter.spotanim	high	hunter stem
+spotanim	942	hunter_graahk_leaptrap_proj2	skill_hunter	hunter.spotanim	high	hunter stem
+spotanim	937	hunter_kyatt_leaptrap_proj1	skill_hunter	hunter.spotanim	high	hunter stem
+spotanim	938	hunter_kyatt_leaptrap_proj2	skill_hunter	hunter.spotanim	high	hunter stem
+spotanim	939	hunter_larupia_leaptrap_proj1	skill_hunter	hunter.spotanim	high	hunter stem
+spotanim	940	hunter_larupia_leaptrap_proj2	skill_hunter	hunter.spotanim	high	hunter stem
+spotanim	955	hunter_xbow_launch	skill_hunter	hunter.spotanim	high	hunter stem
+spotanim	320	hw07_arm_from_the_ground_spotanim	seasonal	halloween.spotanim	medium	stem hw halloween event
+spotanim	1994	hw21_spotanim_shake_bottle	seasonal	halloween.spotanim	medium	stem hw halloween event
+spotanim	2570	hw23_emote_bat_spotanim	seasonal	halloween.spotanim	medium	stem hw halloween event
+spotanim	3259	vfx_yama_shadow_root_spotanim_01	minigames/minigame_chasm_of_fire	chasm_of_fire.spotanim	high	yama scripts, stem
+spotanim	1668	hydraboss_fire	minigames/minigame_hydra	hydra.spotanim	high	stem hydraboss
+spotanim	3236	hydraboss_fire_30	minigames/minigame_hydra	hydra.spotanim	high	stem hydraboss
+spotanim	1667	hydraboss_fire_travel	minigames/minigame_hydra	hydra.spotanim	high	stem hydraboss
+spotanim	1664	hydraboss_lightning_caster	minigames/minigame_hydra	hydra.spotanim	high	stem hydraboss
+spotanim	1665	hydraboss_lightning_travel	minigames/minigame_hydra	hydra.spotanim	high	stem hydraboss
+spotanim	1662	hydraboss_magic_proj	minigames/minigame_hydra	hydra.spotanim	high	stem hydraboss
+spotanim	1654	hydraboss_pools_landed_0	minigames/minigame_hydra	hydra.spotanim	high	stem hydraboss
+spotanim	1655	hydraboss_pools_landed_45	minigames/minigame_hydra	hydra.spotanim	high	stem hydraboss
+spotanim	1656	hydraboss_pools_landed_90	minigames/minigame_hydra	hydra.spotanim	high	stem hydraboss
+spotanim	1657	hydraboss_pools_landed_135	minigames/minigame_hydra	hydra.spotanim	high	stem hydraboss
+spotanim	1658	hydraboss_pools_landed_180	minigames/minigame_hydra	hydra.spotanim	high	stem hydraboss
+spotanim	1659	hydraboss_pools_landed_225	minigames/minigame_hydra	hydra.spotanim	high	stem hydraboss
+spotanim	1660	hydraboss_pools_landed_270	minigames/minigame_hydra	hydra.spotanim	high	stem hydraboss
+spotanim	1661	hydraboss_pools_landed_315	minigames/minigame_hydra	hydra.spotanim	high	stem hydraboss
+spotanim	1646	hydraboss_pools_landing_0	minigames/minigame_hydra	hydra.spotanim	high	stem hydraboss
+spotanim	1647	hydraboss_pools_landing_45	minigames/minigame_hydra	hydra.spotanim	high	stem hydraboss
+spotanim	1648	hydraboss_pools_landing_90	minigames/minigame_hydra	hydra.spotanim	high	stem hydraboss
+spotanim	1649	hydraboss_pools_landing_135	minigames/minigame_hydra	hydra.spotanim	high	stem hydraboss
+spotanim	1650	hydraboss_pools_landing_180	minigames/minigame_hydra	hydra.spotanim	high	stem hydraboss
+spotanim	1651	hydraboss_pools_landing_225	minigames/minigame_hydra	hydra.spotanim	high	stem hydraboss
+spotanim	1652	hydraboss_pools_landing_270	minigames/minigame_hydra	hydra.spotanim	high	stem hydraboss
+spotanim	1653	hydraboss_pools_landing_315	minigames/minigame_hydra	hydra.spotanim	high	stem hydraboss
+spotanim	1644	hydraboss_pools_proj	minigames/minigame_hydra	hydra.spotanim	high	stem hydraboss
+spotanim	1645	hydraboss_pools_splash	minigames/minigame_hydra	hydra.spotanim	high	stem hydraboss
+spotanim	1663	hydraboss_ranged_proj	minigames/minigame_hydra	hydra.spotanim	high	stem hydraboss
+spotanim	1666	hydraboss_shockwave	minigames/minigame_hydra	hydra.spotanim	high	stem hydraboss
+spotanim	3720	ibanblast_casting_orn	skill_combat	combat.spotanim	medium	iban blast ornament spell
+spotanim	3719	ibanblast_impact_orn	skill_combat	combat.spotanim	medium	iban blast ornament spell
+spotanim	3718	ibanblast_travel_orn	skill_combat	combat.spotanim	medium	iban blast ornament spell
+spotanim	25	ice_arrow_launch	skill_combat	combat.spotanim	high	ice spell siblings in combat
+spotanim	16	ice_arrow_travel	skill_combat	combat.spotanim	high	ice spell siblings in combat
+spotanim	370	ice_barrage_impact2	skill_combat	combat.spotanim	high	ice spell siblings in combat
+spotanim	371	ice_barrage_impact3	skill_combat	combat.spotanim	high	ice spell siblings in combat
+spotanim	2377	ice_barrage_impact4	skill_combat	combat.spotanim	high	ice spell siblings in combat
+spotanim	2378	ice_barrage_impact4_long	skill_combat	combat.spotanim	high	ice spell siblings in combat
+spotanim	2376	ice_barrage_impact_short	skill_combat	combat.spotanim	high	ice spell siblings in combat
+spotanim	364	ice_blitz_impact2	skill_combat	combat.spotanim	high	ice spell siblings in combat
+spotanim	365	ice_blitz_impact3	skill_combat	combat.spotanim	high	ice spell siblings in combat
+spotanim	3203	ice_minion_death_spotanim	seasonal	league_5.spotanim	high	stem league5
+spotanim	108	curse_casting	skill_combat	combat.spotanim	high	magic_spell_curse dbrow
+spotanim	3206	ice_minion_explode_spotanim	seasonal	league_5.spotanim	high	stem league5
+spotanim	3202	ice_minion_spawn_spotanim	seasonal	league_5.spotanim	high	stem league5
+spotanim	358	icebeam	quests/quest_deserttreasure	deserttreasure.spotanim	low	sibling icebeam_impact; anim legends
+spotanim	1121	ii_dragon_arrow_magic_projanim	skill_combat	combat.spotanim	high	dragon arrow siblings combat
+spotanim	1133	ii_impling10_escape	minigames/minigame_puropuro	puropuro.spotanim	high	stem ii_ impetuous impulses
+spotanim	1143	ii_impling10_kick	minigames/minigame_puropuro	puropuro.spotanim	high	stem ii_ impetuous impulses
+spotanim	1153	ii_impling10_travel	minigames/minigame_puropuro	puropuro.spotanim	high	stem ii_ impetuous impulses
+spotanim	209	ii_impling11_escape	minigames/minigame_puropuro	puropuro.spotanim	high	stem ii_ impetuous impulses
+spotanim	210	ii_impling11_kick	minigames/minigame_puropuro	puropuro.spotanim	high	stem ii_ impetuous impulses
+spotanim	211	ii_impling11_travel	minigames/minigame_puropuro	puropuro.spotanim	high	stem ii_ impetuous impulses
+spotanim	1124	ii_impling1_escape	minigames/minigame_puropuro	puropuro.spotanim	high	stem ii_ impetuous impulses
+spotanim	1134	ii_impling1_kick	minigames/minigame_puropuro	puropuro.spotanim	high	stem ii_ impetuous impulses
+spotanim	1144	ii_impling1_travel	minigames/minigame_puropuro	puropuro.spotanim	high	stem ii_ impetuous impulses
+spotanim	1125	ii_impling2_escape	minigames/minigame_puropuro	puropuro.spotanim	high	stem ii_ impetuous impulses
+spotanim	1135	ii_impling2_kick	minigames/minigame_puropuro	puropuro.spotanim	high	stem ii_ impetuous impulses
+spotanim	1145	ii_impling2_travel	minigames/minigame_puropuro	puropuro.spotanim	high	stem ii_ impetuous impulses
+spotanim	1126	ii_impling3_escape	minigames/minigame_puropuro	puropuro.spotanim	high	stem ii_ impetuous impulses
+spotanim	1136	ii_impling3_kick	minigames/minigame_puropuro	puropuro.spotanim	high	stem ii_ impetuous impulses
+spotanim	2176	zebak_mage_projanim_initial	minigames/minigame_toa	toa.spotanim	high	toa stem
+spotanim	1146	ii_impling3_travel	minigames/minigame_puropuro	puropuro.spotanim	high	stem ii_ impetuous impulses
+spotanim	1127	ii_impling4_escape	minigames/minigame_puropuro	puropuro.spotanim	high	stem ii_ impetuous impulses
+spotanim	1137	ii_impling4_kick	minigames/minigame_puropuro	puropuro.spotanim	high	stem ii_ impetuous impulses
+spotanim	1147	ii_impling4_travel	minigames/minigame_puropuro	puropuro.spotanim	high	stem ii_ impetuous impulses
+spotanim	1128	ii_impling5_escape	minigames/minigame_puropuro	puropuro.spotanim	high	stem ii_ impetuous impulses
+spotanim	1138	ii_impling5_kick	minigames/minigame_puropuro	puropuro.spotanim	high	stem ii_ impetuous impulses
+spotanim	1148	ii_impling5_travel	minigames/minigame_puropuro	puropuro.spotanim	high	stem ii_ impetuous impulses
+spotanim	1129	ii_impling6_escape	minigames/minigame_puropuro	puropuro.spotanim	high	stem ii_ impetuous impulses
+spotanim	1139	ii_impling6_kick	minigames/minigame_puropuro	puropuro.spotanim	high	stem ii_ impetuous impulses
+spotanim	1149	ii_impling6_travel	minigames/minigame_puropuro	puropuro.spotanim	high	stem ii_ impetuous impulses
+spotanim	1130	ii_impling7_escape	minigames/minigame_puropuro	puropuro.spotanim	high	stem ii_ impetuous impulses
+spotanim	359	icebeam_impact	quests/quest_deserttreasure	deserttreasure.spotanim	medium	used dt_kamil.rs2
+spotanim	1140	ii_impling7_kick	minigames/minigame_puropuro	puropuro.spotanim	high	stem ii_ impetuous impulses
+spotanim	1150	ii_impling7_travel	minigames/minigame_puropuro	puropuro.spotanim	high	stem ii_ impetuous impulses
+spotanim	1131	ii_impling8_escape	minigames/minigame_puropuro	puropuro.spotanim	high	stem ii_ impetuous impulses
+spotanim	1141	ii_impling8_kick	minigames/minigame_puropuro	puropuro.spotanim	high	stem ii_ impetuous impulses
+spotanim	1151	ii_impling8_travel	minigames/minigame_puropuro	puropuro.spotanim	high	stem ii_ impetuous impulses
+spotanim	1132	ii_impling9_escape	minigames/minigame_puropuro	puropuro.spotanim	high	stem ii_ impetuous impulses
+spotanim	1142	ii_impling9_kick	minigames/minigame_puropuro	puropuro.spotanim	high	stem ii_ impetuous impulses
+spotanim	1152	ii_impling9_travel	minigames/minigame_puropuro	puropuro.spotanim	high	stem ii_ impetuous impulses
+spotanim	1117	ii_jar_maker_spotanim	minigames/minigame_puropuro	puropuro.spotanim	high	stem ii_ impetuous impulses
+spotanim	1118	ii_portal_spotanim	minigames/minigame_puropuro	puropuro.spotanim	high	stem ii_ impetuous impulses
+spotanim	1119	ii_smokepuff_spotanim	minigames/minigame_puropuro	puropuro.spotanim	high	stem ii_ impetuous impulses
+spotanim	2287	imbued_heart_impact02	skill_combat	combat.spotanim	low	imbued heart item effect
+spotanim	2288	imbued_heart_impact03	skill_combat	combat.spotanim	low	imbued heart item effect
+spotanim	3233	impact_muspah_attack_magic_01_small	bosses/boss_muspah	muspah.spotanim	high	stem muspah
+spotanim	1742	jormungand_entomb_proj	quests/quest_fremennikexiles	fremennikexiles.spotanim	high	jormungand fremennik exiles
+spotanim	1738	jormungand_magic_impact	quests/quest_fremennikexiles	fremennikexiles.spotanim	high	jormungand fremennik exiles
+spotanim	1737	jormungand_magic_travel	quests/quest_fremennikexiles	fremennikexiles.spotanim	high	jormungand fremennik exiles
+spotanim	3177	kalphite_queen_echo_ranged	areas/area_kalphite	kalphite.spotanim	medium	kalphite queen siblings
+spotanim	3179	kalphite_update_flying_queen_emerge_echo_spotanim	areas/area_kalphite	kalphite.spotanim	medium	kalphite queen siblings
+spotanim	598	karamel_ranged	quests/quest_recipefordisaster	recipefordisaster.spotanim	high	karamel rfd subquest
+spotanim	2140	kephri_lightning	minigames/minigame_toa	toa.spotanim	high	toa stem
+spotanim	2128	keris_partisan_special01	minigames/minigame_toa	toa.spotanim	medium	keris partisan toa fx
+spotanim	4451	killer_wasp_dart_launch	quests/quest_ragandboneman	ragandboneman.spotanim	medium	id block 4444-4466 rag2
+spotanim	4449	killer_wasp_dart_travel	quests/quest_ragandboneman	ragandboneman.spotanim	medium	id block 4444-4466 rag2
+spotanim	2651	killerwatt_transform	skill_slayer	slayer.spotanim	medium	killerwatt slayer monster
+spotanim	486	kitten_angel_of_death	quests/quest_ratcatchers	ratcatchers.spotanim	low	near ratcatcher anims
+spotanim	1921	kualti_dagger_thrown	quests/quest_kingdomdivided	kingdomdivided.spotanim	high	kualti kingdom divided; near
+spotanim	1403	lavabeast_bomb_proj	minigames/minigame_volcanic_mine	volcanic_mine.spotanim	medium	lava beast volcanic mine
+spotanim	2025	league03_home_teleport_spotanim_1	seasonal	league_3.spotanim	high	stem league3
+spotanim	2026	league03_home_teleport_spotanim_2	seasonal	league_3.spotanim	high	stem league3
+spotanim	2027	league03_home_teleport_spotanim_3	seasonal	league_3.spotanim	high	stem league3
+spotanim	2028	league03_home_teleport_spotanim_4	seasonal	league_3.spotanim	high	stem league3
+spotanim	2029	league03_home_teleport_spotanim_5	seasonal	league_3.spotanim	high	stem league3
+spotanim	2030	league03_home_teleport_spotanim_6	seasonal	league_3.spotanim	high	stem league3
+spotanim	2024	league03_trophy_dragon_firebreath_spotanim	seasonal	league_3.spotanim	high	stem league3
+spotanim	3063	league05_guardian_attack_magic_impactanim_01	seasonal	league_5.spotanim	high	stem league5
+spotanim	3062	league05_guardian_attack_magic_projanim_01	seasonal	league_5.spotanim	high	stem league5
+spotanim	3061	league05_guardian_attack_magic_spotanim_01	seasonal	league_5.spotanim	high	stem league5
+spotanim	2032	league3_area_teleport_spotanim_reverse	seasonal	league_3.spotanim	high	stem league3
+spotanim	2604	league4_area_teleport_spotanim	seasonal	league_4.spotanim	high	stem league4 relics
+spotanim	3046	league5_area_teleport_spotanim	seasonal	league_5.spotanim	high	stem league5
+spotanim	3069	league5_attack_puncture_spotanim	seasonal	league_5.spotanim	high	stem league5
+spotanim	3064	league5_guardian_01_attack_magic_01_projanim_01	seasonal	league_5.spotanim	high	stem league5
+spotanim	3060	league5_guardian_01_attack_magic_01_spotanim_01	seasonal	league_5.spotanim	high	stem league5
+spotanim	3065	league5_guardian_01_attack_ranged_01_projanim_01	seasonal	league_5.spotanim	high	stem league5
+spotanim	3068	league5_spawn_spotanim	seasonal	league_5.spotanim	high	stem league5
+spotanim	3066	league5_summon_guardian_player_01_spotanim_01	seasonal	league_5.spotanim	high	stem league5
+spotanim	3067	league5_zamorak_flame	seasonal	league_5.spotanim	high	stem league5
+spotanim	3076	leagues5_herspray_attack_impact01	seasonal	league_5.spotanim	high	stem league5
+spotanim	3077	leagues5_herspray_attack_impact02	seasonal	league_5.spotanim	high	stem league5
+spotanim	3078	leagues5_herspray_attack_impact03	seasonal	league_5.spotanim	high	stem league5
+spotanim	3073	leagues5_herspray_attack_proj01	seasonal	league_5.spotanim	high	stem league5
+spotanim	3074	leagues5_herspray_attack_proj02	seasonal	league_5.spotanim	high	stem league5
+spotanim	3075	leagues5_herspray_attack_proj03	seasonal	league_5.spotanim	high	stem league5
+spotanim	3070	leagues5_herspray_attack_spot01	seasonal	league_5.spotanim	high	stem league5
+spotanim	3071	leagues5_herspray_attack_spot02	seasonal	league_5.spotanim	high	stem league5
+spotanim	3072	leagues5_herspray_attack_spot03	seasonal	league_5.spotanim	high	stem league5
+spotanim	3047	leagues_5_coin_sacrifice	seasonal	league_5.spotanim	high	stem league5
+spotanim	3053	leagues_5_death_trail	seasonal	league_5.spotanim	high	stem league5
+spotanim	3054	leagues_5_death_trail_f	seasonal	league_5.spotanim	high	stem league5
+spotanim	3109	leagues_5_gargboss_exploding_projectile	seasonal	league_5.spotanim	high	stem league5
+spotanim	3114	leagues_5_gargboss_healing_sphere_large	seasonal	league_5.spotanim	high	stem league5
+spotanim	3115	leagues_5_gargboss_healing_sphere_large_impact	seasonal	league_5.spotanim	high	stem league5
+spotanim	3112	leagues_5_gargboss_healing_sphere_med	seasonal	league_5.spotanim	high	stem league5
+spotanim	3113	leagues_5_gargboss_healing_sphere_med_impact	seasonal	league_5.spotanim	high	stem league5
+spotanim	3110	leagues_5_gargboss_healing_sphere_small	seasonal	league_5.spotanim	high	stem league5
+spotanim	3111	leagues_5_gargboss_healing_sphere_small_impact	seasonal	league_5.spotanim	high	stem league5
+spotanim	3116	leagues_5_gargboss_standard_ranged_projectile	seasonal	league_5.spotanim	high	stem league5
+spotanim	3117	leagues_5_gargboss_stun_ranged_projectile	seasonal	league_5.spotanim	high	stem league5
+spotanim	3096	leagues_5_gg_dawn_lightning_1	seasonal	league_5.spotanim	high	stem league5
+spotanim	3097	leagues_5_gg_dawn_lightning_2	seasonal	league_5.spotanim	high	stem league5
+spotanim	3098	leagues_5_gg_dawn_lightning_3	seasonal	league_5.spotanim	high	stem league5
+spotanim	1509	barbassault_blunt_arrow_launch	minigames/minigame_barbarianassault	barbarianassault.spotanim	high	stem barbassault
+spotanim	3099	leagues_5_gg_dawn_lightning_4	seasonal	league_5.spotanim	high	stem league5
+spotanim	3100	leagues_5_gg_dawn_lightning_5	seasonal	league_5.spotanim	high	stem league5
+spotanim	3101	leagues_5_gg_dawn_lightning_6	seasonal	league_5.spotanim	high	stem league5
+spotanim	3102	leagues_5_gg_dawn_lightning_7	seasonal	league_5.spotanim	high	stem league5
+spotanim	3103	leagues_5_gg_dawn_lightning_8	seasonal	league_5.spotanim	high	stem league5
+spotanim	3105	leagues_5_gg_dawn_lightning_death	seasonal	league_5.spotanim	high	stem league5
+spotanim	3104	leagues_5_gg_dawn_lightning_fast	seasonal	league_5.spotanim	high	stem league5
+spotanim	3088	leagues_5_gg_dusk_lightning_1	seasonal	league_5.spotanim	high	stem league5
+spotanim	3089	leagues_5_gg_dusk_lightning_2	seasonal	league_5.spotanim	high	stem league5
+spotanim	3090	leagues_5_gg_dusk_lightning_3	seasonal	league_5.spotanim	high	stem league5
+spotanim	3091	leagues_5_gg_dusk_lightning_4	seasonal	league_5.spotanim	high	stem league5
+spotanim	3092	leagues_5_gg_dusk_lightning_5	seasonal	league_5.spotanim	high	stem league5
+spotanim	3093	leagues_5_gg_dusk_lightning_6	seasonal	league_5.spotanim	high	stem league5
+spotanim	3094	leagues_5_gg_dusk_lightning_7	seasonal	league_5.spotanim	high	stem league5
+spotanim	3095	leagues_5_gg_dusk_lightning_8	seasonal	league_5.spotanim	high	stem league5
+spotanim	3106	leagues_5_gg_dusk_lightning_dawn_death	seasonal	league_5.spotanim	high	stem league5
+spotanim	3107	leagues_5_gg_dusk_lightning_enraged	seasonal	league_5.spotanim	high	stem league5
+spotanim	3108	leagues_5_gg_dusk_lightning_enraged_start	seasonal	league_5.spotanim	high	stem league5
+spotanim	3055	leagues_5_npc_contact	seasonal	league_5.spotanim	high	stem league5
+spotanim	3607	leagues_6_bank_heist	seasonal	league_6.spotanim	high	stem leagues_6
+spotanim	3661	leagues_6_cerberus_special_attack_flame	seasonal	league_6.spotanim	high	stem leagues_6
+spotanim	2155	toa_scarab_ranged_impact02	minigames/minigame_toa	toa.spotanim	high	toa stem
+spotanim	3689	leagues_6_crystal_hunleff_crystals_hit	seasonal	league_6.spotanim	high	stem leagues_6
+spotanim	3683	leagues_6_crystal_hunleff_magic_impact	seasonal	league_6.spotanim	high	stem leagues_6
+spotanim	3682	leagues_6_crystal_hunleff_magic_travel	seasonal	league_6.spotanim	high	stem leagues_6
+spotanim	3686	leagues_6_crystal_hunleff_prayer_impact	seasonal	league_6.spotanim	high	stem leagues_6
+spotanim	3685	leagues_6_crystal_hunleff_prayer_travel	seasonal	league_6.spotanim	high	stem leagues_6
+spotanim	3684	leagues_6_crystal_hunleff_range_travel	seasonal	league_6.spotanim	high	stem leagues_6
+spotanim	3690	leagues_6_dagannoth_spine_spotanim_travel	seasonal	league_6.spotanim	high	stem leagues_6
+spotanim	3693	leagues_6_dagannoth_whirlpool	seasonal	league_6.spotanim	high	stem leagues_6
+spotanim	3704	leagues_6_dragon_ranged_attack	seasonal	league_6.spotanim	high	stem leagues_6
+spotanim	3617	leagues_6_echo_arrow	seasonal	league_6.spotanim	high	stem leagues_6
+spotanim	3606	leagues_6_evil_eye	seasonal	league_6.spotanim	high	stem leagues_6
+spotanim	3692	leagues_6_failedspell_impact	seasonal	league_6.spotanim	high	stem leagues_6
+spotanim	3612	leagues_6_fire_consume	seasonal	league_6.spotanim	high	stem leagues_6
+spotanim	3660	leagues_6_fire_liquid	seasonal	league_6.spotanim	high	stem leagues_6
+spotanim	3624	leagues_6_fire_reduce_melee	seasonal	league_6.spotanim	high	stem leagues_6
+spotanim	3613	leagues_6_fire_shield	seasonal	league_6.spotanim	high	stem leagues_6
+spotanim	3646	leagues_6_gargboss_exploding_projectile	seasonal	league_6.spotanim	high	stem leagues_6
+spotanim	3651	leagues_6_gargboss_healing_sphere_large	seasonal	league_6.spotanim	high	stem leagues_6
+spotanim	3652	leagues_6_gargboss_healing_sphere_large_impact	seasonal	league_6.spotanim	high	stem leagues_6
+spotanim	3649	leagues_6_gargboss_healing_sphere_med	seasonal	league_6.spotanim	high	stem leagues_6
+spotanim	3650	leagues_6_gargboss_healing_sphere_med_impact	seasonal	league_6.spotanim	high	stem leagues_6
+spotanim	3647	leagues_6_gargboss_healing_sphere_small	seasonal	league_6.spotanim	high	stem leagues_6
+spotanim	3648	leagues_6_gargboss_healing_sphere_small_impact	seasonal	league_6.spotanim	high	stem leagues_6
+spotanim	3653	leagues_6_gargboss_standard_ranged_projectile	seasonal	league_6.spotanim	high	stem leagues_6
+spotanim	3654	leagues_6_gargboss_stun_ranged_projectile	seasonal	league_6.spotanim	high	stem leagues_6
+spotanim	3633	leagues_6_gg_dawn_lightning_1	seasonal	league_6.spotanim	high	stem leagues_6
+spotanim	3634	leagues_6_gg_dawn_lightning_2	seasonal	league_6.spotanim	high	stem leagues_6
+spotanim	3635	leagues_6_gg_dawn_lightning_3	seasonal	league_6.spotanim	high	stem leagues_6
+spotanim	3636	leagues_6_gg_dawn_lightning_4	seasonal	league_6.spotanim	high	stem leagues_6
+spotanim	3637	leagues_6_gg_dawn_lightning_5	seasonal	league_6.spotanim	high	stem leagues_6
+spotanim	3638	leagues_6_gg_dawn_lightning_6	seasonal	league_6.spotanim	high	stem leagues_6
+spotanim	3639	leagues_6_gg_dawn_lightning_7	seasonal	league_6.spotanim	high	stem leagues_6
+spotanim	3640	leagues_6_gg_dawn_lightning_8	seasonal	league_6.spotanim	high	stem leagues_6
+spotanim	3642	leagues_6_gg_dawn_lightning_death	seasonal	league_6.spotanim	high	stem leagues_6
+spotanim	3641	leagues_6_gg_dawn_lightning_fast	seasonal	league_6.spotanim	high	stem leagues_6
+spotanim	3625	leagues_6_gg_dusk_lightning_1	seasonal	league_6.spotanim	high	stem leagues_6
+spotanim	3626	leagues_6_gg_dusk_lightning_2	seasonal	league_6.spotanim	high	stem leagues_6
+spotanim	3627	leagues_6_gg_dusk_lightning_3	seasonal	league_6.spotanim	high	stem leagues_6
+spotanim	3628	leagues_6_gg_dusk_lightning_4	seasonal	league_6.spotanim	high	stem leagues_6
+spotanim	3629	leagues_6_gg_dusk_lightning_5	seasonal	league_6.spotanim	high	stem leagues_6
+spotanim	3630	leagues_6_gg_dusk_lightning_6	seasonal	league_6.spotanim	high	stem leagues_6
+spotanim	3631	leagues_6_gg_dusk_lightning_7	seasonal	league_6.spotanim	high	stem leagues_6
+spotanim	3632	leagues_6_gg_dusk_lightning_8	seasonal	league_6.spotanim	high	stem leagues_6
+spotanim	3643	leagues_6_gg_dusk_lightning_dawn_death	seasonal	league_6.spotanim	high	stem leagues_6
+spotanim	3644	leagues_6_gg_dusk_lightning_enraged	seasonal	league_6.spotanim	high	stem leagues_6
+spotanim	3645	leagues_6_gg_dusk_lightning_enraged_start	seasonal	league_6.spotanim	high	stem leagues_6
+spotanim	3614	leagues_6_health_regen	seasonal	league_6.spotanim	high	stem leagues_6
+spotanim	3679	leagues_6_hespori_magic_impact	seasonal	league_6.spotanim	high	stem leagues_6
+spotanim	3678	leagues_6_hespori_magic_proj	seasonal	league_6.spotanim	high	stem leagues_6
+spotanim	3677	leagues_6_hespori_range_proj	seasonal	league_6.spotanim	high	stem leagues_6
+spotanim	3681	leagues_6_hespori_vine_impact	seasonal	league_6.spotanim	high	stem leagues_6
+spotanim	3680	leagues_6_hespori_vine_proj	seasonal	league_6.spotanim	high	stem leagues_6
+spotanim	3658	leagues_6_hh_bone_ball_burst	seasonal	league_6.spotanim	high	stem leagues_6
+spotanim	3659	leagues_6_hh_bone_ball_spin	seasonal	league_6.spotanim	high	stem leagues_6
+spotanim	3656	leagues_6_hh_hellfire_burst	seasonal	league_6.spotanim	high	stem leagues_6

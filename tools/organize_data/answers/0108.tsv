@@ -29,7 +29,7 @@ obj	23503	placeholder_hosdun_temple_key	stay	-	high	placeholder or null; no data
 obj	23524	placeholder_hosdun_temple_mask	stay	-	high	placeholder or null; no data
 obj	23515	placeholder_hosdun_temple_page	stay	-	high	placeholder or null; no data
 obj	23509	placeholder_hosdun_temple_tome	stay	-	high	placeholder or null; no data
-obj	18467	placeholder_hosidius_fertiliser	areas/area_hosidius	configs/area_hosidius.obj	medium	stem hosidius_fertiliser
+obj	18467	placeholder_hosidius_fertiliser	areas/area_hosidius	area_hosidius.obj	medium	stem hosidius_fertiliser
 obj	18468	placeholder_hosidius_saltpetre	stay	-	high	placeholder or null; no data
 obj	21757	placeholder_hosidiusquest_book	stay	-	high	placeholder or null; no data
 obj	17589	placeholder_hot_feather	stay	-	high	placeholder or null; no data
@@ -87,7 +87,7 @@ obj	17386	placeholder_hundred_pirate_giant_crab_meat_1	stay	-	high	placeholder o
 obj	17388	placeholder_hundred_pirate_ground_cod	stay	-	high	placeholder or null; no data
 obj	17387	placeholder_hundred_pirate_ground_giant_crab_meat	stay	-	high	placeholder or null; no data
 obj	17380	placeholder_hundred_pirate_ground_kelp	stay	-	high	placeholder or null; no data
-loc	30453	teak_tree_1_dead	skill_farming	configs/skill_farming.loc	high	dead teak, hardwood patches
+loc	30453	teak_tree_1_dead	skill_farming	skill_farming.loc	high	dead teak, hardwood patches
 obj	17379	placeholder_hundred_pirate_kelp	stay	-	high	placeholder or null; no data
 obj	17391	placeholder_hundred_pirate_mudskipper_hide	stay	-	high	placeholder or null; no data
 obj	17389	placeholder_hundred_pirate_raw_fishcake	stay	-	high	placeholder or null; no data
@@ -112,7 +112,7 @@ obj	28841	placeholder_hunting_camoflauge_robe_wood_worn	stay	-	high	placeholder 
 obj	28871	placeholder_hunting_crossbow_sunlight	stay	-	high	placeholder or null; no data
 obj	15387	placeholder_hunting_desert_feather	stay	-	high	placeholder or null; no data
 obj	17997	placeholder_hunting_eagle_cape	stay	-	high	placeholder or null; no data
-loc	7569	belladonna_1_dead	skill_farming	configs/skill_farming.loc	high	dead belladonna, farming patch
+loc	7569	belladonna_1_dead	skill_farming	skill_farming.loc	high	dead belladonna, farming patch
 obj	17996	placeholder_hunting_eagle_feather	stay	-	high	placeholder or null; no data
 obj	17998	placeholder_hunting_fake_beak	stay	-	high	placeholder or null; no data
 obj	29165	placeholder_hunting_fennecfox_fur	stay	-	high	placeholder or null; no data
@@ -137,7 +137,7 @@ obj	15383	placeholder_hunting_rabbit_foot	stay	-	high	placeholder or null; no da
 obj	15413	placeholder_hunting_raw_fish_special	stay	-	high	placeholder or null; no data
 obj	15397	placeholder_hunting_red_spiked_vambraces	stay	-	high	placeholder or null; no data
 obj	15426	placeholder_hunting_snare	stay	-	high	placeholder or null; no data
-varp	6105	varp_hc_stockmarket_rank91	player	configs/player.varp	medium	family varp_hc_stockmarket_rank player
+varp	6105	varp_hc_stockmarket_rank91	player	player.varp	medium	family varp_hc_stockmarket_rank player
 obj	15384	placeholder_hunting_stripy_bird_feather	stay	-	high	placeholder or null; no data
 obj	33656	placeholder_hunting_stymphike_spear	stay	-	high	placeholder or null; no data
 obj	28856	placeholder_hunting_trousers_desert_worn	stay	-	high	placeholder or null; no data
@@ -162,7 +162,7 @@ obj	29109	placeholder_huntingbeast_speedy2_meat	stay	-	high	placeholder or null;
 obj	15409	placeholder_huntingbeast_speedy_fur	stay	-	high	placeholder or null; no data
 obj	15399	placeholder_huntingbeast_spike	stay	-	high	placeholder or null; no data
 obj	29106	placeholder_huntingbeast_wild_meat	stay	-	high	placeholder or null; no data
-obj	11407	brut_adamant_spear_p	quests/quest_tbwt	configs/quest_tbwt.obj	medium	script quest_tbwt only
+obj	11407	brut_adamant_spear_p	quests/quest_tbwt	quest_tbwt.obj	medium	script quest_tbwt only
 obj	15407	placeholder_huntingbeast_woodland_fur	stay	-	high	placeholder or null; no data
 obj	15418	placeholder_huntingbow_bigbolts	stay	-	high	placeholder or null; no data
 obj	15417	placeholder_huntingbow_bolts	stay	-	high	placeholder or null; no data
@@ -187,7 +187,7 @@ obj	21721	placeholder_hw17_reward_mask	stay	-	high	placeholder or null; no data
 obj	22693	placeholder_hw18_clown_bowtie	stay	-	high	placeholder or null; no data
 obj	22702	placeholder_hw18_clown_feet	stay	-	high	placeholder or null; no data
 obj	22699	placeholder_hw18_clown_legs	stay	-	high	placeholder or null; no data
-varp	1628	varp_birdhouse_transmit_c	skill_hunter	configs/birdhouse.varp	high	birdhouse loc; skill_hunter script
+varp	1628	varp_birdhouse_transmit_c	skill_hunter	birdhouse.varp	high	birdhouse loc; skill_hunter script
 obj	22690	placeholder_hw18_clown_mask	stay	-	high	placeholder or null; no data
 obj	22696	placeholder_hw18_clown_top	stay	-	high	placeholder or null; no data
 obj	22685	placeholder_hw18_eek	stay	-	high	placeholder or null; no data
@@ -212,7 +212,7 @@ obj	25122	placeholder_hw20_candy_red	stay	-	high	placeholder or null; no data
 obj	25120	placeholder_hw20_candy_white	stay	-	high	placeholder or null; no data
 obj	24976	placeholder_hw20_headless_head	stay	-	high	placeholder or null; no data
 obj	24978	placeholder_hw20_poh_pumpkin	stay	-	high	placeholder or null; no data
-loc	11776	fai_varrock_door_open_taller	doors	configs/doors.loc	medium	follows owner door; no area
+loc	11776	fai_varrock_door_open_taller	doors	doors.loc	medium	follows owner door; no area
 obj	26253	placeholder_hw21_jered_coupon	stay	-	high	placeholder or null; no data
 obj	26251	placeholder_hw21_jered_wine_bottle	stay	-	high	placeholder or null; no data
 obj	26249	placeholder_hw21_pumpkin_pie	stay	-	high	placeholder or null; no data

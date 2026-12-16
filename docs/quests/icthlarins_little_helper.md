@@ -111,7 +111,7 @@ or multiplayer isolation.
 | Field | Native value / expected behavior |
 | --- | --- |
 | Cache row | `quest_icthlarinslittlehelper`; quest metadata ID 80 |
-| Implementation root | `server/scripts/osrs243/quests/quest_icthlarin` |
+| Implementation root | `scripts/quests/quest_icthlarin/osrs243` |
 | Type / difficulty / length | Members quest / intermediate / medium |
 | Release / series | 26 April 2005 / Kharidian series, second entry |
 | Start | Wanderer west of the Agility Pyramid |

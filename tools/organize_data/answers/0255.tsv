@@ -1,257 +1,257 @@
 type	id	name	home_folder	home_file	confidence	reason
-loc	46838	my2arm_mine_wall_top_solid	quests/quest_makingfriendswithmyarm	configs/makingfriendswithmyarm.loc	high	stem my2arm; ruling
-loc	33199	my2arm_mother	quests/quest_makingfriendswithmyarm	configs/makingfriendswithmyarm.loc	high	stem my2arm; ruling
-loc	33330	my2arm_multi_throne	quests/quest_makingfriendswithmyarm	configs/makingfriendswithmyarm.loc	high	stem my2arm; ruling
-loc	33209	my2arm_oddstone	quests/quest_makingfriendswithmyarm	configs/makingfriendswithmyarm.loc	high	stem my2arm; ruling
-loc	33205	my2arm_pebble	quests/quest_makingfriendswithmyarm	configs/makingfriendswithmyarm.loc	high	stem my2arm; ruling
-loc	33258	my2arm_prison_door	quests/quest_makingfriendswithmyarm	configs/makingfriendswithmyarm.loc	high	stem my2arm; ruling
-loc	33177	my2arm_realpatch_rocks	quests/quest_makingfriendswithmyarm	configs/makingfriendswithmyarm.loc	high	stem my2arm; ruling
-loc	33202	my2arm_root	quests/quest_makingfriendswithmyarm	configs/makingfriendswithmyarm.loc	high	stem my2arm; ruling
-loc	33253	my2arm_saltrock_empty	quests/quest_makingfriendswithmyarm	configs/makingfriendswithmyarm.loc	high	stem my2arm; ruling
-loc	33255	my2arm_saltrock_blue	quests/quest_makingfriendswithmyarm	configs/makingfriendswithmyarm.loc	high	stem my2arm; ruling
-loc	33254	my2arm_saltrock_green	quests/quest_makingfriendswithmyarm	configs/makingfriendswithmyarm.loc	high	stem my2arm; ruling
-loc	33256	my2arm_saltrock_red	quests/quest_makingfriendswithmyarm	configs/makingfriendswithmyarm.loc	high	stem my2arm; ruling
-loc	33257	my2arm_saltrock_special	quests/quest_makingfriendswithmyarm	configs/makingfriendswithmyarm.loc	high	stem my2arm; ruling
-loc	33195	my2arm_shipwreck	quests/quest_makingfriendswithmyarm	configs/makingfriendswithmyarm.loc	high	stem my2arm; ruling
-loc	33220	my2arm_snow_covered_rocks_01	quests/quest_makingfriendswithmyarm	configs/makingfriendswithmyarm.loc	high	stem my2arm; ruling
-loc	33197	my2arm_snow_covered_tree_fallen_agility	quests/quest_makingfriendswithmyarm	configs/makingfriendswithmyarm.loc	high	stem my2arm; ruling
-loc	33221	my2arm_snow_smaller_rocks_01	quests/quest_makingfriendswithmyarm	configs/makingfriendswithmyarm.loc	high	stem my2arm; ruling
-loc	33210	my2arm_squirrel	quests/quest_makingfriendswithmyarm	configs/makingfriendswithmyarm.loc	high	stem my2arm; ruling
-loc	33232	my2arm_throne	quests/quest_makingfriendswithmyarm	configs/makingfriendswithmyarm.loc	high	stem my2arm; ruling
-loc	33308	my2arm_throne_room_water	quests/quest_makingfriendswithmyarm	configs/makingfriendswithmyarm.loc	high	stem my2arm; ruling
-loc	33310	my2arm_throneroom_fire_empty	quests/quest_makingfriendswithmyarm	configs/makingfriendswithmyarm.loc	high	stem my2arm; ruling
-loc	33311	my2arm_throneroom_fire_normal	quests/quest_makingfriendswithmyarm	configs/makingfriendswithmyarm.loc	high	stem my2arm; ruling
-loc	33318	my2arm_throneroom_fire_special	quests/quest_makingfriendswithmyarm	configs/makingfriendswithmyarm.loc	high	stem my2arm; ruling
-loc	33234	my2arm_throneroom_stairsdown	quests/quest_makingfriendswithmyarm	configs/makingfriendswithmyarm.loc	high	stem my2arm; ruling
-loc	33233	my2arm_town_banner	quests/quest_makingfriendswithmyarm	configs/makingfriendswithmyarm.loc	high	stem my2arm; ruling
-loc	33224	my2arm_town_blue_salt_decor_a	quests/quest_makingfriendswithmyarm	configs/makingfriendswithmyarm.loc	high	stem my2arm; ruling
-loc	33217	my2arm_town_fence	quests/quest_makingfriendswithmyarm	configs/makingfriendswithmyarm.loc	high	stem my2arm; ruling
-loc	46816	my2arm_town_fence_active	quests/quest_makingfriendswithmyarm	configs/makingfriendswithmyarm.loc	high	stem my2arm; ruling
-loc	46817	my2arm_town_fence_broken_shortcut	quests/quest_makingfriendswithmyarm	configs/makingfriendswithmyarm.loc	high	stem my2arm; ruling
-loc	46815	my2arm_town_fence_broken_shortcut_multi	quests/quest_makingfriendswithmyarm	configs/makingfriendswithmyarm.loc	high	stem my2arm; ruling
-loc	33218	my2arm_town_fence_lowgate	quests/quest_makingfriendswithmyarm	configs/makingfriendswithmyarm.loc	high	stem my2arm; ruling
-loc	33223	my2arm_town_green_salt_decor_a	quests/quest_makingfriendswithmyarm	configs/makingfriendswithmyarm.loc	high	stem my2arm; ruling
-loc	33228	my2arm_town_hole_b	quests/quest_makingfriendswithmyarm	configs/makingfriendswithmyarm.loc	high	stem my2arm; ruling
-loc	33229	my2arm_town_hole_c	quests/quest_makingfriendswithmyarm	configs/makingfriendswithmyarm.loc	high	stem my2arm; ruling
-loc	33230	my2arm_town_hole_d	quests/quest_makingfriendswithmyarm	configs/makingfriendswithmyarm.loc	high	stem my2arm; ruling
-loc	33231	my2arm_town_hole_e	quests/quest_makingfriendswithmyarm	configs/makingfriendswithmyarm.loc	high	stem my2arm; ruling
-loc	33222	my2arm_town_red_salt_decor_a	quests/quest_makingfriendswithmyarm	configs/makingfriendswithmyarm.loc	high	stem my2arm; ruling
-loc	33215	my2arm_town_stone_block_wall_01	quests/quest_makingfriendswithmyarm	configs/makingfriendswithmyarm.loc	high	stem my2arm; ruling
-loc	33216	my2arm_town_stone_block_wall_02	quests/quest_makingfriendswithmyarm	configs/makingfriendswithmyarm.loc	high	stem my2arm; ruling
-loc	33226	my2arm_town_wood_long_group	quests/quest_makingfriendswithmyarm	configs/makingfriendswithmyarm.loc	high	stem my2arm; ruling
-loc	33225	my2arm_town_wood_long_single	quests/quest_makingfriendswithmyarm	configs/makingfriendswithmyarm.loc	high	stem my2arm; ruling
-loc	33207	my2arm_yellowsnow	quests/quest_makingfriendswithmyarm	configs/makingfriendswithmyarm.loc	high	stem my2arm; ruling
-loc	18866	myarm_abandoned_deckchair	quests/quest_myarmsbigadventure	configs/myarmsbigadventure.loc	high	stem myarm; quest cast
-loc	18865	myarm_broken_beermug	quests/quest_myarmsbigadventure	configs/myarmsbigadventure.loc	high	stem myarm; quest cast
-loc	18868	myarm_broken_beermug_multi	quests/quest_myarmsbigadventure	configs/myarmsbigadventure.loc	high	stem myarm; quest cast
-loc	18864	myarm_dead_macro_dwarf	quests/quest_myarmsbigadventure	configs/myarmsbigadventure.loc	high	stem myarm; quest cast
-loc	18841	myarm_dolphin	quests/quest_myarmsbigadventure	configs/myarmsbigadventure.loc	high	stem myarm; quest cast
-loc	18844	myarm_dung	quests/quest_myarmsbigadventure	configs/myarmsbigadventure.loc	high	stem myarm; quest cast
-loc	18867	myarm_fakefarmingpatch	quests/quest_myarmsbigadventure	configs/myarmsbigadventure.loc	high	stem myarm; quest cast
-loc	18850	myarm_fakepatch_empty	quests/quest_myarmsbigadventure	configs/myarmsbigadventure.loc	high	stem myarm; quest cast
-loc	18853	myarm_fakepatch_dead	quests/quest_myarmsbigadventure	configs/myarmsbigadventure.loc	high	stem myarm; quest cast
-loc	18852	myarm_fakepatch_diseased	quests/quest_myarmsbigadventure	configs/myarmsbigadventure.loc	high	stem myarm; quest cast
-loc	18855	myarm_fakepatch_fullygrown	quests/quest_myarmsbigadventure	configs/myarmsbigadventure.loc	high	stem myarm; quest cast
-loc	18854	myarm_fakepatch_growing	quests/quest_myarmsbigadventure	configs/myarmsbigadventure.loc	high	stem myarm; quest cast
-loc	18851	myarm_fakepatch_seed	quests/quest_myarmsbigadventure	configs/myarmsbigadventure.loc	high	stem myarm; quest cast
-loc	18845	myarm_fakepatch_soil1	quests/quest_myarmsbigadventure	configs/myarmsbigadventure.loc	high	stem myarm; quest cast
-loc	18846	myarm_fakepatch_soil2	quests/quest_myarmsbigadventure	configs/myarmsbigadventure.loc	high	stem myarm; quest cast
-loc	18847	myarm_fakepatch_weeds3	quests/quest_myarmsbigadventure	configs/myarmsbigadventure.loc	high	stem myarm; quest cast
-obj	32688	cargo_crate_runes_port_sarim	sailing	configs/cargo_crates_bas.obj	medium	dbrow port task; cargo crate family
-loc	18848	myarm_fakepatch_weeds2	quests/quest_myarmsbigadventure	configs/myarmsbigadventure.loc	high	stem myarm; quest cast
-loc	18849	myarm_fakepatch_weeds1	quests/quest_myarmsbigadventure	configs/myarmsbigadventure.loc	high	stem myarm; quest cast
-loc	18842	myarm_fish	quests/quest_myarmsbigadventure	configs/myarmsbigadventure.loc	high	stem myarm; quest cast
-loc	18836	myarm_mess_branch	quests/quest_myarmsbigadventure	configs/myarmsbigadventure.loc	high	stem myarm; quest cast
-loc	18835	myarm_mess_crate	quests/quest_myarmsbigadventure	configs/myarmsbigadventure.loc	high	stem myarm; quest cast
-loc	61835	sangvesti_vitur_manor_door_m	areas/area_vampyrium	configs/vampyrium.loc	high	placed vampyrium; sangvesti manor door
-loc	18839	myarm_mess_fish	quests/quest_myarmsbigadventure	configs/myarmsbigadventure.loc	high	stem myarm; quest cast
-loc	18837	myarm_mess_goat	quests/quest_myarmsbigadventure	configs/myarmsbigadventure.loc	high	stem myarm; quest cast
-loc	18840	myarm_mess_rocks	quests/quest_myarmsbigadventure	configs/myarmsbigadventure.loc	high	stem myarm; quest cast
-loc	18838	myarm_mess_trolley	quests/quest_myarmsbigadventure	configs/myarmsbigadventure.loc	high	stem myarm; quest cast
-loc	18856	myarm_parasol	quests/quest_myarmsbigadventure	configs/myarmsbigadventure.loc	high	stem myarm; quest cast
-loc	18822	myarm_realpatch_herb1_active	quests/quest_myarmsbigadventure	configs/myarmsbigadventure.loc	high	stem myarm; quest cast
-loc	39842	myarm_realpatch_herb1_avantoe_active	quests/quest_myarmsbigadventure	configs/myarmsbigadventure.loc	high	stem myarm; quest cast
-loc	39857	myarm_realpatch_herb1_cadantine_active	quests/quest_myarmsbigadventure	configs/myarmsbigadventure.loc	high	stem myarm; quest cast
-loc	39867	myarm_realpatch_herb1_dwarf_weed_active	quests/quest_myarmsbigadventure	configs/myarmsbigadventure.loc	high	stem myarm; quest cast
-loc	39812	myarm_realpatch_herb1_guam_leaf_active	quests/quest_myarmsbigadventure	configs/myarmsbigadventure.loc	high	stem myarm; quest cast
-loc	39827	myarm_realpatch_herb1_harralander_active	quests/quest_myarmsbigadventure	configs/myarmsbigadventure.loc	high	stem myarm; quest cast
-loc	55342	myarm_realpatch_herb1_huasca_active	quests/quest_myarmsbigadventure	configs/myarmsbigadventure.loc	high	stem myarm; quest cast
-loc	39837	myarm_realpatch_herb1_irit_leaf_active	quests/quest_myarmsbigadventure	configs/myarmsbigadventure.loc	high	stem myarm; quest cast
-loc	39852	myarm_realpatch_herb1_kwuarm_active	quests/quest_myarmsbigadventure	configs/myarmsbigadventure.loc	high	stem myarm; quest cast
-loc	39862	myarm_realpatch_herb1_lantadyme_active	quests/quest_myarmsbigadventure	configs/myarmsbigadventure.loc	high	stem myarm; quest cast
-loc	39817	myarm_realpatch_herb1_marrentill_active	quests/quest_myarmsbigadventure	configs/myarmsbigadventure.loc	high	stem myarm; quest cast
-loc	39832	myarm_realpatch_herb1_ranarr_weed_active	quests/quest_myarmsbigadventure	configs/myarmsbigadventure.loc	high	stem myarm; quest cast
-loc	39877	myarm_realpatch_herb1_snapdragon_active	quests/quest_myarmsbigadventure	configs/myarmsbigadventure.loc	high	stem myarm; quest cast
-loc	39822	myarm_realpatch_herb1_tarromin_active	quests/quest_myarmsbigadventure	configs/myarmsbigadventure.loc	high	stem myarm; quest cast
-loc	39847	myarm_realpatch_herb1_toadflax_active	quests/quest_myarmsbigadventure	configs/myarmsbigadventure.loc	high	stem myarm; quest cast
-loc	39872	myarm_realpatch_herb1_torstol_active	quests/quest_myarmsbigadventure	configs/myarmsbigadventure.loc	high	stem myarm; quest cast
-loc	18823	myarm_realpatch_herb2_active	quests/quest_myarmsbigadventure	configs/myarmsbigadventure.loc	high	stem myarm; quest cast
-loc	39843	myarm_realpatch_herb2_avantoe_active	quests/quest_myarmsbigadventure	configs/myarmsbigadventure.loc	high	stem myarm; quest cast
-loc	39858	myarm_realpatch_herb2_cadantine_active	quests/quest_myarmsbigadventure	configs/myarmsbigadventure.loc	high	stem myarm; quest cast
-loc	18830	myarm_realpatch_herb2_dead_active	quests/quest_myarmsbigadventure	configs/myarmsbigadventure.loc	high	stem myarm; quest cast
-loc	18827	myarm_realpatch_herb2_diseased_active	quests/quest_myarmsbigadventure	configs/myarmsbigadventure.loc	high	stem myarm; quest cast
-loc	39868	myarm_realpatch_herb2_dwarf_weed_active	quests/quest_myarmsbigadventure	configs/myarmsbigadventure.loc	high	stem myarm; quest cast
-loc	39813	myarm_realpatch_herb2_guam_leaf_active	quests/quest_myarmsbigadventure	configs/myarmsbigadventure.loc	high	stem myarm; quest cast
-loc	39828	myarm_realpatch_herb2_harralander_active	quests/quest_myarmsbigadventure	configs/myarmsbigadventure.loc	high	stem myarm; quest cast
-loc	55343	myarm_realpatch_herb2_huasca_active	quests/quest_myarmsbigadventure	configs/myarmsbigadventure.loc	high	stem myarm; quest cast
-loc	39838	myarm_realpatch_herb2_irit_leaf_active	quests/quest_myarmsbigadventure	configs/myarmsbigadventure.loc	high	stem myarm; quest cast
-loc	39853	myarm_realpatch_herb2_kwuarm_active	quests/quest_myarmsbigadventure	configs/myarmsbigadventure.loc	high	stem myarm; quest cast
-loc	39863	myarm_realpatch_herb2_lantadyme_active	quests/quest_myarmsbigadventure	configs/myarmsbigadventure.loc	high	stem myarm; quest cast
-loc	39818	myarm_realpatch_herb2_marrentill_active	quests/quest_myarmsbigadventure	configs/myarmsbigadventure.loc	high	stem myarm; quest cast
-loc	39833	myarm_realpatch_herb2_ranarr_weed_active	quests/quest_myarmsbigadventure	configs/myarmsbigadventure.loc	high	stem myarm; quest cast
-loc	39878	myarm_realpatch_herb2_snapdragon_active	quests/quest_myarmsbigadventure	configs/myarmsbigadventure.loc	high	stem myarm; quest cast
-loc	39823	myarm_realpatch_herb2_tarromin_active	quests/quest_myarmsbigadventure	configs/myarmsbigadventure.loc	high	stem myarm; quest cast
-loc	39848	myarm_realpatch_herb2_toadflax_active	quests/quest_myarmsbigadventure	configs/myarmsbigadventure.loc	high	stem myarm; quest cast
-loc	39873	myarm_realpatch_herb2_torstol_active	quests/quest_myarmsbigadventure	configs/myarmsbigadventure.loc	high	stem myarm; quest cast
-loc	18824	myarm_realpatch_herb3_active	quests/quest_myarmsbigadventure	configs/myarmsbigadventure.loc	high	stem myarm; quest cast
-loc	39844	myarm_realpatch_herb3_avantoe_active	quests/quest_myarmsbigadventure	configs/myarmsbigadventure.loc	high	stem myarm; quest cast
-loc	39859	myarm_realpatch_herb3_cadantine_active	quests/quest_myarmsbigadventure	configs/myarmsbigadventure.loc	high	stem myarm; quest cast
-loc	18831	myarm_realpatch_herb3_dead_active	quests/quest_myarmsbigadventure	configs/myarmsbigadventure.loc	high	stem myarm; quest cast
-loc	18828	myarm_realpatch_herb3_diseased_active	quests/quest_myarmsbigadventure	configs/myarmsbigadventure.loc	high	stem myarm; quest cast
-loc	39869	myarm_realpatch_herb3_dwarf_weed_active	quests/quest_myarmsbigadventure	configs/myarmsbigadventure.loc	high	stem myarm; quest cast
-loc	39814	myarm_realpatch_herb3_guam_leaf_active	quests/quest_myarmsbigadventure	configs/myarmsbigadventure.loc	high	stem myarm; quest cast
-loc	39829	myarm_realpatch_herb3_harralander_active	quests/quest_myarmsbigadventure	configs/myarmsbigadventure.loc	high	stem myarm; quest cast
-loc	55344	myarm_realpatch_herb3_huasca_active	quests/quest_myarmsbigadventure	configs/myarmsbigadventure.loc	high	stem myarm; quest cast
-loc	39839	myarm_realpatch_herb3_irit_leaf_active	quests/quest_myarmsbigadventure	configs/myarmsbigadventure.loc	high	stem myarm; quest cast
-loc	39854	myarm_realpatch_herb3_kwuarm_active	quests/quest_myarmsbigadventure	configs/myarmsbigadventure.loc	high	stem myarm; quest cast
-loc	39864	myarm_realpatch_herb3_lantadyme_active	quests/quest_myarmsbigadventure	configs/myarmsbigadventure.loc	high	stem myarm; quest cast
-loc	39819	myarm_realpatch_herb3_marrentill_active	quests/quest_myarmsbigadventure	configs/myarmsbigadventure.loc	high	stem myarm; quest cast
-loc	39834	myarm_realpatch_herb3_ranarr_weed_active	quests/quest_myarmsbigadventure	configs/myarmsbigadventure.loc	high	stem myarm; quest cast
-loc	39879	myarm_realpatch_herb3_snapdragon_active	quests/quest_myarmsbigadventure	configs/myarmsbigadventure.loc	high	stem myarm; quest cast
-loc	39824	myarm_realpatch_herb3_tarromin_active	quests/quest_myarmsbigadventure	configs/myarmsbigadventure.loc	high	stem myarm; quest cast
-loc	39849	myarm_realpatch_herb3_toadflax_active	quests/quest_myarmsbigadventure	configs/myarmsbigadventure.loc	high	stem myarm; quest cast
-loc	39874	myarm_realpatch_herb3_torstol_active	quests/quest_myarmsbigadventure	configs/myarmsbigadventure.loc	high	stem myarm; quest cast
-loc	18825	myarm_realpatch_herb4_active	quests/quest_myarmsbigadventure	configs/myarmsbigadventure.loc	high	stem myarm; quest cast
-loc	39845	myarm_realpatch_herb4_avantoe_active	quests/quest_myarmsbigadventure	configs/myarmsbigadventure.loc	high	stem myarm; quest cast
-loc	39860	myarm_realpatch_herb4_cadantine_active	quests/quest_myarmsbigadventure	configs/myarmsbigadventure.loc	high	stem myarm; quest cast
-loc	18832	myarm_realpatch_herb4_dead_active	quests/quest_myarmsbigadventure	configs/myarmsbigadventure.loc	high	stem myarm; quest cast
-loc	18829	myarm_realpatch_herb4_diseased_active	quests/quest_myarmsbigadventure	configs/myarmsbigadventure.loc	high	stem myarm; quest cast
-loc	39870	myarm_realpatch_herb4_dwarf_weed_active	quests/quest_myarmsbigadventure	configs/myarmsbigadventure.loc	high	stem myarm; quest cast
-loc	39815	myarm_realpatch_herb4_guam_leaf_active	quests/quest_myarmsbigadventure	configs/myarmsbigadventure.loc	high	stem myarm; quest cast
-loc	39830	myarm_realpatch_herb4_harralander_active	quests/quest_myarmsbigadventure	configs/myarmsbigadventure.loc	high	stem myarm; quest cast
-loc	55345	myarm_realpatch_herb4_huasca_active	quests/quest_myarmsbigadventure	configs/myarmsbigadventure.loc	high	stem myarm; quest cast
-loc	39840	myarm_realpatch_herb4_irit_leaf_active	quests/quest_myarmsbigadventure	configs/myarmsbigadventure.loc	high	stem myarm; quest cast
-loc	39855	myarm_realpatch_herb4_kwuarm_active	quests/quest_myarmsbigadventure	configs/myarmsbigadventure.loc	high	stem myarm; quest cast
-loc	39865	myarm_realpatch_herb4_lantadyme_active	quests/quest_myarmsbigadventure	configs/myarmsbigadventure.loc	high	stem myarm; quest cast
-loc	39820	myarm_realpatch_herb4_marrentill_active	quests/quest_myarmsbigadventure	configs/myarmsbigadventure.loc	high	stem myarm; quest cast
-loc	39835	myarm_realpatch_herb4_ranarr_weed_active	quests/quest_myarmsbigadventure	configs/myarmsbigadventure.loc	high	stem myarm; quest cast
-loc	39880	myarm_realpatch_herb4_snapdragon_active	quests/quest_myarmsbigadventure	configs/myarmsbigadventure.loc	high	stem myarm; quest cast
-loc	39825	myarm_realpatch_herb4_tarromin_active	quests/quest_myarmsbigadventure	configs/myarmsbigadventure.loc	high	stem myarm; quest cast
-loc	39850	myarm_realpatch_herb4_toadflax_active	quests/quest_myarmsbigadventure	configs/myarmsbigadventure.loc	high	stem myarm; quest cast
-loc	39875	myarm_realpatch_herb4_torstol_active	quests/quest_myarmsbigadventure	configs/myarmsbigadventure.loc	high	stem myarm; quest cast
-loc	18826	myarm_realpatch_herb5_active	quests/quest_myarmsbigadventure	configs/myarmsbigadventure.loc	high	stem myarm; quest cast
-loc	39846	myarm_realpatch_herb5_avantoe_active	quests/quest_myarmsbigadventure	configs/myarmsbigadventure.loc	high	stem myarm; quest cast
-loc	39861	myarm_realpatch_herb5_cadantine_active	quests/quest_myarmsbigadventure	configs/myarmsbigadventure.loc	high	stem myarm; quest cast
-loc	39871	myarm_realpatch_herb5_dwarf_weed_active	quests/quest_myarmsbigadventure	configs/myarmsbigadventure.loc	high	stem myarm; quest cast
-varp	589	varp_mourning_quest_vert_beams4	quests/quest_mourningsendpartii	configs/mend2.varp	high	name family mourning; varbits
-loc	55346	myarm_realpatch_herb5_huasca_active	quests/quest_myarmsbigadventure	configs/myarmsbigadventure.loc	high	stem myarm; quest cast
-loc	39841	myarm_realpatch_herb5_irit_leaf_active	quests/quest_myarmsbigadventure	configs/myarmsbigadventure.loc	high	stem myarm; quest cast
-loc	39856	myarm_realpatch_herb5_kwuarm_active	quests/quest_myarmsbigadventure	configs/myarmsbigadventure.loc	high	stem myarm; quest cast
-loc	39866	myarm_realpatch_herb5_lantadyme_active	quests/quest_myarmsbigadventure	configs/myarmsbigadventure.loc	high	stem myarm; quest cast
-loc	39836	myarm_realpatch_herb5_ranarr_weed_active	quests/quest_myarmsbigadventure	configs/myarmsbigadventure.loc	high	stem myarm; quest cast
-loc	39881	myarm_realpatch_herb5_snapdragon_active	quests/quest_myarmsbigadventure	configs/myarmsbigadventure.loc	high	stem myarm; quest cast
-loc	39851	myarm_realpatch_herb5_toadflax_active	quests/quest_myarmsbigadventure	configs/myarmsbigadventure.loc	high	stem myarm; quest cast
-loc	39876	myarm_realpatch_herb5_torstol_active	quests/quest_myarmsbigadventure	configs/myarmsbigadventure.loc	high	stem myarm; quest cast
-loc	18817	myarm_realpatch_rocks_active	quests/quest_myarmsbigadventure	configs/myarmsbigadventure.loc	high	stem myarm; quest cast
-obj	12233	iron_kiteshield_trim	trail	configs/trail.obj	medium	used by trail reward dbrow
-loc	18857	myarm_rock_floor_01	quests/quest_myarmsbigadventure	configs/myarmsbigadventure.loc	high	stem myarm; quest cast
-loc	18858	myarm_rock_floor_02	quests/quest_myarmsbigadventure	configs/myarmsbigadventure.loc	high	stem myarm; quest cast
-loc	18859	myarm_rock_floor_03	quests/quest_myarmsbigadventure	configs/myarmsbigadventure.loc	high	stem myarm; quest cast
-loc	18860	myarm_rock_floor_04	quests/quest_myarmsbigadventure	configs/myarmsbigadventure.loc	high	stem myarm; quest cast
-loc	18861	myarm_rock_floor_05	quests/quest_myarmsbigadventure	configs/myarmsbigadventure.loc	high	stem myarm; quest cast
-loc	18862	myarm_rock_floor_06	quests/quest_myarmsbigadventure	configs/myarmsbigadventure.loc	high	stem myarm; quest cast
-loc	18863	myarm_water_moving_1	quests/quest_myarmsbigadventure	configs/myarmsbigadventure.loc	high	stem myarm; quest cast
+loc	46838	my2arm_mine_wall_top_solid	quests/quest_makingfriendswithmyarm	makingfriendswithmyarm.loc	high	stem my2arm; ruling
+loc	33199	my2arm_mother	quests/quest_makingfriendswithmyarm	makingfriendswithmyarm.loc	high	stem my2arm; ruling
+loc	33330	my2arm_multi_throne	quests/quest_makingfriendswithmyarm	makingfriendswithmyarm.loc	high	stem my2arm; ruling
+loc	33209	my2arm_oddstone	quests/quest_makingfriendswithmyarm	makingfriendswithmyarm.loc	high	stem my2arm; ruling
+loc	33205	my2arm_pebble	quests/quest_makingfriendswithmyarm	makingfriendswithmyarm.loc	high	stem my2arm; ruling
+loc	33258	my2arm_prison_door	quests/quest_makingfriendswithmyarm	makingfriendswithmyarm.loc	high	stem my2arm; ruling
+loc	33177	my2arm_realpatch_rocks	quests/quest_makingfriendswithmyarm	makingfriendswithmyarm.loc	high	stem my2arm; ruling
+loc	33202	my2arm_root	quests/quest_makingfriendswithmyarm	makingfriendswithmyarm.loc	high	stem my2arm; ruling
+loc	33253	my2arm_saltrock_empty	quests/quest_makingfriendswithmyarm	makingfriendswithmyarm.loc	high	stem my2arm; ruling
+loc	33255	my2arm_saltrock_blue	quests/quest_makingfriendswithmyarm	makingfriendswithmyarm.loc	high	stem my2arm; ruling
+loc	33254	my2arm_saltrock_green	quests/quest_makingfriendswithmyarm	makingfriendswithmyarm.loc	high	stem my2arm; ruling
+loc	33256	my2arm_saltrock_red	quests/quest_makingfriendswithmyarm	makingfriendswithmyarm.loc	high	stem my2arm; ruling
+loc	33257	my2arm_saltrock_special	quests/quest_makingfriendswithmyarm	makingfriendswithmyarm.loc	high	stem my2arm; ruling
+loc	33195	my2arm_shipwreck	quests/quest_makingfriendswithmyarm	makingfriendswithmyarm.loc	high	stem my2arm; ruling
+loc	33220	my2arm_snow_covered_rocks_01	quests/quest_makingfriendswithmyarm	makingfriendswithmyarm.loc	high	stem my2arm; ruling
+loc	33197	my2arm_snow_covered_tree_fallen_agility	quests/quest_makingfriendswithmyarm	makingfriendswithmyarm.loc	high	stem my2arm; ruling
+loc	33221	my2arm_snow_smaller_rocks_01	quests/quest_makingfriendswithmyarm	makingfriendswithmyarm.loc	high	stem my2arm; ruling
+loc	33210	my2arm_squirrel	quests/quest_makingfriendswithmyarm	makingfriendswithmyarm.loc	high	stem my2arm; ruling
+loc	33232	my2arm_throne	quests/quest_makingfriendswithmyarm	makingfriendswithmyarm.loc	high	stem my2arm; ruling
+loc	33308	my2arm_throne_room_water	quests/quest_makingfriendswithmyarm	makingfriendswithmyarm.loc	high	stem my2arm; ruling
+loc	33310	my2arm_throneroom_fire_empty	quests/quest_makingfriendswithmyarm	makingfriendswithmyarm.loc	high	stem my2arm; ruling
+loc	33311	my2arm_throneroom_fire_normal	quests/quest_makingfriendswithmyarm	makingfriendswithmyarm.loc	high	stem my2arm; ruling
+loc	33318	my2arm_throneroom_fire_special	quests/quest_makingfriendswithmyarm	makingfriendswithmyarm.loc	high	stem my2arm; ruling
+loc	33234	my2arm_throneroom_stairsdown	quests/quest_makingfriendswithmyarm	makingfriendswithmyarm.loc	high	stem my2arm; ruling
+loc	33233	my2arm_town_banner	quests/quest_makingfriendswithmyarm	makingfriendswithmyarm.loc	high	stem my2arm; ruling
+loc	33224	my2arm_town_blue_salt_decor_a	quests/quest_makingfriendswithmyarm	makingfriendswithmyarm.loc	high	stem my2arm; ruling
+loc	33217	my2arm_town_fence	quests/quest_makingfriendswithmyarm	makingfriendswithmyarm.loc	high	stem my2arm; ruling
+loc	46816	my2arm_town_fence_active	quests/quest_makingfriendswithmyarm	makingfriendswithmyarm.loc	high	stem my2arm; ruling
+loc	46817	my2arm_town_fence_broken_shortcut	quests/quest_makingfriendswithmyarm	makingfriendswithmyarm.loc	high	stem my2arm; ruling
+loc	46815	my2arm_town_fence_broken_shortcut_multi	quests/quest_makingfriendswithmyarm	makingfriendswithmyarm.loc	high	stem my2arm; ruling
+loc	33218	my2arm_town_fence_lowgate	quests/quest_makingfriendswithmyarm	makingfriendswithmyarm.loc	high	stem my2arm; ruling
+loc	33223	my2arm_town_green_salt_decor_a	quests/quest_makingfriendswithmyarm	makingfriendswithmyarm.loc	high	stem my2arm; ruling
+loc	33228	my2arm_town_hole_b	quests/quest_makingfriendswithmyarm	makingfriendswithmyarm.loc	high	stem my2arm; ruling
+loc	33229	my2arm_town_hole_c	quests/quest_makingfriendswithmyarm	makingfriendswithmyarm.loc	high	stem my2arm; ruling
+loc	33230	my2arm_town_hole_d	quests/quest_makingfriendswithmyarm	makingfriendswithmyarm.loc	high	stem my2arm; ruling
+loc	33231	my2arm_town_hole_e	quests/quest_makingfriendswithmyarm	makingfriendswithmyarm.loc	high	stem my2arm; ruling
+loc	33222	my2arm_town_red_salt_decor_a	quests/quest_makingfriendswithmyarm	makingfriendswithmyarm.loc	high	stem my2arm; ruling
+loc	33215	my2arm_town_stone_block_wall_01	quests/quest_makingfriendswithmyarm	makingfriendswithmyarm.loc	high	stem my2arm; ruling
+loc	33216	my2arm_town_stone_block_wall_02	quests/quest_makingfriendswithmyarm	makingfriendswithmyarm.loc	high	stem my2arm; ruling
+loc	33226	my2arm_town_wood_long_group	quests/quest_makingfriendswithmyarm	makingfriendswithmyarm.loc	high	stem my2arm; ruling
+loc	33225	my2arm_town_wood_long_single	quests/quest_makingfriendswithmyarm	makingfriendswithmyarm.loc	high	stem my2arm; ruling
+loc	33207	my2arm_yellowsnow	quests/quest_makingfriendswithmyarm	makingfriendswithmyarm.loc	high	stem my2arm; ruling
+loc	18866	myarm_abandoned_deckchair	quests/quest_myarmsbigadventure	myarmsbigadventure.loc	high	stem myarm; quest cast
+loc	18865	myarm_broken_beermug	quests/quest_myarmsbigadventure	myarmsbigadventure.loc	high	stem myarm; quest cast
+loc	18868	myarm_broken_beermug_multi	quests/quest_myarmsbigadventure	myarmsbigadventure.loc	high	stem myarm; quest cast
+loc	18864	myarm_dead_macro_dwarf	quests/quest_myarmsbigadventure	myarmsbigadventure.loc	high	stem myarm; quest cast
+loc	18841	myarm_dolphin	quests/quest_myarmsbigadventure	myarmsbigadventure.loc	high	stem myarm; quest cast
+loc	18844	myarm_dung	quests/quest_myarmsbigadventure	myarmsbigadventure.loc	high	stem myarm; quest cast
+loc	18867	myarm_fakefarmingpatch	quests/quest_myarmsbigadventure	myarmsbigadventure.loc	high	stem myarm; quest cast
+loc	18850	myarm_fakepatch_empty	quests/quest_myarmsbigadventure	myarmsbigadventure.loc	high	stem myarm; quest cast
+loc	18853	myarm_fakepatch_dead	quests/quest_myarmsbigadventure	myarmsbigadventure.loc	high	stem myarm; quest cast
+loc	18852	myarm_fakepatch_diseased	quests/quest_myarmsbigadventure	myarmsbigadventure.loc	high	stem myarm; quest cast
+loc	18855	myarm_fakepatch_fullygrown	quests/quest_myarmsbigadventure	myarmsbigadventure.loc	high	stem myarm; quest cast
+loc	18854	myarm_fakepatch_growing	quests/quest_myarmsbigadventure	myarmsbigadventure.loc	high	stem myarm; quest cast
+loc	18851	myarm_fakepatch_seed	quests/quest_myarmsbigadventure	myarmsbigadventure.loc	high	stem myarm; quest cast
+loc	18845	myarm_fakepatch_soil1	quests/quest_myarmsbigadventure	myarmsbigadventure.loc	high	stem myarm; quest cast
+loc	18846	myarm_fakepatch_soil2	quests/quest_myarmsbigadventure	myarmsbigadventure.loc	high	stem myarm; quest cast
+loc	18847	myarm_fakepatch_weeds3	quests/quest_myarmsbigadventure	myarmsbigadventure.loc	high	stem myarm; quest cast
+obj	32688	cargo_crate_runes_port_sarim	sailing	cargo_crates_bas.obj	medium	dbrow port task; cargo crate family
+loc	18848	myarm_fakepatch_weeds2	quests/quest_myarmsbigadventure	myarmsbigadventure.loc	high	stem myarm; quest cast
+loc	18849	myarm_fakepatch_weeds1	quests/quest_myarmsbigadventure	myarmsbigadventure.loc	high	stem myarm; quest cast
+loc	18842	myarm_fish	quests/quest_myarmsbigadventure	myarmsbigadventure.loc	high	stem myarm; quest cast
+loc	18836	myarm_mess_branch	quests/quest_myarmsbigadventure	myarmsbigadventure.loc	high	stem myarm; quest cast
+loc	18835	myarm_mess_crate	quests/quest_myarmsbigadventure	myarmsbigadventure.loc	high	stem myarm; quest cast
+loc	61835	sangvesti_vitur_manor_door_m	areas/area_vampyrium	vampyrium.loc	high	placed vampyrium; sangvesti manor door
+loc	18839	myarm_mess_fish	quests/quest_myarmsbigadventure	myarmsbigadventure.loc	high	stem myarm; quest cast
+loc	18837	myarm_mess_goat	quests/quest_myarmsbigadventure	myarmsbigadventure.loc	high	stem myarm; quest cast
+loc	18840	myarm_mess_rocks	quests/quest_myarmsbigadventure	myarmsbigadventure.loc	high	stem myarm; quest cast
+loc	18838	myarm_mess_trolley	quests/quest_myarmsbigadventure	myarmsbigadventure.loc	high	stem myarm; quest cast
+loc	18856	myarm_parasol	quests/quest_myarmsbigadventure	myarmsbigadventure.loc	high	stem myarm; quest cast
+loc	18822	myarm_realpatch_herb1_active	quests/quest_myarmsbigadventure	myarmsbigadventure.loc	high	stem myarm; quest cast
+loc	39842	myarm_realpatch_herb1_avantoe_active	quests/quest_myarmsbigadventure	myarmsbigadventure.loc	high	stem myarm; quest cast
+loc	39857	myarm_realpatch_herb1_cadantine_active	quests/quest_myarmsbigadventure	myarmsbigadventure.loc	high	stem myarm; quest cast
+loc	39867	myarm_realpatch_herb1_dwarf_weed_active	quests/quest_myarmsbigadventure	myarmsbigadventure.loc	high	stem myarm; quest cast
+loc	39812	myarm_realpatch_herb1_guam_leaf_active	quests/quest_myarmsbigadventure	myarmsbigadventure.loc	high	stem myarm; quest cast
+loc	39827	myarm_realpatch_herb1_harralander_active	quests/quest_myarmsbigadventure	myarmsbigadventure.loc	high	stem myarm; quest cast
+loc	55342	myarm_realpatch_herb1_huasca_active	quests/quest_myarmsbigadventure	myarmsbigadventure.loc	high	stem myarm; quest cast
+loc	39837	myarm_realpatch_herb1_irit_leaf_active	quests/quest_myarmsbigadventure	myarmsbigadventure.loc	high	stem myarm; quest cast
+loc	39852	myarm_realpatch_herb1_kwuarm_active	quests/quest_myarmsbigadventure	myarmsbigadventure.loc	high	stem myarm; quest cast
+loc	39862	myarm_realpatch_herb1_lantadyme_active	quests/quest_myarmsbigadventure	myarmsbigadventure.loc	high	stem myarm; quest cast
+loc	39817	myarm_realpatch_herb1_marrentill_active	quests/quest_myarmsbigadventure	myarmsbigadventure.loc	high	stem myarm; quest cast
+loc	39832	myarm_realpatch_herb1_ranarr_weed_active	quests/quest_myarmsbigadventure	myarmsbigadventure.loc	high	stem myarm; quest cast
+loc	39877	myarm_realpatch_herb1_snapdragon_active	quests/quest_myarmsbigadventure	myarmsbigadventure.loc	high	stem myarm; quest cast
+loc	39822	myarm_realpatch_herb1_tarromin_active	quests/quest_myarmsbigadventure	myarmsbigadventure.loc	high	stem myarm; quest cast
+loc	39847	myarm_realpatch_herb1_toadflax_active	quests/quest_myarmsbigadventure	myarmsbigadventure.loc	high	stem myarm; quest cast
+loc	39872	myarm_realpatch_herb1_torstol_active	quests/quest_myarmsbigadventure	myarmsbigadventure.loc	high	stem myarm; quest cast
+loc	18823	myarm_realpatch_herb2_active	quests/quest_myarmsbigadventure	myarmsbigadventure.loc	high	stem myarm; quest cast
+loc	39843	myarm_realpatch_herb2_avantoe_active	quests/quest_myarmsbigadventure	myarmsbigadventure.loc	high	stem myarm; quest cast
+loc	39858	myarm_realpatch_herb2_cadantine_active	quests/quest_myarmsbigadventure	myarmsbigadventure.loc	high	stem myarm; quest cast
+loc	18830	myarm_realpatch_herb2_dead_active	quests/quest_myarmsbigadventure	myarmsbigadventure.loc	high	stem myarm; quest cast
+loc	18827	myarm_realpatch_herb2_diseased_active	quests/quest_myarmsbigadventure	myarmsbigadventure.loc	high	stem myarm; quest cast
+loc	39868	myarm_realpatch_herb2_dwarf_weed_active	quests/quest_myarmsbigadventure	myarmsbigadventure.loc	high	stem myarm; quest cast
+loc	39813	myarm_realpatch_herb2_guam_leaf_active	quests/quest_myarmsbigadventure	myarmsbigadventure.loc	high	stem myarm; quest cast
+loc	39828	myarm_realpatch_herb2_harralander_active	quests/quest_myarmsbigadventure	myarmsbigadventure.loc	high	stem myarm; quest cast
+loc	55343	myarm_realpatch_herb2_huasca_active	quests/quest_myarmsbigadventure	myarmsbigadventure.loc	high	stem myarm; quest cast
+loc	39838	myarm_realpatch_herb2_irit_leaf_active	quests/quest_myarmsbigadventure	myarmsbigadventure.loc	high	stem myarm; quest cast
+loc	39853	myarm_realpatch_herb2_kwuarm_active	quests/quest_myarmsbigadventure	myarmsbigadventure.loc	high	stem myarm; quest cast
+loc	39863	myarm_realpatch_herb2_lantadyme_active	quests/quest_myarmsbigadventure	myarmsbigadventure.loc	high	stem myarm; quest cast
+loc	39818	myarm_realpatch_herb2_marrentill_active	quests/quest_myarmsbigadventure	myarmsbigadventure.loc	high	stem myarm; quest cast
+loc	39833	myarm_realpatch_herb2_ranarr_weed_active	quests/quest_myarmsbigadventure	myarmsbigadventure.loc	high	stem myarm; quest cast
+loc	39878	myarm_realpatch_herb2_snapdragon_active	quests/quest_myarmsbigadventure	myarmsbigadventure.loc	high	stem myarm; quest cast
+loc	39823	myarm_realpatch_herb2_tarromin_active	quests/quest_myarmsbigadventure	myarmsbigadventure.loc	high	stem myarm; quest cast
+loc	39848	myarm_realpatch_herb2_toadflax_active	quests/quest_myarmsbigadventure	myarmsbigadventure.loc	high	stem myarm; quest cast
+loc	39873	myarm_realpatch_herb2_torstol_active	quests/quest_myarmsbigadventure	myarmsbigadventure.loc	high	stem myarm; quest cast
+loc	18824	myarm_realpatch_herb3_active	quests/quest_myarmsbigadventure	myarmsbigadventure.loc	high	stem myarm; quest cast
+loc	39844	myarm_realpatch_herb3_avantoe_active	quests/quest_myarmsbigadventure	myarmsbigadventure.loc	high	stem myarm; quest cast
+loc	39859	myarm_realpatch_herb3_cadantine_active	quests/quest_myarmsbigadventure	myarmsbigadventure.loc	high	stem myarm; quest cast
+loc	18831	myarm_realpatch_herb3_dead_active	quests/quest_myarmsbigadventure	myarmsbigadventure.loc	high	stem myarm; quest cast
+loc	18828	myarm_realpatch_herb3_diseased_active	quests/quest_myarmsbigadventure	myarmsbigadventure.loc	high	stem myarm; quest cast
+loc	39869	myarm_realpatch_herb3_dwarf_weed_active	quests/quest_myarmsbigadventure	myarmsbigadventure.loc	high	stem myarm; quest cast
+loc	39814	myarm_realpatch_herb3_guam_leaf_active	quests/quest_myarmsbigadventure	myarmsbigadventure.loc	high	stem myarm; quest cast
+loc	39829	myarm_realpatch_herb3_harralander_active	quests/quest_myarmsbigadventure	myarmsbigadventure.loc	high	stem myarm; quest cast
+loc	55344	myarm_realpatch_herb3_huasca_active	quests/quest_myarmsbigadventure	myarmsbigadventure.loc	high	stem myarm; quest cast
+loc	39839	myarm_realpatch_herb3_irit_leaf_active	quests/quest_myarmsbigadventure	myarmsbigadventure.loc	high	stem myarm; quest cast
+loc	39854	myarm_realpatch_herb3_kwuarm_active	quests/quest_myarmsbigadventure	myarmsbigadventure.loc	high	stem myarm; quest cast
+loc	39864	myarm_realpatch_herb3_lantadyme_active	quests/quest_myarmsbigadventure	myarmsbigadventure.loc	high	stem myarm; quest cast
+loc	39819	myarm_realpatch_herb3_marrentill_active	quests/quest_myarmsbigadventure	myarmsbigadventure.loc	high	stem myarm; quest cast
+loc	39834	myarm_realpatch_herb3_ranarr_weed_active	quests/quest_myarmsbigadventure	myarmsbigadventure.loc	high	stem myarm; quest cast
+loc	39879	myarm_realpatch_herb3_snapdragon_active	quests/quest_myarmsbigadventure	myarmsbigadventure.loc	high	stem myarm; quest cast
+loc	39824	myarm_realpatch_herb3_tarromin_active	quests/quest_myarmsbigadventure	myarmsbigadventure.loc	high	stem myarm; quest cast
+loc	39849	myarm_realpatch_herb3_toadflax_active	quests/quest_myarmsbigadventure	myarmsbigadventure.loc	high	stem myarm; quest cast
+loc	39874	myarm_realpatch_herb3_torstol_active	quests/quest_myarmsbigadventure	myarmsbigadventure.loc	high	stem myarm; quest cast
+loc	18825	myarm_realpatch_herb4_active	quests/quest_myarmsbigadventure	myarmsbigadventure.loc	high	stem myarm; quest cast
+loc	39845	myarm_realpatch_herb4_avantoe_active	quests/quest_myarmsbigadventure	myarmsbigadventure.loc	high	stem myarm; quest cast
+loc	39860	myarm_realpatch_herb4_cadantine_active	quests/quest_myarmsbigadventure	myarmsbigadventure.loc	high	stem myarm; quest cast
+loc	18832	myarm_realpatch_herb4_dead_active	quests/quest_myarmsbigadventure	myarmsbigadventure.loc	high	stem myarm; quest cast
+loc	18829	myarm_realpatch_herb4_diseased_active	quests/quest_myarmsbigadventure	myarmsbigadventure.loc	high	stem myarm; quest cast
+loc	39870	myarm_realpatch_herb4_dwarf_weed_active	quests/quest_myarmsbigadventure	myarmsbigadventure.loc	high	stem myarm; quest cast
+loc	39815	myarm_realpatch_herb4_guam_leaf_active	quests/quest_myarmsbigadventure	myarmsbigadventure.loc	high	stem myarm; quest cast
+loc	39830	myarm_realpatch_herb4_harralander_active	quests/quest_myarmsbigadventure	myarmsbigadventure.loc	high	stem myarm; quest cast
+loc	55345	myarm_realpatch_herb4_huasca_active	quests/quest_myarmsbigadventure	myarmsbigadventure.loc	high	stem myarm; quest cast
+loc	39840	myarm_realpatch_herb4_irit_leaf_active	quests/quest_myarmsbigadventure	myarmsbigadventure.loc	high	stem myarm; quest cast
+loc	39855	myarm_realpatch_herb4_kwuarm_active	quests/quest_myarmsbigadventure	myarmsbigadventure.loc	high	stem myarm; quest cast
+loc	39865	myarm_realpatch_herb4_lantadyme_active	quests/quest_myarmsbigadventure	myarmsbigadventure.loc	high	stem myarm; quest cast
+loc	39820	myarm_realpatch_herb4_marrentill_active	quests/quest_myarmsbigadventure	myarmsbigadventure.loc	high	stem myarm; quest cast
+loc	39835	myarm_realpatch_herb4_ranarr_weed_active	quests/quest_myarmsbigadventure	myarmsbigadventure.loc	high	stem myarm; quest cast
+loc	39880	myarm_realpatch_herb4_snapdragon_active	quests/quest_myarmsbigadventure	myarmsbigadventure.loc	high	stem myarm; quest cast
+loc	39825	myarm_realpatch_herb4_tarromin_active	quests/quest_myarmsbigadventure	myarmsbigadventure.loc	high	stem myarm; quest cast
+loc	39850	myarm_realpatch_herb4_toadflax_active	quests/quest_myarmsbigadventure	myarmsbigadventure.loc	high	stem myarm; quest cast
+loc	39875	myarm_realpatch_herb4_torstol_active	quests/quest_myarmsbigadventure	myarmsbigadventure.loc	high	stem myarm; quest cast
+loc	18826	myarm_realpatch_herb5_active	quests/quest_myarmsbigadventure	myarmsbigadventure.loc	high	stem myarm; quest cast
+loc	39846	myarm_realpatch_herb5_avantoe_active	quests/quest_myarmsbigadventure	myarmsbigadventure.loc	high	stem myarm; quest cast
+loc	39861	myarm_realpatch_herb5_cadantine_active	quests/quest_myarmsbigadventure	myarmsbigadventure.loc	high	stem myarm; quest cast
+loc	39871	myarm_realpatch_herb5_dwarf_weed_active	quests/quest_myarmsbigadventure	myarmsbigadventure.loc	high	stem myarm; quest cast
+varp	589	varp_mourning_quest_vert_beams4	quests/quest_mourningsendpartii	mend2.varp	high	name family mourning; varbits
+loc	55346	myarm_realpatch_herb5_huasca_active	quests/quest_myarmsbigadventure	myarmsbigadventure.loc	high	stem myarm; quest cast
+loc	39841	myarm_realpatch_herb5_irit_leaf_active	quests/quest_myarmsbigadventure	myarmsbigadventure.loc	high	stem myarm; quest cast
+loc	39856	myarm_realpatch_herb5_kwuarm_active	quests/quest_myarmsbigadventure	myarmsbigadventure.loc	high	stem myarm; quest cast
+loc	39866	myarm_realpatch_herb5_lantadyme_active	quests/quest_myarmsbigadventure	myarmsbigadventure.loc	high	stem myarm; quest cast
+loc	39836	myarm_realpatch_herb5_ranarr_weed_active	quests/quest_myarmsbigadventure	myarmsbigadventure.loc	high	stem myarm; quest cast
+loc	39881	myarm_realpatch_herb5_snapdragon_active	quests/quest_myarmsbigadventure	myarmsbigadventure.loc	high	stem myarm; quest cast
+loc	39851	myarm_realpatch_herb5_toadflax_active	quests/quest_myarmsbigadventure	myarmsbigadventure.loc	high	stem myarm; quest cast
+loc	39876	myarm_realpatch_herb5_torstol_active	quests/quest_myarmsbigadventure	myarmsbigadventure.loc	high	stem myarm; quest cast
+loc	18817	myarm_realpatch_rocks_active	quests/quest_myarmsbigadventure	myarmsbigadventure.loc	high	stem myarm; quest cast
+obj	12233	iron_kiteshield_trim	trail	trail.obj	medium	used by trail reward dbrow
+loc	18857	myarm_rock_floor_01	quests/quest_myarmsbigadventure	myarmsbigadventure.loc	high	stem myarm; quest cast
+loc	18858	myarm_rock_floor_02	quests/quest_myarmsbigadventure	myarmsbigadventure.loc	high	stem myarm; quest cast
+loc	18859	myarm_rock_floor_03	quests/quest_myarmsbigadventure	myarmsbigadventure.loc	high	stem myarm; quest cast
+loc	18860	myarm_rock_floor_04	quests/quest_myarmsbigadventure	myarmsbigadventure.loc	high	stem myarm; quest cast
+loc	18861	myarm_rock_floor_05	quests/quest_myarmsbigadventure	myarmsbigadventure.loc	high	stem myarm; quest cast
+loc	18862	myarm_rock_floor_06	quests/quest_myarmsbigadventure	myarmsbigadventure.loc	high	stem myarm; quest cast
+loc	18863	myarm_water_moving_1	quests/quest_myarmsbigadventure	myarmsbigadventure.loc	high	stem myarm; quest cast
 loc	12774	myq2_fishtestrock	stay	-	medium	myq2 test rock, no folder
-loc	18092	myq3_agil_14_locked_door_inactive	quests/quest_darknessofhallowvale	configs/darknessofhallowvale.loc	high	stem myq3; ruling
-loc	18135	myq3_agil_24_flooractive_multi_1	quests/quest_darknessofhallowvale	configs/darknessofhallowvale.loc	high	stem myq3; ruling
-loc	18136	myq3_agil_24_flooractive_multi_2	quests/quest_darknessofhallowvale	configs/darknessofhallowvale.loc	high	stem myq3; ruling
-loc	18101	myq3_agil_24_pushwall_north	quests/quest_darknessofhallowvale	configs/darknessofhallowvale.loc	high	stem myq3; ruling
-loc	18102	myq3_agil_24_pushwall_north_anim	quests/quest_darknessofhallowvale	configs/darknessofhallowvale.loc	high	stem myq3; ruling
-loc	18129	myq3_agil_4_flooractive_multi_1	quests/quest_darknessofhallowvale	configs/darknessofhallowvale.loc	high	stem myq3; ruling
-loc	18130	myq3_agil_4_flooractive_multi_2	quests/quest_darknessofhallowvale	configs/darknessofhallowvale.loc	high	stem myq3; ruling
-loc	18074	myq3_agil_4_pushwall_north	quests/quest_darknessofhallowvale	configs/darknessofhallowvale.loc	high	stem myq3; ruling
-loc	18075	myq3_agil_4_pushwall_north_anim	quests/quest_darknessofhallowvale	configs/darknessofhallowvale.loc	high	stem myq3; ruling
-loc	18132	myq3_agil_6_flooractive_multi_1	quests/quest_darknessofhallowvale	configs/darknessofhallowvale.loc	high	stem myq3; ruling
-loc	18133	myq3_agil_6_flooractive_multi_2	quests/quest_darknessofhallowvale	configs/darknessofhallowvale.loc	high	stem myq3; ruling
-loc	18079	myq3_agil_6_pushwall_west	quests/quest_darknessofhallowvale	configs/darknessofhallowvale.loc	high	stem myq3; ruling
-loc	18080	myq3_agil_6_pushwall_west_anim	quests/quest_darknessofhallowvale	configs/darknessofhallowvale.loc	high	stem myq3; ruling
-loc	17631	myq3_agil_pushwall	quests/quest_darknessofhallowvale	configs/darknessofhallowvale.loc	high	stem myq3; ruling
-loc	17632	myq3_agil_pushwall_animated	quests/quest_darknessofhallowvale	configs/darknessofhallowvale.loc	high	stem myq3; ruling
-loc	17633	myq3_agil_pushwall_floor1	quests/quest_darknessofhallowvale	configs/darknessofhallowvale.loc	high	stem myq3; ruling
-loc	17634	myq3_agil_pushwall_floor2	quests/quest_darknessofhallowvale	configs/darknessofhallowvale.loc	high	stem myq3; ruling
-loc	18059	myq3_agil_table	quests/quest_darknessofhallowvale	configs/darknessofhallowvale.loc	high	stem myq3; ruling
-loc	18062	myq3_agil_table_02	quests/quest_darknessofhallowvale	configs/darknessofhallowvale.loc	high	stem myq3; ruling
-loc	18060	myq3_agil_trapdoor_table	quests/quest_darknessofhallowvale	configs/darknessofhallowvale.loc	high	stem myq3; ruling
-loc	18063	myq3_agil_trapdoor_table_02	quests/quest_darknessofhallowvale	configs/darknessofhallowvale.loc	high	stem myq3; ruling
-loc	18061	myq3_agil_trapdoor_tunnel	quests/quest_darknessofhallowvale	configs/darknessofhallowvale.loc	high	stem myq3; ruling
-loc	18064	myq3_agil_trapdoor_tunnel_02	quests/quest_darknessofhallowvale	configs/darknessofhallowvale.loc	high	stem myq3; ruling
-loc	18066	myq3_agil_wall_laddertop_full	quests/quest_darknessofhallowvale	configs/darknessofhallowvale.loc	high	stem myq3; ruling
-loc	18067	myq3_agil_wall_laddertop_empty	quests/quest_darknessofhallowvale	configs/darknessofhallowvale.loc	high	stem myq3; ruling
-loc	18016	myq3_bar_counter	quests/quest_darknessofhallowvale	configs/darknessofhallowvale.loc	high	stem myq3; ruling
-loc	18017	myq3_bar_end	quests/quest_darknessofhallowvale	configs/darknessofhallowvale.loc	high	stem myq3; ruling
-loc	18018	myq3_bar_end_broken1	quests/quest_darknessofhallowvale	configs/darknessofhallowvale.loc	high	stem myq3; ruling
-loc	18019	myq3_bar_gate	quests/quest_darknessofhallowvale	configs/darknessofhallowvale.loc	high	stem myq3; ruling
-loc	18015	myq3_barrel_stacked	quests/quest_darknessofhallowvale	configs/darknessofhallowvale.loc	high	stem myq3; ruling
-loc	17518	myq3_castle_balcony	quests/quest_darknessofhallowvale	configs/darknessofhallowvale.loc	high	stem myq3; ruling
-loc	17517	myq3_castle_fence_middle	quests/quest_darknessofhallowvale	configs/darknessofhallowvale.loc	high	stem myq3; ruling
-loc	17508	myq3_castle_sludge_pipes_1a	quests/quest_darknessofhallowvale	configs/darknessofhallowvale.loc	high	stem myq3; ruling
-loc	17509	myq3_castle_sludge_pipes_1b	quests/quest_darknessofhallowvale	configs/darknessofhallowvale.loc	high	stem myq3; ruling
-loc	17510	myq3_castle_sludge_pipes_2a	quests/quest_darknessofhallowvale	configs/darknessofhallowvale.loc	high	stem myq3; ruling
-loc	17511	myq3_castle_sludge_pipes_2b	quests/quest_darknessofhallowvale	configs/darknessofhallowvale.loc	high	stem myq3; ruling
-loc	17512	myq3_castle_wall_top	quests/quest_darknessofhallowvale	configs/darknessofhallowvale.loc	high	stem myq3; ruling
-loc	17513	myq3_castle_wall_top5	quests/quest_darknessofhallowvale	configs/darknessofhallowvale.loc	high	stem myq3; ruling
-loc	17515	myq3_castle_wall_top5_offset	quests/quest_darknessofhallowvale	configs/darknessofhallowvale.loc	high	stem myq3; ruling
-loc	17514	myq3_castle_wall_top_high	quests/quest_darknessofhallowvale	configs/darknessofhallowvale.loc	high	stem myq3; ruling
-loc	17698	myq3_climb_dummy	quests/quest_darknessofhallowvale	configs/darknessofhallowvale.loc	high	stem myq3; ruling
-loc	18058	myq3_door_shortcut_reward_inactive	quests/quest_darknessofhallowvale	configs/darknessofhallowvale.loc	high	stem myq3; ruling
-loc	17899	myq3_experiment_booth	quests/quest_darknessofhallowvale	configs/darknessofhallowvale.loc	high	stem myq3; ruling
-loc	18020	myq3_fishbone1	quests/quest_darknessofhallowvale	configs/darknessofhallowvale.loc	high	stem myq3; ruling
-loc	18021	myq3_fishbone2	quests/quest_darknessofhallowvale	configs/darknessofhallowvale.loc	high	stem myq3; ruling
-loc	18022	myq3_fishbone3	quests/quest_darknessofhallowvale	configs/darknessofhallowvale.loc	high	stem myq3; ruling
-loc	18023	myq3_fishbone4	quests/quest_darknessofhallowvale	configs/darknessofhallowvale.loc	high	stem myq3; ruling
-loc	18006	myq3_fishbone_barrel	quests/quest_darknessofhallowvale	configs/darknessofhallowvale.loc	high	stem myq3; ruling
-loc	18003	myq3_fishingshopsign	quests/quest_darknessofhallowvale	configs/darknessofhallowvale.loc	high	stem myq3; ruling
-loc	18008	myq3_fishmonger_cutting_table	quests/quest_darknessofhallowvale	configs/darknessofhallowvale.loc	high	stem myq3; ruling
-loc	18009	myq3_fishmonger_table_broken	quests/quest_darknessofhallowvale	configs/darknessofhallowvale.loc	high	stem myq3; ruling
-loc	18007	myq3_fishmonger_table_crnr	quests/quest_darknessofhallowvale	configs/darknessofhallowvale.loc	high	stem myq3; ruling
-loc	18010	myq3_fishmonger_table_melt	quests/quest_darknessofhallowvale	configs/darknessofhallowvale.loc	high	stem myq3; ruling
-loc	18011	myq3_fishshop_barrel	quests/quest_darknessofhallowvale	configs/darknessofhallowvale.loc	high	stem myq3; ruling
-loc	18012	myq3_fishshop_barrel_broken	quests/quest_darknessofhallowvale	configs/darknessofhallowvale.loc	high	stem myq3; ruling
-loc	18013	myq3_fishshop_crate_stack	quests/quest_darknessofhallowvale	configs/darknessofhallowvale.loc	high	stem myq3; ruling
-loc	17944	myq3_floor_1_low	quests/quest_darknessofhallowvale	configs/darknessofhallowvale.loc	high	stem myq3; ruling
-loc	17945	myq3_floor_2_low	quests/quest_darknessofhallowvale	configs/darknessofhallowvale.loc	high	stem myq3; ruling
-loc	17946	myq3_floor_3_low	quests/quest_darknessofhallowvale	configs/darknessofhallowvale.loc	high	stem myq3; ruling
-loc	17947	myq3_floor_falloff1a	quests/quest_darknessofhallowvale	configs/darknessofhallowvale.loc	high	stem myq3; ruling
-loc	17948	myq3_floor_falloff1a_mirror	quests/quest_darknessofhallowvale	configs/darknessofhallowvale.loc	high	stem myq3; ruling
-loc	17949	myq3_floor_falloff2a	quests/quest_darknessofhallowvale	configs/darknessofhallowvale.loc	high	stem myq3; ruling
-loc	17950	myq3_floor_falloff2a_mirror	quests/quest_darknessofhallowvale	configs/darknessofhallowvale.loc	high	stem myq3; ruling
-loc	17951	myq3_floor_falloff3a	quests/quest_darknessofhallowvale	configs/darknessofhallowvale.loc	high	stem myq3; ruling
-loc	17952	myq3_floor_falloff3a_mirror	quests/quest_darknessofhallowvale	configs/darknessofhallowvale.loc	high	stem myq3; ruling
-loc	17644	myq3_ghetto_baricade	quests/quest_darknessofhallowvale	configs/darknessofhallowvale.loc	high	stem myq3; ruling
-loc	17645	myq3_ghetto_baricade2	quests/quest_darknessofhallowvale	configs/darknessofhallowvale.loc	high	stem myq3; ruling
-npc	3923	viking_draugen_safe	quests/quest_viking	configs/quest_viking.npc	high	stem viking; lostcity quest_viking
-loc	17646	myq3_ghetto_baricade3	quests/quest_darknessofhallowvale	configs/darknessofhallowvale.loc	high	stem myq3; ruling
-loc	21505	fris_palisade_door_r	areas/area_fremennik_isles	configs/fremennik_isles.loc	high	stem fris; placed fremennik isles
-loc	18055	myq3_ghetto_baricade_wall_secretpass_inactive	quests/quest_darknessofhallowvale	configs/darknessofhallowvale.loc	high	stem myq3; ruling
-loc	17563	myq3_ghetto_dummy_lvl_below	quests/quest_darknessofhallowvale	configs/darknessofhallowvale.loc	high	stem myq3; ruling
-loc	17640	myq3_ghetto_fireplace_bottom	quests/quest_darknessofhallowvale	configs/darknessofhallowvale.loc	high	stem myq3; ruling
-loc	17641	myq3_ghetto_fireplace_middle	quests/quest_darknessofhallowvale	configs/darknessofhallowvale.loc	high	stem myq3; ruling
-loc	17642	myq3_ghetto_fireplace_top	quests/quest_darknessofhallowvale	configs/darknessofhallowvale.loc	high	stem myq3; ruling
-loc	17643	myq3_ghetto_fireplace_top_nooffset	quests/quest_darknessofhallowvale	configs/darknessofhallowvale.loc	high	stem myq3; ruling
-loc	17638	myq3_ghetto_roof_jump_01	quests/quest_darknessofhallowvale	configs/darknessofhallowvale.loc	high	stem myq3; ruling
-loc	17639	myq3_ghetto_roof_jump_02	quests/quest_darknessofhallowvale	configs/darknessofhallowvale.loc	high	stem myq3; ruling
-loc	18014	myq3_ghetto_small_table	quests/quest_darknessofhallowvale	configs/darknessofhallowvale.loc	high	stem myq3; ruling
-loc	17625	myq3_ghetto_wall_crawl	quests/quest_darknessofhallowvale	configs/darknessofhallowvale.loc	high	stem myq3; ruling
-loc	17627	myq3_ghetto_washing_line	quests/quest_darknessofhallowvale	configs/darknessofhallowvale.loc	high	stem myq3; ruling
-loc	17628	myq3_ghetto_washing_line_middle	quests/quest_darknessofhallowvale	configs/darknessofhallowvale.loc	high	stem myq3; ruling
-loc	17629	myq3_ghetto_washing_line_middle_edge	quests/quest_darknessofhallowvale	configs/darknessofhallowvale.loc	high	stem myq3; ruling
-loc	17630	myq3_ghetto_washing_line_middle_edge_mirror	quests/quest_darknessofhallowvale	configs/darknessofhallowvale.loc	high	stem myq3; ruling
-loc	18024	myq3_grass_1	quests/quest_darknessofhallowvale	configs/darknessofhallowvale.loc	high	stem myq3; ruling
-loc	18025	myq3_grass_2	quests/quest_darknessofhallowvale	configs/darknessofhallowvale.loc	high	stem myq3; ruling
-loc	18026	myq3_grass_3	quests/quest_darknessofhallowvale	configs/darknessofhallowvale.loc	high	stem myq3; ruling
-loc	18027	myq3_grass_4	quests/quest_darknessofhallowvale	configs/darknessofhallowvale.loc	high	stem myq3; ruling
-loc	17654	myq3_hideout_barrel	quests/quest_darknessofhallowvale	configs/darknessofhallowvale.loc	high	stem myq3; ruling
-loc	17670	myq3_hideout_blackboard	quests/quest_darknessofhallowvale	configs/darknessofhallowvale.loc	high	stem myq3; ruling
-loc	17668	myq3_hideout_bunk_bed_01	quests/quest_darknessofhallowvale	configs/darknessofhallowvale.loc	high	stem myq3; ruling
-loc	17669	myq3_hideout_bunk_bed_02	quests/quest_darknessofhallowvale	configs/darknessofhallowvale.loc	high	stem myq3; ruling
-loc	17663	myq3_hideout_chair	quests/quest_darknessofhallowvale	configs/darknessofhallowvale.loc	high	stem myq3; ruling
+loc	18092	myq3_agil_14_locked_door_inactive	quests/quest_darknessofhallowvale	darknessofhallowvale.loc	high	stem myq3; ruling
+loc	18135	myq3_agil_24_flooractive_multi_1	quests/quest_darknessofhallowvale	darknessofhallowvale.loc	high	stem myq3; ruling
+loc	18136	myq3_agil_24_flooractive_multi_2	quests/quest_darknessofhallowvale	darknessofhallowvale.loc	high	stem myq3; ruling
+loc	18101	myq3_agil_24_pushwall_north	quests/quest_darknessofhallowvale	darknessofhallowvale.loc	high	stem myq3; ruling
+loc	18102	myq3_agil_24_pushwall_north_anim	quests/quest_darknessofhallowvale	darknessofhallowvale.loc	high	stem myq3; ruling
+loc	18129	myq3_agil_4_flooractive_multi_1	quests/quest_darknessofhallowvale	darknessofhallowvale.loc	high	stem myq3; ruling
+loc	18130	myq3_agil_4_flooractive_multi_2	quests/quest_darknessofhallowvale	darknessofhallowvale.loc	high	stem myq3; ruling
+loc	18074	myq3_agil_4_pushwall_north	quests/quest_darknessofhallowvale	darknessofhallowvale.loc	high	stem myq3; ruling
+loc	18075	myq3_agil_4_pushwall_north_anim	quests/quest_darknessofhallowvale	darknessofhallowvale.loc	high	stem myq3; ruling
+loc	18132	myq3_agil_6_flooractive_multi_1	quests/quest_darknessofhallowvale	darknessofhallowvale.loc	high	stem myq3; ruling
+loc	18133	myq3_agil_6_flooractive_multi_2	quests/quest_darknessofhallowvale	darknessofhallowvale.loc	high	stem myq3; ruling
+loc	18079	myq3_agil_6_pushwall_west	quests/quest_darknessofhallowvale	darknessofhallowvale.loc	high	stem myq3; ruling
+loc	18080	myq3_agil_6_pushwall_west_anim	quests/quest_darknessofhallowvale	darknessofhallowvale.loc	high	stem myq3; ruling
+loc	17631	myq3_agil_pushwall	quests/quest_darknessofhallowvale	darknessofhallowvale.loc	high	stem myq3; ruling
+loc	17632	myq3_agil_pushwall_animated	quests/quest_darknessofhallowvale	darknessofhallowvale.loc	high	stem myq3; ruling
+loc	17633	myq3_agil_pushwall_floor1	quests/quest_darknessofhallowvale	darknessofhallowvale.loc	high	stem myq3; ruling
+loc	17634	myq3_agil_pushwall_floor2	quests/quest_darknessofhallowvale	darknessofhallowvale.loc	high	stem myq3; ruling
+loc	18059	myq3_agil_table	quests/quest_darknessofhallowvale	darknessofhallowvale.loc	high	stem myq3; ruling
+loc	18062	myq3_agil_table_02	quests/quest_darknessofhallowvale	darknessofhallowvale.loc	high	stem myq3; ruling
+loc	18060	myq3_agil_trapdoor_table	quests/quest_darknessofhallowvale	darknessofhallowvale.loc	high	stem myq3; ruling
+loc	18063	myq3_agil_trapdoor_table_02	quests/quest_darknessofhallowvale	darknessofhallowvale.loc	high	stem myq3; ruling
+loc	18061	myq3_agil_trapdoor_tunnel	quests/quest_darknessofhallowvale	darknessofhallowvale.loc	high	stem myq3; ruling
+loc	18064	myq3_agil_trapdoor_tunnel_02	quests/quest_darknessofhallowvale	darknessofhallowvale.loc	high	stem myq3; ruling
+loc	18066	myq3_agil_wall_laddertop_full	quests/quest_darknessofhallowvale	darknessofhallowvale.loc	high	stem myq3; ruling
+loc	18067	myq3_agil_wall_laddertop_empty	quests/quest_darknessofhallowvale	darknessofhallowvale.loc	high	stem myq3; ruling
+loc	18016	myq3_bar_counter	quests/quest_darknessofhallowvale	darknessofhallowvale.loc	high	stem myq3; ruling
+loc	18017	myq3_bar_end	quests/quest_darknessofhallowvale	darknessofhallowvale.loc	high	stem myq3; ruling
+loc	18018	myq3_bar_end_broken1	quests/quest_darknessofhallowvale	darknessofhallowvale.loc	high	stem myq3; ruling
+loc	18019	myq3_bar_gate	quests/quest_darknessofhallowvale	darknessofhallowvale.loc	high	stem myq3; ruling
+loc	18015	myq3_barrel_stacked	quests/quest_darknessofhallowvale	darknessofhallowvale.loc	high	stem myq3; ruling
+loc	17518	myq3_castle_balcony	quests/quest_darknessofhallowvale	darknessofhallowvale.loc	high	stem myq3; ruling
+loc	17517	myq3_castle_fence_middle	quests/quest_darknessofhallowvale	darknessofhallowvale.loc	high	stem myq3; ruling
+loc	17508	myq3_castle_sludge_pipes_1a	quests/quest_darknessofhallowvale	darknessofhallowvale.loc	high	stem myq3; ruling
+loc	17509	myq3_castle_sludge_pipes_1b	quests/quest_darknessofhallowvale	darknessofhallowvale.loc	high	stem myq3; ruling
+loc	17510	myq3_castle_sludge_pipes_2a	quests/quest_darknessofhallowvale	darknessofhallowvale.loc	high	stem myq3; ruling
+loc	17511	myq3_castle_sludge_pipes_2b	quests/quest_darknessofhallowvale	darknessofhallowvale.loc	high	stem myq3; ruling
+loc	17512	myq3_castle_wall_top	quests/quest_darknessofhallowvale	darknessofhallowvale.loc	high	stem myq3; ruling
+loc	17513	myq3_castle_wall_top5	quests/quest_darknessofhallowvale	darknessofhallowvale.loc	high	stem myq3; ruling
+loc	17515	myq3_castle_wall_top5_offset	quests/quest_darknessofhallowvale	darknessofhallowvale.loc	high	stem myq3; ruling
+loc	17514	myq3_castle_wall_top_high	quests/quest_darknessofhallowvale	darknessofhallowvale.loc	high	stem myq3; ruling
+loc	17698	myq3_climb_dummy	quests/quest_darknessofhallowvale	darknessofhallowvale.loc	high	stem myq3; ruling
+loc	18058	myq3_door_shortcut_reward_inactive	quests/quest_darknessofhallowvale	darknessofhallowvale.loc	high	stem myq3; ruling
+loc	17899	myq3_experiment_booth	quests/quest_darknessofhallowvale	darknessofhallowvale.loc	high	stem myq3; ruling
+loc	18020	myq3_fishbone1	quests/quest_darknessofhallowvale	darknessofhallowvale.loc	high	stem myq3; ruling
+loc	18021	myq3_fishbone2	quests/quest_darknessofhallowvale	darknessofhallowvale.loc	high	stem myq3; ruling
+loc	18022	myq3_fishbone3	quests/quest_darknessofhallowvale	darknessofhallowvale.loc	high	stem myq3; ruling
+loc	18023	myq3_fishbone4	quests/quest_darknessofhallowvale	darknessofhallowvale.loc	high	stem myq3; ruling
+loc	18006	myq3_fishbone_barrel	quests/quest_darknessofhallowvale	darknessofhallowvale.loc	high	stem myq3; ruling
+loc	18003	myq3_fishingshopsign	quests/quest_darknessofhallowvale	darknessofhallowvale.loc	high	stem myq3; ruling
+loc	18008	myq3_fishmonger_cutting_table	quests/quest_darknessofhallowvale	darknessofhallowvale.loc	high	stem myq3; ruling
+loc	18009	myq3_fishmonger_table_broken	quests/quest_darknessofhallowvale	darknessofhallowvale.loc	high	stem myq3; ruling
+loc	18007	myq3_fishmonger_table_crnr	quests/quest_darknessofhallowvale	darknessofhallowvale.loc	high	stem myq3; ruling
+loc	18010	myq3_fishmonger_table_melt	quests/quest_darknessofhallowvale	darknessofhallowvale.loc	high	stem myq3; ruling
+loc	18011	myq3_fishshop_barrel	quests/quest_darknessofhallowvale	darknessofhallowvale.loc	high	stem myq3; ruling
+loc	18012	myq3_fishshop_barrel_broken	quests/quest_darknessofhallowvale	darknessofhallowvale.loc	high	stem myq3; ruling
+loc	18013	myq3_fishshop_crate_stack	quests/quest_darknessofhallowvale	darknessofhallowvale.loc	high	stem myq3; ruling
+loc	17944	myq3_floor_1_low	quests/quest_darknessofhallowvale	darknessofhallowvale.loc	high	stem myq3; ruling
+loc	17945	myq3_floor_2_low	quests/quest_darknessofhallowvale	darknessofhallowvale.loc	high	stem myq3; ruling
+loc	17946	myq3_floor_3_low	quests/quest_darknessofhallowvale	darknessofhallowvale.loc	high	stem myq3; ruling
+loc	17947	myq3_floor_falloff1a	quests/quest_darknessofhallowvale	darknessofhallowvale.loc	high	stem myq3; ruling
+loc	17948	myq3_floor_falloff1a_mirror	quests/quest_darknessofhallowvale	darknessofhallowvale.loc	high	stem myq3; ruling
+loc	17949	myq3_floor_falloff2a	quests/quest_darknessofhallowvale	darknessofhallowvale.loc	high	stem myq3; ruling
+loc	17950	myq3_floor_falloff2a_mirror	quests/quest_darknessofhallowvale	darknessofhallowvale.loc	high	stem myq3; ruling
+loc	17951	myq3_floor_falloff3a	quests/quest_darknessofhallowvale	darknessofhallowvale.loc	high	stem myq3; ruling
+loc	17952	myq3_floor_falloff3a_mirror	quests/quest_darknessofhallowvale	darknessofhallowvale.loc	high	stem myq3; ruling
+loc	17644	myq3_ghetto_baricade	quests/quest_darknessofhallowvale	darknessofhallowvale.loc	high	stem myq3; ruling
+loc	17645	myq3_ghetto_baricade2	quests/quest_darknessofhallowvale	darknessofhallowvale.loc	high	stem myq3; ruling
+npc	3923	viking_draugen_safe	quests/quest_viking	quest_viking.npc	high	stem viking; lostcity quest_viking
+loc	17646	myq3_ghetto_baricade3	quests/quest_darknessofhallowvale	darknessofhallowvale.loc	high	stem myq3; ruling
+loc	21505	fris_palisade_door_r	areas/area_fremennik_isles	fremennik_isles.loc	high	stem fris; placed fremennik isles
+loc	18055	myq3_ghetto_baricade_wall_secretpass_inactive	quests/quest_darknessofhallowvale	darknessofhallowvale.loc	high	stem myq3; ruling
+loc	17563	myq3_ghetto_dummy_lvl_below	quests/quest_darknessofhallowvale	darknessofhallowvale.loc	high	stem myq3; ruling
+loc	17640	myq3_ghetto_fireplace_bottom	quests/quest_darknessofhallowvale	darknessofhallowvale.loc	high	stem myq3; ruling
+loc	17641	myq3_ghetto_fireplace_middle	quests/quest_darknessofhallowvale	darknessofhallowvale.loc	high	stem myq3; ruling
+loc	17642	myq3_ghetto_fireplace_top	quests/quest_darknessofhallowvale	darknessofhallowvale.loc	high	stem myq3; ruling
+loc	17643	myq3_ghetto_fireplace_top_nooffset	quests/quest_darknessofhallowvale	darknessofhallowvale.loc	high	stem myq3; ruling
+loc	17638	myq3_ghetto_roof_jump_01	quests/quest_darknessofhallowvale	darknessofhallowvale.loc	high	stem myq3; ruling
+loc	17639	myq3_ghetto_roof_jump_02	quests/quest_darknessofhallowvale	darknessofhallowvale.loc	high	stem myq3; ruling
+loc	18014	myq3_ghetto_small_table	quests/quest_darknessofhallowvale	darknessofhallowvale.loc	high	stem myq3; ruling
+loc	17625	myq3_ghetto_wall_crawl	quests/quest_darknessofhallowvale	darknessofhallowvale.loc	high	stem myq3; ruling
+loc	17627	myq3_ghetto_washing_line	quests/quest_darknessofhallowvale	darknessofhallowvale.loc	high	stem myq3; ruling
+loc	17628	myq3_ghetto_washing_line_middle	quests/quest_darknessofhallowvale	darknessofhallowvale.loc	high	stem myq3; ruling
+loc	17629	myq3_ghetto_washing_line_middle_edge	quests/quest_darknessofhallowvale	darknessofhallowvale.loc	high	stem myq3; ruling
+loc	17630	myq3_ghetto_washing_line_middle_edge_mirror	quests/quest_darknessofhallowvale	darknessofhallowvale.loc	high	stem myq3; ruling
+loc	18024	myq3_grass_1	quests/quest_darknessofhallowvale	darknessofhallowvale.loc	high	stem myq3; ruling
+loc	18025	myq3_grass_2	quests/quest_darknessofhallowvale	darknessofhallowvale.loc	high	stem myq3; ruling
+loc	18026	myq3_grass_3	quests/quest_darknessofhallowvale	darknessofhallowvale.loc	high	stem myq3; ruling
+loc	18027	myq3_grass_4	quests/quest_darknessofhallowvale	darknessofhallowvale.loc	high	stem myq3; ruling
+loc	17654	myq3_hideout_barrel	quests/quest_darknessofhallowvale	darknessofhallowvale.loc	high	stem myq3; ruling
+loc	17670	myq3_hideout_blackboard	quests/quest_darknessofhallowvale	darknessofhallowvale.loc	high	stem myq3; ruling
+loc	17668	myq3_hideout_bunk_bed_01	quests/quest_darknessofhallowvale	darknessofhallowvale.loc	high	stem myq3; ruling
+loc	17669	myq3_hideout_bunk_bed_02	quests/quest_darknessofhallowvale	darknessofhallowvale.loc	high	stem myq3; ruling
+loc	17663	myq3_hideout_chair	quests/quest_darknessofhallowvale	darknessofhallowvale.loc	high	stem myq3; ruling

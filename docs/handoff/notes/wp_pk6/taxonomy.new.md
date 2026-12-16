@@ -1,4 +1,4 @@
-# Home folders of osrs243 (server/scripts/osrs243/<folder>/configs/)
+# Home folders of osrs243 (scripts/<folder>/osrs243/)
 
 Each record lives whole (client and server keys in one block) in ONE file under its home
 folder's configs/. A home is where a person would look for the thing: the area it stands in,
@@ -322,7 +322,7 @@ Merged: bosses/boss_skotizo -> minigames/minigame_skotizo; minigames/minigame_ba
 | floors | floors | overlay 497, underlay 235 | configs/overlay.overlay (497); configs/underlay.underlay (235) |
 | forestry | forestry | obj 125, dbrow 82, npc 64, varbit 56, seq 54, varp 27, loc 26, spotanim 26, dbtable 4, param 4, enum 2, inv 2, healthbar 1 | configs/forestry.obj (125); configs/forestry.varbit (56); configs/forestry.seq (54); configs/forestry_shop.dbrow (47) |
 | general | general | loc 3772, enum 3752, param 2039, seq 2014, varp 1974, obj 1622, dbrow 1423, struct 1031, varbit 772, overlay 162, spotanim 88, mapelement 86, healthbar 67, varc 49, dbtable 34, hitsplat 32, underlay 29, npc 26, inv 10, idk 2 | configs/empty.enum (3365); configs/unused.varp (1745); configs/empty.param (1612); configs/empty.struct (731) |
-| general/scripts/enchanted_jewellry | enchanted jewellry | obj 12 | configs/necklace_of_passage.obj (12) |
+| general/osrs243/enchanted_jewellry | enchanted jewellry | obj 12 | configs/necklace_of_passage.obj (12) |
 | general_use | general use | loc 506, obj 165, npc 14, seq 11, varbit 10, varp 5, struct 4, dbrow 3, enum 3 | configs/general_use.loc (397); configs/packs.obj (93); configs/tables.loc (37); configs/holiday.obj (34) |
 | holidayevents/xmas2004 | xmas2004 | obj 3 | configs/xmas_yoyo.obj (3) |
 | interface_account | account | varc 15, enum 5, varbit 4, struct 3, varp 2 | configs/account.varc (15); configs/account.varbit (4); configs/account.enum (3); configs/account.struct (3) |
@@ -810,7 +810,7 @@ Merged: bosses/boss_skotizo -> minigames/minigame_skotizo; minigames/minigame_ba
 | shop/zanaris | zanaris | inv 3 | configs/irksol_shop.inv (1); configs/jukat_shop.inv (1); configs/zanaris_general_store.inv (1) |
 | skill_agility | agility | loc 554, dbrow 400, obj 209, seq 105, enum 57, varbit 49, varp 29, npc 28, param 14, varc 8, mapelement 6, struct 6, dbtable 2, spotanim 2 | configs/agility.loc (256); configs/maplink_agility.loc (222); configs/skill_features.dbrow (214); configs/graceful.obj (164) |
 | skill_combat | combat | obj 5053, dbrow 755, seq 682, spotanim 623, param 111, enum 70, varp 56, varbit 48, struct 45, npc 26, hitsplat 13, dbtable 10, varc 6, loc 1 | configs/bas/attack_sounds.obj (2480); configs/combat.seq (656); configs/bas/attack_anims_modern.obj (553); configs/equipment.obj (495) |
-| skill_combat/scripts/player/gear | gear | dbrow 2 | configs/charges.dbrow (2) |
+| skill_combat/osrs243/player/gear | gear | dbrow 2 | configs/charges.dbrow (2) |
 | skill_construction | construction | loc 2586, dbrow 2222, obj 1489, npc 658, varbit 599, enum 372, seq 291, varp 101, struct 46, varc 44, inv 30, param 21, spotanim 20, dbtable 9, mapelement 4 | configs/construction.loc (2202); configs/construction.obj (1489); configs/poh_runtime_generated.dbrow (1463); configs/construction.varbit (599) |
 | skill_cooking | cooking | obj 1280, dbrow 259, struct 186, loc 66, param 26, spotanim 15, seq 12, varp 8, npc 4, varbit 4, enum 3, dbtable 2 | configs/cooking.obj (403); configs/gnome_cooking/gnome_products.obj (320); configs/skill_features.dbrow (209); configs/cooking.struct (84) |
 | skill_crafting | crafting | obj 794, dbrow 290, seq 38, loc 32, enum 10, inv 10, spotanim 9, dbtable 7, struct 5, npc 3, varbit 3, mapelement 2, varc 1, varp 1 | configs/crafting.obj (416); configs/skill_features.dbrow (214); configs/leather/leather_gear.obj (57); configs/snelm/snelm.obj (54) |

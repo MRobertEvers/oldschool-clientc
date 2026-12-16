@@ -40,218 +40,218 @@ loc	42376	rocks_searock_bare03	stay	-	medium	no area known
 loc	42371	rocks_searock_seaweed01	stay	-	medium	no area known
 loc	42373	rocks_searock_seaweed02	stay	-	medium	no area known
 loc	42375	rocks_searock_seaweed03	stay	-	medium	no area known
-loc	60929	rocks_voros01_chunk01	areas/area_vampyrium	configs/vampyrium.loc	medium	placed vampyrium
-loc	60933	rocks_voros01_default01	areas/area_vampyrium	configs/vampyrium.loc	medium	placed vampyrium
-loc	60935	rocks_voros01_large01	areas/area_vampyrium	configs/vampyrium.loc	medium	placed vampyrium
-loc	60937	rocks_voros01_large01_3x3	areas/area_vampyrium	configs/vampyrium.loc	medium	placed vampyrium
-loc	60930	rocks_voros02_chunk01	areas/area_vampyrium	configs/vampyrium.loc	medium	placed vampyrium
-obj	4086	trollromance_rare_flower	quests/quest_troll_love	configs/troll_love.obj	high	single script folder troll love
-loc	60934	rocks_voros02_default01	areas/area_vampyrium	configs/vampyrium.loc	medium	placed vampyrium
-loc	60936	rocks_voros02_large01	areas/area_vampyrium	configs/vampyrium.loc	medium	placed vampyrium
-loc	60938	rocks_voros02_large01_3x3	areas/area_vampyrium	configs/vampyrium.loc	medium	placed vampyrium
-loc	60931	rocks_voros03_chunk01	areas/area_vampyrium	configs/vampyrium.loc	medium	placed vampyrium
-loc	60932	rocks_voros04_chunk01	areas/area_vampyrium	configs/vampyrium.loc	medium	placed vampyrium
-loc	11194	rockslide5	general	configs/rockslide.loc	medium	rock scenery in several areas
-loc	11195	rockslide6	general	configs/rockslide.loc	medium	rock scenery in several areas
-loc	26640	rockslide1_desert	areas/area_desert	configs/desert.loc	high	stem desert; placed desert
-loc	26641	rockslide2_desert	areas/area_desert	configs/desert.loc	high	stem desert; placed desert
-loc	12586	rockslide5_upass	quests/quest_upass	configs/upass.loc	medium	upass stem; underground pass squares
-loc	12587	rockslide6_upass	quests/quest_upass	configs/upass.loc	medium	upass stem; underground pass squares
-loc	57642	rockslide_grey_small	general	configs/rockslide.loc	medium	rock scenery in several areas
-loc	57643	rockslide_grey_small1	general	configs/rockslide.loc	medium	rock scenery in several areas
-loc	57644	rockslide_grey_small2	general	configs/rockslide.loc	medium	rock scenery in several areas
-loc	57645	rockslide_grey_small3	general	configs/rockslide.loc	medium	rock scenery in several areas
-loc	11436	rockslide_lightgrey5	general	configs/rockslide.loc	medium	rock scenery in several areas
-loc	11437	rockslide_lightgrey6	general	configs/rockslide.loc	medium	rock scenery in several areas
-loc	10782	rockslide_small	general	configs/rockslide.loc	medium	rock scenery in several areas
-loc	10783	rockslide_small1	general	configs/rockslide.loc	medium	rock scenery in several areas
-loc	10784	rockslide_small2	general	configs/rockslide.loc	medium	rock scenery in several areas
-loc	10785	rockslide_small3	general	configs/rockslide.loc	medium	rock scenery in several areas
-loc	48579	rockslide_strangler_ash01_small01	areas/area_stranglewood	configs/stranglewood.loc	high	stem strangler; placed stranglewood
-loc	48580	rockslide_strangler_ash01_small02	areas/area_stranglewood	configs/stranglewood.loc	high	stem strangler; placed stranglewood
-loc	48581	rockslide_strangler_ash01_small03	areas/area_stranglewood	configs/stranglewood.loc	high	stem strangler; placed stranglewood
-loc	48582	rockslide_strangler_ash01_small04	areas/area_stranglewood	configs/stranglewood.loc	high	stem strangler; placed stranglewood
-loc	48575	rockslide_strangler_small01	areas/area_stranglewood	configs/stranglewood.loc	high	stem strangler; placed stranglewood
-loc	48576	rockslide_strangler_small02	areas/area_stranglewood	configs/stranglewood.loc	high	stem strangler; placed stranglewood
-loc	48577	rockslide_strangler_small03	areas/area_stranglewood	configs/stranglewood.loc	high	stem strangler; placed stranglewood
-loc	48578	rockslide_strangler_small04	areas/area_stranglewood	configs/stranglewood.loc	high	stem strangler; placed stranglewood
-loc	7200	roguesden_cavewall_top	minigames/minigame_roguesden	configs/roguesden.loc	high	stem roguesden_
-loc	7206	roguesden_corpse	minigames/minigame_roguesden	configs/roguesden.loc	high	stem roguesden_
-loc	7207	roguesden_corpse2	minigames/minigame_roguesden	configs/roguesden.loc	high	stem roguesden_
-loc	7208	roguesden_corpse3	minigames/minigame_roguesden	configs/roguesden.loc	high	stem roguesden_
-loc	7209	roguesden_dugupsoil1	minigames/minigame_roguesden	configs/roguesden.loc	high	stem roguesden_
-loc	7210	roguesden_dugupsoil2	minigames/minigame_roguesden	configs/roguesden.loc	high	stem roguesden_
-loc	7211	roguesden_dugupsoil3	minigames/minigame_roguesden	configs/roguesden.loc	high	stem roguesden_
-loc	7217	roguesden_fadeoff1	minigames/minigame_roguesden	configs/roguesden.loc	high	stem roguesden_
-loc	7218	roguesden_fadeoff1l	minigames/minigame_roguesden	configs/roguesden.loc	high	stem roguesden_
-loc	7223	roguesden_gallery_door_inactive	minigames/minigame_roguesden	configs/roguesden.loc	high	stem roguesden_
-loc	7251	roguesden_obstacle_contortion_bars	minigames/minigame_roguesden	configs/roguesden.loc	high	stem roguesden_
-loc	7247	roguesden_obstacle_door_inactive	minigames/minigame_roguesden	configs/roguesden.loc	high	stem roguesden_
-loc	7231	roguesden_obstacle_magic_door	minigames/minigame_roguesden	configs/roguesden.loc	high	stem roguesden_
-loc	7253	roguesden_obstacle_moving_spinning_blades	minigames/minigame_roguesden	configs/roguesden.loc	high	stem roguesden_
-loc	7242	roguesden_obstacle_wooden_wall1	minigames/minigame_roguesden	configs/roguesden.loc	high	stem roguesden_
-loc	7243	roguesden_obstacle_wooden_wall2	minigames/minigame_roguesden	configs/roguesden.loc	high	stem roguesden_
-loc	7244	roguesden_obstacle_wooden_wall3	minigames/minigame_roguesden	configs/roguesden.loc	high	stem roguesden_
-loc	7219	roguesden_passage_across	minigames/minigame_roguesden	configs/roguesden.loc	high	stem roguesden_
-loc	7220	roguesden_passage_up	minigames/minigame_roguesden	configs/roguesden.loc	high	stem roguesden_
-loc	7233	roguesden_puzzle_door_gears	minigames/minigame_roguesden	configs/roguesden.loc	high	stem roguesden_
-loc	7232	roguesden_puzzle_door_rotation	minigames/minigame_roguesden	configs/roguesden.loc	high	stem roguesden_
-loc	7199	roguesden_railing	minigames/minigame_roguesden	configs/roguesden.loc	high	stem roguesden_
-loc	7226	roguesden_scytheblade_wall_piece	minigames/minigame_roguesden	configs/roguesden.loc	high	stem roguesden_
-loc	7212	roguesden_skew_steps	minigames/minigame_roguesden	configs/roguesden.loc	high	stem roguesden_
-loc	7213	roguesden_skew_steps_corner	minigames/minigame_roguesden	configs/roguesden.loc	high	stem roguesden_
-loc	7204	roguesden_skull_fade_off4	minigames/minigame_roguesden	configs/roguesden.loc	high	stem roguesden_
-loc	7205	roguesden_skull_fade_off	minigames/minigame_roguesden	configs/roguesden.loc	high	stem roguesden_
-loc	7203	roguesden_skull_pile	minigames/minigame_roguesden	configs/roguesden.loc	high	stem roguesden_
-loc	7230	roguesden_trap_floor_explosion	minigames/minigame_roguesden	configs/roguesden.loc	high	stem roguesden_
-loc	7241	roguesden_trap_floor_pendulum	minigames/minigame_roguesden	configs/roguesden.loc	high	stem roguesden_
-loc	7250	roguesden_trap_floor_pitfall	minigames/minigame_roguesden	configs/roguesden.loc	high	stem roguesden_
-loc	7227	roguesden_trap_floor_spikes	minigames/minigame_roguesden	configs/roguesden.loc	high	stem roguesden_
-loc	7245	roguesden_trap_floor_springtile	minigames/minigame_roguesden	configs/roguesden.loc	high	stem roguesden_
-loc	7249	roguesden_trap_wall_crusher	minigames/minigame_roguesden	configs/roguesden.loc	high	stem roguesden_
-loc	7229	roguesden_trap_wall_poison_gas	minigames/minigame_roguesden	configs/roguesden.loc	high	stem roguesden_
-loc	7248	roguesden_trap_wall_saw	minigames/minigame_roguesden	configs/roguesden.loc	high	stem roguesden_
-obj	171	2doserangerspotion	skill_herblore	configs/potions.obj	high	lostcity herblore potions
-loc	4089	templewallcorner_10	minigames/game_mortton	configs/mortton.loc	high	mortton scripts and owner
-loc	7225	roguesden_trap_wall_scytheblade	minigames/minigame_roguesden	configs/roguesden.loc	high	stem roguesden_
-loc	7228	roguesden_trap_wall_spikes	minigames/minigame_roguesden	configs/roguesden.loc	high	stem roguesden_
-loc	7214	roguesden_wall	minigames/minigame_roguesden	configs/roguesden.loc	high	stem roguesden_
-loc	7216	roguesden_wall_inner	minigames/minigame_roguesden	configs/roguesden.loc	high	stem roguesden_
-loc	7235	roguesden_wall_safe	minigames/minigame_roguesden	configs/roguesden.loc	high	stem roguesden_
-loc	7237	roguesden_walldecor_mazesafe	minigames/minigame_roguesden	configs/roguesden.loc	high	stem roguesden_
-loc	7236	roguesden_walldecor_safe	minigames/minigame_roguesden	configs/roguesden.loc	high	stem roguesden_
-loc	9064	roguetrader_ali_m_crate	areas/area_alkharid	configs/alkharid.loc	medium	Ali M market placed alkharid
-loc	9066	roguetrader_ali_m_crate2	areas/area_alkharid	configs/alkharid.loc	medium	Ali M market placed alkharid
-loc	9068	roguetrader_ali_m_crate3	areas/area_alkharid	configs/alkharid.loc	medium	Ali M market placed alkharid
-loc	9070	roguetrader_ali_m_crate4	areas/area_alkharid	configs/alkharid.loc	medium	Ali M market placed alkharid
-loc	9071	roguetrader_ali_m_crate5	areas/area_alkharid	configs/alkharid.loc	medium	Ali M market placed alkharid
-loc	9060	roguetrader_ali_m_stall_bjacks	areas/area_alkharid	configs/alkharid.loc	medium	Ali M market placed alkharid
-loc	9059	roguetrader_ali_m_stall_casket	areas/area_alkharid	configs/alkharid.loc	medium	Ali M market placed alkharid
-loc	9062	roguetrader_ali_m_stall_casketbig	areas/area_alkharid	configs/alkharid.loc	medium	Ali M market placed alkharid
-loc	9063	roguetrader_ali_m_stall_clothes	areas/area_alkharid	configs/alkharid.loc	medium	Ali M market placed alkharid
-loc	9061	roguetrader_ali_m_stall_fez	areas/area_alkharid	configs/alkharid.loc	medium	Ali M market placed alkharid
-loc	9058	roguetrader_ali_m_stall_nowt	areas/area_alkharid	configs/alkharid.loc	medium	Ali M market placed alkharid
-loc	9057	roguetrader_alim_multi_stall	areas/area_alkharid	configs/alkharid.loc	medium	Ali M market placed alkharid
-loc	9067	roguetrader_alim_multicrate_bjacks	areas/area_alkharid	configs/alkharid.loc	medium	Ali M market placed alkharid
-loc	9069	roguetrader_alim_multicrate_clothes	areas/area_alkharid	configs/alkharid.loc	medium	Ali M market placed alkharid
-loc	9065	roguetrader_alim_multicrate_runes	areas/area_alkharid	configs/alkharid.loc	medium	Ali M market placed alkharid
-loc	9074	roguetrader_casket_big	areas/area_alkharid	configs/alkharid.loc	medium	Ali M market placed alkharid
-loc	9075	roguetrader_casket_big_open	areas/area_alkharid	configs/alkharid.loc	medium	Ali M market placed alkharid
-loc	9072	roguetrader_casket_small	areas/area_alkharid	configs/alkharid.loc	medium	Ali M market placed alkharid
-loc	9073	roguetrader_casket_small_open	areas/area_alkharid	configs/alkharid.loc	medium	Ali M market placed alkharid
-loc	12134	romeo_juliet_coffin_flat	quests/quest_romeojuliet	configs/romeojuliet.loc	high	stem romeo_juliet
-loc	12135	romeo_juliet_coffin_upright	quests/quest_romeojuliet	configs/romeojuliet.loc	high	stem romeo_juliet
-loc	12133	romeo_juliet_crypt_tomb_no_headstone	quests/quest_romeojuliet	configs/romeojuliet.loc	high	stem romeo_juliet
-loc	12136	romeo_juliet_lecturn_varrock	quests/quest_romeojuliet	configs/romeojuliet.loc	high	stem romeo_juliet
-loc	12131	romeo_juliet_stairs_up	quests/quest_romeojuliet	configs/romeojuliet.loc	high	stem romeo_juliet
-loc	1928	roof_chimney_greyslate	general	configs/roof.loc	medium	roof pieces in many areas
-loc	1927	roof_chimney_redslate	general	configs/roof.loc	medium	roof pieces in many areas
-loc	1929	roof_chimney_thatched	general	configs/roof.loc	medium	roof pieces in many areas
-loc	5643	roof_doublelength	general	configs/roof.loc	medium	roof pieces in many areas
-loc	1925	roof_greyslate	general	configs/roof.loc	medium	roof pieces in many areas
-loc	1924	roof_redslate	general	configs/roof.loc	medium	roof pieces in many areas
-loc	1926	roof_thatched	general	configs/roof.loc	medium	roof pieces in many areas
-loc	5635	roof_timberwall_2	general	configs/roof.loc	medium	roof pieces in many areas
-loc	5640	roof_tip	general	configs/roof.loc	medium	roof pieces in many areas
-loc	1608	roof_veryspecial_thatched	general	configs/roof.loc	medium	roof pieces in many areas
-loc	1933	roof_wooden	general	configs/roof.loc	medium	roof pieces in many areas
-loc	54133	roof_wooden_lvl2fix	general	configs/roof.loc	medium	roof pieces in many areas
-loc	54134	roof_wooden_small_filler	general	configs/roof.loc	medium	roof pieces in many areas
-loc	5651	roofedge_al	general	configs/roof.loc	medium	roof pieces in many areas
-loc	5675	roofedge_al_greyslate	general	configs/roof.loc	medium	roof pieces in many areas
-loc	5653	roofedge_all	general	configs/roof.loc	medium	roof pieces in many areas
-loc	5677	roofedge_all_greyslate	general	configs/roof.loc	medium	roof pieces in many areas
-loc	5645	roofedge_doublelength_l	general	configs/roof.loc	medium	roof pieces in many areas
-loc	5649	roofedge_doublelength_ll	general	configs/roof.loc	medium	roof pieces in many areas
-loc	5646	roofedge_doublelength_r	general	configs/roof.loc	medium	roof pieces in many areas
-loc	5650	roofedge_doublelength_rr	general	configs/roof.loc	medium	roof pieces in many areas
-loc	5647	roofedge_endl	general	configs/roof.loc	medium	roof pieces in many areas
-loc	5671	roofedge_endl_greyslate	general	configs/roof.loc	medium	roof pieces in many areas
-loc	5648	roofedge_endr	general	configs/roof.loc	medium	roof pieces in many areas
-loc	5672	roofedge_endr_greyslate	general	configs/roof.loc	medium	roof pieces in many areas
-loc	1791	roofedge_greyslate	general	configs/roof.loc	medium	roof pieces in many areas
-loc	1790	roofedge_redslate	general	configs/roof.loc	medium	roof pieces in many areas
-loc	5662	roofedge_rough	general	configs/roof.loc	medium	roof pieces in many areas
-loc	5663	roofedge_rough2	general	configs/roof.loc	medium	roof pieces in many areas
-varp	6053	varp_hc_stockmarket_rank39	player	configs/hc_stockmarket.varp	medium	name family player
-loc	5687	roofedge_rough2_greyslate	general	configs/roof.loc	medium	roof pieces in many areas
-loc	5686	roofedge_rough_greyslate	general	configs/roof.loc	medium	roof pieces in many areas
-loc	1792	roofedge_thatched	general	configs/roof.loc	medium	roof pieces in many areas
-loc	5644	roofedge_tip	general	configs/roof.loc	medium	roof pieces in many areas
-loc	1793	roofedge_wooden	general	configs/roof.loc	medium	roof pieces in many areas
-obj	12291	mithril_kiteshield_trim	trail	configs/trail.obj	medium	trail reward dbrow
-loc	1794	roofedgeoutsidewalll_thatched	general	configs/roof.loc	medium	roof pieces in many areas
-loc	1795	roofedgeoutsidewallr_thatched	general	configs/roof.loc	medium	roof pieces in many areas
-loc	54833	roofkit_aldarin01_glass01	areas/area_varlamore	configs/varlamore.loc	medium	aldarin stem; placed varlamore
-loc	54834	roofkit_aldarin01_glass02	areas/area_varlamore	configs/varlamore.loc	medium	aldarin stem; placed varlamore
-loc	54835	roofkit_aldarin01_glass03	areas/area_varlamore	configs/varlamore.loc	medium	aldarin stem; placed varlamore
-loc	54836	roofkit_aldarin01_glass04	areas/area_varlamore	configs/varlamore.loc	medium	aldarin stem; placed varlamore
-loc	57282	roofkit_aldarin01_glass05	areas/area_varlamore	configs/varlamore.loc	medium	aldarin stem; placed varlamore
-loc	54844	roofkit_aldarin_facade01_5x1	areas/area_varlamore	configs/varlamore.loc	medium	aldarin stem; placed varlamore
-loc	54845	roofkit_aldarin_facade01_5x1_m	areas/area_varlamore	configs/varlamore.loc	medium	aldarin stem; placed varlamore
-loc	52495	roofkit_civitas01_facade01_7x1a	areas/area_varlamore	configs/varlamore.loc	high	civitas stem; placed varlamore
-loc	52496	roofkit_civitas01_facade01_7x1a_mirror	areas/area_varlamore	configs/varlamore.loc	high	civitas stem; placed varlamore
-loc	52497	roofkit_civitas01_facade01_7x1b	areas/area_varlamore	configs/varlamore.loc	high	civitas stem; placed varlamore
-loc	52364	roofkit_civitas_2x2	areas/area_varlamore	configs/varlamore.loc	high	civitas stem; placed varlamore
-loc	52368	roofkit_civitas_2x1	areas/area_varlamore	configs/varlamore.loc	high	civitas stem; placed varlamore
-loc	52369	roofkit_civitas_2x1_02	areas/area_varlamore	configs/varlamore.loc	high	civitas stem; placed varlamore
-loc	52365	roofkit_civitas_2x2b	areas/area_varlamore	configs/varlamore.loc	high	civitas stem; placed varlamore
-loc	52367	roofkit_civitas_2x2c	areas/area_varlamore	configs/varlamore.loc	high	civitas stem; placed varlamore
-loc	52370	roofkit_civitas_3x1	areas/area_varlamore	configs/varlamore.loc	high	civitas stem; placed varlamore
-loc	52371	roofkit_civitas_facade01_5x1	areas/area_varlamore	configs/varlamore.loc	high	civitas stem; placed varlamore
-loc	52372	roofkit_civitas_facade01_5x1_m	areas/area_varlamore	configs/varlamore.loc	high	civitas stem; placed varlamore
-loc	52373	roofkit_civitas_facade02_6x1	areas/area_varlamore	configs/varlamore.loc	high	civitas stem; placed varlamore
-loc	52374	roofkit_civitas_facade02_6x1_m	areas/area_varlamore	configs/varlamore.loc	high	civitas stem; placed varlamore
-loc	52353	roofkit_civitas_roof01	areas/area_varlamore	configs/varlamore.loc	high	civitas stem; placed varlamore
-loc	52356	roofkit_civitas_roof02	areas/area_varlamore	configs/varlamore.loc	high	civitas stem; placed varlamore
-loc	52358	roofkit_civitas_roof03	areas/area_varlamore	configs/varlamore.loc	high	civitas stem; placed varlamore
-loc	52359	roofkit_civitas_roof04	areas/area_varlamore	configs/varlamore.loc	high	civitas stem; placed varlamore
-loc	52360	roofkit_civitas_roof05	areas/area_varlamore	configs/varlamore.loc	high	civitas stem; placed varlamore
-loc	52361	roofkit_civitas_roof06	areas/area_varlamore	configs/varlamore.loc	high	civitas stem; placed varlamore
-loc	52354	roofkit_civitas_roof01a_a	areas/area_varlamore	configs/varlamore.loc	high	civitas stem; placed varlamore
-loc	52362	roofkit_civitas_roof_center_single	areas/area_varlamore	configs/varlamore.loc	high	civitas stem; placed varlamore
-loc	52363	roofkit_civitas_top01	areas/area_varlamore	configs/varlamore.loc	high	civitas stem; placed varlamore
-loc	50827	roofkit_colosseum01_entrance01_6x2	minigames/minigame_colosseum	configs/colosseum.loc	high	stem colosseum; placed there
-loc	52493	roofkit_colosseum01_facade01_6x1	minigames/minigame_colosseum	configs/colosseum.loc	high	stem colosseum; placed there
-loc	52494	roofkit_colosseum01_facade02_6x1	minigames/minigame_colosseum	configs/colosseum.loc	high	stem colosseum; placed there
-loc	61888	roofkit_sangvesti01_broken01	areas/area_vampyrium	configs/vampyrium.loc	medium	placed vampyrium
-loc	61890	roofkit_sangvesti01_broken02	areas/area_vampyrium	configs/vampyrium.loc	medium	placed vampyrium
-loc	61892	roofkit_sangvesti01_broken03	areas/area_vampyrium	configs/vampyrium.loc	medium	placed vampyrium
-loc	61885	roofkit_sangvesti01_default01	areas/area_vampyrium	configs/vampyrium.loc	medium	placed vampyrium
-loc	61886	roofkit_sangvesti01_default02	areas/area_vampyrium	configs/vampyrium.loc	medium	placed vampyrium
-loc	61887	roofkit_sangvesti01_default03	areas/area_vampyrium	configs/vampyrium.loc	medium	placed vampyrium
-loc	61898	roofkit_sangvesti02_broken01	areas/area_vampyrium	configs/vampyrium.loc	medium	placed vampyrium
-loc	61899	roofkit_sangvesti02_broken02	areas/area_vampyrium	configs/vampyrium.loc	medium	placed vampyrium
-loc	61900	roofkit_sangvesti02_broken03	areas/area_vampyrium	configs/vampyrium.loc	medium	placed vampyrium
-loc	61894	roofkit_sangvesti02_default01	areas/area_vampyrium	configs/vampyrium.loc	medium	placed vampyrium
-loc	61895	roofkit_sangvesti02_default02	areas/area_vampyrium	configs/vampyrium.loc	medium	placed vampyrium
-loc	61896	roofkit_sangvesti02_facade01_5x1	areas/area_vampyrium	configs/vampyrium.loc	medium	placed vampyrium
-loc	61897	roofkit_sangvesti02_window01	areas/area_vampyrium	configs/vampyrium.loc	medium	placed vampyrium
-loc	61901	roofkit_sangvesti03_broken01	areas/area_vampyrium	configs/vampyrium.loc	medium	placed vampyrium
-loc	61902	roofkit_sangvesti03_broken02	areas/area_vampyrium	configs/vampyrium.loc	medium	placed vampyrium
-loc	61903	roofkit_sangvesti03_broken03	areas/area_vampyrium	configs/vampyrium.loc	medium	placed vampyrium
-loc	61904	roofkit_sangvesti03_broken04	areas/area_vampyrium	configs/vampyrium.loc	medium	placed vampyrium
-loc	61905	roofkit_sangvesti03_broken05	areas/area_vampyrium	configs/vampyrium.loc	medium	placed vampyrium
-loc	61906	roofkit_sangvesti03_broken06	areas/area_vampyrium	configs/vampyrium.loc	medium	placed vampyrium
-loc	42106	roofkit_shayzien_church	areas/area_shayzien	configs/shayzien.loc	high	stem and placement shayzien
-loc	42105	roofkit_shayzien_city	areas/area_shayzien	configs/shayzien.loc	high	stem and placement shayzien
-loc	41981	roofkit_shayzien_tent_corner01	areas/area_shayzien	configs/shayzien.loc	high	stem and placement shayzien
-loc	41982	roofkit_shayzien_tent_corner02	areas/area_shayzien	configs/shayzien.loc	high	stem and placement shayzien
-loc	61604	castle_drakan_spiral_stairs_down	areas/area_castle_drakan	configs/castle_drakan.loc	medium	stem castle_drakan
-loc	41983	roofkit_shayzien_tent_corner03	areas/area_shayzien	configs/shayzien.loc	high	stem and placement shayzien
-loc	41984	roofkit_shayzien_tent_corner04	areas/area_shayzien	configs/shayzien.loc	high	stem and placement shayzien
-loc	41985	roofkit_shayzien_tent_edge01	areas/area_shayzien	configs/shayzien.loc	high	stem and placement shayzien
-loc	41986	roofkit_shayzien_tent_edge02	areas/area_shayzien	configs/shayzien.loc	high	stem and placement shayzien
-loc	41987	roofkit_shayzien_tent_edge03	areas/area_shayzien	configs/shayzien.loc	high	stem and placement shayzien
-loc	41988	roofkit_shayzien_tent_edge04	areas/area_shayzien	configs/shayzien.loc	high	stem and placement shayzien
-loc	41989	roofkit_shayzien_tent_edge05	areas/area_shayzien	configs/shayzien.loc	high	stem and placement shayzien
-loc	41991	roofkit_shayzien_tent_edge06	areas/area_shayzien	configs/shayzien.loc	high	stem and placement shayzien
-loc	41995	roofkit_shayzien_tent_edge07	areas/area_shayzien	configs/shayzien.loc	high	stem and placement shayzien
-loc	42000	roofkit_shayzien_tent_edge01_m	areas/area_shayzien	configs/shayzien.loc	high	stem and placement shayzien
-loc	42001	roofkit_shayzien_tent_edge02_m	areas/area_shayzien	configs/shayzien.loc	high	stem and placement shayzien
-loc	42002	roofkit_shayzien_tent_edge03_m	areas/area_shayzien	configs/shayzien.loc	high	stem and placement shayzien
-loc	41990	roofkit_shayzien_tent_edge05_r	areas/area_shayzien	configs/shayzien.loc	high	stem and placement shayzien
-loc	41993	roofkit_shayzien_tent_edge06_m	areas/area_shayzien	configs/shayzien.loc	high	stem and placement shayzien
-loc	41994	roofkit_shayzien_tent_edge06_mr	areas/area_shayzien	configs/shayzien.loc	high	stem and placement shayzien
-loc	41992	roofkit_shayzien_tent_edge06_r	areas/area_shayzien	configs/shayzien.loc	high	stem and placement shayzien
-loc	41997	roofkit_shayzien_tent_edge07_m	areas/area_shayzien	configs/shayzien.loc	high	stem and placement shayzien
+loc	60929	rocks_voros01_chunk01	areas/area_vampyrium	vampyrium.loc	medium	placed vampyrium
+loc	60933	rocks_voros01_default01	areas/area_vampyrium	vampyrium.loc	medium	placed vampyrium
+loc	60935	rocks_voros01_large01	areas/area_vampyrium	vampyrium.loc	medium	placed vampyrium
+loc	60937	rocks_voros01_large01_3x3	areas/area_vampyrium	vampyrium.loc	medium	placed vampyrium
+loc	60930	rocks_voros02_chunk01	areas/area_vampyrium	vampyrium.loc	medium	placed vampyrium
+obj	4086	trollromance_rare_flower	quests/quest_troll_love	troll_love.obj	high	single script folder troll love
+loc	60934	rocks_voros02_default01	areas/area_vampyrium	vampyrium.loc	medium	placed vampyrium
+loc	60936	rocks_voros02_large01	areas/area_vampyrium	vampyrium.loc	medium	placed vampyrium
+loc	60938	rocks_voros02_large01_3x3	areas/area_vampyrium	vampyrium.loc	medium	placed vampyrium
+loc	60931	rocks_voros03_chunk01	areas/area_vampyrium	vampyrium.loc	medium	placed vampyrium
+loc	60932	rocks_voros04_chunk01	areas/area_vampyrium	vampyrium.loc	medium	placed vampyrium
+loc	11194	rockslide5	general	rockslide.loc	medium	rock scenery in several areas
+loc	11195	rockslide6	general	rockslide.loc	medium	rock scenery in several areas
+loc	26640	rockslide1_desert	areas/area_desert	desert.loc	high	stem desert; placed desert
+loc	26641	rockslide2_desert	areas/area_desert	desert.loc	high	stem desert; placed desert
+loc	12586	rockslide5_upass	quests/quest_upass	upass.loc	medium	upass stem; underground pass squares
+loc	12587	rockslide6_upass	quests/quest_upass	upass.loc	medium	upass stem; underground pass squares
+loc	57642	rockslide_grey_small	general	rockslide.loc	medium	rock scenery in several areas
+loc	57643	rockslide_grey_small1	general	rockslide.loc	medium	rock scenery in several areas
+loc	57644	rockslide_grey_small2	general	rockslide.loc	medium	rock scenery in several areas
+loc	57645	rockslide_grey_small3	general	rockslide.loc	medium	rock scenery in several areas
+loc	11436	rockslide_lightgrey5	general	rockslide.loc	medium	rock scenery in several areas
+loc	11437	rockslide_lightgrey6	general	rockslide.loc	medium	rock scenery in several areas
+loc	10782	rockslide_small	general	rockslide.loc	medium	rock scenery in several areas
+loc	10783	rockslide_small1	general	rockslide.loc	medium	rock scenery in several areas
+loc	10784	rockslide_small2	general	rockslide.loc	medium	rock scenery in several areas
+loc	10785	rockslide_small3	general	rockslide.loc	medium	rock scenery in several areas
+loc	48579	rockslide_strangler_ash01_small01	areas/area_stranglewood	stranglewood.loc	high	stem strangler; placed stranglewood
+loc	48580	rockslide_strangler_ash01_small02	areas/area_stranglewood	stranglewood.loc	high	stem strangler; placed stranglewood
+loc	48581	rockslide_strangler_ash01_small03	areas/area_stranglewood	stranglewood.loc	high	stem strangler; placed stranglewood
+loc	48582	rockslide_strangler_ash01_small04	areas/area_stranglewood	stranglewood.loc	high	stem strangler; placed stranglewood
+loc	48575	rockslide_strangler_small01	areas/area_stranglewood	stranglewood.loc	high	stem strangler; placed stranglewood
+loc	48576	rockslide_strangler_small02	areas/area_stranglewood	stranglewood.loc	high	stem strangler; placed stranglewood
+loc	48577	rockslide_strangler_small03	areas/area_stranglewood	stranglewood.loc	high	stem strangler; placed stranglewood
+loc	48578	rockslide_strangler_small04	areas/area_stranglewood	stranglewood.loc	high	stem strangler; placed stranglewood
+loc	7200	roguesden_cavewall_top	minigames/minigame_roguesden	roguesden.loc	high	stem roguesden_
+loc	7206	roguesden_corpse	minigames/minigame_roguesden	roguesden.loc	high	stem roguesden_
+loc	7207	roguesden_corpse2	minigames/minigame_roguesden	roguesden.loc	high	stem roguesden_
+loc	7208	roguesden_corpse3	minigames/minigame_roguesden	roguesden.loc	high	stem roguesden_
+loc	7209	roguesden_dugupsoil1	minigames/minigame_roguesden	roguesden.loc	high	stem roguesden_
+loc	7210	roguesden_dugupsoil2	minigames/minigame_roguesden	roguesden.loc	high	stem roguesden_
+loc	7211	roguesden_dugupsoil3	minigames/minigame_roguesden	roguesden.loc	high	stem roguesden_
+loc	7217	roguesden_fadeoff1	minigames/minigame_roguesden	roguesden.loc	high	stem roguesden_
+loc	7218	roguesden_fadeoff1l	minigames/minigame_roguesden	roguesden.loc	high	stem roguesden_
+loc	7223	roguesden_gallery_door_inactive	minigames/minigame_roguesden	roguesden.loc	high	stem roguesden_
+loc	7251	roguesden_obstacle_contortion_bars	minigames/minigame_roguesden	roguesden.loc	high	stem roguesden_
+loc	7247	roguesden_obstacle_door_inactive	minigames/minigame_roguesden	roguesden.loc	high	stem roguesden_
+loc	7231	roguesden_obstacle_magic_door	minigames/minigame_roguesden	roguesden.loc	high	stem roguesden_
+loc	7253	roguesden_obstacle_moving_spinning_blades	minigames/minigame_roguesden	roguesden.loc	high	stem roguesden_
+loc	7242	roguesden_obstacle_wooden_wall1	minigames/minigame_roguesden	roguesden.loc	high	stem roguesden_
+loc	7243	roguesden_obstacle_wooden_wall2	minigames/minigame_roguesden	roguesden.loc	high	stem roguesden_
+loc	7244	roguesden_obstacle_wooden_wall3	minigames/minigame_roguesden	roguesden.loc	high	stem roguesden_
+loc	7219	roguesden_passage_across	minigames/minigame_roguesden	roguesden.loc	high	stem roguesden_
+loc	7220	roguesden_passage_up	minigames/minigame_roguesden	roguesden.loc	high	stem roguesden_
+loc	7233	roguesden_puzzle_door_gears	minigames/minigame_roguesden	roguesden.loc	high	stem roguesden_
+loc	7232	roguesden_puzzle_door_rotation	minigames/minigame_roguesden	roguesden.loc	high	stem roguesden_
+loc	7199	roguesden_railing	minigames/minigame_roguesden	roguesden.loc	high	stem roguesden_
+loc	7226	roguesden_scytheblade_wall_piece	minigames/minigame_roguesden	roguesden.loc	high	stem roguesden_
+loc	7212	roguesden_skew_steps	minigames/minigame_roguesden	roguesden.loc	high	stem roguesden_
+loc	7213	roguesden_skew_steps_corner	minigames/minigame_roguesden	roguesden.loc	high	stem roguesden_
+loc	7204	roguesden_skull_fade_off4	minigames/minigame_roguesden	roguesden.loc	high	stem roguesden_
+loc	7205	roguesden_skull_fade_off	minigames/minigame_roguesden	roguesden.loc	high	stem roguesden_
+loc	7203	roguesden_skull_pile	minigames/minigame_roguesden	roguesden.loc	high	stem roguesden_
+loc	7230	roguesden_trap_floor_explosion	minigames/minigame_roguesden	roguesden.loc	high	stem roguesden_
+loc	7241	roguesden_trap_floor_pendulum	minigames/minigame_roguesden	roguesden.loc	high	stem roguesden_
+loc	7250	roguesden_trap_floor_pitfall	minigames/minigame_roguesden	roguesden.loc	high	stem roguesden_
+loc	7227	roguesden_trap_floor_spikes	minigames/minigame_roguesden	roguesden.loc	high	stem roguesden_
+loc	7245	roguesden_trap_floor_springtile	minigames/minigame_roguesden	roguesden.loc	high	stem roguesden_
+loc	7249	roguesden_trap_wall_crusher	minigames/minigame_roguesden	roguesden.loc	high	stem roguesden_
+loc	7229	roguesden_trap_wall_poison_gas	minigames/minigame_roguesden	roguesden.loc	high	stem roguesden_
+loc	7248	roguesden_trap_wall_saw	minigames/minigame_roguesden	roguesden.loc	high	stem roguesden_
+obj	171	2doserangerspotion	skill_herblore	potions.obj	high	lostcity herblore potions
+loc	4089	templewallcorner_10	minigames/game_mortton	mortton.loc	high	mortton scripts and owner
+loc	7225	roguesden_trap_wall_scytheblade	minigames/minigame_roguesden	roguesden.loc	high	stem roguesden_
+loc	7228	roguesden_trap_wall_spikes	minigames/minigame_roguesden	roguesden.loc	high	stem roguesden_
+loc	7214	roguesden_wall	minigames/minigame_roguesden	roguesden.loc	high	stem roguesden_
+loc	7216	roguesden_wall_inner	minigames/minigame_roguesden	roguesden.loc	high	stem roguesden_
+loc	7235	roguesden_wall_safe	minigames/minigame_roguesden	roguesden.loc	high	stem roguesden_
+loc	7237	roguesden_walldecor_mazesafe	minigames/minigame_roguesden	roguesden.loc	high	stem roguesden_
+loc	7236	roguesden_walldecor_safe	minigames/minigame_roguesden	roguesden.loc	high	stem roguesden_
+loc	9064	roguetrader_ali_m_crate	areas/area_alkharid	alkharid.loc	medium	Ali M market placed alkharid
+loc	9066	roguetrader_ali_m_crate2	areas/area_alkharid	alkharid.loc	medium	Ali M market placed alkharid
+loc	9068	roguetrader_ali_m_crate3	areas/area_alkharid	alkharid.loc	medium	Ali M market placed alkharid
+loc	9070	roguetrader_ali_m_crate4	areas/area_alkharid	alkharid.loc	medium	Ali M market placed alkharid
+loc	9071	roguetrader_ali_m_crate5	areas/area_alkharid	alkharid.loc	medium	Ali M market placed alkharid
+loc	9060	roguetrader_ali_m_stall_bjacks	areas/area_alkharid	alkharid.loc	medium	Ali M market placed alkharid
+loc	9059	roguetrader_ali_m_stall_casket	areas/area_alkharid	alkharid.loc	medium	Ali M market placed alkharid
+loc	9062	roguetrader_ali_m_stall_casketbig	areas/area_alkharid	alkharid.loc	medium	Ali M market placed alkharid
+loc	9063	roguetrader_ali_m_stall_clothes	areas/area_alkharid	alkharid.loc	medium	Ali M market placed alkharid
+loc	9061	roguetrader_ali_m_stall_fez	areas/area_alkharid	alkharid.loc	medium	Ali M market placed alkharid
+loc	9058	roguetrader_ali_m_stall_nowt	areas/area_alkharid	alkharid.loc	medium	Ali M market placed alkharid
+loc	9057	roguetrader_alim_multi_stall	areas/area_alkharid	alkharid.loc	medium	Ali M market placed alkharid
+loc	9067	roguetrader_alim_multicrate_bjacks	areas/area_alkharid	alkharid.loc	medium	Ali M market placed alkharid
+loc	9069	roguetrader_alim_multicrate_clothes	areas/area_alkharid	alkharid.loc	medium	Ali M market placed alkharid
+loc	9065	roguetrader_alim_multicrate_runes	areas/area_alkharid	alkharid.loc	medium	Ali M market placed alkharid
+loc	9074	roguetrader_casket_big	areas/area_alkharid	alkharid.loc	medium	Ali M market placed alkharid
+loc	9075	roguetrader_casket_big_open	areas/area_alkharid	alkharid.loc	medium	Ali M market placed alkharid
+loc	9072	roguetrader_casket_small	areas/area_alkharid	alkharid.loc	medium	Ali M market placed alkharid
+loc	9073	roguetrader_casket_small_open	areas/area_alkharid	alkharid.loc	medium	Ali M market placed alkharid
+loc	12134	romeo_juliet_coffin_flat	quests/quest_romeojuliet	romeojuliet.loc	high	stem romeo_juliet
+loc	12135	romeo_juliet_coffin_upright	quests/quest_romeojuliet	romeojuliet.loc	high	stem romeo_juliet
+loc	12133	romeo_juliet_crypt_tomb_no_headstone	quests/quest_romeojuliet	romeojuliet.loc	high	stem romeo_juliet
+loc	12136	romeo_juliet_lecturn_varrock	quests/quest_romeojuliet	romeojuliet.loc	high	stem romeo_juliet
+loc	12131	romeo_juliet_stairs_up	quests/quest_romeojuliet	romeojuliet.loc	high	stem romeo_juliet
+loc	1928	roof_chimney_greyslate	general	roof.loc	medium	roof pieces in many areas
+loc	1927	roof_chimney_redslate	general	roof.loc	medium	roof pieces in many areas
+loc	1929	roof_chimney_thatched	general	roof.loc	medium	roof pieces in many areas
+loc	5643	roof_doublelength	general	roof.loc	medium	roof pieces in many areas
+loc	1925	roof_greyslate	general	roof.loc	medium	roof pieces in many areas
+loc	1924	roof_redslate	general	roof.loc	medium	roof pieces in many areas
+loc	1926	roof_thatched	general	roof.loc	medium	roof pieces in many areas
+loc	5635	roof_timberwall_2	general	roof.loc	medium	roof pieces in many areas
+loc	5640	roof_tip	general	roof.loc	medium	roof pieces in many areas
+loc	1608	roof_veryspecial_thatched	general	roof.loc	medium	roof pieces in many areas
+loc	1933	roof_wooden	general	roof.loc	medium	roof pieces in many areas
+loc	54133	roof_wooden_lvl2fix	general	roof.loc	medium	roof pieces in many areas
+loc	54134	roof_wooden_small_filler	general	roof.loc	medium	roof pieces in many areas
+loc	5651	roofedge_al	general	roof.loc	medium	roof pieces in many areas
+loc	5675	roofedge_al_greyslate	general	roof.loc	medium	roof pieces in many areas
+loc	5653	roofedge_all	general	roof.loc	medium	roof pieces in many areas
+loc	5677	roofedge_all_greyslate	general	roof.loc	medium	roof pieces in many areas
+loc	5645	roofedge_doublelength_l	general	roof.loc	medium	roof pieces in many areas
+loc	5649	roofedge_doublelength_ll	general	roof.loc	medium	roof pieces in many areas
+loc	5646	roofedge_doublelength_r	general	roof.loc	medium	roof pieces in many areas
+loc	5650	roofedge_doublelength_rr	general	roof.loc	medium	roof pieces in many areas
+loc	5647	roofedge_endl	general	roof.loc	medium	roof pieces in many areas
+loc	5671	roofedge_endl_greyslate	general	roof.loc	medium	roof pieces in many areas
+loc	5648	roofedge_endr	general	roof.loc	medium	roof pieces in many areas
+loc	5672	roofedge_endr_greyslate	general	roof.loc	medium	roof pieces in many areas
+loc	1791	roofedge_greyslate	general	roof.loc	medium	roof pieces in many areas
+loc	1790	roofedge_redslate	general	roof.loc	medium	roof pieces in many areas
+loc	5662	roofedge_rough	general	roof.loc	medium	roof pieces in many areas
+loc	5663	roofedge_rough2	general	roof.loc	medium	roof pieces in many areas
+varp	6053	varp_hc_stockmarket_rank39	player	hc_stockmarket.varp	medium	name family player
+loc	5687	roofedge_rough2_greyslate	general	roof.loc	medium	roof pieces in many areas
+loc	5686	roofedge_rough_greyslate	general	roof.loc	medium	roof pieces in many areas
+loc	1792	roofedge_thatched	general	roof.loc	medium	roof pieces in many areas
+loc	5644	roofedge_tip	general	roof.loc	medium	roof pieces in many areas
+loc	1793	roofedge_wooden	general	roof.loc	medium	roof pieces in many areas
+obj	12291	mithril_kiteshield_trim	trail	trail.obj	medium	trail reward dbrow
+loc	1794	roofedgeoutsidewalll_thatched	general	roof.loc	medium	roof pieces in many areas
+loc	1795	roofedgeoutsidewallr_thatched	general	roof.loc	medium	roof pieces in many areas
+loc	54833	roofkit_aldarin01_glass01	areas/area_varlamore	varlamore.loc	medium	aldarin stem; placed varlamore
+loc	54834	roofkit_aldarin01_glass02	areas/area_varlamore	varlamore.loc	medium	aldarin stem; placed varlamore
+loc	54835	roofkit_aldarin01_glass03	areas/area_varlamore	varlamore.loc	medium	aldarin stem; placed varlamore
+loc	54836	roofkit_aldarin01_glass04	areas/area_varlamore	varlamore.loc	medium	aldarin stem; placed varlamore
+loc	57282	roofkit_aldarin01_glass05	areas/area_varlamore	varlamore.loc	medium	aldarin stem; placed varlamore
+loc	54844	roofkit_aldarin_facade01_5x1	areas/area_varlamore	varlamore.loc	medium	aldarin stem; placed varlamore
+loc	54845	roofkit_aldarin_facade01_5x1_m	areas/area_varlamore	varlamore.loc	medium	aldarin stem; placed varlamore
+loc	52495	roofkit_civitas01_facade01_7x1a	areas/area_varlamore	varlamore.loc	high	civitas stem; placed varlamore
+loc	52496	roofkit_civitas01_facade01_7x1a_mirror	areas/area_varlamore	varlamore.loc	high	civitas stem; placed varlamore
+loc	52497	roofkit_civitas01_facade01_7x1b	areas/area_varlamore	varlamore.loc	high	civitas stem; placed varlamore
+loc	52364	roofkit_civitas_2x2	areas/area_varlamore	varlamore.loc	high	civitas stem; placed varlamore
+loc	52368	roofkit_civitas_2x1	areas/area_varlamore	varlamore.loc	high	civitas stem; placed varlamore
+loc	52369	roofkit_civitas_2x1_02	areas/area_varlamore	varlamore.loc	high	civitas stem; placed varlamore
+loc	52365	roofkit_civitas_2x2b	areas/area_varlamore	varlamore.loc	high	civitas stem; placed varlamore
+loc	52367	roofkit_civitas_2x2c	areas/area_varlamore	varlamore.loc	high	civitas stem; placed varlamore
+loc	52370	roofkit_civitas_3x1	areas/area_varlamore	varlamore.loc	high	civitas stem; placed varlamore
+loc	52371	roofkit_civitas_facade01_5x1	areas/area_varlamore	varlamore.loc	high	civitas stem; placed varlamore
+loc	52372	roofkit_civitas_facade01_5x1_m	areas/area_varlamore	varlamore.loc	high	civitas stem; placed varlamore
+loc	52373	roofkit_civitas_facade02_6x1	areas/area_varlamore	varlamore.loc	high	civitas stem; placed varlamore
+loc	52374	roofkit_civitas_facade02_6x1_m	areas/area_varlamore	varlamore.loc	high	civitas stem; placed varlamore
+loc	52353	roofkit_civitas_roof01	areas/area_varlamore	varlamore.loc	high	civitas stem; placed varlamore
+loc	52356	roofkit_civitas_roof02	areas/area_varlamore	varlamore.loc	high	civitas stem; placed varlamore
+loc	52358	roofkit_civitas_roof03	areas/area_varlamore	varlamore.loc	high	civitas stem; placed varlamore
+loc	52359	roofkit_civitas_roof04	areas/area_varlamore	varlamore.loc	high	civitas stem; placed varlamore
+loc	52360	roofkit_civitas_roof05	areas/area_varlamore	varlamore.loc	high	civitas stem; placed varlamore
+loc	52361	roofkit_civitas_roof06	areas/area_varlamore	varlamore.loc	high	civitas stem; placed varlamore
+loc	52354	roofkit_civitas_roof01a_a	areas/area_varlamore	varlamore.loc	high	civitas stem; placed varlamore
+loc	52362	roofkit_civitas_roof_center_single	areas/area_varlamore	varlamore.loc	high	civitas stem; placed varlamore
+loc	52363	roofkit_civitas_top01	areas/area_varlamore	varlamore.loc	high	civitas stem; placed varlamore
+loc	50827	roofkit_colosseum01_entrance01_6x2	minigames/minigame_colosseum	colosseum.loc	high	stem colosseum; placed there
+loc	52493	roofkit_colosseum01_facade01_6x1	minigames/minigame_colosseum	colosseum.loc	high	stem colosseum; placed there
+loc	52494	roofkit_colosseum01_facade02_6x1	minigames/minigame_colosseum	colosseum.loc	high	stem colosseum; placed there
+loc	61888	roofkit_sangvesti01_broken01	areas/area_vampyrium	vampyrium.loc	medium	placed vampyrium
+loc	61890	roofkit_sangvesti01_broken02	areas/area_vampyrium	vampyrium.loc	medium	placed vampyrium
+loc	61892	roofkit_sangvesti01_broken03	areas/area_vampyrium	vampyrium.loc	medium	placed vampyrium
+loc	61885	roofkit_sangvesti01_default01	areas/area_vampyrium	vampyrium.loc	medium	placed vampyrium
+loc	61886	roofkit_sangvesti01_default02	areas/area_vampyrium	vampyrium.loc	medium	placed vampyrium
+loc	61887	roofkit_sangvesti01_default03	areas/area_vampyrium	vampyrium.loc	medium	placed vampyrium
+loc	61898	roofkit_sangvesti02_broken01	areas/area_vampyrium	vampyrium.loc	medium	placed vampyrium
+loc	61899	roofkit_sangvesti02_broken02	areas/area_vampyrium	vampyrium.loc	medium	placed vampyrium
+loc	61900	roofkit_sangvesti02_broken03	areas/area_vampyrium	vampyrium.loc	medium	placed vampyrium
+loc	61894	roofkit_sangvesti02_default01	areas/area_vampyrium	vampyrium.loc	medium	placed vampyrium
+loc	61895	roofkit_sangvesti02_default02	areas/area_vampyrium	vampyrium.loc	medium	placed vampyrium
+loc	61896	roofkit_sangvesti02_facade01_5x1	areas/area_vampyrium	vampyrium.loc	medium	placed vampyrium
+loc	61897	roofkit_sangvesti02_window01	areas/area_vampyrium	vampyrium.loc	medium	placed vampyrium
+loc	61901	roofkit_sangvesti03_broken01	areas/area_vampyrium	vampyrium.loc	medium	placed vampyrium
+loc	61902	roofkit_sangvesti03_broken02	areas/area_vampyrium	vampyrium.loc	medium	placed vampyrium
+loc	61903	roofkit_sangvesti03_broken03	areas/area_vampyrium	vampyrium.loc	medium	placed vampyrium
+loc	61904	roofkit_sangvesti03_broken04	areas/area_vampyrium	vampyrium.loc	medium	placed vampyrium
+loc	61905	roofkit_sangvesti03_broken05	areas/area_vampyrium	vampyrium.loc	medium	placed vampyrium
+loc	61906	roofkit_sangvesti03_broken06	areas/area_vampyrium	vampyrium.loc	medium	placed vampyrium
+loc	42106	roofkit_shayzien_church	areas/area_shayzien	shayzien.loc	high	stem and placement shayzien
+loc	42105	roofkit_shayzien_city	areas/area_shayzien	shayzien.loc	high	stem and placement shayzien
+loc	41981	roofkit_shayzien_tent_corner01	areas/area_shayzien	shayzien.loc	high	stem and placement shayzien
+loc	41982	roofkit_shayzien_tent_corner02	areas/area_shayzien	shayzien.loc	high	stem and placement shayzien
+loc	61604	castle_drakan_spiral_stairs_down	areas/area_castle_drakan	castle_drakan.loc	medium	stem castle_drakan
+loc	41983	roofkit_shayzien_tent_corner03	areas/area_shayzien	shayzien.loc	high	stem and placement shayzien
+loc	41984	roofkit_shayzien_tent_corner04	areas/area_shayzien	shayzien.loc	high	stem and placement shayzien
+loc	41985	roofkit_shayzien_tent_edge01	areas/area_shayzien	shayzien.loc	high	stem and placement shayzien
+loc	41986	roofkit_shayzien_tent_edge02	areas/area_shayzien	shayzien.loc	high	stem and placement shayzien
+loc	41987	roofkit_shayzien_tent_edge03	areas/area_shayzien	shayzien.loc	high	stem and placement shayzien
+loc	41988	roofkit_shayzien_tent_edge04	areas/area_shayzien	shayzien.loc	high	stem and placement shayzien
+loc	41989	roofkit_shayzien_tent_edge05	areas/area_shayzien	shayzien.loc	high	stem and placement shayzien
+loc	41991	roofkit_shayzien_tent_edge06	areas/area_shayzien	shayzien.loc	high	stem and placement shayzien
+loc	41995	roofkit_shayzien_tent_edge07	areas/area_shayzien	shayzien.loc	high	stem and placement shayzien
+loc	42000	roofkit_shayzien_tent_edge01_m	areas/area_shayzien	shayzien.loc	high	stem and placement shayzien
+loc	42001	roofkit_shayzien_tent_edge02_m	areas/area_shayzien	shayzien.loc	high	stem and placement shayzien
+loc	42002	roofkit_shayzien_tent_edge03_m	areas/area_shayzien	shayzien.loc	high	stem and placement shayzien
+loc	41990	roofkit_shayzien_tent_edge05_r	areas/area_shayzien	shayzien.loc	high	stem and placement shayzien
+loc	41993	roofkit_shayzien_tent_edge06_m	areas/area_shayzien	shayzien.loc	high	stem and placement shayzien
+loc	41994	roofkit_shayzien_tent_edge06_mr	areas/area_shayzien	shayzien.loc	high	stem and placement shayzien
+loc	41992	roofkit_shayzien_tent_edge06_r	areas/area_shayzien	shayzien.loc	high	stem and placement shayzien
+loc	41997	roofkit_shayzien_tent_edge07_m	areas/area_shayzien	shayzien.loc	high	stem and placement shayzien

@@ -1,251 +1,251 @@
 type	id	name	home_folder	home_file	confidence	reason
-seq	6396	vm_natural_historian_dragon_flap	areas/varrock	configs/varrock.seq	medium	vm_ varrock museum stem; scripts
-seq	6407	vm_natural_historian_kalphite_queen_pincers	areas/varrock	configs/varrock.seq	medium	vm_ varrock museum stem; scripts
-seq	6405	vm_natural_historian_leech_twist	areas/varrock	configs/varrock.seq	medium	vm_ varrock museum stem; scripts
-seq	6399	vm_natural_historian_lizard_hop	areas/varrock	configs/varrock.seq	medium	vm_ varrock museum stem; scripts
-seq	6402	vm_natural_historian_mole_tunnel	areas/varrock	configs/varrock.seq	medium	vm_ varrock museum stem; scripts
-seq	6400	vm_natural_historian_monkey_hop	areas/varrock	configs/varrock.seq	medium	vm_ varrock museum stem; scripts
-seq	6397	vm_natural_historian_penguin_waddle	areas/varrock	configs/varrock.seq	medium	vm_ varrock museum stem; scripts
-seq	6393	vm_natural_historian_ready	areas/varrock	configs/varrock.seq	medium	vm_ varrock museum stem; scripts
-seq	6406	vm_natural_historian_seaslug_twist	areas/varrock	configs/varrock.seq	medium	vm_ varrock museum stem; scripts
-seq	6398	vm_natural_historian_snail_antenna	areas/varrock	configs/varrock.seq	medium	vm_ varrock museum stem; scripts
-seq	6401	vm_natural_historian_snake_twist	areas/varrock	configs/varrock.seq	medium	vm_ varrock museum stem; scripts
-seq	6409	vm_natural_historian_terror_bird	areas/varrock	configs/varrock.seq	medium	vm_ varrock museum stem; scripts
-seq	6395	vm_natural_historian_walk	areas/varrock	configs/varrock.seq	medium	vm_ varrock museum stem; scripts
-seq	6404	vm_natural_historian_wyvern	areas/varrock	configs/varrock.seq	medium	vm_ varrock museum stem; scripts
-seq	6448	vm_natural_history_display_case_battle_tortoise	areas/varrock	configs/varrock.seq	medium	vm_ varrock museum stem; scripts
-seq	6449	vm_natural_history_display_case_battle_tortoise_fixed	areas/varrock	configs/varrock.seq	medium	vm_ varrock museum stem; scripts
-seq	6440	vm_natural_history_display_case_camel	areas/varrock	configs/varrock.seq	medium	vm_ varrock museum stem; scripts
-seq	6441	vm_natural_history_display_case_camel_fixed	areas/varrock	configs/varrock.seq	medium	vm_ varrock museum stem; scripts
-seq	6446	vm_natural_history_display_case_dragon	areas/varrock	configs/varrock.seq	medium	vm_ varrock museum stem; scripts
-seq	6447	vm_natural_history_display_case_dragon_fixed	areas/varrock	configs/varrock.seq	medium	vm_ varrock museum stem; scripts
-seq	6476	vm_natural_history_display_case_kalphite_queen	areas/varrock	configs/varrock.seq	medium	vm_ varrock museum stem; scripts
-seq	6477	vm_natural_history_display_case_kalphite_queen_fixed	areas/varrock	configs/varrock.seq	medium	vm_ varrock museum stem; scripts
-seq	6428	vm_natural_history_display_case_leech	areas/varrock	configs/varrock.seq	medium	vm_ varrock museum stem; scripts
-seq	6429	vm_natural_history_display_case_leech_fixed	areas/varrock	configs/varrock.seq	medium	vm_ varrock museum stem; scripts
-seq	6436	vm_natural_history_display_case_lizard	areas/varrock	configs/varrock.seq	medium	vm_ varrock museum stem; scripts
-seq	6437	vm_natural_history_display_case_lizard_fixed	areas/varrock	configs/varrock.seq	medium	vm_ varrock museum stem; scripts
-seq	6450	vm_natural_history_display_case_mole	areas/varrock	configs/varrock.seq	medium	vm_ varrock museum stem; scripts
-seq	6451	vm_natural_history_display_case_mole_fixed	areas/varrock	configs/varrock.seq	medium	vm_ varrock museum stem; scripts
-seq	6434	vm_natural_history_display_case_monkey	areas/varrock	configs/varrock.seq	medium	vm_ varrock museum stem; scripts
-seq	6435	vm_natural_history_display_case_monkey_fixed	areas/varrock	configs/varrock.seq	medium	vm_ varrock museum stem; scripts
-seq	6438	vm_natural_history_display_case_penguin	areas/varrock	configs/varrock.seq	medium	vm_ varrock museum stem; scripts
-seq	6439	vm_natural_history_display_case_penguin_fixed	areas/varrock	configs/varrock.seq	medium	vm_ varrock museum stem; scripts
-seq	6432	vm_natural_history_display_case_seaslug	areas/varrock	configs/varrock.seq	medium	vm_ varrock museum stem; scripts
-seq	6433	vm_natural_history_display_case_seaslug_fixed	areas/varrock	configs/varrock.seq	medium	vm_ varrock museum stem; scripts
-seq	6430	vm_natural_history_display_case_snail	areas/varrock	configs/varrock.seq	medium	vm_ varrock museum stem; scripts
-seq	6431	vm_natural_history_display_case_snail_fixed	areas/varrock	configs/varrock.seq	medium	vm_ varrock museum stem; scripts
-seq	6452	vm_natural_history_display_case_snake	areas/varrock	configs/varrock.seq	medium	vm_ varrock museum stem; scripts
-seq	6453	vm_natural_history_display_case_snake_fixed	areas/varrock	configs/varrock.seq	medium	vm_ varrock museum stem; scripts
-seq	6442	vm_natural_history_display_case_terror_bird	areas/varrock	configs/varrock.seq	medium	vm_ varrock museum stem; scripts
-seq	6443	vm_natural_history_display_case_terror_bird_fixed	areas/varrock	configs/varrock.seq	medium	vm_ varrock museum stem; scripts
-seq	6444	vm_natural_history_display_case_wyvern	areas/varrock	configs/varrock.seq	medium	vm_ varrock museum stem; scripts
-seq	6445	vm_natural_history_display_case_wyvern_fixed	areas/varrock	configs/varrock.seq	medium	vm_ varrock museum stem; scripts
-seq	6464	vm_outside_gate_guard_ready	areas/varrock	configs/varrock.seq	medium	vm_ varrock museum stem; scripts
-seq	6386	vm_painting_ponder_var_2	areas/varrock	configs/varrock.seq	medium	vm_ varrock museum stem; scripts
-seq	11077	vm_patrol_route_workmen_no_plank_ready	quests/quest_perilousmoons	configs/perilousmoons.seq	medium	pmoon digsite workers use it
-seq	6418	vm_patrol_route_workmen_no_plank_walk	quests/quest_perilousmoons	configs/perilousmoons.seq	medium	pmoon digsite workers use it
-seq	6416	vm_patrol_route_workmen_plank_drop	areas/varrock	configs/varrock.seq	medium	vm_ varrock museum stem; scripts
-seq	6417	vm_patrol_route_workmen_plank_pickup	areas/varrock	configs/varrock.seq	medium	vm_ varrock museum stem; scripts
-seq	6415	vm_patrol_route_workmen_ready	areas/varrock	configs/varrock.seq	medium	vm_ varrock museum stem; scripts
-seq	6414	vm_patrol_route_workmen_walk	areas/varrock	configs/varrock.seq	medium	vm_ varrock museum stem; scripts
-seq	6423	vm_patrol_route_workmen_wheelbarrow_empty_ready	areas/varrock	configs/varrock.seq	medium	vm_ varrock museum stem; scripts
-seq	6420	vm_patrol_route_workmen_wheelbarrow_empty_walk	areas/varrock	configs/varrock.seq	medium	vm_ varrock museum stem; scripts
-seq	6422	vm_patrol_route_workmen_wheelbarrow_ready	areas/varrock	configs/varrock.seq	medium	vm_ varrock museum stem; scripts
-seq	6419	vm_patrol_route_workmen_wheelbarrow_walk	areas/varrock	configs/varrock.seq	medium	vm_ varrock museum stem; scripts
-seq	6421	vm_patrol_wheelbarrow_dumping_rocks	areas/varrock	configs/varrock.seq	medium	vm_ varrock museum stem; scripts
-seq	6426	vm_pillar_flag_motion	areas/varrock	configs/varrock.seq	medium	vm_ varrock museum stem; scripts
-seq	6462	vm_player_button_push	areas/varrock	configs/varrock.seq	medium	vm_ varrock museum stem; scripts
-seq	6217	vm_player_use_specimen_brush	quests/quest_anothersliceofham	configs/anothersliceofham.seq	medium	script anothersliceofham
-seq	6472	vm_school_girl_ready	areas/varrock	configs/varrock.seq	medium	vm_ varrock museum stem; scripts
-seq	6473	vm_school_girl_ready_var1	areas/varrock	configs/varrock.seq	medium	vm_ varrock museum stem; scripts
-seq	6474	vm_school_girl_ready_var2	areas/varrock	configs/varrock.seq	medium	vm_ varrock museum stem; scripts
-seq	6475	vm_school_girl_ready_var3	areas/varrock	configs/varrock.seq	medium	vm_ varrock museum stem; scripts
-seq	6471	vm_school_girl_skip	areas/varrock	configs/varrock.seq	medium	vm_ varrock museum stem; scripts
-seq	6411	vm_school_teacher_male_ready	areas/varrock	configs/varrock.seq	medium	vm_ varrock museum stem; scripts
-seq	6410	vm_school_teacher_male_walk	areas/varrock	configs/varrock.seq	medium	vm_ varrock museum stem; scripts
-seq	6216	vm_specimen_brush_dust_spotanim	quests/quest_anothersliceofham	configs/anothersliceofham.seq	medium	script anothersliceofham
-seq	6424	vm_wheelbarrow_loader	areas/varrock	configs/varrock.seq	medium	vm_ varrock museum stem; scripts
-seq	6425	vm_wheelbarrow_loader_ready	areas/varrock	configs/varrock.seq	medium	vm_ varrock museum stem; scripts
-seq	7722	vmi_chamber_blocked	minigames/minigame_volcanic_mine	configs/volcanic_mine.seq	medium	fossil volcano mine locs
-seq	7723	vmi_chamber_idle	minigames/minigame_volcanic_mine	configs/volcanic_mine.seq	medium	fossil volcano mine locs
-seq	7720	vmi_lava_whirlpool	minigames/minigame_volcanic_mine	configs/volcanic_mine.seq	medium	fossil volcano mine locs
-seq	7712	vmi_mining_boulder_float	minigames/minigame_volcanic_mine	configs/volcanic_mine.seq	medium	fossil volcano mine locs
-seq	7717	vmi_mining_boulder_small_destroy	minigames/minigame_volcanic_mine	configs/volcanic_mine.seq	medium	fossil volcano mine locs
-seq	7711	vmi_mining_falling_stalactite	minigames/minigame_volcanic_mine	configs/volcanic_mine.seq	medium	fossil volcano mine locs
-seq	11553	vmq3_cultist_hit	quests/quest_heartofdarkness	configs/heartofdarkness.seq	high	ruling vmq3
-seq	11556	vmq3_cultist_special	quests/quest_heartofdarkness	configs/heartofdarkness.seq	high	ruling vmq3
-seq	11560	vmq3_entrance_unlock	quests/quest_heartofdarkness	configs/heartofdarkness.seq	high	ruling vmq3
-seq	11561	vmq3_injured_walk	quests/quest_heartofdarkness	configs/heartofdarkness.seq	high	ruling vmq3
-seq	11563	vmq3_spike_trap_activate	quests/quest_heartofdarkness	configs/heartofdarkness.seq	high	ruling vmq3
-seq	11562	vmq3_spike_trap_idle	quests/quest_heartofdarkness	configs/heartofdarkness.seq	high	ruling vmq3
-seq	11564	vmq3_spike_trap_spear	quests/quest_heartofdarkness	configs/heartofdarkness.seq	high	ruling vmq3
-seq	11565	vmq3_spike_trap_spear02	quests/quest_heartofdarkness	configs/heartofdarkness.seq	high	ruling vmq3
-seq	11555	vmq3_stand	quests/quest_heartofdarkness	configs/heartofdarkness.seq	high	ruling vmq3
-seq	11554	vmq3_take_knee	quests/quest_heartofdarkness	configs/heartofdarkness.seq	high	ruling vmq3
-seq	11558	vmq3_tower_trial_4_boss_injured	quests/quest_heartofdarkness	configs/heartofdarkness.seq	high	ruling vmq3
-seq	11559	vmq3_tower_trial_4_boss_injured_done	quests/quest_heartofdarkness	configs/heartofdarkness.seq	high	ruling vmq3
-seq	11557	vmq3_tower_trial_4_boss_prayer	quests/quest_heartofdarkness	configs/heartofdarkness.seq	high	ruling vmq3
-seq	12297	vmq4_arkan_blade_special	quests/quest_finaldawn	configs/finaldawn.seq	high	ruling vmq4 finaldawn
-seq	12298	vmq4_arkan_blade_special_spotanim	quests/quest_finaldawn	configs/finaldawn.seq	high	ruling vmq4 finaldawn
-seq	12299	vmq4_arkan_blade_special_spotanim_f	quests/quest_finaldawn	configs/finaldawn.seq	high	ruling vmq4 finaldawn
-seq	12282	vmq4_bound_walk_f	quests/quest_finaldawn	configs/finaldawn.seq	high	ruling vmq4 finaldawn
-seq	12306	vmq4_caique_peck	quests/quest_finaldawn	configs/finaldawn.seq	high	ruling vmq4 finaldawn
-seq	12301	vmq4_chamber_guard_charge	quests/quest_finaldawn	configs/finaldawn.seq	high	ruling vmq4 finaldawn
-seq	12302	vmq4_chamber_guard_smoke	quests/quest_finaldawn	configs/finaldawn.seq	high	ruling vmq4 finaldawn
-seq	12261	vmq4_cultist_magic_water_cast01	quests/quest_finaldawn	configs/finaldawn.seq	high	ruling vmq4 finaldawn
-seq	12265	vmq4_cultist_magic_water_cast02	quests/quest_finaldawn	configs/finaldawn.seq	high	ruling vmq4 finaldawn
-seq	12226	vmq4_cultist_ranged_fire_launch_01	quests/quest_finaldawn	configs/finaldawn.seq	high	ruling vmq4 finaldawn
-seq	12258	vmq4_enforcer_attack	quests/quest_finaldawn	configs/finaldawn.seq	high	ruling vmq4 finaldawn
-seq	12277	vmq4_ennius_cast	quests/quest_finaldawn	configs/finaldawn.seq	high	ruling vmq4 finaldawn
-seq	12275	vmq4_ennius_lines_special	quests/quest_finaldawn	configs/finaldawn.seq	high	ruling vmq4 finaldawn
-seq	12254	vmq4_ennius_spin	quests/quest_finaldawn	configs/finaldawn.seq	high	ruling vmq4 finaldawn
-seq	12305	vmq4_human_caique_pet	quests/quest_finaldawn	configs/finaldawn.seq	high	ruling vmq4 finaldawn
-seq	12260	vmq4_human_fadein_walkmerge	quests/quest_finaldawn	configs/finaldawn.seq	high	ruling vmq4 finaldawn
-seq	12259	vmq4_human_fadeout_walkmerge	quests/quest_finaldawn	configs/finaldawn.seq	high	ruling vmq4 finaldawn
-seq	12304	vmq4_ikniu_idle	quests/quest_finaldawn	configs/finaldawn.seq	high	ruling vmq4 finaldawn
-seq	12264	vmq4_impact_cultist_magic_water_01	quests/quest_finaldawn	configs/finaldawn.seq	high	ruling vmq4 finaldawn
-seq	12268	vmq4_impact_cultist_magic_water_02	quests/quest_finaldawn	configs/finaldawn.seq	high	ruling vmq4 finaldawn
-seq	12270	vmq4_impact_cultist_ranged_fire_01	quests/quest_finaldawn	configs/finaldawn.seq	high	ruling vmq4 finaldawn
-seq	12233	vmq4_metzli_cast	quests/quest_finaldawn	configs/finaldawn.seq	high	ruling vmq4 finaldawn
-seq	12250	vmq4_metzli_kneel_down	quests/quest_finaldawn	configs/finaldawn.seq	high	ruling vmq4 finaldawn
-seq	12251	vmq4_metzli_kneel_down_highpriority	quests/quest_finaldawn	configs/finaldawn.seq	high	ruling vmq4 finaldawn
-seq	12252	vmq4_metzli_kneeling_loop	quests/quest_finaldawn	configs/finaldawn.seq	high	ruling vmq4 finaldawn
-seq	12231	vmq4_metzli_magic_water_cast01	quests/quest_finaldawn	configs/finaldawn.seq	high	ruling vmq4 finaldawn
-seq	12228	vmq4_metzli_ranged_fire_launch_enraged_01	quests/quest_finaldawn	configs/finaldawn.seq	high	ruling vmq4 finaldawn
-seq	12253	vmq4_metzli_standup	quests/quest_finaldawn	configs/finaldawn.seq	high	ruling vmq4 finaldawn
-seq	12257	vmq4_moon_puzzle_fire_01_despawn	quests/quest_finaldawn	configs/finaldawn.seq	high	ruling vmq4 finaldawn
-seq	12256	vmq4_moon_puzzle_fire_01_idle	quests/quest_finaldawn	configs/finaldawn.seq	high	ruling vmq4 finaldawn
-seq	12255	vmq4_moon_puzzle_fire_01_spawn	quests/quest_finaldawn	configs/finaldawn.seq	high	ruling vmq4 finaldawn
-seq	12263	vmq4_projectile_cultist_magic_water_01	quests/quest_finaldawn	configs/finaldawn.seq	high	ruling vmq4 finaldawn
-seq	12267	vmq4_projectile_cultist_magic_water_02	quests/quest_finaldawn	configs/finaldawn.seq	high	ruling vmq4 finaldawn
-seq	12269	vmq4_projectile_cultist_ranged_fire_01	quests/quest_finaldawn	configs/finaldawn.seq	high	ruling vmq4 finaldawn
-seq	12274	vmq4_protection_cultist_magic_absorb	quests/quest_finaldawn	configs/finaldawn.seq	high	ruling vmq4 finaldawn
-seq	12273	vmq4_protection_cultist_magic_air_despawn_01	quests/quest_finaldawn	configs/finaldawn.seq	high	ruling vmq4 finaldawn
-seq	12272	vmq4_protection_cultist_magic_air_idle_01	quests/quest_finaldawn	configs/finaldawn.seq	high	ruling vmq4 finaldawn
-seq	12271	vmq4_protection_cultist_magic_air_spawn_01	quests/quest_finaldawn	configs/finaldawn.seq	high	ruling vmq4 finaldawn
-seq	12281	vmq4_protection_ennius_cast	quests/quest_finaldawn	configs/finaldawn.seq	high	ruling vmq4 finaldawn
-seq	14536	vmq4_protection_ennius_cast_short	quests/quest_finaldawn	configs/finaldawn.seq	high	ruling vmq4 finaldawn
-seq	12300	vmq4_slap_anim	quests/quest_finaldawn	configs/finaldawn.seq	high	ruling vmq4 finaldawn
-seq	12246	vmq4_teleport_metzli_disappear_despawn_01	quests/quest_finaldawn	configs/finaldawn.seq	high	ruling vmq4 finaldawn
-seq	12245	vmq4_teleport_metzli_disappear_idle_01	quests/quest_finaldawn	configs/finaldawn.seq	high	ruling vmq4 finaldawn
-seq	12247	vmq4_teleport_metzli_reappear_idle_01	quests/quest_finaldawn	configs/finaldawn.seq	high	ruling vmq4 finaldawn
-seq	12249	vmq4_transform_metzli_moon	quests/quest_finaldawn	configs/finaldawn.seq	high	ruling vmq4 finaldawn
-seq	12248	vmq4_transform_metzli_sun	quests/quest_finaldawn	configs/finaldawn.seq	high	ruling vmq4 finaldawn
-seq	12303	vmq4_zyanyi_sitting_idle	quests/quest_finaldawn	configs/finaldawn.seq	high	ruling vmq4 finaldawn
-seq	1235	voyage_well	quests/quest_regicide	configs/regicide.seq	medium	regicide voyage temple locs
-seq	694	vulnerability_casting	skill_combat	configs/skill_combat.seq	medium	curse spell; dbrow skill_combat
-seq	695	vulnerability_impact	skill_combat	configs/skill_combat.seq	medium	curse spell; dbrow skill_combat
-seq	2024	vulture_fly	quests/quest_ragandboneman	configs/ragandboneman.seq	medium	rag vulture npcs
-seq	2025	vulture_fly_attack	quests/quest_ragandboneman	configs/ragandboneman.seq	medium	rag vulture npcs
-seq	2026	vulture_fly_death	quests/quest_ragandboneman	configs/ragandboneman.seq	medium	rag vulture npcs
-seq	2020	vulture_ground_block	quests/quest_ragandboneman	configs/ragandboneman.seq	medium	rag vulture npcs
-seq	2017	vulture_ground_ready	quests/quest_ragandboneman	configs/ragandboneman.seq	medium	rag vulture npcs
-seq	2016	vulture_walk	quests/quest_ragandboneman	configs/ragandboneman.seq	medium	rag vulture npcs
-seq	8701	vyrelady_ready	quests/quest_sinsofthefather	configs/sinsofthefather.seq	medium	scripts sinsofthefather
-seq	8704	vyrelord_barrage	quests/quest_sinsofthefather	configs/sinsofthefather.seq	medium	scripts sinsofthefather
-seq	8705	vyrelord_claw	quests/quest_sinsofthefather	configs/sinsofthefather.seq	medium	scripts sinsofthefather
-seq	8723	vyrelord_disintegrate	quests/quest_sinsofthefather	configs/sinsofthefather.seq	medium	scripts sinsofthefather
-seq	8724	vyrelord_disintegrate_spotanim	quests/quest_sinsofthefather	configs/sinsofthefather.seq	medium	scripts sinsofthefather
-seq	8731	vyrelord_drakan_despawn	quests/quest_sinsofthefather	configs/sinsofthefather.seq	medium	scripts sinsofthefather
-seq	8732	vyrelord_drakan_despawn_spotanim	quests/quest_sinsofthefather	configs/sinsofthefather.seq	medium	scripts sinsofthefather
-seq	8734	vyrelord_drakan_imprison	quests/quest_sinsofthefather	configs/sinsofthefather.seq	medium	scripts sinsofthefather
-seq	8736	vyrelord_drakan_imprison_spotanim	quests/quest_sinsofthefather	configs/sinsofthefather.seq	medium	scripts sinsofthefather
-seq	8740	vyrelord_drakan_incinerate	quests/quest_sinsofthefather	configs/sinsofthefather.seq	medium	scripts sinsofthefather
-seq	8739	vyrelord_drakan_obliterate	quests/quest_sinsofthefather	configs/sinsofthefather.seq	medium	scripts sinsofthefather
-seq	8726	vyrelord_drakan_ready	quests/quest_sinsofthefather	configs/sinsofthefather.seq	medium	scripts sinsofthefather
-seq	8729	vyrelord_drakan_spawn	quests/quest_sinsofthefather	configs/sinsofthefather.seq	medium	scripts sinsofthefather
-seq	8730	vyrelord_drakan_spawn_spotanim	quests/quest_sinsofthefather	configs/sinsofthefather.seq	medium	scripts sinsofthefather
-seq	8725	vyrelord_drakan_walk	quests/quest_sinsofthefather	configs/sinsofthefather.seq	medium	scripts sinsofthefather
-seq	8728	vyrelord_drakan_walk_dramatic_loop	quests/quest_sinsofthefather	configs/sinsofthefather.seq	medium	scripts sinsofthefather
-seq	8710	vyrelord_grounded_death	quests/quest_sinsofthefather	configs/sinsofthefather.seq	medium	scripts sinsofthefather
-seq	8717	vyrelord_new_ground_attack	quests/quest_sinsofthefather	configs/sinsofthefather.seq	medium	scripts sinsofthefather
-seq	8741	vyrelord_obliterate_death	quests/quest_sinsofthefather	configs/sinsofthefather.seq	medium	scripts sinsofthefather
-seq	8733	vyrelord_reachforladder	quests/quest_sinsofthefather	configs/sinsofthefather.seq	medium	scripts sinsofthefather
-seq	8703	vyrelord_ready	quests/quest_sinsofthefather	configs/sinsofthefather.seq	medium	scripts sinsofthefather
-seq	13915	vyrelord_run	quests/quest_sinsofthefather	configs/sinsofthefather.seq	medium	scripts sinsofthefather
-seq	8722	vyrelord_summon	quests/quest_sinsofthefather	configs/sinsofthefather.seq	medium	scripts sinsofthefather
-seq	8744	vyrelord_transform_pt1	quests/quest_sinsofthefather	configs/sinsofthefather.seq	medium	scripts sinsofthefather
-seq	8745	vyrelord_transform_pt2	quests/quest_sinsofthefather	configs/sinsofthefather.seq	medium	scripts sinsofthefather
-seq	15167	vyrelord_transform_pt1_loop	quests/quest_sinsofthefather	configs/sinsofthefather.seq	medium	scripts sinsofthefather
-seq	8735	vyrelord_trapped	quests/quest_sinsofthefather	configs/sinsofthefather.seq	medium	scripts sinsofthefather
-seq	8743	vyrelord_trapped_despawn	quests/quest_sinsofthefather	configs/sinsofthefather.seq	medium	scripts sinsofthefather
-seq	8737	vyrelord_trapped_idle	quests/quest_sinsofthefather	configs/sinsofthefather.seq	medium	scripts sinsofthefather
-seq	8738	vyrelord_trapped_spotanim	quests/quest_sinsofthefather	configs/sinsofthefather.seq	medium	scripts sinsofthefather
-seq	8742	vyrelord_vanescula_despawn	quests/quest_sinsofthefather	configs/sinsofthefather.seq	medium	scripts sinsofthefather
-seq	8719	vyrelord_vanstrom_klaus_defend	quests/quest_sinsofthefather	configs/sinsofthefather.seq	medium	scripts sinsofthefather
-seq	8702	vyrelord_walk	quests/quest_sinsofthefather	configs/sinsofthefather.seq	medium	scripts sinsofthefather
-seq	1600	waa_goal_ready	skill_agility	configs/skill_agility.seq	medium	werewolf course; follows agility
-seq	1616	waa_homo_arachnus_attack	quests/quest_fenkenstrain	configs/fenkenstrain.seq	medium	fenk experiment npcs
-seq	1618	waa_homo_arachnus_death	quests/quest_fenkenstrain	configs/fenkenstrain.seq	medium	fenk experiment npcs
-seq	1617	waa_homo_arachnus_defend	quests/quest_fenkenstrain	configs/fenkenstrain.seq	medium	fenk experiment npcs
-seq	1614	waa_homo_arachnus_ready	quests/quest_fenkenstrain	configs/fenkenstrain.seq	medium	fenk experiment npcs
-seq	1615	waa_homo_arachnus_walk	quests/quest_fenkenstrain	configs/fenkenstrain.seq	medium	fenk experiment npcs
-seq	1612	waa_ovinocanus_attack	quests/quest_fenkenstrain	configs/fenkenstrain.seq	medium	fenk experiment npcs
-seq	1611	waa_ovinocanus_death	quests/quest_fenkenstrain	configs/fenkenstrain.seq	medium	fenk experiment npcs
-seq	1613	waa_ovinocanus_defend	quests/quest_fenkenstrain	configs/fenkenstrain.seq	medium	fenk experiment npcs
-seq	1609	waa_ovinocanus_ready	quests/quest_fenkenstrain	configs/fenkenstrain.seq	medium	fenk experiment npcs
-seq	1610	waa_ovinocanus_walk	quests/quest_fenkenstrain	configs/fenkenstrain.seq	medium	fenk experiment npcs
-seq	1607	waa_skullball_ready	skill_agility	configs/skill_agility.seq	medium	werewolf course; follows agility
-seq	1608	waa_skullball_walk	skill_agility	configs/skill_agility.seq	medium	werewolf course; follows agility
+seq	6396	vm_natural_historian_dragon_flap	areas/varrock	varrock.seq	medium	vm_ varrock museum stem; scripts
+seq	6407	vm_natural_historian_kalphite_queen_pincers	areas/varrock	varrock.seq	medium	vm_ varrock museum stem; scripts
+seq	6405	vm_natural_historian_leech_twist	areas/varrock	varrock.seq	medium	vm_ varrock museum stem; scripts
+seq	6399	vm_natural_historian_lizard_hop	areas/varrock	varrock.seq	medium	vm_ varrock museum stem; scripts
+seq	6402	vm_natural_historian_mole_tunnel	areas/varrock	varrock.seq	medium	vm_ varrock museum stem; scripts
+seq	6400	vm_natural_historian_monkey_hop	areas/varrock	varrock.seq	medium	vm_ varrock museum stem; scripts
+seq	6397	vm_natural_historian_penguin_waddle	areas/varrock	varrock.seq	medium	vm_ varrock museum stem; scripts
+seq	6393	vm_natural_historian_ready	areas/varrock	varrock.seq	medium	vm_ varrock museum stem; scripts
+seq	6406	vm_natural_historian_seaslug_twist	areas/varrock	varrock.seq	medium	vm_ varrock museum stem; scripts
+seq	6398	vm_natural_historian_snail_antenna	areas/varrock	varrock.seq	medium	vm_ varrock museum stem; scripts
+seq	6401	vm_natural_historian_snake_twist	areas/varrock	varrock.seq	medium	vm_ varrock museum stem; scripts
+seq	6409	vm_natural_historian_terror_bird	areas/varrock	varrock.seq	medium	vm_ varrock museum stem; scripts
+seq	6395	vm_natural_historian_walk	areas/varrock	varrock.seq	medium	vm_ varrock museum stem; scripts
+seq	6404	vm_natural_historian_wyvern	areas/varrock	varrock.seq	medium	vm_ varrock museum stem; scripts
+seq	6448	vm_natural_history_display_case_battle_tortoise	areas/varrock	varrock.seq	medium	vm_ varrock museum stem; scripts
+seq	6449	vm_natural_history_display_case_battle_tortoise_fixed	areas/varrock	varrock.seq	medium	vm_ varrock museum stem; scripts
+seq	6440	vm_natural_history_display_case_camel	areas/varrock	varrock.seq	medium	vm_ varrock museum stem; scripts
+seq	6441	vm_natural_history_display_case_camel_fixed	areas/varrock	varrock.seq	medium	vm_ varrock museum stem; scripts
+seq	6446	vm_natural_history_display_case_dragon	areas/varrock	varrock.seq	medium	vm_ varrock museum stem; scripts
+seq	6447	vm_natural_history_display_case_dragon_fixed	areas/varrock	varrock.seq	medium	vm_ varrock museum stem; scripts
+seq	6476	vm_natural_history_display_case_kalphite_queen	areas/varrock	varrock.seq	medium	vm_ varrock museum stem; scripts
+seq	6477	vm_natural_history_display_case_kalphite_queen_fixed	areas/varrock	varrock.seq	medium	vm_ varrock museum stem; scripts
+seq	6428	vm_natural_history_display_case_leech	areas/varrock	varrock.seq	medium	vm_ varrock museum stem; scripts
+seq	6429	vm_natural_history_display_case_leech_fixed	areas/varrock	varrock.seq	medium	vm_ varrock museum stem; scripts
+seq	6436	vm_natural_history_display_case_lizard	areas/varrock	varrock.seq	medium	vm_ varrock museum stem; scripts
+seq	6437	vm_natural_history_display_case_lizard_fixed	areas/varrock	varrock.seq	medium	vm_ varrock museum stem; scripts
+seq	6450	vm_natural_history_display_case_mole	areas/varrock	varrock.seq	medium	vm_ varrock museum stem; scripts
+seq	6451	vm_natural_history_display_case_mole_fixed	areas/varrock	varrock.seq	medium	vm_ varrock museum stem; scripts
+seq	6434	vm_natural_history_display_case_monkey	areas/varrock	varrock.seq	medium	vm_ varrock museum stem; scripts
+seq	6435	vm_natural_history_display_case_monkey_fixed	areas/varrock	varrock.seq	medium	vm_ varrock museum stem; scripts
+seq	6438	vm_natural_history_display_case_penguin	areas/varrock	varrock.seq	medium	vm_ varrock museum stem; scripts
+seq	6439	vm_natural_history_display_case_penguin_fixed	areas/varrock	varrock.seq	medium	vm_ varrock museum stem; scripts
+seq	6432	vm_natural_history_display_case_seaslug	areas/varrock	varrock.seq	medium	vm_ varrock museum stem; scripts
+seq	6433	vm_natural_history_display_case_seaslug_fixed	areas/varrock	varrock.seq	medium	vm_ varrock museum stem; scripts
+seq	6430	vm_natural_history_display_case_snail	areas/varrock	varrock.seq	medium	vm_ varrock museum stem; scripts
+seq	6431	vm_natural_history_display_case_snail_fixed	areas/varrock	varrock.seq	medium	vm_ varrock museum stem; scripts
+seq	6452	vm_natural_history_display_case_snake	areas/varrock	varrock.seq	medium	vm_ varrock museum stem; scripts
+seq	6453	vm_natural_history_display_case_snake_fixed	areas/varrock	varrock.seq	medium	vm_ varrock museum stem; scripts
+seq	6442	vm_natural_history_display_case_terror_bird	areas/varrock	varrock.seq	medium	vm_ varrock museum stem; scripts
+seq	6443	vm_natural_history_display_case_terror_bird_fixed	areas/varrock	varrock.seq	medium	vm_ varrock museum stem; scripts
+seq	6444	vm_natural_history_display_case_wyvern	areas/varrock	varrock.seq	medium	vm_ varrock museum stem; scripts
+seq	6445	vm_natural_history_display_case_wyvern_fixed	areas/varrock	varrock.seq	medium	vm_ varrock museum stem; scripts
+seq	6464	vm_outside_gate_guard_ready	areas/varrock	varrock.seq	medium	vm_ varrock museum stem; scripts
+seq	6386	vm_painting_ponder_var_2	areas/varrock	varrock.seq	medium	vm_ varrock museum stem; scripts
+seq	11077	vm_patrol_route_workmen_no_plank_ready	quests/quest_perilousmoons	perilousmoons.seq	medium	pmoon digsite workers use it
+seq	6418	vm_patrol_route_workmen_no_plank_walk	quests/quest_perilousmoons	perilousmoons.seq	medium	pmoon digsite workers use it
+seq	6416	vm_patrol_route_workmen_plank_drop	areas/varrock	varrock.seq	medium	vm_ varrock museum stem; scripts
+seq	6417	vm_patrol_route_workmen_plank_pickup	areas/varrock	varrock.seq	medium	vm_ varrock museum stem; scripts
+seq	6415	vm_patrol_route_workmen_ready	areas/varrock	varrock.seq	medium	vm_ varrock museum stem; scripts
+seq	6414	vm_patrol_route_workmen_walk	areas/varrock	varrock.seq	medium	vm_ varrock museum stem; scripts
+seq	6423	vm_patrol_route_workmen_wheelbarrow_empty_ready	areas/varrock	varrock.seq	medium	vm_ varrock museum stem; scripts
+seq	6420	vm_patrol_route_workmen_wheelbarrow_empty_walk	areas/varrock	varrock.seq	medium	vm_ varrock museum stem; scripts
+seq	6422	vm_patrol_route_workmen_wheelbarrow_ready	areas/varrock	varrock.seq	medium	vm_ varrock museum stem; scripts
+seq	6419	vm_patrol_route_workmen_wheelbarrow_walk	areas/varrock	varrock.seq	medium	vm_ varrock museum stem; scripts
+seq	6421	vm_patrol_wheelbarrow_dumping_rocks	areas/varrock	varrock.seq	medium	vm_ varrock museum stem; scripts
+seq	6426	vm_pillar_flag_motion	areas/varrock	varrock.seq	medium	vm_ varrock museum stem; scripts
+seq	6462	vm_player_button_push	areas/varrock	varrock.seq	medium	vm_ varrock museum stem; scripts
+seq	6217	vm_player_use_specimen_brush	quests/quest_anothersliceofham	anothersliceofham.seq	medium	script anothersliceofham
+seq	6472	vm_school_girl_ready	areas/varrock	varrock.seq	medium	vm_ varrock museum stem; scripts
+seq	6473	vm_school_girl_ready_var1	areas/varrock	varrock.seq	medium	vm_ varrock museum stem; scripts
+seq	6474	vm_school_girl_ready_var2	areas/varrock	varrock.seq	medium	vm_ varrock museum stem; scripts
+seq	6475	vm_school_girl_ready_var3	areas/varrock	varrock.seq	medium	vm_ varrock museum stem; scripts
+seq	6471	vm_school_girl_skip	areas/varrock	varrock.seq	medium	vm_ varrock museum stem; scripts
+seq	6411	vm_school_teacher_male_ready	areas/varrock	varrock.seq	medium	vm_ varrock museum stem; scripts
+seq	6410	vm_school_teacher_male_walk	areas/varrock	varrock.seq	medium	vm_ varrock museum stem; scripts
+seq	6216	vm_specimen_brush_dust_spotanim	quests/quest_anothersliceofham	anothersliceofham.seq	medium	script anothersliceofham
+seq	6424	vm_wheelbarrow_loader	areas/varrock	varrock.seq	medium	vm_ varrock museum stem; scripts
+seq	6425	vm_wheelbarrow_loader_ready	areas/varrock	varrock.seq	medium	vm_ varrock museum stem; scripts
+seq	7722	vmi_chamber_blocked	minigames/minigame_volcanic_mine	volcanic_mine.seq	medium	fossil volcano mine locs
+seq	7723	vmi_chamber_idle	minigames/minigame_volcanic_mine	volcanic_mine.seq	medium	fossil volcano mine locs
+seq	7720	vmi_lava_whirlpool	minigames/minigame_volcanic_mine	volcanic_mine.seq	medium	fossil volcano mine locs
+seq	7712	vmi_mining_boulder_float	minigames/minigame_volcanic_mine	volcanic_mine.seq	medium	fossil volcano mine locs
+seq	7717	vmi_mining_boulder_small_destroy	minigames/minigame_volcanic_mine	volcanic_mine.seq	medium	fossil volcano mine locs
+seq	7711	vmi_mining_falling_stalactite	minigames/minigame_volcanic_mine	volcanic_mine.seq	medium	fossil volcano mine locs
+seq	11553	vmq3_cultist_hit	quests/quest_heartofdarkness	heartofdarkness.seq	high	ruling vmq3
+seq	11556	vmq3_cultist_special	quests/quest_heartofdarkness	heartofdarkness.seq	high	ruling vmq3
+seq	11560	vmq3_entrance_unlock	quests/quest_heartofdarkness	heartofdarkness.seq	high	ruling vmq3
+seq	11561	vmq3_injured_walk	quests/quest_heartofdarkness	heartofdarkness.seq	high	ruling vmq3
+seq	11563	vmq3_spike_trap_activate	quests/quest_heartofdarkness	heartofdarkness.seq	high	ruling vmq3
+seq	11562	vmq3_spike_trap_idle	quests/quest_heartofdarkness	heartofdarkness.seq	high	ruling vmq3
+seq	11564	vmq3_spike_trap_spear	quests/quest_heartofdarkness	heartofdarkness.seq	high	ruling vmq3
+seq	11565	vmq3_spike_trap_spear02	quests/quest_heartofdarkness	heartofdarkness.seq	high	ruling vmq3
+seq	11555	vmq3_stand	quests/quest_heartofdarkness	heartofdarkness.seq	high	ruling vmq3
+seq	11554	vmq3_take_knee	quests/quest_heartofdarkness	heartofdarkness.seq	high	ruling vmq3
+seq	11558	vmq3_tower_trial_4_boss_injured	quests/quest_heartofdarkness	heartofdarkness.seq	high	ruling vmq3
+seq	11559	vmq3_tower_trial_4_boss_injured_done	quests/quest_heartofdarkness	heartofdarkness.seq	high	ruling vmq3
+seq	11557	vmq3_tower_trial_4_boss_prayer	quests/quest_heartofdarkness	heartofdarkness.seq	high	ruling vmq3
+seq	12297	vmq4_arkan_blade_special	quests/quest_finaldawn	finaldawn.seq	high	ruling vmq4 finaldawn
+seq	12298	vmq4_arkan_blade_special_spotanim	quests/quest_finaldawn	finaldawn.seq	high	ruling vmq4 finaldawn
+seq	12299	vmq4_arkan_blade_special_spotanim_f	quests/quest_finaldawn	finaldawn.seq	high	ruling vmq4 finaldawn
+seq	12282	vmq4_bound_walk_f	quests/quest_finaldawn	finaldawn.seq	high	ruling vmq4 finaldawn
+seq	12306	vmq4_caique_peck	quests/quest_finaldawn	finaldawn.seq	high	ruling vmq4 finaldawn
+seq	12301	vmq4_chamber_guard_charge	quests/quest_finaldawn	finaldawn.seq	high	ruling vmq4 finaldawn
+seq	12302	vmq4_chamber_guard_smoke	quests/quest_finaldawn	finaldawn.seq	high	ruling vmq4 finaldawn
+seq	12261	vmq4_cultist_magic_water_cast01	quests/quest_finaldawn	finaldawn.seq	high	ruling vmq4 finaldawn
+seq	12265	vmq4_cultist_magic_water_cast02	quests/quest_finaldawn	finaldawn.seq	high	ruling vmq4 finaldawn
+seq	12226	vmq4_cultist_ranged_fire_launch_01	quests/quest_finaldawn	finaldawn.seq	high	ruling vmq4 finaldawn
+seq	12258	vmq4_enforcer_attack	quests/quest_finaldawn	finaldawn.seq	high	ruling vmq4 finaldawn
+seq	12277	vmq4_ennius_cast	quests/quest_finaldawn	finaldawn.seq	high	ruling vmq4 finaldawn
+seq	12275	vmq4_ennius_lines_special	quests/quest_finaldawn	finaldawn.seq	high	ruling vmq4 finaldawn
+seq	12254	vmq4_ennius_spin	quests/quest_finaldawn	finaldawn.seq	high	ruling vmq4 finaldawn
+seq	12305	vmq4_human_caique_pet	quests/quest_finaldawn	finaldawn.seq	high	ruling vmq4 finaldawn
+seq	12260	vmq4_human_fadein_walkmerge	quests/quest_finaldawn	finaldawn.seq	high	ruling vmq4 finaldawn
+seq	12259	vmq4_human_fadeout_walkmerge	quests/quest_finaldawn	finaldawn.seq	high	ruling vmq4 finaldawn
+seq	12304	vmq4_ikniu_idle	quests/quest_finaldawn	finaldawn.seq	high	ruling vmq4 finaldawn
+seq	12264	vmq4_impact_cultist_magic_water_01	quests/quest_finaldawn	finaldawn.seq	high	ruling vmq4 finaldawn
+seq	12268	vmq4_impact_cultist_magic_water_02	quests/quest_finaldawn	finaldawn.seq	high	ruling vmq4 finaldawn
+seq	12270	vmq4_impact_cultist_ranged_fire_01	quests/quest_finaldawn	finaldawn.seq	high	ruling vmq4 finaldawn
+seq	12233	vmq4_metzli_cast	quests/quest_finaldawn	finaldawn.seq	high	ruling vmq4 finaldawn
+seq	12250	vmq4_metzli_kneel_down	quests/quest_finaldawn	finaldawn.seq	high	ruling vmq4 finaldawn
+seq	12251	vmq4_metzli_kneel_down_highpriority	quests/quest_finaldawn	finaldawn.seq	high	ruling vmq4 finaldawn
+seq	12252	vmq4_metzli_kneeling_loop	quests/quest_finaldawn	finaldawn.seq	high	ruling vmq4 finaldawn
+seq	12231	vmq4_metzli_magic_water_cast01	quests/quest_finaldawn	finaldawn.seq	high	ruling vmq4 finaldawn
+seq	12228	vmq4_metzli_ranged_fire_launch_enraged_01	quests/quest_finaldawn	finaldawn.seq	high	ruling vmq4 finaldawn
+seq	12253	vmq4_metzli_standup	quests/quest_finaldawn	finaldawn.seq	high	ruling vmq4 finaldawn
+seq	12257	vmq4_moon_puzzle_fire_01_despawn	quests/quest_finaldawn	finaldawn.seq	high	ruling vmq4 finaldawn
+seq	12256	vmq4_moon_puzzle_fire_01_idle	quests/quest_finaldawn	finaldawn.seq	high	ruling vmq4 finaldawn
+seq	12255	vmq4_moon_puzzle_fire_01_spawn	quests/quest_finaldawn	finaldawn.seq	high	ruling vmq4 finaldawn
+seq	12263	vmq4_projectile_cultist_magic_water_01	quests/quest_finaldawn	finaldawn.seq	high	ruling vmq4 finaldawn
+seq	12267	vmq4_projectile_cultist_magic_water_02	quests/quest_finaldawn	finaldawn.seq	high	ruling vmq4 finaldawn
+seq	12269	vmq4_projectile_cultist_ranged_fire_01	quests/quest_finaldawn	finaldawn.seq	high	ruling vmq4 finaldawn
+seq	12274	vmq4_protection_cultist_magic_absorb	quests/quest_finaldawn	finaldawn.seq	high	ruling vmq4 finaldawn
+seq	12273	vmq4_protection_cultist_magic_air_despawn_01	quests/quest_finaldawn	finaldawn.seq	high	ruling vmq4 finaldawn
+seq	12272	vmq4_protection_cultist_magic_air_idle_01	quests/quest_finaldawn	finaldawn.seq	high	ruling vmq4 finaldawn
+seq	12271	vmq4_protection_cultist_magic_air_spawn_01	quests/quest_finaldawn	finaldawn.seq	high	ruling vmq4 finaldawn
+seq	12281	vmq4_protection_ennius_cast	quests/quest_finaldawn	finaldawn.seq	high	ruling vmq4 finaldawn
+seq	14536	vmq4_protection_ennius_cast_short	quests/quest_finaldawn	finaldawn.seq	high	ruling vmq4 finaldawn
+seq	12300	vmq4_slap_anim	quests/quest_finaldawn	finaldawn.seq	high	ruling vmq4 finaldawn
+seq	12246	vmq4_teleport_metzli_disappear_despawn_01	quests/quest_finaldawn	finaldawn.seq	high	ruling vmq4 finaldawn
+seq	12245	vmq4_teleport_metzli_disappear_idle_01	quests/quest_finaldawn	finaldawn.seq	high	ruling vmq4 finaldawn
+seq	12247	vmq4_teleport_metzli_reappear_idle_01	quests/quest_finaldawn	finaldawn.seq	high	ruling vmq4 finaldawn
+seq	12249	vmq4_transform_metzli_moon	quests/quest_finaldawn	finaldawn.seq	high	ruling vmq4 finaldawn
+seq	12248	vmq4_transform_metzli_sun	quests/quest_finaldawn	finaldawn.seq	high	ruling vmq4 finaldawn
+seq	12303	vmq4_zyanyi_sitting_idle	quests/quest_finaldawn	finaldawn.seq	high	ruling vmq4 finaldawn
+seq	1235	voyage_well	quests/quest_regicide	regicide.seq	medium	regicide voyage temple locs
+seq	694	vulnerability_casting	skill_combat	skill_combat.seq	medium	curse spell; dbrow skill_combat
+seq	695	vulnerability_impact	skill_combat	skill_combat.seq	medium	curse spell; dbrow skill_combat
+seq	2024	vulture_fly	quests/quest_ragandboneman	ragandboneman.seq	medium	rag vulture npcs
+seq	2025	vulture_fly_attack	quests/quest_ragandboneman	ragandboneman.seq	medium	rag vulture npcs
+seq	2026	vulture_fly_death	quests/quest_ragandboneman	ragandboneman.seq	medium	rag vulture npcs
+seq	2020	vulture_ground_block	quests/quest_ragandboneman	ragandboneman.seq	medium	rag vulture npcs
+seq	2017	vulture_ground_ready	quests/quest_ragandboneman	ragandboneman.seq	medium	rag vulture npcs
+seq	2016	vulture_walk	quests/quest_ragandboneman	ragandboneman.seq	medium	rag vulture npcs
+seq	8701	vyrelady_ready	quests/quest_sinsofthefather	sinsofthefather.seq	medium	scripts sinsofthefather
+seq	8704	vyrelord_barrage	quests/quest_sinsofthefather	sinsofthefather.seq	medium	scripts sinsofthefather
+seq	8705	vyrelord_claw	quests/quest_sinsofthefather	sinsofthefather.seq	medium	scripts sinsofthefather
+seq	8723	vyrelord_disintegrate	quests/quest_sinsofthefather	sinsofthefather.seq	medium	scripts sinsofthefather
+seq	8724	vyrelord_disintegrate_spotanim	quests/quest_sinsofthefather	sinsofthefather.seq	medium	scripts sinsofthefather
+seq	8731	vyrelord_drakan_despawn	quests/quest_sinsofthefather	sinsofthefather.seq	medium	scripts sinsofthefather
+seq	8732	vyrelord_drakan_despawn_spotanim	quests/quest_sinsofthefather	sinsofthefather.seq	medium	scripts sinsofthefather
+seq	8734	vyrelord_drakan_imprison	quests/quest_sinsofthefather	sinsofthefather.seq	medium	scripts sinsofthefather
+seq	8736	vyrelord_drakan_imprison_spotanim	quests/quest_sinsofthefather	sinsofthefather.seq	medium	scripts sinsofthefather
+seq	8740	vyrelord_drakan_incinerate	quests/quest_sinsofthefather	sinsofthefather.seq	medium	scripts sinsofthefather
+seq	8739	vyrelord_drakan_obliterate	quests/quest_sinsofthefather	sinsofthefather.seq	medium	scripts sinsofthefather
+seq	8726	vyrelord_drakan_ready	quests/quest_sinsofthefather	sinsofthefather.seq	medium	scripts sinsofthefather
+seq	8729	vyrelord_drakan_spawn	quests/quest_sinsofthefather	sinsofthefather.seq	medium	scripts sinsofthefather
+seq	8730	vyrelord_drakan_spawn_spotanim	quests/quest_sinsofthefather	sinsofthefather.seq	medium	scripts sinsofthefather
+seq	8725	vyrelord_drakan_walk	quests/quest_sinsofthefather	sinsofthefather.seq	medium	scripts sinsofthefather
+seq	8728	vyrelord_drakan_walk_dramatic_loop	quests/quest_sinsofthefather	sinsofthefather.seq	medium	scripts sinsofthefather
+seq	8710	vyrelord_grounded_death	quests/quest_sinsofthefather	sinsofthefather.seq	medium	scripts sinsofthefather
+seq	8717	vyrelord_new_ground_attack	quests/quest_sinsofthefather	sinsofthefather.seq	medium	scripts sinsofthefather
+seq	8741	vyrelord_obliterate_death	quests/quest_sinsofthefather	sinsofthefather.seq	medium	scripts sinsofthefather
+seq	8733	vyrelord_reachforladder	quests/quest_sinsofthefather	sinsofthefather.seq	medium	scripts sinsofthefather
+seq	8703	vyrelord_ready	quests/quest_sinsofthefather	sinsofthefather.seq	medium	scripts sinsofthefather
+seq	13915	vyrelord_run	quests/quest_sinsofthefather	sinsofthefather.seq	medium	scripts sinsofthefather
+seq	8722	vyrelord_summon	quests/quest_sinsofthefather	sinsofthefather.seq	medium	scripts sinsofthefather
+seq	8744	vyrelord_transform_pt1	quests/quest_sinsofthefather	sinsofthefather.seq	medium	scripts sinsofthefather
+seq	8745	vyrelord_transform_pt2	quests/quest_sinsofthefather	sinsofthefather.seq	medium	scripts sinsofthefather
+seq	15167	vyrelord_transform_pt1_loop	quests/quest_sinsofthefather	sinsofthefather.seq	medium	scripts sinsofthefather
+seq	8735	vyrelord_trapped	quests/quest_sinsofthefather	sinsofthefather.seq	medium	scripts sinsofthefather
+seq	8743	vyrelord_trapped_despawn	quests/quest_sinsofthefather	sinsofthefather.seq	medium	scripts sinsofthefather
+seq	8737	vyrelord_trapped_idle	quests/quest_sinsofthefather	sinsofthefather.seq	medium	scripts sinsofthefather
+seq	8738	vyrelord_trapped_spotanim	quests/quest_sinsofthefather	sinsofthefather.seq	medium	scripts sinsofthefather
+seq	8742	vyrelord_vanescula_despawn	quests/quest_sinsofthefather	sinsofthefather.seq	medium	scripts sinsofthefather
+seq	8719	vyrelord_vanstrom_klaus_defend	quests/quest_sinsofthefather	sinsofthefather.seq	medium	scripts sinsofthefather
+seq	8702	vyrelord_walk	quests/quest_sinsofthefather	sinsofthefather.seq	medium	scripts sinsofthefather
+seq	1600	waa_goal_ready	skill_agility	skill_agility.seq	medium	werewolf course; follows agility
+seq	1616	waa_homo_arachnus_attack	quests/quest_fenkenstrain	fenkenstrain.seq	medium	fenk experiment npcs
+seq	1618	waa_homo_arachnus_death	quests/quest_fenkenstrain	fenkenstrain.seq	medium	fenk experiment npcs
+seq	1617	waa_homo_arachnus_defend	quests/quest_fenkenstrain	fenkenstrain.seq	medium	fenk experiment npcs
+seq	1614	waa_homo_arachnus_ready	quests/quest_fenkenstrain	fenkenstrain.seq	medium	fenk experiment npcs
+seq	1615	waa_homo_arachnus_walk	quests/quest_fenkenstrain	fenkenstrain.seq	medium	fenk experiment npcs
+seq	1612	waa_ovinocanus_attack	quests/quest_fenkenstrain	fenkenstrain.seq	medium	fenk experiment npcs
+seq	1611	waa_ovinocanus_death	quests/quest_fenkenstrain	fenkenstrain.seq	medium	fenk experiment npcs
+seq	1613	waa_ovinocanus_defend	quests/quest_fenkenstrain	fenkenstrain.seq	medium	fenk experiment npcs
+seq	1609	waa_ovinocanus_ready	quests/quest_fenkenstrain	fenkenstrain.seq	medium	fenk experiment npcs
+seq	1610	waa_ovinocanus_walk	quests/quest_fenkenstrain	fenkenstrain.seq	medium	fenk experiment npcs
+seq	1607	waa_skullball_ready	skill_agility	skill_agility.seq	medium	werewolf course; follows agility
+seq	1608	waa_skullball_walk	skill_agility	skill_agility.seq	medium	werewolf course; follows agility
 seq	526	wake	stay	-	high	no evidence of home
 seq	527	wake2	stay	-	high	no evidence of home
 seq	3807	wake_up	stay	-	high	no evidence of home
-seq	5752	wake_up_ready	quests/quest_soulsbane	configs/soulsbane.seq	medium	soulbane npc
+seq	5752	wake_up_ready	quests/quest_soulsbane	soulsbane.seq	medium	soulbane npc
 seq	7272	walk_forward_clue_scroll	stay	-	high	no evidence of home
 seq	1146	walk_walkingstick	stay	-	high	no evidence of home
-seq	1799	wall_beast_combat_ready	quests/quest_tearsofguthix	configs/tearsofguthix.seq	high	follows owner npcs
-seq	1798	wall_beast_ready	quests/quest_tearsofguthix	configs/tearsofguthix.seq	high	follows owner npcs
+seq	1799	wall_beast_combat_ready	quests/quest_tearsofguthix	tearsofguthix.seq	high	follows owner npcs
+seq	1798	wall_beast_ready	quests/quest_tearsofguthix	tearsofguthix.seq	high	follows owner npcs
 seq	2558	wall_crush_spell_casting	stay	-	high	no evidence of home
 seq	2560	wall_crush_spell_impact	stay	-	high	no evidence of home
 seq	2559	wall_crush_spell_travel	stay	-	high	no evidence of home
-seq	2365	wallasalki_attack	areas/area_waterbirth_island	configs/waterbirth_island.seq	medium	waterbirth dungeon monster
-seq	2367	wallasalki_death	areas/area_waterbirth_island	configs/waterbirth_island.seq	medium	waterbirth dungeon monster
-seq	2366	wallasalki_defend	areas/area_waterbirth_island	configs/waterbirth_island.seq	medium	waterbirth dungeon monster
-seq	2364	wallasalki_ready	areas/area_waterbirth_island	configs/waterbirth_island.seq	medium	waterbirth dungeon monster
-seq	2363	wallasalki_walk	areas/area_waterbirth_island	configs/waterbirth_island.seq	medium	waterbirth dungeon monster
-seq	14226	wallkit_drakan01_open	areas/area_castle_drakan	configs/castle_drakan.seq	medium	castle drakan door locs
-seq	14225	wallkit_drakan01_closed_idle	areas/area_castle_drakan	configs/castle_drakan.seq	medium	castle drakan door locs
-seq	14227	wallkit_drakan01_open_idle	areas/area_castle_drakan	configs/castle_drakan.seq	medium	castle drakan door locs
-seq	9500	wallkit_tomb_crocodile01_idle01	minigames/minigame_toa	configs/toa.seq	medium	toa wall locs
-seq	9497	wallkit_tomb_monkey01_blink01	minigames/minigame_toa	configs/toa.seq	medium	toa wall locs
-seq	12608	wallkit_wood01_barwindow	quests/quest_pandemonium	configs/pandemonium.seq	low	pandemonium bar loc
-seq	2721	wanted_crystal_ball_scan	quests/quest_wanted	configs/wanted.seq	high	stem wanted; scripts
-seq	2722	wanted_crystal_ball_scan_spot	quests/quest_wanted	configs/wanted.seq	high	stem wanted; scripts
-seq	2724	wanted_human_injured_cutscene	quests/quest_wanted	configs/wanted.seq	high	stem wanted; scripts
-seq	2727	wanted_interrupt_teleport	quests/quest_wanted	configs/wanted.seq	high	stem wanted; scripts
-seq	2726	wanted_prayer_anim	quests/quest_wanted	configs/wanted.seq	high	stem wanted; scripts
-seq	2728	wanted_ranger_ready	quests/quest_wanted	configs/wanted.seq	high	stem wanted; scripts
-seq	2720	wanted_solus_summon	quests/quest_wanted	configs/wanted.seq	high	stem wanted; scripts
-seq	2725	wanted_teleport_in	quests/quest_wanted	configs/wanted.seq	high	stem wanted; scripts
-seq	9722	wardens_p3_tile	minigames/minigame_toa	configs/toa.seq	medium	toa wardens
-seq	4166	warguild_animate	minigames/minigame_warriorsguild	configs/warriorsguild.seq	high	stem warguild
-seq	4167	warguild_animate_reverse	minigames/minigame_warriorsguild	configs/warriorsguild.seq	high	stem warguild
-seq	4161	warguild_arm_anim	minigames/minigame_warriorsguild	configs/warriorsguild.seq	high	stem warguild
-seq	4170	warguild_blade_def	minigames/minigame_warriorsguild	configs/warriorsguild.seq	high	stem warguild
-seq	4174	warguild_blade_fail	minigames/minigame_warriorsguild	configs/warriorsguild.seq	high	stem warguild
-seq	4168	warguild_blunt_def	minigames/minigame_warriorsguild	configs/warriorsguild.seq	high	stem warguild
-seq	4172	warguild_blunt_fail	minigames/minigame_warriorsguild	configs/warriorsguild.seq	high	stem warguild
-seq	4157	warguild_catapult_fire	minigames/minigame_warriorsguild	configs/warriorsguild.seq	high	stem warguild
-seq	4158	warguild_catapult_set	minigames/minigame_warriorsguild	configs/warriorsguild.seq	high	stem warguild
-seq	4159	warguild_catapult_set_arm	minigames/minigame_warriorsguild	configs/warriorsguild.seq	high	stem warguild
-seq	4160	warguild_catapult_set_fire	minigames/minigame_warriorsguild	configs/warriorsguild.seq	high	stem warguild
-seq	4162	warguild_dummy_spring	minigames/minigame_warriorsguild	configs/warriorsguild.seq	high	stem warguild
-seq	4164	warguild_dummy_spring_down	minigames/minigame_warriorsguild	configs/warriorsguild.seq	high	stem warguild
-seq	4163	warguild_dummy_spring_up	minigames/minigame_warriorsguild	configs/warriorsguild.seq	high	stem warguild
-seq	4171	warguild_mage_def	minigames/minigame_warriorsguild	configs/warriorsguild.seq	high	stem warguild
-seq	4175	warguild_mage_fail	minigames/minigame_warriorsguild	configs/warriorsguild.seq	high	stem warguild
-seq	4177	warguild_parry_defend	skill_combat	configs/skill_combat.seq	medium	parrying dagger objs
-seq	4165	warguild_projspin	minigames/minigame_warriorsguild	configs/warriorsguild.seq	high	stem warguild
-seq	4176	warguild_sparks	minigames/minigame_warriorsguild	configs/warriorsguild.seq	high	stem warguild
-seq	4169	warguild_spike_def	minigames/minigame_warriorsguild	configs/warriorsguild.seq	high	stem warguild
-seq	4173	warguild_spike_fail	minigames/minigame_warriorsguild	configs/warriorsguild.seq	high	stem warguild
-seq	4133	washing_line_pigeon	areas/varrock	configs/varrock.seq	low	fai_varrock pigeon locs
+seq	2365	wallasalki_attack	areas/area_waterbirth_island	waterbirth_island.seq	medium	waterbirth dungeon monster
+seq	2367	wallasalki_death	areas/area_waterbirth_island	waterbirth_island.seq	medium	waterbirth dungeon monster
+seq	2366	wallasalki_defend	areas/area_waterbirth_island	waterbirth_island.seq	medium	waterbirth dungeon monster
+seq	2364	wallasalki_ready	areas/area_waterbirth_island	waterbirth_island.seq	medium	waterbirth dungeon monster
+seq	2363	wallasalki_walk	areas/area_waterbirth_island	waterbirth_island.seq	medium	waterbirth dungeon monster
+seq	14226	wallkit_drakan01_open	areas/area_castle_drakan	castle_drakan.seq	medium	castle drakan door locs
+seq	14225	wallkit_drakan01_closed_idle	areas/area_castle_drakan	castle_drakan.seq	medium	castle drakan door locs
+seq	14227	wallkit_drakan01_open_idle	areas/area_castle_drakan	castle_drakan.seq	medium	castle drakan door locs
+seq	9500	wallkit_tomb_crocodile01_idle01	minigames/minigame_toa	toa.seq	medium	toa wall locs
+seq	9497	wallkit_tomb_monkey01_blink01	minigames/minigame_toa	toa.seq	medium	toa wall locs
+seq	12608	wallkit_wood01_barwindow	quests/quest_pandemonium	pandemonium.seq	low	pandemonium bar loc
+seq	2721	wanted_crystal_ball_scan	quests/quest_wanted	wanted.seq	high	stem wanted; scripts
+seq	2722	wanted_crystal_ball_scan_spot	quests/quest_wanted	wanted.seq	high	stem wanted; scripts
+seq	2724	wanted_human_injured_cutscene	quests/quest_wanted	wanted.seq	high	stem wanted; scripts
+seq	2727	wanted_interrupt_teleport	quests/quest_wanted	wanted.seq	high	stem wanted; scripts
+seq	2726	wanted_prayer_anim	quests/quest_wanted	wanted.seq	high	stem wanted; scripts
+seq	2728	wanted_ranger_ready	quests/quest_wanted	wanted.seq	high	stem wanted; scripts
+seq	2720	wanted_solus_summon	quests/quest_wanted	wanted.seq	high	stem wanted; scripts
+seq	2725	wanted_teleport_in	quests/quest_wanted	wanted.seq	high	stem wanted; scripts
+seq	9722	wardens_p3_tile	minigames/minigame_toa	toa.seq	medium	toa wardens
+seq	4166	warguild_animate	minigames/minigame_warriorsguild	warriorsguild.seq	high	stem warguild
+seq	4167	warguild_animate_reverse	minigames/minigame_warriorsguild	warriorsguild.seq	high	stem warguild
+seq	4161	warguild_arm_anim	minigames/minigame_warriorsguild	warriorsguild.seq	high	stem warguild
+seq	4170	warguild_blade_def	minigames/minigame_warriorsguild	warriorsguild.seq	high	stem warguild
+seq	4174	warguild_blade_fail	minigames/minigame_warriorsguild	warriorsguild.seq	high	stem warguild
+seq	4168	warguild_blunt_def	minigames/minigame_warriorsguild	warriorsguild.seq	high	stem warguild
+seq	4172	warguild_blunt_fail	minigames/minigame_warriorsguild	warriorsguild.seq	high	stem warguild
+seq	4157	warguild_catapult_fire	minigames/minigame_warriorsguild	warriorsguild.seq	high	stem warguild
+seq	4158	warguild_catapult_set	minigames/minigame_warriorsguild	warriorsguild.seq	high	stem warguild
+seq	4159	warguild_catapult_set_arm	minigames/minigame_warriorsguild	warriorsguild.seq	high	stem warguild
+seq	4160	warguild_catapult_set_fire	minigames/minigame_warriorsguild	warriorsguild.seq	high	stem warguild
+seq	4162	warguild_dummy_spring	minigames/minigame_warriorsguild	warriorsguild.seq	high	stem warguild
+seq	4164	warguild_dummy_spring_down	minigames/minigame_warriorsguild	warriorsguild.seq	high	stem warguild
+seq	4163	warguild_dummy_spring_up	minigames/minigame_warriorsguild	warriorsguild.seq	high	stem warguild
+seq	4171	warguild_mage_def	minigames/minigame_warriorsguild	warriorsguild.seq	high	stem warguild
+seq	4175	warguild_mage_fail	minigames/minigame_warriorsguild	warriorsguild.seq	high	stem warguild
+seq	4177	warguild_parry_defend	skill_combat	skill_combat.seq	medium	parrying dagger objs
+seq	4165	warguild_projspin	minigames/minigame_warriorsguild	warriorsguild.seq	high	stem warguild
+seq	4176	warguild_sparks	minigames/minigame_warriorsguild	warriorsguild.seq	high	stem warguild
+seq	4169	warguild_spike_def	minigames/minigame_warriorsguild	warriorsguild.seq	high	stem warguild
+seq	4173	warguild_spike_fail	minigames/minigame_warriorsguild	warriorsguild.seq	high	stem warguild
+seq	4133	washing_line_pigeon	areas/varrock	varrock.seq	low	fai_varrock pigeon locs
 seq	3720	water_effect	stay	-	high	no evidence of home
-seq	522	water_foam	areas/area_cam_torum	configs/cam_torum.seq	medium	cam_torum foam locs
+seq	522	water_foam	areas/area_cam_torum	cam_torum.seq	medium	cam_torum foam locs
 seq	465	watersplash	stay	-	high	no evidence of home
 seq	914	watersplash_small	stay	-	high	no evidence of home
-seq	9450	waterwheel_chute	skill_smithing	configs/skill_smithing.seq	medium	giants foundry loc
+seq	9450	waterwheel_chute	skill_smithing	skill_smithing.seq	medium	giants foundry loc
 seq	1729	waterwheel_spin	stay	-	high	no evidence of home
 seq	12513	waterwheel_spin_counter	stay	-	high	no evidence of home
-seq	691	wave_casting	skill_combat	configs/skill_combat.seq	medium	wave spells; skill_combat spells
+seq	691	wave_casting	skill_combat	skill_combat.seq	medium	wave spells; skill_combat spells

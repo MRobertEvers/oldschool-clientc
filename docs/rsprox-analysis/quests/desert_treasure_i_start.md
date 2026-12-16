@@ -1,9 +1,9 @@
 # Desert Treasure I, section "start" (RSProx 4621, 4622, 4625 camp pages, 4629 [4200..4330])
 
-Files: `quest_deserttreasure/scripts/dt_start.rs2` (rewritten), `dt_start_eblis_complete.rs2` (new, a stub for the
+Files: `quest_deserttreasure/osrs243/dt_start.rs2` (rewritten), `dt_start_eblis_complete.rs2` (new, a stub for the
 pyramid section), `configs/deserttreasure.constant` (`^dt_s_started .. ^dt_s_elders`, `^dt_mirror_view_ticks`),
-`quest_itexam/scripts/archaeological_expert.rs2` (Terry's DT arms now `@dt_terry_balando`),
-`shop/prifddinas/scripts/the_big_heist_lodge.rs2` (its op 3 binding moved to dt_start), `general/scripts/banknote_exchange.rs2`
+`quest_itexam/osrs243/archaeological_expert.rs2` (Terry's DT arms now `@dt_terry_balando`),
+`shop/prifddinas/osrs243/the_big_heist_lodge.rs2` (its op 3 binding moved to dt_start), `general/osrs243/banknote_exchange.rs2`
 (Tiles's menu and result box), `test/quests/deserttreasure.lua` (leg 1 rows, marked UNRUN).
 The tree was compiled privately (`sscompile`, rc=0, nothing in a dt_/itexam file in the log). Nothing was run.
 

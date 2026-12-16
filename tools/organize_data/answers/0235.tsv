@@ -1,162 +1,162 @@
 type	id	name	home_folder	home_file	confidence	reason
-loc	50831	icon_circle_wall01	minigames/minigame_colosseum	configs/colosseum.loc	medium	stem icon_; colosseum squares
-loc	50832	icon_circle_wall02	minigames/minigame_colosseum	configs/colosseum.loc	medium	stem icon_; colosseum squares
-loc	50833	icon_circle_wall03	minigames/minigame_colosseum	configs/colosseum.loc	medium	stem icon_; colosseum squares
-loc	50834	icon_circle_wall04	minigames/minigame_colosseum	configs/colosseum.loc	medium	stem icon_; colosseum squares
-loc	50835	icon_circle_wall05	minigames/minigame_colosseum	configs/colosseum.loc	medium	stem icon_; colosseum squares
-loc	50836	icon_circle_wall06	minigames/minigame_colosseum	configs/colosseum.loc	medium	stem icon_; colosseum squares
-loc	50837	icon_circle_wall07	minigames/minigame_colosseum	configs/colosseum.loc	medium	stem icon_; colosseum squares
-loc	50838	icon_circle_wall08	minigames/minigame_colosseum	configs/colosseum.loc	medium	stem icon_; colosseum squares
-loc	50839	icon_circle_wall09	minigames/minigame_colosseum	configs/colosseum.loc	medium	stem icon_; colosseum squares
-loc	50840	icon_circle_wall10	minigames/minigame_colosseum	configs/colosseum.loc	medium	stem icon_; colosseum squares
-loc	50841	icon_circle_wall11	minigames/minigame_colosseum	configs/colosseum.loc	medium	stem icon_; colosseum squares
-loc	50842	icon_circle_wall12	minigames/minigame_colosseum	configs/colosseum.loc	medium	stem icon_; colosseum squares
-loc	50843	icon_circle_wall13	minigames/minigame_colosseum	configs/colosseum.loc	medium	stem icon_; colosseum squares
-loc	50844	icon_circle_wall14	minigames/minigame_colosseum	configs/colosseum.loc	medium	stem icon_; colosseum squares
-loc	50845	icon_circle_wall15	minigames/minigame_colosseum	configs/colosseum.loc	medium	stem icon_; colosseum squares
-loc	50846	icon_circle_wall16	minigames/minigame_colosseum	configs/colosseum.loc	medium	stem icon_; colosseum squares
-loc	41570	icon_crystal	areas/area_camdozaal	configs/camdozaal.loc	medium	placed camdozaal; imcando stem
-loc	50849	icon_diag_wall01	minigames/minigame_colosseum	configs/colosseum.loc	medium	stem icon_; colosseum squares
-loc	50850	icon_diag_wall02	minigames/minigame_colosseum	configs/colosseum.loc	medium	stem icon_; colosseum squares
-loc	41393	icon_imcando_cooking	areas/area_camdozaal	configs/camdozaal.loc	medium	placed camdozaal; imcando stem
-loc	41572	icon_imcando_cooking_vis	areas/area_camdozaal	configs/camdozaal.loc	medium	placed camdozaal; imcando stem
-loc	41396	icon_imcando_default	areas/area_camdozaal	configs/camdozaal.loc	medium	placed camdozaal; imcando stem
-loc	41575	icon_imcando_default_vis	areas/area_camdozaal	configs/camdozaal.loc	medium	placed camdozaal; imcando stem
-loc	41394	icon_imcando_defence	areas/area_camdozaal	configs/camdozaal.loc	medium	placed camdozaal; imcando stem
-loc	41573	icon_imcando_defence_vis	areas/area_camdozaal	configs/camdozaal.loc	medium	placed camdozaal; imcando stem
-loc	41392	icon_imcando_fish	areas/area_camdozaal	configs/camdozaal.loc	medium	placed camdozaal; imcando stem
-loc	41571	icon_imcando_fish_vis	areas/area_camdozaal	configs/camdozaal.loc	medium	placed camdozaal; imcando stem
-loc	41395	icon_imcando_mine	areas/area_camdozaal	configs/camdozaal.loc	medium	placed camdozaal; imcando stem
-loc	41574	icon_imcando_mine_vis	areas/area_camdozaal	configs/camdozaal.loc	medium	placed camdozaal; imcando stem
-loc	41397	icon_imcando_zaros	areas/area_camdozaal	configs/camdozaal.loc	medium	placed camdozaal; imcando stem
-obj	32474	cargo_crate_rum_brimhaven	sailing	configs/cargo_crates_bas.obj	high	cargo crate family; sailing
-loc	41576	icon_imcando_zaros_vis	areas/area_camdozaal	configs/camdozaal.loc	medium	placed camdozaal; imcando stem
-loc	50847	icon_pillar_round01	minigames/minigame_colosseum	configs/colosseum.loc	medium	stem icon_; colosseum squares
-loc	50848	icon_pillar_sharp01	minigames/minigame_colosseum	configs/colosseum.loc	medium	stem icon_; colosseum squares
-loc	6655	ics_brokenlogs	quests/quest_icthlarin	configs/icthlarin.loc	high	stem ics_; Icthlarin pyramid
-loc	6656	ics_floor_cloth	quests/quest_icthlarin	configs/icthlarin.loc	high	stem ics_; Icthlarin pyramid
-loc	6619	ics_pyramid_back_door_skew	quests/quest_icthlarin	configs/icthlarin.loc	high	stem ics_; Icthlarin pyramid
-loc	6617	ics_pyramid_wall_flatskew	quests/quest_icthlarin	configs/icthlarin.loc	high	stem ics_; Icthlarin pyramid
-loc	6618	ics_pyramid_wall_flatskew_corn	quests/quest_icthlarin	configs/icthlarin.loc	high	stem ics_; Icthlarin pyramid
-loc	44058	ics_sarcophigi_door_2_noop	quests/quest_icthlarin	configs/icthlarin.loc	high	stem ics_; Icthlarin pyramid
-loc	44057	ics_sarcophigi_door_2_op	quests/quest_icthlarin	configs/icthlarin.loc	high	stem ics_; Icthlarin pyramid
-loc	6631	ics_sarcophigi_door_inac2	quests/quest_icthlarin	configs/icthlarin.loc	high	stem ics_; Icthlarin pyramid
-loc	44064	ics_wall_crack_noop	quests/quest_icthlarin	configs/icthlarin.loc	high	stem ics_; Icthlarin pyramid
-loc	6622	icthal_entrance	areas/area_desert	configs/desert.loc	medium	Sophanem city; placed area_desert
-loc	6651	icthalarins_left	areas/area_desert	configs/desert.loc	medium	Sophanem city; placed area_desert
-loc	6652	icthalarins_right	areas/area_desert	configs/desert.loc	medium	Sophanem city; placed area_desert
-loc	6602	icthalarins_awning	areas/area_desert	configs/desert.loc	medium	Sophanem city; placed area_desert
-loc	6578	icthalarins_bananatreeempty	areas/area_desert	configs/desert.loc	medium	Sophanem city; placed area_desert
-loc	6653	icthalarins_bridge_bit	areas/area_desert	configs/desert.loc	medium	Sophanem city; placed area_desert
-loc	6562	icthalarins_city_wall	areas/area_desert	configs/desert.loc	medium	Sophanem city; placed area_desert
-loc	6564	icthalarins_city_wall_lev2	areas/area_desert	configs/desert.loc	medium	Sophanem city; placed area_desert
-loc	44055	icthalarins_city_wall_sand01	areas/area_desert	configs/desert.loc	medium	Sophanem city; placed area_desert
-loc	44056	icthalarins_city_wall_sand02	areas/area_desert	configs/desert.loc	medium	Sophanem city; placed area_desert
-loc	6563	icthalarins_city_wall_tablet	areas/area_desert	configs/desert.loc	medium	Sophanem city; placed area_desert
-loc	6565	icthalarins_city_wall_tablet_lev2	areas/area_desert	configs/desert.loc	medium	Sophanem city; placed area_desert
-loc	6599	icthalarins_city_wall_top	areas/area_desert	configs/desert.loc	medium	Sophanem city; placed area_desert
-loc	6594	icthalarins_crumblywall1	areas/area_desert	configs/desert.loc	medium	Sophanem city; placed area_desert
-loc	6596	icthalarins_crumblywall2	areas/area_desert	configs/desert.loc	medium	Sophanem city; placed area_desert
-loc	6595	icthalarins_crumblywall1r	areas/area_desert	configs/desert.loc	medium	Sophanem city; placed area_desert
-loc	6588	icthalarins_door_arch	areas/area_desert	configs/desert.loc	medium	Sophanem city; placed area_desert
-loc	6589	icthalarins_door_arch_mirror	areas/area_desert	configs/desert.loc	medium	Sophanem city; placed area_desert
-loc	6625	icthalarins_door_mirror	areas/area_desert	configs/desert.loc	medium	Sophanem city; placed area_desert
-loc	6627	icthalarins_door_open_mirror	areas/area_desert	configs/desert.loc	medium	Sophanem city; placed area_desert
-loc	6590	icthalarins_exterior_wall	areas/area_desert	configs/desert.loc	medium	Sophanem city; placed area_desert
-loc	6591	icthalarins_exterior_wall_lvl2	areas/area_desert	configs/desert.loc	medium	Sophanem city; placed area_desert
-loc	6603	icthalarins_floor_depth1	quests/quest_icthlarin	configs/icthlarin.loc	medium	quest_icthlarin square 51_143
-loc	6604	icthalarins_floor_depth2	quests/quest_icthlarin	configs/icthlarin.loc	medium	quest_icthlarin square 51_143
-loc	6571	icthalarins_furmarket	areas/area_desert	configs/desert.loc	medium	Sophanem city; placed area_desert
-loc	6570	icthalarins_gemmarket	areas/area_desert	configs/desert.loc	medium	Sophanem city; placed area_desert
-loc	6576	icthalarins_guideropes1	areas/area_desert	configs/desert.loc	medium	Sophanem city; placed area_desert
-loc	6592	icthalarins_interior_wall	areas/area_desert	configs/desert.loc	medium	Sophanem city; placed area_desert
-loc	6593	icthalarins_interior_wall_vari	areas/area_desert	configs/desert.loc	medium	Sophanem city; placed area_desert
-loc	6600	icthalarins_rampart	areas/area_desert	configs/desert.loc	medium	Sophanem city; placed area_desert
-loc	6584	icthalarins_rockslide1	areas/area_desert	configs/desert.loc	medium	Sophanem city; placed area_desert
-loc	6585	icthalarins_rockslide2	areas/area_desert	configs/desert.loc	medium	Sophanem city; placed area_desert
-loc	6586	icthalarins_rockslide3	areas/area_desert	configs/desert.loc	medium	Sophanem city; placed area_desert
+loc	50831	icon_circle_wall01	minigames/minigame_colosseum	colosseum.loc	medium	stem icon_; colosseum squares
+loc	50832	icon_circle_wall02	minigames/minigame_colosseum	colosseum.loc	medium	stem icon_; colosseum squares
+loc	50833	icon_circle_wall03	minigames/minigame_colosseum	colosseum.loc	medium	stem icon_; colosseum squares
+loc	50834	icon_circle_wall04	minigames/minigame_colosseum	colosseum.loc	medium	stem icon_; colosseum squares
+loc	50835	icon_circle_wall05	minigames/minigame_colosseum	colosseum.loc	medium	stem icon_; colosseum squares
+loc	50836	icon_circle_wall06	minigames/minigame_colosseum	colosseum.loc	medium	stem icon_; colosseum squares
+loc	50837	icon_circle_wall07	minigames/minigame_colosseum	colosseum.loc	medium	stem icon_; colosseum squares
+loc	50838	icon_circle_wall08	minigames/minigame_colosseum	colosseum.loc	medium	stem icon_; colosseum squares
+loc	50839	icon_circle_wall09	minigames/minigame_colosseum	colosseum.loc	medium	stem icon_; colosseum squares
+loc	50840	icon_circle_wall10	minigames/minigame_colosseum	colosseum.loc	medium	stem icon_; colosseum squares
+loc	50841	icon_circle_wall11	minigames/minigame_colosseum	colosseum.loc	medium	stem icon_; colosseum squares
+loc	50842	icon_circle_wall12	minigames/minigame_colosseum	colosseum.loc	medium	stem icon_; colosseum squares
+loc	50843	icon_circle_wall13	minigames/minigame_colosseum	colosseum.loc	medium	stem icon_; colosseum squares
+loc	50844	icon_circle_wall14	minigames/minigame_colosseum	colosseum.loc	medium	stem icon_; colosseum squares
+loc	50845	icon_circle_wall15	minigames/minigame_colosseum	colosseum.loc	medium	stem icon_; colosseum squares
+loc	50846	icon_circle_wall16	minigames/minigame_colosseum	colosseum.loc	medium	stem icon_; colosseum squares
+loc	41570	icon_crystal	areas/area_camdozaal	camdozaal.loc	medium	placed camdozaal; imcando stem
+loc	50849	icon_diag_wall01	minigames/minigame_colosseum	colosseum.loc	medium	stem icon_; colosseum squares
+loc	50850	icon_diag_wall02	minigames/minigame_colosseum	colosseum.loc	medium	stem icon_; colosseum squares
+loc	41393	icon_imcando_cooking	areas/area_camdozaal	camdozaal.loc	medium	placed camdozaal; imcando stem
+loc	41572	icon_imcando_cooking_vis	areas/area_camdozaal	camdozaal.loc	medium	placed camdozaal; imcando stem
+loc	41396	icon_imcando_default	areas/area_camdozaal	camdozaal.loc	medium	placed camdozaal; imcando stem
+loc	41575	icon_imcando_default_vis	areas/area_camdozaal	camdozaal.loc	medium	placed camdozaal; imcando stem
+loc	41394	icon_imcando_defence	areas/area_camdozaal	camdozaal.loc	medium	placed camdozaal; imcando stem
+loc	41573	icon_imcando_defence_vis	areas/area_camdozaal	camdozaal.loc	medium	placed camdozaal; imcando stem
+loc	41392	icon_imcando_fish	areas/area_camdozaal	camdozaal.loc	medium	placed camdozaal; imcando stem
+loc	41571	icon_imcando_fish_vis	areas/area_camdozaal	camdozaal.loc	medium	placed camdozaal; imcando stem
+loc	41395	icon_imcando_mine	areas/area_camdozaal	camdozaal.loc	medium	placed camdozaal; imcando stem
+loc	41574	icon_imcando_mine_vis	areas/area_camdozaal	camdozaal.loc	medium	placed camdozaal; imcando stem
+loc	41397	icon_imcando_zaros	areas/area_camdozaal	camdozaal.loc	medium	placed camdozaal; imcando stem
+obj	32474	cargo_crate_rum_brimhaven	sailing	cargo_crates_bas.obj	high	cargo crate family; sailing
+loc	41576	icon_imcando_zaros_vis	areas/area_camdozaal	camdozaal.loc	medium	placed camdozaal; imcando stem
+loc	50847	icon_pillar_round01	minigames/minigame_colosseum	colosseum.loc	medium	stem icon_; colosseum squares
+loc	50848	icon_pillar_sharp01	minigames/minigame_colosseum	colosseum.loc	medium	stem icon_; colosseum squares
+loc	6655	ics_brokenlogs	quests/quest_icthlarin	icthlarin.loc	high	stem ics_; Icthlarin pyramid
+loc	6656	ics_floor_cloth	quests/quest_icthlarin	icthlarin.loc	high	stem ics_; Icthlarin pyramid
+loc	6619	ics_pyramid_back_door_skew	quests/quest_icthlarin	icthlarin.loc	high	stem ics_; Icthlarin pyramid
+loc	6617	ics_pyramid_wall_flatskew	quests/quest_icthlarin	icthlarin.loc	high	stem ics_; Icthlarin pyramid
+loc	6618	ics_pyramid_wall_flatskew_corn	quests/quest_icthlarin	icthlarin.loc	high	stem ics_; Icthlarin pyramid
+loc	44058	ics_sarcophigi_door_2_noop	quests/quest_icthlarin	icthlarin.loc	high	stem ics_; Icthlarin pyramid
+loc	44057	ics_sarcophigi_door_2_op	quests/quest_icthlarin	icthlarin.loc	high	stem ics_; Icthlarin pyramid
+loc	6631	ics_sarcophigi_door_inac2	quests/quest_icthlarin	icthlarin.loc	high	stem ics_; Icthlarin pyramid
+loc	44064	ics_wall_crack_noop	quests/quest_icthlarin	icthlarin.loc	high	stem ics_; Icthlarin pyramid
+loc	6622	icthal_entrance	areas/area_desert	desert.loc	medium	Sophanem city; placed area_desert
+loc	6651	icthalarins_left	areas/area_desert	desert.loc	medium	Sophanem city; placed area_desert
+loc	6652	icthalarins_right	areas/area_desert	desert.loc	medium	Sophanem city; placed area_desert
+loc	6602	icthalarins_awning	areas/area_desert	desert.loc	medium	Sophanem city; placed area_desert
+loc	6578	icthalarins_bananatreeempty	areas/area_desert	desert.loc	medium	Sophanem city; placed area_desert
+loc	6653	icthalarins_bridge_bit	areas/area_desert	desert.loc	medium	Sophanem city; placed area_desert
+loc	6562	icthalarins_city_wall	areas/area_desert	desert.loc	medium	Sophanem city; placed area_desert
+loc	6564	icthalarins_city_wall_lev2	areas/area_desert	desert.loc	medium	Sophanem city; placed area_desert
+loc	44055	icthalarins_city_wall_sand01	areas/area_desert	desert.loc	medium	Sophanem city; placed area_desert
+loc	44056	icthalarins_city_wall_sand02	areas/area_desert	desert.loc	medium	Sophanem city; placed area_desert
+loc	6563	icthalarins_city_wall_tablet	areas/area_desert	desert.loc	medium	Sophanem city; placed area_desert
+loc	6565	icthalarins_city_wall_tablet_lev2	areas/area_desert	desert.loc	medium	Sophanem city; placed area_desert
+loc	6599	icthalarins_city_wall_top	areas/area_desert	desert.loc	medium	Sophanem city; placed area_desert
+loc	6594	icthalarins_crumblywall1	areas/area_desert	desert.loc	medium	Sophanem city; placed area_desert
+loc	6596	icthalarins_crumblywall2	areas/area_desert	desert.loc	medium	Sophanem city; placed area_desert
+loc	6595	icthalarins_crumblywall1r	areas/area_desert	desert.loc	medium	Sophanem city; placed area_desert
+loc	6588	icthalarins_door_arch	areas/area_desert	desert.loc	medium	Sophanem city; placed area_desert
+loc	6589	icthalarins_door_arch_mirror	areas/area_desert	desert.loc	medium	Sophanem city; placed area_desert
+loc	6625	icthalarins_door_mirror	areas/area_desert	desert.loc	medium	Sophanem city; placed area_desert
+loc	6627	icthalarins_door_open_mirror	areas/area_desert	desert.loc	medium	Sophanem city; placed area_desert
+loc	6590	icthalarins_exterior_wall	areas/area_desert	desert.loc	medium	Sophanem city; placed area_desert
+loc	6591	icthalarins_exterior_wall_lvl2	areas/area_desert	desert.loc	medium	Sophanem city; placed area_desert
+loc	6603	icthalarins_floor_depth1	quests/quest_icthlarin	icthlarin.loc	medium	quest_icthlarin square 51_143
+loc	6604	icthalarins_floor_depth2	quests/quest_icthlarin	icthlarin.loc	medium	quest_icthlarin square 51_143
+loc	6571	icthalarins_furmarket	areas/area_desert	desert.loc	medium	Sophanem city; placed area_desert
+loc	6570	icthalarins_gemmarket	areas/area_desert	desert.loc	medium	Sophanem city; placed area_desert
+loc	6576	icthalarins_guideropes1	areas/area_desert	desert.loc	medium	Sophanem city; placed area_desert
+loc	6592	icthalarins_interior_wall	areas/area_desert	desert.loc	medium	Sophanem city; placed area_desert
+loc	6593	icthalarins_interior_wall_vari	areas/area_desert	desert.loc	medium	Sophanem city; placed area_desert
+loc	6600	icthalarins_rampart	areas/area_desert	desert.loc	medium	Sophanem city; placed area_desert
+loc	6584	icthalarins_rockslide1	areas/area_desert	desert.loc	medium	Sophanem city; placed area_desert
+loc	6585	icthalarins_rockslide2	areas/area_desert	desert.loc	medium	Sophanem city; placed area_desert
+loc	6586	icthalarins_rockslide3	areas/area_desert	desert.loc	medium	Sophanem city; placed area_desert
 loc	54541	tapoyauik_traverse_2_top	stay	-	high	no area evidence; single record
-loc	6587	icthalarins_rockslide4	areas/area_desert	configs/desert.loc	medium	Sophanem city; placed area_desert
-loc	6568	icthalarins_silkmarket	areas/area_desert	configs/desert.loc	medium	Sophanem city; placed area_desert
-loc	6572	icthalarins_spicemarket	areas/area_desert	configs/desert.loc	medium	Sophanem city; placed area_desert
-loc	44065	icthalarins_temple_door_noop	areas/area_desert	configs/desert.loc	medium	Sophanem city; placed area_desert
-loc	6580	icthalarins_tent_human	areas/area_desert	configs/desert.loc	medium	Sophanem city; placed area_desert
-loc	6582	icthalarins_tentroof1_human	areas/area_desert	configs/desert.loc	medium	Sophanem city; placed area_desert
-loc	6583	icthalarins_tentroofcentre1	areas/area_desert	configs/desert.loc	medium	Sophanem city; placed area_desert
-loc	6601	icthalarins_window	areas/area_desert	configs/desert.loc	medium	Sophanem city; placed area_desert
-loc	38088	ig_big_bush	areas/area_mausoleum	configs/mausoleum.loc	medium	ig_mausoleum stem; same squares family
-loc	38048	ig_fence	areas/area_mausoleum	configs/mausoleum.loc	medium	ig_mausoleum stem; same squares family
-loc	38049	ig_gravebed	areas/area_mausoleum	configs/mausoleum.loc	medium	ig_mausoleum stem; same squares family
-loc	38050	ig_gravestone_01	areas/area_mausoleum	configs/mausoleum.loc	medium	ig_mausoleum stem; same squares family
-loc	38051	ig_gravestone_02	areas/area_mausoleum	configs/mausoleum.loc	medium	ig_mausoleum stem; same squares family
-loc	38052	ig_gravestone_03	areas/area_mausoleum	configs/mausoleum.loc	medium	ig_mausoleum stem; same squares family
-loc	38053	ig_gravestone_04	areas/area_mausoleum	configs/mausoleum.loc	medium	ig_mausoleum stem; same squares family
-loc	38054	ig_gravestone_05	areas/area_mausoleum	configs/mausoleum.loc	medium	ig_mausoleum stem; same squares family
-loc	38055	ig_gravestone_06	areas/area_mausoleum	configs/mausoleum.loc	medium	ig_mausoleum stem; same squares family
-loc	38056	ig_gravestone_07	areas/area_mausoleum	configs/mausoleum.loc	medium	ig_mausoleum stem; same squares family
-loc	38076	ig_ivy_short	areas/area_mausoleum	configs/mausoleum.loc	medium	ig_mausoleum stem; same squares family
-loc	38078	ig_ivy_short_m	areas/area_mausoleum	configs/mausoleum.loc	medium	ig_mausoleum stem; same squares family
-loc	38082	ig_ivy_short_upper_m	areas/area_mausoleum	configs/mausoleum.loc	medium	ig_mausoleum stem; same squares family
-obj	32482	cargo_crate_arrowtips_catherby	sailing	configs/cargo_crates_bas.obj	high	cargo crate family; sailing
-loc	38075	ig_ivy_tall	areas/area_mausoleum	configs/mausoleum.loc	medium	ig_mausoleum stem; same squares family
-loc	38077	ig_ivy_tall_m	areas/area_mausoleum	configs/mausoleum.loc	medium	ig_mausoleum stem; same squares family
-loc	38079	ig_ivy_tall_upper	areas/area_mausoleum	configs/mausoleum.loc	medium	ig_mausoleum stem; same squares family
-loc	38081	ig_ivy_tall_upper_m	areas/area_mausoleum	configs/mausoleum.loc	medium	ig_mausoleum stem; same squares family
-loc	38073	ig_mausoleum_coffin	areas/area_mausoleum	configs/mausoleum.loc	medium	ig_mausoleum stem; same squares family
-loc	38071	ig_mausoleum_door_open	areas/area_mausoleum	configs/mausoleum.loc	medium	ig_mausoleum stem; same squares family
-loc	38069	ig_mausoleum_door_noop	areas/area_mausoleum	configs/mausoleum.loc	medium	ig_mausoleum stem; same squares family
-loc	38062	ig_mausoleum_door_small	areas/area_mausoleum	configs/mausoleum.loc	medium	ig_mausoleum stem; same squares family
-loc	38070	ig_mausoleum_door_unlock	areas/area_mausoleum	configs/mausoleum.loc	medium	ig_mausoleum stem; same squares family
-loc	38068	ig_mausoleum_pool	areas/area_mausoleum	configs/mausoleum.loc	medium	ig_mausoleum stem; same squares family
-loc	38063	ig_mausoleum_roof_arch	areas/area_mausoleum	configs/mausoleum.loc	medium	ig_mausoleum stem; same squares family
-loc	38064	ig_mausoleum_roof_center	areas/area_mausoleum	configs/mausoleum.loc	medium	ig_mausoleum stem; same squares family
-loc	38065	ig_mausoleum_roof_corner	areas/area_mausoleum	configs/mausoleum.loc	medium	ig_mausoleum stem; same squares family
-loc	38066	ig_mausoleum_roof_edge	areas/area_mausoleum	configs/mausoleum.loc	medium	ig_mausoleum stem; same squares family
-loc	38067	ig_mausoleum_statue	areas/area_mausoleum	configs/mausoleum.loc	medium	ig_mausoleum stem; same squares family
-loc	38057	ig_mausoleum_wall	areas/area_mausoleum	configs/mausoleum.loc	medium	ig_mausoleum stem; same squares family
-loc	38058	ig_mausoleum_wall_corner	areas/area_mausoleum	configs/mausoleum.loc	medium	ig_mausoleum stem; same squares family
-loc	38060	ig_mausoleum_wall_edge_l	areas/area_mausoleum	configs/mausoleum.loc	medium	ig_mausoleum stem; same squares family
-loc	38059	ig_mausoleum_wall_edge_r	areas/area_mausoleum	configs/mausoleum.loc	medium	ig_mausoleum stem; same squares family
-loc	38092	ig_mud_patch	areas/area_mausoleum	configs/mausoleum.loc	medium	ig_mausoleum stem; same squares family
-loc	38083	ig_plant_flat	areas/area_mausoleum	configs/mausoleum.loc	medium	ig_mausoleum stem; same squares family
-loc	38086	ig_plant_mortmyre_leaves	areas/area_mausoleum	configs/mausoleum.loc	medium	ig_mausoleum stem; same squares family
-loc	38085	ig_plant_mortmyre_leaves_corner	areas/area_mausoleum	configs/mausoleum.loc	medium	ig_mausoleum stem; same squares family
-loc	38084	ig_plant_mortmyre_leaves_edge	areas/area_mausoleum	configs/mausoleum.loc	medium	ig_mausoleum stem; same squares family
-loc	38090	ig_sea_ruin_01	areas/area_mausoleum	configs/mausoleum.loc	medium	ig_mausoleum stem; same squares family
-loc	38074	ig_tall_grass_wall	areas/area_mausoleum	configs/mausoleum.loc	medium	ig_mausoleum stem; same squares family
+loc	6587	icthalarins_rockslide4	areas/area_desert	desert.loc	medium	Sophanem city; placed area_desert
+loc	6568	icthalarins_silkmarket	areas/area_desert	desert.loc	medium	Sophanem city; placed area_desert
+loc	6572	icthalarins_spicemarket	areas/area_desert	desert.loc	medium	Sophanem city; placed area_desert
+loc	44065	icthalarins_temple_door_noop	areas/area_desert	desert.loc	medium	Sophanem city; placed area_desert
+loc	6580	icthalarins_tent_human	areas/area_desert	desert.loc	medium	Sophanem city; placed area_desert
+loc	6582	icthalarins_tentroof1_human	areas/area_desert	desert.loc	medium	Sophanem city; placed area_desert
+loc	6583	icthalarins_tentroofcentre1	areas/area_desert	desert.loc	medium	Sophanem city; placed area_desert
+loc	6601	icthalarins_window	areas/area_desert	desert.loc	medium	Sophanem city; placed area_desert
+loc	38088	ig_big_bush	areas/area_mausoleum	mausoleum.loc	medium	ig_mausoleum stem; same squares family
+loc	38048	ig_fence	areas/area_mausoleum	mausoleum.loc	medium	ig_mausoleum stem; same squares family
+loc	38049	ig_gravebed	areas/area_mausoleum	mausoleum.loc	medium	ig_mausoleum stem; same squares family
+loc	38050	ig_gravestone_01	areas/area_mausoleum	mausoleum.loc	medium	ig_mausoleum stem; same squares family
+loc	38051	ig_gravestone_02	areas/area_mausoleum	mausoleum.loc	medium	ig_mausoleum stem; same squares family
+loc	38052	ig_gravestone_03	areas/area_mausoleum	mausoleum.loc	medium	ig_mausoleum stem; same squares family
+loc	38053	ig_gravestone_04	areas/area_mausoleum	mausoleum.loc	medium	ig_mausoleum stem; same squares family
+loc	38054	ig_gravestone_05	areas/area_mausoleum	mausoleum.loc	medium	ig_mausoleum stem; same squares family
+loc	38055	ig_gravestone_06	areas/area_mausoleum	mausoleum.loc	medium	ig_mausoleum stem; same squares family
+loc	38056	ig_gravestone_07	areas/area_mausoleum	mausoleum.loc	medium	ig_mausoleum stem; same squares family
+loc	38076	ig_ivy_short	areas/area_mausoleum	mausoleum.loc	medium	ig_mausoleum stem; same squares family
+loc	38078	ig_ivy_short_m	areas/area_mausoleum	mausoleum.loc	medium	ig_mausoleum stem; same squares family
+loc	38082	ig_ivy_short_upper_m	areas/area_mausoleum	mausoleum.loc	medium	ig_mausoleum stem; same squares family
+obj	32482	cargo_crate_arrowtips_catherby	sailing	cargo_crates_bas.obj	high	cargo crate family; sailing
+loc	38075	ig_ivy_tall	areas/area_mausoleum	mausoleum.loc	medium	ig_mausoleum stem; same squares family
+loc	38077	ig_ivy_tall_m	areas/area_mausoleum	mausoleum.loc	medium	ig_mausoleum stem; same squares family
+loc	38079	ig_ivy_tall_upper	areas/area_mausoleum	mausoleum.loc	medium	ig_mausoleum stem; same squares family
+loc	38081	ig_ivy_tall_upper_m	areas/area_mausoleum	mausoleum.loc	medium	ig_mausoleum stem; same squares family
+loc	38073	ig_mausoleum_coffin	areas/area_mausoleum	mausoleum.loc	medium	ig_mausoleum stem; same squares family
+loc	38071	ig_mausoleum_door_open	areas/area_mausoleum	mausoleum.loc	medium	ig_mausoleum stem; same squares family
+loc	38069	ig_mausoleum_door_noop	areas/area_mausoleum	mausoleum.loc	medium	ig_mausoleum stem; same squares family
+loc	38062	ig_mausoleum_door_small	areas/area_mausoleum	mausoleum.loc	medium	ig_mausoleum stem; same squares family
+loc	38070	ig_mausoleum_door_unlock	areas/area_mausoleum	mausoleum.loc	medium	ig_mausoleum stem; same squares family
+loc	38068	ig_mausoleum_pool	areas/area_mausoleum	mausoleum.loc	medium	ig_mausoleum stem; same squares family
+loc	38063	ig_mausoleum_roof_arch	areas/area_mausoleum	mausoleum.loc	medium	ig_mausoleum stem; same squares family
+loc	38064	ig_mausoleum_roof_center	areas/area_mausoleum	mausoleum.loc	medium	ig_mausoleum stem; same squares family
+loc	38065	ig_mausoleum_roof_corner	areas/area_mausoleum	mausoleum.loc	medium	ig_mausoleum stem; same squares family
+loc	38066	ig_mausoleum_roof_edge	areas/area_mausoleum	mausoleum.loc	medium	ig_mausoleum stem; same squares family
+loc	38067	ig_mausoleum_statue	areas/area_mausoleum	mausoleum.loc	medium	ig_mausoleum stem; same squares family
+loc	38057	ig_mausoleum_wall	areas/area_mausoleum	mausoleum.loc	medium	ig_mausoleum stem; same squares family
+loc	38058	ig_mausoleum_wall_corner	areas/area_mausoleum	mausoleum.loc	medium	ig_mausoleum stem; same squares family
+loc	38060	ig_mausoleum_wall_edge_l	areas/area_mausoleum	mausoleum.loc	medium	ig_mausoleum stem; same squares family
+loc	38059	ig_mausoleum_wall_edge_r	areas/area_mausoleum	mausoleum.loc	medium	ig_mausoleum stem; same squares family
+loc	38092	ig_mud_patch	areas/area_mausoleum	mausoleum.loc	medium	ig_mausoleum stem; same squares family
+loc	38083	ig_plant_flat	areas/area_mausoleum	mausoleum.loc	medium	ig_mausoleum stem; same squares family
+loc	38086	ig_plant_mortmyre_leaves	areas/area_mausoleum	mausoleum.loc	medium	ig_mausoleum stem; same squares family
+loc	38085	ig_plant_mortmyre_leaves_corner	areas/area_mausoleum	mausoleum.loc	medium	ig_mausoleum stem; same squares family
+loc	38084	ig_plant_mortmyre_leaves_edge	areas/area_mausoleum	mausoleum.loc	medium	ig_mausoleum stem; same squares family
+loc	38090	ig_sea_ruin_01	areas/area_mausoleum	mausoleum.loc	medium	ig_mausoleum stem; same squares family
+loc	38074	ig_tall_grass_wall	areas/area_mausoleum	mausoleum.loc	medium	ig_mausoleum stem; same squares family
 loc	15509	ii_fencing	stay	-	medium	fencing placed Varrock and unknown
-loc	24989	ii_maze_vortex_bl	minigames/minigame_puropuro	configs/puropuro.loc	high	magic wheat maze; Puro-Puro 40_67
-loc	24990	ii_maze_vortex_br	minigames/minigame_puropuro	configs/puropuro.loc	high	magic wheat maze; Puro-Puro 40_67
-loc	24992	ii_maze_wall1	minigames/minigame_puropuro	configs/puropuro.loc	high	magic wheat maze; Puro-Puro 40_67
-loc	24993	ii_maze_wall_cave1	minigames/minigame_puropuro	configs/puropuro.loc	high	magic wheat maze; Puro-Puro 40_67
-loc	24994	ii_maze_wall_cave2	minigames/minigame_puropuro	configs/puropuro.loc	high	magic wheat maze; Puro-Puro 40_67
-loc	24996	ii_maze_wall_cave2_m	minigames/minigame_puropuro	configs/puropuro.loc	high	magic wheat maze; Puro-Puro 40_67
-loc	24997	ii_maze_wall_top	minigames/minigame_puropuro	configs/puropuro.loc	high	magic wheat maze; Puro-Puro 40_67
-loc	24998	ii_maze_wall_top2	minigames/minigame_puropuro	configs/puropuro.loc	high	magic wheat maze; Puro-Puro 40_67
-loc	25025	ii_maze_wheat_block2_type8	minigames/minigame_puropuro	configs/puropuro.loc	high	magic wheat maze; Puro-Puro 40_67
-loc	25026	ii_maze_wheat_block3_type8	minigames/minigame_puropuro	configs/puropuro.loc	high	magic wheat maze; Puro-Puro 40_67
-loc	25024	ii_maze_wheat_block_type8	minigames/minigame_puropuro	configs/puropuro.loc	high	magic wheat maze; Puro-Puro 40_67
-obj	11511	brutal_1doserangerspotion	skill_herblore	configs/herblore.obj	high	herblore potion enum; ranging mix
-loc	25017	ii_maze_wheat_no_block2	minigames/minigame_puropuro	configs/puropuro.loc	high	magic wheat maze; Puro-Puro 40_67
-loc	25018	ii_maze_wheat_no_block3	minigames/minigame_puropuro	configs/puropuro.loc	high	magic wheat maze; Puro-Puro 40_67
-loc	25022	ii_maze_wheat_noblock_grow_anim	minigames/minigame_puropuro	configs/puropuro.loc	high	magic wheat maze; Puro-Puro 40_67
-loc	25023	ii_maze_wheat_noblock_wilt_anim	minigames/minigame_puropuro	configs/puropuro.loc	high	magic wheat maze; Puro-Puro 40_67
-loc	25027	ii_maze_wheat_surround_block	minigames/minigame_puropuro	configs/puropuro.loc	high	magic wheat maze; Puro-Puro 40_67
-loc	25013	ii_rocks_floor_hard_01	minigames/minigame_puropuro	configs/puropuro.loc	high	magic wheat maze; Puro-Puro 40_67
-loc	25015	ii_rocks_floor_hard_03	minigames/minigame_puropuro	configs/puropuro.loc	high	magic wheat maze; Puro-Puro 40_67
-loc	24999	ii_wheatgrnd1	minigames/minigame_puropuro	configs/puropuro.loc	high	magic wheat maze; Puro-Puro 40_67
-loc	25000	ii_wheatgrnd2	minigames/minigame_puropuro	configs/puropuro.loc	high	magic wheat maze; Puro-Puro 40_67
-loc	25001	ii_wheatgrnd3	minigames/minigame_puropuro	configs/puropuro.loc	high	magic wheat maze; Puro-Puro 40_67
-loc	25002	ii_wheatgrnd4	minigames/minigame_puropuro	configs/puropuro.loc	high	magic wheat maze; Puro-Puro 40_67
-loc	25003	ii_wheatgrnd5	minigames/minigame_puropuro	configs/puropuro.loc	high	magic wheat maze; Puro-Puro 40_67
-loc	25004	ii_wheatgrnd6	minigames/minigame_puropuro	configs/puropuro.loc	high	magic wheat maze; Puro-Puro 40_67
-loc	25005	ii_wheatgrnd7	minigames/minigame_puropuro	configs/puropuro.loc	high	magic wheat maze; Puro-Puro 40_67
-loc	25007	ii_wheatgrnd2m	minigames/minigame_puropuro	configs/puropuro.loc	high	magic wheat maze; Puro-Puro 40_67
-loc	25008	ii_wheatgrnd3m	minigames/minigame_puropuro	configs/puropuro.loc	high	magic wheat maze; Puro-Puro 40_67
-loc	25009	ii_wheatgrnd4m	minigames/minigame_puropuro	configs/puropuro.loc	high	magic wheat maze; Puro-Puro 40_67
-loc	25010	ii_wheatgrnd5m	minigames/minigame_puropuro	configs/puropuro.loc	high	magic wheat maze; Puro-Puro 40_67
-loc	25011	ii_wheatgrnd6m	minigames/minigame_puropuro	configs/puropuro.loc	high	magic wheat maze; Puro-Puro 40_67
-loc	6278	ikov_trapdoor_down	quests/quest_ikov	configs/ikov.loc	high	stem ikov_ Temple of Ikov
+loc	24989	ii_maze_vortex_bl	minigames/minigame_puropuro	puropuro.loc	high	magic wheat maze; Puro-Puro 40_67
+loc	24990	ii_maze_vortex_br	minigames/minigame_puropuro	puropuro.loc	high	magic wheat maze; Puro-Puro 40_67
+loc	24992	ii_maze_wall1	minigames/minigame_puropuro	puropuro.loc	high	magic wheat maze; Puro-Puro 40_67
+loc	24993	ii_maze_wall_cave1	minigames/minigame_puropuro	puropuro.loc	high	magic wheat maze; Puro-Puro 40_67
+loc	24994	ii_maze_wall_cave2	minigames/minigame_puropuro	puropuro.loc	high	magic wheat maze; Puro-Puro 40_67
+loc	24996	ii_maze_wall_cave2_m	minigames/minigame_puropuro	puropuro.loc	high	magic wheat maze; Puro-Puro 40_67
+loc	24997	ii_maze_wall_top	minigames/minigame_puropuro	puropuro.loc	high	magic wheat maze; Puro-Puro 40_67
+loc	24998	ii_maze_wall_top2	minigames/minigame_puropuro	puropuro.loc	high	magic wheat maze; Puro-Puro 40_67
+loc	25025	ii_maze_wheat_block2_type8	minigames/minigame_puropuro	puropuro.loc	high	magic wheat maze; Puro-Puro 40_67
+loc	25026	ii_maze_wheat_block3_type8	minigames/minigame_puropuro	puropuro.loc	high	magic wheat maze; Puro-Puro 40_67
+loc	25024	ii_maze_wheat_block_type8	minigames/minigame_puropuro	puropuro.loc	high	magic wheat maze; Puro-Puro 40_67
+obj	11511	brutal_1doserangerspotion	skill_herblore	herblore.obj	high	herblore potion enum; ranging mix
+loc	25017	ii_maze_wheat_no_block2	minigames/minigame_puropuro	puropuro.loc	high	magic wheat maze; Puro-Puro 40_67
+loc	25018	ii_maze_wheat_no_block3	minigames/minigame_puropuro	puropuro.loc	high	magic wheat maze; Puro-Puro 40_67
+loc	25022	ii_maze_wheat_noblock_grow_anim	minigames/minigame_puropuro	puropuro.loc	high	magic wheat maze; Puro-Puro 40_67
+loc	25023	ii_maze_wheat_noblock_wilt_anim	minigames/minigame_puropuro	puropuro.loc	high	magic wheat maze; Puro-Puro 40_67
+loc	25027	ii_maze_wheat_surround_block	minigames/minigame_puropuro	puropuro.loc	high	magic wheat maze; Puro-Puro 40_67
+loc	25013	ii_rocks_floor_hard_01	minigames/minigame_puropuro	puropuro.loc	high	magic wheat maze; Puro-Puro 40_67
+loc	25015	ii_rocks_floor_hard_03	minigames/minigame_puropuro	puropuro.loc	high	magic wheat maze; Puro-Puro 40_67
+loc	24999	ii_wheatgrnd1	minigames/minigame_puropuro	puropuro.loc	high	magic wheat maze; Puro-Puro 40_67
+loc	25000	ii_wheatgrnd2	minigames/minigame_puropuro	puropuro.loc	high	magic wheat maze; Puro-Puro 40_67
+loc	25001	ii_wheatgrnd3	minigames/minigame_puropuro	puropuro.loc	high	magic wheat maze; Puro-Puro 40_67
+loc	25002	ii_wheatgrnd4	minigames/minigame_puropuro	puropuro.loc	high	magic wheat maze; Puro-Puro 40_67
+loc	25003	ii_wheatgrnd5	minigames/minigame_puropuro	puropuro.loc	high	magic wheat maze; Puro-Puro 40_67
+loc	25004	ii_wheatgrnd6	minigames/minigame_puropuro	puropuro.loc	high	magic wheat maze; Puro-Puro 40_67
+loc	25005	ii_wheatgrnd7	minigames/minigame_puropuro	puropuro.loc	high	magic wheat maze; Puro-Puro 40_67
+loc	25007	ii_wheatgrnd2m	minigames/minigame_puropuro	puropuro.loc	high	magic wheat maze; Puro-Puro 40_67
+loc	25008	ii_wheatgrnd3m	minigames/minigame_puropuro	puropuro.loc	high	magic wheat maze; Puro-Puro 40_67
+loc	25009	ii_wheatgrnd4m	minigames/minigame_puropuro	puropuro.loc	high	magic wheat maze; Puro-Puro 40_67
+loc	25010	ii_wheatgrnd5m	minigames/minigame_puropuro	puropuro.loc	high	magic wheat maze; Puro-Puro 40_67
+loc	25011	ii_wheatgrnd6m	minigames/minigame_puropuro	puropuro.loc	high	magic wheat maze; Puro-Puro 40_67
+loc	6278	ikov_trapdoor_down	quests/quest_ikov	ikov.loc	high	stem ikov_ Temple of Ikov
 loc	16081	ilm_hot_falloff1	stay	-	medium	no area evidence; 47_85 unknown
 loc	16082	ilm_hot_falloff2	stay	-	medium	no area evidence; 47_85 unknown
 loc	16083	ilm_hot_falloff3	stay	-	medium	no area evidence; 47_85 unknown
@@ -167,91 +167,91 @@ loc	16087	ilm_hot_falloff7	stay	-	medium	no area evidence; 47_85 unknown
 loc	16088	ilm_hot_falloff8	stay	-	medium	no area evidence; 47_85 unknown
 loc	16089	ilm_hot_falloff9	stay	-	medium	no area evidence; 47_85 unknown
 loc	16092	ilm_hot_falloff_12	stay	-	medium	no area evidence; 47_85 unknown
-loc	1527	inaccastledoubledoorl	areas/area_brimhaven	configs/brimhaven.loc	high	placed brimhaven high
-loc	1528	inaccastledoubledoorr	areas/area_brimhaven	configs/brimhaven.loc	high	placed brimhaven high
-loc	1573	inacmetalgateopenl	areas/edgeville	configs/edgeville.loc	medium	placed edgeville gate
-loc	1574	inacmetalgateopenr	areas/edgeville	configs/edgeville.loc	medium	placed edgeville gate
-loc	1566	inactivefencegate_l	doors	configs/doors.loc	medium	inactive door variant; many areas
-loc	1565	inactivefencegate_r	doors	configs/doors.loc	medium	inactive door variant; many areas
-loc	1539	inactivepoordoor	doors	configs/doors.loc	medium	inactive door variant; many areas
-loc	1542	inactiveposhdoor	doors	configs/doors.loc	medium	inactive door variant; many areas
-loc	1548	inactiveprisondoor	doors	configs/doors.loc	medium	inactive door variant; many areas
-loc	1553	inactiveprisondoor_l	doors	configs/doors.loc	medium	inactive door variant; many areas
-loc	30335	inferno_collapsing_adjacent_corner_join_left_state1	minigames/minigame_inferno	configs/inferno.loc	high	stem inferno_; table and placement
-loc	30352	inferno_entrance	minigames/minigame_inferno	configs/inferno.loc	high	stem inferno_; table and placement
-loc	30281	inferno_entrance_noop	minigames/minigame_inferno	configs/inferno.loc	high	stem inferno_; table and placement
-npc	5233	0_43_42_memberfish	skill_fishing	configs/fishing.npc	high	fishing spot; lostcity fishing.npc
-loc	30359	inferno_floor_fixed_01	minigames/minigame_inferno	configs/inferno.loc	high	stem inferno_; table and placement
-loc	30360	inferno_floor_fixed_02a	minigames/minigame_inferno	configs/inferno.loc	high	stem inferno_; table and placement
-loc	30361	inferno_floor_fixed_02b	minigames/minigame_inferno	configs/inferno.loc	high	stem inferno_; table and placement
-loc	30362	inferno_floor_fixed_03a	minigames/minigame_inferno	configs/inferno.loc	high	stem inferno_; table and placement
-loc	30363	inferno_floor_fixed_03b	minigames/minigame_inferno	configs/inferno.loc	high	stem inferno_; table and placement
-loc	30299	inferno_floor_large_corner_01	minigames/minigame_inferno	configs/inferno.loc	high	stem inferno_; table and placement
-loc	30300	inferno_floor_large_corner_02	minigames/minigame_inferno	configs/inferno.loc	high	stem inferno_; table and placement
-loc	30301	inferno_floor_large_corner_03	minigames/minigame_inferno	configs/inferno.loc	high	stem inferno_; table and placement
-loc	30302	inferno_floor_large_corner_04	minigames/minigame_inferno	configs/inferno.loc	high	stem inferno_; table and placement
-loc	30303	inferno_floor_large_edge_01	minigames/minigame_inferno	configs/inferno.loc	high	stem inferno_; table and placement
-loc	30304	inferno_floor_large_edge_02	minigames/minigame_inferno	configs/inferno.loc	high	stem inferno_; table and placement
-loc	30305	inferno_floor_large_edge_03	minigames/minigame_inferno	configs/inferno.loc	high	stem inferno_; table and placement
-loc	30292	inferno_floor_large_plane_01	minigames/minigame_inferno	configs/inferno.loc	high	stem inferno_; table and placement
-loc	30347	inferno_floor_lowered_01	minigames/minigame_inferno	configs/inferno.loc	high	stem inferno_; table and placement
-loc	30348	inferno_floor_lowered_02a	minigames/minigame_inferno	configs/inferno.loc	high	stem inferno_; table and placement
-loc	30349	inferno_floor_lowered_02b	minigames/minigame_inferno	configs/inferno.loc	high	stem inferno_; table and placement
-loc	30350	inferno_floor_lowered_03a	minigames/minigame_inferno	configs/inferno.loc	high	stem inferno_; table and placement
-loc	30351	inferno_floor_lowered_03b	minigames/minigame_inferno	configs/inferno.loc	high	stem inferno_; table and placement
-loc	30295	inferno_floor_rocks_01	minigames/minigame_inferno	configs/inferno.loc	high	stem inferno_; table and placement
-loc	30296	inferno_floor_rocks_02	minigames/minigame_inferno	configs/inferno.loc	high	stem inferno_; table and placement
-loc	30297	inferno_floor_rocks_03	minigames/minigame_inferno	configs/inferno.loc	high	stem inferno_; table and placement
-loc	30298	inferno_floor_rocks_04	minigames/minigame_inferno	configs/inferno.loc	high	stem inferno_; table and placement
-loc	30294	inferno_floor_rocks_lava	minigames/minigame_inferno	configs/inferno.loc	high	stem inferno_; table and placement
-loc	30289	inferno_floor_sand_corner_01	minigames/minigame_inferno	configs/inferno.loc	high	stem inferno_; table and placement
-loc	30288	inferno_floor_sand_straight_01	minigames/minigame_inferno	configs/inferno.loc	high	stem inferno_; table and placement
-loc	30290	inferno_floor_small_plane_01	minigames/minigame_inferno	configs/inferno.loc	high	stem inferno_; table and placement
-loc	30291	inferno_floor_small_plane_02	minigames/minigame_inferno	configs/inferno.loc	high	stem inferno_; table and placement
-loc	30315	inferno_floor_wall_large_corner_01	minigames/minigame_inferno	configs/inferno.loc	high	stem inferno_; table and placement
-loc	30316	inferno_floor_wall_large_corner_02	minigames/minigame_inferno	configs/inferno.loc	high	stem inferno_; table and placement
-loc	30317	inferno_floor_wall_large_corner_03	minigames/minigame_inferno	configs/inferno.loc	high	stem inferno_; table and placement
-loc	30318	inferno_floor_wall_large_corner_04	minigames/minigame_inferno	configs/inferno.loc	high	stem inferno_; table and placement
-loc	30312	inferno_floor_wall_large_edge_01	minigames/minigame_inferno	configs/inferno.loc	high	stem inferno_; table and placement
-loc	30313	inferno_floor_wall_large_edge_02	minigames/minigame_inferno	configs/inferno.loc	high	stem inferno_; table and placement
-loc	30314	inferno_floor_wall_large_edge_03	minigames/minigame_inferno	configs/inferno.loc	high	stem inferno_; table and placement
-loc	30306	inferno_pillar_edge_01	minigames/minigame_inferno	configs/inferno.loc	high	stem inferno_; table and placement
-loc	30307	inferno_pillar_edge_02	minigames/minigame_inferno	configs/inferno.loc	high	stem inferno_; table and placement
-loc	30308	inferno_pillar_edge_03	minigames/minigame_inferno	configs/inferno.loc	high	stem inferno_; table and placement
-loc	30309	inferno_pillar_edge_04	minigames/minigame_inferno	configs/inferno.loc	high	stem inferno_; table and placement
-loc	30310	inferno_pillar_edge_05	minigames/minigame_inferno	configs/inferno.loc	high	stem inferno_; table and placement
-loc	30311	inferno_pillar_edge_06	minigames/minigame_inferno	configs/inferno.loc	high	stem inferno_; table and placement
-loc	30330	inferno_prison_wall_corner_01	minigames/minigame_inferno	configs/inferno.loc	high	stem inferno_; table and placement
-loc	30327	inferno_prison_wall_edge_01	minigames/minigame_inferno	configs/inferno.loc	high	stem inferno_; table and placement
-loc	30328	inferno_prison_wall_edge_02	minigames/minigame_inferno	configs/inferno.loc	high	stem inferno_; table and placement
-loc	30329	inferno_prison_wall_edge_03	minigames/minigame_inferno	configs/inferno.loc	high	stem inferno_; table and placement
-loc	30293	inferno_roof_small_plane_01	minigames/minigame_inferno	configs/inferno.loc	high	stem inferno_; table and placement
-loc	30284	inferno_safespot_100	minigames/minigame_inferno	configs/inferno.loc	high	stem inferno_; table and placement
-loc	30285	inferno_safespot_75	minigames/minigame_inferno	configs/inferno.loc	high	stem inferno_; table and placement
-loc	30286	inferno_safespot_50	minigames/minigame_inferno	configs/inferno.loc	high	stem inferno_; table and placement
-loc	30287	inferno_safespot_25	minigames/minigame_inferno	configs/inferno.loc	high	stem inferno_; table and placement
-loc	30325	inferno_wall_corner_large_01	minigames/minigame_inferno	configs/inferno.loc	high	stem inferno_; table and placement
-loc	30326	inferno_wall_corner_large_02	minigames/minigame_inferno	configs/inferno.loc	high	stem inferno_; table and placement
-loc	30319	inferno_wall_edge_large_01	minigames/minigame_inferno	configs/inferno.loc	high	stem inferno_; table and placement
-loc	30320	inferno_wall_edge_large_02	minigames/minigame_inferno	configs/inferno.loc	high	stem inferno_; table and placement
-loc	30321	inferno_wall_edge_large_03	minigames/minigame_inferno	configs/inferno.loc	high	stem inferno_; table and placement
-loc	30322	inferno_wall_edge_large_04	minigames/minigame_inferno	configs/inferno.loc	high	stem inferno_; table and placement
-loc	30323	inferno_wall_edge_large_05	minigames/minigame_inferno	configs/inferno.loc	high	stem inferno_; table and placement
-loc	49454	invisable_blocking_wall_noshadow	general	configs/general.loc	medium	invisible blockers in many areas
-loc	44066	invisable_nonblocking_wall_noshadow	general	configs/general.loc	medium	invisible blockers in many areas
-loc	54056	invisible_ladder_icon	general	configs/general.loc	medium	invisible blockers in many areas
-loc	54057	invisible_ladder_icon_white	general	configs/general.loc	medium	invisible blockers in many areas
-loc	63306	invisible_raise_player_20	general	configs/general.loc	medium	invisible blockers in many areas
-loc	62385	invisible_shadow	general	configs/general.loc	medium	invisible blockers in many areas
-loc	57655	invisible_teleporter_icon	general	configs/general.loc	medium	invisible blockers in many areas
-inv	411	warguild_armour_shop	shop/of_warriors_guild	configs/warrior_guild_armoury.inv	high	single script folder shop
-loc	32545	invisible_type0_nonblocking	general	configs/general.loc	medium	invisible blockers in many areas
-loc	26209	invisible_type8_blocking	general	configs/general.loc	medium	invisible blockers in many areas
+loc	1527	inaccastledoubledoorl	areas/area_brimhaven	brimhaven.loc	high	placed brimhaven high
+loc	1528	inaccastledoubledoorr	areas/area_brimhaven	brimhaven.loc	high	placed brimhaven high
+loc	1573	inacmetalgateopenl	areas/edgeville	edgeville.loc	medium	placed edgeville gate
+loc	1574	inacmetalgateopenr	areas/edgeville	edgeville.loc	medium	placed edgeville gate
+loc	1566	inactivefencegate_l	doors	doors.loc	medium	inactive door variant; many areas
+loc	1565	inactivefencegate_r	doors	doors.loc	medium	inactive door variant; many areas
+loc	1539	inactivepoordoor	doors	doors.loc	medium	inactive door variant; many areas
+loc	1542	inactiveposhdoor	doors	doors.loc	medium	inactive door variant; many areas
+loc	1548	inactiveprisondoor	doors	doors.loc	medium	inactive door variant; many areas
+loc	1553	inactiveprisondoor_l	doors	doors.loc	medium	inactive door variant; many areas
+loc	30335	inferno_collapsing_adjacent_corner_join_left_state1	minigames/minigame_inferno	inferno.loc	high	stem inferno_; table and placement
+loc	30352	inferno_entrance	minigames/minigame_inferno	inferno.loc	high	stem inferno_; table and placement
+loc	30281	inferno_entrance_noop	minigames/minigame_inferno	inferno.loc	high	stem inferno_; table and placement
+npc	5233	0_43_42_memberfish	skill_fishing	fishing.npc	high	fishing spot; lostcity fishing.npc
+loc	30359	inferno_floor_fixed_01	minigames/minigame_inferno	inferno.loc	high	stem inferno_; table and placement
+loc	30360	inferno_floor_fixed_02a	minigames/minigame_inferno	inferno.loc	high	stem inferno_; table and placement
+loc	30361	inferno_floor_fixed_02b	minigames/minigame_inferno	inferno.loc	high	stem inferno_; table and placement
+loc	30362	inferno_floor_fixed_03a	minigames/minigame_inferno	inferno.loc	high	stem inferno_; table and placement
+loc	30363	inferno_floor_fixed_03b	minigames/minigame_inferno	inferno.loc	high	stem inferno_; table and placement
+loc	30299	inferno_floor_large_corner_01	minigames/minigame_inferno	inferno.loc	high	stem inferno_; table and placement
+loc	30300	inferno_floor_large_corner_02	minigames/minigame_inferno	inferno.loc	high	stem inferno_; table and placement
+loc	30301	inferno_floor_large_corner_03	minigames/minigame_inferno	inferno.loc	high	stem inferno_; table and placement
+loc	30302	inferno_floor_large_corner_04	minigames/minigame_inferno	inferno.loc	high	stem inferno_; table and placement
+loc	30303	inferno_floor_large_edge_01	minigames/minigame_inferno	inferno.loc	high	stem inferno_; table and placement
+loc	30304	inferno_floor_large_edge_02	minigames/minigame_inferno	inferno.loc	high	stem inferno_; table and placement
+loc	30305	inferno_floor_large_edge_03	minigames/minigame_inferno	inferno.loc	high	stem inferno_; table and placement
+loc	30292	inferno_floor_large_plane_01	minigames/minigame_inferno	inferno.loc	high	stem inferno_; table and placement
+loc	30347	inferno_floor_lowered_01	minigames/minigame_inferno	inferno.loc	high	stem inferno_; table and placement
+loc	30348	inferno_floor_lowered_02a	minigames/minigame_inferno	inferno.loc	high	stem inferno_; table and placement
+loc	30349	inferno_floor_lowered_02b	minigames/minigame_inferno	inferno.loc	high	stem inferno_; table and placement
+loc	30350	inferno_floor_lowered_03a	minigames/minigame_inferno	inferno.loc	high	stem inferno_; table and placement
+loc	30351	inferno_floor_lowered_03b	minigames/minigame_inferno	inferno.loc	high	stem inferno_; table and placement
+loc	30295	inferno_floor_rocks_01	minigames/minigame_inferno	inferno.loc	high	stem inferno_; table and placement
+loc	30296	inferno_floor_rocks_02	minigames/minigame_inferno	inferno.loc	high	stem inferno_; table and placement
+loc	30297	inferno_floor_rocks_03	minigames/minigame_inferno	inferno.loc	high	stem inferno_; table and placement
+loc	30298	inferno_floor_rocks_04	minigames/minigame_inferno	inferno.loc	high	stem inferno_; table and placement
+loc	30294	inferno_floor_rocks_lava	minigames/minigame_inferno	inferno.loc	high	stem inferno_; table and placement
+loc	30289	inferno_floor_sand_corner_01	minigames/minigame_inferno	inferno.loc	high	stem inferno_; table and placement
+loc	30288	inferno_floor_sand_straight_01	minigames/minigame_inferno	inferno.loc	high	stem inferno_; table and placement
+loc	30290	inferno_floor_small_plane_01	minigames/minigame_inferno	inferno.loc	high	stem inferno_; table and placement
+loc	30291	inferno_floor_small_plane_02	minigames/minigame_inferno	inferno.loc	high	stem inferno_; table and placement
+loc	30315	inferno_floor_wall_large_corner_01	minigames/minigame_inferno	inferno.loc	high	stem inferno_; table and placement
+loc	30316	inferno_floor_wall_large_corner_02	minigames/minigame_inferno	inferno.loc	high	stem inferno_; table and placement
+loc	30317	inferno_floor_wall_large_corner_03	minigames/minigame_inferno	inferno.loc	high	stem inferno_; table and placement
+loc	30318	inferno_floor_wall_large_corner_04	minigames/minigame_inferno	inferno.loc	high	stem inferno_; table and placement
+loc	30312	inferno_floor_wall_large_edge_01	minigames/minigame_inferno	inferno.loc	high	stem inferno_; table and placement
+loc	30313	inferno_floor_wall_large_edge_02	minigames/minigame_inferno	inferno.loc	high	stem inferno_; table and placement
+loc	30314	inferno_floor_wall_large_edge_03	minigames/minigame_inferno	inferno.loc	high	stem inferno_; table and placement
+loc	30306	inferno_pillar_edge_01	minigames/minigame_inferno	inferno.loc	high	stem inferno_; table and placement
+loc	30307	inferno_pillar_edge_02	minigames/minigame_inferno	inferno.loc	high	stem inferno_; table and placement
+loc	30308	inferno_pillar_edge_03	minigames/minigame_inferno	inferno.loc	high	stem inferno_; table and placement
+loc	30309	inferno_pillar_edge_04	minigames/minigame_inferno	inferno.loc	high	stem inferno_; table and placement
+loc	30310	inferno_pillar_edge_05	minigames/minigame_inferno	inferno.loc	high	stem inferno_; table and placement
+loc	30311	inferno_pillar_edge_06	minigames/minigame_inferno	inferno.loc	high	stem inferno_; table and placement
+loc	30330	inferno_prison_wall_corner_01	minigames/minigame_inferno	inferno.loc	high	stem inferno_; table and placement
+loc	30327	inferno_prison_wall_edge_01	minigames/minigame_inferno	inferno.loc	high	stem inferno_; table and placement
+loc	30328	inferno_prison_wall_edge_02	minigames/minigame_inferno	inferno.loc	high	stem inferno_; table and placement
+loc	30329	inferno_prison_wall_edge_03	minigames/minigame_inferno	inferno.loc	high	stem inferno_; table and placement
+loc	30293	inferno_roof_small_plane_01	minigames/minigame_inferno	inferno.loc	high	stem inferno_; table and placement
+loc	30284	inferno_safespot_100	minigames/minigame_inferno	inferno.loc	high	stem inferno_; table and placement
+loc	30285	inferno_safespot_75	minigames/minigame_inferno	inferno.loc	high	stem inferno_; table and placement
+loc	30286	inferno_safespot_50	minigames/minigame_inferno	inferno.loc	high	stem inferno_; table and placement
+loc	30287	inferno_safespot_25	minigames/minigame_inferno	inferno.loc	high	stem inferno_; table and placement
+loc	30325	inferno_wall_corner_large_01	minigames/minigame_inferno	inferno.loc	high	stem inferno_; table and placement
+loc	30326	inferno_wall_corner_large_02	minigames/minigame_inferno	inferno.loc	high	stem inferno_; table and placement
+loc	30319	inferno_wall_edge_large_01	minigames/minigame_inferno	inferno.loc	high	stem inferno_; table and placement
+loc	30320	inferno_wall_edge_large_02	minigames/minigame_inferno	inferno.loc	high	stem inferno_; table and placement
+loc	30321	inferno_wall_edge_large_03	minigames/minigame_inferno	inferno.loc	high	stem inferno_; table and placement
+loc	30322	inferno_wall_edge_large_04	minigames/minigame_inferno	inferno.loc	high	stem inferno_; table and placement
+loc	30323	inferno_wall_edge_large_05	minigames/minigame_inferno	inferno.loc	high	stem inferno_; table and placement
+loc	49454	invisable_blocking_wall_noshadow	general	general.loc	medium	invisible blockers in many areas
+loc	44066	invisable_nonblocking_wall_noshadow	general	general.loc	medium	invisible blockers in many areas
+loc	54056	invisible_ladder_icon	general	general.loc	medium	invisible blockers in many areas
+loc	54057	invisible_ladder_icon_white	general	general.loc	medium	invisible blockers in many areas
+loc	63306	invisible_raise_player_20	general	general.loc	medium	invisible blockers in many areas
+loc	62385	invisible_shadow	general	general.loc	medium	invisible blockers in many areas
+loc	57655	invisible_teleporter_icon	general	general.loc	medium	invisible blockers in many areas
+inv	411	warguild_armour_shop	shop/of_warriors_guild	warrior_guild_armoury.inv	high	single script folder shop
+loc	32545	invisible_type0_nonblocking	general	general.loc	medium	invisible blockers in many areas
+loc	26209	invisible_type8_blocking	general	general.loc	medium	invisible blockers in many areas
 loc	32740	invisible_type8_blocking_size5	stay	-	high	unplaced unnamed blocker
 loc	42838	invisible_type8_blocking_size3	stay	-	high	unplaced unnamed blocker
 loc	47349	invisible_type8_blocking_size2_active	stay	-	high	unplaced "Nothing" blocker
 loc	43877	invisible_type8_blocking_size3_active	stay	-	high	unplaced "Nothing" blocker
-loc	31588	invisible_type8_blockrange	general	configs/general.loc	medium	invisible blockers in many areas
-loc	50704	invisible_type8_blockrange_size3	general	configs/general.loc	medium	invisible blockers in many areas
+loc	31588	invisible_type8_blockrange	general	general.loc	medium	invisible blockers in many areas
+loc	50704	invisible_type8_blockrange_size3	general	general.loc	medium	invisible blockers in many areas
 loc	50702	invisible_type8_fullblocking_size3_active	stay	-	high	unplaced "Nothing" blocker
-loc	29733	invisible_type8_nonblocking	general	configs/general.loc	medium	invisible blockers in many areas
+loc	29733	invisible_type8_nonblocking	general	general.loc	medium	invisible blockers in many areas

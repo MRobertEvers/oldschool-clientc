@@ -1,7 +1,7 @@
 # Ethically Acquired Antiquities modernization audit
 
 > **Layout note (2026-12-15).** Parts of this page predate the current content layout: every
-> record is now authored whole in one home under `server/scripts/<rev>/<area or feature>/configs/`,
+> record is now authored whole in one home under `scripts/<area or feature>/<rev>/`,
 > named by `pack/<world>/<type>.packsources` (docs/PACK_REVCONFIG.md, "The content layout as it is").
 > Where it names a `configs/<rev>/all.<type>` export, a `*.generated.<type>` layer or a tracked
 > `_unpack`, read the record in its home; a server-only param is a `server_param=` line.
@@ -124,11 +124,11 @@ Mandatory shared/cache surfaces:
 | `configs/osrs243/all.loc`, `interfaces/eaa_shameometer.if`, client scripts 6950/7022/7023/7032/7034 | Per-player transforms and Shame-o-meter | Correct display/tools/UI assets exist; server never mounts the UI and sets the display bit at the wrong phase |
 | `configs/osrs243/all.obj` | Sails, notes, key, and cutscene props | Required carried items have correct Read/Destroy ops; diadem/tools/helmet/label props exist but scene/search coverage is incomplete |
 | `configs/osrs243/all.npc` | Quest actors and charter multinpcs | Curator/thief cutscene actors exist unused; charter parent-to-port leaves expose a much wider interaction surface than the quest binds |
-| `transport_charter/configs/charter.spawn` | Fortis Cothon roster | Spawns parent `crew_man3` at 1742,3136 and `crew_woman3` at 1744,3136; neither has the quest Talk trigger |
-| `transport_charter/scripts/charter_npc.rs2` and `charter_shop.rs2` | Charter/quick-charter/trade ops | Ops 3–5 cover all six parent models; op1 is deliberately delegated to this quest, which currently covers only a fraction |
-| `quest_twilightspromise/scripts/twilightspromise.rs2` | Sole Regulus op1 owner | Correctly branches to EAA at state 8, avoiding duplicate-trigger replacement, but generic/travel/appearance topics remain abbreviated |
-| `areas/area_port_sarim/scripts/betty.rs2` | Sole Betty op1 owner | Routes states 18–20 to EAA, then Hand in the Sand; no post-decoding EAA topic and normal shop is still a stub |
-| `areas/area_varrock/scripts/curator.rs2` | Sole Haig Talk/Pickpocket owner | Priority is Defender of Varrock, EAA, Bone Voyage, legacy museum; mutually active topics can hide one another and Golem pickpocket can pre-empt the key |
+| `transport_charter/osrs243/charter.spawn` | Fortis Cothon roster | Spawns parent `crew_man3` at 1742,3136 and `crew_woman3` at 1744,3136; neither has the quest Talk trigger |
+| `transport_charter/osrs243/charter_npc.rs2` and `charter_shop.rs2` | Charter/quick-charter/trade ops | Ops 3–5 cover all six parent models; op1 is deliberately delegated to this quest, which currently covers only a fraction |
+| `quest_twilightspromise/osrs243/twilightspromise.rs2` | Sole Regulus op1 owner | Correctly branches to EAA at state 8, avoiding duplicate-trigger replacement, but generic/travel/appearance topics remain abbreviated |
+| `areas/area_port_sarim/osrs243/betty.rs2` | Sole Betty op1 owner | Routes states 18–20 to EAA, then Hand in the Sand; no post-decoding EAA topic and normal shop is still a stub |
+| `areas/area_varrock/osrs243/curator.rs2` | Sole Haig Talk/Pickpocket owner | Priority is Defender of Varrock, EAA, Bone Voyage, legacy museum; mutually active topics can hide one another and Golem pickpocket can pre-empt the key |
 | shared doors | Varrock Museum storeroom | `vm_store_room_door` is registered as an ordinary open/close pair, so anyone opens it without the quest key |
 | quest journal dispatcher | Row-to-journal adapter | Correctly dispatches row 197 to the modern dynamic journal proc |
 | shared completion API | QP/count/scroll/jingle | Modern presentation exists but point/count awarding is additive and unguarded; callers must make settlement exactly-once |

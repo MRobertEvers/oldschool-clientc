@@ -92,7 +92,7 @@ and `pack/3_interfaces.pack`. Ids are resolved through the pack, never copied.
 
 | pack name | id | mounted where | by what |
 |---|---|---|---|
-| `friends` | **429** | `toplevel_osrs_stretch:side9` | `player/configs/gameframe.enum:43` |
+| `friends` | **429** | `toplevel_osrs_stretch:side9` | `player/osrs243/gameframe.enum:43` |
 | `ignore` | **432** | **nowhere** | — |
 | `pm_chat` | **163** | `toplevel_osrs_stretch:pm_container` | `gameframe.enum:26` |
 | `chatbox` | **162** | `toplevel_osrs_stretch:chat_container` | `gameframe.enum:23` |
@@ -242,7 +242,7 @@ set a name before you can chat."`). So content's share is small but real:
 
 This lane does not own `OSRS-Content/`. The owning lane applies the following.
 
-**(a) New file `server/scripts/osrs243/interface_friends/scripts/friends.rs2`**
+**(a) New file `scripts/interface_friends/osrs243/friends.rs2`**
 
 ```
 // The friends and ignore side panels (429 `friends`, 432 `ignore`).
@@ -266,7 +266,7 @@ if_setevents(friends:ignore, 0, 0, ^if_event_op1);
 if_setevents(ignore:friends, 0, 0, ^if_event_op1);
 
 // Swap the side9 slot's contents. if_opensub over the same slot is the shape
-// the journal tab strip already uses (interface_journal/scripts/journal.rs2);
+// the journal tab strip already uses (interface_journal/osrs243/journal.rs2);
 // an if_closesub here would hide the slot, not the group -- see the
 // if-closesub-slot-poison note.
 [if_button,friends:ignore]
@@ -278,7 +278,7 @@ if_opensub(toplevel_osrs_stretch:side9, friends, 1);
 if_setevents(friends:ignore, 0, 0, ^if_event_op1);
 ```
 
-**(b) New file `server/scripts/osrs243/interface_friends/configs/social.constant`**
+**(b) New file `scripts/interface_friends/osrs243/social.constant`**
 
 > **Corrected 2026-08-01, when the service landed.** The design said `.enum`,
 > with `inputtype=string` offered as an "equally readable" alternative. Both are
@@ -326,7 +326,7 @@ reports through the content error count and would fail `ToriRSServer_Pack
 --check-only` for every other lane until this file exists. Moving them there is
 the right follow-up **on the day the constants land**.
 
-**(c) Append to `server/scripts/osrs243/player/messages.rs2`**
+**(c) Append to `scripts/player/osrs243/messages.rs2`**
 
 ```
 // ------------------------------------------------------------------
@@ -345,7 +345,7 @@ mes("<$name> has logged in.");
 mes("<$name> has logged out.");
 ```
 
-**(d) One line in `server/scripts/osrs243/player/login.rs2`**, beside the other
+**(d) One line in `scripts/player/osrs243/login.rs2`**, beside the other
 `~*_login` arming calls (`login.rs2:42-48`):
 
 ```

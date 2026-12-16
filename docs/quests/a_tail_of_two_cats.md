@@ -92,10 +92,10 @@ Paths below are relative to `OSRS-Content/osrs-content/`.
 
 | Path | Present responsibility | Audit result |
 | --- | --- | --- |
-| `server/scripts/osrs243/quests/quest_atailoftwocats/configs/atailoftwocats.constant` | Intended symbolic constants | Empty except stale history; every milestone is a literal number |
-| `server/scripts/osrs243/quests/quest_atailoftwocats/configs/atailoftwocats.varp` | Allocates `[twocats]` | This extra permanent varp is unused; native state actually lives on cache `twocats_varbit` |
-| `server/scripts/osrs243/quests/quest_atailoftwocats/configs/twocats.varp` | Documents native varbits | Contains comments only; the actual shared carrier reservation is elsewhere |
-| `server/scripts/osrs243/quests/quest_atailoftwocats/scripts/twocats.rs2` | Entire quest scaffold, shared NPC dispatch, chores, and completion | Start is impossible legitimately, Bob is bypassed, several handlers are inert, growth/cutscenes/items are missing, and rewards diverge |
+| `scripts/quests/quest_atailoftwocats/osrs243/atailoftwocats.constant` | Intended symbolic constants | Empty except stale history; every milestone is a literal number |
+| `scripts/quests/quest_atailoftwocats/osrs243/atailoftwocats.varp` | Allocates `[twocats]` | This extra permanent varp is unused; native state actually lives on cache `twocats_varbit` |
+| `scripts/quests/quest_atailoftwocats/osrs243/twocats.varp` | Documents native varbits | Contains comments only; the actual shared carrier reservation is elsewhere |
+| `scripts/quests/quest_atailoftwocats/osrs243/twocats.rs2` | Entire quest scaffold, shared NPC dispatch, chores, and completion | Start is impossible legitimately, Bob is bypassed, several handlers are inert, growth/cutscenes/items are missing, and rewards diverge |
 
 The script header says “Apr 2016 release” and mentions TzTok-Jad/TzKal-Zad,
 although this quest released in 2005 and introduces Robert/Dragonkin. It also
@@ -106,21 +106,21 @@ at state 26. These are stale copy/provenance markers, not requirements.
 
 | Path | Relationship | Audit result / required ownership |
 | --- | --- | --- |
-| `server/scripts/osrs243/general/configs/loc_transform_carriers.varp` | Correctly reserves cache `twocats_varbit` as permanent/transmitted | Retain; remove the unrelated unused `[twocats]` allocation after proving no save depends on it |
-| `server/scripts/osrs243/areas/world/configs/m45_55.spawn` | Base Unferth, Bob, Hild, and two Neite-era carriers | Cache-native world anchors exist; no 30,000-tile Bob roaming/locator service or quest dialogue ownership exists |
-| `server/scripts/osrs243/areas/world/configs/m51_43.spawn` | Sophanem Sphinx | Correct world anchor; shared dialogue arbitration is in Dragon Slayer II |
-| `server/scripts/osrs243/areas/area_burthorpe/scripts/burthorpe_thin_npcs.rs2` | Normal Hild/Burthorpe citizen dialogue | A Tail owns Hild's trigger and permanently replaces her normal dialogue with “leave me be” after state 5 |
-| `server/scripts/osrs243/areas/area_varrock/scripts/apothecary.rs2` | Canonical shared Apothecary trigger | Correct ownership location and A Tail branch, but quest body has no choice, capacity stop, replacement, or exchange contract |
-| `server/scripts/osrs243/quests/quest_dragonslayer2/scripts/dragonslayer2.rs2` | Canonical Bob and Sphinx triggers; downstream quest | Bob's default is always “Meow” for A Tail states; Sphinx delegates only 35–40; no Dragon Slayer II prerequisite check on state 70 was found |
-| `server/scripts/osrs243/quests/quest_ratcatchers/scripts/ratcatchers_shared.rs2` | Shared cat-speech predicate and Gertrude eligibility | Reusable worn-amulet logic exists; Ratcatchers can steal Gertrude's turn while A Tail is at state 20 |
-| `server/scripts/osrs243/quests/quest_giantdwarf/scripts/gdwarf_axe.rs2` | Reldo's other quest branch | Giant Dwarf state 17 takes priority and can steal A Tail's state-25 Reldo turn |
-| `server/scripts/osrs243/quests/quest_icthlarin/` | Prerequisite, regular amulet source, Sphinx fallback | Complete implementation exists; enforce its state 26 and reuse its cat/amulet rules |
-| `server/scripts/osrs243/interface_questjournal/scripts/quest_journal.rs2` | Dbrow journal dispatcher | No `quest_tailoftwocats` arm or quest journal proc exists |
-| `server/scripts/osrs243/quests/scripts/quest_cheat.rs2` | `::complete` adapter | Sets only primary 70, leaving all native side state, rewards, and integrations unproved |
+| `scripts/general/osrs243/loc_transform_carriers.varp` | Correctly reserves cache `twocats_varbit` as permanent/transmitted | Retain; remove the unrelated unused `[twocats]` allocation after proving no save depends on it |
+| `scripts/areas/world/osrs243/m45_55.spawn` | Base Unferth, Bob, Hild, and two Neite-era carriers | Cache-native world anchors exist; no 30,000-tile Bob roaming/locator service or quest dialogue ownership exists |
+| `scripts/areas/world/osrs243/m51_43.spawn` | Sophanem Sphinx | Correct world anchor; shared dialogue arbitration is in Dragon Slayer II |
+| `scripts/areas/area_burthorpe/osrs243/burthorpe_thin_npcs.rs2` | Normal Hild/Burthorpe citizen dialogue | A Tail owns Hild's trigger and permanently replaces her normal dialogue with “leave me be” after state 5 |
+| `scripts/areas/area_varrock/osrs243/apothecary.rs2` | Canonical shared Apothecary trigger | Correct ownership location and A Tail branch, but quest body has no choice, capacity stop, replacement, or exchange contract |
+| `scripts/quests/quest_dragonslayer2/osrs243/dragonslayer2.rs2` | Canonical Bob and Sphinx triggers; downstream quest | Bob's default is always “Meow” for A Tail states; Sphinx delegates only 35–40; no Dragon Slayer II prerequisite check on state 70 was found |
+| `scripts/quests/quest_ratcatchers/osrs243/ratcatchers_shared.rs2` | Shared cat-speech predicate and Gertrude eligibility | Reusable worn-amulet logic exists; Ratcatchers can steal Gertrude's turn while A Tail is at state 20 |
+| `scripts/quests/quest_giantdwarf/osrs243/gdwarf_axe.rs2` | Reldo's other quest branch | Giant Dwarf state 17 takes priority and can steal A Tail's state-25 Reldo turn |
+| `scripts/quests/quest_icthlarin/osrs243/` | Prerequisite, regular amulet source, Sphinx fallback | Complete implementation exists; enforce its state 26 and reuse its cat/amulet rules |
+| `scripts/interface_questjournal/osrs243/quest_journal.rs2` | Dbrow journal dispatcher | No `quest_tailoftwocats` arm or quest journal proc exists |
+| `scripts/quests/osrs243/quest_cheat.rs2` | `::complete` adapter | Sets only primary 70, leaving all native side state, rewards, and integrations unproved |
 | `server/scripts/osrs243/quests/scripts/{questpoints,questscroll}.rs2` | Shared points and modern completion scroll | Correct shared path; current call is delayed until after an unsafe state/reward sequence |
-| `server/scripts/osrs243/interface_music/scripts/music.rs2` | Reads native music unlock metadata | Neither A Tail track is unlocked by quest content |
+| `scripts/interface_music/osrs243/music.rs2` | Reads native music unlock metadata | Neither A Tail track is unlocked by quest content |
 | `server/scripts/osrs243/areas/varrock/` | Varrock Museum systems | Natural-history kudos exist, but no Historian Minas trigger or A Tail timeline-kudos claim was found |
-| `server/scripts/osrs243/quests/quest_whileguthixsleeps/` | Downstream prerequisite | Explicitly soft-skips A Tail in `wgs_prereqs_met`; stale comments claim it cannot progress past 25 |
+| `scripts/quests/quest_whileguthixsleeps/osrs243/` | Downstream prerequisite | Explicitly soft-skips A Tail in `wgs_prereqs_met`; stale comments claim it cannot progress past 25 |
 | `server/scripts/osrs243/skill_combat/configs/bas/{attack_anims_modern,attack_sounds}.obj` | Mouse-toy combat presentation | Generic wield/attack data exists; pet pounce/play behavior does not |
 
 Shared characters need one canonical trigger each, but “first active quest
@@ -394,7 +394,7 @@ both hats across the earlier and completion stages, gives the Mouse toy
 directly, never gives/opens the native Present, and skips each item silently
 when inventory space is insufficient. Neither `twocats_present` nor
 `twocats_rewardlamp` has a server handler, and the shared lamp has no Rub
-handler anywhere in `server/scripts`.
+handler anywhere in `scripts`.
 
 `%twocats_gotreward` exists but is unused. Determine its native semantics from
 a trace and use it—or an explicit durable claim record—to distinguish “quest

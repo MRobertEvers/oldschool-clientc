@@ -33,215 +33,215 @@ struct	6496	struct_6496	stay	-	high	no home evidenced
 struct	6497	struct_6497	stay	-	high	no home evidenced
 struct	6498	struct_6498	stay	-	high	no home evidenced
 struct	6499	struct_6499	stay	-	high	no home evidenced
-varbit	12	varbit_12	quests/quest_horror	configs/quest_horror.varbit	medium	script quest_horror
-varbit	13	varbit_13	quests/quest_horror	configs/quest_horror.varbit	medium	script quest_horror
-varbit	14	varbit_14	quests/quest_horror	configs/quest_horror.varbit	medium	script quest_horror
-varbit	15	varbit_15	quests/quest_horror	configs/quest_horror.varbit	medium	script quest_horror
-varbit	16	varbit_16	quests/quest_horror	configs/quest_horror.varbit	medium	script quest_horror
-varbit	17	varbit_17	quests/quest_horror	configs/quest_horror.varbit	medium	script quest_horror
-varbit	18	varbit_18	quests/quest_horror	configs/quest_horror.varbit	medium	script quest_horror
-varbit	19	varbit_19	quests/quest_horror	configs/quest_horror.varbit	medium	script quest_horror
-varbit	20	varbit_20	quests/quest_horror	configs/quest_horror.varbit	medium	script quest_horror
-varbit	21	varbit_21	quests/quest_horror	configs/quest_horror.varbit	medium	script quest_horror
-varbit	22	varbit_22	quests/quest_horror	configs/quest_horror.varbit	medium	script quest_horror
-varbit	23	varbit_23	quests/quest_horror	configs/quest_horror.varbit	medium	script quest_horror
-varbit	99	varbit_99	quests/quest_mm	configs/quest_mm.varbit	medium	script quest_mm
-varbit	100	varbit_100	quests/quest_mm	configs/quest_mm.varbit	medium	script quest_mm
-varbit	101	varbit_101	quests/quest_mm	configs/quest_mm.varbit	medium	script quest_mm
-varbit	103	varbit_103	quests/quest_mm	configs/quest_mm.varbit	medium	script quest_mm
-varbit	104	varbit_104	quests/quest_mm	configs/quest_mm.varbit	medium	script quest_mm
-varbit	105	varbit_105	quests/quest_mm	configs/quest_mm.varbit	medium	script quest_mm
-varbit	106	varbit_106	quests/quest_mm	configs/quest_mm.varbit	medium	script quest_mm
-varbit	107	varbit_107	quests/quest_mm	configs/quest_mm.varbit	medium	script quest_mm
-varbit	108	varbit_108	quests/quest_mm	configs/quest_mm.varbit	medium	script quest_mm
-varbit	109	varbit_109	quests/quest_mm	configs/quest_mm.varbit	medium	script quest_mm
-varbit	110	varbit_110	quests/quest_mm	configs/quest_mm.varbit	medium	script quest_mm
-varbit	111	varbit_111	quests/quest_mm	configs/quest_mm.varbit	medium	script quest_mm
-varbit	112	varbit_112	quests/quest_mm	configs/quest_mm.varbit	medium	script quest_mm
-varbit	113	varbit_113	quests/quest_mm	configs/quest_mm.varbit	medium	script quest_mm
-varbit	114	varbit_114	quests/quest_mm	configs/quest_mm.varbit	medium	script quest_mm
-varbit	115	varbit_115	quests/quest_mm	configs/quest_mm.varbit	medium	script quest_mm
-varbit	116	varbit_116	quests/quest_mm	configs/quest_mm.varbit	medium	script quest_mm
-varbit	117	varbit_117	quests/quest_mm	configs/quest_mm.varbit	medium	script quest_mm
-varbit	118	varbit_118	quests/quest_mm	configs/quest_mm.varbit	medium	script quest_mm
-varbit	119	varbit_119	quests/quest_mm	configs/quest_mm.varbit	medium	script quest_mm
-varbit	120	varbit_120	quests/quest_mm	configs/quest_mm.varbit	medium	script quest_mm
-varbit	130	varbit_130	quests/quest_mm	configs/quest_mm.varbit	medium	script quest_mm
-varbit	131	varbit_131	quests/quest_mm	configs/quest_mm.varbit	medium	script quest_mm
-varbit	132	varbit_132	quests/quest_mm	configs/quest_mm.varbit	medium	script quest_mm
-varbit	133	varbit_133	quests/quest_mm	configs/quest_mm.varbit	medium	script quest_mm
-varbit	134	varbit_134	quests/quest_mm	configs/quest_mm.varbit	medium	script quest_mm
-varbit	700	varbit_700	skill_farming	configs/farming.varbit	medium	script skill_farming
-varbit	701	varbit_701	skill_farming	configs/farming.varbit	medium	script skill_farming
-varbit	702	varbit_702	skill_farming	configs/farming.varbit	medium	script skill_farming
-varbit	703	varbit_703	skill_farming	configs/farming.varbit	medium	script skill_farming
-varbit	704	varbit_704	skill_farming	configs/farming.varbit	medium	script skill_farming
-varbit	705	varbit_705	skill_farming	configs/farming.varbit	medium	script skill_farming
-varbit	706	varbit_706	skill_farming	configs/farming.varbit	medium	script skill_farming
-varbit	707	varbit_707	skill_farming	configs/farming.varbit	medium	script skill_farming
-varbit	708	varbit_708	skill_farming	configs/farming.varbit	medium	script skill_farming
-varbit	709	varbit_709	skill_farming	configs/farming.varbit	medium	script skill_farming
-varbit	710	varbit_710	skill_farming	configs/farming.varbit	medium	script skill_farming
-varbit	711	varbit_711	skill_farming	configs/farming.varbit	medium	script skill_farming
-varbit	712	varbit_712	skill_farming	configs/farming.varbit	medium	script skill_farming
-varbit	713	varbit_713	skill_farming	configs/farming.varbit	medium	script skill_farming
-varbit	714	varbit_714	skill_farming	configs/farming.varbit	medium	script skill_farming
-varbit	715	varbit_715	skill_farming	configs/farming.varbit	medium	script skill_farming
-varbit	716	varbit_716	skill_farming	configs/farming.varbit	medium	script skill_farming
-varbit	717	varbit_717	skill_farming	configs/farming.varbit	medium	script skill_farming
-varbit	718	varbit_718	skill_farming	configs/farming.varbit	medium	script skill_farming
-varbit	719	varbit_719	skill_farming	configs/farming.varbit	medium	script skill_farming
-varbit	720	varbit_720	skill_farming	configs/farming.varbit	medium	script skill_farming
-varbit	722	varbit_722	skill_farming	configs/farming.varbit	medium	script skill_farming
-varbit	724	varbit_724	skill_farming	configs/farming.varbit	medium	script skill_farming
-varbit	726	varbit_726	skill_farming	configs/farming.varbit	medium	script skill_farming
-varbit	728	varbit_728	skill_farming	configs/farming.varbit	medium	script skill_farming
-varbit	729	varbit_729	skill_farming	configs/farming.varbit	medium	script skill_farming
-varbit	730	varbit_730	skill_farming	configs/farming.varbit	medium	script skill_farming
-varbit	731	varbit_731	skill_farming	configs/farming.varbit	medium	script skill_farming
-varbit	732	varbit_732	skill_farming	configs/farming.varbit	medium	script skill_farming
-varbit	733	varbit_733	skill_farming	configs/farming.varbit	medium	script skill_farming
-varbit	734	varbit_734	skill_farming	configs/farming.varbit	medium	script skill_farming
-varbit	735	varbit_735	skill_farming	configs/farming.varbit	medium	script skill_farming
-varbit	740	varbit_740	skill_farming	configs/farming.varbit	medium	script skill_farming
-varbit	741	varbit_741	skill_farming	configs/farming.varbit	medium	script skill_farming
-varbit	742	varbit_742	skill_farming	configs/farming.varbit	medium	script skill_farming
-varbit	743	varbit_743	skill_farming	configs/farming.varbit	medium	script skill_farming
-varbit	744	varbit_744	skill_farming	configs/farming.varbit	medium	script skill_farming
-varbit	746	varbit_746	skill_farming	configs/farming.varbit	medium	script skill_farming
-varbit	748	varbit_748	skill_farming	configs/farming.varbit	medium	script skill_farming
-varbit	780	varbit_780	skill_farming	configs/farming.varbit	medium	script skill_farming
-varbit	781	varbit_781	skill_farming	configs/farming.varbit	medium	script skill_farming
-varbit	782	varbit_782	skill_farming	configs/farming.varbit	medium	script skill_farming
-varbit	783	varbit_783	skill_farming	configs/farming.varbit	medium	script skill_farming
-varbit	2788	varbit_2788	skill_farming	configs/farming.varbit	medium	script skill_farming
-varbit	2953	varbit_2953	skill_farming	configs/farming.varbit	medium	script skill_farming
-varbit	4317	varbit_4317	skill_farming	configs/farming.varbit	medium	script skill_farming
-varbit	9677	varbit_9677	quests/quest_defenderofvarrock	configs/quest_defenderofvarrock.varbit	medium	scripts varrock, defenderofvarrock
-varbit	1857	varbit_100_ilm_cooking_snake_state	quests/quest_recipefordisaster	configs/quest_recipefordisaster.varbit	medium	stem 100 recipe for disaster cast
-varbit	1907	varbit_100_ogre_jubbly_arrow_tree	quests/quest_recipefordisaster	configs/quest_recipefordisaster.varbit	medium	stem 100 recipe for disaster cast
-varbit	1908	varbit_100_ogre_jubbly_boat_visible	quests/quest_recipefordisaster	configs/quest_recipefordisaster.varbit	medium	stem 100 recipe for disaster cast
-varbit	1906	varbit_100_ogre_jubbly_push_tree	quests/quest_recipefordisaster	configs/quest_recipefordisaster.varbit	medium	stem 100 recipe for disaster cast
-varbit	1904	varbit_100_ogre_prog	quests/quest_recipefordisaster	configs/quest_recipefordisaster.varbit	medium	stem 100 recipe for disaster cast
-varbit	1905	varbit_100_ogre_rantz_visible	quests/quest_recipefordisaster	configs/quest_recipefordisaster.varbit	medium	stem 100 recipe for disaster cast
-varbit	1895	varbit_100_pirate_quest_var	quests/quest_recipefordisaster	configs/quest_recipefordisaster.varbit	medium	stem 100 recipe for disaster cast
-varbit	1864	varbit_100amikvisible	quests/quest_recipefordisaster	configs/quest_recipefordisaster.varbit	medium	stem 100 recipe for disaster cast
-varbit	1866	varbit_100culinaromancervisible	quests/quest_recipefordisaster	configs/quest_recipefordisaster.varbit	medium	stem 100 recipe for disaster cast
-varbit	1862	varbit_100davevisible	quests/quest_recipefordisaster	configs/quest_recipefordisaster.varbit	medium	stem 100 recipe for disaster cast
-varbit	1858	varbit_100dwarfvisible	quests/quest_recipefordisaster	configs/quest_recipefordisaster.varbit	medium	stem 100 recipe for disaster cast
-varbit	1867	varbit_100goblin	quests/quest_recipefordisaster	configs/quest_recipefordisaster.varbit	medium	stem 100 recipe for disaster cast
-varbit	1868	varbit_100goblin_explosion	quests/quest_recipefordisaster	configs/quest_recipefordisaster.varbit	medium	stem 100 recipe for disaster cast
-varbit	1859	varbit_100goblinsvisible	quests/quest_recipefordisaster	configs/quest_recipefordisaster.varbit	medium	stem 100 recipe for disaster cast
-varbit	1896	varbit_100guide_prog	quests/quest_recipefordisaster	configs/quest_recipefordisaster.varbit	medium	stem 100 recipe for disaster cast
-varbit	1861	varbit_100guidevisible	quests/quest_recipefordisaster	configs/quest_recipefordisaster.varbit	medium	stem 100 recipe for disaster cast
-varbit	1865	varbit_100monkeyvisible	quests/quest_recipefordisaster	configs/quest_recipefordisaster.varbit	medium	stem 100 recipe for disaster cast
-varbit	1863	varbit_100ogrevisible	quests/quest_recipefordisaster	configs/quest_recipefordisaster.varbit	medium	stem 100 recipe for disaster cast
-varbit	1860	varbit_100piratevisible	quests/quest_recipefordisaster	configs/quest_recipefordisaster.varbit	medium	stem 100 recipe for disaster cast
-varbit	13783	varbit_abyss_blood_rift_last_used	areas/area_abyss	configs/abyss.varbit	medium	loc abyss_exit; abyss area
-varbit	13732	varbit_abyssal_miniquest_choice	quests/quest_entertheabyss	configs/quest_entertheabyss.varbit	high	stem; script quest_entertheabyss
-varbit	13731	varbit_abyssal_miniquest_intro	quests/quest_entertheabyss	configs/quest_entertheabyss.varbit	high	stem; script quest_entertheabyss
-varbit	13733	varbit_abyssal_miniquest_orb	quests/quest_entertheabyss	configs/quest_entertheabyss.varbit	high	stem; script quest_entertheabyss
-varbit	13737	varbit_abyssal_miniquest_reconsider	quests/quest_entertheabyss	configs/quest_entertheabyss.varbit	high	stem; script quest_entertheabyss
-varbit	13734	varbit_abyssal_miniquest_reward	quests/quest_entertheabyss	configs/quest_entertheabyss.varbit	high	stem; script quest_entertheabyss
-varbit	13730	varbit_abyssal_miniquest_seen_shop	quests/quest_entertheabyss	configs/quest_entertheabyss.varbit	high	stem; script quest_entertheabyss
-varbit	3261	varbit_abyssalsire_lore	bosses/boss_abyssal_sire	configs/abyssal_sire.varbit	medium	used by nexus overseer locs
-varbit	12933	varbit_account_summary_display_playtime	interface_summary	configs/summary.varbit	high	script interface_summary
+varbit	12	varbit_12	quests/quest_horror	quest_horror.varbit	medium	script quest_horror
+varbit	13	varbit_13	quests/quest_horror	quest_horror.varbit	medium	script quest_horror
+varbit	14	varbit_14	quests/quest_horror	quest_horror.varbit	medium	script quest_horror
+varbit	15	varbit_15	quests/quest_horror	quest_horror.varbit	medium	script quest_horror
+varbit	16	varbit_16	quests/quest_horror	quest_horror.varbit	medium	script quest_horror
+varbit	17	varbit_17	quests/quest_horror	quest_horror.varbit	medium	script quest_horror
+varbit	18	varbit_18	quests/quest_horror	quest_horror.varbit	medium	script quest_horror
+varbit	19	varbit_19	quests/quest_horror	quest_horror.varbit	medium	script quest_horror
+varbit	20	varbit_20	quests/quest_horror	quest_horror.varbit	medium	script quest_horror
+varbit	21	varbit_21	quests/quest_horror	quest_horror.varbit	medium	script quest_horror
+varbit	22	varbit_22	quests/quest_horror	quest_horror.varbit	medium	script quest_horror
+varbit	23	varbit_23	quests/quest_horror	quest_horror.varbit	medium	script quest_horror
+varbit	99	varbit_99	quests/quest_mm	quest_mm.varbit	medium	script quest_mm
+varbit	100	varbit_100	quests/quest_mm	quest_mm.varbit	medium	script quest_mm
+varbit	101	varbit_101	quests/quest_mm	quest_mm.varbit	medium	script quest_mm
+varbit	103	varbit_103	quests/quest_mm	quest_mm.varbit	medium	script quest_mm
+varbit	104	varbit_104	quests/quest_mm	quest_mm.varbit	medium	script quest_mm
+varbit	105	varbit_105	quests/quest_mm	quest_mm.varbit	medium	script quest_mm
+varbit	106	varbit_106	quests/quest_mm	quest_mm.varbit	medium	script quest_mm
+varbit	107	varbit_107	quests/quest_mm	quest_mm.varbit	medium	script quest_mm
+varbit	108	varbit_108	quests/quest_mm	quest_mm.varbit	medium	script quest_mm
+varbit	109	varbit_109	quests/quest_mm	quest_mm.varbit	medium	script quest_mm
+varbit	110	varbit_110	quests/quest_mm	quest_mm.varbit	medium	script quest_mm
+varbit	111	varbit_111	quests/quest_mm	quest_mm.varbit	medium	script quest_mm
+varbit	112	varbit_112	quests/quest_mm	quest_mm.varbit	medium	script quest_mm
+varbit	113	varbit_113	quests/quest_mm	quest_mm.varbit	medium	script quest_mm
+varbit	114	varbit_114	quests/quest_mm	quest_mm.varbit	medium	script quest_mm
+varbit	115	varbit_115	quests/quest_mm	quest_mm.varbit	medium	script quest_mm
+varbit	116	varbit_116	quests/quest_mm	quest_mm.varbit	medium	script quest_mm
+varbit	117	varbit_117	quests/quest_mm	quest_mm.varbit	medium	script quest_mm
+varbit	118	varbit_118	quests/quest_mm	quest_mm.varbit	medium	script quest_mm
+varbit	119	varbit_119	quests/quest_mm	quest_mm.varbit	medium	script quest_mm
+varbit	120	varbit_120	quests/quest_mm	quest_mm.varbit	medium	script quest_mm
+varbit	130	varbit_130	quests/quest_mm	quest_mm.varbit	medium	script quest_mm
+varbit	131	varbit_131	quests/quest_mm	quest_mm.varbit	medium	script quest_mm
+varbit	132	varbit_132	quests/quest_mm	quest_mm.varbit	medium	script quest_mm
+varbit	133	varbit_133	quests/quest_mm	quest_mm.varbit	medium	script quest_mm
+varbit	134	varbit_134	quests/quest_mm	quest_mm.varbit	medium	script quest_mm
+varbit	700	varbit_700	skill_farming	farming.varbit	medium	script skill_farming
+varbit	701	varbit_701	skill_farming	farming.varbit	medium	script skill_farming
+varbit	702	varbit_702	skill_farming	farming.varbit	medium	script skill_farming
+varbit	703	varbit_703	skill_farming	farming.varbit	medium	script skill_farming
+varbit	704	varbit_704	skill_farming	farming.varbit	medium	script skill_farming
+varbit	705	varbit_705	skill_farming	farming.varbit	medium	script skill_farming
+varbit	706	varbit_706	skill_farming	farming.varbit	medium	script skill_farming
+varbit	707	varbit_707	skill_farming	farming.varbit	medium	script skill_farming
+varbit	708	varbit_708	skill_farming	farming.varbit	medium	script skill_farming
+varbit	709	varbit_709	skill_farming	farming.varbit	medium	script skill_farming
+varbit	710	varbit_710	skill_farming	farming.varbit	medium	script skill_farming
+varbit	711	varbit_711	skill_farming	farming.varbit	medium	script skill_farming
+varbit	712	varbit_712	skill_farming	farming.varbit	medium	script skill_farming
+varbit	713	varbit_713	skill_farming	farming.varbit	medium	script skill_farming
+varbit	714	varbit_714	skill_farming	farming.varbit	medium	script skill_farming
+varbit	715	varbit_715	skill_farming	farming.varbit	medium	script skill_farming
+varbit	716	varbit_716	skill_farming	farming.varbit	medium	script skill_farming
+varbit	717	varbit_717	skill_farming	farming.varbit	medium	script skill_farming
+varbit	718	varbit_718	skill_farming	farming.varbit	medium	script skill_farming
+varbit	719	varbit_719	skill_farming	farming.varbit	medium	script skill_farming
+varbit	720	varbit_720	skill_farming	farming.varbit	medium	script skill_farming
+varbit	722	varbit_722	skill_farming	farming.varbit	medium	script skill_farming
+varbit	724	varbit_724	skill_farming	farming.varbit	medium	script skill_farming
+varbit	726	varbit_726	skill_farming	farming.varbit	medium	script skill_farming
+varbit	728	varbit_728	skill_farming	farming.varbit	medium	script skill_farming
+varbit	729	varbit_729	skill_farming	farming.varbit	medium	script skill_farming
+varbit	730	varbit_730	skill_farming	farming.varbit	medium	script skill_farming
+varbit	731	varbit_731	skill_farming	farming.varbit	medium	script skill_farming
+varbit	732	varbit_732	skill_farming	farming.varbit	medium	script skill_farming
+varbit	733	varbit_733	skill_farming	farming.varbit	medium	script skill_farming
+varbit	734	varbit_734	skill_farming	farming.varbit	medium	script skill_farming
+varbit	735	varbit_735	skill_farming	farming.varbit	medium	script skill_farming
+varbit	740	varbit_740	skill_farming	farming.varbit	medium	script skill_farming
+varbit	741	varbit_741	skill_farming	farming.varbit	medium	script skill_farming
+varbit	742	varbit_742	skill_farming	farming.varbit	medium	script skill_farming
+varbit	743	varbit_743	skill_farming	farming.varbit	medium	script skill_farming
+varbit	744	varbit_744	skill_farming	farming.varbit	medium	script skill_farming
+varbit	746	varbit_746	skill_farming	farming.varbit	medium	script skill_farming
+varbit	748	varbit_748	skill_farming	farming.varbit	medium	script skill_farming
+varbit	780	varbit_780	skill_farming	farming.varbit	medium	script skill_farming
+varbit	781	varbit_781	skill_farming	farming.varbit	medium	script skill_farming
+varbit	782	varbit_782	skill_farming	farming.varbit	medium	script skill_farming
+varbit	783	varbit_783	skill_farming	farming.varbit	medium	script skill_farming
+varbit	2788	varbit_2788	skill_farming	farming.varbit	medium	script skill_farming
+varbit	2953	varbit_2953	skill_farming	farming.varbit	medium	script skill_farming
+varbit	4317	varbit_4317	skill_farming	farming.varbit	medium	script skill_farming
+varbit	9677	varbit_9677	quests/quest_defenderofvarrock	quest_defenderofvarrock.varbit	medium	scripts varrock, defenderofvarrock
+varbit	1857	varbit_100_ilm_cooking_snake_state	quests/quest_recipefordisaster	quest_recipefordisaster.varbit	medium	stem 100 recipe for disaster cast
+varbit	1907	varbit_100_ogre_jubbly_arrow_tree	quests/quest_recipefordisaster	quest_recipefordisaster.varbit	medium	stem 100 recipe for disaster cast
+varbit	1908	varbit_100_ogre_jubbly_boat_visible	quests/quest_recipefordisaster	quest_recipefordisaster.varbit	medium	stem 100 recipe for disaster cast
+varbit	1906	varbit_100_ogre_jubbly_push_tree	quests/quest_recipefordisaster	quest_recipefordisaster.varbit	medium	stem 100 recipe for disaster cast
+varbit	1904	varbit_100_ogre_prog	quests/quest_recipefordisaster	quest_recipefordisaster.varbit	medium	stem 100 recipe for disaster cast
+varbit	1905	varbit_100_ogre_rantz_visible	quests/quest_recipefordisaster	quest_recipefordisaster.varbit	medium	stem 100 recipe for disaster cast
+varbit	1895	varbit_100_pirate_quest_var	quests/quest_recipefordisaster	quest_recipefordisaster.varbit	medium	stem 100 recipe for disaster cast
+varbit	1864	varbit_100amikvisible	quests/quest_recipefordisaster	quest_recipefordisaster.varbit	medium	stem 100 recipe for disaster cast
+varbit	1866	varbit_100culinaromancervisible	quests/quest_recipefordisaster	quest_recipefordisaster.varbit	medium	stem 100 recipe for disaster cast
+varbit	1862	varbit_100davevisible	quests/quest_recipefordisaster	quest_recipefordisaster.varbit	medium	stem 100 recipe for disaster cast
+varbit	1858	varbit_100dwarfvisible	quests/quest_recipefordisaster	quest_recipefordisaster.varbit	medium	stem 100 recipe for disaster cast
+varbit	1867	varbit_100goblin	quests/quest_recipefordisaster	quest_recipefordisaster.varbit	medium	stem 100 recipe for disaster cast
+varbit	1868	varbit_100goblin_explosion	quests/quest_recipefordisaster	quest_recipefordisaster.varbit	medium	stem 100 recipe for disaster cast
+varbit	1859	varbit_100goblinsvisible	quests/quest_recipefordisaster	quest_recipefordisaster.varbit	medium	stem 100 recipe for disaster cast
+varbit	1896	varbit_100guide_prog	quests/quest_recipefordisaster	quest_recipefordisaster.varbit	medium	stem 100 recipe for disaster cast
+varbit	1861	varbit_100guidevisible	quests/quest_recipefordisaster	quest_recipefordisaster.varbit	medium	stem 100 recipe for disaster cast
+varbit	1865	varbit_100monkeyvisible	quests/quest_recipefordisaster	quest_recipefordisaster.varbit	medium	stem 100 recipe for disaster cast
+varbit	1863	varbit_100ogrevisible	quests/quest_recipefordisaster	quest_recipefordisaster.varbit	medium	stem 100 recipe for disaster cast
+varbit	1860	varbit_100piratevisible	quests/quest_recipefordisaster	quest_recipefordisaster.varbit	medium	stem 100 recipe for disaster cast
+varbit	13783	varbit_abyss_blood_rift_last_used	areas/area_abyss	abyss.varbit	medium	loc abyss_exit; abyss area
+varbit	13732	varbit_abyssal_miniquest_choice	quests/quest_entertheabyss	quest_entertheabyss.varbit	high	stem; script quest_entertheabyss
+varbit	13731	varbit_abyssal_miniquest_intro	quests/quest_entertheabyss	quest_entertheabyss.varbit	high	stem; script quest_entertheabyss
+varbit	13733	varbit_abyssal_miniquest_orb	quests/quest_entertheabyss	quest_entertheabyss.varbit	high	stem; script quest_entertheabyss
+varbit	13737	varbit_abyssal_miniquest_reconsider	quests/quest_entertheabyss	quest_entertheabyss.varbit	high	stem; script quest_entertheabyss
+varbit	13734	varbit_abyssal_miniquest_reward	quests/quest_entertheabyss	quest_entertheabyss.varbit	high	stem; script quest_entertheabyss
+varbit	13730	varbit_abyssal_miniquest_seen_shop	quests/quest_entertheabyss	quest_entertheabyss.varbit	high	stem; script quest_entertheabyss
+varbit	3261	varbit_abyssalsire_lore	bosses/boss_abyssal_sire	abyssal_sire.varbit	medium	used by nexus overseer locs
+varbit	12933	varbit_account_summary_display_playtime	interface_summary	summary.varbit	high	script interface_summary
 varbit	9340	varbit_adventurepath_player_participating	stay	-	medium	no home evidenced
 varbit	16661	varbit_aec	stay	-	medium	no home evidenced
-varbit	9835	varbit_afl	quests/quest_atfirstlight	configs/quest_atfirstlight.varbit	high	stem afl; scripts quest_atfirstlight
-varbit	9837	varbit_afl_bedcheck	quests/quest_atfirstlight	configs/quest_atfirstlight.varbit	high	stem afl; scripts quest_atfirstlight
-varbit	9838	varbit_afl_bedrepair	quests/quest_atfirstlight	configs/quest_atfirstlight.varbit	high	stem afl; scripts quest_atfirstlight
-varbit	9839	varbit_afl_catdistract	quests/quest_atfirstlight	configs/quest_atfirstlight.varbit	high	stem afl; scripts quest_atfirstlight
-varbit	9840	varbit_afl_housetrapped	quests/quest_atfirstlight	configs/quest_atfirstlight.varbit	high	stem afl; scripts quest_atfirstlight
-varbit	9843	varbit_afl_mousetaken	quests/quest_atfirstlight	configs/quest_atfirstlight.varbit	high	stem afl; scripts quest_atfirstlight
-varbit	9836	varbit_afl_report	quests/quest_atfirstlight	configs/quest_atfirstlight.varbit	high	stem afl; scripts quest_atfirstlight
-varbit	9842	varbit_afl_sampletaken	quests/quest_atfirstlight	configs/quest_atfirstlight.varbit	high	stem afl; scripts quest_atfirstlight
-varbit	1550	varbit_agility_pyramid_level	skill_agility	configs/agility.varbit	medium	agility pyramid locs
-varbit	1551	varbit_agility_pyramid_tilt_1	skill_agility	configs/agility.varbit	medium	agility pyramid locs
-varbit	1552	varbit_agility_pyramid_tilt_2	skill_agility	configs/agility.varbit	medium	agility pyramid locs
-varbit	1553	varbit_agility_pyramid_tilt_3	skill_agility	configs/agility.varbit	medium	agility pyramid locs
-varbit	1554	varbit_agility_pyramid_tilt_4	skill_agility	configs/agility.varbit	medium	agility pyramid locs
-varbit	1555	varbit_agility_pyramid_tilt_5	skill_agility	configs/agility.varbit	medium	agility pyramid locs
-varbit	1556	varbit_agility_pyramid_top	skill_agility	configs/agility.varbit	medium	agility pyramid locs
-varbit	1381	varbit_agrith_badden_uzer	quests/quest_shadowstorm	configs/quest_shadowstorm.varbit	high	stem agrith; scripts shadowstorm
-varbit	1380	varbit_agrith_convinced_dave	quests/quest_shadowstorm	configs/quest_shadowstorm.varbit	high	stem agrith; scripts shadowstorm
-varbit	1379	varbit_agrith_convinced_golem	quests/quest_shadowstorm	configs/quest_shadowstorm.varbit	high	stem agrith; scripts shadowstorm
-varbit	1373	varbit_agrith_incantation_1	quests/quest_shadowstorm	configs/quest_shadowstorm.varbit	high	stem agrith; scripts shadowstorm
-varbit	1374	varbit_agrith_incantation_2	quests/quest_shadowstorm	configs/quest_shadowstorm.varbit	high	stem agrith; scripts shadowstorm
-varbit	1375	varbit_agrith_incantation_3	quests/quest_shadowstorm	configs/quest_shadowstorm.varbit	high	stem agrith; scripts shadowstorm
-varbit	1376	varbit_agrith_incantation_4	quests/quest_shadowstorm	configs/quest_shadowstorm.varbit	high	stem agrith; scripts shadowstorm
-varbit	1377	varbit_agrith_incantation_5	quests/quest_shadowstorm	configs/quest_shadowstorm.varbit	high	stem agrith; scripts shadowstorm
-varbit	1378	varbit_agrith_kiln	quests/quest_shadowstorm	configs/quest_shadowstorm.varbit	high	stem agrith; scripts shadowstorm
-varbit	1372	varbit_agrith_quest	quests/quest_shadowstorm	configs/quest_shadowstorm.varbit	high	stem agrith; scripts shadowstorm
-varbit	1382	varbit_agrith_reen_uzer	quests/quest_shadowstorm	configs/quest_shadowstorm.varbit	high	stem agrith; scripts shadowstorm
-varbit	4769	varbit_ahoy_ectotokens_base	skill_prayer	configs/prayer.varbit	medium	script skill_prayer ectofuntus
-varbit	5671	varbit_ahoy_ectotokens_more	skill_prayer	configs/prayer.varbit	medium	script skill_prayer ectofuntus
-varbit	208	varbit_ahoy_given_book	quests/quest_ghostsahoy	configs/quest_ghostsahoy.varbit	high	stem ahoy; scripts ghostsahoy
-varbit	206	varbit_ahoy_given_manual	quests/quest_ghostsahoy	configs/quest_ghostsahoy.varbit	high	stem ahoy; scripts ghostsahoy
-varbit	207	varbit_ahoy_given_robes	quests/quest_ghostsahoy	configs/quest_ghostsahoy.varbit	high	stem ahoy; scripts ghostsahoy
-varbit	210	varbit_ahoy_grinder_status	skill_prayer	configs/prayer.varbit	medium	script skill_prayer ectofuntus
-varbit	215	varbit_ahoy_killed_lobster	quests/quest_ghostsahoy	configs/quest_ghostsahoy.varbit	high	stem ahoy; scripts ghostsahoy
-varbit	217	varbit_ahoy_questvar	quests/quest_ghostsahoy	configs/quest_ghostsahoy.varbit	high	stem ahoy; scripts ghostsahoy
-varbit	216	varbit_ahoy_requested_sheet	quests/quest_ghostsahoy	configs/quest_ghostsahoy.varbit	high	stem ahoy; scripts ghostsahoy
-varbit	209	varbit_ahoy_signaturecounter	quests/quest_ghostsahoy	configs/quest_ghostsahoy.varbit	high	stem ahoy; scripts ghostsahoy
-varbit	212	varbit_ahoy_subquest_bow	quests/quest_ghostsahoy	configs/quest_ghostsahoy.varbit	high	stem ahoy; scripts ghostsahoy
-varbit	211	varbit_ahoy_subquest_nettletea	quests/quest_ghostsahoy	configs/quest_ghostsahoy.varbit	high	stem ahoy; scripts ghostsahoy
-varbit	214	varbit_ahoy_subquest_toyboat	quests/quest_ghostsahoy	configs/quest_ghostsahoy.varbit	high	stem ahoy; scripts ghostsahoy
-varbit	213	varbit_ahoy_templedoor_unlocked	quests/quest_ghostsahoy	configs/quest_ghostsahoy.varbit	high	stem ahoy; scripts ghostsahoy
-varbit	205	varbit_ahoy_windspeed	quests/quest_ghostsahoy	configs/quest_ghostsahoy.varbit	high	stem ahoy; scripts ghostsahoy
-varbit	12296	varbit_akd	quests/quest_kingdomdivided	configs/quest_kingdomdivided.varbit	high	stem akd; scripts kingdomdivided
-varbit	12319	varbit_akd_arceuus_helped	quests/quest_kingdomdivided	configs/quest_kingdomdivided.varbit	high	stem akd; scripts kingdomdivided
-varbit	12321	varbit_akd_hosidius_helped	quests/quest_kingdomdivided	configs/quest_kingdomdivided.varbit	high	stem akd; scripts kingdomdivided
-varbit	12320	varbit_akd_lovakengj_helped	quests/quest_kingdomdivided	configs/quest_kingdomdivided.varbit	high	stem akd; scripts kingdomdivided
-varbit	12311	varbit_akd_orson_lookout	quests/quest_kingdomdivided	configs/quest_kingdomdivided.varbit	high	stem akd; scripts kingdomdivided
-varbit	12318	varbit_akd_piscarilius_helped	quests/quest_kingdomdivided	configs/quest_kingdomdivided.varbit	high	stem akd; scripts kingdomdivided
-varbit	12322	varbit_akd_shayzien_helped	quests/quest_kingdomdivided	configs/quest_kingdomdivided.varbit	high	stem akd; scripts kingdomdivided
-varbit	11348	varbit_aldarin_donation_nest_full	areas/area_varlamore	configs/varlamore.varbit	medium	loc aldarin nest; Varlamore
-varbit	256	varbit_all_lights_fixed	quests/quest_onesmallfavour	configs/quest_onesmallfavour.varbit	high	landing light locs; script quest
-varbit	18367	varbit_amenity_anvil_buccaneers	sailing	configs/sailing.varbit	medium	sailing port amenity locs
-varbit	18350	varbit_amenity_anvil_charred_island	sailing	configs/sailing.varbit	medium	sailing port amenity locs
-varbit	18369	varbit_amenity_bankchest_buccaneers	sailing	configs/sailing.varbit	medium	sailing port amenity locs
-varbit	18353	varbit_amenity_bankchest_charred_island	sailing	configs/sailing.varbit	medium	sailing port amenity locs
-varbit	18361	varbit_amenity_bankchest_deepfin_1	sailing	configs/sailing.varbit	medium	sailing port amenity locs
-varbit	18362	varbit_amenity_bankchest_deepfin_2	sailing	configs/sailing.varbit	medium	sailing port amenity locs
-varbit	18363	varbit_amenity_bankchest_onyx_crest	sailing	configs/sailing.varbit	medium	sailing port amenity locs
-varbit	15621	varbit_amenity_bankchest_sangvesti	sailing	configs/sailing.varbit	medium	sailing port amenity locs
-varbit	18358	varbit_amenity_bankchest_sunbleak	sailing	configs/sailing.varbit	medium	sailing port amenity locs
-varbit	15774	varbit_amenity_bankchest_wyrmscraig	sailing	configs/sailing.varbit	medium	sailing port amenity locs
-varbit	18346	varbit_amenity_cooking_pot_anglers	sailing	configs/sailing.varbit	medium	sailing port amenity locs
-varbit	18366	varbit_amenity_cooking_pot_chinchompa	sailing	configs/sailing.varbit	medium	sailing port amenity locs
-varbit	18357	varbit_amenity_cooking_pot_crown_jewel	sailing	configs/sailing.varbit	medium	sailing port amenity locs
-varbit	18365	varbit_amenity_cooking_pot_laguna_aurorae	sailing	configs/sailing.varbit	medium	sailing port amenity locs
-varbit	18360	varbit_amenity_cooking_pot_sunbleak	sailing	configs/sailing.varbit	medium	sailing port amenity locs
-varbit	18368	varbit_amenity_furnace_buccaneers	sailing	configs/sailing.varbit	medium	sailing port amenity locs
-varbit	18352	varbit_amenity_furnace_onyx_crest	sailing	configs/sailing.varbit	medium	sailing port amenity locs
-varbit	18348	varbit_amenity_loom_laguna_aurorae	sailing	configs/sailing.varbit	medium	sailing port amenity locs
-varbit	18349	varbit_amenity_pottery_oven_vatrachos	sailing	configs/sailing.varbit	medium	sailing port amenity locs
-varbit	18354	varbit_amenity_pottery_wheel_vatrachos	sailing	configs/sailing.varbit	medium	sailing port amenity locs
-varbit	18355	varbit_amenity_rowboat_anglers	sailing	configs/sailing.varbit	medium	sailing port amenity locs
-varbit	18371	varbit_amenity_rowboat_buccaneers	sailing	configs/sailing.varbit	medium	sailing port amenity locs
-varbit	18356	varbit_amenity_rowboat_soul_tear	sailing	configs/sailing.varbit	medium	sailing port amenity locs
-varbit	18351	varbit_amenity_rowboat_vatrachos	sailing	configs/sailing.varbit	medium	sailing port amenity locs
-varbit	18370	varbit_amenity_rowboat_ynysdail	sailing	configs/sailing.varbit	medium	sailing port amenity locs
-varbit	18347	varbit_amenity_spinning_wheel_anglers	sailing	configs/sailing.varbit	medium	sailing port amenity locs
-varbit	18364	varbit_amenity_water_pump_laguna_aurorae	sailing	configs/sailing.varbit	medium	sailing port amenity locs
-varbit	18344	varbit_amenity_water_pump_onyx_crest	sailing	configs/sailing.varbit	medium	sailing port amenity locs
-varbit	18359	varbit_amenity_water_pump_sunbleak	sailing	configs/sailing.varbit	medium	sailing port amenity locs
-varbit	18345	varbit_amenity_water_pump_vatrachos	sailing	configs/sailing.varbit	medium	sailing port amenity locs
+varbit	9835	varbit_afl	quests/quest_atfirstlight	quest_atfirstlight.varbit	high	stem afl; scripts quest_atfirstlight
+varbit	9837	varbit_afl_bedcheck	quests/quest_atfirstlight	quest_atfirstlight.varbit	high	stem afl; scripts quest_atfirstlight
+varbit	9838	varbit_afl_bedrepair	quests/quest_atfirstlight	quest_atfirstlight.varbit	high	stem afl; scripts quest_atfirstlight
+varbit	9839	varbit_afl_catdistract	quests/quest_atfirstlight	quest_atfirstlight.varbit	high	stem afl; scripts quest_atfirstlight
+varbit	9840	varbit_afl_housetrapped	quests/quest_atfirstlight	quest_atfirstlight.varbit	high	stem afl; scripts quest_atfirstlight
+varbit	9843	varbit_afl_mousetaken	quests/quest_atfirstlight	quest_atfirstlight.varbit	high	stem afl; scripts quest_atfirstlight
+varbit	9836	varbit_afl_report	quests/quest_atfirstlight	quest_atfirstlight.varbit	high	stem afl; scripts quest_atfirstlight
+varbit	9842	varbit_afl_sampletaken	quests/quest_atfirstlight	quest_atfirstlight.varbit	high	stem afl; scripts quest_atfirstlight
+varbit	1550	varbit_agility_pyramid_level	skill_agility	agility.varbit	medium	agility pyramid locs
+varbit	1551	varbit_agility_pyramid_tilt_1	skill_agility	agility.varbit	medium	agility pyramid locs
+varbit	1552	varbit_agility_pyramid_tilt_2	skill_agility	agility.varbit	medium	agility pyramid locs
+varbit	1553	varbit_agility_pyramid_tilt_3	skill_agility	agility.varbit	medium	agility pyramid locs
+varbit	1554	varbit_agility_pyramid_tilt_4	skill_agility	agility.varbit	medium	agility pyramid locs
+varbit	1555	varbit_agility_pyramid_tilt_5	skill_agility	agility.varbit	medium	agility pyramid locs
+varbit	1556	varbit_agility_pyramid_top	skill_agility	agility.varbit	medium	agility pyramid locs
+varbit	1381	varbit_agrith_badden_uzer	quests/quest_shadowstorm	quest_shadowstorm.varbit	high	stem agrith; scripts shadowstorm
+varbit	1380	varbit_agrith_convinced_dave	quests/quest_shadowstorm	quest_shadowstorm.varbit	high	stem agrith; scripts shadowstorm
+varbit	1379	varbit_agrith_convinced_golem	quests/quest_shadowstorm	quest_shadowstorm.varbit	high	stem agrith; scripts shadowstorm
+varbit	1373	varbit_agrith_incantation_1	quests/quest_shadowstorm	quest_shadowstorm.varbit	high	stem agrith; scripts shadowstorm
+varbit	1374	varbit_agrith_incantation_2	quests/quest_shadowstorm	quest_shadowstorm.varbit	high	stem agrith; scripts shadowstorm
+varbit	1375	varbit_agrith_incantation_3	quests/quest_shadowstorm	quest_shadowstorm.varbit	high	stem agrith; scripts shadowstorm
+varbit	1376	varbit_agrith_incantation_4	quests/quest_shadowstorm	quest_shadowstorm.varbit	high	stem agrith; scripts shadowstorm
+varbit	1377	varbit_agrith_incantation_5	quests/quest_shadowstorm	quest_shadowstorm.varbit	high	stem agrith; scripts shadowstorm
+varbit	1378	varbit_agrith_kiln	quests/quest_shadowstorm	quest_shadowstorm.varbit	high	stem agrith; scripts shadowstorm
+varbit	1372	varbit_agrith_quest	quests/quest_shadowstorm	quest_shadowstorm.varbit	high	stem agrith; scripts shadowstorm
+varbit	1382	varbit_agrith_reen_uzer	quests/quest_shadowstorm	quest_shadowstorm.varbit	high	stem agrith; scripts shadowstorm
+varbit	4769	varbit_ahoy_ectotokens_base	skill_prayer	prayer.varbit	medium	script skill_prayer ectofuntus
+varbit	5671	varbit_ahoy_ectotokens_more	skill_prayer	prayer.varbit	medium	script skill_prayer ectofuntus
+varbit	208	varbit_ahoy_given_book	quests/quest_ghostsahoy	quest_ghostsahoy.varbit	high	stem ahoy; scripts ghostsahoy
+varbit	206	varbit_ahoy_given_manual	quests/quest_ghostsahoy	quest_ghostsahoy.varbit	high	stem ahoy; scripts ghostsahoy
+varbit	207	varbit_ahoy_given_robes	quests/quest_ghostsahoy	quest_ghostsahoy.varbit	high	stem ahoy; scripts ghostsahoy
+varbit	210	varbit_ahoy_grinder_status	skill_prayer	prayer.varbit	medium	script skill_prayer ectofuntus
+varbit	215	varbit_ahoy_killed_lobster	quests/quest_ghostsahoy	quest_ghostsahoy.varbit	high	stem ahoy; scripts ghostsahoy
+varbit	217	varbit_ahoy_questvar	quests/quest_ghostsahoy	quest_ghostsahoy.varbit	high	stem ahoy; scripts ghostsahoy
+varbit	216	varbit_ahoy_requested_sheet	quests/quest_ghostsahoy	quest_ghostsahoy.varbit	high	stem ahoy; scripts ghostsahoy
+varbit	209	varbit_ahoy_signaturecounter	quests/quest_ghostsahoy	quest_ghostsahoy.varbit	high	stem ahoy; scripts ghostsahoy
+varbit	212	varbit_ahoy_subquest_bow	quests/quest_ghostsahoy	quest_ghostsahoy.varbit	high	stem ahoy; scripts ghostsahoy
+varbit	211	varbit_ahoy_subquest_nettletea	quests/quest_ghostsahoy	quest_ghostsahoy.varbit	high	stem ahoy; scripts ghostsahoy
+varbit	214	varbit_ahoy_subquest_toyboat	quests/quest_ghostsahoy	quest_ghostsahoy.varbit	high	stem ahoy; scripts ghostsahoy
+varbit	213	varbit_ahoy_templedoor_unlocked	quests/quest_ghostsahoy	quest_ghostsahoy.varbit	high	stem ahoy; scripts ghostsahoy
+varbit	205	varbit_ahoy_windspeed	quests/quest_ghostsahoy	quest_ghostsahoy.varbit	high	stem ahoy; scripts ghostsahoy
+varbit	12296	varbit_akd	quests/quest_kingdomdivided	quest_kingdomdivided.varbit	high	stem akd; scripts kingdomdivided
+varbit	12319	varbit_akd_arceuus_helped	quests/quest_kingdomdivided	quest_kingdomdivided.varbit	high	stem akd; scripts kingdomdivided
+varbit	12321	varbit_akd_hosidius_helped	quests/quest_kingdomdivided	quest_kingdomdivided.varbit	high	stem akd; scripts kingdomdivided
+varbit	12320	varbit_akd_lovakengj_helped	quests/quest_kingdomdivided	quest_kingdomdivided.varbit	high	stem akd; scripts kingdomdivided
+varbit	12311	varbit_akd_orson_lookout	quests/quest_kingdomdivided	quest_kingdomdivided.varbit	high	stem akd; scripts kingdomdivided
+varbit	12318	varbit_akd_piscarilius_helped	quests/quest_kingdomdivided	quest_kingdomdivided.varbit	high	stem akd; scripts kingdomdivided
+varbit	12322	varbit_akd_shayzien_helped	quests/quest_kingdomdivided	quest_kingdomdivided.varbit	high	stem akd; scripts kingdomdivided
+varbit	11348	varbit_aldarin_donation_nest_full	areas/area_varlamore	varlamore.varbit	medium	loc aldarin nest; Varlamore
+varbit	256	varbit_all_lights_fixed	quests/quest_onesmallfavour	quest_onesmallfavour.varbit	high	landing light locs; script quest
+varbit	18367	varbit_amenity_anvil_buccaneers	sailing	sailing.varbit	medium	sailing port amenity locs
+varbit	18350	varbit_amenity_anvil_charred_island	sailing	sailing.varbit	medium	sailing port amenity locs
+varbit	18369	varbit_amenity_bankchest_buccaneers	sailing	sailing.varbit	medium	sailing port amenity locs
+varbit	18353	varbit_amenity_bankchest_charred_island	sailing	sailing.varbit	medium	sailing port amenity locs
+varbit	18361	varbit_amenity_bankchest_deepfin_1	sailing	sailing.varbit	medium	sailing port amenity locs
+varbit	18362	varbit_amenity_bankchest_deepfin_2	sailing	sailing.varbit	medium	sailing port amenity locs
+varbit	18363	varbit_amenity_bankchest_onyx_crest	sailing	sailing.varbit	medium	sailing port amenity locs
+varbit	15621	varbit_amenity_bankchest_sangvesti	sailing	sailing.varbit	medium	sailing port amenity locs
+varbit	18358	varbit_amenity_bankchest_sunbleak	sailing	sailing.varbit	medium	sailing port amenity locs
+varbit	15774	varbit_amenity_bankchest_wyrmscraig	sailing	sailing.varbit	medium	sailing port amenity locs
+varbit	18346	varbit_amenity_cooking_pot_anglers	sailing	sailing.varbit	medium	sailing port amenity locs
+varbit	18366	varbit_amenity_cooking_pot_chinchompa	sailing	sailing.varbit	medium	sailing port amenity locs
+varbit	18357	varbit_amenity_cooking_pot_crown_jewel	sailing	sailing.varbit	medium	sailing port amenity locs
+varbit	18365	varbit_amenity_cooking_pot_laguna_aurorae	sailing	sailing.varbit	medium	sailing port amenity locs
+varbit	18360	varbit_amenity_cooking_pot_sunbleak	sailing	sailing.varbit	medium	sailing port amenity locs
+varbit	18368	varbit_amenity_furnace_buccaneers	sailing	sailing.varbit	medium	sailing port amenity locs
+varbit	18352	varbit_amenity_furnace_onyx_crest	sailing	sailing.varbit	medium	sailing port amenity locs
+varbit	18348	varbit_amenity_loom_laguna_aurorae	sailing	sailing.varbit	medium	sailing port amenity locs
+varbit	18349	varbit_amenity_pottery_oven_vatrachos	sailing	sailing.varbit	medium	sailing port amenity locs
+varbit	18354	varbit_amenity_pottery_wheel_vatrachos	sailing	sailing.varbit	medium	sailing port amenity locs
+varbit	18355	varbit_amenity_rowboat_anglers	sailing	sailing.varbit	medium	sailing port amenity locs
+varbit	18371	varbit_amenity_rowboat_buccaneers	sailing	sailing.varbit	medium	sailing port amenity locs
+varbit	18356	varbit_amenity_rowboat_soul_tear	sailing	sailing.varbit	medium	sailing port amenity locs
+varbit	18351	varbit_amenity_rowboat_vatrachos	sailing	sailing.varbit	medium	sailing port amenity locs
+varbit	18370	varbit_amenity_rowboat_ynysdail	sailing	sailing.varbit	medium	sailing port amenity locs
+varbit	18347	varbit_amenity_spinning_wheel_anglers	sailing	sailing.varbit	medium	sailing port amenity locs
+varbit	18364	varbit_amenity_water_pump_laguna_aurorae	sailing	sailing.varbit	medium	sailing port amenity locs
+varbit	18344	varbit_amenity_water_pump_onyx_crest	sailing	sailing.varbit	medium	sailing port amenity locs
+varbit	18359	varbit_amenity_water_pump_sunbleak	sailing	sailing.varbit	medium	sailing port amenity locs
+varbit	18345	varbit_amenity_water_pump_vatrachos	sailing	sailing.varbit	medium	sailing port amenity locs
 varbit	16857	varbit_anl	stay	-	medium	no home evidenced
 varbit	16861	varbit_anl_dennis_visibility	stay	-	medium	no home evidenced
 varbit	16858	varbit_anl_stew_state	stay	-	medium	no home evidenced
-varbit	3185	varbit_anma_main	quests/quest_animalmagnetism	configs/quest_animalmagnetism.varbit	high	stem anma; scripts animalmagnetism
-varbit	13830	varbit_antidrag_delay	player	configs/player.varbit	medium	script player
-varbit	13828	varbit_antidrag_key	player	configs/player.varbit	medium	script player
+varbit	3185	varbit_anma_main	quests/quest_animalmagnetism	quest_animalmagnetism.varbit	high	stem anma; scripts animalmagnetism
+varbit	13830	varbit_antidrag_delay	player	player.varbit	medium	script player
+varbit	13828	varbit_antidrag_key	player	player.varbit	medium	script player
 varbit	3981	varbit_antifire_potion	stay	-	medium	no home evidenced
-varbit	6034	varbit_arceuus_page	quests/quest_ascentofarceuus	configs/quest_ascentofarceuus.varbit	medium	script quest_ascentofarceuus
-varbit	12413	varbit_arceuus_resurrection_active	skill_magic	configs/magic.varbit	high	script skill_magic; spell
-varbit	12290	varbit_arceuus_resurrection_cooldown	skill_magic	configs/magic.varbit	high	script skill_magic; spell
-varbit	12412	varbit_arceuus_resurrection_used	skill_magic	configs/magic.varbit	high	script skill_magic; spell
-varbit	4927	varbit_arceuus_runestone_1	skill_mining	configs/mining.varbit	medium	runestone locs; mining resource
-varbit	4928	varbit_arceuus_runestone_2	skill_mining	configs/mining.varbit	medium	runestone locs; mining resource
-varbit	5078	varbit_arceuus_soulbearer_story	quests/quest_bearyoursoul	configs/quest_bearyoursoul.varbit	high	script quest_bearyoursoul
+varbit	6034	varbit_arceuus_page	quests/quest_ascentofarceuus	quest_ascentofarceuus.varbit	medium	script quest_ascentofarceuus
+varbit	12413	varbit_arceuus_resurrection_active	skill_magic	magic.varbit	high	script skill_magic; spell
+varbit	12290	varbit_arceuus_resurrection_cooldown	skill_magic	magic.varbit	high	script skill_magic; spell
+varbit	12412	varbit_arceuus_resurrection_used	skill_magic	magic.varbit	high	script skill_magic; spell
+varbit	4927	varbit_arceuus_runestone_1	skill_mining	mining.varbit	medium	runestone locs; mining resource
+varbit	4928	varbit_arceuus_runestone_2	skill_mining	mining.varbit	medium	runestone locs; mining resource
+varbit	5078	varbit_arceuus_soulbearer_story	quests/quest_bearyoursoul	quest_bearyoursoul.varbit	high	script quest_bearyoursoul
 varbit	9631	varbit_arceuus_spellbook_unlocked	stay	-	medium	no home evidenced
-varbit	7856	varbit_arcquest	quests/quest_ascentofarceuus	configs/quest_ascentofarceuus.varbit	high	stem arcquest; scripts ascent
-varbit	7865	varbit_arcquest_device_location	quests/quest_ascentofarceuus	configs/quest_ascentofarceuus.varbit	high	stem arcquest; scripts ascent
+varbit	7856	varbit_arcquest	quests/quest_ascentofarceuus	quest_ascentofarceuus.varbit	high	stem arcquest; scripts ascent
+varbit	7865	varbit_arcquest_device_location	quests/quest_ascentofarceuus	quest_ascentofarceuus.varbit	high	stem arcquest; scripts ascent

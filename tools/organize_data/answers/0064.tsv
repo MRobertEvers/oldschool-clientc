@@ -15,7 +15,7 @@ obj	19725	cert_eye_patch_02	stay	-	high	no home evidence; noted or unnamed
 obj	4036	cert_fade_to_black_inv	stay	-	high	no home evidence; noted or unnamed
 obj	20009	cert_fancy_tiara	stay	-	high	no home evidence; noted or unnamed
 obj	1412	cert_farmers_fork	stay	-	high	no home evidence; noted or unnamed
-loc	8642	tomato_1	skill_farming	configs/farming.loc	high	farming patch crop; name_family farming
+loc	8642	tomato_1	skill_farming	farming.loc	high	farming patch crop; name_family farming
 obj	4437	cert_favour_airtight_pot	stay	-	high	no home evidence; noted or unnamed
 obj	4467	cert_favour_cup_guam	stay	-	high	no home evidence; noted or unnamed
 obj	4475	cert_favour_cup_guam_guam	stay	-	high	no home evidence; noted or unnamed
@@ -66,7 +66,7 @@ obj	28164	cert_forestry_clothes_pouch	stay	-	high	no home evidence; noted or unn
 obj	28167	cert_forestry_clothes_pouch_blueprint	stay	-	high	no home evidence; noted or unnamed
 obj	28147	cert_forestry_log_brace	stay	-	high	no home evidence; noted or unnamed
 obj	28150	cert_forestry_sturdy_harness	stay	-	high	no home evidence; noted or unnamed
-obj	21653	cert_fossil_drift_net	skill_hunter	configs/hunter.obj	medium	drift net; scripts skill_hunter
+obj	21653	cert_fossil_drift_net	skill_hunter	hunter.obj	medium	drift net; scripts skill_hunter
 obj	21627	cert_fossil_sulliuscep_cap	stay	-	high	no home evidence; noted or unnamed
 obj	23247	cert_fremennik_kilt	stay	-	high	no home evidence; noted or unnamed
 obj	10843	cert_fris_kingly_helm	stay	-	high	no home evidence; noted or unnamed
@@ -196,7 +196,7 @@ obj	4311	cert_ham_boots	stay	-	high	no home evidence; noted or unnamed
 obj	4305	cert_ham_cloak	stay	-	high	no home evidence; noted or unnamed
 obj	4309	cert_ham_gloves	stay	-	high	no home evidence; noted or unnamed
 obj	4303	cert_ham_hood	stay	-	high	no home evidence; noted or unnamed
-loc	8260	wildblood_hops_3	skill_farming	configs/farming.loc	high	farming patch crop; name_family farming
+loc	8260	wildblood_hops_3	skill_farming	farming.loc	high	farming patch crop; name_family farming
 obj	4301	cert_ham_robe	stay	-	high	no home evidence; noted or unnamed
 obj	4299	cert_ham_shirt	stay	-	high	no home evidence; noted or unnamed
 obj	2348	cert_hammer	stay	-	high	no home evidence; noted or unnamed
@@ -215,7 +215,7 @@ obj	12308	cert_headband_green	stay	-	high	no home evidence; noted or unnamed
 obj	12306	cert_headband_pink	stay	-	high	no home evidence; noted or unnamed
 obj	2646	cert_headband_red	stay	-	high	no home evidence; noted or unnamed
 obj	12300	cert_headband_white	stay	-	high	no home evidence; noted or unnamed
-obj	10925	sanfew_salve_4_dose	skill_herblore	configs/herblore.obj	high	dbrow herblore_sanfew_serum; herblore
+obj	10925	sanfew_salve_4_dose	skill_herblore	herblore.obj	high	dbrow herblore_sanfew_serum; herblore
 obj	12604	cert_heavy_ring	stay	-	high	no home evidence; noted or unnamed
 obj	31458	cert_hemp	stay	-	high	no home evidence; noted or unnamed
 obj	31467	cert_hemp_yarn	stay	-	high	no home evidence; noted or unnamed
@@ -234,7 +234,7 @@ obj	12834	cert_holy_elixir	stay	-	high	no home evidence; noted or unnamed
 obj	12599	cert_holy_sandals	stay	-	high	no home evidence; noted or unnamed
 obj	1600	cert_holy_symbol_mould	stay	-	high	no home evidence; noted or unnamed
 obj	19998	cert_holy_wraps	stay	-	high	no home evidence; noted or unnamed
-obj	3101	rune_claws	skill_combat	configs/combat.obj	high	lostcity skill_combat; attack req dbrow
+obj	3101	rune_claws	skill_combat	combat.obj	high	lostcity skill_combat; attack req dbrow
 obj	31824	cert_horizons_lure	stay	-	high	no home evidence; noted or unnamed
 obj	31244	cert_horn_of_plenty_uncharged	stay	-	high	no home evidence; noted or unnamed
 obj	2525	cert_horsey_black	stay	-	high	no home evidence; noted or unnamed
@@ -253,5 +253,5 @@ obj	30074	cert_huey_coif	stay	-	high	no home evidence; noted or unnamed
 obj	30086	cert_huey_hide	stay	-	high	no home evidence; noted or unnamed
 obj	30083	cert_huey_vambraces	stay	-	high	no home evidence; noted or unnamed
 obj	7519	cert_hundred_pirate_giant_crab_meat	stay	-	high	no home evidence; noted or unnamed
-npc	3481	count_draynor	quests/quest_vampire	configs/quest_vampire.npc	high	lostcity and script quest_vampire
+npc	3481	count_draynor	quests/quest_vampire	quest_vampire.npc	high	lostcity and script quest_vampire
 obj	7522	cert_hundred_pirate_giant_crab_meat_5	stay	-	high	no home evidence; noted or unnamed

@@ -1,197 +1,197 @@
 type	id	name	home_folder	home_file	confidence	reason
-seq	10497	pog_hazelmere_pod_teleport_in	quests/quest_pathofglouphrie	configs/pathofglouphrie.seq	high	pog stem, Hazelmere cast
-seq	10496	pog_hazelmere_reach_into_cloak	quests/quest_pathofglouphrie	configs/pathofglouphrie.seq	high	pog stem, Hazelmere cast
-seq	10495	pog_hazelmere_seedpod_teleport_spot	quests/quest_pathofglouphrie	configs/pathofglouphrie.seq	high	pog stem, Hazelmere cast
-seq	10499	pog_hazelmere_shield_loc	quests/quest_pathofglouphrie	configs/pathofglouphrie.seq	high	pog stem, Hazelmere cast
-seq	10467	pog_healthorg_statue_fade	quests/quest_pathofglouphrie	configs/pathofglouphrie.seq	high	pog stem, Hazelmere cast
-seq	10464	pog_human_food_apples_bananas	quests/quest_pathofglouphrie	configs/pathofglouphrie.seq	high	pog stem, Hazelmere cast
-seq	10465	pog_human_food_apples_bananas_static	quests/quest_pathofglouphrie	configs/pathofglouphrie.seq	high	pog stem, Hazelmere cast
-seq	10466	pog_human_food_apples_bananas_static_2	quests/quest_pathofglouphrie	configs/pathofglouphrie.seq	high	pog stem, Hazelmere cast
-seq	10428	pog_human_push_1x1_block	quests/quest_pathofglouphrie	configs/pathofglouphrie.seq	high	pog stem, Hazelmere cast
-seq	10429	pog_human_push_2x2_block	quests/quest_pathofglouphrie	configs/pathofglouphrie.seq	high	pog stem, Hazelmere cast
-seq	10453	pog_mutant_terror_bird_attack	quests/quest_pathofglouphrie	configs/pathofglouphrie.seq	high	pog stem, Hazelmere cast
-seq	10451	pog_mutant_terror_bird_bounce_walk	quests/quest_pathofglouphrie	configs/pathofglouphrie.seq	high	pog stem, Hazelmere cast
-seq	10454	pog_mutant_terror_bird_death	quests/quest_pathofglouphrie	configs/pathofglouphrie.seq	high	pog stem, Hazelmere cast
-seq	10455	pog_mutant_terror_bird_defend	quests/quest_pathofglouphrie	configs/pathofglouphrie.seq	high	pog stem, Hazelmere cast
-seq	10452	pog_mutant_terror_bird_projectile	quests/quest_pathofglouphrie	configs/pathofglouphrie.seq	high	pog stem, Hazelmere cast
-seq	10439	pog_mutant_terror_bird_projectile_attack	quests/quest_pathofglouphrie	configs/pathofglouphrie.seq	high	pog stem, Hazelmere cast
-seq	10450	pog_mutant_terror_bird_ready	quests/quest_pathofglouphrie	configs/pathofglouphrie.seq	high	pog stem, Hazelmere cast
-seq	10438	pog_mutated_battle_tortoise_attack	quests/quest_pathofglouphrie	configs/pathofglouphrie.seq	high	pog stem, Hazelmere cast
-seq	10436	pog_mutated_battle_tortoise_death	quests/quest_pathofglouphrie	configs/pathofglouphrie.seq	high	pog stem, Hazelmere cast
-seq	10437	pog_mutated_battle_tortoise_defend	quests/quest_pathofglouphrie	configs/pathofglouphrie.seq	high	pog stem, Hazelmere cast
-seq	10435	pog_mutated_battle_tortoise_ready	quests/quest_pathofglouphrie	configs/pathofglouphrie.seq	high	pog stem, Hazelmere cast
-seq	10434	pog_mutated_battle_tortoise_walk	quests/quest_pathofglouphrie	configs/pathofglouphrie.seq	high	pog stem, Hazelmere cast
-seq	10458	pog_organic_teleport_spotanim	quests/quest_pathofglouphrie	configs/pathofglouphrie.seq	high	pog stem, Hazelmere cast
-seq	10460	pog_organic_teleport_spotanim_reversed	quests/quest_pathofglouphrie	configs/pathofglouphrie.seq	high	pog stem, Hazelmere cast
-seq	10441	pog_player_dizzy	quests/quest_pathofglouphrie	configs/pathofglouphrie.seq	high	pog stem, Hazelmere cast
-seq	10457	pog_player_organic_teleport	quests/quest_pathofglouphrie	configs/pathofglouphrie.seq	high	pog stem, Hazelmere cast
-seq	10459	pog_player_organic_teleport_reversed	quests/quest_pathofglouphrie	configs/pathofglouphrie.seq	high	pog stem, Hazelmere cast
-seq	10440	pog_player_stuck_in_tar	quests/quest_pathofglouphrie	configs/pathofglouphrie.seq	high	pog stem, Hazelmere cast
-seq	10478	pog_poster_hand	quests/quest_pathofglouphrie	configs/pathofglouphrie.seq	high	pog stem, Hazelmere cast
-seq	10479	pog_poster_hand_brush	quests/quest_pathofglouphrie	configs/pathofglouphrie.seq	high	pog stem, Hazelmere cast
-seq	10484	pog_poster_hand_rip	quests/quest_pathofglouphrie	configs/pathofglouphrie.seq	high	pog stem, Hazelmere cast
-seq	10489	pog_seed_break	quests/quest_pathofglouphrie	configs/pathofglouphrie.seq	high	pog stem, Hazelmere cast
-seq	11579	pog_seed_broken	quests/quest_pathofglouphrie	configs/pathofglouphrie.seq	high	pog stem, Hazelmere cast
-seq	10487	pog_spirit_tree_transform	quests/quest_pathofglouphrie	configs/pathofglouphrie.seq	high	pog stem, Hazelmere cast
-seq	10433	pog_striking_crystal_chime	quests/quest_pathofglouphrie	configs/pathofglouphrie.seq	high	pog stem, Hazelmere cast
-seq	10442	pog_tar_flowing	quests/quest_pathofglouphrie	configs/pathofglouphrie.seq	high	pog stem, Hazelmere cast
-seq	10490	pog_tele_seed_ready	quests/quest_pathofglouphrie	configs/pathofglouphrie.seq	high	pog stem, Hazelmere cast
-seq	1010	pog_terror_bird_attack	quests/quest_pathofglouphrie	configs/pathofglouphrie.seq	high	pog stem, Hazelmere cast
-seq	1013	pog_terror_bird_death	quests/quest_pathofglouphrie	configs/pathofglouphrie.seq	high	pog stem, Hazelmere cast
-seq	1012	pog_terror_bird_defend	quests/quest_pathofglouphrie	configs/pathofglouphrie.seq	high	pog stem, Hazelmere cast
-seq	1008	pog_terror_bird_ready	quests/quest_pathofglouphrie	configs/pathofglouphrie.seq	high	pog stem, Hazelmere cast
-seq	1009	pog_terror_bird_ready_extra	quests/quest_pathofglouphrie	configs/pathofglouphrie.seq	high	pog stem, Hazelmere cast
-seq	1007	pog_terror_bird_walk	quests/quest_pathofglouphrie	configs/pathofglouphrie.seq	high	pog stem, Hazelmere cast
-seq	10470	pog_unok_operating_machine	quests/quest_pathofglouphrie	configs/pathofglouphrie.seq	high	pog stem, Hazelmere cast
-seq	10501	pog_warped_sceptre_attack	skill_combat	configs/combat.seq	medium	script skill_combat
-seq	4072	poh_absorb_magic_spell	skill_magic	configs/magic.seq	medium	magic tablet scripts
-seq	4071	poh_absorb_tablet_teleport	skill_magic	configs/magic.seq	medium	magic tablet scripts
-seq	7302	poh_altar_lunar_idle	skill_construction	configs/construction.seq	high	poh stem, construction scripts
-seq	7303	poh_altar_occult_idle	skill_construction	configs/construction.seq	high	poh stem, construction scripts
-seq	3610	poh_arrow_projectile	skill_construction	configs/construction.seq	high	poh stem, construction scripts
-seq	3660	poh_barrel_use1	skill_construction	configs/construction.seq	high	poh stem, construction scripts
-seq	3662	poh_barrel_use2_asgarnian_ale	skill_construction	configs/construction.seq	high	poh stem, construction scripts
-seq	3661	poh_barrel_use2_beer	skill_construction	configs/construction.seq	high	poh stem, construction scripts
-seq	3666	poh_barrel_use2_cider	skill_construction	configs/construction.seq	high	poh stem, construction scripts
-seq	3664	poh_barrel_use2_dragon_bitter	skill_construction	configs/construction.seq	high	poh stem, construction scripts
-seq	3663	poh_barrel_use2_greenmans_ale	skill_construction	configs/construction.seq	high	poh stem, construction scripts
-seq	3665	poh_barrel_use2_moonlight_mead	skill_construction	configs/construction.seq	high	poh stem, construction scripts
-seq	3667	poh_bell_use_crude	skill_construction	configs/construction.seq	high	poh stem, construction scripts
-seq	3668	poh_bell_use_posh	skill_construction	configs/construction.seq	high	poh stem, construction scripts
-seq	4067	poh_create_magic_tablet	skill_construction	configs/construction.seq	high	poh stem, construction scripts
-seq	4068	poh_create_magic_tablet_withstaff	skill_construction	configs/construction.seq	high	poh stem, construction scripts
-seq	3607	poh_dart_projectile	skill_construction	configs/construction.seq	high	poh stem, construction scripts
-seq	3681	poh_drawers_open	skill_construction	configs/construction.seq	high	poh stem, construction scripts
-seq	3673	poh_drawers_inspect	skill_construction	configs/construction.seq	high	poh stem, construction scripts
-seq	3658	poh_fireplace_light	skill_construction	configs/construction.seq	high	poh stem, construction scripts
-seq	10782	poh_fireplace_light_noreplace	skill_construction	configs/construction.seq	high	poh stem, construction scripts
-seq	3511	poh_grandfatherclock_tictoc	skill_construction	configs/construction.seq	high	poh stem, construction scripts
-seq	3604	poh_hoop_projectile	skill_construction	configs/construction.seq	high	poh stem, construction scripts
-seq	3657	poh_human_whetstone	skill_construction	configs/construction.seq	high	poh stem, construction scripts
-seq	3591	poh_jester_ascend	skill_construction	configs/construction.seq	high	poh stem, construction scripts
-seq	3589	poh_jester_deelevate	skill_construction	configs/construction.seq	high	poh stem, construction scripts
-seq	3590	poh_jester_descend	skill_construction	configs/construction.seq	high	poh stem, construction scripts
-seq	3588	poh_jester_elevate	skill_construction	configs/construction.seq	high	poh stem, construction scripts
-seq	3587	poh_jester_hover	skill_construction	configs/construction.seq	high	poh stem, construction scripts
-seq	3659	poh_larder_examine	skill_construction	configs/construction.seq	high	poh stem, construction scripts
-seq	3612	poh_lever_pull	skill_construction	configs/construction.seq	high	poh stem, construction scripts
-seq	3629	poh_man_trap	skill_construction	configs/construction.seq	high	poh stem, construction scripts
-seq	3638	poh_marble_trap_end	skill_construction	configs/construction.seq	high	poh stem, construction scripts
-seq	3637	poh_marble_trap_start	skill_construction	configs/construction.seq	high	poh stem, construction scripts
-seq	367	poh_nexus	skill_construction	configs/construction.seq	high	poh stem, construction scripts
-seq	3632	poh_plant_trap_end	skill_construction	configs/construction.seq	high	poh stem, construction scripts
-seq	3633	poh_plant_trap_loop	skill_construction	configs/construction.seq	high	poh stem, construction scripts
-seq	3631	poh_plant_trap_start	skill_construction	configs/construction.seq	high	poh stem, construction scripts
-seq	7305	poh_pool_drink	skill_construction	configs/construction.seq	high	poh stem, construction scripts
-seq	10415	poh_pool_drink_silent	skill_construction	configs/construction.seq	high	poh stem, construction scripts
+seq	10497	pog_hazelmere_pod_teleport_in	quests/quest_pathofglouphrie	pathofglouphrie.seq	high	pog stem, Hazelmere cast
+seq	10496	pog_hazelmere_reach_into_cloak	quests/quest_pathofglouphrie	pathofglouphrie.seq	high	pog stem, Hazelmere cast
+seq	10495	pog_hazelmere_seedpod_teleport_spot	quests/quest_pathofglouphrie	pathofglouphrie.seq	high	pog stem, Hazelmere cast
+seq	10499	pog_hazelmere_shield_loc	quests/quest_pathofglouphrie	pathofglouphrie.seq	high	pog stem, Hazelmere cast
+seq	10467	pog_healthorg_statue_fade	quests/quest_pathofglouphrie	pathofglouphrie.seq	high	pog stem, Hazelmere cast
+seq	10464	pog_human_food_apples_bananas	quests/quest_pathofglouphrie	pathofglouphrie.seq	high	pog stem, Hazelmere cast
+seq	10465	pog_human_food_apples_bananas_static	quests/quest_pathofglouphrie	pathofglouphrie.seq	high	pog stem, Hazelmere cast
+seq	10466	pog_human_food_apples_bananas_static_2	quests/quest_pathofglouphrie	pathofglouphrie.seq	high	pog stem, Hazelmere cast
+seq	10428	pog_human_push_1x1_block	quests/quest_pathofglouphrie	pathofglouphrie.seq	high	pog stem, Hazelmere cast
+seq	10429	pog_human_push_2x2_block	quests/quest_pathofglouphrie	pathofglouphrie.seq	high	pog stem, Hazelmere cast
+seq	10453	pog_mutant_terror_bird_attack	quests/quest_pathofglouphrie	pathofglouphrie.seq	high	pog stem, Hazelmere cast
+seq	10451	pog_mutant_terror_bird_bounce_walk	quests/quest_pathofglouphrie	pathofglouphrie.seq	high	pog stem, Hazelmere cast
+seq	10454	pog_mutant_terror_bird_death	quests/quest_pathofglouphrie	pathofglouphrie.seq	high	pog stem, Hazelmere cast
+seq	10455	pog_mutant_terror_bird_defend	quests/quest_pathofglouphrie	pathofglouphrie.seq	high	pog stem, Hazelmere cast
+seq	10452	pog_mutant_terror_bird_projectile	quests/quest_pathofglouphrie	pathofglouphrie.seq	high	pog stem, Hazelmere cast
+seq	10439	pog_mutant_terror_bird_projectile_attack	quests/quest_pathofglouphrie	pathofglouphrie.seq	high	pog stem, Hazelmere cast
+seq	10450	pog_mutant_terror_bird_ready	quests/quest_pathofglouphrie	pathofglouphrie.seq	high	pog stem, Hazelmere cast
+seq	10438	pog_mutated_battle_tortoise_attack	quests/quest_pathofglouphrie	pathofglouphrie.seq	high	pog stem, Hazelmere cast
+seq	10436	pog_mutated_battle_tortoise_death	quests/quest_pathofglouphrie	pathofglouphrie.seq	high	pog stem, Hazelmere cast
+seq	10437	pog_mutated_battle_tortoise_defend	quests/quest_pathofglouphrie	pathofglouphrie.seq	high	pog stem, Hazelmere cast
+seq	10435	pog_mutated_battle_tortoise_ready	quests/quest_pathofglouphrie	pathofglouphrie.seq	high	pog stem, Hazelmere cast
+seq	10434	pog_mutated_battle_tortoise_walk	quests/quest_pathofglouphrie	pathofglouphrie.seq	high	pog stem, Hazelmere cast
+seq	10458	pog_organic_teleport_spotanim	quests/quest_pathofglouphrie	pathofglouphrie.seq	high	pog stem, Hazelmere cast
+seq	10460	pog_organic_teleport_spotanim_reversed	quests/quest_pathofglouphrie	pathofglouphrie.seq	high	pog stem, Hazelmere cast
+seq	10441	pog_player_dizzy	quests/quest_pathofglouphrie	pathofglouphrie.seq	high	pog stem, Hazelmere cast
+seq	10457	pog_player_organic_teleport	quests/quest_pathofglouphrie	pathofglouphrie.seq	high	pog stem, Hazelmere cast
+seq	10459	pog_player_organic_teleport_reversed	quests/quest_pathofglouphrie	pathofglouphrie.seq	high	pog stem, Hazelmere cast
+seq	10440	pog_player_stuck_in_tar	quests/quest_pathofglouphrie	pathofglouphrie.seq	high	pog stem, Hazelmere cast
+seq	10478	pog_poster_hand	quests/quest_pathofglouphrie	pathofglouphrie.seq	high	pog stem, Hazelmere cast
+seq	10479	pog_poster_hand_brush	quests/quest_pathofglouphrie	pathofglouphrie.seq	high	pog stem, Hazelmere cast
+seq	10484	pog_poster_hand_rip	quests/quest_pathofglouphrie	pathofglouphrie.seq	high	pog stem, Hazelmere cast
+seq	10489	pog_seed_break	quests/quest_pathofglouphrie	pathofglouphrie.seq	high	pog stem, Hazelmere cast
+seq	11579	pog_seed_broken	quests/quest_pathofglouphrie	pathofglouphrie.seq	high	pog stem, Hazelmere cast
+seq	10487	pog_spirit_tree_transform	quests/quest_pathofglouphrie	pathofglouphrie.seq	high	pog stem, Hazelmere cast
+seq	10433	pog_striking_crystal_chime	quests/quest_pathofglouphrie	pathofglouphrie.seq	high	pog stem, Hazelmere cast
+seq	10442	pog_tar_flowing	quests/quest_pathofglouphrie	pathofglouphrie.seq	high	pog stem, Hazelmere cast
+seq	10490	pog_tele_seed_ready	quests/quest_pathofglouphrie	pathofglouphrie.seq	high	pog stem, Hazelmere cast
+seq	1010	pog_terror_bird_attack	quests/quest_pathofglouphrie	pathofglouphrie.seq	high	pog stem, Hazelmere cast
+seq	1013	pog_terror_bird_death	quests/quest_pathofglouphrie	pathofglouphrie.seq	high	pog stem, Hazelmere cast
+seq	1012	pog_terror_bird_defend	quests/quest_pathofglouphrie	pathofglouphrie.seq	high	pog stem, Hazelmere cast
+seq	1008	pog_terror_bird_ready	quests/quest_pathofglouphrie	pathofglouphrie.seq	high	pog stem, Hazelmere cast
+seq	1009	pog_terror_bird_ready_extra	quests/quest_pathofglouphrie	pathofglouphrie.seq	high	pog stem, Hazelmere cast
+seq	1007	pog_terror_bird_walk	quests/quest_pathofglouphrie	pathofglouphrie.seq	high	pog stem, Hazelmere cast
+seq	10470	pog_unok_operating_machine	quests/quest_pathofglouphrie	pathofglouphrie.seq	high	pog stem, Hazelmere cast
+seq	10501	pog_warped_sceptre_attack	skill_combat	combat.seq	medium	script skill_combat
+seq	4072	poh_absorb_magic_spell	skill_magic	magic.seq	medium	magic tablet scripts
+seq	4071	poh_absorb_tablet_teleport	skill_magic	magic.seq	medium	magic tablet scripts
+seq	7302	poh_altar_lunar_idle	skill_construction	construction.seq	high	poh stem, construction scripts
+seq	7303	poh_altar_occult_idle	skill_construction	construction.seq	high	poh stem, construction scripts
+seq	3610	poh_arrow_projectile	skill_construction	construction.seq	high	poh stem, construction scripts
+seq	3660	poh_barrel_use1	skill_construction	construction.seq	high	poh stem, construction scripts
+seq	3662	poh_barrel_use2_asgarnian_ale	skill_construction	construction.seq	high	poh stem, construction scripts
+seq	3661	poh_barrel_use2_beer	skill_construction	construction.seq	high	poh stem, construction scripts
+seq	3666	poh_barrel_use2_cider	skill_construction	construction.seq	high	poh stem, construction scripts
+seq	3664	poh_barrel_use2_dragon_bitter	skill_construction	construction.seq	high	poh stem, construction scripts
+seq	3663	poh_barrel_use2_greenmans_ale	skill_construction	construction.seq	high	poh stem, construction scripts
+seq	3665	poh_barrel_use2_moonlight_mead	skill_construction	construction.seq	high	poh stem, construction scripts
+seq	3667	poh_bell_use_crude	skill_construction	construction.seq	high	poh stem, construction scripts
+seq	3668	poh_bell_use_posh	skill_construction	construction.seq	high	poh stem, construction scripts
+seq	4067	poh_create_magic_tablet	skill_construction	construction.seq	high	poh stem, construction scripts
+seq	4068	poh_create_magic_tablet_withstaff	skill_construction	construction.seq	high	poh stem, construction scripts
+seq	3607	poh_dart_projectile	skill_construction	construction.seq	high	poh stem, construction scripts
+seq	3681	poh_drawers_open	skill_construction	construction.seq	high	poh stem, construction scripts
+seq	3673	poh_drawers_inspect	skill_construction	construction.seq	high	poh stem, construction scripts
+seq	3658	poh_fireplace_light	skill_construction	construction.seq	high	poh stem, construction scripts
+seq	10782	poh_fireplace_light_noreplace	skill_construction	construction.seq	high	poh stem, construction scripts
+seq	3511	poh_grandfatherclock_tictoc	skill_construction	construction.seq	high	poh stem, construction scripts
+seq	3604	poh_hoop_projectile	skill_construction	construction.seq	high	poh stem, construction scripts
+seq	3657	poh_human_whetstone	skill_construction	construction.seq	high	poh stem, construction scripts
+seq	3591	poh_jester_ascend	skill_construction	construction.seq	high	poh stem, construction scripts
+seq	3589	poh_jester_deelevate	skill_construction	construction.seq	high	poh stem, construction scripts
+seq	3590	poh_jester_descend	skill_construction	construction.seq	high	poh stem, construction scripts
+seq	3588	poh_jester_elevate	skill_construction	construction.seq	high	poh stem, construction scripts
+seq	3587	poh_jester_hover	skill_construction	construction.seq	high	poh stem, construction scripts
+seq	3659	poh_larder_examine	skill_construction	construction.seq	high	poh stem, construction scripts
+seq	3612	poh_lever_pull	skill_construction	construction.seq	high	poh stem, construction scripts
+seq	3629	poh_man_trap	skill_construction	construction.seq	high	poh stem, construction scripts
+seq	3638	poh_marble_trap_end	skill_construction	construction.seq	high	poh stem, construction scripts
+seq	3637	poh_marble_trap_start	skill_construction	construction.seq	high	poh stem, construction scripts
+seq	367	poh_nexus	skill_construction	construction.seq	high	poh stem, construction scripts
+seq	3632	poh_plant_trap_end	skill_construction	construction.seq	high	poh stem, construction scripts
+seq	3633	poh_plant_trap_loop	skill_construction	construction.seq	high	poh stem, construction scripts
+seq	3631	poh_plant_trap_start	skill_construction	construction.seq	high	poh stem, construction scripts
+seq	7305	poh_pool_drink	skill_construction	construction.seq	high	poh stem, construction scripts
+seq	10415	poh_pool_drink_silent	skill_construction	construction.seq	high	poh stem, construction scripts
 seq	7304	poh_pool_idle	stay	-	medium	shared portal and pool loops
 seq	3174	poh_portal	stay	-	medium	shared portal and pool loops
 seq	7301	poh_portal_loop	stay	-	medium	shared portal and pool loops
-seq	3642	poh_portal_shrink	skill_construction	configs/construction.seq	high	poh stem, construction scripts
-seq	8747	poh_portal_shrinkunshrinkloop	skill_construction	configs/construction.seq	high	poh stem, construction scripts
-seq	3643	poh_portal_unshrink	skill_construction	configs/construction.seq	high	poh stem, construction scripts
-seq	3670	poh_pose_at_dresser	skill_construction	configs/construction.seq	high	poh stem, construction scripts
-seq	3647	poh_posh_garden_centrepiece4water	skill_construction	configs/construction.seq	high	poh stem, construction scripts
-seq	3644	poh_scrying_pool	skill_construction	configs/construction.seq	high	poh stem, construction scripts
-seq	3669	poh_shave_at_stand	skill_construction	configs/construction.seq	high	poh stem, construction scripts
-seq	4069	poh_smash_magic_tablet	skill_magic	configs/magic.seq	medium	magic tablet scripts
-seq	9854	poh_smash_magic_tablet_priority	skill_magic	configs/magic.seq	medium	magic tablet scripts
-seq	1364	poh_smash_magic_tablet_spell	skill_magic	configs/magic.seq	medium	magic tablet scripts
-seq	9418	poh_smash_magic_tablet_walkmerge	skill_magic	configs/magic.seq	medium	magic tablet scripts
-seq	3628	poh_spike_trap	skill_construction	configs/construction.seq	high	poh stem, construction scripts
-seq	3682	poh_summoning_anim	skill_construction	configs/construction.seq	high	poh stem, construction scripts
-seq	3646	poh_teleport_centrepiece	skill_construction	configs/construction.seq	high	poh stem, construction scripts
-seq	3648	poh_teleport_centrepiece_grand	skill_construction	configs/construction.seq	high	poh stem, construction scripts
-seq	3716	poh_toy_doll_ready	quests/quest_corsaircurse	configs/corsaircurse.seq	high	corscurs_doll owners
-seq	3717	poh_toy_doll_walk	quests/quest_corsaircurse	configs/corsaircurse.seq	high	corscurs_doll owners
-seq	3718	poh_toy_mouse_walk	skill_construction	configs/construction.seq	high	poh stem, construction scripts
-seq	3714	poh_toy_soldier_fallover	skill_construction	configs/construction.seq	high	poh stem, construction scripts
-seq	3715	poh_toy_soldier_fallover_ready	skill_construction	configs/construction.seq	high	poh stem, construction scripts
-seq	3712	poh_toy_soldier_ready	skill_construction	configs/construction.seq	high	poh stem, construction scripts
-seq	3713	poh_toy_soldier_walk	skill_construction	configs/construction.seq	high	poh stem, construction scripts
-seq	3650	poh_use_telescope	skill_construction	configs/construction.seq	high	poh stem, construction scripts
-seq	3121	poh_wardrobe_open	skill_construction	configs/construction.seq	high	poh stem, construction scripts
-seq	3671	poh_wardrobe_inspect	skill_construction	configs/construction.seq	high	poh stem, construction scripts
-seq	3122	poh_wardrobe_wooden_open	skill_construction	configs/construction.seq	high	poh stem, construction scripts
-seq	3672	poh_wardrobe_wooden_inspect	skill_construction	configs/construction.seq	high	poh stem, construction scripts
+seq	3642	poh_portal_shrink	skill_construction	construction.seq	high	poh stem, construction scripts
+seq	8747	poh_portal_shrinkunshrinkloop	skill_construction	construction.seq	high	poh stem, construction scripts
+seq	3643	poh_portal_unshrink	skill_construction	construction.seq	high	poh stem, construction scripts
+seq	3670	poh_pose_at_dresser	skill_construction	construction.seq	high	poh stem, construction scripts
+seq	3647	poh_posh_garden_centrepiece4water	skill_construction	construction.seq	high	poh stem, construction scripts
+seq	3644	poh_scrying_pool	skill_construction	construction.seq	high	poh stem, construction scripts
+seq	3669	poh_shave_at_stand	skill_construction	construction.seq	high	poh stem, construction scripts
+seq	4069	poh_smash_magic_tablet	skill_magic	magic.seq	medium	magic tablet scripts
+seq	9854	poh_smash_magic_tablet_priority	skill_magic	magic.seq	medium	magic tablet scripts
+seq	1364	poh_smash_magic_tablet_spell	skill_magic	magic.seq	medium	magic tablet scripts
+seq	9418	poh_smash_magic_tablet_walkmerge	skill_magic	magic.seq	medium	magic tablet scripts
+seq	3628	poh_spike_trap	skill_construction	construction.seq	high	poh stem, construction scripts
+seq	3682	poh_summoning_anim	skill_construction	construction.seq	high	poh stem, construction scripts
+seq	3646	poh_teleport_centrepiece	skill_construction	construction.seq	high	poh stem, construction scripts
+seq	3648	poh_teleport_centrepiece_grand	skill_construction	construction.seq	high	poh stem, construction scripts
+seq	3716	poh_toy_doll_ready	quests/quest_corsaircurse	corsaircurse.seq	high	corscurs_doll owners
+seq	3717	poh_toy_doll_walk	quests/quest_corsaircurse	corsaircurse.seq	high	corscurs_doll owners
+seq	3718	poh_toy_mouse_walk	skill_construction	construction.seq	high	poh stem, construction scripts
+seq	3714	poh_toy_soldier_fallover	skill_construction	construction.seq	high	poh stem, construction scripts
+seq	3715	poh_toy_soldier_fallover_ready	skill_construction	construction.seq	high	poh stem, construction scripts
+seq	3712	poh_toy_soldier_ready	skill_construction	construction.seq	high	poh stem, construction scripts
+seq	3713	poh_toy_soldier_walk	skill_construction	construction.seq	high	poh stem, construction scripts
+seq	3650	poh_use_telescope	skill_construction	construction.seq	high	poh stem, construction scripts
+seq	3121	poh_wardrobe_open	skill_construction	construction.seq	high	poh stem, construction scripts
+seq	3671	poh_wardrobe_inspect	skill_construction	construction.seq	high	poh stem, construction scripts
+seq	3122	poh_wardrobe_wooden_open	skill_construction	construction.seq	high	poh stem, construction scripts
+seq	3672	poh_wardrobe_wooden_inspect	skill_construction	construction.seq	high	poh stem, construction scripts
 seq	7156	pollbooth	stay	-	medium	no clear home
-seq	9370	portal_guardian_idle	minigames/minigame_gotr	configs/gotr.seq	medium	gotr_great_guardian owners
-seq	9369	portal_guardian_walk	minigames/minigame_gotr	configs/gotr.seq	medium	gotr_great_guardian owners
+seq	9370	portal_guardian_idle	minigames/minigame_gotr	gotr.seq	medium	gotr_great_guardian owners
+seq	9369	portal_guardian_walk	minigames/minigame_gotr	gotr.seq	medium	gotr_great_guardian owners
 seq	9016	portal_radial_spin	stay	-	high	no evidence of a home
-seq	14170	portal_vampyrium01_idle01	quests/quest_bloodmoonrises	configs/bloodmoonrises.seq	medium	myq6 owners
-seq	14176	portal_vampyrium01_idle02	quests/quest_bloodmoonrises	configs/bloodmoonrises.seq	medium	myq6 owners
-seq	14288	portal_vampyrium_wyrd_enter_quick	quests/quest_bloodmoonrises	configs/bloodmoonrises.seq	medium	myq6 owners
-seq	454	portcullisclose	quests/quest_upass	configs/upass.seq	high	script quest_upass
-seq	455	portcullisopen	quests/quest_upass	configs/upass.seq	high	script quest_upass
-seq	1451	possessed_key_drifting	quests/quest_hauntedmine	configs/hauntedmine.seq	high	hauntedmine_boss_key owner
-seq	1450	possessed_key_ready	quests/quest_hauntedmine	configs/hauntedmine.seq	high	hauntedmine_boss_key owner
-seq	3948	postie_pete_ready	macro_evil_twin	configs/evil_twin.seq	high	owners and script macro_evil_twin
-seq	3949	postie_pete_tele	macro_evil_twin	configs/evil_twin.seq	high	owners and script macro_evil_twin
-seq	3947	postie_pete_walk	macro_evil_twin	configs/evil_twin.seq	high	owners and script macro_evil_twin
-seq	9499	pottery_tomb_bobbing01	minigames/minigame_toa	configs/toa.seq	high	toa scripts and owner npcs
-seq	1317	potteryoven_quick	skill_crafting	configs/crafting.seq	high	script skill_crafting
+seq	14170	portal_vampyrium01_idle01	quests/quest_bloodmoonrises	bloodmoonrises.seq	medium	myq6 owners
+seq	14176	portal_vampyrium01_idle02	quests/quest_bloodmoonrises	bloodmoonrises.seq	medium	myq6 owners
+seq	14288	portal_vampyrium_wyrd_enter_quick	quests/quest_bloodmoonrises	bloodmoonrises.seq	medium	myq6 owners
+seq	454	portcullisclose	quests/quest_upass	upass.seq	high	script quest_upass
+seq	455	portcullisopen	quests/quest_upass	upass.seq	high	script quest_upass
+seq	1451	possessed_key_drifting	quests/quest_hauntedmine	hauntedmine.seq	high	hauntedmine_boss_key owner
+seq	1450	possessed_key_ready	quests/quest_hauntedmine	hauntedmine.seq	high	hauntedmine_boss_key owner
+seq	3948	postie_pete_ready	macro_evil_twin	evil_twin.seq	high	owners and script macro_evil_twin
+seq	3949	postie_pete_tele	macro_evil_twin	evil_twin.seq	high	owners and script macro_evil_twin
+seq	3947	postie_pete_walk	macro_evil_twin	evil_twin.seq	high	owners and script macro_evil_twin
+seq	9499	pottery_tomb_bobbing01	minigames/minigame_toa	toa.seq	high	toa scripts and owner npcs
+seq	1317	potteryoven_quick	skill_crafting	crafting.seq	high	script skill_crafting
 seq	7752	premier_club_emote_spotanim	stay	-	high	no evidence of a home
-seq	2348	pressure_door_open2	areas/area_waterbirth_island	configs/waterbirth_island.seq	medium	dagannoth pressure door locs
-seq	2349	pressure_door_close	areas/area_waterbirth_island	configs/waterbirth_island.seq	medium	dagannoth pressure door locs
-seq	1076	priestperil_coffin_neutralised	quests/quest_priestperil	configs/priestperil.seq	high	priestperil stem
-seq	1072	priestperil_gravemonument	quests/quest_priestperil	configs/priestperil.seq	high	priestperil stem
-seq	8456	prif_agility_shortcut_portal_idle	areas/area_prifddinas	configs/prifddinas.seq	high	prif stem locs
-seq	8454	prif_crystal_spire_light_idle	areas/area_prifddinas	configs/prifddinas.seq	high	prif stem locs
+seq	2348	pressure_door_open2	areas/area_waterbirth_island	waterbirth_island.seq	medium	dagannoth pressure door locs
+seq	2349	pressure_door_close	areas/area_waterbirth_island	waterbirth_island.seq	medium	dagannoth pressure door locs
+seq	1076	priestperil_coffin_neutralised	quests/quest_priestperil	priestperil.seq	high	priestperil stem
+seq	1072	priestperil_gravemonument	quests/quest_priestperil	priestperil.seq	high	priestperil stem
+seq	8456	prif_agility_shortcut_portal_idle	areas/area_prifddinas	prifddinas.seq	high	prif stem locs
+seq	8454	prif_crystal_spire_light_idle	areas/area_prifddinas	prifddinas.seq	high	prif stem locs
 seq	2708	prison_coals_bucket	stay	-	high	no evidence of a home
 seq	2700	prison_guard_sleep	stay	-	high	no evidence of a home
 seq	2701	prisoner_ready_angry	stay	-	high	no evidence of a home
 seq	2702	prisoner_ready_crying	stay	-	high	no evidence of a home
-seq	13503	profane_waters_curse_anim	sailing	configs/sailing.seq	high	owners are sailing_ npcs
-seq	13504	profane_waters_curse_anim_slow	sailing	configs/sailing.seq	high	owners are sailing_ npcs
-seq	13505	profane_waters_orb_anim	sailing	configs/sailing.seq	high	owners are sailing_ npcs
-seq	13506	profane_waters_orb_anim_slow	sailing	configs/sailing.seq	high	owners are sailing_ npcs
-seq	13507	profane_waters_splash_anim	sailing	configs/sailing.seq	high	owners are sailing_ npcs
-seq	13508	profane_waters_splash_anim_slow	sailing	configs/sailing.seq	high	owners are sailing_ npcs
-seq	6848	professor_fitting_lens	quests/quest_itgronigen	configs/itgronigen.seq	high	observatory script quest_itgronigen
-seq	6847	professor_fixing_scope_hammer_time	quests/quest_itgronigen	configs/itgronigen.seq	high	observatory script quest_itgronigen
-seq	6844	professor_fixing_scope_scratch_head	quests/quest_itgronigen	configs/itgronigen.seq	high	observatory script quest_itgronigen
-seq	6845	professor_fixing_scope_screw_driver	quests/quest_itgronigen	configs/itgronigen.seq	high	observatory script quest_itgronigen
+seq	13503	profane_waters_curse_anim	sailing	sailing.seq	high	owners are sailing_ npcs
+seq	13504	profane_waters_curse_anim_slow	sailing	sailing.seq	high	owners are sailing_ npcs
+seq	13505	profane_waters_orb_anim	sailing	sailing.seq	high	owners are sailing_ npcs
+seq	13506	profane_waters_orb_anim_slow	sailing	sailing.seq	high	owners are sailing_ npcs
+seq	13507	profane_waters_splash_anim	sailing	sailing.seq	high	owners are sailing_ npcs
+seq	13508	profane_waters_splash_anim_slow	sailing	sailing.seq	high	owners are sailing_ npcs
+seq	6848	professor_fitting_lens	quests/quest_itgronigen	itgronigen.seq	high	observatory script quest_itgronigen
+seq	6847	professor_fixing_scope_hammer_time	quests/quest_itgronigen	itgronigen.seq	high	observatory script quest_itgronigen
+seq	6844	professor_fixing_scope_scratch_head	quests/quest_itgronigen	itgronigen.seq	high	observatory script quest_itgronigen
+seq	6845	professor_fixing_scope_screw_driver	quests/quest_itgronigen	itgronigen.seq	high	observatory script quest_itgronigen
 seq	9058	proj_dagger_kualti	stay	-	high	no evidence of a home
-seq	10366	proj_vardorvis_axe_01	bosses/boss_dt2	configs/dt2.seq	high	dt2 boss family
-seq	10275	proj_whisperer_egg_01_larvae_01	bosses/boss_dt2	configs/dt2.seq	high	dt2 boss family
-seq	10204	projanim_duke_spit_01	bosses/boss_dt2	configs/dt2.seq	high	dt2 boss family
-seq	10911	projanim_glaive_01_regular	skill_combat	configs/combat.seq	high	script skill_combat
-seq	10910	projanim_glaive_01_special	skill_combat	configs/combat.seq	high	script skill_combat
-seq	10913	projanim_glaive_02_regular	skill_combat	configs/combat.seq	high	script skill_combat
-seq	10912	projanim_glaive_02_special	skill_combat	configs/combat.seq	high	script skill_combat
-seq	9703	projanim_wardens01_entomb01_spin01	minigames/minigame_toa	configs/toa.seq	high	toa scripts and owner npcs
-seq	9701	projanim_wardens01_melee01_spin01	minigames/minigame_toa	configs/toa.seq	high	toa scripts and owner npcs
-seq	9702	projanim_wardens01_ranged01_spin01	minigames/minigame_toa	configs/toa.seq	high	toa scripts and owner npcs
-seq	9945	projectile_muspah_attack_explode_02	bosses/boss_muspah	configs/muspah.seq	high	muspah family
-seq	9942	projectile_muspah_attack_magic_01	bosses/boss_muspah	configs/muspah.seq	high	muspah family
-seq	9944	projectile_muspah_attack_ranged_01	bosses/boss_muspah	configs/muspah.seq	high	muspah family
-seq	9946	projectile_muspah_teleport_attack_01	bosses/boss_muspah	configs/muspah.seq	high	muspah family
-seq	9642	projectile_zebak_pitcher01	minigames/minigame_toa	configs/toa.seq	high	toa scripts and owner npcs
-seq	9639	projectile_zebak_ranged01	minigames/minigame_toa	configs/toa.seq	high	toa scripts and owner npcs
-seq	9645	projectile_zebak_shield01	minigames/minigame_toa	configs/toa.seq	high	toa scripts and owner npcs
-seq	1233	propbarrel_burning	quests/quest_regicide	configs/regicide.seq	high	regicide_propbarrel locs
-seq	1232	propbarrel_exploding	quests/quest_regicide	configs/regicide.seq	high	regicide_propbarrel locs
-seq	1231	propbarrel_exploding_ready	quests/quest_regicide	configs/regicide.seq	high	regicide_propbarrel locs
-seq	2274	pruning_all	skill_construction	configs/construction.seq	medium	script skill_construction
-seq	3337	pruning_all_fairy	skill_construction	configs/construction.seq	medium	script skill_construction
-seq	2278	pruning_mid	skill_farming	configs/farming.seq	medium	script skill_farming
-seq	2275	pruning_mid_high	quests/quest_gardenofdeath	configs/gardenofdeath.seq	medium	script quest
-seq	2276	pruning_mid_low	quests/quest_gardenoftranquility	configs/gardenoftranquility.seq	medium	script quest
-seq	3192	pull_on_pipe	quests/quest_elena	configs/elena.seq	high	script quest_elena
-seq	1062	puncture	skill_combat	configs/combat.seq	medium	special attack scripts
-seq	2762	pushups_5	macro_drill_demon	configs/drill_demon.seq	medium	drill demon exercise
-seq	1638	pvpa_dungeon_palantir_idle	minigames/game_pvparena	configs/pvparena.seq	medium	1v1arena locs
-seq	8148	pvpa_dungeon_portal_idle	minigames/game_pvparena	configs/pvparena.seq	medium	1v1arena locs
-seq	1582	pyrefiend_attack	npc	configs/pyrefiend.seq	medium	pyrefiend family in npc folder
-seq	1580	pyrefiend_death	npc	configs/pyrefiend.seq	medium	pyrefiend family in npc folder
-seq	1581	pyrefiend_defend	npc	configs/pyrefiend.seq	medium	pyrefiend family in npc folder
-seq	1578	pyrefiend_ready	npc	configs/pyrefiend.seq	medium	pyrefiend family in npc folder
-seq	1579	pyrefiend_walk	npc	configs/pyrefiend.seq	medium	pyrefiend family in npc folder
-seq	3950	qip_cook_milkmaid	quests/quest_cook	configs/cook.seq	high	qip_cook milkmaid
-seq	3997	qip_cook_milkmaid_walk	quests/quest_cook	configs/cook.seq	high	qip_cook milkmaid
-seq	4592	qip_digisite_rockpick_anim	quests/quest_itexam	configs/itexam.seq	high	digsite script quest_itexam
-seq	4593	qip_digsite_panning_01	quests/quest_itexam	configs/itexam.seq	high	digsite script quest_itexam
-seq	4594	qip_digsite_panning_02	quests/quest_itexam	configs/itexam.seq	high	digsite script quest_itexam
+seq	10366	proj_vardorvis_axe_01	bosses/boss_dt2	dt2.seq	high	dt2 boss family
+seq	10275	proj_whisperer_egg_01_larvae_01	bosses/boss_dt2	dt2.seq	high	dt2 boss family
+seq	10204	projanim_duke_spit_01	bosses/boss_dt2	dt2.seq	high	dt2 boss family
+seq	10911	projanim_glaive_01_regular	skill_combat	combat.seq	high	script skill_combat
+seq	10910	projanim_glaive_01_special	skill_combat	combat.seq	high	script skill_combat
+seq	10913	projanim_glaive_02_regular	skill_combat	combat.seq	high	script skill_combat
+seq	10912	projanim_glaive_02_special	skill_combat	combat.seq	high	script skill_combat
+seq	9703	projanim_wardens01_entomb01_spin01	minigames/minigame_toa	toa.seq	high	toa scripts and owner npcs
+seq	9701	projanim_wardens01_melee01_spin01	minigames/minigame_toa	toa.seq	high	toa scripts and owner npcs
+seq	9702	projanim_wardens01_ranged01_spin01	minigames/minigame_toa	toa.seq	high	toa scripts and owner npcs
+seq	9945	projectile_muspah_attack_explode_02	bosses/boss_muspah	muspah.seq	high	muspah family
+seq	9942	projectile_muspah_attack_magic_01	bosses/boss_muspah	muspah.seq	high	muspah family
+seq	9944	projectile_muspah_attack_ranged_01	bosses/boss_muspah	muspah.seq	high	muspah family
+seq	9946	projectile_muspah_teleport_attack_01	bosses/boss_muspah	muspah.seq	high	muspah family
+seq	9642	projectile_zebak_pitcher01	minigames/minigame_toa	toa.seq	high	toa scripts and owner npcs
+seq	9639	projectile_zebak_ranged01	minigames/minigame_toa	toa.seq	high	toa scripts and owner npcs
+seq	9645	projectile_zebak_shield01	minigames/minigame_toa	toa.seq	high	toa scripts and owner npcs
+seq	1233	propbarrel_burning	quests/quest_regicide	regicide.seq	high	regicide_propbarrel locs
+seq	1232	propbarrel_exploding	quests/quest_regicide	regicide.seq	high	regicide_propbarrel locs
+seq	1231	propbarrel_exploding_ready	quests/quest_regicide	regicide.seq	high	regicide_propbarrel locs
+seq	2274	pruning_all	skill_construction	construction.seq	medium	script skill_construction
+seq	3337	pruning_all_fairy	skill_construction	construction.seq	medium	script skill_construction
+seq	2278	pruning_mid	skill_farming	farming.seq	medium	script skill_farming
+seq	2275	pruning_mid_high	quests/quest_gardenofdeath	gardenofdeath.seq	medium	script quest
+seq	2276	pruning_mid_low	quests/quest_gardenoftranquility	gardenoftranquility.seq	medium	script quest
+seq	3192	pull_on_pipe	quests/quest_elena	elena.seq	high	script quest_elena
+seq	1062	puncture	skill_combat	combat.seq	medium	special attack scripts
+seq	2762	pushups_5	macro_drill_demon	drill_demon.seq	medium	drill demon exercise
+seq	1638	pvpa_dungeon_palantir_idle	minigames/game_pvparena	pvparena.seq	medium	1v1arena locs
+seq	8148	pvpa_dungeon_portal_idle	minigames/game_pvparena	pvparena.seq	medium	1v1arena locs
+seq	1582	pyrefiend_attack	npc	pyrefiend.seq	medium	pyrefiend family in npc folder
+seq	1580	pyrefiend_death	npc	pyrefiend.seq	medium	pyrefiend family in npc folder
+seq	1581	pyrefiend_defend	npc	pyrefiend.seq	medium	pyrefiend family in npc folder
+seq	1578	pyrefiend_ready	npc	pyrefiend.seq	medium	pyrefiend family in npc folder
+seq	1579	pyrefiend_walk	npc	pyrefiend.seq	medium	pyrefiend family in npc folder
+seq	3950	qip_cook_milkmaid	quests/quest_cook	cook.seq	high	qip_cook milkmaid
+seq	3997	qip_cook_milkmaid_walk	quests/quest_cook	cook.seq	high	qip_cook milkmaid
+seq	4592	qip_digisite_rockpick_anim	quests/quest_itexam	itexam.seq	high	digsite script quest_itexam
+seq	4593	qip_digsite_panning_01	quests/quest_itexam	itexam.seq	high	digsite script quest_itexam
+seq	4594	qip_digsite_panning_02	quests/quest_itexam	itexam.seq	high	digsite script quest_itexam
 seq	6701	qip_dragon_slayer_release_charge_spotanim	stay	-	medium	only fossil wyvern spotanims use it
 seq	6697	qip_dragon_slayer_shield_attack_spotanim	stay	-	medium	only fossil wyvern spotanims use it
 seq	6694	qip_dragon_slayer_shield_charge_five	stay	-	medium	only fossil wyvern spotanims use it
@@ -199,53 +199,53 @@ seq	6693	qip_dragon_slayer_shield_charge_four	stay	-	medium	only fossil wyvern s
 seq	6690	qip_dragon_slayer_shield_charge_one	stay	-	medium	only fossil wyvern spotanims use it
 seq	6692	qip_dragon_slayer_shield_charge_three	stay	-	medium	only fossil wyvern spotanims use it
 seq	6691	qip_dragon_slayer_shield_charge_two	stay	-	medium	only fossil wyvern spotanims use it
-seq	4614	qip_ds_attaining_crystalball	quests/quest_demon	configs/demon.seq	high	demon slayer stem and scripts
-seq	4611	qip_ds_attaining_crystalball_spotanim	quests/quest_demon	configs/demon.seq	high	demon slayer stem and scripts
-seq	4601	qip_ds_bone_magic	quests/quest_demon	configs/demon.seq	high	demon slayer stem and scripts
-seq	4602	qip_ds_bones_wizard_anim	quests/quest_demon	configs/demon.seq	high	demon slayer stem and scripts
-seq	4609	qip_ds_crystalball_leave	quests/quest_demon	configs/demon.seq	high	demon slayer stem and scripts
-seq	4610	qip_ds_crystalball_return	quests/quest_demon	configs/demon.seq	high	demon slayer stem and scripts
-seq	4617	qip_ds_dark_wizard_chanting	quests/quest_demon	configs/demon.seq	high	demon slayer stem and scripts
-seq	4624	qip_ds_delrith_banished	quests/quest_demon	configs/demon.seq	high	demon slayer stem and scripts
-seq	4623	qip_ds_delrith_summoned	quests/quest_demon	configs/demon.seq	high	demon slayer stem and scripts
-seq	4619	qip_ds_delrith_weakened_portal	quests/quest_demon	configs/demon.seq	high	demon slayer stem and scripts
-seq	4606	qip_ds_presenting_silverlight_start	quests/quest_demon	configs/demon.seq	high	demon slayer stem and scripts
-seq	4608	qip_ds_presenting_sword_end	quests/quest_demon	configs/demon.seq	high	demon slayer stem and scripts
-seq	4607	qip_ds_presenting_sword_middle	quests/quest_demon	configs/demon.seq	high	demon slayer stem and scripts
-seq	4613	qip_ds_reading_crystalball_spotanim	quests/quest_demon	configs/demon.seq	high	demon slayer stem and scripts
-seq	4604	qip_ds_recieving_silverlight	quests/quest_demon	configs/demon.seq	high	demon slayer stem and scripts
-seq	4605	qip_ds_recieving_silverlight_spotanim	quests/quest_demon	configs/demon.seq	high	demon slayer stem and scripts
-seq	4615	qip_ds_returning_crystalball	quests/quest_demon	configs/demon.seq	high	demon slayer stem and scripts
-seq	4612	qip_ds_returning_crystalball_spotanim	quests/quest_demon	configs/demon.seq	high	demon slayer stem and scripts
-seq	4625	qip_ds_rock_fly	quests/quest_demon	configs/demon.seq	high	demon slayer stem and scripts
-seq	4596	qip_ds_silverlight_case_open	quests/quest_demon	configs/demon.seq	high	demon slayer stem and scripts
-seq	4626	qip_ds_sneaky_walk	quests/quest_demon	configs/demon.seq	high	demon slayer stem and scripts
-seq	4622	qip_ds_table_explosion	quests/quest_demon	configs/demon.seq	high	demon slayer stem and scripts
-seq	4621	qip_ds_table_explosion_firstframe	quests/quest_demon	configs/demon.seq	high	demon slayer stem and scripts
-seq	4603	qip_ds_wally_cutscene	quests/quest_demon	configs/demon.seq	high	demon slayer stem and scripts
-seq	4599	qip_ds_wardrobe_appear	quests/quest_demon	configs/demon.seq	high	demon slayer stem and scripts
-seq	4600	qip_ds_wardrobe_disappear	quests/quest_demon	configs/demon.seq	high	demon slayer stem and scripts
-seq	4286	qip_imp_catcher_spell	quests/quest_imp	configs/imp.seq	high	script quest_imp
-seq	4285	qip_imp_catcher_wizard	quests/quest_imp	configs/imp.seq	high	script quest_imp
-seq	6831	qip_observatory_cooking_goblin_ready_and_extra	quests/quest_itgronigen	configs/itgronigen.seq	high	observatory script quest_itgronigen
-seq	6832	qip_observatory_cooking_goblin_ready_timer	quests/quest_itgronigen	configs/itgronigen.seq	high	observatory script quest_itgronigen
-seq	6834	qip_observatory_goblin_chatter_one	quests/quest_itgronigen	configs/itgronigen.seq	high	observatory script quest_itgronigen
-seq	6835	qip_observatory_goblin_chatter_two	quests/quest_itgronigen	configs/itgronigen.seq	high	observatory script quest_itgronigen
-seq	6829	qip_observatory_goblin_drunk_ready_and_extra	quests/quest_itgronigen	configs/itgronigen.seq	high	observatory script quest_itgronigen
-seq	6830	qip_observatory_goblin_drunk_ready_timer	quests/quest_itgronigen	configs/itgronigen.seq	high	observatory script quest_itgronigen
-seq	6828	qip_observatory_goblin_sleeping	quests/quest_itgronigen	configs/itgronigen.seq	high	observatory script quest_itgronigen
-seq	6827	qip_observatory_goblin_wake_up	quests/quest_itgronigen	configs/itgronigen.seq	high	observatory script quest_itgronigen
-seq	6836	qip_observatory_huck_fin_goblin_ready_and_extra	quests/quest_itgronigen	configs/itgronigen.seq	high	observatory script quest_itgronigen
-seq	6839	qip_observatory_human_wakes_up_goblin	quests/quest_itgronigen	configs/itgronigen.seq	high	observatory script quest_itgronigen
-seq	6833	qip_observatory_setting_a_fire_ready_and_extra	quests/quest_itgronigen	configs/itgronigen.seq	high	observatory script quest_itgronigen
-seq	5350	qip_watchtower_crystal_glow	quests/quest_itwatchtower	configs/itwatchtower.seq	high	script quest_itwatchtower
-seq	5355	qip_watchtower_double_square_jump	quests/quest_itwatchtower	configs/itwatchtower.seq	high	script quest_itwatchtower
-seq	5362	qip_watchtower_getup	quests/quest_itwatchtower	configs/itwatchtower.seq	high	script quest_itwatchtower
-seq	5351	qip_watchtower_machine_ready	quests/quest_itwatchtower	configs/itwatchtower.seq	high	script quest_itwatchtower
-seq	5359	qip_watchtower_ogre_spell_impact	quests/quest_itwatchtower	configs/itwatchtower.seq	high	script quest_itwatchtower
-seq	5358	qip_watchtower_ogre_spell_travel	quests/quest_itwatchtower	configs/itwatchtower.seq	high	script quest_itwatchtower
-seq	5357	qip_watchtower_ogre_spellcasting	quests/quest_itwatchtower	configs/itwatchtower.seq	high	script quest_itwatchtower
-seq	5361	qip_watchtower_pour_vial	quests/quest_itwatchtower	configs/itwatchtower.seq	high	script quest_itwatchtower
-seq	5354	qip_watchtower_read_scroll	quests/quest_itwatchtower	configs/itwatchtower.seq	high	script quest_itwatchtower
-seq	7403	qip_watchtower_read_scroll_and_stop	quests/quest_itwatchtower	configs/itwatchtower.seq	high	script quest_itwatchtower
-seq	5360	qip_watchtower_shaman_melting	quests/quest_itwatchtower	configs/itwatchtower.seq	high	script quest_itwatchtower
+seq	4614	qip_ds_attaining_crystalball	quests/quest_demon	demon.seq	high	demon slayer stem and scripts
+seq	4611	qip_ds_attaining_crystalball_spotanim	quests/quest_demon	demon.seq	high	demon slayer stem and scripts
+seq	4601	qip_ds_bone_magic	quests/quest_demon	demon.seq	high	demon slayer stem and scripts
+seq	4602	qip_ds_bones_wizard_anim	quests/quest_demon	demon.seq	high	demon slayer stem and scripts
+seq	4609	qip_ds_crystalball_leave	quests/quest_demon	demon.seq	high	demon slayer stem and scripts
+seq	4610	qip_ds_crystalball_return	quests/quest_demon	demon.seq	high	demon slayer stem and scripts
+seq	4617	qip_ds_dark_wizard_chanting	quests/quest_demon	demon.seq	high	demon slayer stem and scripts
+seq	4624	qip_ds_delrith_banished	quests/quest_demon	demon.seq	high	demon slayer stem and scripts
+seq	4623	qip_ds_delrith_summoned	quests/quest_demon	demon.seq	high	demon slayer stem and scripts
+seq	4619	qip_ds_delrith_weakened_portal	quests/quest_demon	demon.seq	high	demon slayer stem and scripts
+seq	4606	qip_ds_presenting_silverlight_start	quests/quest_demon	demon.seq	high	demon slayer stem and scripts
+seq	4608	qip_ds_presenting_sword_end	quests/quest_demon	demon.seq	high	demon slayer stem and scripts
+seq	4607	qip_ds_presenting_sword_middle	quests/quest_demon	demon.seq	high	demon slayer stem and scripts
+seq	4613	qip_ds_reading_crystalball_spotanim	quests/quest_demon	demon.seq	high	demon slayer stem and scripts
+seq	4604	qip_ds_recieving_silverlight	quests/quest_demon	demon.seq	high	demon slayer stem and scripts
+seq	4605	qip_ds_recieving_silverlight_spotanim	quests/quest_demon	demon.seq	high	demon slayer stem and scripts
+seq	4615	qip_ds_returning_crystalball	quests/quest_demon	demon.seq	high	demon slayer stem and scripts
+seq	4612	qip_ds_returning_crystalball_spotanim	quests/quest_demon	demon.seq	high	demon slayer stem and scripts
+seq	4625	qip_ds_rock_fly	quests/quest_demon	demon.seq	high	demon slayer stem and scripts
+seq	4596	qip_ds_silverlight_case_open	quests/quest_demon	demon.seq	high	demon slayer stem and scripts
+seq	4626	qip_ds_sneaky_walk	quests/quest_demon	demon.seq	high	demon slayer stem and scripts
+seq	4622	qip_ds_table_explosion	quests/quest_demon	demon.seq	high	demon slayer stem and scripts
+seq	4621	qip_ds_table_explosion_firstframe	quests/quest_demon	demon.seq	high	demon slayer stem and scripts
+seq	4603	qip_ds_wally_cutscene	quests/quest_demon	demon.seq	high	demon slayer stem and scripts
+seq	4599	qip_ds_wardrobe_appear	quests/quest_demon	demon.seq	high	demon slayer stem and scripts
+seq	4600	qip_ds_wardrobe_disappear	quests/quest_demon	demon.seq	high	demon slayer stem and scripts
+seq	4286	qip_imp_catcher_spell	quests/quest_imp	imp.seq	high	script quest_imp
+seq	4285	qip_imp_catcher_wizard	quests/quest_imp	imp.seq	high	script quest_imp
+seq	6831	qip_observatory_cooking_goblin_ready_and_extra	quests/quest_itgronigen	itgronigen.seq	high	observatory script quest_itgronigen
+seq	6832	qip_observatory_cooking_goblin_ready_timer	quests/quest_itgronigen	itgronigen.seq	high	observatory script quest_itgronigen
+seq	6834	qip_observatory_goblin_chatter_one	quests/quest_itgronigen	itgronigen.seq	high	observatory script quest_itgronigen
+seq	6835	qip_observatory_goblin_chatter_two	quests/quest_itgronigen	itgronigen.seq	high	observatory script quest_itgronigen
+seq	6829	qip_observatory_goblin_drunk_ready_and_extra	quests/quest_itgronigen	itgronigen.seq	high	observatory script quest_itgronigen
+seq	6830	qip_observatory_goblin_drunk_ready_timer	quests/quest_itgronigen	itgronigen.seq	high	observatory script quest_itgronigen
+seq	6828	qip_observatory_goblin_sleeping	quests/quest_itgronigen	itgronigen.seq	high	observatory script quest_itgronigen
+seq	6827	qip_observatory_goblin_wake_up	quests/quest_itgronigen	itgronigen.seq	high	observatory script quest_itgronigen
+seq	6836	qip_observatory_huck_fin_goblin_ready_and_extra	quests/quest_itgronigen	itgronigen.seq	high	observatory script quest_itgronigen
+seq	6839	qip_observatory_human_wakes_up_goblin	quests/quest_itgronigen	itgronigen.seq	high	observatory script quest_itgronigen
+seq	6833	qip_observatory_setting_a_fire_ready_and_extra	quests/quest_itgronigen	itgronigen.seq	high	observatory script quest_itgronigen
+seq	5350	qip_watchtower_crystal_glow	quests/quest_itwatchtower	itwatchtower.seq	high	script quest_itwatchtower
+seq	5355	qip_watchtower_double_square_jump	quests/quest_itwatchtower	itwatchtower.seq	high	script quest_itwatchtower
+seq	5362	qip_watchtower_getup	quests/quest_itwatchtower	itwatchtower.seq	high	script quest_itwatchtower
+seq	5351	qip_watchtower_machine_ready	quests/quest_itwatchtower	itwatchtower.seq	high	script quest_itwatchtower
+seq	5359	qip_watchtower_ogre_spell_impact	quests/quest_itwatchtower	itwatchtower.seq	high	script quest_itwatchtower
+seq	5358	qip_watchtower_ogre_spell_travel	quests/quest_itwatchtower	itwatchtower.seq	high	script quest_itwatchtower
+seq	5357	qip_watchtower_ogre_spellcasting	quests/quest_itwatchtower	itwatchtower.seq	high	script quest_itwatchtower
+seq	5361	qip_watchtower_pour_vial	quests/quest_itwatchtower	itwatchtower.seq	high	script quest_itwatchtower
+seq	5354	qip_watchtower_read_scroll	quests/quest_itwatchtower	itwatchtower.seq	high	script quest_itwatchtower
+seq	7403	qip_watchtower_read_scroll_and_stop	quests/quest_itwatchtower	itwatchtower.seq	high	script quest_itwatchtower
+seq	5360	qip_watchtower_shaman_melting	quests/quest_itwatchtower	itwatchtower.seq	high	script quest_itwatchtower

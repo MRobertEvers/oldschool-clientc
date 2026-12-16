@@ -1,5 +1,5 @@
 -- cox_olm_trainer: the Olm 4:1 trainer (::olmtrainer, OSRS-Content
--- minigame_cox/scripts/cox_olm_trainer.rs2), proved by the v2 solver
+-- minigame_cox/osrs243/cox_olm_trainer.rs2), proved by the v2 solver
 -- (script/plugins/quest_driver/cox2_olm.lua), whose melee hand is Synq's 4:1.
 -- The trainer fells the mage hand early and keeps the melee hand up, so the
 -- solver 4:1s the melee hand loop after loop, and the trainer judges it. The

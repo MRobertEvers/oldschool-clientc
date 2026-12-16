@@ -1,255 +1,255 @@
 type	id	name	home_folder	home_file	confidence	reason
-obj	12691	nzone_heavy_ring	minigames/minigame_nightmarezone	configs/nightmarezone.obj	high	stem nzone_
-obj	11738	nzone_herbbox	minigames/minigame_nightmarezone	configs/nightmarezone.obj	high	stem nzone_
-obj	11739	nzone_herbbox_opened	minigames/minigame_nightmarezone	configs/nightmarezone.obj	high	stem nzone_
-obj	11771	nzone_ranger_ring	minigames/minigame_nightmarezone	configs/nightmarezone.obj	high	stem nzone_
-obj	11740	nzone_redirection	minigames/minigame_nightmarezone	configs/nightmarezone.obj	high	stem nzone_
-obj	13202	nzone_rotg	minigames/minigame_nightmarezone	configs/nightmarezone.obj	high	stem nzone_
-obj	12017	nzone_salve_amulet	minigames/minigame_nightmarezone	configs/nightmarezone.obj	high	stem nzone_
-obj	12018	nzone_salve_amulet_e	minigames/minigame_nightmarezone	configs/nightmarezone.obj	high	stem nzone_
-obj	11770	nzone_seer_ring	minigames/minigame_nightmarezone	configs/nightmarezone.obj	high	stem nzone_
-obj	12692	nzone_sharp_ring	minigames/minigame_nightmarezone	configs/nightmarezone.obj	high	stem nzone_
-obj	30149	nzone_teletab_aldarin	minigames/minigame_nightmarezone	configs/nightmarezone.obj	high	stem nzone_
-obj	11745	nzone_teletab_brimhaven	minigames/minigame_nightmarezone	configs/nightmarezone.obj	high	stem nzone_
-obj	19651	nzone_teletab_kourend	minigames/minigame_nightmarezone	configs/nightmarezone.obj	high	stem nzone_
-obj	11743	nzone_teletab_pollnivneach	minigames/minigame_nightmarezone	configs/nightmarezone.obj	high	stem nzone_
-obj	23771	nzone_teletab_prifddinas	minigames/minigame_nightmarezone	configs/nightmarezone.obj	high	stem nzone_
-obj	11744	nzone_teletab_rellekka	minigames/minigame_nightmarezone	configs/nightmarezone.obj	high	stem nzone_
-obj	11741	nzone_teletab_rimmington	minigames/minigame_nightmarezone	configs/nightmarezone.obj	high	stem nzone_
-obj	11742	nzone_teletab_taverley	minigames/minigame_nightmarezone	configs/nightmarezone.obj	high	stem nzone_
-obj	11747	nzone_teletab_trollheim	minigames/minigame_nightmarezone	configs/nightmarezone.obj	high	stem nzone_
-obj	11746	nzone_teletab_yanille	minigames/minigame_nightmarezone	configs/nightmarezone.obj	high	stem nzone_
-obj	11772	nzone_warrior_ring	minigames/minigame_nightmarezone	configs/nightmarezone.obj	high	stem nzone_
-obj	11716	nzone_waterrune	minigames/minigame_nightmarezone	configs/nightmarezone.obj	high	stem nzone_
-obj	6043	oak_roots	skill_farming	configs/farming.obj	high	farming seeds and roots
-obj	30765	oathplate_shards	minigames/minigame_chasm_of_fire	configs/chasm_of_fire.obj	medium	chasm of fire script
-obj	30767	oathplate_shards_2	minigames/minigame_chasm_of_fire	configs/chasm_of_fire.obj	medium	chasm of fire script
-obj	30768	oathplate_shards_3	minigames/minigame_chasm_of_fire	configs/chasm_of_fire.obj	medium	chasm of fire script
-obj	30769	oathplate_shards_4	minigames/minigame_chasm_of_fire	configs/chasm_of_fire.obj	medium	chasm of fire script
-obj	30770	oathplate_shards_5	minigames/minigame_chasm_of_fire	configs/chasm_of_fire.obj	medium	chasm of fire script
+obj	12691	nzone_heavy_ring	minigames/minigame_nightmarezone	nightmarezone.obj	high	stem nzone_
+obj	11738	nzone_herbbox	minigames/minigame_nightmarezone	nightmarezone.obj	high	stem nzone_
+obj	11739	nzone_herbbox_opened	minigames/minigame_nightmarezone	nightmarezone.obj	high	stem nzone_
+obj	11771	nzone_ranger_ring	minigames/minigame_nightmarezone	nightmarezone.obj	high	stem nzone_
+obj	11740	nzone_redirection	minigames/minigame_nightmarezone	nightmarezone.obj	high	stem nzone_
+obj	13202	nzone_rotg	minigames/minigame_nightmarezone	nightmarezone.obj	high	stem nzone_
+obj	12017	nzone_salve_amulet	minigames/minigame_nightmarezone	nightmarezone.obj	high	stem nzone_
+obj	12018	nzone_salve_amulet_e	minigames/minigame_nightmarezone	nightmarezone.obj	high	stem nzone_
+obj	11770	nzone_seer_ring	minigames/minigame_nightmarezone	nightmarezone.obj	high	stem nzone_
+obj	12692	nzone_sharp_ring	minigames/minigame_nightmarezone	nightmarezone.obj	high	stem nzone_
+obj	30149	nzone_teletab_aldarin	minigames/minigame_nightmarezone	nightmarezone.obj	high	stem nzone_
+obj	11745	nzone_teletab_brimhaven	minigames/minigame_nightmarezone	nightmarezone.obj	high	stem nzone_
+obj	19651	nzone_teletab_kourend	minigames/minigame_nightmarezone	nightmarezone.obj	high	stem nzone_
+obj	11743	nzone_teletab_pollnivneach	minigames/minigame_nightmarezone	nightmarezone.obj	high	stem nzone_
+obj	23771	nzone_teletab_prifddinas	minigames/minigame_nightmarezone	nightmarezone.obj	high	stem nzone_
+obj	11744	nzone_teletab_rellekka	minigames/minigame_nightmarezone	nightmarezone.obj	high	stem nzone_
+obj	11741	nzone_teletab_rimmington	minigames/minigame_nightmarezone	nightmarezone.obj	high	stem nzone_
+obj	11742	nzone_teletab_taverley	minigames/minigame_nightmarezone	nightmarezone.obj	high	stem nzone_
+obj	11747	nzone_teletab_trollheim	minigames/minigame_nightmarezone	nightmarezone.obj	high	stem nzone_
+obj	11746	nzone_teletab_yanille	minigames/minigame_nightmarezone	nightmarezone.obj	high	stem nzone_
+obj	11772	nzone_warrior_ring	minigames/minigame_nightmarezone	nightmarezone.obj	high	stem nzone_
+obj	11716	nzone_waterrune	minigames/minigame_nightmarezone	nightmarezone.obj	high	stem nzone_
+obj	6043	oak_roots	skill_farming	farming.obj	high	farming seeds and roots
+obj	30765	oathplate_shards	minigames/minigame_chasm_of_fire	chasm_of_fire.obj	medium	chasm of fire script
+obj	30767	oathplate_shards_2	minigames/minigame_chasm_of_fire	chasm_of_fire.obj	medium	chasm of fire script
+obj	30768	oathplate_shards_3	minigames/minigame_chasm_of_fire	chasm_of_fire.obj	medium	chasm of fire script
+obj	30769	oathplate_shards_4	minigames/minigame_chasm_of_fire	chasm_of_fire.obj	medium	chasm of fire script
+obj	30770	oathplate_shards_5	minigames/minigame_chasm_of_fire	chasm_of_fire.obj	medium	chasm of fire script
 obj	34715	obligator	stay	-	high	nothing points anywhere
 obj	34717	obligator_uncharged	stay	-	high	nothing points anywhere
-obj	11656	observatory_glassblowing_book	quests/quest_itgronigen	configs/itgronigen.obj	medium	observatory quest script
-obj	20065	occult_kit	trail	configs/trail.obj	medium	clue reward ornament
-obj	19720	occult_necklace_ornament	trail	configs/trail.obj	medium	clue reward ornament
+obj	11656	observatory_glassblowing_book	quests/quest_itgronigen	itgronigen.obj	medium	observatory quest script
+obj	20065	occult_kit	trail	trail.obj	medium	clue reward ornament
+obj	19720	occult_necklace_ornament	trail	trail.obj	medium	clue reward ornament
 obj	34646	ocelluspet	stay	-	high	nothing points anywhere
 obj	34648	ocelluspet_variant_1	stay	-	high	nothing points anywhere
 obj	22364	oculus	stay	-	high	nothing points anywhere
 obj	11928	odium_shard1	stay	-	high	nothing points anywhere
 obj	11929	odium_shard2	stay	-	high	nothing points anywhere
 obj	11930	odium_shard3	stay	-	high	nothing points anywhere
-obj	7923	ogre_arrow_shaft_2	skill_fletching	configs/fletching.obj	medium	ogre fletching products
-obj	7924	ogre_arrow_shaft_3	skill_fletching	configs/fletching.obj	medium	ogre fletching products
-obj	7925	ogre_arrow_shaft_4	skill_fletching	configs/fletching.obj	medium	ogre fletching products
-obj	7926	ogre_arrow_shaft_5	skill_fletching	configs/fletching.obj	medium	ogre fletching products
-obj	11160	ogre_headless_arrow_2	skill_fletching	configs/fletching.obj	medium	ogre fletching products
-obj	11161	ogre_headless_arrow_3	skill_fletching	configs/fletching.obj	medium	ogre fletching products
-obj	11162	ogre_headless_arrow_4	skill_fletching	configs/fletching.obj	medium	ogre fletching products
-obj	11163	ogre_headless_arrow_5	skill_fletching	configs/fletching.obj	medium	ogre fletching products
+obj	7923	ogre_arrow_shaft_2	skill_fletching	fletching.obj	medium	ogre fletching products
+obj	7924	ogre_arrow_shaft_3	skill_fletching	fletching.obj	medium	ogre fletching products
+obj	7925	ogre_arrow_shaft_4	skill_fletching	fletching.obj	medium	ogre fletching products
+obj	7926	ogre_arrow_shaft_5	skill_fletching	fletching.obj	medium	ogre fletching products
+obj	11160	ogre_headless_arrow_2	skill_fletching	fletching.obj	medium	ogre fletching products
+obj	11161	ogre_headless_arrow_3	skill_fletching	fletching.obj	medium	ogre fletching products
+obj	11162	ogre_headless_arrow_4	skill_fletching	fletching.obj	medium	ogre fletching products
+obj	11163	ogre_headless_arrow_5	skill_fletching	fletching.obj	medium	ogre fletching products
 obj	21838	ogre_helmet	stay	-	high	nothing points anywhere
-obj	9138	ogre_logs	skill_fletching	configs/fletching.obj	medium	ogre fletching products
-obj	4522	oil_lamp_unlit	general	configs/oil_lamp.obj	medium	used by many quests and skills
-obj	4524	oil_lamp_lit	general	configs/oil_lamp.obj	medium	used by many quests and skills
-obj	4525	oil_lamp_empty	general	configs/oil_lamp.obj	medium	used by many quests and skills
-obj	4535	oil_lantern_empty	general	configs/oil_lamp.obj	medium	used by many quests and skills
-obj	4537	oil_lantern_unlit	general	configs/oil_lamp.obj	medium	used by many quests and skills
-obj	4539	oil_lantern_lit	general	configs/oil_lamp.obj	medium	used by many quests and skills
-obj	4540	oil_lantern_frame	general	configs/oil_lamp.obj	medium	used by many quests and skills
-obj	1585	oily_fishing_rod	skill_fishing	configs/fishing.obj	high	fishing scripts
-obj	11047	olaf2_brine_rat_inv	quests/quest_olafsquest	configs/olafsquest.obj	high	stem olaf; quest scripts
-obj	11039	olaf2_gate_key_1	quests/quest_olafsquest	configs/olafsquest.obj	high	stem olaf; quest scripts
-obj	11040	olaf2_gate_key_2	quests/quest_olafsquest	configs/olafsquest.obj	high	stem olaf; quest scripts
-obj	11041	olaf2_gate_key_3	quests/quest_olafsquest	configs/olafsquest.obj	high	stem olaf; quest scripts
-obj	11042	olaf2_gate_key_4	quests/quest_olafsquest	configs/olafsquest.obj	high	stem olaf; quest scripts
-obj	11043	olaf2_gate_key_5	quests/quest_olafsquest	configs/olafsquest.obj	high	stem olaf; quest scripts
-obj	11036	olaf2_ulfric_note	quests/quest_olafsquest	configs/olafsquest.obj	high	stem olaf; quest scripts
-obj	11044	olaf2_walkway_repair_barrel	quests/quest_olafsquest	configs/olafsquest.obj	high	stem olaf; quest scripts
-obj	11045	olaf2_walkway_repair_barrel_inv	quests/quest_olafsquest	configs/olafsquest.obj	high	stem olaf; quest scripts
-obj	11046	olaf2_walkway_repair_rope	quests/quest_olafsquest	configs/olafsquest.obj	high	stem olaf; quest scripts
-obj	11034	olaf_treasuremap	quests/quest_olafsquest	configs/olafsquest.obj	high	stem olaf; quest scripts
-obj	11035	olaf_windswept_logs	quests/quest_olafsquest	configs/olafsquest.obj	high	stem olaf; quest scripts
-obj	11032	olaf_woodcarvinga	quests/quest_olafsquest	configs/olafsquest.obj	high	stem olaf; quest scripts
-obj	11033	olaf_woodcarvingb	quests/quest_olafsquest	configs/olafsquest.obj	high	stem olaf; quest scripts
-obj	11031	olaf_woodplank	quests/quest_olafsquest	configs/olafsquest.obj	high	stem olaf; quest scripts
-obj	20029	old_demon_mask	trail	configs/trail.obj	medium	clue reward ornament
-obj	20851	olmpet	minigames/minigame_cox	configs/cox.obj	high	cox unique dbrow
-obj	5159	onion_seed_2	skill_farming	configs/farming.obj	high	farming seeds and roots
-obj	5160	onion_seed_3	skill_farming	configs/farming.obj	high	farming seeds and roots
-loc	10431	elid_genie_door	areas/area_desert	configs/desert.loc	medium	placed at Elid, desert
-obj	5161	onion_seed_4	skill_farming	configs/farming.obj	high	farming seeds and roots
-obj	5162	onion_seed_5	skill_farming	configs/farming.obj	high	farming seeds and roots
-obj	5319	onion_seed	skill_farming	configs/farming.obj	high	farming seeds and roots
-obj	6573	onyx	skill_crafting	configs/crafting.obj	medium	gem jewellery crafting
-obj	6577	onyx_necklace	skill_crafting	configs/crafting.obj	medium	gem jewellery crafting
-obj	6575	onyx_ring	skill_crafting	configs/crafting.obj	medium	gem jewellery crafting
-obj	3815	opal_bolt2	skill_crafting	configs/crafting.obj	medium	gem jewellery crafting
-obj	3816	opal_bolt3	skill_crafting	configs/crafting.obj	medium	gem jewellery crafting
-obj	3817	opal_bolt4	skill_crafting	configs/crafting.obj	medium	gem jewellery crafting
-obj	3818	opal_bolts	skill_crafting	configs/crafting.obj	medium	gem jewellery crafting
-obj	21117	opal_bracelet	skill_crafting	configs/crafting.obj	medium	gem jewellery crafting
-npc	2623	canafis_woman3	areas/area_canifis	configs/canifis.npc	high	placed Canifis; LostCity canifis.npc
-obj	21090	opal_necklace	skill_crafting	configs/crafting.obj	medium	gem jewellery crafting
-obj	21081	opal_ring	skill_crafting	configs/crafting.obj	medium	gem jewellery crafting
+obj	9138	ogre_logs	skill_fletching	fletching.obj	medium	ogre fletching products
+obj	4522	oil_lamp_unlit	general	oil_lamp.obj	medium	used by many quests and skills
+obj	4524	oil_lamp_lit	general	oil_lamp.obj	medium	used by many quests and skills
+obj	4525	oil_lamp_empty	general	oil_lamp.obj	medium	used by many quests and skills
+obj	4535	oil_lantern_empty	general	oil_lamp.obj	medium	used by many quests and skills
+obj	4537	oil_lantern_unlit	general	oil_lamp.obj	medium	used by many quests and skills
+obj	4539	oil_lantern_lit	general	oil_lamp.obj	medium	used by many quests and skills
+obj	4540	oil_lantern_frame	general	oil_lamp.obj	medium	used by many quests and skills
+obj	1585	oily_fishing_rod	skill_fishing	fishing.obj	high	fishing scripts
+obj	11047	olaf2_brine_rat_inv	quests/quest_olafsquest	olafsquest.obj	high	stem olaf; quest scripts
+obj	11039	olaf2_gate_key_1	quests/quest_olafsquest	olafsquest.obj	high	stem olaf; quest scripts
+obj	11040	olaf2_gate_key_2	quests/quest_olafsquest	olafsquest.obj	high	stem olaf; quest scripts
+obj	11041	olaf2_gate_key_3	quests/quest_olafsquest	olafsquest.obj	high	stem olaf; quest scripts
+obj	11042	olaf2_gate_key_4	quests/quest_olafsquest	olafsquest.obj	high	stem olaf; quest scripts
+obj	11043	olaf2_gate_key_5	quests/quest_olafsquest	olafsquest.obj	high	stem olaf; quest scripts
+obj	11036	olaf2_ulfric_note	quests/quest_olafsquest	olafsquest.obj	high	stem olaf; quest scripts
+obj	11044	olaf2_walkway_repair_barrel	quests/quest_olafsquest	olafsquest.obj	high	stem olaf; quest scripts
+obj	11045	olaf2_walkway_repair_barrel_inv	quests/quest_olafsquest	olafsquest.obj	high	stem olaf; quest scripts
+obj	11046	olaf2_walkway_repair_rope	quests/quest_olafsquest	olafsquest.obj	high	stem olaf; quest scripts
+obj	11034	olaf_treasuremap	quests/quest_olafsquest	olafsquest.obj	high	stem olaf; quest scripts
+obj	11035	olaf_windswept_logs	quests/quest_olafsquest	olafsquest.obj	high	stem olaf; quest scripts
+obj	11032	olaf_woodcarvinga	quests/quest_olafsquest	olafsquest.obj	high	stem olaf; quest scripts
+obj	11033	olaf_woodcarvingb	quests/quest_olafsquest	olafsquest.obj	high	stem olaf; quest scripts
+obj	11031	olaf_woodplank	quests/quest_olafsquest	olafsquest.obj	high	stem olaf; quest scripts
+obj	20029	old_demon_mask	trail	trail.obj	medium	clue reward ornament
+obj	20851	olmpet	minigames/minigame_cox	cox.obj	high	cox unique dbrow
+obj	5159	onion_seed_2	skill_farming	farming.obj	high	farming seeds and roots
+obj	5160	onion_seed_3	skill_farming	farming.obj	high	farming seeds and roots
+loc	10431	elid_genie_door	areas/area_desert	desert.loc	medium	placed at Elid, desert
+obj	5161	onion_seed_4	skill_farming	farming.obj	high	farming seeds and roots
+obj	5162	onion_seed_5	skill_farming	farming.obj	high	farming seeds and roots
+obj	5319	onion_seed	skill_farming	farming.obj	high	farming seeds and roots
+obj	6573	onyx	skill_crafting	crafting.obj	medium	gem jewellery crafting
+obj	6577	onyx_necklace	skill_crafting	crafting.obj	medium	gem jewellery crafting
+obj	6575	onyx_ring	skill_crafting	crafting.obj	medium	gem jewellery crafting
+obj	3815	opal_bolt2	skill_crafting	crafting.obj	medium	gem jewellery crafting
+obj	3816	opal_bolt3	skill_crafting	crafting.obj	medium	gem jewellery crafting
+obj	3817	opal_bolt4	skill_crafting	crafting.obj	medium	gem jewellery crafting
+obj	3818	opal_bolts	skill_crafting	crafting.obj	medium	gem jewellery crafting
+obj	21117	opal_bracelet	skill_crafting	crafting.obj	medium	gem jewellery crafting
+npc	2623	canafis_woman3	areas/area_canifis	canifis.npc	high	placed Canifis; LostCity canifis.npc
+obj	21090	opal_necklace	skill_crafting	crafting.obj	medium	gem jewellery crafting
+obj	21081	opal_ring	skill_crafting	crafting.obj	medium	gem jewellery crafting
 obj	31117	orange_hat	stay	-	high	nothing points anywhere
-obj	5236	orange_seed_2	skill_farming	configs/farming.obj	high	farming seeds and roots
-obj	5237	orange_seed_3	skill_farming	configs/farming.obj	high	farming seeds and roots
-obj	5238	orange_seed_4	skill_farming	configs/farming.obj	high	farming seeds and roots
-obj	5239	orange_seed_5	skill_farming	configs/farming.obj	high	farming seeds and roots
-obj	5285	orange_tree_seed	skill_farming	configs/farming.obj	high	farming seeds and roots
-obj	6500	orchid_seed_pink_2	skill_farming	configs/farming.obj	high	farming seeds and roots
-obj	6501	orchid_seed_pink_3	skill_farming	configs/farming.obj	high	farming seeds and roots
-obj	6502	orchid_seed_pink_4	skill_farming	configs/farming.obj	high	farming seeds and roots
-inv	214	lighthouseshop	areas/area_vt	configs/viking.inv	medium	LostCity viking.inv
-obj	6503	orchid_seed_pink_5	skill_farming	configs/farming.obj	high	farming seeds and roots
-obj	6504	orchid_seed_yellow_2	skill_farming	configs/farming.obj	high	farming seeds and roots
-obj	6505	orchid_seed_yellow_3	skill_farming	configs/farming.obj	high	farming seeds and roots
-obj	6506	orchid_seed_yellow_4	skill_farming	configs/farming.obj	high	farming seeds and roots
-obj	6507	orchid_seed_yellow_5	skill_farming	configs/farming.obj	high	farming seeds and roots
+obj	5236	orange_seed_2	skill_farming	farming.obj	high	farming seeds and roots
+obj	5237	orange_seed_3	skill_farming	farming.obj	high	farming seeds and roots
+obj	5238	orange_seed_4	skill_farming	farming.obj	high	farming seeds and roots
+obj	5239	orange_seed_5	skill_farming	farming.obj	high	farming seeds and roots
+obj	5285	orange_tree_seed	skill_farming	farming.obj	high	farming seeds and roots
+obj	6500	orchid_seed_pink_2	skill_farming	farming.obj	high	farming seeds and roots
+obj	6501	orchid_seed_pink_3	skill_farming	farming.obj	high	farming seeds and roots
+obj	6502	orchid_seed_pink_4	skill_farming	farming.obj	high	farming seeds and roots
+inv	214	lighthouseshop	areas/area_vt	viking.inv	medium	LostCity viking.inv
+obj	6503	orchid_seed_pink_5	skill_farming	farming.obj	high	farming seeds and roots
+obj	6504	orchid_seed_yellow_2	skill_farming	farming.obj	high	farming seeds and roots
+obj	6505	orchid_seed_yellow_3	skill_farming	farming.obj	high	farming seeds and roots
+obj	6506	orchid_seed_yellow_4	skill_farming	farming.obj	high	farming seeds and roots
+obj	6507	orchid_seed_yellow_5	skill_farming	farming.obj	high	farming seeds and roots
 obj	33657	orikalkum_gravel	stay	-	high	nothing points anywhere
 obj	23093	ornate_boots	stay	-	high	nothing points anywhere
 obj	23099	ornate_cape	stay	-	high	nothing points anywhere
 obj	23091	ornate_gloves	stay	-	high	nothing points anywhere
 obj	23101	ornate_helm	stay	-	high	nothing points anywhere
 obj	23095	ornate_legs	stay	-	high	nothing points anywhere
-obj	11497	brutal_2dose2defense	skill_herblore	configs/herblore.obj	medium	herblore potion
+obj	11497	brutal_2dose2defense	skill_herblore	herblore.obj	medium	herblore potion
 obj	23097	ornate_top	stay	-	high	nothing points anywhere
 obj	34048	orthacas_note_a	stay	-	high	nothing points anywhere
 obj	34049	orthacas_note_b	stay	-	high	nothing points anywhere
 obj	34050	orthacas_note_c	stay	-	high	nothing points anywhere
-obj	11916	os_birthday_cake_slice	seasonal	configs/seasonal.obj	medium	birthday event stem osb
-obj	11918	os_birthday_present	seasonal	configs/seasonal.obj	medium	birthday event stem osb
-obj	27820	osb10_balloons	seasonal	configs/seasonal.obj	medium	birthday event stem osb
-obj	27806	osb10_bob_slippers	seasonal	configs/seasonal.obj	medium	birthday event stem osb
-obj	27804	osb10_cake_hat	seasonal	configs/seasonal.obj	medium	birthday event stem osb
-obj	27795	osb10_caketin	seasonal	configs/seasonal.obj	medium	birthday event stem osb
-obj	27812	osb10_cape	seasonal	configs/seasonal.obj	medium	birthday event stem osb
-obj	23748	3dosedivinemagic	skill_herblore	configs/herblore.obj	medium	herblore potion
-obj	27794	osb10_crackedtin	seasonal	configs/seasonal.obj	medium	birthday event stem osb
-obj	27801	osb10_dwarfcake	seasonal	configs/seasonal.obj	medium	birthday event stem osb
-obj	27799	osb10_gnomecake	seasonal	configs/seasonal.obj	medium	birthday event stem osb
-obj	27802	osb10_gnomechild_backpack	seasonal	configs/seasonal.obj	medium	birthday event stem osb
-obj	27800	osb10_goblincake	seasonal	configs/seasonal.obj	medium	birthday event stem osb
-obj	27808	osb10_jad_slippers	seasonal	configs/seasonal.obj	medium	birthday event stem osb
-obj	27824	osb10_jumper_blue	seasonal	configs/seasonal.obj	medium	birthday event stem osb
-obj	27826	osb10_jumper_green	seasonal	configs/seasonal.obj	medium	birthday event stem osb
-obj	27825	osb10_jumper_purple	seasonal	configs/seasonal.obj	medium	birthday event stem osb
-obj	27822	osb10_jumper_red	seasonal	configs/seasonal.obj	medium	birthday event stem osb
-obj	27827	osb10_jumper_white	seasonal	configs/seasonal.obj	medium	birthday event stem osb
-npc	14779	gemstone_crab	areas/area_varlamore	configs/varlamore.npc	high	area_varlamore script
-obj	27823	osb10_jumper_yellow	seasonal	configs/seasonal.obj	medium	birthday event stem osb
-obj	27818	osb10_plush_gnomechild	seasonal	configs/seasonal.obj	medium	birthday event stem osb
-obj	27814	osb10_plush_jad	seasonal	configs/seasonal.obj	medium	birthday event stem osb
-obj	27816	osb10_plush_straydog	seasonal	configs/seasonal.obj	medium	birthday event stem osb
-obj	27796	osb10_promisenote	seasonal	configs/seasonal.obj	medium	birthday event stem osb
-obj	27828	osb10_silver_partyhat	seasonal	configs/seasonal.obj	medium	birthday event stem osb
-obj	27797	osb10_specialcake	seasonal	configs/seasonal.obj	medium	birthday event stem osb
-obj	27798	osb10_varrockcake	seasonal	configs/seasonal.obj	medium	birthday event stem osb
-obj	30648	osb12_classicimp_hood	seasonal	configs/seasonal.obj	medium	birthday event stem osb
-obj	30646	osb12_classicimp_tail	seasonal	configs/seasonal.obj	medium	birthday event stem osb
-obj	13656	osb3_present	seasonal	configs/seasonal.obj	medium	birthday event stem osb
-obj	21208	osb4_invitation_list	seasonal	configs/seasonal.obj	medium	birthday event stem osb
-obj	22312	osb5_gem	seasonal	configs/seasonal.obj	medium	birthday event stem osb
-obj	22309	osb5_gold_dust	seasonal	configs/seasonal.obj	medium	birthday event stem osb
-obj	22311	osb5_gold_paint	seasonal	configs/seasonal.obj	medium	birthday event stem osb
-obj	22313	osb5_polished_gem	seasonal	configs/seasonal.obj	medium	birthday event stem osb
-obj	22314	osb5_prop_sword	seasonal	configs/seasonal.obj	medium	birthday event stem osb
-obj	22315	osb5_rod_net	seasonal	configs/seasonal.obj	medium	birthday event stem osb
-obj	22308	osb5_silver_dust	seasonal	configs/seasonal.obj	medium	birthday event stem osb
-obj	22310	osb5_silver_paint	seasonal	configs/seasonal.obj	medium	birthday event stem osb
-obj	23105	osb6_beer	seasonal	configs/seasonal.obj	medium	birthday event stem osb
-obj	23104	osb6_letter	seasonal	configs/seasonal.obj	medium	birthday event stem osb
-obj	23103	osb6_list	seasonal	configs/seasonal.obj	medium	birthday event stem osb
-obj	23107	osb6_water	seasonal	configs/seasonal.obj	medium	birthday event stem osb
-obj	23106	osb6_wine	seasonal	configs/seasonal.obj	medium	birthday event stem osb
-obj	24522	osb7_cat_ears	seasonal	configs/seasonal.obj	medium	birthday event stem osb
-obj	24523	osb7_cat_hair	seasonal	configs/seasonal.obj	medium	birthday event stem osb
-obj	24524	osb7_comb	seasonal	configs/seasonal.obj	medium	birthday event stem osb
-obj	24525	osb7_reward_cat_ears	seasonal	configs/seasonal.obj	medium	birthday event stem osb
-obj	24527	osb7_reward_hellcat_ears	seasonal	configs/seasonal.obj	medium	birthday event stem osb
-obj	25506	osb8_bamboo	seasonal	configs/seasonal.obj	medium	birthday event stem osb
-obj	25505	osb8_banana	seasonal	configs/seasonal.obj	medium	birthday event stem osb
-obj	25840	osb8_banana_hat	seasonal	configs/seasonal.obj	medium	birthday event stem osb
-obj	25500	osb8_banana_weapon	seasonal	configs/seasonal.obj	medium	birthday event stem osb
-obj	25510	osb8_monkey_aereck	seasonal	configs/seasonal.obj	medium	birthday event stem osb
-obj	25509	osb8_monkey_bob	seasonal	configs/seasonal.obj	medium	birthday event stem osb
-obj	25511	osb8_monkey_cow	seasonal	configs/seasonal.obj	medium	birthday event stem osb
-obj	25508	osb8_monkey_donie	seasonal	configs/seasonal.obj	medium	birthday event stem osb
-obj	25504	osb8_monkey_list	seasonal	configs/seasonal.obj	medium	birthday event stem osb
-obj	25513	osb8_monkey_sheep	seasonal	configs/seasonal.obj	medium	birthday event stem osb
-obj	25507	osb8_monkey_trap	seasonal	configs/seasonal.obj	medium	birthday event stem osb
-obj	25512	osb8_monkey_unicorn	seasonal	configs/seasonal.obj	medium	birthday event stem osb
-obj	25502	osb8_skillcape_banana	seasonal	configs/seasonal.obj	medium	birthday event stem osb
-obj	25514	osb8_unicorn_horn	seasonal	configs/seasonal.obj	medium	birthday event stem osb
-obj	26598	osb9_bait	seasonal	configs/seasonal.obj	medium	birthday event stem osb
-obj	26627	osb9_cookout_banana	seasonal	configs/seasonal.obj	medium	birthday event stem osb
-obj	26641	osb9_cookout_bread	seasonal	configs/seasonal.obj	medium	birthday event stem osb
-obj	26643	osb9_cookout_bread_burnt	seasonal	configs/seasonal.obj	medium	birthday event stem osb
-obj	26639	osb9_cookout_bread_dough	seasonal	configs/seasonal.obj	medium	birthday event stem osb
-obj	26615	osb9_cookout_bucket	seasonal	configs/seasonal.obj	medium	birthday event stem osb
-obj	26617	osb9_cookout_bucket_of_water	seasonal	configs/seasonal.obj	medium	birthday event stem osb
-obj	26625	osb9_cookout_cheese	seasonal	configs/seasonal.obj	medium	birthday event stem osb
-obj	26645	osb9_cookout_pizza_banana	seasonal	configs/seasonal.obj	medium	birthday event stem osb
-obj	26647	osb9_cookout_pizza_banana_burnt	seasonal	configs/seasonal.obj	medium	birthday event stem osb
-obj	26629	osb9_cookout_pizza_base	seasonal	configs/seasonal.obj	medium	birthday event stem osb
-obj	26635	osb9_cookout_pizza_plain	seasonal	configs/seasonal.obj	medium	birthday event stem osb
-obj	26637	osb9_cookout_pizza_plain_burnt	seasonal	configs/seasonal.obj	medium	birthday event stem osb
-obj	26633	osb9_cookout_pizza_uncooked	seasonal	configs/seasonal.obj	medium	birthday event stem osb
-obj	26631	osb9_cookout_pizza_unfinished	seasonal	configs/seasonal.obj	medium	birthday event stem osb
-obj	26619	osb9_cookout_pot	seasonal	configs/seasonal.obj	medium	birthday event stem osb
-obj	26621	osb9_cookout_pot_of_flour	seasonal	configs/seasonal.obj	medium	birthday event stem osb
-obj	26623	osb9_cookout_tomato	seasonal	configs/seasonal.obj	medium	birthday event stem osb
-obj	26600	osb9_fish	seasonal	configs/seasonal.obj	medium	birthday event stem osb
-obj	26596	osb9_notes	seasonal	configs/seasonal.obj	medium	birthday event stem osb
-obj	26602	osb9_report	seasonal	configs/seasonal.obj	medium	birthday event stem osb
-obj	26613	osb9_treasure_chest	seasonal	configs/seasonal.obj	medium	birthday event stem osb
-obj	26605	osb9_treasure_clue_1	seasonal	configs/seasonal.obj	medium	birthday event stem osb
-obj	26607	osb9_treasure_clue_2	seasonal	configs/seasonal.obj	medium	birthday event stem osb
-obj	26609	osb9_treasure_clue_3	seasonal	configs/seasonal.obj	medium	birthday event stem osb
-obj	26611	osb9_treasure_clue_3_challenge	seasonal	configs/seasonal.obj	medium	birthday event stem osb
-obj	10846	osman_squirk_autumn	areas/area_alkharid	configs/alkharid.obj	low	Osman squirk juice; Al Kharid script
-obj	10850	osman_squirk_j_autumn	areas/area_alkharid	configs/alkharid.obj	low	Osman squirk juice; Al Kharid script
-obj	10848	osman_squirk_j_spring	areas/area_alkharid	configs/alkharid.obj	low	Osman squirk juice; Al Kharid script
-obj	10849	osman_squirk_j_summer	areas/area_alkharid	configs/alkharid.obj	low	Osman squirk juice; Al Kharid script
-obj	10851	osman_squirk_j_winter	areas/area_alkharid	configs/alkharid.obj	low	Osman squirk juice; Al Kharid script
-obj	10844	osman_squirk_spring	areas/area_alkharid	configs/alkharid.obj	low	Osman squirk juice; Al Kharid script
-obj	10845	osman_squirk_summer	areas/area_alkharid	configs/alkharid.obj	low	Osman squirk juice; Al Kharid script
-obj	10847	osman_squirk_winter	areas/area_alkharid	configs/alkharid.obj	low	Osman squirk juice; Al Kharid script
-obj	27248	osmumtens_fang_ornament_kit	minigames/minigame_toa	configs/toa.obj	medium	Osmumten ornament and khopesh
-obj	25977	osmumtens_khopesh	minigames/minigame_toa	configs/toa.obj	medium	Osmumten ornament and khopesh
+obj	11916	os_birthday_cake_slice	seasonal	seasonal.obj	medium	birthday event stem osb
+obj	11918	os_birthday_present	seasonal	seasonal.obj	medium	birthday event stem osb
+obj	27820	osb10_balloons	seasonal	seasonal.obj	medium	birthday event stem osb
+obj	27806	osb10_bob_slippers	seasonal	seasonal.obj	medium	birthday event stem osb
+obj	27804	osb10_cake_hat	seasonal	seasonal.obj	medium	birthday event stem osb
+obj	27795	osb10_caketin	seasonal	seasonal.obj	medium	birthday event stem osb
+obj	27812	osb10_cape	seasonal	seasonal.obj	medium	birthday event stem osb
+obj	23748	3dosedivinemagic	skill_herblore	herblore.obj	medium	herblore potion
+obj	27794	osb10_crackedtin	seasonal	seasonal.obj	medium	birthday event stem osb
+obj	27801	osb10_dwarfcake	seasonal	seasonal.obj	medium	birthday event stem osb
+obj	27799	osb10_gnomecake	seasonal	seasonal.obj	medium	birthday event stem osb
+obj	27802	osb10_gnomechild_backpack	seasonal	seasonal.obj	medium	birthday event stem osb
+obj	27800	osb10_goblincake	seasonal	seasonal.obj	medium	birthday event stem osb
+obj	27808	osb10_jad_slippers	seasonal	seasonal.obj	medium	birthday event stem osb
+obj	27824	osb10_jumper_blue	seasonal	seasonal.obj	medium	birthday event stem osb
+obj	27826	osb10_jumper_green	seasonal	seasonal.obj	medium	birthday event stem osb
+obj	27825	osb10_jumper_purple	seasonal	seasonal.obj	medium	birthday event stem osb
+obj	27822	osb10_jumper_red	seasonal	seasonal.obj	medium	birthday event stem osb
+obj	27827	osb10_jumper_white	seasonal	seasonal.obj	medium	birthday event stem osb
+npc	14779	gemstone_crab	areas/area_varlamore	varlamore.npc	high	area_varlamore script
+obj	27823	osb10_jumper_yellow	seasonal	seasonal.obj	medium	birthday event stem osb
+obj	27818	osb10_plush_gnomechild	seasonal	seasonal.obj	medium	birthday event stem osb
+obj	27814	osb10_plush_jad	seasonal	seasonal.obj	medium	birthday event stem osb
+obj	27816	osb10_plush_straydog	seasonal	seasonal.obj	medium	birthday event stem osb
+obj	27796	osb10_promisenote	seasonal	seasonal.obj	medium	birthday event stem osb
+obj	27828	osb10_silver_partyhat	seasonal	seasonal.obj	medium	birthday event stem osb
+obj	27797	osb10_specialcake	seasonal	seasonal.obj	medium	birthday event stem osb
+obj	27798	osb10_varrockcake	seasonal	seasonal.obj	medium	birthday event stem osb
+obj	30648	osb12_classicimp_hood	seasonal	seasonal.obj	medium	birthday event stem osb
+obj	30646	osb12_classicimp_tail	seasonal	seasonal.obj	medium	birthday event stem osb
+obj	13656	osb3_present	seasonal	seasonal.obj	medium	birthday event stem osb
+obj	21208	osb4_invitation_list	seasonal	seasonal.obj	medium	birthday event stem osb
+obj	22312	osb5_gem	seasonal	seasonal.obj	medium	birthday event stem osb
+obj	22309	osb5_gold_dust	seasonal	seasonal.obj	medium	birthday event stem osb
+obj	22311	osb5_gold_paint	seasonal	seasonal.obj	medium	birthday event stem osb
+obj	22313	osb5_polished_gem	seasonal	seasonal.obj	medium	birthday event stem osb
+obj	22314	osb5_prop_sword	seasonal	seasonal.obj	medium	birthday event stem osb
+obj	22315	osb5_rod_net	seasonal	seasonal.obj	medium	birthday event stem osb
+obj	22308	osb5_silver_dust	seasonal	seasonal.obj	medium	birthday event stem osb
+obj	22310	osb5_silver_paint	seasonal	seasonal.obj	medium	birthday event stem osb
+obj	23105	osb6_beer	seasonal	seasonal.obj	medium	birthday event stem osb
+obj	23104	osb6_letter	seasonal	seasonal.obj	medium	birthday event stem osb
+obj	23103	osb6_list	seasonal	seasonal.obj	medium	birthday event stem osb
+obj	23107	osb6_water	seasonal	seasonal.obj	medium	birthday event stem osb
+obj	23106	osb6_wine	seasonal	seasonal.obj	medium	birthday event stem osb
+obj	24522	osb7_cat_ears	seasonal	seasonal.obj	medium	birthday event stem osb
+obj	24523	osb7_cat_hair	seasonal	seasonal.obj	medium	birthday event stem osb
+obj	24524	osb7_comb	seasonal	seasonal.obj	medium	birthday event stem osb
+obj	24525	osb7_reward_cat_ears	seasonal	seasonal.obj	medium	birthday event stem osb
+obj	24527	osb7_reward_hellcat_ears	seasonal	seasonal.obj	medium	birthday event stem osb
+obj	25506	osb8_bamboo	seasonal	seasonal.obj	medium	birthday event stem osb
+obj	25505	osb8_banana	seasonal	seasonal.obj	medium	birthday event stem osb
+obj	25840	osb8_banana_hat	seasonal	seasonal.obj	medium	birthday event stem osb
+obj	25500	osb8_banana_weapon	seasonal	seasonal.obj	medium	birthday event stem osb
+obj	25510	osb8_monkey_aereck	seasonal	seasonal.obj	medium	birthday event stem osb
+obj	25509	osb8_monkey_bob	seasonal	seasonal.obj	medium	birthday event stem osb
+obj	25511	osb8_monkey_cow	seasonal	seasonal.obj	medium	birthday event stem osb
+obj	25508	osb8_monkey_donie	seasonal	seasonal.obj	medium	birthday event stem osb
+obj	25504	osb8_monkey_list	seasonal	seasonal.obj	medium	birthday event stem osb
+obj	25513	osb8_monkey_sheep	seasonal	seasonal.obj	medium	birthday event stem osb
+obj	25507	osb8_monkey_trap	seasonal	seasonal.obj	medium	birthday event stem osb
+obj	25512	osb8_monkey_unicorn	seasonal	seasonal.obj	medium	birthday event stem osb
+obj	25502	osb8_skillcape_banana	seasonal	seasonal.obj	medium	birthday event stem osb
+obj	25514	osb8_unicorn_horn	seasonal	seasonal.obj	medium	birthday event stem osb
+obj	26598	osb9_bait	seasonal	seasonal.obj	medium	birthday event stem osb
+obj	26627	osb9_cookout_banana	seasonal	seasonal.obj	medium	birthday event stem osb
+obj	26641	osb9_cookout_bread	seasonal	seasonal.obj	medium	birthday event stem osb
+obj	26643	osb9_cookout_bread_burnt	seasonal	seasonal.obj	medium	birthday event stem osb
+obj	26639	osb9_cookout_bread_dough	seasonal	seasonal.obj	medium	birthday event stem osb
+obj	26615	osb9_cookout_bucket	seasonal	seasonal.obj	medium	birthday event stem osb
+obj	26617	osb9_cookout_bucket_of_water	seasonal	seasonal.obj	medium	birthday event stem osb
+obj	26625	osb9_cookout_cheese	seasonal	seasonal.obj	medium	birthday event stem osb
+obj	26645	osb9_cookout_pizza_banana	seasonal	seasonal.obj	medium	birthday event stem osb
+obj	26647	osb9_cookout_pizza_banana_burnt	seasonal	seasonal.obj	medium	birthday event stem osb
+obj	26629	osb9_cookout_pizza_base	seasonal	seasonal.obj	medium	birthday event stem osb
+obj	26635	osb9_cookout_pizza_plain	seasonal	seasonal.obj	medium	birthday event stem osb
+obj	26637	osb9_cookout_pizza_plain_burnt	seasonal	seasonal.obj	medium	birthday event stem osb
+obj	26633	osb9_cookout_pizza_uncooked	seasonal	seasonal.obj	medium	birthday event stem osb
+obj	26631	osb9_cookout_pizza_unfinished	seasonal	seasonal.obj	medium	birthday event stem osb
+obj	26619	osb9_cookout_pot	seasonal	seasonal.obj	medium	birthday event stem osb
+obj	26621	osb9_cookout_pot_of_flour	seasonal	seasonal.obj	medium	birthday event stem osb
+obj	26623	osb9_cookout_tomato	seasonal	seasonal.obj	medium	birthday event stem osb
+obj	26600	osb9_fish	seasonal	seasonal.obj	medium	birthday event stem osb
+obj	26596	osb9_notes	seasonal	seasonal.obj	medium	birthday event stem osb
+obj	26602	osb9_report	seasonal	seasonal.obj	medium	birthday event stem osb
+obj	26613	osb9_treasure_chest	seasonal	seasonal.obj	medium	birthday event stem osb
+obj	26605	osb9_treasure_clue_1	seasonal	seasonal.obj	medium	birthday event stem osb
+obj	26607	osb9_treasure_clue_2	seasonal	seasonal.obj	medium	birthday event stem osb
+obj	26609	osb9_treasure_clue_3	seasonal	seasonal.obj	medium	birthday event stem osb
+obj	26611	osb9_treasure_clue_3_challenge	seasonal	seasonal.obj	medium	birthday event stem osb
+obj	10846	osman_squirk_autumn	areas/area_alkharid	alkharid.obj	low	Osman squirk juice; Al Kharid script
+obj	10850	osman_squirk_j_autumn	areas/area_alkharid	alkharid.obj	low	Osman squirk juice; Al Kharid script
+obj	10848	osman_squirk_j_spring	areas/area_alkharid	alkharid.obj	low	Osman squirk juice; Al Kharid script
+obj	10849	osman_squirk_j_summer	areas/area_alkharid	alkharid.obj	low	Osman squirk juice; Al Kharid script
+obj	10851	osman_squirk_j_winter	areas/area_alkharid	alkharid.obj	low	Osman squirk juice; Al Kharid script
+obj	10844	osman_squirk_spring	areas/area_alkharid	alkharid.obj	low	Osman squirk juice; Al Kharid script
+obj	10845	osman_squirk_summer	areas/area_alkharid	alkharid.obj	low	Osman squirk juice; Al Kharid script
+obj	10847	osman_squirk_winter	areas/area_alkharid	alkharid.obj	low	Osman squirk juice; Al Kharid script
+obj	27248	osmumtens_fang_ornament_kit	minigames/minigame_toa	toa.obj	medium	Osmumten ornament and khopesh
+obj	25977	osmumtens_khopesh	minigames/minigame_toa	toa.obj	medium	Osmumten ornament and khopesh
 obj	13190	osrs_bond	stay	-	high	nothing points anywhere
 obj	13192	osrs_bond_untradeable	stay	-	high	nothing points anywhere
-obj	7581	overgrowncatobject_hell	skill_construction	configs/construction.obj	high	construction script
-obj	12728	pack_airrune	general_use	configs/packs.obj	high	general_use scripts; shop packs
-obj	21698	pack_airrune_tzhaar	general_use	configs/packs.obj	high	general_use scripts; shop packs
-obj	12641	pack_amylase	general_use	configs/packs.obj	high	general_use scripts; shop packs
-obj	13254	pack_basket	general_use	configs/packs.obj	high	general_use scripts; shop packs
-obj	13193	pack_bone_bolt	general_use	configs/packs.obj	high	general_use scripts; shop packs
-obj	12742	pack_box_trap	general_use	configs/packs.obj	high	general_use scripts; shop packs
-obj	22660	pack_bucket	general_use	configs/packs.obj	high	general_use scripts; shop packs
-obj	12738	pack_chaosrune	general_use	configs/packs.obj	high	general_use scripts; shop packs
-obj	19704	pack_compost	general_use	configs/packs.obj	high	general_use scripts; shop packs
-obj	12732	pack_earthrune	general_use	configs/packs.obj	high	general_use scripts; shop packs
-obj	21704	pack_earthrune_tzhaar	general_use	configs/packs.obj	high	general_use scripts; shop packs
-obj	25280	pack_essencerune	general_use	configs/packs.obj	high	general_use scripts; shop packs
-obj	12859	pack_eye_newt	general_use	configs/packs.obj	high	general_use scripts; shop packs
-obj	11881	pack_feather	general_use	configs/packs.obj	high	general_use scripts; shop packs
-obj	12734	pack_firerune	general_use	configs/packs.obj	high	general_use scripts; shop packs
-obj	21707	pack_firerune_tzhaar	general_use	configs/packs.obj	high	general_use scripts; shop packs
-obj	11883	pack_fishing_bait	general_use	configs/packs.obj	high	general_use scripts; shop packs
-obj	20742	pack_jug_empty	general_use	configs/packs.obj	high	general_use scripts; shop packs
-obj	12744	pack_magic_imp_box	general_use	configs/packs.obj	high	general_use scripts; shop packs
-obj	12736	pack_mindrune	general_use	configs/packs.obj	high	general_use scripts; shop packs
-obj	12740	pack_ojibway_bird_snare	general_use	configs/packs.obj	high	general_use scripts; shop packs
-obj	12857	pack_olive_oil	general_use	configs/packs.obj	high	general_use scripts; shop packs
-obj	13250	pack_plant_pot_compost	general_use	configs/packs.obj	high	general_use scripts; shop packs
-obj	13252	pack_sack	general_use	configs/packs.obj	high	general_use scripts; shop packs
-obj	11885	pack_slayer_broad_arrowhead	general_use	configs/packs.obj	high	general_use scripts; shop packs
-obj	11887	pack_slayer_broad_bolt_unfinished	general_use	configs/packs.obj	high	general_use scripts; shop packs
-obj	12009	pack_softclay	general_use	configs/packs.obj	high	general_use scripts; shop packs
-obj	24851	pack_softclay_guild	general_use	configs/packs.obj	high	general_use scripts; shop packs
-obj	11877	pack_vial_empty	general_use	configs/packs.obj	high	general_use scripts; shop packs
-obj	11879	pack_vial_water	general_use	configs/packs.obj	high	general_use scripts; shop packs
-obj	12730	pack_waterrune	general_use	configs/packs.obj	high	general_use scripts; shop packs
-obj	21701	pack_waterrune_tzhaar	general_use	configs/packs.obj	high	general_use scripts; shop packs
+obj	7581	overgrowncatobject_hell	skill_construction	construction.obj	high	construction script
+obj	12728	pack_airrune	general_use	packs.obj	high	general_use scripts; shop packs
+obj	21698	pack_airrune_tzhaar	general_use	packs.obj	high	general_use scripts; shop packs
+obj	12641	pack_amylase	general_use	packs.obj	high	general_use scripts; shop packs
+obj	13254	pack_basket	general_use	packs.obj	high	general_use scripts; shop packs
+obj	13193	pack_bone_bolt	general_use	packs.obj	high	general_use scripts; shop packs
+obj	12742	pack_box_trap	general_use	packs.obj	high	general_use scripts; shop packs
+obj	22660	pack_bucket	general_use	packs.obj	high	general_use scripts; shop packs
+obj	12738	pack_chaosrune	general_use	packs.obj	high	general_use scripts; shop packs
+obj	19704	pack_compost	general_use	packs.obj	high	general_use scripts; shop packs
+obj	12732	pack_earthrune	general_use	packs.obj	high	general_use scripts; shop packs
+obj	21704	pack_earthrune_tzhaar	general_use	packs.obj	high	general_use scripts; shop packs
+obj	25280	pack_essencerune	general_use	packs.obj	high	general_use scripts; shop packs
+obj	12859	pack_eye_newt	general_use	packs.obj	high	general_use scripts; shop packs
+obj	11881	pack_feather	general_use	packs.obj	high	general_use scripts; shop packs
+obj	12734	pack_firerune	general_use	packs.obj	high	general_use scripts; shop packs
+obj	21707	pack_firerune_tzhaar	general_use	packs.obj	high	general_use scripts; shop packs
+obj	11883	pack_fishing_bait	general_use	packs.obj	high	general_use scripts; shop packs
+obj	20742	pack_jug_empty	general_use	packs.obj	high	general_use scripts; shop packs
+obj	12744	pack_magic_imp_box	general_use	packs.obj	high	general_use scripts; shop packs
+obj	12736	pack_mindrune	general_use	packs.obj	high	general_use scripts; shop packs
+obj	12740	pack_ojibway_bird_snare	general_use	packs.obj	high	general_use scripts; shop packs
+obj	12857	pack_olive_oil	general_use	packs.obj	high	general_use scripts; shop packs
+obj	13250	pack_plant_pot_compost	general_use	packs.obj	high	general_use scripts; shop packs
+obj	13252	pack_sack	general_use	packs.obj	high	general_use scripts; shop packs
+obj	11885	pack_slayer_broad_arrowhead	general_use	packs.obj	high	general_use scripts; shop packs
+obj	11887	pack_slayer_broad_bolt_unfinished	general_use	packs.obj	high	general_use scripts; shop packs
+obj	12009	pack_softclay	general_use	packs.obj	high	general_use scripts; shop packs
+obj	24851	pack_softclay_guild	general_use	packs.obj	high	general_use scripts; shop packs
+obj	11877	pack_vial_empty	general_use	packs.obj	high	general_use scripts; shop packs
+obj	11879	pack_vial_water	general_use	packs.obj	high	general_use scripts; shop packs
+obj	12730	pack_waterrune	general_use	packs.obj	high	general_use scripts; shop packs
+obj	21701	pack_waterrune_tzhaar	general_use	packs.obj	high	general_use scripts; shop packs
 obj	34772	painted_shortbow	stay	-	high	nothing points anywhere
 obj	34766	painted_shortsword	stay	-	high	nothing points anywhere

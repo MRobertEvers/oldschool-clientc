@@ -10,141 +10,141 @@ obj	16000	placeholder_light_inf_kit	stay	-	medium	no evidence names a home
 obj	25976	placeholder_lightbearer	stay	-	medium	no evidence names a home
 obj	27274	placeholder_lily_of_the_sands	stay	-	medium	no evidence names a home
 obj	19093	placeholder_lime_slices	stay	-	medium	no evidence names a home
-obj	16401	placeholder_limestone	skill_mining	configs/mining.obj	medium	mined ore
-obj	15243	placeholder_limpwurt_root	skill_farming	configs/farming.obj	medium	farming seed or plant pot
-obj	13787	placeholder_limpwurt_seed	skill_farming	configs/farming.obj	medium	farming seed or plant pot
+obj	16401	placeholder_limestone	skill_mining	mining.obj	medium	mined ore
+obj	15243	placeholder_limpwurt_root	skill_farming	farming.obj	medium	farming seed or plant pot
+obj	13787	placeholder_limpwurt_seed	skill_farming	farming.obj	medium	farming seed or plant pot
 obj	31465	placeholder_linen_yarn	stay	-	medium	no evidence names a home
 obj	17272	placeholder_liquid_honey	stay	-	medium	no evidence names a home
 obj	16523	placeholder_lit_black_candle	stay	-	medium	no evidence names a home
 obj	16524	placeholder_lit_candle	stay	-	medium	no evidence names a home
 obj	14579	placeholder_litarrow	stay	-	medium	no evidence names a home
 obj	33258	placeholder_lithic_sceptre_uncharged	stay	-	medium	no evidence names a home
-obj	22034	placeholder_lithkren_diary	minigames/minigame_lithkren	configs/lithkren.obj	medium	stem lithkren
+obj	22034	placeholder_lithkren_diary	minigames/minigame_lithkren	lithkren.obj	medium	stem lithkren
 obj	18464	placeholder_lizardman_fang	stay	-	medium	no evidence names a home
 obj	15467	placeholder_lobster	stay	-	medium	no evidence names a home
-obj	15432	placeholder_lobster_pot	skill_fishing	configs/fishing.obj	medium	fishing tool
-obj	13883	placeholder_lockpick	skill_thieving	configs/thieving.obj	medium	thieving tool
+obj	15432	placeholder_lobster_pot	skill_fishing	fishing.obj	medium	fishing tool
+obj	13883	placeholder_lockpick	skill_thieving	thieving.obj	medium	thieving tool
 obj	16177	placeholder_locust_meat	stay	-	medium	no evidence names a home
-obj	28141	placeholder_log_basket_closed	skill_woodcutting	configs/woodcutting.obj	medium	woodcutting item
+obj	28141	placeholder_log_basket_closed	skill_woodcutting	woodcutting.obj	medium	woodcutting item
 obj	24791	placeholder_long_rope	stay	-	medium	no evidence names a home
 obj	18274	placeholder_looting_bag	stay	-	medium	no evidence names a home
 obj	22587	placeholder_looting_bag_open	stay	-	medium	no evidence names a home
-obj	18007	placeholder_lost_tribe_book	quests/quest_losttribe	configs/losttribe.obj	high	stem lost_tribe quest
-obj	18006	placeholder_lost_tribe_brooch	quests/quest_losttribe	configs/losttribe.obj	high	stem lost_tribe quest
-obj	18008	placeholder_lost_tribe_chest_key	quests/quest_losttribe	configs/losttribe.obj	high	stem lost_tribe quest
-obj	18009	placeholder_lost_tribe_silverware	quests/quest_losttribe	configs/losttribe.obj	high	stem lost_tribe quest
-obj	18010	placeholder_lost_tribe_treaty	quests/quest_losttribe	configs/losttribe.obj	high	stem lost_tribe quest
+obj	18007	placeholder_lost_tribe_book	quests/quest_losttribe	losttribe.obj	high	stem lost_tribe quest
+obj	18006	placeholder_lost_tribe_brooch	quests/quest_losttribe	losttribe.obj	high	stem lost_tribe quest
+obj	18008	placeholder_lost_tribe_chest_key	quests/quest_losttribe	losttribe.obj	high	stem lost_tribe quest
+obj	18009	placeholder_lost_tribe_silverware	quests/quest_losttribe	losttribe.obj	high	stem lost_tribe quest
+obj	18010	placeholder_lost_tribe_treaty	quests/quest_losttribe	losttribe.obj	high	stem lost_tribe quest
 obj	26570	placeholder_lotg_pharmakos_berry	stay	-	medium	no evidence names a home
 obj	26578	placeholder_lotg_teleport_artifact	stay	-	medium	no evidence names a home
 obj	26580	placeholder_lotg_whitefish	stay	-	medium	no evidence names a home
 obj	18815	placeholder_lotr_crystalshard_necklace_upgrade	stay	-	medium	no evidence names a home
 obj	18814	placeholder_lotr_diary	stay	-	medium	no evidence names a home
-obj	18589	placeholder_lovakengj_dynamite_fused	areas/area_lovakengj	configs/lovakengj.obj	medium	stem lovakengj
-obj	18588	placeholder_lovakengj_dynamite_pot	areas/area_lovakengj	configs/lovakengj.obj	medium	stem lovakengj
-obj	18559	placeholder_lovakengj_equipment_body_1	areas/area_shayzien	configs/shayzien.obj	medium	Shayzien supply items
-obj	18564	placeholder_lovakengj_equipment_body_2	areas/area_shayzien	configs/shayzien.obj	medium	Shayzien supply items
-obj	18569	placeholder_lovakengj_equipment_body_3	areas/area_shayzien	configs/shayzien.obj	medium	Shayzien supply items
-obj	18574	placeholder_lovakengj_equipment_body_4	areas/area_shayzien	configs/shayzien.obj	medium	Shayzien supply items
-obj	18579	placeholder_lovakengj_equipment_body_5	areas/area_shayzien	configs/shayzien.obj	medium	Shayzien supply items
-obj	18556	placeholder_lovakengj_equipment_boots_1	areas/area_shayzien	configs/shayzien.obj	medium	Shayzien supply items
-obj	18561	placeholder_lovakengj_equipment_boots_2	areas/area_shayzien	configs/shayzien.obj	medium	Shayzien supply items
-obj	18566	placeholder_lovakengj_equipment_boots_3	areas/area_shayzien	configs/shayzien.obj	medium	Shayzien supply items
-obj	18571	placeholder_lovakengj_equipment_boots_4	areas/area_shayzien	configs/shayzien.obj	medium	Shayzien supply items
-obj	18576	placeholder_lovakengj_equipment_boots_5	areas/area_shayzien	configs/shayzien.obj	medium	Shayzien supply items
-obj	18580	placeholder_lovakengj_equipment_crate	areas/area_shayzien	configs/shayzien.obj	medium	Shayzien supply items
-obj	18555	placeholder_lovakengj_equipment_gloves_1	areas/area_shayzien	configs/shayzien.obj	medium	Shayzien supply items
-obj	18560	placeholder_lovakengj_equipment_gloves_2	areas/area_shayzien	configs/shayzien.obj	medium	Shayzien supply items
-obj	18565	placeholder_lovakengj_equipment_gloves_3	areas/area_shayzien	configs/shayzien.obj	medium	Shayzien supply items
-obj	18570	placeholder_lovakengj_equipment_gloves_4	areas/area_shayzien	configs/shayzien.obj	medium	Shayzien supply items
-obj	18575	placeholder_lovakengj_equipment_gloves_5	areas/area_shayzien	configs/shayzien.obj	medium	Shayzien supply items
-varp	223	varp_hazeelcultquest	quests/quest_hazeelcult	configs/hazeelcult.varp	high	scripts quest_hazeelcult
-obj	18557	placeholder_lovakengj_equipment_helm_1	areas/area_shayzien	configs/shayzien.obj	medium	Shayzien supply items
-obj	18562	placeholder_lovakengj_equipment_helm_2	areas/area_shayzien	configs/shayzien.obj	medium	Shayzien supply items
-obj	18567	placeholder_lovakengj_equipment_helm_3	areas/area_shayzien	configs/shayzien.obj	medium	Shayzien supply items
-obj	18572	placeholder_lovakengj_equipment_helm_4	areas/area_shayzien	configs/shayzien.obj	medium	Shayzien supply items
-obj	18577	placeholder_lovakengj_equipment_helm_5	areas/area_shayzien	configs/shayzien.obj	medium	Shayzien supply items
-obj	18558	placeholder_lovakengj_equipment_legs_1	areas/area_shayzien	configs/shayzien.obj	medium	Shayzien supply items
-obj	18563	placeholder_lovakengj_equipment_legs_2	areas/area_shayzien	configs/shayzien.obj	medium	Shayzien supply items
-obj	18568	placeholder_lovakengj_equipment_legs_3	areas/area_shayzien	configs/shayzien.obj	medium	Shayzien supply items
-obj	18573	placeholder_lovakengj_equipment_legs_4	areas/area_shayzien	configs/shayzien.obj	medium	Shayzien supply items
-obj	18578	placeholder_lovakengj_equipment_legs_5	areas/area_shayzien	configs/shayzien.obj	medium	Shayzien supply items
-obj	18581	placeholder_lovakengj_equipment_set_1	areas/area_shayzien	configs/shayzien.obj	medium	Shayzien supply items
-obj	18582	placeholder_lovakengj_equipment_set_2	areas/area_shayzien	configs/shayzien.obj	medium	Shayzien supply items
-obj	18583	placeholder_lovakengj_equipment_set_3	areas/area_shayzien	configs/shayzien.obj	medium	Shayzien supply items
-obj	18584	placeholder_lovakengj_equipment_set_4	areas/area_shayzien	configs/shayzien.obj	medium	Shayzien supply items
-obj	18585	placeholder_lovakengj_equipment_set_5	areas/area_shayzien	configs/shayzien.obj	medium	Shayzien supply items
-obj	18587	placeholder_lovakengj_sulphur	areas/area_lovakengj	configs/lovakengj.obj	medium	stem lovakengj
-obj	13898	placeholder_lovakite_bar	skill_smithing	configs/smithing.obj	medium	smithed bar
-obj	16243	placeholder_lovakite_ore	skill_mining	configs/mining.obj	medium	mined ore
+obj	18589	placeholder_lovakengj_dynamite_fused	areas/area_lovakengj	lovakengj.obj	medium	stem lovakengj
+obj	18588	placeholder_lovakengj_dynamite_pot	areas/area_lovakengj	lovakengj.obj	medium	stem lovakengj
+obj	18559	placeholder_lovakengj_equipment_body_1	areas/area_shayzien	shayzien.obj	medium	Shayzien supply items
+obj	18564	placeholder_lovakengj_equipment_body_2	areas/area_shayzien	shayzien.obj	medium	Shayzien supply items
+obj	18569	placeholder_lovakengj_equipment_body_3	areas/area_shayzien	shayzien.obj	medium	Shayzien supply items
+obj	18574	placeholder_lovakengj_equipment_body_4	areas/area_shayzien	shayzien.obj	medium	Shayzien supply items
+obj	18579	placeholder_lovakengj_equipment_body_5	areas/area_shayzien	shayzien.obj	medium	Shayzien supply items
+obj	18556	placeholder_lovakengj_equipment_boots_1	areas/area_shayzien	shayzien.obj	medium	Shayzien supply items
+obj	18561	placeholder_lovakengj_equipment_boots_2	areas/area_shayzien	shayzien.obj	medium	Shayzien supply items
+obj	18566	placeholder_lovakengj_equipment_boots_3	areas/area_shayzien	shayzien.obj	medium	Shayzien supply items
+obj	18571	placeholder_lovakengj_equipment_boots_4	areas/area_shayzien	shayzien.obj	medium	Shayzien supply items
+obj	18576	placeholder_lovakengj_equipment_boots_5	areas/area_shayzien	shayzien.obj	medium	Shayzien supply items
+obj	18580	placeholder_lovakengj_equipment_crate	areas/area_shayzien	shayzien.obj	medium	Shayzien supply items
+obj	18555	placeholder_lovakengj_equipment_gloves_1	areas/area_shayzien	shayzien.obj	medium	Shayzien supply items
+obj	18560	placeholder_lovakengj_equipment_gloves_2	areas/area_shayzien	shayzien.obj	medium	Shayzien supply items
+obj	18565	placeholder_lovakengj_equipment_gloves_3	areas/area_shayzien	shayzien.obj	medium	Shayzien supply items
+obj	18570	placeholder_lovakengj_equipment_gloves_4	areas/area_shayzien	shayzien.obj	medium	Shayzien supply items
+obj	18575	placeholder_lovakengj_equipment_gloves_5	areas/area_shayzien	shayzien.obj	medium	Shayzien supply items
+varp	223	varp_hazeelcultquest	quests/quest_hazeelcult	hazeelcult.varp	high	scripts quest_hazeelcult
+obj	18557	placeholder_lovakengj_equipment_helm_1	areas/area_shayzien	shayzien.obj	medium	Shayzien supply items
+obj	18562	placeholder_lovakengj_equipment_helm_2	areas/area_shayzien	shayzien.obj	medium	Shayzien supply items
+obj	18567	placeholder_lovakengj_equipment_helm_3	areas/area_shayzien	shayzien.obj	medium	Shayzien supply items
+obj	18572	placeholder_lovakengj_equipment_helm_4	areas/area_shayzien	shayzien.obj	medium	Shayzien supply items
+obj	18577	placeholder_lovakengj_equipment_helm_5	areas/area_shayzien	shayzien.obj	medium	Shayzien supply items
+obj	18558	placeholder_lovakengj_equipment_legs_1	areas/area_shayzien	shayzien.obj	medium	Shayzien supply items
+obj	18563	placeholder_lovakengj_equipment_legs_2	areas/area_shayzien	shayzien.obj	medium	Shayzien supply items
+obj	18568	placeholder_lovakengj_equipment_legs_3	areas/area_shayzien	shayzien.obj	medium	Shayzien supply items
+obj	18573	placeholder_lovakengj_equipment_legs_4	areas/area_shayzien	shayzien.obj	medium	Shayzien supply items
+obj	18578	placeholder_lovakengj_equipment_legs_5	areas/area_shayzien	shayzien.obj	medium	Shayzien supply items
+obj	18581	placeholder_lovakengj_equipment_set_1	areas/area_shayzien	shayzien.obj	medium	Shayzien supply items
+obj	18582	placeholder_lovakengj_equipment_set_2	areas/area_shayzien	shayzien.obj	medium	Shayzien supply items
+obj	18583	placeholder_lovakengj_equipment_set_3	areas/area_shayzien	shayzien.obj	medium	Shayzien supply items
+obj	18584	placeholder_lovakengj_equipment_set_4	areas/area_shayzien	shayzien.obj	medium	Shayzien supply items
+obj	18585	placeholder_lovakengj_equipment_set_5	areas/area_shayzien	shayzien.obj	medium	Shayzien supply items
+obj	18587	placeholder_lovakengj_sulphur	areas/area_lovakengj	lovakengj.obj	medium	stem lovakengj
+obj	13898	placeholder_lovakite_bar	skill_smithing	smithing.obj	medium	smithed bar
+obj	16243	placeholder_lovakite_ore	skill_mining	mining.obj	medium	mined ore
 obj	22776	placeholder_lovaquest_hidden_note	stay	-	medium	no evidence names a home
-obj	18663	placeholder_lumbridge_ring_easy	interface_diaries	configs/diaries.obj	medium	diary reward ring
-obj	18666	placeholder_lumbridge_ring_elite	interface_diaries	configs/diaries.obj	medium	diary reward ring
-obj	18665	placeholder_lumbridge_ring_hard	interface_diaries	configs/diaries.obj	medium	diary reward ring
-obj	18664	placeholder_lumbridge_ring_medium	interface_diaries	configs/diaries.obj	medium	diary reward ring
-obj	16708	placeholder_lunar_amulet	quests/quest_lunardiplomacy	configs/lunardiplomacy.obj	medium	lunar diplomacy items
-obj	16686	placeholder_lunar_book	quests/quest_lunardiplomacy	configs/lunardiplomacy.obj	medium	lunar diplomacy items
-obj	16706	placeholder_lunar_boots	quests/quest_lunardiplomacy	configs/lunardiplomacy.obj	medium	lunar diplomacy items
-obj	16707	placeholder_lunar_cape	quests/quest_lunardiplomacy	configs/lunardiplomacy.obj	medium	lunar diplomacy items
-loc	8127	papaya_tree_3_dead	skill_farming	configs/farming.loc	high	farming patch scenery
-obj	16685	placeholder_lunar_dream_logs	quests/quest_lunardiplomacy	configs/lunardiplomacy.obj	medium	lunar diplomacy items
-obj	16705	placeholder_lunar_gloves	quests/quest_lunardiplomacy	configs/lunardiplomacy.obj	medium	lunar diplomacy items
-obj	16700	placeholder_lunar_groundtooth	quests/quest_lunardiplomacy	configs/lunardiplomacy.obj	medium	lunar diplomacy items
-obj	16702	placeholder_lunar_helmet	quests/quest_lunardiplomacy	configs/lunardiplomacy.obj	medium	lunar diplomacy items
-obj	16704	placeholder_lunar_legs	quests/quest_lunardiplomacy	configs/lunardiplomacy.obj	medium	lunar diplomacy items
-obj	16690	placeholder_lunar_moonclan_headgear	quests/quest_lunardiplomacy	configs/lunardiplomacy.obj	medium	lunar diplomacy items
-obj	16721	placeholder_lunar_moonclan_kindling	quests/quest_lunardiplomacy	configs/lunardiplomacy.obj	medium	lunar diplomacy items
-obj	16722	placeholder_lunar_moonclan_kindling_soaked	quests/quest_lunardiplomacy	configs/lunardiplomacy.obj	medium	lunar diplomacy items
-obj	16715	placeholder_lunar_moonclan_liminal_guam	quests/quest_lunardiplomacy	configs/lunardiplomacy.obj	medium	lunar diplomacy items
-obj	16717	placeholder_lunar_moonclan_liminal_guammarr	quests/quest_lunardiplomacy	configs/lunardiplomacy.obj	medium	lunar diplomacy items
-obj	16716	placeholder_lunar_moonclan_liminal_marr	quests/quest_lunardiplomacy	configs/lunardiplomacy.obj	medium	lunar diplomacy items
-obj	16712	placeholder_lunar_moonclan_liminal_vial_empty	quests/quest_lunardiplomacy	configs/lunardiplomacy.obj	medium	lunar diplomacy items
-obj	16714	placeholder_lunar_moonclan_liminal_vial_full	quests/quest_lunardiplomacy	configs/lunardiplomacy.obj	medium	lunar diplomacy items
-obj	16713	placeholder_lunar_moonclan_liminal_vial_water	quests/quest_lunardiplomacy	configs/lunardiplomacy.obj	medium	lunar diplomacy items
-obj	16710	placeholder_lunar_ring	quests/quest_lunardiplomacy	configs/lunardiplomacy.obj	medium	lunar diplomacy items
-obj	16701	placeholder_lunar_seal_of_passage	quests/quest_lunardiplomacy	configs/lunardiplomacy.obj	medium	lunar diplomacy items
-obj	24956	placeholder_lunar_tablet_barbarian_teleport	skill_magic	configs/magic.obj	medium	teleport tablet
-obj	24962	placeholder_lunar_tablet_catherby_teleport	skill_magic	configs/magic.obj	medium	teleport tablet
-obj	24960	placeholder_lunar_tablet_fishing_guild_teleport	skill_magic	configs/magic.obj	medium	teleport tablet
-obj	24964	placeholder_lunar_tablet_ice_plateau_teleport	skill_magic	configs/magic.obj	medium	teleport tablet
-obj	24958	placeholder_lunar_tablet_khazard_teleport	skill_magic	configs/magic.obj	medium	teleport tablet
-obj	24950	placeholder_lunar_tablet_moonclan_teleport	skill_magic	configs/magic.obj	medium	teleport tablet
-obj	24952	placeholder_lunar_tablet_ourania_teleport	skill_magic	configs/magic.obj	medium	teleport tablet
-obj	24954	placeholder_lunar_tablet_waterbirth_teleport	skill_magic	configs/magic.obj	medium	teleport tablet
-obj	16709	placeholder_lunar_tiara	quests/quest_lunardiplomacy	configs/lunardiplomacy.obj	medium	lunar diplomacy items
-obj	16703	placeholder_lunar_torso	quests/quest_lunardiplomacy	configs/lunardiplomacy.obj	medium	lunar diplomacy items
+obj	18663	placeholder_lumbridge_ring_easy	interface_diaries	diaries.obj	medium	diary reward ring
+obj	18666	placeholder_lumbridge_ring_elite	interface_diaries	diaries.obj	medium	diary reward ring
+obj	18665	placeholder_lumbridge_ring_hard	interface_diaries	diaries.obj	medium	diary reward ring
+obj	18664	placeholder_lumbridge_ring_medium	interface_diaries	diaries.obj	medium	diary reward ring
+obj	16708	placeholder_lunar_amulet	quests/quest_lunardiplomacy	lunardiplomacy.obj	medium	lunar diplomacy items
+obj	16686	placeholder_lunar_book	quests/quest_lunardiplomacy	lunardiplomacy.obj	medium	lunar diplomacy items
+obj	16706	placeholder_lunar_boots	quests/quest_lunardiplomacy	lunardiplomacy.obj	medium	lunar diplomacy items
+obj	16707	placeholder_lunar_cape	quests/quest_lunardiplomacy	lunardiplomacy.obj	medium	lunar diplomacy items
+loc	8127	papaya_tree_3_dead	skill_farming	farming.loc	high	farming patch scenery
+obj	16685	placeholder_lunar_dream_logs	quests/quest_lunardiplomacy	lunardiplomacy.obj	medium	lunar diplomacy items
+obj	16705	placeholder_lunar_gloves	quests/quest_lunardiplomacy	lunardiplomacy.obj	medium	lunar diplomacy items
+obj	16700	placeholder_lunar_groundtooth	quests/quest_lunardiplomacy	lunardiplomacy.obj	medium	lunar diplomacy items
+obj	16702	placeholder_lunar_helmet	quests/quest_lunardiplomacy	lunardiplomacy.obj	medium	lunar diplomacy items
+obj	16704	placeholder_lunar_legs	quests/quest_lunardiplomacy	lunardiplomacy.obj	medium	lunar diplomacy items
+obj	16690	placeholder_lunar_moonclan_headgear	quests/quest_lunardiplomacy	lunardiplomacy.obj	medium	lunar diplomacy items
+obj	16721	placeholder_lunar_moonclan_kindling	quests/quest_lunardiplomacy	lunardiplomacy.obj	medium	lunar diplomacy items
+obj	16722	placeholder_lunar_moonclan_kindling_soaked	quests/quest_lunardiplomacy	lunardiplomacy.obj	medium	lunar diplomacy items
+obj	16715	placeholder_lunar_moonclan_liminal_guam	quests/quest_lunardiplomacy	lunardiplomacy.obj	medium	lunar diplomacy items
+obj	16717	placeholder_lunar_moonclan_liminal_guammarr	quests/quest_lunardiplomacy	lunardiplomacy.obj	medium	lunar diplomacy items
+obj	16716	placeholder_lunar_moonclan_liminal_marr	quests/quest_lunardiplomacy	lunardiplomacy.obj	medium	lunar diplomacy items
+obj	16712	placeholder_lunar_moonclan_liminal_vial_empty	quests/quest_lunardiplomacy	lunardiplomacy.obj	medium	lunar diplomacy items
+obj	16714	placeholder_lunar_moonclan_liminal_vial_full	quests/quest_lunardiplomacy	lunardiplomacy.obj	medium	lunar diplomacy items
+obj	16713	placeholder_lunar_moonclan_liminal_vial_water	quests/quest_lunardiplomacy	lunardiplomacy.obj	medium	lunar diplomacy items
+obj	16710	placeholder_lunar_ring	quests/quest_lunardiplomacy	lunardiplomacy.obj	medium	lunar diplomacy items
+obj	16701	placeholder_lunar_seal_of_passage	quests/quest_lunardiplomacy	lunardiplomacy.obj	medium	lunar diplomacy items
+obj	24956	placeholder_lunar_tablet_barbarian_teleport	skill_magic	magic.obj	medium	teleport tablet
+obj	24962	placeholder_lunar_tablet_catherby_teleport	skill_magic	magic.obj	medium	teleport tablet
+obj	24960	placeholder_lunar_tablet_fishing_guild_teleport	skill_magic	magic.obj	medium	teleport tablet
+obj	24964	placeholder_lunar_tablet_ice_plateau_teleport	skill_magic	magic.obj	medium	teleport tablet
+obj	24958	placeholder_lunar_tablet_khazard_teleport	skill_magic	magic.obj	medium	teleport tablet
+obj	24950	placeholder_lunar_tablet_moonclan_teleport	skill_magic	magic.obj	medium	teleport tablet
+obj	24952	placeholder_lunar_tablet_ourania_teleport	skill_magic	magic.obj	medium	teleport tablet
+obj	24954	placeholder_lunar_tablet_waterbirth_teleport	skill_magic	magic.obj	medium	teleport tablet
+obj	16709	placeholder_lunar_tiara	quests/quest_lunardiplomacy	lunardiplomacy.obj	medium	lunar diplomacy items
+obj	16703	placeholder_lunar_torso	quests/quest_lunardiplomacy	lunardiplomacy.obj	medium	lunar diplomacy items
 obj	22046	placeholder_lutwidge_moonfly	stay	-	medium	no evidence names a home
-varp	1191	varp_achievement_diary_rewards2	interface_diaries	configs/diaries.varp	high	family interface_diaries
-obj	21794	placeholder_ma2_guthix_cape	minigames/minigame_magearena2	configs/magearena2.obj	medium	stem ma2 mage arena 2
-obj	24241	placeholder_ma2_guthix_cape_broken	minigames/minigame_magearena2	configs/magearena2.obj	medium	stem ma2 mage arena 2
-obj	21792	placeholder_ma2_saradomin_cape	minigames/minigame_magearena2	configs/magearena2.obj	medium	stem ma2 mage arena 2
-obj	24237	placeholder_ma2_saradomin_cape_broken	minigames/minigame_magearena2	configs/magearena2.obj	medium	stem ma2 mage arena 2
-obj	21801	placeholder_ma2_symbol	minigames/minigame_magearena2	configs/magearena2.obj	medium	stem ma2 mage arena 2
-obj	21796	placeholder_ma2_zamorak_cape	minigames/minigame_magearena2	configs/magearena2.obj	medium	stem ma2 mage arena 2
-obj	24245	placeholder_ma2_zamorak_cape_broken	minigames/minigame_magearena2	configs/magearena2.obj	medium	stem ma2 mage arena 2
-obj	34634	placeholder_ma2_zaros_cape	minigames/minigame_magearena2	configs/magearena2.obj	medium	stem ma2 mage arena 2
-obj	34636	placeholder_ma2_zaros_cape_broken	minigames/minigame_magearena2	configs/magearena2.obj	medium	stem ma2 mage arena 2
-obj	34640	placeholder_ma2_zaros_cape_darker	minigames/minigame_magearena2	configs/magearena2.obj	medium	stem ma2 mage arena 2
-obj	34638	placeholder_ma2_zaros_cape_trouver	minigames/minigame_magearena2	configs/magearena2.obj	medium	stem ma2 mage arena 2
+varp	1191	varp_achievement_diary_rewards2	interface_diaries	diaries.varp	high	family interface_diaries
+obj	21794	placeholder_ma2_guthix_cape	minigames/minigame_magearena2	magearena2.obj	medium	stem ma2 mage arena 2
+obj	24241	placeholder_ma2_guthix_cape_broken	minigames/minigame_magearena2	magearena2.obj	medium	stem ma2 mage arena 2
+obj	21792	placeholder_ma2_saradomin_cape	minigames/minigame_magearena2	magearena2.obj	medium	stem ma2 mage arena 2
+obj	24237	placeholder_ma2_saradomin_cape_broken	minigames/minigame_magearena2	magearena2.obj	medium	stem ma2 mage arena 2
+obj	21801	placeholder_ma2_symbol	minigames/minigame_magearena2	magearena2.obj	medium	stem ma2 mage arena 2
+obj	21796	placeholder_ma2_zamorak_cape	minigames/minigame_magearena2	magearena2.obj	medium	stem ma2 mage arena 2
+obj	24245	placeholder_ma2_zamorak_cape_broken	minigames/minigame_magearena2	magearena2.obj	medium	stem ma2 mage arena 2
+obj	34634	placeholder_ma2_zaros_cape	minigames/minigame_magearena2	magearena2.obj	medium	stem ma2 mage arena 2
+obj	34636	placeholder_ma2_zaros_cape_broken	minigames/minigame_magearena2	magearena2.obj	medium	stem ma2 mage arena 2
+obj	34640	placeholder_ma2_zaros_cape_darker	minigames/minigame_magearena2	magearena2.obj	medium	stem ma2 mage arena 2
+obj	34638	placeholder_ma2_zaros_cape_trouver	minigames/minigame_magearena2	magearena2.obj	medium	stem ma2 mage arena 2
 obj	15459	placeholder_mackerel	stay	-	medium	no evidence names a home
 obj	18071	placeholder_macro_digger_boots	stay	-	medium	no evidence names a home
 obj	18070	placeholder_macro_digger_gloves	stay	-	medium	no evidence names a home
 obj	18068	placeholder_macro_digger_legs	stay	-	medium	no evidence names a home
 obj	18069	placeholder_macro_digger_mask	stay	-	medium	no evidence names a home
 obj	18067	placeholder_macro_digger_shirt	stay	-	medium	no evidence names a home
-obj	18077	placeholder_macro_frog_mask	macro_frog	configs/macro_frog.obj	medium	frog event items
-obj	18072	placeholder_macro_frog_token	macro_frog	configs/macro_frog.obj	medium	frog event items
-obj	18062	placeholder_macro_mime_boots	macro_mime	configs/macro_mime.obj	medium	mime event items
-obj	18061	placeholder_macro_mime_gloves	macro_mime	configs/macro_mime.obj	medium	mime event items
-obj	18060	placeholder_macro_mime_legs	macro_mime	configs/macro_mime.obj	medium	mime event items
-obj	18058	placeholder_macro_mime_mask	macro_mime	configs/macro_mime.obj	medium	mime event items
-obj	18059	placeholder_macro_mime_top	macro_mime	configs/macro_mime.obj	medium	mime event items
-obj	18074	placeholder_macro_prince_legs	macro_frog	configs/macro_frog.obj	medium	frog event items
-obj	18073	placeholder_macro_prince_torso	macro_frog	configs/macro_frog.obj	medium	frog event items
-obj	18076	placeholder_macro_princess_legs	macro_frog	configs/macro_frog.obj	medium	frog event items
-obj	1511	logs	skill_firemaking	configs/firemaking.obj	medium	lostcity firemaking logs
-obj	18075	placeholder_macro_princess_torso	macro_frog	configs/macro_frog.obj	medium	frog event items
-obj	18086	placeholder_macro_quiz_mystery_box	macro_quiz_master	configs/macro_quiz_master.obj	medium	quiz master event
-obj	18063	placeholder_macro_triffidfruit	macro_strange_plant	configs/macro_strange_plant.obj	medium	strange plant event
+obj	18077	placeholder_macro_frog_mask	macro_frog	macro_frog.obj	medium	frog event items
+obj	18072	placeholder_macro_frog_token	macro_frog	macro_frog.obj	medium	frog event items
+obj	18062	placeholder_macro_mime_boots	macro_mime	macro_mime.obj	medium	mime event items
+obj	18061	placeholder_macro_mime_gloves	macro_mime	macro_mime.obj	medium	mime event items
+obj	18060	placeholder_macro_mime_legs	macro_mime	macro_mime.obj	medium	mime event items
+obj	18058	placeholder_macro_mime_mask	macro_mime	macro_mime.obj	medium	mime event items
+obj	18059	placeholder_macro_mime_top	macro_mime	macro_mime.obj	medium	mime event items
+obj	18074	placeholder_macro_prince_legs	macro_frog	macro_frog.obj	medium	frog event items
+obj	18073	placeholder_macro_prince_torso	macro_frog	macro_frog.obj	medium	frog event items
+obj	18076	placeholder_macro_princess_legs	macro_frog	macro_frog.obj	medium	frog event items
+obj	1511	logs	skill_firemaking	firemaking.obj	medium	lostcity firemaking logs
+obj	18075	placeholder_macro_princess_torso	macro_frog	macro_frog.obj	medium	frog event items
+obj	18086	placeholder_macro_quiz_mystery_box	macro_quiz_master	macro_quiz_master.obj	medium	quiz master event
+obj	18063	placeholder_macro_triffidfruit	macro_strange_plant	macro_strange_plant.obj	medium	strange plant event
 obj	34037	placeholder_mad_angel_sword	stay	-	medium	no evidence names a home
 obj	34043	placeholder_madangelpet	stay	-	medium	no evidence names a home
 obj	16830	placeholder_magentakey	stay	-	medium	no evidence names a home
@@ -152,11 +152,11 @@ obj	33666	placeholder_maggot_egg	stay	-	medium	no evidence names a home
 obj	33643	placeholder_maggotkingpet	stay	-	medium	no evidence names a home
 obj	18945	placeholder_magic_cabbage	stay	-	medium	no evidence names a home
 obj	19246	placeholder_magic_emerald_necklace	stay	-	medium	no evidence names a home
-obj	15322	placeholder_magic_fang	minigames/minigame_zulrah	configs/zulrah.obj	medium	Zulrah drop
+obj	15322	placeholder_magic_fang	minigames/minigame_zulrah	zulrah.obj	medium	Zulrah drop
 obj	16941	placeholder_magic_golden_feather	stay	-	medium	no evidence names a home
 obj	15428	placeholder_magic_imp_box	stay	-	medium	no evidence names a home
 obj	15429	placeholder_magic_imp_box_full	stay	-	medium	no evidence names a home
-obj	17092	placeholder_magic_ogre_potion	quests/quest_itwatchtower	configs/itwatchtower.obj	medium	watchtower ogre items
+obj	17092	placeholder_magic_ogre_potion	quests/quest_itwatchtower	itwatchtower.obj	medium	watchtower ogre items
 obj	33046	placeholder_magic_rock_of_avarice	stay	-	medium	no evidence names a home
 obj	28566	placeholder_magic_rock_of_fairies	stay	-	medium	no evidence names a home
 obj	33052	placeholder_magic_rock_of_fortuity_active	stay	-	medium	no evidence names a home
@@ -166,57 +166,57 @@ obj	28563	placeholder_magic_rock_of_vengeance	stay	-	medium	no evidence names a 
 obj	33433	placeholder_magic_rock_of_vengeance_1_use	stay	-	medium	no evidence names a home
 obj	33430	placeholder_magic_rock_of_vengeance_2_use	stay	-	medium	no evidence names a home
 obj	28569	placeholder_magic_rock_of_weapons	stay	-	medium	no evidence names a home
-obj	13820	placeholder_magic_roots	skill_farming	configs/farming.obj	medium	farming seed or plant pot
+obj	13820	placeholder_magic_roots	skill_farming	farming.obj	medium	farming seed or plant pot
 obj	13745	placeholder_magic_string	stay	-	medium	no evidence names a home
 obj	13747	placeholder_magic_strung_emerald_amulet	stay	-	medium	no evidence names a home
-npc	3339	canoeing_cave_scenery_3	canoes	configs/canoes.npc	high	family canoes
+npc	3339	canoeing_cave_scenery_3	canoes	canoes.npc	high	family canoes
 obj	16742	placeholder_magic_strung_lyre_5	stay	-	medium	no evidence names a home
 obj	21465	placeholder_magic_strung_lyre	stay	-	medium	no evidence names a home
 obj	23459	placeholder_magic_strung_lyre_infinite	stay	-	medium	no evidence names a home
-obj	13763	placeholder_magic_tree_seed	skill_farming	configs/farming.obj	medium	farming seed or plant pot
+obj	13763	placeholder_magic_tree_seed	skill_farming	farming.obj	medium	farming seed or plant pot
 obj	16939	placeholder_magic_whistle	stay	-	medium	no evidence names a home
-obj	18594	placeholder_magictraining_arenalorebook	minigames/minigame_mta	configs/mta.obj	medium	magic training arena
-obj	18593	placeholder_magictraining_bookofmagic	minigames/minigame_mta	configs/mta.obj	medium	magic training arena
-obj	18601	placeholder_magictraining_infinityboots	minigames/minigame_mta	configs/mta.obj	medium	magic training arena
-obj	18603	placeholder_magictraining_infinitybottom	minigames/minigame_mta	configs/mta.obj	medium	magic training arena
-obj	18602	placeholder_magictraining_infinitygloves	minigames/minigame_mta	configs/mta.obj	medium	magic training arena
-obj	18600	placeholder_magictraining_infinityhat	minigames/minigame_mta	configs/mta.obj	medium	magic training arena
-obj	18599	placeholder_magictraining_infinitytop	minigames/minigame_mta	configs/mta.obj	medium	magic training arena
-obj	18604	placeholder_magictraining_peachspell	minigames/minigame_mta	configs/mta.obj	medium	magic training arena
-obj	18592	placeholder_magictraining_proghat_full	minigames/minigame_mta	configs/mta.obj	medium	magic training arena
-obj	18590	placeholder_magictraining_proghat_dull	minigames/minigame_mta	configs/mta.obj	medium	magic training arena
-obj	18591	placeholder_magictraining_proghat_energised	minigames/minigame_mta	configs/mta.obj	medium	magic training arena
+obj	18594	placeholder_magictraining_arenalorebook	minigames/minigame_mta	mta.obj	medium	magic training arena
+obj	18593	placeholder_magictraining_bookofmagic	minigames/minigame_mta	mta.obj	medium	magic training arena
+obj	18601	placeholder_magictraining_infinityboots	minigames/minigame_mta	mta.obj	medium	magic training arena
+obj	18603	placeholder_magictraining_infinitybottom	minigames/minigame_mta	mta.obj	medium	magic training arena
+obj	18602	placeholder_magictraining_infinitygloves	minigames/minigame_mta	mta.obj	medium	magic training arena
+obj	18600	placeholder_magictraining_infinityhat	minigames/minigame_mta	mta.obj	medium	magic training arena
+obj	18599	placeholder_magictraining_infinitytop	minigames/minigame_mta	mta.obj	medium	magic training arena
+obj	18604	placeholder_magictraining_peachspell	minigames/minigame_mta	mta.obj	medium	magic training arena
+obj	18592	placeholder_magictraining_proghat_full	minigames/minigame_mta	mta.obj	medium	magic training arena
+obj	18590	placeholder_magictraining_proghat_dull	minigames/minigame_mta	mta.obj	medium	magic training arena
+obj	18591	placeholder_magictraining_proghat_energised	minigames/minigame_mta	mta.obj	medium	magic training arena
 obj	16886	placeholder_magnet	stay	-	medium	no evidence names a home
-obj	28292	placeholder_magus_icon	bosses/boss_dt2	configs/dt2.obj	medium	Magus DT2 items
-obj	28315	placeholder_magus_ring	bosses/boss_dt2	configs/dt2.obj	medium	Magus DT2 items
-obj	28282	placeholder_magus_vestige	bosses/boss_dt2	configs/dt2.obj	medium	Magus DT2 items
-obj	21489	placeholder_mahogany_seed	skill_farming	configs/farming.obj	medium	farming seed or plant pot
-obj	16510	placeholder_makinghistory_chest	quests/quest_makinghistory	configs/makinghistory.obj	high	stem makinghistory
-obj	16506	placeholder_makinghistory_journal	quests/quest_makinghistory	configs/makinghistory.obj	high	stem makinghistory
-obj	16505	placeholder_makinghistory_key	quests/quest_makinghistory	configs/makinghistory.obj	high	stem makinghistory
-obj	16507	placeholder_makinghistory_letter1	quests/quest_makinghistory	configs/makinghistory.obj	high	stem makinghistory
-obj	16508	placeholder_makinghistory_letter2	quests/quest_makinghistory	configs/makinghistory.obj	high	stem makinghistory
-obj	16509	placeholder_makinghistory_scroll1	quests/quest_makinghistory	configs/makinghistory.obj	high	stem makinghistory
-loc	7677	poisonivy_bush_2_diseased	skill_farming	configs/farming.loc	high	farming patch scenery
+obj	28292	placeholder_magus_icon	bosses/boss_dt2	dt2.obj	medium	Magus DT2 items
+obj	28315	placeholder_magus_ring	bosses/boss_dt2	dt2.obj	medium	Magus DT2 items
+obj	28282	placeholder_magus_vestige	bosses/boss_dt2	dt2.obj	medium	Magus DT2 items
+obj	21489	placeholder_mahogany_seed	skill_farming	farming.obj	medium	farming seed or plant pot
+obj	16510	placeholder_makinghistory_chest	quests/quest_makinghistory	makinghistory.obj	high	stem makinghistory
+obj	16506	placeholder_makinghistory_journal	quests/quest_makinghistory	makinghistory.obj	high	stem makinghistory
+obj	16505	placeholder_makinghistory_key	quests/quest_makinghistory	makinghistory.obj	high	stem makinghistory
+obj	16507	placeholder_makinghistory_letter1	quests/quest_makinghistory	makinghistory.obj	high	stem makinghistory
+obj	16508	placeholder_makinghistory_letter2	quests/quest_makinghistory	makinghistory.obj	high	stem makinghistory
+obj	16509	placeholder_makinghistory_scroll1	quests/quest_makinghistory	makinghistory.obj	high	stem makinghistory
+loc	7677	poisonivy_bush_2_diseased	skill_farming	farming.loc	high	farming patch scenery
 obj	18268	placeholder_malediction_shard1	stay	-	medium	no evidence names a home
 obj	18269	placeholder_malediction_shard2	stay	-	medium	no evidence names a home
 obj	18270	placeholder_malediction_shard3	stay	-	medium	no evidence names a home
 obj	30857	placeholder_malformed_infernal_blend	stay	-	medium	no evidence names a home
-obj	25774	placeholder_malicious_ashes	skill_prayer	configs/prayer.obj	medium	prayer ashes
+obj	25774	placeholder_malicious_ashes	skill_prayer	prayer.obj	medium	prayer ashes
 obj	15471	placeholder_mantaray	stay	-	medium	no evidence names a home
-obj	13818	placeholder_maple_roots	skill_farming	configs/farming.obj	medium	farming seed or plant pot
-obj	13761	placeholder_maple_seed	skill_farming	configs/farming.obj	medium	farming seed or plant pot
+obj	13818	placeholder_maple_roots	skill_farming	farming.obj	medium	farming seed or plant pot
+obj	13761	placeholder_maple_seed	skill_farming	farming.obj	medium	farming seed or plant pot
 obj	16819	placeholder_mappart1	stay	-	medium	no evidence names a home
 obj	16820	placeholder_mappart2	stay	-	medium	no evidence names a home
 obj	16821	placeholder_mappart3	stay	-	medium	no evidence names a home
 obj	14943	placeholder_marble_block	stay	-	medium	no evidence names a home
-obj	15216	placeholder_marentill	skill_herblore	configs/herblore.obj	medium	herb
-obj	13870	placeholder_marigold	skill_farming	configs/farming.obj	medium	farming seed or plant pot
-obj	13783	placeholder_marigold_seed	skill_farming	configs/farming.obj	medium	farming seed or plant pot
-obj	17426	placeholder_mark_of_hazeel	quests/quest_hazeelcult	configs/hazeelcult.obj	high	hazeel cult item
+obj	15216	placeholder_marentill	skill_herblore	herblore.obj	medium	herb
+obj	13870	placeholder_marigold	skill_farming	farming.obj	medium	farming seed or plant pot
+obj	13783	placeholder_marigold_seed	skill_farming	farming.obj	medium	farming seed or plant pot
+obj	17426	placeholder_mark_of_hazeel	quests/quest_hazeelcult	hazeelcult.obj	high	hazeel cult item
 obj	32354	placeholder_marlin	stay	-	medium	no evidence names a home
 obj	32363	placeholder_marlin_scales	stay	-	medium	no evidence names a home
-obj	13766	placeholder_marrentill_seed	skill_farming	configs/farming.obj	medium	farming seed or plant pot
+obj	13766	placeholder_marrentill_seed	skill_farming	farming.obj	medium	farming seed or plant pot
 obj	19288	placeholder_marrentillvial	stay	-	medium	no evidence names a home
 obj	25974	placeholder_masori_amulet	stay	-	medium	no evidence names a home
 obj	27231	placeholder_masori_body	stay	-	medium	no evidence names a home
@@ -229,7 +229,7 @@ obj	26218	placeholder_masori_helmet	stay	-	medium	no evidence names a home
 obj	27228	placeholder_masori_mask	stay	-	medium	no evidence names a home
 obj	27237	placeholder_masori_mask_fortified	stay	-	medium	no evidence names a home
 obj	19940	placeholder_master_device	stay	-	medium	no evidence names a home
-obj	17585	placeholder_master_thief_armband	skill_thieving	configs/thieving.obj	medium	thieving reward
+obj	17585	placeholder_master_thief_armband	skill_thieving	thieving.obj	medium	thieving reward
 obj	19148	placeholder_mature_asgarnian_ale	stay	-	medium	no evidence names a home
 obj	19164	placeholder_mature_axemans_folly	stay	-	medium	no evidence names a home
 obj	19166	placeholder_mature_chefs_delight	stay	-	medium	no evidence names a home
@@ -240,18 +240,18 @@ obj	19152	placeholder_mature_greenmans_ale	stay	-	medium	no evidence names a hom
 obj	19161	placeholder_mature_moonlight_mead	stay	-	medium	no evidence names a home
 obj	19168	placeholder_mature_slayers_respite	stay	-	medium	no evidence names a home
 obj	19150	placeholder_mature_wizards_mind_bomb	stay	-	medium	no evidence names a home
-obj	17853	placeholder_mcannonball	quests/quest_mcannon	configs/mcannon.obj	high	stem mcannon quest
-obj	17856	placeholder_mcannonbook	quests/quest_mcannon	configs/mcannon.obj	high	stem mcannon quest
-obj	17861	placeholder_mcannonrailing1_obj	quests/quest_mcannon	configs/mcannon.obj	high	stem mcannon quest
-obj	17851	placeholder_mcannonremains	quests/quest_mcannon	configs/mcannon.obj	high	stem mcannon quest
-obj	17852	placeholder_mcannontoolkit	quests/quest_mcannon	configs/mcannon.obj	high	stem mcannon quest
-obj	17739	placeholder_mdaughter_bear_helmet	quests/quest_mountaindaughter	configs/mountaindaughter.obj	high	stem mdaughter quest
-obj	17737	placeholder_mdaughter_daughter_corpse	quests/quest_mountaindaughter	configs/mountaindaughter.obj	high	stem mdaughter quest
-obj	17736	placeholder_mdaughter_half_rock	quests/quest_mountaindaughter	configs/mountaindaughter.obj	high	stem mdaughter quest
-obj	17738	placeholder_mdaughter_necklace	quests/quest_mountaindaughter	configs/mountaindaughter.obj	high	stem mdaughter quest
-obj	17733	placeholder_mdaughter_safety_guarantee	quests/quest_mountaindaughter	configs/mountaindaughter.obj	high	stem mdaughter quest
-obj	17734	placeholder_mdaughter_white_pearl_fruit	quests/quest_mountaindaughter	configs/mountaindaughter.obj	high	stem mdaughter quest
-obj	17735	placeholder_mdaughter_white_pearl_seed	quests/quest_mountaindaughter	configs/mountaindaughter.obj	high	stem mdaughter quest
+obj	17853	placeholder_mcannonball	quests/quest_mcannon	mcannon.obj	high	stem mcannon quest
+obj	17856	placeholder_mcannonbook	quests/quest_mcannon	mcannon.obj	high	stem mcannon quest
+obj	17861	placeholder_mcannonrailing1_obj	quests/quest_mcannon	mcannon.obj	high	stem mcannon quest
+obj	17851	placeholder_mcannonremains	quests/quest_mcannon	mcannon.obj	high	stem mcannon quest
+obj	17852	placeholder_mcannontoolkit	quests/quest_mcannon	mcannon.obj	high	stem mcannon quest
+obj	17739	placeholder_mdaughter_bear_helmet	quests/quest_mountaindaughter	mountaindaughter.obj	high	stem mdaughter quest
+obj	17737	placeholder_mdaughter_daughter_corpse	quests/quest_mountaindaughter	mountaindaughter.obj	high	stem mdaughter quest
+obj	17736	placeholder_mdaughter_half_rock	quests/quest_mountaindaughter	mountaindaughter.obj	high	stem mdaughter quest
+obj	17738	placeholder_mdaughter_necklace	quests/quest_mountaindaughter	mountaindaughter.obj	high	stem mdaughter quest
+obj	17733	placeholder_mdaughter_safety_guarantee	quests/quest_mountaindaughter	mountaindaughter.obj	high	stem mdaughter quest
+obj	17734	placeholder_mdaughter_white_pearl_fruit	quests/quest_mountaindaughter	mountaindaughter.obj	high	stem mdaughter quest
+obj	17735	placeholder_mdaughter_white_pearl_seed	quests/quest_mountaindaughter	mountaindaughter.obj	high	stem mdaughter quest
 obj	18927	placeholder_meat_pie	stay	-	medium	no evidence names a home
 obj	19136	placeholder_meat_pizza	stay	-	medium	no evidence names a home
 obj	32387	placeholder_medallion_of_the_deep	stay	-	medium	no evidence names a home

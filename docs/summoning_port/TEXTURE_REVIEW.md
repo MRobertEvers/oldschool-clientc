@@ -1,6 +1,6 @@
 # Summoning texture review
 
-> **2026-12 note:** the content-lane machinery this document is written against (a per-lane directory with a descriptor, default-definition seams, overlay caches, `stage_summoning_overlay.py`, the `torirsserver-*-summoning` targets) is gone. Summoning is part of the `torirs_extras` world (`configs/torirs_extras/summoning/`, `<kind>/torirs_extras/`, `server/scripts/torirs_extras/summoning/`); read "the ported lane" below as that world. The text is kept as the design history of the port.
+> **2026-12 note:** the content-lane machinery this document is written against (a per-lane directory with a descriptor, default-definition seams, overlay caches, `stage_summoning_overlay.py`, the `torirsserver-*-summoning` targets) is gone. Summoning is part of the `torirs_extras` world (`configs/torirs_extras/summoning/`, `<kind>/torirs_extras/`, `scripts/skill_summoning/torirs_extras/`); read "the ported lane" below as that world. The text is kept as the design history of the port.
 
 Rev-530 textures are procedural material graphs; osrs239 textures are sprite-backed records.
 There is no lossless id conversion.  This file is the approval record for the deliberately

@@ -1,7 +1,7 @@
 # dbtables — the client database, and the two populations in it
 
 > **Layout note (2026-12-15).** Parts of this page predate the current content layout: every
-> record is now authored whole in one home under `server/scripts/<rev>/<area or feature>/configs/`,
+> record is now authored whole in one home under `scripts/<area or feature>/<rev>/`,
 > named by `pack/<world>/<type>.packsources` (docs/PACK_REVCONFIG.md, "The content layout as it is").
 > Where it names a `configs/<rev>/all.<type>` export, a `*.generated.<type>` layer or a tracked
 > `_unpack`, read the record in its home; a server-only param is a `server_param=` line.
@@ -329,7 +329,7 @@ Both defects that follow from the flat read are now fixed in
 
 ## 5. How server content uses one — `combat_style_table` end to end
 
-The schema, `server/scripts/osrs243/skill_combat/configs/combat.dbtable`:
+The schema, `scripts/skill_combat/osrs243/combat.dbtable`:
 
 ```
 [combat_style_table]

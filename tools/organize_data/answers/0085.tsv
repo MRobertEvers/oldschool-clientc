@@ -1,7 +1,7 @@
 type	id	name	home_folder	home_file	confidence	reason
-obj	27054	group_ironman_platebody05_unranked	player	configs/group_ironman.obj	medium	group ironman armour; same family as 0084
-obj	26166	group_ironman_platelegs	player	configs/group_ironman.obj	medium	group ironman armour; same family as 0084
-obj	27044	group_ironman_platelegs_unranked	player	configs/group_ironman.obj	medium	group ironman armour; same family as 0084
+obj	27054	group_ironman_platebody05_unranked	player	group_ironman.obj	medium	group ironman armour; same family as 0084
+obj	26166	group_ironman_platelegs	player	group_ironman.obj	medium	group ironman armour; same family as 0084
+obj	27044	group_ironman_platelegs_unranked	player	group_ironman.obj	medium	group ironman armour; same family as 0084
 obj	7582	growncatobject_hell	stay	-	high	no evidence
 obj	31235	gryphon_feather	stay	-	high	no evidence
 obj	31237	gryphon_feather_2	stay	-	high	no evidence
@@ -11,247 +11,247 @@ obj	31240	gryphon_feather_5	stay	-	high	no evidence
 obj	31285	gryphonbosspet	stay	-	high	no evidence
 obj	31287	gryphonbosspet_adult	stay	-	high	no evidence
 obj	6677	guam_fishfood_box	stay	-	high	no evidence
-obj	5291	guam_seed	skill_farming	configs/farming.obj	medium	farming seed/crop dbrows; script skill_farming
+obj	5291	guam_seed	skill_farming	farming.obj	medium	farming seed/crop dbrows; script skill_farming
 obj	34650	guardianpet	stay	-	high	no evidence
-obj	26820	guardians_eye	minigames/minigame_gotr	configs/gotr.obj	medium	gotr shop dbrow
-obj	10507	gub_reindeer_hat	seasonal	configs/seasonal.obj	medium	Christmas 2006 gublinch event
-obj	10508	gub_wintumber_tree	seasonal	configs/seasonal.obj	medium	Christmas 2006 gublinch event
-obj	10509	gub_xmas_2006_snowball	seasonal	configs/seasonal.obj	medium	Christmas 2006 gublinch event
-obj	10506	gublinch_shards	seasonal	configs/seasonal.obj	medium	Christmas 2006 gublinch event
-obj	10501	gublinch_snowball	seasonal	configs/seasonal.obj	medium	Christmas 2006 gublinch event
-obj	10502	gublinch_snowball_countview_2	seasonal	configs/seasonal.obj	medium	Christmas 2006 gublinch event
-obj	10503	gublinch_snowball_countview_3	seasonal	configs/seasonal.obj	medium	Christmas 2006 gublinch event
-obj	10504	gublinch_snowball_countview_4	seasonal	configs/seasonal.obj	medium	Christmas 2006 gublinch event
-obj	10505	gublinch_snowball_countview_5	seasonal	configs/seasonal.obj	medium	Christmas 2006 gublinch event
+obj	26820	guardians_eye	minigames/minigame_gotr	gotr.obj	medium	gotr shop dbrow
+obj	10507	gub_reindeer_hat	seasonal	seasonal.obj	medium	Christmas 2006 gublinch event
+obj	10508	gub_wintumber_tree	seasonal	seasonal.obj	medium	Christmas 2006 gublinch event
+obj	10509	gub_xmas_2006_snowball	seasonal	seasonal.obj	medium	Christmas 2006 gublinch event
+obj	10506	gublinch_shards	seasonal	seasonal.obj	medium	Christmas 2006 gublinch event
+obj	10501	gublinch_snowball	seasonal	seasonal.obj	medium	Christmas 2006 gublinch event
+obj	10502	gublinch_snowball_countview_2	seasonal	seasonal.obj	medium	Christmas 2006 gublinch event
+obj	10503	gublinch_snowball_countview_3	seasonal	seasonal.obj	medium	Christmas 2006 gublinch event
+obj	10504	gublinch_snowball_countview_4	seasonal	seasonal.obj	medium	Christmas 2006 gublinch event
+obj	10505	gublinch_snowball_countview_5	seasonal	seasonal.obj	medium	Christmas 2006 gublinch event
 obj	5079	guide_icon_dummy	stay	-	high	no evidence
 obj	25654	guppy	stay	-	high	no evidence
-obj	31746	gurtobs_fabric_roll	sailing	configs/sailing.obj	medium	sailing flags/facilities; script sailing
-obj	31762	gwenith_glide_cosmetic_chest	sailing	configs/sailing.obj	medium	sailing flags/facilities; script sailing
-obj	31766	gwenith_glide_cosmetic_feet	sailing	configs/sailing.obj	medium	sailing flags/facilities; script sailing
-obj	31760	gwenith_glide_cosmetic_head	sailing	configs/sailing.obj	medium	sailing flags/facilities; script sailing
-obj	31764	gwenith_glide_cosmetic_legs	sailing	configs/sailing.obj	medium	sailing flags/facilities; script sailing
-obj	31758	gwynas_fabric_roll	sailing	configs/sailing.obj	medium	sailing flags/facilities; script sailing
+obj	31746	gurtobs_fabric_roll	sailing	sailing.obj	medium	sailing flags/facilities; script sailing
+obj	31762	gwenith_glide_cosmetic_chest	sailing	sailing.obj	medium	sailing flags/facilities; script sailing
+obj	31766	gwenith_glide_cosmetic_feet	sailing	sailing.obj	medium	sailing flags/facilities; script sailing
+obj	31760	gwenith_glide_cosmetic_head	sailing	sailing.obj	medium	sailing flags/facilities; script sailing
+obj	31764	gwenith_glide_cosmetic_legs	sailing	sailing.obj	medium	sailing flags/facilities; script sailing
+obj	31758	gwynas_fabric_roll	sailing	sailing.obj	medium	sailing flags/facilities; script sailing
 obj	32320	haddock	stay	-	high	no evidence
-obj	32357	haddock_eye	skill_herblore	configs/herblore.obj	medium	script skill_herblore; super fishing
+obj	32357	haddock_eye	skill_herblore	herblore.obj	medium	script skill_herblore; super fishing
 obj	31587	haemostatic_poultice	stay	-	high	no evidence
-obj	1413	halberd	general	configs/halberd.obj	low	common weapon used by many features
-obj	7200	half_admiral_pie	skill_cooking	configs/pies.obj	medium	half pie; cooking product
-obj	19659	half_botanical_pie	skill_cooking	configs/pies.obj	medium	half pie; cooking product
-obj	22792	half_dragonfruit_pie	skill_cooking	configs/pies.obj	medium	half pie; cooking product
-obj	7190	half_fish_pie	skill_cooking	configs/pies.obj	medium	half pie; cooking product
-obj	7180	half_garden_pie	skill_cooking	configs/pies.obj	medium	half pie; cooking product
+obj	1413	halberd	general	halberd.obj	low	common weapon used by many features
+obj	7200	half_admiral_pie	skill_cooking	pies.obj	medium	half pie; cooking product
+obj	19659	half_botanical_pie	skill_cooking	pies.obj	medium	half pie; cooking product
+obj	22792	half_dragonfruit_pie	skill_cooking	pies.obj	medium	half pie; cooking product
+obj	7190	half_fish_pie	skill_cooking	pies.obj	medium	half pie; cooking product
+obj	7180	half_garden_pie	skill_cooking	pies.obj	medium	half pie; cooking product
 obj	20053	half_moon_spectacles	stay	-	high	no evidence
-obj	21687	half_mushroom_pie	skill_cooking	configs/pies.obj	medium	half pie; cooking product
-obj	7220	half_summer_pie	skill_cooking	configs/pies.obj	medium	half pie; cooking product
-obj	7210	half_wild_pie	skill_cooking	configs/pies.obj	medium	half pie; cooking product
+obj	21687	half_mushroom_pie	skill_cooking	pies.obj	medium	half pie; cooking product
+obj	7220	half_summer_pie	skill_cooking	pies.obj	medium	half pie; cooking product
+obj	7210	half_wild_pie	skill_cooking	pies.obj	medium	half pie; cooking product
 obj	32336	halibut	stay	-	high	no evidence
-obj	24763	hallowed_floor1_page	minigames/minigame_sepulchre	configs/sepulchre.obj	high	stem hallowed; declared sepulchre
-obj	24765	hallowed_floor2_page	minigames/minigame_sepulchre	configs/sepulchre.obj	high	stem hallowed; declared sepulchre
-obj	24767	hallowed_floor3_page	minigames/minigame_sepulchre	configs/sepulchre.obj	high	stem hallowed; declared sepulchre
-obj	24769	hallowed_floor4_page	minigames/minigame_sepulchre	configs/sepulchre.obj	high	stem hallowed; declared sepulchre
-obj	24771	hallowed_floor5_page	minigames/minigame_sepulchre	configs/sepulchre.obj	high	stem hallowed; declared sepulchre
-obj	24723	hallowed_focus	minigames/minigame_sepulchre	configs/sepulchre.obj	high	stem hallowed; declared sepulchre
-obj	24721	hallowed_grapple	minigames/minigame_sepulchre	configs/sepulchre.obj	high	stem hallowed; declared sepulchre
-obj	24711	hallowed_mark	minigames/minigame_sepulchre	configs/sepulchre.obj	high	stem hallowed; declared sepulchre
-obj	24713	hallowed_mark_2	minigames/minigame_sepulchre	configs/sepulchre.obj	high	stem hallowed; declared sepulchre
-obj	24714	hallowed_mark_3	minigames/minigame_sepulchre	configs/sepulchre.obj	high	stem hallowed; declared sepulchre
-obj	24715	hallowed_mark_4	minigames/minigame_sepulchre	configs/sepulchre.obj	high	stem hallowed; declared sepulchre
-obj	24716	hallowed_mark_5	minigames/minigame_sepulchre	configs/sepulchre.obj	high	stem hallowed; declared sepulchre
-obj	24717	hallowed_mark_25	minigames/minigame_sepulchre	configs/sepulchre.obj	high	stem hallowed; declared sepulchre
-obj	24718	hallowed_mark_dummy	minigames/minigame_sepulchre	configs/sepulchre.obj	high	stem hallowed; declared sepulchre
-obj	24731	hallowed_ring	minigames/minigame_sepulchre	configs/sepulchre.obj	high	stem hallowed; declared sepulchre
-obj	24946	hallowed_sack	minigames/minigame_sepulchre	configs/sepulchre.obj	high	stem hallowed; declared sepulchre
-varp	5081	varp_sailing_boat_3_data	sailing	configs/sailing.varp	high	sailing boat varbits
-obj	24725	hallowed_symbol	minigames/minigame_sepulchre	configs/sepulchre.obj	high	stem hallowed; declared sepulchre
-obj	24709	hallowed_teleport	minigames/minigame_sepulchre	configs/sepulchre.obj	high	stem hallowed; declared sepulchre
-npc	10802	tob_nylocas_big_fighting_magic_hard	minigames/minigame_tob	configs/tob.npc	high	stem tob; script minigame_tob
-obj	24719	hallowed_token	minigames/minigame_sepulchre	configs/sepulchre.obj	high	stem hallowed; declared sepulchre
-obj	24761	hallowed_tome	minigames/minigame_sepulchre	configs/sepulchre.obj	high	stem hallowed; declared sepulchre
-obj	9801	skillcape_cooking	skill_cooking	configs/cooking.obj	medium	cooking cape
-obj	11847	halloweenmask_black	seasonal	configs/seasonal.obj	medium	Halloween mask
+obj	24763	hallowed_floor1_page	minigames/minigame_sepulchre	sepulchre.obj	high	stem hallowed; declared sepulchre
+obj	24765	hallowed_floor2_page	minigames/minigame_sepulchre	sepulchre.obj	high	stem hallowed; declared sepulchre
+obj	24767	hallowed_floor3_page	minigames/minigame_sepulchre	sepulchre.obj	high	stem hallowed; declared sepulchre
+obj	24769	hallowed_floor4_page	minigames/minigame_sepulchre	sepulchre.obj	high	stem hallowed; declared sepulchre
+obj	24771	hallowed_floor5_page	minigames/minigame_sepulchre	sepulchre.obj	high	stem hallowed; declared sepulchre
+obj	24723	hallowed_focus	minigames/minigame_sepulchre	sepulchre.obj	high	stem hallowed; declared sepulchre
+obj	24721	hallowed_grapple	minigames/minigame_sepulchre	sepulchre.obj	high	stem hallowed; declared sepulchre
+obj	24711	hallowed_mark	minigames/minigame_sepulchre	sepulchre.obj	high	stem hallowed; declared sepulchre
+obj	24713	hallowed_mark_2	minigames/minigame_sepulchre	sepulchre.obj	high	stem hallowed; declared sepulchre
+obj	24714	hallowed_mark_3	minigames/minigame_sepulchre	sepulchre.obj	high	stem hallowed; declared sepulchre
+obj	24715	hallowed_mark_4	minigames/minigame_sepulchre	sepulchre.obj	high	stem hallowed; declared sepulchre
+obj	24716	hallowed_mark_5	minigames/minigame_sepulchre	sepulchre.obj	high	stem hallowed; declared sepulchre
+obj	24717	hallowed_mark_25	minigames/minigame_sepulchre	sepulchre.obj	high	stem hallowed; declared sepulchre
+obj	24718	hallowed_mark_dummy	minigames/minigame_sepulchre	sepulchre.obj	high	stem hallowed; declared sepulchre
+obj	24731	hallowed_ring	minigames/minigame_sepulchre	sepulchre.obj	high	stem hallowed; declared sepulchre
+obj	24946	hallowed_sack	minigames/minigame_sepulchre	sepulchre.obj	high	stem hallowed; declared sepulchre
+varp	5081	varp_sailing_boat_3_data	sailing	sailing.varp	high	sailing boat varbits
+obj	24725	hallowed_symbol	minigames/minigame_sepulchre	sepulchre.obj	high	stem hallowed; declared sepulchre
+obj	24709	hallowed_teleport	minigames/minigame_sepulchre	sepulchre.obj	high	stem hallowed; declared sepulchre
+npc	10802	tob_nylocas_big_fighting_magic_hard	minigames/minigame_tob	tob.npc	high	stem tob; script minigame_tob
+obj	24719	hallowed_token	minigames/minigame_sepulchre	sepulchre.obj	high	stem hallowed; declared sepulchre
+obj	24761	hallowed_tome	minigames/minigame_sepulchre	sepulchre.obj	high	stem hallowed; declared sepulchre
+obj	9801	skillcape_cooking	skill_cooking	cooking.obj	medium	cooking cape
+obj	11847	halloweenmask_black	seasonal	seasonal.obj	medium	Halloween mask
 obj	34027	hallowfell	stay	-	high	no evidence
-obj	29195	hunter_mix_moonmoth_2dose	skill_herblore	configs/potions.obj	medium	hunter mix potion
-obj	4306	ham_badge	general	configs/ham.obj	medium	ham outfit used by many quests
-obj	4310	ham_boots	general	configs/ham.obj	medium	ham outfit used by many quests
-npc	4135	troll_thrower1	areas/area_burthorpe	configs/troll_thrower.npc	high	family troll_thrower in area_burthorpe
-obj	4304	ham_cloak	general	configs/ham.obj	medium	ham outfit used by many quests
-obj	4308	ham_gloves	general	configs/ham.obj	medium	ham outfit used by many quests
-obj	13586	zeah_graceful_legs_arceuus_worn	skill_agility	configs/graceful.obj	medium	graceful legs variant
-obj	4302	ham_hood	general	configs/ham.obj	medium	ham outfit used by many quests
-obj	4300	ham_robe	general	configs/ham.obj	medium	ham outfit used by many quests
-obj	4298	ham_shirt	general	configs/ham.obj	medium	ham outfit used by many quests
+obj	29195	hunter_mix_moonmoth_2dose	skill_herblore	potions.obj	medium	hunter mix potion
+obj	4306	ham_badge	general	ham.obj	medium	ham outfit used by many quests
+obj	4310	ham_boots	general	ham.obj	medium	ham outfit used by many quests
+npc	4135	troll_thrower1	areas/area_burthorpe	troll_thrower.npc	high	family troll_thrower in area_burthorpe
+obj	4304	ham_cloak	general	ham.obj	medium	ham outfit used by many quests
+obj	4308	ham_gloves	general	ham.obj	medium	ham outfit used by many quests
+obj	13586	zeah_graceful_legs_arceuus_worn	skill_agility	graceful.obj	medium	graceful legs variant
+obj	4302	ham_hood	general	ham.obj	medium	ham outfit used by many quests
+obj	4300	ham_robe	general	ham.obj	medium	ham outfit used by many quests
+obj	4298	ham_shirt	general	ham.obj	medium	ham outfit used by many quests
 obj	20798	hamlet_journal	stay	-	high	no evidence
-obj	5176	hammerstone_hop_seed_2	skill_farming	configs/farming.obj	medium	farming seed/crop dbrows; script skill_farming
-obj	5177	hammerstone_hop_seed_3	skill_farming	configs/farming.obj	medium	farming seed/crop dbrows; script skill_farming
-obj	5178	hammerstone_hop_seed_4	skill_farming	configs/farming.obj	medium	farming seed/crop dbrows; script skill_farming
-obj	5179	hammerstone_hop_seed_5	skill_farming	configs/farming.obj	medium	farming seed/crop dbrows; script skill_farming
-obj	5307	hammerstone_hop_seed	skill_farming	configs/farming.obj	medium	farming seed/crop dbrows; script skill_farming
-obj	5994	hammerstone_hops	skill_farming	configs/farming.obj	medium	farming seed/crop dbrows; script skill_farming
-obj	6946	handsand_beerhand	quests/quest_handinthesand	configs/handsand.obj	high	stem handsand; script quest_handinthesand
-obj	6953	handsand_bottle_water	quests/quest_handinthesand	configs/handsand.obj	high	stem handsand; script quest_handinthesand
-obj	6951	handsand_orb_recording	quests/quest_handinthesand	configs/handsand.obj	high	stem handsand; script quest_handinthesand
-obj	6950	handsand_orb_storage	quests/quest_handinthesand	configs/handsand.obj	high	stem handsand; script quest_handinthesand
-obj	6959	handsand_pink_cape	quests/quest_handinthesand	configs/handsand.obj	high	stem handsand; script quest_handinthesand
-obj	6955	handsand_pink_dye	quests/quest_handinthesand	configs/handsand.obj	high	stem handsand; script quest_handinthesand
-obj	6954	handsand_redberry_juice	quests/quest_handinthesand	configs/handsand.obj	high	stem handsand; script quest_handinthesand
-obj	6956	handsand_rose_lens	quests/quest_handinthesand	configs/handsand.obj	high	stem handsand; script quest_handinthesand
-obj	6947	handsand_rota_bert	quests/quest_handinthesand	configs/handsand.obj	high	stem handsand; script quest_handinthesand
-obj	6948	handsand_rota_sandy	quests/quest_handinthesand	configs/handsand.obj	high	stem handsand; script quest_handinthesand
-obj	6958	handsand_sand	quests/quest_handinthesand	configs/handsand.obj	high	stem handsand; script quest_handinthesand
-obj	6945	handsand_sandyhand	quests/quest_handinthesand	configs/handsand.obj	high	stem handsand; script quest_handinthesand
-obj	6949	handsand_scroll_magic	quests/quest_handinthesand	configs/handsand.obj	high	stem handsand; script quest_handinthesand
-obj	6952	handsand_truthserum	quests/quest_handinthesand	configs/handsand.obj	high	stem handsand; script quest_handinthesand
-obj	6957	handsand_wizhead	quests/quest_handinthesand	configs/handsand.obj	high	stem handsand; script quest_handinthesand
-obj	26182	hardcore_group_ironman_gloves	player	configs/group_ironman.obj	medium	group ironman armour; same family as 0084
-obj	26170	hardcore_group_ironman_helm	player	configs/group_ironman.obj	medium	group ironman armour; same family as 0084
-obj	26172	hardcore_group_ironman_platebody02	player	configs/group_ironman.obj	medium	group ironman armour; same family as 0084
-obj	26174	hardcore_group_ironman_platebody03	player	configs/group_ironman.obj	medium	group ironman armour; same family as 0084
-obj	26176	hardcore_group_ironman_platebody04	player	configs/group_ironman.obj	medium	group ironman armour; same family as 0084
-obj	26178	hardcore_group_ironman_platebody05	player	configs/group_ironman.obj	medium	group ironman armour; same family as 0084
-obj	26180	hardcore_group_ironman_platelegs	player	configs/group_ironman.obj	medium	group ironman armour; same family as 0084
-obj	20792	hardcore_ironman_helm	player	configs/ironman.obj	medium	ironman armour; account mode
-obj	20794	hardcore_ironman_platebody	player	configs/ironman.obj	medium	ironman armour; account mode
-obj	20796	hardcore_ironman_platelegs	player	configs/ironman.obj	medium	ironman armour; account mode
+obj	5176	hammerstone_hop_seed_2	skill_farming	farming.obj	medium	farming seed/crop dbrows; script skill_farming
+obj	5177	hammerstone_hop_seed_3	skill_farming	farming.obj	medium	farming seed/crop dbrows; script skill_farming
+obj	5178	hammerstone_hop_seed_4	skill_farming	farming.obj	medium	farming seed/crop dbrows; script skill_farming
+obj	5179	hammerstone_hop_seed_5	skill_farming	farming.obj	medium	farming seed/crop dbrows; script skill_farming
+obj	5307	hammerstone_hop_seed	skill_farming	farming.obj	medium	farming seed/crop dbrows; script skill_farming
+obj	5994	hammerstone_hops	skill_farming	farming.obj	medium	farming seed/crop dbrows; script skill_farming
+obj	6946	handsand_beerhand	quests/quest_handinthesand	handsand.obj	high	stem handsand; script quest_handinthesand
+obj	6953	handsand_bottle_water	quests/quest_handinthesand	handsand.obj	high	stem handsand; script quest_handinthesand
+obj	6951	handsand_orb_recording	quests/quest_handinthesand	handsand.obj	high	stem handsand; script quest_handinthesand
+obj	6950	handsand_orb_storage	quests/quest_handinthesand	handsand.obj	high	stem handsand; script quest_handinthesand
+obj	6959	handsand_pink_cape	quests/quest_handinthesand	handsand.obj	high	stem handsand; script quest_handinthesand
+obj	6955	handsand_pink_dye	quests/quest_handinthesand	handsand.obj	high	stem handsand; script quest_handinthesand
+obj	6954	handsand_redberry_juice	quests/quest_handinthesand	handsand.obj	high	stem handsand; script quest_handinthesand
+obj	6956	handsand_rose_lens	quests/quest_handinthesand	handsand.obj	high	stem handsand; script quest_handinthesand
+obj	6947	handsand_rota_bert	quests/quest_handinthesand	handsand.obj	high	stem handsand; script quest_handinthesand
+obj	6948	handsand_rota_sandy	quests/quest_handinthesand	handsand.obj	high	stem handsand; script quest_handinthesand
+obj	6958	handsand_sand	quests/quest_handinthesand	handsand.obj	high	stem handsand; script quest_handinthesand
+obj	6945	handsand_sandyhand	quests/quest_handinthesand	handsand.obj	high	stem handsand; script quest_handinthesand
+obj	6949	handsand_scroll_magic	quests/quest_handinthesand	handsand.obj	high	stem handsand; script quest_handinthesand
+obj	6952	handsand_truthserum	quests/quest_handinthesand	handsand.obj	high	stem handsand; script quest_handinthesand
+obj	6957	handsand_wizhead	quests/quest_handinthesand	handsand.obj	high	stem handsand; script quest_handinthesand
+obj	26182	hardcore_group_ironman_gloves	player	group_ironman.obj	medium	group ironman armour; same family as 0084
+obj	26170	hardcore_group_ironman_helm	player	group_ironman.obj	medium	group ironman armour; same family as 0084
+obj	26172	hardcore_group_ironman_platebody02	player	group_ironman.obj	medium	group ironman armour; same family as 0084
+obj	26174	hardcore_group_ironman_platebody03	player	group_ironman.obj	medium	group ironman armour; same family as 0084
+obj	26176	hardcore_group_ironman_platebody04	player	group_ironman.obj	medium	group ironman armour; same family as 0084
+obj	26178	hardcore_group_ironman_platebody05	player	group_ironman.obj	medium	group ironman armour; same family as 0084
+obj	26180	hardcore_group_ironman_platelegs	player	group_ironman.obj	medium	group ironman armour; same family as 0084
+obj	20792	hardcore_ironman_helm	player	ironman.obj	medium	ironman armour; account mode
+obj	20794	hardcore_ironman_platebody	player	ironman.obj	medium	ironman armour; account mode
+obj	20796	hardcore_ironman_platelegs	player	ironman.obj	medium	ironman armour; account mode
 obj	24511	harmonised_orb	stay	-	high	no evidence
-obj	5294	harralander_seed	skill_farming	configs/farming.obj	medium	farming seed/crop dbrows; script skill_farming
-obj	26850	hat_of_the_eye	minigames/minigame_gotr	configs/gotr.obj	medium	gotr shop dbrow
-obj	26870	hat_of_the_eye_blue	minigames/minigame_gotr	configs/gotr.obj	medium	gotr shop dbrow
-obj	26864	hat_of_the_eye_green	minigames/minigame_gotr	configs/gotr.obj	medium	gotr shop dbrow
-obj	26858	hat_of_the_eye_red	minigames/minigame_gotr	configs/gotr.obj	medium	gotr shop dbrow
-obj	4078	hauntedmine_lift_key	quests/quest_hauntedmine	configs/quest_hauntedmine.obj	high	stem hauntedmine; script
-obj	4077	hauntedmine_reward_key	quests/quest_hauntedmine	configs/quest_hauntedmine.obj	high	stem hauntedmine; script
+obj	5294	harralander_seed	skill_farming	farming.obj	medium	farming seed/crop dbrows; script skill_farming
+obj	26850	hat_of_the_eye	minigames/minigame_gotr	gotr.obj	medium	gotr shop dbrow
+obj	26870	hat_of_the_eye_blue	minigames/minigame_gotr	gotr.obj	medium	gotr shop dbrow
+obj	26864	hat_of_the_eye_green	minigames/minigame_gotr	gotr.obj	medium	gotr shop dbrow
+obj	26858	hat_of_the_eye_red	minigames/minigame_gotr	gotr.obj	medium	gotr shop dbrow
+obj	4078	hauntedmine_lift_key	quests/quest_hauntedmine	quest_hauntedmine.obj	high	stem hauntedmine; script
+obj	4077	hauntedmine_reward_key	quests/quest_hauntedmine	quest_hauntedmine.obj	high	stem hauntedmine; script
 obj	12301	headband_blue	stay	-	high	no evidence
 obj	12303	headband_gold	stay	-	high	no evidence
 obj	12307	headband_green	stay	-	high	no evidence
 obj	12305	headband_pink	stay	-	high	no evidence
 obj	12299	headband_white	stay	-	high	no evidence
-obj	6444	headless_arrow_2	skill_fletching	configs/fletching.obj	medium	fletching intermediate
-obj	6445	headless_arrow_3	skill_fletching	configs/fletching.obj	medium	fletching intermediate
-obj	6446	headless_arrow_4	skill_fletching	configs/fletching.obj	medium	fletching intermediate
-obj	6447	headless_arrow_5	skill_fletching	configs/fletching.obj	medium	fletching intermediate
-obj	31010	headless_atlatl_dart	skill_fletching	configs/fletching.obj	medium	fletching intermediate
-obj	31012	headless_atlatl_dart_2	skill_fletching	configs/fletching.obj	medium	fletching intermediate
-obj	31013	headless_atlatl_dart_3	skill_fletching	configs/fletching.obj	medium	fletching intermediate
-obj	31014	headless_atlatl_dart_4	skill_fletching	configs/fletching.obj	medium	fletching intermediate
-obj	31015	headless_atlatl_dart_5	skill_fletching	configs/fletching.obj	medium	fletching intermediate
-obj	31757	heart_of_ithell	sailing	configs/sailing.obj	medium	sailing flags/facilities; script sailing
+obj	6444	headless_arrow_2	skill_fletching	fletching.obj	medium	fletching intermediate
+obj	6445	headless_arrow_3	skill_fletching	fletching.obj	medium	fletching intermediate
+obj	6446	headless_arrow_4	skill_fletching	fletching.obj	medium	fletching intermediate
+obj	6447	headless_arrow_5	skill_fletching	fletching.obj	medium	fletching intermediate
+obj	31010	headless_atlatl_dart	skill_fletching	fletching.obj	medium	fletching intermediate
+obj	31012	headless_atlatl_dart_2	skill_fletching	fletching.obj	medium	fletching intermediate
+obj	31013	headless_atlatl_dart_3	skill_fletching	fletching.obj	medium	fletching intermediate
+obj	31014	headless_atlatl_dart_4	skill_fletching	fletching.obj	medium	fletching intermediate
+obj	31015	headless_atlatl_dart_5	skill_fletching	fletching.obj	medium	fletching intermediate
+obj	31757	heart_of_ithell	sailing	sailing.obj	medium	sailing flags/facilities; script sailing
 obj	34840	heavy_bonesack	stay	-	high	no evidence
 obj	34842	heavy_bonesack_open	stay	-	high	no evidence
-obj	19941	heavy_casket	minigames/game_trail	configs/trail.obj	medium	script trail; clue casket
+obj	19941	heavy_casket	minigames/game_trail	trail.obj	medium	script trail; clue casket
 obj	12603	heavy_ring	stay	-	high	no evidence
-obj	13247	hell_pet	minigames/minigame_cerberus	configs/cerberus.obj	medium	Cerberus pet; slayer dbrow
-obj	31457	hemp	skill_farming	configs/farming.obj	medium	farming seed/crop dbrows; script skill_farming
-obj	31521	hemp_seed_2	skill_farming	configs/farming.obj	medium	farming seed/crop dbrows; script skill_farming
-obj	31522	hemp_seed_3	skill_farming	configs/farming.obj	medium	farming seed/crop dbrows; script skill_farming
-obj	31523	hemp_seed_4	skill_farming	configs/farming.obj	medium	farming seed/crop dbrows; script skill_farming
-obj	31524	hemp_seed_5	skill_farming	configs/farming.obj	medium	farming seed/crop dbrows; script skill_farming
-obj	31543	hemp_seed	skill_farming	configs/farming.obj	medium	farming seed/crop dbrows; script skill_farming
-obj	31466	hemp_yarn	skill_crafting	configs/crafting.obj	medium	script skill_crafting; sailing nets
-obj	5224	herb_2	skill_farming	configs/farming.obj	medium	farming seed/crop dbrows; script skill_farming
-obj	5225	herb_3	skill_farming	configs/farming.obj	medium	farming seed/crop dbrows; script skill_farming
-obj	5226	herb_4	skill_farming	configs/farming.obj	medium	farming seed/crop dbrows; script skill_farming
-obj	5227	herb_5	skill_farming	configs/farming.obj	medium	farming seed/crop dbrows; script skill_farming
-obj	29597	herb_1	skill_farming	configs/farming.obj	medium	farming seed/crop dbrows; script skill_farming
-obj	21509	herbiboarpet	skill_hunter	configs/hunter.obj	high	script skill_hunter
-obj	23044	hespori	minigames/minigame_hespori	configs/hespori.obj	high	stem hespori
-obj	22875	hespori_seed	minigames/minigame_hespori	configs/hespori.obj	high	stem hespori
-obj	22925	hespori_seed_2	minigames/minigame_hespori	configs/hespori.obj	high	stem hespori
-obj	22926	hespori_seed_3	minigames/minigame_hespori	configs/hespori.obj	high	stem hespori
-obj	22927	hespori_seed_4	minigames/minigame_hespori	configs/hespori.obj	high	stem hespori
-obj	22928	hespori_seed_5	minigames/minigame_hespori	configs/hespori.obj	high	stem hespori
+obj	13247	hell_pet	minigames/minigame_cerberus	cerberus.obj	medium	Cerberus pet; slayer dbrow
+obj	31457	hemp	skill_farming	farming.obj	medium	farming seed/crop dbrows; script skill_farming
+obj	31521	hemp_seed_2	skill_farming	farming.obj	medium	farming seed/crop dbrows; script skill_farming
+obj	31522	hemp_seed_3	skill_farming	farming.obj	medium	farming seed/crop dbrows; script skill_farming
+obj	31523	hemp_seed_4	skill_farming	farming.obj	medium	farming seed/crop dbrows; script skill_farming
+obj	31524	hemp_seed_5	skill_farming	farming.obj	medium	farming seed/crop dbrows; script skill_farming
+obj	31543	hemp_seed	skill_farming	farming.obj	medium	farming seed/crop dbrows; script skill_farming
+obj	31466	hemp_yarn	skill_crafting	crafting.obj	medium	script skill_crafting; sailing nets
+obj	5224	herb_2	skill_farming	farming.obj	medium	farming seed/crop dbrows; script skill_farming
+obj	5225	herb_3	skill_farming	farming.obj	medium	farming seed/crop dbrows; script skill_farming
+obj	5226	herb_4	skill_farming	farming.obj	medium	farming seed/crop dbrows; script skill_farming
+obj	5227	herb_5	skill_farming	farming.obj	medium	farming seed/crop dbrows; script skill_farming
+obj	29597	herb_1	skill_farming	farming.obj	medium	farming seed/crop dbrows; script skill_farming
+obj	21509	herbiboarpet	skill_hunter	hunter.obj	high	script skill_hunter
+obj	23044	hespori	minigames/minigame_hespori	hespori.obj	high	stem hespori
+obj	22875	hespori_seed	minigames/minigame_hespori	hespori.obj	high	stem hespori
+obj	22925	hespori_seed_2	minigames/minigame_hespori	hespori.obj	high	stem hespori
+obj	22926	hespori_seed_3	minigames/minigame_hespori	hespori.obj	high	stem hespori
+obj	22927	hespori_seed_4	minigames/minigame_hespori	hespori.obj	high	stem hespori
+obj	22928	hespori_seed_5	minigames/minigame_hespori	hespori.obj	high	stem hespori
 obj	28132	hfs_reward_lamp	stay	-	high	no evidence
-obj	29241	hg_antelopehoof_moon	skill_hunter	configs/hunter_guild.obj	high	stem hg_; script skill_hunter
-obj	29236	hg_antelopehoof_sun	skill_hunter	configs/hunter_guild.obj	high	stem hg_; script skill_hunter
-obj	29230	hg_butterflywing_black	skill_hunter	configs/hunter_guild.obj	high	stem hg_; script skill_hunter
-obj	29224	hg_butterflywing_blue	skill_hunter	configs/hunter_guild.obj	high	stem hg_; script skill_hunter
-obj	29227	hg_butterflywing_white	skill_hunter	configs/hunter_guild.obj	high	stem hg_; script skill_hunter
-obj	29221	hg_chinchompatuft	skill_hunter	configs/hunter_guild.obj	high	stem hg_; script skill_hunter
-obj	29235	hg_chinchompatuft_red	skill_hunter	configs/hunter_guild.obj	high	stem hg_; script skill_hunter
-obj	29233	hg_foxfluff	skill_hunter	configs/hunter_guild.obj	high	stem hg_; script skill_hunter
-obj	29303	hg_furpouch_large	skill_hunter	configs/hunter_guild.obj	high	stem hg_; script skill_hunter
-obj	29470	hg_furpouch_large_open	skill_hunter	configs/hunter_guild.obj	high	stem hg_; script skill_hunter
-obj	29301	hg_furpouch_med	skill_hunter	configs/hunter_guild.obj	high	stem hg_; script skill_hunter
-obj	29468	hg_furpouch_med_open	skill_hunter	configs/hunter_guild.obj	high	stem hg_; script skill_hunter
-obj	29299	hg_furpouch_small	skill_hunter	configs/hunter_guild.obj	high	stem hg_; script skill_hunter
-obj	29466	hg_furpouch_small_open	skill_hunter	configs/hunter_guild.obj	high	stem hg_; script skill_hunter
-obj	33835	hg_goat_pit_hoof	skill_hunter	configs/hunter_guild.obj	high	stem hg_; script skill_hunter
-obj	29229	hg_graahk_horn	skill_hunter	configs/hunter_guild.obj	high	stem hg_; script skill_hunter
-obj	29239	hg_herbytuft	skill_hunter	configs/hunter_guild.obj	high	stem hg_; script skill_hunter
-obj	29269	hg_hunter_boots	skill_hunter	configs/hunter_guild.obj	high	stem hg_; script skill_hunter
-obj	29263	hg_hunter_hood	skill_hunter	configs/hunter_guild.obj	high	stem hg_; script skill_hunter
-obj	29267	hg_hunter_legs	skill_hunter	configs/hunter_guild.obj	high	stem hg_; script skill_hunter
-obj	29265	hg_hunter_top	skill_hunter	configs/hunter_guild.obj	high	stem hg_; script skill_hunter
-obj	29228	hg_jerboatail_large	skill_hunter	configs/hunter_guild.obj	high	stem hg_; script skill_hunter
-obj	29223	hg_kebbittuft	skill_hunter	configs/hunter_guild.obj	high	stem hg_; script skill_hunter
-obj	29232	hg_kyatttooth	skill_hunter	configs/hunter_guild.obj	high	stem hg_; script skill_hunter
-obj	29226	hg_larupia_ear	skill_hunter	configs/hunter_guild.obj	high	stem hg_; script skill_hunter
-obj	29225	hg_lizardclaw	skill_hunter	configs/hunter_guild.obj	high	stem hg_; script skill_hunter
-obj	29238	hg_lizardclaw_mountain	skill_hunter	configs/hunter_guild.obj	high	stem hg_; script skill_hunter
-obj	29231	hg_lizardclaw_orange	skill_hunter	configs/hunter_guild.obj	high	stem hg_; script skill_hunter
-obj	29234	hg_lizardclaw_red	skill_hunter	configs/hunter_guild.obj	high	stem hg_; script skill_hunter
-obj	29250	hg_lootsack_droptracking	skill_hunter	configs/hunter_guild.obj	high	stem hg_; script skill_hunter
-obj	29242	hg_lootsack_t0	skill_hunter	configs/hunter_guild.obj	high	stem hg_; script skill_hunter
-obj	29244	hg_lootsack_t1	skill_hunter	configs/hunter_guild.obj	high	stem hg_; script skill_hunter
-obj	29246	hg_lootsack_t2	skill_hunter	configs/hunter_guild.obj	high	stem hg_; script skill_hunter
-obj	29248	hg_lootsack_t3	skill_hunter	configs/hunter_guild.obj	high	stem hg_; script skill_hunter
-obj	30644	hg_lootsack_trade	skill_hunter	configs/hunter_guild.obj	high	stem hg_; script skill_hunter
-obj	29317	hg_lore_1	skill_hunter	configs/hunter_guild.obj	high	stem hg_; script skill_hunter
-obj	29319	hg_lore_2	skill_hunter	configs/hunter_guild.obj	high	stem hg_; script skill_hunter
-obj	29321	hg_lore_3	skill_hunter	configs/hunter_guild.obj	high	stem hg_; script skill_hunter
-obj	29323	hg_lore_key	skill_hunter	configs/hunter_guild.obj	high	stem hg_; script skill_hunter
-obj	29098	hg_meat_nodrop	skill_hunter	configs/hunter_guild.obj	high	stem hg_; script skill_hunter
-obj	29297	hg_meatpouch_large	skill_hunter	configs/hunter_guild.obj	high	stem hg_; script skill_hunter
-obj	29464	hg_meatpouch_large_open	skill_hunter	configs/hunter_guild.obj	high	stem hg_; script skill_hunter
-obj	29295	hg_meatpouch_small	skill_hunter	configs/hunter_guild.obj	high	stem hg_; script skill_hunter
-obj	29462	hg_meatpouch_small_open	skill_hunter	configs/hunter_guild.obj	high	stem hg_; script skill_hunter
-obj	29292	hg_mixedhide_base	skill_crafting	configs/mixedhide.obj	low	mixed hide base; crafting script
-obj	29240	hg_mothwing_moon	skill_hunter	configs/hunter_guild.obj	high	stem hg_; script skill_hunter
-obj	29237	hg_mothwing_sun	skill_hunter	configs/hunter_guild.obj	high	stem hg_; script skill_hunter
-obj	29271	hg_quetzalwhistle_basic	skill_hunter	configs/hunter_guild.obj	high	stem hg_; script skill_hunter
-obj	29273	hg_quetzalwhistle_enhanced	skill_hunter	configs/hunter_guild.obj	high	stem hg_; script skill_hunter
-obj	29275	hg_quetzalwhistle_perfected	skill_hunter	configs/hunter_guild.obj	high	stem hg_; script skill_hunter
-obj	33120	hg_quetzalwhistle_perfected_infinite	skill_hunter	configs/hunter_guild.obj	high	stem hg_; script skill_hunter
-obj	29307	hg_seedsack	skill_hunter	configs/hunter_guild.obj	high	stem hg_; script skill_hunter
-obj	29311	hg_speartip	skill_hunter	configs/hunter_guild.obj	high	stem hg_; script skill_hunter
-obj	29313	hg_speartip_2	skill_hunter	configs/hunter_guild.obj	high	stem hg_; script skill_hunter
-obj	29314	hg_speartip_3	skill_hunter	configs/hunter_guild.obj	high	stem hg_; script skill_hunter
-obj	29315	hg_speartip_4	skill_hunter	configs/hunter_guild.obj	high	stem hg_; script skill_hunter
-obj	29316	hg_speartip_5	skill_hunter	configs/hunter_guild.obj	high	stem hg_; script skill_hunter
-obj	29222	hg_tailfeather	skill_hunter	configs/hunter_guild.obj	high	stem hg_; script skill_hunter
-obj	29251	hg_whistle_blueprint_1	skill_hunter	configs/hunter_guild.obj	high	stem hg_; script skill_hunter
-obj	29253	hg_whistle_blueprint_2	skill_hunter	configs/hunter_guild.obj	high	stem hg_; script skill_hunter
-obj	29256	hg_whistle_blueprint_3	skill_hunter	configs/hunter_guild.obj	high	stem hg_; script skill_hunter
-obj	29259	hg_whistle_blueprint_2_torn	skill_hunter	configs/hunter_guild.obj	high	stem hg_; script skill_hunter
-obj	29261	hg_whistle_blueprint_3_torn	skill_hunter	configs/hunter_guild.obj	high	stem hg_; script skill_hunter
-obj	23416	hh_dummy_hideyhole_beginner	minigames/game_trail	configs/trail_stash.obj	medium	stash units for clue trails
-obj	20532	hh_dummy_hideyhole_easy	minigames/game_trail	configs/trail_stash.obj	medium	stash units for clue trails
-obj	20535	hh_dummy_hideyhole_elite	minigames/game_trail	configs/trail_stash.obj	medium	stash units for clue trails
-obj	20534	hh_dummy_hideyhole_hard	minigames/game_trail	configs/trail_stash.obj	medium	stash units for clue trails
-obj	20536	hh_dummy_hideyhole_master	minigames/game_trail	configs/trail_stash.obj	medium	stash units for clue trails
-obj	20533	hh_dummy_hideyhole_medium	minigames/game_trail	configs/trail_stash.obj	medium	stash units for clue trails
-obj	29286	hide_boots	skill_crafting	configs/mixedhide.obj	high	mixed hide armour; crafting dbrows
-obj	29289	hide_cape	skill_crafting	configs/mixedhide.obj	high	mixed hide armour; crafting dbrows
-obj	29283	hide_legs	skill_crafting	configs/mixedhide.obj	high	mixed hide armour; crafting dbrows
-obj	29280	hide_top	skill_crafting	configs/mixedhide.obj	high	mixed hide armour; crafting dbrows
-obj	20754	hillgiant_boss_key	minigames/minigame_obor	configs/obor.obj	medium	Obor key; script obor
-obj	10946	hk_pushup_sign	macro_drill_demon	configs/macro_drill_demon.obj	high	script macro_drill_demon
-obj	10947	hk_running_sign	macro_drill_demon	configs/macro_drill_demon.obj	high	script macro_drill_demon
-obj	10948	hk_situp_sign	macro_drill_demon	configs/macro_drill_demon.obj	high	script macro_drill_demon
-obj	10949	hk_starjump_sign	macro_drill_demon	configs/macro_drill_demon.obj	high	script macro_drill_demon
+obj	29241	hg_antelopehoof_moon	skill_hunter	hunter_guild.obj	high	stem hg_; script skill_hunter
+obj	29236	hg_antelopehoof_sun	skill_hunter	hunter_guild.obj	high	stem hg_; script skill_hunter
+obj	29230	hg_butterflywing_black	skill_hunter	hunter_guild.obj	high	stem hg_; script skill_hunter
+obj	29224	hg_butterflywing_blue	skill_hunter	hunter_guild.obj	high	stem hg_; script skill_hunter
+obj	29227	hg_butterflywing_white	skill_hunter	hunter_guild.obj	high	stem hg_; script skill_hunter
+obj	29221	hg_chinchompatuft	skill_hunter	hunter_guild.obj	high	stem hg_; script skill_hunter
+obj	29235	hg_chinchompatuft_red	skill_hunter	hunter_guild.obj	high	stem hg_; script skill_hunter
+obj	29233	hg_foxfluff	skill_hunter	hunter_guild.obj	high	stem hg_; script skill_hunter
+obj	29303	hg_furpouch_large	skill_hunter	hunter_guild.obj	high	stem hg_; script skill_hunter
+obj	29470	hg_furpouch_large_open	skill_hunter	hunter_guild.obj	high	stem hg_; script skill_hunter
+obj	29301	hg_furpouch_med	skill_hunter	hunter_guild.obj	high	stem hg_; script skill_hunter
+obj	29468	hg_furpouch_med_open	skill_hunter	hunter_guild.obj	high	stem hg_; script skill_hunter
+obj	29299	hg_furpouch_small	skill_hunter	hunter_guild.obj	high	stem hg_; script skill_hunter
+obj	29466	hg_furpouch_small_open	skill_hunter	hunter_guild.obj	high	stem hg_; script skill_hunter
+obj	33835	hg_goat_pit_hoof	skill_hunter	hunter_guild.obj	high	stem hg_; script skill_hunter
+obj	29229	hg_graahk_horn	skill_hunter	hunter_guild.obj	high	stem hg_; script skill_hunter
+obj	29239	hg_herbytuft	skill_hunter	hunter_guild.obj	high	stem hg_; script skill_hunter
+obj	29269	hg_hunter_boots	skill_hunter	hunter_guild.obj	high	stem hg_; script skill_hunter
+obj	29263	hg_hunter_hood	skill_hunter	hunter_guild.obj	high	stem hg_; script skill_hunter
+obj	29267	hg_hunter_legs	skill_hunter	hunter_guild.obj	high	stem hg_; script skill_hunter
+obj	29265	hg_hunter_top	skill_hunter	hunter_guild.obj	high	stem hg_; script skill_hunter
+obj	29228	hg_jerboatail_large	skill_hunter	hunter_guild.obj	high	stem hg_; script skill_hunter
+obj	29223	hg_kebbittuft	skill_hunter	hunter_guild.obj	high	stem hg_; script skill_hunter
+obj	29232	hg_kyatttooth	skill_hunter	hunter_guild.obj	high	stem hg_; script skill_hunter
+obj	29226	hg_larupia_ear	skill_hunter	hunter_guild.obj	high	stem hg_; script skill_hunter
+obj	29225	hg_lizardclaw	skill_hunter	hunter_guild.obj	high	stem hg_; script skill_hunter
+obj	29238	hg_lizardclaw_mountain	skill_hunter	hunter_guild.obj	high	stem hg_; script skill_hunter
+obj	29231	hg_lizardclaw_orange	skill_hunter	hunter_guild.obj	high	stem hg_; script skill_hunter
+obj	29234	hg_lizardclaw_red	skill_hunter	hunter_guild.obj	high	stem hg_; script skill_hunter
+obj	29250	hg_lootsack_droptracking	skill_hunter	hunter_guild.obj	high	stem hg_; script skill_hunter
+obj	29242	hg_lootsack_t0	skill_hunter	hunter_guild.obj	high	stem hg_; script skill_hunter
+obj	29244	hg_lootsack_t1	skill_hunter	hunter_guild.obj	high	stem hg_; script skill_hunter
+obj	29246	hg_lootsack_t2	skill_hunter	hunter_guild.obj	high	stem hg_; script skill_hunter
+obj	29248	hg_lootsack_t3	skill_hunter	hunter_guild.obj	high	stem hg_; script skill_hunter
+obj	30644	hg_lootsack_trade	skill_hunter	hunter_guild.obj	high	stem hg_; script skill_hunter
+obj	29317	hg_lore_1	skill_hunter	hunter_guild.obj	high	stem hg_; script skill_hunter
+obj	29319	hg_lore_2	skill_hunter	hunter_guild.obj	high	stem hg_; script skill_hunter
+obj	29321	hg_lore_3	skill_hunter	hunter_guild.obj	high	stem hg_; script skill_hunter
+obj	29323	hg_lore_key	skill_hunter	hunter_guild.obj	high	stem hg_; script skill_hunter
+obj	29098	hg_meat_nodrop	skill_hunter	hunter_guild.obj	high	stem hg_; script skill_hunter
+obj	29297	hg_meatpouch_large	skill_hunter	hunter_guild.obj	high	stem hg_; script skill_hunter
+obj	29464	hg_meatpouch_large_open	skill_hunter	hunter_guild.obj	high	stem hg_; script skill_hunter
+obj	29295	hg_meatpouch_small	skill_hunter	hunter_guild.obj	high	stem hg_; script skill_hunter
+obj	29462	hg_meatpouch_small_open	skill_hunter	hunter_guild.obj	high	stem hg_; script skill_hunter
+obj	29292	hg_mixedhide_base	skill_crafting	mixedhide.obj	low	mixed hide base; crafting script
+obj	29240	hg_mothwing_moon	skill_hunter	hunter_guild.obj	high	stem hg_; script skill_hunter
+obj	29237	hg_mothwing_sun	skill_hunter	hunter_guild.obj	high	stem hg_; script skill_hunter
+obj	29271	hg_quetzalwhistle_basic	skill_hunter	hunter_guild.obj	high	stem hg_; script skill_hunter
+obj	29273	hg_quetzalwhistle_enhanced	skill_hunter	hunter_guild.obj	high	stem hg_; script skill_hunter
+obj	29275	hg_quetzalwhistle_perfected	skill_hunter	hunter_guild.obj	high	stem hg_; script skill_hunter
+obj	33120	hg_quetzalwhistle_perfected_infinite	skill_hunter	hunter_guild.obj	high	stem hg_; script skill_hunter
+obj	29307	hg_seedsack	skill_hunter	hunter_guild.obj	high	stem hg_; script skill_hunter
+obj	29311	hg_speartip	skill_hunter	hunter_guild.obj	high	stem hg_; script skill_hunter
+obj	29313	hg_speartip_2	skill_hunter	hunter_guild.obj	high	stem hg_; script skill_hunter
+obj	29314	hg_speartip_3	skill_hunter	hunter_guild.obj	high	stem hg_; script skill_hunter
+obj	29315	hg_speartip_4	skill_hunter	hunter_guild.obj	high	stem hg_; script skill_hunter
+obj	29316	hg_speartip_5	skill_hunter	hunter_guild.obj	high	stem hg_; script skill_hunter
+obj	29222	hg_tailfeather	skill_hunter	hunter_guild.obj	high	stem hg_; script skill_hunter
+obj	29251	hg_whistle_blueprint_1	skill_hunter	hunter_guild.obj	high	stem hg_; script skill_hunter
+obj	29253	hg_whistle_blueprint_2	skill_hunter	hunter_guild.obj	high	stem hg_; script skill_hunter
+obj	29256	hg_whistle_blueprint_3	skill_hunter	hunter_guild.obj	high	stem hg_; script skill_hunter
+obj	29259	hg_whistle_blueprint_2_torn	skill_hunter	hunter_guild.obj	high	stem hg_; script skill_hunter
+obj	29261	hg_whistle_blueprint_3_torn	skill_hunter	hunter_guild.obj	high	stem hg_; script skill_hunter
+obj	23416	hh_dummy_hideyhole_beginner	minigames/game_trail	trail_stash.obj	medium	stash units for clue trails
+obj	20532	hh_dummy_hideyhole_easy	minigames/game_trail	trail_stash.obj	medium	stash units for clue trails
+obj	20535	hh_dummy_hideyhole_elite	minigames/game_trail	trail_stash.obj	medium	stash units for clue trails
+obj	20534	hh_dummy_hideyhole_hard	minigames/game_trail	trail_stash.obj	medium	stash units for clue trails
+obj	20536	hh_dummy_hideyhole_master	minigames/game_trail	trail_stash.obj	medium	stash units for clue trails
+obj	20533	hh_dummy_hideyhole_medium	minigames/game_trail	trail_stash.obj	medium	stash units for clue trails
+obj	29286	hide_boots	skill_crafting	mixedhide.obj	high	mixed hide armour; crafting dbrows
+obj	29289	hide_cape	skill_crafting	mixedhide.obj	high	mixed hide armour; crafting dbrows
+obj	29283	hide_legs	skill_crafting	mixedhide.obj	high	mixed hide armour; crafting dbrows
+obj	29280	hide_top	skill_crafting	mixedhide.obj	high	mixed hide armour; crafting dbrows
+obj	20754	hillgiant_boss_key	minigames/minigame_obor	obor.obj	medium	Obor key; script obor
+obj	10946	hk_pushup_sign	macro_drill_demon	macro_drill_demon.obj	high	script macro_drill_demon
+obj	10947	hk_running_sign	macro_drill_demon	macro_drill_demon.obj	high	script macro_drill_demon
+obj	10948	hk_situp_sign	macro_drill_demon	macro_drill_demon.obj	high	script macro_drill_demon
+obj	10949	hk_starjump_sign	macro_drill_demon	macro_drill_demon.obj	high	script macro_drill_demon
 obj	3239	hollow_bark	stay	-	high	no evidence
 obj	12833	holy_elixir	stay	-	high	no evidence
-obj	33002	holy_moleys	minigames/minigame_wintertodt	configs/wintertodt.obj	low	wintertodt warm item
+obj	33002	holy_moleys	minigames/minigame_wintertodt	wintertodt.obj	low	wintertodt warm item
 obj	12598	holy_sandals	stay	-	high	no evidence
 obj	19997	holy_wraps	stay	-	high	no evidence
-obj	31823	horizons_lure	sailing	configs/sailing.obj	medium	sailing flags/facilities; script sailing
-obj	31241	horn_of_plenty	general/scripts/enchanted_jewellry	horn_of_plenty.obj	medium	horn_of_plenty.varp sits there
-obj	31243	horn_of_plenty_uncharged	general/scripts/enchanted_jewellry	horn_of_plenty.obj	medium	horn_of_plenty.varp sits there
-obj	2524	horsey_black	general	configs/toy_horsey.obj	low	toy shared by shops and quests
-obj	2520	horsey_brown	general	configs/toy_horsey.obj	low	toy shared by shops and quests
-obj	2526	horsey_grey	general	configs/toy_horsey.obj	low	toy shared by shops and quests
-obj	2522	horsey_white	general	configs/toy_horsey.obj	low	toy shared by shops and quests
-obj	25846	hosdun_blue_egg_sac	areas/area_forthos	configs/forthos.obj	high	stem hosdun; stem table forthos
-obj	23517	hosdun_egg_sac_full	areas/area_forthos	configs/forthos.obj	high	stem hosdun; stem table forthos
-obj	23520	hosdun_egg_sac	areas/area_forthos	configs/forthos.obj	high	stem hosdun; stem table forthos
-obj	23499	hosdun_grubby_key	areas/area_forthos	configs/forthos.obj	high	stem hosdun; stem table forthos
-obj	23516	hosdun_miniquest_reward	areas/area_forthos	configs/forthos.obj	high	stem hosdun; stem table forthos
+obj	31823	horizons_lure	sailing	sailing.obj	medium	sailing flags/facilities; script sailing
+obj	31241	horn_of_plenty	general/osrs243/enchanted_jewellry	horn_of_plenty.obj	medium	horn_of_plenty.varp sits there
+obj	31243	horn_of_plenty_uncharged	general/osrs243/enchanted_jewellry	horn_of_plenty.obj	medium	horn_of_plenty.varp sits there
+obj	2524	horsey_black	general	toy_horsey.obj	low	toy shared by shops and quests
+obj	2520	horsey_brown	general	toy_horsey.obj	low	toy shared by shops and quests
+obj	2526	horsey_grey	general	toy_horsey.obj	low	toy shared by shops and quests
+obj	2522	horsey_white	general	toy_horsey.obj	low	toy shared by shops and quests
+obj	25846	hosdun_blue_egg_sac	areas/area_forthos	forthos.obj	high	stem hosdun; stem table forthos
+obj	23517	hosdun_egg_sac_full	areas/area_forthos	forthos.obj	high	stem hosdun; stem table forthos
+obj	23520	hosdun_egg_sac	areas/area_forthos	forthos.obj	high	stem hosdun; stem table forthos
+obj	23499	hosdun_grubby_key	areas/area_forthos	forthos.obj	high	stem hosdun; stem table forthos
+obj	23516	hosdun_miniquest_reward	areas/area_forthos	forthos.obj	high	stem hosdun; stem table forthos

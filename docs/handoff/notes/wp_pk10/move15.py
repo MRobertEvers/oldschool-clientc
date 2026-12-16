@@ -1,22 +1,22 @@
 #!/usr/bin/env python3
 """pk10: the 15 records a world states over a revision record -> the world's whole copy of the
-revision file (server/scripts/<world>/replaces/<path>), listed in place of the official file.
+revision file (scripts/<path>/<world>), listed in place of the official file.
 Run in the content root. --dry prints the plan only."""
 import os, re, sys
 DRY = "--dry" in sys.argv
 REV = "osrs243"
 HDR = re.compile(r'^\[([^\]]+)\]\s*$')
-# (world making the copy, official path below server/scripts/osrs243/, [(name, world file)])
+# (world making the copy, official path below scripts/<feature>/osrs243/, [(name, world file)])
 CASES = [
-    ("torirs", "minigames/minigame_colosseum/configs/colosseum.enum", [("enum_3504", "configs/torirs/torirslive.enum")]),
-    ("torirs", "seasonal/configs/halloween.varp", [("varp_hw26", "server/scripts/torirs/halloween2026/halloween2026.varp"),
-                                                   ("varp_hw26_2", "server/scripts/torirs/halloween2026/halloween2026.varp")]),
-    ("torirs_extras", "general/configs/general.enum", [(n, "configs/torirs_extras/summoning.enum") for n in ("enum_108", "enum_255", "enum_681")]),
-    ("torirs_extras", "interface_chrome/configs/stats.enum", [(n, "configs/torirs_extras/summoning.enum") for n in ("enum_1497", "enum_1505")]),
-    ("torirs_extras", "interface_skill_guide/configs/skill_guide.enum", [("enum_5917", "configs/torirs_extras/summoning.enum")]),
-    ("torirs_extras", "minigames/minigame_pestcontrol/configs/pestcontrol.enum", [("enum_680", "configs/torirs_extras/summoning.enum")]),
-    ("torirs_extras", "general/configs/general.varp", [("varp_content_restriction_temp_1", "server/scripts/torirs_extras/summoning/configs/summoning.varp")]),
-    ("torirs_extras", "skill_prayer/configs/prayer.varp", [("varp_prayer_general2", "server/scripts/torirs_extras/curses/configs/curses.varp")]),
+    ("torirs", "minigames/minigame_colosseum/osrs243/colosseum.enum", [("enum_3504", "configs/torirs/torirslive.enum")]),
+    ("torirs", "seasonal/osrs243/halloween.varp", [("varp_hw26", "scripts/seasonal/halloween2026/torirs/halloween2026.varp"),
+                                                   ("varp_hw26_2", "scripts/seasonal/halloween2026/torirs/halloween2026.varp")]),
+    ("torirs_extras", "general/osrs243/general.enum", [(n, "configs/torirs_extras/summoning.enum") for n in ("enum_108", "enum_255", "enum_681")]),
+    ("torirs_extras", "interface_chrome/osrs243/stats.enum", [(n, "configs/torirs_extras/summoning.enum") for n in ("enum_1497", "enum_1505")]),
+    ("torirs_extras", "interface_skill_guide/osrs243/skill_guide.enum", [("enum_5917", "configs/torirs_extras/summoning.enum")]),
+    ("torirs_extras", "minigames/minigame_pestcontrol/osrs243/pestcontrol.enum", [("enum_680", "configs/torirs_extras/summoning.enum")]),
+    ("torirs_extras", "general/osrs243/general.varp", [("varp_content_restriction_temp_1", "scripts/skill_summoning/torirs_extras/summoning.varp")]),
+    ("torirs_extras", "skill_prayer/osrs243/prayer.varp", [("varp_prayer_general2", "scripts/skill_prayer/torirs_extras/curses/curses.varp")]),
 ]
 # Which worlds' lists name each copy (torirs_extras names torirs's copies, as it names torirs's files).
 LISTED_BY = {"torirs": ("torirs", "torirs_extras"), "torirs_extras": ("torirs_extras",)}

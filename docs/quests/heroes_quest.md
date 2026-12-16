@@ -182,9 +182,9 @@ not a self-contained `quest_hero` port.
 | `brimhaven_restaurant.rs2` | Restaurant door and secret panel | Traversal exists; uses teleport-like door helper and no assistance-attempt ownership |
 | `grubor.rs2`, `trobert.rs2`, `garv.rs2`, `grip.rs2` | Black Arm infiltration and key | Broad route exists; several adds are unchecked and completed-helper semantics are incomplete |
 | `brimhaven_scarface_mansion.rs2` | Lure, side door, treasure door/chest | Contains an explicit noncanonical solo bypass; shared actor/loc and item provenance are unsafe |
-| `drop_tables/scripts/grip.rs2` | Grip kill credit and keyring | Public shared drop with only killer-state update; no pair, lure, style, or owner binding |
-| `drop_tables/scripts/ice_queen.rs2` | Guaranteed ice gloves | Correct quest-independent guaranteed drop shape; private/public loot semantics remain unproven |
-| `drop_tables/scripts/entrana_firebird.rs2` / `fire_feather.rs2` | Feather drop and pickup | Main path exists; Smiths' gloves (i) and owner-safe drop behavior are missing |
+| `drop_tables/osrs243/grip.rs2` | Grip kill credit and keyring | Public shared drop with only killer-state update; no pair, lure, style, or owner binding |
+| `drop_tables/osrs243/ice_queen.rs2` | Guaranteed ice gloves | Correct quest-independent guaranteed drop shape; private/public loot semantics remain unproven |
+| `drop_tables/osrs243/entrana_firebird.rs2` / `fire_feather.rs2` | Feather drop and pickup | Main path exists; Smiths' gloves (i) and owner-safe drop behavior are missing |
 | White Wolf Mountain / generic ladders | Rockslide and Ice Queen traversal | Mining gate and route exist; item-on-rockslide whitelist is obsolete |
 | Gerrant / Herblore / oily rod | Slime, level-25 oil, rod preparation | Generally sound and recoverable; current dialogue and all ownership domains still need runtime proof |
 | lava-fishing category / cooking row | Level-53 catch and no-burn level-53 cook | Taverley and Lava Maze placements found; newer Charred/Wyrmscraig access is absent |

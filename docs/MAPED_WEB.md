@@ -254,7 +254,7 @@ editor). It opens from the editor page's Script button, and every editor link
 - **Files** lists what the open revconfig compiles (its `script.packsources`:
   folder lines walked, arrows' copies in place of the official files; the
   world's own first) with a filter. **New file** makes
-  `server/scripts/<world>/<feature>/scripts/<name>.rs2`, the content's own
+  `scripts/<feature>/<world>/<name>.rs2`, the content's own
   organisation (the links' Add trigger rule), and adds its line to
   `pack/<world>/script.packsources` when no folder line covers it.
 - **Official files** of a labelled revision open read-only, with Make this

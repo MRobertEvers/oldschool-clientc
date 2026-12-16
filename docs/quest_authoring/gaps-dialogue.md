@@ -410,7 +410,7 @@ A real em dash (U+2014) inside `~chatnpc`/`~chatplayer`/`~mesbox` text draws as 
 line read "see you now    tent at the end of the tunnels" (queenofthieves shot 048). `chat.play`
 fragments that stop short of the dash still match, so only a shot shows it. Content writes `' - '`
 for a dash, as LostCity dialogue does (LostCity_Content2 `quest_hero/scripts/npcs/grip.rs2:40`,
-`quest_grail/scripts/sir_percival.rs2:42`). OPEN: about 174 other port-authored chat lines in
+`quest_grail/osrs243/sir_percival.rs2:42`). OPEN: about 174 other port-authored chat lines in
 OSRS-Content still carry U+2014 (for example `quest_ethicallyacquiredantiquities`); a test whose
 `chat.play` entry spans one copies the dash byte for byte until the content is swept.
 
@@ -419,7 +419,7 @@ OSRS-Content still carry U+2014 (for example `quest_ethicallyacquiredantiquities
 Shades of Mort'ton's lines are written LostCity's way, `~chatnpc("<p,angry>Those disgusting ...")`,
 and the port's chat procs used to hand the tag to the client as text. The splitter measures a
 `<...>` tag as zero width, so the page also drew five rows over the name and "Click here to
-continue" (quest_mortton/play 053, 100). Now `~chat_mood` (interface_chat/scripts/chat.rs2) reads
+continue" (quest_mortton/play 053, 100). Now `~chat_mood` (interface_chat/osrs243/chat.rs2) reads
 ONE leading `<p,name>` the way LostCity's SPLIT_INIT does (LostCity_Server StringOps.ts:82-89):
 the tag picks the `^chat_*` head (chat.constant's table, `<p,short>` = neutral) for every page of
 the string and is not drawn. `~chatnpc`, `~chatnpc_specific`, `~chatplayer` and their `_anim` forms

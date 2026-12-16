@@ -1,7 +1,7 @@
 # Troll Stronghold: Dad, the arena champion — RSProx index 4455 [698..997]
 
 > **Layout note (2026-12-15).** Parts of this page predate the current content layout: every
-> record is now authored whole in one home under `server/scripts/<rev>/<area or feature>/configs/`,
+> record is now authored whole in one home under `scripts/<area or feature>/<rev>/`,
 > named by `pack/<world>/<type>.packsources` (docs/PACK_REVCONFIG.md, "The content layout as it is").
 > Where it names a `configs/<rev>/all.<type>` export, a `*.generated.<type>` layer or a tracked
 > `_unpack`, read the record in its home; a server-only param is a `server_param=` line.
@@ -16,7 +16,7 @@ recorder walking out of view (18 tiles). A second source for the throw only: ind
 (rsprox.net 948, rev 235, normal world), the Sailing charting event's Dad
 (`sailing_charting_drink_troll_dad`, 15167) in the same arena, eight throws [9314..9522].
 
-Ours: `quests/quest_troll/scripts/troll_champion.rs2` (rewritten), `troll_spectator.rs2`,
+Ours: `quests/quest_troll/osrs243/troll_champion.rs2` (rewritten), `troll_spectator.rs2`,
 `configs/quest_troll.npc` ([troll_champion]), the generated blocks
 (`_explicit/configs/server_fields.generated.npc` [troll_champion]: `facing`, `wanderrange`,
 `maxrange` moved out; `npc/configs/npc_movement.generated.npc` [troll_champion] `wanderrange=0`;

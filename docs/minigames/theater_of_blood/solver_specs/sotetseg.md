@@ -1,12 +1,12 @@
 # SOTETSEG (Normal, trio) -- solver SPEC
 
 > **Layout note (2026-12-15).** Parts of this page predate the current content layout: every
-> record is now authored whole in one home under `server/scripts/<rev>/<area or feature>/configs/`,
+> record is now authored whole in one home under `scripts/<area or feature>/<rev>/`,
 > named by `pack/<world>/<type>.packsources` (docs/PACK_REVCONFIG.md, "The content layout as it is").
 > Where it names a `configs/<rev>/all.<type>` export, a `*.generated.<type>` layer or a tracked
 > `_unpack`, read the record in its home; a server-only param is a `server_param=` line.
 
-Abbreviations: `S.rs2` = OSRS-Content/osrs-content/server/scripts/osrs243/minigames/minigame_tob/scripts/tob_sotetseg.rs2;
+Abbreviations: `S.rs2` = OSRS-Content/osrs-content/scripts/minigames/minigame_tob/osrs243/tob_sotetseg.rs2;
 `tob.c` = .../minigame_tob/configs/tob.constant; `sote.c` = .../configs/tob_sotetseg.constant;
 `raid.rs2` = .../scripts/tob_raid.rs2; `party.rs2` = .../scripts/tob_party.rs2;
 `SR.c` = src/torirsserver/torirs_server_scriptrun.c; `SC.c` = src/scriptrun/scriptrun_core.c;
@@ -15,7 +15,7 @@ Local coords are instance-local (x,z) from the room's origin (base). "T" is a se
 
 Tick mapping (solver_lessons.md rules 2, 19): an npc decision on T reads players at the end of T-1;
 a click after seeing tick d acts during d+1; a press is in force from d+1's NPC phase (prayer.rs2 note
-above `[proc,prayer_switched]`, skill_prayer/scripts/prayer.rs2 ~165-170). Player queues run before
+above `[proc,prayer_switched]`, skill_prayer/osrs243/prayer.rs2 ~165-170). Player queues run before
 that player's movement in its own turn, in pid order.
 
 ---------------------------------------------------------------------------------------------------
@@ -31,7 +31,7 @@ that player's movement in its own turn, in pid order.
 - Boss: `tob_sotetseg_combat` (8388), size 5 (configs/osrs243/all.npc:911259, size=5 at :911267), SW tile
   local (13,38) (tob.c:2855,2862) -> footprint x13..17, z38..42. He never moves (no follow in S.rs2;
   timer only attacks). Projectiles leave from SW+(2,2) = local (15,40) (`~npc_projectile_source`,
-  skill_combat/scripts/projectile.rs2:74-76).
+  skill_combat/osrs243/projectile.rs2:74-76).
 - ROOM ORIGIN: `base = (boss.server_x - 13, boss.server_z - 38)` from the npc row (8388 or 8387).
   Cross-check: min x,z of loc 33033/33034 at level 0 = base + (9,22).
 - FLOOR / ARENA GRID: 14 wide x 15 high, SW corner local (9,22) -> x9..22, z22..36, plane 0
@@ -65,7 +65,7 @@ that player's movement in its own turn, in pid order.
 | loc | tob_sotetseg_plaintile / darktile / lighttile | 33033/33034/33035 | all.loc:2551029/2551103/2551177 (shape 22 ground decor) |
 | loc | tob_sotetseg_darkrealm_exit | 33037 | all.loc:2551325 |
 | obj | twisted_bow, scythe_of_vitur, tumekens_shadow, anglerfish, br_4dosepotionofsaradomin, br_4dose2restore, 4dosedivinecombat, dragon_warhammer, elder_maul, br_4doserangerspotion | | configs/osrs243/all.obj (each 1 hit) |
-| varbit/varp | none usable: `varp6889_tob_sote_under`, `varp6806_tob_sote_chip` (tob.varp:87-101) and `varp6891_prayer_protect_blocked` (skill_prayer/configs/prayers.varp:113) are all `transmit=no` |
+| varbit/varp | none usable: `varp6889_tob_sote_under`, `varp6806_tob_sote_chip` (tob.varp:87-101) and `varp6891_prayer_protect_blocked` (skill_prayer/osrs243/prayers.varp:113) are all `transmit=no` |
 
 Message strings (api_drive.messages): `<col=bf0000>A large ball of energy is shot your way...</col>`
 (target only, S.rs2:597); `<col=ffffff>Sotetseg chooses you...` (runner only, S.rs2:1240);

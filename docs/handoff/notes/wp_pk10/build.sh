@@ -23,8 +23,8 @@ for w in $WORLDS; do
   if [ $w = osrs1 ]; then
     make -C src -j24 $O torirsserver-servcache-world WORLD=osrs1 WORLD_SERVCACHE_OUT=$C
   elif [ $w = osrs243 ]; then
-    rm -rf $TREE/server/scripts/build; mkdir -p $TREE/server/scripts/build
-    $B/sscompile --sources $TREE/pack/osrs243/script.packsources --out $TREE/server/scripts/build --content-root $TREE
+    rm -rf $TREE/build/scripts/osrs243; mkdir -p $TREE/build/scripts/osrs243
+    $B/sscompile --sources $TREE/pack/osrs243/script.packsources --out $TREE/build/scripts/osrs243 --content-root $TREE
     mkdir -p $C
     $B/torirspack build $TREE/pack/osrs243/pack_revconfig_osrs243.ini --exact --client-out $C/client --server-out $C/server --state $C/pack.state
     $B/torirspack stamp-check $C/client $C/server

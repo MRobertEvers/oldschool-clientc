@@ -1,4 +1,4 @@
-# Home folders of osrs243 (server/scripts/osrs243/<folder>/configs/)
+# Home folders of osrs243 (scripts/<folder>/osrs243/)
 
 Each record lives whole (client and server keys in one block) in ONE file under its home
 folder's configs/. A home is where a person would look for the thing: the area it stands in,
@@ -227,7 +227,7 @@ Merged: bosses/boss_skotizo -> minigames/minigame_skotizo; minigames/minigame_ba
 | drop_tables | drop tables: shared records of that system | dbrow 1, dbtable 1 | configs/gem_rock_table.dbrow (1); configs/drop_table.dbtable (1) |
 | forestry | forestry: shared records of that system | varp 12, npc 3 | configs/sapling.npc (2); configs/forester.npc (1); configs/forestry.varp (12) |
 | general | general: shared records of that system | varp 94, dbrow 74, enum 6, dbtable 2 | configs/loc_transform_carriers.varp (58); configs/settings_ground_items.varp (12); configs/fairy_rings.varp (12); configs/slotspace.enum (3) |
-| general/scripts/enchanted_jewellry | enchanted jewellry: shared records of that system | varp 15 | falador_shield.varp (2); horn_of_plenty.varp (2); amulet_of_bounty.varp (1) |
+| general/osrs243/enchanted_jewellry | enchanted jewellry: shared records of that system | varp 15 | falador_shield.varp (2); horn_of_plenty.varp (2); amulet_of_bounty.varp (1) |
 | general_use | general use: shared records of that system | varp 3 | configs/hopper.varp (3) |
 | interface_account | the account interface: its vars, enums, invs | scripts only |  |
 | interface_bank | the bank interface: its vars, enums, invs | varp 12, param 1, enum 1 | configs/bank.varp (12); configs/bank.param (1); configs/bank.enum (1) |
@@ -678,7 +678,7 @@ Merged: bosses/boss_skotizo -> minigames/minigame_skotizo; minigames/minigame_ba
 | skill_afk | the afk skill: its tools, products, resources, training locs | scripts only |  |
 | skill_agility | the agility skill: its tools, products, resources, training locs | dbrow 153, loc 66, varp 22, enum 18, param 8, npc 1, dbtable 1 | configs/agility.varp (18); configs/agility_helper.varp (4); configs/agility.npc (1); configs/maplink_agility.dbrow (151) |
 | skill_combat | the combat skill: its tools, products, resources, training locs | obj 3186, dbrow 330, param 80, varp 45, npc 15, dbtable 3, enum 1 | configs/combat.varp (19); configs/scorching_bow.varp (8); configs/magic/autocast.varp (3); configs/combat.param (57) |
-| skill_combat/scripts/player/gear | gear: shared records of that system | varp 7 | zulrah_item_charges.varp (2); moon_degrade.varp (2); barrows_degrade.varp (2) |
+| skill_combat/osrs243/player/gear | gear: shared records of that system | varp 7 | zulrah_item_charges.varp (2); moon_degrade.varp (2); barrows_degrade.varp (2) |
 | skill_construction | the construction skill: its tools, products, resources, training locs | dbrow 904, varp 35, dbtable 4, npc 3, inv 1 | configs/poh_servant.inv (1); configs/construction.varp (34); configs/poh_servant.varp (1); configs/poh_runtime_generated.dbrow (745) |
 | skill_cooking | the cooking skill: its tools, products, resources, training locs | obj 79, dbrow 45, loc 12, param 10, varp 8, struct 3, dbtable 1 | configs/cooking_generic.dbtable (1); configs/cooking_sources.loc (12); configs/cooking_generic.dbrow (45); configs/gnome_cooking/gnome_products.obj (46) |
 | skill_crafting | the crafting skill: its tools, products, resources, training locs | dbrow 74, dbtable 7, varp 1 | configs/thread_used.varp (1); configs/fabric_armour/fabric_armour.dbtable (1); configs/gem/gem.dbtable (1); configs/leather/leather.dbtable (1) |

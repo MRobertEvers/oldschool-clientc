@@ -1,7 +1,7 @@
 # torirs_extras gaps: handoff (2026-12-12)
 
 > **Layout note (2026-12-15).** Parts of this page predate the current content layout: every
-> record is now authored whole in one home under `server/scripts/<rev>/<area or feature>/configs/`,
+> record is now authored whole in one home under `scripts/<area or feature>/<rev>/`,
 > named by `pack/<world>/<type>.packsources` (docs/PACK_REVCONFIG.md, "The content layout as it is").
 > Where it names a `configs/<rev>/all.<type>` export, a `*.generated.<type>` layer or a tracked
 > `_unpack`, read the record in its home; a server-only param is a `server_param=` line.
@@ -70,7 +70,7 @@ b7695b11ce, 8d967be6dc. Items 4-6: content 90d683440f + b8e9a6e71a, main
      design's isolation is folder and list membership, and the check now
      asserts exactly that (no other pack/<world>/ names a summoning file or
      a torirs_extras path; only torirs_extras' script.packsources lists
-     server/scripts/torirs_extras/; every summoning_* file sits in a
+     scripts/<feature>/torirs_extras/; every summoning_* file sits in a
      torirs_extras folder; no .rs2 outside it names a summoning_ symbol;
      bare `summoning` binds only stat 24 in the world's stat.pack). 5303
      checks on the tree; a planted leak in a scratch copy fails all four.

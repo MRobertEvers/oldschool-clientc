@@ -31,7 +31,7 @@ import world_lists  # noqa: E402
 # a different tree entirely.
 # The content tree renamed every `script_<id>.cs2`; this is script 73, and it
 # still carries its id in a leading `// <id>` comment.
-CHAT_ENTER = Path("scripts/osrs243/chatdefault_onkey.cs2")
+CHAT_ENTER = Path("clientscripts/osrs243/chatdefault_onkey.cs2")
 # The one file osrs243's script list names for it (tools/world_lists.py find spec).
 CRYSTAL_PROC = "skill_combat/player/crystal_set.rs2"
 PACKET_TABLE = Path("src/torirsserver/wire/osrs239/osrs239_prots.h")

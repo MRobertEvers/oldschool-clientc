@@ -1,251 +1,251 @@
 type	id	name	home_folder	home_file	confidence	reason
-loc	9118	loc_9118	minigames/minigame_blastfurnace	configs/blastfurnace.loc	medium	near blast_furnace pipes; placed 30_77
-loc	9119	loc_9119	minigames/minigame_blastfurnace	configs/blastfurnace.loc	medium	near blast_furnace pipes; placed 30_77
-loc	9122	loc_9122	minigames/minigame_blastfurnace	configs/blastfurnace.loc	medium	near blast_furnace pipes; placed 30_77
-loc	9124	loc_9124	minigames/minigame_blastfurnace	configs/blastfurnace.loc	medium	near blast_furnace pipes; placed 30_77
-loc	9125	loc_9125	minigames/minigame_blastfurnace	configs/blastfurnace.loc	medium	near blast_furnace pipes; placed 30_77
-loc	9126	loc_9126	minigames/minigame_blastfurnace	configs/blastfurnace.loc	medium	near blast_furnace pipes; placed 30_77
-loc	9127	loc_9127	minigames/minigame_blastfurnace	configs/blastfurnace.loc	medium	near blast_furnace pipes; placed 30_77
-loc	9128	loc_9128	minigames/minigame_blastfurnace	configs/blastfurnace.loc	medium	near blast_furnace pipes; placed 30_77
-loc	9129	loc_9129	minigames/minigame_blastfurnace	configs/blastfurnace.loc	medium	near blast_furnace pipes; placed 30_77
-loc	9130	loc_9130	minigames/minigame_blastfurnace	configs/blastfurnace.loc	medium	near blast_furnace pipes; placed 30_77
-loc	9131	loc_9131	minigames/minigame_blastfurnace	configs/blastfurnace.loc	medium	near blast_furnace pipes; placed 30_77
-loc	9132	loc_9132	minigames/minigame_blastfurnace	configs/blastfurnace.loc	medium	near blast_furnace pipes; placed 30_77
-loc	9133	loc_9133	minigames/minigame_blastfurnace	configs/blastfurnace.loc	medium	near blast_furnace pipes; placed 30_77
-loc	9134	loc_9134	minigames/minigame_blastfurnace	configs/blastfurnace.loc	medium	near blast_furnace pipes; placed 30_77
-loc	9135	loc_9135	minigames/minigame_blastfurnace	configs/blastfurnace.loc	medium	near blast_furnace pipes; placed 30_77
-loc	9136	loc_9136	minigames/minigame_blastfurnace	configs/blastfurnace.loc	medium	near blast_furnace pipes; placed 30_77
-loc	9137	loc_9137	minigames/minigame_blastfurnace	configs/blastfurnace.loc	medium	near blast_furnace pipes; placed 30_77
-loc	9139	loc_9139	minigames/minigame_blastfurnace	configs/blastfurnace.loc	medium	near blast_furnace pipes; placed 30_77
-loc	9153	loc_9153	areas/draynor	configs/draynor.loc	high	placed draynor high; near draynor
-loc	9154	loc_9154	areas/draynor	configs/draynor.loc	high	placed draynor high; near draynor
-loc	9162	loc_9162	quests/quest_gardenoftranquility	configs/gardenoftranquility.loc	low	near ids only
-loc	9163	loc_9163	quests/quest_gardenoftranquility	configs/gardenoftranquility.loc	low	near ids only
-loc	9164	loc_9164	quests/quest_gardenoftranquility	configs/gardenoftranquility.loc	low	near ids only
-loc	9165	loc_9165	quests/quest_gardenoftranquility	configs/gardenoftranquility.loc	high	placed varrock garden; names GoT records
-loc	9174	loc_9174	quests/quest_gardenoftranquility	configs/gardenoftranquility.loc	high	placed varrock garden; names GoT records
-loc	9175	loc_9175	quests/quest_gardenoftranquility	configs/gardenoftranquility.loc	high	placed varrock garden; names GoT records
-loc	9176	loc_9176	quests/quest_gardenoftranquility	configs/gardenoftranquility.loc	high	placed varrock garden; names GoT records
-loc	9197	loc_9197	quests/quest_gardenoftranquility	configs/gardenoftranquility.loc	high	placed varrock garden; names GoT records
-loc	9198	loc_9198	quests/quest_gardenoftranquility	configs/gardenoftranquility.loc	high	placed varrock garden; names GoT records
-loc	9209	loc_9209	quests/quest_gardenoftranquility	configs/gardenoftranquility.loc	high	placed varrock garden; names GoT records
-loc	9223	loc_9223	quests/quest_gardenoftranquility	configs/gardenoftranquility.loc	high	placed varrock garden; names GoT records
-loc	9232	loc_9232	quests/quest_gardenoftranquility	configs/gardenoftranquility.loc	high	placed varrock garden; names GoT records
-loc	9250	loc_9250	quests/quest_gardenoftranquility	configs/gardenoftranquility.loc	low	near GoT; placed in other town
-loc	9251	loc_9251	quests/quest_gardenoftranquility	configs/gardenoftranquility.loc	low	near GoT; placed in other town
-loc	9252	loc_9252	quests/quest_gardenoftranquility	configs/gardenoftranquility.loc	medium	near and names GoT; placed varrock
-loc	9253	loc_9253	quests/quest_gardenoftranquility	configs/gardenoftranquility.loc	medium	near and names GoT; placed varrock
-loc	9254	loc_9254	quests/quest_gardenoftranquility	configs/gardenoftranquility.loc	low	near GoT; placed in other town
-loc	9258	loc_9258	ladders_stairs	configs/ladders.loc	low	hole use; no area; near ids
-loc	9259	loc_9259	ladders_stairs	configs/ladders.loc	low	hole use; no area; near ids
-loc	9264	loc_9264	quests/quest_gardenoftranquility	configs/gardenoftranquility.loc	medium	near GoT; placed varrock 50_54
-loc	9265	loc_9265	quests/quest_gardenoftranquility	configs/gardenoftranquility.loc	medium	near GoT; placed varrock 50_54
-loc	9266	loc_9266	quests/quest_gardenoftranquility	configs/gardenoftranquility.loc	medium	near GoT; placed varrock 50_54
-loc	9267	loc_9267	quests/quest_gardenoftranquility	configs/gardenoftranquility.loc	medium	near GoT; placed varrock 50_54
-loc	9269	loc_9269	quests/quest_gardenoftranquility	configs/gardenoftranquility.loc	medium	near GoT; placed varrock 50_54
-loc	9272	loc_9272	quests/quest_gardenoftranquility	configs/gardenoftranquility.loc	medium	near GoT; placed varrock 50_54
-loc	9273	loc_9273	quests/quest_gardenoftranquility	configs/gardenoftranquility.loc	medium	near GoT; placed varrock 50_54
-loc	9275	loc_9275	quests/quest_gardenoftranquility	configs/gardenoftranquility.loc	medium	near GoT; placed varrock 50_54
-loc	9276	loc_9276	quests/quest_gardenoftranquility	configs/gardenoftranquility.loc	medium	near GoT; placed varrock 50_54
-loc	9277	loc_9277	quests/quest_gardenoftranquility	configs/gardenoftranquility.loc	medium	near GoT; placed varrock 50_54
-loc	9279	loc_9279	quests/quest_gardenoftranquility	configs/gardenoftranquility.loc	low	near GoT; square 38_49 unknown
-loc	9280	loc_9280	quests/quest_gardenoftranquility	configs/gardenoftranquility.loc	medium	near GoT; placed varrock 50_54
-loc	9281	loc_9281	quests/quest_gardenoftranquility	configs/gardenoftranquility.loc	medium	near GoT; placed varrock 50_54
-loc	9282	loc_9282	quests/quest_gardenoftranquility	configs/gardenoftranquility.loc	medium	near GoT; placed varrock 50_54
-loc	9283	loc_9283	quests/quest_gardenoftranquility	configs/gardenoftranquility.loc	medium	near GoT; placed varrock 50_54
-loc	9284	loc_9284	quests/quest_gardenoftranquility	configs/gardenoftranquility.loc	medium	near GoT; placed varrock 50_54
-loc	9285	loc_9285	quests/quest_gardenoftranquility	configs/gardenoftranquility.loc	low	near GoT; square 38_49 unknown
-loc	9286	loc_9286	quests/quest_gardenoftranquility	configs/gardenoftranquility.loc	low	near GoT; square 38_49 unknown
-loc	9288	loc_9288	quests/quest_gardenoftranquility	configs/gardenoftranquility.loc	medium	near GoT; placed varrock 50_54
-loc	9289	loc_9289	quests/quest_gardenoftranquility	configs/gardenoftranquility.loc	medium	near GoT; placed varrock 50_54
-loc	9293	loc_9293	skill_agility	configs/agility.loc	medium	agility obstacle name and ops
-loc	9294	loc_9294	skill_agility	configs/agility.loc	medium	agility obstacle name and ops
-loc	9295	loc_9295	skill_agility	configs/agility.loc	medium	agility obstacle name and ops
-loc	9296	loc_9296	skill_agility	configs/agility.loc	medium	agility obstacle name and ops
-loc	9297	loc_9297	skill_agility	configs/agility.loc	medium	agility obstacle name and ops
-loc	9298	loc_9298	skill_agility	configs/agility.loc	medium	agility obstacle name and ops
-loc	9301	loc_9301	skill_agility	configs/agility.loc	medium	agility obstacle name and ops
-loc	9302	loc_9302	skill_agility	configs/agility.loc	medium	agility obstacle name and ops
-loc	9303	loc_9303	skill_agility	configs/agility.loc	medium	agility obstacle name and ops
-loc	9304	loc_9304	skill_agility	configs/agility.loc	medium	agility obstacle name and ops
-loc	9305	loc_9305	skill_agility	configs/agility.loc	medium	agility obstacle name and ops
-loc	9306	loc_9306	skill_agility	configs/agility.loc	medium	agility obstacle name and ops
-loc	9309	loc_9309	skill_agility	configs/agility.loc	medium	agility obstacle name and ops
-loc	9310	loc_9310	skill_agility	configs/agility.loc	medium	agility obstacle name and ops
-loc	9315	loc_9315	skill_agility	configs/agility.loc	medium	agility obstacle name and ops
-loc	9316	loc_9316	skill_agility	configs/agility.loc	medium	agility obstacle name and ops
-loc	9317	loc_9317	skill_agility	configs/agility.loc	medium	agility obstacle name and ops
-loc	9318	loc_9318	skill_agility	configs/agility.loc	low	beside agility rocks; near ids
-loc	9319	loc_9319	skill_agility	configs/agility.loc	medium	agility obstacle name and ops
-loc	9320	loc_9320	skill_agility	configs/agility.loc	medium	agility obstacle name and ops
-loc	9321	loc_9321	skill_agility	configs/agility.loc	medium	agility obstacle name and ops
-loc	9322	loc_9322	skill_agility	configs/agility.loc	medium	agility obstacle name and ops
-loc	9323	loc_9323	skill_agility	configs/agility.loc	medium	agility obstacle name and ops
-loc	9324	loc_9324	skill_agility	configs/agility.loc	medium	agility obstacle name and ops
-loc	9325	loc_9325	skill_agility	configs/agility.loc	medium	agility obstacle name and ops
-loc	9326	loc_9326	skill_agility	configs/agility.loc	medium	agility obstacle name and ops
-loc	9328	loc_9328	skill_agility	configs/agility.loc	medium	agility obstacle name and ops
-loc	9329	loc_9329	skill_agility	configs/agility.loc	medium	agility obstacle name and ops
-loc	9330	loc_9330	skill_agility	configs/agility.loc	medium	agility obstacle name and ops
-loc	9331	loc_9331	skill_agility	configs/agility.loc	medium	agility obstacle name and ops
-loc	9332	loc_9332	skill_agility	configs/agility.loc	medium	agility obstacle name and ops
-loc	9333	loc_9333	skill_agility	configs/agility.loc	low	beside agility rocks; near ids
-loc	9334	loc_9334	skill_agility	configs/agility.loc	medium	agility obstacle name and ops
-loc	9335	loc_9335	skill_agility	configs/agility.loc	medium	agility obstacle name and ops
-loc	9336	loc_9336	skill_agility	configs/agility.loc	medium	agility obstacle name and ops
-loc	9337	loc_9337	skill_agility	configs/agility.loc	medium	agility obstacle name and ops
-loc	9341	loc_9341	areas/area_mor_ul_rek	configs/mor_ul_rek.loc	medium	placed mor_ul_rek; near mor_ul_rek
-loc	9342	loc_9342	areas/area_mor_ul_rek	configs/mor_ul_rek.loc	medium	placed mor_ul_rek; near mor_ul_rek
-loc	9343	loc_9343	areas/area_mor_ul_rek	configs/mor_ul_rek.loc	medium	placed mor_ul_rek; near mor_ul_rek
-loc	9344	loc_9344	areas/area_mor_ul_rek	configs/mor_ul_rek.loc	medium	placed mor_ul_rek; near mor_ul_rek
-loc	9345	loc_9345	areas/area_mor_ul_rek	configs/mor_ul_rek.loc	medium	placed mor_ul_rek; near mor_ul_rek
-loc	9346	loc_9346	areas/area_mor_ul_rek	configs/mor_ul_rek.loc	medium	placed mor_ul_rek; near mor_ul_rek
-loc	9347	loc_9347	areas/area_mor_ul_rek	configs/mor_ul_rek.loc	medium	placed mor_ul_rek; near mor_ul_rek
-loc	9348	loc_9348	areas/area_mor_ul_rek	configs/mor_ul_rek.loc	medium	placed mor_ul_rek; near mor_ul_rek
-loc	9349	loc_9349	areas/area_mor_ul_rek	configs/mor_ul_rek.loc	medium	placed mor_ul_rek; near mor_ul_rek
-loc	9350	loc_9350	areas/area_mor_ul_rek	configs/mor_ul_rek.loc	medium	placed mor_ul_rek; near mor_ul_rek
-loc	9351	loc_9351	areas/area_mor_ul_rek	configs/mor_ul_rek.loc	medium	placed mor_ul_rek; near mor_ul_rek
-loc	9352	loc_9352	areas/area_mor_ul_rek	configs/mor_ul_rek.loc	medium	placed mor_ul_rek; near mor_ul_rek
-loc	9353	loc_9353	areas/area_mor_ul_rek	configs/mor_ul_rek.loc	medium	placed mor_ul_rek; near mor_ul_rek
-loc	9356	loc_9356	areas/area_mor_ul_rek	configs/mor_ul_rek.loc	medium	placed mor_ul_rek; near mor_ul_rek
-loc	9357	loc_9357	areas/area_mor_ul_rek	configs/mor_ul_rek.loc	medium	placed mor_ul_rek; near mor_ul_rek
-loc	9358	loc_9358	areas/area_mor_ul_rek	configs/mor_ul_rek.loc	low	cave entrance; near mor_ul_rek only
-loc	9359	loc_9359	areas/area_mor_ul_rek	configs/mor_ul_rek.loc	medium	placed mor_ul_rek; near mor_ul_rek
-loc	9360	loc_9360	areas/area_mor_ul_rek	configs/mor_ul_rek.loc	medium	placed mor_ul_rek; near mor_ul_rek
-loc	9361	loc_9361	areas/area_mor_ul_rek	configs/mor_ul_rek.loc	medium	placed mor_ul_rek; near mor_ul_rek
-loc	9362	loc_9362	areas/area_mor_ul_rek	configs/mor_ul_rek.loc	medium	placed mor_ul_rek; near mor_ul_rek
-loc	9363	loc_9363	areas/area_mor_ul_rek	configs/mor_ul_rek.loc	medium	placed mor_ul_rek; near mor_ul_rek
-loc	9364	loc_9364	areas/area_mor_ul_rek	configs/mor_ul_rek.loc	medium	placed mor_ul_rek; near mor_ul_rek
-loc	9365	loc_9365	areas/area_mor_ul_rek	configs/mor_ul_rek.loc	medium	placed mor_ul_rek; near mor_ul_rek
-loc	9367	loc_9367	areas/area_mor_ul_rek	configs/mor_ul_rek.loc	medium	hot vent door; near mor_ul_rek
-loc	9368	loc_9368	areas/area_mor_ul_rek	configs/mor_ul_rek.loc	medium	placed mor_ul_rek; near mor_ul_rek
-loc	9369	loc_9369	areas/area_mor_ul_rek	configs/mor_ul_rek.loc	medium	placed mor_ul_rek; near mor_ul_rek
-loc	9370	loc_9370	areas/area_mor_ul_rek	configs/mor_ul_rek.loc	medium	placed mor_ul_rek; near mor_ul_rek
-loc	9371	loc_9371	areas/area_mor_ul_rek	configs/mor_ul_rek.loc	medium	placed mor_ul_rek; near mor_ul_rek
-loc	9372	loc_9372	areas/area_mor_ul_rek	configs/mor_ul_rek.loc	medium	placed mor_ul_rek; near mor_ul_rek
-loc	9373	loc_9373	areas/area_mor_ul_rek	configs/mor_ul_rek.loc	medium	placed mor_ul_rek; near mor_ul_rek
-loc	9374	loc_9374	areas/area_mor_ul_rek	configs/mor_ul_rek.loc	medium	placed mor_ul_rek; near mor_ul_rek
-loc	9375	loc_9375	general	configs/scenery.loc	low	generic scenery in several areas
-loc	9376	loc_9376	areas/area_mor_ul_rek	configs/mor_ul_rek.loc	medium	placed mor_ul_rek; near mor_ul_rek
-loc	9377	loc_9377	areas/area_mor_ul_rek	configs/mor_ul_rek.loc	medium	placed mor_ul_rek; near mor_ul_rek
-loc	9378	loc_9378	areas/area_mor_ul_rek	configs/mor_ul_rek.loc	medium	placed mor_ul_rek; near mor_ul_rek
-loc	9379	loc_9379	areas/area_mor_ul_rek	configs/mor_ul_rek.loc	medium	placed mor_ul_rek; near mor_ul_rek
-loc	9383	loc_9383	areas/area_mor_ul_rek	configs/mor_ul_rek.loc	medium	placed mor_ul_rek; near mor_ul_rek
-loc	9384	loc_9384	areas/area_mor_ul_rek	configs/mor_ul_rek.loc	medium	placed mor_ul_rek; near mor_ul_rek
-loc	9386	loc_9386	areas/area_mor_ul_rek	configs/mor_ul_rek.loc	medium	placed mor_ul_rek; near mor_ul_rek
-loc	9392	loc_9392	areas/area_mor_ul_rek	configs/mor_ul_rek.loc	medium	placed mor_ul_rek; near mor_ul_rek
-loc	9393	loc_9393	areas/area_mor_ul_rek	configs/mor_ul_rek.loc	medium	placed mor_ul_rek; near mor_ul_rek
-loc	9394	loc_9394	areas/area_mor_ul_rek	configs/mor_ul_rek.loc	medium	placed mor_ul_rek; near mor_ul_rek
-loc	9395	loc_9395	areas/area_mor_ul_rek	configs/mor_ul_rek.loc	medium	placed mor_ul_rek; near mor_ul_rek
-loc	9396	loc_9396	areas/area_mor_ul_rek	configs/mor_ul_rek.loc	medium	placed mor_ul_rek; near mor_ul_rek
-loc	9397	loc_9397	areas/area_mor_ul_rek	configs/mor_ul_rek.loc	medium	placed mor_ul_rek; near mor_ul_rek
-loc	9399	loc_9399	quests/quest_atailoftwocats	configs/atailoftwocats.loc	medium	near and names A Tail of Two Cats
-loc	9409	loc_9409	quests/quest_atailoftwocats	configs/atailoftwocats.loc	medium	near and names A Tail of Two Cats
-loc	9410	loc_9410	quests/quest_atailoftwocats	configs/atailoftwocats.loc	medium	near and names A Tail of Two Cats
-loc	9411	loc_9411	quests/quest_atailoftwocats	configs/atailoftwocats.loc	medium	near and names A Tail of Two Cats
-loc	9412	loc_9412	quests/quest_atailoftwocats	configs/atailoftwocats.loc	medium	near and names A Tail of Two Cats
-loc	9413	loc_9413	quests/quest_atailoftwocats	configs/atailoftwocats.loc	medium	near and names A Tail of Two Cats
-loc	9414	loc_9414	quests/quest_atailoftwocats	configs/atailoftwocats.loc	medium	near and names A Tail of Two Cats
-loc	9415	loc_9415	quests/quest_atailoftwocats	configs/atailoftwocats.loc	medium	near and names A Tail of Two Cats
-loc	9416	loc_9416	quests/quest_atailoftwocats	configs/atailoftwocats.loc	medium	near and names A Tail of Two Cats
-loc	9417	loc_9417	quests/quest_atailoftwocats	configs/atailoftwocats.loc	medium	near and names A Tail of Two Cats
-loc	9418	loc_9418	quests/quest_atailoftwocats	configs/atailoftwocats.loc	medium	near and names A Tail of Two Cats
-loc	9419	loc_9419	quests/quest_atailoftwocats	configs/atailoftwocats.loc	medium	near and names A Tail of Two Cats
-loc	9420	loc_9420	quests/quest_atailoftwocats	configs/atailoftwocats.loc	medium	near and names A Tail of Two Cats
-loc	9421	loc_9421	quests/quest_atailoftwocats	configs/atailoftwocats.loc	medium	near and names A Tail of Two Cats
-loc	9422	loc_9422	quests/quest_atailoftwocats	configs/atailoftwocats.loc	medium	near and names A Tail of Two Cats
-loc	9423	loc_9423	quests/quest_atailoftwocats	configs/atailoftwocats.loc	medium	near and names A Tail of Two Cats
-loc	9424	loc_9424	quests/quest_atailoftwocats	configs/atailoftwocats.loc	medium	near and names A Tail of Two Cats
-loc	9425	loc_9425	quests/quest_atailoftwocats	configs/atailoftwocats.loc	medium	near and names A Tail of Two Cats
-loc	9426	loc_9426	quests/quest_atailoftwocats	configs/atailoftwocats.loc	medium	near and names A Tail of Two Cats
-loc	9427	loc_9427	quests/quest_atailoftwocats	configs/atailoftwocats.loc	medium	near and names A Tail of Two Cats
-loc	9428	loc_9428	quests/quest_atailoftwocats	configs/atailoftwocats.loc	medium	near and names A Tail of Two Cats
-loc	9429	loc_9429	quests/quest_atailoftwocats	configs/atailoftwocats.loc	medium	near and names A Tail of Two Cats
-loc	9435	loc_9435	quests/quest_atailoftwocats	configs/atailoftwocats.loc	medium	near and names A Tail of Two Cats
-loc	9438	loc_9438	quests/quest_atailoftwocats	configs/atailoftwocats.loc	medium	near and names A Tail of Two Cats
-loc	9442	loc_9442	quests/quest_atailoftwocats	configs/atailoftwocats.loc	medium	near and names A Tail of Two Cats
-loc	9447	loc_9447	quests/quest_atailoftwocats	configs/atailoftwocats.loc	low	near ids only
-loc	9453	loc_9453	transport_ship	configs/transport_ship.loc	low	ship locs placed at several ports
-loc	9454	loc_9454	transport_ship	configs/transport_ship.loc	low	ship locs placed at several ports
-loc	9455	loc_9455	quests/quest_atailoftwocats	configs/atailoftwocats.loc	low	near ids only
-loc	9457	loc_9457	transport_ship	configs/transport_ship.loc	low	ship locs placed at several ports
-loc	9458	loc_9458	transport_ship	configs/transport_ship.loc	low	ship locs placed at several ports
-loc	9459	loc_9459	transport_ship	configs/transport_ship.loc	low	ship locs placed at several ports
-loc	9460	loc_9460	quests/quest_atailoftwocats	configs/atailoftwocats.loc	low	near ids only
-loc	9461	loc_9461	quests/quest_atailoftwocats	configs/atailoftwocats.loc	low	near ids only
-loc	9462	loc_9462	quests/quest_atailoftwocats	configs/atailoftwocats.loc	low	near ids only
-loc	9472	loc_9472	ladders_stairs	configs/ladders.loc	low	near ladders_stairs; no single area
-loc	9473	loc_9473	areas/area_port_sarim	configs/port_sarim.loc	medium	placed port sarim high
-loc	9474	loc_9474	areas/area_port_sarim	configs/port_sarim.loc	medium	placed port sarim high
-loc	9475	loc_9475	areas/area_port_sarim	configs/port_sarim.loc	medium	placed port sarim high
-loc	9476	loc_9476	ladders_stairs	configs/ladders.loc	low	near ladders_stairs; no single area
-loc	9478	loc_9478	ladders_stairs	configs/ladders.loc	low	near ladders_stairs; no single area
-loc	9479	loc_9479	ladders_stairs	configs/ladders.loc	low	near ladders_stairs; no single area
-loc	9480	loc_9480	ladders_stairs	configs/ladders.loc	low	near ladders_stairs; no single area
-loc	9481	loc_9481	ladders_stairs	configs/ladders.loc	low	near ladders_stairs; no single area
-loc	9482	loc_9482	ladders_stairs	configs/ladders.loc	low	near ladders_stairs; no single area
-loc	9483	loc_9483	ladders_stairs	configs/ladders.loc	low	near ladders_stairs; no single area
-loc	9484	loc_9484	ladders_stairs	configs/ladders.loc	low	near ladders_stairs; no single area
-loc	9485	loc_9485	ladders_stairs	configs/ladders.loc	low	near ladders_stairs; no single area
-loc	9486	loc_9486	ladders_stairs	configs/ladders.loc	low	near ladders_stairs; no single area
-loc	9487	loc_9487	ladders_stairs	configs/ladders.loc	low	near ladders_stairs; no single area
-loc	9488	loc_9488	ladders_stairs	configs/ladders.loc	low	near ladders_stairs; no single area
-loc	9489	loc_9489	areas/edgeville	configs/edgeville.loc	low	placed edgeville medium; near ladders
-loc	9490	loc_9490	ladders_stairs	configs/ladders.loc	low	near ladders_stairs; no single area
-loc	9491	loc_9491	areas/edgeville	configs/edgeville.loc	low	placed edgeville medium; near ladders
-loc	9492	loc_9492	areas/edgeville	configs/edgeville.loc	low	placed edgeville medium; near ladders
-loc	9502	loc_9502	general	configs/scenery.loc	low	generic scenery in several areas
-loc	9503	loc_9503	general	configs/scenery.loc	low	generic scenery in several areas
-loc	9504	loc_9504	general	configs/scenery.loc	low	generic scenery in several areas
-loc	9505	loc_9505	general	configs/scenery.loc	low	generic scenery in several areas
-loc	9506	loc_9506	general	configs/scenery.loc	low	generic scenery in several areas
-loc	9507	loc_9507	general	configs/scenery.loc	low	generic scenery in several areas
-loc	9511	loc_9511	areas/area_port_sarim	configs/port_sarim.loc	low	near port_sarim; mixed placement
-loc	9512	loc_9512	areas/area_port_sarim	configs/port_sarim.loc	low	near port_sarim; mixed placement
-loc	9513	loc_9513	areas/area_port_sarim	configs/port_sarim.loc	medium	placed port sarim high
-loc	9517	loc_9517	areas/area_port_sarim	configs/port_sarim.loc	medium	placed port sarim high
-loc	9518	loc_9518	areas/area_port_sarim	configs/port_sarim.loc	medium	placed port sarim high
-loc	9539	loc_9539	areas/area_port_sarim	configs/port_sarim.loc	medium	placed port sarim high
-loc	9541	loc_9541	areas/area_port_sarim	configs/port_sarim.loc	medium	placed port sarim high
-loc	9542	loc_9542	areas/area_port_sarim	configs/port_sarim.loc	medium	placed port sarim high
-loc	9543	loc_9543	areas/area_port_sarim	configs/port_sarim.loc	medium	placed port sarim high
-loc	9544	loc_9544	general	configs/scenery.loc	low	generic scenery in several areas
-loc	9547	loc_9547	areas/area_port_sarim	configs/port_sarim.loc	low	near port_sarim; mixed placement
-loc	9550	loc_9550	ladders_stairs	configs/ladders.loc	low	near ladders_stairs; no single area
-loc	9551	loc_9551	ladders_stairs	configs/ladders.loc	low	near ladders_stairs; no single area
-loc	9552	loc_9552	ladders_stairs	configs/ladders.loc	low	near ladders_stairs; no single area
-loc	9553	loc_9553	ladders_stairs	configs/ladders.loc	low	near ladders_stairs; no single area
-loc	9554	loc_9554	ladders_stairs	configs/ladders.loc	low	near ladders_stairs; no single area
-loc	9555	loc_9555	ladders_stairs	configs/ladders.loc	low	near ladders_stairs; no single area
-loc	9556	loc_9556	ladders_stairs	configs/ladders.loc	low	near ladders_stairs; no single area
-loc	9557	loc_9557	ladders_stairs	configs/ladders.loc	low	near ladders_stairs; no single area
-loc	9569	loc_9569	minigames/game_trail	configs/trail.loc	low	near ids only
-loc	9570	loc_9570	minigames/game_trail	configs/trail.loc	low	near ids only
-loc	9571	loc_9571	minigames/game_trail	configs/trail.loc	low	near ids only
-loc	9573	loc_9573	minigames/game_trail	configs/trail.loc	low	near ids only
-loc	9574	loc_9574	minigames/game_trail	configs/trail.loc	low	near ids only
-loc	9575	loc_9575	minigames/game_trail	configs/trail.loc	low	near ids only
-loc	9576	loc_9576	minigames/game_trail	configs/trail.loc	low	near ids only
-loc	9577	loc_9577	minigames/game_trail	configs/trail.loc	low	near ids only
-loc	9578	loc_9578	minigames/game_trail	configs/trail.loc	low	near ids only
-loc	9579	loc_9579	minigames/game_trail	configs/trail.loc	low	near ids only
-loc	9580	loc_9580	minigames/game_trail	configs/trail.loc	low	near ids only
-loc	9581	loc_9581	minigames/game_trail	configs/trail.loc	low	near ids only
-loc	9583	loc_9583	areas/area_port_sarim	configs/port_sarim.loc	medium	placed port sarim high
-loc	9585	loc_9585	areas/draynor	configs/draynor.loc	medium	placed draynor high
-loc	9586	loc_9586	areas/area_port_sarim	configs/port_sarim.loc	medium	placed port sarim high
-loc	9587	loc_9587	areas/area_white_wolf_mountain	configs/white_wolf_mountain.loc	medium	placed white wolf mountain high
-loc	9588	loc_9588	areas/area_white_wolf_mountain	configs/white_wolf_mountain.loc	medium	placed white wolf mountain high
-loc	9589	loc_9589	areas/barbarian_village	configs/barbarian_village.loc	medium	placed barbarian village
-loc	9590	loc_9590	areas/area_white_wolf_mountain	configs/white_wolf_mountain.loc	medium	placed white wolf mountain high
-loc	9591	loc_9591	areas/area_white_wolf_mountain	configs/white_wolf_mountain.loc	medium	placed white wolf mountain high
-loc	9593	loc_9593	areas/area_white_wolf_mountain	configs/white_wolf_mountain.loc	medium	placed white wolf mountain high
-loc	9594	loc_9594	areas/area_white_wolf_mountain	configs/white_wolf_mountain.loc	medium	placed white wolf mountain high
-loc	9595	loc_9595	ladders_stairs	configs/ladders.loc	low	near ladders_stairs; no single area
-loc	9596	loc_9596	areas/area_asgarnia_ice_cave	configs/asgarnia_ice_cave.loc	low	placed ice cave; near ladders
-loc	9598	loc_9598	ladders_stairs	configs/ladders.loc	low	near ladders_stairs; no single area
-loc	9599	loc_9599	ladders_stairs	configs/ladders.loc	low	near ladders_stairs; no single area
-loc	9600	loc_9600	ladders_stairs	configs/ladders.loc	low	near ladders_stairs; no single area
-loc	9601	loc_9601	areas/area_asgarnia_ice_cave	configs/asgarnia_ice_cave.loc	medium	placed ice cave
-loc	9613	loc_9613	areas/rimmington	configs/rimmington.loc	medium	placed rimmington high; table
-loc	9615	loc_9615	areas/rimmington	configs/rimmington.loc	medium	placed rimmington high; table
+loc	9118	loc_9118	minigames/minigame_blastfurnace	blastfurnace.loc	medium	near blast_furnace pipes; placed 30_77
+loc	9119	loc_9119	minigames/minigame_blastfurnace	blastfurnace.loc	medium	near blast_furnace pipes; placed 30_77
+loc	9122	loc_9122	minigames/minigame_blastfurnace	blastfurnace.loc	medium	near blast_furnace pipes; placed 30_77
+loc	9124	loc_9124	minigames/minigame_blastfurnace	blastfurnace.loc	medium	near blast_furnace pipes; placed 30_77
+loc	9125	loc_9125	minigames/minigame_blastfurnace	blastfurnace.loc	medium	near blast_furnace pipes; placed 30_77
+loc	9126	loc_9126	minigames/minigame_blastfurnace	blastfurnace.loc	medium	near blast_furnace pipes; placed 30_77
+loc	9127	loc_9127	minigames/minigame_blastfurnace	blastfurnace.loc	medium	near blast_furnace pipes; placed 30_77
+loc	9128	loc_9128	minigames/minigame_blastfurnace	blastfurnace.loc	medium	near blast_furnace pipes; placed 30_77
+loc	9129	loc_9129	minigames/minigame_blastfurnace	blastfurnace.loc	medium	near blast_furnace pipes; placed 30_77
+loc	9130	loc_9130	minigames/minigame_blastfurnace	blastfurnace.loc	medium	near blast_furnace pipes; placed 30_77
+loc	9131	loc_9131	minigames/minigame_blastfurnace	blastfurnace.loc	medium	near blast_furnace pipes; placed 30_77
+loc	9132	loc_9132	minigames/minigame_blastfurnace	blastfurnace.loc	medium	near blast_furnace pipes; placed 30_77
+loc	9133	loc_9133	minigames/minigame_blastfurnace	blastfurnace.loc	medium	near blast_furnace pipes; placed 30_77
+loc	9134	loc_9134	minigames/minigame_blastfurnace	blastfurnace.loc	medium	near blast_furnace pipes; placed 30_77
+loc	9135	loc_9135	minigames/minigame_blastfurnace	blastfurnace.loc	medium	near blast_furnace pipes; placed 30_77
+loc	9136	loc_9136	minigames/minigame_blastfurnace	blastfurnace.loc	medium	near blast_furnace pipes; placed 30_77
+loc	9137	loc_9137	minigames/minigame_blastfurnace	blastfurnace.loc	medium	near blast_furnace pipes; placed 30_77
+loc	9139	loc_9139	minigames/minigame_blastfurnace	blastfurnace.loc	medium	near blast_furnace pipes; placed 30_77
+loc	9153	loc_9153	areas/draynor	draynor.loc	high	placed draynor high; near draynor
+loc	9154	loc_9154	areas/draynor	draynor.loc	high	placed draynor high; near draynor
+loc	9162	loc_9162	quests/quest_gardenoftranquility	gardenoftranquility.loc	low	near ids only
+loc	9163	loc_9163	quests/quest_gardenoftranquility	gardenoftranquility.loc	low	near ids only
+loc	9164	loc_9164	quests/quest_gardenoftranquility	gardenoftranquility.loc	low	near ids only
+loc	9165	loc_9165	quests/quest_gardenoftranquility	gardenoftranquility.loc	high	placed varrock garden; names GoT records
+loc	9174	loc_9174	quests/quest_gardenoftranquility	gardenoftranquility.loc	high	placed varrock garden; names GoT records
+loc	9175	loc_9175	quests/quest_gardenoftranquility	gardenoftranquility.loc	high	placed varrock garden; names GoT records
+loc	9176	loc_9176	quests/quest_gardenoftranquility	gardenoftranquility.loc	high	placed varrock garden; names GoT records
+loc	9197	loc_9197	quests/quest_gardenoftranquility	gardenoftranquility.loc	high	placed varrock garden; names GoT records
+loc	9198	loc_9198	quests/quest_gardenoftranquility	gardenoftranquility.loc	high	placed varrock garden; names GoT records
+loc	9209	loc_9209	quests/quest_gardenoftranquility	gardenoftranquility.loc	high	placed varrock garden; names GoT records
+loc	9223	loc_9223	quests/quest_gardenoftranquility	gardenoftranquility.loc	high	placed varrock garden; names GoT records
+loc	9232	loc_9232	quests/quest_gardenoftranquility	gardenoftranquility.loc	high	placed varrock garden; names GoT records
+loc	9250	loc_9250	quests/quest_gardenoftranquility	gardenoftranquility.loc	low	near GoT; placed in other town
+loc	9251	loc_9251	quests/quest_gardenoftranquility	gardenoftranquility.loc	low	near GoT; placed in other town
+loc	9252	loc_9252	quests/quest_gardenoftranquility	gardenoftranquility.loc	medium	near and names GoT; placed varrock
+loc	9253	loc_9253	quests/quest_gardenoftranquility	gardenoftranquility.loc	medium	near and names GoT; placed varrock
+loc	9254	loc_9254	quests/quest_gardenoftranquility	gardenoftranquility.loc	low	near GoT; placed in other town
+loc	9258	loc_9258	ladders_stairs	ladders.loc	low	hole use; no area; near ids
+loc	9259	loc_9259	ladders_stairs	ladders.loc	low	hole use; no area; near ids
+loc	9264	loc_9264	quests/quest_gardenoftranquility	gardenoftranquility.loc	medium	near GoT; placed varrock 50_54
+loc	9265	loc_9265	quests/quest_gardenoftranquility	gardenoftranquility.loc	medium	near GoT; placed varrock 50_54
+loc	9266	loc_9266	quests/quest_gardenoftranquility	gardenoftranquility.loc	medium	near GoT; placed varrock 50_54
+loc	9267	loc_9267	quests/quest_gardenoftranquility	gardenoftranquility.loc	medium	near GoT; placed varrock 50_54
+loc	9269	loc_9269	quests/quest_gardenoftranquility	gardenoftranquility.loc	medium	near GoT; placed varrock 50_54
+loc	9272	loc_9272	quests/quest_gardenoftranquility	gardenoftranquility.loc	medium	near GoT; placed varrock 50_54
+loc	9273	loc_9273	quests/quest_gardenoftranquility	gardenoftranquility.loc	medium	near GoT; placed varrock 50_54
+loc	9275	loc_9275	quests/quest_gardenoftranquility	gardenoftranquility.loc	medium	near GoT; placed varrock 50_54
+loc	9276	loc_9276	quests/quest_gardenoftranquility	gardenoftranquility.loc	medium	near GoT; placed varrock 50_54
+loc	9277	loc_9277	quests/quest_gardenoftranquility	gardenoftranquility.loc	medium	near GoT; placed varrock 50_54
+loc	9279	loc_9279	quests/quest_gardenoftranquility	gardenoftranquility.loc	low	near GoT; square 38_49 unknown
+loc	9280	loc_9280	quests/quest_gardenoftranquility	gardenoftranquility.loc	medium	near GoT; placed varrock 50_54
+loc	9281	loc_9281	quests/quest_gardenoftranquility	gardenoftranquility.loc	medium	near GoT; placed varrock 50_54
+loc	9282	loc_9282	quests/quest_gardenoftranquility	gardenoftranquility.loc	medium	near GoT; placed varrock 50_54
+loc	9283	loc_9283	quests/quest_gardenoftranquility	gardenoftranquility.loc	medium	near GoT; placed varrock 50_54
+loc	9284	loc_9284	quests/quest_gardenoftranquility	gardenoftranquility.loc	medium	near GoT; placed varrock 50_54
+loc	9285	loc_9285	quests/quest_gardenoftranquility	gardenoftranquility.loc	low	near GoT; square 38_49 unknown
+loc	9286	loc_9286	quests/quest_gardenoftranquility	gardenoftranquility.loc	low	near GoT; square 38_49 unknown
+loc	9288	loc_9288	quests/quest_gardenoftranquility	gardenoftranquility.loc	medium	near GoT; placed varrock 50_54
+loc	9289	loc_9289	quests/quest_gardenoftranquility	gardenoftranquility.loc	medium	near GoT; placed varrock 50_54
+loc	9293	loc_9293	skill_agility	agility.loc	medium	agility obstacle name and ops
+loc	9294	loc_9294	skill_agility	agility.loc	medium	agility obstacle name and ops
+loc	9295	loc_9295	skill_agility	agility.loc	medium	agility obstacle name and ops
+loc	9296	loc_9296	skill_agility	agility.loc	medium	agility obstacle name and ops
+loc	9297	loc_9297	skill_agility	agility.loc	medium	agility obstacle name and ops
+loc	9298	loc_9298	skill_agility	agility.loc	medium	agility obstacle name and ops
+loc	9301	loc_9301	skill_agility	agility.loc	medium	agility obstacle name and ops
+loc	9302	loc_9302	skill_agility	agility.loc	medium	agility obstacle name and ops
+loc	9303	loc_9303	skill_agility	agility.loc	medium	agility obstacle name and ops
+loc	9304	loc_9304	skill_agility	agility.loc	medium	agility obstacle name and ops
+loc	9305	loc_9305	skill_agility	agility.loc	medium	agility obstacle name and ops
+loc	9306	loc_9306	skill_agility	agility.loc	medium	agility obstacle name and ops
+loc	9309	loc_9309	skill_agility	agility.loc	medium	agility obstacle name and ops
+loc	9310	loc_9310	skill_agility	agility.loc	medium	agility obstacle name and ops
+loc	9315	loc_9315	skill_agility	agility.loc	medium	agility obstacle name and ops
+loc	9316	loc_9316	skill_agility	agility.loc	medium	agility obstacle name and ops
+loc	9317	loc_9317	skill_agility	agility.loc	medium	agility obstacle name and ops
+loc	9318	loc_9318	skill_agility	agility.loc	low	beside agility rocks; near ids
+loc	9319	loc_9319	skill_agility	agility.loc	medium	agility obstacle name and ops
+loc	9320	loc_9320	skill_agility	agility.loc	medium	agility obstacle name and ops
+loc	9321	loc_9321	skill_agility	agility.loc	medium	agility obstacle name and ops
+loc	9322	loc_9322	skill_agility	agility.loc	medium	agility obstacle name and ops
+loc	9323	loc_9323	skill_agility	agility.loc	medium	agility obstacle name and ops
+loc	9324	loc_9324	skill_agility	agility.loc	medium	agility obstacle name and ops
+loc	9325	loc_9325	skill_agility	agility.loc	medium	agility obstacle name and ops
+loc	9326	loc_9326	skill_agility	agility.loc	medium	agility obstacle name and ops
+loc	9328	loc_9328	skill_agility	agility.loc	medium	agility obstacle name and ops
+loc	9329	loc_9329	skill_agility	agility.loc	medium	agility obstacle name and ops
+loc	9330	loc_9330	skill_agility	agility.loc	medium	agility obstacle name and ops
+loc	9331	loc_9331	skill_agility	agility.loc	medium	agility obstacle name and ops
+loc	9332	loc_9332	skill_agility	agility.loc	medium	agility obstacle name and ops
+loc	9333	loc_9333	skill_agility	agility.loc	low	beside agility rocks; near ids
+loc	9334	loc_9334	skill_agility	agility.loc	medium	agility obstacle name and ops
+loc	9335	loc_9335	skill_agility	agility.loc	medium	agility obstacle name and ops
+loc	9336	loc_9336	skill_agility	agility.loc	medium	agility obstacle name and ops
+loc	9337	loc_9337	skill_agility	agility.loc	medium	agility obstacle name and ops
+loc	9341	loc_9341	areas/area_mor_ul_rek	mor_ul_rek.loc	medium	placed mor_ul_rek; near mor_ul_rek
+loc	9342	loc_9342	areas/area_mor_ul_rek	mor_ul_rek.loc	medium	placed mor_ul_rek; near mor_ul_rek
+loc	9343	loc_9343	areas/area_mor_ul_rek	mor_ul_rek.loc	medium	placed mor_ul_rek; near mor_ul_rek
+loc	9344	loc_9344	areas/area_mor_ul_rek	mor_ul_rek.loc	medium	placed mor_ul_rek; near mor_ul_rek
+loc	9345	loc_9345	areas/area_mor_ul_rek	mor_ul_rek.loc	medium	placed mor_ul_rek; near mor_ul_rek
+loc	9346	loc_9346	areas/area_mor_ul_rek	mor_ul_rek.loc	medium	placed mor_ul_rek; near mor_ul_rek
+loc	9347	loc_9347	areas/area_mor_ul_rek	mor_ul_rek.loc	medium	placed mor_ul_rek; near mor_ul_rek
+loc	9348	loc_9348	areas/area_mor_ul_rek	mor_ul_rek.loc	medium	placed mor_ul_rek; near mor_ul_rek
+loc	9349	loc_9349	areas/area_mor_ul_rek	mor_ul_rek.loc	medium	placed mor_ul_rek; near mor_ul_rek
+loc	9350	loc_9350	areas/area_mor_ul_rek	mor_ul_rek.loc	medium	placed mor_ul_rek; near mor_ul_rek
+loc	9351	loc_9351	areas/area_mor_ul_rek	mor_ul_rek.loc	medium	placed mor_ul_rek; near mor_ul_rek
+loc	9352	loc_9352	areas/area_mor_ul_rek	mor_ul_rek.loc	medium	placed mor_ul_rek; near mor_ul_rek
+loc	9353	loc_9353	areas/area_mor_ul_rek	mor_ul_rek.loc	medium	placed mor_ul_rek; near mor_ul_rek
+loc	9356	loc_9356	areas/area_mor_ul_rek	mor_ul_rek.loc	medium	placed mor_ul_rek; near mor_ul_rek
+loc	9357	loc_9357	areas/area_mor_ul_rek	mor_ul_rek.loc	medium	placed mor_ul_rek; near mor_ul_rek
+loc	9358	loc_9358	areas/area_mor_ul_rek	mor_ul_rek.loc	low	cave entrance; near mor_ul_rek only
+loc	9359	loc_9359	areas/area_mor_ul_rek	mor_ul_rek.loc	medium	placed mor_ul_rek; near mor_ul_rek
+loc	9360	loc_9360	areas/area_mor_ul_rek	mor_ul_rek.loc	medium	placed mor_ul_rek; near mor_ul_rek
+loc	9361	loc_9361	areas/area_mor_ul_rek	mor_ul_rek.loc	medium	placed mor_ul_rek; near mor_ul_rek
+loc	9362	loc_9362	areas/area_mor_ul_rek	mor_ul_rek.loc	medium	placed mor_ul_rek; near mor_ul_rek
+loc	9363	loc_9363	areas/area_mor_ul_rek	mor_ul_rek.loc	medium	placed mor_ul_rek; near mor_ul_rek
+loc	9364	loc_9364	areas/area_mor_ul_rek	mor_ul_rek.loc	medium	placed mor_ul_rek; near mor_ul_rek
+loc	9365	loc_9365	areas/area_mor_ul_rek	mor_ul_rek.loc	medium	placed mor_ul_rek; near mor_ul_rek
+loc	9367	loc_9367	areas/area_mor_ul_rek	mor_ul_rek.loc	medium	hot vent door; near mor_ul_rek
+loc	9368	loc_9368	areas/area_mor_ul_rek	mor_ul_rek.loc	medium	placed mor_ul_rek; near mor_ul_rek
+loc	9369	loc_9369	areas/area_mor_ul_rek	mor_ul_rek.loc	medium	placed mor_ul_rek; near mor_ul_rek
+loc	9370	loc_9370	areas/area_mor_ul_rek	mor_ul_rek.loc	medium	placed mor_ul_rek; near mor_ul_rek
+loc	9371	loc_9371	areas/area_mor_ul_rek	mor_ul_rek.loc	medium	placed mor_ul_rek; near mor_ul_rek
+loc	9372	loc_9372	areas/area_mor_ul_rek	mor_ul_rek.loc	medium	placed mor_ul_rek; near mor_ul_rek
+loc	9373	loc_9373	areas/area_mor_ul_rek	mor_ul_rek.loc	medium	placed mor_ul_rek; near mor_ul_rek
+loc	9374	loc_9374	areas/area_mor_ul_rek	mor_ul_rek.loc	medium	placed mor_ul_rek; near mor_ul_rek
+loc	9375	loc_9375	general	scenery.loc	low	generic scenery in several areas
+loc	9376	loc_9376	areas/area_mor_ul_rek	mor_ul_rek.loc	medium	placed mor_ul_rek; near mor_ul_rek
+loc	9377	loc_9377	areas/area_mor_ul_rek	mor_ul_rek.loc	medium	placed mor_ul_rek; near mor_ul_rek
+loc	9378	loc_9378	areas/area_mor_ul_rek	mor_ul_rek.loc	medium	placed mor_ul_rek; near mor_ul_rek
+loc	9379	loc_9379	areas/area_mor_ul_rek	mor_ul_rek.loc	medium	placed mor_ul_rek; near mor_ul_rek
+loc	9383	loc_9383	areas/area_mor_ul_rek	mor_ul_rek.loc	medium	placed mor_ul_rek; near mor_ul_rek
+loc	9384	loc_9384	areas/area_mor_ul_rek	mor_ul_rek.loc	medium	placed mor_ul_rek; near mor_ul_rek
+loc	9386	loc_9386	areas/area_mor_ul_rek	mor_ul_rek.loc	medium	placed mor_ul_rek; near mor_ul_rek
+loc	9392	loc_9392	areas/area_mor_ul_rek	mor_ul_rek.loc	medium	placed mor_ul_rek; near mor_ul_rek
+loc	9393	loc_9393	areas/area_mor_ul_rek	mor_ul_rek.loc	medium	placed mor_ul_rek; near mor_ul_rek
+loc	9394	loc_9394	areas/area_mor_ul_rek	mor_ul_rek.loc	medium	placed mor_ul_rek; near mor_ul_rek
+loc	9395	loc_9395	areas/area_mor_ul_rek	mor_ul_rek.loc	medium	placed mor_ul_rek; near mor_ul_rek
+loc	9396	loc_9396	areas/area_mor_ul_rek	mor_ul_rek.loc	medium	placed mor_ul_rek; near mor_ul_rek
+loc	9397	loc_9397	areas/area_mor_ul_rek	mor_ul_rek.loc	medium	placed mor_ul_rek; near mor_ul_rek
+loc	9399	loc_9399	quests/quest_atailoftwocats	atailoftwocats.loc	medium	near and names A Tail of Two Cats
+loc	9409	loc_9409	quests/quest_atailoftwocats	atailoftwocats.loc	medium	near and names A Tail of Two Cats
+loc	9410	loc_9410	quests/quest_atailoftwocats	atailoftwocats.loc	medium	near and names A Tail of Two Cats
+loc	9411	loc_9411	quests/quest_atailoftwocats	atailoftwocats.loc	medium	near and names A Tail of Two Cats
+loc	9412	loc_9412	quests/quest_atailoftwocats	atailoftwocats.loc	medium	near and names A Tail of Two Cats
+loc	9413	loc_9413	quests/quest_atailoftwocats	atailoftwocats.loc	medium	near and names A Tail of Two Cats
+loc	9414	loc_9414	quests/quest_atailoftwocats	atailoftwocats.loc	medium	near and names A Tail of Two Cats
+loc	9415	loc_9415	quests/quest_atailoftwocats	atailoftwocats.loc	medium	near and names A Tail of Two Cats
+loc	9416	loc_9416	quests/quest_atailoftwocats	atailoftwocats.loc	medium	near and names A Tail of Two Cats
+loc	9417	loc_9417	quests/quest_atailoftwocats	atailoftwocats.loc	medium	near and names A Tail of Two Cats
+loc	9418	loc_9418	quests/quest_atailoftwocats	atailoftwocats.loc	medium	near and names A Tail of Two Cats
+loc	9419	loc_9419	quests/quest_atailoftwocats	atailoftwocats.loc	medium	near and names A Tail of Two Cats
+loc	9420	loc_9420	quests/quest_atailoftwocats	atailoftwocats.loc	medium	near and names A Tail of Two Cats
+loc	9421	loc_9421	quests/quest_atailoftwocats	atailoftwocats.loc	medium	near and names A Tail of Two Cats
+loc	9422	loc_9422	quests/quest_atailoftwocats	atailoftwocats.loc	medium	near and names A Tail of Two Cats
+loc	9423	loc_9423	quests/quest_atailoftwocats	atailoftwocats.loc	medium	near and names A Tail of Two Cats
+loc	9424	loc_9424	quests/quest_atailoftwocats	atailoftwocats.loc	medium	near and names A Tail of Two Cats
+loc	9425	loc_9425	quests/quest_atailoftwocats	atailoftwocats.loc	medium	near and names A Tail of Two Cats
+loc	9426	loc_9426	quests/quest_atailoftwocats	atailoftwocats.loc	medium	near and names A Tail of Two Cats
+loc	9427	loc_9427	quests/quest_atailoftwocats	atailoftwocats.loc	medium	near and names A Tail of Two Cats
+loc	9428	loc_9428	quests/quest_atailoftwocats	atailoftwocats.loc	medium	near and names A Tail of Two Cats
+loc	9429	loc_9429	quests/quest_atailoftwocats	atailoftwocats.loc	medium	near and names A Tail of Two Cats
+loc	9435	loc_9435	quests/quest_atailoftwocats	atailoftwocats.loc	medium	near and names A Tail of Two Cats
+loc	9438	loc_9438	quests/quest_atailoftwocats	atailoftwocats.loc	medium	near and names A Tail of Two Cats
+loc	9442	loc_9442	quests/quest_atailoftwocats	atailoftwocats.loc	medium	near and names A Tail of Two Cats
+loc	9447	loc_9447	quests/quest_atailoftwocats	atailoftwocats.loc	low	near ids only
+loc	9453	loc_9453	transport_ship	transport_ship.loc	low	ship locs placed at several ports
+loc	9454	loc_9454	transport_ship	transport_ship.loc	low	ship locs placed at several ports
+loc	9455	loc_9455	quests/quest_atailoftwocats	atailoftwocats.loc	low	near ids only
+loc	9457	loc_9457	transport_ship	transport_ship.loc	low	ship locs placed at several ports
+loc	9458	loc_9458	transport_ship	transport_ship.loc	low	ship locs placed at several ports
+loc	9459	loc_9459	transport_ship	transport_ship.loc	low	ship locs placed at several ports
+loc	9460	loc_9460	quests/quest_atailoftwocats	atailoftwocats.loc	low	near ids only
+loc	9461	loc_9461	quests/quest_atailoftwocats	atailoftwocats.loc	low	near ids only
+loc	9462	loc_9462	quests/quest_atailoftwocats	atailoftwocats.loc	low	near ids only
+loc	9472	loc_9472	ladders_stairs	ladders.loc	low	near ladders_stairs; no single area
+loc	9473	loc_9473	areas/area_port_sarim	port_sarim.loc	medium	placed port sarim high
+loc	9474	loc_9474	areas/area_port_sarim	port_sarim.loc	medium	placed port sarim high
+loc	9475	loc_9475	areas/area_port_sarim	port_sarim.loc	medium	placed port sarim high
+loc	9476	loc_9476	ladders_stairs	ladders.loc	low	near ladders_stairs; no single area
+loc	9478	loc_9478	ladders_stairs	ladders.loc	low	near ladders_stairs; no single area
+loc	9479	loc_9479	ladders_stairs	ladders.loc	low	near ladders_stairs; no single area
+loc	9480	loc_9480	ladders_stairs	ladders.loc	low	near ladders_stairs; no single area
+loc	9481	loc_9481	ladders_stairs	ladders.loc	low	near ladders_stairs; no single area
+loc	9482	loc_9482	ladders_stairs	ladders.loc	low	near ladders_stairs; no single area
+loc	9483	loc_9483	ladders_stairs	ladders.loc	low	near ladders_stairs; no single area
+loc	9484	loc_9484	ladders_stairs	ladders.loc	low	near ladders_stairs; no single area
+loc	9485	loc_9485	ladders_stairs	ladders.loc	low	near ladders_stairs; no single area
+loc	9486	loc_9486	ladders_stairs	ladders.loc	low	near ladders_stairs; no single area
+loc	9487	loc_9487	ladders_stairs	ladders.loc	low	near ladders_stairs; no single area
+loc	9488	loc_9488	ladders_stairs	ladders.loc	low	near ladders_stairs; no single area
+loc	9489	loc_9489	areas/edgeville	edgeville.loc	low	placed edgeville medium; near ladders
+loc	9490	loc_9490	ladders_stairs	ladders.loc	low	near ladders_stairs; no single area
+loc	9491	loc_9491	areas/edgeville	edgeville.loc	low	placed edgeville medium; near ladders
+loc	9492	loc_9492	areas/edgeville	edgeville.loc	low	placed edgeville medium; near ladders
+loc	9502	loc_9502	general	scenery.loc	low	generic scenery in several areas
+loc	9503	loc_9503	general	scenery.loc	low	generic scenery in several areas
+loc	9504	loc_9504	general	scenery.loc	low	generic scenery in several areas
+loc	9505	loc_9505	general	scenery.loc	low	generic scenery in several areas
+loc	9506	loc_9506	general	scenery.loc	low	generic scenery in several areas
+loc	9507	loc_9507	general	scenery.loc	low	generic scenery in several areas
+loc	9511	loc_9511	areas/area_port_sarim	port_sarim.loc	low	near port_sarim; mixed placement
+loc	9512	loc_9512	areas/area_port_sarim	port_sarim.loc	low	near port_sarim; mixed placement
+loc	9513	loc_9513	areas/area_port_sarim	port_sarim.loc	medium	placed port sarim high
+loc	9517	loc_9517	areas/area_port_sarim	port_sarim.loc	medium	placed port sarim high
+loc	9518	loc_9518	areas/area_port_sarim	port_sarim.loc	medium	placed port sarim high
+loc	9539	loc_9539	areas/area_port_sarim	port_sarim.loc	medium	placed port sarim high
+loc	9541	loc_9541	areas/area_port_sarim	port_sarim.loc	medium	placed port sarim high
+loc	9542	loc_9542	areas/area_port_sarim	port_sarim.loc	medium	placed port sarim high
+loc	9543	loc_9543	areas/area_port_sarim	port_sarim.loc	medium	placed port sarim high
+loc	9544	loc_9544	general	scenery.loc	low	generic scenery in several areas
+loc	9547	loc_9547	areas/area_port_sarim	port_sarim.loc	low	near port_sarim; mixed placement
+loc	9550	loc_9550	ladders_stairs	ladders.loc	low	near ladders_stairs; no single area
+loc	9551	loc_9551	ladders_stairs	ladders.loc	low	near ladders_stairs; no single area
+loc	9552	loc_9552	ladders_stairs	ladders.loc	low	near ladders_stairs; no single area
+loc	9553	loc_9553	ladders_stairs	ladders.loc	low	near ladders_stairs; no single area
+loc	9554	loc_9554	ladders_stairs	ladders.loc	low	near ladders_stairs; no single area
+loc	9555	loc_9555	ladders_stairs	ladders.loc	low	near ladders_stairs; no single area
+loc	9556	loc_9556	ladders_stairs	ladders.loc	low	near ladders_stairs; no single area
+loc	9557	loc_9557	ladders_stairs	ladders.loc	low	near ladders_stairs; no single area
+loc	9569	loc_9569	minigames/game_trail	trail.loc	low	near ids only
+loc	9570	loc_9570	minigames/game_trail	trail.loc	low	near ids only
+loc	9571	loc_9571	minigames/game_trail	trail.loc	low	near ids only
+loc	9573	loc_9573	minigames/game_trail	trail.loc	low	near ids only
+loc	9574	loc_9574	minigames/game_trail	trail.loc	low	near ids only
+loc	9575	loc_9575	minigames/game_trail	trail.loc	low	near ids only
+loc	9576	loc_9576	minigames/game_trail	trail.loc	low	near ids only
+loc	9577	loc_9577	minigames/game_trail	trail.loc	low	near ids only
+loc	9578	loc_9578	minigames/game_trail	trail.loc	low	near ids only
+loc	9579	loc_9579	minigames/game_trail	trail.loc	low	near ids only
+loc	9580	loc_9580	minigames/game_trail	trail.loc	low	near ids only
+loc	9581	loc_9581	minigames/game_trail	trail.loc	low	near ids only
+loc	9583	loc_9583	areas/area_port_sarim	port_sarim.loc	medium	placed port sarim high
+loc	9585	loc_9585	areas/draynor	draynor.loc	medium	placed draynor high
+loc	9586	loc_9586	areas/area_port_sarim	port_sarim.loc	medium	placed port sarim high
+loc	9587	loc_9587	areas/area_white_wolf_mountain	white_wolf_mountain.loc	medium	placed white wolf mountain high
+loc	9588	loc_9588	areas/area_white_wolf_mountain	white_wolf_mountain.loc	medium	placed white wolf mountain high
+loc	9589	loc_9589	areas/barbarian_village	barbarian_village.loc	medium	placed barbarian village
+loc	9590	loc_9590	areas/area_white_wolf_mountain	white_wolf_mountain.loc	medium	placed white wolf mountain high
+loc	9591	loc_9591	areas/area_white_wolf_mountain	white_wolf_mountain.loc	medium	placed white wolf mountain high
+loc	9593	loc_9593	areas/area_white_wolf_mountain	white_wolf_mountain.loc	medium	placed white wolf mountain high
+loc	9594	loc_9594	areas/area_white_wolf_mountain	white_wolf_mountain.loc	medium	placed white wolf mountain high
+loc	9595	loc_9595	ladders_stairs	ladders.loc	low	near ladders_stairs; no single area
+loc	9596	loc_9596	areas/area_asgarnia_ice_cave	asgarnia_ice_cave.loc	low	placed ice cave; near ladders
+loc	9598	loc_9598	ladders_stairs	ladders.loc	low	near ladders_stairs; no single area
+loc	9599	loc_9599	ladders_stairs	ladders.loc	low	near ladders_stairs; no single area
+loc	9600	loc_9600	ladders_stairs	ladders.loc	low	near ladders_stairs; no single area
+loc	9601	loc_9601	areas/area_asgarnia_ice_cave	asgarnia_ice_cave.loc	medium	placed ice cave
+loc	9613	loc_9613	areas/rimmington	rimmington.loc	medium	placed rimmington high; table
+loc	9615	loc_9615	areas/rimmington	rimmington.loc	medium	placed rimmington high; table

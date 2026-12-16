@@ -90,7 +90,7 @@ map things. If a row's `sees` is only "dark cave", go back to the frames.
 **The trigger.** Grep the dialogue on screen at the cut:
 
 ```
-grep -rn "There is a cave on the south" OSRS-Content/osrs-content/server/scripts/osrs243/quests/quest_tearsofguthix/
+grep -rn "There is a cave on the south" OSRS-Content/osrs-content/scripts/quests/quest_tearsofguthix/osrs243/
 ```
 
 The cutscene goes between the page that closes as the video cuts and the page
@@ -179,7 +179,7 @@ of that looks like an engine fault.
 
 Put a comment above the block: what it shows, the `VIDEOS.tsv` row and video
 id, the solve candidates, and the shot list path, as the pilot does at
-`quest_tearsofguthix/scripts/tearsofguthix.rs2:145-156`.
+`quest_tearsofguthix/osrs243/tearsofguthix.rs2:145-156`.
 
 **Template A. Camera only, held across dialogue pages (HUD up).**
 

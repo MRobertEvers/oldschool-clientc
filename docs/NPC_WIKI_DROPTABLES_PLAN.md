@@ -1,14 +1,14 @@
 # Giving the rest of the roster real drop tables
 
 > **Layout note (2026-12-15).** Parts of this page predate the current content layout: every
-> record is now authored whole in one home under `server/scripts/<rev>/<area or feature>/configs/`,
+> record is now authored whole in one home under `scripts/<area or feature>/<rev>/`,
 > named by `pack/<world>/<type>.packsources` (docs/PACK_REVCONFIG.md, "The content layout as it is").
 > Where it names a `configs/<rev>/all.<type>` export, a `*.generated.<type>` layer or a tracked
 > `_unpack`, read the record in its home; a server-only param is a `server_param=` line.
 
 ## 0. Where this starts from
 
-Drop tables are not a greenfield feature. `server/scripts/osrs243/drop_tables/scripts/*.rs2`
+Drop tables are not a greenfield feature. `scripts/drop_tables/osrs243/*.rs2`
 (77 files) is a 1:1 port of LostCity's own `drop tables/` directory — 164
 `[ai_queue3,<target>]` bindings, threshold-walk RuneScript (`random(N)` then
 cumulative `if ($dropint < X)`), documented at length in
@@ -21,10 +21,10 @@ plan is downstream of that work, not a repeat of it.
 What that port does **not** cover: anything OSRS added after 2004scape's data
 freeze. Cross-referencing the 1,700-row spawned/attackable roster
 (`wiki/npc_roster.csv`) against every `[ai_queue3,...]` binding in the tree
-(**not just `drop_tables/scripts/`** — the first pass of this plan only
+(**not just `drop_tables/osrs243/`** — the first pass of this plan only
 scanned that directory and overstated the gap by ~200 npcs; quest, minigame
 and boss scripts routinely declare their own death-drop handler outside it,
-e.g. `quest_legends/scripts/ranalph_devere.rs2`. `port_droptables_check.py`
+e.g. `quest_legends/osrs243/ranalph_devere.rs2`. `port_droptables_check.py`
 already scans the whole tree for exactly this reason and should have been
 the model from the start):
 
@@ -245,7 +245,7 @@ documented as out of scope rather than omitted quietly).
    output against a hand-checked page or two, `rabbit_drop`-style.
 3. Run the extractor across all `confirmed` rows, generating one `.rs2` per
    `display_name` group (following existing directory conventions under
-   `server/scripts/osrs243/drop_tables/scripts/`), exact-bound to every member gameval,
+   `scripts/drop_tables/osrs243/`), exact-bound to every member gameval,
    each carrying the §3 citation comment.
 4. Second pass: for the 356 clean single-category groups, verify identical
    drop data across members, mint category names, and convert the relevant
@@ -282,7 +282,7 @@ each worth stating so the next batch doesn't re-hit them:
    same npc), and every run checks bindings **fresh from the `.rs2` files
    themselves**, not from any CSV snapshot.
 2. **That same check was scoped too narrowly at first** — only
-   `drop_tables/scripts/`, matching this plan's original (wrong) coverage
+   `drop_tables/osrs243/`, matching this plan's original (wrong) coverage
    scan. Widening it to the whole tree is what surfaced the ~200-npc
    overcount folded into the table above, and is why the generator's
    pre-flight check now globs `server/scripts/**/*.rs2`.

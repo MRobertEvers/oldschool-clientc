@@ -63,7 +63,7 @@ metwitch 345, witchbothered 324, ali_money 331.
 **Transmit.** `varp_feud_var_multi` (most of the above) and Rogue Trader's `varp540`,
 `varp541`, `varp2980..2990` were `temp, transmit=no` in the generated block: never sent, lost at
 logout (varp_transmit_audit.py: 74 recorded writes in 4 sessions for 436 alone). Now stated in
-`quest_thefeud/configs/thefeud.varp` and `roguetrader.varp` (perm/temp, transmit=yes); the generated
+`quest_thefeud/osrs243/thefeud.varp` and `roguetrader.varp` (perm/temp, transmit=yes); the generated
 blocks are deleted.
 
 ## Action inventory (rsprox_actions.py), verdicts
@@ -99,7 +99,7 @@ blocks are deleted.
 | Shantay (talk, Trade, Buy-pass, jail) | shantay.rs2: Irena's page (gated on Tourist Trap, [unverified] gate), "Shantay pass" capital, Trade opens the recorded stock (new shantay_pass_shop.inv), **[opnpc4,shantay] did not exist** (now: box + 5 coins + pass on the op tick); the members gates removed (map_members is 0 on every world: the shop and the pass never worked) |
 | Shantay doorway into the desert | shantay_pass.rs2: **members gate removed (refused everyone)**; the 2004 poster/dialogue/disclaimer replaced by cws_warning_10 (565) and "The guard takes your Shantay Pass as you go through the gate." + two walked steps |
 | shop Value lines | shop.rs2: "...: currently costs 1 coin." / "N coins." with commas (was "Ngp."), same for "shop will buy for" (100+ recorded opens) |
-| banknote merchant, Aristarchus | new areas/area_desert/scripts/pollnivneach.rs2 (no script existed) |
+| banknote merchant, Aristarchus | new areas/area_desert/osrs243/pollnivneach.rs2 (no script existed) |
 | Ali's Discount Wares, Asp & Snake bar | the generated shop bindings moved to the shells/quest (gen_shop_scripts.py would undo: re-apply) |
 | Varrock tablet, Kharedst's memoirs, glory, GE, bank, bank doors, oak tree, Hosidius door, papaya/apple basket, eating fruit/kebab, vodka, stamina, desert clothes, run, prayer flicks | not diffed this session (Open) |
 | crate ("I can't reach that!"), broken ladder ("The ladder is broken, I can't climb it."), cupboards, bath/cage examine | engine/generic, lines present |

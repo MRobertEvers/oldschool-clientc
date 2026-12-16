@@ -684,7 +684,7 @@ while iterating on C or on scripts, and the wrong one the moment the content
 tree changed.
 
 Those bakes read the OSRS-Content tree and need the world's own folders
-(`pack/<world>/`, `configs/<world>/`, `server/scripts/<world>/`); a checkout
+(`pack/<world>/`, `configs/<world>/`, `scripts/<feature>/<world>/`); a checkout
 without them fails on a missing name table, which names nothing about the real
 problem. `torirsserver-scripts` compiles only osrs243's official scripts, so the
 bare pack is pristine rev 243 — no royal dragonhide in the tanner, no dragonbone
@@ -844,7 +844,7 @@ pristine dump. Four steps, in order:
 
 | Step | Command | Output |
 |---|---|---|
-| ServerScript pack | `make -C src torirsserver-scripts` | `OSRS-Content/osrs-content/server/scripts/build/script.dat` |
+| ServerScript pack | `make -C src torirsserver-scripts` | `OSRS-Content/osrs-content/build/scripts/osrs243/script.dat` |
 | Server bands | `make -C src torirsserver-servpack` | `OSRS-Content/osrs-content/server/pack/` (no cache opened) |
 | Cache bake | `make -C src torirsserver-cache` | `cache.osrs239.baked` |
 | Table check | `make -C src torirsserver-cache-check` | asserts all 23 dat2 tables landed |
@@ -1196,8 +1196,8 @@ sscompile --src DIR --out DIR [--pack DIR]... [--constants DIR]
 
 ```sh
 src/build/sscompile \
-    --src OSRS-Content/osrs-content/server/scripts \
-    --out OSRS-Content/osrs-content/server/scripts/build \
+    --src OSRS-Content/osrs-content/scripts \
+    --out OSRS-Content/osrs-content/build/scripts/osrs243 \
     --pack OSRS-Content/osrs-content/pack \
     --pack OSRS-Content/osrs-content/configs
 ```

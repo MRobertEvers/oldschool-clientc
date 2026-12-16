@@ -1,257 +1,257 @@
 type	id	name	home_folder	home_file	confidence	reason
-loc	16855	quest_lunar_dice_shake	quests/quest_lunardiplomacy	configs/lunardiplomacy.loc	high	stem quest_lunar; Lunar Diplomacy
-loc	16856	quest_lunar_dream_puff_falling	quests/quest_lunardiplomacy	configs/lunardiplomacy.loc	high	stem quest_lunar; Lunar Diplomacy
-loc	16638	quest_lunar_dream_puff_platform_multi	quests/quest_lunardiplomacy	configs/lunardiplomacy.loc	high	stem quest_lunar; Lunar Diplomacy
-loc	16857	quest_lunar_dream_puff_returning	quests/quest_lunardiplomacy	configs/lunardiplomacy.loc	high	stem quest_lunar; Lunar Diplomacy
-loc	16829	quest_lunar_ejector_platform_still	quests/quest_lunardiplomacy	configs/lunardiplomacy.loc	high	stem quest_lunar; Lunar Diplomacy
-loc	16841	quest_lunar_ejector_platform_still_dice	quests/quest_lunardiplomacy	configs/lunardiplomacy.loc	high	stem quest_lunar; Lunar Diplomacy
-loc	16839	quest_lunar_ejector_platform_still_jump	quests/quest_lunardiplomacy	configs/lunardiplomacy.loc	high	stem quest_lunar; Lunar Diplomacy
-loc	16831	quest_lunar_ejector_platform_still_music	quests/quest_lunardiplomacy	configs/lunardiplomacy.loc	high	stem quest_lunar; Lunar Diplomacy
-loc	16833	quest_lunar_ejector_platform_still_numbers	quests/quest_lunardiplomacy	configs/lunardiplomacy.loc	high	stem quest_lunar; Lunar Diplomacy
-loc	16835	quest_lunar_ejector_platform_still_power	quests/quest_lunardiplomacy	configs/lunardiplomacy.loc	high	stem quest_lunar; Lunar Diplomacy
-loc	16837	quest_lunar_ejector_platform_still_tree	quests/quest_lunardiplomacy	configs/lunardiplomacy.loc	high	stem quest_lunar; Lunar Diplomacy
-loc	16978	quest_lunar_floorchart1	quests/quest_lunardiplomacy	configs/lunardiplomacy.loc	high	stem quest_lunar; Lunar Diplomacy
-loc	16979	quest_lunar_floorchart2	quests/quest_lunardiplomacy	configs/lunardiplomacy.loc	high	stem quest_lunar; Lunar Diplomacy
-loc	16980	quest_lunar_floorchart3	quests/quest_lunardiplomacy	configs/lunardiplomacy.loc	high	stem quest_lunar; Lunar Diplomacy
-loc	16922	quest_lunar_galleon_backend_lvl1_3x2	quests/quest_lunardiplomacy	configs/lunardiplomacy.loc	high	stem quest_lunar; Lunar Diplomacy
-loc	16923	quest_lunar_galleon_backend_lvl1_3x2_mirror	quests/quest_lunardiplomacy	configs/lunardiplomacy.loc	high	stem quest_lunar; Lunar Diplomacy
-loc	16924	quest_lunar_galleon_backend_lvl2_3x2	quests/quest_lunardiplomacy	configs/lunardiplomacy.loc	high	stem quest_lunar; Lunar Diplomacy
-varp	3694	varp_toa_invocations_preset_5c	minigames/minigame_toa	configs/toa.varp	high	toa script only
-loc	16925	quest_lunar_galleon_backend_lvl2_3x2_mirror	quests/quest_lunardiplomacy	configs/lunardiplomacy.loc	high	stem quest_lunar; Lunar Diplomacy
-loc	16942	quest_lunar_galleon_crows_nest	quests/quest_lunardiplomacy	configs/lunardiplomacy.loc	high	stem quest_lunar; Lunar Diplomacy
-loc	16949	quest_lunar_galleon_deck	quests/quest_lunardiplomacy	configs/lunardiplomacy.loc	high	stem quest_lunar; Lunar Diplomacy
-loc	16919	quest_lunar_galleon_deck3_side	quests/quest_lunardiplomacy	configs/lunardiplomacy.loc	high	stem quest_lunar; Lunar Diplomacy
-loc	16920	quest_lunar_galleon_deck3_side_end	quests/quest_lunardiplomacy	configs/lunardiplomacy.loc	high	stem quest_lunar; Lunar Diplomacy
-loc	16921	quest_lunar_galleon_deck3_side_end_mir	quests/quest_lunardiplomacy	configs/lunardiplomacy.loc	high	stem quest_lunar; Lunar Diplomacy
-loc	16916	quest_lunar_galleon_deck_side	quests/quest_lunardiplomacy	configs/lunardiplomacy.loc	high	stem quest_lunar; Lunar Diplomacy
-loc	16915	quest_lunar_galleon_deck_side_capston	quests/quest_lunardiplomacy	configs/lunardiplomacy.loc	high	stem quest_lunar; Lunar Diplomacy
-loc	16917	quest_lunar_galleon_deck_side_end	quests/quest_lunardiplomacy	configs/lunardiplomacy.loc	high	stem quest_lunar; Lunar Diplomacy
-loc	16918	quest_lunar_galleon_deck_side_end_mir	quests/quest_lunardiplomacy	configs/lunardiplomacy.loc	high	stem quest_lunar; Lunar Diplomacy
-loc	16930	quest_lunar_galleon_frontend_lvl1_3x3	quests/quest_lunardiplomacy	configs/lunardiplomacy.loc	high	stem quest_lunar; Lunar Diplomacy
-loc	16931	quest_lunar_galleon_frontend_lvl1_3x3_mirror	quests/quest_lunardiplomacy	configs/lunardiplomacy.loc	high	stem quest_lunar; Lunar Diplomacy
-loc	16926	quest_lunar_galleon_frontend_lvl1_4x2	quests/quest_lunardiplomacy	configs/lunardiplomacy.loc	high	stem quest_lunar; Lunar Diplomacy
-loc	16927	quest_lunar_galleon_frontend_lvl1_4x2_mirror	quests/quest_lunardiplomacy	configs/lunardiplomacy.loc	high	stem quest_lunar; Lunar Diplomacy
-loc	16932	quest_lunar_galleon_frontend_lvl2_3x3	quests/quest_lunardiplomacy	configs/lunardiplomacy.loc	high	stem quest_lunar; Lunar Diplomacy
-loc	16933	quest_lunar_galleon_frontend_lvl2_3x3_mirror	quests/quest_lunardiplomacy	configs/lunardiplomacy.loc	high	stem quest_lunar; Lunar Diplomacy
-loc	16928	quest_lunar_galleon_frontend_lvl2_4x2	quests/quest_lunardiplomacy	configs/lunardiplomacy.loc	high	stem quest_lunar; Lunar Diplomacy
-loc	16929	quest_lunar_galleon_frontend_lvl2_4x2_mirror	quests/quest_lunardiplomacy	configs/lunardiplomacy.loc	high	stem quest_lunar; Lunar Diplomacy
-loc	16913	quest_lunar_galleon_interior_lvl1	quests/quest_lunardiplomacy	configs/lunardiplomacy.loc	high	stem quest_lunar; Lunar Diplomacy
-loc	16914	quest_lunar_galleon_interior_lvl2and3	quests/quest_lunardiplomacy	configs/lunardiplomacy.loc	high	stem quest_lunar; Lunar Diplomacy
-loc	16951	quest_lunar_galleon_lowership_support	quests/quest_lunardiplomacy	configs/lunardiplomacy.loc	high	stem quest_lunar; Lunar Diplomacy
-loc	16982	quest_lunar_galleon_main_sail	quests/quest_lunardiplomacy	configs/lunardiplomacy.loc	high	stem quest_lunar; Lunar Diplomacy
-loc	16943	quest_lunar_galleon_mainsail_hoisted	quests/quest_lunardiplomacy	configs/lunardiplomacy.loc	high	stem quest_lunar; Lunar Diplomacy
-loc	16963	quest_lunar_galleon_pier_lvl1	quests/quest_lunardiplomacy	configs/lunardiplomacy.loc	high	stem quest_lunar; Lunar Diplomacy
-loc	16965	quest_lunar_galleon_pier_lvl2	quests/quest_lunardiplomacy	configs/lunardiplomacy.loc	high	stem quest_lunar; Lunar Diplomacy
-loc	16966	quest_lunar_galleon_pier_lvl1_low	quests/quest_lunardiplomacy	configs/lunardiplomacy.loc	high	stem quest_lunar; Lunar Diplomacy
-loc	16967	quest_lunar_galleon_pier_lvl2_low	quests/quest_lunardiplomacy	configs/lunardiplomacy.loc	high	stem quest_lunar; Lunar Diplomacy
-loc	16940	quest_lunar_galleon_rear_sail	quests/quest_lunardiplomacy	configs/lunardiplomacy.loc	high	stem quest_lunar; Lunar Diplomacy
-loc	16941	quest_lunar_galleon_rear_sail_support	quests/quest_lunardiplomacy	configs/lunardiplomacy.loc	high	stem quest_lunar; Lunar Diplomacy
-loc	16984	quest_lunar_galleon_rudder	quests/quest_lunardiplomacy	configs/lunardiplomacy.loc	high	stem quest_lunar; Lunar Diplomacy
-loc	16985	quest_lunar_galleon_rudder_shaft	quests/quest_lunardiplomacy	configs/lunardiplomacy.loc	high	stem quest_lunar; Lunar Diplomacy
-loc	16935	quest_lunar_galleon_ship_bow	quests/quest_lunardiplomacy	configs/lunardiplomacy.loc	high	stem quest_lunar; Lunar Diplomacy
-loc	16934	quest_lunar_galleon_ship_front	quests/quest_lunardiplomacy	configs/lunardiplomacy.loc	high	stem quest_lunar; Lunar Diplomacy
-loc	16936	quest_lunar_galleon_ship_mermaid	quests/quest_lunardiplomacy	configs/lunardiplomacy.loc	high	stem quest_lunar; Lunar Diplomacy
-loc	16937	quest_lunar_galleon_ship_mermaid_mirror	quests/quest_lunardiplomacy	configs/lunardiplomacy.loc	high	stem quest_lunar; Lunar Diplomacy
-loc	16907	quest_lunar_galleon_side_lvl1	quests/quest_lunardiplomacy	configs/lunardiplomacy.loc	high	stem quest_lunar; Lunar Diplomacy
-loc	16909	quest_lunar_galleon_side_lvl2	quests/quest_lunardiplomacy	configs/lunardiplomacy.loc	high	stem quest_lunar; Lunar Diplomacy
-loc	16911	quest_lunar_galleon_side_lvl3	quests/quest_lunardiplomacy	configs/lunardiplomacy.loc	high	stem quest_lunar; Lunar Diplomacy
-loc	16910	quest_lunar_galleon_side_porthole_lvl2	quests/quest_lunardiplomacy	configs/lunardiplomacy.loc	high	stem quest_lunar; Lunar Diplomacy
-loc	16912	quest_lunar_galleon_side_porthole_lvl3	quests/quest_lunardiplomacy	configs/lunardiplomacy.loc	high	stem quest_lunar; Lunar Diplomacy
-loc	16906	quest_lunar_galleon_steering_wheel	quests/quest_lunardiplomacy	configs/lunardiplomacy.loc	high	stem quest_lunar; Lunar Diplomacy
-loc	16986	quest_lunar_galleon_support	quests/quest_lunardiplomacy	configs/lunardiplomacy.loc	high	stem quest_lunar; Lunar Diplomacy
-loc	16987	quest_lunar_galleon_support_tall	quests/quest_lunardiplomacy	configs/lunardiplomacy.loc	high	stem quest_lunar; Lunar Diplomacy
-loc	16952	quest_lunar_galleon_support_with_symbol	quests/quest_lunardiplomacy	configs/lunardiplomacy.loc	high	stem quest_lunar; Lunar Diplomacy
-loc	16904	quest_lunar_galleon_wall_fix	quests/quest_lunardiplomacy	configs/lunardiplomacy.loc	high	stem quest_lunar; Lunar Diplomacy
-loc	16905	quest_lunar_galleon_wall_fix_mirror	quests/quest_lunardiplomacy	configs/lunardiplomacy.loc	high	stem quest_lunar; Lunar Diplomacy
-loc	16898	quest_lunar_gangplank	quests/quest_lunardiplomacy	configs/lunardiplomacy.loc	high	stem quest_lunar; Lunar Diplomacy
-loc	16901	quest_lunar_hanging_lantern	quests/quest_lunardiplomacy	configs/lunardiplomacy.loc	high	stem quest_lunar; Lunar Diplomacy
-loc	16858	quest_lunar_jumpgame_edge_dummy	quests/quest_lunardiplomacy	configs/lunardiplomacy.loc	high	stem quest_lunar; Lunar Diplomacy
-loc	16899	quest_lunar_longhall_table_candle	quests/quest_lunardiplomacy	configs/lunardiplomacy.loc	high	stem quest_lunar; Lunar Diplomacy
-loc	16988	quest_lunar_pier2	quests/quest_lunardiplomacy	configs/lunardiplomacy.loc	high	stem quest_lunar; Lunar Diplomacy
-loc	16989	quest_lunar_pier3	quests/quest_lunardiplomacy	configs/lunardiplomacy.loc	high	stem quest_lunar; Lunar Diplomacy
-loc	16990	quest_lunar_pier1	sailing	configs/sailing_piers.loc	low	piers at several ports; port icons
-loc	16991	quest_lunar_pier1_low	sailing	configs/sailing_piers.loc	low	piers at several ports; port icons
-loc	58205	quest_lunar_pier1_low_ledger_table_icon	sailing	configs/sailing_piers.loc	low	piers at several ports; port icons
-loc	58206	quest_lunar_pier1_low_port_task_board_icon	sailing	configs/sailing_piers.loc	low	piers at several ports; port icons
-loc	58207	quest_lunar_pier1_low_salvaging_station_icon	sailing	configs/sailing_piers.loc	low	piers at several ports; port icons
-loc	16992	quest_lunar_pier_edge	sailing	configs/sailing_piers.loc	low	piers at several ports; port icons
-loc	16993	quest_lunar_pier_edge_mirror	sailing	configs/sailing_piers.loc	low	piers at several ports; port icons
-loc	16958	quest_lunar_rowboat	quests/quest_lunardiplomacy	configs/lunardiplomacy.loc	high	stem quest_lunar; Lunar Diplomacy
-loc	17016	quest_lunar_sack_pile_symbol_multi	quests/quest_lunardiplomacy	configs/lunardiplomacy.loc	high	stem quest_lunar; Lunar Diplomacy
-loc	16954	quest_lunar_sack_pile_with_symbol	quests/quest_lunardiplomacy	configs/lunardiplomacy.loc	high	stem quest_lunar; Lunar Diplomacy
-loc	16981	quest_lunar_scrolls	quests/quest_lunardiplomacy	configs/lunardiplomacy.loc	high	stem quest_lunar; Lunar Diplomacy
-loc	16968	quest_lunar_shelf_empty	general	configs/shelf.loc	low	shelf scenery in many areas
-loc	16973	quest_lunar_shelf_books	general	configs/shelf.loc	low	shelf scenery in many areas
-loc	16972	quest_lunar_shelf_bucket	general	configs/shelf.loc	low	shelf scenery in many areas
-loc	16970	quest_lunar_shelf_cooking	general	configs/shelf.loc	low	shelf scenery in many areas
-loc	16969	quest_lunar_shelf_empty_low	general	configs/shelf.loc	low	shelf scenery in many areas
-varp	5060	varp_sailing_perm_transmit_no_protect_2	sailing	configs/sailing.varp	medium	family sailing; sailing varbits
-loc	16971	quest_lunar_shelf_tankards	general	configs/shelf.loc	low	shelf scenery in many areas
-loc	15587	quest_lunar_support_symbol_multi	quests/quest_lunardiplomacy	configs/lunardiplomacy.loc	high	stem quest_lunar; Lunar Diplomacy
-loc	16974	quest_lunar_table_small	general	configs/table.loc	low	table placed in several areas
-loc	16975	quest_lunar_wallchart1	quests/quest_lunardiplomacy	configs/lunardiplomacy.loc	high	stem quest_lunar; Lunar Diplomacy
-loc	16976	quest_lunar_wallchart2	quests/quest_lunardiplomacy	configs/lunardiplomacy.loc	high	stem quest_lunar; Lunar Diplomacy
-loc	16977	quest_lunar_wallchart3	quests/quest_lunardiplomacy	configs/lunardiplomacy.loc	high	stem quest_lunar; Lunar Diplomacy
-loc	17017	quest_lunar_wallchart_symbol_multi	quests/quest_lunardiplomacy	configs/lunardiplomacy.loc	high	stem quest_lunar; Lunar Diplomacy
-loc	16955	quest_lunar_wallchart_with_symbol	quests/quest_lunardiplomacy	configs/lunardiplomacy.loc	high	stem quest_lunar; Lunar Diplomacy
-loc	33168	quest_shop_icon	quests	configs/quest_start_icons.loc	medium	quest start map icon family
-loc	63339	quest_start_icon_anewleaf	quests	configs/quest_start_icons.loc	medium	quest start map icon family
-loc	42651	quest_start_icon_animalmagnetism	quests	configs/quest_start_icons.loc	medium	quest start map icon family
-loc	42652	quest_start_icon_anothersliceofham	quests	configs/quest_start_icons.loc	medium	quest start map icon family
-loc	42653	quest_start_icon_ascentofarceuus	quests	configs/quest_start_icons.loc	medium	quest start map icon family
-loc	2238	quest_start_icon_ashellofafriend	quests	configs/quest_start_icons.loc	medium	quest start map icon family
-loc	50883	quest_start_icon_atfirstlight	quests	configs/quest_start_icons.loc	medium	quest start map icon family
-loc	42654	quest_start_icon_belowicemountain	quests	configs/quest_start_icons.loc	medium	quest start map icon family
-loc	44067	quest_start_icon_beneathcursedsands	quests	configs/quest_start_icons.loc	medium	quest start map icon family
-loc	42655	quest_start_icon_betweenarock	quests	configs/quest_start_icons.loc	medium	quest start map icon family
-loc	42656	quest_start_icon_bigchompybirdhunting	quests	configs/quest_start_icons.loc	medium	quest start map icon family
-loc	42657	quest_start_icon_biohazard	quests	configs/quest_start_icons.loc	medium	quest start map icon family
-loc	26248	quest_start_icon_birdsandthewasps	quests	configs/quest_start_icons.loc	medium	quest start map icon family
-loc	42658	quest_start_icon_blackknightsfortress	quests	configs/quest_start_icons.loc	medium	quest start map icon family
-loc	61150	quest_start_icon_bloodmoonrises	quests	configs/quest_start_icons.loc	medium	quest start map icon family
-loc	42659	quest_start_icon_bonevoyage	quests	configs/quest_start_icons.loc	medium	quest start map icon family
-loc	42660	quest_start_icon_cabinfever	quests	configs/quest_start_icons.loc	medium	quest start map icon family
-loc	50058	quest_start_icon_childrenofthesun	quests	configs/quest_start_icons.loc	medium	quest start map icon family
-loc	42661	quest_start_icon_clientofkourend	quests	configs/quest_start_icons.loc	medium	quest start map icon family
-loc	42662	quest_start_icon_clocktower	quests	configs/quest_start_icons.loc	medium	quest start map icon family
-loc	42663	quest_start_icon_coldwar	quests	configs/quest_start_icons.loc	medium	quest start map icon family
-loc	42664	quest_start_icon_contact	quests	configs/quest_start_icons.loc	medium	quest start map icon family
-loc	42665	quest_start_icon_cooksassistant	quests	configs/quest_start_icons.loc	medium	quest start map icon family
-loc	42666	quest_start_icon_corsaircurse	quests	configs/quest_start_icons.loc	medium	quest start map icon family
-loc	62437	quest_start_icon_crabquest	quests	configs/quest_start_icons.loc	medium	quest start map icon family
-loc	42667	quest_start_icon_creatureoffenkenstrain	quests	configs/quest_start_icons.loc	medium	quest start map icon family
-loc	58161	quest_start_icon_currentaffairs	quests	configs/quest_start_icons.loc	medium	quest start map icon family
-loc	55776	quest_start_icon_curseofarrav	quests	configs/quest_start_icons.loc	medium	quest start map icon family
-loc	50786	quest_start_icon_daddyshome	quests	configs/quest_start_icons.loc	medium	quest start map icon family
-loc	42668	quest_start_icon_darknessofhallowvale	quests	configs/quest_start_icons.loc	medium	quest start map icon family
-loc	54686	quest_start_icon_deathontheisle	quests	configs/quest_start_icons.loc	medium	quest start map icon family
-loc	42669	quest_start_icon_deathplateau	quests	configs/quest_start_icons.loc	medium	quest start map icon family
-loc	42670	quest_start_icon_deathtothedorgeshuun	quests	configs/quest_start_icons.loc	medium	quest start map icon family
-loc	50651	quest_start_icon_defenderofvarrock	quests	configs/quest_start_icons.loc	medium	quest start map icon family
-loc	42671	quest_start_icon_demonslayer	quests	configs/quest_start_icons.loc	medium	quest start map icon family
-loc	42672	quest_start_icon_depthsofdespair	quests	configs/quest_start_icons.loc	medium	quest start map icon family
-loc	42673	quest_start_icon_deserttreasure	quests	configs/quest_start_icons.loc	medium	quest start map icon family
-loc	47353	quest_start_icon_deserttreasure2	quests	configs/quest_start_icons.loc	medium	quest start map icon family
-loc	42674	quest_start_icon_deviousminds	quests	configs/quest_start_icons.loc	medium	quest start map icon family
-loc	42675	quest_start_icon_digsite	quests	configs/quest_start_icons.loc	medium	quest start map icon family
-loc	62436	quest_start_icon_dogquest	quests	configs/quest_start_icons.loc	medium	quest start map icon family
-loc	42676	quest_start_icon_dorics	quests	configs/quest_start_icons.loc	medium	quest start map icon family
-loc	42677	quest_start_icon_dragonslayer1	quests	configs/quest_start_icons.loc	medium	quest start map icon family
-obj	8849	adamant_parryingdagger	minigames/minigame_warriorsguild	configs/warriorsguild.obj	high	warriorsguild script; defender
-loc	42678	quest_start_icon_dragonslayer2	quests	configs/quest_start_icons.loc	medium	quest start map icon family
-loc	42679	quest_start_icon_dreammentor	quests	configs/quest_start_icons.loc	medium	quest start map icon family
-loc	42680	quest_start_icon_druidicritual	quests	configs/quest_start_icons.loc	medium	quest start map icon family
-loc	42681	quest_start_icon_dwarfcannon	quests	configs/quest_start_icons.loc	medium	quest start map icon family
-loc	42682	quest_start_icon_eadgarsruse	quests	configs/quest_start_icons.loc	medium	quest start map icon family
-loc	42683	quest_start_icon_eaglespeak	quests	configs/quest_start_icons.loc	medium	quest start map icon family
-loc	42684	quest_start_icon_elementalworkshop1	quests	configs/quest_start_icons.loc	medium	quest start map icon family
-loc	42685	quest_start_icon_elementalworkshop2	quests	configs/quest_start_icons.loc	medium	quest start map icon family
-loc	42686	quest_start_icon_enakhraslament	quests	configs/quest_start_icons.loc	medium	quest start map icon family
-loc	42687	quest_start_icon_enlightenedjourney	quests	configs/quest_start_icons.loc	medium	quest start map icon family
-loc	42688	quest_start_icon_ernestthechicken	quests	configs/quest_start_icons.loc	medium	quest start map icon family
-loc	54688	quest_start_icon_ethicallyacquiredantiquities	quests	configs/quest_start_icons.loc	medium	quest start map icon family
-loc	42689	quest_start_icon_eyesofglouphrie	quests	configs/quest_start_icons.loc	medium	quest start map icon family
-loc	42690	quest_start_icon_fairytale1	quests	configs/quest_start_icons.loc	medium	quest start map icon family
-loc	42691	quest_start_icon_fairytale2	quests	configs/quest_start_icons.loc	medium	quest start map icon family
-loc	62370	quest_start_icon_fallenfromgrace	quests	configs/quest_start_icons.loc	medium	quest start map icon family
-loc	42692	quest_start_icon_familycrest	quests	configs/quest_start_icons.loc	medium	quest start map icon family
-loc	42693	quest_start_icon_feud	quests	configs/quest_start_icons.loc	medium	quest start map icon family
-loc	8400	magic_tree_4	skill_farming	configs/farming_trees.loc	high	farming tree patches; family skill_farming
-loc	42694	quest_start_icon_fightarena	quests	configs/quest_start_icons.loc	medium	quest start map icon family
-loc	56411	quest_start_icon_finaldawn	quests	configs/quest_start_icons.loc	medium	quest start map icon family
-loc	42695	quest_start_icon_fishingcontest	quests	configs/quest_start_icons.loc	medium	quest start map icon family
-loc	42696	quest_start_icon_forgettabletale	quests	configs/quest_start_icons.loc	medium	quest start map icon family
-loc	42697	quest_start_icon_forsakentower	quests	configs/quest_start_icons.loc	medium	quest start map icon family
-loc	42698	quest_start_icon_fremennikexiles	quests	configs/quest_start_icons.loc	medium	quest start map icon family
-loc	42699	quest_start_icon_fremennikisles	quests	configs/quest_start_icons.loc	medium	quest start map icon family
-loc	42700	quest_start_icon_fremenniktrials	quests	configs/quest_start_icons.loc	medium	quest start map icon family
-loc	46419	quest_start_icon_gardenofdeath	quests	configs/quest_start_icons.loc	medium	quest start map icon family
-loc	42701	quest_start_icon_gardenoftranquillity	quests	configs/quest_start_icons.loc	medium	quest start map icon family
-loc	42702	quest_start_icon_gertrudescat	quests	configs/quest_start_icons.loc	medium	quest start map icon family
-loc	42703	quest_start_icon_gettingahead	quests	configs/quest_start_icons.loc	medium	quest start map icon family
-loc	42704	quest_start_icon_ghostsahoy	quests	configs/quest_start_icons.loc	medium	quest start map icon family
-loc	42705	quest_start_icon_giantdwarf	quests	configs/quest_start_icons.loc	medium	quest start map icon family
-loc	42706	quest_start_icon_goblindiplomacy	quests	configs/quest_start_icons.loc	medium	quest start map icon family
-loc	42707	quest_start_icon_golem	quests	configs/quest_start_icons.loc	medium	quest start map icon family
-loc	42708	quest_start_icon_grandtree	quests	configs/quest_start_icons.loc	medium	quest start map icon family
-loc	63620	quest_start_icon_graveyard	quests	configs/quest_start_icons.loc	medium	quest start map icon family
-loc	42709	quest_start_icon_greatbrainrobbery	quests	configs/quest_start_icons.loc	medium	quest start map icon family
-loc	42710	quest_start_icon_grimtales	quests	configs/quest_start_icons.loc	medium	quest start map icon family
-loc	42711	quest_start_icon_handinthesand	quests	configs/quest_start_icons.loc	medium	quest start map icon family
-loc	42712	quest_start_icon_hauntedmine	quests	configs/quest_start_icons.loc	medium	quest start map icon family
-loc	42713	quest_start_icon_hazeelcult	quests	configs/quest_start_icons.loc	medium	quest start map icon family
-loc	54685	quest_start_icon_heartofdarkness	quests	configs/quest_start_icons.loc	medium	quest start map icon family
-loc	42714	quest_start_icon_heroes	quests	configs/quest_start_icons.loc	medium	quest start map icon family
-loc	42715	quest_start_icon_holygrail	quests	configs/quest_start_icons.loc	medium	quest start map icon family
-loc	42716	quest_start_icon_horrorfromthedeep	quests	configs/quest_start_icons.loc	medium	quest start map icon family
-loc	42717	quest_start_icon_icthlarinslittlehelper	quests	configs/quest_start_icons.loc	medium	quest start map icon family
-loc	60784	quest_start_icon_idesofmilk	quests	configs/quest_start_icons.loc	medium	quest start map icon family
-loc	42718	quest_start_icon_impcatcher	quests	configs/quest_start_icons.loc	medium	quest start map icon family
-loc	42719	quest_start_icon_inaidofthemyreque	quests	configs/quest_start_icons.loc	medium	quest start map icon family
-loc	42720	quest_start_icon_insearchofthemyreque	quests	configs/quest_start_icons.loc	medium	quest start map icon family
-loc	42721	quest_start_icon_junglepotion	quests	configs/quest_start_icons.loc	medium	quest start map icon family
-loc	42722	quest_start_icon_kingdomdivided	quests	configs/quest_start_icons.loc	medium	quest start map icon family
-loc	42723	quest_start_icon_kingsransom	quests	configs/quest_start_icons.loc	medium	quest start map icon family
-loc	42724	quest_start_icon_knightssword	quests	configs/quest_start_icons.loc	medium	quest start map icon family
-loc	43461	quest_start_icon_landofthegoblins	quests	configs/quest_start_icons.loc	medium	quest start map icon family
-loc	60644	quest_start_icon_learningtheropes	quests	configs/quest_start_icons.loc	medium	quest start map icon family
-loc	42725	quest_start_icon_legends	quests	configs/quest_start_icons.loc	medium	quest start map icon family
-loc	42726	quest_start_icon_lostcity	quests	configs/quest_start_icons.loc	medium	quest start map icon family
-loc	42727	quest_start_icon_losttribe	quests	configs/quest_start_icons.loc	medium	quest start map icon family
-loc	42728	quest_start_icon_lunardiplomacy	quests	configs/quest_start_icons.loc	medium	quest start map icon family
-loc	42729	quest_start_icon_makingfriendswithmyarm	quests	configs/quest_start_icons.loc	medium	quest start map icon family
-loc	42730	quest_start_icon_makinghistory	quests	configs/quest_start_icons.loc	medium	quest start map icon family
-loc	54687	quest_start_icon_meatandgreet	quests	configs/quest_start_icons.loc	medium	quest start map icon family
-loc	42731	quest_start_icon_merlinscrystal	quests	configs/quest_start_icons.loc	medium	quest start map icon family
-loc	42732	quest_start_icon_misthalinmystery	quests	configs/quest_start_icons.loc	medium	quest start map icon family
-obj	32803	cargo_crate_runes_void_knights_outpost	sailing	configs/cargo.obj	medium	sailing port task cargo crate
-loc	42733	quest_start_icon_monkeymadness1	quests	configs/quest_start_icons.loc	medium	quest start map icon family
-loc	42734	quest_start_icon_monkeymadness2	quests	configs/quest_start_icons.loc	medium	quest start map icon family
-loc	42735	quest_start_icon_monksfriend	quests	configs/quest_start_icons.loc	medium	quest start map icon family
-loc	42736	quest_start_icon_mountaindaughter	quests	configs/quest_start_icons.loc	medium	quest start map icon family
-loc	42737	quest_start_icon_mourningsendpart1	quests	configs/quest_start_icons.loc	medium	quest start map icon family
-loc	42738	quest_start_icon_mourningsendpart2	quests	configs/quest_start_icons.loc	medium	quest start map icon family
-loc	50784	quest_start_icon_mudfootsbigadventure	quests	configs/quest_start_icons.loc	medium	quest start map icon family
-loc	42739	quest_start_icon_murdermystery	quests	configs/quest_start_icons.loc	medium	quest start map icon family
-loc	42740	quest_start_icon_myarmsbigadventure	quests	configs/quest_start_icons.loc	medium	quest start map icon family
-loc	42741	quest_start_icon_naturespirit	quests	configs/quest_start_icons.loc	medium	quest start map icon family
-loc	42742	quest_start_icon_nightatthetheatre	quests	configs/quest_start_icons.loc	medium	quest start map icon family
-loc	42743	quest_start_icon_observatory	quests	configs/quest_start_icons.loc	medium	quest start map icon family
-loc	42744	quest_start_icon_olafs	quests	configs/quest_start_icons.loc	medium	quest start map icon family
-loc	42745	quest_start_icon_onesmallfavour	quests	configs/quest_start_icons.loc	medium	quest start map icon family
-loc	58164	quest_start_icon_pandemonium	quests	configs/quest_start_icons.loc	medium	quest start map icon family
-loc	49907	quest_start_icon_pathofglouphrie	quests	configs/quest_start_icons.loc	medium	quest start map icon family
-loc	50884	quest_start_icon_perilousmoons	quests	configs/quest_start_icons.loc	medium	quest start map icon family
-loc	42746	quest_start_icon_piratestreasure	quests	configs/quest_start_icons.loc	medium	quest start map icon family
-loc	42747	quest_start_icon_plaguecity	quests	configs/quest_start_icons.loc	medium	quest start map icon family
-loc	42748	quest_start_icon_porcineofinterest	quests	configs/quest_start_icons.loc	medium	quest start map icon family
-loc	42749	quest_start_icon_priestinperil	quests	configs/quest_start_icons.loc	medium	quest start map icon family
-loc	42750	quest_start_icon_princealirescue	quests	configs/quest_start_icons.loc	medium	quest start map icon family
-loc	58162	quest_start_icon_pryingtimes	quests	configs/quest_start_icons.loc	medium	quest start map icon family
-loc	42751	quest_start_icon_queenofthieves	quests	configs/quest_start_icons.loc	medium	quest start map icon family
-npc	13530	wgs_balance_elemental_cutscene	quests/quest_whileguthixsleeps	configs/wgs.npc	high	wgs stem; quest script
-loc	42752	quest_start_icon_ragandboneman1	quests	configs/quest_start_icons.loc	medium	quest start map icon family
-loc	42753	quest_start_icon_ragandboneman2	quests	configs/quest_start_icons.loc	medium	quest start map icon family
-loc	63340	quest_start_icon_ragandboneman3	quests	configs/quest_start_icons.loc	medium	quest start map icon family
-loc	42754	quest_start_icon_ratcatchers	quests	configs/quest_start_icons.loc	medium	quest start map icon family
-loc	42755	quest_start_icon_recipefordisaster	quests	configs/quest_start_icons.loc	medium	quest start map icon family
-loc	42756	quest_start_icon_recruitmentdrive	quests	configs/quest_start_icons.loc	medium	quest start map icon family
-loc	58165	quest_start_icon_redreef	quests	configs/quest_start_icons.loc	medium	quest start map icon family
-loc	42757	quest_start_icon_regicide	quests	configs/quest_start_icons.loc	medium	quest start map icon family
-loc	42758	quest_start_icon_restlessghost	quests	configs/quest_start_icons.loc	medium	quest start map icon family
-loc	50885	quest_start_icon_ribbitingtale	quests	configs/quest_start_icons.loc	medium	quest start map icon family
-loc	42759	quest_start_icon_romeoandjuliet	quests	configs/quest_start_icons.loc	medium	quest start map icon family
-loc	42760	quest_start_icon_rovingelves	quests	configs/quest_start_icons.loc	medium	quest start map icon family
-loc	42761	quest_start_icon_royaltrouble	quests	configs/quest_start_icons.loc	medium	quest start map icon family
-loc	42762	quest_start_icon_rumdeal	quests	configs/quest_start_icons.loc	medium	quest start map icon family
-loc	42763	quest_start_icon_runemysteries	quests	configs/quest_start_icons.loc	medium	quest start map icon family
-loc	42764	quest_start_icon_scorpioncatcher	quests	configs/quest_start_icons.loc	medium	quest start map icon family
-loc	56414	quest_start_icon_scrambled	quests	configs/quest_start_icons.loc	medium	quest start map icon family
-loc	42765	quest_start_icon_seaslug	quests	configs/quest_start_icons.loc	medium	quest start map icon family
-loc	46814	quest_start_icon_secretsofthenorth	quests	configs/quest_start_icons.loc	medium	quest start map icon family
-loc	42766	quest_start_icon_shadesofmortton	quests	configs/quest_start_icons.loc	medium	quest start map icon family
-loc	42767	quest_start_icon_shadowofthestorm	quests	configs/quest_start_icons.loc	medium	quest start map icon family
-loc	56412	quest_start_icon_shadowsofcustodia	quests	configs/quest_start_icons.loc	medium	quest start map icon family
-loc	42768	quest_start_icon_sheepherder	quests	configs/quest_start_icons.loc	medium	quest start map icon family
-loc	42769	quest_start_icon_sheepshearer	quests	configs/quest_start_icons.loc	medium	quest start map icon family
-loc	42770	quest_start_icon_shieldofarrav	quests	configs/quest_start_icons.loc	medium	quest start map icon family
+loc	16855	quest_lunar_dice_shake	quests/quest_lunardiplomacy	lunardiplomacy.loc	high	stem quest_lunar; Lunar Diplomacy
+loc	16856	quest_lunar_dream_puff_falling	quests/quest_lunardiplomacy	lunardiplomacy.loc	high	stem quest_lunar; Lunar Diplomacy
+loc	16638	quest_lunar_dream_puff_platform_multi	quests/quest_lunardiplomacy	lunardiplomacy.loc	high	stem quest_lunar; Lunar Diplomacy
+loc	16857	quest_lunar_dream_puff_returning	quests/quest_lunardiplomacy	lunardiplomacy.loc	high	stem quest_lunar; Lunar Diplomacy
+loc	16829	quest_lunar_ejector_platform_still	quests/quest_lunardiplomacy	lunardiplomacy.loc	high	stem quest_lunar; Lunar Diplomacy
+loc	16841	quest_lunar_ejector_platform_still_dice	quests/quest_lunardiplomacy	lunardiplomacy.loc	high	stem quest_lunar; Lunar Diplomacy
+loc	16839	quest_lunar_ejector_platform_still_jump	quests/quest_lunardiplomacy	lunardiplomacy.loc	high	stem quest_lunar; Lunar Diplomacy
+loc	16831	quest_lunar_ejector_platform_still_music	quests/quest_lunardiplomacy	lunardiplomacy.loc	high	stem quest_lunar; Lunar Diplomacy
+loc	16833	quest_lunar_ejector_platform_still_numbers	quests/quest_lunardiplomacy	lunardiplomacy.loc	high	stem quest_lunar; Lunar Diplomacy
+loc	16835	quest_lunar_ejector_platform_still_power	quests/quest_lunardiplomacy	lunardiplomacy.loc	high	stem quest_lunar; Lunar Diplomacy
+loc	16837	quest_lunar_ejector_platform_still_tree	quests/quest_lunardiplomacy	lunardiplomacy.loc	high	stem quest_lunar; Lunar Diplomacy
+loc	16978	quest_lunar_floorchart1	quests/quest_lunardiplomacy	lunardiplomacy.loc	high	stem quest_lunar; Lunar Diplomacy
+loc	16979	quest_lunar_floorchart2	quests/quest_lunardiplomacy	lunardiplomacy.loc	high	stem quest_lunar; Lunar Diplomacy
+loc	16980	quest_lunar_floorchart3	quests/quest_lunardiplomacy	lunardiplomacy.loc	high	stem quest_lunar; Lunar Diplomacy
+loc	16922	quest_lunar_galleon_backend_lvl1_3x2	quests/quest_lunardiplomacy	lunardiplomacy.loc	high	stem quest_lunar; Lunar Diplomacy
+loc	16923	quest_lunar_galleon_backend_lvl1_3x2_mirror	quests/quest_lunardiplomacy	lunardiplomacy.loc	high	stem quest_lunar; Lunar Diplomacy
+loc	16924	quest_lunar_galleon_backend_lvl2_3x2	quests/quest_lunardiplomacy	lunardiplomacy.loc	high	stem quest_lunar; Lunar Diplomacy
+varp	3694	varp_toa_invocations_preset_5c	minigames/minigame_toa	toa.varp	high	toa script only
+loc	16925	quest_lunar_galleon_backend_lvl2_3x2_mirror	quests/quest_lunardiplomacy	lunardiplomacy.loc	high	stem quest_lunar; Lunar Diplomacy
+loc	16942	quest_lunar_galleon_crows_nest	quests/quest_lunardiplomacy	lunardiplomacy.loc	high	stem quest_lunar; Lunar Diplomacy
+loc	16949	quest_lunar_galleon_deck	quests/quest_lunardiplomacy	lunardiplomacy.loc	high	stem quest_lunar; Lunar Diplomacy
+loc	16919	quest_lunar_galleon_deck3_side	quests/quest_lunardiplomacy	lunardiplomacy.loc	high	stem quest_lunar; Lunar Diplomacy
+loc	16920	quest_lunar_galleon_deck3_side_end	quests/quest_lunardiplomacy	lunardiplomacy.loc	high	stem quest_lunar; Lunar Diplomacy
+loc	16921	quest_lunar_galleon_deck3_side_end_mir	quests/quest_lunardiplomacy	lunardiplomacy.loc	high	stem quest_lunar; Lunar Diplomacy
+loc	16916	quest_lunar_galleon_deck_side	quests/quest_lunardiplomacy	lunardiplomacy.loc	high	stem quest_lunar; Lunar Diplomacy
+loc	16915	quest_lunar_galleon_deck_side_capston	quests/quest_lunardiplomacy	lunardiplomacy.loc	high	stem quest_lunar; Lunar Diplomacy
+loc	16917	quest_lunar_galleon_deck_side_end	quests/quest_lunardiplomacy	lunardiplomacy.loc	high	stem quest_lunar; Lunar Diplomacy
+loc	16918	quest_lunar_galleon_deck_side_end_mir	quests/quest_lunardiplomacy	lunardiplomacy.loc	high	stem quest_lunar; Lunar Diplomacy
+loc	16930	quest_lunar_galleon_frontend_lvl1_3x3	quests/quest_lunardiplomacy	lunardiplomacy.loc	high	stem quest_lunar; Lunar Diplomacy
+loc	16931	quest_lunar_galleon_frontend_lvl1_3x3_mirror	quests/quest_lunardiplomacy	lunardiplomacy.loc	high	stem quest_lunar; Lunar Diplomacy
+loc	16926	quest_lunar_galleon_frontend_lvl1_4x2	quests/quest_lunardiplomacy	lunardiplomacy.loc	high	stem quest_lunar; Lunar Diplomacy
+loc	16927	quest_lunar_galleon_frontend_lvl1_4x2_mirror	quests/quest_lunardiplomacy	lunardiplomacy.loc	high	stem quest_lunar; Lunar Diplomacy
+loc	16932	quest_lunar_galleon_frontend_lvl2_3x3	quests/quest_lunardiplomacy	lunardiplomacy.loc	high	stem quest_lunar; Lunar Diplomacy
+loc	16933	quest_lunar_galleon_frontend_lvl2_3x3_mirror	quests/quest_lunardiplomacy	lunardiplomacy.loc	high	stem quest_lunar; Lunar Diplomacy
+loc	16928	quest_lunar_galleon_frontend_lvl2_4x2	quests/quest_lunardiplomacy	lunardiplomacy.loc	high	stem quest_lunar; Lunar Diplomacy
+loc	16929	quest_lunar_galleon_frontend_lvl2_4x2_mirror	quests/quest_lunardiplomacy	lunardiplomacy.loc	high	stem quest_lunar; Lunar Diplomacy
+loc	16913	quest_lunar_galleon_interior_lvl1	quests/quest_lunardiplomacy	lunardiplomacy.loc	high	stem quest_lunar; Lunar Diplomacy
+loc	16914	quest_lunar_galleon_interior_lvl2and3	quests/quest_lunardiplomacy	lunardiplomacy.loc	high	stem quest_lunar; Lunar Diplomacy
+loc	16951	quest_lunar_galleon_lowership_support	quests/quest_lunardiplomacy	lunardiplomacy.loc	high	stem quest_lunar; Lunar Diplomacy
+loc	16982	quest_lunar_galleon_main_sail	quests/quest_lunardiplomacy	lunardiplomacy.loc	high	stem quest_lunar; Lunar Diplomacy
+loc	16943	quest_lunar_galleon_mainsail_hoisted	quests/quest_lunardiplomacy	lunardiplomacy.loc	high	stem quest_lunar; Lunar Diplomacy
+loc	16963	quest_lunar_galleon_pier_lvl1	quests/quest_lunardiplomacy	lunardiplomacy.loc	high	stem quest_lunar; Lunar Diplomacy
+loc	16965	quest_lunar_galleon_pier_lvl2	quests/quest_lunardiplomacy	lunardiplomacy.loc	high	stem quest_lunar; Lunar Diplomacy
+loc	16966	quest_lunar_galleon_pier_lvl1_low	quests/quest_lunardiplomacy	lunardiplomacy.loc	high	stem quest_lunar; Lunar Diplomacy
+loc	16967	quest_lunar_galleon_pier_lvl2_low	quests/quest_lunardiplomacy	lunardiplomacy.loc	high	stem quest_lunar; Lunar Diplomacy
+loc	16940	quest_lunar_galleon_rear_sail	quests/quest_lunardiplomacy	lunardiplomacy.loc	high	stem quest_lunar; Lunar Diplomacy
+loc	16941	quest_lunar_galleon_rear_sail_support	quests/quest_lunardiplomacy	lunardiplomacy.loc	high	stem quest_lunar; Lunar Diplomacy
+loc	16984	quest_lunar_galleon_rudder	quests/quest_lunardiplomacy	lunardiplomacy.loc	high	stem quest_lunar; Lunar Diplomacy
+loc	16985	quest_lunar_galleon_rudder_shaft	quests/quest_lunardiplomacy	lunardiplomacy.loc	high	stem quest_lunar; Lunar Diplomacy
+loc	16935	quest_lunar_galleon_ship_bow	quests/quest_lunardiplomacy	lunardiplomacy.loc	high	stem quest_lunar; Lunar Diplomacy
+loc	16934	quest_lunar_galleon_ship_front	quests/quest_lunardiplomacy	lunardiplomacy.loc	high	stem quest_lunar; Lunar Diplomacy
+loc	16936	quest_lunar_galleon_ship_mermaid	quests/quest_lunardiplomacy	lunardiplomacy.loc	high	stem quest_lunar; Lunar Diplomacy
+loc	16937	quest_lunar_galleon_ship_mermaid_mirror	quests/quest_lunardiplomacy	lunardiplomacy.loc	high	stem quest_lunar; Lunar Diplomacy
+loc	16907	quest_lunar_galleon_side_lvl1	quests/quest_lunardiplomacy	lunardiplomacy.loc	high	stem quest_lunar; Lunar Diplomacy
+loc	16909	quest_lunar_galleon_side_lvl2	quests/quest_lunardiplomacy	lunardiplomacy.loc	high	stem quest_lunar; Lunar Diplomacy
+loc	16911	quest_lunar_galleon_side_lvl3	quests/quest_lunardiplomacy	lunardiplomacy.loc	high	stem quest_lunar; Lunar Diplomacy
+loc	16910	quest_lunar_galleon_side_porthole_lvl2	quests/quest_lunardiplomacy	lunardiplomacy.loc	high	stem quest_lunar; Lunar Diplomacy
+loc	16912	quest_lunar_galleon_side_porthole_lvl3	quests/quest_lunardiplomacy	lunardiplomacy.loc	high	stem quest_lunar; Lunar Diplomacy
+loc	16906	quest_lunar_galleon_steering_wheel	quests/quest_lunardiplomacy	lunardiplomacy.loc	high	stem quest_lunar; Lunar Diplomacy
+loc	16986	quest_lunar_galleon_support	quests/quest_lunardiplomacy	lunardiplomacy.loc	high	stem quest_lunar; Lunar Diplomacy
+loc	16987	quest_lunar_galleon_support_tall	quests/quest_lunardiplomacy	lunardiplomacy.loc	high	stem quest_lunar; Lunar Diplomacy
+loc	16952	quest_lunar_galleon_support_with_symbol	quests/quest_lunardiplomacy	lunardiplomacy.loc	high	stem quest_lunar; Lunar Diplomacy
+loc	16904	quest_lunar_galleon_wall_fix	quests/quest_lunardiplomacy	lunardiplomacy.loc	high	stem quest_lunar; Lunar Diplomacy
+loc	16905	quest_lunar_galleon_wall_fix_mirror	quests/quest_lunardiplomacy	lunardiplomacy.loc	high	stem quest_lunar; Lunar Diplomacy
+loc	16898	quest_lunar_gangplank	quests/quest_lunardiplomacy	lunardiplomacy.loc	high	stem quest_lunar; Lunar Diplomacy
+loc	16901	quest_lunar_hanging_lantern	quests/quest_lunardiplomacy	lunardiplomacy.loc	high	stem quest_lunar; Lunar Diplomacy
+loc	16858	quest_lunar_jumpgame_edge_dummy	quests/quest_lunardiplomacy	lunardiplomacy.loc	high	stem quest_lunar; Lunar Diplomacy
+loc	16899	quest_lunar_longhall_table_candle	quests/quest_lunardiplomacy	lunardiplomacy.loc	high	stem quest_lunar; Lunar Diplomacy
+loc	16988	quest_lunar_pier2	quests/quest_lunardiplomacy	lunardiplomacy.loc	high	stem quest_lunar; Lunar Diplomacy
+loc	16989	quest_lunar_pier3	quests/quest_lunardiplomacy	lunardiplomacy.loc	high	stem quest_lunar; Lunar Diplomacy
+loc	16990	quest_lunar_pier1	sailing	sailing_piers.loc	low	piers at several ports; port icons
+loc	16991	quest_lunar_pier1_low	sailing	sailing_piers.loc	low	piers at several ports; port icons
+loc	58205	quest_lunar_pier1_low_ledger_table_icon	sailing	sailing_piers.loc	low	piers at several ports; port icons
+loc	58206	quest_lunar_pier1_low_port_task_board_icon	sailing	sailing_piers.loc	low	piers at several ports; port icons
+loc	58207	quest_lunar_pier1_low_salvaging_station_icon	sailing	sailing_piers.loc	low	piers at several ports; port icons
+loc	16992	quest_lunar_pier_edge	sailing	sailing_piers.loc	low	piers at several ports; port icons
+loc	16993	quest_lunar_pier_edge_mirror	sailing	sailing_piers.loc	low	piers at several ports; port icons
+loc	16958	quest_lunar_rowboat	quests/quest_lunardiplomacy	lunardiplomacy.loc	high	stem quest_lunar; Lunar Diplomacy
+loc	17016	quest_lunar_sack_pile_symbol_multi	quests/quest_lunardiplomacy	lunardiplomacy.loc	high	stem quest_lunar; Lunar Diplomacy
+loc	16954	quest_lunar_sack_pile_with_symbol	quests/quest_lunardiplomacy	lunardiplomacy.loc	high	stem quest_lunar; Lunar Diplomacy
+loc	16981	quest_lunar_scrolls	quests/quest_lunardiplomacy	lunardiplomacy.loc	high	stem quest_lunar; Lunar Diplomacy
+loc	16968	quest_lunar_shelf_empty	general	shelf.loc	low	shelf scenery in many areas
+loc	16973	quest_lunar_shelf_books	general	shelf.loc	low	shelf scenery in many areas
+loc	16972	quest_lunar_shelf_bucket	general	shelf.loc	low	shelf scenery in many areas
+loc	16970	quest_lunar_shelf_cooking	general	shelf.loc	low	shelf scenery in many areas
+loc	16969	quest_lunar_shelf_empty_low	general	shelf.loc	low	shelf scenery in many areas
+varp	5060	varp_sailing_perm_transmit_no_protect_2	sailing	sailing.varp	medium	family sailing; sailing varbits
+loc	16971	quest_lunar_shelf_tankards	general	shelf.loc	low	shelf scenery in many areas
+loc	15587	quest_lunar_support_symbol_multi	quests/quest_lunardiplomacy	lunardiplomacy.loc	high	stem quest_lunar; Lunar Diplomacy
+loc	16974	quest_lunar_table_small	general	table.loc	low	table placed in several areas
+loc	16975	quest_lunar_wallchart1	quests/quest_lunardiplomacy	lunardiplomacy.loc	high	stem quest_lunar; Lunar Diplomacy
+loc	16976	quest_lunar_wallchart2	quests/quest_lunardiplomacy	lunardiplomacy.loc	high	stem quest_lunar; Lunar Diplomacy
+loc	16977	quest_lunar_wallchart3	quests/quest_lunardiplomacy	lunardiplomacy.loc	high	stem quest_lunar; Lunar Diplomacy
+loc	17017	quest_lunar_wallchart_symbol_multi	quests/quest_lunardiplomacy	lunardiplomacy.loc	high	stem quest_lunar; Lunar Diplomacy
+loc	16955	quest_lunar_wallchart_with_symbol	quests/quest_lunardiplomacy	lunardiplomacy.loc	high	stem quest_lunar; Lunar Diplomacy
+loc	33168	quest_shop_icon	quests	quest_start_icons.loc	medium	quest start map icon family
+loc	63339	quest_start_icon_anewleaf	quests	quest_start_icons.loc	medium	quest start map icon family
+loc	42651	quest_start_icon_animalmagnetism	quests	quest_start_icons.loc	medium	quest start map icon family
+loc	42652	quest_start_icon_anothersliceofham	quests	quest_start_icons.loc	medium	quest start map icon family
+loc	42653	quest_start_icon_ascentofarceuus	quests	quest_start_icons.loc	medium	quest start map icon family
+loc	2238	quest_start_icon_ashellofafriend	quests	quest_start_icons.loc	medium	quest start map icon family
+loc	50883	quest_start_icon_atfirstlight	quests	quest_start_icons.loc	medium	quest start map icon family
+loc	42654	quest_start_icon_belowicemountain	quests	quest_start_icons.loc	medium	quest start map icon family
+loc	44067	quest_start_icon_beneathcursedsands	quests	quest_start_icons.loc	medium	quest start map icon family
+loc	42655	quest_start_icon_betweenarock	quests	quest_start_icons.loc	medium	quest start map icon family
+loc	42656	quest_start_icon_bigchompybirdhunting	quests	quest_start_icons.loc	medium	quest start map icon family
+loc	42657	quest_start_icon_biohazard	quests	quest_start_icons.loc	medium	quest start map icon family
+loc	26248	quest_start_icon_birdsandthewasps	quests	quest_start_icons.loc	medium	quest start map icon family
+loc	42658	quest_start_icon_blackknightsfortress	quests	quest_start_icons.loc	medium	quest start map icon family
+loc	61150	quest_start_icon_bloodmoonrises	quests	quest_start_icons.loc	medium	quest start map icon family
+loc	42659	quest_start_icon_bonevoyage	quests	quest_start_icons.loc	medium	quest start map icon family
+loc	42660	quest_start_icon_cabinfever	quests	quest_start_icons.loc	medium	quest start map icon family
+loc	50058	quest_start_icon_childrenofthesun	quests	quest_start_icons.loc	medium	quest start map icon family
+loc	42661	quest_start_icon_clientofkourend	quests	quest_start_icons.loc	medium	quest start map icon family
+loc	42662	quest_start_icon_clocktower	quests	quest_start_icons.loc	medium	quest start map icon family
+loc	42663	quest_start_icon_coldwar	quests	quest_start_icons.loc	medium	quest start map icon family
+loc	42664	quest_start_icon_contact	quests	quest_start_icons.loc	medium	quest start map icon family
+loc	42665	quest_start_icon_cooksassistant	quests	quest_start_icons.loc	medium	quest start map icon family
+loc	42666	quest_start_icon_corsaircurse	quests	quest_start_icons.loc	medium	quest start map icon family
+loc	62437	quest_start_icon_crabquest	quests	quest_start_icons.loc	medium	quest start map icon family
+loc	42667	quest_start_icon_creatureoffenkenstrain	quests	quest_start_icons.loc	medium	quest start map icon family
+loc	58161	quest_start_icon_currentaffairs	quests	quest_start_icons.loc	medium	quest start map icon family
+loc	55776	quest_start_icon_curseofarrav	quests	quest_start_icons.loc	medium	quest start map icon family
+loc	50786	quest_start_icon_daddyshome	quests	quest_start_icons.loc	medium	quest start map icon family
+loc	42668	quest_start_icon_darknessofhallowvale	quests	quest_start_icons.loc	medium	quest start map icon family
+loc	54686	quest_start_icon_deathontheisle	quests	quest_start_icons.loc	medium	quest start map icon family
+loc	42669	quest_start_icon_deathplateau	quests	quest_start_icons.loc	medium	quest start map icon family
+loc	42670	quest_start_icon_deathtothedorgeshuun	quests	quest_start_icons.loc	medium	quest start map icon family
+loc	50651	quest_start_icon_defenderofvarrock	quests	quest_start_icons.loc	medium	quest start map icon family
+loc	42671	quest_start_icon_demonslayer	quests	quest_start_icons.loc	medium	quest start map icon family
+loc	42672	quest_start_icon_depthsofdespair	quests	quest_start_icons.loc	medium	quest start map icon family
+loc	42673	quest_start_icon_deserttreasure	quests	quest_start_icons.loc	medium	quest start map icon family
+loc	47353	quest_start_icon_deserttreasure2	quests	quest_start_icons.loc	medium	quest start map icon family
+loc	42674	quest_start_icon_deviousminds	quests	quest_start_icons.loc	medium	quest start map icon family
+loc	42675	quest_start_icon_digsite	quests	quest_start_icons.loc	medium	quest start map icon family
+loc	62436	quest_start_icon_dogquest	quests	quest_start_icons.loc	medium	quest start map icon family
+loc	42676	quest_start_icon_dorics	quests	quest_start_icons.loc	medium	quest start map icon family
+loc	42677	quest_start_icon_dragonslayer1	quests	quest_start_icons.loc	medium	quest start map icon family
+obj	8849	adamant_parryingdagger	minigames/minigame_warriorsguild	warriorsguild.obj	high	warriorsguild script; defender
+loc	42678	quest_start_icon_dragonslayer2	quests	quest_start_icons.loc	medium	quest start map icon family
+loc	42679	quest_start_icon_dreammentor	quests	quest_start_icons.loc	medium	quest start map icon family
+loc	42680	quest_start_icon_druidicritual	quests	quest_start_icons.loc	medium	quest start map icon family
+loc	42681	quest_start_icon_dwarfcannon	quests	quest_start_icons.loc	medium	quest start map icon family
+loc	42682	quest_start_icon_eadgarsruse	quests	quest_start_icons.loc	medium	quest start map icon family
+loc	42683	quest_start_icon_eaglespeak	quests	quest_start_icons.loc	medium	quest start map icon family
+loc	42684	quest_start_icon_elementalworkshop1	quests	quest_start_icons.loc	medium	quest start map icon family
+loc	42685	quest_start_icon_elementalworkshop2	quests	quest_start_icons.loc	medium	quest start map icon family
+loc	42686	quest_start_icon_enakhraslament	quests	quest_start_icons.loc	medium	quest start map icon family
+loc	42687	quest_start_icon_enlightenedjourney	quests	quest_start_icons.loc	medium	quest start map icon family
+loc	42688	quest_start_icon_ernestthechicken	quests	quest_start_icons.loc	medium	quest start map icon family
+loc	54688	quest_start_icon_ethicallyacquiredantiquities	quests	quest_start_icons.loc	medium	quest start map icon family
+loc	42689	quest_start_icon_eyesofglouphrie	quests	quest_start_icons.loc	medium	quest start map icon family
+loc	42690	quest_start_icon_fairytale1	quests	quest_start_icons.loc	medium	quest start map icon family
+loc	42691	quest_start_icon_fairytale2	quests	quest_start_icons.loc	medium	quest start map icon family
+loc	62370	quest_start_icon_fallenfromgrace	quests	quest_start_icons.loc	medium	quest start map icon family
+loc	42692	quest_start_icon_familycrest	quests	quest_start_icons.loc	medium	quest start map icon family
+loc	42693	quest_start_icon_feud	quests	quest_start_icons.loc	medium	quest start map icon family
+loc	8400	magic_tree_4	skill_farming	farming_trees.loc	high	farming tree patches; family skill_farming
+loc	42694	quest_start_icon_fightarena	quests	quest_start_icons.loc	medium	quest start map icon family
+loc	56411	quest_start_icon_finaldawn	quests	quest_start_icons.loc	medium	quest start map icon family
+loc	42695	quest_start_icon_fishingcontest	quests	quest_start_icons.loc	medium	quest start map icon family
+loc	42696	quest_start_icon_forgettabletale	quests	quest_start_icons.loc	medium	quest start map icon family
+loc	42697	quest_start_icon_forsakentower	quests	quest_start_icons.loc	medium	quest start map icon family
+loc	42698	quest_start_icon_fremennikexiles	quests	quest_start_icons.loc	medium	quest start map icon family
+loc	42699	quest_start_icon_fremennikisles	quests	quest_start_icons.loc	medium	quest start map icon family
+loc	42700	quest_start_icon_fremenniktrials	quests	quest_start_icons.loc	medium	quest start map icon family
+loc	46419	quest_start_icon_gardenofdeath	quests	quest_start_icons.loc	medium	quest start map icon family
+loc	42701	quest_start_icon_gardenoftranquillity	quests	quest_start_icons.loc	medium	quest start map icon family
+loc	42702	quest_start_icon_gertrudescat	quests	quest_start_icons.loc	medium	quest start map icon family
+loc	42703	quest_start_icon_gettingahead	quests	quest_start_icons.loc	medium	quest start map icon family
+loc	42704	quest_start_icon_ghostsahoy	quests	quest_start_icons.loc	medium	quest start map icon family
+loc	42705	quest_start_icon_giantdwarf	quests	quest_start_icons.loc	medium	quest start map icon family
+loc	42706	quest_start_icon_goblindiplomacy	quests	quest_start_icons.loc	medium	quest start map icon family
+loc	42707	quest_start_icon_golem	quests	quest_start_icons.loc	medium	quest start map icon family
+loc	42708	quest_start_icon_grandtree	quests	quest_start_icons.loc	medium	quest start map icon family
+loc	63620	quest_start_icon_graveyard	quests	quest_start_icons.loc	medium	quest start map icon family
+loc	42709	quest_start_icon_greatbrainrobbery	quests	quest_start_icons.loc	medium	quest start map icon family
+loc	42710	quest_start_icon_grimtales	quests	quest_start_icons.loc	medium	quest start map icon family
+loc	42711	quest_start_icon_handinthesand	quests	quest_start_icons.loc	medium	quest start map icon family
+loc	42712	quest_start_icon_hauntedmine	quests	quest_start_icons.loc	medium	quest start map icon family
+loc	42713	quest_start_icon_hazeelcult	quests	quest_start_icons.loc	medium	quest start map icon family
+loc	54685	quest_start_icon_heartofdarkness	quests	quest_start_icons.loc	medium	quest start map icon family
+loc	42714	quest_start_icon_heroes	quests	quest_start_icons.loc	medium	quest start map icon family
+loc	42715	quest_start_icon_holygrail	quests	quest_start_icons.loc	medium	quest start map icon family
+loc	42716	quest_start_icon_horrorfromthedeep	quests	quest_start_icons.loc	medium	quest start map icon family
+loc	42717	quest_start_icon_icthlarinslittlehelper	quests	quest_start_icons.loc	medium	quest start map icon family
+loc	60784	quest_start_icon_idesofmilk	quests	quest_start_icons.loc	medium	quest start map icon family
+loc	42718	quest_start_icon_impcatcher	quests	quest_start_icons.loc	medium	quest start map icon family
+loc	42719	quest_start_icon_inaidofthemyreque	quests	quest_start_icons.loc	medium	quest start map icon family
+loc	42720	quest_start_icon_insearchofthemyreque	quests	quest_start_icons.loc	medium	quest start map icon family
+loc	42721	quest_start_icon_junglepotion	quests	quest_start_icons.loc	medium	quest start map icon family
+loc	42722	quest_start_icon_kingdomdivided	quests	quest_start_icons.loc	medium	quest start map icon family
+loc	42723	quest_start_icon_kingsransom	quests	quest_start_icons.loc	medium	quest start map icon family
+loc	42724	quest_start_icon_knightssword	quests	quest_start_icons.loc	medium	quest start map icon family
+loc	43461	quest_start_icon_landofthegoblins	quests	quest_start_icons.loc	medium	quest start map icon family
+loc	60644	quest_start_icon_learningtheropes	quests	quest_start_icons.loc	medium	quest start map icon family
+loc	42725	quest_start_icon_legends	quests	quest_start_icons.loc	medium	quest start map icon family
+loc	42726	quest_start_icon_lostcity	quests	quest_start_icons.loc	medium	quest start map icon family
+loc	42727	quest_start_icon_losttribe	quests	quest_start_icons.loc	medium	quest start map icon family
+loc	42728	quest_start_icon_lunardiplomacy	quests	quest_start_icons.loc	medium	quest start map icon family
+loc	42729	quest_start_icon_makingfriendswithmyarm	quests	quest_start_icons.loc	medium	quest start map icon family
+loc	42730	quest_start_icon_makinghistory	quests	quest_start_icons.loc	medium	quest start map icon family
+loc	54687	quest_start_icon_meatandgreet	quests	quest_start_icons.loc	medium	quest start map icon family
+loc	42731	quest_start_icon_merlinscrystal	quests	quest_start_icons.loc	medium	quest start map icon family
+loc	42732	quest_start_icon_misthalinmystery	quests	quest_start_icons.loc	medium	quest start map icon family
+obj	32803	cargo_crate_runes_void_knights_outpost	sailing	cargo.obj	medium	sailing port task cargo crate
+loc	42733	quest_start_icon_monkeymadness1	quests	quest_start_icons.loc	medium	quest start map icon family
+loc	42734	quest_start_icon_monkeymadness2	quests	quest_start_icons.loc	medium	quest start map icon family
+loc	42735	quest_start_icon_monksfriend	quests	quest_start_icons.loc	medium	quest start map icon family
+loc	42736	quest_start_icon_mountaindaughter	quests	quest_start_icons.loc	medium	quest start map icon family
+loc	42737	quest_start_icon_mourningsendpart1	quests	quest_start_icons.loc	medium	quest start map icon family
+loc	42738	quest_start_icon_mourningsendpart2	quests	quest_start_icons.loc	medium	quest start map icon family
+loc	50784	quest_start_icon_mudfootsbigadventure	quests	quest_start_icons.loc	medium	quest start map icon family
+loc	42739	quest_start_icon_murdermystery	quests	quest_start_icons.loc	medium	quest start map icon family
+loc	42740	quest_start_icon_myarmsbigadventure	quests	quest_start_icons.loc	medium	quest start map icon family
+loc	42741	quest_start_icon_naturespirit	quests	quest_start_icons.loc	medium	quest start map icon family
+loc	42742	quest_start_icon_nightatthetheatre	quests	quest_start_icons.loc	medium	quest start map icon family
+loc	42743	quest_start_icon_observatory	quests	quest_start_icons.loc	medium	quest start map icon family
+loc	42744	quest_start_icon_olafs	quests	quest_start_icons.loc	medium	quest start map icon family
+loc	42745	quest_start_icon_onesmallfavour	quests	quest_start_icons.loc	medium	quest start map icon family
+loc	58164	quest_start_icon_pandemonium	quests	quest_start_icons.loc	medium	quest start map icon family
+loc	49907	quest_start_icon_pathofglouphrie	quests	quest_start_icons.loc	medium	quest start map icon family
+loc	50884	quest_start_icon_perilousmoons	quests	quest_start_icons.loc	medium	quest start map icon family
+loc	42746	quest_start_icon_piratestreasure	quests	quest_start_icons.loc	medium	quest start map icon family
+loc	42747	quest_start_icon_plaguecity	quests	quest_start_icons.loc	medium	quest start map icon family
+loc	42748	quest_start_icon_porcineofinterest	quests	quest_start_icons.loc	medium	quest start map icon family
+loc	42749	quest_start_icon_priestinperil	quests	quest_start_icons.loc	medium	quest start map icon family
+loc	42750	quest_start_icon_princealirescue	quests	quest_start_icons.loc	medium	quest start map icon family
+loc	58162	quest_start_icon_pryingtimes	quests	quest_start_icons.loc	medium	quest start map icon family
+loc	42751	quest_start_icon_queenofthieves	quests	quest_start_icons.loc	medium	quest start map icon family
+npc	13530	wgs_balance_elemental_cutscene	quests/quest_whileguthixsleeps	wgs.npc	high	wgs stem; quest script
+loc	42752	quest_start_icon_ragandboneman1	quests	quest_start_icons.loc	medium	quest start map icon family
+loc	42753	quest_start_icon_ragandboneman2	quests	quest_start_icons.loc	medium	quest start map icon family
+loc	63340	quest_start_icon_ragandboneman3	quests	quest_start_icons.loc	medium	quest start map icon family
+loc	42754	quest_start_icon_ratcatchers	quests	quest_start_icons.loc	medium	quest start map icon family
+loc	42755	quest_start_icon_recipefordisaster	quests	quest_start_icons.loc	medium	quest start map icon family
+loc	42756	quest_start_icon_recruitmentdrive	quests	quest_start_icons.loc	medium	quest start map icon family
+loc	58165	quest_start_icon_redreef	quests	quest_start_icons.loc	medium	quest start map icon family
+loc	42757	quest_start_icon_regicide	quests	quest_start_icons.loc	medium	quest start map icon family
+loc	42758	quest_start_icon_restlessghost	quests	quest_start_icons.loc	medium	quest start map icon family
+loc	50885	quest_start_icon_ribbitingtale	quests	quest_start_icons.loc	medium	quest start map icon family
+loc	42759	quest_start_icon_romeoandjuliet	quests	quest_start_icons.loc	medium	quest start map icon family
+loc	42760	quest_start_icon_rovingelves	quests	quest_start_icons.loc	medium	quest start map icon family
+loc	42761	quest_start_icon_royaltrouble	quests	quest_start_icons.loc	medium	quest start map icon family
+loc	42762	quest_start_icon_rumdeal	quests	quest_start_icons.loc	medium	quest start map icon family
+loc	42763	quest_start_icon_runemysteries	quests	quest_start_icons.loc	medium	quest start map icon family
+loc	42764	quest_start_icon_scorpioncatcher	quests	quest_start_icons.loc	medium	quest start map icon family
+loc	56414	quest_start_icon_scrambled	quests	quest_start_icons.loc	medium	quest start map icon family
+loc	42765	quest_start_icon_seaslug	quests	quest_start_icons.loc	medium	quest start map icon family
+loc	46814	quest_start_icon_secretsofthenorth	quests	quest_start_icons.loc	medium	quest start map icon family
+loc	42766	quest_start_icon_shadesofmortton	quests	quest_start_icons.loc	medium	quest start map icon family
+loc	42767	quest_start_icon_shadowofthestorm	quests	quest_start_icons.loc	medium	quest start map icon family
+loc	56412	quest_start_icon_shadowsofcustodia	quests	quest_start_icons.loc	medium	quest start map icon family
+loc	42768	quest_start_icon_sheepherder	quests	quest_start_icons.loc	medium	quest start map icon family
+loc	42769	quest_start_icon_sheepshearer	quests	quest_start_icons.loc	medium	quest start map icon family
+loc	42770	quest_start_icon_shieldofarrav	quests	quest_start_icons.loc	medium	quest start map icon family

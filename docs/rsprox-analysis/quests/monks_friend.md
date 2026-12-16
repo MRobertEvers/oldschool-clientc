@@ -6,7 +6,7 @@ random (balloons) is one roll. Ours: `test/quests/drunkmonk.lua` on scriptrun,
 tick log with `leg.*` marks.
 
 Content: `quests/quest_drunkmonk/` (ladder, party, completion),
-`areas/area_ardougne_east/scripts/brother_omad.rs2`, `brother_cedric.rs2`.
+`areas/area_ardougne_east/osrs243/brother_omad.rs2`, `brother_cedric.rs2`.
 First ported from LostCity (2004), so per the rsprox-content skill §16 every
 page was rebuilt from the recording; the branches the recording never took come
 from the OSRS wiki's `Transcript:Monk's_Friend` and are marked `[wiki]` in the

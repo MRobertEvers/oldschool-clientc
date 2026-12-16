@@ -1,257 +1,257 @@
 type	id	name	home_folder	home_file	confidence	reason
-npc	3982	dragonslayer_demon	quests/quest_dragon	configs/quest_dragon.npc	high	lostcity quest_dragon npc; quest_dragon scripts
+npc	3982	dragonslayer_demon	quests/quest_dragon	quest_dragon.npc	high	lostcity quest_dragon npc; quest_dragon scripts
 loc	48875	marble_floor_pattern_h	stay	-	medium	no area or quest evidence
 loc	48884	marble_floor_pattern_h_darker	stay	-	medium	no area or quest evidence
 loc	48876	marble_floor_pattern_i	stay	-	medium	no area or quest evidence
 loc	48885	marble_floor_pattern_i_darker	stay	-	medium	no area or quest evidence
-loc	1868	marblearch	general	configs/marble.loc	medium	scenery placed in several areas
-loc	1869	marblepillar	general	configs/marble.loc	medium	scenery placed in several areas
-loc	54741	mask_chest_closed	areas/area_varlamore	configs/varlamore.loc	medium	placed Varlamore
-loc	55388	mask_chest	areas/area_varlamore	configs/varlamore.loc	medium	placed Varlamore
-loc	261	mast1	general	configs/ship_masts.loc	medium	scenery placed in several areas
-loc	262	mast2	general	configs/ship_masts.loc	medium	scenery placed in several areas
-loc	263	mast3	general	configs/ship_masts.loc	medium	scenery placed in several areas
-loc	264	mast4	general	configs/ship_masts.loc	medium	scenery placed in several areas
+loc	1868	marblearch	general	marble.loc	medium	scenery placed in several areas
+loc	1869	marblepillar	general	marble.loc	medium	scenery placed in several areas
+loc	54741	mask_chest_closed	areas/area_varlamore	varlamore.loc	medium	placed Varlamore
+loc	55388	mask_chest	areas/area_varlamore	varlamore.loc	medium	placed Varlamore
+loc	261	mast1	general	ship_masts.loc	medium	scenery placed in several areas
+loc	262	mast2	general	ship_masts.loc	medium	scenery placed in several areas
+loc	263	mast3	general	ship_masts.loc	medium	scenery placed in several areas
+loc	264	mast4	general	ship_masts.loc	medium	scenery placed in several areas
 loc	14013	mastadon_ribs	stay	-	medium	no area or quest evidence
-loc	19221	matthias_falconry_post	areas/area_piscatoris	configs/piscatoris.loc	medium	Matthias falconry; Piscatoris square
-loc	19220	matthias_falconry_postempty	areas/area_piscatoris	configs/piscatoris.loc	medium	Matthias falconry; Piscatoris square
-loc	22253	brain_boat_stairs_down_side	areas/area_harmony_island	configs/harmony_island.loc	medium	placed Harmony Island
+loc	19221	matthias_falconry_post	areas/area_piscatoris	piscatoris.loc	medium	Matthias falconry; Piscatoris square
+loc	19220	matthias_falconry_postempty	areas/area_piscatoris	piscatoris.loc	medium	Matthias falconry; Piscatoris square
+loc	22253	brain_boat_stairs_down_side	areas/area_harmony_island	harmony_island.loc	medium	placed Harmony Island
 loc	27066	max_boat	stay	-	medium	no area or quest evidence
 loc	27067	max_log	stay	-	medium	no area or quest evidence
 loc	27064	max_log_waiting	stay	-	medium	no area or quest evidence
-loc	15602	mcannon_dwarf_railing_end	quests/quest_mcannon	configs/quest_mcannon.loc	medium	stem mcannon; dwarf cannon quest
-loc	15603	mcannon_dwarf_railing_end_mir	quests/quest_mcannon	configs/quest_mcannon.loc	medium	stem mcannon; dwarf cannon quest
-loc	12	mcannonrock	quests/quest_mcannon	configs/quest_mcannon.loc	medium	stem mcannon; dwarf cannon quest
-loc	5846	mdaughter_absail_rope	quests/quest_mountaindaughter	configs/quest_mountaindaughter.loc	high	stem mdaughter; quest folder exists
-loc	5896	mdaughter_ancient_rock_splitting	quests/quest_mountaindaughter	configs/quest_mountaindaughter.loc	high	stem mdaughter; quest folder exists
-loc	31950	mdaughter_bear_head	quests/quest_mountaindaughter	configs/quest_mountaindaughter.loc	high	stem mdaughter; quest folder exists
-loc	5863	mdaughter_burialcairn	quests/quest_mountaindaughter	configs/quest_mountaindaughter.loc	high	stem mdaughter; quest folder exists
-loc	5859	mdaughter_caveexit_fake	quests/quest_mountaindaughter	configs/quest_mountaindaughter.loc	high	stem mdaughter; quest folder exists
-loc	5844	mdaughter_cliff_rock	quests/quest_mountaindaughter	configs/quest_mountaindaughter.loc	high	stem mdaughter; quest folder exists
-loc	5845	mdaughter_cliff_rock_withrope	quests/quest_mountaindaughter	configs/quest_mountaindaughter.loc	high	stem mdaughter; quest folder exists
-loc	5870	mdaughter_front_top	quests/quest_mountaindaughter	configs/quest_mountaindaughter.loc	high	stem mdaughter; quest folder exists
-loc	5871	mdaughter_front_topl	quests/quest_mountaindaughter	configs/quest_mountaindaughter.loc	high	stem mdaughter; quest folder exists
-loc	5903	mdaughter_impassable_tree2	quests/quest_mountaindaughter	configs/quest_mountaindaughter.loc	high	stem mdaughter; quest folder exists
-loc	5878	mdaughter_longhall_table	quests/quest_mountaindaughter	configs/quest_mountaindaughter.loc	high	stem mdaughter; quest folder exists
-loc	5861	mdaughter_multimound	quests/quest_mountaindaughter	configs/quest_mountaindaughter.loc	high	stem mdaughter; quest folder exists
-loc	5849	mdaughter_polerocks	quests/quest_mountaindaughter	configs/quest_mountaindaughter.loc	high	stem mdaughter; quest folder exists
-loc	5855	mdaughter_poolwater	quests/quest_mountaindaughter	configs/quest_mountaindaughter.loc	high	stem mdaughter; quest folder exists
-loc	5882	mdaughter_rail	quests/quest_mountaindaughter	configs/quest_mountaindaughter.loc	high	stem mdaughter; quest folder exists
-loc	5886	mdaughter_roots_2	quests/quest_mountaindaughter	configs/quest_mountaindaughter.loc	high	stem mdaughter; quest folder exists
-loc	5852	mdaughter_short_plank	quests/quest_mountaindaughter	configs/quest_mountaindaughter.loc	high	stem mdaughter; quest folder exists
-loc	5853	mdaughter_short_plank_stone1	quests/quest_mountaindaughter	configs/quest_mountaindaughter.loc	high	stem mdaughter; quest folder exists
-loc	5854	mdaughter_short_plank_stone2	quests/quest_mountaindaughter	configs/quest_mountaindaughter.loc	high	stem mdaughter; quest folder exists
-loc	31951	mdaughter_spare_bear_head	quests/quest_mountaindaughter	configs/quest_mountaindaughter.loc	high	stem mdaughter; quest folder exists
-loc	5860	mdaughter_spearwall_straight	quests/quest_mountaindaughter	configs/quest_mountaindaughter.loc	high	stem mdaughter; quest folder exists
-loc	5880	mdaughter_stool	quests/quest_mountaindaughter	configs/quest_mountaindaughter.loc	high	stem mdaughter; quest folder exists
-loc	5879	mdaughter_table	quests/quest_mountaindaughter	configs/quest_mountaindaughter.loc	high	stem mdaughter; quest folder exists
-loc	5864	mdaughter_tent	quests/quest_mountaindaughter	configs/quest_mountaindaughter.loc	high	stem mdaughter; quest folder exists
-loc	5867	mdaughter_tent_corner	quests/quest_mountaindaughter	configs/quest_mountaindaughter.loc	high	stem mdaughter; quest folder exists
-loc	5868	mdaughter_tent_cornerl	quests/quest_mountaindaughter	configs/quest_mountaindaughter.loc	high	stem mdaughter; quest folder exists
-loc	56409	mdaughter_tent_door_open_noop	quests/quest_mountaindaughter	configs/quest_mountaindaughter.loc	high	stem mdaughter; quest folder exists
-loc	56410	mdaughter_tent_door_openl_noop	quests/quest_mountaindaughter	configs/quest_mountaindaughter.loc	high	stem mdaughter; quest folder exists
-loc	5865	mdaughter_tent_edge	quests/quest_mountaindaughter	configs/quest_mountaindaughter.loc	high	stem mdaughter; quest folder exists
-loc	5866	mdaughter_tent_edge2	quests/quest_mountaindaughter	configs/quest_mountaindaughter.loc	high	stem mdaughter; quest folder exists
-loc	5869	mdaughter_tent_front	quests/quest_mountaindaughter	configs/quest_mountaindaughter.loc	high	stem mdaughter; quest folder exists
-loc	5872	mdaughter_tent_roof	quests/quest_mountaindaughter	configs/quest_mountaindaughter.loc	high	stem mdaughter; quest folder exists
-loc	5874	mdaughter_tent_roofend	quests/quest_mountaindaughter	configs/quest_mountaindaughter.loc	high	stem mdaughter; quest folder exists
-loc	5876	mdaughter_tent_roofend_front	quests/quest_mountaindaughter	configs/quest_mountaindaughter.loc	high	stem mdaughter; quest folder exists
-loc	5877	mdaughter_tent_roofend_frontl	quests/quest_mountaindaughter	configs/quest_mountaindaughter.loc	high	stem mdaughter; quest folder exists
-loc	5875	mdaughter_tent_roofendl	quests/quest_mountaindaughter	configs/quest_mountaindaughter.loc	high	stem mdaughter; quest folder exists
-loc	5873	mdaughter_tent_roofl	quests/quest_mountaindaughter	configs/quest_mountaindaughter.loc	high	stem mdaughter; quest folder exists
-loc	5898	mdaughter_tentsymbol	quests/quest_mountaindaughter	configs/quest_mountaindaughter.loc	high	stem mdaughter; quest folder exists
-loc	5900	mdaughter_tentsymbol2	quests/quest_mountaindaughter	configs/quest_mountaindaughter.loc	high	stem mdaughter; quest folder exists
-loc	5901	mdaughter_tentsymbol2l	quests/quest_mountaindaughter	configs/quest_mountaindaughter.loc	high	stem mdaughter; quest folder exists
-loc	5899	mdaughter_tentsymboll	quests/quest_mountaindaughter	configs/quest_mountaindaughter.loc	high	stem mdaughter; quest folder exists
-loc	1313	medplant	general	configs/medplant.loc	medium	scenery placed in several areas
-loc	1314	medplant_karamja	general	configs/medplant.loc	medium	scenery placed in several areas
-loc	1369	medplant_swamp	general	configs/medplant.loc	medium	scenery placed in several areas
-loc	9601	melzar_dungeon	quests/quest_dragon	configs/quest_dragon.loc	medium	Melzar's Maze of Dragon Slayer
-loc	9598	melzar_exterior_wall_lvl2	quests/quest_dragon	configs/quest_dragon.loc	medium	Melzar's Maze of Dragon Slayer
-loc	9596	melzar_interior_wall	quests/quest_dragon	configs/quest_dragon.loc	medium	Melzar's Maze of Dragon Slayer
-loc	9597	melzar_interior_wall_vari	quests/quest_dragon	configs/quest_dragon.loc	medium	Melzar's Maze of Dragon Slayer
-loc	9599	melzar_lower_pillar	quests/quest_dragon	configs/quest_dragon.loc	medium	Melzar's Maze of Dragon Slayer
-loc	9704	melzar_oldchair	quests/quest_dragon	configs/quest_dragon.loc	medium	Melzar's Maze of Dragon Slayer
-loc	9705	melzar_oldchair2	quests/quest_dragon	configs/quest_dragon.loc	medium	Melzar's Maze of Dragon Slayer
-loc	9702	melzar_oldlongtable	quests/quest_dragon	configs/quest_dragon.loc	medium	Melzar's Maze of Dragon Slayer
-loc	9600	melzar_upper_pillar	quests/quest_dragon	configs/quest_dragon.loc	medium	Melzar's Maze of Dragon Slayer
-loc	1726	memberdoor	doors	configs/doors.loc	medium	unplaced door; no area or quest
-loc	20929	memberfish	skill_fishing	configs/fishing.loc	medium	fishing spot; skill_fishing scripts
-loc	36604	memoriam_crystal_1_loc	areas/area_prifddinas	configs/prifddinas.loc	medium	placed Prifddinas
-loc	36605	memoriam_crystal_2_loc	areas/area_prifddinas	configs/prifddinas.loc	medium	placed Prifddinas
-loc	36606	memoriam_crystal_3_loc	areas/area_prifddinas	configs/prifddinas.loc	medium	placed Prifddinas
-loc	36607	memoriam_crystal_4_loc	areas/area_prifddinas	configs/prifddinas.loc	medium	placed Prifddinas
-loc	44042	menaphos_gate_left	areas/area_menaphos	configs/menaphos.loc	medium	stem menaphos
-loc	44043	menaphos_gate_right	areas/area_menaphos	configs/menaphos.loc	medium	stem menaphos
-loc	776	merlin_star	areas/area_camelot	configs/camelot.loc	medium	placed Camelot high
+loc	15602	mcannon_dwarf_railing_end	quests/quest_mcannon	quest_mcannon.loc	medium	stem mcannon; dwarf cannon quest
+loc	15603	mcannon_dwarf_railing_end_mir	quests/quest_mcannon	quest_mcannon.loc	medium	stem mcannon; dwarf cannon quest
+loc	12	mcannonrock	quests/quest_mcannon	quest_mcannon.loc	medium	stem mcannon; dwarf cannon quest
+loc	5846	mdaughter_absail_rope	quests/quest_mountaindaughter	quest_mountaindaughter.loc	high	stem mdaughter; quest folder exists
+loc	5896	mdaughter_ancient_rock_splitting	quests/quest_mountaindaughter	quest_mountaindaughter.loc	high	stem mdaughter; quest folder exists
+loc	31950	mdaughter_bear_head	quests/quest_mountaindaughter	quest_mountaindaughter.loc	high	stem mdaughter; quest folder exists
+loc	5863	mdaughter_burialcairn	quests/quest_mountaindaughter	quest_mountaindaughter.loc	high	stem mdaughter; quest folder exists
+loc	5859	mdaughter_caveexit_fake	quests/quest_mountaindaughter	quest_mountaindaughter.loc	high	stem mdaughter; quest folder exists
+loc	5844	mdaughter_cliff_rock	quests/quest_mountaindaughter	quest_mountaindaughter.loc	high	stem mdaughter; quest folder exists
+loc	5845	mdaughter_cliff_rock_withrope	quests/quest_mountaindaughter	quest_mountaindaughter.loc	high	stem mdaughter; quest folder exists
+loc	5870	mdaughter_front_top	quests/quest_mountaindaughter	quest_mountaindaughter.loc	high	stem mdaughter; quest folder exists
+loc	5871	mdaughter_front_topl	quests/quest_mountaindaughter	quest_mountaindaughter.loc	high	stem mdaughter; quest folder exists
+loc	5903	mdaughter_impassable_tree2	quests/quest_mountaindaughter	quest_mountaindaughter.loc	high	stem mdaughter; quest folder exists
+loc	5878	mdaughter_longhall_table	quests/quest_mountaindaughter	quest_mountaindaughter.loc	high	stem mdaughter; quest folder exists
+loc	5861	mdaughter_multimound	quests/quest_mountaindaughter	quest_mountaindaughter.loc	high	stem mdaughter; quest folder exists
+loc	5849	mdaughter_polerocks	quests/quest_mountaindaughter	quest_mountaindaughter.loc	high	stem mdaughter; quest folder exists
+loc	5855	mdaughter_poolwater	quests/quest_mountaindaughter	quest_mountaindaughter.loc	high	stem mdaughter; quest folder exists
+loc	5882	mdaughter_rail	quests/quest_mountaindaughter	quest_mountaindaughter.loc	high	stem mdaughter; quest folder exists
+loc	5886	mdaughter_roots_2	quests/quest_mountaindaughter	quest_mountaindaughter.loc	high	stem mdaughter; quest folder exists
+loc	5852	mdaughter_short_plank	quests/quest_mountaindaughter	quest_mountaindaughter.loc	high	stem mdaughter; quest folder exists
+loc	5853	mdaughter_short_plank_stone1	quests/quest_mountaindaughter	quest_mountaindaughter.loc	high	stem mdaughter; quest folder exists
+loc	5854	mdaughter_short_plank_stone2	quests/quest_mountaindaughter	quest_mountaindaughter.loc	high	stem mdaughter; quest folder exists
+loc	31951	mdaughter_spare_bear_head	quests/quest_mountaindaughter	quest_mountaindaughter.loc	high	stem mdaughter; quest folder exists
+loc	5860	mdaughter_spearwall_straight	quests/quest_mountaindaughter	quest_mountaindaughter.loc	high	stem mdaughter; quest folder exists
+loc	5880	mdaughter_stool	quests/quest_mountaindaughter	quest_mountaindaughter.loc	high	stem mdaughter; quest folder exists
+loc	5879	mdaughter_table	quests/quest_mountaindaughter	quest_mountaindaughter.loc	high	stem mdaughter; quest folder exists
+loc	5864	mdaughter_tent	quests/quest_mountaindaughter	quest_mountaindaughter.loc	high	stem mdaughter; quest folder exists
+loc	5867	mdaughter_tent_corner	quests/quest_mountaindaughter	quest_mountaindaughter.loc	high	stem mdaughter; quest folder exists
+loc	5868	mdaughter_tent_cornerl	quests/quest_mountaindaughter	quest_mountaindaughter.loc	high	stem mdaughter; quest folder exists
+loc	56409	mdaughter_tent_door_open_noop	quests/quest_mountaindaughter	quest_mountaindaughter.loc	high	stem mdaughter; quest folder exists
+loc	56410	mdaughter_tent_door_openl_noop	quests/quest_mountaindaughter	quest_mountaindaughter.loc	high	stem mdaughter; quest folder exists
+loc	5865	mdaughter_tent_edge	quests/quest_mountaindaughter	quest_mountaindaughter.loc	high	stem mdaughter; quest folder exists
+loc	5866	mdaughter_tent_edge2	quests/quest_mountaindaughter	quest_mountaindaughter.loc	high	stem mdaughter; quest folder exists
+loc	5869	mdaughter_tent_front	quests/quest_mountaindaughter	quest_mountaindaughter.loc	high	stem mdaughter; quest folder exists
+loc	5872	mdaughter_tent_roof	quests/quest_mountaindaughter	quest_mountaindaughter.loc	high	stem mdaughter; quest folder exists
+loc	5874	mdaughter_tent_roofend	quests/quest_mountaindaughter	quest_mountaindaughter.loc	high	stem mdaughter; quest folder exists
+loc	5876	mdaughter_tent_roofend_front	quests/quest_mountaindaughter	quest_mountaindaughter.loc	high	stem mdaughter; quest folder exists
+loc	5877	mdaughter_tent_roofend_frontl	quests/quest_mountaindaughter	quest_mountaindaughter.loc	high	stem mdaughter; quest folder exists
+loc	5875	mdaughter_tent_roofendl	quests/quest_mountaindaughter	quest_mountaindaughter.loc	high	stem mdaughter; quest folder exists
+loc	5873	mdaughter_tent_roofl	quests/quest_mountaindaughter	quest_mountaindaughter.loc	high	stem mdaughter; quest folder exists
+loc	5898	mdaughter_tentsymbol	quests/quest_mountaindaughter	quest_mountaindaughter.loc	high	stem mdaughter; quest folder exists
+loc	5900	mdaughter_tentsymbol2	quests/quest_mountaindaughter	quest_mountaindaughter.loc	high	stem mdaughter; quest folder exists
+loc	5901	mdaughter_tentsymbol2l	quests/quest_mountaindaughter	quest_mountaindaughter.loc	high	stem mdaughter; quest folder exists
+loc	5899	mdaughter_tentsymboll	quests/quest_mountaindaughter	quest_mountaindaughter.loc	high	stem mdaughter; quest folder exists
+loc	1313	medplant	general	medplant.loc	medium	scenery placed in several areas
+loc	1314	medplant_karamja	general	medplant.loc	medium	scenery placed in several areas
+loc	1369	medplant_swamp	general	medplant.loc	medium	scenery placed in several areas
+loc	9601	melzar_dungeon	quests/quest_dragon	quest_dragon.loc	medium	Melzar's Maze of Dragon Slayer
+loc	9598	melzar_exterior_wall_lvl2	quests/quest_dragon	quest_dragon.loc	medium	Melzar's Maze of Dragon Slayer
+loc	9596	melzar_interior_wall	quests/quest_dragon	quest_dragon.loc	medium	Melzar's Maze of Dragon Slayer
+loc	9597	melzar_interior_wall_vari	quests/quest_dragon	quest_dragon.loc	medium	Melzar's Maze of Dragon Slayer
+loc	9599	melzar_lower_pillar	quests/quest_dragon	quest_dragon.loc	medium	Melzar's Maze of Dragon Slayer
+loc	9704	melzar_oldchair	quests/quest_dragon	quest_dragon.loc	medium	Melzar's Maze of Dragon Slayer
+loc	9705	melzar_oldchair2	quests/quest_dragon	quest_dragon.loc	medium	Melzar's Maze of Dragon Slayer
+loc	9702	melzar_oldlongtable	quests/quest_dragon	quest_dragon.loc	medium	Melzar's Maze of Dragon Slayer
+loc	9600	melzar_upper_pillar	quests/quest_dragon	quest_dragon.loc	medium	Melzar's Maze of Dragon Slayer
+loc	1726	memberdoor	doors	doors.loc	medium	unplaced door; no area or quest
+loc	20929	memberfish	skill_fishing	fishing.loc	medium	fishing spot; skill_fishing scripts
+loc	36604	memoriam_crystal_1_loc	areas/area_prifddinas	prifddinas.loc	medium	placed Prifddinas
+loc	36605	memoriam_crystal_2_loc	areas/area_prifddinas	prifddinas.loc	medium	placed Prifddinas
+loc	36606	memoriam_crystal_3_loc	areas/area_prifddinas	prifddinas.loc	medium	placed Prifddinas
+loc	36607	memoriam_crystal_4_loc	areas/area_prifddinas	prifddinas.loc	medium	placed Prifddinas
+loc	44042	menaphos_gate_left	areas/area_menaphos	menaphos.loc	medium	stem menaphos
+loc	44043	menaphos_gate_right	areas/area_menaphos	menaphos.loc	medium	stem menaphos
+loc	776	merlin_star	areas/area_camelot	camelot.loc	medium	placed Camelot high
 loc	48888	metal_floor_trim_corner01	stay	-	medium	no area or quest evidence
 loc	48889	metal_floor_trim_corner02	stay	-	medium	no area or quest evidence
 loc	48886	metal_floor_trim_edge01	stay	-	medium	no area or quest evidence
 loc	48887	metal_floor_trim_edge01_decor	stay	-	medium	no area or quest evidence
-npc	13602	tormented_demon_quest_2	quests/quest_whileguthixsleeps	configs/wgs.npc	medium	luc2 anim; WGS scripts; quest cast
-loc	1570	metalgatetop	general	configs/metal_gate.loc	medium	scenery placed in several areas
-loc	42817	mguild_mining_stone_pickaxe	skill_mining	configs/mining.loc	medium	mining or Mining Guild scenery
-loc	30368	mguild_wall	skill_mining	configs/mining.loc	medium	mining or Mining Guild scenery
-loc	30369	mguild_wall_left	skill_mining	configs/mining.loc	medium	mining or Mining Guild scenery
-loc	30370	mguild_wall_right	skill_mining	configs/mining.loc	medium	mining or Mining Guild scenery
+npc	13602	tormented_demon_quest_2	quests/quest_whileguthixsleeps	wgs.npc	medium	luc2 anim; WGS scripts; quest cast
+loc	1570	metalgatetop	general	metal_gate.loc	medium	scenery placed in several areas
+loc	42817	mguild_mining_stone_pickaxe	skill_mining	mining.loc	medium	mining or Mining Guild scenery
+loc	30368	mguild_wall	skill_mining	mining.loc	medium	mining or Mining Guild scenery
+loc	30369	mguild_wall_left	skill_mining	mining.loc	medium	mining or Mining Guild scenery
+loc	30370	mguild_wall_right	skill_mining	mining.loc	medium	mining or Mining Guild scenery
 loc	225	middlesaill	stay	-	medium	no area or quest evidence
 loc	226	middlesailr	stay	-	medium	no area or quest evidence
-loc	18035	mieyerditch_wall_floorboards2_fixed	areas/area_meiyerditch	configs/meiyerditch.loc	high	stem mieyerditch; Meiyerditch square
-loc	18033	mieyerditch_wall_floorboards_fixed	areas/area_meiyerditch	configs/meiyerditch.loc	high	stem mieyerditch; Meiyerditch square
-loc	18123	mieyerditch_wall_underboards2_multi_loc	areas/area_meiyerditch	configs/meiyerditch.loc	high	stem mieyerditch; Meiyerditch square
-loc	18124	mieyerditch_wall_underboards_multi_loc	areas/area_meiyerditch	configs/meiyerditch.loc	high	stem mieyerditch; Meiyerditch square
-loc	10095	milk_churn_icon	general	configs/map_icons.loc	medium	map icon placed in several areas
-loc	8690	milk_urns	general	configs/milk_urns.loc	medium	scenery placed in several areas
-loc	8691	milk_urns2	general	configs/milk_urns.loc	medium	scenery placed in several areas
-loc	1776	millroofleft	general	configs/mill.loc	medium	scenery placed in several areas
-loc	1777	millroofright	general	configs/mill.loc	medium	scenery placed in several areas
-loc	5626	millsail_back	general	configs/mill.loc	medium	scenery placed in several areas
-loc	1784	milltop2	general	configs/mill.loc	medium	scenery placed in several areas
-loc	34732	mimic_boss_glory_amulet	trail	configs/mimic.loc	medium	Mimic clue boss lair
-loc	7634	jangerberry_bush_2	skill_farming	configs/farming.loc	high	used by farming bush patches
-loc	34728	mimic_coin_stack_01	trail	configs/mimic.loc	medium	Mimic clue boss lair
-loc	34727	mimic_door_light	trail	configs/mimic.loc	medium	Mimic clue boss lair
-loc	34718	mimic_floor_tile_01	trail	configs/mimic.loc	medium	Mimic clue boss lair
-loc	34719	mimic_floor_tile_corner_01	trail	configs/mimic.loc	medium	Mimic clue boss lair
-loc	34720	mimic_floor_tile_corner_02	trail	configs/mimic.loc	medium	Mimic clue boss lair
-loc	34721	mimic_floor_tile_corner_03	trail	configs/mimic.loc	medium	Mimic clue boss lair
-loc	34722	mimic_floor_tile_corner_04	trail	configs/mimic.loc	medium	Mimic clue boss lair
-loc	34723	mimic_floor_tile_edge_01	trail	configs/mimic.loc	medium	Mimic clue boss lair
-loc	34724	mimic_floor_tile_edge_02	trail	configs/mimic.loc	medium	Mimic clue boss lair
-loc	34725	mimic_floor_tile_edge_03	trail	configs/mimic.loc	medium	Mimic clue boss lair
-loc	34726	mimic_floor_tile_edge_04	trail	configs/mimic.loc	medium	Mimic clue boss lair
-loc	34717	mimic_lock	trail	configs/mimic.loc	medium	Mimic clue boss lair
-loc	34729	mimic_sweets_01	trail	configs/mimic.loc	medium	Mimic clue boss lair
-loc	34730	mimic_sweets_02	trail	configs/mimic.loc	medium	Mimic clue boss lair
-loc	34731	mimic_sweets_03	trail	configs/mimic.loc	medium	Mimic clue boss lair
-loc	34704	mimic_wall_corner_01	trail	configs/mimic.loc	medium	Mimic clue boss lair
-loc	34715	mimic_wall_corner_02	trail	configs/mimic.loc	medium	Mimic clue boss lair
-loc	34714	mimic_wall_corner_01_lower	trail	configs/mimic.loc	medium	Mimic clue boss lair
-loc	34716	mimic_wall_corner_02_lower	trail	configs/mimic.loc	medium	Mimic clue boss lair
-loc	34700	mimic_wall_metal_01	trail	configs/mimic.loc	medium	Mimic clue boss lair
-loc	34702	mimic_wall_metal_02	trail	configs/mimic.loc	medium	Mimic clue boss lair
-loc	34701	mimic_wall_metal_01_lower	trail	configs/mimic.loc	medium	Mimic clue boss lair
-loc	34703	mimic_wall_metal_02_lower	trail	configs/mimic.loc	medium	Mimic clue boss lair
-loc	2239	mimic_wall_wood_01	trail	configs/mimic.loc	medium	Mimic clue boss lair
-loc	34676	mimic_wall_wood_02	trail	configs/mimic.loc	medium	Mimic clue boss lair
-loc	34690	mimic_wall_wood_03	trail	configs/mimic.loc	medium	Mimic clue boss lair
-loc	34692	mimic_wall_wood_04	trail	configs/mimic.loc	medium	Mimic clue boss lair
-loc	34694	mimic_wall_wood_05	trail	configs/mimic.loc	medium	Mimic clue boss lair
-loc	34696	mimic_wall_wood_06	trail	configs/mimic.loc	medium	Mimic clue boss lair
-loc	34698	mimic_wall_wood_07	trail	configs/mimic.loc	medium	Mimic clue boss lair
-loc	34675	mimic_wall_wood_01_lower	trail	configs/mimic.loc	medium	Mimic clue boss lair
-loc	34689	mimic_wall_wood_02_lower	trail	configs/mimic.loc	medium	Mimic clue boss lair
-loc	34691	mimic_wall_wood_03_lower	trail	configs/mimic.loc	medium	Mimic clue boss lair
-loc	34693	mimic_wall_wood_04_lower	trail	configs/mimic.loc	medium	Mimic clue boss lair
-loc	34695	mimic_wall_wood_05_lower	trail	configs/mimic.loc	medium	Mimic clue boss lair
-loc	34697	mimic_wall_wood_06_lower	trail	configs/mimic.loc	medium	Mimic clue boss lair
-loc	34699	mimic_wall_wood_07_lower	trail	configs/mimic.loc	medium	Mimic clue boss lair
+loc	18035	mieyerditch_wall_floorboards2_fixed	areas/area_meiyerditch	meiyerditch.loc	high	stem mieyerditch; Meiyerditch square
+loc	18033	mieyerditch_wall_floorboards_fixed	areas/area_meiyerditch	meiyerditch.loc	high	stem mieyerditch; Meiyerditch square
+loc	18123	mieyerditch_wall_underboards2_multi_loc	areas/area_meiyerditch	meiyerditch.loc	high	stem mieyerditch; Meiyerditch square
+loc	18124	mieyerditch_wall_underboards_multi_loc	areas/area_meiyerditch	meiyerditch.loc	high	stem mieyerditch; Meiyerditch square
+loc	10095	milk_churn_icon	general	map_icons.loc	medium	map icon placed in several areas
+loc	8690	milk_urns	general	milk_urns.loc	medium	scenery placed in several areas
+loc	8691	milk_urns2	general	milk_urns.loc	medium	scenery placed in several areas
+loc	1776	millroofleft	general	mill.loc	medium	scenery placed in several areas
+loc	1777	millroofright	general	mill.loc	medium	scenery placed in several areas
+loc	5626	millsail_back	general	mill.loc	medium	scenery placed in several areas
+loc	1784	milltop2	general	mill.loc	medium	scenery placed in several areas
+loc	34732	mimic_boss_glory_amulet	trail	mimic.loc	medium	Mimic clue boss lair
+loc	7634	jangerberry_bush_2	skill_farming	farming.loc	high	used by farming bush patches
+loc	34728	mimic_coin_stack_01	trail	mimic.loc	medium	Mimic clue boss lair
+loc	34727	mimic_door_light	trail	mimic.loc	medium	Mimic clue boss lair
+loc	34718	mimic_floor_tile_01	trail	mimic.loc	medium	Mimic clue boss lair
+loc	34719	mimic_floor_tile_corner_01	trail	mimic.loc	medium	Mimic clue boss lair
+loc	34720	mimic_floor_tile_corner_02	trail	mimic.loc	medium	Mimic clue boss lair
+loc	34721	mimic_floor_tile_corner_03	trail	mimic.loc	medium	Mimic clue boss lair
+loc	34722	mimic_floor_tile_corner_04	trail	mimic.loc	medium	Mimic clue boss lair
+loc	34723	mimic_floor_tile_edge_01	trail	mimic.loc	medium	Mimic clue boss lair
+loc	34724	mimic_floor_tile_edge_02	trail	mimic.loc	medium	Mimic clue boss lair
+loc	34725	mimic_floor_tile_edge_03	trail	mimic.loc	medium	Mimic clue boss lair
+loc	34726	mimic_floor_tile_edge_04	trail	mimic.loc	medium	Mimic clue boss lair
+loc	34717	mimic_lock	trail	mimic.loc	medium	Mimic clue boss lair
+loc	34729	mimic_sweets_01	trail	mimic.loc	medium	Mimic clue boss lair
+loc	34730	mimic_sweets_02	trail	mimic.loc	medium	Mimic clue boss lair
+loc	34731	mimic_sweets_03	trail	mimic.loc	medium	Mimic clue boss lair
+loc	34704	mimic_wall_corner_01	trail	mimic.loc	medium	Mimic clue boss lair
+loc	34715	mimic_wall_corner_02	trail	mimic.loc	medium	Mimic clue boss lair
+loc	34714	mimic_wall_corner_01_lower	trail	mimic.loc	medium	Mimic clue boss lair
+loc	34716	mimic_wall_corner_02_lower	trail	mimic.loc	medium	Mimic clue boss lair
+loc	34700	mimic_wall_metal_01	trail	mimic.loc	medium	Mimic clue boss lair
+loc	34702	mimic_wall_metal_02	trail	mimic.loc	medium	Mimic clue boss lair
+loc	34701	mimic_wall_metal_01_lower	trail	mimic.loc	medium	Mimic clue boss lair
+loc	34703	mimic_wall_metal_02_lower	trail	mimic.loc	medium	Mimic clue boss lair
+loc	2239	mimic_wall_wood_01	trail	mimic.loc	medium	Mimic clue boss lair
+loc	34676	mimic_wall_wood_02	trail	mimic.loc	medium	Mimic clue boss lair
+loc	34690	mimic_wall_wood_03	trail	mimic.loc	medium	Mimic clue boss lair
+loc	34692	mimic_wall_wood_04	trail	mimic.loc	medium	Mimic clue boss lair
+loc	34694	mimic_wall_wood_05	trail	mimic.loc	medium	Mimic clue boss lair
+loc	34696	mimic_wall_wood_06	trail	mimic.loc	medium	Mimic clue boss lair
+loc	34698	mimic_wall_wood_07	trail	mimic.loc	medium	Mimic clue boss lair
+loc	34675	mimic_wall_wood_01_lower	trail	mimic.loc	medium	Mimic clue boss lair
+loc	34689	mimic_wall_wood_02_lower	trail	mimic.loc	medium	Mimic clue boss lair
+loc	34691	mimic_wall_wood_03_lower	trail	mimic.loc	medium	Mimic clue boss lair
+loc	34693	mimic_wall_wood_04_lower	trail	mimic.loc	medium	Mimic clue boss lair
+loc	34695	mimic_wall_wood_05_lower	trail	mimic.loc	medium	Mimic clue boss lair
+loc	34697	mimic_wall_wood_06_lower	trail	mimic.loc	medium	Mimic clue boss lair
+loc	34699	mimic_wall_wood_07_lower	trail	mimic.loc	medium	Mimic clue boss lair
 loc	20869	mind_lecturn	stay	-	medium	no area or quest evidence
 loc	4945	mine_cart_flooded	stay	-	medium	no area or quest evidence
-loc	23274	mine_log_balance1	skill_agility	configs/agility.loc	medium	log balance obstacle
+loc	23274	mine_log_balance1	skill_agility	agility.loc	medium	log balance obstacle
 loc	4935	mine_support_ceiling	stay	-	medium	no area or quest evidence
 loc	4936	mine_support_wall	stay	-	medium	no area or quest evidence
-loc	637	minecart	general	configs/minecart.loc	medium	scenery placed in several areas
-loc	738	minigame_start_icon	general	configs/map_icons.loc	medium	map icon placed in several areas
-loc	11927	mining_bucket	skill_mining	configs/mining.loc	medium	mining or Mining Guild scenery
-loc	2776	mining_shop_icon	general	configs/map_icons.loc	medium	map icon placed in several areas
-loc	2741	mining_site_icon	general	configs/map_icons.loc	medium	map icon placed in several areas
-loc	38100	mining_site_icon_mory_essence_sounds	general	configs/map_icons.loc	medium	map icon placed in several areas
-loc	11928	mining_spade	skill_mining	configs/mining.loc	medium	mining or Mining Guild scenery
-loc	11924	mining_stone	skill_mining	configs/mining.loc	medium	mining or Mining Guild scenery
-loc	7451	minnow_net_wall	areas/area_fishing_platform	configs/fishing_platform.loc	medium	minnow fishing platform stem
-loc	30376	minnow_rowboat_access	areas/area_fishing_platform	configs/fishing_platform.loc	medium	minnow fishing platform stem
-loc	30377	minnow_rowboat_leave	areas/area_fishing_platform	configs/fishing_platform.loc	medium	minnow fishing platform stem
-loc	60181	minotaurs_rest_bed	areas/area_western_ocean_underground	configs/western_ocean_underground.loc	medium	placed western ocean underground
-loc	60179	minotaurs_rest_campfire	areas/area_western_ocean_underground	configs/western_ocean_underground.loc	medium	placed western ocean underground
-loc	60173	minotaurs_rest_cave_entrance	areas/area_western_ocean_underground	configs/western_ocean_underground.loc	medium	placed western ocean underground
-loc	60174	minotaurs_rest_cave_exit	areas/area_western_ocean_underground	configs/western_ocean_underground.loc	medium	placed western ocean underground
-loc	60175	minotaurs_rest_cave_wall_lower	areas/area_western_ocean_underground	configs/western_ocean_underground.loc	medium	placed western ocean underground
-loc	60178	minotaurs_rest_cave_wall_top	areas/area_western_ocean_underground	configs/western_ocean_underground.loc	medium	placed western ocean underground
-loc	60176	minotaurs_rest_cave_wall_upper	areas/area_western_ocean_underground	configs/western_ocean_underground.loc	medium	placed western ocean underground
-loc	60177	minotaurs_rest_cave_wall_upper_active	areas/area_western_ocean_underground	configs/western_ocean_underground.loc	medium	placed western ocean underground
-loc	60180	minotaurs_rest_cooking_table	areas/area_western_ocean_underground	configs/western_ocean_underground.loc	medium	placed western ocean underground
-loc	15072	misc_compostpatch_bare	skill_farming	configs/farming.loc	medium	rakeable weed and compost patches
-loc	15073	misc_compostpatch_compost	skill_farming	configs/farming.loc	medium	rakeable weed and compost patches
-loc	15080	misc_herb_heavyweeds	skill_farming	configs/farming.loc	medium	rakeable weed and compost patches
-loc	15082	misc_herb_lightweeds	skill_farming	configs/farming.loc	medium	rakeable weed and compost patches
-loc	15081	misc_herb_medweeds	skill_farming	configs/farming.loc	medium	rakeable weed and compost patches
-loc	15083	misc_herb_noweeds	skill_farming	configs/farming.loc	medium	rakeable weed and compost patches
-loc	4691	misc_lantern	general	configs/misc.loc	medium	scenery placed in several areas
-loc	4403	misc_pier_support	general	configs/misc.loc	medium	scenery placed in several areas
-obj	1141	steel_med_helm	skill_combat	configs/melee/medhelms.obj	high	lostcity skill_combat medhelms; combat dbrows
-loc	4687	misc_rugcorner	general	configs/misc.loc	medium	scenery placed in several areas
-loc	4689	misc_rugmiddle	general	configs/misc.loc	medium	scenery placed in several areas
-loc	43881	misc_rugmiddle_altar	general	configs/misc.loc	medium	scenery placed in several areas
-loc	4688	misc_rugside	general	configs/misc.loc	medium	scenery placed in several areas
-loc	5608	misc_spitroast	general	configs/misc.loc	medium	scenery placed in several areas
-loc	4694	misc_torches	general	configs/misc.loc	medium	scenery placed in several areas
+loc	637	minecart	general	minecart.loc	medium	scenery placed in several areas
+loc	738	minigame_start_icon	general	map_icons.loc	medium	map icon placed in several areas
+loc	11927	mining_bucket	skill_mining	mining.loc	medium	mining or Mining Guild scenery
+loc	2776	mining_shop_icon	general	map_icons.loc	medium	map icon placed in several areas
+loc	2741	mining_site_icon	general	map_icons.loc	medium	map icon placed in several areas
+loc	38100	mining_site_icon_mory_essence_sounds	general	map_icons.loc	medium	map icon placed in several areas
+loc	11928	mining_spade	skill_mining	mining.loc	medium	mining or Mining Guild scenery
+loc	11924	mining_stone	skill_mining	mining.loc	medium	mining or Mining Guild scenery
+loc	7451	minnow_net_wall	areas/area_fishing_platform	fishing_platform.loc	medium	minnow fishing platform stem
+loc	30376	minnow_rowboat_access	areas/area_fishing_platform	fishing_platform.loc	medium	minnow fishing platform stem
+loc	30377	minnow_rowboat_leave	areas/area_fishing_platform	fishing_platform.loc	medium	minnow fishing platform stem
+loc	60181	minotaurs_rest_bed	areas/area_western_ocean_underground	western_ocean_underground.loc	medium	placed western ocean underground
+loc	60179	minotaurs_rest_campfire	areas/area_western_ocean_underground	western_ocean_underground.loc	medium	placed western ocean underground
+loc	60173	minotaurs_rest_cave_entrance	areas/area_western_ocean_underground	western_ocean_underground.loc	medium	placed western ocean underground
+loc	60174	minotaurs_rest_cave_exit	areas/area_western_ocean_underground	western_ocean_underground.loc	medium	placed western ocean underground
+loc	60175	minotaurs_rest_cave_wall_lower	areas/area_western_ocean_underground	western_ocean_underground.loc	medium	placed western ocean underground
+loc	60178	minotaurs_rest_cave_wall_top	areas/area_western_ocean_underground	western_ocean_underground.loc	medium	placed western ocean underground
+loc	60176	minotaurs_rest_cave_wall_upper	areas/area_western_ocean_underground	western_ocean_underground.loc	medium	placed western ocean underground
+loc	60177	minotaurs_rest_cave_wall_upper_active	areas/area_western_ocean_underground	western_ocean_underground.loc	medium	placed western ocean underground
+loc	60180	minotaurs_rest_cooking_table	areas/area_western_ocean_underground	western_ocean_underground.loc	medium	placed western ocean underground
+loc	15072	misc_compostpatch_bare	skill_farming	farming.loc	medium	rakeable weed and compost patches
+loc	15073	misc_compostpatch_compost	skill_farming	farming.loc	medium	rakeable weed and compost patches
+loc	15080	misc_herb_heavyweeds	skill_farming	farming.loc	medium	rakeable weed and compost patches
+loc	15082	misc_herb_lightweeds	skill_farming	farming.loc	medium	rakeable weed and compost patches
+loc	15081	misc_herb_medweeds	skill_farming	farming.loc	medium	rakeable weed and compost patches
+loc	15083	misc_herb_noweeds	skill_farming	farming.loc	medium	rakeable weed and compost patches
+loc	4691	misc_lantern	general	misc.loc	medium	scenery placed in several areas
+loc	4403	misc_pier_support	general	misc.loc	medium	scenery placed in several areas
+obj	1141	steel_med_helm	skill_combat	melee/medhelms.obj	high	lostcity skill_combat medhelms; combat dbrows
+loc	4687	misc_rugcorner	general	misc.loc	medium	scenery placed in several areas
+loc	4689	misc_rugmiddle	general	misc.loc	medium	scenery placed in several areas
+loc	43881	misc_rugmiddle_altar	general	misc.loc	medium	scenery placed in several areas
+loc	4688	misc_rugside	general	misc.loc	medium	scenery placed in several areas
+loc	5608	misc_spitroast	general	misc.loc	medium	scenery placed in several areas
+loc	4694	misc_torches	general	misc.loc	medium	scenery placed in several areas
 loc	4673	misc_ulby_throneroomdoor_inactive	stay	-	medium	no area or quest evidence
-loc	15069	misc_wateringpatch_dry	skill_farming	configs/farming.loc	medium	rakeable weed and compost patches
-loc	15068	misc_wateringpatch_parched	skill_farming	configs/farming.loc	medium	rakeable weed and compost patches
-loc	15070	misc_wateringpatch_wet	skill_farming	configs/farming.loc	medium	rakeable weed and compost patches
-loc	15063	misc_weedingpatch_heavyweeds	skill_farming	configs/farming.loc	medium	rakeable weed and compost patches
-loc	15065	misc_weedingpatch_lightweeds	skill_farming	configs/farming.loc	medium	rakeable weed and compost patches
-loc	15064	misc_weedingpatch_medweeds	skill_farming	configs/farming.loc	medium	rakeable weed and compost patches
-loc	15066	misc_weedingpatch_noweeds	skill_farming	configs/farming.loc	medium	rakeable weed and compost patches
-loc	4046	mist	general	configs/mist.loc	medium	scripts of five quests use it
-loc	29661	mistmyst_abigale_fern	quests/quest_misthalinmystery	configs/misthalinmystery.loc	high	stem mistmyst; Misthalin Mystery squares
-loc	30149	mistmyst_abigale_fern_vis	quests/quest_misthalinmystery	configs/misthalinmystery.loc	high	stem mistmyst; Misthalin Mystery squares
-loc	30123	mistmyst_barrel_emptied	quests/quest_misthalinmystery	configs/misthalinmystery.loc	high	stem mistmyst; Misthalin Mystery squares
-loc	30124	mistmyst_barrel_water	quests/quest_misthalinmystery	configs/misthalinmystery.loc	high	stem mistmyst; Misthalin Mystery squares
-loc	30129	mistmyst_candle_unlit	quests/quest_misthalinmystery	configs/misthalinmystery.loc	high	stem mistmyst; Misthalin Mystery squares
-loc	30130	mistmyst_candle_lit	quests/quest_misthalinmystery	configs/misthalinmystery.loc	high	stem mistmyst; Misthalin Mystery squares
-loc	30122	mistmyst_clue_kitchen_vis	quests/quest_misthalinmystery	configs/misthalinmystery.loc	high	stem mistmyst; Misthalin Mystery squares
-loc	30120	mistmyst_clue_library_vis	quests/quest_misthalinmystery	configs/misthalinmystery.loc	high	stem mistmyst; Misthalin Mystery squares
-loc	52638	teomat_stairs_2x3	areas/area_varlamore	configs/varlamore.loc	medium	Varlamore placement or Mistrock stem
-loc	30121	mistmyst_clue_outside_vis	quests/quest_misthalinmystery	configs/misthalinmystery.loc	high	stem mistmyst; Misthalin Mystery squares
-loc	29656	mistmyst_destructable_wall	quests/quest_misthalinmystery	configs/misthalinmystery.loc	high	stem mistmyst; Misthalin Mystery squares
-loc	30132	mistmyst_destructable_wall_broken	quests/quest_misthalinmystery	configs/misthalinmystery.loc	high	stem mistmyst; Misthalin Mystery squares
-loc	29657	mistmyst_destructable_wall_climbable	quests/quest_misthalinmystery	configs/misthalinmystery.loc	high	stem mistmyst; Misthalin Mystery squares
-loc	30133	mistmyst_destructable_wall_damaged	quests/quest_misthalinmystery	configs/misthalinmystery.loc	high	stem mistmyst; Misthalin Mystery squares
-loc	30128	mistmyst_explosive_barrel_remains	quests/quest_misthalinmystery	configs/misthalinmystery.loc	high	stem mistmyst; Misthalin Mystery squares
-loc	30127	mistmyst_explosive_barrel_vis	quests/quest_misthalinmystery	configs/misthalinmystery.loc	high	stem mistmyst; Misthalin Mystery squares
-loc	30136	mistmyst_fireplace_unlit	quests/quest_misthalinmystery	configs/misthalinmystery.loc	high	stem mistmyst; Misthalin Mystery squares
-loc	30138	mistmyst_fireplace_lit	quests/quest_misthalinmystery	configs/misthalinmystery.loc	high	stem mistmyst; Misthalin Mystery squares
-loc	30137	mistmyst_fireplace_revealed	quests/quest_misthalinmystery	configs/misthalinmystery.loc	high	stem mistmyst; Misthalin Mystery squares
-loc	29660	mistmyst_hewey_fern	quests/quest_misthalinmystery	configs/misthalinmystery.loc	high	stem mistmyst; Misthalin Mystery squares
-loc	30148	mistmyst_hewey_fern_vis	quests/quest_misthalinmystery	configs/misthalinmystery.loc	high	stem mistmyst; Misthalin Mystery squares
-loc	30156	mistmyst_kitchen_door_top	quests/quest_misthalinmystery	configs/misthalinmystery.loc	high	stem mistmyst; Misthalin Mystery squares
-loc	30125	mistmyst_painting_fixed	quests/quest_misthalinmystery	configs/misthalinmystery.loc	high	stem mistmyst; Misthalin Mystery squares
-loc	30126	mistmyst_painting_slashed	quests/quest_misthalinmystery	configs/misthalinmystery.loc	high	stem mistmyst; Misthalin Mystery squares
-loc	30134	mistmyst_piano_closed	quests/quest_misthalinmystery	configs/misthalinmystery.loc	high	stem mistmyst; Misthalin Mystery squares
-loc	55088	mistrock_table_tavern02_corner01	areas/area_varlamore	configs/varlamore.loc	medium	Varlamore placement or Mistrock stem
-loc	55089	mistrock_table_tavern02_taps01	areas/area_varlamore	configs/varlamore.loc	medium	Varlamore placement or Mistrock stem
+loc	15069	misc_wateringpatch_dry	skill_farming	farming.loc	medium	rakeable weed and compost patches
+loc	15068	misc_wateringpatch_parched	skill_farming	farming.loc	medium	rakeable weed and compost patches
+loc	15070	misc_wateringpatch_wet	skill_farming	farming.loc	medium	rakeable weed and compost patches
+loc	15063	misc_weedingpatch_heavyweeds	skill_farming	farming.loc	medium	rakeable weed and compost patches
+loc	15065	misc_weedingpatch_lightweeds	skill_farming	farming.loc	medium	rakeable weed and compost patches
+loc	15064	misc_weedingpatch_medweeds	skill_farming	farming.loc	medium	rakeable weed and compost patches
+loc	15066	misc_weedingpatch_noweeds	skill_farming	farming.loc	medium	rakeable weed and compost patches
+loc	4046	mist	general	mist.loc	medium	scripts of five quests use it
+loc	29661	mistmyst_abigale_fern	quests/quest_misthalinmystery	misthalinmystery.loc	high	stem mistmyst; Misthalin Mystery squares
+loc	30149	mistmyst_abigale_fern_vis	quests/quest_misthalinmystery	misthalinmystery.loc	high	stem mistmyst; Misthalin Mystery squares
+loc	30123	mistmyst_barrel_emptied	quests/quest_misthalinmystery	misthalinmystery.loc	high	stem mistmyst; Misthalin Mystery squares
+loc	30124	mistmyst_barrel_water	quests/quest_misthalinmystery	misthalinmystery.loc	high	stem mistmyst; Misthalin Mystery squares
+loc	30129	mistmyst_candle_unlit	quests/quest_misthalinmystery	misthalinmystery.loc	high	stem mistmyst; Misthalin Mystery squares
+loc	30130	mistmyst_candle_lit	quests/quest_misthalinmystery	misthalinmystery.loc	high	stem mistmyst; Misthalin Mystery squares
+loc	30122	mistmyst_clue_kitchen_vis	quests/quest_misthalinmystery	misthalinmystery.loc	high	stem mistmyst; Misthalin Mystery squares
+loc	30120	mistmyst_clue_library_vis	quests/quest_misthalinmystery	misthalinmystery.loc	high	stem mistmyst; Misthalin Mystery squares
+loc	52638	teomat_stairs_2x3	areas/area_varlamore	varlamore.loc	medium	Varlamore placement or Mistrock stem
+loc	30121	mistmyst_clue_outside_vis	quests/quest_misthalinmystery	misthalinmystery.loc	high	stem mistmyst; Misthalin Mystery squares
+loc	29656	mistmyst_destructable_wall	quests/quest_misthalinmystery	misthalinmystery.loc	high	stem mistmyst; Misthalin Mystery squares
+loc	30132	mistmyst_destructable_wall_broken	quests/quest_misthalinmystery	misthalinmystery.loc	high	stem mistmyst; Misthalin Mystery squares
+loc	29657	mistmyst_destructable_wall_climbable	quests/quest_misthalinmystery	misthalinmystery.loc	high	stem mistmyst; Misthalin Mystery squares
+loc	30133	mistmyst_destructable_wall_damaged	quests/quest_misthalinmystery	misthalinmystery.loc	high	stem mistmyst; Misthalin Mystery squares
+loc	30128	mistmyst_explosive_barrel_remains	quests/quest_misthalinmystery	misthalinmystery.loc	high	stem mistmyst; Misthalin Mystery squares
+loc	30127	mistmyst_explosive_barrel_vis	quests/quest_misthalinmystery	misthalinmystery.loc	high	stem mistmyst; Misthalin Mystery squares
+loc	30136	mistmyst_fireplace_unlit	quests/quest_misthalinmystery	misthalinmystery.loc	high	stem mistmyst; Misthalin Mystery squares
+loc	30138	mistmyst_fireplace_lit	quests/quest_misthalinmystery	misthalinmystery.loc	high	stem mistmyst; Misthalin Mystery squares
+loc	30137	mistmyst_fireplace_revealed	quests/quest_misthalinmystery	misthalinmystery.loc	high	stem mistmyst; Misthalin Mystery squares
+loc	29660	mistmyst_hewey_fern	quests/quest_misthalinmystery	misthalinmystery.loc	high	stem mistmyst; Misthalin Mystery squares
+loc	30148	mistmyst_hewey_fern_vis	quests/quest_misthalinmystery	misthalinmystery.loc	high	stem mistmyst; Misthalin Mystery squares
+loc	30156	mistmyst_kitchen_door_top	quests/quest_misthalinmystery	misthalinmystery.loc	high	stem mistmyst; Misthalin Mystery squares
+loc	30125	mistmyst_painting_fixed	quests/quest_misthalinmystery	misthalinmystery.loc	high	stem mistmyst; Misthalin Mystery squares
+loc	30126	mistmyst_painting_slashed	quests/quest_misthalinmystery	misthalinmystery.loc	high	stem mistmyst; Misthalin Mystery squares
+loc	30134	mistmyst_piano_closed	quests/quest_misthalinmystery	misthalinmystery.loc	high	stem mistmyst; Misthalin Mystery squares
+loc	55088	mistrock_table_tavern02_corner01	areas/area_varlamore	varlamore.loc	medium	Varlamore placement or Mistrock stem
+loc	55089	mistrock_table_tavern02_taps01	areas/area_varlamore	varlamore.loc	medium	Varlamore placement or Mistrock stem
 loc	4047	misty	stay	-	medium	no area or quest evidence
-loc	28795	mm2_agility_door_inactive	quests/quest_monkeymadnessii	configs/monkeymadnessii.loc	high	ruling hint; stem mm2
-loc	28637	mm2_airship_roof_large_01	quests/quest_monkeymadnessii	configs/monkeymadnessii.loc	high	ruling hint; stem mm2
-loc	28638	mm2_airship_roof_large_02	quests/quest_monkeymadnessii	configs/monkeymadnessii.loc	high	ruling hint; stem mm2
-loc	28633	mm2_airship_wall_left_1	quests/quest_monkeymadnessii	configs/monkeymadnessii.loc	high	ruling hint; stem mm2
-loc	28634	mm2_airship_wall_right_1	quests/quest_monkeymadnessii	configs/monkeymadnessii.loc	high	ruling hint; stem mm2
-loc	28627	mm2_airship_wall_corner	quests/quest_monkeymadnessii	configs/monkeymadnessii.loc	high	ruling hint; stem mm2
-loc	28628	mm2_airship_wall_corner_inner	quests/quest_monkeymadnessii	configs/monkeymadnessii.loc	high	ruling hint; stem mm2
-loc	28629	mm2_airship_wall_door_left	quests/quest_monkeymadnessii	configs/monkeymadnessii.loc	high	ruling hint; stem mm2
-loc	28630	mm2_airship_wall_door_right	quests/quest_monkeymadnessii	configs/monkeymadnessii.loc	high	ruling hint; stem mm2
-loc	28631	mm2_airship_wall_end_left	quests/quest_monkeymadnessii	configs/monkeymadnessii.loc	high	ruling hint; stem mm2
-loc	28632	mm2_airship_wall_end_right	quests/quest_monkeymadnessii	configs/monkeymadnessii.loc	high	ruling hint; stem mm2
-loc	28636	mm2_airship_wall_top_black	quests/quest_monkeymadnessii	configs/monkeymadnessii.loc	high	ruling hint; stem mm2
-loc	28635	mm2_airship_wall_top_green	quests/quest_monkeymadnessii	configs/monkeymadnessii.loc	high	ruling hint; stem mm2
-loc	27503	mm2_burnt_fallen_tree	quests/quest_monkeymadnessii	configs/monkeymadnessii.loc	high	ruling hint; stem mm2
-loc	28688	mm2_cave_boss_exit_top	quests/quest_monkeymadnessii	configs/monkeymadnessii.loc	high	ruling hint; stem mm2
-loc	28815	mm2_cave_boss_ramp	quests/quest_monkeymadnessii	configs/monkeymadnessii.loc	high	ruling hint; stem mm2
-loc	28689	mm2_cave_boss_wall_01	quests/quest_monkeymadnessii	configs/monkeymadnessii.loc	high	ruling hint; stem mm2
-loc	28690	mm2_cave_boss_wall_02	quests/quest_monkeymadnessii	configs/monkeymadnessii.loc	high	ruling hint; stem mm2
-loc	28691	mm2_cave_boss_wall_0102	quests/quest_monkeymadnessii	configs/monkeymadnessii.loc	high	ruling hint; stem mm2
-loc	28692	mm2_cave_boss_wall_0201	quests/quest_monkeymadnessii	configs/monkeymadnessii.loc	high	ruling hint; stem mm2
-loc	28709	mm2_cave_boss_wall_lev1_corner_01	quests/quest_monkeymadnessii	configs/monkeymadnessii.loc	high	ruling hint; stem mm2
-loc	28710	mm2_cave_boss_wall_lev1_corner_02	quests/quest_monkeymadnessii	configs/monkeymadnessii.loc	high	ruling hint; stem mm2
-loc	28711	mm2_cave_boss_wall_lev1_corner_03	quests/quest_monkeymadnessii	configs/monkeymadnessii.loc	high	ruling hint; stem mm2
-loc	28712	mm2_cave_boss_wall_lev1_corner_04	quests/quest_monkeymadnessii	configs/monkeymadnessii.loc	high	ruling hint; stem mm2
-loc	28713	mm2_cave_boss_wall_lev1_diag_01	quests/quest_monkeymadnessii	configs/monkeymadnessii.loc	high	ruling hint; stem mm2
-loc	28714	mm2_cave_boss_wall_lev1_diag_02	quests/quest_monkeymadnessii	configs/monkeymadnessii.loc	high	ruling hint; stem mm2
-loc	28715	mm2_cave_boss_wall_lev1_diag_03	quests/quest_monkeymadnessii	configs/monkeymadnessii.loc	high	ruling hint; stem mm2
-loc	28716	mm2_cave_boss_wall_lev1_diag_04	quests/quest_monkeymadnessii	configs/monkeymadnessii.loc	high	ruling hint; stem mm2
-loc	28703	mm2_cave_boss_wall_lev1_roof	quests/quest_monkeymadnessii	configs/monkeymadnessii.loc	high	ruling hint; stem mm2
-loc	28704	mm2_cave_boss_wall_lev1_roof_02	quests/quest_monkeymadnessii	configs/monkeymadnessii.loc	high	ruling hint; stem mm2
-loc	28705	mm2_cave_boss_wall_lev1_roof_side_01	quests/quest_monkeymadnessii	configs/monkeymadnessii.loc	high	ruling hint; stem mm2
-loc	28706	mm2_cave_boss_wall_lev1_roof_side_02	quests/quest_monkeymadnessii	configs/monkeymadnessii.loc	high	ruling hint; stem mm2
+loc	28795	mm2_agility_door_inactive	quests/quest_monkeymadnessii	monkeymadnessii.loc	high	ruling hint; stem mm2
+loc	28637	mm2_airship_roof_large_01	quests/quest_monkeymadnessii	monkeymadnessii.loc	high	ruling hint; stem mm2
+loc	28638	mm2_airship_roof_large_02	quests/quest_monkeymadnessii	monkeymadnessii.loc	high	ruling hint; stem mm2
+loc	28633	mm2_airship_wall_left_1	quests/quest_monkeymadnessii	monkeymadnessii.loc	high	ruling hint; stem mm2
+loc	28634	mm2_airship_wall_right_1	quests/quest_monkeymadnessii	monkeymadnessii.loc	high	ruling hint; stem mm2
+loc	28627	mm2_airship_wall_corner	quests/quest_monkeymadnessii	monkeymadnessii.loc	high	ruling hint; stem mm2
+loc	28628	mm2_airship_wall_corner_inner	quests/quest_monkeymadnessii	monkeymadnessii.loc	high	ruling hint; stem mm2
+loc	28629	mm2_airship_wall_door_left	quests/quest_monkeymadnessii	monkeymadnessii.loc	high	ruling hint; stem mm2
+loc	28630	mm2_airship_wall_door_right	quests/quest_monkeymadnessii	monkeymadnessii.loc	high	ruling hint; stem mm2
+loc	28631	mm2_airship_wall_end_left	quests/quest_monkeymadnessii	monkeymadnessii.loc	high	ruling hint; stem mm2
+loc	28632	mm2_airship_wall_end_right	quests/quest_monkeymadnessii	monkeymadnessii.loc	high	ruling hint; stem mm2
+loc	28636	mm2_airship_wall_top_black	quests/quest_monkeymadnessii	monkeymadnessii.loc	high	ruling hint; stem mm2
+loc	28635	mm2_airship_wall_top_green	quests/quest_monkeymadnessii	monkeymadnessii.loc	high	ruling hint; stem mm2
+loc	27503	mm2_burnt_fallen_tree	quests/quest_monkeymadnessii	monkeymadnessii.loc	high	ruling hint; stem mm2
+loc	28688	mm2_cave_boss_exit_top	quests/quest_monkeymadnessii	monkeymadnessii.loc	high	ruling hint; stem mm2
+loc	28815	mm2_cave_boss_ramp	quests/quest_monkeymadnessii	monkeymadnessii.loc	high	ruling hint; stem mm2
+loc	28689	mm2_cave_boss_wall_01	quests/quest_monkeymadnessii	monkeymadnessii.loc	high	ruling hint; stem mm2
+loc	28690	mm2_cave_boss_wall_02	quests/quest_monkeymadnessii	monkeymadnessii.loc	high	ruling hint; stem mm2
+loc	28691	mm2_cave_boss_wall_0102	quests/quest_monkeymadnessii	monkeymadnessii.loc	high	ruling hint; stem mm2
+loc	28692	mm2_cave_boss_wall_0201	quests/quest_monkeymadnessii	monkeymadnessii.loc	high	ruling hint; stem mm2
+loc	28709	mm2_cave_boss_wall_lev1_corner_01	quests/quest_monkeymadnessii	monkeymadnessii.loc	high	ruling hint; stem mm2
+loc	28710	mm2_cave_boss_wall_lev1_corner_02	quests/quest_monkeymadnessii	monkeymadnessii.loc	high	ruling hint; stem mm2
+loc	28711	mm2_cave_boss_wall_lev1_corner_03	quests/quest_monkeymadnessii	monkeymadnessii.loc	high	ruling hint; stem mm2
+loc	28712	mm2_cave_boss_wall_lev1_corner_04	quests/quest_monkeymadnessii	monkeymadnessii.loc	high	ruling hint; stem mm2
+loc	28713	mm2_cave_boss_wall_lev1_diag_01	quests/quest_monkeymadnessii	monkeymadnessii.loc	high	ruling hint; stem mm2
+loc	28714	mm2_cave_boss_wall_lev1_diag_02	quests/quest_monkeymadnessii	monkeymadnessii.loc	high	ruling hint; stem mm2
+loc	28715	mm2_cave_boss_wall_lev1_diag_03	quests/quest_monkeymadnessii	monkeymadnessii.loc	high	ruling hint; stem mm2
+loc	28716	mm2_cave_boss_wall_lev1_diag_04	quests/quest_monkeymadnessii	monkeymadnessii.loc	high	ruling hint; stem mm2
+loc	28703	mm2_cave_boss_wall_lev1_roof	quests/quest_monkeymadnessii	monkeymadnessii.loc	high	ruling hint; stem mm2
+loc	28704	mm2_cave_boss_wall_lev1_roof_02	quests/quest_monkeymadnessii	monkeymadnessii.loc	high	ruling hint; stem mm2
+loc	28705	mm2_cave_boss_wall_lev1_roof_side_01	quests/quest_monkeymadnessii	monkeymadnessii.loc	high	ruling hint; stem mm2
+loc	28706	mm2_cave_boss_wall_lev1_roof_side_02	quests/quest_monkeymadnessii	monkeymadnessii.loc	high	ruling hint; stem mm2

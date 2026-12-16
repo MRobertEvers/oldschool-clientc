@@ -1,256 +1,256 @@
 type	id	name	home_folder	home_file	confidence	reason
-loc	45867	akkha_arena_mural	minigames/minigame_toa	configs/toa.loc	medium	stem akkha_ ToA boss arena
-loc	45896	akkha_arena_outer_lvl1_01	minigames/minigame_toa	configs/toa.loc	medium	stem akkha_ ToA boss arena
-loc	45897	akkha_arena_outer_lvl1_02	minigames/minigame_toa	configs/toa.loc	medium	stem akkha_ ToA boss arena
-loc	45898	akkha_arena_outer_lvl1_03	minigames/minigame_toa	configs/toa.loc	medium	stem akkha_ ToA boss arena
-loc	62180	greybox_stairs_spiral_top	ladders_stairs	configs/ladders.loc	medium	stairs; stem table ladders_stairs
-loc	45899	akkha_arena_outer_lvl1_04	minigames/minigame_toa	configs/toa.loc	medium	stem akkha_ ToA boss arena
-loc	45900	akkha_arena_outer_lvl1_05	minigames/minigame_toa	configs/toa.loc	medium	stem akkha_ ToA boss arena
-loc	45901	akkha_arena_outer_lvl1_06	minigames/minigame_toa	configs/toa.loc	medium	stem akkha_ ToA boss arena
-loc	45902	akkha_arena_outer_lvl1_07	minigames/minigame_toa	configs/toa.loc	medium	stem akkha_ ToA boss arena
-loc	45903	akkha_arena_outer_lvl1_08	minigames/minigame_toa	configs/toa.loc	medium	stem akkha_ ToA boss arena
-loc	45904	akkha_arena_outer_lvl1_09	minigames/minigame_toa	configs/toa.loc	medium	stem akkha_ ToA boss arena
-loc	45905	akkha_arena_outer_lvl1_10	minigames/minigame_toa	configs/toa.loc	medium	stem akkha_ ToA boss arena
-loc	45906	akkha_arena_outer_lvl1_11	minigames/minigame_toa	configs/toa.loc	medium	stem akkha_ ToA boss arena
-loc	45907	akkha_arena_outer_lvl1_12	minigames/minigame_toa	configs/toa.loc	medium	stem akkha_ ToA boss arena
-loc	45908	akkha_arena_outer_lvl1_13	minigames/minigame_toa	configs/toa.loc	medium	stem akkha_ ToA boss arena
-loc	45909	akkha_arena_outer_lvl1_14	minigames/minigame_toa	configs/toa.loc	medium	stem akkha_ ToA boss arena
-loc	45910	akkha_arena_outer_lvl1_15	minigames/minigame_toa	configs/toa.loc	medium	stem akkha_ ToA boss arena
-loc	45911	akkha_arena_outer_lvl1_16	minigames/minigame_toa	configs/toa.loc	medium	stem akkha_ ToA boss arena
-loc	45912	akkha_arena_outer_lvl1_17	minigames/minigame_toa	configs/toa.loc	medium	stem akkha_ ToA boss arena
-loc	45913	akkha_arena_outer_lvl1_18	minigames/minigame_toa	configs/toa.loc	medium	stem akkha_ ToA boss arena
-loc	45914	akkha_arena_outer_lvl1_19	minigames/minigame_toa	configs/toa.loc	medium	stem akkha_ ToA boss arena
-loc	45915	akkha_arena_outer_lvl1_20	minigames/minigame_toa	configs/toa.loc	medium	stem akkha_ ToA boss arena
-loc	45916	akkha_arena_outer_lvl1_21	minigames/minigame_toa	configs/toa.loc	medium	stem akkha_ ToA boss arena
-loc	45917	akkha_arena_outer_lvl1_22	minigames/minigame_toa	configs/toa.loc	medium	stem akkha_ ToA boss arena
-loc	45918	akkha_arena_outer_lvl1_23	minigames/minigame_toa	configs/toa.loc	medium	stem akkha_ ToA boss arena
-loc	45919	akkha_arena_outer_lvl1_24	minigames/minigame_toa	configs/toa.loc	medium	stem akkha_ ToA boss arena
-loc	45920	akkha_arena_outer_lvl1_25	minigames/minigame_toa	configs/toa.loc	medium	stem akkha_ ToA boss arena
-loc	45921	akkha_arena_outer_lvl1_26	minigames/minigame_toa	configs/toa.loc	medium	stem akkha_ ToA boss arena
-loc	45922	akkha_arena_outer_lvl1_27	minigames/minigame_toa	configs/toa.loc	medium	stem akkha_ ToA boss arena
-loc	45923	akkha_arena_outer_lvl1_28	minigames/minigame_toa	configs/toa.loc	medium	stem akkha_ ToA boss arena
-loc	45924	akkha_arena_outer_lvl1_29	minigames/minigame_toa	configs/toa.loc	medium	stem akkha_ ToA boss arena
-loc	45925	akkha_arena_outer_lvl1_30	minigames/minigame_toa	configs/toa.loc	medium	stem akkha_ ToA boss arena
-loc	45926	akkha_arena_outer_lvl1_31	minigames/minigame_toa	configs/toa.loc	medium	stem akkha_ ToA boss arena
-loc	45927	akkha_arena_outer_lvl1_32	minigames/minigame_toa	configs/toa.loc	medium	stem akkha_ ToA boss arena
-loc	45928	akkha_arena_outer_lvl1_33	minigames/minigame_toa	configs/toa.loc	medium	stem akkha_ ToA boss arena
-loc	45929	akkha_arena_outer_lvl1_34	minigames/minigame_toa	configs/toa.loc	medium	stem akkha_ ToA boss arena
-loc	45930	akkha_arena_outer_lvl1_35	minigames/minigame_toa	configs/toa.loc	medium	stem akkha_ ToA boss arena
-loc	45931	akkha_arena_outer_lvl1_36	minigames/minigame_toa	configs/toa.loc	medium	stem akkha_ ToA boss arena
-loc	45932	akkha_arena_outer_lvl1_37	minigames/minigame_toa	configs/toa.loc	medium	stem akkha_ ToA boss arena
-obj	11960	brutal_2dose2antidragon	skill_herblore	configs/herblore.obj	high	barbarian mix; herblore dbrow
-loc	45933	akkha_arena_outer_lvl1_38	minigames/minigame_toa	configs/toa.loc	medium	stem akkha_ ToA boss arena
-loc	45934	akkha_arena_outer_lvl1_39	minigames/minigame_toa	configs/toa.loc	medium	stem akkha_ ToA boss arena
-loc	45935	akkha_arena_outer_lvl1_40	minigames/minigame_toa	configs/toa.loc	medium	stem akkha_ ToA boss arena
-loc	45936	akkha_arena_outer_lvl1_41	minigames/minigame_toa	configs/toa.loc	medium	stem akkha_ ToA boss arena
-loc	45937	akkha_arena_outer_lvl1_42	minigames/minigame_toa	configs/toa.loc	medium	stem akkha_ ToA boss arena
-loc	45938	akkha_arena_outer_lvl1_43	minigames/minigame_toa	configs/toa.loc	medium	stem akkha_ ToA boss arena
-loc	45939	akkha_arena_outer_lvl1_44	minigames/minigame_toa	configs/toa.loc	medium	stem akkha_ ToA boss arena
-loc	45940	akkha_arena_outer_lvl1_45	minigames/minigame_toa	configs/toa.loc	medium	stem akkha_ ToA boss arena
-loc	45941	akkha_arena_outer_lvl1_46	minigames/minigame_toa	configs/toa.loc	medium	stem akkha_ ToA boss arena
-loc	45942	akkha_arena_outer_lvl1_47	minigames/minigame_toa	configs/toa.loc	medium	stem akkha_ ToA boss arena
-loc	45943	akkha_arena_outer_lvl1_48	minigames/minigame_toa	configs/toa.loc	medium	stem akkha_ ToA boss arena
-loc	45944	akkha_arena_outer_lvl1_49	minigames/minigame_toa	configs/toa.loc	medium	stem akkha_ ToA boss arena
-loc	45945	akkha_arena_outer_lvl1_50	minigames/minigame_toa	configs/toa.loc	medium	stem akkha_ ToA boss arena
-loc	45946	akkha_arena_outer_lvl1_51	minigames/minigame_toa	configs/toa.loc	medium	stem akkha_ ToA boss arena
-loc	45947	akkha_arena_outer_lvl1_52	minigames/minigame_toa	configs/toa.loc	medium	stem akkha_ ToA boss arena
-loc	45948	akkha_arena_outer_lvl1_53	minigames/minigame_toa	configs/toa.loc	medium	stem akkha_ ToA boss arena
-loc	45949	akkha_arena_outer_lvl1_54	minigames/minigame_toa	configs/toa.loc	medium	stem akkha_ ToA boss arena
-loc	45950	akkha_arena_outer_lvl1_55	minigames/minigame_toa	configs/toa.loc	medium	stem akkha_ ToA boss arena
-loc	45951	akkha_arena_outer_lvl1_56	minigames/minigame_toa	configs/toa.loc	medium	stem akkha_ ToA boss arena
-loc	45952	akkha_arena_outer_lvl1_57	minigames/minigame_toa	configs/toa.loc	medium	stem akkha_ ToA boss arena
-loc	45953	akkha_arena_outer_lvl1_58	minigames/minigame_toa	configs/toa.loc	medium	stem akkha_ ToA boss arena
-loc	45954	akkha_arena_outer_lvl1_59	minigames/minigame_toa	configs/toa.loc	medium	stem akkha_ ToA boss arena
-loc	45955	akkha_arena_outer_lvl1_60	minigames/minigame_toa	configs/toa.loc	medium	stem akkha_ ToA boss arena
-loc	45956	akkha_arena_outer_lvl1_61	minigames/minigame_toa	configs/toa.loc	medium	stem akkha_ ToA boss arena
-loc	45957	akkha_arena_outer_lvl1_62	minigames/minigame_toa	configs/toa.loc	medium	stem akkha_ ToA boss arena
-loc	45958	akkha_arena_outer_lvl1_63	minigames/minigame_toa	configs/toa.loc	medium	stem akkha_ ToA boss arena
-loc	45959	akkha_arena_outer_lvl1_64	minigames/minigame_toa	configs/toa.loc	medium	stem akkha_ ToA boss arena
-loc	45960	akkha_arena_outer_lvl2_01	minigames/minigame_toa	configs/toa.loc	medium	stem akkha_ ToA boss arena
-loc	45961	akkha_arena_outer_lvl2_02	minigames/minigame_toa	configs/toa.loc	medium	stem akkha_ ToA boss arena
-loc	45962	akkha_arena_outer_lvl2_03	minigames/minigame_toa	configs/toa.loc	medium	stem akkha_ ToA boss arena
-loc	45963	akkha_arena_outer_lvl2_04	minigames/minigame_toa	configs/toa.loc	medium	stem akkha_ ToA boss arena
-loc	45964	akkha_arena_outer_lvl2_05	minigames/minigame_toa	configs/toa.loc	medium	stem akkha_ ToA boss arena
-loc	45965	akkha_arena_outer_lvl2_06	minigames/minigame_toa	configs/toa.loc	medium	stem akkha_ ToA boss arena
-loc	45966	akkha_arena_outer_lvl2_07	minigames/minigame_toa	configs/toa.loc	medium	stem akkha_ ToA boss arena
-loc	45967	akkha_arena_outer_lvl2_08	minigames/minigame_toa	configs/toa.loc	medium	stem akkha_ ToA boss arena
-loc	45968	akkha_arena_outer_lvl2_09	minigames/minigame_toa	configs/toa.loc	medium	stem akkha_ ToA boss arena
-loc	45969	akkha_arena_outer_lvl2_10	minigames/minigame_toa	configs/toa.loc	medium	stem akkha_ ToA boss arena
-loc	45970	akkha_arena_outer_lvl2_11	minigames/minigame_toa	configs/toa.loc	medium	stem akkha_ ToA boss arena
-loc	45971	akkha_arena_outer_lvl2_12	minigames/minigame_toa	configs/toa.loc	medium	stem akkha_ ToA boss arena
-obj	7368	studded_chaps_trim_fur	skill_combat	configs/combat.obj	medium	combat equipment; skill_combat holds obj
-loc	45972	akkha_arena_outer_lvl2_13	minigames/minigame_toa	configs/toa.loc	medium	stem akkha_ ToA boss arena
-loc	45973	akkha_arena_outer_lvl2_14	minigames/minigame_toa	configs/toa.loc	medium	stem akkha_ ToA boss arena
-loc	45974	akkha_arena_outer_lvl2_15	minigames/minigame_toa	configs/toa.loc	medium	stem akkha_ ToA boss arena
-loc	45975	akkha_arena_outer_lvl2_16	minigames/minigame_toa	configs/toa.loc	medium	stem akkha_ ToA boss arena
-loc	45976	akkha_arena_outer_lvl2_17	minigames/minigame_toa	configs/toa.loc	medium	stem akkha_ ToA boss arena
-loc	45977	akkha_arena_outer_lvl2_18	minigames/minigame_toa	configs/toa.loc	medium	stem akkha_ ToA boss arena
-loc	45978	akkha_arena_outer_lvl2_19	minigames/minigame_toa	configs/toa.loc	medium	stem akkha_ ToA boss arena
-loc	45979	akkha_arena_outer_lvl2_20	minigames/minigame_toa	configs/toa.loc	medium	stem akkha_ ToA boss arena
-loc	45980	akkha_arena_outer_lvl2_21	minigames/minigame_toa	configs/toa.loc	medium	stem akkha_ ToA boss arena
-loc	45983	akkha_arena_outer_lvl2_24	minigames/minigame_toa	configs/toa.loc	medium	stem akkha_ ToA boss arena
-loc	45984	akkha_arena_outer_lvl2_25	minigames/minigame_toa	configs/toa.loc	medium	stem akkha_ ToA boss arena
-loc	45985	akkha_arena_outer_lvl2_26	minigames/minigame_toa	configs/toa.loc	medium	stem akkha_ ToA boss arena
-loc	45986	akkha_arena_outer_lvl2_27	minigames/minigame_toa	configs/toa.loc	medium	stem akkha_ ToA boss arena
-loc	45987	akkha_arena_outer_lvl2_28	minigames/minigame_toa	configs/toa.loc	medium	stem akkha_ ToA boss arena
-loc	45988	akkha_arena_outer_lvl2_29	minigames/minigame_toa	configs/toa.loc	medium	stem akkha_ ToA boss arena
-loc	45989	akkha_arena_outer_lvl2_30	minigames/minigame_toa	configs/toa.loc	medium	stem akkha_ ToA boss arena
-loc	45990	akkha_arena_outer_lvl2_31	minigames/minigame_toa	configs/toa.loc	medium	stem akkha_ ToA boss arena
-loc	45991	akkha_arena_outer_lvl2_32	minigames/minigame_toa	configs/toa.loc	medium	stem akkha_ ToA boss arena
-loc	45992	akkha_arena_outer_lvl2_33	minigames/minigame_toa	configs/toa.loc	medium	stem akkha_ ToA boss arena
-loc	45993	akkha_arena_outer_lvl2_34	minigames/minigame_toa	configs/toa.loc	medium	stem akkha_ ToA boss arena
-loc	45994	akkha_arena_outer_lvl2_35	minigames/minigame_toa	configs/toa.loc	medium	stem akkha_ ToA boss arena
-loc	45995	akkha_arena_outer_lvl2_36	minigames/minigame_toa	configs/toa.loc	medium	stem akkha_ ToA boss arena
-loc	45996	akkha_arena_outer_lvl2_37	minigames/minigame_toa	configs/toa.loc	medium	stem akkha_ ToA boss arena
-loc	45997	akkha_arena_outer_lvl2_38	minigames/minigame_toa	configs/toa.loc	medium	stem akkha_ ToA boss arena
-loc	45998	akkha_arena_outer_lvl2_39	minigames/minigame_toa	configs/toa.loc	medium	stem akkha_ ToA boss arena
-loc	45999	akkha_arena_outer_lvl2_40	minigames/minigame_toa	configs/toa.loc	medium	stem akkha_ ToA boss arena
-loc	46000	akkha_arena_outer_lvl2_41	minigames/minigame_toa	configs/toa.loc	medium	stem akkha_ ToA boss arena
-loc	46001	akkha_arena_outer_lvl2_42	minigames/minigame_toa	configs/toa.loc	medium	stem akkha_ ToA boss arena
-loc	46002	akkha_arena_outer_lvl2_43	minigames/minigame_toa	configs/toa.loc	medium	stem akkha_ ToA boss arena
-loc	46003	akkha_arena_outer_lvl2_44	minigames/minigame_toa	configs/toa.loc	medium	stem akkha_ ToA boss arena
-loc	46004	akkha_arena_outer_lvl2_45	minigames/minigame_toa	configs/toa.loc	medium	stem akkha_ ToA boss arena
-loc	46005	akkha_arena_outer_lvl2_46	minigames/minigame_toa	configs/toa.loc	medium	stem akkha_ ToA boss arena
-npc	16641	tfa_smork	areas/area_guthixian_archive	configs/guthixian_archive.npc	high	stem tfa_; scripts guthixian archive
-loc	46006	akkha_arena_outer_lvl2_47	minigames/minigame_toa	configs/toa.loc	medium	stem akkha_ ToA boss arena
-loc	46007	akkha_arena_outer_lvl2_48	minigames/minigame_toa	configs/toa.loc	medium	stem akkha_ ToA boss arena
-loc	46008	akkha_arena_outer_lvl2_49	minigames/minigame_toa	configs/toa.loc	medium	stem akkha_ ToA boss arena
-loc	46009	akkha_arena_outer_lvl2_50	minigames/minigame_toa	configs/toa.loc	medium	stem akkha_ ToA boss arena
-loc	46010	akkha_arena_outer_lvl2_51	minigames/minigame_toa	configs/toa.loc	medium	stem akkha_ ToA boss arena
-loc	46011	akkha_arena_outer_lvl2_52	minigames/minigame_toa	configs/toa.loc	medium	stem akkha_ ToA boss arena
-loc	46012	akkha_arena_outer_lvl2_53	minigames/minigame_toa	configs/toa.loc	medium	stem akkha_ ToA boss arena
-loc	46013	akkha_arena_outer_lvl2_54	minigames/minigame_toa	configs/toa.loc	medium	stem akkha_ ToA boss arena
-loc	46014	akkha_arena_outer_lvl2_55	minigames/minigame_toa	configs/toa.loc	medium	stem akkha_ ToA boss arena
-loc	46015	akkha_arena_outer_lvl2_56	minigames/minigame_toa	configs/toa.loc	medium	stem akkha_ ToA boss arena
-loc	46018	akkha_arena_outer_lvl2_59	minigames/minigame_toa	configs/toa.loc	medium	stem akkha_ ToA boss arena
-loc	46019	akkha_arena_outer_lvl2_60	minigames/minigame_toa	configs/toa.loc	medium	stem akkha_ ToA boss arena
-loc	46020	akkha_arena_outer_lvl2_61	minigames/minigame_toa	configs/toa.loc	medium	stem akkha_ ToA boss arena
-loc	46021	akkha_arena_outer_lvl2_62	minigames/minigame_toa	configs/toa.loc	medium	stem akkha_ ToA boss arena
-loc	46022	akkha_arena_outer_lvl2_63	minigames/minigame_toa	configs/toa.loc	medium	stem akkha_ ToA boss arena
-loc	46023	akkha_arena_outer_lvl2_64	minigames/minigame_toa	configs/toa.loc	medium	stem akkha_ ToA boss arena
-loc	46024	akkha_arena_outer_lvl2_65	minigames/minigame_toa	configs/toa.loc	medium	stem akkha_ ToA boss arena
-loc	46025	akkha_arena_outer_lvl2_66	minigames/minigame_toa	configs/toa.loc	medium	stem akkha_ ToA boss arena
-loc	46026	akkha_arena_outer_lvl2_67	minigames/minigame_toa	configs/toa.loc	medium	stem akkha_ ToA boss arena
-loc	46027	akkha_arena_outer_lvl2_68	minigames/minigame_toa	configs/toa.loc	medium	stem akkha_ ToA boss arena
-loc	46028	akkha_arena_outer_lvl2_69	minigames/minigame_toa	configs/toa.loc	medium	stem akkha_ ToA boss arena
-loc	46029	akkha_arena_outer_lvl2_70	minigames/minigame_toa	configs/toa.loc	medium	stem akkha_ ToA boss arena
-loc	46030	akkha_arena_outer_lvl2_71	minigames/minigame_toa	configs/toa.loc	medium	stem akkha_ ToA boss arena
-loc	46031	akkha_arena_outer_lvl2_72	minigames/minigame_toa	configs/toa.loc	medium	stem akkha_ ToA boss arena
-loc	46032	akkha_arena_outer_lvl2_73	minigames/minigame_toa	configs/toa.loc	medium	stem akkha_ ToA boss arena
-loc	46033	akkha_arena_outer_lvl2_74	minigames/minigame_toa	configs/toa.loc	medium	stem akkha_ ToA boss arena
-loc	46034	akkha_arena_outer_lvl2_75	minigames/minigame_toa	configs/toa.loc	medium	stem akkha_ ToA boss arena
-loc	46035	akkha_arena_outer_lvl2_76	minigames/minigame_toa	configs/toa.loc	medium	stem akkha_ ToA boss arena
-loc	46036	akkha_arena_outer_lvl2_77	minigames/minigame_toa	configs/toa.loc	medium	stem akkha_ ToA boss arena
-loc	46037	akkha_arena_outer_lvl2_78	minigames/minigame_toa	configs/toa.loc	medium	stem akkha_ ToA boss arena
-loc	46038	akkha_arena_walltop01	minigames/minigame_toa	configs/toa.loc	medium	stem akkha_ ToA boss arena
-loc	46039	akkha_arena_walltop02	minigames/minigame_toa	configs/toa.loc	medium	stem akkha_ ToA boss arena
-loc	46040	akkha_arena_walltop03	minigames/minigame_toa	configs/toa.loc	medium	stem akkha_ ToA boss arena
-loc	46041	akkha_arena_walltop04	minigames/minigame_toa	configs/toa.loc	medium	stem akkha_ ToA boss arena
-loc	46042	akkha_arena_walltop05	minigames/minigame_toa	configs/toa.loc	medium	stem akkha_ ToA boss arena
-loc	46046	akkha_debris_sand01	minigames/minigame_toa	configs/toa.loc	medium	stem akkha_ ToA boss arena
-loc	46047	akkha_debris_sand02	minigames/minigame_toa	configs/toa.loc	medium	stem akkha_ ToA boss arena
-loc	45872	akkha_platform01	minigames/minigame_toa	configs/toa.loc	medium	stem akkha_ ToA boss arena
-loc	45873	akkha_platform02	minigames/minigame_toa	configs/toa.loc	medium	stem akkha_ ToA boss arena
-loc	45874	akkha_platform03	minigames/minigame_toa	configs/toa.loc	medium	stem akkha_ ToA boss arena
-loc	45875	akkha_platform04	minigames/minigame_toa	configs/toa.loc	medium	stem akkha_ ToA boss arena
-loc	45876	akkha_platform05	minigames/minigame_toa	configs/toa.loc	medium	stem akkha_ ToA boss arena
-loc	45877	akkha_platform06	minigames/minigame_toa	configs/toa.loc	medium	stem akkha_ ToA boss arena
-loc	45878	akkha_platform07	minigames/minigame_toa	configs/toa.loc	medium	stem akkha_ ToA boss arena
-loc	45879	akkha_platform08	minigames/minigame_toa	configs/toa.loc	medium	stem akkha_ ToA boss arena
-loc	45880	akkha_platform09	minigames/minigame_toa	configs/toa.loc	medium	stem akkha_ ToA boss arena
-loc	45881	akkha_platform10	minigames/minigame_toa	configs/toa.loc	medium	stem akkha_ ToA boss arena
-loc	45882	akkha_platform11	minigames/minigame_toa	configs/toa.loc	medium	stem akkha_ ToA boss arena
-loc	45883	akkha_platform12	minigames/minigame_toa	configs/toa.loc	medium	stem akkha_ ToA boss arena
-loc	45884	akkha_platform13	minigames/minigame_toa	configs/toa.loc	medium	stem akkha_ ToA boss arena
-loc	45885	akkha_platform14	minigames/minigame_toa	configs/toa.loc	medium	stem akkha_ ToA boss arena
-loc	45886	akkha_platform15	minigames/minigame_toa	configs/toa.loc	medium	stem akkha_ ToA boss arena
-loc	45887	akkha_platform16	minigames/minigame_toa	configs/toa.loc	medium	stem akkha_ ToA boss arena
-loc	45888	akkha_platform17	minigames/minigame_toa	configs/toa.loc	medium	stem akkha_ ToA boss arena
-loc	45889	akkha_platform18	minigames/minigame_toa	configs/toa.loc	medium	stem akkha_ ToA boss arena
-loc	45890	akkha_platform19	minigames/minigame_toa	configs/toa.loc	medium	stem akkha_ ToA boss arena
-loc	45891	akkha_platform20	minigames/minigame_toa	configs/toa.loc	medium	stem akkha_ ToA boss arena
-loc	45892	akkha_platform21	minigames/minigame_toa	configs/toa.loc	medium	stem akkha_ ToA boss arena
-loc	45893	akkha_platform22	minigames/minigame_toa	configs/toa.loc	medium	stem akkha_ ToA boss arena
-loc	45894	akkha_platform23	minigames/minigame_toa	configs/toa.loc	medium	stem akkha_ ToA boss arena
-loc	45895	akkha_platform24	minigames/minigame_toa	configs/toa.loc	medium	stem akkha_ ToA boss arena
-loc	56437	alchemist_signet_chest	areas/area_varlamore	configs/varlamore.loc	high	stem aldarin_; Aldarin town
-loc	56438	alchemist_signet_chest_open	areas/area_varlamore	configs/varlamore.loc	medium	stem aldarin_; Aldarin town
-loc	55057	aldarin01_chair_default01	areas/area_varlamore	configs/varlamore.loc	high	stem aldarin_; Aldarin town
-loc	55032	aldarin_book01_fallen01	areas/area_varlamore	configs/varlamore.loc	high	stem aldarin_; Aldarin town
-loc	55052	aldarin_chandelier01_default01	areas/area_varlamore	configs/varlamore.loc	medium	stem aldarin_; Aldarin town
-loc	54777	aldarin_cliff_shortcut_middle	areas/area_varlamore	configs/varlamore.loc	high	stem aldarin_; Aldarin town
-loc	55063	aldarin_donation_nest_eggs	areas/area_varlamore	configs/varlamore.loc	medium	stem aldarin_; Aldarin town
-loc	55400	aldarin_donation_nest_multi	areas/area_varlamore	configs/varlamore.loc	high	stem aldarin_; Aldarin town
-loc	55064	aldarin_donation_nest_noeggs	areas/area_varlamore	configs/varlamore.loc	medium	stem aldarin_; Aldarin town
-loc	54969	aldarin_dugupsoil01	areas/area_varlamore	configs/varlamore.loc	high	stem aldarin_; Aldarin town
-loc	54970	aldarin_dugupsoil02	areas/area_varlamore	configs/varlamore.loc	high	stem aldarin_; Aldarin town
-loc	7966	pineapple_tree_seedling	skill_farming	configs/farming.loc	high	farming patch stage; used by patch locs
-loc	54971	aldarin_dugupsoil03	areas/area_varlamore	configs/varlamore.loc	high	stem aldarin_; Aldarin town
-loc	54972	aldarin_dugupsoil04	areas/area_varlamore	configs/varlamore.loc	medium	stem aldarin_; Aldarin town
-loc	54973	aldarin_dugupsoil05	areas/area_varlamore	configs/varlamore.loc	high	stem aldarin_; Aldarin town
-loc	54974	aldarin_dugupsoil06	areas/area_varlamore	configs/varlamore.loc	high	stem aldarin_; Aldarin town
-loc	55017	aldarin_facade01_balcony01	areas/area_varlamore	configs/varlamore.loc	high	stem aldarin_; Aldarin town
-loc	55016	aldarin_facade01_wall01	areas/area_varlamore	configs/varlamore.loc	high	stem aldarin_; Aldarin town
-loc	55003	aldarin_fermenting01_barrel01	areas/area_varlamore	configs/varlamore.loc	high	stem aldarin_; Aldarin town
-loc	55004	aldarin_fermenting01_barrel02	areas/area_varlamore	configs/varlamore.loc	high	stem aldarin_; Aldarin town
-loc	55002	aldarin_fermenting01_corner01	areas/area_varlamore	configs/varlamore.loc	high	stem aldarin_; Aldarin town
-loc	55001	aldarin_fermenting01_side01	areas/area_varlamore	configs/varlamore.loc	high	stem aldarin_; Aldarin town
-loc	55075	aldarin_fountain02	areas/area_varlamore	configs/varlamore.loc	high	stem aldarin_; Aldarin town
-loc	54999	aldarin_grape01_open01	areas/area_varlamore	configs/varlamore.loc	high	stem aldarin_; Aldarin town
-loc	55000	aldarin_grape01_barrel01	areas/area_varlamore	configs/varlamore.loc	high	stem aldarin_; Aldarin town
-loc	54998	aldarin_grape01_default01	areas/area_varlamore	configs/varlamore.loc	high	stem aldarin_; Aldarin town
-loc	55424	aldarin_grape01_stomping01	areas/area_varlamore	configs/varlamore.loc	high	stem aldarin_; Aldarin town
-loc	55425	aldarin_grape01_stomping02	areas/area_varlamore	configs/varlamore.loc	medium	stem aldarin_; Aldarin town
-loc	55426	aldarin_grape01_stomping03	areas/area_varlamore	configs/varlamore.loc	medium	stem aldarin_; Aldarin town
-loc	54837	aldarin_ivy01_large01	areas/area_varlamore	configs/varlamore.loc	high	stem aldarin_; Aldarin town
-loc	54838	aldarin_ivy01_medium01	areas/area_varlamore	configs/varlamore.loc	high	stem aldarin_; Aldarin town
-loc	54839	aldarin_ivy01_small01	areas/area_varlamore	configs/varlamore.loc	high	stem aldarin_; Aldarin town
-loc	54840	aldarin_ivy01_small02	areas/area_varlamore	configs/varlamore.loc	high	stem aldarin_; Aldarin town
-loc	54780	aldarin_market_stall_gems	areas/area_varlamore	configs/varlamore.loc	medium	stem aldarin_; Aldarin town
-loc	54781	aldarin_market_stall_veg	areas/area_varlamore	configs/varlamore.loc	medium	stem aldarin_; Aldarin town
-loc	54831	aldarin_pier_raised	areas/area_varlamore	configs/varlamore.loc	medium	stem aldarin_; Aldarin town
-loc	58113	aldarin_pier_raised_ledger_table_icon	areas/area_varlamore	configs/varlamore.loc	medium	stem aldarin_; Aldarin town
-loc	58111	aldarin_pier_raised_port_task_board_icon	areas/area_varlamore	configs/varlamore.loc	medium	stem aldarin_; Aldarin town
-loc	58112	aldarin_pier_raised_salvaging_station_icon	areas/area_varlamore	configs/varlamore.loc	medium	stem aldarin_; Aldarin town
-loc	58114	aldarin_pier_raised_shipwright_icon	areas/area_varlamore	configs/varlamore.loc	medium	stem aldarin_; Aldarin town
-loc	55013	aldarin_pillar01_curtain01	areas/area_varlamore	configs/varlamore.loc	high	stem aldarin_; Aldarin town
-loc	55015	aldarin_pillar01_pole01	areas/area_varlamore	configs/varlamore.loc	high	stem aldarin_; Aldarin town
-loc	55005	aldarin_plant01_grapevine01	areas/area_varlamore	configs/varlamore.loc	high	stem aldarin_; Aldarin town
-loc	55006	aldarin_plant01_grapevine02	areas/area_varlamore	configs/varlamore.loc	high	stem aldarin_; Aldarin town
-loc	54991	aldarin_plant_wall_north	areas/area_varlamore	configs/varlamore.loc	high	stem aldarin_; Aldarin town
-loc	54992	aldarin_planter01_herbs01	areas/area_varlamore	configs/varlamore.loc	high	stem aldarin_; Aldarin town
-loc	54975	aldarin_potted01_fan01	areas/area_varlamore	configs/varlamore.loc	high	stem aldarin_; Aldarin town
-loc	54976	aldarin_potted01_fan02	areas/area_varlamore	configs/varlamore.loc	high	stem aldarin_; Aldarin town
-loc	7761	cactus_3_diseased	skill_farming	configs/farming.loc	high	farming patch stage; used by patch locs
-loc	54977	aldarin_potted01_fan03	areas/area_varlamore	configs/varlamore.loc	high	stem aldarin_; Aldarin town
-loc	57280	aldarin_potted01_fan03_rotting01	areas/area_varlamore	configs/varlamore.loc	medium	stem aldarin_; Aldarin town
-loc	54978	aldarin_potted01_palm01	areas/area_varlamore	configs/varlamore.loc	high	stem aldarin_; Aldarin town
-loc	54979	aldarin_potted01_palm02	areas/area_varlamore	configs/varlamore.loc	high	stem aldarin_; Aldarin town
-loc	54980	aldarin_potted01_palm03	areas/area_varlamore	configs/varlamore.loc	high	stem aldarin_; Aldarin town
-loc	54981	aldarin_pottery01_plant01a	areas/area_varlamore	configs/varlamore.loc	high	stem aldarin_; Aldarin town
-loc	54982	aldarin_pottery01_plant01b	areas/area_varlamore	configs/varlamore.loc	medium	stem aldarin_; Aldarin town
-loc	54983	aldarin_pottery01_plant01c	areas/area_varlamore	configs/varlamore.loc	high	stem aldarin_; Aldarin town
-loc	54984	aldarin_pottery01_plant01d	areas/area_varlamore	configs/varlamore.loc	high	stem aldarin_; Aldarin town
-loc	54985	aldarin_pottery01_plant02a	areas/area_varlamore	configs/varlamore.loc	high	stem aldarin_; Aldarin town
-loc	54986	aldarin_pottery01_plant02b	areas/area_varlamore	configs/varlamore.loc	high	stem aldarin_; Aldarin town
-loc	54987	aldarin_pottery01_plant02c	areas/area_varlamore	configs/varlamore.loc	high	stem aldarin_; Aldarin town
-loc	54988	aldarin_pottery01_plant02d	areas/area_varlamore	configs/varlamore.loc	medium	stem aldarin_; Aldarin town
-loc	55008	aldarin_prop01_scimitar01	areas/area_varlamore	configs/varlamore.loc	high	stem aldarin_; Aldarin town
-loc	55007	aldarin_prop01_sword01	areas/area_varlamore	configs/varlamore.loc	high	stem aldarin_; Aldarin town
-loc	55020	aldarin_rack01_clothes01	areas/area_varlamore	configs/varlamore.loc	medium	stem aldarin_; Aldarin town
-loc	55021	aldarin_rack01_clothes01_diagonal	areas/area_varlamore	configs/varlamore.loc	medium	stem aldarin_; Aldarin town
-loc	55019	aldarin_rack01_costumes01	areas/area_varlamore	configs/varlamore.loc	high	stem aldarin_; Aldarin town
-loc	55022	aldarin_rack01_costumes02	areas/area_varlamore	configs/varlamore.loc	high	stem aldarin_; Aldarin town
-loc	55009	aldarin_rose01_ground01	areas/area_varlamore	configs/varlamore.loc	high	stem aldarin_; Aldarin town
-loc	55010	aldarin_rose01_ground02	areas/area_varlamore	configs/varlamore.loc	high	stem aldarin_; Aldarin town
-loc	55011	aldarin_rose01_petals01	areas/area_varlamore	configs/varlamore.loc	high	stem aldarin_; Aldarin town
-loc	55039	aldarin_rug01_corner01	areas/area_varlamore	configs/varlamore.loc	high	stem aldarin_; Aldarin town
-loc	55040	aldarin_rug01_middle01	areas/area_varlamore	configs/varlamore.loc	high	stem aldarin_; Aldarin town
-loc	55038	aldarin_rug01_side01	areas/area_varlamore	configs/varlamore.loc	high	stem aldarin_; Aldarin town
-loc	55056	aldarin_screen_default01	areas/area_varlamore	configs/varlamore.loc	high	stem aldarin_; Aldarin town
-loc	55023	aldarin_shelf01_books01	areas/area_varlamore	configs/varlamore.loc	high	stem aldarin_; Aldarin town
-loc	55027	aldarin_shelf01_books02	areas/area_varlamore	configs/varlamore.loc	high	stem aldarin_; Aldarin town
-loc	55030	aldarin_shelf01_books03	areas/area_varlamore	configs/varlamore.loc	high	stem aldarin_; Aldarin town
-loc	55031	aldarin_shelf01_books04	areas/area_varlamore	configs/varlamore.loc	high	stem aldarin_; Aldarin town
-loc	55028	aldarin_shelf01_books01_open01	areas/area_varlamore	configs/varlamore.loc	medium	stem aldarin_; Aldarin town
-loc	55029	aldarin_shelf01_books01_open01_m	areas/area_varlamore	configs/varlamore.loc	medium	stem aldarin_; Aldarin town
+loc	45867	akkha_arena_mural	minigames/minigame_toa	toa.loc	medium	stem akkha_ ToA boss arena
+loc	45896	akkha_arena_outer_lvl1_01	minigames/minigame_toa	toa.loc	medium	stem akkha_ ToA boss arena
+loc	45897	akkha_arena_outer_lvl1_02	minigames/minigame_toa	toa.loc	medium	stem akkha_ ToA boss arena
+loc	45898	akkha_arena_outer_lvl1_03	minigames/minigame_toa	toa.loc	medium	stem akkha_ ToA boss arena
+loc	62180	greybox_stairs_spiral_top	ladders_stairs	ladders.loc	medium	stairs; stem table ladders_stairs
+loc	45899	akkha_arena_outer_lvl1_04	minigames/minigame_toa	toa.loc	medium	stem akkha_ ToA boss arena
+loc	45900	akkha_arena_outer_lvl1_05	minigames/minigame_toa	toa.loc	medium	stem akkha_ ToA boss arena
+loc	45901	akkha_arena_outer_lvl1_06	minigames/minigame_toa	toa.loc	medium	stem akkha_ ToA boss arena
+loc	45902	akkha_arena_outer_lvl1_07	minigames/minigame_toa	toa.loc	medium	stem akkha_ ToA boss arena
+loc	45903	akkha_arena_outer_lvl1_08	minigames/minigame_toa	toa.loc	medium	stem akkha_ ToA boss arena
+loc	45904	akkha_arena_outer_lvl1_09	minigames/minigame_toa	toa.loc	medium	stem akkha_ ToA boss arena
+loc	45905	akkha_arena_outer_lvl1_10	minigames/minigame_toa	toa.loc	medium	stem akkha_ ToA boss arena
+loc	45906	akkha_arena_outer_lvl1_11	minigames/minigame_toa	toa.loc	medium	stem akkha_ ToA boss arena
+loc	45907	akkha_arena_outer_lvl1_12	minigames/minigame_toa	toa.loc	medium	stem akkha_ ToA boss arena
+loc	45908	akkha_arena_outer_lvl1_13	minigames/minigame_toa	toa.loc	medium	stem akkha_ ToA boss arena
+loc	45909	akkha_arena_outer_lvl1_14	minigames/minigame_toa	toa.loc	medium	stem akkha_ ToA boss arena
+loc	45910	akkha_arena_outer_lvl1_15	minigames/minigame_toa	toa.loc	medium	stem akkha_ ToA boss arena
+loc	45911	akkha_arena_outer_lvl1_16	minigames/minigame_toa	toa.loc	medium	stem akkha_ ToA boss arena
+loc	45912	akkha_arena_outer_lvl1_17	minigames/minigame_toa	toa.loc	medium	stem akkha_ ToA boss arena
+loc	45913	akkha_arena_outer_lvl1_18	minigames/minigame_toa	toa.loc	medium	stem akkha_ ToA boss arena
+loc	45914	akkha_arena_outer_lvl1_19	minigames/minigame_toa	toa.loc	medium	stem akkha_ ToA boss arena
+loc	45915	akkha_arena_outer_lvl1_20	minigames/minigame_toa	toa.loc	medium	stem akkha_ ToA boss arena
+loc	45916	akkha_arena_outer_lvl1_21	minigames/minigame_toa	toa.loc	medium	stem akkha_ ToA boss arena
+loc	45917	akkha_arena_outer_lvl1_22	minigames/minigame_toa	toa.loc	medium	stem akkha_ ToA boss arena
+loc	45918	akkha_arena_outer_lvl1_23	minigames/minigame_toa	toa.loc	medium	stem akkha_ ToA boss arena
+loc	45919	akkha_arena_outer_lvl1_24	minigames/minigame_toa	toa.loc	medium	stem akkha_ ToA boss arena
+loc	45920	akkha_arena_outer_lvl1_25	minigames/minigame_toa	toa.loc	medium	stem akkha_ ToA boss arena
+loc	45921	akkha_arena_outer_lvl1_26	minigames/minigame_toa	toa.loc	medium	stem akkha_ ToA boss arena
+loc	45922	akkha_arena_outer_lvl1_27	minigames/minigame_toa	toa.loc	medium	stem akkha_ ToA boss arena
+loc	45923	akkha_arena_outer_lvl1_28	minigames/minigame_toa	toa.loc	medium	stem akkha_ ToA boss arena
+loc	45924	akkha_arena_outer_lvl1_29	minigames/minigame_toa	toa.loc	medium	stem akkha_ ToA boss arena
+loc	45925	akkha_arena_outer_lvl1_30	minigames/minigame_toa	toa.loc	medium	stem akkha_ ToA boss arena
+loc	45926	akkha_arena_outer_lvl1_31	minigames/minigame_toa	toa.loc	medium	stem akkha_ ToA boss arena
+loc	45927	akkha_arena_outer_lvl1_32	minigames/minigame_toa	toa.loc	medium	stem akkha_ ToA boss arena
+loc	45928	akkha_arena_outer_lvl1_33	minigames/minigame_toa	toa.loc	medium	stem akkha_ ToA boss arena
+loc	45929	akkha_arena_outer_lvl1_34	minigames/minigame_toa	toa.loc	medium	stem akkha_ ToA boss arena
+loc	45930	akkha_arena_outer_lvl1_35	minigames/minigame_toa	toa.loc	medium	stem akkha_ ToA boss arena
+loc	45931	akkha_arena_outer_lvl1_36	minigames/minigame_toa	toa.loc	medium	stem akkha_ ToA boss arena
+loc	45932	akkha_arena_outer_lvl1_37	minigames/minigame_toa	toa.loc	medium	stem akkha_ ToA boss arena
+obj	11960	brutal_2dose2antidragon	skill_herblore	herblore.obj	high	barbarian mix; herblore dbrow
+loc	45933	akkha_arena_outer_lvl1_38	minigames/minigame_toa	toa.loc	medium	stem akkha_ ToA boss arena
+loc	45934	akkha_arena_outer_lvl1_39	minigames/minigame_toa	toa.loc	medium	stem akkha_ ToA boss arena
+loc	45935	akkha_arena_outer_lvl1_40	minigames/minigame_toa	toa.loc	medium	stem akkha_ ToA boss arena
+loc	45936	akkha_arena_outer_lvl1_41	minigames/minigame_toa	toa.loc	medium	stem akkha_ ToA boss arena
+loc	45937	akkha_arena_outer_lvl1_42	minigames/minigame_toa	toa.loc	medium	stem akkha_ ToA boss arena
+loc	45938	akkha_arena_outer_lvl1_43	minigames/minigame_toa	toa.loc	medium	stem akkha_ ToA boss arena
+loc	45939	akkha_arena_outer_lvl1_44	minigames/minigame_toa	toa.loc	medium	stem akkha_ ToA boss arena
+loc	45940	akkha_arena_outer_lvl1_45	minigames/minigame_toa	toa.loc	medium	stem akkha_ ToA boss arena
+loc	45941	akkha_arena_outer_lvl1_46	minigames/minigame_toa	toa.loc	medium	stem akkha_ ToA boss arena
+loc	45942	akkha_arena_outer_lvl1_47	minigames/minigame_toa	toa.loc	medium	stem akkha_ ToA boss arena
+loc	45943	akkha_arena_outer_lvl1_48	minigames/minigame_toa	toa.loc	medium	stem akkha_ ToA boss arena
+loc	45944	akkha_arena_outer_lvl1_49	minigames/minigame_toa	toa.loc	medium	stem akkha_ ToA boss arena
+loc	45945	akkha_arena_outer_lvl1_50	minigames/minigame_toa	toa.loc	medium	stem akkha_ ToA boss arena
+loc	45946	akkha_arena_outer_lvl1_51	minigames/minigame_toa	toa.loc	medium	stem akkha_ ToA boss arena
+loc	45947	akkha_arena_outer_lvl1_52	minigames/minigame_toa	toa.loc	medium	stem akkha_ ToA boss arena
+loc	45948	akkha_arena_outer_lvl1_53	minigames/minigame_toa	toa.loc	medium	stem akkha_ ToA boss arena
+loc	45949	akkha_arena_outer_lvl1_54	minigames/minigame_toa	toa.loc	medium	stem akkha_ ToA boss arena
+loc	45950	akkha_arena_outer_lvl1_55	minigames/minigame_toa	toa.loc	medium	stem akkha_ ToA boss arena
+loc	45951	akkha_arena_outer_lvl1_56	minigames/minigame_toa	toa.loc	medium	stem akkha_ ToA boss arena
+loc	45952	akkha_arena_outer_lvl1_57	minigames/minigame_toa	toa.loc	medium	stem akkha_ ToA boss arena
+loc	45953	akkha_arena_outer_lvl1_58	minigames/minigame_toa	toa.loc	medium	stem akkha_ ToA boss arena
+loc	45954	akkha_arena_outer_lvl1_59	minigames/minigame_toa	toa.loc	medium	stem akkha_ ToA boss arena
+loc	45955	akkha_arena_outer_lvl1_60	minigames/minigame_toa	toa.loc	medium	stem akkha_ ToA boss arena
+loc	45956	akkha_arena_outer_lvl1_61	minigames/minigame_toa	toa.loc	medium	stem akkha_ ToA boss arena
+loc	45957	akkha_arena_outer_lvl1_62	minigames/minigame_toa	toa.loc	medium	stem akkha_ ToA boss arena
+loc	45958	akkha_arena_outer_lvl1_63	minigames/minigame_toa	toa.loc	medium	stem akkha_ ToA boss arena
+loc	45959	akkha_arena_outer_lvl1_64	minigames/minigame_toa	toa.loc	medium	stem akkha_ ToA boss arena
+loc	45960	akkha_arena_outer_lvl2_01	minigames/minigame_toa	toa.loc	medium	stem akkha_ ToA boss arena
+loc	45961	akkha_arena_outer_lvl2_02	minigames/minigame_toa	toa.loc	medium	stem akkha_ ToA boss arena
+loc	45962	akkha_arena_outer_lvl2_03	minigames/minigame_toa	toa.loc	medium	stem akkha_ ToA boss arena
+loc	45963	akkha_arena_outer_lvl2_04	minigames/minigame_toa	toa.loc	medium	stem akkha_ ToA boss arena
+loc	45964	akkha_arena_outer_lvl2_05	minigames/minigame_toa	toa.loc	medium	stem akkha_ ToA boss arena
+loc	45965	akkha_arena_outer_lvl2_06	minigames/minigame_toa	toa.loc	medium	stem akkha_ ToA boss arena
+loc	45966	akkha_arena_outer_lvl2_07	minigames/minigame_toa	toa.loc	medium	stem akkha_ ToA boss arena
+loc	45967	akkha_arena_outer_lvl2_08	minigames/minigame_toa	toa.loc	medium	stem akkha_ ToA boss arena
+loc	45968	akkha_arena_outer_lvl2_09	minigames/minigame_toa	toa.loc	medium	stem akkha_ ToA boss arena
+loc	45969	akkha_arena_outer_lvl2_10	minigames/minigame_toa	toa.loc	medium	stem akkha_ ToA boss arena
+loc	45970	akkha_arena_outer_lvl2_11	minigames/minigame_toa	toa.loc	medium	stem akkha_ ToA boss arena
+loc	45971	akkha_arena_outer_lvl2_12	minigames/minigame_toa	toa.loc	medium	stem akkha_ ToA boss arena
+obj	7368	studded_chaps_trim_fur	skill_combat	combat.obj	medium	combat equipment; skill_combat holds obj
+loc	45972	akkha_arena_outer_lvl2_13	minigames/minigame_toa	toa.loc	medium	stem akkha_ ToA boss arena
+loc	45973	akkha_arena_outer_lvl2_14	minigames/minigame_toa	toa.loc	medium	stem akkha_ ToA boss arena
+loc	45974	akkha_arena_outer_lvl2_15	minigames/minigame_toa	toa.loc	medium	stem akkha_ ToA boss arena
+loc	45975	akkha_arena_outer_lvl2_16	minigames/minigame_toa	toa.loc	medium	stem akkha_ ToA boss arena
+loc	45976	akkha_arena_outer_lvl2_17	minigames/minigame_toa	toa.loc	medium	stem akkha_ ToA boss arena
+loc	45977	akkha_arena_outer_lvl2_18	minigames/minigame_toa	toa.loc	medium	stem akkha_ ToA boss arena
+loc	45978	akkha_arena_outer_lvl2_19	minigames/minigame_toa	toa.loc	medium	stem akkha_ ToA boss arena
+loc	45979	akkha_arena_outer_lvl2_20	minigames/minigame_toa	toa.loc	medium	stem akkha_ ToA boss arena
+loc	45980	akkha_arena_outer_lvl2_21	minigames/minigame_toa	toa.loc	medium	stem akkha_ ToA boss arena
+loc	45983	akkha_arena_outer_lvl2_24	minigames/minigame_toa	toa.loc	medium	stem akkha_ ToA boss arena
+loc	45984	akkha_arena_outer_lvl2_25	minigames/minigame_toa	toa.loc	medium	stem akkha_ ToA boss arena
+loc	45985	akkha_arena_outer_lvl2_26	minigames/minigame_toa	toa.loc	medium	stem akkha_ ToA boss arena
+loc	45986	akkha_arena_outer_lvl2_27	minigames/minigame_toa	toa.loc	medium	stem akkha_ ToA boss arena
+loc	45987	akkha_arena_outer_lvl2_28	minigames/minigame_toa	toa.loc	medium	stem akkha_ ToA boss arena
+loc	45988	akkha_arena_outer_lvl2_29	minigames/minigame_toa	toa.loc	medium	stem akkha_ ToA boss arena
+loc	45989	akkha_arena_outer_lvl2_30	minigames/minigame_toa	toa.loc	medium	stem akkha_ ToA boss arena
+loc	45990	akkha_arena_outer_lvl2_31	minigames/minigame_toa	toa.loc	medium	stem akkha_ ToA boss arena
+loc	45991	akkha_arena_outer_lvl2_32	minigames/minigame_toa	toa.loc	medium	stem akkha_ ToA boss arena
+loc	45992	akkha_arena_outer_lvl2_33	minigames/minigame_toa	toa.loc	medium	stem akkha_ ToA boss arena
+loc	45993	akkha_arena_outer_lvl2_34	minigames/minigame_toa	toa.loc	medium	stem akkha_ ToA boss arena
+loc	45994	akkha_arena_outer_lvl2_35	minigames/minigame_toa	toa.loc	medium	stem akkha_ ToA boss arena
+loc	45995	akkha_arena_outer_lvl2_36	minigames/minigame_toa	toa.loc	medium	stem akkha_ ToA boss arena
+loc	45996	akkha_arena_outer_lvl2_37	minigames/minigame_toa	toa.loc	medium	stem akkha_ ToA boss arena
+loc	45997	akkha_arena_outer_lvl2_38	minigames/minigame_toa	toa.loc	medium	stem akkha_ ToA boss arena
+loc	45998	akkha_arena_outer_lvl2_39	minigames/minigame_toa	toa.loc	medium	stem akkha_ ToA boss arena
+loc	45999	akkha_arena_outer_lvl2_40	minigames/minigame_toa	toa.loc	medium	stem akkha_ ToA boss arena
+loc	46000	akkha_arena_outer_lvl2_41	minigames/minigame_toa	toa.loc	medium	stem akkha_ ToA boss arena
+loc	46001	akkha_arena_outer_lvl2_42	minigames/minigame_toa	toa.loc	medium	stem akkha_ ToA boss arena
+loc	46002	akkha_arena_outer_lvl2_43	minigames/minigame_toa	toa.loc	medium	stem akkha_ ToA boss arena
+loc	46003	akkha_arena_outer_lvl2_44	minigames/minigame_toa	toa.loc	medium	stem akkha_ ToA boss arena
+loc	46004	akkha_arena_outer_lvl2_45	minigames/minigame_toa	toa.loc	medium	stem akkha_ ToA boss arena
+loc	46005	akkha_arena_outer_lvl2_46	minigames/minigame_toa	toa.loc	medium	stem akkha_ ToA boss arena
+npc	16641	tfa_smork	areas/area_guthixian_archive	guthixian_archive.npc	high	stem tfa_; scripts guthixian archive
+loc	46006	akkha_arena_outer_lvl2_47	minigames/minigame_toa	toa.loc	medium	stem akkha_ ToA boss arena
+loc	46007	akkha_arena_outer_lvl2_48	minigames/minigame_toa	toa.loc	medium	stem akkha_ ToA boss arena
+loc	46008	akkha_arena_outer_lvl2_49	minigames/minigame_toa	toa.loc	medium	stem akkha_ ToA boss arena
+loc	46009	akkha_arena_outer_lvl2_50	minigames/minigame_toa	toa.loc	medium	stem akkha_ ToA boss arena
+loc	46010	akkha_arena_outer_lvl2_51	minigames/minigame_toa	toa.loc	medium	stem akkha_ ToA boss arena
+loc	46011	akkha_arena_outer_lvl2_52	minigames/minigame_toa	toa.loc	medium	stem akkha_ ToA boss arena
+loc	46012	akkha_arena_outer_lvl2_53	minigames/minigame_toa	toa.loc	medium	stem akkha_ ToA boss arena
+loc	46013	akkha_arena_outer_lvl2_54	minigames/minigame_toa	toa.loc	medium	stem akkha_ ToA boss arena
+loc	46014	akkha_arena_outer_lvl2_55	minigames/minigame_toa	toa.loc	medium	stem akkha_ ToA boss arena
+loc	46015	akkha_arena_outer_lvl2_56	minigames/minigame_toa	toa.loc	medium	stem akkha_ ToA boss arena
+loc	46018	akkha_arena_outer_lvl2_59	minigames/minigame_toa	toa.loc	medium	stem akkha_ ToA boss arena
+loc	46019	akkha_arena_outer_lvl2_60	minigames/minigame_toa	toa.loc	medium	stem akkha_ ToA boss arena
+loc	46020	akkha_arena_outer_lvl2_61	minigames/minigame_toa	toa.loc	medium	stem akkha_ ToA boss arena
+loc	46021	akkha_arena_outer_lvl2_62	minigames/minigame_toa	toa.loc	medium	stem akkha_ ToA boss arena
+loc	46022	akkha_arena_outer_lvl2_63	minigames/minigame_toa	toa.loc	medium	stem akkha_ ToA boss arena
+loc	46023	akkha_arena_outer_lvl2_64	minigames/minigame_toa	toa.loc	medium	stem akkha_ ToA boss arena
+loc	46024	akkha_arena_outer_lvl2_65	minigames/minigame_toa	toa.loc	medium	stem akkha_ ToA boss arena
+loc	46025	akkha_arena_outer_lvl2_66	minigames/minigame_toa	toa.loc	medium	stem akkha_ ToA boss arena
+loc	46026	akkha_arena_outer_lvl2_67	minigames/minigame_toa	toa.loc	medium	stem akkha_ ToA boss arena
+loc	46027	akkha_arena_outer_lvl2_68	minigames/minigame_toa	toa.loc	medium	stem akkha_ ToA boss arena
+loc	46028	akkha_arena_outer_lvl2_69	minigames/minigame_toa	toa.loc	medium	stem akkha_ ToA boss arena
+loc	46029	akkha_arena_outer_lvl2_70	minigames/minigame_toa	toa.loc	medium	stem akkha_ ToA boss arena
+loc	46030	akkha_arena_outer_lvl2_71	minigames/minigame_toa	toa.loc	medium	stem akkha_ ToA boss arena
+loc	46031	akkha_arena_outer_lvl2_72	minigames/minigame_toa	toa.loc	medium	stem akkha_ ToA boss arena
+loc	46032	akkha_arena_outer_lvl2_73	minigames/minigame_toa	toa.loc	medium	stem akkha_ ToA boss arena
+loc	46033	akkha_arena_outer_lvl2_74	minigames/minigame_toa	toa.loc	medium	stem akkha_ ToA boss arena
+loc	46034	akkha_arena_outer_lvl2_75	minigames/minigame_toa	toa.loc	medium	stem akkha_ ToA boss arena
+loc	46035	akkha_arena_outer_lvl2_76	minigames/minigame_toa	toa.loc	medium	stem akkha_ ToA boss arena
+loc	46036	akkha_arena_outer_lvl2_77	minigames/minigame_toa	toa.loc	medium	stem akkha_ ToA boss arena
+loc	46037	akkha_arena_outer_lvl2_78	minigames/minigame_toa	toa.loc	medium	stem akkha_ ToA boss arena
+loc	46038	akkha_arena_walltop01	minigames/minigame_toa	toa.loc	medium	stem akkha_ ToA boss arena
+loc	46039	akkha_arena_walltop02	minigames/minigame_toa	toa.loc	medium	stem akkha_ ToA boss arena
+loc	46040	akkha_arena_walltop03	minigames/minigame_toa	toa.loc	medium	stem akkha_ ToA boss arena
+loc	46041	akkha_arena_walltop04	minigames/minigame_toa	toa.loc	medium	stem akkha_ ToA boss arena
+loc	46042	akkha_arena_walltop05	minigames/minigame_toa	toa.loc	medium	stem akkha_ ToA boss arena
+loc	46046	akkha_debris_sand01	minigames/minigame_toa	toa.loc	medium	stem akkha_ ToA boss arena
+loc	46047	akkha_debris_sand02	minigames/minigame_toa	toa.loc	medium	stem akkha_ ToA boss arena
+loc	45872	akkha_platform01	minigames/minigame_toa	toa.loc	medium	stem akkha_ ToA boss arena
+loc	45873	akkha_platform02	minigames/minigame_toa	toa.loc	medium	stem akkha_ ToA boss arena
+loc	45874	akkha_platform03	minigames/minigame_toa	toa.loc	medium	stem akkha_ ToA boss arena
+loc	45875	akkha_platform04	minigames/minigame_toa	toa.loc	medium	stem akkha_ ToA boss arena
+loc	45876	akkha_platform05	minigames/minigame_toa	toa.loc	medium	stem akkha_ ToA boss arena
+loc	45877	akkha_platform06	minigames/minigame_toa	toa.loc	medium	stem akkha_ ToA boss arena
+loc	45878	akkha_platform07	minigames/minigame_toa	toa.loc	medium	stem akkha_ ToA boss arena
+loc	45879	akkha_platform08	minigames/minigame_toa	toa.loc	medium	stem akkha_ ToA boss arena
+loc	45880	akkha_platform09	minigames/minigame_toa	toa.loc	medium	stem akkha_ ToA boss arena
+loc	45881	akkha_platform10	minigames/minigame_toa	toa.loc	medium	stem akkha_ ToA boss arena
+loc	45882	akkha_platform11	minigames/minigame_toa	toa.loc	medium	stem akkha_ ToA boss arena
+loc	45883	akkha_platform12	minigames/minigame_toa	toa.loc	medium	stem akkha_ ToA boss arena
+loc	45884	akkha_platform13	minigames/minigame_toa	toa.loc	medium	stem akkha_ ToA boss arena
+loc	45885	akkha_platform14	minigames/minigame_toa	toa.loc	medium	stem akkha_ ToA boss arena
+loc	45886	akkha_platform15	minigames/minigame_toa	toa.loc	medium	stem akkha_ ToA boss arena
+loc	45887	akkha_platform16	minigames/minigame_toa	toa.loc	medium	stem akkha_ ToA boss arena
+loc	45888	akkha_platform17	minigames/minigame_toa	toa.loc	medium	stem akkha_ ToA boss arena
+loc	45889	akkha_platform18	minigames/minigame_toa	toa.loc	medium	stem akkha_ ToA boss arena
+loc	45890	akkha_platform19	minigames/minigame_toa	toa.loc	medium	stem akkha_ ToA boss arena
+loc	45891	akkha_platform20	minigames/minigame_toa	toa.loc	medium	stem akkha_ ToA boss arena
+loc	45892	akkha_platform21	minigames/minigame_toa	toa.loc	medium	stem akkha_ ToA boss arena
+loc	45893	akkha_platform22	minigames/minigame_toa	toa.loc	medium	stem akkha_ ToA boss arena
+loc	45894	akkha_platform23	minigames/minigame_toa	toa.loc	medium	stem akkha_ ToA boss arena
+loc	45895	akkha_platform24	minigames/minigame_toa	toa.loc	medium	stem akkha_ ToA boss arena
+loc	56437	alchemist_signet_chest	areas/area_varlamore	varlamore.loc	high	stem aldarin_; Aldarin town
+loc	56438	alchemist_signet_chest_open	areas/area_varlamore	varlamore.loc	medium	stem aldarin_; Aldarin town
+loc	55057	aldarin01_chair_default01	areas/area_varlamore	varlamore.loc	high	stem aldarin_; Aldarin town
+loc	55032	aldarin_book01_fallen01	areas/area_varlamore	varlamore.loc	high	stem aldarin_; Aldarin town
+loc	55052	aldarin_chandelier01_default01	areas/area_varlamore	varlamore.loc	medium	stem aldarin_; Aldarin town
+loc	54777	aldarin_cliff_shortcut_middle	areas/area_varlamore	varlamore.loc	high	stem aldarin_; Aldarin town
+loc	55063	aldarin_donation_nest_eggs	areas/area_varlamore	varlamore.loc	medium	stem aldarin_; Aldarin town
+loc	55400	aldarin_donation_nest_multi	areas/area_varlamore	varlamore.loc	high	stem aldarin_; Aldarin town
+loc	55064	aldarin_donation_nest_noeggs	areas/area_varlamore	varlamore.loc	medium	stem aldarin_; Aldarin town
+loc	54969	aldarin_dugupsoil01	areas/area_varlamore	varlamore.loc	high	stem aldarin_; Aldarin town
+loc	54970	aldarin_dugupsoil02	areas/area_varlamore	varlamore.loc	high	stem aldarin_; Aldarin town
+loc	7966	pineapple_tree_seedling	skill_farming	farming.loc	high	farming patch stage; used by patch locs
+loc	54971	aldarin_dugupsoil03	areas/area_varlamore	varlamore.loc	high	stem aldarin_; Aldarin town
+loc	54972	aldarin_dugupsoil04	areas/area_varlamore	varlamore.loc	medium	stem aldarin_; Aldarin town
+loc	54973	aldarin_dugupsoil05	areas/area_varlamore	varlamore.loc	high	stem aldarin_; Aldarin town
+loc	54974	aldarin_dugupsoil06	areas/area_varlamore	varlamore.loc	high	stem aldarin_; Aldarin town
+loc	55017	aldarin_facade01_balcony01	areas/area_varlamore	varlamore.loc	high	stem aldarin_; Aldarin town
+loc	55016	aldarin_facade01_wall01	areas/area_varlamore	varlamore.loc	high	stem aldarin_; Aldarin town
+loc	55003	aldarin_fermenting01_barrel01	areas/area_varlamore	varlamore.loc	high	stem aldarin_; Aldarin town
+loc	55004	aldarin_fermenting01_barrel02	areas/area_varlamore	varlamore.loc	high	stem aldarin_; Aldarin town
+loc	55002	aldarin_fermenting01_corner01	areas/area_varlamore	varlamore.loc	high	stem aldarin_; Aldarin town
+loc	55001	aldarin_fermenting01_side01	areas/area_varlamore	varlamore.loc	high	stem aldarin_; Aldarin town
+loc	55075	aldarin_fountain02	areas/area_varlamore	varlamore.loc	high	stem aldarin_; Aldarin town
+loc	54999	aldarin_grape01_open01	areas/area_varlamore	varlamore.loc	high	stem aldarin_; Aldarin town
+loc	55000	aldarin_grape01_barrel01	areas/area_varlamore	varlamore.loc	high	stem aldarin_; Aldarin town
+loc	54998	aldarin_grape01_default01	areas/area_varlamore	varlamore.loc	high	stem aldarin_; Aldarin town
+loc	55424	aldarin_grape01_stomping01	areas/area_varlamore	varlamore.loc	high	stem aldarin_; Aldarin town
+loc	55425	aldarin_grape01_stomping02	areas/area_varlamore	varlamore.loc	medium	stem aldarin_; Aldarin town
+loc	55426	aldarin_grape01_stomping03	areas/area_varlamore	varlamore.loc	medium	stem aldarin_; Aldarin town
+loc	54837	aldarin_ivy01_large01	areas/area_varlamore	varlamore.loc	high	stem aldarin_; Aldarin town
+loc	54838	aldarin_ivy01_medium01	areas/area_varlamore	varlamore.loc	high	stem aldarin_; Aldarin town
+loc	54839	aldarin_ivy01_small01	areas/area_varlamore	varlamore.loc	high	stem aldarin_; Aldarin town
+loc	54840	aldarin_ivy01_small02	areas/area_varlamore	varlamore.loc	high	stem aldarin_; Aldarin town
+loc	54780	aldarin_market_stall_gems	areas/area_varlamore	varlamore.loc	medium	stem aldarin_; Aldarin town
+loc	54781	aldarin_market_stall_veg	areas/area_varlamore	varlamore.loc	medium	stem aldarin_; Aldarin town
+loc	54831	aldarin_pier_raised	areas/area_varlamore	varlamore.loc	medium	stem aldarin_; Aldarin town
+loc	58113	aldarin_pier_raised_ledger_table_icon	areas/area_varlamore	varlamore.loc	medium	stem aldarin_; Aldarin town
+loc	58111	aldarin_pier_raised_port_task_board_icon	areas/area_varlamore	varlamore.loc	medium	stem aldarin_; Aldarin town
+loc	58112	aldarin_pier_raised_salvaging_station_icon	areas/area_varlamore	varlamore.loc	medium	stem aldarin_; Aldarin town
+loc	58114	aldarin_pier_raised_shipwright_icon	areas/area_varlamore	varlamore.loc	medium	stem aldarin_; Aldarin town
+loc	55013	aldarin_pillar01_curtain01	areas/area_varlamore	varlamore.loc	high	stem aldarin_; Aldarin town
+loc	55015	aldarin_pillar01_pole01	areas/area_varlamore	varlamore.loc	high	stem aldarin_; Aldarin town
+loc	55005	aldarin_plant01_grapevine01	areas/area_varlamore	varlamore.loc	high	stem aldarin_; Aldarin town
+loc	55006	aldarin_plant01_grapevine02	areas/area_varlamore	varlamore.loc	high	stem aldarin_; Aldarin town
+loc	54991	aldarin_plant_wall_north	areas/area_varlamore	varlamore.loc	high	stem aldarin_; Aldarin town
+loc	54992	aldarin_planter01_herbs01	areas/area_varlamore	varlamore.loc	high	stem aldarin_; Aldarin town
+loc	54975	aldarin_potted01_fan01	areas/area_varlamore	varlamore.loc	high	stem aldarin_; Aldarin town
+loc	54976	aldarin_potted01_fan02	areas/area_varlamore	varlamore.loc	high	stem aldarin_; Aldarin town
+loc	7761	cactus_3_diseased	skill_farming	farming.loc	high	farming patch stage; used by patch locs
+loc	54977	aldarin_potted01_fan03	areas/area_varlamore	varlamore.loc	high	stem aldarin_; Aldarin town
+loc	57280	aldarin_potted01_fan03_rotting01	areas/area_varlamore	varlamore.loc	medium	stem aldarin_; Aldarin town
+loc	54978	aldarin_potted01_palm01	areas/area_varlamore	varlamore.loc	high	stem aldarin_; Aldarin town
+loc	54979	aldarin_potted01_palm02	areas/area_varlamore	varlamore.loc	high	stem aldarin_; Aldarin town
+loc	54980	aldarin_potted01_palm03	areas/area_varlamore	varlamore.loc	high	stem aldarin_; Aldarin town
+loc	54981	aldarin_pottery01_plant01a	areas/area_varlamore	varlamore.loc	high	stem aldarin_; Aldarin town
+loc	54982	aldarin_pottery01_plant01b	areas/area_varlamore	varlamore.loc	medium	stem aldarin_; Aldarin town
+loc	54983	aldarin_pottery01_plant01c	areas/area_varlamore	varlamore.loc	high	stem aldarin_; Aldarin town
+loc	54984	aldarin_pottery01_plant01d	areas/area_varlamore	varlamore.loc	high	stem aldarin_; Aldarin town
+loc	54985	aldarin_pottery01_plant02a	areas/area_varlamore	varlamore.loc	high	stem aldarin_; Aldarin town
+loc	54986	aldarin_pottery01_plant02b	areas/area_varlamore	varlamore.loc	high	stem aldarin_; Aldarin town
+loc	54987	aldarin_pottery01_plant02c	areas/area_varlamore	varlamore.loc	high	stem aldarin_; Aldarin town
+loc	54988	aldarin_pottery01_plant02d	areas/area_varlamore	varlamore.loc	medium	stem aldarin_; Aldarin town
+loc	55008	aldarin_prop01_scimitar01	areas/area_varlamore	varlamore.loc	high	stem aldarin_; Aldarin town
+loc	55007	aldarin_prop01_sword01	areas/area_varlamore	varlamore.loc	high	stem aldarin_; Aldarin town
+loc	55020	aldarin_rack01_clothes01	areas/area_varlamore	varlamore.loc	medium	stem aldarin_; Aldarin town
+loc	55021	aldarin_rack01_clothes01_diagonal	areas/area_varlamore	varlamore.loc	medium	stem aldarin_; Aldarin town
+loc	55019	aldarin_rack01_costumes01	areas/area_varlamore	varlamore.loc	high	stem aldarin_; Aldarin town
+loc	55022	aldarin_rack01_costumes02	areas/area_varlamore	varlamore.loc	high	stem aldarin_; Aldarin town
+loc	55009	aldarin_rose01_ground01	areas/area_varlamore	varlamore.loc	high	stem aldarin_; Aldarin town
+loc	55010	aldarin_rose01_ground02	areas/area_varlamore	varlamore.loc	high	stem aldarin_; Aldarin town
+loc	55011	aldarin_rose01_petals01	areas/area_varlamore	varlamore.loc	high	stem aldarin_; Aldarin town
+loc	55039	aldarin_rug01_corner01	areas/area_varlamore	varlamore.loc	high	stem aldarin_; Aldarin town
+loc	55040	aldarin_rug01_middle01	areas/area_varlamore	varlamore.loc	high	stem aldarin_; Aldarin town
+loc	55038	aldarin_rug01_side01	areas/area_varlamore	varlamore.loc	high	stem aldarin_; Aldarin town
+loc	55056	aldarin_screen_default01	areas/area_varlamore	varlamore.loc	high	stem aldarin_; Aldarin town
+loc	55023	aldarin_shelf01_books01	areas/area_varlamore	varlamore.loc	high	stem aldarin_; Aldarin town
+loc	55027	aldarin_shelf01_books02	areas/area_varlamore	varlamore.loc	high	stem aldarin_; Aldarin town
+loc	55030	aldarin_shelf01_books03	areas/area_varlamore	varlamore.loc	high	stem aldarin_; Aldarin town
+loc	55031	aldarin_shelf01_books04	areas/area_varlamore	varlamore.loc	high	stem aldarin_; Aldarin town
+loc	55028	aldarin_shelf01_books01_open01	areas/area_varlamore	varlamore.loc	medium	stem aldarin_; Aldarin town
+loc	55029	aldarin_shelf01_books01_open01_m	areas/area_varlamore	varlamore.loc	medium	stem aldarin_; Aldarin town

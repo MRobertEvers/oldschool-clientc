@@ -1,46 +1,46 @@
 type	id	name	home_folder	home_file	confidence	reason
-npc	10895	akd_martin_holt_cutscene_size2	quests/quest_kingdomdivided	configs/kingdomdivided.npc	high	stem akd quest cast
-npc	10981	akd_pandur_hosidius_cutscene	quests/quest_kingdomdivided	configs/kingdomdivided.npc	high	stem akd quest cast
-npc	10980	akd_pandur_hosidius_vis	quests/quest_kingdomdivided	configs/kingdomdivided.npc	high	stem akd quest cast
-npc	10991	akd_phileas_rimor_vis	quests/quest_kingdomdivided	configs/kingdomdivided.npc	high	stem akd quest cast
-npc	10730	akd_protest_guard	quests/quest_kingdomdivided	configs/kingdomdivided.npc	high	stem akd; family_home kingdomdivided
-npc	11114	akd_protest_guard_2	quests/quest_kingdomdivided	configs/kingdomdivided.npc	high	stem akd; family_home kingdomdivided
-npc	11116	akd_protest_guard_4	quests/quest_kingdomdivided	configs/kingdomdivided.npc	high	stem akd; family_home kingdomdivided
-npc	10910	akd_protest_guard_2_vis	quests/quest_kingdomdivided	configs/kingdomdivided.npc	high	stem akd quest cast
-npc	10911	akd_protest_guard_3_vis	quests/quest_kingdomdivided	configs/kingdomdivided.npc	high	stem akd quest cast
-npc	10912	akd_protest_guard_4_vis	quests/quest_kingdomdivided	configs/kingdomdivided.npc	high	stem akd quest cast
-obj	2450	4dosepotionofzamorak	skill_herblore	configs/herblore.obj	high	lostcity skill_herblore potions; brew product
-npc	10909	akd_protest_guard_vis	quests/quest_kingdomdivided	configs/kingdomdivided.npc	high	stem akd quest cast
-npc	11025	akd_queen_ellamaria_cutscene	quests/quest_kingdomdivided	configs/kingdomdivided.npc	high	stem akd quest cast
-npc	10992	akd_rachelle_cutscene	quests/quest_kingdomdivided	configs/kingdomdivided.npc	high	stem akd quest cast
-npc	10974	akd_shauna_piscarilius_cutscene	quests/quest_kingdomdivided	configs/kingdomdivided.npc	high	stem akd quest cast
-npc	10963	akd_shiro_shayzien_cutscene	quests/quest_kingdomdivided	configs/kingdomdivided.npc	high	stem akd quest cast
-npc	10964	akd_shiro_shayzien_cutscene_size2	quests/quest_kingdomdivided	configs/kingdomdivided.npc	high	stem akd quest cast
-npc	11021	akd_sir_tiffy_cashien_cutscene	quests/quest_kingdomdivided	configs/kingdomdivided.npc	high	stem akd quest cast
-npc	10935	akd_sophia_hughes_cutscene	quests/quest_kingdomdivided	configs/kingdomdivided.npc	high	stem akd quest cast
-npc	10928	akd_tomas_lawry_cutscene	quests/quest_kingdomdivided	configs/kingdomdivided.npc	high	stem akd quest cast
-npc	10929	akd_tomas_lawry_cutscene_size2	quests/quest_kingdomdivided	configs/kingdomdivided.npc	high	stem akd quest cast
-npc	10950	akd_veos_anon	quests/quest_kingdomdivided	configs/kingdomdivided.npc	high	stem akd quest cast
-npc	10949	akd_veos_cutscene	quests/quest_kingdomdivided	configs/kingdomdivided.npc	high	stem akd quest cast
-npc	10952	akd_xamphur_anon	quests/quest_kingdomdivided	configs/kingdomdivided.npc	high	stem akd quest cast
-npc	11012	akd_zyanyi_arkan_cutscene	quests/quest_kingdomdivided	configs/kingdomdivided.npc	high	stem akd quest cast
-npc	14029	aldarin_brewing_helper	areas/area_varlamore	configs/varlamore.npc	medium	stem aldarin; placed varlamore
-npc	13910	aldarin_cabbage_farmer	areas/area_varlamore	configs/varlamore.npc	medium	stem aldarin; varlamore town
-npc	13909	aldarin_not_hitman	areas/area_varlamore	configs/varlamore.npc	medium	stem aldarin; varlamore town
-npc	13985	aldarin_to_sunset_coast_sailor	areas/area_varlamore	configs/varlamore.npc	medium	stem aldarin; varlamore town
-npc	13904	aldarin_vine_worker_1	areas/area_varlamore	configs/varlamore.npc	medium	stem aldarin; placed varlamore
-npc	13905	aldarin_vine_worker_2	areas/area_varlamore	configs/varlamore.npc	medium	stem aldarin; placed varlamore
-npc	13906	aldarin_vine_worker_3	areas/area_varlamore	configs/varlamore.npc	medium	stem aldarin; placed varlamore
-npc	13907	aldarin_vine_worker_4	areas/area_varlamore	configs/varlamore.npc	medium	stem aldarin; placed varlamore
-loc	20782	sos_war_chainbottom	areas/area_stronghold	configs/stronghold.loc	high	placed area_stronghold; maplink dbrows there
-npc	13908	aldarin_vineyard_foreman	areas/area_varlamore	configs/varlamore.npc	medium	stem aldarin; placed varlamore
-npc	13916	aldarin_wine_store	areas/area_varlamore	configs/varlamore.npc	medium	stem aldarin; placed varlamore
-npc	7950	alec_kincade	quests/quest_dragonslayer2	configs/dragonslayer2.npc	high	scripts and dbrow quest_dragonslayer2
-npc	5958	ali_the_farmer	quests/quest_thefeud	configs/thefeud.npc	medium	feud models; ali family; multinpc alkharid
-npc	5960	ali_the_guard	quests/quest_thefeud	configs/thefeud.npc	medium	feud models; multinpc placed alkharid
-npc	6555	ali_the_guard_multinpc	quests/quest_thefeud	configs/thefeud.npc	medium	feud models; placed alkharid
-npc	5957	ali_the_smith	quests/quest_thefeud	configs/thefeud.npc	medium	feud models; ali family
-npc	5959	ali_the_tailor	quests/quest_thefeud	configs/thefeud.npc	medium	feud models; ali family
+npc	10895	akd_martin_holt_cutscene_size2	quests/quest_kingdomdivided	kingdomdivided.npc	high	stem akd quest cast
+npc	10981	akd_pandur_hosidius_cutscene	quests/quest_kingdomdivided	kingdomdivided.npc	high	stem akd quest cast
+npc	10980	akd_pandur_hosidius_vis	quests/quest_kingdomdivided	kingdomdivided.npc	high	stem akd quest cast
+npc	10991	akd_phileas_rimor_vis	quests/quest_kingdomdivided	kingdomdivided.npc	high	stem akd quest cast
+npc	10730	akd_protest_guard	quests/quest_kingdomdivided	kingdomdivided.npc	high	stem akd; family_home kingdomdivided
+npc	11114	akd_protest_guard_2	quests/quest_kingdomdivided	kingdomdivided.npc	high	stem akd; family_home kingdomdivided
+npc	11116	akd_protest_guard_4	quests/quest_kingdomdivided	kingdomdivided.npc	high	stem akd; family_home kingdomdivided
+npc	10910	akd_protest_guard_2_vis	quests/quest_kingdomdivided	kingdomdivided.npc	high	stem akd quest cast
+npc	10911	akd_protest_guard_3_vis	quests/quest_kingdomdivided	kingdomdivided.npc	high	stem akd quest cast
+npc	10912	akd_protest_guard_4_vis	quests/quest_kingdomdivided	kingdomdivided.npc	high	stem akd quest cast
+obj	2450	4dosepotionofzamorak	skill_herblore	herblore.obj	high	lostcity skill_herblore potions; brew product
+npc	10909	akd_protest_guard_vis	quests/quest_kingdomdivided	kingdomdivided.npc	high	stem akd quest cast
+npc	11025	akd_queen_ellamaria_cutscene	quests/quest_kingdomdivided	kingdomdivided.npc	high	stem akd quest cast
+npc	10992	akd_rachelle_cutscene	quests/quest_kingdomdivided	kingdomdivided.npc	high	stem akd quest cast
+npc	10974	akd_shauna_piscarilius_cutscene	quests/quest_kingdomdivided	kingdomdivided.npc	high	stem akd quest cast
+npc	10963	akd_shiro_shayzien_cutscene	quests/quest_kingdomdivided	kingdomdivided.npc	high	stem akd quest cast
+npc	10964	akd_shiro_shayzien_cutscene_size2	quests/quest_kingdomdivided	kingdomdivided.npc	high	stem akd quest cast
+npc	11021	akd_sir_tiffy_cashien_cutscene	quests/quest_kingdomdivided	kingdomdivided.npc	high	stem akd quest cast
+npc	10935	akd_sophia_hughes_cutscene	quests/quest_kingdomdivided	kingdomdivided.npc	high	stem akd quest cast
+npc	10928	akd_tomas_lawry_cutscene	quests/quest_kingdomdivided	kingdomdivided.npc	high	stem akd quest cast
+npc	10929	akd_tomas_lawry_cutscene_size2	quests/quest_kingdomdivided	kingdomdivided.npc	high	stem akd quest cast
+npc	10950	akd_veos_anon	quests/quest_kingdomdivided	kingdomdivided.npc	high	stem akd quest cast
+npc	10949	akd_veos_cutscene	quests/quest_kingdomdivided	kingdomdivided.npc	high	stem akd quest cast
+npc	10952	akd_xamphur_anon	quests/quest_kingdomdivided	kingdomdivided.npc	high	stem akd quest cast
+npc	11012	akd_zyanyi_arkan_cutscene	quests/quest_kingdomdivided	kingdomdivided.npc	high	stem akd quest cast
+npc	14029	aldarin_brewing_helper	areas/area_varlamore	varlamore.npc	medium	stem aldarin; placed varlamore
+npc	13910	aldarin_cabbage_farmer	areas/area_varlamore	varlamore.npc	medium	stem aldarin; varlamore town
+npc	13909	aldarin_not_hitman	areas/area_varlamore	varlamore.npc	medium	stem aldarin; varlamore town
+npc	13985	aldarin_to_sunset_coast_sailor	areas/area_varlamore	varlamore.npc	medium	stem aldarin; varlamore town
+npc	13904	aldarin_vine_worker_1	areas/area_varlamore	varlamore.npc	medium	stem aldarin; placed varlamore
+npc	13905	aldarin_vine_worker_2	areas/area_varlamore	varlamore.npc	medium	stem aldarin; placed varlamore
+npc	13906	aldarin_vine_worker_3	areas/area_varlamore	varlamore.npc	medium	stem aldarin; placed varlamore
+npc	13907	aldarin_vine_worker_4	areas/area_varlamore	varlamore.npc	medium	stem aldarin; placed varlamore
+loc	20782	sos_war_chainbottom	areas/area_stronghold	stronghold.loc	high	placed area_stronghold; maplink dbrows there
+npc	13908	aldarin_vineyard_foreman	areas/area_varlamore	varlamore.npc	medium	stem aldarin; placed varlamore
+npc	13916	aldarin_wine_store	areas/area_varlamore	varlamore.npc	medium	stem aldarin; placed varlamore
+npc	7950	alec_kincade	quests/quest_dragonslayer2	dragonslayer2.npc	high	scripts and dbrow quest_dragonslayer2
+npc	5958	ali_the_farmer	quests/quest_thefeud	thefeud.npc	medium	feud models; ali family; multinpc alkharid
+npc	5960	ali_the_guard	quests/quest_thefeud	thefeud.npc	medium	feud models; multinpc placed alkharid
+npc	6555	ali_the_guard_multinpc	quests/quest_thefeud	thefeud.npc	medium	feud models; placed alkharid
+npc	5957	ali_the_smith	quests/quest_thefeud	thefeud.npc	medium	feud models; ali family
+npc	5959	ali_the_tailor	quests/quest_thefeud	thefeud.npc	medium	feud models; ali family
 npc	16706	alliance_builder_1	stay	-	medium	alliance stem unknown; no placement
 npc	16707	alliance_builder_2	stay	-	medium	alliance stem unknown; no placement
 npc	16708	alliance_builder_3	stay	-	medium	alliance stem unknown; no placement
@@ -55,201 +55,201 @@ npc	16893	anl_bandit_cactus_cultivator	stay	-	medium	anl stem unknown; no placem
 npc	16888	anl_dishop_dennis	stay	-	medium	anl stem unknown; no placement
 npc	16890	anl_fermenter_of_chaos	stay	-	medium	anl stem unknown; no placement
 npc	16892	anl_gardener_of_armadyl	stay	-	medium	anl stem unknown; no placement
-loc	8630	sweetcorn_5_watered	skill_farming	configs/farming.loc	high	farming veg patch loc states
+loc	8630	sweetcorn_5_watered	skill_farming	farming.loc	high	farming veg patch loc states
 npc	16891	anl_goblin_meat_tenderiser	stay	-	medium	anl stem unknown; no placement
 npc	16889	anl_sir_loin	stay	-	medium	anl stem unknown; no placement
-npc	4407	anma_assistant	quests/quest_animalmagnetism	configs/anma.npc	high	stem anma; script animalmagnetism
-npc	4412	anma_ghost_farmer_amulet	quests/quest_animalmagnetism	configs/anma.npc	high	stem anma; quest cast
-npc	4413	anma_ghost_farmer_amulet_cutscene	quests/quest_animalmagnetism	configs/anma.npc	high	stem anma; quest cast
+npc	4407	anma_assistant	quests/quest_animalmagnetism	anma.npc	high	stem anma; script animalmagnetism
+npc	4412	anma_ghost_farmer_amulet	quests/quest_animalmagnetism	anma.npc	high	stem anma; quest cast
+npc	4413	anma_ghost_farmer_amulet_cutscene	quests/quest_animalmagnetism	anma.npc	high	stem anma; quest cast
 npc	9244	ap_guide_active	stay	-	medium	adventure paths guide; no home
 npc	293	ap_guide_opt_out	stay	-	medium	adventure paths guide; no home
-npc	13677	araxxor_sister_weave	bosses/boss_araxxor	configs/araxxor.npc	high	stem araxxor boss folder
-npc	3304	ardounge_barman	areas/area_ardougne_east	configs/ardougne_east.npc	medium	lostcity ardougne_east.npc
-npc	1603	arenamage1	areas/area_mage_arena	configs/mage_arena.npc	high	placed mage arena; scripts; lostcity
-npc	8404	askeladden_child	quests/quest_viking	configs/quest_viking.npc	high	lostcity quest_viking; viking askelapen
-npc	8405	askeladden_child_rockop	quests/quest_viking	configs/quest_viking.npc	high	lostcity quest_viking; viking askelapen
-npc	14656	auburn_general_store	areas/area_varlamore	configs/varlamore.npc	medium	stem auburn; placed varlamore
-npc	14688	auburn_grave_watcher	areas/area_varlamore	configs/varlamore.npc	medium	stem auburn; varlamore town
-npc	14659	auburn_sawmill_operator	areas/area_varlamore	configs/varlamore.npc	medium	stem auburn; varlamore town
-npc	14662	auburn_tanner	areas/area_varlamore	configs/varlamore.npc	medium	stem auburn; placed varlamore
-npc	14676	auburn_teoki_ralos	areas/area_varlamore	configs/varlamore.npc	medium	stem auburn; placed varlamore
-npc	14675	auburn_teoki_ranul	areas/area_varlamore	configs/varlamore.npc	medium	stem auburn; placed varlamore
-npc	14672	auburnvale_banker_east_1	areas/area_varlamore	configs/varlamore.npc	medium	stem auburnvale; varlamore town
-npc	14674	auburnvale_banker_north_1	areas/area_varlamore	configs/varlamore.npc	medium	stem auburnvale; varlamore town
-npc	14673	auburnvale_banker_south_1	areas/area_varlamore	configs/varlamore.npc	medium	stem auburnvale; varlamore town
-npc	14671	auburnvale_banker_west_1	areas/area_varlamore	configs/varlamore.npc	medium	stem auburnvale; varlamore town
-loc	89	ikov_mendedleverdoorl	quests/quest_ikov	configs/quest_ikov.loc	high	script and lostcity quest_ikov
-npc	386	avan_fitzharmon_avan_1op	quests/quest_crest	configs/quest_crest.npc	high	avan fitzharmon; lostcity crest man
-npc	387	avan_fitzharmon_avan_2ops	quests/quest_crest	configs/quest_crest.npc	high	avan fitzharmon; family crest
-npc	385	avan_fitzharmon_man	quests/quest_crest	configs/quest_crest.npc	high	lostcity quest_crest; avan family
-npc	13148	avium_savannah_bard_conch	areas/area_varlamore	configs/varlamore.npc	medium	stem avium_savannah; varlamore region
-npc	13146	avium_savannah_bard_singer	areas/area_varlamore	configs/varlamore.npc	medium	stem avium_savannah; varlamore region
-npc	13147	avium_savannah_bard_trumpet	areas/area_varlamore	configs/varlamore.npc	medium	stem avium_savannah; varlamore region
-npc	13149	avium_savannah_worker_m_1	areas/area_varlamore	configs/varlamore.npc	medium	stem avium_savannah; varlamore region
-npc	13150	avium_savannah_worker_m_2	areas/area_varlamore	configs/varlamore.npc	medium	stem avium_savannah; varlamore region
-npc	13151	avium_savannah_worker_m_3	areas/area_varlamore	configs/varlamore.npc	medium	stem avium_savannah; varlamore region
-npc	13152	avium_savannah_worker_m_4	areas/area_varlamore	configs/varlamore.npc	medium	stem avium_savannah; varlamore region
-npc	13153	avium_savannah_worker_f_1	areas/area_varlamore	configs/varlamore.npc	medium	stem avium_savannah; varlamore region
-npc	13154	avium_savannah_worker_f_2	areas/area_varlamore	configs/varlamore.npc	medium	stem avium_savannah; varlamore region
-npc	13155	avium_savannah_worker_f_3	areas/area_varlamore	configs/varlamore.npc	medium	stem avium_savannah; placed varlamore
-npc	13156	avium_savannah_worker_f_4	areas/area_varlamore	configs/varlamore.npc	medium	stem avium_savannah; varlamore region
-npc	12603	barbarian_bartender_transmog	minigames/minigame_barbarianassault	configs/barbarianassault.npc	medium	barbassault models
-npc	1658	barbassault_barbarian_army_02	minigames/minigame_barbarianassault	configs/barbarianassault.npc	high	stem barbassault; lobby squares
-npc	1659	barbassault_barbarian_army_03	minigames/minigame_barbarianassault	configs/barbarianassault.npc	high	stem barbassault; placed outpost
-npc	1660	barbassault_barbarian_army_04	minigames/minigame_barbarianassault	configs/barbarianassault.npc	high	stem barbassault; placed outpost
-npc	1661	barbassault_barbarian_army_05	minigames/minigame_barbarianassault	configs/barbarianassault.npc	high	stem barbassault; placed outpost
-npc	1666	barbassault_barbarian_quickstart	minigames/minigame_barbarianassault	configs/barbarianassault.npc	high	stem barbassault; lobby square
-npc	14825	barracuda_belle	sailing	configs/sailing.npc	medium	barracuda trials sailing cast
-npc	14826	barracuda_ide	sailing	configs/sailing.npc	medium	barracuda trials sailing cast
-npc	514	witch1	areas/draynor	configs/witch.npc	high	family witch in areas/draynor; script
-npc	14823	barracuda_ling	sailing	configs/sailing.npc	medium	barracuda trials sailing cast
-npc	14816	barracuda_mako	sailing	configs/sailing.npc	medium	barracuda trials sailing cast
-npc	14817	barracuda_mora	sailing	configs/sailing.npc	medium	barracuda trials sailing cast
-npc	14819	barracuda_percy	sailing	configs/sailing.npc	medium	barracuda trials sailing cast
-npc	14942	bas_rebecca	areas/area_karamja	configs/karamja.npc	medium	placed karamja 45_49
-npc	3217	baw_bea	quests/quest_birdsandthewasps	configs/birdsandthewasps.npc	high	stem baw; dbrow quest_birdsandthewasps
-npc	3218	baw_bea_3ops	quests/quest_birdsandthewasps	configs/birdsandthewasps.npc	high	stem baw; dbrow quest_birdsandthewasps
-npc	3221	baw_bea_cutscene	quests/quest_birdsandthewasps	configs/birdsandthewasps.npc	high	stem baw; dbrow quest_birdsandthewasps
-npc	3216	baw_bea_multi	quests/quest_birdsandthewasps	configs/birdsandthewasps.npc	high	stem baw; dbrow quest_birdsandthewasps
-npc	3220	baw_bee_dealer	quests/quest_birdsandthewasps	configs/birdsandthewasps.npc	high	stem baw; dbrow quest_birdsandthewasps
-npc	16881	baw_black_honey_buzzard	quests/quest_birdsandthewasps	configs/birdsandthewasps.npc	high	stem baw; dbrow quest_birdsandthewasps
-npc	3225	baw_black_honey_buzzard_cutscene	quests/quest_birdsandthewasps	configs/birdsandthewasps.npc	high	stem baw; dbrow quest_birdsandthewasps
-npc	16879	baw_honey_buzzard	quests/quest_birdsandthewasps	configs/birdsandthewasps.npc	high	stem baw; dbrow quest_birdsandthewasps
-npc	3224	baw_honey_buzzard_cutscene	quests/quest_birdsandthewasps	configs/birdsandthewasps.npc	high	stem baw; dbrow quest_birdsandthewasps
-npc	5523	baw_killer_wasp_swarm	quests/quest_birdsandthewasps	configs/birdsandthewasps.npc	high	stem baw; dbrow quest_birdsandthewasps
-npc	3223	baw_killer_wasp_swarm_cutscene	quests/quest_birdsandthewasps	configs/birdsandthewasps.npc	high	stem baw; dbrow quest_birdsandthewasps
-npc	8665	baw_killer_wasp_swarm_furious	quests/quest_birdsandthewasps	configs/birdsandthewasps.npc	high	stem baw; dbrow quest_birdsandthewasps
-npc	3226	baw_wasp_swarm	quests/quest_birdsandthewasps	configs/birdsandthewasps.npc	high	stem baw; dbrow quest_birdsandthewasps
-npc	3222	baw_wasp_swarm_cutscene	quests/quest_birdsandthewasps	configs/birdsandthewasps.npc	high	stem baw; dbrow quest_birdsandthewasps
-npc	3227	baw_wasp_swarm_furious	quests/quest_birdsandthewasps	configs/birdsandthewasps.npc	high	stem baw; dbrow quest_birdsandthewasps
-npc	11499	bcs_coenus_cutscene	quests/quest_beneathcursedsands	configs/beneathcursedsands.npc	high	stem bcs; quest folder
-npc	11500	bcs_jabari_cutscene	quests/quest_beneathcursedsands	configs/beneathcursedsands.npc	high	stem bcs; quest folder
-npc	11501	bcs_kemesis_cutscene	quests/quest_beneathcursedsands	configs/beneathcursedsands.npc	high	stem bcs; quest folder
-npc	11475	bcs_maisa_cutscene	quests/quest_beneathcursedsands	configs/beneathcursedsands.npc	high	stem bcs; quest folder
-npc	11476	bcs_maisa_cutscene_armed	quests/quest_beneathcursedsands	configs/beneathcursedsands.npc	high	stem bcs; quest folder
-npc	11495	bcs_menaphite_akh_1	quests/quest_beneathcursedsands	configs/beneathcursedsands.npc	high	stem bcs; quest folder
-npc	11496	bcs_menaphite_akh_2	quests/quest_beneathcursedsands	configs/beneathcursedsands.npc	high	stem bcs; quest folder
-npc	11497	bcs_menaphite_akh_3	quests/quest_beneathcursedsands	configs/beneathcursedsands.npc	high	stem bcs; quest folder
-npc	11498	bcs_menaphite_akh_4	quests/quest_beneathcursedsands	configs/beneathcursedsands.npc	high	stem bcs; quest folder
-npc	11490	bcs_menaphite_akh_cutscene	quests/quest_beneathcursedsands	configs/beneathcursedsands.npc	high	stem bcs; quest folder
-npc	11491	bcs_menaphite_akh_cutscene_spawning	quests/quest_beneathcursedsands	configs/beneathcursedsands.npc	high	stem bcs; quest folder
-npc	11504	bcs_menaphos_guard_cutscene_1	quests/quest_beneathcursedsands	configs/beneathcursedsands.npc	high	stem bcs; quest folder
-npc	11505	bcs_menaphos_guard_cutscene_2	quests/quest_beneathcursedsands	configs/beneathcursedsands.npc	high	stem bcs; quest folder
-npc	11506	bcs_menaphos_guard_cutscene_3	quests/quest_beneathcursedsands	configs/beneathcursedsands.npc	high	stem bcs; quest folder
-npc	11507	bcs_menaphos_guard_cutscene_4	quests/quest_beneathcursedsands	configs/beneathcursedsands.npc	high	stem bcs; quest folder
-npc	11533	bcs_necropolis_citizen_1	quests/quest_beneathcursedsands	configs/beneathcursedsands.npc	high	stem bcs; quest folder
-npc	11535	bcs_necropolis_citizen_3	quests/quest_beneathcursedsands	configs/beneathcursedsands.npc	high	stem bcs; quest folder
-npc	11538	bcs_necropolis_citizen_6	quests/quest_beneathcursedsands	configs/beneathcursedsands.npc	high	stem bcs; quest folder
-npc	11539	bcs_necropolis_citizen_7	quests/quest_beneathcursedsands	configs/beneathcursedsands.npc	high	stem bcs; quest folder
-npc	11540	bcs_necropolis_citizen_8	quests/quest_beneathcursedsands	configs/beneathcursedsands.npc	high	stem bcs; quest folder
-npc	11549	bcs_necropolis_citizen_1_cutscene	quests/quest_beneathcursedsands	configs/beneathcursedsands.npc	high	stem bcs; quest folder
-npc	11541	bcs_necropolis_citizen_1_noop	quests/quest_beneathcursedsands	configs/beneathcursedsands.npc	high	stem bcs; quest folder
-npc	11550	bcs_necropolis_citizen_2_cutscene	quests/quest_beneathcursedsands	configs/beneathcursedsands.npc	high	stem bcs; quest folder
-npc	11542	bcs_necropolis_citizen_2_noop	quests/quest_beneathcursedsands	configs/beneathcursedsands.npc	high	stem bcs; quest folder
-npc	11551	bcs_necropolis_citizen_3_cutscene	quests/quest_beneathcursedsands	configs/beneathcursedsands.npc	high	stem bcs; quest folder
-npc	11543	bcs_necropolis_citizen_3_noop	quests/quest_beneathcursedsands	configs/beneathcursedsands.npc	high	stem bcs; quest folder
-npc	11552	bcs_necropolis_citizen_4_cutscene	quests/quest_beneathcursedsands	configs/beneathcursedsands.npc	high	stem bcs; quest folder
-npc	11544	bcs_necropolis_citizen_4_noop	quests/quest_beneathcursedsands	configs/beneathcursedsands.npc	high	stem bcs; quest folder
-npc	11553	bcs_necropolis_citizen_5_cutscene	quests/quest_beneathcursedsands	configs/beneathcursedsands.npc	high	stem bcs; quest folder
-npc	11545	bcs_necropolis_citizen_5_noop	quests/quest_beneathcursedsands	configs/beneathcursedsands.npc	high	stem bcs; quest folder
-npc	11554	bcs_necropolis_citizen_6_cutscene	quests/quest_beneathcursedsands	configs/beneathcursedsands.npc	high	stem bcs; quest folder
-npc	11546	bcs_necropolis_citizen_6_noop	quests/quest_beneathcursedsands	configs/beneathcursedsands.npc	high	stem bcs; quest folder
-npc	11555	bcs_necropolis_citizen_7_cutscene	quests/quest_beneathcursedsands	configs/beneathcursedsands.npc	high	stem bcs; quest folder
-npc	11547	bcs_necropolis_citizen_7_noop	quests/quest_beneathcursedsands	configs/beneathcursedsands.npc	high	stem bcs; quest folder
-npc	11556	bcs_necropolis_citizen_8_cutscene	quests/quest_beneathcursedsands	configs/beneathcursedsands.npc	high	stem bcs; quest folder
-npc	11548	bcs_necropolis_citizen_8_noop	quests/quest_beneathcursedsands	configs/beneathcursedsands.npc	high	stem bcs; quest folder
-npc	11519	bcs_necropolis_guard_1_noop	quests/quest_beneathcursedsands	configs/beneathcursedsands.npc	high	stem bcs; quest folder
-npc	11520	bcs_necropolis_guard_2_noop	quests/quest_beneathcursedsands	configs/beneathcursedsands.npc	high	stem bcs; quest folder
-npc	11521	bcs_necropolis_guard_3_noop	quests/quest_beneathcursedsands	configs/beneathcursedsands.npc	high	stem bcs; quest folder
-npc	11517	bcs_necropolis_guard_3_vis	quests/quest_beneathcursedsands	configs/beneathcursedsands.npc	high	stem bcs; quest folder
-npc	11522	bcs_necropolis_guard_4_noop	quests/quest_beneathcursedsands	configs/beneathcursedsands.npc	high	stem bcs; quest folder
-npc	11528	bcs_necropolis_headguard_cutscene	quests/quest_beneathcursedsands	configs/beneathcursedsands.npc	high	stem bcs; quest folder
-npc	11530	bcs_necropolis_headguard_dying	quests/quest_beneathcursedsands	configs/beneathcursedsands.npc	high	stem bcs; quest folder
-npc	11532	bcs_necropolis_headguard_injured	quests/quest_beneathcursedsands	configs/beneathcursedsands.npc	high	stem bcs; quest folder
-npc	11531	bcs_necropolis_headguard_unconscious	quests/quest_beneathcursedsands	configs/beneathcursedsands.npc	high	stem bcs; quest folder
-npc	11557	bcs_necropolis_postquest_citizen_1_vis	quests/quest_beneathcursedsands	configs/beneathcursedsands.npc	high	stem bcs; quest folder
-npc	11558	bcs_necropolis_postquest_citizen_2_vis	quests/quest_beneathcursedsands	configs/beneathcursedsands.npc	high	stem bcs; quest folder
-npc	11481	bcs_scabaras_high_priest_cutscene	quests/quest_beneathcursedsands	configs/beneathcursedsands.npc	high	stem bcs; quest folder
-npc	11489	bcs_selim_vis	quests/quest_beneathcursedsands	configs/beneathcursedsands.npc	high	stem bcs; quest folder
-npc	1389	bernald	quests/quest_gardenoftranquility	configs/gardenoftranquility.npc	medium	script gardenoftranquility; placed burthorpe
-npc	12113	bh_emblem_trader	minigames/game_bountyhunter	configs/bountyhunter.npc	high	stem bh; bounty hunter folder
-npc	12114	bh_guard_1	minigames/game_bountyhunter	configs/bountyhunter.npc	high	stem bh; bounty hunter folder
-npc	12115	bh_guard_2	minigames/game_bountyhunter	configs/bountyhunter.npc	high	stem bh; bounty hunter folder
-npc	12118	bh_guard_outside	minigames/game_bountyhunter	configs/bountyhunter.npc	high	stem bh; bounty hunter folder
+npc	13677	araxxor_sister_weave	bosses/boss_araxxor	araxxor.npc	high	stem araxxor boss folder
+npc	3304	ardounge_barman	areas/area_ardougne_east	ardougne_east.npc	medium	lostcity ardougne_east.npc
+npc	1603	arenamage1	areas/area_mage_arena	mage_arena.npc	high	placed mage arena; scripts; lostcity
+npc	8404	askeladden_child	quests/quest_viking	quest_viking.npc	high	lostcity quest_viking; viking askelapen
+npc	8405	askeladden_child_rockop	quests/quest_viking	quest_viking.npc	high	lostcity quest_viking; viking askelapen
+npc	14656	auburn_general_store	areas/area_varlamore	varlamore.npc	medium	stem auburn; placed varlamore
+npc	14688	auburn_grave_watcher	areas/area_varlamore	varlamore.npc	medium	stem auburn; varlamore town
+npc	14659	auburn_sawmill_operator	areas/area_varlamore	varlamore.npc	medium	stem auburn; varlamore town
+npc	14662	auburn_tanner	areas/area_varlamore	varlamore.npc	medium	stem auburn; placed varlamore
+npc	14676	auburn_teoki_ralos	areas/area_varlamore	varlamore.npc	medium	stem auburn; placed varlamore
+npc	14675	auburn_teoki_ranul	areas/area_varlamore	varlamore.npc	medium	stem auburn; placed varlamore
+npc	14672	auburnvale_banker_east_1	areas/area_varlamore	varlamore.npc	medium	stem auburnvale; varlamore town
+npc	14674	auburnvale_banker_north_1	areas/area_varlamore	varlamore.npc	medium	stem auburnvale; varlamore town
+npc	14673	auburnvale_banker_south_1	areas/area_varlamore	varlamore.npc	medium	stem auburnvale; varlamore town
+npc	14671	auburnvale_banker_west_1	areas/area_varlamore	varlamore.npc	medium	stem auburnvale; varlamore town
+loc	89	ikov_mendedleverdoorl	quests/quest_ikov	quest_ikov.loc	high	script and lostcity quest_ikov
+npc	386	avan_fitzharmon_avan_1op	quests/quest_crest	quest_crest.npc	high	avan fitzharmon; lostcity crest man
+npc	387	avan_fitzharmon_avan_2ops	quests/quest_crest	quest_crest.npc	high	avan fitzharmon; family crest
+npc	385	avan_fitzharmon_man	quests/quest_crest	quest_crest.npc	high	lostcity quest_crest; avan family
+npc	13148	avium_savannah_bard_conch	areas/area_varlamore	varlamore.npc	medium	stem avium_savannah; varlamore region
+npc	13146	avium_savannah_bard_singer	areas/area_varlamore	varlamore.npc	medium	stem avium_savannah; varlamore region
+npc	13147	avium_savannah_bard_trumpet	areas/area_varlamore	varlamore.npc	medium	stem avium_savannah; varlamore region
+npc	13149	avium_savannah_worker_m_1	areas/area_varlamore	varlamore.npc	medium	stem avium_savannah; varlamore region
+npc	13150	avium_savannah_worker_m_2	areas/area_varlamore	varlamore.npc	medium	stem avium_savannah; varlamore region
+npc	13151	avium_savannah_worker_m_3	areas/area_varlamore	varlamore.npc	medium	stem avium_savannah; varlamore region
+npc	13152	avium_savannah_worker_m_4	areas/area_varlamore	varlamore.npc	medium	stem avium_savannah; varlamore region
+npc	13153	avium_savannah_worker_f_1	areas/area_varlamore	varlamore.npc	medium	stem avium_savannah; varlamore region
+npc	13154	avium_savannah_worker_f_2	areas/area_varlamore	varlamore.npc	medium	stem avium_savannah; varlamore region
+npc	13155	avium_savannah_worker_f_3	areas/area_varlamore	varlamore.npc	medium	stem avium_savannah; placed varlamore
+npc	13156	avium_savannah_worker_f_4	areas/area_varlamore	varlamore.npc	medium	stem avium_savannah; varlamore region
+npc	12603	barbarian_bartender_transmog	minigames/minigame_barbarianassault	barbarianassault.npc	medium	barbassault models
+npc	1658	barbassault_barbarian_army_02	minigames/minigame_barbarianassault	barbarianassault.npc	high	stem barbassault; lobby squares
+npc	1659	barbassault_barbarian_army_03	minigames/minigame_barbarianassault	barbarianassault.npc	high	stem barbassault; placed outpost
+npc	1660	barbassault_barbarian_army_04	minigames/minigame_barbarianassault	barbarianassault.npc	high	stem barbassault; placed outpost
+npc	1661	barbassault_barbarian_army_05	minigames/minigame_barbarianassault	barbarianassault.npc	high	stem barbassault; placed outpost
+npc	1666	barbassault_barbarian_quickstart	minigames/minigame_barbarianassault	barbarianassault.npc	high	stem barbassault; lobby square
+npc	14825	barracuda_belle	sailing	sailing.npc	medium	barracuda trials sailing cast
+npc	14826	barracuda_ide	sailing	sailing.npc	medium	barracuda trials sailing cast
+npc	514	witch1	areas/draynor	witch.npc	high	family witch in areas/draynor; script
+npc	14823	barracuda_ling	sailing	sailing.npc	medium	barracuda trials sailing cast
+npc	14816	barracuda_mako	sailing	sailing.npc	medium	barracuda trials sailing cast
+npc	14817	barracuda_mora	sailing	sailing.npc	medium	barracuda trials sailing cast
+npc	14819	barracuda_percy	sailing	sailing.npc	medium	barracuda trials sailing cast
+npc	14942	bas_rebecca	areas/area_karamja	karamja.npc	medium	placed karamja 45_49
+npc	3217	baw_bea	quests/quest_birdsandthewasps	birdsandthewasps.npc	high	stem baw; dbrow quest_birdsandthewasps
+npc	3218	baw_bea_3ops	quests/quest_birdsandthewasps	birdsandthewasps.npc	high	stem baw; dbrow quest_birdsandthewasps
+npc	3221	baw_bea_cutscene	quests/quest_birdsandthewasps	birdsandthewasps.npc	high	stem baw; dbrow quest_birdsandthewasps
+npc	3216	baw_bea_multi	quests/quest_birdsandthewasps	birdsandthewasps.npc	high	stem baw; dbrow quest_birdsandthewasps
+npc	3220	baw_bee_dealer	quests/quest_birdsandthewasps	birdsandthewasps.npc	high	stem baw; dbrow quest_birdsandthewasps
+npc	16881	baw_black_honey_buzzard	quests/quest_birdsandthewasps	birdsandthewasps.npc	high	stem baw; dbrow quest_birdsandthewasps
+npc	3225	baw_black_honey_buzzard_cutscene	quests/quest_birdsandthewasps	birdsandthewasps.npc	high	stem baw; dbrow quest_birdsandthewasps
+npc	16879	baw_honey_buzzard	quests/quest_birdsandthewasps	birdsandthewasps.npc	high	stem baw; dbrow quest_birdsandthewasps
+npc	3224	baw_honey_buzzard_cutscene	quests/quest_birdsandthewasps	birdsandthewasps.npc	high	stem baw; dbrow quest_birdsandthewasps
+npc	5523	baw_killer_wasp_swarm	quests/quest_birdsandthewasps	birdsandthewasps.npc	high	stem baw; dbrow quest_birdsandthewasps
+npc	3223	baw_killer_wasp_swarm_cutscene	quests/quest_birdsandthewasps	birdsandthewasps.npc	high	stem baw; dbrow quest_birdsandthewasps
+npc	8665	baw_killer_wasp_swarm_furious	quests/quest_birdsandthewasps	birdsandthewasps.npc	high	stem baw; dbrow quest_birdsandthewasps
+npc	3226	baw_wasp_swarm	quests/quest_birdsandthewasps	birdsandthewasps.npc	high	stem baw; dbrow quest_birdsandthewasps
+npc	3222	baw_wasp_swarm_cutscene	quests/quest_birdsandthewasps	birdsandthewasps.npc	high	stem baw; dbrow quest_birdsandthewasps
+npc	3227	baw_wasp_swarm_furious	quests/quest_birdsandthewasps	birdsandthewasps.npc	high	stem baw; dbrow quest_birdsandthewasps
+npc	11499	bcs_coenus_cutscene	quests/quest_beneathcursedsands	beneathcursedsands.npc	high	stem bcs; quest folder
+npc	11500	bcs_jabari_cutscene	quests/quest_beneathcursedsands	beneathcursedsands.npc	high	stem bcs; quest folder
+npc	11501	bcs_kemesis_cutscene	quests/quest_beneathcursedsands	beneathcursedsands.npc	high	stem bcs; quest folder
+npc	11475	bcs_maisa_cutscene	quests/quest_beneathcursedsands	beneathcursedsands.npc	high	stem bcs; quest folder
+npc	11476	bcs_maisa_cutscene_armed	quests/quest_beneathcursedsands	beneathcursedsands.npc	high	stem bcs; quest folder
+npc	11495	bcs_menaphite_akh_1	quests/quest_beneathcursedsands	beneathcursedsands.npc	high	stem bcs; quest folder
+npc	11496	bcs_menaphite_akh_2	quests/quest_beneathcursedsands	beneathcursedsands.npc	high	stem bcs; quest folder
+npc	11497	bcs_menaphite_akh_3	quests/quest_beneathcursedsands	beneathcursedsands.npc	high	stem bcs; quest folder
+npc	11498	bcs_menaphite_akh_4	quests/quest_beneathcursedsands	beneathcursedsands.npc	high	stem bcs; quest folder
+npc	11490	bcs_menaphite_akh_cutscene	quests/quest_beneathcursedsands	beneathcursedsands.npc	high	stem bcs; quest folder
+npc	11491	bcs_menaphite_akh_cutscene_spawning	quests/quest_beneathcursedsands	beneathcursedsands.npc	high	stem bcs; quest folder
+npc	11504	bcs_menaphos_guard_cutscene_1	quests/quest_beneathcursedsands	beneathcursedsands.npc	high	stem bcs; quest folder
+npc	11505	bcs_menaphos_guard_cutscene_2	quests/quest_beneathcursedsands	beneathcursedsands.npc	high	stem bcs; quest folder
+npc	11506	bcs_menaphos_guard_cutscene_3	quests/quest_beneathcursedsands	beneathcursedsands.npc	high	stem bcs; quest folder
+npc	11507	bcs_menaphos_guard_cutscene_4	quests/quest_beneathcursedsands	beneathcursedsands.npc	high	stem bcs; quest folder
+npc	11533	bcs_necropolis_citizen_1	quests/quest_beneathcursedsands	beneathcursedsands.npc	high	stem bcs; quest folder
+npc	11535	bcs_necropolis_citizen_3	quests/quest_beneathcursedsands	beneathcursedsands.npc	high	stem bcs; quest folder
+npc	11538	bcs_necropolis_citizen_6	quests/quest_beneathcursedsands	beneathcursedsands.npc	high	stem bcs; quest folder
+npc	11539	bcs_necropolis_citizen_7	quests/quest_beneathcursedsands	beneathcursedsands.npc	high	stem bcs; quest folder
+npc	11540	bcs_necropolis_citizen_8	quests/quest_beneathcursedsands	beneathcursedsands.npc	high	stem bcs; quest folder
+npc	11549	bcs_necropolis_citizen_1_cutscene	quests/quest_beneathcursedsands	beneathcursedsands.npc	high	stem bcs; quest folder
+npc	11541	bcs_necropolis_citizen_1_noop	quests/quest_beneathcursedsands	beneathcursedsands.npc	high	stem bcs; quest folder
+npc	11550	bcs_necropolis_citizen_2_cutscene	quests/quest_beneathcursedsands	beneathcursedsands.npc	high	stem bcs; quest folder
+npc	11542	bcs_necropolis_citizen_2_noop	quests/quest_beneathcursedsands	beneathcursedsands.npc	high	stem bcs; quest folder
+npc	11551	bcs_necropolis_citizen_3_cutscene	quests/quest_beneathcursedsands	beneathcursedsands.npc	high	stem bcs; quest folder
+npc	11543	bcs_necropolis_citizen_3_noop	quests/quest_beneathcursedsands	beneathcursedsands.npc	high	stem bcs; quest folder
+npc	11552	bcs_necropolis_citizen_4_cutscene	quests/quest_beneathcursedsands	beneathcursedsands.npc	high	stem bcs; quest folder
+npc	11544	bcs_necropolis_citizen_4_noop	quests/quest_beneathcursedsands	beneathcursedsands.npc	high	stem bcs; quest folder
+npc	11553	bcs_necropolis_citizen_5_cutscene	quests/quest_beneathcursedsands	beneathcursedsands.npc	high	stem bcs; quest folder
+npc	11545	bcs_necropolis_citizen_5_noop	quests/quest_beneathcursedsands	beneathcursedsands.npc	high	stem bcs; quest folder
+npc	11554	bcs_necropolis_citizen_6_cutscene	quests/quest_beneathcursedsands	beneathcursedsands.npc	high	stem bcs; quest folder
+npc	11546	bcs_necropolis_citizen_6_noop	quests/quest_beneathcursedsands	beneathcursedsands.npc	high	stem bcs; quest folder
+npc	11555	bcs_necropolis_citizen_7_cutscene	quests/quest_beneathcursedsands	beneathcursedsands.npc	high	stem bcs; quest folder
+npc	11547	bcs_necropolis_citizen_7_noop	quests/quest_beneathcursedsands	beneathcursedsands.npc	high	stem bcs; quest folder
+npc	11556	bcs_necropolis_citizen_8_cutscene	quests/quest_beneathcursedsands	beneathcursedsands.npc	high	stem bcs; quest folder
+npc	11548	bcs_necropolis_citizen_8_noop	quests/quest_beneathcursedsands	beneathcursedsands.npc	high	stem bcs; quest folder
+npc	11519	bcs_necropolis_guard_1_noop	quests/quest_beneathcursedsands	beneathcursedsands.npc	high	stem bcs; quest folder
+npc	11520	bcs_necropolis_guard_2_noop	quests/quest_beneathcursedsands	beneathcursedsands.npc	high	stem bcs; quest folder
+npc	11521	bcs_necropolis_guard_3_noop	quests/quest_beneathcursedsands	beneathcursedsands.npc	high	stem bcs; quest folder
+npc	11517	bcs_necropolis_guard_3_vis	quests/quest_beneathcursedsands	beneathcursedsands.npc	high	stem bcs; quest folder
+npc	11522	bcs_necropolis_guard_4_noop	quests/quest_beneathcursedsands	beneathcursedsands.npc	high	stem bcs; quest folder
+npc	11528	bcs_necropolis_headguard_cutscene	quests/quest_beneathcursedsands	beneathcursedsands.npc	high	stem bcs; quest folder
+npc	11530	bcs_necropolis_headguard_dying	quests/quest_beneathcursedsands	beneathcursedsands.npc	high	stem bcs; quest folder
+npc	11532	bcs_necropolis_headguard_injured	quests/quest_beneathcursedsands	beneathcursedsands.npc	high	stem bcs; quest folder
+npc	11531	bcs_necropolis_headguard_unconscious	quests/quest_beneathcursedsands	beneathcursedsands.npc	high	stem bcs; quest folder
+npc	11557	bcs_necropolis_postquest_citizen_1_vis	quests/quest_beneathcursedsands	beneathcursedsands.npc	high	stem bcs; quest folder
+npc	11558	bcs_necropolis_postquest_citizen_2_vis	quests/quest_beneathcursedsands	beneathcursedsands.npc	high	stem bcs; quest folder
+npc	11481	bcs_scabaras_high_priest_cutscene	quests/quest_beneathcursedsands	beneathcursedsands.npc	high	stem bcs; quest folder
+npc	11489	bcs_selim_vis	quests/quest_beneathcursedsands	beneathcursedsands.npc	high	stem bcs; quest folder
+npc	1389	bernald	quests/quest_gardenoftranquility	gardenoftranquility.npc	medium	script gardenoftranquility; placed burthorpe
+npc	12113	bh_emblem_trader	minigames/game_bountyhunter	bountyhunter.npc	high	stem bh; bounty hunter folder
+npc	12114	bh_guard_1	minigames/game_bountyhunter	bountyhunter.npc	high	stem bh; bounty hunter folder
+npc	12115	bh_guard_2	minigames/game_bountyhunter	bountyhunter.npc	high	stem bh; bounty hunter folder
+npc	12118	bh_guard_outside	minigames/game_bountyhunter	bountyhunter.npc	high	stem bh; bounty hunter folder
 npc	15393	biles	stay	-	medium	single unexplained npc; one square
 npc	5583	blank_space	stay	-	high	placeholder using macro_maze_data model
-npc	5454	blast_furnace_automaton_cog_repairer	minigames/minigame_blastfurnace	configs/blastfurnace.npc	high	stem blast_furnace; minigame folder
-npc	7384	blast_furnace_automaton_pedaller	minigames/minigame_blastfurnace	configs/blastfurnace.npc	high	stem blast_furnace; minigame folder
-npc	6602	blast_furnace_automaton_pipe_repairer	minigames/minigame_blastfurnace	configs/blastfurnace.npc	high	stem blast_furnace; minigame folder
-npc	7385	blast_furnace_automaton_pumper	minigames/minigame_blastfurnace	configs/blastfurnace.npc	high	stem blast_furnace; minigame folder
-npc	7386	blast_furnace_automaton_stoker_empty	minigames/minigame_blastfurnace	configs/blastfurnace.npc	high	stem blast_furnace; minigame folder
-npc	7387	blast_furnace_automaton_stoker_coke	minigames/minigame_blastfurnace	configs/blastfurnace.npc	high	stem blast_furnace; minigame folder
-npc	14917	blast_furnace_lead_ore	minigames/minigame_blastfurnace	configs/blastfurnace.npc	high	stem blast_furnace; minigame folder
-npc	14918	blast_furnace_nickel_ore	minigames/minigame_blastfurnace	configs/blastfurnace.npc	high	stem blast_furnace; minigame folder
-npc	2933	blast_furnace_perfect_gold_ore	minigames/minigame_blastfurnace	configs/blastfurnace.npc	high	stem blast_furnace; minigame folder
-npc	11466	blast_furnace_smithing_catalyst	minigames/minigame_blastfurnace	configs/blastfurnace.npc	high	stem blast_furnace; minigame folder
-npc	5885	bond_james_bond	areas/varrock	configs/varrock.npc	medium	placed varrock 49_54
-npc	8193	bond_james_visible	areas/varrock	configs/varrock.npc	medium	vis of bond_james_bond in varrock
+npc	5454	blast_furnace_automaton_cog_repairer	minigames/minigame_blastfurnace	blastfurnace.npc	high	stem blast_furnace; minigame folder
+npc	7384	blast_furnace_automaton_pedaller	minigames/minigame_blastfurnace	blastfurnace.npc	high	stem blast_furnace; minigame folder
+npc	6602	blast_furnace_automaton_pipe_repairer	minigames/minigame_blastfurnace	blastfurnace.npc	high	stem blast_furnace; minigame folder
+npc	7385	blast_furnace_automaton_pumper	minigames/minigame_blastfurnace	blastfurnace.npc	high	stem blast_furnace; minigame folder
+npc	7386	blast_furnace_automaton_stoker_empty	minigames/minigame_blastfurnace	blastfurnace.npc	high	stem blast_furnace; minigame folder
+npc	7387	blast_furnace_automaton_stoker_coke	minigames/minigame_blastfurnace	blastfurnace.npc	high	stem blast_furnace; minigame folder
+npc	14917	blast_furnace_lead_ore	minigames/minigame_blastfurnace	blastfurnace.npc	high	stem blast_furnace; minigame folder
+npc	14918	blast_furnace_nickel_ore	minigames/minigame_blastfurnace	blastfurnace.npc	high	stem blast_furnace; minigame folder
+npc	2933	blast_furnace_perfect_gold_ore	minigames/minigame_blastfurnace	blastfurnace.npc	high	stem blast_furnace; minigame folder
+npc	11466	blast_furnace_smithing_catalyst	minigames/minigame_blastfurnace	blastfurnace.npc	high	stem blast_furnace; minigame folder
+npc	5885	bond_james_bond	areas/varrock	varrock.npc	medium	placed varrock 49_54
+npc	8193	bond_james_visible	areas/varrock	varrock.npc	medium	vis of bond_james_bond in varrock
 npc	16639	bork_pet	stay	-	medium	boss pet; no bork folder
-npc	7317	br_host_main	areas/area_last_man_standing	configs/last_man_standing.npc	medium	stem br; battle royale host
-npc	7316	br_host_tutorial	areas/area_last_man_standing	configs/last_man_standing.npc	medium	stem br; battle royale host
-npc	539	brain_npc_pc	quests/quest_thegreatbrainrobbery	configs/thegreatbrainrobbery.npc	medium	stem brain; great brain robbery
+npc	7317	br_host_main	areas/area_last_man_standing	last_man_standing.npc	medium	stem br; battle royale host
+npc	7316	br_host_tutorial	areas/area_last_man_standing	last_man_standing.npc	medium	stem br; battle royale host
+npc	539	brain_npc_pc	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.npc	medium	stem brain; great brain robbery
 npc	14872	brass_hand_harry	stay	-	medium	one square; no refs or stem home
 npc	5573	break_zomb_head	stay	-	medium	zombie parts; no refs or home
 npc	5569	break_zomb_legs	stay	-	medium	zombie parts; no refs or home
 npc	5570	break_zomb_torso	stay	-	medium	zombie parts; no refs or home
-npc	1397	brother_althric	areas/monastery	configs/monk.npc	high	placed monastery; monk family file
+npc	1397	brother_althric	areas/monastery	monk.npc	high	placed monastery; monk family file
 npc	5605	brut_ascending_spirit	stay	-	medium	brut stem unresolved; no placement
 npc	2915	brut_otto_hammer	stay	-	medium	brut stem unresolved; no placement
 npc	15738	bucket_aranei_met	stay	-	medium	no placement or refs
 npc	15737	bucket_aranei_not_met	stay	-	medium	no placement or refs
-npc	15772	burgh_brewing_helper_vis	areas/area_burgh_de_rott	configs/burgh_de_rott.npc	medium	stem burgh; burgh de rott area
-npc	4433	burgh_cutscene_juve_1	areas/area_burgh_de_rott	configs/burgh_de_rott.npc	medium	stem burgh; burgh de rott area
-npc	4434	burgh_cutscene_juve_2	areas/area_burgh_de_rott	configs/burgh_de_rott.npc	medium	stem burgh; burgh de rott area
-npc	4472	burgh_turned_vampyre_male_ben	areas/area_burgh_de_rott	configs/burgh_de_rott.npc	medium	stem burgh; burgh de rott area
-npc	4473	burgh_turned_vampyre_male_liam	areas/area_burgh_de_rott	configs/burgh_de_rott.npc	medium	stem burgh; burgh de rott area
-npc	4474	burgh_turned_vampyre_male_miala	areas/area_burgh_de_rott	configs/burgh_de_rott.npc	medium	stem burgh; burgh de rott area
-npc	4475	burgh_turned_vampyre_male_verak	areas/area_burgh_de_rott	configs/burgh_de_rott.npc	medium	stem burgh; burgh de rott area
-npc	16124	burgh_vilager_3_cutscene	areas/area_burgh_de_rott	configs/burgh_de_rott.npc	medium	stem burgh; burgh de rott area
-npc	16123	burgh_vilager_5_cutscene	areas/area_burgh_de_rott	configs/burgh_de_rott.npc	medium	stem burgh; burgh de rott area
-npc	16122	burgh_vilager_rat_2_cutscene	areas/area_burgh_de_rott	configs/burgh_de_rott.npc	medium	stem burgh; burgh de rott area
+npc	15772	burgh_brewing_helper_vis	areas/area_burgh_de_rott	burgh_de_rott.npc	medium	stem burgh; burgh de rott area
+npc	4433	burgh_cutscene_juve_1	areas/area_burgh_de_rott	burgh_de_rott.npc	medium	stem burgh; burgh de rott area
+npc	4434	burgh_cutscene_juve_2	areas/area_burgh_de_rott	burgh_de_rott.npc	medium	stem burgh; burgh de rott area
+npc	4472	burgh_turned_vampyre_male_ben	areas/area_burgh_de_rott	burgh_de_rott.npc	medium	stem burgh; burgh de rott area
+npc	4473	burgh_turned_vampyre_male_liam	areas/area_burgh_de_rott	burgh_de_rott.npc	medium	stem burgh; burgh de rott area
+npc	4474	burgh_turned_vampyre_male_miala	areas/area_burgh_de_rott	burgh_de_rott.npc	medium	stem burgh; burgh de rott area
+npc	4475	burgh_turned_vampyre_male_verak	areas/area_burgh_de_rott	burgh_de_rott.npc	medium	stem burgh; burgh de rott area
+npc	16124	burgh_vilager_3_cutscene	areas/area_burgh_de_rott	burgh_de_rott.npc	medium	stem burgh; burgh de rott area
+npc	16123	burgh_vilager_5_cutscene	areas/area_burgh_de_rott	burgh_de_rott.npc	medium	stem burgh; burgh de rott area
+npc	16122	burgh_vilager_rat_2_cutscene	areas/area_burgh_de_rott	burgh_de_rott.npc	medium	stem burgh; burgh de rott area
 npc	7314	bush_transmog	stay	-	high	test silly npc model
-npc	12090	butler_jones_hazeel_cultist_noop	quests/quest_hazeelcult	configs/quest_hazeelcult.npc	high	stem hazeel_cultist; butler jones
-npc	10933	cabin_boy_herbert_sarim_vis	areas/area_piscarilius	configs/piscarilius.npc	medium	herbert family; ship placed piscarilius
-npc	11127	cabin_boy_herbert_ship	areas/area_piscarilius	configs/piscarilius.npc	medium	placed piscarilius 28_57
-npc	10934	cabin_boy_herbert_ship_vis	areas/area_piscarilius	configs/piscarilius.npc	medium	vis of ship herbert; piscarilius
-npc	13099	cam_torum_attala_vis	areas/area_cam_torum	configs/cam_torum.npc	medium	stem cam_torum
-npc	13044	cam_torum_banker_1	areas/area_cam_torum	configs/cam_torum.npc	medium	stem cam_torum
-npc	13045	cam_torum_banker_2	areas/area_cam_torum	configs/cam_torum.npc	medium	stem cam_torum
-npc	13046	cam_torum_banker_3	areas/area_cam_torum	configs/cam_torum.npc	medium	stem cam_torum
-npc	13047	cam_torum_banker_4	areas/area_cam_torum	configs/cam_torum.npc	medium	stem cam_torum
-npc	13063	cam_torum_citizen_m_1	areas/area_cam_torum	configs/cam_torum.npc	high	stem cam_torum; placed cam torum
-npc	13064	cam_torum_citizen_m_2	areas/area_cam_torum	configs/cam_torum.npc	high	stem cam_torum; placed cam torum
-npc	13065	cam_torum_citizen_m_3	areas/area_cam_torum	configs/cam_torum.npc	high	stem cam_torum; placed cam torum
-npc	13066	cam_torum_citizen_m_4	areas/area_cam_torum	configs/cam_torum.npc	medium	stem cam_torum
-npc	13068	cam_torum_citizen_f_1	areas/area_cam_torum	configs/cam_torum.npc	medium	stem cam_torum
-npc	13069	cam_torum_citizen_f_2	areas/area_cam_torum	configs/cam_torum.npc	high	stem cam_torum; placed cam torum
-npc	13070	cam_torum_citizen_f_3	areas/area_cam_torum	configs/cam_torum.npc	high	stem cam_torum; placed cam torum
-npc	13071	cam_torum_citizen_f_4	areas/area_cam_torum	configs/cam_torum.npc	high	stem cam_torum; placed cam torum
-npc	13097	cam_torum_citizen_cuica	areas/area_cam_torum	configs/cam_torum.npc	high	stem cam_torum; placed cam torum
-npc	13088	cam_torum_citizen_drunk_2	areas/area_cam_torum	configs/cam_torum.npc	medium	stem cam_torum
-npc	13072	cam_torum_citizen_f_west	areas/area_cam_torum	configs/cam_torum.npc	medium	stem cam_torum
-npc	13067	cam_torum_citizen_m_east	areas/area_cam_torum	configs/cam_torum.npc	medium	stem cam_torum
-npc	13073	cam_torum_citizen_rich_m_1	areas/area_cam_torum	configs/cam_torum.npc	medium	stem cam_torum
-npc	13074	cam_torum_citizen_rich_m_2	areas/area_cam_torum	configs/cam_torum.npc	medium	stem cam_torum
-npc	13075	cam_torum_citizen_rich_m_3	areas/area_cam_torum	configs/cam_torum.npc	medium	stem cam_torum
-npc	13076	cam_torum_citizen_rich_m_4	areas/area_cam_torum	configs/cam_torum.npc	high	stem cam_torum; placed cam torum
-npc	13077	cam_torum_citizen_rich_m_5	areas/area_cam_torum	configs/cam_torum.npc	medium	stem cam_torum
-loc	5013	trollromance_piste_exit_tunnel_top	quests/quest_troll_love	configs/quest_troll_love.loc	medium	stem trollromance quest
-npc	13078	cam_torum_citizen_rich_f_1	areas/area_cam_torum	configs/cam_torum.npc	high	stem cam_torum; placed cam torum
-npc	13079	cam_torum_citizen_rich_f_2	areas/area_cam_torum	configs/cam_torum.npc	medium	stem cam_torum
-npc	13080	cam_torum_citizen_rich_f_3	areas/area_cam_torum	configs/cam_torum.npc	medium	stem cam_torum
-npc	13081	cam_torum_citizen_rich_f_4	areas/area_cam_torum	configs/cam_torum.npc	medium	stem cam_torum
-npc	13082	cam_torum_citizen_rich_f_5	areas/area_cam_torum	configs/cam_torum.npc	high	stem cam_torum; placed cam torum
-npc	13098	cam_torum_friendly_miner	areas/area_cam_torum	configs/cam_torum.npc	medium	stem cam_torum
-npc	14530	cam_torum_guard_1_cs	areas/area_cam_torum	configs/cam_torum.npc	medium	stem cam_torum
-npc	14531	cam_torum_guard_2_cs	areas/area_cam_torum	configs/cam_torum.npc	medium	stem cam_torum
-npc	14532	cam_torum_guard_3_cs	areas/area_cam_torum	configs/cam_torum.npc	medium	stem cam_torum
-npc	13042	cam_torum_shop_barber	areas/area_cam_torum	configs/cam_torum.npc	high	stem cam_torum; placed cam torum
-npc	12882	cam_torum_shop_blacksmith_cutscene	areas/area_cam_torum	configs/cam_torum.npc	medium	stem cam_torum
-npc	13040	cam_torum_shop_jewellery	areas/area_cam_torum	configs/cam_torum.npc	high	stem cam_torum; placed cam torum
+npc	12090	butler_jones_hazeel_cultist_noop	quests/quest_hazeelcult	quest_hazeelcult.npc	high	stem hazeel_cultist; butler jones
+npc	10933	cabin_boy_herbert_sarim_vis	areas/area_piscarilius	piscarilius.npc	medium	herbert family; ship placed piscarilius
+npc	11127	cabin_boy_herbert_ship	areas/area_piscarilius	piscarilius.npc	medium	placed piscarilius 28_57
+npc	10934	cabin_boy_herbert_ship_vis	areas/area_piscarilius	piscarilius.npc	medium	vis of ship herbert; piscarilius
+npc	13099	cam_torum_attala_vis	areas/area_cam_torum	cam_torum.npc	medium	stem cam_torum
+npc	13044	cam_torum_banker_1	areas/area_cam_torum	cam_torum.npc	medium	stem cam_torum
+npc	13045	cam_torum_banker_2	areas/area_cam_torum	cam_torum.npc	medium	stem cam_torum
+npc	13046	cam_torum_banker_3	areas/area_cam_torum	cam_torum.npc	medium	stem cam_torum
+npc	13047	cam_torum_banker_4	areas/area_cam_torum	cam_torum.npc	medium	stem cam_torum
+npc	13063	cam_torum_citizen_m_1	areas/area_cam_torum	cam_torum.npc	high	stem cam_torum; placed cam torum
+npc	13064	cam_torum_citizen_m_2	areas/area_cam_torum	cam_torum.npc	high	stem cam_torum; placed cam torum
+npc	13065	cam_torum_citizen_m_3	areas/area_cam_torum	cam_torum.npc	high	stem cam_torum; placed cam torum
+npc	13066	cam_torum_citizen_m_4	areas/area_cam_torum	cam_torum.npc	medium	stem cam_torum
+npc	13068	cam_torum_citizen_f_1	areas/area_cam_torum	cam_torum.npc	medium	stem cam_torum
+npc	13069	cam_torum_citizen_f_2	areas/area_cam_torum	cam_torum.npc	high	stem cam_torum; placed cam torum
+npc	13070	cam_torum_citizen_f_3	areas/area_cam_torum	cam_torum.npc	high	stem cam_torum; placed cam torum
+npc	13071	cam_torum_citizen_f_4	areas/area_cam_torum	cam_torum.npc	high	stem cam_torum; placed cam torum
+npc	13097	cam_torum_citizen_cuica	areas/area_cam_torum	cam_torum.npc	high	stem cam_torum; placed cam torum
+npc	13088	cam_torum_citizen_drunk_2	areas/area_cam_torum	cam_torum.npc	medium	stem cam_torum
+npc	13072	cam_torum_citizen_f_west	areas/area_cam_torum	cam_torum.npc	medium	stem cam_torum
+npc	13067	cam_torum_citizen_m_east	areas/area_cam_torum	cam_torum.npc	medium	stem cam_torum
+npc	13073	cam_torum_citizen_rich_m_1	areas/area_cam_torum	cam_torum.npc	medium	stem cam_torum
+npc	13074	cam_torum_citizen_rich_m_2	areas/area_cam_torum	cam_torum.npc	medium	stem cam_torum
+npc	13075	cam_torum_citizen_rich_m_3	areas/area_cam_torum	cam_torum.npc	medium	stem cam_torum
+npc	13076	cam_torum_citizen_rich_m_4	areas/area_cam_torum	cam_torum.npc	high	stem cam_torum; placed cam torum
+npc	13077	cam_torum_citizen_rich_m_5	areas/area_cam_torum	cam_torum.npc	medium	stem cam_torum
+loc	5013	trollromance_piste_exit_tunnel_top	quests/quest_troll_love	quest_troll_love.loc	medium	stem trollromance quest
+npc	13078	cam_torum_citizen_rich_f_1	areas/area_cam_torum	cam_torum.npc	high	stem cam_torum; placed cam torum
+npc	13079	cam_torum_citizen_rich_f_2	areas/area_cam_torum	cam_torum.npc	medium	stem cam_torum
+npc	13080	cam_torum_citizen_rich_f_3	areas/area_cam_torum	cam_torum.npc	medium	stem cam_torum
+npc	13081	cam_torum_citizen_rich_f_4	areas/area_cam_torum	cam_torum.npc	medium	stem cam_torum
+npc	13082	cam_torum_citizen_rich_f_5	areas/area_cam_torum	cam_torum.npc	high	stem cam_torum; placed cam torum
+npc	13098	cam_torum_friendly_miner	areas/area_cam_torum	cam_torum.npc	medium	stem cam_torum
+npc	14530	cam_torum_guard_1_cs	areas/area_cam_torum	cam_torum.npc	medium	stem cam_torum
+npc	14531	cam_torum_guard_2_cs	areas/area_cam_torum	cam_torum.npc	medium	stem cam_torum
+npc	14532	cam_torum_guard_3_cs	areas/area_cam_torum	cam_torum.npc	medium	stem cam_torum
+npc	13042	cam_torum_shop_barber	areas/area_cam_torum	cam_torum.npc	high	stem cam_torum; placed cam torum
+npc	12882	cam_torum_shop_blacksmith_cutscene	areas/area_cam_torum	cam_torum.npc	medium	stem cam_torum
+npc	13040	cam_torum_shop_jewellery	areas/area_cam_torum	cam_torum.npc	high	stem cam_torum; placed cam torum

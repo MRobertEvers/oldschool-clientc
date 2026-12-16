@@ -15,7 +15,7 @@ $CP organize $T/pack/osrs243/pack_revconfig_osrs243.ini --resolved $W/resolved.o
 $CP organize $T/pack/osrs1/pack_revconfig_osrs1.ini --resolved $W/resolved.osrs1.tsv --missed=effective --effective $W/effective.tsv --report $W/r1 > $W/org1.log 2>&1; echo "osrs1 rc=$?: $(grep '^organize:' $W/org1.log)"
 echo "missed: $(cat $W/r243/organize.missed.tsv $W/r1/organize.missed.tsv | grep -vc '^type')  errors: $(cat $W/r243/organize.errors $W/r1/organize.errors | wc -l)"
 echo "lists naming _unpack: $(grep -l _unpack $T/pack/*/*.packsources | wc -l)"
-echo "left in the dump folders: $(ls -A $T/server/scripts/osrs243/_unpack $T/server/scripts/osrs1/_unpack | tr '\n' ' ')"
+echo "left in the dump folders: $(ls -A $T/scripts/_unpack/osrs243 $T/scripts/_unpack/osrs1 | tr '\n' ' ')"
 echo "== 3. the unpack writes nothing"
 for rev in osrs243 osrs1; do
   $CP unpack $rev cache.$rev --src $T $(for f in $T/pack/$rev/*.packsources; do case $f in */script.*|*/spawn.*) ;; *) echo --organized $f;; esac; done) > $W/unpack_$rev.log 2>&1

@@ -1,6 +1,6 @@
 # upass -- notes (parity3d pass, LostCity port checked leg by leg)
 
-Source: LostCity quest_upass. Content: OSRS-Content/osrs-content/server/scripts/osrs243/quests/quest_upass/scripts.
+Source: LostCity quest_upass. Content: OSRS-Content/osrs-content/scripts/quests/quest_upass/osrs243.
 Driven headless: scratch runs parity_upass (21 rows) and parity_upass_kalrag (8 rows); not a committed test.
 
 - Koftik is six cache shells caveguide1..6 (multivarbit upass_koftik_*). Only the shell name binds triggers.
@@ -17,7 +17,7 @@ Driven headless: scratch runs parity_upass (21 rows) and parity_upass_kalrag (8 
 - Maze, grid and rockslide obstacles are trigger-complete (upass_obstacles.rs2, upass_grid.rs2); the
   slaves (upass_slave.rs2) and the unicorn gates (upass_unicorn.rs2) are the dialogue gates.
 - Iban: lord_iban.rs2 uses the wiki bolt hazard; Iban's staff is granted in upass_tomb.rs2 on the doll throw.
-  Completion is [queue,upass_quest_complete] in areas/area_ardougne_east/scripts/king_lathas.rs2:155.
+  Completion is [queue,upass_quest_complete] in areas/area_ardougne_east/osrs243/king_lathas.rs2:155.
 
 Implemented differently from LostCity (OSRS wins):
 - Named varbits replace LC's ibanmulti bitfield (%upass_venom_on_doll etc.).

@@ -5,7 +5,7 @@ whole event in one sitting, start to reward scroll. `--raw` for the scene's copy
 Branches no session reaches come from the wiki's `Transcript:2026 Halloween
 event` and `2026 Halloween event` pages and are marked *wiki* below.
 
-Content: `OSRS-Content/osrs-content/server/scripts/osrs243/seasonal/halloween2026/`.
+Content: `OSRS-Content/osrs-content/scripts/seasonal/halloween2026/osrs243/`.
 Test: `test/seasonal/halloween2026.lua` (scriptrun, 79/79 rows, 883 ticks).
 
 ## The switches: a world, then a world event
@@ -15,13 +15,13 @@ Test: `test/seasonal/halloween2026.lua` (scriptrun, 79/79 rows, 883 ticks).
 jack-o-lanterns and the onion crate out of Rimmington's map. The event still
 runs in the `torirs` world: the 32 npcs are that world's own records
 (27410..27441, `halloween2026_cast.npc` under
-`server/scripts/torirs/halloween2026/`, identical to Jagex's field for field in
+`scripts/seasonal/halloween2026/torirs/`, identical to Jagex's field for field in
 a baked cache) and `~hw26_loc_sync` places the locs.
 
 Whether the event is in the build is the world: the `torirs` world
-(`OSRS-Content/osrs-content/configs/torirs/`, `server/scripts/torirs/halloween2026/`)
+(`OSRS-Content/osrs-content/configs/torirs/`, `scripts/seasonal/halloween2026/torirs/`)
 carries its scripts, records and spawn rows; osrs243 carries none of them
-(`server/scripts/osrs243/seasonal/README.md`). A call from official osrs243 content
+(`scripts/seasonal/osrs243/README.md`). A call from official osrs243 content
 into the event (`chemist.rs2`, `cooking.rs2` twice) is answered by torirs's own
 copy of that script, a file of torirs's that `pack/torirs/script.packsources`
 names instead of the official one; the official script stays untouched.

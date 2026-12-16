@@ -1,256 +1,256 @@
 type	id	name	home_folder	home_file	confidence	reason
-loc	60742	fai_varrock_stepladders_easter26	seasonal	configs/seasonal.loc	low	easter26 event; names seasonal and varrock
-loc	60837	fai_varrock_suitofarmour_easter26	seasonal	configs/seasonal.loc	low	easter26 event; names seasonal and varrock
-loc	60828	fai_varrock_sword_table_easter26	seasonal	configs/seasonal.loc	low	easter26 event; names seasonal and varrock
-loc	23893	fai_varrock_tudor_kit	areas/area_varrock	configs/varrock.loc	high	stem fai_varrock; near varrock
-loc	23894	fai_varrock_tudor_kit_mirror	areas/area_varrock	configs/varrock.loc	high	stem fai_varrock; near varrock
-loc	23864	fai_varrock_watchtower_roof_lvl4	areas/area_varrock	configs/varrock.loc	high	stem fai_varrock; near varrock
-loc	59728	sailing_shipyard_harbour_walls_straight02	sailing	configs/sailing.loc	high	family sailing_shipyard_harbour_walls
-loc	2567	fai_varrock_windmill_column	areas/area_varrock	configs/varrock.loc	high	stem fai_varrock; near varrock
-loc	3629	fai_varrock_woodcutter_house_blend_right	areas/area_varrock	configs/varrock.loc	high	stem fai_varrock; near varrock
-loc	23855	fai_varrock_wooden_railing_cut_r	areas/area_varrock	configs/varrock.loc	high	stem fai_varrock; near varrock
-loc	23856	fai_varrock_woodenrailing_filler	areas/area_varrock	configs/varrock.loc	high	stem fai_varrock; near varrock
-loc	11585	fai_viking_roof_filler	areas/area_barbarian_village	configs/barbarian_village.loc	low	viking roof; near barbarian_village
-loc	12697	fai_wiztower_floor_basic	areas/area_wizard_tower	configs/wizard_tower.loc	high	stem fai_wiztower; near wizard_tower
-loc	12699	fai_wiztower_floor_recessed	areas/area_wizard_tower	configs/wizard_tower.loc	high	stem fai_wiztower; near wizard_tower
-loc	41022	fai_wiztower_poor_door_inactive	areas/area_wizard_tower	configs/wizard_tower.loc	high	stem fai_wiztower; near wizard_tower
-loc	12679	fai_wiztower_upper_walls_3_terminator	areas/area_wizard_tower	configs/wizard_tower.loc	high	stem fai_wiztower; near wizard_tower
-loc	12678	fai_wiztower_upper_walls_l2_5_terminator_lft	areas/area_wizard_tower	configs/wizard_tower.loc	high	stem fai_wiztower; near wizard_tower
-loc	12677	fai_wiztower_upper_walls_l2_5_terminator_rht	areas/area_wizard_tower	configs/wizard_tower.loc	high	stem fai_wiztower; near wizard_tower
-loc	12681	fai_wiztower_upper_walls_l2_window	areas/area_wizard_tower	configs/wizard_tower.loc	high	stem fai_wiztower; near wizard_tower
-loc	12675	fai_wiztower_upper_walls_terminator_left	areas/area_wizard_tower	configs/wizard_tower.loc	high	stem fai_wiztower; near wizard_tower
-loc	12676	fai_wiztower_upper_walls_terminator_right	areas/area_wizard_tower	configs/wizard_tower.loc	high	stem fai_wiztower; near wizard_tower
-loc	12673	fai_wiztower_wall_battlements2	areas/area_wizard_tower	configs/wizard_tower.loc	high	stem fai_wiztower; near wizard_tower
-loc	12667	fai_wiztower_walls_3_terminator	areas/area_wizard_tower	configs/wizard_tower.loc	high	stem fai_wiztower; near wizard_tower
-loc	28329	archeuus_library_bookcase_g2_end_left_02_door_05_blue	areas/area_arceuus	configs/arceuus.loc	high	stem archeuus; near arceuus
-loc	12668	fai_wiztower_walls_l2	areas/area_wizard_tower	configs/wizard_tower.loc	high	stem fai_wiztower; near wizard_tower
-loc	12666	fai_wiztower_walls_l2_5_terminator_lft	areas/area_wizard_tower	configs/wizard_tower.loc	high	stem fai_wiztower; near wizard_tower
-loc	12665	fai_wiztower_walls_l2_5_terminator_rht	areas/area_wizard_tower	configs/wizard_tower.loc	high	stem fai_wiztower; near wizard_tower
-loc	12670	fai_wiztower_walls_l2_window	areas/area_wizard_tower	configs/wizard_tower.loc	high	stem fai_wiztower; near wizard_tower
-loc	12099	fairy_mushroom_ring_corner2	general	configs/fairy_mushroom_ring.loc	high	family fairy_mushroom_ring general
-loc	12098	fairy_mushroom_ring_edge2	general	configs/fairy_mushroom_ring.loc	high	family fairy_mushroom_ring general
-loc	12087	fairy_tree1	areas/area_lostcity	configs/lostcity.loc	high	family fairy_tree lostcity
-loc	12022	fairy_wall_fill_mush_green	quests/quest_fairytale2	configs/fairytale2.loc	medium	near fairytale2 fairy walls
-loc	12023	fairy_wall_fill_mush_red	quests/quest_fairytale2	configs/fairytale2.loc	medium	near fairytale2 fairy walls
-loc	12025	fairy_wall_fill_plain	quests/quest_fairytale2	configs/fairytale2.loc	medium	near fairytale2 fairy walls
-loc	12024	fairy_wall_fill_tentacle	quests/quest_fairytale2	configs/fairytale2.loc	medium	near fairytale2 fairy walls
-loc	12030	fairy_wall_lv2_mid_fill_tri	areas/area_lostcity	configs/lostcity.loc	low	near lostcity fairy wall ids
-loc	12028	fairy_wall_mid_fill_tri	areas/area_lostcity	configs/lostcity.loc	low	near lostcity fairy wall ids
-loc	1064	fancydresssign	general	configs/shopsign.loc	low	shop sign; near signs of many areas
-loc	5531	favour_cavewall_top5_shorter	quests/quest_onesmallfavour	configs/onesmallfavour.loc	high	stem favour; near onesmallfavour
-loc	5532	favour_cavewall_top_higher_shorter	quests/quest_onesmallfavour	configs/onesmallfavour.loc	high	stem favour; near onesmallfavour
-loc	5834	favour_low_detail_roof	quests/quest_onesmallfavour	configs/onesmallfavour.loc	high	stem favour; near onesmallfavour
-loc	6453	fd_fw_cave_railings	quests/quest_deserttreasure	configs/deserttreasure.loc	low	near deserttreasure ids
-loc	61141	fence_sangvesti01_stakes01	areas/area_vampyrium	configs/vampyrium.loc	high	stem sangvesti; placed vampyrium
-loc	61142	fence_sangvesti01_stakes02	areas/area_vampyrium	configs/vampyrium.loc	high	stem sangvesti; placed vampyrium
-loc	1007	fence_terminator_left	general	configs/fence.loc	medium	fence placed in several areas
-loc	1008	fence_terminator_right	general	configs/fence.loc	medium	fence placed in several areas
-loc	58049	fence_wood_basic01	general	configs/fence.loc	medium	fence placed in several areas
-loc	58050	fence_wood_basic01_mirror	general	configs/fence.loc	medium	fence placed in several areas
-loc	50038	fencing_icy	seasonal	configs/seasonal.loc	low	icy fence; near seasonal ids
-loc	5193	fenk_interior_wall_vari	quests/quest_fenkenstrain	configs/fenkenstrain.loc	high	stem fenk; near fenkenstrain
-loc	725	fire_graphic	general	configs/fire.loc	low	wiztorch fire; near mixed
-loc	716	firewall_diagonal	minigames/minigame_chasm_of_fire	configs/yama.loc	medium	names chasm_of_fire records
-loc	715	firewall_straight	minigames/minigame_chasm_of_fire	configs/yama.loc	medium	names chasm_of_fire records
-loc	3207	fishingplatform_support	areas/area_fishing_platform	configs/fishing_platform.loc	medium	stem fishingplatform
-loc	52969	flag01	general	configs/flag.loc	low	near mixed folders
-loc	3110	flag_entrancebase	minigames/game_duelarena	configs/duel.loc	medium	near duelarena flags
-loc	52328	floor_civitas_corner01	minigames/minigame_colosseum	configs/colosseum.loc	low	civitas floor; near varlamore and colosseum
-loc	52329	floor_civitas_corner02	minigames/minigame_colosseum	configs/colosseum.loc	low	civitas floor; near varlamore and colosseum
-loc	52330	floor_civitas_diagonal01	minigames/minigame_colosseum	configs/colosseum.loc	low	civitas floor; near varlamore and colosseum
-loc	52331	floor_civitas_diagonal02	minigames/minigame_colosseum	configs/colosseum.loc	low	civitas floor; near varlamore and colosseum
-loc	52338	floor_civitas_edge01_dark03	minigames/minigame_colosseum	configs/colosseum.loc	medium	family floor_civitas_edge01_dark colosseum
-loc	52326	floor_civitas_side01	minigames/minigame_colosseum	configs/colosseum.loc	low	civitas floor; near varlamore and colosseum
-loc	52327	floor_civitas_side02	minigames/minigame_colosseum	configs/colosseum.loc	low	civitas floor; near varlamore and colosseum
-loc	766	floor_depth1	general	configs/floor_depth.loc	medium	placed in many areas
-loc	768	floor_depth3	general	configs/floor_depth.loc	medium	placed in many areas
-loc	1003	floor_depth5	general	configs/floor_depth.loc	medium	placed in many areas
-loc	3864	floor_depth4	general	configs/floor_depth.loc	medium	placed in many areas
-loc	769	floor_depth1_grey	general	configs/floor_depth.loc	medium	placed in many areas
-loc	770	floor_depth2_grey	general	configs/floor_depth.loc	medium	placed in many areas
-loc	5601	floor_depth3_grey	general	configs/floor_depth.loc	medium	placed in many areas
-loc	5602	floor_depth4_grey	general	configs/floor_depth.loc	medium	placed in many areas
-loc	5600	floor_depth4_inverted	general	configs/floor_depth.loc	medium	placed in many areas
-loc	5603	floor_depth5_grey	general	configs/floor_depth.loc	medium	placed in many areas
-loc	21704	floor_hell_stone_decor_01	areas/area_karamja	configs/karamja.loc	low	hell stone decor; near karamja
-loc	21705	floor_hell_stone_decor_02	areas/area_karamja	configs/karamja.loc	low	hell stone decor; near karamja
-loc	21706	floor_hell_stone_decor_03	areas/area_karamja	configs/karamja.loc	low	hell stone decor; near karamja
-loc	21707	floor_hell_stone_decor_04	areas/area_karamja	configs/karamja.loc	low	hell stone decor; near karamja
-loc	58586	floor_pier_ship_edge	sailing	configs/sailing.loc	medium	near sailing pier ids
-loc	58585	floor_pier_ship_edge_diagonal	sailing	configs/sailing.loc	medium	near sailing pier ids
-loc	58587	floor_pier_ship_edge_diagonal_mirror	sailing	configs/sailing.loc	medium	near sailing pier ids
-loc	58588	floor_pier_ship_edge_mirror	sailing	configs/sailing.loc	medium	near sailing pier ids
-loc	37633	floor_shadow_1x1	general	configs/floor_shadow.loc	low	near mixed; placed varlamore
-loc	37632	floor_shadow_3x3	general	configs/floor_shadow.loc	low	near mixed; placed varlamore
-loc	52502	floor_trapdoor_end01	areas/area_varlamore	configs/varlamore.loc	medium	near varlamore floor kit
-loc	36949	sote_light_2_c_7_west	quests/quest_songoftheelves	configs/songoftheelves.loc	high	stem sote; names songoftheelves
-loc	52503	floor_trapdoor_end02	areas/area_varlamore	configs/varlamore.loc	medium	near varlamore floor kit
-loc	52504	floor_trapdoor_middle01	areas/area_varlamore	configs/varlamore.loc	medium	near varlamore floor kit
-loc	52505	floor_trapdoor_middle02	areas/area_varlamore	configs/varlamore.loc	medium	near varlamore floor kit
-loc	52506	floor_trapdoor_side01	areas/area_varlamore	configs/varlamore.loc	medium	near varlamore floor kit
-loc	52507	floor_trapdoor_side02	areas/area_varlamore	configs/varlamore.loc	medium	near varlamore floor kit
-loc	52508	floor_trapdoor_side03	areas/area_varlamore	configs/varlamore.loc	medium	near varlamore floor kit
-loc	55091	floorkit_aldarin_wood01_corner01	areas/area_varlamore	configs/varlamore.loc	medium	Aldarin kit; near varlamore
-loc	55092	floorkit_aldarin_wood01_corner01_m	areas/area_varlamore	configs/varlamore.loc	medium	Aldarin kit; near varlamore
-loc	55093	floorkit_aldarin_wood01_cutoff01	areas/area_varlamore	configs/varlamore.loc	medium	Aldarin kit; near varlamore
-loc	55090	floorkit_aldarin_wood01_default01	areas/area_varlamore	configs/varlamore.loc	medium	Aldarin kit; near varlamore
-loc	53122	floorkit_easter24_rug01_corner01	seasonal	configs/seasonal.loc	high	stem easter24; near seasonal
-loc	53121	floorkit_easter24_rug01_end01	seasonal	configs/seasonal.loc	high	stem easter24; near seasonal
-loc	53123	floorkit_easter24_rug01_middle01	seasonal	configs/seasonal.loc	high	stem easter24; near seasonal
-loc	53119	floorkit_easter24_rug01_side01	seasonal	configs/seasonal.loc	high	stem easter24; near seasonal
-loc	53120	floorkit_easter24_rug01_side02	seasonal	configs/seasonal.loc	high	stem easter24; near seasonal
-loc	56349	floorkit_gradient02_corner01_brightred	minigames/minigame_chasm_of_fire	configs/yama.loc	medium	near chasm_of_fire; placed yamas_lair
-loc	56350	floorkit_gradient02_diagonal01_brightred	minigames/minigame_chasm_of_fire	configs/yama.loc	medium	near chasm_of_fire; placed yamas_lair
-loc	56351	floorkit_gradient02_diagonal02_brightred	minigames/minigame_chasm_of_fire	configs/yama.loc	medium	near chasm_of_fire; placed yamas_lair
-loc	56352	floorkit_gradient02_diagonal03_brightred	minigames/minigame_chasm_of_fire	configs/yama.loc	medium	near chasm_of_fire; placed yamas_lair
-loc	56355	floorkit_gradient02_half01_brightred	minigames/minigame_chasm_of_fire	configs/yama.loc	medium	near chasm_of_fire; placed yamas_lair
-loc	56356	floorkit_gradient02_rshape01_brightred	minigames/minigame_chasm_of_fire	configs/yama.loc	medium	near chasm_of_fire; placed yamas_lair
-loc	56348	floorkit_gradient02_straight01_brightred	minigames/minigame_chasm_of_fire	configs/yama.loc	medium	near chasm_of_fire; placed yamas_lair
-loc	56353	floorkit_gradient02_triangle01_brightred	minigames/minigame_chasm_of_fire	configs/yama.loc	medium	near chasm_of_fire; placed yamas_lair
-loc	56354	floorkit_gradient02_triangle02_brightred	minigames/minigame_chasm_of_fire	configs/yama.loc	medium	near chasm_of_fire; placed yamas_lair
-loc	56357	floorkit_gradient02_tshape01_brightred	minigames/minigame_chasm_of_fire	configs/yama.loc	medium	near chasm_of_fire; placed yamas_lair
-loc	51201	floorkit_gradient03_corner01	areas/area_neypotzli	configs/neypotzli.loc	medium	near neypotzli gradient kit
-loc	51202	floorkit_gradient03_diagonal01	areas/area_neypotzli	configs/neypotzli.loc	medium	near neypotzli gradient kit
-loc	51203	floorkit_gradient03_diagonal02	areas/area_neypotzli	configs/neypotzli.loc	medium	near neypotzli gradient kit
-loc	51204	floorkit_gradient03_diagonal03	areas/area_neypotzli	configs/neypotzli.loc	medium	near neypotzli gradient kit
-loc	51207	floorkit_gradient03_half01	areas/area_neypotzli	configs/neypotzli.loc	medium	near neypotzli gradient kit
-loc	51200	floorkit_gradient03_straight01	areas/area_neypotzli	configs/neypotzli.loc	medium	near neypotzli gradient kit
-loc	51205	floorkit_gradient03_triangle01	areas/area_neypotzli	configs/neypotzli.loc	medium	near neypotzli gradient kit
-loc	51206	floorkit_gradient03_triangle02	areas/area_neypotzli	configs/neypotzli.loc	medium	near neypotzli gradient kit
-loc	54301	floorkit_gradient05_full01	areas/area_tapoyauik	configs/tapoyauik.loc	medium	near amoxliatl and tapoyauik
-loc	54302	floorkit_gradient05_full02	areas/area_tapoyauik	configs/tapoyauik.loc	medium	near amoxliatl and tapoyauik
-loc	54292	floorkit_gradient05_corner01	areas/area_tapoyauik	configs/tapoyauik.loc	medium	near amoxliatl and tapoyauik
-loc	54293	floorkit_gradient05_corner02	areas/area_tapoyauik	configs/tapoyauik.loc	medium	near amoxliatl and tapoyauik
-loc	54294	floorkit_gradient05_diagonal01	areas/area_tapoyauik	configs/tapoyauik.loc	medium	near amoxliatl and tapoyauik
-loc	54296	floorkit_gradient05_diagonal02	areas/area_tapoyauik	configs/tapoyauik.loc	medium	near amoxliatl and tapoyauik
-loc	54297	floorkit_gradient05_diagonal03	areas/area_tapoyauik	configs/tapoyauik.loc	medium	near amoxliatl and tapoyauik
-loc	54295	floorkit_gradient05_diagonal01_offset	areas/area_tapoyauik	configs/tapoyauik.loc	medium	near amoxliatl and tapoyauik
-loc	54300	floorkit_gradient05_half01	areas/area_tapoyauik	configs/tapoyauik.loc	medium	near amoxliatl and tapoyauik
-loc	54291	floorkit_gradient05_straight01	areas/area_tapoyauik	configs/tapoyauik.loc	medium	near amoxliatl and tapoyauik
-loc	54298	floorkit_gradient05_triangle01	areas/area_tapoyauik	configs/tapoyauik.loc	medium	near amoxliatl and tapoyauik
-loc	54299	floorkit_gradient05_triangle02	areas/area_tapoyauik	configs/tapoyauik.loc	medium	near amoxliatl and tapoyauik
-loc	54349	floorkit_gradient06_corner01	areas/area_tapoyauik	configs/tapoyauik.loc	medium	near tapoyauik gradient kit
-loc	54348	floorkit_gradient06_straight01	areas/area_tapoyauik	configs/tapoyauik.loc	medium	near tapoyauik gradient kit
-loc	54358	floorkit_gradient07_corner01	general	configs/floorkit_gradient.loc	low	near general gradient kit
-loc	54354	floorkit_gradient07_diagonal01	general	configs/floorkit_gradient.loc	low	near general gradient kit
-loc	50749	colosseum_entrance_outside	minigames/minigame_colosseum	configs/colosseum.loc	high	placed colosseum; maplink users
-loc	54355	floorkit_gradient07_diagonal02	general	configs/floorkit_gradient.loc	low	near general gradient kit
-loc	54356	floorkit_gradient07_diagonal03	general	configs/floorkit_gradient.loc	low	near general gradient kit
-loc	54357	floorkit_gradient07_diagonal04	general	configs/floorkit_gradient.loc	low	near general gradient kit
-loc	54359	floorkit_gradient07_straight01	general	configs/floorkit_gradient.loc	low	near general gradient kit
-loc	54360	floorkit_gradient07_straight01_dark01	general	configs/floorkit_gradient.loc	low	near general gradient kit
-loc	54361	floorkit_gradient07_straight01_dark02	general	configs/floorkit_gradient.loc	low	near general gradient kit
-loc	54362	floorkit_gradient07_straight01_dark03	general	configs/floorkit_gradient.loc	low	near general gradient kit
-loc	51483	floorkit_icosahedron01_falloff05	areas/area_varlamore_underground	configs/varlamore_underground.loc	low	near varlamore_underground
-loc	54659	floorkit_losanium02_corner01	areas/area_tapoyauik	configs/tapoyauik.loc	medium	near tapoyauik and cam_torum
-loc	54660	floorkit_losanium02_corner01_m	areas/area_tapoyauik	configs/tapoyauik.loc	medium	near tapoyauik and cam_torum
-loc	54661	floorkit_losanium02_crack01	areas/area_tapoyauik	configs/tapoyauik.loc	medium	near tapoyauik and cam_torum
-loc	54662	floorkit_losanium02_crack02	areas/area_tapoyauik	configs/tapoyauik.loc	medium	near tapoyauik and cam_torum
-loc	54663	floorkit_losanium02_crack04	areas/area_tapoyauik	configs/tapoyauik.loc	medium	near tapoyauik and cam_torum
-loc	54664	floorkit_losanium02_crack05	areas/area_tapoyauik	configs/tapoyauik.loc	medium	near tapoyauik and cam_torum
-loc	54655	floorkit_losanium02_diag01	areas/area_tapoyauik	configs/tapoyauik.loc	medium	near tapoyauik and cam_torum
-loc	54656	floorkit_losanium02_diag02	areas/area_tapoyauik	configs/tapoyauik.loc	medium	near tapoyauik and cam_torum
-loc	54657	floorkit_losanium02_diag01_m	areas/area_tapoyauik	configs/tapoyauik.loc	medium	near tapoyauik and cam_torum
-loc	54658	floorkit_losanium02_diag02_m	areas/area_tapoyauik	configs/tapoyauik.loc	medium	near tapoyauik and cam_torum
-loc	54653	floorkit_losanium02_entrance01	areas/area_tapoyauik	configs/tapoyauik.loc	medium	near tapoyauik and cam_torum
-loc	54654	floorkit_losanium02_middle01	areas/area_tapoyauik	configs/tapoyauik.loc	medium	near tapoyauik and cam_torum
-loc	56653	floorkit_losanium03_entrance01	quests/quest_finaldawn	configs/finaldawn.loc	low	near finaldawn ids
-loc	61066	floorkit_maggot01_15x2	areas/area_vampyrium	configs/vampyrium.loc	medium	near vampyrium maggot kit
-loc	61072	floorkit_maggot01_corner01_5x3	areas/area_vampyrium	configs/vampyrium.loc	medium	near vampyrium maggot kit
-loc	61073	floorkit_maggot01_corner02_5x3	areas/area_vampyrium	configs/vampyrium.loc	medium	near vampyrium maggot kit
-loc	61070	floorkit_maggot01_eggs01	areas/area_vampyrium	configs/vampyrium.loc	medium	near vampyrium maggot kit
-loc	61071	floorkit_maggot01_eggs02	areas/area_vampyrium	configs/vampyrium.loc	medium	near vampyrium maggot kit
-loc	61077	floorkit_maggot01_end01	areas/area_vampyrium	configs/vampyrium.loc	medium	near vampyrium maggot kit
-loc	61075	floorkit_maggot01_half01	areas/area_vampyrium	configs/vampyrium.loc	medium	near vampyrium maggot kit
-loc	61076	floorkit_maggot01_half01_m	areas/area_vampyrium	configs/vampyrium.loc	medium	near vampyrium maggot kit
-loc	61068	floorkit_maggot01_hole02	areas/area_vampyrium	configs/vampyrium.loc	medium	near vampyrium maggot kit
-loc	61069	floorkit_maggot01_hole03	areas/area_vampyrium	configs/vampyrium.loc	medium	near vampyrium maggot kit
-loc	61067	floorkit_maggot01_hole01_2x2	areas/area_vampyrium	configs/vampyrium.loc	medium	near vampyrium maggot kit
-loc	61065	floorkit_maggot01_middle01	areas/area_vampyrium	configs/vampyrium.loc	medium	near vampyrium maggot kit
-loc	61074	floorkit_maggot01_middle01_5x3	areas/area_vampyrium	configs/vampyrium.loc	medium	near vampyrium maggot kit
-loc	61079	floorkit_maggot02_half01	areas/area_vampyrium	configs/vampyrium.loc	medium	near vampyrium maggot kit
-loc	61078	floorkit_maggot02_middle01	areas/area_vampyrium	configs/vampyrium.loc	medium	near vampyrium maggot kit
-loc	61083	floorkit_maggot03_corner01	areas/area_vampyrium	configs/vampyrium.loc	medium	near vampyrium maggot kit
-loc	61085	floorkit_maggot03_corner02	areas/area_vampyrium	configs/vampyrium.loc	medium	near vampyrium maggot kit
-loc	61084	floorkit_maggot03_corner01_m	areas/area_vampyrium	configs/vampyrium.loc	medium	near vampyrium maggot kit
-loc	61080	floorkit_maggot03_default01	areas/area_vampyrium	configs/vampyrium.loc	medium	near vampyrium maggot kit
-loc	61081	floorkit_maggot03_default02	areas/area_vampyrium	configs/vampyrium.loc	medium	near vampyrium maggot kit
-loc	61082	floorkit_maggot03_default03	areas/area_vampyrium	configs/vampyrium.loc	medium	near vampyrium maggot kit
-loc	61087	floorkit_maggot03_end01	areas/area_vampyrium	configs/vampyrium.loc	medium	near vampyrium maggot kit
-loc	61088	floorkit_maggot03_end01_m	areas/area_vampyrium	configs/vampyrium.loc	medium	near vampyrium maggot kit
-loc	61086	floorkit_maggot03_half01	areas/area_vampyrium	configs/vampyrium.loc	medium	near vampyrium maggot kit
-loc	47440	floorkit_summoning01_north01	general	configs/floorkit_summoning.loc	low	summoning circle; near mixed
-loc	56402	floorkit_summoning01_north01_purple01	general	configs/floorkit_summoning.loc	low	summoning circle; near mixed
-loc	47436	floorkit_summoning01_northeast01	general	configs/floorkit_summoning.loc	low	summoning circle; near mixed
-loc	47441	floorkit_summoning01_northeast02	general	configs/floorkit_summoning.loc	low	summoning circle; near mixed
-loc	56403	floorkit_summoning01_northeast02_purple01	general	configs/floorkit_summoning.loc	low	summoning circle; near mixed
-loc	47437	floorkit_summoning01_northwest01	general	configs/floorkit_summoning.loc	low	summoning circle; near mixed
-loc	47442	floorkit_summoning01_northwest02	general	configs/floorkit_summoning.loc	low	summoning circle; near mixed
-loc	56404	floorkit_summoning01_northwest02_purple01	general	configs/floorkit_summoning.loc	low	summoning circle; near mixed
-loc	47443	floorkit_summoning01_south01	general	configs/floorkit_summoning.loc	low	summoning circle; near mixed
-loc	56405	floorkit_summoning01_south01_purple01	general	configs/floorkit_summoning.loc	low	summoning circle; near mixed
-loc	47438	floorkit_summoning01_southeast01	general	configs/floorkit_summoning.loc	low	summoning circle; near mixed
-loc	47444	floorkit_summoning01_southeast02	general	configs/floorkit_summoning.loc	low	summoning circle; near mixed
-loc	56406	floorkit_summoning01_southeast02_purple01	general	configs/floorkit_summoning.loc	low	summoning circle; near mixed
-loc	47439	floorkit_summoning01_southwest01	general	configs/floorkit_summoning.loc	low	summoning circle; near mixed
-loc	47445	floorkit_summoning01_southwest02	general	configs/floorkit_summoning.loc	low	summoning circle; near mixed
-loc	56407	floorkit_summoning01_southwest02_purple01	general	configs/floorkit_summoning.loc	low	summoning circle; near mixed
-loc	51397	floorkit_summoning02_corner01	areas/area_neypotzli	configs/neypotzli.loc	low	near neypotzli ids
-loc	56340	floorkit_summoning03_northeast01	minigames/minigame_chasm_of_fire	configs/yama.loc	low	near chasm_of_fire ids
-loc	56344	floorkit_summoning03_northeast02	minigames/minigame_chasm_of_fire	configs/yama.loc	low	near chasm_of_fire ids
-loc	56341	floorkit_summoning03_northwest01	minigames/minigame_chasm_of_fire	configs/yama.loc	low	near chasm_of_fire ids
-loc	56345	floorkit_summoning03_northwest02	minigames/minigame_chasm_of_fire	configs/yama.loc	low	near chasm_of_fire ids
-loc	56342	floorkit_summoning03_southeast01	minigames/minigame_chasm_of_fire	configs/yama.loc	low	near chasm_of_fire ids
-loc	56346	floorkit_summoning03_southeast02	minigames/minigame_chasm_of_fire	configs/yama.loc	low	near chasm_of_fire ids
-loc	56343	floorkit_summoning03_southwest01	minigames/minigame_chasm_of_fire	configs/yama.loc	low	near chasm_of_fire ids
-loc	56347	floorkit_summoning03_southwest02	minigames/minigame_chasm_of_fire	configs/yama.loc	low	near chasm_of_fire ids
-loc	51299	floorkit_sun01_corner01	areas/area_neypotzli	configs/neypotzli.loc	medium	near neypotzli sun kit
-loc	51289	floorkit_sun01_diagonal02	areas/area_neypotzli	configs/neypotzli.loc	medium	near neypotzli sun kit
-loc	51290	floorkit_sun01_diagonal02_mirror	areas/area_neypotzli	configs/neypotzli.loc	medium	near neypotzli sun kit
-loc	51291	floorkit_sun01_diagonal02a	areas/area_neypotzli	configs/neypotzli.loc	medium	near neypotzli sun kit
-loc	51292	floorkit_sun01_diagonal02a_mirror	areas/area_neypotzli	configs/neypotzli.loc	medium	near neypotzli sun kit
-loc	51293	floorkit_sun01_diagonal02b	areas/area_neypotzli	configs/neypotzli.loc	medium	near neypotzli sun kit
-loc	51294	floorkit_sun01_diagonal02c	areas/area_neypotzli	configs/neypotzli.loc	medium	near neypotzli sun kit
-loc	51295	floorkit_sun01_diagonal02c_mirror	areas/area_neypotzli	configs/neypotzli.loc	medium	near neypotzli sun kit
-loc	51296	floorkit_sun01_diagonal02d	areas/area_neypotzli	configs/neypotzli.loc	medium	near neypotzli sun kit
-loc	51297	floorkit_sun01_diagonal02d_mirror	areas/area_neypotzli	configs/neypotzli.loc	medium	near neypotzli sun kit
-loc	51298	floorkit_sun01_diagonal02e	areas/area_neypotzli	configs/neypotzli.loc	medium	near neypotzli sun kit
-loc	51280	floorkit_sun01_half01a	areas/area_neypotzli	configs/neypotzli.loc	medium	near neypotzli sun kit
-loc	51272	floorkit_sun01_straight01	areas/area_neypotzli	configs/neypotzli.loc	medium	near neypotzli sun kit
-loc	56449	caerula_bush	quests/quest_shadowsofcustodia	configs/shadowsofcustodia.loc	medium	near shadowsofcustodia locs
-loc	51273	floorkit_sun01_straight01a	areas/area_neypotzli	configs/neypotzli.loc	medium	near neypotzli sun kit
-loc	51274	floorkit_sun01_straight01b	areas/area_neypotzli	configs/neypotzli.loc	medium	near neypotzli sun kit
-loc	51275	floorkit_sun01_straight01c	areas/area_neypotzli	configs/neypotzli.loc	medium	near neypotzli sun kit
-loc	51276	floorkit_sun01_straight01c_mirror	areas/area_neypotzli	configs/neypotzli.loc	medium	near neypotzli sun kit
-loc	51277	floorkit_sun01_straight01d	areas/area_neypotzli	configs/neypotzli.loc	medium	near neypotzli sun kit
-loc	51278	floorkit_sun01_straight01d_mirror	areas/area_neypotzli	configs/neypotzli.loc	medium	near neypotzli sun kit
-loc	30665	fossil_flora_swamp_pitcher	areas/area_fossil_island	configs/fossil_island.loc	high	stem fossil; placed fossil island
-loc	51279	floorkit_sun01_straight01e	areas/area_neypotzli	configs/neypotzli.loc	medium	near neypotzli sun kit
-loc	51281	floorkit_sun01_triangle01	areas/area_neypotzli	configs/neypotzli.loc	medium	near neypotzli sun kit
-loc	51283	floorkit_sun01_triangle02	areas/area_neypotzli	configs/neypotzli.loc	medium	near neypotzli sun kit
-loc	51282	floorkit_sun01_triangle01_mirror	areas/area_neypotzli	configs/neypotzli.loc	medium	near neypotzli sun kit
-loc	51284	floorkit_sun01_triangle02_mirror	areas/area_neypotzli	configs/neypotzli.loc	medium	near neypotzli sun kit
-loc	51285	floorkit_sun01_triangle02a	areas/area_neypotzli	configs/neypotzli.loc	medium	near neypotzli sun kit
-loc	51286	floorkit_sun01_triangle02a_mirror	areas/area_neypotzli	configs/neypotzli.loc	medium	near neypotzli sun kit
-loc	51287	floorkit_sun01_triangle02b	areas/area_neypotzli	configs/neypotzli.loc	medium	near neypotzli sun kit
-loc	51288	floorkit_sun01_triangle02b_mirror	areas/area_neypotzli	configs/neypotzli.loc	medium	near neypotzli sun kit
-loc	45381	floorkit_tomb_damaged01	minigames/minigame_toa	configs/toa.loc	medium	near toa tomb ids
-loc	51930	floorkit_wooden02_default02	areas/area_varlamore	configs/varlamore.loc	medium	family floorkit_wooden02 varlamore
-loc	670	floorlever_off	general	configs/floorlever.loc	medium	near general floor levers
-loc	669	floorlever_on	general	configs/floorlever.loc	medium	near general floor levers
-loc	706	floorweb	general	configs/web.loc	medium	placed in three areas
-loc	51585	flora_mushroom01_imcando01	areas/area_cam_torum	configs/cam_torum.loc	medium	imcando kit; near cam_torum
-loc	51586	flora_mushroom01_imcando02	areas/area_cam_torum	configs/cam_torum.loc	medium	imcando kit; near cam_torum
-loc	2775	flour_mill_icon	general	configs/map_icons.loc	low	icon; placed in several areas
-loc	57586	food_group02_juices01	areas/area_tlati	configs/tlati.loc	low	near tlati picnic ids
-loc	2769	food_store_icon	general	configs/map_icons.loc	low	icon; placed in several areas
-loc	47500	forestry_shop_icon	general	configs/map_icons.loc	low	icon; placed in several areas
-loc	58123	fortis_rugmiddle_shipwright_icon	areas/area_varlamore	configs/varlamore.loc	low	near varlamore Fortis ids
-loc	30684	fossil_dkl_bridge	minigames/minigame_lithkren	configs/lithkren.loc	medium	near lithkren dkl locs
-loc	30699	fossil_dkl_catwalk_1	minigames/minigame_lithkren	configs/lithkren.loc	medium	near lithkren dkl locs
-loc	30695	fossil_dkl_floor_panel_1	minigames/minigame_lithkren	configs/lithkren.loc	medium	near lithkren dkl locs
-loc	30696	fossil_dkl_floor_panel_2	minigames/minigame_lithkren	configs/lithkren.loc	medium	near lithkren dkl locs
-loc	30697	fossil_dkl_floor_panel_3	minigames/minigame_lithkren	configs/lithkren.loc	medium	near lithkren dkl locs
-loc	30698	fossil_dkl_floor_panel_4	minigames/minigame_lithkren	configs/lithkren.loc	medium	near lithkren dkl locs
-loc	30707	fossil_dkl_floor_panel_corner	minigames/minigame_lithkren	configs/lithkren.loc	medium	near lithkren dkl locs
-loc	30706	fossil_dkl_floor_panel_edge	minigames/minigame_lithkren	configs/lithkren.loc	medium	near lithkren dkl locs
+loc	60742	fai_varrock_stepladders_easter26	seasonal	seasonal.loc	low	easter26 event; names seasonal and varrock
+loc	60837	fai_varrock_suitofarmour_easter26	seasonal	seasonal.loc	low	easter26 event; names seasonal and varrock
+loc	60828	fai_varrock_sword_table_easter26	seasonal	seasonal.loc	low	easter26 event; names seasonal and varrock
+loc	23893	fai_varrock_tudor_kit	areas/area_varrock	varrock.loc	high	stem fai_varrock; near varrock
+loc	23894	fai_varrock_tudor_kit_mirror	areas/area_varrock	varrock.loc	high	stem fai_varrock; near varrock
+loc	23864	fai_varrock_watchtower_roof_lvl4	areas/area_varrock	varrock.loc	high	stem fai_varrock; near varrock
+loc	59728	sailing_shipyard_harbour_walls_straight02	sailing	sailing.loc	high	family sailing_shipyard_harbour_walls
+loc	2567	fai_varrock_windmill_column	areas/area_varrock	varrock.loc	high	stem fai_varrock; near varrock
+loc	3629	fai_varrock_woodcutter_house_blend_right	areas/area_varrock	varrock.loc	high	stem fai_varrock; near varrock
+loc	23855	fai_varrock_wooden_railing_cut_r	areas/area_varrock	varrock.loc	high	stem fai_varrock; near varrock
+loc	23856	fai_varrock_woodenrailing_filler	areas/area_varrock	varrock.loc	high	stem fai_varrock; near varrock
+loc	11585	fai_viking_roof_filler	areas/area_barbarian_village	barbarian_village.loc	low	viking roof; near barbarian_village
+loc	12697	fai_wiztower_floor_basic	areas/area_wizard_tower	wizard_tower.loc	high	stem fai_wiztower; near wizard_tower
+loc	12699	fai_wiztower_floor_recessed	areas/area_wizard_tower	wizard_tower.loc	high	stem fai_wiztower; near wizard_tower
+loc	41022	fai_wiztower_poor_door_inactive	areas/area_wizard_tower	wizard_tower.loc	high	stem fai_wiztower; near wizard_tower
+loc	12679	fai_wiztower_upper_walls_3_terminator	areas/area_wizard_tower	wizard_tower.loc	high	stem fai_wiztower; near wizard_tower
+loc	12678	fai_wiztower_upper_walls_l2_5_terminator_lft	areas/area_wizard_tower	wizard_tower.loc	high	stem fai_wiztower; near wizard_tower
+loc	12677	fai_wiztower_upper_walls_l2_5_terminator_rht	areas/area_wizard_tower	wizard_tower.loc	high	stem fai_wiztower; near wizard_tower
+loc	12681	fai_wiztower_upper_walls_l2_window	areas/area_wizard_tower	wizard_tower.loc	high	stem fai_wiztower; near wizard_tower
+loc	12675	fai_wiztower_upper_walls_terminator_left	areas/area_wizard_tower	wizard_tower.loc	high	stem fai_wiztower; near wizard_tower
+loc	12676	fai_wiztower_upper_walls_terminator_right	areas/area_wizard_tower	wizard_tower.loc	high	stem fai_wiztower; near wizard_tower
+loc	12673	fai_wiztower_wall_battlements2	areas/area_wizard_tower	wizard_tower.loc	high	stem fai_wiztower; near wizard_tower
+loc	12667	fai_wiztower_walls_3_terminator	areas/area_wizard_tower	wizard_tower.loc	high	stem fai_wiztower; near wizard_tower
+loc	28329	archeuus_library_bookcase_g2_end_left_02_door_05_blue	areas/area_arceuus	arceuus.loc	high	stem archeuus; near arceuus
+loc	12668	fai_wiztower_walls_l2	areas/area_wizard_tower	wizard_tower.loc	high	stem fai_wiztower; near wizard_tower
+loc	12666	fai_wiztower_walls_l2_5_terminator_lft	areas/area_wizard_tower	wizard_tower.loc	high	stem fai_wiztower; near wizard_tower
+loc	12665	fai_wiztower_walls_l2_5_terminator_rht	areas/area_wizard_tower	wizard_tower.loc	high	stem fai_wiztower; near wizard_tower
+loc	12670	fai_wiztower_walls_l2_window	areas/area_wizard_tower	wizard_tower.loc	high	stem fai_wiztower; near wizard_tower
+loc	12099	fairy_mushroom_ring_corner2	general	fairy_mushroom_ring.loc	high	family fairy_mushroom_ring general
+loc	12098	fairy_mushroom_ring_edge2	general	fairy_mushroom_ring.loc	high	family fairy_mushroom_ring general
+loc	12087	fairy_tree1	areas/area_lostcity	lostcity.loc	high	family fairy_tree lostcity
+loc	12022	fairy_wall_fill_mush_green	quests/quest_fairytale2	fairytale2.loc	medium	near fairytale2 fairy walls
+loc	12023	fairy_wall_fill_mush_red	quests/quest_fairytale2	fairytale2.loc	medium	near fairytale2 fairy walls
+loc	12025	fairy_wall_fill_plain	quests/quest_fairytale2	fairytale2.loc	medium	near fairytale2 fairy walls
+loc	12024	fairy_wall_fill_tentacle	quests/quest_fairytale2	fairytale2.loc	medium	near fairytale2 fairy walls
+loc	12030	fairy_wall_lv2_mid_fill_tri	areas/area_lostcity	lostcity.loc	low	near lostcity fairy wall ids
+loc	12028	fairy_wall_mid_fill_tri	areas/area_lostcity	lostcity.loc	low	near lostcity fairy wall ids
+loc	1064	fancydresssign	general	shopsign.loc	low	shop sign; near signs of many areas
+loc	5531	favour_cavewall_top5_shorter	quests/quest_onesmallfavour	onesmallfavour.loc	high	stem favour; near onesmallfavour
+loc	5532	favour_cavewall_top_higher_shorter	quests/quest_onesmallfavour	onesmallfavour.loc	high	stem favour; near onesmallfavour
+loc	5834	favour_low_detail_roof	quests/quest_onesmallfavour	onesmallfavour.loc	high	stem favour; near onesmallfavour
+loc	6453	fd_fw_cave_railings	quests/quest_deserttreasure	deserttreasure.loc	low	near deserttreasure ids
+loc	61141	fence_sangvesti01_stakes01	areas/area_vampyrium	vampyrium.loc	high	stem sangvesti; placed vampyrium
+loc	61142	fence_sangvesti01_stakes02	areas/area_vampyrium	vampyrium.loc	high	stem sangvesti; placed vampyrium
+loc	1007	fence_terminator_left	general	fence.loc	medium	fence placed in several areas
+loc	1008	fence_terminator_right	general	fence.loc	medium	fence placed in several areas
+loc	58049	fence_wood_basic01	general	fence.loc	medium	fence placed in several areas
+loc	58050	fence_wood_basic01_mirror	general	fence.loc	medium	fence placed in several areas
+loc	50038	fencing_icy	seasonal	seasonal.loc	low	icy fence; near seasonal ids
+loc	5193	fenk_interior_wall_vari	quests/quest_fenkenstrain	fenkenstrain.loc	high	stem fenk; near fenkenstrain
+loc	725	fire_graphic	general	fire.loc	low	wiztorch fire; near mixed
+loc	716	firewall_diagonal	minigames/minigame_chasm_of_fire	yama.loc	medium	names chasm_of_fire records
+loc	715	firewall_straight	minigames/minigame_chasm_of_fire	yama.loc	medium	names chasm_of_fire records
+loc	3207	fishingplatform_support	areas/area_fishing_platform	fishing_platform.loc	medium	stem fishingplatform
+loc	52969	flag01	general	flag.loc	low	near mixed folders
+loc	3110	flag_entrancebase	minigames/game_duelarena	duel.loc	medium	near duelarena flags
+loc	52328	floor_civitas_corner01	minigames/minigame_colosseum	colosseum.loc	low	civitas floor; near varlamore and colosseum
+loc	52329	floor_civitas_corner02	minigames/minigame_colosseum	colosseum.loc	low	civitas floor; near varlamore and colosseum
+loc	52330	floor_civitas_diagonal01	minigames/minigame_colosseum	colosseum.loc	low	civitas floor; near varlamore and colosseum
+loc	52331	floor_civitas_diagonal02	minigames/minigame_colosseum	colosseum.loc	low	civitas floor; near varlamore and colosseum
+loc	52338	floor_civitas_edge01_dark03	minigames/minigame_colosseum	colosseum.loc	medium	family floor_civitas_edge01_dark colosseum
+loc	52326	floor_civitas_side01	minigames/minigame_colosseum	colosseum.loc	low	civitas floor; near varlamore and colosseum
+loc	52327	floor_civitas_side02	minigames/minigame_colosseum	colosseum.loc	low	civitas floor; near varlamore and colosseum
+loc	766	floor_depth1	general	floor_depth.loc	medium	placed in many areas
+loc	768	floor_depth3	general	floor_depth.loc	medium	placed in many areas
+loc	1003	floor_depth5	general	floor_depth.loc	medium	placed in many areas
+loc	3864	floor_depth4	general	floor_depth.loc	medium	placed in many areas
+loc	769	floor_depth1_grey	general	floor_depth.loc	medium	placed in many areas
+loc	770	floor_depth2_grey	general	floor_depth.loc	medium	placed in many areas
+loc	5601	floor_depth3_grey	general	floor_depth.loc	medium	placed in many areas
+loc	5602	floor_depth4_grey	general	floor_depth.loc	medium	placed in many areas
+loc	5600	floor_depth4_inverted	general	floor_depth.loc	medium	placed in many areas
+loc	5603	floor_depth5_grey	general	floor_depth.loc	medium	placed in many areas
+loc	21704	floor_hell_stone_decor_01	areas/area_karamja	karamja.loc	low	hell stone decor; near karamja
+loc	21705	floor_hell_stone_decor_02	areas/area_karamja	karamja.loc	low	hell stone decor; near karamja
+loc	21706	floor_hell_stone_decor_03	areas/area_karamja	karamja.loc	low	hell stone decor; near karamja
+loc	21707	floor_hell_stone_decor_04	areas/area_karamja	karamja.loc	low	hell stone decor; near karamja
+loc	58586	floor_pier_ship_edge	sailing	sailing.loc	medium	near sailing pier ids
+loc	58585	floor_pier_ship_edge_diagonal	sailing	sailing.loc	medium	near sailing pier ids
+loc	58587	floor_pier_ship_edge_diagonal_mirror	sailing	sailing.loc	medium	near sailing pier ids
+loc	58588	floor_pier_ship_edge_mirror	sailing	sailing.loc	medium	near sailing pier ids
+loc	37633	floor_shadow_1x1	general	floor_shadow.loc	low	near mixed; placed varlamore
+loc	37632	floor_shadow_3x3	general	floor_shadow.loc	low	near mixed; placed varlamore
+loc	52502	floor_trapdoor_end01	areas/area_varlamore	varlamore.loc	medium	near varlamore floor kit
+loc	36949	sote_light_2_c_7_west	quests/quest_songoftheelves	songoftheelves.loc	high	stem sote; names songoftheelves
+loc	52503	floor_trapdoor_end02	areas/area_varlamore	varlamore.loc	medium	near varlamore floor kit
+loc	52504	floor_trapdoor_middle01	areas/area_varlamore	varlamore.loc	medium	near varlamore floor kit
+loc	52505	floor_trapdoor_middle02	areas/area_varlamore	varlamore.loc	medium	near varlamore floor kit
+loc	52506	floor_trapdoor_side01	areas/area_varlamore	varlamore.loc	medium	near varlamore floor kit
+loc	52507	floor_trapdoor_side02	areas/area_varlamore	varlamore.loc	medium	near varlamore floor kit
+loc	52508	floor_trapdoor_side03	areas/area_varlamore	varlamore.loc	medium	near varlamore floor kit
+loc	55091	floorkit_aldarin_wood01_corner01	areas/area_varlamore	varlamore.loc	medium	Aldarin kit; near varlamore
+loc	55092	floorkit_aldarin_wood01_corner01_m	areas/area_varlamore	varlamore.loc	medium	Aldarin kit; near varlamore
+loc	55093	floorkit_aldarin_wood01_cutoff01	areas/area_varlamore	varlamore.loc	medium	Aldarin kit; near varlamore
+loc	55090	floorkit_aldarin_wood01_default01	areas/area_varlamore	varlamore.loc	medium	Aldarin kit; near varlamore
+loc	53122	floorkit_easter24_rug01_corner01	seasonal	seasonal.loc	high	stem easter24; near seasonal
+loc	53121	floorkit_easter24_rug01_end01	seasonal	seasonal.loc	high	stem easter24; near seasonal
+loc	53123	floorkit_easter24_rug01_middle01	seasonal	seasonal.loc	high	stem easter24; near seasonal
+loc	53119	floorkit_easter24_rug01_side01	seasonal	seasonal.loc	high	stem easter24; near seasonal
+loc	53120	floorkit_easter24_rug01_side02	seasonal	seasonal.loc	high	stem easter24; near seasonal
+loc	56349	floorkit_gradient02_corner01_brightred	minigames/minigame_chasm_of_fire	yama.loc	medium	near chasm_of_fire; placed yamas_lair
+loc	56350	floorkit_gradient02_diagonal01_brightred	minigames/minigame_chasm_of_fire	yama.loc	medium	near chasm_of_fire; placed yamas_lair
+loc	56351	floorkit_gradient02_diagonal02_brightred	minigames/minigame_chasm_of_fire	yama.loc	medium	near chasm_of_fire; placed yamas_lair
+loc	56352	floorkit_gradient02_diagonal03_brightred	minigames/minigame_chasm_of_fire	yama.loc	medium	near chasm_of_fire; placed yamas_lair
+loc	56355	floorkit_gradient02_half01_brightred	minigames/minigame_chasm_of_fire	yama.loc	medium	near chasm_of_fire; placed yamas_lair
+loc	56356	floorkit_gradient02_rshape01_brightred	minigames/minigame_chasm_of_fire	yama.loc	medium	near chasm_of_fire; placed yamas_lair
+loc	56348	floorkit_gradient02_straight01_brightred	minigames/minigame_chasm_of_fire	yama.loc	medium	near chasm_of_fire; placed yamas_lair
+loc	56353	floorkit_gradient02_triangle01_brightred	minigames/minigame_chasm_of_fire	yama.loc	medium	near chasm_of_fire; placed yamas_lair
+loc	56354	floorkit_gradient02_triangle02_brightred	minigames/minigame_chasm_of_fire	yama.loc	medium	near chasm_of_fire; placed yamas_lair
+loc	56357	floorkit_gradient02_tshape01_brightred	minigames/minigame_chasm_of_fire	yama.loc	medium	near chasm_of_fire; placed yamas_lair
+loc	51201	floorkit_gradient03_corner01	areas/area_neypotzli	neypotzli.loc	medium	near neypotzli gradient kit
+loc	51202	floorkit_gradient03_diagonal01	areas/area_neypotzli	neypotzli.loc	medium	near neypotzli gradient kit
+loc	51203	floorkit_gradient03_diagonal02	areas/area_neypotzli	neypotzli.loc	medium	near neypotzli gradient kit
+loc	51204	floorkit_gradient03_diagonal03	areas/area_neypotzli	neypotzli.loc	medium	near neypotzli gradient kit
+loc	51207	floorkit_gradient03_half01	areas/area_neypotzli	neypotzli.loc	medium	near neypotzli gradient kit
+loc	51200	floorkit_gradient03_straight01	areas/area_neypotzli	neypotzli.loc	medium	near neypotzli gradient kit
+loc	51205	floorkit_gradient03_triangle01	areas/area_neypotzli	neypotzli.loc	medium	near neypotzli gradient kit
+loc	51206	floorkit_gradient03_triangle02	areas/area_neypotzli	neypotzli.loc	medium	near neypotzli gradient kit
+loc	54301	floorkit_gradient05_full01	areas/area_tapoyauik	tapoyauik.loc	medium	near amoxliatl and tapoyauik
+loc	54302	floorkit_gradient05_full02	areas/area_tapoyauik	tapoyauik.loc	medium	near amoxliatl and tapoyauik
+loc	54292	floorkit_gradient05_corner01	areas/area_tapoyauik	tapoyauik.loc	medium	near amoxliatl and tapoyauik
+loc	54293	floorkit_gradient05_corner02	areas/area_tapoyauik	tapoyauik.loc	medium	near amoxliatl and tapoyauik
+loc	54294	floorkit_gradient05_diagonal01	areas/area_tapoyauik	tapoyauik.loc	medium	near amoxliatl and tapoyauik
+loc	54296	floorkit_gradient05_diagonal02	areas/area_tapoyauik	tapoyauik.loc	medium	near amoxliatl and tapoyauik
+loc	54297	floorkit_gradient05_diagonal03	areas/area_tapoyauik	tapoyauik.loc	medium	near amoxliatl and tapoyauik
+loc	54295	floorkit_gradient05_diagonal01_offset	areas/area_tapoyauik	tapoyauik.loc	medium	near amoxliatl and tapoyauik
+loc	54300	floorkit_gradient05_half01	areas/area_tapoyauik	tapoyauik.loc	medium	near amoxliatl and tapoyauik
+loc	54291	floorkit_gradient05_straight01	areas/area_tapoyauik	tapoyauik.loc	medium	near amoxliatl and tapoyauik
+loc	54298	floorkit_gradient05_triangle01	areas/area_tapoyauik	tapoyauik.loc	medium	near amoxliatl and tapoyauik
+loc	54299	floorkit_gradient05_triangle02	areas/area_tapoyauik	tapoyauik.loc	medium	near amoxliatl and tapoyauik
+loc	54349	floorkit_gradient06_corner01	areas/area_tapoyauik	tapoyauik.loc	medium	near tapoyauik gradient kit
+loc	54348	floorkit_gradient06_straight01	areas/area_tapoyauik	tapoyauik.loc	medium	near tapoyauik gradient kit
+loc	54358	floorkit_gradient07_corner01	general	floorkit_gradient.loc	low	near general gradient kit
+loc	54354	floorkit_gradient07_diagonal01	general	floorkit_gradient.loc	low	near general gradient kit
+loc	50749	colosseum_entrance_outside	minigames/minigame_colosseum	colosseum.loc	high	placed colosseum; maplink users
+loc	54355	floorkit_gradient07_diagonal02	general	floorkit_gradient.loc	low	near general gradient kit
+loc	54356	floorkit_gradient07_diagonal03	general	floorkit_gradient.loc	low	near general gradient kit
+loc	54357	floorkit_gradient07_diagonal04	general	floorkit_gradient.loc	low	near general gradient kit
+loc	54359	floorkit_gradient07_straight01	general	floorkit_gradient.loc	low	near general gradient kit
+loc	54360	floorkit_gradient07_straight01_dark01	general	floorkit_gradient.loc	low	near general gradient kit
+loc	54361	floorkit_gradient07_straight01_dark02	general	floorkit_gradient.loc	low	near general gradient kit
+loc	54362	floorkit_gradient07_straight01_dark03	general	floorkit_gradient.loc	low	near general gradient kit
+loc	51483	floorkit_icosahedron01_falloff05	areas/area_varlamore_underground	varlamore_underground.loc	low	near varlamore_underground
+loc	54659	floorkit_losanium02_corner01	areas/area_tapoyauik	tapoyauik.loc	medium	near tapoyauik and cam_torum
+loc	54660	floorkit_losanium02_corner01_m	areas/area_tapoyauik	tapoyauik.loc	medium	near tapoyauik and cam_torum
+loc	54661	floorkit_losanium02_crack01	areas/area_tapoyauik	tapoyauik.loc	medium	near tapoyauik and cam_torum
+loc	54662	floorkit_losanium02_crack02	areas/area_tapoyauik	tapoyauik.loc	medium	near tapoyauik and cam_torum
+loc	54663	floorkit_losanium02_crack04	areas/area_tapoyauik	tapoyauik.loc	medium	near tapoyauik and cam_torum
+loc	54664	floorkit_losanium02_crack05	areas/area_tapoyauik	tapoyauik.loc	medium	near tapoyauik and cam_torum
+loc	54655	floorkit_losanium02_diag01	areas/area_tapoyauik	tapoyauik.loc	medium	near tapoyauik and cam_torum
+loc	54656	floorkit_losanium02_diag02	areas/area_tapoyauik	tapoyauik.loc	medium	near tapoyauik and cam_torum
+loc	54657	floorkit_losanium02_diag01_m	areas/area_tapoyauik	tapoyauik.loc	medium	near tapoyauik and cam_torum
+loc	54658	floorkit_losanium02_diag02_m	areas/area_tapoyauik	tapoyauik.loc	medium	near tapoyauik and cam_torum
+loc	54653	floorkit_losanium02_entrance01	areas/area_tapoyauik	tapoyauik.loc	medium	near tapoyauik and cam_torum
+loc	54654	floorkit_losanium02_middle01	areas/area_tapoyauik	tapoyauik.loc	medium	near tapoyauik and cam_torum
+loc	56653	floorkit_losanium03_entrance01	quests/quest_finaldawn	finaldawn.loc	low	near finaldawn ids
+loc	61066	floorkit_maggot01_15x2	areas/area_vampyrium	vampyrium.loc	medium	near vampyrium maggot kit
+loc	61072	floorkit_maggot01_corner01_5x3	areas/area_vampyrium	vampyrium.loc	medium	near vampyrium maggot kit
+loc	61073	floorkit_maggot01_corner02_5x3	areas/area_vampyrium	vampyrium.loc	medium	near vampyrium maggot kit
+loc	61070	floorkit_maggot01_eggs01	areas/area_vampyrium	vampyrium.loc	medium	near vampyrium maggot kit
+loc	61071	floorkit_maggot01_eggs02	areas/area_vampyrium	vampyrium.loc	medium	near vampyrium maggot kit
+loc	61077	floorkit_maggot01_end01	areas/area_vampyrium	vampyrium.loc	medium	near vampyrium maggot kit
+loc	61075	floorkit_maggot01_half01	areas/area_vampyrium	vampyrium.loc	medium	near vampyrium maggot kit
+loc	61076	floorkit_maggot01_half01_m	areas/area_vampyrium	vampyrium.loc	medium	near vampyrium maggot kit
+loc	61068	floorkit_maggot01_hole02	areas/area_vampyrium	vampyrium.loc	medium	near vampyrium maggot kit
+loc	61069	floorkit_maggot01_hole03	areas/area_vampyrium	vampyrium.loc	medium	near vampyrium maggot kit
+loc	61067	floorkit_maggot01_hole01_2x2	areas/area_vampyrium	vampyrium.loc	medium	near vampyrium maggot kit
+loc	61065	floorkit_maggot01_middle01	areas/area_vampyrium	vampyrium.loc	medium	near vampyrium maggot kit
+loc	61074	floorkit_maggot01_middle01_5x3	areas/area_vampyrium	vampyrium.loc	medium	near vampyrium maggot kit
+loc	61079	floorkit_maggot02_half01	areas/area_vampyrium	vampyrium.loc	medium	near vampyrium maggot kit
+loc	61078	floorkit_maggot02_middle01	areas/area_vampyrium	vampyrium.loc	medium	near vampyrium maggot kit
+loc	61083	floorkit_maggot03_corner01	areas/area_vampyrium	vampyrium.loc	medium	near vampyrium maggot kit
+loc	61085	floorkit_maggot03_corner02	areas/area_vampyrium	vampyrium.loc	medium	near vampyrium maggot kit
+loc	61084	floorkit_maggot03_corner01_m	areas/area_vampyrium	vampyrium.loc	medium	near vampyrium maggot kit
+loc	61080	floorkit_maggot03_default01	areas/area_vampyrium	vampyrium.loc	medium	near vampyrium maggot kit
+loc	61081	floorkit_maggot03_default02	areas/area_vampyrium	vampyrium.loc	medium	near vampyrium maggot kit
+loc	61082	floorkit_maggot03_default03	areas/area_vampyrium	vampyrium.loc	medium	near vampyrium maggot kit
+loc	61087	floorkit_maggot03_end01	areas/area_vampyrium	vampyrium.loc	medium	near vampyrium maggot kit
+loc	61088	floorkit_maggot03_end01_m	areas/area_vampyrium	vampyrium.loc	medium	near vampyrium maggot kit
+loc	61086	floorkit_maggot03_half01	areas/area_vampyrium	vampyrium.loc	medium	near vampyrium maggot kit
+loc	47440	floorkit_summoning01_north01	general	floorkit_summoning.loc	low	summoning circle; near mixed
+loc	56402	floorkit_summoning01_north01_purple01	general	floorkit_summoning.loc	low	summoning circle; near mixed
+loc	47436	floorkit_summoning01_northeast01	general	floorkit_summoning.loc	low	summoning circle; near mixed
+loc	47441	floorkit_summoning01_northeast02	general	floorkit_summoning.loc	low	summoning circle; near mixed
+loc	56403	floorkit_summoning01_northeast02_purple01	general	floorkit_summoning.loc	low	summoning circle; near mixed
+loc	47437	floorkit_summoning01_northwest01	general	floorkit_summoning.loc	low	summoning circle; near mixed
+loc	47442	floorkit_summoning01_northwest02	general	floorkit_summoning.loc	low	summoning circle; near mixed
+loc	56404	floorkit_summoning01_northwest02_purple01	general	floorkit_summoning.loc	low	summoning circle; near mixed
+loc	47443	floorkit_summoning01_south01	general	floorkit_summoning.loc	low	summoning circle; near mixed
+loc	56405	floorkit_summoning01_south01_purple01	general	floorkit_summoning.loc	low	summoning circle; near mixed
+loc	47438	floorkit_summoning01_southeast01	general	floorkit_summoning.loc	low	summoning circle; near mixed
+loc	47444	floorkit_summoning01_southeast02	general	floorkit_summoning.loc	low	summoning circle; near mixed
+loc	56406	floorkit_summoning01_southeast02_purple01	general	floorkit_summoning.loc	low	summoning circle; near mixed
+loc	47439	floorkit_summoning01_southwest01	general	floorkit_summoning.loc	low	summoning circle; near mixed
+loc	47445	floorkit_summoning01_southwest02	general	floorkit_summoning.loc	low	summoning circle; near mixed
+loc	56407	floorkit_summoning01_southwest02_purple01	general	floorkit_summoning.loc	low	summoning circle; near mixed
+loc	51397	floorkit_summoning02_corner01	areas/area_neypotzli	neypotzli.loc	low	near neypotzli ids
+loc	56340	floorkit_summoning03_northeast01	minigames/minigame_chasm_of_fire	yama.loc	low	near chasm_of_fire ids
+loc	56344	floorkit_summoning03_northeast02	minigames/minigame_chasm_of_fire	yama.loc	low	near chasm_of_fire ids
+loc	56341	floorkit_summoning03_northwest01	minigames/minigame_chasm_of_fire	yama.loc	low	near chasm_of_fire ids
+loc	56345	floorkit_summoning03_northwest02	minigames/minigame_chasm_of_fire	yama.loc	low	near chasm_of_fire ids
+loc	56342	floorkit_summoning03_southeast01	minigames/minigame_chasm_of_fire	yama.loc	low	near chasm_of_fire ids
+loc	56346	floorkit_summoning03_southeast02	minigames/minigame_chasm_of_fire	yama.loc	low	near chasm_of_fire ids
+loc	56343	floorkit_summoning03_southwest01	minigames/minigame_chasm_of_fire	yama.loc	low	near chasm_of_fire ids
+loc	56347	floorkit_summoning03_southwest02	minigames/minigame_chasm_of_fire	yama.loc	low	near chasm_of_fire ids
+loc	51299	floorkit_sun01_corner01	areas/area_neypotzli	neypotzli.loc	medium	near neypotzli sun kit
+loc	51289	floorkit_sun01_diagonal02	areas/area_neypotzli	neypotzli.loc	medium	near neypotzli sun kit
+loc	51290	floorkit_sun01_diagonal02_mirror	areas/area_neypotzli	neypotzli.loc	medium	near neypotzli sun kit
+loc	51291	floorkit_sun01_diagonal02a	areas/area_neypotzli	neypotzli.loc	medium	near neypotzli sun kit
+loc	51292	floorkit_sun01_diagonal02a_mirror	areas/area_neypotzli	neypotzli.loc	medium	near neypotzli sun kit
+loc	51293	floorkit_sun01_diagonal02b	areas/area_neypotzli	neypotzli.loc	medium	near neypotzli sun kit
+loc	51294	floorkit_sun01_diagonal02c	areas/area_neypotzli	neypotzli.loc	medium	near neypotzli sun kit
+loc	51295	floorkit_sun01_diagonal02c_mirror	areas/area_neypotzli	neypotzli.loc	medium	near neypotzli sun kit
+loc	51296	floorkit_sun01_diagonal02d	areas/area_neypotzli	neypotzli.loc	medium	near neypotzli sun kit
+loc	51297	floorkit_sun01_diagonal02d_mirror	areas/area_neypotzli	neypotzli.loc	medium	near neypotzli sun kit
+loc	51298	floorkit_sun01_diagonal02e	areas/area_neypotzli	neypotzli.loc	medium	near neypotzli sun kit
+loc	51280	floorkit_sun01_half01a	areas/area_neypotzli	neypotzli.loc	medium	near neypotzli sun kit
+loc	51272	floorkit_sun01_straight01	areas/area_neypotzli	neypotzli.loc	medium	near neypotzli sun kit
+loc	56449	caerula_bush	quests/quest_shadowsofcustodia	shadowsofcustodia.loc	medium	near shadowsofcustodia locs
+loc	51273	floorkit_sun01_straight01a	areas/area_neypotzli	neypotzli.loc	medium	near neypotzli sun kit
+loc	51274	floorkit_sun01_straight01b	areas/area_neypotzli	neypotzli.loc	medium	near neypotzli sun kit
+loc	51275	floorkit_sun01_straight01c	areas/area_neypotzli	neypotzli.loc	medium	near neypotzli sun kit
+loc	51276	floorkit_sun01_straight01c_mirror	areas/area_neypotzli	neypotzli.loc	medium	near neypotzli sun kit
+loc	51277	floorkit_sun01_straight01d	areas/area_neypotzli	neypotzli.loc	medium	near neypotzli sun kit
+loc	51278	floorkit_sun01_straight01d_mirror	areas/area_neypotzli	neypotzli.loc	medium	near neypotzli sun kit
+loc	30665	fossil_flora_swamp_pitcher	areas/area_fossil_island	fossil_island.loc	high	stem fossil; placed fossil island
+loc	51279	floorkit_sun01_straight01e	areas/area_neypotzli	neypotzli.loc	medium	near neypotzli sun kit
+loc	51281	floorkit_sun01_triangle01	areas/area_neypotzli	neypotzli.loc	medium	near neypotzli sun kit
+loc	51283	floorkit_sun01_triangle02	areas/area_neypotzli	neypotzli.loc	medium	near neypotzli sun kit
+loc	51282	floorkit_sun01_triangle01_mirror	areas/area_neypotzli	neypotzli.loc	medium	near neypotzli sun kit
+loc	51284	floorkit_sun01_triangle02_mirror	areas/area_neypotzli	neypotzli.loc	medium	near neypotzli sun kit
+loc	51285	floorkit_sun01_triangle02a	areas/area_neypotzli	neypotzli.loc	medium	near neypotzli sun kit
+loc	51286	floorkit_sun01_triangle02a_mirror	areas/area_neypotzli	neypotzli.loc	medium	near neypotzli sun kit
+loc	51287	floorkit_sun01_triangle02b	areas/area_neypotzli	neypotzli.loc	medium	near neypotzli sun kit
+loc	51288	floorkit_sun01_triangle02b_mirror	areas/area_neypotzli	neypotzli.loc	medium	near neypotzli sun kit
+loc	45381	floorkit_tomb_damaged01	minigames/minigame_toa	toa.loc	medium	near toa tomb ids
+loc	51930	floorkit_wooden02_default02	areas/area_varlamore	varlamore.loc	medium	family floorkit_wooden02 varlamore
+loc	670	floorlever_off	general	floorlever.loc	medium	near general floor levers
+loc	669	floorlever_on	general	floorlever.loc	medium	near general floor levers
+loc	706	floorweb	general	web.loc	medium	placed in three areas
+loc	51585	flora_mushroom01_imcando01	areas/area_cam_torum	cam_torum.loc	medium	imcando kit; near cam_torum
+loc	51586	flora_mushroom01_imcando02	areas/area_cam_torum	cam_torum.loc	medium	imcando kit; near cam_torum
+loc	2775	flour_mill_icon	general	map_icons.loc	low	icon; placed in several areas
+loc	57586	food_group02_juices01	areas/area_tlati	tlati.loc	low	near tlati picnic ids
+loc	2769	food_store_icon	general	map_icons.loc	low	icon; placed in several areas
+loc	47500	forestry_shop_icon	general	map_icons.loc	low	icon; placed in several areas
+loc	58123	fortis_rugmiddle_shipwright_icon	areas/area_varlamore	varlamore.loc	low	near varlamore Fortis ids
+loc	30684	fossil_dkl_bridge	minigames/minigame_lithkren	lithkren.loc	medium	near lithkren dkl locs
+loc	30699	fossil_dkl_catwalk_1	minigames/minigame_lithkren	lithkren.loc	medium	near lithkren dkl locs
+loc	30695	fossil_dkl_floor_panel_1	minigames/minigame_lithkren	lithkren.loc	medium	near lithkren dkl locs
+loc	30696	fossil_dkl_floor_panel_2	minigames/minigame_lithkren	lithkren.loc	medium	near lithkren dkl locs
+loc	30697	fossil_dkl_floor_panel_3	minigames/minigame_lithkren	lithkren.loc	medium	near lithkren dkl locs
+loc	30698	fossil_dkl_floor_panel_4	minigames/minigame_lithkren	lithkren.loc	medium	near lithkren dkl locs
+loc	30707	fossil_dkl_floor_panel_corner	minigames/minigame_lithkren	lithkren.loc	medium	near lithkren dkl locs
+loc	30706	fossil_dkl_floor_panel_edge	minigames/minigame_lithkren	lithkren.loc	medium	near lithkren dkl locs

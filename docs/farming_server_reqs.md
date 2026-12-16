@@ -1,7 +1,7 @@
 # Farming (`farming_tools` 125, `farming_tools_side` 126, `farming_view` 179): what the server owed
 
 > **Layout note (2026-12-15).** Parts of this page predate the current content layout: every
-> record is now authored whole in one home under `server/scripts/<rev>/<area or feature>/configs/`,
+> record is now authored whole in one home under `scripts/<area or feature>/<rev>/`,
 > named by `pack/<world>/<type>.packsources` (docs/PACK_REVCONFIG.md, "The content layout as it is").
 > Where it names a `configs/<rev>/all.<type>` export, a `*.generated.<type>` layer or a tracked
 > `_unpack`, read the record in its home; a server-only param is a `server_param=` line.
@@ -73,7 +73,7 @@ wrong.
   `P_COUNTDIALOG`) but cannot be *reached* in this client for the same reason.
 - **The twelve capacities and the watering-can charge table are transcribed
   into content and marked as such.** The server still cannot read a cache
-  enum: `torirs_server_content.c` walks `.enum` under `server/scripts` only, so
+  enum: `torirs_server_content.c` walks `.enum` under `scripts` only, so
   `configs/osrs243/all.enum`'s 6,024 rank-0 enums are absent (stage 1 found the same
   thing). This is the one place in the feature where the server and the client
   hold the same number twice.
@@ -329,7 +329,7 @@ than to anything with a 2004 reference to adapt.
 - The store/withdraw click handler for `farming_tools`/`_side` — op text
   is dynamic but no handler body exists in this corpus.
 - Any NPC/object trigger that opens these interfaces — zero hits in
-  `server/scripts/` for any farming identifier; the access point is
+  `scripts/` for any farming identifier; the access point is
   unconfirmed.
 - The actual crop-growth/disease/compost-decay simulation — out of scope
   for an interface-discovery pass, flagged as the larger dependency.

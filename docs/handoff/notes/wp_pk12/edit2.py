@@ -18,10 +18,10 @@ s = s[:a] + '''# Records to take out of a file two features share: (old path, re
 # 15 seqs, 14 objs, 7 spotanims). One both bosses use, or neither, stays.
 TD = "scripts/bosses/boss_tormented_demons/torirs_extras/rs2012_tormented_demons."
 SPLITS = [
-    ("configs/torirs_extras/rs2012.npc", r"rs2012_tormented_demon_(magic|melee|ranged)$", TD + "npc"),
-    ("configs/torirs_extras/rs2012.spotanim", r"rs2012_td_", TD + "spotanim"),
-    ("configs/torirs_extras/rs2012.seq", r"rs2012_seq_(660|1091[7-9]|1092[0-35-9]|1096[15])$", TD + "seq"),
-    ("configs/torirs_extras/rs2012.obj",
+    ("scripts/bosses/boss_queen_black_dragon/torirs_extras/rs2012.npc", r"rs2012_tormented_demon_(magic|melee|ranged)$", TD + "npc"),
+    ("scripts/bosses/boss_queen_black_dragon/torirs_extras/rs2012.spotanim", r"rs2012_td_", TD + "spotanim"),
+    ("scripts/bosses/boss_queen_black_dragon/torirs_extras/rs2012.seq", r"rs2012_seq_(660|1091[7-9]|1092[0-35-9]|1096[15])$", TD + "seq"),
+    ("scripts/bosses/boss_queen_black_dragon/torirs_extras/rs2012.obj",
      r"rs2012_obj_(6746|12158|12159|12160|12163|12176|1447[2-7]|2026[89])$", TD + "obj"),
 ]
 ''' + s[b:]
@@ -67,9 +67,9 @@ sub('''
         shutil.rmtree(r)
         fixture(c, r)
         os.makedirs(os.path.join(c, "pack/torirs_extras"))
-        X = "server/scripts/torirs_extras/curses/configs/curses.varp"
+        X = "scripts/skill_prayer/torirs_extras/curses/curses.varp"
         write(c, X, "// server's\\n[drain]\\nscope=temp\\n")
-        write(c, "configs/torirs_extras/curses.varp", "// client's\\n[mask]\\nclientcode=default\\n")
+        write(c, "scripts/skill_prayer/torirs_extras/curses/curses.varp", "// client's\\n[mask]\\nclientcode=default\\n")
         write(c, "pack/torirs_extras/varp.packsources", "// sorted.\\nconfigs/torirs_extras/curses.varp\\n" + X + "\\n")
         check(tool("plan", "--content", c, "--out", p)[0] == 0 and tool("apply", "--content", c, "--plan", p)[0] == 0,
               "two files of distinct records join")
@@ -81,7 +81,7 @@ sub('''
         fixture(c, r)
         os.makedirs(os.path.join(c, "pack/torirs_extras"))
         write(c, X, "[mask]\\nscope=temp\\n")
-        write(c, "configs/torirs_extras/curses.varp", "[mask]\\nclientcode=default\\n")
+        write(c, "scripts/skill_prayer/torirs_extras/curses/curses.varp", "[mask]\\nclientcode=default\\n")
         rc, out = tool("plan", "--content", c, "--out", p)
         check(rc == 1 and "both state mask" in out, "a record in both files stops the plan")
 

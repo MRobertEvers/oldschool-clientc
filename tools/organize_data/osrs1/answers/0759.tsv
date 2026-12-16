@@ -1,246 +1,246 @@
 type	id	name	home_folder	home_file	confidence	reason
-npc	5631	npc_5631	quests/quest_thegreatbrainrobbery	configs/thegreatbrainrobbery.npc	high	names thegreatbrainrobbery
-npc	5632	npc_5632	quests/quest_thegreatbrainrobbery	configs/thegreatbrainrobbery.npc	high	names thegreatbrainrobbery
-npc	5633	npc_5633	quests/quest_thegreatbrainrobbery	configs/thegreatbrainrobbery.npc	high	names thegreatbrainrobbery
-npc	5635	npc_5635	quests/quest_thegreatbrainrobbery	configs/thegreatbrainrobbery.npc	high	names thegreatbrainrobbery
-npc	5636	npc_5636	quests/quest_thegreatbrainrobbery	configs/thegreatbrainrobbery.npc	high	names thegreatbrainrobbery
-npc	5637	npc_5637	quests/quest_thegreatbrainrobbery	configs/thegreatbrainrobbery.npc	high	names thegreatbrainrobbery
-npc	5639	npc_5639	quests/quest_thegreatbrainrobbery	configs/thegreatbrainrobbery.npc	high	names thegreatbrainrobbery
-npc	5642	npc_5642	quests/quest_thegreatbrainrobbery	configs/thegreatbrainrobbery.npc	high	names thegreatbrainrobbery
-npc	5643	npc_5643	quests/quest_thegreatbrainrobbery	configs/thegreatbrainrobbery.npc	high	names thegreatbrainrobbery
-npc	5646	npc_5646	quests/quest_thegreatbrainrobbery	configs/thegreatbrainrobbery.npc	high	names thegreatbrainrobbery
-npc	5647	npc_5647	quests/quest_thegreatbrainrobbery	configs/thegreatbrainrobbery.npc	high	names thegreatbrainrobbery
-npc	5648	npc_5648	quests/quest_thegreatbrainrobbery	configs/thegreatbrainrobbery.npc	high	names thegreatbrainrobbery
-npc	5649	npc_5649	quests/quest_thegreatbrainrobbery	configs/thegreatbrainrobbery.npc	high	names thegreatbrainrobbery
-npc	5650	npc_5650	quests/quest_thegreatbrainrobbery	configs/thegreatbrainrobbery.npc	high	names thegreatbrainrobbery
-npc	5651	npc_5651	quests/quest_thegreatbrainrobbery	configs/thegreatbrainrobbery.npc	high	names thegreatbrainrobbery
-npc	5652	npc_5652	quests/quest_thegreatbrainrobbery	configs/thegreatbrainrobbery.npc	high	names thegreatbrainrobbery
-npc	5653	npc_5653	quests/quest_thegreatbrainrobbery	configs/thegreatbrainrobbery.npc	high	names thegreatbrainrobbery
-npc	5654	npc_5654	quests/quest_thegreatbrainrobbery	configs/thegreatbrainrobbery.npc	high	names thegreatbrainrobbery
-npc	5655	npc_5655	quests/quest_thegreatbrainrobbery	configs/thegreatbrainrobbery.npc	high	names thegreatbrainrobbery
-npc	5656	npc_5656	quests/quest_thegreatbrainrobbery	configs/thegreatbrainrobbery.npc	high	names thegreatbrainrobbery
-npc	5657	npc_5657	quests/quest_thegreatbrainrobbery	configs/thegreatbrainrobbery.npc	high	names thegreatbrainrobbery
-npc	5659	npc_5659	quests/quest_thegreatbrainrobbery	configs/thegreatbrainrobbery.npc	high	names thegreatbrainrobbery
-npc	5660	npc_5660	quests/quest_thegreatbrainrobbery	configs/thegreatbrainrobbery.npc	high	names thegreatbrainrobbery
-npc	5661	npc_5661	quests/quest_thegreatbrainrobbery	configs/thegreatbrainrobbery.npc	high	names thegreatbrainrobbery
-npc	5662	npc_5662	quests/quest_thegreatbrainrobbery	configs/thegreatbrainrobbery.npc	high	names thegreatbrainrobbery
-npc	5663	npc_5663	quests/quest_thegreatbrainrobbery	configs/thegreatbrainrobbery.npc	high	names thegreatbrainrobbery
-npc	5664	npc_5664	quests/quest_thegreatbrainrobbery	configs/thegreatbrainrobbery.npc	high	names thegreatbrainrobbery
-npc	5665	npc_5665	quests/quest_thegreatbrainrobbery	configs/thegreatbrainrobbery.npc	high	names thegreatbrainrobbery
-npc	5667	npc_5667	quests/quest_thegreatbrainrobbery	configs/thegreatbrainrobbery.npc	high	names thegreatbrainrobbery
-npc	5668	npc_5668	quests/quest_thegreatbrainrobbery	configs/thegreatbrainrobbery.npc	high	names thegreatbrainrobbery
-npc	5669	npc_5669	quests/quest_thegreatbrainrobbery	configs/thegreatbrainrobbery.npc	high	names thegreatbrainrobbery
-npc	5670	npc_5670	quests/quest_thegreatbrainrobbery	configs/thegreatbrainrobbery.npc	high	names thegreatbrainrobbery
-npc	5671	npc_5671	quests/quest_thegreatbrainrobbery	configs/thegreatbrainrobbery.npc	high	names thegreatbrainrobbery
-npc	5672	npc_5672	quests/quest_thegreatbrainrobbery	configs/thegreatbrainrobbery.npc	high	names thegreatbrainrobbery
-npc	5673	npc_5673	quests/quest_thegreatbrainrobbery	configs/thegreatbrainrobbery.npc	high	names thegreatbrainrobbery
-npc	5674	npc_5674	quests/quest_thegreatbrainrobbery	configs/thegreatbrainrobbery.npc	high	names thegreatbrainrobbery
-npc	5675	npc_5675	quests/quest_thegreatbrainrobbery	configs/thegreatbrainrobbery.npc	high	names thegreatbrainrobbery
-npc	5676	npc_5676	quests/quest_thegreatbrainrobbery	configs/thegreatbrainrobbery.npc	high	names thegreatbrainrobbery
-npc	5677	npc_5677	quests/quest_thegreatbrainrobbery	configs/thegreatbrainrobbery.npc	medium	near brainrobbery ids
-npc	5721	npc_5721	minigames/minigame_templetrek	configs/templetrek.npc	medium	Undead Lumberjack; names templetrek
-npc	5722	npc_5722	minigames/minigame_templetrek	configs/templetrek.npc	medium	Undead Lumberjack; names templetrek
-npc	5723	npc_5723	minigames/minigame_templetrek	configs/templetrek.npc	medium	Undead Lumberjack; names templetrek
-npc	5724	npc_5724	minigames/minigame_templetrek	configs/templetrek.npc	medium	Undead Lumberjack; names templetrek
-npc	5725	npc_5725	minigames/minigame_templetrek	configs/templetrek.npc	medium	Undead Lumberjack; names templetrek
-npc	5726	npc_5726	minigames/minigame_templetrek	configs/templetrek.npc	medium	Undead Lumberjack; names templetrek
-npc	5727	npc_5727	minigames/minigame_templetrek	configs/templetrek.npc	medium	Undead Lumberjack; names templetrek
-npc	5728	npc_5728	minigames/minigame_templetrek	configs/templetrek.npc	medium	Undead Lumberjack; names templetrek
-npc	5729	npc_5729	minigames/minigame_templetrek	configs/templetrek.npc	medium	Undead Lumberjack; names templetrek
-npc	5730	npc_5730	minigames/minigame_templetrek	configs/templetrek.npc	medium	Undead Lumberjack; names templetrek
-npc	5731	npc_5731	minigames/minigame_templetrek	configs/templetrek.npc	medium	Undead Lumberjack; names templetrek
-npc	5732	npc_5732	minigames/minigame_templetrek	configs/templetrek.npc	medium	Undead Lumberjack; names templetrek
-npc	5733	npc_5733	minigames/minigame_templetrek	configs/templetrek.npc	medium	Undead Lumberjack; names templetrek
-npc	5734	npc_5734	minigames/minigame_templetrek	configs/templetrek.npc	medium	Undead Lumberjack; names templetrek
-npc	5735	npc_5735	minigames/minigame_templetrek	configs/templetrek.npc	medium	Undead Lumberjack; names templetrek
-npc	5736	npc_5736	minigames/minigame_templetrek	configs/templetrek.npc	medium	Undead Lumberjack; names templetrek
-npc	5737	npc_5737	minigames/minigame_templetrek	configs/templetrek.npc	medium	Undead Lumberjack; names templetrek
-npc	5738	npc_5738	minigames/minigame_templetrek	configs/templetrek.npc	medium	Undead Lumberjack; names templetrek
-npc	5739	npc_5739	minigames/minigame_templetrek	configs/templetrek.npc	medium	Undead Lumberjack; names templetrek
-npc	5740	npc_5740	minigames/minigame_templetrek	configs/templetrek.npc	medium	Undead Lumberjack; names templetrek
-npc	5741	npc_5741	minigames/minigame_templetrek	configs/templetrek.npc	medium	Undead Lumberjack; names templetrek
-npc	5742	npc_5742	minigames/minigame_templetrek	configs/templetrek.npc	medium	Undead Lumberjack; names templetrek
-npc	5743	npc_5743	minigames/minigame_templetrek	configs/templetrek.npc	medium	Undead Lumberjack; names templetrek
-npc	5744	npc_5744	minigames/minigame_templetrek	configs/templetrek.npc	medium	Undead Lumberjack; names templetrek
-npc	5745	npc_5745	minigames/minigame_templetrek	configs/templetrek.npc	medium	Undead Lumberjack; names templetrek
-npc	5746	npc_5746	minigames/minigame_templetrek	configs/templetrek.npc	medium	Undead Lumberjack; names templetrek
-npc	5747	npc_5747	minigames/minigame_templetrek	configs/templetrek.npc	medium	Undead Lumberjack; names templetrek
-npc	5748	npc_5748	minigames/minigame_templetrek	configs/templetrek.npc	medium	Undead Lumberjack; names templetrek
-npc	5749	npc_5749	skill_fishing	configs/fishing.npc	medium	Fishing spot
-npc	5753	npc_5753	areas/dorgeshkaan	configs/dorgeshkaan.npc	medium	Dorgesh-Kaan goblins; names dorgeshkaan
-npc	5759	npc_5759	areas/dorgeshkaan	configs/dorgeshkaan.npc	medium	Dorgesh-Kaan goblins; names dorgeshkaan
-npc	5763	npc_5763	areas/dorgeshkaan	configs/dorgeshkaan.npc	medium	Dorgesh-Kaan goblins; names dorgeshkaan
-npc	5799	npc_5799	areas/dorgeshkaan	configs/dorgeshkaan.npc	medium	Dorgesh-Kaan goblins; names dorgeshkaan
-npc	5802	npc_5802	areas/dorgeshkaan	configs/dorgeshkaan.npc	medium	Dorgesh-Kaan goblins; names dorgeshkaan
-npc	5807	npc_5807	areas/dorgeshkaan	configs/dorgeshkaan.npc	medium	Dorgesh-Kaan goblins; names dorgeshkaan
-npc	5808	npc_5808	areas/dorgeshkaan	configs/dorgeshkaan.npc	medium	Dorgesh-Kaan goblins; names dorgeshkaan
-npc	5809	npc_5809	areas/dorgeshkaan	configs/dorgeshkaan.npc	medium	Dorgesh-Kaan goblins; names dorgeshkaan
-npc	5810	npc_5810	areas/dorgeshkaan	configs/dorgeshkaan.npc	medium	Dorgesh-Kaan goblins; names dorgeshkaan
-npc	5811	npc_5811	areas/dorgeshkaan	configs/dorgeshkaan.npc	medium	Dorgesh-Kaan goblins; names dorgeshkaan
-npc	5812	npc_5812	areas/dorgeshkaan	configs/dorgeshkaan.npc	medium	Dorgesh-Kaan goblins; names dorgeshkaan
-npc	5813	npc_5813	areas/dorgeshkaan	configs/dorgeshkaan.npc	medium	Dorgesh-Kaan goblins; names dorgeshkaan
-npc	5814	npc_5814	areas/dorgeshkaan	configs/dorgeshkaan.npc	medium	Dorgesh-Kaan goblins; names dorgeshkaan
-npc	5815	npc_5815	areas/dorgeshkaan	configs/dorgeshkaan.npc	medium	Dorgesh-Kaan goblins; names dorgeshkaan
-npc	5816	npc_5816	areas/dorgeshkaan	configs/dorgeshkaan.npc	medium	Dorgesh-Kaan goblins; names dorgeshkaan
-npc	5817	npc_5817	areas/dorgeshkaan	configs/dorgeshkaan.npc	medium	Dorgesh-Kaan goblins; names dorgeshkaan
-npc	5818	npc_5818	areas/dorgeshkaan	configs/dorgeshkaan.npc	medium	Dorgesh-Kaan goblins; names dorgeshkaan
-npc	5819	npc_5819	areas/dorgeshkaan	configs/dorgeshkaan.npc	medium	Dorgesh-Kaan goblins; names dorgeshkaan
-npc	5820	npc_5820	areas/dorgeshkaan	configs/dorgeshkaan.npc	medium	Dorgesh-Kaan goblins; names dorgeshkaan
-npc	5821	npc_5821	areas/dorgeshkaan	configs/dorgeshkaan.npc	medium	Dorgesh-Kaan goblins; names dorgeshkaan
-npc	5822	npc_5822	areas/dorgeshkaan	configs/dorgeshkaan.npc	medium	Dorgesh-Kaan goblins; names dorgeshkaan
-npc	5830	npc_5830	areas/dorgeshkaan	configs/dorgeshkaan.npc	medium	Dorgesh-Kaan goblins; names dorgeshkaan
-npc	5831	npc_5831	areas/dorgeshkaan	configs/dorgeshkaan.npc	medium	Dorgesh-Kaan goblins; names dorgeshkaan
-npc	5832	npc_5832	areas/dorgeshkaan	configs/dorgeshkaan.npc	medium	Dorgesh-Kaan goblins; names dorgeshkaan
-npc	5836	npc_5836	quests/quest_whatliesbelow	configs/whatliesbelow.npc	low	near whatliesbelow ids
-npc	5838	npc_5838	quests/quest_whatliesbelow	configs/whatliesbelow.npc	low	near whatliesbelow ids
-npc	5843	npc_5843	quests/quest_whatliesbelow	configs/whatliesbelow.npc	low	near whatliesbelow ids
-npc	5844	npc_5844	quests/quest_whatliesbelow	configs/whatliesbelow.npc	low	near whatliesbelow ids
-npc	5849	npc_5849	quests/quest_whatliesbelow	configs/whatliesbelow.npc	low	near whatliesbelow ids
-npc	5850	npc_5850	quests/quest_whatliesbelow	configs/whatliesbelow.npc	low	near whatliesbelow ids
-npc	5852	npc_5852	npc	configs/monkey.npc	low	Monkey; generic
-npc	5853	npc_5853	quests/quest_whatliesbelow	configs/whatliesbelow.npc	low	near whatliesbelow ids
-npc	5855	npc_5855	npc	configs/goblin.npc	low	Goblin; generic
-npc	5857	npc_5857	quests/quest_anothersliceofham	configs/anothersliceofham.npc	medium	near ids; names anothersliceofham
-npc	5858	npc_5858	quests/quest_anothersliceofham	configs/anothersliceofham.npc	medium	near ids; names anothersliceofham
-npc	5869	npc_5869	quests/quest_anothersliceofham	configs/anothersliceofham.npc	medium	near ids; names anothersliceofham
-npc	5870	npc_5870	quests/quest_anothersliceofham	configs/anothersliceofham.npc	medium	near ids; names anothersliceofham
-npc	5873	npc_5873	quests/quest_anothersliceofham	configs/anothersliceofham.npc	medium	near ids; names anothersliceofham
-npc	5874	npc_5874	quests/quest_anothersliceofham	configs/anothersliceofham.npc	medium	near ids; names anothersliceofham
-npc	5875	npc_5875	quests/quest_anothersliceofham	configs/anothersliceofham.npc	medium	near ids; names anothersliceofham
-npc	5887	npc_5887	quests/quest_anothersliceofham	configs/anothersliceofham.npc	medium	near ids; names anothersliceofham
-npc	5888	npc_5888	quests/quest_anothersliceofham	configs/anothersliceofham.npc	medium	near ids; names anothersliceofham
-npc	5889	npc_5889	quests/quest_anothersliceofham	configs/anothersliceofham.npc	medium	near ids; names anothersliceofham
-npc	5890	npc_5890	quests/quest_anothersliceofham	configs/anothersliceofham.npc	medium	near ids; names anothersliceofham
-npc	5891	npc_5891	quests/quest_anothersliceofham	configs/anothersliceofham.npc	medium	near ids; names anothersliceofham
-npc	5892	npc_5892	quests/quest_anothersliceofham	configs/anothersliceofham.npc	medium	near ids; names anothersliceofham
-npc	5893	npc_5893	quests/quest_dreammentor	configs/dreammentor.npc	high	names dreammentor
-npc	5894	npc_5894	quests/quest_dreammentor	configs/dreammentor.npc	high	names dreammentor
-npc	5895	npc_5895	quests/quest_dreammentor	configs/dreammentor.npc	high	names dreammentor
-npc	5896	npc_5896	quests/quest_dreammentor	configs/dreammentor.npc	high	names dreammentor
-npc	5897	npc_5897	quests/quest_dreammentor	configs/dreammentor.npc	high	names dreammentor
-npc	5899	npc_5899	quests/quest_dreammentor	configs/dreammentor.npc	high	names dreammentor
-npc	5900	npc_5900	quests/quest_dreammentor	configs/dreammentor.npc	high	names dreammentor
-npc	5901	npc_5901	quests/quest_dreammentor	configs/dreammentor.npc	high	names dreammentor
-npc	5905	npc_5905	quests/quest_dreammentor	configs/dreammentor.npc	high	names dreammentor
-npc	5907	npc_5907	quests/quest_dreammentor	configs/dreammentor.npc	high	names dreammentor
-npc	5909	npc_5909	npc	configs/barbarian.npc	low	Barbarian; generic
-npc	5917	npc_5917	areas/area_varrock	configs/varrock.npc	low	Stray dog; near varrock ids
-npc	5942	npc_5942	areas/area_varrock	configs/varrock.npc	medium	Varrock museum staff; near varrock ids
-npc	5943	npc_5943	areas/area_varrock	configs/varrock.npc	medium	Varrock museum staff; near varrock ids
-npc	5945	npc_5945	areas/area_varrock	configs/varrock.npc	medium	Varrock museum staff; near varrock ids
-npc	5946	npc_5946	areas/area_varrock	configs/varrock.npc	medium	Varrock museum staff; near varrock ids
-npc	5954	npc_5954	areas/area_varrock	configs/varrock.npc	medium	Varrock museum staff; near varrock ids
-npc	5955	npc_5955	areas/area_varrock	configs/varrock.npc	medium	Varrock museum staff; near varrock ids
-npc	5956	npc_5956	areas/area_varrock	configs/varrock.npc	medium	Varrock museum staff; near varrock ids
-npc	5957	npc_5957	areas/area_varrock	configs/varrock.npc	medium	Varrock museum staff; near varrock ids
-npc	5966	npc_5966	areas/area_varrock	configs/varrock.npc	medium	Varrock museum staff; near varrock ids
-npc	5967	npc_5967	areas/area_varrock	configs/varrock.npc	medium	Varrock museum staff; near varrock ids
-npc	5968	npc_5968	areas/area_varrock	configs/varrock.npc	medium	Varrock museum staff; near varrock ids
-npc	5969	npc_5969	areas/area_varrock	configs/varrock.npc	medium	Varrock museum staff; near varrock ids
-npc	5970	npc_5970	areas/area_varrock	configs/varrock.npc	medium	Varrock museum staff; near varrock ids
-npc	5984	npc_5984	areas/area_varrock	configs/varrock.npc	medium	Varrock museum staff; near varrock ids
-npc	5986	npc_5986	areas/area_varrock	configs/varrock.npc	medium	Schoolgirl; varrock museum
-npc	5990	npc_5990	quests/quest_grimtales	configs/grimtales.npc	medium	Rupert; near and names grimtales
-npc	5992	npc_5992	quests/quest_grimtales	configs/grimtales.npc	medium	Rupert; near and names grimtales
-npc	5997	npc_5997	quests/quest_grimtales	configs/grimtales.npc	medium	Rupert; near and names grimtales
-npc	5998	npc_5998	quests/quest_grimtales	configs/grimtales.npc	medium	Rupert; near and names grimtales
-npc	5999	npc_5999	quests/quest_grimtales	configs/grimtales.npc	medium	Rupert; near and names grimtales
-npc	6000	npc_6000	quests/quest_grimtales	configs/grimtales.npc	medium	Rupert; near and names grimtales
-npc	6001	npc_6001	quests/quest_grimtales	configs/grimtales.npc	medium	Rupert; near and names grimtales
-npc	6014	npc_6014	areas/area_canifis	configs/canifis.npc	high	Werewolf; names and near canifis
-npc	6018	npc_6018	areas/area_canifis	configs/canifis.npc	high	Werewolf; names and near canifis
-npc	6019	npc_6019	areas/area_canifis	configs/canifis.npc	high	Werewolf; names and near canifis
-npc	6020	npc_6020	areas/area_canifis	configs/canifis.npc	high	Werewolf; names and near canifis
-npc	6022	npc_6022	areas/area_canifis	configs/canifis.npc	high	Werewolf; names and near canifis
-npc	6023	npc_6023	areas/area_canifis	configs/canifis.npc	high	Werewolf; names and near canifis
-npc	6024	npc_6024	areas/area_canifis	configs/canifis.npc	high	Werewolf; names and near canifis
-npc	6047	npc_6047	npc	configs/wolf.npc	low	Wolf; generic
-npc	6053	npc_6053	skill_hunter	configs/hunter.npc	high	impling; names skill_hunter
-npc	6054	npc_6054	skill_hunter	configs/hunter.npc	high	impling; names skill_hunter
-npc	6055	npc_6055	skill_hunter	configs/hunter.npc	high	impling; names skill_hunter
-npc	6056	npc_6056	skill_hunter	configs/hunter.npc	high	impling; names skill_hunter
-npc	6057	npc_6057	skill_hunter	configs/hunter.npc	high	impling; names skill_hunter
-npc	6058	npc_6058	skill_hunter	configs/hunter.npc	high	impling; names skill_hunter
-npc	6059	npc_6059	skill_hunter	configs/hunter.npc	high	impling; names skill_hunter
-npc	6060	npc_6060	skill_hunter	configs/hunter.npc	high	impling; names skill_hunter
-npc	6061	npc_6061	skill_hunter	configs/hunter.npc	high	impling; names skill_hunter
-npc	6062	npc_6062	skill_hunter	configs/hunter.npc	high	impling; names skill_hunter
-npc	6063	npc_6063	skill_hunter	configs/hunter.npc	high	impling; names skill_hunter
-npc	6064	npc_6064	skill_hunter	configs/hunter.npc	high	impling; names skill_hunter
-npc	6075	npc_6075	quests/quest_ghostsahoy	configs/ghostsahoy.npc	low	names ghostsahoy
-npc	6076	npc_6076	quests/quest_ghostsahoy	configs/ghostsahoy.npc	low	names ghostsahoy
-npc	6077	npc_6077	quests/quest_desertrescue	configs/desertrescue.npc	low	names desertrescue
-npc	6082	npc_6082	quests/quest_dragon	configs/dragon.npc	medium	near and names dragon
-npc	6083	npc_6083	quests/quest_dragon	configs/dragon.npc	medium	near and names dragon
-npc	6085	npc_6085	quests/quest_dragon	configs/dragon.npc	medium	near and names dragon
-npc	6086	npc_6086	quests/quest_dragon	configs/dragon.npc	medium	near and names dragon
-npc	6087	npc_6087	quests/quest_dragon	configs/dragon.npc	medium	near and names dragon
-npc	6091	npc_6091	quests/quest_dragon	configs/dragon.npc	low	Melzar maze undead; near dragon ids
-npc	6093	npc_6093	quests/quest_dragon	configs/dragon.npc	low	Melzar maze undead; near dragon ids
-npc	6094	npc_6094	quests/quest_dragon	configs/dragon.npc	low	Melzar maze undead; near dragon ids
-npc	6095	npc_6095	quests/quest_dragon	configs/dragon.npc	low	Melzar maze undead; near dragon ids
-npc	6096	npc_6096	quests/quest_dragon	configs/dragon.npc	low	Melzar maze undead; near dragon ids
-npc	6097	npc_6097	quests/quest_dragon	configs/dragon.npc	low	Melzar maze undead; near dragon ids
-npc	6098	npc_6098	quests/quest_dragon	configs/dragon.npc	low	Melzar maze undead; near dragon ids
-npc	6099	npc_6099	quests/quest_dragon	configs/dragon.npc	low	Melzar maze undead; near dragon ids
-npc	6100	npc_6100	quests/quest_dragon	configs/dragon.npc	low	Melzar maze undead; near dragon ids
-npc	6109	npc_6109	quests/quest_tree	configs/tree.npc	high	names quest_tree
-npc	6113	npc_6113	areas/area_lumbridge	configs/lumbridge.npc	low	Duck; near lumbridge ducklings
-npc	6115	npc_6115	npc	configs/seagull.npc	low	Seagull; generic
-npc	6116	npc_6116	npc	configs/seagull.npc	low	Seagull; generic
-npc	6119	npc_6119	quests/quest_itgronigen	configs/itgronigen.npc	medium	Observatory cast; near ids
-npc	6120	npc_6120	quests/quest_itgronigen	configs/itgronigen.npc	medium	Observatory cast; near ids
-npc	6121	npc_6121	quests/quest_itgronigen	configs/itgronigen.npc	medium	Observatory cast; near ids
-npc	6125	npc_6125	quests/quest_itgronigen	configs/itgronigen.npc	medium	Observatory cast; near ids
-npc	6126	npc_6126	quests/quest_itgronigen	configs/itgronigen.npc	medium	Observatory cast; near ids
-npc	6142	npc_6142	minigames/minigame_pestcontrol	configs/pestcontrol.npc	high	Portal; names pestcontrol
-npc	6143	npc_6143	minigames/minigame_pestcontrol	configs/pestcontrol.npc	high	Portal; names pestcontrol
-npc	6144	npc_6144	minigames/minigame_pestcontrol	configs/pestcontrol.npc	high	Portal; names pestcontrol
-npc	6145	npc_6145	minigames/minigame_pestcontrol	configs/pestcontrol.npc	high	Portal; names pestcontrol
-npc	6146	npc_6146	minigames/minigame_pestcontrol	configs/pestcontrol.npc	high	Portal; names pestcontrol
-npc	6147	npc_6147	minigames/minigame_pestcontrol	configs/pestcontrol.npc	high	Portal; names pestcontrol
-npc	6148	npc_6148	minigames/minigame_pestcontrol	configs/pestcontrol.npc	high	Portal; names pestcontrol
-npc	6149	npc_6149	minigames/minigame_pestcontrol	configs/pestcontrol.npc	high	Portal; names pestcontrol
-npc	6150	npc_6150	minigames/minigame_pestcontrol	configs/pestcontrol.npc	high	Portal; names pestcontrol
-npc	6151	npc_6151	minigames/minigame_pestcontrol	configs/pestcontrol.npc	high	Portal; names pestcontrol
-npc	6152	npc_6152	minigames/minigame_pestcontrol	configs/pestcontrol.npc	high	Portal; names pestcontrol
-npc	6153	npc_6153	minigames/minigame_pestcontrol	configs/pestcontrol.npc	high	Portal; names pestcontrol
-npc	6154	npc_6154	minigames/minigame_pestcontrol	configs/pestcontrol.npc	high	Portal; names pestcontrol
-npc	6155	npc_6155	minigames/minigame_pestcontrol	configs/pestcontrol.npc	high	Portal; names pestcontrol
-npc	6156	npc_6156	minigames/minigame_pestcontrol	configs/pestcontrol.npc	high	Portal; names pestcontrol
-npc	6157	npc_6157	minigames/minigame_pestcontrol	configs/pestcontrol.npc	high	Portal; names pestcontrol
-npc	6158	npc_6158	quests/quest_kingsransom	configs/kingsransom.npc	medium	Round table knights; near ids
-npc	6159	npc_6159	quests/quest_kingsransom	configs/kingsransom.npc	medium	Round table knights; near ids
-npc	6160	npc_6160	quests/quest_kingsransom	configs/kingsransom.npc	medium	Round table knights; near ids
-npc	6161	npc_6161	quests/quest_kingsransom	configs/kingsransom.npc	medium	Round table knights; near ids
-npc	6162	npc_6162	quests/quest_kingsransom	configs/kingsransom.npc	medium	Round table knights; near ids
-npc	6163	npc_6163	quests/quest_kingsransom	configs/kingsransom.npc	medium	Round table knights; near ids
-npc	6164	npc_6164	quests/quest_kingsransom	configs/kingsransom.npc	medium	Round table knights; near ids
-npc	6165	npc_6165	quests/quest_kingsransom	configs/kingsransom.npc	medium	Round table knights; near ids
-npc	6166	npc_6166	quests/quest_kingsransom	configs/kingsransom.npc	medium	Round table knights; near ids
-npc	6169	npc_6169	quests/quest_kingsransom	configs/kingsransom.npc	medium	Round table knights; near ids
-npc	6170	npc_6170	quests/quest_kingsransom	configs/kingsransom.npc	medium	Round table knights; near ids
-npc	6171	npc_6171	quests/quest_kingsransom	configs/kingsransom.npc	medium	Round table knights; near ids
-npc	6172	npc_6172	quests/quest_kingsransom	configs/kingsransom.npc	medium	Round table knights; near ids
-npc	6173	npc_6173	quests/quest_kingsransom	configs/kingsransom.npc	medium	Round table knights; near ids
-npc	6174	npc_6174	quests/quest_kingsransom	configs/kingsransom.npc	medium	Round table knights; near ids
-npc	6175	npc_6175	quests/quest_kingsransom	configs/kingsransom.npc	medium	Round table knights; near ids
-npc	6176	npc_6176	quests/quest_kingsransom	configs/kingsransom.npc	medium	Round table knights; near ids
-npc	6178	npc_6178	quests/quest_kingsransom	configs/kingsransom.npc	medium	near and names kingsransom
-npc	6179	npc_6179	quests/quest_kingsransom	configs/kingsransom.npc	medium	near and names kingsransom
-npc	6180	npc_6180	quests/quest_kingsransom	configs/kingsransom.npc	medium	near and names kingsransom
-npc	6183	npc_6183	quests/quest_kingsransom	configs/kingsransom.npc	medium	near and names kingsransom
-npc	6184	npc_6184	quests/quest_kingsransom	configs/kingsransom.npc	medium	near and names kingsransom
-npc	6186	npc_6186	quests/quest_murder	configs/murder.npc	low	names quest_murder 6
-npc	6187	npc_6187	quests/quest_kingsransom	configs/kingsransom.npc	medium	near and names kingsransom
-npc	6189	npc_6189	quests/quest_kingsransom	configs/kingsransom.npc	medium	near and names kingsransom
-npc	6191	npc_6191	quests/quest_kingsransom	configs/kingsransom.npc	medium	near and names kingsransom
-npc	6192	npc_6192	quests/quest_kingsransom	configs/kingsransom.npc	medium	near and names kingsransom
-npc	6193	npc_6193	quests/quest_kingsransom	configs/kingsransom.npc	medium	near and names kingsransom
-npc	6194	npc_6194	quests/quest_kingsransom	configs/kingsransom.npc	medium	near and names kingsransom
-npc	6195	npc_6195	quests/quest_kingsransom	configs/kingsransom.npc	medium	near and names kingsransom
-npc	6196	npc_6196	quests/quest_kingsransom	configs/kingsransom.npc	medium	near and names kingsransom
-npc	6197	npc_6197	quests/quest_kingsransom	configs/kingsransom.npc	medium	near and names kingsransom
-npc	6199	npc_6199	quests/quest_kingsransom	configs/kingsransom.npc	medium	near and names kingsransom
-npc	6200	npc_6200	npc	configs/banker.npc	low	Banker; generic
-npc	6201	npc_6201	areas/area_port_sarim	configs/port_sarim.npc	low	Skippy; Mudskipper area
+npc	5631	npc_5631	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.npc	high	names thegreatbrainrobbery
+npc	5632	npc_5632	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.npc	high	names thegreatbrainrobbery
+npc	5633	npc_5633	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.npc	high	names thegreatbrainrobbery
+npc	5635	npc_5635	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.npc	high	names thegreatbrainrobbery
+npc	5636	npc_5636	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.npc	high	names thegreatbrainrobbery
+npc	5637	npc_5637	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.npc	high	names thegreatbrainrobbery
+npc	5639	npc_5639	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.npc	high	names thegreatbrainrobbery
+npc	5642	npc_5642	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.npc	high	names thegreatbrainrobbery
+npc	5643	npc_5643	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.npc	high	names thegreatbrainrobbery
+npc	5646	npc_5646	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.npc	high	names thegreatbrainrobbery
+npc	5647	npc_5647	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.npc	high	names thegreatbrainrobbery
+npc	5648	npc_5648	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.npc	high	names thegreatbrainrobbery
+npc	5649	npc_5649	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.npc	high	names thegreatbrainrobbery
+npc	5650	npc_5650	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.npc	high	names thegreatbrainrobbery
+npc	5651	npc_5651	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.npc	high	names thegreatbrainrobbery
+npc	5652	npc_5652	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.npc	high	names thegreatbrainrobbery
+npc	5653	npc_5653	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.npc	high	names thegreatbrainrobbery
+npc	5654	npc_5654	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.npc	high	names thegreatbrainrobbery
+npc	5655	npc_5655	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.npc	high	names thegreatbrainrobbery
+npc	5656	npc_5656	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.npc	high	names thegreatbrainrobbery
+npc	5657	npc_5657	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.npc	high	names thegreatbrainrobbery
+npc	5659	npc_5659	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.npc	high	names thegreatbrainrobbery
+npc	5660	npc_5660	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.npc	high	names thegreatbrainrobbery
+npc	5661	npc_5661	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.npc	high	names thegreatbrainrobbery
+npc	5662	npc_5662	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.npc	high	names thegreatbrainrobbery
+npc	5663	npc_5663	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.npc	high	names thegreatbrainrobbery
+npc	5664	npc_5664	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.npc	high	names thegreatbrainrobbery
+npc	5665	npc_5665	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.npc	high	names thegreatbrainrobbery
+npc	5667	npc_5667	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.npc	high	names thegreatbrainrobbery
+npc	5668	npc_5668	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.npc	high	names thegreatbrainrobbery
+npc	5669	npc_5669	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.npc	high	names thegreatbrainrobbery
+npc	5670	npc_5670	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.npc	high	names thegreatbrainrobbery
+npc	5671	npc_5671	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.npc	high	names thegreatbrainrobbery
+npc	5672	npc_5672	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.npc	high	names thegreatbrainrobbery
+npc	5673	npc_5673	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.npc	high	names thegreatbrainrobbery
+npc	5674	npc_5674	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.npc	high	names thegreatbrainrobbery
+npc	5675	npc_5675	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.npc	high	names thegreatbrainrobbery
+npc	5676	npc_5676	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.npc	high	names thegreatbrainrobbery
+npc	5677	npc_5677	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.npc	medium	near brainrobbery ids
+npc	5721	npc_5721	minigames/minigame_templetrek	templetrek.npc	medium	Undead Lumberjack; names templetrek
+npc	5722	npc_5722	minigames/minigame_templetrek	templetrek.npc	medium	Undead Lumberjack; names templetrek
+npc	5723	npc_5723	minigames/minigame_templetrek	templetrek.npc	medium	Undead Lumberjack; names templetrek
+npc	5724	npc_5724	minigames/minigame_templetrek	templetrek.npc	medium	Undead Lumberjack; names templetrek
+npc	5725	npc_5725	minigames/minigame_templetrek	templetrek.npc	medium	Undead Lumberjack; names templetrek
+npc	5726	npc_5726	minigames/minigame_templetrek	templetrek.npc	medium	Undead Lumberjack; names templetrek
+npc	5727	npc_5727	minigames/minigame_templetrek	templetrek.npc	medium	Undead Lumberjack; names templetrek
+npc	5728	npc_5728	minigames/minigame_templetrek	templetrek.npc	medium	Undead Lumberjack; names templetrek
+npc	5729	npc_5729	minigames/minigame_templetrek	templetrek.npc	medium	Undead Lumberjack; names templetrek
+npc	5730	npc_5730	minigames/minigame_templetrek	templetrek.npc	medium	Undead Lumberjack; names templetrek
+npc	5731	npc_5731	minigames/minigame_templetrek	templetrek.npc	medium	Undead Lumberjack; names templetrek
+npc	5732	npc_5732	minigames/minigame_templetrek	templetrek.npc	medium	Undead Lumberjack; names templetrek
+npc	5733	npc_5733	minigames/minigame_templetrek	templetrek.npc	medium	Undead Lumberjack; names templetrek
+npc	5734	npc_5734	minigames/minigame_templetrek	templetrek.npc	medium	Undead Lumberjack; names templetrek
+npc	5735	npc_5735	minigames/minigame_templetrek	templetrek.npc	medium	Undead Lumberjack; names templetrek
+npc	5736	npc_5736	minigames/minigame_templetrek	templetrek.npc	medium	Undead Lumberjack; names templetrek
+npc	5737	npc_5737	minigames/minigame_templetrek	templetrek.npc	medium	Undead Lumberjack; names templetrek
+npc	5738	npc_5738	minigames/minigame_templetrek	templetrek.npc	medium	Undead Lumberjack; names templetrek
+npc	5739	npc_5739	minigames/minigame_templetrek	templetrek.npc	medium	Undead Lumberjack; names templetrek
+npc	5740	npc_5740	minigames/minigame_templetrek	templetrek.npc	medium	Undead Lumberjack; names templetrek
+npc	5741	npc_5741	minigames/minigame_templetrek	templetrek.npc	medium	Undead Lumberjack; names templetrek
+npc	5742	npc_5742	minigames/minigame_templetrek	templetrek.npc	medium	Undead Lumberjack; names templetrek
+npc	5743	npc_5743	minigames/minigame_templetrek	templetrek.npc	medium	Undead Lumberjack; names templetrek
+npc	5744	npc_5744	minigames/minigame_templetrek	templetrek.npc	medium	Undead Lumberjack; names templetrek
+npc	5745	npc_5745	minigames/minigame_templetrek	templetrek.npc	medium	Undead Lumberjack; names templetrek
+npc	5746	npc_5746	minigames/minigame_templetrek	templetrek.npc	medium	Undead Lumberjack; names templetrek
+npc	5747	npc_5747	minigames/minigame_templetrek	templetrek.npc	medium	Undead Lumberjack; names templetrek
+npc	5748	npc_5748	minigames/minigame_templetrek	templetrek.npc	medium	Undead Lumberjack; names templetrek
+npc	5749	npc_5749	skill_fishing	fishing.npc	medium	Fishing spot
+npc	5753	npc_5753	areas/dorgeshkaan	dorgeshkaan.npc	medium	Dorgesh-Kaan goblins; names dorgeshkaan
+npc	5759	npc_5759	areas/dorgeshkaan	dorgeshkaan.npc	medium	Dorgesh-Kaan goblins; names dorgeshkaan
+npc	5763	npc_5763	areas/dorgeshkaan	dorgeshkaan.npc	medium	Dorgesh-Kaan goblins; names dorgeshkaan
+npc	5799	npc_5799	areas/dorgeshkaan	dorgeshkaan.npc	medium	Dorgesh-Kaan goblins; names dorgeshkaan
+npc	5802	npc_5802	areas/dorgeshkaan	dorgeshkaan.npc	medium	Dorgesh-Kaan goblins; names dorgeshkaan
+npc	5807	npc_5807	areas/dorgeshkaan	dorgeshkaan.npc	medium	Dorgesh-Kaan goblins; names dorgeshkaan
+npc	5808	npc_5808	areas/dorgeshkaan	dorgeshkaan.npc	medium	Dorgesh-Kaan goblins; names dorgeshkaan
+npc	5809	npc_5809	areas/dorgeshkaan	dorgeshkaan.npc	medium	Dorgesh-Kaan goblins; names dorgeshkaan
+npc	5810	npc_5810	areas/dorgeshkaan	dorgeshkaan.npc	medium	Dorgesh-Kaan goblins; names dorgeshkaan
+npc	5811	npc_5811	areas/dorgeshkaan	dorgeshkaan.npc	medium	Dorgesh-Kaan goblins; names dorgeshkaan
+npc	5812	npc_5812	areas/dorgeshkaan	dorgeshkaan.npc	medium	Dorgesh-Kaan goblins; names dorgeshkaan
+npc	5813	npc_5813	areas/dorgeshkaan	dorgeshkaan.npc	medium	Dorgesh-Kaan goblins; names dorgeshkaan
+npc	5814	npc_5814	areas/dorgeshkaan	dorgeshkaan.npc	medium	Dorgesh-Kaan goblins; names dorgeshkaan
+npc	5815	npc_5815	areas/dorgeshkaan	dorgeshkaan.npc	medium	Dorgesh-Kaan goblins; names dorgeshkaan
+npc	5816	npc_5816	areas/dorgeshkaan	dorgeshkaan.npc	medium	Dorgesh-Kaan goblins; names dorgeshkaan
+npc	5817	npc_5817	areas/dorgeshkaan	dorgeshkaan.npc	medium	Dorgesh-Kaan goblins; names dorgeshkaan
+npc	5818	npc_5818	areas/dorgeshkaan	dorgeshkaan.npc	medium	Dorgesh-Kaan goblins; names dorgeshkaan
+npc	5819	npc_5819	areas/dorgeshkaan	dorgeshkaan.npc	medium	Dorgesh-Kaan goblins; names dorgeshkaan
+npc	5820	npc_5820	areas/dorgeshkaan	dorgeshkaan.npc	medium	Dorgesh-Kaan goblins; names dorgeshkaan
+npc	5821	npc_5821	areas/dorgeshkaan	dorgeshkaan.npc	medium	Dorgesh-Kaan goblins; names dorgeshkaan
+npc	5822	npc_5822	areas/dorgeshkaan	dorgeshkaan.npc	medium	Dorgesh-Kaan goblins; names dorgeshkaan
+npc	5830	npc_5830	areas/dorgeshkaan	dorgeshkaan.npc	medium	Dorgesh-Kaan goblins; names dorgeshkaan
+npc	5831	npc_5831	areas/dorgeshkaan	dorgeshkaan.npc	medium	Dorgesh-Kaan goblins; names dorgeshkaan
+npc	5832	npc_5832	areas/dorgeshkaan	dorgeshkaan.npc	medium	Dorgesh-Kaan goblins; names dorgeshkaan
+npc	5836	npc_5836	quests/quest_whatliesbelow	whatliesbelow.npc	low	near whatliesbelow ids
+npc	5838	npc_5838	quests/quest_whatliesbelow	whatliesbelow.npc	low	near whatliesbelow ids
+npc	5843	npc_5843	quests/quest_whatliesbelow	whatliesbelow.npc	low	near whatliesbelow ids
+npc	5844	npc_5844	quests/quest_whatliesbelow	whatliesbelow.npc	low	near whatliesbelow ids
+npc	5849	npc_5849	quests/quest_whatliesbelow	whatliesbelow.npc	low	near whatliesbelow ids
+npc	5850	npc_5850	quests/quest_whatliesbelow	whatliesbelow.npc	low	near whatliesbelow ids
+npc	5852	npc_5852	npc	monkey.npc	low	Monkey; generic
+npc	5853	npc_5853	quests/quest_whatliesbelow	whatliesbelow.npc	low	near whatliesbelow ids
+npc	5855	npc_5855	npc	goblin.npc	low	Goblin; generic
+npc	5857	npc_5857	quests/quest_anothersliceofham	anothersliceofham.npc	medium	near ids; names anothersliceofham
+npc	5858	npc_5858	quests/quest_anothersliceofham	anothersliceofham.npc	medium	near ids; names anothersliceofham
+npc	5869	npc_5869	quests/quest_anothersliceofham	anothersliceofham.npc	medium	near ids; names anothersliceofham
+npc	5870	npc_5870	quests/quest_anothersliceofham	anothersliceofham.npc	medium	near ids; names anothersliceofham
+npc	5873	npc_5873	quests/quest_anothersliceofham	anothersliceofham.npc	medium	near ids; names anothersliceofham
+npc	5874	npc_5874	quests/quest_anothersliceofham	anothersliceofham.npc	medium	near ids; names anothersliceofham
+npc	5875	npc_5875	quests/quest_anothersliceofham	anothersliceofham.npc	medium	near ids; names anothersliceofham
+npc	5887	npc_5887	quests/quest_anothersliceofham	anothersliceofham.npc	medium	near ids; names anothersliceofham
+npc	5888	npc_5888	quests/quest_anothersliceofham	anothersliceofham.npc	medium	near ids; names anothersliceofham
+npc	5889	npc_5889	quests/quest_anothersliceofham	anothersliceofham.npc	medium	near ids; names anothersliceofham
+npc	5890	npc_5890	quests/quest_anothersliceofham	anothersliceofham.npc	medium	near ids; names anothersliceofham
+npc	5891	npc_5891	quests/quest_anothersliceofham	anothersliceofham.npc	medium	near ids; names anothersliceofham
+npc	5892	npc_5892	quests/quest_anothersliceofham	anothersliceofham.npc	medium	near ids; names anothersliceofham
+npc	5893	npc_5893	quests/quest_dreammentor	dreammentor.npc	high	names dreammentor
+npc	5894	npc_5894	quests/quest_dreammentor	dreammentor.npc	high	names dreammentor
+npc	5895	npc_5895	quests/quest_dreammentor	dreammentor.npc	high	names dreammentor
+npc	5896	npc_5896	quests/quest_dreammentor	dreammentor.npc	high	names dreammentor
+npc	5897	npc_5897	quests/quest_dreammentor	dreammentor.npc	high	names dreammentor
+npc	5899	npc_5899	quests/quest_dreammentor	dreammentor.npc	high	names dreammentor
+npc	5900	npc_5900	quests/quest_dreammentor	dreammentor.npc	high	names dreammentor
+npc	5901	npc_5901	quests/quest_dreammentor	dreammentor.npc	high	names dreammentor
+npc	5905	npc_5905	quests/quest_dreammentor	dreammentor.npc	high	names dreammentor
+npc	5907	npc_5907	quests/quest_dreammentor	dreammentor.npc	high	names dreammentor
+npc	5909	npc_5909	npc	barbarian.npc	low	Barbarian; generic
+npc	5917	npc_5917	areas/area_varrock	varrock.npc	low	Stray dog; near varrock ids
+npc	5942	npc_5942	areas/area_varrock	varrock.npc	medium	Varrock museum staff; near varrock ids
+npc	5943	npc_5943	areas/area_varrock	varrock.npc	medium	Varrock museum staff; near varrock ids
+npc	5945	npc_5945	areas/area_varrock	varrock.npc	medium	Varrock museum staff; near varrock ids
+npc	5946	npc_5946	areas/area_varrock	varrock.npc	medium	Varrock museum staff; near varrock ids
+npc	5954	npc_5954	areas/area_varrock	varrock.npc	medium	Varrock museum staff; near varrock ids
+npc	5955	npc_5955	areas/area_varrock	varrock.npc	medium	Varrock museum staff; near varrock ids
+npc	5956	npc_5956	areas/area_varrock	varrock.npc	medium	Varrock museum staff; near varrock ids
+npc	5957	npc_5957	areas/area_varrock	varrock.npc	medium	Varrock museum staff; near varrock ids
+npc	5966	npc_5966	areas/area_varrock	varrock.npc	medium	Varrock museum staff; near varrock ids
+npc	5967	npc_5967	areas/area_varrock	varrock.npc	medium	Varrock museum staff; near varrock ids
+npc	5968	npc_5968	areas/area_varrock	varrock.npc	medium	Varrock museum staff; near varrock ids
+npc	5969	npc_5969	areas/area_varrock	varrock.npc	medium	Varrock museum staff; near varrock ids
+npc	5970	npc_5970	areas/area_varrock	varrock.npc	medium	Varrock museum staff; near varrock ids
+npc	5984	npc_5984	areas/area_varrock	varrock.npc	medium	Varrock museum staff; near varrock ids
+npc	5986	npc_5986	areas/area_varrock	varrock.npc	medium	Schoolgirl; varrock museum
+npc	5990	npc_5990	quests/quest_grimtales	grimtales.npc	medium	Rupert; near and names grimtales
+npc	5992	npc_5992	quests/quest_grimtales	grimtales.npc	medium	Rupert; near and names grimtales
+npc	5997	npc_5997	quests/quest_grimtales	grimtales.npc	medium	Rupert; near and names grimtales
+npc	5998	npc_5998	quests/quest_grimtales	grimtales.npc	medium	Rupert; near and names grimtales
+npc	5999	npc_5999	quests/quest_grimtales	grimtales.npc	medium	Rupert; near and names grimtales
+npc	6000	npc_6000	quests/quest_grimtales	grimtales.npc	medium	Rupert; near and names grimtales
+npc	6001	npc_6001	quests/quest_grimtales	grimtales.npc	medium	Rupert; near and names grimtales
+npc	6014	npc_6014	areas/area_canifis	canifis.npc	high	Werewolf; names and near canifis
+npc	6018	npc_6018	areas/area_canifis	canifis.npc	high	Werewolf; names and near canifis
+npc	6019	npc_6019	areas/area_canifis	canifis.npc	high	Werewolf; names and near canifis
+npc	6020	npc_6020	areas/area_canifis	canifis.npc	high	Werewolf; names and near canifis
+npc	6022	npc_6022	areas/area_canifis	canifis.npc	high	Werewolf; names and near canifis
+npc	6023	npc_6023	areas/area_canifis	canifis.npc	high	Werewolf; names and near canifis
+npc	6024	npc_6024	areas/area_canifis	canifis.npc	high	Werewolf; names and near canifis
+npc	6047	npc_6047	npc	wolf.npc	low	Wolf; generic
+npc	6053	npc_6053	skill_hunter	hunter.npc	high	impling; names skill_hunter
+npc	6054	npc_6054	skill_hunter	hunter.npc	high	impling; names skill_hunter
+npc	6055	npc_6055	skill_hunter	hunter.npc	high	impling; names skill_hunter
+npc	6056	npc_6056	skill_hunter	hunter.npc	high	impling; names skill_hunter
+npc	6057	npc_6057	skill_hunter	hunter.npc	high	impling; names skill_hunter
+npc	6058	npc_6058	skill_hunter	hunter.npc	high	impling; names skill_hunter
+npc	6059	npc_6059	skill_hunter	hunter.npc	high	impling; names skill_hunter
+npc	6060	npc_6060	skill_hunter	hunter.npc	high	impling; names skill_hunter
+npc	6061	npc_6061	skill_hunter	hunter.npc	high	impling; names skill_hunter
+npc	6062	npc_6062	skill_hunter	hunter.npc	high	impling; names skill_hunter
+npc	6063	npc_6063	skill_hunter	hunter.npc	high	impling; names skill_hunter
+npc	6064	npc_6064	skill_hunter	hunter.npc	high	impling; names skill_hunter
+npc	6075	npc_6075	quests/quest_ghostsahoy	ghostsahoy.npc	low	names ghostsahoy
+npc	6076	npc_6076	quests/quest_ghostsahoy	ghostsahoy.npc	low	names ghostsahoy
+npc	6077	npc_6077	quests/quest_desertrescue	desertrescue.npc	low	names desertrescue
+npc	6082	npc_6082	quests/quest_dragon	dragon.npc	medium	near and names dragon
+npc	6083	npc_6083	quests/quest_dragon	dragon.npc	medium	near and names dragon
+npc	6085	npc_6085	quests/quest_dragon	dragon.npc	medium	near and names dragon
+npc	6086	npc_6086	quests/quest_dragon	dragon.npc	medium	near and names dragon
+npc	6087	npc_6087	quests/quest_dragon	dragon.npc	medium	near and names dragon
+npc	6091	npc_6091	quests/quest_dragon	dragon.npc	low	Melzar maze undead; near dragon ids
+npc	6093	npc_6093	quests/quest_dragon	dragon.npc	low	Melzar maze undead; near dragon ids
+npc	6094	npc_6094	quests/quest_dragon	dragon.npc	low	Melzar maze undead; near dragon ids
+npc	6095	npc_6095	quests/quest_dragon	dragon.npc	low	Melzar maze undead; near dragon ids
+npc	6096	npc_6096	quests/quest_dragon	dragon.npc	low	Melzar maze undead; near dragon ids
+npc	6097	npc_6097	quests/quest_dragon	dragon.npc	low	Melzar maze undead; near dragon ids
+npc	6098	npc_6098	quests/quest_dragon	dragon.npc	low	Melzar maze undead; near dragon ids
+npc	6099	npc_6099	quests/quest_dragon	dragon.npc	low	Melzar maze undead; near dragon ids
+npc	6100	npc_6100	quests/quest_dragon	dragon.npc	low	Melzar maze undead; near dragon ids
+npc	6109	npc_6109	quests/quest_tree	tree.npc	high	names quest_tree
+npc	6113	npc_6113	areas/area_lumbridge	lumbridge.npc	low	Duck; near lumbridge ducklings
+npc	6115	npc_6115	npc	seagull.npc	low	Seagull; generic
+npc	6116	npc_6116	npc	seagull.npc	low	Seagull; generic
+npc	6119	npc_6119	quests/quest_itgronigen	itgronigen.npc	medium	Observatory cast; near ids
+npc	6120	npc_6120	quests/quest_itgronigen	itgronigen.npc	medium	Observatory cast; near ids
+npc	6121	npc_6121	quests/quest_itgronigen	itgronigen.npc	medium	Observatory cast; near ids
+npc	6125	npc_6125	quests/quest_itgronigen	itgronigen.npc	medium	Observatory cast; near ids
+npc	6126	npc_6126	quests/quest_itgronigen	itgronigen.npc	medium	Observatory cast; near ids
+npc	6142	npc_6142	minigames/minigame_pestcontrol	pestcontrol.npc	high	Portal; names pestcontrol
+npc	6143	npc_6143	minigames/minigame_pestcontrol	pestcontrol.npc	high	Portal; names pestcontrol
+npc	6144	npc_6144	minigames/minigame_pestcontrol	pestcontrol.npc	high	Portal; names pestcontrol
+npc	6145	npc_6145	minigames/minigame_pestcontrol	pestcontrol.npc	high	Portal; names pestcontrol
+npc	6146	npc_6146	minigames/minigame_pestcontrol	pestcontrol.npc	high	Portal; names pestcontrol
+npc	6147	npc_6147	minigames/minigame_pestcontrol	pestcontrol.npc	high	Portal; names pestcontrol
+npc	6148	npc_6148	minigames/minigame_pestcontrol	pestcontrol.npc	high	Portal; names pestcontrol
+npc	6149	npc_6149	minigames/minigame_pestcontrol	pestcontrol.npc	high	Portal; names pestcontrol
+npc	6150	npc_6150	minigames/minigame_pestcontrol	pestcontrol.npc	high	Portal; names pestcontrol
+npc	6151	npc_6151	minigames/minigame_pestcontrol	pestcontrol.npc	high	Portal; names pestcontrol
+npc	6152	npc_6152	minigames/minigame_pestcontrol	pestcontrol.npc	high	Portal; names pestcontrol
+npc	6153	npc_6153	minigames/minigame_pestcontrol	pestcontrol.npc	high	Portal; names pestcontrol
+npc	6154	npc_6154	minigames/minigame_pestcontrol	pestcontrol.npc	high	Portal; names pestcontrol
+npc	6155	npc_6155	minigames/minigame_pestcontrol	pestcontrol.npc	high	Portal; names pestcontrol
+npc	6156	npc_6156	minigames/minigame_pestcontrol	pestcontrol.npc	high	Portal; names pestcontrol
+npc	6157	npc_6157	minigames/minigame_pestcontrol	pestcontrol.npc	high	Portal; names pestcontrol
+npc	6158	npc_6158	quests/quest_kingsransom	kingsransom.npc	medium	Round table knights; near ids
+npc	6159	npc_6159	quests/quest_kingsransom	kingsransom.npc	medium	Round table knights; near ids
+npc	6160	npc_6160	quests/quest_kingsransom	kingsransom.npc	medium	Round table knights; near ids
+npc	6161	npc_6161	quests/quest_kingsransom	kingsransom.npc	medium	Round table knights; near ids
+npc	6162	npc_6162	quests/quest_kingsransom	kingsransom.npc	medium	Round table knights; near ids
+npc	6163	npc_6163	quests/quest_kingsransom	kingsransom.npc	medium	Round table knights; near ids
+npc	6164	npc_6164	quests/quest_kingsransom	kingsransom.npc	medium	Round table knights; near ids
+npc	6165	npc_6165	quests/quest_kingsransom	kingsransom.npc	medium	Round table knights; near ids
+npc	6166	npc_6166	quests/quest_kingsransom	kingsransom.npc	medium	Round table knights; near ids
+npc	6169	npc_6169	quests/quest_kingsransom	kingsransom.npc	medium	Round table knights; near ids
+npc	6170	npc_6170	quests/quest_kingsransom	kingsransom.npc	medium	Round table knights; near ids
+npc	6171	npc_6171	quests/quest_kingsransom	kingsransom.npc	medium	Round table knights; near ids
+npc	6172	npc_6172	quests/quest_kingsransom	kingsransom.npc	medium	Round table knights; near ids
+npc	6173	npc_6173	quests/quest_kingsransom	kingsransom.npc	medium	Round table knights; near ids
+npc	6174	npc_6174	quests/quest_kingsransom	kingsransom.npc	medium	Round table knights; near ids
+npc	6175	npc_6175	quests/quest_kingsransom	kingsransom.npc	medium	Round table knights; near ids
+npc	6176	npc_6176	quests/quest_kingsransom	kingsransom.npc	medium	Round table knights; near ids
+npc	6178	npc_6178	quests/quest_kingsransom	kingsransom.npc	medium	near and names kingsransom
+npc	6179	npc_6179	quests/quest_kingsransom	kingsransom.npc	medium	near and names kingsransom
+npc	6180	npc_6180	quests/quest_kingsransom	kingsransom.npc	medium	near and names kingsransom
+npc	6183	npc_6183	quests/quest_kingsransom	kingsransom.npc	medium	near and names kingsransom
+npc	6184	npc_6184	quests/quest_kingsransom	kingsransom.npc	medium	near and names kingsransom
+npc	6186	npc_6186	quests/quest_murder	murder.npc	low	names quest_murder 6
+npc	6187	npc_6187	quests/quest_kingsransom	kingsransom.npc	medium	near and names kingsransom
+npc	6189	npc_6189	quests/quest_kingsransom	kingsransom.npc	medium	near and names kingsransom
+npc	6191	npc_6191	quests/quest_kingsransom	kingsransom.npc	medium	near and names kingsransom
+npc	6192	npc_6192	quests/quest_kingsransom	kingsransom.npc	medium	near and names kingsransom
+npc	6193	npc_6193	quests/quest_kingsransom	kingsransom.npc	medium	near and names kingsransom
+npc	6194	npc_6194	quests/quest_kingsransom	kingsransom.npc	medium	near and names kingsransom
+npc	6195	npc_6195	quests/quest_kingsransom	kingsransom.npc	medium	near and names kingsransom
+npc	6196	npc_6196	quests/quest_kingsransom	kingsransom.npc	medium	near and names kingsransom
+npc	6197	npc_6197	quests/quest_kingsransom	kingsransom.npc	medium	near and names kingsransom
+npc	6199	npc_6199	quests/quest_kingsransom	kingsransom.npc	medium	near and names kingsransom
+npc	6200	npc_6200	npc	banker.npc	low	Banker; generic
+npc	6201	npc_6201	areas/area_port_sarim	port_sarim.npc	low	Skippy; Mudskipper area

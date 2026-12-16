@@ -1,116 +1,116 @@
 type	id	name	home_folder	home_file	confidence	reason
-obj	16778	placeholder_vikingrobebottom	quests/quest_viking	configs/quest_viking.obj	medium	stem viking; Fremennik Trials robes
-obj	16777	placeholder_vikingrobetop	quests/quest_viking	configs/quest_viking.obj	medium	stem viking; Fremennik Trials robes
-obj	25771	placeholder_vile_ashes	skill_prayer	configs/prayer.obj	medium	ashes; prayer training
-obj	18720	placeholder_village_rare_tuber	areas/area_karamja	configs/karamja.obj	medium	Tai Bwo Wannai village items
-obj	18711	placeholder_village_snake_hide	areas/area_karamja	configs/karamja.obj	medium	Tai Bwo Wannai village items
-obj	18712	placeholder_village_snake_skin	areas/area_karamja	configs/karamja.obj	medium	Tai Bwo Wannai village items
-obj	18713	placeholder_village_spider_carcass	areas/area_karamja	configs/karamja.obj	medium	Tai Bwo Wannai village items
-obj	18719	placeholder_village_trade_sticks	areas/area_karamja	configs/karamja.obj	medium	Tai Bwo Wannai village items
-obj	26246	placeholder_virtus_legs	bosses/boss_dt2	configs/dt2.obj	medium	Desert Treasure II items
-obj	30442	placeholder_virtus_legs_ornament	bosses/boss_dt2	configs/dt2.obj	medium	Desert Treasure II items
-obj	26242	placeholder_virtus_mask	bosses/boss_dt2	configs/dt2.obj	medium	Desert Treasure II items
-obj	30438	placeholder_virtus_mask_ornament	bosses/boss_dt2	configs/dt2.obj	medium	Desert Treasure II items
-obj	30444	placeholder_virtus_ornament_kit	bosses/boss_dt2	configs/dt2.obj	medium	Desert Treasure II items
-obj	26244	placeholder_virtus_top	bosses/boss_dt2	configs/dt2.obj	medium	Desert Treasure II items
-obj	30440	placeholder_virtus_top_ornament	bosses/boss_dt2	configs/dt2.obj	medium	Desert Treasure II items
-obj	16806	placeholder_viyeldihat	quests/quest_legends	configs/legends.obj	medium	Viyeldi caves; Legends Quest
-obj	18821	placeholder_vm_arrow_heads_inv	areas/varrock	configs/varrock.obj	medium	Varrock Museum items
-obj	18820	placeholder_vm_digsite_find_unclean	areas/varrock	configs/varrock.obj	medium	Varrock Museum items
-obj	18822	placeholder_vm_jewllery_inv	areas/varrock	configs/varrock.obj	medium	Varrock Museum items
-obj	18817	placeholder_vm_museum_map	areas/varrock	configs/varrock.obj	medium	Varrock Museum items
-obj	18823	placeholder_vm_pottery_inv	areas/varrock	configs/varrock.obj	medium	Varrock Museum items
-obj	18824	placeholder_vm_saranthium_inv	areas/varrock	configs/varrock.obj	medium	Varrock Museum items
-obj	18825	placeholder_vm_senntisten_inv	areas/varrock	configs/varrock.obj	medium	Varrock Museum items
-obj	18826	placeholder_vm_symbol_ancient_inv	areas/varrock	configs/varrock.obj	medium	Varrock Museum items
-obj	18827	placeholder_vm_symbol_old_inv	areas/varrock	configs/varrock.obj	medium	Varrock Museum items
-obj	18828	placeholder_vm_vase_inv	areas/varrock	configs/varrock.obj	medium	Varrock Museum items
-obj	29869	placeholder_vmq3_cultist_hood	quests/quest_perilousmoons	configs/perilousmoons.obj	medium	stem vmq3; Varlamore quest three
-obj	29873	placeholder_vmq3_cultist_robe_bottom	quests/quest_perilousmoons	configs/perilousmoons.obj	medium	stem vmq3; Varlamore quest three
-obj	29871	placeholder_vmq3_cultist_robe_top	quests/quest_perilousmoons	configs/perilousmoons.obj	medium	stem vmq3; Varlamore quest three
-obj	29875	placeholder_vmq3_cultist_sandals	quests/quest_perilousmoons	configs/perilousmoons.obj	medium	stem vmq3; Varlamore quest three
-obj	24516	placeholder_volatile_orb	bosses/boss_nightmare	configs/nightmare.obj	medium	Nightmare volatile orb
-obj	15232	placeholder_volencia_moss	skill_herblore	configs/herblore.obj	medium	herblore ingredient or product
-obj	21908	placeholder_vorkath_head	minigames/minigame_vorkath	configs/vorkath.obj	high	stem vorkath; minigame folder
-obj	21910	placeholder_vorkath_head_stuffed	minigames/minigame_vorkath	configs/vorkath.obj	high	stem vorkath; minigame folder
-loc	58754	ironwood_tree_fullygrown	skill_farming	configs/farming.loc	high	farming patch loc
-obj	21993	placeholder_vorkathpet	minigames/minigame_vorkath	configs/vorkath.obj	high	stem vorkath; minigame folder
-obj	16669	placeholder_vyre_legs	areas/area_darkmeyer	configs/darkmeyer.obj	medium	vyre vampyre clothing; Darkmeyer
-obj	16670	placeholder_vyre_shoes	areas/area_darkmeyer	configs/darkmeyer.obj	medium	vyre vampyre clothing; Darkmeyer
-obj	16668	placeholder_vyre_torso	areas/area_darkmeyer	configs/darkmeyer.obj	medium	vyre vampyre clothing; Darkmeyer
-obj	24679	placeholder_vyrelord_legs	areas/area_darkmeyer	configs/darkmeyer.obj	medium	vyre vampyre clothing; Darkmeyer
-obj	24797	placeholder_vyrelord_legs_1	areas/area_darkmeyer	configs/darkmeyer.obj	medium	vyre vampyre clothing; Darkmeyer
-obj	24801	placeholder_vyrelord_legs_2	areas/area_darkmeyer	configs/darkmeyer.obj	medium	vyre vampyre clothing; Darkmeyer
-obj	24805	placeholder_vyrelord_legs_3	areas/area_darkmeyer	configs/darkmeyer.obj	medium	vyre vampyre clothing; Darkmeyer
-obj	24809	placeholder_vyrelord_legs_4	areas/area_darkmeyer	configs/darkmeyer.obj	medium	vyre vampyre clothing; Darkmeyer
-obj	24813	placeholder_vyrelord_legs_5	areas/area_darkmeyer	configs/darkmeyer.obj	medium	vyre vampyre clothing; Darkmeyer
-obj	24817	placeholder_vyrelord_legs_6	areas/area_darkmeyer	configs/darkmeyer.obj	medium	vyre vampyre clothing; Darkmeyer
-obj	24821	placeholder_vyrelord_legs_7	areas/area_darkmeyer	configs/darkmeyer.obj	medium	vyre vampyre clothing; Darkmeyer
-obj	24825	placeholder_vyrelord_legs_8	areas/area_darkmeyer	configs/darkmeyer.obj	medium	vyre vampyre clothing; Darkmeyer
-obj	24829	placeholder_vyrelord_legs_9	areas/area_darkmeyer	configs/darkmeyer.obj	medium	vyre vampyre clothing; Darkmeyer
-obj	24833	placeholder_vyrelord_legs_10	areas/area_darkmeyer	configs/darkmeyer.obj	medium	vyre vampyre clothing; Darkmeyer
-obj	24837	placeholder_vyrelord_legs_11	areas/area_darkmeyer	configs/darkmeyer.obj	medium	vyre vampyre clothing; Darkmeyer
-obj	24841	placeholder_vyrelord_legs_12	areas/area_darkmeyer	configs/darkmeyer.obj	medium	vyre vampyre clothing; Darkmeyer
-obj	24681	placeholder_vyrelord_shoes	areas/area_darkmeyer	configs/darkmeyer.obj	medium	vyre vampyre clothing; Darkmeyer
-obj	24677	placeholder_vyrelord_torso	areas/area_darkmeyer	configs/darkmeyer.obj	medium	vyre vampyre clothing; Darkmeyer
-obj	24795	placeholder_vyrelord_torso_1	areas/area_darkmeyer	configs/darkmeyer.obj	medium	vyre vampyre clothing; Darkmeyer
-obj	24799	placeholder_vyrelord_torso_2	areas/area_darkmeyer	configs/darkmeyer.obj	medium	vyre vampyre clothing; Darkmeyer
-obj	24803	placeholder_vyrelord_torso_3	areas/area_darkmeyer	configs/darkmeyer.obj	medium	vyre vampyre clothing; Darkmeyer
-obj	24807	placeholder_vyrelord_torso_4	areas/area_darkmeyer	configs/darkmeyer.obj	medium	vyre vampyre clothing; Darkmeyer
-obj	24811	placeholder_vyrelord_torso_5	areas/area_darkmeyer	configs/darkmeyer.obj	medium	vyre vampyre clothing; Darkmeyer
-obj	24815	placeholder_vyrelord_torso_6	areas/area_darkmeyer	configs/darkmeyer.obj	medium	vyre vampyre clothing; Darkmeyer
-obj	24819	placeholder_vyrelord_torso_7	areas/area_darkmeyer	configs/darkmeyer.obj	medium	vyre vampyre clothing; Darkmeyer
-obj	24823	placeholder_vyrelord_torso_8	areas/area_darkmeyer	configs/darkmeyer.obj	medium	vyre vampyre clothing; Darkmeyer
-obj	24827	placeholder_vyrelord_torso_9	areas/area_darkmeyer	configs/darkmeyer.obj	medium	vyre vampyre clothing; Darkmeyer
-obj	24831	placeholder_vyrelord_torso_10	areas/area_darkmeyer	configs/darkmeyer.obj	medium	vyre vampyre clothing; Darkmeyer
-obj	24835	placeholder_vyrelord_torso_11	areas/area_darkmeyer	configs/darkmeyer.obj	medium	vyre vampyre clothing; Darkmeyer
-obj	24839	placeholder_vyrelord_torso_12	areas/area_darkmeyer	configs/darkmeyer.obj	medium	vyre vampyre clothing; Darkmeyer
+obj	16778	placeholder_vikingrobebottom	quests/quest_viking	quest_viking.obj	medium	stem viking; Fremennik Trials robes
+obj	16777	placeholder_vikingrobetop	quests/quest_viking	quest_viking.obj	medium	stem viking; Fremennik Trials robes
+obj	25771	placeholder_vile_ashes	skill_prayer	prayer.obj	medium	ashes; prayer training
+obj	18720	placeholder_village_rare_tuber	areas/area_karamja	karamja.obj	medium	Tai Bwo Wannai village items
+obj	18711	placeholder_village_snake_hide	areas/area_karamja	karamja.obj	medium	Tai Bwo Wannai village items
+obj	18712	placeholder_village_snake_skin	areas/area_karamja	karamja.obj	medium	Tai Bwo Wannai village items
+obj	18713	placeholder_village_spider_carcass	areas/area_karamja	karamja.obj	medium	Tai Bwo Wannai village items
+obj	18719	placeholder_village_trade_sticks	areas/area_karamja	karamja.obj	medium	Tai Bwo Wannai village items
+obj	26246	placeholder_virtus_legs	bosses/boss_dt2	dt2.obj	medium	Desert Treasure II items
+obj	30442	placeholder_virtus_legs_ornament	bosses/boss_dt2	dt2.obj	medium	Desert Treasure II items
+obj	26242	placeholder_virtus_mask	bosses/boss_dt2	dt2.obj	medium	Desert Treasure II items
+obj	30438	placeholder_virtus_mask_ornament	bosses/boss_dt2	dt2.obj	medium	Desert Treasure II items
+obj	30444	placeholder_virtus_ornament_kit	bosses/boss_dt2	dt2.obj	medium	Desert Treasure II items
+obj	26244	placeholder_virtus_top	bosses/boss_dt2	dt2.obj	medium	Desert Treasure II items
+obj	30440	placeholder_virtus_top_ornament	bosses/boss_dt2	dt2.obj	medium	Desert Treasure II items
+obj	16806	placeholder_viyeldihat	quests/quest_legends	legends.obj	medium	Viyeldi caves; Legends Quest
+obj	18821	placeholder_vm_arrow_heads_inv	areas/varrock	varrock.obj	medium	Varrock Museum items
+obj	18820	placeholder_vm_digsite_find_unclean	areas/varrock	varrock.obj	medium	Varrock Museum items
+obj	18822	placeholder_vm_jewllery_inv	areas/varrock	varrock.obj	medium	Varrock Museum items
+obj	18817	placeholder_vm_museum_map	areas/varrock	varrock.obj	medium	Varrock Museum items
+obj	18823	placeholder_vm_pottery_inv	areas/varrock	varrock.obj	medium	Varrock Museum items
+obj	18824	placeholder_vm_saranthium_inv	areas/varrock	varrock.obj	medium	Varrock Museum items
+obj	18825	placeholder_vm_senntisten_inv	areas/varrock	varrock.obj	medium	Varrock Museum items
+obj	18826	placeholder_vm_symbol_ancient_inv	areas/varrock	varrock.obj	medium	Varrock Museum items
+obj	18827	placeholder_vm_symbol_old_inv	areas/varrock	varrock.obj	medium	Varrock Museum items
+obj	18828	placeholder_vm_vase_inv	areas/varrock	varrock.obj	medium	Varrock Museum items
+obj	29869	placeholder_vmq3_cultist_hood	quests/quest_perilousmoons	perilousmoons.obj	medium	stem vmq3; Varlamore quest three
+obj	29873	placeholder_vmq3_cultist_robe_bottom	quests/quest_perilousmoons	perilousmoons.obj	medium	stem vmq3; Varlamore quest three
+obj	29871	placeholder_vmq3_cultist_robe_top	quests/quest_perilousmoons	perilousmoons.obj	medium	stem vmq3; Varlamore quest three
+obj	29875	placeholder_vmq3_cultist_sandals	quests/quest_perilousmoons	perilousmoons.obj	medium	stem vmq3; Varlamore quest three
+obj	24516	placeholder_volatile_orb	bosses/boss_nightmare	nightmare.obj	medium	Nightmare volatile orb
+obj	15232	placeholder_volencia_moss	skill_herblore	herblore.obj	medium	herblore ingredient or product
+obj	21908	placeholder_vorkath_head	minigames/minigame_vorkath	vorkath.obj	high	stem vorkath; minigame folder
+obj	21910	placeholder_vorkath_head_stuffed	minigames/minigame_vorkath	vorkath.obj	high	stem vorkath; minigame folder
+loc	58754	ironwood_tree_fullygrown	skill_farming	farming.loc	high	farming patch loc
+obj	21993	placeholder_vorkathpet	minigames/minigame_vorkath	vorkath.obj	high	stem vorkath; minigame folder
+obj	16669	placeholder_vyre_legs	areas/area_darkmeyer	darkmeyer.obj	medium	vyre vampyre clothing; Darkmeyer
+obj	16670	placeholder_vyre_shoes	areas/area_darkmeyer	darkmeyer.obj	medium	vyre vampyre clothing; Darkmeyer
+obj	16668	placeholder_vyre_torso	areas/area_darkmeyer	darkmeyer.obj	medium	vyre vampyre clothing; Darkmeyer
+obj	24679	placeholder_vyrelord_legs	areas/area_darkmeyer	darkmeyer.obj	medium	vyre vampyre clothing; Darkmeyer
+obj	24797	placeholder_vyrelord_legs_1	areas/area_darkmeyer	darkmeyer.obj	medium	vyre vampyre clothing; Darkmeyer
+obj	24801	placeholder_vyrelord_legs_2	areas/area_darkmeyer	darkmeyer.obj	medium	vyre vampyre clothing; Darkmeyer
+obj	24805	placeholder_vyrelord_legs_3	areas/area_darkmeyer	darkmeyer.obj	medium	vyre vampyre clothing; Darkmeyer
+obj	24809	placeholder_vyrelord_legs_4	areas/area_darkmeyer	darkmeyer.obj	medium	vyre vampyre clothing; Darkmeyer
+obj	24813	placeholder_vyrelord_legs_5	areas/area_darkmeyer	darkmeyer.obj	medium	vyre vampyre clothing; Darkmeyer
+obj	24817	placeholder_vyrelord_legs_6	areas/area_darkmeyer	darkmeyer.obj	medium	vyre vampyre clothing; Darkmeyer
+obj	24821	placeholder_vyrelord_legs_7	areas/area_darkmeyer	darkmeyer.obj	medium	vyre vampyre clothing; Darkmeyer
+obj	24825	placeholder_vyrelord_legs_8	areas/area_darkmeyer	darkmeyer.obj	medium	vyre vampyre clothing; Darkmeyer
+obj	24829	placeholder_vyrelord_legs_9	areas/area_darkmeyer	darkmeyer.obj	medium	vyre vampyre clothing; Darkmeyer
+obj	24833	placeholder_vyrelord_legs_10	areas/area_darkmeyer	darkmeyer.obj	medium	vyre vampyre clothing; Darkmeyer
+obj	24837	placeholder_vyrelord_legs_11	areas/area_darkmeyer	darkmeyer.obj	medium	vyre vampyre clothing; Darkmeyer
+obj	24841	placeholder_vyrelord_legs_12	areas/area_darkmeyer	darkmeyer.obj	medium	vyre vampyre clothing; Darkmeyer
+obj	24681	placeholder_vyrelord_shoes	areas/area_darkmeyer	darkmeyer.obj	medium	vyre vampyre clothing; Darkmeyer
+obj	24677	placeholder_vyrelord_torso	areas/area_darkmeyer	darkmeyer.obj	medium	vyre vampyre clothing; Darkmeyer
+obj	24795	placeholder_vyrelord_torso_1	areas/area_darkmeyer	darkmeyer.obj	medium	vyre vampyre clothing; Darkmeyer
+obj	24799	placeholder_vyrelord_torso_2	areas/area_darkmeyer	darkmeyer.obj	medium	vyre vampyre clothing; Darkmeyer
+obj	24803	placeholder_vyrelord_torso_3	areas/area_darkmeyer	darkmeyer.obj	medium	vyre vampyre clothing; Darkmeyer
+obj	24807	placeholder_vyrelord_torso_4	areas/area_darkmeyer	darkmeyer.obj	medium	vyre vampyre clothing; Darkmeyer
+obj	24811	placeholder_vyrelord_torso_5	areas/area_darkmeyer	darkmeyer.obj	medium	vyre vampyre clothing; Darkmeyer
+obj	24815	placeholder_vyrelord_torso_6	areas/area_darkmeyer	darkmeyer.obj	medium	vyre vampyre clothing; Darkmeyer
+obj	24819	placeholder_vyrelord_torso_7	areas/area_darkmeyer	darkmeyer.obj	medium	vyre vampyre clothing; Darkmeyer
+obj	24823	placeholder_vyrelord_torso_8	areas/area_darkmeyer	darkmeyer.obj	medium	vyre vampyre clothing; Darkmeyer
+obj	24827	placeholder_vyrelord_torso_9	areas/area_darkmeyer	darkmeyer.obj	medium	vyre vampyre clothing; Darkmeyer
+obj	24831	placeholder_vyrelord_torso_10	areas/area_darkmeyer	darkmeyer.obj	medium	vyre vampyre clothing; Darkmeyer
+obj	24835	placeholder_vyrelord_torso_11	areas/area_darkmeyer	darkmeyer.obj	medium	vyre vampyre clothing; Darkmeyer
+obj	24839	placeholder_vyrelord_torso_12	areas/area_darkmeyer	darkmeyer.obj	medium	vyre vampyre clothing; Darkmeyer
 obj	18216	placeholder_waa_stick	stay	-	medium	no evidence for home
-obj	17644	placeholder_wanted_crystal_ball	quests/quest_wanted	configs/wanted.obj	high	stem wanted_; quest folder
-obj	17645	placeholder_wanted_solus_trophy	quests/quest_wanted	configs/wanted.obj	high	stem wanted_; quest folder
-obj	18627	placeholder_war_strength_fine_ashes	skill_prayer	configs/prayer.obj	medium	ashes; prayer training
+obj	17644	placeholder_wanted_crystal_ball	quests/quest_wanted	wanted.obj	high	stem wanted_; quest folder
+obj	17645	placeholder_wanted_solus_trophy	quests/quest_wanted	wanted.obj	high	stem wanted_; quest folder
+obj	18627	placeholder_war_strength_fine_ashes	skill_prayer	prayer.obj	medium	ashes; prayer training
 obj	15096	placeholder_ward_upgrade_kit	stay	-	medium	no evidence for home
-obj	27353	placeholder_wardenpet_tumeken	minigames/minigame_toa	configs/toa.obj	medium	Tombs of Amascut pet
-obj	18625	placeholder_warguild_tokens	minigames/minigame_warriorsguild	configs/warriorsguild.obj	high	Warriors Guild tokens
-obj	14630	placeholder_warhammer	skill_combat	configs/combat.obj	medium	common weapon or armour
+obj	27353	placeholder_wardenpet_tumeken	minigames/minigame_toa	toa.obj	medium	Tombs of Amascut pet
+obj	18625	placeholder_warguild_tokens	minigames/minigame_warriorsguild	warriorsguild.obj	high	Warriors Guild tokens
+obj	14630	placeholder_warhammer	skill_combat	combat.obj	medium	common weapon or armour
 obj	33670	placeholder_warm_maggot_egg	stay	-	medium	no evidence for home
 obj	28586	placeholder_warped_sceptre	stay	-	medium	no evidence for home
 obj	17048	placeholder_warrant	stay	-	medium	no evidence for home
-obj	25738	scythe_of_vitur_uncharged_or	skill_combat	configs/combat.obj	medium	script folder skill_combat; weapon
+obj	25738	scythe_of_vitur_uncharged_or	skill_combat	combat.obj	medium	script folder skill_combat; weapon
 obj	28303	placeholder_warrior_icon	stay	-	medium	no evidence for home
-obj	18396	placeholder_warrior_ring	minigames/minigame_dagannothkings	configs/dks.obj	medium	Dagannoth Rex ring
+obj	18396	placeholder_warrior_ring	minigames/minigame_dagannothkings	dks.obj	medium	Dagannoth Rex ring
 obj	17088	placeholder_watch_eye_patch	stay	-	medium	no evidence for home
-obj	17086	placeholder_watchtowerarmour	quests/quest_itwatchtower	configs/itwatchtower.obj	high	stem watchtower; quest folder
-obj	17087	placeholder_watchtowerdagger	quests/quest_itwatchtower	configs/itwatchtower.obj	high	stem watchtower; quest folder
-obj	17085	placeholder_watchtowerrobe	quests/quest_itwatchtower	configs/itwatchtower.obj	high	stem watchtower; quest folder
-obj	17093	placeholder_watchtowerspell	quests/quest_itwatchtower	configs/itwatchtower.obj	high	stem watchtower; quest folder
+obj	17086	placeholder_watchtowerarmour	quests/quest_itwatchtower	itwatchtower.obj	high	stem watchtower; quest folder
+obj	17087	placeholder_watchtowerdagger	quests/quest_itwatchtower	itwatchtower.obj	high	stem watchtower; quest folder
+obj	17085	placeholder_watchtowerrobe	quests/quest_itwatchtower	itwatchtower.obj	high	stem watchtower; quest folder
+obj	17093	placeholder_watchtowerspell	quests/quest_itwatchtower	itwatchtower.obj	high	stem watchtower; quest folder
 obj	26968	placeholder_water_circlet	stay	-	medium	no evidence for home
 obj	26970	placeholder_water_circlet_charged	stay	-	medium	no evidence for home
-obj	13696	placeholder_water_orb	skill_magic	configs/magic.obj	medium	orb charging; magic
+obj	13696	placeholder_water_orb	skill_magic	magic.obj	medium	orb charging; magic
 obj	34412	placeholder_water_sapphire	stay	-	medium	no evidence for home
 obj	17204	placeholder_water_skin4	stay	-	medium	no evidence for home
-obj	13878	placeholder_watering_can_0	skill_farming	configs/farming.obj	medium	farming crop, seed or tool
-obj	13856	placeholder_watermelon	skill_farming	configs/farming.obj	medium	farming crop, seed or tool
-obj	13799	placeholder_watermelon_seed	skill_farming	configs/farming.obj	medium	farming crop, seed or tool
-obj	13857	placeholder_watermelon_slice	skill_farming	configs/farming.obj	medium	farming crop, seed or tool
-obj	13700	placeholder_waterrune	general	configs/rune.obj	medium	rune used by many features
-obj	27669	placeholder_wbr_callisto_claws	minigames/minigame_wildy_bosses	configs/wildy_bosses.obj	medium	Wilderness boss rework items
-obj	27696	placeholder_wbr_dragon_pickaxe_broken	minigames/minigame_wildy_bosses	configs/wildy_bosses.obj	medium	Wilderness boss rework items
-obj	27672	placeholder_wbr_venenatis_fang	minigames/minigame_wildy_bosses	configs/wildy_bosses.obj	medium	Wilderness boss rework items
-obj	27675	placeholder_wbr_vetion_skull	minigames/minigame_wildy_bosses	configs/wildy_bosses.obj	medium	Wilderness boss rework items
-obj	27694	placeholder_wbr_vm_orepack	minigames/minigame_wildy_bosses	configs/wildy_bosses.obj	medium	Wilderness boss rework items
-obj	27686	placeholder_wbr_voidwaker_blade	minigames/minigame_wildy_bosses	configs/wildy_bosses.obj	medium	Wilderness boss rework items
-obj	27689	placeholder_wbr_voidwaker_gem	minigames/minigame_wildy_bosses	configs/wildy_bosses.obj	medium	Wilderness boss rework items
-obj	27683	placeholder_wbr_voidwaker_hilt	minigames/minigame_wildy_bosses	configs/wildy_bosses.obj	medium	Wilderness boss rework items
-obj	23128	placeholder_wc_clue_nest_beginner	skill_woodcutting	configs/woodcutting.obj	high	bird nest; woodcutting
-obj	19713	placeholder_wc_clue_nest_easy	skill_woodcutting	configs/woodcutting.obj	high	bird nest; woodcutting
-obj	19719	placeholder_wc_clue_nest_elite	skill_woodcutting	configs/woodcutting.obj	high	bird nest; woodcutting
-obj	19717	placeholder_wc_clue_nest_hard	skill_woodcutting	configs/woodcutting.obj	high	bird nest; woodcutting
-obj	19715	placeholder_wc_clue_nest_medium	skill_woodcutting	configs/woodcutting.obj	high	bird nest; woodcutting
-obj	15267	placeholder_weapon_poison	skill_herblore	configs/herblore.obj	medium	herblore ingredient or product
-obj	13822	placeholder_weeds	skill_farming	configs/farming.obj	medium	farming crop, seed or tool
-obj	22600	placeholder_weiss_teleport_basalt	areas/area_trollweiss	configs/trollweiss.obj	medium	Weiss teleport
-obj	18217	placeholder_werewolf_slide_hold	skill_agility	configs/agility.obj	medium	werewolf agility course item
+obj	13878	placeholder_watering_can_0	skill_farming	farming.obj	medium	farming crop, seed or tool
+obj	13856	placeholder_watermelon	skill_farming	farming.obj	medium	farming crop, seed or tool
+obj	13799	placeholder_watermelon_seed	skill_farming	farming.obj	medium	farming crop, seed or tool
+obj	13857	placeholder_watermelon_slice	skill_farming	farming.obj	medium	farming crop, seed or tool
+obj	13700	placeholder_waterrune	general	rune.obj	medium	rune used by many features
+obj	27669	placeholder_wbr_callisto_claws	minigames/minigame_wildy_bosses	wildy_bosses.obj	medium	Wilderness boss rework items
+obj	27696	placeholder_wbr_dragon_pickaxe_broken	minigames/minigame_wildy_bosses	wildy_bosses.obj	medium	Wilderness boss rework items
+obj	27672	placeholder_wbr_venenatis_fang	minigames/minigame_wildy_bosses	wildy_bosses.obj	medium	Wilderness boss rework items
+obj	27675	placeholder_wbr_vetion_skull	minigames/minigame_wildy_bosses	wildy_bosses.obj	medium	Wilderness boss rework items
+obj	27694	placeholder_wbr_vm_orepack	minigames/minigame_wildy_bosses	wildy_bosses.obj	medium	Wilderness boss rework items
+obj	27686	placeholder_wbr_voidwaker_blade	minigames/minigame_wildy_bosses	wildy_bosses.obj	medium	Wilderness boss rework items
+obj	27689	placeholder_wbr_voidwaker_gem	minigames/minigame_wildy_bosses	wildy_bosses.obj	medium	Wilderness boss rework items
+obj	27683	placeholder_wbr_voidwaker_hilt	minigames/minigame_wildy_bosses	wildy_bosses.obj	medium	Wilderness boss rework items
+obj	23128	placeholder_wc_clue_nest_beginner	skill_woodcutting	woodcutting.obj	high	bird nest; woodcutting
+obj	19713	placeholder_wc_clue_nest_easy	skill_woodcutting	woodcutting.obj	high	bird nest; woodcutting
+obj	19719	placeholder_wc_clue_nest_elite	skill_woodcutting	woodcutting.obj	high	bird nest; woodcutting
+obj	19717	placeholder_wc_clue_nest_hard	skill_woodcutting	woodcutting.obj	high	bird nest; woodcutting
+obj	19715	placeholder_wc_clue_nest_medium	skill_woodcutting	woodcutting.obj	high	bird nest; woodcutting
+obj	15267	placeholder_weapon_poison	skill_herblore	herblore.obj	medium	herblore ingredient or product
+obj	13822	placeholder_weeds	skill_farming	farming.obj	medium	farming crop, seed or tool
+obj	22600	placeholder_weiss_teleport_basalt	areas/area_trollweiss	trollweiss.obj	medium	Weiss teleport
+obj	18217	placeholder_werewolf_slide_hold	skill_agility	agility.obj	medium	werewolf agility course item
 obj	14295	placeholder_werewolve_fur	stay	-	medium	no evidence for home
 obj	30809	placeholder_wet_cloth	stay	-	medium	no evidence for home
 obj	29520	placeholder_wgs_broav	stay	-	medium	no evidence for home
@@ -119,33 +119,33 @@ obj	29571	placeholder_wgs_dark_squall_robe_bottom	stay	-	medium	no evidence for 
 obj	29569	placeholder_wgs_dark_squall_robe_top	stay	-	medium	no evidence for home
 obj	29557	placeholder_wgs_vine_flower	stay	-	medium	no evidence for home
 obj	31813	placeholder_whirlpool_surprise	stay	-	medium	no evidence for home
-varp	582	varp_mourning_quest_beams3	quests/quest_mourningsendpartii	configs/mourningsendpartii.varp	high	family mourning_quest_beams; used by varbits
-obj	28247	placeholder_whispererpet	bosses/boss_dt2	configs/dt2.obj	medium	Desert Treasure II items
+varp	582	varp_mourning_quest_beams3	quests/quest_mourningsendpartii	mourningsendpartii.varp	high	family mourning_quest_beams; used by varbits
+obj	28247	placeholder_whispererpet	bosses/boss_dt2	dt2.obj	medium	Desert Treasure II items
 obj	14370	placeholder_white_apron	stay	-	medium	no evidence for home
 obj	17678	placeholder_white_bead	stay	-	medium	no evidence for home
-obj	15250	placeholder_white_berries	skill_herblore	configs/herblore.obj	medium	herblore ingredient or product
-obj	22888	placeholder_white_lily_seed	skill_farming	configs/farming.obj	medium	farming crop, seed or tool
-obj	14332	placeholder_white_med_helm	skill_combat	configs/combat.obj	medium	common weapon or armour
+obj	15250	placeholder_white_berries	skill_herblore	herblore.obj	medium	herblore ingredient or product
+obj	22888	placeholder_white_lily_seed	skill_farming	farming.obj	medium	farming crop, seed or tool
+obj	14332	placeholder_white_med_helm	skill_combat	combat.obj	medium	common weapon or armour
 obj	14392	placeholder_white_partyhat	stay	-	medium	no evidence for home
 obj	20271	placeholder_white_unicorn_mask	stay	-	medium	no evidence for home
-obj	13814	placeholder_whiteberry_bush_seed	skill_farming	configs/farming.obj	medium	farming crop, seed or tool
+obj	13814	placeholder_whiteberry_bush_seed	skill_farming	farming.obj	medium	farming crop, seed or tool
 obj	16599	placeholder_whitecog	stay	-	medium	no evidence for home
-obj	22934	placeholder_whitelilly	skill_farming	configs/farming.obj	medium	farming crop, seed or tool
-obj	27678	placeholder_wild_cave_accursed_uncharged_recol	minigames/minigame_revcaves	configs/revcaves.obj	high	stem wild_cave_; revenant caves
-obj	22559	placeholder_wild_cave_amulet	minigames/minigame_revcaves	configs/revcaves.obj	high	stem wild_cave_; revenant caves
-obj	21809	placeholder_wild_cave_artifact_500	minigames/minigame_revcaves	configs/revcaves.obj	high	stem wild_cave_; revenant caves
-obj	21812	placeholder_wild_cave_artifact_1000	minigames/minigame_revcaves	configs/revcaves.obj	high	stem wild_cave_; revenant caves
-obj	21815	placeholder_wild_cave_artifact_2000	minigames/minigame_revcaves	configs/revcaves.obj	high	stem wild_cave_; revenant caves
-obj	22301	placeholder_wild_cave_artifact_4000	minigames/minigame_revcaves	configs/revcaves.obj	high	stem wild_cave_; revenant caves
-obj	22304	placeholder_wild_cave_artifact_8000	minigames/minigame_revcaves	configs/revcaves.obj	high	stem wild_cave_; revenant caves
-obj	22307	placeholder_wild_cave_artifact_16000	minigames/minigame_revcaves	configs/revcaves.obj	high	stem wild_cave_; revenant caves
-obj	21819	placeholder_wild_cave_bracelet_uncharged	minigames/minigame_revcaves	configs/revcaves.obj	high	stem wild_cave_; revenant caves
-obj	21806	placeholder_wild_cave_obelisk_crystal	minigames/minigame_revcaves	configs/revcaves.obj	high	stem wild_cave_; revenant caves
-obj	27787	placeholder_wild_cave_sceptre_uncharged_recol	minigames/minigame_revcaves	configs/revcaves.obj	high	stem wild_cave_; revenant caves
-obj	21821	placeholder_wild_cave_shard	minigames/minigame_revcaves	configs/revcaves.obj	high	stem wild_cave_; revenant caves
-obj	19188	placeholder_wild_pie	skill_cooking	configs/gnome_cooking/gnome_products.obj	medium	cooked food or gnome drink
-obj	13809	placeholder_wildblood_hop_seed	skill_farming	configs/farming.obj	medium	farming crop, seed or tool
-obj	13866	placeholder_wildblood_hops	skill_farming	configs/farming.obj	medium	farming crop, seed or tool
+obj	22934	placeholder_whitelilly	skill_farming	farming.obj	medium	farming crop, seed or tool
+obj	27678	placeholder_wild_cave_accursed_uncharged_recol	minigames/minigame_revcaves	revcaves.obj	high	stem wild_cave_; revenant caves
+obj	22559	placeholder_wild_cave_amulet	minigames/minigame_revcaves	revcaves.obj	high	stem wild_cave_; revenant caves
+obj	21809	placeholder_wild_cave_artifact_500	minigames/minigame_revcaves	revcaves.obj	high	stem wild_cave_; revenant caves
+obj	21812	placeholder_wild_cave_artifact_1000	minigames/minigame_revcaves	revcaves.obj	high	stem wild_cave_; revenant caves
+obj	21815	placeholder_wild_cave_artifact_2000	minigames/minigame_revcaves	revcaves.obj	high	stem wild_cave_; revenant caves
+obj	22301	placeholder_wild_cave_artifact_4000	minigames/minigame_revcaves	revcaves.obj	high	stem wild_cave_; revenant caves
+obj	22304	placeholder_wild_cave_artifact_8000	minigames/minigame_revcaves	revcaves.obj	high	stem wild_cave_; revenant caves
+obj	22307	placeholder_wild_cave_artifact_16000	minigames/minigame_revcaves	revcaves.obj	high	stem wild_cave_; revenant caves
+obj	21819	placeholder_wild_cave_bracelet_uncharged	minigames/minigame_revcaves	revcaves.obj	high	stem wild_cave_; revenant caves
+obj	21806	placeholder_wild_cave_obelisk_crystal	minigames/minigame_revcaves	revcaves.obj	high	stem wild_cave_; revenant caves
+obj	27787	placeholder_wild_cave_sceptre_uncharged_recol	minigames/minigame_revcaves	revcaves.obj	high	stem wild_cave_; revenant caves
+obj	21821	placeholder_wild_cave_shard	minigames/minigame_revcaves	revcaves.obj	high	stem wild_cave_; revenant caves
+obj	19188	placeholder_wild_pie	skill_cooking	gnome_cooking/gnome_products.obj	medium	cooked food or gnome drink
+obj	13809	placeholder_wildblood_hop_seed	skill_farming	farming.obj	medium	farming crop, seed or tool
+obj	13866	placeholder_wildblood_hops	skill_farming	farming.obj	medium	farming crop, seed or tool
 obj	29457	placeholder_wilderness_blip_blocking_scroll	stay	-	medium	no evidence for home
 obj	18285	placeholder_wilderness_cape_1	stay	-	medium	no evidence for home
 obj	18286	placeholder_wilderness_cape_2	stay	-	medium	no evidence for home
@@ -163,7 +163,7 @@ obj	18297	placeholder_wilderness_cape_13	stay	-	medium	no evidence for home
 obj	18298	placeholder_wilderness_cape_14	stay	-	medium	no evidence for home
 obj	18299	placeholder_wilderness_cape_15	stay	-	medium	no evidence for home
 obj	18300	placeholder_wilderness_cape_16	stay	-	medium	no evidence for home
-loc	33679	snapegrass_5_watered	skill_farming	configs/farming.loc	high	farming patch loc
+loc	33679	snapegrass_5_watered	skill_farming	farming.loc	high	farming patch loc
 obj	18301	placeholder_wilderness_cape_17	stay	-	medium	no evidence for home
 obj	18302	placeholder_wilderness_cape_18	stay	-	medium	no evidence for home
 obj	18303	placeholder_wilderness_cape_19	stay	-	medium	no evidence for home
@@ -203,9 +203,9 @@ obj	20216	placeholder_wilderness_cape_x	stay	-	medium	no evidence for home
 obj	20213	placeholder_wilderness_cape_zero	stay	-	medium	no evidence for home
 obj	18273	placeholder_wilderness_fishing_bait	stay	-	medium	no evidence for home
 obj	29130	placeholder_wildkebbit_cooked	stay	-	medium	no evidence for home
-obj	29461	placeholder_wildy_agility_token	skill_agility	configs/agility.obj	medium	Wilderness agility token
+obj	29461	placeholder_wildy_agility_token	skill_agility	agility.obj	medium	Wilderness agility token
 obj	18194	placeholder_wileycatobject	stay	-	medium	no evidence for home
-npc	7658	ntk_mummy_1	minigames/minigame_pyramidplunder	configs/pyramidplunder.npc	high	script folder and name family agree
+npc	7658	ntk_mummy_1	minigames/minigame_pyramidplunder	pyramidplunder.npc	high	script folder and name family agree
 obj	18196	placeholder_wileycatobject_black	stay	-	medium	no evidence for home
 obj	18198	placeholder_wileycatobject_bluegrey	stay	-	medium	no evidence for home
 obj	18195	placeholder_wileycatobject_brown	stay	-	medium	no evidence for home
@@ -213,41 +213,41 @@ obj	18197	placeholder_wileycatobject_browngrey	stay	-	medium	no evidence for hom
 obj	18199	placeholder_wileycatobject_hell	stay	-	medium	no evidence for home
 obj	18193	placeholder_wileycatobject_light	stay	-	medium	no evidence for home
 obj	16253	placeholder_willow_branch	stay	-	medium	no evidence for home
-obj	13817	placeholder_willow_roots	skill_farming	configs/farming.obj	medium	farming crop, seed or tool
-obj	13760	placeholder_willow_seed	skill_farming	configs/farming.obj	medium	farming crop, seed or tool
-obj	18094	placeholder_win05_hat1	seasonal	configs/winter2005.obj	medium	winter 2005 event items
-obj	18096	placeholder_win05_hat2	seasonal	configs/winter2005.obj	medium	winter 2005 event items
-obj	18098	placeholder_win05_hat3	seasonal	configs/winter2005.obj	medium	winter 2005 event items
-obj	18100	placeholder_win05_hat4	seasonal	configs/winter2005.obj	medium	winter 2005 event items
-obj	18091	placeholder_win05_marionette_complete_blue_alive	seasonal	configs/winter2005.obj	medium	winter 2005 event items
-obj	18092	placeholder_win05_marionette_complete_green_alive	seasonal	configs/winter2005.obj	medium	winter 2005 event items
-obj	18093	placeholder_win05_marionette_complete_red_alive	seasonal	configs/winter2005.obj	medium	winter 2005 event items
-obj	18095	placeholder_win05_scarf1	seasonal	configs/winter2005.obj	medium	winter 2005 event items
-obj	18097	placeholder_win05_scarf2	seasonal	configs/winter2005.obj	medium	winter 2005 event items
-obj	18099	placeholder_win05_scarf3	seasonal	configs/winter2005.obj	medium	winter 2005 event items
-obj	18101	placeholder_win05_scarf4	seasonal	configs/winter2005.obj	medium	winter 2005 event items
-obj	15253	placeholder_wine_of_zamorak	areas/area_mage_arena	configs/mage_arena.obj	medium	Mage Arena spell item
-obj	20719	placeholder_wint_burnt_page	minigames/minigame_wintertodt	configs/wintertodt.obj	high	stem wint_; minigame folder
-obj	28932	placeholder_wint_searing_page	minigames/minigame_wintertodt	configs/wintertodt.obj	high	stem wint_; minigame folder
-obj	20721	placeholder_wint_torch	minigames/minigame_wintertodt	configs/wintertodt.obj	high	stem wint_; minigame folder
+obj	13817	placeholder_willow_roots	skill_farming	farming.obj	medium	farming crop, seed or tool
+obj	13760	placeholder_willow_seed	skill_farming	farming.obj	medium	farming crop, seed or tool
+obj	18094	placeholder_win05_hat1	seasonal	winter2005.obj	medium	winter 2005 event items
+obj	18096	placeholder_win05_hat2	seasonal	winter2005.obj	medium	winter 2005 event items
+obj	18098	placeholder_win05_hat3	seasonal	winter2005.obj	medium	winter 2005 event items
+obj	18100	placeholder_win05_hat4	seasonal	winter2005.obj	medium	winter 2005 event items
+obj	18091	placeholder_win05_marionette_complete_blue_alive	seasonal	winter2005.obj	medium	winter 2005 event items
+obj	18092	placeholder_win05_marionette_complete_green_alive	seasonal	winter2005.obj	medium	winter 2005 event items
+obj	18093	placeholder_win05_marionette_complete_red_alive	seasonal	winter2005.obj	medium	winter 2005 event items
+obj	18095	placeholder_win05_scarf1	seasonal	winter2005.obj	medium	winter 2005 event items
+obj	18097	placeholder_win05_scarf2	seasonal	winter2005.obj	medium	winter 2005 event items
+obj	18099	placeholder_win05_scarf3	seasonal	winter2005.obj	medium	winter 2005 event items
+obj	18101	placeholder_win05_scarf4	seasonal	winter2005.obj	medium	winter 2005 event items
+obj	15253	placeholder_wine_of_zamorak	areas/area_mage_arena	mage_arena.obj	medium	Mage Arena spell item
+obj	20719	placeholder_wint_burnt_page	minigames/minigame_wintertodt	wintertodt.obj	high	stem wint_; minigame folder
+obj	28932	placeholder_wint_searing_page	minigames/minigame_wintertodt	wintertodt.obj	high	stem wint_; minigame folder
+obj	20721	placeholder_wint_torch	minigames/minigame_wintertodt	wintertodt.obj	high	stem wint_; minigame folder
 obj	15909	placeholder_wise_spectacles	stay	-	medium	no evidence for home
 obj	16884	placeholder_witches_diary	stay	-	medium	no evidence for home
 obj	16885	placeholder_witches_doorkey	stay	-	medium	no evidence for home
 obj	16887	placeholder_witches_shedkey	stay	-	medium	no evidence for home
-obj	19072	placeholder_wizard_blizzard	skill_cooking	configs/gnome_cooking/gnome_products.obj	medium	cooked food or gnome drink
-obj	19149	placeholder_wizards_mind_bomb	skill_cooking	configs/gnome_cooking/gnome_products.obj	medium	cooked food or gnome drink
+obj	19072	placeholder_wizard_blizzard	skill_cooking	gnome_cooking/gnome_products.obj	medium	cooked food or gnome drink
+obj	19149	placeholder_wizards_mind_bomb	skill_cooking	gnome_cooking/gnome_products.obj	medium	cooked food or gnome drink
 obj	13712	placeholder_wizards_robe	stay	-	medium	no evidence for home
 obj	16046	placeholder_wizards_robe_trim	stay	-	medium	no evidence for home
 obj	16045	placeholder_wizards_robe_trim_gold	stay	-	medium	no evidence for home
-obj	13786	placeholder_woad_seed	skill_farming	configs/farming.obj	medium	farming crop, seed or tool
-obj	16304	placeholder_woadleaf	skill_farming	configs/farming.obj	medium	farming crop, seed or tool
+obj	13786	placeholder_woad_seed	skill_farming	farming.obj	medium	farming crop, seed or tool
+obj	16304	placeholder_woadleaf	skill_farming	farming.obj	medium	farming crop, seed or tool
 obj	17947	placeholder_wolf_bones	stay	-	medium	no evidence for home
 obj	23412	placeholder_wolf_cloak	stay	-	medium	no evidence for home
 obj	23409	placeholder_wolf_mask	stay	-	medium	no evidence for home
 obj	17948	placeholder_wolfbone_arrowheads	stay	-	medium	no evidence for home
 obj	18835	placeholder_wolfenboots_crimson	stay	-	medium	no evidence for home
 obj	18830	placeholder_wolfenboots_grey	stay	-	medium	no evidence for home
-loc	57275	stalker_den_shortcut_rope_top	areas/area_varlamore_underground	configs/varlamore_underground.loc	medium	placed varlamore underground
+loc	57275	stalker_den_shortcut_rope_top	areas/area_varlamore_underground	varlamore_underground.loc	medium	placed varlamore underground
 obj	18845	placeholder_wolfenboots_ocean	stay	-	medium	no evidence for home
 obj	18850	placeholder_wolfenboots_purple	stay	-	medium	no evidence for home
 obj	18840	placeholder_wolfenboots_tangerine	stay	-	medium	no evidence for home

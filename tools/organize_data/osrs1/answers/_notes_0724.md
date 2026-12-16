@@ -8,5 +8,5 @@ Least sure decisions (batches 0724-0727, osrs1 locs):
 - 7491 vat_cider_brewing: skill_herblore (neighbours) vs skill_cooking.
 - 11360 skill_cooking_pie_stall: skill_cooking vs skill_thieving.
 - 13845-13865 swamp/lava scenery: minigame_templetrek on near ids, though squares say druidspirit.
-- 14384-14394, 14543-14558, 14744: multi-area scenery filed to general/configs/scenery.loc (or crate.loc, barrel.loc) with no family name known.
+- 14384-14394, 14543-14558, 14744: multi-area scenery filed to general/osrs1/scenery.loc (or crate.loc, barrel.loc) with no family name known.
 - 16180: areas/area_lostcity vs transport_fairyrings.

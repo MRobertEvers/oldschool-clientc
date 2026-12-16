@@ -14,11 +14,11 @@ and a delay, and the completion scroll listed the wrong lines and icon.
 
 Ours: `quests/quest_seaslug/` (`quest_seaslug.rs2` items and locs,
 `seaslug_boat.rs2` the boat and both scenes, `seaslug_journal.rs2`,
-`configs/quest_seaslug.constant`); `areas/area_fishing_platform/scripts/`
+`configs/quest_seaslug.constant`); `areas/area_fishing_platform/osrs243/`
 (`holgart`, `bailey`, `kennith`, `kent`, `fisherman`); `areas/ardougne_east/
 scripts/caroline.rs2`; the platform Holgart's shell binding in
-`quest_theslugmenace/scripts/slugmenace_pages.rs2`; the damp platform in
-`skill_firemaking/scripts/firemaking.rs2`. Test: `test/quests/seaslug.lua`
+`quest_theslugmenace/osrs243/slugmenace_pages.rs2`; the damp platform in
+`skill_firemaking/osrs243/firemaking.rs2`. Test: `test/quests/seaslug.lua`
 (scriptrun 135/136; the miss is `quest.journal`, which needs the live client).
 
 ## Stages (varp 159 `seaslugquest`, perm, transmitted)

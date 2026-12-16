@@ -6,7 +6,7 @@ Wardens' death, V the arrival in the vault, T the "Yes." to leave. 1852 and
 1845 are Leagues worlds: their drops are boosted, so no rate is read from
 them, only the shape.
 
-**Ours:** `minigame_toa/scripts/toa_rewards.rs2` (the vault section),
+**Ours:** `minigame_toa/osrs243/toa_rewards.rs2` (the vault section),
 `toa_osmumten.rs2` (leaving), `^toa_var_vault_*` / `^toa_vault_*` in
 `toa.constant`, varp 3590 declared in `toa.varp`. Tests:
 `test/raids/toa_vault_tells.lua` (own chest) and

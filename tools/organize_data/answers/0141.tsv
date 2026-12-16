@@ -1,257 +1,257 @@
 type	id	name	home_folder	home_file	confidence	reason
-obj	26020	sigil_of_storage_attuned	minigames/minigame_deadman	configs/deadman.obj	medium	sigil family; attuned counterpart of deadman sigil
-obj	26021	sigil_of_storage_unattuned	minigames/minigame_deadman	configs/deadman.obj	high	sigil; deadman skull shop dbrow
-obj	26119	sigil_of_supreme_stamina_attuned	minigames/minigame_deadman	configs/deadman.obj	medium	sigil family; attuned counterpart of deadman sigil
-obj	26120	sigil_of_supreme_stamina_unattuned	minigames/minigame_deadman	configs/deadman.obj	high	sigil; deadman skull shop dbrow
-obj	28477	sigil_of_sustenance_attuned	minigames/minigame_deadman	configs/deadman.obj	medium	sigil family; attuned counterpart of deadman sigil
-obj	28478	sigil_of_sustenance_unattuned	minigames/minigame_deadman	configs/deadman.obj	high	sigil; deadman skull shop dbrow
-obj	29672	sigil_of_swashbuckler_attuned	minigames/minigame_deadman	configs/deadman.obj	medium	sigil family; attuned counterpart of deadman sigil
-obj	29673	sigil_of_swashbuckler_unattuned	minigames/minigame_deadman	configs/deadman.obj	high	sigil; deadman skull shop dbrow
-obj	26038	sigil_of_the_abyss_attuned	minigames/minigame_deadman	configs/deadman.obj	medium	sigil family; attuned counterpart of deadman sigil
-obj	26039	sigil_of_the_abyss_unattuned	minigames/minigame_deadman	configs/deadman.obj	high	sigil; deadman skull shop dbrow
-obj	28483	sigil_of_the_alchemaniac_attuned	minigames/minigame_deadman	configs/deadman.obj	medium	sigil family; attuned counterpart of deadman sigil
-obj	28484	sigil_of_the_alchemaniac_unattuned	minigames/minigame_deadman	configs/deadman.obj	high	sigil; deadman skull shop dbrow
-obj	26026	sigil_of_the_alchemist_attuned	minigames/minigame_deadman	configs/deadman.obj	medium	sigil family; attuned counterpart of deadman sigil
-obj	26027	sigil_of_the_alchemist_unattuned	minigames/minigame_deadman	configs/deadman.obj	high	sigil; deadman skull shop dbrow
-varp	5129	varp_sailing_sidepanel_ammunition_count_0	sailing	configs/sailing_interfaces.varp	high	name family sailing; script sailing
-obj	28516	sigil_of_the_augmented_thrall_attuned	minigames/minigame_deadman	configs/deadman.obj	medium	sigil family; attuned counterpart of deadman sigil
-obj	28517	sigil_of_the_augmented_thrall_unattuned	minigames/minigame_deadman	configs/deadman.obj	high	sigil; deadman skull shop dbrow
-obj	26089	sigil_of_the_barbarians_attuned	minigames/minigame_deadman	configs/deadman.obj	medium	sigil family; attuned counterpart of deadman sigil
-obj	26090	sigil_of_the_barbarians_unattuned	minigames/minigame_deadman	configs/deadman.obj	high	sigil; deadman skull shop dbrow
-obj	28510	sigil_of_the_bloodhound_attuned	minigames/minigame_deadman	configs/deadman.obj	medium	sigil family; attuned counterpart of deadman sigil
-obj	28511	sigil_of_the_bloodhound_unattuned	minigames/minigame_deadman	configs/deadman.obj	high	sigil; deadman skull shop dbrow
-obj	26032	sigil_of_the_chef_attuned	minigames/minigame_deadman	configs/deadman.obj	medium	sigil family; attuned counterpart of deadman sigil
-obj	26033	sigil_of_the_chef_unattuned	minigames/minigame_deadman	configs/deadman.obj	high	sigil; deadman skull shop dbrow
-obj	26035	sigil_of_the_crafter_attuned	minigames/minigame_deadman	configs/deadman.obj	medium	sigil family; attuned counterpart of deadman sigil
-obj	26036	sigil_of_the_crafter_unattuned	minigames/minigame_deadman	configs/deadman.obj	high	sigil; deadman skull shop dbrow
-obj	26083	sigil_of_the_dwarves_attuned	minigames/minigame_deadman	configs/deadman.obj	medium	sigil family; attuned counterpart of deadman sigil
-obj	26084	sigil_of_the_dwarves_unattuned	minigames/minigame_deadman	configs/deadman.obj	high	sigil; deadman skull shop dbrow
-obj	26086	sigil_of_the_elves_attuned	minigames/minigame_deadman	configs/deadman.obj	medium	sigil family; attuned counterpart of deadman sigil
-obj	26087	sigil_of_the_elves_unattuned	minigames/minigame_deadman	configs/deadman.obj	high	sigil; deadman skull shop dbrow
-obj	26047	sigil_of_the_eternal_jeweller_attuned	minigames/minigame_deadman	configs/deadman.obj	medium	sigil family; attuned counterpart of deadman sigil
-obj	26048	sigil_of_the_eternal_jeweller_unattuned	minigames/minigame_deadman	configs/deadman.obj	high	sigil; deadman skull shop dbrow
-obj	26074	sigil_of_the_feral_fighter_attuned	minigames/minigame_deadman	configs/deadman.obj	medium	sigil family; attuned counterpart of deadman sigil
-obj	26075	sigil_of_the_feral_fighter_unattuned	minigames/minigame_deadman	configs/deadman.obj	high	sigil; deadman skull shop dbrow
-obj	26029	sigil_of_the_fletcher_attuned	minigames/minigame_deadman	configs/deadman.obj	medium	sigil family; attuned counterpart of deadman sigil
-obj	26030	sigil_of_the_fletcher_unattuned	minigames/minigame_deadman	configs/deadman.obj	high	sigil; deadman skull shop dbrow
-obj	28495	sigil_of_the_food_master_attuned	minigames/minigame_deadman	configs/deadman.obj	medium	sigil family; attuned counterpart of deadman sigil
-obj	28496	sigil_of_the_food_master_unattuned	minigames/minigame_deadman	configs/deadman.obj	high	sigil; deadman skull shop dbrow
-obj	26101	sigil_of_the_forager_attuned	minigames/minigame_deadman	configs/deadman.obj	medium	sigil family; attuned counterpart of deadman sigil
-obj	26102	sigil_of_the_forager_unattuned	minigames/minigame_deadman	configs/deadman.obj	high	sigil; deadman skull shop dbrow
-obj	25996	sigil_of_the_formidable_fighter_attuned	minigames/minigame_deadman	configs/deadman.obj	medium	sigil family; attuned counterpart of deadman sigil
-obj	25997	sigil_of_the_formidable_fighter_unattuned	minigames/minigame_deadman	configs/deadman.obj	high	sigil; deadman skull shop dbrow
-obj	26110	sigil_of_the_fortune_farmer_attuned	minigames/minigame_deadman	configs/deadman.obj	medium	sigil family; attuned counterpart of deadman sigil
-obj	26111	sigil_of_the_fortune_farmer_unattuned	minigames/minigame_deadman	configs/deadman.obj	high	sigil; deadman skull shop dbrow
-obj	26092	sigil_of_the_gnomes_attuned	minigames/minigame_deadman	configs/deadman.obj	medium	sigil family; attuned counterpart of deadman sigil
-varp	1704	varp_osb5	general	configs/osb.varp	medium	varbits from many unrelated features
-obj	26093	sigil_of_the_gnomes_unattuned	minigames/minigame_deadman	configs/deadman.obj	high	sigil; deadman skull shop dbrow
-obj	33053	sigil_of_the_gods_attuned	minigames/minigame_deadman	configs/deadman.obj	medium	sigil family; attuned counterpart of deadman sigil
-obj	33054	sigil_of_the_gods_unattuned	minigames/minigame_deadman	configs/deadman.obj	high	sigil; deadman skull shop dbrow
-obj	26146	sigil_of_the_guardian_angel_attuned	minigames/minigame_deadman	configs/deadman.obj	medium	sigil family; attuned counterpart of deadman sigil
-obj	26147	sigil_of_the_guardian_angel_unattuned	minigames/minigame_deadman	configs/deadman.obj	high	sigil; deadman skull shop dbrow
-obj	28486	sigil_of_the_hunter_attuned	minigames/minigame_deadman	configs/deadman.obj	medium	sigil family; attuned counterpart of deadman sigil
-obj	28487	sigil_of_the_hunter_unattuned	minigames/minigame_deadman	configs/deadman.obj	high	sigil; deadman skull shop dbrow
-obj	28501	sigil_of_the_infernal_chef_attuned	minigames/minigame_deadman	configs/deadman.obj	medium	sigil family; attuned counterpart of deadman sigil
-obj	28502	sigil_of_the_infernal_chef_unattuned	minigames/minigame_deadman	configs/deadman.obj	high	sigil; deadman skull shop dbrow
-obj	28504	sigil_of_the_infernal_smith_attuned	minigames/minigame_deadman	configs/deadman.obj	medium	sigil family; attuned counterpart of deadman sigil
-obj	28505	sigil_of_the_infernal_smith_unattuned	minigames/minigame_deadman	configs/deadman.obj	high	sigil; deadman skull shop dbrow
-obj	28507	sigil_of_the_lightbearer_attuned	minigames/minigame_deadman	configs/deadman.obj	medium	sigil family; attuned counterpart of deadman sigil
-obj	28508	sigil_of_the_lightbearer_unattuned	minigames/minigame_deadman	configs/deadman.obj	high	sigil; deadman skull shop dbrow
-obj	26077	sigil_of_the_menacing_mage_attuned	minigames/minigame_deadman	configs/deadman.obj	medium	sigil family; attuned counterpart of deadman sigil
-obj	26078	sigil_of_the_menacing_mage_unattuned	minigames/minigame_deadman	configs/deadman.obj	high	sigil; deadman skull shop dbrow
-obj	26002	sigil_of_the_meticulous_mage_attuned	minigames/minigame_deadman	configs/deadman.obj	medium	sigil family; attuned counterpart of deadman sigil
-obj	26003	sigil_of_the_meticulous_mage_unattuned	minigames/minigame_deadman	configs/deadman.obj	high	sigil; deadman skull shop dbrow
-obj	28525	sigil_of_the_ninja_attuned	minigames/minigame_deadman	configs/deadman.obj	medium	sigil family; attuned counterpart of deadman sigil
-obj	28526	sigil_of_the_ninja_unattuned	minigames/minigame_deadman	configs/deadman.obj	high	sigil; deadman skull shop dbrow
-obj	26062	sigil_of_the_porcupine_attuned	minigames/minigame_deadman	configs/deadman.obj	medium	sigil family; attuned counterpart of deadman sigil
-obj	26063	sigil_of_the_porcupine_unattuned	minigames/minigame_deadman	configs/deadman.obj	high	sigil; deadman skull shop dbrow
-obj	26044	sigil_of_the_potion_master_attuned	minigames/minigame_deadman	configs/deadman.obj	medium	sigil family; attuned counterpart of deadman sigil
-obj	26045	sigil_of_the_potion_master_unattuned	minigames/minigame_deadman	configs/deadman.obj	high	sigil; deadman skull shop dbrow
-obj	25999	sigil_of_the_rigorous_ranger_attuned	minigames/minigame_deadman	configs/deadman.obj	medium	sigil family; attuned counterpart of deadman sigil
-obj	26000	sigil_of_the_rigorous_ranger_unattuned	minigames/minigame_deadman	configs/deadman.obj	high	sigil; deadman skull shop dbrow
-obj	26071	sigil_of_the_ruthless_ranger_attuned	minigames/minigame_deadman	configs/deadman.obj	medium	sigil family; attuned counterpart of deadman sigil
-npc	26	zombie_unarmed	npc	configs/zombie.npc	high	generic zombie; many areas
-obj	26072	sigil_of_the_ruthless_ranger_unattuned	minigames/minigame_deadman	configs/deadman.obj	high	sigil; deadman skull shop dbrow
-obj	26116	sigil_of_the_serpent_attuned	minigames/minigame_deadman	configs/deadman.obj	medium	sigil family; attuned counterpart of deadman sigil
-obj	26117	sigil_of_the_serpent_unattuned	minigames/minigame_deadman	configs/deadman.obj	high	sigil; deadman skull shop dbrow
-obj	26137	sigil_of_the_skiller_attuned	minigames/minigame_deadman	configs/deadman.obj	medium	sigil family; attuned counterpart of deadman sigil
-obj	26138	sigil_of_the_skiller_unattuned	minigames/minigame_deadman	configs/deadman.obj	high	sigil; deadman skull shop dbrow
-obj	26023	sigil_of_the_smith_attuned	minigames/minigame_deadman	configs/deadman.obj	medium	sigil family; attuned counterpart of deadman sigil
-obj	26024	sigil_of_the_smith_unattuned	minigames/minigame_deadman	configs/deadman.obj	high	sigil; deadman skull shop dbrow
-obj	26050	sigil_of_the_treasure_hunter_attuned	minigames/minigame_deadman	configs/deadman.obj	medium	sigil family; attuned counterpart of deadman sigil
-obj	26051	sigil_of_the_treasure_hunter_unattuned	minigames/minigame_deadman	configs/deadman.obj	high	sigil; deadman skull shop dbrow
-obj	28498	sigil_of_the_well_fed_attuned	minigames/minigame_deadman	configs/deadman.obj	medium	sigil family; attuned counterpart of deadman sigil
-obj	28499	sigil_of_the_well_fed_unattuned	minigames/minigame_deadman	configs/deadman.obj	high	sigil; deadman skull shop dbrow
-obj	28522	sigil_of_titanium_attuned	minigames/minigame_deadman	configs/deadman.obj	medium	sigil family; attuned counterpart of deadman sigil
-obj	28523	sigil_of_titanium_unattuned	minigames/minigame_deadman	configs/deadman.obj	high	sigil; deadman skull shop dbrow
-obj	26113	sigil_of_versatility_attuned	minigames/minigame_deadman	configs/deadman.obj	medium	sigil family; attuned counterpart of deadman sigil
-obj	26114	sigil_of_versatility_unattuned	minigames/minigame_deadman	configs/deadman.obj	high	sigil; deadman skull shop dbrow
-obj	28528	sigil_of_woodcraft_attuned	minigames/minigame_deadman	configs/deadman.obj	medium	sigil family; attuned counterpart of deadman sigil
-obj	28529	sigil_of_woodcraft_unattuned	minigames/minigame_deadman	configs/deadman.obj	high	sigil; deadman skull shop dbrow
-obj	950	silk	general	configs/silk.obj	high	many quests, diary, port task
-obj	7650	silver_dust	skill_herblore	configs/herblore.obj	medium	herblore dbrow or script
-obj	22494	sinhaza_shroud_tier1	minigames/minigame_tob	configs/tob.obj	high	script minigame_tob; Sinhaza shroud
-obj	22496	sinhaza_shroud_tier2	minigames/minigame_tob	configs/tob.obj	high	script minigame_tob; Sinhaza shroud
-obj	22498	sinhaza_shroud_tier3	minigames/minigame_tob	configs/tob.obj	high	script minigame_tob; Sinhaza shroud
-obj	22500	sinhaza_shroud_tier4	minigames/minigame_tob	configs/tob.obj	high	script minigame_tob; Sinhaza shroud
-obj	22502	sinhaza_shroud_tier5	minigames/minigame_tob	configs/tob.obj	high	script minigame_tob; Sinhaza shroud
-obj	993	sinister_key	areas/area_yanille	configs/yanille.obj	medium	script area_yanille; magpie loot key
+obj	26020	sigil_of_storage_attuned	minigames/minigame_deadman	deadman.obj	medium	sigil family; attuned counterpart of deadman sigil
+obj	26021	sigil_of_storage_unattuned	minigames/minigame_deadman	deadman.obj	high	sigil; deadman skull shop dbrow
+obj	26119	sigil_of_supreme_stamina_attuned	minigames/minigame_deadman	deadman.obj	medium	sigil family; attuned counterpart of deadman sigil
+obj	26120	sigil_of_supreme_stamina_unattuned	minigames/minigame_deadman	deadman.obj	high	sigil; deadman skull shop dbrow
+obj	28477	sigil_of_sustenance_attuned	minigames/minigame_deadman	deadman.obj	medium	sigil family; attuned counterpart of deadman sigil
+obj	28478	sigil_of_sustenance_unattuned	minigames/minigame_deadman	deadman.obj	high	sigil; deadman skull shop dbrow
+obj	29672	sigil_of_swashbuckler_attuned	minigames/minigame_deadman	deadman.obj	medium	sigil family; attuned counterpart of deadman sigil
+obj	29673	sigil_of_swashbuckler_unattuned	minigames/minigame_deadman	deadman.obj	high	sigil; deadman skull shop dbrow
+obj	26038	sigil_of_the_abyss_attuned	minigames/minigame_deadman	deadman.obj	medium	sigil family; attuned counterpart of deadman sigil
+obj	26039	sigil_of_the_abyss_unattuned	minigames/minigame_deadman	deadman.obj	high	sigil; deadman skull shop dbrow
+obj	28483	sigil_of_the_alchemaniac_attuned	minigames/minigame_deadman	deadman.obj	medium	sigil family; attuned counterpart of deadman sigil
+obj	28484	sigil_of_the_alchemaniac_unattuned	minigames/minigame_deadman	deadman.obj	high	sigil; deadman skull shop dbrow
+obj	26026	sigil_of_the_alchemist_attuned	minigames/minigame_deadman	deadman.obj	medium	sigil family; attuned counterpart of deadman sigil
+obj	26027	sigil_of_the_alchemist_unattuned	minigames/minigame_deadman	deadman.obj	high	sigil; deadman skull shop dbrow
+varp	5129	varp_sailing_sidepanel_ammunition_count_0	sailing	sailing_interfaces.varp	high	name family sailing; script sailing
+obj	28516	sigil_of_the_augmented_thrall_attuned	minigames/minigame_deadman	deadman.obj	medium	sigil family; attuned counterpart of deadman sigil
+obj	28517	sigil_of_the_augmented_thrall_unattuned	minigames/minigame_deadman	deadman.obj	high	sigil; deadman skull shop dbrow
+obj	26089	sigil_of_the_barbarians_attuned	minigames/minigame_deadman	deadman.obj	medium	sigil family; attuned counterpart of deadman sigil
+obj	26090	sigil_of_the_barbarians_unattuned	minigames/minigame_deadman	deadman.obj	high	sigil; deadman skull shop dbrow
+obj	28510	sigil_of_the_bloodhound_attuned	minigames/minigame_deadman	deadman.obj	medium	sigil family; attuned counterpart of deadman sigil
+obj	28511	sigil_of_the_bloodhound_unattuned	minigames/minigame_deadman	deadman.obj	high	sigil; deadman skull shop dbrow
+obj	26032	sigil_of_the_chef_attuned	minigames/minigame_deadman	deadman.obj	medium	sigil family; attuned counterpart of deadman sigil
+obj	26033	sigil_of_the_chef_unattuned	minigames/minigame_deadman	deadman.obj	high	sigil; deadman skull shop dbrow
+obj	26035	sigil_of_the_crafter_attuned	minigames/minigame_deadman	deadman.obj	medium	sigil family; attuned counterpart of deadman sigil
+obj	26036	sigil_of_the_crafter_unattuned	minigames/minigame_deadman	deadman.obj	high	sigil; deadman skull shop dbrow
+obj	26083	sigil_of_the_dwarves_attuned	minigames/minigame_deadman	deadman.obj	medium	sigil family; attuned counterpart of deadman sigil
+obj	26084	sigil_of_the_dwarves_unattuned	minigames/minigame_deadman	deadman.obj	high	sigil; deadman skull shop dbrow
+obj	26086	sigil_of_the_elves_attuned	minigames/minigame_deadman	deadman.obj	medium	sigil family; attuned counterpart of deadman sigil
+obj	26087	sigil_of_the_elves_unattuned	minigames/minigame_deadman	deadman.obj	high	sigil; deadman skull shop dbrow
+obj	26047	sigil_of_the_eternal_jeweller_attuned	minigames/minigame_deadman	deadman.obj	medium	sigil family; attuned counterpart of deadman sigil
+obj	26048	sigil_of_the_eternal_jeweller_unattuned	minigames/minigame_deadman	deadman.obj	high	sigil; deadman skull shop dbrow
+obj	26074	sigil_of_the_feral_fighter_attuned	minigames/minigame_deadman	deadman.obj	medium	sigil family; attuned counterpart of deadman sigil
+obj	26075	sigil_of_the_feral_fighter_unattuned	minigames/minigame_deadman	deadman.obj	high	sigil; deadman skull shop dbrow
+obj	26029	sigil_of_the_fletcher_attuned	minigames/minigame_deadman	deadman.obj	medium	sigil family; attuned counterpart of deadman sigil
+obj	26030	sigil_of_the_fletcher_unattuned	minigames/minigame_deadman	deadman.obj	high	sigil; deadman skull shop dbrow
+obj	28495	sigil_of_the_food_master_attuned	minigames/minigame_deadman	deadman.obj	medium	sigil family; attuned counterpart of deadman sigil
+obj	28496	sigil_of_the_food_master_unattuned	minigames/minigame_deadman	deadman.obj	high	sigil; deadman skull shop dbrow
+obj	26101	sigil_of_the_forager_attuned	minigames/minigame_deadman	deadman.obj	medium	sigil family; attuned counterpart of deadman sigil
+obj	26102	sigil_of_the_forager_unattuned	minigames/minigame_deadman	deadman.obj	high	sigil; deadman skull shop dbrow
+obj	25996	sigil_of_the_formidable_fighter_attuned	minigames/minigame_deadman	deadman.obj	medium	sigil family; attuned counterpart of deadman sigil
+obj	25997	sigil_of_the_formidable_fighter_unattuned	minigames/minigame_deadman	deadman.obj	high	sigil; deadman skull shop dbrow
+obj	26110	sigil_of_the_fortune_farmer_attuned	minigames/minigame_deadman	deadman.obj	medium	sigil family; attuned counterpart of deadman sigil
+obj	26111	sigil_of_the_fortune_farmer_unattuned	minigames/minigame_deadman	deadman.obj	high	sigil; deadman skull shop dbrow
+obj	26092	sigil_of_the_gnomes_attuned	minigames/minigame_deadman	deadman.obj	medium	sigil family; attuned counterpart of deadman sigil
+varp	1704	varp_osb5	general	osb.varp	medium	varbits from many unrelated features
+obj	26093	sigil_of_the_gnomes_unattuned	minigames/minigame_deadman	deadman.obj	high	sigil; deadman skull shop dbrow
+obj	33053	sigil_of_the_gods_attuned	minigames/minigame_deadman	deadman.obj	medium	sigil family; attuned counterpart of deadman sigil
+obj	33054	sigil_of_the_gods_unattuned	minigames/minigame_deadman	deadman.obj	high	sigil; deadman skull shop dbrow
+obj	26146	sigil_of_the_guardian_angel_attuned	minigames/minigame_deadman	deadman.obj	medium	sigil family; attuned counterpart of deadman sigil
+obj	26147	sigil_of_the_guardian_angel_unattuned	minigames/minigame_deadman	deadman.obj	high	sigil; deadman skull shop dbrow
+obj	28486	sigil_of_the_hunter_attuned	minigames/minigame_deadman	deadman.obj	medium	sigil family; attuned counterpart of deadman sigil
+obj	28487	sigil_of_the_hunter_unattuned	minigames/minigame_deadman	deadman.obj	high	sigil; deadman skull shop dbrow
+obj	28501	sigil_of_the_infernal_chef_attuned	minigames/minigame_deadman	deadman.obj	medium	sigil family; attuned counterpart of deadman sigil
+obj	28502	sigil_of_the_infernal_chef_unattuned	minigames/minigame_deadman	deadman.obj	high	sigil; deadman skull shop dbrow
+obj	28504	sigil_of_the_infernal_smith_attuned	minigames/minigame_deadman	deadman.obj	medium	sigil family; attuned counterpart of deadman sigil
+obj	28505	sigil_of_the_infernal_smith_unattuned	minigames/minigame_deadman	deadman.obj	high	sigil; deadman skull shop dbrow
+obj	28507	sigil_of_the_lightbearer_attuned	minigames/minigame_deadman	deadman.obj	medium	sigil family; attuned counterpart of deadman sigil
+obj	28508	sigil_of_the_lightbearer_unattuned	minigames/minigame_deadman	deadman.obj	high	sigil; deadman skull shop dbrow
+obj	26077	sigil_of_the_menacing_mage_attuned	minigames/minigame_deadman	deadman.obj	medium	sigil family; attuned counterpart of deadman sigil
+obj	26078	sigil_of_the_menacing_mage_unattuned	minigames/minigame_deadman	deadman.obj	high	sigil; deadman skull shop dbrow
+obj	26002	sigil_of_the_meticulous_mage_attuned	minigames/minigame_deadman	deadman.obj	medium	sigil family; attuned counterpart of deadman sigil
+obj	26003	sigil_of_the_meticulous_mage_unattuned	minigames/minigame_deadman	deadman.obj	high	sigil; deadman skull shop dbrow
+obj	28525	sigil_of_the_ninja_attuned	minigames/minigame_deadman	deadman.obj	medium	sigil family; attuned counterpart of deadman sigil
+obj	28526	sigil_of_the_ninja_unattuned	minigames/minigame_deadman	deadman.obj	high	sigil; deadman skull shop dbrow
+obj	26062	sigil_of_the_porcupine_attuned	minigames/minigame_deadman	deadman.obj	medium	sigil family; attuned counterpart of deadman sigil
+obj	26063	sigil_of_the_porcupine_unattuned	minigames/minigame_deadman	deadman.obj	high	sigil; deadman skull shop dbrow
+obj	26044	sigil_of_the_potion_master_attuned	minigames/minigame_deadman	deadman.obj	medium	sigil family; attuned counterpart of deadman sigil
+obj	26045	sigil_of_the_potion_master_unattuned	minigames/minigame_deadman	deadman.obj	high	sigil; deadman skull shop dbrow
+obj	25999	sigil_of_the_rigorous_ranger_attuned	minigames/minigame_deadman	deadman.obj	medium	sigil family; attuned counterpart of deadman sigil
+obj	26000	sigil_of_the_rigorous_ranger_unattuned	minigames/minigame_deadman	deadman.obj	high	sigil; deadman skull shop dbrow
+obj	26071	sigil_of_the_ruthless_ranger_attuned	minigames/minigame_deadman	deadman.obj	medium	sigil family; attuned counterpart of deadman sigil
+npc	26	zombie_unarmed	npc	zombie.npc	high	generic zombie; many areas
+obj	26072	sigil_of_the_ruthless_ranger_unattuned	minigames/minigame_deadman	deadman.obj	high	sigil; deadman skull shop dbrow
+obj	26116	sigil_of_the_serpent_attuned	minigames/minigame_deadman	deadman.obj	medium	sigil family; attuned counterpart of deadman sigil
+obj	26117	sigil_of_the_serpent_unattuned	minigames/minigame_deadman	deadman.obj	high	sigil; deadman skull shop dbrow
+obj	26137	sigil_of_the_skiller_attuned	minigames/minigame_deadman	deadman.obj	medium	sigil family; attuned counterpart of deadman sigil
+obj	26138	sigil_of_the_skiller_unattuned	minigames/minigame_deadman	deadman.obj	high	sigil; deadman skull shop dbrow
+obj	26023	sigil_of_the_smith_attuned	minigames/minigame_deadman	deadman.obj	medium	sigil family; attuned counterpart of deadman sigil
+obj	26024	sigil_of_the_smith_unattuned	minigames/minigame_deadman	deadman.obj	high	sigil; deadman skull shop dbrow
+obj	26050	sigil_of_the_treasure_hunter_attuned	minigames/minigame_deadman	deadman.obj	medium	sigil family; attuned counterpart of deadman sigil
+obj	26051	sigil_of_the_treasure_hunter_unattuned	minigames/minigame_deadman	deadman.obj	high	sigil; deadman skull shop dbrow
+obj	28498	sigil_of_the_well_fed_attuned	minigames/minigame_deadman	deadman.obj	medium	sigil family; attuned counterpart of deadman sigil
+obj	28499	sigil_of_the_well_fed_unattuned	minigames/minigame_deadman	deadman.obj	high	sigil; deadman skull shop dbrow
+obj	28522	sigil_of_titanium_attuned	minigames/minigame_deadman	deadman.obj	medium	sigil family; attuned counterpart of deadman sigil
+obj	28523	sigil_of_titanium_unattuned	minigames/minigame_deadman	deadman.obj	high	sigil; deadman skull shop dbrow
+obj	26113	sigil_of_versatility_attuned	minigames/minigame_deadman	deadman.obj	medium	sigil family; attuned counterpart of deadman sigil
+obj	26114	sigil_of_versatility_unattuned	minigames/minigame_deadman	deadman.obj	high	sigil; deadman skull shop dbrow
+obj	28528	sigil_of_woodcraft_attuned	minigames/minigame_deadman	deadman.obj	medium	sigil family; attuned counterpart of deadman sigil
+obj	28529	sigil_of_woodcraft_unattuned	minigames/minigame_deadman	deadman.obj	high	sigil; deadman skull shop dbrow
+obj	950	silk	general	silk.obj	high	many quests, diary, port task
+obj	7650	silver_dust	skill_herblore	herblore.obj	medium	herblore dbrow or script
+obj	22494	sinhaza_shroud_tier1	minigames/minigame_tob	tob.obj	high	script minigame_tob; Sinhaza shroud
+obj	22496	sinhaza_shroud_tier2	minigames/minigame_tob	tob.obj	high	script minigame_tob; Sinhaza shroud
+obj	22498	sinhaza_shroud_tier3	minigames/minigame_tob	tob.obj	high	script minigame_tob; Sinhaza shroud
+obj	22500	sinhaza_shroud_tier4	minigames/minigame_tob	tob.obj	high	script minigame_tob; Sinhaza shroud
+obj	22502	sinhaza_shroud_tier5	minigames/minigame_tob	tob.obj	high	script minigame_tob; Sinhaza shroud
+obj	993	sinister_key	areas/area_yanille	yanille.obj	medium	script area_yanille; magpie loot key
 obj	24418	sirens_tome	stay	-	high	no refs or placement
-obj	22006	skeletal_visage	minigames/minigame_vorkath	configs/vorkath.obj	medium	dbrow action_vorkath_unique
-obj	19476	skillcape_ad	general	configs/skillcape.obj	medium	skillcape family; general_use
-obj	13070	skillcape_ad_hood	general	configs/skillcape.obj	medium	skillcape family; general_use
-obj	13069	skillcape_ad_trimmed	general	configs/skillcape.obj	medium	skillcape family; general_use
-obj	20762	skillcape_ardy_hood_firecape	general	configs/skillcape.obj	medium	skillcape family; general_use
-obj	13679	skillcape_cabbage	general	configs/skillcape.obj	medium	skillcape family; general_use
-obj	9898	skillcape_defend_shield1	general	configs/skillcape.obj	medium	skillcape family; general_use
-obj	9899	skillcape_defend_shield2	general	configs/skillcape.obj	medium	skillcape family; general_use
-obj	9768	skillcape_hitpoints	general	configs/skillcape.obj	medium	skillcape family; general_use
-obj	9770	skillcape_hitpoints_hood	general	configs/skillcape.obj	medium	skillcape family; general_use
-obj	13337	skillcape_max_anma	general	configs/skillcape.obj	medium	skillcape family; general_use
-obj	21916	skillcape_max_assembler_broken	general	configs/skillcape.obj	medium	skillcape family; general_use
-obj	27363	skillcape_max_assembler_masori	general	configs/skillcape.obj	medium	skillcape family; general_use
-obj	27361	skillcape_max_assembler_masori_broken	general	configs/skillcape.obj	medium	skillcape family; general_use
-obj	27365	skillcape_max_assembler_masori_trouver	general	configs/skillcape.obj	medium	skillcape family; general_use
-obj	24135	skillcape_max_assembler_trouver	general	configs/skillcape.obj	medium	skillcape family; general_use
-obj	28902	skillcape_max_dizanas	general	configs/skillcape.obj	medium	skillcape family; general_use
-obj	28830	skillcape_max_dizanas_broken	general	configs/skillcape.obj	medium	skillcape family; general_use
-obj	28906	skillcape_max_dizanas_trouver	general	configs/skillcape.obj	medium	skillcape family; general_use
-obj	33532	skillcape_max_dizanas_trouver_broken	general	configs/skillcape.obj	medium	skillcape family; general_use
-obj	33533	skillcape_max_dizanas_trouver_mangled	general	configs/skillcape.obj	medium	skillcape family; general_use
-obj	20447	skillcape_max_firecape_broken	general	configs/skillcape.obj	medium	skillcape family; general_use
-obj	21186	skillcape_max_firecape_dummy	general	configs/skillcape.obj	medium	skillcape family; general_use
-obj	24134	skillcape_max_firecape_trouver	general	configs/skillcape.obj	medium	skillcape family; general_use
-obj	24242	skillcape_max_guthix2_broken	general	configs/skillcape.obj	medium	skillcape family; general_use
-obj	24234	skillcape_max_guthix2_trouver	general	configs/skillcape.obj	medium	skillcape family; general_use
-obj	13338	skillcape_max_hood_anma	general	configs/skillcape.obj	medium	skillcape family; general_use
-obj	27366	skillcape_max_hood_assembler_masori	general	configs/skillcape.obj	medium	skillcape family; general_use
-obj	28904	skillcape_max_hood_dizanas	general	configs/skillcape.obj	medium	skillcape family; general_use
-obj	24857	skillcape_max_hood_mythical	general	configs/skillcape.obj	medium	skillcape family; general_use
-loc	8001	banana_tree_fruit_1	skill_farming	configs/farming_fruit_tree.loc	high	fruit tree patch loc; script farming
-obj	34627	skillcape_max_hood_zaros	general	configs/skillcape.obj	medium	skillcape family; general_use
-obj	21285	skillcape_max_infernalcape	general	configs/skillcape.obj	medium	skillcape family; general_use
-obj	21289	skillcape_max_infernalcape_broken	general	configs/skillcape.obj	medium	skillcape family; general_use
-obj	24133	skillcape_max_infernalcape_trouver	general	configs/skillcape.obj	medium	skillcape family; general_use
-obj	33496	skillcape_max_infernalcape_trouver_broken	general	configs/skillcape.obj	medium	skillcape family; general_use
-obj	33498	skillcape_max_infernalcape_trouver_mangled	general	configs/skillcape.obj	medium	skillcape family; general_use
-obj	24855	skillcape_max_mythical	general	configs/skillcape.obj	medium	skillcape family; general_use
-obj	24238	skillcape_max_saradomin2_broken	general	configs/skillcape.obj	medium	skillcape family; general_use
-obj	24232	skillcape_max_saradomin2_trouver	general	configs/skillcape.obj	medium	skillcape family; general_use
-obj	24246	skillcape_max_zamorak2_broken	general	configs/skillcape.obj	medium	skillcape family; general_use
-obj	24233	skillcape_max_zamorak2_trouver	general	configs/skillcape.obj	medium	skillcape family; general_use
-obj	34625	skillcape_max_zaros	general	configs/skillcape.obj	medium	skillcape family; general_use
-obj	34629	skillcape_max_zaros_broken	general	configs/skillcape.obj	medium	skillcape family; general_use
-obj	9813	skillcape_qp	general	configs/skillcape.obj	medium	skillcape family; general_use
-obj	9814	skillcape_qp_hood	general	configs/skillcape.obj	medium	skillcape family; general_use
-obj	13068	skillcape_qp_trimmed	general	configs/skillcape.obj	medium	skillcape family; general_use
-obj	9767	skillcape_runecrafting_hood	general	configs/skillcape.obj	medium	skillcape family; general_use
-obj	31288	skillcape_sailing	sailing	configs/sailing.obj	medium	sailing skillcape; sailing whitelist lookup
-obj	31292	skillcape_sailing_hood	sailing	configs/sailing.obj	medium	sailing skillcape; sailing whitelist lookup
-obj	31290	skillcape_sailing_trimmed	sailing	configs/sailing.obj	medium	sailing skillcape; sailing whitelist lookup
-obj	31294	skillcape_telescope	sailing	configs/sailing.obj	medium	sailing skillcape; sailing whitelist lookup
-obj	9895	skillcapes_chisel	general	configs/skillcape.obj	medium	skillcape family; general_use
-obj	9896	skillcapes_fryingpan	general	configs/skillcape.obj	medium	skillcape family; general_use
-obj	9893	skillcapes_pestle_mortar	general	configs/skillcape.obj	medium	skillcape family; general_use
-obj	9897	skillcapes_woodaxe	general	configs/skillcape.obj	medium	skillcape family; general_use
-obj	9894	skillcapes_wooden_hammer	general	configs/skillcape.obj	medium	skillcape family; general_use
-obj	28237	skillpet_wc_arctic	skill_woodcutting	configs/skillpet.obj	high	woodcutting skill pet
-obj	31279	skillpet_wc_camphor	skill_woodcutting	configs/skillpet.obj	high	woodcutting skill pet
-obj	28670	skillpet_wc_fox	forestry	configs/forestry.obj	medium	forestry pets
-obj	31280	skillpet_wc_ironwood	skill_woodcutting	configs/skillpet.obj	high	woodcutting skill pet
-obj	31281	skillpet_wc_jatoba	skill_woodcutting	configs/skillpet.obj	high	woodcutting skill pet
-obj	28233	skillpet_wc_magic	skill_woodcutting	configs/skillpet.obj	high	woodcutting skill pet
-obj	28236	skillpet_wc_mahogany	skill_woodcutting	configs/skillpet.obj	high	woodcutting skill pet
-obj	28231	skillpet_wc_maple	skill_woodcutting	configs/skillpet.obj	high	woodcutting skill pet
-obj	28229	skillpet_wc_oak	skill_woodcutting	configs/skillpet.obj	high	woodcutting skill pet
-obj	28669	skillpet_wc_pheasant	forestry	configs/forestry.obj	medium	forestry pets
-obj	28234	skillpet_wc_redwood	skill_woodcutting	configs/skillpet.obj	high	woodcutting skill pet
-obj	31282	skillpet_wc_rosewood	skill_woodcutting	configs/skillpet.obj	high	woodcutting skill pet
-obj	28235	skillpet_wc_teak	skill_woodcutting	configs/skillpet.obj	high	woodcutting skill pet
-obj	28230	skillpet_wc_willow	skill_woodcutting	configs/skillpet.obj	high	woodcutting skill pet
-obj	28232	skillpet_wc_yew	skill_woodcutting	configs/skillpet.obj	high	woodcutting skill pet
-obj	20659	skillpetagility	skill_agility	configs/skillpet.obj	high	agility skill pet; script skill_agility
-obj	30151	skillpetagility_bone	skill_agility	configs/skillpet.obj	high	agility skill pet; script skill_agility
-obj	24701	skillpetagility_dark	skill_agility	configs/skillpet.obj	high	agility skill pet; script skill_agility
-obj	20661	skillpetfarming	skill_farming	configs/skillpet.obj	high	farming skill pet
-obj	24555	skillpetfarming_crystal	skill_farming	configs/skillpet.obj	high	farming skill pet
-obj	24557	skillpetfarming_dragon	skill_farming	configs/skillpet.obj	high	farming skill pet
-obj	24559	skillpetfarming_herb	skill_farming	configs/skillpet.obj	high	farming skill pet
-obj	24561	skillpetfarming_lily	skill_farming	configs/skillpet.obj	high	farming skill pet
-obj	24563	skillpetfarming_redwood	skill_farming	configs/skillpet.obj	high	farming skill pet
-obj	13320	skillpetfish	skill_fishing	configs/skillpet.obj	high	fishing skill pet
-obj	25600	skillpetfish_tempoross	minigames/minigame_tempoross	configs/tempoross.obj	medium	Tempoross pet
-obj	13325	skillpethunter_black	skill_hunter	configs/skillpet.obj	high	hunter skill pet; script skill_hunter
-obj	13326	skillpethunter_gold	skill_hunter	configs/skillpet.obj	high	hunter skill pet; script skill_hunter
-obj	13324	skillpethunter_grey	skill_hunter	configs/skillpet.obj	high	hunter skill pet; script skill_hunter
-obj	13323	skillpethunter_red	skill_hunter	configs/skillpet.obj	high	hunter skill pet; script skill_hunter
-obj	11441	brutal_1dose1strength	skill_herblore	configs/herblore.obj	medium	herblore dbrow or script
-obj	13321	skillpetmining	skill_mining	configs/skillpet.obj	high	mining skill pet
-obj	21196	skillpetmining_adamantite	skill_mining	configs/skillpet.obj	high	mining skill pet
-obj	21340	skillpetmining_amethyst	skill_mining	configs/skillpet.obj	high	mining skill pet
-obj	21190	skillpetmining_blurite	skill_mining	configs/skillpet.obj	high	mining skill pet
-obj	21192	skillpetmining_coal	skill_mining	configs/skillpet.obj	high	mining skill pet
-obj	21188	skillpetmining_copper	skill_mining	configs/skillpet.obj	high	mining skill pet
-obj	21360	skillpetmining_daeyalt	skill_mining	configs/skillpet.obj	high	mining skill pet
-obj	21359	skillpetmining_elemental	skill_mining	configs/skillpet.obj	high	mining skill pet
-obj	21193	skillpetmining_gold	skill_mining	configs/skillpet.obj	high	mining skill pet
-obj	21195	skillpetmining_granite	skill_mining	configs/skillpet.obj	high	mining skill pet
-obj	21189	skillpetmining_iron	skill_mining	configs/skillpet.obj	high	mining skill pet
-obj	31276	skillpetmining_lead	skill_mining	configs/skillpet.obj	high	mining skill pet
-obj	21358	skillpetmining_lovakite	skill_mining	configs/skillpet.obj	high	mining skill pet
-obj	21194	skillpetmining_mithril	skill_mining	configs/skillpet.obj	high	mining skill pet
-obj	31278	skillpetmining_nickel	skill_mining	configs/skillpet.obj	high	mining skill pet
-obj	31277	skillpetmining_rubium	skill_mining	configs/skillpet.obj	high	mining skill pet
-obj	21197	skillpetmining_runite	skill_mining	configs/skillpet.obj	high	mining skill pet
-obj	21191	skillpetmining_silver	skill_mining	configs/skillpet.obj	high	mining skill pet
-obj	21187	skillpetmining_tin	skill_mining	configs/skillpet.obj	high	mining skill pet
-obj	20667	skillpetrunecrafting_air	skill_runecraft	configs/skillpet.obj	high	runecraft skill pet
-obj	20689	skillpetrunecrafting_astral	skill_runecraft	configs/skillpet.obj	high	runecraft skill pet
-obj	20691	skillpetrunecrafting_blood	skill_runecraft	configs/skillpet.obj	high	runecraft skill pet
-obj	20675	skillpetrunecrafting_body	skill_runecraft	configs/skillpet.obj	high	runecraft skill pet
-obj	20679	skillpetrunecrafting_chaos	skill_runecraft	configs/skillpet.obj	high	runecraft skill pet
-obj	20677	skillpetrunecrafting_cosmic	skill_runecraft	configs/skillpet.obj	high	runecraft skill pet
-obj	20685	skillpetrunecrafting_death	skill_runecraft	configs/skillpet.obj	high	runecraft skill pet
-obj	20673	skillpetrunecrafting_earth	skill_runecraft	configs/skillpet.obj	high	runecraft skill pet
-obj	20665	skillpetrunecrafting_fire	skill_runecraft	configs/skillpet.obj	high	runecraft skill pet
-obj	26899	skillpetrunecrafting_gotr	minigames/minigame_gotr	configs/gotr.obj	medium	Guardians of the Rift pet
-obj	20683	skillpetrunecrafting_law	skill_runecraft	configs/skillpet.obj	high	runecraft skill pet
-obj	20669	skillpetrunecrafting_mind	skill_runecraft	configs/skillpet.obj	high	runecraft skill pet
-obj	20681	skillpetrunecrafting_nature	skill_runecraft	configs/skillpet.obj	high	runecraft skill pet
-obj	20687	skillpetrunecrafting_soul	skill_runecraft	configs/skillpet.obj	high	runecraft skill pet
-obj	20671	skillpetrunecrafting_water	skill_runecraft	configs/skillpet.obj	high	runecraft skill pet
-obj	21990	skillpetrunecrafting_wrath	skill_runecraft	configs/skillpet.obj	high	runecraft skill pet
-obj	31283	skillpetsailing	sailing	configs/sailing.obj	medium	sailing skill pet
-obj	20663	skillpetthieving	skill_thieving	configs/skillpet.obj	high	thieving skill pet
-obj	24847	skillpetthieving_panda	skill_thieving	configs/skillpet.obj	high	thieving skill pet
-obj	24849	skillpetthieving_tanuki	skill_thieving	configs/skillpet.obj	high	thieving skill pet
-obj	13322	skillpetwc	skill_woodcutting	configs/skillpet.obj	high	woodcutting skill pet
-obj	21273	skotizopet	minigames/minigame_skotizo	configs/skotizo.obj	medium	Skotizo pet
-obj	964	skull	general	configs/skull.obj	high	many quests and features
-obj	4161	slayer_bag_of_salt	skill_slayer	configs/slayer.obj	high	stem slayer; slayer dbrow or script
-obj	11874	slayer_broad_arrowhead	skill_slayer	configs/slayer.obj	high	stem slayer; slayer dbrow or script
-obj	4172	slayer_broad_arrows_5	skill_slayer	configs/slayer.obj	high	stem slayer; slayer dbrow or script
-obj	4173	slayer_broad_arrows_4	skill_slayer	configs/slayer.obj	high	stem slayer; slayer dbrow or script
-obj	4174	slayer_broad_arrows_3	skill_slayer	configs/slayer.obj	high	stem slayer; slayer dbrow or script
-obj	4175	slayer_broad_arrows_2	skill_slayer	configs/slayer.obj	high	stem slayer; slayer dbrow or script
-obj	11876	slayer_broad_bolt_unfinished	skill_slayer	configs/slayer.obj	high	stem slayer; slayer dbrow or script
-obj	11904	slayer_cave_diary	skill_slayer	configs/slayer.obj	high	stem slayer; slayer dbrow or script
-obj	21257	slayer_enchantment	skill_slayer	configs/slayer.obj	high	stem slayer; slayer dbrow or script
-obj	21270	slayer_eternal_gem	skill_slayer	configs/slayer.obj	high	stem slayer; slayer dbrow or script
-obj	4164	slayer_facemask	skill_slayer	configs/slayer.obj	high	stem slayer; slayer dbrow or script
-obj	7432	slayer_fungicide	skill_slayer	configs/slayer.obj	high	stem slayer; slayer dbrow or script
-obj	4155	slayer_gem	skill_slayer	configs/slayer.obj	high	stem slayer; slayer dbrow or script
-obj	29816	slayer_helm_araxyte	skill_slayer	configs/slayer.obj	high	stem slayer; slayer dbrow or script
-loc	20419	lotr_mine_wall_mithril_r	skill_mining	configs/mining.loc	high	mithril rock table owner skill_mining
-obj	19639	slayer_helm_black	skill_slayer	configs/slayer.obj	high	stem slayer; slayer dbrow or script
-obj	19643	slayer_helm_green	skill_slayer	configs/slayer.obj	high	stem slayer; slayer dbrow or script
-obj	33066	slayer_helm_hooded	skill_slayer	configs/slayer.obj	high	stem slayer; slayer dbrow or script
-obj	23073	slayer_helm_hydra	skill_slayer	configs/slayer.obj	high	stem slayer; slayer dbrow or script
-obj	29818	slayer_helm_i_araxyte	skill_slayer	configs/slayer.obj	high	stem slayer; slayer dbrow or script
-obj	19641	slayer_helm_i_black	skill_slayer	configs/slayer.obj	high	stem slayer; slayer dbrow or script
-obj	19645	slayer_helm_i_green	skill_slayer	configs/slayer.obj	high	stem slayer; slayer dbrow or script
-obj	33068	slayer_helm_i_hooded	skill_slayer	configs/slayer.obj	high	stem slayer; slayer dbrow or script
-obj	23075	slayer_helm_i_hydra	skill_slayer	configs/slayer.obj	high	stem slayer; slayer dbrow or script
-obj	25900	slayer_helm_i_jad	skill_slayer	configs/slayer.obj	high	stem slayer; slayer dbrow or script
-obj	19649	slayer_helm_i_red	skill_slayer	configs/slayer.obj	high	stem slayer; slayer dbrow or script
-obj	21890	slayer_helm_i_turquoise	skill_slayer	configs/slayer.obj	high	stem slayer; slayer dbrow or script
-obj	24444	slayer_helm_i_twisted	skill_slayer	configs/slayer.obj	high	stem slayer; slayer dbrow or script
+obj	22006	skeletal_visage	minigames/minigame_vorkath	vorkath.obj	medium	dbrow action_vorkath_unique
+obj	19476	skillcape_ad	general	skillcape.obj	medium	skillcape family; general_use
+obj	13070	skillcape_ad_hood	general	skillcape.obj	medium	skillcape family; general_use
+obj	13069	skillcape_ad_trimmed	general	skillcape.obj	medium	skillcape family; general_use
+obj	20762	skillcape_ardy_hood_firecape	general	skillcape.obj	medium	skillcape family; general_use
+obj	13679	skillcape_cabbage	general	skillcape.obj	medium	skillcape family; general_use
+obj	9898	skillcape_defend_shield1	general	skillcape.obj	medium	skillcape family; general_use
+obj	9899	skillcape_defend_shield2	general	skillcape.obj	medium	skillcape family; general_use
+obj	9768	skillcape_hitpoints	general	skillcape.obj	medium	skillcape family; general_use
+obj	9770	skillcape_hitpoints_hood	general	skillcape.obj	medium	skillcape family; general_use
+obj	13337	skillcape_max_anma	general	skillcape.obj	medium	skillcape family; general_use
+obj	21916	skillcape_max_assembler_broken	general	skillcape.obj	medium	skillcape family; general_use
+obj	27363	skillcape_max_assembler_masori	general	skillcape.obj	medium	skillcape family; general_use
+obj	27361	skillcape_max_assembler_masori_broken	general	skillcape.obj	medium	skillcape family; general_use
+obj	27365	skillcape_max_assembler_masori_trouver	general	skillcape.obj	medium	skillcape family; general_use
+obj	24135	skillcape_max_assembler_trouver	general	skillcape.obj	medium	skillcape family; general_use
+obj	28902	skillcape_max_dizanas	general	skillcape.obj	medium	skillcape family; general_use
+obj	28830	skillcape_max_dizanas_broken	general	skillcape.obj	medium	skillcape family; general_use
+obj	28906	skillcape_max_dizanas_trouver	general	skillcape.obj	medium	skillcape family; general_use
+obj	33532	skillcape_max_dizanas_trouver_broken	general	skillcape.obj	medium	skillcape family; general_use
+obj	33533	skillcape_max_dizanas_trouver_mangled	general	skillcape.obj	medium	skillcape family; general_use
+obj	20447	skillcape_max_firecape_broken	general	skillcape.obj	medium	skillcape family; general_use
+obj	21186	skillcape_max_firecape_dummy	general	skillcape.obj	medium	skillcape family; general_use
+obj	24134	skillcape_max_firecape_trouver	general	skillcape.obj	medium	skillcape family; general_use
+obj	24242	skillcape_max_guthix2_broken	general	skillcape.obj	medium	skillcape family; general_use
+obj	24234	skillcape_max_guthix2_trouver	general	skillcape.obj	medium	skillcape family; general_use
+obj	13338	skillcape_max_hood_anma	general	skillcape.obj	medium	skillcape family; general_use
+obj	27366	skillcape_max_hood_assembler_masori	general	skillcape.obj	medium	skillcape family; general_use
+obj	28904	skillcape_max_hood_dizanas	general	skillcape.obj	medium	skillcape family; general_use
+obj	24857	skillcape_max_hood_mythical	general	skillcape.obj	medium	skillcape family; general_use
+loc	8001	banana_tree_fruit_1	skill_farming	farming_fruit_tree.loc	high	fruit tree patch loc; script farming
+obj	34627	skillcape_max_hood_zaros	general	skillcape.obj	medium	skillcape family; general_use
+obj	21285	skillcape_max_infernalcape	general	skillcape.obj	medium	skillcape family; general_use
+obj	21289	skillcape_max_infernalcape_broken	general	skillcape.obj	medium	skillcape family; general_use
+obj	24133	skillcape_max_infernalcape_trouver	general	skillcape.obj	medium	skillcape family; general_use
+obj	33496	skillcape_max_infernalcape_trouver_broken	general	skillcape.obj	medium	skillcape family; general_use
+obj	33498	skillcape_max_infernalcape_trouver_mangled	general	skillcape.obj	medium	skillcape family; general_use
+obj	24855	skillcape_max_mythical	general	skillcape.obj	medium	skillcape family; general_use
+obj	24238	skillcape_max_saradomin2_broken	general	skillcape.obj	medium	skillcape family; general_use
+obj	24232	skillcape_max_saradomin2_trouver	general	skillcape.obj	medium	skillcape family; general_use
+obj	24246	skillcape_max_zamorak2_broken	general	skillcape.obj	medium	skillcape family; general_use
+obj	24233	skillcape_max_zamorak2_trouver	general	skillcape.obj	medium	skillcape family; general_use
+obj	34625	skillcape_max_zaros	general	skillcape.obj	medium	skillcape family; general_use
+obj	34629	skillcape_max_zaros_broken	general	skillcape.obj	medium	skillcape family; general_use
+obj	9813	skillcape_qp	general	skillcape.obj	medium	skillcape family; general_use
+obj	9814	skillcape_qp_hood	general	skillcape.obj	medium	skillcape family; general_use
+obj	13068	skillcape_qp_trimmed	general	skillcape.obj	medium	skillcape family; general_use
+obj	9767	skillcape_runecrafting_hood	general	skillcape.obj	medium	skillcape family; general_use
+obj	31288	skillcape_sailing	sailing	sailing.obj	medium	sailing skillcape; sailing whitelist lookup
+obj	31292	skillcape_sailing_hood	sailing	sailing.obj	medium	sailing skillcape; sailing whitelist lookup
+obj	31290	skillcape_sailing_trimmed	sailing	sailing.obj	medium	sailing skillcape; sailing whitelist lookup
+obj	31294	skillcape_telescope	sailing	sailing.obj	medium	sailing skillcape; sailing whitelist lookup
+obj	9895	skillcapes_chisel	general	skillcape.obj	medium	skillcape family; general_use
+obj	9896	skillcapes_fryingpan	general	skillcape.obj	medium	skillcape family; general_use
+obj	9893	skillcapes_pestle_mortar	general	skillcape.obj	medium	skillcape family; general_use
+obj	9897	skillcapes_woodaxe	general	skillcape.obj	medium	skillcape family; general_use
+obj	9894	skillcapes_wooden_hammer	general	skillcape.obj	medium	skillcape family; general_use
+obj	28237	skillpet_wc_arctic	skill_woodcutting	skillpet.obj	high	woodcutting skill pet
+obj	31279	skillpet_wc_camphor	skill_woodcutting	skillpet.obj	high	woodcutting skill pet
+obj	28670	skillpet_wc_fox	forestry	forestry.obj	medium	forestry pets
+obj	31280	skillpet_wc_ironwood	skill_woodcutting	skillpet.obj	high	woodcutting skill pet
+obj	31281	skillpet_wc_jatoba	skill_woodcutting	skillpet.obj	high	woodcutting skill pet
+obj	28233	skillpet_wc_magic	skill_woodcutting	skillpet.obj	high	woodcutting skill pet
+obj	28236	skillpet_wc_mahogany	skill_woodcutting	skillpet.obj	high	woodcutting skill pet
+obj	28231	skillpet_wc_maple	skill_woodcutting	skillpet.obj	high	woodcutting skill pet
+obj	28229	skillpet_wc_oak	skill_woodcutting	skillpet.obj	high	woodcutting skill pet
+obj	28669	skillpet_wc_pheasant	forestry	forestry.obj	medium	forestry pets
+obj	28234	skillpet_wc_redwood	skill_woodcutting	skillpet.obj	high	woodcutting skill pet
+obj	31282	skillpet_wc_rosewood	skill_woodcutting	skillpet.obj	high	woodcutting skill pet
+obj	28235	skillpet_wc_teak	skill_woodcutting	skillpet.obj	high	woodcutting skill pet
+obj	28230	skillpet_wc_willow	skill_woodcutting	skillpet.obj	high	woodcutting skill pet
+obj	28232	skillpet_wc_yew	skill_woodcutting	skillpet.obj	high	woodcutting skill pet
+obj	20659	skillpetagility	skill_agility	skillpet.obj	high	agility skill pet; script skill_agility
+obj	30151	skillpetagility_bone	skill_agility	skillpet.obj	high	agility skill pet; script skill_agility
+obj	24701	skillpetagility_dark	skill_agility	skillpet.obj	high	agility skill pet; script skill_agility
+obj	20661	skillpetfarming	skill_farming	skillpet.obj	high	farming skill pet
+obj	24555	skillpetfarming_crystal	skill_farming	skillpet.obj	high	farming skill pet
+obj	24557	skillpetfarming_dragon	skill_farming	skillpet.obj	high	farming skill pet
+obj	24559	skillpetfarming_herb	skill_farming	skillpet.obj	high	farming skill pet
+obj	24561	skillpetfarming_lily	skill_farming	skillpet.obj	high	farming skill pet
+obj	24563	skillpetfarming_redwood	skill_farming	skillpet.obj	high	farming skill pet
+obj	13320	skillpetfish	skill_fishing	skillpet.obj	high	fishing skill pet
+obj	25600	skillpetfish_tempoross	minigames/minigame_tempoross	tempoross.obj	medium	Tempoross pet
+obj	13325	skillpethunter_black	skill_hunter	skillpet.obj	high	hunter skill pet; script skill_hunter
+obj	13326	skillpethunter_gold	skill_hunter	skillpet.obj	high	hunter skill pet; script skill_hunter
+obj	13324	skillpethunter_grey	skill_hunter	skillpet.obj	high	hunter skill pet; script skill_hunter
+obj	13323	skillpethunter_red	skill_hunter	skillpet.obj	high	hunter skill pet; script skill_hunter
+obj	11441	brutal_1dose1strength	skill_herblore	herblore.obj	medium	herblore dbrow or script
+obj	13321	skillpetmining	skill_mining	skillpet.obj	high	mining skill pet
+obj	21196	skillpetmining_adamantite	skill_mining	skillpet.obj	high	mining skill pet
+obj	21340	skillpetmining_amethyst	skill_mining	skillpet.obj	high	mining skill pet
+obj	21190	skillpetmining_blurite	skill_mining	skillpet.obj	high	mining skill pet
+obj	21192	skillpetmining_coal	skill_mining	skillpet.obj	high	mining skill pet
+obj	21188	skillpetmining_copper	skill_mining	skillpet.obj	high	mining skill pet
+obj	21360	skillpetmining_daeyalt	skill_mining	skillpet.obj	high	mining skill pet
+obj	21359	skillpetmining_elemental	skill_mining	skillpet.obj	high	mining skill pet
+obj	21193	skillpetmining_gold	skill_mining	skillpet.obj	high	mining skill pet
+obj	21195	skillpetmining_granite	skill_mining	skillpet.obj	high	mining skill pet
+obj	21189	skillpetmining_iron	skill_mining	skillpet.obj	high	mining skill pet
+obj	31276	skillpetmining_lead	skill_mining	skillpet.obj	high	mining skill pet
+obj	21358	skillpetmining_lovakite	skill_mining	skillpet.obj	high	mining skill pet
+obj	21194	skillpetmining_mithril	skill_mining	skillpet.obj	high	mining skill pet
+obj	31278	skillpetmining_nickel	skill_mining	skillpet.obj	high	mining skill pet
+obj	31277	skillpetmining_rubium	skill_mining	skillpet.obj	high	mining skill pet
+obj	21197	skillpetmining_runite	skill_mining	skillpet.obj	high	mining skill pet
+obj	21191	skillpetmining_silver	skill_mining	skillpet.obj	high	mining skill pet
+obj	21187	skillpetmining_tin	skill_mining	skillpet.obj	high	mining skill pet
+obj	20667	skillpetrunecrafting_air	skill_runecraft	skillpet.obj	high	runecraft skill pet
+obj	20689	skillpetrunecrafting_astral	skill_runecraft	skillpet.obj	high	runecraft skill pet
+obj	20691	skillpetrunecrafting_blood	skill_runecraft	skillpet.obj	high	runecraft skill pet
+obj	20675	skillpetrunecrafting_body	skill_runecraft	skillpet.obj	high	runecraft skill pet
+obj	20679	skillpetrunecrafting_chaos	skill_runecraft	skillpet.obj	high	runecraft skill pet
+obj	20677	skillpetrunecrafting_cosmic	skill_runecraft	skillpet.obj	high	runecraft skill pet
+obj	20685	skillpetrunecrafting_death	skill_runecraft	skillpet.obj	high	runecraft skill pet
+obj	20673	skillpetrunecrafting_earth	skill_runecraft	skillpet.obj	high	runecraft skill pet
+obj	20665	skillpetrunecrafting_fire	skill_runecraft	skillpet.obj	high	runecraft skill pet
+obj	26899	skillpetrunecrafting_gotr	minigames/minigame_gotr	gotr.obj	medium	Guardians of the Rift pet
+obj	20683	skillpetrunecrafting_law	skill_runecraft	skillpet.obj	high	runecraft skill pet
+obj	20669	skillpetrunecrafting_mind	skill_runecraft	skillpet.obj	high	runecraft skill pet
+obj	20681	skillpetrunecrafting_nature	skill_runecraft	skillpet.obj	high	runecraft skill pet
+obj	20687	skillpetrunecrafting_soul	skill_runecraft	skillpet.obj	high	runecraft skill pet
+obj	20671	skillpetrunecrafting_water	skill_runecraft	skillpet.obj	high	runecraft skill pet
+obj	21990	skillpetrunecrafting_wrath	skill_runecraft	skillpet.obj	high	runecraft skill pet
+obj	31283	skillpetsailing	sailing	sailing.obj	medium	sailing skill pet
+obj	20663	skillpetthieving	skill_thieving	skillpet.obj	high	thieving skill pet
+obj	24847	skillpetthieving_panda	skill_thieving	skillpet.obj	high	thieving skill pet
+obj	24849	skillpetthieving_tanuki	skill_thieving	skillpet.obj	high	thieving skill pet
+obj	13322	skillpetwc	skill_woodcutting	skillpet.obj	high	woodcutting skill pet
+obj	21273	skotizopet	minigames/minigame_skotizo	skotizo.obj	medium	Skotizo pet
+obj	964	skull	general	skull.obj	high	many quests and features
+obj	4161	slayer_bag_of_salt	skill_slayer	slayer.obj	high	stem slayer; slayer dbrow or script
+obj	11874	slayer_broad_arrowhead	skill_slayer	slayer.obj	high	stem slayer; slayer dbrow or script
+obj	4172	slayer_broad_arrows_5	skill_slayer	slayer.obj	high	stem slayer; slayer dbrow or script
+obj	4173	slayer_broad_arrows_4	skill_slayer	slayer.obj	high	stem slayer; slayer dbrow or script
+obj	4174	slayer_broad_arrows_3	skill_slayer	slayer.obj	high	stem slayer; slayer dbrow or script
+obj	4175	slayer_broad_arrows_2	skill_slayer	slayer.obj	high	stem slayer; slayer dbrow or script
+obj	11876	slayer_broad_bolt_unfinished	skill_slayer	slayer.obj	high	stem slayer; slayer dbrow or script
+obj	11904	slayer_cave_diary	skill_slayer	slayer.obj	high	stem slayer; slayer dbrow or script
+obj	21257	slayer_enchantment	skill_slayer	slayer.obj	high	stem slayer; slayer dbrow or script
+obj	21270	slayer_eternal_gem	skill_slayer	slayer.obj	high	stem slayer; slayer dbrow or script
+obj	4164	slayer_facemask	skill_slayer	slayer.obj	high	stem slayer; slayer dbrow or script
+obj	7432	slayer_fungicide	skill_slayer	slayer.obj	high	stem slayer; slayer dbrow or script
+obj	4155	slayer_gem	skill_slayer	slayer.obj	high	stem slayer; slayer dbrow or script
+obj	29816	slayer_helm_araxyte	skill_slayer	slayer.obj	high	stem slayer; slayer dbrow or script
+loc	20419	lotr_mine_wall_mithril_r	skill_mining	mining.loc	high	mithril rock table owner skill_mining
+obj	19639	slayer_helm_black	skill_slayer	slayer.obj	high	stem slayer; slayer dbrow or script
+obj	19643	slayer_helm_green	skill_slayer	slayer.obj	high	stem slayer; slayer dbrow or script
+obj	33066	slayer_helm_hooded	skill_slayer	slayer.obj	high	stem slayer; slayer dbrow or script
+obj	23073	slayer_helm_hydra	skill_slayer	slayer.obj	high	stem slayer; slayer dbrow or script
+obj	29818	slayer_helm_i_araxyte	skill_slayer	slayer.obj	high	stem slayer; slayer dbrow or script
+obj	19641	slayer_helm_i_black	skill_slayer	slayer.obj	high	stem slayer; slayer dbrow or script
+obj	19645	slayer_helm_i_green	skill_slayer	slayer.obj	high	stem slayer; slayer dbrow or script
+obj	33068	slayer_helm_i_hooded	skill_slayer	slayer.obj	high	stem slayer; slayer dbrow or script
+obj	23075	slayer_helm_i_hydra	skill_slayer	slayer.obj	high	stem slayer; slayer dbrow or script
+obj	25900	slayer_helm_i_jad	skill_slayer	slayer.obj	high	stem slayer; slayer dbrow or script
+obj	19649	slayer_helm_i_red	skill_slayer	slayer.obj	high	stem slayer; slayer dbrow or script
+obj	21890	slayer_helm_i_turquoise	skill_slayer	slayer.obj	high	stem slayer; slayer dbrow or script
+obj	24444	slayer_helm_i_twisted	skill_slayer	slayer.obj	high	stem slayer; slayer dbrow or script

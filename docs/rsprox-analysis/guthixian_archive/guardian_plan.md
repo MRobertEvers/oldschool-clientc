@@ -155,7 +155,7 @@ Still open, all engine-generic (not this content's to fake):
 
 ## Implementation map
 
-- `area_guthixian_archive/configs/tfa_guardian.npc`: server blocks for every form (timer, hp, modes, sounds: defend 12728 on both forms).
+- `area_guthixian_archive/osrs243/tfa_guardian.npc`: server blocks for every form (timer, hp, modes, sounds: defend 12728 on both forms).
 - `scripts/tfa_raid.rs2`: lobby entry (solo party), the room instance, HUD, exit, the deaths.
 - `scripts/tfa_guardian.rs2`: the state machine in instance registers, `[ai_timer]` per form, `[ai_queue2]` for the shield and the batteries, the specials, tentacles, enrage.
 - Engine: `p_runblock` (opcode 11223) for drowsy, `atan2_deg` for the swoosh yaw, `loc_add_opflags` (11224) for the exit.

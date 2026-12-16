@@ -73,7 +73,7 @@ function QD.ui.await_close(interface, ticks)
 end
 
 -- Read interface 392 `book` to its last spread and close it: the right arrow
--- while it is shown (a page turn is a resume, interface_book/scripts/book.rs2),
+-- while it is shown (a page turn is a resume, interface_book/osrs243/book.rs2),
 -- then the close button. A book a script opens is a modal, not chat, so
 -- `t.chat.drain` never reaches it; a quest that reads one calls this, with
 -- the most spreads it may turn (t.exec wants a first argument):
@@ -599,7 +599,7 @@ end
 -- (clientscript 699 `emote_init`), one cc_create cell per emote with THE
 -- EMOTE INDEX AS THE SUB-ID, and the server has ONE trigger for all of them,
 -- `[if_button,emote:contents]`, reading which one from `last_slot`
--- (interface_emote/scripts/emote.rs2).  A script-created cell is a real node
+-- (interface_emote/osrs243/emote.rs2).  A script-created cell is a real node
 -- with its own synthetic component id (uitree.c's cc_create path,
 -- UITree_AllocateDynamicComponentId), so api_drive.component("emote:contents",
 -- <index>) resolves THAT cell and api_drive.if_click presses it through
@@ -608,7 +608,7 @@ end
 -- Loop; this verb refuses those two rather than loop an emote forever).
 -- No cheat, no debugproc: the packet is the tab's own IF_BUTTON1.
 --
--- WHICH INDEX.  EMOTE_INDEX below is interface_emote/configs/emote.constant
+-- WHICH INDEX.  EMOTE_INDEX below is interface_emote/osrs243/emote.constant
 -- verbatim (the cache's own enum_1000 numbering); the driver cannot read a
 -- content constant (api_drive.symbol has no constant kind), so the table is
 -- restated here and each name is the constant's without `^emote_`.  A name
@@ -1075,7 +1075,7 @@ end
 
 QD.ui._journal_interface = "questjournal"
 QD.ui._journal_list = "questlist:list"
--- ^questjournal_max_lines, interface_questjournal/configs/questjournal.constant.
+-- ^questjournal_max_lines, interface_questjournal/osrs243/questjournal.constant.
 QD.ui._journal_max_lines = 210
 -- db_listall(quest) is ~190 in this cache and the sub ids are 1..count, so a
 -- scan that stops on a run of misses reads the whole list without ever
@@ -1139,10 +1139,10 @@ end
 -- Measured, not assumed: driving `ui.tab("quests")` and reading
 -- `questlist:list` answered zero rows every time, and the shot showed the
 -- account-summary panel. Interface 629 `side_journal` is what tab 2 mounts
--- (player/configs/gameframe.enum: `toplevel_osrs_stretch:side2,side_journal`),
+-- (player/osrs243/gameframe.enum: `toplevel_osrs_stretch:side2,side_journal`),
 -- and 629 carries a `tab_container` the CACHE never fills -- each of its five
 -- strip icons has a separate interface for a body, mounted by the SERVER
--- (interface_journal/scripts/journal.rs2's own banner says so in as many
+-- (interface_journal/osrs243/journal.rs2's own banner says so in as many
 -- words). `~journal_show` defaults to `account_summary_sidepanel`, so a fresh
 -- login sits on the summary tab and `questlist` (399) is not in the tree at
 -- all.
@@ -2164,7 +2164,7 @@ end
 -- own copy of each container -- never from the caller.
 --
 -- STOCKING THE BANK is a SETUP action: `::bankgive <obj> <n>` (content,
--- general/scripts/misc/cheat_bank.rs2).  QD.cheat refuses it once the quest
+-- general/osrs243/misc/cheat_bank.rs2).  QD.cheat refuses it once the quest
 -- is bound (core.lua), because after that it is a mid-run `::give`.
 -- ---------------------------------------------------------------------------
 

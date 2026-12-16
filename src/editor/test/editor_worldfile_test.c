@@ -91,8 +91,8 @@ main(void)
         "the FIRST world folder is the owner");
     CHECK(!Editor_WorldFileInPlace("scripts/a/osrs243/torirs/x.rs2", "torirs", &worlds),
         "a folder named for a world below the owner's is a subfolder");
-    CHECK(!Editor_WorldFileInPlace("scripts/torirs/x.rs2", "torirs", &worlds),
-        "a feature has at least one folder: scripts/<world>/ is no world's place");
+    CHECK(!Editor_WorldFileInPlace("clientscripts/torirs/x.rs2", "torirs", &worlds),
+        "a feature has at least one folder: clientscripts/<world>/ is no world's place");
     CHECK(!Editor_WorldFileInPlace("scripts/_unpack/torirs/all.npc", "torirs", &worlds),
         "a revision's raw dump is no world's place");
     CHECK(!Editor_WorldFileInPlace("scripts/areas/torirs", "torirs", &worlds), "a folder is not a file");

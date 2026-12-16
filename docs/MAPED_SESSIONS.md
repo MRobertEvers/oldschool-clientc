@@ -234,7 +234,7 @@ debugger and Copy launch.json snippet are at the foot.
 - **What is made, and where**: `OSRS-Content/osrs-content/pack/<name>/` (its
   pack and server revconfig, script.packsources and pack lists),
   `revconfig/<name>/client_revconfig_<name>.ini` (and `_ui.ini`) in this
-  repository, empty `configs/<name>/` and `server/scripts/<name>/` (their
+  repository, empty `configs/<name>/` and `scripts/<feature>/<name>/` (their
   `.revision` markers; `configs/<name>/` holds the name tables). New from
   says "Starts identical to <from>: its pack files and name tables are
   copied, no content file is. Edits here will not change <from>." (design:
@@ -256,7 +256,7 @@ them.
 **File > Changes...** (the design's Changes and Discard view, which replaces
 Publish): what the open revconfig has changed against git HEAD, from
 `git status --porcelain -z --untracked-files=all` over its own folders in the
-content tree (`<kind>/<name>/`, `server/scripts/<name>/`,
+content tree (`<kind>/<name>/`, `scripts/<feature>/<name>/`,
 `worldmap/<x>/<name>/`) and over `revconfig/<name>/` in this repository
 (REQ_REVCONFIG_CHANGES). Rows are grouped (maps, spawns, configs, scripts,
 pack, other), each with git's state (new, added, modified, deleted) and "not
@@ -344,7 +344,7 @@ says so.
   skipped by the JS5 reference tables (the owner has not chosen between wide
   JS5 groups and renumbering).
 - Plain `make torirsserver-servcache-<w>` (no session) still compiles into
-  `server/scripts/build_<w>/` in the tree, which tests and deploy boot from.
+  `build/scripts/<w>/` in the tree, which tests and deploy boot from.
 
 ## Agents
 

@@ -1,257 +1,257 @@
 type	id	name	home_folder	home_file	confidence	reason
-loc	17471	lotr_ruins_wall_corner_no_water_lvl1	areas/area_tarn_razorlor	configs/tarn_razorlor.loc	high	stem lotr_; Tarn Razorlor family
-loc	19011	lotr_ruins_wall_corner_no_water_lvl2	areas/area_tarn_razorlor	configs/tarn_razorlor.loc	medium	stem lotr_; Tarn Razorlor family
-loc	19666	lotr_ruins_wall_corner_no_water_lvl3	areas/area_tarn_razorlor	configs/tarn_razorlor.loc	medium	stem lotr_; Tarn Razorlor family
-loc	16035	lotr_ruins_wall_end_l	areas/area_tarn_razorlor	configs/tarn_razorlor.loc	medium	stem lotr_; Tarn Razorlor family
-loc	16037	lotr_ruins_wall_end_l_lvl1	areas/area_tarn_razorlor	configs/tarn_razorlor.loc	high	stem lotr_; Tarn Razorlor family
-loc	16036	lotr_ruins_wall_end_r	areas/area_tarn_razorlor	configs/tarn_razorlor.loc	medium	stem lotr_; Tarn Razorlor family
-loc	16038	lotr_ruins_wall_end_r_lvl1	areas/area_tarn_razorlor	configs/tarn_razorlor.loc	high	stem lotr_; Tarn Razorlor family
-loc	16052	lotr_ruins_wall_inside_corner	areas/area_tarn_razorlor	configs/tarn_razorlor.loc	high	stem lotr_; Tarn Razorlor family
-obj	33021	bow_of_faerdhinen_infinite_deadman	minigames/minigame_deadman	configs/deadman.obj	medium	deadman variant; used by deadman dbrow
-loc	17469	lotr_ruins_wall_inside_corner_lvl1	areas/area_tarn_razorlor	configs/tarn_razorlor.loc	high	stem lotr_; Tarn Razorlor family
-loc	19009	lotr_ruins_wall_inside_corner_lvl2	areas/area_tarn_razorlor	configs/tarn_razorlor.loc	high	stem lotr_; Tarn Razorlor family
-loc	19664	lotr_ruins_wall_inside_corner_lvl3	areas/area_tarn_razorlor	configs/tarn_razorlor.loc	medium	stem lotr_; Tarn Razorlor family
-loc	16053	lotr_ruins_wall_inside_corner_no_water	areas/area_tarn_razorlor	configs/tarn_razorlor.loc	high	stem lotr_; Tarn Razorlor family
-loc	17470	lotr_ruins_wall_inside_corner_no_water_lvl1	areas/area_tarn_razorlor	configs/tarn_razorlor.loc	high	stem lotr_; Tarn Razorlor family
-loc	19010	lotr_ruins_wall_inside_corner_no_water_lvl2	areas/area_tarn_razorlor	configs/tarn_razorlor.loc	medium	stem lotr_; Tarn Razorlor family
-loc	19665	lotr_ruins_wall_inside_corner_no_water_lvl3	areas/area_tarn_razorlor	configs/tarn_razorlor.loc	medium	stem lotr_; Tarn Razorlor family
-loc	17459	lotr_ruins_wall_lvl1	areas/area_tarn_razorlor	configs/tarn_razorlor.loc	high	stem lotr_; Tarn Razorlor family
-loc	18980	lotr_ruins_wall_lvl2	areas/area_tarn_razorlor	configs/tarn_razorlor.loc	high	stem lotr_; Tarn Razorlor family
-loc	19654	lotr_ruins_wall_lvl3	areas/area_tarn_razorlor	configs/tarn_razorlor.loc	medium	stem lotr_; Tarn Razorlor family
-loc	16050	lotr_ruins_wall_no_water	areas/area_tarn_razorlor	configs/tarn_razorlor.loc	high	stem lotr_; Tarn Razorlor family
-loc	17467	lotr_ruins_wall_no_water_lvl1	areas/area_tarn_razorlor	configs/tarn_razorlor.loc	high	stem lotr_; Tarn Razorlor family
-loc	19007	lotr_ruins_wall_no_water_lvl2	areas/area_tarn_razorlor	configs/tarn_razorlor.loc	medium	stem lotr_; Tarn Razorlor family
-loc	19662	lotr_ruins_wall_no_water_lvl3	areas/area_tarn_razorlor	configs/tarn_razorlor.loc	medium	stem lotr_; Tarn Razorlor family
-loc	16120	lotr_ruins_wall_plant_01	areas/area_tarn_razorlor	configs/tarn_razorlor.loc	high	stem lotr_; Tarn Razorlor family
-loc	16122	lotr_ruins_wall_plant_02	areas/area_tarn_razorlor	configs/tarn_razorlor.loc	high	stem lotr_; Tarn Razorlor family
-loc	16124	lotr_ruins_wall_plant_03	areas/area_tarn_razorlor	configs/tarn_razorlor.loc	high	stem lotr_; Tarn Razorlor family
-loc	17476	lotr_ruins_wall_plant_01_lvl1	areas/area_tarn_razorlor	configs/tarn_razorlor.loc	high	stem lotr_; Tarn Razorlor family
-loc	19016	lotr_ruins_wall_plant_01_lvl2	areas/area_tarn_razorlor	configs/tarn_razorlor.loc	high	stem lotr_; Tarn Razorlor family
-loc	19671	lotr_ruins_wall_plant_01_lvl3	areas/area_tarn_razorlor	configs/tarn_razorlor.loc	medium	stem lotr_; Tarn Razorlor family
-loc	16121	lotr_ruins_wall_plant_01_no_water	areas/area_tarn_razorlor	configs/tarn_razorlor.loc	high	stem lotr_; Tarn Razorlor family
-loc	18151	lotr_ruins_wall_plant_01_no_water_lvl1	areas/area_tarn_razorlor	configs/tarn_razorlor.loc	high	stem lotr_; Tarn Razorlor family
-loc	25813	kr_churchdoor_r	areas/area_seers	configs/seers.loc	medium	placed seers high; door of area
-loc	19017	lotr_ruins_wall_plant_01_no_water_lvl2	areas/area_tarn_razorlor	configs/tarn_razorlor.loc	medium	stem lotr_; Tarn Razorlor family
-loc	19672	lotr_ruins_wall_plant_01_no_water_lvl3	areas/area_tarn_razorlor	configs/tarn_razorlor.loc	medium	stem lotr_; Tarn Razorlor family
-loc	18152	lotr_ruins_wall_plant_02_lvl1	areas/area_tarn_razorlor	configs/tarn_razorlor.loc	high	stem lotr_; Tarn Razorlor family
-loc	19018	lotr_ruins_wall_plant_02_lvl2	areas/area_tarn_razorlor	configs/tarn_razorlor.loc	high	stem lotr_; Tarn Razorlor family
-loc	19673	lotr_ruins_wall_plant_02_lvl3	areas/area_tarn_razorlor	configs/tarn_razorlor.loc	medium	stem lotr_; Tarn Razorlor family
-loc	16123	lotr_ruins_wall_plant_02_no_water	areas/area_tarn_razorlor	configs/tarn_razorlor.loc	high	stem lotr_; Tarn Razorlor family
-loc	18153	lotr_ruins_wall_plant_02_no_water_lvl1	areas/area_tarn_razorlor	configs/tarn_razorlor.loc	high	stem lotr_; Tarn Razorlor family
-loc	19019	lotr_ruins_wall_plant_02_no_water_lvl2	areas/area_tarn_razorlor	configs/tarn_razorlor.loc	medium	stem lotr_; Tarn Razorlor family
-loc	19674	lotr_ruins_wall_plant_02_no_water_lvl3	areas/area_tarn_razorlor	configs/tarn_razorlor.loc	medium	stem lotr_; Tarn Razorlor family
-loc	18154	lotr_ruins_wall_plant_03_lvl1	areas/area_tarn_razorlor	configs/tarn_razorlor.loc	high	stem lotr_; Tarn Razorlor family
-loc	19020	lotr_ruins_wall_plant_03_lvl2	areas/area_tarn_razorlor	configs/tarn_razorlor.loc	high	stem lotr_; Tarn Razorlor family
-loc	19675	lotr_ruins_wall_plant_03_lvl3	areas/area_tarn_razorlor	configs/tarn_razorlor.loc	medium	stem lotr_; Tarn Razorlor family
-loc	16125	lotr_ruins_wall_plant_03_no_water	areas/area_tarn_razorlor	configs/tarn_razorlor.loc	high	stem lotr_; Tarn Razorlor family
-loc	18155	lotr_ruins_wall_plant_03_no_water_lvl1	areas/area_tarn_razorlor	configs/tarn_razorlor.loc	high	stem lotr_; Tarn Razorlor family
-loc	19021	lotr_ruins_wall_plant_03_no_water_lvl2	areas/area_tarn_razorlor	configs/tarn_razorlor.loc	medium	stem lotr_; Tarn Razorlor family
-loc	19676	lotr_ruins_wall_plant_03_no_water_lvl3	areas/area_tarn_razorlor	configs/tarn_razorlor.loc	medium	stem lotr_; Tarn Razorlor family
-loc	16046	lotr_ruins_wall_pots	areas/area_tarn_razorlor	configs/tarn_razorlor.loc	high	stem lotr_; Tarn Razorlor family
-loc	17463	lotr_ruins_wall_pots_lvl1	areas/area_tarn_razorlor	configs/tarn_razorlor.loc	high	stem lotr_; Tarn Razorlor family
-loc	18984	lotr_ruins_wall_pots_lvl2	areas/area_tarn_razorlor	configs/tarn_razorlor.loc	medium	stem lotr_; Tarn Razorlor family
-loc	19658	lotr_ruins_wall_pots_lvl3	areas/area_tarn_razorlor	configs/tarn_razorlor.loc	medium	stem lotr_; Tarn Razorlor family
-loc	16047	lotr_ruins_wall_pots_no_water	areas/area_tarn_razorlor	configs/tarn_razorlor.loc	high	stem lotr_; Tarn Razorlor family
-loc	17464	lotr_ruins_wall_pots_no_water_lvl1	areas/area_tarn_razorlor	configs/tarn_razorlor.loc	medium	stem lotr_; Tarn Razorlor family
-loc	18985	lotr_ruins_wall_pots_no_water_lvl2	areas/area_tarn_razorlor	configs/tarn_razorlor.loc	medium	stem lotr_; Tarn Razorlor family
-loc	19659	lotr_ruins_wall_pots_no_water_lvl3	areas/area_tarn_razorlor	configs/tarn_razorlor.loc	medium	stem lotr_; Tarn Razorlor family
-loc	16048	lotr_ruins_wall_skulls	areas/area_tarn_razorlor	configs/tarn_razorlor.loc	high	stem lotr_; Tarn Razorlor family
-loc	17465	lotr_ruins_wall_skulls_lvl1	areas/area_tarn_razorlor	configs/tarn_razorlor.loc	high	stem lotr_; Tarn Razorlor family
-loc	18986	lotr_ruins_wall_skulls_lvl2	areas/area_tarn_razorlor	configs/tarn_razorlor.loc	medium	stem lotr_; Tarn Razorlor family
-loc	19660	lotr_ruins_wall_skulls_lvl3	areas/area_tarn_razorlor	configs/tarn_razorlor.loc	medium	stem lotr_; Tarn Razorlor family
-loc	16049	lotr_ruins_wall_skulls_no_water	areas/area_tarn_razorlor	configs/tarn_razorlor.loc	high	stem lotr_; Tarn Razorlor family
-loc	17466	lotr_ruins_wall_skulls_no_water_lvl1	areas/area_tarn_razorlor	configs/tarn_razorlor.loc	high	stem lotr_; Tarn Razorlor family
-loc	19006	lotr_ruins_wall_skulls_no_water_lvl2	areas/area_tarn_razorlor	configs/tarn_razorlor.loc	medium	stem lotr_; Tarn Razorlor family
-loc	19661	lotr_ruins_wall_skulls_no_water_lvl3	areas/area_tarn_razorlor	configs/tarn_razorlor.loc	medium	stem lotr_; Tarn Razorlor family
-loc	20600	lotr_ruins_wall_sprung_spear_trap	areas/area_tarn_razorlor	configs/tarn_razorlor.loc	high	stem lotr_; Tarn Razorlor family
-obj	2665	rune_full_helm_saradomin	skill_combat	configs/melee/trails.obj	high	lostcity skill_combat melee trails.obj
-loc	20602	lotr_ruins_wall_sprung_spear_trap_lvl1	areas/area_tarn_razorlor	configs/tarn_razorlor.loc	medium	stem lotr_; Tarn Razorlor family
-loc	20604	lotr_ruins_wall_sprung_spear_trap_lvl2	areas/area_tarn_razorlor	configs/tarn_razorlor.loc	medium	stem lotr_; Tarn Razorlor family
-loc	20606	lotr_ruins_wall_sprung_spear_trap_lvl3	areas/area_tarn_razorlor	configs/tarn_razorlor.loc	medium	stem lotr_; Tarn Razorlor family
-loc	20601	lotr_ruins_wall_sprung_spear_trap_no_water	areas/area_tarn_razorlor	configs/tarn_razorlor.loc	high	stem lotr_; Tarn Razorlor family
-loc	20603	lotr_ruins_wall_sprung_spear_trap_no_water_lvl1	areas/area_tarn_razorlor	configs/tarn_razorlor.loc	medium	stem lotr_; Tarn Razorlor family
-loc	20605	lotr_ruins_wall_sprung_spear_trap_no_water_lvl2	areas/area_tarn_razorlor	configs/tarn_razorlor.loc	medium	stem lotr_; Tarn Razorlor family
-loc	20607	lotr_ruins_wall_sprung_spear_trap_no_water_lvl3	areas/area_tarn_razorlor	configs/tarn_razorlor.loc	medium	stem lotr_; Tarn Razorlor family
-loc	16135	lotr_ruins_wall_top	areas/area_tarn_razorlor	configs/tarn_razorlor.loc	medium	stem lotr_; Tarn Razorlor family
-loc	16137	lotr_ruins_wall_top5	areas/area_tarn_razorlor	configs/tarn_razorlor.loc	medium	stem lotr_; Tarn Razorlor family
-loc	18313	lotr_ruins_wall_top5_lvl1	areas/area_tarn_razorlor	configs/tarn_razorlor.loc	medium	stem lotr_; Tarn Razorlor family
-loc	19176	lotr_ruins_wall_top5_lvl2	areas/area_tarn_razorlor	configs/tarn_razorlor.loc	medium	stem lotr_; Tarn Razorlor family
-loc	20457	lotr_ruins_wall_top5_lvl3	areas/area_tarn_razorlor	configs/tarn_razorlor.loc	medium	stem lotr_; Tarn Razorlor family
-loc	18312	lotr_ruins_wall_top_lvl1	areas/area_tarn_razorlor	configs/tarn_razorlor.loc	medium	stem lotr_; Tarn Razorlor family
-loc	19175	lotr_ruins_wall_top_lvl2	areas/area_tarn_razorlor	configs/tarn_razorlor.loc	high	stem lotr_; Tarn Razorlor family
-loc	20456	lotr_ruins_wall_top_lvl3	areas/area_tarn_razorlor	configs/tarn_razorlor.loc	medium	stem lotr_; Tarn Razorlor family
-loc	16033	lotr_ruins_wall_torch	areas/area_tarn_razorlor	configs/tarn_razorlor.loc	high	stem lotr_; Tarn Razorlor family
-loc	17101	lotr_ruins_wall_torch_lvl1	areas/area_tarn_razorlor	configs/tarn_razorlor.loc	high	stem lotr_; Tarn Razorlor family
-loc	18975	lotr_ruins_wall_torch_lvl2	areas/area_tarn_razorlor	configs/tarn_razorlor.loc	medium	stem lotr_; Tarn Razorlor family
-loc	19203	lotr_ruins_wall_torch_lvl3	areas/area_tarn_razorlor	configs/tarn_razorlor.loc	medium	stem lotr_; Tarn Razorlor family
-loc	16034	lotr_ruins_wall_torch_no_water	areas/area_tarn_razorlor	configs/tarn_razorlor.loc	high	stem lotr_; Tarn Razorlor family
-loc	17455	lotr_ruins_wall_torch_no_water_lvl1	areas/area_tarn_razorlor	configs/tarn_razorlor.loc	high	stem lotr_; Tarn Razorlor family
-loc	18976	lotr_ruins_wall_torch_no_water_lvl2	areas/area_tarn_razorlor	configs/tarn_razorlor.loc	medium	stem lotr_; Tarn Razorlor family
-loc	19650	lotr_ruins_wall_torch_no_water_lvl3	areas/area_tarn_razorlor	configs/tarn_razorlor.loc	medium	stem lotr_; Tarn Razorlor family
-loc	16055	lotr_ruins_wall_variation	areas/area_tarn_razorlor	configs/tarn_razorlor.loc	high	stem lotr_; Tarn Razorlor family
-loc	16057	lotr_ruins_wall_variation_corner	areas/area_tarn_razorlor	configs/tarn_razorlor.loc	high	stem lotr_; Tarn Razorlor family
-loc	17474	lotr_ruins_wall_variation_corner_lvl1	areas/area_tarn_razorlor	configs/tarn_razorlor.loc	high	stem lotr_; Tarn Razorlor family
-loc	19014	lotr_ruins_wall_variation_corner_lvl2	areas/area_tarn_razorlor	configs/tarn_razorlor.loc	medium	stem lotr_; Tarn Razorlor family
-loc	19669	lotr_ruins_wall_variation_corner_lvl3	areas/area_tarn_razorlor	configs/tarn_razorlor.loc	medium	stem lotr_; Tarn Razorlor family
-loc	16058	lotr_ruins_wall_variation_corner_no_water	areas/area_tarn_razorlor	configs/tarn_razorlor.loc	high	stem lotr_; Tarn Razorlor family
-loc	17475	lotr_ruins_wall_variation_corner_no_water_lvl1	areas/area_tarn_razorlor	configs/tarn_razorlor.loc	high	stem lotr_; Tarn Razorlor family
-loc	19015	lotr_ruins_wall_variation_corner_no_water_lvl2	areas/area_tarn_razorlor	configs/tarn_razorlor.loc	medium	stem lotr_; Tarn Razorlor family
-loc	19670	lotr_ruins_wall_variation_corner_no_water_lvl3	areas/area_tarn_razorlor	configs/tarn_razorlor.loc	medium	stem lotr_; Tarn Razorlor family
-loc	17472	lotr_ruins_wall_variation_lvl1	areas/area_tarn_razorlor	configs/tarn_razorlor.loc	high	stem lotr_; Tarn Razorlor family
-loc	19012	lotr_ruins_wall_variation_lvl2	areas/area_tarn_razorlor	configs/tarn_razorlor.loc	high	stem lotr_; Tarn Razorlor family
-loc	19667	lotr_ruins_wall_variation_lvl3	areas/area_tarn_razorlor	configs/tarn_razorlor.loc	medium	stem lotr_; Tarn Razorlor family
-loc	16056	lotr_ruins_wall_variation_no_water	areas/area_tarn_razorlor	configs/tarn_razorlor.loc	high	stem lotr_; Tarn Razorlor family
-loc	17473	lotr_ruins_wall_variation_no_water_lvl1	areas/area_tarn_razorlor	configs/tarn_razorlor.loc	high	stem lotr_; Tarn Razorlor family
-loc	19013	lotr_ruins_wall_variation_no_water_lvl2	areas/area_tarn_razorlor	configs/tarn_razorlor.loc	medium	stem lotr_; Tarn Razorlor family
-loc	19668	lotr_ruins_wall_variation_no_water_lvl3	areas/area_tarn_razorlor	configs/tarn_razorlor.loc	medium	stem lotr_; Tarn Razorlor family
-loc	16126	lotr_ruins_wall_water_end_l	areas/area_tarn_razorlor	configs/tarn_razorlor.loc	high	stem lotr_; Tarn Razorlor family
-loc	18156	lotr_ruins_wall_water_end_l_lvl1	areas/area_tarn_razorlor	configs/tarn_razorlor.loc	high	stem lotr_; Tarn Razorlor family
-loc	19022	lotr_ruins_wall_water_end_l_lvl2	areas/area_tarn_razorlor	configs/tarn_razorlor.loc	medium	stem lotr_; Tarn Razorlor family
-loc	19677	lotr_ruins_wall_water_end_l_lvl3	areas/area_tarn_razorlor	configs/tarn_razorlor.loc	medium	stem lotr_; Tarn Razorlor family
-loc	16127	lotr_ruins_wall_water_end_r	areas/area_tarn_razorlor	configs/tarn_razorlor.loc	high	stem lotr_; Tarn Razorlor family
-loc	18157	lotr_ruins_wall_water_end_r_lvl1	areas/area_tarn_razorlor	configs/tarn_razorlor.loc	high	stem lotr_; Tarn Razorlor family
-loc	19023	lotr_ruins_wall_water_end_r_lvl2	areas/area_tarn_razorlor	configs/tarn_razorlor.loc	medium	stem lotr_; Tarn Razorlor family
-loc	19678	lotr_ruins_wall_water_end_r_lvl3	areas/area_tarn_razorlor	configs/tarn_razorlor.loc	medium	stem lotr_; Tarn Razorlor family
-loc	16128	lotr_ruins_wall_waterfall	areas/area_tarn_razorlor	configs/tarn_razorlor.loc	high	stem lotr_; Tarn Razorlor family
-loc	18158	lotr_ruins_wall_waterfall_lvl1	areas/area_tarn_razorlor	configs/tarn_razorlor.loc	high	stem lotr_; Tarn Razorlor family
-loc	19024	lotr_ruins_wall_waterfall_lvl2	areas/area_tarn_razorlor	configs/tarn_razorlor.loc	medium	stem lotr_; Tarn Razorlor family
-loc	19679	lotr_ruins_wall_waterfall_lvl3	areas/area_tarn_razorlor	configs/tarn_razorlor.loc	medium	stem lotr_; Tarn Razorlor family
-loc	16138	lotr_ruins_waterfall	areas/area_tarn_razorlor	configs/tarn_razorlor.loc	high	stem lotr_; Tarn Razorlor family
-loc	18314	lotr_ruins_waterfall_lvl1	areas/area_tarn_razorlor	configs/tarn_razorlor.loc	high	stem lotr_; Tarn Razorlor family
-loc	19177	lotr_ruins_waterfall_lvl2	areas/area_tarn_razorlor	configs/tarn_razorlor.loc	medium	stem lotr_; Tarn Razorlor family
-loc	20458	lotr_ruins_waterfall_lvl3	areas/area_tarn_razorlor	configs/tarn_razorlor.loc	medium	stem lotr_; Tarn Razorlor family
-loc	15831	lotr_secondary_entrance_inside	areas/area_tarn_razorlor	configs/tarn_razorlor.loc	medium	stem lotr_; Tarn Razorlor family
-loc	15549	lotr_skeleton_01_ground	areas/area_tarn_razorlor	configs/tarn_razorlor.loc	high	stem lotr_; Tarn Razorlor family
-loc	15550	lotr_skeleton_01_ground_reform	areas/area_tarn_razorlor	configs/tarn_razorlor.loc	medium	stem lotr_; Tarn Razorlor family
-loc	15551	lotr_skeleton_02_ground	areas/area_tarn_razorlor	configs/tarn_razorlor.loc	high	stem lotr_; Tarn Razorlor family
-loc	15559	lotr_skeleton_02_ground_reform	areas/area_tarn_razorlor	configs/tarn_razorlor.loc	medium	stem lotr_; Tarn Razorlor family
-loc	43724	gotr_agility_shortcut_top	minigames/minigame_gotr	configs/gotr.loc	medium	stem gotr_ rubble shortcut
-loc	20646	lotr_skeleton_gnome	areas/area_tarn_razorlor	configs/tarn_razorlor.loc	high	stem lotr_; Tarn Razorlor family
-loc	20436	lotr_skewsteps1_upass	areas/area_tarn_razorlor	configs/tarn_razorlor.loc	medium	stem lotr_; Tarn Razorlor family
-loc	20645	lotr_terror_dog_small_loc	areas/area_tarn_razorlor	configs/tarn_razorlor.loc	high	stem lotr_; Tarn Razorlor family
-loc	20437	lotr_track_flooded	areas/area_tarn_razorlor	configs/tarn_razorlor.loc	medium	stem lotr_; Tarn Razorlor family
-loc	15826	lotr_track_points_a	areas/area_tarn_razorlor	configs/tarn_razorlor.loc	medium	stem lotr_; Tarn Razorlor family
-loc	20403	lotr_track_points_a_mirrored	areas/area_tarn_razorlor	configs/tarn_razorlor.loc	medium	stem lotr_; Tarn Razorlor family
-loc	15827	lotr_track_points_b	areas/area_tarn_razorlor	configs/tarn_razorlor.loc	medium	stem lotr_; Tarn Razorlor family
-loc	20404	lotr_track_points_b_mirrored	areas/area_tarn_razorlor	configs/tarn_razorlor.loc	medium	stem lotr_; Tarn Razorlor family
-loc	15828	lotr_track_points_c	areas/area_tarn_razorlor	configs/tarn_razorlor.loc	medium	stem lotr_; Tarn Razorlor family
-loc	20405	lotr_track_points_c_mirrored	areas/area_tarn_razorlor	configs/tarn_razorlor.loc	medium	stem lotr_; Tarn Razorlor family
-loc	15829	lotr_track_points_d	areas/area_tarn_razorlor	configs/tarn_razorlor.loc	medium	stem lotr_; Tarn Razorlor family
-loc	20406	lotr_track_points_d_mirrored	areas/area_tarn_razorlor	configs/tarn_razorlor.loc	medium	stem lotr_; Tarn Razorlor family
-loc	20434	lotr_track_up	areas/area_tarn_razorlor	configs/tarn_razorlor.loc	medium	stem lotr_; Tarn Razorlor family
-loc	20438	lotr_trackcross	areas/area_tarn_razorlor	configs/tarn_razorlor.loc	medium	stem lotr_; Tarn Razorlor family
-loc	15821	lotr_trackcurve_a	areas/area_tarn_razorlor	configs/tarn_razorlor.loc	medium	stem lotr_; Tarn Razorlor family
-loc	20398	lotr_trackcurve_a_mirrored	areas/area_tarn_razorlor	configs/tarn_razorlor.loc	medium	stem lotr_; Tarn Razorlor family
-loc	15822	lotr_trackcurve_b	areas/area_tarn_razorlor	configs/tarn_razorlor.loc	medium	stem lotr_; Tarn Razorlor family
-loc	20399	lotr_trackcurve_b_mirrored	areas/area_tarn_razorlor	configs/tarn_razorlor.loc	medium	stem lotr_; Tarn Razorlor family
-loc	15823	lotr_trackcurve_c	areas/area_tarn_razorlor	configs/tarn_razorlor.loc	medium	stem lotr_; Tarn Razorlor family
-loc	20400	lotr_trackcurve_c_mirrored	areas/area_tarn_razorlor	configs/tarn_razorlor.loc	medium	stem lotr_; Tarn Razorlor family
-loc	15824	lotr_trackcurve_d	areas/area_tarn_razorlor	configs/tarn_razorlor.loc	medium	stem lotr_; Tarn Razorlor family
-loc	20401	lotr_trackcurve_d_mirrored	areas/area_tarn_razorlor	configs/tarn_razorlor.loc	medium	stem lotr_; Tarn Razorlor family
-loc	15818	lotr_trackstraight	areas/area_tarn_razorlor	configs/tarn_razorlor.loc	medium	stem lotr_; Tarn Razorlor family
-loc	15819	lotr_trackstraight_broken	areas/area_tarn_razorlor	configs/tarn_razorlor.loc	medium	stem lotr_; Tarn Razorlor family
-loc	15820	lotr_trackstraight_broken2	areas/area_tarn_razorlor	configs/tarn_razorlor.loc	medium	stem lotr_; Tarn Razorlor family
-loc	20608	lotr_trap_block_push	areas/area_tarn_razorlor	configs/tarn_razorlor.loc	medium	stem lotr_; Tarn Razorlor family
-loc	20610	lotr_trap_block_push_anim	areas/area_tarn_razorlor	configs/tarn_razorlor.loc	medium	stem lotr_; Tarn Razorlor family
-loc	20612	lotr_trap_block_push_lvl1	areas/area_tarn_razorlor	configs/tarn_razorlor.loc	medium	stem lotr_; Tarn Razorlor family
-loc	20616	lotr_trap_block_push_lvl2	areas/area_tarn_razorlor	configs/tarn_razorlor.loc	high	stem lotr_; Tarn Razorlor family
-loc	20620	lotr_trap_block_push_lvl3	areas/area_tarn_razorlor	configs/tarn_razorlor.loc	medium	stem lotr_; Tarn Razorlor family
-loc	20614	lotr_trap_block_push_lvl1_anim	areas/area_tarn_razorlor	configs/tarn_razorlor.loc	medium	stem lotr_; Tarn Razorlor family
-loc	20618	lotr_trap_block_push_lvl2_anim	areas/area_tarn_razorlor	configs/tarn_razorlor.loc	medium	stem lotr_; Tarn Razorlor family
-loc	20622	lotr_trap_block_push_lvl3_anim	areas/area_tarn_razorlor	configs/tarn_razorlor.loc	medium	stem lotr_; Tarn Razorlor family
-loc	20609	lotr_trap_block_push_no_water	areas/area_tarn_razorlor	configs/tarn_razorlor.loc	medium	stem lotr_; Tarn Razorlor family
-loc	20611	lotr_trap_block_push_no_water_anim	areas/area_tarn_razorlor	configs/tarn_razorlor.loc	medium	stem lotr_; Tarn Razorlor family
-loc	20613	lotr_trap_block_push_no_water_lvl1	areas/area_tarn_razorlor	configs/tarn_razorlor.loc	high	stem lotr_; Tarn Razorlor family
-loc	20617	lotr_trap_block_push_no_water_lvl2	areas/area_tarn_razorlor	configs/tarn_razorlor.loc	medium	stem lotr_; Tarn Razorlor family
-obj	24374	twisted_rune_trophy	skill_construction	configs/construction.obj	medium	single script skill_construction; trophy
-loc	20621	lotr_trap_block_push_no_water_lvl3	areas/area_tarn_razorlor	configs/tarn_razorlor.loc	medium	stem lotr_; Tarn Razorlor family
-loc	20615	lotr_trap_block_push_no_water_lvl1_anim	areas/area_tarn_razorlor	configs/tarn_razorlor.loc	medium	stem lotr_; Tarn Razorlor family
-loc	20619	lotr_trap_block_push_no_water_lvl2_anim	areas/area_tarn_razorlor	configs/tarn_razorlor.loc	medium	stem lotr_; Tarn Razorlor family
-loc	20623	lotr_trap_block_push_no_water_lvl3_anim	areas/area_tarn_razorlor	configs/tarn_razorlor.loc	medium	stem lotr_; Tarn Razorlor family
-loc	20632	lotr_trap_button	areas/area_tarn_razorlor	configs/tarn_razorlor.loc	medium	stem lotr_; Tarn Razorlor family
-loc	20634	lotr_trap_button_lvl1	areas/area_tarn_razorlor	configs/tarn_razorlor.loc	high	stem lotr_; Tarn Razorlor family
-loc	20636	lotr_trap_button_lvl2	areas/area_tarn_razorlor	configs/tarn_razorlor.loc	high	stem lotr_; Tarn Razorlor family
-loc	20638	lotr_trap_button_lvl3	areas/area_tarn_razorlor	configs/tarn_razorlor.loc	medium	stem lotr_; Tarn Razorlor family
-loc	20633	lotr_trap_button_pressed	areas/area_tarn_razorlor	configs/tarn_razorlor.loc	medium	stem lotr_; Tarn Razorlor family
-loc	20635	lotr_trap_button_pressed_lvl1	areas/area_tarn_razorlor	configs/tarn_razorlor.loc	medium	stem lotr_; Tarn Razorlor family
-loc	20637	lotr_trap_button_pressed_lvl2	areas/area_tarn_razorlor	configs/tarn_razorlor.loc	medium	stem lotr_; Tarn Razorlor family
-loc	20639	lotr_trap_button_pressed_lvl3	areas/area_tarn_razorlor	configs/tarn_razorlor.loc	medium	stem lotr_; Tarn Razorlor family
-loc	20583	lotr_trap_floor_spike	areas/area_tarn_razorlor	configs/tarn_razorlor.loc	high	stem lotr_; Tarn Razorlor family
-loc	20587	lotr_trap_floor_spike_activated	areas/area_tarn_razorlor	configs/tarn_razorlor.loc	medium	stem lotr_; Tarn Razorlor family
-loc	20584	lotr_trap_floor_spike_lvl1	areas/area_tarn_razorlor	configs/tarn_razorlor.loc	high	stem lotr_; Tarn Razorlor family
-loc	20585	lotr_trap_floor_spike_lvl2	areas/area_tarn_razorlor	configs/tarn_razorlor.loc	medium	stem lotr_; Tarn Razorlor family
-loc	20586	lotr_trap_floor_spike_lvl3	areas/area_tarn_razorlor	configs/tarn_razorlor.loc	medium	stem lotr_; Tarn Razorlor family
-loc	20588	lotr_trap_spear_wall	areas/area_tarn_razorlor	configs/tarn_razorlor.loc	high	stem lotr_; Tarn Razorlor family
-loc	20589	lotr_trap_spear_wall_dummy	areas/area_tarn_razorlor	configs/tarn_razorlor.loc	medium	stem lotr_; Tarn Razorlor family
-loc	20590	lotr_trap_spear_wall_lvl1	areas/area_tarn_razorlor	configs/tarn_razorlor.loc	high	stem lotr_; Tarn Razorlor family
-loc	20592	lotr_trap_spear_wall_lvl2	areas/area_tarn_razorlor	configs/tarn_razorlor.loc	medium	stem lotr_; Tarn Razorlor family
-loc	20593	lotr_trap_spear_wall_lvl3	areas/area_tarn_razorlor	configs/tarn_razorlor.loc	medium	stem lotr_; Tarn Razorlor family
-loc	20591	lotr_trap_spear_wall_lvl1_dummy	areas/area_tarn_razorlor	configs/tarn_razorlor.loc	medium	stem lotr_; Tarn Razorlor family
-loc	20596	lotr_trap_spear_wall_lvl1_no_water	areas/area_tarn_razorlor	configs/tarn_razorlor.loc	high	stem lotr_; Tarn Razorlor family
-loc	20597	lotr_trap_spear_wall_lvl1_no_water_dummy	areas/area_tarn_razorlor	configs/tarn_razorlor.loc	medium	stem lotr_; Tarn Razorlor family
-loc	20598	lotr_trap_spear_wall_lvl2_no_water	areas/area_tarn_razorlor	configs/tarn_razorlor.loc	medium	stem lotr_; Tarn Razorlor family
-loc	20599	lotr_trap_spear_wall_lvl3_no_water	areas/area_tarn_razorlor	configs/tarn_razorlor.loc	medium	stem lotr_; Tarn Razorlor family
-loc	20594	lotr_trap_spear_wall_no_water	areas/area_tarn_razorlor	configs/tarn_razorlor.loc	high	stem lotr_; Tarn Razorlor family
-loc	20595	lotr_trap_spear_wall_no_water_dummy	areas/area_tarn_razorlor	configs/tarn_razorlor.loc	medium	stem lotr_; Tarn Razorlor family
-loc	20575	lotr_trap_spike_pit_01	areas/area_tarn_razorlor	configs/tarn_razorlor.loc	high	stem lotr_; Tarn Razorlor family
-loc	20576	lotr_trap_spike_pit_02	areas/area_tarn_razorlor	configs/tarn_razorlor.loc	medium	stem lotr_; Tarn Razorlor family
-loc	20577	lotr_trap_spike_pit_01_lvl1	areas/area_tarn_razorlor	configs/tarn_razorlor.loc	medium	stem lotr_; Tarn Razorlor family
-loc	20579	lotr_trap_spike_pit_01_lvl2	areas/area_tarn_razorlor	configs/tarn_razorlor.loc	medium	stem lotr_; Tarn Razorlor family
-loc	20581	lotr_trap_spike_pit_01_lvl3	areas/area_tarn_razorlor	configs/tarn_razorlor.loc	medium	stem lotr_; Tarn Razorlor family
-loc	20578	lotr_trap_spike_pit_02_lvl1	areas/area_tarn_razorlor	configs/tarn_razorlor.loc	medium	stem lotr_; Tarn Razorlor family
-loc	20580	lotr_trap_spike_pit_02_lvl2	areas/area_tarn_razorlor	configs/tarn_razorlor.loc	medium	stem lotr_; Tarn Razorlor family
-loc	20582	lotr_trap_spike_pit_02_lvl3	areas/area_tarn_razorlor	configs/tarn_razorlor.loc	medium	stem lotr_; Tarn Razorlor family
-loc	20624	lotr_trap_trap_door_closed	areas/area_tarn_razorlor	configs/tarn_razorlor.loc	medium	stem lotr_; Tarn Razorlor family
-loc	20625	lotr_trap_trap_door_open	areas/area_tarn_razorlor	configs/tarn_razorlor.loc	medium	stem lotr_; Tarn Razorlor family
-loc	20626	lotr_trap_trap_door_closed_lvl1	areas/area_tarn_razorlor	configs/tarn_razorlor.loc	medium	stem lotr_; Tarn Razorlor family
-loc	20628	lotr_trap_trap_door_closed_lvl2	areas/area_tarn_razorlor	configs/tarn_razorlor.loc	high	stem lotr_; Tarn Razorlor family
-loc	20630	lotr_trap_trap_door_closed_lvl3	areas/area_tarn_razorlor	configs/tarn_razorlor.loc	medium	stem lotr_; Tarn Razorlor family
-loc	20627	lotr_trap_trap_door_open_lvl1	areas/area_tarn_razorlor	configs/tarn_razorlor.loc	medium	stem lotr_; Tarn Razorlor family
-loc	20629	lotr_trap_trap_door_open_lvl2	areas/area_tarn_razorlor	configs/tarn_razorlor.loc	medium	stem lotr_; Tarn Razorlor family
-loc	20631	lotr_trap_trap_door_open_lvl3	areas/area_tarn_razorlor	configs/tarn_razorlor.loc	medium	stem lotr_; Tarn Razorlor family
-loc	28550	lova_bank_booth_closed	areas/area_lovakengj	configs/lovakengj.loc	high	stem lovakengj; placed Lovakengj
-loc	28551	lova_bank_light_off_01	areas/area_lovakengj	configs/lovakengj.loc	high	stem lovakengj; placed Lovakengj
-loc	28552	lova_bank_light_on_01	areas/area_lovakengj	configs/lovakengj.loc	high	stem lovakengj; placed Lovakengj
-loc	28553	lova_bank_papers_01	areas/area_lovakengj	configs/lovakengj.loc	high	stem lovakengj; placed Lovakengj
-loc	31717	lova_broken_marketstall	areas/area_lovakengj	configs/lovakengj.loc	high	stem lovakengj; placed Lovakengj
-loc	28487	lova_roof	areas/area_lovakengj	configs/lovakengj.loc	high	stem lovakengj; placed Lovakengj
-loc	28488	lova_roof_02	areas/area_lovakengj	configs/lovakengj.loc	high	stem lovakengj; placed Lovakengj
-loc	28490	lova_roof_cross_pipe	areas/area_lovakengj	configs/lovakengj.loc	high	stem lovakengj; placed Lovakengj
-loc	28494	lova_roof_end_pipe	areas/area_lovakengj	configs/lovakengj.loc	high	stem lovakengj; placed Lovakengj
-loc	28489	lova_roof_plain	areas/area_lovakengj	configs/lovakengj.loc	high	stem lovakengj; placed Lovakengj
-loc	28491	lova_roof_start_pipe	areas/area_lovakengj	configs/lovakengj.loc	high	stem lovakengj; placed Lovakengj
-loc	28492	lova_roof_straight_pipe	areas/area_lovakengj	configs/lovakengj.loc	high	stem lovakengj; placed Lovakengj
-loc	28493	lova_roof_turn_pipe	areas/area_lovakengj	configs/lovakengj.loc	high	stem lovakengj; placed Lovakengj
-obj	32561	cargo_crate_lead_ore_hosidius	sailing	configs/cargo_crates_bas.obj	medium	cargo crate family; port task dbrow
-loc	28486	lova_wall_corner_higher	areas/area_lovakengj	configs/lovakengj.loc	high	stem lovakengj; placed Lovakengj
-loc	28476	lova_wall_corner_lower	areas/area_lovakengj	configs/lovakengj.loc	high	stem lovakengj; placed Lovakengj
-loc	28477	lova_wall_for_door_lower	areas/area_lovakengj	configs/lovakengj.loc	high	stem lovakengj; placed Lovakengj
-loc	28478	lova_wall_for_door_lower_m	areas/area_lovakengj	configs/lovakengj.loc	high	stem lovakengj; placed Lovakengj
-loc	28484	lova_wall_higher	areas/area_lovakengj	configs/lovakengj.loc	high	stem lovakengj; placed Lovakengj
-loc	28485	lova_wall_higher_02	areas/area_lovakengj	configs/lovakengj.loc	high	stem lovakengj; placed Lovakengj
-loc	28474	lova_wall_lower	areas/area_lovakengj	configs/lovakengj.loc	high	stem lovakengj; placed Lovakengj
-loc	28475	lova_wall_lower_02	areas/area_lovakengj	configs/lovakengj.loc	high	stem lovakengj; placed Lovakengj
-loc	28542	lova_wall_lower_01_outside	areas/area_lovakengj	configs/lovakengj.loc	high	stem lovakengj; placed Lovakengj
-loc	28544	lova_wall_lower_01_outside_for_door	areas/area_lovakengj	configs/lovakengj.loc	high	stem lovakengj; placed Lovakengj
-loc	28545	lova_wall_lower_01_outside_for_door_m	areas/area_lovakengj	configs/lovakengj.loc	high	stem lovakengj; placed Lovakengj
-loc	28543	lova_wall_lower_02_outside	areas/area_lovakengj	configs/lovakengj.loc	high	stem lovakengj; placed Lovakengj
-loc	28483	lova_wall_window_lower	areas/area_lovakengj	configs/lovakengj.loc	high	stem lovakengj; placed Lovakengj
-loc	28527	lovakeng_large_stool	areas/area_lovakengj	configs/lovakengj.loc	high	stem lovakengj; placed Lovakengj
-loc	28528	lovakeng_small_stool	areas/area_lovakengj	configs/lovakengj.loc	high	stem lovakengj; placed Lovakengj
-loc	28532	lovakeng_small_wardrobe	areas/area_lovakengj	configs/lovakengj.loc	high	stem lovakengj; placed Lovakengj
-loc	28529	lovakeng_velvet_chair	areas/area_lovakengj	configs/lovakengj.loc	high	stem lovakengj; placed Lovakengj
-loc	28531	lovakeng_velvet_round_chair	areas/area_lovakengj	configs/lovakengj.loc	high	stem lovakengj; placed Lovakengj
-loc	28530	lovakeng_wooden_chair	areas/area_lovakengj	configs/lovakengj.loc	high	stem lovakengj; placed Lovakengj
-loc	28566	lovakengj_altar	skill_prayer	configs/prayer.loc	medium	altar Pray; skill thing
-loc	28563	lovakengj_anvil	skill_smithing	configs/smithing.loc	medium	anvil; skill thing
-loc	42860	lovakengj_anvil_noop	skill_smithing	configs/smithing.loc	high	lostcity skill_smithing; anvil
-loc	28564	lovakengj_anvil_onlog	skill_smithing	configs/smithing.loc	medium	anvil; skill thing
-loc	28559	lovakengj_armour_stand_01	areas/area_lovakengj	configs/lovakengj.loc	high	stem lovakengj; placed Lovakengj
-loc	28560	lovakengj_armour_stand_02	areas/area_lovakengj	configs/lovakengj.loc	high	stem lovakengj; placed Lovakengj
-loc	28518	lovakengj_double_bed_frame	areas/area_lovakengj	configs/lovakengj.loc	high	stem lovakengj; placed Lovakengj
-loc	28519	lovakengj_double_bed_frame_w_folded_blanket	areas/area_lovakengj	configs/lovakengj.loc	high	stem lovakengj; placed Lovakengj
-loc	28520	lovakengj_double_bed_frame_with_sheets	areas/area_lovakengj	configs/lovakengj.loc	high	stem lovakengj; placed Lovakengj
-loc	28561	lovakengj_drawers_supply_crates	areas/area_lovakengj	configs/lovakengj.loc	high	stem lovakengj; placed Lovakengj
-loc	2614	lovakengj_dynamite_poison	areas/area_lovakengj	configs/lovakengj.loc	high	stem lovakengj; placed Lovakengj
-loc	28565	lovakengj_furnace_01	skill_smithing	configs/smithing.loc	medium	furnace Smelt; skill thing
-loc	28522	lovakengj_glass_cog_table	areas/area_lovakengj	configs/lovakengj.loc	high	stem lovakengj; placed Lovakengj
+loc	17471	lotr_ruins_wall_corner_no_water_lvl1	areas/area_tarn_razorlor	tarn_razorlor.loc	high	stem lotr_; Tarn Razorlor family
+loc	19011	lotr_ruins_wall_corner_no_water_lvl2	areas/area_tarn_razorlor	tarn_razorlor.loc	medium	stem lotr_; Tarn Razorlor family
+loc	19666	lotr_ruins_wall_corner_no_water_lvl3	areas/area_tarn_razorlor	tarn_razorlor.loc	medium	stem lotr_; Tarn Razorlor family
+loc	16035	lotr_ruins_wall_end_l	areas/area_tarn_razorlor	tarn_razorlor.loc	medium	stem lotr_; Tarn Razorlor family
+loc	16037	lotr_ruins_wall_end_l_lvl1	areas/area_tarn_razorlor	tarn_razorlor.loc	high	stem lotr_; Tarn Razorlor family
+loc	16036	lotr_ruins_wall_end_r	areas/area_tarn_razorlor	tarn_razorlor.loc	medium	stem lotr_; Tarn Razorlor family
+loc	16038	lotr_ruins_wall_end_r_lvl1	areas/area_tarn_razorlor	tarn_razorlor.loc	high	stem lotr_; Tarn Razorlor family
+loc	16052	lotr_ruins_wall_inside_corner	areas/area_tarn_razorlor	tarn_razorlor.loc	high	stem lotr_; Tarn Razorlor family
+obj	33021	bow_of_faerdhinen_infinite_deadman	minigames/minigame_deadman	deadman.obj	medium	deadman variant; used by deadman dbrow
+loc	17469	lotr_ruins_wall_inside_corner_lvl1	areas/area_tarn_razorlor	tarn_razorlor.loc	high	stem lotr_; Tarn Razorlor family
+loc	19009	lotr_ruins_wall_inside_corner_lvl2	areas/area_tarn_razorlor	tarn_razorlor.loc	high	stem lotr_; Tarn Razorlor family
+loc	19664	lotr_ruins_wall_inside_corner_lvl3	areas/area_tarn_razorlor	tarn_razorlor.loc	medium	stem lotr_; Tarn Razorlor family
+loc	16053	lotr_ruins_wall_inside_corner_no_water	areas/area_tarn_razorlor	tarn_razorlor.loc	high	stem lotr_; Tarn Razorlor family
+loc	17470	lotr_ruins_wall_inside_corner_no_water_lvl1	areas/area_tarn_razorlor	tarn_razorlor.loc	high	stem lotr_; Tarn Razorlor family
+loc	19010	lotr_ruins_wall_inside_corner_no_water_lvl2	areas/area_tarn_razorlor	tarn_razorlor.loc	medium	stem lotr_; Tarn Razorlor family
+loc	19665	lotr_ruins_wall_inside_corner_no_water_lvl3	areas/area_tarn_razorlor	tarn_razorlor.loc	medium	stem lotr_; Tarn Razorlor family
+loc	17459	lotr_ruins_wall_lvl1	areas/area_tarn_razorlor	tarn_razorlor.loc	high	stem lotr_; Tarn Razorlor family
+loc	18980	lotr_ruins_wall_lvl2	areas/area_tarn_razorlor	tarn_razorlor.loc	high	stem lotr_; Tarn Razorlor family
+loc	19654	lotr_ruins_wall_lvl3	areas/area_tarn_razorlor	tarn_razorlor.loc	medium	stem lotr_; Tarn Razorlor family
+loc	16050	lotr_ruins_wall_no_water	areas/area_tarn_razorlor	tarn_razorlor.loc	high	stem lotr_; Tarn Razorlor family
+loc	17467	lotr_ruins_wall_no_water_lvl1	areas/area_tarn_razorlor	tarn_razorlor.loc	high	stem lotr_; Tarn Razorlor family
+loc	19007	lotr_ruins_wall_no_water_lvl2	areas/area_tarn_razorlor	tarn_razorlor.loc	medium	stem lotr_; Tarn Razorlor family
+loc	19662	lotr_ruins_wall_no_water_lvl3	areas/area_tarn_razorlor	tarn_razorlor.loc	medium	stem lotr_; Tarn Razorlor family
+loc	16120	lotr_ruins_wall_plant_01	areas/area_tarn_razorlor	tarn_razorlor.loc	high	stem lotr_; Tarn Razorlor family
+loc	16122	lotr_ruins_wall_plant_02	areas/area_tarn_razorlor	tarn_razorlor.loc	high	stem lotr_; Tarn Razorlor family
+loc	16124	lotr_ruins_wall_plant_03	areas/area_tarn_razorlor	tarn_razorlor.loc	high	stem lotr_; Tarn Razorlor family
+loc	17476	lotr_ruins_wall_plant_01_lvl1	areas/area_tarn_razorlor	tarn_razorlor.loc	high	stem lotr_; Tarn Razorlor family
+loc	19016	lotr_ruins_wall_plant_01_lvl2	areas/area_tarn_razorlor	tarn_razorlor.loc	high	stem lotr_; Tarn Razorlor family
+loc	19671	lotr_ruins_wall_plant_01_lvl3	areas/area_tarn_razorlor	tarn_razorlor.loc	medium	stem lotr_; Tarn Razorlor family
+loc	16121	lotr_ruins_wall_plant_01_no_water	areas/area_tarn_razorlor	tarn_razorlor.loc	high	stem lotr_; Tarn Razorlor family
+loc	18151	lotr_ruins_wall_plant_01_no_water_lvl1	areas/area_tarn_razorlor	tarn_razorlor.loc	high	stem lotr_; Tarn Razorlor family
+loc	25813	kr_churchdoor_r	areas/area_seers	seers.loc	medium	placed seers high; door of area
+loc	19017	lotr_ruins_wall_plant_01_no_water_lvl2	areas/area_tarn_razorlor	tarn_razorlor.loc	medium	stem lotr_; Tarn Razorlor family
+loc	19672	lotr_ruins_wall_plant_01_no_water_lvl3	areas/area_tarn_razorlor	tarn_razorlor.loc	medium	stem lotr_; Tarn Razorlor family
+loc	18152	lotr_ruins_wall_plant_02_lvl1	areas/area_tarn_razorlor	tarn_razorlor.loc	high	stem lotr_; Tarn Razorlor family
+loc	19018	lotr_ruins_wall_plant_02_lvl2	areas/area_tarn_razorlor	tarn_razorlor.loc	high	stem lotr_; Tarn Razorlor family
+loc	19673	lotr_ruins_wall_plant_02_lvl3	areas/area_tarn_razorlor	tarn_razorlor.loc	medium	stem lotr_; Tarn Razorlor family
+loc	16123	lotr_ruins_wall_plant_02_no_water	areas/area_tarn_razorlor	tarn_razorlor.loc	high	stem lotr_; Tarn Razorlor family
+loc	18153	lotr_ruins_wall_plant_02_no_water_lvl1	areas/area_tarn_razorlor	tarn_razorlor.loc	high	stem lotr_; Tarn Razorlor family
+loc	19019	lotr_ruins_wall_plant_02_no_water_lvl2	areas/area_tarn_razorlor	tarn_razorlor.loc	medium	stem lotr_; Tarn Razorlor family
+loc	19674	lotr_ruins_wall_plant_02_no_water_lvl3	areas/area_tarn_razorlor	tarn_razorlor.loc	medium	stem lotr_; Tarn Razorlor family
+loc	18154	lotr_ruins_wall_plant_03_lvl1	areas/area_tarn_razorlor	tarn_razorlor.loc	high	stem lotr_; Tarn Razorlor family
+loc	19020	lotr_ruins_wall_plant_03_lvl2	areas/area_tarn_razorlor	tarn_razorlor.loc	high	stem lotr_; Tarn Razorlor family
+loc	19675	lotr_ruins_wall_plant_03_lvl3	areas/area_tarn_razorlor	tarn_razorlor.loc	medium	stem lotr_; Tarn Razorlor family
+loc	16125	lotr_ruins_wall_plant_03_no_water	areas/area_tarn_razorlor	tarn_razorlor.loc	high	stem lotr_; Tarn Razorlor family
+loc	18155	lotr_ruins_wall_plant_03_no_water_lvl1	areas/area_tarn_razorlor	tarn_razorlor.loc	high	stem lotr_; Tarn Razorlor family
+loc	19021	lotr_ruins_wall_plant_03_no_water_lvl2	areas/area_tarn_razorlor	tarn_razorlor.loc	medium	stem lotr_; Tarn Razorlor family
+loc	19676	lotr_ruins_wall_plant_03_no_water_lvl3	areas/area_tarn_razorlor	tarn_razorlor.loc	medium	stem lotr_; Tarn Razorlor family
+loc	16046	lotr_ruins_wall_pots	areas/area_tarn_razorlor	tarn_razorlor.loc	high	stem lotr_; Tarn Razorlor family
+loc	17463	lotr_ruins_wall_pots_lvl1	areas/area_tarn_razorlor	tarn_razorlor.loc	high	stem lotr_; Tarn Razorlor family
+loc	18984	lotr_ruins_wall_pots_lvl2	areas/area_tarn_razorlor	tarn_razorlor.loc	medium	stem lotr_; Tarn Razorlor family
+loc	19658	lotr_ruins_wall_pots_lvl3	areas/area_tarn_razorlor	tarn_razorlor.loc	medium	stem lotr_; Tarn Razorlor family
+loc	16047	lotr_ruins_wall_pots_no_water	areas/area_tarn_razorlor	tarn_razorlor.loc	high	stem lotr_; Tarn Razorlor family
+loc	17464	lotr_ruins_wall_pots_no_water_lvl1	areas/area_tarn_razorlor	tarn_razorlor.loc	medium	stem lotr_; Tarn Razorlor family
+loc	18985	lotr_ruins_wall_pots_no_water_lvl2	areas/area_tarn_razorlor	tarn_razorlor.loc	medium	stem lotr_; Tarn Razorlor family
+loc	19659	lotr_ruins_wall_pots_no_water_lvl3	areas/area_tarn_razorlor	tarn_razorlor.loc	medium	stem lotr_; Tarn Razorlor family
+loc	16048	lotr_ruins_wall_skulls	areas/area_tarn_razorlor	tarn_razorlor.loc	high	stem lotr_; Tarn Razorlor family
+loc	17465	lotr_ruins_wall_skulls_lvl1	areas/area_tarn_razorlor	tarn_razorlor.loc	high	stem lotr_; Tarn Razorlor family
+loc	18986	lotr_ruins_wall_skulls_lvl2	areas/area_tarn_razorlor	tarn_razorlor.loc	medium	stem lotr_; Tarn Razorlor family
+loc	19660	lotr_ruins_wall_skulls_lvl3	areas/area_tarn_razorlor	tarn_razorlor.loc	medium	stem lotr_; Tarn Razorlor family
+loc	16049	lotr_ruins_wall_skulls_no_water	areas/area_tarn_razorlor	tarn_razorlor.loc	high	stem lotr_; Tarn Razorlor family
+loc	17466	lotr_ruins_wall_skulls_no_water_lvl1	areas/area_tarn_razorlor	tarn_razorlor.loc	high	stem lotr_; Tarn Razorlor family
+loc	19006	lotr_ruins_wall_skulls_no_water_lvl2	areas/area_tarn_razorlor	tarn_razorlor.loc	medium	stem lotr_; Tarn Razorlor family
+loc	19661	lotr_ruins_wall_skulls_no_water_lvl3	areas/area_tarn_razorlor	tarn_razorlor.loc	medium	stem lotr_; Tarn Razorlor family
+loc	20600	lotr_ruins_wall_sprung_spear_trap	areas/area_tarn_razorlor	tarn_razorlor.loc	high	stem lotr_; Tarn Razorlor family
+obj	2665	rune_full_helm_saradomin	skill_combat	melee/trails.obj	high	lostcity skill_combat melee trails.obj
+loc	20602	lotr_ruins_wall_sprung_spear_trap_lvl1	areas/area_tarn_razorlor	tarn_razorlor.loc	medium	stem lotr_; Tarn Razorlor family
+loc	20604	lotr_ruins_wall_sprung_spear_trap_lvl2	areas/area_tarn_razorlor	tarn_razorlor.loc	medium	stem lotr_; Tarn Razorlor family
+loc	20606	lotr_ruins_wall_sprung_spear_trap_lvl3	areas/area_tarn_razorlor	tarn_razorlor.loc	medium	stem lotr_; Tarn Razorlor family
+loc	20601	lotr_ruins_wall_sprung_spear_trap_no_water	areas/area_tarn_razorlor	tarn_razorlor.loc	high	stem lotr_; Tarn Razorlor family
+loc	20603	lotr_ruins_wall_sprung_spear_trap_no_water_lvl1	areas/area_tarn_razorlor	tarn_razorlor.loc	medium	stem lotr_; Tarn Razorlor family
+loc	20605	lotr_ruins_wall_sprung_spear_trap_no_water_lvl2	areas/area_tarn_razorlor	tarn_razorlor.loc	medium	stem lotr_; Tarn Razorlor family
+loc	20607	lotr_ruins_wall_sprung_spear_trap_no_water_lvl3	areas/area_tarn_razorlor	tarn_razorlor.loc	medium	stem lotr_; Tarn Razorlor family
+loc	16135	lotr_ruins_wall_top	areas/area_tarn_razorlor	tarn_razorlor.loc	medium	stem lotr_; Tarn Razorlor family
+loc	16137	lotr_ruins_wall_top5	areas/area_tarn_razorlor	tarn_razorlor.loc	medium	stem lotr_; Tarn Razorlor family
+loc	18313	lotr_ruins_wall_top5_lvl1	areas/area_tarn_razorlor	tarn_razorlor.loc	medium	stem lotr_; Tarn Razorlor family
+loc	19176	lotr_ruins_wall_top5_lvl2	areas/area_tarn_razorlor	tarn_razorlor.loc	medium	stem lotr_; Tarn Razorlor family
+loc	20457	lotr_ruins_wall_top5_lvl3	areas/area_tarn_razorlor	tarn_razorlor.loc	medium	stem lotr_; Tarn Razorlor family
+loc	18312	lotr_ruins_wall_top_lvl1	areas/area_tarn_razorlor	tarn_razorlor.loc	medium	stem lotr_; Tarn Razorlor family
+loc	19175	lotr_ruins_wall_top_lvl2	areas/area_tarn_razorlor	tarn_razorlor.loc	high	stem lotr_; Tarn Razorlor family
+loc	20456	lotr_ruins_wall_top_lvl3	areas/area_tarn_razorlor	tarn_razorlor.loc	medium	stem lotr_; Tarn Razorlor family
+loc	16033	lotr_ruins_wall_torch	areas/area_tarn_razorlor	tarn_razorlor.loc	high	stem lotr_; Tarn Razorlor family
+loc	17101	lotr_ruins_wall_torch_lvl1	areas/area_tarn_razorlor	tarn_razorlor.loc	high	stem lotr_; Tarn Razorlor family
+loc	18975	lotr_ruins_wall_torch_lvl2	areas/area_tarn_razorlor	tarn_razorlor.loc	medium	stem lotr_; Tarn Razorlor family
+loc	19203	lotr_ruins_wall_torch_lvl3	areas/area_tarn_razorlor	tarn_razorlor.loc	medium	stem lotr_; Tarn Razorlor family
+loc	16034	lotr_ruins_wall_torch_no_water	areas/area_tarn_razorlor	tarn_razorlor.loc	high	stem lotr_; Tarn Razorlor family
+loc	17455	lotr_ruins_wall_torch_no_water_lvl1	areas/area_tarn_razorlor	tarn_razorlor.loc	high	stem lotr_; Tarn Razorlor family
+loc	18976	lotr_ruins_wall_torch_no_water_lvl2	areas/area_tarn_razorlor	tarn_razorlor.loc	medium	stem lotr_; Tarn Razorlor family
+loc	19650	lotr_ruins_wall_torch_no_water_lvl3	areas/area_tarn_razorlor	tarn_razorlor.loc	medium	stem lotr_; Tarn Razorlor family
+loc	16055	lotr_ruins_wall_variation	areas/area_tarn_razorlor	tarn_razorlor.loc	high	stem lotr_; Tarn Razorlor family
+loc	16057	lotr_ruins_wall_variation_corner	areas/area_tarn_razorlor	tarn_razorlor.loc	high	stem lotr_; Tarn Razorlor family
+loc	17474	lotr_ruins_wall_variation_corner_lvl1	areas/area_tarn_razorlor	tarn_razorlor.loc	high	stem lotr_; Tarn Razorlor family
+loc	19014	lotr_ruins_wall_variation_corner_lvl2	areas/area_tarn_razorlor	tarn_razorlor.loc	medium	stem lotr_; Tarn Razorlor family
+loc	19669	lotr_ruins_wall_variation_corner_lvl3	areas/area_tarn_razorlor	tarn_razorlor.loc	medium	stem lotr_; Tarn Razorlor family
+loc	16058	lotr_ruins_wall_variation_corner_no_water	areas/area_tarn_razorlor	tarn_razorlor.loc	high	stem lotr_; Tarn Razorlor family
+loc	17475	lotr_ruins_wall_variation_corner_no_water_lvl1	areas/area_tarn_razorlor	tarn_razorlor.loc	high	stem lotr_; Tarn Razorlor family
+loc	19015	lotr_ruins_wall_variation_corner_no_water_lvl2	areas/area_tarn_razorlor	tarn_razorlor.loc	medium	stem lotr_; Tarn Razorlor family
+loc	19670	lotr_ruins_wall_variation_corner_no_water_lvl3	areas/area_tarn_razorlor	tarn_razorlor.loc	medium	stem lotr_; Tarn Razorlor family
+loc	17472	lotr_ruins_wall_variation_lvl1	areas/area_tarn_razorlor	tarn_razorlor.loc	high	stem lotr_; Tarn Razorlor family
+loc	19012	lotr_ruins_wall_variation_lvl2	areas/area_tarn_razorlor	tarn_razorlor.loc	high	stem lotr_; Tarn Razorlor family
+loc	19667	lotr_ruins_wall_variation_lvl3	areas/area_tarn_razorlor	tarn_razorlor.loc	medium	stem lotr_; Tarn Razorlor family
+loc	16056	lotr_ruins_wall_variation_no_water	areas/area_tarn_razorlor	tarn_razorlor.loc	high	stem lotr_; Tarn Razorlor family
+loc	17473	lotr_ruins_wall_variation_no_water_lvl1	areas/area_tarn_razorlor	tarn_razorlor.loc	high	stem lotr_; Tarn Razorlor family
+loc	19013	lotr_ruins_wall_variation_no_water_lvl2	areas/area_tarn_razorlor	tarn_razorlor.loc	medium	stem lotr_; Tarn Razorlor family
+loc	19668	lotr_ruins_wall_variation_no_water_lvl3	areas/area_tarn_razorlor	tarn_razorlor.loc	medium	stem lotr_; Tarn Razorlor family
+loc	16126	lotr_ruins_wall_water_end_l	areas/area_tarn_razorlor	tarn_razorlor.loc	high	stem lotr_; Tarn Razorlor family
+loc	18156	lotr_ruins_wall_water_end_l_lvl1	areas/area_tarn_razorlor	tarn_razorlor.loc	high	stem lotr_; Tarn Razorlor family
+loc	19022	lotr_ruins_wall_water_end_l_lvl2	areas/area_tarn_razorlor	tarn_razorlor.loc	medium	stem lotr_; Tarn Razorlor family
+loc	19677	lotr_ruins_wall_water_end_l_lvl3	areas/area_tarn_razorlor	tarn_razorlor.loc	medium	stem lotr_; Tarn Razorlor family
+loc	16127	lotr_ruins_wall_water_end_r	areas/area_tarn_razorlor	tarn_razorlor.loc	high	stem lotr_; Tarn Razorlor family
+loc	18157	lotr_ruins_wall_water_end_r_lvl1	areas/area_tarn_razorlor	tarn_razorlor.loc	high	stem lotr_; Tarn Razorlor family
+loc	19023	lotr_ruins_wall_water_end_r_lvl2	areas/area_tarn_razorlor	tarn_razorlor.loc	medium	stem lotr_; Tarn Razorlor family
+loc	19678	lotr_ruins_wall_water_end_r_lvl3	areas/area_tarn_razorlor	tarn_razorlor.loc	medium	stem lotr_; Tarn Razorlor family
+loc	16128	lotr_ruins_wall_waterfall	areas/area_tarn_razorlor	tarn_razorlor.loc	high	stem lotr_; Tarn Razorlor family
+loc	18158	lotr_ruins_wall_waterfall_lvl1	areas/area_tarn_razorlor	tarn_razorlor.loc	high	stem lotr_; Tarn Razorlor family
+loc	19024	lotr_ruins_wall_waterfall_lvl2	areas/area_tarn_razorlor	tarn_razorlor.loc	medium	stem lotr_; Tarn Razorlor family
+loc	19679	lotr_ruins_wall_waterfall_lvl3	areas/area_tarn_razorlor	tarn_razorlor.loc	medium	stem lotr_; Tarn Razorlor family
+loc	16138	lotr_ruins_waterfall	areas/area_tarn_razorlor	tarn_razorlor.loc	high	stem lotr_; Tarn Razorlor family
+loc	18314	lotr_ruins_waterfall_lvl1	areas/area_tarn_razorlor	tarn_razorlor.loc	high	stem lotr_; Tarn Razorlor family
+loc	19177	lotr_ruins_waterfall_lvl2	areas/area_tarn_razorlor	tarn_razorlor.loc	medium	stem lotr_; Tarn Razorlor family
+loc	20458	lotr_ruins_waterfall_lvl3	areas/area_tarn_razorlor	tarn_razorlor.loc	medium	stem lotr_; Tarn Razorlor family
+loc	15831	lotr_secondary_entrance_inside	areas/area_tarn_razorlor	tarn_razorlor.loc	medium	stem lotr_; Tarn Razorlor family
+loc	15549	lotr_skeleton_01_ground	areas/area_tarn_razorlor	tarn_razorlor.loc	high	stem lotr_; Tarn Razorlor family
+loc	15550	lotr_skeleton_01_ground_reform	areas/area_tarn_razorlor	tarn_razorlor.loc	medium	stem lotr_; Tarn Razorlor family
+loc	15551	lotr_skeleton_02_ground	areas/area_tarn_razorlor	tarn_razorlor.loc	high	stem lotr_; Tarn Razorlor family
+loc	15559	lotr_skeleton_02_ground_reform	areas/area_tarn_razorlor	tarn_razorlor.loc	medium	stem lotr_; Tarn Razorlor family
+loc	43724	gotr_agility_shortcut_top	minigames/minigame_gotr	gotr.loc	medium	stem gotr_ rubble shortcut
+loc	20646	lotr_skeleton_gnome	areas/area_tarn_razorlor	tarn_razorlor.loc	high	stem lotr_; Tarn Razorlor family
+loc	20436	lotr_skewsteps1_upass	areas/area_tarn_razorlor	tarn_razorlor.loc	medium	stem lotr_; Tarn Razorlor family
+loc	20645	lotr_terror_dog_small_loc	areas/area_tarn_razorlor	tarn_razorlor.loc	high	stem lotr_; Tarn Razorlor family
+loc	20437	lotr_track_flooded	areas/area_tarn_razorlor	tarn_razorlor.loc	medium	stem lotr_; Tarn Razorlor family
+loc	15826	lotr_track_points_a	areas/area_tarn_razorlor	tarn_razorlor.loc	medium	stem lotr_; Tarn Razorlor family
+loc	20403	lotr_track_points_a_mirrored	areas/area_tarn_razorlor	tarn_razorlor.loc	medium	stem lotr_; Tarn Razorlor family
+loc	15827	lotr_track_points_b	areas/area_tarn_razorlor	tarn_razorlor.loc	medium	stem lotr_; Tarn Razorlor family
+loc	20404	lotr_track_points_b_mirrored	areas/area_tarn_razorlor	tarn_razorlor.loc	medium	stem lotr_; Tarn Razorlor family
+loc	15828	lotr_track_points_c	areas/area_tarn_razorlor	tarn_razorlor.loc	medium	stem lotr_; Tarn Razorlor family
+loc	20405	lotr_track_points_c_mirrored	areas/area_tarn_razorlor	tarn_razorlor.loc	medium	stem lotr_; Tarn Razorlor family
+loc	15829	lotr_track_points_d	areas/area_tarn_razorlor	tarn_razorlor.loc	medium	stem lotr_; Tarn Razorlor family
+loc	20406	lotr_track_points_d_mirrored	areas/area_tarn_razorlor	tarn_razorlor.loc	medium	stem lotr_; Tarn Razorlor family
+loc	20434	lotr_track_up	areas/area_tarn_razorlor	tarn_razorlor.loc	medium	stem lotr_; Tarn Razorlor family
+loc	20438	lotr_trackcross	areas/area_tarn_razorlor	tarn_razorlor.loc	medium	stem lotr_; Tarn Razorlor family
+loc	15821	lotr_trackcurve_a	areas/area_tarn_razorlor	tarn_razorlor.loc	medium	stem lotr_; Tarn Razorlor family
+loc	20398	lotr_trackcurve_a_mirrored	areas/area_tarn_razorlor	tarn_razorlor.loc	medium	stem lotr_; Tarn Razorlor family
+loc	15822	lotr_trackcurve_b	areas/area_tarn_razorlor	tarn_razorlor.loc	medium	stem lotr_; Tarn Razorlor family
+loc	20399	lotr_trackcurve_b_mirrored	areas/area_tarn_razorlor	tarn_razorlor.loc	medium	stem lotr_; Tarn Razorlor family
+loc	15823	lotr_trackcurve_c	areas/area_tarn_razorlor	tarn_razorlor.loc	medium	stem lotr_; Tarn Razorlor family
+loc	20400	lotr_trackcurve_c_mirrored	areas/area_tarn_razorlor	tarn_razorlor.loc	medium	stem lotr_; Tarn Razorlor family
+loc	15824	lotr_trackcurve_d	areas/area_tarn_razorlor	tarn_razorlor.loc	medium	stem lotr_; Tarn Razorlor family
+loc	20401	lotr_trackcurve_d_mirrored	areas/area_tarn_razorlor	tarn_razorlor.loc	medium	stem lotr_; Tarn Razorlor family
+loc	15818	lotr_trackstraight	areas/area_tarn_razorlor	tarn_razorlor.loc	medium	stem lotr_; Tarn Razorlor family
+loc	15819	lotr_trackstraight_broken	areas/area_tarn_razorlor	tarn_razorlor.loc	medium	stem lotr_; Tarn Razorlor family
+loc	15820	lotr_trackstraight_broken2	areas/area_tarn_razorlor	tarn_razorlor.loc	medium	stem lotr_; Tarn Razorlor family
+loc	20608	lotr_trap_block_push	areas/area_tarn_razorlor	tarn_razorlor.loc	medium	stem lotr_; Tarn Razorlor family
+loc	20610	lotr_trap_block_push_anim	areas/area_tarn_razorlor	tarn_razorlor.loc	medium	stem lotr_; Tarn Razorlor family
+loc	20612	lotr_trap_block_push_lvl1	areas/area_tarn_razorlor	tarn_razorlor.loc	medium	stem lotr_; Tarn Razorlor family
+loc	20616	lotr_trap_block_push_lvl2	areas/area_tarn_razorlor	tarn_razorlor.loc	high	stem lotr_; Tarn Razorlor family
+loc	20620	lotr_trap_block_push_lvl3	areas/area_tarn_razorlor	tarn_razorlor.loc	medium	stem lotr_; Tarn Razorlor family
+loc	20614	lotr_trap_block_push_lvl1_anim	areas/area_tarn_razorlor	tarn_razorlor.loc	medium	stem lotr_; Tarn Razorlor family
+loc	20618	lotr_trap_block_push_lvl2_anim	areas/area_tarn_razorlor	tarn_razorlor.loc	medium	stem lotr_; Tarn Razorlor family
+loc	20622	lotr_trap_block_push_lvl3_anim	areas/area_tarn_razorlor	tarn_razorlor.loc	medium	stem lotr_; Tarn Razorlor family
+loc	20609	lotr_trap_block_push_no_water	areas/area_tarn_razorlor	tarn_razorlor.loc	medium	stem lotr_; Tarn Razorlor family
+loc	20611	lotr_trap_block_push_no_water_anim	areas/area_tarn_razorlor	tarn_razorlor.loc	medium	stem lotr_; Tarn Razorlor family
+loc	20613	lotr_trap_block_push_no_water_lvl1	areas/area_tarn_razorlor	tarn_razorlor.loc	high	stem lotr_; Tarn Razorlor family
+loc	20617	lotr_trap_block_push_no_water_lvl2	areas/area_tarn_razorlor	tarn_razorlor.loc	medium	stem lotr_; Tarn Razorlor family
+obj	24374	twisted_rune_trophy	skill_construction	construction.obj	medium	single script skill_construction; trophy
+loc	20621	lotr_trap_block_push_no_water_lvl3	areas/area_tarn_razorlor	tarn_razorlor.loc	medium	stem lotr_; Tarn Razorlor family
+loc	20615	lotr_trap_block_push_no_water_lvl1_anim	areas/area_tarn_razorlor	tarn_razorlor.loc	medium	stem lotr_; Tarn Razorlor family
+loc	20619	lotr_trap_block_push_no_water_lvl2_anim	areas/area_tarn_razorlor	tarn_razorlor.loc	medium	stem lotr_; Tarn Razorlor family
+loc	20623	lotr_trap_block_push_no_water_lvl3_anim	areas/area_tarn_razorlor	tarn_razorlor.loc	medium	stem lotr_; Tarn Razorlor family
+loc	20632	lotr_trap_button	areas/area_tarn_razorlor	tarn_razorlor.loc	medium	stem lotr_; Tarn Razorlor family
+loc	20634	lotr_trap_button_lvl1	areas/area_tarn_razorlor	tarn_razorlor.loc	high	stem lotr_; Tarn Razorlor family
+loc	20636	lotr_trap_button_lvl2	areas/area_tarn_razorlor	tarn_razorlor.loc	high	stem lotr_; Tarn Razorlor family
+loc	20638	lotr_trap_button_lvl3	areas/area_tarn_razorlor	tarn_razorlor.loc	medium	stem lotr_; Tarn Razorlor family
+loc	20633	lotr_trap_button_pressed	areas/area_tarn_razorlor	tarn_razorlor.loc	medium	stem lotr_; Tarn Razorlor family
+loc	20635	lotr_trap_button_pressed_lvl1	areas/area_tarn_razorlor	tarn_razorlor.loc	medium	stem lotr_; Tarn Razorlor family
+loc	20637	lotr_trap_button_pressed_lvl2	areas/area_tarn_razorlor	tarn_razorlor.loc	medium	stem lotr_; Tarn Razorlor family
+loc	20639	lotr_trap_button_pressed_lvl3	areas/area_tarn_razorlor	tarn_razorlor.loc	medium	stem lotr_; Tarn Razorlor family
+loc	20583	lotr_trap_floor_spike	areas/area_tarn_razorlor	tarn_razorlor.loc	high	stem lotr_; Tarn Razorlor family
+loc	20587	lotr_trap_floor_spike_activated	areas/area_tarn_razorlor	tarn_razorlor.loc	medium	stem lotr_; Tarn Razorlor family
+loc	20584	lotr_trap_floor_spike_lvl1	areas/area_tarn_razorlor	tarn_razorlor.loc	high	stem lotr_; Tarn Razorlor family
+loc	20585	lotr_trap_floor_spike_lvl2	areas/area_tarn_razorlor	tarn_razorlor.loc	medium	stem lotr_; Tarn Razorlor family
+loc	20586	lotr_trap_floor_spike_lvl3	areas/area_tarn_razorlor	tarn_razorlor.loc	medium	stem lotr_; Tarn Razorlor family
+loc	20588	lotr_trap_spear_wall	areas/area_tarn_razorlor	tarn_razorlor.loc	high	stem lotr_; Tarn Razorlor family
+loc	20589	lotr_trap_spear_wall_dummy	areas/area_tarn_razorlor	tarn_razorlor.loc	medium	stem lotr_; Tarn Razorlor family
+loc	20590	lotr_trap_spear_wall_lvl1	areas/area_tarn_razorlor	tarn_razorlor.loc	high	stem lotr_; Tarn Razorlor family
+loc	20592	lotr_trap_spear_wall_lvl2	areas/area_tarn_razorlor	tarn_razorlor.loc	medium	stem lotr_; Tarn Razorlor family
+loc	20593	lotr_trap_spear_wall_lvl3	areas/area_tarn_razorlor	tarn_razorlor.loc	medium	stem lotr_; Tarn Razorlor family
+loc	20591	lotr_trap_spear_wall_lvl1_dummy	areas/area_tarn_razorlor	tarn_razorlor.loc	medium	stem lotr_; Tarn Razorlor family
+loc	20596	lotr_trap_spear_wall_lvl1_no_water	areas/area_tarn_razorlor	tarn_razorlor.loc	high	stem lotr_; Tarn Razorlor family
+loc	20597	lotr_trap_spear_wall_lvl1_no_water_dummy	areas/area_tarn_razorlor	tarn_razorlor.loc	medium	stem lotr_; Tarn Razorlor family
+loc	20598	lotr_trap_spear_wall_lvl2_no_water	areas/area_tarn_razorlor	tarn_razorlor.loc	medium	stem lotr_; Tarn Razorlor family
+loc	20599	lotr_trap_spear_wall_lvl3_no_water	areas/area_tarn_razorlor	tarn_razorlor.loc	medium	stem lotr_; Tarn Razorlor family
+loc	20594	lotr_trap_spear_wall_no_water	areas/area_tarn_razorlor	tarn_razorlor.loc	high	stem lotr_; Tarn Razorlor family
+loc	20595	lotr_trap_spear_wall_no_water_dummy	areas/area_tarn_razorlor	tarn_razorlor.loc	medium	stem lotr_; Tarn Razorlor family
+loc	20575	lotr_trap_spike_pit_01	areas/area_tarn_razorlor	tarn_razorlor.loc	high	stem lotr_; Tarn Razorlor family
+loc	20576	lotr_trap_spike_pit_02	areas/area_tarn_razorlor	tarn_razorlor.loc	medium	stem lotr_; Tarn Razorlor family
+loc	20577	lotr_trap_spike_pit_01_lvl1	areas/area_tarn_razorlor	tarn_razorlor.loc	medium	stem lotr_; Tarn Razorlor family
+loc	20579	lotr_trap_spike_pit_01_lvl2	areas/area_tarn_razorlor	tarn_razorlor.loc	medium	stem lotr_; Tarn Razorlor family
+loc	20581	lotr_trap_spike_pit_01_lvl3	areas/area_tarn_razorlor	tarn_razorlor.loc	medium	stem lotr_; Tarn Razorlor family
+loc	20578	lotr_trap_spike_pit_02_lvl1	areas/area_tarn_razorlor	tarn_razorlor.loc	medium	stem lotr_; Tarn Razorlor family
+loc	20580	lotr_trap_spike_pit_02_lvl2	areas/area_tarn_razorlor	tarn_razorlor.loc	medium	stem lotr_; Tarn Razorlor family
+loc	20582	lotr_trap_spike_pit_02_lvl3	areas/area_tarn_razorlor	tarn_razorlor.loc	medium	stem lotr_; Tarn Razorlor family
+loc	20624	lotr_trap_trap_door_closed	areas/area_tarn_razorlor	tarn_razorlor.loc	medium	stem lotr_; Tarn Razorlor family
+loc	20625	lotr_trap_trap_door_open	areas/area_tarn_razorlor	tarn_razorlor.loc	medium	stem lotr_; Tarn Razorlor family
+loc	20626	lotr_trap_trap_door_closed_lvl1	areas/area_tarn_razorlor	tarn_razorlor.loc	medium	stem lotr_; Tarn Razorlor family
+loc	20628	lotr_trap_trap_door_closed_lvl2	areas/area_tarn_razorlor	tarn_razorlor.loc	high	stem lotr_; Tarn Razorlor family
+loc	20630	lotr_trap_trap_door_closed_lvl3	areas/area_tarn_razorlor	tarn_razorlor.loc	medium	stem lotr_; Tarn Razorlor family
+loc	20627	lotr_trap_trap_door_open_lvl1	areas/area_tarn_razorlor	tarn_razorlor.loc	medium	stem lotr_; Tarn Razorlor family
+loc	20629	lotr_trap_trap_door_open_lvl2	areas/area_tarn_razorlor	tarn_razorlor.loc	medium	stem lotr_; Tarn Razorlor family
+loc	20631	lotr_trap_trap_door_open_lvl3	areas/area_tarn_razorlor	tarn_razorlor.loc	medium	stem lotr_; Tarn Razorlor family
+loc	28550	lova_bank_booth_closed	areas/area_lovakengj	lovakengj.loc	high	stem lovakengj; placed Lovakengj
+loc	28551	lova_bank_light_off_01	areas/area_lovakengj	lovakengj.loc	high	stem lovakengj; placed Lovakengj
+loc	28552	lova_bank_light_on_01	areas/area_lovakengj	lovakengj.loc	high	stem lovakengj; placed Lovakengj
+loc	28553	lova_bank_papers_01	areas/area_lovakengj	lovakengj.loc	high	stem lovakengj; placed Lovakengj
+loc	31717	lova_broken_marketstall	areas/area_lovakengj	lovakengj.loc	high	stem lovakengj; placed Lovakengj
+loc	28487	lova_roof	areas/area_lovakengj	lovakengj.loc	high	stem lovakengj; placed Lovakengj
+loc	28488	lova_roof_02	areas/area_lovakengj	lovakengj.loc	high	stem lovakengj; placed Lovakengj
+loc	28490	lova_roof_cross_pipe	areas/area_lovakengj	lovakengj.loc	high	stem lovakengj; placed Lovakengj
+loc	28494	lova_roof_end_pipe	areas/area_lovakengj	lovakengj.loc	high	stem lovakengj; placed Lovakengj
+loc	28489	lova_roof_plain	areas/area_lovakengj	lovakengj.loc	high	stem lovakengj; placed Lovakengj
+loc	28491	lova_roof_start_pipe	areas/area_lovakengj	lovakengj.loc	high	stem lovakengj; placed Lovakengj
+loc	28492	lova_roof_straight_pipe	areas/area_lovakengj	lovakengj.loc	high	stem lovakengj; placed Lovakengj
+loc	28493	lova_roof_turn_pipe	areas/area_lovakengj	lovakengj.loc	high	stem lovakengj; placed Lovakengj
+obj	32561	cargo_crate_lead_ore_hosidius	sailing	cargo_crates_bas.obj	medium	cargo crate family; port task dbrow
+loc	28486	lova_wall_corner_higher	areas/area_lovakengj	lovakengj.loc	high	stem lovakengj; placed Lovakengj
+loc	28476	lova_wall_corner_lower	areas/area_lovakengj	lovakengj.loc	high	stem lovakengj; placed Lovakengj
+loc	28477	lova_wall_for_door_lower	areas/area_lovakengj	lovakengj.loc	high	stem lovakengj; placed Lovakengj
+loc	28478	lova_wall_for_door_lower_m	areas/area_lovakengj	lovakengj.loc	high	stem lovakengj; placed Lovakengj
+loc	28484	lova_wall_higher	areas/area_lovakengj	lovakengj.loc	high	stem lovakengj; placed Lovakengj
+loc	28485	lova_wall_higher_02	areas/area_lovakengj	lovakengj.loc	high	stem lovakengj; placed Lovakengj
+loc	28474	lova_wall_lower	areas/area_lovakengj	lovakengj.loc	high	stem lovakengj; placed Lovakengj
+loc	28475	lova_wall_lower_02	areas/area_lovakengj	lovakengj.loc	high	stem lovakengj; placed Lovakengj
+loc	28542	lova_wall_lower_01_outside	areas/area_lovakengj	lovakengj.loc	high	stem lovakengj; placed Lovakengj
+loc	28544	lova_wall_lower_01_outside_for_door	areas/area_lovakengj	lovakengj.loc	high	stem lovakengj; placed Lovakengj
+loc	28545	lova_wall_lower_01_outside_for_door_m	areas/area_lovakengj	lovakengj.loc	high	stem lovakengj; placed Lovakengj
+loc	28543	lova_wall_lower_02_outside	areas/area_lovakengj	lovakengj.loc	high	stem lovakengj; placed Lovakengj
+loc	28483	lova_wall_window_lower	areas/area_lovakengj	lovakengj.loc	high	stem lovakengj; placed Lovakengj
+loc	28527	lovakeng_large_stool	areas/area_lovakengj	lovakengj.loc	high	stem lovakengj; placed Lovakengj
+loc	28528	lovakeng_small_stool	areas/area_lovakengj	lovakengj.loc	high	stem lovakengj; placed Lovakengj
+loc	28532	lovakeng_small_wardrobe	areas/area_lovakengj	lovakengj.loc	high	stem lovakengj; placed Lovakengj
+loc	28529	lovakeng_velvet_chair	areas/area_lovakengj	lovakengj.loc	high	stem lovakengj; placed Lovakengj
+loc	28531	lovakeng_velvet_round_chair	areas/area_lovakengj	lovakengj.loc	high	stem lovakengj; placed Lovakengj
+loc	28530	lovakeng_wooden_chair	areas/area_lovakengj	lovakengj.loc	high	stem lovakengj; placed Lovakengj
+loc	28566	lovakengj_altar	skill_prayer	prayer.loc	medium	altar Pray; skill thing
+loc	28563	lovakengj_anvil	skill_smithing	smithing.loc	medium	anvil; skill thing
+loc	42860	lovakengj_anvil_noop	skill_smithing	smithing.loc	high	lostcity skill_smithing; anvil
+loc	28564	lovakengj_anvil_onlog	skill_smithing	smithing.loc	medium	anvil; skill thing
+loc	28559	lovakengj_armour_stand_01	areas/area_lovakengj	lovakengj.loc	high	stem lovakengj; placed Lovakengj
+loc	28560	lovakengj_armour_stand_02	areas/area_lovakengj	lovakengj.loc	high	stem lovakengj; placed Lovakengj
+loc	28518	lovakengj_double_bed_frame	areas/area_lovakengj	lovakengj.loc	high	stem lovakengj; placed Lovakengj
+loc	28519	lovakengj_double_bed_frame_w_folded_blanket	areas/area_lovakengj	lovakengj.loc	high	stem lovakengj; placed Lovakengj
+loc	28520	lovakengj_double_bed_frame_with_sheets	areas/area_lovakengj	lovakengj.loc	high	stem lovakengj; placed Lovakengj
+loc	28561	lovakengj_drawers_supply_crates	areas/area_lovakengj	lovakengj.loc	high	stem lovakengj; placed Lovakengj
+loc	2614	lovakengj_dynamite_poison	areas/area_lovakengj	lovakengj.loc	high	stem lovakengj; placed Lovakengj
+loc	28565	lovakengj_furnace_01	skill_smithing	smithing.loc	medium	furnace Smelt; skill thing
+loc	28522	lovakengj_glass_cog_table	areas/area_lovakengj	lovakengj.loc	high	stem lovakengj; placed Lovakengj

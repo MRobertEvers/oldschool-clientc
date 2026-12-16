@@ -689,7 +689,7 @@ from the eye never increases across a frame's command stream.**
 A strip kept appearing over the platform from some camera angles after the fix
 above shipped. It has the same symptom and a different cause: the arena floor
 locs are anchored a half tile off the geometry they draw. **Fixed in content, no
-engine change** — `maps/m22_99.jl2` + `configs/rs2012.loc` in the torirs_extras world (`configs/torirs_extras/rs2012.loc`).
+engine change** — `maps/m22_99.jl2` + `configs/rs2012.loc` in the torirs_extras world (`scripts/bosses/boss_queen_black_dragon/torirs_extras/rs2012.loc`).
 
 ### The sweep is clean; the footprint is a lie
 

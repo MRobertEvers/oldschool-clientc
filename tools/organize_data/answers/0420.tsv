@@ -1,251 +1,251 @@
 type	id	name	home_folder	home_file	confidence	reason
-spotanim	2730	projanim_glaive_02_regular	skill_combat	configs/ranged_ammo.spotanim	medium	script skill_combat only
-spotanim	2728	projanim_glaive_02_special	skill_combat	configs/ranged_ammo.spotanim	medium	script skill_combat only
-spotanim	2164	projectile_dungball01	minigames/minigame_toa	configs/toa.spotanim	high	scripts minigame_toa
-spotanim	2165	projectile_dungball02	minigames/minigame_toa	configs/toa.spotanim	high	scripts minigame_toa
-spotanim	2327	projectile_muspah_attack_magic_01	bosses/boss_muspah	configs/muspah.spotanim	medium	muspah stem; owners scattered
-spotanim	2329	projectile_muspah_attack_ranged_01	bosses/boss_muspah	configs/muspah.spotanim	medium	muspah stem; owners scattered
-spotanim	2240	projectile_warden_elidinis_core	minigames/minigame_toa	configs/toa.spotanim	high	scripts minigame_toa
-spotanim	2241	projectile_warden_ranged01	minigames/minigame_toa	configs/toa.spotanim	high	scripts minigame_toa
-spotanim	2239	projectile_warden_tumeken_core	minigames/minigame_toa	configs/toa.spotanim	high	scripts minigame_toa
-spotanim	1165	qip_dragon_slayer_shield_attack_spotanim	quests/quest_dragon	configs/dragon.spotanim	low	dragon slayer stem; fossil wyvern copies
-spotanim	1164	qip_dragon_slayer_shield_charge_five	quests/quest_dragon	configs/dragon.spotanim	low	dragon slayer stem; fossil wyvern copies
-spotanim	1163	qip_dragon_slayer_shield_charge_four	quests/quest_dragon	configs/dragon.spotanim	low	dragon slayer stem; fossil wyvern copies
-spotanim	1160	qip_dragon_slayer_shield_charge_one	quests/quest_dragon	configs/dragon.spotanim	low	dragon slayer stem; fossil wyvern copies
-spotanim	1162	qip_dragon_slayer_shield_charge_three	quests/quest_dragon	configs/dragon.spotanim	low	dragon slayer stem; fossil wyvern copies
-spotanim	1161	qip_dragon_slayer_shield_charge_two	quests/quest_dragon	configs/dragon.spotanim	low	dragon slayer stem; fossil wyvern copies
-spotanim	777	qip_ds_bone_spotanim	quests/quest_demon	configs/demon.spotanim	medium	qip_ds demon slayer; scripts quest_demon
-spotanim	781	qip_ds_crystallball_spotanim_end	quests/quest_demon	configs/demon.spotanim	medium	qip_ds demon slayer; scripts quest_demon
-spotanim	780	qip_ds_crystallball_spotanim_middle	quests/quest_demon	configs/demon.spotanim	medium	qip_ds demon slayer; scripts quest_demon
-spotanim	779	qip_ds_crystallball_spotanim_start	quests/quest_demon	configs/demon.spotanim	medium	qip_ds demon slayer; scripts quest_demon
-spotanim	783	qip_ds_rock_blast_spotanim	quests/quest_demon	configs/demon.spotanim	medium	qip_ds demon slayer; scripts quest_demon
-spotanim	782	qip_ds_rock_flying_spotanim	quests/quest_demon	configs/demon.spotanim	medium	qip_ds demon slayer; scripts quest_demon
-spotanim	778	qip_ds_sword_glint_spotanim	quests/quest_demon	configs/demon.spotanim	medium	qip_ds demon slayer; scripts quest_demon
-spotanim	714	qip_imp_catcher_spotanim	quests/quest_imp	configs/imp.spotanim	high	script quest_imp
-spotanim	971	qip_watchtower_ogre_spell_impact	quests/quest_itwatchtower	configs/itwatchtower.spotanim	high	script and stem watchtower
-spotanim	970	qip_watchtower_ogre_spell_travel_spotanim	quests/quest_itwatchtower	configs/itwatchtower.spotanim	high	script and stem watchtower
-spotanim	969	qip_watchtower_relic_combine	quests/quest_itwatchtower	configs/itwatchtower.spotanim	high	script and stem watchtower
-spotanim	746	quest_lunar_bakepie_spotanim	skill_magic	configs/lunar.spotanim	high	scripts skill_magic; lunar spells
-spotanim	742	quest_lunar_cure_me_spot	skill_magic	configs/lunar.spotanim	high	scripts skill_magic; lunar spells
-spotanim	748	quest_lunar_cure_plant_spot	skill_magic	configs/lunar.spotanim	high	scripts skill_magic; lunar spells
-spotanim	728	quest_lunar_magic_flax_strim	skill_magic	configs/lunar.spotanim	high	scripts skill_magic; lunar spells
-spotanim	729	quest_lunar_magic_superglass	skill_magic	configs/lunar.spotanim	high	scripts skill_magic; lunar spells
-spotanim	738	quest_lunar_spellbook_energy_heal_spot_anim	skill_magic	configs/lunar.spotanim	high	scripts skill_magic; lunar spells
-spotanim	724	quest_lunar_spellbook_fertile_soil_spot_anim	skill_magic	configs/lunar.spotanim	high	scripts skill_magic; lunar spells
-spotanim	745	quest_lunar_spellbook_heal_group_spot_anim	skill_magic	configs/lunar.spotanim	high	scripts skill_magic; lunar spells
-spotanim	732	quest_lunar_spellbook_magic_embue_spot_anim	skill_magic	configs/lunar.spotanim	high	scripts skill_magic; lunar spells
-spotanim	730	quest_lunar_spellbook_string_jewelery_spot_anim	skill_magic	configs/lunar.spotanim	high	scripts skill_magic; lunar spells
-spotanim	725	quest_lunar_spellbook_vengeance_spot_anim	skill_magic	configs/lunar.spotanim	high	scripts skill_magic; lunar spells
-spotanim	1325	raids_icedemon_iceball_hit	minigames/minigame_cox	configs/cox.spotanim	high	raids stem; scripts minigame_cox
-spotanim	1324	raids_icedemon_iceball_travel	minigames/minigame_cox	configs/cox.spotanim	high	raids stem; scripts minigame_cox
-spotanim	1326	raids_lasercrabs_shattercrystal	minigames/minigame_cox	configs/cox.spotanim	high	raids stem; scripts minigame_cox
-spotanim	1338	raids_olm_central_shattercrystal	minigames/minigame_cox	configs/cox.spotanim	high	raids stem; scripts minigame_cox
-spotanim	1337	raids_olm_shattercrystal	minigames/minigame_cox	configs/cox.spotanim	high	raids stem; scripts minigame_cox
-spotanim	1331	raids_vanguard_magic	minigames/minigame_cox	configs/cox.spotanim	high	raids stem; scripts minigame_cox
-spotanim	1332	raids_vanguard_range_0	minigames/minigame_cox	configs/cox.spotanim	high	raids stem; scripts minigame_cox
-spotanim	1333	raids_vanguard_range_1	minigames/minigame_cox	configs/cox.spotanim	high	raids stem; scripts minigame_cox
-spotanim	1334	raids_vanguard_range_2	minigames/minigame_cox	configs/cox.spotanim	high	raids stem; scripts minigame_cox
-spotanim	57	raids_vanguard_swirl_high_health_spotanim	minigames/minigame_cox	configs/cox.spotanim	high	raids stem; scripts minigame_cox
-spotanim	56	raids_vanguard_swirl_low_health_spotanim	minigames/minigame_cox	configs/cox.spotanim	high	raids stem; scripts minigame_cox
-spotanim	1328	raids_vasanistirio_magic_impact	minigames/minigame_cox	configs/cox.spotanim	high	raids stem; scripts minigame_cox
-spotanim	1327	raids_vasanistirio_magic_travel	minigames/minigame_cox	configs/cox.spotanim	high	raids stem; scripts minigame_cox
-spotanim	1330	raids_vasanistirio_range_impact	minigames/minigame_cox	configs/cox.spotanim	high	raids stem; scripts minigame_cox
-spotanim	1329	raids_vasanistirio_range_travel	minigames/minigame_cox	configs/cox.spotanim	high	raids stem; scripts minigame_cox
-spotanim	1364	raids_vespula_poison	minigames/minigame_cox	configs/cox.spotanim	high	raids stem; scripts minigame_cox
-spotanim	1366	raids_vespula_portal_attack	minigames/minigame_cox	configs/cox.spotanim	high	raids stem; scripts minigame_cox
-spotanim	1368	raids_vespula_vespine_explode	minigames/minigame_cox	configs/cox.spotanim	high	raids stem; scripts minigame_cox
-spotanim	1365	raids_vespula_vespine_hatch	minigames/minigame_cox	configs/cox.spotanim	high	raids stem; scripts minigame_cox
-spotanim	1367	raids_vespula_vespine_healportal	minigames/minigame_cox	configs/cox.spotanim	high	raids stem; scripts minigame_cox
-spotanim	484	ratcatcher_smoke	quests/quest_ratcatchers	configs/ratcatchers.spotanim	high	script quest_ratcatchers
-spotanim	485	ratcatcher_smoke_big	quests/quest_ratcatchers	configs/ratcatchers.spotanim	high	script quest_ratcatchers
-spotanim	549	readbook_spotanim_turnleft	interface_book	configs/book.spotanim	medium	shared by quests; interface_book
-spotanim	548	readbook_spotanim_turnright	interface_book	configs/book.spotanim	medium	shared by quests; interface_book
-spotanim	436	redemption_spotanim	skill_prayer	configs/prayer.spotanim	medium	script skill_prayer
-spotanim	286	regicide_barrelflight	quests/quest_regicide	configs/regicide.spotanim	high	script quest_regicide
-spotanim	287	regicide_barrelflight_exploding	quests/quest_regicide	configs/regicide.spotanim	high	script quest_regicide
-spotanim	668	restless_ghost_travel_spotanim	quests/quest_priest	configs/priest.spotanim	high	script quest_priest
-spotanim	1873	resurrect_ghost_cast_spotanim	skill_magic	configs/magic.spotanim	medium	scripts skill_magic
-spotanim	1903	resurrect_ghost_impact_spotanim	skill_magic	configs/magic.spotanim	medium	scripts skill_magic
-spotanim	1874	resurrect_skeleton_cast_spotanim	skill_magic	configs/magic.spotanim	medium	scripts skill_magic
-spotanim	1904	resurrect_skeleton_impact_spotanim	skill_magic	configs/magic.spotanim	medium	scripts skill_magic
-spotanim	1875	resurrect_zombie_cast_spotanim	skill_magic	configs/magic.spotanim	medium	scripts skill_magic
-spotanim	1905	resurrect_zombie_impact_spotanim	skill_magic	configs/magic.spotanim	medium	scripts skill_magic
-spotanim	437	retribution_spotanim	skill_prayer	configs/prayer.spotanim	medium	script skill_prayer
-spotanim	60	rockfall	general	configs/rockfall.spotanim	medium	five features share it
-spotanim	408	roguesden_flash_powder	minigames/minigame_roguesden	configs/roguesden.spotanim	medium	roguesden stem
-spotanim	67	rope_piece	quests/quest_waterfall	configs/waterfall.spotanim	medium	script quest_waterfall
-spotanim	31	rotten_splash	general	configs/rotten_tomato.spotanim	medium	shared by pillory and quests
-spotanim	30	rotten_tomato_launch	general	configs/rotten_tomato.spotanim	medium	shared by pillory and quests
-spotanim	29	rotten_tomato_travel	general	configs/rotten_tomato.spotanim	medium	shared by pillory and quests
-spotanim	339	roving_mossgiant_impact	quests/quest_rovingelves	configs/rovingelves.spotanim	high	script quest_rovingelves
-spotanim	24	rune_arrow_launch	skill_combat	configs/ranged_ammo.spotanim	high	owner dbrow ranged_ammo
-spotanim	15	rune_arrow_travel	skill_combat	configs/ranged_ammo.spotanim	high	owner dbrow ranged_ammo
-spotanim	237	rune_dart_launch	skill_combat	configs/ranged_ammo.spotanim	high	owner dbrow ranged_ammo
-spotanim	231	rune_dart_travel	skill_combat	configs/ranged_ammo.spotanim	high	owner dbrow ranged_ammo
-spotanim	1488	rune_dragon_electovortex	skill_slayer	configs/slayer.spotanim	medium	owners dbrow skill_slayer
-spotanim	205	rune_javelin_travel	skill_combat	configs/ranged_ammo.spotanim	high	owner dbrow ranged_ammo
-spotanim	48	rune_taxe_launch	skill_combat	configs/ranged_ammo.spotanim	high	owner dbrow ranged_ammo
-spotanim	41	rune_taxe_travel	skill_combat	configs/ranged_ammo.spotanim	high	owner dbrow ranged_ammo
-spotanim	225	rune_tknife_launch	skill_combat	configs/ranged_ammo.spotanim	high	owner dbrow ranged_ammo
-spotanim	218	rune_tknife_travel	skill_combat	configs/ranged_ammo.spotanim	high	owner dbrow ranged_ammo
-spotanim	186	runecrafting	skill_runecraft	configs/runecraft.spotanim	medium	scripts mostly skill_runecraft
-spotanim	3497	sailing_bt_crate_spot	sailing	configs/sailing.spotanim	high	stem sailing
-spotanim	3498	sailing_bt_dodging_target_tier1	sailing	configs/sailing.spotanim	high	stem sailing
-spotanim	3499	sailing_bt_dodging_target_tier2	sailing	configs/sailing.spotanim	high	stem sailing
-spotanim	3500	sailing_bt_dodging_target_tier3	sailing	configs/sailing.spotanim	high	stem sailing
-spotanim	3501	sailing_bt_rum_proj	sailing	configs/sailing.spotanim	high	stem sailing
-spotanim	3502	sailing_bt_toad_proj	sailing	configs/sailing.spotanim	high	stem sailing
-spotanim	3492	sailing_cannonball_travel_adamant	sailing	configs/sailing.spotanim	high	stem sailing
-spotanim	3487	sailing_cannonball_travel_bronze	sailing	configs/sailing.spotanim	high	stem sailing
-spotanim	3494	sailing_cannonball_travel_dragon	sailing	configs/sailing.spotanim	high	stem sailing
-spotanim	3490	sailing_cannonball_travel_granite	sailing	configs/sailing.spotanim	high	stem sailing
-spotanim	3488	sailing_cannonball_travel_iron	sailing	configs/sailing.spotanim	high	stem sailing
-spotanim	3491	sailing_cannonball_travel_mithril	sailing	configs/sailing.spotanim	high	stem sailing
-spotanim	3493	sailing_cannonball_travel_rune	sailing	configs/sailing.spotanim	high	stem sailing
-spotanim	3489	sailing_cannonball_travel_steel	sailing	configs/sailing.spotanim	high	stem sailing
-spotanim	1540	sanguinesti_staff_casting	skill_combat	configs/weapons.spotanim	medium	scripts skill_combat; staff
-spotanim	1900	sanguinesti_staff_casting_justiciar	skill_combat	configs/weapons.spotanim	medium	scripts skill_combat; staff
-spotanim	1902	sanguinesti_staff_heal_justiciar	skill_combat	configs/weapons.spotanim	medium	scripts skill_combat; staff
-spotanim	1541	sanguinesti_staff_impact	skill_combat	configs/weapons.spotanim	medium	scripts skill_combat; staff
-spotanim	1901	sanguinesti_staff_impact_justiciar	skill_combat	configs/weapons.spotanim	medium	scripts skill_combat; staff
-spotanim	1539	sanguinesti_staff_travel	skill_combat	configs/weapons.spotanim	medium	scripts skill_combat; staff
-spotanim	1899	sanguinesti_staff_travel_justiciar	skill_combat	configs/weapons.spotanim	medium	scripts skill_combat; staff
-spotanim	76	saradomin_lightning	skill_combat	configs/magic_spells.spotanim	medium	owner magic_spell dbrow
-spotanim	791	seaslug_drying_sticks	quests/quest_seaslug	configs/seaslug.spotanim	medium	sea slug stem
-spotanim	790	seaslug_slug_squashed	quests/quest_seaslug	configs/seaslug.spotanim	medium	sea slug stem
-spotanim	293	shade_attack	minigames/game_mortton	configs/mortton.spotanim	medium	script and npc mortton
-spotanim	383	shadow_barrage_impact	skill_combat	configs/magic_spells.spotanim	high	owner magic_spell dbrows
-spotanim	381	shadow_blitz_impact	skill_combat	configs/magic_spells.spotanim	high	owner magic_spell dbrows
-spotanim	380	shadow_blitz_travel	skill_combat	configs/magic_spells.spotanim	high	owner magic_spell dbrows
-spotanim	382	shadow_burst_impact	skill_combat	configs/magic_spells.spotanim	high	owner magic_spell dbrows
-spotanim	379	shadow_rush_impact	skill_combat	configs/magic_spells.spotanim	high	owner magic_spell dbrows
-spotanim	378	shadow_rush_travel	skill_combat	configs/magic_spells.spotanim	high	owner magic_spell dbrows
-spotanim	654	shifter_teleport_spotanim	minigames/minigame_pestcontrol	configs/pestcontrol.spotanim	high	script pestcontrol
-spotanim	184	shilomist	general	configs/shilomist.spotanim	medium	four features share it
-spotanim	185	shooting_star	quests/quest_legends	configs/legends.spotanim	medium	script quest_legends
-spotanim	3806	silvthrill_javelin_travel	skill_combat	configs/ranged_ammo.spotanim	high	owner dbrow ranged_ammo
-spotanim	1859	skeletal_grasp_cast_spotanim	skill_combat	configs/magic_spells.spotanim	high	owner magic_spell dbrow
-spotanim	1860	skeletal_grasp_hit_spotanim	skill_combat	configs/magic_spells.spotanim	high	owner magic_spell dbrow
-spotanim	1321	skeleton_big_casting_purple	minigames/minigame_cox	configs/cox.spotanim	medium	script minigame_cox
+spotanim	2730	projanim_glaive_02_regular	skill_combat	ranged_ammo.spotanim	medium	script skill_combat only
+spotanim	2728	projanim_glaive_02_special	skill_combat	ranged_ammo.spotanim	medium	script skill_combat only
+spotanim	2164	projectile_dungball01	minigames/minigame_toa	toa.spotanim	high	scripts minigame_toa
+spotanim	2165	projectile_dungball02	minigames/minigame_toa	toa.spotanim	high	scripts minigame_toa
+spotanim	2327	projectile_muspah_attack_magic_01	bosses/boss_muspah	muspah.spotanim	medium	muspah stem; owners scattered
+spotanim	2329	projectile_muspah_attack_ranged_01	bosses/boss_muspah	muspah.spotanim	medium	muspah stem; owners scattered
+spotanim	2240	projectile_warden_elidinis_core	minigames/minigame_toa	toa.spotanim	high	scripts minigame_toa
+spotanim	2241	projectile_warden_ranged01	minigames/minigame_toa	toa.spotanim	high	scripts minigame_toa
+spotanim	2239	projectile_warden_tumeken_core	minigames/minigame_toa	toa.spotanim	high	scripts minigame_toa
+spotanim	1165	qip_dragon_slayer_shield_attack_spotanim	quests/quest_dragon	dragon.spotanim	low	dragon slayer stem; fossil wyvern copies
+spotanim	1164	qip_dragon_slayer_shield_charge_five	quests/quest_dragon	dragon.spotanim	low	dragon slayer stem; fossil wyvern copies
+spotanim	1163	qip_dragon_slayer_shield_charge_four	quests/quest_dragon	dragon.spotanim	low	dragon slayer stem; fossil wyvern copies
+spotanim	1160	qip_dragon_slayer_shield_charge_one	quests/quest_dragon	dragon.spotanim	low	dragon slayer stem; fossil wyvern copies
+spotanim	1162	qip_dragon_slayer_shield_charge_three	quests/quest_dragon	dragon.spotanim	low	dragon slayer stem; fossil wyvern copies
+spotanim	1161	qip_dragon_slayer_shield_charge_two	quests/quest_dragon	dragon.spotanim	low	dragon slayer stem; fossil wyvern copies
+spotanim	777	qip_ds_bone_spotanim	quests/quest_demon	demon.spotanim	medium	qip_ds demon slayer; scripts quest_demon
+spotanim	781	qip_ds_crystallball_spotanim_end	quests/quest_demon	demon.spotanim	medium	qip_ds demon slayer; scripts quest_demon
+spotanim	780	qip_ds_crystallball_spotanim_middle	quests/quest_demon	demon.spotanim	medium	qip_ds demon slayer; scripts quest_demon
+spotanim	779	qip_ds_crystallball_spotanim_start	quests/quest_demon	demon.spotanim	medium	qip_ds demon slayer; scripts quest_demon
+spotanim	783	qip_ds_rock_blast_spotanim	quests/quest_demon	demon.spotanim	medium	qip_ds demon slayer; scripts quest_demon
+spotanim	782	qip_ds_rock_flying_spotanim	quests/quest_demon	demon.spotanim	medium	qip_ds demon slayer; scripts quest_demon
+spotanim	778	qip_ds_sword_glint_spotanim	quests/quest_demon	demon.spotanim	medium	qip_ds demon slayer; scripts quest_demon
+spotanim	714	qip_imp_catcher_spotanim	quests/quest_imp	imp.spotanim	high	script quest_imp
+spotanim	971	qip_watchtower_ogre_spell_impact	quests/quest_itwatchtower	itwatchtower.spotanim	high	script and stem watchtower
+spotanim	970	qip_watchtower_ogre_spell_travel_spotanim	quests/quest_itwatchtower	itwatchtower.spotanim	high	script and stem watchtower
+spotanim	969	qip_watchtower_relic_combine	quests/quest_itwatchtower	itwatchtower.spotanim	high	script and stem watchtower
+spotanim	746	quest_lunar_bakepie_spotanim	skill_magic	lunar.spotanim	high	scripts skill_magic; lunar spells
+spotanim	742	quest_lunar_cure_me_spot	skill_magic	lunar.spotanim	high	scripts skill_magic; lunar spells
+spotanim	748	quest_lunar_cure_plant_spot	skill_magic	lunar.spotanim	high	scripts skill_magic; lunar spells
+spotanim	728	quest_lunar_magic_flax_strim	skill_magic	lunar.spotanim	high	scripts skill_magic; lunar spells
+spotanim	729	quest_lunar_magic_superglass	skill_magic	lunar.spotanim	high	scripts skill_magic; lunar spells
+spotanim	738	quest_lunar_spellbook_energy_heal_spot_anim	skill_magic	lunar.spotanim	high	scripts skill_magic; lunar spells
+spotanim	724	quest_lunar_spellbook_fertile_soil_spot_anim	skill_magic	lunar.spotanim	high	scripts skill_magic; lunar spells
+spotanim	745	quest_lunar_spellbook_heal_group_spot_anim	skill_magic	lunar.spotanim	high	scripts skill_magic; lunar spells
+spotanim	732	quest_lunar_spellbook_magic_embue_spot_anim	skill_magic	lunar.spotanim	high	scripts skill_magic; lunar spells
+spotanim	730	quest_lunar_spellbook_string_jewelery_spot_anim	skill_magic	lunar.spotanim	high	scripts skill_magic; lunar spells
+spotanim	725	quest_lunar_spellbook_vengeance_spot_anim	skill_magic	lunar.spotanim	high	scripts skill_magic; lunar spells
+spotanim	1325	raids_icedemon_iceball_hit	minigames/minigame_cox	cox.spotanim	high	raids stem; scripts minigame_cox
+spotanim	1324	raids_icedemon_iceball_travel	minigames/minigame_cox	cox.spotanim	high	raids stem; scripts minigame_cox
+spotanim	1326	raids_lasercrabs_shattercrystal	minigames/minigame_cox	cox.spotanim	high	raids stem; scripts minigame_cox
+spotanim	1338	raids_olm_central_shattercrystal	minigames/minigame_cox	cox.spotanim	high	raids stem; scripts minigame_cox
+spotanim	1337	raids_olm_shattercrystal	minigames/minigame_cox	cox.spotanim	high	raids stem; scripts minigame_cox
+spotanim	1331	raids_vanguard_magic	minigames/minigame_cox	cox.spotanim	high	raids stem; scripts minigame_cox
+spotanim	1332	raids_vanguard_range_0	minigames/minigame_cox	cox.spotanim	high	raids stem; scripts minigame_cox
+spotanim	1333	raids_vanguard_range_1	minigames/minigame_cox	cox.spotanim	high	raids stem; scripts minigame_cox
+spotanim	1334	raids_vanguard_range_2	minigames/minigame_cox	cox.spotanim	high	raids stem; scripts minigame_cox
+spotanim	57	raids_vanguard_swirl_high_health_spotanim	minigames/minigame_cox	cox.spotanim	high	raids stem; scripts minigame_cox
+spotanim	56	raids_vanguard_swirl_low_health_spotanim	minigames/minigame_cox	cox.spotanim	high	raids stem; scripts minigame_cox
+spotanim	1328	raids_vasanistirio_magic_impact	minigames/minigame_cox	cox.spotanim	high	raids stem; scripts minigame_cox
+spotanim	1327	raids_vasanistirio_magic_travel	minigames/minigame_cox	cox.spotanim	high	raids stem; scripts minigame_cox
+spotanim	1330	raids_vasanistirio_range_impact	minigames/minigame_cox	cox.spotanim	high	raids stem; scripts minigame_cox
+spotanim	1329	raids_vasanistirio_range_travel	minigames/minigame_cox	cox.spotanim	high	raids stem; scripts minigame_cox
+spotanim	1364	raids_vespula_poison	minigames/minigame_cox	cox.spotanim	high	raids stem; scripts minigame_cox
+spotanim	1366	raids_vespula_portal_attack	minigames/minigame_cox	cox.spotanim	high	raids stem; scripts minigame_cox
+spotanim	1368	raids_vespula_vespine_explode	minigames/minigame_cox	cox.spotanim	high	raids stem; scripts minigame_cox
+spotanim	1365	raids_vespula_vespine_hatch	minigames/minigame_cox	cox.spotanim	high	raids stem; scripts minigame_cox
+spotanim	1367	raids_vespula_vespine_healportal	minigames/minigame_cox	cox.spotanim	high	raids stem; scripts minigame_cox
+spotanim	484	ratcatcher_smoke	quests/quest_ratcatchers	ratcatchers.spotanim	high	script quest_ratcatchers
+spotanim	485	ratcatcher_smoke_big	quests/quest_ratcatchers	ratcatchers.spotanim	high	script quest_ratcatchers
+spotanim	549	readbook_spotanim_turnleft	interface_book	book.spotanim	medium	shared by quests; interface_book
+spotanim	548	readbook_spotanim_turnright	interface_book	book.spotanim	medium	shared by quests; interface_book
+spotanim	436	redemption_spotanim	skill_prayer	prayer.spotanim	medium	script skill_prayer
+spotanim	286	regicide_barrelflight	quests/quest_regicide	regicide.spotanim	high	script quest_regicide
+spotanim	287	regicide_barrelflight_exploding	quests/quest_regicide	regicide.spotanim	high	script quest_regicide
+spotanim	668	restless_ghost_travel_spotanim	quests/quest_priest	priest.spotanim	high	script quest_priest
+spotanim	1873	resurrect_ghost_cast_spotanim	skill_magic	magic.spotanim	medium	scripts skill_magic
+spotanim	1903	resurrect_ghost_impact_spotanim	skill_magic	magic.spotanim	medium	scripts skill_magic
+spotanim	1874	resurrect_skeleton_cast_spotanim	skill_magic	magic.spotanim	medium	scripts skill_magic
+spotanim	1904	resurrect_skeleton_impact_spotanim	skill_magic	magic.spotanim	medium	scripts skill_magic
+spotanim	1875	resurrect_zombie_cast_spotanim	skill_magic	magic.spotanim	medium	scripts skill_magic
+spotanim	1905	resurrect_zombie_impact_spotanim	skill_magic	magic.spotanim	medium	scripts skill_magic
+spotanim	437	retribution_spotanim	skill_prayer	prayer.spotanim	medium	script skill_prayer
+spotanim	60	rockfall	general	rockfall.spotanim	medium	five features share it
+spotanim	408	roguesden_flash_powder	minigames/minigame_roguesden	roguesden.spotanim	medium	roguesden stem
+spotanim	67	rope_piece	quests/quest_waterfall	waterfall.spotanim	medium	script quest_waterfall
+spotanim	31	rotten_splash	general	rotten_tomato.spotanim	medium	shared by pillory and quests
+spotanim	30	rotten_tomato_launch	general	rotten_tomato.spotanim	medium	shared by pillory and quests
+spotanim	29	rotten_tomato_travel	general	rotten_tomato.spotanim	medium	shared by pillory and quests
+spotanim	339	roving_mossgiant_impact	quests/quest_rovingelves	rovingelves.spotanim	high	script quest_rovingelves
+spotanim	24	rune_arrow_launch	skill_combat	ranged_ammo.spotanim	high	owner dbrow ranged_ammo
+spotanim	15	rune_arrow_travel	skill_combat	ranged_ammo.spotanim	high	owner dbrow ranged_ammo
+spotanim	237	rune_dart_launch	skill_combat	ranged_ammo.spotanim	high	owner dbrow ranged_ammo
+spotanim	231	rune_dart_travel	skill_combat	ranged_ammo.spotanim	high	owner dbrow ranged_ammo
+spotanim	1488	rune_dragon_electovortex	skill_slayer	slayer.spotanim	medium	owners dbrow skill_slayer
+spotanim	205	rune_javelin_travel	skill_combat	ranged_ammo.spotanim	high	owner dbrow ranged_ammo
+spotanim	48	rune_taxe_launch	skill_combat	ranged_ammo.spotanim	high	owner dbrow ranged_ammo
+spotanim	41	rune_taxe_travel	skill_combat	ranged_ammo.spotanim	high	owner dbrow ranged_ammo
+spotanim	225	rune_tknife_launch	skill_combat	ranged_ammo.spotanim	high	owner dbrow ranged_ammo
+spotanim	218	rune_tknife_travel	skill_combat	ranged_ammo.spotanim	high	owner dbrow ranged_ammo
+spotanim	186	runecrafting	skill_runecraft	runecraft.spotanim	medium	scripts mostly skill_runecraft
+spotanim	3497	sailing_bt_crate_spot	sailing	sailing.spotanim	high	stem sailing
+spotanim	3498	sailing_bt_dodging_target_tier1	sailing	sailing.spotanim	high	stem sailing
+spotanim	3499	sailing_bt_dodging_target_tier2	sailing	sailing.spotanim	high	stem sailing
+spotanim	3500	sailing_bt_dodging_target_tier3	sailing	sailing.spotanim	high	stem sailing
+spotanim	3501	sailing_bt_rum_proj	sailing	sailing.spotanim	high	stem sailing
+spotanim	3502	sailing_bt_toad_proj	sailing	sailing.spotanim	high	stem sailing
+spotanim	3492	sailing_cannonball_travel_adamant	sailing	sailing.spotanim	high	stem sailing
+spotanim	3487	sailing_cannonball_travel_bronze	sailing	sailing.spotanim	high	stem sailing
+spotanim	3494	sailing_cannonball_travel_dragon	sailing	sailing.spotanim	high	stem sailing
+spotanim	3490	sailing_cannonball_travel_granite	sailing	sailing.spotanim	high	stem sailing
+spotanim	3488	sailing_cannonball_travel_iron	sailing	sailing.spotanim	high	stem sailing
+spotanim	3491	sailing_cannonball_travel_mithril	sailing	sailing.spotanim	high	stem sailing
+spotanim	3493	sailing_cannonball_travel_rune	sailing	sailing.spotanim	high	stem sailing
+spotanim	3489	sailing_cannonball_travel_steel	sailing	sailing.spotanim	high	stem sailing
+spotanim	1540	sanguinesti_staff_casting	skill_combat	weapons.spotanim	medium	scripts skill_combat; staff
+spotanim	1900	sanguinesti_staff_casting_justiciar	skill_combat	weapons.spotanim	medium	scripts skill_combat; staff
+spotanim	1902	sanguinesti_staff_heal_justiciar	skill_combat	weapons.spotanim	medium	scripts skill_combat; staff
+spotanim	1541	sanguinesti_staff_impact	skill_combat	weapons.spotanim	medium	scripts skill_combat; staff
+spotanim	1901	sanguinesti_staff_impact_justiciar	skill_combat	weapons.spotanim	medium	scripts skill_combat; staff
+spotanim	1539	sanguinesti_staff_travel	skill_combat	weapons.spotanim	medium	scripts skill_combat; staff
+spotanim	1899	sanguinesti_staff_travel_justiciar	skill_combat	weapons.spotanim	medium	scripts skill_combat; staff
+spotanim	76	saradomin_lightning	skill_combat	magic_spells.spotanim	medium	owner magic_spell dbrow
+spotanim	791	seaslug_drying_sticks	quests/quest_seaslug	seaslug.spotanim	medium	sea slug stem
+spotanim	790	seaslug_slug_squashed	quests/quest_seaslug	seaslug.spotanim	medium	sea slug stem
+spotanim	293	shade_attack	minigames/game_mortton	mortton.spotanim	medium	script and npc mortton
+spotanim	383	shadow_barrage_impact	skill_combat	magic_spells.spotanim	high	owner magic_spell dbrows
+spotanim	381	shadow_blitz_impact	skill_combat	magic_spells.spotanim	high	owner magic_spell dbrows
+spotanim	380	shadow_blitz_travel	skill_combat	magic_spells.spotanim	high	owner magic_spell dbrows
+spotanim	382	shadow_burst_impact	skill_combat	magic_spells.spotanim	high	owner magic_spell dbrows
+spotanim	379	shadow_rush_impact	skill_combat	magic_spells.spotanim	high	owner magic_spell dbrows
+spotanim	378	shadow_rush_travel	skill_combat	magic_spells.spotanim	high	owner magic_spell dbrows
+spotanim	654	shifter_teleport_spotanim	minigames/minigame_pestcontrol	pestcontrol.spotanim	high	script pestcontrol
+spotanim	184	shilomist	general	shilomist.spotanim	medium	four features share it
+spotanim	185	shooting_star	quests/quest_legends	legends.spotanim	medium	script quest_legends
+spotanim	3806	silvthrill_javelin_travel	skill_combat	ranged_ammo.spotanim	high	owner dbrow ranged_ammo
+spotanim	1859	skeletal_grasp_cast_spotanim	skill_combat	magic_spells.spotanim	high	owner magic_spell dbrow
+spotanim	1860	skeletal_grasp_hit_spotanim	skill_combat	magic_spells.spotanim	high	owner magic_spell dbrow
+spotanim	1321	skeleton_big_casting_purple	minigames/minigame_cox	cox.spotanim	medium	script minigame_cox
 spotanim	560	skeleton_killerwatt_electricshock	stay	-	medium	scattered scripts, no home
 spotanim	995	skeleton_update_champ_projectile	stay	-	medium	scattered scripts, no home
 spotanim	994	skeleton_update_champ_spotanim	stay	-	medium	scattered scripts, no home
-spotanim	998	skeleton_weaken_casting	skill_combat	configs/magic_spells.spotanim	high	owner magic_spell dbrow
-spotanim	329	slayer_magicdart_impact	skill_combat	configs/magic_spells.spotanim	high	owner magic_spell dbrow
-spotanim	328	slayer_magicdart_travel	skill_combat	configs/magic_spells.spotanim	high	owner magic_spell dbrow
-spotanim	1251	slayer_tots_casting	skill_combat	configs/weapons.spotanim	medium	scripts skill_combat; trident
-spotanim	3721	slayer_tots_casting_orn_leagues6	skill_combat	configs/weapons.spotanim	medium	scripts skill_combat; trident
-spotanim	1253	slayer_tots_impact	skill_combat	configs/weapons.spotanim	medium	scripts skill_combat; trident
-spotanim	3725	slayer_tots_impact_orn_leagues6	skill_combat	configs/weapons.spotanim	medium	scripts skill_combat; trident
-spotanim	1252	slayer_tots_projectile	skill_combat	configs/weapons.spotanim	medium	scripts skill_combat; trident
-spotanim	3723	slayer_tots_projectile_orn_leagues6	skill_combat	configs/weapons.spotanim	medium	scripts skill_combat; trident
-spotanim	1053	slice_arrow_death	quests/quest_anothersliceofham	configs/anothersliceofham.spotanim	high	stem and script slice
-spotanim	1049	slice_arrow_hit_spotanim	quests/quest_anothersliceofham	configs/anothersliceofham.spotanim	high	stem and script slice
-spotanim	1050	slice_ham_agent_arrow_launch_spot	quests/quest_anothersliceofham	configs/anothersliceofham.spotanim	high	stem and script slice
-spotanim	1051	slice_ham_agent_arrow_projanim	quests/quest_anothersliceofham	configs/anothersliceofham.spotanim	high	stem and script slice
-spotanim	1052	slice_player_mace_special_attack_spotanim	skill_combat	configs/special_attacks.spotanim	medium	script skill_combat
-spotanim	795	slug2_blob_hit_anim	quests/quest_theslugmenace	configs/theslugmenace.spotanim	high	ruling slug2 stem
-spotanim	793	slug2_blob_launch	quests/quest_theslugmenace	configs/theslugmenace.spotanim	high	ruling slug2 stem
-spotanim	794	slug2_blob_travel	quests/quest_theslugmenace	configs/theslugmenace.spotanim	high	ruling slug2 stem
-spotanim	792	slug2_blobing	quests/quest_theslugmenace	configs/theslugmenace.spotanim	high	ruling slug2 stem
-spotanim	799	slug2_crystal_ball_scan_spotanim	quests/quest_theslugmenace	configs/theslugmenace.spotanim	high	ruling slug2 stem
-spotanim	798	slug2_door_fx_anim	quests/quest_theslugmenace	configs/theslugmenace.spotanim	high	ruling slug2 stem
-spotanim	796	slug2_exploding_prince	quests/quest_theslugmenace	configs/theslugmenace.spotanim	high	ruling slug2 stem
-spotanim	797	slug2_human_smoke	quests/quest_theslugmenace	configs/theslugmenace.spotanim	high	ruling slug2 stem
-spotanim	931	small_smokepuff	skill_hunter	configs/hunter.spotanim	medium	script skill_hunter
-spotanim	391	smoke_barrage_impact	skill_combat	configs/magic_spells.spotanim	high	owner magic_spell dbrows
-spotanim	390	smoke_barrage_travel	skill_combat	configs/magic_spells.spotanim	high	owner magic_spell dbrows
-spotanim	387	smoke_blitz_impact	skill_combat	configs/magic_spells.spotanim	high	owner magic_spell dbrows
-spotanim	386	smoke_blitz_travel	skill_combat	configs/magic_spells.spotanim	high	owner magic_spell dbrows
-spotanim	389	smoke_burst_impact	skill_combat	configs/magic_spells.spotanim	high	owner magic_spell dbrows
-spotanim	388	smoke_burst_travel	skill_combat	configs/magic_spells.spotanim	high	owner magic_spell dbrows
-spotanim	385	smoke_rush_impact	skill_combat	configs/magic_spells.spotanim	high	owner magic_spell dbrows
-spotanim	384	smoke_rush_travel	skill_combat	configs/magic_spells.spotanim	high	owner magic_spell dbrows
-spotanim	86	smokepuff	general	configs/smokepuff.spotanim	medium	many features share it
-spotanim	188	smokepuff_large	general	configs/smokepuff.spotanim	medium	many features share it
-spotanim	2902	smokepuff_quick	quests/quest_whileguthixsleeps	configs/whileguthixsleeps.spotanim	low	single script; smokepuff family
-spotanim	349	snake_zeds	quests/quest_thefeud	configs/thefeud.spotanim	medium	script quest_thefeud
-spotanim	1045	snakeboss_double_orb	minigames/minigame_zulrah	configs/zulrah.spotanim	high	scripts minigame_zulrah
-spotanim	1047	snakeboss_egg	minigames/minigame_zulrah	configs/zulrah.spotanim	high	scripts minigame_zulrah
-spotanim	1046	snakeboss_fireball	minigames/minigame_zulrah	configs/zulrah.spotanim	high	scripts minigame_zulrah
-spotanim	1230	snakeboss_minion_spell	minigames/minigame_zulrah	configs/zulrah.spotanim	high	scripts minigame_zulrah
-spotanim	1044	snakeboss_orb	minigames/minigame_zulrah	configs/zulrah.spotanim	high	scripts minigame_zulrah
-spotanim	180	snare_impact	skill_combat	configs/magic_spells.spotanim	high	owner magic_spell dbrow
-spotanim	1229	sotd_special_extra	skill_combat	configs/special_attacks.spotanim	high	script skill_combat; sotd special
-spotanim	1228	sotd_special_start	skill_combat	configs/special_attacks.spotanim	high	script skill_combat; sotd special
-spotanim	638	soulbane_conf_impact	quests/quest_soulsbane	configs/soulsbane.spotanim	high	stem soulbane
-spotanim	636	soulbane_conf_launch	quests/quest_soulsbane	configs/soulsbane.spotanim	high	stem soulbane
-spotanim	637	soulbane_conf_travel	quests/quest_soulsbane	configs/soulsbane.spotanim	high	stem soulbane
-spotanim	635	soulbane_hope_impact	quests/quest_soulsbane	configs/soulsbane.spotanim	high	stem soulbane
-spotanim	633	soulbane_hope_launch	quests/quest_soulsbane	configs/soulsbane.spotanim	high	stem soulbane
-spotanim	634	soulbane_hope_travel	quests/quest_soulsbane	configs/soulsbane.spotanim	high	stem soulbane
-spotanim	641	soulbane_tolna_impact	quests/quest_soulsbane	configs/soulsbane.spotanim	high	stem soulbane
-spotanim	639	soulbane_tolna_launch	quests/quest_soulsbane	configs/soulsbane.spotanim	high	stem soulbane
-spotanim	640	soulbane_tolna_travel	quests/quest_soulsbane	configs/soulsbane.spotanim	high	stem soulbane
-spotanim	1818	sourhog_spit_impact	quests/quest_porcineofinterest	configs/porcineofinterest.spotanim	high	script quest
-spotanim	341	sp_attack_abyssal_whip	skill_combat	configs/special_attacks.spotanim	high	scripts skill_combat; sp_attack stem
-spotanim	1888	sp_attack_arrow_launch_faerdhinen	skill_combat	configs/ranged_ammo.spotanim	high	owner dbrow ranged_ammo
-spotanim	1935	sp_attack_arrow_launch_faerdhinen_amlodd	skill_combat	configs/ranged_ammo.spotanim	high	owner dbrow ranged_ammo
-spotanim	1931	sp_attack_arrow_launch_faerdhinen_cadarn	skill_combat	configs/ranged_ammo.spotanim	high	owner dbrow ranged_ammo
-spotanim	1933	sp_attack_arrow_launch_faerdhinen_crwys	skill_combat	configs/ranged_ammo.spotanim	high	owner dbrow ranged_ammo
-spotanim	1923	sp_attack_arrow_launch_faerdhinen_infinite	skill_combat	configs/ranged_ammo.spotanim	high	owner dbrow ranged_ammo
-spotanim	1927	sp_attack_arrow_launch_faerdhinen_iorwerth	skill_combat	configs/ranged_ammo.spotanim	high	owner dbrow ranged_ammo
-spotanim	1925	sp_attack_arrow_launch_faerdhinen_ithell	skill_combat	configs/ranged_ammo.spotanim	high	owner dbrow ranged_ammo
-spotanim	1929	sp_attack_arrow_launch_faerdhinen_trahaearn	skill_combat	configs/ranged_ammo.spotanim	high	owner dbrow ranged_ammo
-spotanim	1887	sp_attack_arrow_travel_faerdhinen	skill_combat	configs/ranged_ammo.spotanim	high	owner dbrow ranged_ammo
-spotanim	1934	sp_attack_arrow_travel_faerdhinen_amlodd	skill_combat	configs/ranged_ammo.spotanim	high	owner dbrow ranged_ammo
-spotanim	1930	sp_attack_arrow_travel_faerdhinen_cadarn	skill_combat	configs/ranged_ammo.spotanim	high	owner dbrow ranged_ammo
-spotanim	1932	sp_attack_arrow_travel_faerdhinen_crwys	skill_combat	configs/ranged_ammo.spotanim	high	owner dbrow ranged_ammo
-spotanim	1922	sp_attack_arrow_travel_faerdhinen_infinite	skill_combat	configs/ranged_ammo.spotanim	high	owner dbrow ranged_ammo
-spotanim	1926	sp_attack_arrow_travel_faerdhinen_iorwerth	skill_combat	configs/ranged_ammo.spotanim	high	owner dbrow ranged_ammo
-spotanim	1924	sp_attack_arrow_travel_faerdhinen_ithell	skill_combat	configs/ranged_ammo.spotanim	high	owner dbrow ranged_ammo
-spotanim	1928	sp_attack_arrow_travel_faerdhinen_trahaearn	skill_combat	configs/ranged_ammo.spotanim	high	owner dbrow ranged_ammo
-spotanim	248	sp_attack_cleave_spotanim	skill_combat	configs/special_attacks.spotanim	high	scripts skill_combat; sp_attack stem
-spotanim	347	sp_attack_dragon_scimitar_trail_spotanim	skill_combat	configs/special_attacks.spotanim	high	scripts skill_combat; sp_attack stem
-spotanim	250	sp_attack_glow_arrow_launch	skill_combat	configs/ranged_ammo.spotanim	high	owner dbrow ranged_ammo
-spotanim	249	sp_attack_glow_arrow_travel	skill_combat	configs/ranged_ammo.spotanim	high	owner dbrow ranged_ammo
-spotanim	274	sp_attack_impale_spotanim	skill_combat	configs/special_attacks.spotanim	high	scripts skill_combat; sp_attack stem
-spotanim	340	sp_attack_maul_spotanim	skill_combat	configs/special_attacks.spotanim	high	scripts skill_combat; sp_attack stem
-spotanim	252	sp_attack_puncture_spotanim	skill_combat	configs/special_attacks.spotanim	high	scripts skill_combat; sp_attack stem
-spotanim	251	sp_attack_shatter_spotanim	skill_combat	configs/special_attacks.spotanim	high	scripts skill_combat; sp_attack stem
-spotanim	253	sp_attack_shove_spotanim	skill_combat	configs/special_attacks.spotanim	high	scripts skill_combat; sp_attack stem
-spotanim	256	sp_attack_snapshot_spotanim	skill_combat	configs/special_attacks.spotanim	high	scripts skill_combat; sp_attack stem
-spotanim	4344	sp_attackglow_armadyl	areas/area_guthixian_archive	configs/guthixian_archive.spotanim	high	scripts guthixian_archive
-spotanim	4342	sp_attackglow_bandos	areas/area_guthixian_archive	configs/guthixian_archive.spotanim	high	scripts guthixian_archive
-spotanim	247	sp_attackglow_blue	skill_combat	configs/special_attacks.spotanim	high	scripts skill_combat; sp_attack stem
-spotanim	246	sp_attackglow_red	skill_combat	configs/special_attacks.spotanim	high	scripts skill_combat; sp_attack stem
-spotanim	4343	sp_attackglow_saradomin	areas/area_guthixian_archive	configs/guthixian_archive.spotanim	high	scripts guthixian_archive
-spotanim	4341	sp_attackglow_zaros	areas/area_guthixian_archive	configs/guthixian_archive.spotanim	high	scripts guthixian_archive
-spotanim	62	speartrap_release	general	configs/speartrap.spotanim	medium	shared by locs and quests
-spotanim	2792	special_dual_macuahuitl_spotanim	skill_combat	configs/special_attacks.spotanim	medium	special attack stem
+spotanim	998	skeleton_weaken_casting	skill_combat	magic_spells.spotanim	high	owner magic_spell dbrow
+spotanim	329	slayer_magicdart_impact	skill_combat	magic_spells.spotanim	high	owner magic_spell dbrow
+spotanim	328	slayer_magicdart_travel	skill_combat	magic_spells.spotanim	high	owner magic_spell dbrow
+spotanim	1251	slayer_tots_casting	skill_combat	weapons.spotanim	medium	scripts skill_combat; trident
+spotanim	3721	slayer_tots_casting_orn_leagues6	skill_combat	weapons.spotanim	medium	scripts skill_combat; trident
+spotanim	1253	slayer_tots_impact	skill_combat	weapons.spotanim	medium	scripts skill_combat; trident
+spotanim	3725	slayer_tots_impact_orn_leagues6	skill_combat	weapons.spotanim	medium	scripts skill_combat; trident
+spotanim	1252	slayer_tots_projectile	skill_combat	weapons.spotanim	medium	scripts skill_combat; trident
+spotanim	3723	slayer_tots_projectile_orn_leagues6	skill_combat	weapons.spotanim	medium	scripts skill_combat; trident
+spotanim	1053	slice_arrow_death	quests/quest_anothersliceofham	anothersliceofham.spotanim	high	stem and script slice
+spotanim	1049	slice_arrow_hit_spotanim	quests/quest_anothersliceofham	anothersliceofham.spotanim	high	stem and script slice
+spotanim	1050	slice_ham_agent_arrow_launch_spot	quests/quest_anothersliceofham	anothersliceofham.spotanim	high	stem and script slice
+spotanim	1051	slice_ham_agent_arrow_projanim	quests/quest_anothersliceofham	anothersliceofham.spotanim	high	stem and script slice
+spotanim	1052	slice_player_mace_special_attack_spotanim	skill_combat	special_attacks.spotanim	medium	script skill_combat
+spotanim	795	slug2_blob_hit_anim	quests/quest_theslugmenace	theslugmenace.spotanim	high	ruling slug2 stem
+spotanim	793	slug2_blob_launch	quests/quest_theslugmenace	theslugmenace.spotanim	high	ruling slug2 stem
+spotanim	794	slug2_blob_travel	quests/quest_theslugmenace	theslugmenace.spotanim	high	ruling slug2 stem
+spotanim	792	slug2_blobing	quests/quest_theslugmenace	theslugmenace.spotanim	high	ruling slug2 stem
+spotanim	799	slug2_crystal_ball_scan_spotanim	quests/quest_theslugmenace	theslugmenace.spotanim	high	ruling slug2 stem
+spotanim	798	slug2_door_fx_anim	quests/quest_theslugmenace	theslugmenace.spotanim	high	ruling slug2 stem
+spotanim	796	slug2_exploding_prince	quests/quest_theslugmenace	theslugmenace.spotanim	high	ruling slug2 stem
+spotanim	797	slug2_human_smoke	quests/quest_theslugmenace	theslugmenace.spotanim	high	ruling slug2 stem
+spotanim	931	small_smokepuff	skill_hunter	hunter.spotanim	medium	script skill_hunter
+spotanim	391	smoke_barrage_impact	skill_combat	magic_spells.spotanim	high	owner magic_spell dbrows
+spotanim	390	smoke_barrage_travel	skill_combat	magic_spells.spotanim	high	owner magic_spell dbrows
+spotanim	387	smoke_blitz_impact	skill_combat	magic_spells.spotanim	high	owner magic_spell dbrows
+spotanim	386	smoke_blitz_travel	skill_combat	magic_spells.spotanim	high	owner magic_spell dbrows
+spotanim	389	smoke_burst_impact	skill_combat	magic_spells.spotanim	high	owner magic_spell dbrows
+spotanim	388	smoke_burst_travel	skill_combat	magic_spells.spotanim	high	owner magic_spell dbrows
+spotanim	385	smoke_rush_impact	skill_combat	magic_spells.spotanim	high	owner magic_spell dbrows
+spotanim	384	smoke_rush_travel	skill_combat	magic_spells.spotanim	high	owner magic_spell dbrows
+spotanim	86	smokepuff	general	smokepuff.spotanim	medium	many features share it
+spotanim	188	smokepuff_large	general	smokepuff.spotanim	medium	many features share it
+spotanim	2902	smokepuff_quick	quests/quest_whileguthixsleeps	whileguthixsleeps.spotanim	low	single script; smokepuff family
+spotanim	349	snake_zeds	quests/quest_thefeud	thefeud.spotanim	medium	script quest_thefeud
+spotanim	1045	snakeboss_double_orb	minigames/minigame_zulrah	zulrah.spotanim	high	scripts minigame_zulrah
+spotanim	1047	snakeboss_egg	minigames/minigame_zulrah	zulrah.spotanim	high	scripts minigame_zulrah
+spotanim	1046	snakeboss_fireball	minigames/minigame_zulrah	zulrah.spotanim	high	scripts minigame_zulrah
+spotanim	1230	snakeboss_minion_spell	minigames/minigame_zulrah	zulrah.spotanim	high	scripts minigame_zulrah
+spotanim	1044	snakeboss_orb	minigames/minigame_zulrah	zulrah.spotanim	high	scripts minigame_zulrah
+spotanim	180	snare_impact	skill_combat	magic_spells.spotanim	high	owner magic_spell dbrow
+spotanim	1229	sotd_special_extra	skill_combat	special_attacks.spotanim	high	script skill_combat; sotd special
+spotanim	1228	sotd_special_start	skill_combat	special_attacks.spotanim	high	script skill_combat; sotd special
+spotanim	638	soulbane_conf_impact	quests/quest_soulsbane	soulsbane.spotanim	high	stem soulbane
+spotanim	636	soulbane_conf_launch	quests/quest_soulsbane	soulsbane.spotanim	high	stem soulbane
+spotanim	637	soulbane_conf_travel	quests/quest_soulsbane	soulsbane.spotanim	high	stem soulbane
+spotanim	635	soulbane_hope_impact	quests/quest_soulsbane	soulsbane.spotanim	high	stem soulbane
+spotanim	633	soulbane_hope_launch	quests/quest_soulsbane	soulsbane.spotanim	high	stem soulbane
+spotanim	634	soulbane_hope_travel	quests/quest_soulsbane	soulsbane.spotanim	high	stem soulbane
+spotanim	641	soulbane_tolna_impact	quests/quest_soulsbane	soulsbane.spotanim	high	stem soulbane
+spotanim	639	soulbane_tolna_launch	quests/quest_soulsbane	soulsbane.spotanim	high	stem soulbane
+spotanim	640	soulbane_tolna_travel	quests/quest_soulsbane	soulsbane.spotanim	high	stem soulbane
+spotanim	1818	sourhog_spit_impact	quests/quest_porcineofinterest	porcineofinterest.spotanim	high	script quest
+spotanim	341	sp_attack_abyssal_whip	skill_combat	special_attacks.spotanim	high	scripts skill_combat; sp_attack stem
+spotanim	1888	sp_attack_arrow_launch_faerdhinen	skill_combat	ranged_ammo.spotanim	high	owner dbrow ranged_ammo
+spotanim	1935	sp_attack_arrow_launch_faerdhinen_amlodd	skill_combat	ranged_ammo.spotanim	high	owner dbrow ranged_ammo
+spotanim	1931	sp_attack_arrow_launch_faerdhinen_cadarn	skill_combat	ranged_ammo.spotanim	high	owner dbrow ranged_ammo
+spotanim	1933	sp_attack_arrow_launch_faerdhinen_crwys	skill_combat	ranged_ammo.spotanim	high	owner dbrow ranged_ammo
+spotanim	1923	sp_attack_arrow_launch_faerdhinen_infinite	skill_combat	ranged_ammo.spotanim	high	owner dbrow ranged_ammo
+spotanim	1927	sp_attack_arrow_launch_faerdhinen_iorwerth	skill_combat	ranged_ammo.spotanim	high	owner dbrow ranged_ammo
+spotanim	1925	sp_attack_arrow_launch_faerdhinen_ithell	skill_combat	ranged_ammo.spotanim	high	owner dbrow ranged_ammo
+spotanim	1929	sp_attack_arrow_launch_faerdhinen_trahaearn	skill_combat	ranged_ammo.spotanim	high	owner dbrow ranged_ammo
+spotanim	1887	sp_attack_arrow_travel_faerdhinen	skill_combat	ranged_ammo.spotanim	high	owner dbrow ranged_ammo
+spotanim	1934	sp_attack_arrow_travel_faerdhinen_amlodd	skill_combat	ranged_ammo.spotanim	high	owner dbrow ranged_ammo
+spotanim	1930	sp_attack_arrow_travel_faerdhinen_cadarn	skill_combat	ranged_ammo.spotanim	high	owner dbrow ranged_ammo
+spotanim	1932	sp_attack_arrow_travel_faerdhinen_crwys	skill_combat	ranged_ammo.spotanim	high	owner dbrow ranged_ammo
+spotanim	1922	sp_attack_arrow_travel_faerdhinen_infinite	skill_combat	ranged_ammo.spotanim	high	owner dbrow ranged_ammo
+spotanim	1926	sp_attack_arrow_travel_faerdhinen_iorwerth	skill_combat	ranged_ammo.spotanim	high	owner dbrow ranged_ammo
+spotanim	1924	sp_attack_arrow_travel_faerdhinen_ithell	skill_combat	ranged_ammo.spotanim	high	owner dbrow ranged_ammo
+spotanim	1928	sp_attack_arrow_travel_faerdhinen_trahaearn	skill_combat	ranged_ammo.spotanim	high	owner dbrow ranged_ammo
+spotanim	248	sp_attack_cleave_spotanim	skill_combat	special_attacks.spotanim	high	scripts skill_combat; sp_attack stem
+spotanim	347	sp_attack_dragon_scimitar_trail_spotanim	skill_combat	special_attacks.spotanim	high	scripts skill_combat; sp_attack stem
+spotanim	250	sp_attack_glow_arrow_launch	skill_combat	ranged_ammo.spotanim	high	owner dbrow ranged_ammo
+spotanim	249	sp_attack_glow_arrow_travel	skill_combat	ranged_ammo.spotanim	high	owner dbrow ranged_ammo
+spotanim	274	sp_attack_impale_spotanim	skill_combat	special_attacks.spotanim	high	scripts skill_combat; sp_attack stem
+spotanim	340	sp_attack_maul_spotanim	skill_combat	special_attacks.spotanim	high	scripts skill_combat; sp_attack stem
+spotanim	252	sp_attack_puncture_spotanim	skill_combat	special_attacks.spotanim	high	scripts skill_combat; sp_attack stem
+spotanim	251	sp_attack_shatter_spotanim	skill_combat	special_attacks.spotanim	high	scripts skill_combat; sp_attack stem
+spotanim	253	sp_attack_shove_spotanim	skill_combat	special_attacks.spotanim	high	scripts skill_combat; sp_attack stem
+spotanim	256	sp_attack_snapshot_spotanim	skill_combat	special_attacks.spotanim	high	scripts skill_combat; sp_attack stem
+spotanim	4344	sp_attackglow_armadyl	areas/area_guthixian_archive	guthixian_archive.spotanim	high	scripts guthixian_archive
+spotanim	4342	sp_attackglow_bandos	areas/area_guthixian_archive	guthixian_archive.spotanim	high	scripts guthixian_archive
+spotanim	247	sp_attackglow_blue	skill_combat	special_attacks.spotanim	high	scripts skill_combat; sp_attack stem
+spotanim	246	sp_attackglow_red	skill_combat	special_attacks.spotanim	high	scripts skill_combat; sp_attack stem
+spotanim	4343	sp_attackglow_saradomin	areas/area_guthixian_archive	guthixian_archive.spotanim	high	scripts guthixian_archive
+spotanim	4341	sp_attackglow_zaros	areas/area_guthixian_archive	guthixian_archive.spotanim	high	scripts guthixian_archive
+spotanim	62	speartrap_release	general	speartrap.spotanim	medium	shared by locs and quests
+spotanim	2792	special_dual_macuahuitl_spotanim	skill_combat	special_attacks.spotanim	medium	special attack stem
 spotanim	336	specter_goo_impact	stay	-	medium	owners span gargboss and quest
 spotanim	334	specter_goo_launch	stay	-	medium	owners span gargboss and quest
 spotanim	335	specter_goo_travel	stay	-	medium	owners span gargboss and quest
-spotanim	377	spell_blood_barrage_impact	skill_combat	configs/magic_spells.spotanim	high	owner magic_spell dbrow
-spotanim	376	spell_blood_burst_impact	skill_combat	configs/magic_spells.spotanim	high	owner magic_spell dbrow
-spotanim	2003	spell_blood_siphon_impact	skill_combat	configs/magic_spells.spotanim	high	owner magic_spell dbrow
-spotanim	2647	spells_ratbone01_travel01	skill_combat	configs/magic_spells.spotanim	medium	scripts skill_combat; boss spells
-spotanim	2340	spells_thammaron01_travel01	skill_combat	configs/magic_spells.spotanim	medium	scripts skill_combat; boss spells
-spotanim	2337	spells_vetion01_travel	skill_combat	configs/magic_spells.spotanim	medium	scripts skill_combat; boss spells
-spotanim	649	splatter_exploding_spotanim1	minigames/minigame_pestcontrol	configs/pestcontrol.spotanim	high	scripts pestcontrol
-spotanim	650	splatter_exploding_spotanim2	minigames/minigame_pestcontrol	configs/pestcontrol.spotanim	high	scripts pestcontrol
-spotanim	651	splatter_exploding_spotanim3	minigames/minigame_pestcontrol	configs/pestcontrol.spotanim	high	scripts pestcontrol
-spotanim	652	splatter_exploding_spotanim4	minigames/minigame_pestcontrol	configs/pestcontrol.spotanim	high	scripts pestcontrol
-spotanim	653	splatter_exploding_spotanim5	minigames/minigame_pestcontrol	configs/pestcontrol.spotanim	high	scripts pestcontrol
-spotanim	2234	spotanim_amascut01_strike01	minigames/minigame_toa	configs/toa.spotanim	high	scripts minigame_toa
-spotanim	2236	spotanim_amascut01_strike01_highlight01	minigames/minigame_toa	configs/toa.spotanim	high	scripts minigame_toa
-spotanim	2229	spotanim_amascut01_sucking01	minigames/minigame_toa	configs/toa.spotanim	high	scripts minigame_toa
-spotanim	2231	spotanim_amascut01_sucking01_enraged01	minigames/minigame_toa	configs/toa.spotanim	high	scripts minigame_toa
-spotanim	2230	spotanim_amascut01_sucking01_flash01	minigames/minigame_toa	configs/toa.spotanim	high	scripts minigame_toa
-spotanim	2232	spotanim_amascut01_sucking01_glow01	minigames/minigame_toa	configs/toa.spotanim	high	scripts minigame_toa
-spotanim	2669	spotanim_colossi_finalboss_01_melee	minigames/minigame_colosseum	configs/colosseum.spotanim	medium	colossi stem
-spotanim	2670	spotanim_colossi_finalboss_02_melee	minigames/minigame_colosseum	configs/colosseum.spotanim	medium	colossi stem
-spotanim	2671	spotanim_colossi_finalboss_03_melee	minigames/minigame_colosseum	configs/colosseum.spotanim	medium	colossi stem
-spotanim	2672	spotanim_colossi_finalboss_04_melee	minigames/minigame_colosseum	configs/colosseum.spotanim	medium	colossi stem
-spotanim	2166	spotanim_dungball_explosion01	minigames/minigame_toa	configs/toa.spotanim	high	scripts minigame_toa
-spotanim	2804	spotanim_elder_maul_special	skill_combat	configs/special_attacks.spotanim	high	script skill_combat
-spotanim	2249	spotanim_mandrill_explode	minigames/minigame_toa	configs/toa.spotanim	high	scripts minigame_toa
+spotanim	377	spell_blood_barrage_impact	skill_combat	magic_spells.spotanim	high	owner magic_spell dbrow
+spotanim	376	spell_blood_burst_impact	skill_combat	magic_spells.spotanim	high	owner magic_spell dbrow
+spotanim	2003	spell_blood_siphon_impact	skill_combat	magic_spells.spotanim	high	owner magic_spell dbrow
+spotanim	2647	spells_ratbone01_travel01	skill_combat	magic_spells.spotanim	medium	scripts skill_combat; boss spells
+spotanim	2340	spells_thammaron01_travel01	skill_combat	magic_spells.spotanim	medium	scripts skill_combat; boss spells
+spotanim	2337	spells_vetion01_travel	skill_combat	magic_spells.spotanim	medium	scripts skill_combat; boss spells
+spotanim	649	splatter_exploding_spotanim1	minigames/minigame_pestcontrol	pestcontrol.spotanim	high	scripts pestcontrol
+spotanim	650	splatter_exploding_spotanim2	minigames/minigame_pestcontrol	pestcontrol.spotanim	high	scripts pestcontrol
+spotanim	651	splatter_exploding_spotanim3	minigames/minigame_pestcontrol	pestcontrol.spotanim	high	scripts pestcontrol
+spotanim	652	splatter_exploding_spotanim4	minigames/minigame_pestcontrol	pestcontrol.spotanim	high	scripts pestcontrol
+spotanim	653	splatter_exploding_spotanim5	minigames/minigame_pestcontrol	pestcontrol.spotanim	high	scripts pestcontrol
+spotanim	2234	spotanim_amascut01_strike01	minigames/minigame_toa	toa.spotanim	high	scripts minigame_toa
+spotanim	2236	spotanim_amascut01_strike01_highlight01	minigames/minigame_toa	toa.spotanim	high	scripts minigame_toa
+spotanim	2229	spotanim_amascut01_sucking01	minigames/minigame_toa	toa.spotanim	high	scripts minigame_toa
+spotanim	2231	spotanim_amascut01_sucking01_enraged01	minigames/minigame_toa	toa.spotanim	high	scripts minigame_toa
+spotanim	2230	spotanim_amascut01_sucking01_flash01	minigames/minigame_toa	toa.spotanim	high	scripts minigame_toa
+spotanim	2232	spotanim_amascut01_sucking01_glow01	minigames/minigame_toa	toa.spotanim	high	scripts minigame_toa
+spotanim	2669	spotanim_colossi_finalboss_01_melee	minigames/minigame_colosseum	colosseum.spotanim	medium	colossi stem
+spotanim	2670	spotanim_colossi_finalboss_02_melee	minigames/minigame_colosseum	colosseum.spotanim	medium	colossi stem
+spotanim	2671	spotanim_colossi_finalboss_03_melee	minigames/minigame_colosseum	colosseum.spotanim	medium	colossi stem
+spotanim	2672	spotanim_colossi_finalboss_04_melee	minigames/minigame_colosseum	colosseum.spotanim	medium	colossi stem
+spotanim	2166	spotanim_dungball_explosion01	minigames/minigame_toa	toa.spotanim	high	scripts minigame_toa
+spotanim	2804	spotanim_elder_maul_special	skill_combat	special_attacks.spotanim	high	script skill_combat
+spotanim	2249	spotanim_mandrill_explode	minigames/minigame_toa	toa.spotanim	high	scripts minigame_toa
 spotanim	2271	spotanim_speedrun_home_teleport_return	stay	-	medium	only leagues copy uses it
-spotanim	2235	spotanim_wardens01_dronestrike01_fire01	minigames/minigame_toa	configs/toa.spotanim	high	scripts minigame_toa
-spotanim	2216	spotanim_wardens01_explosion01_explode01	minigames/minigame_toa	configs/toa.spotanim	high	scripts minigame_toa
-spotanim	2217	spotanim_wardens01_explosion01_idle01	minigames/minigame_toa	configs/toa.spotanim	high	scripts minigame_toa
+spotanim	2235	spotanim_wardens01_dronestrike01_fire01	minigames/minigame_toa	toa.spotanim	high	scripts minigame_toa
+spotanim	2216	spotanim_wardens01_explosion01_explode01	minigames/minigame_toa	toa.spotanim	high	scripts minigame_toa
+spotanim	2217	spotanim_wardens01_explosion01_idle01	minigames/minigame_toa	toa.spotanim	high	scripts minigame_toa

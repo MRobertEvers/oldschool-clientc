@@ -1,7 +1,7 @@
 # Seam-pass facts (section 8)
 
 > **Layout note (2026-12-15).** Parts of this page predate the current content layout: every
-> record is now authored whole in one home under `server/scripts/<rev>/<area or feature>/configs/`,
+> record is now authored whole in one home under `scripts/<area or feature>/<rev>/`,
 > named by `pack/<world>/<type>.packsources` (docs/PACK_REVCONFIG.md, "The content layout as it is").
 > Where it names a `configs/<rev>/all.<type>` export, a `*.generated.<type>` layer or a tracked
 > `_unpack`, read the record in its home; a server-only param is a `server_param=` line.
@@ -226,7 +226,7 @@ lands, and hunt a wanderer (re-resolve, re-position, re-press) -- 'in view' (rad
 through a wall (atailoftwocats, ball, eadgar, crest, squire, fenkenstrain were rewritten that way).
 Also seam28: `npc_find`/`npc_findexact`/`npc_findnext` honour the `.` operand (secondary bind,
 LostCity NpcOps.ts); an npc caster is paced by `%npc_action_delay` (a varn,
-skill_combat/configs/npc_combat.varn) + `npc_attackdelay`, never `npc_delay`, which made every
+skill_combat/osrs243/npc_combat.varn) + `npc_attackdelay`, never `npc_delay`, which made every
 caster unhittable while it cast (the engine's attack clock gates only the combat `[ai_opplayer2]`
 swing, not an AP mode); Hazeel Cult's Claus stands at 2540,9697 in the m39_151 kitchen (talk from
 2542,9697); Plague City's garden Edmond is back after ANY exit from the sewer (`[mapzoneexit]`), so
@@ -270,7 +270,7 @@ FACTS FROM SEAM PASS 24 (2026-09-28).
 
 (a) A QUEST BOSS WITH NO `.npc` BLOCK SPAWNS AT `npc_default.npc`'s 10 HP: the loader reads a
 block's stats, never the cache's `statN` (Slash Bash seam23, Brutus seam24 --
-`quest_idesofmilk/configs/idesofmilk.npc` now carries the wiki infobox's 58 hp); a boss that dies to
+`quest_idesofmilk/osrs243/idesofmilk.npc` now carries the wiki infobox's 58 hp); a boss that dies to
 one hit is a content_bug naming the missing block.
 
 (b) A `click_loc` on a MULTILOC base runs the resolved CHILD's trigger first, so a portal can send
@@ -434,7 +434,7 @@ length (104 kills: black 22 red 22 white 26 yellow 0). A key's first life seeds 
 so boot spawns and respawns are unchanged. A committed hunt or boss retry that used a replayed
 stream may roll differently now; every committed test stayed green.
 
-(b) An npc attack's cadence is `%npc_action_delay` (skill_combat/configs/npc_combat.varn) plus
+(b) An npc attack's cadence is `%npc_action_delay` (skill_combat/osrs243/npc_combat.varn) plus
 `npc_attackdelay`, never `npc_delay`: a turn spent in `npc_delay` drains no `[ai_queue2,_]`, so no
 player hit lands on the npc. Melzar, the thrower troll, KBD, kalphites, MM archers/demon, snails,
 leeches, the necromancer and Nezikchened were moved to LostCity's pacing (Melzar's largest gap
@@ -444,7 +444,7 @@ cast. `npc_delay` stays only for LostCity's own scripted pauses (cabbage 1 tick,
 (c) Proving content against HEAD without mutating the shared tree: `git -C OSRS-Content worktree
 add --detach <scratch>/wt HEAD`, copy server/pack into it, build its pack with `make -C src
 torirsserver-scripts TORIRSSERVER_CONTENT_DIR=<wt>/osrs-content
-TORIRSSERVER_SCRIPT_OUT=<wt>/osrs-content/server/scripts/build`, then
+TORIRSSERVER_SCRIPT_OUT=<wt>/osrs-content/build/scripts/osrs243`, then
 `TORIRSSERVER_CONTENT=<wt>/osrs-content run.py --script ...`.
 
 (d) The driver's npc row carries `hit_cycle` (the newest splat's start cycle) and
@@ -656,7 +656,7 @@ types `$x = <name>` only from a left side whose kind it knows, and a `dbrow` loc
 not one. `quest_wanted` is both dbrow 156 and varp 571, so `if ($row = quest_wanted)` in
 `quest_cheat.rs2` compiled to `$row = 571` and `::complete quest_wanted` answered "has no arm". The
 arm now spells it `~quest_cheat_row(quest_wanted)` (a `dbrow`-typed proc argument). The same
-collision still miscompiles `interface_questjournal/scripts/quest_journal.rs2:439` and
+collision still miscompiles `interface_questjournal/osrs243/quest_journal.rs2:439` and
 `poh_quest_status_generated.rs2:747` (open; the compiler fix is `ssc_compile.c`).
 `SSCOMPILE_AMBIGUOUS=all` lists every such name. `::complete` gained arms for
 `quest_touristtrap` (30), `quest_templeofikov` (80, the Armadyl ending) and
@@ -1181,11 +1181,11 @@ at the jester chest (2407,3800).
 
 (b) A generated ladder binding that cannot reach an underground region is replaced, not
 overridden: the script compiler keeps ONE body per trigger, so a quest that takes over a trapdoor
-bound in `ladders_stairs/scripts/climb_shared.rs2` deletes the generated line there and leaves an
+bound in `ladders_stairs/osrs243/climb_shared.rs2` deletes the generated line there and leaves an
 ownership comment (`tools/ladder_import.py`'s `read_other_rs2_triggers` will not re-emit it), as
 the Sanguinesti rug trapdoor (ec0ea5f7ce) and now `burgh_inn_trapdoor_open` do. The underworld step
 is the reference trapdoor's: your own tile plus or minus 6400 along z
-(`~climb_ladder_to(movecoord(coord, 0, 0, 6400), false)`; `general_use/scripts/trapdoors.rs2`).
+(`~climb_ladder_to(movecoord(coord, 0, 0, 6400), false)`; `general_use/osrs243/trapdoors.rs2`).
 Burgh de Rott's pub trapdoor and hideout ladder: gaps-world, "Burgh de Rott inn" (OSRS-Content
 dca1c3a937; scratch 16/0, a Darkness of Hallowvale copy 27/0 to stage 40).
 
@@ -1197,7 +1197,7 @@ dca1c3a937). A `talk_to(..., 1)` now reads `chat_message: no dialogue in 5 tick(
 is only placed while `varbit_peng_multi_larry` is 1: a scratch that stages state 45 sets it too.
 
 (d) A regression run in a seam pass takes `--no-publish`: two fixers ran `run.py cooks_assistant`
-and `druid` without it and republished `selftest/quests/quest_{cook,druid}/play` in OSRS-Content
+and `druid` without it and republished `selftest/osrs243/quests/quest_{cook,druid}/play` in OSRS-Content
 (restored by hand). Seam pass 17 has the rule; running.md now says it at the run command.
 
 ## Seam pass matthew-mbp-m4-b51-seam1 (2026-10-02, batch matthew-mbp-m4-b51)
@@ -1231,7 +1231,7 @@ keeps six same-id renames (`warrior_woman` "Warrior", `jungle_savage` "Tormented
 cites the OSRS wiki oldid whose infobox holds the id and whose map marker holds the tile. Drift
 fell 219 -> 145 rows; 20 squares gained spawns (never `m45_159`). A scratch `npc.by_name` probe
 went 12/12 `no_row` -> 55/55 PASS, and Mazchna and Duradel open their slayer pages. Before you call
-a drifted name absent, check every `.spawn` under `server/scripts` (quest-local files too:
+a drifted name absent, check every `.spawn` under `scripts` (quest-local files too:
 Traiborn, Hassan, Aris and Zembo stand in `quest_demon.spawn`, `quest_prince.spawn`,
 `tbwt_zembo.spawn`) and every `npc_add`, under the cache's name as well as the dump's. Npcs left
 out on purpose (quest-spawned by `npc_add`, Kourend favour-era, Sailing fauna, the reworked
@@ -1387,7 +1387,7 @@ through `useWandOnAltar`. Route rows: `test/quests/wip/whatliesbelow/relay.md`.
 (c) (The child-record spawn and the stage-8 gap below are superseded: FIXED b53-seam2, seam pass
 matthew-mbp-m4-b53-seam2 (b) -- the rows are the shells now.) The Ribbiting Tale's Marcellus and
 frogs (Locus Oasis) are placed by a quest-local
-`quest_ribbitingtale/configs/ribbitingtale.spawn`, not by `gen_spawns.py`. The xrsps dump has no
+`quest_ribbitingtale/osrs243/ribbitingtale.spawn`, not by `gen_spawns.py`. The xrsps dump has no
 npc anywhere near (x 1660-1720, z 2960-3010), so there was no dump row to correct. Rule: an npc the
 dump lacks ENTIRELY goes in a quest-local `<quest>.spawn` with cited tiles (idesofmilk,
 bearyoursoul, ribbitingtale); `NPC_SPAWN_ADDITIONS`/`NPC_SPAWN_ID_CORRECTIONS` are for world
@@ -1417,7 +1417,7 @@ reverted test with its tent `goto_tile`s replaced by doorway clicks ran 78/78. R
 `test/quests/wip/queenofthieves/relay.md`. This resolves Sample matthew-mbp-m4-b53 (a).
 
 (e) To prove a content failure on the PRE-fix pack without mutating the shared tree: rsync
-`server/scripts` to the scratchpad (leave out png/bmp/build/selftest and the lane `.rs2` files,
+`scripts` to the scratchpad (leave out png/bmp/build/selftest and the lane `.rs2` files,
 keep the lane `.constant` files), put HEAD's version of the changed file there, run
 `src/build_opt/sscompile --src <copy> --out <dir> --content-root <content> --pack <content>/pack
 --pack <content>/configs`, then run the scratch test with `TORIRSSERVER_SCRIPTS=<dir>`.
@@ -1485,7 +1485,7 @@ her at 2258,4317, "on the west side of the chasm". The chasm is `maps/m35_67.jm2
 x2259..2263, unbroken from z4298 to z4338, with no bridge flag on level 1. The map, the maze ladder
 landing and the spawn were all right. The port lacked the across-the-gap talk:
 `[apnpc1,contact_maisa_multi]`/`[apnpc1,contact_maisa]` are now stacked on her `[opnpc1]`
-(OSRS-Content fd1bf2f29f), the shape LostCity uses for Hudon across the river (`quest_waterfall/scripts/hudon.rs2`).
+(OSRS-Content fd1bf2f29f), the shape LostCity uses for Hudon across the river (`quest_waterfall/osrs243/hudon.rs2`).
 The engine's ap rung fires at range 10 with line of sight (`torirs_server_world.c` ~2087-2099), and
 line of sight crosses a floor-blocked chasm. Proof: `build/quest_gate/b53s3_maisa_before`
 talkToMaisa FAIL "I can't reach that!" -> `b53s3_maisa_after2` 11/0; the committed contact.lua
@@ -1529,7 +1529,7 @@ after; a copy without the `t.blocked` killed all three (varb2107 1/2/3) to `ques
 (50). Rows and the next leg (Herman behind `swan_desk`): `test/quests/wip/swansong/relay.md`.
 OPEN: the wiki (Swan_Song revid 15359363) has EIGHT level-79 trolls, the port three (`varb2107` is
 2 bits); the ambush `npc_add` duration is 50 ticks, so a slower fight softlocks stage 40. UNCHECKED,
-same bug class: `skill_hunter/scripts/stymphike.rs2:111` `movecoord(%varp6583_..., 2, 2, 0)`.
+same bug class: `skill_hunter/osrs243/stymphike.rs2:111` `movecoord(%varp6583_..., 2, 2, 0)`.
 
 (b) **A quest drop added by hand to a generated `wiki_*.rs2` vanishes on regeneration.** A
 quest-owned Tertiary drop goes in `tools/wiki_droptable.py` `QUEST_TERTIARY_HOOKS` (obj gameval ->
@@ -1562,7 +1562,7 @@ player's own tile one dungeon mapsquare down: `[oploc1,loc_1754] p_arrivedelay;
 ~climb_ladder(movecoord(coord(), 0, 0, 6400), false);` (LostCity_Content2
 `scripts/ladders+stairs/scripts/ladders.rs2:83-85`; the same tile, `maps/m40_48.jm2:6369`
 `0 34 13: 1754 10`). Fixed in OSRS-Content 662de599a5: a name binding `[oploc1,ladder_cellar]` in
-`ladders_stairs/scripts/ladders.rs2` animates, lets a verified maplink row answer first, and
+`ladders_stairs/osrs243/ladders.rs2` animates, lets a verified maplink row answer first, and
 otherwise `p_telejump`s to `movecoord(coord, 0, 0, 6400)`. All 33 harvested `ladder_cellar` rows
 were already exactly +6400, so the cellar ladders that worked still land on the same tiles (ikov
 `enterDungeonForBoots` PASS). Proof: scratch `b54s2_cellar_before2` FAIL "You can't go any
@@ -1586,7 +1586,7 @@ from row 122 FAIL to 152/12 (`quest.stage.queen_fight` 170) with that one row ad
 (a) **A level-170 boss dies to one spell; a level-79 troll reads 21/30 after one hit of 3 (Swan Song's
 Sea Troll Queen and sea trolls).** Neither npc had a server `.npc` block, so both fought on
 `npc_default.npc`'s 10 hitpoints and 1/1/1. Fixed in OSRS-Content 1ef7c1e7b9: the new
-`quest_swansong/configs/swansong.npc` comes from wiki Sea_Troll_Queen oldid 15215925 and Sea_troll
+`quest_swansong/osrs243/swansong.npc` comes from wiki Sea_Troll_Queen oldid 15215925 and Sea_troll
 oldid 15329222 (version "Level 79", id 4308), and the cache's `stat1..6` in `configs/osrs243/all.npc` agree.
 The Queen has 200 hp, 100/70/100, magic 150, Water Wave max 37, melee max 16 and speed 4. Each troll has
 100 hp, 60/60/60, crush, speed 3, max hit 7 and drops Bones. Her swing is
@@ -1788,7 +1788,7 @@ Content in OSRS-Content 6369379ada; client pick and `ladder.py` in the parent co
 closed space, and these are the gaps that walking them for real exposed.
 
 (a) **The Wilderness Ditch's Cross said "Nothing interesting happens."** -- FIXED,
-`area_wilderness/scripts/wilderness_ditch.rs2`. Every placed copy is a 1x2 segment. At angle 0/2
+`area_wilderness/osrs243/wilderness_ditch.rs2`. Every placed copy is a 1x2 segment. At angle 0/2
 (the border at z 3521-3522) the jump is z-1 <-> z+2, from 3523 to 3520 and back. At angle 1/3 (the
 north-south stretch at 2996-2997,3530-3533) it is x 2998 <-> 2995. The east end (x 3328-3340) is
 `ditch_wilderness_cover_members`, which crosses the same way. Drive it as
@@ -1840,7 +1840,7 @@ for seam b54-seam2 (b) applies). OPEN: `trollromance_stronghold_exit_tunnel` sti
 2781,10160, a rock tile beside the cave. LostCity and maplink give 2773,10162, and
 betweenarock's `enterDwarfCave` row pins the old tile.
 
-(f) **Keldagrim had no way out** -- FIXED, `area_keldagrim/scripts/keldagrim_travel.rs2`:
+(f) **Keldagrim had no way out** -- FIXED, `area_keldagrim/osrs243/keldagrim_travel.rs2`:
 - The city boatman `dwarf_city_boatman_city` lands at 2838,10127, beside `dwarf_cave_entrance`. On
   op1 Talk-to, answer "Want me to take you back to the mines?" with "Yes, please take me."; op3
   Travel goes straight there.
@@ -1872,7 +1872,7 @@ fallbacks are no longer needed.
 
 (i) **Proving pre-fix content behaviour without mutating the shared tree**: build a symlink farm
 that mirrors `osrs-content` with the one file replaced by its HEAD copy, compile it with
-`src/build_opt/sscompile --src <farm>/server/scripts --out <farm>/server/scripts/build`, and run with
+`src/build_opt/sscompile --src <farm>/scripts --out <farm>/build/scripts/osrs243`, and run with
 `TORIRSSERVER_SCRIPTS=<that build dir>` (the phoenixdoor2 and Keldagrim baselines).
 
 ## Seam pass matthew-mbp-m4-b59-seam1 (2026-10-04, batch matthew-mbp-m4-b59)
@@ -1882,7 +1882,7 @@ parent commit with the same tag. b59 re-drove ten tier 1 tests with no goto past
 four stopped at content nobody could reach on foot. These are the fixes.
 
 (a) **`talk_to(kennith)` answers `I can't reach that!` from inside the cabin** -- FIXED,
-`area_fishing_platform/scripts/kennith.rs2`. Kennith (2766,3288,1) stands in a pocket behind
+`area_fishing_platform/osrs243/kennith.rs2`. Kennith (2766,3288,1) stands in a pocket behind
 `slug2_crate_stack`. The nearest standable tile is 2766,3286, two tiles back. He now has an
 `[apnpc1]` approach trigger at range 2 for both `kennith` and the `kennith_platform` leaf, the shape
 of At First Light's Verity. A multinpc needs both the base and the leaf bound. The crates are
@@ -1891,7 +1891,7 @@ the answer is `I can't reach that!`. Talk from 2766,3286,1 (wiki Sea_Slug/Quick_
 14957910).
 
 (b) **The Sinclair mansion spiral stairs say "It's just a staircase."** -- FIXED,
-`quest_kingsransom/scripts/kr_mansion.rs2`. King's Ransom's triggers on `murder_qip_spiralstairs` /
+`quest_kingsransom/osrs243/kr_mansion.rs2`. King's Ransom's triggers on `murder_qip_spiralstairs` /
 `murder_qip_spiralstairstop` are more specific than `[oploc1,_climb_up]`, so outside its own
 `^kr_told_by_gossip` state they now do the plain `~climb(1)` / `~climb(-1)` (LostCity's mansion has
 a plain ladder here, `m42_55.jm2`, loc 1747). The stairs land at 2737,3580,1. Murder Mystery's
@@ -1900,7 +1900,7 @@ the web at 2740,3574,1. Trap for any quest overlay on a shared staircase or ladd
 the generic climb outside the overlay's own states.
 
 (c) **`walk_to` stalls at 2559,3299 against the West Ardougne wall door** -- FIXED,
-`area_ardougne_west/scripts/doors.rs2`. The map places `ardougnedoor_l`/`_r` (8738/8739, a 2x2 block
+`area_ardougne_west/osrs243/doors.rs2`. The map places `ardougnedoor_l`/`_r` (8738/8739, a 2x2 block
 at 2557-2558,3299-3300). The Biohazard walk-through was bound only to LostCity's
 `ardougnewalldoor_left/right`, which no map places. Now it is bound to both. Press a leaf from 2559
 (east) or 2556 (west); you are forcemoved two tiles through the block. Before Biohazard is complete
@@ -1915,7 +1915,7 @@ lands at 2044,4628,0 on Essyllt's spawn tile. Wait for him with `t.npc.await_pre
 `talk_to`: the landing does not wait for the npc pool the way `goto_tile` does.
 
 (e) **Lletya's trees say "Nothing interesting happens."; the teleport crystal does nothing** --
-FIXED, new `quest_mourningsendparti/scripts/mend1_lletya_access.rs2`. `elf_village_treegate` op1
+FIXED, new `quest_mourningsendparti/osrs243/mend1_lletya_access.rs2`. `elf_village_treegate` op1
 Pass at 2305,3191 and 2305,3195 (the west column x=2304 to the east column x=2306, on your own row,
 both ways) once `%varp_mourning_quest >= ^mend1_escorted`. `mourning_teleport_crystal_N` op1
 (`t.player.inv_op(<crystal>, 1)`) lands around 2328,3170 and steps the charge 5 -> 4 -> 3 -> 2 -> 1
@@ -1935,13 +1935,13 @@ bellows through the whole sheep task (wiki Red_dye_bellows oldid 15186976). The 
 had cut the 12-coal give to 9.
 
 (h) **The Temple of Light low wall's Climb-over says "Nothing interesting happens."** -- FIXED,
-`quest_mourningsendpartii/scripts/mend2_temple.rs2`. `mourning_temple_wall_jump` (1883,4620,1 and
+`quest_mourningsendpartii/osrs243/mend2_temple.rs2`. `mourning_temple_wall_jump` (1883,4620,1 and
 1883,4658,1) crosses 1882 <-> 1884 on the wall's row, with no level, no XP and no fail roll (wiki
 "Low wall (Temple of Light)" oldid 14748714). `click_loc` answers `timeout settle_after_click` for
 the short hop, so grade the crossing on `t.world.tile()`.
 
 (i) **No boat to Miscellania; `goto` from Lumbridge to the island dock** -- FIXED
-(`quest_viking/scripts/viking_sailor.rs2`, new `area_miscellania/scripts/misc_sailor.rs2`). Rellekka
+(`quest_viking/osrs243/viking_sailor.rs2`, new `area_miscellania/osrs243/misc_sailor.rs2`). Rellekka
 `viking_sailor` (2629,3693) Talk-to or op3 Miscellania lands at 2581,3845,0. Miscellania
 `misc_sailor` (2581,3847) Talk-to or op3 Rellekka lands at 2629,3693,0. Both need The Fremennik
 Trials: `::complete quest_fremenniktrials` in setup, a Quest Helper requirement of Throne of
@@ -1953,7 +1953,7 @@ arrival mesbox. End the `chat.play` list at `player:Let's go!`, `t.await` the la
 Sources: wiki Transcript:Sailor oldid 15095248, Sailor oldid 15351110.
 
 (j) **The Port Sarim monk sails you to Entrana armed** -- FIXED,
-`areas/area_port_sarim/scripts/monk_of_entrana.rs2` `~has_entrana_restricted_items` (LostCity's proc).
+`areas/area_port_sarim/osrs243/monk_of_entrana.rs2` `~has_entrana_restricted_items` (LostCity's proc).
 After "The monk quickly searches you." the monk checks worn AND carried items. Any `weapon_*` obj,
 any wearable with an attack or defence bonus (outside the neck and ring slots and the wiki's
 exceptions: ice gloves, wizard and other robes, god capes and books, and so on), and cannon parts
@@ -2003,22 +2003,22 @@ talkToZooknock` and `goto-useTalisman` land in a 294-tile pocket past `mm_double
 was left green for the orchestrator to reopen.
 
 (c) **The camera "detached after a walk-triggered rebuild" was a slipped pitfall** -- FIXED,
-`quest_regicide/scripts/regicide_traps.rs2`. `[label,regicide_jump_pitfall]`'s slip played
+`quest_regicide/osrs243/regicide_traps.rs2`. `[label,regicide_jump_pitfall]`'s slip played
 `anim(human_death, 0)` and never ended it. The seq's last frame holds 20,000 client cycles
 (`configs/osrs243/all.seq`, and LostCity 225 alike), and while a primary seq with postanim DELAYMOVE plays,
 the client holds every walk the server sends (`World_MoverHeldByAnim`, the same as Client-TS
 `Client.ts` routeMove). So the player walked on server-side while his model, camera and minimap
 stayed at the pit, and every loc press answered `covered`. The client is faithful; no engine change.
 The slip now ends the fall a tick later (`p_delay(0); anim(null, 0);`), as LostCity's spike pit does
-(LostCity_Content2 `quest_upass/scripts/upass_grid.rs2:87-89`). Conformance
+(LostCity_Content2 `quest_upass/osrs243/upass_grid.rs2:87-89`). Conformance
 `seam.slip_fall_releases_the_walk` slips at Agility 1, lands, walks 8 tiles and reads the eye 4-10
 tiles south of the player at pose 0/383/600; without the fix it read `d -1,-15`. A quick check for
 the shape anywhere else: `t.world.camera()` against `t.world.tile()`. Any content that plays
 `human_death` on a living player must clear it (unchanged, worth a look:
-`quest_viking/scripts/viking_thorvald.rs2:326`).
+`quest_viking/osrs243/viking_thorvald.rs2:326`).
 
 (d) **The Isafdar woodspring passes both ways, and walking onto it springs it** -- FIXED,
-`regicide_traps.rs2` + `skill_agility/configs/maplink_agility.dbrow`. Before, the pass was a
+`regicide_traps.rs2` + `skill_agility/osrs243/maplink_agility.dbrow`. Before, the pass was a
 tile-keyed `~maplink_agility` lookup with one row per trap direction, and four reverse rows had been
 dropped by `tools/maplink_import.py` (its 2-tile radius misses the far side of a 3-wide loc;
 docs/MAPLINKS_REJECTS.md:273-276; a re-import must keep the four hand-added rows). Pressed from the
@@ -2041,7 +2041,7 @@ their conformance rows in the parent commit with the same tag. Five b60 door-rul
 `content_bug` on a place no walk could reach; each fix below makes the real branch reachable.
 
 (a) **Spirits of the Elid: the Water Ravine Dungeon is reached and left on foot** -- FIXED,
-`quest_spiritsoftheelid/scripts/elid_dungeon.rs2`, `.constant`, `doors/configs/doors.loc`. No
+`quest_spiritsoftheelid/osrs243/elid_dungeon.rs2`, `.constant`, `doors/osrs243/doors.loc`. No
 LostCity source; the wiki walkthrough has the rope used on the root "on the east bank". Three faults.
 (1) `desert_water_cave_root` (3369-3371,3132) stands over the waterfall pool, and every tile beside
 it is pool or cliff, so `[oplocu]` answered `I can't reach that!` from every bank tile. It is now
@@ -2060,7 +2060,7 @@ pair (`torirs_server_pack.c:1180`). A test crossing back past it names `open=` i
 Proved on a copy of the committed test with 4 test-side edits: 138/0, helper_coverage FULL.
 
 (b) **Draynor Manor's crypt stairs go down and come back up** -- FIXED, new
-`quest_vampire/scripts/vampire_crypt_stairs.rs2`, ported from LostCity
+`quest_vampire/osrs243/vampire_crypt_stairs.rs2`, ported from LostCity
 `ladders+stairs/scripts/stairs.rs2:408-424`. `cryptstairsdown`/`cryptstairsup` carried only the
 climb categories and no maplink row, so the generic `~climb` moved one plane below level 0:
 `You can't go any further.` Down now lands on 3077,9771,0 and up on 3115,3356,0. A climb-category
@@ -2068,7 +2068,7 @@ loc whose real destination is in another region is fixed with a name rung `[oplo
 quest's own scripts (it beats the category rung); bind only the ops the record has (`all.loc`).
 
 (c) **Mountain Daughter: the rockslide is two-way and the rock tent has a door** -- FIXED,
-`quest_mountaindaughter/scripts/mountaindaughter_camp.rs2` + `.constant`. No LostCity source; wiki
+`quest_mountaindaughter/osrs243/mountaindaughter_camp.rs2` + `.constant`. No LostCity source; wiki
 "Rockslide (Mountain Camp)" oldid 15360533 (the camp's entrance, Climb-over), Mountain Camp oldid
 15351048, Mountain Daughter oldid 15292291. The rockslide used to teleport to 2768,3668, a cliff tile
 walled on four sides, and only inward. Pressed from z < 3658 it now lands on 2760,3660 inside the
@@ -2081,7 +2081,7 @@ Not ported yet: the wiki gates the rockslide on starting the quest (before it, a
 climbs you down); the boulder still only prints a line, so the rockslide stays ungated.
 
 (d) **The Tourist Trap mine door lands on the door tile** -- FIXED,
-`quest_desertrescue/scripts/quest_desertrescue.rs2`, from LostCity
+`quest_desertrescue/osrs243/quest_desertrescue.rs2`, from LostCity
 `quest_desertrescue.rs2:433-440`. It used to land on 3278,9425, a walled pocket south of the exit
 door. It now lands on 3278,9426 for one tick (`p_delay(0)`) and steps through `thttmineexitl` to
 3278,9427, the mine side. A test reads the tile after the door with an await on 3278,9427, not at
@@ -2089,7 +2089,7 @@ once. Not ported: LostCity's double-door swing (no `open_and_close_double_door2`
 for `thttmineexitl/r`).
 
 (e) **One Small Favour: the Seers' roof ladder reaches the roof** -- FIXED,
-`quest_onesmallfavour/scripts/onesmallfavour_puzzles.rs2`. `favour_seer_ladder` (2715,3472,1) and
+`quest_onesmallfavour/osrs243/onesmallfavour_puzzles.rs2`. `favour_seer_ladder` (2715,3472,1) and
 `favour_roof_trapdoor` (2715,3472,3) used the generic one-plane climb categories, landing on plane 2,
 which the map blocks. Name rungs now call `~climb_ladder_to`: up to 2714,3472,3, down to
 2714,3472,1 (Quest Helper `OneSmallFavour.java:745,753`, roof zone `:365`; placements
@@ -2116,7 +2116,7 @@ two engine commits and the conformance rows in the parent commits with the same 
 on `build/orchestrator/worktrees/b61-engine/src/torirs_b61engine`, which replaces `torirs_b59door`.
 
 (a) **Fight Arena: the compound door lets the player out at any stage** -- FIXED,
-`quest_arena/scripts/arena_locs.rs2` `[oploc1,fightarena_door1]`, ported from LostCity
+`quest_arena/osrs243/arena_locs.rs2` `[oploc1,fightarena_door1]`, ported from LostCity
 `quest_arena.rs2:32-35`. A player on the door's own axis (`~check_axis`: the loc tile, which is the
 compound side of both leaves, west 2585,3141 and north 2617,3171) goes straight to
 `[label,arena_pass_door1]`, silently, before any guard, stage or disguise test. The stage/disguise
@@ -2125,7 +2125,7 @@ the player in the yard at 2608,3151) the inside press answered "This door appear
 the guard attacked, so the player was locked in. Leave on foot by the west leaf 2585,3141 -> 2583,3140.
 
 (b) **The Abyss Law rift applies Entrana's item search** -- FIXED,
-`skill_runecraft/scripts/runecraft_abyss.rs2` `[proc,abyss_rift]` calls the Port Sarim monk's
+`skill_runecraft/osrs243/runecraft_abyss.rs2` `[proc,abyss_rift]` calls the Port Sarim monk's
 `~has_entrana_restricted_items` (worn and carried). Source: wiki Abyss oldid 15228428 ("entering it
 has the same restrictions as entering Entrana") and Entrana oldid 15352889. The Law rift only; the
 other rifts have no item rule. A refused player stays in the Abyss with "The power of Saradomin
@@ -2134,7 +2134,7 @@ no source quotes it. A quest route through the Law rift carries no weapon or arm
 counts). A probe stands on 3052,4838 to reach every rift; 3045,4836 is `reach_failed` on the Law rift.
 
 (c) **Zogre Flesh Eaters: the Brentle Vahn zombie fights with its real stats** -- FIXED,
-`quest_zogreflesheaters/configs/zogreflesheaters.npc` `[zogre_human_brentle_vahn]`: 50 hitpoints,
+`quest_zogreflesheaters/osrs243/zogreflesheaters.npc` `[zogre_human_brentle_vahn]`: 50 hitpoints,
 30/30/30, crush, aggressive, undead, 50% fire weakness, `death_drop null` (wiki oldid 15272404; cache
 `all.npc` stat1-4 30/30/30/50). Before, it had no block and fought at the engine default 10 hp. Two
 facts came with it. (1) Only the FIRST `[gameval]` block across all `.npc` files survives, and a quest
@@ -2152,7 +2152,7 @@ budget: the real zombie takes about 64 ticks, against the 60 the old test allowe
 generator emitted the variable as a varp id. So walking into a mapped square OR'd a bit into a quest
 varp: Draynor Village (48,50, "Unknown Land" = variable 5 bit 5) turned `%varp_grail` spoken_crone
 4 into 36, and the Grail whistle then went to the restored realm. The generator now maps variable N
-to the `[varp<id>_musicmulti_N]` id from `interface_music/configs/music.varp` (variable 5 is varp
+to the `[varp<id>_musicmulti_N]` id from `interface_music/osrs243/music.varp` (variable 5 is varp
 24). Every quest-loop run since 350035439 (2026-08-20) had the bug: 58 of 92 greens wrote some other
 quest's varp 1-27, and none wrote its own or a staged prerequisite (audit:
 `build/seam_state/matthew-mbp-m4-b61-seam1/music/audit.json`). Draynor's bank is safe on
@@ -2184,7 +2184,7 @@ workflow and conformance changes in the parent commit with the same tag. Every r
 `build/orchestrator/worktrees/b61-engine/src/torirs_b61engine` (no engine change this pass).
 
 (a) **The Karamja glider crash pages abort on `npc_coord with no active npc`** -- FIXED,
-`area_gnome/scripts/gnome_glider.rs2`. After "Take me to Karamja please!" the script
+`area_gnome/osrs243/gnome_glider.rs2`. After "Take me to Karamja please!" the script
 `p_teleport`s the player to the wreck (2917,3058) and keeps talking as the op's npc, the pilot on
 top of the Grand Tree about 450 tiles away. This engine retires a static spawn beyond
 `TORIRSSERVER_STATIC_SPAWN_OUT` (224) of every player (`torirs_server_world.c`
@@ -2200,7 +2200,7 @@ more than 224 tiles and goes on talking must rebind the destination's npc first.
 Not changed.
 
 (b) **The Keldagrim Consortium's wide stairs land in a pocket sealed by crates** -- FIXED,
-`quest_giantdwarf/scripts/gdwarf_consortium.rs2`. Every press of
+`quest_giantdwarf/osrs243/gdwarf_consortium.rs2`. Every press of
 `dwarf_keldagrim_wide_stairs_upper` used to `p_teleport` to 2895,10210,0, inside the east stairs'
 own footprint and boxed by crates, so a walk off it timed out; both tests detoured by Varrock
 Teleport and the GE trapdoor. The two name bindings now call `~climb(1)` / `~climb(-1)`, which asks
@@ -2215,7 +2215,7 @@ detour removed, forgettabletale 307/0 and giantdwarf 379/0. OPEN: the gate and t
 lines also fire on the 2930,10180 pair, a separate building; no source says whether they should.
 
 (c) **A quest's name binding on a shared staircase sent Veldaban's HQ stair into the Laughing
-Miner** -- FIXED, `quest_forgettabletale/scripts/forget_brewing.rs2`. `[oploc1,dwarf_keldagrim_stairs_lower/upper]`
+Miner** -- FIXED, `quest_forgettabletale/osrs243/forget_brewing.rs2`. `[oploc1,dwarf_keldagrim_stairs_lower/upper]`
 were unguarded, and a name binding beats the locs' `category=climb_up/climb_down`, so every copy
 (ten lower ones, Veldaban's HQ at 2828,10215 among them) teleported into the pub. Each binding now
 guards on the pub copy's `loc_coord` (2915,10196, levels 0 and 1) and every other copy falls
@@ -2226,7 +2226,7 @@ ladder by name guards on `loc_coord` and falls through to the category's `~climb
 stair lands on its maplink dest 2828,10214,1 and the pub stair still lands 2916,10193,1.
 
 (d) **Brutus's specials: a stationary attacker dodged, and no sidestep could** -- FIXED,
-`quest_idesofmilk/scripts/idesofmilk_locs.rs2`. Both specials were measured from `npc_coord`,
+`quest_idesofmilk/osrs243/idesofmilk_locs.rs2`. Both specials were measured from `npc_coord`,
 which for a size-N npc (and the driver's npc row x,z) is its SOUTH-WEST tile, so a player beside
 his east side at z+2 stood outside the charge lane. Both zones are now measured from the 3x3
 footprint (`[proc,cowboss_side]`, `nc_size(npc_type)`), the charge lane is the footprint swept 0..4
@@ -2238,7 +2238,7 @@ so use the telegraph sequence's own length (`configs/osrs243/all.seq` frame cycl
 telegraphs are 90 cycles = 3 ticks). Proof: `brutus_after2_b62` 15/15 stationary specials hit,
 sidesteps dodged 4/4; idesofmilk copy 92/0 with `killBrutus.margin` below full hp.
 
-(e) **The Crandor ropes are not missing** -- comment fix only, `quest_dragon/scripts/crandor.rs2`.
+(e) **The Crandor ropes are not missing** -- comment fix only, `quest_dragon/osrs243/crandor.rs2`.
 The header said LostCity's `crandor_rock_opening` / `crandor_climbing_rope` / `elvarg_gate_*`
 were absent and "deferred". They are LostCity NAMES the cache does not carry; the OSRS locs exist:
 `dragon_slayer_qip_ruin_entrance` (the Hole, a maplink), `dragon_slayer_qip_climbing_rope`
@@ -2264,7 +2264,7 @@ respawn. OPEN (owner, design): should a landing drop a retaliate queue whose att
 reach? No source says so; not changed.
 
 (g) **Zogre Flesh Eaters' tomb doors teleport to the boss floor from either side** -- FIXED,
-`quest_zogreflesheaters/scripts/zogre_finish.rs2` `[proc,zfe_tomb_door]`. Each press used to
+`quest_zogreflesheaters/osrs243/zogre_finish.rs2` `[proc,zfe_tomb_door]`. Each press used to
 `p_teleport` to 2480,9446,0 on the boss floor, so the stairs were skipped and a player on the boss
 floor had no walk out (the test left by Camelot Teleport). Each press now walks the player through
 the leaf pressed to its far side (the `door_walkthrough_try` shape, `~check_axis_locactive` +
@@ -2288,7 +2288,7 @@ the parent commit with the same tag. Every run used
 `build/orchestrator/worktrees/b61-engine/src/torirs_b61engine` (no engine change this pass).
 
 (a) **The Dorgesh-Kaan station doorway lands on a walled-off train platform; `walk_to` Tegdak
-stalls at 2488,5536** -- FIXED, `quest_anothersliceofham/scripts/slice_zanik.rs2`.
+stalls at 2488,5536** -- FIXED, `quest_anothersliceofham/osrs243/slice_zanik.rs2`.
 `slice_goblin_station_entrance` (2695,5277,1) had one maplink row, `[maplink_1_42_82_8_29]`, dest
 2488,5536,0: the FINISHED station's platform, a 296-tile room the static map walls off from the
 dig where Tegdak works (2512,5562), with no quest-state test. A new name binding
@@ -2321,7 +2321,7 @@ to know which op locs leave a passage open.
 ## Seam pass matthew-mbp-m4-b63-seam1 (2026-10-05, batch matthew-mbp-m4-b63)
 
 (a) **Haunted Mine: the lift lands in the flooded pool and no walk leaves it; use-key-on-valve
-says "Nothing interesting happens."** -- FIXED, `quest_hauntedmine/scripts/hauntedmine_dungeon.rs2`.
+says "Nothing interesting happens."** -- FIXED, `quest_hauntedmine/osrs243/hauntedmine_dungeon.rs2`.
 Every descent `p_teleport`ed to 2726,4455,0, inside a water pool whose south row (z 4453) the map
 blocks (`walk_to 2725,4452 ... stalled at 2725,4454`), and the valve had only Turn, which read the
 key from the pack. Now the descent wades out by `p_exactmove` to the south shore
@@ -2339,7 +2339,7 @@ unlock (liftpoweredonce's new meaning).
 
 (b) **Ratcatchers: reading the directions moves nobody; the trellis lands on a one-tile ledge; the
 Port Sarim manhole lands on a dead tile; the rat pits' ladder lands in a field** -- FIXED,
-`quest_ratcatchers/scripts/ratcatchers.rs2`. The directions now open the transcript's prompt
+`quest_ratcatchers/osrs243/ratcatchers.rs2`. The directions now open the transcript's prompt
 (`mesbox:The scroll contains directions to a manor`, `choose:Follow the directions to the house.`)
 and teleport to 2847,5066,0 (Quest Helper `RatCatchers.java:336`, the first climbTrellis point;
 wiki: "you are teleported there instantly"), with the transcript's refusals (not from Ardougne, no
@@ -2354,7 +2354,7 @@ first. OPEN: the trellis down-climb still lands inside the ground floor (FIXED m
 the "from Ardougne" box (map squares 38-42 x 49-52) is not sourced.
 
 (c) **Lost Tribe: the tunnel floor carries two, three, four brooches** -- FIXED,
-`quest_losttribe/scripts/losttribe.rs2` `[proc,lost_tribe_lay_brooch]`. The dig and every squeeze
+`quest_losttribe/osrs243/losttribe.rs2` `[proc,lost_tribe_lay_brooch]`. The dig and every squeeze
 through the hole each `obj_add`ed one, and `obj_add(..., 0)` never despawns (SS_OP_OBJ_ADD maps a
 duration <= 0 to -1), so they stacked forever. Now one proc lays it only when neither the player
 (backpack, bank) nor the tile (`obj_find`) has one. The general fact: content that re-lays a quest
@@ -2362,8 +2362,8 @@ item on entry must `obj_find` the tile first (`slugmenace_witchaven.rs2:180` has
 Proof: ltbrooch_before tile count 4 / ltbrooch_after 1; the committed test copy 178/0.
 
 (d) **Watchtower: Gu'Tanoth's gates stood open 500 ticks after an earned opening** -- FIXED,
-`quest_itwatchtower/scripts/ogre_guard.rs2`. `open_gutanoth_gate` called the shared
-`~open_double_door_left/right` (`doors/scripts/doubledoors.rs2`, loc_del/loc_add 500), so once a
+`quest_itwatchtower/osrs243/ogre_guard.rs2`. `open_gutanoth_gate` called the shared
+`~open_double_door_left/right` (`doors/osrs243/doubledoors.rs2`, loc_del/loc_add 500), so once a
 friend of the ogres opened a gate anyone walked through at stage 2 (gutanoth_probe_pre s3). It now
 does LostCity's `~open_and_close_double_door2` (`quest_itwatchtower.rs2:274-281`): the player is
 walked through and both leaves come back in 3 ticks. The claim the pass was opened for (the NW gate
@@ -2404,7 +2404,7 @@ The rest were reopened with their gotos named.
 ## Seam pass matthew-mbp-m4-b64-seam1 (2026-10-05, batch matthew-mbp-m4-b64)
 
 (a) **Biohazard: a teleport keeps the plague sample and the three vials; `teleport.rs2` listed the
-plague sample among its "Dropped" post-checks** -- comment only, `skill_magic/scripts/spells/
+plague sample among its "Dropped" post-checks** -- comment only, `skill_magic/osrs243/spells/
 teleport.rs2` header. The pack is right: OSRS removed the rule on 25 July 2019 ("Teleporting with
 the plague sample and vials no longer breaks them.", wiki Biohazard oldid 15256425, Changes;
 `docs/quests/biohazard.md:58-64`, `:239`). LostCity (2004) still deletes it in `[proc,
@@ -2415,8 +2415,8 @@ Proof: b64s1_biohaz_tele 6/6, a real Varrock Teleport landed 3213,3424,0 with pl
 the three vials held.
 
 (b) **Ratcatchers: the trellis top's Climb-down lands INSIDE the house (2844,5104,0); the garden
-gates swing open and lead nowhere** -- FIXED, `quest_ratcatchers/scripts/ratcatchers.rs2`
-`[proc,ratcatch_leave_grounds]` and `doors/configs/doors_selfstage.loc`. Both ways out of the grounds
+gates swing open and lead nowhere** -- FIXED, `quest_ratcatchers/osrs243/ratcatchers.rs2`
+`[proc,ratcatch_leave_grounds]` and `doors/osrs243/doors_selfstage.loc`. Both ways out of the grounds
 now `p_telejump` to 2570,3322,0, the open tile outside Jimmy Dazzler's front door (poshdoor
 2569,3322), inside `~ratcatch_in_ardougne` so the directions work again from there. The trellis
 top (`[oploc1,vc_blank_trellis_top_trigger]`): "Climb back down the trellis to return to Ardougne OR
@@ -2447,10 +2447,10 @@ owner set back to green in d3427b3fe). The first five were reopened.
 
 (a) **Golem / Shadow of the Storm: the Uzer portal landed in an empty map square (3544,4952,0),
 the throne room's exit portal looped back into it, and the ruin stairs landed on their own
-footprint** -- FIXED in content. `quest_golem/configs/golem.constant`: `^golem_demon_lair` is now
+footprint** -- FIXED in content. `quest_golem/osrs243/golem.constant`: `^golem_demon_lair` is now
 2720,4884,2 (the throne room floor beside its exit portal) and the new `^golem_ruin_portal` is
 2721,4911,0; the golem arm of `[oploc1,golem_demon_portal]` (`golem_portal.rs2`) says "You step
-into the portal." and lands there. `quest_shadowstorm/scripts/shadowstorm_dye.rs2` no longer binds
+into the portal." and lands there. `quest_shadowstorm/osrs243/shadowstorm_dye.rs2` no longer binds
 `golem_insidestairs_top` / `golem_insidestairs_base` (and `^sots_stairs` is gone), so the stairs
 fall through to their `ladders.loc` category, `~climb`, then `~maplink_try`: Climb-down from
 3491,3090,0 lands 2721,4886,0 at the stairs' base; Climb-up lands 3491,3090,0, the open arch
@@ -2546,7 +2546,7 @@ maplink miss is the +1 PLANE default, so a rowless copy stood the player on plan
 dungeon tile: Clock Tower's white-room ladder `2575,9656,0 -> 2575,9656,1`, the Asgarnian Ice
 Dungeon ladder `3009,9550,0 -> 3009,9550,1` (scratch `lfc_pre`, both FAIL). 49 copies are placed,
 all underground (z 9482 and up); 21 have no row from any side. A name binding
-`[oploc1,ladder_from_cellar]` in `ladders_stairs/scripts/ladders.rs2` (beside `ladder_cellar`'s)
+`[oploc1,ladder_from_cellar]` in `ladders_stairs/osrs243/ladders.rs2` (beside `ladder_cellar`'s)
 animates, lets a maplink row answer first (`~maplink_try(1)`), and otherwise `p_telejump`s to
 `movecoord(coord, 0, 0, -6400)`. Source: LostCity_Content2
 `scripts/ladders+stairs/scripts/ladders.rs2:87-94` `[oploc1,loc_1755]` (-6400), whose 1755 is placed
@@ -2624,7 +2624,7 @@ fade: no page shows for about 4 ticks), await the landing tile AND a mounted pag
 branch starts the quest (the transcript's ends the talk); parity work for docs/quests/rum_deal.md.
 
 (c) **Braindeath Island's staircases have maplink rows** (braindeath_island_staircases_have_no_
-maplink_rows_and_climb_into_sealed_pockets). New `quest_rumdeal/configs/rumdeal_maplink.dbrow`, 28
+maplink_rows_and_climb_into_sealed_pockets). New `quest_rumdeal/osrs243/rumdeal_maplink.dbrow`, 28
 rows: `deal_stairs_bottom` 2137/2149/2163,5088 r1 climb up from every approach tile (south side
 x..x+2,5087 and both ends) to x/x+1,5089,1, the top's only open side; `deal_stairs_top` climbs down
 to x/x+1,5087,0. The 2129 pair runs west <-> east (2128,5094-5096 <-> 2130,5095/5096,1). The client
@@ -2668,7 +2668,7 @@ outside it. crest 165/0 and betweenarock 207/0 stay green.
 
 (f) **Rum Deal's Evil spirit and Wanted!'s Solus fight on their own stats** (quest_bosses_fight_on_
 engine_default_stats_...) -- gaps-combat: A quest boss with no `hitpoints=` fights on the engine's 10.
-New `quest_rumdeal/configs/rumdeal.npc [deal_evil_spirit]` (wiki Evil_spirit oldid 15199641; cache
+New `quest_rumdeal/osrs243/rumdeal.npc [deal_evil_spirit]` (wiki Evil_spirit oldid 15199641; cache
 all.npc:16097 agrees) and a `[solus]` block in `wanted.npc` (wiki Solus_Dellagar oldid 15204754;
 all.npc:140108). Both are AUDITED_OVERRIDES in `tools/generate_quest_combat_manifest.py` and checked
 by `tools/check_quest_combat_contract.py`. Proof: spirit 16 -> 56 ticks to kill (`hp no bar ->
@@ -2688,16 +2688,16 @@ reads "start tile solid" to reach.py: walk off it, never goto from it. A fenkens
 201/0, FULL.
 
 (i) **A scratch A/B against HEAD content** needs both env vars: the server reads `.dbrow`/`.param`
-configs from `TORIRSSERVER_CONTENT/server/scripts` at run time, not only from script.dat. Point
+configs from `TORIRSSERVER_CONTENT/scripts` at run time, not only from script.dat. Point
 `TORIRSSERVER_CONTENT` at a scratch copy of the tree (other top-level dirs symlinked) AND
-`TORIRSSERVER_SCRIPTS` at a script.dat compiled from it (`sscompile --src <copy>/server/scripts
+`TORIRSSERVER_SCRIPTS` at a script.dat compiled from it (`sscompile --src <copy>/scripts
 --content-root <copy>`). That never touches the shared tree (running.md, "To show a content seam's
 behaviour BEFORE the fix").
 
 ## Seam pass matthew-mbp-m4-b68-seam1 (2026-10-06, batch matthew-mbp-m4-b68)
 
 (a) **A teleport tablet needs no Magic level** (teleport_tablets_refuse_below_the_spells_magic_level).
-`[label,use_teleport_tablet]` (`skill_magic/scripts/spells/teleport_tablet.rs2`) refused a tablet
+`[label,use_teleport_tablet]` (`skill_magic/osrs243/spells/teleport_tablet.rs2`) refused a tablet
 below the spell's Magic level ("Your Magic level is not high enough to use this tablet."). The wiki
 says otherwise: "Magic tablet" oldid 15359329 ("Using one has no level requirements.") and
 "Fenkenstrain's castle teleport (tablet)" oldid 15187520 ("The player does not need to have the
@@ -2711,7 +2711,7 @@ names Priest in Peril + Drezel's warning; no varp source for the warning was fou
 gated.
 
 (b) **A before-run on the pre-edit pack without a worktree.** Copy
-`OSRS-Content/osrs-content/server/scripts/build/script.{dat,idx}` aside BEFORE rebuilding, then
+`OSRS-Content/osrs-content/build/scripts/osrs243/script.{dat,idx}` aside BEFORE rebuilding, then
 run with `TORIRSSERVER_SCRIPTS=<copy> TORIRSSERVER_ALLOW_STALE_SCRIPTS=1` (configs read at run time
 still come from the tree: see b67-seam1 (i) for a config A/B).
 

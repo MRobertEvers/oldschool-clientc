@@ -1,5 +1,5 @@
 # repl_all.sh LABEL [TP]: torirs's pair on a tree copy where, for every config type, the first revision file
-# (server/scripts/osrs243/...) of pack/torirs/<type>.packsources is listed from its world copy
+# (scripts/<feature>/osrs243/...) of pack/torirs/<type>.packsources is listed from its world copy
 # (server/scripts/torirs/replaces/...), as the editor writes it. Pair kept in build/pk8rep/LABEL.
 set -u
 S=/mnt/c/Users/mrobe/AppData/Local/Temp/claude/c8d9a7b9919f0bb8/b8178dfc-e47a-5920-be15-66c9b6d8e610/scratchpad/impl

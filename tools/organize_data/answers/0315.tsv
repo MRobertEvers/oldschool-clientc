@@ -1,247 +1,247 @@
 type	id	name	home_folder	home_file	confidence	reason
-loc	29945	tox_olmic_statue_broken	areas/area_quidamortem	configs/quidamortem.loc	high	stem tox_; placed quidamortem
-loc	29946	tox_olmic_statue_head	areas/area_quidamortem	configs/quidamortem.loc	high	stem tox_; placed quidamortem
-loc	29921	tox_pillar1	areas/area_quidamortem	configs/quidamortem.loc	high	stem tox_; placed quidamortem
-loc	29922	tox_pillar2	areas/area_quidamortem	configs/quidamortem.loc	high	stem tox_; placed quidamortem
-loc	29923	tox_pillar_fallen1	areas/area_quidamortem	configs/quidamortem.loc	high	stem tox_; placed quidamortem
-loc	29932	tox_pillar_wall1	areas/area_quidamortem	configs/quidamortem.loc	high	stem tox_; placed quidamortem
-loc	29934	tox_pillar_wall2	areas/area_quidamortem	configs/quidamortem.loc	high	stem tox_; placed quidamortem
-loc	29933	tox_pillar_wall1_mirror	areas/area_quidamortem	configs/quidamortem.loc	high	stem tox_; placed quidamortem
-loc	29928	tox_pillartall1	areas/area_quidamortem	configs/quidamortem.loc	high	stem tox_; placed quidamortem
-loc	29929	tox_pillartall1_top	areas/area_quidamortem	configs/quidamortem.loc	high	stem tox_; placed quidamortem
-loc	29939	tox_temple_roof_ne	areas/area_quidamortem	configs/quidamortem.loc	high	stem tox_; placed quidamortem
-loc	29938	tox_temple_roof_se	areas/area_quidamortem	configs/quidamortem.loc	high	stem tox_; placed quidamortem
-loc	29940	tox_temple_roof_sw	areas/area_quidamortem	configs/quidamortem.loc	high	stem tox_; placed quidamortem
-loc	29953	tox_tiles_a	areas/area_quidamortem	configs/quidamortem.loc	high	stem tox_; placed quidamortem
-loc	29954	tox_tiles_b	areas/area_quidamortem	configs/quidamortem.loc	high	stem tox_; placed quidamortem
-loc	29955	tox_tiles_c	areas/area_quidamortem	configs/quidamortem.loc	high	stem tox_; placed quidamortem
-loc	29960	tox_tiles_corner_a	areas/area_quidamortem	configs/quidamortem.loc	high	stem tox_; placed quidamortem
-loc	29956	tox_tiles_d	areas/area_quidamortem	configs/quidamortem.loc	high	stem tox_; placed quidamortem
-loc	29962	tox_tiles_diag_lg	areas/area_quidamortem	configs/quidamortem.loc	high	stem tox_; placed quidamortem
-loc	29963	tox_tiles_diag_sm	areas/area_quidamortem	configs/quidamortem.loc	high	stem tox_; placed quidamortem
-loc	29957	tox_tiles_e	areas/area_quidamortem	configs/quidamortem.loc	high	stem tox_; placed quidamortem
-loc	29958	tox_tiles_edge_a	areas/area_quidamortem	configs/quidamortem.loc	high	stem tox_; placed quidamortem
-loc	29959	tox_tiles_edge_b	areas/area_quidamortem	configs/quidamortem.loc	high	stem tox_; placed quidamortem
-loc	29961	tox_tiles_inner_a	areas/area_quidamortem	configs/quidamortem.loc	high	stem tox_; placed quidamortem
-loc	29964	tox_tiles_red_1	areas/area_quidamortem	configs/quidamortem.loc	high	stem tox_; placed quidamortem
-loc	29965	tox_tiles_red_2	areas/area_quidamortem	configs/quidamortem.loc	high	stem tox_; placed quidamortem
-loc	29966	tox_tiles_red_3	areas/area_quidamortem	configs/quidamortem.loc	high	stem tox_; placed quidamortem
-loc	29968	tox_tiles_red_5	areas/area_quidamortem	configs/quidamortem.loc	high	stem tox_; placed quidamortem
-loc	29969	tox_tiles_red_6	areas/area_quidamortem	configs/quidamortem.loc	high	stem tox_; placed quidamortem
-loc	29970	tox_tiles_red_7	areas/area_quidamortem	configs/quidamortem.loc	high	stem tox_; placed quidamortem
-loc	29972	tox_tiles_red_9	areas/area_quidamortem	configs/quidamortem.loc	high	stem tox_; placed quidamortem
-loc	29973	tox_tiles_red_10	areas/area_quidamortem	configs/quidamortem.loc	high	stem tox_; placed quidamortem
-loc	29974	tox_tiles_red_11	areas/area_quidamortem	configs/quidamortem.loc	high	stem tox_; placed quidamortem
-loc	46200	tox_tiles_red_9_raid_icon	areas/area_quidamortem	configs/quidamortem.loc	high	stem tox_; placed quidamortem
-loc	29937	tox_xeric_statue	areas/area_quidamortem	configs/quidamortem.loc	high	stem tox_; placed quidamortem
-loc	639	track_curve_a	general	configs/track.loc	medium	mine track in several areas
-loc	640	track_curve_b	general	configs/track.loc	medium	mine track in several areas
-loc	641	track_curve_c	general	configs/track.loc	medium	mine track in several areas
-loc	642	track_curve_d	general	configs/track.loc	medium	mine track in several areas
-loc	4943	track_flooded	general	configs/track.loc	medium	mine track in several areas
-loc	643	track_points_a	general	configs/track.loc	medium	mine track in several areas
-loc	644	track_points_b	general	configs/track.loc	medium	mine track in several areas
-loc	4998	track_points_b_mirrored	general	configs/track.loc	medium	mine track in several areas
-loc	645	track_points_c	general	configs/track.loc	medium	mine track in several areas
-loc	646	track_points_d	general	configs/track.loc	medium	mine track in several areas
-loc	638	trackstraight_gdecor	general	configs/track.loc	medium	mine track in several areas
-loc	34733	trail_mimic_enabler	minigames/game_trail	configs/trail.loc	medium	stem trail_
-loc	20001	trail_purple_fire	minigames/game_trail	configs/trail.loc	medium	stem trail_
-loc	20000	trail_white_fire	minigames/game_trail	configs/trail.loc	medium	stem trail_
-loc	48194	transport_cart01_lassar01	areas/area_lassar_undercity	configs/lassar_undercity.loc	medium	placed lassar undercity
-loc	47960	transport_cart01_lassar01_shadow	areas/area_lassar_undercity	configs/lassar_undercity.loc	medium	placed lassar undercity
-loc	7389	transportation_icon	general	configs/transportation_icon.loc	medium	map icon family, many areas
-loc	13489	transportation_icon_aiq	general	configs/transportation_icon.loc	medium	map icon family, many areas
-loc	13488	transportation_icon_air	general	configs/transportation_icon.loc	medium	map icon family, many areas
-loc	13487	transportation_icon_ais	general	configs/transportation_icon.loc	medium	map icon family, many areas
-loc	56167	transportation_icon_ajp	general	configs/transportation_icon.loc	medium	map icon family, many areas
-loc	56170	transportation_icon_ajq	general	configs/transportation_icon.loc	medium	map icon family, many areas
-loc	56169	transportation_icon_ajr	general	configs/transportation_icon.loc	medium	map icon family, many areas
-loc	56168	transportation_icon_ajs	general	configs/transportation_icon.loc	medium	map icon family, many areas
-loc	56163	transportation_icon_akp	general	configs/transportation_icon.loc	medium	map icon family, many areas
-loc	56166	transportation_icon_akq	general	configs/transportation_icon.loc	medium	map icon family, many areas
-loc	56165	transportation_icon_akr	general	configs/transportation_icon.loc	medium	map icon family, many areas
-loc	56164	transportation_icon_aks	general	configs/transportation_icon.loc	medium	map icon family, many areas
-loc	13490	transportation_icon_alp	general	configs/transportation_icon.loc	medium	map icon family, many areas
-loc	40963	transportation_icon_alq	general	configs/transportation_icon.loc	medium	map icon family, many areas
-loc	31977	transportation_icon_alr	general	configs/transportation_icon.loc	medium	map icon family, many areas
-loc	27779	transportation_icon_als	general	configs/transportation_icon.loc	medium	map icon family, many areas
-loc	56203	transportation_icon_bip	general	configs/transportation_icon.loc	medium	map icon family, many areas
-loc	56206	transportation_icon_biq	general	configs/transportation_icon.loc	medium	map icon family, many areas
-loc	56204	transportation_icon_bis	general	configs/transportation_icon.loc	medium	map icon family, many areas
-loc	56215	transportation_icon_bjp	general	configs/transportation_icon.loc	medium	map icon family, many areas
-loc	56217	transportation_icon_bjr	general	configs/transportation_icon.loc	medium	map icon family, many areas
-loc	56216	transportation_icon_bjs	general	configs/transportation_icon.loc	medium	map icon family, many areas
-loc	56211	transportation_icon_bkp	general	configs/transportation_icon.loc	medium	map icon family, many areas
-loc	56214	transportation_icon_bkq	general	configs/transportation_icon.loc	medium	map icon family, many areas
-loc	56213	transportation_icon_bkr	general	configs/transportation_icon.loc	medium	map icon family, many areas
-loc	56207	transportation_icon_blp	general	configs/transportation_icon.loc	medium	map icon family, many areas
-loc	56209	transportation_icon_blr	general	configs/transportation_icon.loc	medium	map icon family, many areas
-loc	56208	transportation_icon_bls	general	configs/transportation_icon.loc	medium	map icon family, many areas
-loc	56187	transportation_icon_cip	general	configs/transportation_icon.loc	medium	map icon family, many areas
-loc	56190	transportation_icon_ciq	general	configs/transportation_icon.loc	medium	map icon family, many areas
-loc	56189	transportation_icon_cir	general	configs/transportation_icon.loc	medium	map icon family, many areas
-loc	56188	transportation_icon_cis	general	configs/transportation_icon.loc	medium	map icon family, many areas
-loc	56202	transportation_icon_cjq	general	configs/transportation_icon.loc	medium	map icon family, many areas
-loc	56201	transportation_icon_cjr	general	configs/transportation_icon.loc	medium	map icon family, many areas
-loc	56195	transportation_icon_ckp	general	configs/transportation_icon.loc	medium	map icon family, many areas
-loc	56198	transportation_icon_ckq	general	configs/transportation_icon.loc	medium	map icon family, many areas
-loc	56197	transportation_icon_ckr	general	configs/transportation_icon.loc	medium	map icon family, many areas
-loc	56196	transportation_icon_cks	general	configs/transportation_icon.loc	medium	map icon family, many areas
-loc	56191	transportation_icon_clp	general	configs/transportation_icon.loc	medium	map icon family, many areas
-loc	56193	transportation_icon_clr	general	configs/transportation_icon.loc	medium	map icon family, many areas
-loc	56192	transportation_icon_cls	general	configs/transportation_icon.loc	medium	map icon family, many areas
-loc	56171	transportation_icon_dip	general	configs/transportation_icon.loc	medium	map icon family, many areas
-loc	56173	transportation_icon_dir	general	configs/transportation_icon.loc	medium	map icon family, many areas
-loc	56172	transportation_icon_dis	general	configs/transportation_icon.loc	medium	map icon family, many areas
-loc	56183	transportation_icon_djp	general	configs/transportation_icon.loc	medium	map icon family, many areas
-loc	56185	transportation_icon_djr	general	configs/transportation_icon.loc	medium	map icon family, many areas
-loc	56179	transportation_icon_dkp	general	configs/transportation_icon.loc	medium	map icon family, many areas
-loc	56181	transportation_icon_dkr	general	configs/transportation_icon.loc	medium	map icon family, many areas
-loc	56180	transportation_icon_dks	general	configs/transportation_icon.loc	medium	map icon family, many areas
-loc	56175	transportation_icon_dlp	general	configs/transportation_icon.loc	medium	map icon family, many areas
-loc	56178	transportation_icon_dlq	general	configs/transportation_icon.loc	medium	map icon family, many areas
-loc	56177	transportation_icon_dlr	general	configs/transportation_icon.loc	medium	map icon family, many areas
-loc	56176	transportation_icon_dls	general	configs/transportation_icon.loc	medium	map icon family, many areas
-loc	61008	trap_sangvesti_floor01_default01	areas/area_vampyrium	configs/vampyrium.loc	medium	placed vampyrium; family stem
-loc	61009	trap_sangvesti_floor02_default01	areas/area_vampyrium	configs/vampyrium.loc	medium	placed vampyrium; family stem
-loc	61010	trap_sangvesti_floor03_default01	areas/area_vampyrium	configs/vampyrium.loc	medium	placed vampyrium; family stem
-loc	1580	trapdoor_level1	ladders_stairs	configs/ladders.loc	medium	trapdoor in several areas
-loc	46865	trapdoor_locked_noop	areas/area_desert	configs/desert.loc	medium	placed desert high
-loc	1578	trapdoor_nonactive	ladders_stairs	configs/ladders.loc	medium	trapdoor in several areas
-loc	41410	trawler_crate_axes	minigames/game_trawler	configs/trawler.loc	high	stem trawler; lostcity trawler
-loc	41408	trawler_crate_bucket	minigames/game_trawler	configs/trawler.loc	high	stem trawler; lostcity trawler
-loc	41409	trawler_crate_hammer	minigames/game_trawler	configs/trawler.loc	high	stem trawler; lostcity trawler
-loc	37353	trawler_hull_00	minigames/game_trawler	configs/trawler.loc	high	stem trawler; lostcity trawler
-loc	37354	trawler_hull_01	minigames/game_trawler	configs/trawler.loc	high	stem trawler; lostcity trawler
-loc	37355	trawler_hull_02	minigames/game_trawler	configs/trawler.loc	high	stem trawler; lostcity trawler
-loc	37356	trawler_hull_03	minigames/game_trawler	configs/trawler.loc	high	stem trawler; lostcity trawler
-loc	37357	trawler_hull_04	minigames/game_trawler	configs/trawler.loc	high	stem trawler; lostcity trawler
-loc	37358	trawler_hull_05	minigames/game_trawler	configs/trawler.loc	high	stem trawler; lostcity trawler
-loc	37359	trawler_hull_06	minigames/game_trawler	configs/trawler.loc	high	stem trawler; lostcity trawler
-loc	37360	trawler_hull_07	minigames/game_trawler	configs/trawler.loc	high	stem trawler; lostcity trawler
-loc	37361	trawler_hull_08	minigames/game_trawler	configs/trawler.loc	high	stem trawler; lostcity trawler
-loc	37362	trawler_hull_09	minigames/game_trawler	configs/trawler.loc	high	stem trawler; lostcity trawler
-loc	37363	trawler_hull_10	minigames/game_trawler	configs/trawler.loc	high	stem trawler; lostcity trawler
-loc	37364	trawler_hull_11	minigames/game_trawler	configs/trawler.loc	high	stem trawler; lostcity trawler
-loc	37365	trawler_hull_12	minigames/game_trawler	configs/trawler.loc	high	stem trawler; lostcity trawler
-loc	37366	trawler_hull_13	minigames/game_trawler	configs/trawler.loc	high	stem trawler; lostcity trawler
-loc	37367	trawler_hull_14	minigames/game_trawler	configs/trawler.loc	high	stem trawler; lostcity trawler
-loc	37368	trawler_hull_15	minigames/game_trawler	configs/trawler.loc	high	stem trawler; lostcity trawler
-loc	41400	trawler_shiprail	minigames/game_trawler	configs/trawler.loc	high	stem trawler; lostcity trawler
-loc	41398	trawler_shiprail_broken	minigames/game_trawler	configs/trawler.loc	high	stem trawler; lostcity trawler
-loc	41402	trawler_shiprail_broken_floor	minigames/game_trawler	configs/trawler.loc	high	stem trawler; lostcity trawler
-loc	41403	trawler_shiprail_broken_floor_op	minigames/game_trawler	configs/trawler.loc	high	stem trawler; lostcity trawler
-loc	41399	trawler_shiprail_broken_op	minigames/game_trawler	configs/trawler.loc	high	stem trawler; lostcity trawler
-loc	41401	trawler_shiprail_inactive	minigames/game_trawler	configs/trawler.loc	high	stem trawler; lostcity trawler
-loc	58143	trawler_update_hullwall01	minigames/game_trawler	configs/trawler.loc	high	stem trawler; lostcity trawler
-loc	58145	trawler_update_hullwall02	minigames/game_trawler	configs/trawler.loc	high	stem trawler; lostcity trawler
-loc	58144	trawler_update_hullwall01_mirror	minigames/game_trawler	configs/trawler.loc	high	stem trawler; lostcity trawler
-loc	58142	trawler_update_net_raised	minigames/game_trawler	configs/trawler.loc	high	stem trawler; lostcity trawler
-loc	2479	trawlernet_raised_l	minigames/game_trawler	configs/trawler.loc	high	stem trawler; lostcity trawler
-loc	2179	trawlernet_raised_l_base1_nohull	minigames/game_trawler	configs/trawler.loc	high	stem trawler; lostcity trawler
-loc	2196	trawlernet_raised_l_base2_nohull	minigames/game_trawler	configs/trawler.loc	high	stem trawler; lostcity trawler
-loc	2197	trawlernet_raised_l_base3_nohull	minigames/game_trawler	configs/trawler.loc	high	stem trawler; lostcity trawler
-loc	2289	trawlernet_raised_l_mid1_nohull	minigames/game_trawler	configs/trawler.loc	high	stem trawler; lostcity trawler
-loc	2465	trawlernet_raised_l_mid2_nohull	minigames/game_trawler	configs/trawler.loc	high	stem trawler; lostcity trawler
-loc	2466	trawlernet_raised_l_mid3_nohull	minigames/game_trawler	configs/trawler.loc	high	stem trawler; lostcity trawler
-loc	2177	trawlernet_raised_l_nohull	minigames/game_trawler	configs/trawler.loc	high	stem trawler; lostcity trawler
-loc	2470	trawlernet_raised_l_top1_nohull	minigames/game_trawler	configs/trawler.loc	high	stem trawler; lostcity trawler
-loc	2471	trawlernet_raised_l_top2_nohull	minigames/game_trawler	configs/trawler.loc	high	stem trawler; lostcity trawler
-loc	2472	trawlernet_raised_l_top3_nohull	minigames/game_trawler	configs/trawler.loc	high	stem trawler; lostcity trawler
-loc	2480	trawlernet_raised_r	minigames/game_trawler	configs/trawler.loc	high	stem trawler; lostcity trawler
-loc	2198	trawlernet_raised_r_base1_nohull	minigames/game_trawler	configs/trawler.loc	high	stem trawler; lostcity trawler
-loc	2212	trawlernet_raised_r_base2_nohull	minigames/game_trawler	configs/trawler.loc	high	stem trawler; lostcity trawler
-loc	2213	trawlernet_raised_r_base3_nohull	minigames/game_trawler	configs/trawler.loc	high	stem trawler; lostcity trawler
-loc	2467	trawlernet_raised_r_mid1_nohull	minigames/game_trawler	configs/trawler.loc	high	stem trawler; lostcity trawler
-loc	2468	trawlernet_raised_r_mid2_nohull	minigames/game_trawler	configs/trawler.loc	high	stem trawler; lostcity trawler
-loc	2469	trawlernet_raised_r_mid3_nohull	minigames/game_trawler	configs/trawler.loc	high	stem trawler; lostcity trawler
-loc	2178	trawlernet_raised_r_nohull	minigames/game_trawler	configs/trawler.loc	high	stem trawler; lostcity trawler
-loc	2473	trawlernet_raised_r_top1_nohull	minigames/game_trawler	configs/trawler.loc	high	stem trawler; lostcity trawler
-loc	2474	trawlernet_raised_r_top2_nohull	minigames/game_trawler	configs/trawler.loc	high	stem trawler; lostcity trawler
-loc	2475	trawlernet_raised_r_top3_nohull	minigames/game_trawler	configs/trawler.loc	high	stem trawler; lostcity trawler
-loc	10627	treasure_trail_destination	minigames/game_trail	configs/trail.loc	medium	stem treasure_trail
-loc	10632	treasure_trail_destination_diag	minigames/game_trail	configs/trail.loc	medium	stem treasure_trail
-loc	10636	treasure_trail_destination_diag4	minigames/game_trail	configs/trail.loc	medium	stem treasure_trail
-loc	10628	treasure_trail_destination_offset	minigames/game_trail	configs/trail.loc	medium	stem treasure_trail
-loc	10629	treasure_trail_destination_offset2	minigames/game_trail	configs/trail.loc	medium	stem treasure_trail
-loc	10630	treasure_trail_destination_offset3	minigames/game_trail	configs/trail.loc	medium	stem treasure_trail
-loc	10631	treasure_trail_destination_offset4	minigames/game_trail	configs/trail.loc	medium	stem treasure_trail
-loc	10633	treasure_trail_destination_offset5	minigames/game_trail	configs/trail.loc	medium	stem treasure_trail
-loc	2089	treasureflower	areas/area_falador	configs/falador.loc	medium	placed falador high
-loc	52449	tree_cypress01_medium01	areas/area_varlamore	configs/varlamore.loc	medium	placed varlamore
-loc	52450	tree_cypress01_medium01_wide	areas/area_varlamore	configs/varlamore.loc	medium	placed varlamore
-loc	52448	tree_cypress01_short01	areas/area_varlamore	configs/varlamore.loc	medium	placed varlamore
-loc	57209	tree_cypress01_small01	areas/area_varlamore	configs/varlamore.loc	medium	placed varlamore
-loc	52451	tree_cypress01_tall01	areas/area_varlamore	configs/varlamore.loc	medium	placed varlamore
+loc	29945	tox_olmic_statue_broken	areas/area_quidamortem	quidamortem.loc	high	stem tox_; placed quidamortem
+loc	29946	tox_olmic_statue_head	areas/area_quidamortem	quidamortem.loc	high	stem tox_; placed quidamortem
+loc	29921	tox_pillar1	areas/area_quidamortem	quidamortem.loc	high	stem tox_; placed quidamortem
+loc	29922	tox_pillar2	areas/area_quidamortem	quidamortem.loc	high	stem tox_; placed quidamortem
+loc	29923	tox_pillar_fallen1	areas/area_quidamortem	quidamortem.loc	high	stem tox_; placed quidamortem
+loc	29932	tox_pillar_wall1	areas/area_quidamortem	quidamortem.loc	high	stem tox_; placed quidamortem
+loc	29934	tox_pillar_wall2	areas/area_quidamortem	quidamortem.loc	high	stem tox_; placed quidamortem
+loc	29933	tox_pillar_wall1_mirror	areas/area_quidamortem	quidamortem.loc	high	stem tox_; placed quidamortem
+loc	29928	tox_pillartall1	areas/area_quidamortem	quidamortem.loc	high	stem tox_; placed quidamortem
+loc	29929	tox_pillartall1_top	areas/area_quidamortem	quidamortem.loc	high	stem tox_; placed quidamortem
+loc	29939	tox_temple_roof_ne	areas/area_quidamortem	quidamortem.loc	high	stem tox_; placed quidamortem
+loc	29938	tox_temple_roof_se	areas/area_quidamortem	quidamortem.loc	high	stem tox_; placed quidamortem
+loc	29940	tox_temple_roof_sw	areas/area_quidamortem	quidamortem.loc	high	stem tox_; placed quidamortem
+loc	29953	tox_tiles_a	areas/area_quidamortem	quidamortem.loc	high	stem tox_; placed quidamortem
+loc	29954	tox_tiles_b	areas/area_quidamortem	quidamortem.loc	high	stem tox_; placed quidamortem
+loc	29955	tox_tiles_c	areas/area_quidamortem	quidamortem.loc	high	stem tox_; placed quidamortem
+loc	29960	tox_tiles_corner_a	areas/area_quidamortem	quidamortem.loc	high	stem tox_; placed quidamortem
+loc	29956	tox_tiles_d	areas/area_quidamortem	quidamortem.loc	high	stem tox_; placed quidamortem
+loc	29962	tox_tiles_diag_lg	areas/area_quidamortem	quidamortem.loc	high	stem tox_; placed quidamortem
+loc	29963	tox_tiles_diag_sm	areas/area_quidamortem	quidamortem.loc	high	stem tox_; placed quidamortem
+loc	29957	tox_tiles_e	areas/area_quidamortem	quidamortem.loc	high	stem tox_; placed quidamortem
+loc	29958	tox_tiles_edge_a	areas/area_quidamortem	quidamortem.loc	high	stem tox_; placed quidamortem
+loc	29959	tox_tiles_edge_b	areas/area_quidamortem	quidamortem.loc	high	stem tox_; placed quidamortem
+loc	29961	tox_tiles_inner_a	areas/area_quidamortem	quidamortem.loc	high	stem tox_; placed quidamortem
+loc	29964	tox_tiles_red_1	areas/area_quidamortem	quidamortem.loc	high	stem tox_; placed quidamortem
+loc	29965	tox_tiles_red_2	areas/area_quidamortem	quidamortem.loc	high	stem tox_; placed quidamortem
+loc	29966	tox_tiles_red_3	areas/area_quidamortem	quidamortem.loc	high	stem tox_; placed quidamortem
+loc	29968	tox_tiles_red_5	areas/area_quidamortem	quidamortem.loc	high	stem tox_; placed quidamortem
+loc	29969	tox_tiles_red_6	areas/area_quidamortem	quidamortem.loc	high	stem tox_; placed quidamortem
+loc	29970	tox_tiles_red_7	areas/area_quidamortem	quidamortem.loc	high	stem tox_; placed quidamortem
+loc	29972	tox_tiles_red_9	areas/area_quidamortem	quidamortem.loc	high	stem tox_; placed quidamortem
+loc	29973	tox_tiles_red_10	areas/area_quidamortem	quidamortem.loc	high	stem tox_; placed quidamortem
+loc	29974	tox_tiles_red_11	areas/area_quidamortem	quidamortem.loc	high	stem tox_; placed quidamortem
+loc	46200	tox_tiles_red_9_raid_icon	areas/area_quidamortem	quidamortem.loc	high	stem tox_; placed quidamortem
+loc	29937	tox_xeric_statue	areas/area_quidamortem	quidamortem.loc	high	stem tox_; placed quidamortem
+loc	639	track_curve_a	general	track.loc	medium	mine track in several areas
+loc	640	track_curve_b	general	track.loc	medium	mine track in several areas
+loc	641	track_curve_c	general	track.loc	medium	mine track in several areas
+loc	642	track_curve_d	general	track.loc	medium	mine track in several areas
+loc	4943	track_flooded	general	track.loc	medium	mine track in several areas
+loc	643	track_points_a	general	track.loc	medium	mine track in several areas
+loc	644	track_points_b	general	track.loc	medium	mine track in several areas
+loc	4998	track_points_b_mirrored	general	track.loc	medium	mine track in several areas
+loc	645	track_points_c	general	track.loc	medium	mine track in several areas
+loc	646	track_points_d	general	track.loc	medium	mine track in several areas
+loc	638	trackstraight_gdecor	general	track.loc	medium	mine track in several areas
+loc	34733	trail_mimic_enabler	minigames/game_trail	trail.loc	medium	stem trail_
+loc	20001	trail_purple_fire	minigames/game_trail	trail.loc	medium	stem trail_
+loc	20000	trail_white_fire	minigames/game_trail	trail.loc	medium	stem trail_
+loc	48194	transport_cart01_lassar01	areas/area_lassar_undercity	lassar_undercity.loc	medium	placed lassar undercity
+loc	47960	transport_cart01_lassar01_shadow	areas/area_lassar_undercity	lassar_undercity.loc	medium	placed lassar undercity
+loc	7389	transportation_icon	general	transportation_icon.loc	medium	map icon family, many areas
+loc	13489	transportation_icon_aiq	general	transportation_icon.loc	medium	map icon family, many areas
+loc	13488	transportation_icon_air	general	transportation_icon.loc	medium	map icon family, many areas
+loc	13487	transportation_icon_ais	general	transportation_icon.loc	medium	map icon family, many areas
+loc	56167	transportation_icon_ajp	general	transportation_icon.loc	medium	map icon family, many areas
+loc	56170	transportation_icon_ajq	general	transportation_icon.loc	medium	map icon family, many areas
+loc	56169	transportation_icon_ajr	general	transportation_icon.loc	medium	map icon family, many areas
+loc	56168	transportation_icon_ajs	general	transportation_icon.loc	medium	map icon family, many areas
+loc	56163	transportation_icon_akp	general	transportation_icon.loc	medium	map icon family, many areas
+loc	56166	transportation_icon_akq	general	transportation_icon.loc	medium	map icon family, many areas
+loc	56165	transportation_icon_akr	general	transportation_icon.loc	medium	map icon family, many areas
+loc	56164	transportation_icon_aks	general	transportation_icon.loc	medium	map icon family, many areas
+loc	13490	transportation_icon_alp	general	transportation_icon.loc	medium	map icon family, many areas
+loc	40963	transportation_icon_alq	general	transportation_icon.loc	medium	map icon family, many areas
+loc	31977	transportation_icon_alr	general	transportation_icon.loc	medium	map icon family, many areas
+loc	27779	transportation_icon_als	general	transportation_icon.loc	medium	map icon family, many areas
+loc	56203	transportation_icon_bip	general	transportation_icon.loc	medium	map icon family, many areas
+loc	56206	transportation_icon_biq	general	transportation_icon.loc	medium	map icon family, many areas
+loc	56204	transportation_icon_bis	general	transportation_icon.loc	medium	map icon family, many areas
+loc	56215	transportation_icon_bjp	general	transportation_icon.loc	medium	map icon family, many areas
+loc	56217	transportation_icon_bjr	general	transportation_icon.loc	medium	map icon family, many areas
+loc	56216	transportation_icon_bjs	general	transportation_icon.loc	medium	map icon family, many areas
+loc	56211	transportation_icon_bkp	general	transportation_icon.loc	medium	map icon family, many areas
+loc	56214	transportation_icon_bkq	general	transportation_icon.loc	medium	map icon family, many areas
+loc	56213	transportation_icon_bkr	general	transportation_icon.loc	medium	map icon family, many areas
+loc	56207	transportation_icon_blp	general	transportation_icon.loc	medium	map icon family, many areas
+loc	56209	transportation_icon_blr	general	transportation_icon.loc	medium	map icon family, many areas
+loc	56208	transportation_icon_bls	general	transportation_icon.loc	medium	map icon family, many areas
+loc	56187	transportation_icon_cip	general	transportation_icon.loc	medium	map icon family, many areas
+loc	56190	transportation_icon_ciq	general	transportation_icon.loc	medium	map icon family, many areas
+loc	56189	transportation_icon_cir	general	transportation_icon.loc	medium	map icon family, many areas
+loc	56188	transportation_icon_cis	general	transportation_icon.loc	medium	map icon family, many areas
+loc	56202	transportation_icon_cjq	general	transportation_icon.loc	medium	map icon family, many areas
+loc	56201	transportation_icon_cjr	general	transportation_icon.loc	medium	map icon family, many areas
+loc	56195	transportation_icon_ckp	general	transportation_icon.loc	medium	map icon family, many areas
+loc	56198	transportation_icon_ckq	general	transportation_icon.loc	medium	map icon family, many areas
+loc	56197	transportation_icon_ckr	general	transportation_icon.loc	medium	map icon family, many areas
+loc	56196	transportation_icon_cks	general	transportation_icon.loc	medium	map icon family, many areas
+loc	56191	transportation_icon_clp	general	transportation_icon.loc	medium	map icon family, many areas
+loc	56193	transportation_icon_clr	general	transportation_icon.loc	medium	map icon family, many areas
+loc	56192	transportation_icon_cls	general	transportation_icon.loc	medium	map icon family, many areas
+loc	56171	transportation_icon_dip	general	transportation_icon.loc	medium	map icon family, many areas
+loc	56173	transportation_icon_dir	general	transportation_icon.loc	medium	map icon family, many areas
+loc	56172	transportation_icon_dis	general	transportation_icon.loc	medium	map icon family, many areas
+loc	56183	transportation_icon_djp	general	transportation_icon.loc	medium	map icon family, many areas
+loc	56185	transportation_icon_djr	general	transportation_icon.loc	medium	map icon family, many areas
+loc	56179	transportation_icon_dkp	general	transportation_icon.loc	medium	map icon family, many areas
+loc	56181	transportation_icon_dkr	general	transportation_icon.loc	medium	map icon family, many areas
+loc	56180	transportation_icon_dks	general	transportation_icon.loc	medium	map icon family, many areas
+loc	56175	transportation_icon_dlp	general	transportation_icon.loc	medium	map icon family, many areas
+loc	56178	transportation_icon_dlq	general	transportation_icon.loc	medium	map icon family, many areas
+loc	56177	transportation_icon_dlr	general	transportation_icon.loc	medium	map icon family, many areas
+loc	56176	transportation_icon_dls	general	transportation_icon.loc	medium	map icon family, many areas
+loc	61008	trap_sangvesti_floor01_default01	areas/area_vampyrium	vampyrium.loc	medium	placed vampyrium; family stem
+loc	61009	trap_sangvesti_floor02_default01	areas/area_vampyrium	vampyrium.loc	medium	placed vampyrium; family stem
+loc	61010	trap_sangvesti_floor03_default01	areas/area_vampyrium	vampyrium.loc	medium	placed vampyrium; family stem
+loc	1580	trapdoor_level1	ladders_stairs	ladders.loc	medium	trapdoor in several areas
+loc	46865	trapdoor_locked_noop	areas/area_desert	desert.loc	medium	placed desert high
+loc	1578	trapdoor_nonactive	ladders_stairs	ladders.loc	medium	trapdoor in several areas
+loc	41410	trawler_crate_axes	minigames/game_trawler	trawler.loc	high	stem trawler; lostcity trawler
+loc	41408	trawler_crate_bucket	minigames/game_trawler	trawler.loc	high	stem trawler; lostcity trawler
+loc	41409	trawler_crate_hammer	minigames/game_trawler	trawler.loc	high	stem trawler; lostcity trawler
+loc	37353	trawler_hull_00	minigames/game_trawler	trawler.loc	high	stem trawler; lostcity trawler
+loc	37354	trawler_hull_01	minigames/game_trawler	trawler.loc	high	stem trawler; lostcity trawler
+loc	37355	trawler_hull_02	minigames/game_trawler	trawler.loc	high	stem trawler; lostcity trawler
+loc	37356	trawler_hull_03	minigames/game_trawler	trawler.loc	high	stem trawler; lostcity trawler
+loc	37357	trawler_hull_04	minigames/game_trawler	trawler.loc	high	stem trawler; lostcity trawler
+loc	37358	trawler_hull_05	minigames/game_trawler	trawler.loc	high	stem trawler; lostcity trawler
+loc	37359	trawler_hull_06	minigames/game_trawler	trawler.loc	high	stem trawler; lostcity trawler
+loc	37360	trawler_hull_07	minigames/game_trawler	trawler.loc	high	stem trawler; lostcity trawler
+loc	37361	trawler_hull_08	minigames/game_trawler	trawler.loc	high	stem trawler; lostcity trawler
+loc	37362	trawler_hull_09	minigames/game_trawler	trawler.loc	high	stem trawler; lostcity trawler
+loc	37363	trawler_hull_10	minigames/game_trawler	trawler.loc	high	stem trawler; lostcity trawler
+loc	37364	trawler_hull_11	minigames/game_trawler	trawler.loc	high	stem trawler; lostcity trawler
+loc	37365	trawler_hull_12	minigames/game_trawler	trawler.loc	high	stem trawler; lostcity trawler
+loc	37366	trawler_hull_13	minigames/game_trawler	trawler.loc	high	stem trawler; lostcity trawler
+loc	37367	trawler_hull_14	minigames/game_trawler	trawler.loc	high	stem trawler; lostcity trawler
+loc	37368	trawler_hull_15	minigames/game_trawler	trawler.loc	high	stem trawler; lostcity trawler
+loc	41400	trawler_shiprail	minigames/game_trawler	trawler.loc	high	stem trawler; lostcity trawler
+loc	41398	trawler_shiprail_broken	minigames/game_trawler	trawler.loc	high	stem trawler; lostcity trawler
+loc	41402	trawler_shiprail_broken_floor	minigames/game_trawler	trawler.loc	high	stem trawler; lostcity trawler
+loc	41403	trawler_shiprail_broken_floor_op	minigames/game_trawler	trawler.loc	high	stem trawler; lostcity trawler
+loc	41399	trawler_shiprail_broken_op	minigames/game_trawler	trawler.loc	high	stem trawler; lostcity trawler
+loc	41401	trawler_shiprail_inactive	minigames/game_trawler	trawler.loc	high	stem trawler; lostcity trawler
+loc	58143	trawler_update_hullwall01	minigames/game_trawler	trawler.loc	high	stem trawler; lostcity trawler
+loc	58145	trawler_update_hullwall02	minigames/game_trawler	trawler.loc	high	stem trawler; lostcity trawler
+loc	58144	trawler_update_hullwall01_mirror	minigames/game_trawler	trawler.loc	high	stem trawler; lostcity trawler
+loc	58142	trawler_update_net_raised	minigames/game_trawler	trawler.loc	high	stem trawler; lostcity trawler
+loc	2479	trawlernet_raised_l	minigames/game_trawler	trawler.loc	high	stem trawler; lostcity trawler
+loc	2179	trawlernet_raised_l_base1_nohull	minigames/game_trawler	trawler.loc	high	stem trawler; lostcity trawler
+loc	2196	trawlernet_raised_l_base2_nohull	minigames/game_trawler	trawler.loc	high	stem trawler; lostcity trawler
+loc	2197	trawlernet_raised_l_base3_nohull	minigames/game_trawler	trawler.loc	high	stem trawler; lostcity trawler
+loc	2289	trawlernet_raised_l_mid1_nohull	minigames/game_trawler	trawler.loc	high	stem trawler; lostcity trawler
+loc	2465	trawlernet_raised_l_mid2_nohull	minigames/game_trawler	trawler.loc	high	stem trawler; lostcity trawler
+loc	2466	trawlernet_raised_l_mid3_nohull	minigames/game_trawler	trawler.loc	high	stem trawler; lostcity trawler
+loc	2177	trawlernet_raised_l_nohull	minigames/game_trawler	trawler.loc	high	stem trawler; lostcity trawler
+loc	2470	trawlernet_raised_l_top1_nohull	minigames/game_trawler	trawler.loc	high	stem trawler; lostcity trawler
+loc	2471	trawlernet_raised_l_top2_nohull	minigames/game_trawler	trawler.loc	high	stem trawler; lostcity trawler
+loc	2472	trawlernet_raised_l_top3_nohull	minigames/game_trawler	trawler.loc	high	stem trawler; lostcity trawler
+loc	2480	trawlernet_raised_r	minigames/game_trawler	trawler.loc	high	stem trawler; lostcity trawler
+loc	2198	trawlernet_raised_r_base1_nohull	minigames/game_trawler	trawler.loc	high	stem trawler; lostcity trawler
+loc	2212	trawlernet_raised_r_base2_nohull	minigames/game_trawler	trawler.loc	high	stem trawler; lostcity trawler
+loc	2213	trawlernet_raised_r_base3_nohull	minigames/game_trawler	trawler.loc	high	stem trawler; lostcity trawler
+loc	2467	trawlernet_raised_r_mid1_nohull	minigames/game_trawler	trawler.loc	high	stem trawler; lostcity trawler
+loc	2468	trawlernet_raised_r_mid2_nohull	minigames/game_trawler	trawler.loc	high	stem trawler; lostcity trawler
+loc	2469	trawlernet_raised_r_mid3_nohull	minigames/game_trawler	trawler.loc	high	stem trawler; lostcity trawler
+loc	2178	trawlernet_raised_r_nohull	minigames/game_trawler	trawler.loc	high	stem trawler; lostcity trawler
+loc	2473	trawlernet_raised_r_top1_nohull	minigames/game_trawler	trawler.loc	high	stem trawler; lostcity trawler
+loc	2474	trawlernet_raised_r_top2_nohull	minigames/game_trawler	trawler.loc	high	stem trawler; lostcity trawler
+loc	2475	trawlernet_raised_r_top3_nohull	minigames/game_trawler	trawler.loc	high	stem trawler; lostcity trawler
+loc	10627	treasure_trail_destination	minigames/game_trail	trail.loc	medium	stem treasure_trail
+loc	10632	treasure_trail_destination_diag	minigames/game_trail	trail.loc	medium	stem treasure_trail
+loc	10636	treasure_trail_destination_diag4	minigames/game_trail	trail.loc	medium	stem treasure_trail
+loc	10628	treasure_trail_destination_offset	minigames/game_trail	trail.loc	medium	stem treasure_trail
+loc	10629	treasure_trail_destination_offset2	minigames/game_trail	trail.loc	medium	stem treasure_trail
+loc	10630	treasure_trail_destination_offset3	minigames/game_trail	trail.loc	medium	stem treasure_trail
+loc	10631	treasure_trail_destination_offset4	minigames/game_trail	trail.loc	medium	stem treasure_trail
+loc	10633	treasure_trail_destination_offset5	minigames/game_trail	trail.loc	medium	stem treasure_trail
+loc	2089	treasureflower	areas/area_falador	falador.loc	medium	placed falador high
+loc	52449	tree_cypress01_medium01	areas/area_varlamore	varlamore.loc	medium	placed varlamore
+loc	52450	tree_cypress01_medium01_wide	areas/area_varlamore	varlamore.loc	medium	placed varlamore
+loc	52448	tree_cypress01_short01	areas/area_varlamore	varlamore.loc	medium	placed varlamore
+loc	57209	tree_cypress01_small01	areas/area_varlamore	varlamore.loc	medium	placed varlamore
+loc	52451	tree_cypress01_tall01	areas/area_varlamore	varlamore.loc	medium	placed varlamore
 loc	58544	tree_mangrove01_default01	stay	-	medium	placed square has no area
 loc	58545	tree_mangrove01_default02	stay	-	medium	placed square has no area
 loc	58546	tree_mangrove02_default01	stay	-	medium	placed square has no area
 loc	58547	tree_mangrove02_default02	stay	-	medium	placed square has no area
-loc	44212	tree_palm01_cluster01	areas/area_desert	configs/desert.loc	high	placed desert high
-loc	44213	tree_palm01_cluster02	areas/area_desert	configs/desert.loc	high	placed desert high
-loc	44214	tree_palm01_cluster03	areas/area_desert	configs/desert.loc	high	placed desert high
-loc	44215	tree_palm01_cluster04	areas/area_desert	configs/desert.loc	high	placed desert high
-loc	44203	tree_palm01_dead01	areas/area_desert	configs/desert.loc	high	placed desert high
-loc	44216	tree_palm03_base	areas/area_desert	configs/desert.loc	high	placed desert high
-loc	44217	tree_palm03_mid	areas/area_desert	configs/desert.loc	high	placed desert high
-loc	44218	tree_palm03_top	areas/area_desert	configs/desert.loc	high	placed desert high
-loc	47087	tree_petrified01_default01	areas/area_wilderness	configs/wilderness.loc	medium	placed wilderness
-loc	47088	tree_petrified01_default02	areas/area_wilderness	configs/wilderness.loc	medium	placed wilderness
-loc	47089	tree_petrified01_default03	areas/area_wilderness	configs/wilderness.loc	medium	placed wilderness
-loc	47090	tree_petrified01_default04	areas/area_wilderness	configs/wilderness.loc	medium	placed wilderness
-loc	47092	tree_petrified01_root01	areas/area_wilderness	configs/wilderness.loc	medium	placed wilderness
-loc	47094	tree_petrified01_root02	areas/area_wilderness	configs/wilderness.loc	medium	placed wilderness
-loc	47097	tree_petrified01_root03	areas/area_wilderness	configs/wilderness.loc	medium	placed wilderness
-loc	47099	tree_petrified01_root04	areas/area_wilderness	configs/wilderness.loc	medium	placed wilderness
-loc	47093	tree_petrified01_root01_dark	areas/area_wilderness	configs/wilderness.loc	medium	placed wilderness
-loc	47095	tree_petrified01_root02_dark	areas/area_wilderness	configs/wilderness.loc	medium	placed wilderness
-loc	47096	tree_petrified01_root02_light	areas/area_wilderness	configs/wilderness.loc	medium	placed wilderness
-loc	47098	tree_petrified01_root03_dark	areas/area_wilderness	configs/wilderness.loc	medium	placed wilderness
-loc	47091	tree_petrified01_stump01	areas/area_wilderness	configs/wilderness.loc	medium	placed wilderness
-loc	55122	tree_pine_brackentop01	areas/area_varlamore	configs/varlamore.loc	medium	placed varlamore
-loc	57162	tree_pine_brackentop02	areas/area_varlamore	configs/varlamore.loc	medium	placed varlamore
-loc	57163	tree_pine_brackentop03	areas/area_varlamore	configs/varlamore.loc	medium	placed varlamore
-loc	57161	tree_pine_brackentop01_stump01	areas/area_varlamore	configs/varlamore.loc	medium	placed varlamore
-loc	55123	tree_pine_darkfrost01	areas/area_varlamore	configs/varlamore.loc	medium	placed varlamore
-loc	42388	tree_pine_dead01	general	configs/tree.loc	medium	pine scenery in two areas
-loc	42389	tree_pine_dead02	general	configs/tree.loc	medium	pine scenery in two areas
-loc	42390	tree_pine_dead03	general	configs/tree.loc	medium	pine scenery in two areas
-loc	42377	tree_pine_default01	general	configs/tree.loc	medium	pine scenery in two areas
-loc	42378	tree_pine_default02	general	configs/tree.loc	medium	pine scenery in two areas
-loc	42379	tree_pine_default03	general	configs/tree.loc	medium	pine scenery in two areas
-loc	42380	tree_pine_default04	general	configs/tree.loc	medium	pine scenery in two areas
-loc	42381	tree_pine_default05	general	configs/tree.loc	medium	pine scenery in two areas
-loc	42382	tree_pine_default06	general	configs/tree.loc	medium	pine scenery in two areas
-loc	60091	tree_pine_lightfrost01	areas/area_varlamore	configs/varlamore.loc	medium	placed varlamore
-loc	60092	tree_pine_lightfrost01_nofern	areas/area_varlamore	configs/varlamore.loc	medium	placed varlamore
-loc	42383	tree_pine_stump01	general	configs/tree.loc	medium	pine scenery in two areas
-loc	42384	tree_pine_stump02	general	configs/tree.loc	medium	pine scenery in two areas
-loc	47372	tree_redwood_default01	areas/area_varlamore	configs/varlamore.loc	medium	placed varlamore
-loc	47373	tree_redwood_default02	areas/area_varlamore	configs/varlamore.loc	medium	placed varlamore
-loc	47374	tree_redwood_default03	areas/area_varlamore	configs/varlamore.loc	medium	placed varlamore
-loc	47375	tree_redwood_icon01	areas/area_varlamore	configs/varlamore.loc	medium	placed varlamore
-loc	47376	tree_redwood_icon02	areas/area_varlamore	configs/varlamore.loc	medium	placed varlamore
-loc	47377	tree_redwood_icon03	areas/area_varlamore	configs/varlamore.loc	medium	placed varlamore
-loc	47378	tree_redwood_icon04	areas/area_varlamore	configs/varlamore.loc	medium	placed varlamore
-loc	48353	tree_strangler01_default01	areas/area_stranglewood	configs/stranglewood.loc	medium	stem strangler; placed stranglewood
-loc	48359	tree_strangler01_default02	areas/area_stranglewood	configs/stranglewood.loc	medium	stem strangler; placed stranglewood
-loc	48360	tree_strangler01_default03	areas/area_stranglewood	configs/stranglewood.loc	medium	stem strangler; placed stranglewood
-loc	48366	tree_strangler01_default04	areas/area_stranglewood	configs/stranglewood.loc	medium	stem strangler; placed stranglewood
-loc	48367	tree_strangler01_default05	areas/area_stranglewood	configs/stranglewood.loc	medium	stem strangler; placed stranglewood
-loc	48368	tree_strangler01_default06	areas/area_stranglewood	configs/stranglewood.loc	medium	stem strangler; placed stranglewood
-loc	48358	tree_strangler01_default01_alt01	areas/area_stranglewood	configs/stranglewood.loc	medium	stem strangler; placed stranglewood
-loc	48354	tree_strangler01_default01_tilted01	areas/area_stranglewood	configs/stranglewood.loc	medium	stem strangler; placed stranglewood
-loc	48355	tree_strangler01_default01_tilted02	areas/area_stranglewood	configs/stranglewood.loc	medium	stem strangler; placed stranglewood
-loc	48356	tree_strangler01_default01_tilted03	areas/area_stranglewood	configs/stranglewood.loc	medium	stem strangler; placed stranglewood
-loc	48357	tree_strangler01_default01_tilted04	areas/area_stranglewood	configs/stranglewood.loc	medium	stem strangler; placed stranglewood
-loc	48365	tree_strangler01_default03_alt01	areas/area_stranglewood	configs/stranglewood.loc	medium	stem strangler; placed stranglewood
-loc	48361	tree_strangler01_default03_tilted01	areas/area_stranglewood	configs/stranglewood.loc	medium	stem strangler; placed stranglewood
-loc	48362	tree_strangler01_default03_tilted02	areas/area_stranglewood	configs/stranglewood.loc	medium	stem strangler; placed stranglewood
-loc	48363	tree_strangler01_default03_tilted03	areas/area_stranglewood	configs/stranglewood.loc	medium	stem strangler; placed stranglewood
-loc	48364	tree_strangler01_default03_tilted04	areas/area_stranglewood	configs/stranglewood.loc	medium	stem strangler; placed stranglewood
-loc	48369	tree_strangler01_default05_tilted01	areas/area_stranglewood	configs/stranglewood.loc	medium	stem strangler; placed stranglewood
-loc	48371	tree_strangler01_default05_tilted02	areas/area_stranglewood	configs/stranglewood.loc	medium	stem strangler; placed stranglewood
-loc	48370	tree_strangler01_default06_tilted01	areas/area_stranglewood	configs/stranglewood.loc	medium	stem strangler; placed stranglewood
-loc	48372	tree_strangler01_default06_tilted02	areas/area_stranglewood	configs/stranglewood.loc	medium	stem strangler; placed stranglewood
-loc	48373	tree_strangler01_default07_tilted01	areas/area_stranglewood	configs/stranglewood.loc	medium	stem strangler; placed stranglewood
+loc	44212	tree_palm01_cluster01	areas/area_desert	desert.loc	high	placed desert high
+loc	44213	tree_palm01_cluster02	areas/area_desert	desert.loc	high	placed desert high
+loc	44214	tree_palm01_cluster03	areas/area_desert	desert.loc	high	placed desert high
+loc	44215	tree_palm01_cluster04	areas/area_desert	desert.loc	high	placed desert high
+loc	44203	tree_palm01_dead01	areas/area_desert	desert.loc	high	placed desert high
+loc	44216	tree_palm03_base	areas/area_desert	desert.loc	high	placed desert high
+loc	44217	tree_palm03_mid	areas/area_desert	desert.loc	high	placed desert high
+loc	44218	tree_palm03_top	areas/area_desert	desert.loc	high	placed desert high
+loc	47087	tree_petrified01_default01	areas/area_wilderness	wilderness.loc	medium	placed wilderness
+loc	47088	tree_petrified01_default02	areas/area_wilderness	wilderness.loc	medium	placed wilderness
+loc	47089	tree_petrified01_default03	areas/area_wilderness	wilderness.loc	medium	placed wilderness
+loc	47090	tree_petrified01_default04	areas/area_wilderness	wilderness.loc	medium	placed wilderness
+loc	47092	tree_petrified01_root01	areas/area_wilderness	wilderness.loc	medium	placed wilderness
+loc	47094	tree_petrified01_root02	areas/area_wilderness	wilderness.loc	medium	placed wilderness
+loc	47097	tree_petrified01_root03	areas/area_wilderness	wilderness.loc	medium	placed wilderness
+loc	47099	tree_petrified01_root04	areas/area_wilderness	wilderness.loc	medium	placed wilderness
+loc	47093	tree_petrified01_root01_dark	areas/area_wilderness	wilderness.loc	medium	placed wilderness
+loc	47095	tree_petrified01_root02_dark	areas/area_wilderness	wilderness.loc	medium	placed wilderness
+loc	47096	tree_petrified01_root02_light	areas/area_wilderness	wilderness.loc	medium	placed wilderness
+loc	47098	tree_petrified01_root03_dark	areas/area_wilderness	wilderness.loc	medium	placed wilderness
+loc	47091	tree_petrified01_stump01	areas/area_wilderness	wilderness.loc	medium	placed wilderness
+loc	55122	tree_pine_brackentop01	areas/area_varlamore	varlamore.loc	medium	placed varlamore
+loc	57162	tree_pine_brackentop02	areas/area_varlamore	varlamore.loc	medium	placed varlamore
+loc	57163	tree_pine_brackentop03	areas/area_varlamore	varlamore.loc	medium	placed varlamore
+loc	57161	tree_pine_brackentop01_stump01	areas/area_varlamore	varlamore.loc	medium	placed varlamore
+loc	55123	tree_pine_darkfrost01	areas/area_varlamore	varlamore.loc	medium	placed varlamore
+loc	42388	tree_pine_dead01	general	tree.loc	medium	pine scenery in two areas
+loc	42389	tree_pine_dead02	general	tree.loc	medium	pine scenery in two areas
+loc	42390	tree_pine_dead03	general	tree.loc	medium	pine scenery in two areas
+loc	42377	tree_pine_default01	general	tree.loc	medium	pine scenery in two areas
+loc	42378	tree_pine_default02	general	tree.loc	medium	pine scenery in two areas
+loc	42379	tree_pine_default03	general	tree.loc	medium	pine scenery in two areas
+loc	42380	tree_pine_default04	general	tree.loc	medium	pine scenery in two areas
+loc	42381	tree_pine_default05	general	tree.loc	medium	pine scenery in two areas
+loc	42382	tree_pine_default06	general	tree.loc	medium	pine scenery in two areas
+loc	60091	tree_pine_lightfrost01	areas/area_varlamore	varlamore.loc	medium	placed varlamore
+loc	60092	tree_pine_lightfrost01_nofern	areas/area_varlamore	varlamore.loc	medium	placed varlamore
+loc	42383	tree_pine_stump01	general	tree.loc	medium	pine scenery in two areas
+loc	42384	tree_pine_stump02	general	tree.loc	medium	pine scenery in two areas
+loc	47372	tree_redwood_default01	areas/area_varlamore	varlamore.loc	medium	placed varlamore
+loc	47373	tree_redwood_default02	areas/area_varlamore	varlamore.loc	medium	placed varlamore
+loc	47374	tree_redwood_default03	areas/area_varlamore	varlamore.loc	medium	placed varlamore
+loc	47375	tree_redwood_icon01	areas/area_varlamore	varlamore.loc	medium	placed varlamore
+loc	47376	tree_redwood_icon02	areas/area_varlamore	varlamore.loc	medium	placed varlamore
+loc	47377	tree_redwood_icon03	areas/area_varlamore	varlamore.loc	medium	placed varlamore
+loc	47378	tree_redwood_icon04	areas/area_varlamore	varlamore.loc	medium	placed varlamore
+loc	48353	tree_strangler01_default01	areas/area_stranglewood	stranglewood.loc	medium	stem strangler; placed stranglewood
+loc	48359	tree_strangler01_default02	areas/area_stranglewood	stranglewood.loc	medium	stem strangler; placed stranglewood
+loc	48360	tree_strangler01_default03	areas/area_stranglewood	stranglewood.loc	medium	stem strangler; placed stranglewood
+loc	48366	tree_strangler01_default04	areas/area_stranglewood	stranglewood.loc	medium	stem strangler; placed stranglewood
+loc	48367	tree_strangler01_default05	areas/area_stranglewood	stranglewood.loc	medium	stem strangler; placed stranglewood
+loc	48368	tree_strangler01_default06	areas/area_stranglewood	stranglewood.loc	medium	stem strangler; placed stranglewood
+loc	48358	tree_strangler01_default01_alt01	areas/area_stranglewood	stranglewood.loc	medium	stem strangler; placed stranglewood
+loc	48354	tree_strangler01_default01_tilted01	areas/area_stranglewood	stranglewood.loc	medium	stem strangler; placed stranglewood
+loc	48355	tree_strangler01_default01_tilted02	areas/area_stranglewood	stranglewood.loc	medium	stem strangler; placed stranglewood
+loc	48356	tree_strangler01_default01_tilted03	areas/area_stranglewood	stranglewood.loc	medium	stem strangler; placed stranglewood
+loc	48357	tree_strangler01_default01_tilted04	areas/area_stranglewood	stranglewood.loc	medium	stem strangler; placed stranglewood
+loc	48365	tree_strangler01_default03_alt01	areas/area_stranglewood	stranglewood.loc	medium	stem strangler; placed stranglewood
+loc	48361	tree_strangler01_default03_tilted01	areas/area_stranglewood	stranglewood.loc	medium	stem strangler; placed stranglewood
+loc	48362	tree_strangler01_default03_tilted02	areas/area_stranglewood	stranglewood.loc	medium	stem strangler; placed stranglewood
+loc	48363	tree_strangler01_default03_tilted03	areas/area_stranglewood	stranglewood.loc	medium	stem strangler; placed stranglewood
+loc	48364	tree_strangler01_default03_tilted04	areas/area_stranglewood	stranglewood.loc	medium	stem strangler; placed stranglewood
+loc	48369	tree_strangler01_default05_tilted01	areas/area_stranglewood	stranglewood.loc	medium	stem strangler; placed stranglewood
+loc	48371	tree_strangler01_default05_tilted02	areas/area_stranglewood	stranglewood.loc	medium	stem strangler; placed stranglewood
+loc	48370	tree_strangler01_default06_tilted01	areas/area_stranglewood	stranglewood.loc	medium	stem strangler; placed stranglewood
+loc	48372	tree_strangler01_default06_tilted02	areas/area_stranglewood	stranglewood.loc	medium	stem strangler; placed stranglewood
+loc	48373	tree_strangler01_default07_tilted01	areas/area_stranglewood	stranglewood.loc	medium	stem strangler; placed stranglewood

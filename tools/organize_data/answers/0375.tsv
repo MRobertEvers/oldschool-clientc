@@ -5,247 +5,247 @@ seq	2188	abyssal_pyramid_defend	stay	-	high	no single owner; generic
 seq	2185	abyssal_pyramid_ready	stay	-	high	no single owner; generic
 seq	2184	abyssal_pyramid_walk	stay	-	high	no single owner; generic
 seq	1536	abyssal_ready	stay	-	high	no single owner; generic
-seq	7126	abyssal_scion_attack_melee	bosses/boss_abyssal_sire	configs/abyssal_sire.seq	high	owner abyssalsire npcs; stem
-seq	7129	abyssal_scion_death	bosses/boss_abyssal_sire	configs/abyssal_sire.seq	high	owner abyssalsire npcs; stem
-seq	7128	abyssal_scion_defend	bosses/boss_abyssal_sire	configs/abyssal_sire.seq	high	owner abyssalsire npcs; stem
-seq	7125	abyssal_scion_idle	bosses/boss_abyssal_sire	configs/abyssal_sire.seq	high	owner abyssalsire npcs; stem
-seq	7124	abyssal_scion_walk	bosses/boss_abyssal_sire	configs/abyssal_sire.seq	high	owner abyssalsire npcs; stem
-seq	4524	abyssal_spawn_idle	bosses/boss_abyssal_sire	configs/abyssal_sire.seq	high	owner abyssalsire npcs; stem
-seq	4525	abyssal_spawn_walk	bosses/boss_abyssal_sire	configs/abyssal_sire.seq	high	owner abyssalsire npcs; stem
+seq	7126	abyssal_scion_attack_melee	bosses/boss_abyssal_sire	abyssal_sire.seq	high	owner abyssalsire npcs; stem
+seq	7129	abyssal_scion_death	bosses/boss_abyssal_sire	abyssal_sire.seq	high	owner abyssalsire npcs; stem
+seq	7128	abyssal_scion_defend	bosses/boss_abyssal_sire	abyssal_sire.seq	high	owner abyssalsire npcs; stem
+seq	7125	abyssal_scion_idle	bosses/boss_abyssal_sire	abyssal_sire.seq	high	owner abyssalsire npcs; stem
+seq	7124	abyssal_scion_walk	bosses/boss_abyssal_sire	abyssal_sire.seq	high	owner abyssalsire npcs; stem
+seq	4524	abyssal_spawn_idle	bosses/boss_abyssal_sire	abyssal_sire.seq	high	owner abyssalsire npcs; stem
+seq	4525	abyssal_spawn_walk	bosses/boss_abyssal_sire	abyssal_sire.seq	high	owner abyssalsire npcs; stem
 seq	1535	abyssal_teleport	stay	-	high	no single owner; generic
-seq	7109	abyssal_tentacle_attack	bosses/boss_abyssal_sire	configs/abyssal_sire.seq	high	owner abyssalsire npcs; stem
-seq	7106	abyssal_tentacle_idle	bosses/boss_abyssal_sire	configs/abyssal_sire.seq	high	owner abyssalsire npcs; stem
-seq	7107	abyssal_tentacle_sleeping	bosses/boss_abyssal_sire	configs/abyssal_sire.seq	high	owner abyssalsire npcs; stem
-seq	7110	abyssal_tentacle_sleeping_reversed	bosses/boss_abyssal_sire	configs/abyssal_sire.seq	high	owner abyssalsire npcs; stem
-seq	7113	abyssal_tentacle_stunned_loop	bosses/boss_abyssal_sire	configs/abyssal_sire.seq	high	owner abyssalsire npcs; stem
+seq	7109	abyssal_tentacle_attack	bosses/boss_abyssal_sire	abyssal_sire.seq	high	owner abyssalsire npcs; stem
+seq	7106	abyssal_tentacle_idle	bosses/boss_abyssal_sire	abyssal_sire.seq	high	owner abyssalsire npcs; stem
+seq	7107	abyssal_tentacle_sleeping	bosses/boss_abyssal_sire	abyssal_sire.seq	high	owner abyssalsire npcs; stem
+seq	7110	abyssal_tentacle_sleeping_reversed	bosses/boss_abyssal_sire	abyssal_sire.seq	high	owner abyssalsire npcs; stem
+seq	7113	abyssal_tentacle_stunned_loop	bosses/boss_abyssal_sire	abyssal_sire.seq	high	owner abyssalsire npcs; stem
 seq	1534	abyssal_walk	stay	-	high	no single owner; generic
 seq	2192	abyssal_walker_attack	stay	-	high	no single owner; generic
 seq	2194	abyssal_walker_death	stay	-	high	no single owner; generic
 seq	2193	abyssal_walker_defend	stay	-	high	no single owner; generic
 seq	2191	abyssal_walker_ready	stay	-	high	no single owner; generic
 seq	2190	abyssal_walker_walk	stay	-	high	no single owner; generic
-seq	8205	aerial_fishing_launch	skill_fishing	configs/fishing.seq	high	stem aerial_fishing; fishing script
-seq	8204	aerial_fishing_pool	skill_fishing	configs/fishing.seq	high	stem aerial_fishing; fishing script
-seq	8207	aerial_fishing_splash_medium	skill_fishing	configs/fishing.seq	high	stem aerial_fishing; fishing script
-seq	8206	aerial_fishing_travel	skill_fishing	configs/fishing.seq	high	stem aerial_fishing; fishing script
+seq	8205	aerial_fishing_launch	skill_fishing	fishing.seq	high	stem aerial_fishing; fishing script
+seq	8204	aerial_fishing_pool	skill_fishing	fishing.seq	high	stem aerial_fishing; fishing script
+seq	8207	aerial_fishing_splash_medium	skill_fishing	fishing.seq	high	stem aerial_fishing; fishing script
+seq	8206	aerial_fishing_travel	skill_fishing	fishing.seq	high	stem aerial_fishing; fishing script
 seq	10955	afl_hunter_lying_down	stay	-	high	no single owner; generic
-seq	4352	aggie_dye_making	areas/draynor	configs/draynor.seq	medium	script folder draynor
-seq	3065	agility_pyramid_block_push_1	skill_agility	configs/agility.seq	medium	stem agility_pyramid
-seq	3067	agility_pyramid_gap_jump	skill_agility	configs/agility.seq	medium	stem agility_pyramid
-seq	3070	agility_pyramid_tilting_floor	skill_agility	configs/agility.seq	medium	stem agility_pyramid
-seq	2594	agility_shortcut_crack_enter	skill_agility	configs/agility.seq	medium	stem agility shortcut
-seq	2583	agility_shortcut_wall_jump	skill_agility	configs/agility.seq	medium	stem agility shortcut
-seq	2585	agility_shortcut_wall_jump2	skill_agility	configs/agility.seq	medium	stem agility shortcut
-seq	2586	agility_shortcut_wall_jumpdown	skill_agility	configs/agility.seq	medium	stem agility shortcut
-seq	2588	agility_shortcut_wall_jumpdown2	skill_agility	configs/agility.seq	medium	stem agility shortcut
-seq	7133	agility_shortcut_wall_jumpdown_noreachforward	skill_agility	configs/agility.seq	medium	stem agility shortcut
-seq	1109	agilityarena_dart_flight	minigames/game_agilityarena	configs/agilityarena.seq	medium	stem agilityarena
-seq	1108	agilityarena_dartfire	minigames/game_agilityarena	configs/agilityarena.seq	medium	stem agilityarena
-seq	1115	agilityarena_dive_player	minigames/game_agilityarena	configs/agilityarena.seq	medium	stem agilityarena
-seq	1112	agilityarena_floorspikes_normal	minigames/game_agilityarena	configs/agilityarena.seq	medium	stem agilityarena
-seq	1120	agilityarena_handholds_last	minigames/game_agilityarena	configs/agilityarena.seq	medium	stem agilityarena
-seq	1124	agilityarena_handholds_lastreverse	minigames/game_agilityarena	configs/agilityarena.seq	medium	stem agilityarena
-seq	1118	agilityarena_handholds_middle	minigames/game_agilityarena	configs/agilityarena.seq	medium	stem agilityarena
-seq	1122	agilityarena_handholds_middlereverse	minigames/game_agilityarena	configs/agilityarena.seq	medium	stem agilityarena
-seq	1113	agilityarena_player_spiked	minigames/game_agilityarena	configs/agilityarena.seq	medium	stem agilityarena
-seq	1114	agilityarena_player_spikedback	minigames/game_agilityarena	configs/agilityarena.seq	medium	stem agilityarena
-seq	14531	agilityarena_player_spikedback_merge	minigames/game_agilityarena	configs/agilityarena.seq	medium	stem agilityarena
-seq	1103	agilityarena_timedblades_spin2	minigames/game_agilityarena	configs/agilityarena.seq	medium	stem agilityarena
-seq	2589	agilty_shortcut_enter_hole	skill_agility	configs/agility.seq	medium	stem agility shortcut
-seq	2591	agilty_shortcut_exit_hole	skill_agility	configs/agility.seq	medium	stem agility shortcut
-seq	2590	agilty_shortcut_tunnel_walk	skill_agility	configs/agility.seq	medium	stem agility shortcut
-seq	3501	agrith_nana_attack	quests/quest_recipefordisaster	configs/recipefordisaster.seq	low	Agrith-Na-Na; hundred_minion npcs
-seq	3500	agrith_nana_block	quests/quest_recipefordisaster	configs/recipefordisaster.seq	low	Agrith-Na-Na; hundred_minion npcs
-seq	3503	agrith_nana_death	quests/quest_recipefordisaster	configs/recipefordisaster.seq	low	Agrith-Na-Na; hundred_minion npcs
-seq	3498	agrith_nana_ready	quests/quest_recipefordisaster	configs/recipefordisaster.seq	low	Agrith-Na-Na; hundred_minion npcs
-seq	3499	agrith_nana_walk	quests/quest_recipefordisaster	configs/recipefordisaster.seq	low	Agrith-Na-Na; hundred_minion npcs
-seq	7644	ags_special_player	skill_combat	configs/combat.seq	medium	script folder skill_combat
-seq	1649	ahoy_bone_dump	skill_prayer	configs/prayer.seq	medium	ectofuntus; prayer scripts
-seq	1648	ahoy_bone_grind	skill_prayer	configs/prayer.seq	medium	ectofuntus; prayer scripts
-seq	878	ahoy_ecto_teleport	quests/quest_ghostsahoy	configs/ghostsahoy.seq	high	stem ahoy; owner ghostsahoy
-seq	1657	ahoy_ectofuntus_glow	skill_prayer	configs/prayer.seq	medium	ectofuntus; prayer scripts
-seq	1650	ahoy_fillbucket_bonedust	skill_prayer	configs/prayer.seq	medium	ectofuntus; prayer scripts
-seq	1639	ahoy_ghost_disguise_ready	quests/quest_ghostsahoy	configs/ghostsahoy.seq	high	stem ahoy; owner ghostsahoy
-seq	1640	ahoy_ghost_disguise_walk	quests/quest_ghostsahoy	configs/ghostsahoy.seq	high	stem ahoy; owner ghostsahoy
-seq	1651	ahoy_prayer	skill_prayer	configs/prayer.seq	medium	ectofuntus; prayer scripts
-seq	4848	aide_chalk_circle	skill_magic	configs/magic.seq	medium	stem aide; magic scripts
-seq	4849	aide_chalk_circle_2	skill_magic	configs/magic.seq	medium	stem aide; magic scripts
-seq	4847	aide_drawing_chalk_circle	skill_magic	configs/magic.seq	medium	stem aide; magic scripts
+seq	4352	aggie_dye_making	areas/draynor	draynor.seq	medium	script folder draynor
+seq	3065	agility_pyramid_block_push_1	skill_agility	agility.seq	medium	stem agility_pyramid
+seq	3067	agility_pyramid_gap_jump	skill_agility	agility.seq	medium	stem agility_pyramid
+seq	3070	agility_pyramid_tilting_floor	skill_agility	agility.seq	medium	stem agility_pyramid
+seq	2594	agility_shortcut_crack_enter	skill_agility	agility.seq	medium	stem agility shortcut
+seq	2583	agility_shortcut_wall_jump	skill_agility	agility.seq	medium	stem agility shortcut
+seq	2585	agility_shortcut_wall_jump2	skill_agility	agility.seq	medium	stem agility shortcut
+seq	2586	agility_shortcut_wall_jumpdown	skill_agility	agility.seq	medium	stem agility shortcut
+seq	2588	agility_shortcut_wall_jumpdown2	skill_agility	agility.seq	medium	stem agility shortcut
+seq	7133	agility_shortcut_wall_jumpdown_noreachforward	skill_agility	agility.seq	medium	stem agility shortcut
+seq	1109	agilityarena_dart_flight	minigames/game_agilityarena	agilityarena.seq	medium	stem agilityarena
+seq	1108	agilityarena_dartfire	minigames/game_agilityarena	agilityarena.seq	medium	stem agilityarena
+seq	1115	agilityarena_dive_player	minigames/game_agilityarena	agilityarena.seq	medium	stem agilityarena
+seq	1112	agilityarena_floorspikes_normal	minigames/game_agilityarena	agilityarena.seq	medium	stem agilityarena
+seq	1120	agilityarena_handholds_last	minigames/game_agilityarena	agilityarena.seq	medium	stem agilityarena
+seq	1124	agilityarena_handholds_lastreverse	minigames/game_agilityarena	agilityarena.seq	medium	stem agilityarena
+seq	1118	agilityarena_handholds_middle	minigames/game_agilityarena	agilityarena.seq	medium	stem agilityarena
+seq	1122	agilityarena_handholds_middlereverse	minigames/game_agilityarena	agilityarena.seq	medium	stem agilityarena
+seq	1113	agilityarena_player_spiked	minigames/game_agilityarena	agilityarena.seq	medium	stem agilityarena
+seq	1114	agilityarena_player_spikedback	minigames/game_agilityarena	agilityarena.seq	medium	stem agilityarena
+seq	14531	agilityarena_player_spikedback_merge	minigames/game_agilityarena	agilityarena.seq	medium	stem agilityarena
+seq	1103	agilityarena_timedblades_spin2	minigames/game_agilityarena	agilityarena.seq	medium	stem agilityarena
+seq	2589	agilty_shortcut_enter_hole	skill_agility	agility.seq	medium	stem agility shortcut
+seq	2591	agilty_shortcut_exit_hole	skill_agility	agility.seq	medium	stem agility shortcut
+seq	2590	agilty_shortcut_tunnel_walk	skill_agility	agility.seq	medium	stem agility shortcut
+seq	3501	agrith_nana_attack	quests/quest_recipefordisaster	recipefordisaster.seq	low	Agrith-Na-Na; hundred_minion npcs
+seq	3500	agrith_nana_block	quests/quest_recipefordisaster	recipefordisaster.seq	low	Agrith-Na-Na; hundred_minion npcs
+seq	3503	agrith_nana_death	quests/quest_recipefordisaster	recipefordisaster.seq	low	Agrith-Na-Na; hundred_minion npcs
+seq	3498	agrith_nana_ready	quests/quest_recipefordisaster	recipefordisaster.seq	low	Agrith-Na-Na; hundred_minion npcs
+seq	3499	agrith_nana_walk	quests/quest_recipefordisaster	recipefordisaster.seq	low	Agrith-Na-Na; hundred_minion npcs
+seq	7644	ags_special_player	skill_combat	combat.seq	medium	script folder skill_combat
+seq	1649	ahoy_bone_dump	skill_prayer	prayer.seq	medium	ectofuntus; prayer scripts
+seq	1648	ahoy_bone_grind	skill_prayer	prayer.seq	medium	ectofuntus; prayer scripts
+seq	878	ahoy_ecto_teleport	quests/quest_ghostsahoy	ghostsahoy.seq	high	stem ahoy; owner ghostsahoy
+seq	1657	ahoy_ectofuntus_glow	skill_prayer	prayer.seq	medium	ectofuntus; prayer scripts
+seq	1650	ahoy_fillbucket_bonedust	skill_prayer	prayer.seq	medium	ectofuntus; prayer scripts
+seq	1639	ahoy_ghost_disguise_ready	quests/quest_ghostsahoy	ghostsahoy.seq	high	stem ahoy; owner ghostsahoy
+seq	1640	ahoy_ghost_disguise_walk	quests/quest_ghostsahoy	ghostsahoy.seq	high	stem ahoy; owner ghostsahoy
+seq	1651	ahoy_prayer	skill_prayer	prayer.seq	medium	ectofuntus; prayer scripts
+seq	4848	aide_chalk_circle	skill_magic	magic.seq	medium	stem aide; magic scripts
+seq	4849	aide_chalk_circle_2	skill_magic	magic.seq	medium	stem aide; magic scripts
+seq	4847	aide_drawing_chalk_circle	skill_magic	magic.seq	medium	stem aide; magic scripts
 seq	3845	aide_fisherman_ready	stay	-	high	no single owner; generic
-seq	4854	aide_player_book_get	skill_magic	configs/magic.seq	medium	stem aide; magic scripts
-seq	4856	aide_player_book_portal	skill_magic	configs/magic.seq	medium	stem aide; magic scripts
-seq	4853	aide_player_getting_book	skill_magic	configs/magic.seq	medium	stem aide; magic scripts
-seq	4858	aide_player_portal	skill_magic	configs/magic.seq	medium	stem aide; magic scripts
-seq	4857	aide_player_teleporting	skill_magic	configs/magic.seq	medium	stem aide; magic scripts
-seq	4855	aide_reciting_incantation	skill_magic	configs/magic.seq	medium	stem aide; magic scripts
+seq	4854	aide_player_book_get	skill_magic	magic.seq	medium	stem aide; magic scripts
+seq	4856	aide_player_book_portal	skill_magic	magic.seq	medium	stem aide; magic scripts
+seq	4853	aide_player_getting_book	skill_magic	magic.seq	medium	stem aide; magic scripts
+seq	4858	aide_player_portal	skill_magic	magic.seq	medium	stem aide; magic scripts
+seq	4857	aide_player_teleporting	skill_magic	magic.seq	medium	stem aide; magic scripts
+seq	4855	aide_reciting_incantation	skill_magic	magic.seq	medium	stem aide; magic scripts
 seq	8489	aide_resting_on_sword	stay	-	high	no single owner; generic
 seq	4851	aide_sitting_crosslegged_ready	stay	-	high	no single owner; generic
-seq	4850	aide_sitting_down_crosslegged	skill_magic	configs/magic.seq	medium	stem aide; magic scripts
-seq	4852	aide_standing_up	skill_magic	configs/magic.seq	medium	stem aide; magic scripts
-seq	9049	akd_dark_piscarilius_hand_grasp	quests/quest_kingdomdivided	configs/kingdomdivided.seq	high	stem akd; stem table
-seq	13133	akd_dark_piscarilius_hand_grasp_long	quests/quest_kingdomdivided	configs/kingdomdivided.seq	high	stem akd; stem table
-seq	1473	altar_active	minigames/minigame_catacombs	configs/catacombs.seq	medium	cata altar locs
-seq	1475	altar_death	minigames/minigame_skotizo	configs/skotizo.seq	medium	owner skotizo altar npcs
-seq	14216	altar_drakan01_lab01_idle	areas/area_castle_drakan	configs/castle_drakan.seq	high	stem drakan
-seq	1471	altar_inactive	minigames/minigame_catacombs	configs/catacombs.seq	medium	cata altar locs
-seq	4541	aluft_delivery_box	quests/quest_aluftaloft	configs/aluftaloft.seq	high	stem aluft; stem table
-seq	4542	aluft_gnome_delivery_package	quests/quest_aluftaloft	configs/aluftaloft.seq	high	stem aluft; stem table
-seq	4535	aluft_gnome_phone_ringing	quests/quest_aluftaloft	configs/aluftaloft.seq	high	stem aluft; stem table
-seq	7086	aluft_gnome_sitting_facing_east	quests/quest_aluftaloft	configs/aluftaloft.seq	high	stem aluft; stem table
-seq	4538	aluft_gnome_sitting_facing_south	quests/quest_aluftaloft	configs/aluftaloft.seq	high	stem aluft; stem table
-seq	4537	aluft_gnome_sitting_facing_west	quests/quest_aluftaloft	configs/aluftaloft.seq	high	stem aluft; stem table
-seq	4536	aluft_gnome_talking_on_phone	quests/quest_aluftaloft	configs/aluftaloft.seq	high	stem aluft; stem table
-seq	4547	aluft_human_activate_seed_pod	quests/quest_aluftaloft	configs/aluftaloft.seq	high	stem aluft; stem table
-seq	4544	aluft_human_plant_teleport	quests/quest_aluftaloft	configs/aluftaloft.seq	high	stem aluft; stem table
-seq	4546	aluft_human_plant_teleport_revers	quests/quest_aluftaloft	configs/aluftaloft.seq	high	stem aluft; stem table
-seq	4543	aluft_plant_teleport	quests/quest_aluftaloft	configs/aluftaloft.seq	high	stem aluft; stem table
-seq	4545	aluft_plant_teleport_revers	quests/quest_aluftaloft	configs/aluftaloft.seq	high	stem aluft; stem table
-seq	4540	aluft_player_handing_over	quests/quest_aluftaloft	configs/aluftaloft.seq	high	stem aluft; stem table
-seq	4548	aluft_seed_pod_release	quests/quest_aluftaloft	configs/aluftaloft.seq	high	stem aluft; stem table
-seq	11530	amoxliatl_attack	quests/quest_heartofdarkness	configs/heartofdarkness.seq	low	amoxliatl_quest npc; boss of quest
-seq	11532	amoxliatl_death	quests/quest_heartofdarkness	configs/heartofdarkness.seq	low	amoxliatl_quest npc; boss of quest
-seq	11528	amoxliatl_idle	quests/quest_heartofdarkness	configs/heartofdarkness.seq	low	amoxliatl_quest npc; boss of quest
-seq	11529	amoxliatl_walk	quests/quest_heartofdarkness	configs/heartofdarkness.seq	low	amoxliatl_quest npc; boss of quest
-seq	10172	ancient_axe_crush	skill_combat	configs/combat.seq	high	owner soulreaper axe objs
-seq	10169	ancient_axe_idle	skill_combat	configs/combat.seq	high	owner soulreaper axe objs
-seq	11170	ancient_axe_run	skill_combat	configs/combat.seq	high	owner soulreaper axe objs
-seq	10171	ancient_axe_slash	skill_combat	configs/combat.seq	high	owner soulreaper axe objs
-seq	10168	ancient_axe_special_spotanim	skill_combat	configs/combat.seq	high	owner soulreaper axe objs
-seq	10170	ancient_axe_walk	skill_combat	configs/combat.seq	high	owner soulreaper axe objs
-seq	8942	ancient_guardian_attack_melee	quests/quest_belowicemountain	configs/belowicemountain.seq	medium	bim_golem npcs; camdozaal also
-seq	8944	ancient_guardian_awaken	quests/quest_belowicemountain	configs/belowicemountain.seq	medium	bim_golem npcs; camdozaal also
-seq	8943	ancient_guardian_death	quests/quest_belowicemountain	configs/belowicemountain.seq	medium	bim_golem npcs; camdozaal also
-seq	8941	ancient_guardian_idle	quests/quest_belowicemountain	configs/belowicemountain.seq	medium	bim_golem npcs; camdozaal also
-seq	8945	ancient_guardian_inactive	quests/quest_belowicemountain	configs/belowicemountain.seq	medium	bim_golem npcs; camdozaal also
-seq	8939	ancient_guardian_walking_2x2	quests/quest_belowicemountain	configs/belowicemountain.seq	medium	bim_golem npcs; camdozaal also
-seq	3804	anger_special_play	quests/quest_soulsbane	configs/soulsbane.seq	medium	script folder soulsbane
-seq	3808	anger_special_proj	quests/quest_soulsbane	configs/soulsbane.seq	medium	script folder soulsbane
-seq	3805	anger_special_spot1	quests/quest_soulsbane	configs/soulsbane.seq	medium	script folder soulsbane
+seq	4850	aide_sitting_down_crosslegged	skill_magic	magic.seq	medium	stem aide; magic scripts
+seq	4852	aide_standing_up	skill_magic	magic.seq	medium	stem aide; magic scripts
+seq	9049	akd_dark_piscarilius_hand_grasp	quests/quest_kingdomdivided	kingdomdivided.seq	high	stem akd; stem table
+seq	13133	akd_dark_piscarilius_hand_grasp_long	quests/quest_kingdomdivided	kingdomdivided.seq	high	stem akd; stem table
+seq	1473	altar_active	minigames/minigame_catacombs	catacombs.seq	medium	cata altar locs
+seq	1475	altar_death	minigames/minigame_skotizo	skotizo.seq	medium	owner skotizo altar npcs
+seq	14216	altar_drakan01_lab01_idle	areas/area_castle_drakan	castle_drakan.seq	high	stem drakan
+seq	1471	altar_inactive	minigames/minigame_catacombs	catacombs.seq	medium	cata altar locs
+seq	4541	aluft_delivery_box	quests/quest_aluftaloft	aluftaloft.seq	high	stem aluft; stem table
+seq	4542	aluft_gnome_delivery_package	quests/quest_aluftaloft	aluftaloft.seq	high	stem aluft; stem table
+seq	4535	aluft_gnome_phone_ringing	quests/quest_aluftaloft	aluftaloft.seq	high	stem aluft; stem table
+seq	7086	aluft_gnome_sitting_facing_east	quests/quest_aluftaloft	aluftaloft.seq	high	stem aluft; stem table
+seq	4538	aluft_gnome_sitting_facing_south	quests/quest_aluftaloft	aluftaloft.seq	high	stem aluft; stem table
+seq	4537	aluft_gnome_sitting_facing_west	quests/quest_aluftaloft	aluftaloft.seq	high	stem aluft; stem table
+seq	4536	aluft_gnome_talking_on_phone	quests/quest_aluftaloft	aluftaloft.seq	high	stem aluft; stem table
+seq	4547	aluft_human_activate_seed_pod	quests/quest_aluftaloft	aluftaloft.seq	high	stem aluft; stem table
+seq	4544	aluft_human_plant_teleport	quests/quest_aluftaloft	aluftaloft.seq	high	stem aluft; stem table
+seq	4546	aluft_human_plant_teleport_revers	quests/quest_aluftaloft	aluftaloft.seq	high	stem aluft; stem table
+seq	4543	aluft_plant_teleport	quests/quest_aluftaloft	aluftaloft.seq	high	stem aluft; stem table
+seq	4545	aluft_plant_teleport_revers	quests/quest_aluftaloft	aluftaloft.seq	high	stem aluft; stem table
+seq	4540	aluft_player_handing_over	quests/quest_aluftaloft	aluftaloft.seq	high	stem aluft; stem table
+seq	4548	aluft_seed_pod_release	quests/quest_aluftaloft	aluftaloft.seq	high	stem aluft; stem table
+seq	11530	amoxliatl_attack	quests/quest_heartofdarkness	heartofdarkness.seq	low	amoxliatl_quest npc; boss of quest
+seq	11532	amoxliatl_death	quests/quest_heartofdarkness	heartofdarkness.seq	low	amoxliatl_quest npc; boss of quest
+seq	11528	amoxliatl_idle	quests/quest_heartofdarkness	heartofdarkness.seq	low	amoxliatl_quest npc; boss of quest
+seq	11529	amoxliatl_walk	quests/quest_heartofdarkness	heartofdarkness.seq	low	amoxliatl_quest npc; boss of quest
+seq	10172	ancient_axe_crush	skill_combat	combat.seq	high	owner soulreaper axe objs
+seq	10169	ancient_axe_idle	skill_combat	combat.seq	high	owner soulreaper axe objs
+seq	11170	ancient_axe_run	skill_combat	combat.seq	high	owner soulreaper axe objs
+seq	10171	ancient_axe_slash	skill_combat	combat.seq	high	owner soulreaper axe objs
+seq	10168	ancient_axe_special_spotanim	skill_combat	combat.seq	high	owner soulreaper axe objs
+seq	10170	ancient_axe_walk	skill_combat	combat.seq	high	owner soulreaper axe objs
+seq	8942	ancient_guardian_attack_melee	quests/quest_belowicemountain	belowicemountain.seq	medium	bim_golem npcs; camdozaal also
+seq	8944	ancient_guardian_awaken	quests/quest_belowicemountain	belowicemountain.seq	medium	bim_golem npcs; camdozaal also
+seq	8943	ancient_guardian_death	quests/quest_belowicemountain	belowicemountain.seq	medium	bim_golem npcs; camdozaal also
+seq	8941	ancient_guardian_idle	quests/quest_belowicemountain	belowicemountain.seq	medium	bim_golem npcs; camdozaal also
+seq	8945	ancient_guardian_inactive	quests/quest_belowicemountain	belowicemountain.seq	medium	bim_golem npcs; camdozaal also
+seq	8939	ancient_guardian_walking_2x2	quests/quest_belowicemountain	belowicemountain.seq	medium	bim_golem npcs; camdozaal also
+seq	3804	anger_special_play	quests/quest_soulsbane	soulsbane.seq	medium	script folder soulsbane
+seq	3808	anger_special_proj	quests/quest_soulsbane	soulsbane.seq	medium	script folder soulsbane
+seq	3805	anger_special_spot1	quests/quest_soulsbane	soulsbane.seq	medium	script folder soulsbane
 seq	11910	animated_case01_open	stay	-	high	no single owner; generic
 seq	11912	animated_case01_close	stay	-	high	no single owner; generic
 seq	11911	animated_case01_idle	stay	-	high	no single owner; generic
-seq	10431	animated_sulphur_jet	quests/quest_pathofglouphrie	configs/pathofglouphrie.seq	low	pog cave loc
-seq	5380	anma_chicken_evade	quests/quest_animalmagnetism	configs/animalmagnetism.seq	high	stem anma; script folder
-seq	5381	anma_chicken_grab_spotanim	quests/quest_animalmagnetism	configs/animalmagnetism.seq	high	stem anma; script folder
-seq	10516	anma_chopping_fail_3a_2h_axe	quests/quest_animalmagnetism	configs/animalmagnetism.seq	high	stem anma; script folder
-seq	10511	anma_chopping_fail_adamant_2h_axe	quests/quest_animalmagnetism	configs/animalmagnetism.seq	high	stem anma; script folder
-seq	10514	anma_chopping_fail_crystal_2h_axe	quests/quest_animalmagnetism	configs/animalmagnetism.seq	high	stem anma; script folder
-seq	10515	anma_chopping_fail_crystal_2h_axe_inactive	quests/quest_animalmagnetism	configs/animalmagnetism.seq	high	stem anma; script folder
-seq	10513	anma_chopping_fail_dragon_2h_axe	quests/quest_animalmagnetism	configs/animalmagnetism.seq	high	stem anma; script folder
-seq	10510	anma_chopping_fail_mithril_2h_axe	quests/quest_animalmagnetism	configs/animalmagnetism.seq	high	stem anma; script folder
-seq	10512	anma_chopping_fail_rune_2h_axe	quests/quest_animalmagnetism	configs/animalmagnetism.seq	high	stem anma; script folder
-seq	7262	anma_chopping_failed_3a_axe	quests/quest_animalmagnetism	configs/animalmagnetism.seq	high	stem anma; script folder
-seq	1255	anma_chopping_failed_adamant_axe	quests/quest_animalmagnetism	configs/animalmagnetism.seq	high	stem anma; script folder
-seq	8322	anma_chopping_failed_crystal_axe	quests/quest_animalmagnetism	configs/animalmagnetism.seq	high	stem anma; script folder
-seq	2114	anma_chopping_failed_dragon_axe	quests/quest_animalmagnetism	configs/animalmagnetism.seq	high	stem anma; script folder
-seq	8301	anma_chopping_failed_gilded_axe	quests/quest_animalmagnetism	configs/animalmagnetism.seq	high	stem anma; script folder
-seq	2115	anma_chopping_failed_infernal_axe	quests/quest_animalmagnetism	configs/animalmagnetism.seq	high	stem anma; script folder
-seq	1254	anma_chopping_failed_mithril_axe	quests/quest_animalmagnetism	configs/animalmagnetism.seq	high	stem anma; script folder
-seq	1256	anma_chopping_failed_rune_axe	quests/quest_animalmagnetism	configs/animalmagnetism.seq	high	stem anma; script folder
-seq	22	anma_chopping_failed_trailblazer_axe_no_infernal	quests/quest_animalmagnetism	configs/animalmagnetism.seq	high	stem anma; script folder
-seq	5377	anma_ghost_chase_chicken	quests/quest_animalmagnetism	configs/animalmagnetism.seq	high	stem anma; script folder
-seq	5378	anma_ghost_confused	quests/quest_animalmagnetism	configs/animalmagnetism.seq	high	stem anma; script folder
-seq	5376	anma_ghost_grab_chicken	quests/quest_animalmagnetism	configs/animalmagnetism.seq	high	stem anma; script folder
-seq	5370	anma_ghost_ready	quests/quest_animalmagnetism	configs/animalmagnetism.seq	high	stem anma; script folder
-seq	5371	anma_ghost_ready_sack_empty	quests/quest_animalmagnetism	configs/animalmagnetism.seq	high	stem anma; script folder
-seq	5372	anma_ghost_walk	quests/quest_animalmagnetism	configs/animalmagnetism.seq	high	stem anma; script folder
-seq	5373	anma_ghost_walk_sack_empty	quests/quest_animalmagnetism	configs/animalmagnetism.seq	high	stem anma; script folder
-seq	5365	anma_hammer_iron	quests/quest_animalmagnetism	configs/animalmagnetism.seq	high	stem anma; script folder
-seq	5363	anma_human_ready_sack	quests/quest_animalmagnetism	configs/animalmagnetism.seq	high	stem anma; script folder
-seq	5439	anma_human_sack_attack	quests/quest_animalmagnetism	configs/animalmagnetism.seq	high	stem anma; script folder
-seq	5441	anma_human_sack_block	quests/quest_animalmagnetism	configs/animalmagnetism.seq	high	stem anma; script folder
-seq	5364	anma_human_walk_sack	quests/quest_animalmagnetism	configs/animalmagnetism.seq	high	stem anma; script folder
-seq	5438	anma_human_walk_sack_b	quests/quest_animalmagnetism	configs/animalmagnetism.seq	high	stem anma; script folder
-seq	5382	anma_wear_amulet_spotanim	quests/quest_animalmagnetism	configs/animalmagnetism.seq	high	stem anma; script folder
-seq	10661	anti_santa_idle	seasonal	configs/seasonal.seq	medium	anti santa event npc
-seq	10657	anti_santa_walk	seasonal	configs/seasonal.seq	medium	anti santa event npc
-seq	10659	anti_santa_walk_right	seasonal	configs/seasonal.seq	medium	anti santa event npc
-seq	10660	anti_santa_walk_left	seasonal	configs/seasonal.seq	medium	anti santa event npc
-seq	10658	anti_santa_walk_back	seasonal	configs/seasonal.seq	medium	anti santa event npc
-seq	10662	antisanta_attack	seasonal	configs/seasonal.seq	medium	anti santa event npc
-seq	2307	applebarrel_forcrush	skill_farming	configs/farming.seq	low	farming applebarrel spotanims
-seq	11492	araxxor_acid_cannon_explode	bosses/boss_araxxor	configs/araxxor.seq	high	stem araxxor
-seq	11491	araxxor_acid_cannon_projectile	bosses/boss_araxxor	configs/araxxor.seq	high	stem araxxor
-seq	11490	araxxor_venom_drip	bosses/boss_araxxor	configs/araxxor.seq	high	stem araxxor
-seq	7201	arceuus_chisel_essence	areas/area_arceuus	configs/arceuus.seq	medium	stem arceuus; stem table
-seq	9399	arceuus_chisel_essence_priority	areas/area_arceuus	configs/arceuus.seq	medium	stem arceuus; stem table
-seq	7202	arceuus_chisel_essenceblock	areas/area_arceuus	configs/arceuus.seq	medium	stem arceuus; stem table
-seq	8201	arceuus_elder_ready	quests/quest_kingdomdivided	configs/kingdomdivided.seq	medium	akd_asteros npcs
-seq	9100	arceuus_elder_ready_loop	quests/quest_kingdomdivided	configs/kingdomdivided.seq	medium	akd_asteros npcs
-seq	8202	arceuus_lord_ready	quests/quest_ascentofarceuus	configs/ascentofarceuus.seq	medium	trobin npcs; script folder
-seq	8203	arceuus_lord_trance	quests/quest_ascentofarceuus	configs/ascentofarceuus.seq	medium	trobin npcs; script folder
-seq	3865	arceuus_necromancy_anim	skill_magic	configs/magic.seq	low	arceuus spellbook anim
-seq	7198	arceuus_necromancy_playeranim	skill_magic	configs/magic.seq	low	arceuus spellbook anim
-seq	12433	area_node_death	minigames/minigame_dom	configs/dom.seq	high	owner dom npcs
-seq	12431	area_node_idle	minigames/minigame_dom	configs/dom.seq	high	owner dom npcs
-seq	1714	armadyl_special_attack	skill_combat	configs/combat.seq	medium	crossbow special spotanims
-seq	366	arrow_launch	skill_combat	configs/combat.seq	low	ranged arrow launch
-seq	9855	arrow_venator01_launch	areas/area_castle_drakan	configs/castle_drakan.seq	medium	venator arrow
-seq	9856	arrow_venator01_travel	areas/area_castle_drakan	configs/castle_drakan.seq	medium	venator arrow
+seq	10431	animated_sulphur_jet	quests/quest_pathofglouphrie	pathofglouphrie.seq	low	pog cave loc
+seq	5380	anma_chicken_evade	quests/quest_animalmagnetism	animalmagnetism.seq	high	stem anma; script folder
+seq	5381	anma_chicken_grab_spotanim	quests/quest_animalmagnetism	animalmagnetism.seq	high	stem anma; script folder
+seq	10516	anma_chopping_fail_3a_2h_axe	quests/quest_animalmagnetism	animalmagnetism.seq	high	stem anma; script folder
+seq	10511	anma_chopping_fail_adamant_2h_axe	quests/quest_animalmagnetism	animalmagnetism.seq	high	stem anma; script folder
+seq	10514	anma_chopping_fail_crystal_2h_axe	quests/quest_animalmagnetism	animalmagnetism.seq	high	stem anma; script folder
+seq	10515	anma_chopping_fail_crystal_2h_axe_inactive	quests/quest_animalmagnetism	animalmagnetism.seq	high	stem anma; script folder
+seq	10513	anma_chopping_fail_dragon_2h_axe	quests/quest_animalmagnetism	animalmagnetism.seq	high	stem anma; script folder
+seq	10510	anma_chopping_fail_mithril_2h_axe	quests/quest_animalmagnetism	animalmagnetism.seq	high	stem anma; script folder
+seq	10512	anma_chopping_fail_rune_2h_axe	quests/quest_animalmagnetism	animalmagnetism.seq	high	stem anma; script folder
+seq	7262	anma_chopping_failed_3a_axe	quests/quest_animalmagnetism	animalmagnetism.seq	high	stem anma; script folder
+seq	1255	anma_chopping_failed_adamant_axe	quests/quest_animalmagnetism	animalmagnetism.seq	high	stem anma; script folder
+seq	8322	anma_chopping_failed_crystal_axe	quests/quest_animalmagnetism	animalmagnetism.seq	high	stem anma; script folder
+seq	2114	anma_chopping_failed_dragon_axe	quests/quest_animalmagnetism	animalmagnetism.seq	high	stem anma; script folder
+seq	8301	anma_chopping_failed_gilded_axe	quests/quest_animalmagnetism	animalmagnetism.seq	high	stem anma; script folder
+seq	2115	anma_chopping_failed_infernal_axe	quests/quest_animalmagnetism	animalmagnetism.seq	high	stem anma; script folder
+seq	1254	anma_chopping_failed_mithril_axe	quests/quest_animalmagnetism	animalmagnetism.seq	high	stem anma; script folder
+seq	1256	anma_chopping_failed_rune_axe	quests/quest_animalmagnetism	animalmagnetism.seq	high	stem anma; script folder
+seq	22	anma_chopping_failed_trailblazer_axe_no_infernal	quests/quest_animalmagnetism	animalmagnetism.seq	high	stem anma; script folder
+seq	5377	anma_ghost_chase_chicken	quests/quest_animalmagnetism	animalmagnetism.seq	high	stem anma; script folder
+seq	5378	anma_ghost_confused	quests/quest_animalmagnetism	animalmagnetism.seq	high	stem anma; script folder
+seq	5376	anma_ghost_grab_chicken	quests/quest_animalmagnetism	animalmagnetism.seq	high	stem anma; script folder
+seq	5370	anma_ghost_ready	quests/quest_animalmagnetism	animalmagnetism.seq	high	stem anma; script folder
+seq	5371	anma_ghost_ready_sack_empty	quests/quest_animalmagnetism	animalmagnetism.seq	high	stem anma; script folder
+seq	5372	anma_ghost_walk	quests/quest_animalmagnetism	animalmagnetism.seq	high	stem anma; script folder
+seq	5373	anma_ghost_walk_sack_empty	quests/quest_animalmagnetism	animalmagnetism.seq	high	stem anma; script folder
+seq	5365	anma_hammer_iron	quests/quest_animalmagnetism	animalmagnetism.seq	high	stem anma; script folder
+seq	5363	anma_human_ready_sack	quests/quest_animalmagnetism	animalmagnetism.seq	high	stem anma; script folder
+seq	5439	anma_human_sack_attack	quests/quest_animalmagnetism	animalmagnetism.seq	high	stem anma; script folder
+seq	5441	anma_human_sack_block	quests/quest_animalmagnetism	animalmagnetism.seq	high	stem anma; script folder
+seq	5364	anma_human_walk_sack	quests/quest_animalmagnetism	animalmagnetism.seq	high	stem anma; script folder
+seq	5438	anma_human_walk_sack_b	quests/quest_animalmagnetism	animalmagnetism.seq	high	stem anma; script folder
+seq	5382	anma_wear_amulet_spotanim	quests/quest_animalmagnetism	animalmagnetism.seq	high	stem anma; script folder
+seq	10661	anti_santa_idle	seasonal	seasonal.seq	medium	anti santa event npc
+seq	10657	anti_santa_walk	seasonal	seasonal.seq	medium	anti santa event npc
+seq	10659	anti_santa_walk_right	seasonal	seasonal.seq	medium	anti santa event npc
+seq	10660	anti_santa_walk_left	seasonal	seasonal.seq	medium	anti santa event npc
+seq	10658	anti_santa_walk_back	seasonal	seasonal.seq	medium	anti santa event npc
+seq	10662	antisanta_attack	seasonal	seasonal.seq	medium	anti santa event npc
+seq	2307	applebarrel_forcrush	skill_farming	farming.seq	low	farming applebarrel spotanims
+seq	11492	araxxor_acid_cannon_explode	bosses/boss_araxxor	araxxor.seq	high	stem araxxor
+seq	11491	araxxor_acid_cannon_projectile	bosses/boss_araxxor	araxxor.seq	high	stem araxxor
+seq	11490	araxxor_venom_drip	bosses/boss_araxxor	araxxor.seq	high	stem araxxor
+seq	7201	arceuus_chisel_essence	areas/area_arceuus	arceuus.seq	medium	stem arceuus; stem table
+seq	9399	arceuus_chisel_essence_priority	areas/area_arceuus	arceuus.seq	medium	stem arceuus; stem table
+seq	7202	arceuus_chisel_essenceblock	areas/area_arceuus	arceuus.seq	medium	stem arceuus; stem table
+seq	8201	arceuus_elder_ready	quests/quest_kingdomdivided	kingdomdivided.seq	medium	akd_asteros npcs
+seq	9100	arceuus_elder_ready_loop	quests/quest_kingdomdivided	kingdomdivided.seq	medium	akd_asteros npcs
+seq	8202	arceuus_lord_ready	quests/quest_ascentofarceuus	ascentofarceuus.seq	medium	trobin npcs; script folder
+seq	8203	arceuus_lord_trance	quests/quest_ascentofarceuus	ascentofarceuus.seq	medium	trobin npcs; script folder
+seq	3865	arceuus_necromancy_anim	skill_magic	magic.seq	low	arceuus spellbook anim
+seq	7198	arceuus_necromancy_playeranim	skill_magic	magic.seq	low	arceuus spellbook anim
+seq	12433	area_node_death	minigames/minigame_dom	dom.seq	high	owner dom npcs
+seq	12431	area_node_idle	minigames/minigame_dom	dom.seq	high	owner dom npcs
+seq	1714	armadyl_special_attack	skill_combat	combat.seq	medium	crossbow special spotanims
+seq	366	arrow_launch	skill_combat	combat.seq	low	ranged arrow launch
+seq	9855	arrow_venator01_launch	areas/area_castle_drakan	castle_drakan.seq	medium	venator arrow
+seq	9856	arrow_venator01_travel	areas/area_castle_drakan	castle_drakan.seq	medium	venator arrow
 seq	6841	astronomers_assistant_works_at_desk	stay	-	high	no single owner; generic
-seq	7275	attacking_casket	seasonal	configs/seasonal.seq	low	seasonal casket objs
-seq	13244	baby_sea_kraken_death	minigames/minigame_kraken	configs/kraken.seq	medium	kraken npcs
+seq	7275	attacking_casket	seasonal	seasonal.seq	low	seasonal casket objs
+seq	13244	baby_sea_kraken_death	minigames/minigame_kraken	kraken.seq	medium	kraken npcs
 seq	1716	badger_ready	stay	-	high	no single owner; generic
 seq	1718	badger_walk	stay	-	high	no single owner; generic
-seq	1685	ball_attack	bosses/boss_corp	configs/corp.seq	medium	corp spirit beast
-seq	7555	ballista_attack_pvn	skill_combat	configs/combat.seq	high	ballista weapon objs
-seq	7219	ballista_defend	skill_combat	configs/combat.seq	high	ballista weapon objs
-seq	7220	ballista_ready	skill_combat	configs/combat.seq	high	ballista weapon objs
-seq	7221	ballista_run	skill_combat	configs/combat.seq	high	ballista weapon objs
-seq	7222	ballista_special_attack	skill_combat	configs/combat.seq	high	ballista weapon objs
-seq	7217	ballista_splinter	skill_combat	configs/combat.seq	high	ballista weapon objs
-seq	7223	ballista_walk	skill_combat	configs/combat.seq	high	ballista weapon objs
-seq	499	balloon_burst	minigames/game_partyroom	configs/partyroom.seq	medium	party room balloons
-seq	500	balloon_burst_2	minigames/game_partyroom	configs/partyroom.seq	medium	party room balloons
-seq	501	balloon_burst_3	minigames/game_partyroom	configs/partyroom.seq	medium	party room balloons
-seq	498	balloon_drop	minigames/game_partyroom	configs/partyroom.seq	medium	party room balloons
-seq	3051	balloon_pop	minigames/game_partyroom	configs/partyroom.seq	medium	party room balloons
-seq	3049	balloon_ready	macro_prison_pete	configs/macro_prison_pete.seq	medium	prisonpete balloon npcs
-seq	3048	balloon_walk	macro_prison_pete	configs/macro_prison_pete.seq	medium	prisonpete balloon npcs
-seq	450	balloondrop_lever	minigames/game_partyroom	configs/partyroom.seq	medium	party room balloons
-seq	1192	banana_slicing	quests/quest_tbwt	configs/tbwt.seq	high	script folder; dbrow synth_tbwt
+seq	1685	ball_attack	bosses/boss_corp	corp.seq	medium	corp spirit beast
+seq	7555	ballista_attack_pvn	skill_combat	combat.seq	high	ballista weapon objs
+seq	7219	ballista_defend	skill_combat	combat.seq	high	ballista weapon objs
+seq	7220	ballista_ready	skill_combat	combat.seq	high	ballista weapon objs
+seq	7221	ballista_run	skill_combat	combat.seq	high	ballista weapon objs
+seq	7222	ballista_special_attack	skill_combat	combat.seq	high	ballista weapon objs
+seq	7217	ballista_splinter	skill_combat	combat.seq	high	ballista weapon objs
+seq	7223	ballista_walk	skill_combat	combat.seq	high	ballista weapon objs
+seq	499	balloon_burst	minigames/game_partyroom	partyroom.seq	medium	party room balloons
+seq	500	balloon_burst_2	minigames/game_partyroom	partyroom.seq	medium	party room balloons
+seq	501	balloon_burst_3	minigames/game_partyroom	partyroom.seq	medium	party room balloons
+seq	498	balloon_drop	minigames/game_partyroom	partyroom.seq	medium	party room balloons
+seq	3051	balloon_pop	minigames/game_partyroom	partyroom.seq	medium	party room balloons
+seq	3049	balloon_ready	macro_prison_pete	macro_prison_pete.seq	medium	prisonpete balloon npcs
+seq	3048	balloon_walk	macro_prison_pete	macro_prison_pete.seq	medium	prisonpete balloon npcs
+seq	450	balloondrop_lever	minigames/game_partyroom	partyroom.seq	medium	party room balloons
+seq	1192	banana_slicing	quests/quest_tbwt	tbwt.seq	high	script folder; dbrow synth_tbwt
 seq	12537	bank_crab_ready	stay	-	high	no single owner; generic
-seq	1523	banshee_attack	skill_slayer	configs/slayer.seq	medium	slayer banshee npcs
-seq	1524	banshee_death	skill_slayer	configs/slayer.seq	medium	slayer banshee npcs
-seq	1525	banshee_parry	skill_slayer	configs/slayer.seq	medium	slayer banshee npcs
-seq	1522	banshee_ready	skill_slayer	configs/slayer.seq	medium	slayer banshee npcs
-seq	15239	banshee_update_ready	quests/quest_ragandboneman	configs/ragandboneman.seq	high	owner rag3_banshee
-seq	15240	banshee_update_walk	quests/quest_ragandboneman	configs/ragandboneman.seq	high	owner rag3_banshee
-seq	1521	banshee_walk	skill_slayer	configs/slayer.seq	medium	slayer banshee npcs
-seq	5433	barbassault_atomic_blast	minigames/minigame_barbarianassault	configs/barbarianassault.seq	high	stem barbassault; stem table
-seq	5434	barbassault_atomic_spike	minigames/minigame_barbarianassault	configs/barbarianassault.seq	high	stem barbassault; stem table
-seq	5417	barbassault_cave_barricade_build	minigames/minigame_barbarianassault	configs/barbarianassault.seq	high	stem barbassault; stem table
-seq	8920	barbassault_cave_barricade_build_imcando_hammer	minigames/minigame_barbarianassault	configs/barbarianassault.seq	high	stem barbassault; stem table
-seq	5418	barbassault_cave_barricade_smash	minigames/minigame_barbarianassault	configs/barbarianassault.seq	high	stem barbassault; stem table
-seq	5415	barbassault_crater_bubbles	minigames/minigame_barbarianassault	configs/barbarianassault.seq	high	stem barbassault; stem table
-seq	5407	barbassault_drink_from_spring	minigames/minigame_barbarianassault	configs/barbarianassault.seq	high	stem barbassault; stem table
-seq	5429	barbassault_egg_base_ready	minigames/minigame_barbarianassault	configs/barbarianassault.seq	high	stem barbassault; stem table
-seq	5430	barbassault_egg_base_ready_n	minigames/minigame_barbarianassault	configs/barbarianassault.seq	high	stem barbassault; stem table
-seq	5431	barbassault_egg_box_ready	minigames/minigame_barbarianassault	configs/barbarianassault.seq	high	stem barbassault; stem table
-seq	5432	barbassault_egg_box_ready_n	minigames/minigame_barbarianassault	configs/barbarianassault.seq	high	stem barbassault; stem table
-seq	5426	barbassault_egg_cannon_fire	minigames/minigame_barbarianassault	configs/barbarianassault.seq	high	stem barbassault; stem table
-seq	5427	barbassault_egg_cannon_fire_n	minigames/minigame_barbarianassault	configs/barbarianassault.seq	high	stem barbassault; stem table
-seq	5428	barbassault_egg_cannon_human_fire	minigames/minigame_barbarianassault	configs/barbarianassault.seq	high	stem barbassault; stem table
-seq	5424	barbassault_egg_cannon_ready	minigames/minigame_barbarianassault	configs/barbarianassault.seq	high	stem barbassault; stem table
-seq	5425	barbassault_egg_cannon_ready_n	minigames/minigame_barbarianassault	configs/barbarianassault.seq	high	stem barbassault; stem table
-seq	5401	barbassault_egg_poision	minigames/minigame_barbarianassault	configs/barbarianassault.seq	high	stem barbassault; stem table
-seq	5435	barbassault_egg_projectile	minigames/minigame_barbarianassault	configs/barbarianassault.seq	high	stem barbassault; stem table
-seq	5406	barbassault_egg_stomp_splat	minigames/minigame_barbarianassault	configs/barbarianassault.seq	high	stem barbassault; stem table
-seq	5402	barbassault_egg_stun	minigames/minigame_barbarianassault	configs/barbarianassault.seq	high	stem barbassault; stem table
-seq	5422	barbassault_explosive_egg_blast	minigames/minigame_barbarianassault	configs/barbarianassault.seq	high	stem barbassault; stem table
-seq	5421	barbassault_healer_interface_medic_flash	minigames/minigame_barbarianassault	configs/barbarianassault.seq	high	stem barbassault; stem table
-seq	5423	barbassault_horn	minigames/minigame_barbarianassault	configs/barbarianassault.seq	high	stem barbassault; stem table
-seq	5436	barbassault_human_use_horn	minigames/minigame_barbarianassault	configs/barbarianassault.seq	high	stem barbassault; stem table
-seq	5420	barbassault_loc_vending_arm_pull	minigames/minigame_barbarianassault	configs/barbarianassault.seq	high	stem barbassault; stem table
-seq	5411	barbassault_penacne_queen_new_attack	minigames/minigame_barbarianassault	configs/barbarianassault.seq	high	stem barbassault; stem table
-seq	5413	barbassault_penacne_queen_new_attack_ranged	minigames/minigame_barbarianassault	configs/barbarianassault.seq	high	stem barbassault; stem table
-seq	5412	barbassault_penacne_queen_new_death	minigames/minigame_barbarianassault	configs/barbarianassault.seq	high	stem barbassault; stem table
-seq	5410	barbassault_penacne_queen_new_ready	minigames/minigame_barbarianassault	configs/barbarianassault.seq	high	stem barbassault; stem table
-seq	5097	barbassault_penance_fighter_attack	minigames/minigame_barbarianassault	configs/barbarianassault.seq	high	stem barbassault; stem table
-seq	5098	barbassault_penance_fighter_death	minigames/minigame_barbarianassault	configs/barbarianassault.seq	high	stem barbassault; stem table
-seq	5096	barbassault_penance_fighter_defend	minigames/minigame_barbarianassault	configs/barbarianassault.seq	high	stem barbassault; stem table
-seq	5094	barbassault_penance_fighter_ready	minigames/minigame_barbarianassault	configs/barbarianassault.seq	high	stem barbassault; stem table
-seq	5095	barbassault_penance_fighter_walk	minigames/minigame_barbarianassault	configs/barbarianassault.seq	high	stem barbassault; stem table
-seq	5392	barbassault_penance_healer_cloud	minigames/minigame_barbarianassault	configs/barbarianassault.seq	high	stem barbassault; stem table
-seq	5106	barbassault_penance_healer_death	minigames/minigame_barbarianassault	configs/barbarianassault.seq	high	stem barbassault; stem table
-seq	5105	barbassault_penance_healer_defend	minigames/minigame_barbarianassault	configs/barbarianassault.seq	high	stem barbassault; stem table
+seq	1523	banshee_attack	skill_slayer	slayer.seq	medium	slayer banshee npcs
+seq	1524	banshee_death	skill_slayer	slayer.seq	medium	slayer banshee npcs
+seq	1525	banshee_parry	skill_slayer	slayer.seq	medium	slayer banshee npcs
+seq	1522	banshee_ready	skill_slayer	slayer.seq	medium	slayer banshee npcs
+seq	15239	banshee_update_ready	quests/quest_ragandboneman	ragandboneman.seq	high	owner rag3_banshee
+seq	15240	banshee_update_walk	quests/quest_ragandboneman	ragandboneman.seq	high	owner rag3_banshee
+seq	1521	banshee_walk	skill_slayer	slayer.seq	medium	slayer banshee npcs
+seq	5433	barbassault_atomic_blast	minigames/minigame_barbarianassault	barbarianassault.seq	high	stem barbassault; stem table
+seq	5434	barbassault_atomic_spike	minigames/minigame_barbarianassault	barbarianassault.seq	high	stem barbassault; stem table
+seq	5417	barbassault_cave_barricade_build	minigames/minigame_barbarianassault	barbarianassault.seq	high	stem barbassault; stem table
+seq	8920	barbassault_cave_barricade_build_imcando_hammer	minigames/minigame_barbarianassault	barbarianassault.seq	high	stem barbassault; stem table
+seq	5418	barbassault_cave_barricade_smash	minigames/minigame_barbarianassault	barbarianassault.seq	high	stem barbassault; stem table
+seq	5415	barbassault_crater_bubbles	minigames/minigame_barbarianassault	barbarianassault.seq	high	stem barbassault; stem table
+seq	5407	barbassault_drink_from_spring	minigames/minigame_barbarianassault	barbarianassault.seq	high	stem barbassault; stem table
+seq	5429	barbassault_egg_base_ready	minigames/minigame_barbarianassault	barbarianassault.seq	high	stem barbassault; stem table
+seq	5430	barbassault_egg_base_ready_n	minigames/minigame_barbarianassault	barbarianassault.seq	high	stem barbassault; stem table
+seq	5431	barbassault_egg_box_ready	minigames/minigame_barbarianassault	barbarianassault.seq	high	stem barbassault; stem table
+seq	5432	barbassault_egg_box_ready_n	minigames/minigame_barbarianassault	barbarianassault.seq	high	stem barbassault; stem table
+seq	5426	barbassault_egg_cannon_fire	minigames/minigame_barbarianassault	barbarianassault.seq	high	stem barbassault; stem table
+seq	5427	barbassault_egg_cannon_fire_n	minigames/minigame_barbarianassault	barbarianassault.seq	high	stem barbassault; stem table
+seq	5428	barbassault_egg_cannon_human_fire	minigames/minigame_barbarianassault	barbarianassault.seq	high	stem barbassault; stem table
+seq	5424	barbassault_egg_cannon_ready	minigames/minigame_barbarianassault	barbarianassault.seq	high	stem barbassault; stem table
+seq	5425	barbassault_egg_cannon_ready_n	minigames/minigame_barbarianassault	barbarianassault.seq	high	stem barbassault; stem table
+seq	5401	barbassault_egg_poision	minigames/minigame_barbarianassault	barbarianassault.seq	high	stem barbassault; stem table
+seq	5435	barbassault_egg_projectile	minigames/minigame_barbarianassault	barbarianassault.seq	high	stem barbassault; stem table
+seq	5406	barbassault_egg_stomp_splat	minigames/minigame_barbarianassault	barbarianassault.seq	high	stem barbassault; stem table
+seq	5402	barbassault_egg_stun	minigames/minigame_barbarianassault	barbarianassault.seq	high	stem barbassault; stem table
+seq	5422	barbassault_explosive_egg_blast	minigames/minigame_barbarianassault	barbarianassault.seq	high	stem barbassault; stem table
+seq	5421	barbassault_healer_interface_medic_flash	minigames/minigame_barbarianassault	barbarianassault.seq	high	stem barbassault; stem table
+seq	5423	barbassault_horn	minigames/minigame_barbarianassault	barbarianassault.seq	high	stem barbassault; stem table
+seq	5436	barbassault_human_use_horn	minigames/minigame_barbarianassault	barbarianassault.seq	high	stem barbassault; stem table
+seq	5420	barbassault_loc_vending_arm_pull	minigames/minigame_barbarianassault	barbarianassault.seq	high	stem barbassault; stem table
+seq	5411	barbassault_penacne_queen_new_attack	minigames/minigame_barbarianassault	barbarianassault.seq	high	stem barbassault; stem table
+seq	5413	barbassault_penacne_queen_new_attack_ranged	minigames/minigame_barbarianassault	barbarianassault.seq	high	stem barbassault; stem table
+seq	5412	barbassault_penacne_queen_new_death	minigames/minigame_barbarianassault	barbarianassault.seq	high	stem barbassault; stem table
+seq	5410	barbassault_penacne_queen_new_ready	minigames/minigame_barbarianassault	barbarianassault.seq	high	stem barbassault; stem table
+seq	5097	barbassault_penance_fighter_attack	minigames/minigame_barbarianassault	barbarianassault.seq	high	stem barbassault; stem table
+seq	5098	barbassault_penance_fighter_death	minigames/minigame_barbarianassault	barbarianassault.seq	high	stem barbassault; stem table
+seq	5096	barbassault_penance_fighter_defend	minigames/minigame_barbarianassault	barbarianassault.seq	high	stem barbassault; stem table
+seq	5094	barbassault_penance_fighter_ready	minigames/minigame_barbarianassault	barbarianassault.seq	high	stem barbassault; stem table
+seq	5095	barbassault_penance_fighter_walk	minigames/minigame_barbarianassault	barbarianassault.seq	high	stem barbassault; stem table
+seq	5392	barbassault_penance_healer_cloud	minigames/minigame_barbarianassault	barbarianassault.seq	high	stem barbassault; stem table
+seq	5106	barbassault_penance_healer_death	minigames/minigame_barbarianassault	barbarianassault.seq	high	stem barbassault; stem table
+seq	5105	barbassault_penance_healer_defend	minigames/minigame_barbarianassault	barbarianassault.seq	high	stem barbassault; stem table

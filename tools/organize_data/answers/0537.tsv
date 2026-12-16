@@ -1,247 +1,247 @@
 type	id	name	home_folder	home_file	confidence	reason
-inv	163	skill_guide_combat_weapons	interface_skill_guide	configs/skill_guide.inv	high	skill_guide family
-inv	168	skill_guide_cooking_bread	interface_skill_guide	configs/skill_guide.inv	high	skill_guide family
-inv	284	skill_guide_cooking_brewing	interface_skill_guide	configs/skill_guide.inv	high	skill_guide family
-inv	169	skill_guide_cooking_cakes	interface_skill_guide	configs/skill_guide.inv	high	skill_guide family
-inv	335	skill_guide_cooking_dairy	interface_skill_guide	configs/skill_guide.inv	high	skill_guide family
-inv	437	skill_guide_cooking_gnome	interface_skill_guide	configs/skill_guide.inv	high	skill_guide family
-inv	234	skill_guide_cooking_hotdrinks	interface_skill_guide	configs/skill_guide.inv	high	skill_guide family
-inv	167	skill_guide_cooking_meat	interface_skill_guide	configs/skill_guide.inv	high	skill_guide family
-inv	165	skill_guide_cooking_overall	interface_skill_guide	configs/skill_guide.inv	high	skill_guide family
-inv	166	skill_guide_cooking_overall2	interface_skill_guide	configs/skill_guide.inv	high	skill_guide family
-inv	171	skill_guide_cooking_pies	interface_skill_guide	configs/skill_guide.inv	high	skill_guide family
-inv	170	skill_guide_cooking_pizzas	interface_skill_guide	configs/skill_guide.inv	high	skill_guide family
-inv	172	skill_guide_cooking_stews	interface_skill_guide	configs/skill_guide.inv	high	skill_guide family
-inv	285	skill_guide_cooking_vegetables	interface_skill_guide	configs/skill_guide.inv	high	skill_guide family
-inv	173	skill_guide_cooking_wine	interface_skill_guide	configs/skill_guide.inv	high	skill_guide family
-inv	202	skill_guide_crafting_armour	interface_skill_guide	configs/skill_guide.inv	high	skill_guide family
-inv	177	skill_guide_crafting_glass	interface_skill_guide	configs/skill_guide.inv	high	skill_guide family
-inv	178	skill_guide_crafting_jewellery	interface_skill_guide	configs/skill_guide.inv	high	skill_guide family
-inv	174	skill_guide_crafting_leather	interface_skill_guide	configs/skill_guide.inv	high	skill_guide family
-inv	176	skill_guide_crafting_pottery	interface_skill_guide	configs/skill_guide.inv	high	skill_guide family
-inv	175	skill_guide_crafting_spinning	interface_skill_guide	configs/skill_guide.inv	high	skill_guide family
-inv	179	skill_guide_crafting_staffs	interface_skill_guide	configs/skill_guide.inv	high	skill_guide family
-inv	286	skill_guide_crafting_weaving	interface_skill_guide	configs/skill_guide.inv	high	skill_guide family
-inv	300	skill_guide_farming_belladonna	interface_skill_guide	configs/skill_guide.inv	high	skill_guide family
-inv	293	skill_guide_farming_bushes	interface_skill_guide	configs/skill_guide.inv	high	skill_guide family
-inv	296	skill_guide_farming_cactus	interface_skill_guide	configs/skill_guide.inv	high	skill_guide family
-inv	297	skill_guide_farming_calquat	interface_skill_guide	configs/skill_guide.inv	high	skill_guide family
-inv	292	skill_guide_farming_flowers	interface_skill_guide	configs/skill_guide.inv	high	skill_guide family
-inv	290	skill_guide_farming_fruit_trees	interface_skill_guide	configs/skill_guide.inv	high	skill_guide family
-inv	291	skill_guide_farming_herbs	interface_skill_guide	configs/skill_guide.inv	high	skill_guide family
-inv	288	skill_guide_farming_hops	interface_skill_guide	configs/skill_guide.inv	high	skill_guide family
-inv	295	skill_guide_farming_mushroom	interface_skill_guide	configs/skill_guide.inv	high	skill_guide family
-inv	299	skill_guide_farming_scarecrow	interface_skill_guide	configs/skill_guide.inv	high	skill_guide family
-inv	294	skill_guide_farming_special	interface_skill_guide	configs/skill_guide.inv	high	skill_guide family
-inv	298	skill_guide_farming_spirit_tree	interface_skill_guide	configs/skill_guide.inv	high	skill_guide family
-inv	289	skill_guide_farming_trees	interface_skill_guide	configs/skill_guide.inv	high	skill_guide family
-inv	287	skill_guide_farming_veg	interface_skill_guide	configs/skill_guide.inv	high	skill_guide family
-inv	670	skill_guide_firemaking_uim	interface_skill_guide	configs/skill_guide.inv	high	skill_guide family
-inv	182	skill_guide_fletching_arrows	interface_skill_guide	configs/skill_guide.inv	high	skill_guide family
-inv	184	skill_guide_fletching_bolts	interface_skill_guide	configs/skill_guide.inv	high	skill_guide family
-inv	181	skill_guide_fletching_bows	interface_skill_guide	configs/skill_guide.inv	high	skill_guide family
-inv	423	skill_guide_fletching_cbows	interface_skill_guide	configs/skill_guide.inv	high	skill_guide family
-inv	183	skill_guide_fletching_darts	interface_skill_guide	configs/skill_guide.inv	high	skill_guide family
-inv	185	skill_guide_herblore_herbs	interface_skill_guide	configs/skill_guide.inv	high	skill_guide family
-inv	186	skill_guide_herblore_potions	interface_skill_guide	configs/skill_guide.inv	high	skill_guide family
-inv	470	skill_guide_hunting_birds	interface_skill_guide	configs/skill_guide.inv	high	skill_guide family
-inv	473	skill_guide_hunting_boxtraps	interface_skill_guide	configs/skill_guide.inv	high	skill_guide family
-inv	471	skill_guide_hunting_butterflies	interface_skill_guide	configs/skill_guide.inv	high	skill_guide family
-inv	481	skill_guide_hunting_clothing	interface_skill_guide	configs/skill_guide.inv	high	skill_guide family
-inv	472	skill_guide_hunting_deadfalls	interface_skill_guide	configs/skill_guide.inv	high	skill_guide family
-inv	476	skill_guide_hunting_falconry	interface_skill_guide	configs/skill_guide.inv	high	skill_guide family
-inv	477	skill_guide_hunting_impboxes	interface_skill_guide	configs/skill_guide.inv	high	skill_guide family
-inv	474	skill_guide_hunting_nettraps	interface_skill_guide	configs/skill_guide.inv	high	skill_guide family
-inv	475	skill_guide_hunting_pitfalls	interface_skill_guide	configs/skill_guide.inv	high	skill_guide family
-inv	478	skill_guide_hunting_rabbits	interface_skill_guide	configs/skill_guide.inv	high	skill_guide family
-inv	469	skill_guide_hunting_tracking	interface_skill_guide	configs/skill_guide.inv	high	skill_guide family
-inv	480	skill_guide_hunting_traps	interface_skill_guide	configs/skill_guide.inv	high	skill_guide family
-inv	206	skill_guide_magic_armour	interface_skill_guide	configs/skill_guide.inv	high	skill_guide family
-inv	424	skill_guide_magic_bolts	interface_skill_guide	configs/skill_guide.inv	high	skill_guide family
-inv	188	skill_guide_mining_pickaxes	interface_skill_guide	configs/skill_guide.inv	high	skill_guide family
-inv	191	skill_guide_ranged_armour	interface_skill_guide	configs/skill_guide.inv	high	skill_guide family
-inv	189	skill_guide_ranged_bows	interface_skill_guide	configs/skill_guide.inv	high	skill_guide family
-inv	425	skill_guide_ranged_crossbows	interface_skill_guide	configs/skill_guide.inv	high	skill_guide family
-inv	420	skill_guide_ranged_shortcuts	interface_skill_guide	configs/skill_guide.inv	high	skill_guide family
-inv	190	skill_guide_ranged_thrown	interface_skill_guide	configs/skill_guide.inv	high	skill_guide family
-inv	192	skill_guide_runecrafting	interface_skill_guide	configs/skill_guide.inv	high	skill_guide family
-inv	230	skill_guide_slayer_equipment	interface_skill_guide	configs/skill_guide.inv	high	skill_guide family
-inv	229	skill_guide_slayer_monsters	interface_skill_guide	configs/skill_guide.inv	high	skill_guide family
-inv	198	skill_guide_smithing_adamant	interface_skill_guide	configs/skill_guide.inv	high	skill_guide family
-inv	426	skill_guide_smithing_blurite	interface_skill_guide	configs/skill_guide.inv	high	skill_guide family
-inv	194	skill_guide_smithing_bronze	interface_skill_guide	configs/skill_guide.inv	high	skill_guide family
-inv	195	skill_guide_smithing_iron	interface_skill_guide	configs/skill_guide.inv	high	skill_guide family
-inv	197	skill_guide_smithing_mithril	interface_skill_guide	configs/skill_guide.inv	high	skill_guide family
-inv	199	skill_guide_smithing_rune	interface_skill_guide	configs/skill_guide.inv	high	skill_guide family
-inv	193	skill_guide_smithing_smelting	interface_skill_guide	configs/skill_guide.inv	high	skill_guide family
-inv	196	skill_guide_smithing_steel	interface_skill_guide	configs/skill_guide.inv	high	skill_guide family
-inv	422	skill_guide_strength_shortcuts	interface_skill_guide	configs/skill_guide.inv	high	skill_guide family
-inv	421	skill_guide_strength_weapons_and_armour	interface_skill_guide	configs/skill_guide.inv	high	skill_guide family
-inv	274	skill_guide_thieving_chests	interface_skill_guide	configs/skill_guide.inv	high	skill_guide family
-inv	201	skill_guide_thieving_pickpocket	interface_skill_guide	configs/skill_guide.inv	high	skill_guide family
-inv	336	skill_guide_woodcutting_axes	interface_skill_guide	configs/skill_guide.inv	high	skill_guide family
-inv	353	skill_guide_woodcutting_canoes	interface_skill_guide	configs/skill_guide.inv	high	skill_guide family
-inv	1024	skilling_mode_holding_inv	seasonal	configs/seasonal.inv	medium	near seasonal ids
-inv	231	slayershop	shop/slayer_equipment	configs/slayer_equipment.inv	medium	slayer shop
-inv	32	craftingshop2	areas/area_alkharid	configs/alkharid.inv	high	lostcity alkharid; shop script
-inv	639	slayershop_pre_porcine	shop/slayer_equipment	configs/slayer_equipment.inv	medium	slayer shop
-inv	121	smithing_adamant1	skill_smithing	configs/smithing.inv	high	lostcity skill_smithing
-inv	122	smithing_adamant2	skill_smithing	configs/smithing.inv	high	lostcity skill_smithing
-inv	123	smithing_adamant3	skill_smithing	configs/smithing.inv	high	lostcity skill_smithing
-inv	124	smithing_adamant4	skill_smithing	configs/smithing.inv	high	lostcity skill_smithing
-inv	125	smithing_adamant5	skill_smithing	configs/smithing.inv	high	lostcity skill_smithing
-inv	435	smithing_adamant6	skill_smithing	configs/smithing.inv	high	lostcity skill_smithing
-inv	154	smithing_adamant_claws	skill_smithing	configs/smithing.inv	high	lostcity skill_smithing
-inv	101	smithing_bronze1	skill_smithing	configs/smithing.inv	high	lostcity skill_smithing
-inv	102	smithing_bronze2	skill_smithing	configs/smithing.inv	high	lostcity skill_smithing
-inv	103	smithing_bronze3	skill_smithing	configs/smithing.inv	high	lostcity skill_smithing
-inv	104	smithing_bronze4	skill_smithing	configs/smithing.inv	high	lostcity skill_smithing
-inv	105	smithing_bronze5	skill_smithing	configs/smithing.inv	high	lostcity skill_smithing
-inv	430	smithing_bronze6	skill_smithing	configs/smithing.inv	high	lostcity skill_smithing
-inv	150	smithing_bronze_claws	skill_smithing	configs/smithing.inv	high	lostcity skill_smithing
-inv	672	smithing_guild_ore_seller_gim	skill_smithing	configs/smithing.inv	low	smithing stem
-inv	671	smithing_guild_ore_seller_uim	skill_smithing	configs/smithing.inv	low	smithing stem
-inv	106	smithing_iron1	skill_smithing	configs/smithing.inv	high	lostcity skill_smithing
-inv	107	smithing_iron2	skill_smithing	configs/smithing.inv	high	lostcity skill_smithing
-inv	108	smithing_iron3	skill_smithing	configs/smithing.inv	high	lostcity skill_smithing
-inv	109	smithing_iron4	skill_smithing	configs/smithing.inv	high	lostcity skill_smithing
-inv	110	smithing_iron5	skill_smithing	configs/smithing.inv	high	lostcity skill_smithing
-inv	431	smithing_iron6	skill_smithing	configs/smithing.inv	high	lostcity skill_smithing
-inv	151	smithing_iron_claws	skill_smithing	configs/smithing.inv	high	lostcity skill_smithing
-inv	248	smithing_lamp_iron	skill_smithing	configs/smithing.inv	low	smithing stem
-inv	249	smithing_lamp_steel	skill_smithing	configs/smithing.inv	low	smithing stem
-inv	116	smithing_mithril1	skill_smithing	configs/smithing.inv	high	lostcity skill_smithing
-inv	117	smithing_mithril2	skill_smithing	configs/smithing.inv	high	lostcity skill_smithing
-inv	118	smithing_mithril3	skill_smithing	configs/smithing.inv	high	lostcity skill_smithing
-inv	119	smithing_mithril4	skill_smithing	configs/smithing.inv	high	lostcity skill_smithing
-inv	120	smithing_mithril5	skill_smithing	configs/smithing.inv	high	lostcity skill_smithing
-inv	433	smithing_mithril6	skill_smithing	configs/smithing.inv	high	lostcity skill_smithing
-inv	153	smithing_mithril_claws	skill_smithing	configs/smithing.inv	high	lostcity skill_smithing
-inv	126	smithing_rune1	skill_smithing	configs/smithing.inv	high	lostcity skill_smithing
-inv	127	smithing_rune2	skill_smithing	configs/smithing.inv	high	lostcity skill_smithing
-inv	128	smithing_rune3	skill_smithing	configs/smithing.inv	high	lostcity skill_smithing
-inv	129	smithing_rune4	skill_smithing	configs/smithing.inv	high	lostcity skill_smithing
-inv	130	smithing_rune5	skill_smithing	configs/smithing.inv	high	lostcity skill_smithing
-inv	436	smithing_rune6	skill_smithing	configs/smithing.inv	high	lostcity skill_smithing
-inv	155	smithing_rune_claws	skill_smithing	configs/smithing.inv	high	lostcity skill_smithing
-inv	111	smithing_steel1	skill_smithing	configs/smithing.inv	high	lostcity skill_smithing
-inv	112	smithing_steel2	skill_smithing	configs/smithing.inv	high	lostcity skill_smithing
-inv	113	smithing_steel3	skill_smithing	configs/smithing.inv	high	lostcity skill_smithing
-inv	114	smithing_steel4	skill_smithing	configs/smithing.inv	high	lostcity skill_smithing
-inv	115	smithing_steel5	skill_smithing	configs/smithing.inv	high	lostcity skill_smithing
-inv	78	shantayshop	areas/area_desert	configs/desert.inv	medium	lostcity desert shantay
-inv	432	smithing_steel6	skill_smithing	configs/smithing.inv	high	lostcity skill_smithing
-inv	152	smithing_steel_claws	skill_smithing	configs/smithing.inv	high	lostcity skill_smithing
-inv	348	smithsshop	shop/nardah	configs/nardah.inv	low	near ids only
-inv	495	sophanem_cloth_store_updated	shop/sophanem	configs/sophanem.inv	high	stem sophanem
-inv	611	spectator_inventory	minigames/minigame_deadman	configs/deadman.inv	high	deadman stem
-inv	58	spiceshop	areas/area_ardougne_east	configs/ardougne_east.inv	high	lostcity ardougne_east
-inv	9	staffshop	areas/varrock	configs/varrock.inv	medium	lostcity varrock
-inv	772	staffshop_gim	areas/varrock	configs/varrock.inv	medium	lostcity varrock
-inv	771	staffshop_uim	areas/varrock	configs/varrock.inv	medium	lostcity varrock
-inv	858	sunset_coast_helmet_shop	shop/sunset_coast	configs/sunset_coast.inv	high	stem sunset_coast
-inv	305	tai_bwo_wannai_cooperative	shop/tai_bwo_wannai	configs/tai_bwo_wannai.inv	high	stem tai_bwo_wannai
-inv	306	tai_bwo_wannai_drinksies	shop/tai_bwo_wannai	configs/tai_bwo_wannai.inv	high	stem tai_bwo_wannai
-inv	929	tal_teklan_archershop	shop/tal_teklan	configs/tal_teklan.inv	high	stem tal_teklan
-inv	930	tal_teklan_archershop_deadman	shop/tal_teklan	configs/tal_teklan.inv	high	stem tal_teklan
-inv	1015	tal_teklan_archershop_league_6	seasonal	configs/seasonal.inv	medium	league_6 suffix
-inv	928	tal_teklan_runeshop	shop/tal_teklan	configs/tal_teklan.inv	high	stem tal_teklan
-inv	676	tbwt_tiadeche_final_gim	shop/tai_bwo_wannai	configs/tai_bwo_wannai.inv	medium	Tiadeche Tai Bwo Wannai
-inv	675	tbwt_tiadeche_final_uim	shop/tai_bwo_wannai	configs/tai_bwo_wannai.inv	medium	Tiadeche Tai Bwo Wannai
-inv	831	trader_shop_aldarin	shop/aldarin	configs/aldarin.inv	medium	trader shop aldarin
-inv	834	trader_shop_aldarin_gim	shop/aldarin	configs/aldarin.inv	medium	trader shop aldarin
-inv	832	trader_shop_aldarin_iron	shop/aldarin	configs/aldarin.inv	medium	trader shop aldarin
-inv	833	trader_shop_aldarin_uim	shop/aldarin	configs/aldarin.inv	medium	trader shop aldarin
-inv	991	trader_shop_barracuda_hq	shop/port_roberts	configs/port_roberts.inv	low	sailing trader shop
-inv	994	trader_shop_barracuda_hq_gim	shop/port_roberts	configs/port_roberts.inv	low	sailing trader shop
-inv	992	trader_shop_barracuda_hq_iron	shop/port_roberts	configs/port_roberts.inv	low	sailing trader shop
-inv	993	trader_shop_barracuda_hq_uim	shop/port_roberts	configs/port_roberts.inv	low	sailing trader shop
-inv	995	trader_shop_deepfin_point	shop/deepfin_point	configs/deepfin_point.inv	medium	trader shop deepfin
-inv	998	trader_shop_deepfin_point_gim	shop/deepfin_point	configs/deepfin_point.inv	medium	trader shop deepfin
-inv	419	lunar_runeshop_compl	shop/lunar_isle	configs/lunar_isle.inv	medium	stem lunar
-inv	996	trader_shop_deepfin_point_iron	shop/deepfin_point	configs/deepfin_point.inv	medium	trader shop deepfin
-inv	997	trader_shop_deepfin_point_uim	shop/deepfin_point	configs/deepfin_point.inv	medium	trader shop deepfin
-inv	827	trader_shop_fortis	shop/civitas_illa_fortis	configs/civitas_illa_fortis.inv	medium	trader shop fortis
-inv	830	trader_shop_fortis_gim	shop/civitas_illa_fortis	configs/civitas_illa_fortis.inv	medium	trader shop fortis
-inv	828	trader_shop_fortis_iron	shop/civitas_illa_fortis	configs/civitas_illa_fortis.inv	medium	trader shop fortis
-inv	829	trader_shop_fortis_uim	shop/civitas_illa_fortis	configs/civitas_illa_fortis.inv	medium	trader shop fortis
-inv	821	trader_shop_landsend	shop/hosidius	configs/hosidius.inv	low	Land End Hosidius
-inv	824	trader_shop_landsend_gim	shop/hosidius	configs/hosidius.inv	low	Land End Hosidius
-inv	822	trader_shop_landsend_iron	shop/hosidius	configs/hosidius.inv	low	Land End Hosidius
-inv	823	trader_shop_landsend_uim	shop/hosidius	configs/hosidius.inv	low	Land End Hosidius
-inv	979	trader_shop_pandemonium	shop/the_pandemonium	configs/the_pandemonium.inv	medium	trader shop pandemonium
-inv	982	trader_shop_pandemonium_gim	shop/the_pandemonium	configs/the_pandemonium.inv	medium	trader shop pandemonium
-inv	980	trader_shop_pandemonium_iron	shop/the_pandemonium	configs/the_pandemonium.inv	medium	trader shop pandemonium
-inv	981	trader_shop_pandemonium_uim	shop/the_pandemonium	configs/the_pandemonium.inv	medium	trader shop pandemonium
-inv	817	trader_shop_piscarilius	shop/port_piscarilius	configs/port_piscarilius.inv	medium	trader shop piscarilius
-inv	820	trader_shop_piscarilius_gim	shop/port_piscarilius	configs/port_piscarilius.inv	medium	trader shop piscarilius
-inv	818	trader_shop_piscarilius_iron	shop/port_piscarilius	configs/port_piscarilius.inv	medium	trader shop piscarilius
-inv	819	trader_shop_piscarilius_uim	shop/port_piscarilius	configs/port_piscarilius.inv	medium	trader shop piscarilius
-inv	999	trader_shop_port_roberts	shop/port_roberts	configs/port_roberts.inv	low	sailing trader shop
-inv	1002	trader_shop_port_roberts_gim	shop/port_roberts	configs/port_roberts.inv	low	sailing trader shop
-inv	1000	trader_shop_port_roberts_iron	shop/port_roberts	configs/port_roberts.inv	low	sailing trader shop
-inv	1001	trader_shop_port_roberts_uim	shop/port_roberts	configs/port_roberts.inv	low	sailing trader shop
-inv	987	trader_shop_red_rock	areas/area_red_rock	configs/red_rock.inv	medium	red rock port
-inv	990	trader_shop_red_rock_gim	areas/area_red_rock	configs/red_rock.inv	medium	red rock port
-inv	854	cam_torum_shop_herbalist	shop/cam_torum	configs/cam_torum.inv	high	script shop/cam_torum
-inv	988	trader_shop_red_rock_iron	areas/area_red_rock	configs/red_rock.inv	medium	red rock port
-inv	989	trader_shop_red_rock_uim	areas/area_red_rock	configs/red_rock.inv	medium	red rock port
-inv	983	trader_shop_summer_shore	shop/port_roberts	configs/port_roberts.inv	low	sailing trader shop
-inv	986	trader_shop_summer_shore_gim	shop/port_roberts	configs/port_roberts.inv	low	sailing trader shop
-inv	984	trader_shop_summer_shore_iron	shop/port_roberts	configs/port_roberts.inv	low	sailing trader shop
-inv	985	trader_shop_summer_shore_uim	shop/port_roberts	configs/port_roberts.inv	low	sailing trader shop
-inv	835	trader_shop_sunsetcoast	shop/sunset_coast	configs/sunset_coast.inv	medium	trader shop sunset coast
-inv	838	trader_shop_sunsetcoast_gim	shop/sunset_coast	configs/sunset_coast.inv	medium	trader shop sunset coast
-inv	836	trader_shop_sunsetcoast_iron	shop/sunset_coast	configs/sunset_coast.inv	medium	trader shop sunset coast
-inv	917	trader_shop_sunsetcoast_leagues	seasonal	configs/seasonal.inv	medium	leagues suffix
-inv	837	trader_shop_sunsetcoast_uim	shop/sunset_coast	configs/sunset_coast.inv	medium	trader shop sunset coast
-inv	839	trader_shop_tempestus	shop/misc	configs/misc.inv	low	tempestus unknown
-inv	842	trader_shop_tempestus_gim	shop/misc	configs/misc.inv	low	tempestus unknown
-inv	840	trader_shop_tempestus_iron	shop/misc	configs/misc.inv	low	tempestus unknown
-inv	841	trader_shop_tempestus_uim	shop/misc	configs/misc.inv	low	tempestus unknown
-inv	662	trader_stan_brimhaven_gim	transport_charter	configs/charter.inv	medium	Trader Stan charter
-inv	663	trader_stan_catherby_gim	transport_charter	configs/charter.inv	medium	Trader Stan charter
-inv	730	piscarilius_fish_trader_1000_gim	shop/port_piscarilius	configs/port_piscarilius.inv	medium	stem piscarilius
-inv	664	trader_stan_harmless_gim	transport_charter	configs/charter.inv	medium	Trader Stan charter
-inv	666	trader_stan_khazard_gim	transport_charter	configs/charter.inv	medium	Trader Stan charter
-inv	665	trader_stan_musa_gim	transport_charter	configs/charter.inv	medium	Trader Stan charter
-inv	667	trader_stan_phasmatys_gim	transport_charter	configs/charter.inv	medium	Trader Stan charter
-inv	669	trader_stan_shop_gim	transport_charter	configs/charter.inv	medium	Trader Stan charter
-inv	668	trader_stan_shop_uim	transport_charter	configs/charter.inv	medium	Trader Stan charter
-inv	524	tradingpost_display	interface_grandexchange	configs/grandexchange.inv	medium	trading post
-inv	585	tzhaar_shop_cityequipment	areas/area_karamja	configs/karamja.inv	low	tzhaar city shops
-inv	586	tzhaar_shop_cityoreandgem	areas/area_karamja	configs/karamja.inv	low	tzhaar city shops
-inv	734	tzhaar_shop_cityoreandgem_gim	areas/area_karamja	configs/karamja.inv	low	tzhaar city shops
-inv	733	tzhaar_shop_cityoreandgem_uim	areas/area_karamja	configs/karamja.inv	low	tzhaar city shops
-inv	325	tzhaar_shop_equipment	areas/area_karamja	configs/karamja.inv	low	tzhaar city shops
-inv	324	tzhaar_shop_general	areas/area_karamja	configs/karamja.inv	low	tzhaar city shops
-inv	326	tzhaar_shop_oreandgem	areas/area_karamja	configs/karamja.inv	low	tzhaar city shops
-inv	732	tzhaar_shop_oreandgem_gim	areas/area_karamja	configs/karamja.inv	low	tzhaar city shops
-inv	731	tzhaar_shop_oreandgem_uim	areas/area_karamja	configs/karamja.inv	low	tzhaar city shops
-inv	674	upassgeneralshop_gim	quests/quest_upass	configs/upass.inv	medium	upass stem
-inv	673	upassgeneralshop_uim	quests/quest_upass	configs/upass.inv	medium	upass stem
-inv	918	werewolfgeneralstore_tblr	areas/area_canifis	configs/canifis.inv	low	werewolf store; Canifis
-inv	888	werewolfstore1_gim	areas/area_canifis	configs/canifis.inv	low	werewolf store; Canifis
-inv	886	werewolfstore1_iron	areas/area_canifis	configs/canifis.inv	low	werewolf store; Canifis
-inv	887	werewolfstore1_uim	areas/area_canifis	configs/canifis.inv	low	werewolf store; Canifis
-inv	329	whiteknight_armoury2	shop/falador	configs/falador.inv	medium	family whiteknight_armoury
-inv	330	whiteknight_armoury3	shop/falador	configs/falador.inv	medium	family whiteknight_armoury
-inv	331	whiteknight_armoury4	shop/falador	configs/falador.inv	medium	family whiteknight_armoury
-inv	332	whiteknight_armoury5	shop/falador	configs/falador.inv	medium	family whiteknight_armoury
-inv	333	whiteknight_armoury6	shop/falador	configs/falador.inv	medium	family whiteknight_armoury
-inv	355	wielded_weapon_inv	interface_equipment	configs/equipment.inv	low	wielded weapon; near ids
-inv	786	wine_merchant_default_gim	shop/draynor_village	configs/draynor_village.inv	low	wine merchant; near ids
-inv	784	wine_merchant_default_iron	shop/draynor_village	configs/draynor_village.inv	low	wine merchant; near ids
-inv	785	wine_merchant_default_uim	shop/draynor_village	configs/draynor_village.inv	low	wine merchant; near ids
-inv	386	wine_merchant_free	shop/draynor_village	configs/draynor_village.inv	low	wine merchant; near ids
-inv	792	wine_merchant_free_gim	shop/draynor_village	configs/draynor_village.inv	low	wine merchant; near ids
-inv	790	wine_merchant_free_iron	shop/draynor_village	configs/draynor_village.inv	low	wine merchant; near ids
-inv	791	wine_merchant_free_uim	shop/draynor_village	configs/draynor_village.inv	low	wine merchant; near ids
-inv	385	wine_vinegar_merchant	shop/draynor_village	configs/draynor_village.inv	low	wine merchant; near ids
-inv	789	wine_vinegar_merchant_gim	shop/draynor_village	configs/draynor_village.inv	low	wine merchant; near ids
-inv	787	wine_vinegar_merchant_iron	shop/draynor_village	configs/draynor_village.inv	low	wine merchant; near ids
-inv	788	wine_vinegar_merchant_uim	shop/draynor_village	configs/draynor_village.inv	low	wine merchant; near ids
-inv	546	deadman_swordshop	minigames/minigame_deadman	configs/deadman.inv	high	deadman stem
-inv	434	xbows_grapple_inv	skill_smithing	configs/smithing.inv	low	crossbow smithing near ids
-inv	427	xbows_shop	skill_smithing	configs/smithing.inv	low	crossbow smithing near ids
-inv	428	xbows_shop_addy	skill_smithing	configs/smithing.inv	low	crossbow smithing near ids
+inv	163	skill_guide_combat_weapons	interface_skill_guide	skill_guide.inv	high	skill_guide family
+inv	168	skill_guide_cooking_bread	interface_skill_guide	skill_guide.inv	high	skill_guide family
+inv	284	skill_guide_cooking_brewing	interface_skill_guide	skill_guide.inv	high	skill_guide family
+inv	169	skill_guide_cooking_cakes	interface_skill_guide	skill_guide.inv	high	skill_guide family
+inv	335	skill_guide_cooking_dairy	interface_skill_guide	skill_guide.inv	high	skill_guide family
+inv	437	skill_guide_cooking_gnome	interface_skill_guide	skill_guide.inv	high	skill_guide family
+inv	234	skill_guide_cooking_hotdrinks	interface_skill_guide	skill_guide.inv	high	skill_guide family
+inv	167	skill_guide_cooking_meat	interface_skill_guide	skill_guide.inv	high	skill_guide family
+inv	165	skill_guide_cooking_overall	interface_skill_guide	skill_guide.inv	high	skill_guide family
+inv	166	skill_guide_cooking_overall2	interface_skill_guide	skill_guide.inv	high	skill_guide family
+inv	171	skill_guide_cooking_pies	interface_skill_guide	skill_guide.inv	high	skill_guide family
+inv	170	skill_guide_cooking_pizzas	interface_skill_guide	skill_guide.inv	high	skill_guide family
+inv	172	skill_guide_cooking_stews	interface_skill_guide	skill_guide.inv	high	skill_guide family
+inv	285	skill_guide_cooking_vegetables	interface_skill_guide	skill_guide.inv	high	skill_guide family
+inv	173	skill_guide_cooking_wine	interface_skill_guide	skill_guide.inv	high	skill_guide family
+inv	202	skill_guide_crafting_armour	interface_skill_guide	skill_guide.inv	high	skill_guide family
+inv	177	skill_guide_crafting_glass	interface_skill_guide	skill_guide.inv	high	skill_guide family
+inv	178	skill_guide_crafting_jewellery	interface_skill_guide	skill_guide.inv	high	skill_guide family
+inv	174	skill_guide_crafting_leather	interface_skill_guide	skill_guide.inv	high	skill_guide family
+inv	176	skill_guide_crafting_pottery	interface_skill_guide	skill_guide.inv	high	skill_guide family
+inv	175	skill_guide_crafting_spinning	interface_skill_guide	skill_guide.inv	high	skill_guide family
+inv	179	skill_guide_crafting_staffs	interface_skill_guide	skill_guide.inv	high	skill_guide family
+inv	286	skill_guide_crafting_weaving	interface_skill_guide	skill_guide.inv	high	skill_guide family
+inv	300	skill_guide_farming_belladonna	interface_skill_guide	skill_guide.inv	high	skill_guide family
+inv	293	skill_guide_farming_bushes	interface_skill_guide	skill_guide.inv	high	skill_guide family
+inv	296	skill_guide_farming_cactus	interface_skill_guide	skill_guide.inv	high	skill_guide family
+inv	297	skill_guide_farming_calquat	interface_skill_guide	skill_guide.inv	high	skill_guide family
+inv	292	skill_guide_farming_flowers	interface_skill_guide	skill_guide.inv	high	skill_guide family
+inv	290	skill_guide_farming_fruit_trees	interface_skill_guide	skill_guide.inv	high	skill_guide family
+inv	291	skill_guide_farming_herbs	interface_skill_guide	skill_guide.inv	high	skill_guide family
+inv	288	skill_guide_farming_hops	interface_skill_guide	skill_guide.inv	high	skill_guide family
+inv	295	skill_guide_farming_mushroom	interface_skill_guide	skill_guide.inv	high	skill_guide family
+inv	299	skill_guide_farming_scarecrow	interface_skill_guide	skill_guide.inv	high	skill_guide family
+inv	294	skill_guide_farming_special	interface_skill_guide	skill_guide.inv	high	skill_guide family
+inv	298	skill_guide_farming_spirit_tree	interface_skill_guide	skill_guide.inv	high	skill_guide family
+inv	289	skill_guide_farming_trees	interface_skill_guide	skill_guide.inv	high	skill_guide family
+inv	287	skill_guide_farming_veg	interface_skill_guide	skill_guide.inv	high	skill_guide family
+inv	670	skill_guide_firemaking_uim	interface_skill_guide	skill_guide.inv	high	skill_guide family
+inv	182	skill_guide_fletching_arrows	interface_skill_guide	skill_guide.inv	high	skill_guide family
+inv	184	skill_guide_fletching_bolts	interface_skill_guide	skill_guide.inv	high	skill_guide family
+inv	181	skill_guide_fletching_bows	interface_skill_guide	skill_guide.inv	high	skill_guide family
+inv	423	skill_guide_fletching_cbows	interface_skill_guide	skill_guide.inv	high	skill_guide family
+inv	183	skill_guide_fletching_darts	interface_skill_guide	skill_guide.inv	high	skill_guide family
+inv	185	skill_guide_herblore_herbs	interface_skill_guide	skill_guide.inv	high	skill_guide family
+inv	186	skill_guide_herblore_potions	interface_skill_guide	skill_guide.inv	high	skill_guide family
+inv	470	skill_guide_hunting_birds	interface_skill_guide	skill_guide.inv	high	skill_guide family
+inv	473	skill_guide_hunting_boxtraps	interface_skill_guide	skill_guide.inv	high	skill_guide family
+inv	471	skill_guide_hunting_butterflies	interface_skill_guide	skill_guide.inv	high	skill_guide family
+inv	481	skill_guide_hunting_clothing	interface_skill_guide	skill_guide.inv	high	skill_guide family
+inv	472	skill_guide_hunting_deadfalls	interface_skill_guide	skill_guide.inv	high	skill_guide family
+inv	476	skill_guide_hunting_falconry	interface_skill_guide	skill_guide.inv	high	skill_guide family
+inv	477	skill_guide_hunting_impboxes	interface_skill_guide	skill_guide.inv	high	skill_guide family
+inv	474	skill_guide_hunting_nettraps	interface_skill_guide	skill_guide.inv	high	skill_guide family
+inv	475	skill_guide_hunting_pitfalls	interface_skill_guide	skill_guide.inv	high	skill_guide family
+inv	478	skill_guide_hunting_rabbits	interface_skill_guide	skill_guide.inv	high	skill_guide family
+inv	469	skill_guide_hunting_tracking	interface_skill_guide	skill_guide.inv	high	skill_guide family
+inv	480	skill_guide_hunting_traps	interface_skill_guide	skill_guide.inv	high	skill_guide family
+inv	206	skill_guide_magic_armour	interface_skill_guide	skill_guide.inv	high	skill_guide family
+inv	424	skill_guide_magic_bolts	interface_skill_guide	skill_guide.inv	high	skill_guide family
+inv	188	skill_guide_mining_pickaxes	interface_skill_guide	skill_guide.inv	high	skill_guide family
+inv	191	skill_guide_ranged_armour	interface_skill_guide	skill_guide.inv	high	skill_guide family
+inv	189	skill_guide_ranged_bows	interface_skill_guide	skill_guide.inv	high	skill_guide family
+inv	425	skill_guide_ranged_crossbows	interface_skill_guide	skill_guide.inv	high	skill_guide family
+inv	420	skill_guide_ranged_shortcuts	interface_skill_guide	skill_guide.inv	high	skill_guide family
+inv	190	skill_guide_ranged_thrown	interface_skill_guide	skill_guide.inv	high	skill_guide family
+inv	192	skill_guide_runecrafting	interface_skill_guide	skill_guide.inv	high	skill_guide family
+inv	230	skill_guide_slayer_equipment	interface_skill_guide	skill_guide.inv	high	skill_guide family
+inv	229	skill_guide_slayer_monsters	interface_skill_guide	skill_guide.inv	high	skill_guide family
+inv	198	skill_guide_smithing_adamant	interface_skill_guide	skill_guide.inv	high	skill_guide family
+inv	426	skill_guide_smithing_blurite	interface_skill_guide	skill_guide.inv	high	skill_guide family
+inv	194	skill_guide_smithing_bronze	interface_skill_guide	skill_guide.inv	high	skill_guide family
+inv	195	skill_guide_smithing_iron	interface_skill_guide	skill_guide.inv	high	skill_guide family
+inv	197	skill_guide_smithing_mithril	interface_skill_guide	skill_guide.inv	high	skill_guide family
+inv	199	skill_guide_smithing_rune	interface_skill_guide	skill_guide.inv	high	skill_guide family
+inv	193	skill_guide_smithing_smelting	interface_skill_guide	skill_guide.inv	high	skill_guide family
+inv	196	skill_guide_smithing_steel	interface_skill_guide	skill_guide.inv	high	skill_guide family
+inv	422	skill_guide_strength_shortcuts	interface_skill_guide	skill_guide.inv	high	skill_guide family
+inv	421	skill_guide_strength_weapons_and_armour	interface_skill_guide	skill_guide.inv	high	skill_guide family
+inv	274	skill_guide_thieving_chests	interface_skill_guide	skill_guide.inv	high	skill_guide family
+inv	201	skill_guide_thieving_pickpocket	interface_skill_guide	skill_guide.inv	high	skill_guide family
+inv	336	skill_guide_woodcutting_axes	interface_skill_guide	skill_guide.inv	high	skill_guide family
+inv	353	skill_guide_woodcutting_canoes	interface_skill_guide	skill_guide.inv	high	skill_guide family
+inv	1024	skilling_mode_holding_inv	seasonal	seasonal.inv	medium	near seasonal ids
+inv	231	slayershop	shop/slayer_equipment	slayer_equipment.inv	medium	slayer shop
+inv	32	craftingshop2	areas/area_alkharid	alkharid.inv	high	lostcity alkharid; shop script
+inv	639	slayershop_pre_porcine	shop/slayer_equipment	slayer_equipment.inv	medium	slayer shop
+inv	121	smithing_adamant1	skill_smithing	smithing.inv	high	lostcity skill_smithing
+inv	122	smithing_adamant2	skill_smithing	smithing.inv	high	lostcity skill_smithing
+inv	123	smithing_adamant3	skill_smithing	smithing.inv	high	lostcity skill_smithing
+inv	124	smithing_adamant4	skill_smithing	smithing.inv	high	lostcity skill_smithing
+inv	125	smithing_adamant5	skill_smithing	smithing.inv	high	lostcity skill_smithing
+inv	435	smithing_adamant6	skill_smithing	smithing.inv	high	lostcity skill_smithing
+inv	154	smithing_adamant_claws	skill_smithing	smithing.inv	high	lostcity skill_smithing
+inv	101	smithing_bronze1	skill_smithing	smithing.inv	high	lostcity skill_smithing
+inv	102	smithing_bronze2	skill_smithing	smithing.inv	high	lostcity skill_smithing
+inv	103	smithing_bronze3	skill_smithing	smithing.inv	high	lostcity skill_smithing
+inv	104	smithing_bronze4	skill_smithing	smithing.inv	high	lostcity skill_smithing
+inv	105	smithing_bronze5	skill_smithing	smithing.inv	high	lostcity skill_smithing
+inv	430	smithing_bronze6	skill_smithing	smithing.inv	high	lostcity skill_smithing
+inv	150	smithing_bronze_claws	skill_smithing	smithing.inv	high	lostcity skill_smithing
+inv	672	smithing_guild_ore_seller_gim	skill_smithing	smithing.inv	low	smithing stem
+inv	671	smithing_guild_ore_seller_uim	skill_smithing	smithing.inv	low	smithing stem
+inv	106	smithing_iron1	skill_smithing	smithing.inv	high	lostcity skill_smithing
+inv	107	smithing_iron2	skill_smithing	smithing.inv	high	lostcity skill_smithing
+inv	108	smithing_iron3	skill_smithing	smithing.inv	high	lostcity skill_smithing
+inv	109	smithing_iron4	skill_smithing	smithing.inv	high	lostcity skill_smithing
+inv	110	smithing_iron5	skill_smithing	smithing.inv	high	lostcity skill_smithing
+inv	431	smithing_iron6	skill_smithing	smithing.inv	high	lostcity skill_smithing
+inv	151	smithing_iron_claws	skill_smithing	smithing.inv	high	lostcity skill_smithing
+inv	248	smithing_lamp_iron	skill_smithing	smithing.inv	low	smithing stem
+inv	249	smithing_lamp_steel	skill_smithing	smithing.inv	low	smithing stem
+inv	116	smithing_mithril1	skill_smithing	smithing.inv	high	lostcity skill_smithing
+inv	117	smithing_mithril2	skill_smithing	smithing.inv	high	lostcity skill_smithing
+inv	118	smithing_mithril3	skill_smithing	smithing.inv	high	lostcity skill_smithing
+inv	119	smithing_mithril4	skill_smithing	smithing.inv	high	lostcity skill_smithing
+inv	120	smithing_mithril5	skill_smithing	smithing.inv	high	lostcity skill_smithing
+inv	433	smithing_mithril6	skill_smithing	smithing.inv	high	lostcity skill_smithing
+inv	153	smithing_mithril_claws	skill_smithing	smithing.inv	high	lostcity skill_smithing
+inv	126	smithing_rune1	skill_smithing	smithing.inv	high	lostcity skill_smithing
+inv	127	smithing_rune2	skill_smithing	smithing.inv	high	lostcity skill_smithing
+inv	128	smithing_rune3	skill_smithing	smithing.inv	high	lostcity skill_smithing
+inv	129	smithing_rune4	skill_smithing	smithing.inv	high	lostcity skill_smithing
+inv	130	smithing_rune5	skill_smithing	smithing.inv	high	lostcity skill_smithing
+inv	436	smithing_rune6	skill_smithing	smithing.inv	high	lostcity skill_smithing
+inv	155	smithing_rune_claws	skill_smithing	smithing.inv	high	lostcity skill_smithing
+inv	111	smithing_steel1	skill_smithing	smithing.inv	high	lostcity skill_smithing
+inv	112	smithing_steel2	skill_smithing	smithing.inv	high	lostcity skill_smithing
+inv	113	smithing_steel3	skill_smithing	smithing.inv	high	lostcity skill_smithing
+inv	114	smithing_steel4	skill_smithing	smithing.inv	high	lostcity skill_smithing
+inv	115	smithing_steel5	skill_smithing	smithing.inv	high	lostcity skill_smithing
+inv	78	shantayshop	areas/area_desert	desert.inv	medium	lostcity desert shantay
+inv	432	smithing_steel6	skill_smithing	smithing.inv	high	lostcity skill_smithing
+inv	152	smithing_steel_claws	skill_smithing	smithing.inv	high	lostcity skill_smithing
+inv	348	smithsshop	shop/nardah	nardah.inv	low	near ids only
+inv	495	sophanem_cloth_store_updated	shop/sophanem	sophanem.inv	high	stem sophanem
+inv	611	spectator_inventory	minigames/minigame_deadman	deadman.inv	high	deadman stem
+inv	58	spiceshop	areas/area_ardougne_east	ardougne_east.inv	high	lostcity ardougne_east
+inv	9	staffshop	areas/varrock	varrock.inv	medium	lostcity varrock
+inv	772	staffshop_gim	areas/varrock	varrock.inv	medium	lostcity varrock
+inv	771	staffshop_uim	areas/varrock	varrock.inv	medium	lostcity varrock
+inv	858	sunset_coast_helmet_shop	shop/sunset_coast	sunset_coast.inv	high	stem sunset_coast
+inv	305	tai_bwo_wannai_cooperative	shop/tai_bwo_wannai	tai_bwo_wannai.inv	high	stem tai_bwo_wannai
+inv	306	tai_bwo_wannai_drinksies	shop/tai_bwo_wannai	tai_bwo_wannai.inv	high	stem tai_bwo_wannai
+inv	929	tal_teklan_archershop	shop/tal_teklan	tal_teklan.inv	high	stem tal_teklan
+inv	930	tal_teklan_archershop_deadman	shop/tal_teklan	tal_teklan.inv	high	stem tal_teklan
+inv	1015	tal_teklan_archershop_league_6	seasonal	seasonal.inv	medium	league_6 suffix
+inv	928	tal_teklan_runeshop	shop/tal_teklan	tal_teklan.inv	high	stem tal_teklan
+inv	676	tbwt_tiadeche_final_gim	shop/tai_bwo_wannai	tai_bwo_wannai.inv	medium	Tiadeche Tai Bwo Wannai
+inv	675	tbwt_tiadeche_final_uim	shop/tai_bwo_wannai	tai_bwo_wannai.inv	medium	Tiadeche Tai Bwo Wannai
+inv	831	trader_shop_aldarin	shop/aldarin	aldarin.inv	medium	trader shop aldarin
+inv	834	trader_shop_aldarin_gim	shop/aldarin	aldarin.inv	medium	trader shop aldarin
+inv	832	trader_shop_aldarin_iron	shop/aldarin	aldarin.inv	medium	trader shop aldarin
+inv	833	trader_shop_aldarin_uim	shop/aldarin	aldarin.inv	medium	trader shop aldarin
+inv	991	trader_shop_barracuda_hq	shop/port_roberts	port_roberts.inv	low	sailing trader shop
+inv	994	trader_shop_barracuda_hq_gim	shop/port_roberts	port_roberts.inv	low	sailing trader shop
+inv	992	trader_shop_barracuda_hq_iron	shop/port_roberts	port_roberts.inv	low	sailing trader shop
+inv	993	trader_shop_barracuda_hq_uim	shop/port_roberts	port_roberts.inv	low	sailing trader shop
+inv	995	trader_shop_deepfin_point	shop/deepfin_point	deepfin_point.inv	medium	trader shop deepfin
+inv	998	trader_shop_deepfin_point_gim	shop/deepfin_point	deepfin_point.inv	medium	trader shop deepfin
+inv	419	lunar_runeshop_compl	shop/lunar_isle	lunar_isle.inv	medium	stem lunar
+inv	996	trader_shop_deepfin_point_iron	shop/deepfin_point	deepfin_point.inv	medium	trader shop deepfin
+inv	997	trader_shop_deepfin_point_uim	shop/deepfin_point	deepfin_point.inv	medium	trader shop deepfin
+inv	827	trader_shop_fortis	shop/civitas_illa_fortis	civitas_illa_fortis.inv	medium	trader shop fortis
+inv	830	trader_shop_fortis_gim	shop/civitas_illa_fortis	civitas_illa_fortis.inv	medium	trader shop fortis
+inv	828	trader_shop_fortis_iron	shop/civitas_illa_fortis	civitas_illa_fortis.inv	medium	trader shop fortis
+inv	829	trader_shop_fortis_uim	shop/civitas_illa_fortis	civitas_illa_fortis.inv	medium	trader shop fortis
+inv	821	trader_shop_landsend	shop/hosidius	hosidius.inv	low	Land End Hosidius
+inv	824	trader_shop_landsend_gim	shop/hosidius	hosidius.inv	low	Land End Hosidius
+inv	822	trader_shop_landsend_iron	shop/hosidius	hosidius.inv	low	Land End Hosidius
+inv	823	trader_shop_landsend_uim	shop/hosidius	hosidius.inv	low	Land End Hosidius
+inv	979	trader_shop_pandemonium	shop/the_pandemonium	the_pandemonium.inv	medium	trader shop pandemonium
+inv	982	trader_shop_pandemonium_gim	shop/the_pandemonium	the_pandemonium.inv	medium	trader shop pandemonium
+inv	980	trader_shop_pandemonium_iron	shop/the_pandemonium	the_pandemonium.inv	medium	trader shop pandemonium
+inv	981	trader_shop_pandemonium_uim	shop/the_pandemonium	the_pandemonium.inv	medium	trader shop pandemonium
+inv	817	trader_shop_piscarilius	shop/port_piscarilius	port_piscarilius.inv	medium	trader shop piscarilius
+inv	820	trader_shop_piscarilius_gim	shop/port_piscarilius	port_piscarilius.inv	medium	trader shop piscarilius
+inv	818	trader_shop_piscarilius_iron	shop/port_piscarilius	port_piscarilius.inv	medium	trader shop piscarilius
+inv	819	trader_shop_piscarilius_uim	shop/port_piscarilius	port_piscarilius.inv	medium	trader shop piscarilius
+inv	999	trader_shop_port_roberts	shop/port_roberts	port_roberts.inv	low	sailing trader shop
+inv	1002	trader_shop_port_roberts_gim	shop/port_roberts	port_roberts.inv	low	sailing trader shop
+inv	1000	trader_shop_port_roberts_iron	shop/port_roberts	port_roberts.inv	low	sailing trader shop
+inv	1001	trader_shop_port_roberts_uim	shop/port_roberts	port_roberts.inv	low	sailing trader shop
+inv	987	trader_shop_red_rock	areas/area_red_rock	red_rock.inv	medium	red rock port
+inv	990	trader_shop_red_rock_gim	areas/area_red_rock	red_rock.inv	medium	red rock port
+inv	854	cam_torum_shop_herbalist	shop/cam_torum	cam_torum.inv	high	script shop/cam_torum
+inv	988	trader_shop_red_rock_iron	areas/area_red_rock	red_rock.inv	medium	red rock port
+inv	989	trader_shop_red_rock_uim	areas/area_red_rock	red_rock.inv	medium	red rock port
+inv	983	trader_shop_summer_shore	shop/port_roberts	port_roberts.inv	low	sailing trader shop
+inv	986	trader_shop_summer_shore_gim	shop/port_roberts	port_roberts.inv	low	sailing trader shop
+inv	984	trader_shop_summer_shore_iron	shop/port_roberts	port_roberts.inv	low	sailing trader shop
+inv	985	trader_shop_summer_shore_uim	shop/port_roberts	port_roberts.inv	low	sailing trader shop
+inv	835	trader_shop_sunsetcoast	shop/sunset_coast	sunset_coast.inv	medium	trader shop sunset coast
+inv	838	trader_shop_sunsetcoast_gim	shop/sunset_coast	sunset_coast.inv	medium	trader shop sunset coast
+inv	836	trader_shop_sunsetcoast_iron	shop/sunset_coast	sunset_coast.inv	medium	trader shop sunset coast
+inv	917	trader_shop_sunsetcoast_leagues	seasonal	seasonal.inv	medium	leagues suffix
+inv	837	trader_shop_sunsetcoast_uim	shop/sunset_coast	sunset_coast.inv	medium	trader shop sunset coast
+inv	839	trader_shop_tempestus	shop/misc	misc.inv	low	tempestus unknown
+inv	842	trader_shop_tempestus_gim	shop/misc	misc.inv	low	tempestus unknown
+inv	840	trader_shop_tempestus_iron	shop/misc	misc.inv	low	tempestus unknown
+inv	841	trader_shop_tempestus_uim	shop/misc	misc.inv	low	tempestus unknown
+inv	662	trader_stan_brimhaven_gim	transport_charter	charter.inv	medium	Trader Stan charter
+inv	663	trader_stan_catherby_gim	transport_charter	charter.inv	medium	Trader Stan charter
+inv	730	piscarilius_fish_trader_1000_gim	shop/port_piscarilius	port_piscarilius.inv	medium	stem piscarilius
+inv	664	trader_stan_harmless_gim	transport_charter	charter.inv	medium	Trader Stan charter
+inv	666	trader_stan_khazard_gim	transport_charter	charter.inv	medium	Trader Stan charter
+inv	665	trader_stan_musa_gim	transport_charter	charter.inv	medium	Trader Stan charter
+inv	667	trader_stan_phasmatys_gim	transport_charter	charter.inv	medium	Trader Stan charter
+inv	669	trader_stan_shop_gim	transport_charter	charter.inv	medium	Trader Stan charter
+inv	668	trader_stan_shop_uim	transport_charter	charter.inv	medium	Trader Stan charter
+inv	524	tradingpost_display	interface_grandexchange	grandexchange.inv	medium	trading post
+inv	585	tzhaar_shop_cityequipment	areas/area_karamja	karamja.inv	low	tzhaar city shops
+inv	586	tzhaar_shop_cityoreandgem	areas/area_karamja	karamja.inv	low	tzhaar city shops
+inv	734	tzhaar_shop_cityoreandgem_gim	areas/area_karamja	karamja.inv	low	tzhaar city shops
+inv	733	tzhaar_shop_cityoreandgem_uim	areas/area_karamja	karamja.inv	low	tzhaar city shops
+inv	325	tzhaar_shop_equipment	areas/area_karamja	karamja.inv	low	tzhaar city shops
+inv	324	tzhaar_shop_general	areas/area_karamja	karamja.inv	low	tzhaar city shops
+inv	326	tzhaar_shop_oreandgem	areas/area_karamja	karamja.inv	low	tzhaar city shops
+inv	732	tzhaar_shop_oreandgem_gim	areas/area_karamja	karamja.inv	low	tzhaar city shops
+inv	731	tzhaar_shop_oreandgem_uim	areas/area_karamja	karamja.inv	low	tzhaar city shops
+inv	674	upassgeneralshop_gim	quests/quest_upass	upass.inv	medium	upass stem
+inv	673	upassgeneralshop_uim	quests/quest_upass	upass.inv	medium	upass stem
+inv	918	werewolfgeneralstore_tblr	areas/area_canifis	canifis.inv	low	werewolf store; Canifis
+inv	888	werewolfstore1_gim	areas/area_canifis	canifis.inv	low	werewolf store; Canifis
+inv	886	werewolfstore1_iron	areas/area_canifis	canifis.inv	low	werewolf store; Canifis
+inv	887	werewolfstore1_uim	areas/area_canifis	canifis.inv	low	werewolf store; Canifis
+inv	329	whiteknight_armoury2	shop/falador	falador.inv	medium	family whiteknight_armoury
+inv	330	whiteknight_armoury3	shop/falador	falador.inv	medium	family whiteknight_armoury
+inv	331	whiteknight_armoury4	shop/falador	falador.inv	medium	family whiteknight_armoury
+inv	332	whiteknight_armoury5	shop/falador	falador.inv	medium	family whiteknight_armoury
+inv	333	whiteknight_armoury6	shop/falador	falador.inv	medium	family whiteknight_armoury
+inv	355	wielded_weapon_inv	interface_equipment	equipment.inv	low	wielded weapon; near ids
+inv	786	wine_merchant_default_gim	shop/draynor_village	draynor_village.inv	low	wine merchant; near ids
+inv	784	wine_merchant_default_iron	shop/draynor_village	draynor_village.inv	low	wine merchant; near ids
+inv	785	wine_merchant_default_uim	shop/draynor_village	draynor_village.inv	low	wine merchant; near ids
+inv	386	wine_merchant_free	shop/draynor_village	draynor_village.inv	low	wine merchant; near ids
+inv	792	wine_merchant_free_gim	shop/draynor_village	draynor_village.inv	low	wine merchant; near ids
+inv	790	wine_merchant_free_iron	shop/draynor_village	draynor_village.inv	low	wine merchant; near ids
+inv	791	wine_merchant_free_uim	shop/draynor_village	draynor_village.inv	low	wine merchant; near ids
+inv	385	wine_vinegar_merchant	shop/draynor_village	draynor_village.inv	low	wine merchant; near ids
+inv	789	wine_vinegar_merchant_gim	shop/draynor_village	draynor_village.inv	low	wine merchant; near ids
+inv	787	wine_vinegar_merchant_iron	shop/draynor_village	draynor_village.inv	low	wine merchant; near ids
+inv	788	wine_vinegar_merchant_uim	shop/draynor_village	draynor_village.inv	low	wine merchant; near ids
+inv	546	deadman_swordshop	minigames/minigame_deadman	deadman.inv	high	deadman stem
+inv	434	xbows_grapple_inv	skill_smithing	smithing.inv	low	crossbow smithing near ids
+inv	427	xbows_shop	skill_smithing	smithing.inv	low	crossbow smithing near ids
+inv	428	xbows_shop_addy	skill_smithing	smithing.inv	low	crossbow smithing near ids

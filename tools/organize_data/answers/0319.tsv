@@ -1,26 +1,26 @@
 type	id	name	home_folder	home_file	confidence	reason
-loc	37414	vikingexile_prison_cavetop_falloff_straight	quests/quest_fremennikexiles	configs/fremennikexiles.loc	medium	stem vikingexile; underground placement
-loc	54740	villa_fountain	areas/area_varlamore	configs/varlamore.loc	medium	placed area_varlamore
-loc	9026	village_fence_fixed1	areas/area_karamja	configs/karamja.loc	low	village_ family; fence placed karamja
-loc	9027	village_fence_fixed2	areas/area_karamja	configs/karamja.loc	low	village_ family; fence placed karamja
-loc	9028	village_fence_fixed3	areas/area_karamja	configs/karamja.loc	low	village_ family; fence placed karamja
-loc	9029	village_fence_fixedcomplete	areas/area_karamja	configs/karamja.loc	low	village_ family; fence placed karamja
-loc	9025	village_fence_rotten	areas/area_karamja	configs/karamja.loc	low	village_ family; fence placed karamja
-loc	9030	village_gem_rock1	areas/area_karamja	configs/karamja.loc	low	village_ family; fence placed karamja
-loc	9031	village_gem_rock2	areas/area_karamja	configs/karamja.loc	low	village_ family; fence placed karamja
-loc	9032	village_gem_rock3	areas/area_karamja	configs/karamja.loc	low	village_ family; fence placed karamja
-loc	9033	village_gout_tuber	areas/area_karamja	configs/karamja.loc	low	village_ family; fence placed karamja
-loc	13099	village_wall_window	quests/quest_daddyshome	configs/daddyshome.loc	medium	script quest_daddyshome
-loc	56804	vine_branch01_hanging01	areas/area_varlamore_underground	configs/varlamore_underground.loc	medium	placed varlamore underground squares
-loc	56805	vine_branch01_hanging02	areas/area_varlamore_underground	configs/varlamore_underground.loc	medium	placed varlamore underground squares
-loc	56806	vine_branch01_hanging03	areas/area_varlamore_underground	configs/varlamore_underground.loc	medium	placed varlamore underground squares
-loc	56807	vine_branch01_hanging04	areas/area_varlamore_underground	configs/varlamore_underground.loc	medium	placed varlamore underground squares
-loc	57234	vine_branch02_hanging01	areas/area_varlamore_underground	configs/varlamore_underground.loc	medium	placed varlamore underground squares
-loc	57235	vine_branch02_hanging02	areas/area_varlamore_underground	configs/varlamore_underground.loc	medium	placed varlamore underground squares
-loc	57236	vine_branch02_hanging03	areas/area_varlamore_underground	configs/varlamore_underground.loc	medium	placed varlamore underground squares
-loc	57237	vine_branch02_hanging04	areas/area_varlamore_underground	configs/varlamore_underground.loc	medium	placed varlamore underground squares
-loc	27488	vine_glass_house_door_open_m	areas/area_hosidius	configs/hosidius.loc	medium	placed area_hosidius
-loc	27472	vine_glass_house_wall	areas/area_hosidius	configs/hosidius.loc	medium	placed area_hosidius
+loc	37414	vikingexile_prison_cavetop_falloff_straight	quests/quest_fremennikexiles	fremennikexiles.loc	medium	stem vikingexile; underground placement
+loc	54740	villa_fountain	areas/area_varlamore	varlamore.loc	medium	placed area_varlamore
+loc	9026	village_fence_fixed1	areas/area_karamja	karamja.loc	low	village_ family; fence placed karamja
+loc	9027	village_fence_fixed2	areas/area_karamja	karamja.loc	low	village_ family; fence placed karamja
+loc	9028	village_fence_fixed3	areas/area_karamja	karamja.loc	low	village_ family; fence placed karamja
+loc	9029	village_fence_fixedcomplete	areas/area_karamja	karamja.loc	low	village_ family; fence placed karamja
+loc	9025	village_fence_rotten	areas/area_karamja	karamja.loc	low	village_ family; fence placed karamja
+loc	9030	village_gem_rock1	areas/area_karamja	karamja.loc	low	village_ family; fence placed karamja
+loc	9031	village_gem_rock2	areas/area_karamja	karamja.loc	low	village_ family; fence placed karamja
+loc	9032	village_gem_rock3	areas/area_karamja	karamja.loc	low	village_ family; fence placed karamja
+loc	9033	village_gout_tuber	areas/area_karamja	karamja.loc	low	village_ family; fence placed karamja
+loc	13099	village_wall_window	quests/quest_daddyshome	daddyshome.loc	medium	script quest_daddyshome
+loc	56804	vine_branch01_hanging01	areas/area_varlamore_underground	varlamore_underground.loc	medium	placed varlamore underground squares
+loc	56805	vine_branch01_hanging02	areas/area_varlamore_underground	varlamore_underground.loc	medium	placed varlamore underground squares
+loc	56806	vine_branch01_hanging03	areas/area_varlamore_underground	varlamore_underground.loc	medium	placed varlamore underground squares
+loc	56807	vine_branch01_hanging04	areas/area_varlamore_underground	varlamore_underground.loc	medium	placed varlamore underground squares
+loc	57234	vine_branch02_hanging01	areas/area_varlamore_underground	varlamore_underground.loc	medium	placed varlamore underground squares
+loc	57235	vine_branch02_hanging02	areas/area_varlamore_underground	varlamore_underground.loc	medium	placed varlamore underground squares
+loc	57236	vine_branch02_hanging03	areas/area_varlamore_underground	varlamore_underground.loc	medium	placed varlamore underground squares
+loc	57237	vine_branch02_hanging04	areas/area_varlamore_underground	varlamore_underground.loc	medium	placed varlamore underground squares
+loc	27488	vine_glass_house_door_open_m	areas/area_hosidius	hosidius.loc	medium	placed area_hosidius
+loc	27472	vine_glass_house_wall	areas/area_hosidius	hosidius.loc	medium	placed area_hosidius
 loc	1208	vineplant	stay	-	high	generic vine, no placement
 loc	1231	vinetree_end	stay	-	high	generic vine, no placement
 loc	40960	viyeldi_shortcut_rock_multi	stay	-	medium	no placement evidence for area
@@ -28,224 +28,224 @@ loc	40956	viyeldi_shortcut_rock_ropeless	stay	-	medium	no placement evidence for
 loc	40958	viyeldi_shortcut_rope	stay	-	medium	no placement evidence for area
 loc	40962	viyeldi_shortcut_rope_base_multi	stay	-	medium	no placement evidence for area
 loc	40961	viyeldi_shortcut_rope_multi	stay	-	medium	no placement evidence for area
-loc	24552	vm_archaeoligist_cleaning_table	areas/varrock	configs/varrock.loc	high	vm_ Varrock Museum; placed varrock
-loc	24553	vm_archaeoligist_cleaning_table_1	areas/varrock	configs/varrock.loc	high	vm_ Varrock Museum; placed varrock
-loc	24554	vm_archaeoligist_cleaning_table_2	areas/varrock	configs/varrock.loc	high	vm_ Varrock Museum; placed varrock
-loc	24393	vm_barrier	areas/varrock	configs/varrock.loc	high	vm_ Varrock Museum; placed varrock
-loc	24397	vm_barrier_alone	areas/varrock	configs/varrock.loc	high	vm_ Varrock Museum; placed varrock
-loc	24404	vm_barrier_alone_blocking	areas/varrock	configs/varrock.loc	high	vm_ Varrock Museum; placed varrock
-loc	24401	vm_barrier_blocking	areas/varrock	configs/varrock.loc	high	vm_ Varrock Museum; placed varrock
-loc	24394	vm_barrier_corner	areas/varrock	configs/varrock.loc	high	vm_ Varrock Museum; placed varrock
-loc	24399	vm_barrier_dual	areas/varrock	configs/varrock.loc	high	vm_ Varrock Museum; placed varrock
-loc	24400	vm_barrier_dual_short	areas/varrock	configs/varrock.loc	high	vm_ Varrock Museum; placed varrock
-loc	24395	vm_barrier_end	areas/varrock	configs/varrock.loc	high	vm_ Varrock Museum; placed varrock
-loc	24402	vm_barrier_end_blocking	areas/varrock	configs/varrock.loc	high	vm_ Varrock Museum; placed varrock
-loc	24396	vm_barrier_end_mirror	areas/varrock	configs/varrock.loc	high	vm_ Varrock Museum; placed varrock
-loc	24403	vm_barrier_end_mirror_blocking	areas/varrock	configs/varrock.loc	high	vm_ Varrock Museum; placed varrock
-loc	24537	vm_barrier_extra	areas/varrock	configs/varrock.loc	high	vm_ Varrock Museum; placed varrock
-loc	24538	vm_barrier_extra_m	areas/varrock	configs/varrock.loc	high	vm_ Varrock Museum; placed varrock
-loc	24419	vm_basement_floor_tile	areas/varrock	configs/varrock.loc	high	vm_ Varrock Museum; placed varrock
-loc	24420	vm_basement_floor_tile2	areas/varrock	configs/varrock.loc	high	vm_ Varrock Museum; placed varrock
-loc	24415	vm_basement_pillar_base	areas/varrock	configs/varrock.loc	high	vm_ Varrock Museum; placed varrock
-loc	24416	vm_basement_pillar_top	areas/varrock	configs/varrock.loc	high	vm_ Varrock Museum; placed varrock
-loc	24417	vm_basement_pillar_top_flag	areas/varrock	configs/varrock.loc	high	vm_ Varrock Museum; placed varrock
-loc	24424	vm_basement_wall_falloff	areas/varrock	configs/varrock.loc	high	vm_ Varrock Museum; placed varrock
-loc	24425	vm_basement_wall_falloff_corner	areas/varrock	configs/varrock.loc	high	vm_ Varrock Museum; placed varrock
-loc	24426	vm_basement_wall_falloff_inside_corner	areas/varrock	configs/varrock.loc	high	vm_ Varrock Museum; placed varrock
-loc	24409	vm_basement_wall_first_floor	areas/varrock	configs/varrock.loc	high	vm_ Varrock Museum; placed varrock
-loc	24412	vm_basement_wall_first_floor_corner	areas/varrock	configs/varrock.loc	high	vm_ Varrock Museum; placed varrock
-loc	24414	vm_basement_wall_first_floor_lamp	areas/varrock	configs/varrock.loc	high	vm_ Varrock Museum; placed varrock
-loc	24410	vm_basement_wall_first_floor_var	areas/varrock	configs/varrock.loc	high	vm_ Varrock Museum; placed varrock
-loc	24411	vm_basement_wall_flag	areas/varrock	configs/varrock.loc	high	vm_ Varrock Museum; placed varrock
-loc	24405	vm_basement_wall_ground_floor	areas/varrock	configs/varrock.loc	high	vm_ Varrock Museum; placed varrock
-loc	24413	vm_basement_wall_ground_floor_corner	areas/varrock	configs/varrock.loc	high	vm_ Varrock Museum; placed varrock
-loc	42650	vm_basement_wall_ground_floor_noback	areas/varrock	configs/varrock.loc	high	vm_ Varrock Museum; placed varrock
-loc	24406	vm_basement_wall_rail	areas/varrock	configs/varrock.loc	high	vm_ Varrock Museum; placed varrock
-loc	24407	vm_basement_wall_rail_end	areas/varrock	configs/varrock.loc	high	vm_ Varrock Museum; placed varrock
-loc	24408	vm_basement_wall_rail_end_mirror	areas/varrock	configs/varrock.loc	high	vm_ Varrock Museum; placed varrock
-loc	24429	vm_basement_wall_stairs_01	areas/varrock	configs/varrock.loc	high	vm_ Varrock Museum; placed varrock
-loc	24430	vm_basement_wall_stairs_02	areas/varrock	configs/varrock.loc	high	vm_ Varrock Museum; placed varrock
-loc	24431	vm_basement_wall_stairs_03	areas/varrock	configs/varrock.loc	high	vm_ Varrock Museum; placed varrock
-loc	24432	vm_basement_wall_stairs_01_mirror	areas/varrock	configs/varrock.loc	high	vm_ Varrock Museum; placed varrock
-loc	24433	vm_basement_wall_stairs_02_mirror	areas/varrock	configs/varrock.loc	high	vm_ Varrock Museum; placed varrock
-loc	24434	vm_basement_wall_stairs_03_mirror	areas/varrock	configs/varrock.loc	high	vm_ Varrock Museum; placed varrock
-loc	24435	vm_basement_wall_stairs_rail_01	areas/varrock	configs/varrock.loc	high	vm_ Varrock Museum; placed varrock
-loc	24436	vm_basement_wall_stairs_rail_02	areas/varrock	configs/varrock.loc	high	vm_ Varrock Museum; placed varrock
-loc	24437	vm_basement_wall_stairs_rail_03	areas/varrock	configs/varrock.loc	high	vm_ Varrock Museum; placed varrock
-loc	24438	vm_basement_wall_stairs_rail_01_mirror	areas/varrock	configs/varrock.loc	high	vm_ Varrock Museum; placed varrock
-loc	24439	vm_basement_wall_stairs_rail_02_mirror	areas/varrock	configs/varrock.loc	high	vm_ Varrock Museum; placed varrock
-loc	24440	vm_basement_wall_stairs_rail_03_mirror	areas/varrock	configs/varrock.loc	high	vm_ Varrock Museum; placed varrock
-loc	24441	vm_basement_wall_stairs_steps_01	areas/varrock	configs/varrock.loc	high	vm_ Varrock Museum; placed varrock
-loc	24442	vm_basement_wall_stairs_steps_02	areas/varrock	configs/varrock.loc	high	vm_ Varrock Museum; placed varrock
-loc	24443	vm_basement_wall_stairs_steps_03	areas/varrock	configs/varrock.loc	high	vm_ Varrock Museum; placed varrock
-loc	24444	vm_basement_wall_stairs_steps_04	areas/varrock	configs/varrock.loc	high	vm_ Varrock Museum; placed varrock
-loc	24445	vm_basement_wall_stairs_steps_05	areas/varrock	configs/varrock.loc	high	vm_ Varrock Museum; placed varrock
-loc	24446	vm_basement_wall_stairs_steps_06	areas/varrock	configs/varrock.loc	high	vm_ Varrock Museum; placed varrock
-loc	24447	vm_basement_wall_stairs_steps_07	areas/varrock	configs/varrock.loc	high	vm_ Varrock Museum; placed varrock
-loc	24448	vm_basement_wall_stairs_steps_08	areas/varrock	configs/varrock.loc	high	vm_ Varrock Museum; placed varrock
-loc	24449	vm_basement_wall_stairs_steps_09	areas/varrock	configs/varrock.loc	high	vm_ Varrock Museum; placed varrock
-loc	24471	vm_canal_barge_b2	areas/varrock	configs/varrock.loc	high	vm_ Varrock Museum; placed varrock
-loc	24472	vm_canal_barge_b4	areas/varrock	configs/varrock.loc	high	vm_ Varrock Museum; placed varrock
-loc	24473	vm_canal_barge_b6	areas/varrock	configs/varrock.loc	high	vm_ Varrock Museum; placed varrock
-loc	24474	vm_canal_barge_b8	areas/varrock	configs/varrock.loc	high	vm_ Varrock Museum; placed varrock
-loc	24475	vm_canal_barge_b10	areas/varrock	configs/varrock.loc	high	vm_ Varrock Museum; placed varrock
-loc	24476	vm_canal_barge_b12	areas/varrock	configs/varrock.loc	high	vm_ Varrock Museum; placed varrock
-loc	24477	vm_canal_barge_b14	areas/varrock	configs/varrock.loc	high	vm_ Varrock Museum; placed varrock
-loc	24478	vm_canal_barge_b16	areas/varrock	configs/varrock.loc	high	vm_ Varrock Museum; placed varrock
-loc	24479	vm_canal_barge_b18	areas/varrock	configs/varrock.loc	high	vm_ Varrock Museum; placed varrock
-loc	24480	vm_canal_barge_b20	areas/varrock	configs/varrock.loc	high	vm_ Varrock Museum; placed varrock
-loc	24523	vm_canal_barge_b10_m	areas/varrock	configs/varrock.loc	high	vm_ Varrock Museum; placed varrock
-loc	24524	vm_canal_barge_b12_m	areas/varrock	configs/varrock.loc	high	vm_ Varrock Museum; placed varrock
-loc	24525	vm_canal_barge_b14_m	areas/varrock	configs/varrock.loc	high	vm_ Varrock Museum; placed varrock
-loc	24526	vm_canal_barge_b16_m	areas/varrock	configs/varrock.loc	high	vm_ Varrock Museum; placed varrock
-loc	24527	vm_canal_barge_b18_m	areas/varrock	configs/varrock.loc	high	vm_ Varrock Museum; placed varrock
-loc	24519	vm_canal_barge_b2_m	areas/varrock	configs/varrock.loc	high	vm_ Varrock Museum; placed varrock
-loc	24528	vm_canal_barge_b20_m	areas/varrock	configs/varrock.loc	high	vm_ Varrock Museum; placed varrock
-loc	24520	vm_canal_barge_b4_m	areas/varrock	configs/varrock.loc	high	vm_ Varrock Museum; placed varrock
-loc	24521	vm_canal_barge_b6_m	areas/varrock	configs/varrock.loc	high	vm_ Varrock Museum; placed varrock
-loc	24522	vm_canal_barge_b8_m	areas/varrock	configs/varrock.loc	high	vm_ Varrock Museum; placed varrock
-loc	24455	vm_canal_barge_g1	areas/varrock	configs/varrock.loc	high	vm_ Varrock Museum; placed varrock
-loc	24456	vm_canal_barge_g2	areas/varrock	configs/varrock.loc	high	vm_ Varrock Museum; placed varrock
-loc	24457	vm_canal_barge_g4	areas/varrock	configs/varrock.loc	high	vm_ Varrock Museum; placed varrock
-loc	24458	vm_canal_barge_g6	areas/varrock	configs/varrock.loc	high	vm_ Varrock Museum; placed varrock
-loc	24459	vm_canal_barge_g8	areas/varrock	configs/varrock.loc	high	vm_ Varrock Museum; placed varrock
-loc	24461	vm_canal_barge_g9	areas/varrock	configs/varrock.loc	high	vm_ Varrock Museum; placed varrock
-loc	24462	vm_canal_barge_g10	areas/varrock	configs/varrock.loc	high	vm_ Varrock Museum; placed varrock
-loc	24463	vm_canal_barge_g11	areas/varrock	configs/varrock.loc	high	vm_ Varrock Museum; placed varrock
-loc	24464	vm_canal_barge_g12	areas/varrock	configs/varrock.loc	high	vm_ Varrock Museum; placed varrock
-loc	24465	vm_canal_barge_g14	areas/varrock	configs/varrock.loc	high	vm_ Varrock Museum; placed varrock
-loc	24466	vm_canal_barge_g16	areas/varrock	configs/varrock.loc	high	vm_ Varrock Museum; placed varrock
-loc	24467	vm_canal_barge_g17	areas/varrock	configs/varrock.loc	high	vm_ Varrock Museum; placed varrock
-loc	24468	vm_canal_barge_g18	areas/varrock	configs/varrock.loc	high	vm_ Varrock Museum; placed varrock
-loc	24469	vm_canal_barge_g19	areas/varrock	configs/varrock.loc	high	vm_ Varrock Museum; placed varrock
-loc	24470	vm_canal_barge_g20	areas/varrock	configs/varrock.loc	high	vm_ Varrock Museum; placed varrock
-loc	24503	vm_canal_barge_g1_m	areas/varrock	configs/varrock.loc	high	vm_ Varrock Museum; placed varrock
-loc	24510	vm_canal_barge_g10_m	areas/varrock	configs/varrock.loc	high	vm_ Varrock Museum; placed varrock
-loc	24511	vm_canal_barge_g11_m	areas/varrock	configs/varrock.loc	high	vm_ Varrock Museum; placed varrock
-loc	24512	vm_canal_barge_g12_m	areas/varrock	configs/varrock.loc	high	vm_ Varrock Museum; placed varrock
-loc	24513	vm_canal_barge_g14_m	areas/varrock	configs/varrock.loc	high	vm_ Varrock Museum; placed varrock
-loc	24514	vm_canal_barge_g16_m	areas/varrock	configs/varrock.loc	high	vm_ Varrock Museum; placed varrock
-loc	24515	vm_canal_barge_g17_m	areas/varrock	configs/varrock.loc	high	vm_ Varrock Museum; placed varrock
-loc	24516	vm_canal_barge_g18_m	areas/varrock	configs/varrock.loc	high	vm_ Varrock Museum; placed varrock
-loc	24517	vm_canal_barge_g19_m	areas/varrock	configs/varrock.loc	high	vm_ Varrock Museum; placed varrock
-loc	24504	vm_canal_barge_g2_m	areas/varrock	configs/varrock.loc	high	vm_ Varrock Museum; placed varrock
-loc	24518	vm_canal_barge_g20_m	areas/varrock	configs/varrock.loc	high	vm_ Varrock Museum; placed varrock
-loc	24505	vm_canal_barge_g4_m	areas/varrock	configs/varrock.loc	high	vm_ Varrock Museum; placed varrock
-loc	24506	vm_canal_barge_g6_m	areas/varrock	configs/varrock.loc	high	vm_ Varrock Museum; placed varrock
-loc	24507	vm_canal_barge_g8_m	areas/varrock	configs/varrock.loc	high	vm_ Varrock Museum; placed varrock
-loc	24460	vm_canal_barge_g8_tar	areas/varrock	configs/varrock.loc	high	vm_ Varrock Museum; placed varrock
-loc	24508	vm_canal_barge_g8_tar_m	areas/varrock	configs/varrock.loc	high	vm_ Varrock Museum; placed varrock
-loc	24509	vm_canal_barge_g9_m	areas/varrock	configs/varrock.loc	high	vm_ Varrock Museum; placed varrock
-loc	24481	vm_canal_barge_support_pillar	areas/varrock	configs/varrock.loc	high	vm_ Varrock Museum; placed varrock
-loc	24482	vm_canal_barge_support_pillar_1	areas/varrock	configs/varrock.loc	high	vm_ Varrock Museum; placed varrock
-loc	24529	vm_canal_barge_support_pillar_m	areas/varrock	configs/varrock.loc	high	vm_ Varrock Museum; placed varrock
-loc	24530	vm_canal_barge_support_pillar_1_m	areas/varrock	configs/varrock.loc	high	vm_ Varrock Museum; placed varrock
-loc	24483	vm_canal_barge_support_pillar_2a	areas/varrock	configs/varrock.loc	high	vm_ Varrock Museum; placed varrock
-loc	24484	vm_canal_barge_support_pillar_2b	areas/varrock	configs/varrock.loc	high	vm_ Varrock Museum; placed varrock
-loc	24485	vm_canal_barge_support_pillar_3a	areas/varrock	configs/varrock.loc	high	vm_ Varrock Museum; placed varrock
-loc	24486	vm_canal_barge_support_pillar_3b	areas/varrock	configs/varrock.loc	high	vm_ Varrock Museum; placed varrock
-loc	24488	vm_canal_barge_wall_corner	areas/varrock	configs/varrock.loc	high	vm_ Varrock Museum; placed varrock
-loc	24532	vm_canal_barge_wall_corner_m	areas/varrock	configs/varrock.loc	high	vm_ Varrock Museum; placed varrock
-loc	24487	vm_canal_barge_wall_end	areas/varrock	configs/varrock.loc	high	vm_ Varrock Museum; placed varrock
-loc	24531	vm_canal_barge_wall_end_m	areas/varrock	configs/varrock.loc	high	vm_ Varrock Museum; placed varrock
-loc	24501	vm_canal_planks1	areas/varrock	configs/varrock.loc	high	vm_ Varrock Museum; placed varrock
-loc	24502	vm_canal_planks2	areas/varrock	configs/varrock.loc	high	vm_ Varrock Museum; placed varrock
-loc	24500	vm_canal_tar_buckets	areas/varrock	configs/varrock.loc	high	vm_ Varrock Museum; placed varrock
-loc	24571	vm_cogs	areas/varrock	configs/varrock.loc	high	vm_ Varrock Museum; placed varrock
-loc	24572	vm_cogs_long	areas/varrock	configs/varrock.loc	high	vm_ Varrock Museum; placed varrock
-loc	24573	vm_cogs_long_mirror	areas/varrock	configs/varrock.loc	high	vm_ Varrock Museum; placed varrock
-loc	24534	vm_crate	areas/varrock	configs/varrock.loc	high	vm_ Varrock Museum; placed varrock
-loc	24545	vm_digsite_finds_arrow_heads	areas/varrock	configs/varrock.loc	high	vm_ Varrock Museum; placed varrock
-loc	15484	vm_digsite_finds_coin_saranthium	areas/varrock	configs/varrock.loc	high	vm_ Varrock Museum; placed varrock
-loc	24549	vm_digsite_finds_coin_saranthium_multi	areas/varrock	configs/varrock.loc	high	vm_ Varrock Museum; placed varrock
-loc	12234	vm_digsite_finds_coin_senntisten	areas/varrock	configs/varrock.loc	high	vm_ Varrock Museum; placed varrock
-loc	24548	vm_digsite_finds_coin_senntisten_multi	areas/varrock	configs/varrock.loc	high	vm_ Varrock Museum; placed varrock
-loc	24544	vm_digsite_finds_jewellery	areas/varrock	configs/varrock.loc	high	vm_ Varrock Museum; placed varrock
-loc	12139	vm_digsite_finds_pottery	areas/varrock	configs/varrock.loc	high	vm_ Varrock Museum; placed varrock
-loc	24543	vm_digsite_finds_pottery_before_digsite_multi	areas/varrock	configs/varrock.loc	high	vm_ Varrock Museum; placed varrock
-loc	24542	vm_digsite_finds_pottery_multi	areas/varrock	configs/varrock.loc	high	vm_ Varrock Museum; placed varrock
-loc	12138	vm_digsite_finds_saradomin_symbol_ancient	areas/varrock	configs/varrock.loc	high	vm_ Varrock Museum; placed varrock
-loc	24540	vm_digsite_finds_saradomin_symbol_ancient_multi	areas/varrock	configs/varrock.loc	high	vm_ Varrock Museum; placed varrock
-loc	12137	vm_digsite_finds_saradomin_symbol_old	areas/varrock	configs/varrock.loc	high	vm_ Varrock Museum; placed varrock
-loc	24539	vm_digsite_finds_saradomin_symbol_old_multi	areas/varrock	configs/varrock.loc	high	vm_ Varrock Museum; placed varrock
-loc	12233	vm_digsite_finds_tablet	areas/varrock	configs/varrock.loc	high	vm_ Varrock Museum; placed varrock
-loc	24547	vm_digsite_finds_tablet_multi	areas/varrock	configs/varrock.loc	high	vm_ Varrock Museum; placed varrock
-loc	12232	vm_digsite_finds_talisman	areas/varrock	configs/varrock.loc	high	vm_ Varrock Museum; placed varrock
-loc	24546	vm_digsite_finds_talisman_multi	areas/varrock	configs/varrock.loc	high	vm_ Varrock Museum; placed varrock
-loc	24541	vm_digsite_finds_vase	areas/varrock	configs/varrock.loc	high	vm_ Varrock Museum; placed varrock
-loc	24557	vm_digsite_wheelbarrow_rock_pile	areas/varrock	configs/varrock.loc	high	vm_ Varrock Museum; placed varrock
-loc	24558	vm_digsite_wheelbarrow_specimen_pile_lft	areas/varrock	configs/varrock.loc	high	vm_ Varrock Museum; placed varrock
-loc	24559	vm_digsite_wheelbarrow_specimen_pile_rht	areas/varrock	configs/varrock.loc	high	vm_ Varrock Museum; placed varrock
-loc	24619	vm_displaycase_base_1x1	areas/varrock	configs/varrock.loc	high	vm_ Varrock Museum; placed varrock
-loc	24562	vm_fencing_invisible_wall	areas/varrock	configs/varrock.loc	high	vm_ Varrock Museum; placed varrock
-loc	31299	vm_fossil_viewer	areas/varrock	configs/varrock.loc	high	vm_ Varrock Museum; placed varrock
-loc	24452	vm_information_booth	areas/varrock	configs/varrock.loc	high	vm_ Varrock Museum; placed varrock
-loc	24563	vm_invisdoor	areas/varrock	configs/varrock.loc	high	vm_ Varrock Museum; placed varrock
-loc	24570	vm_nat_his_penguine	areas/varrock	configs/varrock.loc	high	vm_ Varrock Museum; placed varrock
-loc	24453	vm_posh_fencing_term	areas/varrock	configs/varrock.loc	high	vm_ Varrock Museum; placed varrock
-loc	24454	vm_posh_fencing_term_mirror	areas/varrock	configs/varrock.loc	high	vm_ Varrock Museum; placed varrock
-loc	24654	vm_timeline_excalibur_multi	areas/varrock	configs/varrock.loc	high	vm_ Varrock Museum; placed varrock
-loc	24551	vm_timeline_no_shield_display	areas/varrock	configs/varrock.loc	high	vm_ Varrock Museum; placed varrock
-loc	24643	vm_timeline_observatory_model_multi	areas/varrock	configs/varrock.loc	high	vm_ Varrock Museum; placed varrock
-loc	24634	vm_timeline_robert_the_strong_multi	areas/varrock	configs/varrock.loc	high	vm_ Varrock Museum; placed varrock
-loc	24631	vm_timeline_runestone_rock_model_multi	areas/varrock	configs/varrock.loc	high	vm_ Varrock Museum; placed varrock
-loc	24630	vm_timeline_runestones_multi	areas/varrock	configs/varrock.loc	high	vm_ Varrock Museum; placed varrock
-loc	24637	vm_timeline_seven_kights_helms_multi	areas/varrock	configs/varrock.loc	high	vm_ Varrock Museum; placed varrock
-loc	24639	vm_timeline_shield_of_arrav_multi	areas/varrock	configs/varrock.loc	high	vm_ Varrock Museum; placed varrock
-loc	24621	vm_timeline_soil_layers	areas/varrock	configs/varrock.loc	high	vm_ Varrock Museum; placed varrock
-loc	24624	vm_timeline_staff_of_armadyll_multi	areas/varrock	configs/varrock.loc	high	vm_ Varrock Museum; placed varrock
-loc	50869	vmq2_knight_chest_open	quests/quest_twilightspromise	configs/twilightspromise.loc	high	ruling hint; stem vmq2
-loc	54516	vmq3_cultist_outfit_chest_open	quests/quest_heartofdarkness	configs/heartofdarkness.loc	high	ruling hint; stem vmq3
-loc	54514	vmq3_pub_bed_noop	quests/quest_heartofdarkness	configs/heartofdarkness.loc	high	ruling hint; stem vmq3
-loc	54513	vmq3_pub_bed_op	quests/quest_heartofdarkness	configs/heartofdarkness.loc	high	ruling hint; stem vmq3
-loc	54466	vmq3_ruins_air_statue_broken	quests/quest_heartofdarkness	configs/heartofdarkness.loc	high	ruling hint; stem vmq3
-loc	54468	vmq3_ruins_air_statue_icon	quests/quest_heartofdarkness	configs/heartofdarkness.loc	high	ruling hint; stem vmq3
-loc	54470	vmq3_ruins_air_statue_icon_lit	quests/quest_heartofdarkness	configs/heartofdarkness.loc	high	ruling hint; stem vmq3
-loc	54467	vmq3_ruins_air_statue_icon_inspect	quests/quest_heartofdarkness	configs/heartofdarkness.loc	high	ruling hint; stem vmq3
-loc	54469	vmq3_ruins_air_statue_icon_noop	quests/quest_heartofdarkness	configs/heartofdarkness.loc	high	ruling hint; stem vmq3
-loc	54486	vmq3_ruins_air_urn_empty	quests/quest_heartofdarkness	configs/heartofdarkness.loc	high	ruling hint; stem vmq3
-loc	55358	vmq3_ruins_air_urn	quests/quest_heartofdarkness	configs/heartofdarkness.loc	high	ruling hint; stem vmq3
-loc	54485	vmq3_ruins_air_urn_noop	quests/quest_heartofdarkness	configs/heartofdarkness.loc	high	ruling hint; stem vmq3
-loc	54484	vmq3_ruins_air_urn_op	quests/quest_heartofdarkness	configs/heartofdarkness.loc	high	ruling hint; stem vmq3
-loc	54508	vmq3_ruins_brazier_unlit	quests/quest_heartofdarkness	configs/heartofdarkness.loc	high	ruling hint; stem vmq3
-loc	54509	vmq3_ruins_brazier_lit	quests/quest_heartofdarkness	configs/heartofdarkness.loc	high	ruling hint; stem vmq3
-loc	55369	vmq3_ruins_brazier_1	quests/quest_heartofdarkness	configs/heartofdarkness.loc	high	ruling hint; stem vmq3
-loc	55370	vmq3_ruins_brazier_2	quests/quest_heartofdarkness	configs/heartofdarkness.loc	high	ruling hint; stem vmq3
-loc	55371	vmq3_ruins_brazier_3	quests/quest_heartofdarkness	configs/heartofdarkness.loc	high	ruling hint; stem vmq3
-loc	55372	vmq3_ruins_brazier_4	quests/quest_heartofdarkness	configs/heartofdarkness.loc	high	ruling hint; stem vmq3
-loc	54451	vmq3_ruins_door_locked	quests/quest_heartofdarkness	configs/heartofdarkness.loc	high	ruling hint; stem vmq3
-loc	54452	vmq3_ruins_door_unlocked	quests/quest_heartofdarkness	configs/heartofdarkness.loc	high	ruling hint; stem vmq3
-loc	54453	vmq3_ruins_door_unlocked_noop	quests/quest_heartofdarkness	configs/heartofdarkness.loc	high	ruling hint; stem vmq3
-loc	54472	vmq3_ruins_earth_statue_broken	quests/quest_heartofdarkness	configs/heartofdarkness.loc	high	ruling hint; stem vmq3
-loc	54474	vmq3_ruins_earth_statue_icon	quests/quest_heartofdarkness	configs/heartofdarkness.loc	high	ruling hint; stem vmq3
-loc	54476	vmq3_ruins_earth_statue_icon_lit	quests/quest_heartofdarkness	configs/heartofdarkness.loc	high	ruling hint; stem vmq3
-loc	54473	vmq3_ruins_earth_statue_icon_inspect	quests/quest_heartofdarkness	configs/heartofdarkness.loc	high	ruling hint; stem vmq3
-loc	54475	vmq3_ruins_earth_statue_icon_noop	quests/quest_heartofdarkness	configs/heartofdarkness.loc	high	ruling hint; stem vmq3
-loc	54489	vmq3_ruins_earth_urn_empty	quests/quest_heartofdarkness	configs/heartofdarkness.loc	high	ruling hint; stem vmq3
-loc	55359	vmq3_ruins_earth_urn	quests/quest_heartofdarkness	configs/heartofdarkness.loc	high	ruling hint; stem vmq3
-loc	54488	vmq3_ruins_earth_urn_noop	quests/quest_heartofdarkness	configs/heartofdarkness.loc	high	ruling hint; stem vmq3
-loc	54487	vmq3_ruins_earth_urn_op	quests/quest_heartofdarkness	configs/heartofdarkness.loc	high	ruling hint; stem vmq3
-loc	54510	vmq3_ruins_excevation_door_locked	quests/quest_heartofdarkness	configs/heartofdarkness.loc	high	ruling hint; stem vmq3
-loc	55373	vmq3_ruins_excevation_door_multi	quests/quest_heartofdarkness	configs/heartofdarkness.loc	high	ruling hint; stem vmq3
-loc	54511	vmq3_ruins_excevation_door_unlocked	quests/quest_heartofdarkness	configs/heartofdarkness.loc	high	ruling hint; stem vmq3
-loc	54454	vmq3_ruins_fire_statue_broken	quests/quest_heartofdarkness	configs/heartofdarkness.loc	high	ruling hint; stem vmq3
-loc	54456	vmq3_ruins_fire_statue_icon	quests/quest_heartofdarkness	configs/heartofdarkness.loc	high	ruling hint; stem vmq3
-loc	54458	vmq3_ruins_fire_statue_icon_lit	quests/quest_heartofdarkness	configs/heartofdarkness.loc	high	ruling hint; stem vmq3
-loc	54455	vmq3_ruins_fire_statue_icon_inspect	quests/quest_heartofdarkness	configs/heartofdarkness.loc	high	ruling hint; stem vmq3
-loc	54457	vmq3_ruins_fire_statue_icon_noop	quests/quest_heartofdarkness	configs/heartofdarkness.loc	high	ruling hint; stem vmq3
-loc	54480	vmq3_ruins_fire_urn_empty	quests/quest_heartofdarkness	configs/heartofdarkness.loc	high	ruling hint; stem vmq3
-loc	55356	vmq3_ruins_fire_urn	quests/quest_heartofdarkness	configs/heartofdarkness.loc	high	ruling hint; stem vmq3
-loc	54479	vmq3_ruins_fire_urn_noop	quests/quest_heartofdarkness	configs/heartofdarkness.loc	high	ruling hint; stem vmq3
-loc	54478	vmq3_ruins_fire_urn_op	quests/quest_heartofdarkness	configs/heartofdarkness.loc	high	ruling hint; stem vmq3
-loc	54504	vmq3_ruins_floor_trap_active	quests/quest_heartofdarkness	configs/heartofdarkness.loc	high	ruling hint; stem vmq3
-loc	54505	vmq3_ruins_floor_trap_inactive	quests/quest_heartofdarkness	configs/heartofdarkness.loc	high	ruling hint; stem vmq3
-loc	54512	vmq3_ruins_ice_blocking	quests/quest_heartofdarkness	configs/heartofdarkness.loc	high	ruling hint; stem vmq3
-loc	54502	vmq3_ruins_spike_trap	quests/quest_heartofdarkness	configs/heartofdarkness.loc	high	ruling hint; stem vmq3
-loc	54503	vmq3_ruins_spike_trap_fire	quests/quest_heartofdarkness	configs/heartofdarkness.loc	high	ruling hint; stem vmq3
-loc	54492	vmq3_ruins_urn_empty	quests/quest_heartofdarkness	configs/heartofdarkness.loc	high	ruling hint; stem vmq3
-loc	55360	vmq3_ruins_urn	quests/quest_heartofdarkness	configs/heartofdarkness.loc	high	ruling hint; stem vmq3
-loc	54491	vmq3_ruins_urn_noop	quests/quest_heartofdarkness	configs/heartofdarkness.loc	high	ruling hint; stem vmq3
-loc	54490	vmq3_ruins_urn_op	quests/quest_heartofdarkness	configs/heartofdarkness.loc	high	ruling hint; stem vmq3
-loc	54498	vmq3_ruins_wall_clue_air_noop	quests/quest_heartofdarkness	configs/heartofdarkness.loc	high	ruling hint; stem vmq3
-loc	54497	vmq3_ruins_wall_clue_air_op	quests/quest_heartofdarkness	configs/heartofdarkness.loc	high	ruling hint; stem vmq3
-loc	54500	vmq3_ruins_wall_clue_earth_noop	quests/quest_heartofdarkness	configs/heartofdarkness.loc	high	ruling hint; stem vmq3
+loc	24552	vm_archaeoligist_cleaning_table	areas/varrock	varrock.loc	high	vm_ Varrock Museum; placed varrock
+loc	24553	vm_archaeoligist_cleaning_table_1	areas/varrock	varrock.loc	high	vm_ Varrock Museum; placed varrock
+loc	24554	vm_archaeoligist_cleaning_table_2	areas/varrock	varrock.loc	high	vm_ Varrock Museum; placed varrock
+loc	24393	vm_barrier	areas/varrock	varrock.loc	high	vm_ Varrock Museum; placed varrock
+loc	24397	vm_barrier_alone	areas/varrock	varrock.loc	high	vm_ Varrock Museum; placed varrock
+loc	24404	vm_barrier_alone_blocking	areas/varrock	varrock.loc	high	vm_ Varrock Museum; placed varrock
+loc	24401	vm_barrier_blocking	areas/varrock	varrock.loc	high	vm_ Varrock Museum; placed varrock
+loc	24394	vm_barrier_corner	areas/varrock	varrock.loc	high	vm_ Varrock Museum; placed varrock
+loc	24399	vm_barrier_dual	areas/varrock	varrock.loc	high	vm_ Varrock Museum; placed varrock
+loc	24400	vm_barrier_dual_short	areas/varrock	varrock.loc	high	vm_ Varrock Museum; placed varrock
+loc	24395	vm_barrier_end	areas/varrock	varrock.loc	high	vm_ Varrock Museum; placed varrock
+loc	24402	vm_barrier_end_blocking	areas/varrock	varrock.loc	high	vm_ Varrock Museum; placed varrock
+loc	24396	vm_barrier_end_mirror	areas/varrock	varrock.loc	high	vm_ Varrock Museum; placed varrock
+loc	24403	vm_barrier_end_mirror_blocking	areas/varrock	varrock.loc	high	vm_ Varrock Museum; placed varrock
+loc	24537	vm_barrier_extra	areas/varrock	varrock.loc	high	vm_ Varrock Museum; placed varrock
+loc	24538	vm_barrier_extra_m	areas/varrock	varrock.loc	high	vm_ Varrock Museum; placed varrock
+loc	24419	vm_basement_floor_tile	areas/varrock	varrock.loc	high	vm_ Varrock Museum; placed varrock
+loc	24420	vm_basement_floor_tile2	areas/varrock	varrock.loc	high	vm_ Varrock Museum; placed varrock
+loc	24415	vm_basement_pillar_base	areas/varrock	varrock.loc	high	vm_ Varrock Museum; placed varrock
+loc	24416	vm_basement_pillar_top	areas/varrock	varrock.loc	high	vm_ Varrock Museum; placed varrock
+loc	24417	vm_basement_pillar_top_flag	areas/varrock	varrock.loc	high	vm_ Varrock Museum; placed varrock
+loc	24424	vm_basement_wall_falloff	areas/varrock	varrock.loc	high	vm_ Varrock Museum; placed varrock
+loc	24425	vm_basement_wall_falloff_corner	areas/varrock	varrock.loc	high	vm_ Varrock Museum; placed varrock
+loc	24426	vm_basement_wall_falloff_inside_corner	areas/varrock	varrock.loc	high	vm_ Varrock Museum; placed varrock
+loc	24409	vm_basement_wall_first_floor	areas/varrock	varrock.loc	high	vm_ Varrock Museum; placed varrock
+loc	24412	vm_basement_wall_first_floor_corner	areas/varrock	varrock.loc	high	vm_ Varrock Museum; placed varrock
+loc	24414	vm_basement_wall_first_floor_lamp	areas/varrock	varrock.loc	high	vm_ Varrock Museum; placed varrock
+loc	24410	vm_basement_wall_first_floor_var	areas/varrock	varrock.loc	high	vm_ Varrock Museum; placed varrock
+loc	24411	vm_basement_wall_flag	areas/varrock	varrock.loc	high	vm_ Varrock Museum; placed varrock
+loc	24405	vm_basement_wall_ground_floor	areas/varrock	varrock.loc	high	vm_ Varrock Museum; placed varrock
+loc	24413	vm_basement_wall_ground_floor_corner	areas/varrock	varrock.loc	high	vm_ Varrock Museum; placed varrock
+loc	42650	vm_basement_wall_ground_floor_noback	areas/varrock	varrock.loc	high	vm_ Varrock Museum; placed varrock
+loc	24406	vm_basement_wall_rail	areas/varrock	varrock.loc	high	vm_ Varrock Museum; placed varrock
+loc	24407	vm_basement_wall_rail_end	areas/varrock	varrock.loc	high	vm_ Varrock Museum; placed varrock
+loc	24408	vm_basement_wall_rail_end_mirror	areas/varrock	varrock.loc	high	vm_ Varrock Museum; placed varrock
+loc	24429	vm_basement_wall_stairs_01	areas/varrock	varrock.loc	high	vm_ Varrock Museum; placed varrock
+loc	24430	vm_basement_wall_stairs_02	areas/varrock	varrock.loc	high	vm_ Varrock Museum; placed varrock
+loc	24431	vm_basement_wall_stairs_03	areas/varrock	varrock.loc	high	vm_ Varrock Museum; placed varrock
+loc	24432	vm_basement_wall_stairs_01_mirror	areas/varrock	varrock.loc	high	vm_ Varrock Museum; placed varrock
+loc	24433	vm_basement_wall_stairs_02_mirror	areas/varrock	varrock.loc	high	vm_ Varrock Museum; placed varrock
+loc	24434	vm_basement_wall_stairs_03_mirror	areas/varrock	varrock.loc	high	vm_ Varrock Museum; placed varrock
+loc	24435	vm_basement_wall_stairs_rail_01	areas/varrock	varrock.loc	high	vm_ Varrock Museum; placed varrock
+loc	24436	vm_basement_wall_stairs_rail_02	areas/varrock	varrock.loc	high	vm_ Varrock Museum; placed varrock
+loc	24437	vm_basement_wall_stairs_rail_03	areas/varrock	varrock.loc	high	vm_ Varrock Museum; placed varrock
+loc	24438	vm_basement_wall_stairs_rail_01_mirror	areas/varrock	varrock.loc	high	vm_ Varrock Museum; placed varrock
+loc	24439	vm_basement_wall_stairs_rail_02_mirror	areas/varrock	varrock.loc	high	vm_ Varrock Museum; placed varrock
+loc	24440	vm_basement_wall_stairs_rail_03_mirror	areas/varrock	varrock.loc	high	vm_ Varrock Museum; placed varrock
+loc	24441	vm_basement_wall_stairs_steps_01	areas/varrock	varrock.loc	high	vm_ Varrock Museum; placed varrock
+loc	24442	vm_basement_wall_stairs_steps_02	areas/varrock	varrock.loc	high	vm_ Varrock Museum; placed varrock
+loc	24443	vm_basement_wall_stairs_steps_03	areas/varrock	varrock.loc	high	vm_ Varrock Museum; placed varrock
+loc	24444	vm_basement_wall_stairs_steps_04	areas/varrock	varrock.loc	high	vm_ Varrock Museum; placed varrock
+loc	24445	vm_basement_wall_stairs_steps_05	areas/varrock	varrock.loc	high	vm_ Varrock Museum; placed varrock
+loc	24446	vm_basement_wall_stairs_steps_06	areas/varrock	varrock.loc	high	vm_ Varrock Museum; placed varrock
+loc	24447	vm_basement_wall_stairs_steps_07	areas/varrock	varrock.loc	high	vm_ Varrock Museum; placed varrock
+loc	24448	vm_basement_wall_stairs_steps_08	areas/varrock	varrock.loc	high	vm_ Varrock Museum; placed varrock
+loc	24449	vm_basement_wall_stairs_steps_09	areas/varrock	varrock.loc	high	vm_ Varrock Museum; placed varrock
+loc	24471	vm_canal_barge_b2	areas/varrock	varrock.loc	high	vm_ Varrock Museum; placed varrock
+loc	24472	vm_canal_barge_b4	areas/varrock	varrock.loc	high	vm_ Varrock Museum; placed varrock
+loc	24473	vm_canal_barge_b6	areas/varrock	varrock.loc	high	vm_ Varrock Museum; placed varrock
+loc	24474	vm_canal_barge_b8	areas/varrock	varrock.loc	high	vm_ Varrock Museum; placed varrock
+loc	24475	vm_canal_barge_b10	areas/varrock	varrock.loc	high	vm_ Varrock Museum; placed varrock
+loc	24476	vm_canal_barge_b12	areas/varrock	varrock.loc	high	vm_ Varrock Museum; placed varrock
+loc	24477	vm_canal_barge_b14	areas/varrock	varrock.loc	high	vm_ Varrock Museum; placed varrock
+loc	24478	vm_canal_barge_b16	areas/varrock	varrock.loc	high	vm_ Varrock Museum; placed varrock
+loc	24479	vm_canal_barge_b18	areas/varrock	varrock.loc	high	vm_ Varrock Museum; placed varrock
+loc	24480	vm_canal_barge_b20	areas/varrock	varrock.loc	high	vm_ Varrock Museum; placed varrock
+loc	24523	vm_canal_barge_b10_m	areas/varrock	varrock.loc	high	vm_ Varrock Museum; placed varrock
+loc	24524	vm_canal_barge_b12_m	areas/varrock	varrock.loc	high	vm_ Varrock Museum; placed varrock
+loc	24525	vm_canal_barge_b14_m	areas/varrock	varrock.loc	high	vm_ Varrock Museum; placed varrock
+loc	24526	vm_canal_barge_b16_m	areas/varrock	varrock.loc	high	vm_ Varrock Museum; placed varrock
+loc	24527	vm_canal_barge_b18_m	areas/varrock	varrock.loc	high	vm_ Varrock Museum; placed varrock
+loc	24519	vm_canal_barge_b2_m	areas/varrock	varrock.loc	high	vm_ Varrock Museum; placed varrock
+loc	24528	vm_canal_barge_b20_m	areas/varrock	varrock.loc	high	vm_ Varrock Museum; placed varrock
+loc	24520	vm_canal_barge_b4_m	areas/varrock	varrock.loc	high	vm_ Varrock Museum; placed varrock
+loc	24521	vm_canal_barge_b6_m	areas/varrock	varrock.loc	high	vm_ Varrock Museum; placed varrock
+loc	24522	vm_canal_barge_b8_m	areas/varrock	varrock.loc	high	vm_ Varrock Museum; placed varrock
+loc	24455	vm_canal_barge_g1	areas/varrock	varrock.loc	high	vm_ Varrock Museum; placed varrock
+loc	24456	vm_canal_barge_g2	areas/varrock	varrock.loc	high	vm_ Varrock Museum; placed varrock
+loc	24457	vm_canal_barge_g4	areas/varrock	varrock.loc	high	vm_ Varrock Museum; placed varrock
+loc	24458	vm_canal_barge_g6	areas/varrock	varrock.loc	high	vm_ Varrock Museum; placed varrock
+loc	24459	vm_canal_barge_g8	areas/varrock	varrock.loc	high	vm_ Varrock Museum; placed varrock
+loc	24461	vm_canal_barge_g9	areas/varrock	varrock.loc	high	vm_ Varrock Museum; placed varrock
+loc	24462	vm_canal_barge_g10	areas/varrock	varrock.loc	high	vm_ Varrock Museum; placed varrock
+loc	24463	vm_canal_barge_g11	areas/varrock	varrock.loc	high	vm_ Varrock Museum; placed varrock
+loc	24464	vm_canal_barge_g12	areas/varrock	varrock.loc	high	vm_ Varrock Museum; placed varrock
+loc	24465	vm_canal_barge_g14	areas/varrock	varrock.loc	high	vm_ Varrock Museum; placed varrock
+loc	24466	vm_canal_barge_g16	areas/varrock	varrock.loc	high	vm_ Varrock Museum; placed varrock
+loc	24467	vm_canal_barge_g17	areas/varrock	varrock.loc	high	vm_ Varrock Museum; placed varrock
+loc	24468	vm_canal_barge_g18	areas/varrock	varrock.loc	high	vm_ Varrock Museum; placed varrock
+loc	24469	vm_canal_barge_g19	areas/varrock	varrock.loc	high	vm_ Varrock Museum; placed varrock
+loc	24470	vm_canal_barge_g20	areas/varrock	varrock.loc	high	vm_ Varrock Museum; placed varrock
+loc	24503	vm_canal_barge_g1_m	areas/varrock	varrock.loc	high	vm_ Varrock Museum; placed varrock
+loc	24510	vm_canal_barge_g10_m	areas/varrock	varrock.loc	high	vm_ Varrock Museum; placed varrock
+loc	24511	vm_canal_barge_g11_m	areas/varrock	varrock.loc	high	vm_ Varrock Museum; placed varrock
+loc	24512	vm_canal_barge_g12_m	areas/varrock	varrock.loc	high	vm_ Varrock Museum; placed varrock
+loc	24513	vm_canal_barge_g14_m	areas/varrock	varrock.loc	high	vm_ Varrock Museum; placed varrock
+loc	24514	vm_canal_barge_g16_m	areas/varrock	varrock.loc	high	vm_ Varrock Museum; placed varrock
+loc	24515	vm_canal_barge_g17_m	areas/varrock	varrock.loc	high	vm_ Varrock Museum; placed varrock
+loc	24516	vm_canal_barge_g18_m	areas/varrock	varrock.loc	high	vm_ Varrock Museum; placed varrock
+loc	24517	vm_canal_barge_g19_m	areas/varrock	varrock.loc	high	vm_ Varrock Museum; placed varrock
+loc	24504	vm_canal_barge_g2_m	areas/varrock	varrock.loc	high	vm_ Varrock Museum; placed varrock
+loc	24518	vm_canal_barge_g20_m	areas/varrock	varrock.loc	high	vm_ Varrock Museum; placed varrock
+loc	24505	vm_canal_barge_g4_m	areas/varrock	varrock.loc	high	vm_ Varrock Museum; placed varrock
+loc	24506	vm_canal_barge_g6_m	areas/varrock	varrock.loc	high	vm_ Varrock Museum; placed varrock
+loc	24507	vm_canal_barge_g8_m	areas/varrock	varrock.loc	high	vm_ Varrock Museum; placed varrock
+loc	24460	vm_canal_barge_g8_tar	areas/varrock	varrock.loc	high	vm_ Varrock Museum; placed varrock
+loc	24508	vm_canal_barge_g8_tar_m	areas/varrock	varrock.loc	high	vm_ Varrock Museum; placed varrock
+loc	24509	vm_canal_barge_g9_m	areas/varrock	varrock.loc	high	vm_ Varrock Museum; placed varrock
+loc	24481	vm_canal_barge_support_pillar	areas/varrock	varrock.loc	high	vm_ Varrock Museum; placed varrock
+loc	24482	vm_canal_barge_support_pillar_1	areas/varrock	varrock.loc	high	vm_ Varrock Museum; placed varrock
+loc	24529	vm_canal_barge_support_pillar_m	areas/varrock	varrock.loc	high	vm_ Varrock Museum; placed varrock
+loc	24530	vm_canal_barge_support_pillar_1_m	areas/varrock	varrock.loc	high	vm_ Varrock Museum; placed varrock
+loc	24483	vm_canal_barge_support_pillar_2a	areas/varrock	varrock.loc	high	vm_ Varrock Museum; placed varrock
+loc	24484	vm_canal_barge_support_pillar_2b	areas/varrock	varrock.loc	high	vm_ Varrock Museum; placed varrock
+loc	24485	vm_canal_barge_support_pillar_3a	areas/varrock	varrock.loc	high	vm_ Varrock Museum; placed varrock
+loc	24486	vm_canal_barge_support_pillar_3b	areas/varrock	varrock.loc	high	vm_ Varrock Museum; placed varrock
+loc	24488	vm_canal_barge_wall_corner	areas/varrock	varrock.loc	high	vm_ Varrock Museum; placed varrock
+loc	24532	vm_canal_barge_wall_corner_m	areas/varrock	varrock.loc	high	vm_ Varrock Museum; placed varrock
+loc	24487	vm_canal_barge_wall_end	areas/varrock	varrock.loc	high	vm_ Varrock Museum; placed varrock
+loc	24531	vm_canal_barge_wall_end_m	areas/varrock	varrock.loc	high	vm_ Varrock Museum; placed varrock
+loc	24501	vm_canal_planks1	areas/varrock	varrock.loc	high	vm_ Varrock Museum; placed varrock
+loc	24502	vm_canal_planks2	areas/varrock	varrock.loc	high	vm_ Varrock Museum; placed varrock
+loc	24500	vm_canal_tar_buckets	areas/varrock	varrock.loc	high	vm_ Varrock Museum; placed varrock
+loc	24571	vm_cogs	areas/varrock	varrock.loc	high	vm_ Varrock Museum; placed varrock
+loc	24572	vm_cogs_long	areas/varrock	varrock.loc	high	vm_ Varrock Museum; placed varrock
+loc	24573	vm_cogs_long_mirror	areas/varrock	varrock.loc	high	vm_ Varrock Museum; placed varrock
+loc	24534	vm_crate	areas/varrock	varrock.loc	high	vm_ Varrock Museum; placed varrock
+loc	24545	vm_digsite_finds_arrow_heads	areas/varrock	varrock.loc	high	vm_ Varrock Museum; placed varrock
+loc	15484	vm_digsite_finds_coin_saranthium	areas/varrock	varrock.loc	high	vm_ Varrock Museum; placed varrock
+loc	24549	vm_digsite_finds_coin_saranthium_multi	areas/varrock	varrock.loc	high	vm_ Varrock Museum; placed varrock
+loc	12234	vm_digsite_finds_coin_senntisten	areas/varrock	varrock.loc	high	vm_ Varrock Museum; placed varrock
+loc	24548	vm_digsite_finds_coin_senntisten_multi	areas/varrock	varrock.loc	high	vm_ Varrock Museum; placed varrock
+loc	24544	vm_digsite_finds_jewellery	areas/varrock	varrock.loc	high	vm_ Varrock Museum; placed varrock
+loc	12139	vm_digsite_finds_pottery	areas/varrock	varrock.loc	high	vm_ Varrock Museum; placed varrock
+loc	24543	vm_digsite_finds_pottery_before_digsite_multi	areas/varrock	varrock.loc	high	vm_ Varrock Museum; placed varrock
+loc	24542	vm_digsite_finds_pottery_multi	areas/varrock	varrock.loc	high	vm_ Varrock Museum; placed varrock
+loc	12138	vm_digsite_finds_saradomin_symbol_ancient	areas/varrock	varrock.loc	high	vm_ Varrock Museum; placed varrock
+loc	24540	vm_digsite_finds_saradomin_symbol_ancient_multi	areas/varrock	varrock.loc	high	vm_ Varrock Museum; placed varrock
+loc	12137	vm_digsite_finds_saradomin_symbol_old	areas/varrock	varrock.loc	high	vm_ Varrock Museum; placed varrock
+loc	24539	vm_digsite_finds_saradomin_symbol_old_multi	areas/varrock	varrock.loc	high	vm_ Varrock Museum; placed varrock
+loc	12233	vm_digsite_finds_tablet	areas/varrock	varrock.loc	high	vm_ Varrock Museum; placed varrock
+loc	24547	vm_digsite_finds_tablet_multi	areas/varrock	varrock.loc	high	vm_ Varrock Museum; placed varrock
+loc	12232	vm_digsite_finds_talisman	areas/varrock	varrock.loc	high	vm_ Varrock Museum; placed varrock
+loc	24546	vm_digsite_finds_talisman_multi	areas/varrock	varrock.loc	high	vm_ Varrock Museum; placed varrock
+loc	24541	vm_digsite_finds_vase	areas/varrock	varrock.loc	high	vm_ Varrock Museum; placed varrock
+loc	24557	vm_digsite_wheelbarrow_rock_pile	areas/varrock	varrock.loc	high	vm_ Varrock Museum; placed varrock
+loc	24558	vm_digsite_wheelbarrow_specimen_pile_lft	areas/varrock	varrock.loc	high	vm_ Varrock Museum; placed varrock
+loc	24559	vm_digsite_wheelbarrow_specimen_pile_rht	areas/varrock	varrock.loc	high	vm_ Varrock Museum; placed varrock
+loc	24619	vm_displaycase_base_1x1	areas/varrock	varrock.loc	high	vm_ Varrock Museum; placed varrock
+loc	24562	vm_fencing_invisible_wall	areas/varrock	varrock.loc	high	vm_ Varrock Museum; placed varrock
+loc	31299	vm_fossil_viewer	areas/varrock	varrock.loc	high	vm_ Varrock Museum; placed varrock
+loc	24452	vm_information_booth	areas/varrock	varrock.loc	high	vm_ Varrock Museum; placed varrock
+loc	24563	vm_invisdoor	areas/varrock	varrock.loc	high	vm_ Varrock Museum; placed varrock
+loc	24570	vm_nat_his_penguine	areas/varrock	varrock.loc	high	vm_ Varrock Museum; placed varrock
+loc	24453	vm_posh_fencing_term	areas/varrock	varrock.loc	high	vm_ Varrock Museum; placed varrock
+loc	24454	vm_posh_fencing_term_mirror	areas/varrock	varrock.loc	high	vm_ Varrock Museum; placed varrock
+loc	24654	vm_timeline_excalibur_multi	areas/varrock	varrock.loc	high	vm_ Varrock Museum; placed varrock
+loc	24551	vm_timeline_no_shield_display	areas/varrock	varrock.loc	high	vm_ Varrock Museum; placed varrock
+loc	24643	vm_timeline_observatory_model_multi	areas/varrock	varrock.loc	high	vm_ Varrock Museum; placed varrock
+loc	24634	vm_timeline_robert_the_strong_multi	areas/varrock	varrock.loc	high	vm_ Varrock Museum; placed varrock
+loc	24631	vm_timeline_runestone_rock_model_multi	areas/varrock	varrock.loc	high	vm_ Varrock Museum; placed varrock
+loc	24630	vm_timeline_runestones_multi	areas/varrock	varrock.loc	high	vm_ Varrock Museum; placed varrock
+loc	24637	vm_timeline_seven_kights_helms_multi	areas/varrock	varrock.loc	high	vm_ Varrock Museum; placed varrock
+loc	24639	vm_timeline_shield_of_arrav_multi	areas/varrock	varrock.loc	high	vm_ Varrock Museum; placed varrock
+loc	24621	vm_timeline_soil_layers	areas/varrock	varrock.loc	high	vm_ Varrock Museum; placed varrock
+loc	24624	vm_timeline_staff_of_armadyll_multi	areas/varrock	varrock.loc	high	vm_ Varrock Museum; placed varrock
+loc	50869	vmq2_knight_chest_open	quests/quest_twilightspromise	twilightspromise.loc	high	ruling hint; stem vmq2
+loc	54516	vmq3_cultist_outfit_chest_open	quests/quest_heartofdarkness	heartofdarkness.loc	high	ruling hint; stem vmq3
+loc	54514	vmq3_pub_bed_noop	quests/quest_heartofdarkness	heartofdarkness.loc	high	ruling hint; stem vmq3
+loc	54513	vmq3_pub_bed_op	quests/quest_heartofdarkness	heartofdarkness.loc	high	ruling hint; stem vmq3
+loc	54466	vmq3_ruins_air_statue_broken	quests/quest_heartofdarkness	heartofdarkness.loc	high	ruling hint; stem vmq3
+loc	54468	vmq3_ruins_air_statue_icon	quests/quest_heartofdarkness	heartofdarkness.loc	high	ruling hint; stem vmq3
+loc	54470	vmq3_ruins_air_statue_icon_lit	quests/quest_heartofdarkness	heartofdarkness.loc	high	ruling hint; stem vmq3
+loc	54467	vmq3_ruins_air_statue_icon_inspect	quests/quest_heartofdarkness	heartofdarkness.loc	high	ruling hint; stem vmq3
+loc	54469	vmq3_ruins_air_statue_icon_noop	quests/quest_heartofdarkness	heartofdarkness.loc	high	ruling hint; stem vmq3
+loc	54486	vmq3_ruins_air_urn_empty	quests/quest_heartofdarkness	heartofdarkness.loc	high	ruling hint; stem vmq3
+loc	55358	vmq3_ruins_air_urn	quests/quest_heartofdarkness	heartofdarkness.loc	high	ruling hint; stem vmq3
+loc	54485	vmq3_ruins_air_urn_noop	quests/quest_heartofdarkness	heartofdarkness.loc	high	ruling hint; stem vmq3
+loc	54484	vmq3_ruins_air_urn_op	quests/quest_heartofdarkness	heartofdarkness.loc	high	ruling hint; stem vmq3
+loc	54508	vmq3_ruins_brazier_unlit	quests/quest_heartofdarkness	heartofdarkness.loc	high	ruling hint; stem vmq3
+loc	54509	vmq3_ruins_brazier_lit	quests/quest_heartofdarkness	heartofdarkness.loc	high	ruling hint; stem vmq3
+loc	55369	vmq3_ruins_brazier_1	quests/quest_heartofdarkness	heartofdarkness.loc	high	ruling hint; stem vmq3
+loc	55370	vmq3_ruins_brazier_2	quests/quest_heartofdarkness	heartofdarkness.loc	high	ruling hint; stem vmq3
+loc	55371	vmq3_ruins_brazier_3	quests/quest_heartofdarkness	heartofdarkness.loc	high	ruling hint; stem vmq3
+loc	55372	vmq3_ruins_brazier_4	quests/quest_heartofdarkness	heartofdarkness.loc	high	ruling hint; stem vmq3
+loc	54451	vmq3_ruins_door_locked	quests/quest_heartofdarkness	heartofdarkness.loc	high	ruling hint; stem vmq3
+loc	54452	vmq3_ruins_door_unlocked	quests/quest_heartofdarkness	heartofdarkness.loc	high	ruling hint; stem vmq3
+loc	54453	vmq3_ruins_door_unlocked_noop	quests/quest_heartofdarkness	heartofdarkness.loc	high	ruling hint; stem vmq3
+loc	54472	vmq3_ruins_earth_statue_broken	quests/quest_heartofdarkness	heartofdarkness.loc	high	ruling hint; stem vmq3
+loc	54474	vmq3_ruins_earth_statue_icon	quests/quest_heartofdarkness	heartofdarkness.loc	high	ruling hint; stem vmq3
+loc	54476	vmq3_ruins_earth_statue_icon_lit	quests/quest_heartofdarkness	heartofdarkness.loc	high	ruling hint; stem vmq3
+loc	54473	vmq3_ruins_earth_statue_icon_inspect	quests/quest_heartofdarkness	heartofdarkness.loc	high	ruling hint; stem vmq3
+loc	54475	vmq3_ruins_earth_statue_icon_noop	quests/quest_heartofdarkness	heartofdarkness.loc	high	ruling hint; stem vmq3
+loc	54489	vmq3_ruins_earth_urn_empty	quests/quest_heartofdarkness	heartofdarkness.loc	high	ruling hint; stem vmq3
+loc	55359	vmq3_ruins_earth_urn	quests/quest_heartofdarkness	heartofdarkness.loc	high	ruling hint; stem vmq3
+loc	54488	vmq3_ruins_earth_urn_noop	quests/quest_heartofdarkness	heartofdarkness.loc	high	ruling hint; stem vmq3
+loc	54487	vmq3_ruins_earth_urn_op	quests/quest_heartofdarkness	heartofdarkness.loc	high	ruling hint; stem vmq3
+loc	54510	vmq3_ruins_excevation_door_locked	quests/quest_heartofdarkness	heartofdarkness.loc	high	ruling hint; stem vmq3
+loc	55373	vmq3_ruins_excevation_door_multi	quests/quest_heartofdarkness	heartofdarkness.loc	high	ruling hint; stem vmq3
+loc	54511	vmq3_ruins_excevation_door_unlocked	quests/quest_heartofdarkness	heartofdarkness.loc	high	ruling hint; stem vmq3
+loc	54454	vmq3_ruins_fire_statue_broken	quests/quest_heartofdarkness	heartofdarkness.loc	high	ruling hint; stem vmq3
+loc	54456	vmq3_ruins_fire_statue_icon	quests/quest_heartofdarkness	heartofdarkness.loc	high	ruling hint; stem vmq3
+loc	54458	vmq3_ruins_fire_statue_icon_lit	quests/quest_heartofdarkness	heartofdarkness.loc	high	ruling hint; stem vmq3
+loc	54455	vmq3_ruins_fire_statue_icon_inspect	quests/quest_heartofdarkness	heartofdarkness.loc	high	ruling hint; stem vmq3
+loc	54457	vmq3_ruins_fire_statue_icon_noop	quests/quest_heartofdarkness	heartofdarkness.loc	high	ruling hint; stem vmq3
+loc	54480	vmq3_ruins_fire_urn_empty	quests/quest_heartofdarkness	heartofdarkness.loc	high	ruling hint; stem vmq3
+loc	55356	vmq3_ruins_fire_urn	quests/quest_heartofdarkness	heartofdarkness.loc	high	ruling hint; stem vmq3
+loc	54479	vmq3_ruins_fire_urn_noop	quests/quest_heartofdarkness	heartofdarkness.loc	high	ruling hint; stem vmq3
+loc	54478	vmq3_ruins_fire_urn_op	quests/quest_heartofdarkness	heartofdarkness.loc	high	ruling hint; stem vmq3
+loc	54504	vmq3_ruins_floor_trap_active	quests/quest_heartofdarkness	heartofdarkness.loc	high	ruling hint; stem vmq3
+loc	54505	vmq3_ruins_floor_trap_inactive	quests/quest_heartofdarkness	heartofdarkness.loc	high	ruling hint; stem vmq3
+loc	54512	vmq3_ruins_ice_blocking	quests/quest_heartofdarkness	heartofdarkness.loc	high	ruling hint; stem vmq3
+loc	54502	vmq3_ruins_spike_trap	quests/quest_heartofdarkness	heartofdarkness.loc	high	ruling hint; stem vmq3
+loc	54503	vmq3_ruins_spike_trap_fire	quests/quest_heartofdarkness	heartofdarkness.loc	high	ruling hint; stem vmq3
+loc	54492	vmq3_ruins_urn_empty	quests/quest_heartofdarkness	heartofdarkness.loc	high	ruling hint; stem vmq3
+loc	55360	vmq3_ruins_urn	quests/quest_heartofdarkness	heartofdarkness.loc	high	ruling hint; stem vmq3
+loc	54491	vmq3_ruins_urn_noop	quests/quest_heartofdarkness	heartofdarkness.loc	high	ruling hint; stem vmq3
+loc	54490	vmq3_ruins_urn_op	quests/quest_heartofdarkness	heartofdarkness.loc	high	ruling hint; stem vmq3
+loc	54498	vmq3_ruins_wall_clue_air_noop	quests/quest_heartofdarkness	heartofdarkness.loc	high	ruling hint; stem vmq3
+loc	54497	vmq3_ruins_wall_clue_air_op	quests/quest_heartofdarkness	heartofdarkness.loc	high	ruling hint; stem vmq3
+loc	54500	vmq3_ruins_wall_clue_earth_noop	quests/quest_heartofdarkness	heartofdarkness.loc	high	ruling hint; stem vmq3

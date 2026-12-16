@@ -1,7 +1,7 @@
 # Raid orchestrator: Theatre of Blood, Chambers of Xeric, Tombs of Amascut
 
 > **Layout note (2026-12-15).** Parts of this page predate the current content layout: every
-> record is now authored whole in one home under `server/scripts/<rev>/<area or feature>/configs/`,
+> record is now authored whole in one home under `scripts/<area or feature>/<rev>/`,
 > named by `pack/<world>/<type>.packsources` (docs/PACK_REVCONFIG.md, "The content layout as it is").
 > Where it names a `configs/<rev>/all.<type>` export, a `*.generated.<type>` layer or a tracked
 > `_unpack`, read the record in its home; a server-only param is a `server_param=` line.
@@ -30,7 +30,7 @@ Read, in this order, before the first launch:
 4. The three plans and their constants files: `THEATRE_OF_BLOOD_PLAN.md` section 16,
    `cox/COX_PLAN.md` section 11, `tombs_of_amascut/TOMBS_OF_AMASCUT_PLAN.md` section 12,
    and the provenance legends at the top of `tob.constant`, `cox.constant`, `toa.constant`
-   (`OSRS-Content/osrs-content/server/scripts/osrs243/minigames/minigame_<raid>/configs/`).
+   (`OSRS-Content/osrs-content/scripts/minigames/minigame_<raid>/osrs243/`).
 
 ## 1. Where the three raids stand (2026-10-02)
 

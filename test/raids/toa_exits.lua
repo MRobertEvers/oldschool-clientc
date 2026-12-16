@@ -8,7 +8,7 @@
 --     of Amascut." and the lobby (3358..3360, 9113..9114).
 -- The exits: the Nexus, Scabaras, Het and Apmeken (`toa_door_exit`), Crondis
 -- (`toa_crondis_exit`), Zebak (`toa_zebak_exit`), the Wardens' first room
--- (`toa_door_exit_wardens`). Content: minigame_toa/scripts/toa_nexus.rs2.
+-- (`toa_door_exit_wardens`). Content: minigame_toa/osrs243/toa_nexus.rs2.
 local function said(t, text)
     for _, line in ipairs(t.raid.cox_messages(60)) do
         if line:find(text, 1, true) then return true end

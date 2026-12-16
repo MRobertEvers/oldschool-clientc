@@ -275,7 +275,7 @@ What every ride does that ours did not:
   transcripts print no identkits, which is how the first port missed it -- the home-wire
   transcript (every filter on) does. `idk_83` (bodypart 13, model 7118) is the body-type-B
   twin (inferred: no recording rides with it). Built in
-  `general/scripts/minecart_seat.rs2` (`~minecart_seat` / `~minecart_unseat`; `[logout]` puts
+  `general/osrs243/minecart_seat.rs2` (`~minecart_seat` / `~minecart_unseat`; `[logout]` puts
   the feet back on a ride a disconnect cut short).
 
 The pub scene's props: D+8 [5143] puts `forget_cutscene_beer` in the right hand and

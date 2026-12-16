@@ -126,7 +126,7 @@ struct	4250	struct_4250	stay	-	high	only unnamed enum users; no evidence
 struct	4251	struct_4251	stay	-	high	only unnamed enum users; no evidence
 struct	4252	struct_4252	stay	-	high	only unnamed enum users; no evidence
 struct	4273	struct_4273	stay	-	high	only unnamed enum users; no evidence
-struct	4274	struct_4274	interface_collection	configs/collection_mailbox.struct	high	collection_mailbox_source enum
+struct	4274	struct_4274	interface_collection	collection_mailbox.struct	high	collection_mailbox_source enum
 struct	4275	struct_4275	stay	-	high	only unnamed enum users; no evidence
 struct	4276	struct_4276	stay	-	high	only unnamed enum users; no evidence
 struct	4277	struct_4277	stay	-	high	only unnamed enum users; no evidence
@@ -200,9 +200,9 @@ struct	4355	struct_4355	stay	-	high	only unnamed enum users; no evidence
 struct	4356	struct_4356	stay	-	high	only unnamed enum users; no evidence
 struct	4357	struct_4357	stay	-	high	only unnamed enum users; no evidence
 struct	4358	struct_4358	stay	-	high	only unnamed enum users; no evidence
-struct	4359	struct_4359	interface_collection	configs/collection_mailbox.struct	medium	enum next to collection_mailbox_source
-struct	4360	struct_4360	interface_settings_side	configs/settings_side.struct	medium	scripts settings_side; enum_4967 family
-struct	4361	struct_4361	interface_settings_side	configs/settings_side.struct	medium	scripts settings_side; enum_4967 family
+struct	4359	struct_4359	interface_collection	collection_mailbox.struct	medium	enum next to collection_mailbox_source
+struct	4360	struct_4360	interface_settings_side	settings_side.struct	medium	scripts settings_side; enum_4967 family
+struct	4361	struct_4361	interface_settings_side	settings_side.struct	medium	scripts settings_side; enum_4967 family
 struct	4362	struct_4362	stay	-	high	only unnamed enum users; no evidence
 struct	4363	struct_4363	stay	-	high	only unnamed enum users; no evidence
 struct	4364	struct_4364	stay	-	high	only unnamed enum users; no evidence
@@ -219,7 +219,7 @@ struct	4374	struct_4374	stay	-	high	only unnamed enum users; no evidence
 struct	4375	struct_4375	stay	-	high	only unnamed enum users; no evidence
 struct	4376	struct_4376	stay	-	high	only unnamed enum users; no evidence
 struct	4377	struct_4377	stay	-	high	only unnamed enum users; no evidence
-struct	4378	struct_4378	interface_collection	configs/collection_mailbox.struct	high	collection_mailbox_source enum
+struct	4378	struct_4378	interface_collection	collection_mailbox.struct	high	collection_mailbox_source enum
 struct	4381	struct_4381	stay	-	high	only unnamed enum users; no evidence
 struct	4382	struct_4382	stay	-	high	only unnamed enum users; no evidence
 struct	4383	struct_4383	stay	-	high	only unnamed enum users; no evidence

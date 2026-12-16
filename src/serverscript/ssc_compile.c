@@ -3832,7 +3832,7 @@ SSC_DeclarePrepare(
      * [login,_]): the tree carried a backlog of 67 of these and now
      * carries none, so the only thing a duplicate can be from here
      * is a regression. Two files that both need one npc or loc share
-     * it the way areas/area_lumbridge/scripts/fred_the_farmer.rs2 and
+     * it the way areas/area_lumbridge/osrs243/fred_the_farmer.rs2 and
      * quest_coldwar do — one trigger, branching into a `[label,...]`
      * the other file owns.
      */
@@ -4275,7 +4275,7 @@ SSC_CompileFile(
      * content actually writes by enough margin to not be a limit anyone meets.
      *
      * Was 64, chosen against a longest stack of 23
-     * (skill_farming/scripts/farming_compost.rs2). Raised to 256 when Barrows
+     * (skill_farming/osrs243/farming_compost.rs2). Raised to 256 when Barrows
      * equipment landed: gear/barrows_ops.rs2 binds Wear and Check across six
      * sets x four pieces x five degrade tiers, which is ~120 headers on each of
      * its two bodies — a legitimate shape, and the first content to pass 64.

@@ -1,7 +1,7 @@
 # The LostCity port — operating guide
 
 > **Layout note (2026-12-15).** Parts of this page predate the current content layout: every
-> record is now authored whole in one home under `server/scripts/<rev>/<area or feature>/configs/`,
+> record is now authored whole in one home under `scripts/<area or feature>/<rev>/`,
 > named by `pack/<world>/<type>.packsources` (docs/PACK_REVCONFIG.md, "The content layout as it is").
 > Where it names a `configs/<rev>/all.<type>` export, a `*.generated.<type>` layer or a tracked
 > `_unpack`, read the record in its home; a server-only param is a `server_param=` line.
@@ -60,7 +60,7 @@ OSRS-Content/osrs-content/                ← source of truth for what it states
   fields/*.ini     per-type field register: client vs server scope (§3.1)
   pack/*.pack      id ↔ name, one file per namespace
   configs/osrs243/all.*.compack   the cache's record ids (no record text)
-  server/scripts/  every record whole in its home, and RuneScript; the
+  scripts/  every record whole in its home, and RuneScript; the
                    pack/<world>/*.packsources lists name the files
   maps/ models/ …  assets
       │ cachepack pack   (ONE baker, merges rank0+rank1, splits per fields/*.ini)
@@ -149,7 +149,7 @@ Measured from the reference (details in the triage and in
 | queues/timers/delays *primitives* | ENGINE | `ScriptState` suspension |
 | player/npc info streams, packets | ENGINE | `rsbuf`; here: `rsareabuf` + `torirs_server_encode.c` |
 | **combat — all formulas, styles, spec, poison, pvp** | **CONTENT** | `skill_combat/` 52 files; engine has zero combat logic |
-| **shops** | **CONTENT** | `shop/scripts/shop.rs2` + varps/params/interfaces |
+| **shops** | **CONTENT** | `shop/osrs243/shop.rs2` + varps/params/interfaces |
 | **dialogue trees** | **CONTENT** | engine provides `chatnpc`/`chatplayer`/`p_countdialog` ops only |
 | **all 14 skills, levelup, level requirements** | **CONTENT** | `skill_*/`, `levelup/`, `levelrequire/` |
 | **quests (45k lines), drop tables, minigames** | **CONTENT** | `quests/`, `drop tables/` (`ai_queue3`), `minigames/` |
@@ -238,7 +238,7 @@ derive base on load; `::setlevel` writes the matching XP threshold.
 - ~~four raw `"Nothing interesting happens."` literals~~ — **moved**, one
   `[proc,nothing_interesting_message]` behind `ToriRSServer_Say`
 - ~~default appearance kit `k_default_kits[12]`~~ — **moved**,
-  `player/configs/appearance.enum`, read by the encoder the way
+  `player/osrs243/appearance.enum`, read by the encoder the way
   `torirs_server_equipment.c` already reads `worn_slots`
 - ~~the npc `death_drop` fallback~~ — **moved** 2026-08-01, `[ai_queue3,_]` in
   `skill_combat/npc_combat.rs2`; `enum ToriRSServerFallback` 7 → **6**. Not a
@@ -246,7 +246,7 @@ derive base on load; `::setlevel` writes the matching XP threshold.
   Phase 3 eviction — but it belongs here because the *blocker* was trivial:
   there was not one. See below and `osrs230_mockserver.md` §3.18.
 - ~~the ground-obj take~~ — **moved** 2026-08-02, `[opobj3,_]` in
-  `player/scripts/pickup.rs2` over five new `obj_*` opcodes and a new active-obj
+  `player/osrs243/pickup.rs2` over five new `obj_*` opcodes and a new active-obj
   entity binding; `enum ToriRSServerFallback` 6 → **5**. The second completed
   eviction and the first whose *order* was measured: the two selftest legs that
   assert the take stayed **green** under "unbind the script" while the C was
@@ -254,11 +254,11 @@ derive base on load; `::setlevel` writes the matching XP threshold.
   — 3 red before, 11 after, same mutation. That asymmetry is why item 7's order
   is not a formality. `osrs230_mockserver.md` §3.18.
 - ~~wear/wield and drop~~ — **moved** 2026-08-02, `[opheld2,_] ~equip(last_slot)`
-  and `[opheld5,_] ~dropslot(last_slot)` in `player/scripts/{equip,drop}.rs2`;
+  and `[opheld5,_] ~dropslot(last_slot)` in `player/osrs243/{equip,drop}.rs2`;
   `enum ToriRSServerFallback` 5 → **4**. Third completed eviction, and the one whose
   blocker turned out not to be an opcode at all: the level requirement had no
   script-readable form, so binding `[opheld2,_]` would have dropped the gate in
-  silence. `skill_combat/configs/levelrequire.dbtable` is that home, and building
+  silence. `skill_combat/osrs243/levelrequire.dbtable` is that home, and building
   it found that the requirement is a **merge** — the `.obj` overlay every account
   of it named is 857 objs of 1,496. Same before/after asymmetry as `opobj`, and
   starker: **0** checks red under "unbind the script" with the C present, **18**
@@ -275,9 +275,9 @@ derive base on load; `::setlevel` writes the matching XP threshold.
   categories → 11 minted, 2 held back as `broader`, 2 `allocated`, 3 `split`,
   73 `orphan`.
 - ~~the doors and the ladders/stairs~~ — **content as of 2026-08-02**.
-  `doors/scripts/{doors,door_procs}.rs2` (the reference verbatim: category-keyed,
+  `doors/osrs243/{doors,door_procs}.rs2` (the reference verbatim: category-keyed,
   `loc_del` + `loc_add`, so the door swings to the next tile) and
-  `ladders_stairs/scripts/{ladders,climb_shared}.rs2` (four allocated categories
+  `ladders_stairs/osrs243/{ladders,climb_shared}.rs2` (four allocated categories
   over 1,428 of the cache's 1,445 climb-verb records). Three engine defects fell
   out of the move and all three are the same
   shape, an argument pair every caller happened to pass as equal numbers:
@@ -288,7 +288,7 @@ derive base on load; `::setlevel` writes the matching XP threshold.
 - ~~the bank booths, and with them the `oploc` row~~ — **evicted 2026-08-02**.
   78 loc records in this cache put "Bank" on a menu op and content bound one;
   `tools/bank_import.py` generates the other 77 as `[oploc<n>,<name>] ~openbank;`
-  into `interface_bank/scripts/bank_booths.rs2`, `--check`ed by `test-port`.
+  into `interface_bank/osrs243/bank_booths.rs2`, `--check`ed by `test-port`.
   `ToriRSServer_BankOpen` is untouched and stays engine — what moved is which locs
   reach it. Names and not a category because the three cache categories the
   booths carry have 63/44/1 members of which 58/11/1 say "Bank" (one of the
@@ -338,7 +338,7 @@ landed in other lanes, one wrong from the start:
 - `opobj` — "no `obj_take`/`inv_add` opcode pair": not a pair and not opcodes
   first. `SSVM_ENT_OBJ` had zero writers *and zero readers* tree-wide, so no obj
   opcode would have had a subject. **Closed 2026-08-02**, both halves: the
-  entity kind, five `obj_*` opcodes and `player/scripts/pickup.rs2` landed, then
+  entity kind, five `obj_*` opcodes and `player/osrs243/pickup.rs2` landed, then
   the 39 lines of C went and **the row with them**. What that C did was answer
   `opobj` 1, 2, 4 and 5 by taking the pile — it read no op number — over 75
   ground-op lines in `configs/osrs243/all.obj` that say Light, Remove, Study and Lay.
@@ -355,7 +355,7 @@ landed in other lanes, one wrong from the start:
   container the appearance encoder reads* — which this encoder cannot do, so an
   implementation would be silently plausible and wrong (§3.13d) — and
   `P_CLEARPENDINGACTION`, which `handle_opheld` never calls at all. The content
-  is written (`player/scripts/equip.rs2`, `player/scripts/drop.rs2`) and reached
+  is written (`player/osrs243/equip.rs2`, `player/osrs243/drop.rs2`) and reached
   through `[debugproc]`s. **The one live blocker is that the level requirement
   has no script-readable form**: 857 objs / 1,254 (stat, level) pairs, which
   `oc_param` cannot hold (a param maps one id to one scalar) and which no
@@ -464,7 +464,7 @@ Ask in this order:
    `ids = server`, new group id at 128+, a `fields/<name>.ini`, a decode
    struct in the server.
 5. **It is behavior, not data?** → it is RuneScript, and it never enters any
-   cache (`cachepack` does not look inside `server/scripts` at all — that is
+   cache (`cachepack` does not look inside `scripts` at all — that is
    what makes "scripts are not encoded into the cache" true by construction).
 
 ### 3.3 Recipe — new field on an existing type
@@ -526,14 +526,14 @@ See `PACK_REVCONFIG.md` ("No root: one folder per world", "The extras world:
 `torirs_extras`") for the folders a world owns.
 
 A world's content sits in that world's own folders: `configs/<world>/`,
-`<kind>/<world>/<name>`, `server/scripts/<world>/` and `pack/<world>/`. A world
+`<kind>/<world>/<name>`, `scripts/<feature>/<world>/` and `pack/<world>/`. A world
 that is not selected contributes nothing, because nothing in another world's
 tree reads its folders.
 
 **Building a world.** `make -C src torirsserver-scripts` compiles osrs243's
-official scripts into `server/scripts/build`; `torirsserver-scripts-torirs` and
+official scripts into `build/scripts/osrs243`; `torirsserver-scripts-torirs` and
 `torirsserver-scripts-torirs_extras` compile those worlds (the latter into
-`server/scripts/build_torirs_extras`). `sscompile` takes
+`build/scripts/torirs_extras`). `sscompile` takes
 `--sources pack/<world>/script.packsources --content-root <content>`. The server
 cache is `torirsserver-servcache` (osrs243), `torirsserver-servcache-torirs`,
 `torirsserver-servcache-torirs_extras`, or `torirsserver-servcache-world
@@ -541,7 +541,7 @@ WORLD=osrs1`. Gating inside a world is a constant: `torirs_extras.constant`
 carries `^summoning_enabled` and `^curses_enabled`.
 
 **No seams.** A world that changes an official script keeps its own copy, a
-new file of its own (`server/scripts/<world>/...`), and its
+new file of its own (`scripts/<feature>/<world>/...`), and its
 `pack/<world>/script.packsources` names the copy instead of the official file:
 a world's files are whatever its lists name. Nothing in the shared tree calls
 into a script that may be absent, so there is no default-definition directory and no
@@ -720,7 +720,7 @@ So, when porting anything that owns its own attacks:
   `[ai_opplayer2,<type>]` / `return;` (`rs2012_qbd_combat.rs2`).
 - **Attacking at range:** redirect rather than opt out — `npc_setmode(applayer2)`
   hands the swing to the npc's own `[ai_applayer2]`
-  (`minigame_inferno/scripts/inferno_ai.rs2`).
+  (`minigame_inferno/osrs243/inferno_ai.rs2`).
 - **Ordinary melee monster:** state nothing; the default is what you want.
 
 The same shape applies to the other combat wildcards (`[ai_queue2,_]`,
@@ -1155,8 +1155,8 @@ not grow.
 
 **Status 2026-08-02: 7 → 6 → 5 → 4.** `ai_queue3` evicted to `[ai_queue3,_]` in
 `skill_combat/npc_combat.rs2`, then `opobj` to `[opobj3,_]` in
-`player/scripts/pickup.rs2`, then `opheld` to `[opheld2,_]` / `[opheld5,_]` in
-`player/scripts/{equip,drop}.rs2` (`osrs230_mockserver.md` §3.18). Four remain:
+`player/osrs243/pickup.rs2`, then `opheld` to `[opheld2,_]` / `[opheld5,_]` in
+`player/osrs243/{equip,drop}.rs2` (`osrs230_mockserver.md` §3.18). Four remain:
 `opnpc`, `oploc`, `inv_button`, `if_button`.
 
 `opheld` is the one to read before starting another: its blocker was cited as
@@ -1166,8 +1166,8 @@ sentences — had no data it could read. Check what a row is really waiting on
 before widening anything.
 
 `opheld`'s first three steps landed the same day and **the row was deliberately
-not deleted** — five opcodes in, `player/scripts/equip.rs2` and
-`player/scripts/drop.rs2` written, compiled and exercised through `[debugproc]`s
+not deleted** — five opcodes in, `player/osrs243/equip.rs2` and
+`player/osrs243/drop.rs2` written, compiled and exercised through `[debugproc]`s
 with seven mutations run, and the two `[opheld<n>,_]` bindings left commented
 out because the level requirement still has no script-readable form. That is
 what "the list may shrink; it must not grow" looks like when a stage stops
@@ -1239,14 +1239,14 @@ old blockers implied.** The cheapest unlock is structural: (1) bind
 `SSVM_ENT_LOC` on the `[oploc<n>]`/`[aploc<n>]` dispatch — zero new opcodes,
 and it unblocks the `doors/` and `ladders_stairs/` ports; (2) ~~wire
 `SSVM_ENT_OBJ` end to end, then the `SS_OP_OBJ_*`, then
-`player/scripts/pickup.rs2`~~ — **done 2026-08-02**, five opcodes not six
+`player/osrs243/pickup.rs2`~~ — **done 2026-08-02**, five opcodes not six
 (`OBJ_FIND` was never needed) and the C is still there awaiting deletion; (3) `opheld`'s eight opcodes, then `equip.rs2` +
 **Order for the remaining five, by cost — measured, and it is not the order the
 old blockers implied.** ~~(1) bind `SSVM_ENT_LOC` on the
 `[oploc<n>]`/`[aploc<n>]` dispatch~~ — **done 2026-08-02**, with the category
 rung and `P_OPLOC` beside it; the row itself went the same day. (2) wire
 `SSVM_ENT_OBJ` end to end, then the six `SS_OP_OBJ_*`, then
-`player/scripts/pickup.rs2`; (3) `opheld`'s eight opcodes, then `equip.rs2` +
+`player/osrs243/pickup.rs2`; (3) `opheld`'s eight opcodes, then `equip.rs2` +
 `drop.rs2`; (4) a single `last_verb` reader, which unblocks **both** bank rows'
 addressing; ~~(5) `oploc`'s remaining half — a real loc category~~ — **done in the same
 pass**: `dat2_config_loc.c` keeps opcode 61 and `cachepack` round-trips it. It
@@ -1266,7 +1266,7 @@ Done: `levelrequire/`, Cook's Assistant, ~~`drop_tables/`~~ (**69 files, 136
 step 3b gated landed first, and the `[ai_queue3,_]` wildcard on top of it is
 what closed the Phase 3 row of the same name).
 
-Next, in order of unlock: `doors/` and `ladders_stairs/` (`doors/configs/` is
+Next, in order of unlock: `doors/` and `ladders_stairs/` (`doors/osrs243/` is
 already in the tree — `doors.loc`, `doors.param`, `doubledoors.constant` — but
 it is data the *engine* reads, not a binding; `ladders_stairs/` is a README.
 Both wait on Phase 3's `SSVM_ENT_LOC`) → skills by directory (each unlocks with

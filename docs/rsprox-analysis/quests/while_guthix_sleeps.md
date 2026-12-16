@@ -22,7 +22,7 @@ Findings that change the plan:
 2. The wire writes every Quest Helper stage value; our 26-value subset is not enough.
 3. Content is a narrated stub; invented dialogue; no puzzles, fights, cutscenes.
 4. Finale uses `tormented_demon_quest_1/2` (13601/13602), ours uses `tormented_demon_1`; Idria has a fighting form `wgs_idria_temple` (13581).
-5. `area_guthixian_archive/scripts/gt_temple.rs2` already owns `luc2_gt_temple_wall_climb1/2`, `luc2_gt_main_temple_door`, `luc2_gt_climb_trigger`.
+5. `area_guthixian_archive/osrs243/gt_temple.rs2` already owns `luc2_gt_temple_wall_climb1/2`, `luc2_gt_main_temple_door`, `luc2_gt_climb_trigger`.
 6. No test file exists, so `helper_coverage.py whileguthixsleeps` cannot run yet.
 
 Open: the rev-239 deob was not read; wiki transcript read for headings and finale only; journal text unverified.
@@ -158,7 +158,7 @@ Content layout (all under `quests/quest_whileguthixsleeps/`):
 | `scripts/wgs_movario.rs2` | broken table, trapdoor |
 | `scripts/wgs_journal.rs2` | placeholder, to be written from the wiki quick guide |
 
-Shared files touched: `player/login.rs2` (the `~wgs_login;` line removed). `bosses/boss_tormented_demons/scripts/td_drops.rs2`
+Shared files touched: `player/login.rs2` (the `~wgs_login;` line removed). `bosses/boss_tormented_demons/osrs243/td_drops.rs2`
 still jumps to `@wgs_tormented_demon_death` (a placeholder label lives in wgs_taverley.rs2 until the finale is written).
 `wgs_bmp.rs2` (screenshot scaffolding and the ten `wgs_leftover_*` mesboxes) deleted.
 
@@ -214,8 +214,8 @@ Content written this stretch (all under `quest_whileguthixsleeps/`; the test leg
 | `wgs_betty.rs2` + hooks | Betty's five-option menu, the seed on the counter (varbit 1537 = 2, 3, 0), pink dye, rose lens, the beam, the enriched seed (35 to 38) | 1682 [2750..2842] |
 | `wgs_castle_talk.rs2` | Thaerisk/Idria/Akrisae topic menus (wiki, UNVERIFIED text; the recording shows only the menu), Silif's line | wiki transcript |
 
-Shared files touched for this (not WGS-owned): `areas/area_port_sarim/scripts/betty.rs2` (5 lines at the top of `betty_chat`),
-`quests/quest_handinthesand/scripts/handsand_betty.rs2` (`handsand_counter_use` and `handsand_make_rose_lens` route to
+Shared files touched for this (not WGS-owned): `areas/area_port_sarim/osrs243/betty.rs2` (5 lines at the top of `betty_chat`),
+`quests/quest_handinthesand/osrs243/handsand_betty.rs2` (`handsand_counter_use` and `handsand_make_rose_lens` route to
 `~wgs_counter_use` / `~wgs_make_rose_lens` while WGS stage 35..38). `wgs.spawn` gained the McGrubor and castle shells.
 
 Stage names corrected to what Jagex writes: 36 `seed_on_counter` (seed handed over), 37 `seed_focused`, 38 `seed_enriched`.
@@ -232,7 +232,7 @@ Dev tooling (durable, `build/wgs_private/`): `mkdev.py` + `rd.sh <legs> <ckpt.in
 temporary `test/quests/wgsdev.lua` and `fixtures/wgsdev.ini`: delete both before returning); `addleg.py legs/<leg>.lua` adds or replaces a leg
 in the real test; `probe:` legs print world facts.
 
-Content written (all `quest_whileguthixsleeps/scripts/`), each with its leg in the test:
+Content written (all `quest_whileguthixsleeps/osrs243/`), each with its leg in the test:
 
 | file | what | source |
 |---|---|---|
@@ -240,12 +240,12 @@ Content written (all `quest_whileguthixsleeps/scripts/`), each with its leg in t
 | `wgs_warguild.rs2` | Ghommal, Harrallak, Sloane (menus with the Lucien row while stage 440), the strength door, the second set of heroes in the castle | 1682 [3593..3678] |
 | `wgs_hazelmere.rs2` | Akrisae's news and the Hazelmere scene in a copy of the castle (drafted by `rsprox_cutscene.py`), stage 450 to 460 inside the scene, the talk after it, Akrisae's one-time Ice Mountain teleport (stage 465) | 1682 [3820..3932] |
 
-Shared files touched: `skill_magic/scripts/spells/lunar_utility.rs2` (NPC Contact: the cast opens interface 75 and the cell pick answers
+Shared files touched: `skill_magic/osrs243/spells/lunar_utility.rs2` (NPC Contact: the cast opens interface 75 and the cell pick answers
 through `~npc_contact_answer`; Smoggy's line), `interfaces/lunar_contact_npc.compack` (id 71 renamed `scrollbar2`: the name was in the pack twice),
 `src/torirsserver/torirs_server_world.c` (IF_SCRIPT_TRIGGER route `lunar_contact_npc:scrolllayer`, crc 1563533850, "ii": rev 241's
 picker is built by clientscript 2094 and reports the contact id through script 9732; rev 226's static component clicks do not exist in our
-cache), `minigames/minigame_warriorsguild/configs/warriorsguild.constant` (the ground-floor stairs land on level 1, 1682 [3646]; the old
-constant said level 2), `areas/area_port_sarim/scripts/betty.rs2` and `handsand_betty.rs2` (round 1).
+cache), `minigames/minigame_warriorsguild/osrs243/warriorsguild.constant` (the ground-floor stairs land on level 1, 1682 [3646]; the old
+constant said level 2), `areas/area_port_sarim/osrs243/betty.rs2` and `handsand_betty.rs2` (round 1).
 
 Findings: (1) rev 241's NPC Contact entries are cc children of `lunar_contact_npc:scrolllayer` three sub-ids a contact in dbrow order (Turael 18,
 Cyrisus 48): the test presses `t.ui.widget("lunar_contact_npc:scrolllayer", 3 * index)`; (2) the tower's double door (2965,3339) cannot be
@@ -261,9 +261,9 @@ and Spria while recruited; the guild's other menu rows (Combat Achievements, cap
 `wgs_bkf.rs2` (1682 [3932..3997]): the disguise opens the fortress doors and the secret wall (Black Knights' Fortress's own scripts), the
 basement ladder is King's Ransom's `kr_bkf_basement_laddertop` (it now asks `~wgs_bkf_ladder` first: pickup animation [3967], teleport
 [3968] to 1867,4243), the carved tile (`wgs_black_knights_tunnel_multi`: Inspect moves 465 to 470 [3974]; a Charge Orb spell on it
--- hook in `skill_magic/scripts/spells/charge_orb.rs2` -- deletes the orb, plays the spell's own effect, and two ticks later (a queue, so
+-- hook in `skill_magic/osrs243/spells/charge_orb.rs2` -- deletes the orb, plays the spell's own effect, and two ticks later (a queue, so
 the next click cannot cut it) writes 480 and varbit 10803 = 2 with the box [3990]); the trapdoor lands at 4105,4675,1 [3997]. Shared files
-added to the list above: `quest_kingsransom/scripts/kr_fortress.rs2` (3-line hook), `skill_magic/scripts/spells/charge_orb.rs2` (3-line hook).
+added to the list above: `quest_kingsransom/osrs243/kr_fortress.rs2` (3-line hook), `skill_magic/osrs243/spells/charge_orb.rs2` (3-line hook).
 Test legs now: taverley, broav, table, base, library, study, weights, report, mcgrubors, falador, spy, betty, tower, recruit, serum, sketch, guild,
 hazelmere, bkf (full run: see the last line of this section). The recruit leg ends by switching the Lunar book back (the tile's spell is
 a standard one).
@@ -277,7 +277,7 @@ armour drops, the wardrobes, desks and key rack, Silif's cell), then Silif, Suro
 Lucien's camp, the chasm puzzles and the temple (sections 32 to 62 of `build/wgs_private/sections/`).
 
 ### Owner decisions (2026-10-23) -- BINDING
-See `build/wgs_private/DECISIONS.md`: 1682 + 1680 is the source of record; every stage value the wire writes is rebuilt (finale: 800 fight starts, 840 elemental dies, 880 quest demons spawn, 890 dead); `areas/area_guthixian_archive/scripts/gt_temple.rs2` stays the one owner of the triggers it declares, its post-quest path unchanged, the quest hooking in with one stage check per handler that jumps to WGS-owned code; every other temple loc is WGS-owned.
+See `build/wgs_private/DECISIONS.md`: 1682 + 1680 is the source of record; every stage value the wire writes is rebuilt (finale: 800 fight starts, 840 elemental dies, 880 quest demons spawn, 890 dead); `areas/area_guthixian_archive/osrs243/gt_temple.rs2` stays the one owner of the triggers it declares, its post-quest path unchanged, the quest hooking in with one stage check per handler that jumps to WGS-owned code; every other temple loc is WGS-owned.
 
 ### Round 3 (workflow round 2, 2026-10-23): the Black Knight Catacombs, Silif, Surok (stage 480 to 600)
 
@@ -292,11 +292,11 @@ LAST GOOD pack; `drop.txt` lists units to leave out). `WGS_SKIP_SERVPACK=1` skip
 | `wgs_catacombs.rs2` | the disguise (varbit 10802 follows the worn elite set or Squall robes in map squares 64_73..75), `[ai_hunt]` declines for a disguised player, rangers (black arrows, 48 + 3 per tile, 41..), mages (fire blast, wind strike/fire wave/weaken/confuse/curse with the "Magicus Arcanus" shouts), the knights' prayers (headicon 440:0/1/2, "Zamorak, aid me!", "So predictable!", the blow met is lost), the bridge jump (exactmove 51/97 cycles), the wall climb (two seqs, exactmove 20/45), the solid doors (fade, minimap, move) as a pair, the base's north door and exit, the wardrobes (open, search; "under attack" refusal), desk, key rack, tables, the knight armour drops (3 pieces, 1 per 2 kills, fitted) | 1682 [3997..4660] |
 | `wgs_silif.rs2` | cell gate lock (key), Silif's talk (wiki branches), food/potion/armour used on him, the plan talk, the armour change under a fade, follower, the map-board talk (timer in the catacomb zone), the teleorb | 1682 [4524..4766] |
 | `wgs_surok.rs2` | the ladder knight, the reveal scene in the real room (lock, camera, Dark Squall pages, the change, Surok), the fight (fire surge every 5 ticks x3 then a special: sorcery volley, warrior, explosive; prayed blast = a fifth of 0..45 (33/33 recorded blows 1..9); explosive 17 ticks, defused by Telekinetic Grab + High Alchemy; warrior bound after 15 ticks unless the counter-spell (Weaken / Bind, Snare, Entangle) kicks it), melee and ranged do nothing, the lethal blow lays him out (npc type 13551, stage 597), the orb planted (600) | 1682 [4766..6177] |
-| `wgs_hits.rs2` + one branch in `skill_combat/scripts/player/player_hit_npc_prepare.rs2` | the funnel hook (knights' prayers, Surok, his warriors) | |
+| `wgs_hits.rs2` + one branch in `skill_combat/osrs243/player/player_hit_npc_prepare.rs2` | the funnel hook (knights' prayers, Surok, his warriors) | |
 | `configs/wgs.npc`, `wgs.varn`, `wgs.spawn` (+66 elite spawns at the recorded first-seen tiles) | combat configs; npc vars 40..45 (ids 16..59 of `pack/varn.alloc` were free) | npcseq/npcidx over idx1682 |
 
-Shared files touched this stretch: `pack/varn.alloc` (+6 lines, 40..45), `skill_combat/scripts/player/player_hit_npc_prepare.rs2` (one `else if`),
-`skill_combat/scripts/player/player_magic.rs2` (a 3-line hook before the cast: Surok's warriors). Tests: legs `catacombs`, `silif`, `surok` (full private run:
+Shared files touched this stretch: `pack/varn.alloc` (+6 lines, 40..45), `skill_combat/osrs243/player/player_hit_npc_prepare.rs2` (one `else if`),
+`skill_combat/osrs243/player/player_magic.rs2` (a 3-line hook before the cast: Surok's warriors). Tests: legs `catacombs`, `silif`, `surok` (full private run:
 all rows PASS except the two kit equips fixed afterwards; stage 600).
 
 Findings: (1) an exactmove teleports the server position to its end tile at once (`p_exactmove`), so the jump needs no `p_teleport`; (2) single-way combat blocks a cast
@@ -321,8 +321,8 @@ lands 2943,3822,1), the ledge jump (exactmove 0..80 cycles east) and the fade in
 24 projectiles, the camera, 8 pages) in a copy of square 63,66 (stage 660 at [6339], 670 at [6527]); then the council's talk (680 at [6592], 690 at [6602],
 Movario shown in the cave: varbit 10809 = 2).
 
-Shared files touched in this stretch: `areas/area_wilderness/scripts/wilderness_levels.rs2` (the Chaos Temple church is not the Wilderness: the wiki says teleports work on its roof;
-1682 [6531..6590] leaves it by teleport), `quest_whileguthixsleeps/scripts/wgs_recruit.rs2` and `wgs_falador.rs2` (dispatch to the new talks).
+Shared files touched in this stretch: `areas/area_wilderness/osrs243/wilderness_levels.rs2` (the Chaos Temple church is not the Wilderness: the wiki says teleports work on its roof;
+1682 [6531..6590] leaves it by teleport), `quest_whileguthixsleeps/osrs243/wgs_recruit.rs2` and `wgs_falador.rs2` (dispatch to the new talks).
 
 Test: legs `plan`, `lucien`, `debrief` added; the full private run is **634 rows, all PASS, 26 legs, ending at stage 690** (Idria's talk after the scene). The gate is
 RED only for the two completion rows (quest.varp_complete, quest.scroll_title). helper_coverage: 135 DRIVEN, 38 CONTENT_GAP (all of stages 700..900), 12 UNMATCHED
@@ -331,7 +331,7 @@ RED only for the two completion rows (quest.varp_complete, quest.scroll_title). 
 Open (named), in the order they are needed:
 1. **Tears of Guthix (690 to 710)**: the games necklace has only Burthorpe (`necklace_of_minigames.rs2`; the wiki's "Tears of Guthix." destination is the QH dialog); Movario, Darve and
    the cave goblins stand as shells in `wgs.spawn` nowhere yet (tiles 3228,9527 / 3231,9527 / 3229,9529, 1682 [6834..6836]); Movario's pages are [6741..6768] (stage 700 at [6750],
-   710 at [6768]); "Travel into the chasm" on a light creature (`quest_tearsofguthix/scripts/tearsofguthix_lantern.rs2` `~tog_attract_light_creature`) then the descent cutscene [6879..6900]
+   710 at [6768]); "Travel into the chasm" on a light creature (`quest_tearsofguthix/osrs243/tearsofguthix_lantern.rs2` `~tog_attract_light_creature`) then the descent cutscene [6879..6900]
    (stage 740) landing 4075,4601,0 with varbit 10827 = 1 and the temple's music (791/796).
 2. **The temple puzzles (740 to 780)**: sections 44..47 in `build/wgs_private/sections/`. Locs by name: luc2_goblin_remains_1/2 (spade; hammer+chisel), the four braziers
    (luc2_guthix_temple_brazier_*: spade on the rocks, hammer+chisel on the orb; varbits 10811..10814), the orbs on the giant skull's etchings (luc2_gt_giant_skull_bottom_*_key; varbits 10816..10819, blocks
@@ -351,7 +351,7 @@ Next step: Tears of Guthix (690 to 710), then the chasm (740), then the temple p
 ### Round 3 (workflow round 3): Tears of Guthix and the chasm (stage 690 to 740)
 
 `wgs_tears.rs2` (+ `wgs_tears.constant`; index 1682 [6613..6902]): the games necklace has a third menu row, "Tears of Guthix." (lands 2,3243,9502 = the tile the
-recorder's jewellery box landed on, [6716]; shared file `general/scripts/enchanted_jewellry/necklace_of_minigames.rs2`); Movario's camp in the cave
+recorder's jewellery box landed on, [6716]; shared file `general/osrs243/enchanted_jewellry/necklace_of_minigames.rs2`); Movario's camp in the cave
 (`wgs.spawn`: wgs_movario_caves 3228,9527 / wgs_darve_caves 3231,9527 / two goblins, first-seen tiles [6729..6738], [6836]; shells shown by varbit 10809 = 2 from [6602]) and
 four `tog_light_creature` shells on the chasm tiles of [6716..6741]; Movario's talk ([6741..6768]: 31 pages, 700 at [6750] with varbits 10782/10792 = 2 and 10776 = 1, 710 at [6768]);
 the lit sapphire lantern on a creature: `[apnpcu,tog_light_creature*]` (the creatures hover over the chasm, so the use happens at range: the recorder used it from ten tiles
@@ -359,7 +359,7 @@ the lit sapphire lantern on a creature: `[apnpcu,tog_light_creature*]` (the crea
 ([6858..6862]), the second use rides it ([6863..6879]: float-up seq 2046 over an exactmove in place, the creature grows (2052) and turns carrying (13429 then 5784, now
 `tog_light_creature_transition`/`_carrying`), six carried steps, Movario's light spell (seq 711, spotanim 2874, projectile 2875 51..90), the fade, the fall ([6879] skull door
 varbit 10820 = 2, camera at 4095,4607,3, seq 11292 + spotanim 2872) and the landing 4075,4601,0 at [6900] with stage 740, "The Sound of Guthix" unlocked (24,23) and the thought ([6902]).
-Hook in a shared file: `quest_tearsofguthix/scripts/tearsofguthix_lantern.rs2`: the first four lines of `~tog_attract_light_creature` call `~wgs_chasm_attract`.
+Hook in a shared file: `quest_tearsofguthix/osrs243/tearsofguthix_lantern.rs2`: the first four lines of `~tog_attract_light_creature` call `~wgs_chasm_attract`.
 Test: leg `tears` (necklace, rocks, Movario, both lantern uses, the landing, stage 740); dev run from `ckpt_prev/debrief_end.ini` green in ~2 minutes.
 
 Open: the 6 carried steps and the creature's leading tile are fitted to the one recording; the tint/animation on the carried player (appearance) is not audited; the `Light creature`s that follow
@@ -375,7 +375,7 @@ orb from the brazier?" -> seq 827 / 832, the orb, `luc2_click`; varbits 10811..1
 varbits 10816..10819, loc `_key` -> done), the water orb and the fire block on the skull door (10817, 10824, door varbit 10820 2 -> 4 -> 3), the nose crawls into three cavities
 (the existing `~gt_skull_crawl`, which has the recorded fade shape) with a mechanism each (seq 11304/11305, 10821/10823/10822) and the holes back, and the cube (seq 11306, 760 and
 10820 = 0, sounds 9044/3424 at [7293]). **10825 is not a counter: it is the same four bits as 10821..10824** (air 1, water 2, earth 4, fire 8), so nothing writes it; the first
-version added to it and clobbered the keys. Hooks in `areas/area_guthixian_archive/scripts/gt_temple.rs2` (3 noses + the skull door, 4 lines each: a stage check that jumps to
+version added to it and clobbered the keys. Hooks in `areas/area_guthixian_archive/osrs243/gt_temple.rs2` (3 noses + the skull door, 4 lines each: a stage check that jumps to
 `@wgs_temple_noseN` / `@wgs_temple_door`); the post-quest path is unchanged. The temple's quest locs are not in the map: the recording sends them to the player's copy (varbit 10827)
 on arrival, so `~wgs_temple_sync` re-places them in the WORLD from the player's varbits on arrival (a second player in the temple would see the first one's changes: open).
 Test: leg `temple1` (30 helper steps, all driven rows); dev run from `tears_end.ini` with the cheat `::wgs_temple_sync` is green.
@@ -413,10 +413,10 @@ Source: index 1680 (rsprox.net 1696) for everything from 780.
 | `wgs_ending.rs2` | Idria's teleport ([2130..2141]), the council's nine pages ([2144..2152]), the dragonkin scene (draft of [2153..2310]: tubes, Sakirth, Sithaph, Strisath, seven pages), home, stage 900 with the scroll and the four XP rewards (80,000 Thieving, 75,000 Farming, 75,000 Herblore, 50,000 Hunter) | 1680 [2124..2316] |
 | `wgs_journal.rs2` | the journal, a paragraph per stretch of the ladder (unverified) | |
 
-Shared files touched in this part: `general/scripts/enchanted_jewellry/necklace_of_minigames.rs2` (a "Tears of Guthix." row), `quest_tearsofguthix/scripts/tearsofguthix_lantern.rs2`
-(the first lines of `~tog_attract_light_creature`), `quest_druidspirit/scripts/quest_druidspirit.rs2` (the sickle's Cast Bloom and the pouch's Fill call WGS while the quest is at the
-druids' halls, 2 hooks of 3 lines), `areas/area_guthixian_archive/scripts/gt_temple.rs2` (3 noses + the skull door), `bosses/boss_tormented_demons/scripts/td_drops.rs2` (the quest
-demons' death jumps to `wgs_tormented_demon_death`, the same shape as `tormented_demon_1`'s), `skill_combat/scripts/player/player_hit_npc_prepare.rs2` (already hooked; the funnel now
+Shared files touched in this part: `general/osrs243/enchanted_jewellry/necklace_of_minigames.rs2` (a "Tears of Guthix." row), `quest_tearsofguthix/osrs243/tearsofguthix_lantern.rs2`
+(the first lines of `~tog_attract_light_creature`), `quest_druidspirit/osrs243/quest_druidspirit.rs2` (the sickle's Cast Bloom and the pouch's Fill call WGS while the quest is at the
+druids' halls, 2 hooks of 3 lines), `areas/area_guthixian_archive/osrs243/gt_temple.rs2` (3 noses + the skull door), `bosses/boss_tormented_demons/osrs243/td_drops.rs2` (the quest
+demons' death jumps to `wgs_tormented_demon_death`, the same shape as `tormented_demon_1`'s), `skill_combat/osrs243/player/player_hit_npc_prepare.rs2` (already hooked; the funnel now
 also knows the elemental). Test aids in content (all `debugproc`, none used by the quest): `::wgs_temple_sync`, `::wgs_druids_sync`, `::wgs_elemental_pray` (a timer that sets the
 overhead prayer a human would raise for the elemental's current form), `::wgs_elemental_hurt`, `::wgs_elemental_hp`, `::wgs_demons_kill`, `::wgs_dragonkin_test`.
 
@@ -529,7 +529,7 @@ per anchor: the spawn, each "Now!", each death, the turn back), `asn.sh`/`run_as
 
 The old script (Sonnet, fitted, never audited) had both assassins shooting the player, Thaerisk never casting (and wandering 2908..2913 before the fight), "Now!" on a 1-in-4 roll, arrows
 `55 + 5 d` long, no attack/defend/death sounds (generated block `null`), the "Now!" with a player block, one dagger roll applied twice, the smoke a tick late, no music, no jingle, and the
-last page waiting for a click. All of it is rewritten (`quest_whileguthixsleeps/scripts/wgs_taverley.rs2`, `[label,wgs_thaerisk_intro]` to `[proc,wgs_ambush_over]`; npc blocks in
+last page waiting for a click. All of it is rewritten (`quest_whileguthixsleeps/osrs243/wgs_taverley.rs2`, `[label,wgs_thaerisk_intro]` to `[proc,wgs_ambush_over]`; npc blocks in
 `configs/wgs.npc`; `^wgs_assassin_ticks`, `^wgs_mes_type_npc_say` in the constant).
 
 **The start [847]** (ours [121], same tick): the click on "With the Staff..." writes varbit 10754, sends "Hang on a moment..." (chatcon2) and closes it in the same tick (no click is ever
@@ -592,7 +592,7 @@ template 2659,3505 (the tables use template tiles). Recorder's kit (`--bas`): ne
 Piety [2055], Protect from Melee [2060..2102]. Tools (durable, `build/wgs_private/mcgrubor/`): `mcg_rec.py` (the recording's attack table, cadences, headbar check), `mcg_ours.py` (our tick
 log as the same stream), `mcg_rules.py` (every rule on every swing of either stream, with counts), `mcg_diff.py` (per-tick diff per block kind, strict and roll-relaxed), `mcg_dmg.py`,
 `mcg_causes.py` (every splat a cause: `tools/rsprox/rsprox_hit_causes.py` files every projectile on an npc as a raider's, so it cannot attribute an npc-versus-npc fight), `mcg_acc.py`
-(accuracy likelihoods), `mcg.sh` / `mkmcg.py` / `run_mcg.py` / `mcg_pack.sh` (a private dev run of chosen legs, the pack compiled from a SYMLINK mirror of the content root: server/scripts'
+(accuracy likelihoods), `mcg.sh` / `mkmcg.py` / `run_mcg.py` / `mcg_pack.sh` (a private dev run of chosen legs, the pack compiled from a SYMLINK mirror of the content root: scripts'
 `selftest` alone is 17 GB).
 
 **The old script** (Sonnet, fitted, never audited) played the skirmish as cosmetic 5-tick "beats" from Idria's timer: no npc ever hit another (0 of the recording's 61 npc splats), map
@@ -804,7 +804,7 @@ put different elites in view on different ticks.
 6. Our tick log writes no `npc_spawn` row for a respawn (only `npc_info spawnangle` and `npc_tile`): every tick-log tool loses respawned npcs (tooling,
    `fin/ticklog_respawns.py` works around it).
 7. Shared, not this quest's: a player's splash on an npc shows a 0 splat and `failedspell_impact` at h92 (recorded: no splat, h124); and
-   `skill_combat/scripts/poison.rs2:214` lists the trident of the SEAS (`tots_charged`) as a venom weapon, so the bot's trident venoms the knights (teal
+   `skill_combat/osrs243/poison.rs2:214` lists the trident of the SEAS (`tots_charged`) as a venom weapon, so the bot's trident venoms the knights (teal
    6/8/10/12 every 30 ticks in ours; index 471's 386 trident events carry no venom splat).
 8. The base is the world's, not a per-player copy (the recording: a copy per visit).
 9. Why the nine prayerless spawns never pray, and the wiki's prayer-point drain (25 unprayed attacks would empty it; those lives took 5..9).
@@ -821,7 +821,7 @@ far door); the knights with Protect from Melee kept up by doses; the desk's ANY-
 --no-publish`; ledger `fin/full_f3_ledger.tsv`); before it, f2 (889/889) without the accuracy fix and a checkpoint run from leg 19 (507/507).
 `python3 tools/quest_gate/gate.py whileguthixsleeps`: **green**; `lint_quest.py` clean; `helper_coverage.py` unchanged (186 DRIVEN, the two declared
 GUIDE-GAPs). Audit rows: `docs/rsprox-analysis/quests/wgs_combat_AUDIT.tsv`, encounter `catacombs`. **For the next runs:** since 2026-10-24 morning `build/wgs_private/run_private.py` fails to
-compile (another session's uncommitted `skill_combat/scripts/player/player_magic.rs2` calls `~colo_trio_weak_to`, which only its uncommitted colosseum
+compile (another session's uncommitted `skill_combat/osrs243/player/player_magic.rs2` calls `~colo_trio_weak_to`, which only its uncommitted colosseum
 unit has, and the wrapper restores the colosseum from HEAD): `build/wgs_private/catacombs/fin/run_private_sc.py` is the same wrapper with `skill_combat`
 restored from HEAD too. The 17 GB `build/wgs_private/croot` was deleted after the last run; `mkpack.sh` makes it again. Shared files touched: `maps/multiway.csv` (+384
 zones) only; `wgs.npc`, `wgs.spawn`, `wgs_catacombs.rs2`, `wgs_hits.rs2` and the quest's test otherwise.
@@ -934,7 +934,7 @@ Shared files touched: none. `build/wgs_private/mkpack.sh` (the workflow's privat
 `build/wgs_private/surok/croot`, `build/wgs_private/surok/pack`) are deleted.
 
 **Open** (named; none blocks the quest):
-1. Shared code, `skill_combat/scripts/player/player_magic.rs2`: a spell's impact on a surge goes at height 224 (6/6, the wrong element too; 124
+1. Shared code, `skill_combat/osrs243/player/player_magic.rs2`: a spell's impact on a surge goes at height 224 (6/6, the wrong element too; 124
    on Surok and the warriors); ours sends the spell table's 124. Needs a per-npc impact height param.
 2. Shared code: the counter spells (Weaken, Bind) land with no defend seq on the warrior (2/2; Fire Surge does, 2/2); ours sends
    `human_unarmed_def` with every landed spell's impact.
@@ -1111,7 +1111,7 @@ Audit started 2026-10-24 by the Opus combat auditor. Progress log (the tables fo
 4. **Incident (2026-10-24 14:13..14:17):** the dev kit's probe copy (`td_pack.sh`, copied from `bal_pack.sh`) wrote through the
    mirror's symlink into the real `wgs_demons.rs2` (two `npc_say("dbg ...")` lines in the demons' timer), and a dev run's
    runner rebuilt the SHARED script pack with them at 14:14:19. Restored by hand from the probe diff, the shared pack
-   rebuilt clean at 14:17:00 (`run.py`'s `ensure_scripts`; checked: no "dbg" in `server/scripts/build/script.dat`). Both
+   rebuilt clean at 14:17:00 (`run.py`'s `ensure_scripts`; checked: no "dbg" in `build/scripts/osrs243/script.dat`). Both
    kits (`td_pack.sh`, `bal_pack.sh`) now `rm -f` the destination before the copy.
 5. Dev runs `wgstd_2..4` (private packs, `build/wgs_private/demons/runs/`): each 43/43 PASS with no aid. `wgstd_4` confirms
    the quest demons' `retaliate=no` (the player's hit had re-latched the target and its half-rate flinch cancelled the
@@ -1128,11 +1128,11 @@ Pass 0 compacted here (2026-10-24) with the tables, the audit rows and the gate 
 **Finish pass 1 (2026-10-24, Opus combat auditor, after the compaction).** 7. Full private run `full_d1`
 (`build/wgs_private/demons/fin/full_d1_*`): **838/838 PASS**, the demons' fight 196 ticks with no aid (prayer presses 15, weapon
 switches 9, eats 12, attack presses 32, bombs 3, dodges 3); `gate.py whileguthixsleeps` **green**; `lint_quest.py` clean.
-8. The `wgstd_4` venom splat is found: `skill_combat/scripts/poison.rs2` `~venom_weapon` listed `tots_charged` (and `_orn`,
+8. The `wgstd_4` venom splat is found: `skill_combat/osrs243/poison.rs2` `~venom_weapon` listed `tots_charged` (and `_orn`,
 `tots_i_charged`, `_orn`) -- the Trident of the SEAS in our cache (11907; the swamp trident is `toxic_tots_charged` 12899). The
 bot's `tots` becomes `tots_charged` on its first cast, so every landed trident hit could envenom: `full_d1` has three venom
 splats on the demons ([5852] [5882] [5965]) and four on npc 13464 in an earlier leg; index 1680 has none at all (splat ids 12,
-13, 16, 17, 43 only). Fixed in the shared proc (the swamp's `toxic_tots_*`), and `minigame_tob/scripts/tob_selftest.rs2`'s
+13, 16, 17, 43 only). Fixed in the shared proc (the swamp's `toxic_tots_*`), and `minigame_tob/osrs243/tob_selftest.rs2`'s
 Athanatos check, which passed `tots_charged` as "a charged trident of the swamp", now passes `toxic_tots_charged` and fails
 on a trident of the seas. Next: full run `full_d2` on the fix, then the tables.
 9. `full_d2` (the venom fix): 832/832 PASS, no venom splat. `tdstage.py` (new): our stage 890 came at the last death **+ 5**
@@ -1279,9 +1279,9 @@ is the recorder's own heal).
 - The start prayers and first styles are random draws, fitted to one sample (unverified).
 - Section 58's sounds at [1845] / [1847] belong to the vision scene before the summon, not to this fight.
 
-**Shared files touched for this encounter** (outside quest_whileguthixsleeps): `skill_combat/scripts/poison.rs2`
-(`~venom_weapon`: the swamp trident, not the seas'), `minigames/minigame_tob/scripts/tob_selftest.rs2` (the Athanatos venom
-check names the swamp trident and fails on the seas'), `bosses/boss_tormented_demons/configs/tormented_demons.constant` (the
+**Shared files touched for this encounter** (outside quest_whileguthixsleeps): `skill_combat/osrs243/poison.rs2`
+(`~venom_weapon`: the swamp trident, not the seas'), `minigames/minigame_tob/osrs243/tob_selftest.rs2` (the Athanatos venom
+check names the swamp trident and fails on the seas'), `bosses/boss_tormented_demons/osrs243/tormented_demons.constant` (the
 bind 2 ticks; pass 0: the bomb 20..40), and pass 0's `td_combat.rs2`, `td_drops.rs2`, `td_selftest.rs2`,
 `tormented_demons.npc` (listed in step 2).
 
@@ -1349,7 +1349,7 @@ unless a dev run is named; splat ids as the recorder sees them, 12/13 block, 16/
 | [1633] | recorder | 16:17 | the bed chest's darts (Open with the trap set) | study leg [708] 17 (the test now opens first, as the recorder did) | fixed |
 | [4744] [4749] | recorder | 12:0 x2 | elite dark warrior 31245: the recorder's disguise lapsed for one tick while he changed armour (varbit 10802 0 at [4744], 1 at [4745]); the warrior turned that tick and kept on ([4749], 5 later) | the catacombs' hunt rule reads the disguise at the hunt (`~wgs_elite_hunt`) and keeps an engaged target: the same rule; no targeted run | matched (rule) |
 | [6443..6501] | the battle's ten actors | 103 (13:0 x45, 17:1..18 x58) | Lucien's scene: the heroes against the undead heroes | 103, each on its actor in the recorded order and value (`lucdiff.py`) | fixed (d4: 0) |
-| [1374..1415] | Battlefield of Khazard troopers | 19 (17 x9, 13 x10) | the battlefield's own skirmish (world, not the quest) | our troopers stand (`areas/world/configs/m39_50.spawn`, no fight script) | open (world content) |
+| [1374..1415] | Battlefield of Khazard troopers | 19 (17 x9, 13 x10) | the battlefield's own skirmish (world, not the quest) | our troopers stand (`areas/world/osrs243/m39_50.spawn`, no fight script) | open (world content) |
 | [743] [747] [6197]; players' [182] [185] [745] [749] [2756]; 1680 [42] [105] [350] [353] | Falador guards, other players | 3 on npcs, 9 on players | other players' fights | - | not quest content |
 | d4 [1942] [2017] [2020] [2021] | bot | 26:0 x4 | (ours only) Hazelmere punching the bot: `~wgs_actor_walk` used npc queue 1, the retaliation rung | `full_r2`: none in the scene; Hazelmere's facing/seqs 3/3, 2/2 against the recording (d4: 8, 6) | fixed |
 | heals | - | none | no heal splat in either session | none; ours' silent regeneration rows (the battle's actors 2) match the one +1 the recording's bars show on undead hero 5 ([6495], [6499] fills 14 and 13 against 13 and 12) | matched |
@@ -1602,7 +1602,7 @@ at copy teleports, the npc corner rule, the camp's wander rate; 2 structural: th
 5 content without a source: the wrong rune's blast, the undead mages' raising, the teleorb plant's failure, the
 weighing room's gas trap, the quest's other drafted scenes; 1 world: the battlefield's skirmish). Pass 1's
 "`npc_changetype` sends no ops/level" and "the bar removals are not tick-logged" are withdrawn (both were tool reads).
-Files (pass 2): `quest_whileguthixsleeps/configs/wgs.npc` (the camp's skeletons; 29 scene types `blockwalk=none`),
+Files (pass 2): `quest_whileguthixsleeps/osrs243/wgs.npc` (the camp's skeletons; 29 scene types `blockwalk=none`),
 `scripts/wgs_lucien.rs2` (spawn angles, walks, Mazchna's face, the battle clock), `scripts/wgs_cutscene.rs2`
 (`~wgs_actor_walk_in`, the walk-timing comment, Ghommal's queue binding), `scripts/wgs_hazelmere.rs2`,
 `scripts/wgs_druids.rs2` (Bloom's cost). Shared files touched: none. Tools (durable): `build/wgs_private/residual2/`
@@ -1666,7 +1666,7 @@ per-section tables. At 19:17 the owner committed both trees ("quests and wgs", O
   Added: The Evil Within at [6342] (bit 20, `wgs_lucien.rs2`) and The Kin at 1680 [2158] (bit 21, with
   `midi_song(793)` at that tick, `wgs_ending.rs2`). The final save of run c3 has bits 17..25, all 9.
   - The colour is still wrong in shared code: Jagex writes the track name `<col=e00a19>`, while the shared
-    `~music_unlock` (`interface_music/scripts/music.rs2`) writes `<col=ff3045>`. Not changed.
+    `~music_unlock` (`interface_music/osrs243/music.rs2`) writes `<col=ff3045>`. Not changed.
   - The open list's "Black of Knight / The Route of All Evil not built" was stale. Black of Knight is the catacombs'
     region track and The Route of All Evil is `wgs_surok.rs2:164`.
 
@@ -1939,7 +1939,7 @@ index 481 for the post-quest talks):**
 
 **Files (this pass).**
 - In the owner's 19:17 commit:
-  - `quest_whileguthixsleeps/scripts/`: `wgs_journal.rs2` (regenerated), `wgs_warguild.rs2`, `wgs_messenger.rs2`,
+  - `quest_whileguthixsleeps/osrs243/`: `wgs_journal.rs2` (regenerated), `wgs_warguild.rs2`, `wgs_messenger.rs2`,
     `wgs_postquest.rs2`, `wgs_recruit.rs2`, `wgs_spy.rs2`, `wgs_betty.rs2`, `wgs_broav.rs2`, `wgs_druids.rs2`,
     `wgs_temple.rs2`, `wgs_lucien.rs2`, `wgs_movario.rs2`, `wgs_surok.rs2`, `wgs_taverley.rs2`, `wgs_hazelmere.rs2`,
     `wgs_mcgrubor.rs2`, `wgs_catacombs.rs2`, `wgs_silif.rs2`, `wgs_quest.rs2` (comments).

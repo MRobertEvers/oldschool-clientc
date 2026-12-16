@@ -1,257 +1,257 @@
 type	id	name	home_folder	home_file	confidence	reason
-varp	2266	varp_sote_pillars_light_level_1_b	quests/quest_songoftheelves	configs/songoftheelves.varp	high	stem sote; varbits in quest
-varp		varp_torirs_gauntlet_floor_pattern	minigames/minigame_gauntlet	configs/gauntlet.varp	high	scripts minigame_gauntlet
-varp	4399	varp_mag_primary	quests/quest_meatandgreet	configs/meatandgreet.varp	high	varbits mag_ in quest
-varp	262	varp_if2	skill_slayer	configs/slayer.varp	low	siblings if1/if3/if4 skill_slayer
-varp		varp_torirs_farming_fossil_west_hardwood_next	skill_farming	configs/farming.varp	high	script skill_farming
-varp		varp_torirs_demon_save_v2	quests/quest_demon	configs/demon.varp	high	script demon_slayer
-varp	1816	varp_1816	skill_construction	configs/construction.varp	low	near ids only
-varp	1817	varp_1817	skill_construction	configs/construction.varp	low	near ids only
-varp	1818	varp_1818	skill_construction	configs/construction.varp	low	near ids only
-varp	1819	varp_1819	skill_construction	configs/construction.varp	low	near ids only
-varp	1820	varp_1820	skill_construction	configs/construction.varp	low	near ids only
-varp	1821	varp_1821	skill_construction	configs/construction.varp	low	near ids only
-varp	1822	varp_1822	skill_construction	configs/construction.varp	low	near ids only
-varp	1823	varp_1823	skill_construction	configs/construction.varp	low	near ids only
-varp	1824	varp_1824	skill_construction	configs/construction.varp	low	near ids only
-varp	1825	varp_1825	skill_construction	configs/construction.varp	low	near ids only
-varp	1826	varp_1826	skill_construction	configs/construction.varp	low	near ids only
-varp	1827	varp_1827	skill_construction	configs/construction.varp	low	near ids only
-varp	1828	varp_1828	skill_construction	configs/construction.varp	low	near ids only
-varp	1829	varp_1829	skill_construction	configs/construction.varp	low	near ids only
-varp	1830	varp_1830	skill_construction	configs/construction.varp	low	near ids only
-varp	1831	varp_1831	skill_construction	configs/construction.varp	low	near ids only
-varp	1832	varp_1832	skill_construction	configs/construction.varp	low	near ids only
-varp	1833	varp_1833	interface_collection	configs/collection.varp	low	near ids only
-varp	1834	varp_1834	interface_collection	configs/collection.varp	low	near ids only
-varp	1835	varp_1835	interface_collection	configs/collection.varp	low	near ids only
-varp	1836	varp_1836	interface_collection	configs/collection.varp	low	near ids only
-varp	1837	varp_1837	interface_collection	configs/collection.varp	low	near ids only
-varp	1838	varp_1838	interface_collection	configs/collection.varp	low	near ids only
-varp	1839	varp_1839	interface_collection	configs/collection.varp	low	near ids only
-varp	1840	varp_1840	interface_collection	configs/collection.varp	low	near ids only
-varp	1841	varp_1841	interface_collection	configs/collection.varp	low	near ids only
-varp	1842	varp_1842	interface_collection	configs/collection.varp	low	near ids only
-varp	1843	varp_1843	interface_collection	configs/collection.varp	low	near ids only
-varp	1844	varp_1844	interface_collection	configs/collection.varp	low	near ids only
-varp	1845	varp_1845	interface_collection	configs/collection.varp	low	near ids only
-varp	1846	varp_1846	interface_collection	configs/collection.varp	low	near ids only
-varp	1847	varp_1847	interface_collection	configs/collection.varp	low	near ids only
-varp	1848	varp_1848	interface_collection	configs/collection.varp	low	near ids only
-varp	1849	varp_1849	interface_collection	configs/collection.varp	low	near ids only
-varp	1850	varp_1850	interface_collection	configs/collection.varp	low	near ids only
-varp	1851	varp_1851	interface_collection	configs/collection.varp	medium	nearest ids both interface_collection
-varp	1852	varp_1852	interface_collection	configs/collection.varp	medium	nearest ids both interface_collection
-varp	1853	varp_1853	interface_collection	configs/collection.varp	medium	nearest ids both interface_collection
-varp	1856	varp_1856	interface_collection	configs/collection.varp	medium	ids between two interface_collection records
-varp	1857	varp_1857	interface_collection	configs/collection.varp	medium	ids between two interface_collection records
-varp	1858	varp_1858	interface_collection	configs/collection.varp	medium	ids between two interface_collection records
-varp	1859	varp_1859	interface_collection	configs/collection.varp	medium	ids between two interface_collection records
-varp	1861	varp_1861	interface_collection	configs/collection.varp	medium	ids between two interface_collection records
-varp	1864	varp_1864	interface_collection	configs/collection.varp	medium	nearest ids both interface_collection
-varp	1865	varp_1865	interface_collection	configs/collection.varp	medium	nearest ids both interface_collection
-varp	1866	varp_1866	interface_collection	configs/collection.varp	medium	nearest ids both interface_collection
-varp	1867	varp_1867	interface_collection	configs/collection.varp	low	near ids only
-varp	1868	varp_1868	interface_collection	configs/collection.varp	low	near ids only
-varp	1869	varp_1869	interface_collection	configs/collection.varp	low	near ids only
-varp	1870	varp_1870	interface_collection	configs/collection.varp	low	near ids only
-varp	1871	varp_1871	interface_collection	configs/collection.varp	low	near ids only
-varp	1872	varp_1872	interface_collection	configs/collection.varp	low	near ids only
-varp	1873	varp_1873	interface_collection	configs/collection.varp	low	near ids only
-varp	1874	varp_1874	interface_collection	configs/collection.varp	low	near ids only
-varp	1875	varp_1875	interface_collection	configs/collection.varp	low	near ids only
-varp	1876	varp_1876	interface_collection	configs/collection.varp	low	near ids only
-varp	1877	varp_1877	interface_collection	configs/collection.varp	low	near ids only
-varp	1878	varp_1878	interface_collection	configs/collection.varp	low	near ids only
-varp	1879	varp_1879	interface_collection	configs/collection.varp	low	near ids only
-varp	1880	varp_1880	interface_collection	configs/collection.varp	low	near ids only
-varp	1881	varp_1881	interface_collection	configs/collection.varp	low	near ids only
-varp	1882	varp_1882	interface_collection	configs/collection.varp	low	near ids only
-varp	1883	varp_1883	interface_collection	configs/collection.varp	low	near ids only
-varp	1884	varp_1884	interface_collection	configs/collection.varp	low	near ids only
-varp	1885	varp_1885	interface_collection	configs/collection.varp	low	near ids only
-varp	1886	varp_1886	interface_collection	configs/collection.varp	low	near ids only
-varp	1887	varp_1887	interface_collection	configs/collection.varp	low	near ids only
-varp	1888	varp_1888	interface_collection	configs/collection.varp	low	near ids only
-varp	1889	varp_1889	interface_collection	configs/collection.varp	low	near ids only
-varp	1890	varp_1890	interface_collection	configs/collection.varp	low	near ids only
-varp	1891	varp_1891	interface_collection	configs/collection.varp	low	near ids only
-varp	1892	varp_1892	interface_collection	configs/collection.varp	low	near ids only
-varp	1893	varp_1893	interface_collection	configs/collection.varp	low	near ids only
-varp	1894	varp_1894	interface_collection	configs/collection.varp	low	near ids only
-varp	1895	varp_1895	interface_collection	configs/collection.varp	low	near ids only
-varp	1896	varp_1896	interface_collection	configs/collection.varp	low	near ids only
-varp	1897	varp_1897	interface_collection	configs/collection.varp	low	near ids only
-varp	1898	varp_1898	interface_collection	configs/collection.varp	low	near ids only
-varp	1899	varp_1899	interface_collection	configs/collection.varp	low	near ids only
-varp	1900	varp_1900	interface_collection	configs/collection.varp	low	near ids only
-varp	1901	varp_1901	interface_collection	configs/collection.varp	low	near ids only
-varp	1902	varp_1902	interface_collection	configs/collection.varp	low	near ids only
-varp	1903	varp_1903	interface_collection	configs/collection.varp	low	near ids only
-varp	1904	varp_1904	interface_collection	configs/collection.varp	low	near ids only
-varp	1905	varp_1905	interface_collection	configs/collection.varp	low	near ids only
-varp	1906	varp_1906	interface_collection	configs/collection.varp	low	near ids only
-varp	1907	varp_1907	interface_collection	configs/collection.varp	low	near ids only
-varp	1908	varp_1908	interface_collection	configs/collection.varp	low	near ids only
-varp	1909	varp_1909	interface_collection	configs/collection.varp	low	near ids only
-varp	1910	varp_1910	interface_collection	configs/collection.varp	low	near ids only
-varp	1911	varp_1911	interface_collection	configs/collection.varp	low	near ids only
-varp	1912	varp_1912	interface_collection	configs/collection.varp	low	near ids only
-varp	1913	varp_1913	interface_collection	configs/collection.varp	low	near ids only
-varp	1914	varp_1914	interface_collection	configs/collection.varp	medium	ids between collection varps
-varp	1915	varp_1915	interface_collection	configs/collection.varp	medium	ids between collection varps
-varp	1916	varp_1916	interface_collection	configs/collection.varp	medium	ids between collection varps
-varp	1917	varp_1917	interface_collection	configs/collection.varp	medium	ids between collection varps
-varp	1918	varp_1918	interface_collection	configs/collection.varp	medium	ids between collection varps
-varp	1919	varp_1919	interface_collection	configs/collection.varp	medium	ids between collection varps
-varp	1920	varp_1920	interface_collection	configs/collection.varp	medium	ids between collection varps
-varp	1921	varp_1921	interface_collection	configs/collection.varp	medium	ids between collection varps
-varp	1922	varp_1922	interface_collection	configs/collection.varp	medium	ids between collection varps
-varp	1923	varp_1923	interface_collection	configs/collection.varp	medium	ids between collection varps
-varp	1924	varp_1924	interface_collection	configs/collection.varp	medium	ids between collection varps
-varp	1925	varp_1925	interface_collection	configs/collection.varp	medium	ids between collection varps
-varp	1926	varp_1926	interface_collection	configs/collection.varp	medium	ids between collection varps
-varp	1927	varp_1927	interface_collection	configs/collection.varp	medium	ids between collection varps
-varp	1928	varp_1928	interface_collection	configs/collection.varp	medium	ids between collection varps
-varp	1929	varp_1929	interface_collection	configs/collection.varp	medium	ids between collection varps
-varp	1930	varp_1930	interface_collection	configs/collection.varp	medium	ids between collection varps
-varp	1931	varp_1931	interface_collection	configs/collection.varp	medium	ids between collection varps
-varp	1932	varp_1932	interface_collection	configs/collection.varp	medium	ids between collection varps
-varp	1933	varp_1933	interface_collection	configs/collection.varp	medium	ids between collection varps
-varp	1934	varp_1934	interface_collection	configs/collection.varp	medium	ids between collection varps
-varp	1935	varp_1935	interface_collection	configs/collection.varp	medium	ids between collection varps
-varp	1936	varp_1936	interface_collection	configs/collection.varp	medium	ids between collection varps
-varp	1937	varp_1937	interface_collection	configs/collection.varp	medium	ids between collection varps
-varp	1938	varp_1938	interface_collection	configs/collection.varp	medium	ids between collection varps
-varp	1939	varp_1939	interface_collection	configs/collection.varp	medium	ids between collection varps
-varp	1940	varp_1940	interface_collection	configs/collection.varp	low	near ids only
-varp	1941	varp_1941	interface_collection	configs/collection.varp	low	near ids only
-varp	1942	varp_1942	interface_collection	configs/collection.varp	low	near ids only
-varp	1943	varp_1943	interface_collection	configs/collection.varp	low	near ids only
-varp	1944	varp_1944	interface_collection	configs/collection.varp	low	near ids only
-varp	1945	varp_1945	interface_collection	configs/collection.varp	low	near ids only
-varp	1946	varp_1946	interface_collection	configs/collection.varp	low	near ids only
-varp	1947	varp_1947	interface_collection	configs/collection.varp	low	near ids only
-varp	1948	varp_1948	interface_collection	configs/collection.varp	low	near ids only
-varp	1949	varp_1949	interface_collection	configs/collection.varp	low	near ids only
-varp	1950	varp_1950	interface_collection	configs/collection.varp	low	near ids only
-varp	1951	varp_1951	interface_collection	configs/collection.varp	low	near ids only
-varp	1952	varp_1952	interface_collection	configs/collection.varp	low	near ids only
-varp	1953	varp_1953	interface_collection	configs/collection.varp	low	near ids only
-varp	1954	varp_1954	interface_collection	configs/collection.varp	low	near ids only
-varp	1955	varp_1955	interface_collection	configs/collection.varp	low	near ids only
-varp	1956	varp_1956	interface_collection	configs/collection.varp	low	near ids only
-varp	1957	varp_1957	interface_collection	configs/collection.varp	low	near ids only
-varp	1958	varp_1958	interface_collection	configs/collection.varp	low	near ids only
-varp	1959	varp_1959	interface_collection	configs/collection.varp	low	near ids only
-varp	1960	varp_1960	interface_collection	configs/collection.varp	low	near ids only
-varp	1961	varp_1961	interface_collection	configs/collection.varp	low	near ids only
-varp	1962	varp_1962	interface_collection	configs/collection.varp	low	near ids only
-varp	1963	varp_1963	interface_collection	configs/collection.varp	low	near ids only
-varp	1964	varp_1964	interface_collection	configs/collection.varp	low	near ids only
-varp	1965	varp_1965	interface_collection	configs/collection.varp	low	near ids only
-varp	1966	varp_1966	interface_collection	configs/collection.varp	low	near ids only
-varp	1967	varp_1967	interface_collection	configs/collection.varp	low	near ids only
-varp	1968	varp_1968	interface_collection	configs/collection.varp	low	near ids only
-varp	1969	varp_1969	interface_collection	configs/collection.varp	low	near ids only
-varp	1970	varp_1970	interface_collection	configs/collection.varp	low	near ids only
-varp	1971	varp_1971	interface_collection	configs/collection.varp	low	near ids only
-varp	1972	varp_1972	interface_collection	configs/collection.varp	low	near ids only
-varp	1973	varp_1973	interface_collection	configs/collection.varp	low	near ids only
-varp	1974	varp_1974	interface_collection	configs/collection.varp	low	near ids only
-varp	1975	varp_1975	interface_collection	configs/collection.varp	low	near ids only
-varp	1976	varp_1976	interface_collection	configs/collection.varp	low	near ids only
-varp	1977	varp_1977	interface_collection	configs/collection.varp	low	near ids only
-varp	1978	varp_1978	interface_collection	configs/collection.varp	low	near ids only
-varp	1979	varp_1979	interface_collection	configs/collection.varp	low	near ids only
-varp	1980	varp_1980	interface_collection	configs/collection.varp	low	near ids only
-varp	1981	varp_1981	interface_collection	configs/collection.varp	low	near ids only
-varp	1982	varp_1982	interface_collection	configs/collection.varp	low	near ids only
-varp	1983	varp_1983	interface_collection	configs/collection.varp	low	near ids only
-varp	1984	varp_1984	interface_collection	configs/collection.varp	low	near ids only
-varp	1985	varp_1985	interface_collection	configs/collection.varp	low	near ids only
-varp	1986	varp_1986	interface_collection	configs/collection.varp	low	near ids only
-varp	1987	varp_1987	interface_collection	configs/collection.varp	medium	nearest ids both interface_collection
-varp	1988	varp_1988	interface_collection	configs/collection.varp	medium	nearest ids both interface_collection
-varp	1989	varp_1989	interface_collection	configs/collection.varp	medium	nearest ids both interface_collection
-varp	1991	varp_1991	interface_collection	configs/collection.varp	medium	ids between two interface_collection records
-varp	1992	varp_1992	interface_collection	configs/collection.varp	medium	ids between two interface_collection records
-varp	1993	varp_1993	interface_collection	configs/collection.varp	medium	ids between two interface_collection records
-varp	1994	varp_1994	interface_collection	configs/collection.varp	medium	ids between two interface_collection records
-varp	1995	varp_1995	interface_collection	configs/collection.varp	medium	ids between two interface_collection records
-varp	1997	varp_1997	interface_collection	configs/collection.varp	medium	ids between two interface_collection records
-varp	1998	varp_1998	interface_collection	configs/collection.varp	medium	ids between two interface_collection records
-varp	1999	varp_1999	interface_collection	configs/collection.varp	medium	ids between two interface_collection records
-varp	2000	varp_2000	interface_collection	configs/collection.varp	medium	ids between two interface_collection records
-varp	2002	varp_2002	interface_collection	configs/collection.varp	medium	ids between two interface_collection records
-varp	2004	varp_2004	interface_collection	configs/collection.varp	medium	ids between two interface_collection records
-varp	2005	varp_2005	interface_collection	configs/collection.varp	medium	ids between two interface_collection records
-varp	2006	varp_2006	interface_collection	configs/collection.varp	medium	ids between two interface_collection records
-varp	2007	varp_2007	interface_collection	configs/collection.varp	medium	ids between two interface_collection records
-varp	2008	varp_2008	interface_collection	configs/collection.varp	medium	ids between two interface_collection records
-varp	2009	varp_2009	interface_collection	configs/collection.varp	medium	ids between two interface_collection records
-varp	2010	varp_2010	interface_collection	configs/collection.varp	medium	ids between two interface_collection records
-varp	2011	varp_2011	interface_collection	configs/collection.varp	medium	ids between two interface_collection records
-varp	2012	varp_2012	interface_collection	configs/collection.varp	medium	ids between two interface_collection records
-varp	2013	varp_2013	interface_collection	configs/collection.varp	medium	ids between two interface_collection records
-varp	2014	varp_2014	interface_collection	configs/collection.varp	medium	ids between two interface_collection records
-varp	2015	varp_2015	interface_collection	configs/collection.varp	medium	ids between two interface_collection records
-varp	2016	varp_2016	interface_collection	configs/collection.varp	medium	ids between two interface_collection records
-varp	2017	varp_2017	interface_collection	configs/collection.varp	medium	ids between two interface_collection records
-varp	2018	varp_2018	interface_collection	configs/collection.varp	medium	ids between two interface_collection records
-varp	2019	varp_2019	interface_collection	configs/collection.varp	medium	ids between two interface_collection records
-varp	2020	varp_2020	interface_collection	configs/collection.varp	medium	ids between two interface_collection records
-varp	2021	varp_2021	interface_collection	configs/collection.varp	medium	ids between two interface_collection records
-varp	2022	varp_2022	interface_collection	configs/collection.varp	medium	ids between two interface_collection records
-varp	2023	varp_2023	interface_collection	configs/collection.varp	medium	ids between two interface_collection records
-varp	2024	varp_2024	interface_collection	configs/collection.varp	medium	ids between two interface_collection records
-varp	2025	varp_2025	interface_collection	configs/collection.varp	medium	ids between two interface_collection records
-varp	2026	varp_2026	interface_collection	configs/collection.varp	medium	ids between two interface_collection records
-varp	2028	varp_2028	interface_collection	configs/collection.varp	medium	ids between two interface_collection records
-varp	2029	varp_2029	interface_collection	configs/collection.varp	medium	ids between two interface_collection records
-varp	2030	varp_2030	interface_collection	configs/collection.varp	medium	ids between two interface_collection records
-varp	2031	varp_2031	interface_collection	configs/collection.varp	medium	ids between two interface_collection records
-varp	2032	varp_2032	interface_collection	configs/collection.varp	medium	ids between two interface_collection records
-varp	2033	varp_2033	interface_collection	configs/collection.varp	medium	ids between two interface_collection records
-varp	2034	varp_2034	interface_collection	configs/collection.varp	medium	ids between two interface_collection records
-varp	2036	varp_2036	interface_collection	configs/collection.varp	medium	ids between two interface_collection records
-varp	2037	varp_2037	interface_collection	configs/collection.varp	medium	ids between two interface_collection records
-varp	2039	varp_2039	interface_collection	configs/collection.varp	medium	ids between two interface_collection records
-varp	2040	varp_2040	interface_collection	configs/collection.varp	medium	ids between two interface_collection records
-varp	2041	varp_2041	interface_collection	configs/collection.varp	medium	ids between two interface_collection records
-varp	2042	varp_2042	interface_collection	configs/collection.varp	medium	ids between two interface_collection records
-varp	2043	varp_2043	interface_collection	configs/collection.varp	medium	ids between two interface_collection records
-varp	2044	varp_2044	interface_collection	configs/collection.varp	medium	ids between two interface_collection records
-varp	2045	varp_2045	interface_collection	configs/collection.varp	medium	ids between two interface_collection records
-varp	2046	varp_2046	interface_collection	configs/collection.varp	medium	ids between two interface_collection records
-varp	2050	varp_2050	interface_collection	configs/collection.varp	medium	nearest ids both interface_collection
-varp	2051	varp_2051	interface_collection	configs/collection.varp	medium	nearest ids both interface_collection
-varp	2052	varp_2052	interface_collection	configs/collection.varp	medium	nearest ids both interface_collection
-varp	2053	varp_2053	interface_collection	configs/collection.varp	low	near ids only
-varp	2054	varp_2054	seasonal	configs/seasonal.varp	low	near ids only
-varp	2055	varp_2055	seasonal	configs/seasonal.varp	low	near ids only
-varp	2056	varp_2056	seasonal	configs/seasonal.varp	low	near ids only
-varp	2058	varp_2058	seasonal	configs/seasonal.varp	low	near ids only
-varp	2059	varp_2059	seasonal	configs/seasonal.varp	low	near ids only
-varp	2060	varp_2060	seasonal	configs/seasonal.varp	low	near ids only
-varp	2061	varp_2061	seasonal	configs/seasonal.varp	low	near ids only
-varp	2062	varp_2062	interface_music	configs/music.varp	low	near ids only
-varp	2063	varp_2063	interface_music	configs/music.varp	low	near ids only
-varp	2064	varp_2064	interface_music	configs/music.varp	low	near ids only
-varp	2070	varp_2070	quests/quest_forsakentower	configs/forsakentower.varp	low	near ids only
-varp	2073	varp_2073	interface_collection	configs/collection.varp	low	near ids only
-varp	2079	varp_2079	skill_farming	configs/farming.varp	medium	nearest ids both skill_farming
-varp	2080	varp_2080	skill_farming	configs/farming.varp	medium	nearest ids both skill_farming
-varp	2081	varp_2081	skill_farming	configs/farming.varp	low	near ids only
-varp	2082	varp_2082	interface_farming	configs/farming.varp	low	near ids only
-varp	2083	varp_2083	interface_farming	configs/farming.varp	low	near ids only
-varp	2092	varp_2092	skill_farming	configs/farming.varp	medium	ids between two skill_farming records
-varp	2095	varp_2095	skill_farming	configs/farming.varp	medium	nearest ids both skill_farming
-varp	2097	varp_2097	skill_farming	configs/farming.varp	medium	nearest ids both skill_farming
-varp	2098	varp_2098	skill_farming	configs/farming.varp	low	near ids only
-varp	2102	varp_2102	skill_farming	configs/farming.varp	low	near ids only
-varp	2103	varp_2103	quests/quest_xmarksthespot	configs/xmarksthespot.varp	low	near ids only
-varp	2104	varp_2104	quests/quest_xmarksthespot	configs/xmarksthespot.varp	low	near ids only
-varp	2105	varp_2105	quests/quest_xmarksthespot	configs/xmarksthespot.varp	low	near ids only
-varp	2106	varp_2106	quests/quest_xmarksthespot	configs/xmarksthespot.varp	low	near ids only
-varp	2107	varp_2107	quests/quest_xmarksthespot	configs/xmarksthespot.varp	low	near ids only
+varp	2266	varp_sote_pillars_light_level_1_b	quests/quest_songoftheelves	songoftheelves.varp	high	stem sote; varbits in quest
+varp		varp_torirs_gauntlet_floor_pattern	minigames/minigame_gauntlet	gauntlet.varp	high	scripts minigame_gauntlet
+varp	4399	varp_mag_primary	quests/quest_meatandgreet	meatandgreet.varp	high	varbits mag_ in quest
+varp	262	varp_if2	skill_slayer	slayer.varp	low	siblings if1/if3/if4 skill_slayer
+varp		varp_torirs_farming_fossil_west_hardwood_next	skill_farming	farming.varp	high	script skill_farming
+varp		varp_torirs_demon_save_v2	quests/quest_demon	demon.varp	high	script demon_slayer
+varp	1816	varp_1816	skill_construction	construction.varp	low	near ids only
+varp	1817	varp_1817	skill_construction	construction.varp	low	near ids only
+varp	1818	varp_1818	skill_construction	construction.varp	low	near ids only
+varp	1819	varp_1819	skill_construction	construction.varp	low	near ids only
+varp	1820	varp_1820	skill_construction	construction.varp	low	near ids only
+varp	1821	varp_1821	skill_construction	construction.varp	low	near ids only
+varp	1822	varp_1822	skill_construction	construction.varp	low	near ids only
+varp	1823	varp_1823	skill_construction	construction.varp	low	near ids only
+varp	1824	varp_1824	skill_construction	construction.varp	low	near ids only
+varp	1825	varp_1825	skill_construction	construction.varp	low	near ids only
+varp	1826	varp_1826	skill_construction	construction.varp	low	near ids only
+varp	1827	varp_1827	skill_construction	construction.varp	low	near ids only
+varp	1828	varp_1828	skill_construction	construction.varp	low	near ids only
+varp	1829	varp_1829	skill_construction	construction.varp	low	near ids only
+varp	1830	varp_1830	skill_construction	construction.varp	low	near ids only
+varp	1831	varp_1831	skill_construction	construction.varp	low	near ids only
+varp	1832	varp_1832	skill_construction	construction.varp	low	near ids only
+varp	1833	varp_1833	interface_collection	collection.varp	low	near ids only
+varp	1834	varp_1834	interface_collection	collection.varp	low	near ids only
+varp	1835	varp_1835	interface_collection	collection.varp	low	near ids only
+varp	1836	varp_1836	interface_collection	collection.varp	low	near ids only
+varp	1837	varp_1837	interface_collection	collection.varp	low	near ids only
+varp	1838	varp_1838	interface_collection	collection.varp	low	near ids only
+varp	1839	varp_1839	interface_collection	collection.varp	low	near ids only
+varp	1840	varp_1840	interface_collection	collection.varp	low	near ids only
+varp	1841	varp_1841	interface_collection	collection.varp	low	near ids only
+varp	1842	varp_1842	interface_collection	collection.varp	low	near ids only
+varp	1843	varp_1843	interface_collection	collection.varp	low	near ids only
+varp	1844	varp_1844	interface_collection	collection.varp	low	near ids only
+varp	1845	varp_1845	interface_collection	collection.varp	low	near ids only
+varp	1846	varp_1846	interface_collection	collection.varp	low	near ids only
+varp	1847	varp_1847	interface_collection	collection.varp	low	near ids only
+varp	1848	varp_1848	interface_collection	collection.varp	low	near ids only
+varp	1849	varp_1849	interface_collection	collection.varp	low	near ids only
+varp	1850	varp_1850	interface_collection	collection.varp	low	near ids only
+varp	1851	varp_1851	interface_collection	collection.varp	medium	nearest ids both interface_collection
+varp	1852	varp_1852	interface_collection	collection.varp	medium	nearest ids both interface_collection
+varp	1853	varp_1853	interface_collection	collection.varp	medium	nearest ids both interface_collection
+varp	1856	varp_1856	interface_collection	collection.varp	medium	ids between two interface_collection records
+varp	1857	varp_1857	interface_collection	collection.varp	medium	ids between two interface_collection records
+varp	1858	varp_1858	interface_collection	collection.varp	medium	ids between two interface_collection records
+varp	1859	varp_1859	interface_collection	collection.varp	medium	ids between two interface_collection records
+varp	1861	varp_1861	interface_collection	collection.varp	medium	ids between two interface_collection records
+varp	1864	varp_1864	interface_collection	collection.varp	medium	nearest ids both interface_collection
+varp	1865	varp_1865	interface_collection	collection.varp	medium	nearest ids both interface_collection
+varp	1866	varp_1866	interface_collection	collection.varp	medium	nearest ids both interface_collection
+varp	1867	varp_1867	interface_collection	collection.varp	low	near ids only
+varp	1868	varp_1868	interface_collection	collection.varp	low	near ids only
+varp	1869	varp_1869	interface_collection	collection.varp	low	near ids only
+varp	1870	varp_1870	interface_collection	collection.varp	low	near ids only
+varp	1871	varp_1871	interface_collection	collection.varp	low	near ids only
+varp	1872	varp_1872	interface_collection	collection.varp	low	near ids only
+varp	1873	varp_1873	interface_collection	collection.varp	low	near ids only
+varp	1874	varp_1874	interface_collection	collection.varp	low	near ids only
+varp	1875	varp_1875	interface_collection	collection.varp	low	near ids only
+varp	1876	varp_1876	interface_collection	collection.varp	low	near ids only
+varp	1877	varp_1877	interface_collection	collection.varp	low	near ids only
+varp	1878	varp_1878	interface_collection	collection.varp	low	near ids only
+varp	1879	varp_1879	interface_collection	collection.varp	low	near ids only
+varp	1880	varp_1880	interface_collection	collection.varp	low	near ids only
+varp	1881	varp_1881	interface_collection	collection.varp	low	near ids only
+varp	1882	varp_1882	interface_collection	collection.varp	low	near ids only
+varp	1883	varp_1883	interface_collection	collection.varp	low	near ids only
+varp	1884	varp_1884	interface_collection	collection.varp	low	near ids only
+varp	1885	varp_1885	interface_collection	collection.varp	low	near ids only
+varp	1886	varp_1886	interface_collection	collection.varp	low	near ids only
+varp	1887	varp_1887	interface_collection	collection.varp	low	near ids only
+varp	1888	varp_1888	interface_collection	collection.varp	low	near ids only
+varp	1889	varp_1889	interface_collection	collection.varp	low	near ids only
+varp	1890	varp_1890	interface_collection	collection.varp	low	near ids only
+varp	1891	varp_1891	interface_collection	collection.varp	low	near ids only
+varp	1892	varp_1892	interface_collection	collection.varp	low	near ids only
+varp	1893	varp_1893	interface_collection	collection.varp	low	near ids only
+varp	1894	varp_1894	interface_collection	collection.varp	low	near ids only
+varp	1895	varp_1895	interface_collection	collection.varp	low	near ids only
+varp	1896	varp_1896	interface_collection	collection.varp	low	near ids only
+varp	1897	varp_1897	interface_collection	collection.varp	low	near ids only
+varp	1898	varp_1898	interface_collection	collection.varp	low	near ids only
+varp	1899	varp_1899	interface_collection	collection.varp	low	near ids only
+varp	1900	varp_1900	interface_collection	collection.varp	low	near ids only
+varp	1901	varp_1901	interface_collection	collection.varp	low	near ids only
+varp	1902	varp_1902	interface_collection	collection.varp	low	near ids only
+varp	1903	varp_1903	interface_collection	collection.varp	low	near ids only
+varp	1904	varp_1904	interface_collection	collection.varp	low	near ids only
+varp	1905	varp_1905	interface_collection	collection.varp	low	near ids only
+varp	1906	varp_1906	interface_collection	collection.varp	low	near ids only
+varp	1907	varp_1907	interface_collection	collection.varp	low	near ids only
+varp	1908	varp_1908	interface_collection	collection.varp	low	near ids only
+varp	1909	varp_1909	interface_collection	collection.varp	low	near ids only
+varp	1910	varp_1910	interface_collection	collection.varp	low	near ids only
+varp	1911	varp_1911	interface_collection	collection.varp	low	near ids only
+varp	1912	varp_1912	interface_collection	collection.varp	low	near ids only
+varp	1913	varp_1913	interface_collection	collection.varp	low	near ids only
+varp	1914	varp_1914	interface_collection	collection.varp	medium	ids between collection varps
+varp	1915	varp_1915	interface_collection	collection.varp	medium	ids between collection varps
+varp	1916	varp_1916	interface_collection	collection.varp	medium	ids between collection varps
+varp	1917	varp_1917	interface_collection	collection.varp	medium	ids between collection varps
+varp	1918	varp_1918	interface_collection	collection.varp	medium	ids between collection varps
+varp	1919	varp_1919	interface_collection	collection.varp	medium	ids between collection varps
+varp	1920	varp_1920	interface_collection	collection.varp	medium	ids between collection varps
+varp	1921	varp_1921	interface_collection	collection.varp	medium	ids between collection varps
+varp	1922	varp_1922	interface_collection	collection.varp	medium	ids between collection varps
+varp	1923	varp_1923	interface_collection	collection.varp	medium	ids between collection varps
+varp	1924	varp_1924	interface_collection	collection.varp	medium	ids between collection varps
+varp	1925	varp_1925	interface_collection	collection.varp	medium	ids between collection varps
+varp	1926	varp_1926	interface_collection	collection.varp	medium	ids between collection varps
+varp	1927	varp_1927	interface_collection	collection.varp	medium	ids between collection varps
+varp	1928	varp_1928	interface_collection	collection.varp	medium	ids between collection varps
+varp	1929	varp_1929	interface_collection	collection.varp	medium	ids between collection varps
+varp	1930	varp_1930	interface_collection	collection.varp	medium	ids between collection varps
+varp	1931	varp_1931	interface_collection	collection.varp	medium	ids between collection varps
+varp	1932	varp_1932	interface_collection	collection.varp	medium	ids between collection varps
+varp	1933	varp_1933	interface_collection	collection.varp	medium	ids between collection varps
+varp	1934	varp_1934	interface_collection	collection.varp	medium	ids between collection varps
+varp	1935	varp_1935	interface_collection	collection.varp	medium	ids between collection varps
+varp	1936	varp_1936	interface_collection	collection.varp	medium	ids between collection varps
+varp	1937	varp_1937	interface_collection	collection.varp	medium	ids between collection varps
+varp	1938	varp_1938	interface_collection	collection.varp	medium	ids between collection varps
+varp	1939	varp_1939	interface_collection	collection.varp	medium	ids between collection varps
+varp	1940	varp_1940	interface_collection	collection.varp	low	near ids only
+varp	1941	varp_1941	interface_collection	collection.varp	low	near ids only
+varp	1942	varp_1942	interface_collection	collection.varp	low	near ids only
+varp	1943	varp_1943	interface_collection	collection.varp	low	near ids only
+varp	1944	varp_1944	interface_collection	collection.varp	low	near ids only
+varp	1945	varp_1945	interface_collection	collection.varp	low	near ids only
+varp	1946	varp_1946	interface_collection	collection.varp	low	near ids only
+varp	1947	varp_1947	interface_collection	collection.varp	low	near ids only
+varp	1948	varp_1948	interface_collection	collection.varp	low	near ids only
+varp	1949	varp_1949	interface_collection	collection.varp	low	near ids only
+varp	1950	varp_1950	interface_collection	collection.varp	low	near ids only
+varp	1951	varp_1951	interface_collection	collection.varp	low	near ids only
+varp	1952	varp_1952	interface_collection	collection.varp	low	near ids only
+varp	1953	varp_1953	interface_collection	collection.varp	low	near ids only
+varp	1954	varp_1954	interface_collection	collection.varp	low	near ids only
+varp	1955	varp_1955	interface_collection	collection.varp	low	near ids only
+varp	1956	varp_1956	interface_collection	collection.varp	low	near ids only
+varp	1957	varp_1957	interface_collection	collection.varp	low	near ids only
+varp	1958	varp_1958	interface_collection	collection.varp	low	near ids only
+varp	1959	varp_1959	interface_collection	collection.varp	low	near ids only
+varp	1960	varp_1960	interface_collection	collection.varp	low	near ids only
+varp	1961	varp_1961	interface_collection	collection.varp	low	near ids only
+varp	1962	varp_1962	interface_collection	collection.varp	low	near ids only
+varp	1963	varp_1963	interface_collection	collection.varp	low	near ids only
+varp	1964	varp_1964	interface_collection	collection.varp	low	near ids only
+varp	1965	varp_1965	interface_collection	collection.varp	low	near ids only
+varp	1966	varp_1966	interface_collection	collection.varp	low	near ids only
+varp	1967	varp_1967	interface_collection	collection.varp	low	near ids only
+varp	1968	varp_1968	interface_collection	collection.varp	low	near ids only
+varp	1969	varp_1969	interface_collection	collection.varp	low	near ids only
+varp	1970	varp_1970	interface_collection	collection.varp	low	near ids only
+varp	1971	varp_1971	interface_collection	collection.varp	low	near ids only
+varp	1972	varp_1972	interface_collection	collection.varp	low	near ids only
+varp	1973	varp_1973	interface_collection	collection.varp	low	near ids only
+varp	1974	varp_1974	interface_collection	collection.varp	low	near ids only
+varp	1975	varp_1975	interface_collection	collection.varp	low	near ids only
+varp	1976	varp_1976	interface_collection	collection.varp	low	near ids only
+varp	1977	varp_1977	interface_collection	collection.varp	low	near ids only
+varp	1978	varp_1978	interface_collection	collection.varp	low	near ids only
+varp	1979	varp_1979	interface_collection	collection.varp	low	near ids only
+varp	1980	varp_1980	interface_collection	collection.varp	low	near ids only
+varp	1981	varp_1981	interface_collection	collection.varp	low	near ids only
+varp	1982	varp_1982	interface_collection	collection.varp	low	near ids only
+varp	1983	varp_1983	interface_collection	collection.varp	low	near ids only
+varp	1984	varp_1984	interface_collection	collection.varp	low	near ids only
+varp	1985	varp_1985	interface_collection	collection.varp	low	near ids only
+varp	1986	varp_1986	interface_collection	collection.varp	low	near ids only
+varp	1987	varp_1987	interface_collection	collection.varp	medium	nearest ids both interface_collection
+varp	1988	varp_1988	interface_collection	collection.varp	medium	nearest ids both interface_collection
+varp	1989	varp_1989	interface_collection	collection.varp	medium	nearest ids both interface_collection
+varp	1991	varp_1991	interface_collection	collection.varp	medium	ids between two interface_collection records
+varp	1992	varp_1992	interface_collection	collection.varp	medium	ids between two interface_collection records
+varp	1993	varp_1993	interface_collection	collection.varp	medium	ids between two interface_collection records
+varp	1994	varp_1994	interface_collection	collection.varp	medium	ids between two interface_collection records
+varp	1995	varp_1995	interface_collection	collection.varp	medium	ids between two interface_collection records
+varp	1997	varp_1997	interface_collection	collection.varp	medium	ids between two interface_collection records
+varp	1998	varp_1998	interface_collection	collection.varp	medium	ids between two interface_collection records
+varp	1999	varp_1999	interface_collection	collection.varp	medium	ids between two interface_collection records
+varp	2000	varp_2000	interface_collection	collection.varp	medium	ids between two interface_collection records
+varp	2002	varp_2002	interface_collection	collection.varp	medium	ids between two interface_collection records
+varp	2004	varp_2004	interface_collection	collection.varp	medium	ids between two interface_collection records
+varp	2005	varp_2005	interface_collection	collection.varp	medium	ids between two interface_collection records
+varp	2006	varp_2006	interface_collection	collection.varp	medium	ids between two interface_collection records
+varp	2007	varp_2007	interface_collection	collection.varp	medium	ids between two interface_collection records
+varp	2008	varp_2008	interface_collection	collection.varp	medium	ids between two interface_collection records
+varp	2009	varp_2009	interface_collection	collection.varp	medium	ids between two interface_collection records
+varp	2010	varp_2010	interface_collection	collection.varp	medium	ids between two interface_collection records
+varp	2011	varp_2011	interface_collection	collection.varp	medium	ids between two interface_collection records
+varp	2012	varp_2012	interface_collection	collection.varp	medium	ids between two interface_collection records
+varp	2013	varp_2013	interface_collection	collection.varp	medium	ids between two interface_collection records
+varp	2014	varp_2014	interface_collection	collection.varp	medium	ids between two interface_collection records
+varp	2015	varp_2015	interface_collection	collection.varp	medium	ids between two interface_collection records
+varp	2016	varp_2016	interface_collection	collection.varp	medium	ids between two interface_collection records
+varp	2017	varp_2017	interface_collection	collection.varp	medium	ids between two interface_collection records
+varp	2018	varp_2018	interface_collection	collection.varp	medium	ids between two interface_collection records
+varp	2019	varp_2019	interface_collection	collection.varp	medium	ids between two interface_collection records
+varp	2020	varp_2020	interface_collection	collection.varp	medium	ids between two interface_collection records
+varp	2021	varp_2021	interface_collection	collection.varp	medium	ids between two interface_collection records
+varp	2022	varp_2022	interface_collection	collection.varp	medium	ids between two interface_collection records
+varp	2023	varp_2023	interface_collection	collection.varp	medium	ids between two interface_collection records
+varp	2024	varp_2024	interface_collection	collection.varp	medium	ids between two interface_collection records
+varp	2025	varp_2025	interface_collection	collection.varp	medium	ids between two interface_collection records
+varp	2026	varp_2026	interface_collection	collection.varp	medium	ids between two interface_collection records
+varp	2028	varp_2028	interface_collection	collection.varp	medium	ids between two interface_collection records
+varp	2029	varp_2029	interface_collection	collection.varp	medium	ids between two interface_collection records
+varp	2030	varp_2030	interface_collection	collection.varp	medium	ids between two interface_collection records
+varp	2031	varp_2031	interface_collection	collection.varp	medium	ids between two interface_collection records
+varp	2032	varp_2032	interface_collection	collection.varp	medium	ids between two interface_collection records
+varp	2033	varp_2033	interface_collection	collection.varp	medium	ids between two interface_collection records
+varp	2034	varp_2034	interface_collection	collection.varp	medium	ids between two interface_collection records
+varp	2036	varp_2036	interface_collection	collection.varp	medium	ids between two interface_collection records
+varp	2037	varp_2037	interface_collection	collection.varp	medium	ids between two interface_collection records
+varp	2039	varp_2039	interface_collection	collection.varp	medium	ids between two interface_collection records
+varp	2040	varp_2040	interface_collection	collection.varp	medium	ids between two interface_collection records
+varp	2041	varp_2041	interface_collection	collection.varp	medium	ids between two interface_collection records
+varp	2042	varp_2042	interface_collection	collection.varp	medium	ids between two interface_collection records
+varp	2043	varp_2043	interface_collection	collection.varp	medium	ids between two interface_collection records
+varp	2044	varp_2044	interface_collection	collection.varp	medium	ids between two interface_collection records
+varp	2045	varp_2045	interface_collection	collection.varp	medium	ids between two interface_collection records
+varp	2046	varp_2046	interface_collection	collection.varp	medium	ids between two interface_collection records
+varp	2050	varp_2050	interface_collection	collection.varp	medium	nearest ids both interface_collection
+varp	2051	varp_2051	interface_collection	collection.varp	medium	nearest ids both interface_collection
+varp	2052	varp_2052	interface_collection	collection.varp	medium	nearest ids both interface_collection
+varp	2053	varp_2053	interface_collection	collection.varp	low	near ids only
+varp	2054	varp_2054	seasonal	seasonal.varp	low	near ids only
+varp	2055	varp_2055	seasonal	seasonal.varp	low	near ids only
+varp	2056	varp_2056	seasonal	seasonal.varp	low	near ids only
+varp	2058	varp_2058	seasonal	seasonal.varp	low	near ids only
+varp	2059	varp_2059	seasonal	seasonal.varp	low	near ids only
+varp	2060	varp_2060	seasonal	seasonal.varp	low	near ids only
+varp	2061	varp_2061	seasonal	seasonal.varp	low	near ids only
+varp	2062	varp_2062	interface_music	music.varp	low	near ids only
+varp	2063	varp_2063	interface_music	music.varp	low	near ids only
+varp	2064	varp_2064	interface_music	music.varp	low	near ids only
+varp	2070	varp_2070	quests/quest_forsakentower	forsakentower.varp	low	near ids only
+varp	2073	varp_2073	interface_collection	collection.varp	low	near ids only
+varp	2079	varp_2079	skill_farming	farming.varp	medium	nearest ids both skill_farming
+varp	2080	varp_2080	skill_farming	farming.varp	medium	nearest ids both skill_farming
+varp	2081	varp_2081	skill_farming	farming.varp	low	near ids only
+varp	2082	varp_2082	interface_farming	farming.varp	low	near ids only
+varp	2083	varp_2083	interface_farming	farming.varp	low	near ids only
+varp	2092	varp_2092	skill_farming	farming.varp	medium	ids between two skill_farming records
+varp	2095	varp_2095	skill_farming	farming.varp	medium	nearest ids both skill_farming
+varp	2097	varp_2097	skill_farming	farming.varp	medium	nearest ids both skill_farming
+varp	2098	varp_2098	skill_farming	farming.varp	low	near ids only
+varp	2102	varp_2102	skill_farming	farming.varp	low	near ids only
+varp	2103	varp_2103	quests/quest_xmarksthespot	xmarksthespot.varp	low	near ids only
+varp	2104	varp_2104	quests/quest_xmarksthespot	xmarksthespot.varp	low	near ids only
+varp	2105	varp_2105	quests/quest_xmarksthespot	xmarksthespot.varp	low	near ids only
+varp	2106	varp_2106	quests/quest_xmarksthespot	xmarksthespot.varp	low	near ids only
+varp	2107	varp_2107	quests/quest_xmarksthespot	xmarksthespot.varp	low	near ids only

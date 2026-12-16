@@ -1,256 +1,256 @@
 type	id	name	home_folder	home_file	confidence	reason
-obj	20331	trail_slidingpuzzle_gnomechild_01	minigames/game_trail	configs/trail.obj	high	stem trail_; clue reward enums
-obj	20332	trail_slidingpuzzle_gnomechild_02	minigames/game_trail	configs/trail.obj	high	stem trail_; clue reward enums
-obj	20333	trail_slidingpuzzle_gnomechild_03	minigames/game_trail	configs/trail.obj	high	stem trail_; clue reward enums
-obj	20334	trail_slidingpuzzle_gnomechild_04	minigames/game_trail	configs/trail.obj	high	stem trail_; clue reward enums
-obj	20335	trail_slidingpuzzle_gnomechild_05	minigames/game_trail	configs/trail.obj	high	stem trail_; clue reward enums
-obj	20336	trail_slidingpuzzle_gnomechild_06	minigames/game_trail	configs/trail.obj	high	stem trail_; clue reward enums
-obj	20337	trail_slidingpuzzle_gnomechild_07	minigames/game_trail	configs/trail.obj	high	stem trail_; clue reward enums
-obj	20338	trail_slidingpuzzle_gnomechild_08	minigames/game_trail	configs/trail.obj	high	stem trail_; clue reward enums
-obj	20339	trail_slidingpuzzle_gnomechild_09	minigames/game_trail	configs/trail.obj	high	stem trail_; clue reward enums
-obj	20340	trail_slidingpuzzle_gnomechild_10	minigames/game_trail	configs/trail.obj	high	stem trail_; clue reward enums
-obj	20341	trail_slidingpuzzle_gnomechild_11	minigames/game_trail	configs/trail.obj	high	stem trail_; clue reward enums
-obj	20342	trail_slidingpuzzle_gnomechild_12	minigames/game_trail	configs/trail.obj	high	stem trail_; clue reward enums
-obj	20343	trail_slidingpuzzle_gnomechild_13	minigames/game_trail	configs/trail.obj	high	stem trail_; clue reward enums
-obj	20344	trail_slidingpuzzle_gnomechild_14	minigames/game_trail	configs/trail.obj	high	stem trail_; clue reward enums
-obj	20345	trail_slidingpuzzle_gnomechild_15	minigames/game_trail	configs/trail.obj	high	stem trail_; clue reward enums
-obj	20346	trail_slidingpuzzle_gnomechild_16	minigames/game_trail	configs/trail.obj	high	stem trail_; clue reward enums
-obj	20347	trail_slidingpuzzle_gnomechild_17	minigames/game_trail	configs/trail.obj	high	stem trail_; clue reward enums
-obj	20348	trail_slidingpuzzle_gnomechild_18	minigames/game_trail	configs/trail.obj	high	stem trail_; clue reward enums
-obj	20349	trail_slidingpuzzle_gnomechild_19	minigames/game_trail	configs/trail.obj	high	stem trail_; clue reward enums
-obj	20350	trail_slidingpuzzle_gnomechild_20	minigames/game_trail	configs/trail.obj	high	stem trail_; clue reward enums
-obj	20351	trail_slidingpuzzle_gnomechild_21	minigames/game_trail	configs/trail.obj	high	stem trail_; clue reward enums
-obj	20352	trail_slidingpuzzle_gnomechild_22	minigames/game_trail	configs/trail.obj	high	stem trail_; clue reward enums
-obj	20353	trail_slidingpuzzle_gnomechild_23	minigames/game_trail	configs/trail.obj	high	stem trail_; clue reward enums
-obj	20354	trail_slidingpuzzle_gnomechild_24	minigames/game_trail	configs/trail.obj	high	stem trail_; clue reward enums
-obj	23418	trail_slidingpuzzle_tob1	minigames/game_trail	configs/trail.obj	high	stem trail_; clue reward enums
-obj	23419	trail_slidingpuzzle_tob2	minigames/game_trail	configs/trail.obj	high	stem trail_; clue reward enums
-obj	23420	trail_slidingpuzzle_tob3	minigames/game_trail	configs/trail.obj	high	stem trail_; clue reward enums
-obj	23421	trail_slidingpuzzle_tob4	minigames/game_trail	configs/trail.obj	high	stem trail_; clue reward enums
-obj	23422	trail_slidingpuzzle_tob5	minigames/game_trail	configs/trail.obj	high	stem trail_; clue reward enums
-obj	23423	trail_slidingpuzzle_tob6	minigames/game_trail	configs/trail.obj	high	stem trail_; clue reward enums
-obj	23424	trail_slidingpuzzle_tob7	minigames/game_trail	configs/trail.obj	high	stem trail_; clue reward enums
-obj	23425	trail_slidingpuzzle_tob8	minigames/game_trail	configs/trail.obj	high	stem trail_; clue reward enums
-obj	23426	trail_slidingpuzzle_tob9	minigames/game_trail	configs/trail.obj	high	stem trail_; clue reward enums
-obj	23427	trail_slidingpuzzle_tob10	minigames/game_trail	configs/trail.obj	high	stem trail_; clue reward enums
-obj	23428	trail_slidingpuzzle_tob11	minigames/game_trail	configs/trail.obj	high	stem trail_; clue reward enums
-obj	23429	trail_slidingpuzzle_tob12	minigames/game_trail	configs/trail.obj	high	stem trail_; clue reward enums
-obj	23430	trail_slidingpuzzle_tob13	minigames/game_trail	configs/trail.obj	high	stem trail_; clue reward enums
-obj	23431	trail_slidingpuzzle_tob14	minigames/game_trail	configs/trail.obj	high	stem trail_; clue reward enums
-obj	23432	trail_slidingpuzzle_tob15	minigames/game_trail	configs/trail.obj	high	stem trail_; clue reward enums
-obj	23433	trail_slidingpuzzle_tob16	minigames/game_trail	configs/trail.obj	high	stem trail_; clue reward enums
-obj	23434	trail_slidingpuzzle_tob17	minigames/game_trail	configs/trail.obj	high	stem trail_; clue reward enums
-obj	23435	trail_slidingpuzzle_tob18	minigames/game_trail	configs/trail.obj	high	stem trail_; clue reward enums
-obj	23436	trail_slidingpuzzle_tob19	minigames/game_trail	configs/trail.obj	high	stem trail_; clue reward enums
-obj	23437	trail_slidingpuzzle_tob20	minigames/game_trail	configs/trail.obj	high	stem trail_; clue reward enums
-obj	23438	trail_slidingpuzzle_tob21	minigames/game_trail	configs/trail.obj	high	stem trail_; clue reward enums
-obj	23439	trail_slidingpuzzle_tob22	minigames/game_trail	configs/trail.obj	high	stem trail_; clue reward enums
-obj	23440	trail_slidingpuzzle_tob23	minigames/game_trail	configs/trail.obj	high	stem trail_; clue reward enums
-obj	23441	trail_slidingpuzzle_tob24	minigames/game_trail	configs/trail.obj	high	stem trail_; clue reward enums
-obj	20283	trail_slidingpuzzle_zulrah_01	minigames/game_trail	configs/trail.obj	high	stem trail_; clue reward enums
-obj	20284	trail_slidingpuzzle_zulrah_02	minigames/game_trail	configs/trail.obj	high	stem trail_; clue reward enums
-obj	20285	trail_slidingpuzzle_zulrah_03	minigames/game_trail	configs/trail.obj	high	stem trail_; clue reward enums
-obj	20286	trail_slidingpuzzle_zulrah_04	minigames/game_trail	configs/trail.obj	high	stem trail_; clue reward enums
-obj	20287	trail_slidingpuzzle_zulrah_05	minigames/game_trail	configs/trail.obj	high	stem trail_; clue reward enums
-obj	20288	trail_slidingpuzzle_zulrah_06	minigames/game_trail	configs/trail.obj	high	stem trail_; clue reward enums
-loc	39492	darkm_rich_staircase_top	areas/area_darkmeyer	configs/darkmeyer.loc	high	placed darkmeyer; darkm stem
-obj	20289	trail_slidingpuzzle_zulrah_07	minigames/game_trail	configs/trail.obj	high	stem trail_; clue reward enums
-obj	20290	trail_slidingpuzzle_zulrah_08	minigames/game_trail	configs/trail.obj	high	stem trail_; clue reward enums
-npc	13439	wgs_heroes_mazchna_wounded	quests/quest_whileguthixsleeps	configs/wgs.npc	high	wgs stem; quest script
-obj	20291	trail_slidingpuzzle_zulrah_09	minigames/game_trail	configs/trail.obj	high	stem trail_; clue reward enums
-obj	20292	trail_slidingpuzzle_zulrah_10	minigames/game_trail	configs/trail.obj	high	stem trail_; clue reward enums
-obj	20293	trail_slidingpuzzle_zulrah_11	minigames/game_trail	configs/trail.obj	high	stem trail_; clue reward enums
-obj	20294	trail_slidingpuzzle_zulrah_12	minigames/game_trail	configs/trail.obj	high	stem trail_; clue reward enums
-obj	20295	trail_slidingpuzzle_zulrah_13	minigames/game_trail	configs/trail.obj	high	stem trail_; clue reward enums
-obj	20296	trail_slidingpuzzle_zulrah_14	minigames/game_trail	configs/trail.obj	high	stem trail_; clue reward enums
-obj	20297	trail_slidingpuzzle_zulrah_15	minigames/game_trail	configs/trail.obj	high	stem trail_; clue reward enums
-obj	20298	trail_slidingpuzzle_zulrah_16	minigames/game_trail	configs/trail.obj	high	stem trail_; clue reward enums
-obj	20299	trail_slidingpuzzle_zulrah_17	minigames/game_trail	configs/trail.obj	high	stem trail_; clue reward enums
-obj	20300	trail_slidingpuzzle_zulrah_18	minigames/game_trail	configs/trail.obj	high	stem trail_; clue reward enums
-obj	20301	trail_slidingpuzzle_zulrah_19	minigames/game_trail	configs/trail.obj	high	stem trail_; clue reward enums
-obj	20302	trail_slidingpuzzle_zulrah_20	minigames/game_trail	configs/trail.obj	high	stem trail_; clue reward enums
-obj	20303	trail_slidingpuzzle_zulrah_21	minigames/game_trail	configs/trail.obj	high	stem trail_; clue reward enums
-obj	20304	trail_slidingpuzzle_zulrah_22	minigames/game_trail	configs/trail.obj	high	stem trail_; clue reward enums
-obj	20305	trail_slidingpuzzle_zulrah_23	minigames/game_trail	configs/trail.obj	high	stem trail_; clue reward enums
-obj	20306	trail_slidingpuzzle_zulrah_24	minigames/game_trail	configs/trail.obj	high	stem trail_; clue reward enums
-obj	10476	trail_sweets	minigames/game_trail	configs/trail.obj	high	stem trail_; clue reward enums
-obj	10477	trail_sweets2	minigames/game_trail	configs/trail.obj	high	stem trail_; clue reward enums
-obj	10478	trail_sweets3	minigames/game_trail	configs/trail.obj	high	stem trail_; clue reward enums
-obj	10479	trail_sweets4	minigames/game_trail	configs/trail.obj	high	stem trail_; clue reward enums
-obj	10480	trail_sweets5	minigames/game_trail	configs/trail.obj	high	stem trail_; clue reward enums
-obj	10481	trail_sweets10	minigames/game_trail	configs/trail.obj	high	stem trail_; clue reward enums
-obj	10482	trail_sweets25	minigames/game_trail	configs/trail.obj	high	stem trail_; clue reward enums
-obj	10483	trail_sweets100	minigames/game_trail	configs/trail.obj	high	stem trail_; clue reward enums
-obj	10392	trail_wig	minigames/game_trail	configs/trail.obj	high	stem trail_; clue reward enums
-obj	10370	trail_zamorak_chest	minigames/game_trail	configs/trail.obj	high	stem trail_; clue reward enums
-obj	25040	trailblazer_100_trophy	seasonal	configs/leagues.obj	medium	Leagues item family; no league folder
-obj	25056	trailblazer_banner	seasonal	configs/leagues.obj	medium	Leagues item family; no league folder
-obj	25013	trailblazer_cane	seasonal	configs/leagues.obj	medium	Leagues item family; no league folder
-obj	25099	trailblazer_graceful_kit	seasonal	configs/leagues.obj	medium	Leagues item family; no league folder
-obj	25062	trailblazer_harpoon_fishing	seasonal	configs/leagues.obj	medium	Leagues item family; no league folder
-obj	25375	trailblazer_harpoon_fishing_no_infernal	seasonal	configs/leagues.obj	medium	Leagues item family; no league folder
-obj	25087	trailblazer_home_teleport_scroll	seasonal	configs/leagues.obj	medium	Leagues item family; no league folder
-obj	24971	trailblazer_league_points	seasonal	configs/leagues.obj	medium	Leagues item family; no league folder
-obj	24973	trailblazer_league_points_negative	seasonal	configs/leagues.obj	medium	Leagues item family; no league folder
-obj	25010	trailblazer_relic_hunter_boots_t3	seasonal	configs/leagues.obj	medium	Leagues item family; no league folder
-obj	25025	trailblazer_relic_hunter_boots_t2	seasonal	configs/leagues.obj	medium	Leagues item family; no league folder
-obj	25037	trailblazer_relic_hunter_boots_t1	seasonal	configs/leagues.obj	medium	Leagues item family; no league folder
-obj	25001	trailblazer_relic_hunter_hood_t3	seasonal	configs/leagues.obj	medium	Leagues item family; no league folder
-obj	25016	trailblazer_relic_hunter_hood_t2	seasonal	configs/leagues.obj	medium	Leagues item family; no league folder
-obj	25028	trailblazer_relic_hunter_hood_t1	seasonal	configs/leagues.obj	medium	Leagues item family; no league folder
-obj	25007	trailblazer_relic_hunter_legs_t3	seasonal	configs/leagues.obj	medium	Leagues item family; no league folder
-obj	25022	trailblazer_relic_hunter_legs_t2	seasonal	configs/leagues.obj	medium	Leagues item family; no league folder
-obj	25034	trailblazer_relic_hunter_legs_t1	seasonal	configs/leagues.obj	medium	Leagues item family; no league folder
-obj	25004	trailblazer_relic_hunter_top_t3	seasonal	configs/leagues.obj	medium	Leagues item family; no league folder
-obj	25019	trailblazer_relic_hunter_top_t2	seasonal	configs/leagues.obj	medium	Leagues item family; no league folder
-obj	25031	trailblazer_relic_hunter_top_t1	seasonal	configs/leagues.obj	medium	Leagues item family; no league folder
-obj	30347	trailblazer_reloaded_axe	seasonal	configs/leagues.obj	medium	Leagues item family; no league folder
-obj	30348	trailblazer_reloaded_axe_empty	seasonal	configs/leagues.obj	medium	Leagues item family; no league folder
-obj	30352	trailblazer_reloaded_axe_no_infernal	seasonal	configs/leagues.obj	medium	Leagues item family; no league folder
-obj	30342	trailblazer_reloaded_harpoon	seasonal	configs/leagues.obj	medium	Leagues item family; no league folder
-obj	30343	trailblazer_reloaded_harpoon_empty	seasonal	configs/leagues.obj	medium	Leagues item family; no league folder
-obj	30344	trailblazer_reloaded_harpoon_fishing	seasonal	configs/leagues.obj	medium	Leagues item family; no league folder
-obj	30350	trailblazer_reloaded_harpoon_fishing_no_infernal	seasonal	configs/leagues.obj	medium	Leagues item family; no league folder
-obj	30349	trailblazer_reloaded_harpoon_no_infernal	seasonal	configs/leagues.obj	medium	Leagues item family; no league folder
-obj	28678	trailblazer_reloaded_league_points	seasonal	configs/leagues.obj	medium	Leagues item family; no league folder
-obj	28680	trailblazer_reloaded_league_points_negative	seasonal	configs/leagues.obj	medium	Leagues item family; no league folder
-obj	25096	trailblazer_rug	seasonal	configs/leagues.obj	medium	Leagues item family; no league folder
-obj	25093	trailblazer_statue	seasonal	configs/leagues.obj	medium	Leagues item family; no league folder
-obj	25090	trailblazer_tool_ornamentkit	seasonal	configs/leagues.obj	medium	Leagues item family; no league folder
-obj	33376	transmute_downgrade	seasonal	configs/leagues.obj	medium	Leagues item family; no league folder
-loc	41806	akd_hughes_spiralstairs	quests/quest_kingdomdivided	configs/kingdomdivided.loc	medium	akd stem; placed Kingstown
-obj	33375	transmute_upgrade	seasonal	configs/leagues.obj	medium	Leagues item family; no league folder
+obj	20331	trail_slidingpuzzle_gnomechild_01	minigames/game_trail	trail.obj	high	stem trail_; clue reward enums
+obj	20332	trail_slidingpuzzle_gnomechild_02	minigames/game_trail	trail.obj	high	stem trail_; clue reward enums
+obj	20333	trail_slidingpuzzle_gnomechild_03	minigames/game_trail	trail.obj	high	stem trail_; clue reward enums
+obj	20334	trail_slidingpuzzle_gnomechild_04	minigames/game_trail	trail.obj	high	stem trail_; clue reward enums
+obj	20335	trail_slidingpuzzle_gnomechild_05	minigames/game_trail	trail.obj	high	stem trail_; clue reward enums
+obj	20336	trail_slidingpuzzle_gnomechild_06	minigames/game_trail	trail.obj	high	stem trail_; clue reward enums
+obj	20337	trail_slidingpuzzle_gnomechild_07	minigames/game_trail	trail.obj	high	stem trail_; clue reward enums
+obj	20338	trail_slidingpuzzle_gnomechild_08	minigames/game_trail	trail.obj	high	stem trail_; clue reward enums
+obj	20339	trail_slidingpuzzle_gnomechild_09	minigames/game_trail	trail.obj	high	stem trail_; clue reward enums
+obj	20340	trail_slidingpuzzle_gnomechild_10	minigames/game_trail	trail.obj	high	stem trail_; clue reward enums
+obj	20341	trail_slidingpuzzle_gnomechild_11	minigames/game_trail	trail.obj	high	stem trail_; clue reward enums
+obj	20342	trail_slidingpuzzle_gnomechild_12	minigames/game_trail	trail.obj	high	stem trail_; clue reward enums
+obj	20343	trail_slidingpuzzle_gnomechild_13	minigames/game_trail	trail.obj	high	stem trail_; clue reward enums
+obj	20344	trail_slidingpuzzle_gnomechild_14	minigames/game_trail	trail.obj	high	stem trail_; clue reward enums
+obj	20345	trail_slidingpuzzle_gnomechild_15	minigames/game_trail	trail.obj	high	stem trail_; clue reward enums
+obj	20346	trail_slidingpuzzle_gnomechild_16	minigames/game_trail	trail.obj	high	stem trail_; clue reward enums
+obj	20347	trail_slidingpuzzle_gnomechild_17	minigames/game_trail	trail.obj	high	stem trail_; clue reward enums
+obj	20348	trail_slidingpuzzle_gnomechild_18	minigames/game_trail	trail.obj	high	stem trail_; clue reward enums
+obj	20349	trail_slidingpuzzle_gnomechild_19	minigames/game_trail	trail.obj	high	stem trail_; clue reward enums
+obj	20350	trail_slidingpuzzle_gnomechild_20	minigames/game_trail	trail.obj	high	stem trail_; clue reward enums
+obj	20351	trail_slidingpuzzle_gnomechild_21	minigames/game_trail	trail.obj	high	stem trail_; clue reward enums
+obj	20352	trail_slidingpuzzle_gnomechild_22	minigames/game_trail	trail.obj	high	stem trail_; clue reward enums
+obj	20353	trail_slidingpuzzle_gnomechild_23	minigames/game_trail	trail.obj	high	stem trail_; clue reward enums
+obj	20354	trail_slidingpuzzle_gnomechild_24	minigames/game_trail	trail.obj	high	stem trail_; clue reward enums
+obj	23418	trail_slidingpuzzle_tob1	minigames/game_trail	trail.obj	high	stem trail_; clue reward enums
+obj	23419	trail_slidingpuzzle_tob2	minigames/game_trail	trail.obj	high	stem trail_; clue reward enums
+obj	23420	trail_slidingpuzzle_tob3	minigames/game_trail	trail.obj	high	stem trail_; clue reward enums
+obj	23421	trail_slidingpuzzle_tob4	minigames/game_trail	trail.obj	high	stem trail_; clue reward enums
+obj	23422	trail_slidingpuzzle_tob5	minigames/game_trail	trail.obj	high	stem trail_; clue reward enums
+obj	23423	trail_slidingpuzzle_tob6	minigames/game_trail	trail.obj	high	stem trail_; clue reward enums
+obj	23424	trail_slidingpuzzle_tob7	minigames/game_trail	trail.obj	high	stem trail_; clue reward enums
+obj	23425	trail_slidingpuzzle_tob8	minigames/game_trail	trail.obj	high	stem trail_; clue reward enums
+obj	23426	trail_slidingpuzzle_tob9	minigames/game_trail	trail.obj	high	stem trail_; clue reward enums
+obj	23427	trail_slidingpuzzle_tob10	minigames/game_trail	trail.obj	high	stem trail_; clue reward enums
+obj	23428	trail_slidingpuzzle_tob11	minigames/game_trail	trail.obj	high	stem trail_; clue reward enums
+obj	23429	trail_slidingpuzzle_tob12	minigames/game_trail	trail.obj	high	stem trail_; clue reward enums
+obj	23430	trail_slidingpuzzle_tob13	minigames/game_trail	trail.obj	high	stem trail_; clue reward enums
+obj	23431	trail_slidingpuzzle_tob14	minigames/game_trail	trail.obj	high	stem trail_; clue reward enums
+obj	23432	trail_slidingpuzzle_tob15	minigames/game_trail	trail.obj	high	stem trail_; clue reward enums
+obj	23433	trail_slidingpuzzle_tob16	minigames/game_trail	trail.obj	high	stem trail_; clue reward enums
+obj	23434	trail_slidingpuzzle_tob17	minigames/game_trail	trail.obj	high	stem trail_; clue reward enums
+obj	23435	trail_slidingpuzzle_tob18	minigames/game_trail	trail.obj	high	stem trail_; clue reward enums
+obj	23436	trail_slidingpuzzle_tob19	minigames/game_trail	trail.obj	high	stem trail_; clue reward enums
+obj	23437	trail_slidingpuzzle_tob20	minigames/game_trail	trail.obj	high	stem trail_; clue reward enums
+obj	23438	trail_slidingpuzzle_tob21	minigames/game_trail	trail.obj	high	stem trail_; clue reward enums
+obj	23439	trail_slidingpuzzle_tob22	minigames/game_trail	trail.obj	high	stem trail_; clue reward enums
+obj	23440	trail_slidingpuzzle_tob23	minigames/game_trail	trail.obj	high	stem trail_; clue reward enums
+obj	23441	trail_slidingpuzzle_tob24	minigames/game_trail	trail.obj	high	stem trail_; clue reward enums
+obj	20283	trail_slidingpuzzle_zulrah_01	minigames/game_trail	trail.obj	high	stem trail_; clue reward enums
+obj	20284	trail_slidingpuzzle_zulrah_02	minigames/game_trail	trail.obj	high	stem trail_; clue reward enums
+obj	20285	trail_slidingpuzzle_zulrah_03	minigames/game_trail	trail.obj	high	stem trail_; clue reward enums
+obj	20286	trail_slidingpuzzle_zulrah_04	minigames/game_trail	trail.obj	high	stem trail_; clue reward enums
+obj	20287	trail_slidingpuzzle_zulrah_05	minigames/game_trail	trail.obj	high	stem trail_; clue reward enums
+obj	20288	trail_slidingpuzzle_zulrah_06	minigames/game_trail	trail.obj	high	stem trail_; clue reward enums
+loc	39492	darkm_rich_staircase_top	areas/area_darkmeyer	darkmeyer.loc	high	placed darkmeyer; darkm stem
+obj	20289	trail_slidingpuzzle_zulrah_07	minigames/game_trail	trail.obj	high	stem trail_; clue reward enums
+obj	20290	trail_slidingpuzzle_zulrah_08	minigames/game_trail	trail.obj	high	stem trail_; clue reward enums
+npc	13439	wgs_heroes_mazchna_wounded	quests/quest_whileguthixsleeps	wgs.npc	high	wgs stem; quest script
+obj	20291	trail_slidingpuzzle_zulrah_09	minigames/game_trail	trail.obj	high	stem trail_; clue reward enums
+obj	20292	trail_slidingpuzzle_zulrah_10	minigames/game_trail	trail.obj	high	stem trail_; clue reward enums
+obj	20293	trail_slidingpuzzle_zulrah_11	minigames/game_trail	trail.obj	high	stem trail_; clue reward enums
+obj	20294	trail_slidingpuzzle_zulrah_12	minigames/game_trail	trail.obj	high	stem trail_; clue reward enums
+obj	20295	trail_slidingpuzzle_zulrah_13	minigames/game_trail	trail.obj	high	stem trail_; clue reward enums
+obj	20296	trail_slidingpuzzle_zulrah_14	minigames/game_trail	trail.obj	high	stem trail_; clue reward enums
+obj	20297	trail_slidingpuzzle_zulrah_15	minigames/game_trail	trail.obj	high	stem trail_; clue reward enums
+obj	20298	trail_slidingpuzzle_zulrah_16	minigames/game_trail	trail.obj	high	stem trail_; clue reward enums
+obj	20299	trail_slidingpuzzle_zulrah_17	minigames/game_trail	trail.obj	high	stem trail_; clue reward enums
+obj	20300	trail_slidingpuzzle_zulrah_18	minigames/game_trail	trail.obj	high	stem trail_; clue reward enums
+obj	20301	trail_slidingpuzzle_zulrah_19	minigames/game_trail	trail.obj	high	stem trail_; clue reward enums
+obj	20302	trail_slidingpuzzle_zulrah_20	minigames/game_trail	trail.obj	high	stem trail_; clue reward enums
+obj	20303	trail_slidingpuzzle_zulrah_21	minigames/game_trail	trail.obj	high	stem trail_; clue reward enums
+obj	20304	trail_slidingpuzzle_zulrah_22	minigames/game_trail	trail.obj	high	stem trail_; clue reward enums
+obj	20305	trail_slidingpuzzle_zulrah_23	minigames/game_trail	trail.obj	high	stem trail_; clue reward enums
+obj	20306	trail_slidingpuzzle_zulrah_24	minigames/game_trail	trail.obj	high	stem trail_; clue reward enums
+obj	10476	trail_sweets	minigames/game_trail	trail.obj	high	stem trail_; clue reward enums
+obj	10477	trail_sweets2	minigames/game_trail	trail.obj	high	stem trail_; clue reward enums
+obj	10478	trail_sweets3	minigames/game_trail	trail.obj	high	stem trail_; clue reward enums
+obj	10479	trail_sweets4	minigames/game_trail	trail.obj	high	stem trail_; clue reward enums
+obj	10480	trail_sweets5	minigames/game_trail	trail.obj	high	stem trail_; clue reward enums
+obj	10481	trail_sweets10	minigames/game_trail	trail.obj	high	stem trail_; clue reward enums
+obj	10482	trail_sweets25	minigames/game_trail	trail.obj	high	stem trail_; clue reward enums
+obj	10483	trail_sweets100	minigames/game_trail	trail.obj	high	stem trail_; clue reward enums
+obj	10392	trail_wig	minigames/game_trail	trail.obj	high	stem trail_; clue reward enums
+obj	10370	trail_zamorak_chest	minigames/game_trail	trail.obj	high	stem trail_; clue reward enums
+obj	25040	trailblazer_100_trophy	seasonal	leagues.obj	medium	Leagues item family; no league folder
+obj	25056	trailblazer_banner	seasonal	leagues.obj	medium	Leagues item family; no league folder
+obj	25013	trailblazer_cane	seasonal	leagues.obj	medium	Leagues item family; no league folder
+obj	25099	trailblazer_graceful_kit	seasonal	leagues.obj	medium	Leagues item family; no league folder
+obj	25062	trailblazer_harpoon_fishing	seasonal	leagues.obj	medium	Leagues item family; no league folder
+obj	25375	trailblazer_harpoon_fishing_no_infernal	seasonal	leagues.obj	medium	Leagues item family; no league folder
+obj	25087	trailblazer_home_teleport_scroll	seasonal	leagues.obj	medium	Leagues item family; no league folder
+obj	24971	trailblazer_league_points	seasonal	leagues.obj	medium	Leagues item family; no league folder
+obj	24973	trailblazer_league_points_negative	seasonal	leagues.obj	medium	Leagues item family; no league folder
+obj	25010	trailblazer_relic_hunter_boots_t3	seasonal	leagues.obj	medium	Leagues item family; no league folder
+obj	25025	trailblazer_relic_hunter_boots_t2	seasonal	leagues.obj	medium	Leagues item family; no league folder
+obj	25037	trailblazer_relic_hunter_boots_t1	seasonal	leagues.obj	medium	Leagues item family; no league folder
+obj	25001	trailblazer_relic_hunter_hood_t3	seasonal	leagues.obj	medium	Leagues item family; no league folder
+obj	25016	trailblazer_relic_hunter_hood_t2	seasonal	leagues.obj	medium	Leagues item family; no league folder
+obj	25028	trailblazer_relic_hunter_hood_t1	seasonal	leagues.obj	medium	Leagues item family; no league folder
+obj	25007	trailblazer_relic_hunter_legs_t3	seasonal	leagues.obj	medium	Leagues item family; no league folder
+obj	25022	trailblazer_relic_hunter_legs_t2	seasonal	leagues.obj	medium	Leagues item family; no league folder
+obj	25034	trailblazer_relic_hunter_legs_t1	seasonal	leagues.obj	medium	Leagues item family; no league folder
+obj	25004	trailblazer_relic_hunter_top_t3	seasonal	leagues.obj	medium	Leagues item family; no league folder
+obj	25019	trailblazer_relic_hunter_top_t2	seasonal	leagues.obj	medium	Leagues item family; no league folder
+obj	25031	trailblazer_relic_hunter_top_t1	seasonal	leagues.obj	medium	Leagues item family; no league folder
+obj	30347	trailblazer_reloaded_axe	seasonal	leagues.obj	medium	Leagues item family; no league folder
+obj	30348	trailblazer_reloaded_axe_empty	seasonal	leagues.obj	medium	Leagues item family; no league folder
+obj	30352	trailblazer_reloaded_axe_no_infernal	seasonal	leagues.obj	medium	Leagues item family; no league folder
+obj	30342	trailblazer_reloaded_harpoon	seasonal	leagues.obj	medium	Leagues item family; no league folder
+obj	30343	trailblazer_reloaded_harpoon_empty	seasonal	leagues.obj	medium	Leagues item family; no league folder
+obj	30344	trailblazer_reloaded_harpoon_fishing	seasonal	leagues.obj	medium	Leagues item family; no league folder
+obj	30350	trailblazer_reloaded_harpoon_fishing_no_infernal	seasonal	leagues.obj	medium	Leagues item family; no league folder
+obj	30349	trailblazer_reloaded_harpoon_no_infernal	seasonal	leagues.obj	medium	Leagues item family; no league folder
+obj	28678	trailblazer_reloaded_league_points	seasonal	leagues.obj	medium	Leagues item family; no league folder
+obj	28680	trailblazer_reloaded_league_points_negative	seasonal	leagues.obj	medium	Leagues item family; no league folder
+obj	25096	trailblazer_rug	seasonal	leagues.obj	medium	Leagues item family; no league folder
+obj	25093	trailblazer_statue	seasonal	leagues.obj	medium	Leagues item family; no league folder
+obj	25090	trailblazer_tool_ornamentkit	seasonal	leagues.obj	medium	Leagues item family; no league folder
+obj	33376	transmute_downgrade	seasonal	leagues.obj	medium	Leagues item family; no league folder
+loc	41806	akd_hughes_spiralstairs	quests/quest_kingdomdivided	kingdomdivided.loc	medium	akd stem; placed Kingstown
+obj	33375	transmute_upgrade	seasonal	leagues.obj	medium	Leagues item family; no league folder
 obj	29277	trappers_tipple	stay	-	medium	no clear home
-obj	13261	trawler_reward_boots	minigames/game_trawler	configs/trawler.obj	medium	trawler reward; skill_fishing script
-obj	13258	trawler_reward_hat	minigames/game_trawler	configs/trawler.obj	medium	trawler reward; skill_fishing script
-obj	13260	trawler_reward_legs	minigames/game_trawler	configs/trawler.obj	medium	trawler reward; skill_fishing script
-obj	13259	trawler_reward_top	minigames/game_trawler	configs/trawler.obj	medium	trawler reward; skill_fishing script
-obj	31820	trawlers_trust	sailing	configs/sailing.obj	medium	sailing script and cargo lookup
-obj	6962	triangle_sandwich	quests/quest_toweroflife	configs/toweroflife.obj	medium	quest script; sandwich lady macro too
+obj	13261	trawler_reward_boots	minigames/game_trawler	trawler.obj	medium	trawler reward; skill_fishing script
+obj	13258	trawler_reward_hat	minigames/game_trawler	trawler.obj	medium	trawler reward; skill_fishing script
+obj	13260	trawler_reward_legs	minigames/game_trawler	trawler.obj	medium	trawler reward; skill_fishing script
+obj	13259	trawler_reward_top	minigames/game_trawler	trawler.obj	medium	trawler reward; skill_fishing script
+obj	31820	trawlers_trust	sailing	sailing.obj	medium	sailing script and cargo lookup
+obj	6962	triangle_sandwich	quests/quest_toweroflife	toweroflife.obj	medium	quest script; sandwich lady macro too
 obj	6722	trick_or_treat_head	stay	-	medium	no clear home
-obj	4083	trollromance_toboggon	quests/quest_troll_love	configs/quest_troll_love.obj	high	stem trollromance; quest script
-obj	4085	trollromance_wax	quests/quest_troll_love	configs/quest_troll_love.obj	high	stem trollromance; quest script
+obj	4083	trollromance_toboggon	quests/quest_troll_love	quest_troll_love.obj	high	stem trollromance; quest script
+obj	4085	trollromance_wax	quests/quest_troll_love	quest_troll_love.obj	high	stem trollromance; quest script
 obj	24187	trouver_parchment	stay	-	medium	no clear home
-obj	31403	trr_diving_backpack	quests/quest_redreef	configs/redreef.obj	high	trr_ stem; deep sea gear
-obj	31401	trr_diving_helmet	quests/quest_redreef	configs/redreef.obj	high	trr_ stem; deep sea gear
-obj	31405	trr_red_coral	quests/quest_redreef	configs/redreef.obj	high	trr_ stem; deep sea gear
-obj	31392	tt_bandages	quests/quest_troubledtortugans	configs/troubledtortugans.obj	high	tt_ stem; quest script
-obj	31400	tt_flower_offering	quests/quest_troubledtortugans	configs/troubledtortugans.obj	high	tt_ stem; quest script
-obj	31397	tt_repairs_list	quests/quest_troubledtortugans	configs/troubledtortugans.obj	high	tt_ stem; quest script
+obj	31403	trr_diving_backpack	quests/quest_redreef	redreef.obj	high	trr_ stem; deep sea gear
+obj	31401	trr_diving_helmet	quests/quest_redreef	redreef.obj	high	trr_ stem; deep sea gear
+obj	31405	trr_red_coral	quests/quest_redreef	redreef.obj	high	trr_ stem; deep sea gear
+obj	31392	tt_bandages	quests/quest_troubledtortugans	troubledtortugans.obj	high	tt_ stem; quest script
+obj	31400	tt_flower_offering	quests/quest_troubledtortugans	troubledtortugans.obj	high	tt_ stem; quest script
+obj	31397	tt_repairs_list	quests/quest_troubledtortugans	troubledtortugans.obj	high	tt_ stem; quest script
 obj	25987	tumekens_heka	stay	-	medium	no clear home
 obj	25989	tumekens_heka_uncharged	stay	-	medium	no clear home
-obj	6120	turnleft_trackjunction_control_card	quests/quest_forgettabletale	configs/forgettabletale.obj	high	quest script
-obj	6119	turnright_trackjunction_control_card	quests/quest_forgettabletale	configs/forgettabletale.obj	high	quest script
-obj	24650	tut2_logs	tutorial	configs/tutorial.obj	medium	tut2 stem; LostCity tutorial
-obj	24652	tut2_raw_shrimp	tutorial	configs/tutorial.obj	medium	tut2 stem; LostCity tutorial
-obj	19958	tuxedo_body	minigames/game_trail	configs/trail.obj	medium	used only by clue reward rows
-obj	19973	tuxedo_body_white	minigames/game_trail	configs/trail.obj	medium	used only by clue reward rows
-obj	19970	tuxedo_bowtie	minigames/game_trail	configs/trail.obj	medium	used only by clue reward rows
-obj	19985	tuxedo_bowtie_white	minigames/game_trail	configs/trail.obj	medium	used only by clue reward rows
-obj	19967	tuxedo_feet	minigames/game_trail	configs/trail.obj	medium	used only by clue reward rows
-obj	19982	tuxedo_feet_white	minigames/game_trail	configs/trail.obj	medium	used only by clue reward rows
-obj	19961	tuxedo_hands	minigames/game_trail	configs/trail.obj	medium	used only by clue reward rows
-obj	19976	tuxedo_hands_white	minigames/game_trail	configs/trail.obj	medium	used only by clue reward rows
-obj	19964	tuxedo_legs	minigames/game_trail	configs/trail.obj	medium	used only by clue reward rows
-obj	19979	tuxedo_legs_white	minigames/game_trail	configs/trail.obj	medium	used only by clue reward rows
-obj	30628	twinflame_piece_1	skill_cooking	configs/cooking.obj	medium	pie cooking product
-obj	30631	twinflame_piece_2	skill_cooking	configs/cooking.obj	medium	pie cooking product
-obj	24413	twisted_banner	seasonal	configs/leagues.obj	medium	Leagues item family; no league folder
-obj	24463	twisted_blueprints	seasonal	configs/leagues.obj	medium	Leagues item family; no league folder
-obj	24395	twisted_cane	seasonal	configs/leagues.obj	medium	Leagues item family; no league folder
-obj	24460	twisted_home_teleport_scroll	seasonal	configs/leagues.obj	medium	Leagues item family; no league folder
-obj	24466	twisted_horns	seasonal	configs/leagues.obj	medium	Leagues item family; no league folder
-obj	24367	twisted_league_points	seasonal	configs/leagues.obj	medium	Leagues item family; no league folder
-obj	24426	twisted_league_points_negative	seasonal	configs/leagues.obj	medium	Leagues item family; no league folder
-obj	24393	twisted_relic_hunter_boots_t3	seasonal	configs/leagues.obj	medium	Leagues item family; no league folder
-obj	24403	twisted_relic_hunter_boots_t2	seasonal	configs/leagues.obj	medium	Leagues item family; no league folder
-obj	24411	twisted_relic_hunter_boots_t1	seasonal	configs/leagues.obj	medium	Leagues item family; no league folder
-obj	24387	twisted_relic_hunter_hat_t3	seasonal	configs/leagues.obj	medium	Leagues item family; no league folder
-obj	24397	twisted_relic_hunter_hat_t2	seasonal	configs/leagues.obj	medium	Leagues item family; no league folder
-obj	24405	twisted_relic_hunter_hat_t1	seasonal	configs/leagues.obj	medium	Leagues item family; no league folder
-obj	24391	twisted_relic_hunter_legs_t3	seasonal	configs/leagues.obj	medium	Leagues item family; no league folder
-obj	24401	twisted_relic_hunter_legs_t2	seasonal	configs/leagues.obj	medium	Leagues item family; no league folder
-obj	24409	twisted_relic_hunter_legs_t1	seasonal	configs/leagues.obj	medium	Leagues item family; no league folder
-obj	24389	twisted_relic_hunter_top_t3	seasonal	configs/leagues.obj	medium	Leagues item family; no league folder
-obj	24399	twisted_relic_hunter_top_t2	seasonal	configs/leagues.obj	medium	Leagues item family; no league folder
-obj	24407	twisted_relic_hunter_top_t1	seasonal	configs/leagues.obj	medium	Leagues item family; no league folder
+obj	6120	turnleft_trackjunction_control_card	quests/quest_forgettabletale	forgettabletale.obj	high	quest script
+obj	6119	turnright_trackjunction_control_card	quests/quest_forgettabletale	forgettabletale.obj	high	quest script
+obj	24650	tut2_logs	tutorial	tutorial.obj	medium	tut2 stem; LostCity tutorial
+obj	24652	tut2_raw_shrimp	tutorial	tutorial.obj	medium	tut2 stem; LostCity tutorial
+obj	19958	tuxedo_body	minigames/game_trail	trail.obj	medium	used only by clue reward rows
+obj	19973	tuxedo_body_white	minigames/game_trail	trail.obj	medium	used only by clue reward rows
+obj	19970	tuxedo_bowtie	minigames/game_trail	trail.obj	medium	used only by clue reward rows
+obj	19985	tuxedo_bowtie_white	minigames/game_trail	trail.obj	medium	used only by clue reward rows
+obj	19967	tuxedo_feet	minigames/game_trail	trail.obj	medium	used only by clue reward rows
+obj	19982	tuxedo_feet_white	minigames/game_trail	trail.obj	medium	used only by clue reward rows
+obj	19961	tuxedo_hands	minigames/game_trail	trail.obj	medium	used only by clue reward rows
+obj	19976	tuxedo_hands_white	minigames/game_trail	trail.obj	medium	used only by clue reward rows
+obj	19964	tuxedo_legs	minigames/game_trail	trail.obj	medium	used only by clue reward rows
+obj	19979	tuxedo_legs_white	minigames/game_trail	trail.obj	medium	used only by clue reward rows
+obj	30628	twinflame_piece_1	skill_cooking	cooking.obj	medium	pie cooking product
+obj	30631	twinflame_piece_2	skill_cooking	cooking.obj	medium	pie cooking product
+obj	24413	twisted_banner	seasonal	leagues.obj	medium	Leagues item family; no league folder
+obj	24463	twisted_blueprints	seasonal	leagues.obj	medium	Leagues item family; no league folder
+obj	24395	twisted_cane	seasonal	leagues.obj	medium	Leagues item family; no league folder
+obj	24460	twisted_home_teleport_scroll	seasonal	leagues.obj	medium	Leagues item family; no league folder
+obj	24466	twisted_horns	seasonal	leagues.obj	medium	Leagues item family; no league folder
+obj	24367	twisted_league_points	seasonal	leagues.obj	medium	Leagues item family; no league folder
+obj	24426	twisted_league_points_negative	seasonal	leagues.obj	medium	Leagues item family; no league folder
+obj	24393	twisted_relic_hunter_boots_t3	seasonal	leagues.obj	medium	Leagues item family; no league folder
+obj	24403	twisted_relic_hunter_boots_t2	seasonal	leagues.obj	medium	Leagues item family; no league folder
+obj	24411	twisted_relic_hunter_boots_t1	seasonal	leagues.obj	medium	Leagues item family; no league folder
+obj	24387	twisted_relic_hunter_hat_t3	seasonal	leagues.obj	medium	Leagues item family; no league folder
+obj	24397	twisted_relic_hunter_hat_t2	seasonal	leagues.obj	medium	Leagues item family; no league folder
+obj	24405	twisted_relic_hunter_hat_t1	seasonal	leagues.obj	medium	Leagues item family; no league folder
+obj	24391	twisted_relic_hunter_legs_t3	seasonal	leagues.obj	medium	Leagues item family; no league folder
+obj	24401	twisted_relic_hunter_legs_t2	seasonal	leagues.obj	medium	Leagues item family; no league folder
+obj	24409	twisted_relic_hunter_legs_t1	seasonal	leagues.obj	medium	Leagues item family; no league folder
+obj	24389	twisted_relic_hunter_top_t3	seasonal	leagues.obj	medium	Leagues item family; no league folder
+obj	24399	twisted_relic_hunter_top_t2	seasonal	leagues.obj	medium	Leagues item family; no league folder
+obj	24407	twisted_relic_hunter_top_t1	seasonal	leagues.obj	medium	Leagues item family; no league folder
 obj	22519	twitch_jun18_package	stay	-	medium	promo item, only bought_ twin
 obj	22520	twitch_jun18_package_unbuy	stay	-	medium	promo item, only bought_ twin
 obj	24994	twitch_oct20_package	stay	-	medium	promo item, only bought_ twin
 obj	24996	twitch_oct20_package_unbuy	stay	-	medium	promo item, only bought_ twin
-obj	6544	twocats_amuletofcatspeak	quests/quest_atailoftwocats	configs/twocats.obj	high	twocats stem; quest script
-obj	6545	twocats_chores	quests/quest_atailoftwocats	configs/twocats.obj	high	twocats stem; quest script
-obj	6547	twocats_doctors_hat	quests/quest_atailoftwocats	configs/twocats.obj	high	twocats stem; quest script
-npc	12774	0_24_49_freshfish	skill_fishing	configs/fishing.npc	medium	fishing spot npc
-obj	6548	twocats_nurses_hat	quests/quest_atailoftwocats	configs/twocats.obj	high	twocats stem; quest script
-obj	6542	twocats_present	quests/quest_atailoftwocats	configs/twocats.obj	high	twocats stem; quest script
-obj	6546	twocats_recipe	quests/quest_atailoftwocats	configs/twocats.obj	high	twocats stem; quest script
-obj	6543	twocats_rewardlamp	quests/quest_atailoftwocats	configs/twocats.obj	high	twocats stem; quest script
-obj	6570	tzhaar_cape_fire	general	configs/tzhaar.obj	medium	used by many minigames and shops
-obj	20445	tzhaar_cape_fire_broken	general	configs/tzhaar.obj	medium	used by many minigames and shops
-obj	10566	tzhaar_cape_fire_dummy	general	configs/tzhaar.obj	medium	used by many minigames and shops
-obj	24223	tzhaar_cape_fire_trouver	general	configs/tzhaar.obj	medium	used by many minigames and shops
-obj	6568	tzhaar_cape_obsidian	general	configs/tzhaar.obj	medium	used by many minigames and shops
-obj	20050	tzhaar_cape_obsidian_r	minigames/game_trail	configs/trail.obj	medium	used only by clue reward rows
-obj	23232	tzhaar_maul_ornament_kit	minigames/game_trail	configs/trail.obj	medium	used only by clue reward rows
-obj	6529	tzhaar_token	general	configs/tzhaar.obj	medium	used by many minigames and shops
-obj	6530	tzhaar_token_2	general	configs/tzhaar.obj	medium	used by many minigames and shops
-obj	6531	tzhaar_token_3	general	configs/tzhaar.obj	medium	used by many minigames and shops
-obj	6532	tzhaar_token_4	general	configs/tzhaar.obj	medium	used by many minigames and shops
-obj	6533	tzhaar_token_5	general	configs/tzhaar.obj	medium	used by many minigames and shops
-obj	6534	tzhaar_token_25	general	configs/tzhaar.obj	medium	used by many minigames and shops
-obj	12813	ultimate_ironman_helm	areas/lumbridge	configs/lumbridge.obj	medium	areas/lumbridge script
-obj	12814	ultimate_ironman_platebody	areas/lumbridge	configs/lumbridge.obj	medium	areas/lumbridge script
-obj	12815	ultimate_ironman_platelegs	areas/lumbridge	configs/lumbridge.obj	medium	areas/lumbridge script
-obj	28287	ultor_icon	bosses/boss_dt2	configs/dt2.obj	medium	dt2 ring, vestige and icon
-obj	28307	ultor_ring	bosses/boss_dt2	configs/dt2.obj	medium	dt2 ring, vestige and icon
-obj	28285	ultor_vestige	bosses/boss_dt2	configs/dt2.obj	medium	dt2 ring, vestige and icon
-obj	31668	umbralvial	skill_herblore	configs/herblore.obj	high	herblore script/dbrow
+obj	6544	twocats_amuletofcatspeak	quests/quest_atailoftwocats	twocats.obj	high	twocats stem; quest script
+obj	6545	twocats_chores	quests/quest_atailoftwocats	twocats.obj	high	twocats stem; quest script
+obj	6547	twocats_doctors_hat	quests/quest_atailoftwocats	twocats.obj	high	twocats stem; quest script
+npc	12774	0_24_49_freshfish	skill_fishing	fishing.npc	medium	fishing spot npc
+obj	6548	twocats_nurses_hat	quests/quest_atailoftwocats	twocats.obj	high	twocats stem; quest script
+obj	6542	twocats_present	quests/quest_atailoftwocats	twocats.obj	high	twocats stem; quest script
+obj	6546	twocats_recipe	quests/quest_atailoftwocats	twocats.obj	high	twocats stem; quest script
+obj	6543	twocats_rewardlamp	quests/quest_atailoftwocats	twocats.obj	high	twocats stem; quest script
+obj	6570	tzhaar_cape_fire	general	tzhaar.obj	medium	used by many minigames and shops
+obj	20445	tzhaar_cape_fire_broken	general	tzhaar.obj	medium	used by many minigames and shops
+obj	10566	tzhaar_cape_fire_dummy	general	tzhaar.obj	medium	used by many minigames and shops
+obj	24223	tzhaar_cape_fire_trouver	general	tzhaar.obj	medium	used by many minigames and shops
+obj	6568	tzhaar_cape_obsidian	general	tzhaar.obj	medium	used by many minigames and shops
+obj	20050	tzhaar_cape_obsidian_r	minigames/game_trail	trail.obj	medium	used only by clue reward rows
+obj	23232	tzhaar_maul_ornament_kit	minigames/game_trail	trail.obj	medium	used only by clue reward rows
+obj	6529	tzhaar_token	general	tzhaar.obj	medium	used by many minigames and shops
+obj	6530	tzhaar_token_2	general	tzhaar.obj	medium	used by many minigames and shops
+obj	6531	tzhaar_token_3	general	tzhaar.obj	medium	used by many minigames and shops
+obj	6532	tzhaar_token_4	general	tzhaar.obj	medium	used by many minigames and shops
+obj	6533	tzhaar_token_5	general	tzhaar.obj	medium	used by many minigames and shops
+obj	6534	tzhaar_token_25	general	tzhaar.obj	medium	used by many minigames and shops
+obj	12813	ultimate_ironman_helm	areas/lumbridge	lumbridge.obj	medium	areas/lumbridge script
+obj	12814	ultimate_ironman_platebody	areas/lumbridge	lumbridge.obj	medium	areas/lumbridge script
+obj	12815	ultimate_ironman_platelegs	areas/lumbridge	lumbridge.obj	medium	areas/lumbridge script
+obj	28287	ultor_icon	bosses/boss_dt2	dt2.obj	medium	dt2 ring, vestige and icon
+obj	28307	ultor_ring	bosses/boss_dt2	dt2.obj	medium	dt2 ring, vestige and icon
+obj	28285	ultor_vestige	bosses/boss_dt2	dt2.obj	medium	dt2 ring, vestige and icon
+obj	31668	umbralvial	skill_herblore	herblore.obj	high	herblore script/dbrow
 obj	22999	uncharged_dragonbreath	stay	-	medium	no clear home
-obj	7196	uncooked_admiral_pie	skill_cooking	configs/cooking.obj	medium	pie cooking product
-obj	19656	uncooked_botanical_pie	skill_cooking	configs/cooking.obj	medium	pie cooking product
-obj	22789	uncooked_dragonfruit_pie	skill_cooking	configs/cooking.obj	medium	pie cooking product
-obj	7186	uncooked_fish_pie	skill_cooking	configs/cooking.obj	medium	pie cooking product
-obj	7176	uncooked_garden_pie	skill_cooking	configs/cooking.obj	medium	pie cooking product
-obj	7168	uncooked_mud_pie	skill_cooking	configs/cooking.obj	medium	pie cooking product
-obj	21684	uncooked_mushroom_pie	skill_cooking	configs/cooking.obj	medium	pie cooking product
-obj	7216	uncooked_summer_pie	skill_cooking	configs/cooking.obj	medium	pie cooking product
-obj	7206	uncooked_wild_pie	skill_cooking	configs/cooking.obj	medium	pie cooking product
-obj	6571	uncut_onyx	skill_crafting	configs/crafting.obj	medium	crafting product
-obj	19496	uncut_zenyte	skill_crafting	configs/crafting.obj	medium	crafting product
-obj	7192	unfinished_admiral_pie_1	skill_cooking	configs/cooking.obj	medium	pie cooking product
-obj	7194	unfinished_admiral_pie_2	skill_cooking	configs/cooking.obj	medium	pie cooking product
-obj	5942	unfinished_antidote+	skill_herblore	configs/herblore.obj	high	herblore script/dbrow
-obj	5951	unfinished_antidote++	skill_herblore	configs/herblore.obj	high	herblore script/dbrow
-obj	12609	unfinished_armadylbook	quests/quest_viking	configs/quest_viking.obj	high	quest_viking script
-obj	12607	unfinished_bandosbook	quests/quest_viking	configs/quest_viking.obj	high	quest_viking script
-obj	7182	unfinished_fish_pie_1	skill_cooking	configs/cooking.obj	medium	pie cooking product
-obj	7184	unfinished_fish_pie_2	skill_cooking	configs/cooking.obj	medium	pie cooking product
-obj	7172	unfinished_garden_pie_1	skill_cooking	configs/cooking.obj	medium	pie cooking product
-obj	7174	unfinished_garden_pie_2	skill_cooking	configs/cooking.obj	medium	pie cooking product
-obj	7164	unfinished_mud_pie_1	skill_cooking	configs/cooking.obj	medium	pie cooking product
-obj	7166	unfinished_mud_pie_2	skill_cooking	configs/cooking.obj	medium	pie cooking product
-obj	7212	unfinished_summer_pie_1	skill_cooking	configs/cooking.obj	medium	pie cooking product
-obj	7214	unfinished_summer_pie_2	skill_cooking	configs/cooking.obj	medium	pie cooking product
-obj	5936	unfinished_weapon_poison+	skill_herblore	configs/herblore.obj	high	herblore script/dbrow
-obj	5939	unfinished_weapon_poison++	skill_herblore	configs/herblore.obj	high	herblore script/dbrow
-obj	7202	unfinished_wild_pie_1	skill_cooking	configs/cooking.obj	medium	pie cooking product
-obj	7204	unfinished_wild_pie_2	skill_cooking	configs/cooking.obj	medium	pie cooking product
-obj	12611	unfinished_zarosbook	quests/quest_viking	configs/quest_viking.obj	high	quest_viking script
-obj	30094	unidentified_huasca	skill_herblore	configs/herblore.obj	high	herblore script/dbrow
-obj	21102	unstrung_jade_amulet	skill_crafting	configs/crafting.obj	medium	crafting product
-obj	6579	unstrung_onyx_amulet	skill_crafting	configs/crafting.obj	medium	crafting product
-obj	21099	unstrung_opal_amulet	skill_crafting	configs/crafting.obj	medium	crafting product
-obj	21105	unstrung_topaz_amulet	skill_crafting	configs/crafting.obj	medium	crafting product
-obj	19501	unstrung_zenyte_amulet	skill_crafting	configs/crafting.obj	medium	crafting product
-obj	4825	unstrung_zogre_bow	skill_fletching	configs/fletching.obj	high	skill_fletching script
-obj	31300	upgraded_diving_backpack	quests/quest_redreef	configs/redreef.obj	medium	trr_ stem; deep sea gear
-obj	31298	upgraded_diving_helmet	quests/quest_redreef	configs/redreef.obj	medium	trr_ stem; deep sea gear
-obj	23255	uris_hat	minigames/game_trail	configs/trail.obj	medium	used only by clue reward rows
+obj	7196	uncooked_admiral_pie	skill_cooking	cooking.obj	medium	pie cooking product
+obj	19656	uncooked_botanical_pie	skill_cooking	cooking.obj	medium	pie cooking product
+obj	22789	uncooked_dragonfruit_pie	skill_cooking	cooking.obj	medium	pie cooking product
+obj	7186	uncooked_fish_pie	skill_cooking	cooking.obj	medium	pie cooking product
+obj	7176	uncooked_garden_pie	skill_cooking	cooking.obj	medium	pie cooking product
+obj	7168	uncooked_mud_pie	skill_cooking	cooking.obj	medium	pie cooking product
+obj	21684	uncooked_mushroom_pie	skill_cooking	cooking.obj	medium	pie cooking product
+obj	7216	uncooked_summer_pie	skill_cooking	cooking.obj	medium	pie cooking product
+obj	7206	uncooked_wild_pie	skill_cooking	cooking.obj	medium	pie cooking product
+obj	6571	uncut_onyx	skill_crafting	crafting.obj	medium	crafting product
+obj	19496	uncut_zenyte	skill_crafting	crafting.obj	medium	crafting product
+obj	7192	unfinished_admiral_pie_1	skill_cooking	cooking.obj	medium	pie cooking product
+obj	7194	unfinished_admiral_pie_2	skill_cooking	cooking.obj	medium	pie cooking product
+obj	5942	unfinished_antidote+	skill_herblore	herblore.obj	high	herblore script/dbrow
+obj	5951	unfinished_antidote++	skill_herblore	herblore.obj	high	herblore script/dbrow
+obj	12609	unfinished_armadylbook	quests/quest_viking	quest_viking.obj	high	quest_viking script
+obj	12607	unfinished_bandosbook	quests/quest_viking	quest_viking.obj	high	quest_viking script
+obj	7182	unfinished_fish_pie_1	skill_cooking	cooking.obj	medium	pie cooking product
+obj	7184	unfinished_fish_pie_2	skill_cooking	cooking.obj	medium	pie cooking product
+obj	7172	unfinished_garden_pie_1	skill_cooking	cooking.obj	medium	pie cooking product
+obj	7174	unfinished_garden_pie_2	skill_cooking	cooking.obj	medium	pie cooking product
+obj	7164	unfinished_mud_pie_1	skill_cooking	cooking.obj	medium	pie cooking product
+obj	7166	unfinished_mud_pie_2	skill_cooking	cooking.obj	medium	pie cooking product
+obj	7212	unfinished_summer_pie_1	skill_cooking	cooking.obj	medium	pie cooking product
+obj	7214	unfinished_summer_pie_2	skill_cooking	cooking.obj	medium	pie cooking product
+obj	5936	unfinished_weapon_poison+	skill_herblore	herblore.obj	high	herblore script/dbrow
+obj	5939	unfinished_weapon_poison++	skill_herblore	herblore.obj	high	herblore script/dbrow
+obj	7202	unfinished_wild_pie_1	skill_cooking	cooking.obj	medium	pie cooking product
+obj	7204	unfinished_wild_pie_2	skill_cooking	cooking.obj	medium	pie cooking product
+obj	12611	unfinished_zarosbook	quests/quest_viking	quest_viking.obj	high	quest_viking script
+obj	30094	unidentified_huasca	skill_herblore	herblore.obj	high	herblore script/dbrow
+obj	21102	unstrung_jade_amulet	skill_crafting	crafting.obj	medium	crafting product
+obj	6579	unstrung_onyx_amulet	skill_crafting	crafting.obj	medium	crafting product
+obj	21099	unstrung_opal_amulet	skill_crafting	crafting.obj	medium	crafting product
+obj	21105	unstrung_topaz_amulet	skill_crafting	crafting.obj	medium	crafting product
+obj	19501	unstrung_zenyte_amulet	skill_crafting	crafting.obj	medium	crafting product
+obj	4825	unstrung_zogre_bow	skill_fletching	fletching.obj	high	skill_fletching script
+obj	31300	upgraded_diving_backpack	quests/quest_redreef	redreef.obj	medium	trr_ stem; deep sea gear
+obj	31298	upgraded_diving_helmet	quests/quest_redreef	redreef.obj	medium	trr_ stem; deep sea gear
+obj	23255	uris_hat	minigames/game_trail	trail.obj	medium	used only by clue reward rows
 obj	22191	useful_rock	stay	-	high	no clear home
-obj	33247	v_helm	seasonal	configs/leagues.obj	medium	Leagues item family; no league folder
-obj	3325	vampire_dust	general	configs/vampyre.obj	medium	used by drop tables and quests
+obj	33247	v_helm	seasonal	leagues.obj	medium	Leagues item family; no league folder
+obj	3325	vampire_dust	general	vampyre.obj	medium	used by drop tables and quests
 obj	21140	vampyre_ring	stay	-	medium	no clear home
 obj	34061	vampyre_snail_shell	stay	-	medium	no clear home
-obj	4842	relicyms_balm4	quests/quest_zogreflesheaters	configs/zogreflesheaters.obj	low	quest script; also herblore
-loc	39778	herb_toadflax_1	skill_farming	configs/farming.loc	high	herb patch loc
+obj	4842	relicyms_balm4	quests/quest_zogreflesheaters	zogreflesheaters.obj	low	quest script; also herblore
+loc	39778	herb_toadflax_1	skill_farming	farming.loc	high	herb patch loc

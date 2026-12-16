@@ -14,7 +14,7 @@ item had been read as its ctor's first id only (no addAlternates, no dose
 family), so the serum 207 cure was not even seen as a guide item.
 
 The fixture is that run: the Lua at 03d4ac076 and its published ledger
-(OSRS-Content selftest/quests/quest_mortton/play/ledger.tsv at b52050c293),
+(OSRS-Content selftest/osrs243/quests/quest_mortton/play/ledger.tsv at b52050c293),
 read from git, graded against the real guide and content. Cases:
 
   as_accepted        serum 207 on both npcs, olive oil(3) on the altar

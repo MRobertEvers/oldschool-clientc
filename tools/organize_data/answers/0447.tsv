@@ -1,251 +1,251 @@
 type	id	name	home_folder	home_file	confidence	reason
-varbit	7797	varbit_lovaquest_electricity	quests/quest_forsakentower	configs/forsakentower.varbit	high	stem lovaquest; script forsakentower
-varbit	7809	varbit_lovaquest_fluid_setup	quests/quest_forsakentower	configs/forsakentower.varbit	high	stem lovaquest; script forsakentower
-varbit	7805	varbit_lovaquest_foundcrank	quests/quest_forsakentower	configs/forsakentower.varbit	high	stem lovaquest; script forsakentower
-varbit	7804	varbit_lovaquest_foundhammer	quests/quest_forsakentower	configs/forsakentower.varbit	high	stem lovaquest; script forsakentower
-varbit	7806	varbit_lovaquest_foundjugs	quests/quest_forsakentower	configs/forsakentower.varbit	high	stem lovaquest; script forsakentower
-varbit	7808	varbit_lovaquest_foundnotes	quests/quest_forsakentower	configs/forsakentower.varbit	high	stem lovaquest; script forsakentower
-varbit	7798	varbit_lovaquest_furnace	quests/quest_forsakentower	configs/forsakentower.varbit	high	stem lovaquest; script forsakentower
-varbit	7841	varbit_lovaquest_power_grid_f1	quests/quest_forsakentower	configs/forsakentower.varbit	high	stem lovaquest; script forsakentower
-varbit	7842	varbit_lovaquest_power_grid_f2	quests/quest_forsakentower	configs/forsakentower.varbit	high	stem lovaquest; script forsakentower
-varbit	7843	varbit_lovaquest_power_grid_f3	quests/quest_forsakentower	configs/forsakentower.varbit	high	stem lovaquest; script forsakentower
-varbit	7844	varbit_lovaquest_power_grid_f4	quests/quest_forsakentower	configs/forsakentower.varbit	high	stem lovaquest; script forsakentower
-varbit	7845	varbit_lovaquest_power_grid_f5	quests/quest_forsakentower	configs/forsakentower.varbit	high	stem lovaquest; script forsakentower
-varbit	7846	varbit_lovaquest_power_grid_f6	quests/quest_forsakentower	configs/forsakentower.varbit	high	stem lovaquest; script forsakentower
-varbit	7811	varbit_lovaquest_power_grid_a1	quests/quest_forsakentower	configs/forsakentower.varbit	high	stem lovaquest; script forsakentower
-varbit	7812	varbit_lovaquest_power_grid_a2	quests/quest_forsakentower	configs/forsakentower.varbit	high	stem lovaquest; script forsakentower
-varbit	7813	varbit_lovaquest_power_grid_a3	quests/quest_forsakentower	configs/forsakentower.varbit	high	stem lovaquest; script forsakentower
-varbit	7814	varbit_lovaquest_power_grid_a4	quests/quest_forsakentower	configs/forsakentower.varbit	high	stem lovaquest; script forsakentower
-varbit	7815	varbit_lovaquest_power_grid_a5	quests/quest_forsakentower	configs/forsakentower.varbit	high	stem lovaquest; script forsakentower
-varbit	7816	varbit_lovaquest_power_grid_a6	quests/quest_forsakentower	configs/forsakentower.varbit	high	stem lovaquest; script forsakentower
-varbit	7817	varbit_lovaquest_power_grid_b1	quests/quest_forsakentower	configs/forsakentower.varbit	high	stem lovaquest; script forsakentower
-varbit	7818	varbit_lovaquest_power_grid_b2	quests/quest_forsakentower	configs/forsakentower.varbit	high	stem lovaquest; script forsakentower
-varbit	7819	varbit_lovaquest_power_grid_b3	quests/quest_forsakentower	configs/forsakentower.varbit	high	stem lovaquest; script forsakentower
-varbit	7820	varbit_lovaquest_power_grid_b4	quests/quest_forsakentower	configs/forsakentower.varbit	high	stem lovaquest; script forsakentower
-varbit	7821	varbit_lovaquest_power_grid_b5	quests/quest_forsakentower	configs/forsakentower.varbit	high	stem lovaquest; script forsakentower
-varbit	7822	varbit_lovaquest_power_grid_b6	quests/quest_forsakentower	configs/forsakentower.varbit	high	stem lovaquest; script forsakentower
-varbit	7823	varbit_lovaquest_power_grid_c1	quests/quest_forsakentower	configs/forsakentower.varbit	high	stem lovaquest; script forsakentower
-varbit	7824	varbit_lovaquest_power_grid_c2	quests/quest_forsakentower	configs/forsakentower.varbit	high	stem lovaquest; script forsakentower
-varbit	7825	varbit_lovaquest_power_grid_c3	quests/quest_forsakentower	configs/forsakentower.varbit	high	stem lovaquest; script forsakentower
-varbit	7826	varbit_lovaquest_power_grid_c4	quests/quest_forsakentower	configs/forsakentower.varbit	high	stem lovaquest; script forsakentower
-varbit	7827	varbit_lovaquest_power_grid_c5	quests/quest_forsakentower	configs/forsakentower.varbit	high	stem lovaquest; script forsakentower
-varbit	7828	varbit_lovaquest_power_grid_c6	quests/quest_forsakentower	configs/forsakentower.varbit	high	stem lovaquest; script forsakentower
-varbit	7829	varbit_lovaquest_power_grid_d1	quests/quest_forsakentower	configs/forsakentower.varbit	high	stem lovaquest; script forsakentower
-varbit	7830	varbit_lovaquest_power_grid_d2	quests/quest_forsakentower	configs/forsakentower.varbit	high	stem lovaquest; script forsakentower
-varbit	7831	varbit_lovaquest_power_grid_d3	quests/quest_forsakentower	configs/forsakentower.varbit	high	stem lovaquest; script forsakentower
-varbit	7832	varbit_lovaquest_power_grid_d4	quests/quest_forsakentower	configs/forsakentower.varbit	high	stem lovaquest; script forsakentower
-varbit	7833	varbit_lovaquest_power_grid_d5	quests/quest_forsakentower	configs/forsakentower.varbit	high	stem lovaquest; script forsakentower
-varbit	7834	varbit_lovaquest_power_grid_d6	quests/quest_forsakentower	configs/forsakentower.varbit	high	stem lovaquest; script forsakentower
-varbit	7835	varbit_lovaquest_power_grid_e1	quests/quest_forsakentower	configs/forsakentower.varbit	high	stem lovaquest; script forsakentower
-varbit	7836	varbit_lovaquest_power_grid_e2	quests/quest_forsakentower	configs/forsakentower.varbit	high	stem lovaquest; script forsakentower
-varbit	7837	varbit_lovaquest_power_grid_e3	quests/quest_forsakentower	configs/forsakentower.varbit	high	stem lovaquest; script forsakentower
-varbit	7838	varbit_lovaquest_power_grid_e4	quests/quest_forsakentower	configs/forsakentower.varbit	high	stem lovaquest; script forsakentower
-varbit	7839	varbit_lovaquest_power_grid_e5	quests/quest_forsakentower	configs/forsakentower.varbit	high	stem lovaquest; script forsakentower
-varbit	7840	varbit_lovaquest_power_grid_e6	quests/quest_forsakentower	configs/forsakentower.varbit	high	stem lovaquest; script forsakentower
-varbit	7803	varbit_lovaquest_power_grid_shuffle	quests/quest_forsakentower	configs/forsakentower.varbit	high	stem lovaquest; script forsakentower
-varbit	7847	varbit_lovaquest_pylon_1	quests/quest_forsakentower	configs/forsakentower.varbit	high	stem lovaquest; script forsakentower
-varbit	7848	varbit_lovaquest_pylon_2	quests/quest_forsakentower	configs/forsakentower.varbit	high	stem lovaquest; script forsakentower
-varbit	7849	varbit_lovaquest_pylon_3	quests/quest_forsakentower	configs/forsakentower.varbit	high	stem lovaquest; script forsakentower
-varbit	7807	varbit_lovaquest_pylon_setup	quests/quest_forsakentower	configs/forsakentower.varbit	high	stem lovaquest; script forsakentower
-varbit	7799	varbit_lovaquest_refinery	quests/quest_forsakentower	configs/forsakentower.varbit	high	stem lovaquest; script forsakentower
-varbit	7801	varbit_lovaquest_reward	quests/quest_forsakentower	configs/forsakentower.varbit	high	stem lovaquest; script forsakentower
-varbit	4495	varbit_lumbridge_diary_easy_complete	interface_diaries	configs/interface_diaries.varbit	high	diary stem; script interface_diaries
-varbit	4498	varbit_lumbridge_diary_elite_complete	interface_diaries	configs/interface_diaries.varbit	high	diary stem; script interface_diaries
-varbit	4497	varbit_lumbridge_diary_hard_complete	interface_diaries	configs/interface_diaries.varbit	high	diary stem; script interface_diaries
-varbit	4496	varbit_lumbridge_diary_medium_complete	interface_diaries	configs/interface_diaries.varbit	high	diary stem; script interface_diaries
-varbit	6311	varbit_lumbridge_easy_count	interface_diaries	configs/interface_diaries.varbit	high	diary stem; script interface_diaries
-varbit	6314	varbit_lumbridge_elite_count	interface_diaries	configs/interface_diaries.varbit	high	diary stem; script interface_diaries
-varbit	4538	varbit_lumbridge_elite_reward	skill_slayer	configs/skill_slayer.varbit	low	script skill_slayer only
-varbit	4553	varbit_lumbridge_energy_restore	general	configs/general.varbit	medium	script general only
-varbit	16839	varbit_lumbridge_guide_met	areas/lumbridge	configs/lumbridge.varbit	high	lumbridge guide; script area folder
-varbit	6313	varbit_lumbridge_hard_count	interface_diaries	configs/interface_diaries.varbit	high	diary stem; script interface_diaries
-varbit	6312	varbit_lumbridge_med_count	interface_diaries	configs/interface_diaries.varbit	high	diary stem; script interface_diaries
-varbit	2430	varbit_lunar_brazier_lit	quests/quest_dreammentor	configs/dreammentor.varbit	medium	dream mentor lunar locs
-varbit	5006	varbit_lunar_contact_lastid	skill_magic	configs/skill_magic.varbit	medium	script skill_magic
-varbit	2410	varbit_lunar_dice_prog	quests/quest_lunardiplomacy	configs/lunardiplomacy.varbit	high	stem lunar_quest; script lunardiplomacy
-varbit	2405	varbit_lunar_emote_prog	quests/quest_lunardiplomacy	configs/lunardiplomacy.varbit	high	stem lunar_quest; script lunardiplomacy
-varbit	2408	varbit_lunar_floor_prog	quests/quest_lunardiplomacy	configs/lunardiplomacy.varbit	high	stem lunar_quest; script lunardiplomacy
-varbit	2425	varbit_lunar_logmulti_npc	quests/quest_dreammentor	configs/dreammentor.varbit	medium	dream mentor lunar locs
-varbit	2426	varbit_lunar_logmulti_pl	quests/quest_dreammentor	configs/dreammentor.varbit	medium	dream mentor lunar locs
-varbit	2446	varbit_lunar_monk_amulet_intro	quests/quest_lunardiplomacy	configs/lunardiplomacy.varbit	high	stem lunar_quest; script lunardiplomacy
-varbit	2444	varbit_lunar_monk_cape_intro	quests/quest_lunardiplomacy	configs/lunardiplomacy.varbit	high	stem lunar_quest; script lunardiplomacy
-varbit	2445	varbit_lunar_monk_ring_intro	quests/quest_lunardiplomacy	configs/lunardiplomacy.varbit	high	stem lunar_quest; script lunardiplomacy
-varbit	2447	varbit_lunar_monk_tanclothes_intro	quests/quest_lunardiplomacy	configs/lunardiplomacy.varbit	high	stem lunar_quest; script lunardiplomacy
-varbit	2406	varbit_lunar_num_prog	quests/quest_lunardiplomacy	configs/lunardiplomacy.varbit	high	stem lunar_quest; script lunardiplomacy
-varbit	2438	varbit_lunar_pt2_oneiro_given_amulet	quests/quest_lunardiplomacy	configs/lunardiplomacy.varbit	high	stem lunar_quest; script lunardiplomacy
-varbit	2441	varbit_lunar_pt2_oneiro_given_boots	quests/quest_lunardiplomacy	configs/lunardiplomacy.varbit	high	stem lunar_quest; script lunardiplomacy
-varbit	2437	varbit_lunar_pt2_oneiro_given_cape	quests/quest_lunardiplomacy	configs/lunardiplomacy.varbit	high	stem lunar_quest; script lunardiplomacy
-varbit	2440	varbit_lunar_pt2_oneiro_given_gloves	quests/quest_lunardiplomacy	configs/lunardiplomacy.varbit	high	stem lunar_quest; script lunardiplomacy
-varbit	2436	varbit_lunar_pt2_oneiro_given_helm	quests/quest_lunardiplomacy	configs/lunardiplomacy.varbit	high	stem lunar_quest; script lunardiplomacy
-varbit	2443	varbit_lunar_pt2_oneiro_given_ring	quests/quest_lunardiplomacy	configs/lunardiplomacy.varbit	high	stem lunar_quest; script lunardiplomacy
-varbit	2439	varbit_lunar_pt2_oneiro_given_torso	quests/quest_lunardiplomacy	configs/lunardiplomacy.varbit	high	stem lunar_quest; script lunardiplomacy
-varbit	2442	varbit_lunar_pt2_oneiro_given_trousers	quests/quest_lunardiplomacy	configs/lunardiplomacy.varbit	high	stem lunar_quest; script lunardiplomacy
-varbit	2399	varbit_lunar_quest_dicepos1	quests/quest_lunardiplomacy	configs/lunardiplomacy.varbit	high	stem lunar_quest; script lunardiplomacy
-varbit	2400	varbit_lunar_quest_dicepos2	quests/quest_lunardiplomacy	configs/lunardiplomacy.varbit	high	stem lunar_quest; script lunardiplomacy
-varbit	2401	varbit_lunar_quest_dicepos3	quests/quest_lunardiplomacy	configs/lunardiplomacy.varbit	high	stem lunar_quest; script lunardiplomacy
-varbit	2402	varbit_lunar_quest_dicepos4	quests/quest_lunardiplomacy	configs/lunardiplomacy.varbit	high	stem lunar_quest; script lunardiplomacy
-varbit	2403	varbit_lunar_quest_dicepos5	quests/quest_lunardiplomacy	configs/lunardiplomacy.varbit	high	stem lunar_quest; script lunardiplomacy
-varbit	2404	varbit_lunar_quest_dicepos6	quests/quest_lunardiplomacy	configs/lunardiplomacy.varbit	high	stem lunar_quest; script lunardiplomacy
-varbit	2448	varbit_lunar_quest_main	quests/quest_lunardiplomacy	configs/lunardiplomacy.varbit	high	stem lunar_quest; script lunardiplomacy
-varbit	2398	varbit_lunar_quest_springboard	quests/quest_lunardiplomacy	configs/lunardiplomacy.varbit	high	stem lunar_quest; script lunardiplomacy
-varbit	2431	varbit_lunar_quest_symbolpres1	quests/quest_lunardiplomacy	configs/lunardiplomacy.varbit	high	stem lunar_quest; script lunardiplomacy
-varbit	2432	varbit_lunar_quest_symbolpres2	quests/quest_lunardiplomacy	configs/lunardiplomacy.varbit	high	stem lunar_quest; script lunardiplomacy
-varbit	2433	varbit_lunar_quest_symbolpres3	quests/quest_lunardiplomacy	configs/lunardiplomacy.varbit	high	stem lunar_quest; script lunardiplomacy
-varbit	2434	varbit_lunar_quest_symbolpres4	quests/quest_lunardiplomacy	configs/lunardiplomacy.varbit	high	stem lunar_quest; script lunardiplomacy
-varbit	2435	varbit_lunar_quest_symbolpres5	quests/quest_lunardiplomacy	configs/lunardiplomacy.varbit	high	stem lunar_quest; script lunardiplomacy
-varbit	2409	varbit_lunar_skill_prog	quests/quest_lunardiplomacy	configs/lunardiplomacy.varbit	high	stem lunar_quest; script lunardiplomacy
-varbit	2407	varbit_lunar_tree_prog	quests/quest_lunardiplomacy	configs/lunardiplomacy.varbit	high	stem lunar_quest; script lunardiplomacy
-varbit	6066	varbit_ma2_all_components	minigames/minigame_magearena2	configs/magearena2.varbit	high	stem ma2; script magearena2
-varbit	6064	varbit_ma2_guthix_component	minigames/minigame_magearena2	configs/magearena2.varbit	high	stem ma2; script magearena2
-varbit	6067	varbit_ma2_progress	minigames/minigame_magearena2	configs/magearena2.varbit	high	stem ma2; script magearena2
-varbit	6063	varbit_ma2_saradomin_component	minigames/minigame_magearena2	configs/magearena2.varbit	high	stem ma2; script magearena2
-varbit	6065	varbit_ma2_zamorak_component	minigames/minigame_magearena2	configs/magearena2.varbit	high	stem ma2; script magearena2
-varbit	1335	varbit_macro_drilldemon_post_1	macro_drill_demon	configs/macro_drill_demon.varbit	high	stem drilldemon; script drill_demon
-varbit	1336	varbit_macro_drilldemon_post_2	macro_drill_demon	configs/macro_drill_demon.varbit	high	stem drilldemon; script drill_demon
-varbit	1337	varbit_macro_drilldemon_post_3	macro_drill_demon	configs/macro_drill_demon.varbit	high	stem drilldemon; script drill_demon
-varbit	1338	varbit_macro_drilldemon_post_4	macro_drill_demon	configs/macro_drill_demon.varbit	high	stem drilldemon; script drill_demon
-varbit	10056	varbit_macro_last	macro_invite	configs/macro_invite.varbit	low	shared by macro scripts, invite among
-varbit	2122	varbit_macro_pinball_complete	macro_pinball	configs/macro_pinball.varbit	high	stem pinball; script macro_pinball
-varbit	2119	varbit_macro_pinball_current	macro_pinball	configs/macro_pinball.varbit	high	stem pinball; script macro_pinball
-varbit	2120	varbit_macro_pinball_next	macro_pinball	configs/macro_pinball.varbit	high	stem pinball; script macro_pinball
-varbit	2121	varbit_macro_pinball_score	macro_pinball	configs/macro_pinball.varbit	high	stem pinball; script macro_pinball
-varbit	1547	varbit_macro_transmitted	macro_prison_pete	configs/macro_prison_pete.varbit	medium	prisonpete doors; script prison_pete
-varbit	5685	varbit_made_perm_serum	minigames/game_mortton	configs/mortton.varbit	high	script game_mortton
-varbit	11182	varbit_mag	quests/quest_meatandgreet	configs/meatandgreet.varbit	high	stem mag; script meatandgreet
-varbit	11191	varbit_mag_lelia_minotaur_chat	quests/quest_meatandgreet	configs/meatandgreet.varbit	high	stem mag; script meatandgreet
-varbit	11184	varbit_mag_meat	quests/quest_meatandgreet	configs/meatandgreet.varbit	high	stem mag; script meatandgreet
-varbit	11185	varbit_mag_portions_meat	quests/quest_meatandgreet	configs/meatandgreet.varbit	high	stem mag; script meatandgreet
-varbit	11186	varbit_mag_portions_salad	quests/quest_meatandgreet	configs/meatandgreet.varbit	high	stem mag; script meatandgreet
-varbit	11188	varbit_mag_portions_sauce	quests/quest_meatandgreet	configs/meatandgreet.varbit	high	stem mag; script meatandgreet
-varbit	11187	varbit_mag_portions_spice	quests/quest_meatandgreet	configs/meatandgreet.varbit	high	stem mag; script meatandgreet
-varbit	11183	varbit_mag_spice	quests/quest_meatandgreet	configs/meatandgreet.varbit	high	stem mag; script meatandgreet
-varbit	11190	varbit_mag_tested_kebab	quests/quest_meatandgreet	configs/meatandgreet.varbit	high	stem mag; script meatandgreet
-varbit	11189	varbit_mag_testing_kebab	quests/quest_meatandgreet	configs/meatandgreet.varbit	high	stem mag; script meatandgreet
-varbit	1773	varbit_magic_carpet_hidecarpets	areas/area_desert	configs/area_desert.varbit	high	carpet; script area_desert
-varbit	6605	varbit_magic_filter_blockcombat	skill_magic	configs/skill_magic.varbit	high	script skill_magic
-varbit	6607	varbit_magic_filter_blocklacklevel	skill_magic	configs/skill_magic.varbit	high	script skill_magic
-varbit	6608	varbit_magic_filter_blocklackrunes	skill_magic	configs/skill_magic.varbit	high	script skill_magic
-varbit	12137	varbit_magic_filter_blocklocked	skill_magic	configs/skill_magic.varbit	high	script skill_magic
-varbit	6609	varbit_magic_filter_blockteleport	skill_magic	configs/skill_magic.varbit	high	script skill_magic
-varbit	6606	varbit_magic_filter_blockutility	skill_magic	configs/skill_magic.varbit	high	script skill_magic
-varbit	6548	varbit_magic_spellbook_blockresizing	skill_magic	configs/skill_magic.varbit	high	script skill_magic
-varbit	1504	varbit_magictraining_alchem_coinreward	minigames/minigame_mta	configs/mta.varbit	high	script minigame_mta
-varbit	1505	varbit_magictraining_bonespeaches	minigames/minigame_mta	configs/mta.varbit	high	script minigame_mta
-varbit	1506	varbit_magictraining_ench_convcount	minigames/minigame_mta	configs/mta.varbit	high	script minigame_mta
-varbit	1503	varbit_magictraining_enchan_orbtotal	minigames/minigame_mta	configs/mta.varbit	high	script minigame_mta
-varbit	1499	varbit_magictraining_entra_noob	minigames/minigame_mta	configs/mta.varbit	high	script minigame_mta
-varbit	1509	varbit_magictraining_mazesolved	minigames/minigame_mta	configs/mta.varbit	high	script minigame_mta
-varbit	10059	varbit_magictraining_shop	minigames/minigame_mta	configs/mta.varbit	high	script minigame_mta
-varbit	10989	varbit_makeover_bodytype	general	configs/general.varbit	medium	script general only
-varbit	4130	varbit_makeover_interface_type	general	configs/general.varbit	medium	script general only
-varbit	1388	varbit_makinghistory_droalak_pres	quests/quest_makinghistory	configs/makinghistory.varbit	high	stem; script makinghistory
-varbit	1386	varbit_makinghistory_ghost_prog	quests/quest_makinghistory	configs/makinghistory.varbit	high	stem; script makinghistory
-varbit	1387	varbit_makinghistory_melina_pres	quests/quest_makinghistory	configs/makinghistory.varbit	high	stem; script makinghistory
-varbit	1390	varbit_makinghistory_objloc	quests/quest_makinghistory	configs/makinghistory.varbit	high	stem; script makinghistory
-varbit	1383	varbit_makinghistory_prog	quests/quest_makinghistory	configs/makinghistory.varbit	high	stem; script makinghistory
-varbit	1384	varbit_makinghistory_trader_prog	quests/quest_makinghistory	configs/makinghistory.varbit	high	stem; script makinghistory
-varbit	1385	varbit_makinghistory_warr_prog	quests/quest_makinghistory	configs/makinghistory.varbit	high	stem; script makinghistory
-varbit	3467	varbit_master_clues_completed_deprecated	skill_construction	configs/skill_construction.varbit	low	script skill_construction only
+varbit	7797	varbit_lovaquest_electricity	quests/quest_forsakentower	forsakentower.varbit	high	stem lovaquest; script forsakentower
+varbit	7809	varbit_lovaquest_fluid_setup	quests/quest_forsakentower	forsakentower.varbit	high	stem lovaquest; script forsakentower
+varbit	7805	varbit_lovaquest_foundcrank	quests/quest_forsakentower	forsakentower.varbit	high	stem lovaquest; script forsakentower
+varbit	7804	varbit_lovaquest_foundhammer	quests/quest_forsakentower	forsakentower.varbit	high	stem lovaquest; script forsakentower
+varbit	7806	varbit_lovaquest_foundjugs	quests/quest_forsakentower	forsakentower.varbit	high	stem lovaquest; script forsakentower
+varbit	7808	varbit_lovaquest_foundnotes	quests/quest_forsakentower	forsakentower.varbit	high	stem lovaquest; script forsakentower
+varbit	7798	varbit_lovaquest_furnace	quests/quest_forsakentower	forsakentower.varbit	high	stem lovaquest; script forsakentower
+varbit	7841	varbit_lovaquest_power_grid_f1	quests/quest_forsakentower	forsakentower.varbit	high	stem lovaquest; script forsakentower
+varbit	7842	varbit_lovaquest_power_grid_f2	quests/quest_forsakentower	forsakentower.varbit	high	stem lovaquest; script forsakentower
+varbit	7843	varbit_lovaquest_power_grid_f3	quests/quest_forsakentower	forsakentower.varbit	high	stem lovaquest; script forsakentower
+varbit	7844	varbit_lovaquest_power_grid_f4	quests/quest_forsakentower	forsakentower.varbit	high	stem lovaquest; script forsakentower
+varbit	7845	varbit_lovaquest_power_grid_f5	quests/quest_forsakentower	forsakentower.varbit	high	stem lovaquest; script forsakentower
+varbit	7846	varbit_lovaquest_power_grid_f6	quests/quest_forsakentower	forsakentower.varbit	high	stem lovaquest; script forsakentower
+varbit	7811	varbit_lovaquest_power_grid_a1	quests/quest_forsakentower	forsakentower.varbit	high	stem lovaquest; script forsakentower
+varbit	7812	varbit_lovaquest_power_grid_a2	quests/quest_forsakentower	forsakentower.varbit	high	stem lovaquest; script forsakentower
+varbit	7813	varbit_lovaquest_power_grid_a3	quests/quest_forsakentower	forsakentower.varbit	high	stem lovaquest; script forsakentower
+varbit	7814	varbit_lovaquest_power_grid_a4	quests/quest_forsakentower	forsakentower.varbit	high	stem lovaquest; script forsakentower
+varbit	7815	varbit_lovaquest_power_grid_a5	quests/quest_forsakentower	forsakentower.varbit	high	stem lovaquest; script forsakentower
+varbit	7816	varbit_lovaquest_power_grid_a6	quests/quest_forsakentower	forsakentower.varbit	high	stem lovaquest; script forsakentower
+varbit	7817	varbit_lovaquest_power_grid_b1	quests/quest_forsakentower	forsakentower.varbit	high	stem lovaquest; script forsakentower
+varbit	7818	varbit_lovaquest_power_grid_b2	quests/quest_forsakentower	forsakentower.varbit	high	stem lovaquest; script forsakentower
+varbit	7819	varbit_lovaquest_power_grid_b3	quests/quest_forsakentower	forsakentower.varbit	high	stem lovaquest; script forsakentower
+varbit	7820	varbit_lovaquest_power_grid_b4	quests/quest_forsakentower	forsakentower.varbit	high	stem lovaquest; script forsakentower
+varbit	7821	varbit_lovaquest_power_grid_b5	quests/quest_forsakentower	forsakentower.varbit	high	stem lovaquest; script forsakentower
+varbit	7822	varbit_lovaquest_power_grid_b6	quests/quest_forsakentower	forsakentower.varbit	high	stem lovaquest; script forsakentower
+varbit	7823	varbit_lovaquest_power_grid_c1	quests/quest_forsakentower	forsakentower.varbit	high	stem lovaquest; script forsakentower
+varbit	7824	varbit_lovaquest_power_grid_c2	quests/quest_forsakentower	forsakentower.varbit	high	stem lovaquest; script forsakentower
+varbit	7825	varbit_lovaquest_power_grid_c3	quests/quest_forsakentower	forsakentower.varbit	high	stem lovaquest; script forsakentower
+varbit	7826	varbit_lovaquest_power_grid_c4	quests/quest_forsakentower	forsakentower.varbit	high	stem lovaquest; script forsakentower
+varbit	7827	varbit_lovaquest_power_grid_c5	quests/quest_forsakentower	forsakentower.varbit	high	stem lovaquest; script forsakentower
+varbit	7828	varbit_lovaquest_power_grid_c6	quests/quest_forsakentower	forsakentower.varbit	high	stem lovaquest; script forsakentower
+varbit	7829	varbit_lovaquest_power_grid_d1	quests/quest_forsakentower	forsakentower.varbit	high	stem lovaquest; script forsakentower
+varbit	7830	varbit_lovaquest_power_grid_d2	quests/quest_forsakentower	forsakentower.varbit	high	stem lovaquest; script forsakentower
+varbit	7831	varbit_lovaquest_power_grid_d3	quests/quest_forsakentower	forsakentower.varbit	high	stem lovaquest; script forsakentower
+varbit	7832	varbit_lovaquest_power_grid_d4	quests/quest_forsakentower	forsakentower.varbit	high	stem lovaquest; script forsakentower
+varbit	7833	varbit_lovaquest_power_grid_d5	quests/quest_forsakentower	forsakentower.varbit	high	stem lovaquest; script forsakentower
+varbit	7834	varbit_lovaquest_power_grid_d6	quests/quest_forsakentower	forsakentower.varbit	high	stem lovaquest; script forsakentower
+varbit	7835	varbit_lovaquest_power_grid_e1	quests/quest_forsakentower	forsakentower.varbit	high	stem lovaquest; script forsakentower
+varbit	7836	varbit_lovaquest_power_grid_e2	quests/quest_forsakentower	forsakentower.varbit	high	stem lovaquest; script forsakentower
+varbit	7837	varbit_lovaquest_power_grid_e3	quests/quest_forsakentower	forsakentower.varbit	high	stem lovaquest; script forsakentower
+varbit	7838	varbit_lovaquest_power_grid_e4	quests/quest_forsakentower	forsakentower.varbit	high	stem lovaquest; script forsakentower
+varbit	7839	varbit_lovaquest_power_grid_e5	quests/quest_forsakentower	forsakentower.varbit	high	stem lovaquest; script forsakentower
+varbit	7840	varbit_lovaquest_power_grid_e6	quests/quest_forsakentower	forsakentower.varbit	high	stem lovaquest; script forsakentower
+varbit	7803	varbit_lovaquest_power_grid_shuffle	quests/quest_forsakentower	forsakentower.varbit	high	stem lovaquest; script forsakentower
+varbit	7847	varbit_lovaquest_pylon_1	quests/quest_forsakentower	forsakentower.varbit	high	stem lovaquest; script forsakentower
+varbit	7848	varbit_lovaquest_pylon_2	quests/quest_forsakentower	forsakentower.varbit	high	stem lovaquest; script forsakentower
+varbit	7849	varbit_lovaquest_pylon_3	quests/quest_forsakentower	forsakentower.varbit	high	stem lovaquest; script forsakentower
+varbit	7807	varbit_lovaquest_pylon_setup	quests/quest_forsakentower	forsakentower.varbit	high	stem lovaquest; script forsakentower
+varbit	7799	varbit_lovaquest_refinery	quests/quest_forsakentower	forsakentower.varbit	high	stem lovaquest; script forsakentower
+varbit	7801	varbit_lovaquest_reward	quests/quest_forsakentower	forsakentower.varbit	high	stem lovaquest; script forsakentower
+varbit	4495	varbit_lumbridge_diary_easy_complete	interface_diaries	interface_diaries.varbit	high	diary stem; script interface_diaries
+varbit	4498	varbit_lumbridge_diary_elite_complete	interface_diaries	interface_diaries.varbit	high	diary stem; script interface_diaries
+varbit	4497	varbit_lumbridge_diary_hard_complete	interface_diaries	interface_diaries.varbit	high	diary stem; script interface_diaries
+varbit	4496	varbit_lumbridge_diary_medium_complete	interface_diaries	interface_diaries.varbit	high	diary stem; script interface_diaries
+varbit	6311	varbit_lumbridge_easy_count	interface_diaries	interface_diaries.varbit	high	diary stem; script interface_diaries
+varbit	6314	varbit_lumbridge_elite_count	interface_diaries	interface_diaries.varbit	high	diary stem; script interface_diaries
+varbit	4538	varbit_lumbridge_elite_reward	skill_slayer	skill_slayer.varbit	low	script skill_slayer only
+varbit	4553	varbit_lumbridge_energy_restore	general	general.varbit	medium	script general only
+varbit	16839	varbit_lumbridge_guide_met	areas/lumbridge	lumbridge.varbit	high	lumbridge guide; script area folder
+varbit	6313	varbit_lumbridge_hard_count	interface_diaries	interface_diaries.varbit	high	diary stem; script interface_diaries
+varbit	6312	varbit_lumbridge_med_count	interface_diaries	interface_diaries.varbit	high	diary stem; script interface_diaries
+varbit	2430	varbit_lunar_brazier_lit	quests/quest_dreammentor	dreammentor.varbit	medium	dream mentor lunar locs
+varbit	5006	varbit_lunar_contact_lastid	skill_magic	skill_magic.varbit	medium	script skill_magic
+varbit	2410	varbit_lunar_dice_prog	quests/quest_lunardiplomacy	lunardiplomacy.varbit	high	stem lunar_quest; script lunardiplomacy
+varbit	2405	varbit_lunar_emote_prog	quests/quest_lunardiplomacy	lunardiplomacy.varbit	high	stem lunar_quest; script lunardiplomacy
+varbit	2408	varbit_lunar_floor_prog	quests/quest_lunardiplomacy	lunardiplomacy.varbit	high	stem lunar_quest; script lunardiplomacy
+varbit	2425	varbit_lunar_logmulti_npc	quests/quest_dreammentor	dreammentor.varbit	medium	dream mentor lunar locs
+varbit	2426	varbit_lunar_logmulti_pl	quests/quest_dreammentor	dreammentor.varbit	medium	dream mentor lunar locs
+varbit	2446	varbit_lunar_monk_amulet_intro	quests/quest_lunardiplomacy	lunardiplomacy.varbit	high	stem lunar_quest; script lunardiplomacy
+varbit	2444	varbit_lunar_monk_cape_intro	quests/quest_lunardiplomacy	lunardiplomacy.varbit	high	stem lunar_quest; script lunardiplomacy
+varbit	2445	varbit_lunar_monk_ring_intro	quests/quest_lunardiplomacy	lunardiplomacy.varbit	high	stem lunar_quest; script lunardiplomacy
+varbit	2447	varbit_lunar_monk_tanclothes_intro	quests/quest_lunardiplomacy	lunardiplomacy.varbit	high	stem lunar_quest; script lunardiplomacy
+varbit	2406	varbit_lunar_num_prog	quests/quest_lunardiplomacy	lunardiplomacy.varbit	high	stem lunar_quest; script lunardiplomacy
+varbit	2438	varbit_lunar_pt2_oneiro_given_amulet	quests/quest_lunardiplomacy	lunardiplomacy.varbit	high	stem lunar_quest; script lunardiplomacy
+varbit	2441	varbit_lunar_pt2_oneiro_given_boots	quests/quest_lunardiplomacy	lunardiplomacy.varbit	high	stem lunar_quest; script lunardiplomacy
+varbit	2437	varbit_lunar_pt2_oneiro_given_cape	quests/quest_lunardiplomacy	lunardiplomacy.varbit	high	stem lunar_quest; script lunardiplomacy
+varbit	2440	varbit_lunar_pt2_oneiro_given_gloves	quests/quest_lunardiplomacy	lunardiplomacy.varbit	high	stem lunar_quest; script lunardiplomacy
+varbit	2436	varbit_lunar_pt2_oneiro_given_helm	quests/quest_lunardiplomacy	lunardiplomacy.varbit	high	stem lunar_quest; script lunardiplomacy
+varbit	2443	varbit_lunar_pt2_oneiro_given_ring	quests/quest_lunardiplomacy	lunardiplomacy.varbit	high	stem lunar_quest; script lunardiplomacy
+varbit	2439	varbit_lunar_pt2_oneiro_given_torso	quests/quest_lunardiplomacy	lunardiplomacy.varbit	high	stem lunar_quest; script lunardiplomacy
+varbit	2442	varbit_lunar_pt2_oneiro_given_trousers	quests/quest_lunardiplomacy	lunardiplomacy.varbit	high	stem lunar_quest; script lunardiplomacy
+varbit	2399	varbit_lunar_quest_dicepos1	quests/quest_lunardiplomacy	lunardiplomacy.varbit	high	stem lunar_quest; script lunardiplomacy
+varbit	2400	varbit_lunar_quest_dicepos2	quests/quest_lunardiplomacy	lunardiplomacy.varbit	high	stem lunar_quest; script lunardiplomacy
+varbit	2401	varbit_lunar_quest_dicepos3	quests/quest_lunardiplomacy	lunardiplomacy.varbit	high	stem lunar_quest; script lunardiplomacy
+varbit	2402	varbit_lunar_quest_dicepos4	quests/quest_lunardiplomacy	lunardiplomacy.varbit	high	stem lunar_quest; script lunardiplomacy
+varbit	2403	varbit_lunar_quest_dicepos5	quests/quest_lunardiplomacy	lunardiplomacy.varbit	high	stem lunar_quest; script lunardiplomacy
+varbit	2404	varbit_lunar_quest_dicepos6	quests/quest_lunardiplomacy	lunardiplomacy.varbit	high	stem lunar_quest; script lunardiplomacy
+varbit	2448	varbit_lunar_quest_main	quests/quest_lunardiplomacy	lunardiplomacy.varbit	high	stem lunar_quest; script lunardiplomacy
+varbit	2398	varbit_lunar_quest_springboard	quests/quest_lunardiplomacy	lunardiplomacy.varbit	high	stem lunar_quest; script lunardiplomacy
+varbit	2431	varbit_lunar_quest_symbolpres1	quests/quest_lunardiplomacy	lunardiplomacy.varbit	high	stem lunar_quest; script lunardiplomacy
+varbit	2432	varbit_lunar_quest_symbolpres2	quests/quest_lunardiplomacy	lunardiplomacy.varbit	high	stem lunar_quest; script lunardiplomacy
+varbit	2433	varbit_lunar_quest_symbolpres3	quests/quest_lunardiplomacy	lunardiplomacy.varbit	high	stem lunar_quest; script lunardiplomacy
+varbit	2434	varbit_lunar_quest_symbolpres4	quests/quest_lunardiplomacy	lunardiplomacy.varbit	high	stem lunar_quest; script lunardiplomacy
+varbit	2435	varbit_lunar_quest_symbolpres5	quests/quest_lunardiplomacy	lunardiplomacy.varbit	high	stem lunar_quest; script lunardiplomacy
+varbit	2409	varbit_lunar_skill_prog	quests/quest_lunardiplomacy	lunardiplomacy.varbit	high	stem lunar_quest; script lunardiplomacy
+varbit	2407	varbit_lunar_tree_prog	quests/quest_lunardiplomacy	lunardiplomacy.varbit	high	stem lunar_quest; script lunardiplomacy
+varbit	6066	varbit_ma2_all_components	minigames/minigame_magearena2	magearena2.varbit	high	stem ma2; script magearena2
+varbit	6064	varbit_ma2_guthix_component	minigames/minigame_magearena2	magearena2.varbit	high	stem ma2; script magearena2
+varbit	6067	varbit_ma2_progress	minigames/minigame_magearena2	magearena2.varbit	high	stem ma2; script magearena2
+varbit	6063	varbit_ma2_saradomin_component	minigames/minigame_magearena2	magearena2.varbit	high	stem ma2; script magearena2
+varbit	6065	varbit_ma2_zamorak_component	minigames/minigame_magearena2	magearena2.varbit	high	stem ma2; script magearena2
+varbit	1335	varbit_macro_drilldemon_post_1	macro_drill_demon	macro_drill_demon.varbit	high	stem drilldemon; script drill_demon
+varbit	1336	varbit_macro_drilldemon_post_2	macro_drill_demon	macro_drill_demon.varbit	high	stem drilldemon; script drill_demon
+varbit	1337	varbit_macro_drilldemon_post_3	macro_drill_demon	macro_drill_demon.varbit	high	stem drilldemon; script drill_demon
+varbit	1338	varbit_macro_drilldemon_post_4	macro_drill_demon	macro_drill_demon.varbit	high	stem drilldemon; script drill_demon
+varbit	10056	varbit_macro_last	macro_invite	macro_invite.varbit	low	shared by macro scripts, invite among
+varbit	2122	varbit_macro_pinball_complete	macro_pinball	macro_pinball.varbit	high	stem pinball; script macro_pinball
+varbit	2119	varbit_macro_pinball_current	macro_pinball	macro_pinball.varbit	high	stem pinball; script macro_pinball
+varbit	2120	varbit_macro_pinball_next	macro_pinball	macro_pinball.varbit	high	stem pinball; script macro_pinball
+varbit	2121	varbit_macro_pinball_score	macro_pinball	macro_pinball.varbit	high	stem pinball; script macro_pinball
+varbit	1547	varbit_macro_transmitted	macro_prison_pete	macro_prison_pete.varbit	medium	prisonpete doors; script prison_pete
+varbit	5685	varbit_made_perm_serum	minigames/game_mortton	mortton.varbit	high	script game_mortton
+varbit	11182	varbit_mag	quests/quest_meatandgreet	meatandgreet.varbit	high	stem mag; script meatandgreet
+varbit	11191	varbit_mag_lelia_minotaur_chat	quests/quest_meatandgreet	meatandgreet.varbit	high	stem mag; script meatandgreet
+varbit	11184	varbit_mag_meat	quests/quest_meatandgreet	meatandgreet.varbit	high	stem mag; script meatandgreet
+varbit	11185	varbit_mag_portions_meat	quests/quest_meatandgreet	meatandgreet.varbit	high	stem mag; script meatandgreet
+varbit	11186	varbit_mag_portions_salad	quests/quest_meatandgreet	meatandgreet.varbit	high	stem mag; script meatandgreet
+varbit	11188	varbit_mag_portions_sauce	quests/quest_meatandgreet	meatandgreet.varbit	high	stem mag; script meatandgreet
+varbit	11187	varbit_mag_portions_spice	quests/quest_meatandgreet	meatandgreet.varbit	high	stem mag; script meatandgreet
+varbit	11183	varbit_mag_spice	quests/quest_meatandgreet	meatandgreet.varbit	high	stem mag; script meatandgreet
+varbit	11190	varbit_mag_tested_kebab	quests/quest_meatandgreet	meatandgreet.varbit	high	stem mag; script meatandgreet
+varbit	11189	varbit_mag_testing_kebab	quests/quest_meatandgreet	meatandgreet.varbit	high	stem mag; script meatandgreet
+varbit	1773	varbit_magic_carpet_hidecarpets	areas/area_desert	area_desert.varbit	high	carpet; script area_desert
+varbit	6605	varbit_magic_filter_blockcombat	skill_magic	skill_magic.varbit	high	script skill_magic
+varbit	6607	varbit_magic_filter_blocklacklevel	skill_magic	skill_magic.varbit	high	script skill_magic
+varbit	6608	varbit_magic_filter_blocklackrunes	skill_magic	skill_magic.varbit	high	script skill_magic
+varbit	12137	varbit_magic_filter_blocklocked	skill_magic	skill_magic.varbit	high	script skill_magic
+varbit	6609	varbit_magic_filter_blockteleport	skill_magic	skill_magic.varbit	high	script skill_magic
+varbit	6606	varbit_magic_filter_blockutility	skill_magic	skill_magic.varbit	high	script skill_magic
+varbit	6548	varbit_magic_spellbook_blockresizing	skill_magic	skill_magic.varbit	high	script skill_magic
+varbit	1504	varbit_magictraining_alchem_coinreward	minigames/minigame_mta	mta.varbit	high	script minigame_mta
+varbit	1505	varbit_magictraining_bonespeaches	minigames/minigame_mta	mta.varbit	high	script minigame_mta
+varbit	1506	varbit_magictraining_ench_convcount	minigames/minigame_mta	mta.varbit	high	script minigame_mta
+varbit	1503	varbit_magictraining_enchan_orbtotal	minigames/minigame_mta	mta.varbit	high	script minigame_mta
+varbit	1499	varbit_magictraining_entra_noob	minigames/minigame_mta	mta.varbit	high	script minigame_mta
+varbit	1509	varbit_magictraining_mazesolved	minigames/minigame_mta	mta.varbit	high	script minigame_mta
+varbit	10059	varbit_magictraining_shop	minigames/minigame_mta	mta.varbit	high	script minigame_mta
+varbit	10989	varbit_makeover_bodytype	general	general.varbit	medium	script general only
+varbit	4130	varbit_makeover_interface_type	general	general.varbit	medium	script general only
+varbit	1388	varbit_makinghistory_droalak_pres	quests/quest_makinghistory	makinghistory.varbit	high	stem; script makinghistory
+varbit	1386	varbit_makinghistory_ghost_prog	quests/quest_makinghistory	makinghistory.varbit	high	stem; script makinghistory
+varbit	1387	varbit_makinghistory_melina_pres	quests/quest_makinghistory	makinghistory.varbit	high	stem; script makinghistory
+varbit	1390	varbit_makinghistory_objloc	quests/quest_makinghistory	makinghistory.varbit	high	stem; script makinghistory
+varbit	1383	varbit_makinghistory_prog	quests/quest_makinghistory	makinghistory.varbit	high	stem; script makinghistory
+varbit	1384	varbit_makinghistory_trader_prog	quests/quest_makinghistory	makinghistory.varbit	high	stem; script makinghistory
+varbit	1385	varbit_makinghistory_warr_prog	quests/quest_makinghistory	makinghistory.varbit	high	stem; script makinghistory
+varbit	3467	varbit_master_clues_completed_deprecated	skill_construction	skill_construction.varbit	low	script skill_construction only
 varbit	4801	varbit_max_multi_log	stay	-	high	no scripts; no recognizable owner
 varbit	16779	varbit_mba	stay	-	medium	mba stem unidentified; no folder
 varbit	16782	varbit_mba_mudfoot_vis	stay	-	medium	mba stem unidentified; no folder
-varbit	2240	varbit_mcannon_railing1_fixed	quests/quest_mcannon	configs/mcannon.varbit	high	stem; script mcannon
-varbit	2241	varbit_mcannon_railing2_fixed	quests/quest_mcannon	configs/mcannon.varbit	high	stem; script mcannon
-varbit	2242	varbit_mcannon_railing3_fixed	quests/quest_mcannon	configs/mcannon.varbit	high	stem; script mcannon
-varbit	2243	varbit_mcannon_railing4_fixed	quests/quest_mcannon	configs/mcannon.varbit	high	stem; script mcannon
-varbit	2244	varbit_mcannon_railing5_fixed	quests/quest_mcannon	configs/mcannon.varbit	high	stem; script mcannon
-varbit	2245	varbit_mcannon_railing6_fixed	quests/quest_mcannon	configs/mcannon.varbit	high	stem; script mcannon
-varbit	2238	varbit_mcannon_safety_on	quests/quest_mcannon	configs/mcannon.varbit	high	stem; script mcannon
-varbit	2239	varbit_mcannon_spring_set	quests/quest_mcannon	configs/mcannon.varbit	high	stem; script mcannon
-varbit	2246	varbit_mcannon_taken_corpse	quests/quest_mcannon	configs/mcannon.varbit	high	stem; script mcannon
-varbit	2235	varbit_mcannonmulti_tool1	quests/quest_mcannon	configs/mcannon.varbit	high	stem; script mcannon
-varbit	2236	varbit_mcannonmulti_tool2	quests/quest_mcannon	configs/mcannon.varbit	high	stem; script mcannon
-varbit	2237	varbit_mcannonmulti_tool3	quests/quest_mcannon	configs/mcannon.varbit	high	stem; script mcannon
-varbit	267	varbit_mdaughter_bear_discovery	quests/quest_mountaindaughter	configs/mountaindaughter.varbit	high	stem; script mountaindaughter
-varbit	268	varbit_mdaughter_bear_mayattack	quests/quest_mountaindaughter	configs/mountaindaughter.varbit	high	stem; script mountaindaughter
-varbit	269	varbit_mdaughter_bear_multi_state	quests/quest_mountaindaughter	configs/mountaindaughter.varbit	high	stem; script mountaindaughter
-varbit	265	varbit_mdaughter_brundt_done	quests/quest_mountaindaughter	configs/mountaindaughter.varbit	high	stem; script mountaindaughter
-varbit	273	varbit_mdaughter_burial_state	quests/quest_mountaindaughter	configs/mountaindaughter.varbit	high	stem; script mountaindaughter
-varbit	263	varbit_mdaughter_food_var	quests/quest_mountaindaughter	configs/mountaindaughter.varbit	high	stem; script mountaindaughter
-varbit	270	varbit_mdaughter_hamal_heardofbear	quests/quest_mountaindaughter	configs/mountaindaughter.varbit	high	stem; script mountaindaughter
-varbit	272	varbit_mdaughter_hamal_heardofburial	quests/quest_mountaindaughter	configs/mountaindaughter.varbit	high	stem; script mountaindaughter
-varbit	264	varbit_mdaughter_hamal_heardofdeath	quests/quest_mountaindaughter	configs/mountaindaughter.varbit	high	stem; script mountaindaughter
-varbit	266	varbit_mdaughter_hamal_relations_done	quests/quest_mountaindaughter	configs/mountaindaughter.varbit	high	stem; script mountaindaughter
-varbit	261	varbit_mdaughter_mud_var	quests/quest_mountaindaughter	configs/mountaindaughter.varbit	high	stem; script mountaindaughter
-varbit	260	varbit_mdaughter_quest_var	quests/quest_mountaindaughter	configs/mountaindaughter.varbit	high	stem; script mountaindaughter
-varbit	271	varbit_mdaughter_ragnar_gavenecklace	quests/quest_mountaindaughter	configs/mountaindaughter.varbit	high	stem; script mountaindaughter
-varbit	262	varbit_mdaughter_relations_var	quests/quest_mountaindaughter	configs/mountaindaughter.varbit	high	stem; script mountaindaughter
-varbit	3464	varbit_medium_clues_completed_deprecated	skill_construction	configs/skill_construction.varbit	low	script skill_construction only
-varbit	4920	varbit_mill_flour	general_use	configs/general_use.varbit	high	script general_use mill
-varbit	5325	varbit_mill_showflour	general_use	configs/general_use.varbit	high	script general_use mill
-varbit	6719	varbit_minimap_state	general	configs/general.varbit	medium	used by many quests
-varbit	12986	varbit_minimap_toggle	interface_orbs	configs/interface_orbs.varbit	high	script interface_orbs
-varbit	14162	varbit_miniquests_completed_count	quests	configs/quests.varbit	medium	spans several quests
-varbit	5669	varbit_minnow_access	skill_fishing	configs/skill_fishing.varbit	medium	minnow fisherman; hint skill_fishing
-varbit	14606	varbit_misc_acceptedtorule	quests/quest_misc	configs/misc.varbit	high	stem misc; script quest_misc
-varbit	73	varbit_misc_affection	quests/quest_misc	configs/misc.varbit	high	stem misc; script quest_misc
-varbit	72	varbit_misc_approval	quests/quest_misc	configs/misc.varbit	high	stem misc; script quest_misc
-varbit	74	varbit_misc_coffers	quests/quest_misc	configs/misc.varbit	high	stem misc; script quest_misc
-varbit	2137	varbit_misc_compostpatch_multivar	skill_farming	configs/skill_farming.varbit	medium	farming patch locs
-varbit	2138	varbit_misc_flax_multivar	skill_farming	configs/skill_farming.varbit	medium	farming patch locs
-varbit	77	varbit_misc_grantedaudience	quests/quest_misc	configs/misc.varbit	high	stem misc; script quest_misc
-varbit	2139	varbit_misc_herb_multivar	skill_farming	configs/skill_farming.varbit	medium	farming patch locs
-varbit	79	varbit_misc_killed	areas/area_miscellania	configs/area_miscellania.varbit	medium	script area_miscellania
-varbit	14607	varbit_misc_partner_multivar	quests/quest_misc	configs/misc.varbit	high	stem misc; script quest_misc
-varbit	85	varbit_misc_s1_d1	quests/quest_misc	configs/misc.varbit	high	stem misc; script quest_misc
-varbit	86	varbit_misc_s1_d2	quests/quest_misc	configs/misc.varbit	high	stem misc; script quest_misc
-varbit	87	varbit_misc_s1_d3	quests/quest_misc	configs/misc.varbit	high	stem misc; script quest_misc
-varbit	96	varbit_misc_s1_emote	quests/quest_misc	configs/misc.varbit	high	stem misc; script quest_misc
-varbit	94	varbit_misc_s1_give	quests/quest_misc	configs/misc.varbit	high	stem misc; script quest_misc
-varbit	88	varbit_misc_s2_d1	quests/quest_misc	configs/misc.varbit	high	stem misc; script quest_misc
-varbit	89	varbit_misc_s2_d2	quests/quest_misc	configs/misc.varbit	high	stem misc; script quest_misc
-varbit	90	varbit_misc_s2_d3	quests/quest_misc	configs/misc.varbit	high	stem misc; script quest_misc
-varbit	95	varbit_misc_s2_give	quests/quest_misc	configs/misc.varbit	high	stem misc; script quest_misc
-varbit	91	varbit_misc_s3_d1	quests/quest_misc	configs/misc.varbit	high	stem misc; script quest_misc
-varbit	92	varbit_misc_s3_d2	quests/quest_misc	configs/misc.varbit	high	stem misc; script quest_misc
-varbit	93	varbit_misc_s3_d3	quests/quest_misc	configs/misc.varbit	high	stem misc; script quest_misc
-varbit	97	varbit_misc_s3_emote	quests/quest_misc	configs/misc.varbit	high	stem misc; script quest_misc
-varbit	76	varbit_misc_toldking	quests/quest_misc	configs/misc.varbit	high	stem misc; script quest_misc
-varbit	2136	varbit_misc_wateringpatch_multivar	skill_farming	configs/skill_farming.varbit	medium	farming patch locs
-varbit	2135	varbit_misc_weedingpatch_multivar	skill_farming	configs/skill_farming.varbit	medium	farming patch locs
-varbit	4039	varbit_mistmyst_candle1	quests/quest_misthalinmystery	configs/misthalinmystery.varbit	high	stem; script misthalinmystery
-varbit	4040	varbit_mistmyst_candle2	quests/quest_misthalinmystery	configs/misthalinmystery.varbit	high	stem; script misthalinmystery
-varbit	4041	varbit_mistmyst_candle3	quests/quest_misthalinmystery	configs/misthalinmystery.varbit	high	stem; script misthalinmystery
-varbit	4042	varbit_mistmyst_candle4	quests/quest_misthalinmystery	configs/misthalinmystery.varbit	high	stem; script misthalinmystery
-varbit	4043	varbit_mistmyst_candles	quests/quest_misthalinmystery	configs/misthalinmystery.varbit	high	stem; script misthalinmystery
-varbit	4052	varbit_mistmyst_diamond_switched	quests/quest_misthalinmystery	configs/misthalinmystery.varbit	high	stem; script misthalinmystery
-varbit	4054	varbit_mistmyst_emerald_switched	quests/quest_misthalinmystery	configs/misthalinmystery.varbit	high	stem; script misthalinmystery
-varbit	4057	varbit_mistmyst_gems_switched	quests/quest_misthalinmystery	configs/misthalinmystery.varbit	high	stem; script misthalinmystery
-varbit	4055	varbit_mistmyst_onyx_switched	quests/quest_misthalinmystery	configs/misthalinmystery.varbit	high	stem; script misthalinmystery
-varbit	4046	varbit_mistmyst_piano_a	quests/quest_misthalinmystery	configs/misthalinmystery.varbit	high	stem; script misthalinmystery
-varbit	4049	varbit_mistmyst_piano_attempts	quests/quest_misthalinmystery	configs/misthalinmystery.varbit	high	stem; script misthalinmystery
-varbit	4044	varbit_mistmyst_piano_d1	quests/quest_misthalinmystery	configs/misthalinmystery.varbit	high	stem; script misthalinmystery
-varbit	4047	varbit_mistmyst_piano_d2	quests/quest_misthalinmystery	configs/misthalinmystery.varbit	high	stem; script misthalinmystery
-varbit	4048	varbit_mistmyst_piano_dead	quests/quest_misthalinmystery	configs/misthalinmystery.varbit	high	stem; script misthalinmystery
-varbit	4045	varbit_mistmyst_piano_e	quests/quest_misthalinmystery	configs/misthalinmystery.varbit	high	stem; script misthalinmystery
-varbit	3468	varbit_mistmyst_progress	quests/quest_misthalinmystery	configs/misthalinmystery.varbit	high	stem; script misthalinmystery
-varbit	4056	varbit_mistmyst_ruby_switched	quests/quest_misthalinmystery	configs/misthalinmystery.varbit	high	stem; script misthalinmystery
-varbit	4051	varbit_mistmyst_sapphire_switched	quests/quest_misthalinmystery	configs/misthalinmystery.varbit	high	stem; script misthalinmystery
-varbit	4050	varbit_mistmyst_switch_attempts	quests/quest_misthalinmystery	configs/misthalinmystery.varbit	high	stem; script misthalinmystery
-varbit	4265	varbit_mistmyst_xpreward	quests/quest_misthalinmystery	configs/misthalinmystery.varbit	high	stem; script misthalinmystery
-varbit	4053	varbit_mistmyst_zenyte_switched	quests/quest_misthalinmystery	configs/misthalinmystery.varbit	high	stem; script misthalinmystery
-varbit	5030	varbit_mm2_antias_clue	quests/quest_monkeymadnessii	configs/monkeymadnessii.varbit	high	stem mm2; script monkeymadnessii
-varbit	5068	varbit_mm2_breach_kc	quests/quest_monkeymadnessii	configs/monkeymadnessii.varbit	high	stem mm2; script monkeymadnessii
-varbit	5072	varbit_mm2_cutscene_lever	quests/quest_monkeymadnessii	configs/monkeymadnessii.varbit	high	stem mm2; script monkeymadnessii
-varbit	5039	varbit_mm2_found_handkerchief	quests/quest_monkeymadnessii	configs/monkeymadnessii.varbit	high	stem mm2; script monkeymadnessii
-varbit	5028	varbit_mm2_found_note	quests/quest_monkeymadnessii	configs/monkeymadnessii.varbit	high	stem mm2; script monkeymadnessii
-varbit	5066	varbit_mm2_keef_challenge	quests/quest_monkeymadnessii	configs/monkeymadnessii.varbit	high	stem mm2; script monkeymadnessii
-varbit	5067	varbit_mm2_kob_challenge	quests/quest_monkeymadnessii	configs/monkeymadnessii.varbit	high	stem mm2; script monkeymadnessii
-varbit	5040	varbit_mm2_le_smith_pos	quests/quest_monkeymadnessii	configs/monkeymadnessii.varbit	high	stem mm2; script monkeymadnessii
-varbit	5029	varbit_mm2_maze_return	quests/quest_monkeymadnessii	configs/monkeymadnessii.varbit	high	stem mm2; script monkeymadnessii
-varbit	5038	varbit_mm2_nieve_at_tree	quests/quest_monkeymadnessii	configs/monkeymadnessii.varbit	high	stem mm2; script monkeymadnessii
-varbit	5034	varbit_mm2_ogre_defeated	quests/quest_monkeymadnessii	configs/monkeymadnessii.varbit	high	stem mm2; script monkeymadnessii
-varbit	5041	varbit_mm2_platform_target_1	quests/quest_monkeymadnessii	configs/monkeymadnessii.varbit	high	stem mm2; script monkeymadnessii
-varbit	5042	varbit_mm2_platform_target_2	quests/quest_monkeymadnessii	configs/monkeymadnessii.varbit	high	stem mm2; script monkeymadnessii
-varbit	5043	varbit_mm2_platform_target_3	quests/quest_monkeymadnessii	configs/monkeymadnessii.varbit	high	stem mm2; script monkeymadnessii
-varbit	5044	varbit_mm2_platform_target_4	quests/quest_monkeymadnessii	configs/monkeymadnessii.varbit	high	stem mm2; script monkeymadnessii
-varbit	5045	varbit_mm2_platform_target_5	quests/quest_monkeymadnessii	configs/monkeymadnessii.varbit	high	stem mm2; script monkeymadnessii
-varbit	5046	varbit_mm2_platform_target_6	quests/quest_monkeymadnessii	configs/monkeymadnessii.varbit	high	stem mm2; script monkeymadnessii
-varbit	5047	varbit_mm2_platform_targets	quests/quest_monkeymadnessii	configs/monkeymadnessii.varbit	high	stem mm2; script monkeymadnessii
-varbit	5027	varbit_mm2_progress	quests/quest_monkeymadnessii	configs/monkeymadnessii.varbit	high	stem mm2; script monkeymadnessii
-varbit	5037	varbit_mm2_slayer_master	quests/quest_monkeymadnessii	configs/monkeymadnessii.varbit	high	stem mm2; script monkeymadnessii
+varbit	2240	varbit_mcannon_railing1_fixed	quests/quest_mcannon	mcannon.varbit	high	stem; script mcannon
+varbit	2241	varbit_mcannon_railing2_fixed	quests/quest_mcannon	mcannon.varbit	high	stem; script mcannon
+varbit	2242	varbit_mcannon_railing3_fixed	quests/quest_mcannon	mcannon.varbit	high	stem; script mcannon
+varbit	2243	varbit_mcannon_railing4_fixed	quests/quest_mcannon	mcannon.varbit	high	stem; script mcannon
+varbit	2244	varbit_mcannon_railing5_fixed	quests/quest_mcannon	mcannon.varbit	high	stem; script mcannon
+varbit	2245	varbit_mcannon_railing6_fixed	quests/quest_mcannon	mcannon.varbit	high	stem; script mcannon
+varbit	2238	varbit_mcannon_safety_on	quests/quest_mcannon	mcannon.varbit	high	stem; script mcannon
+varbit	2239	varbit_mcannon_spring_set	quests/quest_mcannon	mcannon.varbit	high	stem; script mcannon
+varbit	2246	varbit_mcannon_taken_corpse	quests/quest_mcannon	mcannon.varbit	high	stem; script mcannon
+varbit	2235	varbit_mcannonmulti_tool1	quests/quest_mcannon	mcannon.varbit	high	stem; script mcannon
+varbit	2236	varbit_mcannonmulti_tool2	quests/quest_mcannon	mcannon.varbit	high	stem; script mcannon
+varbit	2237	varbit_mcannonmulti_tool3	quests/quest_mcannon	mcannon.varbit	high	stem; script mcannon
+varbit	267	varbit_mdaughter_bear_discovery	quests/quest_mountaindaughter	mountaindaughter.varbit	high	stem; script mountaindaughter
+varbit	268	varbit_mdaughter_bear_mayattack	quests/quest_mountaindaughter	mountaindaughter.varbit	high	stem; script mountaindaughter
+varbit	269	varbit_mdaughter_bear_multi_state	quests/quest_mountaindaughter	mountaindaughter.varbit	high	stem; script mountaindaughter
+varbit	265	varbit_mdaughter_brundt_done	quests/quest_mountaindaughter	mountaindaughter.varbit	high	stem; script mountaindaughter
+varbit	273	varbit_mdaughter_burial_state	quests/quest_mountaindaughter	mountaindaughter.varbit	high	stem; script mountaindaughter
+varbit	263	varbit_mdaughter_food_var	quests/quest_mountaindaughter	mountaindaughter.varbit	high	stem; script mountaindaughter
+varbit	270	varbit_mdaughter_hamal_heardofbear	quests/quest_mountaindaughter	mountaindaughter.varbit	high	stem; script mountaindaughter
+varbit	272	varbit_mdaughter_hamal_heardofburial	quests/quest_mountaindaughter	mountaindaughter.varbit	high	stem; script mountaindaughter
+varbit	264	varbit_mdaughter_hamal_heardofdeath	quests/quest_mountaindaughter	mountaindaughter.varbit	high	stem; script mountaindaughter
+varbit	266	varbit_mdaughter_hamal_relations_done	quests/quest_mountaindaughter	mountaindaughter.varbit	high	stem; script mountaindaughter
+varbit	261	varbit_mdaughter_mud_var	quests/quest_mountaindaughter	mountaindaughter.varbit	high	stem; script mountaindaughter
+varbit	260	varbit_mdaughter_quest_var	quests/quest_mountaindaughter	mountaindaughter.varbit	high	stem; script mountaindaughter
+varbit	271	varbit_mdaughter_ragnar_gavenecklace	quests/quest_mountaindaughter	mountaindaughter.varbit	high	stem; script mountaindaughter
+varbit	262	varbit_mdaughter_relations_var	quests/quest_mountaindaughter	mountaindaughter.varbit	high	stem; script mountaindaughter
+varbit	3464	varbit_medium_clues_completed_deprecated	skill_construction	skill_construction.varbit	low	script skill_construction only
+varbit	4920	varbit_mill_flour	general_use	general_use.varbit	high	script general_use mill
+varbit	5325	varbit_mill_showflour	general_use	general_use.varbit	high	script general_use mill
+varbit	6719	varbit_minimap_state	general	general.varbit	medium	used by many quests
+varbit	12986	varbit_minimap_toggle	interface_orbs	interface_orbs.varbit	high	script interface_orbs
+varbit	14162	varbit_miniquests_completed_count	quests	quests.varbit	medium	spans several quests
+varbit	5669	varbit_minnow_access	skill_fishing	skill_fishing.varbit	medium	minnow fisherman; hint skill_fishing
+varbit	14606	varbit_misc_acceptedtorule	quests/quest_misc	misc.varbit	high	stem misc; script quest_misc
+varbit	73	varbit_misc_affection	quests/quest_misc	misc.varbit	high	stem misc; script quest_misc
+varbit	72	varbit_misc_approval	quests/quest_misc	misc.varbit	high	stem misc; script quest_misc
+varbit	74	varbit_misc_coffers	quests/quest_misc	misc.varbit	high	stem misc; script quest_misc
+varbit	2137	varbit_misc_compostpatch_multivar	skill_farming	skill_farming.varbit	medium	farming patch locs
+varbit	2138	varbit_misc_flax_multivar	skill_farming	skill_farming.varbit	medium	farming patch locs
+varbit	77	varbit_misc_grantedaudience	quests/quest_misc	misc.varbit	high	stem misc; script quest_misc
+varbit	2139	varbit_misc_herb_multivar	skill_farming	skill_farming.varbit	medium	farming patch locs
+varbit	79	varbit_misc_killed	areas/area_miscellania	area_miscellania.varbit	medium	script area_miscellania
+varbit	14607	varbit_misc_partner_multivar	quests/quest_misc	misc.varbit	high	stem misc; script quest_misc
+varbit	85	varbit_misc_s1_d1	quests/quest_misc	misc.varbit	high	stem misc; script quest_misc
+varbit	86	varbit_misc_s1_d2	quests/quest_misc	misc.varbit	high	stem misc; script quest_misc
+varbit	87	varbit_misc_s1_d3	quests/quest_misc	misc.varbit	high	stem misc; script quest_misc
+varbit	96	varbit_misc_s1_emote	quests/quest_misc	misc.varbit	high	stem misc; script quest_misc
+varbit	94	varbit_misc_s1_give	quests/quest_misc	misc.varbit	high	stem misc; script quest_misc
+varbit	88	varbit_misc_s2_d1	quests/quest_misc	misc.varbit	high	stem misc; script quest_misc
+varbit	89	varbit_misc_s2_d2	quests/quest_misc	misc.varbit	high	stem misc; script quest_misc
+varbit	90	varbit_misc_s2_d3	quests/quest_misc	misc.varbit	high	stem misc; script quest_misc
+varbit	95	varbit_misc_s2_give	quests/quest_misc	misc.varbit	high	stem misc; script quest_misc
+varbit	91	varbit_misc_s3_d1	quests/quest_misc	misc.varbit	high	stem misc; script quest_misc
+varbit	92	varbit_misc_s3_d2	quests/quest_misc	misc.varbit	high	stem misc; script quest_misc
+varbit	93	varbit_misc_s3_d3	quests/quest_misc	misc.varbit	high	stem misc; script quest_misc
+varbit	97	varbit_misc_s3_emote	quests/quest_misc	misc.varbit	high	stem misc; script quest_misc
+varbit	76	varbit_misc_toldking	quests/quest_misc	misc.varbit	high	stem misc; script quest_misc
+varbit	2136	varbit_misc_wateringpatch_multivar	skill_farming	skill_farming.varbit	medium	farming patch locs
+varbit	2135	varbit_misc_weedingpatch_multivar	skill_farming	skill_farming.varbit	medium	farming patch locs
+varbit	4039	varbit_mistmyst_candle1	quests/quest_misthalinmystery	misthalinmystery.varbit	high	stem; script misthalinmystery
+varbit	4040	varbit_mistmyst_candle2	quests/quest_misthalinmystery	misthalinmystery.varbit	high	stem; script misthalinmystery
+varbit	4041	varbit_mistmyst_candle3	quests/quest_misthalinmystery	misthalinmystery.varbit	high	stem; script misthalinmystery
+varbit	4042	varbit_mistmyst_candle4	quests/quest_misthalinmystery	misthalinmystery.varbit	high	stem; script misthalinmystery
+varbit	4043	varbit_mistmyst_candles	quests/quest_misthalinmystery	misthalinmystery.varbit	high	stem; script misthalinmystery
+varbit	4052	varbit_mistmyst_diamond_switched	quests/quest_misthalinmystery	misthalinmystery.varbit	high	stem; script misthalinmystery
+varbit	4054	varbit_mistmyst_emerald_switched	quests/quest_misthalinmystery	misthalinmystery.varbit	high	stem; script misthalinmystery
+varbit	4057	varbit_mistmyst_gems_switched	quests/quest_misthalinmystery	misthalinmystery.varbit	high	stem; script misthalinmystery
+varbit	4055	varbit_mistmyst_onyx_switched	quests/quest_misthalinmystery	misthalinmystery.varbit	high	stem; script misthalinmystery
+varbit	4046	varbit_mistmyst_piano_a	quests/quest_misthalinmystery	misthalinmystery.varbit	high	stem; script misthalinmystery
+varbit	4049	varbit_mistmyst_piano_attempts	quests/quest_misthalinmystery	misthalinmystery.varbit	high	stem; script misthalinmystery
+varbit	4044	varbit_mistmyst_piano_d1	quests/quest_misthalinmystery	misthalinmystery.varbit	high	stem; script misthalinmystery
+varbit	4047	varbit_mistmyst_piano_d2	quests/quest_misthalinmystery	misthalinmystery.varbit	high	stem; script misthalinmystery
+varbit	4048	varbit_mistmyst_piano_dead	quests/quest_misthalinmystery	misthalinmystery.varbit	high	stem; script misthalinmystery
+varbit	4045	varbit_mistmyst_piano_e	quests/quest_misthalinmystery	misthalinmystery.varbit	high	stem; script misthalinmystery
+varbit	3468	varbit_mistmyst_progress	quests/quest_misthalinmystery	misthalinmystery.varbit	high	stem; script misthalinmystery
+varbit	4056	varbit_mistmyst_ruby_switched	quests/quest_misthalinmystery	misthalinmystery.varbit	high	stem; script misthalinmystery
+varbit	4051	varbit_mistmyst_sapphire_switched	quests/quest_misthalinmystery	misthalinmystery.varbit	high	stem; script misthalinmystery
+varbit	4050	varbit_mistmyst_switch_attempts	quests/quest_misthalinmystery	misthalinmystery.varbit	high	stem; script misthalinmystery
+varbit	4265	varbit_mistmyst_xpreward	quests/quest_misthalinmystery	misthalinmystery.varbit	high	stem; script misthalinmystery
+varbit	4053	varbit_mistmyst_zenyte_switched	quests/quest_misthalinmystery	misthalinmystery.varbit	high	stem; script misthalinmystery
+varbit	5030	varbit_mm2_antias_clue	quests/quest_monkeymadnessii	monkeymadnessii.varbit	high	stem mm2; script monkeymadnessii
+varbit	5068	varbit_mm2_breach_kc	quests/quest_monkeymadnessii	monkeymadnessii.varbit	high	stem mm2; script monkeymadnessii
+varbit	5072	varbit_mm2_cutscene_lever	quests/quest_monkeymadnessii	monkeymadnessii.varbit	high	stem mm2; script monkeymadnessii
+varbit	5039	varbit_mm2_found_handkerchief	quests/quest_monkeymadnessii	monkeymadnessii.varbit	high	stem mm2; script monkeymadnessii
+varbit	5028	varbit_mm2_found_note	quests/quest_monkeymadnessii	monkeymadnessii.varbit	high	stem mm2; script monkeymadnessii
+varbit	5066	varbit_mm2_keef_challenge	quests/quest_monkeymadnessii	monkeymadnessii.varbit	high	stem mm2; script monkeymadnessii
+varbit	5067	varbit_mm2_kob_challenge	quests/quest_monkeymadnessii	monkeymadnessii.varbit	high	stem mm2; script monkeymadnessii
+varbit	5040	varbit_mm2_le_smith_pos	quests/quest_monkeymadnessii	monkeymadnessii.varbit	high	stem mm2; script monkeymadnessii
+varbit	5029	varbit_mm2_maze_return	quests/quest_monkeymadnessii	monkeymadnessii.varbit	high	stem mm2; script monkeymadnessii
+varbit	5038	varbit_mm2_nieve_at_tree	quests/quest_monkeymadnessii	monkeymadnessii.varbit	high	stem mm2; script monkeymadnessii
+varbit	5034	varbit_mm2_ogre_defeated	quests/quest_monkeymadnessii	monkeymadnessii.varbit	high	stem mm2; script monkeymadnessii
+varbit	5041	varbit_mm2_platform_target_1	quests/quest_monkeymadnessii	monkeymadnessii.varbit	high	stem mm2; script monkeymadnessii
+varbit	5042	varbit_mm2_platform_target_2	quests/quest_monkeymadnessii	monkeymadnessii.varbit	high	stem mm2; script monkeymadnessii
+varbit	5043	varbit_mm2_platform_target_3	quests/quest_monkeymadnessii	monkeymadnessii.varbit	high	stem mm2; script monkeymadnessii
+varbit	5044	varbit_mm2_platform_target_4	quests/quest_monkeymadnessii	monkeymadnessii.varbit	high	stem mm2; script monkeymadnessii
+varbit	5045	varbit_mm2_platform_target_5	quests/quest_monkeymadnessii	monkeymadnessii.varbit	high	stem mm2; script monkeymadnessii
+varbit	5046	varbit_mm2_platform_target_6	quests/quest_monkeymadnessii	monkeymadnessii.varbit	high	stem mm2; script monkeymadnessii
+varbit	5047	varbit_mm2_platform_targets	quests/quest_monkeymadnessii	monkeymadnessii.varbit	high	stem mm2; script monkeymadnessii
+varbit	5027	varbit_mm2_progress	quests/quest_monkeymadnessii	monkeymadnessii.varbit	high	stem mm2; script monkeymadnessii
+varbit	5037	varbit_mm2_slayer_master	quests/quest_monkeymadnessii	monkeymadnessii.varbit	high	stem mm2; script monkeymadnessii

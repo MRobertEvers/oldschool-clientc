@@ -111,7 +111,7 @@ argument, so record it with `t.check(name, t.bank.close())`.
 
 ### `::bankgive <obj> <n>` -- SETUP only
 
-Stocks the bank (`general/scripts/misc/cheat_bank.rs2`, stored uncerted; replies `Banked N x <name>;
+Stocks the bank (`general/osrs243/misc/cheat_bank.rs2`, stored uncerted; replies `Banked N x <name>;
 the bank holds M.`). `t.cheat("::bankgive ...")` after `t.quest.bind` answers `refused ... SETUP
 cheat` and sends nothing (core.lua `QD.cheat`). `fresh_lumbridge.ini`'s bank already holds ten
 slots.
@@ -141,7 +141,7 @@ so it answers `timeout` though the op ran. Read the new obj back instead:
 
 #### A Wield/Wear through `inv_op` answers `ok ... [WORN <item>: ...]` (seam34)
 
-A Wield or Wear (op 2, `[opheld2,_] ~equip`, `player/scripts/equip.rs2:304`) that lands prints
+A Wield or Wear (op 2, `[opheld2,_] ~equip`, `player/osrs243/equip.rs2:304`) that lands prints
 nothing, mounts nothing and routes nowhere, so before seam34 the settle waited out its ten ticks and
 answered `timeout ... -> 0 left [settle_after_click]` for an item that was ON the player (Underground
 Pass `leg.4.wield`). `inv_op` now reads the item's worn total before the press and resolves on it

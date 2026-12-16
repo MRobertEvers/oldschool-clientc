@@ -121,12 +121,12 @@ Mandatory external owners:
 
 | Path / subsystem | Relationship | Audit result / required ownership |
 | --- | --- | --- |
-| `quest_makingfriendswithmyarm/scripts/makingfriendswithmyarm.rs2` | Shared Wise Old Man dispatcher | Swan Song wins first, Garden second, then RFD/My Arm; first-match returns can hide simultaneously valid topics and Garden currently owns only local state 1 |
-| `areas/area_varrock/scripts/king_roald.rs2` | Shared King Roald dispatcher | Garden state 50 wins before Dragon Slayer II, Defender of Varrock, Priest in Peril, and Shield of Arrav; compose topics instead of stealing them |
-| `quest_fenkenstrain/scripts/fenkenstrain_finish.rs2` | Ring replacement | Always returns the unactivated ring, ignores the ring-in-well flag, and does not capacity-check; it can duplicate a well-held ring and breaks permanent activation |
-| `skill_farming/scripts/farming_plant.rs2` / `farming_harvest.rs2` | Elstan marigold lifecycle | Correctly scopes callbacks to Falador flower patch 1; extend the same durable shared Farming model to Lyra/Kragen rather than bespoke quest growers |
-| `general_use/scripts/hammer.rs2` / `skill_herblore/scripts/grind_ingredient.rs2` | Essence→shards→dust dispatch | Correct shared trigger seam; transaction and relevance rules belong in the Garden procs |
-| `skill_farming/scripts/farming_craft.rs2` | Compost-potion use and persistent seedlings | Bucket conversion works in one direction and provides the durable date-based seedling pattern; full compost-bin conversion remains missing |
+| `quest_makingfriendswithmyarm/osrs243/makingfriendswithmyarm.rs2` | Shared Wise Old Man dispatcher | Swan Song wins first, Garden second, then RFD/My Arm; first-match returns can hide simultaneously valid topics and Garden currently owns only local state 1 |
+| `areas/area_varrock/osrs243/king_roald.rs2` | Shared King Roald dispatcher | Garden state 50 wins before Dragon Slayer II, Defender of Varrock, Priest in Peril, and Shield of Arrav; compose topics instead of stealing them |
+| `quest_fenkenstrain/osrs243/fenkenstrain_finish.rs2` | Ring replacement | Always returns the unactivated ring, ignores the ring-in-well flag, and does not capacity-check; it can duplicate a well-held ring and breaks permanent activation |
+| `skill_farming/osrs243/farming_plant.rs2` / `farming_harvest.rs2` | Elstan marigold lifecycle | Correctly scopes callbacks to Falador flower patch 1; extend the same durable shared Farming model to Lyra/Kragen rather than bespoke quest growers |
+| `general_use/osrs243/hammer.rs2` / `skill_herblore/osrs243/grind_ingredient.rs2` | Essence→shards→dust dispatch | Correct shared trigger seam; transaction and relevance rules belong in the Garden procs |
+| `skill_farming/osrs243/farming_craft.rs2` | Compost-potion use and persistent seedlings | Bucket conversion works in one direction and provides the durable date-based seedling pattern; full compost-bin conversion remains missing |
 | `ladders_stairs` loc category/maplinks | Southern garden trellis | Generic `climb_unqualified` teleports both directions for every player, with no quest/35 Agility gate, Queen denial, or sound |
 | `quest_swansong` / `quest_defenderofvarrock` | Downstream quest gates | Both explicitly soft-skip Garden because this port was considered pending; modernization must turn these into hard completion checks |
 | quest journal / quest cheat | Dynamic row dispatch / admin completion | Both use the right row; cheat is the correct state-only, idempotent adapter and must not award route XP/items |

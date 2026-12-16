@@ -8,4 +8,4 @@ Least sure decisions:
 - 49_150 squares (5496-5530): area_misthalin_underground; alternatives quest_deathtothedorgeshuun or quest_onesmallfavour (neighbours).
 - lostcity quest_mm group 4730-4742 (many widely placed): quest_mm medium; some may be plain scenery.
 - Cooking-neighbour Lumbridge run (5633-5663): areas/lumbridge, alternative skill_cooking.
-- Spread unnamed scenery sent to general/configs/scenery.loc (low): family name is a placeholder.
+- Spread unnamed scenery sent to general/osrs1/scenery.loc (low): family name is a placeholder.

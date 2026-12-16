@@ -83,7 +83,7 @@ when the quest gate is green.
    a tick log. Teleport tablets, all recorded breaks the same: C `poh_smash_magic_tablet` (4069)
    delay 16 + synth `poh_tablet_break_teleport` (965) delay 15; C+2 `poh_absorb_tablet_magic`
    (678) + `poh_absorb_tablet_teleport` (4071), the tablet gone; C+4 the teleport
-   (`skill_magic/scripts/spells/teleport_tablet.rs2`). Every teleport ITEM (jewellery, tablets,
+   (`skill_magic/osrs243/spells/teleport_tablet.rs2`). Every teleport ITEM (jewellery, tablets,
    scrolls, capes, books) and every maplink is captured from the recordings like any other
    content: §2b.
 2b. **Every cutscene. REQUIRED: find them all, port each one (§12b).** A quest port that has not
@@ -387,12 +387,12 @@ when the quest gate is green.
    who walks, was generated standing still.
 4. **Write the timeline down** in the analysis doc as `L+1 face; L+2 seq 827, busy=1; L+3
    teleport`, citing session and tick (`index 4286 [38]`).
-5. **Find our side.** Grep `OSRS-Content/osrs-content/server/scripts` for the trigger (by name,
+5. **Find our side.** Grep `OSRS-Content/osrs-content/scripts` for the trigger (by name,
    or by `_category` from the loc's `.loc` config). If its header says it was ported from
    LostCity, do §16 first: none of it is OSRS until shown. Check the shared procs first:
-   - `~climb*` / `~maplink_try` in `ladders_stairs/scripts/`
-   - door procs in `doors/scripts/`
-   - `~chatnpc` / `~chatplayer` / `~mesbox` / `~objbox` / `~p_choice*` in `interface_chat/scripts/chat.rs2`
+   - `~climb*` / `~maplink_try` in `ladders_stairs/osrs243/`
+   - door procs in `doors/osrs243/`
+   - `~chatnpc` / `~chatplayer` / `~mesbox` / `~objbox` / `~p_choice*` in `interface_chat/osrs243/chat.rs2`
 6. **Implement**, mapping each recorded line to its command with PACKETS.md.
 7. **Verify on our wire, not in our heads.** Run a scriptrun test (`test/<area>/<name>.lua`,
    `t.ticklog.start()`), then compare in two ways:
@@ -570,7 +570,7 @@ index 4336, cites in `docs/rsprox-analysis/quests/misthalin_mystery.md`):
   stance. Ours: the obj's `ready_baseanim`, `turnonspot_baseanim`, `walk_{f,b,l,r}_baseanim`
   and `running_baseanim` params. `_explicit/configs/server_fields.generated.obj` states
   `human_*` for every obj, so put the recorded ones in the content's own `.obj`
-  (`quest_misthalinmystery/configs/misthalinmystery.obj`) and delete those lines from the
+  (`quest_misthalinmystery/osrs243/misthalinmystery.obj`) and delete those lines from the
   generated block. Check the same equip's `combat_weapon_category` (357) and the combat
   tab's `title`/`category` text too.
 - **A prop that is not an obj: the body kit.** When a stance looks like it is missing a prop
@@ -596,7 +596,7 @@ index 4336, cites in `docs/rsprox-analysis/quests/misthalin_mystery.md`):
     (`~design_apply_kit(^design_part_<part>, %varp..._design_kit_<part>)`), never from a value
     you remember, because there is no `getidkit`. The kit is SAVED with the character, so a
     swap a disconnect can cut short needs a temp varp and a `[logout]` entry that undoes it.
-    `general/scripts/minecart_seat.rs2` is the worked example (`~minecart_seat` /
+    `general/osrs243/minecart_seat.rs2` is the worked example (`~minecart_seat` /
     `~minecart_unseat` / `~minecart_on_logout`). Body type B has its own kit (bodypart + 7:
     the cart's twin is `idk_83`).
   - **Check it in the client**, not under scriptrun: scriptrun drops appearance packets, so
@@ -620,7 +620,7 @@ index 4336, cites in `docs/rsprox-analysis/quests/misthalin_mystery.md`):
 
 - The shape is fixed (see the timing model). The **destination** is the `newcoord` of the
   `teleport` line. A plane change is always `teleport`; there is no anim for stairs, rocks or vines.
-- Ours: categories bind every climb loc (`ladders_stairs/configs/ladders.loc`, `scripts/ladders.rs2`).
+- Ours: categories bind every climb loc (`ladders_stairs/osrs243/ladders.loc`, `scripts/ladders.rs2`).
   `~climb(delta)` is ±1 plane on the same tile, unless `~maplink_try` finds a row in
   `maplink.dbrow`.
   - That file is **generated** (`tools/maplink_import.py`): never edit it.
@@ -852,7 +852,7 @@ if_setevents continue -1..-1 [PAUSEBUTTON], if_settext continue "Click here to c
 - **Close:** `if_closesub chatbox:chatmodal` on the last continue.
 - **The `busy` varbit:** goes 1 while the dialogue runs and back to 0 after.
 - **Mesbox:** `message_game type=mesbox` + messagebox 229.
-- **Ours:** `~chatnpc` / `~chatplayer` / `~mesbox` / `~objbox` / `~p_choice2..5` (`interface_chat/scripts/chat.rs2`) already send this layout.
+- **Ours:** `~chatnpc` / `~chatplayer` / `~mesbox` / `~objbox` / `~p_choice2..5` (`interface_chat/osrs243/chat.rs2`) already send this layout.
   - Content supplies the text and the **mood**.
   - Copy every page's text verbatim (strip the `<br>`, which our layout re-inserts) and its mood from the anim name.
   - `tools/rsprox/rsprox_pages.py` lists every page.
@@ -908,8 +908,8 @@ if_setevents continue -1..-1 [PAUSEBUTTON], if_settext continue "Click here to c
 
 ## 12b. Cutscenes and cameras
 
-Recorded twice end to end: the canoe ride (index 4286, `canoes/scripts/canoe_cutscene.rs2`) and
-the seven scenes of Misthalin Mystery (index 4336, `quest_misthalinmystery/scripts/
+Recorded twice end to end: the canoe ride (index 4286, `canoes/osrs243/canoe_cutscene.rs2`) and
+the seven scenes of Misthalin Mystery (index 4336, `quest_misthalinmystery/osrs243/
 mist_cutscenes.rs2`); A Night at the Theatre's memories (`natt_memory.rs2`) are the same frame.
 
 **Find them.** `varbit cutscene_status (542)` 0->1 and back, `minimap_toggle 2/0`,

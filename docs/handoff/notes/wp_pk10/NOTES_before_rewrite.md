@@ -14,7 +14,7 @@
   3504 old 11 rows first-match 0=15fps..; new 6 rows 0=5fps. 8 summoning enums: first-match maps EQUAL, row count
   49->25 (1497: 19->10). Server readers: enum_681 (diary_varrock, clientofkourend, xmarksthespot, quest_xp_lamps,
   macro_genie: enum(int,stat,enum_681,slot)), enum_680 (pest_shop.rs2 enum(stat,string,...)); no enum_getoutputcount
-  on any of the nine; enum_3504 read only by client CS2 (scripts/torirs/torirs_fps_cap_*.cs2). No script fix needed.
+  on any of the nine; enum_3504 read only by client CS2 (clientscripts/torirs/torirs_fps_cap_*.cs2). No script fix needed.
 - Code so far (Windows branch): packer refusal (cp_merge.c), walk revision flag + copy sort (cp_walk.c), arity/
   rank_multi gone (cp_records.c, format TRPRECS3), membership dead code gone, client_keys debt list + writer + parked
   organize gone, except() refused (rscache_packrevconfig.c), tools (revconfig_lists, pack_revconfig_init, revconfig_new, LSP).
@@ -24,7 +24,7 @@
 ## State (after editor + docs)
 - Content: 306326f9a2 (8 copies), 64aa176c8f (client_keys lines + server_client_keys.txt gone; 4 revconfigs regenerated).
 - Code WIP commits on claude/maped-redesign-pk10 (squash at the end). WSL check-maped 126/126 (cm_e).
-- Editor rule (cfg_base_files): on a world a revision record saves to server/scripts/<world>/replaces/<same path>
+- Editor rule (cfg_base_files): on a world a revision record saves to scripts/<same path>/<world>
   (copy of the revision file or of another world's copy the list names; list line takes that file's, official-hash
   note); dump record refused on a world; a record no file states -> configs/<world>/. world_record_pin and
   Editor_HostCfgWorldRecord deleted. Editor record layers (Record panel tabs, generated label) left as UI.
@@ -42,7 +42,7 @@ clients 0 x4; official 0/121692, 0/39799; servers osrs1/osrs243 32/0 32/4 255/32
 not read); torirs/extras 2/8 32/0 32/4 255/2 255/32; checker 0,0,1(enum 3504),8 (the nine enums); cwf 0; staleness 0;
 check-pack-revconfigs 0. WSL check-maped 126/126.
 ## Editor driven (WSL offscreen, agent): torirs t1: 3 records open from copies ("torirs's own record"); hans wanderrange
-5->7 saved -> server/scripts/torirs/replaces/areas/area_lumbridge/configs/lumbridge.npc whole copy, list line swapped
+5->7 saved -> scripts/areas/area_lumbridge/torirs/lumbridge.npc whole copy, list line swapped
 with official-hash note; Submit applied in 9 s (1 config group reloaded, generation 2). extras x1: 12 records open from
 copies (torirs's two labelled "torirs's, which torirs_extras's list names"); varp_hw26 protect (torirsmapedctl cfg-set +
 Save all) -> torirs_extras/replaces/seasonal/configs/halloween.varp copied from torirs's copy (diff = protect line),
@@ -59,7 +59,7 @@ list line took torirs's copy's line, note kept; Submit: build ok, "needs Restart
 
 ## PK12 brief: path rules still in the packer (file:line at a35efbdbc4/b3aa930080)
 - cp_walk.c:86-115 listed_push: `revision` = file under <rank0_root>/ (configs/<rev>/, the export folder) or, for an
-  organized type, under server/scripts/<rev>/ or server/scripts/<w>/replaces/ (THE replaces rule); copy_tail sort
+  organized type, under scripts/<feature>/<rev>/ or server/scripts/<w>/replaces/ (THE replaces rule); copy_tail sort
   (cp_walk.c:177-200 sort_path/compare: revision files first, replaces files sorted as server/scripts/<rev>/<p>).
 - cp_walk.c:255 cp_walk_revision (pointer lookup of that flag); callers: cp_pack.c:3156 (pack_type merge),
   3823 (missing), 3929 (server half), cp_organize.c:1581, config/cp_db.c:771.
@@ -72,9 +72,9 @@ list line took torirs's copy's line, note kept; Submit: build ok, "needs Restart
   `.revision`-marked configs roots (path + marker file); also decides `world_output`.
 - cp_merge_organized (cp_merge.c, set by cp_pack.c:94, cp_revconfig.c:510/530): "the list names no export" (a path
   test of configs/<rev>/all.<type>), selecting client.crcs membership vs export-rank-0 membership.
-- cp_organize.c:1537-1557, 2189-2190: organize reads only revision files by prefix (configs/<rev>/, server/scripts/
+- cp_organize.c:1537-1557, 2189-2190: organize reads only revision files by prefix (configs/<rev>/, scripts/
   <rev>/) -- organize is a revision tool writing homes; arguably fine (it chooses which files to rewrite), but list it.
-- Not packer: editor cfg_base_files writes the world's file under server/scripts/<world>/replaces/<same path>
+- Not packer: editor cfg_base_files writes the world's file under scripts/<same path>/<world>
   (editor_host_local.c) and links classify replaces/ (torirs_maped_links.c) -- waiting on the owner's folder ruling.
 ## PK12 design (sketch)
 1. Membership by id tables + client.crcs, never by folder: a record is in a world's client iff the layout's client

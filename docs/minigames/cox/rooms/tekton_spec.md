@@ -1,12 +1,12 @@
 # Tekton: the tick-level spec and the content audit (2026-10-18)
 
 > **Layout note (2026-12-15).** Parts of this page predate the current content layout: every
-> record is now authored whole in one home under `server/scripts/<rev>/<area or feature>/configs/`,
+> record is now authored whole in one home under `scripts/<area or feature>/<rev>/`,
 > named by `pack/<world>/<type>.packsources` (docs/PACK_REVCONFIG.md, "The content layout as it is").
 > Where it names a `configs/<rev>/all.<type>` export, a `*.generated.<type>` layer or a tracked
 > `_unpack`, read the record in its home; a server-only param is a `server_param=` line.
 
-Content: `OSRS-Content/osrs-content/server/scripts/osrs243/minigames/minigame_cox/scripts/cox_tekton.rs2`,
+Content: `OSRS-Content/osrs-content/scripts/minigames/minigame_cox/osrs243/cox_tekton.rs2`,
 Tekton blocks in `configs/cox.constant` (`^cox_tekton_*`, `^cox_npcvar_tekton_*`,
 `^cox_var_tekton_down`) and `configs/cox.npc` (the six `raids_tekton_*` records).
 Solver plan: [`tekton_solver.md`](tekton_solver.md).
@@ -114,7 +114,7 @@ the client draws it after tick `T`'s packets.
 - **O1 (DONE round 2, wired in cox_combat.rs2)** ranged immunity, magic ÷5 and the anvil's zero for an attack ALREADY
   in flight: `~cox_tekton_prepare_hit($damage, $style)` and
   `~cox_tekton_is_type(npc)` exist in `cox_tekton.rs2`; they need this branch
-  in `skill_combat/scripts/player/player_hit_npc_prepare.rs2` (root/shared):
+  in `skill_combat/osrs243/player/player_hit_npc_prepare.rs2` (root/shared):
   `} else if (~cox_tekton_is_type(npc_type) = true) { $prepared = ~cox_tekton_prepare_hit($prepared, $style);`
 - **O2** the DWH / elder maul guaranteed first hit and the miss drains (5% /
   10 levels for BGS): need a hook in `player_special_attack.rs2` (shared).

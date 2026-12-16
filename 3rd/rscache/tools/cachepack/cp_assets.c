@@ -115,11 +115,10 @@ static const struct CP_Asset g_assets[CP_ASSET_COUNT] = {
         "binary", "10_binary", "binary", "bin", RSCACHE_DAT2_TABLE_BINARY, 0, -1, NULL },
     [CP_ASSET_JINGLE] = {
         "jingles", "11_musicjingles", "jingle", "jmid", RSCACHE_DAT2_TABLE_MUSIC_JINGLES, 0, -1, NULL },
-    /* A pack line's file("<world>/<name>") is below this folder: scripts/ until
-     * the layout move puts the clientscripts in clientscripts/<world>/
-     * (RSCACHE_TREE_CLIENTSCRIPTS); this folder changes in the move's commit. */
+    /* A pack line's file("<world>/<name>") is below this folder:
+     * clientscripts/<world>/<name>.cs2 (RSCACHE_TREE_CLIENTSCRIPTS). */
     [CP_ASSET_SCRIPT] = {
-        "scripts", "12_clientscripts", "script", "cs2b", RSCACHE_DAT2_TABLE_CLIENTSCRIPT, 0, -1, &cp_codec_script },
+        RSCACHE_TREE_CLIENTSCRIPTS, "12_clientscripts", "script", "cs2b", RSCACHE_DAT2_TABLE_CLIENTSCRIPT, 0, -1, &cp_codec_script },
     [CP_ASSET_FONT] = {
         "fonts", "13_fonts", "font", "fmb", RSCACHE_DAT2_TABLE_FONTS, 0, -1, &cp_codec_font },
     [CP_ASSET_SAMPLE] = {

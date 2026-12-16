@@ -77,7 +77,7 @@ obj	25634	placeholder_imcando_hammer_broken	stay	-	high	placeholder or null; no 
 obj	29776	placeholder_imcando_hammer_offhand	stay	-	high	placeholder or null; no data
 obj	33383	placeholder_immaculate_mole_skin	stay	-	high	placeholder or null; no data
 obj	28833	placeholder_immature_mountain_salamander	stay	-	high	placeholder or null; no data
-obj	28047	bh_dragon_spear_p++_corrupted	minigames/game_bountyhunter	configs/game_bountyhunter.obj	medium	bh_ stem corrupted bounty hunter item
+obj	28047	bh_dragon_spear_p++_corrupted	minigames/game_bountyhunter	game_bountyhunter.obj	medium	bh_ stem corrupted bounty hunter item
 obj	15865	placeholder_imp_mask	stay	-	high	placeholder or null; no data
 obj	29968	placeholder_imperial_rose	stay	-	high	placeholder or null; no data
 obj	16392	placeholder_inactivepet_squid	stay	-	high	placeholder or null; no data
@@ -93,7 +93,7 @@ obj	22442	placeholder_infernal_defender_broken	stay	-	high	placeholder or null; 
 obj	22479	placeholder_infernal_defender_hilt	stay	-	high	placeholder or null; no data
 obj	21294	placeholder_infernal_eel	stay	-	high	placeholder or null; no data
 obj	30859	placeholder_infernal_nugget	stay	-	high	placeholder or null; no data
-obj	14029	placeholder_infernal_pickaxe	skill_combat	configs/skill_combat.obj	medium	follows owner infernal_pickaxe
+obj	14029	placeholder_infernal_pickaxe	skill_combat	skill_combat.obj	medium	follows owner infernal_pickaxe
 obj	30865	placeholder_infernal_plate	stay	-	high	placeholder or null; no data
 obj	30847	placeholder_infernal_shale	stay	-	high	placeholder or null; no data
 obj	33244	placeholder_infernal_tecpatl	stay	-	high	placeholder or null; no data
@@ -103,7 +103,7 @@ obj	24503	placeholder_inquisitors_body	stay	-	high	placeholder or null; no data
 obj	24501	placeholder_inquisitors_helm	stay	-	high	placeholder or null; no data
 obj	24505	placeholder_inquisitors_skirt	stay	-	high	placeholder or null; no data
 obj	16521	placeholder_insect_repellent	stay	-	high	placeholder or null; no data
-npc	13506	water_surge_raised	quests/quest_whileguthixsleeps	configs/wgs.npc	high	wgs script; wgs surge
+npc	13506	water_surge_raised	quests/quest_whileguthixsleeps	wgs.npc	high	wgs script; wgs surge
 obj	17865	placeholder_intelligence_report	stay	-	high	placeholder or null; no data
 obj	30873	placeholder_inv_setcustomwear_placeholder	stay	-	high	placeholder or null; no data
 obj	23807	placeholder_inversion_potion	stay	-	high	placeholder or null; no data
@@ -125,13 +125,13 @@ obj	15861	placeholder_iron_full_helm_gold	stay	-	high	placeholder or null; no da
 obj	15856	placeholder_iron_full_helm_trim	stay	-	high	placeholder or null; no data
 obj	31935	placeholder_iron_incendiary_cannonball	stay	-	high	placeholder or null; no data
 obj	19573	placeholder_iron_javelin_head	stay	-	high	placeholder or null; no data
-obj	14449	placeholder_iron_javelin_p	skill_combat	configs/skill_combat.obj	medium	follows owner iron_javelin_p
+obj	14449	placeholder_iron_javelin_p	skill_combat	skill_combat.obj	medium	follows owner iron_javelin_p
 obj	14582	placeholder_iron_litarrow	stay	-	high	placeholder or null; no data
 obj	14136	placeholder_iron_med_helm	stay	-	high	placeholder or null; no data
 obj	16235	placeholder_iron_ore	stay	-	high	placeholder or null; no data
-obj	13600	zeah_graceful_gloves_piscarilius_worn	player	configs/player.obj	medium	enums weight_reducing in player
+obj	13600	zeah_graceful_gloves_piscarilius_worn	player	player.obj	medium	enums weight_reducing in player
 obj	20452	placeholder_iron_parryingdagger_broken	stay	-	high	placeholder or null; no data
-obj	14761	placeholder_iron_pickaxe	skill_combat	configs/skill_combat.obj	medium	follows owner iron_pickaxe
+obj	14761	placeholder_iron_pickaxe	skill_combat	skill_combat.obj	medium	follows owner iron_pickaxe
 obj	14101	placeholder_iron_platebody	stay	-	high	placeholder or null; no data
 obj	15858	placeholder_iron_platebody_gold	stay	-	high	placeholder or null; no data
 obj	15853	placeholder_iron_platebody_trim	stay	-	high	placeholder or null; no data
@@ -155,7 +155,7 @@ obj	16311	placeholder_jade	stay	-	high	placeholder or null; no data
 obj	21122	placeholder_jade_bracelet	stay	-	high	placeholder or null; no data
 obj	21095	placeholder_jade_necklace	stay	-	high	placeholder or null; no data
 obj	21086	placeholder_jade_ring	stay	-	high	placeholder or null; no data
-npc	4121	troll_general2	quests/quest_troll	configs/quest_troll.npc	high	lostcity quest_troll; family; placed Trollheim
+npc	4121	troll_general2	quests/quest_troll	quest_troll.npc	high	lostcity quest_troll; family; placed Trollheim
 obj	17595	placeholder_jail_key	stay	-	high	placeholder or null; no data
 obj	15254	placeholder_jangerberries	stay	-	high	placeholder or null; no data
 obj	13813	placeholder_jangerberry_bush_seed	stay	-	high	placeholder or null; no data
@@ -181,7 +181,7 @@ obj	19585	placeholder_javelin_shaft	stay	-	high	placeholder or null; no data
 obj	23299	placeholder_jester_cape	stay	-	high	placeholder or null; no data
 obj	30894	placeholder_jewel_of_amascut	stay	-	high	placeholder or null; no data
 obj	27290	placeholder_jewel_of_the_sun	stay	-	high	placeholder or null; no data
-npc	3059	fai_barbarian_5	areas/area_barbarian_outpost	configs/area_barbarian_outpost.npc	medium	placed outpost; barbarian_village script
+npc	3059	fai_barbarian_5	areas/area_barbarian_outpost	area_barbarian_outpost.npc	medium	placed outpost; barbarian_village script
 obj	34025	placeholder_jewellers_chisel	stay	-	high	placeholder or null; no data
 obj	16267	placeholder_jewl_beserker_necklace	stay	-	high	placeholder or null; no data
 obj	23241	placeholder_jewl_beserker_necklace_ornament	stay	-	high	placeholder or null; no data
@@ -207,7 +207,7 @@ obj	16259	placeholder_jewl_ruby_bracelet	stay	-	high	placeholder or null; no dat
 obj	16263	placeholder_jewl_runerunning_bracelet_5	stay	-	high	placeholder or null; no data
 obj	21448	placeholder_jewl_runerunning_bracelet_1	stay	-	high	placeholder or null; no data
 obj	16255	placeholder_jewl_sapphire_bracelet	stay	-	high	placeholder or null; no data
-loc	7606	dwellberry_bush_1	skill_farming	configs/skill_farming.loc	high	dwellberry bush farming patches
+loc	7606	dwellberry_bush_1	skill_farming	skill_farming.loc	high	dwellberry bush farming patches
 obj	17657	placeholder_johnathon_crest	stay	-	high	placeholder or null; no data
 obj	31751	placeholder_jubbly_jive_cosmetic_chest	stay	-	high	placeholder or null; no data
 obj	31755	placeholder_jubbly_jive_cosmetic_feet	stay	-	high	placeholder or null; no data

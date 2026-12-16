@@ -1,257 +1,257 @@
 type	id	name	home_folder	home_file	confidence	reason
-seq	15195	rag2_skeletal_beast_defend_a	quests/quest_ragandboneman	configs/ragandboneman.seq	medium	stem rag2; near ids ragandboneman
-seq	15196	rag2_skeletal_beast_defend_b	quests/quest_ragandboneman	configs/ragandboneman.seq	medium	stem rag2; near ids ragandboneman
-seq	15197	rag2_skeletal_beast_defend_c	quests/quest_ragandboneman	configs/ragandboneman.seq	medium	stem rag2; near ids ragandboneman
-seq	15198	rag2_skeletal_beast_defend_d	quests/quest_ragandboneman	configs/ragandboneman.seq	medium	stem rag2; near ids ragandboneman
-seq	15210	rag2_skeletal_beast_magic_attack_impact_a	quests/quest_ragandboneman	configs/ragandboneman.seq	medium	stem rag2; near ids ragandboneman
-seq	15208	rag2_skeletal_beast_magic_attack_projanim_a	quests/quest_ragandboneman	configs/ragandboneman.seq	medium	stem rag2; near ids ragandboneman
-seq	15209	rag2_skeletal_beast_magic_attack_projanim_b	quests/quest_ragandboneman	configs/ragandboneman.seq	medium	stem rag2; near ids ragandboneman
-seq	15206	rag2_skeletal_beast_magic_attack_spotanim_a	quests/quest_ragandboneman	configs/ragandboneman.seq	medium	stem rag2; near ids ragandboneman
-seq	15207	rag2_skeletal_beast_magic_attack_spotanim_b	quests/quest_ragandboneman	configs/ragandboneman.seq	medium	stem rag2; near ids ragandboneman
-seq	15200	rag2_skeletal_beast_ready_c	quests/quest_ragandboneman	configs/ragandboneman.seq	medium	stem rag2; near ids ragandboneman
-seq	15201	rag2_skeletal_beast_ready_d	quests/quest_ragandboneman	configs/ragandboneman.seq	medium	stem rag2; near ids ragandboneman
-seq	15202	rag2_skeletal_beast_walk_a	quests/quest_ragandboneman	configs/ragandboneman.seq	medium	stem rag2; near ids ragandboneman
-seq	15204	rag2_skeletal_beast_walk_c	quests/quest_ragandboneman	configs/ragandboneman.seq	medium	stem rag2; near ids ragandboneman
-seq	15205	rag2_skeletal_beast_walk_d	quests/quest_ragandboneman	configs/ragandboneman.seq	medium	stem rag2; near ids ragandboneman
-seq	15222	rag2_tail_crawl	quests/quest_ragandboneman	configs/ragandboneman.seq	medium	stem rag2; near ids ragandboneman
-seq	15223	rag2_tail_jump_down	quests/quest_ragandboneman	configs/ragandboneman.seq	medium	stem rag2; near ids ragandboneman
-seq	15224	rag2_tail_jump_up	quests/quest_ragandboneman	configs/ragandboneman.seq	medium	stem rag2; near ids ragandboneman
-seq	15221	rag2_tail_ready	quests/quest_ragandboneman	configs/ragandboneman.seq	medium	stem rag2; near ids ragandboneman
-seq	15181	rag2_teleport_spotanim	quests/quest_ragandboneman	configs/ragandboneman.seq	medium	stem rag2; near ids ragandboneman
-seq	3844	railing_squeeze	general	configs/general.seq	medium	used by gnome and seers scripts
-seq	3842	ram_head_attack	general	configs/general.seq	low	near ids only
-seq	3841	ram_head_defend	general	configs/general.seq	low	near ids only
-seq	15228	rand_eyesplosion_attack	quests/quest_ragandboneman	configs/ragandboneman.seq	medium	stem rag2; near ids ragandboneman
-seq	15233	rand_eyesplosion_death	quests/quest_ragandboneman	configs/ragandboneman.seq	medium	stem rag2; near ids ragandboneman
-seq	15232	rand_eyesplosion_defend	quests/quest_ragandboneman	configs/ragandboneman.seq	medium	stem rag2; near ids ragandboneman
-seq	15229	rand_eyesplosion_magic_attack	quests/quest_ragandboneman	configs/ragandboneman.seq	medium	stem rag2; near ids ragandboneman
-seq	15230	rand_eyesplosion_ready	quests/quest_ragandboneman	configs/ragandboneman.seq	medium	stem rag2; near ids ragandboneman
-seq	15234	rand_eyesplosion_walk_left	quests/quest_ragandboneman	configs/ragandboneman.seq	medium	stem rag2; near ids ragandboneman
-seq	15235	rand_eyesplosion_walk_right	quests/quest_ragandboneman	configs/ragandboneman.seq	medium	stem rag2; near ids ragandboneman
-seq	6871	ravager_teleport	minigames/minigame_pestcontrol	configs/pestcontrol.seq	medium	ravager is a pest control monster
-seq	3854	rc_zmi_runner	skill_runecraft	configs/runecraft.seq	medium	zmi runecrafting altar
-seq	2175	rcu_abyssal_hole_closed	areas/area_abyss	configs/abyss.seq	medium	family rcu_abyssal_hole abyss
-seq	2176	rcu_abyssal_hole_closed_loop	areas/area_abyss	configs/abyss.seq	medium	family rcu_abyssal_hole abyss
-seq	2177	rcu_abyssal_hole_open_loop	areas/area_abyss	configs/abyss.seq	medium	family rcu_abyssal_hole abyss
-seq	2172	rcu_apocalyse_spins	skill_runecraft	configs/runecraft.seq	low	rcu stem; near runecraft
-seq	2257	rd_carry_fox_ready	quests/quest_recruitmentdrive	configs/recruitmentdrive.seq	high	stem rd; near recruitmentdrive
-seq	2258	rd_carry_fox_walk	quests/quest_recruitmentdrive	configs/recruitmentdrive.seq	high	stem rd; near recruitmentdrive
-seq	2251	rd_fox_run	quests/quest_recruitmentdrive	configs/recruitmentdrive.seq	high	stem rd; near recruitmentdrive
-seq	2254	rd_knight_walk	quests/quest_recruitmentdrive	configs/recruitmentdrive.seq	high	stem rd; near recruitmentdrive
-seq	4549	reading_dossier	quests/quest_aluftaloft	configs/aluftaloft.seq	low	near ids only
-seq	4184	ref_duck	minigames/minigame_warriorsguild	configs/warriorsguild.seq	low	shot put referee guess
-seq	10649	relics_executioner_attack	seasonal	configs/seasonal.seq	low	relics are league content
-seq	10651	relics_executioner_attack_slower	seasonal	configs/seasonal.seq	low	relics are league content
-seq	10652	relics_executioner_attack_slower_spotanim	seasonal	configs/seasonal.seq	low	relics are league content
-seq	10650	relics_executioner_attack_spotanim	seasonal	configs/seasonal.seq	low	relics are league content
-seq	10654	relics_executioner_impact_spotanim	seasonal	configs/seasonal.seq	low	relics are league content
-seq	10653	relics_executioner_projanim	seasonal	configs/seasonal.seq	low	relics are league content
-seq	7163	res_necromancy_plant_spell	skill_magic	configs/magic.seq	medium	arceuus spell
-seq	12224	restless_ghost_vanish_highpriority	quests/quest_finaldawn	configs/finaldawn.seq	low	near ids only
-seq	10956	restless_ghost_vanish_reverse	quests/quest_finaldawn	configs/finaldawn.seq	low	near ids only
-seq	12225	restless_ghost_vanish_reverse_nodelay	quests/quest_finaldawn	configs/finaldawn.seq	low	near ids only
-seq	7822	revenant_magic_impact	minigames/minigame_revcaves	configs/revcaves.seq	medium	revenants
-seq	7821	revenant_magic_travel	minigames/minigame_revcaves	configs/revcaves.seq	medium	revenants
-seq	9382	rift_guardian_attack_ranged	minigames/minigame_gotr	configs/gotr.seq	high	stem rift_guardian
-seq	9385	rift_guardian_defend_ranged	minigames/minigame_gotr	configs/gotr.seq	high	stem rift_guardian
-seq	9380	rift_guardian_spawn	minigames/minigame_gotr	configs/gotr.seq	high	stem rift_guardian
-seq	1957	rise_azzaanadra	quests/quest_deserttreasure	configs/deserttreasure.seq	medium	azzanadra desert treasure
-seq	2696	roberts_death	quests/quest_atailoftwocats	configs/atailoftwocats.seq	medium	near atailoftwocats
-seq	1843	rock_avatar_archer_attack	quests/quest_betweenarock	configs/betweenarock.seq	high	stem; near betweenarock
-seq	7384	rock_bash	minigames/minigame_cox	configs/cox.seq	low	near cox ids
-seq	7179	rock_golem_chathead_idle	skill_mining	configs/mining.seq	low	rock golem; near construction
-seq	7138	rockknocker	skill_mining	configs/mining.seq	low	rock knocker name family
-seq	7267	rockknocker_3a	skill_mining	configs/mining.seq	low	rock knocker name family
-seq	8329	rockknocker_crystal	skill_mining	configs/mining.seq	low	rock knocker name family
-seq	3410	rockknocker_infernal	skill_mining	configs/mining.seq	low	rock knocker name family
-seq	8781	rockknocker_league_trailblazer	skill_mining	configs/mining.seq	low	rock knocker name family
-seq	334	rockknocker_pretty	skill_mining	configs/mining.seq	low	rock knocker name family
-seq	11821	rockknocker_trailblazer	skill_mining	configs/mining.seq	low	rock knocker name family
-seq	11822	rockknocker_trailblazer_reloaded	skill_mining	configs/mining.seq	low	rock knocker name family
-seq	8330	rockknocker_zalcano	bosses/boss_zalcano	configs/zalcano.seq	medium	zalcano
-seq	13104	rocko_brass_hand_ready	sailing	configs/sailing.seq	medium	rocko family; near sailing
-seq	13103	rocko_customs_officer_snooze	sailing	configs/sailing.seq	medium	rocko family; near sailing
-seq	13110	rocko_customs_officer_throw_stew	sailing	configs/sailing.seq	medium	rocko family; near sailing
-seq	13090	rocko_customs_officer_throw_stew_spot	sailing	configs/sailing.seq	medium	rocko family; near sailing
-seq	13098	rocko_ex_parrot_recharge_spot	sailing	configs/sailing.seq	medium	rocko family; near sailing
-seq	13105	rocko_fifty_ships_mufassah_ready	sailing	configs/sailing.seq	medium	rocko family; near sailing
-seq	13106	rocko_fifty_ships_mufassah_walk	sailing	configs/sailing.seq	medium	rocko family; near sailing
-seq	13102	rocko_hoover_interface	sailing	configs/sailing.seq	medium	rocko family; near sailing
-seq	13097	rocko_hoovered_seagull_spot	sailing	configs/sailing.seq	medium	rocko family; near sailing
-seq	13115	rocko_human_ready_with_files	sailing	configs/sailing.seq	medium	rocko family; near sailing
-seq	13114	rocko_human_walk_b_with_files	sailing	configs/sailing.seq	medium	rocko family; near sailing
-seq	13116	rocko_human_walk_left_with_files	sailing	configs/sailing.seq	medium	rocko family; near sailing
-seq	13117	rocko_human_walk_right_with_files	sailing	configs/sailing.seq	medium	rocko family; near sailing
-seq	13113	rocko_human_walk_with_files	sailing	configs/sailing.seq	medium	rocko family; near sailing
-seq	13088	rocko_karamthulu_key_ready	sailing	configs/sailing.seq	medium	rocko family; near sailing
-seq	13087	rocko_karamthulu_key_walk	sailing	configs/sailing.seq	medium	rocko family; near sailing
-seq	13086	rocko_karamthulu_ready	sailing	configs/sailing.seq	medium	rocko family; near sailing
-seq	13085	rocko_karamthulu_walk	sailing	configs/sailing.seq	medium	rocko family; near sailing
-seq	13130	rocko_pirate_sword_attack_one	sailing	configs/sailing.seq	medium	rocko family; near sailing
-seq	13120	rocko_player_charcoal_rub	sailing	configs/sailing.seq	medium	rocko family; near sailing
-seq	13112	rocko_player_crowbar_wreckage	sailing	configs/sailing.seq	medium	rocko family; near sailing
-seq	13118	rocko_player_dive	sailing	configs/sailing.seq	medium	rocko family; near sailing
-seq	13094	rocko_player_dive_spot	sailing	configs/sailing.seq	medium	rocko family; near sailing
-seq	13124	rocko_player_exparrot_recharge	sailing	configs/sailing.seq	medium	rocko family; near sailing
-seq	13123	rocko_player_hoovers_bird_end	sailing	configs/sailing.seq	medium	rocko family; near sailing
-seq	13122	rocko_player_hoovers_bird_start	sailing	configs/sailing.seq	medium	rocko family; near sailing
-seq	13111	rocko_player_scoop_silt	sailing	configs/sailing.seq	medium	rocko family; near sailing
-seq	13119	rocko_player_smash_bottle	sailing	configs/sailing.seq	medium	rocko family; near sailing
-seq	13107	rocko_player_tin_cup_on_door	sailing	configs/sailing.seq	medium	rocko family; near sailing
-seq	13129	rocko_player_wakes_deafguy	sailing	configs/sailing.seq	medium	rocko family; near sailing
-seq	13101	rocko_quill_spot	sailing	configs/sailing.seq	medium	rocko family; near sailing
-seq	13128	rocko_rabid_jack_impact	sailing	configs/sailing.seq	medium	rocko family; near sailing
-seq	13108	rocko_rabid_jack_lift_chest_pt_a	sailing	configs/sailing.seq	medium	rocko family; near sailing
-seq	13109	rocko_rabid_jack_lift_chest_pt_b	sailing	configs/sailing.seq	medium	rocko family; near sailing
-seq	13127	rocko_rabid_jack_railing	sailing	configs/sailing.seq	medium	rocko family; near sailing
-seq	13126	rocko_rabid_jack_treasure_ready	sailing	configs/sailing.seq	medium	rocko family; near sailing
-seq	13125	rocko_rabid_jack_treasure_walk	sailing	configs/sailing.seq	medium	rocko family; near sailing
-seq	13091	rocko_ralph_multinpc_anim	sailing	configs/sailing.seq	medium	rocko family; near sailing
-seq	13100	rocko_seagull_freak_out_spot	sailing	configs/sailing.seq	medium	rocko family; near sailing
-seq	13092	rocko_silt_spot	sailing	configs/sailing.seq	medium	rocko family; near sailing
-seq	13095	rocko_smash_bottle_spot	sailing	configs/sailing.seq	medium	rocko family; near sailing
-seq	13099	rocko_travelling_canball	sailing	configs/sailing.seq	medium	rocko family; near sailing
-seq	13089	rocko_waves	sailing	configs/sailing.seq	medium	rocko family; near sailing
-seq	13093	rocko_wreckage_spot	sailing	configs/sailing.seq	medium	rocko family; near sailing
-seq	2216	rogue_blocking_grill	minigames/minigame_roguesden	configs/roguesden.seq	high	stem roguesden; near ids
-seq	2202	rogue_explosion	minigames/minigame_roguesden	configs/roguesden.seq	high	stem roguesden; near ids
-seq	2213	rogue_karate_all	minigames/minigame_roguesden	configs/roguesden.seq	high	stem roguesden; near ids
-seq	2214	rogue_karate_chop	minigames/minigame_roguesden	configs/roguesden.seq	high	stem roguesden; near ids
-seq	2215	rogue_karate_kick	minigames/minigame_roguesden	configs/roguesden.seq	high	stem roguesden; near ids
-seq	2249	rogue_player_crack_safe_end	minigames/minigame_roguesden	configs/roguesden.seq	high	stem roguesden; near ids
-seq	2248	rogue_player_crack_safe_mid	minigames/minigame_roguesden	configs/roguesden.seq	high	stem roguesden; near ids
-seq	2247	rogue_player_crack_safe_start	minigames/minigame_roguesden	configs/roguesden.seq	high	stem roguesden; near ids
-seq	2200	rogue_poison_gas	minigames/minigame_roguesden	configs/roguesden.seq	high	stem roguesden; near ids
-seq	2206	rogue_scytheblades_twist	minigames/minigame_roguesden	configs/roguesden.seq	high	stem roguesden; near ids
-seq	2207	rogue_springy_death	minigames/minigame_roguesden	configs/roguesden.seq	high	stem roguesden; near ids
-seq	2211	rogue_wall_crush	minigames/minigame_roguesden	configs/roguesden.seq	high	stem roguesden; near ids
-seq	2208	rogue_wall_saw	minigames/minigame_roguesden	configs/roguesden.seq	high	stem roguesden; near ids
-seq	2197	rogue_wall_scythe	minigames/minigame_roguesden	configs/roguesden.seq	high	stem roguesden; near ids
-seq	2195	rogue_wall_spikes	minigames/minigame_roguesden	configs/roguesden.seq	high	stem roguesden; near ids
-seq	2250	roguesden_camp_walk	minigames/minigame_roguesden	configs/roguesden.seq	high	stem roguesden; near ids
-seq	2240	roguesden_contortion	minigames/minigame_roguesden	configs/roguesden.seq	high	stem roguesden; near ids
-seq	2221	roguesden_interface_dial	minigames/minigame_roguesden	configs/roguesden.seq	high	stem roguesden; near ids
-seq	2223	roguesden_interface_dial_en_anticlockwise	minigames/minigame_roguesden	configs/roguesden.seq	high	stem roguesden; near ids
-seq	2224	roguesden_interface_dial_es_clockwise	minigames/minigame_roguesden	configs/roguesden.seq	high	stem roguesden; near ids
-seq	2222	roguesden_interface_dial_ne_clockwise	minigames/minigame_roguesden	configs/roguesden.seq	high	stem roguesden; near ids
-seq	2229	roguesden_interface_dial_nw_anticlockwise	minigames/minigame_roguesden	configs/roguesden.seq	high	stem roguesden; near ids
-seq	2225	roguesden_interface_dial_se_anticlockwise	minigames/minigame_roguesden	configs/roguesden.seq	high	stem roguesden; near ids
-seq	2226	roguesden_interface_dial_sw_clockwise	minigames/minigame_roguesden	configs/roguesden.seq	high	stem roguesden; near ids
-seq	2228	roguesden_interface_dial_wn_clockwise	minigames/minigame_roguesden	configs/roguesden.seq	high	stem roguesden; near ids
-seq	2227	roguesden_interface_dial_ws_anticlockwise	minigames/minigame_roguesden	configs/roguesden.seq	high	stem roguesden; near ids
-seq	2230	roguesden_interface_gear1	minigames/minigame_roguesden	configs/roguesden.seq	high	stem roguesden; near ids
-seq	2231	roguesden_interface_gear2	minigames/minigame_roguesden	configs/roguesden.seq	high	stem roguesden; near ids
-seq	2232	roguesden_interface_gear3	minigames/minigame_roguesden	configs/roguesden.seq	high	stem roguesden; near ids
-seq	2233	roguesden_interface_gear4	minigames/minigame_roguesden	configs/roguesden.seq	high	stem roguesden; near ids
-seq	2234	roguesden_interface_gear5	minigames/minigame_roguesden	configs/roguesden.seq	high	stem roguesden; near ids
-seq	2235	roguesden_interface_gear6	minigames/minigame_roguesden	configs/roguesden.seq	high	stem roguesden; near ids
-seq	2236	roguesden_interface_gear7	minigames/minigame_roguesden	configs/roguesden.seq	high	stem roguesden; near ids
-seq	2237	roguesden_interface_gear8	minigames/minigame_roguesden	configs/roguesden.seq	high	stem roguesden; near ids
-seq	2238	roguesden_interface_gear9	minigames/minigame_roguesden	configs/roguesden.seq	high	stem roguesden; near ids
-seq	7560	inferno_collapsing_wall_side_left	minigames/minigame_inferno	configs/inferno.seq	high	family and user inferno
-seq	2218	roguesden_interface_mosaic_e	minigames/minigame_roguesden	configs/roguesden.seq	high	stem roguesden; near ids
-seq	2217	roguesden_interface_mosaic_n	minigames/minigame_roguesden	configs/roguesden.seq	high	stem roguesden; near ids
-seq	2219	roguesden_interface_mosaic_s	minigames/minigame_roguesden	configs/roguesden.seq	high	stem roguesden; near ids
-seq	2220	roguesden_interface_mosaic_w	minigames/minigame_roguesden	configs/roguesden.seq	high	stem roguesden; near ids
-seq	2244	roguesden_player_disarm_floor	minigames/minigame_roguesden	configs/roguesden.seq	high	stem roguesden; near ids
-seq	2245	roguesden_player_disarm_wall_right	minigames/minigame_roguesden	configs/roguesden.seq	high	stem roguesden; near ids
-seq	2246	roguesden_player_disarm_wall_infront	minigames/minigame_roguesden	configs/roguesden.seq	high	stem roguesden; near ids
-seq	2243	roguesden_player_enchant_door	minigames/minigame_roguesden	configs/roguesden.seq	high	stem roguesden; near ids
-seq	2242	roguesden_player_explosion	minigames/minigame_roguesden	configs/roguesden.seq	high	stem roguesden; near ids
-seq	2241	roguesden_player_poison_choke	minigames/minigame_roguesden	configs/roguesden.seq	high	stem roguesden; near ids
-seq	2239	roguesden_spring_trap	minigames/minigame_roguesden	configs/roguesden.seq	high	stem roguesden; near ids
-seq	2302	roostermagic	general	configs/general.seq	low	near ids only
-seq	13026	roots_giant_ants_ready	general	configs/general.seq	low	near ids general
-seq	13025	roots_giant_ants_walk	general	configs/general.seq	low	near ids general
-seq	13031	roots_giant_wasp_attack	general	configs/general.seq	low	near ids general
-seq	13033	roots_giant_wasp_death	general	configs/general.seq	low	near ids general
-seq	13032	roots_giant_wasp_defend	general	configs/general.seq	low	near ids general
-seq	13030	roots_giant_wasp_ready_walk	general	configs/general.seq	low	near ids general
-seq	14407	ropeswing_long_m	skill_agility	configs/agility.seq	high	family ropeswing agility
-seq	13144	rosewood_blowpipe_attack	skill_combat	configs/combat.seq	medium	weapon anim
-seq	13145	rosewood_blowpipe_special_attack	skill_combat	configs/combat.seq	medium	weapon anim
-seq	1635	roving_crystal_growth_anim	quests/quest_rovingelves	configs/rovingelves.seq	high	stem roving
-seq	4023	royal_human_platform_lift	quests/quest_royaltrouble	configs/royaltrouble.seq	high	stem royal; near royaltrouble
-seq	4024	royal_human_platform_lift_reversed	quests/quest_royaltrouble	configs/royaltrouble.seq	high	stem royal; near royaltrouble
-seq	1555	dustdevil_defend	skill_slayer	configs/slayer.seq	medium	used by slayer npc
-seq	10680	nervous_idle	quests/quest_childrenofthesun	configs/childrenofthesun.seq	medium	used by vmq1 npc
-seq	4029	royal_human_slip_up	quests/quest_royaltrouble	configs/royaltrouble.seq	high	stem royal; near royaltrouble
-seq	4031	royal_human_slip_up_only	quests/quest_royaltrouble	configs/royaltrouble.seq	high	stem royal; near royaltrouble
-seq	4028	royal_human_steam_plume	quests/quest_royaltrouble	configs/royaltrouble.seq	high	stem royal; near royaltrouble
-seq	4042	royal_sea_snake_mother_emerge	quests/quest_royaltrouble	configs/royaltrouble.seq	high	stem royal; near royaltrouble
-seq	4041	royal_sea_snake_mother_ranged_attack	quests/quest_royaltrouble	configs/royaltrouble.seq	high	stem royal; near royaltrouble
-seq	3536	royal_sea_snake_walk	quests/quest_royaltrouble	configs/royaltrouble.seq	high	stem royal; near royaltrouble
-seq	4036	royal_show_diary	quests/quest_royaltrouble	configs/royaltrouble.seq	high	stem royal; near royaltrouble
-seq	1356	runeflash_off	minigames/game_gamesroom/boardgames_runelink	configs/boardgames_runelink.seq	high	used by runelink interface
-seq	7273	running_clue_scroll	minigames/game_trail	configs/trail.seq	low	clue scroll
-seq	4182	running_shot	minigames/minigame_warriorsguild	configs/warriorsguild.seq	medium	shot put room; sibling spinning_shot
-seq	150	s_teleport	quests/quest_toweroflife	configs/toweroflife.seq	low	near ids only
-seq	151	s_teleport_reverse	quests/quest_toweroflife	configs/toweroflife.seq	low	near ids only
-seq	9259	sage_idle_02	seasonal	configs/seasonal.seq	medium	family sage_idle seasonal
-seq	4333	sandstorm_update	quests/quest_shadowstorm	configs/shadowstorm.seq	medium	interface used by shadowstorm
-seq	10541	forestry_dryad_ready	forestry	configs/forestry.seq	high	forestry npc user
-seq	7385	sandtimer_10secs_looped	minigames/minigame_cox	configs/cox.seq	medium	near cox ids
-seq	1361	sandtimer_120secs	minigames/game_gamesroom/general	configs/general.seq	medium	near gamesroom ids
-seq	1358	sandtimer_15secs	minigames/game_gamesroom/general	configs/general.seq	medium	near gamesroom ids
-seq	1359	sandtimer_30secs	minigames/game_gamesroom/general	configs/general.seq	medium	near gamesroom ids
-seq	1360	sandtimer_60secs	minigames/game_gamesroom/general	configs/general.seq	medium	near gamesroom ids
-seq	1357	sandtimer_off	minigames/game_gamesroom/general	configs/general.seq	medium	near gamesroom ids
-seq	8072	sanguinesti_staff_heal	skill_combat	configs/combat.seq	medium	staff weapon spotanim
-seq	14220	sangvesti_bridge_lower	areas/area_castle_drakan	configs/castle_drakan.seq	low	bridge; near drakan and bloodmoon
-seq	14218	sangvesti_bridge_lower_loop	areas/area_castle_drakan	configs/castle_drakan.seq	low	bridge; near drakan and bloodmoon
-seq	14221	sangvesti_bridge_raise	areas/area_castle_drakan	configs/castle_drakan.seq	low	bridge; near drakan and bloodmoon
-seq	14219	sangvesti_bridge_raise_loop	areas/area_castle_drakan	configs/castle_drakan.seq	low	bridge; near drakan and bloodmoon
-seq	10667	santa_combat	seasonal	configs/seasonal.seq	medium	santa seasonal
-seq	10669	santa_spawn	seasonal	configs/seasonal.seq	medium	santa seasonal
-seq	10675	santa_victory	seasonal	configs/seasonal.seq	medium	santa seasonal
-seq	10671	santa_walk_right	seasonal	configs/seasonal.seq	medium	santa seasonal
-seq	10672	santa_walk_left	seasonal	configs/seasonal.seq	medium	santa seasonal
-seq	10670	santa_walk_back	seasonal	configs/seasonal.seq	medium	santa seasonal
-seq	630	sarim_crandor	areas/port_sarim	configs/port_sarim.seq	medium	port sarim boat travel
-seq	632	sarim_entrana	areas/port_sarim	configs/port_sarim.seq	medium	port sarim boat travel
-seq	634	sarim_karamja	areas/port_sarim	configs/port_sarim.seq	medium	port sarim boat travel
-seq	3545	sarim_voidknight	areas/port_sarim	configs/port_sarim.seq	medium	port sarim boat travel
-seq	3047	sarnie_rotate	macro_sandwich_lady	configs/macro_sandwich_lady.seq	high	sandwich lady event
-seq	13070	scab_crocodile_attack	sailing	configs/sailing.seq	low	near sailing ids
-seq	13073	scab_crocodile_death	sailing	configs/sailing.seq	low	near sailing ids
-seq	13072	scab_crocodile_defend	sailing	configs/sailing.seq	low	near sailing ids
-seq	13071	scab_crocodile_ready	sailing	configs/sailing.seq	low	near sailing ids
-seq	13069	scab_crocodile_walk	sailing	configs/sailing.seq	low	near sailing ids
-seq	5464	scarab_spiral_rev	quests/quest_contact	configs/contact.seq	medium	near contact ids
-seq	2844	scare_kid_zombie	seasonal	configs/seasonal.seq	low	halloween guess
-seq	3008	scorpia_talk	bosses/boss_wilderness_singles	configs/wilderness_singles.seq	medium	scorpia boss
-seq	2010	scrape_salt	quests/quest_icthlarin	configs/icthlarin.seq	medium	near icthlarin ids
-seq	7547	screaming_banshee_attack	skill_slayer	configs/slayer.seq	medium	slayer monster
-seq	7548	screaming_banshee_death	skill_slayer	configs/slayer.seq	medium	slayer monster
-seq	7546	screaming_banshee_defend	skill_slayer	configs/slayer.seq	medium	slayer monster
-seq	6788	seagull_ready_and_fly_test	areas/lumbridge	configs/lumbridge.seq	low	near lumbridge ids
-seq	1377	searchcape_grapple	interface_emote	configs/emote.seq	medium	skillcape emote
-seq	1376	searchcape_pestle	interface_emote	configs/emote.seq	medium	skillcape emote
-seq	4785	seaslug_falling	quests/quest_seaslug	configs/seaslug.seq	high	stem seaslug
-seq	4800	seaslug_fishing_platform_to_island	quests/quest_seaslug	configs/seaslug.seq	high	stem seaslug
-seq	4799	seaslug_fishing_platform_to_witchaven	quests/quest_seaslug	configs/seaslug.seq	high	stem seaslug
-seq	4806	seaslug_human_waving	quests/quest_seaslug	configs/seaslug.seq	high	stem seaslug
-seq	4801	seaslug_island_to_fishing_platform	quests/quest_seaslug	configs/seaslug.seq	high	stem seaslug
-seq	4805	seaslug_ready_to_crawl_crawl_crawl_to_ready	quests/quest_seaslug	configs/seaslug.seq	high	stem seaslug
-seq	4166	warguild_animate	minigames/minigame_warriorsguild	configs/warriorsguild.seq	high	stem warguild
-seq	4791	seaslug_torch_possessed	quests/quest_seaslug	configs/seaslug.seq	high	stem seaslug
-seq	4793	seaslug_torch_slug	quests/quest_seaslug	configs/seaslug.seq	high	stem seaslug
-seq	4802	seaslug_witchaven_to_fishing_platform	quests/quest_seaslug	configs/seaslug.seq	high	stem seaslug
-seq	4803	seaslug_witchhaven_to_isle	quests/quest_seaslug	configs/seaslug.seq	high	stem seaslug
-seq	8385	seren_chat_idle	quests/quest_songoftheelves	configs/songoftheelves.seq	medium	near songoftheelves
-seq	8386	seren_chat_talk_1	quests/quest_songoftheelves	configs/songoftheelves.seq	medium	near songoftheelves
-seq	8387	seren_chat_talk_2	quests/quest_songoftheelves	configs/songoftheelves.seq	medium	near songoftheelves
-seq	8388	seren_chat_talk_3	quests/quest_songoftheelves	configs/songoftheelves.seq	medium	near songoftheelves
-seq	4920	bear_rework_cub_ready	quests/quest_viking	configs/viking.seq	medium	used by viking npcs
-seq	8389	seren_chat_talk_4	quests/quest_songoftheelves	configs/songoftheelves.seq	medium	near songoftheelves
-seq	7641	sgs_special_ornate_player	skill_combat	configs/combat.seq	high	godsword special
-seq	1284	shade_attack_wall	minigames/game_mortton	configs/mortton.seq	high	shades of mortton
-seq	1292	shadeshadow_rise	minigames/game_mortton	configs/mortton.seq	high	shades of mortton
-seq	5812	shadow_maj_severed_leg_human_throw	quests/quest_generalsshadow	configs/generalsshadow.seq	high	stem shadow_maj
-seq	2735	shadow_ready_stand	quests/quest_mourningsendpartii	configs/mourningsendpartii.seq	low	near ids only
-seq	10740	sharathteerk_ascend_01	quests/quest_curseofarrav	configs/curseofarrav.seq	medium	near curseofarrav
-seq	10739	sharathteerk_attack_magic_01	quests/quest_curseofarrav	configs/curseofarrav.seq	medium	near curseofarrav
-seq	11798	sharathteerk_attack_magic_02	quests/quest_curseofarrav	configs/curseofarrav.seq	medium	near curseofarrav
-seq	11799	sharathteerk_attack_summon_01	quests/quest_curseofarrav	configs/curseofarrav.seq	medium	near curseofarrav
-seq	11801	sharathteerk_attack_summon_01_impactanim	quests/quest_curseofarrav	configs/curseofarrav.seq	medium	near curseofarrav
-seq	11800	sharathteerk_attack_summon_01_spotanim	quests/quest_curseofarrav	configs/curseofarrav.seq	medium	near curseofarrav
+seq	15195	rag2_skeletal_beast_defend_a	quests/quest_ragandboneman	ragandboneman.seq	medium	stem rag2; near ids ragandboneman
+seq	15196	rag2_skeletal_beast_defend_b	quests/quest_ragandboneman	ragandboneman.seq	medium	stem rag2; near ids ragandboneman
+seq	15197	rag2_skeletal_beast_defend_c	quests/quest_ragandboneman	ragandboneman.seq	medium	stem rag2; near ids ragandboneman
+seq	15198	rag2_skeletal_beast_defend_d	quests/quest_ragandboneman	ragandboneman.seq	medium	stem rag2; near ids ragandboneman
+seq	15210	rag2_skeletal_beast_magic_attack_impact_a	quests/quest_ragandboneman	ragandboneman.seq	medium	stem rag2; near ids ragandboneman
+seq	15208	rag2_skeletal_beast_magic_attack_projanim_a	quests/quest_ragandboneman	ragandboneman.seq	medium	stem rag2; near ids ragandboneman
+seq	15209	rag2_skeletal_beast_magic_attack_projanim_b	quests/quest_ragandboneman	ragandboneman.seq	medium	stem rag2; near ids ragandboneman
+seq	15206	rag2_skeletal_beast_magic_attack_spotanim_a	quests/quest_ragandboneman	ragandboneman.seq	medium	stem rag2; near ids ragandboneman
+seq	15207	rag2_skeletal_beast_magic_attack_spotanim_b	quests/quest_ragandboneman	ragandboneman.seq	medium	stem rag2; near ids ragandboneman
+seq	15200	rag2_skeletal_beast_ready_c	quests/quest_ragandboneman	ragandboneman.seq	medium	stem rag2; near ids ragandboneman
+seq	15201	rag2_skeletal_beast_ready_d	quests/quest_ragandboneman	ragandboneman.seq	medium	stem rag2; near ids ragandboneman
+seq	15202	rag2_skeletal_beast_walk_a	quests/quest_ragandboneman	ragandboneman.seq	medium	stem rag2; near ids ragandboneman
+seq	15204	rag2_skeletal_beast_walk_c	quests/quest_ragandboneman	ragandboneman.seq	medium	stem rag2; near ids ragandboneman
+seq	15205	rag2_skeletal_beast_walk_d	quests/quest_ragandboneman	ragandboneman.seq	medium	stem rag2; near ids ragandboneman
+seq	15222	rag2_tail_crawl	quests/quest_ragandboneman	ragandboneman.seq	medium	stem rag2; near ids ragandboneman
+seq	15223	rag2_tail_jump_down	quests/quest_ragandboneman	ragandboneman.seq	medium	stem rag2; near ids ragandboneman
+seq	15224	rag2_tail_jump_up	quests/quest_ragandboneman	ragandboneman.seq	medium	stem rag2; near ids ragandboneman
+seq	15221	rag2_tail_ready	quests/quest_ragandboneman	ragandboneman.seq	medium	stem rag2; near ids ragandboneman
+seq	15181	rag2_teleport_spotanim	quests/quest_ragandboneman	ragandboneman.seq	medium	stem rag2; near ids ragandboneman
+seq	3844	railing_squeeze	general	general.seq	medium	used by gnome and seers scripts
+seq	3842	ram_head_attack	general	general.seq	low	near ids only
+seq	3841	ram_head_defend	general	general.seq	low	near ids only
+seq	15228	rand_eyesplosion_attack	quests/quest_ragandboneman	ragandboneman.seq	medium	stem rag2; near ids ragandboneman
+seq	15233	rand_eyesplosion_death	quests/quest_ragandboneman	ragandboneman.seq	medium	stem rag2; near ids ragandboneman
+seq	15232	rand_eyesplosion_defend	quests/quest_ragandboneman	ragandboneman.seq	medium	stem rag2; near ids ragandboneman
+seq	15229	rand_eyesplosion_magic_attack	quests/quest_ragandboneman	ragandboneman.seq	medium	stem rag2; near ids ragandboneman
+seq	15230	rand_eyesplosion_ready	quests/quest_ragandboneman	ragandboneman.seq	medium	stem rag2; near ids ragandboneman
+seq	15234	rand_eyesplosion_walk_left	quests/quest_ragandboneman	ragandboneman.seq	medium	stem rag2; near ids ragandboneman
+seq	15235	rand_eyesplosion_walk_right	quests/quest_ragandboneman	ragandboneman.seq	medium	stem rag2; near ids ragandboneman
+seq	6871	ravager_teleport	minigames/minigame_pestcontrol	pestcontrol.seq	medium	ravager is a pest control monster
+seq	3854	rc_zmi_runner	skill_runecraft	runecraft.seq	medium	zmi runecrafting altar
+seq	2175	rcu_abyssal_hole_closed	areas/area_abyss	abyss.seq	medium	family rcu_abyssal_hole abyss
+seq	2176	rcu_abyssal_hole_closed_loop	areas/area_abyss	abyss.seq	medium	family rcu_abyssal_hole abyss
+seq	2177	rcu_abyssal_hole_open_loop	areas/area_abyss	abyss.seq	medium	family rcu_abyssal_hole abyss
+seq	2172	rcu_apocalyse_spins	skill_runecraft	runecraft.seq	low	rcu stem; near runecraft
+seq	2257	rd_carry_fox_ready	quests/quest_recruitmentdrive	recruitmentdrive.seq	high	stem rd; near recruitmentdrive
+seq	2258	rd_carry_fox_walk	quests/quest_recruitmentdrive	recruitmentdrive.seq	high	stem rd; near recruitmentdrive
+seq	2251	rd_fox_run	quests/quest_recruitmentdrive	recruitmentdrive.seq	high	stem rd; near recruitmentdrive
+seq	2254	rd_knight_walk	quests/quest_recruitmentdrive	recruitmentdrive.seq	high	stem rd; near recruitmentdrive
+seq	4549	reading_dossier	quests/quest_aluftaloft	aluftaloft.seq	low	near ids only
+seq	4184	ref_duck	minigames/minigame_warriorsguild	warriorsguild.seq	low	shot put referee guess
+seq	10649	relics_executioner_attack	seasonal	seasonal.seq	low	relics are league content
+seq	10651	relics_executioner_attack_slower	seasonal	seasonal.seq	low	relics are league content
+seq	10652	relics_executioner_attack_slower_spotanim	seasonal	seasonal.seq	low	relics are league content
+seq	10650	relics_executioner_attack_spotanim	seasonal	seasonal.seq	low	relics are league content
+seq	10654	relics_executioner_impact_spotanim	seasonal	seasonal.seq	low	relics are league content
+seq	10653	relics_executioner_projanim	seasonal	seasonal.seq	low	relics are league content
+seq	7163	res_necromancy_plant_spell	skill_magic	magic.seq	medium	arceuus spell
+seq	12224	restless_ghost_vanish_highpriority	quests/quest_finaldawn	finaldawn.seq	low	near ids only
+seq	10956	restless_ghost_vanish_reverse	quests/quest_finaldawn	finaldawn.seq	low	near ids only
+seq	12225	restless_ghost_vanish_reverse_nodelay	quests/quest_finaldawn	finaldawn.seq	low	near ids only
+seq	7822	revenant_magic_impact	minigames/minigame_revcaves	revcaves.seq	medium	revenants
+seq	7821	revenant_magic_travel	minigames/minigame_revcaves	revcaves.seq	medium	revenants
+seq	9382	rift_guardian_attack_ranged	minigames/minigame_gotr	gotr.seq	high	stem rift_guardian
+seq	9385	rift_guardian_defend_ranged	minigames/minigame_gotr	gotr.seq	high	stem rift_guardian
+seq	9380	rift_guardian_spawn	minigames/minigame_gotr	gotr.seq	high	stem rift_guardian
+seq	1957	rise_azzaanadra	quests/quest_deserttreasure	deserttreasure.seq	medium	azzanadra desert treasure
+seq	2696	roberts_death	quests/quest_atailoftwocats	atailoftwocats.seq	medium	near atailoftwocats
+seq	1843	rock_avatar_archer_attack	quests/quest_betweenarock	betweenarock.seq	high	stem; near betweenarock
+seq	7384	rock_bash	minigames/minigame_cox	cox.seq	low	near cox ids
+seq	7179	rock_golem_chathead_idle	skill_mining	mining.seq	low	rock golem; near construction
+seq	7138	rockknocker	skill_mining	mining.seq	low	rock knocker name family
+seq	7267	rockknocker_3a	skill_mining	mining.seq	low	rock knocker name family
+seq	8329	rockknocker_crystal	skill_mining	mining.seq	low	rock knocker name family
+seq	3410	rockknocker_infernal	skill_mining	mining.seq	low	rock knocker name family
+seq	8781	rockknocker_league_trailblazer	skill_mining	mining.seq	low	rock knocker name family
+seq	334	rockknocker_pretty	skill_mining	mining.seq	low	rock knocker name family
+seq	11821	rockknocker_trailblazer	skill_mining	mining.seq	low	rock knocker name family
+seq	11822	rockknocker_trailblazer_reloaded	skill_mining	mining.seq	low	rock knocker name family
+seq	8330	rockknocker_zalcano	bosses/boss_zalcano	zalcano.seq	medium	zalcano
+seq	13104	rocko_brass_hand_ready	sailing	sailing.seq	medium	rocko family; near sailing
+seq	13103	rocko_customs_officer_snooze	sailing	sailing.seq	medium	rocko family; near sailing
+seq	13110	rocko_customs_officer_throw_stew	sailing	sailing.seq	medium	rocko family; near sailing
+seq	13090	rocko_customs_officer_throw_stew_spot	sailing	sailing.seq	medium	rocko family; near sailing
+seq	13098	rocko_ex_parrot_recharge_spot	sailing	sailing.seq	medium	rocko family; near sailing
+seq	13105	rocko_fifty_ships_mufassah_ready	sailing	sailing.seq	medium	rocko family; near sailing
+seq	13106	rocko_fifty_ships_mufassah_walk	sailing	sailing.seq	medium	rocko family; near sailing
+seq	13102	rocko_hoover_interface	sailing	sailing.seq	medium	rocko family; near sailing
+seq	13097	rocko_hoovered_seagull_spot	sailing	sailing.seq	medium	rocko family; near sailing
+seq	13115	rocko_human_ready_with_files	sailing	sailing.seq	medium	rocko family; near sailing
+seq	13114	rocko_human_walk_b_with_files	sailing	sailing.seq	medium	rocko family; near sailing
+seq	13116	rocko_human_walk_left_with_files	sailing	sailing.seq	medium	rocko family; near sailing
+seq	13117	rocko_human_walk_right_with_files	sailing	sailing.seq	medium	rocko family; near sailing
+seq	13113	rocko_human_walk_with_files	sailing	sailing.seq	medium	rocko family; near sailing
+seq	13088	rocko_karamthulu_key_ready	sailing	sailing.seq	medium	rocko family; near sailing
+seq	13087	rocko_karamthulu_key_walk	sailing	sailing.seq	medium	rocko family; near sailing
+seq	13086	rocko_karamthulu_ready	sailing	sailing.seq	medium	rocko family; near sailing
+seq	13085	rocko_karamthulu_walk	sailing	sailing.seq	medium	rocko family; near sailing
+seq	13130	rocko_pirate_sword_attack_one	sailing	sailing.seq	medium	rocko family; near sailing
+seq	13120	rocko_player_charcoal_rub	sailing	sailing.seq	medium	rocko family; near sailing
+seq	13112	rocko_player_crowbar_wreckage	sailing	sailing.seq	medium	rocko family; near sailing
+seq	13118	rocko_player_dive	sailing	sailing.seq	medium	rocko family; near sailing
+seq	13094	rocko_player_dive_spot	sailing	sailing.seq	medium	rocko family; near sailing
+seq	13124	rocko_player_exparrot_recharge	sailing	sailing.seq	medium	rocko family; near sailing
+seq	13123	rocko_player_hoovers_bird_end	sailing	sailing.seq	medium	rocko family; near sailing
+seq	13122	rocko_player_hoovers_bird_start	sailing	sailing.seq	medium	rocko family; near sailing
+seq	13111	rocko_player_scoop_silt	sailing	sailing.seq	medium	rocko family; near sailing
+seq	13119	rocko_player_smash_bottle	sailing	sailing.seq	medium	rocko family; near sailing
+seq	13107	rocko_player_tin_cup_on_door	sailing	sailing.seq	medium	rocko family; near sailing
+seq	13129	rocko_player_wakes_deafguy	sailing	sailing.seq	medium	rocko family; near sailing
+seq	13101	rocko_quill_spot	sailing	sailing.seq	medium	rocko family; near sailing
+seq	13128	rocko_rabid_jack_impact	sailing	sailing.seq	medium	rocko family; near sailing
+seq	13108	rocko_rabid_jack_lift_chest_pt_a	sailing	sailing.seq	medium	rocko family; near sailing
+seq	13109	rocko_rabid_jack_lift_chest_pt_b	sailing	sailing.seq	medium	rocko family; near sailing
+seq	13127	rocko_rabid_jack_railing	sailing	sailing.seq	medium	rocko family; near sailing
+seq	13126	rocko_rabid_jack_treasure_ready	sailing	sailing.seq	medium	rocko family; near sailing
+seq	13125	rocko_rabid_jack_treasure_walk	sailing	sailing.seq	medium	rocko family; near sailing
+seq	13091	rocko_ralph_multinpc_anim	sailing	sailing.seq	medium	rocko family; near sailing
+seq	13100	rocko_seagull_freak_out_spot	sailing	sailing.seq	medium	rocko family; near sailing
+seq	13092	rocko_silt_spot	sailing	sailing.seq	medium	rocko family; near sailing
+seq	13095	rocko_smash_bottle_spot	sailing	sailing.seq	medium	rocko family; near sailing
+seq	13099	rocko_travelling_canball	sailing	sailing.seq	medium	rocko family; near sailing
+seq	13089	rocko_waves	sailing	sailing.seq	medium	rocko family; near sailing
+seq	13093	rocko_wreckage_spot	sailing	sailing.seq	medium	rocko family; near sailing
+seq	2216	rogue_blocking_grill	minigames/minigame_roguesden	roguesden.seq	high	stem roguesden; near ids
+seq	2202	rogue_explosion	minigames/minigame_roguesden	roguesden.seq	high	stem roguesden; near ids
+seq	2213	rogue_karate_all	minigames/minigame_roguesden	roguesden.seq	high	stem roguesden; near ids
+seq	2214	rogue_karate_chop	minigames/minigame_roguesden	roguesden.seq	high	stem roguesden; near ids
+seq	2215	rogue_karate_kick	minigames/minigame_roguesden	roguesden.seq	high	stem roguesden; near ids
+seq	2249	rogue_player_crack_safe_end	minigames/minigame_roguesden	roguesden.seq	high	stem roguesden; near ids
+seq	2248	rogue_player_crack_safe_mid	minigames/minigame_roguesden	roguesden.seq	high	stem roguesden; near ids
+seq	2247	rogue_player_crack_safe_start	minigames/minigame_roguesden	roguesden.seq	high	stem roguesden; near ids
+seq	2200	rogue_poison_gas	minigames/minigame_roguesden	roguesden.seq	high	stem roguesden; near ids
+seq	2206	rogue_scytheblades_twist	minigames/minigame_roguesden	roguesden.seq	high	stem roguesden; near ids
+seq	2207	rogue_springy_death	minigames/minigame_roguesden	roguesden.seq	high	stem roguesden; near ids
+seq	2211	rogue_wall_crush	minigames/minigame_roguesden	roguesden.seq	high	stem roguesden; near ids
+seq	2208	rogue_wall_saw	minigames/minigame_roguesden	roguesden.seq	high	stem roguesden; near ids
+seq	2197	rogue_wall_scythe	minigames/minigame_roguesden	roguesden.seq	high	stem roguesden; near ids
+seq	2195	rogue_wall_spikes	minigames/minigame_roguesden	roguesden.seq	high	stem roguesden; near ids
+seq	2250	roguesden_camp_walk	minigames/minigame_roguesden	roguesden.seq	high	stem roguesden; near ids
+seq	2240	roguesden_contortion	minigames/minigame_roguesden	roguesden.seq	high	stem roguesden; near ids
+seq	2221	roguesden_interface_dial	minigames/minigame_roguesden	roguesden.seq	high	stem roguesden; near ids
+seq	2223	roguesden_interface_dial_en_anticlockwise	minigames/minigame_roguesden	roguesden.seq	high	stem roguesden; near ids
+seq	2224	roguesden_interface_dial_es_clockwise	minigames/minigame_roguesden	roguesden.seq	high	stem roguesden; near ids
+seq	2222	roguesden_interface_dial_ne_clockwise	minigames/minigame_roguesden	roguesden.seq	high	stem roguesden; near ids
+seq	2229	roguesden_interface_dial_nw_anticlockwise	minigames/minigame_roguesden	roguesden.seq	high	stem roguesden; near ids
+seq	2225	roguesden_interface_dial_se_anticlockwise	minigames/minigame_roguesden	roguesden.seq	high	stem roguesden; near ids
+seq	2226	roguesden_interface_dial_sw_clockwise	minigames/minigame_roguesden	roguesden.seq	high	stem roguesden; near ids
+seq	2228	roguesden_interface_dial_wn_clockwise	minigames/minigame_roguesden	roguesden.seq	high	stem roguesden; near ids
+seq	2227	roguesden_interface_dial_ws_anticlockwise	minigames/minigame_roguesden	roguesden.seq	high	stem roguesden; near ids
+seq	2230	roguesden_interface_gear1	minigames/minigame_roguesden	roguesden.seq	high	stem roguesden; near ids
+seq	2231	roguesden_interface_gear2	minigames/minigame_roguesden	roguesden.seq	high	stem roguesden; near ids
+seq	2232	roguesden_interface_gear3	minigames/minigame_roguesden	roguesden.seq	high	stem roguesden; near ids
+seq	2233	roguesden_interface_gear4	minigames/minigame_roguesden	roguesden.seq	high	stem roguesden; near ids
+seq	2234	roguesden_interface_gear5	minigames/minigame_roguesden	roguesden.seq	high	stem roguesden; near ids
+seq	2235	roguesden_interface_gear6	minigames/minigame_roguesden	roguesden.seq	high	stem roguesden; near ids
+seq	2236	roguesden_interface_gear7	minigames/minigame_roguesden	roguesden.seq	high	stem roguesden; near ids
+seq	2237	roguesden_interface_gear8	minigames/minigame_roguesden	roguesden.seq	high	stem roguesden; near ids
+seq	2238	roguesden_interface_gear9	minigames/minigame_roguesden	roguesden.seq	high	stem roguesden; near ids
+seq	7560	inferno_collapsing_wall_side_left	minigames/minigame_inferno	inferno.seq	high	family and user inferno
+seq	2218	roguesden_interface_mosaic_e	minigames/minigame_roguesden	roguesden.seq	high	stem roguesden; near ids
+seq	2217	roguesden_interface_mosaic_n	minigames/minigame_roguesden	roguesden.seq	high	stem roguesden; near ids
+seq	2219	roguesden_interface_mosaic_s	minigames/minigame_roguesden	roguesden.seq	high	stem roguesden; near ids
+seq	2220	roguesden_interface_mosaic_w	minigames/minigame_roguesden	roguesden.seq	high	stem roguesden; near ids
+seq	2244	roguesden_player_disarm_floor	minigames/minigame_roguesden	roguesden.seq	high	stem roguesden; near ids
+seq	2245	roguesden_player_disarm_wall_right	minigames/minigame_roguesden	roguesden.seq	high	stem roguesden; near ids
+seq	2246	roguesden_player_disarm_wall_infront	minigames/minigame_roguesden	roguesden.seq	high	stem roguesden; near ids
+seq	2243	roguesden_player_enchant_door	minigames/minigame_roguesden	roguesden.seq	high	stem roguesden; near ids
+seq	2242	roguesden_player_explosion	minigames/minigame_roguesden	roguesden.seq	high	stem roguesden; near ids
+seq	2241	roguesden_player_poison_choke	minigames/minigame_roguesden	roguesden.seq	high	stem roguesden; near ids
+seq	2239	roguesden_spring_trap	minigames/minigame_roguesden	roguesden.seq	high	stem roguesden; near ids
+seq	2302	roostermagic	general	general.seq	low	near ids only
+seq	13026	roots_giant_ants_ready	general	general.seq	low	near ids general
+seq	13025	roots_giant_ants_walk	general	general.seq	low	near ids general
+seq	13031	roots_giant_wasp_attack	general	general.seq	low	near ids general
+seq	13033	roots_giant_wasp_death	general	general.seq	low	near ids general
+seq	13032	roots_giant_wasp_defend	general	general.seq	low	near ids general
+seq	13030	roots_giant_wasp_ready_walk	general	general.seq	low	near ids general
+seq	14407	ropeswing_long_m	skill_agility	agility.seq	high	family ropeswing agility
+seq	13144	rosewood_blowpipe_attack	skill_combat	combat.seq	medium	weapon anim
+seq	13145	rosewood_blowpipe_special_attack	skill_combat	combat.seq	medium	weapon anim
+seq	1635	roving_crystal_growth_anim	quests/quest_rovingelves	rovingelves.seq	high	stem roving
+seq	4023	royal_human_platform_lift	quests/quest_royaltrouble	royaltrouble.seq	high	stem royal; near royaltrouble
+seq	4024	royal_human_platform_lift_reversed	quests/quest_royaltrouble	royaltrouble.seq	high	stem royal; near royaltrouble
+seq	1555	dustdevil_defend	skill_slayer	slayer.seq	medium	used by slayer npc
+seq	10680	nervous_idle	quests/quest_childrenofthesun	childrenofthesun.seq	medium	used by vmq1 npc
+seq	4029	royal_human_slip_up	quests/quest_royaltrouble	royaltrouble.seq	high	stem royal; near royaltrouble
+seq	4031	royal_human_slip_up_only	quests/quest_royaltrouble	royaltrouble.seq	high	stem royal; near royaltrouble
+seq	4028	royal_human_steam_plume	quests/quest_royaltrouble	royaltrouble.seq	high	stem royal; near royaltrouble
+seq	4042	royal_sea_snake_mother_emerge	quests/quest_royaltrouble	royaltrouble.seq	high	stem royal; near royaltrouble
+seq	4041	royal_sea_snake_mother_ranged_attack	quests/quest_royaltrouble	royaltrouble.seq	high	stem royal; near royaltrouble
+seq	3536	royal_sea_snake_walk	quests/quest_royaltrouble	royaltrouble.seq	high	stem royal; near royaltrouble
+seq	4036	royal_show_diary	quests/quest_royaltrouble	royaltrouble.seq	high	stem royal; near royaltrouble
+seq	1356	runeflash_off	minigames/game_gamesroom/boardgames_runelink	boardgames_runelink.seq	high	used by runelink interface
+seq	7273	running_clue_scroll	minigames/game_trail	trail.seq	low	clue scroll
+seq	4182	running_shot	minigames/minigame_warriorsguild	warriorsguild.seq	medium	shot put room; sibling spinning_shot
+seq	150	s_teleport	quests/quest_toweroflife	toweroflife.seq	low	near ids only
+seq	151	s_teleport_reverse	quests/quest_toweroflife	toweroflife.seq	low	near ids only
+seq	9259	sage_idle_02	seasonal	seasonal.seq	medium	family sage_idle seasonal
+seq	4333	sandstorm_update	quests/quest_shadowstorm	shadowstorm.seq	medium	interface used by shadowstorm
+seq	10541	forestry_dryad_ready	forestry	forestry.seq	high	forestry npc user
+seq	7385	sandtimer_10secs_looped	minigames/minigame_cox	cox.seq	medium	near cox ids
+seq	1361	sandtimer_120secs	minigames/game_gamesroom/general	general.seq	medium	near gamesroom ids
+seq	1358	sandtimer_15secs	minigames/game_gamesroom/general	general.seq	medium	near gamesroom ids
+seq	1359	sandtimer_30secs	minigames/game_gamesroom/general	general.seq	medium	near gamesroom ids
+seq	1360	sandtimer_60secs	minigames/game_gamesroom/general	general.seq	medium	near gamesroom ids
+seq	1357	sandtimer_off	minigames/game_gamesroom/general	general.seq	medium	near gamesroom ids
+seq	8072	sanguinesti_staff_heal	skill_combat	combat.seq	medium	staff weapon spotanim
+seq	14220	sangvesti_bridge_lower	areas/area_castle_drakan	castle_drakan.seq	low	bridge; near drakan and bloodmoon
+seq	14218	sangvesti_bridge_lower_loop	areas/area_castle_drakan	castle_drakan.seq	low	bridge; near drakan and bloodmoon
+seq	14221	sangvesti_bridge_raise	areas/area_castle_drakan	castle_drakan.seq	low	bridge; near drakan and bloodmoon
+seq	14219	sangvesti_bridge_raise_loop	areas/area_castle_drakan	castle_drakan.seq	low	bridge; near drakan and bloodmoon
+seq	10667	santa_combat	seasonal	seasonal.seq	medium	santa seasonal
+seq	10669	santa_spawn	seasonal	seasonal.seq	medium	santa seasonal
+seq	10675	santa_victory	seasonal	seasonal.seq	medium	santa seasonal
+seq	10671	santa_walk_right	seasonal	seasonal.seq	medium	santa seasonal
+seq	10672	santa_walk_left	seasonal	seasonal.seq	medium	santa seasonal
+seq	10670	santa_walk_back	seasonal	seasonal.seq	medium	santa seasonal
+seq	630	sarim_crandor	areas/port_sarim	port_sarim.seq	medium	port sarim boat travel
+seq	632	sarim_entrana	areas/port_sarim	port_sarim.seq	medium	port sarim boat travel
+seq	634	sarim_karamja	areas/port_sarim	port_sarim.seq	medium	port sarim boat travel
+seq	3545	sarim_voidknight	areas/port_sarim	port_sarim.seq	medium	port sarim boat travel
+seq	3047	sarnie_rotate	macro_sandwich_lady	macro_sandwich_lady.seq	high	sandwich lady event
+seq	13070	scab_crocodile_attack	sailing	sailing.seq	low	near sailing ids
+seq	13073	scab_crocodile_death	sailing	sailing.seq	low	near sailing ids
+seq	13072	scab_crocodile_defend	sailing	sailing.seq	low	near sailing ids
+seq	13071	scab_crocodile_ready	sailing	sailing.seq	low	near sailing ids
+seq	13069	scab_crocodile_walk	sailing	sailing.seq	low	near sailing ids
+seq	5464	scarab_spiral_rev	quests/quest_contact	contact.seq	medium	near contact ids
+seq	2844	scare_kid_zombie	seasonal	seasonal.seq	low	halloween guess
+seq	3008	scorpia_talk	bosses/boss_wilderness_singles	wilderness_singles.seq	medium	scorpia boss
+seq	2010	scrape_salt	quests/quest_icthlarin	icthlarin.seq	medium	near icthlarin ids
+seq	7547	screaming_banshee_attack	skill_slayer	slayer.seq	medium	slayer monster
+seq	7548	screaming_banshee_death	skill_slayer	slayer.seq	medium	slayer monster
+seq	7546	screaming_banshee_defend	skill_slayer	slayer.seq	medium	slayer monster
+seq	6788	seagull_ready_and_fly_test	areas/lumbridge	lumbridge.seq	low	near lumbridge ids
+seq	1377	searchcape_grapple	interface_emote	emote.seq	medium	skillcape emote
+seq	1376	searchcape_pestle	interface_emote	emote.seq	medium	skillcape emote
+seq	4785	seaslug_falling	quests/quest_seaslug	seaslug.seq	high	stem seaslug
+seq	4800	seaslug_fishing_platform_to_island	quests/quest_seaslug	seaslug.seq	high	stem seaslug
+seq	4799	seaslug_fishing_platform_to_witchaven	quests/quest_seaslug	seaslug.seq	high	stem seaslug
+seq	4806	seaslug_human_waving	quests/quest_seaslug	seaslug.seq	high	stem seaslug
+seq	4801	seaslug_island_to_fishing_platform	quests/quest_seaslug	seaslug.seq	high	stem seaslug
+seq	4805	seaslug_ready_to_crawl_crawl_crawl_to_ready	quests/quest_seaslug	seaslug.seq	high	stem seaslug
+seq	4166	warguild_animate	minigames/minigame_warriorsguild	warriorsguild.seq	high	stem warguild
+seq	4791	seaslug_torch_possessed	quests/quest_seaslug	seaslug.seq	high	stem seaslug
+seq	4793	seaslug_torch_slug	quests/quest_seaslug	seaslug.seq	high	stem seaslug
+seq	4802	seaslug_witchaven_to_fishing_platform	quests/quest_seaslug	seaslug.seq	high	stem seaslug
+seq	4803	seaslug_witchhaven_to_isle	quests/quest_seaslug	seaslug.seq	high	stem seaslug
+seq	8385	seren_chat_idle	quests/quest_songoftheelves	songoftheelves.seq	medium	near songoftheelves
+seq	8386	seren_chat_talk_1	quests/quest_songoftheelves	songoftheelves.seq	medium	near songoftheelves
+seq	8387	seren_chat_talk_2	quests/quest_songoftheelves	songoftheelves.seq	medium	near songoftheelves
+seq	8388	seren_chat_talk_3	quests/quest_songoftheelves	songoftheelves.seq	medium	near songoftheelves
+seq	4920	bear_rework_cub_ready	quests/quest_viking	viking.seq	medium	used by viking npcs
+seq	8389	seren_chat_talk_4	quests/quest_songoftheelves	songoftheelves.seq	medium	near songoftheelves
+seq	7641	sgs_special_ornate_player	skill_combat	combat.seq	high	godsword special
+seq	1284	shade_attack_wall	minigames/game_mortton	mortton.seq	high	shades of mortton
+seq	1292	shadeshadow_rise	minigames/game_mortton	mortton.seq	high	shades of mortton
+seq	5812	shadow_maj_severed_leg_human_throw	quests/quest_generalsshadow	generalsshadow.seq	high	stem shadow_maj
+seq	2735	shadow_ready_stand	quests/quest_mourningsendpartii	mourningsendpartii.seq	low	near ids only
+seq	10740	sharathteerk_ascend_01	quests/quest_curseofarrav	curseofarrav.seq	medium	near curseofarrav
+seq	10739	sharathteerk_attack_magic_01	quests/quest_curseofarrav	curseofarrav.seq	medium	near curseofarrav
+seq	11798	sharathteerk_attack_magic_02	quests/quest_curseofarrav	curseofarrav.seq	medium	near curseofarrav
+seq	11799	sharathteerk_attack_summon_01	quests/quest_curseofarrav	curseofarrav.seq	medium	near curseofarrav
+seq	11801	sharathteerk_attack_summon_01_impactanim	quests/quest_curseofarrav	curseofarrav.seq	medium	near curseofarrav
+seq	11800	sharathteerk_attack_summon_01_spotanim	quests/quest_curseofarrav	curseofarrav.seq	medium	near curseofarrav

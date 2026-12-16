@@ -5,7 +5,7 @@ then the whole quest end to end at [1218..2558] and logs out in the fourth ruin.
 `~/.rsprox-index-cache/home-default/.rsprox/binary/archive/idx4427.txt` and
 `home-bas/.../idx4427.txt`.
 
-Ours: `OSRS-Content/osrs-content/server/scripts/osrs243/quests/quest_gardenofdeath/`
+Ours: `OSRS-Content/osrs-content/scripts/quests/quest_gardenofdeath/osrs243/`
 (rebuilt from this recording; it was a wiki port), test
 `test/quests/gardenofdeath.lua` (scriptrun: 208 rows pass; `quest.scroll_title`
 and `quest.journal` fail on every quest under scriptrun, no clientscripts).
@@ -121,7 +121,7 @@ current-step text, 30..56 are written the way the recorded paragraphs are:
 | rows | verdict |
 |---|---|
 | tgod_* loc, obj and interface ops, the boat | this content: above |
-| bank chest / booths / banker, bank interface, stats, skill guide, world map, quest list, prayer, potions, lobster, vial smash | generic, bound (`interface_bank`, `player/scripts/consumption`, `general/scripts/food.rs2`, ...) |
+| bank chest / booths / banker, bank interface, stats, skill guide, world map, quest list, prayer, potions, lobster, vial smash | generic, bound (`interface_bank`, `player/osrs243/consumption`, `general/osrs243/food.rs2`, ...) |
 | tablet breaks: Varrock, Ardougne, Kourend, Battlefront | generic, bound (`teleport_tablet.rs2`) |
 | Lunar Catherby tablet [291] | **was unbound**; fixed: same break as the standard tablets, lands 2801,3449 (scriptrun: 2801,3449) |
 | ring of dueling, glory, Kharedst's memoirs (worn) | generic, bound |

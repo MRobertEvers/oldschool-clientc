@@ -1448,7 +1448,7 @@ def _fuzzy_row_match(candidate: str, row: str) -> bool:
 CHATPLAYER_RE = re.compile(r"^~chatplayer(?:_anim)?\s*\(")
 # `~chatnpc_specific` / `~chatnpc_specific_anim` (368 call sites; the proc
 # head is `(string $npc_name, npc $npc, [int $anim,] string $text)`,
-# interface_chat/scripts/chat.rs2:108) open the SAME left-hand npc page as
+# interface_chat/osrs243/chat.rs2:108) open the SAME left-hand npc page as
 # `~chatnpc`, and the text is still the LAST string literal. Not matching
 # them here dropped a real page out of the emitted list with no `-- CHECK`
 # beside it -- a silently wrong page order is the one thing this pass

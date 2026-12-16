@@ -1,7 +1,7 @@
 # Collection Log (`collection` 621, `collection_overview` 908): what the server owes
 
 > **Layout note (2026-12-15).** Parts of this page predate the current content layout: every
-> record is now authored whole in one home under `server/scripts/<rev>/<area or feature>/configs/`,
+> record is now authored whole in one home under `scripts/<area or feature>/<rev>/`,
 > named by `pack/<world>/<type>.packsources` (docs/PACK_REVCONFIG.md, "The content layout as it is").
 > Where it names a `configs/<rev>/all.<type>` export, a `*.generated.<type>` layer or a tracked
 > `_unpack`, read the record in its home; a server-only param is a `server_param=` line.
@@ -94,11 +94,11 @@
 > empty. `~collection_open` now mounts 621 then `runclientscript*` 7798
 > (skill-guide order); tab/list/close `if_button1` handlers re-run the same
 > draw. Constant `^clientscript_collection_draw` lives in
-> `interface_collection/configs/collection.constant`.
+> `interface_collection/osrs243/collection.constant`.
 >
 > **UPDATE 2026-08-03 — content plumbing landed.** Container 620 was already
 > proven. What this feature still owed is now in
-> `server/scripts/osrs243/interface_collection/`: the ~20 varps, open procs for 621/908,
+> `scripts/interface_collection/osrs243/`: the ~20 varps, open procs for 621/908,
 > `%collection_count_max` from the catalog enums, `~collection_earn` /
 > `::collect`, and a catalog-guarded hook on `~npc_default_death`. Character
 > Summary ops that open these panels are in `interface_summary/` — see

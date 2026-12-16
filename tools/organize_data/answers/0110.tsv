@@ -67,7 +67,7 @@ obj	34391	placeholder_lanscape_2026_currency	stay	-	high	placeholder or null; no
 obj	15225	placeholder_lantadyme	stay	-	high	placeholder or null; no data
 obj	13776	placeholder_lantadyme_seed	stay	-	high	placeholder or null; no data
 obj	19298	placeholder_lantadymevial	stay	-	high	placeholder or null; no data
-obj	3175	tbwt_rune_spear_kp	skill_combat	configs/melee/spears.obj	medium	lostcity skill_combat spears.obj
+obj	3175	tbwt_rune_spear_kp	skill_combat	melee/spears.obj	medium	lostcity skill_combat spears.obj
 obj	20165	placeholder_large_spade	stay	-	high	placeholder or null; no data
 obj	29148	placeholder_larupia_cooked	stay	-	high	placeholder or null; no data
 obj	19273	placeholder_lava_dragon_bones	stay	-	high	placeholder or null; no data
@@ -94,7 +94,7 @@ obj	30429	placeholder_league5_relic_hunter_cane	stay	-	high	placeholder or null;
 obj	30405	placeholder_league5_relic_hunter_hat_t1	stay	-	high	placeholder or null; no data
 obj	30413	placeholder_league5_relic_hunter_hat_t2	stay	-	high	placeholder or null; no data
 obj	30421	placeholder_league5_relic_hunter_hat_t3	stay	-	high	placeholder or null; no data
-loc	4075	templewall_7	minigames/game_mortton	configs/mortton.loc	high	lostcity mortton; owner templewall_6
+loc	4075	templewall_7	minigames/game_mortton	mortton.loc	high	lostcity mortton; owner templewall_6
 obj	30409	placeholder_league5_relic_hunter_legs_t1	stay	-	high	placeholder or null; no data
 obj	30417	placeholder_league5_relic_hunter_legs_t2	stay	-	high	placeholder or null; no data
 obj	30425	placeholder_league5_relic_hunter_legs_t3	stay	-	high	placeholder or null; no data
@@ -121,7 +121,7 @@ obj	26523	placeholder_league_3_multicannon_stand	stay	-	high	placeholder or null
 obj	26540	placeholder_league_3_mystic_boots	stay	-	high	placeholder or null; no data
 obj	26538	placeholder_league_3_mystic_gloves	stay	-	high	placeholder or null; no data
 obj	26532	placeholder_league_3_mystic_hat	stay	-	high	placeholder or null; no data
-obj	32746	cargo_crate_ship_parts_rellekka	sailing	configs/cargo_crates_bas.obj	medium	cargo crate family; port task
+obj	32746	cargo_crate_ship_parts_rellekka	sailing	cargo_crates_bas.obj	medium	cargo crate family; port task
 obj	26543	placeholder_league_3_mystic_ornament_pack	stay	-	high	placeholder or null; no data
 obj	26536	placeholder_league_3_mystic_robe_bottom	stay	-	high	placeholder or null; no data
 obj	26534	placeholder_league_3_mystic_robe_top	stay	-	high	placeholder or null; no data
@@ -148,7 +148,7 @@ obj	26478	placeholder_league_3_void_melee_helm	stay	-	high	placeholder or null; 
 obj	26476	placeholder_league_3_void_range_helm	stay	-	high	placeholder or null; no data
 obj	26423	placeholder_league_3_weapon_variety_pack	stay	-	high	placeholder or null; no data
 obj	28756	placeholder_league_4_adamant_trophy	stay	-	high	placeholder or null; no data
-obj	32724	cargo_crate_fish_red_rock	sailing	configs/cargo_crates_bas.obj	high	cargo crate family sailing
+obj	32724	cargo_crate_fish_red_rock	sailing	cargo_crates_bas.obj	high	cargo crate family sailing
 obj	28695	placeholder_league_4_alchemy_scroll	stay	-	high	placeholder or null; no data
 obj	28704	placeholder_league_4_banner	stay	-	high	placeholder or null; no data
 obj	28701	placeholder_league_4_death_scroll	stay	-	high	placeholder or null; no data
@@ -175,7 +175,7 @@ obj	30431	placeholder_league_5_banner	stay	-	high	placeholder or null; no data
 obj	30458	placeholder_league_5_contact_scroll	stay	-	high	placeholder or null; no data
 obj	30559	placeholder_league_5_curtains	stay	-	high	placeholder or null; no data
 obj	30456	placeholder_league_5_death_scroll	stay	-	high	placeholder or null; no data
-loc	23339	slice_outpost_openpoordoor	doors	configs/doors.loc	medium	follows owner door; no area
+loc	23339	slice_outpost_openpoordoor	doors	doors.loc	medium	follows owner door; no area
 obj	30466	placeholder_league_5_dragon_trophy	stay	-	high	placeholder or null; no data
 obj	30454	placeholder_league_5_home_teleport_scroll	stay	-	high	placeholder or null; no data
 obj	30460	placeholder_league_5_nexus_scroll	stay	-	high	placeholder or null; no data
@@ -202,7 +202,7 @@ obj	33292	placeholder_league_6_relic_hunter_legs_t3	stay	-	high	placeholder or n
 obj	33298	placeholder_league_6_relic_hunter_sceptre	stay	-	high	placeholder or null; no data
 obj	33265	placeholder_league_6_relic_hunter_top_t1	stay	-	high	placeholder or null; no data
 obj	33277	placeholder_league_6_relic_hunter_top_t2	stay	-	high	placeholder or null; no data
-loc	22650	dorgesh_old_generator_steps2	areas/dorgeshkaan	configs/dorgeshkaan.loc	medium	dorgesh stem; stairs; square unknown
+loc	22650	dorgesh_old_generator_steps2	areas/dorgeshkaan	dorgeshkaan.loc	medium	dorgesh stem; stairs; square unknown
 obj	33289	placeholder_league_6_relic_hunter_top_t3	stay	-	high	placeholder or null; no data
 obj	33361	placeholder_league_6_ritual_kit	stay	-	high	placeholder or null; no data
 obj	33348	placeholder_league_6_rune_trophy	stay	-	high	placeholder or null; no data

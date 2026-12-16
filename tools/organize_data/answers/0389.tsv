@@ -1,251 +1,251 @@
 type	id	name	home_folder	home_file	confidence	reason
-seq	406	human_dhsword_chop	skill_combat	configs/skill_combat.seq	medium	weapon style animation
-seq	407	human_dhsword_slash	skill_combat	configs/skill_combat.seq	medium	weapon style animation
-seq	8288	human_dhunter_lance_attack	skill_combat	configs/skill_combat.seq	medium	weapon style animation
-seq	8290	human_dhunter_lance_crush	skill_combat	configs/skill_combat.seq	medium	weapon style animation
-seq	8289	human_dhunter_lance_slash	skill_combat	configs/skill_combat.seq	medium	weapon style animation
-seq	886	human_diamondcutting	skill_crafting	configs/skill_crafting.seq	medium	lostcity name skill
-seq	830	human_dig	general	configs/human.seq	medium	generic human animation, many users
-seq	831	human_dig_long	general	configs/human.seq	medium	generic human animation, many users
-seq	7511	human_dinhs_bulwark_bash	skill_combat	configs/skill_combat.seq	medium	weapon style animation
-seq	7512	human_dinhs_bulwark_block	skill_combat	configs/skill_combat.seq	medium	weapon style animation
-seq	7508	human_dinhs_bulwark_ready	skill_combat	configs/skill_combat.seq	medium	weapon style animation
-seq	7509	human_dinhs_bulwark_run	skill_combat	configs/skill_combat.seq	medium	weapon style animation
-seq	7510	human_dinhs_bulwark_walk	skill_combat	configs/skill_combat.seq	medium	weapon style animation
+seq	406	human_dhsword_chop	skill_combat	skill_combat.seq	medium	weapon style animation
+seq	407	human_dhsword_slash	skill_combat	skill_combat.seq	medium	weapon style animation
+seq	8288	human_dhunter_lance_attack	skill_combat	skill_combat.seq	medium	weapon style animation
+seq	8290	human_dhunter_lance_crush	skill_combat	skill_combat.seq	medium	weapon style animation
+seq	8289	human_dhunter_lance_slash	skill_combat	skill_combat.seq	medium	weapon style animation
+seq	886	human_diamondcutting	skill_crafting	skill_crafting.seq	medium	lostcity name skill
+seq	830	human_dig	general	human.seq	medium	generic human animation, many users
+seq	831	human_dig_long	general	human.seq	medium	generic human animation, many users
+seq	7511	human_dinhs_bulwark_bash	skill_combat	skill_combat.seq	medium	weapon style animation
+seq	7512	human_dinhs_bulwark_block	skill_combat	skill_combat.seq	medium	weapon style animation
+seq	7508	human_dinhs_bulwark_ready	skill_combat	skill_combat.seq	medium	weapon style animation
+seq	7509	human_dinhs_bulwark_run	skill_combat	skill_combat.seq	medium	weapon style animation
+seq	7510	human_dinhs_bulwark_walk	skill_combat	skill_combat.seq	medium	weapon style animation
 seq	13993	human_distant_idle	stay	-	medium	only npcs without home use it
-seq	10873	human_doom_scorpion_01_player_death_01	minigames/minigame_colosseum	configs/minigame_colosseum.seq	medium	single script folder
-seq	749	human_doublepipesqueeze	general	configs/human.seq	medium	generic human animation, many users
-seq	7514	human_dragon_claws_spec	skill_combat	configs/skill_combat.seq	medium	weapon style animation
-seq	8194	human_dragon_knife	skill_combat	configs/skill_combat.seq	medium	weapon style animation
-seq	8195	human_dragon_knife_p	skill_combat	configs/skill_combat.seq	medium	weapon style animation
-seq	7521	human_dragon_taxe_spec	skill_combat	configs/skill_combat.seq	medium	weapon style animation
-seq	8291	human_dragon_tknives_spec	skill_combat	configs/skill_combat.seq	medium	weapon style animation
-seq	885	human_dragonstonecutting	skill_crafting	configs/skill_crafting.seq	medium	lostcity name skill
-seq	3284	human_drink_from_vial_cadava	quests/quest_romeojuliet	configs/quest_romeojuliet.seq	medium	single script folder
-seq	8149	human_drink_from_vial_cadava_spotanim	quests/quest_romeojuliet	configs/quest_romeojuliet.seq	medium	single script folder
-seq	1194	human_drink_rum	quests/quest_tbwt	configs/quest_tbwt.seq	medium	single script folder
-seq	765	human_drowning	general	configs/human.seq	medium	generic human animation, many users
+seq	10873	human_doom_scorpion_01_player_death_01	minigames/minigame_colosseum	minigame_colosseum.seq	medium	single script folder
+seq	749	human_doublepipesqueeze	general	human.seq	medium	generic human animation, many users
+seq	7514	human_dragon_claws_spec	skill_combat	skill_combat.seq	medium	weapon style animation
+seq	8194	human_dragon_knife	skill_combat	skill_combat.seq	medium	weapon style animation
+seq	8195	human_dragon_knife_p	skill_combat	skill_combat.seq	medium	weapon style animation
+seq	7521	human_dragon_taxe_spec	skill_combat	skill_combat.seq	medium	weapon style animation
+seq	8291	human_dragon_tknives_spec	skill_combat	skill_combat.seq	medium	weapon style animation
+seq	885	human_dragonstonecutting	skill_crafting	skill_crafting.seq	medium	lostcity name skill
+seq	3284	human_drink_from_vial_cadava	quests/quest_romeojuliet	quest_romeojuliet.seq	medium	single script folder
+seq	8149	human_drink_from_vial_cadava_spotanim	quests/quest_romeojuliet	quest_romeojuliet.seq	medium	single script folder
+seq	1194	human_drink_rum	quests/quest_tbwt	quest_tbwt.seq	medium	single script folder
+seq	765	human_drowning	general	human.seq	medium	generic human animation, many users
 seq	809	human_ds_ready	stay	-	medium	only npcs without home use it
-seq	383	human_dspear_block	skill_combat	configs/skill_combat.seq	medium	weapon style animation
-seq	382	human_dspear_lunge	skill_combat	configs/skill_combat.seq	medium	weapon style animation
-seq	380	human_dspear_slash	skill_combat	configs/skill_combat.seq	medium	weapon style animation
-seq	381	human_dspear_stab	skill_combat	configs/skill_combat.seq	medium	weapon style animation
-seq	3071	human_dwarf_recieve	quests/quest_soulsbane	configs/quest_soulsbane.seq	medium	single script folder
-seq	829	human_eat	general	configs/human.seq	medium	generic human animation, many users
-seq	7516	human_elder_maul_attack	skill_combat	configs/skill_combat.seq	medium	weapon style animation
-seq	7517	human_elder_maul_block	skill_combat	configs/skill_combat.seq	medium	weapon style animation
-seq	7518	human_elder_maul_ready	skill_combat	configs/skill_combat.seq	medium	weapon style animation
-seq	7519	human_elder_maul_run	skill_combat	configs/skill_combat.seq	medium	weapon style animation
-seq	11124	human_elder_maul_spec	skill_combat	configs/skill_combat.seq	medium	weapon style animation
-seq	7520	human_elder_maul_walk	skill_combat	configs/skill_combat.seq	medium	weapon style animation
-seq	4909	human_elem2_lever_3way_right	quests/quest_sleepinggiants	configs/quest_sleepinggiants.seq	medium	single script folder
-seq	889	human_emeraldcutting	skill_crafting	configs/skill_crafting.seq	medium	lostcity name skill
-seq	10051	human_emote_crabdance	interface_emote	configs/interface_emote.seq	medium	single script folder
-seq	10052	human_emote_crabdance_loop	interface_emote	configs/interface_emote.seq	medium	single script folder
-seq	719	human_enchantamuletlvl1	skill_magic	configs/skill_magic.seq	medium	skill stem
-seq	720	human_enchantamuletlvl2	skill_magic	configs/skill_magic.seq	medium	skill stem
-seq	721	human_enchantamuletlvl3	skill_magic	configs/skill_magic.seq	medium	skill stem
-seq	365	human_explodingvial	quests/quest_itwatchtower	configs/quest_itwatchtower.seq	medium	single script folder
-seq	12397	human_eye_of_ayak_normal	general	configs/human.seq	medium	generic human animation, many users
-seq	3243	human_fai_furnace	quests/quest_sheepherder	configs/quest_sheepherder.seq	medium	single script folder
-seq	4316	human_fairy2_kneel_and_pour	quests/quest_fairytale2	configs/quest_fairytale2.seq	medium	single script folder
-seq	3266	human_fairy_appear	general	configs/human.seq	medium	generic human animation, many users
-seq	3256	human_fairy_kneel_and_offer	quests/quest_fairytale1	configs/quest_fairytale1.seq	medium	single script folder
-seq	3257	human_fairy_take_and_hold_up	quests/quest_fairytale1	configs/quest_fairytale1.seq	medium	single script folder
-seq	3265	human_fairy_vanish	general	configs/human.seq	medium	generic human animation, many users
+seq	383	human_dspear_block	skill_combat	skill_combat.seq	medium	weapon style animation
+seq	382	human_dspear_lunge	skill_combat	skill_combat.seq	medium	weapon style animation
+seq	380	human_dspear_slash	skill_combat	skill_combat.seq	medium	weapon style animation
+seq	381	human_dspear_stab	skill_combat	skill_combat.seq	medium	weapon style animation
+seq	3071	human_dwarf_recieve	quests/quest_soulsbane	quest_soulsbane.seq	medium	single script folder
+seq	829	human_eat	general	human.seq	medium	generic human animation, many users
+seq	7516	human_elder_maul_attack	skill_combat	skill_combat.seq	medium	weapon style animation
+seq	7517	human_elder_maul_block	skill_combat	skill_combat.seq	medium	weapon style animation
+seq	7518	human_elder_maul_ready	skill_combat	skill_combat.seq	medium	weapon style animation
+seq	7519	human_elder_maul_run	skill_combat	skill_combat.seq	medium	weapon style animation
+seq	11124	human_elder_maul_spec	skill_combat	skill_combat.seq	medium	weapon style animation
+seq	7520	human_elder_maul_walk	skill_combat	skill_combat.seq	medium	weapon style animation
+seq	4909	human_elem2_lever_3way_right	quests/quest_sleepinggiants	quest_sleepinggiants.seq	medium	single script folder
+seq	889	human_emeraldcutting	skill_crafting	skill_crafting.seq	medium	lostcity name skill
+seq	10051	human_emote_crabdance	interface_emote	interface_emote.seq	medium	single script folder
+seq	10052	human_emote_crabdance_loop	interface_emote	interface_emote.seq	medium	single script folder
+seq	719	human_enchantamuletlvl1	skill_magic	skill_magic.seq	medium	skill stem
+seq	720	human_enchantamuletlvl2	skill_magic	skill_magic.seq	medium	skill stem
+seq	721	human_enchantamuletlvl3	skill_magic	skill_magic.seq	medium	skill stem
+seq	365	human_explodingvial	quests/quest_itwatchtower	quest_itwatchtower.seq	medium	single script folder
+seq	12397	human_eye_of_ayak_normal	general	human.seq	medium	generic human animation, many users
+seq	3243	human_fai_furnace	quests/quest_sheepherder	quest_sheepherder.seq	medium	single script folder
+seq	4316	human_fairy2_kneel_and_pour	quests/quest_fairytale2	quest_fairytale2.seq	medium	single script folder
+seq	3266	human_fairy_appear	general	human.seq	medium	generic human animation, many users
+seq	3256	human_fairy_kneel_and_offer	quests/quest_fairytale1	quest_fairytale1.seq	medium	single script folder
+seq	3257	human_fairy_take_and_hold_up	quests/quest_fairytale1	quest_fairytale1.seq	medium	single script folder
+seq	3265	human_fairy_vanish	general	human.seq	medium	generic human animation, many users
 seq	5160	human_falconer_ready	stay	-	medium	only npcs without home use it
 seq	5164	human_falconer_walk_f	stay	-	medium	only npcs without home use it
-seq	3640	human_fall_from_sky	quests/quest_anothersliceofham	configs/quest_anothersliceofham.seq	medium	single script folder
-seq	766	human_falling	general	configs/human.seq	medium	generic human animation, many users
-seq	768	human_falling_4	quests/quest_ikov	configs/quest_ikov.seq	medium	single script folder
-seq	767	human_falling_end	general	configs/human.seq	medium	generic human animation, many users
+seq	3640	human_fall_from_sky	quests/quest_anothersliceofham	quest_anothersliceofham.seq	medium	single script folder
+seq	766	human_falling	general	human.seq	medium	generic human animation, many users
+seq	768	human_falling_4	quests/quest_ikov	quest_ikov.seq	medium	single script folder
+seq	767	human_falling_end	general	human.seq	medium	generic human animation, many users
 seq	434	human_farmersfork_def	stay	-	medium	only npcs without home use it
 seq	433	human_farmersfork_stab	stay	-	medium	only npcs without home use it
 seq	1728	human_farming	stay	-	medium	only npcs without home use it
-seq	895	human_fillbucket_sandpit	skill_crafting	configs/skill_crafting.seq	medium	lostcity name skill
-seq	897	human_firecooking	skill_cooking	configs/skill_cooking.seq	medium	lostcity name skill
-seq	623	human_fish_onspot	skill_fishing	configs/skill_fishing.seq	medium	skill stem
-seq	622	human_fishing_casting	skill_fishing	configs/skill_fishing.seq	medium	skill stem
-seq	802	human_fishsize	skill_fishing	configs/skill_fishing.seq	medium	skill stem
-seq	1248	human_fletching	general	configs/human.seq	medium	generic human animation, many users
-seq	8480	human_fletching_add_arrow_tips	skill_fletching	configs/skill_fletching.seq	medium	skill stem
-seq	8469	human_fletching_add_bolt_feathers_adamant	skill_fletching	configs/skill_fletching.seq	medium	skill stem
-seq	8466	human_fletching_add_bolt_feathers_blurite	skill_fletching	configs/skill_fletching.seq	medium	skill stem
-seq	8463	human_fletching_add_bolt_feathers_bronze	skill_fletching	configs/skill_fletching.seq	medium	skill stem
-seq	8471	human_fletching_add_bolt_feathers_dragon	skill_fletching	configs/skill_fletching.seq	medium	skill stem
-seq	8464	human_fletching_add_bolt_feathers_iron	skill_fletching	configs/skill_fletching.seq	medium	skill stem
-seq	8468	human_fletching_add_bolt_feathers_mithril	skill_fletching	configs/skill_fletching.seq	medium	skill stem
-seq	8470	human_fletching_add_bolt_feathers_rune	skill_fletching	configs/skill_fletching.seq	medium	skill stem
-seq	8465	human_fletching_add_bolt_feathers_silver	skill_fletching	configs/skill_fletching.seq	medium	skill stem
-seq	8467	human_fletching_add_bolt_feathers_steel	skill_fletching	configs/skill_fletching.seq	medium	skill stem
-seq	8477	human_fletching_add_bolt_tips_adamant	skill_fletching	configs/skill_fletching.seq	medium	skill stem
-seq	8474	human_fletching_add_bolt_tips_blurite	skill_fletching	configs/skill_fletching.seq	medium	skill stem
-seq	8472	human_fletching_add_bolt_tips_bronze	skill_fletching	configs/skill_fletching.seq	medium	skill stem
-seq	8479	human_fletching_add_bolt_tips_dragon	skill_fletching	configs/skill_fletching.seq	medium	skill stem
-seq	8473	human_fletching_add_bolt_tips_iron	skill_fletching	configs/skill_fletching.seq	medium	skill stem
-seq	8476	human_fletching_add_bolt_tips_mithril	skill_fletching	configs/skill_fletching.seq	medium	skill stem
-seq	8478	human_fletching_add_bolt_tips_rune	skill_fletching	configs/skill_fletching.seq	medium	skill stem
-seq	8475	human_fletching_add_bolt_tips_steel	skill_fletching	configs/skill_fletching.seq	medium	skill stem
-seq	8486	human_fletching_add_dart_feathers_adamant	skill_fletching	configs/skill_fletching.seq	medium	skill stem
-seq	9108	human_fletching_add_dart_feathers_amethyst	skill_fletching	configs/skill_fletching.seq	medium	skill stem
-seq	8482	human_fletching_add_dart_feathers_bronze	skill_fletching	configs/skill_fletching.seq	medium	skill stem
-seq	8488	human_fletching_add_dart_feathers_dragon	skill_fletching	configs/skill_fletching.seq	medium	skill stem
-seq	8483	human_fletching_add_dart_feathers_iron	skill_fletching	configs/skill_fletching.seq	medium	skill stem
-seq	8485	human_fletching_add_dart_feathers_mithril	skill_fletching	configs/skill_fletching.seq	medium	skill stem
-seq	8487	human_fletching_add_dart_feathers_rune	skill_fletching	configs/skill_fletching.seq	medium	skill stem
-seq	8484	human_fletching_add_dart_feathers_steel	skill_fletching	configs/skill_fletching.seq	medium	skill stem
-seq	8481	human_fletching_add_feather	skill_fletching	configs/skill_fletching.seq	medium	skill stem
-seq	3693	human_forcelock_cagedoor	skill_construction	configs/skill_construction.seq	medium	single script folder
-seq	7745	human_fossil_drink_stump	areas/area_fossil_island	configs/area_fossil_island.seq	medium	follows owner
-seq	7746	human_fossil_sleep_stool	areas/area_fossil_island	configs/area_fossil_island.seq	medium	follows owner
-seq	5761	human_fris_skip	quests/quest_thefremennikisles	configs/quest_thefremennikisles.seq	medium	single script folder
-seq	5762	human_fris_talk	quests/quest_thefremennikisles	configs/quest_thefremennikisles.seq	medium	single script folder
-seq	899	human_furnace	skill_smithing	configs/skill_smithing.seq	medium	lostcity name skill
+seq	895	human_fillbucket_sandpit	skill_crafting	skill_crafting.seq	medium	lostcity name skill
+seq	897	human_firecooking	skill_cooking	skill_cooking.seq	medium	lostcity name skill
+seq	623	human_fish_onspot	skill_fishing	skill_fishing.seq	medium	skill stem
+seq	622	human_fishing_casting	skill_fishing	skill_fishing.seq	medium	skill stem
+seq	802	human_fishsize	skill_fishing	skill_fishing.seq	medium	skill stem
+seq	1248	human_fletching	general	human.seq	medium	generic human animation, many users
+seq	8480	human_fletching_add_arrow_tips	skill_fletching	skill_fletching.seq	medium	skill stem
+seq	8469	human_fletching_add_bolt_feathers_adamant	skill_fletching	skill_fletching.seq	medium	skill stem
+seq	8466	human_fletching_add_bolt_feathers_blurite	skill_fletching	skill_fletching.seq	medium	skill stem
+seq	8463	human_fletching_add_bolt_feathers_bronze	skill_fletching	skill_fletching.seq	medium	skill stem
+seq	8471	human_fletching_add_bolt_feathers_dragon	skill_fletching	skill_fletching.seq	medium	skill stem
+seq	8464	human_fletching_add_bolt_feathers_iron	skill_fletching	skill_fletching.seq	medium	skill stem
+seq	8468	human_fletching_add_bolt_feathers_mithril	skill_fletching	skill_fletching.seq	medium	skill stem
+seq	8470	human_fletching_add_bolt_feathers_rune	skill_fletching	skill_fletching.seq	medium	skill stem
+seq	8465	human_fletching_add_bolt_feathers_silver	skill_fletching	skill_fletching.seq	medium	skill stem
+seq	8467	human_fletching_add_bolt_feathers_steel	skill_fletching	skill_fletching.seq	medium	skill stem
+seq	8477	human_fletching_add_bolt_tips_adamant	skill_fletching	skill_fletching.seq	medium	skill stem
+seq	8474	human_fletching_add_bolt_tips_blurite	skill_fletching	skill_fletching.seq	medium	skill stem
+seq	8472	human_fletching_add_bolt_tips_bronze	skill_fletching	skill_fletching.seq	medium	skill stem
+seq	8479	human_fletching_add_bolt_tips_dragon	skill_fletching	skill_fletching.seq	medium	skill stem
+seq	8473	human_fletching_add_bolt_tips_iron	skill_fletching	skill_fletching.seq	medium	skill stem
+seq	8476	human_fletching_add_bolt_tips_mithril	skill_fletching	skill_fletching.seq	medium	skill stem
+seq	8478	human_fletching_add_bolt_tips_rune	skill_fletching	skill_fletching.seq	medium	skill stem
+seq	8475	human_fletching_add_bolt_tips_steel	skill_fletching	skill_fletching.seq	medium	skill stem
+seq	8486	human_fletching_add_dart_feathers_adamant	skill_fletching	skill_fletching.seq	medium	skill stem
+seq	9108	human_fletching_add_dart_feathers_amethyst	skill_fletching	skill_fletching.seq	medium	skill stem
+seq	8482	human_fletching_add_dart_feathers_bronze	skill_fletching	skill_fletching.seq	medium	skill stem
+seq	8488	human_fletching_add_dart_feathers_dragon	skill_fletching	skill_fletching.seq	medium	skill stem
+seq	8483	human_fletching_add_dart_feathers_iron	skill_fletching	skill_fletching.seq	medium	skill stem
+seq	8485	human_fletching_add_dart_feathers_mithril	skill_fletching	skill_fletching.seq	medium	skill stem
+seq	8487	human_fletching_add_dart_feathers_rune	skill_fletching	skill_fletching.seq	medium	skill stem
+seq	8484	human_fletching_add_dart_feathers_steel	skill_fletching	skill_fletching.seq	medium	skill stem
+seq	8481	human_fletching_add_feather	skill_fletching	skill_fletching.seq	medium	skill stem
+seq	3693	human_forcelock_cagedoor	skill_construction	skill_construction.seq	medium	single script folder
+seq	7745	human_fossil_drink_stump	areas/area_fossil_island	area_fossil_island.seq	medium	follows owner
+seq	7746	human_fossil_sleep_stool	areas/area_fossil_island	area_fossil_island.seq	medium	follows owner
+seq	5761	human_fris_skip	quests/quest_thefremennikisles	quest_thefremennikisles.seq	medium	single script folder
+seq	5762	human_fris_talk	quests/quest_thefremennikisles	quest_thefremennikisles.seq	medium	single script folder
+seq	899	human_furnace	skill_smithing	skill_smithing.seq	medium	lostcity name skill
 seq	2149	human_geni_bowing	stay	-	medium	only npcs without home use it
 seq	792	human_geni_walkandready	stay	-	medium	only npcs without home use it
-seq	8328	human_getup_priority_10	quests/quest_pandemonium	configs/quest_pandemonium.seq	medium	single script folder
-seq	10914	human_glaive_ralos01_charged_special	skill_combat	configs/skill_combat.seq	medium	weapon style animation
-seq	10923	human_glaive_ralos01_charged_throw	skill_combat	configs/skill_combat.seq	medium	weapon style animation
-seq	10922	human_glaive_ralos01_uncharged_throw	skill_combat	configs/skill_combat.seq	medium	weapon style animation
-seq	884	human_glassblowing	skill_crafting	configs/skill_crafting.seq	medium	lostcity name skill
+seq	8328	human_getup_priority_10	quests/quest_pandemonium	quest_pandemonium.seq	medium	single script folder
+seq	10914	human_glaive_ralos01_charged_special	skill_combat	skill_combat.seq	medium	weapon style animation
+seq	10923	human_glaive_ralos01_charged_throw	skill_combat	skill_combat.seq	medium	weapon style animation
+seq	10922	human_glaive_ralos01_uncharged_throw	skill_combat	skill_combat.seq	medium	weapon style animation
+seq	884	human_glassblowing	skill_crafting	skill_crafting.seq	medium	lostcity name skill
 seq	14456	human_golem_broken_idle	stay	-	medium	only npcs without home use it
 seq	14453	human_golem_powered_up_idle	stay	-	medium	only npcs without home use it
 seq	14452	human_golem_walk	stay	-	medium	only npcs without home use it
-seq	1210	human_halberdrunning	skill_combat	configs/skill_combat.seq	medium	weapon style animation
-seq	1209	human_halberdturnonspot	skill_combat	configs/skill_combat.seq	medium	weapon style animation
-seq	1205	human_halberdwalk_f	skill_combat	configs/skill_combat.seq	medium	weapon style animation
-seq	1206	human_halberdwalk_b	skill_combat	configs/skill_combat.seq	medium	weapon style animation
-seq	1207	human_halberdwalk_l	skill_combat	configs/skill_combat.seq	medium	weapon style animation
-seq	1208	human_halberdwalk_r	skill_combat	configs/skill_combat.seq	medium	weapon style animation
+seq	1210	human_halberdrunning	skill_combat	skill_combat.seq	medium	weapon style animation
+seq	1209	human_halberdturnonspot	skill_combat	skill_combat.seq	medium	weapon style animation
+seq	1205	human_halberdwalk_f	skill_combat	skill_combat.seq	medium	weapon style animation
+seq	1206	human_halberdwalk_b	skill_combat	skill_combat.seq	medium	weapon style animation
+seq	1207	human_halberdwalk_l	skill_combat	skill_combat.seq	medium	weapon style animation
+seq	1208	human_halberdwalk_r	skill_combat	skill_combat.seq	medium	weapon style animation
 seq	14465	human_hallowfell_idle	stay	-	medium	only npcs without home use it
 seq	14468	human_hallowfell_run	stay	-	medium	only npcs without home use it
 seq	14466	human_hallowfell_walk	stay	-	medium	only npcs without home use it
-seq	1755	human_hammer_hit	general	configs/human.seq	medium	generic human animation, many users
-seq	618	human_harpoon	skill_fishing	configs/skill_fishing.seq	medium	skill stem
-seq	8336	human_harpoon_crystal	skill_fishing	configs/skill_fishing.seq	medium	skill stem
-seq	364	human_herbing_grind	skill_herblore	configs/skill_herblore.seq	medium	skill stem
-seq	7319	human_herbing_grind_npc	skill_herblore	configs/skill_herblore.seq	medium	skill stem
-seq	363	human_herbing_vial	skill_herblore	configs/skill_herblore.seq	medium	skill stem
-seq	5207	human_hunting_dismantle_net	skill_hunter	configs/skill_hunter.seq	medium	skill stem
-seq	4503	human_inquisitors_mace_crush	skill_combat	configs/skill_combat.seq	medium	weapon style animation
-seq	752	human_into_sidestep	general	configs/human.seq	medium	generic human animation, many users
-seq	753	human_into_sidestepl	general	configs/human.seq	medium	generic human animation, many users
-seq	12218	human_invisible	quests/quest_beneathcursedsands	configs/quest_beneathcursedsands.seq	medium	owner bcs cutscene npc
-seq	891	human_jadecutting	skill_crafting	configs/skill_crafting.seq	medium	lostcity name skill
+seq	1755	human_hammer_hit	general	human.seq	medium	generic human animation, many users
+seq	618	human_harpoon	skill_fishing	skill_fishing.seq	medium	skill stem
+seq	8336	human_harpoon_crystal	skill_fishing	skill_fishing.seq	medium	skill stem
+seq	364	human_herbing_grind	skill_herblore	skill_herblore.seq	medium	skill stem
+seq	7319	human_herbing_grind_npc	skill_herblore	skill_herblore.seq	medium	skill stem
+seq	363	human_herbing_vial	skill_herblore	skill_herblore.seq	medium	skill stem
+seq	5207	human_hunting_dismantle_net	skill_hunter	skill_hunter.seq	medium	skill stem
+seq	4503	human_inquisitors_mace_crush	skill_combat	skill_combat.seq	medium	weapon style animation
+seq	752	human_into_sidestep	general	human.seq	medium	generic human animation, many users
+seq	753	human_into_sidestepl	general	human.seq	medium	generic human animation, many users
+seq	12218	human_invisible	quests/quest_beneathcursedsands	quest_beneathcursedsands.seq	medium	owner bcs cutscene npc
+seq	891	human_jadecutting	skill_crafting	skill_crafting.seq	medium	lostcity name skill
 seq	8508	human_jormungand_freed_spotanim	stay	-	medium	one toa spotanim
-seq	5759	human_juggling	quests/quest_thefremennikisles	configs/quest_thefremennikisles.seq	medium	single script folder
-seq	1603	human_jump_hurdle	general	configs/human.seq	medium	generic human animation, many users
-seq	1604	human_jump_stones	quests/quest_ghostsahoy	configs/quest_ghostsahoy.seq	medium	single script folder
-seq	3170	human_killerwatt_electricshock	general	configs/human.seq	medium	generic human animation, many users
-seq	911	human_knife_chop	general	configs/human.seq	medium	generic human animation, many users
-seq	3747	human_knife_slash	general	configs/human.seq	medium	generic human animation, many users
-seq	7210	human_knockdown	minigames/minigame_toa	configs/minigame_toa.seq	medium	single script folder
-seq	620	human_largenet	skill_fishing	configs/skill_fishing.seq	medium	skill stem
-seq	5208	human_laytrap	skill_hunter	configs/skill_hunter.seq	medium	skill stem
+seq	5759	human_juggling	quests/quest_thefremennikisles	quest_thefremennikisles.seq	medium	single script folder
+seq	1603	human_jump_hurdle	general	human.seq	medium	generic human animation, many users
+seq	1604	human_jump_stones	quests/quest_ghostsahoy	quest_ghostsahoy.seq	medium	single script folder
+seq	3170	human_killerwatt_electricshock	general	human.seq	medium	generic human animation, many users
+seq	911	human_knife_chop	general	human.seq	medium	generic human animation, many users
+seq	3747	human_knife_slash	general	human.seq	medium	generic human animation, many users
+seq	7210	human_knockdown	minigames/minigame_toa	minigame_toa.seq	medium	single script folder
+seq	620	human_largenet	skill_fishing	skill_fishing.seq	medium	skill stem
+seq	5208	human_laytrap	skill_hunter	skill_hunter.seq	medium	skill stem
 seq	11576	human_lead_actor_dead_01	stay	-	medium	only npcs without home use it
 seq	916	human_lean_ready	stay	-	medium	only npcs without home use it
-seq	1249	human_leather_crafting	general	configs/human.seq	medium	generic human animation, many users
-seq	834	human_leverdown	general	configs/human.seq	medium	generic human animation, many users
-seq	835	human_leverup	quests/quest_itwatchtower	configs/quest_itwatchtower.seq	medium	single script folder
-seq	3687	human_light_torch	general	configs/human.seq	medium	generic human animation, many users
-seq	1309	human_limestonecutting	quests/quest_mortton	configs/quest_mortton.seq	medium	single script folder
-seq	619	human_lobster	skill_fishing	configs/skill_fishing.seq	medium	skill stem
-seq	537	human_lockedchest	general	configs/human.seq	medium	generic human animation, many users
-seq	2796	human_longcrawl	general	configs/human.seq	medium	generic human animation, many users
-seq	11580	human_longcrawl_priority	areas/area_varlamore	configs/area_varlamore.seq	medium	single script folder
-seq	807	human_longjump	general	configs/human.seq	medium	generic human animation, many users
-seq	910	human_machette_chop	quests/quest_legends	configs/quest_legends.seq	medium	single script folder
-seq	7529	human_make_wine	skill_cooking	configs/skill_cooking.seq	medium	single script folder
-seq	909	human_mapping	quests/quest_legends	configs/quest_legends.seq	medium	single script folder
-seq	805	human_mindtrick	quests/quest_ikov	configs/quest_ikov.seq	medium	single script folder
-seq	2148	human_minecart_anim	general	configs/human.seq	medium	generic human animation, many users
-seq	7283	human_mining_3a_pickaxe	skill_mining	configs/skill_mining.seq	medium	skill stem
-seq	7284	human_mining_3a_pickaxe_noreachforward	skill_mining	configs/skill_mining.seq	medium	skill stem
-seq	7282	human_mining_3a_pickaxe_wall	skill_mining	configs/skill_mining.seq	medium	skill stem
-seq	628	human_mining_adamant_pickaxe	skill_mining	configs/skill_mining.seq	medium	skill stem
-seq	6750	human_mining_adamant_pickaxe_noreachforward	skill_mining	configs/skill_mining.seq	medium	skill stem
-seq	6756	human_mining_adamant_pickaxe_wall	skill_mining	configs/skill_mining.seq	medium	skill stem
-seq	3873	human_mining_black_pickaxe	skill_mining	configs/skill_mining.seq	medium	skill stem
-seq	6108	human_mining_black_pickaxe_noreachforward	skill_mining	configs/skill_mining.seq	medium	skill stem
-seq	3866	human_mining_black_pickaxe_wall	skill_mining	configs/skill_mining.seq	medium	skill stem
-seq	625	human_mining_bronze_pickaxe	skill_mining	configs/skill_mining.seq	medium	skill stem
-seq	6747	human_mining_bronze_pickaxe_noreachforward	skill_mining	configs/skill_mining.seq	medium	skill stem
-seq	6753	human_mining_bronze_pickaxe_wall	skill_mining	configs/skill_mining.seq	medium	skill stem
-seq	8347	human_mining_crystal_pickaxe	skill_mining	configs/skill_mining.seq	medium	skill stem
-seq	8350	human_mining_crystal_pickaxe_noreachforward	skill_mining	configs/skill_mining.seq	medium	skill stem
-seq	8345	human_mining_crystal_pickaxe_wall	skill_mining	configs/skill_mining.seq	medium	skill stem
-seq	7139	human_mining_dragon_pickaxe	skill_mining	configs/skill_mining.seq	medium	skill stem
-seq	7140	human_mining_dragon_pickaxe_noreachforward	skill_mining	configs/skill_mining.seq	medium	skill stem
-seq	642	human_mining_dragon_pickaxe_pretty	skill_mining	configs/skill_mining.seq	medium	skill stem
-seq	643	human_mining_dragon_pickaxe_pretty_noreachforward	skill_mining	configs/skill_mining.seq	medium	skill stem
-seq	335	human_mining_dragon_pickaxe_pretty_wall	skill_mining	configs/skill_mining.seq	medium	skill stem
-seq	6758	human_mining_dragon_pickaxe_wall	skill_mining	configs/skill_mining.seq	medium	skill stem
-seq	8313	human_mining_gilded_pickaxe	skill_mining	configs/skill_mining.seq	medium	skill stem
-seq	8314	human_mining_gilded_pickaxe_noreachforward	skill_mining	configs/skill_mining.seq	medium	skill stem
-seq	8312	human_mining_gilded_pickaxe_wall	skill_mining	configs/skill_mining.seq	medium	skill stem
-seq	9485	human_mining_het_3a_pickaxe	minigames/minigame_toa	configs/minigame_toa.seq	medium	skill stem
-seq	9478	human_mining_het_adamant_pickaxe	minigames/minigame_toa	configs/minigame_toa.seq	medium	skill stem
-seq	9475	human_mining_het_black_pickaxe	minigames/minigame_toa	configs/minigame_toa.seq	medium	skill stem
-seq	9473	human_mining_het_bronze_pickaxe	minigames/minigame_toa	configs/minigame_toa.seq	medium	skill stem
-seq	9486	human_mining_het_crystal_pickaxe	minigames/minigame_toa	configs/minigame_toa.seq	medium	skill stem
-seq	9481	human_mining_het_dragon_pickaxe	minigames/minigame_toa	configs/minigame_toa.seq	medium	skill stem
-seq	9482	human_mining_het_dragon_pickaxe_pretty	minigames/minigame_toa	configs/minigame_toa.seq	medium	skill stem
-seq	9480	human_mining_het_gilded_pickaxe	minigames/minigame_toa	configs/minigame_toa.seq	medium	skill stem
-seq	9484	human_mining_het_infernal_pickaxe	minigames/minigame_toa	configs/minigame_toa.seq	medium	skill stem
-seq	9474	human_mining_het_iron_pickaxe	minigames/minigame_toa	configs/minigame_toa.seq	medium	skill stem
-seq	9477	human_mining_het_mithril_pickaxe	minigames/minigame_toa	configs/minigame_toa.seq	medium	skill stem
-seq	9479	human_mining_het_rune_pickaxe	minigames/minigame_toa	configs/minigame_toa.seq	medium	skill stem
-seq	9476	human_mining_het_steel_pickaxe	minigames/minigame_toa	configs/minigame_toa.seq	medium	skill stem
-seq	4482	human_mining_infernal_pickaxe	skill_mining	configs/skill_mining.seq	medium	skill stem
-seq	4483	human_mining_infernal_pickaxe_noreachforward	skill_mining	configs/skill_mining.seq	medium	skill stem
-seq	4481	human_mining_infernal_pickaxe_wall	skill_mining	configs/skill_mining.seq	medium	skill stem
-seq	626	human_mining_iron_pickaxe	skill_mining	configs/skill_mining.seq	medium	skill stem
-seq	6748	human_mining_iron_pickaxe_noreachforward	skill_mining	configs/skill_mining.seq	medium	skill stem
-seq	6754	human_mining_iron_pickaxe_wall	skill_mining	configs/skill_mining.seq	medium	skill stem
-seq	629	human_mining_mithril_pickaxe	skill_mining	configs/skill_mining.seq	medium	skill stem
-seq	6751	human_mining_mithril_pickaxe_noreachforward	skill_mining	configs/skill_mining.seq	medium	skill stem
-seq	6757	human_mining_mithril_pickaxe_wall	skill_mining	configs/skill_mining.seq	medium	skill stem
-seq	624	human_mining_rune_pickaxe	skill_mining	configs/skill_mining.seq	medium	skill stem
-seq	6746	human_mining_rune_pickaxe_noreachforward	skill_mining	configs/skill_mining.seq	medium	skill stem
-seq	6752	human_mining_rune_pickaxe_wall	skill_mining	configs/skill_mining.seq	medium	skill stem
-seq	627	human_mining_steel_pickaxe	skill_mining	configs/skill_mining.seq	medium	skill stem
-seq	6749	human_mining_steel_pickaxe_noreachforward	skill_mining	configs/skill_mining.seq	medium	skill stem
-seq	6755	human_mining_steel_pickaxe_wall	skill_mining	configs/skill_mining.seq	medium	skill stem
-seq	11831	human_mining_trailblazer_pickaxe	skill_mining	configs/skill_mining.seq	medium	skill stem
-seq	8887	human_mining_trailblazer_pickaxe_no_infernal	skill_mining	configs/skill_mining.seq	medium	skill stem
-seq	8888	human_mining_trailblazer_pickaxe_no_infernal_noreachforward	skill_mining	configs/skill_mining.seq	medium	skill stem
-seq	8886	human_mining_trailblazer_pickaxe_no_infernal_wall	skill_mining	configs/skill_mining.seq	medium	skill stem
-seq	11837	human_mining_trailblazer_pickaxe_noreachforward	skill_mining	configs/skill_mining.seq	medium	skill stem
-seq	11825	human_mining_trailblazer_pickaxe_wall	skill_mining	configs/skill_mining.seq	medium	skill stem
-seq	11832	human_mining_trailblazer_reloaded_pickaxe	skill_mining	configs/skill_mining.seq	medium	skill stem
-seq	11833	human_mining_trailblazer_reloaded_pickaxe_no_infernal	skill_mining	configs/skill_mining.seq	medium	skill stem
-seq	11839	human_mining_trailblazer_reloaded_pickaxe_no_infernal_noreachforward	skill_mining	configs/skill_mining.seq	medium	skill stem
-seq	11827	human_mining_trailblazer_reloaded_pickaxe_no_infernal_wall	skill_mining	configs/skill_mining.seq	medium	skill stem
-seq	11838	human_mining_trailblazer_reloaded_pickaxe_noreachforward	skill_mining	configs/skill_mining.seq	medium	skill stem
-seq	11826	human_mining_trailblazer_reloaded_pickaxe_wall	skill_mining	configs/skill_mining.seq	medium	skill stem
-seq	1379	human_mm_flyback	quests/quest_mm	configs/quest_mm.seq	medium	single script folder
-seq	743	human_monkeybars_off	general	configs/human.seq	medium	generic human animation, many users
-seq	742	human_monkeybars_on	general	configs/human.seq	medium	generic human animation, many users
-seq	744	human_monkeybars_walk	general	configs/human.seq	medium	generic human animation, many users
-seq	4424	human_moonclan_ready	quests/quest_dragonslayer2	configs/quest_dragonslayer2.seq	medium	ds2 oneiromancer npcs
-seq	4426	human_moonclan_walk_f	quests/quest_dragonslayer2	configs/quest_dragonslayer2.seq	medium	ds2 oneiromancer npcs
-seq	4427	human_moonclan_walk_b	quests/quest_dragonslayer2	configs/quest_dragonslayer2.seq	medium	ds2 oneiromancer npcs
-seq	4428	human_moonclan_walk_l	quests/quest_dragonslayer2	configs/quest_dragonslayer2.seq	medium	ds2 oneiromancer npcs
-seq	4429	human_moonclan_walk_r	quests/quest_dragonslayer2	configs/quest_dragonslayer2.seq	medium	ds2 oneiromancer npcs
-seq	4505	human_nightmare_staff_crush	skill_combat	configs/skill_combat.seq	medium	weapon style animation
-seq	4504	human_nightmare_staff_ready	skill_combat	configs/skill_combat.seq	medium	weapon style animation
-seq	1193	human_octopus_pot	general	configs/human.seq	medium	generic human animation, many users
-seq	4433	human_ogre_fletching	skill_fletching	configs/skill_fletching.seq	medium	single script folder
-seq	10044	human_onfloor	quests/quest_pandemonium	configs/quest_pandemonium.seq	medium	single script folder
-seq	2717	human_onyxcutting	skill_crafting	configs/skill_crafting.seq	medium	onyx cutting dbrow; sibling gem cutting
-seq	890	human_opalcutting	skill_crafting	configs/skill_crafting.seq	medium	lostcity name skill
-seq	545	human_openbigcupboard	general	configs/human.seq	medium	generic human animation, many users
-seq	536	human_openchest	general	configs/human.seq	medium	generic human animation, many users
-seq	538	human_opencupboard	general	configs/human.seq	medium	generic human animation, many users
-seq	9959	human_opendoor_weapon	quests/quest_arena	configs/quest_arena.seq	medium	single script folder
-seq	542	human_openhighcupboard	general	configs/human.seq	medium	generic human animation, many users
-seq	2094	human_openingchest_mid	quests/quest_thefeud	configs/quest_thefeud.seq	medium	single script folder
-seq	9471	human_osmumtens_fang	skill_combat	configs/skill_combat.seq	medium	weapon style animation
-seq	758	human_outof_sidestep	general	configs/human.seq	medium	generic human animation, many users
-seq	759	human_outof_sidestepl	general	configs/human.seq	medium	generic human animation, many users
-seq	3692	human_picklock_cagedoor	skill_construction	configs/skill_construction.seq	medium	single script folder
+seq	1249	human_leather_crafting	general	human.seq	medium	generic human animation, many users
+seq	834	human_leverdown	general	human.seq	medium	generic human animation, many users
+seq	835	human_leverup	quests/quest_itwatchtower	quest_itwatchtower.seq	medium	single script folder
+seq	3687	human_light_torch	general	human.seq	medium	generic human animation, many users
+seq	1309	human_limestonecutting	quests/quest_mortton	quest_mortton.seq	medium	single script folder
+seq	619	human_lobster	skill_fishing	skill_fishing.seq	medium	skill stem
+seq	537	human_lockedchest	general	human.seq	medium	generic human animation, many users
+seq	2796	human_longcrawl	general	human.seq	medium	generic human animation, many users
+seq	11580	human_longcrawl_priority	areas/area_varlamore	area_varlamore.seq	medium	single script folder
+seq	807	human_longjump	general	human.seq	medium	generic human animation, many users
+seq	910	human_machette_chop	quests/quest_legends	quest_legends.seq	medium	single script folder
+seq	7529	human_make_wine	skill_cooking	skill_cooking.seq	medium	single script folder
+seq	909	human_mapping	quests/quest_legends	quest_legends.seq	medium	single script folder
+seq	805	human_mindtrick	quests/quest_ikov	quest_ikov.seq	medium	single script folder
+seq	2148	human_minecart_anim	general	human.seq	medium	generic human animation, many users
+seq	7283	human_mining_3a_pickaxe	skill_mining	skill_mining.seq	medium	skill stem
+seq	7284	human_mining_3a_pickaxe_noreachforward	skill_mining	skill_mining.seq	medium	skill stem
+seq	7282	human_mining_3a_pickaxe_wall	skill_mining	skill_mining.seq	medium	skill stem
+seq	628	human_mining_adamant_pickaxe	skill_mining	skill_mining.seq	medium	skill stem
+seq	6750	human_mining_adamant_pickaxe_noreachforward	skill_mining	skill_mining.seq	medium	skill stem
+seq	6756	human_mining_adamant_pickaxe_wall	skill_mining	skill_mining.seq	medium	skill stem
+seq	3873	human_mining_black_pickaxe	skill_mining	skill_mining.seq	medium	skill stem
+seq	6108	human_mining_black_pickaxe_noreachforward	skill_mining	skill_mining.seq	medium	skill stem
+seq	3866	human_mining_black_pickaxe_wall	skill_mining	skill_mining.seq	medium	skill stem
+seq	625	human_mining_bronze_pickaxe	skill_mining	skill_mining.seq	medium	skill stem
+seq	6747	human_mining_bronze_pickaxe_noreachforward	skill_mining	skill_mining.seq	medium	skill stem
+seq	6753	human_mining_bronze_pickaxe_wall	skill_mining	skill_mining.seq	medium	skill stem
+seq	8347	human_mining_crystal_pickaxe	skill_mining	skill_mining.seq	medium	skill stem
+seq	8350	human_mining_crystal_pickaxe_noreachforward	skill_mining	skill_mining.seq	medium	skill stem
+seq	8345	human_mining_crystal_pickaxe_wall	skill_mining	skill_mining.seq	medium	skill stem
+seq	7139	human_mining_dragon_pickaxe	skill_mining	skill_mining.seq	medium	skill stem
+seq	7140	human_mining_dragon_pickaxe_noreachforward	skill_mining	skill_mining.seq	medium	skill stem
+seq	642	human_mining_dragon_pickaxe_pretty	skill_mining	skill_mining.seq	medium	skill stem
+seq	643	human_mining_dragon_pickaxe_pretty_noreachforward	skill_mining	skill_mining.seq	medium	skill stem
+seq	335	human_mining_dragon_pickaxe_pretty_wall	skill_mining	skill_mining.seq	medium	skill stem
+seq	6758	human_mining_dragon_pickaxe_wall	skill_mining	skill_mining.seq	medium	skill stem
+seq	8313	human_mining_gilded_pickaxe	skill_mining	skill_mining.seq	medium	skill stem
+seq	8314	human_mining_gilded_pickaxe_noreachforward	skill_mining	skill_mining.seq	medium	skill stem
+seq	8312	human_mining_gilded_pickaxe_wall	skill_mining	skill_mining.seq	medium	skill stem
+seq	9485	human_mining_het_3a_pickaxe	minigames/minigame_toa	minigame_toa.seq	medium	skill stem
+seq	9478	human_mining_het_adamant_pickaxe	minigames/minigame_toa	minigame_toa.seq	medium	skill stem
+seq	9475	human_mining_het_black_pickaxe	minigames/minigame_toa	minigame_toa.seq	medium	skill stem
+seq	9473	human_mining_het_bronze_pickaxe	minigames/minigame_toa	minigame_toa.seq	medium	skill stem
+seq	9486	human_mining_het_crystal_pickaxe	minigames/minigame_toa	minigame_toa.seq	medium	skill stem
+seq	9481	human_mining_het_dragon_pickaxe	minigames/minigame_toa	minigame_toa.seq	medium	skill stem
+seq	9482	human_mining_het_dragon_pickaxe_pretty	minigames/minigame_toa	minigame_toa.seq	medium	skill stem
+seq	9480	human_mining_het_gilded_pickaxe	minigames/minigame_toa	minigame_toa.seq	medium	skill stem
+seq	9484	human_mining_het_infernal_pickaxe	minigames/minigame_toa	minigame_toa.seq	medium	skill stem
+seq	9474	human_mining_het_iron_pickaxe	minigames/minigame_toa	minigame_toa.seq	medium	skill stem
+seq	9477	human_mining_het_mithril_pickaxe	minigames/minigame_toa	minigame_toa.seq	medium	skill stem
+seq	9479	human_mining_het_rune_pickaxe	minigames/minigame_toa	minigame_toa.seq	medium	skill stem
+seq	9476	human_mining_het_steel_pickaxe	minigames/minigame_toa	minigame_toa.seq	medium	skill stem
+seq	4482	human_mining_infernal_pickaxe	skill_mining	skill_mining.seq	medium	skill stem
+seq	4483	human_mining_infernal_pickaxe_noreachforward	skill_mining	skill_mining.seq	medium	skill stem
+seq	4481	human_mining_infernal_pickaxe_wall	skill_mining	skill_mining.seq	medium	skill stem
+seq	626	human_mining_iron_pickaxe	skill_mining	skill_mining.seq	medium	skill stem
+seq	6748	human_mining_iron_pickaxe_noreachforward	skill_mining	skill_mining.seq	medium	skill stem
+seq	6754	human_mining_iron_pickaxe_wall	skill_mining	skill_mining.seq	medium	skill stem
+seq	629	human_mining_mithril_pickaxe	skill_mining	skill_mining.seq	medium	skill stem
+seq	6751	human_mining_mithril_pickaxe_noreachforward	skill_mining	skill_mining.seq	medium	skill stem
+seq	6757	human_mining_mithril_pickaxe_wall	skill_mining	skill_mining.seq	medium	skill stem
+seq	624	human_mining_rune_pickaxe	skill_mining	skill_mining.seq	medium	skill stem
+seq	6746	human_mining_rune_pickaxe_noreachforward	skill_mining	skill_mining.seq	medium	skill stem
+seq	6752	human_mining_rune_pickaxe_wall	skill_mining	skill_mining.seq	medium	skill stem
+seq	627	human_mining_steel_pickaxe	skill_mining	skill_mining.seq	medium	skill stem
+seq	6749	human_mining_steel_pickaxe_noreachforward	skill_mining	skill_mining.seq	medium	skill stem
+seq	6755	human_mining_steel_pickaxe_wall	skill_mining	skill_mining.seq	medium	skill stem
+seq	11831	human_mining_trailblazer_pickaxe	skill_mining	skill_mining.seq	medium	skill stem
+seq	8887	human_mining_trailblazer_pickaxe_no_infernal	skill_mining	skill_mining.seq	medium	skill stem
+seq	8888	human_mining_trailblazer_pickaxe_no_infernal_noreachforward	skill_mining	skill_mining.seq	medium	skill stem
+seq	8886	human_mining_trailblazer_pickaxe_no_infernal_wall	skill_mining	skill_mining.seq	medium	skill stem
+seq	11837	human_mining_trailblazer_pickaxe_noreachforward	skill_mining	skill_mining.seq	medium	skill stem
+seq	11825	human_mining_trailblazer_pickaxe_wall	skill_mining	skill_mining.seq	medium	skill stem
+seq	11832	human_mining_trailblazer_reloaded_pickaxe	skill_mining	skill_mining.seq	medium	skill stem
+seq	11833	human_mining_trailblazer_reloaded_pickaxe_no_infernal	skill_mining	skill_mining.seq	medium	skill stem
+seq	11839	human_mining_trailblazer_reloaded_pickaxe_no_infernal_noreachforward	skill_mining	skill_mining.seq	medium	skill stem
+seq	11827	human_mining_trailblazer_reloaded_pickaxe_no_infernal_wall	skill_mining	skill_mining.seq	medium	skill stem
+seq	11838	human_mining_trailblazer_reloaded_pickaxe_noreachforward	skill_mining	skill_mining.seq	medium	skill stem
+seq	11826	human_mining_trailblazer_reloaded_pickaxe_wall	skill_mining	skill_mining.seq	medium	skill stem
+seq	1379	human_mm_flyback	quests/quest_mm	quest_mm.seq	medium	single script folder
+seq	743	human_monkeybars_off	general	human.seq	medium	generic human animation, many users
+seq	742	human_monkeybars_on	general	human.seq	medium	generic human animation, many users
+seq	744	human_monkeybars_walk	general	human.seq	medium	generic human animation, many users
+seq	4424	human_moonclan_ready	quests/quest_dragonslayer2	quest_dragonslayer2.seq	medium	ds2 oneiromancer npcs
+seq	4426	human_moonclan_walk_f	quests/quest_dragonslayer2	quest_dragonslayer2.seq	medium	ds2 oneiromancer npcs
+seq	4427	human_moonclan_walk_b	quests/quest_dragonslayer2	quest_dragonslayer2.seq	medium	ds2 oneiromancer npcs
+seq	4428	human_moonclan_walk_l	quests/quest_dragonslayer2	quest_dragonslayer2.seq	medium	ds2 oneiromancer npcs
+seq	4429	human_moonclan_walk_r	quests/quest_dragonslayer2	quest_dragonslayer2.seq	medium	ds2 oneiromancer npcs
+seq	4505	human_nightmare_staff_crush	skill_combat	skill_combat.seq	medium	weapon style animation
+seq	4504	human_nightmare_staff_ready	skill_combat	skill_combat.seq	medium	weapon style animation
+seq	1193	human_octopus_pot	general	human.seq	medium	generic human animation, many users
+seq	4433	human_ogre_fletching	skill_fletching	skill_fletching.seq	medium	single script folder
+seq	10044	human_onfloor	quests/quest_pandemonium	quest_pandemonium.seq	medium	single script folder
+seq	2717	human_onyxcutting	skill_crafting	skill_crafting.seq	medium	onyx cutting dbrow; sibling gem cutting
+seq	890	human_opalcutting	skill_crafting	skill_crafting.seq	medium	lostcity name skill
+seq	545	human_openbigcupboard	general	human.seq	medium	generic human animation, many users
+seq	536	human_openchest	general	human.seq	medium	generic human animation, many users
+seq	538	human_opencupboard	general	human.seq	medium	generic human animation, many users
+seq	9959	human_opendoor_weapon	quests/quest_arena	quest_arena.seq	medium	single script folder
+seq	542	human_openhighcupboard	general	human.seq	medium	generic human animation, many users
+seq	2094	human_openingchest_mid	quests/quest_thefeud	quest_thefeud.seq	medium	single script folder
+seq	9471	human_osmumtens_fang	skill_combat	skill_combat.seq	medium	weapon style animation
+seq	758	human_outof_sidestep	general	human.seq	medium	generic human animation, many users
+seq	759	human_outof_sidestepl	general	human.seq	medium	generic human animation, many users
+seq	3692	human_picklock_cagedoor	skill_construction	skill_construction.seq	medium	single script folder

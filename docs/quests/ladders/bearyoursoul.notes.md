@@ -10,7 +10,7 @@ Aretha: talk with "I've been reading your book"; the Yes/Not now choice. Yes wri
 Dig: spade Dig within 8 tiles of 1699,3794 (plane 0), stage 2 only. Gives the damaged bearer.
 After completion the same dig reclaims a lost Soul bearer.
 
-Key Master: no generated spawn existed. Spawned at 1310,1251 by quests/quest_bearyoursoul/configs/bearyoursoul.spawn.
+Key Master: no generated spawn existed. Spawned at 1310,1251 by quests/quest_bearyoursoul/osrs243/bearyoursoul.spawn.
 Talk-to repairs (damaged bearer consumed, Soul bearer granted, stage 3).
 His op1 is the label bys_keymaster_talk; cerberus.rs2 just jumps to it.
 

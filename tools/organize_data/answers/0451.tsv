@@ -1,251 +1,251 @@
 type	id	name	home_folder	home_file	confidence	reason
-varbit	12428	varbit_option_areasounds_saved	interface_settings_side	configs/interface_settings_side.varbit	high	single script interface_settings_side
-varbit	11959	varbit_option_collection_new_item	interface_collection	configs/interface_collection.varbit	high	single script interface_collection
-varbit	17775	varbit_option_hide_rooftops_override	general	configs/general.varbit	medium	option used by five quests
-varbit	17938	varbit_option_hidey_holes_equipped	minigames/game_trail	configs/game_trail.varbit	high	script trail
-varbit	14817	varbit_option_master_volume_saved	interface_settings_side	configs/interface_settings_side.varbit	high	single script interface_settings_side
-varbit	13835	varbit_option_minimenu_long_press_time	player	configs/player.varbit	high	single script player
-varbit	12426	varbit_option_music_saved	interface_settings_side	configs/interface_settings_side.varbit	high	single script interface_settings_side
-varbit	14168	varbit_option_npc_indicators_enabled	player	configs/player.varbit	high	single script player
-varbit	11518	varbit_option_npc_indicators_tagging_enabled	player	configs/player.varbit	high	single script player
-varbit	11866	varbit_option_precise_timing	minigames/minigame_toa	configs/minigame_toa.varbit	high	single script minigame_toa
-varbit	12427	varbit_option_sounds_saved	interface_settings_side	configs/interface_settings_side.varbit	high	single script interface_settings_side
-varbit	10693	varbit_option_trail_reminder_beginner	minigames/game_trail	configs/game_trail.varbit	high	script trail
-varbit	10694	varbit_option_trail_reminder_easy	minigames/game_trail	configs/game_trail.varbit	high	script trail
-varbit	10724	varbit_option_trail_reminder_elite	minigames/game_trail	configs/game_trail.varbit	high	script trail
-varbit	10723	varbit_option_trail_reminder_hard	minigames/game_trail	configs/game_trail.varbit	high	script trail
-varbit	10725	varbit_option_trail_reminder_master	minigames/game_trail	configs/game_trail.varbit	high	script trail
-varbit	10695	varbit_option_trail_reminder_medium	minigames/game_trail	configs/game_trail.varbit	high	script trail
-varbit	255	varbit_ornamentfixed	quests/quest_onesmallfavour	configs/quest_onesmallfavour.varbit	high	stem osf; script onesmallfavour
+varbit	12428	varbit_option_areasounds_saved	interface_settings_side	interface_settings_side.varbit	high	single script interface_settings_side
+varbit	11959	varbit_option_collection_new_item	interface_collection	interface_collection.varbit	high	single script interface_collection
+varbit	17775	varbit_option_hide_rooftops_override	general	general.varbit	medium	option used by five quests
+varbit	17938	varbit_option_hidey_holes_equipped	minigames/game_trail	game_trail.varbit	high	script trail
+varbit	14817	varbit_option_master_volume_saved	interface_settings_side	interface_settings_side.varbit	high	single script interface_settings_side
+varbit	13835	varbit_option_minimenu_long_press_time	player	player.varbit	high	single script player
+varbit	12426	varbit_option_music_saved	interface_settings_side	interface_settings_side.varbit	high	single script interface_settings_side
+varbit	14168	varbit_option_npc_indicators_enabled	player	player.varbit	high	single script player
+varbit	11518	varbit_option_npc_indicators_tagging_enabled	player	player.varbit	high	single script player
+varbit	11866	varbit_option_precise_timing	minigames/minigame_toa	minigame_toa.varbit	high	single script minigame_toa
+varbit	12427	varbit_option_sounds_saved	interface_settings_side	interface_settings_side.varbit	high	single script interface_settings_side
+varbit	10693	varbit_option_trail_reminder_beginner	minigames/game_trail	game_trail.varbit	high	script trail
+varbit	10694	varbit_option_trail_reminder_easy	minigames/game_trail	game_trail.varbit	high	script trail
+varbit	10724	varbit_option_trail_reminder_elite	minigames/game_trail	game_trail.varbit	high	script trail
+varbit	10723	varbit_option_trail_reminder_hard	minigames/game_trail	game_trail.varbit	high	script trail
+varbit	10725	varbit_option_trail_reminder_master	minigames/game_trail	game_trail.varbit	high	script trail
+varbit	10695	varbit_option_trail_reminder_medium	minigames/game_trail	game_trail.varbit	high	script trail
+varbit	255	varbit_ornamentfixed	quests/quest_onesmallfavour	quest_onesmallfavour.varbit	high	stem osf; script onesmallfavour
 varbit	6563	varbit_osb10_post_npc_state	stay	-	high	only npc/loc users, no home
-varbit	6224	varbit_osf_bought1topaz	quests/quest_onesmallfavour	configs/quest_onesmallfavour.varbit	high	stem osf; script onesmallfavour
-varbit	6242	varbit_osf_bought2topaz	quests/quest_onesmallfavour	configs/quest_onesmallfavour.varbit	high	stem osf; script onesmallfavour
-varbit	6244	varbit_osf_boughtjades	quests/quest_onesmallfavour	configs/quest_onesmallfavour.varbit	high	stem osf; script onesmallfavour
-varbit	6243	varbit_osf_boughtopals	quests/quest_onesmallfavour	configs/quest_onesmallfavour.varbit	high	stem osf; script onesmallfavour
-varbit	11534	varbit_osm_hotkey_0	player	configs/player.varbit	high	single script player
-varbit	11535	varbit_osm_hotkey_1	player	configs/player.varbit	high	single script player
-varbit	11536	varbit_osm_hotkey_2	player	configs/player.varbit	high	single script player
-varbit	11537	varbit_osm_hotkey_3	player	configs/player.varbit	high	single script player
-varbit	11538	varbit_osm_hotkey_4	player	configs/player.varbit	high	single script player
-varbit	11555	varbit_osm_hotkey_accordion_locked	player	configs/player.varbit	high	single script player
-varbit	11540	varbit_osm_hotkey_loadout1_0	player	configs/player.varbit	high	single script player
-varbit	11541	varbit_osm_hotkey_loadout1_1	player	configs/player.varbit	high	single script player
-varbit	11542	varbit_osm_hotkey_loadout1_2	player	configs/player.varbit	high	single script player
-varbit	11543	varbit_osm_hotkey_loadout1_3	player	configs/player.varbit	high	single script player
-varbit	11544	varbit_osm_hotkey_loadout1_4	player	configs/player.varbit	high	single script player
-varbit	11545	varbit_osm_hotkey_loadout2_0	player	configs/player.varbit	high	single script player
-varbit	11546	varbit_osm_hotkey_loadout2_1	player	configs/player.varbit	high	single script player
-varbit	11547	varbit_osm_hotkey_loadout2_2	player	configs/player.varbit	high	single script player
-varbit	11548	varbit_osm_hotkey_loadout2_3	player	configs/player.varbit	high	single script player
-varbit	11549	varbit_osm_hotkey_loadout2_4	player	configs/player.varbit	high	single script player
-varbit	11550	varbit_osm_hotkey_loadout3_0	player	configs/player.varbit	high	single script player
-varbit	11551	varbit_osm_hotkey_loadout3_1	player	configs/player.varbit	high	single script player
-varbit	11552	varbit_osm_hotkey_loadout3_2	player	configs/player.varbit	high	single script player
-varbit	11553	varbit_osm_hotkey_loadout3_3	player	configs/player.varbit	high	single script player
-varbit	11554	varbit_osm_hotkey_loadout3_4	player	configs/player.varbit	high	single script player
-varbit	6254	varbit_osm_minimap_toggle	interface_orbs	configs/interface_orbs.varbit	high	single script interface_orbs
+varbit	6224	varbit_osf_bought1topaz	quests/quest_onesmallfavour	quest_onesmallfavour.varbit	high	stem osf; script onesmallfavour
+varbit	6242	varbit_osf_bought2topaz	quests/quest_onesmallfavour	quest_onesmallfavour.varbit	high	stem osf; script onesmallfavour
+varbit	6244	varbit_osf_boughtjades	quests/quest_onesmallfavour	quest_onesmallfavour.varbit	high	stem osf; script onesmallfavour
+varbit	6243	varbit_osf_boughtopals	quests/quest_onesmallfavour	quest_onesmallfavour.varbit	high	stem osf; script onesmallfavour
+varbit	11534	varbit_osm_hotkey_0	player	player.varbit	high	single script player
+varbit	11535	varbit_osm_hotkey_1	player	player.varbit	high	single script player
+varbit	11536	varbit_osm_hotkey_2	player	player.varbit	high	single script player
+varbit	11537	varbit_osm_hotkey_3	player	player.varbit	high	single script player
+varbit	11538	varbit_osm_hotkey_4	player	player.varbit	high	single script player
+varbit	11555	varbit_osm_hotkey_accordion_locked	player	player.varbit	high	single script player
+varbit	11540	varbit_osm_hotkey_loadout1_0	player	player.varbit	high	single script player
+varbit	11541	varbit_osm_hotkey_loadout1_1	player	player.varbit	high	single script player
+varbit	11542	varbit_osm_hotkey_loadout1_2	player	player.varbit	high	single script player
+varbit	11543	varbit_osm_hotkey_loadout1_3	player	player.varbit	high	single script player
+varbit	11544	varbit_osm_hotkey_loadout1_4	player	player.varbit	high	single script player
+varbit	11545	varbit_osm_hotkey_loadout2_0	player	player.varbit	high	single script player
+varbit	11546	varbit_osm_hotkey_loadout2_1	player	player.varbit	high	single script player
+varbit	11547	varbit_osm_hotkey_loadout2_2	player	player.varbit	high	single script player
+varbit	11548	varbit_osm_hotkey_loadout2_3	player	player.varbit	high	single script player
+varbit	11549	varbit_osm_hotkey_loadout2_4	player	player.varbit	high	single script player
+varbit	11550	varbit_osm_hotkey_loadout3_0	player	player.varbit	high	single script player
+varbit	11551	varbit_osm_hotkey_loadout3_1	player	player.varbit	high	single script player
+varbit	11552	varbit_osm_hotkey_loadout3_2	player	player.varbit	high	single script player
+varbit	11553	varbit_osm_hotkey_loadout3_3	player	player.varbit	high	single script player
+varbit	11554	varbit_osm_hotkey_loadout3_4	player	player.varbit	high	single script player
+varbit	6254	varbit_osm_minimap_toggle	interface_orbs	interface_orbs.varbit	high	single script interface_orbs
 varbit	5714	varbit_osm_user	stay	-	high	only npc/loc users, no home
-varbit	3328	varbit_osman_apprentice	areas/area_alkharid	configs/area_alkharid.varbit	medium	script areas/alkharid
-varbit	11178	varbit_pendant_of_ates_aldarin_found	areas/area_varlamore	configs/area_varlamore.varbit	medium	ates statues, Varlamore cities
-varbit	16757	varbit_pendant_of_ates_auburn_found	areas/area_varlamore	configs/area_varlamore.varbit	medium	ates statues, Varlamore cities
-varbit	11175	varbit_pendant_of_ates_darkfrost_found	areas/area_varlamore	configs/area_varlamore.varbit	medium	ates statues, Varlamore cities
-varbit	11177	varbit_pendant_of_ates_ralos_found	areas/area_varlamore	configs/area_varlamore.varbit	medium	ates statues, Varlamore cities
-varbit	16752	varbit_pendant_of_ates_tlati_found	areas/area_varlamore	configs/area_varlamore.varbit	medium	ates statues, Varlamore cities
-varbit	11176	varbit_pendant_of_ates_twilight_found	areas/area_varlamore	configs/area_varlamore.varbit	medium	ates statues, Varlamore cities
-varbit	3305	varbit_peng_agility_state	quests/quest_coldwar	configs/quest_coldwar.varbit	high	stem peng; script coldwar
-varbit	3297	varbit_peng_balloon_fly	quests/quest_coldwar	configs/quest_coldwar.varbit	high	stem peng; script coldwar
-varbit	3309	varbit_peng_chat_check	quests/quest_coldwar	configs/quest_coldwar.varbit	high	stem peng; script coldwar
-varbit	3308	varbit_peng_doing_greeting	quests/quest_coldwar	configs/quest_coldwar.varbit	high	stem peng; script coldwar
-varbit	3296	varbit_peng_dwarf_fly	quests/quest_coldwar	configs/quest_coldwar.varbit	high	stem peng; script coldwar
-varbit	3300	varbit_peng_emote_1	quests/quest_coldwar	configs/quest_coldwar.varbit	high	stem peng; script coldwar
-varbit	3301	varbit_peng_emote_2	quests/quest_coldwar	configs/quest_coldwar.varbit	high	stem peng; script coldwar
-varbit	3302	varbit_peng_emote_3	quests/quest_coldwar	configs/quest_coldwar.varbit	high	stem peng; script coldwar
-varbit	3303	varbit_peng_emote_chat	quests/quest_coldwar	configs/quest_coldwar.varbit	high	stem peng; script coldwar
-varbit	3307	varbit_peng_emote_check	quests/quest_coldwar	configs/quest_coldwar.varbit	high	stem peng; script coldwar
-varbit	3295	varbit_peng_farmer	quests/quest_coldwar	configs/quest_coldwar.varbit	high	stem peng; script coldwar
-varbit	3294	varbit_peng_multi_hide	quests/quest_coldwar	configs/quest_coldwar.varbit	high	stem peng; script coldwar
-varbit	3299	varbit_peng_multi_kgp	quests/quest_coldwar	configs/quest_coldwar.varbit	high	stem peng; script coldwar
-varbit	3298	varbit_peng_multi_larry	quests/quest_coldwar	configs/quest_coldwar.varbit	high	stem peng; script coldwar
-varbit	3310	varbit_peng_pong_chat	quests/quest_coldwar	configs/quest_coldwar.varbit	high	stem peng; script coldwar
-varbit	3293	varbit_peng_quest	quests/quest_coldwar	configs/quest_coldwar.varbit	high	stem peng; script coldwar
-varbit	3304	varbit_peng_teleport_check	quests/quest_coldwar	configs/quest_coldwar.varbit	high	stem peng; script coldwar
-varbit	3306	varbit_peng_transmog	quests/quest_coldwar	configs/quest_coldwar.varbit	high	stem peng; script coldwar
-varbit	10291	varbit_perdu_buy_multiple_warning	shop/lost_property	configs/lost_property.varbit	high	single script lost_property
-varbit	13711	varbit_pet_insurance_abyssal	skill_construction	configs/skill_construction.varbit	high	script skill_construction
-varbit	204	varbit_pet_insurance_abyssalsirepet	skill_construction	configs/skill_construction.varbit	high	script skill_construction
-varbit	16342	varbit_pet_insurance_amoxliatl	skill_construction	configs/skill_construction.varbit	high	script skill_construction
-varbit	16312	varbit_pet_insurance_araxxor	skill_construction	configs/skill_construction.varbit	high	script skill_construction
-varbit	4342	varbit_pet_insurance_armadylpet	skill_construction	configs/skill_construction.varbit	high	script skill_construction
-varbit	4343	varbit_pet_insurance_bandospet	skill_construction	configs/skill_construction.varbit	high	script skill_construction
-varbit	5181	varbit_pet_insurance_bloodhound	skill_construction	configs/skill_construction.varbit	high	script skill_construction
-varbit	4568	varbit_pet_insurance_callistopet	skill_construction	configs/skill_construction.varbit	high	script skill_construction
-varbit	3962	varbit_pet_insurance_chaoselepet	skill_construction	configs/skill_construction.varbit	high	script skill_construction
-varbit	6017	varbit_pet_insurance_chompypet	skill_construction	configs/skill_construction.varbit	high	script skill_construction
-varbit	997	varbit_pet_insurance_corepet	skill_construction	configs/skill_construction.varbit	high	script skill_construction
-varbit	16345	varbit_pet_insurance_dom	skill_construction	configs/skill_construction.varbit	high	script skill_construction
-varbit	15033	varbit_pet_insurance_duke_sucellus	skill_construction	configs/skill_construction.varbit	high	script skill_construction
-varbit	6013	varbit_pet_insurance_gargboss	skill_construction	configs/skill_construction.varbit	high	script skill_construction
-varbit	8439	varbit_pet_insurance_gauntlet	skill_construction	configs/skill_construction.varbit	high	script skill_construction
-varbit	18179	varbit_pet_insurance_gryphon	skill_construction	configs/skill_construction.varbit	high	script skill_construction
-varbit	4726	varbit_pet_insurance_hellpet	skill_construction	configs/skill_construction.varbit	high	script skill_construction
-varbit	5735	varbit_pet_insurance_herbiboar	skill_construction	configs/skill_construction.varbit	high	script skill_construction
-varbit	16313	varbit_pet_insurance_huey	skill_construction	configs/skill_construction.varbit	high	script skill_construction
-varbit	7794	varbit_pet_insurance_hydra	skill_construction	configs/skill_construction.varbit	high	script skill_construction
-varbit	5644	varbit_pet_insurance_inferno	skill_construction	configs/skill_construction.varbit	high	script skill_construction
-varbit	4699	varbit_pet_insurance_jadpet	skill_construction	configs/skill_construction.varbit	high	script skill_construction
-varbit	4347	varbit_pet_insurance_kbdpet	skill_construction	configs/skill_construction.varbit	high	script skill_construction
-varbit	4348	varbit_pet_insurance_kqpet	skill_construction	configs/skill_construction.varbit	high	script skill_construction
-varbit	4350	varbit_pet_insurance_krakenpet	skill_construction	configs/skill_construction.varbit	high	script skill_construction
-varbit	15034	varbit_pet_insurance_leviathan	skill_construction	configs/skill_construction.varbit	high	script skill_construction
-varbit	4346	varbit_pet_insurance_molepet	skill_construction	configs/skill_construction.varbit	high	script skill_construction
-varbit	14714	varbit_pet_insurance_muspah	skill_construction	configs/skill_construction.varbit	high	script skill_construction
-varbit	13173	varbit_pet_insurance_nex	skill_construction	configs/skill_construction.varbit	high	script skill_construction
-varbit	10235	varbit_pet_insurance_nightmare	skill_construction	configs/skill_construction.varbit	high	script skill_construction
-varbit	5448	varbit_pet_insurance_olmpet	skill_construction	configs/skill_construction.varbit	high	script skill_construction
-varbit	4341	varbit_pet_insurance_penancepet	skill_construction	configs/skill_construction.varbit	high	script skill_construction
-varbit	5363	varbit_pet_insurance_phoenixpet	skill_construction	configs/skill_construction.varbit	high	script skill_construction
-varbit	4339	varbit_pet_insurance_primepet	skill_construction	configs/skill_construction.varbit	high	script skill_construction
-varbit	9815	varbit_pet_insurance_quetzal	skill_construction	configs/skill_construction.varbit	high	script skill_construction
-varbit	4340	varbit_pet_insurance_rexpet	skill_construction	configs/skill_construction.varbit	high	script skill_construction
-varbit	16343	varbit_pet_insurance_royaltitans	skill_construction	configs/skill_construction.varbit	high	script skill_construction
-varbit	8411	varbit_pet_insurance_sarachnis	skill_construction	configs/skill_construction.varbit	high	script skill_construction
-varbit	4344	varbit_pet_insurance_saradominpet	skill_construction	configs/skill_construction.varbit	high	script skill_construction
-varbit	4570	varbit_pet_insurance_scorpiapet	skill_construction	configs/skill_construction.varbit	high	script skill_construction
-varbit	9582	varbit_pet_insurance_scurrius	skill_construction	configs/skill_construction.varbit	high	script skill_construction
-varbit	2169	varbit_pet_insurance_skillpetagility	skill_construction	configs/skill_construction.varbit	high	script skill_construction
-varbit	2170	varbit_pet_insurance_skillpetfarming	skill_construction	configs/skill_construction.varbit	high	script skill_construction
-varbit	4846	varbit_pet_insurance_skillpetfish	skill_construction	configs/skill_construction.varbit	high	script skill_construction
-varbit	4849	varbit_pet_insurance_skillpethunter	skill_construction	configs/skill_construction.varbit	high	script skill_construction
-varbit	4847	varbit_pet_insurance_skillpetmining	skill_construction	configs/skill_construction.varbit	high	script skill_construction
-varbit	2171	varbit_pet_insurance_skillpetrunecraft	skill_construction	configs/skill_construction.varbit	high	script skill_construction
-varbit	18178	varbit_pet_insurance_skillpetsailing	skill_construction	configs/skill_construction.varbit	high	script skill_construction
-varbit	2172	varbit_pet_insurance_skillpetthieving	skill_construction	configs/skill_construction.varbit	high	script skill_construction
-varbit	4848	varbit_pet_insurance_skillpetwc	skill_construction	configs/skill_construction.varbit	high	script skill_construction
-varbit	5632	varbit_pet_insurance_skotus	skill_construction	configs/skill_construction.varbit	high	script skill_construction
-varbit	4349	varbit_pet_insurance_smokepet	skill_construction	configs/skill_construction.varbit	high	script skill_construction
-varbit	1526	varbit_pet_insurance_snakepet	skill_construction	configs/skill_construction.varbit	high	script skill_construction
-varbit	9814	varbit_pet_insurance_solheredit	skill_construction	configs/skill_construction.varbit	high	script skill_construction
-varbit	13172	varbit_pet_insurance_soulwars	skill_construction	configs/skill_construction.varbit	high	script skill_construction
-varbit	4338	varbit_pet_insurance_supremepet	skill_construction	configs/skill_construction.varbit	high	script skill_construction
-varbit	11934	varbit_pet_insurance_tempoross	skill_construction	configs/skill_construction.varbit	high	script skill_construction
-varbit	15032	varbit_pet_insurance_vardorvis	skill_construction	configs/skill_construction.varbit	high	script skill_construction
-varbit	4429	varbit_pet_insurance_venenatispet	skill_construction	configs/skill_construction.varbit	high	script skill_construction
-varbit	6407	varbit_pet_insurance_verzik	skill_construction	configs/skill_construction.varbit	high	script skill_construction
-varbit	4569	varbit_pet_insurance_vetionpet	skill_construction	configs/skill_construction.varbit	high	script skill_construction
-varbit	6102	varbit_pet_insurance_vorki	skill_construction	configs/skill_construction.varbit	high	script skill_construction
-varbit	14470	varbit_pet_insurance_wardens	skill_construction	configs/skill_construction.varbit	high	script skill_construction
-varbit	15031	varbit_pet_insurance_whisperer	skill_construction	configs/skill_construction.varbit	high	script skill_construction
-varbit	8440	varbit_pet_insurance_zalcano	skill_construction	configs/skill_construction.varbit	high	script skill_construction
-varbit	4345	varbit_pet_insurance_zamorakpet	skill_construction	configs/skill_construction.varbit	high	script skill_construction
-varbit	13712	varbit_pet_menagerie_abyssal	skill_construction	configs/skill_construction.varbit	high	script skill_construction
-varbit	3245	varbit_pet_menagerie_abyssalsirepet	skill_construction	configs/skill_construction.varbit	high	script skill_construction
-varbit	16370	varbit_pet_menagerie_amoxliatl	skill_construction	configs/skill_construction.varbit	high	script skill_construction
-varbit	16362	varbit_pet_menagerie_araxxor	skill_construction	configs/skill_construction.varbit	high	script skill_construction
-varbit	5182	varbit_pet_menagerie_bloodhound	skill_construction	configs/skill_construction.varbit	high	script skill_construction
-varbit	17777	varbit_pet_menagerie_dom	skill_construction	configs/skill_construction.varbit	high	script skill_construction
-varbit	15037	varbit_pet_menagerie_duke_sucellus	skill_construction	configs/skill_construction.varbit	high	script skill_construction
-varbit	6014	varbit_pet_menagerie_gargboss	skill_construction	configs/skill_construction.varbit	high	script skill_construction
-varbit	8441	varbit_pet_menagerie_gauntlet	skill_construction	configs/skill_construction.varbit	high	script skill_construction
-varbit	18181	varbit_pet_menagerie_gryphon	skill_construction	configs/skill_construction.varbit	high	script skill_construction
-varbit	5736	varbit_pet_menagerie_herbiboar	skill_construction	configs/skill_construction.varbit	high	script skill_construction
-varbit	16363	varbit_pet_menagerie_huey	skill_construction	configs/skill_construction.varbit	high	script skill_construction
-varbit	7795	varbit_pet_menagerie_hydra	skill_construction	configs/skill_construction.varbit	high	script skill_construction
-varbit	5645	varbit_pet_menagerie_inferno	skill_construction	configs/skill_construction.varbit	high	script skill_construction
-varbit	15038	varbit_pet_menagerie_leviathan	skill_construction	configs/skill_construction.varbit	high	script skill_construction
-varbit	14715	varbit_pet_menagerie_muspah	skill_construction	configs/skill_construction.varbit	high	script skill_construction
-varbit	13174	varbit_pet_menagerie_nex	skill_construction	configs/skill_construction.varbit	high	script skill_construction
-varbit	10234	varbit_pet_menagerie_nightmare	skill_construction	configs/skill_construction.varbit	high	script skill_construction
-varbit	5449	varbit_pet_menagerie_olm	skill_construction	configs/skill_construction.varbit	high	script skill_construction
-varbit	4353	varbit_pet_menagerie_phoenix	skill_construction	configs/skill_construction.varbit	high	script skill_construction
-varbit	9817	varbit_pet_menagerie_quetzal	skill_construction	configs/skill_construction.varbit	high	script skill_construction
-varbit	16385	varbit_pet_menagerie_royaltitans	skill_construction	configs/skill_construction.varbit	high	script skill_construction
-varbit	8381	varbit_pet_menagerie_sarachnis	skill_construction	configs/skill_construction.varbit	high	script skill_construction
-varbit	9583	varbit_pet_menagerie_scurrius	skill_construction	configs/skill_construction.varbit	high	script skill_construction
-varbit	2174	varbit_pet_menagerie_skillpetagility	skill_construction	configs/skill_construction.varbit	high	script skill_construction
-varbit	2175	varbit_pet_menagerie_skillpetfarming	skill_construction	configs/skill_construction.varbit	high	script skill_construction
-varbit	4850	varbit_pet_menagerie_skillpetfish	skill_construction	configs/skill_construction.varbit	high	script skill_construction
-varbit	4853	varbit_pet_menagerie_skillpethunter	skill_construction	configs/skill_construction.varbit	high	script skill_construction
-varbit	4851	varbit_pet_menagerie_skillpetmining	skill_construction	configs/skill_construction.varbit	high	script skill_construction
-varbit	5345	varbit_pet_menagerie_skillpetrunecraft	skill_construction	configs/skill_construction.varbit	high	script skill_construction
-varbit	18180	varbit_pet_menagerie_skillpetsailing	skill_construction	configs/skill_construction.varbit	high	script skill_construction
-varbit	5346	varbit_pet_menagerie_skillpetthieving	skill_construction	configs/skill_construction.varbit	high	script skill_construction
-varbit	4852	varbit_pet_menagerie_skillpetwc	skill_construction	configs/skill_construction.varbit	high	script skill_construction
-varbit	5633	varbit_pet_menagerie_skotus	skill_construction	configs/skill_construction.varbit	high	script skill_construction
-varbit	9816	varbit_pet_menagerie_solheredit	skill_construction	configs/skill_construction.varbit	high	script skill_construction
-varbit	11741	varbit_pet_menagerie_soulwars	skill_construction	configs/skill_construction.varbit	high	script skill_construction
-varbit	11935	varbit_pet_menagerie_tempoross	skill_construction	configs/skill_construction.varbit	high	script skill_construction
-varbit	15036	varbit_pet_menagerie_vardorvis	skill_construction	configs/skill_construction.varbit	high	script skill_construction
-varbit	6408	varbit_pet_menagerie_verzik	skill_construction	configs/skill_construction.varbit	high	script skill_construction
-varbit	6103	varbit_pet_menagerie_vorki	skill_construction	configs/skill_construction.varbit	high	script skill_construction
-varbit	15035	varbit_pet_menagerie_whisperer	skill_construction	configs/skill_construction.varbit	high	script skill_construction
-varbit	16420	varbit_pet_menagerie_yama	skill_construction	configs/skill_construction.varbit	high	script skill_construction
-varbit	9567	varbit_pilot_multinpc_var	areas/area_gnome	configs/area_gnome.varbit	medium	glider pilots; script area_gnome
-varbit	9584	varbit_pilot_previous_destination	areas/area_gnome	configs/area_gnome.varbit	medium	glider pilots; script area_gnome
-varbit	9585	varbit_pirate_combilock_left	macro_combilock_pirate	configs/macro_combilock_pirate.varbit	high	script macro_combilock_pirate
-varbit	9594	varbit_pirate_combilock_right	macro_combilock_pirate	configs/macro_combilock_pirate.varbit	high	script macro_combilock_pirate
-varbit	9593	varbit_pirate_combilock_centre	macro_combilock_pirate	configs/macro_combilock_pirate.varbit	high	script macro_combilock_pirate
-varbit	4905	varbit_piscarilius_burglary_completed	areas/area_piscarilius	configs/area_piscarilius.varbit	medium	named for Piscarilius; npc user
-varbit	6031	varbit_piscarilius_page	general	configs/general.varbit	medium	single script general
-varbit	6037	varbit_piscquest	quests/quest_queenofthieves	configs/quest_queenofthieves.varbit	high	stem piscquest; script queenofthieves
-varbit	6039	varbit_piscquest_favour	quests/quest_queenofthieves	configs/quest_queenofthieves.varbit	high	stem piscquest; script queenofthieves
-varbit	12145	varbit_piscquest_queen_vis	quests/quest_queenofthieves	configs/quest_queenofthieves.varbit	high	stem piscquest; script queenofthieves
-varbit	6038	varbit_piscquest_reward	quests/quest_queenofthieves	configs/quest_queenofthieves.varbit	high	stem piscquest; script queenofthieves
-varbit	1783	varbit_plaguecity_can_see_edmond_up_top	quests/quest_elena	configs/quest_elena.varbit	high	stem plaguecity; script elena
-varbit	1786	varbit_plaguecity_checked_grill	quests/quest_elena	configs/quest_elena.varbit	high	stem plaguecity; script elena
-varbit	1785	varbit_plaguecity_dug_mud_pile	quests/quest_elena	configs/quest_elena.varbit	high	stem plaguecity; script elena
-varbit	1784	varbit_plaguecity_elena_at_home	quests/quest_elena	configs/quest_elena.varbit	high	stem plaguecity; script elena
-varbit	1787	varbit_plaguecity_pipe	quests/quest_elena	configs/quest_elena.varbit	high	stem plaguecity; script elena
-varbit	14021	varbit_player_design_bodytype	player	configs/player.varbit	high	single script player
-varbit	19526	varbit_player_diving	quests/quest_redreef	configs/quest_redreef.varbit	high	single script redreef
-varbit	9178	varbit_player_in_gauntlet	minigames/minigame_gauntlet	configs/minigame_gauntlet.varbit	medium	script gauntlet
-varbit	11878	varbit_player_in_inferno	minigames/minigame_inferno	configs/minigame_inferno.varbit	high	single script inferno
-varbit	9858	varbit_pmoon_boss_blood_dead	quests/quest_perilousmoons	configs/quest_perilousmoons.varbit	high	stem pmoon; script perilousmoons
-varbit	9855	varbit_pmoon_boss_blue_brazier_lit_left	quests/quest_perilousmoons	configs/quest_perilousmoons.varbit	high	stem pmoon; script perilousmoons
-varbit	9856	varbit_pmoon_boss_blue_brazier_lit_right	quests/quest_perilousmoons	configs/quest_perilousmoons.varbit	high	stem pmoon; script perilousmoons
-varbit	9859	varbit_pmoon_boss_blue_dead	quests/quest_perilousmoons	configs/quest_perilousmoons.varbit	high	stem pmoon; script perilousmoons
-varbit	9848	varbit_pmoon_boss_current_focus	quests/quest_perilousmoons	configs/quest_perilousmoons.varbit	high	stem pmoon; script perilousmoons
-varbit	9861	varbit_pmoon_boss_difficulty	quests/quest_perilousmoons	configs/quest_perilousmoons.varbit	high	stem pmoon; script perilousmoons
-varbit	9860	varbit_pmoon_boss_eclipse_dead	quests/quest_perilousmoons	configs/quest_perilousmoons.varbit	high	stem pmoon; script perilousmoons
-varbit	9862	varbit_pmoon_boss_hide_npc	quests/quest_perilousmoons	configs/quest_perilousmoons.varbit	high	stem pmoon; script perilousmoons
-varbit	9863	varbit_pmoon_boss_icicle_state	quests/quest_perilousmoons	configs/quest_perilousmoons.varbit	high	stem pmoon; script perilousmoons
-varbit	9820	varbit_pmoon_camp_1	quests/quest_perilousmoons	configs/quest_perilousmoons.varbit	high	stem pmoon; script perilousmoons
-varbit	9821	varbit_pmoon_camp_2	quests/quest_perilousmoons	configs/quest_perilousmoons.varbit	high	stem pmoon; script perilousmoons
-varbit	9822	varbit_pmoon_camp_3	quests/quest_perilousmoons	configs/quest_perilousmoons.varbit	high	stem pmoon; script perilousmoons
-varbit	16624	varbit_pmoon_eyatlalli_vis	quests/quest_perilousmoons	configs/quest_perilousmoons.varbit	high	stem pmoon; script perilousmoons
-varbit	9871	varbit_pmoon_lizard_trap_set_1	skill_hunter	configs/skill_hunter.varbit	medium	hunter traps; script skill_hunter
-varbit	9872	varbit_pmoon_lizard_trap_set_2	skill_hunter	configs/skill_hunter.varbit	medium	hunter traps; script skill_hunter
-varbit	9873	varbit_pmoon_lizard_trap_set_3	skill_hunter	configs/skill_hunter.varbit	medium	hunter traps; script skill_hunter
-varbit	9823	varbit_pmoon_murals_inspected	quests/quest_perilousmoons	configs/quest_perilousmoons.varbit	high	stem pmoon; script perilousmoons
-varbit	9819	varbit_pmoon_quest	quests/quest_perilousmoons	configs/quest_perilousmoons.varbit	high	stem pmoon; script perilousmoons
-varbit	15288	varbit_pog	quests/quest_pathofglouphrie	configs/quest_pathofglouphrie.varbit	high	stem pog; script pathofglouphrie
-varbit	15291	varbit_pog_bolrie_diary_1	quests/quest_pathofglouphrie	configs/quest_pathofglouphrie.varbit	high	stem pog; script pathofglouphrie
-varbit	15292	varbit_pog_bolrie_diary_2	quests/quest_pathofglouphrie	configs/quest_pathofglouphrie.varbit	high	stem pog; script pathofglouphrie
-varbit	15293	varbit_pog_bolrie_diary_3	quests/quest_pathofglouphrie	configs/quest_pathofglouphrie.varbit	high	stem pog; script pathofglouphrie
-varbit	15289	varbit_pog_crystal_bowl_examined	quests/quest_pathofglouphrie	configs/quest_pathofglouphrie.varbit	high	stem pog; script pathofglouphrie
-varbit	15295	varbit_pog_golrie_return	quests/quest_pathofglouphrie	configs/quest_pathofglouphrie.varbit	high	stem pog; script pathofglouphrie
-varbit	15298	varbit_pog_king_bolren_done	quests/quest_pathofglouphrie	configs/quest_pathofglouphrie.varbit	high	stem pog; script pathofglouphrie
-varbit	15297	varbit_pog_longramble_delivery	quests/quest_pathofglouphrie	configs/quest_pathofglouphrie.varbit	high	stem pog; script pathofglouphrie
-varbit	15296	varbit_pog_longramble_done	quests/quest_pathofglouphrie	configs/quest_pathofglouphrie.varbit	high	stem pog; script pathofglouphrie
-varbit	15294	varbit_pog_watcher_multivar	quests/quest_pathofglouphrie	configs/quest_pathofglouphrie.varbit	high	stem pog; script pathofglouphrie
-varbit	9449	varbit_poh_board_last_loc	skill_construction	configs/skill_construction.varbit	high	script skill_construction
-varbit	2176	varbit_poh_building_mode	skill_construction	configs/skill_construction.varbit	high	script skill_construction
-varbit	9450	varbit_poh_clockwork_recentdrop	skill_construction	configs/skill_construction.varbit	high	script skill_construction
-varbit	6269	varbit_poh_doors_option	skill_construction	configs/skill_construction.varbit	high	script skill_construction
-varbit	2187	varbit_poh_house_location	skill_construction	configs/skill_construction.varbit	high	script skill_construction
-varbit	2183	varbit_poh_house_locked	skill_construction	configs/skill_construction.varbit	high	script skill_construction
-varbit	2188	varbit_poh_house_style	skill_construction	configs/skill_construction.varbit	high	script skill_construction
-varbit	11465	varbit_poh_hw24_scarecrow_active	skill_construction	configs/skill_construction.varbit	high	script skill_construction
-varbit	2308	varbit_poh_jewellerybox_multi	skill_construction	configs/skill_construction.varbit	high	script skill_construction
-varbit	2013	varbit_poh_menagerie_closed	skill_construction	configs/skill_construction.varbit	high	script skill_construction
-varbit	2173	varbit_poh_menagerie2_overview	skill_construction	configs/skill_construction.varbit	high	script skill_construction
-varbit	16439	varbit_poh_menagerie3_overview	skill_construction	configs/skill_construction.varbit	high	script skill_construction
-varbit	4359	varbit_poh_menagerie_armadylpet	skill_construction	configs/skill_construction.varbit	high	script skill_construction
-varbit	4360	varbit_poh_menagerie_bandospet	skill_construction	configs/skill_construction.varbit	high	script skill_construction
-varbit	6019	varbit_poh_menagerie_callistopet	skill_construction	configs/skill_construction.varbit	high	script skill_construction
-varbit	4354	varbit_poh_menagerie_chaoselepet	skill_construction	configs/skill_construction.varbit	high	script skill_construction
-varbit	4446	varbit_poh_menagerie_chompypet	skill_construction	configs/skill_construction.varbit	high	script skill_construction
-varbit	4385	varbit_poh_menagerie_corepet	skill_construction	configs/skill_construction.varbit	high	script skill_construction
-varbit	4727	varbit_poh_menagerie_hellpet	skill_construction	configs/skill_construction.varbit	high	script skill_construction
-varbit	4700	varbit_poh_menagerie_jadpet	skill_construction	configs/skill_construction.varbit	high	script skill_construction
-varbit	4364	varbit_poh_menagerie_kbdpet	skill_construction	configs/skill_construction.varbit	high	script skill_construction
-varbit	4365	varbit_poh_menagerie_kqpet	skill_construction	configs/skill_construction.varbit	high	script skill_construction
+varbit	3328	varbit_osman_apprentice	areas/area_alkharid	area_alkharid.varbit	medium	script areas/alkharid
+varbit	11178	varbit_pendant_of_ates_aldarin_found	areas/area_varlamore	area_varlamore.varbit	medium	ates statues, Varlamore cities
+varbit	16757	varbit_pendant_of_ates_auburn_found	areas/area_varlamore	area_varlamore.varbit	medium	ates statues, Varlamore cities
+varbit	11175	varbit_pendant_of_ates_darkfrost_found	areas/area_varlamore	area_varlamore.varbit	medium	ates statues, Varlamore cities
+varbit	11177	varbit_pendant_of_ates_ralos_found	areas/area_varlamore	area_varlamore.varbit	medium	ates statues, Varlamore cities
+varbit	16752	varbit_pendant_of_ates_tlati_found	areas/area_varlamore	area_varlamore.varbit	medium	ates statues, Varlamore cities
+varbit	11176	varbit_pendant_of_ates_twilight_found	areas/area_varlamore	area_varlamore.varbit	medium	ates statues, Varlamore cities
+varbit	3305	varbit_peng_agility_state	quests/quest_coldwar	quest_coldwar.varbit	high	stem peng; script coldwar
+varbit	3297	varbit_peng_balloon_fly	quests/quest_coldwar	quest_coldwar.varbit	high	stem peng; script coldwar
+varbit	3309	varbit_peng_chat_check	quests/quest_coldwar	quest_coldwar.varbit	high	stem peng; script coldwar
+varbit	3308	varbit_peng_doing_greeting	quests/quest_coldwar	quest_coldwar.varbit	high	stem peng; script coldwar
+varbit	3296	varbit_peng_dwarf_fly	quests/quest_coldwar	quest_coldwar.varbit	high	stem peng; script coldwar
+varbit	3300	varbit_peng_emote_1	quests/quest_coldwar	quest_coldwar.varbit	high	stem peng; script coldwar
+varbit	3301	varbit_peng_emote_2	quests/quest_coldwar	quest_coldwar.varbit	high	stem peng; script coldwar
+varbit	3302	varbit_peng_emote_3	quests/quest_coldwar	quest_coldwar.varbit	high	stem peng; script coldwar
+varbit	3303	varbit_peng_emote_chat	quests/quest_coldwar	quest_coldwar.varbit	high	stem peng; script coldwar
+varbit	3307	varbit_peng_emote_check	quests/quest_coldwar	quest_coldwar.varbit	high	stem peng; script coldwar
+varbit	3295	varbit_peng_farmer	quests/quest_coldwar	quest_coldwar.varbit	high	stem peng; script coldwar
+varbit	3294	varbit_peng_multi_hide	quests/quest_coldwar	quest_coldwar.varbit	high	stem peng; script coldwar
+varbit	3299	varbit_peng_multi_kgp	quests/quest_coldwar	quest_coldwar.varbit	high	stem peng; script coldwar
+varbit	3298	varbit_peng_multi_larry	quests/quest_coldwar	quest_coldwar.varbit	high	stem peng; script coldwar
+varbit	3310	varbit_peng_pong_chat	quests/quest_coldwar	quest_coldwar.varbit	high	stem peng; script coldwar
+varbit	3293	varbit_peng_quest	quests/quest_coldwar	quest_coldwar.varbit	high	stem peng; script coldwar
+varbit	3304	varbit_peng_teleport_check	quests/quest_coldwar	quest_coldwar.varbit	high	stem peng; script coldwar
+varbit	3306	varbit_peng_transmog	quests/quest_coldwar	quest_coldwar.varbit	high	stem peng; script coldwar
+varbit	10291	varbit_perdu_buy_multiple_warning	shop/lost_property	lost_property.varbit	high	single script lost_property
+varbit	13711	varbit_pet_insurance_abyssal	skill_construction	skill_construction.varbit	high	script skill_construction
+varbit	204	varbit_pet_insurance_abyssalsirepet	skill_construction	skill_construction.varbit	high	script skill_construction
+varbit	16342	varbit_pet_insurance_amoxliatl	skill_construction	skill_construction.varbit	high	script skill_construction
+varbit	16312	varbit_pet_insurance_araxxor	skill_construction	skill_construction.varbit	high	script skill_construction
+varbit	4342	varbit_pet_insurance_armadylpet	skill_construction	skill_construction.varbit	high	script skill_construction
+varbit	4343	varbit_pet_insurance_bandospet	skill_construction	skill_construction.varbit	high	script skill_construction
+varbit	5181	varbit_pet_insurance_bloodhound	skill_construction	skill_construction.varbit	high	script skill_construction
+varbit	4568	varbit_pet_insurance_callistopet	skill_construction	skill_construction.varbit	high	script skill_construction
+varbit	3962	varbit_pet_insurance_chaoselepet	skill_construction	skill_construction.varbit	high	script skill_construction
+varbit	6017	varbit_pet_insurance_chompypet	skill_construction	skill_construction.varbit	high	script skill_construction
+varbit	997	varbit_pet_insurance_corepet	skill_construction	skill_construction.varbit	high	script skill_construction
+varbit	16345	varbit_pet_insurance_dom	skill_construction	skill_construction.varbit	high	script skill_construction
+varbit	15033	varbit_pet_insurance_duke_sucellus	skill_construction	skill_construction.varbit	high	script skill_construction
+varbit	6013	varbit_pet_insurance_gargboss	skill_construction	skill_construction.varbit	high	script skill_construction
+varbit	8439	varbit_pet_insurance_gauntlet	skill_construction	skill_construction.varbit	high	script skill_construction
+varbit	18179	varbit_pet_insurance_gryphon	skill_construction	skill_construction.varbit	high	script skill_construction
+varbit	4726	varbit_pet_insurance_hellpet	skill_construction	skill_construction.varbit	high	script skill_construction
+varbit	5735	varbit_pet_insurance_herbiboar	skill_construction	skill_construction.varbit	high	script skill_construction
+varbit	16313	varbit_pet_insurance_huey	skill_construction	skill_construction.varbit	high	script skill_construction
+varbit	7794	varbit_pet_insurance_hydra	skill_construction	skill_construction.varbit	high	script skill_construction
+varbit	5644	varbit_pet_insurance_inferno	skill_construction	skill_construction.varbit	high	script skill_construction
+varbit	4699	varbit_pet_insurance_jadpet	skill_construction	skill_construction.varbit	high	script skill_construction
+varbit	4347	varbit_pet_insurance_kbdpet	skill_construction	skill_construction.varbit	high	script skill_construction
+varbit	4348	varbit_pet_insurance_kqpet	skill_construction	skill_construction.varbit	high	script skill_construction
+varbit	4350	varbit_pet_insurance_krakenpet	skill_construction	skill_construction.varbit	high	script skill_construction
+varbit	15034	varbit_pet_insurance_leviathan	skill_construction	skill_construction.varbit	high	script skill_construction
+varbit	4346	varbit_pet_insurance_molepet	skill_construction	skill_construction.varbit	high	script skill_construction
+varbit	14714	varbit_pet_insurance_muspah	skill_construction	skill_construction.varbit	high	script skill_construction
+varbit	13173	varbit_pet_insurance_nex	skill_construction	skill_construction.varbit	high	script skill_construction
+varbit	10235	varbit_pet_insurance_nightmare	skill_construction	skill_construction.varbit	high	script skill_construction
+varbit	5448	varbit_pet_insurance_olmpet	skill_construction	skill_construction.varbit	high	script skill_construction
+varbit	4341	varbit_pet_insurance_penancepet	skill_construction	skill_construction.varbit	high	script skill_construction
+varbit	5363	varbit_pet_insurance_phoenixpet	skill_construction	skill_construction.varbit	high	script skill_construction
+varbit	4339	varbit_pet_insurance_primepet	skill_construction	skill_construction.varbit	high	script skill_construction
+varbit	9815	varbit_pet_insurance_quetzal	skill_construction	skill_construction.varbit	high	script skill_construction
+varbit	4340	varbit_pet_insurance_rexpet	skill_construction	skill_construction.varbit	high	script skill_construction
+varbit	16343	varbit_pet_insurance_royaltitans	skill_construction	skill_construction.varbit	high	script skill_construction
+varbit	8411	varbit_pet_insurance_sarachnis	skill_construction	skill_construction.varbit	high	script skill_construction
+varbit	4344	varbit_pet_insurance_saradominpet	skill_construction	skill_construction.varbit	high	script skill_construction
+varbit	4570	varbit_pet_insurance_scorpiapet	skill_construction	skill_construction.varbit	high	script skill_construction
+varbit	9582	varbit_pet_insurance_scurrius	skill_construction	skill_construction.varbit	high	script skill_construction
+varbit	2169	varbit_pet_insurance_skillpetagility	skill_construction	skill_construction.varbit	high	script skill_construction
+varbit	2170	varbit_pet_insurance_skillpetfarming	skill_construction	skill_construction.varbit	high	script skill_construction
+varbit	4846	varbit_pet_insurance_skillpetfish	skill_construction	skill_construction.varbit	high	script skill_construction
+varbit	4849	varbit_pet_insurance_skillpethunter	skill_construction	skill_construction.varbit	high	script skill_construction
+varbit	4847	varbit_pet_insurance_skillpetmining	skill_construction	skill_construction.varbit	high	script skill_construction
+varbit	2171	varbit_pet_insurance_skillpetrunecraft	skill_construction	skill_construction.varbit	high	script skill_construction
+varbit	18178	varbit_pet_insurance_skillpetsailing	skill_construction	skill_construction.varbit	high	script skill_construction
+varbit	2172	varbit_pet_insurance_skillpetthieving	skill_construction	skill_construction.varbit	high	script skill_construction
+varbit	4848	varbit_pet_insurance_skillpetwc	skill_construction	skill_construction.varbit	high	script skill_construction
+varbit	5632	varbit_pet_insurance_skotus	skill_construction	skill_construction.varbit	high	script skill_construction
+varbit	4349	varbit_pet_insurance_smokepet	skill_construction	skill_construction.varbit	high	script skill_construction
+varbit	1526	varbit_pet_insurance_snakepet	skill_construction	skill_construction.varbit	high	script skill_construction
+varbit	9814	varbit_pet_insurance_solheredit	skill_construction	skill_construction.varbit	high	script skill_construction
+varbit	13172	varbit_pet_insurance_soulwars	skill_construction	skill_construction.varbit	high	script skill_construction
+varbit	4338	varbit_pet_insurance_supremepet	skill_construction	skill_construction.varbit	high	script skill_construction
+varbit	11934	varbit_pet_insurance_tempoross	skill_construction	skill_construction.varbit	high	script skill_construction
+varbit	15032	varbit_pet_insurance_vardorvis	skill_construction	skill_construction.varbit	high	script skill_construction
+varbit	4429	varbit_pet_insurance_venenatispet	skill_construction	skill_construction.varbit	high	script skill_construction
+varbit	6407	varbit_pet_insurance_verzik	skill_construction	skill_construction.varbit	high	script skill_construction
+varbit	4569	varbit_pet_insurance_vetionpet	skill_construction	skill_construction.varbit	high	script skill_construction
+varbit	6102	varbit_pet_insurance_vorki	skill_construction	skill_construction.varbit	high	script skill_construction
+varbit	14470	varbit_pet_insurance_wardens	skill_construction	skill_construction.varbit	high	script skill_construction
+varbit	15031	varbit_pet_insurance_whisperer	skill_construction	skill_construction.varbit	high	script skill_construction
+varbit	8440	varbit_pet_insurance_zalcano	skill_construction	skill_construction.varbit	high	script skill_construction
+varbit	4345	varbit_pet_insurance_zamorakpet	skill_construction	skill_construction.varbit	high	script skill_construction
+varbit	13712	varbit_pet_menagerie_abyssal	skill_construction	skill_construction.varbit	high	script skill_construction
+varbit	3245	varbit_pet_menagerie_abyssalsirepet	skill_construction	skill_construction.varbit	high	script skill_construction
+varbit	16370	varbit_pet_menagerie_amoxliatl	skill_construction	skill_construction.varbit	high	script skill_construction
+varbit	16362	varbit_pet_menagerie_araxxor	skill_construction	skill_construction.varbit	high	script skill_construction
+varbit	5182	varbit_pet_menagerie_bloodhound	skill_construction	skill_construction.varbit	high	script skill_construction
+varbit	17777	varbit_pet_menagerie_dom	skill_construction	skill_construction.varbit	high	script skill_construction
+varbit	15037	varbit_pet_menagerie_duke_sucellus	skill_construction	skill_construction.varbit	high	script skill_construction
+varbit	6014	varbit_pet_menagerie_gargboss	skill_construction	skill_construction.varbit	high	script skill_construction
+varbit	8441	varbit_pet_menagerie_gauntlet	skill_construction	skill_construction.varbit	high	script skill_construction
+varbit	18181	varbit_pet_menagerie_gryphon	skill_construction	skill_construction.varbit	high	script skill_construction
+varbit	5736	varbit_pet_menagerie_herbiboar	skill_construction	skill_construction.varbit	high	script skill_construction
+varbit	16363	varbit_pet_menagerie_huey	skill_construction	skill_construction.varbit	high	script skill_construction
+varbit	7795	varbit_pet_menagerie_hydra	skill_construction	skill_construction.varbit	high	script skill_construction
+varbit	5645	varbit_pet_menagerie_inferno	skill_construction	skill_construction.varbit	high	script skill_construction
+varbit	15038	varbit_pet_menagerie_leviathan	skill_construction	skill_construction.varbit	high	script skill_construction
+varbit	14715	varbit_pet_menagerie_muspah	skill_construction	skill_construction.varbit	high	script skill_construction
+varbit	13174	varbit_pet_menagerie_nex	skill_construction	skill_construction.varbit	high	script skill_construction
+varbit	10234	varbit_pet_menagerie_nightmare	skill_construction	skill_construction.varbit	high	script skill_construction
+varbit	5449	varbit_pet_menagerie_olm	skill_construction	skill_construction.varbit	high	script skill_construction
+varbit	4353	varbit_pet_menagerie_phoenix	skill_construction	skill_construction.varbit	high	script skill_construction
+varbit	9817	varbit_pet_menagerie_quetzal	skill_construction	skill_construction.varbit	high	script skill_construction
+varbit	16385	varbit_pet_menagerie_royaltitans	skill_construction	skill_construction.varbit	high	script skill_construction
+varbit	8381	varbit_pet_menagerie_sarachnis	skill_construction	skill_construction.varbit	high	script skill_construction
+varbit	9583	varbit_pet_menagerie_scurrius	skill_construction	skill_construction.varbit	high	script skill_construction
+varbit	2174	varbit_pet_menagerie_skillpetagility	skill_construction	skill_construction.varbit	high	script skill_construction
+varbit	2175	varbit_pet_menagerie_skillpetfarming	skill_construction	skill_construction.varbit	high	script skill_construction
+varbit	4850	varbit_pet_menagerie_skillpetfish	skill_construction	skill_construction.varbit	high	script skill_construction
+varbit	4853	varbit_pet_menagerie_skillpethunter	skill_construction	skill_construction.varbit	high	script skill_construction
+varbit	4851	varbit_pet_menagerie_skillpetmining	skill_construction	skill_construction.varbit	high	script skill_construction
+varbit	5345	varbit_pet_menagerie_skillpetrunecraft	skill_construction	skill_construction.varbit	high	script skill_construction
+varbit	18180	varbit_pet_menagerie_skillpetsailing	skill_construction	skill_construction.varbit	high	script skill_construction
+varbit	5346	varbit_pet_menagerie_skillpetthieving	skill_construction	skill_construction.varbit	high	script skill_construction
+varbit	4852	varbit_pet_menagerie_skillpetwc	skill_construction	skill_construction.varbit	high	script skill_construction
+varbit	5633	varbit_pet_menagerie_skotus	skill_construction	skill_construction.varbit	high	script skill_construction
+varbit	9816	varbit_pet_menagerie_solheredit	skill_construction	skill_construction.varbit	high	script skill_construction
+varbit	11741	varbit_pet_menagerie_soulwars	skill_construction	skill_construction.varbit	high	script skill_construction
+varbit	11935	varbit_pet_menagerie_tempoross	skill_construction	skill_construction.varbit	high	script skill_construction
+varbit	15036	varbit_pet_menagerie_vardorvis	skill_construction	skill_construction.varbit	high	script skill_construction
+varbit	6408	varbit_pet_menagerie_verzik	skill_construction	skill_construction.varbit	high	script skill_construction
+varbit	6103	varbit_pet_menagerie_vorki	skill_construction	skill_construction.varbit	high	script skill_construction
+varbit	15035	varbit_pet_menagerie_whisperer	skill_construction	skill_construction.varbit	high	script skill_construction
+varbit	16420	varbit_pet_menagerie_yama	skill_construction	skill_construction.varbit	high	script skill_construction
+varbit	9567	varbit_pilot_multinpc_var	areas/area_gnome	area_gnome.varbit	medium	glider pilots; script area_gnome
+varbit	9584	varbit_pilot_previous_destination	areas/area_gnome	area_gnome.varbit	medium	glider pilots; script area_gnome
+varbit	9585	varbit_pirate_combilock_left	macro_combilock_pirate	macro_combilock_pirate.varbit	high	script macro_combilock_pirate
+varbit	9594	varbit_pirate_combilock_right	macro_combilock_pirate	macro_combilock_pirate.varbit	high	script macro_combilock_pirate
+varbit	9593	varbit_pirate_combilock_centre	macro_combilock_pirate	macro_combilock_pirate.varbit	high	script macro_combilock_pirate
+varbit	4905	varbit_piscarilius_burglary_completed	areas/area_piscarilius	area_piscarilius.varbit	medium	named for Piscarilius; npc user
+varbit	6031	varbit_piscarilius_page	general	general.varbit	medium	single script general
+varbit	6037	varbit_piscquest	quests/quest_queenofthieves	quest_queenofthieves.varbit	high	stem piscquest; script queenofthieves
+varbit	6039	varbit_piscquest_favour	quests/quest_queenofthieves	quest_queenofthieves.varbit	high	stem piscquest; script queenofthieves
+varbit	12145	varbit_piscquest_queen_vis	quests/quest_queenofthieves	quest_queenofthieves.varbit	high	stem piscquest; script queenofthieves
+varbit	6038	varbit_piscquest_reward	quests/quest_queenofthieves	quest_queenofthieves.varbit	high	stem piscquest; script queenofthieves
+varbit	1783	varbit_plaguecity_can_see_edmond_up_top	quests/quest_elena	quest_elena.varbit	high	stem plaguecity; script elena
+varbit	1786	varbit_plaguecity_checked_grill	quests/quest_elena	quest_elena.varbit	high	stem plaguecity; script elena
+varbit	1785	varbit_plaguecity_dug_mud_pile	quests/quest_elena	quest_elena.varbit	high	stem plaguecity; script elena
+varbit	1784	varbit_plaguecity_elena_at_home	quests/quest_elena	quest_elena.varbit	high	stem plaguecity; script elena
+varbit	1787	varbit_plaguecity_pipe	quests/quest_elena	quest_elena.varbit	high	stem plaguecity; script elena
+varbit	14021	varbit_player_design_bodytype	player	player.varbit	high	single script player
+varbit	19526	varbit_player_diving	quests/quest_redreef	quest_redreef.varbit	high	single script redreef
+varbit	9178	varbit_player_in_gauntlet	minigames/minigame_gauntlet	minigame_gauntlet.varbit	medium	script gauntlet
+varbit	11878	varbit_player_in_inferno	minigames/minigame_inferno	minigame_inferno.varbit	high	single script inferno
+varbit	9858	varbit_pmoon_boss_blood_dead	quests/quest_perilousmoons	quest_perilousmoons.varbit	high	stem pmoon; script perilousmoons
+varbit	9855	varbit_pmoon_boss_blue_brazier_lit_left	quests/quest_perilousmoons	quest_perilousmoons.varbit	high	stem pmoon; script perilousmoons
+varbit	9856	varbit_pmoon_boss_blue_brazier_lit_right	quests/quest_perilousmoons	quest_perilousmoons.varbit	high	stem pmoon; script perilousmoons
+varbit	9859	varbit_pmoon_boss_blue_dead	quests/quest_perilousmoons	quest_perilousmoons.varbit	high	stem pmoon; script perilousmoons
+varbit	9848	varbit_pmoon_boss_current_focus	quests/quest_perilousmoons	quest_perilousmoons.varbit	high	stem pmoon; script perilousmoons
+varbit	9861	varbit_pmoon_boss_difficulty	quests/quest_perilousmoons	quest_perilousmoons.varbit	high	stem pmoon; script perilousmoons
+varbit	9860	varbit_pmoon_boss_eclipse_dead	quests/quest_perilousmoons	quest_perilousmoons.varbit	high	stem pmoon; script perilousmoons
+varbit	9862	varbit_pmoon_boss_hide_npc	quests/quest_perilousmoons	quest_perilousmoons.varbit	high	stem pmoon; script perilousmoons
+varbit	9863	varbit_pmoon_boss_icicle_state	quests/quest_perilousmoons	quest_perilousmoons.varbit	high	stem pmoon; script perilousmoons
+varbit	9820	varbit_pmoon_camp_1	quests/quest_perilousmoons	quest_perilousmoons.varbit	high	stem pmoon; script perilousmoons
+varbit	9821	varbit_pmoon_camp_2	quests/quest_perilousmoons	quest_perilousmoons.varbit	high	stem pmoon; script perilousmoons
+varbit	9822	varbit_pmoon_camp_3	quests/quest_perilousmoons	quest_perilousmoons.varbit	high	stem pmoon; script perilousmoons
+varbit	16624	varbit_pmoon_eyatlalli_vis	quests/quest_perilousmoons	quest_perilousmoons.varbit	high	stem pmoon; script perilousmoons
+varbit	9871	varbit_pmoon_lizard_trap_set_1	skill_hunter	skill_hunter.varbit	medium	hunter traps; script skill_hunter
+varbit	9872	varbit_pmoon_lizard_trap_set_2	skill_hunter	skill_hunter.varbit	medium	hunter traps; script skill_hunter
+varbit	9873	varbit_pmoon_lizard_trap_set_3	skill_hunter	skill_hunter.varbit	medium	hunter traps; script skill_hunter
+varbit	9823	varbit_pmoon_murals_inspected	quests/quest_perilousmoons	quest_perilousmoons.varbit	high	stem pmoon; script perilousmoons
+varbit	9819	varbit_pmoon_quest	quests/quest_perilousmoons	quest_perilousmoons.varbit	high	stem pmoon; script perilousmoons
+varbit	15288	varbit_pog	quests/quest_pathofglouphrie	quest_pathofglouphrie.varbit	high	stem pog; script pathofglouphrie
+varbit	15291	varbit_pog_bolrie_diary_1	quests/quest_pathofglouphrie	quest_pathofglouphrie.varbit	high	stem pog; script pathofglouphrie
+varbit	15292	varbit_pog_bolrie_diary_2	quests/quest_pathofglouphrie	quest_pathofglouphrie.varbit	high	stem pog; script pathofglouphrie
+varbit	15293	varbit_pog_bolrie_diary_3	quests/quest_pathofglouphrie	quest_pathofglouphrie.varbit	high	stem pog; script pathofglouphrie
+varbit	15289	varbit_pog_crystal_bowl_examined	quests/quest_pathofglouphrie	quest_pathofglouphrie.varbit	high	stem pog; script pathofglouphrie
+varbit	15295	varbit_pog_golrie_return	quests/quest_pathofglouphrie	quest_pathofglouphrie.varbit	high	stem pog; script pathofglouphrie
+varbit	15298	varbit_pog_king_bolren_done	quests/quest_pathofglouphrie	quest_pathofglouphrie.varbit	high	stem pog; script pathofglouphrie
+varbit	15297	varbit_pog_longramble_delivery	quests/quest_pathofglouphrie	quest_pathofglouphrie.varbit	high	stem pog; script pathofglouphrie
+varbit	15296	varbit_pog_longramble_done	quests/quest_pathofglouphrie	quest_pathofglouphrie.varbit	high	stem pog; script pathofglouphrie
+varbit	15294	varbit_pog_watcher_multivar	quests/quest_pathofglouphrie	quest_pathofglouphrie.varbit	high	stem pog; script pathofglouphrie
+varbit	9449	varbit_poh_board_last_loc	skill_construction	skill_construction.varbit	high	script skill_construction
+varbit	2176	varbit_poh_building_mode	skill_construction	skill_construction.varbit	high	script skill_construction
+varbit	9450	varbit_poh_clockwork_recentdrop	skill_construction	skill_construction.varbit	high	script skill_construction
+varbit	6269	varbit_poh_doors_option	skill_construction	skill_construction.varbit	high	script skill_construction
+varbit	2187	varbit_poh_house_location	skill_construction	skill_construction.varbit	high	script skill_construction
+varbit	2183	varbit_poh_house_locked	skill_construction	skill_construction.varbit	high	script skill_construction
+varbit	2188	varbit_poh_house_style	skill_construction	skill_construction.varbit	high	script skill_construction
+varbit	11465	varbit_poh_hw24_scarecrow_active	skill_construction	skill_construction.varbit	high	script skill_construction
+varbit	2308	varbit_poh_jewellerybox_multi	skill_construction	skill_construction.varbit	high	script skill_construction
+varbit	2013	varbit_poh_menagerie_closed	skill_construction	skill_construction.varbit	high	script skill_construction
+varbit	2173	varbit_poh_menagerie2_overview	skill_construction	skill_construction.varbit	high	script skill_construction
+varbit	16439	varbit_poh_menagerie3_overview	skill_construction	skill_construction.varbit	high	script skill_construction
+varbit	4359	varbit_poh_menagerie_armadylpet	skill_construction	skill_construction.varbit	high	script skill_construction
+varbit	4360	varbit_poh_menagerie_bandospet	skill_construction	skill_construction.varbit	high	script skill_construction
+varbit	6019	varbit_poh_menagerie_callistopet	skill_construction	skill_construction.varbit	high	script skill_construction
+varbit	4354	varbit_poh_menagerie_chaoselepet	skill_construction	skill_construction.varbit	high	script skill_construction
+varbit	4446	varbit_poh_menagerie_chompypet	skill_construction	skill_construction.varbit	high	script skill_construction
+varbit	4385	varbit_poh_menagerie_corepet	skill_construction	skill_construction.varbit	high	script skill_construction
+varbit	4727	varbit_poh_menagerie_hellpet	skill_construction	skill_construction.varbit	high	script skill_construction
+varbit	4700	varbit_poh_menagerie_jadpet	skill_construction	skill_construction.varbit	high	script skill_construction
+varbit	4364	varbit_poh_menagerie_kbdpet	skill_construction	skill_construction.varbit	high	script skill_construction
+varbit	4365	varbit_poh_menagerie_kqpet	skill_construction	skill_construction.varbit	high	script skill_construction

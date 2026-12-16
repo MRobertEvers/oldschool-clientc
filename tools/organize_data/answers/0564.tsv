@@ -1,257 +1,257 @@
 type	id	name	home_folder	home_file	confidence	reason
-param	87	param_87	seasonal	configs/seasonal.param	medium	league cs2 and league structs read it
-param	149	param_149	seasonal	configs/seasonal.param	medium	league cs2 and league structs read it
-param	150	param_150	seasonal	configs/seasonal.param	medium	league cs2 and league structs read it
-param	151	param_151	seasonal	configs/seasonal.param	medium	league cs2 and league structs read it
-param	363	param_363	seasonal	configs/seasonal.param	medium	league cs2 and league structs read it
-param	458	param_458	general	configs/general.param	low	struct users only; neighbours general
-param	459	param_459	general	configs/general.param	medium	worldmap_* clientscripts, no feature folder
-param	460	param_460	general	configs/general.param	medium	worldmap_* clientscripts, no feature folder
-param	461	param_461	general	configs/general.param	medium	worldmap_* clientscripts, no feature folder
-param	462	param_462	general	configs/general.param	medium	worldmap_* clientscripts, no feature folder
-param	465	param_465	general	configs/general.param	low	struct users only; neighbours general
-param	506	param_506	general	configs/general.param	low	struct users only; neighbours general
-param	528	param_528	general	configs/general.param	low	struct users only; neighbours general
-param	546	param_546	general	configs/general.param	low	struct users only; neighbours general
-param	552	param_552	general	configs/general.param	low	struct users only; neighbours general
-param	559	param_559	general	configs/general.param	low	struct users only; neighbours general
-param	569	param_569	general	configs/general.param	low	struct users only; neighbours general
-param	578	param_578	general	configs/general.param	low	struct users only; neighbours general
-param	619	param_619	interface_settings_side	configs/settings_side.param	medium	settings_* clientscripts
-param		rune_type	skill_runecraft	configs/runecraft.param	high	lostcity runecraft.param; altar locs
-param	620	param_620	interface_settings_side	configs/settings_side.param	medium	settings_* clientscripts
-param	622	param_622	interface_settings_side	configs/settings_side.param	medium	settings_* clientscripts
-param	624	param_624	general	configs/general.param	medium	worldmap_* clientscripts, no feature folder
-param	630	param_630	general	configs/general.param	medium	used by many features
-param	677	param_677	seasonal	configs/seasonal.param	low	struct_1721 league group; one cs2 more
-param	678	param_678	seasonal	configs/seasonal.param	medium	league cs2 and league structs read it
-param	729	param_729	general	configs/general.param	medium	torirs useful links ui; shared
-param	742	param_742	interface_settings_side	configs/settings_side.param	medium	settings_* clientscripts
-param	743	param_743	minigames/minigame_colosseum	configs/colosseum.param	high	colosseum structs read it
-param	744	param_744	minigames/minigame_colosseum	configs/colosseum.param	high	colosseum structs read it
-param	745	param_745	minigames/minigame_colosseum	configs/colosseum.param	high	colosseum structs read it
-param	754	param_754	seasonal	configs/seasonal.param	medium	league cs2 and league structs read it
-param	806	param_806	minigames/minigame_adventurepaths	configs/adventurepaths.param	medium	adventurepath_* cs2 and structs; near ids
-param	807	param_807	minigames/minigame_adventurepaths	configs/adventurepaths.param	medium	adventurepath_* cs2 and structs; near ids
-param	808	param_808	minigames/minigame_adventurepaths	configs/adventurepaths.param	medium	adventurepath_* cs2 and structs; near ids
-param	810	param_810	minigames/minigame_adventurepaths	configs/adventurepaths.param	medium	adventurepath_* cs2 and structs; near ids
-param	811	param_811	minigames/minigame_adventurepaths	configs/adventurepaths.param	medium	adventurepath_* cs2 and structs; near ids
-param	812	param_812	minigames/minigame_adventurepaths	configs/adventurepaths.param	medium	adventurepath_* cs2 and structs; near ids
-param	813	param_813	minigames/minigame_adventurepaths	configs/adventurepaths.param	medium	adventurepath_* cs2 and structs; near ids
-param	814	param_814	minigames/minigame_adventurepaths	configs/adventurepaths.param	medium	adventurepath_* cs2 and structs; near ids
-param	815	param_815	minigames/minigame_adventurepaths	configs/adventurepaths.param	medium	adventurepath_* cs2 and structs; near ids
-param	816	param_816	minigames/minigame_adventurepaths	configs/adventurepaths.param	medium	adventurepath_* cs2 and structs; near ids
-param	820	param_820	minigames/minigame_adventurepaths	configs/adventurepaths.param	medium	adventurepath_* cs2 and structs; near ids
-param	821	param_821	minigames/minigame_adventurepaths	configs/adventurepaths.param	medium	adventurepath_* cs2 and structs; near ids
-param	822	param_822	minigames/minigame_adventurepaths	configs/adventurepaths.param	medium	adventurepath_* cs2 and structs; near ids
-param	823	param_823	minigames/minigame_adventurepaths	configs/adventurepaths.param	medium	adventurepath_* cs2 and structs; near ids
-param	824	param_824	minigames/minigame_adventurepaths	configs/adventurepaths.param	medium	adventurepath_* cs2 and structs; near ids
-param	825	param_825	minigames/minigame_adventurepaths	configs/adventurepaths.param	medium	adventurepath_* cs2 and structs; near ids
-param	1069	param_1069	skill_cooking	configs/cooking.param	high	cooking structs and gnome cocktail script
-param	826	param_826	minigames/minigame_adventurepaths	configs/adventurepaths.param	medium	adventurepath_* cs2 and structs; near ids
-param	827	param_827	minigames/minigame_adventurepaths	configs/adventurepaths.param	medium	adventurepath_* cs2 and structs; near ids
-param	828	param_828	minigames/minigame_adventurepaths	configs/adventurepaths.param	medium	adventurepath_* cs2 and structs; near ids
-param	829	param_829	minigames/minigame_adventurepaths	configs/adventurepaths.param	medium	adventurepath_* cs2 and structs; near ids
-param	830	param_830	minigames/minigame_adventurepaths	configs/adventurepaths.param	medium	adventurepath_* cs2 and structs; near ids
-param	831	param_831	minigames/minigame_adventurepaths	configs/adventurepaths.param	medium	adventurepath_* cs2 and structs; near ids
-param	833	param_833	minigames/minigame_adventurepaths	configs/adventurepaths.param	medium	adventurepath_* cs2 and structs; near ids
-param	837	param_837	minigames/minigame_adventurepaths	configs/adventurepaths.param	medium	adventurepath_* cs2 and structs; near ids
-param	838	param_838	minigames/minigame_adventurepaths	configs/adventurepaths.param	medium	adventurepath_* cs2 and structs; near ids
-param	839	param_839	minigames/minigame_adventurepaths	configs/adventurepaths.param	medium	adventurepath_* cs2 and structs; near ids
-param	840	param_840	minigames/minigame_adventurepaths	configs/adventurepaths.param	medium	adventurepath_* cs2 and structs; near ids
-param	841	param_841	minigames/minigame_adventurepaths	configs/adventurepaths.param	medium	adventurepath_* cs2 and structs; near ids
-param	842	param_842	minigames/minigame_adventurepaths	configs/adventurepaths.param	medium	adventurepath_* cs2 and structs; near ids
-param	843	param_843	minigames/minigame_adventurepaths	configs/adventurepaths.param	medium	adventurepath_* cs2 and structs; near ids
-param	59	param_59	general	configs/general.param	medium	used by many features
-param	844	param_844	minigames/minigame_adventurepaths	configs/adventurepaths.param	medium	adventurepath_* cs2 and structs; near ids
-param	845	param_845	minigames/minigame_adventurepaths	configs/adventurepaths.param	medium	adventurepath_* cs2 and structs; near ids
-param	853	param_853	minigames/minigame_adventurepaths	configs/adventurepaths.param	medium	adventurepath_* cs2 and structs; near ids
-param	854	param_854	minigames/minigame_adventurepaths	configs/adventurepaths.param	medium	adventurepath_* cs2 and structs; near ids
-param	855	param_855	minigames/minigame_adventurepaths	configs/adventurepaths.param	medium	adventurepath_* cs2 and structs; near ids
-param	858	param_858	seasonal	configs/seasonal.param	medium	league cs2 and league structs read it
-param	864	param_864	seasonal	configs/seasonal.param	medium	league cs2 and league structs read it
-param	865	param_865	seasonal	configs/seasonal.param	medium	league cs2 and league structs read it
-param	867	param_867	seasonal	configs/seasonal.param	medium	league cs2 and league structs read it
-param	870	param_870	seasonal	configs/seasonal.param	medium	league cs2 and league structs read it
-param	871	param_871	seasonal	configs/seasonal.param	medium	league cs2 and league structs read it
-param	872	param_872	seasonal	configs/seasonal.param	medium	league cs2 and league structs read it
-param	877	param_877	seasonal	configs/seasonal.param	medium	league cs2 and league structs read it
-param	878	param_878	seasonal	configs/seasonal.param	medium	league cs2 and league structs read it
-param	886	param_886	seasonal	configs/seasonal.param	medium	league cs2 and league structs read it
-param	887	param_887	seasonal	configs/seasonal.param	medium	league cs2 and league structs read it
-param	888	param_888	seasonal	configs/seasonal.param	medium	league cs2 and league structs read it
-param	889	param_889	seasonal	configs/seasonal.param	medium	league cs2 and league structs read it
-param	890	param_890	seasonal	configs/seasonal.param	low	struct_1721 league group; one cs2 more
-param	891	param_891	seasonal	configs/seasonal.param	low	struct_1721 league group; one cs2 more
-param	892	param_892	general	configs/general.param	low	struct users only; neighbours general
-param	893	param_893	general	configs/general.param	low	struct users only; neighbours general
-param	896	param_896	interface_bank	configs/bank.param	medium	banktags header clientscripts
-param	901	param_901	skill_hunter	configs/hunter.param	medium	impling jar requirements cs2
-param	902	param_902	skill_hunter	configs/hunter.param	medium	impling jar requirements cs2
-param	903	param_903	skill_hunter	configs/hunter.param	medium	impling jar requirements cs2
-param	904	param_904	skill_hunter	configs/hunter.param	medium	impling jar requirements cs2
-param	905	param_905	skill_hunter	configs/hunter.param	medium	impling jar requirements cs2
-param	906	param_906	skill_hunter	configs/hunter.param	medium	impling jar requirements cs2
-param	907	param_907	skill_hunter	configs/hunter.param	medium	impling jar requirements cs2
-param	908	param_908	skill_hunter	configs/hunter.param	medium	impling jar requirements cs2
-param	909	param_909	skill_hunter	configs/hunter.param	medium	impling jar requirements cs2
-param	910	param_910	skill_hunter	configs/hunter.param	medium	impling jar requirements cs2
-param	911	param_911	skill_hunter	configs/hunter.param	medium	impling jar requirements cs2
-param	912	param_912	skill_hunter	configs/hunter.param	medium	impling jar requirements cs2
-param	913	param_913	skill_hunter	configs/hunter.param	medium	impling jar requirements cs2
-param	914	param_914	seasonal	configs/seasonal.param	medium	league cs2 and league structs read it
-param	915	param_915	seasonal	configs/seasonal.param	medium	league cs2 and league structs read it
-param	925	param_925	general	configs/general.param	medium	torirs useful links ui; shared
-param	926	param_926	minigames/minigame_adventurepaths	configs/adventurepaths.param	medium	adventurepath_* cs2 and structs; near ids
-param	927	param_927	minigames/minigame_adventurepaths	configs/adventurepaths.param	medium	adventurepath_* cs2 and structs; near ids
-param	928	param_928	minigames/minigame_adventurepaths	configs/adventurepaths.param	medium	adventurepath_* cs2 and structs; near ids
-param	929	param_929	minigames/minigame_adventurepaths	configs/adventurepaths.param	medium	adventurepath_* cs2 and structs; near ids
-param	931	param_931	minigames/minigame_adventurepaths	configs/adventurepaths.param	medium	adventurepath_* cs2 and structs; near ids
-param	2722	param_2722	areas/area_guthixian_archive	configs/guthixian_archive.param	high	tfa_cape objs
-param	932	param_932	minigames/minigame_adventurepaths	configs/adventurepaths.param	medium	adventurepath_* cs2 and structs; near ids
-param	933	param_933	minigames/minigame_adventurepaths	configs/adventurepaths.param	medium	adventurepath_* cs2 and structs; near ids
-param	934	param_934	minigames/minigame_adventurepaths	configs/adventurepaths.param	medium	adventurepath_* cs2 and structs; near ids
-param	935	param_935	minigames/minigame_adventurepaths	configs/adventurepaths.param	medium	adventurepath_* cs2 and structs; near ids
-param	936	param_936	minigames/minigame_adventurepaths	configs/adventurepaths.param	medium	adventurepath_* cs2 and structs; near ids
-param	938	param_938	minigames/minigame_adventurepaths	configs/adventurepaths.param	medium	adventurepath_* cs2 and structs; near ids
-param	943	param_943	minigames/minigame_adventurepaths	configs/adventurepaths.param	low	structs 719-722 beside adventurepath ids
-param	944	param_944	minigames/minigame_adventurepaths	configs/adventurepaths.param	low	structs 719-722 beside adventurepath ids
-param	985	param_985	general	configs/general.param	medium	worldmap_* clientscripts, no feature folder
-param	986	param_986	general	configs/general.param	medium	worldmap_* clientscripts, no feature folder
-param	989	param_989	minigames/minigame_adventurepaths	configs/adventurepaths.param	medium	adventurepath_* cs2 and structs; near ids
-param	1010	param_1010	seasonal	configs/seasonal.param	medium	league cs2 and league structs read it
-param	1011	param_1011	general	configs/general.param	low	struct users only; neighbours general
-param	1016	param_1016	interface_bank	configs/bank.param	medium	banktags header clientscripts
-param	1017	param_1017	interface_bank	configs/bank.param	medium	banktags header clientscripts
-param	1018	param_1018	interface_bank	configs/bank.param	medium	banktags header clientscripts
-param	1020	param_1020	general	configs/general.param	low	struct users only; neighbours general
-param	1021	param_1021	seasonal	configs/seasonal.param	medium	league cs2 and league structs read it
-param	1022	param_1022	seasonal	configs/seasonal.param	medium	league cs2 and league structs read it
-param	1023	param_1023	seasonal	configs/seasonal.param	medium	league cs2 and league structs read it
-param	1024	param_1024	seasonal	configs/seasonal.param	medium	league cs2 and league structs read it
-param	1025	param_1025	seasonal	configs/seasonal.param	medium	league cs2 and league structs read it
-param	1026	param_1026	seasonal	configs/seasonal.param	medium	league cs2 and league structs read it
-param	1027	param_1027	seasonal	configs/seasonal.param	medium	league cs2 and league structs read it
-param	1028	param_1028	seasonal	configs/seasonal.param	medium	league cs2 and league structs read it
-param	1029	param_1029	seasonal	configs/seasonal.param	medium	league cs2 and league structs read it
-param	1030	param_1030	seasonal	configs/seasonal.param	medium	league cs2 and league structs read it
-param	1031	param_1031	seasonal	configs/seasonal.param	medium	league cs2 and league structs read it
-param	1032	param_1032	seasonal	configs/seasonal.param	medium	league cs2 and league structs read it
-param	1033	param_1033	seasonal	configs/seasonal.param	medium	league cs2 and league structs read it
-param	1034	param_1034	seasonal	configs/seasonal.param	medium	league cs2 and league structs read it
-param	1035	param_1035	seasonal	configs/seasonal.param	medium	league cs2 and league structs read it
-param	1036	param_1036	seasonal	configs/seasonal.param	medium	league cs2 and league structs read it
-param	1037	param_1037	seasonal	configs/seasonal.param	medium	league cs2 and league structs read it
-param	1038	param_1038	seasonal	configs/seasonal.param	medium	league cs2 and league structs read it
-param	1039	param_1039	seasonal	configs/seasonal.param	medium	league cs2 and league structs read it
-param	1040	param_1040	seasonal	configs/seasonal.param	medium	league cs2 and league structs read it
-param	1041	param_1041	seasonal	configs/seasonal.param	medium	league cs2 and league structs read it
-param	1042	param_1042	seasonal	configs/seasonal.param	medium	league cs2 and league structs read it
-param	1043	param_1043	seasonal	configs/seasonal.param	medium	league cs2 and league structs read it
-param	1044	param_1044	seasonal	configs/seasonal.param	medium	league cs2 and league structs read it
-param	1090	param_1090	interface_settings_side	configs/settings_side.param	medium	settings_* clientscripts
-param	1094	param_1094	interface_settings_side	configs/settings_side.param	medium	settings_* clientscripts
-param	1103	param_1103	interface_settings_side	configs/settings_side.param	medium	settings_* clientscripts
-param	1104	param_1104	interface_settings_side	configs/settings_side.param	medium	settings_* clientscripts
-param	1114	param_1114	interface_settings_side	configs/settings_side.param	medium	settings_* clientscripts
-param	1134	param_1134	minigames/minigame_colosseum	configs/colosseum.param	low	structs 2780-2823 beside colosseum ids
-param	1135	param_1135	minigames/minigame_colosseum	configs/colosseum.param	low	structs 2780-2823 beside colosseum ids
-param	1136	param_1136	minigames/minigame_colosseum	configs/colosseum.param	low	structs 2780-2823 beside colosseum ids
-param	1137	param_1137	minigames/minigame_colosseum	configs/colosseum.param	low	structs 2780-2823 beside colosseum ids
-param	1143	param_1143	seasonal	configs/seasonal.param	medium	league cs2 and league structs read it
-param	1144	param_1144	seasonal	configs/seasonal.param	medium	league cs2 and league structs read it
-param	1145	param_1145	seasonal	configs/seasonal.param	medium	league cs2 and league structs read it
-param	1146	param_1146	seasonal	configs/seasonal.param	medium	league cs2 and league structs read it
-param	1147	param_1147	seasonal	configs/seasonal.param	medium	league cs2 and league structs read it
-param	1158	param_1158	interface_settings_side	configs/settings_side.param	medium	settings_* clientscripts
-param	1163	param_1163	general	configs/general.param	low	struct users only; neighbours general
-param	1182	param_1182	areas/area_camdozaal	configs/camdozaal.param	high	camdozaal ramarno shop cs2
-param	1183	param_1183	areas/area_camdozaal	configs/camdozaal.param	high	camdozaal ramarno shop cs2
-param	1184	param_1184	areas/area_camdozaal	configs/camdozaal.param	high	camdozaal ramarno shop cs2
-param	1185	param_1185	areas/area_camdozaal	configs/camdozaal.param	high	camdozaal ramarno shop cs2
-param	1229	param_1229	interface_settings_side	configs/settings_side.param	medium	settings_* clientscripts
-param	1231	param_1231	areas/area_clan_hall	configs/clan_hall.param	medium	clan hall piano, outfit, permission cs2
-param	1232	param_1232	areas/area_clan_hall	configs/clan_hall.param	medium	clan hall piano, outfit, permission cs2
-param	1233	param_1233	areas/area_clan_hall	configs/clan_hall.param	medium	clan hall piano, outfit, permission cs2
-param	1234	param_1234	areas/area_clan_hall	configs/clan_hall.param	medium	clan hall piano, outfit, permission cs2
-param	1235	param_1235	areas/area_clan_hall	configs/clan_hall.param	medium	clan hall piano, outfit, permission cs2
-param	1236	param_1236	areas/area_clan_hall	configs/clan_hall.param	medium	clan hall piano, outfit, permission cs2
-param	1237	param_1237	areas/area_clan_hall	configs/clan_hall.param	medium	clan hall piano, outfit, permission cs2
-param	1238	param_1238	areas/area_clan_hall	configs/clan_hall.param	medium	clan hall piano, outfit, permission cs2
-param	1239	param_1239	areas/area_clan_hall	configs/clan_hall.param	medium	clan hall piano, outfit, permission cs2
-param	1240	param_1240	areas/area_clan_hall	configs/clan_hall.param	medium	clan hall piano, outfit, permission cs2
-param	1241	param_1241	areas/area_clan_hall	configs/clan_hall.param	medium	clan hall piano, outfit, permission cs2
-param	1243	param_1243	areas/area_clan_hall	configs/clan_hall.param	medium	clan hall piano, outfit, permission cs2
-param	1244	param_1244	areas/area_clan_hall	configs/clan_hall.param	medium	clan hall piano, outfit, permission cs2
-param	1251	param_1251	areas/area_clan_hall	configs/clan_hall.param	medium	clan hall piano, outfit, permission cs2
-param	1252	param_1252	areas/area_clan_hall	configs/clan_hall.param	medium	clan hall piano, outfit, permission cs2
-param	1253	param_1253	areas/area_clan_hall	configs/clan_hall.param	medium	clan hall piano, outfit, permission cs2
-param	1254	param_1254	areas/area_clan_hall	configs/clan_hall.param	medium	clan hall piano, outfit, permission cs2
-param	1255	param_1255	areas/area_clan_hall	configs/clan_hall.param	medium	clan hall piano, outfit, permission cs2
-param	1264	param_1264	skill_fishing	configs/fishing.param	medium	fishing spot overlay cs2
-param	1265	param_1265	skill_fishing	configs/fishing.param	medium	fishing spot overlay cs2
-param	1266	param_1266	skill_fishing	configs/fishing.param	medium	fishing spot overlay cs2
-param	1267	param_1267	skill_fishing	configs/fishing.param	medium	fishing spot overlay cs2
-param	1268	param_1268	skill_fishing	configs/fishing.param	medium	fishing spot overlay cs2
-param	1269	param_1269	skill_fishing	configs/fishing.param	medium	fishing spot overlay cs2
-param	1270	param_1270	skill_fishing	configs/fishing.param	medium	fishing spot overlay cs2
-param	1272	param_1272	interface_settings_side	configs/settings_side.param	medium	settings_* clientscripts
-param	1273	param_1273	interface_settings_side	configs/settings_side.param	medium	settings_* clientscripts
-param	1275	param_1275	general	configs/general.param	medium	buff bar clientscripts; neighbours general
-param	1276	param_1276	general	configs/general.param	medium	buff bar clientscripts; neighbours general
-param	1277	param_1277	general	configs/general.param	medium	buff bar clientscripts; neighbours general
-param	1278	param_1278	general	configs/general.param	medium	buff bar clientscripts; neighbours general
-param	1279	param_1279	general	configs/general.param	medium	buff bar clientscripts; neighbours general
-param	1280	param_1280	general	configs/general.param	medium	buff bar clientscripts; neighbours general
-param	1281	param_1281	general	configs/general.param	medium	buff bar clientscripts; neighbours general
-param	1283	param_1283	general	configs/general.param	low	struct users only; neighbours general
-param	1284	param_1284	general	configs/general.param	medium	buff bar clientscripts; neighbours general
-param	1285	param_1285	general	configs/general.param	medium	buff bar clientscripts; neighbours general
-param	1288	param_1288	general	configs/general.param	medium	buff bar clientscripts; neighbours general
-param	1289	param_1289	general	configs/general.param	medium	buff bar clientscripts; neighbours general
-param	1290	param_1290	general	configs/general.param	medium	buff bar clientscripts; neighbours general
-param	1291	param_1291	general	configs/general.param	medium	buff bar clientscripts; neighbours general
-param	1292	param_1292	areas/area_clan_hall	configs/clan_hall.param	medium	clan hall piano, outfit, permission cs2
-param	1313	param_1313	seasonal	configs/seasonal.param	medium	seasonal structs 3540-3545 read it
-param	1314	param_1314	seasonal	configs/seasonal.param	medium	seasonal structs 3540-3545 read it
-param	2103	param_2103	player	configs/player.param	medium	skillcape obj and param_451 cs2
-param	1315	param_1315	seasonal	configs/seasonal.param	medium	seasonal structs 3540-3545 read it
-param	1317	param_1317	seasonal	configs/seasonal.param	medium	seasonal structs 3540-3545 read it
-param	1319	param_1319	seasonal	configs/seasonal.param	medium	seasonal structs 3540-3545 read it
-param	1320	param_1320	seasonal	configs/seasonal.param	medium	seasonal structs 3540-3545 read it
-param	1322	param_1322	seasonal	configs/seasonal.param	medium	seasonal structs 3540-3545 read it
-param	1323	param_1323	seasonal	configs/seasonal.param	medium	seasonal structs 3540-3545 read it
-param	1324	param_1324	seasonal	configs/seasonal.param	medium	seasonal structs 3540-3545 read it
-param	1325	param_1325	seasonal	configs/seasonal.param	medium	seasonal structs 3540-3545 read it
-param	1326	param_1326	seasonal	configs/seasonal.param	medium	seasonal structs 3540-3545 read it
-param	1327	param_1327	seasonal	configs/seasonal.param	medium	seasonal structs 3540-3545 read it
-param	1328	param_1328	seasonal	configs/seasonal.param	low	echo model; used by ca boss cs2
-param	1329	param_1329	seasonal	configs/seasonal.param	medium	seasonal structs 3540-3545 read it
-param	1347	param_1347	skill_agility	configs/agility.param	medium	helper_agility_highlight_starts cs2
-param	1348	param_1348	skill_agility	configs/agility.param	medium	helper_agility_highlight_starts cs2
-param	1349	param_1349	skill_agility	configs/agility.param	medium	helper_agility_highlight_starts cs2
-param	1350	param_1350	skill_agility	configs/agility.param	medium	helper_agility_highlight_starts cs2
-param	1351	param_1351	general	configs/general.param	low	struct users only; neighbours general
-param	1352	param_1352	general	configs/general.param	low	struct users only; neighbours general
-param	1360	param_1360	interface_loottools	configs/loottools.param	low	loottracker/settings row cs2
-param	1387	param_1387	general	configs/general.param	medium	cc border box drawing; shared widget
-param	1388	param_1388	general	configs/general.param	medium	cc border box drawing; shared widget
-param	1389	param_1389	general	configs/general.param	medium	cc border box drawing; shared widget
-param	1390	param_1390	general	configs/general.param	medium	cc border box drawing; shared widget
-param	1391	param_1391	general	configs/general.param	medium	cc border box drawing; shared widget
-param	1392	param_1392	general	configs/general.param	medium	cc border box drawing; shared widget
-param	1393	param_1393	general	configs/general.param	medium	cc border box drawing; shared widget
-param	1394	param_1394	general	configs/general.param	medium	cc border box drawing; shared widget
-param	2483	param_2483	sailing	configs/sailing.param	high	sailing objs read it
-param	1395	param_1395	general	configs/general.param	medium	cc border box drawing; shared widget
-param	1401	param_1401	interface_chrome	configs/chrome.param	medium	xptracker_kills_left cs2
-param	1402	param_1402	interface_chrome	configs/chrome.param	medium	xptracker_kills_left cs2
-param	1403	param_1403	interface_chrome	configs/chrome.param	medium	xptracker_kills_left cs2
-param	1404	param_1404	interface_chrome	configs/chrome.param	medium	xptracker_kills_left cs2
-param	1405	param_1405	interface_chrome	configs/chrome.param	medium	xptracker_kills_left cs2
-param	1407	param_1407	interface_chrome	configs/chrome.param	medium	xptracker_kills_left cs2
-param	1408	param_1408	interface_settings_side	configs/settings_side.param	medium	settings_* clientscripts
-param	1414	param_1414	interface_settings_side	configs/settings_side.param	medium	settings_* clientscripts
-param	1416	param_1416	skill_magic	configs/magic.param	low	obj_spell_ok cs2 and objs
-param	1421	param_1421	seasonal	configs/seasonal.param	medium	league cs2 and league structs read it
-param	1430	param_1430	seasonal	configs/seasonal.param	medium	league cs2 and league structs read it
+param	87	param_87	seasonal	seasonal.param	medium	league cs2 and league structs read it
+param	149	param_149	seasonal	seasonal.param	medium	league cs2 and league structs read it
+param	150	param_150	seasonal	seasonal.param	medium	league cs2 and league structs read it
+param	151	param_151	seasonal	seasonal.param	medium	league cs2 and league structs read it
+param	363	param_363	seasonal	seasonal.param	medium	league cs2 and league structs read it
+param	458	param_458	general	general.param	low	struct users only; neighbours general
+param	459	param_459	general	general.param	medium	worldmap_* clientscripts, no feature folder
+param	460	param_460	general	general.param	medium	worldmap_* clientscripts, no feature folder
+param	461	param_461	general	general.param	medium	worldmap_* clientscripts, no feature folder
+param	462	param_462	general	general.param	medium	worldmap_* clientscripts, no feature folder
+param	465	param_465	general	general.param	low	struct users only; neighbours general
+param	506	param_506	general	general.param	low	struct users only; neighbours general
+param	528	param_528	general	general.param	low	struct users only; neighbours general
+param	546	param_546	general	general.param	low	struct users only; neighbours general
+param	552	param_552	general	general.param	low	struct users only; neighbours general
+param	559	param_559	general	general.param	low	struct users only; neighbours general
+param	569	param_569	general	general.param	low	struct users only; neighbours general
+param	578	param_578	general	general.param	low	struct users only; neighbours general
+param	619	param_619	interface_settings_side	settings_side.param	medium	settings_* clientscripts
+param		rune_type	skill_runecraft	runecraft.param	high	lostcity runecraft.param; altar locs
+param	620	param_620	interface_settings_side	settings_side.param	medium	settings_* clientscripts
+param	622	param_622	interface_settings_side	settings_side.param	medium	settings_* clientscripts
+param	624	param_624	general	general.param	medium	worldmap_* clientscripts, no feature folder
+param	630	param_630	general	general.param	medium	used by many features
+param	677	param_677	seasonal	seasonal.param	low	struct_1721 league group; one cs2 more
+param	678	param_678	seasonal	seasonal.param	medium	league cs2 and league structs read it
+param	729	param_729	general	general.param	medium	torirs useful links ui; shared
+param	742	param_742	interface_settings_side	settings_side.param	medium	settings_* clientscripts
+param	743	param_743	minigames/minigame_colosseum	colosseum.param	high	colosseum structs read it
+param	744	param_744	minigames/minigame_colosseum	colosseum.param	high	colosseum structs read it
+param	745	param_745	minigames/minigame_colosseum	colosseum.param	high	colosseum structs read it
+param	754	param_754	seasonal	seasonal.param	medium	league cs2 and league structs read it
+param	806	param_806	minigames/minigame_adventurepaths	adventurepaths.param	medium	adventurepath_* cs2 and structs; near ids
+param	807	param_807	minigames/minigame_adventurepaths	adventurepaths.param	medium	adventurepath_* cs2 and structs; near ids
+param	808	param_808	minigames/minigame_adventurepaths	adventurepaths.param	medium	adventurepath_* cs2 and structs; near ids
+param	810	param_810	minigames/minigame_adventurepaths	adventurepaths.param	medium	adventurepath_* cs2 and structs; near ids
+param	811	param_811	minigames/minigame_adventurepaths	adventurepaths.param	medium	adventurepath_* cs2 and structs; near ids
+param	812	param_812	minigames/minigame_adventurepaths	adventurepaths.param	medium	adventurepath_* cs2 and structs; near ids
+param	813	param_813	minigames/minigame_adventurepaths	adventurepaths.param	medium	adventurepath_* cs2 and structs; near ids
+param	814	param_814	minigames/minigame_adventurepaths	adventurepaths.param	medium	adventurepath_* cs2 and structs; near ids
+param	815	param_815	minigames/minigame_adventurepaths	adventurepaths.param	medium	adventurepath_* cs2 and structs; near ids
+param	816	param_816	minigames/minigame_adventurepaths	adventurepaths.param	medium	adventurepath_* cs2 and structs; near ids
+param	820	param_820	minigames/minigame_adventurepaths	adventurepaths.param	medium	adventurepath_* cs2 and structs; near ids
+param	821	param_821	minigames/minigame_adventurepaths	adventurepaths.param	medium	adventurepath_* cs2 and structs; near ids
+param	822	param_822	minigames/minigame_adventurepaths	adventurepaths.param	medium	adventurepath_* cs2 and structs; near ids
+param	823	param_823	minigames/minigame_adventurepaths	adventurepaths.param	medium	adventurepath_* cs2 and structs; near ids
+param	824	param_824	minigames/minigame_adventurepaths	adventurepaths.param	medium	adventurepath_* cs2 and structs; near ids
+param	825	param_825	minigames/minigame_adventurepaths	adventurepaths.param	medium	adventurepath_* cs2 and structs; near ids
+param	1069	param_1069	skill_cooking	cooking.param	high	cooking structs and gnome cocktail script
+param	826	param_826	minigames/minigame_adventurepaths	adventurepaths.param	medium	adventurepath_* cs2 and structs; near ids
+param	827	param_827	minigames/minigame_adventurepaths	adventurepaths.param	medium	adventurepath_* cs2 and structs; near ids
+param	828	param_828	minigames/minigame_adventurepaths	adventurepaths.param	medium	adventurepath_* cs2 and structs; near ids
+param	829	param_829	minigames/minigame_adventurepaths	adventurepaths.param	medium	adventurepath_* cs2 and structs; near ids
+param	830	param_830	minigames/minigame_adventurepaths	adventurepaths.param	medium	adventurepath_* cs2 and structs; near ids
+param	831	param_831	minigames/minigame_adventurepaths	adventurepaths.param	medium	adventurepath_* cs2 and structs; near ids
+param	833	param_833	minigames/minigame_adventurepaths	adventurepaths.param	medium	adventurepath_* cs2 and structs; near ids
+param	837	param_837	minigames/minigame_adventurepaths	adventurepaths.param	medium	adventurepath_* cs2 and structs; near ids
+param	838	param_838	minigames/minigame_adventurepaths	adventurepaths.param	medium	adventurepath_* cs2 and structs; near ids
+param	839	param_839	minigames/minigame_adventurepaths	adventurepaths.param	medium	adventurepath_* cs2 and structs; near ids
+param	840	param_840	minigames/minigame_adventurepaths	adventurepaths.param	medium	adventurepath_* cs2 and structs; near ids
+param	841	param_841	minigames/minigame_adventurepaths	adventurepaths.param	medium	adventurepath_* cs2 and structs; near ids
+param	842	param_842	minigames/minigame_adventurepaths	adventurepaths.param	medium	adventurepath_* cs2 and structs; near ids
+param	843	param_843	minigames/minigame_adventurepaths	adventurepaths.param	medium	adventurepath_* cs2 and structs; near ids
+param	59	param_59	general	general.param	medium	used by many features
+param	844	param_844	minigames/minigame_adventurepaths	adventurepaths.param	medium	adventurepath_* cs2 and structs; near ids
+param	845	param_845	minigames/minigame_adventurepaths	adventurepaths.param	medium	adventurepath_* cs2 and structs; near ids
+param	853	param_853	minigames/minigame_adventurepaths	adventurepaths.param	medium	adventurepath_* cs2 and structs; near ids
+param	854	param_854	minigames/minigame_adventurepaths	adventurepaths.param	medium	adventurepath_* cs2 and structs; near ids
+param	855	param_855	minigames/minigame_adventurepaths	adventurepaths.param	medium	adventurepath_* cs2 and structs; near ids
+param	858	param_858	seasonal	seasonal.param	medium	league cs2 and league structs read it
+param	864	param_864	seasonal	seasonal.param	medium	league cs2 and league structs read it
+param	865	param_865	seasonal	seasonal.param	medium	league cs2 and league structs read it
+param	867	param_867	seasonal	seasonal.param	medium	league cs2 and league structs read it
+param	870	param_870	seasonal	seasonal.param	medium	league cs2 and league structs read it
+param	871	param_871	seasonal	seasonal.param	medium	league cs2 and league structs read it
+param	872	param_872	seasonal	seasonal.param	medium	league cs2 and league structs read it
+param	877	param_877	seasonal	seasonal.param	medium	league cs2 and league structs read it
+param	878	param_878	seasonal	seasonal.param	medium	league cs2 and league structs read it
+param	886	param_886	seasonal	seasonal.param	medium	league cs2 and league structs read it
+param	887	param_887	seasonal	seasonal.param	medium	league cs2 and league structs read it
+param	888	param_888	seasonal	seasonal.param	medium	league cs2 and league structs read it
+param	889	param_889	seasonal	seasonal.param	medium	league cs2 and league structs read it
+param	890	param_890	seasonal	seasonal.param	low	struct_1721 league group; one cs2 more
+param	891	param_891	seasonal	seasonal.param	low	struct_1721 league group; one cs2 more
+param	892	param_892	general	general.param	low	struct users only; neighbours general
+param	893	param_893	general	general.param	low	struct users only; neighbours general
+param	896	param_896	interface_bank	bank.param	medium	banktags header clientscripts
+param	901	param_901	skill_hunter	hunter.param	medium	impling jar requirements cs2
+param	902	param_902	skill_hunter	hunter.param	medium	impling jar requirements cs2
+param	903	param_903	skill_hunter	hunter.param	medium	impling jar requirements cs2
+param	904	param_904	skill_hunter	hunter.param	medium	impling jar requirements cs2
+param	905	param_905	skill_hunter	hunter.param	medium	impling jar requirements cs2
+param	906	param_906	skill_hunter	hunter.param	medium	impling jar requirements cs2
+param	907	param_907	skill_hunter	hunter.param	medium	impling jar requirements cs2
+param	908	param_908	skill_hunter	hunter.param	medium	impling jar requirements cs2
+param	909	param_909	skill_hunter	hunter.param	medium	impling jar requirements cs2
+param	910	param_910	skill_hunter	hunter.param	medium	impling jar requirements cs2
+param	911	param_911	skill_hunter	hunter.param	medium	impling jar requirements cs2
+param	912	param_912	skill_hunter	hunter.param	medium	impling jar requirements cs2
+param	913	param_913	skill_hunter	hunter.param	medium	impling jar requirements cs2
+param	914	param_914	seasonal	seasonal.param	medium	league cs2 and league structs read it
+param	915	param_915	seasonal	seasonal.param	medium	league cs2 and league structs read it
+param	925	param_925	general	general.param	medium	torirs useful links ui; shared
+param	926	param_926	minigames/minigame_adventurepaths	adventurepaths.param	medium	adventurepath_* cs2 and structs; near ids
+param	927	param_927	minigames/minigame_adventurepaths	adventurepaths.param	medium	adventurepath_* cs2 and structs; near ids
+param	928	param_928	minigames/minigame_adventurepaths	adventurepaths.param	medium	adventurepath_* cs2 and structs; near ids
+param	929	param_929	minigames/minigame_adventurepaths	adventurepaths.param	medium	adventurepath_* cs2 and structs; near ids
+param	931	param_931	minigames/minigame_adventurepaths	adventurepaths.param	medium	adventurepath_* cs2 and structs; near ids
+param	2722	param_2722	areas/area_guthixian_archive	guthixian_archive.param	high	tfa_cape objs
+param	932	param_932	minigames/minigame_adventurepaths	adventurepaths.param	medium	adventurepath_* cs2 and structs; near ids
+param	933	param_933	minigames/minigame_adventurepaths	adventurepaths.param	medium	adventurepath_* cs2 and structs; near ids
+param	934	param_934	minigames/minigame_adventurepaths	adventurepaths.param	medium	adventurepath_* cs2 and structs; near ids
+param	935	param_935	minigames/minigame_adventurepaths	adventurepaths.param	medium	adventurepath_* cs2 and structs; near ids
+param	936	param_936	minigames/minigame_adventurepaths	adventurepaths.param	medium	adventurepath_* cs2 and structs; near ids
+param	938	param_938	minigames/minigame_adventurepaths	adventurepaths.param	medium	adventurepath_* cs2 and structs; near ids
+param	943	param_943	minigames/minigame_adventurepaths	adventurepaths.param	low	structs 719-722 beside adventurepath ids
+param	944	param_944	minigames/minigame_adventurepaths	adventurepaths.param	low	structs 719-722 beside adventurepath ids
+param	985	param_985	general	general.param	medium	worldmap_* clientscripts, no feature folder
+param	986	param_986	general	general.param	medium	worldmap_* clientscripts, no feature folder
+param	989	param_989	minigames/minigame_adventurepaths	adventurepaths.param	medium	adventurepath_* cs2 and structs; near ids
+param	1010	param_1010	seasonal	seasonal.param	medium	league cs2 and league structs read it
+param	1011	param_1011	general	general.param	low	struct users only; neighbours general
+param	1016	param_1016	interface_bank	bank.param	medium	banktags header clientscripts
+param	1017	param_1017	interface_bank	bank.param	medium	banktags header clientscripts
+param	1018	param_1018	interface_bank	bank.param	medium	banktags header clientscripts
+param	1020	param_1020	general	general.param	low	struct users only; neighbours general
+param	1021	param_1021	seasonal	seasonal.param	medium	league cs2 and league structs read it
+param	1022	param_1022	seasonal	seasonal.param	medium	league cs2 and league structs read it
+param	1023	param_1023	seasonal	seasonal.param	medium	league cs2 and league structs read it
+param	1024	param_1024	seasonal	seasonal.param	medium	league cs2 and league structs read it
+param	1025	param_1025	seasonal	seasonal.param	medium	league cs2 and league structs read it
+param	1026	param_1026	seasonal	seasonal.param	medium	league cs2 and league structs read it
+param	1027	param_1027	seasonal	seasonal.param	medium	league cs2 and league structs read it
+param	1028	param_1028	seasonal	seasonal.param	medium	league cs2 and league structs read it
+param	1029	param_1029	seasonal	seasonal.param	medium	league cs2 and league structs read it
+param	1030	param_1030	seasonal	seasonal.param	medium	league cs2 and league structs read it
+param	1031	param_1031	seasonal	seasonal.param	medium	league cs2 and league structs read it
+param	1032	param_1032	seasonal	seasonal.param	medium	league cs2 and league structs read it
+param	1033	param_1033	seasonal	seasonal.param	medium	league cs2 and league structs read it
+param	1034	param_1034	seasonal	seasonal.param	medium	league cs2 and league structs read it
+param	1035	param_1035	seasonal	seasonal.param	medium	league cs2 and league structs read it
+param	1036	param_1036	seasonal	seasonal.param	medium	league cs2 and league structs read it
+param	1037	param_1037	seasonal	seasonal.param	medium	league cs2 and league structs read it
+param	1038	param_1038	seasonal	seasonal.param	medium	league cs2 and league structs read it
+param	1039	param_1039	seasonal	seasonal.param	medium	league cs2 and league structs read it
+param	1040	param_1040	seasonal	seasonal.param	medium	league cs2 and league structs read it
+param	1041	param_1041	seasonal	seasonal.param	medium	league cs2 and league structs read it
+param	1042	param_1042	seasonal	seasonal.param	medium	league cs2 and league structs read it
+param	1043	param_1043	seasonal	seasonal.param	medium	league cs2 and league structs read it
+param	1044	param_1044	seasonal	seasonal.param	medium	league cs2 and league structs read it
+param	1090	param_1090	interface_settings_side	settings_side.param	medium	settings_* clientscripts
+param	1094	param_1094	interface_settings_side	settings_side.param	medium	settings_* clientscripts
+param	1103	param_1103	interface_settings_side	settings_side.param	medium	settings_* clientscripts
+param	1104	param_1104	interface_settings_side	settings_side.param	medium	settings_* clientscripts
+param	1114	param_1114	interface_settings_side	settings_side.param	medium	settings_* clientscripts
+param	1134	param_1134	minigames/minigame_colosseum	colosseum.param	low	structs 2780-2823 beside colosseum ids
+param	1135	param_1135	minigames/minigame_colosseum	colosseum.param	low	structs 2780-2823 beside colosseum ids
+param	1136	param_1136	minigames/minigame_colosseum	colosseum.param	low	structs 2780-2823 beside colosseum ids
+param	1137	param_1137	minigames/minigame_colosseum	colosseum.param	low	structs 2780-2823 beside colosseum ids
+param	1143	param_1143	seasonal	seasonal.param	medium	league cs2 and league structs read it
+param	1144	param_1144	seasonal	seasonal.param	medium	league cs2 and league structs read it
+param	1145	param_1145	seasonal	seasonal.param	medium	league cs2 and league structs read it
+param	1146	param_1146	seasonal	seasonal.param	medium	league cs2 and league structs read it
+param	1147	param_1147	seasonal	seasonal.param	medium	league cs2 and league structs read it
+param	1158	param_1158	interface_settings_side	settings_side.param	medium	settings_* clientscripts
+param	1163	param_1163	general	general.param	low	struct users only; neighbours general
+param	1182	param_1182	areas/area_camdozaal	camdozaal.param	high	camdozaal ramarno shop cs2
+param	1183	param_1183	areas/area_camdozaal	camdozaal.param	high	camdozaal ramarno shop cs2
+param	1184	param_1184	areas/area_camdozaal	camdozaal.param	high	camdozaal ramarno shop cs2
+param	1185	param_1185	areas/area_camdozaal	camdozaal.param	high	camdozaal ramarno shop cs2
+param	1229	param_1229	interface_settings_side	settings_side.param	medium	settings_* clientscripts
+param	1231	param_1231	areas/area_clan_hall	clan_hall.param	medium	clan hall piano, outfit, permission cs2
+param	1232	param_1232	areas/area_clan_hall	clan_hall.param	medium	clan hall piano, outfit, permission cs2
+param	1233	param_1233	areas/area_clan_hall	clan_hall.param	medium	clan hall piano, outfit, permission cs2
+param	1234	param_1234	areas/area_clan_hall	clan_hall.param	medium	clan hall piano, outfit, permission cs2
+param	1235	param_1235	areas/area_clan_hall	clan_hall.param	medium	clan hall piano, outfit, permission cs2
+param	1236	param_1236	areas/area_clan_hall	clan_hall.param	medium	clan hall piano, outfit, permission cs2
+param	1237	param_1237	areas/area_clan_hall	clan_hall.param	medium	clan hall piano, outfit, permission cs2
+param	1238	param_1238	areas/area_clan_hall	clan_hall.param	medium	clan hall piano, outfit, permission cs2
+param	1239	param_1239	areas/area_clan_hall	clan_hall.param	medium	clan hall piano, outfit, permission cs2
+param	1240	param_1240	areas/area_clan_hall	clan_hall.param	medium	clan hall piano, outfit, permission cs2
+param	1241	param_1241	areas/area_clan_hall	clan_hall.param	medium	clan hall piano, outfit, permission cs2
+param	1243	param_1243	areas/area_clan_hall	clan_hall.param	medium	clan hall piano, outfit, permission cs2
+param	1244	param_1244	areas/area_clan_hall	clan_hall.param	medium	clan hall piano, outfit, permission cs2
+param	1251	param_1251	areas/area_clan_hall	clan_hall.param	medium	clan hall piano, outfit, permission cs2
+param	1252	param_1252	areas/area_clan_hall	clan_hall.param	medium	clan hall piano, outfit, permission cs2
+param	1253	param_1253	areas/area_clan_hall	clan_hall.param	medium	clan hall piano, outfit, permission cs2
+param	1254	param_1254	areas/area_clan_hall	clan_hall.param	medium	clan hall piano, outfit, permission cs2
+param	1255	param_1255	areas/area_clan_hall	clan_hall.param	medium	clan hall piano, outfit, permission cs2
+param	1264	param_1264	skill_fishing	fishing.param	medium	fishing spot overlay cs2
+param	1265	param_1265	skill_fishing	fishing.param	medium	fishing spot overlay cs2
+param	1266	param_1266	skill_fishing	fishing.param	medium	fishing spot overlay cs2
+param	1267	param_1267	skill_fishing	fishing.param	medium	fishing spot overlay cs2
+param	1268	param_1268	skill_fishing	fishing.param	medium	fishing spot overlay cs2
+param	1269	param_1269	skill_fishing	fishing.param	medium	fishing spot overlay cs2
+param	1270	param_1270	skill_fishing	fishing.param	medium	fishing spot overlay cs2
+param	1272	param_1272	interface_settings_side	settings_side.param	medium	settings_* clientscripts
+param	1273	param_1273	interface_settings_side	settings_side.param	medium	settings_* clientscripts
+param	1275	param_1275	general	general.param	medium	buff bar clientscripts; neighbours general
+param	1276	param_1276	general	general.param	medium	buff bar clientscripts; neighbours general
+param	1277	param_1277	general	general.param	medium	buff bar clientscripts; neighbours general
+param	1278	param_1278	general	general.param	medium	buff bar clientscripts; neighbours general
+param	1279	param_1279	general	general.param	medium	buff bar clientscripts; neighbours general
+param	1280	param_1280	general	general.param	medium	buff bar clientscripts; neighbours general
+param	1281	param_1281	general	general.param	medium	buff bar clientscripts; neighbours general
+param	1283	param_1283	general	general.param	low	struct users only; neighbours general
+param	1284	param_1284	general	general.param	medium	buff bar clientscripts; neighbours general
+param	1285	param_1285	general	general.param	medium	buff bar clientscripts; neighbours general
+param	1288	param_1288	general	general.param	medium	buff bar clientscripts; neighbours general
+param	1289	param_1289	general	general.param	medium	buff bar clientscripts; neighbours general
+param	1290	param_1290	general	general.param	medium	buff bar clientscripts; neighbours general
+param	1291	param_1291	general	general.param	medium	buff bar clientscripts; neighbours general
+param	1292	param_1292	areas/area_clan_hall	clan_hall.param	medium	clan hall piano, outfit, permission cs2
+param	1313	param_1313	seasonal	seasonal.param	medium	seasonal structs 3540-3545 read it
+param	1314	param_1314	seasonal	seasonal.param	medium	seasonal structs 3540-3545 read it
+param	2103	param_2103	player	player.param	medium	skillcape obj and param_451 cs2
+param	1315	param_1315	seasonal	seasonal.param	medium	seasonal structs 3540-3545 read it
+param	1317	param_1317	seasonal	seasonal.param	medium	seasonal structs 3540-3545 read it
+param	1319	param_1319	seasonal	seasonal.param	medium	seasonal structs 3540-3545 read it
+param	1320	param_1320	seasonal	seasonal.param	medium	seasonal structs 3540-3545 read it
+param	1322	param_1322	seasonal	seasonal.param	medium	seasonal structs 3540-3545 read it
+param	1323	param_1323	seasonal	seasonal.param	medium	seasonal structs 3540-3545 read it
+param	1324	param_1324	seasonal	seasonal.param	medium	seasonal structs 3540-3545 read it
+param	1325	param_1325	seasonal	seasonal.param	medium	seasonal structs 3540-3545 read it
+param	1326	param_1326	seasonal	seasonal.param	medium	seasonal structs 3540-3545 read it
+param	1327	param_1327	seasonal	seasonal.param	medium	seasonal structs 3540-3545 read it
+param	1328	param_1328	seasonal	seasonal.param	low	echo model; used by ca boss cs2
+param	1329	param_1329	seasonal	seasonal.param	medium	seasonal structs 3540-3545 read it
+param	1347	param_1347	skill_agility	agility.param	medium	helper_agility_highlight_starts cs2
+param	1348	param_1348	skill_agility	agility.param	medium	helper_agility_highlight_starts cs2
+param	1349	param_1349	skill_agility	agility.param	medium	helper_agility_highlight_starts cs2
+param	1350	param_1350	skill_agility	agility.param	medium	helper_agility_highlight_starts cs2
+param	1351	param_1351	general	general.param	low	struct users only; neighbours general
+param	1352	param_1352	general	general.param	low	struct users only; neighbours general
+param	1360	param_1360	interface_loottools	loottools.param	low	loottracker/settings row cs2
+param	1387	param_1387	general	general.param	medium	cc border box drawing; shared widget
+param	1388	param_1388	general	general.param	medium	cc border box drawing; shared widget
+param	1389	param_1389	general	general.param	medium	cc border box drawing; shared widget
+param	1390	param_1390	general	general.param	medium	cc border box drawing; shared widget
+param	1391	param_1391	general	general.param	medium	cc border box drawing; shared widget
+param	1392	param_1392	general	general.param	medium	cc border box drawing; shared widget
+param	1393	param_1393	general	general.param	medium	cc border box drawing; shared widget
+param	1394	param_1394	general	general.param	medium	cc border box drawing; shared widget
+param	2483	param_2483	sailing	sailing.param	high	sailing objs read it
+param	1395	param_1395	general	general.param	medium	cc border box drawing; shared widget
+param	1401	param_1401	interface_chrome	chrome.param	medium	xptracker_kills_left cs2
+param	1402	param_1402	interface_chrome	chrome.param	medium	xptracker_kills_left cs2
+param	1403	param_1403	interface_chrome	chrome.param	medium	xptracker_kills_left cs2
+param	1404	param_1404	interface_chrome	chrome.param	medium	xptracker_kills_left cs2
+param	1405	param_1405	interface_chrome	chrome.param	medium	xptracker_kills_left cs2
+param	1407	param_1407	interface_chrome	chrome.param	medium	xptracker_kills_left cs2
+param	1408	param_1408	interface_settings_side	settings_side.param	medium	settings_* clientscripts
+param	1414	param_1414	interface_settings_side	settings_side.param	medium	settings_* clientscripts
+param	1416	param_1416	skill_magic	magic.param	low	obj_spell_ok cs2 and objs
+param	1421	param_1421	seasonal	seasonal.param	medium	league cs2 and league structs read it
+param	1430	param_1430	seasonal	seasonal.param	medium	league cs2 and league structs read it

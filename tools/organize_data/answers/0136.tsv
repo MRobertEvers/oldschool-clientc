@@ -1,256 +1,256 @@
 type	id	name	home_folder	home_file	confidence	reason
-obj	10941	ramble_lumberjack_hat	minigames/minigame_templetrek	configs/templetrek.obj	medium	Paterdomus trek reward; script
-obj	10940	ramble_lumberjack_legs	minigames/minigame_templetrek	configs/templetrek.obj	medium	Paterdomus trek reward; script
-obj	10939	ramble_lumberjack_top	minigames/minigame_templetrek	configs/templetrek.obj	medium	Paterdomus trek reward; script
-obj	10943	ramble_red_token_var	minigames/minigame_templetrek	configs/templetrek.obj	medium	Paterdomus trek reward; script
-obj	10942	ramble_yellow_token_var	minigames/minigame_templetrek	configs/templetrek.obj	medium	Paterdomus trek reward; script
-obj	20933	raids_vial_twisted_strong_1	minigames/minigame_cox	configs/cox.obj	medium	stem raids_; cox potion
-obj	5295	ranarr_seed	skill_farming	configs/farming.obj	high	farming seed or crop dbrow
+obj	10941	ramble_lumberjack_hat	minigames/minigame_templetrek	templetrek.obj	medium	Paterdomus trek reward; script
+obj	10940	ramble_lumberjack_legs	minigames/minigame_templetrek	templetrek.obj	medium	Paterdomus trek reward; script
+obj	10939	ramble_lumberjack_top	minigames/minigame_templetrek	templetrek.obj	medium	Paterdomus trek reward; script
+obj	10943	ramble_red_token_var	minigames/minigame_templetrek	templetrek.obj	medium	Paterdomus trek reward; script
+obj	10942	ramble_yellow_token_var	minigames/minigame_templetrek	templetrek.obj	medium	Paterdomus trek reward; script
+obj	20933	raids_vial_twisted_strong_1	minigames/minigame_cox	cox.obj	medium	stem raids_; cox potion
+obj	5295	ranarr_seed	skill_farming	farming.obj	high	farming seed or crop dbrow
 obj	29812	rancor_necklace_fang_dummy	stay	-	medium	nothing points to a home
 obj	29814	rancor_necklace_rancor01_dummy	stay	-	medium	nothing points to a home
 obj	29815	rancor_necklace_rancor02_dummy	stay	-	medium	nothing points to a home
 obj	29813	rancor_necklace_zenyte_dummy	stay	-	medium	nothing points to a home
-obj	34754	randj_lamp	quests/quest_romeojuliet	configs/romeojuliet.obj	high	romeojuliet script
-obj	19994	ranger_gloves	skill_combat	configs/combat.obj	medium	ranged armour; combat dbrow
-obj	6733	ranger_ring	skill_combat	configs/combat.obj	medium	ranged armour; combat dbrow
-obj	23249	rangers_tights	skill_combat	configs/combat.obj	medium	ranged armour; combat dbrow
+obj	34754	randj_lamp	quests/quest_romeojuliet	romeojuliet.obj	high	romeojuliet script
+obj	19994	ranger_gloves	skill_combat	combat.obj	medium	ranged armour; combat dbrow
+obj	6733	ranger_ring	skill_combat	combat.obj	medium	ranged armour; combat dbrow
+obj	23249	rangers_tights	skill_combat	combat.obj	medium	ranged armour; combat dbrow
 obj	28800	rat_boss_lamp	stay	-	medium	nothing points to a home
 obj	28798	rat_boss_spine	stay	-	medium	nothing points to a home
-obj	6766	ratcatchers_cat_antipoison	quests/quest_ratcatchers	configs/ratcatchers.obj	high	ratcatchers script
-obj	6769	ratcatchers_music	quests/quest_ratcatchers	configs/ratcatchers.obj	high	ratcatchers script
-obj	6770	ratcatchers_party_directions	quests/quest_ratcatchers	configs/ratcatchers.obj	high	ratcatchers script
-obj	6768	ratcatchers_poisonedcheese	quests/quest_ratcatchers	configs/ratcatchers.obj	high	ratcatchers script
-obj	6772	ratcatchers_smokey_weedpot	quests/quest_ratcatchers	configs/ratcatchers.obj	high	ratcatchers script
-obj	6771	ratcatchers_weedpot	quests/quest_ratcatchers	configs/ratcatchers.obj	high	ratcatchers script
-obj	6767	ratpits_manual	quests/quest_ratcatchers	configs/ratcatchers.obj	high	ratcatchers script
-obj	13439	raw_anglerfish	skill_fishing	configs/fishing.obj	high	raw fish; fishing dbrow
-obj	4287	raw_beef_undead	quests/quest_animalmagnetism	configs/anma.obj	medium	animal magnetism rancid meat
-obj	31692	raw_blue_crab_meat	skill_hunter	configs/hunter.obj	high	hunter script; crab or lizard
-obj	32341	raw_bluefin	skill_fishing	configs/fishing.obj	high	raw fish; fishing dbrow
+obj	6766	ratcatchers_cat_antipoison	quests/quest_ratcatchers	ratcatchers.obj	high	ratcatchers script
+obj	6769	ratcatchers_music	quests/quest_ratcatchers	ratcatchers.obj	high	ratcatchers script
+obj	6770	ratcatchers_party_directions	quests/quest_ratcatchers	ratcatchers.obj	high	ratcatchers script
+obj	6768	ratcatchers_poisonedcheese	quests/quest_ratcatchers	ratcatchers.obj	high	ratcatchers script
+obj	6772	ratcatchers_smokey_weedpot	quests/quest_ratcatchers	ratcatchers.obj	high	ratcatchers script
+obj	6771	ratcatchers_weedpot	quests/quest_ratcatchers	ratcatchers.obj	high	ratcatchers script
+obj	6767	ratpits_manual	quests/quest_ratcatchers	ratcatchers.obj	high	ratcatchers script
+obj	13439	raw_anglerfish	skill_fishing	fishing.obj	high	raw fish; fishing dbrow
+obj	4287	raw_beef_undead	quests/quest_animalmagnetism	anma.obj	medium	animal magnetism rancid meat
+obj	31692	raw_blue_crab_meat	skill_hunter	hunter.obj	high	hunter script; crab or lizard
+obj	32341	raw_bluefin	skill_fishing	fishing.obj	high	raw fish; fishing dbrow
 obj	25833	raw_boar_meat	stay	-	medium	nothing points to a home
-obj	25670	raw_catfish	skill_fishing	configs/fishing.obj	high	raw fish; fishing dbrow
-obj	5001	raw_cave_eel	skill_fishing	configs/fishing.obj	high	raw fish; fishing dbrow
-obj	25658	raw_cavefish	skill_fishing	configs/fishing.obj	high	raw fish; fishing dbrow
-obj	4289	raw_chicken_undead	quests/quest_animalmagnetism	configs/anma.obj	medium	animal magnetism rancid meat
-obj	11934	raw_dark_crab	skill_fishing	configs/fishing.obj	high	raw fish; fishing dbrow
-obj	32309	raw_giant_krill	skill_fishing	configs/fishing.obj	high	raw fish; fishing dbrow
-obj	25652	raw_guppy	skill_fishing	configs/fishing.obj	high	raw fish; fishing dbrow
-obj	32317	raw_haddock	skill_fishing	configs/fishing.obj	high	raw fish; fishing dbrow
-obj	32333	raw_halibut	skill_fishing	configs/fishing.obj	high	raw fish; fishing dbrow
+obj	25670	raw_catfish	skill_fishing	fishing.obj	high	raw fish; fishing dbrow
+obj	5001	raw_cave_eel	skill_fishing	fishing.obj	high	raw fish; fishing dbrow
+obj	25658	raw_cavefish	skill_fishing	fishing.obj	high	raw fish; fishing dbrow
+obj	4289	raw_chicken_undead	quests/quest_animalmagnetism	anma.obj	medium	animal magnetism rancid meat
+obj	11934	raw_dark_crab	skill_fishing	fishing.obj	high	raw fish; fishing dbrow
+obj	32309	raw_giant_krill	skill_fishing	fishing.obj	high	raw fish; fishing dbrow
+obj	25652	raw_guppy	skill_fishing	fishing.obj	high	raw fish; fishing dbrow
+obj	32317	raw_haddock	skill_fishing	fishing.obj	high	raw fish; fishing dbrow
+obj	32333	raw_halibut	skill_fishing	fishing.obj	high	raw fish; fishing dbrow
 obj	33821	raw_impaler_meat	stay	-	medium	nothing points to a home
-obj	31561	raw_jumbo_squid	skill_fishing	configs/fishing.obj	high	raw fish; fishing dbrow
-obj	29076	raw_lizard	skill_hunter	configs/hunter.obj	high	hunter script; crab or lizard
-obj	11704	raw_macro_pheasant	macro_freaky_forester	configs/macro_freaky_forester.obj	medium	freaky forester pheasant
-obj	6179	raw_macro_pheasant_bad	macro_freaky_forester	configs/macro_freaky_forester.obj	medium	freaky forester pheasant
-obj	6178	raw_macro_pheasant_good	macro_freaky_forester	configs/macro_freaky_forester.obj	medium	freaky forester pheasant
-obj	32349	raw_marlin	skill_fishing	configs/fishing.obj	high	raw fish; fishing dbrow
-obj	7944	raw_monkfish	skill_fishing	configs/fishing.obj	high	raw fish; fishing dbrow
-obj	24782	raw_mystery_meat	areas/area_darkmeyer	configs/darkmeyer.obj	medium	darkmeyer meat shop
-obj	31700	raw_rainbow_crab_meat	skill_hunter	configs/hunter.obj	high	hunter script; crab or lizard
-obj	31686	raw_red_crab_meat	skill_hunter	configs/hunter.obj	high	hunter script; crab or lizard
-obj	31553	raw_swordtip_squid	skill_fishing	configs/fishing.obj	high	raw fish; fishing dbrow
+obj	31561	raw_jumbo_squid	skill_fishing	fishing.obj	high	raw fish; fishing dbrow
+obj	29076	raw_lizard	skill_hunter	hunter.obj	high	hunter script; crab or lizard
+obj	11704	raw_macro_pheasant	macro_freaky_forester	macro_freaky_forester.obj	medium	freaky forester pheasant
+obj	6179	raw_macro_pheasant_bad	macro_freaky_forester	macro_freaky_forester.obj	medium	freaky forester pheasant
+obj	6178	raw_macro_pheasant_good	macro_freaky_forester	macro_freaky_forester.obj	medium	freaky forester pheasant
+obj	32349	raw_marlin	skill_fishing	fishing.obj	high	raw fish; fishing dbrow
+obj	7944	raw_monkfish	skill_fishing	fishing.obj	high	raw fish; fishing dbrow
+obj	24782	raw_mystery_meat	areas/area_darkmeyer	darkmeyer.obj	medium	darkmeyer meat shop
+obj	31700	raw_rainbow_crab_meat	skill_hunter	hunter.obj	high	hunter script; crab or lizard
+obj	31686	raw_red_crab_meat	skill_hunter	hunter.obj	high	hunter script; crab or lizard
+obj	31553	raw_swordtip_squid	skill_fishing	fishing.obj	high	raw fish; fishing dbrow
 obj	33106	raw_tbone_steak	stay	-	medium	nothing points to a home
-obj	25664	raw_tetra	skill_fishing	configs/fishing.obj	high	raw fish; fishing dbrow
-obj	32325	raw_yellowfin	skill_fishing	configs/fishing.obj	high	raw fish; fishing dbrow
-obj	31959	ray_barbs	sailing	configs/sailing.obj	medium	sailing facility dbrows
-obj	5520	rcu_instruction_book	quests/quest_entertheabyss	configs/entertheabyss.obj	high	entertheabyss script
-obj	5578	rd_acetic_acid	quests/quest_recruitmentdrive	configs/recruitmentdrive.obj	high	stem rd_; recruitmentdrive script
-obj	5588	rd_chem_book	quests/quest_recruitmentdrive	configs/recruitmentdrive.obj	high	stem rd_; recruitmentdrive script
-obj	5609	rd_chicken	quests/quest_recruitmentdrive	configs/recruitmentdrive.obj	high	stem rd_; recruitmentdrive script
-loc	2606	dragonsecretdoor	quests/quest_dragon	configs/quest_dragon.loc	high	lostcity quest_dragon; script
-obj	5601	rd_chisel	quests/quest_recruitmentdrive	configs/recruitmentdrive.obj	high	stem rd_; recruitmentdrive script
-obj	5584	rd_copper_ore_powder	quests/quest_recruitmentdrive	configs/recruitmentdrive.obj	high	stem rd_; recruitmentdrive script
-obj	5577	rd_cupric_sulphate	quests/quest_recruitmentdrive	configs/recruitmentdrive.obj	high	stem rd_; recruitmentdrive script
-obj	5589	rd_cupric_sulphate2	quests/quest_recruitmentdrive	configs/recruitmentdrive.obj	medium	stem rd_; recruitmentdrive script
-obj	5582	rd_dihydrogen_monoxide	quests/quest_recruitmentdrive	configs/recruitmentdrive.obj	high	stem rd_; recruitmentdrive script
-obj	5608	rd_fox	quests/quest_recruitmentdrive	configs/recruitmentdrive.obj	high	stem rd_; recruitmentdrive script
-obj	5598	rd_full_keymould_complete	quests/quest_recruitmentdrive	configs/recruitmentdrive.obj	high	stem rd_; recruitmentdrive script
-obj	5596	rd_full_keymould_copper	quests/quest_recruitmentdrive	configs/recruitmentdrive.obj	high	stem rd_; recruitmentdrive script
-obj	5595	rd_full_keymould_tin	quests/quest_recruitmentdrive	configs/recruitmentdrive.obj	high	stem rd_; recruitmentdrive script
-obj	5597	rd_full_keymould_unheated	quests/quest_recruitmentdrive	configs/recruitmentdrive.obj	high	stem rd_; recruitmentdrive script
-obj	5579	rd_gypsum	quests/quest_recruitmentdrive	configs/recruitmentdrive.obj	high	stem rd_; recruitmentdrive script
-obj	5610	rd_hourglass	quests/quest_recruitmentdrive	configs/recruitmentdrive.obj	high	stem rd_; recruitmentdrive script
-obj	5594	rd_keymould	quests/quest_recruitmentdrive	configs/recruitmentdrive.obj	high	stem rd_; recruitmentdrive script
-obj	5605	rd_knife	quests/quest_recruitmentdrive	configs/recruitmentdrive.obj	high	stem rd_; recruitmentdrive script
-obj	5604	rd_magnet	quests/quest_recruitmentdrive	configs/recruitmentdrive.obj	high	stem rd_; recruitmentdrive script
-obj	5606	rd_makeover_ticket	quests/quest_recruitmentdrive	configs/recruitmentdrive.obj	medium	stem rd_; recruitmentdrive script
-obj	5586	rd_metal_spade	quests/quest_recruitmentdrive	configs/recruitmentdrive.obj	high	stem rd_; recruitmentdrive script
-obj	5587	rd_metal_spade_no_handle	quests/quest_recruitmentdrive	configs/recruitmentdrive.obj	high	stem rd_; recruitmentdrive script
-obj	5581	rd_nitorus_oxide	quests/quest_recruitmentdrive	configs/recruitmentdrive.obj	high	stem rd_; recruitmentdrive script
-obj	23227	rd_ornament_kit	trail	configs/trail_rewards.obj	medium	hard clue reward dbrow
-obj	5590	rd_plaster_vial	quests/quest_recruitmentdrive	configs/recruitmentdrive.obj	medium	stem rd_; recruitmentdrive script
-obj	5585	rd_puzzleroom_key	quests/quest_recruitmentdrive	configs/recruitmentdrive.obj	high	stem rd_; recruitmentdrive script
-obj	5607	rd_sack	quests/quest_recruitmentdrive	configs/recruitmentdrive.obj	high	stem rd_; recruitmentdrive script
-obj	5603	rd_shears	quests/quest_recruitmentdrive	configs/recruitmentdrive.obj	high	stem rd_; recruitmentdrive script
-obj	5580	rd_sodium_chloride	quests/quest_recruitmentdrive	configs/recruitmentdrive.obj	high	stem rd_; recruitmentdrive script
-obj	5591	rd_spoilt_potion	quests/quest_recruitmentdrive	configs/recruitmentdrive.obj	medium	stem rd_; recruitmentdrive script
-obj	5592	rd_tin	quests/quest_recruitmentdrive	configs/recruitmentdrive.obj	high	stem rd_; recruitmentdrive script
-obj	5599	rd_tin_of_crap	quests/quest_recruitmentdrive	configs/recruitmentdrive.obj	medium	stem rd_; recruitmentdrive script
-obj	5600	rd_tin_of_crap_empty	quests/quest_recruitmentdrive	configs/recruitmentdrive.obj	medium	stem rd_; recruitmentdrive script
-obj	5583	rd_tin_ore_powder	quests/quest_recruitmentdrive	configs/recruitmentdrive.obj	high	stem rd_; recruitmentdrive script
-obj	5593	rd_tinfull	quests/quest_recruitmentdrive	configs/recruitmentdrive.obj	high	stem rd_; recruitmentdrive script
-obj	5602	rd_wire	quests/quest_recruitmentdrive	configs/recruitmentdrive.obj	high	stem rd_; recruitmentdrive script
+obj	25664	raw_tetra	skill_fishing	fishing.obj	high	raw fish; fishing dbrow
+obj	32325	raw_yellowfin	skill_fishing	fishing.obj	high	raw fish; fishing dbrow
+obj	31959	ray_barbs	sailing	sailing.obj	medium	sailing facility dbrows
+obj	5520	rcu_instruction_book	quests/quest_entertheabyss	entertheabyss.obj	high	entertheabyss script
+obj	5578	rd_acetic_acid	quests/quest_recruitmentdrive	recruitmentdrive.obj	high	stem rd_; recruitmentdrive script
+obj	5588	rd_chem_book	quests/quest_recruitmentdrive	recruitmentdrive.obj	high	stem rd_; recruitmentdrive script
+obj	5609	rd_chicken	quests/quest_recruitmentdrive	recruitmentdrive.obj	high	stem rd_; recruitmentdrive script
+loc	2606	dragonsecretdoor	quests/quest_dragon	quest_dragon.loc	high	lostcity quest_dragon; script
+obj	5601	rd_chisel	quests/quest_recruitmentdrive	recruitmentdrive.obj	high	stem rd_; recruitmentdrive script
+obj	5584	rd_copper_ore_powder	quests/quest_recruitmentdrive	recruitmentdrive.obj	high	stem rd_; recruitmentdrive script
+obj	5577	rd_cupric_sulphate	quests/quest_recruitmentdrive	recruitmentdrive.obj	high	stem rd_; recruitmentdrive script
+obj	5589	rd_cupric_sulphate2	quests/quest_recruitmentdrive	recruitmentdrive.obj	medium	stem rd_; recruitmentdrive script
+obj	5582	rd_dihydrogen_monoxide	quests/quest_recruitmentdrive	recruitmentdrive.obj	high	stem rd_; recruitmentdrive script
+obj	5608	rd_fox	quests/quest_recruitmentdrive	recruitmentdrive.obj	high	stem rd_; recruitmentdrive script
+obj	5598	rd_full_keymould_complete	quests/quest_recruitmentdrive	recruitmentdrive.obj	high	stem rd_; recruitmentdrive script
+obj	5596	rd_full_keymould_copper	quests/quest_recruitmentdrive	recruitmentdrive.obj	high	stem rd_; recruitmentdrive script
+obj	5595	rd_full_keymould_tin	quests/quest_recruitmentdrive	recruitmentdrive.obj	high	stem rd_; recruitmentdrive script
+obj	5597	rd_full_keymould_unheated	quests/quest_recruitmentdrive	recruitmentdrive.obj	high	stem rd_; recruitmentdrive script
+obj	5579	rd_gypsum	quests/quest_recruitmentdrive	recruitmentdrive.obj	high	stem rd_; recruitmentdrive script
+obj	5610	rd_hourglass	quests/quest_recruitmentdrive	recruitmentdrive.obj	high	stem rd_; recruitmentdrive script
+obj	5594	rd_keymould	quests/quest_recruitmentdrive	recruitmentdrive.obj	high	stem rd_; recruitmentdrive script
+obj	5605	rd_knife	quests/quest_recruitmentdrive	recruitmentdrive.obj	high	stem rd_; recruitmentdrive script
+obj	5604	rd_magnet	quests/quest_recruitmentdrive	recruitmentdrive.obj	high	stem rd_; recruitmentdrive script
+obj	5606	rd_makeover_ticket	quests/quest_recruitmentdrive	recruitmentdrive.obj	medium	stem rd_; recruitmentdrive script
+obj	5586	rd_metal_spade	quests/quest_recruitmentdrive	recruitmentdrive.obj	high	stem rd_; recruitmentdrive script
+obj	5587	rd_metal_spade_no_handle	quests/quest_recruitmentdrive	recruitmentdrive.obj	high	stem rd_; recruitmentdrive script
+obj	5581	rd_nitorus_oxide	quests/quest_recruitmentdrive	recruitmentdrive.obj	high	stem rd_; recruitmentdrive script
+obj	23227	rd_ornament_kit	trail	trail_rewards.obj	medium	hard clue reward dbrow
+obj	5590	rd_plaster_vial	quests/quest_recruitmentdrive	recruitmentdrive.obj	medium	stem rd_; recruitmentdrive script
+obj	5585	rd_puzzleroom_key	quests/quest_recruitmentdrive	recruitmentdrive.obj	high	stem rd_; recruitmentdrive script
+obj	5607	rd_sack	quests/quest_recruitmentdrive	recruitmentdrive.obj	high	stem rd_; recruitmentdrive script
+obj	5603	rd_shears	quests/quest_recruitmentdrive	recruitmentdrive.obj	high	stem rd_; recruitmentdrive script
+obj	5580	rd_sodium_chloride	quests/quest_recruitmentdrive	recruitmentdrive.obj	high	stem rd_; recruitmentdrive script
+obj	5591	rd_spoilt_potion	quests/quest_recruitmentdrive	recruitmentdrive.obj	medium	stem rd_; recruitmentdrive script
+obj	5592	rd_tin	quests/quest_recruitmentdrive	recruitmentdrive.obj	high	stem rd_; recruitmentdrive script
+obj	5599	rd_tin_of_crap	quests/quest_recruitmentdrive	recruitmentdrive.obj	medium	stem rd_; recruitmentdrive script
+obj	5600	rd_tin_of_crap_empty	quests/quest_recruitmentdrive	recruitmentdrive.obj	medium	stem rd_; recruitmentdrive script
+obj	5583	rd_tin_ore_powder	quests/quest_recruitmentdrive	recruitmentdrive.obj	high	stem rd_; recruitmentdrive script
+obj	5593	rd_tinfull	quests/quest_recruitmentdrive	recruitmentdrive.obj	high	stem rd_; recruitmentdrive script
+obj	5602	rd_wire	quests/quest_recruitmentdrive	recruitmentdrive.obj	high	stem rd_; recruitmentdrive script
 obj	3850	readbook_dummy	stay	-	medium	nothing points to a home
 obj	4705	readbook_dummy2	stay	-	medium	nothing points to a home
-obj	31671	red_crab	skill_hunter	configs/hunter.obj	medium	hunter crab family
-obj	31689	red_crab_meat	skill_hunter	configs/hunter.obj	medium	hunter crab family
-obj	12327	red_dragonhide_body_gold	trail	configs/trail_rewards.obj	medium	clue reward dbrow
-obj	12331	red_dragonhide_body_trim	trail	configs/trail_rewards.obj	medium	clue reward dbrow
-obj	12329	red_dragonhide_chaps_gold	trail	configs/trail_rewards.obj	medium	clue reward dbrow
-obj	12333	red_dragonhide_chaps_trim	trail	configs/trail_rewards.obj	medium	clue reward dbrow
+obj	31671	red_crab	skill_hunter	hunter.obj	medium	hunter crab family
+obj	31689	red_crab_meat	skill_hunter	hunter.obj	medium	hunter crab family
+obj	12327	red_dragonhide_body_gold	trail	trail_rewards.obj	medium	clue reward dbrow
+obj	12331	red_dragonhide_body_trim	trail	trail_rewards.obj	medium	clue reward dbrow
+obj	12329	red_dragonhide_chaps_gold	trail	trail_rewards.obj	medium	clue reward dbrow
+obj	12333	red_dragonhide_chaps_trim	trail	trail_rewards.obj	medium	clue reward dbrow
 obj	7404	red_logs	stay	-	medium	nothing points to a home
-obj	13201	red_mutagen	minigames/minigame_zulrah	configs/zulrah.obj	high	zulrah script
-obj	22593	red_salt	general	configs/salt.obj	medium	salt used by three features
-obj	5101	redberry_bush_seed	skill_farming	configs/farming.obj	high	farming seed or crop dbrow
-obj	5204	redberry_seed_2	skill_farming	configs/farming.obj	medium	farming seed or crop dbrow
-obj	5205	redberry_seed_3	skill_farming	configs/farming.obj	medium	farming seed or crop dbrow
-obj	5206	redberry_seed_4	skill_farming	configs/farming.obj	medium	farming seed or crop dbrow
-obj	5207	redberry_seed_5	skill_farming	configs/farming.obj	medium	farming seed or crop dbrow
-obj	31049	redwood_hiking_staff	skill_fletching	configs/fletching.obj	medium	fletching dbrow
-obj	22871	redwood_tree_seed	skill_farming	configs/farming.obj	high	farming seed or crop dbrow
-obj	22921	redwood_tree_seed_2	skill_farming	configs/farming.obj	medium	farming seed or crop dbrow
-obj	22922	redwood_tree_seed_3	skill_farming	configs/farming.obj	medium	farming seed or crop dbrow
-obj	25050	trailblazer_steel_trophy	skill_construction	configs/construction.obj	medium	construction script; trophy
-obj	22923	redwood_tree_seed_4	skill_farming	configs/farming.obj	medium	farming seed or crop dbrow
-obj	22924	redwood_tree_seed_5	skill_farming	configs/farming.obj	medium	farming seed or crop dbrow
+obj	13201	red_mutagen	minigames/minigame_zulrah	zulrah.obj	high	zulrah script
+obj	22593	red_salt	general	salt.obj	medium	salt used by three features
+obj	5101	redberry_bush_seed	skill_farming	farming.obj	high	farming seed or crop dbrow
+obj	5204	redberry_seed_2	skill_farming	farming.obj	medium	farming seed or crop dbrow
+obj	5205	redberry_seed_3	skill_farming	farming.obj	medium	farming seed or crop dbrow
+obj	5206	redberry_seed_4	skill_farming	farming.obj	medium	farming seed or crop dbrow
+obj	5207	redberry_seed_5	skill_farming	farming.obj	medium	farming seed or crop dbrow
+obj	31049	redwood_hiking_staff	skill_fletching	fletching.obj	medium	fletching dbrow
+obj	22871	redwood_tree_seed	skill_farming	farming.obj	high	farming seed or crop dbrow
+obj	22921	redwood_tree_seed_2	skill_farming	farming.obj	medium	farming seed or crop dbrow
+obj	22922	redwood_tree_seed_3	skill_farming	farming.obj	medium	farming seed or crop dbrow
+obj	25050	trailblazer_steel_trophy	skill_construction	construction.obj	medium	construction script; trophy
+obj	22923	redwood_tree_seed_4	skill_farming	farming.obj	medium	farming seed or crop dbrow
+obj	22924	redwood_tree_seed_5	skill_farming	farming.obj	medium	farming seed or crop dbrow
 obj	32882	reef_snake_gland	stay	-	medium	nothing points to a home
 obj	31212	reward_combatant	stay	-	medium	nothing points to a home
 obj	31214	reward_craftsman	stay	-	medium	nothing points to a home
 obj	31216	reward_gatherer	stay	-	medium	nothing points to a home
-obj	19473	reward_gem_bag	minigames/minigame_motherlode	configs/motherlode.obj	medium	motherlode gem bag
-obj	24853	reward_gem_bag_guild	minigames/minigame_motherlode	configs/motherlode.obj	medium	motherlode gem bag
+obj	19473	reward_gem_bag	minigames/minigame_motherlode	motherlode.obj	medium	motherlode gem bag
+obj	24853	reward_gem_bag_guild	minigames/minigame_motherlode	motherlode.obj	medium	motherlode gem bag
 obj	12645	rexpet	stay	-	medium	nothing points to a home
-obj	23185	ring_of_3rd_age	trail	configs/trail_rewards.obj	medium	clue reward dbrow
-obj	4202	ring_of_charos	quests/quest_gardenoftranquility	configs/gardenoftranquility.obj	medium	gardenoftranquility script
-obj	6465	ring_of_charos_unlocked	quests/quest_gardenoftranquility	configs/gardenoftranquility.obj	medium	gardenoftranquility script
-obj	20017	ring_of_coins	trail	configs/trail_rewards.obj	medium	clue reward dbrow
-obj	26815	ring_of_elements	minigames/minigame_gotr	configs/gotr.obj	medium	gotr shop reward
-obj	26818	ring_of_elements_charged	minigames/minigame_gotr	configs/gotr.obj	medium	gotr shop reward
-obj	24736	ring_of_endurance	skill_agility	configs/agility.obj	medium	agility dbrow; run energy ring
-obj	24844	ring_of_endurance_nocharges	skill_agility	configs/agility.obj	medium	agility dbrow; run energy ring
-obj	24735	ring_of_endurance_uncharged	skill_agility	configs/agility.obj	medium	agility dbrow; run energy ring
+obj	23185	ring_of_3rd_age	trail	trail_rewards.obj	medium	clue reward dbrow
+obj	4202	ring_of_charos	quests/quest_gardenoftranquility	gardenoftranquility.obj	medium	gardenoftranquility script
+obj	6465	ring_of_charos_unlocked	quests/quest_gardenoftranquility	gardenoftranquility.obj	medium	gardenoftranquility script
+obj	20017	ring_of_coins	trail	trail_rewards.obj	medium	clue reward dbrow
+obj	26815	ring_of_elements	minigames/minigame_gotr	gotr.obj	medium	gotr shop reward
+obj	26818	ring_of_elements_charged	minigames/minigame_gotr	gotr.obj	medium	gotr shop reward
+obj	24736	ring_of_endurance	skill_agility	agility.obj	medium	agility dbrow; run energy ring
+obj	24844	ring_of_endurance_nocharges	skill_agility	agility.obj	medium	agility dbrow; run energy ring
+obj	24735	ring_of_endurance_uncharged	skill_agility	agility.obj	medium	agility dbrow; run energy ring
 obj	30378	ring_of_kings	stay	-	medium	nothing points to a home
-obj	20005	ring_of_nature	trail	configs/trail_rewards.obj	medium	clue reward dbrow
-obj	21126	ring_of_pursuit	skill_hunter	configs/hunter.obj	high	hunter script
-obj	21129	ring_of_returning_5	skill_magic	configs/magic.obj	medium	magic enchant dbrow
-obj	21132	ring_of_returning_4	skill_magic	configs/magic.obj	medium	magic enchant dbrow
-obj	21134	ring_of_returning_3	skill_magic	configs/magic.obj	medium	magic enchant dbrow
-obj	21136	ring_of_returning_2	skill_magic	configs/magic.obj	medium	magic enchant dbrow
-obj	21138	ring_of_returning_1	skill_magic	configs/magic.obj	medium	magic enchant dbrow
-obj	28327	ring_of_shadows	quests/quest_deserttreasureii	configs/deserttreasureii.obj	medium	dt2 script
-obj	28329	ring_of_shadows_uncharged	quests/quest_deserttreasureii	configs/deserttreasureii.obj	medium	dt2 script
-obj	11980	ring_of_wealth_5	general	configs/ring_of_wealth.obj	medium	used by mortton and fountain
-obj	11982	ring_of_wealth_4	general	configs/ring_of_wealth.obj	medium	used by mortton and fountain
-obj	11984	ring_of_wealth_3	general	configs/ring_of_wealth.obj	medium	used by mortton and fountain
-obj	11986	ring_of_wealth_2	general	configs/ring_of_wealth.obj	medium	used by mortton and fountain
-obj	11988	ring_of_wealth_1	general	configs/ring_of_wealth.obj	medium	used by mortton and fountain
-obj	12785	ring_of_wealth_i	general	configs/ring_of_wealth.obj	medium	used by mortton and fountain
-obj	20786	ring_of_wealth_i5	general	configs/ring_of_wealth.obj	medium	used by mortton and fountain
-obj	20787	ring_of_wealth_i4	general	configs/ring_of_wealth.obj	medium	used by mortton and fountain
-obj	20788	ring_of_wealth_i3	general	configs/ring_of_wealth.obj	medium	used by mortton and fountain
-obj	20789	ring_of_wealth_i2	general	configs/ring_of_wealth.obj	medium	used by mortton and fountain
-obj	20790	ring_of_wealth_i1	general	configs/ring_of_wealth.obj	medium	used by mortton and fountain
-obj	26854	robe_bottom_of_the_eye	minigames/minigame_gotr	configs/gotr.obj	medium	gotr shop reward
-obj	26874	robe_bottom_of_the_eye_blue	minigames/minigame_gotr	configs/gotr.obj	medium	gotr shop reward
-obj	26868	robe_bottom_of_the_eye_green	minigames/minigame_gotr	configs/gotr.obj	medium	gotr shop reward
-obj	26862	robe_bottom_of_the_eye_red	minigames/minigame_gotr	configs/gotr.obj	medium	gotr shop reward
-obj	26852	robe_top_of_the_eye	minigames/minigame_gotr	configs/gotr.obj	medium	gotr shop reward
-loc	8070	orange_tree_fullygrown_diseased	skill_farming	configs/farming.loc	high	fruit tree patch stage
-obj	26872	robe_top_of_the_eye_blue	minigames/minigame_gotr	configs/gotr.obj	medium	gotr shop reward
-obj	26866	robe_top_of_the_eye_green	minigames/minigame_gotr	configs/gotr.obj	medium	gotr shop reward
-obj	26860	robe_top_of_the_eye_red	minigames/minigame_gotr	configs/gotr.obj	medium	gotr shop reward
+obj	20005	ring_of_nature	trail	trail_rewards.obj	medium	clue reward dbrow
+obj	21126	ring_of_pursuit	skill_hunter	hunter.obj	high	hunter script
+obj	21129	ring_of_returning_5	skill_magic	magic.obj	medium	magic enchant dbrow
+obj	21132	ring_of_returning_4	skill_magic	magic.obj	medium	magic enchant dbrow
+obj	21134	ring_of_returning_3	skill_magic	magic.obj	medium	magic enchant dbrow
+obj	21136	ring_of_returning_2	skill_magic	magic.obj	medium	magic enchant dbrow
+obj	21138	ring_of_returning_1	skill_magic	magic.obj	medium	magic enchant dbrow
+obj	28327	ring_of_shadows	quests/quest_deserttreasureii	deserttreasureii.obj	medium	dt2 script
+obj	28329	ring_of_shadows_uncharged	quests/quest_deserttreasureii	deserttreasureii.obj	medium	dt2 script
+obj	11980	ring_of_wealth_5	general	ring_of_wealth.obj	medium	used by mortton and fountain
+obj	11982	ring_of_wealth_4	general	ring_of_wealth.obj	medium	used by mortton and fountain
+obj	11984	ring_of_wealth_3	general	ring_of_wealth.obj	medium	used by mortton and fountain
+obj	11986	ring_of_wealth_2	general	ring_of_wealth.obj	medium	used by mortton and fountain
+obj	11988	ring_of_wealth_1	general	ring_of_wealth.obj	medium	used by mortton and fountain
+obj	12785	ring_of_wealth_i	general	ring_of_wealth.obj	medium	used by mortton and fountain
+obj	20786	ring_of_wealth_i5	general	ring_of_wealth.obj	medium	used by mortton and fountain
+obj	20787	ring_of_wealth_i4	general	ring_of_wealth.obj	medium	used by mortton and fountain
+obj	20788	ring_of_wealth_i3	general	ring_of_wealth.obj	medium	used by mortton and fountain
+obj	20789	ring_of_wealth_i2	general	ring_of_wealth.obj	medium	used by mortton and fountain
+obj	20790	ring_of_wealth_i1	general	ring_of_wealth.obj	medium	used by mortton and fountain
+obj	26854	robe_bottom_of_the_eye	minigames/minigame_gotr	gotr.obj	medium	gotr shop reward
+obj	26874	robe_bottom_of_the_eye_blue	minigames/minigame_gotr	gotr.obj	medium	gotr shop reward
+obj	26868	robe_bottom_of_the_eye_green	minigames/minigame_gotr	gotr.obj	medium	gotr shop reward
+obj	26862	robe_bottom_of_the_eye_red	minigames/minigame_gotr	gotr.obj	medium	gotr shop reward
+obj	26852	robe_top_of_the_eye	minigames/minigame_gotr	gotr.obj	medium	gotr shop reward
+loc	8070	orange_tree_fullygrown_diseased	skill_farming	farming.loc	high	fruit tree patch stage
+obj	26872	robe_top_of_the_eye_blue	minigames/minigame_gotr	gotr.obj	medium	gotr shop reward
+obj	26866	robe_top_of_the_eye_green	minigames/minigame_gotr	gotr.obj	medium	gotr shop reward
+obj	26860	robe_top_of_the_eye_red	minigames/minigame_gotr	gotr.obj	medium	gotr shop reward
 obj	27432	robesofruin_bottom	stay	-	medium	nothing points to a home
 obj	27438	robesofruin_cloak	stay	-	medium	nothing points to a home
 obj	27434	robesofruin_gloves	stay	-	medium	nothing points to a home
 obj	27428	robesofruin_hood	stay	-	medium	nothing points to a home
 obj	27436	robesofruin_socks	stay	-	medium	nothing points to a home
-obj	10808	arctic_pine_logs_pyre	minigames/game_mortton	configs/mortton.obj	high	mortton script; firemaking dbrow
+obj	10808	arctic_pine_logs_pyre	minigames/game_mortton	mortton.obj	high	mortton script; firemaking dbrow
 obj	27430	robesofruin_top	stay	-	medium	nothing points to a home
-obj	968	rock	general	configs/rock.obj	high	many quests share it
-obj	31365	rocko_accordian	quests/quest_rocko	configs/rocko.obj	medium	stem rocko_; one cast
-obj	31367	rocko_accordian_holed	quests/quest_rocko	configs/rocko.obj	medium	stem rocko_; one cast
-obj	31369	rocko_accordian_piped	quests/quest_rocko	configs/rocko.obj	medium	stem rocko_; one cast
-obj	31351	rocko_broken_bottle	quests/quest_rocko	configs/rocko.obj	medium	stem rocko_; one cast
-obj	31341	rocko_confession	quests/quest_rocko	configs/rocko.obj	medium	stem rocko_; one cast
-obj	31349	rocko_empty_bottle	quests/quest_rocko	configs/rocko.obj	medium	stem rocko_; one cast
-obj	31357	rocko_fishy_top	quests/quest_rocko	configs/rocko.obj	medium	stem rocko_; one cast
-obj	31379	rocko_folder	quests/quest_rocko	configs/rocko.obj	medium	stem rocko_; one cast
-obj	31381	rocko_folder_full	quests/quest_rocko	configs/rocko.obj	medium	stem rocko_; one cast
-obj	31371	rocko_hoover	quests/quest_rocko	configs/rocko.obj	medium	stem rocko_; one cast
-obj	31373	rocko_hoover_gull	quests/quest_rocko	configs/rocko.obj	medium	stem rocko_; one cast
-obj	31345	rocko_ink_bottle	quests/quest_rocko	configs/rocko.obj	medium	stem rocko_; one cast
-obj	31347	rocko_inky_paper	quests/quest_rocko	configs/rocko.obj	medium	stem rocko_; one cast
-obj	31343	rocko_note	quests/quest_rocko	configs/rocko.obj	medium	stem rocko_; one cast
-obj	31339	rocko_paper	quests/quest_rocko	configs/rocko.obj	medium	stem rocko_; one cast
-obj	31363	rocko_pipe	quests/quest_rocko	configs/rocko.obj	medium	stem rocko_; one cast
-obj	31355	rocko_prison_legs	quests/quest_rocko	configs/rocko.obj	medium	stem rocko_; one cast
-obj	31353	rocko_prison_top	quests/quest_rocko	configs/rocko.obj	medium	stem rocko_; one cast
-obj	31375	rocko_quill	quests/quest_rocko	configs/rocko.obj	medium	stem rocko_; one cast
-obj	31377	rocko_quill_inky	quests/quest_rocko	configs/rocko.obj	medium	stem rocko_; one cast
-obj	31361	rocko_tin_cup	quests/quest_rocko	configs/rocko.obj	medium	stem rocko_; one cast
-obj	31359	rocko_tin_cup_ground	quests/quest_rocko	configs/rocko.obj	medium	stem rocko_; one cast
-obj	4840	rogues_purse_sol	skill_herblore	configs/herblore.obj	high	herblore unfinished potion dbrow
-obj	5553	roguesden_body	minigames/minigame_roguesden	configs/roguesden.obj	high	stem roguesden_
-obj	5557	roguesden_boots	minigames/minigame_roguesden	configs/roguesden.obj	high	stem roguesden_
-obj	21307	roguesden_crate	minigames/minigame_roguesden	configs/roguesden.obj	medium	stem roguesden_
-obj	5559	roguesden_flash_powder	minigames/minigame_roguesden	configs/roguesden.obj	medium	stem roguesden_
-obj	5562	roguesden_gear1	minigames/minigame_roguesden	configs/roguesden.obj	medium	stem roguesden_
-obj	5563	roguesden_gear2	minigames/minigame_roguesden	configs/roguesden.obj	medium	stem roguesden_
-obj	5564	roguesden_gear3	minigames/minigame_roguesden	configs/roguesden.obj	medium	stem roguesden_
-obj	5565	roguesden_gear4	minigames/minigame_roguesden	configs/roguesden.obj	medium	stem roguesden_
-obj	5566	roguesden_gear5	minigames/minigame_roguesden	configs/roguesden.obj	medium	stem roguesden_
-obj	5567	roguesden_gear6	minigames/minigame_roguesden	configs/roguesden.obj	medium	stem roguesden_
-obj	5561	roguesden_gem	minigames/minigame_roguesden	configs/roguesden.obj	medium	stem roguesden_
-obj	5556	roguesden_gloves	minigames/minigame_roguesden	configs/roguesden.obj	high	stem roguesden_
-obj	5554	roguesden_helm	minigames/minigame_roguesden	configs/roguesden.obj	high	stem roguesden_
-obj	5558	roguesden_kit	minigames/minigame_roguesden	configs/roguesden.obj	medium	stem roguesden_
-obj	5555	roguesden_legs	minigames/minigame_roguesden	configs/roguesden.obj	high	stem roguesden_
-obj	5568	roguesden_puzzle_mosaic_tile1	minigames/minigame_roguesden	configs/roguesden.obj	medium	stem roguesden_
-obj	5569	roguesden_puzzle_mosaic_tile2	minigames/minigame_roguesden	configs/roguesden.obj	medium	stem roguesden_
-varp	5337	varp_music_playlist_2_49	interface_music	configs/music.varp	high	music playlist family
-obj	5570	roguesden_puzzle_mosaic_tile3	minigames/minigame_roguesden	configs/roguesden.obj	medium	stem roguesden_
-obj	5571	roguesden_puzzle_mosaic_tile4	minigames/minigame_roguesden	configs/roguesden.obj	medium	stem roguesden_
-obj	5572	roguesden_puzzle_rotation	minigames/minigame_roguesden	configs/roguesden.obj	medium	stem roguesden_
-obj	5560	roguesden_stethoscope	minigames/minigame_roguesden	configs/roguesden.obj	high	stem roguesden_
-obj	6422	roguetrader_airrune	quests/quest_thefeud	configs/roguetrader.obj	medium	roguetrader stem; thefeud file
-obj	6420	roguetrader_bj_defend_maple	quests/quest_thefeud	configs/roguetrader.obj	medium	roguetrader stem; thefeud file
-obj	6410	roguetrader_bj_defend_oak	quests/quest_thefeud	configs/roguetrader.obj	medium	roguetrader stem; thefeud file
-obj	6414	roguetrader_bj_defend_willow	quests/quest_thefeud	configs/roguetrader.obj	medium	roguetrader stem; thefeud file
-obj	6438	roguetrader_bodyrune	quests/quest_thefeud	configs/roguetrader.obj	medium	roguetrader stem; thefeud file
-obj	6386	roguetrader_carpetsller_legs	quests/quest_thefeud	configs/roguetrader.obj	medium	roguetrader stem; thefeud file
-obj	6390	roguetrader_carpetsller_legs2	quests/quest_thefeud	configs/roguetrader.obj	medium	roguetrader stem; thefeud file
-obj	6384	roguetrader_carpetsller_top	quests/quest_thefeud	configs/roguetrader.obj	medium	roguetrader stem; thefeud file
-obj	6388	roguetrader_carpetsller_top2	quests/quest_thefeud	configs/roguetrader.obj	medium	roguetrader stem; thefeud file
-obj	6430	roguetrader_chaosrune	quests/quest_thefeud	configs/roguetrader.obj	medium	roguetrader stem; thefeud file
-obj	6432	roguetrader_deathrune	quests/quest_thefeud	configs/roguetrader.obj	medium	roguetrader stem; thefeud file
-obj	25709	roguetrader_deselectrune	quests/quest_thefeud	configs/roguetrader.obj	medium	roguetrader stem; thefeud file
-obj	6426	roguetrader_earthrune	quests/quest_thefeud	configs/roguetrader.obj	medium	roguetrader stem; thefeud file
-obj	6382	roguetrader_fez_hat	quests/quest_thefeud	configs/roguetrader.obj	medium	roguetrader stem; thefeud file
-obj	6428	roguetrader_firerune	quests/quest_thefeud	configs/roguetrader.obj	medium	roguetrader stem; thefeud file
-obj	6434	roguetrader_lawrune	quests/quest_thefeud	configs/roguetrader.obj	medium	roguetrader stem; thefeud file
-obj	6392	roguetrader_menaphite_hat	quests/quest_thefeud	configs/roguetrader.obj	medium	roguetrader stem; thefeud file
-obj	6400	roguetrader_menaphite_hat_red	quests/quest_thefeud	configs/roguetrader.obj	medium	roguetrader stem; thefeud file
-obj	6396	roguetrader_menaphite_legs	quests/quest_thefeud	configs/roguetrader.obj	medium	roguetrader stem; thefeud file
-obj	6398	roguetrader_menaphite_legs2	quests/quest_thefeud	configs/roguetrader.obj	medium	roguetrader stem; thefeud file
-obj	6404	roguetrader_menaphite_legs_red	quests/quest_thefeud	configs/roguetrader.obj	medium	roguetrader stem; thefeud file
-obj	6406	roguetrader_menaphite_legs_red2	quests/quest_thefeud	configs/roguetrader.obj	medium	roguetrader stem; thefeud file
-obj	6394	roguetrader_menaphite_top	quests/quest_thefeud	configs/roguetrader.obj	medium	roguetrader stem; thefeud file
-obj	6402	roguetrader_menaphite_top_red	quests/quest_thefeud	configs/roguetrader.obj	medium	roguetrader stem; thefeud file
-obj	6436	roguetrader_mindrune	quests/quest_thefeud	configs/roguetrader.obj	medium	roguetrader stem; thefeud file
-obj	6424	roguetrader_waterrune	quests/quest_thefeud	configs/roguetrader.obj	medium	roguetrader stem; thefeud file
-obj	6963	roll	general	configs/roll.obj	medium	many features share it
+obj	968	rock	general	rock.obj	high	many quests share it
+obj	31365	rocko_accordian	quests/quest_rocko	rocko.obj	medium	stem rocko_; one cast
+obj	31367	rocko_accordian_holed	quests/quest_rocko	rocko.obj	medium	stem rocko_; one cast
+obj	31369	rocko_accordian_piped	quests/quest_rocko	rocko.obj	medium	stem rocko_; one cast
+obj	31351	rocko_broken_bottle	quests/quest_rocko	rocko.obj	medium	stem rocko_; one cast
+obj	31341	rocko_confession	quests/quest_rocko	rocko.obj	medium	stem rocko_; one cast
+obj	31349	rocko_empty_bottle	quests/quest_rocko	rocko.obj	medium	stem rocko_; one cast
+obj	31357	rocko_fishy_top	quests/quest_rocko	rocko.obj	medium	stem rocko_; one cast
+obj	31379	rocko_folder	quests/quest_rocko	rocko.obj	medium	stem rocko_; one cast
+obj	31381	rocko_folder_full	quests/quest_rocko	rocko.obj	medium	stem rocko_; one cast
+obj	31371	rocko_hoover	quests/quest_rocko	rocko.obj	medium	stem rocko_; one cast
+obj	31373	rocko_hoover_gull	quests/quest_rocko	rocko.obj	medium	stem rocko_; one cast
+obj	31345	rocko_ink_bottle	quests/quest_rocko	rocko.obj	medium	stem rocko_; one cast
+obj	31347	rocko_inky_paper	quests/quest_rocko	rocko.obj	medium	stem rocko_; one cast
+obj	31343	rocko_note	quests/quest_rocko	rocko.obj	medium	stem rocko_; one cast
+obj	31339	rocko_paper	quests/quest_rocko	rocko.obj	medium	stem rocko_; one cast
+obj	31363	rocko_pipe	quests/quest_rocko	rocko.obj	medium	stem rocko_; one cast
+obj	31355	rocko_prison_legs	quests/quest_rocko	rocko.obj	medium	stem rocko_; one cast
+obj	31353	rocko_prison_top	quests/quest_rocko	rocko.obj	medium	stem rocko_; one cast
+obj	31375	rocko_quill	quests/quest_rocko	rocko.obj	medium	stem rocko_; one cast
+obj	31377	rocko_quill_inky	quests/quest_rocko	rocko.obj	medium	stem rocko_; one cast
+obj	31361	rocko_tin_cup	quests/quest_rocko	rocko.obj	medium	stem rocko_; one cast
+obj	31359	rocko_tin_cup_ground	quests/quest_rocko	rocko.obj	medium	stem rocko_; one cast
+obj	4840	rogues_purse_sol	skill_herblore	herblore.obj	high	herblore unfinished potion dbrow
+obj	5553	roguesden_body	minigames/minigame_roguesden	roguesden.obj	high	stem roguesden_
+obj	5557	roguesden_boots	minigames/minigame_roguesden	roguesden.obj	high	stem roguesden_
+obj	21307	roguesden_crate	minigames/minigame_roguesden	roguesden.obj	medium	stem roguesden_
+obj	5559	roguesden_flash_powder	minigames/minigame_roguesden	roguesden.obj	medium	stem roguesden_
+obj	5562	roguesden_gear1	minigames/minigame_roguesden	roguesden.obj	medium	stem roguesden_
+obj	5563	roguesden_gear2	minigames/minigame_roguesden	roguesden.obj	medium	stem roguesden_
+obj	5564	roguesden_gear3	minigames/minigame_roguesden	roguesden.obj	medium	stem roguesden_
+obj	5565	roguesden_gear4	minigames/minigame_roguesden	roguesden.obj	medium	stem roguesden_
+obj	5566	roguesden_gear5	minigames/minigame_roguesden	roguesden.obj	medium	stem roguesden_
+obj	5567	roguesden_gear6	minigames/minigame_roguesden	roguesden.obj	medium	stem roguesden_
+obj	5561	roguesden_gem	minigames/minigame_roguesden	roguesden.obj	medium	stem roguesden_
+obj	5556	roguesden_gloves	minigames/minigame_roguesden	roguesden.obj	high	stem roguesden_
+obj	5554	roguesden_helm	minigames/minigame_roguesden	roguesden.obj	high	stem roguesden_
+obj	5558	roguesden_kit	minigames/minigame_roguesden	roguesden.obj	medium	stem roguesden_
+obj	5555	roguesden_legs	minigames/minigame_roguesden	roguesden.obj	high	stem roguesden_
+obj	5568	roguesden_puzzle_mosaic_tile1	minigames/minigame_roguesden	roguesden.obj	medium	stem roguesden_
+obj	5569	roguesden_puzzle_mosaic_tile2	minigames/minigame_roguesden	roguesden.obj	medium	stem roguesden_
+varp	5337	varp_music_playlist_2_49	interface_music	music.varp	high	music playlist family
+obj	5570	roguesden_puzzle_mosaic_tile3	minigames/minigame_roguesden	roguesden.obj	medium	stem roguesden_
+obj	5571	roguesden_puzzle_mosaic_tile4	minigames/minigame_roguesden	roguesden.obj	medium	stem roguesden_
+obj	5572	roguesden_puzzle_rotation	minigames/minigame_roguesden	roguesden.obj	medium	stem roguesden_
+obj	5560	roguesden_stethoscope	minigames/minigame_roguesden	roguesden.obj	high	stem roguesden_
+obj	6422	roguetrader_airrune	quests/quest_thefeud	roguetrader.obj	medium	roguetrader stem; thefeud file
+obj	6420	roguetrader_bj_defend_maple	quests/quest_thefeud	roguetrader.obj	medium	roguetrader stem; thefeud file
+obj	6410	roguetrader_bj_defend_oak	quests/quest_thefeud	roguetrader.obj	medium	roguetrader stem; thefeud file
+obj	6414	roguetrader_bj_defend_willow	quests/quest_thefeud	roguetrader.obj	medium	roguetrader stem; thefeud file
+obj	6438	roguetrader_bodyrune	quests/quest_thefeud	roguetrader.obj	medium	roguetrader stem; thefeud file
+obj	6386	roguetrader_carpetsller_legs	quests/quest_thefeud	roguetrader.obj	medium	roguetrader stem; thefeud file
+obj	6390	roguetrader_carpetsller_legs2	quests/quest_thefeud	roguetrader.obj	medium	roguetrader stem; thefeud file
+obj	6384	roguetrader_carpetsller_top	quests/quest_thefeud	roguetrader.obj	medium	roguetrader stem; thefeud file
+obj	6388	roguetrader_carpetsller_top2	quests/quest_thefeud	roguetrader.obj	medium	roguetrader stem; thefeud file
+obj	6430	roguetrader_chaosrune	quests/quest_thefeud	roguetrader.obj	medium	roguetrader stem; thefeud file
+obj	6432	roguetrader_deathrune	quests/quest_thefeud	roguetrader.obj	medium	roguetrader stem; thefeud file
+obj	25709	roguetrader_deselectrune	quests/quest_thefeud	roguetrader.obj	medium	roguetrader stem; thefeud file
+obj	6426	roguetrader_earthrune	quests/quest_thefeud	roguetrader.obj	medium	roguetrader stem; thefeud file
+obj	6382	roguetrader_fez_hat	quests/quest_thefeud	roguetrader.obj	medium	roguetrader stem; thefeud file
+obj	6428	roguetrader_firerune	quests/quest_thefeud	roguetrader.obj	medium	roguetrader stem; thefeud file
+obj	6434	roguetrader_lawrune	quests/quest_thefeud	roguetrader.obj	medium	roguetrader stem; thefeud file
+obj	6392	roguetrader_menaphite_hat	quests/quest_thefeud	roguetrader.obj	medium	roguetrader stem; thefeud file
+obj	6400	roguetrader_menaphite_hat_red	quests/quest_thefeud	roguetrader.obj	medium	roguetrader stem; thefeud file
+obj	6396	roguetrader_menaphite_legs	quests/quest_thefeud	roguetrader.obj	medium	roguetrader stem; thefeud file
+obj	6398	roguetrader_menaphite_legs2	quests/quest_thefeud	roguetrader.obj	medium	roguetrader stem; thefeud file
+obj	6404	roguetrader_menaphite_legs_red	quests/quest_thefeud	roguetrader.obj	medium	roguetrader stem; thefeud file
+obj	6406	roguetrader_menaphite_legs_red2	quests/quest_thefeud	roguetrader.obj	medium	roguetrader stem; thefeud file
+obj	6394	roguetrader_menaphite_top	quests/quest_thefeud	roguetrader.obj	medium	roguetrader stem; thefeud file
+obj	6402	roguetrader_menaphite_top_red	quests/quest_thefeud	roguetrader.obj	medium	roguetrader stem; thefeud file
+obj	6436	roguetrader_mindrune	quests/quest_thefeud	roguetrader.obj	medium	roguetrader stem; thefeud file
+obj	6424	roguetrader_waterrune	quests/quest_thefeud	roguetrader.obj	medium	roguetrader stem; thefeud file
+obj	6963	roll	general	roll.obj	medium	many features share it
 obj	966	rooftile	stay	-	medium	nothing points to a home
-obj	954	rope	general	configs/rope.obj	high	many features share it
-obj	6488	rose_seed_pink_2	skill_farming	configs/farming.obj	medium	farming seed or crop dbrow
-obj	6489	rose_seed_pink_3	skill_farming	configs/farming.obj	medium	farming seed or crop dbrow
-obj	6490	rose_seed_pink_4	skill_farming	configs/farming.obj	medium	farming seed or crop dbrow
-obj	6491	rose_seed_pink_5	skill_farming	configs/farming.obj	medium	farming seed or crop dbrow
-obj	6484	rose_seed_red_2	skill_farming	configs/farming.obj	medium	farming seed or crop dbrow
-obj	6485	rose_seed_red_3	skill_farming	configs/farming.obj	medium	farming seed or crop dbrow
-obj	6486	rose_seed_red_4	skill_farming	configs/farming.obj	medium	farming seed or crop dbrow
-obj	6487	rose_seed_red_5	skill_farming	configs/farming.obj	medium	farming seed or crop dbrow
-obj	6480	rose_seed_white_2	skill_farming	configs/farming.obj	medium	farming seed or crop dbrow
-obj	6481	rose_seed_white_3	skill_farming	configs/farming.obj	medium	farming seed or crop dbrow
-obj	6482	rose_seed_white_4	skill_farming	configs/farming.obj	medium	farming seed or crop dbrow
-obj	6483	rose_seed_white_5	skill_farming	configs/farming.obj	medium	farming seed or crop dbrow
-obj	6014	rosemary	skill_farming	configs/farming.obj	high	farming seed or crop dbrow
+obj	954	rope	general	rope.obj	high	many features share it
+obj	6488	rose_seed_pink_2	skill_farming	farming.obj	medium	farming seed or crop dbrow
+obj	6489	rose_seed_pink_3	skill_farming	farming.obj	medium	farming seed or crop dbrow
+obj	6490	rose_seed_pink_4	skill_farming	farming.obj	medium	farming seed or crop dbrow
+obj	6491	rose_seed_pink_5	skill_farming	farming.obj	medium	farming seed or crop dbrow
+obj	6484	rose_seed_red_2	skill_farming	farming.obj	medium	farming seed or crop dbrow
+obj	6485	rose_seed_red_3	skill_farming	farming.obj	medium	farming seed or crop dbrow
+obj	6486	rose_seed_red_4	skill_farming	farming.obj	medium	farming seed or crop dbrow
+obj	6487	rose_seed_red_5	skill_farming	farming.obj	medium	farming seed or crop dbrow
+obj	6480	rose_seed_white_2	skill_farming	farming.obj	medium	farming seed or crop dbrow
+obj	6481	rose_seed_white_3	skill_farming	farming.obj	medium	farming seed or crop dbrow
+obj	6482	rose_seed_white_4	skill_farming	farming.obj	medium	farming seed or crop dbrow
+obj	6483	rose_seed_white_5	skill_farming	farming.obj	medium	farming seed or crop dbrow
+obj	6014	rosemary	skill_farming	farming.obj	high	farming seed or crop dbrow

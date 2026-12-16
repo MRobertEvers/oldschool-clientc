@@ -1,7 +1,7 @@
 # Gertrude's Cat modernization audit
 
 > **Layout note (2026-12-15).** Parts of this page predate the current content layout: every
-> record is now authored whole in one home under `server/scripts/<rev>/<area or feature>/configs/`,
+> record is now authored whole in one home under `scripts/<area or feature>/<rev>/`,
 > named by `pack/<world>/<type>.packsources` (docs/PACK_REVCONFIG.md, "The content layout as it is").
 > Where it names a `configs/<rev>/all.<type>` export, a `*.generated.<type>` layer or a tracked
 > `_unpack`, read the record in its home; a server-only param is a `server_param=` line.
@@ -9,7 +9,7 @@
 Status: `verified-modern` (2026-09-09, gp-fluffs-t1) — P0 shipped-but-shit
 gaps on the playable Gertrude → complete route are closed and 9 named BMPs
 are on disk under
-`OSRS-Content/osrs-content/server/scripts/osrs243/selftest/quests/quest_fluffs/scenes/` (see §11).
+`OSRS-Content/osrs-content/selftest/osrs243/quests/quest_fluffs/scenes/` (see §11).
 All six crate rolls land on placed `kittens_mew` tiles; rescue does not
 `npc_del` public Fluffs; settlement grants items+XP then writes state 6 with
 no cancellable reward queue; Gertrude topic routing no longer hides A Tail
@@ -140,20 +140,20 @@ Mandatory external owners:
 
 | Path / subsystem | Relationship | Audit result / required ownership |
 | --- | --- | --- |
-| `areas/area_varrock/scripts/gertrude.rs2` | Start, all re-talks, completion, kitten shop, shared quest routing | Core dialogue exists; settlement and shop are unsafe, colour choice/medal/quick-buy are absent, ownership predicate is wrong, and first-match routing hides valid topics |
-| `areas/area_varrock/scripts/shilop.rs2`, `wilough.rs2` | Child Talk-to wrappers | Correctly delegate both current valid children to one quest proc |
-| `general_use/scripts/crates.rs2` | Ordinary crate fallback | Correctly receives `gertrudeempty_crate` outside state 4; quest flavor remains quest-owned |
-| `areas/world/configs/m51_54.spawn` | Six mewing crates and Fluffs | All six canonical crate NPCs and one static public Fluffs are present |
+| `areas/area_varrock/osrs243/gertrude.rs2` | Start, all re-talks, completion, kitten shop, shared quest routing | Core dialogue exists; settlement and shop are unsafe, colour choice/medal/quick-buy are absent, ownership predicate is wrong, and first-match routing hides valid topics |
+| `areas/area_varrock/osrs243/shilop.rs2`, `wilough.rs2` | Child Talk-to wrappers | Correctly delegate both current valid children to one quest proc |
+| `general_use/osrs243/crates.rs2` | Ordinary crate fallback | Correctly receives `gertrudeempty_crate` outside state 4; quest flavor remains quest-owned |
+| `areas/world/osrs243/m51_54.spawn` | Six mewing crates and Fluffs | All six canonical crate NPCs and one static public Fluffs are present |
 | `configs/osrs243/all.dbrow`, `all.npc`, `all.loc`, `all.obj` | Metadata and symbolic asset schema | Native quest row and entity families are present; the direct scripts use symbolic names |
-| `quests/scripts/questpoints.rs2` | QP/count/scroll/jingle settlement | Correct modern API, but it is not intrinsically idempotent and the caller reaches it through an unguarded queue |
+| `quests/osrs243/questpoints.rs2` | QP/count/scroll/jingle settlement | Correct modern API, but it is not intrinsically idempotent and the caller reaches it through an unguarded queue |
 | quest journal / quest cheat | Dynamic dispatch / admin completion | Both use the correct row; cheat is state-only and idempotent, as an admin adapter should be |
 | shared pet/follower ownership | Item-to-NPC lifecycle, login/logout, call/pick-up, one-follower rule | No cat integration exists; the separate summoning scripts are not wired to these cats |
 | `quest_icthlarin` | Direct prerequisite, Wanderer and Sphinx cat use | Uses inventory ownership as a follower substitute and never explicitly checks `%fluffs`; its debug commands intentionally manufacture the prerequisite and kitten |
 | `quest_ratcatchers` | Transitive prerequisite and intensive cat consumer | Counts an inventory kitten/cat, turns rat clicks directly into progress, and never exercises follower movement, catch chance, or the medal counter |
 | `quest_atailoftwocats` | Transitive prerequisite and shared Gertrude topic | Start omits its cache prerequisite and required cat, while Gertrude topic priority can make its state-20 interaction unreachable |
-| `quest_recipefordisaster/scripts/recipefordisaster_evildave.rs2` | Direct prerequisite and hell-rat/cat route | Checks only RFD intro, ignoring the cache's Gertrude/Shadow requirements, and soft-skips the entire cat/spice puzzle while incorrectly claiming cat items do not exist in the cache |
+| `quest_recipefordisaster/osrs243/recipefordisaster_evildave.rs2` | Direct prerequisite and hell-rat/cat route | Checks only RFD intro, ignoring the cache's Gertrude/Shadow requirements, and soft-skips the entire cat/spice puzzle while incorrectly claiming cat items do not exist in the cache |
 | `interface_diaries` | Medium Varrock colour-selection task | Counter framework exists, but no Gertrude colour-choice hook or task completion bit is implemented |
-| `areas/area_ardougne_west/scripts/civilian.rs2` | Adult/overgrown cat sale | Inventory-category sale grants 100 death runes safely; follower ownership and the easy-diary 200-rune reward are absent |
+| `areas/area_ardougne_west/osrs243/civilian.rs2` | Adult/overgrown cat sale | Inventory-category sale grants 100 death runes safely; follower ownership and the easy-diary 200-rune reward are absent |
 
 There is no legacy `if_openmain`/`if_openoverlay`, raw numeric entity ID, or
 old IF1 choice handler in the direct root. The obsolete machinery is
@@ -526,7 +526,7 @@ Gate D commands and evidence (2026-09-09 gp-fluffs-t1):
 
 ```sh
 python3 tools/questhelper_extract.py gertrudescat --check
-/tmp/gp-fluffs-t1-obj_opt/sscompile --src OSRS-Content/osrs-content/server/scripts \
+/tmp/gp-fluffs-t1-obj_opt/sscompile --src OSRS-Content/osrs-content/scripts \
   --out /tmp/gp-fluffs-t1-obj/scripts --content-root OSRS-Content/osrs-content
 TORIRSSERVER_SCRIPTS=/tmp/gp-fluffs-t1-obj/scripts \
   /tmp/gp-fluffs-t1-obj_opt/torirsserver --selftest
@@ -559,18 +559,18 @@ evidence. No boss; no boss cheat.
 Headless client captures (`SDL_VIDEODRIVER=dummy`,
 `TORIRSSERVER_SAVES=$(mktemp -d)`, `--soft3d`, `TORIRS_EXIT_BMP` /
 `TORIRS_BMP_SERIES`). 9 BMPs under
-`OSRS-Content/osrs-content/server/scripts/osrs243/selftest/quests/quest_fluffs/scenes/`
+`OSRS-Content/osrs-content/selftest/osrs243/quests/quest_fluffs/scenes/`
 (paths relative to `OSRS-Content/`):
 
-- `osrs-content/server/scripts/osrs243/selftest/quests/quest_fluffs/scenes/01_talk_gertrude.png`
-- `osrs-content/server/scripts/osrs243/selftest/quests/quest_fluffs/scenes/02_choice_accept.png`
-- `osrs-content/server/scripts/osrs243/selftest/quests/quest_fluffs/scenes/03_children_shilop.png`
-- `osrs-content/server/scripts/osrs243/selftest/quests/quest_fluffs/scenes/04_fence.png`
-- `osrs-content/server/scripts/osrs243/selftest/quests/quest_fluffs/scenes/05_talk_fluffs.png`
-- `osrs-content/server/scripts/osrs243/selftest/quests/quest_fluffs/scenes/06_crate_search.png`
-- `osrs-content/server/scripts/osrs243/selftest/quests/quest_fluffs/scenes/07_handin.png`
-- `osrs-content/server/scripts/osrs243/selftest/quests/quest_fluffs/scenes/08_reward_scroll.png`
-- `osrs-content/server/scripts/osrs243/selftest/quests/quest_fluffs/scenes/09_postquest.png`
+- `osrs-content/selftest/osrs243/quests/quest_fluffs/scenes/01_talk_gertrude.png`
+- `osrs-content/selftest/osrs243/quests/quest_fluffs/scenes/02_choice_accept.png`
+- `osrs-content/selftest/osrs243/quests/quest_fluffs/scenes/03_children_shilop.png`
+- `osrs-content/selftest/osrs243/quests/quest_fluffs/scenes/04_fence.png`
+- `osrs-content/selftest/osrs243/quests/quest_fluffs/scenes/05_talk_fluffs.png`
+- `osrs-content/selftest/osrs243/quests/quest_fluffs/scenes/06_crate_search.png`
+- `osrs-content/selftest/osrs243/quests/quest_fluffs/scenes/07_handin.png`
+- `osrs-content/selftest/osrs243/quests/quest_fluffs/scenes/08_reward_scroll.png`
+- `osrs-content/selftest/osrs243/quests/quest_fluffs/scenes/09_postquest.png`
 
 The six search targets are world `kittens_mew` NPCs (cache name=Crate), not
 `gertrudeempty_crate` locs. `SceneFindLocId` proves `gertrudefence`. All six

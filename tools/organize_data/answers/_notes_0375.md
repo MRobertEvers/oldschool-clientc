@@ -7,5 +7,5 @@
 - bountyhunter_cave_* (0376-77): game_bountyhunter by stem; the only script reference is While Guthix Sleeps.
 - barrow_* weapon anims to skill_combat, barrows_* to minigame_barrows (split by stem, shared users).
 - brew_* proposed as minigames/minigame_troublebrewing (9 records); brew_control went to quest_rumdeal (deal_ locs).
-- chat* anims to general/configs/human.seq following LostCity general; alternative stay.
+- chat* anims to general/osrs243/human.seq following LostCity general; alternative stay.
 - cat_on_stool/cat_sleep_ready to area_keldagrim (low); bloodveld_* to skill_slayer despite quest scripts.

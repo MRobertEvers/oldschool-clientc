@@ -1,7 +1,7 @@
 # Finishing Mining
 
 > **Layout note (2026-12-15).** Parts of this page predate the current content layout: every
-> record is now authored whole in one home under `server/scripts/<rev>/<area or feature>/configs/`,
+> record is now authored whole in one home under `scripts/<area or feature>/<rev>/`,
 > named by `pack/<world>/<type>.packsources` (docs/PACK_REVCONFIG.md, "The content layout as it is").
 > Where it names a `configs/<rev>/all.<type>` export, a `*.generated.<type>` layer or a tracked
 > `_unpack`, read the record in its home; a server-only param is a `server_param=` line.
@@ -22,7 +22,7 @@ Volcanic / Stars) stays in the KRONOS lane and is scoped in §9.
 
 ## 0. Where mining stands today — measured
 
-`OSRS-Content/osrs-content/server/scripts/osrs243/skill_mining/` is **496 lines**
+`OSRS-Content/osrs-content/scripts/skill_mining/osrs243/` is **496 lines**
 across 2 scripts and 4 config files:
 
 | file | lines | what it holds |
@@ -64,12 +64,12 @@ since that audit tick. Do **not** re-implement them:
 | thing | where | wiki |
 |---|---|---|
 | Dragon + crystal pickaxe in `~pickaxe_checker` (61 / 71) | `mining.rs2:167` | [Pickaxe](https://oldschool.runescape.wiki/w/Pickaxe) |
-| "Rock Knocker" +3 Mining spec, all four pickaxes | `skill_combat/scripts/player/specwep.rs2:180` | [Dragon pickaxe](https://oldschool.runescape.wiki/w/Dragon_pickaxe#Special_attack) |
-| Infernal pickaxe smelt-on-mine + charge drain | `general/scripts/enchanted_jewellry/infernal_pickaxe.rs2:78` | [Infernal pickaxe](https://oldschool.runescape.wiki/w/Infernal_pickaxe) |
-| Celestial ring / signet invisible boost | `general/scripts/enchanted_jewellry/celestial_ring.rs2:100` | [Celestial ring](https://oldschool.runescape.wiki/w/Celestial_ring) |
-| Crystal pickaxe charge drain | `minigames/minigame_gauntlet/scripts/crystal_equipment.rs2:86` | [Crystal pickaxe](https://oldschool.runescape.wiki/w/Crystal_pickaxe) |
+| "Rock Knocker" +3 Mining spec, all four pickaxes | `skill_combat/osrs243/player/specwep.rs2:180` | [Dragon pickaxe](https://oldschool.runescape.wiki/w/Dragon_pickaxe#Special_attack) |
+| Infernal pickaxe smelt-on-mine + charge drain | `general/osrs243/enchanted_jewellry/infernal_pickaxe.rs2:78` | [Infernal pickaxe](https://oldschool.runescape.wiki/w/Infernal_pickaxe) |
+| Celestial ring / signet invisible boost | `general/osrs243/enchanted_jewellry/celestial_ring.rs2:100` | [Celestial ring](https://oldschool.runescape.wiki/w/Celestial_ring) |
+| Crystal pickaxe charge drain | `minigames/minigame_gauntlet/osrs243/crystal_equipment.rs2:86` | [Crystal pickaxe](https://oldschool.runescape.wiki/w/Crystal_pickaxe) |
 | Motherlode Mine core (veins → paydirt → hopper → sack) | `minigames/minigame_motherlode/` | [Motherlode Mine](https://oldschool.runescape.wiki/w/Motherlode_Mine) |
-| Mining Guild 60 gate (ladder + door) | `areas/falador/scripts/mining_guild.rs2` | [Mining Guild](https://oldschool.runescape.wiki/w/Mining_Guild) |
+| Mining Guild 60 gate (ladder + door) | `areas/falador/osrs243/mining_guild.rs2` | [Mining Guild](https://oldschool.runescape.wiki/w/Mining_Guild) |
 
 Update those queue rows as part of slice 0 rather than leaving them to mislead
 the next audit.
@@ -138,7 +138,7 @@ player *also* carrying a pickaxe the checker recognises. Add
 via `ToriRSServer_ObjInfoParamOverlay`, and `equipment.obj` uses them. The two
 30-line switch procs (`~mining_pickaxe_rate`, `~mining_pickaxe_anim`) can become
 LostCity's `param=mining_rate` / `param=mining_animation`
-(`skill_mining/configs/pickaxes.param`), read with `oc_param($pickaxe, …)`.
+(`skill_mining/osrs243/pickaxes.param`), read with `oc_param($pickaxe, …)`.
 
 Either is defensible at 8 pickaxes; at 12 with variants the params win, and they
 delete the third copy of the ladder living in `motherlode_mine.rs2`. Do this
@@ -201,7 +201,7 @@ Wiki: [Rune essence](https://oldschool.runescape.wiki/w/Rune_essence) ·
 [Pure essence](https://oldschool.runescape.wiki/w/Pure_essence) ·
 [Rune Essence Mine](https://oldschool.runescape.wiki/w/Rune_Essence_mine)
 
-The teleport in is already live (`skill_runecraft/scripts/essence_mine.rs2`,
+The teleport in is already live (`skill_runecraft/osrs243/essence_mine.rs2`,
 Aubury/Sedridor). Only the rock is missing — you can stand in the mine and not
 mine it.
 
@@ -269,10 +269,10 @@ drop table, not the row.
 | `uncut_diamond` | 4 | |
 
 **Blocker:** `~roll_on_drop_table` **does not exist in this tree**.
-`drop_tables/configs/drop_table.dbtable` is present and its header comment says
+`drop_tables/osrs243/drop_table.dbtable` is present and its header comment says
 so explicitly — the schema was ported and left rowless because LostCity's only
 caller was mining. This slice is the caller that makes it real. Write
-`~roll_on_drop_table(dbtable)` in `drop_tables/scripts/`, add `gem_rock_table`
+`~roll_on_drop_table(dbtable)` in `drop_tables/osrs243/`, add `gem_rock_table`
 as the first `.dbrow` in that directory, and the 71 threshold-walk scripts
 already there stay as they are.
 
@@ -295,8 +295,8 @@ Gem rocks additionally triple `low`/`high` with a gem necklace worn
 (LostCity `get_ore_gem_rock`). Same category gate.
 
 **Files:** `mine.dbrow`, `rocks.loc`, `mining.rs2` (+`get_ore_gem_rock` label,
-+gem roll in both `get_ore_*` labels), `drop_tables/scripts/drop_table.rs2`
-(new), `drop_tables/configs/gem_rock_table.dbrow` (new),
++gem roll in both `get_ore_*` labels), `drop_tables/osrs243/drop_table.rs2`
+(new), `drop_tables/osrs243/gem_rock_table.dbrow` (new),
 `pack/category.pack` + a `.obj` overlay for `gem_necklace`.
 
 Sound: `found_gem` — verify it resolves in `pack/4_soundeffects.pack` the way
@@ -326,7 +326,7 @@ Wiki: [Sandstone](https://oldschool.runescape.wiki/w/Sandstone) ·
 
 **This is the trap in this slice.** `enakh_sandstone_rocks` and
 `enakh_granite_rocks` (categories 2430 / 2431) are *already bound* by
-`quests/quest_enakhraslament/scripts/enakhraslament_quarry.rs2:114` and `:129`,
+`quests/quest_enakhraslament/osrs243/enakhraslament_quarry.rs2:114` and `:129`,
 which hand a fixed `enakh_sandstone_medium` / granite block with no level gate,
 no XP, and no roll. Adding a `mining_table` row for those locs does not override
 that — the quest's `[oploc1,…]` wins and the row is dead.
@@ -436,7 +436,7 @@ The XP-bonus perks (prospector) and the drop-doubling perks (Varrock armour) do
 **not** compose the same way; keep them as two distinct procs, not one
 "~mining_bonus".
 
-`skillcape_mining` already has rows in `skill_combat/configs/equipment.obj` and
+`skillcape_mining` already has rows in `skill_combat/osrs243/equipment.obj` and
 `levelrequire.dbrow` — only the `skillcape_boost.rs2` branch is missing, which is
 four lines matching the eleven capes already there.
 
@@ -475,7 +475,7 @@ single obj. That map is a natural `mining_table` column
 
 Wiki: [Managing Miscellania](https://oldschool.runescape.wiki/w/Managing_Miscellania)
 
-`areas/area_miscellania/scripts/miner_magnus.rs2` exists with Talk only; its
+`areas/area_miscellania/osrs243/miner_magnus.rs2` exists with Talk only; its
 header says the intercept is deferred. `%misc_approval` is live and already
 incremented by `weed_herbs.rs2`, so the varp and the pattern are both in place.
 
@@ -551,7 +551,7 @@ changes, so treat it as part of the work, not a follow-up.
 For each slice, mutate the implementation to prove the assertion can actually
 fail before trusting it — a `.dbrow` typo makes most of these pass vacuously.
 
-Minimum suite, in a new `skill_mining/scripts/mining_selftest.rs2`:
+Minimum suite, in a new `skill_mining/osrs243/mining_selftest.rs2`:
 
 1. **Row integrity** — every `mining_table` row's `rock` locs resolve, and every
    loc carrying `mining_rock_normal`/`mining_rock_fast` has a row. The current

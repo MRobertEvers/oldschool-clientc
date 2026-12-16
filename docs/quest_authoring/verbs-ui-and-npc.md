@@ -40,7 +40,7 @@ the fade cycle started, where a bare `await_close` with nothing open reads `ok` 
 #### Readable books (seam28)
 
 A READABLE BOOK (seam28) is interface 392 `book` (`~book_open`/`~book_spread`,
-`interface_book/scripts/book.rs2`, ported from LostCity general/scripts/book.rs2): `inv_op` the
+`interface_book/osrs243/book.rs2`, ported from LostCity general/scripts/book.rs2): `inv_op` the
 item's Read op, `t.ui.await_open('book')`, turn pages with
 `t.ui.invoke(<book:page_right_button id>, 0)` (or the left one; the arrows are pause buttons -- look
 the ids up with `t.ui.widget` AFTER await_open, they are nil before the mount), close with

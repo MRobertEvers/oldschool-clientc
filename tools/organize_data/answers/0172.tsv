@@ -1,255 +1,255 @@
 type	id	name	home_folder	home_file	confidence	reason
-loc	1701	bridge_floor	areas/area_gnome	configs/gnome.loc	medium	placement high gnome squares
-loc	1703	bridge_floorlight	areas/area_gnome	configs/gnome.loc	medium	placement high gnome squares
-loc	1706	bridge_floorsupport	areas/area_gnome	configs/gnome.loc	medium	placement high gnome squares
-loc	1704	bridge_sidefloor	areas/area_gnome	configs/gnome.loc	medium	placement high gnome squares
-loc	1708	bridge_wall	areas/area_gnome	configs/gnome.loc	medium	placement high gnome squares
-loc	1036	bridge_wallsignpost_l	areas/area_gnome	configs/gnome.loc	medium	placement high gnome squares
-loc	1037	bridge_wallsignpost_r	areas/area_gnome	configs/gnome.loc	medium	placement high gnome squares
-loc	51348	bridgekit_cave_planks01	general	configs/bridgekit.loc	medium	kit placed in two undergrounds
-loc	51350	bridgekit_cave_planks02	general	configs/bridgekit.loc	medium	kit placed in two undergrounds
-loc	51352	bridgekit_cave_planks03	general	configs/bridgekit.loc	medium	kit placed in two undergrounds
-loc	51354	bridgekit_cave_planks04	general	configs/bridgekit.loc	medium	kit placed in two undergrounds
-loc	51356	bridgekit_cave_planks05	general	configs/bridgekit.loc	medium	kit placed in two undergrounds
-loc	51349	bridgekit_cave_planks01_mirror	general	configs/bridgekit.loc	medium	kit placed in two undergrounds
-loc	51351	bridgekit_cave_planks02_mirror	general	configs/bridgekit.loc	medium	kit placed in two undergrounds
-loc	51353	bridgekit_cave_planks03_mirror	general	configs/bridgekit.loc	medium	kit placed in two undergrounds
-loc	51355	bridgekit_cave_planks04_mirror	general	configs/bridgekit.loc	medium	kit placed in two undergrounds
-loc	51357	bridgekit_cave_planks05_mirror	general	configs/bridgekit.loc	medium	kit placed in two undergrounds
-loc	48675	bridgekit_pier_rail	areas/area_varlamore	configs/varlamore.loc	medium	placed Varlamore squares
-loc	61124	bridgekit_sangvesti01_arch01	areas/area_vampyrium	configs/vampyrium.loc	medium	placed Vampyrium
-loc	61125	bridgekit_sangvesti01_arch02	areas/area_vampyrium	configs/vampyrium.loc	medium	placed Vampyrium
-loc	61133	bridgekit_sangvesti01_bottom01	areas/area_vampyrium	configs/vampyrium.loc	medium	placed Vampyrium
-loc	61136	bridgekit_sangvesti01_chains01	areas/area_vampyrium	configs/vampyrium.loc	medium	placed Vampyrium
-loc	61128	bridgekit_sangvesti01_floor01	areas/area_vampyrium	configs/vampyrium.loc	medium	placed Vampyrium
-loc	61129	bridgekit_sangvesti01_floor02	areas/area_vampyrium	configs/vampyrium.loc	medium	placed Vampyrium
-loc	61130	bridgekit_sangvesti01_floor03	areas/area_vampyrium	configs/vampyrium.loc	medium	placed Vampyrium
-loc	61131	bridgekit_sangvesti01_floor04	areas/area_vampyrium	configs/vampyrium.loc	medium	placed Vampyrium
-loc	61132	bridgekit_sangvesti01_floor04_m	areas/area_vampyrium	configs/vampyrium.loc	medium	placed Vampyrium
-loc	61122	bridgekit_sangvesti01_roof01	areas/area_vampyrium	configs/vampyrium.loc	medium	placed Vampyrium
-loc	61123	bridgekit_sangvesti01_roof02	areas/area_vampyrium	configs/vampyrium.loc	medium	placed Vampyrium
-loc	61126	bridgekit_sangvesti01_side01	areas/area_vampyrium	configs/vampyrium.loc	medium	placed Vampyrium
-loc	61127	bridgekit_sangvesti01_side02	areas/area_vampyrium	configs/vampyrium.loc	medium	placed Vampyrium
-loc	61134	bridgekit_sangvesti01_stakes01	areas/area_vampyrium	configs/vampyrium.loc	medium	placed Vampyrium
-loc	60910	bridgekit_vampyrium_planks01	areas/area_vampyrium	configs/vampyrium.loc	medium	placed Vampyrium
-loc	60912	bridgekit_vampyrium_planks02	areas/area_vampyrium	configs/vampyrium.loc	medium	placed Vampyrium
-loc	60914	bridgekit_vampyrium_planks03	areas/area_vampyrium	configs/vampyrium.loc	medium	placed Vampyrium
-loc	60916	bridgekit_vampyrium_planks04	areas/area_vampyrium	configs/vampyrium.loc	medium	placed Vampyrium
-loc	60911	bridgekit_vampyrium_planks01_mirror	areas/area_vampyrium	configs/vampyrium.loc	medium	placed Vampyrium
-loc	60913	bridgekit_vampyrium_planks02_mirror	areas/area_vampyrium	configs/vampyrium.loc	medium	placed Vampyrium
-loc	60915	bridgekit_vampyrium_planks03_mirror	areas/area_vampyrium	configs/vampyrium.loc	medium	placed Vampyrium
-loc	60908	bridgekit_vampyrium_rail01	areas/area_vampyrium	configs/vampyrium.loc	medium	placed Vampyrium
-loc	60909	bridgekit_vampyrium_rail02	areas/area_vampyrium	configs/vampyrium.loc	medium	placed Vampyrium
-loc	48676	bridgekit_zema_central01	areas/area_varlamore	configs/varlamore.loc	medium	placed Varlamore squares
-loc	48682	bridgekit_zema_central01_floor01	areas/area_varlamore	configs/varlamore.loc	medium	placed Varlamore squares
-loc	48683	bridgekit_zema_central01_floor01_mirror	areas/area_varlamore	configs/varlamore.loc	medium	placed Varlamore squares
-loc	48680	bridgekit_zema_central01_medium01	areas/area_varlamore	configs/varlamore.loc	medium	placed Varlamore squares
-loc	48681	bridgekit_zema_central01_medium01_mirror	areas/area_varlamore	configs/varlamore.loc	medium	placed Varlamore squares
-loc	48677	bridgekit_zema_central01_mirror	areas/area_varlamore	configs/varlamore.loc	medium	placed Varlamore squares
-varp	382	varp_hauntedmine	quests/quest_hauntedmine	configs/quest_hauntedmine.varp	medium	scripts quest_hauntedmine
-loc	48678	bridgekit_zema_central01_small01	areas/area_varlamore	configs/varlamore.loc	medium	placed Varlamore squares
-loc	48679	bridgekit_zema_central01_small01_mirror	areas/area_varlamore	configs/varlamore.loc	medium	placed Varlamore squares
-loc	48665	bridgekit_zema_planks01	areas/area_varlamore	configs/varlamore.loc	medium	placed Varlamore squares
-loc	48667	bridgekit_zema_planks02	areas/area_varlamore	configs/varlamore.loc	medium	placed Varlamore squares
-loc	48669	bridgekit_zema_planks03	areas/area_varlamore	configs/varlamore.loc	medium	placed Varlamore squares
-loc	48671	bridgekit_zema_planks04	areas/area_varlamore	configs/varlamore.loc	medium	placed Varlamore squares
-loc	48673	bridgekit_zema_planks05	areas/area_varlamore	configs/varlamore.loc	medium	placed Varlamore squares
-loc	48666	bridgekit_zema_planks01_mirror	areas/area_varlamore	configs/varlamore.loc	medium	placed Varlamore squares
-loc	48668	bridgekit_zema_planks02_mirror	areas/area_varlamore	configs/varlamore.loc	medium	placed Varlamore squares
-loc	48670	bridgekit_zema_planks03_mirror	areas/area_varlamore	configs/varlamore.loc	medium	placed Varlamore squares
-loc	48672	bridgekit_zema_planks04_mirror	areas/area_varlamore	configs/varlamore.loc	medium	placed Varlamore squares
-obj	5692	mithril_dagger_p++	skill_combat	configs/combat.obj	medium	combat gear; family skill_combat
-loc	48674	bridgekit_zema_planks05_mirror	areas/area_varlamore	configs/varlamore.loc	medium	placed Varlamore squares
-loc	48694	bridgekit_zema_railing01	areas/area_varlamore	configs/varlamore.loc	medium	placed Varlamore squares
-loc	48698	bridgekit_zema_railing02	areas/area_varlamore	configs/varlamore.loc	medium	placed Varlamore squares
-loc	48700	bridgekit_zema_railing03	areas/area_varlamore	configs/varlamore.loc	medium	placed Varlamore squares
-loc	48702	bridgekit_zema_railing04	areas/area_varlamore	configs/varlamore.loc	medium	placed Varlamore squares
-loc	48704	bridgekit_zema_railing05	areas/area_varlamore	configs/varlamore.loc	medium	placed Varlamore squares
-loc	48706	bridgekit_zema_railing06	areas/area_varlamore	configs/varlamore.loc	medium	placed Varlamore squares
-loc	48708	bridgekit_zema_railing07	areas/area_varlamore	configs/varlamore.loc	medium	placed Varlamore squares
-loc	48710	bridgekit_zema_railing08	areas/area_varlamore	configs/varlamore.loc	medium	placed Varlamore squares
-loc	48712	bridgekit_zema_railing09	areas/area_varlamore	configs/varlamore.loc	medium	placed Varlamore squares
-loc	48696	bridgekit_zema_railing01_small01	areas/area_varlamore	configs/varlamore.loc	medium	placed Varlamore squares
-loc	48697	bridgekit_zema_railing01_small01_mirror	areas/area_varlamore	configs/varlamore.loc	medium	placed Varlamore squares
-loc	48699	bridgekit_zema_railing02_mirror	areas/area_varlamore	configs/varlamore.loc	medium	placed Varlamore squares
-loc	48701	bridgekit_zema_railing03_mirror	areas/area_varlamore	configs/varlamore.loc	medium	placed Varlamore squares
-loc	48703	bridgekit_zema_railing04_mirror	areas/area_varlamore	configs/varlamore.loc	medium	placed Varlamore squares
-loc	48705	bridgekit_zema_railing05_mirror	areas/area_varlamore	configs/varlamore.loc	medium	placed Varlamore squares
-loc	48707	bridgekit_zema_railing06_mirror	areas/area_varlamore	configs/varlamore.loc	medium	placed Varlamore squares
-loc	48709	bridgekit_zema_railing07_mirror	areas/area_varlamore	configs/varlamore.loc	medium	placed Varlamore squares
-loc	48711	bridgekit_zema_railing08_mirror	areas/area_varlamore	configs/varlamore.loc	medium	placed Varlamore squares
-loc	48713	bridgekit_zema_railing09_mirror	areas/area_varlamore	configs/varlamore.loc	medium	placed Varlamore squares
-loc	48684	bridgekit_zema_side01	areas/area_varlamore	configs/varlamore.loc	medium	placed Varlamore squares
-loc	48688	bridgekit_zema_side01_medium01	areas/area_varlamore	configs/varlamore.loc	medium	placed Varlamore squares
-loc	48689	bridgekit_zema_side01_medium01_mirror	areas/area_varlamore	configs/varlamore.loc	medium	placed Varlamore squares
-loc	48685	bridgekit_zema_side01_mirror	areas/area_varlamore	configs/varlamore.loc	medium	placed Varlamore squares
-loc	48686	bridgekit_zema_side01_small01	areas/area_varlamore	configs/varlamore.loc	medium	placed Varlamore squares
-loc	48687	bridgekit_zema_side01_small01_mirror	areas/area_varlamore	configs/varlamore.loc	medium	placed Varlamore squares
-loc	48690	bridgekit_zema_side01_top01	areas/area_varlamore	configs/varlamore.loc	medium	placed Varlamore squares
-loc	48691	bridgekit_zema_side01_top01_mirror	areas/area_varlamore	configs/varlamore.loc	medium	placed Varlamore squares
-loc	48692	bridgekit_zema_side01_top01_small01	areas/area_varlamore	configs/varlamore.loc	medium	placed Varlamore squares
-loc	48693	bridgekit_zema_side01_top01_small01_mirror	areas/area_varlamore	configs/varlamore.loc	medium	placed Varlamore squares
-loc	15634	bridgelum_dugupsoil_1	general	configs/bridgelum.loc	medium	terrain placed in many areas
-loc	15635	bridgelum_dugupsoil_2	general	configs/bridgelum.loc	medium	terrain placed in many areas
-loc	15636	bridgelum_dugupsoil_3	general	configs/bridgelum.loc	medium	terrain placed in many areas
-loc	15637	bridgelum_dugupsoil_dark_1	general	configs/bridgelum.loc	medium	terrain placed in many areas
-loc	15639	bridgelum_dugupsoil_dark_2	general	configs/bridgelum.loc	medium	terrain placed in many areas
-loc	15640	bridgelum_dugupsoil_dark_3	general	configs/bridgelum.loc	medium	terrain placed in many areas
-loc	15641	bridgelum_short_grass_1	areas/area_quidamortem	configs/quidamortem.loc	medium	placement high Quidamortem
-loc	15642	bridgelum_short_grass_2	areas/area_ardougne_east	configs/ardougne_east.loc	medium	placement high Ardougne east
-loc	1714	bridgesupport2	areas/edgeville	configs/edgeville.loc	low	placed Edgeville only
-loc	1716	bridgesupport3	areas/area_ardougne_east	configs/ardougne_east.loc	medium	placement high Ardougne east
-loc	1711	bridgesupportlong	general	configs/bridgesupport.loc	medium	placed in several areas
-loc	30199	brimhaven_backdoor_disabled	areas/area_brimhaven	configs/brimhaven.loc	high	stem brimhaven; existing file
-loc	66	brimhaven_backdoor_entrance	areas/area_brimhaven	configs/brimhaven.loc	high	stem brimhaven; existing file
-loc	34350	brimstone_barrel	minigames/minigame_brimstone	configs/brimstone.loc	medium	stem brimstone; Karuulm squares
-loc	34351	brimstone_barrelspears	minigames/minigame_brimstone	configs/brimstone.loc	medium	stem brimstone; Karuulm squares
-loc	34349	brimstone_chest_empty	minigames/minigame_brimstone	configs/brimstone.loc	medium	stem brimstone; Karuulm squares
-loc	34368	brimstone_deco_full	minigames/minigame_brimstone	configs/brimstone.loc	medium	stem brimstone; Karuulm squares
-loc	34370	brimstone_deco_corn	minigames/minigame_brimstone	configs/brimstone.loc	medium	stem brimstone; Karuulm squares
-loc	34369	brimstone_deco_med	minigames/minigame_brimstone	configs/brimstone.loc	medium	stem brimstone; Karuulm squares
-loc	34371	brimstone_deco_side	minigames/minigame_brimstone	configs/brimstone.loc	medium	stem brimstone; Karuulm squares
-loc	34514	brimstone_dungeon_exit	minigames/minigame_karuulm	configs/karuulm.loc	medium	scripts karuulm and arceuus
-loc	34356	brimstone_elevator_control	minigames/minigame_brimstone	configs/brimstone.loc	medium	stem brimstone; Karuulm squares
-loc	34357	brimstone_elevator_control_wall	minigames/minigame_brimstone	configs/brimstone.loc	medium	stem brimstone; Karuulm squares
-loc	34360	brimstone_elevator_corner_tile	minigames/minigame_brimstone	configs/brimstone.loc	medium	stem brimstone; Karuulm squares
-loc	34358	brimstone_elevator_pillar	minigames/minigame_brimstone	configs/brimstone.loc	medium	stem brimstone; Karuulm squares
-loc	34363	brimstone_elevator_post	minigames/minigame_brimstone	configs/brimstone.loc	medium	stem brimstone; Karuulm squares
-loc	34364	brimstone_elevator_roof	minigames/minigame_brimstone	configs/brimstone.loc	medium	stem brimstone; Karuulm squares
-loc	34361	brimstone_elevator_side1_tile	minigames/minigame_brimstone	configs/brimstone.loc	medium	stem brimstone; Karuulm squares
-loc	34362	brimstone_elevator_side2_tile	minigames/minigame_brimstone	configs/brimstone.loc	medium	stem brimstone; Karuulm squares
-loc	34320	brimstone_falloff_0	minigames/minigame_brimstone	configs/brimstone.loc	medium	stem brimstone; Karuulm squares
-loc	34321	brimstone_falloff_1	minigames/minigame_brimstone	configs/brimstone.loc	medium	stem brimstone; Karuulm squares
-loc	34322	brimstone_falloff_2	minigames/minigame_brimstone	configs/brimstone.loc	medium	stem brimstone; Karuulm squares
-loc	34323	brimstone_falloff_3	minigames/minigame_brimstone	configs/brimstone.loc	medium	stem brimstone; Karuulm squares
-loc	34324	brimstone_falloff_4	minigames/minigame_brimstone	configs/brimstone.loc	medium	stem brimstone; Karuulm squares
-loc	34325	brimstone_falloff_6	minigames/minigame_brimstone	configs/brimstone.loc	medium	stem brimstone; Karuulm squares
-loc	34328	brimstone_falloff_e	minigames/minigame_brimstone	configs/brimstone.loc	medium	stem brimstone; Karuulm squares
-loc	34326	brimstone_falloff_q	minigames/minigame_brimstone	configs/brimstone.loc	medium	stem brimstone; Karuulm squares
-loc	34329	brimstone_falloff_r	minigames/minigame_brimstone	configs/brimstone.loc	medium	stem brimstone; Karuulm squares
-loc	34330	brimstone_falloff_t	minigames/minigame_brimstone	configs/brimstone.loc	medium	stem brimstone; Karuulm squares
-loc	34327	brimstone_falloff_w	minigames/minigame_brimstone	configs/brimstone.loc	medium	stem brimstone; Karuulm squares
-loc	34331	brimstone_falloff_x	minigames/minigame_brimstone	configs/brimstone.loc	medium	stem brimstone; Karuulm squares
-loc	34342	brimstone_furnace	minigames/minigame_brimstone	configs/brimstone.loc	medium	stem brimstone; Karuulm squares
-loc	34352	brimstone_hanging_club	minigames/minigame_brimstone	configs/brimstone.loc	medium	stem brimstone; Karuulm squares
-loc	34353	brimstone_hanging_scim	minigames/minigame_brimstone	configs/brimstone.loc	medium	stem brimstone; Karuulm squares
-loc	34661	brimstone_konar_chest_open	minigames/minigame_brimstone	configs/brimstone.loc	medium	stem brimstone; Karuulm squares
-npc	16655	tfa_ezekiel_finale_vfx	areas/area_guthixian_archive	configs/guthixian_archive.npc	high	stem tfa_; script folder archive
-loc	34662	brimstone_konar_chest_parent	minigames/minigame_brimstone	configs/brimstone.loc	medium	stem brimstone; Karuulm squares
-loc	34335	brimstone_lava_crater	minigames/minigame_brimstone	configs/brimstone.loc	medium	stem brimstone; Karuulm squares
-loc	34333	brimstone_lavabubbles	minigames/minigame_brimstone	configs/brimstone.loc	medium	stem brimstone; Karuulm squares
-loc	34332	brimstone_lavafire	minigames/minigame_brimstone	configs/brimstone.loc	medium	stem brimstone; Karuulm squares
-loc	34334	brimstone_petra_tree_1	minigames/minigame_brimstone	configs/brimstone.loc	medium	stem brimstone; Karuulm squares
-loc	34384	brimstone_rock_cliff_1	minigames/minigame_brimstone	configs/brimstone.loc	medium	stem brimstone; Karuulm squares
-loc	34385	brimstone_rock_cliff_2	minigames/minigame_brimstone	configs/brimstone.loc	medium	stem brimstone; Karuulm squares
-loc	34386	brimstone_rock_cliff_3	minigames/minigame_brimstone	configs/brimstone.loc	medium	stem brimstone; Karuulm squares
-loc	34387	brimstone_rock_cliff_4	minigames/minigame_brimstone	configs/brimstone.loc	medium	stem brimstone; Karuulm squares
-loc	34388	brimstone_rock_cliff_5	minigames/minigame_brimstone	configs/brimstone.loc	medium	stem brimstone; Karuulm squares
-loc	34389	brimstone_rock_cliff_6	minigames/minigame_brimstone	configs/brimstone.loc	medium	stem brimstone; Karuulm squares
-loc	34347	brimstone_rock_cliff_2x2	minigames/minigame_brimstone	configs/brimstone.loc	medium	stem brimstone; Karuulm squares
-loc	34390	brimstone_rock_cliff_e	minigames/minigame_brimstone	configs/brimstone.loc	medium	stem brimstone; Karuulm squares
-loc	26880	karam_cavewall_vine_climbable_bottom	areas/area_karamja	configs/karamja.loc	medium	stem karam; placed Karamja
-loc	34348	brimstone_rock_cliff_flag	minigames/minigame_brimstone	configs/brimstone.loc	medium	stem brimstone; Karuulm squares
-loc	34391	brimstone_rock_cliff_q	minigames/minigame_brimstone	configs/brimstone.loc	medium	stem brimstone; Karuulm squares
-loc	34393	brimstone_rock_cliff_r	minigames/minigame_brimstone	configs/brimstone.loc	medium	stem brimstone; Karuulm squares
-loc	34394	brimstone_rock_cliff_t	minigames/minigame_brimstone	configs/brimstone.loc	medium	stem brimstone; Karuulm squares
-loc	34392	brimstone_rock_cliff_w	minigames/minigame_brimstone	configs/brimstone.loc	medium	stem brimstone; Karuulm squares
-loc	34355	brimstone_rock_skew_steps	minigames/minigame_brimstone	configs/brimstone.loc	medium	stem brimstone; Karuulm squares
-loc	34341	brimstone_rockyfence	minigames/minigame_brimstone	configs/brimstone.loc	medium	stem brimstone; Karuulm squares
-loc	34337	brimstone_rockyoutcrop_corner	minigames/minigame_brimstone	configs/brimstone.loc	medium	stem brimstone; Karuulm squares
-loc	34338	brimstone_rockyoutcrop_straight	minigames/minigame_brimstone	configs/brimstone.loc	medium	stem brimstone; Karuulm squares
-loc	34354	brimstone_skew_steps	minigames/minigame_brimstone	configs/brimstone.loc	medium	stem brimstone; Karuulm squares
-loc	34345	brimstone_stone_torch	minigames/minigame_brimstone	configs/brimstone.loc	medium	stem brimstone; Karuulm squares
-loc	34372	brimstone_sulphur_cliff_1	minigames/minigame_brimstone	configs/brimstone.loc	medium	stem brimstone; Karuulm squares
-loc	34373	brimstone_sulphur_cliff_2	minigames/minigame_brimstone	configs/brimstone.loc	medium	stem brimstone; Karuulm squares
-loc	34374	brimstone_sulphur_cliff_3	minigames/minigame_brimstone	configs/brimstone.loc	medium	stem brimstone; Karuulm squares
-loc	34375	brimstone_sulphur_cliff_4	minigames/minigame_brimstone	configs/brimstone.loc	medium	stem brimstone; Karuulm squares
-loc	34376	brimstone_sulphur_cliff_5	minigames/minigame_brimstone	configs/brimstone.loc	medium	stem brimstone; Karuulm squares
-loc	34377	brimstone_sulphur_cliff_6	minigames/minigame_brimstone	configs/brimstone.loc	medium	stem brimstone; Karuulm squares
-loc	34379	brimstone_sulphur_cliff_q	minigames/minigame_brimstone	configs/brimstone.loc	medium	stem brimstone; Karuulm squares
-loc	34380	brimstone_sulphur_cliff_w	minigames/minigame_brimstone	configs/brimstone.loc	medium	stem brimstone; Karuulm squares
-loc	23106	broken_grey_tile_01	general	configs/broken_grey_tile.loc	medium	placed in many areas
-loc	23107	broken_grey_tile_02	general	configs/broken_grey_tile.loc	medium	placed in many areas
-loc	23108	broken_grey_tile_03	general	configs/broken_grey_tile.loc	medium	placed in many areas
-loc	23109	broken_grey_tile_04	general	configs/broken_grey_tile.loc	medium	placed in many areas
-loc	23112	broken_grey_tile_05	general	configs/broken_grey_tile.loc	medium	placed in many areas
-loc	23610	broken_grey_tile_06	general	configs/broken_grey_tile.loc	medium	placed in many areas
-loc	26294	broken_grey_tile_07	general	configs/broken_grey_tile.loc	medium	placed in many areas
+loc	1701	bridge_floor	areas/area_gnome	gnome.loc	medium	placement high gnome squares
+loc	1703	bridge_floorlight	areas/area_gnome	gnome.loc	medium	placement high gnome squares
+loc	1706	bridge_floorsupport	areas/area_gnome	gnome.loc	medium	placement high gnome squares
+loc	1704	bridge_sidefloor	areas/area_gnome	gnome.loc	medium	placement high gnome squares
+loc	1708	bridge_wall	areas/area_gnome	gnome.loc	medium	placement high gnome squares
+loc	1036	bridge_wallsignpost_l	areas/area_gnome	gnome.loc	medium	placement high gnome squares
+loc	1037	bridge_wallsignpost_r	areas/area_gnome	gnome.loc	medium	placement high gnome squares
+loc	51348	bridgekit_cave_planks01	general	bridgekit.loc	medium	kit placed in two undergrounds
+loc	51350	bridgekit_cave_planks02	general	bridgekit.loc	medium	kit placed in two undergrounds
+loc	51352	bridgekit_cave_planks03	general	bridgekit.loc	medium	kit placed in two undergrounds
+loc	51354	bridgekit_cave_planks04	general	bridgekit.loc	medium	kit placed in two undergrounds
+loc	51356	bridgekit_cave_planks05	general	bridgekit.loc	medium	kit placed in two undergrounds
+loc	51349	bridgekit_cave_planks01_mirror	general	bridgekit.loc	medium	kit placed in two undergrounds
+loc	51351	bridgekit_cave_planks02_mirror	general	bridgekit.loc	medium	kit placed in two undergrounds
+loc	51353	bridgekit_cave_planks03_mirror	general	bridgekit.loc	medium	kit placed in two undergrounds
+loc	51355	bridgekit_cave_planks04_mirror	general	bridgekit.loc	medium	kit placed in two undergrounds
+loc	51357	bridgekit_cave_planks05_mirror	general	bridgekit.loc	medium	kit placed in two undergrounds
+loc	48675	bridgekit_pier_rail	areas/area_varlamore	varlamore.loc	medium	placed Varlamore squares
+loc	61124	bridgekit_sangvesti01_arch01	areas/area_vampyrium	vampyrium.loc	medium	placed Vampyrium
+loc	61125	bridgekit_sangvesti01_arch02	areas/area_vampyrium	vampyrium.loc	medium	placed Vampyrium
+loc	61133	bridgekit_sangvesti01_bottom01	areas/area_vampyrium	vampyrium.loc	medium	placed Vampyrium
+loc	61136	bridgekit_sangvesti01_chains01	areas/area_vampyrium	vampyrium.loc	medium	placed Vampyrium
+loc	61128	bridgekit_sangvesti01_floor01	areas/area_vampyrium	vampyrium.loc	medium	placed Vampyrium
+loc	61129	bridgekit_sangvesti01_floor02	areas/area_vampyrium	vampyrium.loc	medium	placed Vampyrium
+loc	61130	bridgekit_sangvesti01_floor03	areas/area_vampyrium	vampyrium.loc	medium	placed Vampyrium
+loc	61131	bridgekit_sangvesti01_floor04	areas/area_vampyrium	vampyrium.loc	medium	placed Vampyrium
+loc	61132	bridgekit_sangvesti01_floor04_m	areas/area_vampyrium	vampyrium.loc	medium	placed Vampyrium
+loc	61122	bridgekit_sangvesti01_roof01	areas/area_vampyrium	vampyrium.loc	medium	placed Vampyrium
+loc	61123	bridgekit_sangvesti01_roof02	areas/area_vampyrium	vampyrium.loc	medium	placed Vampyrium
+loc	61126	bridgekit_sangvesti01_side01	areas/area_vampyrium	vampyrium.loc	medium	placed Vampyrium
+loc	61127	bridgekit_sangvesti01_side02	areas/area_vampyrium	vampyrium.loc	medium	placed Vampyrium
+loc	61134	bridgekit_sangvesti01_stakes01	areas/area_vampyrium	vampyrium.loc	medium	placed Vampyrium
+loc	60910	bridgekit_vampyrium_planks01	areas/area_vampyrium	vampyrium.loc	medium	placed Vampyrium
+loc	60912	bridgekit_vampyrium_planks02	areas/area_vampyrium	vampyrium.loc	medium	placed Vampyrium
+loc	60914	bridgekit_vampyrium_planks03	areas/area_vampyrium	vampyrium.loc	medium	placed Vampyrium
+loc	60916	bridgekit_vampyrium_planks04	areas/area_vampyrium	vampyrium.loc	medium	placed Vampyrium
+loc	60911	bridgekit_vampyrium_planks01_mirror	areas/area_vampyrium	vampyrium.loc	medium	placed Vampyrium
+loc	60913	bridgekit_vampyrium_planks02_mirror	areas/area_vampyrium	vampyrium.loc	medium	placed Vampyrium
+loc	60915	bridgekit_vampyrium_planks03_mirror	areas/area_vampyrium	vampyrium.loc	medium	placed Vampyrium
+loc	60908	bridgekit_vampyrium_rail01	areas/area_vampyrium	vampyrium.loc	medium	placed Vampyrium
+loc	60909	bridgekit_vampyrium_rail02	areas/area_vampyrium	vampyrium.loc	medium	placed Vampyrium
+loc	48676	bridgekit_zema_central01	areas/area_varlamore	varlamore.loc	medium	placed Varlamore squares
+loc	48682	bridgekit_zema_central01_floor01	areas/area_varlamore	varlamore.loc	medium	placed Varlamore squares
+loc	48683	bridgekit_zema_central01_floor01_mirror	areas/area_varlamore	varlamore.loc	medium	placed Varlamore squares
+loc	48680	bridgekit_zema_central01_medium01	areas/area_varlamore	varlamore.loc	medium	placed Varlamore squares
+loc	48681	bridgekit_zema_central01_medium01_mirror	areas/area_varlamore	varlamore.loc	medium	placed Varlamore squares
+loc	48677	bridgekit_zema_central01_mirror	areas/area_varlamore	varlamore.loc	medium	placed Varlamore squares
+varp	382	varp_hauntedmine	quests/quest_hauntedmine	quest_hauntedmine.varp	medium	scripts quest_hauntedmine
+loc	48678	bridgekit_zema_central01_small01	areas/area_varlamore	varlamore.loc	medium	placed Varlamore squares
+loc	48679	bridgekit_zema_central01_small01_mirror	areas/area_varlamore	varlamore.loc	medium	placed Varlamore squares
+loc	48665	bridgekit_zema_planks01	areas/area_varlamore	varlamore.loc	medium	placed Varlamore squares
+loc	48667	bridgekit_zema_planks02	areas/area_varlamore	varlamore.loc	medium	placed Varlamore squares
+loc	48669	bridgekit_zema_planks03	areas/area_varlamore	varlamore.loc	medium	placed Varlamore squares
+loc	48671	bridgekit_zema_planks04	areas/area_varlamore	varlamore.loc	medium	placed Varlamore squares
+loc	48673	bridgekit_zema_planks05	areas/area_varlamore	varlamore.loc	medium	placed Varlamore squares
+loc	48666	bridgekit_zema_planks01_mirror	areas/area_varlamore	varlamore.loc	medium	placed Varlamore squares
+loc	48668	bridgekit_zema_planks02_mirror	areas/area_varlamore	varlamore.loc	medium	placed Varlamore squares
+loc	48670	bridgekit_zema_planks03_mirror	areas/area_varlamore	varlamore.loc	medium	placed Varlamore squares
+loc	48672	bridgekit_zema_planks04_mirror	areas/area_varlamore	varlamore.loc	medium	placed Varlamore squares
+obj	5692	mithril_dagger_p++	skill_combat	combat.obj	medium	combat gear; family skill_combat
+loc	48674	bridgekit_zema_planks05_mirror	areas/area_varlamore	varlamore.loc	medium	placed Varlamore squares
+loc	48694	bridgekit_zema_railing01	areas/area_varlamore	varlamore.loc	medium	placed Varlamore squares
+loc	48698	bridgekit_zema_railing02	areas/area_varlamore	varlamore.loc	medium	placed Varlamore squares
+loc	48700	bridgekit_zema_railing03	areas/area_varlamore	varlamore.loc	medium	placed Varlamore squares
+loc	48702	bridgekit_zema_railing04	areas/area_varlamore	varlamore.loc	medium	placed Varlamore squares
+loc	48704	bridgekit_zema_railing05	areas/area_varlamore	varlamore.loc	medium	placed Varlamore squares
+loc	48706	bridgekit_zema_railing06	areas/area_varlamore	varlamore.loc	medium	placed Varlamore squares
+loc	48708	bridgekit_zema_railing07	areas/area_varlamore	varlamore.loc	medium	placed Varlamore squares
+loc	48710	bridgekit_zema_railing08	areas/area_varlamore	varlamore.loc	medium	placed Varlamore squares
+loc	48712	bridgekit_zema_railing09	areas/area_varlamore	varlamore.loc	medium	placed Varlamore squares
+loc	48696	bridgekit_zema_railing01_small01	areas/area_varlamore	varlamore.loc	medium	placed Varlamore squares
+loc	48697	bridgekit_zema_railing01_small01_mirror	areas/area_varlamore	varlamore.loc	medium	placed Varlamore squares
+loc	48699	bridgekit_zema_railing02_mirror	areas/area_varlamore	varlamore.loc	medium	placed Varlamore squares
+loc	48701	bridgekit_zema_railing03_mirror	areas/area_varlamore	varlamore.loc	medium	placed Varlamore squares
+loc	48703	bridgekit_zema_railing04_mirror	areas/area_varlamore	varlamore.loc	medium	placed Varlamore squares
+loc	48705	bridgekit_zema_railing05_mirror	areas/area_varlamore	varlamore.loc	medium	placed Varlamore squares
+loc	48707	bridgekit_zema_railing06_mirror	areas/area_varlamore	varlamore.loc	medium	placed Varlamore squares
+loc	48709	bridgekit_zema_railing07_mirror	areas/area_varlamore	varlamore.loc	medium	placed Varlamore squares
+loc	48711	bridgekit_zema_railing08_mirror	areas/area_varlamore	varlamore.loc	medium	placed Varlamore squares
+loc	48713	bridgekit_zema_railing09_mirror	areas/area_varlamore	varlamore.loc	medium	placed Varlamore squares
+loc	48684	bridgekit_zema_side01	areas/area_varlamore	varlamore.loc	medium	placed Varlamore squares
+loc	48688	bridgekit_zema_side01_medium01	areas/area_varlamore	varlamore.loc	medium	placed Varlamore squares
+loc	48689	bridgekit_zema_side01_medium01_mirror	areas/area_varlamore	varlamore.loc	medium	placed Varlamore squares
+loc	48685	bridgekit_zema_side01_mirror	areas/area_varlamore	varlamore.loc	medium	placed Varlamore squares
+loc	48686	bridgekit_zema_side01_small01	areas/area_varlamore	varlamore.loc	medium	placed Varlamore squares
+loc	48687	bridgekit_zema_side01_small01_mirror	areas/area_varlamore	varlamore.loc	medium	placed Varlamore squares
+loc	48690	bridgekit_zema_side01_top01	areas/area_varlamore	varlamore.loc	medium	placed Varlamore squares
+loc	48691	bridgekit_zema_side01_top01_mirror	areas/area_varlamore	varlamore.loc	medium	placed Varlamore squares
+loc	48692	bridgekit_zema_side01_top01_small01	areas/area_varlamore	varlamore.loc	medium	placed Varlamore squares
+loc	48693	bridgekit_zema_side01_top01_small01_mirror	areas/area_varlamore	varlamore.loc	medium	placed Varlamore squares
+loc	15634	bridgelum_dugupsoil_1	general	bridgelum.loc	medium	terrain placed in many areas
+loc	15635	bridgelum_dugupsoil_2	general	bridgelum.loc	medium	terrain placed in many areas
+loc	15636	bridgelum_dugupsoil_3	general	bridgelum.loc	medium	terrain placed in many areas
+loc	15637	bridgelum_dugupsoil_dark_1	general	bridgelum.loc	medium	terrain placed in many areas
+loc	15639	bridgelum_dugupsoil_dark_2	general	bridgelum.loc	medium	terrain placed in many areas
+loc	15640	bridgelum_dugupsoil_dark_3	general	bridgelum.loc	medium	terrain placed in many areas
+loc	15641	bridgelum_short_grass_1	areas/area_quidamortem	quidamortem.loc	medium	placement high Quidamortem
+loc	15642	bridgelum_short_grass_2	areas/area_ardougne_east	ardougne_east.loc	medium	placement high Ardougne east
+loc	1714	bridgesupport2	areas/edgeville	edgeville.loc	low	placed Edgeville only
+loc	1716	bridgesupport3	areas/area_ardougne_east	ardougne_east.loc	medium	placement high Ardougne east
+loc	1711	bridgesupportlong	general	bridgesupport.loc	medium	placed in several areas
+loc	30199	brimhaven_backdoor_disabled	areas/area_brimhaven	brimhaven.loc	high	stem brimhaven; existing file
+loc	66	brimhaven_backdoor_entrance	areas/area_brimhaven	brimhaven.loc	high	stem brimhaven; existing file
+loc	34350	brimstone_barrel	minigames/minigame_brimstone	brimstone.loc	medium	stem brimstone; Karuulm squares
+loc	34351	brimstone_barrelspears	minigames/minigame_brimstone	brimstone.loc	medium	stem brimstone; Karuulm squares
+loc	34349	brimstone_chest_empty	minigames/minigame_brimstone	brimstone.loc	medium	stem brimstone; Karuulm squares
+loc	34368	brimstone_deco_full	minigames/minigame_brimstone	brimstone.loc	medium	stem brimstone; Karuulm squares
+loc	34370	brimstone_deco_corn	minigames/minigame_brimstone	brimstone.loc	medium	stem brimstone; Karuulm squares
+loc	34369	brimstone_deco_med	minigames/minigame_brimstone	brimstone.loc	medium	stem brimstone; Karuulm squares
+loc	34371	brimstone_deco_side	minigames/minigame_brimstone	brimstone.loc	medium	stem brimstone; Karuulm squares
+loc	34514	brimstone_dungeon_exit	minigames/minigame_karuulm	karuulm.loc	medium	scripts karuulm and arceuus
+loc	34356	brimstone_elevator_control	minigames/minigame_brimstone	brimstone.loc	medium	stem brimstone; Karuulm squares
+loc	34357	brimstone_elevator_control_wall	minigames/minigame_brimstone	brimstone.loc	medium	stem brimstone; Karuulm squares
+loc	34360	brimstone_elevator_corner_tile	minigames/minigame_brimstone	brimstone.loc	medium	stem brimstone; Karuulm squares
+loc	34358	brimstone_elevator_pillar	minigames/minigame_brimstone	brimstone.loc	medium	stem brimstone; Karuulm squares
+loc	34363	brimstone_elevator_post	minigames/minigame_brimstone	brimstone.loc	medium	stem brimstone; Karuulm squares
+loc	34364	brimstone_elevator_roof	minigames/minigame_brimstone	brimstone.loc	medium	stem brimstone; Karuulm squares
+loc	34361	brimstone_elevator_side1_tile	minigames/minigame_brimstone	brimstone.loc	medium	stem brimstone; Karuulm squares
+loc	34362	brimstone_elevator_side2_tile	minigames/minigame_brimstone	brimstone.loc	medium	stem brimstone; Karuulm squares
+loc	34320	brimstone_falloff_0	minigames/minigame_brimstone	brimstone.loc	medium	stem brimstone; Karuulm squares
+loc	34321	brimstone_falloff_1	minigames/minigame_brimstone	brimstone.loc	medium	stem brimstone; Karuulm squares
+loc	34322	brimstone_falloff_2	minigames/minigame_brimstone	brimstone.loc	medium	stem brimstone; Karuulm squares
+loc	34323	brimstone_falloff_3	minigames/minigame_brimstone	brimstone.loc	medium	stem brimstone; Karuulm squares
+loc	34324	brimstone_falloff_4	minigames/minigame_brimstone	brimstone.loc	medium	stem brimstone; Karuulm squares
+loc	34325	brimstone_falloff_6	minigames/minigame_brimstone	brimstone.loc	medium	stem brimstone; Karuulm squares
+loc	34328	brimstone_falloff_e	minigames/minigame_brimstone	brimstone.loc	medium	stem brimstone; Karuulm squares
+loc	34326	brimstone_falloff_q	minigames/minigame_brimstone	brimstone.loc	medium	stem brimstone; Karuulm squares
+loc	34329	brimstone_falloff_r	minigames/minigame_brimstone	brimstone.loc	medium	stem brimstone; Karuulm squares
+loc	34330	brimstone_falloff_t	minigames/minigame_brimstone	brimstone.loc	medium	stem brimstone; Karuulm squares
+loc	34327	brimstone_falloff_w	minigames/minigame_brimstone	brimstone.loc	medium	stem brimstone; Karuulm squares
+loc	34331	brimstone_falloff_x	minigames/minigame_brimstone	brimstone.loc	medium	stem brimstone; Karuulm squares
+loc	34342	brimstone_furnace	minigames/minigame_brimstone	brimstone.loc	medium	stem brimstone; Karuulm squares
+loc	34352	brimstone_hanging_club	minigames/minigame_brimstone	brimstone.loc	medium	stem brimstone; Karuulm squares
+loc	34353	brimstone_hanging_scim	minigames/minigame_brimstone	brimstone.loc	medium	stem brimstone; Karuulm squares
+loc	34661	brimstone_konar_chest_open	minigames/minigame_brimstone	brimstone.loc	medium	stem brimstone; Karuulm squares
+npc	16655	tfa_ezekiel_finale_vfx	areas/area_guthixian_archive	guthixian_archive.npc	high	stem tfa_; script folder archive
+loc	34662	brimstone_konar_chest_parent	minigames/minigame_brimstone	brimstone.loc	medium	stem brimstone; Karuulm squares
+loc	34335	brimstone_lava_crater	minigames/minigame_brimstone	brimstone.loc	medium	stem brimstone; Karuulm squares
+loc	34333	brimstone_lavabubbles	minigames/minigame_brimstone	brimstone.loc	medium	stem brimstone; Karuulm squares
+loc	34332	brimstone_lavafire	minigames/minigame_brimstone	brimstone.loc	medium	stem brimstone; Karuulm squares
+loc	34334	brimstone_petra_tree_1	minigames/minigame_brimstone	brimstone.loc	medium	stem brimstone; Karuulm squares
+loc	34384	brimstone_rock_cliff_1	minigames/minigame_brimstone	brimstone.loc	medium	stem brimstone; Karuulm squares
+loc	34385	brimstone_rock_cliff_2	minigames/minigame_brimstone	brimstone.loc	medium	stem brimstone; Karuulm squares
+loc	34386	brimstone_rock_cliff_3	minigames/minigame_brimstone	brimstone.loc	medium	stem brimstone; Karuulm squares
+loc	34387	brimstone_rock_cliff_4	minigames/minigame_brimstone	brimstone.loc	medium	stem brimstone; Karuulm squares
+loc	34388	brimstone_rock_cliff_5	minigames/minigame_brimstone	brimstone.loc	medium	stem brimstone; Karuulm squares
+loc	34389	brimstone_rock_cliff_6	minigames/minigame_brimstone	brimstone.loc	medium	stem brimstone; Karuulm squares
+loc	34347	brimstone_rock_cliff_2x2	minigames/minigame_brimstone	brimstone.loc	medium	stem brimstone; Karuulm squares
+loc	34390	brimstone_rock_cliff_e	minigames/minigame_brimstone	brimstone.loc	medium	stem brimstone; Karuulm squares
+loc	26880	karam_cavewall_vine_climbable_bottom	areas/area_karamja	karamja.loc	medium	stem karam; placed Karamja
+loc	34348	brimstone_rock_cliff_flag	minigames/minigame_brimstone	brimstone.loc	medium	stem brimstone; Karuulm squares
+loc	34391	brimstone_rock_cliff_q	minigames/minigame_brimstone	brimstone.loc	medium	stem brimstone; Karuulm squares
+loc	34393	brimstone_rock_cliff_r	minigames/minigame_brimstone	brimstone.loc	medium	stem brimstone; Karuulm squares
+loc	34394	brimstone_rock_cliff_t	minigames/minigame_brimstone	brimstone.loc	medium	stem brimstone; Karuulm squares
+loc	34392	brimstone_rock_cliff_w	minigames/minigame_brimstone	brimstone.loc	medium	stem brimstone; Karuulm squares
+loc	34355	brimstone_rock_skew_steps	minigames/minigame_brimstone	brimstone.loc	medium	stem brimstone; Karuulm squares
+loc	34341	brimstone_rockyfence	minigames/minigame_brimstone	brimstone.loc	medium	stem brimstone; Karuulm squares
+loc	34337	brimstone_rockyoutcrop_corner	minigames/minigame_brimstone	brimstone.loc	medium	stem brimstone; Karuulm squares
+loc	34338	brimstone_rockyoutcrop_straight	minigames/minigame_brimstone	brimstone.loc	medium	stem brimstone; Karuulm squares
+loc	34354	brimstone_skew_steps	minigames/minigame_brimstone	brimstone.loc	medium	stem brimstone; Karuulm squares
+loc	34345	brimstone_stone_torch	minigames/minigame_brimstone	brimstone.loc	medium	stem brimstone; Karuulm squares
+loc	34372	brimstone_sulphur_cliff_1	minigames/minigame_brimstone	brimstone.loc	medium	stem brimstone; Karuulm squares
+loc	34373	brimstone_sulphur_cliff_2	minigames/minigame_brimstone	brimstone.loc	medium	stem brimstone; Karuulm squares
+loc	34374	brimstone_sulphur_cliff_3	minigames/minigame_brimstone	brimstone.loc	medium	stem brimstone; Karuulm squares
+loc	34375	brimstone_sulphur_cliff_4	minigames/minigame_brimstone	brimstone.loc	medium	stem brimstone; Karuulm squares
+loc	34376	brimstone_sulphur_cliff_5	minigames/minigame_brimstone	brimstone.loc	medium	stem brimstone; Karuulm squares
+loc	34377	brimstone_sulphur_cliff_6	minigames/minigame_brimstone	brimstone.loc	medium	stem brimstone; Karuulm squares
+loc	34379	brimstone_sulphur_cliff_q	minigames/minigame_brimstone	brimstone.loc	medium	stem brimstone; Karuulm squares
+loc	34380	brimstone_sulphur_cliff_w	minigames/minigame_brimstone	brimstone.loc	medium	stem brimstone; Karuulm squares
+loc	23106	broken_grey_tile_01	general	broken_grey_tile.loc	medium	placed in many areas
+loc	23107	broken_grey_tile_02	general	broken_grey_tile.loc	medium	placed in many areas
+loc	23108	broken_grey_tile_03	general	broken_grey_tile.loc	medium	placed in many areas
+loc	23109	broken_grey_tile_04	general	broken_grey_tile.loc	medium	placed in many areas
+loc	23112	broken_grey_tile_05	general	broken_grey_tile.loc	medium	placed in many areas
+loc	23610	broken_grey_tile_06	general	broken_grey_tile.loc	medium	placed in many areas
+loc	26294	broken_grey_tile_07	general	broken_grey_tile.loc	medium	placed in many areas
 loc	1004	broken_railing_left	stay	-	medium	unplaced, generic
 loc	1005	broken_railing_right	stay	-	medium	unplaced, generic
 loc	1006	broken_railing_hole	stay	-	medium	unplaced, generic
-loc	1247	broken_twig	general	configs/broken_twig.loc	medium	placed in many areas
-loc	1250	broken_twig_dark	general	configs/broken_twig.loc	medium	placed in many areas
-loc	1252	broken_twig_light	general	configs/broken_twig.loc	medium	placed in many areas
-loc	306	brokencart	general	configs/brokencart.loc	medium	placed in many areas
-loc	686	brokenfloorboards1	general	configs/brokenfloorboards.loc	medium	placed in many areas
-loc	687	brokenfloorboards2	general	configs/brokenfloorboards.loc	medium	placed in many areas
-loc	688	brokenfloorboards3	general	configs/brokenfloorboards.loc	medium	placed in many areas
-loc	1844	brokenshutterwindow1	general	configs/brokenwindow.loc	medium	placed in many areas
-loc	1845	brokenshutterwindow2	general	configs/brokenwindow.loc	medium	placed in many areas
-loc	1843	brokenwindow	general	configs/brokenwindow.loc	medium	placed in many areas
-loc	1719	brown_bridgesupport3	general	configs/bridgesupport.loc	medium	placed in several areas
-loc	419	brownbed	general	configs/bed.loc	medium	placed in many areas
-loc	25349	brut_anvil	areas/area_ancient_cavern	configs/ancient_cavern.loc	medium	stem brut_; cave and whirlpool family
-loc	25268	brut_barbarian_bed	areas/area_ancient_cavern	configs/ancient_cavern.loc	medium	stem brut_; cave and whirlpool family
-loc	25270	brut_barbarian_chair	areas/area_ancient_cavern	configs/ancient_cavern.loc	medium	stem brut_; cave and whirlpool family
-loc	25251	brut_barbarian_longhall_wall	areas/area_ancient_cavern	configs/ancient_cavern.loc	medium	stem brut_; cave and whirlpool family
-loc	25271	brut_barbarian_shelf_empty	areas/area_ancient_cavern	configs/ancient_cavern.loc	medium	stem brut_; cave and whirlpool family
-loc	25273	brut_barbarian_shelf	areas/area_ancient_cavern	configs/ancient_cavern.loc	medium	stem brut_; cave and whirlpool family
-loc	25272	brut_barbarian_shelf_empty_lower	areas/area_ancient_cavern	configs/ancient_cavern.loc	medium	stem brut_; cave and whirlpool family
-loc	25269	brut_barbarian_table	areas/area_ancient_cavern	configs/ancient_cavern.loc	medium	stem brut_; cave and whirlpool family
-loc	25286	brut_burned_ground	areas/area_ancient_cavern	configs/ancient_cavern.loc	medium	stem brut_; cave and whirlpool family
-loc	2027	brut_campfire	areas/area_ancient_cavern	configs/ancient_cavern.loc	medium	stem brut_; cave and whirlpool family
-loc	25374	brut_campfire_fire	areas/area_ancient_cavern	configs/ancient_cavern.loc	medium	stem brut_; cave and whirlpool family
-loc	25216	brut_canoeing_log	areas/area_ancient_cavern	configs/ancient_cavern.loc	medium	stem brut_; cave and whirlpool family
-loc	25367	brut_cave_exit	areas/area_ancient_cavern	configs/ancient_cavern.loc	medium	stem brut_; cave and whirlpool family
-loc	25321	brut_cave_ledge	areas/area_ancient_cavern	configs/ancient_cavern.loc	medium	stem brut_; cave and whirlpool family
-loc	25323	brut_cave_ledge_m	areas/area_ancient_cavern	configs/ancient_cavern.loc	medium	stem brut_; cave and whirlpool family
-loc	25322	brut_cave_ledge_agility	areas/area_ancient_cavern	configs/ancient_cavern.loc	medium	stem brut_; cave and whirlpool family
-loc	25324	brut_cave_ledgevar	areas/area_ancient_cavern	configs/ancient_cavern.loc	medium	stem brut_; cave and whirlpool family
-loc	25325	brut_cave_ledgevar2	areas/area_ancient_cavern	configs/ancient_cavern.loc	medium	stem brut_; cave and whirlpool family
-loc	25297	brut_cave_lvl2	areas/area_ancient_cavern	configs/ancient_cavern.loc	medium	stem brut_; cave and whirlpool family
-loc	25320	brut_cave_lvl1_exitcap	areas/area_ancient_cavern	configs/ancient_cavern.loc	medium	stem brut_; cave and whirlpool family
-loc	25301	brut_cave_lvl1_ledge_join	areas/area_ancient_cavern	configs/ancient_cavern.loc	medium	stem brut_; cave and whirlpool family
-loc	25302	brut_cave_lvl1_ledge_join_m	areas/area_ancient_cavern	configs/ancient_cavern.loc	medium	stem brut_; cave and whirlpool family
-loc	25319	brut_cave_lvl1_stair_join	areas/area_ancient_cavern	configs/ancient_cavern.loc	medium	stem brut_; cave and whirlpool family
-loc	4417	castlewars_outsidestairs_saradomin	minigames/minigame_castlewars	configs/castlewars.loc	medium	stem castlewars
-loc	25299	brut_cave_lvl2_ledge_join2	areas/area_ancient_cavern	configs/ancient_cavern.loc	medium	stem brut_; cave and whirlpool family
-loc	25300	brut_cave_lvl2_ledge_join2_m	areas/area_ancient_cavern	configs/ancient_cavern.loc	medium	stem brut_; cave and whirlpool family
-loc	25350	brut_cave_top	areas/area_ancient_cavern	configs/ancient_cavern.loc	medium	stem brut_; cave and whirlpool family
-loc	25352	brut_cave_top_centre	areas/area_ancient_cavern	configs/ancient_cavern.loc	medium	stem brut_; cave and whirlpool family
-loc	25353	brut_cave_top_centre_lvl2	areas/area_ancient_cavern	configs/ancient_cavern.loc	medium	stem brut_; cave and whirlpool family
-loc	25351	brut_cave_top_lvl1	areas/area_ancient_cavern	configs/ancient_cavern.loc	medium	stem brut_; cave and whirlpool family
-loc	25311	brut_cave_var1_lvl1	areas/area_ancient_cavern	configs/ancient_cavern.loc	medium	stem brut_; cave and whirlpool family
-loc	25312	brut_cave_var1_lvl2	areas/area_ancient_cavern	configs/ancient_cavern.loc	medium	stem brut_; cave and whirlpool family
-loc	25315	brut_cave_var1_lvl1_m	areas/area_ancient_cavern	configs/ancient_cavern.loc	medium	stem brut_; cave and whirlpool family
-loc	16678	spiralstairsdown_wooden	ladders_stairs	configs/ladders.loc	medium	lostcity ladders+stairs; no area
-loc	25314	brut_cave_var2_lvl1	areas/area_ancient_cavern	configs/ancient_cavern.loc	medium	stem brut_; cave and whirlpool family
-loc	25317	brut_cave_var2_lvl2	areas/area_ancient_cavern	configs/ancient_cavern.loc	medium	stem brut_; cave and whirlpool family
-loc	25316	brut_cave_var2_lvl1_m	areas/area_ancient_cavern	configs/ancient_cavern.loc	medium	stem brut_; cave and whirlpool family
-loc	25318	brut_cave_var3_lvl1	areas/area_ancient_cavern	configs/ancient_cavern.loc	medium	stem brut_; cave and whirlpool family
-loc	25296	brut_cave_wall	areas/area_ancient_cavern	configs/ancient_cavern.loc	medium	stem brut_; cave and whirlpool family
-loc	25280	brut_cave_waterfall_1	areas/area_ancient_cavern	configs/ancient_cavern.loc	medium	stem brut_; cave and whirlpool family
-loc	25281	brut_cave_waterfall_2	areas/area_ancient_cavern	configs/ancient_cavern.loc	medium	stem brut_; cave and whirlpool family
-loc	25284	brut_cave_waterfall_spray	areas/area_ancient_cavern	configs/ancient_cavern.loc	medium	stem brut_; cave and whirlpool family
-loc	25285	brut_cave_waterfall_spray2	areas/area_ancient_cavern	configs/ancient_cavern.loc	medium	stem brut_; cave and whirlpool family
-loc	25282	brut_cave_waterfall_spray1b	areas/area_ancient_cavern	configs/ancient_cavern.loc	medium	stem brut_; cave and whirlpool family
-loc	25283	brut_cave_waterfall_spray2b	areas/area_ancient_cavern	configs/ancient_cavern.loc	medium	stem brut_; cave and whirlpool family
-loc	25276	brut_cave_waterfall_tall	areas/area_ancient_cavern	configs/ancient_cavern.loc	medium	stem brut_; cave and whirlpool family
-loc	25277	brut_cave_waterfall_tall2	areas/area_ancient_cavern	configs/ancient_cavern.loc	medium	stem brut_; cave and whirlpool family
-loc	25278	brut_cave_waterfall_tall_1b	areas/area_ancient_cavern	configs/ancient_cavern.loc	medium	stem brut_; cave and whirlpool family
-loc	25279	brut_cave_waterfall_tall_2b	areas/area_ancient_cavern	configs/ancient_cavern.loc	medium	stem brut_; cave and whirlpool family
-loc	25303	brut_cavefall_wall	areas/area_ancient_cavern	configs/ancient_cavern.loc	medium	stem brut_; cave and whirlpool family
-loc	25304	brut_cavehang	areas/area_ancient_cavern	configs/ancient_cavern.loc	medium	stem brut_; cave and whirlpool family
-loc	25305	brut_cavehang_m	areas/area_ancient_cavern	configs/ancient_cavern.loc	medium	stem brut_; cave and whirlpool family
-loc	25306	brut_cavehang_noback	areas/area_ancient_cavern	configs/ancient_cavern.loc	medium	stem brut_; cave and whirlpool family
-loc	25308	brut_caveplr_lvl1	areas/area_ancient_cavern	configs/ancient_cavern.loc	medium	stem brut_; cave and whirlpool family
-loc	25309	brut_caveplr_lvl2	areas/area_ancient_cavern	configs/ancient_cavern.loc	medium	stem brut_; cave and whirlpool family
-loc	25310	brut_caveplr_lvl3	areas/area_ancient_cavern	configs/ancient_cavern.loc	medium	stem brut_; cave and whirlpool family
-loc	25354	brut_cavewall_top_lightdark	areas/area_ancient_cavern	configs/ancient_cavern.loc	medium	stem brut_; cave and whirlpool family
-loc	25355	brut_cavewall_top_lightdark2	areas/area_ancient_cavern	configs/ancient_cavern.loc	medium	stem brut_; cave and whirlpool family
-loc	25356	brut_cavewall_top_lightdark5	areas/area_ancient_cavern	configs/ancient_cavern.loc	medium	stem brut_; cave and whirlpool family
-loc	25357	brut_cavewall_top_lightdark52	areas/area_ancient_cavern	configs/ancient_cavern.loc	medium	stem brut_; cave and whirlpool family
-loc	25359	brut_cavewall_top_lightdark2_lvl2	areas/area_ancient_cavern	configs/ancient_cavern.loc	medium	stem brut_; cave and whirlpool family
-loc	25361	brut_cavewall_top_lightdark52_lvl2	areas/area_ancient_cavern	configs/ancient_cavern.loc	medium	stem brut_; cave and whirlpool family
-loc	25360	brut_cavewall_top_lightdark5_lvl2	areas/area_ancient_cavern	configs/ancient_cavern.loc	medium	stem brut_; cave and whirlpool family
+loc	1247	broken_twig	general	broken_twig.loc	medium	placed in many areas
+loc	1250	broken_twig_dark	general	broken_twig.loc	medium	placed in many areas
+loc	1252	broken_twig_light	general	broken_twig.loc	medium	placed in many areas
+loc	306	brokencart	general	brokencart.loc	medium	placed in many areas
+loc	686	brokenfloorboards1	general	brokenfloorboards.loc	medium	placed in many areas
+loc	687	brokenfloorboards2	general	brokenfloorboards.loc	medium	placed in many areas
+loc	688	brokenfloorboards3	general	brokenfloorboards.loc	medium	placed in many areas
+loc	1844	brokenshutterwindow1	general	brokenwindow.loc	medium	placed in many areas
+loc	1845	brokenshutterwindow2	general	brokenwindow.loc	medium	placed in many areas
+loc	1843	brokenwindow	general	brokenwindow.loc	medium	placed in many areas
+loc	1719	brown_bridgesupport3	general	bridgesupport.loc	medium	placed in several areas
+loc	419	brownbed	general	bed.loc	medium	placed in many areas
+loc	25349	brut_anvil	areas/area_ancient_cavern	ancient_cavern.loc	medium	stem brut_; cave and whirlpool family
+loc	25268	brut_barbarian_bed	areas/area_ancient_cavern	ancient_cavern.loc	medium	stem brut_; cave and whirlpool family
+loc	25270	brut_barbarian_chair	areas/area_ancient_cavern	ancient_cavern.loc	medium	stem brut_; cave and whirlpool family
+loc	25251	brut_barbarian_longhall_wall	areas/area_ancient_cavern	ancient_cavern.loc	medium	stem brut_; cave and whirlpool family
+loc	25271	brut_barbarian_shelf_empty	areas/area_ancient_cavern	ancient_cavern.loc	medium	stem brut_; cave and whirlpool family
+loc	25273	brut_barbarian_shelf	areas/area_ancient_cavern	ancient_cavern.loc	medium	stem brut_; cave and whirlpool family
+loc	25272	brut_barbarian_shelf_empty_lower	areas/area_ancient_cavern	ancient_cavern.loc	medium	stem brut_; cave and whirlpool family
+loc	25269	brut_barbarian_table	areas/area_ancient_cavern	ancient_cavern.loc	medium	stem brut_; cave and whirlpool family
+loc	25286	brut_burned_ground	areas/area_ancient_cavern	ancient_cavern.loc	medium	stem brut_; cave and whirlpool family
+loc	2027	brut_campfire	areas/area_ancient_cavern	ancient_cavern.loc	medium	stem brut_; cave and whirlpool family
+loc	25374	brut_campfire_fire	areas/area_ancient_cavern	ancient_cavern.loc	medium	stem brut_; cave and whirlpool family
+loc	25216	brut_canoeing_log	areas/area_ancient_cavern	ancient_cavern.loc	medium	stem brut_; cave and whirlpool family
+loc	25367	brut_cave_exit	areas/area_ancient_cavern	ancient_cavern.loc	medium	stem brut_; cave and whirlpool family
+loc	25321	brut_cave_ledge	areas/area_ancient_cavern	ancient_cavern.loc	medium	stem brut_; cave and whirlpool family
+loc	25323	brut_cave_ledge_m	areas/area_ancient_cavern	ancient_cavern.loc	medium	stem brut_; cave and whirlpool family
+loc	25322	brut_cave_ledge_agility	areas/area_ancient_cavern	ancient_cavern.loc	medium	stem brut_; cave and whirlpool family
+loc	25324	brut_cave_ledgevar	areas/area_ancient_cavern	ancient_cavern.loc	medium	stem brut_; cave and whirlpool family
+loc	25325	brut_cave_ledgevar2	areas/area_ancient_cavern	ancient_cavern.loc	medium	stem brut_; cave and whirlpool family
+loc	25297	brut_cave_lvl2	areas/area_ancient_cavern	ancient_cavern.loc	medium	stem brut_; cave and whirlpool family
+loc	25320	brut_cave_lvl1_exitcap	areas/area_ancient_cavern	ancient_cavern.loc	medium	stem brut_; cave and whirlpool family
+loc	25301	brut_cave_lvl1_ledge_join	areas/area_ancient_cavern	ancient_cavern.loc	medium	stem brut_; cave and whirlpool family
+loc	25302	brut_cave_lvl1_ledge_join_m	areas/area_ancient_cavern	ancient_cavern.loc	medium	stem brut_; cave and whirlpool family
+loc	25319	brut_cave_lvl1_stair_join	areas/area_ancient_cavern	ancient_cavern.loc	medium	stem brut_; cave and whirlpool family
+loc	4417	castlewars_outsidestairs_saradomin	minigames/minigame_castlewars	castlewars.loc	medium	stem castlewars
+loc	25299	brut_cave_lvl2_ledge_join2	areas/area_ancient_cavern	ancient_cavern.loc	medium	stem brut_; cave and whirlpool family
+loc	25300	brut_cave_lvl2_ledge_join2_m	areas/area_ancient_cavern	ancient_cavern.loc	medium	stem brut_; cave and whirlpool family
+loc	25350	brut_cave_top	areas/area_ancient_cavern	ancient_cavern.loc	medium	stem brut_; cave and whirlpool family
+loc	25352	brut_cave_top_centre	areas/area_ancient_cavern	ancient_cavern.loc	medium	stem brut_; cave and whirlpool family
+loc	25353	brut_cave_top_centre_lvl2	areas/area_ancient_cavern	ancient_cavern.loc	medium	stem brut_; cave and whirlpool family
+loc	25351	brut_cave_top_lvl1	areas/area_ancient_cavern	ancient_cavern.loc	medium	stem brut_; cave and whirlpool family
+loc	25311	brut_cave_var1_lvl1	areas/area_ancient_cavern	ancient_cavern.loc	medium	stem brut_; cave and whirlpool family
+loc	25312	brut_cave_var1_lvl2	areas/area_ancient_cavern	ancient_cavern.loc	medium	stem brut_; cave and whirlpool family
+loc	25315	brut_cave_var1_lvl1_m	areas/area_ancient_cavern	ancient_cavern.loc	medium	stem brut_; cave and whirlpool family
+loc	16678	spiralstairsdown_wooden	ladders_stairs	ladders.loc	medium	lostcity ladders+stairs; no area
+loc	25314	brut_cave_var2_lvl1	areas/area_ancient_cavern	ancient_cavern.loc	medium	stem brut_; cave and whirlpool family
+loc	25317	brut_cave_var2_lvl2	areas/area_ancient_cavern	ancient_cavern.loc	medium	stem brut_; cave and whirlpool family
+loc	25316	brut_cave_var2_lvl1_m	areas/area_ancient_cavern	ancient_cavern.loc	medium	stem brut_; cave and whirlpool family
+loc	25318	brut_cave_var3_lvl1	areas/area_ancient_cavern	ancient_cavern.loc	medium	stem brut_; cave and whirlpool family
+loc	25296	brut_cave_wall	areas/area_ancient_cavern	ancient_cavern.loc	medium	stem brut_; cave and whirlpool family
+loc	25280	brut_cave_waterfall_1	areas/area_ancient_cavern	ancient_cavern.loc	medium	stem brut_; cave and whirlpool family
+loc	25281	brut_cave_waterfall_2	areas/area_ancient_cavern	ancient_cavern.loc	medium	stem brut_; cave and whirlpool family
+loc	25284	brut_cave_waterfall_spray	areas/area_ancient_cavern	ancient_cavern.loc	medium	stem brut_; cave and whirlpool family
+loc	25285	brut_cave_waterfall_spray2	areas/area_ancient_cavern	ancient_cavern.loc	medium	stem brut_; cave and whirlpool family
+loc	25282	brut_cave_waterfall_spray1b	areas/area_ancient_cavern	ancient_cavern.loc	medium	stem brut_; cave and whirlpool family
+loc	25283	brut_cave_waterfall_spray2b	areas/area_ancient_cavern	ancient_cavern.loc	medium	stem brut_; cave and whirlpool family
+loc	25276	brut_cave_waterfall_tall	areas/area_ancient_cavern	ancient_cavern.loc	medium	stem brut_; cave and whirlpool family
+loc	25277	brut_cave_waterfall_tall2	areas/area_ancient_cavern	ancient_cavern.loc	medium	stem brut_; cave and whirlpool family
+loc	25278	brut_cave_waterfall_tall_1b	areas/area_ancient_cavern	ancient_cavern.loc	medium	stem brut_; cave and whirlpool family
+loc	25279	brut_cave_waterfall_tall_2b	areas/area_ancient_cavern	ancient_cavern.loc	medium	stem brut_; cave and whirlpool family
+loc	25303	brut_cavefall_wall	areas/area_ancient_cavern	ancient_cavern.loc	medium	stem brut_; cave and whirlpool family
+loc	25304	brut_cavehang	areas/area_ancient_cavern	ancient_cavern.loc	medium	stem brut_; cave and whirlpool family
+loc	25305	brut_cavehang_m	areas/area_ancient_cavern	ancient_cavern.loc	medium	stem brut_; cave and whirlpool family
+loc	25306	brut_cavehang_noback	areas/area_ancient_cavern	ancient_cavern.loc	medium	stem brut_; cave and whirlpool family
+loc	25308	brut_caveplr_lvl1	areas/area_ancient_cavern	ancient_cavern.loc	medium	stem brut_; cave and whirlpool family
+loc	25309	brut_caveplr_lvl2	areas/area_ancient_cavern	ancient_cavern.loc	medium	stem brut_; cave and whirlpool family
+loc	25310	brut_caveplr_lvl3	areas/area_ancient_cavern	ancient_cavern.loc	medium	stem brut_; cave and whirlpool family
+loc	25354	brut_cavewall_top_lightdark	areas/area_ancient_cavern	ancient_cavern.loc	medium	stem brut_; cave and whirlpool family
+loc	25355	brut_cavewall_top_lightdark2	areas/area_ancient_cavern	ancient_cavern.loc	medium	stem brut_; cave and whirlpool family
+loc	25356	brut_cavewall_top_lightdark5	areas/area_ancient_cavern	ancient_cavern.loc	medium	stem brut_; cave and whirlpool family
+loc	25357	brut_cavewall_top_lightdark52	areas/area_ancient_cavern	ancient_cavern.loc	medium	stem brut_; cave and whirlpool family
+loc	25359	brut_cavewall_top_lightdark2_lvl2	areas/area_ancient_cavern	ancient_cavern.loc	medium	stem brut_; cave and whirlpool family
+loc	25361	brut_cavewall_top_lightdark52_lvl2	areas/area_ancient_cavern	ancient_cavern.loc	medium	stem brut_; cave and whirlpool family
+loc	25360	brut_cavewall_top_lightdark5_lvl2	areas/area_ancient_cavern	ancient_cavern.loc	medium	stem brut_; cave and whirlpool family

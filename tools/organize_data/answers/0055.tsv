@@ -1,212 +1,212 @@
 type	id	name	home_folder	home_file	confidence	reason
-obj	27963	bh_xp_prayer	minigames/game_bountyhunter	configs/bountyhunter.obj	medium	bh_ stem; bounty hunter shop dbrow
-obj	27962	bh_xp_ranged	minigames/game_bountyhunter	configs/bountyhunter.obj	medium	bh_ stem; bounty hunter shop dbrow
-obj	27958	bh_xp_strength	minigames/game_bountyhunter	configs/bountyhunter.obj	medium	bh_ stem; bounty hunter shop dbrow
-obj	12761	bh_yellow_paint	minigames/game_bountyhunter	configs/bountyhunter.obj	medium	bh_ stem; bounty hunter shop dbrow
-obj	24871	bh_zgs_spec	minigames/game_bountyhunter	configs/bountyhunter.obj	medium	bh_ stem; bounty hunter shop dbrow
-obj	27839	bh_zuriels_hood	minigames/game_bountyhunter	configs/bountyhunter.obj	medium	bh_ stem; bounty hunter shop dbrow
-obj	27850	bh_zuriels_hood_corrupt	minigames/game_bountyhunter	configs/bountyhunter.obj	medium	bh_ stem; bounty hunter shop dbrow
-obj	27989	bh_zuriels_hood_corrupt_inactive	minigames/game_bountyhunter	configs/bountyhunter.obj	medium	bh_ stem; bounty hunter shop dbrow
-obj	27949	bh_zuriels_hood_inactive	minigames/game_bountyhunter	configs/bountyhunter.obj	medium	bh_ stem; bounty hunter shop dbrow
-obj	27841	bh_zuriels_robe_bottom	minigames/game_bountyhunter	configs/bountyhunter.obj	medium	bh_ stem; bounty hunter shop dbrow
-obj	27852	bh_zuriels_robe_bottom_corrupt	minigames/game_bountyhunter	configs/bountyhunter.obj	medium	bh_ stem; bounty hunter shop dbrow
-obj	27995	bh_zuriels_robe_bottom_corrupt_inactive	minigames/game_bountyhunter	configs/bountyhunter.obj	medium	bh_ stem; bounty hunter shop dbrow
-obj	27955	bh_zuriels_robe_bottom_inactive	minigames/game_bountyhunter	configs/bountyhunter.obj	medium	bh_ stem; bounty hunter shop dbrow
-obj	27840	bh_zuriels_robe_top	minigames/game_bountyhunter	configs/bountyhunter.obj	medium	bh_ stem; bounty hunter shop dbrow
-obj	27851	bh_zuriels_robe_top_corrupt	minigames/game_bountyhunter	configs/bountyhunter.obj	medium	bh_ stem; bounty hunter shop dbrow
-obj	27992	bh_zuriels_robe_top_corrupt_inactive	minigames/game_bountyhunter	configs/bountyhunter.obj	medium	bh_ stem; bounty hunter shop dbrow
-obj	27952	bh_zuriels_robe_top_inactive	minigames/game_bountyhunter	configs/bountyhunter.obj	medium	bh_ stem; bounty hunter shop dbrow
-obj	7938	bigblankrune	skill_runecraft	configs/runecraft.obj	medium	blank rune; runecraft scripts
-obj	25631	bim_steak_sandwich	quests/quest_belowicemountain	configs/belowicemountain.obj	high	single script quest; bim_ stem
-obj	31205	bingo_altar_icon_scroll	minigames/minigame_bingo	configs/bingo.obj	medium	bingo_ stem; jagex_bingo_event1 dbrow
-obj	31193	bingo_swords	minigames/minigame_bingo	configs/bingo.obj	medium	bingo_ stem; jagex_bingo_event1 dbrow
-obj	31196	bingo_swords_black	minigames/minigame_bingo	configs/bingo.obj	medium	bingo_ stem; jagex_bingo_event1 dbrow
-obj	31202	bingo_swords_green	minigames/minigame_bingo	configs/bingo.obj	medium	bingo_ stem; jagex_bingo_event1 dbrow
-obj	31199	bingo_swords_pink	minigames/minigame_bingo	configs/bingo.obj	medium	bingo_ stem; jagex_bingo_event1 dbrow
-obj	31181	bingo_tabard	minigames/minigame_bingo	configs/bingo.obj	medium	bingo_ stem; jagex_bingo_event1 dbrow
-loc	9054	goutweed_3_dead	skill_farming	configs/farming.loc	high	herb patch locs; farming
-obj	31184	bingo_tabard_black	minigames/minigame_bingo	configs/bingo.obj	medium	bingo_ stem; jagex_bingo_event1 dbrow
-obj	31190	bingo_tabard_green	minigames/minigame_bingo	configs/bingo.obj	medium	bingo_ stem; jagex_bingo_event1 dbrow
-obj	31187	bingo_tabard_pink	minigames/minigame_bingo	configs/bingo.obj	medium	bingo_ stem; jagex_bingo_event1 dbrow
-obj	31208	bingo_torch_scroll	minigames/minigame_bingo	configs/bingo.obj	medium	bingo_ stem; jagex_bingo_event1 dbrow
-obj	5077	bird_egg_blue	skill_woodcutting	configs/woodcutting.obj	high	bird nest loot dbrows woodcutting
-obj	5078	bird_egg_green	skill_woodcutting	configs/woodcutting.obj	high	bird nest loot dbrows woodcutting
-obj	5076	bird_egg_red	skill_woodcutting	configs/woodcutting.obj	high	bird nest loot dbrows woodcutting
-obj	5075	bird_nest_empty	skill_woodcutting	configs/woodcutting.obj	high	bird nest loot dbrows woodcutting
-obj	7413	bird_nest_cheapseeds	skill_woodcutting	configs/woodcutting.obj	high	bird nest loot dbrows woodcutting
-obj	13653	bird_nest_decentseeds	skill_woodcutting	configs/woodcutting.obj	high	bird nest loot dbrows woodcutting
-obj	22800	bird_nest_decentseeds_jan2019	skill_woodcutting	configs/woodcutting.obj	high	bird nest loot dbrows woodcutting
-obj	5072	bird_nest_egg_blue	skill_woodcutting	configs/woodcutting.obj	high	bird nest loot dbrows woodcutting
-obj	5071	bird_nest_egg_green	skill_woodcutting	configs/woodcutting.obj	high	bird nest loot dbrows woodcutting
-obj	5070	bird_nest_egg_red	skill_woodcutting	configs/woodcutting.obj	high	bird nest loot dbrows woodcutting
-obj	5074	bird_nest_ring	skill_woodcutting	configs/woodcutting.obj	high	bird nest loot dbrows woodcutting
-obj	5073	bird_nest_seeds	skill_woodcutting	configs/woodcutting.obj	high	bird nest loot dbrows woodcutting
-obj	22798	bird_nest_seeds_jan2019	skill_woodcutting	configs/woodcutting.obj	high	bird nest loot dbrows woodcutting
-obj	22201	birdhouse_magic	skill_hunter	configs/hunter.obj	high	birdhouse dbrows hunter
-obj	22195	birdhouse_mahogany	skill_hunter	configs/hunter.obj	high	birdhouse dbrows hunter
-obj	22192	birdhouse_maple	skill_hunter	configs/hunter.obj	high	birdhouse dbrows hunter
-obj	21512	birdhouse_normal	skill_hunter	configs/hunter.obj	high	birdhouse dbrows hunter
-obj	21515	birdhouse_oak	skill_hunter	configs/hunter.obj	high	birdhouse dbrows hunter
-obj	22204	birdhouse_redwood	skill_hunter	configs/hunter.obj	high	birdhouse dbrows hunter
-obj	21521	birdhouse_teak	skill_hunter	configs/hunter.obj	high	birdhouse dbrows hunter
-obj	21518	birdhouse_willow	skill_hunter	configs/hunter.obj	high	birdhouse dbrows hunter
-obj	22198	birdhouse_yew	skill_hunter	configs/hunter.obj	high	birdhouse dbrows hunter
-loc	56633	vmq4_queen_chamber_door_l_open	quests/quest_sinsofthefather	configs/sinsofthefather.loc	low	vmq4 is the Sins of the Father quest
+obj	27963	bh_xp_prayer	minigames/game_bountyhunter	bountyhunter.obj	medium	bh_ stem; bounty hunter shop dbrow
+obj	27962	bh_xp_ranged	minigames/game_bountyhunter	bountyhunter.obj	medium	bh_ stem; bounty hunter shop dbrow
+obj	27958	bh_xp_strength	minigames/game_bountyhunter	bountyhunter.obj	medium	bh_ stem; bounty hunter shop dbrow
+obj	12761	bh_yellow_paint	minigames/game_bountyhunter	bountyhunter.obj	medium	bh_ stem; bounty hunter shop dbrow
+obj	24871	bh_zgs_spec	minigames/game_bountyhunter	bountyhunter.obj	medium	bh_ stem; bounty hunter shop dbrow
+obj	27839	bh_zuriels_hood	minigames/game_bountyhunter	bountyhunter.obj	medium	bh_ stem; bounty hunter shop dbrow
+obj	27850	bh_zuriels_hood_corrupt	minigames/game_bountyhunter	bountyhunter.obj	medium	bh_ stem; bounty hunter shop dbrow
+obj	27989	bh_zuriels_hood_corrupt_inactive	minigames/game_bountyhunter	bountyhunter.obj	medium	bh_ stem; bounty hunter shop dbrow
+obj	27949	bh_zuriels_hood_inactive	minigames/game_bountyhunter	bountyhunter.obj	medium	bh_ stem; bounty hunter shop dbrow
+obj	27841	bh_zuriels_robe_bottom	minigames/game_bountyhunter	bountyhunter.obj	medium	bh_ stem; bounty hunter shop dbrow
+obj	27852	bh_zuriels_robe_bottom_corrupt	minigames/game_bountyhunter	bountyhunter.obj	medium	bh_ stem; bounty hunter shop dbrow
+obj	27995	bh_zuriels_robe_bottom_corrupt_inactive	minigames/game_bountyhunter	bountyhunter.obj	medium	bh_ stem; bounty hunter shop dbrow
+obj	27955	bh_zuriels_robe_bottom_inactive	minigames/game_bountyhunter	bountyhunter.obj	medium	bh_ stem; bounty hunter shop dbrow
+obj	27840	bh_zuriels_robe_top	minigames/game_bountyhunter	bountyhunter.obj	medium	bh_ stem; bounty hunter shop dbrow
+obj	27851	bh_zuriels_robe_top_corrupt	minigames/game_bountyhunter	bountyhunter.obj	medium	bh_ stem; bounty hunter shop dbrow
+obj	27992	bh_zuriels_robe_top_corrupt_inactive	minigames/game_bountyhunter	bountyhunter.obj	medium	bh_ stem; bounty hunter shop dbrow
+obj	27952	bh_zuriels_robe_top_inactive	minigames/game_bountyhunter	bountyhunter.obj	medium	bh_ stem; bounty hunter shop dbrow
+obj	7938	bigblankrune	skill_runecraft	runecraft.obj	medium	blank rune; runecraft scripts
+obj	25631	bim_steak_sandwich	quests/quest_belowicemountain	belowicemountain.obj	high	single script quest; bim_ stem
+obj	31205	bingo_altar_icon_scroll	minigames/minigame_bingo	bingo.obj	medium	bingo_ stem; jagex_bingo_event1 dbrow
+obj	31193	bingo_swords	minigames/minigame_bingo	bingo.obj	medium	bingo_ stem; jagex_bingo_event1 dbrow
+obj	31196	bingo_swords_black	minigames/minigame_bingo	bingo.obj	medium	bingo_ stem; jagex_bingo_event1 dbrow
+obj	31202	bingo_swords_green	minigames/minigame_bingo	bingo.obj	medium	bingo_ stem; jagex_bingo_event1 dbrow
+obj	31199	bingo_swords_pink	minigames/minigame_bingo	bingo.obj	medium	bingo_ stem; jagex_bingo_event1 dbrow
+obj	31181	bingo_tabard	minigames/minigame_bingo	bingo.obj	medium	bingo_ stem; jagex_bingo_event1 dbrow
+loc	9054	goutweed_3_dead	skill_farming	farming.loc	high	herb patch locs; farming
+obj	31184	bingo_tabard_black	minigames/minigame_bingo	bingo.obj	medium	bingo_ stem; jagex_bingo_event1 dbrow
+obj	31190	bingo_tabard_green	minigames/minigame_bingo	bingo.obj	medium	bingo_ stem; jagex_bingo_event1 dbrow
+obj	31187	bingo_tabard_pink	minigames/minigame_bingo	bingo.obj	medium	bingo_ stem; jagex_bingo_event1 dbrow
+obj	31208	bingo_torch_scroll	minigames/minigame_bingo	bingo.obj	medium	bingo_ stem; jagex_bingo_event1 dbrow
+obj	5077	bird_egg_blue	skill_woodcutting	woodcutting.obj	high	bird nest loot dbrows woodcutting
+obj	5078	bird_egg_green	skill_woodcutting	woodcutting.obj	high	bird nest loot dbrows woodcutting
+obj	5076	bird_egg_red	skill_woodcutting	woodcutting.obj	high	bird nest loot dbrows woodcutting
+obj	5075	bird_nest_empty	skill_woodcutting	woodcutting.obj	high	bird nest loot dbrows woodcutting
+obj	7413	bird_nest_cheapseeds	skill_woodcutting	woodcutting.obj	high	bird nest loot dbrows woodcutting
+obj	13653	bird_nest_decentseeds	skill_woodcutting	woodcutting.obj	high	bird nest loot dbrows woodcutting
+obj	22800	bird_nest_decentseeds_jan2019	skill_woodcutting	woodcutting.obj	high	bird nest loot dbrows woodcutting
+obj	5072	bird_nest_egg_blue	skill_woodcutting	woodcutting.obj	high	bird nest loot dbrows woodcutting
+obj	5071	bird_nest_egg_green	skill_woodcutting	woodcutting.obj	high	bird nest loot dbrows woodcutting
+obj	5070	bird_nest_egg_red	skill_woodcutting	woodcutting.obj	high	bird nest loot dbrows woodcutting
+obj	5074	bird_nest_ring	skill_woodcutting	woodcutting.obj	high	bird nest loot dbrows woodcutting
+obj	5073	bird_nest_seeds	skill_woodcutting	woodcutting.obj	high	bird nest loot dbrows woodcutting
+obj	22798	bird_nest_seeds_jan2019	skill_woodcutting	woodcutting.obj	high	bird nest loot dbrows woodcutting
+obj	22201	birdhouse_magic	skill_hunter	hunter.obj	high	birdhouse dbrows hunter
+obj	22195	birdhouse_mahogany	skill_hunter	hunter.obj	high	birdhouse dbrows hunter
+obj	22192	birdhouse_maple	skill_hunter	hunter.obj	high	birdhouse dbrows hunter
+obj	21512	birdhouse_normal	skill_hunter	hunter.obj	high	birdhouse dbrows hunter
+obj	21515	birdhouse_oak	skill_hunter	hunter.obj	high	birdhouse dbrows hunter
+obj	22204	birdhouse_redwood	skill_hunter	hunter.obj	high	birdhouse dbrows hunter
+obj	21521	birdhouse_teak	skill_hunter	hunter.obj	high	birdhouse dbrows hunter
+obj	21518	birdhouse_willow	skill_hunter	hunter.obj	high	birdhouse dbrows hunter
+obj	22198	birdhouse_yew	skill_hunter	hunter.obj	high	birdhouse dbrows hunter
+loc	56633	vmq4_queen_chamber_door_l_open	quests/quest_sinsofthefather	sinsofthefather.loc	low	vmq4 is the Sins of the Father quest
 obj	23108	birthday_cake	stay	-	high	no evidence
-obj	6004	bittercap_mushroom	skill_farming	configs/farming.obj	medium	farming special dbrow
-obj	9589	bk_dossier	quests/quest_blackknight	configs/blackknight.obj	high	bk stem; quest scripts
-obj	9590	bk_dossier_wieldable	quests/quest_blackknight	configs/blackknight.obj	high	bk stem; quest scripts
-obj	34748	bkf_lamp	quests/quest_blackknight	configs/blackknight.obj	high	bk stem; quest scripts
-obj	9591	bkfortress_cauldron_broken	quests/quest_blackknight	configs/blackknight.obj	high	bk stem; quest scripts
-obj	20026	black_demon_mask	trail	configs/trail.obj	medium	trail_reward dbrow; clue reward
-obj	12381	black_dragonhide_body_gold	trail	configs/trail.obj	medium	trail_reward dbrow; clue reward
-obj	12385	black_dragonhide_body_trim	trail	configs/trail.obj	medium	trail_reward dbrow; clue reward
-obj	12383	black_dragonhide_chaps_gold	trail	configs/trail.obj	medium	trail_reward dbrow; clue reward
-obj	12387	black_dragonhide_chaps_trim	trail	configs/trail.obj	medium	trail_reward dbrow; clue reward
-obj	20246	black_leprechaun_hat	trail	configs/trail.obj	medium	trail_reward dbrow; clue reward
+obj	6004	bittercap_mushroom	skill_farming	farming.obj	medium	farming special dbrow
+obj	9589	bk_dossier	quests/quest_blackknight	blackknight.obj	high	bk stem; quest scripts
+obj	9590	bk_dossier_wieldable	quests/quest_blackknight	blackknight.obj	high	bk stem; quest scripts
+obj	34748	bkf_lamp	quests/quest_blackknight	blackknight.obj	high	bk stem; quest scripts
+obj	9591	bkfortress_cauldron_broken	quests/quest_blackknight	blackknight.obj	high	bk stem; quest scripts
+obj	20026	black_demon_mask	trail	trail.obj	medium	trail_reward dbrow; clue reward
+obj	12381	black_dragonhide_body_gold	trail	trail.obj	medium	trail_reward dbrow; clue reward
+obj	12385	black_dragonhide_body_trim	trail	trail.obj	medium	trail_reward dbrow; clue reward
+obj	12383	black_dragonhide_chaps_gold	trail	trail.obj	medium	trail_reward dbrow; clue reward
+obj	12387	black_dragonhide_chaps_trim	trail	trail.obj	medium	trail_reward dbrow; clue reward
+obj	20246	black_leprechaun_hat	trail	trail.obj	medium	trail_reward dbrow; clue reward
 obj	20455	black_parryingdagger_broken	stay	-	high	no evidence
 obj	11862	black_partyhat	stay	-	high	no evidence
-obj	23366	black_platebody_h1	trail	configs/trail.obj	medium	trail_reward dbrow; clue reward
-obj	23369	black_platebody_h2	trail	configs/trail.obj	medium	trail_reward dbrow; clue reward
-obj	23372	black_platebody_h3	trail	configs/trail.obj	medium	trail_reward dbrow; clue reward
-obj	23375	black_platebody_h4	trail	configs/trail.obj	medium	trail_reward dbrow; clue reward
-obj	23378	black_platebody_h5	trail	configs/trail.obj	medium	trail_reward dbrow; clue reward
+obj	23366	black_platebody_h1	trail	trail.obj	medium	trail_reward dbrow; clue reward
+obj	23369	black_platebody_h2	trail	trail.obj	medium	trail_reward dbrow; clue reward
+obj	23372	black_platebody_h3	trail	trail.obj	medium	trail_reward dbrow; clue reward
+obj	23375	black_platebody_h4	trail	trail.obj	medium	trail_reward dbrow; clue reward
+obj	23378	black_platebody_h5	trail	trail.obj	medium	trail_reward dbrow; clue reward
 obj	13343	black_santa_hat	stay	-	high	no evidence
 obj	1015	black_skirt	stay	-	high	no evidence
-obj	12445	black_skirt_gold	trail	configs/trail.obj	medium	trail_reward dbrow; clue reward
-obj	12447	black_skirt_trim	trail	configs/trail.obj	medium	trail_reward dbrow; clue reward
-obj	20266	black_unicorn_mask	trail	configs/trail.obj	medium	trail_reward dbrow; clue reward
-obj	12449	black_wizards_robe_gold	trail	configs/trail.obj	medium	trail_reward dbrow; clue reward
-obj	12451	black_wizards_robe_trim	trail	configs/trail.obj	medium	trail_reward dbrow; clue reward
-npc	10869	tob_sotetseg_creeper_hard	minigames/minigame_tob	configs/tob.npc	high	tob_ stem; tob script
+obj	12445	black_skirt_gold	trail	trail.obj	medium	trail_reward dbrow; clue reward
+obj	12447	black_skirt_trim	trail	trail.obj	medium	trail_reward dbrow; clue reward
+obj	20266	black_unicorn_mask	trail	trail.obj	medium	trail_reward dbrow; clue reward
+obj	12449	black_wizards_robe_gold	trail	trail.obj	medium	trail_reward dbrow; clue reward
+obj	12451	black_wizards_robe_trim	trail	trail.obj	medium	trail_reward dbrow; clue reward
+npc	10869	tob_sotetseg_creeper_hard	minigames/minigame_tob	tob.npc	high	tob_ stem; tob script
 obj	29944	blackbird_red	stay	-	high	no evidence
-obj	4599	blackjack_oak	skill_thieving	configs/thieving.obj	medium	blackjack; thieving script, feud script
-obj	19988	blacksmith_helm	trail	configs/trail.obj	medium	trail_reward dbrow; clue reward
+obj	4599	blackjack_oak	skill_thieving	thieving.obj	medium	blackjack; thieving script, feud script
+obj	19988	blacksmith_helm	trail	trail.obj	medium	trail_reward dbrow; clue reward
 obj	28357	blackstone_fragment	stay	-	high	no evidence
 obj	28356	blackstone_fragment_active	stay	-	high	no evidence
 obj	28359	blackstone_fragment_initial	stay	-	high	no evidence
-obj	12453	blackwizhat_gold	trail	configs/trail.obj	medium	trail_reward dbrow; clue reward
-obj	12455	blackwizhat_trim	trail	configs/trail.obj	medium	trail_reward dbrow; clue reward
+obj	12453	blackwizhat_gold	trail	trail.obj	medium	trail_reward dbrow; clue reward
+obj	12455	blackwizhat_trim	trail	trail.obj	medium	trail_reward dbrow; clue reward
 obj	24553	blade_of_saeldor_infinite_dummy	stay	-	high	no evidence
 obj	6512	blankobject	stay	-	high	no evidence
-obj	24704	blankrune_daeyalt	skill_runecraft	configs/runecraft.obj	medium	blank rune; runecraft scripts
-obj	7936	blankrune_high	skill_runecraft	configs/runecraft.obj	medium	blank rune; runecraft scripts
-obj	6448	blast_furnace_coke_spade	minigames/minigame_blastfurnace	configs/blastfurnace.obj	high	blast_furnace stem and script
-obj	6451	blast_furnace_conveyor_held	minigames/minigame_blastfurnace	configs/blastfurnace.obj	high	blast_furnace stem and script
-obj	6449	blast_furnace_pump_held	minigames/minigame_blastfurnace	configs/blastfurnace.obj	high	blast_furnace stem and script
-obj	31075	blessed_alan_bones	skill_crafting	configs/crafting.obj	medium	blessed bones; crafting scripts
-obj	29352	blessed_babydragon_bones	skill_crafting	configs/crafting.obj	medium	blessed bones; crafting scripts
-obj	29354	blessed_babywyrm_bones	skill_crafting	configs/crafting.obj	medium	blessed bones; crafting scripts
-obj	29346	blessed_bat_bones	skill_crafting	configs/crafting.obj	medium	blessed bones; crafting scripts
-obj	29348	blessed_big_bones	skill_crafting	configs/crafting.obj	medium	blessed bones; crafting scripts
-obj	29381	blessed_bone_shard	skill_crafting	configs/crafting.obj	medium	blessed bones; crafting scripts
-obj	29430	blessed_bone_shard_dummy	skill_crafting	configs/crafting.obj	medium	blessed bones; crafting scripts
-obj	29344	blessed_bones	skill_crafting	configs/crafting.obj	medium	blessed bones; crafting scripts
-obj	29376	blessed_dagannoth_bones	skill_crafting	configs/crafting.obj	medium	blessed bones; crafting scripts
-obj	29356	blessed_dragon_bones	skill_crafting	configs/crafting.obj	medium	blessed bones; crafting scripts
-obj	29362	blessed_dragon_bones_superior	skill_crafting	configs/crafting.obj	medium	blessed bones; crafting scripts
-npc	4150	troll_sguard3	quests/quest_eadgar	configs/quest_eadgar.npc	high	lostcity eadgar; script; placed
-obj	29366	blessed_drake_bones	skill_crafting	configs/crafting.obj	medium	blessed bones; crafting scripts
-obj	29370	blessed_fayrg_bones	skill_crafting	configs/crafting.obj	medium	blessed bones; crafting scripts
-obj	31266	blessed_frost_dragon_bones	skill_crafting	configs/crafting.obj	medium	blessed bones; crafting scripts
-obj	29368	blessed_hydra_bones	skill_crafting	configs/crafting.obj	medium	blessed bones; crafting scripts
-obj	29358	blessed_lava_dragon_bones	skill_crafting	configs/crafting.obj	medium	blessed bones; crafting scripts
-obj	29374	blessed_ourg_bones	skill_crafting	configs/crafting.obj	medium	blessed bones; crafting scripts
-obj	29372	blessed_raurg_bones	skill_crafting	configs/crafting.obj	medium	blessed bones; crafting scripts
-obj	31264	blessed_strykewyrm_bones	skill_crafting	configs/crafting.obj	medium	blessed bones; crafting scripts
-obj	29364	blessed_wyrm_bones	skill_crafting	configs/crafting.obj	medium	blessed bones; crafting scripts
-obj	29360	blessed_wyvern_bones	skill_crafting	configs/crafting.obj	medium	blessed bones; crafting scripts
-obj	29350	blessed_zogre_bones	skill_crafting	configs/crafting.obj	medium	blessed bones; crafting scripts
-obj	20229	blessing_armadyl	trail	configs/trail.obj	medium	trail_reward dbrow; clue reward
-obj	20232	blessing_bandos	trail	configs/trail.obj	medium	trail_reward dbrow; clue reward
-obj	20226	blessing_guthix	trail	configs/trail.obj	medium	trail_reward dbrow; clue reward
-obj	20220	blessing_saradomin	trail	configs/trail.obj	medium	trail_reward dbrow; clue reward
-obj	20223	blessing_zamorak	trail	configs/trail.obj	medium	trail_reward dbrow; clue reward
-obj	20235	blessing_zaros	trail	configs/trail.obj	medium	trail_reward dbrow; clue reward
-obj	24592	blighted_anglerfish	areas/area_wilderness	configs/wilderness.obj	low	blighted family; wilderness script
-obj	24595	blighted_karambwan	areas/area_wilderness	configs/wilderness.obj	low	blighted family; wilderness script
-obj	24589	blighted_mantaray	areas/area_wilderness	configs/wilderness.obj	low	blighted family; wilderness script
-obj	24609	blighted_sack_bind	areas/area_wilderness	configs/wilderness.obj	low	blighted family; wilderness script
-obj	24613	blighted_sack_entangle	areas/area_wilderness	configs/wilderness.obj	low	blighted family; wilderness script
-obj	24607	blighted_sack_icebarrage	areas/area_wilderness	configs/wilderness.obj	low	blighted family; wilderness script
-obj	24611	blighted_sack_snare	areas/area_wilderness	configs/wilderness.obj	low	blighted family; wilderness script
-obj	26705	blighted_sack_surge	areas/area_wilderness	configs/wilderness.obj	low	blighted family; wilderness script
-obj	24615	blighted_sack_teleblock	areas/area_wilderness	configs/wilderness.obj	low	blighted family; wilderness script
-obj	24621	blighted_sack_vengeance	areas/area_wilderness	configs/wilderness.obj	low	blighted family; wilderness script
-obj	26704	blighted_sack_wave	areas/area_wilderness	configs/wilderness.obj	low	blighted family; wilderness script
-obj	24691	blisterwood_logs	quests/quest_sinsofthefather	configs/sinsofthefather.obj	medium	blisterwood quest item
+obj	24704	blankrune_daeyalt	skill_runecraft	runecraft.obj	medium	blank rune; runecraft scripts
+obj	7936	blankrune_high	skill_runecraft	runecraft.obj	medium	blank rune; runecraft scripts
+obj	6448	blast_furnace_coke_spade	minigames/minigame_blastfurnace	blastfurnace.obj	high	blast_furnace stem and script
+obj	6451	blast_furnace_conveyor_held	minigames/minigame_blastfurnace	blastfurnace.obj	high	blast_furnace stem and script
+obj	6449	blast_furnace_pump_held	minigames/minigame_blastfurnace	blastfurnace.obj	high	blast_furnace stem and script
+obj	31075	blessed_alan_bones	skill_crafting	crafting.obj	medium	blessed bones; crafting scripts
+obj	29352	blessed_babydragon_bones	skill_crafting	crafting.obj	medium	blessed bones; crafting scripts
+obj	29354	blessed_babywyrm_bones	skill_crafting	crafting.obj	medium	blessed bones; crafting scripts
+obj	29346	blessed_bat_bones	skill_crafting	crafting.obj	medium	blessed bones; crafting scripts
+obj	29348	blessed_big_bones	skill_crafting	crafting.obj	medium	blessed bones; crafting scripts
+obj	29381	blessed_bone_shard	skill_crafting	crafting.obj	medium	blessed bones; crafting scripts
+obj	29430	blessed_bone_shard_dummy	skill_crafting	crafting.obj	medium	blessed bones; crafting scripts
+obj	29344	blessed_bones	skill_crafting	crafting.obj	medium	blessed bones; crafting scripts
+obj	29376	blessed_dagannoth_bones	skill_crafting	crafting.obj	medium	blessed bones; crafting scripts
+obj	29356	blessed_dragon_bones	skill_crafting	crafting.obj	medium	blessed bones; crafting scripts
+obj	29362	blessed_dragon_bones_superior	skill_crafting	crafting.obj	medium	blessed bones; crafting scripts
+npc	4150	troll_sguard3	quests/quest_eadgar	quest_eadgar.npc	high	lostcity eadgar; script; placed
+obj	29366	blessed_drake_bones	skill_crafting	crafting.obj	medium	blessed bones; crafting scripts
+obj	29370	blessed_fayrg_bones	skill_crafting	crafting.obj	medium	blessed bones; crafting scripts
+obj	31266	blessed_frost_dragon_bones	skill_crafting	crafting.obj	medium	blessed bones; crafting scripts
+obj	29368	blessed_hydra_bones	skill_crafting	crafting.obj	medium	blessed bones; crafting scripts
+obj	29358	blessed_lava_dragon_bones	skill_crafting	crafting.obj	medium	blessed bones; crafting scripts
+obj	29374	blessed_ourg_bones	skill_crafting	crafting.obj	medium	blessed bones; crafting scripts
+obj	29372	blessed_raurg_bones	skill_crafting	crafting.obj	medium	blessed bones; crafting scripts
+obj	31264	blessed_strykewyrm_bones	skill_crafting	crafting.obj	medium	blessed bones; crafting scripts
+obj	29364	blessed_wyrm_bones	skill_crafting	crafting.obj	medium	blessed bones; crafting scripts
+obj	29360	blessed_wyvern_bones	skill_crafting	crafting.obj	medium	blessed bones; crafting scripts
+obj	29350	blessed_zogre_bones	skill_crafting	crafting.obj	medium	blessed bones; crafting scripts
+obj	20229	blessing_armadyl	trail	trail.obj	medium	trail_reward dbrow; clue reward
+obj	20232	blessing_bandos	trail	trail.obj	medium	trail_reward dbrow; clue reward
+obj	20226	blessing_guthix	trail	trail.obj	medium	trail_reward dbrow; clue reward
+obj	20220	blessing_saradomin	trail	trail.obj	medium	trail_reward dbrow; clue reward
+obj	20223	blessing_zamorak	trail	trail.obj	medium	trail_reward dbrow; clue reward
+obj	20235	blessing_zaros	trail	trail.obj	medium	trail_reward dbrow; clue reward
+obj	24592	blighted_anglerfish	areas/area_wilderness	wilderness.obj	low	blighted family; wilderness script
+obj	24595	blighted_karambwan	areas/area_wilderness	wilderness.obj	low	blighted family; wilderness script
+obj	24589	blighted_mantaray	areas/area_wilderness	wilderness.obj	low	blighted family; wilderness script
+obj	24609	blighted_sack_bind	areas/area_wilderness	wilderness.obj	low	blighted family; wilderness script
+obj	24613	blighted_sack_entangle	areas/area_wilderness	wilderness.obj	low	blighted family; wilderness script
+obj	24607	blighted_sack_icebarrage	areas/area_wilderness	wilderness.obj	low	blighted family; wilderness script
+obj	24611	blighted_sack_snare	areas/area_wilderness	wilderness.obj	low	blighted family; wilderness script
+obj	26705	blighted_sack_surge	areas/area_wilderness	wilderness.obj	low	blighted family; wilderness script
+obj	24615	blighted_sack_teleblock	areas/area_wilderness	wilderness.obj	low	blighted family; wilderness script
+obj	24621	blighted_sack_vengeance	areas/area_wilderness	wilderness.obj	low	blighted family; wilderness script
+obj	26704	blighted_sack_wave	areas/area_wilderness	wilderness.obj	low	blighted family; wilderness script
+obj	24691	blisterwood_logs	quests/quest_sinsofthefather	sinsofthefather.obj	medium	blisterwood quest item
 obj	25749	bloatpet	stay	-	high	no evidence
 obj	24684	blood_altar_note	stay	-	high	no evidence
-obj	24780	blood_amulet	general	configs/blood_amulet.obj	medium	general scripts
-obj	26392	blood_essence_active	skill_runecraft	configs/runecraft.obj	low	blood essence family; runecraft script
-obj	26390	blood_essence_inactive	skill_runecraft	configs/runecraft.obj	low	blood essence family; runecraft script
-obj	24774	blood_pint	skill_thieving	configs/thieving.obj	low	pickpocket_vyre dbrow
-obj	28268	blood_quartz	quests/quest_deserttreasure	configs/deserttreasure.obj	high	single script quest
+obj	24780	blood_amulet	general	blood_amulet.obj	medium	general scripts
+obj	26392	blood_essence_active	skill_runecraft	runecraft.obj	low	blood essence family; runecraft script
+obj	26390	blood_essence_inactive	skill_runecraft	runecraft.obj	low	blood essence family; runecraft script
+obj	24774	blood_pint	skill_thieving	thieving.obj	low	pickpocket_vyre dbrow
+obj	28268	blood_quartz	quests/quest_deserttreasure	deserttreasure.obj	high	single script quest
 obj	33623	blood_sac	stay	-	high	no evidence
-obj	24777	blood_shard	general	configs/blood_amulet.obj	medium	general scripts
-obj	19730	bloodhound_pet	trail	configs/trail.obj	medium	trail_reward dbrow; clue reward
-obj	12922	blowpipe_fang	minigames/minigame_zulrah	configs/zulrah.obj	medium	zulrah script; blowpipe
-obj	31674	blue_crab	skill_hunter	configs/hunter.obj	low	hunter dbrow
+obj	24777	blood_shard	general	blood_amulet.obj	medium	general scripts
+obj	19730	bloodhound_pet	trail	trail.obj	medium	trail_reward dbrow; clue reward
+obj	12922	blowpipe_fang	minigames/minigame_zulrah	zulrah.obj	medium	zulrah script; blowpipe
+obj	31674	blue_crab	skill_hunter	hunter.obj	low	hunter dbrow
 obj	31695	blue_crab_meat	stay	-	high	no evidence
-obj	7376	blue_dragonhide_body_trim	trail	configs/trail.obj	medium	trail_reward dbrow; clue reward
-obj	7374	blue_dragonhide_body_trim_gold	trail	configs/trail.obj	medium	trail_reward dbrow; clue reward
-obj	7384	blue_dragonhide_chaps_trim	trail	configs/trail.obj	medium	trail_reward dbrow; clue reward
-obj	7382	blue_dragonhide_chaps_trim_gold	trail	configs/trail.obj	medium	trail_reward dbrow; clue reward
+obj	7376	blue_dragonhide_body_trim	trail	trail.obj	medium	trail_reward dbrow; clue reward
+obj	7374	blue_dragonhide_body_trim_gold	trail	trail.obj	medium	trail_reward dbrow; clue reward
+obj	7384	blue_dragonhide_chaps_trim	trail	trail.obj	medium	trail_reward dbrow; clue reward
+obj	7382	blue_dragonhide_chaps_trim_gold	trail	trail.obj	medium	trail_reward dbrow; clue reward
 obj	7406	blue_logs	stay	-	high	no evidence
 obj	22595	blue_salt	stay	-	high	no evidence
 obj	1011	blue_skirt	stay	-	high	no evidence
-obj	7388	blue_skirt_trim	trail	configs/trail.obj	medium	trail_reward dbrow; clue reward
-obj	7386	blue_skirt_trim_gold	trail	configs/trail.obj	medium	trail_reward dbrow; clue reward
+obj	7388	blue_skirt_trim	trail	trail.obj	medium	trail_reward dbrow; clue reward
+obj	7386	blue_skirt_trim_gold	trail	trail.obj	medium	trail_reward dbrow; clue reward
 obj	31128	blueberry_muffin	stay	-	high	no evidence
 obj	32344	bluefin	stay	-	high	no evidence
-obj	7396	bluewizhat_trim	trail	configs/trail.obj	medium	trail_reward dbrow; clue reward
-obj	7394	bluewizhat_trim_gold	trail	configs/trail.obj	medium	trail_reward dbrow; clue reward
+obj	7396	bluewizhat_trim	trail	trail.obj	medium	trail_reward dbrow; clue reward
+obj	7394	bluewizhat_trim_gold	trail	trail.obj	medium	trail_reward dbrow; clue reward
 obj	31251	blunn_hasta	stay	-	high	no evidence
-obj	9467	blurite_bar	skill_smithing	configs/smithing.obj	high	smithing script and dbrows
-obj	7099	boardgames_airrune	minigames/game_gamesroom/general	configs/general.obj	medium	lostcity gamesroom; two games share
-obj	7106	boardgames_bloodrune	minigames/game_gamesroom/general	configs/general.obj	medium	lostcity gamesroom; two games share
-obj	7101	boardgames_bodyrune	minigames/game_gamesroom/general	configs/general.obj	medium	lostcity gamesroom; two games share
-obj	7103	boardgames_chaosrune	minigames/game_gamesroom/general	configs/general.obj	medium	lostcity gamesroom; two games share
-obj	7105	boardgames_cosmicrune	minigames/game_gamesroom/general	configs/general.obj	medium	lostcity gamesroom; two games share
-obj	25708	boardgames_draughts_deathrune_king	minigames/game_gamesroom/general	configs/general.obj	medium	lostcity gamesroom; two games share
-obj	7098	boardgames_earthrune	minigames/game_gamesroom/general	configs/general.obj	medium	lostcity gamesroom; two games share
-obj	7096	boardgames_firerune	minigames/game_gamesroom/general	configs/general.obj	medium	lostcity gamesroom; two games share
-obj	7104	boardgames_lawrune	minigames/game_gamesroom/general	configs/general.obj	medium	lostcity gamesroom; two games share
-obj	7100	boardgames_mindrune	minigames/game_gamesroom/general	configs/general.obj	medium	lostcity gamesroom; two games share
-obj	7102	boardgames_naturerune	minigames/game_gamesroom/general	configs/general.obj	medium	lostcity gamesroom; two games share
-obj	7107	boardgames_soulrune	minigames/game_gamesroom/general	configs/general.obj	medium	lostcity gamesroom; two games share
-obj	7097	boardgames_waterrune	minigames/game_gamesroom/general	configs/general.obj	medium	lostcity gamesroom; two games share
-obj	31964	boat_repair_kit	sailing	configs/sailing.obj	medium	sailing scripts
-obj	31976	boat_repair_kit_camphor	sailing	configs/sailing.obj	medium	sailing scripts
-obj	31979	boat_repair_kit_ironwood	sailing	configs/sailing.obj	medium	sailing scripts
-obj	31973	boat_repair_kit_mahogany	sailing	configs/sailing.obj	medium	sailing scripts
-obj	31967	boat_repair_kit_oak	sailing	configs/sailing.obj	medium	sailing scripts
-obj	31982	boat_repair_kit_rosewood	sailing	configs/sailing.obj	medium	sailing scripts
-obj	31970	boat_repair_kit_teak	sailing	configs/sailing.obj	medium	sailing scripts
-obj	3807	bolt2	general	configs/bolts.obj	medium	bolts used by many features
-obj	3808	bolt3	general	configs/bolts.obj	medium	bolts used by many features
-obj	3809	bolt4	general	configs/bolts.obj	medium	bolts used by many features
-obj	31475	bolt_of_canvas	skill_crafting	configs/crafting.obj	medium	crafting script; cloth
-obj	31478	bolt_of_cotton	skill_crafting	configs/crafting.obj	medium	crafting script; cloth
-obj	31472	bolt_of_linen	skill_crafting	configs/crafting.obj	medium	crafting script; cloth
-obj	3810	bolts	general	configs/bolts.obj	medium	bolts used by many features
-obj	29574	bone_claw	bosses/boss_tormented_demons	configs/tormented_demons.obj	high	single script folder
-obj	13116	bonecrusher	general	configs/bonecrusher.obj	medium	general scripts
-obj	22986	bonecrusher_necklace	general	configs/bonecrusher.obj	medium	general scripts
+obj	9467	blurite_bar	skill_smithing	smithing.obj	high	smithing script and dbrows
+obj	7099	boardgames_airrune	minigames/game_gamesroom/general	general.obj	medium	lostcity gamesroom; two games share
+obj	7106	boardgames_bloodrune	minigames/game_gamesroom/general	general.obj	medium	lostcity gamesroom; two games share
+obj	7101	boardgames_bodyrune	minigames/game_gamesroom/general	general.obj	medium	lostcity gamesroom; two games share
+obj	7103	boardgames_chaosrune	minigames/game_gamesroom/general	general.obj	medium	lostcity gamesroom; two games share
+obj	7105	boardgames_cosmicrune	minigames/game_gamesroom/general	general.obj	medium	lostcity gamesroom; two games share
+obj	25708	boardgames_draughts_deathrune_king	minigames/game_gamesroom/general	general.obj	medium	lostcity gamesroom; two games share
+obj	7098	boardgames_earthrune	minigames/game_gamesroom/general	general.obj	medium	lostcity gamesroom; two games share
+obj	7096	boardgames_firerune	minigames/game_gamesroom/general	general.obj	medium	lostcity gamesroom; two games share
+obj	7104	boardgames_lawrune	minigames/game_gamesroom/general	general.obj	medium	lostcity gamesroom; two games share
+obj	7100	boardgames_mindrune	minigames/game_gamesroom/general	general.obj	medium	lostcity gamesroom; two games share
+obj	7102	boardgames_naturerune	minigames/game_gamesroom/general	general.obj	medium	lostcity gamesroom; two games share
+obj	7107	boardgames_soulrune	minigames/game_gamesroom/general	general.obj	medium	lostcity gamesroom; two games share
+obj	7097	boardgames_waterrune	minigames/game_gamesroom/general	general.obj	medium	lostcity gamesroom; two games share
+obj	31964	boat_repair_kit	sailing	sailing.obj	medium	sailing scripts
+obj	31976	boat_repair_kit_camphor	sailing	sailing.obj	medium	sailing scripts
+obj	31979	boat_repair_kit_ironwood	sailing	sailing.obj	medium	sailing scripts
+obj	31973	boat_repair_kit_mahogany	sailing	sailing.obj	medium	sailing scripts
+obj	31967	boat_repair_kit_oak	sailing	sailing.obj	medium	sailing scripts
+obj	31982	boat_repair_kit_rosewood	sailing	sailing.obj	medium	sailing scripts
+obj	31970	boat_repair_kit_teak	sailing	sailing.obj	medium	sailing scripts
+obj	3807	bolt2	general	bolts.obj	medium	bolts used by many features
+obj	3808	bolt3	general	bolts.obj	medium	bolts used by many features
+obj	3809	bolt4	general	bolts.obj	medium	bolts used by many features
+obj	31475	bolt_of_canvas	skill_crafting	crafting.obj	medium	crafting script; cloth
+obj	31478	bolt_of_cotton	skill_crafting	crafting.obj	medium	crafting script; cloth
+obj	31472	bolt_of_linen	skill_crafting	crafting.obj	medium	crafting script; cloth
+obj	3810	bolts	general	bolts.obj	medium	bolts used by many features
+obj	29574	bone_claw	bosses/boss_tormented_demons	tormented_demons.obj	high	single script folder
+obj	13116	bonecrusher	general	bonecrusher.obj	medium	general scripts
+obj	22986	bonecrusher_necklace	general	bonecrusher.obj	medium	general scripts
 obj	25818	book_of_the_dead	stay	-	high	no evidence
 obj	7162	book_recipie_pie	stay	-	high	no evidence
-obj	21387	bookofscrolls_empty	skill_magic	configs/magic.obj	high	single script folder
-obj	21389	bookofscrolls_charged	skill_magic	configs/magic.obj	high	single script folder
-obj	23037	boots_of_stone	skill_slayer	configs/slayer.obj	medium	slayer dbrow and shop
-obj	26856	boots_of_the_eye	minigames/minigame_gotr	configs/gotr.obj	medium	gotr shop dbrow
+obj	21387	bookofscrolls_empty	skill_magic	magic.obj	high	single script folder
+obj	21389	bookofscrolls_charged	skill_magic	magic.obj	high	single script folder
+obj	23037	boots_of_stone	skill_slayer	slayer.obj	medium	slayer dbrow and shop
+obj	26856	boots_of_the_eye	minigames/minigame_gotr	gotr.obj	medium	gotr shop dbrow
 obj	34655	borkpet	stay	-	high	no evidence
 obj	12694	boss_kills_chaosele	stay	-	high	no evidence
 obj	12693	boss_kills_kree	stay	-	high	no evidence
 obj	19662	botanical_pie	stay	-	high	no evidence
 obj	23002	bottled_dragonbreath	stay	-	high	no evidence
-obj	31949	bottled_storm	sailing	configs/sailing.obj	low	sailing dbrow
-obj	22994	bottomless_compost_bucket	skill_farming	configs/farming.obj	high	farming scripts
-obj	22997	bottomless_compost_bucket_filled	skill_farming	configs/farming.obj	high	farming scripts
+obj	31949	bottled_storm	sailing	sailing.obj	low	sailing dbrow
+obj	22994	bottomless_compost_bucket	skill_farming	farming.obj	high	farming scripts
+obj	22997	bottomless_compost_bucket_filled	skill_farming	farming.obj	high	farming scripts
 obj	33091	bottomless_milk_bucket	stay	-	high	no evidence
 obj	33089	bottomless_milk_bucket_filled	stay	-	high	no evidence
 obj	29647	bought_deadman_points	stay	-	high	no evidence
@@ -225,7 +225,7 @@ obj	26972	bought_speedrun_points	stay	-	high	no evidence
 obj	26974	bought_speedrun_trophies_bronze	stay	-	high	no evidence
 obj	27782	bought_speedrun_trophies_diamond	stay	-	high	no evidence
 obj	26978	bought_speedrun_trophies_gold	stay	-	high	no evidence
-obj	27916	morrigans_javelin_bh	minigames/game_bountyhunter	configs/bountyhunter.obj	medium	bh_ stem; bounty hunter shop dbrow
+obj	27916	morrigans_javelin_bh	minigames/game_bountyhunter	bountyhunter.obj	medium	bh_ stem; bounty hunter shop dbrow
 obj	26980	bought_speedrun_trophies_platinum	stay	-	high	no evidence
 obj	26976	bought_speedrun_trophies_silver	stay	-	high	no evidence
 obj	24972	bought_trailblazer_league_points	stay	-	high	no evidence
@@ -238,20 +238,20 @@ obj	22539	bought_twitch_jun18_package	stay	-	high	no evidence
 obj	22540	bought_twitch_jun18_package_unbuy	stay	-	high	no evidence
 obj	24995	bought_twitch_oct20_package	stay	-	high	no evidence
 obj	24997	bought_twitch_oct20_package_unbuy	stay	-	high	no evidence
-obj	12855	bounty_hat_hunter	minigames/game_bountyhunter	configs/bountyhunter.obj	medium	bh_ stem; bounty hunter shop dbrow
-obj	12856	bounty_hat_rogue	minigames/game_bountyhunter	configs/bountyhunter.obj	medium	bh_ stem; bounty hunter shop dbrow
-obj	12846	bounty_teleport_scroll	minigames/game_bountyhunter	configs/bountyhunter.obj	medium	bh_ stem; bounty hunter shop dbrow
+obj	12855	bounty_hat_hunter	minigames/game_bountyhunter	bountyhunter.obj	medium	bh_ stem; bounty hunter shop dbrow
+obj	12856	bounty_hat_rogue	minigames/game_bountyhunter	bountyhunter.obj	medium	bh_ stem; bounty hunter shop dbrow
+obj	12846	bounty_teleport_scroll	minigames/game_bountyhunter	bountyhunter.obj	medium	bh_ stem; bounty hunter shop dbrow
 obj	25869	bow_of_faerdhinen_infinite_dummy	stay	-	high	no evidence
-obj	7070	bowl_carne	skill_cooking	configs/cooking.obj	medium	bowl_ cooking dbrows
-obj	7072	bowl_chilli	skill_cooking	configs/cooking.obj	medium	bowl_ cooking dbrows
-obj	7062	bowl_chilli+carne	skill_cooking	configs/cooking.obj	medium	bowl_ cooking dbrows
+obj	7070	bowl_carne	skill_cooking	cooking.obj	medium	bowl_ cooking dbrows
+obj	7072	bowl_chilli	skill_cooking	cooking.obj	medium	bowl_ cooking dbrows
+obj	7062	bowl_chilli+carne	skill_cooking	cooking.obj	medium	bowl_ cooking dbrows
 obj	30981	bowl_damiana_tea	stay	-	high	no evidence
 obj	30983	bowl_damiana_tea_milky	stay	-	high	no evidence
 obj	30979	bowl_damiana_water	stay	-	high	no evidence
-obj	7064	bowl_egg+tomato	skill_cooking	configs/cooking.obj	medium	bowl_ cooking dbrows
-obj	7090	bowl_egg_burnt	skill_cooking	configs/cooking.obj	medium	bowl_ cooking dbrows
-obj	7076	bowl_egg_raw	skill_cooking	configs/cooking.obj	medium	bowl_ cooking dbrows
-obj	7078	bowl_egg_scrambled	skill_cooking	configs/cooking.obj	medium	bowl_ cooking dbrows
-obj	7074	bowl_garlic	skill_cooking	configs/cooking.obj	medium	bowl_ cooking dbrows
-loc	49122	dt2_ghorrock_sapphire_gate_closed	quests/quest_deserttreasureii	configs/deserttreasureii.loc	medium	dt2 stem; gate in ghorrock
+obj	7064	bowl_egg+tomato	skill_cooking	cooking.obj	medium	bowl_ cooking dbrows
+obj	7090	bowl_egg_burnt	skill_cooking	cooking.obj	medium	bowl_ cooking dbrows
+obj	7076	bowl_egg_raw	skill_cooking	cooking.obj	medium	bowl_ cooking dbrows
+obj	7078	bowl_egg_scrambled	skill_cooking	cooking.obj	medium	bowl_ cooking dbrows
+obj	7074	bowl_garlic	skill_cooking	cooking.obj	medium	bowl_ cooking dbrows
+loc	49122	dt2_ghorrock_sapphire_gate_closed	quests/quest_deserttreasureii	deserttreasureii.loc	medium	dt2 stem; gate in ghorrock
 obj	4456	bowl_hot_water	stay	-	high	no evidence

@@ -7,5 +7,5 @@
 - burgh_openfencegate_l: followed LostCity (quest_viking) though the only script folder is quest_inaidofthemyreque; alternative quests/quest_inaidofthemyreque or areas/area_burgh_de_rott.
 - varp_total_kraken_boss_kills: minigame_kraken (counter) vs scripts in skill_construction/interface_collection.
 - xbows_*_poisoned bolts to skill_combat (real obj lives there); other xbows_ to skill_fletching.
-- planks: general/configs/planks.obj (shared by sailing, construction, quests); alternative skill_construction.
+- planks: general/osrs243/planks.obj (shared by sailing, construction, quests); alternative skill_construction.
 - Placeholder objs with no evidence (yak, yellow, zamorak, zaros, xeric, wolfen, wom) left as stay.

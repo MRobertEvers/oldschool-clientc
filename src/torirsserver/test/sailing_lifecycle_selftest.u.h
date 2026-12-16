@@ -74,7 +74,7 @@ selftest_sailing_lifecycle(struct ToriRSServer* srv, struct ToriRSServerPlayer* 
      * [mapzone] script on its RIDER's engine queue (torirs_server_vessel.c
      * vessel_update_zones), although the rider's own feet stand on a deck pool
      * tile that is nowhere near it. [mapzone,0_43_54] is real content
-     * (skill_farming/scripts/farming_transmit.rs2:324, Catherby's herb patch
+     * (skill_farming/osrs243/farming_transmit.rs2:324, Catherby's herb patch
      * sync), used here only because it is a bound square; the mover is not
      * involved -- the latch reads the hull's root tile however it got there.
      */

@@ -1,6 +1,6 @@
 # The Corsair Curse, from RSProx
 
-Written 2026-10-23. The quest's content (`OSRS-Content/osrs-content/server/scripts/osrs243/quests/
+Written 2026-10-23. The quest's content (`OSRS-Content/osrs-content/scripts/quests/osrs243/
 quest_corsaircurse/`: `corsaircurse.rs2`, `cc_cutscenes.rs2`, `cc_ithoi.rs2`) was rebuilt from
 one recording:
 
@@ -187,11 +187,11 @@ are the test character's own hit sounds (518/520/521: it does not pray). Every p
 mood was checked against the 226 recorded pages: all match.
 
 Fixed on the way, outside the quest:
-- `general_use/scripts/spade.rs2`: every dig now sounds `digspade` (recorded 3 of 3).
-- `skill_combat/scripts/npc_combat_magic.rs2`: a player's first block against a caster went
+- `general_use/osrs243/spade.rs2`: every dig now sounds `digspade` (recorded 3 of 3).
+- `skill_combat/osrs243/npc_combat_magic.rs2`: a player's first block against a caster went
   out as seq 0 (`%varp_torirs_com_defendanim` filled only by the hit roll after it); recorded
   `human_sword_def` on the first cast.
-- `ladders_stairs/configs/maplink_landings.dbrow`: the cove's hut stairs, Ithoi's ramp and the
+- `ladders_stairs/osrs243/maplink_landings.dbrow`: the cove's hut stairs, Ithoi's ramp and the
   vine ladder's other three sides.
 
 ## Open

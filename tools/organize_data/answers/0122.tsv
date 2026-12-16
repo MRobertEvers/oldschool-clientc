@@ -1,51 +1,51 @@
 type	id	name	home_folder	home_file	confidence	reason
-obj	22429	placeholder_slepe_church_key	areas/area_slepe	configs/slepe.obj	medium	stem slepe_; declared folder
-obj	22425	placeholder_slepe_manuscript_buried_alive	areas/area_slepe	configs/slepe.obj	medium	stem slepe_; declared folder
-obj	22427	placeholder_slepe_manuscript_crombwick_deed	areas/area_slepe	configs/slepe.obj	medium	stem slepe_; declared folder
-obj	22423	placeholder_slepe_manuscript_elixir	areas/area_slepe	configs/slepe.obj	medium	stem slepe_; declared folder
-obj	17836	placeholder_slice_artifact_1_clean	quests/quest_anothersliceofham	configs/anothersliceofham.obj	medium	stem slice_; quest folder
-obj	17837	placeholder_slice_artifact_1_dirty	quests/quest_anothersliceofham	configs/anothersliceofham.obj	medium	stem slice_; quest folder
-obj	17842	placeholder_slice_artifact_2_clean	quests/quest_anothersliceofham	configs/anothersliceofham.obj	medium	stem slice_; quest folder
-obj	17843	placeholder_slice_artifact_2_dirty	quests/quest_anothersliceofham	configs/anothersliceofham.obj	medium	stem slice_; quest folder
-obj	17840	placeholder_slice_artifact_3_clean	quests/quest_anothersliceofham	configs/anothersliceofham.obj	medium	stem slice_; quest folder
-obj	17841	placeholder_slice_artifact_3_dirty	quests/quest_anothersliceofham	configs/anothersliceofham.obj	medium	stem slice_; quest folder
-obj	17844	placeholder_slice_artifact_4_clean	quests/quest_anothersliceofham	configs/anothersliceofham.obj	medium	stem slice_; quest folder
-obj	17845	placeholder_slice_artifact_4_dirty	quests/quest_anothersliceofham	configs/anothersliceofham.obj	medium	stem slice_; quest folder
-obj	17838	placeholder_slice_artifact_5_clean	quests/quest_anothersliceofham	configs/anothersliceofham.obj	medium	stem slice_; quest folder
-obj	17839	placeholder_slice_artifact_5_dirty	quests/quest_anothersliceofham	configs/anothersliceofham.obj	medium	stem slice_; quest folder
-obj	17846	placeholder_slice_artifact_6_clean	quests/quest_anothersliceofham	configs/anothersliceofham.obj	medium	stem slice_; quest folder
-obj	17847	placeholder_slice_artifact_6_dirty	quests/quest_anothersliceofham	configs/anothersliceofham.obj	medium	stem slice_; quest folder
-obj	17850	placeholder_slice_goblin_history_book	quests/quest_anothersliceofham	configs/anothersliceofham.obj	medium	stem slice_; quest folder
-obj	17848	placeholder_slice_teleport_artifact	quests/quest_anothersliceofham	configs/anothersliceofham.obj	medium	stem slice_; quest folder
-obj	17337	placeholder_slug2_crystal_ball	quests/quest_theslugmenace	configs/theslugmenace.obj	medium	stem slug2; slug menace quest
-obj	17340	placeholder_slug2_page1	quests/quest_theslugmenace	configs/theslugmenace.obj	medium	stem slug2; slug menace quest
-obj	17341	placeholder_slug2_page2	quests/quest_theslugmenace	configs/theslugmenace.obj	medium	stem slug2; slug menace quest
-obj	17342	placeholder_slug2_page3	quests/quest_theslugmenace	configs/theslugmenace.obj	medium	stem slug2; slug menace quest
-obj	17343	placeholder_slug2_page4a	quests/quest_theslugmenace	configs/theslugmenace.obj	medium	stem slug2; slug menace quest
-obj	17344	placeholder_slug2_page4b	quests/quest_theslugmenace	configs/theslugmenace.obj	medium	stem slug2; slug menace quest
-npc	1026	brawling_bandit	areas/area_wilderness	configs/bandit_camp.npc	high	LostCity bandit_camp; placed wilderness
-obj	17345	placeholder_slug2_page4c	quests/quest_theslugmenace	configs/theslugmenace.obj	medium	stem slug2; slug menace quest
-obj	17349	placeholder_slug2_rune_air	quests/quest_theslugmenace	configs/theslugmenace.obj	medium	stem slug2; slug menace quest
-obj	17348	placeholder_slug2_rune_air_blank	quests/quest_theslugmenace	configs/theslugmenace.obj	medium	stem slug2; slug menace quest
-obj	17351	placeholder_slug2_rune_earth	quests/quest_theslugmenace	configs/theslugmenace.obj	medium	stem slug2; slug menace quest
-obj	17350	placeholder_slug2_rune_earth_blank	quests/quest_theslugmenace	configs/theslugmenace.obj	medium	stem slug2; slug menace quest
-obj	17355	placeholder_slug2_rune_fire	quests/quest_theslugmenace	configs/theslugmenace.obj	medium	stem slug2; slug menace quest
-obj	17354	placeholder_slug2_rune_fire_blank	quests/quest_theslugmenace	configs/theslugmenace.obj	medium	stem slug2; slug menace quest
-obj	17353	placeholder_slug2_rune_mind	quests/quest_theslugmenace	configs/theslugmenace.obj	medium	stem slug2; slug menace quest
-obj	17352	placeholder_slug2_rune_mind_blank	quests/quest_theslugmenace	configs/theslugmenace.obj	medium	stem slug2; slug menace quest
-obj	17347	placeholder_slug2_rune_water	quests/quest_theslugmenace	configs/theslugmenace.obj	medium	stem slug2; slug menace quest
-obj	17346	placeholder_slug2_rune_water_blank	quests/quest_theslugmenace	configs/theslugmenace.obj	medium	stem slug2; slug menace quest
-obj	17339	placeholder_slug2_seaslug_young	quests/quest_theslugmenace	configs/theslugmenace.obj	medium	stem slug2; slug menace quest
-obj	17336	placeholder_slug2_slug_paste	quests/quest_theslugmenace	configs/theslugmenace.obj	medium	stem slug2; slug menace quest
-obj	17338	placeholder_slug2_transcript	quests/quest_theslugmenace	configs/theslugmenace.obj	medium	stem slug2; slug menace quest
+obj	22429	placeholder_slepe_church_key	areas/area_slepe	slepe.obj	medium	stem slepe_; declared folder
+obj	22425	placeholder_slepe_manuscript_buried_alive	areas/area_slepe	slepe.obj	medium	stem slepe_; declared folder
+obj	22427	placeholder_slepe_manuscript_crombwick_deed	areas/area_slepe	slepe.obj	medium	stem slepe_; declared folder
+obj	22423	placeholder_slepe_manuscript_elixir	areas/area_slepe	slepe.obj	medium	stem slepe_; declared folder
+obj	17836	placeholder_slice_artifact_1_clean	quests/quest_anothersliceofham	anothersliceofham.obj	medium	stem slice_; quest folder
+obj	17837	placeholder_slice_artifact_1_dirty	quests/quest_anothersliceofham	anothersliceofham.obj	medium	stem slice_; quest folder
+obj	17842	placeholder_slice_artifact_2_clean	quests/quest_anothersliceofham	anothersliceofham.obj	medium	stem slice_; quest folder
+obj	17843	placeholder_slice_artifact_2_dirty	quests/quest_anothersliceofham	anothersliceofham.obj	medium	stem slice_; quest folder
+obj	17840	placeholder_slice_artifact_3_clean	quests/quest_anothersliceofham	anothersliceofham.obj	medium	stem slice_; quest folder
+obj	17841	placeholder_slice_artifact_3_dirty	quests/quest_anothersliceofham	anothersliceofham.obj	medium	stem slice_; quest folder
+obj	17844	placeholder_slice_artifact_4_clean	quests/quest_anothersliceofham	anothersliceofham.obj	medium	stem slice_; quest folder
+obj	17845	placeholder_slice_artifact_4_dirty	quests/quest_anothersliceofham	anothersliceofham.obj	medium	stem slice_; quest folder
+obj	17838	placeholder_slice_artifact_5_clean	quests/quest_anothersliceofham	anothersliceofham.obj	medium	stem slice_; quest folder
+obj	17839	placeholder_slice_artifact_5_dirty	quests/quest_anothersliceofham	anothersliceofham.obj	medium	stem slice_; quest folder
+obj	17846	placeholder_slice_artifact_6_clean	quests/quest_anothersliceofham	anothersliceofham.obj	medium	stem slice_; quest folder
+obj	17847	placeholder_slice_artifact_6_dirty	quests/quest_anothersliceofham	anothersliceofham.obj	medium	stem slice_; quest folder
+obj	17850	placeholder_slice_goblin_history_book	quests/quest_anothersliceofham	anothersliceofham.obj	medium	stem slice_; quest folder
+obj	17848	placeholder_slice_teleport_artifact	quests/quest_anothersliceofham	anothersliceofham.obj	medium	stem slice_; quest folder
+obj	17337	placeholder_slug2_crystal_ball	quests/quest_theslugmenace	theslugmenace.obj	medium	stem slug2; slug menace quest
+obj	17340	placeholder_slug2_page1	quests/quest_theslugmenace	theslugmenace.obj	medium	stem slug2; slug menace quest
+obj	17341	placeholder_slug2_page2	quests/quest_theslugmenace	theslugmenace.obj	medium	stem slug2; slug menace quest
+obj	17342	placeholder_slug2_page3	quests/quest_theslugmenace	theslugmenace.obj	medium	stem slug2; slug menace quest
+obj	17343	placeholder_slug2_page4a	quests/quest_theslugmenace	theslugmenace.obj	medium	stem slug2; slug menace quest
+obj	17344	placeholder_slug2_page4b	quests/quest_theslugmenace	theslugmenace.obj	medium	stem slug2; slug menace quest
+npc	1026	brawling_bandit	areas/area_wilderness	bandit_camp.npc	high	LostCity bandit_camp; placed wilderness
+obj	17345	placeholder_slug2_page4c	quests/quest_theslugmenace	theslugmenace.obj	medium	stem slug2; slug menace quest
+obj	17349	placeholder_slug2_rune_air	quests/quest_theslugmenace	theslugmenace.obj	medium	stem slug2; slug menace quest
+obj	17348	placeholder_slug2_rune_air_blank	quests/quest_theslugmenace	theslugmenace.obj	medium	stem slug2; slug menace quest
+obj	17351	placeholder_slug2_rune_earth	quests/quest_theslugmenace	theslugmenace.obj	medium	stem slug2; slug menace quest
+obj	17350	placeholder_slug2_rune_earth_blank	quests/quest_theslugmenace	theslugmenace.obj	medium	stem slug2; slug menace quest
+obj	17355	placeholder_slug2_rune_fire	quests/quest_theslugmenace	theslugmenace.obj	medium	stem slug2; slug menace quest
+obj	17354	placeholder_slug2_rune_fire_blank	quests/quest_theslugmenace	theslugmenace.obj	medium	stem slug2; slug menace quest
+obj	17353	placeholder_slug2_rune_mind	quests/quest_theslugmenace	theslugmenace.obj	medium	stem slug2; slug menace quest
+obj	17352	placeholder_slug2_rune_mind_blank	quests/quest_theslugmenace	theslugmenace.obj	medium	stem slug2; slug menace quest
+obj	17347	placeholder_slug2_rune_water	quests/quest_theslugmenace	theslugmenace.obj	medium	stem slug2; slug menace quest
+obj	17346	placeholder_slug2_rune_water_blank	quests/quest_theslugmenace	theslugmenace.obj	medium	stem slug2; slug menace quest
+obj	17339	placeholder_slug2_seaslug_young	quests/quest_theslugmenace	theslugmenace.obj	medium	stem slug2; slug menace quest
+obj	17336	placeholder_slug2_slug_paste	quests/quest_theslugmenace	theslugmenace.obj	medium	stem slug2; slug menace quest
+obj	17338	placeholder_slug2_transcript	quests/quest_theslugmenace	theslugmenace.obj	medium	stem slug2; slug menace quest
 obj	15479	placeholder_smalloysterpearls	stay	-	high	placeholder; no home evidence
 obj	16802	placeholder_smashed_glass	stay	-	high	placeholder; no home evidence
 obj	27018	placeholder_smithing_catalyst	stay	-	high	placeholder; no home evidence
-obj	27028	placeholder_smithing_uniform_boots	skill_smithing	configs/smithing.obj	medium	smithing uniform; skill folder
-obj	27030	placeholder_smithing_uniform_gloves	skill_smithing	configs/smithing.obj	medium	smithing uniform; skill folder
-obj	27032	placeholder_smithing_uniform_gloves_ice	skill_smithing	configs/smithing.obj	medium	smithing uniform; skill folder
-obj	27026	placeholder_smithing_uniform_legs	skill_smithing	configs/smithing.obj	medium	smithing uniform; skill folder
-obj	27024	placeholder_smithing_uniform_torso	skill_smithing	configs/smithing.obj	medium	smithing uniform; skill folder
+obj	27028	placeholder_smithing_uniform_boots	skill_smithing	smithing.obj	medium	smithing uniform; skill folder
+obj	27030	placeholder_smithing_uniform_gloves	skill_smithing	smithing.obj	medium	smithing uniform; skill folder
+obj	27032	placeholder_smithing_uniform_gloves_ice	skill_smithing	smithing.obj	medium	smithing uniform; skill folder
+obj	27026	placeholder_smithing_uniform_legs	skill_smithing	smithing.obj	medium	smithing uniform; skill folder
+obj	27024	placeholder_smithing_uniform_torso	skill_smithing	smithing.obj	medium	smithing uniform; skill folder
 obj	28275	placeholder_smoke_quartz	stay	-	high	placeholder; no home evidence
 obj	15299	placeholder_smokepet	stay	-	high	placeholder; no home evidence
 obj	19264	placeholder_smokerune	stay	-	high	placeholder; no home evidence
@@ -62,14 +62,14 @@ obj	18878	placeholder_snail_corpse_cooked3	stay	-	high	placeholder; no home evid
 obj	34794	placeholder_snailquest_food	stay	-	high	placeholder; no home evidence
 obj	34796	placeholder_snailquest_healing_branch	stay	-	high	placeholder; no home evidence
 obj	34798	placeholder_snailquest_healing_dew	stay	-	high	placeholder; no home evidence
-npc	3105	hans	areas/lumbridge	configs/lumbridge.npc	high	LostCity lumbridge; placed lumbridge
+npc	3105	hans	areas/lumbridge	lumbridge.npc	high	LostCity lumbridge; placed lumbridge
 obj	34800	placeholder_snailquest_shelter	stay	-	high	placeholder; no home evidence
 obj	34803	placeholder_snailquest_snelm	stay	-	high	placeholder; no home evidence
 obj	16541	placeholder_snake_flute	stay	-	high	placeholder; no home evidence
 obj	15229	placeholder_snake_weed	stay	-	high	placeholder; no home evidence
-obj	15324	placeholder_snakeboss_book	minigames/minigame_zulrah	configs/zulrah.obj	medium	stem snakeboss; zulrah folder
-obj	15327	placeholder_snakeboss_eel	minigames/minigame_zulrah	configs/zulrah.obj	medium	stem snakeboss; zulrah folder
-obj	15323	placeholder_snakeboss_scale	minigames/minigame_zulrah	configs/zulrah.obj	medium	stem snakeboss; zulrah folder
+obj	15324	placeholder_snakeboss_book	minigames/minigame_zulrah	zulrah.obj	medium	stem snakeboss; zulrah folder
+obj	15327	placeholder_snakeboss_eel	minigames/minigame_zulrah	zulrah.obj	medium	stem snakeboss; zulrah folder
+obj	15323	placeholder_snakeboss_scale	minigames/minigame_zulrah	zulrah.obj	medium	stem snakeboss; zulrah folder
 obj	15302	placeholder_snakepet	stay	-	high	placeholder; no home evidence
 obj	15304	placeholder_snakepet_blue	stay	-	high	placeholder; no home evidence
 obj	15303	placeholder_snakepet_orange	stay	-	high	placeholder; no home evidence
@@ -95,44 +95,44 @@ obj	25579	placeholder_soaked_page	stay	-	high	placeholder; no home evidence
 obj	16298	placeholder_soda_ash	stay	-	high	placeholder; no home evidence
 obj	16288	placeholder_softclay	stay	-	high	placeholder; no home evidence
 obj	30069	placeholder_soiled_page	stay	-	high	placeholder; no home evidence
-obj	28961	placeholder_solhereditpet	minigames/minigame_colosseum	configs/colosseum.obj	medium	sol heredit pet; colosseum
-obj	18685	placeholder_sos_boots	areas/area_stronghold	configs/stronghold.obj	medium	stem sos_; stronghold of security
-obj	18686	placeholder_sos_boots2	areas/area_stronghold	configs/stronghold.obj	medium	stem sos_; stronghold of security
-obj	28673	placeholder_sos_boots3	areas/area_stronghold	configs/stronghold.obj	medium	stem sos_; stronghold of security
-obj	18690	placeholder_sos_half_sceptre1	areas/area_stronghold	configs/stronghold.obj	medium	stem sos_; stronghold of security
-obj	18691	placeholder_sos_half_sceptre2	areas/area_stronghold	configs/stronghold.obj	medium	stem sos_; stronghold of security
-npc	2971	fairy_queen_multi2	quests/quest_fairytale2	configs/fairytale2.npc	high	fairytale2 script; fairy queen
-obj	18687	placeholder_sos_half_skull1	areas/area_stronghold	configs/stronghold.obj	medium	stem sos_; stronghold of security
-obj	18688	placeholder_sos_half_skull2	areas/area_stronghold	configs/stronghold.obj	medium	stem sos_; stronghold of security
-obj	18692	placeholder_sos_sceptre	areas/area_stronghold	configs/stronghold.obj	medium	stem sos_; stronghold of security
-obj	18683	placeholder_sos_security_book	areas/area_stronghold	configs/stronghold.obj	medium	stem sos_; stronghold of security
-obj	18689	placeholder_sos_skull	areas/area_stronghold	configs/stronghold.obj	medium	stem sos_; stronghold of security
-obj	25140	placeholder_sos_skull_sceptre_fragments	areas/area_stronghold	configs/stronghold.obj	medium	stem sos_; stronghold of security
-obj	18684	placeholder_sos_stronghold_book	areas/area_stronghold	configs/stronghold.obj	medium	stem sos_; stronghold of security
-obj	23797	placeholder_sote_baxtorian_book	quests/quest_songoftheelves	configs/songoftheelves.obj	medium	stem sote_; song of the elves
-obj	23805	placeholder_sote_crystal_dust	quests/quest_songoftheelves	configs/songoftheelves.obj	medium	stem sote_; song of the elves
-obj	23811	placeholder_sote_crystal_seed	quests/quest_songoftheelves	configs/songoftheelves.obj	medium	stem sote_; song of the elves
-obj	23809	placeholder_sote_crystal_seed_dead	quests/quest_songoftheelves	configs/songoftheelves.obj	medium	stem sote_; song of the elves
-obj	23803	placeholder_sote_crystal_seed_old	quests/quest_songoftheelves	configs/songoftheelves.obj	medium	stem sote_; song of the elves
-obj	23813	placeholder_sote_orb	quests/quest_songoftheelves	configs/songoftheelves.obj	medium	stem sote_; song of the elves
+obj	28961	placeholder_solhereditpet	minigames/minigame_colosseum	colosseum.obj	medium	sol heredit pet; colosseum
+obj	18685	placeholder_sos_boots	areas/area_stronghold	stronghold.obj	medium	stem sos_; stronghold of security
+obj	18686	placeholder_sos_boots2	areas/area_stronghold	stronghold.obj	medium	stem sos_; stronghold of security
+obj	28673	placeholder_sos_boots3	areas/area_stronghold	stronghold.obj	medium	stem sos_; stronghold of security
+obj	18690	placeholder_sos_half_sceptre1	areas/area_stronghold	stronghold.obj	medium	stem sos_; stronghold of security
+obj	18691	placeholder_sos_half_sceptre2	areas/area_stronghold	stronghold.obj	medium	stem sos_; stronghold of security
+npc	2971	fairy_queen_multi2	quests/quest_fairytale2	fairytale2.npc	high	fairytale2 script; fairy queen
+obj	18687	placeholder_sos_half_skull1	areas/area_stronghold	stronghold.obj	medium	stem sos_; stronghold of security
+obj	18688	placeholder_sos_half_skull2	areas/area_stronghold	stronghold.obj	medium	stem sos_; stronghold of security
+obj	18692	placeholder_sos_sceptre	areas/area_stronghold	stronghold.obj	medium	stem sos_; stronghold of security
+obj	18683	placeholder_sos_security_book	areas/area_stronghold	stronghold.obj	medium	stem sos_; stronghold of security
+obj	18689	placeholder_sos_skull	areas/area_stronghold	stronghold.obj	medium	stem sos_; stronghold of security
+obj	25140	placeholder_sos_skull_sceptre_fragments	areas/area_stronghold	stronghold.obj	medium	stem sos_; stronghold of security
+obj	18684	placeholder_sos_stronghold_book	areas/area_stronghold	stronghold.obj	medium	stem sos_; stronghold of security
+obj	23797	placeholder_sote_baxtorian_book	quests/quest_songoftheelves	songoftheelves.obj	medium	stem sote_; song of the elves
+obj	23805	placeholder_sote_crystal_dust	quests/quest_songoftheelves	songoftheelves.obj	medium	stem sote_; song of the elves
+obj	23811	placeholder_sote_crystal_seed	quests/quest_songoftheelves	songoftheelves.obj	medium	stem sote_; song of the elves
+obj	23809	placeholder_sote_crystal_seed_dead	quests/quest_songoftheelves	songoftheelves.obj	medium	stem sote_; song of the elves
+obj	23803	placeholder_sote_crystal_seed_old	quests/quest_songoftheelves	songoftheelves.obj	medium	stem sote_; song of the elves
+obj	23813	placeholder_sote_orb	quests/quest_songoftheelves	songoftheelves.obj	medium	stem sote_; song of the elves
 obj	25347	placeholder_soul_cape_blue	stay	-	high	placeholder; no home evidence
 obj	25345	placeholder_soul_cape_red	stay	-	high	placeholder; no home evidence
-obj	25341	placeholder_soul_wars_ectoplasmator	minigames/minigame_soul_wars	configs/soul_wars.obj	medium	stem soul_wars; declared folder
-obj	25343	placeholder_soul_wars_spoils	minigames/minigame_soul_wars	configs/soul_wars.obj	medium	stem soul_wars; declared folder
-obj	25198	placeholder_soul_wars_tut_book	minigames/minigame_soul_wars	configs/soul_wars.obj	medium	stem soul_wars; declared folder
+obj	25341	placeholder_soul_wars_ectoplasmator	minigames/minigame_soul_wars	soul_wars.obj	medium	stem soul_wars; declared folder
+obj	25343	placeholder_soul_wars_spoils	minigames/minigame_soul_wars	soul_wars.obj	medium	stem soul_wars; declared folder
+obj	25198	placeholder_soul_wars_tut_book	minigames/minigame_soul_wars	soul_wars.obj	medium	stem soul_wars; declared folder
 obj	28322	placeholder_soulreaper_axe_eye	stay	-	high	placeholder; no home evidence
 obj	28320	placeholder_soulreaper_axe_head	stay	-	high	placeholder; no home evidence
 obj	28326	placeholder_soulreaper_axe_lure	stay	-	high	placeholder; no home evidence
 obj	28324	placeholder_soulreaper_axe_staff	stay	-	high	placeholder; no home evidence
 obj	13711	placeholder_soulrune	stay	-	high	placeholder; no home evidence
-obj	25349	placeholder_soulwarspet_blue	minigames/minigame_soul_wars	configs/soul_wars.obj	medium	stem soul_wars; declared folder
+obj	25349	placeholder_soulwarspet_blue	minigames/minigame_soul_wars	soul_wars.obj	medium	stem soul_wars; declared folder
 obj	13876	placeholder_spade	stay	-	high	placeholder; no home evidence
-obj	34496	placeholder_spaniel_black_object	quests/quest_ruffsituation	configs/ruffsituation.obj	medium	adoptable dog pets; declared folder
-obj	34568	placeholder_spaniel_black_puppy_object	quests/quest_ruffsituation	configs/ruffsituation.obj	medium	adoptable dog pets; declared folder
-obj	34492	placeholder_spaniel_red_object	quests/quest_ruffsituation	configs/ruffsituation.obj	medium	adoptable dog pets; declared folder
-obj	34564	placeholder_spaniel_red_puppy_object	quests/quest_ruffsituation	configs/ruffsituation.obj	medium	adoptable dog pets; declared folder
-obj	34494	placeholder_spaniel_white_object	quests/quest_ruffsituation	configs/ruffsituation.obj	medium	adoptable dog pets; declared folder
-obj	34566	placeholder_spaniel_white_puppy_object	quests/quest_ruffsituation	configs/ruffsituation.obj	medium	adoptable dog pets; declared folder
+obj	34496	placeholder_spaniel_black_object	quests/quest_ruffsituation	ruffsituation.obj	medium	adoptable dog pets; declared folder
+obj	34568	placeholder_spaniel_black_puppy_object	quests/quest_ruffsituation	ruffsituation.obj	medium	adoptable dog pets; declared folder
+obj	34492	placeholder_spaniel_red_object	quests/quest_ruffsituation	ruffsituation.obj	medium	adoptable dog pets; declared folder
+obj	34564	placeholder_spaniel_red_puppy_object	quests/quest_ruffsituation	ruffsituation.obj	medium	adoptable dog pets; declared folder
+obj	34494	placeholder_spaniel_white_object	quests/quest_ruffsituation	ruffsituation.obj	medium	adoptable dog pets; declared folder
+obj	34566	placeholder_spaniel_white_puppy_object	quests/quest_ruffsituation	ruffsituation.obj	medium	adoptable dog pets; declared folder
 obj	16612	placeholder_specimen_brush	stay	-	high	placeholder; no home evidence
 obj	16611	placeholder_specimen_jar	stay	-	high	placeholder; no home evidence
 obj	15334	placeholder_spectral_sigil	stay	-	high	placeholder; no home evidence
@@ -140,7 +140,7 @@ obj	27419	placeholder_speedrun_trophy_bronze	stay	-	high	placeholder; no home ev
 obj	27784	placeholder_speedrun_trophy_diamond	stay	-	high	placeholder; no home evidence
 obj	27423	placeholder_speedrun_trophy_gold	stay	-	high	placeholder; no home evidence
 obj	27425	placeholder_speedrun_trophy_platinum	stay	-	high	placeholder; no home evidence
-npc	139	poh_steel_dragon	skill_construction	configs/construction.npc	medium	poh dragon; construction scripts
+npc	139	poh_steel_dragon	skill_construction	construction.npc	medium	poh dragon; construction scripts
 obj	27421	placeholder_speedrun_trophy_silver	stay	-	high	placeholder; no home evidence
 obj	27417	placeholder_speedy_teleport_scroll	stay	-	high	placeholder; no home evidence
 obj	19195	placeholder_spicespot	stay	-	high	placeholder; no home evidence
@@ -150,10 +150,10 @@ obj	15394	placeholder_spiked_vambraces	stay	-	high	placeholder; no home evidence
 obj	18946	placeholder_spinach_roll	stay	-	high	placeholder; no home evidence
 obj	18160	placeholder_spinning_plate	stay	-	high	placeholder; no home evidence
 obj	18161	placeholder_spinning_plate_broken	stay	-	high	placeholder; no home evidence
-obj	25599	placeholder_spirit_angler_boots	minigames/minigame_tempoross	configs/tempoross.obj	medium	spirit angler outfit; tempoross
-obj	25593	placeholder_spirit_angler_hat	minigames/minigame_tempoross	configs/tempoross.obj	medium	spirit angler outfit; tempoross
-obj	25597	placeholder_spirit_angler_legs	minigames/minigame_tempoross	configs/tempoross.obj	medium	spirit angler outfit; tempoross
-obj	25595	placeholder_spirit_angler_top	minigames/minigame_tempoross	configs/tempoross.obj	medium	spirit angler outfit; tempoross
+obj	25599	placeholder_spirit_angler_boots	minigames/minigame_tempoross	tempoross.obj	medium	spirit angler outfit; tempoross
+obj	25593	placeholder_spirit_angler_hat	minigames/minigame_tempoross	tempoross.obj	medium	spirit angler outfit; tempoross
+obj	25597	placeholder_spirit_angler_legs	minigames/minigame_tempoross	tempoross.obj	medium	spirit angler outfit; tempoross
+obj	25595	placeholder_spirit_angler_top	minigames/minigame_tempoross	tempoross.obj	medium	spirit angler outfit; tempoross
 obj	25589	placeholder_spirit_flakes	stay	-	high	placeholder; no home evidence
 obj	13821	placeholder_spirit_roots	stay	-	high	placeholder; no home evidence
 obj	13764	placeholder_spirit_tree_seed	stay	-	high	placeholder; no home evidence
@@ -173,11 +173,11 @@ obj	31571	placeholder_squid_paste	stay	-	high	placeholder; no home evidence
 obj	27791	placeholder_stackable_nightshade	stay	-	high	placeholder; no home evidence
 obj	13694	placeholder_stafforb	stay	-	high	placeholder; no home evidence
 obj	16492	placeholder_stake	stay	-	high	placeholder; no home evidence
-obj	25528	placeholder_star_dust	minigames/game_shootingstars	configs/star.obj	medium	shooting stars items
-obj	25548	placeholder_star_fragment	minigames/game_shootingstars	configs/star.obj	medium	shooting stars items
-obj	25536	placeholder_star_pack_essence	minigames/game_shootingstars	configs/star.obj	medium	shooting stars items
-obj	25534	placeholder_star_pack_softclay	minigames/game_shootingstars	configs/star.obj	medium	shooting stars items
-obj	25538	placeholder_star_reward_gem_bag	minigames/game_shootingstars	configs/star.obj	medium	shooting stars items
+obj	25528	placeholder_star_dust	minigames/game_shootingstars	star.obj	medium	shooting stars items
+obj	25548	placeholder_star_fragment	minigames/game_shootingstars	star.obj	medium	shooting stars items
+obj	25536	placeholder_star_pack_essence	minigames/game_shootingstars	star.obj	medium	shooting stars items
+obj	25534	placeholder_star_pack_softclay	minigames/game_shootingstars	star.obj	medium	shooting stars items
+obj	25538	placeholder_star_reward_gem_bag	minigames/game_shootingstars	star.obj	medium	shooting stars items
 obj	22627	placeholder_statius_full_helm	stay	-	high	placeholder; no home evidence
 obj	22630	placeholder_statius_platebody	stay	-	high	placeholder; no home evidence
 obj	27911	placeholder_statius_warhammer_bh_inactive	stay	-	high	placeholder; no home evidence
@@ -203,13 +203,13 @@ obj	20189	placeholder_steel_platelegs_trim	stay	-	high	placeholder; no home evid
 obj	20177	placeholder_steel_plateskirt_gold	stay	-	high	placeholder; no home evidence
 obj	20192	placeholder_steel_plateskirt_trim	stay	-	high	placeholder; no home evidence
 obj	30897	placeholder_steel_ring	stay	-	high	placeholder; no home evidence
-npc	13622	slayer_master_5_duradel	skill_slayer	configs/slayer_master.npc	medium	slayer master; skill_slayer script
+npc	13622	slayer_master_5_duradel	skill_slayer	slayer_master.npc	medium	slayer master; skill_slayer script
 obj	14583	placeholder_steel_unlitarrow	stay	-	high	placeholder; no home evidence
 obj	19194	placeholder_stew	stay	-	high	placeholder; no home evidence
 obj	17090	placeholder_stolen_gold	stay	-	high	placeholder; no home evidence
 obj	24739	placeholder_strange_old_lockpick	stay	-	high	placeholder; no home evidence
 obj	24742	placeholder_strange_old_lockpick_full	stay	-	high	placeholder; no home evidence
-obj	28472	placeholder_stranglewood_stink_bomb	areas/area_stranglewood	configs/stranglewood.obj	medium	stem stranglewood; area folder
+obj	28472	placeholder_stranglewood_stink_bomb	areas/area_stranglewood	stranglewood.obj	medium	stem stranglewood; area folder
 obj	13860	placeholder_strawberry	stay	-	high	placeholder; no home evidence
 obj	13801	placeholder_strawberry_seed	stay	-	high	placeholder; no home evidence
 obj	16012	placeholder_strawboater_black	stay	-	high	placeholder; no home evidence
@@ -241,13 +241,13 @@ obj	17273	placeholder_sulphuric_broline	stay	-	high	placeholder; no home evidenc
 obj	16190	placeholder_summer2015_mask	stay	-	high	placeholder; no home evidence
 obj	19191	placeholder_summer_pie	stay	-	high	placeholder; no home evidence
 obj	29380	placeholder_sun_kissed_bone	stay	-	high	placeholder; no home evidence
-varp	6098	varp_hc_stockmarket_rank84	player	configs/varp_defaults.varp	medium	varp_hc_stockmarket_rank family player
+varp	6098	varp_hc_stockmarket_rank84	player	varp_defaults.varp	medium	varp_hc_stockmarket_rank family player
 obj	29411	placeholder_sunbeam_ale	stay	-	high	placeholder; no home evidence
-obj	28938	placeholder_sunfire_body	minigames/minigame_colosseum	configs/colosseum.obj	medium	sunfire fanatic; colosseum reward
-obj	28935	placeholder_sunfire_helm	minigames/minigame_colosseum	configs/colosseum.obj	medium	sunfire fanatic; colosseum reward
-obj	28941	placeholder_sunfire_legs	minigames/minigame_colosseum	configs/colosseum.obj	medium	sunfire fanatic; colosseum reward
+obj	28938	placeholder_sunfire_body	minigames/minigame_colosseum	colosseum.obj	medium	sunfire fanatic; colosseum reward
+obj	28935	placeholder_sunfire_helm	minigames/minigame_colosseum	colosseum.obj	medium	sunfire fanatic; colosseum reward
+obj	28941	placeholder_sunfire_legs	minigames/minigame_colosseum	colosseum.obj	medium	sunfire fanatic; colosseum reward
 obj	28930	placeholder_sunfirerune	stay	-	high	placeholder; no home evidence
-obj	28925	placeholder_sunfiresplinter	minigames/minigame_colosseum	configs/colosseum.obj	medium	sunfire fanatic; colosseum reward
+obj	28925	placeholder_sunfiresplinter	minigames/minigame_colosseum	colosseum.obj	medium	sunfire fanatic; colosseum reward
 obj	35034	placeholder_sunken_treasure	stay	-	high	placeholder; no home evidence
 obj	28873	placeholder_sunlight_antelope_bolt	stay	-	high	placeholder; no home evidence
 obj	28886	placeholder_sunlight_antler	stay	-	high	placeholder; no home evidence

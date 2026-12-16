@@ -1,257 +1,257 @@
 type	id	name	home_folder	home_file	confidence	reason
-spotanim	689	dust_hands_spotanim	quests/quest_corsaircurse	configs/corsaircurse.spotanim	low	names corsaircurse
-spotanim	346	dwarf_rock_explosion	general	configs/dwarf.spotanim	low	dwarf effects; near general
-spotanim	33	dwarf_stone_throw_launch	general	configs/dwarf.spotanim	low	dwarf effects; near general
-spotanim	32	dwarf_stone_throw_travel	general	configs/dwarf.spotanim	low	dwarf effects; near general
-spotanim	1277	easter06_egg_1	seasonal	configs/seasonal.spotanim	medium	holiday or echo event
-spotanim	1278	easter06_egg_2	seasonal	configs/seasonal.spotanim	medium	holiday or echo event
-spotanim	1279	easter06_egg_3	seasonal	configs/seasonal.spotanim	medium	holiday or echo event
-spotanim	1280	easter06_egg_4	seasonal	configs/seasonal.spotanim	medium	holiday or echo event
-spotanim	1281	easter06_egg_5	seasonal	configs/seasonal.spotanim	medium	holiday or echo event
-spotanim	1282	easter06_egg_6	seasonal	configs/seasonal.spotanim	medium	holiday or echo event
-spotanim	1527	easter18_handegg_travel_guth	seasonal	configs/seasonal.spotanim	medium	holiday or echo event
-spotanim	1526	easter18_handegg_travel_sara	seasonal	configs/seasonal.spotanim	medium	holiday or echo event
-spotanim	1528	easter18_handegg_travel_zam	seasonal	configs/seasonal.spotanim	medium	holiday or echo event
-spotanim	1680	easter19_egg_dance_spot	seasonal	configs/seasonal.spotanim	medium	holiday or echo event
-spotanim	2070	easter22_crate_spawn	seasonal	configs/seasonal.spotanim	medium	holiday or echo event
-spotanim	2071	easter22_crate_survey	seasonal	configs/seasonal.spotanim	medium	holiday or echo event
-spotanim	3178	echo_akkha_lightning	seasonal	configs/seasonal.spotanim	medium	holiday or echo event
-spotanim	3167	echo_dagannoth_spine_spotanim_travel	seasonal	configs/seasonal.spotanim	medium	holiday or echo event
-spotanim	3170	echo_dagannoth_whirlpool	seasonal	configs/seasonal.spotanim	medium	holiday or echo event
-spotanim	3034	echo_dagboss_poison_proj	seasonal	configs/seasonal.spotanim	medium	holiday or echo event
-spotanim	3035	echo_dagboss_poison_splash	seasonal	configs/seasonal.spotanim	medium	holiday or echo event
-spotanim	3169	echo_failedspell_impact	seasonal	configs/seasonal.spotanim	medium	holiday or echo event
-spotanim	3043	echo_hunllef_antiprayer_impact	seasonal	configs/seasonal.spotanim	medium	holiday or echo event
-spotanim	3042	echo_hunllef_antiprayer_travel	seasonal	configs/seasonal.spotanim	medium	holiday or echo event
-spotanim	3171	echo_kalphite_glow	seasonal	configs/seasonal.spotanim	medium	holiday or echo event
-spotanim	3174	echo_kalphite_glow_impact	seasonal	configs/seasonal.spotanim	medium	holiday or echo event
-spotanim	3173	echo_kalphite_glow_travel	seasonal	configs/seasonal.spotanim	medium	holiday or echo event
-spotanim	3172	echo_kalphite_queen_glow	seasonal	configs/seasonal.spotanim	medium	holiday or echo event
-spotanim	238	enchant_ring	skill_magic	configs/magic.spotanim	high	used by enchant spell dbrows
-spotanim	3176	echo_kalphite_queen_spine	seasonal	configs/seasonal.spotanim	medium	holiday or echo event
-spotanim	3175	echo_kalphite_spine	seasonal	configs/seasonal.spotanim	medium	holiday or echo event
-spotanim	3029	echo_thermy_proj	seasonal	configs/seasonal.spotanim	medium	holiday or echo event
-spotanim	3168	echo_waterwave_travel	seasonal	configs/seasonal.spotanim	medium	holiday or echo event
-spotanim	3865	stymphike_spear_travel	skill_hunter	configs/hunter.spotanim	high	used by stymphike hunter script
-spotanim	808	elem2_extractor_chair_electocution_spot_anim	quests/quest_elementalworkshopii	configs/elementalworkshopii.spotanim	medium	names elementalworkshopii
-spotanim	807	elem2_extractor_chair_spot_anim	quests/quest_elementalworkshopii	configs/elementalworkshopii.spotanim	medium	names elementalworkshopii
-spotanim	810	elemental_mind_helm_equip	quests/quest_elementalworkshopii	configs/elementalworkshopii.spotanim	medium	names elementalworkshopii
-spotanim	811	elemental_mind_helm_equip_purple	quests/quest_elementalworkshopii	configs/elementalworkshopii.spotanim	medium	names elementalworkshopii
-spotanim	809	elemental_mind_shield_equip	quests/quest_elementalworkshopii	configs/elementalworkshopii.spotanim	medium	names elementalworkshopii
-spotanim	244	elemental_shield_equip	quests/quest_elemental_workshop	configs/elemental_workshop.spotanim	low	elemental shield quest item
-spotanim	487	elid_rope_hold_spotanim	quests/quest_spiritsoftheelid	configs/spiritsoftheelid.spotanim	high	names spiritsoftheelid
-spotanim	321	elysian_shield_defend_spotanim	skill_combat	configs/combat.spotanim	medium	weapon or spell effect; combat
-spotanim	713	emote_duststamp_spot	interface_emote	configs/emote.spotanim	high	emote spotanim
-spotanim	3230	emote_duststamp_spot_loop	interface_emote	configs/emote.spotanim	high	emote spotanim
-spotanim	712	emote_lightbulb_spot	interface_emote	configs/emote.spotanim	high	emote spotanim
-spotanim	52	enchanted_vial_launch	minigames/minigame_cox	configs/cox.spotanim	low	near cox ids
-spotanim	51	enchanted_vial_travel	minigames/minigame_cox	configs/cox.spotanim	low	near cox ids
-spotanim	3345	entangle_impact_no_red	quests/quest_finaldawn	configs/finaldawn.spotanim	low	near finaldawn ids
-spotanim	1254	entangle_web	skill_combat	configs/combat.spotanim	medium	weapon or spell effect; combat
-spotanim	1697	essyllt_shove	quests/quest_songoftheelves	configs/songoftheelves.spotanim	low	near dark_lord ids; songoftheelves
-spotanim	2526	explosive_vial_travel	bosses/boss_dt2	configs/dt2.spotanim	low	near boss_dt2 ids
-spotanim	568	fairy_flower_enchant	general	configs/fairy_flower.spotanim	medium	used by fairy tale and rings
-spotanim	569	fairy_flower_ring	general	configs/fairy_flower.spotanim	medium	used by fairy tale and rings
-spotanim	2540	fairy_flower_ring_short	general	configs/fairy_flower.spotanim	medium	used by fairy tale and rings
-spotanim	923	falcon_hit_anim	skill_hunter	configs/hunter.spotanim	high	falconry hunter
-spotanim	925	falcon_hit_post1	skill_hunter	configs/hunter.spotanim	high	falconry hunter
-spotanim	926	falcon_hit_post2	skill_hunter	configs/hunter.spotanim	high	falconry hunter
-spotanim	927	falcon_hit_post3	skill_hunter	configs/hunter.spotanim	high	falconry hunter
-spotanim	924	falcon_hit_post_anim	skill_hunter	configs/hunter.spotanim	high	falconry hunter
-spotanim	919	falcon_launch_anim1	skill_hunter	configs/hunter.spotanim	high	falconry hunter
-spotanim	920	falcon_launch_anim2	skill_hunter	configs/hunter.spotanim	high	falconry hunter
-spotanim	921	falcon_launch_anim3	skill_hunter	configs/hunter.spotanim	high	falconry hunter
-spotanim	922	falcon_travel_anim	skill_hunter	configs/hunter.spotanim	high	falconry hunter
-spotanim	591	fatty_boom_boom_spot	quests/quest_recipefordisaster	configs/recipefordisaster.spotanim	high	rfd cast; near recipefordisaster
-spotanim	602	fatty_cabbage	quests/quest_recipefordisaster	configs/recipefordisaster.spotanim	high	rfd cast; near recipefordisaster
-spotanim	592	fatty_cake1	quests/quest_recipefordisaster	configs/recipefordisaster.spotanim	high	rfd cast; near recipefordisaster
-spotanim	593	fatty_cake2	quests/quest_recipefordisaster	configs/recipefordisaster.spotanim	high	rfd cast; near recipefordisaster
-spotanim	594	fatty_cake3	quests/quest_recipefordisaster	configs/recipefordisaster.spotanim	high	rfd cast; near recipefordisaster
-spotanim	595	fatty_cake4	quests/quest_recipefordisaster	configs/recipefordisaster.spotanim	high	rfd cast; near recipefordisaster
-spotanim	26	fire_arrow_launch	skill_combat	configs/combat.spotanim	high	arrow effect
-spotanim	17	fire_arrow_travel	skill_combat	configs/combat.spotanim	high	arrow effect
-spotanim	3205	fire_minion_death_spotanim	seasonal	configs/seasonal.spotanim	low	near seasonal ids
-spotanim	3207	fire_minion_explode_spotanim	seasonal	configs/seasonal.spotanim	low	near seasonal ids
-spotanim	3204	fire_minion_spawn_spotanim	seasonal	configs/seasonal.spotanim	low	near seasonal ids
-spotanim	3290	fireblast_impact_large	skill_combat	configs/combat.spotanim	low	fire blast; siblings in combat
-spotanim	1	firebreath_attack	npc	configs/dragon.spotanim	medium	dragon scripts use it
-spotanim	357	firewarrior_flames	quests/quest_deserttreasure	configs/deserttreasure.spotanim	medium	fire warrior; near deserttreasure
-spotanim	597	flambeed	quests/quest_recipefordisaster	configs/recipefordisaster.spotanim	high	rfd cast; near recipefordisaster
-spotanim	397	flob	minigames/minigame_barrows	configs/barrows.spotanim	low	near barrows ids
-spotanim	2573	forestry_dryad_despawn	forestry	configs/forestry.spotanim	high	forestry stem; names forestry
-spotanim	2572	forestry_dryad_spawn	forestry	configs/forestry.spotanim	high	forestry stem; names forestry
-spotanim	2581	forestry_pheasant_land	forestry	configs/forestry.spotanim	high	forestry stem; names forestry
-spotanim	2370	forestry_poh_bees_attack	forestry	configs/forestry.spotanim	high	forestry stem; names forestry
-spotanim	1407	fossil_mine_gasjump	areas/area_fossil_island	configs/fossil_island.spotanim	medium	fossil stem; names fossil_island
-spotanim	1406	fossil_mine_stalactite	minigames/minigame_volcanic_mine	configs/volcanic_mine.spotanim	medium	names volcanic_mine
-spotanim	1410	fossil_mushroom_bed_fade	areas/area_fossil_island	configs/fossil_island.spotanim	medium	fossil stem; names fossil_island
-spotanim	1411	fossil_mushroom_bounce	areas/area_fossil_island	configs/fossil_island.spotanim	medium	fossil stem; names fossil_island
-spotanim	1408	fossil_projectile_hoopsnake	areas/area_fossil_island	configs/fossil_island.spotanim	medium	fossil stem; names fossil_island
-spotanim	1409	fossil_tablet_volcano_spot	areas/area_fossil_island	configs/fossil_island.spotanim	medium	fossil stem; names fossil_island
-spotanim	1401	fossil_wyvern_player_releasing_charge	areas/area_fossil_island	configs/fossil_island.spotanim	medium	fossil stem; names fossil_island
-spotanim	1402	fossil_wyvern_shield_attack_spotanim	areas/area_fossil_island	configs/fossil_island.spotanim	medium	fossil stem; names fossil_island
-spotanim	1400	fossil_wyvern_shield_charge_five	areas/area_fossil_island	configs/fossil_island.spotanim	medium	fossil stem; names fossil_island
-spotanim	1399	fossil_wyvern_shield_charge_four	areas/area_fossil_island	configs/fossil_island.spotanim	medium	fossil stem; names fossil_island
-spotanim	1396	fossil_wyvern_shield_charge_one	areas/area_fossil_island	configs/fossil_island.spotanim	medium	fossil stem; names fossil_island
-spotanim	1398	fossil_wyvern_shield_charge_three	areas/area_fossil_island	configs/fossil_island.spotanim	medium	fossil stem; names fossil_island
-spotanim	1397	fossil_wyvern_shield_charge_two	areas/area_fossil_island	configs/fossil_island.spotanim	medium	fossil stem; names fossil_island
-spotanim	1261	fountain_of_rune_airrune	minigames/minigame_fountain_of_rune	configs/fountain_of_rune.spotanim	medium	fountain of rune stem
-spotanim	1269	fountain_of_rune_bloodrune	minigames/minigame_fountain_of_rune	configs/fountain_of_rune.spotanim	medium	fountain of rune stem
-spotanim	1266	fountain_of_rune_bodyrune	minigames/minigame_fountain_of_rune	configs/fountain_of_rune.spotanim	medium	fountain of rune stem
-spotanim	1267	fountain_of_rune_chaosrune	minigames/minigame_fountain_of_rune	configs/fountain_of_rune.spotanim	medium	fountain of rune stem
-spotanim	1270	fountain_of_rune_cosmicrune	minigames/minigame_fountain_of_rune	configs/fountain_of_rune.spotanim	medium	fountain of rune stem
-spotanim	1268	fountain_of_rune_deathrune	minigames/minigame_fountain_of_rune	configs/fountain_of_rune.spotanim	medium	fountain of rune stem
-spotanim	1263	fountain_of_rune_earthrune	minigames/minigame_fountain_of_rune	configs/fountain_of_rune.spotanim	medium	fountain of rune stem
-spotanim	1264	fountain_of_rune_firerune	minigames/minigame_fountain_of_rune	configs/fountain_of_rune.spotanim	medium	fountain of rune stem
-spotanim	1265	fountain_of_rune_mindrune	minigames/minigame_fountain_of_rune	configs/fountain_of_rune.spotanim	medium	fountain of rune stem
-spotanim	1271	fountain_of_rune_naturerune	minigames/minigame_fountain_of_rune	configs/fountain_of_rune.spotanim	medium	fountain of rune stem
-spotanim	1262	fountain_of_rune_waterrune	minigames/minigame_fountain_of_rune	configs/fountain_of_rune.spotanim	medium	fountain of rune stem
-spotanim	1498	fountain_of_rune_wrathrune	minigames/minigame_fountain_of_rune	configs/fountain_of_rune.spotanim	medium	fountain of rune stem
-spotanim	3472	frostbreath_attack	npc	configs/dragon.spotanim	medium	dragon scripts use it
-spotanim	2113	fx_beam_attack02	minigames/minigame_toa	configs/toa.spotanim	high	toa family
-spotanim	2115	fx_beam_attack04	minigames/minigame_toa	configs/toa.spotanim	high	toa family
-spotanim	2352	fx_callisto_enrage	bosses/boss_wilderness_singles	configs/wilderness_singles.spotanim	medium	wilderness boss effects
-spotanim	2353	fx_callisto_enrage_small	bosses/boss_wilderness_singles	configs/wilderness_singles.spotanim	medium	wilderness boss effects
-spotanim	2351	fx_callisto_ranged_impact	bosses/boss_wilderness_singles	configs/wilderness_singles.spotanim	medium	wilderness boss effects
-spotanim	2350	fx_callisto_ranged_projectile	bosses/boss_wilderness_singles	configs/wilderness_singles.spotanim	medium	wilderness boss effects
-spotanim	2349	fx_callisto_ranged_spotanim	bosses/boss_wilderness_singles	configs/wilderness_singles.spotanim	medium	wilderness boss effects
-spotanim	2343	fx_callisto_trap	bosses/boss_wilderness_singles	configs/wilderness_singles.spotanim	medium	wilderness boss effects
-spotanim	286	regicide_barrelflight	quests/quest_regicide	configs/regicide.spotanim	high	used by regicide script
-spotanim	2362	fx_cave_spider	skill_combat	configs/combat.spotanim	medium	weapon or spell effect; combat
-spotanim	2364	fx_dagger01_candle01_special	skill_combat	configs/combat.spotanim	medium	weapon or spell effect; combat
-spotanim	2365	fx_emote_party01_active	interface_emote	configs/emote.spotanim	high	emote spotanim
-spotanim	3032	fx_khopesh_lightning_basic	skill_combat	configs/combat.spotanim	medium	weapon or spell effect; combat
-spotanim	3033	fx_khopesh_lightning_special	skill_combat	configs/combat.spotanim	medium	weapon or spell effect; combat
-spotanim	3031	fx_khopesh_lightning_special_extra	skill_combat	configs/combat.spotanim	medium	weapon or spell effect; combat
-spotanim	3030	fx_khopesh_special	skill_combat	configs/combat.spotanim	medium	weapon or spell effect; combat
-spotanim	2341	fx_ursine01_special	bosses/boss_wilderness_singles	configs/wilderness_singles.spotanim	medium	wilderness boss effects
-spotanim	2342	fx_ursine02_special	bosses/boss_wilderness_singles	configs/wilderness_singles.spotanim	medium	wilderness boss effects
-spotanim	2359	fx_venenatis_magic_impact	bosses/boss_araxxor	configs/araxxor.spotanim	medium	venenatis siblings homed boss_araxxor
-spotanim	2358	fx_venenatis_magic_projectile	bosses/boss_araxxor	configs/araxxor.spotanim	medium	venenatis siblings homed boss_araxxor
-spotanim	2357	fx_venenatis_ranged_impact	bosses/boss_araxxor	configs/araxxor.spotanim	medium	venenatis siblings homed boss_araxxor
-spotanim	2356	fx_venenatis_ranged_projectile	bosses/boss_araxxor	configs/araxxor.spotanim	medium	venenatis siblings homed boss_araxxor
-spotanim	2361	fx_venenatis_web_impact	bosses/boss_araxxor	configs/araxxor.spotanim	medium	venenatis siblings homed boss_araxxor
-spotanim	2360	fx_venenatis_web_projectile	bosses/boss_araxxor	configs/araxxor.spotanim	medium	venenatis siblings homed boss_araxxor
-spotanim	2344	fx_vetion_attack_magic_01	bosses/boss_wilderness_singles	configs/wilderness_singles.spotanim	medium	wilderness boss effects
-spotanim	2345	fx_vetion_attack_magic_02	bosses/boss_wilderness_singles	configs/wilderness_singles.spotanim	medium	wilderness boss effects
-spotanim	2346	fx_vetion_attack_magic_impact_01	bosses/boss_wilderness_singles	configs/wilderness_singles.spotanim	medium	wilderness boss effects
-spotanim	2347	fx_vetion_attack_magic_impact_02	bosses/boss_wilderness_singles	configs/wilderness_singles.spotanim	medium	wilderness boss effects
-spotanim	2348	fx_vetion_attack_melee	bosses/boss_wilderness_singles	configs/wilderness_singles.spotanim	medium	wilderness boss effects
-spotanim	2201	fx_wardens02_bloodwave01	minigames/minigame_toa	configs/toa.spotanim	high	toa family
-spotanim	2202	fx_wardens02_bloodwave02	minigames/minigame_toa	configs/toa.spotanim	high	toa family
-spotanim	2124	fx_weapon_slam_with_bubbles	skill_combat	configs/combat.spotanim	medium	weapon or spell effect; combat
-spotanim	2355	fx_webweaver01_impact_spotanim	skill_combat	configs/combat.spotanim	medium	weapon or spell effect; combat
-spotanim	2354	fx_webweaver01_launch_spotanim	skill_combat	configs/combat.spotanim	medium	weapon or spell effect; combat
-spotanim	1491	galvek_area_travel	quests/quest_dragonslayer2	configs/dragonslayer2.spotanim	high	galvek ds2 boss
-spotanim	1467	galvek_boom	quests/quest_dragonslayer2	configs/dragonslayer2.spotanim	high	galvek ds2 boss
-spotanim	4316	vfx_ocellus_soul_fragment_ocellus_levitating_idle	areas/area_guthixian_archive	configs/guthixian_archive.spotanim	high	used by tfa scripts
-spotanim	1494	galvek_earth_impact	quests/quest_dragonslayer2	configs/dragonslayer2.spotanim	high	galvek ds2 boss
-spotanim	1493	galvek_earth_proj	quests/quest_dragonslayer2	configs/dragonslayer2.spotanim	high	galvek ds2 boss
-spotanim	1495	galvek_fire_proj	quests/quest_dragonslayer2	configs/dragonslayer2.spotanim	high	galvek ds2 boss
-spotanim	1492	galvek_teleport	quests/quest_dragonslayer2	configs/dragonslayer2.spotanim	high	galvek ds2 boss
-spotanim	1497	galvek_water_proj	quests/quest_dragonslayer2	configs/dragonslayer2.spotanim	high	galvek ds2 boss
-spotanim	1496	galvek_wind_proj	quests/quest_dragonslayer2	configs/dragonslayer2.spotanim	high	galvek ds2 boss
-spotanim	711	game_brew_bottle_machine_steam	minigames/minigame_trouble_brewing	configs/trouble_brewing.spotanim	medium	brew stem; near brew ids
-spotanim	4443	garboss_debris_shadow_red_60	minigames/minigame_grotesque	configs/grotesque.spotanim	low	typo gargboss; near archive
-spotanim	1446	gargboss_debris_shadow_90	general	configs/debris_shadow.spotanim	medium	used by many boss scripts
-spotanim	1447	gargboss_debris_shadow_120	general	configs/debris_shadow.spotanim	medium	used by many boss scripts
-spotanim	1448	gargboss_debris_shadow_150	general	configs/debris_shadow.spotanim	medium	used by many boss scripts
-spotanim	1449	gargboss_debris_shadow_180	minigames/minigame_grotesque	configs/grotesque.spotanim	medium	gargoyle boss family
-spotanim	1889	gargboss_debris_shadow_210	minigames/minigame_grotesque	configs/grotesque.spotanim	medium	gargoyle boss family
-spotanim	1890	gargboss_debris_shadow_240	minigames/minigame_grotesque	configs/grotesque.spotanim	medium	gargoyle boss family
-spotanim	1938	gargboss_debris_shadow_270	minigames/minigame_grotesque	configs/grotesque.spotanim	medium	gargoyle boss family
-spotanim	1939	gargboss_debris_shadow_300	minigames/minigame_grotesque	configs/grotesque.spotanim	medium	gargoyle boss family
-spotanim	3996	gargboss_debris_shadow_30	minigames/minigame_grotesque	configs/grotesque.spotanim	medium	gargoyle boss family
-spotanim	4000	gargboss_debris_shadow_120_dark	minigames/minigame_grotesque	configs/grotesque.spotanim	medium	gargoyle boss family
-spotanim	4442	gargboss_debris_shadow_120_small	minigames/minigame_grotesque	configs/grotesque.spotanim	medium	gargoyle boss family
-spotanim	4001	gargboss_debris_shadow_150_dark	minigames/minigame_grotesque	configs/grotesque.spotanim	medium	gargoyle boss family
-spotanim	4002	gargboss_debris_shadow_180_dark	minigames/minigame_grotesque	configs/grotesque.spotanim	medium	gargoyle boss family
-spotanim	3291	gargboss_debris_shadow_180_large	minigames/minigame_grotesque	configs/grotesque.spotanim	medium	gargoyle boss family
-spotanim	4003	gargboss_debris_shadow_180_large_dark	minigames/minigame_grotesque	configs/grotesque.spotanim	medium	gargoyle boss family
-spotanim	4004	gargboss_debris_shadow_210_dark	minigames/minigame_grotesque	configs/grotesque.spotanim	medium	gargoyle boss family
-spotanim	4005	gargboss_debris_shadow_240_dark	minigames/minigame_grotesque	configs/grotesque.spotanim	medium	gargoyle boss family
-spotanim	4006	gargboss_debris_shadow_270_dark	minigames/minigame_grotesque	configs/grotesque.spotanim	medium	gargoyle boss family
-spotanim	3292	gargboss_debris_shadow_270_large	minigames/minigame_grotesque	configs/grotesque.spotanim	medium	gargoyle boss family
-spotanim	4007	gargboss_debris_shadow_300_dark	minigames/minigame_grotesque	configs/grotesque.spotanim	medium	gargoyle boss family
-spotanim	3293	gargboss_debris_shadow_300_large	minigames/minigame_grotesque	configs/grotesque.spotanim	medium	gargoyle boss family
-spotanim	3997	gargboss_debris_shadow_30_dark	minigames/minigame_grotesque	configs/grotesque.spotanim	medium	gargoyle boss family
-spotanim	3998	gargboss_debris_shadow_60_dark	minigames/minigame_grotesque	configs/grotesque.spotanim	medium	gargoyle boss family
-spotanim	2299	gargboss_debris_shadow_60_small	minigames/minigame_grotesque	configs/grotesque.spotanim	medium	gargoyle boss family
-spotanim	3999	gargboss_debris_shadow_90_dark	minigames/minigame_grotesque	configs/grotesque.spotanim	medium	gargoyle boss family
-spotanim	2380	gargboss_debris_shadow_90_small	minigames/minigame_grotesque	configs/grotesque.spotanim	medium	gargoyle boss family
-spotanim	1441	gargboss_healing_sphere_large	minigames/minigame_grotesque	configs/grotesque.spotanim	medium	gargoyle boss family
-spotanim	1442	gargboss_healing_sphere_large_impact	minigames/minigame_grotesque	configs/grotesque.spotanim	medium	gargoyle boss family
-spotanim	1439	gargboss_healing_sphere_med	minigames/minigame_grotesque	configs/grotesque.spotanim	medium	gargoyle boss family
-spotanim	1440	gargboss_healing_sphere_med_impact	minigames/minigame_grotesque	configs/grotesque.spotanim	medium	gargoyle boss family
-spotanim	1437	gargboss_healing_sphere_small	minigames/minigame_grotesque	configs/grotesque.spotanim	medium	gargoyle boss family
-spotanim	1438	gargboss_healing_sphere_small_impact	minigames/minigame_grotesque	configs/grotesque.spotanim	medium	gargoyle boss family
-spotanim	2776	gargboss_rain_shadow_90	minigames/minigame_grotesque	configs/grotesque.spotanim	medium	gargoyle boss family
-spotanim	1444	gargboss_standard_ranged_projectile	minigames/minigame_grotesque	configs/grotesque.spotanim	medium	gargoyle boss family
-spotanim	1445	gargboss_stun_ranged_projectile	minigames/minigame_grotesque	configs/grotesque.spotanim	medium	gargoyle boss family
-spotanim	1313	gargoyle_rock_travel	skill_slayer	configs/slayer.spotanim	medium	gargoyle slayer monster
-spotanim	1312	gargoyle_stoning_impact	skill_slayer	configs/slayer.spotanim	medium	gargoyle slayer monster
-spotanim	599	gelatinoth_ranged	quests/quest_recipefordisaster	configs/recipefordisaster.spotanim	high	rfd cast; near recipefordisaster
-spotanim	1424	gg_dawn_lightning_1	minigames/minigame_grotesque	configs/grotesque.spotanim	medium	gargoyle boss family
-spotanim	1425	gg_dawn_lightning_2	minigames/minigame_grotesque	configs/grotesque.spotanim	medium	gargoyle boss family
-spotanim	1426	gg_dawn_lightning_3	minigames/minigame_grotesque	configs/grotesque.spotanim	medium	gargoyle boss family
-spotanim	1427	gg_dawn_lightning_4	minigames/minigame_grotesque	configs/grotesque.spotanim	medium	gargoyle boss family
-spotanim	1428	gg_dawn_lightning_5	minigames/minigame_grotesque	configs/grotesque.spotanim	medium	gargoyle boss family
-spotanim	1429	gg_dawn_lightning_6	minigames/minigame_grotesque	configs/grotesque.spotanim	medium	gargoyle boss family
-spotanim	1430	gg_dawn_lightning_7	minigames/minigame_grotesque	configs/grotesque.spotanim	medium	gargoyle boss family
-spotanim	1431	gg_dawn_lightning_8	minigames/minigame_grotesque	configs/grotesque.spotanim	medium	gargoyle boss family
-spotanim	3040	gg_dawn_lightning_fast	minigames/minigame_grotesque	configs/grotesque.spotanim	medium	gargoyle boss family
-spotanim	1416	gg_dusk_lightning_1	minigames/minigame_grotesque	configs/grotesque.spotanim	medium	gargoyle boss family
-spotanim	1417	gg_dusk_lightning_2	minigames/minigame_grotesque	configs/grotesque.spotanim	medium	gargoyle boss family
-spotanim	1418	gg_dusk_lightning_3	minigames/minigame_grotesque	configs/grotesque.spotanim	medium	gargoyle boss family
-spotanim	1419	gg_dusk_lightning_4	minigames/minigame_grotesque	configs/grotesque.spotanim	medium	gargoyle boss family
-spotanim	1420	gg_dusk_lightning_5	minigames/minigame_grotesque	configs/grotesque.spotanim	medium	gargoyle boss family
-spotanim	1421	gg_dusk_lightning_6	minigames/minigame_grotesque	configs/grotesque.spotanim	medium	gargoyle boss family
-spotanim	1422	gg_dusk_lightning_7	minigames/minigame_grotesque	configs/grotesque.spotanim	medium	gargoyle boss family
-spotanim	1423	gg_dusk_lightning_8	minigames/minigame_grotesque	configs/grotesque.spotanim	medium	gargoyle boss family
-spotanim	1434	gg_dusk_lightning_enraged	minigames/minigame_grotesque	configs/grotesque.spotanim	medium	gargoyle boss family
-spotanim	3041	gg_dusk_lightning_enraged_start	minigames/minigame_grotesque	configs/grotesque.spotanim	medium	gargoyle boss family
-spotanim	1858	ghostly_grasp_miss_spotanim	skill_magic	configs/magic.spotanim	high	spell spotanim; names magic
-spotanim	7	giant_teleport	areas/draynor	configs/draynor_manor.spotanim	low	near draynor ids
-spotanim	6	giantspider_teleport	areas/draynor	configs/draynor_manor.spotanim	low	near draynor ids
-spotanim	55	gnomeball_travel	minigames/game_gnomeball	configs/gnomeball.spotanim	medium	gnomeball stem
-spotanim	74	goblin_rpg_launch	npc	configs/goblin.spotanim	low	generic goblin attack
-spotanim	313	goblin_rpg_splash	npc	configs/goblin.spotanim	low	generic goblin attack
-spotanim	312	goblin_rpg_travel	npc	configs/goblin.spotanim	low	generic goblin attack
-spotanim	405	goblincaves_roofcollapse	general	configs/goblincaves.spotanim	low	names general
-spotanim	406	goblincaves_roofcollapse2	general	configs/goblincaves.spotanim	low	names general
-spotanim	1186	goblinraid_bow_launch	skill_combat	configs/combat.spotanim	low	names skill_combat
-spotanim	1187	goblinraid_bow_travel	skill_combat	configs/combat.spotanim	low	names skill_combat
-spotanim	1199	godwars_armadyl_avatar_wind_attack_spotanim	areas/area_godwars	configs/godwars.spotanim	high	godwars stem; neighbours
-spotanim	1203	godwars_bandos_spot	areas/area_godwars	configs/godwars.spotanim	high	godwars stem; neighbours
-spotanim	1206	godwars_godsword_armadyl_spot	areas/area_godwars	configs/godwars.spotanim	high	godwars stem; neighbours
-spotanim	1208	godwars_godsword_bandos_spot	areas/area_godwars	configs/godwars.spotanim	high	godwars stem; neighbours
-spotanim	1207	godwars_godsword_saradomin_spot	areas/area_godwars	configs/godwars.spotanim	high	godwars stem; neighbours
-spotanim	1205	godwars_godsword_zamorak_spot	areas/area_godwars	configs/godwars.spotanim	high	godwars stem; neighbours
-spotanim	1204	godwars_saradomin_sword_attack_spot	areas/area_godwars	configs/godwars.spotanim	high	godwars stem; neighbours
-spotanim	1224	godwars_zamorak_magic_attack_spot	areas/area_godwars	configs/godwars.spotanim	high	godwars stem; neighbours
-spotanim	1910	gold_tknife_launch	skill_combat	configs/combat.spotanim	medium	weapon or spell effect; combat
-spotanim	1909	gold_tknife_travel	skill_combat	configs/combat.spotanim	medium	weapon or spell effect; combat
-spotanim	1485	golem_ranged_travel	npc	configs/golem.spotanim	low	golem attack; no clear owner
-spotanim	968	golem_rock_projectile_spotanim	npc	configs/golem.spotanim	low	golem attack; no clear owner
-spotanim	1878	greater_corruption_cast_spotanim	skill_magic	configs/magic.spotanim	high	spell spotanim; names magic
-spotanim	4050	vfx_smork_napalm_splat_spotanim01_270	areas/area_guthixian_archive	configs/guthixian_archive.spotanim	high	used by tfa scripts
-spotanim	1880	greater_corruption_hit_spotanim	skill_magic	configs/magic.spotanim	high	spell spotanim; names magic
-spotanim	3039	green_breath	npc	configs/dragon.spotanim	medium	dragon scripts use it
-spotanim	1077	grim_beanstalk_growing_spotanim	quests/quest_grimtales	configs/grimtales.spotanim	medium	names grimtales
-spotanim	1078	grim_experiment_no2_projectile_anim	quests/quest_grimtales	configs/grimtales.spotanim	medium	names grimtales
-spotanim	3460	gryphon_ranged_impact	minigames/minigame_dom	configs/dom.spotanim	low	names minigame_dom
-spotanim	3459	gryphon_ranged_projectile	minigames/minigame_dom	configs/dom.spotanim	low	names minigame_dom
-spotanim	3461	gryphon_spit_attack_projectile	minigames/minigame_dom	configs/dom.spotanim	low	names minigame_dom
-spotanim	3463	gryphon_spit_e	minigames/minigame_dom	configs/dom.spotanim	low	names minigame_dom
-spotanim	3462	gryphon_spit_n	minigames/minigame_dom	configs/dom.spotanim	low	names minigame_dom
-spotanim	3467	gryphon_spit_ne	minigames/minigame_dom	configs/dom.spotanim	low	names minigame_dom
-spotanim	3466	gryphon_spit_nw	minigames/minigame_dom	configs/dom.spotanim	low	names minigame_dom
-spotanim	3464	gryphon_spit_s	minigames/minigame_dom	configs/dom.spotanim	low	names minigame_dom
-spotanim	3468	gryphon_spit_se	minigames/minigame_dom	configs/dom.spotanim	low	names minigame_dom
-spotanim	3469	gryphon_spit_sw	minigames/minigame_dom	configs/dom.spotanim	low	names minigame_dom
-spotanim	3465	gryphon_spit_w	minigames/minigame_dom	configs/dom.spotanim	low	names minigame_dom
-spotanim	859	gub_nose_glow_spotanim	seasonal	configs/seasonal.spotanim	medium	holiday or echo event
-spotanim	862	gub_xmas_2006_snowball_impact_anim	seasonal	configs/seasonal.spotanim	medium	holiday or echo event
-spotanim	771	bkfortress_cabbage_thrown	quests/quest_blackknight	configs/blackknight.spotanim	high	used by blackknight script
-spotanim	861	gub_xmas_2006_snowball_throw_proj_anim	seasonal	configs/seasonal.spotanim	medium	holiday or echo event
-spotanim	860	gub_xmas_2006_snowball_throw_spotanim	seasonal	configs/seasonal.spotanim	medium	holiday or echo event
+spotanim	689	dust_hands_spotanim	quests/quest_corsaircurse	corsaircurse.spotanim	low	names corsaircurse
+spotanim	346	dwarf_rock_explosion	general	dwarf.spotanim	low	dwarf effects; near general
+spotanim	33	dwarf_stone_throw_launch	general	dwarf.spotanim	low	dwarf effects; near general
+spotanim	32	dwarf_stone_throw_travel	general	dwarf.spotanim	low	dwarf effects; near general
+spotanim	1277	easter06_egg_1	seasonal	seasonal.spotanim	medium	holiday or echo event
+spotanim	1278	easter06_egg_2	seasonal	seasonal.spotanim	medium	holiday or echo event
+spotanim	1279	easter06_egg_3	seasonal	seasonal.spotanim	medium	holiday or echo event
+spotanim	1280	easter06_egg_4	seasonal	seasonal.spotanim	medium	holiday or echo event
+spotanim	1281	easter06_egg_5	seasonal	seasonal.spotanim	medium	holiday or echo event
+spotanim	1282	easter06_egg_6	seasonal	seasonal.spotanim	medium	holiday or echo event
+spotanim	1527	easter18_handegg_travel_guth	seasonal	seasonal.spotanim	medium	holiday or echo event
+spotanim	1526	easter18_handegg_travel_sara	seasonal	seasonal.spotanim	medium	holiday or echo event
+spotanim	1528	easter18_handegg_travel_zam	seasonal	seasonal.spotanim	medium	holiday or echo event
+spotanim	1680	easter19_egg_dance_spot	seasonal	seasonal.spotanim	medium	holiday or echo event
+spotanim	2070	easter22_crate_spawn	seasonal	seasonal.spotanim	medium	holiday or echo event
+spotanim	2071	easter22_crate_survey	seasonal	seasonal.spotanim	medium	holiday or echo event
+spotanim	3178	echo_akkha_lightning	seasonal	seasonal.spotanim	medium	holiday or echo event
+spotanim	3167	echo_dagannoth_spine_spotanim_travel	seasonal	seasonal.spotanim	medium	holiday or echo event
+spotanim	3170	echo_dagannoth_whirlpool	seasonal	seasonal.spotanim	medium	holiday or echo event
+spotanim	3034	echo_dagboss_poison_proj	seasonal	seasonal.spotanim	medium	holiday or echo event
+spotanim	3035	echo_dagboss_poison_splash	seasonal	seasonal.spotanim	medium	holiday or echo event
+spotanim	3169	echo_failedspell_impact	seasonal	seasonal.spotanim	medium	holiday or echo event
+spotanim	3043	echo_hunllef_antiprayer_impact	seasonal	seasonal.spotanim	medium	holiday or echo event
+spotanim	3042	echo_hunllef_antiprayer_travel	seasonal	seasonal.spotanim	medium	holiday or echo event
+spotanim	3171	echo_kalphite_glow	seasonal	seasonal.spotanim	medium	holiday or echo event
+spotanim	3174	echo_kalphite_glow_impact	seasonal	seasonal.spotanim	medium	holiday or echo event
+spotanim	3173	echo_kalphite_glow_travel	seasonal	seasonal.spotanim	medium	holiday or echo event
+spotanim	3172	echo_kalphite_queen_glow	seasonal	seasonal.spotanim	medium	holiday or echo event
+spotanim	238	enchant_ring	skill_magic	magic.spotanim	high	used by enchant spell dbrows
+spotanim	3176	echo_kalphite_queen_spine	seasonal	seasonal.spotanim	medium	holiday or echo event
+spotanim	3175	echo_kalphite_spine	seasonal	seasonal.spotanim	medium	holiday or echo event
+spotanim	3029	echo_thermy_proj	seasonal	seasonal.spotanim	medium	holiday or echo event
+spotanim	3168	echo_waterwave_travel	seasonal	seasonal.spotanim	medium	holiday or echo event
+spotanim	3865	stymphike_spear_travel	skill_hunter	hunter.spotanim	high	used by stymphike hunter script
+spotanim	808	elem2_extractor_chair_electocution_spot_anim	quests/quest_elementalworkshopii	elementalworkshopii.spotanim	medium	names elementalworkshopii
+spotanim	807	elem2_extractor_chair_spot_anim	quests/quest_elementalworkshopii	elementalworkshopii.spotanim	medium	names elementalworkshopii
+spotanim	810	elemental_mind_helm_equip	quests/quest_elementalworkshopii	elementalworkshopii.spotanim	medium	names elementalworkshopii
+spotanim	811	elemental_mind_helm_equip_purple	quests/quest_elementalworkshopii	elementalworkshopii.spotanim	medium	names elementalworkshopii
+spotanim	809	elemental_mind_shield_equip	quests/quest_elementalworkshopii	elementalworkshopii.spotanim	medium	names elementalworkshopii
+spotanim	244	elemental_shield_equip	quests/quest_elemental_workshop	elemental_workshop.spotanim	low	elemental shield quest item
+spotanim	487	elid_rope_hold_spotanim	quests/quest_spiritsoftheelid	spiritsoftheelid.spotanim	high	names spiritsoftheelid
+spotanim	321	elysian_shield_defend_spotanim	skill_combat	combat.spotanim	medium	weapon or spell effect; combat
+spotanim	713	emote_duststamp_spot	interface_emote	emote.spotanim	high	emote spotanim
+spotanim	3230	emote_duststamp_spot_loop	interface_emote	emote.spotanim	high	emote spotanim
+spotanim	712	emote_lightbulb_spot	interface_emote	emote.spotanim	high	emote spotanim
+spotanim	52	enchanted_vial_launch	minigames/minigame_cox	cox.spotanim	low	near cox ids
+spotanim	51	enchanted_vial_travel	minigames/minigame_cox	cox.spotanim	low	near cox ids
+spotanim	3345	entangle_impact_no_red	quests/quest_finaldawn	finaldawn.spotanim	low	near finaldawn ids
+spotanim	1254	entangle_web	skill_combat	combat.spotanim	medium	weapon or spell effect; combat
+spotanim	1697	essyllt_shove	quests/quest_songoftheelves	songoftheelves.spotanim	low	near dark_lord ids; songoftheelves
+spotanim	2526	explosive_vial_travel	bosses/boss_dt2	dt2.spotanim	low	near boss_dt2 ids
+spotanim	568	fairy_flower_enchant	general	fairy_flower.spotanim	medium	used by fairy tale and rings
+spotanim	569	fairy_flower_ring	general	fairy_flower.spotanim	medium	used by fairy tale and rings
+spotanim	2540	fairy_flower_ring_short	general	fairy_flower.spotanim	medium	used by fairy tale and rings
+spotanim	923	falcon_hit_anim	skill_hunter	hunter.spotanim	high	falconry hunter
+spotanim	925	falcon_hit_post1	skill_hunter	hunter.spotanim	high	falconry hunter
+spotanim	926	falcon_hit_post2	skill_hunter	hunter.spotanim	high	falconry hunter
+spotanim	927	falcon_hit_post3	skill_hunter	hunter.spotanim	high	falconry hunter
+spotanim	924	falcon_hit_post_anim	skill_hunter	hunter.spotanim	high	falconry hunter
+spotanim	919	falcon_launch_anim1	skill_hunter	hunter.spotanim	high	falconry hunter
+spotanim	920	falcon_launch_anim2	skill_hunter	hunter.spotanim	high	falconry hunter
+spotanim	921	falcon_launch_anim3	skill_hunter	hunter.spotanim	high	falconry hunter
+spotanim	922	falcon_travel_anim	skill_hunter	hunter.spotanim	high	falconry hunter
+spotanim	591	fatty_boom_boom_spot	quests/quest_recipefordisaster	recipefordisaster.spotanim	high	rfd cast; near recipefordisaster
+spotanim	602	fatty_cabbage	quests/quest_recipefordisaster	recipefordisaster.spotanim	high	rfd cast; near recipefordisaster
+spotanim	592	fatty_cake1	quests/quest_recipefordisaster	recipefordisaster.spotanim	high	rfd cast; near recipefordisaster
+spotanim	593	fatty_cake2	quests/quest_recipefordisaster	recipefordisaster.spotanim	high	rfd cast; near recipefordisaster
+spotanim	594	fatty_cake3	quests/quest_recipefordisaster	recipefordisaster.spotanim	high	rfd cast; near recipefordisaster
+spotanim	595	fatty_cake4	quests/quest_recipefordisaster	recipefordisaster.spotanim	high	rfd cast; near recipefordisaster
+spotanim	26	fire_arrow_launch	skill_combat	combat.spotanim	high	arrow effect
+spotanim	17	fire_arrow_travel	skill_combat	combat.spotanim	high	arrow effect
+spotanim	3205	fire_minion_death_spotanim	seasonal	seasonal.spotanim	low	near seasonal ids
+spotanim	3207	fire_minion_explode_spotanim	seasonal	seasonal.spotanim	low	near seasonal ids
+spotanim	3204	fire_minion_spawn_spotanim	seasonal	seasonal.spotanim	low	near seasonal ids
+spotanim	3290	fireblast_impact_large	skill_combat	combat.spotanim	low	fire blast; siblings in combat
+spotanim	1	firebreath_attack	npc	dragon.spotanim	medium	dragon scripts use it
+spotanim	357	firewarrior_flames	quests/quest_deserttreasure	deserttreasure.spotanim	medium	fire warrior; near deserttreasure
+spotanim	597	flambeed	quests/quest_recipefordisaster	recipefordisaster.spotanim	high	rfd cast; near recipefordisaster
+spotanim	397	flob	minigames/minigame_barrows	barrows.spotanim	low	near barrows ids
+spotanim	2573	forestry_dryad_despawn	forestry	forestry.spotanim	high	forestry stem; names forestry
+spotanim	2572	forestry_dryad_spawn	forestry	forestry.spotanim	high	forestry stem; names forestry
+spotanim	2581	forestry_pheasant_land	forestry	forestry.spotanim	high	forestry stem; names forestry
+spotanim	2370	forestry_poh_bees_attack	forestry	forestry.spotanim	high	forestry stem; names forestry
+spotanim	1407	fossil_mine_gasjump	areas/area_fossil_island	fossil_island.spotanim	medium	fossil stem; names fossil_island
+spotanim	1406	fossil_mine_stalactite	minigames/minigame_volcanic_mine	volcanic_mine.spotanim	medium	names volcanic_mine
+spotanim	1410	fossil_mushroom_bed_fade	areas/area_fossil_island	fossil_island.spotanim	medium	fossil stem; names fossil_island
+spotanim	1411	fossil_mushroom_bounce	areas/area_fossil_island	fossil_island.spotanim	medium	fossil stem; names fossil_island
+spotanim	1408	fossil_projectile_hoopsnake	areas/area_fossil_island	fossil_island.spotanim	medium	fossil stem; names fossil_island
+spotanim	1409	fossil_tablet_volcano_spot	areas/area_fossil_island	fossil_island.spotanim	medium	fossil stem; names fossil_island
+spotanim	1401	fossil_wyvern_player_releasing_charge	areas/area_fossil_island	fossil_island.spotanim	medium	fossil stem; names fossil_island
+spotanim	1402	fossil_wyvern_shield_attack_spotanim	areas/area_fossil_island	fossil_island.spotanim	medium	fossil stem; names fossil_island
+spotanim	1400	fossil_wyvern_shield_charge_five	areas/area_fossil_island	fossil_island.spotanim	medium	fossil stem; names fossil_island
+spotanim	1399	fossil_wyvern_shield_charge_four	areas/area_fossil_island	fossil_island.spotanim	medium	fossil stem; names fossil_island
+spotanim	1396	fossil_wyvern_shield_charge_one	areas/area_fossil_island	fossil_island.spotanim	medium	fossil stem; names fossil_island
+spotanim	1398	fossil_wyvern_shield_charge_three	areas/area_fossil_island	fossil_island.spotanim	medium	fossil stem; names fossil_island
+spotanim	1397	fossil_wyvern_shield_charge_two	areas/area_fossil_island	fossil_island.spotanim	medium	fossil stem; names fossil_island
+spotanim	1261	fountain_of_rune_airrune	minigames/minigame_fountain_of_rune	fountain_of_rune.spotanim	medium	fountain of rune stem
+spotanim	1269	fountain_of_rune_bloodrune	minigames/minigame_fountain_of_rune	fountain_of_rune.spotanim	medium	fountain of rune stem
+spotanim	1266	fountain_of_rune_bodyrune	minigames/minigame_fountain_of_rune	fountain_of_rune.spotanim	medium	fountain of rune stem
+spotanim	1267	fountain_of_rune_chaosrune	minigames/minigame_fountain_of_rune	fountain_of_rune.spotanim	medium	fountain of rune stem
+spotanim	1270	fountain_of_rune_cosmicrune	minigames/minigame_fountain_of_rune	fountain_of_rune.spotanim	medium	fountain of rune stem
+spotanim	1268	fountain_of_rune_deathrune	minigames/minigame_fountain_of_rune	fountain_of_rune.spotanim	medium	fountain of rune stem
+spotanim	1263	fountain_of_rune_earthrune	minigames/minigame_fountain_of_rune	fountain_of_rune.spotanim	medium	fountain of rune stem
+spotanim	1264	fountain_of_rune_firerune	minigames/minigame_fountain_of_rune	fountain_of_rune.spotanim	medium	fountain of rune stem
+spotanim	1265	fountain_of_rune_mindrune	minigames/minigame_fountain_of_rune	fountain_of_rune.spotanim	medium	fountain of rune stem
+spotanim	1271	fountain_of_rune_naturerune	minigames/minigame_fountain_of_rune	fountain_of_rune.spotanim	medium	fountain of rune stem
+spotanim	1262	fountain_of_rune_waterrune	minigames/minigame_fountain_of_rune	fountain_of_rune.spotanim	medium	fountain of rune stem
+spotanim	1498	fountain_of_rune_wrathrune	minigames/minigame_fountain_of_rune	fountain_of_rune.spotanim	medium	fountain of rune stem
+spotanim	3472	frostbreath_attack	npc	dragon.spotanim	medium	dragon scripts use it
+spotanim	2113	fx_beam_attack02	minigames/minigame_toa	toa.spotanim	high	toa family
+spotanim	2115	fx_beam_attack04	minigames/minigame_toa	toa.spotanim	high	toa family
+spotanim	2352	fx_callisto_enrage	bosses/boss_wilderness_singles	wilderness_singles.spotanim	medium	wilderness boss effects
+spotanim	2353	fx_callisto_enrage_small	bosses/boss_wilderness_singles	wilderness_singles.spotanim	medium	wilderness boss effects
+spotanim	2351	fx_callisto_ranged_impact	bosses/boss_wilderness_singles	wilderness_singles.spotanim	medium	wilderness boss effects
+spotanim	2350	fx_callisto_ranged_projectile	bosses/boss_wilderness_singles	wilderness_singles.spotanim	medium	wilderness boss effects
+spotanim	2349	fx_callisto_ranged_spotanim	bosses/boss_wilderness_singles	wilderness_singles.spotanim	medium	wilderness boss effects
+spotanim	2343	fx_callisto_trap	bosses/boss_wilderness_singles	wilderness_singles.spotanim	medium	wilderness boss effects
+spotanim	286	regicide_barrelflight	quests/quest_regicide	regicide.spotanim	high	used by regicide script
+spotanim	2362	fx_cave_spider	skill_combat	combat.spotanim	medium	weapon or spell effect; combat
+spotanim	2364	fx_dagger01_candle01_special	skill_combat	combat.spotanim	medium	weapon or spell effect; combat
+spotanim	2365	fx_emote_party01_active	interface_emote	emote.spotanim	high	emote spotanim
+spotanim	3032	fx_khopesh_lightning_basic	skill_combat	combat.spotanim	medium	weapon or spell effect; combat
+spotanim	3033	fx_khopesh_lightning_special	skill_combat	combat.spotanim	medium	weapon or spell effect; combat
+spotanim	3031	fx_khopesh_lightning_special_extra	skill_combat	combat.spotanim	medium	weapon or spell effect; combat
+spotanim	3030	fx_khopesh_special	skill_combat	combat.spotanim	medium	weapon or spell effect; combat
+spotanim	2341	fx_ursine01_special	bosses/boss_wilderness_singles	wilderness_singles.spotanim	medium	wilderness boss effects
+spotanim	2342	fx_ursine02_special	bosses/boss_wilderness_singles	wilderness_singles.spotanim	medium	wilderness boss effects
+spotanim	2359	fx_venenatis_magic_impact	bosses/boss_araxxor	araxxor.spotanim	medium	venenatis siblings homed boss_araxxor
+spotanim	2358	fx_venenatis_magic_projectile	bosses/boss_araxxor	araxxor.spotanim	medium	venenatis siblings homed boss_araxxor
+spotanim	2357	fx_venenatis_ranged_impact	bosses/boss_araxxor	araxxor.spotanim	medium	venenatis siblings homed boss_araxxor
+spotanim	2356	fx_venenatis_ranged_projectile	bosses/boss_araxxor	araxxor.spotanim	medium	venenatis siblings homed boss_araxxor
+spotanim	2361	fx_venenatis_web_impact	bosses/boss_araxxor	araxxor.spotanim	medium	venenatis siblings homed boss_araxxor
+spotanim	2360	fx_venenatis_web_projectile	bosses/boss_araxxor	araxxor.spotanim	medium	venenatis siblings homed boss_araxxor
+spotanim	2344	fx_vetion_attack_magic_01	bosses/boss_wilderness_singles	wilderness_singles.spotanim	medium	wilderness boss effects
+spotanim	2345	fx_vetion_attack_magic_02	bosses/boss_wilderness_singles	wilderness_singles.spotanim	medium	wilderness boss effects
+spotanim	2346	fx_vetion_attack_magic_impact_01	bosses/boss_wilderness_singles	wilderness_singles.spotanim	medium	wilderness boss effects
+spotanim	2347	fx_vetion_attack_magic_impact_02	bosses/boss_wilderness_singles	wilderness_singles.spotanim	medium	wilderness boss effects
+spotanim	2348	fx_vetion_attack_melee	bosses/boss_wilderness_singles	wilderness_singles.spotanim	medium	wilderness boss effects
+spotanim	2201	fx_wardens02_bloodwave01	minigames/minigame_toa	toa.spotanim	high	toa family
+spotanim	2202	fx_wardens02_bloodwave02	minigames/minigame_toa	toa.spotanim	high	toa family
+spotanim	2124	fx_weapon_slam_with_bubbles	skill_combat	combat.spotanim	medium	weapon or spell effect; combat
+spotanim	2355	fx_webweaver01_impact_spotanim	skill_combat	combat.spotanim	medium	weapon or spell effect; combat
+spotanim	2354	fx_webweaver01_launch_spotanim	skill_combat	combat.spotanim	medium	weapon or spell effect; combat
+spotanim	1491	galvek_area_travel	quests/quest_dragonslayer2	dragonslayer2.spotanim	high	galvek ds2 boss
+spotanim	1467	galvek_boom	quests/quest_dragonslayer2	dragonslayer2.spotanim	high	galvek ds2 boss
+spotanim	4316	vfx_ocellus_soul_fragment_ocellus_levitating_idle	areas/area_guthixian_archive	guthixian_archive.spotanim	high	used by tfa scripts
+spotanim	1494	galvek_earth_impact	quests/quest_dragonslayer2	dragonslayer2.spotanim	high	galvek ds2 boss
+spotanim	1493	galvek_earth_proj	quests/quest_dragonslayer2	dragonslayer2.spotanim	high	galvek ds2 boss
+spotanim	1495	galvek_fire_proj	quests/quest_dragonslayer2	dragonslayer2.spotanim	high	galvek ds2 boss
+spotanim	1492	galvek_teleport	quests/quest_dragonslayer2	dragonslayer2.spotanim	high	galvek ds2 boss
+spotanim	1497	galvek_water_proj	quests/quest_dragonslayer2	dragonslayer2.spotanim	high	galvek ds2 boss
+spotanim	1496	galvek_wind_proj	quests/quest_dragonslayer2	dragonslayer2.spotanim	high	galvek ds2 boss
+spotanim	711	game_brew_bottle_machine_steam	minigames/minigame_trouble_brewing	trouble_brewing.spotanim	medium	brew stem; near brew ids
+spotanim	4443	garboss_debris_shadow_red_60	minigames/minigame_grotesque	grotesque.spotanim	low	typo gargboss; near archive
+spotanim	1446	gargboss_debris_shadow_90	general	debris_shadow.spotanim	medium	used by many boss scripts
+spotanim	1447	gargboss_debris_shadow_120	general	debris_shadow.spotanim	medium	used by many boss scripts
+spotanim	1448	gargboss_debris_shadow_150	general	debris_shadow.spotanim	medium	used by many boss scripts
+spotanim	1449	gargboss_debris_shadow_180	minigames/minigame_grotesque	grotesque.spotanim	medium	gargoyle boss family
+spotanim	1889	gargboss_debris_shadow_210	minigames/minigame_grotesque	grotesque.spotanim	medium	gargoyle boss family
+spotanim	1890	gargboss_debris_shadow_240	minigames/minigame_grotesque	grotesque.spotanim	medium	gargoyle boss family
+spotanim	1938	gargboss_debris_shadow_270	minigames/minigame_grotesque	grotesque.spotanim	medium	gargoyle boss family
+spotanim	1939	gargboss_debris_shadow_300	minigames/minigame_grotesque	grotesque.spotanim	medium	gargoyle boss family
+spotanim	3996	gargboss_debris_shadow_30	minigames/minigame_grotesque	grotesque.spotanim	medium	gargoyle boss family
+spotanim	4000	gargboss_debris_shadow_120_dark	minigames/minigame_grotesque	grotesque.spotanim	medium	gargoyle boss family
+spotanim	4442	gargboss_debris_shadow_120_small	minigames/minigame_grotesque	grotesque.spotanim	medium	gargoyle boss family
+spotanim	4001	gargboss_debris_shadow_150_dark	minigames/minigame_grotesque	grotesque.spotanim	medium	gargoyle boss family
+spotanim	4002	gargboss_debris_shadow_180_dark	minigames/minigame_grotesque	grotesque.spotanim	medium	gargoyle boss family
+spotanim	3291	gargboss_debris_shadow_180_large	minigames/minigame_grotesque	grotesque.spotanim	medium	gargoyle boss family
+spotanim	4003	gargboss_debris_shadow_180_large_dark	minigames/minigame_grotesque	grotesque.spotanim	medium	gargoyle boss family
+spotanim	4004	gargboss_debris_shadow_210_dark	minigames/minigame_grotesque	grotesque.spotanim	medium	gargoyle boss family
+spotanim	4005	gargboss_debris_shadow_240_dark	minigames/minigame_grotesque	grotesque.spotanim	medium	gargoyle boss family
+spotanim	4006	gargboss_debris_shadow_270_dark	minigames/minigame_grotesque	grotesque.spotanim	medium	gargoyle boss family
+spotanim	3292	gargboss_debris_shadow_270_large	minigames/minigame_grotesque	grotesque.spotanim	medium	gargoyle boss family
+spotanim	4007	gargboss_debris_shadow_300_dark	minigames/minigame_grotesque	grotesque.spotanim	medium	gargoyle boss family
+spotanim	3293	gargboss_debris_shadow_300_large	minigames/minigame_grotesque	grotesque.spotanim	medium	gargoyle boss family
+spotanim	3997	gargboss_debris_shadow_30_dark	minigames/minigame_grotesque	grotesque.spotanim	medium	gargoyle boss family
+spotanim	3998	gargboss_debris_shadow_60_dark	minigames/minigame_grotesque	grotesque.spotanim	medium	gargoyle boss family
+spotanim	2299	gargboss_debris_shadow_60_small	minigames/minigame_grotesque	grotesque.spotanim	medium	gargoyle boss family
+spotanim	3999	gargboss_debris_shadow_90_dark	minigames/minigame_grotesque	grotesque.spotanim	medium	gargoyle boss family
+spotanim	2380	gargboss_debris_shadow_90_small	minigames/minigame_grotesque	grotesque.spotanim	medium	gargoyle boss family
+spotanim	1441	gargboss_healing_sphere_large	minigames/minigame_grotesque	grotesque.spotanim	medium	gargoyle boss family
+spotanim	1442	gargboss_healing_sphere_large_impact	minigames/minigame_grotesque	grotesque.spotanim	medium	gargoyle boss family
+spotanim	1439	gargboss_healing_sphere_med	minigames/minigame_grotesque	grotesque.spotanim	medium	gargoyle boss family
+spotanim	1440	gargboss_healing_sphere_med_impact	minigames/minigame_grotesque	grotesque.spotanim	medium	gargoyle boss family
+spotanim	1437	gargboss_healing_sphere_small	minigames/minigame_grotesque	grotesque.spotanim	medium	gargoyle boss family
+spotanim	1438	gargboss_healing_sphere_small_impact	minigames/minigame_grotesque	grotesque.spotanim	medium	gargoyle boss family
+spotanim	2776	gargboss_rain_shadow_90	minigames/minigame_grotesque	grotesque.spotanim	medium	gargoyle boss family
+spotanim	1444	gargboss_standard_ranged_projectile	minigames/minigame_grotesque	grotesque.spotanim	medium	gargoyle boss family
+spotanim	1445	gargboss_stun_ranged_projectile	minigames/minigame_grotesque	grotesque.spotanim	medium	gargoyle boss family
+spotanim	1313	gargoyle_rock_travel	skill_slayer	slayer.spotanim	medium	gargoyle slayer monster
+spotanim	1312	gargoyle_stoning_impact	skill_slayer	slayer.spotanim	medium	gargoyle slayer monster
+spotanim	599	gelatinoth_ranged	quests/quest_recipefordisaster	recipefordisaster.spotanim	high	rfd cast; near recipefordisaster
+spotanim	1424	gg_dawn_lightning_1	minigames/minigame_grotesque	grotesque.spotanim	medium	gargoyle boss family
+spotanim	1425	gg_dawn_lightning_2	minigames/minigame_grotesque	grotesque.spotanim	medium	gargoyle boss family
+spotanim	1426	gg_dawn_lightning_3	minigames/minigame_grotesque	grotesque.spotanim	medium	gargoyle boss family
+spotanim	1427	gg_dawn_lightning_4	minigames/minigame_grotesque	grotesque.spotanim	medium	gargoyle boss family
+spotanim	1428	gg_dawn_lightning_5	minigames/minigame_grotesque	grotesque.spotanim	medium	gargoyle boss family
+spotanim	1429	gg_dawn_lightning_6	minigames/minigame_grotesque	grotesque.spotanim	medium	gargoyle boss family
+spotanim	1430	gg_dawn_lightning_7	minigames/minigame_grotesque	grotesque.spotanim	medium	gargoyle boss family
+spotanim	1431	gg_dawn_lightning_8	minigames/minigame_grotesque	grotesque.spotanim	medium	gargoyle boss family
+spotanim	3040	gg_dawn_lightning_fast	minigames/minigame_grotesque	grotesque.spotanim	medium	gargoyle boss family
+spotanim	1416	gg_dusk_lightning_1	minigames/minigame_grotesque	grotesque.spotanim	medium	gargoyle boss family
+spotanim	1417	gg_dusk_lightning_2	minigames/minigame_grotesque	grotesque.spotanim	medium	gargoyle boss family
+spotanim	1418	gg_dusk_lightning_3	minigames/minigame_grotesque	grotesque.spotanim	medium	gargoyle boss family
+spotanim	1419	gg_dusk_lightning_4	minigames/minigame_grotesque	grotesque.spotanim	medium	gargoyle boss family
+spotanim	1420	gg_dusk_lightning_5	minigames/minigame_grotesque	grotesque.spotanim	medium	gargoyle boss family
+spotanim	1421	gg_dusk_lightning_6	minigames/minigame_grotesque	grotesque.spotanim	medium	gargoyle boss family
+spotanim	1422	gg_dusk_lightning_7	minigames/minigame_grotesque	grotesque.spotanim	medium	gargoyle boss family
+spotanim	1423	gg_dusk_lightning_8	minigames/minigame_grotesque	grotesque.spotanim	medium	gargoyle boss family
+spotanim	1434	gg_dusk_lightning_enraged	minigames/minigame_grotesque	grotesque.spotanim	medium	gargoyle boss family
+spotanim	3041	gg_dusk_lightning_enraged_start	minigames/minigame_grotesque	grotesque.spotanim	medium	gargoyle boss family
+spotanim	1858	ghostly_grasp_miss_spotanim	skill_magic	magic.spotanim	high	spell spotanim; names magic
+spotanim	7	giant_teleport	areas/draynor	draynor_manor.spotanim	low	near draynor ids
+spotanim	6	giantspider_teleport	areas/draynor	draynor_manor.spotanim	low	near draynor ids
+spotanim	55	gnomeball_travel	minigames/game_gnomeball	gnomeball.spotanim	medium	gnomeball stem
+spotanim	74	goblin_rpg_launch	npc	goblin.spotanim	low	generic goblin attack
+spotanim	313	goblin_rpg_splash	npc	goblin.spotanim	low	generic goblin attack
+spotanim	312	goblin_rpg_travel	npc	goblin.spotanim	low	generic goblin attack
+spotanim	405	goblincaves_roofcollapse	general	goblincaves.spotanim	low	names general
+spotanim	406	goblincaves_roofcollapse2	general	goblincaves.spotanim	low	names general
+spotanim	1186	goblinraid_bow_launch	skill_combat	combat.spotanim	low	names skill_combat
+spotanim	1187	goblinraid_bow_travel	skill_combat	combat.spotanim	low	names skill_combat
+spotanim	1199	godwars_armadyl_avatar_wind_attack_spotanim	areas/area_godwars	godwars.spotanim	high	godwars stem; neighbours
+spotanim	1203	godwars_bandos_spot	areas/area_godwars	godwars.spotanim	high	godwars stem; neighbours
+spotanim	1206	godwars_godsword_armadyl_spot	areas/area_godwars	godwars.spotanim	high	godwars stem; neighbours
+spotanim	1208	godwars_godsword_bandos_spot	areas/area_godwars	godwars.spotanim	high	godwars stem; neighbours
+spotanim	1207	godwars_godsword_saradomin_spot	areas/area_godwars	godwars.spotanim	high	godwars stem; neighbours
+spotanim	1205	godwars_godsword_zamorak_spot	areas/area_godwars	godwars.spotanim	high	godwars stem; neighbours
+spotanim	1204	godwars_saradomin_sword_attack_spot	areas/area_godwars	godwars.spotanim	high	godwars stem; neighbours
+spotanim	1224	godwars_zamorak_magic_attack_spot	areas/area_godwars	godwars.spotanim	high	godwars stem; neighbours
+spotanim	1910	gold_tknife_launch	skill_combat	combat.spotanim	medium	weapon or spell effect; combat
+spotanim	1909	gold_tknife_travel	skill_combat	combat.spotanim	medium	weapon or spell effect; combat
+spotanim	1485	golem_ranged_travel	npc	golem.spotanim	low	golem attack; no clear owner
+spotanim	968	golem_rock_projectile_spotanim	npc	golem.spotanim	low	golem attack; no clear owner
+spotanim	1878	greater_corruption_cast_spotanim	skill_magic	magic.spotanim	high	spell spotanim; names magic
+spotanim	4050	vfx_smork_napalm_splat_spotanim01_270	areas/area_guthixian_archive	guthixian_archive.spotanim	high	used by tfa scripts
+spotanim	1880	greater_corruption_hit_spotanim	skill_magic	magic.spotanim	high	spell spotanim; names magic
+spotanim	3039	green_breath	npc	dragon.spotanim	medium	dragon scripts use it
+spotanim	1077	grim_beanstalk_growing_spotanim	quests/quest_grimtales	grimtales.spotanim	medium	names grimtales
+spotanim	1078	grim_experiment_no2_projectile_anim	quests/quest_grimtales	grimtales.spotanim	medium	names grimtales
+spotanim	3460	gryphon_ranged_impact	minigames/minigame_dom	dom.spotanim	low	names minigame_dom
+spotanim	3459	gryphon_ranged_projectile	minigames/minigame_dom	dom.spotanim	low	names minigame_dom
+spotanim	3461	gryphon_spit_attack_projectile	minigames/minigame_dom	dom.spotanim	low	names minigame_dom
+spotanim	3463	gryphon_spit_e	minigames/minigame_dom	dom.spotanim	low	names minigame_dom
+spotanim	3462	gryphon_spit_n	minigames/minigame_dom	dom.spotanim	low	names minigame_dom
+spotanim	3467	gryphon_spit_ne	minigames/minigame_dom	dom.spotanim	low	names minigame_dom
+spotanim	3466	gryphon_spit_nw	minigames/minigame_dom	dom.spotanim	low	names minigame_dom
+spotanim	3464	gryphon_spit_s	minigames/minigame_dom	dom.spotanim	low	names minigame_dom
+spotanim	3468	gryphon_spit_se	minigames/minigame_dom	dom.spotanim	low	names minigame_dom
+spotanim	3469	gryphon_spit_sw	minigames/minigame_dom	dom.spotanim	low	names minigame_dom
+spotanim	3465	gryphon_spit_w	minigames/minigame_dom	dom.spotanim	low	names minigame_dom
+spotanim	859	gub_nose_glow_spotanim	seasonal	seasonal.spotanim	medium	holiday or echo event
+spotanim	862	gub_xmas_2006_snowball_impact_anim	seasonal	seasonal.spotanim	medium	holiday or echo event
+spotanim	771	bkfortress_cabbage_thrown	quests/quest_blackknight	blackknight.spotanim	high	used by blackknight script
+spotanim	861	gub_xmas_2006_snowball_throw_proj_anim	seasonal	seasonal.spotanim	medium	holiday or echo event
+spotanim	860	gub_xmas_2006_snowball_throw_spotanim	seasonal	seasonal.spotanim	medium	holiday or echo event

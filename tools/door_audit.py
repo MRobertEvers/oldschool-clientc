@@ -332,7 +332,7 @@ def cmd_suggest_pairs(rows, buckets, tree):
 # What separates the two is geometry, and the map squares state it. Two leaves
 # of one door sit on ADJACENT tiles, on the same shape, at the same angle, and
 # the offset between them is `~door_close(angle, shape)` — the same vector
-# `doors/scripts/door_procs.rs2` computes. That is a fact about the placement,
+# `doors/osrs243/door_procs.rs2` computes. That is a fact about the placement,
 # not about the name, which is why it can be measured: the leaf the offset
 # points AWAY from is the `door_left_*`/`gate_main_*` half and the one it points
 # AT is the `door_right_*`/`gate_outer_*` half. Checked against all eleven
@@ -348,10 +348,10 @@ def cmd_suggest_pairs(rows, buckets, tree):
 # Which of the two systems a confirmed pair belongs to is the one remaining
 # judgement, and it is a model-id test, not a name test:
 #
-#   * `gate_main_*`/`gate_outer_*` (general_use/scripts/gates.rs2) — the long
+#   * `gate_main_*`/`gate_outer_*` (general_use/osrs243/gates.rs2) — the long
 #     fence gate, whose two leaves swing to the SAME side and end up in a line
 #     perpendicular to the fence.
-#   * `door_left_*`/`door_right_*` (doors/scripts/doubledoors.rs2) — everything
+#   * `door_left_*`/`door_right_*` (doors/osrs243/doubledoors.rs2) — everything
 #     else, whose leaves swing apart.
 #
 # Kronos' `Door.java` states the same split as a model test and it is the only
@@ -371,7 +371,7 @@ def cmd_suggest_pairs(rows, buckets, tree):
 LONG_GATE_MODEL_HEADS = ((7371,), (966, 967, 968))
 
 # `~door_close(angle, shape)` for the two shapes it answers, as (dx, dz).
-# Verbatim from doors/scripts/door_procs.rs2 — angles are ^loc_west=0,
+# Verbatim from doors/osrs243/door_procs.rs2 — angles are ^loc_west=0,
 # ^loc_north=1, ^loc_east=2, ^loc_south=3.
 DOOR_CLOSE_STRAIGHT = {0: (0, 1), 1: (1, 0), 2: (0, -1), 3: (-1, 0)}
 DOOR_CLOSE_DIAGONAL = {0: (1, 0), 1: (0, -1), 2: (-1, 0), 3: (0, 1)}
@@ -546,9 +546,9 @@ Coverage means one of five things now, in descending order of how OSRS-like
 the result is:
 
 1. **Paired in `doors.loc`/`doubledoors.loc`** — swings via the generic
-   `_door_closed`/`_door_opened` handlers (`doors/scripts/doors.rs2`) or,
+   `_door_closed`/`_door_opened` handlers (`doors/osrs243/doors.rs2`) or,
    for a confirmed two-leaf door, the `_door_left_*`/`_door_right_*`
-   handlers (`doors/scripts/doubledoors.rs2`, ported from LostCity, which
+   handlers (`doors/osrs243/doubledoors.rs2`, ported from LostCity, which
    also swings the opposite leaf). This is what a real door does.
 1b. **Self-staging (`doors_selfstage.loc`)** — the same swing, for a door
    the cache gives no opened counterpart. It re-adds *itself* at the swung
@@ -558,12 +558,12 @@ the result is:
    itself does — the 239 gamepack keeps both on its scene loc and its menu
    builder applies them over the loctype's (deob class69/class108) — and it
    is why the walk-through bucket below is now fifteen rows rather than
-   182. `doors/scripts/doors_selfstage.rs2` has the full reasoning.
+   182. `doors/osrs243/doors_selfstage.rs2` has the full reasoning.
 2. **Bound to a named script** (`[oplocN,<name>]` in any script a
    world's list names) — a quest, minigame, or skill-specific mechanism
-   (`skill_thieving/scripts/doors/locked_door.rs2`, `general_use/scripts/
+   (`skill_thieving/osrs243/doors/locked_door.rs2`, `general_use/osrs243/
    gates.rs2`, and so on).
-3. **Walk-through fallback** (`general_use/scripts/
+3. **Walk-through fallback** (`general_use/osrs243/
    door_walkthrough_fallback.rs2`) — what is left once (1b) has taken every
    door a swing is right for: a shape with no direction to swing in, an op
    that is not Open, or a puzzle/maze mechanism that moves its own door.
@@ -571,11 +571,11 @@ the result is:
    dead click. Same fallback this tree already used for
    memberfencegate_l/r, thieving locked doors, and several quests before
    this pass existed.
-4. **Eternal-lock fallback** (`general_use/scripts/
+4. **Eternal-lock fallback** (`general_use/osrs243/
    door_locked_fallback.rs2`) — same situation as (3), but the loc's own
    name says "locked" and letting the player through for free would be
    wrong. Responds "It's locked." and nothing else; several of these carry
-   a Pick-lock op that really wants `skill_thieving/configs/doors/
+   a Pick-lock op that really wants `skill_thieving/osrs243/doors/
    locked_door.dbrow` data (level, tool, success chance) this pass does not
    have the source for.
 5. **Correctly inert** (no Open/Close/Enter-style op) — decorative archway
@@ -669,7 +669,7 @@ def write_queue(rows, buckets, tree, path):
 # ----------------------------------------------------------------------------
 #
 # A door with an Open op, placed only on a wall, and with no second cache record
-# to become. `doors/scripts/doors_selfstage.rs2` swings it in place by renaming
+# to become. `doors/osrs243/doors_selfstage.rs2` swings it in place by renaming
 # its own op on the swung placement (LOC_ADD_CHANGE_V2's opFlags/ops), so it
 # needs no partner — but it must still be told apart from a door that is
 # *deliberately* inert, one that is quest- or skill-gated, and one that is part
@@ -735,8 +735,8 @@ SELFSTAGE_HEADER = """\
 //
 // Every record here has an `Open` op, is placed only as `wall_straight` or
 // `wall_diagonal`, and has NO opened counterpart anywhere in the cache — so
-// `doors.loc` cannot pair it and `doors/scripts/doors.rs2` can never reach it.
-// `doors/scripts/doors_selfstage.rs2` swings it in place instead, using the
+// `doors.loc` cannot pair it and `doors/osrs243/doors.rs2` can never reach it.
+// `doors/osrs243/doors_selfstage.rs2` swings it in place instead, using the
 // per-placement op override LOC_ADD_CHANGE_V2 carries; read that file first,
 // it is where the mechanism is explained.
 //
@@ -746,7 +746,7 @@ SELFSTAGE_HEADER = """\
 //     whose own name says "locked" or "unopenable" — these are gated on a key,
 //     a quest stage, a thieving check or a payment, and swinging them free is
 //     removing the gate, not implementing the door. They keep
-//     `general_use/scripts/door_locked_fallback.rs2`.
+//     `general_use/osrs243/door_locked_fallback.rs2`.
 //   * "puzzle" / "maze" / "obstacle" records — the Rogues' Den course and the
 //     macro maze move their doors by something other than a click.
 //   * anything another content `.loc` declares at all. A file that names a loc
@@ -834,7 +834,7 @@ def claimed_by(claimed, name):
 
 SELFSTAGE_CATEGORY = "door_selfstage"
 # A long fence gate self-stages too, but folds its leaves out into a line
-# (general_use/scripts/gates.rs2) instead of swinging them apart like a door.
+# (general_use/osrs243/gates.rs2) instead of swinging them apart like a door.
 SELFSTAGE_GATE_CATEGORY = "gate_selfstage"
 
 

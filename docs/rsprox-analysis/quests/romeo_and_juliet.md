@@ -28,8 +28,8 @@ it does not take use the OSRS wiki's text (`Transcript:Romeo & Juliet`, the npcs
 - the Apothecary's berry questions, his other states and his gossip;
 - the potion's Look-at and Drink.
 
-Files: `areas/area_varrock/scripts/{romeo,juliet,phillipa,draul_leptoc,father_lawrence,apothecary,
-cadava_bush,romeo_juliet_pews}.rs2`, `quests/quest_romeojuliet/scripts/{quest_romeojuliet,
+Files: `areas/area_varrock/osrs243/{romeo,juliet,phillipa,draul_leptoc,father_lawrence,apothecary,
+cadava_bush,romeo_juliet_pews}.rs2`, `quests/quest_romeojuliet/osrs243/{quest_romeojuliet,
 romeojuliet_items}.rs2` and its `configs/`; `test/quests/romeojuliet.lua`.
 
 ## The stage ladder (`%varp_rjquest`)

@@ -683,18 +683,18 @@ ordinary combat, not that item/drop/state behavior may be skipped.
 ### 5.1 Existing surfaces to build on
 
 The implementation belongs primarily under
-`OSRS-Content/osrs-content/server/scripts/`, not in quest-specific C:
+`OSRS-Content/osrs-content/scripts/`, not in quest-specific C:
 
 | Surface | Responsibility in this plan |
 | --- | --- |
 | `skill_combat/combat.rs2`, `skill_combat/combat_stats.rs2`, `skill_combat/npc_combat.rs2` | Shared attack dispatch, damage, default AI/death and the current single `death_drop`; boss scripts must override this where mechanics or drops differ |
-| `skill_combat/scripts/{npc_combat_magic,npc_combat_ranged,dragonfire,poison,venom,disease,projectile}.rs2` | Shared style/status/projectile primitives, extended only for reusable capability |
-| `player/death.rs2` and `interface_equipment/scripts/deathkeep.rs2` | Gravestone, unsafe-death and retained-item integration; add a reusable item-retrieval service rather than bespoke item deletion |
+| `skill_combat/osrs243/{npc_combat_magic,npc_combat_ranged,dragonfire,poison,venom,disease,projectile}.rs2` | Shared style/status/projectile primitives, extended only for reusable capability |
+| `player/death.rs2` and `interface_equipment/osrs243/deathkeep.rs2` | Gravestone, unsafe-death and retained-item integration; add a reusable item-retrieval service rather than bespoke item deletion |
 | `quests/quest_*/scripts` and `configs` | Quest state, start/re-talk, item interactions, boss orchestration, journal and completion; one quest/series owns each quest-version encounter |
 | `bosses/boss_tormented_demons/` | Example of a dedicated multi-mechanic, separately dropped post-quest NPC; quest TDs remain distinct |
 | `minigames/minigame_tob/` and future raid roots | Party/room/wipe/reward ownership for raid-gated quest rows |
 | `areas/world/configs/*.spawn` and quest map/loc configs | Public/static spawns only where OSRS is public; owned/instanced bosses must not be global static actors |
-| `interface_questjournal/scripts/quest_journal.rs2` and shared quest completion | Journal and idempotent reward lifecycle after an encounter advances its quest |
+| `interface_questjournal/osrs243/quest_journal.rs2` and shared quest completion | Journal and idempotent reward lifecycle after an encounter advances its quest |
 | [Quest modernization plan](../QUEST_MODERNIZATION_PLAN.md) | Governing per-quest discovery, engine migration, narrative and verification gates |
 
 The current tree contains useful encounter fragments—such as `quest_dragon`,

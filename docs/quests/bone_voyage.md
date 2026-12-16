@@ -1,7 +1,7 @@
 # Bone Voyage modernization audit
 
 > **Layout note (2026-12-15).** Parts of this page predate the current content layout: every
-> record is now authored whole in one home under `server/scripts/<rev>/<area or feature>/configs/`,
+> record is now authored whole in one home under `scripts/<area or feature>/<rev>/`,
 > named by `pack/<world>/<type>.packsources` (docs/PACK_REVCONFIG.md, "The content layout as it is").
 > Where it names a `configs/<rev>/all.<type>` export, a `*.generated.<type>` layer or a tracked
 > `_unpack`, read the record in its home; a server-only param is a `server_param=` line.
@@ -141,9 +141,9 @@ Paths below are relative to `OSRS-Content/osrs-content/`.
 
 | Path | Present responsibility | Audit result |
 | --- | --- | --- |
-| `server/scripts/osrs243/quests/quest_bonevoyage/configs/bonevoyage.constant` | Primary/side states and route coordinates | Correct state vocabulary; destination constant is mislabeled and points to 3757,3875 near the House on the Hill, not Museum Camp or the arrival barge |
-| `server/scripts/osrs243/quests/quest_bonevoyage/configs/bonevoyage.varp` | Permanent and temporary carrier overlays | Both carriers are clean/transmitted; voyage carrier is declared `scope=temp`, but no runtime initializes or consumes it |
-| `server/scripts/osrs243/quests/quest_bonevoyage/scripts/bonevoyage.rs2` | Start, journal, repair route, crew/items, soft voyage, completion, debug walk | 371-line single-file implementation; broad state ladder exists, but critical mechanics, recovery, reward, arrival, and post-quest transport do not |
+| `scripts/quests/quest_bonevoyage/osrs243/bonevoyage.constant` | Primary/side states and route coordinates | Correct state vocabulary; destination constant is mislabeled and points to 3757,3875 near the House on the Hill, not Museum Camp or the arrival barge |
+| `scripts/quests/quest_bonevoyage/osrs243/bonevoyage.varp` | Permanent and temporary carrier overlays | Both carriers are clean/transmitted; voyage carrier is declared `scope=temp`, but no runtime initializes or consumes it |
+| `scripts/quests/quest_bonevoyage/osrs243/bonevoyage.rs2` | Start, journal, repair route, crew/items, soft voyage, completion, debug walk | 371-line single-file implementation; broad state ladder exists, but critical mechanics, recovery, reward, arrival, and post-quest transport do not |
 
 The quest root totals 421 lines across three files. Its header explicitly marks
 the real prerequisite gates, sailing interface, bank-chest note, and full
@@ -159,18 +159,18 @@ evidence that a playable substitute is acceptable.
 | `configs/osrs243/all.obj` | Proposal, agreement, charm, potion, note book, ingredients | All items resolve; note book is never produced or read, and quest Destroy/loss behavior is not specialized |
 | `configs/osrs243/all.npc` | Quest/post-quest multi-NPCs and menu ops | Correct transforms expose pre/post menus, but post-quest and aboard leaf handlers are absent; guild handler points at the wrong NPC family |
 | `configs/osrs243/all.loc` and interface pack | Barge controls, voyage locs, `fossilquest_sailing`/overlay, camp utility multis | Assets exist but are not wired; bank chest remains `fossil_bank_chest_notbuilt` because `%fossil_bank` is never written |
-| `areas/world/configs/m52_53.spawn` | Digsite foreman, guards, crew, workers, and docked barge | Required actors are placed; aboard guard's Disembark has no handler |
-| `areas/world/configs/m25_54.spawn` | Hosidius Woodcutting Guild operator | Places `poh_sawmill_opp`, not the bound `prif_sawmill_operator`; canonical qualified-player dialogue fails |
-| `areas/world/configs/m28_74.spawn` | Voyage-map Junior Navigator | Actor exists, but no code enters/owns the voyage map or binds voyage controls |
-| `areas/world/configs/m58_59.spawn` | Island barge crew and Museum Camp actors | Crew transforms to unhandled post-quest leaves; separate camp shop and field actors exist |
-| `areas/area_varrock/scripts/curator.rs2` | Shared Haig dispatcher | Bone Voyage in-progress takes priority after Defender of Varrock and `%eaa`; start is offered through ordinary news menu, but requirements are skipped |
-| `skill_woodcutting/scripts/woodcutting_guild.rs2` | Eastern-gate Berry fallback and level-60 entry | Calls `@bv_guild_gate` before the level check whenever state 11 and proposal are present; this lets any player use the fallback, including qualified players |
-| `quests/quest_ragandboneman/scripts/ragandboneman.rs2` | Shared Odd Old Man | Bone Voyage state 25 preempts Rag and Bone Man until the charm phase advances; overlap dialogue is abbreviated |
-| `areas/area_varrock/scripts/apothecary.rs2` | Shared Apothecary | Bone Voyage is below A Tail of Two Cats, One Small Favour, and Making Friends with My Arm, but above Ratcatchers and Romeo & Juliet; collision matrix is untested |
-| `interface_questjournal/scripts/quest_journal.rs2` | Journal dispatch | Correctly routes the dbrow to `~bonevoyage_journal`; text is broad and does not reflect partial item state, failure, or landing |
-| `quests/scripts/quest_cheat.rs2` | Generic `::complete` adapter | Writes only progress 50; leaves charm, potion, voyage temp state, quest items, notebook, and arrival/post-quest world contract incoherent |
-| `skill_hunter/scripts/birdhouse.rs2`, `herbiboar.rs2`, `drift_net_fishing.rs2` | Downstream island activities | Correctly reject players below state 50; most other island systems have no equivalent explicit gate in production scripts |
-| `shop/museum_camp/scripts/fossil_island_general_store.rs2` | Museum Camp store | Shop exists, but it neither owns note-book replacement nor checks Bone Voyage |
+| `areas/world/osrs243/m52_53.spawn` | Digsite foreman, guards, crew, workers, and docked barge | Required actors are placed; aboard guard's Disembark has no handler |
+| `areas/world/osrs243/m25_54.spawn` | Hosidius Woodcutting Guild operator | Places `poh_sawmill_opp`, not the bound `prif_sawmill_operator`; canonical qualified-player dialogue fails |
+| `areas/world/osrs243/m28_74.spawn` | Voyage-map Junior Navigator | Actor exists, but no code enters/owns the voyage map or binds voyage controls |
+| `areas/world/osrs243/m58_59.spawn` | Island barge crew and Museum Camp actors | Crew transforms to unhandled post-quest leaves; separate camp shop and field actors exist |
+| `areas/area_varrock/osrs243/curator.rs2` | Shared Haig dispatcher | Bone Voyage in-progress takes priority after Defender of Varrock and `%eaa`; start is offered through ordinary news menu, but requirements are skipped |
+| `skill_woodcutting/osrs243/woodcutting_guild.rs2` | Eastern-gate Berry fallback and level-60 entry | Calls `@bv_guild_gate` before the level check whenever state 11 and proposal are present; this lets any player use the fallback, including qualified players |
+| `quests/quest_ragandboneman/osrs243/ragandboneman.rs2` | Shared Odd Old Man | Bone Voyage state 25 preempts Rag and Bone Man until the charm phase advances; overlap dialogue is abbreviated |
+| `areas/area_varrock/osrs243/apothecary.rs2` | Shared Apothecary | Bone Voyage is below A Tail of Two Cats, One Small Favour, and Making Friends with My Arm, but above Ratcatchers and Romeo & Juliet; collision matrix is untested |
+| `interface_questjournal/osrs243/quest_journal.rs2` | Journal dispatch | Correctly routes the dbrow to `~bonevoyage_journal`; text is broad and does not reflect partial item state, failure, or landing |
+| `quests/osrs243/quest_cheat.rs2` | Generic `::complete` adapter | Writes only progress 50; leaves charm, potion, voyage temp state, quest items, notebook, and arrival/post-quest world contract incoherent |
+| `skill_hunter/osrs243/birdhouse.rs2`, `herbiboar.rs2`, `drift_net_fishing.rs2` | Downstream island activities | Correctly reject players below state 50; most other island systems have no equivalent explicit gate in production scripts |
+| `shop/museum_camp/osrs243/fossil_island_general_store.rs2` | Museum Camp store | Shop exists, but it neither owns note-book replacement nor checks Bone Voyage |
 | `quest_dragonslayer2` and its dbrow | Direct downstream quest | Native requirement list includes Bone Voyage; DS2 later assumes meaningful access to Fossil Island and its map locations |
 
 ### Cache-native assets already available

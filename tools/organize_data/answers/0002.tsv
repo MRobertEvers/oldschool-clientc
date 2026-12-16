@@ -1,16 +1,16 @@
 type	id	name	home_folder	home_file	confidence	reason
-npc	5574	break_zombie_middle	quests/quest_thegreatbrainrobbery	configs/thegreatbrainrobbery.npc	high	stem brain_/break_ Great Brain Robbery
-npc	1825	brew_blue_monkey	quests/quest_thegreatbrainrobbery	configs/thegreatbrainrobbery.npc	low	brew_ monkeys placed 59_46 near brain_
-npc	1817	brew_monkey	quests/quest_thegreatbrainrobbery	configs/thegreatbrainrobbery.npc	low	brew_ monkeys placed 59_46 near brain_
-npc	1826	brew_red_monkey	quests/quest_thegreatbrainrobbery	configs/thegreatbrainrobbery.npc	low	brew_ monkeys placed 59_46 near brain_
-npc	1818	brew_swarm	quests/quest_thegreatbrainrobbery	configs/thegreatbrainrobbery.npc	low	brew_ monkeys placed 59_46 near brain_
-npc	2892	brian	shop/port_sarim	configs/port_sarim.npc	medium	hint lostcity shop/port_sarim
+npc	5574	break_zombie_middle	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.npc	high	stem brain_/break_ Great Brain Robbery
+npc	1825	brew_blue_monkey	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.npc	low	brew_ monkeys placed 59_46 near brain_
+npc	1817	brew_monkey	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.npc	low	brew_ monkeys placed 59_46 near brain_
+npc	1826	brew_red_monkey	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.npc	low	brew_ monkeys placed 59_46 near brain_
+npc	1818	brew_swarm	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.npc	low	brew_ monkeys placed 59_46 near brain_
+npc	2892	brian	shop/port_sarim	port_sarim.npc	medium	hint lostcity shop/port_sarim
 npc	15412	bronze_eagle	stay	-	low	generic, unplaced or unclear; no home evidence
-npc	4245	brother_cedric	areas/area_ardougne_east	configs/ardougne_east.npc	medium	hint lostcity ardougne_east
-npc	2578	brother_jered	areas/monastery	configs/monk.npc	high	hint+placement monastery
-npc	3606	brother_kojo	areas/area_ardougne_east	configs/ardougne_east.npc	medium	hint lostcity ardougne_east
-npc	4244	brother_omad	areas/area_ardougne_east	configs/ardougne_east.npc	medium	hint lostcity ardougne_east
-npc	6095	browclothedgnome	areas/area_gnome	configs/gnome.npc	medium	tree gnome battlefield stem; placed 37-39_5x
+npc	4245	brother_cedric	areas/area_ardougne_east	ardougne_east.npc	medium	hint lostcity ardougne_east
+npc	2578	brother_jered	areas/monastery	monk.npc	high	hint+placement monastery
+npc	3606	brother_kojo	areas/area_ardougne_east	ardougne_east.npc	medium	hint lostcity ardougne_east
+npc	4244	brother_omad	areas/area_ardougne_east	ardougne_east.npc	medium	hint lostcity ardougne_east
+npc	6095	browclothedgnome	areas/area_gnome	gnome.npc	medium	tree gnome battlefield stem; placed 37-39_5x
 npc	2838	brownbear	stay	-	low	generic, unplaced or unclear; no home evidence
 npc	3908	brownbear_cub_1	stay	-	low	generic, unplaced or unclear; no home evidence
 npc	3909	brownbear_cub_2	stay	-	low	generic, unplaced or unclear; no home evidence
@@ -25,20 +25,20 @@ npc	1538	brut_skeleton2	stay	-	low	generic, unplaced or unclear; no home evidenc
 npc	1539	brut_skeleton3	stay	-	low	generic, unplaced or unclear; no home evidence
 npc	1540	brut_skeleton5	stay	-	low	generic, unplaced or unclear; no home evidence
 npc	1541	brut_skeleton6	stay	-	low	generic, unplaced or unclear; no home evidence
-npc	13795	brutal_blue_dragon_tapoyauik	areas/area_varlamore	configs/gemstone_crab.npc	medium	stem tapoyauik Varlamore
+npc	13795	brutal_blue_dragon_tapoyauik	areas/area_varlamore	gemstone_crab.npc	medium	stem tapoyauik Varlamore
 npc	14809	buccaneers_haven_gecko_basement	stay	-	low	generic, unplaced or unclear; no home evidence
-npc	1472	bugs	quests/quest_chompybird	configs/quest_chompybird.npc	medium	hint chompybird; Chompy
-npc	4441	burgh_ivan_strom_temple_ambush_sickle	quests/quest_inaidofthemyreque	configs/myreque2.npc	high	stem burgh_ Burgh de Rott cast
-npc	4427	burgh_vampire_juve_1	quests/quest_inaidofthemyreque	configs/myreque2.npc	high	stem burgh_ Burgh de Rott cast
-npc	3732	sang_myq3_male_flying_vyrewatch_4	quests/quest_darknessofhallowvale	configs/darknessofhallowvale.npc	high	stem sang_myq3; hint name family
-npc	4428	burgh_vampire_juve_2	quests/quest_inaidofthemyreque	configs/myreque2.npc	high	stem burgh_ Burgh de Rott cast
-npc	4429	burgh_vampire_juve_3	quests/quest_inaidofthemyreque	configs/myreque2.npc	high	stem burgh_ Burgh de Rott cast
-npc	4430	burgh_vampire_juve_4	quests/quest_inaidofthemyreque	configs/myreque2.npc	high	stem burgh_ Burgh de Rott cast
-npc	4431	burgh_vampire_juve_angry	quests/quest_inaidofthemyreque	configs/myreque2.npc	high	stem burgh_ Burgh de Rott cast
-npc	4432	burgh_vampire_juve_held	quests/quest_inaidofthemyreque	configs/myreque2.npc	high	stem burgh_ Burgh de Rott cast
-npc	4439	burgh_vampire_juvenile_held	quests/quest_inaidofthemyreque	configs/myreque2.npc	high	stem burgh_ Burgh de Rott cast
-npc	4478	burgh_villager_0_blood_tithe	quests/quest_inaidofthemyreque	configs/myreque2.npc	high	stem burgh_ Burgh de Rott cast
-npc	12091	butler_jones_hazeel_cultist_cutscene	quests/quest_hazeelcult	configs/quest_hazeelcult.npc	high	Hazeel cult cast; hint hazeelcult
+npc	1472	bugs	quests/quest_chompybird	quest_chompybird.npc	medium	hint chompybird; Chompy
+npc	4441	burgh_ivan_strom_temple_ambush_sickle	quests/quest_inaidofthemyreque	myreque2.npc	high	stem burgh_ Burgh de Rott cast
+npc	4427	burgh_vampire_juve_1	quests/quest_inaidofthemyreque	myreque2.npc	high	stem burgh_ Burgh de Rott cast
+npc	3732	sang_myq3_male_flying_vyrewatch_4	quests/quest_darknessofhallowvale	darknessofhallowvale.npc	high	stem sang_myq3; hint name family
+npc	4428	burgh_vampire_juve_2	quests/quest_inaidofthemyreque	myreque2.npc	high	stem burgh_ Burgh de Rott cast
+npc	4429	burgh_vampire_juve_3	quests/quest_inaidofthemyreque	myreque2.npc	high	stem burgh_ Burgh de Rott cast
+npc	4430	burgh_vampire_juve_4	quests/quest_inaidofthemyreque	myreque2.npc	high	stem burgh_ Burgh de Rott cast
+npc	4431	burgh_vampire_juve_angry	quests/quest_inaidofthemyreque	myreque2.npc	high	stem burgh_ Burgh de Rott cast
+npc	4432	burgh_vampire_juve_held	quests/quest_inaidofthemyreque	myreque2.npc	high	stem burgh_ Burgh de Rott cast
+npc	4439	burgh_vampire_juvenile_held	quests/quest_inaidofthemyreque	myreque2.npc	high	stem burgh_ Burgh de Rott cast
+npc	4478	burgh_villager_0_blood_tithe	quests/quest_inaidofthemyreque	myreque2.npc	high	stem burgh_ Burgh de Rott cast
+npc	12091	butler_jones_hazeel_cultist_cutscene	quests/quest_hazeelcult	quest_hazeelcult.npc	high	Hazeel cult cast; hint hazeelcult
 npc	234	butterfly	stay	-	low	generic, unplaced or unclear; no home evidence
 npc	235	butterfly2	stay	-	low	generic, unplaced or unclear; no home evidence
 npc	236	butterfly_bluemorpo	stay	-	low	generic, unplaced or unclear; no home evidence
@@ -46,212 +46,212 @@ npc	8735	butterfly_inactive	stay	-	low	generic, unplaced or unclear; no home evi
 npc	237	butterfly_tigerswallowtail	stay	-	low	generic, unplaced or unclear; no home evidence
 npc	238	butterfly_viceroy	stay	-	low	generic, unplaced or unclear; no home evidence
 npc	9118	caerbannog	stay	-	low	generic, unplaced or unclear; no home evidence
-npc	4317	caleb_fitzharmon_1op	shop/catherby	configs/catherby.npc	medium	hint lostcity shop/catherby
-npc	5433	caleb_fitzharmon_2ops	shop/catherby	configs/catherby.npc	medium	hint lostcity shop/catherby
+npc	4317	caleb_fitzharmon_1op	shop/catherby	catherby.npc	medium	hint lostcity shop/catherby
+npc	5433	caleb_fitzharmon_2ops	shop/catherby	catherby.npc	medium	hint lostcity shop/catherby
 npc	5558	callistopet	stay	-	low	generic, unplaced or unclear; no home evidence
 npc	11986	callistopet_legacy	stay	-	low	generic, unplaced or unclear; no home evidence
-npc	5952	cam_the_camel	areas/area_alkharid	configs/alkharid.npc	medium	Al Kharid camel/Ali family; placed 51_49
-npc	13043	cam_torum_bartender	areas/area_varlamore	configs/gemstone_crab.npc	medium	stem names Varlamore town
-npc	13083	cam_torum_child_m_1	areas/area_varlamore	configs/gemstone_crab.npc	medium	stem names Varlamore town
-npc	13084	cam_torum_child_m_2	areas/area_varlamore	configs/gemstone_crab.npc	medium	stem names Varlamore town
-npc	13085	cam_torum_child_f_1	areas/area_varlamore	configs/gemstone_crab.npc	medium	stem names Varlamore town
-npc	13086	cam_torum_child_f_2	areas/area_varlamore	configs/gemstone_crab.npc	medium	stem names Varlamore town
-npc	13048	cam_torum_guard_1	areas/area_varlamore	configs/gemstone_crab.npc	medium	stem names Varlamore town
-npc	13049	cam_torum_guard_2	areas/area_varlamore	configs/gemstone_crab.npc	medium	stem names Varlamore town
-npc	13050	cam_torum_guard_3	areas/area_varlamore	configs/gemstone_crab.npc	medium	stem names Varlamore town
-npc	13057	cam_torum_guard_1_east	areas/area_varlamore	configs/gemstone_crab.npc	medium	stem names Varlamore town
-npc	13051	cam_torum_guard_1_north	areas/area_varlamore	configs/gemstone_crab.npc	medium	stem names Varlamore town
-npc	13054	cam_torum_guard_1_south	areas/area_varlamore	configs/gemstone_crab.npc	medium	stem names Varlamore town
-npc	13060	cam_torum_guard_1_west	areas/area_varlamore	configs/gemstone_crab.npc	medium	stem names Varlamore town
-npc	13058	cam_torum_guard_2_east	areas/area_varlamore	configs/gemstone_crab.npc	medium	stem names Varlamore town
-npc	13052	cam_torum_guard_2_north	areas/area_varlamore	configs/gemstone_crab.npc	medium	stem names Varlamore town
-npc	13055	cam_torum_guard_2_south	areas/area_varlamore	configs/gemstone_crab.npc	medium	stem names Varlamore town
-npc	13061	cam_torum_guard_2_west	areas/area_varlamore	configs/gemstone_crab.npc	medium	stem names Varlamore town
-npc	13059	cam_torum_guard_3_east	areas/area_varlamore	configs/gemstone_crab.npc	medium	stem names Varlamore town
-npc	13053	cam_torum_guard_3_north	areas/area_varlamore	configs/gemstone_crab.npc	medium	stem names Varlamore town
-npc	4081	0_41_53_bigdavefishspot	skill_fishing	configs/fishing.npc	medium	fishing spot; hint skill_fishing
-npc	13056	cam_torum_guard_3_south	areas/area_varlamore	configs/gemstone_crab.npc	medium	stem names Varlamore town
-npc	13062	cam_torum_guard_3_west	areas/area_varlamore	configs/gemstone_crab.npc	medium	stem names Varlamore town
-npc	13876	cam_torum_seer	areas/area_varlamore	configs/gemstone_crab.npc	medium	stem names Varlamore town
-npc	10697	camdozaal_ghost_1_vis	quests/quest_belowicemountain	configs/belowicemountain.npc	medium	stem camdozaal_ Below Ice Mountain
-npc	10698	camdozaal_ghost_2_vis	quests/quest_belowicemountain	configs/belowicemountain.npc	medium	stem camdozaal_ Below Ice Mountain
-npc	10699	camdozaal_ghost_3_vis	quests/quest_belowicemountain	configs/belowicemountain.npc	medium	stem camdozaal_ Below Ice Mountain
-npc	10700	camdozaal_little_frog	quests/quest_belowicemountain	configs/belowicemountain.npc	medium	stem camdozaal_ Below Ice Mountain
-npc	2835	camel	areas/area_desert	configs/desert.npc	low	hint lostcity desert; mixed placement
-npc	10685	camzodaal_ramarno_entrance	quests/quest_belowicemountain	configs/belowicemountain.npc	medium	stem camdozaal_ Below Ice Mountain
-npc	2593	canafis_werewolf_man1	areas/area_canifis	configs/canafis_citizen.npc	high	stem canafis_; hint canifis
-npc	3199	candle_maker	shop/catherby	configs/catherby.npc	medium	hint lostcity shop/catherby
+npc	5952	cam_the_camel	areas/area_alkharid	alkharid.npc	medium	Al Kharid camel/Ali family; placed 51_49
+npc	13043	cam_torum_bartender	areas/area_varlamore	gemstone_crab.npc	medium	stem names Varlamore town
+npc	13083	cam_torum_child_m_1	areas/area_varlamore	gemstone_crab.npc	medium	stem names Varlamore town
+npc	13084	cam_torum_child_m_2	areas/area_varlamore	gemstone_crab.npc	medium	stem names Varlamore town
+npc	13085	cam_torum_child_f_1	areas/area_varlamore	gemstone_crab.npc	medium	stem names Varlamore town
+npc	13086	cam_torum_child_f_2	areas/area_varlamore	gemstone_crab.npc	medium	stem names Varlamore town
+npc	13048	cam_torum_guard_1	areas/area_varlamore	gemstone_crab.npc	medium	stem names Varlamore town
+npc	13049	cam_torum_guard_2	areas/area_varlamore	gemstone_crab.npc	medium	stem names Varlamore town
+npc	13050	cam_torum_guard_3	areas/area_varlamore	gemstone_crab.npc	medium	stem names Varlamore town
+npc	13057	cam_torum_guard_1_east	areas/area_varlamore	gemstone_crab.npc	medium	stem names Varlamore town
+npc	13051	cam_torum_guard_1_north	areas/area_varlamore	gemstone_crab.npc	medium	stem names Varlamore town
+npc	13054	cam_torum_guard_1_south	areas/area_varlamore	gemstone_crab.npc	medium	stem names Varlamore town
+npc	13060	cam_torum_guard_1_west	areas/area_varlamore	gemstone_crab.npc	medium	stem names Varlamore town
+npc	13058	cam_torum_guard_2_east	areas/area_varlamore	gemstone_crab.npc	medium	stem names Varlamore town
+npc	13052	cam_torum_guard_2_north	areas/area_varlamore	gemstone_crab.npc	medium	stem names Varlamore town
+npc	13055	cam_torum_guard_2_south	areas/area_varlamore	gemstone_crab.npc	medium	stem names Varlamore town
+npc	13061	cam_torum_guard_2_west	areas/area_varlamore	gemstone_crab.npc	medium	stem names Varlamore town
+npc	13059	cam_torum_guard_3_east	areas/area_varlamore	gemstone_crab.npc	medium	stem names Varlamore town
+npc	13053	cam_torum_guard_3_north	areas/area_varlamore	gemstone_crab.npc	medium	stem names Varlamore town
+npc	4081	0_41_53_bigdavefishspot	skill_fishing	fishing.npc	medium	fishing spot; hint skill_fishing
+npc	13056	cam_torum_guard_3_south	areas/area_varlamore	gemstone_crab.npc	medium	stem names Varlamore town
+npc	13062	cam_torum_guard_3_west	areas/area_varlamore	gemstone_crab.npc	medium	stem names Varlamore town
+npc	13876	cam_torum_seer	areas/area_varlamore	gemstone_crab.npc	medium	stem names Varlamore town
+npc	10697	camdozaal_ghost_1_vis	quests/quest_belowicemountain	belowicemountain.npc	medium	stem camdozaal_ Below Ice Mountain
+npc	10698	camdozaal_ghost_2_vis	quests/quest_belowicemountain	belowicemountain.npc	medium	stem camdozaal_ Below Ice Mountain
+npc	10699	camdozaal_ghost_3_vis	quests/quest_belowicemountain	belowicemountain.npc	medium	stem camdozaal_ Below Ice Mountain
+npc	10700	camdozaal_little_frog	quests/quest_belowicemountain	belowicemountain.npc	medium	stem camdozaal_ Below Ice Mountain
+npc	2835	camel	areas/area_desert	desert.npc	low	hint lostcity desert; mixed placement
+npc	10685	camzodaal_ramarno_entrance	quests/quest_belowicemountain	belowicemountain.npc	medium	stem camdozaal_ Below Ice Mountain
+npc	2593	canafis_werewolf_man1	areas/area_canifis	canafis_citizen.npc	high	stem canafis_; hint canifis
+npc	3199	candle_maker	shop/catherby	catherby.npc	medium	hint lostcity shop/catherby
 npc	9710	caninelle_draynar	stay	-	low	generic, unplaced or unclear; no home evidence
-npc	3334	canoeing_cavemouth	canoes	configs/canoes.npc	high	stem canoeing_
-npc	15049	capt_siad_vis	quests/quest_desertrescue	configs/desertrescue.npc	high	hint desertrescue; name Siad
+npc	3334	canoeing_cavemouth	canoes	canoes.npc	high	stem canoeing_
+npc	15049	capt_siad_vis	quests/quest_desertrescue	desertrescue.npc	high	hint desertrescue; name Siad
 npc	15451	captain_cotus	stay	-	low	generic, unplaced or unclear; no home evidence
 npc	15457	captain_darvald	stay	-	low	generic, unplaced or unclear; no home evidence
-npc	5085	captain_rovin	areas/varrock	configs/varrock.npc	medium	hint lostcity shop/varrock
+npc	5085	captain_rovin	areas/varrock	varrock.npc	medium	hint lostcity shop/varrock
 npc	5364	captain_shanks	stay	-	low	generic, unplaced or unclear; no home evidence
-npc	8967	carla_vis	areas/area_ardougne_west	configs/mourner.npc	medium	hint lostcity ardougne_west
-npc	11979	carnillean_dog	quests/quest_hazeelcult	configs/quest_hazeelcult.npc	high	Hazeel cult cast; hint hazeelcult
-npc	12099	carnillean_dog_vis	quests/quest_hazeelcult	configs/quest_hazeelcult.npc	high	Hazeel cult cast; hint hazeelcult
-npc	1202	carnillean_wife	quests/quest_hazeelcult	configs/quest_hazeelcult.npc	high	Hazeel cult cast; hint hazeelcult
+npc	8967	carla_vis	areas/area_ardougne_west	mourner.npc	medium	hint lostcity ardougne_west
+npc	11979	carnillean_dog	quests/quest_hazeelcult	quest_hazeelcult.npc	high	Hazeel cult cast; hint hazeelcult
+npc	12099	carnillean_dog_vis	quests/quest_hazeelcult	quest_hazeelcult.npc	high	Hazeel cult cast; hint hazeelcult
+npc	1202	carnillean_wife	quests/quest_hazeelcult	quest_hazeelcult.npc	high	Hazeel cult cast; hint hazeelcult
 npc	9691	carnivus_belamorta	stay	-	low	generic, unplaced or unclear; no home evidence
-npc	5067	caroline	areas/area_ardougne_east	configs/ardougne_east.npc	medium	hint lostcity ardougne_east
-npc	3214	cassie	shop/falador	configs/falador.npc	medium	hint lostcity shop/falador
-npc	16226	castle_drakan_crow	areas/area_castle_drakan	configs/castle_drakan.npc	medium	stem castle_drakan_ one area
-npc	16223	castle_drakan_sanguidae	areas/area_castle_drakan	configs/castle_drakan.npc	medium	stem castle_drakan_ one area
-npc	16225	castle_drakan_sanguidae_full	areas/area_castle_drakan	configs/castle_drakan.npc	medium	stem castle_drakan_ one area
-npc	15756	castle_drakan_sanguidae_aranei_bully	areas/area_castle_drakan	configs/castle_drakan.npc	medium	stem castle_drakan_ one area
-npc	16224	castle_drakan_sanguidae_part_full	areas/area_castle_drakan	configs/castle_drakan.npc	medium	stem castle_drakan_ one area
-npc	16213	castle_drakan_venator	areas/area_castle_drakan	configs/castle_drakan.npc	medium	stem castle_drakan_ one area
-npc	16214	castle_drakan_venator_2	areas/area_castle_drakan	configs/castle_drakan.npc	medium	stem castle_drakan_ one area
-npc	16215	castle_drakan_venator_3	areas/area_castle_drakan	configs/castle_drakan.npc	medium	stem castle_drakan_ one area
-npc	16216	castle_drakan_venator_4	areas/area_castle_drakan	configs/castle_drakan.npc	medium	stem castle_drakan_ one area
-npc	16217	castle_drakan_venator_5	areas/area_castle_drakan	configs/castle_drakan.npc	medium	stem castle_drakan_ one area
-npc	16219	castle_drakan_venator_2_cutscene	areas/area_castle_drakan	configs/castle_drakan.npc	medium	stem castle_drakan_ one area
-npc	16220	castle_drakan_venator_3_cutscene	areas/area_castle_drakan	configs/castle_drakan.npc	medium	stem castle_drakan_ one area
-npc	16221	castle_drakan_venator_4_cutscene	areas/area_castle_drakan	configs/castle_drakan.npc	medium	stem castle_drakan_ one area
-npc	4149	troll_sguard2	quests/quest_eadgar	configs/quest_eadgar.npc	high	stem troll_; hints script/name
-npc	16222	castle_drakan_venator_5_cutscene	areas/area_castle_drakan	configs/castle_drakan.npc	medium	stem castle_drakan_ one area
-npc	16218	castle_drakan_venator_cutscene	areas/area_castle_drakan	configs/castle_drakan.npc	medium	stem castle_drakan_ one area
-npc	5723	castlewars_barricade_burning_saradomin	minigames/minigame_castlewars	configs/castlewars.npc	high	stem castlewars_ minigame
-npc	15583	castlewars_barricade_burning_saradomin_render_under	minigames/minigame_castlewars	configs/castlewars.npc	high	stem castlewars_ minigame
-npc	5725	castlewars_barricade_burning_zamorak	minigames/minigame_castlewars	configs/castlewars.npc	high	stem castlewars_ minigame
-npc	15585	castlewars_barricade_burning_zamorak_render_under	minigames/minigame_castlewars	configs/castlewars.npc	high	stem castlewars_ minigame
-npc	5722	castlewars_barricade_saradomin	minigames/minigame_castlewars	configs/castlewars.npc	high	stem castlewars_ minigame
-npc	15582	castlewars_barricade_saradomin_render_under	minigames/minigame_castlewars	configs/castlewars.npc	high	stem castlewars_ minigame
-npc	5724	castlewars_barricade_zamorak	minigames/minigame_castlewars	configs/castlewars.npc	high	stem castlewars_ minigame
-npc	15584	castlewars_barricade_zamorak_render_under	minigames/minigame_castlewars	configs/castlewars.npc	high	stem castlewars_ minigame
-npc	5728	castlewars_imp	minigames/minigame_castlewars	configs/castlewars.npc	high	stem castlewars_ minigame
-npc	5721	castlewars_judge	minigames/minigame_castlewars	configs/castlewars.npc	high	stem castlewars_ minigame
-npc	5727	castlewars_rabbit	minigames/minigame_castlewars	configs/castlewars.npc	high	stem castlewars_ minigame
-npc	5726	castlewars_sheep	minigames/minigame_castlewars	configs/castlewars.npc	high	stem castlewars_ minigame
-npc	7286	cata_boss	minigames/minigame_skotizo	configs/skotizo.npc	medium	stem cata_ catacombs Skotizo boss
-npc	7291	cata_boss_altar_closed_e	minigames/minigame_skotizo	configs/skotizo.npc	medium	stem cata_ catacombs Skotizo boss
-npc	7289	cata_boss_altar_closed_n	minigames/minigame_skotizo	configs/skotizo.npc	medium	stem cata_ catacombs Skotizo boss
-npc	7293	cata_boss_altar_closed_s	minigames/minigame_skotizo	configs/skotizo.npc	medium	stem cata_ catacombs Skotizo boss
-npc	7295	cata_boss_altar_closed_w	minigames/minigame_skotizo	configs/skotizo.npc	medium	stem cata_ catacombs Skotizo boss
-npc	7290	cata_boss_altar_open_e	minigames/minigame_skotizo	configs/skotizo.npc	medium	stem cata_ catacombs Skotizo boss
-npc	7288	cata_boss_altar_open_n	minigames/minigame_skotizo	configs/skotizo.npc	medium	stem cata_ catacombs Skotizo boss
-npc	7292	cata_boss_altar_open_s	minigames/minigame_skotizo	configs/skotizo.npc	medium	stem cata_ catacombs Skotizo boss
-npc	7294	cata_boss_altar_open_w	minigames/minigame_skotizo	configs/skotizo.npc	medium	stem cata_ catacombs Skotizo boss
-npc	7296	cata_boss_ankou	minigames/minigame_skotizo	configs/skotizo.npc	medium	stem cata_ catacombs Skotizo boss
-npc	7287	cata_boss_minion	minigames/minigame_skotizo	configs/skotizo.npc	medium	stem cata_ catacombs Skotizo boss
-npc	7283	cata_wanderer	minigames/minigame_skotizo	configs/skotizo.npc	medium	stem cata_ catacombs Skotizo boss
+npc	5067	caroline	areas/area_ardougne_east	ardougne_east.npc	medium	hint lostcity ardougne_east
+npc	3214	cassie	shop/falador	falador.npc	medium	hint lostcity shop/falador
+npc	16226	castle_drakan_crow	areas/area_castle_drakan	castle_drakan.npc	medium	stem castle_drakan_ one area
+npc	16223	castle_drakan_sanguidae	areas/area_castle_drakan	castle_drakan.npc	medium	stem castle_drakan_ one area
+npc	16225	castle_drakan_sanguidae_full	areas/area_castle_drakan	castle_drakan.npc	medium	stem castle_drakan_ one area
+npc	15756	castle_drakan_sanguidae_aranei_bully	areas/area_castle_drakan	castle_drakan.npc	medium	stem castle_drakan_ one area
+npc	16224	castle_drakan_sanguidae_part_full	areas/area_castle_drakan	castle_drakan.npc	medium	stem castle_drakan_ one area
+npc	16213	castle_drakan_venator	areas/area_castle_drakan	castle_drakan.npc	medium	stem castle_drakan_ one area
+npc	16214	castle_drakan_venator_2	areas/area_castle_drakan	castle_drakan.npc	medium	stem castle_drakan_ one area
+npc	16215	castle_drakan_venator_3	areas/area_castle_drakan	castle_drakan.npc	medium	stem castle_drakan_ one area
+npc	16216	castle_drakan_venator_4	areas/area_castle_drakan	castle_drakan.npc	medium	stem castle_drakan_ one area
+npc	16217	castle_drakan_venator_5	areas/area_castle_drakan	castle_drakan.npc	medium	stem castle_drakan_ one area
+npc	16219	castle_drakan_venator_2_cutscene	areas/area_castle_drakan	castle_drakan.npc	medium	stem castle_drakan_ one area
+npc	16220	castle_drakan_venator_3_cutscene	areas/area_castle_drakan	castle_drakan.npc	medium	stem castle_drakan_ one area
+npc	16221	castle_drakan_venator_4_cutscene	areas/area_castle_drakan	castle_drakan.npc	medium	stem castle_drakan_ one area
+npc	4149	troll_sguard2	quests/quest_eadgar	quest_eadgar.npc	high	stem troll_; hints script/name
+npc	16222	castle_drakan_venator_5_cutscene	areas/area_castle_drakan	castle_drakan.npc	medium	stem castle_drakan_ one area
+npc	16218	castle_drakan_venator_cutscene	areas/area_castle_drakan	castle_drakan.npc	medium	stem castle_drakan_ one area
+npc	5723	castlewars_barricade_burning_saradomin	minigames/minigame_castlewars	castlewars.npc	high	stem castlewars_ minigame
+npc	15583	castlewars_barricade_burning_saradomin_render_under	minigames/minigame_castlewars	castlewars.npc	high	stem castlewars_ minigame
+npc	5725	castlewars_barricade_burning_zamorak	minigames/minigame_castlewars	castlewars.npc	high	stem castlewars_ minigame
+npc	15585	castlewars_barricade_burning_zamorak_render_under	minigames/minigame_castlewars	castlewars.npc	high	stem castlewars_ minigame
+npc	5722	castlewars_barricade_saradomin	minigames/minigame_castlewars	castlewars.npc	high	stem castlewars_ minigame
+npc	15582	castlewars_barricade_saradomin_render_under	minigames/minigame_castlewars	castlewars.npc	high	stem castlewars_ minigame
+npc	5724	castlewars_barricade_zamorak	minigames/minigame_castlewars	castlewars.npc	high	stem castlewars_ minigame
+npc	15584	castlewars_barricade_zamorak_render_under	minigames/minigame_castlewars	castlewars.npc	high	stem castlewars_ minigame
+npc	5728	castlewars_imp	minigames/minigame_castlewars	castlewars.npc	high	stem castlewars_ minigame
+npc	5721	castlewars_judge	minigames/minigame_castlewars	castlewars.npc	high	stem castlewars_ minigame
+npc	5727	castlewars_rabbit	minigames/minigame_castlewars	castlewars.npc	high	stem castlewars_ minigame
+npc	5726	castlewars_sheep	minigames/minigame_castlewars	castlewars.npc	high	stem castlewars_ minigame
+npc	7286	cata_boss	minigames/minigame_skotizo	skotizo.npc	medium	stem cata_ catacombs Skotizo boss
+npc	7291	cata_boss_altar_closed_e	minigames/minigame_skotizo	skotizo.npc	medium	stem cata_ catacombs Skotizo boss
+npc	7289	cata_boss_altar_closed_n	minigames/minigame_skotizo	skotizo.npc	medium	stem cata_ catacombs Skotizo boss
+npc	7293	cata_boss_altar_closed_s	minigames/minigame_skotizo	skotizo.npc	medium	stem cata_ catacombs Skotizo boss
+npc	7295	cata_boss_altar_closed_w	minigames/minigame_skotizo	skotizo.npc	medium	stem cata_ catacombs Skotizo boss
+npc	7290	cata_boss_altar_open_e	minigames/minigame_skotizo	skotizo.npc	medium	stem cata_ catacombs Skotizo boss
+npc	7288	cata_boss_altar_open_n	minigames/minigame_skotizo	skotizo.npc	medium	stem cata_ catacombs Skotizo boss
+npc	7292	cata_boss_altar_open_s	minigames/minigame_skotizo	skotizo.npc	medium	stem cata_ catacombs Skotizo boss
+npc	7294	cata_boss_altar_open_w	minigames/minigame_skotizo	skotizo.npc	medium	stem cata_ catacombs Skotizo boss
+npc	7296	cata_boss_ankou	minigames/minigame_skotizo	skotizo.npc	medium	stem cata_ catacombs Skotizo boss
+npc	7287	cata_boss_minion	minigames/minigame_skotizo	skotizo.npc	medium	stem cata_ catacombs Skotizo boss
+npc	7283	cata_wanderer	minigames/minigame_skotizo	skotizo.npc	medium	stem cata_ catacombs Skotizo boss
 npc	673	catwalk_goblin_blue	stay	-	low	generic, unplaced or unclear; no home evidence
 npc	671	catwalk_goblin_brown	stay	-	low	generic, unplaced or unclear; no home evidence
 npc	672	catwalk_goblin_orange	stay	-	low	generic, unplaced or unclear; no home evidence
 npc	13800	cave_crawler_ice_1	stay	-	low	generic, unplaced or unclear; no home evidence
 npc	13801	cave_crawler_ice_2	stay	-	low	generic, unplaced or unclear; no home evidence
-npc	5334	cave_goblin_guard1	areas/dorgeshkaan	configs/dorgeshkaan.npc	medium	cave goblins placed 51_150 Dorgeshkaan
-npc	5335	cave_goblin_guard2	areas/dorgeshkaan	configs/dorgeshkaan.npc	medium	cave goblins placed 51_150 Dorgeshkaan
-npc	5330	cave_goblin_miner	areas/dorgeshkaan	configs/dorgeshkaan.npc	medium	cave goblins placed 51_150 Dorgeshkaan
-npc	5331	cave_goblin_miner2	areas/dorgeshkaan	configs/dorgeshkaan.npc	medium	cave goblins placed 51_150 Dorgeshkaan
-npc	5332	cave_goblin_miner3	areas/dorgeshkaan	configs/dorgeshkaan.npc	medium	cave goblins placed 51_150 Dorgeshkaan
-npc	5333	cave_goblin_miner4	areas/dorgeshkaan	configs/dorgeshkaan.npc	medium	cave goblins placed 51_150 Dorgeshkaan
-npc	5339	cave_goblin_miner4_mining	areas/dorgeshkaan	configs/dorgeshkaan.npc	medium	cave goblins placed 51_150 Dorgeshkaan
-npc	4484	burgh_gadderanks_attackable	quests/quest_inaidofthemyreque	configs/myreque2.npc	high	stem burgh_ Burgh de Rott cast
+npc	5334	cave_goblin_guard1	areas/dorgeshkaan	dorgeshkaan.npc	medium	cave goblins placed 51_150 Dorgeshkaan
+npc	5335	cave_goblin_guard2	areas/dorgeshkaan	dorgeshkaan.npc	medium	cave goblins placed 51_150 Dorgeshkaan
+npc	5330	cave_goblin_miner	areas/dorgeshkaan	dorgeshkaan.npc	medium	cave goblins placed 51_150 Dorgeshkaan
+npc	5331	cave_goblin_miner2	areas/dorgeshkaan	dorgeshkaan.npc	medium	cave goblins placed 51_150 Dorgeshkaan
+npc	5332	cave_goblin_miner3	areas/dorgeshkaan	dorgeshkaan.npc	medium	cave goblins placed 51_150 Dorgeshkaan
+npc	5333	cave_goblin_miner4	areas/dorgeshkaan	dorgeshkaan.npc	medium	cave goblins placed 51_150 Dorgeshkaan
+npc	5339	cave_goblin_miner4_mining	areas/dorgeshkaan	dorgeshkaan.npc	medium	cave goblins placed 51_150 Dorgeshkaan
+npc	4484	burgh_gadderanks_attackable	quests/quest_inaidofthemyreque	myreque2.npc	high	stem burgh_ Burgh de Rott cast
 npc	482	cave_littlebug	stay	-	low	generic, unplaced or unclear; no home evidence
-npc	1164	cave_monk	shop/entrana	configs/entrana.npc	medium	hint lostcity shop/entrana; placed 44_52
-npc	8979	cave_slave1_vis	quests/quest_upass	configs/quest_upass.npc	high	stem cave_ witch/slave; hint upass
-npc	8980	cave_slave2_vis	quests/quest_upass	configs/quest_upass.npc	high	stem cave_ witch/slave; hint upass
-npc	8981	cave_slave3_vis	quests/quest_upass	configs/quest_upass.npc	high	stem cave_ witch/slave; hint upass
-npc	8982	cave_slave4_vis	quests/quest_upass	configs/quest_upass.npc	high	stem cave_ witch/slave; hint upass
-npc	8983	cave_slave5_vis	quests/quest_upass	configs/quest_upass.npc	high	stem cave_ witch/slave; hint upass
-npc	8984	cave_slave6_vis	quests/quest_upass	configs/quest_upass.npc	high	stem cave_ witch/slave; hint upass
-npc	8985	cave_slave7_vis	quests/quest_upass	configs/quest_upass.npc	high	stem cave_ witch/slave; hint upass
-npc	3413	caveguide7	quests/quest_upass	configs/quest_upass.npc	low	Koftik cave guide; weak
-npc	8991	cavewitch_vis	quests/quest_upass	configs/quest_upass.npc	high	stem cave_ witch/slave; hint upass
-npc	9215	cavewitchcat	quests/quest_upass	configs/quest_upass.npc	high	stem cave_ witch/slave; hint upass
-npc	8992	cavewitchcat_vis	quests/quest_upass	configs/quest_upass.npc	high	stem cave_ witch/slave; hint upass
-npc	4527	chadwell	areas/area_ardougne_west	configs/mourner.npc	medium	hint lostcity ardougne_west
+npc	1164	cave_monk	shop/entrana	entrana.npc	medium	hint lostcity shop/entrana; placed 44_52
+npc	8979	cave_slave1_vis	quests/quest_upass	quest_upass.npc	high	stem cave_ witch/slave; hint upass
+npc	8980	cave_slave2_vis	quests/quest_upass	quest_upass.npc	high	stem cave_ witch/slave; hint upass
+npc	8981	cave_slave3_vis	quests/quest_upass	quest_upass.npc	high	stem cave_ witch/slave; hint upass
+npc	8982	cave_slave4_vis	quests/quest_upass	quest_upass.npc	high	stem cave_ witch/slave; hint upass
+npc	8983	cave_slave5_vis	quests/quest_upass	quest_upass.npc	high	stem cave_ witch/slave; hint upass
+npc	8984	cave_slave6_vis	quests/quest_upass	quest_upass.npc	high	stem cave_ witch/slave; hint upass
+npc	8985	cave_slave7_vis	quests/quest_upass	quest_upass.npc	high	stem cave_ witch/slave; hint upass
+npc	3413	caveguide7	quests/quest_upass	quest_upass.npc	low	Koftik cave guide; weak
+npc	8991	cavewitch_vis	quests/quest_upass	quest_upass.npc	high	stem cave_ witch/slave; hint upass
+npc	9215	cavewitchcat	quests/quest_upass	quest_upass.npc	high	stem cave_ witch/slave; hint upass
+npc	8992	cavewitchcat_vis	quests/quest_upass	quest_upass.npc	high	stem cave_ witch/slave; hint upass
+npc	4527	chadwell	areas/area_ardougne_west	mourner.npc	medium	hint lostcity ardougne_west
 npc	15417	chameleon_brown	stay	-	low	generic, unplaced or unclear; no home evidence
 npc	15415	chameleon_green	stay	-	low	generic, unplaced or unclear; no home evidence
 npc	15418	chameleon_orange	stay	-	low	generic, unplaced or unclear; no home evidence
 npc	15416	chameleon_teal	stay	-	low	generic, unplaced or unclear; no home evidence
-npc	3323	champions_dwarf_champofchamps	quests/quest_championschallenge	configs/championschallenge.npc	medium	stem champions_ one challenge cast
-npc	3328	champions_earthwarrior	quests/quest_championschallenge	configs/championschallenge.npc	medium	stem champions_ one challenge cast
-npc	3329	champions_giant	quests/quest_championschallenge	configs/championschallenge.npc	medium	stem champions_ one challenge cast
-npc	3324	champions_gnome_champofchamps	quests/quest_championschallenge	configs/championschallenge.npc	medium	stem champions_ one challenge cast
-npc	3353	champions_goblin	quests/quest_championschallenge	configs/championschallenge.npc	medium	stem champions_ one challenge cast
-npc	3354	champions_hobgoblin	quests/quest_championschallenge	configs/championschallenge.npc	medium	stem champions_ one challenge cast
-npc	3360	champions_human	quests/quest_championschallenge	configs/championschallenge.npc	medium	stem champions_ one challenge cast
-npc	3355	champions_imp	quests/quest_championschallenge	configs/championschallenge.npc	medium	stem champions_ one challenge cast
-npc	3356	champions_jogre	quests/quest_championschallenge	configs/championschallenge.npc	medium	stem champions_ one challenge cast
-npc	3357	champions_lesserdemon	quests/quest_championschallenge	configs/championschallenge.npc	medium	stem champions_ one challenge cast
-npc	3358	champions_skeleton	quests/quest_championschallenge	configs/championschallenge.npc	medium	stem champions_ one challenge cast
-npc	3325	champions_tzhaar_champofchamps	quests/quest_championschallenge	configs/championschallenge.npc	medium	stem champions_ one challenge cast
-npc	3326	champions_werewolf_champofchamps	quests/quest_championschallenge	configs/championschallenge.npc	medium	stem champions_ one challenge cast
-npc	3359	champions_zombie	quests/quest_championschallenge	configs/championschallenge.npc	medium	stem champions_ one challenge cast
-npc	2054	chaoselemental	bosses/boss_wilderness_singles	configs/bosses.npc	medium	wilderness single-combat boss
-npc	4921	charlie_the_cook	quests/quest_hero	configs/quest_hero.npc	medium	hint quest_hero
+npc	3323	champions_dwarf_champofchamps	quests/quest_championschallenge	championschallenge.npc	medium	stem champions_ one challenge cast
+npc	3328	champions_earthwarrior	quests/quest_championschallenge	championschallenge.npc	medium	stem champions_ one challenge cast
+npc	3329	champions_giant	quests/quest_championschallenge	championschallenge.npc	medium	stem champions_ one challenge cast
+npc	3324	champions_gnome_champofchamps	quests/quest_championschallenge	championschallenge.npc	medium	stem champions_ one challenge cast
+npc	3353	champions_goblin	quests/quest_championschallenge	championschallenge.npc	medium	stem champions_ one challenge cast
+npc	3354	champions_hobgoblin	quests/quest_championschallenge	championschallenge.npc	medium	stem champions_ one challenge cast
+npc	3360	champions_human	quests/quest_championschallenge	championschallenge.npc	medium	stem champions_ one challenge cast
+npc	3355	champions_imp	quests/quest_championschallenge	championschallenge.npc	medium	stem champions_ one challenge cast
+npc	3356	champions_jogre	quests/quest_championschallenge	championschallenge.npc	medium	stem champions_ one challenge cast
+npc	3357	champions_lesserdemon	quests/quest_championschallenge	championschallenge.npc	medium	stem champions_ one challenge cast
+npc	3358	champions_skeleton	quests/quest_championschallenge	championschallenge.npc	medium	stem champions_ one challenge cast
+npc	3325	champions_tzhaar_champofchamps	quests/quest_championschallenge	championschallenge.npc	medium	stem champions_ one challenge cast
+npc	3326	champions_werewolf_champofchamps	quests/quest_championschallenge	championschallenge.npc	medium	stem champions_ one challenge cast
+npc	3359	champions_zombie	quests/quest_championschallenge	championschallenge.npc	medium	stem champions_ one challenge cast
+npc	2054	chaoselemental	bosses/boss_wilderness_singles	bosses.npc	medium	wilderness single-combat boss
+npc	4921	charlie_the_cook	quests/quest_hero	quest_hero.npc	medium	hint quest_hero
 npc	14199	chasm_smithing_imp	stay	-	low	generic, unplaced or unclear; no home evidence
-npc	1146	chemist	quests/quest_biohazard	configs/biohazard.npc	medium	hint quest_biohazard
-npc	1174	chicken_brown	areas/lumbridge	configs/lumbridge.npc	medium	placed Lumbridge farms 49_51
+npc	1146	chemist	quests/quest_biohazard	biohazard.npc	medium	hint quest_biohazard
+npc	1174	chicken_brown	areas/lumbridge	lumbridge.npc	medium	placed Lumbridge farms 49_51
 npc	1871	chickenquest_baby_black_dragon	stay	-	low	generic, unplaced or unclear; no home evidence
-npc	4852	goblin_cook_on_wall	quests/quest_recipefordisaster	configs/recipefordisaster.npc	medium	single script folder RFD
+npc	4852	goblin_cook_on_wall	quests/quest_recipefordisaster	recipefordisaster.npc	medium	single script folder RFD
 npc	1873	chickenquest_fairy_dragon	stay	-	low	generic, unplaced or unclear; no home evidence
-npc	4002	chompy_bird_pet	quests/quest_chompybird	configs/quest_chompybird.npc	medium	hint chompybird; Chompy
-npc	3303	chuck_woodman	areas/area_ardougne_east	configs/ardougne_east.npc	medium	hint lostcity ardougne_east
-npc	4373	city_guard	areas/area_yanille	configs/yanille.npc	medium	hint lostcity yanille
+npc	4002	chompy_bird_pet	quests/quest_chompybird	quest_chompybird.npc	medium	hint chompybird; Chompy
+npc	3303	chuck_woodman	areas/area_ardougne_east	ardougne_east.npc	medium	hint lostcity ardougne_east
+npc	4373	city_guard	areas/area_yanille	yanille.npc	medium	hint lostcity yanille
 npc	10760	clan_hall_dog	stay	-	low	generic, unplaced or unclear; no home evidence
 npc	11651	clan_medieval_stool_cat	stay	-	low	generic, unplaced or unclear; no home evidence
-npc	6503	clancup_callisto	minigames/minigame_clancup	configs/clancup.npc	medium	stem clancup_ one event family
-npc	6497	clancup_dagcave_magic_boss	minigames/minigame_clancup	configs/clancup.npc	medium	stem clancup_ one event family
-npc	6498	clancup_dagcave_melee_boss	minigames/minigame_clancup	configs/clancup.npc	medium	stem clancup_ one event family
-npc	6496	clancup_dagcave_ranged_boss	minigames/minigame_clancup	configs/clancup.npc	medium	stem clancup_ one event family
-npc	6492	clancup_godwars_armadyl_avatar	minigames/minigame_clancup	configs/clancup.npc	medium	stem clancup_ one event family
-npc	6494	clancup_godwars_bandos_avatar	minigames/minigame_clancup	configs/clancup.npc	medium	stem clancup_ one event family
-npc	6493	clancup_godwars_saradomin_avatar	minigames/minigame_clancup	configs/clancup.npc	medium	stem clancup_ one event family
-npc	6495	clancup_godwars_zamorak_avatar	minigames/minigame_clancup	configs/clancup.npc	medium	stem clancup_ one event family
-npc	6501	clancup_kalphite_flyingqueen	minigames/minigame_clancup	configs/clancup.npc	medium	stem clancup_ one event family
-npc	6500	clancup_kalphite_queen	minigames/minigame_clancup	configs/clancup.npc	medium	stem clancup_ one event family
-npc	6502	clancup_king_dragon	minigames/minigame_clancup	configs/clancup.npc	medium	stem clancup_ one event family
-npc	6499	clancup_mole_giant	minigames/minigame_clancup	configs/clancup.npc	medium	stem clancup_ one event family
-npc	6506	clancup_tzhaar_fightcave_swarm_boss	minigames/minigame_clancup	configs/clancup.npc	medium	stem clancup_ one event family
-npc	6504	clancup_venenatis	minigames/minigame_clancup	configs/clancup.npc	medium	stem clancup_ one event family
+npc	6503	clancup_callisto	minigames/minigame_clancup	clancup.npc	medium	stem clancup_ one event family
+npc	6497	clancup_dagcave_magic_boss	minigames/minigame_clancup	clancup.npc	medium	stem clancup_ one event family
+npc	6498	clancup_dagcave_melee_boss	minigames/minigame_clancup	clancup.npc	medium	stem clancup_ one event family
+npc	6496	clancup_dagcave_ranged_boss	minigames/minigame_clancup	clancup.npc	medium	stem clancup_ one event family
+npc	6492	clancup_godwars_armadyl_avatar	minigames/minigame_clancup	clancup.npc	medium	stem clancup_ one event family
+npc	6494	clancup_godwars_bandos_avatar	minigames/minigame_clancup	clancup.npc	medium	stem clancup_ one event family
+npc	6493	clancup_godwars_saradomin_avatar	minigames/minigame_clancup	clancup.npc	medium	stem clancup_ one event family
+npc	6495	clancup_godwars_zamorak_avatar	minigames/minigame_clancup	clancup.npc	medium	stem clancup_ one event family
+npc	6501	clancup_kalphite_flyingqueen	minigames/minigame_clancup	clancup.npc	medium	stem clancup_ one event family
+npc	6500	clancup_kalphite_queen	minigames/minigame_clancup	clancup.npc	medium	stem clancup_ one event family
+npc	6502	clancup_king_dragon	minigames/minigame_clancup	clancup.npc	medium	stem clancup_ one event family
+npc	6499	clancup_mole_giant	minigames/minigame_clancup	clancup.npc	medium	stem clancup_ one event family
+npc	6506	clancup_tzhaar_fightcave_swarm_boss	minigames/minigame_clancup	clancup.npc	medium	stem clancup_ one event family
+npc	6504	clancup_venenatis	minigames/minigame_clancup	clancup.npc	medium	stem clancup_ one event family
 npc	6590	clanwars_nun	stay	-	low	generic, unplaced or unclear; no home evidence
 npc	6624	clanwars_teleport_power	stay	-	low	generic, unplaced or unclear; no home evidence
-npc	4255	clerk	areas/area_ardougne_west	configs/mourner.npc	medium	hint lostcity ardougne_west
-npc	8968	clerk2	areas/area_ardougne_west	configs/mourner.npc	medium	hint lostcity ardougne_west
-npc	12095	clivet_hazeel_cultist_vis	quests/quest_hazeelcult	configs/quest_hazeelcult.npc	high	Hazeel cult cast; hint hazeelcult
-npc	14135	coa_armoured_zombie_arrav_1	quests/quest_curseofarrav	configs/curseofarrav.npc	high	stem coa_ Curse of Arrav
-npc	14136	coa_armoured_zombie_arrav_2	quests/quest_curseofarrav	configs/curseofarrav.npc	high	stem coa_ Curse of Arrav
-npc	14113	coa_armoured_zombie_melee_1	quests/quest_curseofarrav	configs/curseofarrav.npc	high	stem coa_ Curse of Arrav
-npc	14114	coa_armoured_zombie_melee_2	quests/quest_curseofarrav	configs/curseofarrav.npc	high	stem coa_ Curse of Arrav
-npc	14115	coa_armoured_zombie_melee_3	quests/quest_curseofarrav	configs/curseofarrav.npc	high	stem coa_ Curse of Arrav
-npc	14116	coa_armoured_zombie_melee_4	quests/quest_curseofarrav	configs/curseofarrav.npc	high	stem coa_ Curse of Arrav
-npc	14117	coa_armoured_zombie_melee_5	quests/quest_curseofarrav	configs/curseofarrav.npc	high	stem coa_ Curse of Arrav
-npc	14118	coa_armoured_zombie_ranged_1	quests/quest_curseofarrav	configs/curseofarrav.npc	high	stem coa_ Curse of Arrav
-npc	14119	coa_armoured_zombie_ranged_2	quests/quest_curseofarrav	configs/curseofarrav.npc	high	stem coa_ Curse of Arrav
-npc	14120	coa_armoured_zombie_ranged_3	quests/quest_curseofarrav	configs/curseofarrav.npc	high	stem coa_ Curse of Arrav
-npc	14121	coa_armoured_zombie_ranged_4	quests/quest_curseofarrav	configs/curseofarrav.npc	high	stem coa_ Curse of Arrav
-npc	14122	coa_armoured_zombie_ranged_5	quests/quest_curseofarrav	configs/curseofarrav.npc	high	stem coa_ Curse of Arrav
-npc	14133	coa_arrav_post_combat	quests/quest_curseofarrav	configs/curseofarrav.npc	high	stem coa_ Curse of Arrav
-npc	5245	mm_dugopul	quests/quest_mm	configs/mm.npc	high	stem mm_; hint
-npc	14126	coa_scarab	quests/quest_curseofarrav	configs/curseofarrav.npc	high	stem coa_ Curse of Arrav
-npc	14128	coa_sharathteerk_cutscene	quests/quest_curseofarrav	configs/curseofarrav.npc	high	stem coa_ Curse of Arrav
-npc	14127	coa_zemouregal_cutscene	quests/quest_curseofarrav	configs/curseofarrav.npc	high	stem coa_ Curse of Arrav
-npc	7063	cob_the_bat	areas/area_arceuus	configs/arceuus.npc	medium	stem arceuus_; Arceuus residents
+npc	4255	clerk	areas/area_ardougne_west	mourner.npc	medium	hint lostcity ardougne_west
+npc	8968	clerk2	areas/area_ardougne_west	mourner.npc	medium	hint lostcity ardougne_west
+npc	12095	clivet_hazeel_cultist_vis	quests/quest_hazeelcult	quest_hazeelcult.npc	high	Hazeel cult cast; hint hazeelcult
+npc	14135	coa_armoured_zombie_arrav_1	quests/quest_curseofarrav	curseofarrav.npc	high	stem coa_ Curse of Arrav
+npc	14136	coa_armoured_zombie_arrav_2	quests/quest_curseofarrav	curseofarrav.npc	high	stem coa_ Curse of Arrav
+npc	14113	coa_armoured_zombie_melee_1	quests/quest_curseofarrav	curseofarrav.npc	high	stem coa_ Curse of Arrav
+npc	14114	coa_armoured_zombie_melee_2	quests/quest_curseofarrav	curseofarrav.npc	high	stem coa_ Curse of Arrav
+npc	14115	coa_armoured_zombie_melee_3	quests/quest_curseofarrav	curseofarrav.npc	high	stem coa_ Curse of Arrav
+npc	14116	coa_armoured_zombie_melee_4	quests/quest_curseofarrav	curseofarrav.npc	high	stem coa_ Curse of Arrav
+npc	14117	coa_armoured_zombie_melee_5	quests/quest_curseofarrav	curseofarrav.npc	high	stem coa_ Curse of Arrav
+npc	14118	coa_armoured_zombie_ranged_1	quests/quest_curseofarrav	curseofarrav.npc	high	stem coa_ Curse of Arrav
+npc	14119	coa_armoured_zombie_ranged_2	quests/quest_curseofarrav	curseofarrav.npc	high	stem coa_ Curse of Arrav
+npc	14120	coa_armoured_zombie_ranged_3	quests/quest_curseofarrav	curseofarrav.npc	high	stem coa_ Curse of Arrav
+npc	14121	coa_armoured_zombie_ranged_4	quests/quest_curseofarrav	curseofarrav.npc	high	stem coa_ Curse of Arrav
+npc	14122	coa_armoured_zombie_ranged_5	quests/quest_curseofarrav	curseofarrav.npc	high	stem coa_ Curse of Arrav
+npc	14133	coa_arrav_post_combat	quests/quest_curseofarrav	curseofarrav.npc	high	stem coa_ Curse of Arrav
+npc	5245	mm_dugopul	quests/quest_mm	mm.npc	high	stem mm_; hint
+npc	14126	coa_scarab	quests/quest_curseofarrav	curseofarrav.npc	high	stem coa_ Curse of Arrav
+npc	14128	coa_sharathteerk_cutscene	quests/quest_curseofarrav	curseofarrav.npc	high	stem coa_ Curse of Arrav
+npc	14127	coa_zemouregal_cutscene	quests/quest_curseofarrav	curseofarrav.npc	high	stem coa_ Curse of Arrav
+npc	7063	cob_the_bat	areas/area_arceuus	arceuus.npc	medium	stem arceuus_; Arceuus residents
 npc	15433	cockroach_1	stay	-	low	generic, unplaced or unclear; no home evidence
 npc	15434	cockroach_2	stay	-	low	generic, unplaced or unclear; no home evidence
 npc	15435	cockroach_3	stay	-	low	generic, unplaced or unclear; no home evidence
-npc	4406	colonel_radick	areas/area_yanille	configs/yanille.npc	medium	hint lostcity yanille
-npc	4964	commander_montai	areas/area_gnome	configs/gnome.npc	medium	tree gnome battlefield stem; placed 37-39_5x
-npc	10419	con_contract_client_6	skill_construction	configs/skill_construction.npc	medium	stem con_ construction contracts
-npc	10420	con_contract_client_7	skill_construction	configs/skill_construction.npc	medium	stem con_ construction contracts
-npc	10421	con_contract_client_8	skill_construction	configs/skill_construction.npc	medium	stem con_ construction contracts
-npc	10422	con_contract_client_9	skill_construction	configs/skill_construction.npc	medium	stem con_ construction contracts
-npc	10423	con_contract_client_10	skill_construction	configs/skill_construction.npc	medium	stem con_ construction contracts
-npc	10424	con_contract_client_11	skill_construction	configs/skill_construction.npc	medium	stem con_ construction contracts
-npc	10428	con_contractor	skill_construction	configs/skill_construction.npc	medium	stem con_ construction contracts
-npc	10430	con_contractor_ardougne	skill_construction	configs/skill_construction.npc	medium	stem con_ construction contracts
-npc	10431	con_contractor_hosidius	skill_construction	configs/skill_construction.npc	medium	stem con_ construction contracts
+npc	4406	colonel_radick	areas/area_yanille	yanille.npc	medium	hint lostcity yanille
+npc	4964	commander_montai	areas/area_gnome	gnome.npc	medium	tree gnome battlefield stem; placed 37-39_5x
+npc	10419	con_contract_client_6	skill_construction	skill_construction.npc	medium	stem con_ construction contracts
+npc	10420	con_contract_client_7	skill_construction	skill_construction.npc	medium	stem con_ construction contracts
+npc	10421	con_contract_client_8	skill_construction	skill_construction.npc	medium	stem con_ construction contracts
+npc	10422	con_contract_client_9	skill_construction	skill_construction.npc	medium	stem con_ construction contracts
+npc	10423	con_contract_client_10	skill_construction	skill_construction.npc	medium	stem con_ construction contracts
+npc	10424	con_contract_client_11	skill_construction	skill_construction.npc	medium	stem con_ construction contracts
+npc	10428	con_contractor	skill_construction	skill_construction.npc	medium	stem con_ construction contracts
+npc	10430	con_contractor_ardougne	skill_construction	skill_construction.npc	medium	stem con_ construction contracts
+npc	10431	con_contractor_hosidius	skill_construction	skill_construction.npc	medium	stem con_ construction contracts
 npc	286	conch_eagle_winged_land	stay	-	low	generic, unplaced or unclear; no home evidence
-npc	3887	contact_banker_male	quests/quest_contact	configs/contact.npc	high	stem contact_; Osman, locust, scarab
-npc	3888	contact_banker_female	quests/quest_contact	configs/contact.npc	high	stem contact_; Osman, locust, scarab
-npc	798	contact_dummy_boss	quests/quest_contact	configs/contact.npc	high	stem contact_; Osman, locust, scarab
-npc	795	contact_locust_lance	quests/quest_contact	configs/contact.npc	high	stem contact_; Osman, locust, scarab
-npc	6176	contact_market_craft_multi	quests/quest_contact	configs/contact.npc	high	stem contact_; Osman, locust, scarab
-npc	3880	contact_osman_club	quests/quest_contact	configs/contact.npc	high	stem contact_; Osman, locust, scarab
-npc	11565	contact_osman_cutscene	quests/quest_contact	configs/contact.npc	high	stem contact_; Osman, locust, scarab
-npc	11566	contact_osman_cutscene_2	quests/quest_contact	configs/contact.npc	high	stem contact_; Osman, locust, scarab
-npc	3877	contact_osman_injured	quests/quest_contact	configs/contact.npc	high	stem contact_; Osman, locust, scarab
-npc	3879	contact_osman_knife	quests/quest_contact	configs/contact.npc	high	stem contact_; Osman, locust, scarab
+npc	3887	contact_banker_male	quests/quest_contact	contact.npc	high	stem contact_; Osman, locust, scarab
+npc	3888	contact_banker_female	quests/quest_contact	contact.npc	high	stem contact_; Osman, locust, scarab
+npc	798	contact_dummy_boss	quests/quest_contact	contact.npc	high	stem contact_; Osman, locust, scarab
+npc	795	contact_locust_lance	quests/quest_contact	contact.npc	high	stem contact_; Osman, locust, scarab
+npc	6176	contact_market_craft_multi	quests/quest_contact	contact.npc	high	stem contact_; Osman, locust, scarab
+npc	3880	contact_osman_club	quests/quest_contact	contact.npc	high	stem contact_; Osman, locust, scarab
+npc	11565	contact_osman_cutscene	quests/quest_contact	contact.npc	high	stem contact_; Osman, locust, scarab
+npc	11566	contact_osman_cutscene_2	quests/quest_contact	contact.npc	high	stem contact_; Osman, locust, scarab
+npc	3877	contact_osman_injured	quests/quest_contact	contact.npc	high	stem contact_; Osman, locust, scarab
+npc	3879	contact_osman_knife	quests/quest_contact	contact.npc	high	stem contact_; Osman, locust, scarab

@@ -270,7 +270,7 @@ validate_spawns(void)
  * Equipment requirements.
  *
  * The table is merged from two sources that disagree — cache.osrs239's own
- * params 434/436 + 435/437, and `skill_combat/configs/equipment.obj` imported
+ * params 434/436 + 435/437, and `skill_combat/osrs243/equipment.obj` imported
  * from Kronos — so what this checks is not "is it there" but "is it *sane*",
  * which for a requirement means four things:
  *
@@ -844,7 +844,7 @@ validate_doors(
     int door_opened = ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_CATEGORY, "door_opened");
     int door_selfstage = ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_CATEGORY, "door_selfstage");
     /* A long fence gate's leaves self-stage on the same facts; only the swing
-     * geometry differs (`general_use/scripts/gates.rs2`). */
+     * geometry differs (`general_use/osrs243/gates.rs2`). */
     int gate_selfstage = ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_CATEGORY, "gate_selfstage");
     int selfstage = 0;
     int selfstage_bad = 0;
@@ -907,7 +907,7 @@ validate_doors(
          * A self-staging door is checked on different facts, because it is a
          * different claim: not "these two records are two halves of one door"
          * but "this ONE record can be both halves". It has no partner to name
-         * (`doors/scripts/doors_selfstage.rs2` re-adds the same loc id with its
+         * (`doors/osrs243/doors_selfstage.rs2` re-adds the same loc id with its
          * op renamed, using LOC_ADD_CHANGE_V2's per-placement menu), so the
          * pairing test above has nothing to test — and running it anyway would
          * report all two hundred of them as opening into nothing.

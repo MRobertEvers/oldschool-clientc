@@ -151,7 +151,7 @@ obj	346	cert_raw_herring	stay	-	high	noted copy of unfiled base; no home
 obj	33822	cert_raw_impaler_meat	stay	-	high	noted copy of unfiled base; no home
 obj	31562	cert_raw_jumbo_squid	stay	-	high	noted copy of unfiled base; no home
 obj	378	cert_raw_lobster	stay	-	high	noted copy of unfiled base; no home
-obj	9749	skillcape_attack_hood	skill_combat	configs/combat.obj	medium	levelrequire_attack_99 in skill_combat
+obj	9749	skillcape_attack_hood	skill_combat	combat.obj	medium	levelrequire_attack_99 in skill_combat
 obj	354	cert_raw_mackerel	stay	-	high	noted copy of unfiled base; no home
 obj	390	cert_raw_mantaray	stay	-	high	noted copy of unfiled base; no home
 obj	32350	cert_raw_marlin	stay	-	high	noted copy of unfiled base; no home
@@ -179,7 +179,7 @@ obj	32326	cert_raw_yellowfin	stay	-	high	noted copy of unfiled base; no home
 obj	23228	cert_rd_ornament_kit	stay	-	high	noted copy of unfiled base; no home
 obj	3851	cert_readbook_dummy	stay	-	high	noted copy of unfiled base; no home
 obj	4706	cert_readbook_dummy2	stay	-	high	noted copy of unfiled base; no home
-loc	15646	stairs_yanille_fix	areas/area_yanille	configs/yanille.loc	high	placed area_yanille; yanille stairs
+loc	15646	stairs_yanille_fix	areas/area_yanille	yanille.loc	high	placed area_yanille; yanille stairs
 obj	1471	cert_red_bead	stay	-	high	noted copy of unfiled base; no home
 obj	1008	cert_red_cape	stay	-	high	noted copy of unfiled base; no home
 obj	31672	cert_red_crab	stay	-	high	noted copy of unfiled base; no home
@@ -199,15 +199,15 @@ obj	1952	cert_redberries	stay	-	high	noted copy of unfiled base; no home
 obj	2326	cert_redberry_pie	stay	-	high	noted copy of unfiled base; no home
 obj	1764	cert_reddye	stay	-	high	noted copy of unfiled base; no home
 obj	31050	cert_redwood_hiking_staff	stay	-	high	noted copy of unfiled base; no home
-obj	19670	cert_redwood_logs	minigames/game_mortton	configs/mortton.obj	low	follows base redwood_logs home
-obj	728	cert_reed_hollow	quests/quest_legends	configs/quest_legends.obj	medium	lostcity quest_legends
+obj	19670	cert_redwood_logs	minigames/game_mortton	mortton.obj	low	follows base redwood_logs home
+obj	728	cert_reed_hollow	quests/quest_legends	quest_legends.obj	medium	lostcity quest_legends
 obj	3232	cert_regicide_alchemy_symbol1	stay	-	high	noted copy of unfiled base; no home
 obj	3234	cert_regicide_alchemy_symbol2	stay	-	high	noted copy of unfiled base; no home
 obj	3236	cert_regicide_alchemy_symbol3	stay	-	high	noted copy of unfiled base; no home
 obj	3238	cert_regicide_alchemy_symbol4	stay	-	high	noted copy of unfiled base; no home
 obj	3217	cert_regicide_barrel_empty	stay	-	high	noted copy of unfiled base; no home
 obj	3225	cert_regicide_cloth	stay	-	high	noted copy of unfiled base; no home
-loc	8498	willow_tree_dead_3	skill_farming	configs/farming.loc	high	farming patch loc; name family
+loc	8498	willow_tree_dead_3	skill_farming	farming.loc	high	farming patch loc; name family
 obj	3210	cert_regicide_sulphar	stay	-	high	noted copy of unfiled base; no home
 obj	3903	cert_reinit	stay	-	high	noted copy of unfiled base; no home
 obj	3905	cert_reinitialisation_01	stay	-	high	noted copy of unfiled base; no home
@@ -221,7 +221,7 @@ obj	3919	cert_reinitialisation_08	stay	-	high	noted copy of unfiled base; no hom
 obj	3921	cert_reinitialisation_09	stay	-	high	noted copy of unfiled base; no home
 obj	3923	cert_reinitialisation_10	stay	-	high	noted copy of unfiled base; no home
 obj	3925	cert_reinitialisation_11	stay	-	high	noted copy of unfiled base; no home
-loc	33715	celastrus_dead_4	skill_farming	configs/farming.loc	high	farming patch loc; name family
+loc	33715	celastrus_dead_4	skill_farming	farming.loc	high	farming patch loc; name family
 obj	3927	cert_reinitialisation_12	stay	-	high	noted copy of unfiled base; no home
 obj	3929	cert_reinitialisation_13	stay	-	high	noted copy of unfiled base; no home
 obj	3931	cert_reinitialisation_14	stay	-	high	noted copy of unfiled base; no home

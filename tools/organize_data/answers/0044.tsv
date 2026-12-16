@@ -1,252 +1,252 @@
 type	id	name	home_folder	home_file	confidence	reason
-loc	56270	easter25_stall01_complete01	seasonal	configs/seasonal.loc	medium	stem easter25 event
-loc	56271	easter25_stall01_complete02	seasonal	configs/seasonal.loc	medium	stem easter25 event
-loc	56272	easter25_stall01_complete03	seasonal	configs/seasonal.loc	medium	stem easter25 event
-loc	56267	easter25_stall01_default01	seasonal	configs/seasonal.loc	medium	stem easter25 event
-loc	56269	easter25_stall01_incomplete01	seasonal	configs/seasonal.loc	medium	stem easter25 event
-loc	302	eggs	general	configs/eggs.loc	high	same scenery in many areas and scripts
-loc	915	egypt_font	general	configs/egypt.loc	medium	same scenery in several areas
-loc	386	egypt_largeurn	general	configs/egypt.loc	low	egypt family; one unmapped square
-loc	583	egypt_statue5	general	configs/egypt.loc	medium	same scenery in several areas
-loc	911	egyptwalldecor_glyphs	general	configs/egypt.loc	low	egypt decor family; placed Al Kharid
-loc	18530	elemental_pipe_end_anim	quests/quest_elemental_workshop	configs/quest_elemental_workshop.loc	medium	stem elemental; pipe multi loc
-loc	18587	elemental_pipe_end_no_anim	quests/quest_elemental_workshop	configs/quest_elemental_workshop.loc	medium	stem elemental; pipe multi loc
-loc	3408	elemental_wheel_base	quests/quest_elemental_workshop	configs/quest_elemental_workshop.loc	medium	stem elemental; water wheel
-loc	18515	elemental_workshop_bellows_anim	quests/quest_elemental_workshop	configs/quest_elemental_workshop.loc	medium	stem elemental_workshop
-loc	18511	elemental_workshop_wheel_anim	quests/quest_elemental_workshop	configs/quest_elemental_workshop.loc	medium	stem elemental_workshop
-loc	18512	elemental_workshop_wheel_no_anim	quests/quest_elemental_workshop	configs/quest_elemental_workshop.loc	medium	stem elemental_workshop
-loc	8776	elf_village_clothes_shelves	areas/area_tirannwn	configs/tirannwn.loc	low	stem elf_village; placed Tirannwn
-loc	8775	elf_village_hanging_arrows	areas/area_tirannwn	configs/tirannwn.loc	low	stem elf_village; placed Tirannwn
-loc	8773	elf_village_hanging_bow_and_arrow	areas/area_tirannwn	configs/tirannwn.loc	low	stem elf_village; placed Tirannwn
-loc	8750	elf_village_range	areas/area_tirannwn	configs/tirannwn.loc	low	stem elf_village; placed Tirannwn
-loc	8748	elf_village_spinning_wheel	areas/area_tirannwn	configs/tirannwn.loc	low	stem elf_village
-loc	10518	elid_bankboothclosed	areas/area_desert	configs/desert.loc	high	stem elid; placed desert high
-loc	10487	elid_blacksmithtools	areas/area_desert	configs/desert.loc	high	stem elid; placed desert high
-loc	10457	elid_cart_water	areas/area_desert	configs/desert.loc	high	stem elid; placed desert high
-loc	10495	elid_warehouse_shelves	areas/area_desert	configs/desert.loc	high	stem elid; placed desert high
-loc	10496	elid_warehouse_shelves2	areas/area_desert	configs/desert.loc	high	stem elid; placed desert high
-loc	56377	poordooropen_m	doors	configs/doors.loc	high	owner poordoor_m in doors; name family doors
-loc	10497	elid_warehouse_shelves3	areas/area_desert	configs/desert.loc	high	stem elid; placed desert high
-loc	10498	elid_warehouse_shelves4	areas/area_desert	configs/desert.loc	high	stem elid; placed desert high
-loc	44206	embeded_support01_stone01	areas/area_desert	configs/desert.loc	medium	placed desert high square
-loc	34666	enakh_rubblepile_0bricks	quests/quest_enakhraslament	configs/enakhraslament.loc	high	stem enakh; quest folder
-loc	34665	enakh_rubblepile_1brick	quests/quest_enakhraslament	configs/enakhraslament.loc	high	stem enakh; quest folder
-loc	34664	enakh_rubblepile_2bricks	quests/quest_enakhraslament	configs/enakhraslament.loc	high	stem enakh; quest folder
-loc	34663	enakh_rubblepile_3bricks	quests/quest_enakhraslament	configs/enakhraslament.loc	high	stem enakh; quest folder
-loc	11049	enakh_secret_boulder_shut	quests/quest_enakhraslament	configs/enakhraslament.loc	high	stem enakh; quest folder
-loc	47667	entrance_lassar01_arch01	areas/area_lassar_undercity	configs/lassar_undercity.loc	medium	placed Lassar Undercity
-loc	47735	entrance_lassar01_arch01_shadow	areas/area_lassar_undercity	configs/lassar_undercity.loc	medium	stem lassar; shadow twin
-loc	17236	eyeglo_hammock_swinging	quests/quest_theeyesofglouphrie	configs/eyeglo.loc	high	stem eyeglo; quest folder
-loc	11627	fai_barbarian_small_wooden_table	areas/barbarian_village	configs/barbarian_village.loc	medium	stem fai_barbarian
-loc	11606	fai_barbarian_torch	areas/barbarian_village	configs/barbarian_village.loc	medium	stem fai_barbarian
-loc	24153	fai_falador_barbers_mirror	areas/area_falador	configs/falador.loc	high	stem fai_falador; placed Falador
-loc	40284	fai_falador_boxes_noop	areas/area_falador	configs/falador.loc	high	stem fai_falador; placed Falador
-loc	24006	fai_falador_gem_display_cabin	areas/area_falador	configs/falador.loc	high	stem fai_falador; placed Falador
-loc	24000	fai_falador_mace_rack	areas/area_falador	configs/falador.loc	high	stem fai_falador; placed Falador
-loc	24218	fai_falador_pileofbricks_l	areas/area_falador	configs/falador.loc	medium	stem fai_falador
-loc	24219	fai_falador_pileofbricks_r	areas/area_falador	configs/falador.loc	medium	stem fai_falador
-loc	24043	fai_falador_saradomin_statue	areas/area_falador	configs/falador.loc	high	stem fai_falador; placed Falador
-loc	24044	fai_falador_saradomin_statue_grey	areas/area_falador	configs/falador.loc	medium	stem fai_falador
-loc	2721	fai_varrock_apothecary_cabinet	areas/varrock	configs/varrock.loc	medium	stem fai_varrock; placed Varrock
-loc	49471	fai_varrock_apothecary_cabinet_alt	areas/varrock	configs/varrock.loc	medium	stem fai_varrock
-loc	2722	fai_varrock_apothecary_cabinet_two	areas/varrock	configs/varrock.loc	medium	stem fai_varrock; placed Varrock
-loc	49472	fai_varrock_apothecary_cabinet_two_alt	areas/varrock	configs/varrock.loc	medium	stem fai_varrock
-loc	2188	fai_varrock_bellows	areas/varrock	configs/varrock.loc	high	stem fai_varrock; placed Varrock high
-loc	3040	fai_varrock_bowcase_longbow	areas/varrock	configs/varrock.loc	high	stem fai_varrock; placed Varrock high
-loc	41605	fai_varrock_boxes_noop	areas/varrock	configs/varrock.loc	medium	stem fai_varrock
-loc	2784	fai_varrock_cabinet_swords	areas/varrock	configs/varrock.loc	high	stem fai_varrock; placed Varrock high
-loc	7137	fai_varrock_cannon	areas/varrock	configs/varrock.loc	medium	stem fai_varrock; placed Varrock
-loc	3633	fai_varrock_cart	areas/varrock	configs/varrock.loc	medium	stem fai_varrock
-loc	7110	fai_varrock_drains1	areas/varrock	configs/varrock.loc	high	stem fai_varrock; placed Varrock high
-loc	7111	fai_varrock_drains2	areas/varrock	configs/varrock.loc	high	stem fai_varrock; placed Varrock high
-loc	7112	fai_varrock_drains3	areas/varrock	configs/varrock.loc	high	stem fai_varrock; placed Varrock high
-loc	7196	fai_varrock_dresser	areas/varrock	configs/varrock.loc	high	stem fai_varrock; placed Varrock high
-loc	3644	fai_varrock_foodtrough	areas/varrock	configs/varrock.loc	medium	stem fai_varrock; placed Varrock
-loc	7445	fai_varrock_grand_pianob	areas/varrock	configs/varrock.loc	medium	stem fai_varrock; placed Varrock
-loc	8303	yanillian_hops_3_diseased	skill_farming	configs/farming.loc	high	farming hops patch use; family farming
-loc	2303	fai_varrock_market_01	areas/varrock	configs/varrock.loc	high	stem fai_varrock; placed Varrock high
-loc	2304	fai_varrock_market_02	areas/varrock	configs/varrock.loc	medium	stem fai_varrock
-loc	2305	fai_varrock_market_03	areas/varrock	configs/varrock.loc	medium	stem fai_varrock
-loc	2306	fai_varrock_market_04	areas/varrock	configs/varrock.loc	medium	stem fai_varrock
-loc	2307	fai_varrock_market_angled	areas/varrock	configs/varrock.loc	high	stem fai_varrock; placed Varrock high
-loc	2493	fai_varrock_mirror	areas/varrock	configs/varrock.loc	high	stem fai_varrock; placed Varrock high
-loc	3645	fai_varrock_plough	areas/varrock	configs/varrock.loc	medium	stem fai_varrock; placed Varrock
-loc	7446	fai_varrock_poor_table1x1	quests/quest_daddyshome	configs/daddyshome.loc	medium	used by daddyshome table locs
-loc	7427	fai_varrock_posh_bathscreen1	areas/varrock	configs/varrock.loc	high	stem fai_varrock; placed Varrock high
-loc	7419	fai_varrock_posh_cabinet	areas/varrock	configs/varrock.loc	high	stem fai_varrock; placed Varrock high
-loc	7420	fai_varrock_posh_cabinet2	areas/varrock	configs/varrock.loc	high	stem fai_varrock; placed Varrock high
-loc	7424	fai_varrock_posh_dresser	areas/varrock	configs/varrock.loc	high	stem fai_varrock; placed Varrock high
-loc	7434	fai_varrock_posh_grandfather_clock	areas/varrock	configs/varrock.loc	high	stem fai_varrock; placed Varrock high
-loc	42428	fai_varrock_posh_grandfather_clock_notick	areas/varrock	configs/varrock.loc	medium	stem fai_varrock
-loc	7425	fai_varrock_posh_mirror	areas/varrock	configs/varrock.loc	medium	stem fai_varrock
-loc	7135	fai_varrock_red_mushrooms	areas/varrock	configs/varrock.loc	medium	stem fai_varrock; placed Varrock
-loc	7483	fai_varrock_shanty_cookingpot	areas/varrock	configs/varrock.loc	low	stem fai_varrock; unplaced
-loc	2134	fai_varrock_staff_rack	areas/varrock	configs/varrock.loc	high	stem fai_varrock; placed Varrock high
-loc	2138	fai_varrock_staff_rack_02	areas/varrock	configs/varrock.loc	high	stem fai_varrock; placed Varrock high
-loc	57649	fai_varrock_staff_rack_02_alt01	areas/varrock	configs/varrock.loc	medium	stem fai_varrock
-loc	57646	fai_varrock_staff_rack_alt01	areas/varrock	configs/varrock.loc	medium	stem fai_varrock
-loc	3024	fai_varrock_stepladders	areas/varrock	configs/varrock.loc	high	stem fai_varrock; placed Varrock high
-loc	60744	fai_varrock_stepladders_with_egg	seasonal	configs/seasonal.loc	medium	used by easter26 stepladders multi
-loc	60743	fai_varrock_stepladders_without_egg	seasonal	configs/seasonal.loc	medium	used by easter26 stepladders multi
-loc	15506	fai_varrock_wheat	general	configs/wheat.loc	medium	same scenery in several areas
-loc	15507	fai_varrock_wheat_corner	general	configs/wheat.loc	medium	same scenery in several areas
-loc	15508	fai_varrock_wheat_small	general	configs/wheat.loc	medium	same scenery in several areas
-loc	2574	fai_varrock_windmill_base_flour	areas/varrock	configs/varrock.loc	medium	stem fai_varrock windmill
-loc	2586	fai_varrock_windmill_hopper	areas/varrock	configs/varrock.loc	medium	stem fai_varrock; placed Varrock
-loc	2607	fai_varrock_windmill_levers	areas/varrock	configs/varrock.loc	medium	stem fai_varrock; placed Varrock
-loc	2569	fai_varrock_windmill_millsail	areas/varrock	configs/varrock.loc	medium	stem fai_varrock; placed Varrock
-loc	23984	fai_wallgate_end	areas/area_falador	configs/falador.loc	medium	fai gate at Falador square 46_53
-loc	23990	fai_wallgate_end_mirror	areas/area_falador	configs/falador.loc	medium	fai gate at Falador square 46_53
-loc	23983	fai_wallgate_mid	areas/area_falador	configs/falador.loc	medium	fai gate at Falador square 46_53
-loc	23989	fai_wallgate_mid_mirror	areas/area_falador	configs/falador.loc	medium	fai gate at Falador square 46_53
-loc	23982	fai_wallgate_start	areas/area_falador	configs/falador.loc	medium	fai gate at Falador square 46_53
-loc	23988	fai_wallgate_start_mirror	areas/area_falador	configs/falador.loc	medium	fai gate at Falador square 46_53
-varp	4959	varp_sailing_intro_primary	sailing	configs/sailing.varp	high	stem sailing_intro; sailing varbits
-loc	23987	fai_wallgate_top_end	areas/area_falador	configs/falador.loc	medium	fai gate at Falador square 46_53
-loc	23993	fai_wallgate_top_end_mirror	areas/area_falador	configs/falador.loc	medium	fai gate at Falador square 46_53
-loc	23986	fai_wallgate_top_mid	areas/area_falador	configs/falador.loc	medium	fai gate at Falador square 46_53
-loc	23992	fai_wallgate_top_mid_mirror	areas/area_falador	configs/falador.loc	medium	fai gate at Falador square 46_53
-loc	23985	fai_wallgate_top_start	areas/area_falador	configs/falador.loc	medium	fai gate at Falador square 46_53
-loc	23991	fai_wallgate_top_start_mirror	areas/area_falador	configs/falador.loc	medium	fai gate at Falador square 46_53
-loc	16260	fairy2_centaur_area_stalagmite	quests/quest_fairytale2	configs/fairytale2.loc	high	stem fairy2; quest folder
-loc	16261	fairy2_centaur_area_stalagmite_falloff	quests/quest_fairytale2	configs/fairytale2.loc	high	stem fairy2; quest folder
-loc	16262	fairy2_centaur_area_stalagmite_large	quests/quest_fairytale2	configs/fairytale2.loc	high	stem fairy2; quest folder
-loc	16263	fairy2_centaur_area_stalagmite_twin	quests/quest_fairytale2	configs/fairytale2.loc	high	stem fairy2; quest folder
-loc	16266	fairy2_pine_tree_stump	quests/quest_fairytale2	configs/fairytale2.loc	high	stem fairy2; quest folder
-loc	1150	fairybank	areas/area_lostcity	configs/lostcity.loc	medium	placed Lost City square
-loc	1147	fairyhouse1	areas/area_lostcity	configs/lostcity.loc	medium	placed Lost City square
-loc	1148	fairyhouse2	areas/area_lostcity	configs/lostcity.loc	medium	placed Lost City square
-loc	1151	fairymarket	areas/area_lostcity	configs/lostcity.loc	medium	placed Lost City square
-loc	8688	farm_dresser	areas/area_falador	configs/falador.loc	low	placed Falador farm square
-loc	7916	farming_scarecrow_weeds_1	skill_farming	configs/farming.loc	high	farming patch use; family farming
-loc	7917	farming_scarecrow_weeds_2	skill_farming	configs/farming.loc	high	farming patch use; family farming
-loc	7918	farming_scarecrow_weeds_3	skill_farming	configs/farming.loc	high	farming patch use; family farming
-loc	9338	farming_scarecrow_weeds_1_mory	skill_farming	configs/farming.loc	high	farming patch use; family farming
-loc	9339	farming_scarecrow_weeds_2_mory	skill_farming	configs/farming.loc	high	farming patch use; family farming
-loc	9340	farming_scarecrow_weeds_3_mory	skill_farming	configs/farming.loc	high	farming patch use; family farming
-loc	5825	favour_gnome_glider	transport_glider	configs/glider.loc	medium	gnome glider; LostCity quest_mm display
+loc	56270	easter25_stall01_complete01	seasonal	seasonal.loc	medium	stem easter25 event
+loc	56271	easter25_stall01_complete02	seasonal	seasonal.loc	medium	stem easter25 event
+loc	56272	easter25_stall01_complete03	seasonal	seasonal.loc	medium	stem easter25 event
+loc	56267	easter25_stall01_default01	seasonal	seasonal.loc	medium	stem easter25 event
+loc	56269	easter25_stall01_incomplete01	seasonal	seasonal.loc	medium	stem easter25 event
+loc	302	eggs	general	eggs.loc	high	same scenery in many areas and scripts
+loc	915	egypt_font	general	egypt.loc	medium	same scenery in several areas
+loc	386	egypt_largeurn	general	egypt.loc	low	egypt family; one unmapped square
+loc	583	egypt_statue5	general	egypt.loc	medium	same scenery in several areas
+loc	911	egyptwalldecor_glyphs	general	egypt.loc	low	egypt decor family; placed Al Kharid
+loc	18530	elemental_pipe_end_anim	quests/quest_elemental_workshop	quest_elemental_workshop.loc	medium	stem elemental; pipe multi loc
+loc	18587	elemental_pipe_end_no_anim	quests/quest_elemental_workshop	quest_elemental_workshop.loc	medium	stem elemental; pipe multi loc
+loc	3408	elemental_wheel_base	quests/quest_elemental_workshop	quest_elemental_workshop.loc	medium	stem elemental; water wheel
+loc	18515	elemental_workshop_bellows_anim	quests/quest_elemental_workshop	quest_elemental_workshop.loc	medium	stem elemental_workshop
+loc	18511	elemental_workshop_wheel_anim	quests/quest_elemental_workshop	quest_elemental_workshop.loc	medium	stem elemental_workshop
+loc	18512	elemental_workshop_wheel_no_anim	quests/quest_elemental_workshop	quest_elemental_workshop.loc	medium	stem elemental_workshop
+loc	8776	elf_village_clothes_shelves	areas/area_tirannwn	tirannwn.loc	low	stem elf_village; placed Tirannwn
+loc	8775	elf_village_hanging_arrows	areas/area_tirannwn	tirannwn.loc	low	stem elf_village; placed Tirannwn
+loc	8773	elf_village_hanging_bow_and_arrow	areas/area_tirannwn	tirannwn.loc	low	stem elf_village; placed Tirannwn
+loc	8750	elf_village_range	areas/area_tirannwn	tirannwn.loc	low	stem elf_village; placed Tirannwn
+loc	8748	elf_village_spinning_wheel	areas/area_tirannwn	tirannwn.loc	low	stem elf_village
+loc	10518	elid_bankboothclosed	areas/area_desert	desert.loc	high	stem elid; placed desert high
+loc	10487	elid_blacksmithtools	areas/area_desert	desert.loc	high	stem elid; placed desert high
+loc	10457	elid_cart_water	areas/area_desert	desert.loc	high	stem elid; placed desert high
+loc	10495	elid_warehouse_shelves	areas/area_desert	desert.loc	high	stem elid; placed desert high
+loc	10496	elid_warehouse_shelves2	areas/area_desert	desert.loc	high	stem elid; placed desert high
+loc	56377	poordooropen_m	doors	doors.loc	high	owner poordoor_m in doors; name family doors
+loc	10497	elid_warehouse_shelves3	areas/area_desert	desert.loc	high	stem elid; placed desert high
+loc	10498	elid_warehouse_shelves4	areas/area_desert	desert.loc	high	stem elid; placed desert high
+loc	44206	embeded_support01_stone01	areas/area_desert	desert.loc	medium	placed desert high square
+loc	34666	enakh_rubblepile_0bricks	quests/quest_enakhraslament	enakhraslament.loc	high	stem enakh; quest folder
+loc	34665	enakh_rubblepile_1brick	quests/quest_enakhraslament	enakhraslament.loc	high	stem enakh; quest folder
+loc	34664	enakh_rubblepile_2bricks	quests/quest_enakhraslament	enakhraslament.loc	high	stem enakh; quest folder
+loc	34663	enakh_rubblepile_3bricks	quests/quest_enakhraslament	enakhraslament.loc	high	stem enakh; quest folder
+loc	11049	enakh_secret_boulder_shut	quests/quest_enakhraslament	enakhraslament.loc	high	stem enakh; quest folder
+loc	47667	entrance_lassar01_arch01	areas/area_lassar_undercity	lassar_undercity.loc	medium	placed Lassar Undercity
+loc	47735	entrance_lassar01_arch01_shadow	areas/area_lassar_undercity	lassar_undercity.loc	medium	stem lassar; shadow twin
+loc	17236	eyeglo_hammock_swinging	quests/quest_theeyesofglouphrie	eyeglo.loc	high	stem eyeglo; quest folder
+loc	11627	fai_barbarian_small_wooden_table	areas/barbarian_village	barbarian_village.loc	medium	stem fai_barbarian
+loc	11606	fai_barbarian_torch	areas/barbarian_village	barbarian_village.loc	medium	stem fai_barbarian
+loc	24153	fai_falador_barbers_mirror	areas/area_falador	falador.loc	high	stem fai_falador; placed Falador
+loc	40284	fai_falador_boxes_noop	areas/area_falador	falador.loc	high	stem fai_falador; placed Falador
+loc	24006	fai_falador_gem_display_cabin	areas/area_falador	falador.loc	high	stem fai_falador; placed Falador
+loc	24000	fai_falador_mace_rack	areas/area_falador	falador.loc	high	stem fai_falador; placed Falador
+loc	24218	fai_falador_pileofbricks_l	areas/area_falador	falador.loc	medium	stem fai_falador
+loc	24219	fai_falador_pileofbricks_r	areas/area_falador	falador.loc	medium	stem fai_falador
+loc	24043	fai_falador_saradomin_statue	areas/area_falador	falador.loc	high	stem fai_falador; placed Falador
+loc	24044	fai_falador_saradomin_statue_grey	areas/area_falador	falador.loc	medium	stem fai_falador
+loc	2721	fai_varrock_apothecary_cabinet	areas/varrock	varrock.loc	medium	stem fai_varrock; placed Varrock
+loc	49471	fai_varrock_apothecary_cabinet_alt	areas/varrock	varrock.loc	medium	stem fai_varrock
+loc	2722	fai_varrock_apothecary_cabinet_two	areas/varrock	varrock.loc	medium	stem fai_varrock; placed Varrock
+loc	49472	fai_varrock_apothecary_cabinet_two_alt	areas/varrock	varrock.loc	medium	stem fai_varrock
+loc	2188	fai_varrock_bellows	areas/varrock	varrock.loc	high	stem fai_varrock; placed Varrock high
+loc	3040	fai_varrock_bowcase_longbow	areas/varrock	varrock.loc	high	stem fai_varrock; placed Varrock high
+loc	41605	fai_varrock_boxes_noop	areas/varrock	varrock.loc	medium	stem fai_varrock
+loc	2784	fai_varrock_cabinet_swords	areas/varrock	varrock.loc	high	stem fai_varrock; placed Varrock high
+loc	7137	fai_varrock_cannon	areas/varrock	varrock.loc	medium	stem fai_varrock; placed Varrock
+loc	3633	fai_varrock_cart	areas/varrock	varrock.loc	medium	stem fai_varrock
+loc	7110	fai_varrock_drains1	areas/varrock	varrock.loc	high	stem fai_varrock; placed Varrock high
+loc	7111	fai_varrock_drains2	areas/varrock	varrock.loc	high	stem fai_varrock; placed Varrock high
+loc	7112	fai_varrock_drains3	areas/varrock	varrock.loc	high	stem fai_varrock; placed Varrock high
+loc	7196	fai_varrock_dresser	areas/varrock	varrock.loc	high	stem fai_varrock; placed Varrock high
+loc	3644	fai_varrock_foodtrough	areas/varrock	varrock.loc	medium	stem fai_varrock; placed Varrock
+loc	7445	fai_varrock_grand_pianob	areas/varrock	varrock.loc	medium	stem fai_varrock; placed Varrock
+loc	8303	yanillian_hops_3_diseased	skill_farming	farming.loc	high	farming hops patch use; family farming
+loc	2303	fai_varrock_market_01	areas/varrock	varrock.loc	high	stem fai_varrock; placed Varrock high
+loc	2304	fai_varrock_market_02	areas/varrock	varrock.loc	medium	stem fai_varrock
+loc	2305	fai_varrock_market_03	areas/varrock	varrock.loc	medium	stem fai_varrock
+loc	2306	fai_varrock_market_04	areas/varrock	varrock.loc	medium	stem fai_varrock
+loc	2307	fai_varrock_market_angled	areas/varrock	varrock.loc	high	stem fai_varrock; placed Varrock high
+loc	2493	fai_varrock_mirror	areas/varrock	varrock.loc	high	stem fai_varrock; placed Varrock high
+loc	3645	fai_varrock_plough	areas/varrock	varrock.loc	medium	stem fai_varrock; placed Varrock
+loc	7446	fai_varrock_poor_table1x1	quests/quest_daddyshome	daddyshome.loc	medium	used by daddyshome table locs
+loc	7427	fai_varrock_posh_bathscreen1	areas/varrock	varrock.loc	high	stem fai_varrock; placed Varrock high
+loc	7419	fai_varrock_posh_cabinet	areas/varrock	varrock.loc	high	stem fai_varrock; placed Varrock high
+loc	7420	fai_varrock_posh_cabinet2	areas/varrock	varrock.loc	high	stem fai_varrock; placed Varrock high
+loc	7424	fai_varrock_posh_dresser	areas/varrock	varrock.loc	high	stem fai_varrock; placed Varrock high
+loc	7434	fai_varrock_posh_grandfather_clock	areas/varrock	varrock.loc	high	stem fai_varrock; placed Varrock high
+loc	42428	fai_varrock_posh_grandfather_clock_notick	areas/varrock	varrock.loc	medium	stem fai_varrock
+loc	7425	fai_varrock_posh_mirror	areas/varrock	varrock.loc	medium	stem fai_varrock
+loc	7135	fai_varrock_red_mushrooms	areas/varrock	varrock.loc	medium	stem fai_varrock; placed Varrock
+loc	7483	fai_varrock_shanty_cookingpot	areas/varrock	varrock.loc	low	stem fai_varrock; unplaced
+loc	2134	fai_varrock_staff_rack	areas/varrock	varrock.loc	high	stem fai_varrock; placed Varrock high
+loc	2138	fai_varrock_staff_rack_02	areas/varrock	varrock.loc	high	stem fai_varrock; placed Varrock high
+loc	57649	fai_varrock_staff_rack_02_alt01	areas/varrock	varrock.loc	medium	stem fai_varrock
+loc	57646	fai_varrock_staff_rack_alt01	areas/varrock	varrock.loc	medium	stem fai_varrock
+loc	3024	fai_varrock_stepladders	areas/varrock	varrock.loc	high	stem fai_varrock; placed Varrock high
+loc	60744	fai_varrock_stepladders_with_egg	seasonal	seasonal.loc	medium	used by easter26 stepladders multi
+loc	60743	fai_varrock_stepladders_without_egg	seasonal	seasonal.loc	medium	used by easter26 stepladders multi
+loc	15506	fai_varrock_wheat	general	wheat.loc	medium	same scenery in several areas
+loc	15507	fai_varrock_wheat_corner	general	wheat.loc	medium	same scenery in several areas
+loc	15508	fai_varrock_wheat_small	general	wheat.loc	medium	same scenery in several areas
+loc	2574	fai_varrock_windmill_base_flour	areas/varrock	varrock.loc	medium	stem fai_varrock windmill
+loc	2586	fai_varrock_windmill_hopper	areas/varrock	varrock.loc	medium	stem fai_varrock; placed Varrock
+loc	2607	fai_varrock_windmill_levers	areas/varrock	varrock.loc	medium	stem fai_varrock; placed Varrock
+loc	2569	fai_varrock_windmill_millsail	areas/varrock	varrock.loc	medium	stem fai_varrock; placed Varrock
+loc	23984	fai_wallgate_end	areas/area_falador	falador.loc	medium	fai gate at Falador square 46_53
+loc	23990	fai_wallgate_end_mirror	areas/area_falador	falador.loc	medium	fai gate at Falador square 46_53
+loc	23983	fai_wallgate_mid	areas/area_falador	falador.loc	medium	fai gate at Falador square 46_53
+loc	23989	fai_wallgate_mid_mirror	areas/area_falador	falador.loc	medium	fai gate at Falador square 46_53
+loc	23982	fai_wallgate_start	areas/area_falador	falador.loc	medium	fai gate at Falador square 46_53
+loc	23988	fai_wallgate_start_mirror	areas/area_falador	falador.loc	medium	fai gate at Falador square 46_53
+varp	4959	varp_sailing_intro_primary	sailing	sailing.varp	high	stem sailing_intro; sailing varbits
+loc	23987	fai_wallgate_top_end	areas/area_falador	falador.loc	medium	fai gate at Falador square 46_53
+loc	23993	fai_wallgate_top_end_mirror	areas/area_falador	falador.loc	medium	fai gate at Falador square 46_53
+loc	23986	fai_wallgate_top_mid	areas/area_falador	falador.loc	medium	fai gate at Falador square 46_53
+loc	23992	fai_wallgate_top_mid_mirror	areas/area_falador	falador.loc	medium	fai gate at Falador square 46_53
+loc	23985	fai_wallgate_top_start	areas/area_falador	falador.loc	medium	fai gate at Falador square 46_53
+loc	23991	fai_wallgate_top_start_mirror	areas/area_falador	falador.loc	medium	fai gate at Falador square 46_53
+loc	16260	fairy2_centaur_area_stalagmite	quests/quest_fairytale2	fairytale2.loc	high	stem fairy2; quest folder
+loc	16261	fairy2_centaur_area_stalagmite_falloff	quests/quest_fairytale2	fairytale2.loc	high	stem fairy2; quest folder
+loc	16262	fairy2_centaur_area_stalagmite_large	quests/quest_fairytale2	fairytale2.loc	high	stem fairy2; quest folder
+loc	16263	fairy2_centaur_area_stalagmite_twin	quests/quest_fairytale2	fairytale2.loc	high	stem fairy2; quest folder
+loc	16266	fairy2_pine_tree_stump	quests/quest_fairytale2	fairytale2.loc	high	stem fairy2; quest folder
+loc	1150	fairybank	areas/area_lostcity	lostcity.loc	medium	placed Lost City square
+loc	1147	fairyhouse1	areas/area_lostcity	lostcity.loc	medium	placed Lost City square
+loc	1148	fairyhouse2	areas/area_lostcity	lostcity.loc	medium	placed Lost City square
+loc	1151	fairymarket	areas/area_lostcity	lostcity.loc	medium	placed Lost City square
+loc	8688	farm_dresser	areas/area_falador	falador.loc	low	placed Falador farm square
+loc	7916	farming_scarecrow_weeds_1	skill_farming	farming.loc	high	farming patch use; family farming
+loc	7917	farming_scarecrow_weeds_2	skill_farming	farming.loc	high	farming patch use; family farming
+loc	7918	farming_scarecrow_weeds_3	skill_farming	farming.loc	high	farming patch use; family farming
+loc	9338	farming_scarecrow_weeds_1_mory	skill_farming	farming.loc	high	farming patch use; family farming
+loc	9339	farming_scarecrow_weeds_2_mory	skill_farming	farming.loc	high	farming patch use; family farming
+loc	9340	farming_scarecrow_weeds_3_mory	skill_farming	farming.loc	high	farming patch use; family farming
+loc	5825	favour_gnome_glider	transport_glider	glider.loc	medium	gnome glider; LostCity quest_mm display
 loc	5494	favour_standing_torch	stay	-	medium	favour stem unclear; generic torch
-loc	6484	fd_blood_column	quests/quest_deserttreasure	configs/deserttreasure.loc	high	used by desert_treasure obelisk locs
-loc	6490	fd_ice_column	quests/quest_deserttreasure	configs/deserttreasure.loc	high	used by desert_treasure obelisk locs
-loc	6493	fd_shadow_column	quests/quest_deserttreasure	configs/deserttreasure.loc	high	used by desert_treasure obelisk locs
-loc	6487	fd_smoke_column	quests/quest_deserttreasure	configs/deserttreasure.loc	high	used by desert_treasure obelisk locs
-loc	5228	fenk_rockcolumn1	quests/quest_fenkenstrain	configs/fenkenstrain.loc	medium	stem fenk; quest folder
-loc	5229	fenk_rockcolumn2	quests/quest_fenkenstrain	configs/fenkenstrain.loc	high	stem fenk; placed Morytania underground
-loc	5230	fenk_rockcolumn3	quests/quest_fenkenstrain	configs/fenkenstrain.loc	high	stem fenk; placed Morytania underground
-loc	5231	fenk_stagamite_large	quests/quest_fenkenstrain	configs/fenkenstrain.loc	high	stem fenk; placed Morytania underground
-loc	5232	fenk_stagamite_small	quests/quest_fenkenstrain	configs/fenkenstrain.loc	high	stem fenk; placed Morytania underground
-loc	11307	fever_anchor	quests/quest_cabinfever	configs/cabinfever.loc	high	stem fever; Cabin Fever ship
-loc	11301	fever_backsail_hoisted	quests/quest_cabinfever	configs/cabinfever.loc	high	stem fever; Cabin Fever ship
-loc	11217	fever_cannon_loaded	quests/quest_cabinfever	configs/cabinfever.loc	high	stem fever; cannon multi loc
-loc	11312	fever_cannon_non_active	quests/quest_cabinfever	configs/cabinfever.loc	high	stem fever; Cabin Fever ship
-obj	22331	deadman_starter_sword	minigames/minigame_deadman	configs/deadman.obj	high	stem deadman; accepted minigame
-loc	11219	fever_enemy_cannon	quests/quest_cabinfever	configs/cabinfever.loc	high	stem fever; cannon multi loc
-loc	11287	fever_frontmast_support_bust	quests/quest_cabinfever	configs/cabinfever.loc	high	stem fever; placed 28_75
-loc	11292	fever_frontsail_hoisted	quests/quest_cabinfever	configs/cabinfever.loc	high	stem fever; placed 28_75
-loc	11276	fever_mast1	quests/quest_cabinfever	configs/cabinfever.loc	high	stem fever; placed 28_75
-loc	11277	fever_mast2	quests/quest_cabinfever	configs/cabinfever.loc	high	stem fever; placed 28_75
-loc	11278	fever_mast3	quests/quest_cabinfever	configs/cabinfever.loc	high	stem fever; placed 28_75
-loc	11279	fever_mast4	quests/quest_cabinfever	configs/cabinfever.loc	high	stem fever; placed 28_75
-loc	11293	fever_sail1_hoistedl	quests/quest_cabinfever	configs/cabinfever.loc	high	stem fever; placed 28_75
-loc	11298	fever_sail1_hoistedl_climb_nomirror	quests/quest_cabinfever	configs/cabinfever.loc	high	stem fever; Cabin Fever ship
-loc	11300	fever_sail1_hoistedl_climb_nomirror_withrope_	quests/quest_cabinfever	configs/cabinfever.loc	high	stem fever; Cabin Fever ship
-loc	11299	fever_sail1_hoistedl_climb_withrope_	quests/quest_cabinfever	configs/cabinfever.loc	high	stem fever; Cabin Fever ship
-loc	11294	fever_sail1_hoistedr	quests/quest_cabinfever	configs/cabinfever.loc	high	stem fever; placed 28_75
-loc	11303	fever_sail2_hoistedl	quests/quest_cabinfever	configs/cabinfever.loc	high	stem fever; placed 28_75
-loc	11304	fever_sail2_hoistedr	quests/quest_cabinfever	configs/cabinfever.loc	high	stem fever; placed 28_75
-loc	11306	fever_steeringwheel	quests/quest_cabinfever	configs/cabinfever.loc	high	stem fever; placed 28_75
-loc	714	fire_remains	general	configs/fire_remains.loc	high	same scenery in many areas and scripts
-loc	49463	fire_remains_old	general	configs/fire_remains.loc	medium	fire_remains variant
-loc	14051	fishing_contest_small_wooden_table	quests/quest_fishingcompo	configs/quest_fishingcompo.loc	medium	stem fishing_contest; placed Seers
-loc	392	fishing_net_full	general	configs/fishing_net.loc	medium	same scenery in many areas
-loc	2520	fishingcrane	general	configs/crane.loc	low	crane scenery; unplaced
-loc	2521	fishingcrane_noscript	general	configs/crane.loc	low	crane scenery; unplaced
-loc	969	fishingnet	general	configs/fishing_net.loc	medium	same scenery in many areas
-loc	3109	flag_entrance2	minigames/game_duelarena	configs/duel.loc	high	Forfeit op; LostCity duelarena display
-loc	51822	flower_sunflower_full01	areas/area_varlamore	configs/varlamore.loc	medium	placed Varlamore
-loc	51824	flower_sunflower_full01_red	areas/area_varlamore	configs/varlamore.loc	medium	placed Varlamore
-loc	1395	flytrap2	general	configs/flytrap.loc	medium	same scenery in several areas
-loc	5575	foodtrough2	general	configs/trough.loc	medium	same scenery in several areas
-loc	5576	foodtrough3	general	configs/trough.loc	low	trough family; unplaced
-loc	5577	foodtrough4	general	configs/trough.loc	medium	same scenery in several areas
-loc	52590	fortis_windmill_base_flour	areas/area_varlamore	configs/varlamore.loc	high	stem fortis windmill; Varlamore
-loc	52591	fortis_windmill_hopper	areas/area_varlamore	configs/varlamore.loc	high	stem fortis; placed Varlamore
-loc	52592	fortis_windmill_levers	areas/area_varlamore	configs/varlamore.loc	high	stem fortis; placed Varlamore
-loc	52593	fortis_windmill_millsail	areas/area_varlamore	configs/varlamore.loc	high	stem fortis; placed Varlamore
-loc	30749	fossil_anchor	areas/area_fossil_island	configs/fossil_island.loc	high	stem fossil; placed Fossil Island
-loc	30949	fossil_anchor_middle	areas/area_fossil_island	configs/fossil_island.loc	high	stem fossil; placed Fossil Island
-loc	30950	fossil_anchor_top	areas/area_fossil_island	configs/fossil_island.loc	high	stem fossil; placed Fossil Island
-loc	30816	fossil_boxes1	areas/area_fossil_island	configs/fossil_island.loc	high	stem fossil; placed Fossil Island
-obj	9338	xbows_crossbow_bolts_mithril_tipped_emerald	general	configs/bolts.obj	medium	ammo shared by fletching, magic, combat
-loc	30817	fossil_boxes2	areas/area_fossil_island	configs/fossil_island.loc	high	stem fossil; placed Fossil Island
-loc	30973	fossil_hopper	areas/area_fossil_island	configs/fossil_island.loc	high	stem fossil; placed Fossil Island
-loc	30945	fossil_lab_bone_grinder	areas/area_fossil_island	configs/fossil_island.loc	medium	stem fossil; lab machine
-loc	30943	fossil_lab_necklace_enchanter	areas/area_fossil_island	configs/fossil_island.loc	medium	stem fossil; lab machine
-loc	30944	fossil_lab_shield_maker	areas/area_fossil_island	configs/fossil_island.loc	medium	stem fossil; lab machine
-loc	30798	fossil_mushroom1	areas/area_fossil_island	configs/fossil_island.loc	high	stem fossil; placed Fossil Island
-loc	30822	fossil_mushroom_group_small_01	areas/area_fossil_island	configs/fossil_island.loc	high	stem fossil; placed Fossil Island
-loc	30823	fossil_mushroom_group_small_02	areas/area_fossil_island	configs/fossil_island.loc	high	stem fossil; placed Fossil Island
-loc	30824	fossil_mushroom_group_small_03	areas/area_fossil_island	configs/fossil_island.loc	high	stem fossil; placed Fossil Island
-loc	30825	fossil_mushroom_group_tiny_01	areas/area_fossil_island	configs/fossil_island.loc	high	stem fossil; placed Fossil Island
-loc	30842	fossil_mushroom_trapdoor	areas/area_fossil_island	configs/fossil_island.loc	high	stem fossil; placed Fossil Island
-loc	30932	fossil_range_built	areas/area_fossil_island	configs/fossil_island.loc	medium	stem fossil; range multi loc
-loc	30934	fossil_spinning_wheel_built	areas/area_fossil_island	configs/fossil_island.loc	medium	stem fossil; spinning wheel multi loc
-loc	30667	fossil_swampbubbles	areas/area_fossil_island	configs/fossil_island.loc	high	stem fossil; placed Fossil Island
-loc	30959	fossil_underwater_deepwater_agihole	areas/area_fossil_island	configs/fossil_island.loc	high	stem fossil; placed Fossil Island
-loc	31880	fountain_of_heroes_desktop	areas/heroes_guild	configs/heroes_guild.loc	high	LostCity heroes_guild; stem fountain_of_heroes
-loc	31881	fountain_of_heroes_osm	areas/heroes_guild	configs/heroes_guild.loc	high	LostCity heroes_guild; stem fountain_of_heroes
-loc	21580	fris_troll_trapdoor	quests/quest_thefremennikisles	configs/fris.loc	high	stem fris; quest folder
-loc	21581	fris_troll_trapdoor_closed	quests/quest_thefremennikisles	configs/fris.loc	high	stem fris; quest folder
-loc	21582	fris_troll_trapdoor_open	quests/quest_thefremennikisles	configs/fris.loc	high	stem fris; quest folder
-loc	21361	frisb_smashedchair	quests/quest_thefremennikisles	configs/fris.loc	medium	stem frisb; placed Fremennik Isles
-loc	21569	frisd_izso_mushrooms_coldtop	quests/quest_thefremennikisles	configs/fris.loc	medium	stem frisd; Fremennik Isles quest
-loc	21570	frisd_izso_mushrooms_long	quests/quest_thefremennikisles	configs/fris.loc	medium	stem frisd; Fremennik Isles quest
-loc	21394	frizd_izso_bell	quests/quest_thefremennikisles	configs/fris.loc	medium	stem frizd; placed Fremennik Isles
-loc	260	frontmast_support_bust	general	configs/figurehead.loc	medium	same scenery on several squares
-loc	279	frontsail_hoisted	general	configs/hoisted_sail.loc	medium	same scenery on several squares
-loc	17292	frontsail_hoisted_segmented1	general	configs/hoisted_sail.loc	low	hoisted sail variant; unplaced
-loc	17293	frontsail_hoisted_segmented2	general	configs/hoisted_sail.loc	low	hoisted sail variant; unplaced
-loc	17294	frontsail_hoisted_segmented3	general	configs/hoisted_sail.loc	low	hoisted sail variant; unplaced
-loc	17295	frontsail_hoisted_segmented4	general	configs/hoisted_sail.loc	low	hoisted sail variant; unplaced
-loc	51579	fx_imcando01_magic01	areas/area_camdozaal	configs/camdozaal.loc	low	stem imcando; unplaced
+loc	6484	fd_blood_column	quests/quest_deserttreasure	deserttreasure.loc	high	used by desert_treasure obelisk locs
+loc	6490	fd_ice_column	quests/quest_deserttreasure	deserttreasure.loc	high	used by desert_treasure obelisk locs
+loc	6493	fd_shadow_column	quests/quest_deserttreasure	deserttreasure.loc	high	used by desert_treasure obelisk locs
+loc	6487	fd_smoke_column	quests/quest_deserttreasure	deserttreasure.loc	high	used by desert_treasure obelisk locs
+loc	5228	fenk_rockcolumn1	quests/quest_fenkenstrain	fenkenstrain.loc	medium	stem fenk; quest folder
+loc	5229	fenk_rockcolumn2	quests/quest_fenkenstrain	fenkenstrain.loc	high	stem fenk; placed Morytania underground
+loc	5230	fenk_rockcolumn3	quests/quest_fenkenstrain	fenkenstrain.loc	high	stem fenk; placed Morytania underground
+loc	5231	fenk_stagamite_large	quests/quest_fenkenstrain	fenkenstrain.loc	high	stem fenk; placed Morytania underground
+loc	5232	fenk_stagamite_small	quests/quest_fenkenstrain	fenkenstrain.loc	high	stem fenk; placed Morytania underground
+loc	11307	fever_anchor	quests/quest_cabinfever	cabinfever.loc	high	stem fever; Cabin Fever ship
+loc	11301	fever_backsail_hoisted	quests/quest_cabinfever	cabinfever.loc	high	stem fever; Cabin Fever ship
+loc	11217	fever_cannon_loaded	quests/quest_cabinfever	cabinfever.loc	high	stem fever; cannon multi loc
+loc	11312	fever_cannon_non_active	quests/quest_cabinfever	cabinfever.loc	high	stem fever; Cabin Fever ship
+obj	22331	deadman_starter_sword	minigames/minigame_deadman	deadman.obj	high	stem deadman; accepted minigame
+loc	11219	fever_enemy_cannon	quests/quest_cabinfever	cabinfever.loc	high	stem fever; cannon multi loc
+loc	11287	fever_frontmast_support_bust	quests/quest_cabinfever	cabinfever.loc	high	stem fever; placed 28_75
+loc	11292	fever_frontsail_hoisted	quests/quest_cabinfever	cabinfever.loc	high	stem fever; placed 28_75
+loc	11276	fever_mast1	quests/quest_cabinfever	cabinfever.loc	high	stem fever; placed 28_75
+loc	11277	fever_mast2	quests/quest_cabinfever	cabinfever.loc	high	stem fever; placed 28_75
+loc	11278	fever_mast3	quests/quest_cabinfever	cabinfever.loc	high	stem fever; placed 28_75
+loc	11279	fever_mast4	quests/quest_cabinfever	cabinfever.loc	high	stem fever; placed 28_75
+loc	11293	fever_sail1_hoistedl	quests/quest_cabinfever	cabinfever.loc	high	stem fever; placed 28_75
+loc	11298	fever_sail1_hoistedl_climb_nomirror	quests/quest_cabinfever	cabinfever.loc	high	stem fever; Cabin Fever ship
+loc	11300	fever_sail1_hoistedl_climb_nomirror_withrope_	quests/quest_cabinfever	cabinfever.loc	high	stem fever; Cabin Fever ship
+loc	11299	fever_sail1_hoistedl_climb_withrope_	quests/quest_cabinfever	cabinfever.loc	high	stem fever; Cabin Fever ship
+loc	11294	fever_sail1_hoistedr	quests/quest_cabinfever	cabinfever.loc	high	stem fever; placed 28_75
+loc	11303	fever_sail2_hoistedl	quests/quest_cabinfever	cabinfever.loc	high	stem fever; placed 28_75
+loc	11304	fever_sail2_hoistedr	quests/quest_cabinfever	cabinfever.loc	high	stem fever; placed 28_75
+loc	11306	fever_steeringwheel	quests/quest_cabinfever	cabinfever.loc	high	stem fever; placed 28_75
+loc	714	fire_remains	general	fire_remains.loc	high	same scenery in many areas and scripts
+loc	49463	fire_remains_old	general	fire_remains.loc	medium	fire_remains variant
+loc	14051	fishing_contest_small_wooden_table	quests/quest_fishingcompo	quest_fishingcompo.loc	medium	stem fishing_contest; placed Seers
+loc	392	fishing_net_full	general	fishing_net.loc	medium	same scenery in many areas
+loc	2520	fishingcrane	general	crane.loc	low	crane scenery; unplaced
+loc	2521	fishingcrane_noscript	general	crane.loc	low	crane scenery; unplaced
+loc	969	fishingnet	general	fishing_net.loc	medium	same scenery in many areas
+loc	3109	flag_entrance2	minigames/game_duelarena	duel.loc	high	Forfeit op; LostCity duelarena display
+loc	51822	flower_sunflower_full01	areas/area_varlamore	varlamore.loc	medium	placed Varlamore
+loc	51824	flower_sunflower_full01_red	areas/area_varlamore	varlamore.loc	medium	placed Varlamore
+loc	1395	flytrap2	general	flytrap.loc	medium	same scenery in several areas
+loc	5575	foodtrough2	general	trough.loc	medium	same scenery in several areas
+loc	5576	foodtrough3	general	trough.loc	low	trough family; unplaced
+loc	5577	foodtrough4	general	trough.loc	medium	same scenery in several areas
+loc	52590	fortis_windmill_base_flour	areas/area_varlamore	varlamore.loc	high	stem fortis windmill; Varlamore
+loc	52591	fortis_windmill_hopper	areas/area_varlamore	varlamore.loc	high	stem fortis; placed Varlamore
+loc	52592	fortis_windmill_levers	areas/area_varlamore	varlamore.loc	high	stem fortis; placed Varlamore
+loc	52593	fortis_windmill_millsail	areas/area_varlamore	varlamore.loc	high	stem fortis; placed Varlamore
+loc	30749	fossil_anchor	areas/area_fossil_island	fossil_island.loc	high	stem fossil; placed Fossil Island
+loc	30949	fossil_anchor_middle	areas/area_fossil_island	fossil_island.loc	high	stem fossil; placed Fossil Island
+loc	30950	fossil_anchor_top	areas/area_fossil_island	fossil_island.loc	high	stem fossil; placed Fossil Island
+loc	30816	fossil_boxes1	areas/area_fossil_island	fossil_island.loc	high	stem fossil; placed Fossil Island
+obj	9338	xbows_crossbow_bolts_mithril_tipped_emerald	general	bolts.obj	medium	ammo shared by fletching, magic, combat
+loc	30817	fossil_boxes2	areas/area_fossil_island	fossil_island.loc	high	stem fossil; placed Fossil Island
+loc	30973	fossil_hopper	areas/area_fossil_island	fossil_island.loc	high	stem fossil; placed Fossil Island
+loc	30945	fossil_lab_bone_grinder	areas/area_fossil_island	fossil_island.loc	medium	stem fossil; lab machine
+loc	30943	fossil_lab_necklace_enchanter	areas/area_fossil_island	fossil_island.loc	medium	stem fossil; lab machine
+loc	30944	fossil_lab_shield_maker	areas/area_fossil_island	fossil_island.loc	medium	stem fossil; lab machine
+loc	30798	fossil_mushroom1	areas/area_fossil_island	fossil_island.loc	high	stem fossil; placed Fossil Island
+loc	30822	fossil_mushroom_group_small_01	areas/area_fossil_island	fossil_island.loc	high	stem fossil; placed Fossil Island
+loc	30823	fossil_mushroom_group_small_02	areas/area_fossil_island	fossil_island.loc	high	stem fossil; placed Fossil Island
+loc	30824	fossil_mushroom_group_small_03	areas/area_fossil_island	fossil_island.loc	high	stem fossil; placed Fossil Island
+loc	30825	fossil_mushroom_group_tiny_01	areas/area_fossil_island	fossil_island.loc	high	stem fossil; placed Fossil Island
+loc	30842	fossil_mushroom_trapdoor	areas/area_fossil_island	fossil_island.loc	high	stem fossil; placed Fossil Island
+loc	30932	fossil_range_built	areas/area_fossil_island	fossil_island.loc	medium	stem fossil; range multi loc
+loc	30934	fossil_spinning_wheel_built	areas/area_fossil_island	fossil_island.loc	medium	stem fossil; spinning wheel multi loc
+loc	30667	fossil_swampbubbles	areas/area_fossil_island	fossil_island.loc	high	stem fossil; placed Fossil Island
+loc	30959	fossil_underwater_deepwater_agihole	areas/area_fossil_island	fossil_island.loc	high	stem fossil; placed Fossil Island
+loc	31880	fountain_of_heroes_desktop	areas/heroes_guild	heroes_guild.loc	high	LostCity heroes_guild; stem fountain_of_heroes
+loc	31881	fountain_of_heroes_osm	areas/heroes_guild	heroes_guild.loc	high	LostCity heroes_guild; stem fountain_of_heroes
+loc	21580	fris_troll_trapdoor	quests/quest_thefremennikisles	fris.loc	high	stem fris; quest folder
+loc	21581	fris_troll_trapdoor_closed	quests/quest_thefremennikisles	fris.loc	high	stem fris; quest folder
+loc	21582	fris_troll_trapdoor_open	quests/quest_thefremennikisles	fris.loc	high	stem fris; quest folder
+loc	21361	frisb_smashedchair	quests/quest_thefremennikisles	fris.loc	medium	stem frisb; placed Fremennik Isles
+loc	21569	frisd_izso_mushrooms_coldtop	quests/quest_thefremennikisles	fris.loc	medium	stem frisd; Fremennik Isles quest
+loc	21570	frisd_izso_mushrooms_long	quests/quest_thefremennikisles	fris.loc	medium	stem frisd; Fremennik Isles quest
+loc	21394	frizd_izso_bell	quests/quest_thefremennikisles	fris.loc	medium	stem frizd; placed Fremennik Isles
+loc	260	frontmast_support_bust	general	figurehead.loc	medium	same scenery on several squares
+loc	279	frontsail_hoisted	general	hoisted_sail.loc	medium	same scenery on several squares
+loc	17292	frontsail_hoisted_segmented1	general	hoisted_sail.loc	low	hoisted sail variant; unplaced
+loc	17293	frontsail_hoisted_segmented2	general	hoisted_sail.loc	low	hoisted sail variant; unplaced
+loc	17294	frontsail_hoisted_segmented3	general	hoisted_sail.loc	low	hoisted sail variant; unplaced
+loc	17295	frontsail_hoisted_segmented4	general	hoisted_sail.loc	low	hoisted sail variant; unplaced
+loc	51579	fx_imcando01_magic01	areas/area_camdozaal	camdozaal.loc	low	stem imcando; unplaced
 loc	20854	ga_cave_out_instance	stay	-	medium	ga stem unknown; no placement
-loc	649	gallows	general	configs/gallows.loc	medium	scripts of several features; many squares
-loc	9291	garden_picnicbench	areas/varrock	configs/varrock.loc	medium	placed Varrock high square
-loc	9243	garden_saradomin_statue	areas/area_falador	configs/falador.loc	medium	used by falador_statue_saradomin
-loc	9247	garden_saradomin_statue_placed	areas/area_falador	configs/falador.loc	medium	garden saradomin statue pair
-loc	49933	gathering_event_bees_beehive01	areas/area_seers	configs/bees.loc	medium	LostCity seers bees
-loc	22369	brain_underwater_stairs_repaired	quests/quest_thegreatbrainrobbery	configs/thegreatbrainrobbery.loc	high	stem brain; quest beats ladders owner
-loc	39721	gh_cave	areas/area_desert	configs/desert.loc	medium	placed desert high square
-loc	46597	ghorrock_dungeon_cave_entry	areas/area_ghorrock_prison	configs/ghorrock_prison.loc	medium	stem ghorrock
-loc	46598	ghorrock_dungeon_cave_exit	areas/area_ghorrock_prison	configs/ghorrock_prison.loc	medium	stem ghorrock
-loc	46596	ghorrock_dungeon_exit	areas/area_ghorrock_prison	configs/ghorrock_prison.loc	medium	stem ghorrock
-loc	48947	ghorrock_prison_rack01	areas/area_ghorrock_prison	configs/ghorrock_prison.loc	high	stem ghorrock; placed Ghorrock Prison
-loc	48948	ghorrock_prison_rack02	areas/area_ghorrock_prison	configs/ghorrock_prison.loc	high	stem ghorrock; placed Ghorrock Prison
-loc	48949	ghorrock_prison_rack03	areas/area_ghorrock_prison	configs/ghorrock_prison.loc	medium	stem ghorrock_prison
-loc	46676	ghorrock_snow01_smashedchair01	areas/area_ghorrock_prison	configs/ghorrock_prison.loc	high	stem ghorrock; placed Ghorrock Prison
-loc	49087	ghorrock_snow01_smashedchair03	areas/area_ghorrock_prison	configs/ghorrock_prison.loc	high	stem ghorrock; placed Ghorrock Prison
-loc	48962	ghorrock_stocks_01	areas/area_ghorrock_prison	configs/ghorrock_prison.loc	high	stem ghorrock; placed Ghorrock Prison
-loc	48963	ghorrock_stocks_02	areas/area_ghorrock_prison	configs/ghorrock_prison.loc	high	stem ghorrock; placed Ghorrock Prison
-loc	46638	ghorrock_stone01_entrance	areas/area_ghorrock_prison	configs/ghorrock_prison.loc	high	stem ghorrock; placed Ghorrock Prison
-loc	187	gnome_glider	transport_glider	configs/glider.loc	medium	gnome glider; several quest scripts
-loc	189	gnomebar	areas/area_gnome	configs/gnome_restaurant.loc	medium	Blurberry bar; placed gnome high
-loc	824	gnomedefence1	areas/area_gnome	configs/gnome.loc	medium	placed gnome battlefield squares
+loc	649	gallows	general	gallows.loc	medium	scripts of several features; many squares
+loc	9291	garden_picnicbench	areas/varrock	varrock.loc	medium	placed Varrock high square
+loc	9243	garden_saradomin_statue	areas/area_falador	falador.loc	medium	used by falador_statue_saradomin
+loc	9247	garden_saradomin_statue_placed	areas/area_falador	falador.loc	medium	garden saradomin statue pair
+loc	49933	gathering_event_bees_beehive01	areas/area_seers	bees.loc	medium	LostCity seers bees
+loc	22369	brain_underwater_stairs_repaired	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.loc	high	stem brain; quest beats ladders owner
+loc	39721	gh_cave	areas/area_desert	desert.loc	medium	placed desert high square
+loc	46597	ghorrock_dungeon_cave_entry	areas/area_ghorrock_prison	ghorrock_prison.loc	medium	stem ghorrock
+loc	46598	ghorrock_dungeon_cave_exit	areas/area_ghorrock_prison	ghorrock_prison.loc	medium	stem ghorrock
+loc	46596	ghorrock_dungeon_exit	areas/area_ghorrock_prison	ghorrock_prison.loc	medium	stem ghorrock
+loc	48947	ghorrock_prison_rack01	areas/area_ghorrock_prison	ghorrock_prison.loc	high	stem ghorrock; placed Ghorrock Prison
+loc	48948	ghorrock_prison_rack02	areas/area_ghorrock_prison	ghorrock_prison.loc	high	stem ghorrock; placed Ghorrock Prison
+loc	48949	ghorrock_prison_rack03	areas/area_ghorrock_prison	ghorrock_prison.loc	medium	stem ghorrock_prison
+loc	46676	ghorrock_snow01_smashedchair01	areas/area_ghorrock_prison	ghorrock_prison.loc	high	stem ghorrock; placed Ghorrock Prison
+loc	49087	ghorrock_snow01_smashedchair03	areas/area_ghorrock_prison	ghorrock_prison.loc	high	stem ghorrock; placed Ghorrock Prison
+loc	48962	ghorrock_stocks_01	areas/area_ghorrock_prison	ghorrock_prison.loc	high	stem ghorrock; placed Ghorrock Prison
+loc	48963	ghorrock_stocks_02	areas/area_ghorrock_prison	ghorrock_prison.loc	high	stem ghorrock; placed Ghorrock Prison
+loc	46638	ghorrock_stone01_entrance	areas/area_ghorrock_prison	ghorrock_prison.loc	high	stem ghorrock; placed Ghorrock Prison
+loc	187	gnome_glider	transport_glider	glider.loc	medium	gnome glider; several quest scripts
+loc	189	gnomebar	areas/area_gnome	gnome_restaurant.loc	medium	Blurberry bar; placed gnome high
+loc	824	gnomedefence1	areas/area_gnome	gnome.loc	medium	placed gnome battlefield squares
 loc	6915	goblin_cavewall_anotherhole2	stay	-	medium	generic; no placement
 loc	22541	goblin_cavewall_stalagmite	stay	-	low	generic cave piece; one dubious square
-loc	16573	goblin_timberdefence_new	general	configs/timberdefence.loc	medium	same scenery in several areas
-loc	26333	godwars_debris_barricade_broken_catapult	areas/area_godwars	configs/godwars.loc	high	stem godwars; placed godwars high
-loc	26329	godwars_debris_barricade_mast_spikes	areas/area_godwars	configs/godwars.loc	high	stem godwars; placed godwars high
-loc	26341	godwars_debris_barricade_spikeblock	areas/area_godwars	configs/godwars.loc	high	stem godwars; placed godwars high
-loc	26327	godwars_debris_barricade_spikes	areas/area_godwars	configs/godwars.loc	high	stem godwars; placed godwars high
-loc	26339	godwars_debris_barricade_spikes2	areas/area_godwars	configs/godwars.loc	high	stem godwars; placed godwars high
-loc	26325	godwars_debris_columns	areas/area_godwars	configs/godwars.loc	high	stem godwars; placed godwars high
-loc	26346	godwars_debris_crane	areas/area_godwars	configs/godwars.loc	high	stem godwars; placed godwars high
-loc	26416	godwars_entrance_boulder_open_moverock01	areas/area_godwars	configs/godwars.loc	high	stem godwars; godwars entrance
-loc	43535	gotr_cart_water	minigames/minigame_gotr	configs/gotr.loc	high	stem gotr; accepted minigame
-loc	683	grandfatherclock	general	configs/grandfatherclock.loc	high	same scenery in many areas and scripts
-loc	57936	great_conch_stepping_stone	skill_agility	configs/agility.loc	medium	shortcut enum_4077 use
-loc	57937	great_conch_stepping_stone_noop	skill_agility	configs/agility.loc	low	noop twin of agility stone
-loc	1186	greener_jungle1	general	configs/greener_jungle.loc	medium	same scenery in several areas
+loc	16573	goblin_timberdefence_new	general	timberdefence.loc	medium	same scenery in several areas
+loc	26333	godwars_debris_barricade_broken_catapult	areas/area_godwars	godwars.loc	high	stem godwars; placed godwars high
+loc	26329	godwars_debris_barricade_mast_spikes	areas/area_godwars	godwars.loc	high	stem godwars; placed godwars high
+loc	26341	godwars_debris_barricade_spikeblock	areas/area_godwars	godwars.loc	high	stem godwars; placed godwars high
+loc	26327	godwars_debris_barricade_spikes	areas/area_godwars	godwars.loc	high	stem godwars; placed godwars high
+loc	26339	godwars_debris_barricade_spikes2	areas/area_godwars	godwars.loc	high	stem godwars; placed godwars high
+loc	26325	godwars_debris_columns	areas/area_godwars	godwars.loc	high	stem godwars; placed godwars high
+loc	26346	godwars_debris_crane	areas/area_godwars	godwars.loc	high	stem godwars; placed godwars high
+loc	26416	godwars_entrance_boulder_open_moverock01	areas/area_godwars	godwars.loc	high	stem godwars; godwars entrance
+loc	43535	gotr_cart_water	minigames/minigame_gotr	gotr.loc	high	stem gotr; accepted minigame
+loc	683	grandfatherclock	general	grandfatherclock.loc	high	same scenery in many areas and scripts
+loc	57936	great_conch_stepping_stone	skill_agility	agility.loc	medium	shortcut enum_4077 use
+loc	57937	great_conch_stepping_stone_noop	skill_agility	agility.loc	low	noop twin of agility stone
+loc	1186	greener_jungle1	general	greener_jungle.loc	medium	same scenery in several areas
 loc	44552	greybox_rubble_dark01	stay	-	high	greybox placeholder; no placement
 loc	44551	greybox_rubble_default01	stay	-	high	greybox placeholder; no placement
 loc	47388	greybox_storage_cabinet01	stay	-	high	greybox placeholder; no placement
@@ -254,4 +254,4 @@ loc	47389	greybox_storage_cabinet02	stay	-	high	greybox placeholder; no placemen
 loc	47385	greybox_storage_rack01	stay	-	high	greybox placeholder; no placement
 loc	47386	greybox_storage_rack02	stay	-	high	greybox placeholder; no placement
 loc	47393	greybox_utility_sink01	stay	-	high	greybox placeholder; no placement
-loc	24692	grim_basement_crate_many	quests/quest_grimtales	configs/grimtales.loc	medium	stem grim; grimtales sibling item
+loc	24692	grim_basement_crate_many	quests/quest_grimtales	grimtales.loc	medium	stem grim; grimtales sibling item

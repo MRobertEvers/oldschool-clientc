@@ -28,7 +28,7 @@ DECISIONS ALREADY SETTLED — do not re-litigate or re-derive:
   - The feature flag already exists in the cache: script_8950 + a content_restrict_*_serverside
     varbit. Do NOT touch src/features/features.h — that is a client-era table, wrong layer.
   - Ported content lives in the torirs_extras world: configs/torirs_extras/summoning/ and
-    server/scripts/torirs_extras/summoning/. §11 of the plan lists facts already confirmed —
+    scripts/skill_summoning/torirs_extras/. §11 of the plan lists facts already confirmed —
     trust them, don't re-measure.
 
 SCOPE THIS PASS: Resume at the next pending, unblocked slice in

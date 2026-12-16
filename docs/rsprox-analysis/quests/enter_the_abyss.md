@@ -8,9 +8,9 @@ after the miniquest), 1677 (rev 226) and 3201 (rev 232), both the Varrock Mage
 after the miniquest with Temple of the Eye in progress.
 
 Content: `quests/quest_entertheabyss/` (script, `.varp`, `.inv`), the shared
-essence teleport `skill_runecraft/scripts/essence_mine.rs2`, Aubury
-(`areas/area_varrock/scripts/aubury.rs2`), Cromperty
-(`areas/area_ardougne_east/scripts/wizard_cromperty.rs2`). Test:
+essence teleport `skill_runecraft/osrs243/essence_mine.rs2`, Aubury
+(`areas/area_varrock/osrs243/aubury.rs2`), Cromperty
+(`areas/area_ardougne_east/osrs243/wizard_cromperty.rs2`). Test:
 `test/quests/entertheabyss.lua`.
 
 The previous port was built from the wiki. Against the recording, it had: an
@@ -32,13 +32,13 @@ late). Every quest varbit sat on a base varp that was `temp, transmit=no`.
 | [28] | prayerbook prayer15 (2) | recorder's kit (Protect from Melee against the skeleton) |
 | [30] | `rcu_zammy_mage1` op1 (7) | **this content**, section 3 |
 | [69] | `skeleton_armed5` op2 | recorder's own fight (the skeleton that cut the talks short) |
-| [115] | `kittenpet1` op1 | generic: pets (`quest_fluffs/scripts/kitten_pet.rs2`) |
+| [115] | `kittenpet1` op1 | generic: pets (`quest_fluffs/osrs243/kitten_pet.rs2`) |
 | [126] | questlist op2 (2), questjournal close (2) | **this content**, section 6 (journal) |
 | [136] | `looting_bag` op3 (take) | generic ground item pickup |
 | [138] | `poh_tablet_varrockteleport` op2 (2) | generic: `teleport_tablet.rs2`; [142] -> 3214,3425 |
 | [147] | `kittenobject` op7 (drop) | generic: pets |
 | [178] | `fai_varrock_poor_door_flipped` op1 | generic door: [182] `loc_del` + `_open_flipped` at 3256,3388 rot 1 + synth 62 (`doors.loc`) |
-| [186] | `thrantaxaltar` op1 Pray-at, op2 Check (2 each) | generic: Pray-at via `[oploc1,_prayer_altar]` (category 897); Check is `quest_arthur/scripts/thrantax_altar.rs2` ("An altar to the evil god Zamorak." = [188]) |
+| [186] | `thrantaxaltar` op1 Pray-at, op2 Check (2 each) | generic: Pray-at via `[oploc1,_prayer_altar]` (category 897); Check is `quest_arthur/osrs243/thrantax_altar.rs2` ("An altar to the evil god Zamorak." = [188]) |
 | [195] | `rcu_zammy_mage1_edge` op1 (4) | **this content**, section 4 |
 | [309] | wornitems call_follower (3) | generic: pets |
 | [312] | raw sardine on `kittenpet1` | generic: pets ("I think it's hungry!" [299]) |

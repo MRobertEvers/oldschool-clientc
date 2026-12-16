@@ -28,7 +28,7 @@ LostCity read at C:\Users\mrobe\Documents\git_repos\LostCity_Server 0b6a0cb (rea
 ## 1. Readings (a)-(d) against our content
 
 (a) HOLDS. configs/osrs243/all.<type> is `cachepack unpack`'s dump of cache.osrs243 (every record,
-every key, `key=default` for each server key). It becomes `server/scripts/osrs243/_unpack/all.<type>`
+every key, `key=default` for each server key). It becomes `scripts/_unpack/osrs243/all.<type>`
 and keeps only records nobody organized. configs/osrs243/ then holds only the pinned id tables
 (all.<type>.compack -> pack/osrs243/<type>.pack, see (c)) and the undecoded groups
 (config_<n>.bin/.memberpack, which 2_configs.pack names as files).
@@ -103,10 +103,10 @@ file in place of the base's. A record still in `_unpack/all.<type>` (a 6,000-rec
 ORGANIZED in the revision (moved to a small feature file of the revision: a no-op for every build),
 then the world names its own copy of that small file. Today:
 - torirs: enum_3504 (in _unpack/all.enum; torirs's whole record is already configs/torirs/
-  torirslive.enum) and varp_hw26, varp_hw26_2 (server keys only, in server/scripts/torirs/
+  torirslive.enum) and varp_hw26, varp_hw26_2 (server keys only, in scripts/<feature>/torirs/
   halloween2026/halloween2026.varp): 3 records organized in osrs243 first, then torirs names its
   files; except() gone. Its 41 new records (40 stated in two of its files: client section in
-  configs/torirs/, server section in server/scripts/torirs/) fold into one block each.
+  configs/torirs/, server section in scripts/<feature>/torirs/) fold into one block each.
 - torirs_extras: 8 enums (enum_108, 1497, 1505, 255, 3504, 5917, 680, 681) and 4 varps the same
   way; 2,488 new records, 113 of them in two files, folded. It names torirs's files it keeps.
 - New records stay in the world's own feature files, listed in its packsources, named in its pack.
@@ -123,7 +123,7 @@ We have: `cachepack unpack` (a FULL dump per type: configs/<rev>/all.<type> + .c
 tools/content_assets.py (first-seen asset unpack, one subfolder per revision), cache_upgrade.py,
 new_revision_scripts.py (an official script's copy per revision), name_ids.py, gamevals.
 Missing: the compare mode (new / changed against the previous revision), the `.merge` output, the
-placeholder-name rule, and writing into `server/scripts/<rev>/_unpack/`. Our revisions are not
+placeholder-name rule, and writing into `scripts/_unpack/<rev>/`. Our revisions are not
 incremental the way LostCity's are (osrs1 and osrs243 are separate labelled revisions, each its
 cache byte for byte): Q7.
 
@@ -141,7 +141,7 @@ names the files the build read, and the inputs change at each step) -- I will sh
 3. ORGANIZE (the big content step): a cachepack subcommand that loads a world exactly as the build
    does and writes every record's MERGED lines (cp_merge's own result, so identity is by
    construction) to its home: 11,201 export blocks to feature files, 186,421 to
-   server/scripts/osrs243/_unpack/all.<type>, 15 generated files folded and deleted, the 1,046
+   scripts/_unpack/osrs243/all.<type>, 15 generated files folded and deleted, the 1,046
    multi-file records to one home each (Q3), world records folded (41 + 2,488). ~250 MB of text
    moves; packsources shrink to the homes. Identity.
 4. Delete the rank merge, except(), cp_merge_rank_for, the `.revision`-rank rule and
@@ -166,8 +166,8 @@ list readers in links / import / LSP / websession / revconfig_new / game-server 
 only), the identity scaffolding and baseline. scripts.sources/spawns.sources names go.
 
 ## 4. (g) QUESTIONS for the owner
-Q1 Layout: records under server/scripts/<rev>/<area|feature>/configs/ (as today's server sections),
-   `_unpack` at server/scripts/<rev>/_unpack/all.<type>, configs/<rev>/ dissolved into
+Q1 Layout: records under scripts/<area|feature>/<rev>/ (as today's server sections),
+   `_unpack` at scripts/_unpack/<rev>/all.<type>, configs/<rev>/ dissolved into
    pack/<rev>/<type>.pack + the undecoded group files. Recommend yes.
 Q2 `_unpack` keeps every unorganized record WHOLE: 186,421 records, of which 108,107 carry server
    keys folded from the generated `_explicit` files (loc 57.5k, obj 30.7k, npc 14.6k). Recommend
@@ -226,8 +226,8 @@ a third of locs and npcs at best; most npcs need another key (the quest/feature 
 the script that names them) or stay in `_unpack`.
 
 ## 6. DECIDED (owner, 2026-12-14)
-Q1 yes: records under server/scripts/<rev>/<area|feature>/configs/; `_unpack` at
-   server/scripts/<rev>/_unpack/all.<type>; configs/<rev>/ dissolved into pack/<rev>/<type>.pack and
+Q1 yes: records under scripts/<area|feature>/<rev>/; `_unpack` at
+   scripts/_unpack/<rev>/all.<type>; configs/<rev>/ dissolved into pack/<rev>/<type>.pack and
    the undecoded group files.
 Q2 "_unpack is just the raw dump": nothing authored or generated is folded into it; records with
    real data get homes; the packer gets a per-type default table so unstated band fields encode as

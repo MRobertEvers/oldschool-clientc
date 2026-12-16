@@ -1,162 +1,162 @@
 type	id	name	home_folder	home_file	confidence	reason
-dbrow	15622	leprechaun_farming_guild_teleport	skill_farming	configs/leprechaun_teleport.dbrow	medium	leprechaun tool teleport; fairys flight
-dbrow	15623	leprechaun_fossil_island_teleport	skill_farming	configs/leprechaun_teleport.dbrow	medium	leprechaun tool teleport; fairys flight
-dbrow	15624	leprechaun_harmony_island_teleport	skill_farming	configs/leprechaun_teleport.dbrow	medium	leprechaun tool teleport; fairys flight
-dbrow	15625	leprechaun_hosidius_allotment_teleport	skill_farming	configs/leprechaun_teleport.dbrow	medium	leprechaun tool teleport; fairys flight
-dbrow	15626	leprechaun_hosidius_saltpetre_teleport	skill_farming	configs/leprechaun_teleport.dbrow	medium	leprechaun tool teleport; fairys flight
-dbrow	15627	leprechaun_hosidius_vinery_teleport	skill_farming	configs/leprechaun_teleport.dbrow	medium	leprechaun tool teleport; fairys flight
-dbrow	15652	leprechaun_kastori_north_teleport	skill_farming	configs/leprechaun_teleport.dbrow	medium	leprechaun tool teleport; fairys flight
-dbrow	15653	leprechaun_kastori_south_teleport	skill_farming	configs/leprechaun_teleport.dbrow	medium	leprechaun tool teleport; fairys flight
-dbrow	15628	leprechaun_lletya_teleport	skill_farming	configs/leprechaun_teleport.dbrow	medium	leprechaun tool teleport; fairys flight
-dbrow	15649	leprechaun_locus_oasis_teleport	skill_farming	configs/leprechaun_teleport.dbrow	medium	leprechaun tool teleport; fairys flight
-dbrow	15629	leprechaun_lumbridge_teleport	skill_farming	configs/leprechaun_teleport.dbrow	medium	leprechaun tool teleport; fairys flight
-dbrow	15654	leprechaun_nemus_retreat_teleport	skill_farming	configs/leprechaun_teleport.dbrow	medium	leprechaun tool teleport; fairys flight
-dbrow	15630	leprechaun_north_of_ardougne_teleport	skill_farming	configs/leprechaun_teleport.dbrow	medium	leprechaun tool teleport; fairys flight
-dbrow	15631	leprechaun_north_of_mcgrubors_wood_teleport	skill_farming	configs/leprechaun_teleport.dbrow	medium	leprechaun tool teleport; fairys flight
-dbrow	15632	leprechaun_north_of_seth_groats_farm_teleport	skill_farming	configs/leprechaun_teleport.dbrow	medium	leprechaun tool teleport; fairys flight
-dbrow	15648	leprechaun_ortus_farm_teleport	skill_farming	configs/leprechaun_teleport.dbrow	medium	leprechaun tool teleport; fairys flight
-dbrow	15633	leprechaun_port_phasmatys_teleport	skill_farming	configs/leprechaun_teleport.dbrow	medium	leprechaun tool teleport; fairys flight
-dbrow	15634	leprechaun_port_sarim_teleport	skill_farming	configs/leprechaun_teleport.dbrow	medium	leprechaun tool teleport; fairys flight
-dbrow	15635	leprechaun_prifddinas_teleport	skill_farming	configs/leprechaun_teleport.dbrow	medium	leprechaun tool teleport; fairys flight
-dbrow	15636	leprechaun_rimmington_teleport	skill_farming	configs/leprechaun_teleport.dbrow	medium	leprechaun tool teleport; fairys flight
-dbrow	15637	leprechaun_tai_bwo_wannai_teleport	skill_farming	configs/leprechaun_teleport.dbrow	medium	leprechaun tool teleport; fairys flight
-dbrow	15638	leprechaun_taverley_teleport	skill_farming	configs/leprechaun_teleport.dbrow	medium	leprechaun tool teleport; fairys flight
-dbrow	15639	leprechaun_tree_gnome_stronghold_east_teleport	skill_farming	configs/leprechaun_teleport.dbrow	medium	leprechaun tool teleport; fairys flight
-dbrow	15640	leprechaun_tree_gnome_stronghold_west_teleport	skill_farming	configs/leprechaun_teleport.dbrow	medium	leprechaun tool teleport; fairys flight
-dbrow	15641	leprechaun_tree_gnome_village_teleport	skill_farming	configs/leprechaun_teleport.dbrow	medium	leprechaun tool teleport; fairys flight
-dbrow	15642	leprechaun_troll_stronghold_teleport	skill_farming	configs/leprechaun_teleport.dbrow	medium	leprechaun tool teleport; fairys flight
-dbrow	15643	leprechaun_underwater_teleport	skill_farming	configs/leprechaun_teleport.dbrow	medium	leprechaun tool teleport; fairys flight
-dbrow	15644	leprechaun_varrock_teleport	skill_farming	configs/leprechaun_teleport.dbrow	medium	leprechaun tool teleport; fairys flight
-dbrow	15645	leprechaun_weiss_teleport	skill_farming	configs/leprechaun_teleport.dbrow	medium	leprechaun tool teleport; fairys flight
-dbrow	15646	leprechaun_white_wolf_mountain_teleport	skill_farming	configs/leprechaun_teleport.dbrow	medium	leprechaun tool teleport; fairys flight
-dbrow	15647	leprechaun_yanille_teleport	skill_farming	configs/leprechaun_teleport.dbrow	medium	leprechaun tool teleport; fairys flight
-dbrow	6095	lever_hotspot	skill_construction	configs/poh_runtime_generated.dbrow	high	poh hotspot table; construction scripts
-dbrow	3613	long	player	configs/player_design.dbrow	medium	character design style table
-dbrow	2346	long_facial_hair	player	configs/player_design.dbrow	medium	character design style table
-dbrow	2374	longcurtains	player	configs/player_design.dbrow	medium	character design style table
-dbrow	2398	lowbun	player	configs/player_design.dbrow	medium	character design style table
-dbrow	6990	lumbridge_teleport	skill_magic	configs/teleport_generic.dbrow	high	teleport_generic table; magic spells
-dbrow	6122	magic_wardrobe_hotspot	skill_construction	configs/poh_runtime_generated.dbrow	high	poh hotspot table; construction scripts
-dbrow	6072	map_trophy_hotspot	skill_construction	configs/poh_runtime_generated.dbrow	high	poh hotspot table; construction scripts
-dbrow	3614	medium	player	configs/player_design.dbrow	medium	character design style table
-dbrow	2348	medium_facial_hair	player	configs/player_design.dbrow	medium	character design style table
-dbrow	2399	messybun	player	configs/player_design.dbrow	medium	character design style table
-dbrow	2412	midcoils	player	configs/player_design.dbrow	medium	character design style table
-dbrow	6998	mind_altar_teleport	skill_magic	configs/teleport_generic.dbrow	medium	teleport_generic table; magic spells
-dbrow	13272	minigame_barbarian_assault	general	configs/minigame_teleport.dbrow	low	minigame teleport list; no home
-dbrow	13273	minigame_blast_furnace	general	configs/minigame_teleport.dbrow	low	minigame teleport list; no home
-dbrow	13275	minigame_bounty_hunter	general	configs/minigame_teleport.dbrow	low	minigame teleport list; no home
-dbrow	13274	minigame_burthorpe_games_room	general	configs/minigame_teleport.dbrow	low	minigame teleport list; no home
-dbrow	13276	minigame_castle_wars	general	configs/minigame_teleport.dbrow	low	minigame teleport list; no home
-dbrow	13277	minigame_clan_wars	general	configs/minigame_teleport.dbrow	low	minigame teleport list; no home
-dbrow	13278	minigame_fishing_trawler	general	configs/minigame_teleport.dbrow	low	minigame teleport list; no home
-dbrow	13279	minigame_giants_foundry	general	configs/minigame_teleport.dbrow	low	minigame teleport list; no home
-dbrow	13280	minigame_guardians_of_the_rift	general	configs/minigame_teleport.dbrow	low	minigame teleport list; no home
-dbrow	13281	minigame_last_man_standing	general	configs/minigame_teleport.dbrow	low	minigame teleport list; no home
-dbrow	13282	minigame_mage_training_arena	general	configs/minigame_teleport.dbrow	low	minigame teleport list; no home
-dbrow	13283	minigame_mastering_mixology	general	configs/minigame_teleport.dbrow	low	minigame teleport list; no home
-dbrow	13284	minigame_nightmare_zone	general	configs/minigame_teleport.dbrow	low	minigame teleport list; no home
-dbrow	13285	minigame_pest_control	general	configs/minigame_teleport.dbrow	low	minigame teleport list; no home
-dbrow	13286	minigame_rat_pits	general	configs/minigame_teleport.dbrow	low	minigame teleport list; no home
-dbrow	13287	minigame_shades_of_mortton	general	configs/minigame_teleport.dbrow	low	minigame teleport list; no home
-dbrow	13288	minigame_sorceresss_garden	general	configs/minigame_teleport.dbrow	low	minigame teleport list; no home
-dbrow	13289	minigame_soul_wars	general	configs/minigame_teleport.dbrow	low	minigame teleport list; no home
-dbrow	13290	minigame_tithe_farm	general	configs/minigame_teleport.dbrow	low	minigame teleport list; no home
-dbrow	13291	minigame_trouble_brewing	general	configs/minigame_teleport.dbrow	low	minigame teleport list; no home
-dbrow	13292	minigame_tzhaar_fight_pit	general	configs/minigame_teleport.dbrow	low	minigame teleport list; no home
-dbrow	4	miniquest_barcrawl	quests/quest_barcrawl	configs/barcrawl.dbrow	medium	quest row; quest folder
-dbrow	5	miniquest_bearyoursoul	quests/quest_bearyoursoul	configs/bearyoursoul.dbrow	high	quest row; quest folder
-dbrow	20	miniquest_curseoftheemptylord	quests/quest_curseoftheemptylord	configs/curseoftheemptylord.dbrow	medium	quest row; quest folder
-dbrow	43	miniquest_entertheabyss	quests/quest_entertheabyss	configs/entertheabyss.dbrow	medium	quest row; quest folder
-dbrow	164	miniquest_frozendoor	quests	configs/quests.dbrow	medium	quest row; no quest folder
-dbrow	59	miniquest_generalsshadow	quests/quest_generalsshadow	configs/generalsshadow.dbrow	medium	quest row; quest folder
-dbrow	3250	miniquest_hisfaithfulservants	quests	configs/quests.dbrow	medium	quest row; no quest folder
-dbrow	78	miniquest_insearchofknowledge	quests/quest_insearchofknowledge	configs/insearchofknowledge.dbrow	high	quest row; quest folder
-dbrow	89	miniquest_magearena1	minigames/minigame_magearena2	configs/magearena2.dbrow	medium	quest row; quest folder
-dbrow	135	miniquest_skippyandthemogres	quests	configs/quests.dbrow	medium	quest row; no quest folder
-dbrow	5194	miniquest_valetotems	quests	configs/quests.dbrow	medium	quest row; no quest folder
-dbrow	6052	mirror_hotspot	skill_construction	configs/poh_runtime_generated.dbrow	high	poh hotspot table; construction scripts
-dbrow	16927	mithril_arrows	skill_fletching	configs/arrow_fletching.dbrow	medium	arrow fletching table
-dbrow	3757	mixology_stock_alchemist_body	minigames/minigame_mastering_mixology	configs/mastering_mixology.dbrow	high	stem mixology; declared minigame
-dbrow	3759	mixology_stock_alchemist_gloves	minigames/minigame_mastering_mixology	configs/mastering_mixology.dbrow	high	stem mixology; declared minigame
-dbrow	3755	mixology_stock_alchemist_goggles	minigames/minigame_mastering_mixology	configs/mastering_mixology.dbrow	high	stem mixology; declared minigame
-dbrow	3758	mixology_stock_alchemist_legs	minigames/minigame_mastering_mixology	configs/mastering_mixology.dbrow	high	stem mixology; declared minigame
-dbrow	3756	mixology_stock_amulet	minigames/minigame_mastering_mixology	configs/mastering_mixology.dbrow	high	stem mixology; declared minigame
-dbrow	3752	mixology_stock_high_potion_pack	minigames/minigame_mastering_mixology	configs/mastering_mixology.dbrow	high	stem mixology; declared minigame
-dbrow	3760	mixology_stock_juice	minigames/minigame_mastering_mixology	configs/mastering_mixology.dbrow	high	stem mixology; declared minigame
-dbrow	3750	mixology_stock_low_potion_pack	minigames/minigame_mastering_mixology	configs/mastering_mixology.dbrow	high	stem mixology; declared minigame
-dbrow	3751	mixology_stock_med_potion_pack	minigames/minigame_mastering_mixology	configs/mastering_mixology.dbrow	high	stem mixology; declared minigame
-dbrow	3761	mixology_stock_potion_storage	minigames/minigame_mastering_mixology	configs/mastering_mixology.dbrow	high	stem mixology; declared minigame
-dbrow	3754	mixology_stock_prepot	minigames/minigame_mastering_mixology	configs/mastering_mixology.dbrow	high	stem mixology; declared minigame
-dbrow	3753	mixology_stock_reagents_pouch	minigames/minigame_mastering_mixology	configs/mastering_mixology.dbrow	high	stem mixology; declared minigame
-dbrow	2368	mohawk	player	configs/player_design.dbrow	medium	character design style table
-dbrow	2404	mohawkslicked	player	configs/player_design.dbrow	medium	character design style table
-dbrow	2403	mohawkspiky	player	configs/player_design.dbrow	medium	character design style table
-dbrow	6063	monster_trophy_hotspot	skill_construction	configs/poh_runtime_generated.dbrow	high	poh hotspot table; construction scripts
-dbrow	2349	moustache_facial_hair	player	configs/player_design.dbrow	medium	character design style table
-dbrow	2355	moustachebig_facial_hair	player	configs/player_design.dbrow	medium	character design style table
-dbrow	2396	mullet	player	configs/player_design.dbrow	medium	character design style table
-dbrow	2517	music_alone	interface_music	configs/music.dbrow	medium	music track; clue helper refs
-dbrow	2579	music_bobs_on_holiday	quests/quest_atailoftwocats	configs/atailoftwocats.dbrow	high	script quest_atailoftwocats
-dbrow	2598	music_catch_me_if_you_can	interface_music	configs/music.dbrow	medium	music track; clue helper refs
-dbrow	2600	music_cave_of_beasts	interface_music	configs/music.dbrow	medium	music track; clue helper refs
-dbrow	2617	music_complication	interface_music	configs/music.dbrow	medium	music track; clue helper refs
-dbrow	2621	music_coronation	interface_music	configs/music.dbrow	medium	music track; clue helper refs
-dbrow	2654	music_devils_may_care	interface_music	configs/music.dbrow	medium	music track; clue helper refs
-dbrow	16395	music_drakan_boss_1	quests/quest_sinsofthefather	configs/sinsofthefather.dbrow	low	drakan hideout music chain
-dbrow	16397	music_drakan_boss_4	quests/quest_sinsofthefather	configs/sinsofthefather.dbrow	low	drakan hideout music chain
-dbrow	3370	music_dt2_horn	bosses/boss_dt2	configs/dt2.dbrow	high	stem dt2
-dbrow	3359	music_dt2_lassar	bosses/boss_dt2	configs/dt2.dbrow	high	stem dt2
-dbrow	3415	music_dt2_lassar_silent	bosses/boss_dt2	configs/dt2.dbrow	high	stem dt2
-dbrow	3368	music_dt2_sliske	bosses/boss_dt2	configs/dt2.dbrow	high	stem dt2
-dbrow	3369	music_dt2_wights	bosses/boss_dt2	configs/dt2.dbrow	high	stem dt2
-dbrow	2704	music_faerie	interface_music	configs/music.dbrow	medium	music track; clue helper refs
-dbrow	2727	music_forgotten	interface_music	configs/music.dbrow	medium	music track; clue helper refs
-dbrow	2728	music_forlornhomestead	interface_music	configs/music.dbrow	medium	music track; clue helper refs
-dbrow	2734	music_fossil_underground	interface_music	configs/music.dbrow	medium	music track; clue helper refs
-dbrow	2753	music_giants_foundry	quests/quest_sleepinggiants	configs/sleepinggiants.dbrow	high	script quest_sleepinggiants
-dbrow	2765	music_greatness	interface_music	configs/music.dbrow	medium	music track; clue helper refs
-dbrow	2777	music_harmony	areas/area_harmony_island	configs/harmony_island.dbrow	low	harmony island theme
-dbrow	2784	music_hells_bells	interface_music	configs/music.dbrow	medium	music track; clue helper refs
-dbrow	16402	music_hideout_preparation	quests/quest_sinsofthefather	configs/sinsofthefather.dbrow	low	drakan hideout music chain
-dbrow	2800	music_icyene_graveyard	interface_music	configs/music.dbrow	medium	music track; clue helper refs
-dbrow	2835	music_karamja_jam	interface_music	configs/music.dbrow	medium	music track; clue helper refs
-dbrow	2836	music_kemesis	interface_music	configs/music.dbrow	medium	music track; clue helper refs
-dbrow	2844	music_la_mort	interface_music	configs/music.dbrow	medium	music track; clue helper refs
-dbrow	2863	music_little_cave_of_horrors	interface_music	configs/music.dbrow	medium	music track; clue helper refs
-dbrow	2874	music_lowerniel	quests/quest_sinsofthefather	configs/sinsofthefather.dbrow	low	drakan hideout music chain
-dbrow	2885	music_maiden_ambience	minigames/minigame_tob	configs/tob.dbrow	high	script minigame_tob
-dbrow	2886	music_maiden_combat	minigames/minigame_tob	configs/tob.dbrow	high	script minigame_tob
-dbrow	3745	music_matter_of_intrigue	quests/quest_sinsofthefather	configs/sinsofthefather.dbrow	low	drakan hideout music chain
-dbrow	2948	music_nylocas_ambience	minigames/minigame_tob	configs/tob.dbrow	high	script minigame_tob
-dbrow	2949	music_nylocas_combat	minigames/minigame_tob	configs/tob.dbrow	high	script minigame_tob
-dbrow	2955	music_ontheshore	interface_music	configs/music.dbrow	medium	music track; clue helper refs
-dbrow	2956	music_organ_1	general_use	configs/general_use.dbrow	high	script general_use
-dbrow	2957	music_organ_2	general_use	configs/general_use.dbrow	high	script general_use
-dbrow	3476	music_perilous_moons	interface_music	configs/music.dbrow	medium	music track; clue helper refs
-dbrow	2969	music_pestilent_bloat_ambience	minigames/minigame_tob	configs/tob.dbrow	high	script minigame_tob
-dbrow	2970	music_pestilent_bloat_combat	minigames/minigame_tob	configs/tob.dbrow	high	script minigame_tob
-dbrow	3448	music_plots_and_plans	quests/quest_sinsofthefather	configs/sinsofthefather.dbrow	low	drakan hideout music chain
-dbrow	2998	music_roc_and_roll	interface_music	configs/music.dbrow	medium	music track; clue helper refs
-dbrow	3005	music_ruggedterrain	interface_music	configs/music.dbrow	medium	music track; clue helper refs
-dbrow	3025	music_scorpia_dances	interface_music	configs/music.dbrow	medium	music track; clue helper refs
-dbrow	3044	music_showdown	quests/quest_mm	configs/mm.dbrow	high	script quest_mm
-dbrow	3054	music_sotetseg_ambience	minigames/minigame_tob	configs/tob.dbrow	high	script minigame_tob
-dbrow	3055	music_sotetseg_combat	minigames/minigame_tob	configs/tob.dbrow	high	script minigame_tob
-dbrow	3077	music_strange_place	quests/quest_atailoftwocats	configs/atailoftwocats.dbrow	high	script quest_atailoftwocats
-dbrow	3081	music_subterranea	interface_music	configs/music.dbrow	medium	music track; clue helper refs
-dbrow	3602	music_the_kin	interface_music	configs/music.dbrow	medium	music track; clue helper refs
-dbrow	3603	music_the_kin_fade	interface_music	configs/music.dbrow	medium	music track; clue helper refs
-dbrow	3605	music_the_sound_of_guthix	interface_music	configs/music.dbrow	medium	music track; clue helper refs
-dbrow	3606	music_the_stone	interface_music	configs/music.dbrow	medium	music track; clue helper refs
-dbrow	3132	music_thetheatre	minigames/minigame_tob	configs/tob.dbrow	high	script minigame_tob
-dbrow	3137	music_tiptoe	interface_music	configs/music.dbrow	medium	music track; clue helper refs
-dbrow	3185	music_verzik_ambience	minigames/minigame_tob	configs/tob.dbrow	high	script minigame_tob
-dbrow	3186	music_verzik_combat	minigames/minigame_tob	configs/tob.dbrow	high	script minigame_tob
-dbrow	3187	music_verzik_defeated	minigames/minigame_tob	configs/tob.dbrow	high	script minigame_tob
-dbrow	3190	music_vision	interface_music	configs/music.dbrow	medium	music track; clue helper refs
-dbrow	3203	music_wasteland	minigames/minigame_wintertodt	configs/wintertodt.dbrow	high	script minigame_wintertodt
-dbrow	3233	music_xarpus_ambience	minigames/minigame_tob	configs/tob.dbrow	high	script minigame_tob
-dbrow	3234	music_xarpus_combat	minigames/minigame_tob	configs/tob.dbrow	high	script minigame_tob
-dbrow	5154	music_yama_combat	interface_music	configs/music.dbrow	medium	music track; clue helper refs
-dbrow	2353	mutton_facial_hair	player	configs/player_design.dbrow	medium	character design style table
+dbrow	15622	leprechaun_farming_guild_teleport	skill_farming	leprechaun_teleport.dbrow	medium	leprechaun tool teleport; fairys flight
+dbrow	15623	leprechaun_fossil_island_teleport	skill_farming	leprechaun_teleport.dbrow	medium	leprechaun tool teleport; fairys flight
+dbrow	15624	leprechaun_harmony_island_teleport	skill_farming	leprechaun_teleport.dbrow	medium	leprechaun tool teleport; fairys flight
+dbrow	15625	leprechaun_hosidius_allotment_teleport	skill_farming	leprechaun_teleport.dbrow	medium	leprechaun tool teleport; fairys flight
+dbrow	15626	leprechaun_hosidius_saltpetre_teleport	skill_farming	leprechaun_teleport.dbrow	medium	leprechaun tool teleport; fairys flight
+dbrow	15627	leprechaun_hosidius_vinery_teleport	skill_farming	leprechaun_teleport.dbrow	medium	leprechaun tool teleport; fairys flight
+dbrow	15652	leprechaun_kastori_north_teleport	skill_farming	leprechaun_teleport.dbrow	medium	leprechaun tool teleport; fairys flight
+dbrow	15653	leprechaun_kastori_south_teleport	skill_farming	leprechaun_teleport.dbrow	medium	leprechaun tool teleport; fairys flight
+dbrow	15628	leprechaun_lletya_teleport	skill_farming	leprechaun_teleport.dbrow	medium	leprechaun tool teleport; fairys flight
+dbrow	15649	leprechaun_locus_oasis_teleport	skill_farming	leprechaun_teleport.dbrow	medium	leprechaun tool teleport; fairys flight
+dbrow	15629	leprechaun_lumbridge_teleport	skill_farming	leprechaun_teleport.dbrow	medium	leprechaun tool teleport; fairys flight
+dbrow	15654	leprechaun_nemus_retreat_teleport	skill_farming	leprechaun_teleport.dbrow	medium	leprechaun tool teleport; fairys flight
+dbrow	15630	leprechaun_north_of_ardougne_teleport	skill_farming	leprechaun_teleport.dbrow	medium	leprechaun tool teleport; fairys flight
+dbrow	15631	leprechaun_north_of_mcgrubors_wood_teleport	skill_farming	leprechaun_teleport.dbrow	medium	leprechaun tool teleport; fairys flight
+dbrow	15632	leprechaun_north_of_seth_groats_farm_teleport	skill_farming	leprechaun_teleport.dbrow	medium	leprechaun tool teleport; fairys flight
+dbrow	15648	leprechaun_ortus_farm_teleport	skill_farming	leprechaun_teleport.dbrow	medium	leprechaun tool teleport; fairys flight
+dbrow	15633	leprechaun_port_phasmatys_teleport	skill_farming	leprechaun_teleport.dbrow	medium	leprechaun tool teleport; fairys flight
+dbrow	15634	leprechaun_port_sarim_teleport	skill_farming	leprechaun_teleport.dbrow	medium	leprechaun tool teleport; fairys flight
+dbrow	15635	leprechaun_prifddinas_teleport	skill_farming	leprechaun_teleport.dbrow	medium	leprechaun tool teleport; fairys flight
+dbrow	15636	leprechaun_rimmington_teleport	skill_farming	leprechaun_teleport.dbrow	medium	leprechaun tool teleport; fairys flight
+dbrow	15637	leprechaun_tai_bwo_wannai_teleport	skill_farming	leprechaun_teleport.dbrow	medium	leprechaun tool teleport; fairys flight
+dbrow	15638	leprechaun_taverley_teleport	skill_farming	leprechaun_teleport.dbrow	medium	leprechaun tool teleport; fairys flight
+dbrow	15639	leprechaun_tree_gnome_stronghold_east_teleport	skill_farming	leprechaun_teleport.dbrow	medium	leprechaun tool teleport; fairys flight
+dbrow	15640	leprechaun_tree_gnome_stronghold_west_teleport	skill_farming	leprechaun_teleport.dbrow	medium	leprechaun tool teleport; fairys flight
+dbrow	15641	leprechaun_tree_gnome_village_teleport	skill_farming	leprechaun_teleport.dbrow	medium	leprechaun tool teleport; fairys flight
+dbrow	15642	leprechaun_troll_stronghold_teleport	skill_farming	leprechaun_teleport.dbrow	medium	leprechaun tool teleport; fairys flight
+dbrow	15643	leprechaun_underwater_teleport	skill_farming	leprechaun_teleport.dbrow	medium	leprechaun tool teleport; fairys flight
+dbrow	15644	leprechaun_varrock_teleport	skill_farming	leprechaun_teleport.dbrow	medium	leprechaun tool teleport; fairys flight
+dbrow	15645	leprechaun_weiss_teleport	skill_farming	leprechaun_teleport.dbrow	medium	leprechaun tool teleport; fairys flight
+dbrow	15646	leprechaun_white_wolf_mountain_teleport	skill_farming	leprechaun_teleport.dbrow	medium	leprechaun tool teleport; fairys flight
+dbrow	15647	leprechaun_yanille_teleport	skill_farming	leprechaun_teleport.dbrow	medium	leprechaun tool teleport; fairys flight
+dbrow	6095	lever_hotspot	skill_construction	poh_runtime_generated.dbrow	high	poh hotspot table; construction scripts
+dbrow	3613	long	player	player_design.dbrow	medium	character design style table
+dbrow	2346	long_facial_hair	player	player_design.dbrow	medium	character design style table
+dbrow	2374	longcurtains	player	player_design.dbrow	medium	character design style table
+dbrow	2398	lowbun	player	player_design.dbrow	medium	character design style table
+dbrow	6990	lumbridge_teleport	skill_magic	teleport_generic.dbrow	high	teleport_generic table; magic spells
+dbrow	6122	magic_wardrobe_hotspot	skill_construction	poh_runtime_generated.dbrow	high	poh hotspot table; construction scripts
+dbrow	6072	map_trophy_hotspot	skill_construction	poh_runtime_generated.dbrow	high	poh hotspot table; construction scripts
+dbrow	3614	medium	player	player_design.dbrow	medium	character design style table
+dbrow	2348	medium_facial_hair	player	player_design.dbrow	medium	character design style table
+dbrow	2399	messybun	player	player_design.dbrow	medium	character design style table
+dbrow	2412	midcoils	player	player_design.dbrow	medium	character design style table
+dbrow	6998	mind_altar_teleport	skill_magic	teleport_generic.dbrow	medium	teleport_generic table; magic spells
+dbrow	13272	minigame_barbarian_assault	general	minigame_teleport.dbrow	low	minigame teleport list; no home
+dbrow	13273	minigame_blast_furnace	general	minigame_teleport.dbrow	low	minigame teleport list; no home
+dbrow	13275	minigame_bounty_hunter	general	minigame_teleport.dbrow	low	minigame teleport list; no home
+dbrow	13274	minigame_burthorpe_games_room	general	minigame_teleport.dbrow	low	minigame teleport list; no home
+dbrow	13276	minigame_castle_wars	general	minigame_teleport.dbrow	low	minigame teleport list; no home
+dbrow	13277	minigame_clan_wars	general	minigame_teleport.dbrow	low	minigame teleport list; no home
+dbrow	13278	minigame_fishing_trawler	general	minigame_teleport.dbrow	low	minigame teleport list; no home
+dbrow	13279	minigame_giants_foundry	general	minigame_teleport.dbrow	low	minigame teleport list; no home
+dbrow	13280	minigame_guardians_of_the_rift	general	minigame_teleport.dbrow	low	minigame teleport list; no home
+dbrow	13281	minigame_last_man_standing	general	minigame_teleport.dbrow	low	minigame teleport list; no home
+dbrow	13282	minigame_mage_training_arena	general	minigame_teleport.dbrow	low	minigame teleport list; no home
+dbrow	13283	minigame_mastering_mixology	general	minigame_teleport.dbrow	low	minigame teleport list; no home
+dbrow	13284	minigame_nightmare_zone	general	minigame_teleport.dbrow	low	minigame teleport list; no home
+dbrow	13285	minigame_pest_control	general	minigame_teleport.dbrow	low	minigame teleport list; no home
+dbrow	13286	minigame_rat_pits	general	minigame_teleport.dbrow	low	minigame teleport list; no home
+dbrow	13287	minigame_shades_of_mortton	general	minigame_teleport.dbrow	low	minigame teleport list; no home
+dbrow	13288	minigame_sorceresss_garden	general	minigame_teleport.dbrow	low	minigame teleport list; no home
+dbrow	13289	minigame_soul_wars	general	minigame_teleport.dbrow	low	minigame teleport list; no home
+dbrow	13290	minigame_tithe_farm	general	minigame_teleport.dbrow	low	minigame teleport list; no home
+dbrow	13291	minigame_trouble_brewing	general	minigame_teleport.dbrow	low	minigame teleport list; no home
+dbrow	13292	minigame_tzhaar_fight_pit	general	minigame_teleport.dbrow	low	minigame teleport list; no home
+dbrow	4	miniquest_barcrawl	quests/quest_barcrawl	barcrawl.dbrow	medium	quest row; quest folder
+dbrow	5	miniquest_bearyoursoul	quests/quest_bearyoursoul	bearyoursoul.dbrow	high	quest row; quest folder
+dbrow	20	miniquest_curseoftheemptylord	quests/quest_curseoftheemptylord	curseoftheemptylord.dbrow	medium	quest row; quest folder
+dbrow	43	miniquest_entertheabyss	quests/quest_entertheabyss	entertheabyss.dbrow	medium	quest row; quest folder
+dbrow	164	miniquest_frozendoor	quests	quests.dbrow	medium	quest row; no quest folder
+dbrow	59	miniquest_generalsshadow	quests/quest_generalsshadow	generalsshadow.dbrow	medium	quest row; quest folder
+dbrow	3250	miniquest_hisfaithfulservants	quests	quests.dbrow	medium	quest row; no quest folder
+dbrow	78	miniquest_insearchofknowledge	quests/quest_insearchofknowledge	insearchofknowledge.dbrow	high	quest row; quest folder
+dbrow	89	miniquest_magearena1	minigames/minigame_magearena2	magearena2.dbrow	medium	quest row; quest folder
+dbrow	135	miniquest_skippyandthemogres	quests	quests.dbrow	medium	quest row; no quest folder
+dbrow	5194	miniquest_valetotems	quests	quests.dbrow	medium	quest row; no quest folder
+dbrow	6052	mirror_hotspot	skill_construction	poh_runtime_generated.dbrow	high	poh hotspot table; construction scripts
+dbrow	16927	mithril_arrows	skill_fletching	arrow_fletching.dbrow	medium	arrow fletching table
+dbrow	3757	mixology_stock_alchemist_body	minigames/minigame_mastering_mixology	mastering_mixology.dbrow	high	stem mixology; declared minigame
+dbrow	3759	mixology_stock_alchemist_gloves	minigames/minigame_mastering_mixology	mastering_mixology.dbrow	high	stem mixology; declared minigame
+dbrow	3755	mixology_stock_alchemist_goggles	minigames/minigame_mastering_mixology	mastering_mixology.dbrow	high	stem mixology; declared minigame
+dbrow	3758	mixology_stock_alchemist_legs	minigames/minigame_mastering_mixology	mastering_mixology.dbrow	high	stem mixology; declared minigame
+dbrow	3756	mixology_stock_amulet	minigames/minigame_mastering_mixology	mastering_mixology.dbrow	high	stem mixology; declared minigame
+dbrow	3752	mixology_stock_high_potion_pack	minigames/minigame_mastering_mixology	mastering_mixology.dbrow	high	stem mixology; declared minigame
+dbrow	3760	mixology_stock_juice	minigames/minigame_mastering_mixology	mastering_mixology.dbrow	high	stem mixology; declared minigame
+dbrow	3750	mixology_stock_low_potion_pack	minigames/minigame_mastering_mixology	mastering_mixology.dbrow	high	stem mixology; declared minigame
+dbrow	3751	mixology_stock_med_potion_pack	minigames/minigame_mastering_mixology	mastering_mixology.dbrow	high	stem mixology; declared minigame
+dbrow	3761	mixology_stock_potion_storage	minigames/minigame_mastering_mixology	mastering_mixology.dbrow	high	stem mixology; declared minigame
+dbrow	3754	mixology_stock_prepot	minigames/minigame_mastering_mixology	mastering_mixology.dbrow	high	stem mixology; declared minigame
+dbrow	3753	mixology_stock_reagents_pouch	minigames/minigame_mastering_mixology	mastering_mixology.dbrow	high	stem mixology; declared minigame
+dbrow	2368	mohawk	player	player_design.dbrow	medium	character design style table
+dbrow	2404	mohawkslicked	player	player_design.dbrow	medium	character design style table
+dbrow	2403	mohawkspiky	player	player_design.dbrow	medium	character design style table
+dbrow	6063	monster_trophy_hotspot	skill_construction	poh_runtime_generated.dbrow	high	poh hotspot table; construction scripts
+dbrow	2349	moustache_facial_hair	player	player_design.dbrow	medium	character design style table
+dbrow	2355	moustachebig_facial_hair	player	player_design.dbrow	medium	character design style table
+dbrow	2396	mullet	player	player_design.dbrow	medium	character design style table
+dbrow	2517	music_alone	interface_music	music.dbrow	medium	music track; clue helper refs
+dbrow	2579	music_bobs_on_holiday	quests/quest_atailoftwocats	atailoftwocats.dbrow	high	script quest_atailoftwocats
+dbrow	2598	music_catch_me_if_you_can	interface_music	music.dbrow	medium	music track; clue helper refs
+dbrow	2600	music_cave_of_beasts	interface_music	music.dbrow	medium	music track; clue helper refs
+dbrow	2617	music_complication	interface_music	music.dbrow	medium	music track; clue helper refs
+dbrow	2621	music_coronation	interface_music	music.dbrow	medium	music track; clue helper refs
+dbrow	2654	music_devils_may_care	interface_music	music.dbrow	medium	music track; clue helper refs
+dbrow	16395	music_drakan_boss_1	quests/quest_sinsofthefather	sinsofthefather.dbrow	low	drakan hideout music chain
+dbrow	16397	music_drakan_boss_4	quests/quest_sinsofthefather	sinsofthefather.dbrow	low	drakan hideout music chain
+dbrow	3370	music_dt2_horn	bosses/boss_dt2	dt2.dbrow	high	stem dt2
+dbrow	3359	music_dt2_lassar	bosses/boss_dt2	dt2.dbrow	high	stem dt2
+dbrow	3415	music_dt2_lassar_silent	bosses/boss_dt2	dt2.dbrow	high	stem dt2
+dbrow	3368	music_dt2_sliske	bosses/boss_dt2	dt2.dbrow	high	stem dt2
+dbrow	3369	music_dt2_wights	bosses/boss_dt2	dt2.dbrow	high	stem dt2
+dbrow	2704	music_faerie	interface_music	music.dbrow	medium	music track; clue helper refs
+dbrow	2727	music_forgotten	interface_music	music.dbrow	medium	music track; clue helper refs
+dbrow	2728	music_forlornhomestead	interface_music	music.dbrow	medium	music track; clue helper refs
+dbrow	2734	music_fossil_underground	interface_music	music.dbrow	medium	music track; clue helper refs
+dbrow	2753	music_giants_foundry	quests/quest_sleepinggiants	sleepinggiants.dbrow	high	script quest_sleepinggiants
+dbrow	2765	music_greatness	interface_music	music.dbrow	medium	music track; clue helper refs
+dbrow	2777	music_harmony	areas/area_harmony_island	harmony_island.dbrow	low	harmony island theme
+dbrow	2784	music_hells_bells	interface_music	music.dbrow	medium	music track; clue helper refs
+dbrow	16402	music_hideout_preparation	quests/quest_sinsofthefather	sinsofthefather.dbrow	low	drakan hideout music chain
+dbrow	2800	music_icyene_graveyard	interface_music	music.dbrow	medium	music track; clue helper refs
+dbrow	2835	music_karamja_jam	interface_music	music.dbrow	medium	music track; clue helper refs
+dbrow	2836	music_kemesis	interface_music	music.dbrow	medium	music track; clue helper refs
+dbrow	2844	music_la_mort	interface_music	music.dbrow	medium	music track; clue helper refs
+dbrow	2863	music_little_cave_of_horrors	interface_music	music.dbrow	medium	music track; clue helper refs
+dbrow	2874	music_lowerniel	quests/quest_sinsofthefather	sinsofthefather.dbrow	low	drakan hideout music chain
+dbrow	2885	music_maiden_ambience	minigames/minigame_tob	tob.dbrow	high	script minigame_tob
+dbrow	2886	music_maiden_combat	minigames/minigame_tob	tob.dbrow	high	script minigame_tob
+dbrow	3745	music_matter_of_intrigue	quests/quest_sinsofthefather	sinsofthefather.dbrow	low	drakan hideout music chain
+dbrow	2948	music_nylocas_ambience	minigames/minigame_tob	tob.dbrow	high	script minigame_tob
+dbrow	2949	music_nylocas_combat	minigames/minigame_tob	tob.dbrow	high	script minigame_tob
+dbrow	2955	music_ontheshore	interface_music	music.dbrow	medium	music track; clue helper refs
+dbrow	2956	music_organ_1	general_use	general_use.dbrow	high	script general_use
+dbrow	2957	music_organ_2	general_use	general_use.dbrow	high	script general_use
+dbrow	3476	music_perilous_moons	interface_music	music.dbrow	medium	music track; clue helper refs
+dbrow	2969	music_pestilent_bloat_ambience	minigames/minigame_tob	tob.dbrow	high	script minigame_tob
+dbrow	2970	music_pestilent_bloat_combat	minigames/minigame_tob	tob.dbrow	high	script minigame_tob
+dbrow	3448	music_plots_and_plans	quests/quest_sinsofthefather	sinsofthefather.dbrow	low	drakan hideout music chain
+dbrow	2998	music_roc_and_roll	interface_music	music.dbrow	medium	music track; clue helper refs
+dbrow	3005	music_ruggedterrain	interface_music	music.dbrow	medium	music track; clue helper refs
+dbrow	3025	music_scorpia_dances	interface_music	music.dbrow	medium	music track; clue helper refs
+dbrow	3044	music_showdown	quests/quest_mm	mm.dbrow	high	script quest_mm
+dbrow	3054	music_sotetseg_ambience	minigames/minigame_tob	tob.dbrow	high	script minigame_tob
+dbrow	3055	music_sotetseg_combat	minigames/minigame_tob	tob.dbrow	high	script minigame_tob
+dbrow	3077	music_strange_place	quests/quest_atailoftwocats	atailoftwocats.dbrow	high	script quest_atailoftwocats
+dbrow	3081	music_subterranea	interface_music	music.dbrow	medium	music track; clue helper refs
+dbrow	3602	music_the_kin	interface_music	music.dbrow	medium	music track; clue helper refs
+dbrow	3603	music_the_kin_fade	interface_music	music.dbrow	medium	music track; clue helper refs
+dbrow	3605	music_the_sound_of_guthix	interface_music	music.dbrow	medium	music track; clue helper refs
+dbrow	3606	music_the_stone	interface_music	music.dbrow	medium	music track; clue helper refs
+dbrow	3132	music_thetheatre	minigames/minigame_tob	tob.dbrow	high	script minigame_tob
+dbrow	3137	music_tiptoe	interface_music	music.dbrow	medium	music track; clue helper refs
+dbrow	3185	music_verzik_ambience	minigames/minigame_tob	tob.dbrow	high	script minigame_tob
+dbrow	3186	music_verzik_combat	minigames/minigame_tob	tob.dbrow	high	script minigame_tob
+dbrow	3187	music_verzik_defeated	minigames/minigame_tob	tob.dbrow	high	script minigame_tob
+dbrow	3190	music_vision	interface_music	music.dbrow	medium	music track; clue helper refs
+dbrow	3203	music_wasteland	minigames/minigame_wintertodt	wintertodt.dbrow	high	script minigame_wintertodt
+dbrow	3233	music_xarpus_ambience	minigames/minigame_tob	tob.dbrow	high	script minigame_tob
+dbrow	3234	music_xarpus_combat	minigames/minigame_tob	tob.dbrow	high	script minigame_tob
+dbrow	5154	music_yama_combat	interface_music	music.dbrow	medium	music track; clue helper refs
+dbrow	2353	mutton_facial_hair	player	player_design.dbrow	medium	character design style table

@@ -158,7 +158,7 @@ obj	380	cert_lobster	stay	-	high	no home evidence; noted or unnamed
 obj	302	cert_lobster_pot	stay	-	high	no home evidence; noted or unnamed
 obj	1524	cert_lockpick	stay	-	high	no home evidence; noted or unnamed
 obj	9053	cert_locust_meat	stay	-	high	no home evidence; noted or unnamed
-obj	1512	cert_logs	minigames/game_mortton	configs/mortton.obj	low	noted form of base logs filed in mortton
+obj	1512	cert_logs	minigames/game_mortton	mortton.obj	low	noted form of base logs filed in mortton
 obj	13574	cert_lovakengj_dynamite_fused	stay	-	high	no home evidence; noted or unnamed
 obj	13564	cert_lovakengj_equipment_crate	stay	-	high	no home evidence; noted or unnamed
 obj	356	cert_mackerel	stay	-	high	no home evidence; noted or unnamed
@@ -166,7 +166,7 @@ obj	519	cert_macro_adamant_hatchethead	stay	-	high	no home evidence; noted or un
 obj	489	cert_macro_adamant_pickaxehead	stay	-	high	no home evidence; noted or unnamed
 obj	515	cert_macro_black_hatchethead	stay	-	high	no home evidence; noted or unnamed
 obj	12593	cert_macro_black_pickaxehead	stay	-	high	no home evidence; noted or unnamed
-obj	25641	barronite_mace	skill_combat	configs/combat.obj	medium	attack skill feature dbrow; weapon
+obj	25641	barronite_mace	skill_combat	combat.obj	medium	attack skill feature dbrow; weapon
 obj	505	cert_macro_broken_adamant_hatchet	stay	-	high	no home evidence; noted or unnamed
 obj	477	cert_macro_broken_adamant_pickaxe	stay	-	high	no home evidence; noted or unnamed
 obj	501	cert_macro_broken_black_hatchet	stay	-	high	no home evidence; noted or unnamed
@@ -183,7 +183,7 @@ obj	479	cert_macro_broken_rune_pickaxe	stay	-	high	no home evidence; noted or un
 obj	499	cert_macro_broken_steel_hatchet	stay	-	high	no home evidence; noted or unnamed
 obj	473	cert_macro_broken_steel_pickaxe	stay	-	high	no home evidence; noted or unnamed
 obj	509	cert_macro_bronze_hatchethead	stay	-	high	no home evidence; noted or unnamed
-loc	8739	ardougnedoor_r	areas/area_ardougne_west	configs/doors.loc	high	placed ardougne west; script
+loc	8739	ardougnedoor_r	areas/area_ardougne_west	doors.loc	high	placed ardougne west; script
 obj	481	cert_macro_bronze_pickaxehead	stay	-	high	no home evidence; noted or unnamed
 obj	3078	cert_macro_cube_bluecircle	stay	-	high	no home evidence; noted or unnamed
 obj	3090	cert_macro_cube_bluehalfmoon	stay	-	high	no home evidence; noted or unnamed
@@ -200,7 +200,7 @@ obj	3092	cert_macro_cube_yellowhalfmoon	stay	-	high	no home evidence; noted or u
 obj	3074	cert_macro_cube_yellowsquare	stay	-	high	no home evidence; noted or unnamed
 obj	3086	cert_macro_cube_yellowstar	stay	-	high	no home evidence; noted or unnamed
 obj	3068	cert_macro_cube_yellowtriangle	stay	-	high	no home evidence; noted or unnamed
-loc	2395	gate_open_gnomeball_game	minigames/game_gnomeball	configs/gnomeball.loc	medium	gnomeball gate; owner in doors
+loc	2395	gate_open_gnomeball_game	minigames/game_gnomeball	gnomeball.loc	medium	gnomeball gate; owner in doors
 obj	6744	cert_macro_dragon_hatchethead	stay	-	high	no home evidence; noted or unnamed
 obj	493	cert_macro_hatchethandle	stay	-	high	no home evidence; noted or unnamed
 obj	7953	cert_macro_hatchethandle_dragon	stay	-	high	no home evidence; noted or unnamed
@@ -217,10 +217,10 @@ obj	465	cert_macro_triffidfruit	stay	-	high	no home evidence; noted or unnamed
 obj	34036	cert_mad_angel_sword	stay	-	high	no home evidence; noted or unnamed
 obj	1968	cert_magic_cabbage	stay	-	high	no home evidence; noted or unnamed
 obj	5522	cert_magic_emerald_necklace	stay	-	high	no home evidence; noted or unnamed
-loc	32089	lithkren_dungeon_exit	minigames/minigame_lithkren	configs/lithkren.loc	medium	stem lithkren; unplaced stairs
+loc	32089	lithkren_dungeon_exit	minigames/minigame_lithkren	lithkren.loc	medium	stem lithkren; unplaced stairs
 obj	12933	cert_magic_fang	stay	-	high	no home evidence; noted or unnamed
 obj	10026	cert_magic_imp_box	stay	-	high	no home evidence; noted or unnamed
-obj	1514	cert_magic_logs	minigames/game_mortton	configs/mortton.obj	low	noted form of base logs filed in mortton
+obj	1514	cert_magic_logs	minigames/game_mortton	mortton.obj	low	noted form of base logs filed in mortton
 obj	33045	cert_magic_rock_of_avarice	stay	-	high	no home evidence; noted or unnamed
 obj	28565	cert_magic_rock_of_fairies	stay	-	high	no home evidence; noted or unnamed
 obj	33051	cert_magic_rock_of_fortuity_active	stay	-	high	no home evidence; noted or unnamed
@@ -234,7 +234,7 @@ obj	6052	cert_magic_roots	stay	-	high	no home evidence; noted or unnamed
 obj	6039	cert_magic_string	stay	-	high	no home evidence; noted or unnamed
 obj	6042	cert_magic_strung_emerald_amulet	stay	-	high	no home evidence; noted or unnamed
 obj	6892	cert_magictraining_arenalorebook	stay	-	high	no home evidence; noted or unnamed
-loc	31690	hosidiusquest_cave_entrance	quests/quest_depthsofdespair	configs/depthsofdespair.loc	high	script depthsofdespair; hosidiusquest stem
+loc	31690	hosidiusquest_cave_entrance	quests/quest_depthsofdespair	depthsofdespair.loc	high	script depthsofdespair; hosidiusquest stem
 obj	6890	cert_magictraining_bookofmagic	stay	-	high	no home evidence; noted or unnamed
 obj	6921	cert_magictraining_infinityboots	stay	-	high	no home evidence; noted or unnamed
 obj	6925	cert_magictraining_infinitybottom	stay	-	high	no home evidence; noted or unnamed
@@ -242,16 +242,16 @@ obj	6923	cert_magictraining_infinitygloves	stay	-	high	no home evidence; noted o
 obj	6919	cert_magictraining_infinityhat	stay	-	high	no home evidence; noted or unnamed
 obj	6917	cert_magictraining_infinitytop	stay	-	high	no home evidence; noted or unnamed
 obj	28314	cert_magus_ring	stay	-	high	no home evidence; noted or unnamed
-obj	8836	cert_mahogany_logs	minigames/game_mortton	configs/mortton.obj	low	noted form of base logs filed in mortton
+obj	8836	cert_mahogany_logs	minigames/game_mortton	mortton.obj	low	noted form of base logs filed in mortton
 obj	11948	cert_malediction_shard1	stay	-	high	no home evidence; noted or unnamed
 obj	11949	cert_malediction_shard2	stay	-	high	no home evidence; noted or unnamed
 obj	11950	cert_malediction_shard3	stay	-	high	no home evidence; noted or unnamed
 obj	25773	cert_malicious_ashes	stay	-	high	no home evidence; noted or unnamed
 obj	392	cert_mantaray	stay	-	high	no home evidence; noted or unnamed
-obj	1518	cert_maple_logs	minigames/game_mortton	configs/mortton.obj	low	noted form of base logs filed in mortton
+obj	1518	cert_maple_logs	minigames/game_mortton	mortton.obj	low	noted form of base logs filed in mortton
 obj	6048	cert_maple_roots	stay	-	high	no home evidence; noted or unnamed
 obj	8787	cert_marble_block	stay	-	high	no home evidence; noted or unnamed
-npc	7963	corscurs_navigator_running	quests/quest_corsaircurse	configs/corsaircurse.npc	high	stem corscurs; corsaircurse script
+npc	7963	corscurs_navigator_running	quests/quest_corsaircurse	corsaircurse.npc	high	stem corscurs; corsaircurse script
 obj	252	cert_marentill	stay	-	high	no home evidence; noted or unnamed
 obj	6011	cert_marigold	stay	-	high	no home evidence; noted or unnamed
 obj	32353	cert_marlin	stay	-	high	no home evidence; noted or unnamed

@@ -1,251 +1,251 @@
 type	id	name	home_folder	home_file	confidence	reason
-dbrow	16	quest_contact	quests/quest_contact	configs/contact.dbrow	high	quest row; quest folder
-dbrow	17	quest_cooksassistant	quests/quest_cook	configs/cook.dbrow	high	quest row; quest folder
-dbrow	18	quest_corsaircurse	quests/quest_corsaircurse	configs/corsaircurse.dbrow	high	quest row; quest folder
-dbrow	19	quest_creatureoffenkenstrain	quests/quest_fenkenstrain	configs/fenkenstrain.dbrow	high	quest row; quest folder
-dbrow	7105	quest_currentaffairs	quests/quest_currentaffairs	configs/currentaffairs.dbrow	high	quest row; quest folder
-dbrow	3937	quest_curseofarrav	quests/quest_curseofarrav	configs/curseofarrav.dbrow	high	quest row; quest folder
-dbrow	17229	quest_daddyshome	quests/quest_daddyshome	configs/daddyshome.dbrow	medium	quest row; quest folder
-dbrow	22	quest_darknessofhallowvale	quests/quest_darknessofhallowvale	configs/darknessofhallowvale.dbrow	high	quest row; quest folder
-dbrow	3711	quest_deathontheisle	quests/quest_deathontheisle	configs/deathontheisle.dbrow	high	quest row; quest folder
-dbrow	23	quest_deathplateau	quests/quest_death	configs/death.dbrow	high	quest row; quest folder
-dbrow	24	quest_deathtothedorgeshuun	quests/quest_deathtothedorgeshuun	configs/deathtothedorgeshuun.dbrow	high	quest row; quest folder
-dbrow	3466	quest_defenderofvarrock	quests/quest_defenderofvarrock	configs/defenderofvarrock.dbrow	high	quest row; quest folder
-dbrow	25	quest_demonslayer	quests/quest_demon	configs/demon.dbrow	high	quest row; quest folder
-dbrow	26	quest_depthsofdespair	quests/quest_depthsofdespair	configs/depthsofdespair.dbrow	high	quest row; quest folder
-dbrow	27	quest_deserttreasure	quests/quest_deserttreasure	configs/deserttreasure.dbrow	high	quest row; quest folder
-dbrow	2343	quest_deserttreasure2	quests/quest_deserttreasureii	configs/deserttreasureii.dbrow	high	quest row; quest folder
-dbrow	28	quest_deviousminds	quests/quest_deviousminds	configs/deviousminds.dbrow	high	quest row; quest folder
-dbrow	29	quest_digsite	quests/quest_itexam	configs/itexam.dbrow	high	quest row; quest folder
-dbrow	30	quest_dorics	quests/quest_doric	configs/doric.dbrow	high	quest row; quest folder
-dbrow	31	quest_dragonslayer1	quests/quest_dragon	configs/dragon.dbrow	high	quest row; quest folder
-dbrow	32	quest_dragonslayer2	quests/quest_dragonslayer2	configs/dragonslayer2.dbrow	high	quest row; quest folder
-dbrow	33	quest_dreammentor	quests/quest_dreammentor	configs/dreammentor.dbrow	high	quest row; quest folder
-dbrow	34	quest_druidicritual	quests/quest_druid	configs/druid.dbrow	high	quest row; quest folder
-dbrow	35	quest_dwarfcannon	quests/quest_mcannon	configs/mcannon.dbrow	high	quest row; quest folder
-dbrow	36	quest_eadgarsruse	quests/quest_eadgar	configs/eadgar.dbrow	high	quest row; quest folder
-dbrow	37	quest_eaglespeak	quests/quest_eaglepeak	configs/eaglepeak.dbrow	high	quest row; quest folder
-dbrow	38	quest_elementalworkshop1	quests/quest_elemental_workshop	configs/elemental_workshop.dbrow	high	quest row; quest folder
-dbrow	39	quest_elementalworkshop2	quests/quest_elementalworkshopii	configs/elementalworkshopii.dbrow	high	quest row; quest folder
-dbrow	40	quest_enakhraslament	quests/quest_enakhraslament	configs/enakhraslament.dbrow	high	quest row; quest folder
-dbrow	42	quest_enlightenedjourney	quests/quest_enlightenedjourney	configs/enlightenedjourney.dbrow	high	quest row; quest folder
-dbrow	44	quest_ernestthechicken	quests/quest_haunted	configs/haunted.dbrow	high	quest row; quest folder
-dbrow	3713	quest_ethicallyacquiredantiquities	quests/quest_ethicallyacquiredantiquities	configs/ethicallyacquiredantiquities.dbrow	high	quest row; quest folder
-dbrow	45	quest_eyesofglouphrie	quests/quest_theeyesofglouphrie	configs/theeyesofglouphrie.dbrow	high	quest row; quest folder
-dbrow	46	quest_fairytale1	quests/quest_fairytale1	configs/fairytale1.dbrow	medium	quest row; quest folder
-dbrow	47	quest_fairytale2	quests/quest_fairytale2	configs/fairytale2.dbrow	high	quest row; quest folder
-dbrow	7133	quest_fallenfromgrace	quests	configs/quests.dbrow	medium	quest row; no quest folder
-dbrow	48	quest_familycrest	quests/quest_crest	configs/crest.dbrow	high	quest row; quest folder
-dbrow	50	quest_feud	quests/quest_thefeud	configs/thefeud.dbrow	high	quest row; quest folder
-dbrow	51	quest_fightarena	quests/quest_arena	configs/arena.dbrow	high	quest row; quest folder
-dbrow	5189	quest_finaldawn	quests/quest_finaldawn	configs/finaldawn.dbrow	high	quest row; quest folder
-dbrow	52	quest_fishingcontest	quests/quest_fishingcompo	configs/fishingcompo.dbrow	high	quest row; quest folder
-dbrow	53	quest_forgettabletale	quests/quest_forgettabletale	configs/forgettabletale.dbrow	high	quest row; quest folder
-dbrow	54	quest_forsakentower	quests/quest_forsakentower	configs/forsakentower.dbrow	high	quest row; quest folder
-dbrow	55	quest_fremennikexiles	quests/quest_fremennikexiles	configs/fremennikexiles.dbrow	high	quest row; quest folder
-dbrow	56	quest_fremennikisles	quests/quest_thefremennikisles	configs/thefremennikisles.dbrow	high	quest row; quest folder
-dbrow	57	quest_fremenniktrials	quests/quest_viking	configs/viking.dbrow	high	quest row; quest folder
-dbrow	180	quest_gardenofdeath	quests/quest_gardenofdeath	configs/gardenofdeath.dbrow	high	quest row; quest folder
-dbrow	58	quest_gardenoftranquillity	quests/quest_gardenoftranquility	configs/gardenoftranquility.dbrow	high	quest row; quest folder
-dbrow	60	quest_gertrudescat	quests	configs/quests.dbrow	medium	quest row; no quest folder
-dbrow	61	quest_gettingahead	quests/quest_gettingahead	configs/gettingahead.dbrow	high	quest row; quest folder
-dbrow	62	quest_ghostsahoy	quests/quest_ghostsahoy	configs/ghostsahoy.dbrow	high	quest row; quest folder
-dbrow	63	quest_giantdwarf	quests/quest_giantdwarf	configs/giantdwarf.dbrow	high	quest row; quest folder
-dbrow	64	quest_goblindiplomacy	quests/quest_gobdip	configs/gobdip.dbrow	high	quest row; quest folder
-dbrow	65	quest_golem	quests/quest_golem	configs/golem.dbrow	high	quest row; quest folder
-dbrow	66	quest_grandtree	quests/quest_grandtree	configs/grandtree.dbrow	high	quest row; quest folder
-dbrow	67	quest_greatbrainrobbery	quests/quest_thegreatbrainrobbery	configs/thegreatbrainrobbery.dbrow	high	quest row; quest folder
-dbrow	68	quest_grimtales	quests/quest_grimtales	configs/grimtales.dbrow	high	quest row; quest folder
-dbrow	69	quest_handinthesand	quests/quest_handinthesand	configs/handinthesand.dbrow	high	quest row; quest folder
-dbrow	70	quest_hauntedmine	quests/quest_hauntedmine	configs/hauntedmine.dbrow	high	quest row; quest folder
-dbrow	71	quest_hazeelcult	quests/quest_hazeelcult	configs/hazeelcult.dbrow	high	quest row; quest folder
-dbrow	3710	quest_heartofdarkness	quests/quest_heartofdarkness	configs/heartofdarkness.dbrow	high	quest row; quest folder
-dbrow	72	quest_heroes	quests/quest_hero	configs/hero.dbrow	high	quest row; quest folder
-dbrow	73	quest_holygrail	quests/quest_grail	configs/grail.dbrow	high	quest row; quest folder
-dbrow	74	quest_horrorfromthedeep	quests/quest_horror	configs/horror.dbrow	high	quest row; quest folder
-dbrow	75	quest_icthlarinslittlehelper	quests/quest_icthlarin	configs/icthlarin.dbrow	high	quest row; quest folder
-dbrow	9645	quest_idesofmilk	quests/quest_idesofmilk	configs/idesofmilk.dbrow	high	quest row; quest folder
-dbrow	76	quest_impcatcher	quests/quest_imp	configs/imp.dbrow	high	quest row; quest folder
-dbrow	77	quest_inaidofthemyreque	quests/quest_inaidofthemyreque	configs/inaidofthemyreque.dbrow	high	quest row; quest folder
-dbrow	79	quest_insearchofthemyreque	quests	configs/quests.dbrow	medium	quest row; no quest folder
-dbrow	80	quest_junglepotion	quests/quest_junglepotion	configs/junglepotion.dbrow	high	quest row; quest folder
-dbrow	81	quest_kingdomdivided	quests/quest_kingdomdivided	configs/kingdomdivided.dbrow	high	quest row; quest folder
-dbrow	82	quest_kingsransom	quests/quest_kingsransom	configs/kingsransom.dbrow	high	quest row; quest folder
-dbrow	83	quest_knightssword	quests/quest_squire	configs/squire.dbrow	high	quest row; quest folder
-dbrow	165	quest_landofthegoblins	quests/quest_landofthegoblins	configs/landofthegoblins.dbrow	high	quest row; quest folder
-dbrow	9643	quest_learningtheropes	quests	configs/quests.dbrow	medium	quest row; no quest folder
-dbrow	85	quest_legends	quests/quest_legends	configs/legends.dbrow	high	quest row; quest folder
-dbrow	86	quest_lostcity	quests	configs/quests.dbrow	medium	quest row; no quest folder
-dbrow	87	quest_losttribe	quests/quest_losttribe	configs/losttribe.dbrow	high	quest row; quest folder
-dbrow	88	quest_lunardiplomacy	quests/quest_lunardiplomacy	configs/lunardiplomacy.dbrow	high	quest row; quest folder
-dbrow	91	quest_makingfriendswithmyarm	quests/quest_makingfriendswithmyarm	configs/makingfriendswithmyarm.dbrow	high	quest row; quest folder
-dbrow	92	quest_makinghistory	quests/quest_makinghistory	configs/makinghistory.dbrow	high	quest row; quest folder
-dbrow	3712	quest_meatandgreet	quests/quest_meatandgreet	configs/meatandgreet.dbrow	high	quest row; quest folder
-dbrow	93	quest_merlinscrystal	quests/quest_arthur	configs/arthur.dbrow	high	quest row; quest folder
-dbrow	94	quest_misthalinmystery	quests/quest_misthalinmystery	configs/misthalinmystery.dbrow	high	quest row; quest folder
-dbrow	95	quest_monkeymadness1	quests/quest_mm	configs/mm.dbrow	high	quest row; quest folder
-dbrow	96	quest_monkeymadness2	quests/quest_monkeymadnessii	configs/monkeymadnessii.dbrow	high	quest row; quest folder
-dbrow	97	quest_monksfriend	quests/quest_drunkmonk	configs/drunkmonk.dbrow	high	quest row; quest folder
-dbrow	98	quest_mountaindaughter	quests/quest_mountaindaughter	configs/mountaindaughter.dbrow	high	quest row; quest folder
-dbrow	99	quest_mourningsendpart1	quests/quest_mourningsendparti	configs/mourningsendparti.dbrow	high	quest row; quest folder
-dbrow	100	quest_mourningsendpart2	quests/quest_mourningsendpartii	configs/mourningsendpartii.dbrow	high	quest row; quest folder
-dbrow	17230	quest_mudfootsbigadventure	quests	configs/quests.dbrow	medium	quest row; no quest folder
-dbrow	101	quest_murdermystery	quests/quest_murder	configs/murder.dbrow	high	quest row; quest folder
-dbrow	102	quest_myarmsbigadventure	quests/quest_myarmsbigadventure	configs/myarmsbigadventure.dbrow	high	quest row; quest folder
-dbrow	103	quest_naturespirit	quests/quest_druidspirit	configs/druidspirit.dbrow	high	quest row; quest folder
-dbrow	104	quest_nightatthetheatre	quests/quest_nightatthetheatre	configs/nightatthetheatre.dbrow	high	quest row; quest folder
-dbrow	105	quest_observatory	quests/quest_itgronigen	configs/itgronigen.dbrow	high	quest row; quest folder
-dbrow	106	quest_olafs	quests/quest_olafsquest	configs/olafsquest.dbrow	high	quest row; quest folder
-dbrow	107	quest_onesmallfavour	quests/quest_onesmallfavour	configs/onesmallfavour.dbrow	high	quest row; quest folder
-dbrow	7103	quest_pandemonium	quests/quest_pandemonium	configs/pandemonium.dbrow	high	quest row; quest folder
-dbrow	3425	quest_pathofglouphrie	quests/quest_pathofglouphrie	configs/pathofglouphrie.dbrow	high	quest row; quest folder
-dbrow	3514	quest_perilousmoons	quests/quest_perilousmoons	configs/perilousmoons.dbrow	high	quest row; quest folder
-dbrow	108	quest_piratestreasure	quests/quest_hunt	configs/hunt.dbrow	high	quest row; quest folder
-dbrow	109	quest_plaguecity	quests/quest_elena	configs/elena.dbrow	high	quest row; quest folder
-dbrow	110	quest_porcineofinterest	quests/quest_porcineofinterest	configs/porcineofinterest.dbrow	high	quest row; quest folder
-dbrow	111	quest_priestinperil	quests/quest_priestperil	configs/priestperil.dbrow	high	quest row; quest folder
-dbrow	112	quest_princealirescue	quests/quest_prince	configs/prince.dbrow	high	quest row; quest folder
-dbrow	7104	quest_pryingtimes	quests/quest_pryingtimes	configs/pryingtimes.dbrow	high	quest row; quest folder
-dbrow	113	quest_queenofthieves	quests/quest_queenofthieves	configs/queenofthieves.dbrow	high	quest row; quest folder
-dbrow	114	quest_ragandboneman1	quests/quest_ragandboneman	configs/ragandboneman.dbrow	high	quest row; quest folder
-dbrow	115	quest_ragandboneman2	quests/quest_ragandboneman	configs/ragandboneman.dbrow	medium	quest row; quest folder
-dbrow	116	quest_ratcatchers	quests/quest_ratcatchers	configs/ratcatchers.dbrow	high	quest row; quest folder
-dbrow	117	quest_recipefordisaster	quests/quest_recipefordisaster	configs/recipefordisaster.dbrow	high	quest row; quest folder
-dbrow	118	quest_recruitmentdrive	quests/quest_recruitmentdrive	configs/recruitmentdrive.dbrow	medium	quest row; quest folder
-dbrow	7107	quest_redreef	quests/quest_redreef	configs/redreef.dbrow	high	quest row; quest folder
-dbrow	119	quest_regicide	quests/quest_regicide	configs/regicide.dbrow	high	quest row; quest folder
-dbrow	120	quest_restlessghost	quests/quest_priest	configs/priest.dbrow	high	quest row; quest folder
-dbrow	3515	quest_ribbitingtale	quests/quest_ribbitingtale	configs/ribbitingtale.dbrow	high	quest row; quest folder
-dbrow	121	quest_romeoandjuliet	quests/quest_romeojuliet	configs/romeojuliet.dbrow	high	quest row; quest folder
-dbrow	122	quest_rovingelves	quests/quest_rovingelves	configs/rovingelves.dbrow	high	quest row; quest folder
-dbrow	123	quest_royaltrouble	quests/quest_misc	configs/misc.dbrow	high	quest row; quest folder
-dbrow	124	quest_rumdeal	quests/quest_rumdeal	configs/rumdeal.dbrow	high	quest row; quest folder
-dbrow	125	quest_runemysteries	quests/quest_runemysteries	configs/runemysteries.dbrow	high	quest row; quest folder
-dbrow	126	quest_scorpioncatcher	quests/quest_scorpcatcher	configs/scorpcatcher.dbrow	high	quest row; quest folder
-dbrow	5191	quest_scrambled	quests/quest_scrambled	configs/scrambled.dbrow	high	quest row; quest folder
-dbrow	127	quest_seaslug	quests/quest_seaslug	configs/seaslug.dbrow	medium	quest row; quest folder
-dbrow	2338	quest_secretsofthenorth	quests/quest_secretsofthenorth	configs/secretsofthenorth.dbrow	high	quest row; quest folder
-dbrow	128	quest_shadesofmortton	quests/quest_mortton	configs/mortton.dbrow	high	quest row; quest folder
-dbrow	129	quest_shadowofthestorm	quests/quest_shadowstorm	configs/shadowstorm.dbrow	high	quest row; quest folder
-dbrow	5190	quest_shadowsofcustodia	quests/quest_shadowsofcustodia	configs/shadowsofcustodia.dbrow	high	quest row; quest folder
-dbrow	130	quest_sheepherder	quests/quest_sheepherder	configs/sheepherder.dbrow	high	quest row; quest folder
-dbrow	131	quest_sheepshearer	quests/quest_sheep	configs/sheep.dbrow	high	quest row; quest folder
-dbrow	132	quest_shieldofarrav	quests/quest_blackarmgang	configs/blackarmgang.dbrow	high	quest row; quest folder
-dbrow	133	quest_shilovillage	quests/quest_zombiequeen	configs/zombiequeen.dbrow	high	quest row; quest folder
-dbrow	134	quest_sinsofthefather	quests/quest_sinsofthefather	configs/sinsofthefather.dbrow	medium	quest row; quest folder
-dbrow	169	quest_sleepinggiants	quests/quest_sleepinggiants	configs/sleepinggiants.dbrow	high	quest row; quest folder
-dbrow	136	quest_slugmenace	quests/quest_theslugmenace	configs/theslugmenace.dbrow	high	quest row; quest folder
-dbrow	137	quest_songoftheelves	quests/quest_songoftheelves	configs/songoftheelves.dbrow	high	quest row; quest folder
-dbrow	138	quest_soulsbane	quests/quest_soulsbane	configs/soulsbane.dbrow	high	quest row; quest folder
-dbrow	139	quest_spiritsoftheelid	quests/quest_spiritsoftheelid	configs/spiritsoftheelid.dbrow	high	quest row; quest folder
-dbrow	140	quest_swansong	quests/quest_swansong	configs/swansong.dbrow	high	quest row; quest folder
-dbrow	141	quest_taibwowannaitrio	quests/quest_tbwt	configs/tbwt.dbrow	high	quest row; quest folder
-dbrow	142	quest_tailoftwocats	quests/quest_atailoftwocats	configs/atailoftwocats.dbrow	high	quest row; quest folder
-dbrow	143	quest_taleoftherighteous	quests/quest_taleoftherighteous	configs/taleoftherighteous.dbrow	high	quest row; quest folder
-dbrow	144	quest_tasteofhope	quests/quest_tasteofhope	configs/tasteofhope.dbrow	high	quest row; quest folder
-dbrow	145	quest_tearsofguthix	quests/quest_tearsofguthix	configs/tearsofguthix.dbrow	high	quest row; quest folder
-dbrow	146	quest_templeofikov	quests/quest_ikov	configs/ikov.dbrow	high	quest row; quest folder
-dbrow	167	quest_templeoftheeye	quests/quest_templeoftheeye	configs/templeoftheeye.dbrow	high	quest row; quest folder
-dbrow	147	quest_throneofmiscellania	quests/quest_misc	configs/misc.dbrow	high	quest row; quest folder
-dbrow	148	quest_touristtrap	quests/quest_desertrescue	configs/desertrescue.dbrow	high	quest row; quest folder
-dbrow	149	quest_toweroflife	quests/quest_toweroflife	configs/toweroflife.dbrow	high	quest row; quest folder
-dbrow	150	quest_treegnomevillage	quests/quest_tree	configs/tree.dbrow	high	quest row; quest folder
-dbrow	151	quest_tribaltotem	quests/quest_totem	configs/totem.dbrow	high	quest row; quest folder
-dbrow	152	quest_trollromance	quests/quest_troll_love	configs/troll_love.dbrow	high	quest row; quest folder
-dbrow	153	quest_trollstronghold	quests/quest_troll	configs/troll.dbrow	high	quest row; quest folder
-dbrow	6070	quest_trophy_hotspot	skill_construction	configs/poh_runtime_generated.dbrow	high	poh hotspot table; construction scripts
-dbrow	7106	quest_troubledtortugans	quests/quest_troubledtortugans	configs/troubledtortugans.dbrow	high	quest row; quest folder
-dbrow	3512	quest_twilightspromise	quests/quest_twilightspromise	configs/twilightspromise.dbrow	high	quest row; quest folder
-dbrow	154	quest_undergroundpass	quests/quest_upass	configs/upass.dbrow	high	quest row; quest folder
-dbrow	155	quest_vampyreslayer	quests/quest_vampire	configs/vampire.dbrow	high	quest row; quest folder
-dbrow	156	quest_wanted	quests/quest_wanted	configs/wanted.dbrow	high	quest row; quest folder
-dbrow	157	quest_watchtower	quests/quest_itwatchtower	configs/itwatchtower.dbrow	high	quest row; quest folder
-dbrow	158	quest_waterfall	quests/quest_waterfall	configs/waterfall.dbrow	high	quest row; quest folder
-dbrow	159	quest_whatliesbelow	quests/quest_whatliesbelow	configs/whatliesbelow.dbrow	high	quest row; quest folder
-dbrow	3467	quest_whileguthixsleeps	quests/quest_whileguthixsleeps	configs/whileguthixsleeps.dbrow	high	quest row; quest folder
-dbrow	160	quest_witchshouse	quests/quest_ball	configs/ball.dbrow	high	quest row; quest folder
-dbrow	161	quest_witchspotion	quests/quest_hetty	configs/hetty.dbrow	high	quest row; quest folder
-dbrow	162	quest_xmarksthespot	quests/quest_xmarksthespot	configs/xmarksthespot.dbrow	high	quest row; quest folder
-dbrow	163	quest_zogreflesheaters	quests/quest_zogreflesheaters	configs/zogreflesheaters.dbrow	high	quest row; quest folder
-dbrow	6144	questlist_hotspot	skill_construction	configs/poh_runtime_generated.dbrow	high	poh hotspot table; construction scripts
-dbrow	2370	quiff	player	configs/player_design.dbrow	medium	character design style table
-dbrow	6058	ranging_game_hotspot	skill_construction	configs/poh_runtime_generated.dbrow	high	poh hotspot table; construction scripts
-dbrow	2381	rearskirt	player	configs/player_design.dbrow	medium	character design style table
-dbrow	6082	repair_bench_hotspot	skill_construction	configs/poh_runtime_generated.dbrow	high	poh hotspot table; construction scripts
-dbrow	6135	restoration_pool_hotspot	skill_construction	configs/poh_runtime_generated.dbrow	high	poh hotspot table; construction scripts
-dbrow	6938	reward_amulet_of_the_monarchs	minigames/minigame_bingo	configs/bingo.dbrow	medium	reward of bingo_rs board rows
-dbrow	6949	reward_animal_wrangler	minigames/minigame_bingo	configs/bingo.dbrow	medium	reward of bingo_rs board rows
-dbrow	6978	reward_auto_complete_all_achievement_diaries	minigames/minigame_bingo	configs/bingo.dbrow	medium	reward of bingo_rs board rows
-dbrow	6979	reward_auto_complete_all_combat_achievements	minigames/minigame_bingo	configs/bingo.dbrow	medium	reward of bingo_rs board rows
-dbrow	6937	reward_avernic_treads_max	minigames/minigame_bingo	configs/bingo.dbrow	medium	reward of bingo_rs board rows
-dbrow	6964	reward_bank_heist	minigames/minigame_bingo	configs/bingo.dbrow	medium	reward of bingo_rs board rows
-dbrow	6954	reward_bankers_note	minigames/minigame_bingo	configs/bingo.dbrow	medium	reward of bingo_rs board rows
-dbrow	6973	reward_battlehat	minigames/minigame_bingo	configs/bingo.dbrow	medium	reward of bingo_rs board rows
-dbrow	6966	reward_bottomless_brew	minigames/minigame_bingo	configs/bingo.dbrow	medium	reward of bingo_rs board rows
-dbrow	6972	reward_combatant	minigames/minigame_bingo	configs/bingo.dbrow	medium	reward of bingo_rs board rows
-dbrow	6958	reward_corner_cutter	minigames/minigame_bingo	configs/bingo.dbrow	medium	reward of bingo_rs board rows
-dbrow	6974	reward_corrupted_shark	minigames/minigame_bingo	configs/bingo.dbrow	medium	reward of bingo_rs board rows
-dbrow	6971	reward_craftsman	minigames/minigame_bingo	configs/bingo.dbrow	medium	reward of bingo_rs board rows
-dbrow	6976	reward_crit_all_styles	minigames/minigame_bingo	configs/bingo.dbrow	medium	reward of bingo_rs board rows
-dbrow	6934	reward_damned_gloves	minigames/minigame_bingo	configs/bingo.dbrow	medium	reward of bingo_rs board rows
-dbrow	6945	reward_devils_element	minigames/minigame_bingo	configs/bingo.dbrow	medium	reward of bingo_rs board rows
-dbrow	6951	reward_dodgy_deals	minigames/minigame_bingo	configs/bingo.dbrow	medium	reward of bingo_rs board rows
-dbrow	6942	reward_drygore_blowpipe	minigames/minigame_bingo	configs/bingo.dbrow	medium	reward of bingo_rs board rows
-dbrow	6940	reward_emperor_ring	minigames/minigame_bingo	configs/bingo.dbrow	medium	reward of bingo_rs board rows
-dbrow	6953	reward_fairy_flight	minigames/minigame_bingo	configs/bingo.dbrow	medium	reward of bingo_rs board rows
-dbrow	6975	reward_farmers_fortune	minigames/minigame_bingo	configs/bingo.dbrow	medium	reward of bingo_rs board rows
-dbrow	6957	reward_friendly_forager	minigames/minigame_bingo	configs/bingo.dbrow	medium	reward of bingo_rs board rows
-dbrow	6970	reward_gatherer	minigames/minigame_bingo	configs/bingo.dbrow	medium	reward of bingo_rs board rows
-dbrow	6950	reward_golden_god	minigames/minigame_bingo	configs/bingo.dbrow	medium	reward of bingo_rs board rows
-dbrow	6962	reward_grimoire	minigames/minigame_bingo	configs/bingo.dbrow	medium	reward of bingo_rs board rows
-dbrow	6965	reward_guardian	minigames/minigame_bingo	configs/bingo.dbrow	medium	reward of bingo_rs board rows
-dbrow	6977	reward_increase_all_combat_masteries	minigames/minigame_bingo	configs/bingo.dbrow	medium	reward of bingo_rs board rows
-dbrow	6956	reward_last_recall	minigames/minigame_bingo	configs/bingo.dbrow	medium	reward of bingo_rs board rows
-dbrow	6960	reward_last_stand	minigames/minigame_bingo	configs/bingo.dbrow	medium	reward of bingo_rs board rows
-dbrow	6948	reward_lumberjack	minigames/minigame_bingo	configs/bingo.dbrow	medium	reward of bingo_rs board rows
-dbrow	6968	reward_minimum_potential	minigames/minigame_bingo	configs/bingo.dbrow	medium	reward of bingo_rs board rows
-dbrow	6947	reward_power_miner	minigames/minigame_bingo	configs/bingo.dbrow	medium	reward of bingo_rs board rows
-dbrow	6955	reward_production_prodigy	minigames/minigame_bingo	configs/bingo.dbrow	medium	reward of bingo_rs board rows
-dbrow	6980	reward_quest_deserttreasure2	minigames/minigame_bingo	configs/bingo.dbrow	medium	reward of bingo_rs board rows
-dbrow	6981	reward_quest_dragonslayer2	minigames/minigame_bingo	configs/bingo.dbrow	medium	reward of bingo_rs board rows
-dbrow	6987	reward_quest_finaldawn	minigames/minigame_bingo	configs/bingo.dbrow	medium	reward of bingo_rs board rows
-dbrow	6982	reward_quest_monkeymadness	minigames/minigame_bingo	configs/bingo.dbrow	medium	reward of bingo_rs board rows
-dbrow	6984	reward_quest_sinsofthefather	minigames/minigame_bingo	configs/bingo.dbrow	medium	reward of bingo_rs board rows
-dbrow	6983	reward_quest_songoftheelves	minigames/minigame_bingo	configs/bingo.dbrow	medium	reward of bingo_rs board rows
-dbrow	6988	reward_quest_whileguthixsleeps	minigames/minigame_bingo	configs/bingo.dbrow	medium	reward of bingo_rs board rows
-dbrow	6930	reward_scythe_of_vitur	minigames/minigame_bingo	configs/bingo.dbrow	medium	reward of bingo_rs board rows
-dbrow	6961	reward_slayer_master	minigames/minigame_bingo	configs/bingo.dbrow	medium	reward of bingo_rs board rows
-dbrow	6963	reward_specialist	minigames/minigame_bingo	configs/bingo.dbrow	medium	reward of bingo_rs board rows
-dbrow	6967	reward_spells_do_not_consume_runes	minigames/minigame_bingo	configs/bingo.dbrow	medium	reward of bingo_rs board rows
-dbrow	6969	reward_spiky_aura	minigames/minigame_bingo	configs/bingo.dbrow	medium	reward of bingo_rs board rows
-dbrow	6939	reward_sunlight_spear_and_sunlit_bracers	minigames/minigame_bingo	configs/bingo.dbrow	medium	reward of bingo_rs board rows
-dbrow	6941	reward_the_dogsword	minigames/minigame_bingo	configs/bingo.dbrow	medium	reward of bingo_rs board rows
-dbrow	6943	reward_thousand_dragon_ward	minigames/minigame_bingo	configs/bingo.dbrow	medium	reward of bingo_rs board rows
-dbrow	6944	reward_thunder_khopesh	minigames/minigame_bingo	configs/bingo.dbrow	medium	reward of bingo_rs board rows
-dbrow	6932	reward_tumekens_shadow	minigames/minigame_bingo	configs/bingo.dbrow	medium	reward of bingo_rs board rows
-dbrow	6931	reward_twisted_bow	minigames/minigame_bingo	configs/bingo.dbrow	medium	reward of bingo_rs board rows
-dbrow	6946	reward_xp_boost_all_200	minigames/minigame_bingo	configs/bingo.dbrow	medium	reward of bingo_rs board rows
-dbrow	6936	reward_xp_lamp_100k	minigames/minigame_bingo	configs/bingo.dbrow	medium	reward of bingo_rs board rows
-dbrow	6935	reward_xp_lamp_25k	minigames/minigame_bingo	configs/bingo.dbrow	medium	reward of bingo_rs board rows
-dbrow	17340	rooftops_shop_data_amylase_pack	skill_agility	configs/rooftops_shop.dbrow	medium	rooftops shop; marks of grace
-dbrow	17338	rooftops_shop_data_graceful_boots	skill_agility	configs/rooftops_shop.dbrow	medium	rooftops shop; marks of grace
-dbrow	17346	rooftops_shop_data_graceful_boots_coins	skill_agility	configs/rooftops_shop.dbrow	medium	rooftops shop; marks of grace
-dbrow	17339	rooftops_shop_data_graceful_cape	skill_agility	configs/rooftops_shop.dbrow	medium	rooftops shop; marks of grace
-dbrow	17347	rooftops_shop_data_graceful_cape_coins	skill_agility	configs/rooftops_shop.dbrow	medium	rooftops shop; marks of grace
-dbrow	17337	rooftops_shop_data_graceful_gloves	skill_agility	configs/rooftops_shop.dbrow	medium	rooftops shop; marks of grace
-dbrow	17345	rooftops_shop_data_graceful_gloves_coins	skill_agility	configs/rooftops_shop.dbrow	medium	rooftops shop; marks of grace
-dbrow	17334	rooftops_shop_data_graceful_hood	skill_agility	configs/rooftops_shop.dbrow	medium	rooftops shop; marks of grace
-dbrow	17342	rooftops_shop_data_graceful_hood_coins	skill_agility	configs/rooftops_shop.dbrow	medium	rooftops shop; marks of grace
-dbrow	17336	rooftops_shop_data_graceful_legs	skill_agility	configs/rooftops_shop.dbrow	medium	rooftops shop; marks of grace
-dbrow	17344	rooftops_shop_data_graceful_legs_coins	skill_agility	configs/rooftops_shop.dbrow	medium	rooftops shop; marks of grace
-dbrow	17335	rooftops_shop_data_graceful_top	skill_agility	configs/rooftops_shop.dbrow	medium	rooftops shop; marks of grace
-dbrow	17343	rooftops_shop_data_graceful_top_coins	skill_agility	configs/rooftops_shop.dbrow	medium	rooftops shop; marks of grace
-dbrow	6031	rug_hotspot	skill_construction	configs/poh_runtime_generated.dbrow	high	poh hotspot table; construction scripts
-dbrow	16929	rune_arrows	skill_fletching	configs/arrow_fletching.dbrow	medium	arrow fletching table
-dbrow	6067	runecrafting_trophy_hotspot	skill_construction	configs/poh_runtime_generated.dbrow	high	poh hotspot table; construction scripts
-dbrow	8348	sailing_boat_1x3_flag_gwenith_glide	sailing	configs/sailing_boat.dbrow	high	sailing boat table; stem sailing_boat
-dbrow	8347	sailing_boat_1x3_flag_jubbly_jive	sailing	configs/sailing_boat.dbrow	high	sailing boat table; stem sailing_boat
-dbrow	8346	sailing_boat_1x3_flag_tempor_tantrum	sailing	configs/sailing_boat.dbrow	high	sailing boat table; stem sailing_boat
-dbrow	8289	sailing_boat_adamant_keel_2x5	sailing	configs/sailing_boat.dbrow	high	sailing boat table; stem sailing_boat
-dbrow	8228	sailing_boat_adamant_keel_2x5_stats	sailing	configs/sailing_boat.dbrow	high	sailing boat table; stem sailing_boat
-dbrow	8296	sailing_boat_adamant_keel_large	sailing	configs/sailing_boat.dbrow	high	sailing boat table; stem sailing_boat
+dbrow	16	quest_contact	quests/quest_contact	contact.dbrow	high	quest row; quest folder
+dbrow	17	quest_cooksassistant	quests/quest_cook	cook.dbrow	high	quest row; quest folder
+dbrow	18	quest_corsaircurse	quests/quest_corsaircurse	corsaircurse.dbrow	high	quest row; quest folder
+dbrow	19	quest_creatureoffenkenstrain	quests/quest_fenkenstrain	fenkenstrain.dbrow	high	quest row; quest folder
+dbrow	7105	quest_currentaffairs	quests/quest_currentaffairs	currentaffairs.dbrow	high	quest row; quest folder
+dbrow	3937	quest_curseofarrav	quests/quest_curseofarrav	curseofarrav.dbrow	high	quest row; quest folder
+dbrow	17229	quest_daddyshome	quests/quest_daddyshome	daddyshome.dbrow	medium	quest row; quest folder
+dbrow	22	quest_darknessofhallowvale	quests/quest_darknessofhallowvale	darknessofhallowvale.dbrow	high	quest row; quest folder
+dbrow	3711	quest_deathontheisle	quests/quest_deathontheisle	deathontheisle.dbrow	high	quest row; quest folder
+dbrow	23	quest_deathplateau	quests/quest_death	death.dbrow	high	quest row; quest folder
+dbrow	24	quest_deathtothedorgeshuun	quests/quest_deathtothedorgeshuun	deathtothedorgeshuun.dbrow	high	quest row; quest folder
+dbrow	3466	quest_defenderofvarrock	quests/quest_defenderofvarrock	defenderofvarrock.dbrow	high	quest row; quest folder
+dbrow	25	quest_demonslayer	quests/quest_demon	demon.dbrow	high	quest row; quest folder
+dbrow	26	quest_depthsofdespair	quests/quest_depthsofdespair	depthsofdespair.dbrow	high	quest row; quest folder
+dbrow	27	quest_deserttreasure	quests/quest_deserttreasure	deserttreasure.dbrow	high	quest row; quest folder
+dbrow	2343	quest_deserttreasure2	quests/quest_deserttreasureii	deserttreasureii.dbrow	high	quest row; quest folder
+dbrow	28	quest_deviousminds	quests/quest_deviousminds	deviousminds.dbrow	high	quest row; quest folder
+dbrow	29	quest_digsite	quests/quest_itexam	itexam.dbrow	high	quest row; quest folder
+dbrow	30	quest_dorics	quests/quest_doric	doric.dbrow	high	quest row; quest folder
+dbrow	31	quest_dragonslayer1	quests/quest_dragon	dragon.dbrow	high	quest row; quest folder
+dbrow	32	quest_dragonslayer2	quests/quest_dragonslayer2	dragonslayer2.dbrow	high	quest row; quest folder
+dbrow	33	quest_dreammentor	quests/quest_dreammentor	dreammentor.dbrow	high	quest row; quest folder
+dbrow	34	quest_druidicritual	quests/quest_druid	druid.dbrow	high	quest row; quest folder
+dbrow	35	quest_dwarfcannon	quests/quest_mcannon	mcannon.dbrow	high	quest row; quest folder
+dbrow	36	quest_eadgarsruse	quests/quest_eadgar	eadgar.dbrow	high	quest row; quest folder
+dbrow	37	quest_eaglespeak	quests/quest_eaglepeak	eaglepeak.dbrow	high	quest row; quest folder
+dbrow	38	quest_elementalworkshop1	quests/quest_elemental_workshop	elemental_workshop.dbrow	high	quest row; quest folder
+dbrow	39	quest_elementalworkshop2	quests/quest_elementalworkshopii	elementalworkshopii.dbrow	high	quest row; quest folder
+dbrow	40	quest_enakhraslament	quests/quest_enakhraslament	enakhraslament.dbrow	high	quest row; quest folder
+dbrow	42	quest_enlightenedjourney	quests/quest_enlightenedjourney	enlightenedjourney.dbrow	high	quest row; quest folder
+dbrow	44	quest_ernestthechicken	quests/quest_haunted	haunted.dbrow	high	quest row; quest folder
+dbrow	3713	quest_ethicallyacquiredantiquities	quests/quest_ethicallyacquiredantiquities	ethicallyacquiredantiquities.dbrow	high	quest row; quest folder
+dbrow	45	quest_eyesofglouphrie	quests/quest_theeyesofglouphrie	theeyesofglouphrie.dbrow	high	quest row; quest folder
+dbrow	46	quest_fairytale1	quests/quest_fairytale1	fairytale1.dbrow	medium	quest row; quest folder
+dbrow	47	quest_fairytale2	quests/quest_fairytale2	fairytale2.dbrow	high	quest row; quest folder
+dbrow	7133	quest_fallenfromgrace	quests	quests.dbrow	medium	quest row; no quest folder
+dbrow	48	quest_familycrest	quests/quest_crest	crest.dbrow	high	quest row; quest folder
+dbrow	50	quest_feud	quests/quest_thefeud	thefeud.dbrow	high	quest row; quest folder
+dbrow	51	quest_fightarena	quests/quest_arena	arena.dbrow	high	quest row; quest folder
+dbrow	5189	quest_finaldawn	quests/quest_finaldawn	finaldawn.dbrow	high	quest row; quest folder
+dbrow	52	quest_fishingcontest	quests/quest_fishingcompo	fishingcompo.dbrow	high	quest row; quest folder
+dbrow	53	quest_forgettabletale	quests/quest_forgettabletale	forgettabletale.dbrow	high	quest row; quest folder
+dbrow	54	quest_forsakentower	quests/quest_forsakentower	forsakentower.dbrow	high	quest row; quest folder
+dbrow	55	quest_fremennikexiles	quests/quest_fremennikexiles	fremennikexiles.dbrow	high	quest row; quest folder
+dbrow	56	quest_fremennikisles	quests/quest_thefremennikisles	thefremennikisles.dbrow	high	quest row; quest folder
+dbrow	57	quest_fremenniktrials	quests/quest_viking	viking.dbrow	high	quest row; quest folder
+dbrow	180	quest_gardenofdeath	quests/quest_gardenofdeath	gardenofdeath.dbrow	high	quest row; quest folder
+dbrow	58	quest_gardenoftranquillity	quests/quest_gardenoftranquility	gardenoftranquility.dbrow	high	quest row; quest folder
+dbrow	60	quest_gertrudescat	quests	quests.dbrow	medium	quest row; no quest folder
+dbrow	61	quest_gettingahead	quests/quest_gettingahead	gettingahead.dbrow	high	quest row; quest folder
+dbrow	62	quest_ghostsahoy	quests/quest_ghostsahoy	ghostsahoy.dbrow	high	quest row; quest folder
+dbrow	63	quest_giantdwarf	quests/quest_giantdwarf	giantdwarf.dbrow	high	quest row; quest folder
+dbrow	64	quest_goblindiplomacy	quests/quest_gobdip	gobdip.dbrow	high	quest row; quest folder
+dbrow	65	quest_golem	quests/quest_golem	golem.dbrow	high	quest row; quest folder
+dbrow	66	quest_grandtree	quests/quest_grandtree	grandtree.dbrow	high	quest row; quest folder
+dbrow	67	quest_greatbrainrobbery	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.dbrow	high	quest row; quest folder
+dbrow	68	quest_grimtales	quests/quest_grimtales	grimtales.dbrow	high	quest row; quest folder
+dbrow	69	quest_handinthesand	quests/quest_handinthesand	handinthesand.dbrow	high	quest row; quest folder
+dbrow	70	quest_hauntedmine	quests/quest_hauntedmine	hauntedmine.dbrow	high	quest row; quest folder
+dbrow	71	quest_hazeelcult	quests/quest_hazeelcult	hazeelcult.dbrow	high	quest row; quest folder
+dbrow	3710	quest_heartofdarkness	quests/quest_heartofdarkness	heartofdarkness.dbrow	high	quest row; quest folder
+dbrow	72	quest_heroes	quests/quest_hero	hero.dbrow	high	quest row; quest folder
+dbrow	73	quest_holygrail	quests/quest_grail	grail.dbrow	high	quest row; quest folder
+dbrow	74	quest_horrorfromthedeep	quests/quest_horror	horror.dbrow	high	quest row; quest folder
+dbrow	75	quest_icthlarinslittlehelper	quests/quest_icthlarin	icthlarin.dbrow	high	quest row; quest folder
+dbrow	9645	quest_idesofmilk	quests/quest_idesofmilk	idesofmilk.dbrow	high	quest row; quest folder
+dbrow	76	quest_impcatcher	quests/quest_imp	imp.dbrow	high	quest row; quest folder
+dbrow	77	quest_inaidofthemyreque	quests/quest_inaidofthemyreque	inaidofthemyreque.dbrow	high	quest row; quest folder
+dbrow	79	quest_insearchofthemyreque	quests	quests.dbrow	medium	quest row; no quest folder
+dbrow	80	quest_junglepotion	quests/quest_junglepotion	junglepotion.dbrow	high	quest row; quest folder
+dbrow	81	quest_kingdomdivided	quests/quest_kingdomdivided	kingdomdivided.dbrow	high	quest row; quest folder
+dbrow	82	quest_kingsransom	quests/quest_kingsransom	kingsransom.dbrow	high	quest row; quest folder
+dbrow	83	quest_knightssword	quests/quest_squire	squire.dbrow	high	quest row; quest folder
+dbrow	165	quest_landofthegoblins	quests/quest_landofthegoblins	landofthegoblins.dbrow	high	quest row; quest folder
+dbrow	9643	quest_learningtheropes	quests	quests.dbrow	medium	quest row; no quest folder
+dbrow	85	quest_legends	quests/quest_legends	legends.dbrow	high	quest row; quest folder
+dbrow	86	quest_lostcity	quests	quests.dbrow	medium	quest row; no quest folder
+dbrow	87	quest_losttribe	quests/quest_losttribe	losttribe.dbrow	high	quest row; quest folder
+dbrow	88	quest_lunardiplomacy	quests/quest_lunardiplomacy	lunardiplomacy.dbrow	high	quest row; quest folder
+dbrow	91	quest_makingfriendswithmyarm	quests/quest_makingfriendswithmyarm	makingfriendswithmyarm.dbrow	high	quest row; quest folder
+dbrow	92	quest_makinghistory	quests/quest_makinghistory	makinghistory.dbrow	high	quest row; quest folder
+dbrow	3712	quest_meatandgreet	quests/quest_meatandgreet	meatandgreet.dbrow	high	quest row; quest folder
+dbrow	93	quest_merlinscrystal	quests/quest_arthur	arthur.dbrow	high	quest row; quest folder
+dbrow	94	quest_misthalinmystery	quests/quest_misthalinmystery	misthalinmystery.dbrow	high	quest row; quest folder
+dbrow	95	quest_monkeymadness1	quests/quest_mm	mm.dbrow	high	quest row; quest folder
+dbrow	96	quest_monkeymadness2	quests/quest_monkeymadnessii	monkeymadnessii.dbrow	high	quest row; quest folder
+dbrow	97	quest_monksfriend	quests/quest_drunkmonk	drunkmonk.dbrow	high	quest row; quest folder
+dbrow	98	quest_mountaindaughter	quests/quest_mountaindaughter	mountaindaughter.dbrow	high	quest row; quest folder
+dbrow	99	quest_mourningsendpart1	quests/quest_mourningsendparti	mourningsendparti.dbrow	high	quest row; quest folder
+dbrow	100	quest_mourningsendpart2	quests/quest_mourningsendpartii	mourningsendpartii.dbrow	high	quest row; quest folder
+dbrow	17230	quest_mudfootsbigadventure	quests	quests.dbrow	medium	quest row; no quest folder
+dbrow	101	quest_murdermystery	quests/quest_murder	murder.dbrow	high	quest row; quest folder
+dbrow	102	quest_myarmsbigadventure	quests/quest_myarmsbigadventure	myarmsbigadventure.dbrow	high	quest row; quest folder
+dbrow	103	quest_naturespirit	quests/quest_druidspirit	druidspirit.dbrow	high	quest row; quest folder
+dbrow	104	quest_nightatthetheatre	quests/quest_nightatthetheatre	nightatthetheatre.dbrow	high	quest row; quest folder
+dbrow	105	quest_observatory	quests/quest_itgronigen	itgronigen.dbrow	high	quest row; quest folder
+dbrow	106	quest_olafs	quests/quest_olafsquest	olafsquest.dbrow	high	quest row; quest folder
+dbrow	107	quest_onesmallfavour	quests/quest_onesmallfavour	onesmallfavour.dbrow	high	quest row; quest folder
+dbrow	7103	quest_pandemonium	quests/quest_pandemonium	pandemonium.dbrow	high	quest row; quest folder
+dbrow	3425	quest_pathofglouphrie	quests/quest_pathofglouphrie	pathofglouphrie.dbrow	high	quest row; quest folder
+dbrow	3514	quest_perilousmoons	quests/quest_perilousmoons	perilousmoons.dbrow	high	quest row; quest folder
+dbrow	108	quest_piratestreasure	quests/quest_hunt	hunt.dbrow	high	quest row; quest folder
+dbrow	109	quest_plaguecity	quests/quest_elena	elena.dbrow	high	quest row; quest folder
+dbrow	110	quest_porcineofinterest	quests/quest_porcineofinterest	porcineofinterest.dbrow	high	quest row; quest folder
+dbrow	111	quest_priestinperil	quests/quest_priestperil	priestperil.dbrow	high	quest row; quest folder
+dbrow	112	quest_princealirescue	quests/quest_prince	prince.dbrow	high	quest row; quest folder
+dbrow	7104	quest_pryingtimes	quests/quest_pryingtimes	pryingtimes.dbrow	high	quest row; quest folder
+dbrow	113	quest_queenofthieves	quests/quest_queenofthieves	queenofthieves.dbrow	high	quest row; quest folder
+dbrow	114	quest_ragandboneman1	quests/quest_ragandboneman	ragandboneman.dbrow	high	quest row; quest folder
+dbrow	115	quest_ragandboneman2	quests/quest_ragandboneman	ragandboneman.dbrow	medium	quest row; quest folder
+dbrow	116	quest_ratcatchers	quests/quest_ratcatchers	ratcatchers.dbrow	high	quest row; quest folder
+dbrow	117	quest_recipefordisaster	quests/quest_recipefordisaster	recipefordisaster.dbrow	high	quest row; quest folder
+dbrow	118	quest_recruitmentdrive	quests/quest_recruitmentdrive	recruitmentdrive.dbrow	medium	quest row; quest folder
+dbrow	7107	quest_redreef	quests/quest_redreef	redreef.dbrow	high	quest row; quest folder
+dbrow	119	quest_regicide	quests/quest_regicide	regicide.dbrow	high	quest row; quest folder
+dbrow	120	quest_restlessghost	quests/quest_priest	priest.dbrow	high	quest row; quest folder
+dbrow	3515	quest_ribbitingtale	quests/quest_ribbitingtale	ribbitingtale.dbrow	high	quest row; quest folder
+dbrow	121	quest_romeoandjuliet	quests/quest_romeojuliet	romeojuliet.dbrow	high	quest row; quest folder
+dbrow	122	quest_rovingelves	quests/quest_rovingelves	rovingelves.dbrow	high	quest row; quest folder
+dbrow	123	quest_royaltrouble	quests/quest_misc	misc.dbrow	high	quest row; quest folder
+dbrow	124	quest_rumdeal	quests/quest_rumdeal	rumdeal.dbrow	high	quest row; quest folder
+dbrow	125	quest_runemysteries	quests/quest_runemysteries	runemysteries.dbrow	high	quest row; quest folder
+dbrow	126	quest_scorpioncatcher	quests/quest_scorpcatcher	scorpcatcher.dbrow	high	quest row; quest folder
+dbrow	5191	quest_scrambled	quests/quest_scrambled	scrambled.dbrow	high	quest row; quest folder
+dbrow	127	quest_seaslug	quests/quest_seaslug	seaslug.dbrow	medium	quest row; quest folder
+dbrow	2338	quest_secretsofthenorth	quests/quest_secretsofthenorth	secretsofthenorth.dbrow	high	quest row; quest folder
+dbrow	128	quest_shadesofmortton	quests/quest_mortton	mortton.dbrow	high	quest row; quest folder
+dbrow	129	quest_shadowofthestorm	quests/quest_shadowstorm	shadowstorm.dbrow	high	quest row; quest folder
+dbrow	5190	quest_shadowsofcustodia	quests/quest_shadowsofcustodia	shadowsofcustodia.dbrow	high	quest row; quest folder
+dbrow	130	quest_sheepherder	quests/quest_sheepherder	sheepherder.dbrow	high	quest row; quest folder
+dbrow	131	quest_sheepshearer	quests/quest_sheep	sheep.dbrow	high	quest row; quest folder
+dbrow	132	quest_shieldofarrav	quests/quest_blackarmgang	blackarmgang.dbrow	high	quest row; quest folder
+dbrow	133	quest_shilovillage	quests/quest_zombiequeen	zombiequeen.dbrow	high	quest row; quest folder
+dbrow	134	quest_sinsofthefather	quests/quest_sinsofthefather	sinsofthefather.dbrow	medium	quest row; quest folder
+dbrow	169	quest_sleepinggiants	quests/quest_sleepinggiants	sleepinggiants.dbrow	high	quest row; quest folder
+dbrow	136	quest_slugmenace	quests/quest_theslugmenace	theslugmenace.dbrow	high	quest row; quest folder
+dbrow	137	quest_songoftheelves	quests/quest_songoftheelves	songoftheelves.dbrow	high	quest row; quest folder
+dbrow	138	quest_soulsbane	quests/quest_soulsbane	soulsbane.dbrow	high	quest row; quest folder
+dbrow	139	quest_spiritsoftheelid	quests/quest_spiritsoftheelid	spiritsoftheelid.dbrow	high	quest row; quest folder
+dbrow	140	quest_swansong	quests/quest_swansong	swansong.dbrow	high	quest row; quest folder
+dbrow	141	quest_taibwowannaitrio	quests/quest_tbwt	tbwt.dbrow	high	quest row; quest folder
+dbrow	142	quest_tailoftwocats	quests/quest_atailoftwocats	atailoftwocats.dbrow	high	quest row; quest folder
+dbrow	143	quest_taleoftherighteous	quests/quest_taleoftherighteous	taleoftherighteous.dbrow	high	quest row; quest folder
+dbrow	144	quest_tasteofhope	quests/quest_tasteofhope	tasteofhope.dbrow	high	quest row; quest folder
+dbrow	145	quest_tearsofguthix	quests/quest_tearsofguthix	tearsofguthix.dbrow	high	quest row; quest folder
+dbrow	146	quest_templeofikov	quests/quest_ikov	ikov.dbrow	high	quest row; quest folder
+dbrow	167	quest_templeoftheeye	quests/quest_templeoftheeye	templeoftheeye.dbrow	high	quest row; quest folder
+dbrow	147	quest_throneofmiscellania	quests/quest_misc	misc.dbrow	high	quest row; quest folder
+dbrow	148	quest_touristtrap	quests/quest_desertrescue	desertrescue.dbrow	high	quest row; quest folder
+dbrow	149	quest_toweroflife	quests/quest_toweroflife	toweroflife.dbrow	high	quest row; quest folder
+dbrow	150	quest_treegnomevillage	quests/quest_tree	tree.dbrow	high	quest row; quest folder
+dbrow	151	quest_tribaltotem	quests/quest_totem	totem.dbrow	high	quest row; quest folder
+dbrow	152	quest_trollromance	quests/quest_troll_love	troll_love.dbrow	high	quest row; quest folder
+dbrow	153	quest_trollstronghold	quests/quest_troll	troll.dbrow	high	quest row; quest folder
+dbrow	6070	quest_trophy_hotspot	skill_construction	poh_runtime_generated.dbrow	high	poh hotspot table; construction scripts
+dbrow	7106	quest_troubledtortugans	quests/quest_troubledtortugans	troubledtortugans.dbrow	high	quest row; quest folder
+dbrow	3512	quest_twilightspromise	quests/quest_twilightspromise	twilightspromise.dbrow	high	quest row; quest folder
+dbrow	154	quest_undergroundpass	quests/quest_upass	upass.dbrow	high	quest row; quest folder
+dbrow	155	quest_vampyreslayer	quests/quest_vampire	vampire.dbrow	high	quest row; quest folder
+dbrow	156	quest_wanted	quests/quest_wanted	wanted.dbrow	high	quest row; quest folder
+dbrow	157	quest_watchtower	quests/quest_itwatchtower	itwatchtower.dbrow	high	quest row; quest folder
+dbrow	158	quest_waterfall	quests/quest_waterfall	waterfall.dbrow	high	quest row; quest folder
+dbrow	159	quest_whatliesbelow	quests/quest_whatliesbelow	whatliesbelow.dbrow	high	quest row; quest folder
+dbrow	3467	quest_whileguthixsleeps	quests/quest_whileguthixsleeps	whileguthixsleeps.dbrow	high	quest row; quest folder
+dbrow	160	quest_witchshouse	quests/quest_ball	ball.dbrow	high	quest row; quest folder
+dbrow	161	quest_witchspotion	quests/quest_hetty	hetty.dbrow	high	quest row; quest folder
+dbrow	162	quest_xmarksthespot	quests/quest_xmarksthespot	xmarksthespot.dbrow	high	quest row; quest folder
+dbrow	163	quest_zogreflesheaters	quests/quest_zogreflesheaters	zogreflesheaters.dbrow	high	quest row; quest folder
+dbrow	6144	questlist_hotspot	skill_construction	poh_runtime_generated.dbrow	high	poh hotspot table; construction scripts
+dbrow	2370	quiff	player	player_design.dbrow	medium	character design style table
+dbrow	6058	ranging_game_hotspot	skill_construction	poh_runtime_generated.dbrow	high	poh hotspot table; construction scripts
+dbrow	2381	rearskirt	player	player_design.dbrow	medium	character design style table
+dbrow	6082	repair_bench_hotspot	skill_construction	poh_runtime_generated.dbrow	high	poh hotspot table; construction scripts
+dbrow	6135	restoration_pool_hotspot	skill_construction	poh_runtime_generated.dbrow	high	poh hotspot table; construction scripts
+dbrow	6938	reward_amulet_of_the_monarchs	minigames/minigame_bingo	bingo.dbrow	medium	reward of bingo_rs board rows
+dbrow	6949	reward_animal_wrangler	minigames/minigame_bingo	bingo.dbrow	medium	reward of bingo_rs board rows
+dbrow	6978	reward_auto_complete_all_achievement_diaries	minigames/minigame_bingo	bingo.dbrow	medium	reward of bingo_rs board rows
+dbrow	6979	reward_auto_complete_all_combat_achievements	minigames/minigame_bingo	bingo.dbrow	medium	reward of bingo_rs board rows
+dbrow	6937	reward_avernic_treads_max	minigames/minigame_bingo	bingo.dbrow	medium	reward of bingo_rs board rows
+dbrow	6964	reward_bank_heist	minigames/minigame_bingo	bingo.dbrow	medium	reward of bingo_rs board rows
+dbrow	6954	reward_bankers_note	minigames/minigame_bingo	bingo.dbrow	medium	reward of bingo_rs board rows
+dbrow	6973	reward_battlehat	minigames/minigame_bingo	bingo.dbrow	medium	reward of bingo_rs board rows
+dbrow	6966	reward_bottomless_brew	minigames/minigame_bingo	bingo.dbrow	medium	reward of bingo_rs board rows
+dbrow	6972	reward_combatant	minigames/minigame_bingo	bingo.dbrow	medium	reward of bingo_rs board rows
+dbrow	6958	reward_corner_cutter	minigames/minigame_bingo	bingo.dbrow	medium	reward of bingo_rs board rows
+dbrow	6974	reward_corrupted_shark	minigames/minigame_bingo	bingo.dbrow	medium	reward of bingo_rs board rows
+dbrow	6971	reward_craftsman	minigames/minigame_bingo	bingo.dbrow	medium	reward of bingo_rs board rows
+dbrow	6976	reward_crit_all_styles	minigames/minigame_bingo	bingo.dbrow	medium	reward of bingo_rs board rows
+dbrow	6934	reward_damned_gloves	minigames/minigame_bingo	bingo.dbrow	medium	reward of bingo_rs board rows
+dbrow	6945	reward_devils_element	minigames/minigame_bingo	bingo.dbrow	medium	reward of bingo_rs board rows
+dbrow	6951	reward_dodgy_deals	minigames/minigame_bingo	bingo.dbrow	medium	reward of bingo_rs board rows
+dbrow	6942	reward_drygore_blowpipe	minigames/minigame_bingo	bingo.dbrow	medium	reward of bingo_rs board rows
+dbrow	6940	reward_emperor_ring	minigames/minigame_bingo	bingo.dbrow	medium	reward of bingo_rs board rows
+dbrow	6953	reward_fairy_flight	minigames/minigame_bingo	bingo.dbrow	medium	reward of bingo_rs board rows
+dbrow	6975	reward_farmers_fortune	minigames/minigame_bingo	bingo.dbrow	medium	reward of bingo_rs board rows
+dbrow	6957	reward_friendly_forager	minigames/minigame_bingo	bingo.dbrow	medium	reward of bingo_rs board rows
+dbrow	6970	reward_gatherer	minigames/minigame_bingo	bingo.dbrow	medium	reward of bingo_rs board rows
+dbrow	6950	reward_golden_god	minigames/minigame_bingo	bingo.dbrow	medium	reward of bingo_rs board rows
+dbrow	6962	reward_grimoire	minigames/minigame_bingo	bingo.dbrow	medium	reward of bingo_rs board rows
+dbrow	6965	reward_guardian	minigames/minigame_bingo	bingo.dbrow	medium	reward of bingo_rs board rows
+dbrow	6977	reward_increase_all_combat_masteries	minigames/minigame_bingo	bingo.dbrow	medium	reward of bingo_rs board rows
+dbrow	6956	reward_last_recall	minigames/minigame_bingo	bingo.dbrow	medium	reward of bingo_rs board rows
+dbrow	6960	reward_last_stand	minigames/minigame_bingo	bingo.dbrow	medium	reward of bingo_rs board rows
+dbrow	6948	reward_lumberjack	minigames/minigame_bingo	bingo.dbrow	medium	reward of bingo_rs board rows
+dbrow	6968	reward_minimum_potential	minigames/minigame_bingo	bingo.dbrow	medium	reward of bingo_rs board rows
+dbrow	6947	reward_power_miner	minigames/minigame_bingo	bingo.dbrow	medium	reward of bingo_rs board rows
+dbrow	6955	reward_production_prodigy	minigames/minigame_bingo	bingo.dbrow	medium	reward of bingo_rs board rows
+dbrow	6980	reward_quest_deserttreasure2	minigames/minigame_bingo	bingo.dbrow	medium	reward of bingo_rs board rows
+dbrow	6981	reward_quest_dragonslayer2	minigames/minigame_bingo	bingo.dbrow	medium	reward of bingo_rs board rows
+dbrow	6987	reward_quest_finaldawn	minigames/minigame_bingo	bingo.dbrow	medium	reward of bingo_rs board rows
+dbrow	6982	reward_quest_monkeymadness	minigames/minigame_bingo	bingo.dbrow	medium	reward of bingo_rs board rows
+dbrow	6984	reward_quest_sinsofthefather	minigames/minigame_bingo	bingo.dbrow	medium	reward of bingo_rs board rows
+dbrow	6983	reward_quest_songoftheelves	minigames/minigame_bingo	bingo.dbrow	medium	reward of bingo_rs board rows
+dbrow	6988	reward_quest_whileguthixsleeps	minigames/minigame_bingo	bingo.dbrow	medium	reward of bingo_rs board rows
+dbrow	6930	reward_scythe_of_vitur	minigames/minigame_bingo	bingo.dbrow	medium	reward of bingo_rs board rows
+dbrow	6961	reward_slayer_master	minigames/minigame_bingo	bingo.dbrow	medium	reward of bingo_rs board rows
+dbrow	6963	reward_specialist	minigames/minigame_bingo	bingo.dbrow	medium	reward of bingo_rs board rows
+dbrow	6967	reward_spells_do_not_consume_runes	minigames/minigame_bingo	bingo.dbrow	medium	reward of bingo_rs board rows
+dbrow	6969	reward_spiky_aura	minigames/minigame_bingo	bingo.dbrow	medium	reward of bingo_rs board rows
+dbrow	6939	reward_sunlight_spear_and_sunlit_bracers	minigames/minigame_bingo	bingo.dbrow	medium	reward of bingo_rs board rows
+dbrow	6941	reward_the_dogsword	minigames/minigame_bingo	bingo.dbrow	medium	reward of bingo_rs board rows
+dbrow	6943	reward_thousand_dragon_ward	minigames/minigame_bingo	bingo.dbrow	medium	reward of bingo_rs board rows
+dbrow	6944	reward_thunder_khopesh	minigames/minigame_bingo	bingo.dbrow	medium	reward of bingo_rs board rows
+dbrow	6932	reward_tumekens_shadow	minigames/minigame_bingo	bingo.dbrow	medium	reward of bingo_rs board rows
+dbrow	6931	reward_twisted_bow	minigames/minigame_bingo	bingo.dbrow	medium	reward of bingo_rs board rows
+dbrow	6946	reward_xp_boost_all_200	minigames/minigame_bingo	bingo.dbrow	medium	reward of bingo_rs board rows
+dbrow	6936	reward_xp_lamp_100k	minigames/minigame_bingo	bingo.dbrow	medium	reward of bingo_rs board rows
+dbrow	6935	reward_xp_lamp_25k	minigames/minigame_bingo	bingo.dbrow	medium	reward of bingo_rs board rows
+dbrow	17340	rooftops_shop_data_amylase_pack	skill_agility	rooftops_shop.dbrow	medium	rooftops shop; marks of grace
+dbrow	17338	rooftops_shop_data_graceful_boots	skill_agility	rooftops_shop.dbrow	medium	rooftops shop; marks of grace
+dbrow	17346	rooftops_shop_data_graceful_boots_coins	skill_agility	rooftops_shop.dbrow	medium	rooftops shop; marks of grace
+dbrow	17339	rooftops_shop_data_graceful_cape	skill_agility	rooftops_shop.dbrow	medium	rooftops shop; marks of grace
+dbrow	17347	rooftops_shop_data_graceful_cape_coins	skill_agility	rooftops_shop.dbrow	medium	rooftops shop; marks of grace
+dbrow	17337	rooftops_shop_data_graceful_gloves	skill_agility	rooftops_shop.dbrow	medium	rooftops shop; marks of grace
+dbrow	17345	rooftops_shop_data_graceful_gloves_coins	skill_agility	rooftops_shop.dbrow	medium	rooftops shop; marks of grace
+dbrow	17334	rooftops_shop_data_graceful_hood	skill_agility	rooftops_shop.dbrow	medium	rooftops shop; marks of grace
+dbrow	17342	rooftops_shop_data_graceful_hood_coins	skill_agility	rooftops_shop.dbrow	medium	rooftops shop; marks of grace
+dbrow	17336	rooftops_shop_data_graceful_legs	skill_agility	rooftops_shop.dbrow	medium	rooftops shop; marks of grace
+dbrow	17344	rooftops_shop_data_graceful_legs_coins	skill_agility	rooftops_shop.dbrow	medium	rooftops shop; marks of grace
+dbrow	17335	rooftops_shop_data_graceful_top	skill_agility	rooftops_shop.dbrow	medium	rooftops shop; marks of grace
+dbrow	17343	rooftops_shop_data_graceful_top_coins	skill_agility	rooftops_shop.dbrow	medium	rooftops shop; marks of grace
+dbrow	6031	rug_hotspot	skill_construction	poh_runtime_generated.dbrow	high	poh hotspot table; construction scripts
+dbrow	16929	rune_arrows	skill_fletching	arrow_fletching.dbrow	medium	arrow fletching table
+dbrow	6067	runecrafting_trophy_hotspot	skill_construction	poh_runtime_generated.dbrow	high	poh hotspot table; construction scripts
+dbrow	8348	sailing_boat_1x3_flag_gwenith_glide	sailing	sailing_boat.dbrow	high	sailing boat table; stem sailing_boat
+dbrow	8347	sailing_boat_1x3_flag_jubbly_jive	sailing	sailing_boat.dbrow	high	sailing boat table; stem sailing_boat
+dbrow	8346	sailing_boat_1x3_flag_tempor_tantrum	sailing	sailing_boat.dbrow	high	sailing boat table; stem sailing_boat
+dbrow	8289	sailing_boat_adamant_keel_2x5	sailing	sailing_boat.dbrow	high	sailing boat table; stem sailing_boat
+dbrow	8228	sailing_boat_adamant_keel_2x5_stats	sailing	sailing_boat.dbrow	high	sailing boat table; stem sailing_boat
+dbrow	8296	sailing_boat_adamant_keel_large	sailing	sailing_boat.dbrow	high	sailing boat table; stem sailing_boat

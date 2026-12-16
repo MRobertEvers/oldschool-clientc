@@ -59,7 +59,7 @@ change, `ladder.fight_broken` and `two_ticks.fight_broken` fail (3 hits each).
 - The bandit's step ONTO the player's old tile while he is away (4543 [782],
   [2226], 4536 [4039]) is not reproduced: our chase approaches the square
   beside the player, which an adjacent npc already holds.
-- The blackjack content (skill_thieving/scripts/blackjack.rs2) does not match
+- The blackjack content (skill_thieving/osrs243/blackjack.rs2) does not match
   these sessions: Jagex says "You smack the bandit over the head and render them
   unconscious." / "Your blow only glances off the bandit's head." where ours
   says "You knock the bandit out cold." / "You fail to knock the bandit out.",

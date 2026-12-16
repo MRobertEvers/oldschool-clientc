@@ -28,7 +28,7 @@ repeated here.
 (the swarm at 2748,3180 and 1747..1825,3714..3790, shades and a zombie at 2356..2365,5209..5216,
 the pirate at Port Sarim), never added beside the recorder: not random events.
 
-## The shared frame (`macro_invite/scripts/macro_invite.rs2`)
+## The shared frame (`macro_invite/osrs243/macro_invite.rs2`)
 
 The invitation is the Genie's cadence, which every recorded event follows: S added beside the
 player facing south, following; S+1 a smoke puff (86, height 124) on the add tile, smokepuff

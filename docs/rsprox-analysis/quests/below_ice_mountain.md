@@ -4,7 +4,7 @@ Source: **RSProx index 4374** (2026-10-25, rev 241.1, world 631): the whole ques
 finish, in one session (ticks 0..1937). Transcripts: `rsprox_index.py get 4374` (default),
 `--raw` (instance tiles), `--bas`. Every bracketed tick below is 4374's.
 
-Ours: `OSRS-Content/osrs-content/server/scripts/osrs243/quests/quest_belowicemountain/`
+Ours: `OSRS-Content/osrs-content/scripts/quests/quest_belowicemountain/osrs243/`
 (`belowicemountain.rs2` the talks, `bim_cutscenes.rs2` the scenes, the guardian and the end),
 test `test/quests/belowicemountain.lua`.
 
@@ -205,7 +205,7 @@ quest), bought a second drink ([1217]..[1226]) and broke off a talk with Willow 
 "...a real strongman<br>- someone with muscles", our shared `split_init` breaks after the " -"
 (the echo shows it as a double space). That is the engine's wrap rule for every chat page, not
 this quest's (open, below). Fixed on the way: the Rising Sun barmaids' sale
-(`areas/falador/scripts/barmaid.rs2`, a LostCity port: "Hi, what ales are you serving?" / "That'll
+(`areas/falador/osrs243/barmaid.rs2`, a LostCity port: "Hi, what ales are you serving?" / "That'll
 be two gold.") is rev 241's now — "Heya! What can I get you?", "What ales are you serving?", "...all
 for only 3 coins.", the coins and the drink on the choice's click with a spam line ("You buy an
 Asgarnian Ale." / "You buy a Wizard's Mind Bomb."), "Thanks, <barmaid>." ([165]..[173],

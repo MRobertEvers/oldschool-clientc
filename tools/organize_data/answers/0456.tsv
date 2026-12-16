@@ -1,251 +1,251 @@
 type	id	name	home_folder	home_file	confidence	reason
-varbit	16588	varbit_scroll_case_medium_major	minigames/game_trail	configs/game_trail.varbit	high	trail script; scroll case
-varbit	16587	varbit_scroll_case_medium_minor	minigames/game_trail	configs/game_trail.varbit	high	trail script; scroll case
-varbit	16595	varbit_scroll_case_mimic	minigames/game_trail	configs/game_trail.varbit	high	trail script; scroll case
-varbit	4560	varbit_seers_camelot_teleport	skill_construction	configs/construction.varbit	medium	used by poh camelot portals
-varbit	9656	varbit_settings_category	interface_settings_side	configs/settings_side.varbit	high	settings_side script only
-varbit	11526	varbit_settings_minimenu_filter_entity	player	configs/player.varbit	high	player script only
-varbit	11528	varbit_settings_minimenu_filter_walk	player	configs/player.varbit	high	player script only
-varbit	3212	varbit_settings_mobile_minimenu_icon_enabled	player	configs/player.varbit	medium	settings family; only tutorial script
-varbit	16111	varbit_settings_mobile_taptodrop_enabled	player	configs/player.varbit	high	player script only
-varbit	16112	varbit_settings_mobile_tile_highlight_enabled	player	configs/player.varbit	high	player script only
-varbit	16115	varbit_settings_mobile_tile_highlights_hidden	player	configs/player.varbit	high	player script only
-varbit	19681	varbit_settings_quetzalwhistle_default_tp	skill_hunter	configs/hunter.varbit	high	skill_hunter script; quetzal whistle
-varbit	9683	varbit_settings_side_panel_tab	interface_settings_side	configs/settings_side.varbit	high	settings_side script only
-varbit	98	varbit_settings_warning_confirmation_farming_protection	skill_farming	configs/farming.varbit	high	skill_farming script only
-varbit	3330	varbit_shadow_maj_main	quests/quest_generalsshadow	configs/generalsshadow.varbit	medium	stem shadow_maj; declared quest folder
-varbit	14716	varbit_shadow_maj_visibility	quests/quest_generalsshadow	configs/generalsshadow.varbit	high	stem shadow_maj; follows owner npc
-varbit	15152	varbit_shadow_realm_visibility	quests/quest_deserttreasure	configs/deserttreasure.varbit	medium	deserttreasure script; shadow ladder locs
-varbit	4904	varbit_shayzien_armour_challenge	areas/area_shayzien	configs/shayzien.varbit	high	follows shayzien armour npcs
-varbit	6032	varbit_shayzien_page	areas/area_shayzien	configs/shayzien.varbit	medium	stem shayzien; general script
-varbit	6358	varbit_shayzienquest	quests/quest_taleoftherighteous	configs/taleoftherighteous.varbit	medium	shayzien quest scripts, main taleoftherighteous
-varbit	6359	varbit_shayzienquest_reward	quests/quest_taleoftherighteous	configs/taleoftherighteous.varbit	high	taleoftherighteous script only
-varbit	2231	varbit_sheepherder_sheep_a	quests/quest_sheepherder	configs/quest_sheepherder.varbit	high	stem sheepherder; quest script
-varbit	2232	varbit_sheepherder_sheep_b	quests/quest_sheepherder	configs/quest_sheepherder.varbit	high	stem sheepherder; quest script
-varbit	2233	varbit_sheepherder_sheep_c	quests/quest_sheepherder	configs/quest_sheepherder.varbit	high	stem sheepherder; quest script
-varbit	2234	varbit_sheepherder_sheep_d	quests/quest_sheepherder	configs/quest_sheepherder.varbit	high	stem sheepherder; quest script
-varbit	13716	varbit_shieldofarrav	quests/quest_blackarmgang	configs/quest_blackarmgang.varbit	medium	shield of arrav; blackarmgang script
-varbit	12123	varbit_shiprail_port	sailing	configs/sailing.varbit	medium	ship rail locs; sailing
-varbit	12124	varbit_shiprail_starboard	sailing	configs/sailing.varbit	medium	ship rail locs; sailing
-varbit	6348	varbit_shop_quantity	shop	configs/shop.varbit	high	shop script only
-varbit	13071	varbit_side_channels_tab_selected	interface_friends	configs/friendchat.varbit	high	interface_friends script only
-varbit	8168	varbit_side_journal_tab	interface_journal	configs/journal.varbit	medium	journal tab; player/tutorial scripts too
-varbit	1344	varbit_skippy_state	areas/rimmington	configs/rimmington.varbit	medium	follows npc multi_skippy
-varbit	13131	varbit_skull_prevent_enabled	interface_settings_side	configs/settings_side.varbit	high	settings_side script only
-varbit	17830	varbit_slayer_blocked_chaeldar_1	skill_slayer	configs/slayer.varbit	high	stem slayer_blocked; skill_slayer script
-varbit	17831	varbit_slayer_blocked_chaeldar_2	skill_slayer	configs/slayer.varbit	high	stem slayer_blocked; skill_slayer script
-varbit	17832	varbit_slayer_blocked_chaeldar_3	skill_slayer	configs/slayer.varbit	high	stem slayer_blocked; skill_slayer script
-varbit	17833	varbit_slayer_blocked_chaeldar_4	skill_slayer	configs/slayer.varbit	high	stem slayer_blocked; skill_slayer script
-varbit	17834	varbit_slayer_blocked_chaeldar_5	skill_slayer	configs/slayer.varbit	high	stem slayer_blocked; skill_slayer script
-varbit	17835	varbit_slayer_blocked_chaeldar_6	skill_slayer	configs/slayer.varbit	high	stem slayer_blocked; skill_slayer script
-varbit	17863	varbit_slayer_blocked_chaeldar_diary	skill_slayer	configs/slayer.varbit	high	stem slayer_blocked; skill_slayer script
-varbit	17848	varbit_slayer_blocked_duradel_1	skill_slayer	configs/slayer.varbit	high	stem slayer_blocked; skill_slayer script
-varbit	17849	varbit_slayer_blocked_duradel_2	skill_slayer	configs/slayer.varbit	high	stem slayer_blocked; skill_slayer script
-varbit	17850	varbit_slayer_blocked_duradel_3	skill_slayer	configs/slayer.varbit	high	stem slayer_blocked; skill_slayer script
-varbit	17851	varbit_slayer_blocked_duradel_4	skill_slayer	configs/slayer.varbit	high	stem slayer_blocked; skill_slayer script
-varbit	17852	varbit_slayer_blocked_duradel_5	skill_slayer	configs/slayer.varbit	high	stem slayer_blocked; skill_slayer script
-varbit	17853	varbit_slayer_blocked_duradel_6	skill_slayer	configs/slayer.varbit	high	stem slayer_blocked; skill_slayer script
-varbit	17866	varbit_slayer_blocked_duradel_diary	skill_slayer	configs/slayer.varbit	high	stem slayer_blocked; skill_slayer script
-varbit	17836	varbit_slayer_blocked_konar_1	skill_slayer	configs/slayer.varbit	high	stem slayer_blocked; skill_slayer script
-varbit	17837	varbit_slayer_blocked_konar_2	skill_slayer	configs/slayer.varbit	high	stem slayer_blocked; skill_slayer script
-varbit	17838	varbit_slayer_blocked_konar_3	skill_slayer	configs/slayer.varbit	high	stem slayer_blocked; skill_slayer script
-varbit	17839	varbit_slayer_blocked_konar_4	skill_slayer	configs/slayer.varbit	high	stem slayer_blocked; skill_slayer script
-varbit	17840	varbit_slayer_blocked_konar_5	skill_slayer	configs/slayer.varbit	high	stem slayer_blocked; skill_slayer script
-varbit	17841	varbit_slayer_blocked_konar_6	skill_slayer	configs/slayer.varbit	high	stem slayer_blocked; skill_slayer script
-varbit	17864	varbit_slayer_blocked_konar_diary	skill_slayer	configs/slayer.varbit	high	stem slayer_blocked; skill_slayer script
-varbit	17854	varbit_slayer_blocked_krystilia_1	skill_slayer	configs/slayer.varbit	high	stem slayer_blocked; skill_slayer script
-varbit	17855	varbit_slayer_blocked_krystilia_2	skill_slayer	configs/slayer.varbit	high	stem slayer_blocked; skill_slayer script
-varbit	17856	varbit_slayer_blocked_krystilia_3	skill_slayer	configs/slayer.varbit	high	stem slayer_blocked; skill_slayer script
-varbit	17857	varbit_slayer_blocked_krystilia_4	skill_slayer	configs/slayer.varbit	high	stem slayer_blocked; skill_slayer script
-varbit	17858	varbit_slayer_blocked_krystilia_5	skill_slayer	configs/slayer.varbit	high	stem slayer_blocked; skill_slayer script
-varbit	17859	varbit_slayer_blocked_krystilia_6	skill_slayer	configs/slayer.varbit	high	stem slayer_blocked; skill_slayer script
-varbit	17867	varbit_slayer_blocked_krystilia_diary	skill_slayer	configs/slayer.varbit	high	stem slayer_blocked; skill_slayer script
-varbit	17818	varbit_slayer_blocked_mazchna_1	skill_slayer	configs/slayer.varbit	high	stem slayer_blocked; skill_slayer script
-varbit	17819	varbit_slayer_blocked_mazchna_2	skill_slayer	configs/slayer.varbit	high	stem slayer_blocked; skill_slayer script
-varbit	17820	varbit_slayer_blocked_mazchna_3	skill_slayer	configs/slayer.varbit	high	stem slayer_blocked; skill_slayer script
-varbit	17821	varbit_slayer_blocked_mazchna_4	skill_slayer	configs/slayer.varbit	high	stem slayer_blocked; skill_slayer script
-varbit	17822	varbit_slayer_blocked_mazchna_5	skill_slayer	configs/slayer.varbit	high	stem slayer_blocked; skill_slayer script
-varbit	17823	varbit_slayer_blocked_mazchna_6	skill_slayer	configs/slayer.varbit	high	stem slayer_blocked; skill_slayer script
-varbit	17861	varbit_slayer_blocked_mazchna_diary	skill_slayer	configs/slayer.varbit	high	stem slayer_blocked; skill_slayer script
-varbit	17842	varbit_slayer_blocked_nieve_1	skill_slayer	configs/slayer.varbit	high	stem slayer_blocked; skill_slayer script
-varbit	17843	varbit_slayer_blocked_nieve_2	skill_slayer	configs/slayer.varbit	high	stem slayer_blocked; skill_slayer script
-varbit	17844	varbit_slayer_blocked_nieve_3	skill_slayer	configs/slayer.varbit	high	stem slayer_blocked; skill_slayer script
-varbit	17845	varbit_slayer_blocked_nieve_4	skill_slayer	configs/slayer.varbit	high	stem slayer_blocked; skill_slayer script
-varbit	17846	varbit_slayer_blocked_nieve_5	skill_slayer	configs/slayer.varbit	high	stem slayer_blocked; skill_slayer script
-varbit	17847	varbit_slayer_blocked_nieve_6	skill_slayer	configs/slayer.varbit	high	stem slayer_blocked; skill_slayer script
-varbit	17865	varbit_slayer_blocked_nieve_diary	skill_slayer	configs/slayer.varbit	high	stem slayer_blocked; skill_slayer script
-varbit	17812	varbit_slayer_blocked_turael_1	skill_slayer	configs/slayer.varbit	high	stem slayer_blocked; skill_slayer script
-varbit	17813	varbit_slayer_blocked_turael_2	skill_slayer	configs/slayer.varbit	high	stem slayer_blocked; skill_slayer script
-varbit	17814	varbit_slayer_blocked_turael_3	skill_slayer	configs/slayer.varbit	high	stem slayer_blocked; skill_slayer script
-varbit	17815	varbit_slayer_blocked_turael_4	skill_slayer	configs/slayer.varbit	high	stem slayer_blocked; skill_slayer script
-varbit	17816	varbit_slayer_blocked_turael_5	skill_slayer	configs/slayer.varbit	high	stem slayer_blocked; skill_slayer script
-varbit	17817	varbit_slayer_blocked_turael_6	skill_slayer	configs/slayer.varbit	high	stem slayer_blocked; skill_slayer script
-varbit	17860	varbit_slayer_blocked_turael_diary	skill_slayer	configs/slayer.varbit	high	stem slayer_blocked; skill_slayer script
-varbit	17824	varbit_slayer_blocked_vannaka_1	skill_slayer	configs/slayer.varbit	high	stem slayer_blocked; skill_slayer script
-varbit	17825	varbit_slayer_blocked_vannaka_2	skill_slayer	configs/slayer.varbit	high	stem slayer_blocked; skill_slayer script
-varbit	17826	varbit_slayer_blocked_vannaka_3	skill_slayer	configs/slayer.varbit	high	stem slayer_blocked; skill_slayer script
-varbit	17827	varbit_slayer_blocked_vannaka_4	skill_slayer	configs/slayer.varbit	high	stem slayer_blocked; skill_slayer script
-varbit	17828	varbit_slayer_blocked_vannaka_5	skill_slayer	configs/slayer.varbit	high	stem slayer_blocked; skill_slayer script
-varbit	17829	varbit_slayer_blocked_vannaka_6	skill_slayer	configs/slayer.varbit	high	stem slayer_blocked; skill_slayer script
-varbit	17862	varbit_slayer_blocked_vannaka_diary	skill_slayer	configs/slayer.varbit	high	stem slayer_blocked; skill_slayer script
-varbit	1766	varbit_slayer_killerwatt_portal_check	quests/quest_haunted	configs/quest_haunted.varbit	medium	haunted script; killerwatt portal locs
-varbit	4067	varbit_slayer_master	skill_slayer	configs/slayer.varbit	high	skill_slayer scripts
-varbit	17868	varbit_slayer_master_in_focus	skill_slayer	configs/slayer.varbit	high	skill_slayer scripts
-varbit	4068	varbit_slayer_points	skill_slayer	configs/slayer.varbit	high	skill_slayer scripts
-varbit	298	varbit_slayer_smoke_toggle	quests/quest_deserttreasure	configs/deserttreasure.varbit	medium	deserttreasure script only
-varbit	4723	varbit_slayer_target_bossid	skill_slayer	configs/slayer.varbit	high	skill_slayer scripts
-varbit	4069	varbit_slayer_tasks_completed	skill_slayer	configs/slayer.varbit	high	skill_slayer scripts
-varbit	14825	varbit_slayer_toggleoff_superiormobs	skill_slayer	configs/slayer.varbit	high	skill_slayer scripts
-varbit	13902	varbit_sleeping_giants	quests/quest_sleepinggiants	configs/sleepinggiants.varbit	high	stem sleeping_giants; quest script
-varbit	13905	varbit_sleeping_giants_repair_grind	quests/quest_sleepinggiants	configs/sleepinggiants.varbit	high	stem sleeping_giants; quest script
-varbit	13904	varbit_sleeping_giants_repair_hammer	quests/quest_sleepinggiants	configs/sleepinggiants.varbit	high	stem sleeping_giants; quest script
-varbit	13906	varbit_sleeping_giants_repair_polish	quests/quest_sleepinggiants	configs/sleepinggiants.varbit	high	stem sleeping_giants; quest script
-varbit	13903	varbit_sleeping_giants_tutorial	quests/quest_sleepinggiants	configs/sleepinggiants.varbit	high	stem sleeping_giants; quest script
+varbit	16588	varbit_scroll_case_medium_major	minigames/game_trail	game_trail.varbit	high	trail script; scroll case
+varbit	16587	varbit_scroll_case_medium_minor	minigames/game_trail	game_trail.varbit	high	trail script; scroll case
+varbit	16595	varbit_scroll_case_mimic	minigames/game_trail	game_trail.varbit	high	trail script; scroll case
+varbit	4560	varbit_seers_camelot_teleport	skill_construction	construction.varbit	medium	used by poh camelot portals
+varbit	9656	varbit_settings_category	interface_settings_side	settings_side.varbit	high	settings_side script only
+varbit	11526	varbit_settings_minimenu_filter_entity	player	player.varbit	high	player script only
+varbit	11528	varbit_settings_minimenu_filter_walk	player	player.varbit	high	player script only
+varbit	3212	varbit_settings_mobile_minimenu_icon_enabled	player	player.varbit	medium	settings family; only tutorial script
+varbit	16111	varbit_settings_mobile_taptodrop_enabled	player	player.varbit	high	player script only
+varbit	16112	varbit_settings_mobile_tile_highlight_enabled	player	player.varbit	high	player script only
+varbit	16115	varbit_settings_mobile_tile_highlights_hidden	player	player.varbit	high	player script only
+varbit	19681	varbit_settings_quetzalwhistle_default_tp	skill_hunter	hunter.varbit	high	skill_hunter script; quetzal whistle
+varbit	9683	varbit_settings_side_panel_tab	interface_settings_side	settings_side.varbit	high	settings_side script only
+varbit	98	varbit_settings_warning_confirmation_farming_protection	skill_farming	farming.varbit	high	skill_farming script only
+varbit	3330	varbit_shadow_maj_main	quests/quest_generalsshadow	generalsshadow.varbit	medium	stem shadow_maj; declared quest folder
+varbit	14716	varbit_shadow_maj_visibility	quests/quest_generalsshadow	generalsshadow.varbit	high	stem shadow_maj; follows owner npc
+varbit	15152	varbit_shadow_realm_visibility	quests/quest_deserttreasure	deserttreasure.varbit	medium	deserttreasure script; shadow ladder locs
+varbit	4904	varbit_shayzien_armour_challenge	areas/area_shayzien	shayzien.varbit	high	follows shayzien armour npcs
+varbit	6032	varbit_shayzien_page	areas/area_shayzien	shayzien.varbit	medium	stem shayzien; general script
+varbit	6358	varbit_shayzienquest	quests/quest_taleoftherighteous	taleoftherighteous.varbit	medium	shayzien quest scripts, main taleoftherighteous
+varbit	6359	varbit_shayzienquest_reward	quests/quest_taleoftherighteous	taleoftherighteous.varbit	high	taleoftherighteous script only
+varbit	2231	varbit_sheepherder_sheep_a	quests/quest_sheepherder	quest_sheepherder.varbit	high	stem sheepherder; quest script
+varbit	2232	varbit_sheepherder_sheep_b	quests/quest_sheepherder	quest_sheepherder.varbit	high	stem sheepherder; quest script
+varbit	2233	varbit_sheepherder_sheep_c	quests/quest_sheepherder	quest_sheepherder.varbit	high	stem sheepherder; quest script
+varbit	2234	varbit_sheepherder_sheep_d	quests/quest_sheepherder	quest_sheepherder.varbit	high	stem sheepherder; quest script
+varbit	13716	varbit_shieldofarrav	quests/quest_blackarmgang	quest_blackarmgang.varbit	medium	shield of arrav; blackarmgang script
+varbit	12123	varbit_shiprail_port	sailing	sailing.varbit	medium	ship rail locs; sailing
+varbit	12124	varbit_shiprail_starboard	sailing	sailing.varbit	medium	ship rail locs; sailing
+varbit	6348	varbit_shop_quantity	shop	shop.varbit	high	shop script only
+varbit	13071	varbit_side_channels_tab_selected	interface_friends	friendchat.varbit	high	interface_friends script only
+varbit	8168	varbit_side_journal_tab	interface_journal	journal.varbit	medium	journal tab; player/tutorial scripts too
+varbit	1344	varbit_skippy_state	areas/rimmington	rimmington.varbit	medium	follows npc multi_skippy
+varbit	13131	varbit_skull_prevent_enabled	interface_settings_side	settings_side.varbit	high	settings_side script only
+varbit	17830	varbit_slayer_blocked_chaeldar_1	skill_slayer	slayer.varbit	high	stem slayer_blocked; skill_slayer script
+varbit	17831	varbit_slayer_blocked_chaeldar_2	skill_slayer	slayer.varbit	high	stem slayer_blocked; skill_slayer script
+varbit	17832	varbit_slayer_blocked_chaeldar_3	skill_slayer	slayer.varbit	high	stem slayer_blocked; skill_slayer script
+varbit	17833	varbit_slayer_blocked_chaeldar_4	skill_slayer	slayer.varbit	high	stem slayer_blocked; skill_slayer script
+varbit	17834	varbit_slayer_blocked_chaeldar_5	skill_slayer	slayer.varbit	high	stem slayer_blocked; skill_slayer script
+varbit	17835	varbit_slayer_blocked_chaeldar_6	skill_slayer	slayer.varbit	high	stem slayer_blocked; skill_slayer script
+varbit	17863	varbit_slayer_blocked_chaeldar_diary	skill_slayer	slayer.varbit	high	stem slayer_blocked; skill_slayer script
+varbit	17848	varbit_slayer_blocked_duradel_1	skill_slayer	slayer.varbit	high	stem slayer_blocked; skill_slayer script
+varbit	17849	varbit_slayer_blocked_duradel_2	skill_slayer	slayer.varbit	high	stem slayer_blocked; skill_slayer script
+varbit	17850	varbit_slayer_blocked_duradel_3	skill_slayer	slayer.varbit	high	stem slayer_blocked; skill_slayer script
+varbit	17851	varbit_slayer_blocked_duradel_4	skill_slayer	slayer.varbit	high	stem slayer_blocked; skill_slayer script
+varbit	17852	varbit_slayer_blocked_duradel_5	skill_slayer	slayer.varbit	high	stem slayer_blocked; skill_slayer script
+varbit	17853	varbit_slayer_blocked_duradel_6	skill_slayer	slayer.varbit	high	stem slayer_blocked; skill_slayer script
+varbit	17866	varbit_slayer_blocked_duradel_diary	skill_slayer	slayer.varbit	high	stem slayer_blocked; skill_slayer script
+varbit	17836	varbit_slayer_blocked_konar_1	skill_slayer	slayer.varbit	high	stem slayer_blocked; skill_slayer script
+varbit	17837	varbit_slayer_blocked_konar_2	skill_slayer	slayer.varbit	high	stem slayer_blocked; skill_slayer script
+varbit	17838	varbit_slayer_blocked_konar_3	skill_slayer	slayer.varbit	high	stem slayer_blocked; skill_slayer script
+varbit	17839	varbit_slayer_blocked_konar_4	skill_slayer	slayer.varbit	high	stem slayer_blocked; skill_slayer script
+varbit	17840	varbit_slayer_blocked_konar_5	skill_slayer	slayer.varbit	high	stem slayer_blocked; skill_slayer script
+varbit	17841	varbit_slayer_blocked_konar_6	skill_slayer	slayer.varbit	high	stem slayer_blocked; skill_slayer script
+varbit	17864	varbit_slayer_blocked_konar_diary	skill_slayer	slayer.varbit	high	stem slayer_blocked; skill_slayer script
+varbit	17854	varbit_slayer_blocked_krystilia_1	skill_slayer	slayer.varbit	high	stem slayer_blocked; skill_slayer script
+varbit	17855	varbit_slayer_blocked_krystilia_2	skill_slayer	slayer.varbit	high	stem slayer_blocked; skill_slayer script
+varbit	17856	varbit_slayer_blocked_krystilia_3	skill_slayer	slayer.varbit	high	stem slayer_blocked; skill_slayer script
+varbit	17857	varbit_slayer_blocked_krystilia_4	skill_slayer	slayer.varbit	high	stem slayer_blocked; skill_slayer script
+varbit	17858	varbit_slayer_blocked_krystilia_5	skill_slayer	slayer.varbit	high	stem slayer_blocked; skill_slayer script
+varbit	17859	varbit_slayer_blocked_krystilia_6	skill_slayer	slayer.varbit	high	stem slayer_blocked; skill_slayer script
+varbit	17867	varbit_slayer_blocked_krystilia_diary	skill_slayer	slayer.varbit	high	stem slayer_blocked; skill_slayer script
+varbit	17818	varbit_slayer_blocked_mazchna_1	skill_slayer	slayer.varbit	high	stem slayer_blocked; skill_slayer script
+varbit	17819	varbit_slayer_blocked_mazchna_2	skill_slayer	slayer.varbit	high	stem slayer_blocked; skill_slayer script
+varbit	17820	varbit_slayer_blocked_mazchna_3	skill_slayer	slayer.varbit	high	stem slayer_blocked; skill_slayer script
+varbit	17821	varbit_slayer_blocked_mazchna_4	skill_slayer	slayer.varbit	high	stem slayer_blocked; skill_slayer script
+varbit	17822	varbit_slayer_blocked_mazchna_5	skill_slayer	slayer.varbit	high	stem slayer_blocked; skill_slayer script
+varbit	17823	varbit_slayer_blocked_mazchna_6	skill_slayer	slayer.varbit	high	stem slayer_blocked; skill_slayer script
+varbit	17861	varbit_slayer_blocked_mazchna_diary	skill_slayer	slayer.varbit	high	stem slayer_blocked; skill_slayer script
+varbit	17842	varbit_slayer_blocked_nieve_1	skill_slayer	slayer.varbit	high	stem slayer_blocked; skill_slayer script
+varbit	17843	varbit_slayer_blocked_nieve_2	skill_slayer	slayer.varbit	high	stem slayer_blocked; skill_slayer script
+varbit	17844	varbit_slayer_blocked_nieve_3	skill_slayer	slayer.varbit	high	stem slayer_blocked; skill_slayer script
+varbit	17845	varbit_slayer_blocked_nieve_4	skill_slayer	slayer.varbit	high	stem slayer_blocked; skill_slayer script
+varbit	17846	varbit_slayer_blocked_nieve_5	skill_slayer	slayer.varbit	high	stem slayer_blocked; skill_slayer script
+varbit	17847	varbit_slayer_blocked_nieve_6	skill_slayer	slayer.varbit	high	stem slayer_blocked; skill_slayer script
+varbit	17865	varbit_slayer_blocked_nieve_diary	skill_slayer	slayer.varbit	high	stem slayer_blocked; skill_slayer script
+varbit	17812	varbit_slayer_blocked_turael_1	skill_slayer	slayer.varbit	high	stem slayer_blocked; skill_slayer script
+varbit	17813	varbit_slayer_blocked_turael_2	skill_slayer	slayer.varbit	high	stem slayer_blocked; skill_slayer script
+varbit	17814	varbit_slayer_blocked_turael_3	skill_slayer	slayer.varbit	high	stem slayer_blocked; skill_slayer script
+varbit	17815	varbit_slayer_blocked_turael_4	skill_slayer	slayer.varbit	high	stem slayer_blocked; skill_slayer script
+varbit	17816	varbit_slayer_blocked_turael_5	skill_slayer	slayer.varbit	high	stem slayer_blocked; skill_slayer script
+varbit	17817	varbit_slayer_blocked_turael_6	skill_slayer	slayer.varbit	high	stem slayer_blocked; skill_slayer script
+varbit	17860	varbit_slayer_blocked_turael_diary	skill_slayer	slayer.varbit	high	stem slayer_blocked; skill_slayer script
+varbit	17824	varbit_slayer_blocked_vannaka_1	skill_slayer	slayer.varbit	high	stem slayer_blocked; skill_slayer script
+varbit	17825	varbit_slayer_blocked_vannaka_2	skill_slayer	slayer.varbit	high	stem slayer_blocked; skill_slayer script
+varbit	17826	varbit_slayer_blocked_vannaka_3	skill_slayer	slayer.varbit	high	stem slayer_blocked; skill_slayer script
+varbit	17827	varbit_slayer_blocked_vannaka_4	skill_slayer	slayer.varbit	high	stem slayer_blocked; skill_slayer script
+varbit	17828	varbit_slayer_blocked_vannaka_5	skill_slayer	slayer.varbit	high	stem slayer_blocked; skill_slayer script
+varbit	17829	varbit_slayer_blocked_vannaka_6	skill_slayer	slayer.varbit	high	stem slayer_blocked; skill_slayer script
+varbit	17862	varbit_slayer_blocked_vannaka_diary	skill_slayer	slayer.varbit	high	stem slayer_blocked; skill_slayer script
+varbit	1766	varbit_slayer_killerwatt_portal_check	quests/quest_haunted	quest_haunted.varbit	medium	haunted script; killerwatt portal locs
+varbit	4067	varbit_slayer_master	skill_slayer	slayer.varbit	high	skill_slayer scripts
+varbit	17868	varbit_slayer_master_in_focus	skill_slayer	slayer.varbit	high	skill_slayer scripts
+varbit	4068	varbit_slayer_points	skill_slayer	slayer.varbit	high	skill_slayer scripts
+varbit	298	varbit_slayer_smoke_toggle	quests/quest_deserttreasure	deserttreasure.varbit	medium	deserttreasure script only
+varbit	4723	varbit_slayer_target_bossid	skill_slayer	slayer.varbit	high	skill_slayer scripts
+varbit	4069	varbit_slayer_tasks_completed	skill_slayer	slayer.varbit	high	skill_slayer scripts
+varbit	14825	varbit_slayer_toggleoff_superiormobs	skill_slayer	slayer.varbit	high	skill_slayer scripts
+varbit	13902	varbit_sleeping_giants	quests/quest_sleepinggiants	sleepinggiants.varbit	high	stem sleeping_giants; quest script
+varbit	13905	varbit_sleeping_giants_repair_grind	quests/quest_sleepinggiants	sleepinggiants.varbit	high	stem sleeping_giants; quest script
+varbit	13904	varbit_sleeping_giants_repair_hammer	quests/quest_sleepinggiants	sleepinggiants.varbit	high	stem sleeping_giants; quest script
+varbit	13906	varbit_sleeping_giants_repair_polish	quests/quest_sleepinggiants	sleepinggiants.varbit	high	stem sleeping_giants; quest script
+varbit	13903	varbit_sleeping_giants_tutorial	quests/quest_sleepinggiants	sleepinggiants.varbit	high	stem sleeping_giants; quest script
 varbit	19568	varbit_sleve_mcdichael_met	stay	-	medium	one npc only; no placement
-varbit	3559	varbit_slice_added_middle_corridor_guard	quests/quest_anothersliceofham	configs/quest_anothersliceofham.varbit	high	stem slice; quest script
-varbit	3551	varbit_slice_artifact_1	quests/quest_anothersliceofham	configs/quest_anothersliceofham.varbit	high	stem slice; quest script
-varbit	3552	varbit_slice_artifact_2	quests/quest_anothersliceofham	configs/quest_anothersliceofham.varbit	high	stem slice; quest script
-varbit	3553	varbit_slice_artifact_3	quests/quest_anothersliceofham	configs/quest_anothersliceofham.varbit	high	stem slice; quest script
-varbit	3554	varbit_slice_artifact_4	quests/quest_anothersliceofham	configs/quest_anothersliceofham.varbit	high	stem slice; quest script
-varbit	3555	varbit_slice_artifact_5	quests/quest_anothersliceofham	configs/quest_anothersliceofham.varbit	high	stem slice; quest script
-varbit	3556	varbit_slice_artifact_6	quests/quest_anothersliceofham	configs/quest_anothersliceofham.varbit	high	stem slice; quest script
-varbit	3558	varbit_slice_hiding	quests/quest_anothersliceofham	configs/quest_anothersliceofham.varbit	high	stem slice; quest script
-varbit	3550	varbit_slice_quest	quests/quest_anothersliceofham	configs/quest_anothersliceofham.varbit	high	stem slice; quest script
-varbit	3560	varbit_slice_reached_snipers	quests/quest_anothersliceofham	configs/quest_anothersliceofham.varbit	high	stem slice; quest script
-varbit	3564	varbit_slice_received_mace	quests/quest_anothersliceofham	configs/quest_anothersliceofham.varbit	high	stem slice; quest script
-varbit	3557	varbit_slice_zanik_at_dig	quests/quest_anothersliceofham	configs/quest_anothersliceofham.varbit	high	stem slice; quest script
-varbit	2618	varbit_slug2_doorbit	quests/quest_theslugmenace	configs/theslugmenace.varbit	high	stem slug2; quest script
-varbit	2611	varbit_slug2_fixed_page	quests/quest_theslugmenace	configs/theslugmenace.varbit	high	stem slug2; quest script
-varbit	2631	varbit_slug2_haveslug	quests/quest_theslugmenace	configs/theslugmenace.varbit	high	stem slug2; quest script
-varbit	2610	varbit_slug2_main	quests/quest_theslugmenace	configs/theslugmenace.varbit	high	stem slug2; quest script
-varbit	2614	varbit_slug2_npc_track1	quests/quest_theslugmenace	configs/theslugmenace.varbit	high	stem slug2; quest script
-varbit	2615	varbit_slug2_npc_track2	quests/quest_theslugmenace	configs/theslugmenace.varbit	high	stem slug2; quest script
-varbit	2616	varbit_slug2_npc_track3	quests/quest_theslugmenace	configs/theslugmenace.varbit	high	stem slug2; quest script
-varbit	12155	varbit_slug2_piece1_select	quests/quest_theslugmenace	configs/theslugmenace.varbit	high	stem slug2; quest script
-varbit	12156	varbit_slug2_piece1_show	quests/quest_theslugmenace	configs/theslugmenace.varbit	high	stem slug2; quest script
-varbit	12157	varbit_slug2_piece2_select	quests/quest_theslugmenace	configs/theslugmenace.varbit	high	stem slug2; quest script
-varbit	12158	varbit_slug2_piece2_show	quests/quest_theslugmenace	configs/theslugmenace.varbit	high	stem slug2; quest script
-varbit	12159	varbit_slug2_piece3_select	quests/quest_theslugmenace	configs/theslugmenace.varbit	high	stem slug2; quest script
-varbit	12160	varbit_slug2_piece3_show	quests/quest_theslugmenace	configs/theslugmenace.varbit	high	stem slug2; quest script
-varbit	2619	varbit_slug2_tornpages	quests/quest_theslugmenace	configs/theslugmenace.varbit	high	stem slug2; quest script
-varbit	2623	varbit_slug2_used_air_rune	quests/quest_theslugmenace	configs/theslugmenace.varbit	high	stem slug2; quest script
-varbit	2622	varbit_slug2_used_earth_rune	quests/quest_theslugmenace	configs/theslugmenace.varbit	high	stem slug2; quest script
-varbit	2624	varbit_slug2_used_fire_rune	quests/quest_theslugmenace	configs/theslugmenace.varbit	high	stem slug2; quest script
-varbit	2626	varbit_slug2_used_mind_rune	quests/quest_theslugmenace	configs/theslugmenace.varbit	high	stem slug2; quest script
-varbit	2627	varbit_slug2_used_runes	quests/quest_theslugmenace	configs/theslugmenace.varbit	high	stem slug2; quest script
-varbit	2625	varbit_slug2_used_water_rune	quests/quest_theslugmenace	configs/theslugmenace.varbit	high	stem slug2; quest script
-varbit	13894	varbit_smithing_bar_lasttype	skill_smithing	configs/smithing.varbit	high	skill_smithing script only
-varbit	3216	varbit_smithing_bar_type	skill_smithing	configs/smithing.varbit	high	skill_smithing script only
-varbit	13895	varbit_smithing_item_lasttype	skill_smithing	configs/smithing.varbit	high	skill_smithing script only
+varbit	3559	varbit_slice_added_middle_corridor_guard	quests/quest_anothersliceofham	quest_anothersliceofham.varbit	high	stem slice; quest script
+varbit	3551	varbit_slice_artifact_1	quests/quest_anothersliceofham	quest_anothersliceofham.varbit	high	stem slice; quest script
+varbit	3552	varbit_slice_artifact_2	quests/quest_anothersliceofham	quest_anothersliceofham.varbit	high	stem slice; quest script
+varbit	3553	varbit_slice_artifact_3	quests/quest_anothersliceofham	quest_anothersliceofham.varbit	high	stem slice; quest script
+varbit	3554	varbit_slice_artifact_4	quests/quest_anothersliceofham	quest_anothersliceofham.varbit	high	stem slice; quest script
+varbit	3555	varbit_slice_artifact_5	quests/quest_anothersliceofham	quest_anothersliceofham.varbit	high	stem slice; quest script
+varbit	3556	varbit_slice_artifact_6	quests/quest_anothersliceofham	quest_anothersliceofham.varbit	high	stem slice; quest script
+varbit	3558	varbit_slice_hiding	quests/quest_anothersliceofham	quest_anothersliceofham.varbit	high	stem slice; quest script
+varbit	3550	varbit_slice_quest	quests/quest_anothersliceofham	quest_anothersliceofham.varbit	high	stem slice; quest script
+varbit	3560	varbit_slice_reached_snipers	quests/quest_anothersliceofham	quest_anothersliceofham.varbit	high	stem slice; quest script
+varbit	3564	varbit_slice_received_mace	quests/quest_anothersliceofham	quest_anothersliceofham.varbit	high	stem slice; quest script
+varbit	3557	varbit_slice_zanik_at_dig	quests/quest_anothersliceofham	quest_anothersliceofham.varbit	high	stem slice; quest script
+varbit	2618	varbit_slug2_doorbit	quests/quest_theslugmenace	theslugmenace.varbit	high	stem slug2; quest script
+varbit	2611	varbit_slug2_fixed_page	quests/quest_theslugmenace	theslugmenace.varbit	high	stem slug2; quest script
+varbit	2631	varbit_slug2_haveslug	quests/quest_theslugmenace	theslugmenace.varbit	high	stem slug2; quest script
+varbit	2610	varbit_slug2_main	quests/quest_theslugmenace	theslugmenace.varbit	high	stem slug2; quest script
+varbit	2614	varbit_slug2_npc_track1	quests/quest_theslugmenace	theslugmenace.varbit	high	stem slug2; quest script
+varbit	2615	varbit_slug2_npc_track2	quests/quest_theslugmenace	theslugmenace.varbit	high	stem slug2; quest script
+varbit	2616	varbit_slug2_npc_track3	quests/quest_theslugmenace	theslugmenace.varbit	high	stem slug2; quest script
+varbit	12155	varbit_slug2_piece1_select	quests/quest_theslugmenace	theslugmenace.varbit	high	stem slug2; quest script
+varbit	12156	varbit_slug2_piece1_show	quests/quest_theslugmenace	theslugmenace.varbit	high	stem slug2; quest script
+varbit	12157	varbit_slug2_piece2_select	quests/quest_theslugmenace	theslugmenace.varbit	high	stem slug2; quest script
+varbit	12158	varbit_slug2_piece2_show	quests/quest_theslugmenace	theslugmenace.varbit	high	stem slug2; quest script
+varbit	12159	varbit_slug2_piece3_select	quests/quest_theslugmenace	theslugmenace.varbit	high	stem slug2; quest script
+varbit	12160	varbit_slug2_piece3_show	quests/quest_theslugmenace	theslugmenace.varbit	high	stem slug2; quest script
+varbit	2619	varbit_slug2_tornpages	quests/quest_theslugmenace	theslugmenace.varbit	high	stem slug2; quest script
+varbit	2623	varbit_slug2_used_air_rune	quests/quest_theslugmenace	theslugmenace.varbit	high	stem slug2; quest script
+varbit	2622	varbit_slug2_used_earth_rune	quests/quest_theslugmenace	theslugmenace.varbit	high	stem slug2; quest script
+varbit	2624	varbit_slug2_used_fire_rune	quests/quest_theslugmenace	theslugmenace.varbit	high	stem slug2; quest script
+varbit	2626	varbit_slug2_used_mind_rune	quests/quest_theslugmenace	theslugmenace.varbit	high	stem slug2; quest script
+varbit	2627	varbit_slug2_used_runes	quests/quest_theslugmenace	theslugmenace.varbit	high	stem slug2; quest script
+varbit	2625	varbit_slug2_used_water_rune	quests/quest_theslugmenace	theslugmenace.varbit	high	stem slug2; quest script
+varbit	13894	varbit_smithing_bar_lasttype	skill_smithing	smithing.varbit	high	skill_smithing script only
+varbit	3216	varbit_smithing_bar_type	skill_smithing	smithing.varbit	high	skill_smithing script only
+varbit	13895	varbit_smithing_item_lasttype	skill_smithing	smithing.varbit	high	skill_smithing script only
 varbit	16854	varbit_snailquest	stay	-	medium	no quest folder; one loc
-varbit	4391	varbit_snakeboss_info	minigames/minigame_zulrah	configs/zulrah.varbit	high	zulrah script; snakeboss npc
+varbit	4391	varbit_snakeboss_info	minigames/minigame_zulrah	zulrah.varbit	high	zulrah script; snakeboss npc
 varbit	3203	varbit_snow_loc_shape	stay	-	medium	one loc only; no placement
-varbit	16795	varbit_soa_lamp_used	quests/quest_blackarmgang	configs/quest_blackarmgang.varbit	low	soa stem = shield of arrav
-varbit	11513	varbit_soa_weaponmaster_dead	quests/quest_blackarmgang	configs/quest_blackarmgang.varbit	high	follows weaponsmaster npc
-varbit	16632	varbit_soc	quests/quest_shadowsofcustodia	configs/shadowsofcustodia.varbit	high	stem soc; quest script
-varbit	16633	varbit_soc_barkeep	quests/quest_shadowsofcustodia	configs/shadowsofcustodia.varbit	high	stem soc; quest script
-varbit	16641	varbit_soc_bowsmade	quests/quest_shadowsofcustodia	configs/shadowsofcustodia.varbit	high	stem soc; quest script
-varbit	16635	varbit_soc_citizen	quests/quest_shadowsofcustodia	configs/shadowsofcustodia.varbit	high	stem soc; quest script
-varbit	16654	varbit_soc_guard_captain	quests/quest_shadowsofcustodia	configs/shadowsofcustodia.varbit	high	stem soc; quest script
-varbit	16644	varbit_soc_parents	quests/quest_shadowsofcustodia	configs/shadowsofcustodia.varbit	high	stem soc; quest script
-varbit	16634	varbit_soc_shopkeep	quests/quest_shadowsofcustodia	configs/shadowsofcustodia.varbit	high	stem soc; quest script
-varbit	16639	varbit_soc_sillyman	quests/quest_shadowsofcustodia	configs/shadowsofcustodia.varbit	high	stem soc; quest script
-varbit	16653	varbit_soc_stalkers_encountered	quests/quest_shadowsofcustodia	configs/shadowsofcustodia.varbit	high	stem soc; quest script
-varbit	16659	varbit_soc_wall_state	quests/quest_shadowsofcustodia	configs/shadowsofcustodia.varbit	high	stem soc; quest script
-varbit	12143	varbit_sophia_hughes_vis	quests/quest_queenofthieves	configs/queenofthieves.varbit	medium	follows owner npc
-varbit	5639	varbit_sos_brother_found	areas/area_stronghold	configs/stronghold.varbit	high	stem sos; area_stronghold script
-varbit	2310	varbit_sos_emote_doh	areas/area_stronghold	configs/stronghold.varbit	high	stem sos; area_stronghold script
-varbit	2309	varbit_sos_emote_flap	areas/area_stronghold	configs/stronghold.varbit	high	stem sos; area_stronghold script
-varbit	2311	varbit_sos_emote_idea	areas/area_stronghold	configs/stronghold.varbit	high	stem sos; area_stronghold script
-varbit	2312	varbit_sos_emote_stamp	areas/area_stronghold	configs/stronghold.varbit	high	stem sos; area_stronghold script
-varbit	5371	varbit_sos_teleported_by_count	areas/area_stronghold	configs/stronghold.varbit	high	stem sos; area_stronghold script
-varbit	9016	varbit_sote	quests/quest_songoftheelves	configs/songoftheelves.varbit	medium	stem sote; several quest scripts
-varbit	9020	varbit_sote_amlodd	quests/quest_songoftheelves	configs/songoftheelves.varbit	high	stem sote; song of the elves
-varbit	9021	varbit_sote_amlodd_vis	quests/quest_songoftheelves	configs/songoftheelves.varbit	high	stem sote; song of the elves
-varbit	9022	varbit_sote_crwys	quests/quest_songoftheelves	configs/songoftheelves.varbit	high	stem sote; song of the elves
-varbit	9023	varbit_sote_crwys_vis	quests/quest_songoftheelves	configs/songoftheelves.varbit	high	stem sote; song of the elves
-varbit	9061	varbit_sote_east_food1	quests/quest_songoftheelves	configs/songoftheelves.varbit	high	stem sote; song of the elves
-varbit	9062	varbit_sote_east_food2	quests/quest_songoftheelves	configs/songoftheelves.varbit	high	stem sote; song of the elves
-varbit	9024	varbit_sote_hefin	quests/quest_songoftheelves	configs/songoftheelves.varbit	high	stem sote; song of the elves
-varbit	9025	varbit_sote_hefin_vis	quests/quest_songoftheelves	configs/songoftheelves.varbit	high	stem sote; song of the elves
-varbit	9027	varbit_sote_hunting_trail_1	quests/quest_songoftheelves	configs/songoftheelves.varbit	high	stem sote; song of the elves
-varbit	9028	varbit_sote_hunting_trail_2	quests/quest_songoftheelves	configs/songoftheelves.varbit	high	stem sote; song of the elves
-varbit	9029	varbit_sote_hunting_trail_3	quests/quest_songoftheelves	configs/songoftheelves.varbit	high	stem sote; song of the elves
-varbit	9030	varbit_sote_hunting_trail_4	quests/quest_songoftheelves	configs/songoftheelves.varbit	high	stem sote; song of the elves
-varbit	9031	varbit_sote_hunting_trail_5	quests/quest_songoftheelves	configs/songoftheelves.varbit	high	stem sote; song of the elves
-varbit	9032	varbit_sote_hunting_trail_6	quests/quest_songoftheelves	configs/songoftheelves.varbit	high	stem sote; song of the elves
-varbit	9035	varbit_sote_ithell	quests/quest_songoftheelves	configs/songoftheelves.varbit	high	stem sote; song of the elves
-varbit	9057	varbit_sote_ithell_vis	quests/quest_songoftheelves	configs/songoftheelves.varbit	high	stem sote; song of the elves
-varbit	8834	varbit_sote_light_0_a_2_to_0_b_2	quests/quest_songoftheelves	configs/songoftheelves.varbit	high	stem sote; song of the elves
-varbit	8835	varbit_sote_light_0_a_4_south	quests/quest_songoftheelves	configs/songoftheelves.varbit	high	stem sote; song of the elves
-varbit	8836	varbit_sote_light_0_a_4_to_0_b_4	quests/quest_songoftheelves	configs/songoftheelves.varbit	high	stem sote; song of the elves
-varbit	8873	varbit_sote_light_0_a_8_to_0_b_8	quests/quest_songoftheelves	configs/songoftheelves.varbit	high	stem sote; song of the elves
-varbit	8838	varbit_sote_light_0_b_3_to_0_c_3	quests/quest_songoftheelves	configs/songoftheelves.varbit	high	stem sote; song of the elves
-varbit	8839	varbit_sote_light_0_b_4_east	quests/quest_songoftheelves	configs/songoftheelves.varbit	high	stem sote; song of the elves
-varbit	8840	varbit_sote_light_0_b_4_north	quests/quest_songoftheelves	configs/songoftheelves.varbit	high	stem sote; song of the elves
-varbit	8837	varbit_sote_light_0_b_4_to_0_b_3	quests/quest_songoftheelves	configs/songoftheelves.varbit	high	stem sote; song of the elves
-varbit	8872	varbit_sote_light_0_b_7_north	quests/quest_songoftheelves	configs/songoftheelves.varbit	high	stem sote; song of the elves
-varbit	8871	varbit_sote_light_0_b_7_south	quests/quest_songoftheelves	configs/songoftheelves.varbit	high	stem sote; song of the elves
-varbit	8870	varbit_sote_light_0_b_7_west	quests/quest_songoftheelves	configs/songoftheelves.varbit	high	stem sote; song of the elves
-varbit	8874	varbit_sote_light_0_b_8_south	quests/quest_songoftheelves	configs/songoftheelves.varbit	high	stem sote; song of the elves
-varbit	8842	varbit_sote_light_0_c_2_to_0_c_3	quests/quest_songoftheelves	configs/songoftheelves.varbit	high	stem sote; song of the elves
-varbit	8843	varbit_sote_light_0_c_2_to_0_d_2	quests/quest_songoftheelves	configs/songoftheelves.varbit	high	stem sote; song of the elves
-varbit	8841	varbit_sote_light_0_c_3_to_0_c_4	quests/quest_songoftheelves	configs/songoftheelves.varbit	high	stem sote; song of the elves
-varbit	8861	varbit_sote_light_0_c_4_to_0_c_5	quests/quest_songoftheelves	configs/songoftheelves.varbit	high	stem sote; song of the elves
-varbit	8860	varbit_sote_light_0_c_4_west	quests/quest_songoftheelves	configs/songoftheelves.varbit	high	stem sote; song of the elves
-varbit	8862	varbit_sote_light_0_c_5_to_0_d_5	quests/quest_songoftheelves	configs/songoftheelves.varbit	high	stem sote; song of the elves
-varbit	8867	varbit_sote_light_0_c_6_to_0_c_7	quests/quest_songoftheelves	configs/songoftheelves.varbit	high	stem sote; song of the elves
-varbit	8866	varbit_sote_light_0_c_6_to_0_d_6	quests/quest_songoftheelves	configs/songoftheelves.varbit	high	stem sote; song of the elves
-varbit	8868	varbit_sote_light_0_c_7_north	quests/quest_songoftheelves	configs/songoftheelves.varbit	high	stem sote; song of the elves
-varbit	8869	varbit_sote_light_0_c_8_east	quests/quest_songoftheelves	configs/songoftheelves.varbit	high	stem sote; song of the elves
-varbit	8893	varbit_sote_light_0_c_8_south	quests/quest_songoftheelves	configs/songoftheelves.varbit	high	stem sote; song of the elves
-varbit	8844	varbit_sote_light_0_d_1_to_0_d_2	quests/quest_songoftheelves	configs/songoftheelves.varbit	high	stem sote; song of the elves
-varbit	8845	varbit_sote_light_0_d_1_to_0_e_1	quests/quest_songoftheelves	configs/songoftheelves.varbit	high	stem sote; song of the elves
-varbit	8853	varbit_sote_light_0_d_2_to_0_d_3	quests/quest_songoftheelves	configs/songoftheelves.varbit	high	stem sote; song of the elves
-varbit	8854	varbit_sote_light_0_d_3_to_0_e_3	quests/quest_songoftheelves	configs/songoftheelves.varbit	high	stem sote; song of the elves
-varbit	8863	varbit_sote_light_0_d_5_to_seal	quests/quest_songoftheelves	configs/songoftheelves.varbit	high	stem sote; song of the elves
-varbit	8865	varbit_sote_light_0_d_6_north	quests/quest_songoftheelves	configs/songoftheelves.varbit	high	stem sote; song of the elves
-varbit	8864	varbit_sote_light_0_d_6_to_0_d_5	quests/quest_songoftheelves	configs/songoftheelves.varbit	high	stem sote; song of the elves
-varbit	8847	varbit_sote_light_0_e_1_east	quests/quest_songoftheelves	configs/songoftheelves.varbit	high	stem sote; song of the elves
-varbit	8848	varbit_sote_light_0_e_1_to_0_e_2	quests/quest_songoftheelves	configs/songoftheelves.varbit	high	stem sote; song of the elves
-varbit	8846	varbit_sote_light_0_e_1_to_seal	quests/quest_songoftheelves	configs/songoftheelves.varbit	high	stem sote; song of the elves
-varbit	8849	varbit_sote_light_0_e_2_to_0_f_2	quests/quest_songoftheelves	configs/songoftheelves.varbit	high	stem sote; song of the elves
-varbit	8855	varbit_sote_light_0_e_3_to_0_f_3	quests/quest_songoftheelves	configs/songoftheelves.varbit	high	stem sote; song of the elves
-varbit	8857	varbit_sote_light_0_e_3_to_0_e_4	quests/quest_songoftheelves	configs/songoftheelves.varbit	high	stem sote; song of the elves
-varbit	8858	varbit_sote_light_0_e_4_to_0_e_5	quests/quest_songoftheelves	configs/songoftheelves.varbit	high	stem sote; song of the elves
-varbit	8859	varbit_sote_light_0_e_5_north	quests/quest_songoftheelves	configs/songoftheelves.varbit	high	stem sote; song of the elves
-varbit	8875	varbit_sote_light_0_e_6_south	quests/quest_songoftheelves	configs/songoftheelves.varbit	high	stem sote; song of the elves
-varbit	8876	varbit_sote_light_0_e_6_to_0_e_7	quests/quest_songoftheelves	configs/songoftheelves.varbit	high	stem sote; song of the elves
-varbit	8878	varbit_sote_light_0_e_7_to_0_f_7	quests/quest_songoftheelves	configs/songoftheelves.varbit	high	stem sote; song of the elves
-varbit	8879	varbit_sote_light_0_e_7_to_0_e_8	quests/quest_songoftheelves	configs/songoftheelves.varbit	high	stem sote; song of the elves
-varbit	8877	varbit_sote_light_0_e_7_west	quests/quest_songoftheelves	configs/songoftheelves.varbit	high	stem sote; song of the elves
-varbit	8881	varbit_sote_light_0_e_8_to_0_f_8	quests/quest_songoftheelves	configs/songoftheelves.varbit	high	stem sote; song of the elves
-varbit	8880	varbit_sote_light_0_e_8_west	quests/quest_songoftheelves	configs/songoftheelves.varbit	high	stem sote; song of the elves
-varbit	8850	varbit_sote_light_0_f_1_to_0_f_2	quests/quest_songoftheelves	configs/songoftheelves.varbit	high	stem sote; song of the elves
-varbit	8851	varbit_sote_light_0_f_1_west	quests/quest_songoftheelves	configs/songoftheelves.varbit	high	stem sote; song of the elves
-varbit	8852	varbit_sote_light_0_f_2_north	quests/quest_songoftheelves	configs/songoftheelves.varbit	high	stem sote; song of the elves
-varbit	8856	varbit_sote_light_0_f_3_east	quests/quest_songoftheelves	configs/songoftheelves.varbit	high	stem sote; song of the elves
-varbit	8892	varbit_sote_light_0_f_3_south	quests/quest_songoftheelves	configs/songoftheelves.varbit	high	stem sote; song of the elves
-varbit	8883	varbit_sote_light_0_f_6_to_0_g_6	quests/quest_songoftheelves	configs/songoftheelves.varbit	high	stem sote; song of the elves
-varbit	8882	varbit_sote_light_0_f_7_to_0_f_6	quests/quest_songoftheelves	configs/songoftheelves.varbit	high	stem sote; song of the elves
-varbit	8884	varbit_sote_light_0_g_6_south	quests/quest_songoftheelves	configs/songoftheelves.varbit	high	stem sote; song of the elves
-varbit	8885	varbit_sote_light_0_g_6_to_0_h_6	quests/quest_songoftheelves	configs/songoftheelves.varbit	high	stem sote; song of the elves
-varbit	8888	varbit_sote_light_0_g_7_to_0_g_8	quests/quest_songoftheelves	configs/songoftheelves.varbit	high	stem sote; song of the elves
-varbit	8889	varbit_sote_light_0_g_8_east	quests/quest_songoftheelves	configs/songoftheelves.varbit	high	stem sote; song of the elves
-varbit	8886	varbit_sote_light_0_h_6_to_0_h_7	quests/quest_songoftheelves	configs/songoftheelves.varbit	high	stem sote; song of the elves
-varbit	8887	varbit_sote_light_0_h_7_to_0_g_7	quests/quest_songoftheelves	configs/songoftheelves.varbit	high	stem sote; song of the elves
-varbit	8896	varbit_sote_light_0_h_8_west	quests/quest_songoftheelves	configs/songoftheelves.varbit	high	stem sote; song of the elves
-varbit	8890	varbit_sote_light_0_i_6_north	quests/quest_songoftheelves	configs/songoftheelves.varbit	high	stem sote; song of the elves
-varbit	8891	varbit_sote_light_0_i_7_north	quests/quest_songoftheelves	configs/songoftheelves.varbit	high	stem sote; song of the elves
-varbit	8894	varbit_sote_light_0_i_7_south	quests/quest_songoftheelves	configs/songoftheelves.varbit	high	stem sote; song of the elves
-varbit	8895	varbit_sote_light_0_i_8_south	quests/quest_songoftheelves	configs/songoftheelves.varbit	high	stem sote; song of the elves
-varbit	8927	varbit_sote_light_1_a_0_to_1_a_1	quests/quest_songoftheelves	configs/songoftheelves.varbit	high	stem sote; song of the elves
-varbit	8931	varbit_sote_light_1_a_0_to_1_c_0	quests/quest_songoftheelves	configs/songoftheelves.varbit	high	stem sote; song of the elves
-varbit	8928	varbit_sote_light_1_a_1_to_1_a_2	quests/quest_songoftheelves	configs/songoftheelves.varbit	high	stem sote; song of the elves
-varbit	8930	varbit_sote_light_1_a_2_east	quests/quest_songoftheelves	configs/songoftheelves.varbit	high	stem sote; song of the elves
-varbit	8929	varbit_sote_light_1_a_2_north	quests/quest_songoftheelves	configs/songoftheelves.varbit	high	stem sote; song of the elves
-varbit	8943	varbit_sote_light_1_a_4_east	quests/quest_songoftheelves	configs/songoftheelves.varbit	high	stem sote; song of the elves
-varbit	8942	varbit_sote_light_1_a_4_south	quests/quest_songoftheelves	configs/songoftheelves.varbit	high	stem sote; song of the elves
-varbit	8961	varbit_sote_light_1_a_5_to_1_a_6	quests/quest_songoftheelves	configs/songoftheelves.varbit	high	stem sote; song of the elves
-varbit	9011	varbit_sote_light_1_a_6_to_1_a_8	quests/quest_songoftheelves	configs/songoftheelves.varbit	high	stem sote; song of the elves
-varbit	8962	varbit_sote_light_1_a_8_east	quests/quest_songoftheelves	configs/songoftheelves.varbit	high	stem sote; song of the elves
+varbit	16795	varbit_soa_lamp_used	quests/quest_blackarmgang	quest_blackarmgang.varbit	low	soa stem = shield of arrav
+varbit	11513	varbit_soa_weaponmaster_dead	quests/quest_blackarmgang	quest_blackarmgang.varbit	high	follows weaponsmaster npc
+varbit	16632	varbit_soc	quests/quest_shadowsofcustodia	shadowsofcustodia.varbit	high	stem soc; quest script
+varbit	16633	varbit_soc_barkeep	quests/quest_shadowsofcustodia	shadowsofcustodia.varbit	high	stem soc; quest script
+varbit	16641	varbit_soc_bowsmade	quests/quest_shadowsofcustodia	shadowsofcustodia.varbit	high	stem soc; quest script
+varbit	16635	varbit_soc_citizen	quests/quest_shadowsofcustodia	shadowsofcustodia.varbit	high	stem soc; quest script
+varbit	16654	varbit_soc_guard_captain	quests/quest_shadowsofcustodia	shadowsofcustodia.varbit	high	stem soc; quest script
+varbit	16644	varbit_soc_parents	quests/quest_shadowsofcustodia	shadowsofcustodia.varbit	high	stem soc; quest script
+varbit	16634	varbit_soc_shopkeep	quests/quest_shadowsofcustodia	shadowsofcustodia.varbit	high	stem soc; quest script
+varbit	16639	varbit_soc_sillyman	quests/quest_shadowsofcustodia	shadowsofcustodia.varbit	high	stem soc; quest script
+varbit	16653	varbit_soc_stalkers_encountered	quests/quest_shadowsofcustodia	shadowsofcustodia.varbit	high	stem soc; quest script
+varbit	16659	varbit_soc_wall_state	quests/quest_shadowsofcustodia	shadowsofcustodia.varbit	high	stem soc; quest script
+varbit	12143	varbit_sophia_hughes_vis	quests/quest_queenofthieves	queenofthieves.varbit	medium	follows owner npc
+varbit	5639	varbit_sos_brother_found	areas/area_stronghold	stronghold.varbit	high	stem sos; area_stronghold script
+varbit	2310	varbit_sos_emote_doh	areas/area_stronghold	stronghold.varbit	high	stem sos; area_stronghold script
+varbit	2309	varbit_sos_emote_flap	areas/area_stronghold	stronghold.varbit	high	stem sos; area_stronghold script
+varbit	2311	varbit_sos_emote_idea	areas/area_stronghold	stronghold.varbit	high	stem sos; area_stronghold script
+varbit	2312	varbit_sos_emote_stamp	areas/area_stronghold	stronghold.varbit	high	stem sos; area_stronghold script
+varbit	5371	varbit_sos_teleported_by_count	areas/area_stronghold	stronghold.varbit	high	stem sos; area_stronghold script
+varbit	9016	varbit_sote	quests/quest_songoftheelves	songoftheelves.varbit	medium	stem sote; several quest scripts
+varbit	9020	varbit_sote_amlodd	quests/quest_songoftheelves	songoftheelves.varbit	high	stem sote; song of the elves
+varbit	9021	varbit_sote_amlodd_vis	quests/quest_songoftheelves	songoftheelves.varbit	high	stem sote; song of the elves
+varbit	9022	varbit_sote_crwys	quests/quest_songoftheelves	songoftheelves.varbit	high	stem sote; song of the elves
+varbit	9023	varbit_sote_crwys_vis	quests/quest_songoftheelves	songoftheelves.varbit	high	stem sote; song of the elves
+varbit	9061	varbit_sote_east_food1	quests/quest_songoftheelves	songoftheelves.varbit	high	stem sote; song of the elves
+varbit	9062	varbit_sote_east_food2	quests/quest_songoftheelves	songoftheelves.varbit	high	stem sote; song of the elves
+varbit	9024	varbit_sote_hefin	quests/quest_songoftheelves	songoftheelves.varbit	high	stem sote; song of the elves
+varbit	9025	varbit_sote_hefin_vis	quests/quest_songoftheelves	songoftheelves.varbit	high	stem sote; song of the elves
+varbit	9027	varbit_sote_hunting_trail_1	quests/quest_songoftheelves	songoftheelves.varbit	high	stem sote; song of the elves
+varbit	9028	varbit_sote_hunting_trail_2	quests/quest_songoftheelves	songoftheelves.varbit	high	stem sote; song of the elves
+varbit	9029	varbit_sote_hunting_trail_3	quests/quest_songoftheelves	songoftheelves.varbit	high	stem sote; song of the elves
+varbit	9030	varbit_sote_hunting_trail_4	quests/quest_songoftheelves	songoftheelves.varbit	high	stem sote; song of the elves
+varbit	9031	varbit_sote_hunting_trail_5	quests/quest_songoftheelves	songoftheelves.varbit	high	stem sote; song of the elves
+varbit	9032	varbit_sote_hunting_trail_6	quests/quest_songoftheelves	songoftheelves.varbit	high	stem sote; song of the elves
+varbit	9035	varbit_sote_ithell	quests/quest_songoftheelves	songoftheelves.varbit	high	stem sote; song of the elves
+varbit	9057	varbit_sote_ithell_vis	quests/quest_songoftheelves	songoftheelves.varbit	high	stem sote; song of the elves
+varbit	8834	varbit_sote_light_0_a_2_to_0_b_2	quests/quest_songoftheelves	songoftheelves.varbit	high	stem sote; song of the elves
+varbit	8835	varbit_sote_light_0_a_4_south	quests/quest_songoftheelves	songoftheelves.varbit	high	stem sote; song of the elves
+varbit	8836	varbit_sote_light_0_a_4_to_0_b_4	quests/quest_songoftheelves	songoftheelves.varbit	high	stem sote; song of the elves
+varbit	8873	varbit_sote_light_0_a_8_to_0_b_8	quests/quest_songoftheelves	songoftheelves.varbit	high	stem sote; song of the elves
+varbit	8838	varbit_sote_light_0_b_3_to_0_c_3	quests/quest_songoftheelves	songoftheelves.varbit	high	stem sote; song of the elves
+varbit	8839	varbit_sote_light_0_b_4_east	quests/quest_songoftheelves	songoftheelves.varbit	high	stem sote; song of the elves
+varbit	8840	varbit_sote_light_0_b_4_north	quests/quest_songoftheelves	songoftheelves.varbit	high	stem sote; song of the elves
+varbit	8837	varbit_sote_light_0_b_4_to_0_b_3	quests/quest_songoftheelves	songoftheelves.varbit	high	stem sote; song of the elves
+varbit	8872	varbit_sote_light_0_b_7_north	quests/quest_songoftheelves	songoftheelves.varbit	high	stem sote; song of the elves
+varbit	8871	varbit_sote_light_0_b_7_south	quests/quest_songoftheelves	songoftheelves.varbit	high	stem sote; song of the elves
+varbit	8870	varbit_sote_light_0_b_7_west	quests/quest_songoftheelves	songoftheelves.varbit	high	stem sote; song of the elves
+varbit	8874	varbit_sote_light_0_b_8_south	quests/quest_songoftheelves	songoftheelves.varbit	high	stem sote; song of the elves
+varbit	8842	varbit_sote_light_0_c_2_to_0_c_3	quests/quest_songoftheelves	songoftheelves.varbit	high	stem sote; song of the elves
+varbit	8843	varbit_sote_light_0_c_2_to_0_d_2	quests/quest_songoftheelves	songoftheelves.varbit	high	stem sote; song of the elves
+varbit	8841	varbit_sote_light_0_c_3_to_0_c_4	quests/quest_songoftheelves	songoftheelves.varbit	high	stem sote; song of the elves
+varbit	8861	varbit_sote_light_0_c_4_to_0_c_5	quests/quest_songoftheelves	songoftheelves.varbit	high	stem sote; song of the elves
+varbit	8860	varbit_sote_light_0_c_4_west	quests/quest_songoftheelves	songoftheelves.varbit	high	stem sote; song of the elves
+varbit	8862	varbit_sote_light_0_c_5_to_0_d_5	quests/quest_songoftheelves	songoftheelves.varbit	high	stem sote; song of the elves
+varbit	8867	varbit_sote_light_0_c_6_to_0_c_7	quests/quest_songoftheelves	songoftheelves.varbit	high	stem sote; song of the elves
+varbit	8866	varbit_sote_light_0_c_6_to_0_d_6	quests/quest_songoftheelves	songoftheelves.varbit	high	stem sote; song of the elves
+varbit	8868	varbit_sote_light_0_c_7_north	quests/quest_songoftheelves	songoftheelves.varbit	high	stem sote; song of the elves
+varbit	8869	varbit_sote_light_0_c_8_east	quests/quest_songoftheelves	songoftheelves.varbit	high	stem sote; song of the elves
+varbit	8893	varbit_sote_light_0_c_8_south	quests/quest_songoftheelves	songoftheelves.varbit	high	stem sote; song of the elves
+varbit	8844	varbit_sote_light_0_d_1_to_0_d_2	quests/quest_songoftheelves	songoftheelves.varbit	high	stem sote; song of the elves
+varbit	8845	varbit_sote_light_0_d_1_to_0_e_1	quests/quest_songoftheelves	songoftheelves.varbit	high	stem sote; song of the elves
+varbit	8853	varbit_sote_light_0_d_2_to_0_d_3	quests/quest_songoftheelves	songoftheelves.varbit	high	stem sote; song of the elves
+varbit	8854	varbit_sote_light_0_d_3_to_0_e_3	quests/quest_songoftheelves	songoftheelves.varbit	high	stem sote; song of the elves
+varbit	8863	varbit_sote_light_0_d_5_to_seal	quests/quest_songoftheelves	songoftheelves.varbit	high	stem sote; song of the elves
+varbit	8865	varbit_sote_light_0_d_6_north	quests/quest_songoftheelves	songoftheelves.varbit	high	stem sote; song of the elves
+varbit	8864	varbit_sote_light_0_d_6_to_0_d_5	quests/quest_songoftheelves	songoftheelves.varbit	high	stem sote; song of the elves
+varbit	8847	varbit_sote_light_0_e_1_east	quests/quest_songoftheelves	songoftheelves.varbit	high	stem sote; song of the elves
+varbit	8848	varbit_sote_light_0_e_1_to_0_e_2	quests/quest_songoftheelves	songoftheelves.varbit	high	stem sote; song of the elves
+varbit	8846	varbit_sote_light_0_e_1_to_seal	quests/quest_songoftheelves	songoftheelves.varbit	high	stem sote; song of the elves
+varbit	8849	varbit_sote_light_0_e_2_to_0_f_2	quests/quest_songoftheelves	songoftheelves.varbit	high	stem sote; song of the elves
+varbit	8855	varbit_sote_light_0_e_3_to_0_f_3	quests/quest_songoftheelves	songoftheelves.varbit	high	stem sote; song of the elves
+varbit	8857	varbit_sote_light_0_e_3_to_0_e_4	quests/quest_songoftheelves	songoftheelves.varbit	high	stem sote; song of the elves
+varbit	8858	varbit_sote_light_0_e_4_to_0_e_5	quests/quest_songoftheelves	songoftheelves.varbit	high	stem sote; song of the elves
+varbit	8859	varbit_sote_light_0_e_5_north	quests/quest_songoftheelves	songoftheelves.varbit	high	stem sote; song of the elves
+varbit	8875	varbit_sote_light_0_e_6_south	quests/quest_songoftheelves	songoftheelves.varbit	high	stem sote; song of the elves
+varbit	8876	varbit_sote_light_0_e_6_to_0_e_7	quests/quest_songoftheelves	songoftheelves.varbit	high	stem sote; song of the elves
+varbit	8878	varbit_sote_light_0_e_7_to_0_f_7	quests/quest_songoftheelves	songoftheelves.varbit	high	stem sote; song of the elves
+varbit	8879	varbit_sote_light_0_e_7_to_0_e_8	quests/quest_songoftheelves	songoftheelves.varbit	high	stem sote; song of the elves
+varbit	8877	varbit_sote_light_0_e_7_west	quests/quest_songoftheelves	songoftheelves.varbit	high	stem sote; song of the elves
+varbit	8881	varbit_sote_light_0_e_8_to_0_f_8	quests/quest_songoftheelves	songoftheelves.varbit	high	stem sote; song of the elves
+varbit	8880	varbit_sote_light_0_e_8_west	quests/quest_songoftheelves	songoftheelves.varbit	high	stem sote; song of the elves
+varbit	8850	varbit_sote_light_0_f_1_to_0_f_2	quests/quest_songoftheelves	songoftheelves.varbit	high	stem sote; song of the elves
+varbit	8851	varbit_sote_light_0_f_1_west	quests/quest_songoftheelves	songoftheelves.varbit	high	stem sote; song of the elves
+varbit	8852	varbit_sote_light_0_f_2_north	quests/quest_songoftheelves	songoftheelves.varbit	high	stem sote; song of the elves
+varbit	8856	varbit_sote_light_0_f_3_east	quests/quest_songoftheelves	songoftheelves.varbit	high	stem sote; song of the elves
+varbit	8892	varbit_sote_light_0_f_3_south	quests/quest_songoftheelves	songoftheelves.varbit	high	stem sote; song of the elves
+varbit	8883	varbit_sote_light_0_f_6_to_0_g_6	quests/quest_songoftheelves	songoftheelves.varbit	high	stem sote; song of the elves
+varbit	8882	varbit_sote_light_0_f_7_to_0_f_6	quests/quest_songoftheelves	songoftheelves.varbit	high	stem sote; song of the elves
+varbit	8884	varbit_sote_light_0_g_6_south	quests/quest_songoftheelves	songoftheelves.varbit	high	stem sote; song of the elves
+varbit	8885	varbit_sote_light_0_g_6_to_0_h_6	quests/quest_songoftheelves	songoftheelves.varbit	high	stem sote; song of the elves
+varbit	8888	varbit_sote_light_0_g_7_to_0_g_8	quests/quest_songoftheelves	songoftheelves.varbit	high	stem sote; song of the elves
+varbit	8889	varbit_sote_light_0_g_8_east	quests/quest_songoftheelves	songoftheelves.varbit	high	stem sote; song of the elves
+varbit	8886	varbit_sote_light_0_h_6_to_0_h_7	quests/quest_songoftheelves	songoftheelves.varbit	high	stem sote; song of the elves
+varbit	8887	varbit_sote_light_0_h_7_to_0_g_7	quests/quest_songoftheelves	songoftheelves.varbit	high	stem sote; song of the elves
+varbit	8896	varbit_sote_light_0_h_8_west	quests/quest_songoftheelves	songoftheelves.varbit	high	stem sote; song of the elves
+varbit	8890	varbit_sote_light_0_i_6_north	quests/quest_songoftheelves	songoftheelves.varbit	high	stem sote; song of the elves
+varbit	8891	varbit_sote_light_0_i_7_north	quests/quest_songoftheelves	songoftheelves.varbit	high	stem sote; song of the elves
+varbit	8894	varbit_sote_light_0_i_7_south	quests/quest_songoftheelves	songoftheelves.varbit	high	stem sote; song of the elves
+varbit	8895	varbit_sote_light_0_i_8_south	quests/quest_songoftheelves	songoftheelves.varbit	high	stem sote; song of the elves
+varbit	8927	varbit_sote_light_1_a_0_to_1_a_1	quests/quest_songoftheelves	songoftheelves.varbit	high	stem sote; song of the elves
+varbit	8931	varbit_sote_light_1_a_0_to_1_c_0	quests/quest_songoftheelves	songoftheelves.varbit	high	stem sote; song of the elves
+varbit	8928	varbit_sote_light_1_a_1_to_1_a_2	quests/quest_songoftheelves	songoftheelves.varbit	high	stem sote; song of the elves
+varbit	8930	varbit_sote_light_1_a_2_east	quests/quest_songoftheelves	songoftheelves.varbit	high	stem sote; song of the elves
+varbit	8929	varbit_sote_light_1_a_2_north	quests/quest_songoftheelves	songoftheelves.varbit	high	stem sote; song of the elves
+varbit	8943	varbit_sote_light_1_a_4_east	quests/quest_songoftheelves	songoftheelves.varbit	high	stem sote; song of the elves
+varbit	8942	varbit_sote_light_1_a_4_south	quests/quest_songoftheelves	songoftheelves.varbit	high	stem sote; song of the elves
+varbit	8961	varbit_sote_light_1_a_5_to_1_a_6	quests/quest_songoftheelves	songoftheelves.varbit	high	stem sote; song of the elves
+varbit	9011	varbit_sote_light_1_a_6_to_1_a_8	quests/quest_songoftheelves	songoftheelves.varbit	high	stem sote; song of the elves
+varbit	8962	varbit_sote_light_1_a_8_east	quests/quest_songoftheelves	songoftheelves.varbit	high	stem sote; song of the elves

@@ -414,7 +414,7 @@ topic file with one line added here.
 
 ## Harness and runs
 
-- `run.py <quest> --name X` wrote into `build/quest_gate/<quest>/` and changed `selftest/quests/<dir>/play`; `git -C OSRS-Content show HEAD:server/scripts/...` says no such path -> seam-facts: Seam pass matthew-mbp-m4-b60-seam1 (g)
+- `run.py <quest> --name X` wrote into `build/quest_gate/<quest>/` and changed `selftest/osrs243/quests/<dir>/play`; `git -C OSRS-Content show HEAD:scripts/...` says no such path -> seam-facts: Seam pass matthew-mbp-m4-b60-seam1 (g)
 - `run.unfinished FAIL run ended without finishing`; exit 0 with no SUMMARY; `at the frame budget` -> running: A run that ended unfinished
 - `QUEST row-begin` / `QUEST progress` lines in client.log; where a slow run spends its ticks -> running: A run that ended unfinished
 - a `--script` rerun blocks on the same random roll every time -> running: `--script` runs are deterministic
@@ -437,7 +437,7 @@ topic file with one line added here.
 - a stale `docs/quests/` walkthrough -> running: Resuming; gaps-world: Read `docs/quests/<quest>.md`
 - proving a content line in a file outside your seam without touching the shared tree; `TORIRSSERVER_SCRIPTS=<private pack>` -> running.md: the private-pack paragraph at the end (matthew-mbp-m4-b49-seam1)
 - proving the PRE-fix content behaviour (a baseline) without reverting the shared tree: a symlink farm with the one file at HEAD, compiled privately -> seam-facts: Seam pass matthew-mbp-m4-b58-seam1 (i)
-- a regression run rewrote `selftest/quests/<dir>/play`; `gate.py <id>` read another worker's ledger; proving content BEFORE a fix -> running: Regression runs inside a seam pass
+- a regression run rewrote `selftest/osrs243/quests/<dir>/play`; `gate.py <id>` read another worker's ledger; proving content BEFORE a fix -> running: Regression runs inside a seam pass
 - `run.py: error: unrecognized arguments: druid` (one quest id per call); `TORIRS_QUEST_NO_PUBLISH` -> running: Regression runs inside a seam pass
 - a scratch A/B against HEAD content still reads the working tree's `.dbrow` rows: set TORIRSSERVER_CONTENT and TORIRSSERVER_SCRIPTS together (b67-seam1) -> seam-facts: Seam pass matthew-mbp-m4-b67-seam1 (i)
 

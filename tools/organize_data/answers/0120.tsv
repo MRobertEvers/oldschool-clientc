@@ -1,11 +1,11 @@
 type	id	name	home_folder	home_file	confidence	reason
-obj	34478	placeholder_samoyed_black_object	quests/quest_ruffsituation	configs/ruffsituation.obj	medium	adoptable dog pets; declared folder
-obj	34550	placeholder_samoyed_black_puppy_object	quests/quest_ruffsituation	configs/ruffsituation.obj	medium	adoptable dog pets; declared folder
-obj	34474	placeholder_samoyed_white_object	quests/quest_ruffsituation	configs/ruffsituation.obj	medium	adoptable dog pets; declared folder
-obj	34546	placeholder_samoyed_white_puppy_object	quests/quest_ruffsituation	configs/ruffsituation.obj	medium	adoptable dog pets; declared folder
-loc	19201	lotr_ruins_stairs_lvl3	ladders_stairs	configs/ladders.loc	medium	stairs family lotr_ruins_stairs_lvl
-obj	34476	placeholder_samoyed_yellow_object	quests/quest_ruffsituation	configs/ruffsituation.obj	medium	adoptable dog pets; declared folder
-obj	34548	placeholder_samoyed_yellow_puppy_object	quests/quest_ruffsituation	configs/ruffsituation.obj	medium	adoptable dog pets; declared folder
+obj	34478	placeholder_samoyed_black_object	quests/quest_ruffsituation	ruffsituation.obj	medium	adoptable dog pets; declared folder
+obj	34550	placeholder_samoyed_black_puppy_object	quests/quest_ruffsituation	ruffsituation.obj	medium	adoptable dog pets; declared folder
+obj	34474	placeholder_samoyed_white_object	quests/quest_ruffsituation	ruffsituation.obj	medium	adoptable dog pets; declared folder
+obj	34546	placeholder_samoyed_white_puppy_object	quests/quest_ruffsituation	ruffsituation.obj	medium	adoptable dog pets; declared folder
+loc	19201	lotr_ruins_stairs_lvl3	ladders_stairs	ladders.loc	medium	stairs family lotr_ruins_stairs_lvl
+obj	34476	placeholder_samoyed_yellow_object	quests/quest_ruffsituation	ruffsituation.obj	medium	adoptable dog pets; declared folder
+obj	34548	placeholder_samoyed_yellow_puppy_object	quests/quest_ruffsituation	ruffsituation.obj	medium	adoptable dog pets; declared folder
 obj	20049	placeholder_samurai_boots	stay	-	high	placeholder; no home evidence
 obj	20043	placeholder_samurai_gloves	stay	-	high	placeholder; no home evidence
 obj	20037	placeholder_samurai_hat	stay	-	high	placeholder; no home evidence
@@ -32,7 +32,7 @@ obj	33612	placeholder_sap_treated_yew_logs	stay	-	high	placeholder; no home evid
 obj	16309	placeholder_sapphire	stay	-	high	placeholder; no home evidence
 obj	16329	placeholder_sapphire_necklace	stay	-	high	placeholder; no home evidence
 obj	16323	placeholder_sapphire_ring	stay	-	high	placeholder; no home evidence
-obj	23496	placeholder_sarachnispet	minigames/minigame_sarachnis	configs/sarachnis.obj	medium	sarachnis pet
+obj	23496	placeholder_sarachnispet	minigames/minigame_sarachnis	sarachnis.obj	medium	sarachnis pet
 obj	15615	placeholder_saradomin_cape	stay	-	high	placeholder; no home evidence
 obj	18365	placeholder_saradomin_light	stay	-	high	placeholder; no home evidence
 obj	15643	placeholder_saradomin_reward_banner	stay	-	high	placeholder; no home evidence
@@ -40,7 +40,7 @@ obj	14405	placeholder_saradominbook_complete	stay	-	high	placeholder; no home ev
 obj	15293	placeholder_saradominpet	stay	-	high	placeholder; no home evidence
 obj	15444	placeholder_sardine	stay	-	high	placeholder; no home evidence
 obj	27642	placeholder_saturated_heart	stay	-	high	placeholder; no home evidence
-obj	32511	cargo_crate_red_coral_civitas_illa_fortis	sailing	configs/cargo_crates_bas.obj	high	cargo crate; port task dbrow
+obj	32511	cargo_crate_red_coral_civitas_illa_fortis	sailing	cargo_crates_bas.obj	high	cargo crate; port task dbrow
 obj	32084	placeholder_sawmill_coupon	stay	-	high	placeholder; no home evidence
 obj	34073	placeholder_sawmill_coupon_camphor	stay	-	high	placeholder; no home evidence
 obj	34075	placeholder_sawmill_coupon_ironwood	stay	-	high	placeholder; no home evidence
@@ -57,32 +57,32 @@ obj	13825	placeholder_scarecrow_complete	stay	-	high	placeholder; no home eviden
 obj	13823	placeholder_scarecrow_torso	stay	-	high	placeholder; no home evidence
 obj	13824	placeholder_scarecrow_torso_spear	stay	-	high	placeholder; no home evidence
 obj	15310	placeholder_scorpia_pet	stay	-	high	placeholder; no home evidence
-obj	17907	placeholder_scorpioncagea	quests/quest_scorpcatcher	configs/scorpcatcher.obj	medium	scorpion cage; scorpcatcher quest
-obj	17908	placeholder_scorpioncageab	quests/quest_scorpcatcher	configs/scorpcatcher.obj	medium	scorpion cage; scorpcatcher quest
-obj	17909	placeholder_scorpioncageac	quests/quest_scorpcatcher	configs/scorpcatcher.obj	medium	scorpion cage; scorpcatcher quest
-obj	17910	placeholder_scorpioncageb	quests/quest_scorpcatcher	configs/scorpcatcher.obj	medium	scorpion cage; scorpcatcher quest
-obj	17911	placeholder_scorpioncagebc	quests/quest_scorpcatcher	configs/scorpcatcher.obj	medium	scorpion cage; scorpcatcher quest
-obj	17912	placeholder_scorpioncagec	quests/quest_scorpcatcher	configs/scorpcatcher.obj	medium	scorpion cage; scorpcatcher quest
-obj	17906	placeholder_scorpioncageempty	quests/quest_scorpcatcher	configs/scorpcatcher.obj	medium	scorpion cage; scorpcatcher quest
-obj	17913	placeholder_scorpioncagefull	quests/quest_scorpcatcher	configs/scorpcatcher.obj	medium	scorpion cage; scorpcatcher quest
+obj	17907	placeholder_scorpioncagea	quests/quest_scorpcatcher	scorpcatcher.obj	medium	scorpion cage; scorpcatcher quest
+obj	17908	placeholder_scorpioncageab	quests/quest_scorpcatcher	scorpcatcher.obj	medium	scorpion cage; scorpcatcher quest
+obj	17909	placeholder_scorpioncageac	quests/quest_scorpcatcher	scorpcatcher.obj	medium	scorpion cage; scorpcatcher quest
+obj	17910	placeholder_scorpioncageb	quests/quest_scorpcatcher	scorpcatcher.obj	medium	scorpion cage; scorpcatcher quest
+obj	17911	placeholder_scorpioncagebc	quests/quest_scorpcatcher	scorpcatcher.obj	medium	scorpion cage; scorpcatcher quest
+obj	17912	placeholder_scorpioncagec	quests/quest_scorpcatcher	scorpcatcher.obj	medium	scorpion cage; scorpcatcher quest
+obj	17906	placeholder_scorpioncageempty	quests/quest_scorpcatcher	scorpcatcher.obj	medium	scorpion cage; scorpcatcher quest
+obj	17913	placeholder_scorpioncagefull	quests/quest_scorpcatcher	scorpcatcher.obj	medium	scorpion cage; scorpcatcher quest
 obj	30971	placeholder_scrambled_egg	stay	-	high	placeholder; no home evidence
 obj	16787	placeholder_scrawled_note1	stay	-	high	placeholder; no home evidence
 obj	16788	placeholder_scrawled_note2	stay	-	high	placeholder; no home evidence
 obj	16789	placeholder_scrawled_note3	stay	-	high	placeholder; no home evidence
-obj	30905	placeholder_scroll_case_beginner_major	minigames/game_trail	configs/trail.obj	medium	clue scroll cases; trail
-obj	30903	placeholder_scroll_case_beginner_minor	minigames/game_trail	configs/trail.obj	medium	clue scroll cases; trail
-obj	30909	placeholder_scroll_case_easy_major	minigames/game_trail	configs/trail.obj	medium	clue scroll cases; trail
-obj	30907	placeholder_scroll_case_easy_minor	minigames/game_trail	configs/trail.obj	medium	clue scroll cases; trail
-obj	30921	placeholder_scroll_case_elite_major	minigames/game_trail	configs/trail.obj	medium	clue scroll cases; trail
-obj	30919	placeholder_scroll_case_elite_minor	minigames/game_trail	configs/trail.obj	medium	clue scroll cases; trail
-obj	30917	placeholder_scroll_case_hard_major	minigames/game_trail	configs/trail.obj	medium	clue scroll cases; trail
-obj	30915	placeholder_scroll_case_hard_minor	minigames/game_trail	configs/trail.obj	medium	clue scroll cases; trail
-obj	4125	black_armoured_boots	general	configs/black_armour.obj	medium	used by drops, quest, combat tables
-obj	30925	placeholder_scroll_case_master_major	minigames/game_trail	configs/trail.obj	medium	clue scroll cases; trail
-obj	30923	placeholder_scroll_case_master_minor	minigames/game_trail	configs/trail.obj	medium	clue scroll cases; trail
-obj	30913	placeholder_scroll_case_medium_major	minigames/game_trail	configs/trail.obj	medium	clue scroll cases; trail
-obj	30911	placeholder_scroll_case_medium_minor	minigames/game_trail	configs/trail.obj	medium	clue scroll cases; trail
-obj	30927	placeholder_scroll_case_mimic	minigames/game_trail	configs/trail.obj	medium	clue scroll cases; trail
+obj	30905	placeholder_scroll_case_beginner_major	minigames/game_trail	trail.obj	medium	clue scroll cases; trail
+obj	30903	placeholder_scroll_case_beginner_minor	minigames/game_trail	trail.obj	medium	clue scroll cases; trail
+obj	30909	placeholder_scroll_case_easy_major	minigames/game_trail	trail.obj	medium	clue scroll cases; trail
+obj	30907	placeholder_scroll_case_easy_minor	minigames/game_trail	trail.obj	medium	clue scroll cases; trail
+obj	30921	placeholder_scroll_case_elite_major	minigames/game_trail	trail.obj	medium	clue scroll cases; trail
+obj	30919	placeholder_scroll_case_elite_minor	minigames/game_trail	trail.obj	medium	clue scroll cases; trail
+obj	30917	placeholder_scroll_case_hard_major	minigames/game_trail	trail.obj	medium	clue scroll cases; trail
+obj	30915	placeholder_scroll_case_hard_minor	minigames/game_trail	trail.obj	medium	clue scroll cases; trail
+obj	4125	black_armoured_boots	general	black_armour.obj	medium	used by drops, quest, combat tables
+obj	30925	placeholder_scroll_case_master_major	minigames/game_trail	trail.obj	medium	clue scroll cases; trail
+obj	30923	placeholder_scroll_case_master_minor	minigames/game_trail	trail.obj	medium	clue scroll cases; trail
+obj	30913	placeholder_scroll_case_medium_major	minigames/game_trail	trail.obj	medium	clue scroll cases; trail
+obj	30911	placeholder_scroll_case_medium_minor	minigames/game_trail	trail.obj	medium	clue scroll cases; trail
+obj	30927	placeholder_scroll_case_mimic	minigames/game_trail	trail.obj	medium	clue scroll cases; trail
 obj	20239	placeholder_scroll_charge_dragonstone	stay	-	high	placeholder; no home evidence
 obj	22676	placeholder_scroll_sack	stay	-	high	placeholder; no home evidence
 obj	17053	placeholder_scruffy_note	stay	-	high	placeholder; no home evidence
@@ -90,20 +90,20 @@ obj	19243	placeholder_scrying_orb_full	stay	-	high	placeholder; no home evidence
 obj	19244	placeholder_scrying_orb_empty	stay	-	high	placeholder; no home evidence
 obj	28802	placeholder_scurriuspet	stay	-	high	placeholder; no home evidence
 obj	31396	placeholder_sea_shell	stay	-	high	placeholder; no home evidence
-obj	17751	placeholder_seaslug_torch	quests/quest_seaslug	configs/seaslug.obj	medium	stem seaslug; seaslug quest
-obj	17747	placeholder_seasluginv	quests/quest_seaslug	configs/seaslug.obj	medium	stem seaslug; seaslug quest
+obj	17751	placeholder_seaslug_torch	quests/quest_seaslug	seaslug.obj	medium	stem seaslug; seaslug quest
+obj	17747	placeholder_seasluginv	quests/quest_seaslug	seaslug.obj	medium	stem seaslug; seaslug quest
 obj	16514	placeholder_seasoned_sardine	stay	-	high	placeholder; no home evidence
 obj	15473	placeholder_seaturtle	stay	-	high	placeholder; no home evidence
 obj	15474	placeholder_seaweed	stay	-	high	placeholder; no home evidence
 obj	18806	placeholder_seaweed_fishfood_box	stay	-	high	placeholder; no home evidence
 obj	21491	placeholder_seaweed_seed	stay	-	high	placeholder; no home evidence
 obj	13877	placeholder_secateurs	stay	-	high	placeholder; no home evidence
-obj	16477	placeholder_secret_ghost_boots	quests/quest_curseoftheemptylord	configs/curseoftheemptylord.obj	medium	stem secret_ghost; declared folder
-obj	16479	placeholder_secret_ghost_bottom	quests/quest_curseoftheemptylord	configs/curseoftheemptylord.obj	medium	stem secret_ghost; declared folder
-obj	16482	placeholder_secret_ghost_cloak	quests/quest_curseoftheemptylord	configs/curseoftheemptylord.obj	medium	stem secret_ghost; declared folder
-obj	16481	placeholder_secret_ghost_gloves	quests/quest_curseoftheemptylord	configs/curseoftheemptylord.obj	medium	stem secret_ghost; declared folder
-obj	16480	placeholder_secret_ghost_hat	quests/quest_curseoftheemptylord	configs/curseoftheemptylord.obj	medium	stem secret_ghost; declared folder
-obj	16478	placeholder_secret_ghost_top	quests/quest_curseoftheemptylord	configs/curseoftheemptylord.obj	medium	stem secret_ghost; declared folder
+obj	16477	placeholder_secret_ghost_boots	quests/quest_curseoftheemptylord	curseoftheemptylord.obj	medium	stem secret_ghost; declared folder
+obj	16479	placeholder_secret_ghost_bottom	quests/quest_curseoftheemptylord	curseoftheemptylord.obj	medium	stem secret_ghost; declared folder
+obj	16482	placeholder_secret_ghost_cloak	quests/quest_curseoftheemptylord	curseoftheemptylord.obj	medium	stem secret_ghost; declared folder
+obj	16481	placeholder_secret_ghost_gloves	quests/quest_curseoftheemptylord	curseoftheemptylord.obj	medium	stem secret_ghost; declared folder
+obj	16480	placeholder_secret_ghost_hat	quests/quest_curseoftheemptylord	curseoftheemptylord.obj	medium	stem secret_ghost; declared folder
+obj	16478	placeholder_secret_ghost_top	quests/quest_curseoftheemptylord	curseoftheemptylord.obj	medium	stem secret_ghost; declared folder
 obj	18469	placeholder_seed_box	stay	-	high	placeholder; no home evidence
 obj	33578	placeholder_seeking_adamant_arrow	stay	-	high	placeholder; no home evidence
 obj	33590	placeholder_seeking_amethyst_arrow	stay	-	high	placeholder; no home evidence
@@ -114,7 +114,7 @@ obj	33548	placeholder_seeking_headless_arrow	stay	-	high	placeholder; no home ev
 obj	33560	placeholder_seeking_iron_arrow	stay	-	high	placeholder; no home evidence
 obj	33572	placeholder_seeking_mithril_arrow	stay	-	high	placeholder; no home evidence
 obj	33584	placeholder_seeking_rune_arrow	stay	-	high	placeholder; no home evidence
-loc	23922	sos_death_portal	areas/area_stronghold	configs/stronghold.loc	high	placed stronghold; stronghold script
+loc	23922	sos_death_portal	areas/area_stronghold	stronghold.loc	high	placed stronghold; stronghold script
 obj	33602	placeholder_seeking_slayer_broad_arrows	stay	-	high	placeholder; no home evidence
 obj	33566	placeholder_seeking_steel_arrow	stay	-	high	placeholder; no home evidence
 obj	28306	placeholder_seer_icon	stay	-	high	placeholder; no home evidence
@@ -125,10 +125,10 @@ obj	18677	placeholder_seers_headband_hard	stay	-	high	placeholder; no home evide
 obj	18676	placeholder_seers_headband_medium	stay	-	high	placeholder; no home evidence
 obj	24199	placeholder_seren_halo	stay	-	high	placeholder; no home evidence
 obj	24152	placeholder_seren_halo_broken	stay	-	high	placeholder; no home evidence
-obj	15317	placeholder_serpentine_helm_charged	minigames/minigame_zulrah	configs/zulrah.obj	medium	serpentine helm; zulrah drop
-obj	15318	placeholder_serpentine_helm_charged_cyan	minigames/minigame_zulrah	configs/zulrah.obj	medium	serpentine helm; zulrah drop
-obj	15319	placeholder_serpentine_helm_charged_red	minigames/minigame_zulrah	configs/zulrah.obj	medium	serpentine helm; zulrah drop
-obj	15316	placeholder_serpentine_visage	minigames/minigame_zulrah	configs/zulrah.obj	medium	serpentine helm; zulrah drop
+obj	15317	placeholder_serpentine_helm_charged	minigames/minigame_zulrah	zulrah.obj	medium	serpentine helm; zulrah drop
+obj	15318	placeholder_serpentine_helm_charged_cyan	minigames/minigame_zulrah	zulrah.obj	medium	serpentine helm; zulrah drop
+obj	15319	placeholder_serpentine_helm_charged_red	minigames/minigame_zulrah	zulrah.obj	medium	serpentine helm; zulrah drop
+obj	15316	placeholder_serpentine_visage	minigames/minigame_zulrah	zulrah.obj	medium	serpentine helm; zulrah drop
 obj	13936	placeholder_set_adamant_legs	stay	-	high	placeholder; no home evidence
 obj	13940	placeholder_set_adamant_legs_gold	stay	-	high	placeholder; no home evidence
 obj	13938	placeholder_set_adamant_legs_trim	stay	-	high	placeholder; no home evidence
@@ -151,7 +151,7 @@ obj	13927	placeholder_set_black_skirt_trim	stay	-	high	placeholder; no home evid
 obj	31138	placeholder_set_blood_moon_armour	stay	-	high	placeholder; no home evidence
 obj	31165	placeholder_set_bloodbark_armour	stay	-	high	placeholder; no home evidence
 obj	31141	placeholder_set_blue_moon_armour	stay	-	high	placeholder; no home evidence
-loc	24959	chefdoor_open	doors	configs/doors.loc	medium	open state of chefdoor in doors
+loc	24959	chefdoor_open	doors	doors.loc	medium	open state of chefdoor in doors
 obj	13966	placeholder_set_book_balance	stay	-	high	placeholder; no home evidence
 obj	13969	placeholder_set_book_darkness	stay	-	high	placeholder; no home evidence
 obj	13968	placeholder_set_book_law	stay	-	high	placeholder; no home evidence
@@ -223,7 +223,7 @@ obj	21281	placeholder_set_obsidian_armour	stay	-	high	placeholder; no home evide
 obj	13976	placeholder_set_partyhat	stay	-	high	placeholder; no home evidence
 obj	13942	placeholder_set_rune_legs	stay	-	high	placeholder; no home evidence
 obj	13960	placeholder_set_rune_legs_ancient	stay	-	high	placeholder; no home evidence
-obj	29083	1dosemoonlightpotion	skill_herblore	configs/herblore.obj	medium	moonlight potion dose; herblore product
+obj	29083	1dosemoonlightpotion	skill_herblore	herblore.obj	medium	moonlight potion dose; herblore product
 obj	13956	placeholder_set_rune_legs_armadyl	stay	-	high	placeholder; no home evidence
 obj	13958	placeholder_set_rune_legs_bandos	stay	-	high	placeholder; no home evidence
 obj	13946	placeholder_set_rune_legs_gold	stay	-	high	placeholder; no home evidence
@@ -248,7 +248,7 @@ obj	20378	placeholder_set_steel_legs_trim	stay	-	high	placeholder; no home evide
 obj	13923	placeholder_set_steel_skirt	stay	-	high	placeholder; no home evidence
 obj	20387	placeholder_set_steel_skirt_gold	stay	-	high	placeholder; no home evidence
 obj	20381	placeholder_set_steel_skirt_trim	stay	-	high	placeholder; no home evidence
-obj	29426	placeholder_set_sunfire_fanatic	minigames/minigame_colosseum	configs/colosseum.obj	medium	sunfire fanatic; colosseum reward
+obj	29426	placeholder_set_sunfire_fanatic	minigames/minigame_colosseum	colosseum.obj	medium	sunfire fanatic; colosseum reward
 obj	13963	placeholder_set_supercombat_potion	stay	-	high	placeholder; no home evidence
 obj	31162	placeholder_set_swampbark_armour	stay	-	high	placeholder; no home evidence
 obj	31147	placeholder_set_torva_armour	stay	-	high	placeholder; no home evidence

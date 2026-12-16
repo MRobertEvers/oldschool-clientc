@@ -36,9 +36,9 @@ already; what was wrong was everything around them:
   - `scripts/leprechaun_tree.rs2`: the leprechaun tree, the Dramen tree, the staff, the shed door and the completion;
   - `scripts/shamus.rs2`, `scripts/tree_spirit.rs2`, `scripts/zanaris_journal.rs2`;
   - `configs/quest_zanaris.npc` (the spirit's death delay, the zombies), `configs/quest_zanaris.varp` (the spirit-killed mark).
-- `areas/area_lumbridge/scripts/zanaris_camp.rs2` (the four adventurers).
-- `areas/area_entrana/scripts/{cave_monk,entrana_dungeon}.rs2` (the monk, the ladder, the magic door).
-- `interface_questjournal/scripts/quest_overview_start.rs2` (the overview's start text).
+- `areas/area_lumbridge/osrs243/zanaris_camp.rs2` (the four adventurers).
+- `areas/area_entrana/osrs243/{cave_monk,entrana_dungeon}.rs2` (the monk, the ladder, the magic door).
+- `interface_questjournal/osrs243/quest_overview_start.rs2` (the overview's start text).
 
 **Test:** `test/quests/zanaris.lua` follows the recorded flow (the warrior's recorded path with the confirm,
 Shamus's "How does it fit in a shed then?" branch, Take-boat, the tree click after the kill that

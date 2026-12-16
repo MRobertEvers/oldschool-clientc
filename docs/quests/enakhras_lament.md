@@ -1,7 +1,7 @@
 # Enakhra's Lament modernization audit
 
 > **Layout note (2026-12-15).** Parts of this page predate the current content layout: every
-> record is now authored whole in one home under `server/scripts/<rev>/<area or feature>/configs/`,
+> record is now authored whole in one home under `scripts/<area or feature>/<rev>/`,
 > named by `pack/<world>/<type>.packsources` (docs/PACK_REVCONFIG.md, "The content layout as it is").
 > Where it names a `configs/<rev>/all.<type>` export, a `*.generated.<type>` layer or a tracked
 > `_unpack`, read the record in its home; a server-only param is a `server_param=` line.
@@ -125,16 +125,16 @@ Mandatory shared/cache surfaces:
 
 | Path / subsystem | Relationship | Audit result / required ownership |
 | --- | --- | --- |
-| `skill_mining/scripts/mining.rs2` and `configs/mine.dbrow` | Quarry sandstone/granite | Real 35/45 Mining gates, weighted tiers, depletion, and XP exist. The quest must accept all sandstone weights, not only 5 kg |
-| `skill_crafting/scripts/gem/uncut_gem.rs2` | Shared chisel dispatcher | Correct place to dispatch 5 kg granite, but the quest proc must enforce phase, chosen head, 50 Crafting, timing, and recovery |
-| `ladders_stairs/configs/maplink.dbrow` | Temple ladders | Exact rows exist for central and pillar ladders. Quest-specific exact triggers currently preempt them without calling `~maplink_try` |
+| `skill_mining/osrs243/mining.rs2` and `configs/mine.dbrow` | Quarry sandstone/granite | Real 35/45 Mining gates, weighted tiers, depletion, and XP exist. The quest must accept all sandstone weights, not only 5 kg |
+| `skill_crafting/osrs243/gem/uncut_gem.rs2` | Shared chisel dispatcher | Correct place to dispatch 5 kg granite, but the quest proc must enforce phase, chosen head, 50 Crafting, timing, and recovery |
+| `ladders_stairs/osrs243/maplink.dbrow` | Temple ladders | Exact rows exist for central and pillar ladders. Quest-specific exact triggers currently preempt them without calling `~maplink_try` |
 | `configs/osrs243/all.loc` and map placements | Doors, boulders, statue, pedestal, puzzles, wall, rubble | Required variants/transforms exist, including depleted rubble and barrier. Standalone doors require an authored unlock-and-transient-pass policy |
-| `areas/world/configs/m49_45.spawn` | Quarry actors | Lazim is correctly spawned at 3191,2926,0 |
-| `areas/world/configs/m48_145.spawn` | Temple actors | Puzzle actors and first Boneguard wrapper exist. `enakh_akthanakos_boneguard` does not; only a default-hidden freed-Akthanakos wrapper occupies 3105,9297,1 |
-| `skill_combat/scripts/player/spells/crumble_undead.rs2` | Real cast path | Consumes runes, rolls accuracy, and plays combat spell effects, but rejects the quest guard as a normal unattackable NPC; add a quest-special success adapter instead of bypassing the cast |
-| `quests/scripts/questpoints.rs2` | Completion UI/QP/count | Correct shared reward presentation; cannot make the preceding item/state transaction atomic |
-| `interface_questjournal/scripts/quest_journal.rs2` | Quest-list dispatch | Correctly calls `~enakhraslament_journal` for the native row |
-| `quests/scripts/quest_cheat.rs2` | `::complete` adapter | Idempotently writes 70 only. It does not prove XP, item, forms, charge, or downstream integration |
+| `areas/world/osrs243/m49_45.spawn` | Quarry actors | Lazim is correctly spawned at 3191,2926,0 |
+| `areas/world/osrs243/m48_145.spawn` | Temple actors | Puzzle actors and first Boneguard wrapper exist. `enakh_akthanakos_boneguard` does not; only a default-hidden freed-Akthanakos wrapper occupies 3105,9297,1 |
+| `skill_combat/osrs243/player/spells/crumble_undead.rs2` | Real cast path | Consumes runes, rolls accuracy, and plays combat spell effects, but rejects the quest guard as a normal unattackable NPC; add a quest-special success adapter instead of bypassing the cast |
+| `quests/osrs243/questpoints.rs2` | Completion UI/QP/count | Correct shared reward presentation; cannot make the preceding item/state transaction atomic |
+| `interface_questjournal/osrs243/quest_journal.rs2` | Quest-list dispatch | Correctly calls `~enakhraslament_journal` for the native row |
+| `quests/osrs243/quest_cheat.rs2` | `::complete` adapter | Idempotently writes 70 only. It does not prove XP, item, forms, charge, or downstream integration |
 | `interface_diaries/` | Desert Diary | Area/tier counters exist, but repository search finds no Camulet-teleport task hook |
 | Desert Treasure II | Downstream quest | Its native prerequisite contract names dbrow pack index 40, but no local gameplay prerequisite consumer currently verifies Enakhra's Lament end state |
 

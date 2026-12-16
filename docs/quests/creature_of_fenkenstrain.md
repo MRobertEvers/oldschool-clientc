@@ -1,7 +1,7 @@
 # Creature of Fenkenstrain modernization audit
 
 > **Layout note (2026-12-15).** Parts of this page predate the current content layout: every
-> record is now authored whole in one home under `server/scripts/<rev>/<area or feature>/configs/`,
+> record is now authored whole in one home under `scripts/<area or feature>/<rev>/`,
 > named by `pack/<world>/<type>.packsources` (docs/PACK_REVCONFIG.md, "The content layout as it is").
 > Where it names a `configs/<rev>/all.<type>` export, a `*.generated.<type>` layer or a tracked
 > `_unpack`, read the record in its home; a server-only param is a `server_param=` line.
@@ -225,11 +225,11 @@ Mandatory cross-directory surfaces include:
 | `configs/osrs243/all.npc` | Doctor, tower Doctor, Rologarth forms, Gardener multis, and three Experiment variants |
 | `configs/osrs243/all.loc` | Sign, bookcases, memorials, graves, keyed doors, chest, cupboard, cane pile, fireplace, table, conductor, clock, stairs/ladders |
 | `configs/osrs243/all.obj` | Brain, amulets, keys, body parts, brush/canes, mould/conductor, letter/journal, and Ring of Charos |
-| `areas/world/configs/m54_54.spawn` | World pickled-brain spawn at `(3492, 3474)` |
-| `areas/world/configs/m55_55.spawn` | Native castle Doctor/Gardener/Rologarth placements and state-driven tower actors |
-| `areas/world/configs/m54_155.spawn`, `m55_155.spawn` | Full shared Experiment Cave population already placed |
-| `areas/area_canifis/scripts/werewolfinnkeeper.rs2` | Roavar dialogue currently exposes brain purchase only after the shifted “hired” state |
-| `drop_tables/scripts/wiki_experiment.rs2` | Level-25 variants currently drop cavern keys without quest/key checks |
+| `areas/world/osrs243/m54_54.spawn` | World pickled-brain spawn at `(3492, 3474)` |
+| `areas/world/osrs243/m55_55.spawn` | Native castle Doctor/Gardener/Rologarth placements and state-driven tower actors |
+| `areas/world/osrs243/m54_155.spawn`, `m55_155.spawn` | Full shared Experiment Cave population already placed |
+| `areas/area_canifis/osrs243/werewolfinnkeeper.rs2` | Roavar dialogue currently exposes brain purchase only after the shifted “hired” state |
+| `drop_tables/osrs243/wiki_experiment.rs2` | Level-25 variants currently drop cavern keys without quest/key checks |
 | generic doors | Mausoleum and shed doors open without quest-specific keys; tower closed form is exact-bound by quest |
 | generic ladders/stairs maplinks | Castle and cave topology should be used instead of direct teleports |
 | Crafting furnace/jewellery system | Must own silver conductor option, level check, bar use, and 50 Crafting XP |
@@ -238,8 +238,8 @@ Mandatory cross-directory surfaces include:
 | Rag and Bone Man II / Experiment drops | Partial cave unlock and optional Experiment bone |
 | Werewolf Agility Course | Reward access implementation was not found in focused production search |
 | `interface_questjournal` | Correctly dispatches the dbrow to `~fenkenstrain_journal`, which reads the wrong carrier |
-| `quests/scripts/questpoints.rs2` | Modern completion scroll/QP/count/jingle lifecycle |
-| `quests/scripts/quest_cheat.rs2` | Correctly targets native varp but leaves authored consumers incomplete |
+| `quests/osrs243/questpoints.rs2` | Modern completion scroll/QP/count/jingle lifecycle |
+| `quests/osrs243/quest_cheat.rs2` | Correctly targets native varp but leaves authored consumers incomplete |
 | POH crest logic | Correctly checks native `%fenk_quest`; preserve it during unification |
 
 No legacy IF1 panel open or raw numeric entity ID occurs in the quest root.

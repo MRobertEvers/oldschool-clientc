@@ -1,257 +1,257 @@
 type	id	name	home_folder	home_file	confidence	reason
-npc	15200	sailing_great_white_shark	sailing	configs/sailing.npc	high	stem sailing; port task bounty
-npc	15201	sailing_great_white_shark_dead	sailing	configs/sailing.npc	high	stem sailing; port task bounty
-npc	15196	sailing_hammerhead_shark	sailing	configs/sailing.npc	high	stem sailing; port task bounty
-npc	15197	sailing_hammerhead_shark_dead	sailing	configs/sailing.npc	high	stem sailing; port task bounty
-npc	15045	sailing_islands_last_light_parrot	sailing	configs/sailing.npc	high	stem sailing_islands
-npc	15048	sailing_islands_last_light_parrot_gone	sailing	configs/sailing.npc	high	stem sailing_islands
-npc	15046	sailing_islands_last_light_parrot_noop	sailing	configs/sailing.npc	high	stem sailing_islands
-npc	15047	sailing_islands_last_light_parrot_op	sailing	configs/sailing.npc	high	stem sailing_islands
-npc	15220	sailing_manta_ray	sailing	configs/sailing.npc	high	stem sailing; port task bounty
-npc	15221	sailing_manta_ray_dead	sailing	configs/sailing.npc	high	stem sailing; port task bounty
-npc	15202	sailing_narwhal	sailing	configs/sailing.npc	high	stem sailing; port task bounty
-npc	15203	sailing_narwhal_dead	sailing	configs/sailing.npc	high	stem sailing; port task bounty
-npc	15683	sailing_npc_boat_combat_crew_captain_1	sailing	configs/sailing.npc	high	stem sailing_npc_boat
-npc	15684	sailing_npc_boat_combat_crew_captain_2	sailing	configs/sailing.npc	high	stem sailing_npc_boat
-npc	15687	sailing_npc_boat_combat_crew_test_captain	sailing	configs/sailing.npc	high	stem sailing_npc_boat
-npc	15686	sailing_npc_boat_combat_crew_test_mage	sailing	configs/sailing.npc	high	stem sailing_npc_boat
-npc	15685	sailing_npc_boat_combat_crew_test_range	sailing	configs/sailing.npc	high	stem sailing_npc_boat
-npc	15677	sailing_npc_boat_combat_crew_trr_1	sailing	configs/sailing.npc	high	stem sailing_npc_boat
-npc	15678	sailing_npc_boat_combat_crew_trr_2	sailing	configs/sailing.npc	high	stem sailing_npc_boat
-npc	15679	sailing_npc_boat_combat_crew_trr_3	sailing	configs/sailing.npc	high	stem sailing_npc_boat
-npc	15680	sailing_npc_boat_combat_crew_trr_4	sailing	configs/sailing.npc	high	stem sailing_npc_boat
-npc	15681	sailing_npc_boat_combat_crew_trr_5	sailing	configs/sailing.npc	high	stem sailing_npc_boat
-loc	55786	coa_mastaba_inner_stairs_up	quests/quest_curseofarrav	configs/curseofarrav.loc	medium	stem coa_ Curse of Arrav; mastaba
-npc	15682	sailing_npc_boat_combat_crew_trr_6	sailing	configs/sailing.npc	high	stem sailing_npc_boat
-npc	15688	sailing_npc_boat_combat_pirate_wreckage	sailing	configs/sailing.npc	high	stem sailing_npc_boat
-npc	15204	sailing_orca	sailing	configs/sailing.npc	high	stem sailing; port task bounty
-npc	15205	sailing_orca_dead	sailing	configs/sailing.npc	high	stem sailing; port task bounty
-npc	15222	sailing_osprey	sailing	configs/sailing.npc	high	stem sailing; port task bounty
-npc	15223	sailing_osprey_dead	sailing	configs/sailing.npc	high	stem sailing; port task bounty
-npc	15206	sailing_pygmy_kraken	sailing	configs/sailing.npc	high	stem sailing; port task bounty
-npc	15207	sailing_pygmy_kraken_dead	sailing	configs/sailing.npc	high	stem sailing; port task bounty
-npc	15230	sailing_sea_mogre	sailing	configs/sailing.npc	high	stem sailing; port task bounty
-npc	15232	sailing_sea_mogre_f	sailing	configs/sailing.npc	high	stem sailing; mogre family
-npc	15231	sailing_sea_mogre_dead	sailing	configs/sailing.npc	high	stem sailing; port task bounty
-npc	15233	sailing_sea_mogre_dead_f	sailing	configs/sailing.npc	high	stem sailing; mogre family
-npc	15490	sailing_sea_stormy_cloud	sailing	configs/sailing.npc	high	stem sailing_sea
-npc	15491	sailing_sea_stormy_lightning_strike	sailing	configs/sailing.npc	high	stem sailing_sea
-npc	15492	sailing_sea_stormy_lightning_strike_boat	sailing	configs/sailing.npc	high	stem sailing_sea
-npc	3904	sailing_shipyard_worker_11	quests/quest_grandtree	configs/quest_grandtree.npc	medium	old id; lostcity grandtree shipyard
-npc	3905	sailing_shipyard_worker_12	quests/quest_grandtree	configs/quest_grandtree.npc	medium	old id; lostcity grandtree shipyard
-npc	15353	sailing_shipyard_worker_0	sailing	configs/sailing.npc	medium	stem sailing_shipyard; new id
-npc	15355	sailing_shipyard_worker_2	sailing	configs/sailing.npc	medium	stem sailing_shipyard; new id
-npc	15356	sailing_shipyard_worker_3	sailing	configs/sailing.npc	medium	stem sailing_shipyard; new id
-npc	15358	sailing_shipyard_worker_5	sailing	configs/sailing.npc	medium	stem sailing_shipyard; new id
-npc	15359	sailing_shipyard_worker_6	sailing	configs/sailing.npc	medium	stem sailing_shipyard; new id
-npc	15360	sailing_shipyard_worker_7	sailing	configs/sailing.npc	medium	stem sailing_shipyard; new id
-npc	15361	sailing_shipyard_worker_8	sailing	configs/sailing.npc	medium	stem sailing_shipyard; new id
-npc	15362	sailing_shipyard_worker_9	sailing	configs/sailing.npc	medium	stem sailing_shipyard; new id
-npc	9	sailing_skylark	sailing	configs/sailing.npc	medium	stem sailing; bird
-npc	15208	sailing_spined_kraken	sailing	configs/sailing.npc	high	stem sailing; port task bounty
-npc	15209	sailing_spined_kraken_dead	sailing	configs/sailing.npc	high	stem sailing; port task bounty
-npc	15218	sailing_stingray	sailing	configs/sailing.npc	high	stem sailing; port task bounty
-npc	15219	sailing_stingray_dead	sailing	configs/sailing.npc	high	stem sailing; port task bounty
-obj	10549	barbassault_penance_runner_hat	minigames/minigame_barbarianassault	configs/barbarianassault.obj	medium	stem barbassault; penance runner hat
-npc	15228	sailing_tern	sailing	configs/sailing.npc	high	stem sailing; port task bounty
-npc	15229	sailing_tern_dead	sailing	configs/sailing.npc	high	stem sailing; port task bounty
-npc	15198	sailing_tiger_shark	sailing	configs/sailing.npc	high	stem sailing; port task bounty
-npc	15199	sailing_tiger_shark_dead	sailing	configs/sailing.npc	high	stem sailing; port task bounty
-npc	15575	sailing_tiger_shark_noop	sailing	configs/sailing.npc	high	stem sailing; tiger shark family
-npc	1327	sailing_transport_tyras_guard	quests/quest_regicide	configs/quest_regicide.npc	medium	Tyras guard; tyras camp placement
-npc	15212	sailing_vampyre_kraken	sailing	configs/sailing.npc	high	stem sailing; port task bounty
-npc	15213	sailing_vampyre_kraken_dead	sailing	configs/sailing.npc	high	stem sailing; port task bounty
-npc	15576	sailing_veiled_kraken	sailing	configs/sailing.npc	high	stem sailing; port task bounty
-npc	15577	sailing_veiled_kraken_dead	sailing	configs/sailing.npc	high	stem sailing; port task bounty
-npc	2905	salamander_black	skill_hunter	configs/hunter.npc	high	hunter net dbrow owner
-npc	304	salarin_the_twisted	areas/area_yanille	configs/yanille.npc	high	placed yanille high; lostcity yanille
-npc	8694	salesman_ranging	areas/port_sarim	configs/port_sarim.npc	medium	lostcity port_sarim; axe shop salesman
-npc	12030	sammy_servil_vis	quests/quest_arena	configs/quest_arena.npc	high	owner quest_arena; Sammy Servil
-npc	12031	sammy_servil_vis_noop	quests/quest_arena	configs/quest_arena.npc	high	Sammy Servil arena variant
-npc	3964	san_tojalon	quests/quest_legends	configs/quest_legends.npc	medium	lostcity legends; same square as ranalph
+npc	15200	sailing_great_white_shark	sailing	sailing.npc	high	stem sailing; port task bounty
+npc	15201	sailing_great_white_shark_dead	sailing	sailing.npc	high	stem sailing; port task bounty
+npc	15196	sailing_hammerhead_shark	sailing	sailing.npc	high	stem sailing; port task bounty
+npc	15197	sailing_hammerhead_shark_dead	sailing	sailing.npc	high	stem sailing; port task bounty
+npc	15045	sailing_islands_last_light_parrot	sailing	sailing.npc	high	stem sailing_islands
+npc	15048	sailing_islands_last_light_parrot_gone	sailing	sailing.npc	high	stem sailing_islands
+npc	15046	sailing_islands_last_light_parrot_noop	sailing	sailing.npc	high	stem sailing_islands
+npc	15047	sailing_islands_last_light_parrot_op	sailing	sailing.npc	high	stem sailing_islands
+npc	15220	sailing_manta_ray	sailing	sailing.npc	high	stem sailing; port task bounty
+npc	15221	sailing_manta_ray_dead	sailing	sailing.npc	high	stem sailing; port task bounty
+npc	15202	sailing_narwhal	sailing	sailing.npc	high	stem sailing; port task bounty
+npc	15203	sailing_narwhal_dead	sailing	sailing.npc	high	stem sailing; port task bounty
+npc	15683	sailing_npc_boat_combat_crew_captain_1	sailing	sailing.npc	high	stem sailing_npc_boat
+npc	15684	sailing_npc_boat_combat_crew_captain_2	sailing	sailing.npc	high	stem sailing_npc_boat
+npc	15687	sailing_npc_boat_combat_crew_test_captain	sailing	sailing.npc	high	stem sailing_npc_boat
+npc	15686	sailing_npc_boat_combat_crew_test_mage	sailing	sailing.npc	high	stem sailing_npc_boat
+npc	15685	sailing_npc_boat_combat_crew_test_range	sailing	sailing.npc	high	stem sailing_npc_boat
+npc	15677	sailing_npc_boat_combat_crew_trr_1	sailing	sailing.npc	high	stem sailing_npc_boat
+npc	15678	sailing_npc_boat_combat_crew_trr_2	sailing	sailing.npc	high	stem sailing_npc_boat
+npc	15679	sailing_npc_boat_combat_crew_trr_3	sailing	sailing.npc	high	stem sailing_npc_boat
+npc	15680	sailing_npc_boat_combat_crew_trr_4	sailing	sailing.npc	high	stem sailing_npc_boat
+npc	15681	sailing_npc_boat_combat_crew_trr_5	sailing	sailing.npc	high	stem sailing_npc_boat
+loc	55786	coa_mastaba_inner_stairs_up	quests/quest_curseofarrav	curseofarrav.loc	medium	stem coa_ Curse of Arrav; mastaba
+npc	15682	sailing_npc_boat_combat_crew_trr_6	sailing	sailing.npc	high	stem sailing_npc_boat
+npc	15688	sailing_npc_boat_combat_pirate_wreckage	sailing	sailing.npc	high	stem sailing_npc_boat
+npc	15204	sailing_orca	sailing	sailing.npc	high	stem sailing; port task bounty
+npc	15205	sailing_orca_dead	sailing	sailing.npc	high	stem sailing; port task bounty
+npc	15222	sailing_osprey	sailing	sailing.npc	high	stem sailing; port task bounty
+npc	15223	sailing_osprey_dead	sailing	sailing.npc	high	stem sailing; port task bounty
+npc	15206	sailing_pygmy_kraken	sailing	sailing.npc	high	stem sailing; port task bounty
+npc	15207	sailing_pygmy_kraken_dead	sailing	sailing.npc	high	stem sailing; port task bounty
+npc	15230	sailing_sea_mogre	sailing	sailing.npc	high	stem sailing; port task bounty
+npc	15232	sailing_sea_mogre_f	sailing	sailing.npc	high	stem sailing; mogre family
+npc	15231	sailing_sea_mogre_dead	sailing	sailing.npc	high	stem sailing; port task bounty
+npc	15233	sailing_sea_mogre_dead_f	sailing	sailing.npc	high	stem sailing; mogre family
+npc	15490	sailing_sea_stormy_cloud	sailing	sailing.npc	high	stem sailing_sea
+npc	15491	sailing_sea_stormy_lightning_strike	sailing	sailing.npc	high	stem sailing_sea
+npc	15492	sailing_sea_stormy_lightning_strike_boat	sailing	sailing.npc	high	stem sailing_sea
+npc	3904	sailing_shipyard_worker_11	quests/quest_grandtree	quest_grandtree.npc	medium	old id; lostcity grandtree shipyard
+npc	3905	sailing_shipyard_worker_12	quests/quest_grandtree	quest_grandtree.npc	medium	old id; lostcity grandtree shipyard
+npc	15353	sailing_shipyard_worker_0	sailing	sailing.npc	medium	stem sailing_shipyard; new id
+npc	15355	sailing_shipyard_worker_2	sailing	sailing.npc	medium	stem sailing_shipyard; new id
+npc	15356	sailing_shipyard_worker_3	sailing	sailing.npc	medium	stem sailing_shipyard; new id
+npc	15358	sailing_shipyard_worker_5	sailing	sailing.npc	medium	stem sailing_shipyard; new id
+npc	15359	sailing_shipyard_worker_6	sailing	sailing.npc	medium	stem sailing_shipyard; new id
+npc	15360	sailing_shipyard_worker_7	sailing	sailing.npc	medium	stem sailing_shipyard; new id
+npc	15361	sailing_shipyard_worker_8	sailing	sailing.npc	medium	stem sailing_shipyard; new id
+npc	15362	sailing_shipyard_worker_9	sailing	sailing.npc	medium	stem sailing_shipyard; new id
+npc	9	sailing_skylark	sailing	sailing.npc	medium	stem sailing; bird
+npc	15208	sailing_spined_kraken	sailing	sailing.npc	high	stem sailing; port task bounty
+npc	15209	sailing_spined_kraken_dead	sailing	sailing.npc	high	stem sailing; port task bounty
+npc	15218	sailing_stingray	sailing	sailing.npc	high	stem sailing; port task bounty
+npc	15219	sailing_stingray_dead	sailing	sailing.npc	high	stem sailing; port task bounty
+obj	10549	barbassault_penance_runner_hat	minigames/minigame_barbarianassault	barbarianassault.obj	medium	stem barbassault; penance runner hat
+npc	15228	sailing_tern	sailing	sailing.npc	high	stem sailing; port task bounty
+npc	15229	sailing_tern_dead	sailing	sailing.npc	high	stem sailing; port task bounty
+npc	15198	sailing_tiger_shark	sailing	sailing.npc	high	stem sailing; port task bounty
+npc	15199	sailing_tiger_shark_dead	sailing	sailing.npc	high	stem sailing; port task bounty
+npc	15575	sailing_tiger_shark_noop	sailing	sailing.npc	high	stem sailing; tiger shark family
+npc	1327	sailing_transport_tyras_guard	quests/quest_regicide	quest_regicide.npc	medium	Tyras guard; tyras camp placement
+npc	15212	sailing_vampyre_kraken	sailing	sailing.npc	high	stem sailing; port task bounty
+npc	15213	sailing_vampyre_kraken_dead	sailing	sailing.npc	high	stem sailing; port task bounty
+npc	15576	sailing_veiled_kraken	sailing	sailing.npc	high	stem sailing; port task bounty
+npc	15577	sailing_veiled_kraken_dead	sailing	sailing.npc	high	stem sailing; port task bounty
+npc	2905	salamander_black	skill_hunter	hunter.npc	high	hunter net dbrow owner
+npc	304	salarin_the_twisted	areas/area_yanille	yanille.npc	high	placed yanille high; lostcity yanille
+npc	8694	salesman_ranging	areas/port_sarim	port_sarim.npc	medium	lostcity port_sarim; axe shop salesman
+npc	12030	sammy_servil_vis	quests/quest_arena	quest_arena.npc	high	owner quest_arena; Sammy Servil
+npc	12031	sammy_servil_vis_noop	quests/quest_arena	quest_arena.npc	high	Sammy Servil arena variant
+npc	3964	san_tojalon	quests/quest_legends	quest_legends.npc	medium	lostcity legends; same square as ranalph
 npc	9457	sanctuary_ghost	stay	-	medium	no placement or refs
-npc	5044	sanfew	areas/area_taverly	configs/taverly.npc	high	placed taverly high; lostcity taverly
-npc	3833	sang_boat	quests/quest_darknessofhallowvale	configs/darknessofhallowvale.npc	low	stem sang_ myq3 family
-npc	3834	sang_boat_test	quests/quest_darknessofhallowvale	configs/darknessofhallowvale.npc	low	stem sang_ myq3 family
-npc	3697	sang_myq3_female_juvenile_held	quests/quest_darknessofhallowvale	configs/darknessofhallowvale.npc	medium	stem myq3; vampyre meiyerditch
-npc	3695	sang_myq3_female_juvinate	quests/quest_darknessofhallowvale	configs/darknessofhallowvale.npc	medium	stem myq3; placed meiyerditch
-npc	3699	sang_myq3_female_juvinate_held	quests/quest_darknessofhallowvale	configs/darknessofhallowvale.npc	medium	stem myq3; vampyre meiyerditch
-npc	3756	sang_myq3_female_walk_ns_vyrewatch_1	quests/quest_darknessofhallowvale	configs/darknessofhallowvale.npc	medium	stem myq3; vyrewatch
-npc	3757	sang_myq3_female_walk_ns_vyrewatch_2	quests/quest_darknessofhallowvale	configs/darknessofhallowvale.npc	medium	stem myq3; vyrewatch
-npc	3758	sang_myq3_female_walk_ns_vyrewatch_3	quests/quest_darknessofhallowvale	configs/darknessofhallowvale.npc	medium	stem myq3; vyrewatch
-npc	3759	sang_myq3_female_walk_ns_vyrewatch_4	quests/quest_darknessofhallowvale	configs/darknessofhallowvale.npc	medium	stem myq3; vyrewatch
-npc	3696	sang_myq3_male_juvenile_held	quests/quest_darknessofhallowvale	configs/darknessofhallowvale.npc	medium	stem myq3; vampyre meiyerditch
-npc	3694	sang_myq3_male_juvinate	quests/quest_darknessofhallowvale	configs/darknessofhallowvale.npc	medium	stem myq3; placed meiyerditch
-npc	3698	sang_myq3_male_juvinate_held	quests/quest_darknessofhallowvale	configs/darknessofhallowvale.npc	medium	stem myq3; vampyre meiyerditch
-npc	16660	tfa_guardian_unshielded	areas/area_guthixian_archive	configs/guthixian_archive.npc	high	stem tfa_; script folder archive
-npc	3700	sang_myq3_male_juvinate_pouch_tray	quests/quest_darknessofhallowvale	configs/darknessofhallowvale.npc	medium	stem myq3; juvinate variant
-npc	3760	sang_myq3_male_walk_ns_vyrewatch_1	quests/quest_darknessofhallowvale	configs/darknessofhallowvale.npc	medium	stem myq3; vyrewatch
-npc	3761	sang_myq3_male_walk_ns_vyrewatch_2	quests/quest_darknessofhallowvale	configs/darknessofhallowvale.npc	medium	stem myq3; vyrewatch
-npc	3762	sang_myq3_male_walk_ns_vyrewatch_3	quests/quest_darknessofhallowvale	configs/darknessofhallowvale.npc	medium	stem myq3; vyrewatch
-npc	3763	sang_myq3_male_walk_ns_vyrewatch_4	quests/quest_darknessofhallowvale	configs/darknessofhallowvale.npc	medium	stem myq3; vyrewatch
-npc	16227	sangvesti_drakan_pursuing	quests/quest_sinsofthefather	configs/sinsofthefather.npc	low	Lowerniel Drakan; vampyre quest
-npc	12602	santa_transmog	seasonal	configs/seasonal.npc	medium	Santa event transmog
-npc	8715	sarachnis_mage_spawn	minigames/minigame_sarachnis	configs/sarachnis.npc	high	stem sarachnis; boss spawn
-npc	8714	sarachnis_melee_spawn	minigames/minigame_sarachnis	configs/sarachnis.npc	high	stem sarachnis; boss spawn
-npc	2144	sarachnispet	minigames/minigame_sarachnis	configs/sarachnis.npc	medium	stem sarachnis; pet
-npc	11160	sarachnispet_blue	minigames/minigame_sarachnis	configs/sarachnis.npc	medium	stem sarachnis; pet
-npc	11159	sarachnispet_orange	minigames/minigame_sarachnis	configs/sarachnis.npc	medium	stem sarachnis; pet
-npc	6633	saradomin_pet	areas/area_godwars	configs/godwars.npc	medium	Zilyana pet; godwars boss
-npc	1335	sarim_pub_drinker_1	areas/port_sarim	configs/port_sarim.npc	high	stem sarim; placed port sarim
-npc	1338	sarim_seagull_pier	npc	configs/seagull.npc	medium	generic seagull many areas
-npc	1339	sarim_seagull_pier_big	npc	configs/seagull.npc	medium	generic seagull many areas
-npc	14938	sarim_seagull_pier_big_outdoors	npc	configs/seagull.npc	medium	generic seagull many areas
-npc	1791	sarim_wydin	areas/port_sarim	configs/port_sarim.npc	high	stem sarim; lostcity port_sarim
-npc	4374	scared_skavid	quests/quest_itwatchtower	configs/quest_itwatchtower.npc	medium	watchtower skavid; placed yanille
-npc	2871	scavvo	areas/varrock	configs/varrock.npc	high	placed varrock; lostcity varrock
-npc	6617	scorpia_guardian	bosses/boss_wilderness_singles	configs/bosses.npc	medium	Scorpia wilderness boss
-npc	5561	scorpiapet	bosses/boss_wilderness_singles	configs/bosses.npc	medium	Scorpia pet; wilderness boss
-npc	3024	scorpion	npc	configs/scorpion.npc	medium	generic scorpion many areas
-npc	14491	scrambled_chicken_egg_dead	quests/quest_scrambled	configs/scrambled.npc	high	stem scrambled; owner quest
-npc	14482	scrambled_chicken_egg_fallen	quests/quest_scrambled	configs/scrambled.npc	high	stem scrambled; placed varlamore
-npc	14490	scrambled_chicken_egg_visible	quests/quest_scrambled	configs/scrambled.npc	high	stem scrambled; owner quest
-npc	14493	scrambled_dragon_egg_dead	quests/quest_scrambled	configs/scrambled.npc	high	stem scrambled; owner quest
-npc	14484	scrambled_dragon_egg_fallen	quests/quest_scrambled	configs/scrambled.npc	high	stem scrambled; placed varlamore
-npc	14492	scrambled_dragon_egg_visible	quests/quest_scrambled	configs/scrambled.npc	high	stem scrambled; owner quest
-npc	14495	scrambled_jaguar_egg_dead	quests/quest_scrambled	configs/scrambled.npc	high	stem scrambled; owner quest
-varp	6093	varp_hc_stockmarket_rank79	player	configs/hc_stockmarket.varp	low	name family player varps
-npc	14486	scrambled_jaguar_egg_fallen	quests/quest_scrambled	configs/scrambled.npc	high	stem scrambled; placed varlamore
-npc	14494	scrambled_jaguar_egg_visible	quests/quest_scrambled	configs/scrambled.npc	high	stem scrambled; owner quest
-npc	7616	scurrius_pet	areas/area_misthalin_underground	configs/misthalin_underground.npc	low	Scurrius pet; rat boss family
-npc	282	seabird2	npc	configs/seabird.npc	medium	generic seabird many areas
-npc	283	seabird3	npc	configs/seabird.npc	medium	generic seabird many areas
-npc	11297	seagull	npc	configs/seagull.npc	medium	generic gull many areas
-npc	5061	seaslug	areas/area_fishing_platform	configs/fishing_platform.npc	high	placed platform high; lostcity platform
-npc	6107	secret_ghost4	npc	configs/secret_ghost.npc	medium	one stem across many areas
-npc	6108	secret_ghost5	npc	configs/secret_ghost.npc	medium	one stem across many areas
-npc	6109	secret_ghost6	npc	configs/secret_ghost.npc	medium	one stem across many areas
-npc	6110	secret_ghost7	npc	configs/secret_ghost.npc	medium	one stem across many areas
-npc	6111	secret_ghost8	npc	configs/secret_ghost.npc	medium	one stem across many areas
-npc	6114	secret_ghost11	npc	configs/secret_ghost.npc	medium	one stem across many areas
-npc	6117	secret_ghost14	npc	configs/secret_ghost.npc	medium	one stem across many areas
-npc	6122	secret_ghost15	npc	configs/secret_ghost.npc	medium	one stem across many areas
-npc	5231	seer	areas/area_seers	configs/seers.npc	high	placed seers high; lostcity seers
+npc	5044	sanfew	areas/area_taverly	taverly.npc	high	placed taverly high; lostcity taverly
+npc	3833	sang_boat	quests/quest_darknessofhallowvale	darknessofhallowvale.npc	low	stem sang_ myq3 family
+npc	3834	sang_boat_test	quests/quest_darknessofhallowvale	darknessofhallowvale.npc	low	stem sang_ myq3 family
+npc	3697	sang_myq3_female_juvenile_held	quests/quest_darknessofhallowvale	darknessofhallowvale.npc	medium	stem myq3; vampyre meiyerditch
+npc	3695	sang_myq3_female_juvinate	quests/quest_darknessofhallowvale	darknessofhallowvale.npc	medium	stem myq3; placed meiyerditch
+npc	3699	sang_myq3_female_juvinate_held	quests/quest_darknessofhallowvale	darknessofhallowvale.npc	medium	stem myq3; vampyre meiyerditch
+npc	3756	sang_myq3_female_walk_ns_vyrewatch_1	quests/quest_darknessofhallowvale	darknessofhallowvale.npc	medium	stem myq3; vyrewatch
+npc	3757	sang_myq3_female_walk_ns_vyrewatch_2	quests/quest_darknessofhallowvale	darknessofhallowvale.npc	medium	stem myq3; vyrewatch
+npc	3758	sang_myq3_female_walk_ns_vyrewatch_3	quests/quest_darknessofhallowvale	darknessofhallowvale.npc	medium	stem myq3; vyrewatch
+npc	3759	sang_myq3_female_walk_ns_vyrewatch_4	quests/quest_darknessofhallowvale	darknessofhallowvale.npc	medium	stem myq3; vyrewatch
+npc	3696	sang_myq3_male_juvenile_held	quests/quest_darknessofhallowvale	darknessofhallowvale.npc	medium	stem myq3; vampyre meiyerditch
+npc	3694	sang_myq3_male_juvinate	quests/quest_darknessofhallowvale	darknessofhallowvale.npc	medium	stem myq3; placed meiyerditch
+npc	3698	sang_myq3_male_juvinate_held	quests/quest_darknessofhallowvale	darknessofhallowvale.npc	medium	stem myq3; vampyre meiyerditch
+npc	16660	tfa_guardian_unshielded	areas/area_guthixian_archive	guthixian_archive.npc	high	stem tfa_; script folder archive
+npc	3700	sang_myq3_male_juvinate_pouch_tray	quests/quest_darknessofhallowvale	darknessofhallowvale.npc	medium	stem myq3; juvinate variant
+npc	3760	sang_myq3_male_walk_ns_vyrewatch_1	quests/quest_darknessofhallowvale	darknessofhallowvale.npc	medium	stem myq3; vyrewatch
+npc	3761	sang_myq3_male_walk_ns_vyrewatch_2	quests/quest_darknessofhallowvale	darknessofhallowvale.npc	medium	stem myq3; vyrewatch
+npc	3762	sang_myq3_male_walk_ns_vyrewatch_3	quests/quest_darknessofhallowvale	darknessofhallowvale.npc	medium	stem myq3; vyrewatch
+npc	3763	sang_myq3_male_walk_ns_vyrewatch_4	quests/quest_darknessofhallowvale	darknessofhallowvale.npc	medium	stem myq3; vyrewatch
+npc	16227	sangvesti_drakan_pursuing	quests/quest_sinsofthefather	sinsofthefather.npc	low	Lowerniel Drakan; vampyre quest
+npc	12602	santa_transmog	seasonal	seasonal.npc	medium	Santa event transmog
+npc	8715	sarachnis_mage_spawn	minigames/minigame_sarachnis	sarachnis.npc	high	stem sarachnis; boss spawn
+npc	8714	sarachnis_melee_spawn	minigames/minigame_sarachnis	sarachnis.npc	high	stem sarachnis; boss spawn
+npc	2144	sarachnispet	minigames/minigame_sarachnis	sarachnis.npc	medium	stem sarachnis; pet
+npc	11160	sarachnispet_blue	minigames/minigame_sarachnis	sarachnis.npc	medium	stem sarachnis; pet
+npc	11159	sarachnispet_orange	minigames/minigame_sarachnis	sarachnis.npc	medium	stem sarachnis; pet
+npc	6633	saradomin_pet	areas/area_godwars	godwars.npc	medium	Zilyana pet; godwars boss
+npc	1335	sarim_pub_drinker_1	areas/port_sarim	port_sarim.npc	high	stem sarim; placed port sarim
+npc	1338	sarim_seagull_pier	npc	seagull.npc	medium	generic seagull many areas
+npc	1339	sarim_seagull_pier_big	npc	seagull.npc	medium	generic seagull many areas
+npc	14938	sarim_seagull_pier_big_outdoors	npc	seagull.npc	medium	generic seagull many areas
+npc	1791	sarim_wydin	areas/port_sarim	port_sarim.npc	high	stem sarim; lostcity port_sarim
+npc	4374	scared_skavid	quests/quest_itwatchtower	quest_itwatchtower.npc	medium	watchtower skavid; placed yanille
+npc	2871	scavvo	areas/varrock	varrock.npc	high	placed varrock; lostcity varrock
+npc	6617	scorpia_guardian	bosses/boss_wilderness_singles	bosses.npc	medium	Scorpia wilderness boss
+npc	5561	scorpiapet	bosses/boss_wilderness_singles	bosses.npc	medium	Scorpia pet; wilderness boss
+npc	3024	scorpion	npc	scorpion.npc	medium	generic scorpion many areas
+npc	14491	scrambled_chicken_egg_dead	quests/quest_scrambled	scrambled.npc	high	stem scrambled; owner quest
+npc	14482	scrambled_chicken_egg_fallen	quests/quest_scrambled	scrambled.npc	high	stem scrambled; placed varlamore
+npc	14490	scrambled_chicken_egg_visible	quests/quest_scrambled	scrambled.npc	high	stem scrambled; owner quest
+npc	14493	scrambled_dragon_egg_dead	quests/quest_scrambled	scrambled.npc	high	stem scrambled; owner quest
+npc	14484	scrambled_dragon_egg_fallen	quests/quest_scrambled	scrambled.npc	high	stem scrambled; placed varlamore
+npc	14492	scrambled_dragon_egg_visible	quests/quest_scrambled	scrambled.npc	high	stem scrambled; owner quest
+npc	14495	scrambled_jaguar_egg_dead	quests/quest_scrambled	scrambled.npc	high	stem scrambled; owner quest
+varp	6093	varp_hc_stockmarket_rank79	player	hc_stockmarket.varp	low	name family player varps
+npc	14486	scrambled_jaguar_egg_fallen	quests/quest_scrambled	scrambled.npc	high	stem scrambled; placed varlamore
+npc	14494	scrambled_jaguar_egg_visible	quests/quest_scrambled	scrambled.npc	high	stem scrambled; owner quest
+npc	7616	scurrius_pet	areas/area_misthalin_underground	misthalin_underground.npc	low	Scurrius pet; rat boss family
+npc	282	seabird2	npc	seabird.npc	medium	generic seabird many areas
+npc	283	seabird3	npc	seabird.npc	medium	generic seabird many areas
+npc	11297	seagull	npc	seagull.npc	medium	generic gull many areas
+npc	5061	seaslug	areas/area_fishing_platform	fishing_platform.npc	high	placed platform high; lostcity platform
+npc	6107	secret_ghost4	npc	secret_ghost.npc	medium	one stem across many areas
+npc	6108	secret_ghost5	npc	secret_ghost.npc	medium	one stem across many areas
+npc	6109	secret_ghost6	npc	secret_ghost.npc	medium	one stem across many areas
+npc	6110	secret_ghost7	npc	secret_ghost.npc	medium	one stem across many areas
+npc	6111	secret_ghost8	npc	secret_ghost.npc	medium	one stem across many areas
+npc	6114	secret_ghost11	npc	secret_ghost.npc	medium	one stem across many areas
+npc	6117	secret_ghost14	npc	secret_ghost.npc	medium	one stem across many areas
+npc	6122	secret_ghost15	npc	secret_ghost.npc	medium	one stem across many areas
+npc	5231	seer	areas/area_seers	seers.npc	high	placed seers high; lostcity seers
 npc	4918	seth	stay	-	medium	no placement; only teleport ref
-npc	3449	shadow_dog_wild	quests/quest_deserttreasure	configs/deserttreasure.npc	medium	Shadow Hound; desert treasure dungeon
-npc	3509	shadow_maj_bouncer	quests/quest_generalsshadow	configs/generalsshadow.npc	medium	stem shadow_maj; generals shadow
-npc	3508	shadow_maj_bouncer_cutscene	quests/quest_generalsshadow	configs/generalsshadow.npc	medium	stem shadow_maj; generals shadow
-npc	3516	shadow_maj_ghost	quests/quest_generalsshadow	configs/generalsshadow.npc	high	stem shadow_maj; generals shadow
-npc	3510	shadow_maj_khazard	quests/quest_generalsshadow	configs/generalsshadow.npc	high	stem shadow_maj; General Khazard
-npc	6129	shadow_maj_multi_khazard	quests/quest_generalsshadow	configs/generalsshadow.npc	high	stem shadow_maj; miniquest dbrow
-npc	6132	shadow_maj_multi_scout3	quests/quest_generalsshadow	configs/generalsshadow.npc	high	stem shadow_maj; multi scout
-npc	3515	shadow_maj_seer	quests/quest_generalsshadow	configs/generalsshadow.npc	high	stem shadow_maj; Sin Seer
-npc	4642	shantay	areas/area_desert	configs/desert.npc	high	placed desert high; lostcity desert
-npc	1830	shark	areas/area_karamja	configs/karamja.npc	low	placed karamja; trawler hint weak
-npc	6905	shayzien_armour_1_combat	areas/area_shayzien	configs/shayzien.npc	high	stem shayzien_armour
-npc	6904	shayzien_armour_1_noncombat	areas/area_shayzien	configs/shayzien.npc	high	stem shayzien_armour
-npc	6907	shayzien_armour_2_combat	areas/area_shayzien	configs/shayzien.npc	high	stem shayzien_armour
-loc	14753	wild_doubledoor_open_l	doors	configs/doubledoors.loc	high	open variant of wild_doubledoor_l door
-npc	6906	shayzien_armour_2_noncombat	areas/area_shayzien	configs/shayzien.npc	high	stem shayzien_armour
-npc	6909	shayzien_armour_3_combat	areas/area_shayzien	configs/shayzien.npc	high	stem shayzien_armour
-npc	6908	shayzien_armour_3_noncombat	areas/area_shayzien	configs/shayzien.npc	high	stem shayzien_armour
-npc	6911	shayzien_armour_4_combat	areas/area_shayzien	configs/shayzien.npc	high	stem shayzien_armour
-npc	6910	shayzien_armour_4_noncombat	areas/area_shayzien	configs/shayzien.npc	high	stem shayzien_armour
-npc	6913	shayzien_armour_5_combat	areas/area_shayzien	configs/shayzien.npc	high	stem shayzien_armour
-npc	6912	shayzien_armour_5_noncombat	areas/area_shayzien	configs/shayzien.npc	high	stem shayzien_armour
-npc	11063	shayzien_bandit_1	areas/area_shayzien	configs/shayzien.npc	high	stem shayzien; placed shayzien
-npc	11064	shayzien_bandit_2	areas/area_shayzien	configs/shayzien.npc	high	stem shayzien; placed shayzien
-npc	11065	shayzien_bandit_3	areas/area_shayzien	configs/shayzien.npc	high	stem shayzien; placed shayzien
-npc	6863	shayzien_banker_f_east	areas/area_shayzien	configs/shayzien.npc	high	stem shayzien; placed shayzien
-npc	6860	shayzien_banker_m_east	areas/area_shayzien	configs/shayzien.npc	high	stem shayzien; placed shayzien
-npc	11044	shayzien_barmaid	areas/area_shayzien	configs/shayzien.npc	high	stem shayzien; placed shayzien
-npc	6867	shayzien_bosstent_engineer	areas/area_shayzien	configs/shayzien.npc	high	stem shayzien; placed shayzien
-npc	6866	shayzien_bosstent_logistics	areas/area_shayzien	configs/shayzien.npc	high	stem shayzien; placed shayzien
-npc	14197	shayzien_chasm_guard_axe_vis	areas/area_shayzien	configs/shayzien.npc	medium	stem shayzien; chasm guard
-npc	11050	shayzien_church_father	areas/area_shayzien	configs/shayzien.npc	high	stem shayzien; placed shayzien
-npc	11051	shayzien_church_woman	areas/area_shayzien	configs/shayzien.npc	high	stem shayzien; placed shayzien
-npc	11059	shayzien_commissioner	areas/area_shayzien	configs/shayzien.npc	high	stem shayzien; placed shayzien
-npc	6896	shayzien_criminal_1	areas/area_shayzien	configs/shayzien.npc	medium	stem shayzien; gangster
-npc	6897	shayzien_criminal_2	areas/area_shayzien	configs/shayzien.npc	medium	stem shayzien; gangster
-npc	6898	shayzien_criminal_3	areas/area_shayzien	configs/shayzien.npc	medium	stem shayzien; gangster
-npc	6899	shayzien_criminal_4	areas/area_shayzien	configs/shayzien.npc	medium	stem shayzien; gangster
-npc	6900	shayzien_criminal_boss_1_chatting	areas/area_shayzien	configs/shayzien.npc	medium	stem shayzien; gang boss
-npc	6901	shayzien_criminal_boss_1_fighting	areas/area_shayzien	configs/shayzien.npc	medium	stem shayzien; gang boss
-npc	6902	shayzien_criminal_boss_2_chatting	areas/area_shayzien	configs/shayzien.npc	medium	stem shayzien; gang boss
-npc	6903	shayzien_criminal_boss_2_fighting	areas/area_shayzien	configs/shayzien.npc	medium	stem shayzien; gang boss
-npc	11055	shayzien_dwarf	areas/area_shayzien	configs/shayzien.npc	high	stem shayzien; placed shayzien
-npc	11061	shayzien_eager_sergeant	areas/area_shayzien	configs/shayzien.npc	high	stem shayzien; placed shayzien
-npc	305	shayzien_generalstore	areas/area_shayzien	configs/shayzien.npc	high	stem shayzien; placed shayzien
-npc	6877	shayzien_handholds_guard	areas/area_shayzien	configs/shayzien.npc	medium	stem shayzien
-npc	8180	shayzien_historian	areas/area_shayzien	configs/shayzien.npc	high	stem shayzien; placed shayzien
-npc	6868	shayzien_lizardfighter_1	areas/area_shayzien	configs/shayzien.npc	high	stem shayzien; placed shayzien
-npc	6869	shayzien_lizardfighter_2	areas/area_shayzien	configs/shayzien.npc	high	stem shayzien; placed shayzien
-npc	6870	shayzien_lizardfighter_3	areas/area_shayzien	configs/shayzien.npc	high	stem shayzien; placed shayzien
-npc	6871	shayzien_lizardfighter_4	areas/area_shayzien	configs/shayzien.npc	high	stem shayzien; placed shayzien
-npc	7521	shayzien_lizardfighter_outside_1	areas/area_shayzien	configs/shayzien.npc	high	stem shayzien; placed shayzien
-npc	7522	shayzien_lizardfighter_outside_2	areas/area_shayzien	configs/shayzien.npc	high	stem shayzien; placed shayzien
-npc	7523	shayzien_lizardfighter_outside_3	areas/area_shayzien	configs/shayzien.npc	high	stem shayzien; placed shayzien
-npc	7524	shayzien_lizardfighter_outside_4	areas/area_shayzien	configs/shayzien.npc	high	stem shayzien; placed shayzien
-npc	11088	shayzien_necromancer	areas/area_shayzien	configs/shayzien.npc	high	stem shayzien; placed shayzien
-npc	6874	shayzien_nurse2	areas/area_shayzien	configs/shayzien.npc	high	stem shayzien; placed shayzien
-npc	11045	shayzien_pub_patron_1	areas/area_shayzien	configs/shayzien.npc	high	stem shayzien; placed shayzien
-npc	11047	shayzien_pub_patron_3	areas/area_shayzien	configs/shayzien.npc	high	stem shayzien; placed shayzien
-npc	11072	shayzien_soldier_m1	areas/area_shayzien	configs/shayzien.npc	high	stem shayzien; placed shayzien
-npc	11074	shayzien_soldier_m2	areas/area_shayzien	configs/shayzien.npc	high	stem shayzien; placed shayzien
-npc	11076	shayzien_soldier_m3	areas/area_shayzien	configs/shayzien.npc	high	stem shayzien; placed shayzien
-npc	11078	shayzien_soldier_m4	areas/area_shayzien	configs/shayzien.npc	high	stem shayzien; placed shayzien
-npc	11080	shayzien_soldier_f1	areas/area_shayzien	configs/shayzien.npc	high	stem shayzien; placed shayzien
-npc	11082	shayzien_soldier_f2	areas/area_shayzien	configs/shayzien.npc	high	stem shayzien; placed shayzien
-npc	11084	shayzien_soldier_f3	areas/area_shayzien	configs/shayzien.npc	high	stem shayzien; placed shayzien
-npc	11086	shayzien_soldier_f4	areas/area_shayzien	configs/shayzien.npc	high	stem shayzien; placed shayzien
-npc	11081	shayzien_soldier_f1_big	areas/area_shayzien	configs/shayzien.npc	high	stem shayzien; placed shayzien
-npc	11083	shayzien_soldier_f2_big	areas/area_shayzien	configs/shayzien.npc	high	stem shayzien; placed shayzien
-npc	11085	shayzien_soldier_f3_big	areas/area_shayzien	configs/shayzien.npc	high	stem shayzien; placed shayzien
-npc	11087	shayzien_soldier_f4_big	areas/area_shayzien	configs/shayzien.npc	high	stem shayzien; placed shayzien
-npc	11073	shayzien_soldier_m1_big	areas/area_shayzien	configs/shayzien.npc	high	stem shayzien; placed shayzien
-npc	11075	shayzien_soldier_m2_big	areas/area_shayzien	configs/shayzien.npc	high	stem shayzien; placed shayzien
-npc	11077	shayzien_soldier_m3_big	areas/area_shayzien	configs/shayzien.npc	high	stem shayzien; placed shayzien
-npc	11079	shayzien_soldier_m4_big	areas/area_shayzien	configs/shayzien.npc	high	stem shayzien; placed shayzien
-npc	6832	shayzien_wounded_down_1_east	areas/area_shayzien	configs/shayzien.npc	high	stem shayzien; placed shayzien
-npc	6826	shayzien_wounded_down_1_north	areas/area_shayzien	configs/shayzien.npc	high	stem shayzien; placed shayzien
-npc	6828	shayzien_wounded_down_1_south	areas/area_shayzien	configs/shayzien.npc	high	stem shayzien; placed shayzien
-npc	6830	shayzien_wounded_down_1_west	areas/area_shayzien	configs/shayzien.npc	high	stem shayzien; placed shayzien
-npc	6840	shayzien_wounded_down_2_east	areas/area_shayzien	configs/shayzien.npc	high	stem shayzien; placed shayzien
-npc	6834	shayzien_wounded_down_2_north	areas/area_shayzien	configs/shayzien.npc	high	stem shayzien; placed shayzien
-npc	6836	shayzien_wounded_down_2_south	areas/area_shayzien	configs/shayzien.npc	high	stem shayzien; placed shayzien
-npc	6838	shayzien_wounded_down_2_west	areas/area_shayzien	configs/shayzien.npc	high	stem shayzien; placed shayzien
-npc	6848	shayzien_wounded_down_3_east	areas/area_shayzien	configs/shayzien.npc	high	stem shayzien; placed shayzien
-npc	6842	shayzien_wounded_down_3_north	areas/area_shayzien	configs/shayzien.npc	high	stem shayzien; placed shayzien
-npc	6844	shayzien_wounded_down_3_south	areas/area_shayzien	configs/shayzien.npc	high	stem shayzien; placed shayzien
-npc	6846	shayzien_wounded_down_3_west	areas/area_shayzien	configs/shayzien.npc	high	stem shayzien; placed shayzien
-npc	6856	shayzien_wounded_down_4_east	areas/area_shayzien	configs/shayzien.npc	high	stem shayzien; placed shayzien
-npc	6850	shayzien_wounded_down_4_north	areas/area_shayzien	configs/shayzien.npc	high	stem shayzien; placed shayzien
-npc	6852	shayzien_wounded_down_4_south	areas/area_shayzien	configs/shayzien.npc	high	stem shayzien; placed shayzien
-npc	6854	shayzien_wounded_down_4_west	areas/area_shayzien	configs/shayzien.npc	high	stem shayzien; placed shayzien
-npc	8189	shayzienquest_gravedigger	areas/area_shayzien	configs/shayzien.npc	medium	stem shayzienquest; shayzien square
-npc	1178	sheepsheered	npc	configs/sheep.npc	medium	generic sheep many areas
-npc	2693	sheepunsheered	npc	configs/sheep.npc	medium	generic sheep many areas
-npc	5363	shilofishowner	areas/area_shilo	configs/shilo.npc	high	placed shilo high; lostcity shilo
-npc	5362	shilogeneralstore	areas/area_shilo	configs/shilo.npc	high	placed shilo high; lostcity shilo
-npc	3501	shilop	areas/varrock	configs/varrock.npc	high	placed varrock high; lostcity varrock
-npc	1165	shipmonk	areas/port_sarim	configs/port_sarim.npc	high	placed port sarim; lostcity port_sarim
-npc	1168	shipmonk2	areas/entrana	configs/entrana.npc	high	placed entrana; lostcity entrana
-npc	1169	shipmonk2_b	areas/entrana	configs/entrana.npc	high	placed entrana; shipmonk2 family
-npc	1170	shipmonk2_c	areas/entrana	configs/entrana.npc	high	placed entrana; shipmonk2 family
-npc	4734	shipyard_chief_mouser01	sailing	configs/sailing.npc	medium	stem shipyard; sailing shipyard animals
-npc	4735	shipyard_chief_mouser02	sailing	configs/sailing.npc	medium	stem shipyard; sailing shipyard animals
-npc	4289	shipyard_dog_ball	sailing	configs/sailing.npc	medium	stem shipyard; sailing shipyard animals
-npc	3907	shipyard_dog_noball	sailing	configs/sailing.npc	medium	stem shipyard; sailing shipyard animals
-npc	4290	shipyard_sailing_cat	sailing	configs/sailing.npc	medium	stem shipyard_sailing; cat
-npc	14807	shipyard_spotted_rae	sailing	configs/sailing.npc	medium	stem shipyard; sailing ray
-npc	1836	shootingstar_cosmic_entity_npc	minigames/game_shootingstars	configs/shootingstars.npc	high	stem shootingstar; star entity
-npc	1837	shootingstar_cosmic_entity_npc2	minigames/game_shootingstars	configs/shootingstars.npc	high	stem shootingstar; star entity
-npc	9459	shura	areas/area_morytania_underground	configs/morytania_underground.npc	medium	placed morytania underground map
-npc	9413	shura_1op	areas/area_morytania_underground	configs/morytania_underground.npc	medium	shura variant
-npc	9414	shura_2op	areas/area_morytania_underground	configs/morytania_underground.npc	medium	shura variant
-npc	3961	siegfried_erkle	areas/area_ardougne_east	configs/ardougne_east.npc	high	placed ardougne east; lostcity same
-npc	5423	sigbert_the_adventurer	areas/area_yanille	configs/yanille.npc	high	placed yanille high; lostcity yanille
-npc	8728	silk_merchant_ardougne	areas/area_ardougne_east	configs/ardougne_east.npc	high	placed ardougne east high; lostcity
-varp	1246	varp_xpdrops_woodcutting_start	interface_chrome	configs/xpdrops.varp	high	xpdrops varp family
-npc	2873	silk_trader	areas/area_alkharid	configs/alkharid.npc	high	placed alkharid high; lostcity alkharid
-npc	8722	silver_merchant_ardougne	areas/area_ardougne_east	configs/ardougne_east.npc	high	placed ardougne east high; lostcity
-npc	4771	sir_amik_varze	areas/area_falador	configs/falador.npc	high	placed falador high; lostcity falador
-npc	12086	sir_ceril_carnillean_cutscene	quests/quest_hazeelcult	configs/quest_hazeelcult.npc	medium	Carnillean family; Hazeel cult cast
-npc	3520	sir_gawain	areas/area_camelot	configs/camelot.npc	high	placed camelot high; lostcity camelot
-npc	3519	sir_lancelot	areas/area_camelot	configs/camelot.npc	high	placed camelot high; lostcity camelot
-npc	3526	sir_palomedes	areas/area_camelot	configs/camelot.npc	high	placed camelot high; lostcity camelot
-npc	5083	sir_prysin	areas/varrock	configs/varrock.npc	high	placed varrock high; lostcity varrock
+npc	3449	shadow_dog_wild	quests/quest_deserttreasure	deserttreasure.npc	medium	Shadow Hound; desert treasure dungeon
+npc	3509	shadow_maj_bouncer	quests/quest_generalsshadow	generalsshadow.npc	medium	stem shadow_maj; generals shadow
+npc	3508	shadow_maj_bouncer_cutscene	quests/quest_generalsshadow	generalsshadow.npc	medium	stem shadow_maj; generals shadow
+npc	3516	shadow_maj_ghost	quests/quest_generalsshadow	generalsshadow.npc	high	stem shadow_maj; generals shadow
+npc	3510	shadow_maj_khazard	quests/quest_generalsshadow	generalsshadow.npc	high	stem shadow_maj; General Khazard
+npc	6129	shadow_maj_multi_khazard	quests/quest_generalsshadow	generalsshadow.npc	high	stem shadow_maj; miniquest dbrow
+npc	6132	shadow_maj_multi_scout3	quests/quest_generalsshadow	generalsshadow.npc	high	stem shadow_maj; multi scout
+npc	3515	shadow_maj_seer	quests/quest_generalsshadow	generalsshadow.npc	high	stem shadow_maj; Sin Seer
+npc	4642	shantay	areas/area_desert	desert.npc	high	placed desert high; lostcity desert
+npc	1830	shark	areas/area_karamja	karamja.npc	low	placed karamja; trawler hint weak
+npc	6905	shayzien_armour_1_combat	areas/area_shayzien	shayzien.npc	high	stem shayzien_armour
+npc	6904	shayzien_armour_1_noncombat	areas/area_shayzien	shayzien.npc	high	stem shayzien_armour
+npc	6907	shayzien_armour_2_combat	areas/area_shayzien	shayzien.npc	high	stem shayzien_armour
+loc	14753	wild_doubledoor_open_l	doors	doubledoors.loc	high	open variant of wild_doubledoor_l door
+npc	6906	shayzien_armour_2_noncombat	areas/area_shayzien	shayzien.npc	high	stem shayzien_armour
+npc	6909	shayzien_armour_3_combat	areas/area_shayzien	shayzien.npc	high	stem shayzien_armour
+npc	6908	shayzien_armour_3_noncombat	areas/area_shayzien	shayzien.npc	high	stem shayzien_armour
+npc	6911	shayzien_armour_4_combat	areas/area_shayzien	shayzien.npc	high	stem shayzien_armour
+npc	6910	shayzien_armour_4_noncombat	areas/area_shayzien	shayzien.npc	high	stem shayzien_armour
+npc	6913	shayzien_armour_5_combat	areas/area_shayzien	shayzien.npc	high	stem shayzien_armour
+npc	6912	shayzien_armour_5_noncombat	areas/area_shayzien	shayzien.npc	high	stem shayzien_armour
+npc	11063	shayzien_bandit_1	areas/area_shayzien	shayzien.npc	high	stem shayzien; placed shayzien
+npc	11064	shayzien_bandit_2	areas/area_shayzien	shayzien.npc	high	stem shayzien; placed shayzien
+npc	11065	shayzien_bandit_3	areas/area_shayzien	shayzien.npc	high	stem shayzien; placed shayzien
+npc	6863	shayzien_banker_f_east	areas/area_shayzien	shayzien.npc	high	stem shayzien; placed shayzien
+npc	6860	shayzien_banker_m_east	areas/area_shayzien	shayzien.npc	high	stem shayzien; placed shayzien
+npc	11044	shayzien_barmaid	areas/area_shayzien	shayzien.npc	high	stem shayzien; placed shayzien
+npc	6867	shayzien_bosstent_engineer	areas/area_shayzien	shayzien.npc	high	stem shayzien; placed shayzien
+npc	6866	shayzien_bosstent_logistics	areas/area_shayzien	shayzien.npc	high	stem shayzien; placed shayzien
+npc	14197	shayzien_chasm_guard_axe_vis	areas/area_shayzien	shayzien.npc	medium	stem shayzien; chasm guard
+npc	11050	shayzien_church_father	areas/area_shayzien	shayzien.npc	high	stem shayzien; placed shayzien
+npc	11051	shayzien_church_woman	areas/area_shayzien	shayzien.npc	high	stem shayzien; placed shayzien
+npc	11059	shayzien_commissioner	areas/area_shayzien	shayzien.npc	high	stem shayzien; placed shayzien
+npc	6896	shayzien_criminal_1	areas/area_shayzien	shayzien.npc	medium	stem shayzien; gangster
+npc	6897	shayzien_criminal_2	areas/area_shayzien	shayzien.npc	medium	stem shayzien; gangster
+npc	6898	shayzien_criminal_3	areas/area_shayzien	shayzien.npc	medium	stem shayzien; gangster
+npc	6899	shayzien_criminal_4	areas/area_shayzien	shayzien.npc	medium	stem shayzien; gangster
+npc	6900	shayzien_criminal_boss_1_chatting	areas/area_shayzien	shayzien.npc	medium	stem shayzien; gang boss
+npc	6901	shayzien_criminal_boss_1_fighting	areas/area_shayzien	shayzien.npc	medium	stem shayzien; gang boss
+npc	6902	shayzien_criminal_boss_2_chatting	areas/area_shayzien	shayzien.npc	medium	stem shayzien; gang boss
+npc	6903	shayzien_criminal_boss_2_fighting	areas/area_shayzien	shayzien.npc	medium	stem shayzien; gang boss
+npc	11055	shayzien_dwarf	areas/area_shayzien	shayzien.npc	high	stem shayzien; placed shayzien
+npc	11061	shayzien_eager_sergeant	areas/area_shayzien	shayzien.npc	high	stem shayzien; placed shayzien
+npc	305	shayzien_generalstore	areas/area_shayzien	shayzien.npc	high	stem shayzien; placed shayzien
+npc	6877	shayzien_handholds_guard	areas/area_shayzien	shayzien.npc	medium	stem shayzien
+npc	8180	shayzien_historian	areas/area_shayzien	shayzien.npc	high	stem shayzien; placed shayzien
+npc	6868	shayzien_lizardfighter_1	areas/area_shayzien	shayzien.npc	high	stem shayzien; placed shayzien
+npc	6869	shayzien_lizardfighter_2	areas/area_shayzien	shayzien.npc	high	stem shayzien; placed shayzien
+npc	6870	shayzien_lizardfighter_3	areas/area_shayzien	shayzien.npc	high	stem shayzien; placed shayzien
+npc	6871	shayzien_lizardfighter_4	areas/area_shayzien	shayzien.npc	high	stem shayzien; placed shayzien
+npc	7521	shayzien_lizardfighter_outside_1	areas/area_shayzien	shayzien.npc	high	stem shayzien; placed shayzien
+npc	7522	shayzien_lizardfighter_outside_2	areas/area_shayzien	shayzien.npc	high	stem shayzien; placed shayzien
+npc	7523	shayzien_lizardfighter_outside_3	areas/area_shayzien	shayzien.npc	high	stem shayzien; placed shayzien
+npc	7524	shayzien_lizardfighter_outside_4	areas/area_shayzien	shayzien.npc	high	stem shayzien; placed shayzien
+npc	11088	shayzien_necromancer	areas/area_shayzien	shayzien.npc	high	stem shayzien; placed shayzien
+npc	6874	shayzien_nurse2	areas/area_shayzien	shayzien.npc	high	stem shayzien; placed shayzien
+npc	11045	shayzien_pub_patron_1	areas/area_shayzien	shayzien.npc	high	stem shayzien; placed shayzien
+npc	11047	shayzien_pub_patron_3	areas/area_shayzien	shayzien.npc	high	stem shayzien; placed shayzien
+npc	11072	shayzien_soldier_m1	areas/area_shayzien	shayzien.npc	high	stem shayzien; placed shayzien
+npc	11074	shayzien_soldier_m2	areas/area_shayzien	shayzien.npc	high	stem shayzien; placed shayzien
+npc	11076	shayzien_soldier_m3	areas/area_shayzien	shayzien.npc	high	stem shayzien; placed shayzien
+npc	11078	shayzien_soldier_m4	areas/area_shayzien	shayzien.npc	high	stem shayzien; placed shayzien
+npc	11080	shayzien_soldier_f1	areas/area_shayzien	shayzien.npc	high	stem shayzien; placed shayzien
+npc	11082	shayzien_soldier_f2	areas/area_shayzien	shayzien.npc	high	stem shayzien; placed shayzien
+npc	11084	shayzien_soldier_f3	areas/area_shayzien	shayzien.npc	high	stem shayzien; placed shayzien
+npc	11086	shayzien_soldier_f4	areas/area_shayzien	shayzien.npc	high	stem shayzien; placed shayzien
+npc	11081	shayzien_soldier_f1_big	areas/area_shayzien	shayzien.npc	high	stem shayzien; placed shayzien
+npc	11083	shayzien_soldier_f2_big	areas/area_shayzien	shayzien.npc	high	stem shayzien; placed shayzien
+npc	11085	shayzien_soldier_f3_big	areas/area_shayzien	shayzien.npc	high	stem shayzien; placed shayzien
+npc	11087	shayzien_soldier_f4_big	areas/area_shayzien	shayzien.npc	high	stem shayzien; placed shayzien
+npc	11073	shayzien_soldier_m1_big	areas/area_shayzien	shayzien.npc	high	stem shayzien; placed shayzien
+npc	11075	shayzien_soldier_m2_big	areas/area_shayzien	shayzien.npc	high	stem shayzien; placed shayzien
+npc	11077	shayzien_soldier_m3_big	areas/area_shayzien	shayzien.npc	high	stem shayzien; placed shayzien
+npc	11079	shayzien_soldier_m4_big	areas/area_shayzien	shayzien.npc	high	stem shayzien; placed shayzien
+npc	6832	shayzien_wounded_down_1_east	areas/area_shayzien	shayzien.npc	high	stem shayzien; placed shayzien
+npc	6826	shayzien_wounded_down_1_north	areas/area_shayzien	shayzien.npc	high	stem shayzien; placed shayzien
+npc	6828	shayzien_wounded_down_1_south	areas/area_shayzien	shayzien.npc	high	stem shayzien; placed shayzien
+npc	6830	shayzien_wounded_down_1_west	areas/area_shayzien	shayzien.npc	high	stem shayzien; placed shayzien
+npc	6840	shayzien_wounded_down_2_east	areas/area_shayzien	shayzien.npc	high	stem shayzien; placed shayzien
+npc	6834	shayzien_wounded_down_2_north	areas/area_shayzien	shayzien.npc	high	stem shayzien; placed shayzien
+npc	6836	shayzien_wounded_down_2_south	areas/area_shayzien	shayzien.npc	high	stem shayzien; placed shayzien
+npc	6838	shayzien_wounded_down_2_west	areas/area_shayzien	shayzien.npc	high	stem shayzien; placed shayzien
+npc	6848	shayzien_wounded_down_3_east	areas/area_shayzien	shayzien.npc	high	stem shayzien; placed shayzien
+npc	6842	shayzien_wounded_down_3_north	areas/area_shayzien	shayzien.npc	high	stem shayzien; placed shayzien
+npc	6844	shayzien_wounded_down_3_south	areas/area_shayzien	shayzien.npc	high	stem shayzien; placed shayzien
+npc	6846	shayzien_wounded_down_3_west	areas/area_shayzien	shayzien.npc	high	stem shayzien; placed shayzien
+npc	6856	shayzien_wounded_down_4_east	areas/area_shayzien	shayzien.npc	high	stem shayzien; placed shayzien
+npc	6850	shayzien_wounded_down_4_north	areas/area_shayzien	shayzien.npc	high	stem shayzien; placed shayzien
+npc	6852	shayzien_wounded_down_4_south	areas/area_shayzien	shayzien.npc	high	stem shayzien; placed shayzien
+npc	6854	shayzien_wounded_down_4_west	areas/area_shayzien	shayzien.npc	high	stem shayzien; placed shayzien
+npc	8189	shayzienquest_gravedigger	areas/area_shayzien	shayzien.npc	medium	stem shayzienquest; shayzien square
+npc	1178	sheepsheered	npc	sheep.npc	medium	generic sheep many areas
+npc	2693	sheepunsheered	npc	sheep.npc	medium	generic sheep many areas
+npc	5363	shilofishowner	areas/area_shilo	shilo.npc	high	placed shilo high; lostcity shilo
+npc	5362	shilogeneralstore	areas/area_shilo	shilo.npc	high	placed shilo high; lostcity shilo
+npc	3501	shilop	areas/varrock	varrock.npc	high	placed varrock high; lostcity varrock
+npc	1165	shipmonk	areas/port_sarim	port_sarim.npc	high	placed port sarim; lostcity port_sarim
+npc	1168	shipmonk2	areas/entrana	entrana.npc	high	placed entrana; lostcity entrana
+npc	1169	shipmonk2_b	areas/entrana	entrana.npc	high	placed entrana; shipmonk2 family
+npc	1170	shipmonk2_c	areas/entrana	entrana.npc	high	placed entrana; shipmonk2 family
+npc	4734	shipyard_chief_mouser01	sailing	sailing.npc	medium	stem shipyard; sailing shipyard animals
+npc	4735	shipyard_chief_mouser02	sailing	sailing.npc	medium	stem shipyard; sailing shipyard animals
+npc	4289	shipyard_dog_ball	sailing	sailing.npc	medium	stem shipyard; sailing shipyard animals
+npc	3907	shipyard_dog_noball	sailing	sailing.npc	medium	stem shipyard; sailing shipyard animals
+npc	4290	shipyard_sailing_cat	sailing	sailing.npc	medium	stem shipyard_sailing; cat
+npc	14807	shipyard_spotted_rae	sailing	sailing.npc	medium	stem shipyard; sailing ray
+npc	1836	shootingstar_cosmic_entity_npc	minigames/game_shootingstars	shootingstars.npc	high	stem shootingstar; star entity
+npc	1837	shootingstar_cosmic_entity_npc2	minigames/game_shootingstars	shootingstars.npc	high	stem shootingstar; star entity
+npc	9459	shura	areas/area_morytania_underground	morytania_underground.npc	medium	placed morytania underground map
+npc	9413	shura_1op	areas/area_morytania_underground	morytania_underground.npc	medium	shura variant
+npc	9414	shura_2op	areas/area_morytania_underground	morytania_underground.npc	medium	shura variant
+npc	3961	siegfried_erkle	areas/area_ardougne_east	ardougne_east.npc	high	placed ardougne east; lostcity same
+npc	5423	sigbert_the_adventurer	areas/area_yanille	yanille.npc	high	placed yanille high; lostcity yanille
+npc	8728	silk_merchant_ardougne	areas/area_ardougne_east	ardougne_east.npc	high	placed ardougne east high; lostcity
+varp	1246	varp_xpdrops_woodcutting_start	interface_chrome	xpdrops.varp	high	xpdrops varp family
+npc	2873	silk_trader	areas/area_alkharid	alkharid.npc	high	placed alkharid high; lostcity alkharid
+npc	8722	silver_merchant_ardougne	areas/area_ardougne_east	ardougne_east.npc	high	placed ardougne east high; lostcity
+npc	4771	sir_amik_varze	areas/area_falador	falador.npc	high	placed falador high; lostcity falador
+npc	12086	sir_ceril_carnillean_cutscene	quests/quest_hazeelcult	quest_hazeelcult.npc	medium	Carnillean family; Hazeel cult cast
+npc	3520	sir_gawain	areas/area_camelot	camelot.npc	high	placed camelot high; lostcity camelot
+npc	3519	sir_lancelot	areas/area_camelot	camelot.npc	high	placed camelot high; lostcity camelot
+npc	3526	sir_palomedes	areas/area_camelot	camelot.npc	high	placed camelot high; lostcity camelot
+npc	5083	sir_prysin	areas/varrock	varrock.npc	high	placed varrock high; lostcity varrock

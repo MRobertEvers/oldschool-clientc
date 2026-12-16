@@ -8,7 +8,7 @@ Before this port, our quest was a quest-helper placeholder. Its "soft-skip" boxe
 dialogue reached the end through stage numbers that meant something else; none of its pages were
 OSRS text. The port replaces it whole:
 
-- `quest_pandemonium/scripts/pandemonium.rs2`: Port Sarim, the journal, the scroll.
+- `quest_pandemonium/osrs243/pandemonium.rs2`: Port Sarim, the journal, the scroll.
 - `pandemonium_boat.rs2`: Will and Anne's boat, the wreck, the overboard scene.
 - `pandemonium_island.rs2`: the island, the Shipyard, the raft legs, Old Grog.
 - `configs/pandemonium.{constant,spawn,npc}`.

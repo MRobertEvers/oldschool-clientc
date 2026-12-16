@@ -223,29 +223,29 @@ varp	6221	varp_6221	stay	-	high	numeric varbits only; no name or evidence
 varp	6264	varp_6264	stay	-	high	numeric varbits only; no name or evidence
 varp	684	varp_100_ogre	stay	-	high	name gives no clear home
 varp	683	varp_100_pirate_quest	stay	-	high	name gives no clear home
-varp	486	varp_abyssal_pouches1	skill_runecraft	configs/runecraft_pouch.varp	high	stem abyssal_pouches; essence pouch varbits
-varp	720	varp_abyssal_pouches2	skill_runecraft	configs/runecraft_pouch.varp	high	stem abyssal_pouches; essence pouch varbits
-varp	3393	varp_abyssal_pouches3	skill_runecraft	configs/runecraft_pouch.varp	high	stem abyssal_pouches; essence pouch varbits
-varp	2362	varp_adventurepath_1_path	minigames/minigame_adventurepath	configs/adventurepath.varp	high	stem adventurepath_; adventure path varbits
-varp	2361	varp_adventurepath_1_path_complete	minigames/minigame_adventurepath	configs/adventurepath.varp	high	stem adventurepath_; adventure path varbits
-varp	2365	varp_adventurepath_1_reward_f2p	minigames/minigame_adventurepath	configs/adventurepath.varp	high	stem adventurepath_; adventure path varbits
-varp	2366	varp_adventurepath_1_reward_p2p	minigames/minigame_adventurepath	configs/adventurepath.varp	high	stem adventurepath_; adventure path varbits
-varp	2364	varp_adventurepath_1_task	minigames/minigame_adventurepath	configs/adventurepath.varp	high	stem adventurepath_; adventure path varbits
-varp	2370	varp_adventurepath_filters	minigames/minigame_adventurepath	configs/adventurepath.varp	high	stem adventurepath_; adventure path varbits
-varp	2356	varp_adventurepath_general	minigames/minigame_adventurepath	configs/adventurepath.varp	high	stem adventurepath_; adventure path varbits
-varp	2359	varp_adventurepath_in_focus	minigames/minigame_adventurepath	configs/adventurepath.varp	high	stem adventurepath_; adventure path varbits
-varp	2738	varp_adventurepath_in_focus2	minigames/minigame_adventurepath	configs/adventurepath.varp	high	stem adventurepath_; adventure path varbits
-varp	2367	varp_adventurepath_path_reward_1_f2p	minigames/minigame_adventurepath	configs/adventurepath.varp	high	stem adventurepath_; adventure path varbits
-varp	2368	varp_adventurepath_path_reward_1_p2p	minigames/minigame_adventurepath	configs/adventurepath.varp	high	stem adventurepath_; adventure path varbits
-varp	2371	varp_adventurepath_reward_bit_1	minigames/minigame_adventurepath	configs/adventurepath.varp	high	stem adventurepath_; adventure path varbits
+varp	486	varp_abyssal_pouches1	skill_runecraft	runecraft_pouch.varp	high	stem abyssal_pouches; essence pouch varbits
+varp	720	varp_abyssal_pouches2	skill_runecraft	runecraft_pouch.varp	high	stem abyssal_pouches; essence pouch varbits
+varp	3393	varp_abyssal_pouches3	skill_runecraft	runecraft_pouch.varp	high	stem abyssal_pouches; essence pouch varbits
+varp	2362	varp_adventurepath_1_path	minigames/minigame_adventurepath	adventurepath.varp	high	stem adventurepath_; adventure path varbits
+varp	2361	varp_adventurepath_1_path_complete	minigames/minigame_adventurepath	adventurepath.varp	high	stem adventurepath_; adventure path varbits
+varp	2365	varp_adventurepath_1_reward_f2p	minigames/minigame_adventurepath	adventurepath.varp	high	stem adventurepath_; adventure path varbits
+varp	2366	varp_adventurepath_1_reward_p2p	minigames/minigame_adventurepath	adventurepath.varp	high	stem adventurepath_; adventure path varbits
+varp	2364	varp_adventurepath_1_task	minigames/minigame_adventurepath	adventurepath.varp	high	stem adventurepath_; adventure path varbits
+varp	2370	varp_adventurepath_filters	minigames/minigame_adventurepath	adventurepath.varp	high	stem adventurepath_; adventure path varbits
+varp	2356	varp_adventurepath_general	minigames/minigame_adventurepath	adventurepath.varp	high	stem adventurepath_; adventure path varbits
+varp	2359	varp_adventurepath_in_focus	minigames/minigame_adventurepath	adventurepath.varp	high	stem adventurepath_; adventure path varbits
+varp	2738	varp_adventurepath_in_focus2	minigames/minigame_adventurepath	adventurepath.varp	high	stem adventurepath_; adventure path varbits
+varp	2367	varp_adventurepath_path_reward_1_f2p	minigames/minigame_adventurepath	adventurepath.varp	high	stem adventurepath_; adventure path varbits
+varp	2368	varp_adventurepath_path_reward_1_p2p	minigames/minigame_adventurepath	adventurepath.varp	high	stem adventurepath_; adventure path varbits
+varp	2371	varp_adventurepath_reward_bit_1	minigames/minigame_adventurepath	adventurepath.varp	high	stem adventurepath_; adventure path varbits
 varp	4735	varp_aec_primary	stay	-	high	name gives no clear home
-varp	5671	varp_afk_bloodwood_tree	skill_afk	configs/afk.varp	medium	stem afk_; bloodwood tree varbits
-varp	640	varp_agility_pyramid	skill_agility	configs/agility.varp	medium	stem agility_pyramid; agility varbits
-varp	309	varp_agilityarena_varbit	minigames/game_agilityarena	configs/agilityarena.varp	high	stem agilityarena; single script folder
-varp	603	varp_agrith_region	levelup	configs/levelup.varp	medium	used by levelup_list varbits
+varp	5671	varp_afk_bloodwood_tree	skill_afk	afk.varp	medium	stem afk_; bloodwood tree varbits
+varp	640	varp_agility_pyramid	skill_agility	agility.varp	medium	stem agility_pyramid; agility varbits
+varp	309	varp_agilityarena_varbit	minigames/game_agilityarena	agilityarena.varp	high	stem agilityarena; single script folder
+varp	603	varp_agrith_region	levelup	levelup.varp	medium	used by levelup_list varbits
 varp	6245	varp_aide_noprotect	stay	-	high	name gives no clear home
-varp	1348	varp_alch_warning_value	skill_magic	configs/magic.varp	medium	alchemy warning varbits; real data
-varp	4429	varp_aldarin_general	areas/area_varlamore	configs/varlamore.varp	medium	aldarin varbits; Aldarin is in Varlamore
-varp	837	varp_aluft_minigame	quests/quest_aluftaloft	configs/quest_aluftaloft.varp	high	stem aluft_; declared quest folder
-varp	838	varp_aluft_minigame_2	quests/quest_aluftaloft	configs/quest_aluftaloft.varp	high	stem aluft_; declared quest folder
-varp	840	varp_aluft_temp	quests/quest_aluftaloft	configs/quest_aluftaloft.varp	high	stem aluft_; declared quest folder
+varp	1348	varp_alch_warning_value	skill_magic	magic.varp	medium	alchemy warning varbits; real data
+varp	4429	varp_aldarin_general	areas/area_varlamore	varlamore.varp	medium	aldarin varbits; Aldarin is in Varlamore
+varp	837	varp_aluft_minigame	quests/quest_aluftaloft	quest_aluftaloft.varp	high	stem aluft_; declared quest folder
+varp	838	varp_aluft_minigame_2	quests/quest_aluftaloft	quest_aluftaloft.varp	high	stem aluft_; declared quest folder
+varp	840	varp_aluft_temp	quests/quest_aluftaloft	quest_aluftaloft.varp	high	stem aluft_; declared quest folder

@@ -1,7 +1,7 @@
 # Inferno: which animations each monster can play (rig pass)
 
 > **Layout note (2026-12-15).** Parts of this page predate the current content layout: every
-> record is now authored whole in one home under `server/scripts/<rev>/<area or feature>/configs/`,
+> record is now authored whole in one home under `scripts/<area or feature>/<rev>/`,
 > named by `pack/<world>/<type>.packsources` (docs/PACK_REVCONFIG.md, "The content layout as it is").
 > Where it names a `configs/<rev>/all.<type>` export, a `*.generated.<type>` layer or a tracked
 > `_unpack`, read the record in its home; a server-only param is a `server_param=` line.
@@ -17,7 +17,7 @@ No Inferno sequence on any of these rigs carries an in-band frame sound, so no r
 It is corroboration from a load-bearing plugin constant, not a tier; the tables keep the method's tiers.
 
 **What compiles.** Every combat npc's generated ledger (`OSRS-Content/osrs-content/npc_combat/i/inferno_*.combat`)
-says `NOT COMPILED`: the authored blocks in `MI/configs/inferno.npc` win (MI = `server/scripts/osrs243/minigames/minigame_inferno/`).
+says `NOT COMPILED`: the authored blocks in `MI/configs/inferno.npc` win (MI = `scripts/minigames/minigame_inferno/osrs243/`).
 A ledger disagreement below is a defect in the ledger, not in what the game plays today; the authored value is given beside it.
 
 ## Jal-Nib (nibbler, 7691) -- rig 1688, closed, 5 seqs

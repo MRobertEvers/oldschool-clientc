@@ -1,257 +1,257 @@
 type	id	name	home_folder	home_file	confidence	reason
-spotanim	409	abyssal_demon_teleport	general	configs/abyssal_demon.spotanim	medium	teleport used by four features
-spotanim	1276	abyssal_font_splash	bosses/boss_abyssal_sire	configs/abyssal_sire.spotanim	low	abyssal font; near combat ids
-spotanim	332	abyssal_portal	quests/quest_soulsbane	configs/soulsbane.spotanim	low	portal; near soulsbane ids
-spotanim	1274	abyssal_spawn_projanim	bosses/boss_abyssal_sire	configs/abyssal_sire.spotanim	medium	abyssal_spawn is sire stem
-spotanim	1181	acb_crossbowbolt_travel	skill_combat	configs/combat.spotanim	medium	armadyl crossbow; names combat
-spotanim	301	acb_specialattack	skill_combat	configs/combat.spotanim	medium	armadyl crossbow; names combat
-spotanim	1486	adamant_dragon_poisonball	quests/quest_dragonslayer2	configs/dragonslayer2.spotanim	low	near dragonslayer2 ids
-spotanim	1487	adamant_dragon_poisonbang	quests/quest_dragonslayer2	configs/dragonslayer2.spotanim	low	near dragonslayer2 ids
-spotanim	600	agrith_nana_ranged	quests/quest_recipefordisaster	configs/recipefordisaster.spotanim	high	rfd cast; near recipefordisaster
-spotanim	801	aide_chalk_circle_static	seasonal	configs/seasonal.spotanim	low	names seasonal; near seasonal
-spotanim	1239	air_guitar_spotanim	interface_emote	configs/emote.spotanim	medium	emote spotanim
-spotanim	2934	amoxliatl_attack_proj	bosses/boss_amoxliatl	configs/amoxliatl.spotanim	medium	amoxliatl boss; neighbours homed there
-spotanim	4009	ancient_axe_special_spotanim_old	skill_combat	configs/combat.spotanim	medium	weapon or ammo effect; combat
-spotanim	4008	ancient_axe_special_spotanim_orn	skill_combat	configs/combat.spotanim	medium	weapon or ammo effect; combat
-spotanim	972	anma_ghost_amulet	quests/quest_animalmagnetism	configs/animalmagnetism.spotanim	high	names animalmagnetism; near
-spotanim	2802	antelope_moon_leap_proj1	skill_hunter	configs/hunter.spotanim	medium	antelope hunter creature
-spotanim	2803	antelope_moon_leap_proj2	skill_hunter	configs/hunter.spotanim	medium	antelope hunter creature
-spotanim	2800	antelope_sun_leap_proj1	skill_hunter	configs/hunter.spotanim	medium	antelope hunter creature
-spotanim	2801	antelope_sun_leap_proj2	skill_hunter	configs/hunter.spotanim	medium	antelope hunter creature
-spotanim	2636	antisanta_fly	seasonal	configs/seasonal.spotanim	medium	holiday or seasonal event
-spotanim	412	applebarrel_forcrush_spotanim	skill_farming	configs/farming.spotanim	medium	names farming; near farming
-spotanim	413	applebarrel_rotten_forcrush_spotanim	skill_farming	configs/farming.spotanim	medium	names farming; near farming
-spotanim	3955	aranei_drakan_bridge_cutscene_incinerate_death	quests/quest_bloodmoonrises	configs/bloodmoonrises.spotanim	medium	bloodmoon cast; near bloodmoonrises
-spotanim	3810	aranei_magic_cast	quests/quest_bloodmoonrises	configs/bloodmoonrises.spotanim	medium	bloodmoon cast; near bloodmoonrises
-spotanim	3811	aranei_magic_impact	quests/quest_bloodmoonrises	configs/bloodmoonrises.spotanim	medium	bloodmoon cast; near bloodmoonrises
-spotanim	130	fireblast_travel	skill_combat	configs/combat.spotanim	medium	spell dbrow homed skill_combat
-spotanim	3809	aranei_magic_travel	quests/quest_bloodmoonrises	configs/bloodmoonrises.spotanim	medium	bloodmoon cast; near bloodmoonrises
-spotanim	2927	araxyte_acid_spider_egg	bosses/boss_araxxor	configs/araxxor.spotanim	high	araxyte; names and near araxxor
-spotanim	2926	araxyte_acid_spider_explosion	bosses/boss_araxxor	configs/araxxor.spotanim	high	araxyte; names and near araxxor
-spotanim	2928	araxyte_explosive_spider_egg	bosses/boss_araxxor	configs/araxxor.spotanim	high	araxyte; names and near araxxor
-spotanim	2925	araxyte_explosive_spider_explosion	bosses/boss_araxxor	configs/araxxor.spotanim	high	araxyte; names and near araxxor
-spotanim	2929	araxyte_mirrorback_spider_egg	bosses/boss_araxxor	configs/araxxor.spotanim	high	araxyte; names and near araxxor
-spotanim	1747	armadyl_special_spotanim_gold	skill_combat	configs/combat.spotanim	medium	weapon or ammo effect; combat
-spotanim	2652	armoured_zombie_taxe_travel	skill_combat	configs/combat.spotanim	low	near skill_combat ids only
-spotanim	1692	arrow_glow_orange_launch	skill_combat	configs/combat.spotanim	medium	weapon or ammo effect; combat
-spotanim	1693	arrow_glow_orange_travel	skill_combat	configs/combat.spotanim	medium	weapon or ammo effect; combat
-spotanim	1690	arrow_glow_purple_launch	skill_combat	configs/combat.spotanim	medium	weapon or ammo effect; combat
-spotanim	1691	arrow_glow_purple_travel	skill_combat	configs/combat.spotanim	medium	weapon or ammo effect; combat
-spotanim	2368	arrow_heart01_travel01	skill_combat	configs/combat.spotanim	low	near skill_combat ids only
-spotanim	183	ballista_end	skill_combat	configs/combat.spotanim	medium	weapon or ammo effect; combat
-spotanim	344	ballista_special	skill_combat	configs/combat.spotanim	medium	weapon or ammo effect; combat
-spotanim	3037	bananablast_impact	general	configs/bananablast.spotanim	low	names general; near seasonal
-spotanim	1748	bandos_special_spotanim_gold	skill_combat	configs/combat.spotanim	medium	weapon or ammo effect; combat
-spotanim	337	banshee_scream	skill_slayer	configs/slayer.spotanim	low	banshee slayer monster
-spotanim	981	barbassualt_stunned	minigames/minigame_barbarianassault	configs/barbarianassault.spotanim	high	barbassault stem; names minigame
-spotanim	688	barrel1_fall_spotanim	minigames/minigame_warriorsguild	configs/warriorsguild.spotanim	low	near warriorsguild ids
-spotanim	687	barrel2_fall_spotanim	minigames/minigame_warriorsguild	configs/warriorsguild.spotanim	low	near warriorsguild ids
-spotanim	686	barrel3_fall_spotanim	minigames/minigame_warriorsguild	configs/warriorsguild.spotanim	low	near warriorsguild ids
-spotanim	685	barrel4_fall_spotanim	minigames/minigame_warriorsguild	configs/warriorsguild.spotanim	low	near warriorsguild ids
-spotanim	684	barrel5_fall_spotanim	minigames/minigame_warriorsguild	configs/warriorsguild.spotanim	low	near warriorsguild ids
-spotanim	1744	basilisk_knight_entomb_travel	minigames/minigame_toa	configs/toa.spotanim	low	names toa; near toa
-spotanim	1736	basilisk_knight_magic_impact	minigames/minigame_toa	configs/toa.spotanim	low	names toa; near toa
-spotanim	1735	basilisk_knight_magic_travel	minigames/minigame_toa	configs/toa.spotanim	low	names toa; near toa
-spotanim	2637	battlestaff_rat_bone_crafting_spotanim	skill_crafting	configs/crafting.spotanim	medium	names crafting
-spotanim	2493	beam_360_attack_vfx_01	general	configs/beam_360.spotanim	low	near general and colosseum
-spotanim	596	berty_sweet	quests/quest_recipefordisaster	configs/recipefordisaster.spotanim	high	rfd cast; near recipefordisaster
-spotanim	3457	bingo_1_mastery_unlock_spot	seasonal	configs/seasonal.spotanim	medium	holiday or seasonal event
-spotanim	3456	bingo_1_relic_unlock_spot	seasonal	configs/seasonal.spotanim	medium	holiday or seasonal event
-spotanim	3458	bingo_1_xp_unlock_spot	seasonal	configs/seasonal.spotanim	medium	holiday or seasonal event
-spotanim	3808	blood_teleport_spawn	quests/quest_bloodmoonrises	configs/bloodmoonrises.spotanim	medium	bloodmoon cast; near bloodmoonrises
-spotanim	3038	blue_breath	npc	configs/dragon.spotanim	low	dragon breath or ranged attack
-spotanim	403	blunt_arrow_launch	skill_combat	configs/combat.spotanim	medium	weapon or ammo effect; combat
-spotanim	705	bone_crossbow_launch	quests/quest_deathtothedorgeshuun	configs/deathtothedorgeshuun.spotanim	medium	near dttd ids
-spotanim	467	break_zombie_split_head	quests/quest_thegreatbrainrobbery	configs/thegreatbrainrobbery.spotanim	low	break_zomb; near brainrobbery
-spotanim	468	break_zombie_split_hip	quests/quest_thegreatbrainrobbery	configs/thegreatbrainrobbery.spotanim	low	break_zomb; near brainrobbery
-spotanim	466	break_zombie_split_mid	quests/quest_thegreatbrainrobbery	configs/thegreatbrainrobbery.spotanim	low	break_zomb; near brainrobbery
-spotanim	707	brew_bitternut_caught	minigames/minigame_trouble_brewing	configs/trouble_brewing.spotanim	medium	brew stem; names trouble_brewing
-spotanim	706	brew_bitternut_thrown	minigames/minigame_trouble_brewing	configs/trouble_brewing.spotanim	medium	brew stem; names trouble_brewing
-spotanim	710	brew_monkey_climb_blue	minigames/minigame_trouble_brewing	configs/trouble_brewing.spotanim	medium	brew stem; names trouble_brewing
-spotanim	709	brew_monkey_climb_red	minigames/minigame_trouble_brewing	configs/trouble_brewing.spotanim	medium	brew stem; names trouble_brewing
-spotanim	708	brew_steam_projectile	minigames/minigame_trouble_brewing	configs/trouble_brewing.spotanim	medium	brew stem; names trouble_brewing
-spotanim	1306	briefcase_spotanim	quests/quest_monkeymadnessii	configs/monkeymadnessii.spotanim	low	near monkeymadnessii ids
-spotanim	1169	brut_bow_firemaking_spotanim	skill_firemaking	configs/firemaking.spotanim	medium	bow firemaking spotanim
-spotanim	3507	bt_crystal_resonance_attack_01	sailing	configs/sailing.spotanim	low	bt crystal; near sailing ids
-spotanim	3508	bt_crystal_resonance_attack_01_nosound	sailing	configs/sailing.spotanim	low	bt crystal; near sailing ids
-spotanim	3509	bt_crystal_resonance_trail_01	sailing	configs/sailing.spotanim	low	bt crystal; near sailing ids
-spotanim	3504	bt_sailing_boats_helm_kandarin_1x3_crystal_spawn_vfx	sailing	configs/sailing.spotanim	medium	sailing boats helm; near sailing
-spotanim	3505	bt_sailing_boats_helm_kandarin_2x5_crystal_spawn_vfx	sailing	configs/sailing.spotanim	medium	sailing boats helm; near sailing
-spotanim	3506	bt_sailing_boats_helm_kandarin_3x8_crystal_spawn_vfx	sailing	configs/sailing.spotanim	medium	sailing boats helm; near sailing
-spotanim	3503	bt_vfx_crystal_mote_idle_01	sailing	configs/sailing.spotanim	low	bt crystal; near sailing ids
-spotanim	270	bullettime_dart	minigames/game_agilityarena	configs/agilityarena.spotanim	medium	names agilityarena
-spotanim	605	burgh_hold_travel	quests/quest_inaidofthemyreque	configs/inaidofthemyreque.spotanim	medium	burgh de rott; names myreque 2
-spotanim	604	burgh_holding_cast_player_spot	quests/quest_inaidofthemyreque	configs/inaidofthemyreque.spotanim	medium	burgh de rott; names myreque 2
-spotanim	3807	burgh_holding_cast_player_spot_red	quests/quest_inaidofthemyreque	configs/inaidofthemyreque.spotanim	medium	burgh de rott; names myreque 2
-spotanim	607	burgh_human_spirit_fade	quests/quest_inaidofthemyreque	configs/inaidofthemyreque.spotanim	medium	burgh de rott; names myreque 2
-spotanim	608	burgh_vampire_dust	quests/quest_inaidofthemyreque	configs/inaidofthemyreque.spotanim	medium	burgh de rott; names myreque 2
-spotanim	1850	camdozaal_fish_offering_catfish	areas/area_camdozaal	configs/camdozaal.spotanim	medium	camdozaal stem
-spotanim	1848	camdozaal_fish_offering_cavefish	areas/area_camdozaal	configs/camdozaal.spotanim	medium	camdozaal stem
-spotanim	3721	slayer_tots_casting_orn_leagues6	skill_combat	configs/combat.spotanim	high	used by powered_staff script
-spotanim	1847	camdozaal_fish_offering_guppy	areas/area_camdozaal	configs/camdozaal.spotanim	medium	camdozaal stem
-spotanim	1849	camdozaal_fish_offering_tetra	areas/area_camdozaal	configs/camdozaal.spotanim	medium	camdozaal stem
-spotanim	53	cannonball_travel	cannon	configs/cannon.spotanim	medium	cannonball projectile
-spotanim	1443	cannonball_travel_granite	cannon	configs/cannon.spotanim	medium	cannonball projectile
-spotanim	2019	cannonball_travel_granite_league	seasonal	configs/seasonal.spotanim	medium	league cannonball variant
-spotanim	2018	cannonball_travel_league	seasonal	configs/seasonal.spotanim	medium	league cannonball variant
-spotanim	553	chaoselemental_spotanim_confusion_casting	bosses/boss_wilderness_singles	configs/wilderness_singles.spotanim	medium	wilderness boss spotanim
-spotanim	555	chaoselemental_spotanim_confusion_impact	bosses/boss_wilderness_singles	configs/wilderness_singles.spotanim	medium	wilderness boss spotanim
-spotanim	554	chaoselemental_spotanim_confusion_travel	bosses/boss_wilderness_singles	configs/wilderness_singles.spotanim	medium	wilderness boss spotanim
-spotanim	556	chaoselemental_spotanim_discord_casting	bosses/boss_wilderness_singles	configs/wilderness_singles.spotanim	medium	wilderness boss spotanim
-spotanim	558	chaoselemental_spotanim_discord_impact	bosses/boss_wilderness_singles	configs/wilderness_singles.spotanim	medium	wilderness boss spotanim
-spotanim	557	chaoselemental_spotanim_discord_travel	bosses/boss_wilderness_singles	configs/wilderness_singles.spotanim	medium	wilderness boss spotanim
-spotanim	550	chaoselemental_spotanim_madness_casting	bosses/boss_wilderness_singles	configs/wilderness_singles.spotanim	medium	wilderness boss spotanim
-spotanim	552	chaoselemental_spotanim_madness_impact	bosses/boss_wilderness_singles	configs/wilderness_singles.spotanim	medium	wilderness boss spotanim
-spotanim	551	chaoselemental_spotanim_madness_travel	bosses/boss_wilderness_singles	configs/wilderness_singles.spotanim	medium	wilderness boss spotanim
-spotanim	416	charge_infernal_axe	skill_woodcutting	configs/woodcutting.spotanim	low	infernal axe charge
-spotanim	1323	charge_infernal_harpoon	skill_fishing	configs/fishing.spotanim	low	infernal harpoon charge
-spotanim	417	charge_infernal_pickaxe	skill_mining	configs/mining.spotanim	low	infernal pickaxe charge
-spotanim	579	chickenquest_dragonfire_spot	quests/quest_recipefordisaster	configs/recipefordisaster.spotanim	high	rfd cast; near recipefordisaster
-spotanim	3003	coins_travel	quests/quest_grimtales	configs/grimtales.spotanim	low	names grimtales
-spotanim	1946	combat_achievements_teleport_reappear_spotanim_tier_1	interface_combat_achievements	configs/combat_achievements.spotanim	high	combat achievements teleport spotanims
-spotanim	1947	combat_achievements_teleport_reappear_spotanim_tier_2	interface_combat_achievements	configs/combat_achievements.spotanim	high	combat achievements teleport spotanims
-spotanim	1948	combat_achievements_teleport_reappear_spotanim_tier_3	interface_combat_achievements	configs/combat_achievements.spotanim	high	combat achievements teleport spotanims
-spotanim	1949	combat_achievements_teleport_reappear_spotanim_tier_4	interface_combat_achievements	configs/combat_achievements.spotanim	high	combat achievements teleport spotanims
-spotanim	1950	combat_achievements_teleport_reappear_spotanim_tier_5	interface_combat_achievements	configs/combat_achievements.spotanim	high	combat achievements teleport spotanims
-spotanim	1951	combat_achievements_teleport_reappear_spotanim_tier_6	interface_combat_achievements	configs/combat_achievements.spotanim	high	combat achievements teleport spotanims
-spotanim	1958	combat_achievements_teleport_reappear_spotanim_tier_1_red	interface_combat_achievements	configs/combat_achievements.spotanim	high	combat achievements teleport spotanims
-spotanim	1959	combat_achievements_teleport_reappear_spotanim_tier_2_red	interface_combat_achievements	configs/combat_achievements.spotanim	high	combat achievements teleport spotanims
-spotanim	1960	combat_achievements_teleport_reappear_spotanim_tier_3_red	interface_combat_achievements	configs/combat_achievements.spotanim	high	combat achievements teleport spotanims
-spotanim	1961	combat_achievements_teleport_reappear_spotanim_tier_4_red	interface_combat_achievements	configs/combat_achievements.spotanim	high	combat achievements teleport spotanims
-spotanim	2274	combat_achievements_teleport_reappear_spotanim_tier_5_avernic	interface_combat_achievements	configs/combat_achievements.spotanim	high	combat achievements teleport spotanims
-spotanim	1962	combat_achievements_teleport_reappear_spotanim_tier_5_red	interface_combat_achievements	configs/combat_achievements.spotanim	high	combat achievements teleport spotanims
-spotanim	2278	combat_achievements_teleport_reappear_spotanim_tier_5_red_avernic	interface_combat_achievements	configs/combat_achievements.spotanim	high	combat achievements teleport spotanims
-spotanim	2275	combat_achievements_teleport_reappear_spotanim_tier_6_avernic	interface_combat_achievements	configs/combat_achievements.spotanim	high	combat achievements teleport spotanims
-spotanim	1963	combat_achievements_teleport_reappear_spotanim_tier_6_red	interface_combat_achievements	configs/combat_achievements.spotanim	high	combat achievements teleport spotanims
-spotanim	2279	combat_achievements_teleport_reappear_spotanim_tier_6_red_avernic	interface_combat_achievements	configs/combat_achievements.spotanim	high	combat achievements teleport spotanims
-spotanim	1940	combat_achievements_teleport_spotanim_tier_1	interface_combat_achievements	configs/combat_achievements.spotanim	high	combat achievements teleport spotanims
-spotanim	1941	combat_achievements_teleport_spotanim_tier_2	interface_combat_achievements	configs/combat_achievements.spotanim	high	combat achievements teleport spotanims
-spotanim	1942	combat_achievements_teleport_spotanim_tier_3	interface_combat_achievements	configs/combat_achievements.spotanim	high	combat achievements teleport spotanims
-spotanim	1943	combat_achievements_teleport_spotanim_tier_4	interface_combat_achievements	configs/combat_achievements.spotanim	high	combat achievements teleport spotanims
-spotanim	1944	combat_achievements_teleport_spotanim_tier_5	interface_combat_achievements	configs/combat_achievements.spotanim	high	combat achievements teleport spotanims
-spotanim	1945	combat_achievements_teleport_spotanim_tier_6	interface_combat_achievements	configs/combat_achievements.spotanim	high	combat achievements teleport spotanims
-spotanim	1952	combat_achievements_teleport_spotanim_tier_1_red	interface_combat_achievements	configs/combat_achievements.spotanim	high	combat achievements teleport spotanims
-spotanim	1953	combat_achievements_teleport_spotanim_tier_2_red	interface_combat_achievements	configs/combat_achievements.spotanim	high	combat achievements teleport spotanims
-spotanim	1954	combat_achievements_teleport_spotanim_tier_3_red	interface_combat_achievements	configs/combat_achievements.spotanim	high	combat achievements teleport spotanims
-spotanim	1955	combat_achievements_teleport_spotanim_tier_4_red	interface_combat_achievements	configs/combat_achievements.spotanim	high	combat achievements teleport spotanims
-spotanim	2272	combat_achievements_teleport_spotanim_tier_5_avernic	interface_combat_achievements	configs/combat_achievements.spotanim	high	combat achievements teleport spotanims
-spotanim	1956	combat_achievements_teleport_spotanim_tier_5_red	interface_combat_achievements	configs/combat_achievements.spotanim	high	combat achievements teleport spotanims
-spotanim	2276	combat_achievements_teleport_spotanim_tier_5_red_avernic	interface_combat_achievements	configs/combat_achievements.spotanim	high	combat achievements teleport spotanims
-spotanim	2273	combat_achievements_teleport_spotanim_tier_6_avernic	interface_combat_achievements	configs/combat_achievements.spotanim	high	combat achievements teleport spotanims
-spotanim	1957	combat_achievements_teleport_spotanim_tier_6_red	interface_combat_achievements	configs/combat_achievements.spotanim	high	combat achievements teleport spotanims
-spotanim	2277	combat_achievements_teleport_spotanim_tier_6_red_avernic	interface_combat_achievements	configs/combat_achievements.spotanim	high	combat achievements teleport spotanims
-spotanim	354	comedy_smoke_fall	general	configs/comedy_smoke.spotanim	high	used by four quests
-spotanim	318	corp_ground_stomp	bosses/boss_corp	configs/corp.spotanim	medium	corp beast; names boss_corp
-spotanim	1836	corp_magic_splash	bosses/boss_corp	configs/corp.spotanim	medium	corp beast; names boss_corp
-spotanim	315	corp_spirit_beast_mid_proj	bosses/boss_corp	configs/corp.spotanim	medium	corp beast; names boss_corp
-spotanim	316	corp_spirit_beast_strong_proj	bosses/boss_corp	configs/corp.spotanim	medium	corp beast; names boss_corp
-spotanim	314	corp_spirit_beast_weak_proj	bosses/boss_corp	configs/corp.spotanim	medium	corp beast; names boss_corp
-spotanim	1259	crazy_archaeologist_book	bosses/boss_wilderness_singles	configs/wilderness_singles.spotanim	medium	wilderness boss spotanim
-spotanim	1260	crazy_archaeologist_book_special	bosses/boss_wilderness_singles	configs/wilderness_singles.spotanim	medium	wilderness boss spotanim
-spotanim	2130	crondis_column_trap_anim_2	minigames/minigame_toa	configs/toa.spotanim	high	crondis toa family
-spotanim	2131	crondis_column_trap_anim_3	minigames/minigame_toa	configs/toa.spotanim	high	crondis toa family
-spotanim	3547	crystal_flecked_shatter_spotanim	minigames/minigame_cox	configs/cox.spotanim	low	names cox
-spotanim	1969	crystal_teleother_spot	skill_magic	configs/magic.spotanim	low	teleother spell
-spotanim	590	cul_book_open	quests/quest_recipefordisaster	configs/recipefordisaster.spotanim	high	rfd cast; near recipefordisaster
-spotanim	589	cul_book_spin	quests/quest_recipefordisaster	configs/recipefordisaster.spotanim	high	rfd cast; near recipefordisaster
-spotanim	4441	curse_impact_short	areas/area_guthixian_archive	configs/guthixian_archive.spotanim	low	near archive ids
-spotanim	3848	cutscene_vfx_lowerniel_drakan_summon_portal	quests/quest_bloodmoonrises	configs/bloodmoonrises.spotanim	medium	bloodmoon cast; near bloodmoonrises
-spotanim	474	dagannoth_arrow_spotanim_hit	minigames/minigame_dagannothkings	configs/dagannothkings.spotanim	medium	dks stem; names minigame
-spotanim	473	dagannoth_arrow_spotanim_travel	minigames/minigame_dagannothkings	configs/dagannothkings.spotanim	medium	dks stem; names minigame
-spotanim	475	dagannoth_spine_spotanim_travel	minigames/minigame_dagannothkings	configs/dagannothkings.spotanim	medium	dks stem; names minigame
-spotanim	476	dagannoth_spine_spotanim_travel2	minigames/minigame_dagannothkings	configs/dagannothkings.spotanim	medium	dks stem; names minigame
-spotanim	477	dagannoth_whirlpool	minigames/minigame_dagannothkings	configs/dagannothkings.spotanim	medium	dks stem; names minigame
-spotanim	457	dairy_churn_anim	skill_cooking	configs/cooking.spotanim	medium	dairy churn cooking
-spotanim	463	dairy_churn_longanim	skill_cooking	configs/cooking.spotanim	medium	dairy churn cooking
-spotanim	461	dairy_churn_mediumanim	skill_cooking	configs/cooking.spotanim	medium	dairy churn cooking
-spotanim	458	dairy_churn_metal_anim	skill_cooking	configs/cooking.spotanim	medium	dairy churn cooking
-spotanim	464	dairy_churn_metal_longanim	skill_cooking	configs/cooking.spotanim	medium	dairy churn cooking
-spotanim	462	dairy_churn_metal_mediumanim	skill_cooking	configs/cooking.spotanim	medium	dairy churn cooking
-spotanim	460	dairy_churn_metal_shortanim	skill_cooking	configs/cooking.spotanim	medium	dairy churn cooking
-spotanim	459	dairy_churn_shortanim	skill_cooking	configs/cooking.spotanim	medium	dairy churn cooking
-spotanim	319	dark_core_jump	bosses/boss_corp	configs/corp.spotanim	medium	corp beast; names boss_corp
-spotanim	1700	dark_lord_powerblast	quests/quest_songoftheelves	configs/songoftheelves.spotanim	low	names songoftheelves
-spotanim	1698	dark_lord_ranged_proj_01	quests/quest_songoftheelves	configs/songoftheelves.spotanim	low	names songoftheelves
-spotanim	1699	dark_lord_ranged_proj_02	quests/quest_songoftheelves	configs/songoftheelves.spotanim	low	names songoftheelves
-spotanim	1882	dark_lure_cast_spotanim	skill_magic	configs/magic.spotanim	high	spell spotanim; names magic
-spotanim	1884	dark_lure_hit_spotanim	skill_magic	configs/magic.spotanim	high	spell spotanim; names magic
-spotanim	1883	dark_lure_travel_projanim	skill_magic	configs/magic.spotanim	high	spell spotanim; names magic
-spotanim	1696	dark_seren_heal	quests/quest_songoftheelves	configs/songoftheelves.spotanim	low	names songoftheelves
-spotanim	1694	dark_seren_pull	quests/quest_songoftheelves	configs/songoftheelves.spotanim	low	names songoftheelves
-spotanim	1695	dark_seren_teleport	quests/quest_songoftheelves	configs/songoftheelves.spotanim	low	names songoftheelves
-spotanim	1102	darkbow_broadarrow_smoke_arrow_flight	skill_combat	configs/combat.spotanim	medium	weapon or ammo effect; combat
-spotanim	1854	death_charge_cast_spotanim	skill_magic	configs/magic.spotanim	high	spell spotanim; names magic
-spotanim	1855	death_charge_end_spotanim	skill_magic	configs/magic.spotanim	high	spell spotanim; names magic
-spotanim	3289	death_charge_end_upgrade_spotanim	skill_magic	configs/magic.spotanim	high	spell spotanim; names magic
-spotanim	3288	death_charge_upgrade_cast_spotanim	skill_magic	configs/magic.spotanim	high	spell spotanim; names magic
-spotanim	2648	debug_orb_blue	skill_combat	configs/combat.spotanim	low	near skill_combat ids only
-spotanim	2649	debug_orb_green	skill_combat	configs/combat.spotanim	low	near skill_combat ids only
-spotanim	2650	debug_orb_red	skill_combat	configs/combat.spotanim	low	near skill_combat ids only
-spotanim	657	defiler_spike_impact_spotanim	minigames/minigame_pestcontrol	configs/pestcontrol.spotanim	high	pest control defiler
-spotanim	655	defiler_spike_launch_spotanim	minigames/minigame_pestcontrol	configs/pestcontrol.spotanim	high	pest control defiler
-spotanim	656	defiler_spike_travel_spotanim	minigames/minigame_pestcontrol	configs/pestcontrol.spotanim	high	pest control defiler
-spotanim	1885	degrime_cast_spotanim	skill_magic	configs/magic.spotanim	high	spell spotanim; names magic
-spotanim	333	demon_spawn_portal	quests/quest_soulsbane	configs/soulsbane.spotanim	low	portal; near soulsbane ids
-spotanim	1871	demonic_offering_cast_spotanim	skill_magic	configs/magic.spotanim	high	spell spotanim; names magic
-spotanim	1214	dh_sword_update_dragon_2h_sword_special_spotanim	skill_combat	configs/combat.spotanim	medium	weapon or ammo effect; combat
-spotanim	1335	dinhs_bulwark_glow_block	minigames/minigame_cox	configs/cox.spotanim	medium	dinhs bulwark; cox item
-spotanim	1336	dinhs_bulwark_glow_idle	minigames/minigame_cox	configs/cox.spotanim	medium	dinhs bulwark; cox item
-spotanim	622	dirtywatersplash	skill_construction	configs/construction.spotanim	low	near construction ids
-spotanim	770	dossier_explosion_spotanim	quests/quest_aluftaloft	configs/aluftaloft.spotanim	medium	near aluftaloft ids
-spotanim	1108	double_adamant_arrow_launch	skill_combat	configs/combat.spotanim	medium	weapon or ammo effect; combat
-spotanim	1383	double_amethyst_arrow_launch	skill_combat	configs/combat.spotanim	medium	weapon or ammo effect; combat
-spotanim	1502	double_barbassault_barbed_arrow_launch	minigames/minigame_barbarianassault	configs/barbarianassault.spotanim	medium	barbassault stem; near minigame
-spotanim	1501	double_barbassault_blunt_arrow_launch	minigames/minigame_barbarianassault	configs/barbarianassault.spotanim	medium	barbassault stem; near minigame
-spotanim	1499	double_barbassault_bullet_arrow_launch	minigames/minigame_barbarianassault	configs/barbarianassault.spotanim	medium	barbassault stem; near minigame
-spotanim	1500	double_barbassault_field_arrow_launch	minigames/minigame_barbarianassault	configs/barbarianassault.spotanim	medium	barbassault stem; near minigame
-spotanim	1104	double_bronze_arrow_launch	skill_combat	configs/combat.spotanim	medium	weapon or ammo effect; combat
-spotanim	1111	double_dragon_arrow_launch	skill_combat	configs/combat.spotanim	medium	weapon or ammo effect; combat
-spotanim	1114	double_dragon_arrow_launch_lit	skill_combat	configs/combat.spotanim	medium	weapon or ammo effect; combat
-spotanim	1110	double_ice_arrow_launch	skill_combat	configs/combat.spotanim	medium	weapon or ammo effect; combat
-spotanim	1105	double_iron_arrow_launch	skill_combat	configs/combat.spotanim	medium	weapon or ammo effect; combat
-spotanim	1107	double_mithril_arrow_launch	skill_combat	configs/combat.spotanim	medium	weapon or ammo effect; combat
-spotanim	1109	double_rune_arrow_launch	skill_combat	configs/combat.spotanim	medium	weapon or ammo effect; combat
-spotanim	1112	double_slayer_broad_arrow_launch	skill_combat	configs/combat.spotanim	medium	weapon or ammo effect; combat
-spotanim	65	double_springtrap_release	general	configs/springtrap.spotanim	medium	used by mm and upass
-spotanim	66	double_springtrap_reset	general	configs/springtrap.spotanim	medium	used by mm and upass
-spotanim	1106	double_steel_arrow_launch	skill_combat	configs/combat.spotanim	medium	weapon or ammo effect; combat
-spotanim	1113	doublefire_arrow_launch	skill_combat	configs/combat.spotanim	medium	weapon or ammo effect; combat
-spotanim	3834	dr_dodge_visuals	quests/quest_bloodmoonrises	configs/bloodmoonrises.spotanim	medium	bloodmoon cast; near bloodmoonrises
-spotanim	3835	dr_dodge_visuals_1	quests/quest_bloodmoonrises	configs/bloodmoonrises.spotanim	medium	bloodmoon cast; near bloodmoonrises
-spotanim	3836	dr_dodge_visuals_2	quests/quest_bloodmoonrises	configs/bloodmoonrises.spotanim	medium	bloodmoon cast; near bloodmoonrises
-spotanim	3837	dr_dodge_visuals_3	quests/quest_bloodmoonrises	configs/bloodmoonrises.spotanim	medium	bloodmoon cast; near bloodmoonrises
-spotanim	3838	dr_dodge_visuals_4	quests/quest_bloodmoonrises	configs/bloodmoonrises.spotanim	medium	bloodmoon cast; near bloodmoonrises
-spotanim	3839	dr_dodge_visuals_5	quests/quest_bloodmoonrises	configs/bloodmoonrises.spotanim	medium	bloodmoon cast; near bloodmoonrises
-spotanim	3840	dr_dodge_visuals_6	quests/quest_bloodmoonrises	configs/bloodmoonrises.spotanim	medium	bloodmoon cast; near bloodmoonrises
-spotanim	1115	dragon_arrow_lit_travel	skill_combat	configs/combat.spotanim	medium	weapon or ammo effect; combat
-spotanim	1473	dragon_corrupting_impact	quests/quest_dragonslayer2	configs/dragonslayer2.spotanim	low	near dragonslayer2 ids
-spotanim	2823	dragon_hasta_spec_spotanim	skill_combat	configs/combat.spotanim	medium	weapon or ammo effect; combat
-spotanim	2808	vfx_scorching_bow_spotanim	skill_combat	configs/combat.spotanim	medium	weapon or ammo effect; combat
-spotanim	1471	dragon_ranged_corrupting_attack	quests/quest_dragonslayer2	configs/dragonslayer2.spotanim	low	near dragonslayer2 ids
-spotanim	3200	dragon_ranged_echo_attack	npc	configs/dragon.spotanim	low	dragon breath or ranged attack
-spotanim	395	dragon_ranged_ice_attack	npc	configs/dragon.spotanim	low	dragon breath or ranged attack
-spotanim	396	dragon_ranged_lightning_attack	npc	configs/dragon.spotanim	low	dragon breath or ranged attack
-spotanim	394	dragon_ranged_toxic_attack	npc	configs/dragon.spotanim	low	dragon breath or ranged attack
-spotanim	1470	dragon_ranged_venom_attack	quests/quest_dragonslayer2	configs/dragonslayer2.spotanim	low	near dragonslayer2 ids
-spotanim	1369	dragon_sword_spec_spotanim	skill_combat	configs/combat.spotanim	medium	weapon or ammo effect; combat
-spotanim	1630	dragon_tknife_launch	skill_combat	configs/combat.spotanim	medium	weapon or ammo effect; combat
-spotanim	697	dragon_tknife_travel_p	skill_combat	configs/combat.spotanim	medium	weapon or ammo effect; combat
-spotanim	699	dragon_tknife_travel_spec	skill_combat	configs/combat.spotanim	medium	weapon or ammo effect; combat
-spotanim	1629	dragon_tknife_travel_spec_p	skill_combat	configs/combat.spotanim	medium	weapon or ammo effect; combat
-spotanim	2328	impact_muspah_attack_magic_01	bosses/boss_muspah	configs/muspah.spotanim	high	muspah stem
-spotanim	1472	dragon_venom_impact	quests/quest_dragonslayer2	configs/dragonslayer2.spotanim	low	near dragonslayer2 ids
-spotanim	4392	tfa_arena_collapsing_explosion03	areas/area_guthixian_archive	configs/guthixian_archive.spotanim	high	used by tfa scripts
-spotanim	3976	drakan_blood_wave_despawn	areas/area_castle_drakan	configs/castle_drakan.spotanim	medium	drakan attacks; near castle_drakan
-spotanim	4170	vfx_ezekiel_star_explosion_spawn01	areas/area_guthixian_archive	configs/guthixian_archive.spotanim	high	used by tfa scripts
-spotanim	3977	drakan_blood_wave_despawn_fast	areas/area_castle_drakan	configs/castle_drakan.spotanim	medium	drakan attacks; near castle_drakan
-spotanim	3975	drakan_blood_wave_move	areas/area_castle_drakan	configs/castle_drakan.spotanim	medium	drakan attacks; near castle_drakan
-spotanim	3978	drakan_blood_wave_spawn	areas/area_castle_drakan	configs/castle_drakan.spotanim	medium	drakan attacks; near castle_drakan
-spotanim	3895	drakan_wide_slash	areas/area_castle_drakan	configs/castle_drakan.spotanim	medium	drakan attacks; near castle_drakan
-spotanim	3894	drakan_wide_slash_lame	areas/area_castle_drakan	configs/castle_drakan.spotanim	medium	drakan attacks; near castle_drakan
-spotanim	3892	drakan_wide_stab	areas/area_castle_drakan	configs/castle_drakan.spotanim	medium	drakan attacks; near castle_drakan
-spotanim	3893	drakan_wide_stab_180	areas/area_castle_drakan	configs/castle_drakan.spotanim	medium	drakan attacks; near castle_drakan
-spotanim	3891	drakan_wide_stab_lame	areas/area_castle_drakan	configs/castle_drakan.spotanim	medium	drakan attacks; near castle_drakan
-spotanim	1638	drake_burn_impact	minigames/minigame_karuulm	configs/karuulm.spotanim	low	drake slayer monster
-spotanim	1637	drake_burn_proj	minigames/minigame_karuulm	configs/karuulm.spotanim	low	drake slayer monster
-spotanim	1636	drake_range_proj	minigames/minigame_karuulm	configs/karuulm.spotanim	low	drake slayer monster
-spotanim	567	draynor_ernest_smokepuff	areas/draynor	configs/draynor_manor.spotanim	medium	ernest at draynor manor
+spotanim	409	abyssal_demon_teleport	general	abyssal_demon.spotanim	medium	teleport used by four features
+spotanim	1276	abyssal_font_splash	bosses/boss_abyssal_sire	abyssal_sire.spotanim	low	abyssal font; near combat ids
+spotanim	332	abyssal_portal	quests/quest_soulsbane	soulsbane.spotanim	low	portal; near soulsbane ids
+spotanim	1274	abyssal_spawn_projanim	bosses/boss_abyssal_sire	abyssal_sire.spotanim	medium	abyssal_spawn is sire stem
+spotanim	1181	acb_crossbowbolt_travel	skill_combat	combat.spotanim	medium	armadyl crossbow; names combat
+spotanim	301	acb_specialattack	skill_combat	combat.spotanim	medium	armadyl crossbow; names combat
+spotanim	1486	adamant_dragon_poisonball	quests/quest_dragonslayer2	dragonslayer2.spotanim	low	near dragonslayer2 ids
+spotanim	1487	adamant_dragon_poisonbang	quests/quest_dragonslayer2	dragonslayer2.spotanim	low	near dragonslayer2 ids
+spotanim	600	agrith_nana_ranged	quests/quest_recipefordisaster	recipefordisaster.spotanim	high	rfd cast; near recipefordisaster
+spotanim	801	aide_chalk_circle_static	seasonal	seasonal.spotanim	low	names seasonal; near seasonal
+spotanim	1239	air_guitar_spotanim	interface_emote	emote.spotanim	medium	emote spotanim
+spotanim	2934	amoxliatl_attack_proj	bosses/boss_amoxliatl	amoxliatl.spotanim	medium	amoxliatl boss; neighbours homed there
+spotanim	4009	ancient_axe_special_spotanim_old	skill_combat	combat.spotanim	medium	weapon or ammo effect; combat
+spotanim	4008	ancient_axe_special_spotanim_orn	skill_combat	combat.spotanim	medium	weapon or ammo effect; combat
+spotanim	972	anma_ghost_amulet	quests/quest_animalmagnetism	animalmagnetism.spotanim	high	names animalmagnetism; near
+spotanim	2802	antelope_moon_leap_proj1	skill_hunter	hunter.spotanim	medium	antelope hunter creature
+spotanim	2803	antelope_moon_leap_proj2	skill_hunter	hunter.spotanim	medium	antelope hunter creature
+spotanim	2800	antelope_sun_leap_proj1	skill_hunter	hunter.spotanim	medium	antelope hunter creature
+spotanim	2801	antelope_sun_leap_proj2	skill_hunter	hunter.spotanim	medium	antelope hunter creature
+spotanim	2636	antisanta_fly	seasonal	seasonal.spotanim	medium	holiday or seasonal event
+spotanim	412	applebarrel_forcrush_spotanim	skill_farming	farming.spotanim	medium	names farming; near farming
+spotanim	413	applebarrel_rotten_forcrush_spotanim	skill_farming	farming.spotanim	medium	names farming; near farming
+spotanim	3955	aranei_drakan_bridge_cutscene_incinerate_death	quests/quest_bloodmoonrises	bloodmoonrises.spotanim	medium	bloodmoon cast; near bloodmoonrises
+spotanim	3810	aranei_magic_cast	quests/quest_bloodmoonrises	bloodmoonrises.spotanim	medium	bloodmoon cast; near bloodmoonrises
+spotanim	3811	aranei_magic_impact	quests/quest_bloodmoonrises	bloodmoonrises.spotanim	medium	bloodmoon cast; near bloodmoonrises
+spotanim	130	fireblast_travel	skill_combat	combat.spotanim	medium	spell dbrow homed skill_combat
+spotanim	3809	aranei_magic_travel	quests/quest_bloodmoonrises	bloodmoonrises.spotanim	medium	bloodmoon cast; near bloodmoonrises
+spotanim	2927	araxyte_acid_spider_egg	bosses/boss_araxxor	araxxor.spotanim	high	araxyte; names and near araxxor
+spotanim	2926	araxyte_acid_spider_explosion	bosses/boss_araxxor	araxxor.spotanim	high	araxyte; names and near araxxor
+spotanim	2928	araxyte_explosive_spider_egg	bosses/boss_araxxor	araxxor.spotanim	high	araxyte; names and near araxxor
+spotanim	2925	araxyte_explosive_spider_explosion	bosses/boss_araxxor	araxxor.spotanim	high	araxyte; names and near araxxor
+spotanim	2929	araxyte_mirrorback_spider_egg	bosses/boss_araxxor	araxxor.spotanim	high	araxyte; names and near araxxor
+spotanim	1747	armadyl_special_spotanim_gold	skill_combat	combat.spotanim	medium	weapon or ammo effect; combat
+spotanim	2652	armoured_zombie_taxe_travel	skill_combat	combat.spotanim	low	near skill_combat ids only
+spotanim	1692	arrow_glow_orange_launch	skill_combat	combat.spotanim	medium	weapon or ammo effect; combat
+spotanim	1693	arrow_glow_orange_travel	skill_combat	combat.spotanim	medium	weapon or ammo effect; combat
+spotanim	1690	arrow_glow_purple_launch	skill_combat	combat.spotanim	medium	weapon or ammo effect; combat
+spotanim	1691	arrow_glow_purple_travel	skill_combat	combat.spotanim	medium	weapon or ammo effect; combat
+spotanim	2368	arrow_heart01_travel01	skill_combat	combat.spotanim	low	near skill_combat ids only
+spotanim	183	ballista_end	skill_combat	combat.spotanim	medium	weapon or ammo effect; combat
+spotanim	344	ballista_special	skill_combat	combat.spotanim	medium	weapon or ammo effect; combat
+spotanim	3037	bananablast_impact	general	bananablast.spotanim	low	names general; near seasonal
+spotanim	1748	bandos_special_spotanim_gold	skill_combat	combat.spotanim	medium	weapon or ammo effect; combat
+spotanim	337	banshee_scream	skill_slayer	slayer.spotanim	low	banshee slayer monster
+spotanim	981	barbassualt_stunned	minigames/minigame_barbarianassault	barbarianassault.spotanim	high	barbassault stem; names minigame
+spotanim	688	barrel1_fall_spotanim	minigames/minigame_warriorsguild	warriorsguild.spotanim	low	near warriorsguild ids
+spotanim	687	barrel2_fall_spotanim	minigames/minigame_warriorsguild	warriorsguild.spotanim	low	near warriorsguild ids
+spotanim	686	barrel3_fall_spotanim	minigames/minigame_warriorsguild	warriorsguild.spotanim	low	near warriorsguild ids
+spotanim	685	barrel4_fall_spotanim	minigames/minigame_warriorsguild	warriorsguild.spotanim	low	near warriorsguild ids
+spotanim	684	barrel5_fall_spotanim	minigames/minigame_warriorsguild	warriorsguild.spotanim	low	near warriorsguild ids
+spotanim	1744	basilisk_knight_entomb_travel	minigames/minigame_toa	toa.spotanim	low	names toa; near toa
+spotanim	1736	basilisk_knight_magic_impact	minigames/minigame_toa	toa.spotanim	low	names toa; near toa
+spotanim	1735	basilisk_knight_magic_travel	minigames/minigame_toa	toa.spotanim	low	names toa; near toa
+spotanim	2637	battlestaff_rat_bone_crafting_spotanim	skill_crafting	crafting.spotanim	medium	names crafting
+spotanim	2493	beam_360_attack_vfx_01	general	beam_360.spotanim	low	near general and colosseum
+spotanim	596	berty_sweet	quests/quest_recipefordisaster	recipefordisaster.spotanim	high	rfd cast; near recipefordisaster
+spotanim	3457	bingo_1_mastery_unlock_spot	seasonal	seasonal.spotanim	medium	holiday or seasonal event
+spotanim	3456	bingo_1_relic_unlock_spot	seasonal	seasonal.spotanim	medium	holiday or seasonal event
+spotanim	3458	bingo_1_xp_unlock_spot	seasonal	seasonal.spotanim	medium	holiday or seasonal event
+spotanim	3808	blood_teleport_spawn	quests/quest_bloodmoonrises	bloodmoonrises.spotanim	medium	bloodmoon cast; near bloodmoonrises
+spotanim	3038	blue_breath	npc	dragon.spotanim	low	dragon breath or ranged attack
+spotanim	403	blunt_arrow_launch	skill_combat	combat.spotanim	medium	weapon or ammo effect; combat
+spotanim	705	bone_crossbow_launch	quests/quest_deathtothedorgeshuun	deathtothedorgeshuun.spotanim	medium	near dttd ids
+spotanim	467	break_zombie_split_head	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.spotanim	low	break_zomb; near brainrobbery
+spotanim	468	break_zombie_split_hip	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.spotanim	low	break_zomb; near brainrobbery
+spotanim	466	break_zombie_split_mid	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.spotanim	low	break_zomb; near brainrobbery
+spotanim	707	brew_bitternut_caught	minigames/minigame_trouble_brewing	trouble_brewing.spotanim	medium	brew stem; names trouble_brewing
+spotanim	706	brew_bitternut_thrown	minigames/minigame_trouble_brewing	trouble_brewing.spotanim	medium	brew stem; names trouble_brewing
+spotanim	710	brew_monkey_climb_blue	minigames/minigame_trouble_brewing	trouble_brewing.spotanim	medium	brew stem; names trouble_brewing
+spotanim	709	brew_monkey_climb_red	minigames/minigame_trouble_brewing	trouble_brewing.spotanim	medium	brew stem; names trouble_brewing
+spotanim	708	brew_steam_projectile	minigames/minigame_trouble_brewing	trouble_brewing.spotanim	medium	brew stem; names trouble_brewing
+spotanim	1306	briefcase_spotanim	quests/quest_monkeymadnessii	monkeymadnessii.spotanim	low	near monkeymadnessii ids
+spotanim	1169	brut_bow_firemaking_spotanim	skill_firemaking	firemaking.spotanim	medium	bow firemaking spotanim
+spotanim	3507	bt_crystal_resonance_attack_01	sailing	sailing.spotanim	low	bt crystal; near sailing ids
+spotanim	3508	bt_crystal_resonance_attack_01_nosound	sailing	sailing.spotanim	low	bt crystal; near sailing ids
+spotanim	3509	bt_crystal_resonance_trail_01	sailing	sailing.spotanim	low	bt crystal; near sailing ids
+spotanim	3504	bt_sailing_boats_helm_kandarin_1x3_crystal_spawn_vfx	sailing	sailing.spotanim	medium	sailing boats helm; near sailing
+spotanim	3505	bt_sailing_boats_helm_kandarin_2x5_crystal_spawn_vfx	sailing	sailing.spotanim	medium	sailing boats helm; near sailing
+spotanim	3506	bt_sailing_boats_helm_kandarin_3x8_crystal_spawn_vfx	sailing	sailing.spotanim	medium	sailing boats helm; near sailing
+spotanim	3503	bt_vfx_crystal_mote_idle_01	sailing	sailing.spotanim	low	bt crystal; near sailing ids
+spotanim	270	bullettime_dart	minigames/game_agilityarena	agilityarena.spotanim	medium	names agilityarena
+spotanim	605	burgh_hold_travel	quests/quest_inaidofthemyreque	inaidofthemyreque.spotanim	medium	burgh de rott; names myreque 2
+spotanim	604	burgh_holding_cast_player_spot	quests/quest_inaidofthemyreque	inaidofthemyreque.spotanim	medium	burgh de rott; names myreque 2
+spotanim	3807	burgh_holding_cast_player_spot_red	quests/quest_inaidofthemyreque	inaidofthemyreque.spotanim	medium	burgh de rott; names myreque 2
+spotanim	607	burgh_human_spirit_fade	quests/quest_inaidofthemyreque	inaidofthemyreque.spotanim	medium	burgh de rott; names myreque 2
+spotanim	608	burgh_vampire_dust	quests/quest_inaidofthemyreque	inaidofthemyreque.spotanim	medium	burgh de rott; names myreque 2
+spotanim	1850	camdozaal_fish_offering_catfish	areas/area_camdozaal	camdozaal.spotanim	medium	camdozaal stem
+spotanim	1848	camdozaal_fish_offering_cavefish	areas/area_camdozaal	camdozaal.spotanim	medium	camdozaal stem
+spotanim	3721	slayer_tots_casting_orn_leagues6	skill_combat	combat.spotanim	high	used by powered_staff script
+spotanim	1847	camdozaal_fish_offering_guppy	areas/area_camdozaal	camdozaal.spotanim	medium	camdozaal stem
+spotanim	1849	camdozaal_fish_offering_tetra	areas/area_camdozaal	camdozaal.spotanim	medium	camdozaal stem
+spotanim	53	cannonball_travel	cannon	cannon.spotanim	medium	cannonball projectile
+spotanim	1443	cannonball_travel_granite	cannon	cannon.spotanim	medium	cannonball projectile
+spotanim	2019	cannonball_travel_granite_league	seasonal	seasonal.spotanim	medium	league cannonball variant
+spotanim	2018	cannonball_travel_league	seasonal	seasonal.spotanim	medium	league cannonball variant
+spotanim	553	chaoselemental_spotanim_confusion_casting	bosses/boss_wilderness_singles	wilderness_singles.spotanim	medium	wilderness boss spotanim
+spotanim	555	chaoselemental_spotanim_confusion_impact	bosses/boss_wilderness_singles	wilderness_singles.spotanim	medium	wilderness boss spotanim
+spotanim	554	chaoselemental_spotanim_confusion_travel	bosses/boss_wilderness_singles	wilderness_singles.spotanim	medium	wilderness boss spotanim
+spotanim	556	chaoselemental_spotanim_discord_casting	bosses/boss_wilderness_singles	wilderness_singles.spotanim	medium	wilderness boss spotanim
+spotanim	558	chaoselemental_spotanim_discord_impact	bosses/boss_wilderness_singles	wilderness_singles.spotanim	medium	wilderness boss spotanim
+spotanim	557	chaoselemental_spotanim_discord_travel	bosses/boss_wilderness_singles	wilderness_singles.spotanim	medium	wilderness boss spotanim
+spotanim	550	chaoselemental_spotanim_madness_casting	bosses/boss_wilderness_singles	wilderness_singles.spotanim	medium	wilderness boss spotanim
+spotanim	552	chaoselemental_spotanim_madness_impact	bosses/boss_wilderness_singles	wilderness_singles.spotanim	medium	wilderness boss spotanim
+spotanim	551	chaoselemental_spotanim_madness_travel	bosses/boss_wilderness_singles	wilderness_singles.spotanim	medium	wilderness boss spotanim
+spotanim	416	charge_infernal_axe	skill_woodcutting	woodcutting.spotanim	low	infernal axe charge
+spotanim	1323	charge_infernal_harpoon	skill_fishing	fishing.spotanim	low	infernal harpoon charge
+spotanim	417	charge_infernal_pickaxe	skill_mining	mining.spotanim	low	infernal pickaxe charge
+spotanim	579	chickenquest_dragonfire_spot	quests/quest_recipefordisaster	recipefordisaster.spotanim	high	rfd cast; near recipefordisaster
+spotanim	3003	coins_travel	quests/quest_grimtales	grimtales.spotanim	low	names grimtales
+spotanim	1946	combat_achievements_teleport_reappear_spotanim_tier_1	interface_combat_achievements	combat_achievements.spotanim	high	combat achievements teleport spotanims
+spotanim	1947	combat_achievements_teleport_reappear_spotanim_tier_2	interface_combat_achievements	combat_achievements.spotanim	high	combat achievements teleport spotanims
+spotanim	1948	combat_achievements_teleport_reappear_spotanim_tier_3	interface_combat_achievements	combat_achievements.spotanim	high	combat achievements teleport spotanims
+spotanim	1949	combat_achievements_teleport_reappear_spotanim_tier_4	interface_combat_achievements	combat_achievements.spotanim	high	combat achievements teleport spotanims
+spotanim	1950	combat_achievements_teleport_reappear_spotanim_tier_5	interface_combat_achievements	combat_achievements.spotanim	high	combat achievements teleport spotanims
+spotanim	1951	combat_achievements_teleport_reappear_spotanim_tier_6	interface_combat_achievements	combat_achievements.spotanim	high	combat achievements teleport spotanims
+spotanim	1958	combat_achievements_teleport_reappear_spotanim_tier_1_red	interface_combat_achievements	combat_achievements.spotanim	high	combat achievements teleport spotanims
+spotanim	1959	combat_achievements_teleport_reappear_spotanim_tier_2_red	interface_combat_achievements	combat_achievements.spotanim	high	combat achievements teleport spotanims
+spotanim	1960	combat_achievements_teleport_reappear_spotanim_tier_3_red	interface_combat_achievements	combat_achievements.spotanim	high	combat achievements teleport spotanims
+spotanim	1961	combat_achievements_teleport_reappear_spotanim_tier_4_red	interface_combat_achievements	combat_achievements.spotanim	high	combat achievements teleport spotanims
+spotanim	2274	combat_achievements_teleport_reappear_spotanim_tier_5_avernic	interface_combat_achievements	combat_achievements.spotanim	high	combat achievements teleport spotanims
+spotanim	1962	combat_achievements_teleport_reappear_spotanim_tier_5_red	interface_combat_achievements	combat_achievements.spotanim	high	combat achievements teleport spotanims
+spotanim	2278	combat_achievements_teleport_reappear_spotanim_tier_5_red_avernic	interface_combat_achievements	combat_achievements.spotanim	high	combat achievements teleport spotanims
+spotanim	2275	combat_achievements_teleport_reappear_spotanim_tier_6_avernic	interface_combat_achievements	combat_achievements.spotanim	high	combat achievements teleport spotanims
+spotanim	1963	combat_achievements_teleport_reappear_spotanim_tier_6_red	interface_combat_achievements	combat_achievements.spotanim	high	combat achievements teleport spotanims
+spotanim	2279	combat_achievements_teleport_reappear_spotanim_tier_6_red_avernic	interface_combat_achievements	combat_achievements.spotanim	high	combat achievements teleport spotanims
+spotanim	1940	combat_achievements_teleport_spotanim_tier_1	interface_combat_achievements	combat_achievements.spotanim	high	combat achievements teleport spotanims
+spotanim	1941	combat_achievements_teleport_spotanim_tier_2	interface_combat_achievements	combat_achievements.spotanim	high	combat achievements teleport spotanims
+spotanim	1942	combat_achievements_teleport_spotanim_tier_3	interface_combat_achievements	combat_achievements.spotanim	high	combat achievements teleport spotanims
+spotanim	1943	combat_achievements_teleport_spotanim_tier_4	interface_combat_achievements	combat_achievements.spotanim	high	combat achievements teleport spotanims
+spotanim	1944	combat_achievements_teleport_spotanim_tier_5	interface_combat_achievements	combat_achievements.spotanim	high	combat achievements teleport spotanims
+spotanim	1945	combat_achievements_teleport_spotanim_tier_6	interface_combat_achievements	combat_achievements.spotanim	high	combat achievements teleport spotanims
+spotanim	1952	combat_achievements_teleport_spotanim_tier_1_red	interface_combat_achievements	combat_achievements.spotanim	high	combat achievements teleport spotanims
+spotanim	1953	combat_achievements_teleport_spotanim_tier_2_red	interface_combat_achievements	combat_achievements.spotanim	high	combat achievements teleport spotanims
+spotanim	1954	combat_achievements_teleport_spotanim_tier_3_red	interface_combat_achievements	combat_achievements.spotanim	high	combat achievements teleport spotanims
+spotanim	1955	combat_achievements_teleport_spotanim_tier_4_red	interface_combat_achievements	combat_achievements.spotanim	high	combat achievements teleport spotanims
+spotanim	2272	combat_achievements_teleport_spotanim_tier_5_avernic	interface_combat_achievements	combat_achievements.spotanim	high	combat achievements teleport spotanims
+spotanim	1956	combat_achievements_teleport_spotanim_tier_5_red	interface_combat_achievements	combat_achievements.spotanim	high	combat achievements teleport spotanims
+spotanim	2276	combat_achievements_teleport_spotanim_tier_5_red_avernic	interface_combat_achievements	combat_achievements.spotanim	high	combat achievements teleport spotanims
+spotanim	2273	combat_achievements_teleport_spotanim_tier_6_avernic	interface_combat_achievements	combat_achievements.spotanim	high	combat achievements teleport spotanims
+spotanim	1957	combat_achievements_teleport_spotanim_tier_6_red	interface_combat_achievements	combat_achievements.spotanim	high	combat achievements teleport spotanims
+spotanim	2277	combat_achievements_teleport_spotanim_tier_6_red_avernic	interface_combat_achievements	combat_achievements.spotanim	high	combat achievements teleport spotanims
+spotanim	354	comedy_smoke_fall	general	comedy_smoke.spotanim	high	used by four quests
+spotanim	318	corp_ground_stomp	bosses/boss_corp	corp.spotanim	medium	corp beast; names boss_corp
+spotanim	1836	corp_magic_splash	bosses/boss_corp	corp.spotanim	medium	corp beast; names boss_corp
+spotanim	315	corp_spirit_beast_mid_proj	bosses/boss_corp	corp.spotanim	medium	corp beast; names boss_corp
+spotanim	316	corp_spirit_beast_strong_proj	bosses/boss_corp	corp.spotanim	medium	corp beast; names boss_corp
+spotanim	314	corp_spirit_beast_weak_proj	bosses/boss_corp	corp.spotanim	medium	corp beast; names boss_corp
+spotanim	1259	crazy_archaeologist_book	bosses/boss_wilderness_singles	wilderness_singles.spotanim	medium	wilderness boss spotanim
+spotanim	1260	crazy_archaeologist_book_special	bosses/boss_wilderness_singles	wilderness_singles.spotanim	medium	wilderness boss spotanim
+spotanim	2130	crondis_column_trap_anim_2	minigames/minigame_toa	toa.spotanim	high	crondis toa family
+spotanim	2131	crondis_column_trap_anim_3	minigames/minigame_toa	toa.spotanim	high	crondis toa family
+spotanim	3547	crystal_flecked_shatter_spotanim	minigames/minigame_cox	cox.spotanim	low	names cox
+spotanim	1969	crystal_teleother_spot	skill_magic	magic.spotanim	low	teleother spell
+spotanim	590	cul_book_open	quests/quest_recipefordisaster	recipefordisaster.spotanim	high	rfd cast; near recipefordisaster
+spotanim	589	cul_book_spin	quests/quest_recipefordisaster	recipefordisaster.spotanim	high	rfd cast; near recipefordisaster
+spotanim	4441	curse_impact_short	areas/area_guthixian_archive	guthixian_archive.spotanim	low	near archive ids
+spotanim	3848	cutscene_vfx_lowerniel_drakan_summon_portal	quests/quest_bloodmoonrises	bloodmoonrises.spotanim	medium	bloodmoon cast; near bloodmoonrises
+spotanim	474	dagannoth_arrow_spotanim_hit	minigames/minigame_dagannothkings	dagannothkings.spotanim	medium	dks stem; names minigame
+spotanim	473	dagannoth_arrow_spotanim_travel	minigames/minigame_dagannothkings	dagannothkings.spotanim	medium	dks stem; names minigame
+spotanim	475	dagannoth_spine_spotanim_travel	minigames/minigame_dagannothkings	dagannothkings.spotanim	medium	dks stem; names minigame
+spotanim	476	dagannoth_spine_spotanim_travel2	minigames/minigame_dagannothkings	dagannothkings.spotanim	medium	dks stem; names minigame
+spotanim	477	dagannoth_whirlpool	minigames/minigame_dagannothkings	dagannothkings.spotanim	medium	dks stem; names minigame
+spotanim	457	dairy_churn_anim	skill_cooking	cooking.spotanim	medium	dairy churn cooking
+spotanim	463	dairy_churn_longanim	skill_cooking	cooking.spotanim	medium	dairy churn cooking
+spotanim	461	dairy_churn_mediumanim	skill_cooking	cooking.spotanim	medium	dairy churn cooking
+spotanim	458	dairy_churn_metal_anim	skill_cooking	cooking.spotanim	medium	dairy churn cooking
+spotanim	464	dairy_churn_metal_longanim	skill_cooking	cooking.spotanim	medium	dairy churn cooking
+spotanim	462	dairy_churn_metal_mediumanim	skill_cooking	cooking.spotanim	medium	dairy churn cooking
+spotanim	460	dairy_churn_metal_shortanim	skill_cooking	cooking.spotanim	medium	dairy churn cooking
+spotanim	459	dairy_churn_shortanim	skill_cooking	cooking.spotanim	medium	dairy churn cooking
+spotanim	319	dark_core_jump	bosses/boss_corp	corp.spotanim	medium	corp beast; names boss_corp
+spotanim	1700	dark_lord_powerblast	quests/quest_songoftheelves	songoftheelves.spotanim	low	names songoftheelves
+spotanim	1698	dark_lord_ranged_proj_01	quests/quest_songoftheelves	songoftheelves.spotanim	low	names songoftheelves
+spotanim	1699	dark_lord_ranged_proj_02	quests/quest_songoftheelves	songoftheelves.spotanim	low	names songoftheelves
+spotanim	1882	dark_lure_cast_spotanim	skill_magic	magic.spotanim	high	spell spotanim; names magic
+spotanim	1884	dark_lure_hit_spotanim	skill_magic	magic.spotanim	high	spell spotanim; names magic
+spotanim	1883	dark_lure_travel_projanim	skill_magic	magic.spotanim	high	spell spotanim; names magic
+spotanim	1696	dark_seren_heal	quests/quest_songoftheelves	songoftheelves.spotanim	low	names songoftheelves
+spotanim	1694	dark_seren_pull	quests/quest_songoftheelves	songoftheelves.spotanim	low	names songoftheelves
+spotanim	1695	dark_seren_teleport	quests/quest_songoftheelves	songoftheelves.spotanim	low	names songoftheelves
+spotanim	1102	darkbow_broadarrow_smoke_arrow_flight	skill_combat	combat.spotanim	medium	weapon or ammo effect; combat
+spotanim	1854	death_charge_cast_spotanim	skill_magic	magic.spotanim	high	spell spotanim; names magic
+spotanim	1855	death_charge_end_spotanim	skill_magic	magic.spotanim	high	spell spotanim; names magic
+spotanim	3289	death_charge_end_upgrade_spotanim	skill_magic	magic.spotanim	high	spell spotanim; names magic
+spotanim	3288	death_charge_upgrade_cast_spotanim	skill_magic	magic.spotanim	high	spell spotanim; names magic
+spotanim	2648	debug_orb_blue	skill_combat	combat.spotanim	low	near skill_combat ids only
+spotanim	2649	debug_orb_green	skill_combat	combat.spotanim	low	near skill_combat ids only
+spotanim	2650	debug_orb_red	skill_combat	combat.spotanim	low	near skill_combat ids only
+spotanim	657	defiler_spike_impact_spotanim	minigames/minigame_pestcontrol	pestcontrol.spotanim	high	pest control defiler
+spotanim	655	defiler_spike_launch_spotanim	minigames/minigame_pestcontrol	pestcontrol.spotanim	high	pest control defiler
+spotanim	656	defiler_spike_travel_spotanim	minigames/minigame_pestcontrol	pestcontrol.spotanim	high	pest control defiler
+spotanim	1885	degrime_cast_spotanim	skill_magic	magic.spotanim	high	spell spotanim; names magic
+spotanim	333	demon_spawn_portal	quests/quest_soulsbane	soulsbane.spotanim	low	portal; near soulsbane ids
+spotanim	1871	demonic_offering_cast_spotanim	skill_magic	magic.spotanim	high	spell spotanim; names magic
+spotanim	1214	dh_sword_update_dragon_2h_sword_special_spotanim	skill_combat	combat.spotanim	medium	weapon or ammo effect; combat
+spotanim	1335	dinhs_bulwark_glow_block	minigames/minigame_cox	cox.spotanim	medium	dinhs bulwark; cox item
+spotanim	1336	dinhs_bulwark_glow_idle	minigames/minigame_cox	cox.spotanim	medium	dinhs bulwark; cox item
+spotanim	622	dirtywatersplash	skill_construction	construction.spotanim	low	near construction ids
+spotanim	770	dossier_explosion_spotanim	quests/quest_aluftaloft	aluftaloft.spotanim	medium	near aluftaloft ids
+spotanim	1108	double_adamant_arrow_launch	skill_combat	combat.spotanim	medium	weapon or ammo effect; combat
+spotanim	1383	double_amethyst_arrow_launch	skill_combat	combat.spotanim	medium	weapon or ammo effect; combat
+spotanim	1502	double_barbassault_barbed_arrow_launch	minigames/minigame_barbarianassault	barbarianassault.spotanim	medium	barbassault stem; near minigame
+spotanim	1501	double_barbassault_blunt_arrow_launch	minigames/minigame_barbarianassault	barbarianassault.spotanim	medium	barbassault stem; near minigame
+spotanim	1499	double_barbassault_bullet_arrow_launch	minigames/minigame_barbarianassault	barbarianassault.spotanim	medium	barbassault stem; near minigame
+spotanim	1500	double_barbassault_field_arrow_launch	minigames/minigame_barbarianassault	barbarianassault.spotanim	medium	barbassault stem; near minigame
+spotanim	1104	double_bronze_arrow_launch	skill_combat	combat.spotanim	medium	weapon or ammo effect; combat
+spotanim	1111	double_dragon_arrow_launch	skill_combat	combat.spotanim	medium	weapon or ammo effect; combat
+spotanim	1114	double_dragon_arrow_launch_lit	skill_combat	combat.spotanim	medium	weapon or ammo effect; combat
+spotanim	1110	double_ice_arrow_launch	skill_combat	combat.spotanim	medium	weapon or ammo effect; combat
+spotanim	1105	double_iron_arrow_launch	skill_combat	combat.spotanim	medium	weapon or ammo effect; combat
+spotanim	1107	double_mithril_arrow_launch	skill_combat	combat.spotanim	medium	weapon or ammo effect; combat
+spotanim	1109	double_rune_arrow_launch	skill_combat	combat.spotanim	medium	weapon or ammo effect; combat
+spotanim	1112	double_slayer_broad_arrow_launch	skill_combat	combat.spotanim	medium	weapon or ammo effect; combat
+spotanim	65	double_springtrap_release	general	springtrap.spotanim	medium	used by mm and upass
+spotanim	66	double_springtrap_reset	general	springtrap.spotanim	medium	used by mm and upass
+spotanim	1106	double_steel_arrow_launch	skill_combat	combat.spotanim	medium	weapon or ammo effect; combat
+spotanim	1113	doublefire_arrow_launch	skill_combat	combat.spotanim	medium	weapon or ammo effect; combat
+spotanim	3834	dr_dodge_visuals	quests/quest_bloodmoonrises	bloodmoonrises.spotanim	medium	bloodmoon cast; near bloodmoonrises
+spotanim	3835	dr_dodge_visuals_1	quests/quest_bloodmoonrises	bloodmoonrises.spotanim	medium	bloodmoon cast; near bloodmoonrises
+spotanim	3836	dr_dodge_visuals_2	quests/quest_bloodmoonrises	bloodmoonrises.spotanim	medium	bloodmoon cast; near bloodmoonrises
+spotanim	3837	dr_dodge_visuals_3	quests/quest_bloodmoonrises	bloodmoonrises.spotanim	medium	bloodmoon cast; near bloodmoonrises
+spotanim	3838	dr_dodge_visuals_4	quests/quest_bloodmoonrises	bloodmoonrises.spotanim	medium	bloodmoon cast; near bloodmoonrises
+spotanim	3839	dr_dodge_visuals_5	quests/quest_bloodmoonrises	bloodmoonrises.spotanim	medium	bloodmoon cast; near bloodmoonrises
+spotanim	3840	dr_dodge_visuals_6	quests/quest_bloodmoonrises	bloodmoonrises.spotanim	medium	bloodmoon cast; near bloodmoonrises
+spotanim	1115	dragon_arrow_lit_travel	skill_combat	combat.spotanim	medium	weapon or ammo effect; combat
+spotanim	1473	dragon_corrupting_impact	quests/quest_dragonslayer2	dragonslayer2.spotanim	low	near dragonslayer2 ids
+spotanim	2823	dragon_hasta_spec_spotanim	skill_combat	combat.spotanim	medium	weapon or ammo effect; combat
+spotanim	2808	vfx_scorching_bow_spotanim	skill_combat	combat.spotanim	medium	weapon or ammo effect; combat
+spotanim	1471	dragon_ranged_corrupting_attack	quests/quest_dragonslayer2	dragonslayer2.spotanim	low	near dragonslayer2 ids
+spotanim	3200	dragon_ranged_echo_attack	npc	dragon.spotanim	low	dragon breath or ranged attack
+spotanim	395	dragon_ranged_ice_attack	npc	dragon.spotanim	low	dragon breath or ranged attack
+spotanim	396	dragon_ranged_lightning_attack	npc	dragon.spotanim	low	dragon breath or ranged attack
+spotanim	394	dragon_ranged_toxic_attack	npc	dragon.spotanim	low	dragon breath or ranged attack
+spotanim	1470	dragon_ranged_venom_attack	quests/quest_dragonslayer2	dragonslayer2.spotanim	low	near dragonslayer2 ids
+spotanim	1369	dragon_sword_spec_spotanim	skill_combat	combat.spotanim	medium	weapon or ammo effect; combat
+spotanim	1630	dragon_tknife_launch	skill_combat	combat.spotanim	medium	weapon or ammo effect; combat
+spotanim	697	dragon_tknife_travel_p	skill_combat	combat.spotanim	medium	weapon or ammo effect; combat
+spotanim	699	dragon_tknife_travel_spec	skill_combat	combat.spotanim	medium	weapon or ammo effect; combat
+spotanim	1629	dragon_tknife_travel_spec_p	skill_combat	combat.spotanim	medium	weapon or ammo effect; combat
+spotanim	2328	impact_muspah_attack_magic_01	bosses/boss_muspah	muspah.spotanim	high	muspah stem
+spotanim	1472	dragon_venom_impact	quests/quest_dragonslayer2	dragonslayer2.spotanim	low	near dragonslayer2 ids
+spotanim	4392	tfa_arena_collapsing_explosion03	areas/area_guthixian_archive	guthixian_archive.spotanim	high	used by tfa scripts
+spotanim	3976	drakan_blood_wave_despawn	areas/area_castle_drakan	castle_drakan.spotanim	medium	drakan attacks; near castle_drakan
+spotanim	4170	vfx_ezekiel_star_explosion_spawn01	areas/area_guthixian_archive	guthixian_archive.spotanim	high	used by tfa scripts
+spotanim	3977	drakan_blood_wave_despawn_fast	areas/area_castle_drakan	castle_drakan.spotanim	medium	drakan attacks; near castle_drakan
+spotanim	3975	drakan_blood_wave_move	areas/area_castle_drakan	castle_drakan.spotanim	medium	drakan attacks; near castle_drakan
+spotanim	3978	drakan_blood_wave_spawn	areas/area_castle_drakan	castle_drakan.spotanim	medium	drakan attacks; near castle_drakan
+spotanim	3895	drakan_wide_slash	areas/area_castle_drakan	castle_drakan.spotanim	medium	drakan attacks; near castle_drakan
+spotanim	3894	drakan_wide_slash_lame	areas/area_castle_drakan	castle_drakan.spotanim	medium	drakan attacks; near castle_drakan
+spotanim	3892	drakan_wide_stab	areas/area_castle_drakan	castle_drakan.spotanim	medium	drakan attacks; near castle_drakan
+spotanim	3893	drakan_wide_stab_180	areas/area_castle_drakan	castle_drakan.spotanim	medium	drakan attacks; near castle_drakan
+spotanim	3891	drakan_wide_stab_lame	areas/area_castle_drakan	castle_drakan.spotanim	medium	drakan attacks; near castle_drakan
+spotanim	1638	drake_burn_impact	minigames/minigame_karuulm	karuulm.spotanim	low	drake slayer monster
+spotanim	1637	drake_burn_proj	minigames/minigame_karuulm	karuulm.spotanim	low	drake slayer monster
+spotanim	1636	drake_range_proj	minigames/minigame_karuulm	karuulm.spotanim	low	drake slayer monster
+spotanim	567	draynor_ernest_smokepuff	areas/draynor	draynor_manor.spotanim	medium	ernest at draynor manor

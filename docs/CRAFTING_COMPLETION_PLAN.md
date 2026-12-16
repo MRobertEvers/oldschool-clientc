@@ -1,7 +1,7 @@
 # Finishing Crafting
 
 > **Layout note (2026-12-15).** Parts of this page predate the current content layout: every
-> record is now authored whole in one home under `server/scripts/<rev>/<area or feature>/configs/`,
+> record is now authored whole in one home under `scripts/<area or feature>/<rev>/`,
 > named by `pack/<world>/<type>.packsources` (docs/PACK_REVCONFIG.md, "The content layout as it is").
 > Where it names a `configs/<rev>/all.<type>` export, a `*.generated.<type>` layer or a tracked
 > `_unpack`, read the record in its home; a server-only param is a `server_param=` line.
@@ -118,7 +118,7 @@ worth doing before adding recipes, and it is **shared with Fletching S2**.
 
 ### 0.1 What is wired
 
-`OSRS-Content/osrs-content/server/scripts/osrs243/skill_crafting/`
+`OSRS-Content/osrs-content/scripts/skill_crafting/osrs243/`
 
 | file | L | what it does |
 |---|---|---|
@@ -147,11 +147,11 @@ gem cutting (`opal 150` = 15, `dragonstone 1375` = 137.5), leather
 
 | where | what |
 |---|---|
-| `areas/area_alkharid/scripts/tanner.rs2` | tanning — cowhide→leather/hard leather, 5 dragonhides→leather, Al Kharid + Canifis (Sbott) pricing. Complete against [Tanning](https://oldschool.runescape.wiki/w/Tanning) except snakeskin (§1.6) |
-| `skill_smithing/scripts/smelting/smelting.rs2:38-42` | the furnace `[oplocu]` — `bucket_sand`/`soda_ash` → `@smelt_glass`, `gold_bar` → `@craft_gold_menu`, `silver_bar` → `@craft_silver`. **This is the seam**; new furnace recipes are added here, not in a second `[oplocu]` |
-| `skill_fletching/scripts/bolts.rs2` | `@make_bolt_tips` — called from crafting's `[opheldu,chisel]` |
-| `general_use/scripts/pickables.rs2:156` | `[oploc2,flax]` — flax never depletes at this revision |
-| `areas/area_draynor/scripts/aggie.rs2` | red / yellow / blue dye maker |
+| `areas/area_alkharid/osrs243/tanner.rs2` | tanning — cowhide→leather/hard leather, 5 dragonhides→leather, Al Kharid + Canifis (Sbott) pricing. Complete against [Tanning](https://oldschool.runescape.wiki/w/Tanning) except snakeskin (§1.6) |
+| `skill_smithing/osrs243/smelting/smelting.rs2:38-42` | the furnace `[oplocu]` — `bucket_sand`/`soda_ash` → `@smelt_glass`, `gold_bar` → `@craft_gold_menu`, `silver_bar` → `@craft_silver`. **This is the seam**; new furnace recipes are added here, not in a second `[oplocu]` |
+| `skill_fletching/osrs243/bolts.rs2` | `@make_bolt_tips` — called from crafting's `[opheldu,chisel]` |
+| `general_use/osrs243/pickables.rs2:156` | `[oploc2,flax]` — flax never depletes at this revision |
+| `areas/area_draynor/osrs243/aggie.rs2` | red / yellow / blue dye maker |
 | 30 quest scripts | crafting XP rewards + quest-local crafts (§1.23) |
 
 ### 0.2 Stat wiring is complete — no work required
@@ -159,9 +159,9 @@ gem cutting (`opal 150` = 15, `dragonstone 1375` = 137.5), leather
 | layer | location |
 |---|---|
 | Stat id | `pack/stat.pack:15` → `12=crafting` |
-| Skill guide | `interface_skill_guide/configs/skill_guide.constant:86` → `^skill_guide_crafting = 11` |
-| XP drops | `interface_chrome/configs/xpdrops.varp:77,197` |
-| XP curve / level-up | generic `g_xp_table`, `levelup/scripts/levelup.rs2` |
+| Skill guide | `interface_skill_guide/osrs243/skill_guide.constant:86` → `^skill_guide_crafting = 11` |
+| XP drops | `interface_chrome/osrs243/xpdrops.varp:77,197` |
+| XP curve / level-up | generic `g_xp_table`, `levelup/osrs243/levelup.rs2` |
 | Cape item | `skillcape_crafting` 9780 / `skillcape_crafting_hood` 9782 — **item exists, no shop, no perk** (§1.20) |
 
 ### 0.3 The loc / NPC surface
@@ -185,7 +185,7 @@ station the player can walk to and click:
 | loc | id | needed by |
 |---|---|---|
 | `loom` | 8717 | §1.2 weaving — the generic loom, verb `Weave` |
-| `regicide_loom` | 787 | §1.2 — already has an `[oplocu]` in `quest_regicide/scripts/regicide_bombcraft.rs2:80`; the weave op must **merge** into that file, not duplicate the binding |
+| `regicide_loom` | 787 | §1.2 — already has an `[oplocu]` in `quest_regicide/osrs243/regicide_bombcraft.rs2:80`; the weave op must **merge** into that file, not duplicate the binding |
 | `fossil_loom` | 31432, `fossil_spinning_wheel` 31431 | §1.2 / §1.1 — Fossil Island repairables |
 | `spinningwheel_2` | 56964 | §1.1 — second wheel model |
 | `viking_spinningwheel` | 4309, `elf_village_spinning_wheel` 8748, `iznot_spinning_wheel` 21304, `contact_spinning_wheel` 20365, `kr_spinningwheel` 25824, `spinningwheel_quetzacali` 55330 | §1.1 — regional wheels, all currently inert |
@@ -254,7 +254,7 @@ stores it ×10.
 
 Reference shape: Kronos `skills/crafting/SpinningWheel.java` (enum
 `input, output, level, xp`) — the closest match to a dbtable here. LostCity
-`skill_crafting/scripts/spinning/spinning.rs2` has the wheel plumbing only.
+`skill_crafting/osrs243/spinning/spinning.rs2` has the wheel plumbing only.
 
 > The hemp / cotton / linen fibres carry *farming* inputs
 > (`hemp_seed` 31543, `cotton_seed` 31545, `jute_seed` 5306) that the farming
@@ -282,11 +282,11 @@ dialog (sack / basket / cloth) + `WeavePulse` on anim 2270. LostCity has no
 loom at rev 254.
 
 **Trap:** `regicide_loom` (787) already owns an `[oplocu]` in
-`quest_regicide/scripts/regicide_bombcraft.rs2:80`. A second binding on the
+`quest_regicide/osrs243/regicide_bombcraft.rs2:80`. A second binding on the
 same name **replaces** rather than extends (see
 `inverted-script-fallback` / the `[opheldu,leather]` bongos comment in
 `leather.rs2`). Add the `Weave` op as an `[oploc1]` there, or route it to a
-shared `~weave_menu` proc owned by `skill_crafting/scripts/weaving/`.
+shared `~weave_menu` proc owned by `skill_crafting/osrs243/weaving/`.
 
 ### 1.3 Pottery — [potter's wheel + oven](https://oldschool.runescape.wiki/w/Crafting#Pottery) *(queue #47)*
 
@@ -381,7 +381,7 @@ those NPCs are wanted as additional tanners.
 ### 1.7 Yak hide — ✅ complete
 
 `[opheldu,needle]` → `~fris_craft_yak_armour`
-(`quest_thefremennikisles/scripts/fris_shared.rs2`). Wiki: legs 43 / 32 XP
+(`quest_thefremennikisles/osrs243/fris_shared.rs2`). Wiki: legs 43 / 32 XP
 (1 cured hide), top 46 / 32 XP (2 cured hides), cure 5 gp. `yak_hide` 10818 →
 `yak_hide_cured` 10820 → `yak_hide_armour_greaves` 10824 /
 `yak_hide_armour_body` 10822. **Verify the two levels and both XP values
@@ -404,7 +404,7 @@ All nine [snelms](https://oldschool.runescape.wiki/w/Snelm) at level 15 /
 
 Two more cases on the existing `[opheldu,chisel]` switch. Gated on the
 [Freeing Pirate Pete](https://oldschool.runescape.wiki/w/Freeing_Pirate_Pete)
-subquest, which `quest_recipefordisaster/scripts/recipefordisaster_pirate.rs2`
+subquest, which `quest_recipefordisaster/osrs243/recipefordisaster_pirate.rs2`
 already implements.
 
 ### 1.10 Fabric / fur armour families
@@ -422,7 +422,7 @@ gauntlets 60 / 1+1 / 62 (`splitbark_gauntlets` 3391) · boots 60 / 1+1 / 62
 (`splitbark_greaves` 3393) · helm 61 / 2+2 / 124 (`splitbark_helm` 3385) ·
 legs 62 / 3+3 / 186 (`splitbark_legs` 3389) · body 62 / 4+4 / 248
 (`splitbark_body` 3387).
-`minigame_mortton` and `areas/area_wizard_tower/scripts/armourmaking_wizard.rs2`
+`minigame_mortton` and `areas/area_wizard_tower/osrs243/armourmaking_wizard.rs2`
 already reference these objs.
 
 **[Mixed hide armour](https://oldschool.runescape.wiki/w/Mixed_hide_armour)** —
@@ -563,7 +563,7 @@ six.
 | 21 | [Silver bolts (unf)](https://oldschool.runescape.wiki/w/Silver_bolts_(unf)) | `xbows_crossbow_bolts_silver_unfeathered` 9382 | `xbows_silver_bolt_mould` 9434 | 50 | ➕ **×10 per bar** |
 | 23 | [Tiara](https://oldschool.runescape.wiki/w/Tiara) | `tiara` 5525 | `tiara_mould` 5523 | 52.5 | ➕ |
 
-The tiara is the notable one: `skill_runecraft/scripts/runecraft.rs2:39`
+The tiara is the notable one: `skill_runecraft/osrs243/runecraft.rs2:39`
 already **consumes** a tiara to attune it at an altar, but nothing in the tree
 can **make** one. Runecraft's tiara path is unreachable except by drop/shop
 today.
@@ -589,7 +589,7 @@ dart tip — take 8 from the wiki's
 [Amethyst dart tip](https://oldschool.runescape.wiki/w/Amethyst_dart_tip)).
 
 **Coordination:** `[opheldu,chisel]` lives in
-`skill_crafting/scripts/gem/uncut_gem.rs2`. Fletching's plan lists amethyst as
+`skill_crafting/osrs243/gem/uncut_gem.rs2`. Fletching's plan lists amethyst as
 its §2.9 / S9. A second `[opheldu,chisel]` anywhere is a **hard compile
 error** — `ssc_compile.c:2845` rejects duplicate script names outright ("declare
 it once and branch into a `[label,...]` from the other file"), so this cannot
@@ -605,7 +605,7 @@ type → dragged type → categories, and the dragged-type rung catches `chisel`
 in either click order (`torirs_server_scripts.c:2536-2562`; the reference is
 identical). A category binding on a family whose partner is a tool is dead
 code and a tripwire for other pairs. The structural fix — moving the chisel
-router to `general_use/scripts/tools/` so neither skill edits the other — is
+router to `general_use/osrs243/tools/` so neither skill edits the other — is
 [`TOOL_TRIGGER_ORGANISATION.md`](TOOL_TRIGGER_ORGANISATION.md) S3.
 
 ### 1.18 Birdhouses — [birdhouse trapping](https://oldschool.runescape.wiki/w/Birdhouse_trapping)
@@ -644,7 +644,7 @@ Crafting, south-west of Falador.
 | Door: `golden_apron` 20208 / `skillcape_crafting` / max cape as alternates | ➕ — the wiki lists all four |
 | Master Crafter greeting | ✅ (one of three; `master_crafter_2` 5811 / `_3` 5812 unbound) |
 | [Crafting cape](https://oldschool.runescape.wiki/w/Crafting_cape) shop — 99,000 gp at 99, gives hood | ➕ |
-| Cape worn perk: **+1 Crafting boost** | ➕ — mirror `skill_herblore/scripts/skillcape_herblore.rs2`'s `~skillcape_*_boost` proc pattern |
+| Cape worn perk: **+1 Crafting boost** | ➕ — mirror `skill_herblore/osrs243/skillcape_herblore.rs2`'s `~skillcape_*_boost` proc pattern |
 | Cape perk: unlimited teleport to the guild (2015 poll) | ➕ — `tele_destinations.rs2` already knows the guild coord |
 | Ground floor: 4 potter's wheels, pottery oven, sink | ✅ via categories |
 | Ground floor respawns: jug, chisel, hammer, amulet + bracelet moulds | ➕ (loc/obj spawns) |
@@ -656,7 +656,7 @@ Crafting, south-west of Falador.
 Crafting shops that sell the tools —
 [Dommik's Crafting Store](https://oldschool.runescape.wiki/w/Dommik%27s_Crafting_Store)
 (Al Kharid) and the Rimmington store — already have `.inv` files
-(`shop/al_kharid/configs/dommiks_crafting_store.inv`); confirm they stock
+(`shop/al_kharid/osrs243/dommiks_crafting_store.inv`); confirm they stock
 needle, thread, and all six moulds.
 
 ### 1.21 Tools and moulds — the complete list
@@ -698,11 +698,11 @@ is on the wiki
 | 37 | Strung rabbit foot | Hunter |
 | 38–43 | Heraldic helms / kiteshields | Construction (Sir Renitee) |
 | 52 | Serpentine helm | ✅ `zulrah_item_charges.rs2` |
-| 55 | Slayer helmet | ✅ `skill_slayer/scripts/slayer_helm.rs2` |
+| 55 | Slayer helmet | ✅ `skill_slayer/osrs243/slayer_helm.rs2` |
 | 56 | Colossal pouch | Runecraft |
 | 59–74 | Toxic staff of the dead, trident of the swamp, purging staff | Combat/Magic lanes (`trident.rs2` ✅) |
 | 62 | Bryophyta's staff | Boss lane |
-| 70–82 | Crystal equipment, celestial signet, Blade of Saeldor, Bow of Faerdhinen | Song of the Elves — `minigame_gauntlet/scripts/crystal_equipment.rs2` has the pattern |
+| 70–82 | Crystal equipment, celestial signet, Blade of Saeldor, Bow of Faerdhinen | Song of the Elves — `minigame_gauntlet/osrs243/crystal_equipment.rs2` has the pattern |
 | 75 | Divine rune pouch | Runecraft |
 | 80 | Ancient rings | Magic |
 | 84–86 | Necklace of rupture, Amulet of rancour | Boss lane |
@@ -748,7 +748,7 @@ Eight `~p_choice*` menus in this skill are placeholders for it, and one of
 them (`craft_leather_menu`) is a four-page chain. Every subsequent slice adds
 products that will not fit three rows.
 
-The mechanism is proven — `interface_chat/scripts/chat.rs2:190-210`'s
+The mechanism is proven — `interface_chat/osrs243/chat.rs2:190-210`'s
 `~p_choice_open` is exactly this shape one interface over:
 
 ```
@@ -797,7 +797,7 @@ diary — note it, defer to the diary lane.
 
 ### S4 · Weaving *(queue #43)*
 
-New `skill_crafting/scripts/weaving/weaving.rs2` + `weaving.dbtable`.
+New `skill_crafting/osrs243/weaving/weaving.rs2` + `weaving.dbtable`.
 `[oploc1,loom]` opens `~skill_multi` with the 7 products; anim 2270; 4-tick
 first / 3-tick subsequent, drift net 3 flat. **Merge** into
 `regicide_bombcraft.rs2` for `regicide_loom` rather than re-binding it.

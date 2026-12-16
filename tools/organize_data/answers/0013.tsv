@@ -1,257 +1,257 @@
 type	id	name	home_folder	home_file	confidence	reason
-npc	8464	my2arm_sentry_squirrel	quests/quest_makingfriendswithmyarm	configs/makingfriendswithmyarm.npc	high	stem my2arm; scripts makingfriendswithmyarm
-npc	8466	my2arm_sentry_squirrel_background	quests/quest_makingfriendswithmyarm	configs/makingfriendswithmyarm.npc	high	stem my2arm; placed trollweiss
-npc	8465	my2arm_sentry_squirrel_fakespectator	quests/quest_makingfriendswithmyarm	configs/makingfriendswithmyarm.npc	high	stem my2arm; placed trollweiss
-npc	8467	my2arm_sentry_squirrel_patrolling	quests/quest_makingfriendswithmyarm	configs/makingfriendswithmyarm.npc	medium	stem my2arm sentry family
-npc	8454	my2arm_sentry_yellowsnow_background	quests/quest_makingfriendswithmyarm	configs/makingfriendswithmyarm.npc	high	stem my2arm; placed trollweiss
-npc	8455	my2arm_sentry_yellowsnow_patrolling	quests/quest_makingfriendswithmyarm	configs/makingfriendswithmyarm.npc	medium	stem my2arm sentry family
-npc	8431	my2arm_snowflake	quests/quest_makingfriendswithmyarm	configs/makingfriendswithmyarm.npc	high	stem my2arm; scripts makingfriendswithmyarm
-npc	740	myarm	quests/quest_myarmsbigadventure	configs/myarmsbigadventure.npc	high	scripts myarmsbigadventure; stem myarm
-npc	742	myarm_fixed	quests/quest_myarmsbigadventure	configs/myarmsbigadventure.npc	high	scripts myarmsbigadventure; stem myarm
-npc	764	myarm_giant_roc_shadow	quests/quest_myarmsbigadventure	configs/myarmsbigadventure.npc	medium	stem myarm
-npc	757	myarm_leprechaun	interface_farming	configs/farming_tools.npc	medium	tool leprechaun; refs interface_farming
-npc	753	myarm_man_in_pot	quests/quest_myarmsbigadventure	configs/myarmsbigadventure.npc	medium	stem myarm
-npc	8418	myarm_multi_dibber	quests/quest_myarmsbigadventure	configs/myarmsbigadventure.npc	medium	stem myarm
-npc	743	myarm_multi_kitchen	quests/quest_myarmsbigadventure	configs/myarmsbigadventure.npc	high	scripts myarmsbigadventure; stem myarm
-npc	744	myarm_multi_walk0	quests/quest_myarmsbigadventure	configs/myarmsbigadventure.npc	medium	stem myarm
-npc	745	myarm_multi_walk1	quests/quest_myarmsbigadventure	configs/myarmsbigadventure.npc	medium	stem myarm
-npc	747	myarm_multi_walk2	quests/quest_myarmsbigadventure	configs/myarmsbigadventure.npc	medium	stem myarm
-npc	8411	myarm_prison	quests/quest_myarmsbigadventure	configs/myarmsbigadventure.npc	medium	stem myarm
-npc	8421	myarm_pupil_dibber_multi	quests/quest_myarmsbigadventure	configs/myarmsbigadventure.npc	medium	stem myarm
-npc	8420	myarm_pupil_multi	quests/quest_myarmsbigadventure	configs/myarmsbigadventure.npc	high	stem myarm; placed trollheim
-npc	741	myarm_silent	quests/quest_myarmsbigadventure	configs/myarmsbigadventure.npc	medium	stem myarm
-varp	5555	varp_sailing_sidepanel_facility_states_8	sailing	configs/sailing_interfaces.varp	medium	sailing sidepanel family
-npc	759	myarm_troll_child	quests/quest_myarmsbigadventure	configs/myarmsbigadventure.npc	medium	stem myarm
-npc	760	myarm_troll_deaddwarf	quests/quest_myarmsbigadventure	configs/myarmsbigadventure.npc	medium	stem myarm
-npc	8419	myarm_troll_deaddwarf_dibber	quests/quest_myarmsbigadventure	configs/myarmsbigadventure.npc	medium	stem myarm
-npc	761	myarm_troll_deaddwarf_multi	quests/quest_myarmsbigadventure	configs/myarmsbigadventure.npc	high	stem myarm; placed trollheim
-npc	751	myarm_trollbucket	quests/quest_myarmsbigadventure	configs/myarmsbigadventure.npc	medium	stem myarm
-npc	750	myarm_trolldibber	quests/quest_myarmsbigadventure	configs/myarmsbigadventure.npc	medium	stem myarm
-npc	752	myarm_trollrake	quests/quest_myarmsbigadventure	configs/myarmsbigadventure.npc	medium	stem myarm
-npc	3774	myq3_aeonisig_roalds_advisor	quests/quest_darknessofhallowvale	configs/darknessofhallowvale.npc	medium	stem myq3; scripts darknessofhallowvale
-npc	3707	myq3_angry_juvenile	quests/quest_darknessofhallowvale	configs/darknessofhallowvale.npc	medium	stem myq3
-npc	3708	myq3_angry_juvinate	quests/quest_darknessofhallowvale	configs/darknessofhallowvale.npc	medium	stem myq3
-npc	3831	myq3_cat_01	quests/quest_darknessofhallowvale	configs/darknessofhallowvale.npc	medium	stem myq3; placed meiyerditch
-npc	3832	myq3_cat_02	quests/quest_darknessofhallowvale	configs/darknessofhallowvale.npc	medium	stem myq3; placed meiyerditch
-npc	3809	myq3_child_male_1	quests/quest_darknessofhallowvale	configs/darknessofhallowvale.npc	medium	stem myq3; placed meiyerditch
-npc	3810	myq3_child_male_2	quests/quest_darknessofhallowvale	configs/darknessofhallowvale.npc	medium	stem myq3; placed meiyerditch
-npc	3811	myq3_child_male_3	quests/quest_darknessofhallowvale	configs/darknessofhallowvale.npc	medium	stem myq3; placed meiyerditch
-npc	3812	myq3_child_male_4	quests/quest_darknessofhallowvale	configs/darknessofhallowvale.npc	medium	stem myq3; placed meiyerditch
-npc	3813	myq3_child_male_5	quests/quest_darknessofhallowvale	configs/darknessofhallowvale.npc	medium	stem myq3; placed meiyerditch
-npc	3814	myq3_child_male_6	quests/quest_darknessofhallowvale	configs/darknessofhallowvale.npc	medium	stem myq3; placed meiyerditch
-npc	3815	myq3_child_female_1	quests/quest_darknessofhallowvale	configs/darknessofhallowvale.npc	medium	stem myq3; placed meiyerditch
-npc	3816	myq3_child_female_2	quests/quest_darknessofhallowvale	configs/darknessofhallowvale.npc	medium	stem myq3; placed meiyerditch
-npc	3817	myq3_child_female_3	quests/quest_darknessofhallowvale	configs/darknessofhallowvale.npc	medium	stem myq3; placed meiyerditch
-npc	3818	myq3_child_female_4	quests/quest_darknessofhallowvale	configs/darknessofhallowvale.npc	medium	stem myq3; placed meiyerditch
-npc	3829	myq3_dog_stray_01	quests/quest_darknessofhallowvale	configs/darknessofhallowvale.npc	medium	stem myq3; placed meiyerditch
-npc	3830	myq3_dog_stray_02	quests/quest_darknessofhallowvale	configs/darknessofhallowvale.npc	medium	stem myq3; placed meiyerditch
-npc	3828	myq3_paper	quests/quest_darknessofhallowvale	configs/darknessofhallowvale.npc	medium	stem myq3; placed meiyerditch
-npc	3744	myq3_ranis_drakan	quests/quest_darknessofhallowvale	configs/darknessofhallowvale.npc	medium	stem myq3
-npc	3746	myq3_ranis_drakan_flying	quests/quest_darknessofhallowvale	configs/darknessofhallowvale.npc	medium	stem myq3
-npc	3745	myq3_ranis_drakan_grounded_vampire_state	quests/quest_darknessofhallowvale	configs/darknessofhallowvale.npc	medium	stem myq3
-npc	3747	myq3_ranis_drakan_takeoff	quests/quest_darknessofhallowvale	configs/darknessofhallowvale.npc	medium	stem myq3
-npc	3740	myq3_vanescula_drakan	quests/quest_darknessofhallowvale	configs/darknessofhallowvale.npc	medium	stem myq3
-npc	3742	myq3_vanescula_drakan_flying	quests/quest_darknessofhallowvale	configs/darknessofhallowvale.npc	medium	stem myq3
-npc	3741	myq3_vanescula_drakan_grounded_vampire_state	quests/quest_darknessofhallowvale	configs/darknessofhallowvale.npc	medium	stem myq3
-npc	3743	myq3_vanescula_drakan_takeoff	quests/quest_darknessofhallowvale	configs/darknessofhallowvale.npc	medium	stem myq3
-npc	3737	myq3_vanstrom_klause_flying	quests/quest_darknessofhallowvale	configs/darknessofhallowvale.npc	medium	stem myq3
-npc	3734	myq3_vanstrom_klause_grounded_vampire_state	quests/quest_darknessofhallowvale	configs/darknessofhallowvale.npc	medium	stem myq3
-npc	3733	myq3_vanstrom_klause_human	quests/quest_darknessofhallowvale	configs/darknessofhallowvale.npc	medium	stem myq3
-inv	860	fortis_shop_silk	shop/civitas_illa_fortis	configs/fortis_silk_stall.inv	high	stem fortis; script shop/civitas_illa_fortis
-npc	3739	myq3_vanstrom_klause_landing	quests/quest_darknessofhallowvale	configs/darknessofhallowvale.npc	medium	stem myq3
-npc	3738	myq3_vanstrom_klause_takeoff	quests/quest_darknessofhallowvale	configs/darknessofhallowvale.npc	medium	stem myq3
-npc	3736	myq3_vanstrom_klause_vampyre_cutscene	quests/quest_darknessofhallowvale	configs/darknessofhallowvale.npc	medium	stem myq3
-npc	8229	myq4_andiess_cutscene	quests/quest_tasteofhope	configs/tasteofhope.npc	medium	stem myq4
-npc	8251	myq4_bank_guard	quests/quest_tasteofhope	configs/tasteofhope.npc	medium	stem myq4; placed meiyerditch
-npc	8225	myq4_flaygian_cutscene	quests/quest_tasteofhope	configs/tasteofhope.npc	medium	stem myq4
-npc	8215	myq4_magic_mercenary_visible	quests/quest_tasteofhope	configs/tasteofhope.npc	medium	stem myq4
-npc	8227	myq4_mekritus_cutscene	quests/quest_tasteofhope	configs/tasteofhope.npc	medium	stem myq4
-npc	8213	myq4_melee_mercenary_visible	quests/quest_tasteofhope	configs/tasteofhope.npc	medium	stem myq4
-npc	8209	myq4_noble_1	quests/quest_tasteofhope	configs/tasteofhope.npc	medium	stem myq4
-npc	8210	myq4_noble_2	quests/quest_tasteofhope	configs/tasteofhope.npc	medium	stem myq4
-npc	8263	myq4_nylocas_1	quests/quest_tasteofhope	configs/tasteofhope.npc	medium	stem myq4
-npc	8264	myq4_nylocas_2	quests/quest_tasteofhope	configs/tasteofhope.npc	medium	stem myq4
-npc	8214	myq4_ranged_mercenary_visible	quests/quest_tasteofhope	configs/tasteofhope.npc	medium	stem myq4
-npc	8241	myq4_ranis_human	quests/quest_tasteofhope	configs/tasteofhope.npc	medium	stem myq4
-npc	8242	myq4_ranis_vampyre	quests/quest_tasteofhope	configs/tasteofhope.npc	medium	stem myq4
-npc	8243	myq4_ranis_vampyre_flying	quests/quest_tasteofhope	configs/tasteofhope.npc	medium	stem myq4
-npc	8265	myq4_steam	quests/quest_tasteofhope	configs/tasteofhope.npc	medium	stem myq4; placed meiyerditch
-npc	8266	myq4_steam_constant	quests/quest_tasteofhope	configs/tasteofhope.npc	medium	stem myq4; placed meiyerditch
-npc	8249	myq4_vanescula_human	quests/quest_tasteofhope	configs/tasteofhope.npc	medium	stem myq4
-npc	8238	myq4_vanstrom_human	quests/quest_tasteofhope	configs/tasteofhope.npc	medium	stem myq4
-npc	8239	myq4_vanstrom_vampyre	quests/quest_tasteofhope	configs/tasteofhope.npc	medium	stem myq4
-npc	8240	myq4_vanstrom_vampyre_flying	quests/quest_tasteofhope	configs/tasteofhope.npc	medium	stem myq4
-npc	8221	myq4_vertida_combat	quests/quest_tasteofhope	configs/tasteofhope.npc	medium	stem myq4
-npc	8222	myq4_vertida_combat_op	quests/quest_tasteofhope	configs/tasteofhope.npc	medium	stem myq4
-npc	8250	myq4_verzik_human	quests/quest_tasteofhope	configs/tasteofhope.npc	medium	stem myq4
-npc	8256	myq4_vyrewatch_1	quests/quest_tasteofhope	configs/tasteofhope.npc	medium	stem myq4
-npc	8257	myq4_vyrewatch_2	quests/quest_tasteofhope	configs/tasteofhope.npc	medium	stem myq4
-npc	8258	myq4_vyrewatch_3	quests/quest_tasteofhope	configs/tasteofhope.npc	medium	stem myq4
-npc	8259	myq4_vyrewatch_4	quests/quest_tasteofhope	configs/tasteofhope.npc	medium	stem myq4
-npc	8252	myq4_vyrewatch_1_crowd	quests/quest_tasteofhope	configs/tasteofhope.npc	medium	stem myq4
-npc	8253	myq4_vyrewatch_2_crowd	quests/quest_tasteofhope	configs/tasteofhope.npc	medium	stem myq4
-npc	8254	myq4_vyrewatch_3_crowd	quests/quest_tasteofhope	configs/tasteofhope.npc	medium	stem myq4
-npc	8255	myq4_vyrewatch_4_crowd	quests/quest_tasteofhope	configs/tasteofhope.npc	medium	stem myq4
-npc	15836	myq5_prison_guard_vis	quests/quest_sinsofthefather	configs/sinsofthefather.npc	medium	stem myq5; sibling scripts sinsofthefather
-npc	9596	myq5_ron_vis	quests/quest_sinsofthefather	configs/sinsofthefather.npc	medium	stem myq5
-loc	13015	timberwall_door	doors	configs/doors.loc	medium	door with no area; follows doors owner
-npc	9616	myq5_trek_juvinate_1_held	quests/quest_sinsofthefather	configs/sinsofthefather.npc	medium	stem myq5
-npc	9617	myq5_trek_juvinate_2_held	quests/quest_sinsofthefather	configs/sinsofthefather.npc	medium	stem myq5
-npc	9574	myq5_vanescula_human_child	quests/quest_sinsofthefather	configs/sinsofthefather.npc	medium	stem myq5
-npc	8277	myq5_veliaf_burgh_hideout	quests/quest_sinsofthefather	configs/sinsofthefather.npc	high	stem myq5; scripts sinsofthefather
-npc	1033	myq5_veliaf_slepe_manor	quests/quest_sinsofthefather	configs/sinsofthefather.npc	medium	stem myq5
-npc	16197	myq6_aranei_f1_combat	areas/area_vampyrium	configs/vampyrium.npc	medium	stem myq6; aranei of vampyrium
-npc	16029	myq6_aranei_f1_weapon	areas/area_vampyrium	configs/vampyrium.npc	medium	stem myq6; aranei of vampyrium
-npc	16198	myq6_aranei_f2_combat	areas/area_vampyrium	configs/vampyrium.npc	medium	stem myq6; aranei of vampyrium
-npc	16030	myq6_aranei_f2_weapon	areas/area_vampyrium	configs/vampyrium.npc	medium	stem myq6; aranei of vampyrium
-npc	16199	myq6_aranei_f3_combat	areas/area_vampyrium	configs/vampyrium.npc	medium	stem myq6; aranei of vampyrium
-npc	16031	myq6_aranei_f3_weapon	areas/area_vampyrium	configs/vampyrium.npc	medium	stem myq6; aranei of vampyrium
-npc	16200	myq6_aranei_f4_combat	areas/area_vampyrium	configs/vampyrium.npc	medium	stem myq6; aranei of vampyrium
-npc	16032	myq6_aranei_f4_weapon	areas/area_vampyrium	configs/vampyrium.npc	medium	stem myq6; aranei of vampyrium
-npc	16201	myq6_aranei_f5_combat	areas/area_vampyrium	configs/vampyrium.npc	medium	stem myq6; aranei of vampyrium
-npc	16033	myq6_aranei_f5_weapon	areas/area_vampyrium	configs/vampyrium.npc	medium	stem myq6; aranei of vampyrium
-npc	16202	myq6_aranei_f6_combat	areas/area_vampyrium	configs/vampyrium.npc	medium	stem myq6; aranei of vampyrium
-npc	16034	myq6_aranei_f6_weapon	areas/area_vampyrium	configs/vampyrium.npc	medium	stem myq6; aranei of vampyrium
-npc	16191	myq6_aranei_m1_combat	areas/area_vampyrium	configs/vampyrium.npc	medium	stem myq6; aranei of vampyrium
-npc	16023	myq6_aranei_m1_weapon	areas/area_vampyrium	configs/vampyrium.npc	medium	stem myq6; aranei of vampyrium
-npc	16192	myq6_aranei_m2_combat	areas/area_vampyrium	configs/vampyrium.npc	medium	stem myq6; aranei of vampyrium
-npc	16024	myq6_aranei_m2_weapon	areas/area_vampyrium	configs/vampyrium.npc	medium	stem myq6; aranei of vampyrium
-npc	16193	myq6_aranei_m3_combat	areas/area_vampyrium	configs/vampyrium.npc	medium	stem myq6; aranei of vampyrium
-npc	16025	myq6_aranei_m3_weapon	areas/area_vampyrium	configs/vampyrium.npc	medium	stem myq6; aranei of vampyrium
-npc	16194	myq6_aranei_m4_combat	areas/area_vampyrium	configs/vampyrium.npc	medium	stem myq6; aranei of vampyrium
-npc	16026	myq6_aranei_m4_weapon	areas/area_vampyrium	configs/vampyrium.npc	medium	stem myq6; aranei of vampyrium
-npc	16195	myq6_aranei_m5_combat	areas/area_vampyrium	configs/vampyrium.npc	medium	stem myq6; aranei of vampyrium
-npc	16027	myq6_aranei_m5_weapon	areas/area_vampyrium	configs/vampyrium.npc	medium	stem myq6; aranei of vampyrium
-npc	16196	myq6_aranei_m6_combat	areas/area_vampyrium	configs/vampyrium.npc	medium	stem myq6; aranei of vampyrium
-npc	16028	myq6_aranei_m6_weapon	areas/area_vampyrium	configs/vampyrium.npc	medium	stem myq6; aranei of vampyrium
-npc	16243	myq6_bridge_defence_aranei_1	areas/area_vampyrium	configs/vampyrium.npc	medium	stem myq6; aranei of vampyrium
-npc	16244	myq6_bridge_defence_aranei_2	areas/area_vampyrium	configs/vampyrium.npc	medium	stem myq6; aranei of vampyrium
-npc	16245	myq6_bridge_defence_aranei_3	areas/area_vampyrium	configs/vampyrium.npc	medium	stem myq6; aranei of vampyrium
-npc	16246	myq6_bridge_defence_aranei_4	areas/area_vampyrium	configs/vampyrium.npc	medium	stem myq6; aranei of vampyrium
-npc	16247	myq6_bridge_defence_aranei_5	areas/area_vampyrium	configs/vampyrium.npc	medium	stem myq6; aranei of vampyrium
-npc	16248	myq6_bridge_defence_aranei_6	areas/area_vampyrium	configs/vampyrium.npc	medium	stem myq6; aranei of vampyrium
-npc	16249	myq6_bridge_defence_aranei_7	areas/area_vampyrium	configs/vampyrium.npc	medium	stem myq6; aranei of vampyrium
-varp	3117	varp_ca_task_completed_1	interface_combat_achievements	configs/ca.varp	high	single script folder; name family
-npc	16250	myq6_bridge_defence_aranei_8	areas/area_vampyrium	configs/vampyrium.npc	medium	stem myq6; aranei of vampyrium
-npc	16241	myq6_bridge_defence_lowerniel	areas/area_vampyrium	configs/vampyrium.npc	medium	stem myq6; bridge defence
-npc	16251	myq6_bridge_defence_portal	areas/area_vampyrium	configs/vampyrium.npc	medium	stem myq6; bridge defence
-npc	16252	myq6_bridge_defence_portal_cutscene	areas/area_vampyrium	configs/vampyrium.npc	medium	stem myq6; bridge defence
-npc	16242	myq6_bridge_defence_sarei	areas/area_vampyrium	configs/vampyrium.npc	medium	stem myq6; bridge defence
-npc	16143	myq6_defending_ivan_bloodveld	areas/area_vampyrium	configs/vampyrium.npc	medium	stem myq6
-npc	16138	myq6_defending_ivan_vyrewatch_1	areas/area_vampyrium	configs/vampyrium.npc	medium	stem myq6
-npc	16139	myq6_defending_ivan_vyrewatch_2	areas/area_vampyrium	configs/vampyrium.npc	medium	stem myq6
-npc	16140	myq6_defending_ivan_vyrewatch_3	areas/area_vampyrium	configs/vampyrium.npc	medium	stem myq6
-npc	16141	myq6_defending_ivan_vyrewatch_4	areas/area_vampyrium	configs/vampyrium.npc	medium	stem myq6
-npc	16142	myq6_defending_ivan_vyrewatch_5	areas/area_vampyrium	configs/vampyrium.npc	medium	stem myq6
-npc	16144	myq6_defending_ivan_vyrewatch_elite_1	areas/area_vampyrium	configs/vampyrium.npc	medium	stem myq6
-npc	16145	myq6_defending_ivan_vyrewatch_elite_2	areas/area_vampyrium	configs/vampyrium.npc	medium	stem myq6
-npc	16146	myq6_defending_ivan_vyrewatch_elite_3	areas/area_vampyrium	configs/vampyrium.npc	medium	stem myq6
-npc	16147	myq6_defending_ivan_vyrewatch_elite_4	areas/area_vampyrium	configs/vampyrium.npc	medium	stem myq6
-npc	16178	myq6_efaritay_combat	areas/area_vampyrium	configs/vampyrium.npc	medium	stem myq6
-npc	16179	myq6_efaritay_combat_gielinor	areas/area_vampyrium	configs/vampyrium.npc	medium	stem myq6
-npc	15944	myq6_efaritay_cutscene	areas/area_vampyrium	configs/vampyrium.npc	medium	stem myq6
-npc	15945	myq6_efaritay_cutscene_1	areas/area_vampyrium	configs/vampyrium.npc	medium	stem myq6
-npc	15946	myq6_efaritay_cutscene_trapped	areas/area_vampyrium	configs/vampyrium.npc	medium	stem myq6
-npc	15950	myq6_efaritay_cutscene_unknown	areas/area_vampyrium	configs/vampyrium.npc	medium	stem myq6
-npc	15951	myq6_efaritay_cutscene_unknown_1	areas/area_vampyrium	configs/vampyrium.npc	medium	stem myq6
-npc	15947	myq6_efaritay_cutscene_weapon	areas/area_vampyrium	configs/vampyrium.npc	medium	stem myq6
-npc	15948	myq6_efaritay_cutscene_weapon_1	areas/area_vampyrium	configs/vampyrium.npc	medium	stem myq6
-npc	15949	myq6_efaritay_cutscene_weapon_1_casting_spell	areas/area_vampyrium	configs/vampyrium.npc	medium	stem myq6
-npc	15952	myq6_efaritay_cutscene_weapon_unknown_1	areas/area_vampyrium	configs/vampyrium.npc	medium	stem myq6
-npc	15938	myq6_efaritay_graveyard	areas/area_vampyrium	configs/vampyrium.npc	medium	stem myq6
-npc	15939	myq6_efaritay_graveyard_alt	areas/area_vampyrium	configs/vampyrium.npc	medium	stem myq6
-npc	15940	myq6_efaritay_postquest	areas/area_vampyrium	configs/vampyrium.npc	medium	stem myq6
-npc	15943	myq6_efaritay_postquest_vis	areas/area_vampyrium	configs/vampyrium.npc	medium	stem myq6
-npc	16180	myq6_efaritay_pre_combat	areas/area_vampyrium	configs/vampyrium.npc	medium	stem myq6
-npc	15953	myq6_efaritay_sugadinti_bridge	areas/area_vampyrium	configs/vampyrium.npc	medium	stem myq6
-npc	15937	myq6_efaritay_sugadinti_hideout	areas/area_vampyrium	configs/vampyrium.npc	medium	stem myq6
-npc	15941	myq6_efaritay_vis	areas/area_vampyrium	configs/vampyrium.npc	medium	stem myq6
-npc	15942	myq6_efaritay_weapon_vis	areas/area_vampyrium	configs/vampyrium.npc	medium	stem myq6
-npc	16256	myq6_entry_hall_defence_aranei_1	areas/area_vampyrium	configs/vampyrium.npc	medium	stem myq6; entry hall defence
-loc	8609	strawberry_2_diseased	skill_farming	configs/farming.loc	high	farming patch crop; used_by farming patches
-npc	16257	myq6_entry_hall_defence_aranei_2	areas/area_vampyrium	configs/vampyrium.npc	medium	stem myq6; entry hall defence
-npc	16258	myq6_entry_hall_defence_aranei_3	areas/area_vampyrium	configs/vampyrium.npc	medium	stem myq6; entry hall defence
-npc	16259	myq6_entry_hall_defence_aranei_4	areas/area_vampyrium	configs/vampyrium.npc	medium	stem myq6; entry hall defence
-npc	16260	myq6_entry_hall_defence_aranei_5	areas/area_vampyrium	configs/vampyrium.npc	medium	stem myq6; entry hall defence
-npc	16261	myq6_entry_hall_defence_aranei_6	areas/area_vampyrium	configs/vampyrium.npc	medium	stem myq6; entry hall defence
-npc	16262	myq6_entry_hall_defence_aranei_injured_1	areas/area_vampyrium	configs/vampyrium.npc	medium	stem myq6; entry hall defence
-npc	16263	myq6_entry_hall_defence_aranei_injured_2	areas/area_vampyrium	configs/vampyrium.npc	medium	stem myq6; entry hall defence
-npc	16264	myq6_entry_hall_defence_aranei_injured_3	areas/area_vampyrium	configs/vampyrium.npc	medium	stem myq6; entry hall defence
-npc	16265	myq6_entry_hall_defence_aranei_injured_4	areas/area_vampyrium	configs/vampyrium.npc	medium	stem myq6; entry hall defence
-npc	16266	myq6_entry_hall_defence_aranei_injured_5	areas/area_vampyrium	configs/vampyrium.npc	medium	stem myq6; entry hall defence
-npc	16267	myq6_entry_hall_defence_aranei_injured_6	areas/area_vampyrium	configs/vampyrium.npc	medium	stem myq6; entry hall defence
-npc	16254	myq6_entry_hall_defence_efaritay	areas/area_vampyrium	configs/vampyrium.npc	medium	stem myq6; entry hall defence
-npc	15863	myq6_ivan_combat	areas/area_vampyrium	configs/vampyrium.npc	medium	stem myq6
-npc	15864	myq6_ivan_combat_done	areas/area_vampyrium	configs/vampyrium.npc	medium	stem myq6
-npc	16182	myq6_ivan_combat_drakan	areas/area_vampyrium	configs/vampyrium.npc	medium	stem myq6
-npc	15861	myq6_ivan_defence	areas/area_vampyrium	configs/vampyrium.npc	medium	stem myq6
-npc	15862	myq6_ivan_defence_done	areas/area_vampyrium	configs/vampyrium.npc	medium	stem myq6
-npc	15856	myq6_ivan_deposit	areas/area_vampyrium	configs/vampyrium.npc	medium	stem myq6
-npc	15854	myq6_ivan_follower	areas/area_vampyrium	configs/vampyrium.npc	medium	stem myq6
-npc	15855	myq6_ivan_vis	areas/area_vampyrium	configs/vampyrium.npc	medium	stem myq6
-npc	16120	myq6_jovkai_cutscene	areas/area_vampyrium	configs/vampyrium.npc	medium	stem myq6
-npc	16169	myq6_lab_slave_1_noop	areas/area_vampyrium	configs/vampyrium.npc	medium	stem myq6; lab slave family
-npc	16163	myq6_lab_slave_1_op	areas/area_vampyrium	configs/vampyrium.npc	medium	stem myq6; lab slave family
-npc	16170	myq6_lab_slave_2_noop	areas/area_vampyrium	configs/vampyrium.npc	medium	stem myq6; lab slave family
-npc	16164	myq6_lab_slave_2_op	areas/area_vampyrium	configs/vampyrium.npc	medium	stem myq6; lab slave family
-npc	16171	myq6_lab_slave_3_noop	areas/area_vampyrium	configs/vampyrium.npc	medium	stem myq6; lab slave family
-npc	16165	myq6_lab_slave_3_op	areas/area_vampyrium	configs/vampyrium.npc	medium	stem myq6; lab slave family
-npc	16172	myq6_lab_slave_4_noop	areas/area_vampyrium	configs/vampyrium.npc	medium	stem myq6; lab slave family
-npc	16166	myq6_lab_slave_4_op	areas/area_vampyrium	configs/vampyrium.npc	medium	stem myq6; lab slave family
-npc	16173	myq6_lab_slave_5_noop	areas/area_vampyrium	configs/vampyrium.npc	medium	stem myq6; lab slave family
-npc	16167	myq6_lab_slave_5_op	areas/area_vampyrium	configs/vampyrium.npc	medium	stem myq6; lab slave family
-npc	16174	myq6_lab_slave_6_noop	areas/area_vampyrium	configs/vampyrium.npc	medium	stem myq6; lab slave family
-npc	16168	myq6_lab_slave_6_op	areas/area_vampyrium	configs/vampyrium.npc	medium	stem myq6; lab slave family
-npc	16209	myq6_lowerniel_combat_3	areas/area_vampyrium	configs/vampyrium.npc	medium	stem myq6
-npc	16210	myq6_lowerniel_combat_2	areas/area_vampyrium	configs/vampyrium.npc	medium	stem myq6
-npc	16211	myq6_lowerniel_combat_1	areas/area_vampyrium	configs/vampyrium.npc	medium	stem myq6
-loc	45509	toa_zebak_climbing_rock	minigames/minigame_toa	configs/toa.loc	high	stem toa; single script folder toa
-npc	15919	myq6_lowerniel_cutscene	areas/area_vampyrium	configs/vampyrium.npc	medium	stem myq6
-npc	15933	myq6_lowerniel_cutscene_bridge	areas/area_vampyrium	configs/vampyrium.npc	medium	stem myq6
-npc	15932	myq6_lowerniel_cutscene_bridge_nospear	areas/area_vampyrium	configs/vampyrium.npc	medium	stem myq6
-npc	15934	myq6_lowerniel_cutscene_bridge_summoning	areas/area_vampyrium	configs/vampyrium.npc	medium	stem myq6
-npc	15931	myq6_lowerniel_cutscene_crawl	areas/area_vampyrium	configs/vampyrium.npc	medium	stem myq6
-npc	15930	myq6_lowerniel_cutscene_final	areas/area_vampyrium	configs/vampyrium.npc	medium	stem myq6
-npc	15924	myq6_lowerniel_cutscene_no_wing	areas/area_vampyrium	configs/vampyrium.npc	medium	stem myq6
-npc	15925	myq6_lowerniel_cutscene_no_wing_spear	areas/area_vampyrium	configs/vampyrium.npc	medium	stem myq6
-npc	15920	myq6_lowerniel_cutscene_sitting	areas/area_vampyrium	configs/vampyrium.npc	medium	stem myq6
-npc	15921	myq6_lowerniel_cutscene_spear	areas/area_vampyrium	configs/vampyrium.npc	medium	stem myq6
-npc	15922	myq6_lowerniel_cutscene_spear_2	areas/area_vampyrium	configs/vampyrium.npc	medium	stem myq6
-npc	15923	myq6_lowerniel_cutscene_spear_3	areas/area_vampyrium	configs/vampyrium.npc	medium	stem myq6
-npc	15929	myq6_lowerniel_cutscene_wing_restored	areas/area_vampyrium	configs/vampyrium.npc	medium	stem myq6
-npc	16204	myq6_lowerniel_final_combat	areas/area_vampyrium	configs/vampyrium.npc	medium	stem myq6
-npc	15936	myq6_lowerniel_hurt	areas/area_vampyrium	configs/vampyrium.npc	medium	stem myq6
-npc	15928	myq6_lowerniel_portal_cutscene_blood	areas/area_vampyrium	configs/vampyrium.npc	medium	stem myq6
-npc	15926	myq6_lowerniel_portal_cutscene_no_wing_spear	areas/area_vampyrium	configs/vampyrium.npc	medium	stem myq6
-npc	15927	myq6_lowerniel_portal_cutscene_wing	areas/area_vampyrium	configs/vampyrium.npc	medium	stem myq6
-npc	15935	myq6_lowerniel_post_combat	areas/area_vampyrium	configs/vampyrium.npc	medium	stem myq6
-npc	15987	myq6_maiden_100	areas/area_vampyrium	configs/vampyrium.npc	medium	stem myq6; maiden of sugadinti copy
-npc	15988	myq6_maiden_70	areas/area_vampyrium	configs/vampyrium.npc	medium	stem myq6; maiden of sugadinti copy
-npc	15989	myq6_maiden_50	areas/area_vampyrium	configs/vampyrium.npc	medium	stem myq6; maiden of sugadinti copy
-npc	15990	myq6_maiden_30	areas/area_vampyrium	configs/vampyrium.npc	medium	stem myq6; maiden of sugadinti copy
-npc	15994	myq6_maiden_blood_slug	areas/area_vampyrium	configs/vampyrium.npc	medium	stem myq6; maiden of sugadinti copy
-npc	15991	myq6_maiden_dying_a	areas/area_vampyrium	configs/vampyrium.npc	medium	stem myq6; maiden of sugadinti copy
-npc	15992	myq6_maiden_dying_b	areas/area_vampyrium	configs/vampyrium.npc	medium	stem myq6; maiden of sugadinti copy
-npc	15993	myq6_maiden_elemental	areas/area_vampyrium	configs/vampyrium.npc	medium	stem myq6; maiden of sugadinti copy
-npc	15986	myq6_maiden_spawning	areas/area_vampyrium	configs/vampyrium.npc	medium	stem myq6; maiden of sugadinti copy
-npc	16121	myq6_myrmel_cutscene	areas/area_vampyrium	configs/vampyrium.npc	medium	stem myq6
-npc	15973	myq6_nylocas_1	areas/area_vampyrium	configs/vampyrium.npc	medium	stem myq6
-npc	15974	myq6_nylocas_2	areas/area_vampyrium	configs/vampyrium.npc	medium	stem myq6
-npc	15975	myq6_nylocas_3	areas/area_vampyrium	configs/vampyrium.npc	medium	stem myq6
-npc	15970	myq6_nylocas_1_castle_drakan	areas/area_vampyrium	configs/vampyrium.npc	medium	stem myq6; castle drakan variant
-npc	15971	myq6_nylocas_2_castle_drakan	areas/area_vampyrium	configs/vampyrium.npc	medium	stem myq6; castle drakan variant
-npc	15972	myq6_nylocas_3_castle_drakan	areas/area_vampyrium	configs/vampyrium.npc	medium	stem myq6; castle drakan variant
-npc	15984	myq6_nylocas_boss_magic	areas/area_vampyrium	configs/vampyrium.npc	medium	stem myq6
-npc	15983	myq6_nylocas_boss_melee	areas/area_vampyrium	configs/vampyrium.npc	medium	stem myq6
-npc	15985	myq6_nylocas_boss_ranged	areas/area_vampyrium	configs/vampyrium.npc	medium	stem myq6
-npc	15982	myq6_nylocas_boss_spawning	areas/area_vampyrium	configs/vampyrium.npc	medium	stem myq6
-npc	15966	myq6_nylocas_queen_castle_drakan	areas/area_vampyrium	configs/vampyrium.npc	medium	stem myq6; castle drakan variant
-npc	15968	myq6_nylocas_queen_cutscene	areas/area_vampyrium	configs/vampyrium.npc	medium	stem myq6
-npc	15969	myq6_nylocas_queen_cutscene_passthru_all	areas/area_vampyrium	configs/vampyrium.npc	medium	stem myq6
-npc	15967	myq6_nylocas_queen_vis	areas/area_vampyrium	configs/vampyrium.npc	medium	stem myq6
-npc	15899	myq6_safalaan_ivan_cutscene	areas/area_vampyrium	configs/vampyrium.npc	medium	stem myq6
-npc	15901	myq6_safalaan_ivan_cutscene_3	areas/area_vampyrium	configs/vampyrium.npc	medium	stem myq6
-npc	15900	myq6_safalaan_ivan_fight_escape	areas/area_vampyrium	configs/vampyrium.npc	medium	stem myq6
-npc	15892	myq6_safalaan_postquest	areas/area_vampyrium	configs/vampyrium.npc	medium	stem myq6
-npc	15894	myq6_safalaan_postquest_vis	areas/area_vampyrium	configs/vampyrium.npc	medium	stem myq6
-npc	15902	myq6_safalaan_veliaf_cutscene	areas/area_vampyrium	configs/vampyrium.npc	medium	stem myq6
+npc	8464	my2arm_sentry_squirrel	quests/quest_makingfriendswithmyarm	makingfriendswithmyarm.npc	high	stem my2arm; scripts makingfriendswithmyarm
+npc	8466	my2arm_sentry_squirrel_background	quests/quest_makingfriendswithmyarm	makingfriendswithmyarm.npc	high	stem my2arm; placed trollweiss
+npc	8465	my2arm_sentry_squirrel_fakespectator	quests/quest_makingfriendswithmyarm	makingfriendswithmyarm.npc	high	stem my2arm; placed trollweiss
+npc	8467	my2arm_sentry_squirrel_patrolling	quests/quest_makingfriendswithmyarm	makingfriendswithmyarm.npc	medium	stem my2arm sentry family
+npc	8454	my2arm_sentry_yellowsnow_background	quests/quest_makingfriendswithmyarm	makingfriendswithmyarm.npc	high	stem my2arm; placed trollweiss
+npc	8455	my2arm_sentry_yellowsnow_patrolling	quests/quest_makingfriendswithmyarm	makingfriendswithmyarm.npc	medium	stem my2arm sentry family
+npc	8431	my2arm_snowflake	quests/quest_makingfriendswithmyarm	makingfriendswithmyarm.npc	high	stem my2arm; scripts makingfriendswithmyarm
+npc	740	myarm	quests/quest_myarmsbigadventure	myarmsbigadventure.npc	high	scripts myarmsbigadventure; stem myarm
+npc	742	myarm_fixed	quests/quest_myarmsbigadventure	myarmsbigadventure.npc	high	scripts myarmsbigadventure; stem myarm
+npc	764	myarm_giant_roc_shadow	quests/quest_myarmsbigadventure	myarmsbigadventure.npc	medium	stem myarm
+npc	757	myarm_leprechaun	interface_farming	farming_tools.npc	medium	tool leprechaun; refs interface_farming
+npc	753	myarm_man_in_pot	quests/quest_myarmsbigadventure	myarmsbigadventure.npc	medium	stem myarm
+npc	8418	myarm_multi_dibber	quests/quest_myarmsbigadventure	myarmsbigadventure.npc	medium	stem myarm
+npc	743	myarm_multi_kitchen	quests/quest_myarmsbigadventure	myarmsbigadventure.npc	high	scripts myarmsbigadventure; stem myarm
+npc	744	myarm_multi_walk0	quests/quest_myarmsbigadventure	myarmsbigadventure.npc	medium	stem myarm
+npc	745	myarm_multi_walk1	quests/quest_myarmsbigadventure	myarmsbigadventure.npc	medium	stem myarm
+npc	747	myarm_multi_walk2	quests/quest_myarmsbigadventure	myarmsbigadventure.npc	medium	stem myarm
+npc	8411	myarm_prison	quests/quest_myarmsbigadventure	myarmsbigadventure.npc	medium	stem myarm
+npc	8421	myarm_pupil_dibber_multi	quests/quest_myarmsbigadventure	myarmsbigadventure.npc	medium	stem myarm
+npc	8420	myarm_pupil_multi	quests/quest_myarmsbigadventure	myarmsbigadventure.npc	high	stem myarm; placed trollheim
+npc	741	myarm_silent	quests/quest_myarmsbigadventure	myarmsbigadventure.npc	medium	stem myarm
+varp	5555	varp_sailing_sidepanel_facility_states_8	sailing	sailing_interfaces.varp	medium	sailing sidepanel family
+npc	759	myarm_troll_child	quests/quest_myarmsbigadventure	myarmsbigadventure.npc	medium	stem myarm
+npc	760	myarm_troll_deaddwarf	quests/quest_myarmsbigadventure	myarmsbigadventure.npc	medium	stem myarm
+npc	8419	myarm_troll_deaddwarf_dibber	quests/quest_myarmsbigadventure	myarmsbigadventure.npc	medium	stem myarm
+npc	761	myarm_troll_deaddwarf_multi	quests/quest_myarmsbigadventure	myarmsbigadventure.npc	high	stem myarm; placed trollheim
+npc	751	myarm_trollbucket	quests/quest_myarmsbigadventure	myarmsbigadventure.npc	medium	stem myarm
+npc	750	myarm_trolldibber	quests/quest_myarmsbigadventure	myarmsbigadventure.npc	medium	stem myarm
+npc	752	myarm_trollrake	quests/quest_myarmsbigadventure	myarmsbigadventure.npc	medium	stem myarm
+npc	3774	myq3_aeonisig_roalds_advisor	quests/quest_darknessofhallowvale	darknessofhallowvale.npc	medium	stem myq3; scripts darknessofhallowvale
+npc	3707	myq3_angry_juvenile	quests/quest_darknessofhallowvale	darknessofhallowvale.npc	medium	stem myq3
+npc	3708	myq3_angry_juvinate	quests/quest_darknessofhallowvale	darknessofhallowvale.npc	medium	stem myq3
+npc	3831	myq3_cat_01	quests/quest_darknessofhallowvale	darknessofhallowvale.npc	medium	stem myq3; placed meiyerditch
+npc	3832	myq3_cat_02	quests/quest_darknessofhallowvale	darknessofhallowvale.npc	medium	stem myq3; placed meiyerditch
+npc	3809	myq3_child_male_1	quests/quest_darknessofhallowvale	darknessofhallowvale.npc	medium	stem myq3; placed meiyerditch
+npc	3810	myq3_child_male_2	quests/quest_darknessofhallowvale	darknessofhallowvale.npc	medium	stem myq3; placed meiyerditch
+npc	3811	myq3_child_male_3	quests/quest_darknessofhallowvale	darknessofhallowvale.npc	medium	stem myq3; placed meiyerditch
+npc	3812	myq3_child_male_4	quests/quest_darknessofhallowvale	darknessofhallowvale.npc	medium	stem myq3; placed meiyerditch
+npc	3813	myq3_child_male_5	quests/quest_darknessofhallowvale	darknessofhallowvale.npc	medium	stem myq3; placed meiyerditch
+npc	3814	myq3_child_male_6	quests/quest_darknessofhallowvale	darknessofhallowvale.npc	medium	stem myq3; placed meiyerditch
+npc	3815	myq3_child_female_1	quests/quest_darknessofhallowvale	darknessofhallowvale.npc	medium	stem myq3; placed meiyerditch
+npc	3816	myq3_child_female_2	quests/quest_darknessofhallowvale	darknessofhallowvale.npc	medium	stem myq3; placed meiyerditch
+npc	3817	myq3_child_female_3	quests/quest_darknessofhallowvale	darknessofhallowvale.npc	medium	stem myq3; placed meiyerditch
+npc	3818	myq3_child_female_4	quests/quest_darknessofhallowvale	darknessofhallowvale.npc	medium	stem myq3; placed meiyerditch
+npc	3829	myq3_dog_stray_01	quests/quest_darknessofhallowvale	darknessofhallowvale.npc	medium	stem myq3; placed meiyerditch
+npc	3830	myq3_dog_stray_02	quests/quest_darknessofhallowvale	darknessofhallowvale.npc	medium	stem myq3; placed meiyerditch
+npc	3828	myq3_paper	quests/quest_darknessofhallowvale	darknessofhallowvale.npc	medium	stem myq3; placed meiyerditch
+npc	3744	myq3_ranis_drakan	quests/quest_darknessofhallowvale	darknessofhallowvale.npc	medium	stem myq3
+npc	3746	myq3_ranis_drakan_flying	quests/quest_darknessofhallowvale	darknessofhallowvale.npc	medium	stem myq3
+npc	3745	myq3_ranis_drakan_grounded_vampire_state	quests/quest_darknessofhallowvale	darknessofhallowvale.npc	medium	stem myq3
+npc	3747	myq3_ranis_drakan_takeoff	quests/quest_darknessofhallowvale	darknessofhallowvale.npc	medium	stem myq3
+npc	3740	myq3_vanescula_drakan	quests/quest_darknessofhallowvale	darknessofhallowvale.npc	medium	stem myq3
+npc	3742	myq3_vanescula_drakan_flying	quests/quest_darknessofhallowvale	darknessofhallowvale.npc	medium	stem myq3
+npc	3741	myq3_vanescula_drakan_grounded_vampire_state	quests/quest_darknessofhallowvale	darknessofhallowvale.npc	medium	stem myq3
+npc	3743	myq3_vanescula_drakan_takeoff	quests/quest_darknessofhallowvale	darknessofhallowvale.npc	medium	stem myq3
+npc	3737	myq3_vanstrom_klause_flying	quests/quest_darknessofhallowvale	darknessofhallowvale.npc	medium	stem myq3
+npc	3734	myq3_vanstrom_klause_grounded_vampire_state	quests/quest_darknessofhallowvale	darknessofhallowvale.npc	medium	stem myq3
+npc	3733	myq3_vanstrom_klause_human	quests/quest_darknessofhallowvale	darknessofhallowvale.npc	medium	stem myq3
+inv	860	fortis_shop_silk	shop/civitas_illa_fortis	fortis_silk_stall.inv	high	stem fortis; script shop/civitas_illa_fortis
+npc	3739	myq3_vanstrom_klause_landing	quests/quest_darknessofhallowvale	darknessofhallowvale.npc	medium	stem myq3
+npc	3738	myq3_vanstrom_klause_takeoff	quests/quest_darknessofhallowvale	darknessofhallowvale.npc	medium	stem myq3
+npc	3736	myq3_vanstrom_klause_vampyre_cutscene	quests/quest_darknessofhallowvale	darknessofhallowvale.npc	medium	stem myq3
+npc	8229	myq4_andiess_cutscene	quests/quest_tasteofhope	tasteofhope.npc	medium	stem myq4
+npc	8251	myq4_bank_guard	quests/quest_tasteofhope	tasteofhope.npc	medium	stem myq4; placed meiyerditch
+npc	8225	myq4_flaygian_cutscene	quests/quest_tasteofhope	tasteofhope.npc	medium	stem myq4
+npc	8215	myq4_magic_mercenary_visible	quests/quest_tasteofhope	tasteofhope.npc	medium	stem myq4
+npc	8227	myq4_mekritus_cutscene	quests/quest_tasteofhope	tasteofhope.npc	medium	stem myq4
+npc	8213	myq4_melee_mercenary_visible	quests/quest_tasteofhope	tasteofhope.npc	medium	stem myq4
+npc	8209	myq4_noble_1	quests/quest_tasteofhope	tasteofhope.npc	medium	stem myq4
+npc	8210	myq4_noble_2	quests/quest_tasteofhope	tasteofhope.npc	medium	stem myq4
+npc	8263	myq4_nylocas_1	quests/quest_tasteofhope	tasteofhope.npc	medium	stem myq4
+npc	8264	myq4_nylocas_2	quests/quest_tasteofhope	tasteofhope.npc	medium	stem myq4
+npc	8214	myq4_ranged_mercenary_visible	quests/quest_tasteofhope	tasteofhope.npc	medium	stem myq4
+npc	8241	myq4_ranis_human	quests/quest_tasteofhope	tasteofhope.npc	medium	stem myq4
+npc	8242	myq4_ranis_vampyre	quests/quest_tasteofhope	tasteofhope.npc	medium	stem myq4
+npc	8243	myq4_ranis_vampyre_flying	quests/quest_tasteofhope	tasteofhope.npc	medium	stem myq4
+npc	8265	myq4_steam	quests/quest_tasteofhope	tasteofhope.npc	medium	stem myq4; placed meiyerditch
+npc	8266	myq4_steam_constant	quests/quest_tasteofhope	tasteofhope.npc	medium	stem myq4; placed meiyerditch
+npc	8249	myq4_vanescula_human	quests/quest_tasteofhope	tasteofhope.npc	medium	stem myq4
+npc	8238	myq4_vanstrom_human	quests/quest_tasteofhope	tasteofhope.npc	medium	stem myq4
+npc	8239	myq4_vanstrom_vampyre	quests/quest_tasteofhope	tasteofhope.npc	medium	stem myq4
+npc	8240	myq4_vanstrom_vampyre_flying	quests/quest_tasteofhope	tasteofhope.npc	medium	stem myq4
+npc	8221	myq4_vertida_combat	quests/quest_tasteofhope	tasteofhope.npc	medium	stem myq4
+npc	8222	myq4_vertida_combat_op	quests/quest_tasteofhope	tasteofhope.npc	medium	stem myq4
+npc	8250	myq4_verzik_human	quests/quest_tasteofhope	tasteofhope.npc	medium	stem myq4
+npc	8256	myq4_vyrewatch_1	quests/quest_tasteofhope	tasteofhope.npc	medium	stem myq4
+npc	8257	myq4_vyrewatch_2	quests/quest_tasteofhope	tasteofhope.npc	medium	stem myq4
+npc	8258	myq4_vyrewatch_3	quests/quest_tasteofhope	tasteofhope.npc	medium	stem myq4
+npc	8259	myq4_vyrewatch_4	quests/quest_tasteofhope	tasteofhope.npc	medium	stem myq4
+npc	8252	myq4_vyrewatch_1_crowd	quests/quest_tasteofhope	tasteofhope.npc	medium	stem myq4
+npc	8253	myq4_vyrewatch_2_crowd	quests/quest_tasteofhope	tasteofhope.npc	medium	stem myq4
+npc	8254	myq4_vyrewatch_3_crowd	quests/quest_tasteofhope	tasteofhope.npc	medium	stem myq4
+npc	8255	myq4_vyrewatch_4_crowd	quests/quest_tasteofhope	tasteofhope.npc	medium	stem myq4
+npc	15836	myq5_prison_guard_vis	quests/quest_sinsofthefather	sinsofthefather.npc	medium	stem myq5; sibling scripts sinsofthefather
+npc	9596	myq5_ron_vis	quests/quest_sinsofthefather	sinsofthefather.npc	medium	stem myq5
+loc	13015	timberwall_door	doors	doors.loc	medium	door with no area; follows doors owner
+npc	9616	myq5_trek_juvinate_1_held	quests/quest_sinsofthefather	sinsofthefather.npc	medium	stem myq5
+npc	9617	myq5_trek_juvinate_2_held	quests/quest_sinsofthefather	sinsofthefather.npc	medium	stem myq5
+npc	9574	myq5_vanescula_human_child	quests/quest_sinsofthefather	sinsofthefather.npc	medium	stem myq5
+npc	8277	myq5_veliaf_burgh_hideout	quests/quest_sinsofthefather	sinsofthefather.npc	high	stem myq5; scripts sinsofthefather
+npc	1033	myq5_veliaf_slepe_manor	quests/quest_sinsofthefather	sinsofthefather.npc	medium	stem myq5
+npc	16197	myq6_aranei_f1_combat	areas/area_vampyrium	vampyrium.npc	medium	stem myq6; aranei of vampyrium
+npc	16029	myq6_aranei_f1_weapon	areas/area_vampyrium	vampyrium.npc	medium	stem myq6; aranei of vampyrium
+npc	16198	myq6_aranei_f2_combat	areas/area_vampyrium	vampyrium.npc	medium	stem myq6; aranei of vampyrium
+npc	16030	myq6_aranei_f2_weapon	areas/area_vampyrium	vampyrium.npc	medium	stem myq6; aranei of vampyrium
+npc	16199	myq6_aranei_f3_combat	areas/area_vampyrium	vampyrium.npc	medium	stem myq6; aranei of vampyrium
+npc	16031	myq6_aranei_f3_weapon	areas/area_vampyrium	vampyrium.npc	medium	stem myq6; aranei of vampyrium
+npc	16200	myq6_aranei_f4_combat	areas/area_vampyrium	vampyrium.npc	medium	stem myq6; aranei of vampyrium
+npc	16032	myq6_aranei_f4_weapon	areas/area_vampyrium	vampyrium.npc	medium	stem myq6; aranei of vampyrium
+npc	16201	myq6_aranei_f5_combat	areas/area_vampyrium	vampyrium.npc	medium	stem myq6; aranei of vampyrium
+npc	16033	myq6_aranei_f5_weapon	areas/area_vampyrium	vampyrium.npc	medium	stem myq6; aranei of vampyrium
+npc	16202	myq6_aranei_f6_combat	areas/area_vampyrium	vampyrium.npc	medium	stem myq6; aranei of vampyrium
+npc	16034	myq6_aranei_f6_weapon	areas/area_vampyrium	vampyrium.npc	medium	stem myq6; aranei of vampyrium
+npc	16191	myq6_aranei_m1_combat	areas/area_vampyrium	vampyrium.npc	medium	stem myq6; aranei of vampyrium
+npc	16023	myq6_aranei_m1_weapon	areas/area_vampyrium	vampyrium.npc	medium	stem myq6; aranei of vampyrium
+npc	16192	myq6_aranei_m2_combat	areas/area_vampyrium	vampyrium.npc	medium	stem myq6; aranei of vampyrium
+npc	16024	myq6_aranei_m2_weapon	areas/area_vampyrium	vampyrium.npc	medium	stem myq6; aranei of vampyrium
+npc	16193	myq6_aranei_m3_combat	areas/area_vampyrium	vampyrium.npc	medium	stem myq6; aranei of vampyrium
+npc	16025	myq6_aranei_m3_weapon	areas/area_vampyrium	vampyrium.npc	medium	stem myq6; aranei of vampyrium
+npc	16194	myq6_aranei_m4_combat	areas/area_vampyrium	vampyrium.npc	medium	stem myq6; aranei of vampyrium
+npc	16026	myq6_aranei_m4_weapon	areas/area_vampyrium	vampyrium.npc	medium	stem myq6; aranei of vampyrium
+npc	16195	myq6_aranei_m5_combat	areas/area_vampyrium	vampyrium.npc	medium	stem myq6; aranei of vampyrium
+npc	16027	myq6_aranei_m5_weapon	areas/area_vampyrium	vampyrium.npc	medium	stem myq6; aranei of vampyrium
+npc	16196	myq6_aranei_m6_combat	areas/area_vampyrium	vampyrium.npc	medium	stem myq6; aranei of vampyrium
+npc	16028	myq6_aranei_m6_weapon	areas/area_vampyrium	vampyrium.npc	medium	stem myq6; aranei of vampyrium
+npc	16243	myq6_bridge_defence_aranei_1	areas/area_vampyrium	vampyrium.npc	medium	stem myq6; aranei of vampyrium
+npc	16244	myq6_bridge_defence_aranei_2	areas/area_vampyrium	vampyrium.npc	medium	stem myq6; aranei of vampyrium
+npc	16245	myq6_bridge_defence_aranei_3	areas/area_vampyrium	vampyrium.npc	medium	stem myq6; aranei of vampyrium
+npc	16246	myq6_bridge_defence_aranei_4	areas/area_vampyrium	vampyrium.npc	medium	stem myq6; aranei of vampyrium
+npc	16247	myq6_bridge_defence_aranei_5	areas/area_vampyrium	vampyrium.npc	medium	stem myq6; aranei of vampyrium
+npc	16248	myq6_bridge_defence_aranei_6	areas/area_vampyrium	vampyrium.npc	medium	stem myq6; aranei of vampyrium
+npc	16249	myq6_bridge_defence_aranei_7	areas/area_vampyrium	vampyrium.npc	medium	stem myq6; aranei of vampyrium
+varp	3117	varp_ca_task_completed_1	interface_combat_achievements	ca.varp	high	single script folder; name family
+npc	16250	myq6_bridge_defence_aranei_8	areas/area_vampyrium	vampyrium.npc	medium	stem myq6; aranei of vampyrium
+npc	16241	myq6_bridge_defence_lowerniel	areas/area_vampyrium	vampyrium.npc	medium	stem myq6; bridge defence
+npc	16251	myq6_bridge_defence_portal	areas/area_vampyrium	vampyrium.npc	medium	stem myq6; bridge defence
+npc	16252	myq6_bridge_defence_portal_cutscene	areas/area_vampyrium	vampyrium.npc	medium	stem myq6; bridge defence
+npc	16242	myq6_bridge_defence_sarei	areas/area_vampyrium	vampyrium.npc	medium	stem myq6; bridge defence
+npc	16143	myq6_defending_ivan_bloodveld	areas/area_vampyrium	vampyrium.npc	medium	stem myq6
+npc	16138	myq6_defending_ivan_vyrewatch_1	areas/area_vampyrium	vampyrium.npc	medium	stem myq6
+npc	16139	myq6_defending_ivan_vyrewatch_2	areas/area_vampyrium	vampyrium.npc	medium	stem myq6
+npc	16140	myq6_defending_ivan_vyrewatch_3	areas/area_vampyrium	vampyrium.npc	medium	stem myq6
+npc	16141	myq6_defending_ivan_vyrewatch_4	areas/area_vampyrium	vampyrium.npc	medium	stem myq6
+npc	16142	myq6_defending_ivan_vyrewatch_5	areas/area_vampyrium	vampyrium.npc	medium	stem myq6
+npc	16144	myq6_defending_ivan_vyrewatch_elite_1	areas/area_vampyrium	vampyrium.npc	medium	stem myq6
+npc	16145	myq6_defending_ivan_vyrewatch_elite_2	areas/area_vampyrium	vampyrium.npc	medium	stem myq6
+npc	16146	myq6_defending_ivan_vyrewatch_elite_3	areas/area_vampyrium	vampyrium.npc	medium	stem myq6
+npc	16147	myq6_defending_ivan_vyrewatch_elite_4	areas/area_vampyrium	vampyrium.npc	medium	stem myq6
+npc	16178	myq6_efaritay_combat	areas/area_vampyrium	vampyrium.npc	medium	stem myq6
+npc	16179	myq6_efaritay_combat_gielinor	areas/area_vampyrium	vampyrium.npc	medium	stem myq6
+npc	15944	myq6_efaritay_cutscene	areas/area_vampyrium	vampyrium.npc	medium	stem myq6
+npc	15945	myq6_efaritay_cutscene_1	areas/area_vampyrium	vampyrium.npc	medium	stem myq6
+npc	15946	myq6_efaritay_cutscene_trapped	areas/area_vampyrium	vampyrium.npc	medium	stem myq6
+npc	15950	myq6_efaritay_cutscene_unknown	areas/area_vampyrium	vampyrium.npc	medium	stem myq6
+npc	15951	myq6_efaritay_cutscene_unknown_1	areas/area_vampyrium	vampyrium.npc	medium	stem myq6
+npc	15947	myq6_efaritay_cutscene_weapon	areas/area_vampyrium	vampyrium.npc	medium	stem myq6
+npc	15948	myq6_efaritay_cutscene_weapon_1	areas/area_vampyrium	vampyrium.npc	medium	stem myq6
+npc	15949	myq6_efaritay_cutscene_weapon_1_casting_spell	areas/area_vampyrium	vampyrium.npc	medium	stem myq6
+npc	15952	myq6_efaritay_cutscene_weapon_unknown_1	areas/area_vampyrium	vampyrium.npc	medium	stem myq6
+npc	15938	myq6_efaritay_graveyard	areas/area_vampyrium	vampyrium.npc	medium	stem myq6
+npc	15939	myq6_efaritay_graveyard_alt	areas/area_vampyrium	vampyrium.npc	medium	stem myq6
+npc	15940	myq6_efaritay_postquest	areas/area_vampyrium	vampyrium.npc	medium	stem myq6
+npc	15943	myq6_efaritay_postquest_vis	areas/area_vampyrium	vampyrium.npc	medium	stem myq6
+npc	16180	myq6_efaritay_pre_combat	areas/area_vampyrium	vampyrium.npc	medium	stem myq6
+npc	15953	myq6_efaritay_sugadinti_bridge	areas/area_vampyrium	vampyrium.npc	medium	stem myq6
+npc	15937	myq6_efaritay_sugadinti_hideout	areas/area_vampyrium	vampyrium.npc	medium	stem myq6
+npc	15941	myq6_efaritay_vis	areas/area_vampyrium	vampyrium.npc	medium	stem myq6
+npc	15942	myq6_efaritay_weapon_vis	areas/area_vampyrium	vampyrium.npc	medium	stem myq6
+npc	16256	myq6_entry_hall_defence_aranei_1	areas/area_vampyrium	vampyrium.npc	medium	stem myq6; entry hall defence
+loc	8609	strawberry_2_diseased	skill_farming	farming.loc	high	farming patch crop; used_by farming patches
+npc	16257	myq6_entry_hall_defence_aranei_2	areas/area_vampyrium	vampyrium.npc	medium	stem myq6; entry hall defence
+npc	16258	myq6_entry_hall_defence_aranei_3	areas/area_vampyrium	vampyrium.npc	medium	stem myq6; entry hall defence
+npc	16259	myq6_entry_hall_defence_aranei_4	areas/area_vampyrium	vampyrium.npc	medium	stem myq6; entry hall defence
+npc	16260	myq6_entry_hall_defence_aranei_5	areas/area_vampyrium	vampyrium.npc	medium	stem myq6; entry hall defence
+npc	16261	myq6_entry_hall_defence_aranei_6	areas/area_vampyrium	vampyrium.npc	medium	stem myq6; entry hall defence
+npc	16262	myq6_entry_hall_defence_aranei_injured_1	areas/area_vampyrium	vampyrium.npc	medium	stem myq6; entry hall defence
+npc	16263	myq6_entry_hall_defence_aranei_injured_2	areas/area_vampyrium	vampyrium.npc	medium	stem myq6; entry hall defence
+npc	16264	myq6_entry_hall_defence_aranei_injured_3	areas/area_vampyrium	vampyrium.npc	medium	stem myq6; entry hall defence
+npc	16265	myq6_entry_hall_defence_aranei_injured_4	areas/area_vampyrium	vampyrium.npc	medium	stem myq6; entry hall defence
+npc	16266	myq6_entry_hall_defence_aranei_injured_5	areas/area_vampyrium	vampyrium.npc	medium	stem myq6; entry hall defence
+npc	16267	myq6_entry_hall_defence_aranei_injured_6	areas/area_vampyrium	vampyrium.npc	medium	stem myq6; entry hall defence
+npc	16254	myq6_entry_hall_defence_efaritay	areas/area_vampyrium	vampyrium.npc	medium	stem myq6; entry hall defence
+npc	15863	myq6_ivan_combat	areas/area_vampyrium	vampyrium.npc	medium	stem myq6
+npc	15864	myq6_ivan_combat_done	areas/area_vampyrium	vampyrium.npc	medium	stem myq6
+npc	16182	myq6_ivan_combat_drakan	areas/area_vampyrium	vampyrium.npc	medium	stem myq6
+npc	15861	myq6_ivan_defence	areas/area_vampyrium	vampyrium.npc	medium	stem myq6
+npc	15862	myq6_ivan_defence_done	areas/area_vampyrium	vampyrium.npc	medium	stem myq6
+npc	15856	myq6_ivan_deposit	areas/area_vampyrium	vampyrium.npc	medium	stem myq6
+npc	15854	myq6_ivan_follower	areas/area_vampyrium	vampyrium.npc	medium	stem myq6
+npc	15855	myq6_ivan_vis	areas/area_vampyrium	vampyrium.npc	medium	stem myq6
+npc	16120	myq6_jovkai_cutscene	areas/area_vampyrium	vampyrium.npc	medium	stem myq6
+npc	16169	myq6_lab_slave_1_noop	areas/area_vampyrium	vampyrium.npc	medium	stem myq6; lab slave family
+npc	16163	myq6_lab_slave_1_op	areas/area_vampyrium	vampyrium.npc	medium	stem myq6; lab slave family
+npc	16170	myq6_lab_slave_2_noop	areas/area_vampyrium	vampyrium.npc	medium	stem myq6; lab slave family
+npc	16164	myq6_lab_slave_2_op	areas/area_vampyrium	vampyrium.npc	medium	stem myq6; lab slave family
+npc	16171	myq6_lab_slave_3_noop	areas/area_vampyrium	vampyrium.npc	medium	stem myq6; lab slave family
+npc	16165	myq6_lab_slave_3_op	areas/area_vampyrium	vampyrium.npc	medium	stem myq6; lab slave family
+npc	16172	myq6_lab_slave_4_noop	areas/area_vampyrium	vampyrium.npc	medium	stem myq6; lab slave family
+npc	16166	myq6_lab_slave_4_op	areas/area_vampyrium	vampyrium.npc	medium	stem myq6; lab slave family
+npc	16173	myq6_lab_slave_5_noop	areas/area_vampyrium	vampyrium.npc	medium	stem myq6; lab slave family
+npc	16167	myq6_lab_slave_5_op	areas/area_vampyrium	vampyrium.npc	medium	stem myq6; lab slave family
+npc	16174	myq6_lab_slave_6_noop	areas/area_vampyrium	vampyrium.npc	medium	stem myq6; lab slave family
+npc	16168	myq6_lab_slave_6_op	areas/area_vampyrium	vampyrium.npc	medium	stem myq6; lab slave family
+npc	16209	myq6_lowerniel_combat_3	areas/area_vampyrium	vampyrium.npc	medium	stem myq6
+npc	16210	myq6_lowerniel_combat_2	areas/area_vampyrium	vampyrium.npc	medium	stem myq6
+npc	16211	myq6_lowerniel_combat_1	areas/area_vampyrium	vampyrium.npc	medium	stem myq6
+loc	45509	toa_zebak_climbing_rock	minigames/minigame_toa	toa.loc	high	stem toa; single script folder toa
+npc	15919	myq6_lowerniel_cutscene	areas/area_vampyrium	vampyrium.npc	medium	stem myq6
+npc	15933	myq6_lowerniel_cutscene_bridge	areas/area_vampyrium	vampyrium.npc	medium	stem myq6
+npc	15932	myq6_lowerniel_cutscene_bridge_nospear	areas/area_vampyrium	vampyrium.npc	medium	stem myq6
+npc	15934	myq6_lowerniel_cutscene_bridge_summoning	areas/area_vampyrium	vampyrium.npc	medium	stem myq6
+npc	15931	myq6_lowerniel_cutscene_crawl	areas/area_vampyrium	vampyrium.npc	medium	stem myq6
+npc	15930	myq6_lowerniel_cutscene_final	areas/area_vampyrium	vampyrium.npc	medium	stem myq6
+npc	15924	myq6_lowerniel_cutscene_no_wing	areas/area_vampyrium	vampyrium.npc	medium	stem myq6
+npc	15925	myq6_lowerniel_cutscene_no_wing_spear	areas/area_vampyrium	vampyrium.npc	medium	stem myq6
+npc	15920	myq6_lowerniel_cutscene_sitting	areas/area_vampyrium	vampyrium.npc	medium	stem myq6
+npc	15921	myq6_lowerniel_cutscene_spear	areas/area_vampyrium	vampyrium.npc	medium	stem myq6
+npc	15922	myq6_lowerniel_cutscene_spear_2	areas/area_vampyrium	vampyrium.npc	medium	stem myq6
+npc	15923	myq6_lowerniel_cutscene_spear_3	areas/area_vampyrium	vampyrium.npc	medium	stem myq6
+npc	15929	myq6_lowerniel_cutscene_wing_restored	areas/area_vampyrium	vampyrium.npc	medium	stem myq6
+npc	16204	myq6_lowerniel_final_combat	areas/area_vampyrium	vampyrium.npc	medium	stem myq6
+npc	15936	myq6_lowerniel_hurt	areas/area_vampyrium	vampyrium.npc	medium	stem myq6
+npc	15928	myq6_lowerniel_portal_cutscene_blood	areas/area_vampyrium	vampyrium.npc	medium	stem myq6
+npc	15926	myq6_lowerniel_portal_cutscene_no_wing_spear	areas/area_vampyrium	vampyrium.npc	medium	stem myq6
+npc	15927	myq6_lowerniel_portal_cutscene_wing	areas/area_vampyrium	vampyrium.npc	medium	stem myq6
+npc	15935	myq6_lowerniel_post_combat	areas/area_vampyrium	vampyrium.npc	medium	stem myq6
+npc	15987	myq6_maiden_100	areas/area_vampyrium	vampyrium.npc	medium	stem myq6; maiden of sugadinti copy
+npc	15988	myq6_maiden_70	areas/area_vampyrium	vampyrium.npc	medium	stem myq6; maiden of sugadinti copy
+npc	15989	myq6_maiden_50	areas/area_vampyrium	vampyrium.npc	medium	stem myq6; maiden of sugadinti copy
+npc	15990	myq6_maiden_30	areas/area_vampyrium	vampyrium.npc	medium	stem myq6; maiden of sugadinti copy
+npc	15994	myq6_maiden_blood_slug	areas/area_vampyrium	vampyrium.npc	medium	stem myq6; maiden of sugadinti copy
+npc	15991	myq6_maiden_dying_a	areas/area_vampyrium	vampyrium.npc	medium	stem myq6; maiden of sugadinti copy
+npc	15992	myq6_maiden_dying_b	areas/area_vampyrium	vampyrium.npc	medium	stem myq6; maiden of sugadinti copy
+npc	15993	myq6_maiden_elemental	areas/area_vampyrium	vampyrium.npc	medium	stem myq6; maiden of sugadinti copy
+npc	15986	myq6_maiden_spawning	areas/area_vampyrium	vampyrium.npc	medium	stem myq6; maiden of sugadinti copy
+npc	16121	myq6_myrmel_cutscene	areas/area_vampyrium	vampyrium.npc	medium	stem myq6
+npc	15973	myq6_nylocas_1	areas/area_vampyrium	vampyrium.npc	medium	stem myq6
+npc	15974	myq6_nylocas_2	areas/area_vampyrium	vampyrium.npc	medium	stem myq6
+npc	15975	myq6_nylocas_3	areas/area_vampyrium	vampyrium.npc	medium	stem myq6
+npc	15970	myq6_nylocas_1_castle_drakan	areas/area_vampyrium	vampyrium.npc	medium	stem myq6; castle drakan variant
+npc	15971	myq6_nylocas_2_castle_drakan	areas/area_vampyrium	vampyrium.npc	medium	stem myq6; castle drakan variant
+npc	15972	myq6_nylocas_3_castle_drakan	areas/area_vampyrium	vampyrium.npc	medium	stem myq6; castle drakan variant
+npc	15984	myq6_nylocas_boss_magic	areas/area_vampyrium	vampyrium.npc	medium	stem myq6
+npc	15983	myq6_nylocas_boss_melee	areas/area_vampyrium	vampyrium.npc	medium	stem myq6
+npc	15985	myq6_nylocas_boss_ranged	areas/area_vampyrium	vampyrium.npc	medium	stem myq6
+npc	15982	myq6_nylocas_boss_spawning	areas/area_vampyrium	vampyrium.npc	medium	stem myq6
+npc	15966	myq6_nylocas_queen_castle_drakan	areas/area_vampyrium	vampyrium.npc	medium	stem myq6; castle drakan variant
+npc	15968	myq6_nylocas_queen_cutscene	areas/area_vampyrium	vampyrium.npc	medium	stem myq6
+npc	15969	myq6_nylocas_queen_cutscene_passthru_all	areas/area_vampyrium	vampyrium.npc	medium	stem myq6
+npc	15967	myq6_nylocas_queen_vis	areas/area_vampyrium	vampyrium.npc	medium	stem myq6
+npc	15899	myq6_safalaan_ivan_cutscene	areas/area_vampyrium	vampyrium.npc	medium	stem myq6
+npc	15901	myq6_safalaan_ivan_cutscene_3	areas/area_vampyrium	vampyrium.npc	medium	stem myq6
+npc	15900	myq6_safalaan_ivan_fight_escape	areas/area_vampyrium	vampyrium.npc	medium	stem myq6
+npc	15892	myq6_safalaan_postquest	areas/area_vampyrium	vampyrium.npc	medium	stem myq6
+npc	15894	myq6_safalaan_postquest_vis	areas/area_vampyrium	vampyrium.npc	medium	stem myq6
+npc	15902	myq6_safalaan_veliaf_cutscene	areas/area_vampyrium	vampyrium.npc	medium	stem myq6

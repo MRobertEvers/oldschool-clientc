@@ -2,7 +2,7 @@
 -- chocolate dust (wiki Chocolate dust), with no skill or quest, and keeps
 -- going through every bar in the pack (wiki Chocolate bar, 19 July 2018;
 -- "0, then 2, then 3 ticks"). Both ways round: tool on bar and bar on tool.
--- skill_herblore/scripts/chocolate_dust.rs2.
+-- skill_herblore/osrs243/chocolate_dust.rs2.
 --
 --   TORIRSSERVER_DEV=1 ./src/build_opt/torirsserver --scriptrun test/skills/chocolate_dust.lua \
 --       --bots 1 --name choc0 --ticks 600 --fixture test/raids/fixtures/fresh_lumbridge.ini

@@ -1,101 +1,101 @@
 type	id	name	home_folder	home_file	confidence	reason
-loc	25065	dragon_slayer_qip_lava_edge_1	quests/quest_dragon	configs/quest_dragon.loc	medium	stem dragon_slayer_qip; Dragon Slayer quest
-loc	25066	dragon_slayer_qip_lava_edge_2	quests/quest_dragon	configs/quest_dragon.loc	medium	stem dragon_slayer_qip; Dragon Slayer quest
-loc	25067	dragon_slayer_qip_lava_edge_3	quests/quest_dragon	configs/quest_dragon.loc	medium	stem dragon_slayer_qip; Dragon Slayer quest
-loc	25068	dragon_slayer_qip_lava_edge_4	quests/quest_dragon	configs/quest_dragon.loc	medium	stem dragon_slayer_qip; Dragon Slayer quest
-loc	25069	dragon_slayer_qip_lava_edge_5	quests/quest_dragon	configs/quest_dragon.loc	medium	stem dragon_slayer_qip; Dragon Slayer quest
-loc	25070	dragon_slayer_qip_lava_edge_6	quests/quest_dragon	configs/quest_dragon.loc	medium	stem dragon_slayer_qip; Dragon Slayer quest
-loc	25071	dragon_slayer_qip_lava_edge_7	quests/quest_dragon	configs/quest_dragon.loc	medium	stem dragon_slayer_qip; Dragon Slayer quest
-loc	25072	dragon_slayer_qip_lava_edge_8	quests/quest_dragon	configs/quest_dragon.loc	medium	stem dragon_slayer_qip; Dragon Slayer quest
-loc	25073	dragon_slayer_qip_lava_edge_9	quests/quest_dragon	configs/quest_dragon.loc	medium	stem dragon_slayer_qip; Dragon Slayer quest
-loc	25074	dragon_slayer_qip_lava_edge_10	quests/quest_dragon	configs/quest_dragon.loc	medium	stem dragon_slayer_qip; Dragon Slayer quest
-loc	25075	dragon_slayer_qip_lava_edge_11	quests/quest_dragon	configs/quest_dragon.loc	medium	stem dragon_slayer_qip; Dragon Slayer quest
-loc	25076	dragon_slayer_qip_lava_floor	quests/quest_dragon	configs/quest_dragon.loc	medium	stem dragon_slayer_qip; Dragon Slayer quest
-loc	25061	dragon_slayer_qip_lava_wall	quests/quest_dragon	configs/quest_dragon.loc	medium	stem dragon_slayer_qip; Dragon Slayer quest
-loc	25062	dragon_slayer_qip_lava_wall_corner	quests/quest_dragon	configs/quest_dragon.loc	medium	stem dragon_slayer_qip; Dragon Slayer quest
-loc	25063	dragon_slayer_qip_lava_wall_corner3	quests/quest_dragon	configs/quest_dragon.loc	medium	stem dragon_slayer_qip; Dragon Slayer quest
-loc	25064	dragon_slayer_qip_lava_wall_corner2	quests/quest_dragon	configs/quest_dragon.loc	medium	stem dragon_slayer_qip; Dragon Slayer quest
-obj	20941	raids_vial_kodai_1	minigames/minigame_cox	configs/cox.obj	medium	raids potion; Chambers of Xeric
-loc	25209	dragon_slayer_qip_mast3	quests/quest_dragon	configs/quest_dragon.loc	medium	stem dragon_slayer_qip; Dragon Slayer quest
-loc	25137	dragon_slayer_qip_mine_plant	quests/quest_dragon	configs/quest_dragon.loc	medium	stem dragon_slayer_qip; Dragon Slayer quest
-loc	25049	dragon_slayer_qip_mine_wall	quests/quest_dragon	configs/quest_dragon.loc	medium	stem dragon_slayer_qip; Dragon Slayer quest
-loc	25050	dragon_slayer_qip_mine_wall_brick	quests/quest_dragon	configs/quest_dragon.loc	medium	stem dragon_slayer_qip; Dragon Slayer quest
-loc	25051	dragon_slayer_qip_mine_wall_brick_m	quests/quest_dragon	configs/quest_dragon.loc	medium	stem dragon_slayer_qip; Dragon Slayer quest
-loc	25205	dragon_slayer_qip_oracle_flag_flap	quests/quest_dragon	configs/quest_dragon.loc	medium	stem dragon_slayer_qip; Dragon Slayer quest
-loc	25204	dragon_slayer_qip_oracle_tent	quests/quest_dragon	configs/quest_dragon.loc	medium	stem dragon_slayer_qip; Dragon Slayer quest
-loc	25192	dragon_slayer_qip_patch_weeds_3	quests/quest_dragon	configs/quest_dragon.loc	medium	stem dragon_slayer_qip; Dragon Slayer quest
-loc	25114	dragon_slayer_qip_pillar	quests/quest_dragon	configs/quest_dragon.loc	medium	stem dragon_slayer_qip; Dragon Slayer quest
-loc	25162	dragon_slayer_qip_rockslide	quests/quest_dragon	configs/quest_dragon.loc	medium	stem dragon_slayer_qip; Dragon Slayer quest
-loc	25163	dragon_slayer_qip_rockslide2	quests/quest_dragon	configs/quest_dragon.loc	medium	stem dragon_slayer_qip; Dragon Slayer quest
-loc	25164	dragon_slayer_qip_rockslide3	quests/quest_dragon	configs/quest_dragon.loc	medium	stem dragon_slayer_qip; Dragon Slayer quest
-loc	25165	dragon_slayer_qip_rockslide4	quests/quest_dragon	configs/quest_dragon.loc	medium	stem dragon_slayer_qip; Dragon Slayer quest
-loc	25166	dragon_slayer_qip_rockslide5	quests/quest_dragon	configs/quest_dragon.loc	medium	stem dragon_slayer_qip; Dragon Slayer quest
-loc	25167	dragon_slayer_qip_rockslide6	quests/quest_dragon	configs/quest_dragon.loc	medium	stem dragon_slayer_qip; Dragon Slayer quest
-loc	25168	dragon_slayer_qip_rockslide7	quests/quest_dragon	configs/quest_dragon.loc	medium	stem dragon_slayer_qip; Dragon Slayer quest
-loc	25124	dragon_slayer_qip_rug_centre	quests/quest_dragon	configs/quest_dragon.loc	medium	stem dragon_slayer_qip; Dragon Slayer quest
-loc	25126	dragon_slayer_qip_rug_corner	quests/quest_dragon	configs/quest_dragon.loc	medium	stem dragon_slayer_qip; Dragon Slayer quest
-loc	25125	dragon_slayer_qip_rug_edge	quests/quest_dragon	configs/quest_dragon.loc	medium	stem dragon_slayer_qip; Dragon Slayer quest
-loc	25147	dragon_slayer_qip_ruin_blocks	quests/quest_dragon	configs/quest_dragon.loc	medium	stem dragon_slayer_qip; Dragon Slayer quest
-loc	25141	dragon_slayer_qip_ruin_floor1	quests/quest_dragon	configs/quest_dragon.loc	medium	stem dragon_slayer_qip; Dragon Slayer quest
-loc	25142	dragon_slayer_qip_ruin_floor2	quests/quest_dragon	configs/quest_dragon.loc	medium	stem dragon_slayer_qip; Dragon Slayer quest
-loc	25143	dragon_slayer_qip_ruin_floor3	quests/quest_dragon	configs/quest_dragon.loc	medium	stem dragon_slayer_qip; Dragon Slayer quest
-obj	7158	dragon_2h_sword	skill_combat	configs/combat.obj	medium	combat weapon; many enums
-loc	25144	dragon_slayer_qip_ruin_floor4	quests/quest_dragon	configs/quest_dragon.loc	medium	stem dragon_slayer_qip; Dragon Slayer quest
-loc	25145	dragon_slayer_qip_ruin_floor5	quests/quest_dragon	configs/quest_dragon.loc	medium	stem dragon_slayer_qip; Dragon Slayer quest
-loc	25146	dragon_slayer_qip_ruin_floor6	quests/quest_dragon	configs/quest_dragon.loc	medium	stem dragon_slayer_qip; Dragon Slayer quest
-loc	25152	dragon_slayer_qip_ruin_pillar	quests/quest_dragon	configs/quest_dragon.loc	medium	stem dragon_slayer_qip; Dragon Slayer quest
-loc	25153	dragon_slayer_qip_ruin_pillar2	quests/quest_dragon	configs/quest_dragon.loc	medium	stem dragon_slayer_qip; Dragon Slayer quest
-loc	25148	dragon_slayer_qip_ruinwall_1	quests/quest_dragon	configs/quest_dragon.loc	medium	stem dragon_slayer_qip; Dragon Slayer quest
-loc	25149	dragon_slayer_qip_ruinwall_2	quests/quest_dragon	configs/quest_dragon.loc	medium	stem dragon_slayer_qip; Dragon Slayer quest
-loc	25150	dragon_slayer_qip_ruinwall_3	quests/quest_dragon	configs/quest_dragon.loc	medium	stem dragon_slayer_qip; Dragon Slayer quest
-loc	25151	dragon_slayer_qip_ruinwall_4	quests/quest_dragon	configs/quest_dragon.loc	medium	stem dragon_slayer_qip; Dragon Slayer quest
-loc	25159	dragon_slayer_qip_searock_1	quests/quest_dragon	configs/quest_dragon.loc	medium	stem dragon_slayer_qip; Dragon Slayer quest
-loc	25160	dragon_slayer_qip_searock_2	quests/quest_dragon	configs/quest_dragon.loc	medium	stem dragon_slayer_qip; Dragon Slayer quest
-loc	25158	dragon_slayer_qip_searock_large	quests/quest_dragon	configs/quest_dragon.loc	medium	stem dragon_slayer_qip; Dragon Slayer quest
-loc	25120	dragon_slayer_qip_shackle	quests/quest_dragon	configs/quest_dragon.loc	medium	stem dragon_slayer_qip; Dragon Slayer quest
-loc	25091	dragon_slayer_qip_shield	quests/quest_dragon	configs/quest_dragon.loc	medium	stem dragon_slayer_qip; Dragon Slayer quest
-loc	25134	dragon_slayer_qip_small_rocks	quests/quest_dragon	configs/quest_dragon.loc	medium	stem dragon_slayer_qip; Dragon Slayer quest
-loc	25135	dragon_slayer_qip_small_rocks2	quests/quest_dragon	configs/quest_dragon.loc	medium	stem dragon_slayer_qip; Dragon Slayer quest
-loc	25048	dragon_slayer_qip_spookychair	quests/quest_dragon	configs/quest_dragon.loc	medium	stem dragon_slayer_qip; Dragon Slayer quest
-loc	25047	dragon_slayer_qip_spookytable	quests/quest_dragon	configs/quest_dragon.loc	medium	stem dragon_slayer_qip; Dragon Slayer quest
-loc	25083	dragon_slayer_qip_stagamite	quests/quest_dragon	configs/quest_dragon.loc	medium	stem dragon_slayer_qip; Dragon Slayer quest
-loc	25111	dragon_slayer_qip_stalagmite_falloff	quests/quest_dragon	configs/quest_dragon.loc	medium	stem dragon_slayer_qip; Dragon Slayer quest
-loc	25112	dragon_slayer_qip_stalagmite_falloff2	quests/quest_dragon	configs/quest_dragon.loc	medium	stem dragon_slayer_qip; Dragon Slayer quest
-loc	25113	dragon_slayer_qip_stalagmite_falloff3	quests/quest_dragon	configs/quest_dragon.loc	medium	stem dragon_slayer_qip; Dragon Slayer quest
-loc	25086	dragon_slayer_qip_stalagmite_floor	quests/quest_dragon	configs/quest_dragon.loc	medium	stem dragon_slayer_qip; Dragon Slayer quest
-loc	25102	dragon_slayer_qip_stalagmite_large	quests/quest_dragon	configs/quest_dragon.loc	medium	stem dragon_slayer_qip; Dragon Slayer quest
-loc	25106	dragon_slayer_qip_stalagmite_large2	quests/quest_dragon	configs/quest_dragon.loc	medium	stem dragon_slayer_qip; Dragon Slayer quest
-loc	25107	dragon_slayer_qip_stalagmite_medium	quests/quest_dragon	configs/quest_dragon.loc	medium	stem dragon_slayer_qip; Dragon Slayer quest
-loc	25108	dragon_slayer_qip_stalagmite_medium2	quests/quest_dragon	configs/quest_dragon.loc	medium	stem dragon_slayer_qip; Dragon Slayer quest
-loc	25109	dragon_slayer_qip_stalagmite_small	quests/quest_dragon	configs/quest_dragon.loc	medium	stem dragon_slayer_qip; Dragon Slayer quest
-loc	25110	dragon_slayer_qip_stalagmite_small2	quests/quest_dragon	configs/quest_dragon.loc	medium	stem dragon_slayer_qip; Dragon Slayer quest
-loc	25084	dragon_slayer_qip_stalagmite_wall	quests/quest_dragon	configs/quest_dragon.loc	medium	stem dragon_slayer_qip; Dragon Slayer quest
-loc	25085	dragon_slayer_qip_stalagmite_wall2	quests/quest_dragon	configs/quest_dragon.loc	medium	stem dragon_slayer_qip; Dragon Slayer quest
-loc	25103	dragon_slayer_qip_stalagmite_xlarge	quests/quest_dragon	configs/quest_dragon.loc	medium	stem dragon_slayer_qip; Dragon Slayer quest
-loc	25104	dragon_slayer_qip_stalagmite_xlarge2	quests/quest_dragon	configs/quest_dragon.loc	medium	stem dragon_slayer_qip; Dragon Slayer quest
-loc	25105	dragon_slayer_qip_stalagmite_xlarge3	quests/quest_dragon	configs/quest_dragon.loc	medium	stem dragon_slayer_qip; Dragon Slayer quest
-loc	25077	dragon_slayer_qip_stalagtite_01	quests/quest_dragon	configs/quest_dragon.loc	medium	stem dragon_slayer_qip; Dragon Slayer quest
-loc	25078	dragon_slayer_qip_stalagtite_02	quests/quest_dragon	configs/quest_dragon.loc	medium	stem dragon_slayer_qip; Dragon Slayer quest
-loc	25079	dragon_slayer_qip_stalagtite_falloff	quests/quest_dragon	configs/quest_dragon.loc	medium	stem dragon_slayer_qip; Dragon Slayer quest
-loc	25199	dragon_slayer_qip_stone_circle	quests/quest_dragon	configs/quest_dragon.loc	medium	stem dragon_slayer_qip; Dragon Slayer quest
-obj	21649	merfolk_trident	general	configs/merfolk_trident.obj	medium	general and hunter scripts share it
-loc	25206	dragon_slayer_qip_suitofarmour	quests/quest_dragon	configs/quest_dragon.loc	medium	stem dragon_slayer_qip; Dragon Slayer quest
-loc	25181	dragon_slayer_qip_tree_7_dead	quests/quest_dragon	configs/quest_dragon.loc	medium	stem dragon_slayer_qip; Dragon Slayer quest
-loc	25182	dragon_slayer_qip_tree_7_diseased	quests/quest_dragon	configs/quest_dragon.loc	medium	stem dragon_slayer_qip; Dragon Slayer quest
-loc	25171	dragon_slayer_qip_tree_dead	quests/quest_dragon	configs/quest_dragon.loc	medium	stem dragon_slayer_qip; Dragon Slayer quest
-loc	25127	dragon_slayer_qip_vine1	quests/quest_dragon	configs/quest_dragon.loc	medium	stem dragon_slayer_qip; Dragon Slayer quest
-loc	25128	dragon_slayer_qip_vine2	quests/quest_dragon	configs/quest_dragon.loc	medium	stem dragon_slayer_qip; Dragon Slayer quest
-loc	25129	dragon_slayer_qip_vine3	quests/quest_dragon	configs/quest_dragon.loc	medium	stem dragon_slayer_qip; Dragon Slayer quest
-loc	25130	dragon_slayer_qip_vine4	quests/quest_dragon	configs/quest_dragon.loc	medium	stem dragon_slayer_qip; Dragon Slayer quest
-loc	25131	dragon_slayer_qip_vine5	quests/quest_dragon	configs/quest_dragon.loc	medium	stem dragon_slayer_qip; Dragon Slayer quest
-loc	25132	dragon_slayer_qip_vine6	quests/quest_dragon	configs/quest_dragon.loc	medium	stem dragon_slayer_qip; Dragon Slayer quest
-loc	25136	dragon_slayer_qip_vines	quests/quest_dragon	configs/quest_dragon.loc	medium	stem dragon_slayer_qip; Dragon Slayer quest
-loc	25193	dragon_slayer_qip_wall_ruin1	quests/quest_dragon	configs/quest_dragon.loc	medium	stem dragon_slayer_qip; Dragon Slayer quest
-loc	25170	dragon_slayer_qip_white_tree	quests/quest_dragon	configs/quest_dragon.loc	medium	stem dragon_slayer_qip; Dragon Slayer quest
-loc	25183	dragon_slayer_qip_wild5_tree_a	quests/quest_dragon	configs/quest_dragon.loc	medium	stem dragon_slayer_qip; Dragon Slayer quest
-loc	25184	dragon_slayer_qip_wild5_tree_b	quests/quest_dragon	configs/quest_dragon.loc	medium	stem dragon_slayer_qip; Dragon Slayer quest
-loc	25185	dragon_slayer_qip_wild5_tree_c	quests/quest_dragon	configs/quest_dragon.loc	medium	stem dragon_slayer_qip; Dragon Slayer quest
-loc	1066	dragoninnsign	areas/area_yanille	configs/yanille.loc	high	placed area_yanille high
+loc	25065	dragon_slayer_qip_lava_edge_1	quests/quest_dragon	quest_dragon.loc	medium	stem dragon_slayer_qip; Dragon Slayer quest
+loc	25066	dragon_slayer_qip_lava_edge_2	quests/quest_dragon	quest_dragon.loc	medium	stem dragon_slayer_qip; Dragon Slayer quest
+loc	25067	dragon_slayer_qip_lava_edge_3	quests/quest_dragon	quest_dragon.loc	medium	stem dragon_slayer_qip; Dragon Slayer quest
+loc	25068	dragon_slayer_qip_lava_edge_4	quests/quest_dragon	quest_dragon.loc	medium	stem dragon_slayer_qip; Dragon Slayer quest
+loc	25069	dragon_slayer_qip_lava_edge_5	quests/quest_dragon	quest_dragon.loc	medium	stem dragon_slayer_qip; Dragon Slayer quest
+loc	25070	dragon_slayer_qip_lava_edge_6	quests/quest_dragon	quest_dragon.loc	medium	stem dragon_slayer_qip; Dragon Slayer quest
+loc	25071	dragon_slayer_qip_lava_edge_7	quests/quest_dragon	quest_dragon.loc	medium	stem dragon_slayer_qip; Dragon Slayer quest
+loc	25072	dragon_slayer_qip_lava_edge_8	quests/quest_dragon	quest_dragon.loc	medium	stem dragon_slayer_qip; Dragon Slayer quest
+loc	25073	dragon_slayer_qip_lava_edge_9	quests/quest_dragon	quest_dragon.loc	medium	stem dragon_slayer_qip; Dragon Slayer quest
+loc	25074	dragon_slayer_qip_lava_edge_10	quests/quest_dragon	quest_dragon.loc	medium	stem dragon_slayer_qip; Dragon Slayer quest
+loc	25075	dragon_slayer_qip_lava_edge_11	quests/quest_dragon	quest_dragon.loc	medium	stem dragon_slayer_qip; Dragon Slayer quest
+loc	25076	dragon_slayer_qip_lava_floor	quests/quest_dragon	quest_dragon.loc	medium	stem dragon_slayer_qip; Dragon Slayer quest
+loc	25061	dragon_slayer_qip_lava_wall	quests/quest_dragon	quest_dragon.loc	medium	stem dragon_slayer_qip; Dragon Slayer quest
+loc	25062	dragon_slayer_qip_lava_wall_corner	quests/quest_dragon	quest_dragon.loc	medium	stem dragon_slayer_qip; Dragon Slayer quest
+loc	25063	dragon_slayer_qip_lava_wall_corner3	quests/quest_dragon	quest_dragon.loc	medium	stem dragon_slayer_qip; Dragon Slayer quest
+loc	25064	dragon_slayer_qip_lava_wall_corner2	quests/quest_dragon	quest_dragon.loc	medium	stem dragon_slayer_qip; Dragon Slayer quest
+obj	20941	raids_vial_kodai_1	minigames/minigame_cox	cox.obj	medium	raids potion; Chambers of Xeric
+loc	25209	dragon_slayer_qip_mast3	quests/quest_dragon	quest_dragon.loc	medium	stem dragon_slayer_qip; Dragon Slayer quest
+loc	25137	dragon_slayer_qip_mine_plant	quests/quest_dragon	quest_dragon.loc	medium	stem dragon_slayer_qip; Dragon Slayer quest
+loc	25049	dragon_slayer_qip_mine_wall	quests/quest_dragon	quest_dragon.loc	medium	stem dragon_slayer_qip; Dragon Slayer quest
+loc	25050	dragon_slayer_qip_mine_wall_brick	quests/quest_dragon	quest_dragon.loc	medium	stem dragon_slayer_qip; Dragon Slayer quest
+loc	25051	dragon_slayer_qip_mine_wall_brick_m	quests/quest_dragon	quest_dragon.loc	medium	stem dragon_slayer_qip; Dragon Slayer quest
+loc	25205	dragon_slayer_qip_oracle_flag_flap	quests/quest_dragon	quest_dragon.loc	medium	stem dragon_slayer_qip; Dragon Slayer quest
+loc	25204	dragon_slayer_qip_oracle_tent	quests/quest_dragon	quest_dragon.loc	medium	stem dragon_slayer_qip; Dragon Slayer quest
+loc	25192	dragon_slayer_qip_patch_weeds_3	quests/quest_dragon	quest_dragon.loc	medium	stem dragon_slayer_qip; Dragon Slayer quest
+loc	25114	dragon_slayer_qip_pillar	quests/quest_dragon	quest_dragon.loc	medium	stem dragon_slayer_qip; Dragon Slayer quest
+loc	25162	dragon_slayer_qip_rockslide	quests/quest_dragon	quest_dragon.loc	medium	stem dragon_slayer_qip; Dragon Slayer quest
+loc	25163	dragon_slayer_qip_rockslide2	quests/quest_dragon	quest_dragon.loc	medium	stem dragon_slayer_qip; Dragon Slayer quest
+loc	25164	dragon_slayer_qip_rockslide3	quests/quest_dragon	quest_dragon.loc	medium	stem dragon_slayer_qip; Dragon Slayer quest
+loc	25165	dragon_slayer_qip_rockslide4	quests/quest_dragon	quest_dragon.loc	medium	stem dragon_slayer_qip; Dragon Slayer quest
+loc	25166	dragon_slayer_qip_rockslide5	quests/quest_dragon	quest_dragon.loc	medium	stem dragon_slayer_qip; Dragon Slayer quest
+loc	25167	dragon_slayer_qip_rockslide6	quests/quest_dragon	quest_dragon.loc	medium	stem dragon_slayer_qip; Dragon Slayer quest
+loc	25168	dragon_slayer_qip_rockslide7	quests/quest_dragon	quest_dragon.loc	medium	stem dragon_slayer_qip; Dragon Slayer quest
+loc	25124	dragon_slayer_qip_rug_centre	quests/quest_dragon	quest_dragon.loc	medium	stem dragon_slayer_qip; Dragon Slayer quest
+loc	25126	dragon_slayer_qip_rug_corner	quests/quest_dragon	quest_dragon.loc	medium	stem dragon_slayer_qip; Dragon Slayer quest
+loc	25125	dragon_slayer_qip_rug_edge	quests/quest_dragon	quest_dragon.loc	medium	stem dragon_slayer_qip; Dragon Slayer quest
+loc	25147	dragon_slayer_qip_ruin_blocks	quests/quest_dragon	quest_dragon.loc	medium	stem dragon_slayer_qip; Dragon Slayer quest
+loc	25141	dragon_slayer_qip_ruin_floor1	quests/quest_dragon	quest_dragon.loc	medium	stem dragon_slayer_qip; Dragon Slayer quest
+loc	25142	dragon_slayer_qip_ruin_floor2	quests/quest_dragon	quest_dragon.loc	medium	stem dragon_slayer_qip; Dragon Slayer quest
+loc	25143	dragon_slayer_qip_ruin_floor3	quests/quest_dragon	quest_dragon.loc	medium	stem dragon_slayer_qip; Dragon Slayer quest
+obj	7158	dragon_2h_sword	skill_combat	combat.obj	medium	combat weapon; many enums
+loc	25144	dragon_slayer_qip_ruin_floor4	quests/quest_dragon	quest_dragon.loc	medium	stem dragon_slayer_qip; Dragon Slayer quest
+loc	25145	dragon_slayer_qip_ruin_floor5	quests/quest_dragon	quest_dragon.loc	medium	stem dragon_slayer_qip; Dragon Slayer quest
+loc	25146	dragon_slayer_qip_ruin_floor6	quests/quest_dragon	quest_dragon.loc	medium	stem dragon_slayer_qip; Dragon Slayer quest
+loc	25152	dragon_slayer_qip_ruin_pillar	quests/quest_dragon	quest_dragon.loc	medium	stem dragon_slayer_qip; Dragon Slayer quest
+loc	25153	dragon_slayer_qip_ruin_pillar2	quests/quest_dragon	quest_dragon.loc	medium	stem dragon_slayer_qip; Dragon Slayer quest
+loc	25148	dragon_slayer_qip_ruinwall_1	quests/quest_dragon	quest_dragon.loc	medium	stem dragon_slayer_qip; Dragon Slayer quest
+loc	25149	dragon_slayer_qip_ruinwall_2	quests/quest_dragon	quest_dragon.loc	medium	stem dragon_slayer_qip; Dragon Slayer quest
+loc	25150	dragon_slayer_qip_ruinwall_3	quests/quest_dragon	quest_dragon.loc	medium	stem dragon_slayer_qip; Dragon Slayer quest
+loc	25151	dragon_slayer_qip_ruinwall_4	quests/quest_dragon	quest_dragon.loc	medium	stem dragon_slayer_qip; Dragon Slayer quest
+loc	25159	dragon_slayer_qip_searock_1	quests/quest_dragon	quest_dragon.loc	medium	stem dragon_slayer_qip; Dragon Slayer quest
+loc	25160	dragon_slayer_qip_searock_2	quests/quest_dragon	quest_dragon.loc	medium	stem dragon_slayer_qip; Dragon Slayer quest
+loc	25158	dragon_slayer_qip_searock_large	quests/quest_dragon	quest_dragon.loc	medium	stem dragon_slayer_qip; Dragon Slayer quest
+loc	25120	dragon_slayer_qip_shackle	quests/quest_dragon	quest_dragon.loc	medium	stem dragon_slayer_qip; Dragon Slayer quest
+loc	25091	dragon_slayer_qip_shield	quests/quest_dragon	quest_dragon.loc	medium	stem dragon_slayer_qip; Dragon Slayer quest
+loc	25134	dragon_slayer_qip_small_rocks	quests/quest_dragon	quest_dragon.loc	medium	stem dragon_slayer_qip; Dragon Slayer quest
+loc	25135	dragon_slayer_qip_small_rocks2	quests/quest_dragon	quest_dragon.loc	medium	stem dragon_slayer_qip; Dragon Slayer quest
+loc	25048	dragon_slayer_qip_spookychair	quests/quest_dragon	quest_dragon.loc	medium	stem dragon_slayer_qip; Dragon Slayer quest
+loc	25047	dragon_slayer_qip_spookytable	quests/quest_dragon	quest_dragon.loc	medium	stem dragon_slayer_qip; Dragon Slayer quest
+loc	25083	dragon_slayer_qip_stagamite	quests/quest_dragon	quest_dragon.loc	medium	stem dragon_slayer_qip; Dragon Slayer quest
+loc	25111	dragon_slayer_qip_stalagmite_falloff	quests/quest_dragon	quest_dragon.loc	medium	stem dragon_slayer_qip; Dragon Slayer quest
+loc	25112	dragon_slayer_qip_stalagmite_falloff2	quests/quest_dragon	quest_dragon.loc	medium	stem dragon_slayer_qip; Dragon Slayer quest
+loc	25113	dragon_slayer_qip_stalagmite_falloff3	quests/quest_dragon	quest_dragon.loc	medium	stem dragon_slayer_qip; Dragon Slayer quest
+loc	25086	dragon_slayer_qip_stalagmite_floor	quests/quest_dragon	quest_dragon.loc	medium	stem dragon_slayer_qip; Dragon Slayer quest
+loc	25102	dragon_slayer_qip_stalagmite_large	quests/quest_dragon	quest_dragon.loc	medium	stem dragon_slayer_qip; Dragon Slayer quest
+loc	25106	dragon_slayer_qip_stalagmite_large2	quests/quest_dragon	quest_dragon.loc	medium	stem dragon_slayer_qip; Dragon Slayer quest
+loc	25107	dragon_slayer_qip_stalagmite_medium	quests/quest_dragon	quest_dragon.loc	medium	stem dragon_slayer_qip; Dragon Slayer quest
+loc	25108	dragon_slayer_qip_stalagmite_medium2	quests/quest_dragon	quest_dragon.loc	medium	stem dragon_slayer_qip; Dragon Slayer quest
+loc	25109	dragon_slayer_qip_stalagmite_small	quests/quest_dragon	quest_dragon.loc	medium	stem dragon_slayer_qip; Dragon Slayer quest
+loc	25110	dragon_slayer_qip_stalagmite_small2	quests/quest_dragon	quest_dragon.loc	medium	stem dragon_slayer_qip; Dragon Slayer quest
+loc	25084	dragon_slayer_qip_stalagmite_wall	quests/quest_dragon	quest_dragon.loc	medium	stem dragon_slayer_qip; Dragon Slayer quest
+loc	25085	dragon_slayer_qip_stalagmite_wall2	quests/quest_dragon	quest_dragon.loc	medium	stem dragon_slayer_qip; Dragon Slayer quest
+loc	25103	dragon_slayer_qip_stalagmite_xlarge	quests/quest_dragon	quest_dragon.loc	medium	stem dragon_slayer_qip; Dragon Slayer quest
+loc	25104	dragon_slayer_qip_stalagmite_xlarge2	quests/quest_dragon	quest_dragon.loc	medium	stem dragon_slayer_qip; Dragon Slayer quest
+loc	25105	dragon_slayer_qip_stalagmite_xlarge3	quests/quest_dragon	quest_dragon.loc	medium	stem dragon_slayer_qip; Dragon Slayer quest
+loc	25077	dragon_slayer_qip_stalagtite_01	quests/quest_dragon	quest_dragon.loc	medium	stem dragon_slayer_qip; Dragon Slayer quest
+loc	25078	dragon_slayer_qip_stalagtite_02	quests/quest_dragon	quest_dragon.loc	medium	stem dragon_slayer_qip; Dragon Slayer quest
+loc	25079	dragon_slayer_qip_stalagtite_falloff	quests/quest_dragon	quest_dragon.loc	medium	stem dragon_slayer_qip; Dragon Slayer quest
+loc	25199	dragon_slayer_qip_stone_circle	quests/quest_dragon	quest_dragon.loc	medium	stem dragon_slayer_qip; Dragon Slayer quest
+obj	21649	merfolk_trident	general	merfolk_trident.obj	medium	general and hunter scripts share it
+loc	25206	dragon_slayer_qip_suitofarmour	quests/quest_dragon	quest_dragon.loc	medium	stem dragon_slayer_qip; Dragon Slayer quest
+loc	25181	dragon_slayer_qip_tree_7_dead	quests/quest_dragon	quest_dragon.loc	medium	stem dragon_slayer_qip; Dragon Slayer quest
+loc	25182	dragon_slayer_qip_tree_7_diseased	quests/quest_dragon	quest_dragon.loc	medium	stem dragon_slayer_qip; Dragon Slayer quest
+loc	25171	dragon_slayer_qip_tree_dead	quests/quest_dragon	quest_dragon.loc	medium	stem dragon_slayer_qip; Dragon Slayer quest
+loc	25127	dragon_slayer_qip_vine1	quests/quest_dragon	quest_dragon.loc	medium	stem dragon_slayer_qip; Dragon Slayer quest
+loc	25128	dragon_slayer_qip_vine2	quests/quest_dragon	quest_dragon.loc	medium	stem dragon_slayer_qip; Dragon Slayer quest
+loc	25129	dragon_slayer_qip_vine3	quests/quest_dragon	quest_dragon.loc	medium	stem dragon_slayer_qip; Dragon Slayer quest
+loc	25130	dragon_slayer_qip_vine4	quests/quest_dragon	quest_dragon.loc	medium	stem dragon_slayer_qip; Dragon Slayer quest
+loc	25131	dragon_slayer_qip_vine5	quests/quest_dragon	quest_dragon.loc	medium	stem dragon_slayer_qip; Dragon Slayer quest
+loc	25132	dragon_slayer_qip_vine6	quests/quest_dragon	quest_dragon.loc	medium	stem dragon_slayer_qip; Dragon Slayer quest
+loc	25136	dragon_slayer_qip_vines	quests/quest_dragon	quest_dragon.loc	medium	stem dragon_slayer_qip; Dragon Slayer quest
+loc	25193	dragon_slayer_qip_wall_ruin1	quests/quest_dragon	quest_dragon.loc	medium	stem dragon_slayer_qip; Dragon Slayer quest
+loc	25170	dragon_slayer_qip_white_tree	quests/quest_dragon	quest_dragon.loc	medium	stem dragon_slayer_qip; Dragon Slayer quest
+loc	25183	dragon_slayer_qip_wild5_tree_a	quests/quest_dragon	quest_dragon.loc	medium	stem dragon_slayer_qip; Dragon Slayer quest
+loc	25184	dragon_slayer_qip_wild5_tree_b	quests/quest_dragon	quest_dragon.loc	medium	stem dragon_slayer_qip; Dragon Slayer quest
+loc	25185	dragon_slayer_qip_wild5_tree_c	quests/quest_dragon	quest_dragon.loc	medium	stem dragon_slayer_qip; Dragon Slayer quest
+loc	1066	dragoninnsign	areas/area_yanille	yanille.loc	high	placed area_yanille high
 loc	9424	dragonkin_city_bridge2	stay	-	medium	no area, ref or recognizable stem
 loc	9426	dragonkin_city_bridge2_middle	stay	-	medium	no area, ref or recognizable stem
 loc	9425	dragonkin_city_bridge2_mirror	stay	-	medium	no area, ref or recognizable stem
@@ -118,140 +118,140 @@ loc	9410	dragonkin_door	stay	-	medium	no area, ref or recognizable stem
 loc	9409	dragonkin_door_top	stay	-	medium	no area, ref or recognizable stem
 loc	9428	dragonkin_top_edge	stay	-	medium	no area, ref or recognizable stem
 loc	9429	dragonkin_top_edge_mirror	stay	-	medium	no area, ref or recognizable stem
-loc	904	dragonmountedhead	general	configs/dragonmountedhead.loc	medium	same scenery in many areas
-loc	15562	dragonmountedhead2	general	configs/dragonmountedhead.loc	medium	same scenery in many areas
-loc	15564	dragonmountedhead3	general	configs/dragonmountedhead.loc	medium	same scenery in many areas
-loc	21399	frisd_town_wall_door	areas/area_fremennik_isles	configs/fremennik_isles.loc	medium	door; placed fremennik isles
-loc	17477	dragonmountedhead4	general	configs/dragonmountedhead.loc	medium	same scenery in many areas
-loc	15563	dragonmountedhead2_offset	general	configs/dragonmountedhead.loc	medium	same scenery in many areas
-loc	15565	dragonmountedhead3_offset	general	configs/dragonmountedhead.loc	medium	same scenery in many areas
-loc	17478	dragonmountedhead4_offset	general	configs/dragonmountedhead.loc	medium	same scenery in many areas
-loc	15561	dragonmountedhead_offset	general	configs/dragonmountedhead.loc	medium	same scenery in many areas
-loc	905	dragonmountedhead_red	general	configs/dragonmountedhead.loc	medium	same scenery in many areas
-loc	17480	dragonmountedhead_red2	general	configs/dragonmountedhead.loc	medium	same scenery in many areas
-loc	17482	dragonmountedhead_red3	general	configs/dragonmountedhead.loc	medium	same scenery in many areas
-loc	17484	dragonmountedhead_red4	general	configs/dragonmountedhead.loc	medium	same scenery in many areas
-loc	17481	dragonmountedhead_red2_offset	general	configs/dragonmountedhead.loc	medium	same scenery in many areas
-loc	17483	dragonmountedhead_red3_offset	general	configs/dragonmountedhead.loc	medium	same scenery in many areas
-loc	57663	dragonmountedhead_red3_offset2	general	configs/dragonmountedhead.loc	medium	same scenery in many areas
-loc	17485	dragonmountedhead_red4_offset	general	configs/dragonmountedhead.loc	medium	same scenery in many areas
-loc	17486	dragonmountedhead_red_height_offset	general	configs/dragonmountedhead.loc	medium	same scenery in many areas
-loc	17479	dragonmountedhead_red_offset	general	configs/dragonmountedhead.loc	medium	same scenery in many areas
-loc	25033	dragonmountedhead_red_wall_offset	general	configs/dragonmountedhead.loc	medium	same scenery in many areas
-loc	61385	drakan01_chair01	areas/area_castle_drakan	configs/castle_drakan.loc	medium	stem drakan; Castle Drakan
-loc	61386	drakan01_chair02	areas/area_castle_drakan	configs/castle_drakan.loc	medium	stem drakan; Castle Drakan
-loc	61387	drakan01_rug_3x6	areas/area_castle_drakan	configs/castle_drakan.loc	medium	stem drakan; Castle Drakan
-loc	61388	drakan01_rug_central	areas/area_castle_drakan	configs/castle_drakan.loc	medium	stem drakan; Castle Drakan
-loc	61383	drakan01_shelves01	areas/area_castle_drakan	configs/castle_drakan.loc	medium	stem drakan; Castle Drakan
-loc	61486	drakan01_shelves02	areas/area_castle_drakan	configs/castle_drakan.loc	medium	stem drakan; Castle Drakan
-loc	61487	drakan01_shelves03	areas/area_castle_drakan	configs/castle_drakan.loc	medium	stem drakan; Castle Drakan
-loc	61384	drakan01_shelves01_2x2	areas/area_castle_drakan	configs/castle_drakan.loc	medium	stem drakan; Castle Drakan
-loc	61381	drakan01_table_game01	areas/area_castle_drakan	configs/castle_drakan.loc	medium	stem drakan; Castle Drakan
-loc	61382	drakan01_table_game02	areas/area_castle_drakan	configs/castle_drakan.loc	medium	stem drakan; Castle Drakan
-loc	61488	drakan01_vanity_default01	areas/area_castle_drakan	configs/castle_drakan.loc	medium	stem drakan; Castle Drakan
-loc	61516	drakan_pages1	areas/area_castle_drakan	configs/castle_drakan.loc	medium	stem drakan; Castle Drakan
-loc	61517	drakan_pages2	areas/area_castle_drakan	configs/castle_drakan.loc	medium	stem drakan; Castle Drakan
-loc	61389	drakan_table01_dinning01	areas/area_castle_drakan	configs/castle_drakan.loc	medium	stem drakan; Castle Drakan
-loc	61390	drakan_table01_noble01	areas/area_castle_drakan	configs/castle_drakan.loc	medium	stem drakan; Castle Drakan
-loc	61391	drakan_table01_noble01_odd	areas/area_castle_drakan	configs/castle_drakan.loc	medium	stem drakan; Castle Drakan
+loc	904	dragonmountedhead	general	dragonmountedhead.loc	medium	same scenery in many areas
+loc	15562	dragonmountedhead2	general	dragonmountedhead.loc	medium	same scenery in many areas
+loc	15564	dragonmountedhead3	general	dragonmountedhead.loc	medium	same scenery in many areas
+loc	21399	frisd_town_wall_door	areas/area_fremennik_isles	fremennik_isles.loc	medium	door; placed fremennik isles
+loc	17477	dragonmountedhead4	general	dragonmountedhead.loc	medium	same scenery in many areas
+loc	15563	dragonmountedhead2_offset	general	dragonmountedhead.loc	medium	same scenery in many areas
+loc	15565	dragonmountedhead3_offset	general	dragonmountedhead.loc	medium	same scenery in many areas
+loc	17478	dragonmountedhead4_offset	general	dragonmountedhead.loc	medium	same scenery in many areas
+loc	15561	dragonmountedhead_offset	general	dragonmountedhead.loc	medium	same scenery in many areas
+loc	905	dragonmountedhead_red	general	dragonmountedhead.loc	medium	same scenery in many areas
+loc	17480	dragonmountedhead_red2	general	dragonmountedhead.loc	medium	same scenery in many areas
+loc	17482	dragonmountedhead_red3	general	dragonmountedhead.loc	medium	same scenery in many areas
+loc	17484	dragonmountedhead_red4	general	dragonmountedhead.loc	medium	same scenery in many areas
+loc	17481	dragonmountedhead_red2_offset	general	dragonmountedhead.loc	medium	same scenery in many areas
+loc	17483	dragonmountedhead_red3_offset	general	dragonmountedhead.loc	medium	same scenery in many areas
+loc	57663	dragonmountedhead_red3_offset2	general	dragonmountedhead.loc	medium	same scenery in many areas
+loc	17485	dragonmountedhead_red4_offset	general	dragonmountedhead.loc	medium	same scenery in many areas
+loc	17486	dragonmountedhead_red_height_offset	general	dragonmountedhead.loc	medium	same scenery in many areas
+loc	17479	dragonmountedhead_red_offset	general	dragonmountedhead.loc	medium	same scenery in many areas
+loc	25033	dragonmountedhead_red_wall_offset	general	dragonmountedhead.loc	medium	same scenery in many areas
+loc	61385	drakan01_chair01	areas/area_castle_drakan	castle_drakan.loc	medium	stem drakan; Castle Drakan
+loc	61386	drakan01_chair02	areas/area_castle_drakan	castle_drakan.loc	medium	stem drakan; Castle Drakan
+loc	61387	drakan01_rug_3x6	areas/area_castle_drakan	castle_drakan.loc	medium	stem drakan; Castle Drakan
+loc	61388	drakan01_rug_central	areas/area_castle_drakan	castle_drakan.loc	medium	stem drakan; Castle Drakan
+loc	61383	drakan01_shelves01	areas/area_castle_drakan	castle_drakan.loc	medium	stem drakan; Castle Drakan
+loc	61486	drakan01_shelves02	areas/area_castle_drakan	castle_drakan.loc	medium	stem drakan; Castle Drakan
+loc	61487	drakan01_shelves03	areas/area_castle_drakan	castle_drakan.loc	medium	stem drakan; Castle Drakan
+loc	61384	drakan01_shelves01_2x2	areas/area_castle_drakan	castle_drakan.loc	medium	stem drakan; Castle Drakan
+loc	61381	drakan01_table_game01	areas/area_castle_drakan	castle_drakan.loc	medium	stem drakan; Castle Drakan
+loc	61382	drakan01_table_game02	areas/area_castle_drakan	castle_drakan.loc	medium	stem drakan; Castle Drakan
+loc	61488	drakan01_vanity_default01	areas/area_castle_drakan	castle_drakan.loc	medium	stem drakan; Castle Drakan
+loc	61516	drakan_pages1	areas/area_castle_drakan	castle_drakan.loc	medium	stem drakan; Castle Drakan
+loc	61517	drakan_pages2	areas/area_castle_drakan	castle_drakan.loc	medium	stem drakan; Castle Drakan
+loc	61389	drakan_table01_dinning01	areas/area_castle_drakan	castle_drakan.loc	medium	stem drakan; Castle Drakan
+loc	61390	drakan_table01_noble01	areas/area_castle_drakan	castle_drakan.loc	medium	stem drakan; Castle Drakan
+loc	61391	drakan_table01_noble01_odd	areas/area_castle_drakan	castle_drakan.loc	medium	stem drakan; Castle Drakan
 loc	34939	drawers1_noop	stay	-	high	generic unplaced scenery
 loc	46848	drawers2_noop	stay	-	high	generic unplaced scenery
-loc	40282	drawers2_rotated	skill_construction	configs/construction.loc	low	used by construction contract hotspots
-loc	1080	draynor1_signpost	areas/draynor	configs/draynor.loc	medium	stem draynor; placed Draynor
-loc	1081	draynor2_signpost	areas/draynor	configs/draynor.loc	medium	stem draynor; placed Draynor
-loc	5558	draynor_aggie_cauldron	areas/draynor	configs/draynor.loc	medium	stem draynor; placed Draynor
-loc	5563	draynor_aggie_dye_splat_1	areas/draynor	configs/draynor.loc	medium	stem draynor; placed Draynor
-loc	11484	draynor_barrel	areas/draynor	configs/draynor.loc	medium	stem draynor; placed Draynor
-loc	11483	draynor_basement_door_open	areas/draynor	configs/draynor.loc	medium	stem draynor; placed Draynor
-loc	11491	draynor_big_wooden_table	areas/draynor	configs/draynor.loc	medium	stem draynor; placed Draynor
-loc	11501	draynor_bigtable	areas/draynor	configs/draynor.loc	medium	stem draynor; placed Draynor
-loc	11502	draynor_bigtable2	areas/draynor	configs/draynor.loc	medium	stem draynor; placed Draynor
-loc	11474	draynor_candle_wall	areas/draynor	configs/draynor.loc	medium	stem draynor; placed Draynor
-loc	11489	draynor_chair	areas/draynor	configs/draynor.loc	medium	stem draynor; placed Draynor
-loc	11490	draynor_chair_cobweb	areas/draynor	configs/draynor.loc	medium	stem draynor; placed Draynor
-loc	11509	draynor_crypt_curtainsl	areas/draynor	configs/draynor_manor.loc	medium	Draynor Manor scenery; stem draynor
-loc	11508	draynor_crypt_curtainsr	areas/draynor	configs/draynor_manor.loc	medium	Draynor Manor scenery; stem draynor
-loc	11506	draynor_crypt_drapes	areas/draynor	configs/draynor_manor.loc	medium	Draynor Manor scenery; stem draynor
-loc	11507	draynor_crypt_drapes_bright	areas/draynor	configs/draynor_manor.loc	medium	Draynor Manor scenery; stem draynor
-loc	11510	draynor_deadtree	areas/draynor	configs/draynor.loc	medium	stem draynor; placed Draynor
-loc	10824	draynor_fireplace	areas/draynor	configs/draynor.loc	medium	stem draynor; placed Draynor
-loc	10825	draynor_fireplace_right	areas/draynor	configs/draynor.loc	medium	stem draynor; placed Draynor
-loc	10826	draynor_fireplace_left	areas/draynor	configs/draynor.loc	medium	stem draynor; placed Draynor
-loc	5562	draynor_floor_cloth	areas/draynor	configs/draynor.loc	medium	stem draynor; placed Draynor
-loc	10827	draynor_fountain	areas/draynor	configs/draynor.loc	medium	stem draynor; placed Draynor
-loc	11505	draynor_gallows_steps	areas/draynor	configs/draynor.loc	medium	stem draynor; placed Draynor
-loc	11496	draynor_haunted_chair	areas/draynor	configs/draynor_manor.loc	medium	Draynor Manor scenery; stem draynor
-loc	11357	draynor_killerwatt_portal_machine	quests/quest_haunted	configs/quest_haunted.loc	medium	Ernest the Chicken machine
-loc	11463	draynor_manor_fence	areas/draynor	configs/draynor_manor.loc	medium	Draynor Manor scenery; stem draynor
-loc	62422	draynor_manor_fence_broken	areas/draynor	configs/draynor_manor.loc	medium	Draynor Manor scenery; stem draynor
-loc	11478	draynor_manor_rug2_corner	areas/draynor	configs/draynor_manor.loc	medium	Draynor Manor scenery; stem draynor
-loc	11480	draynor_manor_rug2_middle	areas/draynor	configs/draynor_manor.loc	medium	Draynor Manor scenery; stem draynor
-obj	11663	game_pest_mage_helm	minigames/minigame_pestcontrol	configs/pestcontrol.obj	high	stem game_pest; pestcontrol script
-loc	11479	draynor_manor_rug2_side	areas/draynor	configs/draynor_manor.loc	medium	Draynor Manor scenery; stem draynor
-loc	11475	draynor_manor_rug_corner	areas/draynor	configs/draynor_manor.loc	medium	Draynor Manor scenery; stem draynor
-loc	11477	draynor_manor_rug_middle	areas/draynor	configs/draynor_manor.loc	medium	Draynor Manor scenery; stem draynor
-loc	11476	draynor_manor_rug_side	areas/draynor	configs/draynor_manor.loc	medium	Draynor Manor scenery; stem draynor
-loc	5565	draynor_morgan_bigbed	quests/quest_vampire	configs/quest_vampire.loc	medium	Morgan's bed; vampire slayer
-loc	5625	draynor_ned_table	areas/draynor	configs/draynor.loc	medium	stem draynor; placed Draynor
-loc	11464	draynor_oldroof_greyslate	areas/draynor	configs/draynor_manor.loc	medium	Draynor Manor scenery; stem draynor
-loc	11465	draynor_oldroof_greyslate_mirrored	areas/draynor	configs/draynor_manor.loc	medium	Draynor Manor scenery; stem draynor
-loc	11466	draynor_oldroof_side_greyslate	areas/draynor	configs/draynor_manor.loc	medium	Draynor Manor scenery; stem draynor
-loc	11467	draynor_oldroof_side_greyslate_mirror	areas/draynor	configs/draynor_manor.loc	medium	Draynor Manor scenery; stem draynor
-loc	11468	draynor_outside_lamp	areas/draynor	configs/draynor.loc	medium	stem draynor; placed Draynor
-loc	11481	draynor_poorrug_corner	areas/draynor	configs/draynor.loc	medium	stem draynor; placed Draynor
-loc	11482	draynor_poorrug_side	areas/draynor	configs/draynor.loc	medium	stem draynor; placed Draynor
-loc	11500	draynor_round_table	areas/draynor	configs/draynor.loc	medium	stem draynor; placed Draynor
-loc	11488	draynor_small_crates	areas/draynor	configs/draynor.loc	medium	stem draynor; placed Draynor
-loc	11503	draynor_smalltable	areas/draynor	configs/draynor.loc	medium	stem draynor; placed Draynor
-loc	11504	draynor_smalltable2	areas/draynor	configs/draynor.loc	medium	stem draynor; placed Draynor
-loc	11551	draynor_table_2x1	areas/draynor	configs/draynor.loc	medium	stem draynor; placed Draynor
-loc	5595	draynor_toy_market	areas/draynor	configs/draynor.loc	medium	stem draynor; placed Draynor
-loc	11539	draynor_wall_arch_ext	areas/draynor	configs/draynor_manor.loc	medium	Draynor Manor scenery; stem draynor
-loc	11537	draynor_wall_junction_ext1	areas/draynor	configs/draynor_manor.loc	medium	Draynor Manor scenery; stem draynor
-loc	11540	draynor_wall_top_door	areas/draynor	configs/draynor_manor.loc	medium	Draynor Manor scenery; stem draynor
-loc	11541	draynor_wall_top_front_door	areas/draynor	configs/draynor_manor.loc	medium	Draynor Manor scenery; stem draynor
-loc	11542	draynor_wall_top_front_door_mirror	areas/draynor	configs/draynor_manor.loc	medium	Draynor Manor scenery; stem draynor
-loc	11512	draynor_walls	areas/draynor	configs/draynor_manor.loc	medium	Draynor Manor scenery; stem draynor
-loc	11528	draynor_walls_broke	areas/draynor	configs/draynor_manor.loc	medium	Draynor Manor scenery; stem draynor
-loc	11530	draynor_walls_broke2	areas/draynor	configs/draynor_manor.loc	medium	Draynor Manor scenery; stem draynor
-loc	11532	draynor_walls_broke3	areas/draynor	configs/draynor_manor.loc	medium	Draynor Manor scenery; stem draynor
-loc	11531	draynor_walls_broke2_mirror	areas/draynor	configs/draynor_manor.loc	medium	Draynor Manor scenery; stem draynor
-loc	11533	draynor_walls_broke3_mirror	areas/draynor	configs/draynor_manor.loc	medium	Draynor Manor scenery; stem draynor
-loc	11529	draynor_walls_broke_mirror	areas/draynor	configs/draynor_manor.loc	medium	Draynor Manor scenery; stem draynor
-loc	11536	draynor_walls_ext	areas/draynor	configs/draynor_manor.loc	medium	Draynor Manor scenery; stem draynor
-loc	11513	draynor_walls_junction1	areas/draynor	configs/draynor_manor.loc	medium	Draynor Manor scenery; stem draynor
-loc	16574	draynor_walls_left_terminator	areas/draynor	configs/draynor_manor.loc	medium	Draynor Manor scenery; stem draynor
-loc	11516	draynor_walls_plaster1	areas/draynor	configs/draynor_manor.loc	medium	Draynor Manor scenery; stem draynor
-loc	11517	draynor_walls_plaster2	areas/draynor	configs/draynor_manor.loc	medium	Draynor Manor scenery; stem draynor
-loc	11518	draynor_walls_plaster3	areas/draynor	configs/draynor_manor.loc	medium	Draynor Manor scenery; stem draynor
-loc	11519	draynor_walls_plaster4	areas/draynor	configs/draynor_manor.loc	medium	Draynor Manor scenery; stem draynor
-loc	11521	draynor_walls_plaster6	areas/draynor	configs/draynor_manor.loc	medium	Draynor Manor scenery; stem draynor
-loc	16575	draynor_walls_right_terminator	areas/draynor	configs/draynor_manor.loc	medium	Draynor Manor scenery; stem draynor
-obj	10144	salamander_tar_red	skill_herblore	configs/herblore.obj	medium	herblore tarromin tar feature
-loc	11515	draynor_walls_win	areas/draynor	configs/draynor_manor.loc	medium	Draynor Manor scenery; stem draynor
-loc	5622	draynor_wardrobe	areas/draynor	configs/draynor.loc	medium	stem draynor; placed Draynor
-loc	5623	draynor_wardrobe_open	areas/draynor	configs/draynor.loc	medium	stem draynor; placed Draynor
-loc	1082	draynorjunction1_signpost	areas/draynor	configs/draynor.loc	medium	stem draynor; placed Draynor
-loc	1083	draynorjunction2_signpost	areas/draynor	configs/draynor.loc	medium	stem draynor; placed Draynor
-loc	11445	draynorpanelleddoor_inactive	quests/quest_haunted	configs/quest_haunted.loc	medium	scripts quest_haunted; manor door
-loc	46806	dressing_screen_oasis	areas/area_desert	configs/desert.loc	high	placed area_desert high
-loc	20807	drill_haystack	macro_drill_demon	configs/macro_drill_demon.loc	medium	stem drill; drill demon event
-loc	20808	drill_haystack2	macro_drill_demon	configs/macro_drill_demon.loc	medium	stem drill; drill demon event
-loc	20806	drill_oaktree	macro_drill_demon	configs/macro_drill_demon.loc	medium	stem drill; drill demon event
-loc	20802	drill_ranging_target	macro_drill_demon	configs/macro_drill_demon.loc	medium	stem drill; drill demon event
-loc	20803	drill_tree	macro_drill_demon	configs/macro_drill_demon.loc	medium	stem drill; drill demon event
-loc	20804	drill_tree3	macro_drill_demon	configs/macro_drill_demon.loc	medium	stem drill; drill demon event
-loc	60972	drum_sangvesti01_default01	areas/area_vampyrium	configs/vampyrium.loc	medium	placed area_vampyrium
-loc	979	drystonewall	general	configs/drystonewall.loc	medium	same wall in several areas
-loc	5570	drystonewall+grass	general	configs/drystonewall.loc	medium	same wall in several areas
-loc	5566	drystonewall_bust	general	configs/drystonewall.loc	medium	same wall in several areas
-loc	9741	drystonewall_draynor	general	configs/drystonewall.loc	medium	same wall in several areas
-loc	5567	drystonewall_fall	general	configs/drystonewall.loc	medium	same wall in several areas
-loc	5568	drystonewall_fall_mirr	general	configs/drystonewall.loc	medium	same wall in several areas
-loc	5569	drystonewall_pile	general	configs/drystonewall.loc	medium	same wall in several areas
-loc	32217	ds2_ac_forge_blank	quests/quest_dragonslayer2	configs/dragonslayer2.loc	high	stem ds2_; Dragon Slayer II
-loc	32228	ds2_ac_forge_blank_unlit	quests/quest_dragonslayer2	configs/dragonslayer2.loc	high	stem ds2_; Dragon Slayer II
-loc	32213	ds2_ac_forge_dragon_head_lit	quests/quest_dragonslayer2	configs/dragonslayer2.loc	high	stem ds2_; Dragon Slayer II
-loc	32214	ds2_ac_forge_dragon_head_unlit	quests/quest_dragonslayer2	configs/dragonslayer2.loc	high	stem ds2_; Dragon Slayer II
-loc	32230	ds2_ac_forge_floor_corner_unlit	quests/quest_dragonslayer2	configs/dragonslayer2.loc	high	stem ds2_; Dragon Slayer II
-loc	32222	ds2_ac_forge_floor_lit_corner	quests/quest_dragonslayer2	configs/dragonslayer2.loc	high	stem ds2_; Dragon Slayer II
+loc	40282	drawers2_rotated	skill_construction	construction.loc	low	used by construction contract hotspots
+loc	1080	draynor1_signpost	areas/draynor	draynor.loc	medium	stem draynor; placed Draynor
+loc	1081	draynor2_signpost	areas/draynor	draynor.loc	medium	stem draynor; placed Draynor
+loc	5558	draynor_aggie_cauldron	areas/draynor	draynor.loc	medium	stem draynor; placed Draynor
+loc	5563	draynor_aggie_dye_splat_1	areas/draynor	draynor.loc	medium	stem draynor; placed Draynor
+loc	11484	draynor_barrel	areas/draynor	draynor.loc	medium	stem draynor; placed Draynor
+loc	11483	draynor_basement_door_open	areas/draynor	draynor.loc	medium	stem draynor; placed Draynor
+loc	11491	draynor_big_wooden_table	areas/draynor	draynor.loc	medium	stem draynor; placed Draynor
+loc	11501	draynor_bigtable	areas/draynor	draynor.loc	medium	stem draynor; placed Draynor
+loc	11502	draynor_bigtable2	areas/draynor	draynor.loc	medium	stem draynor; placed Draynor
+loc	11474	draynor_candle_wall	areas/draynor	draynor.loc	medium	stem draynor; placed Draynor
+loc	11489	draynor_chair	areas/draynor	draynor.loc	medium	stem draynor; placed Draynor
+loc	11490	draynor_chair_cobweb	areas/draynor	draynor.loc	medium	stem draynor; placed Draynor
+loc	11509	draynor_crypt_curtainsl	areas/draynor	draynor_manor.loc	medium	Draynor Manor scenery; stem draynor
+loc	11508	draynor_crypt_curtainsr	areas/draynor	draynor_manor.loc	medium	Draynor Manor scenery; stem draynor
+loc	11506	draynor_crypt_drapes	areas/draynor	draynor_manor.loc	medium	Draynor Manor scenery; stem draynor
+loc	11507	draynor_crypt_drapes_bright	areas/draynor	draynor_manor.loc	medium	Draynor Manor scenery; stem draynor
+loc	11510	draynor_deadtree	areas/draynor	draynor.loc	medium	stem draynor; placed Draynor
+loc	10824	draynor_fireplace	areas/draynor	draynor.loc	medium	stem draynor; placed Draynor
+loc	10825	draynor_fireplace_right	areas/draynor	draynor.loc	medium	stem draynor; placed Draynor
+loc	10826	draynor_fireplace_left	areas/draynor	draynor.loc	medium	stem draynor; placed Draynor
+loc	5562	draynor_floor_cloth	areas/draynor	draynor.loc	medium	stem draynor; placed Draynor
+loc	10827	draynor_fountain	areas/draynor	draynor.loc	medium	stem draynor; placed Draynor
+loc	11505	draynor_gallows_steps	areas/draynor	draynor.loc	medium	stem draynor; placed Draynor
+loc	11496	draynor_haunted_chair	areas/draynor	draynor_manor.loc	medium	Draynor Manor scenery; stem draynor
+loc	11357	draynor_killerwatt_portal_machine	quests/quest_haunted	quest_haunted.loc	medium	Ernest the Chicken machine
+loc	11463	draynor_manor_fence	areas/draynor	draynor_manor.loc	medium	Draynor Manor scenery; stem draynor
+loc	62422	draynor_manor_fence_broken	areas/draynor	draynor_manor.loc	medium	Draynor Manor scenery; stem draynor
+loc	11478	draynor_manor_rug2_corner	areas/draynor	draynor_manor.loc	medium	Draynor Manor scenery; stem draynor
+loc	11480	draynor_manor_rug2_middle	areas/draynor	draynor_manor.loc	medium	Draynor Manor scenery; stem draynor
+obj	11663	game_pest_mage_helm	minigames/minigame_pestcontrol	pestcontrol.obj	high	stem game_pest; pestcontrol script
+loc	11479	draynor_manor_rug2_side	areas/draynor	draynor_manor.loc	medium	Draynor Manor scenery; stem draynor
+loc	11475	draynor_manor_rug_corner	areas/draynor	draynor_manor.loc	medium	Draynor Manor scenery; stem draynor
+loc	11477	draynor_manor_rug_middle	areas/draynor	draynor_manor.loc	medium	Draynor Manor scenery; stem draynor
+loc	11476	draynor_manor_rug_side	areas/draynor	draynor_manor.loc	medium	Draynor Manor scenery; stem draynor
+loc	5565	draynor_morgan_bigbed	quests/quest_vampire	quest_vampire.loc	medium	Morgan's bed; vampire slayer
+loc	5625	draynor_ned_table	areas/draynor	draynor.loc	medium	stem draynor; placed Draynor
+loc	11464	draynor_oldroof_greyslate	areas/draynor	draynor_manor.loc	medium	Draynor Manor scenery; stem draynor
+loc	11465	draynor_oldroof_greyslate_mirrored	areas/draynor	draynor_manor.loc	medium	Draynor Manor scenery; stem draynor
+loc	11466	draynor_oldroof_side_greyslate	areas/draynor	draynor_manor.loc	medium	Draynor Manor scenery; stem draynor
+loc	11467	draynor_oldroof_side_greyslate_mirror	areas/draynor	draynor_manor.loc	medium	Draynor Manor scenery; stem draynor
+loc	11468	draynor_outside_lamp	areas/draynor	draynor.loc	medium	stem draynor; placed Draynor
+loc	11481	draynor_poorrug_corner	areas/draynor	draynor.loc	medium	stem draynor; placed Draynor
+loc	11482	draynor_poorrug_side	areas/draynor	draynor.loc	medium	stem draynor; placed Draynor
+loc	11500	draynor_round_table	areas/draynor	draynor.loc	medium	stem draynor; placed Draynor
+loc	11488	draynor_small_crates	areas/draynor	draynor.loc	medium	stem draynor; placed Draynor
+loc	11503	draynor_smalltable	areas/draynor	draynor.loc	medium	stem draynor; placed Draynor
+loc	11504	draynor_smalltable2	areas/draynor	draynor.loc	medium	stem draynor; placed Draynor
+loc	11551	draynor_table_2x1	areas/draynor	draynor.loc	medium	stem draynor; placed Draynor
+loc	5595	draynor_toy_market	areas/draynor	draynor.loc	medium	stem draynor; placed Draynor
+loc	11539	draynor_wall_arch_ext	areas/draynor	draynor_manor.loc	medium	Draynor Manor scenery; stem draynor
+loc	11537	draynor_wall_junction_ext1	areas/draynor	draynor_manor.loc	medium	Draynor Manor scenery; stem draynor
+loc	11540	draynor_wall_top_door	areas/draynor	draynor_manor.loc	medium	Draynor Manor scenery; stem draynor
+loc	11541	draynor_wall_top_front_door	areas/draynor	draynor_manor.loc	medium	Draynor Manor scenery; stem draynor
+loc	11542	draynor_wall_top_front_door_mirror	areas/draynor	draynor_manor.loc	medium	Draynor Manor scenery; stem draynor
+loc	11512	draynor_walls	areas/draynor	draynor_manor.loc	medium	Draynor Manor scenery; stem draynor
+loc	11528	draynor_walls_broke	areas/draynor	draynor_manor.loc	medium	Draynor Manor scenery; stem draynor
+loc	11530	draynor_walls_broke2	areas/draynor	draynor_manor.loc	medium	Draynor Manor scenery; stem draynor
+loc	11532	draynor_walls_broke3	areas/draynor	draynor_manor.loc	medium	Draynor Manor scenery; stem draynor
+loc	11531	draynor_walls_broke2_mirror	areas/draynor	draynor_manor.loc	medium	Draynor Manor scenery; stem draynor
+loc	11533	draynor_walls_broke3_mirror	areas/draynor	draynor_manor.loc	medium	Draynor Manor scenery; stem draynor
+loc	11529	draynor_walls_broke_mirror	areas/draynor	draynor_manor.loc	medium	Draynor Manor scenery; stem draynor
+loc	11536	draynor_walls_ext	areas/draynor	draynor_manor.loc	medium	Draynor Manor scenery; stem draynor
+loc	11513	draynor_walls_junction1	areas/draynor	draynor_manor.loc	medium	Draynor Manor scenery; stem draynor
+loc	16574	draynor_walls_left_terminator	areas/draynor	draynor_manor.loc	medium	Draynor Manor scenery; stem draynor
+loc	11516	draynor_walls_plaster1	areas/draynor	draynor_manor.loc	medium	Draynor Manor scenery; stem draynor
+loc	11517	draynor_walls_plaster2	areas/draynor	draynor_manor.loc	medium	Draynor Manor scenery; stem draynor
+loc	11518	draynor_walls_plaster3	areas/draynor	draynor_manor.loc	medium	Draynor Manor scenery; stem draynor
+loc	11519	draynor_walls_plaster4	areas/draynor	draynor_manor.loc	medium	Draynor Manor scenery; stem draynor
+loc	11521	draynor_walls_plaster6	areas/draynor	draynor_manor.loc	medium	Draynor Manor scenery; stem draynor
+loc	16575	draynor_walls_right_terminator	areas/draynor	draynor_manor.loc	medium	Draynor Manor scenery; stem draynor
+obj	10144	salamander_tar_red	skill_herblore	herblore.obj	medium	herblore tarromin tar feature
+loc	11515	draynor_walls_win	areas/draynor	draynor_manor.loc	medium	Draynor Manor scenery; stem draynor
+loc	5622	draynor_wardrobe	areas/draynor	draynor.loc	medium	stem draynor; placed Draynor
+loc	5623	draynor_wardrobe_open	areas/draynor	draynor.loc	medium	stem draynor; placed Draynor
+loc	1082	draynorjunction1_signpost	areas/draynor	draynor.loc	medium	stem draynor; placed Draynor
+loc	1083	draynorjunction2_signpost	areas/draynor	draynor.loc	medium	stem draynor; placed Draynor
+loc	11445	draynorpanelleddoor_inactive	quests/quest_haunted	quest_haunted.loc	medium	scripts quest_haunted; manor door
+loc	46806	dressing_screen_oasis	areas/area_desert	desert.loc	high	placed area_desert high
+loc	20807	drill_haystack	macro_drill_demon	macro_drill_demon.loc	medium	stem drill; drill demon event
+loc	20808	drill_haystack2	macro_drill_demon	macro_drill_demon.loc	medium	stem drill; drill demon event
+loc	20806	drill_oaktree	macro_drill_demon	macro_drill_demon.loc	medium	stem drill; drill demon event
+loc	20802	drill_ranging_target	macro_drill_demon	macro_drill_demon.loc	medium	stem drill; drill demon event
+loc	20803	drill_tree	macro_drill_demon	macro_drill_demon.loc	medium	stem drill; drill demon event
+loc	20804	drill_tree3	macro_drill_demon	macro_drill_demon.loc	medium	stem drill; drill demon event
+loc	60972	drum_sangvesti01_default01	areas/area_vampyrium	vampyrium.loc	medium	placed area_vampyrium
+loc	979	drystonewall	general	drystonewall.loc	medium	same wall in several areas
+loc	5570	drystonewall+grass	general	drystonewall.loc	medium	same wall in several areas
+loc	5566	drystonewall_bust	general	drystonewall.loc	medium	same wall in several areas
+loc	9741	drystonewall_draynor	general	drystonewall.loc	medium	same wall in several areas
+loc	5567	drystonewall_fall	general	drystonewall.loc	medium	same wall in several areas
+loc	5568	drystonewall_fall_mirr	general	drystonewall.loc	medium	same wall in several areas
+loc	5569	drystonewall_pile	general	drystonewall.loc	medium	same wall in several areas
+loc	32217	ds2_ac_forge_blank	quests/quest_dragonslayer2	dragonslayer2.loc	high	stem ds2_; Dragon Slayer II
+loc	32228	ds2_ac_forge_blank_unlit	quests/quest_dragonslayer2	dragonslayer2.loc	high	stem ds2_; Dragon Slayer II
+loc	32213	ds2_ac_forge_dragon_head_lit	quests/quest_dragonslayer2	dragonslayer2.loc	high	stem ds2_; Dragon Slayer II
+loc	32214	ds2_ac_forge_dragon_head_unlit	quests/quest_dragonslayer2	dragonslayer2.loc	high	stem ds2_; Dragon Slayer II
+loc	32230	ds2_ac_forge_floor_corner_unlit	quests/quest_dragonslayer2	dragonslayer2.loc	high	stem ds2_; Dragon Slayer II
+loc	32222	ds2_ac_forge_floor_lit_corner	quests/quest_dragonslayer2	dragonslayer2.loc	high	stem ds2_; Dragon Slayer II

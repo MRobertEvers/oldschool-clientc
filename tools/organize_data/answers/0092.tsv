@@ -1,257 +1,257 @@
 type	id	name	home_folder	home_file	confidence	reason
-obj	6047	maple_roots	skill_farming	configs/farming.obj	high	farming roots and seeds
-npc	1499	0_42_81_cavefish_east	skill_fishing	configs/fishing.npc	high	fishing spot; placed 42_81
-obj	5314	maple_seed	skill_farming	configs/farming.obj	high	farming roots and seeds
-obj	5119	maple_seeds_2	skill_farming	configs/farming.obj	high	farming roots and seeds
-obj	5120	maple_seeds_3	skill_farming	configs/farming.obj	high	farming roots and seeds
-obj	5121	maple_seeds_4	skill_farming	configs/farming.obj	high	farming roots and seeds
-obj	5122	maple_seeds_5	skill_farming	configs/farming.obj	high	farming roots and seeds
-obj	8786	marble_block	skill_construction	configs/construction.obj	high	construction script
-obj	6010	marigold	skill_farming	configs/farming.obj	high	farming roots and seeds
-obj	5096	marigold_seed	skill_farming	configs/farming.obj	high	farming roots and seeds
-obj	5131	marigold_seed_2	skill_farming	configs/farming.obj	high	farming roots and seeds
-loc	48290	lassar_door_closed_r_alt	areas/area_lassar_undercity	configs/lassar_undercity.loc	medium	door placed in Lassar Undercity
-obj	5132	marigold_seed_3	skill_farming	configs/farming.obj	high	farming roots and seeds
-obj	5133	marigold_seed_4	skill_farming	configs/farming.obj	high	farming roots and seeds
-obj	5134	marigold_seed_5	skill_farming	configs/farming.obj	high	farming roots and seeds
-obj	27644	mark_of_hazeel_dummy	quests/quest_hazeelcult	configs/hazeelcult.obj	medium	Mark of Hazeel, Hazeel Cult
-obj	32352	marlin	skill_fishing	configs/fishing.obj	medium	fish; fishing/sailing dbrows
-obj	32362	marlin_scales	skill_herblore	configs/herblore.obj	medium	herblore script
-obj	5292	marrentill_seed	skill_farming	configs/farming.obj	high	farming roots and seeds
-obj	25973	masori_amulet	minigames/minigame_toa	configs/toa.obj	medium	Masori armour, Tombs of Amascut
-obj	25971	masori_chainskirt	minigames/minigame_toa	configs/toa.obj	medium	Masori armour, Tombs of Amascut
-loc	39373	darkm_poor_door_open	areas/area_darkmeyer	configs/darkmeyer.loc	medium	stem darkm_; Darkmeyer
-obj	25969	masori_chestplate	minigames/minigame_toa	configs/toa.obj	medium	Masori armour, Tombs of Amascut
-obj	26217	masori_helmet	minigames/minigame_toa	configs/toa.obj	medium	Masori armour, Tombs of Amascut
-obj	19939	master_device	trail	configs/trail.obj	high	trail scripts
-obj	5739	mature_asgarnian_ale	skill_cooking	configs/cooking.obj	medium	brewing product
-obj	5753	mature_axemans_folly	skill_cooking	configs/cooking.obj	medium	brewing product
-obj	5757	mature_chefs_delight	skill_cooking	configs/cooking.obj	medium	brewing product
-obj	5765	mature_cider	skill_cooking	configs/cooking.obj	medium	brewing product
-obj	5745	mature_dragon_bitter	skill_cooking	configs/cooking.obj	medium	brewing product
-obj	5747	mature_dwarven_stout	skill_cooking	configs/cooking.obj	medium	brewing product
-loc	28618	mm2_shipyard_ladder_bottom	quests/quest_monkeymadnessii	configs/monkeymadnessii.loc	high	quest script; placed Ape Atoll
-obj	5743	mature_greenmans_ale	skill_cooking	configs/cooking.obj	medium	brewing product
-obj	5749	mature_moonlight_mead	skill_cooking	configs/cooking.obj	medium	brewing product
-obj	5761	mature_slayers_respite	skill_cooking	configs/cooking.obj	medium	brewing product
-obj	5741	mature_wizards_mind_bomb	skill_cooking	configs/cooking.obj	medium	brewing product
+obj	6047	maple_roots	skill_farming	farming.obj	high	farming roots and seeds
+npc	1499	0_42_81_cavefish_east	skill_fishing	fishing.npc	high	fishing spot; placed 42_81
+obj	5314	maple_seed	skill_farming	farming.obj	high	farming roots and seeds
+obj	5119	maple_seeds_2	skill_farming	farming.obj	high	farming roots and seeds
+obj	5120	maple_seeds_3	skill_farming	farming.obj	high	farming roots and seeds
+obj	5121	maple_seeds_4	skill_farming	farming.obj	high	farming roots and seeds
+obj	5122	maple_seeds_5	skill_farming	farming.obj	high	farming roots and seeds
+obj	8786	marble_block	skill_construction	construction.obj	high	construction script
+obj	6010	marigold	skill_farming	farming.obj	high	farming roots and seeds
+obj	5096	marigold_seed	skill_farming	farming.obj	high	farming roots and seeds
+obj	5131	marigold_seed_2	skill_farming	farming.obj	high	farming roots and seeds
+loc	48290	lassar_door_closed_r_alt	areas/area_lassar_undercity	lassar_undercity.loc	medium	door placed in Lassar Undercity
+obj	5132	marigold_seed_3	skill_farming	farming.obj	high	farming roots and seeds
+obj	5133	marigold_seed_4	skill_farming	farming.obj	high	farming roots and seeds
+obj	5134	marigold_seed_5	skill_farming	farming.obj	high	farming roots and seeds
+obj	27644	mark_of_hazeel_dummy	quests/quest_hazeelcult	hazeelcult.obj	medium	Mark of Hazeel, Hazeel Cult
+obj	32352	marlin	skill_fishing	fishing.obj	medium	fish; fishing/sailing dbrows
+obj	32362	marlin_scales	skill_herblore	herblore.obj	medium	herblore script
+obj	5292	marrentill_seed	skill_farming	farming.obj	high	farming roots and seeds
+obj	25973	masori_amulet	minigames/minigame_toa	toa.obj	medium	Masori armour, Tombs of Amascut
+obj	25971	masori_chainskirt	minigames/minigame_toa	toa.obj	medium	Masori armour, Tombs of Amascut
+loc	39373	darkm_poor_door_open	areas/area_darkmeyer	darkmeyer.loc	medium	stem darkm_; Darkmeyer
+obj	25969	masori_chestplate	minigames/minigame_toa	toa.obj	medium	Masori armour, Tombs of Amascut
+obj	26217	masori_helmet	minigames/minigame_toa	toa.obj	medium	Masori armour, Tombs of Amascut
+obj	19939	master_device	trail	trail.obj	high	trail scripts
+obj	5739	mature_asgarnian_ale	skill_cooking	cooking.obj	medium	brewing product
+obj	5753	mature_axemans_folly	skill_cooking	cooking.obj	medium	brewing product
+obj	5757	mature_chefs_delight	skill_cooking	cooking.obj	medium	brewing product
+obj	5765	mature_cider	skill_cooking	cooking.obj	medium	brewing product
+obj	5745	mature_dragon_bitter	skill_cooking	cooking.obj	medium	brewing product
+obj	5747	mature_dwarven_stout	skill_cooking	cooking.obj	medium	brewing product
+loc	28618	mm2_shipyard_ladder_bottom	quests/quest_monkeymadnessii	monkeymadnessii.loc	high	quest script; placed Ape Atoll
+obj	5743	mature_greenmans_ale	skill_cooking	cooking.obj	medium	brewing product
+obj	5749	mature_moonlight_mead	skill_cooking	cooking.obj	medium	brewing product
+obj	5761	mature_slayers_respite	skill_cooking	cooking.obj	medium	brewing product
+obj	5741	mature_wizards_mind_bomb	skill_cooking	cooking.obj	medium	brewing product
 obj	34751	mba_lamp	stay	-	high	nothing points anywhere
 obj	34752	mba_mudfoot_follower_obj	stay	-	high	nothing points anywhere
 obj	34753	mba_mudfoot_follower_spear_obj	stay	-	high	nothing points anywhere
-obj	33399	mcannonball_sidepanel	sailing	configs/sailing.obj	medium	sailing cannonball ammo
-obj	4502	mdaughter_bear_helmet	quests/quest_mountaindaughter	configs/mountaindaughter.obj	high	stem; quest scripts
-loc	53513	luc2_dwt_wall_climb	quests/quest_whileguthixsleeps	configs/whileguthixsleeps.loc	high	quest script
-obj	4496	mdaughter_broken_stick	quests/quest_mountaindaughter	configs/mountaindaughter.obj	high	stem; quest scripts
-obj	4488	mdaughter_daughter_corpse	quests/quest_mountaindaughter	configs/mountaindaughter.obj	high	stem; quest scripts
-obj	4487	mdaughter_half_rock	quests/quest_mountaindaughter	configs/mountaindaughter.obj	high	stem; quest scripts
-obj	4490	mdaughter_mud	quests/quest_mountaindaughter	configs/mountaindaughter.obj	high	stem; quest scripts
-obj	4489	mdaughter_necklace	quests/quest_mountaindaughter	configs/mountaindaughter.obj	high	stem; quest scripts
-obj	4500	mdaughter_polevault	quests/quest_mountaindaughter	configs/mountaindaughter.obj	high	stem; quest scripts
-obj	4492	mdaughter_rock	quests/quest_mountaindaughter	configs/mountaindaughter.obj	high	stem; quest scripts
-obj	4498	mdaughter_rope	quests/quest_mountaindaughter	configs/mountaindaughter.obj	high	stem; quest scripts
-obj	4484	mdaughter_safety_guarantee	quests/quest_mountaindaughter	configs/mountaindaughter.obj	high	stem; quest scripts
-obj	4494	mdaughter_stick	quests/quest_mountaindaughter	configs/mountaindaughter.obj	high	stem; quest scripts
-obj	4485	mdaughter_white_pearl_fruit	quests/quest_mountaindaughter	configs/mountaindaughter.obj	high	stem; quest scripts
-obj	4486	mdaughter_white_pearl_seed	quests/quest_mountaindaughter	configs/mountaindaughter.obj	high	stem; quest scripts
-obj	32386	medallion_of_the_deep	sailing	configs/sailing.obj	medium	Medallion of the Deep, sailing
+obj	33399	mcannonball_sidepanel	sailing	sailing.obj	medium	sailing cannonball ammo
+obj	4502	mdaughter_bear_helmet	quests/quest_mountaindaughter	mountaindaughter.obj	high	stem; quest scripts
+loc	53513	luc2_dwt_wall_climb	quests/quest_whileguthixsleeps	whileguthixsleeps.loc	high	quest script
+obj	4496	mdaughter_broken_stick	quests/quest_mountaindaughter	mountaindaughter.obj	high	stem; quest scripts
+obj	4488	mdaughter_daughter_corpse	quests/quest_mountaindaughter	mountaindaughter.obj	high	stem; quest scripts
+obj	4487	mdaughter_half_rock	quests/quest_mountaindaughter	mountaindaughter.obj	high	stem; quest scripts
+obj	4490	mdaughter_mud	quests/quest_mountaindaughter	mountaindaughter.obj	high	stem; quest scripts
+obj	4489	mdaughter_necklace	quests/quest_mountaindaughter	mountaindaughter.obj	high	stem; quest scripts
+obj	4500	mdaughter_polevault	quests/quest_mountaindaughter	mountaindaughter.obj	high	stem; quest scripts
+obj	4492	mdaughter_rock	quests/quest_mountaindaughter	mountaindaughter.obj	high	stem; quest scripts
+obj	4498	mdaughter_rope	quests/quest_mountaindaughter	mountaindaughter.obj	high	stem; quest scripts
+obj	4484	mdaughter_safety_guarantee	quests/quest_mountaindaughter	mountaindaughter.obj	high	stem; quest scripts
+obj	4494	mdaughter_stick	quests/quest_mountaindaughter	mountaindaughter.obj	high	stem; quest scripts
+obj	4485	mdaughter_white_pearl_fruit	quests/quest_mountaindaughter	mountaindaughter.obj	high	stem; quest scripts
+obj	4486	mdaughter_white_pearl_seed	quests/quest_mountaindaughter	mountaindaughter.obj	high	stem; quest scripts
+obj	32386	medallion_of_the_deep	sailing	sailing.obj	medium	Medallion of the Deep, sailing
 obj	24030	memoriam_crystal_1	stay	-	high	nothing points anywhere
 obj	24031	memoriam_crystal_2	stay	-	high	nothing points anywhere
 obj	24032	memoriam_crystal_3	stay	-	high	nothing points anywhere
 obj	24033	memoriam_crystal_4	stay	-	high	nothing points anywhere
 obj	29955	metztonalli_white	stay	-	high	nothing points anywhere
-obj	21343	mguild_gloves	skill_mining	configs/mining.obj	high	mining guild gloves
-obj	21392	mguild_gloves_expert	skill_mining	configs/mining.obj	high	mining guild gloves
-obj	21345	mguild_gloves_superior	skill_mining	configs/mining.obj	high	mining guild gloves
-obj	21341	mguild_minerals	skill_mining	configs/mining.obj	high	mining guild gloves
-obj	19699	midsum_helm16	seasonal	configs/seasonal.obj	medium	midsummer event items
-obj	21354	midsummer_fan	seasonal	configs/seasonal.obj	medium	midsummer event items
+obj	21343	mguild_gloves	skill_mining	mining.obj	high	mining guild gloves
+obj	21392	mguild_gloves_expert	skill_mining	mining.obj	high	mining guild gloves
+obj	21345	mguild_gloves_superior	skill_mining	mining.obj	high	mining guild gloves
+obj	21341	mguild_minerals	skill_mining	mining.obj	high	mining guild gloves
+obj	19699	midsum_helm16	seasonal	seasonal.obj	medium	midsummer event items
+obj	21354	midsummer_fan	seasonal	seasonal.obj	medium	midsummer event items
 obj	5732	milking_stool	stay	-	high	nothing points anywhere
 obj	33138	minigame_teleport	stay	-	high	nothing points anywhere
-obj	23442	mining_clue_geode_beginner	skill_mining	configs/mining.obj	medium	mining product
-obj	20358	mining_clue_geode_easy	skill_mining	configs/mining.obj	medium	mining product
-obj	20364	mining_clue_geode_elite	skill_mining	configs/mining.obj	medium	mining product
-obj	20362	mining_clue_geode_hard	skill_mining	configs/mining.obj	medium	mining product
-obj	20360	mining_clue_geode_medium	skill_mining	configs/mining.obj	medium	mining product
-obj	21356	minnow	skill_fishing	configs/fishing.obj	high	fishing dbrow
-obj	3894	misc_awful_anthem	quests/quest_misc	configs/misc.obj	medium	quest_misc scripts
-obj	3901	misc_ghrimbook	quests/quest_misc	configs/misc.obj	medium	quest_misc scripts
-obj	3897	misc_giant_nib	quests/quest_misc	configs/misc.obj	medium	quest_misc scripts
-obj	3898	misc_giant_pen	quests/quest_misc	configs/misc.obj	medium	quest_misc scripts
-obj	3895	misc_good_anthem	quests/quest_misc	configs/misc.obj	medium	quest_misc scripts
-obj	3896	misc_treaty	quests/quest_misc	configs/misc.obj	medium	quest_misc scripts
-obj	21060	mistmyst_bgs_prop	quests/quest_misthalinmystery	configs/misthalinmystery.obj	high	stem; quest scripts
-obj	21058	mistmyst_clue_kitchen	quests/quest_misthalinmystery	configs/misthalinmystery.obj	high	stem; quest scripts
-obj	21056	mistmyst_clue_library	quests/quest_misthalinmystery	configs/misthalinmystery.obj	high	stem; quest scripts
-obj	21057	mistmyst_clue_outside	quests/quest_misthalinmystery	configs/misthalinmystery.obj	high	stem; quest scripts
-obj	21054	mistmyst_emerald_key	quests/quest_misthalinmystery	configs/misthalinmystery.obj	high	stem; quest scripts
-obj	21052	mistmyst_frontdoor_key	quests/quest_misthalinmystery	configs/misthalinmystery.obj	high	stem; quest scripts
-obj	21053	mistmyst_ruby_key	quests/quest_misthalinmystery	configs/misthalinmystery.obj	high	stem; quest scripts
-obj	21055	mistmyst_sapphire_key	quests/quest_misthalinmystery	configs/misthalinmystery.obj	high	stem; quest scripts
-obj	4695	mistrune	skill_runecraft	configs/runecraft.obj	medium	runecraft dbrows
+obj	23442	mining_clue_geode_beginner	skill_mining	mining.obj	medium	mining product
+obj	20358	mining_clue_geode_easy	skill_mining	mining.obj	medium	mining product
+obj	20364	mining_clue_geode_elite	skill_mining	mining.obj	medium	mining product
+obj	20362	mining_clue_geode_hard	skill_mining	mining.obj	medium	mining product
+obj	20360	mining_clue_geode_medium	skill_mining	mining.obj	medium	mining product
+obj	21356	minnow	skill_fishing	fishing.obj	high	fishing dbrow
+obj	3894	misc_awful_anthem	quests/quest_misc	misc.obj	medium	quest_misc scripts
+obj	3901	misc_ghrimbook	quests/quest_misc	misc.obj	medium	quest_misc scripts
+obj	3897	misc_giant_nib	quests/quest_misc	misc.obj	medium	quest_misc scripts
+obj	3898	misc_giant_pen	quests/quest_misc	misc.obj	medium	quest_misc scripts
+obj	3895	misc_good_anthem	quests/quest_misc	misc.obj	medium	quest_misc scripts
+obj	3896	misc_treaty	quests/quest_misc	misc.obj	medium	quest_misc scripts
+obj	21060	mistmyst_bgs_prop	quests/quest_misthalinmystery	misthalinmystery.obj	high	stem; quest scripts
+obj	21058	mistmyst_clue_kitchen	quests/quest_misthalinmystery	misthalinmystery.obj	high	stem; quest scripts
+obj	21056	mistmyst_clue_library	quests/quest_misthalinmystery	misthalinmystery.obj	high	stem; quest scripts
+obj	21057	mistmyst_clue_outside	quests/quest_misthalinmystery	misthalinmystery.obj	high	stem; quest scripts
+obj	21054	mistmyst_emerald_key	quests/quest_misthalinmystery	misthalinmystery.obj	high	stem; quest scripts
+obj	21052	mistmyst_frontdoor_key	quests/quest_misthalinmystery	misthalinmystery.obj	high	stem; quest scripts
+obj	21053	mistmyst_ruby_key	quests/quest_misthalinmystery	misthalinmystery.obj	high	stem; quest scripts
+obj	21055	mistmyst_sapphire_key	quests/quest_misthalinmystery	misthalinmystery.obj	high	stem; quest scripts
+obj	4695	mistrune	skill_runecraft	runecraft.obj	medium	runecraft dbrows
 obj	5619	mithril_arrow_p+	stay	-	high	nothing points anywhere
 obj	5625	mithril_arrow_p++	stay	-	high	nothing points anywhere
-obj	31910	mithril_cannonball	sailing	configs/sailing.obj	medium	sailing cannonball ammo
-obj	33400	mithril_cannonball_sidepanel	sailing	configs/sailing.obj	medium	sailing cannonball ammo
-obj	31924	mithril_chainshot_cannonball	sailing	configs/sailing.obj	medium	sailing cannonball ammo
-obj	33409	mithril_chainshot_cannonball_sidepanel	sailing	configs/sailing.obj	medium	sailing cannonball ammo
-obj	12283	mithril_full_helm_gold	trail	configs/trail.obj	high	trail reward dbrow
-obj	12293	mithril_full_helm_trim	trail	configs/trail.obj	high	trail reward dbrow
-obj	31938	mithril_incendiary_cannonball	sailing	configs/sailing.obj	medium	sailing cannonball ammo
-obj	33416	mithril_incendiary_cannonball_sidepanel	sailing	configs/sailing.obj	medium	sailing cannonball ammo
-obj	19576	mithril_javelin_head	skill_fletching	configs/fletching.obj	high	fletching script
+obj	31910	mithril_cannonball	sailing	sailing.obj	medium	sailing cannonball ammo
+obj	33400	mithril_cannonball_sidepanel	sailing	sailing.obj	medium	sailing cannonball ammo
+obj	31924	mithril_chainshot_cannonball	sailing	sailing.obj	medium	sailing cannonball ammo
+obj	33409	mithril_chainshot_cannonball_sidepanel	sailing	sailing.obj	medium	sailing cannonball ammo
+obj	12283	mithril_full_helm_gold	trail	trail.obj	high	trail reward dbrow
+obj	12293	mithril_full_helm_trim	trail	trail.obj	high	trail reward dbrow
+obj	31938	mithril_incendiary_cannonball	sailing	sailing.obj	medium	sailing cannonball ammo
+obj	33416	mithril_incendiary_cannonball_sidepanel	sailing	sailing.obj	medium	sailing cannonball ammo
+obj	19576	mithril_javelin_head	skill_fletching	fletching.obj	high	fletching script
 obj	20457	mithril_parryingdagger_broken	stay	-	high	nothing points anywhere
-obj	12277	mithril_platebody_gold	trail	configs/trail.obj	high	trail reward dbrow
-obj	12287	mithril_platebody_trim	trail	configs/trail.obj	high	trail reward dbrow
-obj	12279	mithril_platelegs_gold	trail	configs/trail.obj	high	trail reward dbrow
-obj	12289	mithril_platelegs_trim	trail	configs/trail.obj	high	trail reward dbrow
-obj	12285	mithril_plateskirt_gold	trail	configs/trail.obj	high	trail reward dbrow
-obj	12295	mithril_plateskirt_trim	trail	configs/trail.obj	high	trail reward dbrow
-obj	19566	mm2_agility_key	quests/quest_monkeymadnessii	configs/monkeymadnessii.obj	high	stem mm2_; quest scripts
-obj	19521	mm2_anitas_handkerchief	quests/quest_monkeymadnessii	configs/monkeymadnessii.obj	high	stem mm2_; quest scripts
-obj	19517	mm2_brush	quests/quest_monkeymadnessii	configs/monkeymadnessii.obj	high	stem mm2_; quest scripts
-obj	19519	mm2_brush_grapejuice	quests/quest_monkeymadnessii	configs/monkeymadnessii.obj	high	stem mm2_; quest scripts
-obj	19560	mm2_charged_onyx	quests/quest_monkeymadnessii	configs/monkeymadnessii.obj	high	stem mm2_; quest scripts
-obj	19559	mm2_crushed_elysian	quests/quest_monkeymadnessii	configs/monkeymadnessii.obj	high	stem mm2_; quest scripts
-obj	19562	mm2_deconstructed_onyx	quests/quest_monkeymadnessii	configs/monkeymadnessii.obj	high	stem mm2_; quest scripts
-obj	19527	mm2_explosives_satchel	quests/quest_monkeymadnessii	configs/monkeymadnessii.obj	high	stem mm2_; quest scripts
-obj	19528	mm2_explosives_satchel_full	quests/quest_monkeymadnessii	configs/monkeymadnessii.obj	high	stem mm2_; quest scripts
-obj	19558	mm2_follower_nieve	quests/quest_monkeymadnessii	configs/monkeymadnessii.obj	high	stem mm2_; quest scripts
-obj	19511	mm2_gloughs_note	quests/quest_monkeymadnessii	configs/monkeymadnessii.obj	high	stem mm2_; quest scripts
-obj	19525	mm2_kruk_greegree	quests/quest_monkeymadnessii	configs/monkeymadnessii.obj	high	stem mm2_; quest scripts
-obj	19523	mm2_kruk_remains	quests/quest_monkeymadnessii	configs/monkeymadnessii.obj	high	stem mm2_; quest scripts
-obj	19556	mm2_monkey	quests/quest_monkeymadnessii	configs/monkeymadnessii.obj	high	stem mm2_; quest scripts
-obj	24867	mm2_monkey_awowogei	quests/quest_monkeymadnessii	configs/monkeymadnessii.obj	high	stem mm2_; quest scripts
-obj	24862	mm2_monkey_karamja	quests/quest_monkeymadnessii	configs/monkeymadnessii.obj	high	stem mm2_; quest scripts
-obj	24866	mm2_monkey_kruk	quests/quest_monkeymadnessii	configs/monkeymadnessii.obj	high	stem mm2_; quest scripts
-obj	24864	mm2_monkey_maniacal	quests/quest_monkeymadnessii	configs/monkeymadnessii.obj	high	stem mm2_; quest scripts
-obj	24865	mm2_monkey_skeleton	quests/quest_monkeymadnessii	configs/monkeymadnessii.obj	high	stem mm2_; quest scripts
-obj	24863	mm2_monkey_zombie	quests/quest_monkeymadnessii	configs/monkeymadnessii.obj	high	stem mm2_; quest scripts
-obj	19505	mm2_mysterious_note	quests/quest_monkeymadnessii	configs/monkeymadnessii.obj	high	stem mm2_; quest scripts
-obj	19509	mm2_mysterious_note_heated	quests/quest_monkeymadnessii	configs/monkeymadnessii.obj	high	stem mm2_; quest scripts
-obj	19507	mm2_mysterious_note_lemon	quests/quest_monkeymadnessii	configs/monkeymadnessii.obj	high	stem mm2_; quest scripts
-obj	19564	mm2_royal_seed_pod	quests/quest_monkeymadnessii	configs/monkeymadnessii.obj	high	stem mm2_; quest scripts
-obj	19515	mm2_spy_book	quests/quest_monkeymadnessii	configs/monkeymadnessii.obj	high	stem mm2_; quest scripts
-obj	19567	mm2_thieving_key1	quests/quest_monkeymadnessii	configs/monkeymadnessii.obj	high	stem mm2_; quest scripts
-obj	19568	mm2_thieving_key2	quests/quest_monkeymadnessii	configs/monkeymadnessii.obj	high	stem mm2_; quest scripts
-obj	19569	mm2_thieving_key3	quests/quest_monkeymadnessii	configs/monkeymadnessii.obj	high	stem mm2_; quest scripts
-obj	19513	mm2_translated_note	quests/quest_monkeymadnessii	configs/monkeymadnessii.obj	high	stem mm2_; quest scripts
-obj	30007	mm_aga_paste	minigames/minigame_mastering_mixology	configs/mastering_mixology.obj	high	stem mm_; Mixology items
-obj	29978	mm_alchemist_body	minigames/minigame_mastering_mixology	configs/mastering_mixology.obj	high	stem mm_; Mixology items
-obj	29980	mm_alchemist_body_alt	minigames/minigame_mastering_mixology	configs/mastering_mixology.obj	high	stem mm_; Mixology items
-obj	29986	mm_alchemist_gloves	minigames/minigame_mastering_mixology	configs/mastering_mixology.obj	high	stem mm_; Mixology items
-obj	29974	mm_alchemist_hat	minigames/minigame_mastering_mixology	configs/mastering_mixology.obj	high	stem mm_; Mixology items
-obj	29976	mm_alchemist_hat_alt	minigames/minigame_mastering_mixology	configs/mastering_mixology.obj	high	stem mm_; Mixology items
-obj	29982	mm_alchemist_legs	minigames/minigame_mastering_mixology	configs/mastering_mixology.obj	high	stem mm_; Mixology items
-obj	29984	mm_alchemist_legs_alt	minigames/minigame_mastering_mixology	configs/mastering_mixology.obj	high	stem mm_; Mixology items
-obj	30032	mm_lab_notes	minigames/minigame_mastering_mixology	configs/mastering_mixology.obj	high	stem mm_; Mixology items
-obj	30031	mm_lab_special_herb	minigames/minigame_mastering_mixology	configs/mastering_mixology.obj	high	stem mm_; Mixology items
-obj	30009	mm_lye_paste	minigames/minigame_mastering_mixology	configs/mastering_mixology.obj	high	stem mm_; Mixology items
-obj	30005	mm_mox_paste	minigames/minigame_mastering_mixology	configs/mastering_mixology.obj	high	stem mm_; Mixology items
-obj	30024	mm_potion_aaa_finished	minigames/minigame_mastering_mixology	configs/mastering_mixology.obj	high	stem mm_; Mixology items
-obj	30014	mm_potion_aaa_unfinished	minigames/minigame_mastering_mixology	configs/mastering_mixology.obj	high	stem mm_; Mixology items
-obj	30025	mm_potion_aal_finished	minigames/minigame_mastering_mixology	configs/mastering_mixology.obj	high	stem mm_; Mixology items
-obj	30015	mm_potion_aal_unfinished	minigames/minigame_mastering_mixology	configs/mastering_mixology.obj	high	stem mm_; Mixology items
-obj	30026	mm_potion_aam_finished	minigames/minigame_mastering_mixology	configs/mastering_mixology.obj	high	stem mm_; Mixology items
-obj	30016	mm_potion_aam_unfinished	minigames/minigame_mastering_mixology	configs/mastering_mixology.obj	high	stem mm_; Mixology items
-obj	30028	mm_potion_lla_finished	minigames/minigame_mastering_mixology	configs/mastering_mixology.obj	high	stem mm_; Mixology items
-obj	30018	mm_potion_lla_unfinished	minigames/minigame_mastering_mixology	configs/mastering_mixology.obj	high	stem mm_; Mixology items
-obj	30027	mm_potion_lll_finished	minigames/minigame_mastering_mixology	configs/mastering_mixology.obj	high	stem mm_; Mixology items
-obj	30017	mm_potion_lll_unfinished	minigames/minigame_mastering_mixology	configs/mastering_mixology.obj	high	stem mm_; Mixology items
-obj	30029	mm_potion_llm_finished	minigames/minigame_mastering_mixology	configs/mastering_mixology.obj	high	stem mm_; Mixology items
-obj	30019	mm_potion_llm_unfinished	minigames/minigame_mastering_mixology	configs/mastering_mixology.obj	high	stem mm_; Mixology items
-obj	30030	mm_potion_mal_finished	minigames/minigame_mastering_mixology	configs/mastering_mixology.obj	high	stem mm_; Mixology items
-obj	30020	mm_potion_mal_unfinished	minigames/minigame_mastering_mixology	configs/mastering_mixology.obj	high	stem mm_; Mixology items
-obj	30022	mm_potion_mma_finished	minigames/minigame_mastering_mixology	configs/mastering_mixology.obj	high	stem mm_; Mixology items
-obj	30012	mm_potion_mma_unfinished	minigames/minigame_mastering_mixology	configs/mastering_mixology.obj	high	stem mm_; Mixology items
-obj	30023	mm_potion_mml_finished	minigames/minigame_mastering_mixology	configs/mastering_mixology.obj	high	stem mm_; Mixology items
-obj	30013	mm_potion_mml_unfinished	minigames/minigame_mastering_mixology	configs/mastering_mixology.obj	high	stem mm_; Mixology items
-obj	30021	mm_potion_mmm_finished	minigames/minigame_mastering_mixology	configs/mastering_mixology.obj	high	stem mm_; Mixology items
-obj	30011	mm_potion_mmm_unfinished	minigames/minigame_mastering_mixology	configs/mastering_mixology.obj	high	stem mm_; Mixology items
-obj	29973	mm_potion_pack_high	minigames/minigame_mastering_mixology	configs/mastering_mixology.obj	high	stem mm_; Mixology items
-obj	29971	mm_potion_pack_low	minigames/minigame_mastering_mixology	configs/mastering_mixology.obj	high	stem mm_; Mixology items
-obj	29972	mm_potion_pack_med	minigames/minigame_mastering_mixology	configs/mastering_mixology.obj	high	stem mm_; Mixology items
-obj	29999	mm_potion_storage_unlock_dummy	minigames/minigame_mastering_mixology	configs/mastering_mixology.obj	high	stem mm_; Mixology items
-obj	30000	mm_prepot_device	minigames/minigame_mastering_mixology	configs/mastering_mixology.obj	high	stem mm_; Mixology items
-obj	30002	mm_prepot_device_disassembled	minigames/minigame_mastering_mixology	configs/mastering_mixology.obj	high	stem mm_; Mixology items
-obj	29996	mm_secondary_pouch	minigames/minigame_mastering_mixology	configs/mastering_mixology.obj	high	stem mm_; Mixology items
-obj	29998	mm_secondary_pouch_open	minigames/minigame_mastering_mixology	configs/mastering_mixology.obj	high	stem mm_; Mixology items
+obj	12277	mithril_platebody_gold	trail	trail.obj	high	trail reward dbrow
+obj	12287	mithril_platebody_trim	trail	trail.obj	high	trail reward dbrow
+obj	12279	mithril_platelegs_gold	trail	trail.obj	high	trail reward dbrow
+obj	12289	mithril_platelegs_trim	trail	trail.obj	high	trail reward dbrow
+obj	12285	mithril_plateskirt_gold	trail	trail.obj	high	trail reward dbrow
+obj	12295	mithril_plateskirt_trim	trail	trail.obj	high	trail reward dbrow
+obj	19566	mm2_agility_key	quests/quest_monkeymadnessii	monkeymadnessii.obj	high	stem mm2_; quest scripts
+obj	19521	mm2_anitas_handkerchief	quests/quest_monkeymadnessii	monkeymadnessii.obj	high	stem mm2_; quest scripts
+obj	19517	mm2_brush	quests/quest_monkeymadnessii	monkeymadnessii.obj	high	stem mm2_; quest scripts
+obj	19519	mm2_brush_grapejuice	quests/quest_monkeymadnessii	monkeymadnessii.obj	high	stem mm2_; quest scripts
+obj	19560	mm2_charged_onyx	quests/quest_monkeymadnessii	monkeymadnessii.obj	high	stem mm2_; quest scripts
+obj	19559	mm2_crushed_elysian	quests/quest_monkeymadnessii	monkeymadnessii.obj	high	stem mm2_; quest scripts
+obj	19562	mm2_deconstructed_onyx	quests/quest_monkeymadnessii	monkeymadnessii.obj	high	stem mm2_; quest scripts
+obj	19527	mm2_explosives_satchel	quests/quest_monkeymadnessii	monkeymadnessii.obj	high	stem mm2_; quest scripts
+obj	19528	mm2_explosives_satchel_full	quests/quest_monkeymadnessii	monkeymadnessii.obj	high	stem mm2_; quest scripts
+obj	19558	mm2_follower_nieve	quests/quest_monkeymadnessii	monkeymadnessii.obj	high	stem mm2_; quest scripts
+obj	19511	mm2_gloughs_note	quests/quest_monkeymadnessii	monkeymadnessii.obj	high	stem mm2_; quest scripts
+obj	19525	mm2_kruk_greegree	quests/quest_monkeymadnessii	monkeymadnessii.obj	high	stem mm2_; quest scripts
+obj	19523	mm2_kruk_remains	quests/quest_monkeymadnessii	monkeymadnessii.obj	high	stem mm2_; quest scripts
+obj	19556	mm2_monkey	quests/quest_monkeymadnessii	monkeymadnessii.obj	high	stem mm2_; quest scripts
+obj	24867	mm2_monkey_awowogei	quests/quest_monkeymadnessii	monkeymadnessii.obj	high	stem mm2_; quest scripts
+obj	24862	mm2_monkey_karamja	quests/quest_monkeymadnessii	monkeymadnessii.obj	high	stem mm2_; quest scripts
+obj	24866	mm2_monkey_kruk	quests/quest_monkeymadnessii	monkeymadnessii.obj	high	stem mm2_; quest scripts
+obj	24864	mm2_monkey_maniacal	quests/quest_monkeymadnessii	monkeymadnessii.obj	high	stem mm2_; quest scripts
+obj	24865	mm2_monkey_skeleton	quests/quest_monkeymadnessii	monkeymadnessii.obj	high	stem mm2_; quest scripts
+obj	24863	mm2_monkey_zombie	quests/quest_monkeymadnessii	monkeymadnessii.obj	high	stem mm2_; quest scripts
+obj	19505	mm2_mysterious_note	quests/quest_monkeymadnessii	monkeymadnessii.obj	high	stem mm2_; quest scripts
+obj	19509	mm2_mysterious_note_heated	quests/quest_monkeymadnessii	monkeymadnessii.obj	high	stem mm2_; quest scripts
+obj	19507	mm2_mysterious_note_lemon	quests/quest_monkeymadnessii	monkeymadnessii.obj	high	stem mm2_; quest scripts
+obj	19564	mm2_royal_seed_pod	quests/quest_monkeymadnessii	monkeymadnessii.obj	high	stem mm2_; quest scripts
+obj	19515	mm2_spy_book	quests/quest_monkeymadnessii	monkeymadnessii.obj	high	stem mm2_; quest scripts
+obj	19567	mm2_thieving_key1	quests/quest_monkeymadnessii	monkeymadnessii.obj	high	stem mm2_; quest scripts
+obj	19568	mm2_thieving_key2	quests/quest_monkeymadnessii	monkeymadnessii.obj	high	stem mm2_; quest scripts
+obj	19569	mm2_thieving_key3	quests/quest_monkeymadnessii	monkeymadnessii.obj	high	stem mm2_; quest scripts
+obj	19513	mm2_translated_note	quests/quest_monkeymadnessii	monkeymadnessii.obj	high	stem mm2_; quest scripts
+obj	30007	mm_aga_paste	minigames/minigame_mastering_mixology	mastering_mixology.obj	high	stem mm_; Mixology items
+obj	29978	mm_alchemist_body	minigames/minigame_mastering_mixology	mastering_mixology.obj	high	stem mm_; Mixology items
+obj	29980	mm_alchemist_body_alt	minigames/minigame_mastering_mixology	mastering_mixology.obj	high	stem mm_; Mixology items
+obj	29986	mm_alchemist_gloves	minigames/minigame_mastering_mixology	mastering_mixology.obj	high	stem mm_; Mixology items
+obj	29974	mm_alchemist_hat	minigames/minigame_mastering_mixology	mastering_mixology.obj	high	stem mm_; Mixology items
+obj	29976	mm_alchemist_hat_alt	minigames/minigame_mastering_mixology	mastering_mixology.obj	high	stem mm_; Mixology items
+obj	29982	mm_alchemist_legs	minigames/minigame_mastering_mixology	mastering_mixology.obj	high	stem mm_; Mixology items
+obj	29984	mm_alchemist_legs_alt	minigames/minigame_mastering_mixology	mastering_mixology.obj	high	stem mm_; Mixology items
+obj	30032	mm_lab_notes	minigames/minigame_mastering_mixology	mastering_mixology.obj	high	stem mm_; Mixology items
+obj	30031	mm_lab_special_herb	minigames/minigame_mastering_mixology	mastering_mixology.obj	high	stem mm_; Mixology items
+obj	30009	mm_lye_paste	minigames/minigame_mastering_mixology	mastering_mixology.obj	high	stem mm_; Mixology items
+obj	30005	mm_mox_paste	minigames/minigame_mastering_mixology	mastering_mixology.obj	high	stem mm_; Mixology items
+obj	30024	mm_potion_aaa_finished	minigames/minigame_mastering_mixology	mastering_mixology.obj	high	stem mm_; Mixology items
+obj	30014	mm_potion_aaa_unfinished	minigames/minigame_mastering_mixology	mastering_mixology.obj	high	stem mm_; Mixology items
+obj	30025	mm_potion_aal_finished	minigames/minigame_mastering_mixology	mastering_mixology.obj	high	stem mm_; Mixology items
+obj	30015	mm_potion_aal_unfinished	minigames/minigame_mastering_mixology	mastering_mixology.obj	high	stem mm_; Mixology items
+obj	30026	mm_potion_aam_finished	minigames/minigame_mastering_mixology	mastering_mixology.obj	high	stem mm_; Mixology items
+obj	30016	mm_potion_aam_unfinished	minigames/minigame_mastering_mixology	mastering_mixology.obj	high	stem mm_; Mixology items
+obj	30028	mm_potion_lla_finished	minigames/minigame_mastering_mixology	mastering_mixology.obj	high	stem mm_; Mixology items
+obj	30018	mm_potion_lla_unfinished	minigames/minigame_mastering_mixology	mastering_mixology.obj	high	stem mm_; Mixology items
+obj	30027	mm_potion_lll_finished	minigames/minigame_mastering_mixology	mastering_mixology.obj	high	stem mm_; Mixology items
+obj	30017	mm_potion_lll_unfinished	minigames/minigame_mastering_mixology	mastering_mixology.obj	high	stem mm_; Mixology items
+obj	30029	mm_potion_llm_finished	minigames/minigame_mastering_mixology	mastering_mixology.obj	high	stem mm_; Mixology items
+obj	30019	mm_potion_llm_unfinished	minigames/minigame_mastering_mixology	mastering_mixology.obj	high	stem mm_; Mixology items
+obj	30030	mm_potion_mal_finished	minigames/minigame_mastering_mixology	mastering_mixology.obj	high	stem mm_; Mixology items
+obj	30020	mm_potion_mal_unfinished	minigames/minigame_mastering_mixology	mastering_mixology.obj	high	stem mm_; Mixology items
+obj	30022	mm_potion_mma_finished	minigames/minigame_mastering_mixology	mastering_mixology.obj	high	stem mm_; Mixology items
+obj	30012	mm_potion_mma_unfinished	minigames/minigame_mastering_mixology	mastering_mixology.obj	high	stem mm_; Mixology items
+obj	30023	mm_potion_mml_finished	minigames/minigame_mastering_mixology	mastering_mixology.obj	high	stem mm_; Mixology items
+obj	30013	mm_potion_mml_unfinished	minigames/minigame_mastering_mixology	mastering_mixology.obj	high	stem mm_; Mixology items
+obj	30021	mm_potion_mmm_finished	minigames/minigame_mastering_mixology	mastering_mixology.obj	high	stem mm_; Mixology items
+obj	30011	mm_potion_mmm_unfinished	minigames/minigame_mastering_mixology	mastering_mixology.obj	high	stem mm_; Mixology items
+obj	29973	mm_potion_pack_high	minigames/minigame_mastering_mixology	mastering_mixology.obj	high	stem mm_; Mixology items
+obj	29971	mm_potion_pack_low	minigames/minigame_mastering_mixology	mastering_mixology.obj	high	stem mm_; Mixology items
+obj	29972	mm_potion_pack_med	minigames/minigame_mastering_mixology	mastering_mixology.obj	high	stem mm_; Mixology items
+obj	29999	mm_potion_storage_unlock_dummy	minigames/minigame_mastering_mixology	mastering_mixology.obj	high	stem mm_; Mixology items
+obj	30000	mm_prepot_device	minigames/minigame_mastering_mixology	mastering_mixology.obj	high	stem mm_; Mixology items
+obj	30002	mm_prepot_device_disassembled	minigames/minigame_mastering_mixology	mastering_mixology.obj	high	stem mm_; Mixology items
+obj	29996	mm_secondary_pouch	minigames/minigame_mastering_mixology	mastering_mixology.obj	high	stem mm_; Mixology items
+obj	29998	mm_secondary_pouch_open	minigames/minigame_mastering_mixology	mastering_mixology.obj	high	stem mm_; Mixology items
 obj	24331	mobile_birthday_cake_slice	stay	-	high	nothing points anywhere
 obj	34654	moiapet	stay	-	high	nothing points anywhere
-obj	31109	mokhaiotl_cloth	minigames/minigame_dom	configs/dom.obj	medium	stem mokhaiotl_
-obj	30954	mokhaiotl_puzzle_lore_tablet	minigames/minigame_dom	configs/dom.obj	medium	stem mokhaiotl_
-obj	10952	molanisk_bell	skill_slayer	configs/slayer.obj	high	slayer dbrow and shop
+obj	31109	mokhaiotl_cloth	minigames/minigame_dom	dom.obj	medium	stem mokhaiotl_
+obj	30954	mokhaiotl_puzzle_lore_tablet	minigames/minigame_dom	dom.obj	medium	stem mokhaiotl_
+obj	10952	molanisk_bell	skill_slayer	slayer.obj	high	slayer dbrow and shop
 obj	22991	molch_ancient_tablet	stay	-	high	nothing points anywhere
-obj	22822	molch_pearl_2	skill_fishing	configs/fishing.obj	medium	variants of aerial fishing pearl
-obj	22823	molch_pearl_3	skill_fishing	configs/fishing.obj	medium	variants of aerial fishing pearl
-obj	22824	molch_pearl_4	skill_fishing	configs/fishing.obj	medium	variants of aerial fishing pearl
-obj	22825	molch_pearl_5	skill_fishing	configs/fishing.obj	medium	variants of aerial fishing pearl
-obj	7416	mole_claw	bosses/boss_giantmole	configs/giantmole.obj	high	giant mole drops and pet
-obj	7418	mole_skin	bosses/boss_giantmole	configs/giantmole.obj	high	giant mole drops and pet
-obj	23285	mole_slippers	trail	configs/trail.obj	medium	clue reward
-obj	12646	molepet	bosses/boss_giantmole	configs/giantmole.obj	high	giant mole drops and pet
-obj	25613	molepet_naked	bosses/boss_giantmole	configs/giantmole.obj	high	giant mole drops and pet
-obj	12353	monacle	trail	configs/trail.obj	medium	clue reward
-obj	20202	monk_robebottom_gold	trail	configs/trail.obj	medium	clue reward
-obj	23306	monk_robebottom_t	trail	configs/trail.obj	medium	clue reward
-obj	20199	monk_robetop_gold	trail	configs/trail.obj	medium	clue reward
-obj	23303	monk_robetop_t	trail	configs/trail.obj	medium	clue reward
-obj	7946	monkfish	skill_fishing	configs/fishing.obj	high	fishing dbrow
-obj	30111	moon_helmet	quests/quest_perilousmoons	configs/perilousmoons.obj	medium	Perilous Moons items
-obj	28878	moonlight_antelope_bolt	quests/quest_perilousmoons	configs/perilousmoons.obj	medium	Perilous Moons items
-obj	28887	moonlight_antler	quests/quest_perilousmoons	configs/perilousmoons.obj	medium	Perilous Moons items
-obj	29078	moonlight_grub	quests/quest_perilousmoons	configs/perilousmoons.obj	medium	Perilous Moons items
-obj	29079	moonlight_grub_paste	quests/quest_perilousmoons	configs/perilousmoons.obj	medium	Perilous Moons items
-obj	29418	moonlite	quests/quest_perilousmoons	configs/perilousmoons.obj	medium	Perilous Moons items
-obj	27918	morrigans_javelin_bh_inactive	minigames/game_bountyhunter	configs/game_bountyhunter.obj	medium	bh variants
-obj	27914	morrigans_thrownaxe_bh_inactive	minigames/game_bountyhunter	configs/game_bountyhunter.obj	medium	bh variants
-obj	13112	morytania_legs_easy	interface_diaries	configs/diaries.obj	medium	diary reward legs
-obj	13115	morytania_legs_elite	interface_diaries	configs/diaries.obj	medium	diary reward legs
-obj	13114	morytania_legs_hard	interface_diaries	configs/diaries.obj	medium	diary reward legs
-obj	13113	morytania_legs_medium	interface_diaries	configs/diaries.obj	medium	diary reward legs
-obj	6319	mosquito_proboscis	quests/quest_fairytale1	configs/fairytale1.obj	medium	quest script
-obj	6320	mosquito_proboscis_3	quests/quest_fairytale1	configs/fairytale1.obj	medium	quest script
-obj	6321	mosquito_proboscis_5	quests/quest_fairytale1	configs/fairytale1.obj	medium	quest script
-obj	22374	mossy_key	minigames/minigame_bryophyta	configs/bryophyta.obj	high	bryophyta script
-obj	32388	motd_frag_1	sailing	configs/sailing.obj	medium	Medallion of the Deep, sailing
-obj	32389	motd_frag_2	sailing	configs/sailing.obj	medium	Medallion of the Deep, sailing
-obj	32390	motd_frag_3	sailing	configs/sailing.obj	medium	Medallion of the Deep, sailing
-obj	32391	motd_frag_4	sailing	configs/sailing.obj	medium	Medallion of the Deep, sailing
-obj	32392	motd_frag_5	sailing	configs/sailing.obj	medium	Medallion of the Deep, sailing
-obj	32393	motd_frag_6	sailing	configs/sailing.obj	medium	Medallion of the Deep, sailing
-obj	32394	motd_frag_7	sailing	configs/sailing.obj	medium	Medallion of the Deep, sailing
-obj	32395	motd_frag_8	sailing	configs/sailing.obj	medium	Medallion of the Deep, sailing
-obj	32396	motd_journal	sailing	configs/sailing.obj	medium	Medallion of the Deep, sailing
-obj	12012	motherlode_nugget	minigames/minigame_motherlode	configs/motherlode.obj	high	stem; motherlode scripts
-obj	12016	motherlode_reward_boots	minigames/minigame_motherlode	configs/motherlode.obj	high	stem; motherlode scripts
-obj	25555	motherlode_reward_boots_gold	minigames/minigame_motherlode	configs/motherlode.obj	high	stem; motherlode scripts
-obj	12013	motherlode_reward_hat	minigames/minigame_motherlode	configs/motherlode.obj	high	stem; motherlode scripts
-obj	25549	motherlode_reward_hat_gold	minigames/minigame_motherlode	configs/motherlode.obj	high	stem; motherlode scripts
-obj	12015	motherlode_reward_legs	minigames/minigame_motherlode	configs/motherlode.obj	high	stem; motherlode scripts
-obj	25553	motherlode_reward_legs_gold	minigames/minigame_motherlode	configs/motherlode.obj	high	stem; motherlode scripts
-obj	12014	motherlode_reward_top	minigames/minigame_motherlode	configs/motherlode.obj	high	stem; motherlode scripts
-obj	25551	motherlode_reward_top_gold	minigames/minigame_motherlode	configs/motherlode.obj	high	stem; motherlode scripts
-obj	6098	mourning_apple_toxin	quests/quest_mourningsendparti	configs/mourningsendparti.obj	high	stem; part I scripts
-obj	6094	mourning_applebarrel_mush	quests/quest_mourningsendparti	configs/mourningsendparti.obj	high	stem; part I scripts
-obj	6095	mourning_applebarrel_naphtha_mush	quests/quest_mourningsendparti	configs/mourningsendparti.obj	high	stem; part I scripts
-obj	6089	mourning_bloated_toad_blue	quests/quest_mourningsendparti	configs/mourningsendparti.obj	high	stem; part I scripts
-obj	6092	mourning_bloated_toad_green	quests/quest_mourningsendparti	configs/mourningsendparti.obj	high	stem; part I scripts
-obj	6090	mourning_bloated_toad_red	quests/quest_mourningsendparti	configs/mourningsendparti.obj	high	stem; part I scripts
-obj	6091	mourning_bloated_toad_yellow	quests/quest_mourningsendparti	configs/mourningsendparti.obj	high	stem; part I scripts
-obj	6064	mourning_bloody_mourner_top	quests/quest_mourningsendparti	configs/mourningsendparti.obj	high	stem; part I scripts
-obj	6073	mourning_book1	quests/quest_mourningsendpartii	configs/mourningsendpartii.obj	medium	stem; part II scripts
-obj	6075	mourning_book2	quests/quest_mourningsendpartii	configs/mourningsendpartii.obj	medium	stem; part II scripts
-obj	6077	mourning_book3	quests/quest_mourningsendpartii	configs/mourningsendpartii.obj	medium	stem; part II scripts
-obj	6079	mourning_book4	quests/quest_mourningsendpartii	configs/mourningsendpartii.obj	medium	stem; part II scripts
-obj	6638	mourning_colour_wheel	quests/quest_mourningsendpartii	configs/mourningsendpartii.obj	medium	stem; part II scripts
-obj	6644	mourning_crystal_blue	quests/quest_mourningsendpartii	configs/mourningsendpartii.obj	medium	stem; part II scripts
-obj	6643	mourning_crystal_cyan	quests/quest_mourningsendpartii	configs/mourningsendpartii.obj	medium	stem; part II scripts
-obj	6642	mourning_crystal_green	quests/quest_mourningsendpartii	configs/mourningsendpartii.obj	medium	stem; part II scripts
-obj	6645	mourning_crystal_magenta	quests/quest_mourningsendpartii	configs/mourningsendpartii.obj	medium	stem; part II scripts
-obj	1367	black_battleaxe	skill_combat	configs/melee/battleaxes.obj	high	LostCity battleaxes file
-obj	6652	mourning_crystal_new_powered	quests/quest_mourningsendpartii	configs/mourningsendpartii.obj	medium	stem; part II scripts
-obj	6651	mourning_crystal_new_sample	quests/quest_mourningsendpartii	configs/mourningsendpartii.obj	medium	stem; part II scripts
-obj	6640	mourning_crystal_red	quests/quest_mourningsendpartii	configs/mourningsendpartii.obj	medium	stem; part II scripts
-obj	6650	mourning_crystal_sample	quests/quest_mourningsendpartii	configs/mourningsendpartii.obj	medium	stem; part II scripts
-obj	6653	mourning_crystal_trinket	quests/quest_mourningsendpartii	configs/mourningsendpartii.obj	medium	stem; part II scripts
-obj	6641	mourning_crystal_yellow	quests/quest_mourningsendpartii	configs/mourningsendpartii.obj	medium	stem; part II scripts
-obj	6648	mourning_deathalter_list	quests/quest_mourningsendpartii	configs/mourningsendpartii.obj	medium	stem; part II scripts
+obj	22822	molch_pearl_2	skill_fishing	fishing.obj	medium	variants of aerial fishing pearl
+obj	22823	molch_pearl_3	skill_fishing	fishing.obj	medium	variants of aerial fishing pearl
+obj	22824	molch_pearl_4	skill_fishing	fishing.obj	medium	variants of aerial fishing pearl
+obj	22825	molch_pearl_5	skill_fishing	fishing.obj	medium	variants of aerial fishing pearl
+obj	7416	mole_claw	bosses/boss_giantmole	giantmole.obj	high	giant mole drops and pet
+obj	7418	mole_skin	bosses/boss_giantmole	giantmole.obj	high	giant mole drops and pet
+obj	23285	mole_slippers	trail	trail.obj	medium	clue reward
+obj	12646	molepet	bosses/boss_giantmole	giantmole.obj	high	giant mole drops and pet
+obj	25613	molepet_naked	bosses/boss_giantmole	giantmole.obj	high	giant mole drops and pet
+obj	12353	monacle	trail	trail.obj	medium	clue reward
+obj	20202	monk_robebottom_gold	trail	trail.obj	medium	clue reward
+obj	23306	monk_robebottom_t	trail	trail.obj	medium	clue reward
+obj	20199	monk_robetop_gold	trail	trail.obj	medium	clue reward
+obj	23303	monk_robetop_t	trail	trail.obj	medium	clue reward
+obj	7946	monkfish	skill_fishing	fishing.obj	high	fishing dbrow
+obj	30111	moon_helmet	quests/quest_perilousmoons	perilousmoons.obj	medium	Perilous Moons items
+obj	28878	moonlight_antelope_bolt	quests/quest_perilousmoons	perilousmoons.obj	medium	Perilous Moons items
+obj	28887	moonlight_antler	quests/quest_perilousmoons	perilousmoons.obj	medium	Perilous Moons items
+obj	29078	moonlight_grub	quests/quest_perilousmoons	perilousmoons.obj	medium	Perilous Moons items
+obj	29079	moonlight_grub_paste	quests/quest_perilousmoons	perilousmoons.obj	medium	Perilous Moons items
+obj	29418	moonlite	quests/quest_perilousmoons	perilousmoons.obj	medium	Perilous Moons items
+obj	27918	morrigans_javelin_bh_inactive	minigames/game_bountyhunter	game_bountyhunter.obj	medium	bh variants
+obj	27914	morrigans_thrownaxe_bh_inactive	minigames/game_bountyhunter	game_bountyhunter.obj	medium	bh variants
+obj	13112	morytania_legs_easy	interface_diaries	diaries.obj	medium	diary reward legs
+obj	13115	morytania_legs_elite	interface_diaries	diaries.obj	medium	diary reward legs
+obj	13114	morytania_legs_hard	interface_diaries	diaries.obj	medium	diary reward legs
+obj	13113	morytania_legs_medium	interface_diaries	diaries.obj	medium	diary reward legs
+obj	6319	mosquito_proboscis	quests/quest_fairytale1	fairytale1.obj	medium	quest script
+obj	6320	mosquito_proboscis_3	quests/quest_fairytale1	fairytale1.obj	medium	quest script
+obj	6321	mosquito_proboscis_5	quests/quest_fairytale1	fairytale1.obj	medium	quest script
+obj	22374	mossy_key	minigames/minigame_bryophyta	bryophyta.obj	high	bryophyta script
+obj	32388	motd_frag_1	sailing	sailing.obj	medium	Medallion of the Deep, sailing
+obj	32389	motd_frag_2	sailing	sailing.obj	medium	Medallion of the Deep, sailing
+obj	32390	motd_frag_3	sailing	sailing.obj	medium	Medallion of the Deep, sailing
+obj	32391	motd_frag_4	sailing	sailing.obj	medium	Medallion of the Deep, sailing
+obj	32392	motd_frag_5	sailing	sailing.obj	medium	Medallion of the Deep, sailing
+obj	32393	motd_frag_6	sailing	sailing.obj	medium	Medallion of the Deep, sailing
+obj	32394	motd_frag_7	sailing	sailing.obj	medium	Medallion of the Deep, sailing
+obj	32395	motd_frag_8	sailing	sailing.obj	medium	Medallion of the Deep, sailing
+obj	32396	motd_journal	sailing	sailing.obj	medium	Medallion of the Deep, sailing
+obj	12012	motherlode_nugget	minigames/minigame_motherlode	motherlode.obj	high	stem; motherlode scripts
+obj	12016	motherlode_reward_boots	minigames/minigame_motherlode	motherlode.obj	high	stem; motherlode scripts
+obj	25555	motherlode_reward_boots_gold	minigames/minigame_motherlode	motherlode.obj	high	stem; motherlode scripts
+obj	12013	motherlode_reward_hat	minigames/minigame_motherlode	motherlode.obj	high	stem; motherlode scripts
+obj	25549	motherlode_reward_hat_gold	minigames/minigame_motherlode	motherlode.obj	high	stem; motherlode scripts
+obj	12015	motherlode_reward_legs	minigames/minigame_motherlode	motherlode.obj	high	stem; motherlode scripts
+obj	25553	motherlode_reward_legs_gold	minigames/minigame_motherlode	motherlode.obj	high	stem; motherlode scripts
+obj	12014	motherlode_reward_top	minigames/minigame_motherlode	motherlode.obj	high	stem; motherlode scripts
+obj	25551	motherlode_reward_top_gold	minigames/minigame_motherlode	motherlode.obj	high	stem; motherlode scripts
+obj	6098	mourning_apple_toxin	quests/quest_mourningsendparti	mourningsendparti.obj	high	stem; part I scripts
+obj	6094	mourning_applebarrel_mush	quests/quest_mourningsendparti	mourningsendparti.obj	high	stem; part I scripts
+obj	6095	mourning_applebarrel_naphtha_mush	quests/quest_mourningsendparti	mourningsendparti.obj	high	stem; part I scripts
+obj	6089	mourning_bloated_toad_blue	quests/quest_mourningsendparti	mourningsendparti.obj	high	stem; part I scripts
+obj	6092	mourning_bloated_toad_green	quests/quest_mourningsendparti	mourningsendparti.obj	high	stem; part I scripts
+obj	6090	mourning_bloated_toad_red	quests/quest_mourningsendparti	mourningsendparti.obj	high	stem; part I scripts
+obj	6091	mourning_bloated_toad_yellow	quests/quest_mourningsendparti	mourningsendparti.obj	high	stem; part I scripts
+obj	6064	mourning_bloody_mourner_top	quests/quest_mourningsendparti	mourningsendparti.obj	high	stem; part I scripts
+obj	6073	mourning_book1	quests/quest_mourningsendpartii	mourningsendpartii.obj	medium	stem; part II scripts
+obj	6075	mourning_book2	quests/quest_mourningsendpartii	mourningsendpartii.obj	medium	stem; part II scripts
+obj	6077	mourning_book3	quests/quest_mourningsendpartii	mourningsendpartii.obj	medium	stem; part II scripts
+obj	6079	mourning_book4	quests/quest_mourningsendpartii	mourningsendpartii.obj	medium	stem; part II scripts
+obj	6638	mourning_colour_wheel	quests/quest_mourningsendpartii	mourningsendpartii.obj	medium	stem; part II scripts
+obj	6644	mourning_crystal_blue	quests/quest_mourningsendpartii	mourningsendpartii.obj	medium	stem; part II scripts
+obj	6643	mourning_crystal_cyan	quests/quest_mourningsendpartii	mourningsendpartii.obj	medium	stem; part II scripts
+obj	6642	mourning_crystal_green	quests/quest_mourningsendpartii	mourningsendpartii.obj	medium	stem; part II scripts
+obj	6645	mourning_crystal_magenta	quests/quest_mourningsendpartii	mourningsendpartii.obj	medium	stem; part II scripts
+obj	1367	black_battleaxe	skill_combat	melee/battleaxes.obj	high	LostCity battleaxes file
+obj	6652	mourning_crystal_new_powered	quests/quest_mourningsendpartii	mourningsendpartii.obj	medium	stem; part II scripts
+obj	6651	mourning_crystal_new_sample	quests/quest_mourningsendpartii	mourningsendpartii.obj	medium	stem; part II scripts
+obj	6640	mourning_crystal_red	quests/quest_mourningsendpartii	mourningsendpartii.obj	medium	stem; part II scripts
+obj	6650	mourning_crystal_sample	quests/quest_mourningsendpartii	mourningsendpartii.obj	medium	stem; part II scripts
+obj	6653	mourning_crystal_trinket	quests/quest_mourningsendpartii	mourningsendpartii.obj	medium	stem; part II scripts
+obj	6641	mourning_crystal_yellow	quests/quest_mourningsendpartii	mourningsendpartii.obj	medium	stem; part II scripts
+obj	6648	mourning_deathalter_list	quests/quest_mourningsendpartii	mourningsendpartii.obj	medium	stem; part II scripts

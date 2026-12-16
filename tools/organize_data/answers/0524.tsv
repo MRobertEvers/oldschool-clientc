@@ -1,257 +1,257 @@
 type	id	name	home_folder	home_file	confidence	reason
-dbrow	9465	skill_guide_v2_icon_defence	interface_skill_guide	configs/skill_guide_v2_inline_icon.dbrow	high	table and names interface_skill_guide
-dbrow	9483	skill_guide_v2_icon_farming	interface_skill_guide	configs/skill_guide_v2_inline_icon.dbrow	high	table and names interface_skill_guide
-dbrow	9480	skill_guide_v2_icon_firemaking	interface_skill_guide	configs/skill_guide_v2_inline_icon.dbrow	high	table and names interface_skill_guide
-dbrow	9478	skill_guide_v2_icon_fishing	interface_skill_guide	configs/skill_guide_v2_inline_icon.dbrow	high	table and names interface_skill_guide
-dbrow	9475	skill_guide_v2_icon_fletching	interface_skill_guide	configs/skill_guide_v2_inline_icon.dbrow	high	table and names interface_skill_guide
-dbrow	9472	skill_guide_v2_icon_herblore	interface_skill_guide	configs/skill_guide_v2_inline_icon.dbrow	high	table and names interface_skill_guide
-dbrow	9549	skill_guide_v2_icon_hitmark_armour	interface_skill_guide	configs/skill_guide_v2_inline_icon.dbrow	high	table and names interface_skill_guide
-dbrow	9558	skill_guide_v2_icon_hitmark_bleed	interface_skill_guide	configs/skill_guide_v2_inline_icon.dbrow	high	table and names interface_skill_guide
-dbrow	9565	skill_guide_v2_icon_hitmark_boat	interface_skill_guide	configs/skill_guide_v2_inline_icon.dbrow	high	table and names interface_skill_guide
-dbrow	9562	skill_guide_v2_icon_hitmark_burn	interface_skill_guide	configs/skill_guide_v2_inline_icon.dbrow	high	table and names interface_skill_guide
-dbrow	9550	skill_guide_v2_icon_hitmark_charge	interface_skill_guide	configs/skill_guide_v2_inline_icon.dbrow	high	table and names interface_skill_guide
-dbrow	9554	skill_guide_v2_icon_hitmark_charge_blue	interface_skill_guide	configs/skill_guide_v2_inline_icon.dbrow	high	table and names interface_skill_guide
-dbrow	9563	skill_guide_v2_icon_hitmark_cold	interface_skill_guide	configs/skill_guide_v2_inline_icon.dbrow	high	table and names interface_skill_guide
-dbrow	9564	skill_guide_v2_icon_hitmark_corrosion	interface_skill_guide	configs/skill_guide_v2_inline_icon.dbrow	high	table and names interface_skill_guide
-dbrow	9552	skill_guide_v2_icon_hitmark_corruption	interface_skill_guide	configs/skill_guide_v2_inline_icon.dbrow	high	table and names interface_skill_guide
-dbrow	9541	skill_guide_v2_icon_hitmark_damage	interface_skill_guide	configs/skill_guide_v2_inline_icon.dbrow	high	table and names interface_skill_guide
-dbrow	9545	skill_guide_v2_icon_hitmark_disease_health	interface_skill_guide	configs/skill_guide_v2_inline_icon.dbrow	high	table and names interface_skill_guide
-dbrow	9546	skill_guide_v2_icon_hitmark_disease_stat	interface_skill_guide	configs/skill_guide_v2_inline_icon.dbrow	high	table and names interface_skill_guide
-dbrow	9553	skill_guide_v2_icon_hitmark_dodge	interface_skill_guide	configs/skill_guide_v2_inline_icon.dbrow	high	table and names interface_skill_guide
-dbrow	9561	skill_guide_v2_icon_hitmark_doom	interface_skill_guide	configs/skill_guide_v2_inline_icon.dbrow	high	table and names interface_skill_guide
-dbrow	9543	skill_guide_v2_icon_hitmark_heal	interface_skill_guide	configs/skill_guide_v2_inline_icon.dbrow	high	table and names interface_skill_guide
-dbrow	9542	skill_guide_v2_icon_hitmark_maxhit	interface_skill_guide	configs/skill_guide_v2_inline_icon.dbrow	high	table and names interface_skill_guide
-dbrow	9540	skill_guide_v2_icon_hitmark_miss	interface_skill_guide	configs/skill_guide_v2_inline_icon.dbrow	high	table and names interface_skill_guide
-dbrow	9556	skill_guide_v2_icon_hitmark_poise	interface_skill_guide	configs/skill_guide_v2_inline_icon.dbrow	high	table and names interface_skill_guide
-dbrow	9544	skill_guide_v2_icon_hitmark_poison	interface_skill_guide	configs/skill_guide_v2_inline_icon.dbrow	high	table and names interface_skill_guide
-dbrow	9557	skill_guide_v2_icon_hitmark_prayer_drain	interface_skill_guide	configs/skill_guide_v2_inline_icon.dbrow	high	table and names interface_skill_guide
-dbrow	9560	skill_guide_v2_icon_hitmark_sanity_gain	interface_skill_guide	configs/skill_guide_v2_inline_icon.dbrow	high	table and names interface_skill_guide
-dbrow	9559	skill_guide_v2_icon_hitmark_sanity_lose	interface_skill_guide	configs/skill_guide_v2_inline_icon.dbrow	high	table and names interface_skill_guide
-dbrow	9548	skill_guide_v2_icon_hitmark_shield	interface_skill_guide	configs/skill_guide_v2_inline_icon.dbrow	high	table and names interface_skill_guide
-dbrow	9551	skill_guide_v2_icon_hitmark_uncharge	interface_skill_guide	configs/skill_guide_v2_inline_icon.dbrow	high	table and names interface_skill_guide
-dbrow	9555	skill_guide_v2_icon_hitmark_uncharge_blue	interface_skill_guide	configs/skill_guide_v2_inline_icon.dbrow	high	table and names interface_skill_guide
-dbrow	9547	skill_guide_v2_icon_hitmark_venom	interface_skill_guide	configs/skill_guide_v2_inline_icon.dbrow	high	table and names interface_skill_guide
-dbrow	9470	skill_guide_v2_icon_hitpoints	interface_skill_guide	configs/skill_guide_v2_inline_icon.dbrow	high	table and names interface_skill_guide
-dbrow	9485	skill_guide_v2_icon_hunter	interface_skill_guide	configs/skill_guide_v2_inline_icon.dbrow	high	table and names interface_skill_guide
-dbrow	9468	skill_guide_v2_icon_magic	interface_skill_guide	configs/skill_guide_v2_inline_icon.dbrow	high	table and names interface_skill_guide
-dbrow	9487	skill_guide_v2_icon_map_agility_shortcut	interface_skill_guide	configs/skill_guide_v2_inline_icon.dbrow	high	table and names interface_skill_guide
-dbrow	9532	skill_guide_v2_icon_map_agility_training	interface_skill_guide	configs/skill_guide_v2_inline_icon.dbrow	high	table and names interface_skill_guide
-dbrow	9488	skill_guide_v2_icon_map_altar	interface_skill_guide	configs/skill_guide_v2_inline_icon.dbrow	high	table and names interface_skill_guide
-dbrow	9489	skill_guide_v2_icon_map_anvil	interface_skill_guide	configs/skill_guide_v2_inline_icon.dbrow	high	table and names interface_skill_guide
-dbrow	9490	skill_guide_v2_icon_map_archery_shop	interface_skill_guide	configs/skill_guide_v2_inline_icon.dbrow	high	table and names interface_skill_guide
-dbrow	9491	skill_guide_v2_icon_map_axe_shop	interface_skill_guide	configs/skill_guide_v2_inline_icon.dbrow	high	table and names interface_skill_guide
-dbrow	9492	skill_guide_v2_icon_map_bank	interface_skill_guide	configs/skill_guide_v2_inline_icon.dbrow	high	table and names interface_skill_guide
-dbrow	9535	skill_guide_v2_icon_map_barracuda_trial	interface_skill_guide	configs/skill_guide_v2_inline_icon.dbrow	high	table and names interface_skill_guide
-dbrow	9493	skill_guide_v2_icon_map_clothes_shop	interface_skill_guide	configs/skill_guide_v2_inline_icon.dbrow	high	table and names interface_skill_guide
-dbrow	9494	skill_guide_v2_icon_map_cooking_range	interface_skill_guide	configs/skill_guide_v2_inline_icon.dbrow	high	table and names interface_skill_guide
-dbrow	9495	skill_guide_v2_icon_map_crafting_shop	interface_skill_guide	configs/skill_guide_v2_inline_icon.dbrow	high	table and names interface_skill_guide
-dbrow	9539	skill_guide_v2_icon_map_crew_registrar	interface_skill_guide	configs/skill_guide_v2_inline_icon.dbrow	high	table and names interface_skill_guide
-dbrow	9538	skill_guide_v2_icon_map_docking_point	interface_skill_guide	configs/skill_guide_v2_inline_icon.dbrow	high	table and names interface_skill_guide
-dbrow	9496	skill_guide_v2_icon_map_estate_agent	interface_skill_guide	configs/skill_guide_v2_inline_icon.dbrow	high	table and names interface_skill_guide
-dbrow	9497	skill_guide_v2_icon_map_farming_patch	interface_skill_guide	configs/skill_guide_v2_inline_icon.dbrow	high	table and names interface_skill_guide
-dbrow	9498	skill_guide_v2_icon_map_farming_shop	interface_skill_guide	configs/skill_guide_v2_inline_icon.dbrow	high	table and names interface_skill_guide
-dbrow	9536	skill_guide_v2_icon_map_fishing_shoal	interface_skill_guide	configs/skill_guide_v2_inline_icon.dbrow	high	table and names interface_skill_guide
-dbrow	9499	skill_guide_v2_icon_map_fishing_shop	interface_skill_guide	configs/skill_guide_v2_inline_icon.dbrow	high	table and names interface_skill_guide
-dbrow	9500	skill_guide_v2_icon_map_fishing_spot	interface_skill_guide	configs/skill_guide_v2_inline_icon.dbrow	high	table and names interface_skill_guide
-dbrow	9531	skill_guide_v2_icon_map_forestry_shop	interface_skill_guide	configs/skill_guide_v2_inline_icon.dbrow	high	table and names interface_skill_guide
-dbrow	9501	skill_guide_v2_icon_map_furnace	interface_skill_guide	configs/skill_guide_v2_inline_icon.dbrow	high	table and names interface_skill_guide
-dbrow	9502	skill_guide_v2_icon_map_general_store	interface_skill_guide	configs/skill_guide_v2_inline_icon.dbrow	high	table and names interface_skill_guide
-dbrow	9503	skill_guide_v2_icon_map_grand_exchange	interface_skill_guide	configs/skill_guide_v2_inline_icon.dbrow	high	table and names interface_skill_guide
-dbrow	9504	skill_guide_v2_icon_map_helmet_shop	interface_skill_guide	configs/skill_guide_v2_inline_icon.dbrow	high	table and names interface_skill_guide
-dbrow	9505	skill_guide_v2_icon_map_herbalist	interface_skill_guide	configs/skill_guide_v2_inline_icon.dbrow	high	table and names interface_skill_guide
-dbrow	9506	skill_guide_v2_icon_map_hunter_store	interface_skill_guide	configs/skill_guide_v2_inline_icon.dbrow	high	table and names interface_skill_guide
-dbrow	9530	skill_guide_v2_icon_map_icon_garden_supplier	interface_skill_guide	configs/skill_guide_v2_inline_icon.dbrow	high	table and names interface_skill_guide
-dbrow	9507	skill_guide_v2_icon_map_loom	interface_skill_guide	configs/skill_guide_v2_inline_icon.dbrow	high	table and names interface_skill_guide
-dbrow	9508	skill_guide_v2_icon_map_magic_shop	interface_skill_guide	configs/skill_guide_v2_inline_icon.dbrow	high	table and names interface_skill_guide
-dbrow	9509	skill_guide_v2_icon_map_mining_shop	interface_skill_guide	configs/skill_guide_v2_inline_icon.dbrow	high	table and names interface_skill_guide
-dbrow	9510	skill_guide_v2_icon_map_mining_site	interface_skill_guide	configs/skill_guide_v2_inline_icon.dbrow	high	table and names interface_skill_guide
-dbrow	9511	skill_guide_v2_icon_map_platebody_shop	interface_skill_guide	configs/skill_guide_v2_inline_icon.dbrow	high	table and names interface_skill_guide
-dbrow	9512	skill_guide_v2_icon_map_platelegs_shop	interface_skill_guide	configs/skill_guide_v2_inline_icon.dbrow	high	table and names interface_skill_guide
-dbrow	9513	skill_guide_v2_icon_map_plateskirt_shop	interface_skill_guide	configs/skill_guide_v2_inline_icon.dbrow	high	table and names interface_skill_guide
-dbrow	9514	skill_guide_v2_icon_map_poh_portal	interface_skill_guide	configs/skill_guide_v2_inline_icon.dbrow	high	table and names interface_skill_guide
-dbrow	9533	skill_guide_v2_icon_map_port_task_board	interface_skill_guide	configs/skill_guide_v2_inline_icon.dbrow	high	table and names interface_skill_guide
-dbrow	9515	skill_guide_v2_icon_map_pottery_wheel	interface_skill_guide	configs/skill_guide_v2_inline_icon.dbrow	high	table and names interface_skill_guide
-dbrow	9516	skill_guide_v2_icon_map_rare_trees	interface_skill_guide	configs/skill_guide_v2_inline_icon.dbrow	high	table and names interface_skill_guide
-dbrow	9534	skill_guide_v2_icon_map_salvaging_spot	interface_skill_guide	configs/skill_guide_v2_inline_icon.dbrow	high	table and names interface_skill_guide
-dbrow	9517	skill_guide_v2_icon_map_sawmill	interface_skill_guide	configs/skill_guide_v2_inline_icon.dbrow	high	table and names interface_skill_guide
-dbrow	9519	skill_guide_v2_icon_map_scimitar_shop	interface_skill_guide	configs/skill_guide_v2_inline_icon.dbrow	high	table and names interface_skill_guide
-dbrow	9537	skill_guide_v2_icon_map_shipwright	interface_skill_guide	configs/skill_guide_v2_inline_icon.dbrow	high	table and names interface_skill_guide
-dbrow	9520	skill_guide_v2_icon_map_slayer_master	interface_skill_guide	configs/skill_guide_v2_inline_icon.dbrow	high	table and names interface_skill_guide
-dbrow	9521	skill_guide_v2_icon_map_spinning_wheel	interface_skill_guide	configs/skill_guide_v2_inline_icon.dbrow	high	table and names interface_skill_guide
-dbrow	9522	skill_guide_v2_icon_map_staff_shop	interface_skill_guide	configs/skill_guide_v2_inline_icon.dbrow	high	table and names interface_skill_guide
-dbrow	9518	skill_guide_v2_icon_map_sword_shop	interface_skill_guide	configs/skill_guide_v2_inline_icon.dbrow	high	table and names interface_skill_guide
-dbrow	9523	skill_guide_v2_icon_map_tannery	interface_skill_guide	configs/skill_guide_v2_inline_icon.dbrow	high	table and names interface_skill_guide
-dbrow	9524	skill_guide_v2_icon_map_water_source	interface_skill_guide	configs/skill_guide_v2_inline_icon.dbrow	high	table and names interface_skill_guide
-dbrow	9476	skill_guide_v2_icon_mining	interface_skill_guide	configs/skill_guide_v2_inline_icon.dbrow	high	table and names interface_skill_guide
-dbrow	9467	skill_guide_v2_icon_prayer	interface_skill_guide	configs/skill_guide_v2_inline_icon.dbrow	high	table and names interface_skill_guide
-dbrow	9569	skill_guide_v2_icon_quest	interface_skill_guide	configs/skill_guide_v2_inline_icon.dbrow	high	table and names interface_skill_guide
-dbrow	9466	skill_guide_v2_icon_ranged	interface_skill_guide	configs/skill_guide_v2_inline_icon.dbrow	high	table and names interface_skill_guide
-dbrow	9469	skill_guide_v2_icon_runecraft	interface_skill_guide	configs/skill_guide_v2_inline_icon.dbrow	high	table and names interface_skill_guide
-dbrow	9486	skill_guide_v2_icon_sailing	interface_skill_guide	configs/skill_guide_v2_inline_icon.dbrow	high	table and names interface_skill_guide
-dbrow	9570	skill_guide_v2_icon_sailing_options	interface_skill_guide	configs/skill_guide_v2_inline_icon.dbrow	high	table and names interface_skill_guide
-dbrow	9482	skill_guide_v2_icon_slayer	interface_skill_guide	configs/skill_guide_v2_inline_icon.dbrow	high	table and names interface_skill_guide
-dbrow	9477	skill_guide_v2_icon_smithing	interface_skill_guide	configs/skill_guide_v2_inline_icon.dbrow	high	table and names interface_skill_guide
-dbrow	9567	skill_guide_v2_icon_spellbook	interface_skill_guide	configs/skill_guide_v2_inline_icon.dbrow	high	table and names interface_skill_guide
-dbrow	9464	skill_guide_v2_icon_strength	interface_skill_guide	configs/skill_guide_v2_inline_icon.dbrow	high	table and names interface_skill_guide
-dbrow	9473	skill_guide_v2_icon_thieving	interface_skill_guide	configs/skill_guide_v2_inline_icon.dbrow	high	table and names interface_skill_guide
-dbrow	9568	skill_guide_v2_icon_wiki	interface_skill_guide	configs/skill_guide_v2_inline_icon.dbrow	high	table and names interface_skill_guide
-dbrow	9481	skill_guide_v2_icon_woodcutting	interface_skill_guide	configs/skill_guide_v2_inline_icon.dbrow	high	table and names interface_skill_guide
-dbrow	7205	slayer_modifier_clues	skill_slayer	configs/slayer_modifiers.dbrow	high	slayer modifiers table
-dbrow	7202	slayer_modifier_none	skill_slayer	configs/slayer_modifiers.dbrow	high	slayer modifiers table
-dbrow	7203	slayer_modifier_points	skill_slayer	configs/slayer_modifiers.dbrow	high	slayer modifiers table
-dbrow	7204	slayer_modifier_quantity	skill_slayer	configs/slayer_modifiers.dbrow	high	slayer modifiers table
-dbrow	7206	slayer_modifier_superior_chance	skill_slayer	configs/slayer_modifiers.dbrow	high	slayer modifiers table
-dbrow	7207	slayer_modifier_xp_boost	skill_slayer	configs/slayer_modifiers.dbrow	high	slayer modifiers table
-dbrow	6330	slayer_target_brutalblackdragons	skill_slayer	configs/slayer_task.dbrow	high	slayer task table; near slayer targets
-dbrow	6331	slayer_target_brutaldragons	skill_slayer	configs/slayer_task.dbrow	high	slayer task table; near slayer targets
-dbrow	6310	slayer_target_jad	skill_slayer	configs/slayer_task.dbrow	high	slayer task table; near slayer targets
-dbrow	6332	slayer_target_sandcrabs	skill_slayer	configs/slayer_task.dbrow	high	slayer task table; near slayer targets
-dbrow	6329	slayer_target_sulphurlizards	skill_slayer	configs/slayer_task.dbrow	high	slayer task table; near slayer targets
-dbrow	6327	slayer_target_templespiders	skill_slayer	configs/slayer_task.dbrow	high	slayer task table; near slayer targets
-dbrow	6328	slayer_target_undeaddruids	skill_slayer	configs/slayer_task.dbrow	high	slayer task table; near slayer targets
-dbrow	6309	slayer_target_zuk	skill_slayer	configs/slayer_task.dbrow	high	slayer task table; near slayer targets
-dbrow	5160	smoke_from_airaltar	skill_runecraft	configs/comborune_recipe.dbrow	high	combo rune recipe
-dbrow	5159	smoke_from_firealtar	skill_runecraft	configs/comborune_recipe.dbrow	high	combo rune recipe
-dbrow	17321	snailquest_objects_food2	quests	configs/snailquest_objects.dbrow	low	snail quest; no folder, near quests
-dbrow	17317	snailquest_objects_food1a	quests	configs/snailquest_objects.dbrow	low	snail quest; no folder, near quests
-dbrow	17318	snailquest_objects_food1b	quests	configs/snailquest_objects.dbrow	low	snail quest; no folder, near quests
-dbrow	7844	sailing_charting_mermaid_guide_lunar_sea_core	sailing	configs/sailing_charting_core.dbrow	high	sailing charting table
-dbrow	17319	snailquest_objects_healing	quests	configs/snailquest_objects.dbrow	low	snail quest; no folder, near quests
-dbrow	17320	snailquest_objects_sticks	quests	configs/snailquest_objects.dbrow	low	snail quest; no folder, near quests
-dbrow	5156	soul_rune_alternatives	skill_magic	configs/multirunes.dbrow	medium	rune alternatives; names skill_magic
-dbrow	6769	spria_banshees	skill_slayer	configs/slayer_master_task.dbrow	high	slayer master task table
-dbrow	6756	spria_bats	skill_slayer	configs/slayer_master_task.dbrow	high	slayer master task table
-dbrow	6757	spria_bears	skill_slayer	configs/slayer_master_task.dbrow	high	slayer master task table
-dbrow	6749	spria_birds	skill_slayer	configs/slayer_master_task.dbrow	high	slayer master task table
-dbrow	6753	spria_cavebugs	skill_slayer	configs/slayer_master_task.dbrow	high	slayer master task table
-dbrow	6759	spria_cavecrawlers	skill_slayer	configs/slayer_master_task.dbrow	high	slayer master task table
-dbrow	6763	spria_caveslimes	skill_slayer	configs/slayer_master_task.dbrow	high	slayer master task table
-dbrow	6748	spria_cows	skill_slayer	configs/slayer_master_task.dbrow	high	slayer master task table
-dbrow	6768	spria_crawlinghands	skill_slayer	configs/slayer_master_task.dbrow	high	slayer master task table
-dbrow	6764	spria_dogs	skill_slayer	configs/slayer_master_task.dbrow	high	slayer master task table
-dbrow	6751	spria_dwarves	skill_slayer	configs/slayer_master_task.dbrow	high	slayer master task table
-dbrow	6758	spria_ghosts	skill_slayer	configs/slayer_master_task.dbrow	high	slayer master task table
-dbrow	6765	spria_goblins	skill_slayer	configs/slayer_master_task.dbrow	high	slayer master task table
-dbrow	6761	spria_icefiends	skill_slayer	configs/slayer_master_task.dbrow	high	slayer master task table
-dbrow	6762	spria_kalphite	skill_slayer	configs/slayer_master_task.dbrow	high	slayer master task table
-dbrow	6752	spria_lizards	skill_slayer	configs/slayer_master_task.dbrow	high	slayer master task table
-dbrow	6760	spria_minotaurs	skill_slayer	configs/slayer_master_task.dbrow	high	slayer master task table
-dbrow	6747	spria_monkeys	skill_slayer	configs/slayer_master_task.dbrow	high	slayer master task table
-dbrow	6746	spria_rats	skill_slayer	configs/slayer_master_task.dbrow	high	slayer master task table
-dbrow	6754	spria_scorpions	skill_slayer	configs/slayer_master_task.dbrow	high	slayer master task table
-dbrow	6767	spria_skeletons	skill_slayer	configs/slayer_master_task.dbrow	high	slayer master task table
-dbrow	6745	spria_sourhogs	skill_slayer	configs/slayer_master_task.dbrow	high	slayer master task table
-dbrow	6750	spria_spiders	skill_slayer	configs/slayer_master_task.dbrow	high	slayer master task table
-dbrow	6766	spria_wolves	skill_slayer	configs/slayer_master_task.dbrow	high	slayer master task table
-dbrow	6755	spria_zombies	skill_slayer	configs/slayer_master_task.dbrow	high	slayer master task table
-dbrow	5161	steam_from_firealtar	skill_runecraft	configs/comborune_recipe.dbrow	high	combo rune recipe
-dbrow	5162	steam_from_wateraltar	skill_runecraft	configs/comborune_recipe.dbrow	high	combo rune recipe
-dbrow	16454	sugadinti_drakan_stats	areas/area_castle_drakan	configs/drakan_fight_ally.dbrow	high	drakan table and names
-dbrow	16389	sugadinti_hideout_inner	areas/area_castle_drakan	configs/ambient_sfx.dbrow	medium	sugadinti hideout; drakan table
-dbrow	16390	sugadinti_hideout_outer	areas/area_castle_drakan	configs/ambient_sfx.dbrow	medium	sugadinti hideout; drakan table
-dbrow	5169	sunfire_from_ralosshrine	skill_runecraft	configs/comborune_recipe.dbrow	high	combo rune recipe
-dbrow	9422	tarnished_pirate_thieving_chest	skill_thieving	configs/thieving_chest.dbrow	high	thieving chest table
-dbrow	9266	task_board_layout_0	sailing	configs/task_board_layout.dbrow	high	port task board; sailing
-dbrow	17039	top_point	areas/area_guthixian_archive	configs/tfa_ezekiel_star.dbrow	high	tfa stem and table
-dbrow	16198	transmute_ashes	skill_prayer	configs/transmutation.dbrow	medium	ashes; names prayer
-dbrow	16184	transmute_bones	skill_prayer	configs/transmutation.dbrow	medium	bones; names prayer
-dbrow	16183	transmute_bones_zogre	skill_prayer	configs/transmutation.dbrow	low	zogre bones; names general
-dbrow	16196	transmute_compost	skill_farming	configs/transmutation.dbrow	medium	compost; names farming
-dbrow	16197	transmute_gems_uncut	skill_crafting	configs/transmutation.dbrow	medium	uncut gems; names crafting
-dbrow	16200	transmute_hides	skill_crafting	configs/transmutation.dbrow	medium	hides; names crafting
-dbrow	16180	transmute_logs_normal	skill_firemaking	configs/transmutation.dbrow	low	logs; names mortton only
-dbrow	16181	transmute_logs_pyre	skill_firemaking	configs/transmutation.dbrow	low	pyre logs; names mortton only
-dbrow	16185	transmute_ore_crafting	skill_mining	configs/transmutation.dbrow	medium	ores; names mining
-dbrow	16186	transmute_ore_normal	skill_mining	configs/transmutation.dbrow	medium	ores; names mining
-dbrow	16182	transmute_raw_fish	skill_fishing	configs/transmutation.dbrow	medium	raw fish; names fishing
-dbrow		poh_runtime_hotspot_poh_bedroom_5_side	skill_construction	configs/poh_hotspot_runtime.dbrow	high	poh hotspot table
-dbrow	16199	transmute_runes	skill_runecraft	configs/transmutation.dbrow	low	runes; names magic, runecraft product
-dbrow	16187	transmute_seeds_allotment	skill_farming	configs/transmutation.dbrow	medium	seeds; names farming
-dbrow	16191	transmute_seeds_bush	skill_farming	configs/transmutation.dbrow	medium	seeds; names farming
-dbrow	16195	transmute_seeds_cactus	skill_farming	configs/transmutation.dbrow	medium	seeds; names farming
-dbrow	16188	transmute_seeds_flower	skill_farming	configs/transmutation.dbrow	medium	seeds; names farming
-dbrow	16193	transmute_seeds_fruit_tree	skill_farming	configs/transmutation.dbrow	medium	seeds; names farming
-dbrow	16194	transmute_seeds_hardwood	skill_farming	configs/transmutation.dbrow	medium	seeds; names farming
-dbrow	16189	transmute_seeds_herbs	skill_farming	configs/transmutation.dbrow	medium	seeds; names farming
-dbrow	16190	transmute_seeds_hops	skill_farming	configs/transmutation.dbrow	medium	seeds; names farming
-dbrow	16192	transmute_seeds_tree	skill_farming	configs/transmutation.dbrow	medium	seeds; names farming
-dbrow	6744	turael_banshees	skill_slayer	configs/slayer_master_task.dbrow	high	slayer master task table
-dbrow	6731	turael_bats	skill_slayer	configs/slayer_master_task.dbrow	high	slayer master task table
-dbrow	6732	turael_bears	skill_slayer	configs/slayer_master_task.dbrow	high	slayer master task table
-dbrow	6724	turael_birds	skill_slayer	configs/slayer_master_task.dbrow	high	slayer master task table
-dbrow		slayer_member_black_demon2	skill_slayer	configs/slayer_task_member.dbrow	high	slayer task member; family
-dbrow	6728	turael_cavebugs	skill_slayer	configs/slayer_master_task.dbrow	high	slayer master task table
-dbrow	6734	turael_cavecrawlers	skill_slayer	configs/slayer_master_task.dbrow	high	slayer master task table
-dbrow	6738	turael_caveslimes	skill_slayer	configs/slayer_master_task.dbrow	high	slayer master task table
-dbrow	6723	turael_cows	skill_slayer	configs/slayer_master_task.dbrow	high	slayer master task table
-dbrow	6743	turael_crawlinghands	skill_slayer	configs/slayer_master_task.dbrow	high	slayer master task table
-dbrow	6739	turael_dogs	skill_slayer	configs/slayer_master_task.dbrow	high	slayer master task table
-dbrow	6726	turael_dwarves	skill_slayer	configs/slayer_master_task.dbrow	high	slayer master task table
-dbrow	6733	turael_ghosts	skill_slayer	configs/slayer_master_task.dbrow	high	slayer master task table
-dbrow	6740	turael_goblins	skill_slayer	configs/slayer_master_task.dbrow	high	slayer master task table
-dbrow	6736	turael_icefiends	skill_slayer	configs/slayer_master_task.dbrow	high	slayer master task table
-dbrow	6737	turael_kalphite	skill_slayer	configs/slayer_master_task.dbrow	high	slayer master task table
-dbrow	6727	turael_lizards	skill_slayer	configs/slayer_master_task.dbrow	high	slayer master task table
-dbrow	6735	turael_minotaurs	skill_slayer	configs/slayer_master_task.dbrow	high	slayer master task table
-dbrow	6722	turael_monkeys	skill_slayer	configs/slayer_master_task.dbrow	high	slayer master task table
-dbrow	6721	turael_rats	skill_slayer	configs/slayer_master_task.dbrow	high	slayer master task table
-dbrow	6729	turael_scorpions	skill_slayer	configs/slayer_master_task.dbrow	high	slayer master task table
-dbrow	6742	turael_skeletons	skill_slayer	configs/slayer_master_task.dbrow	high	slayer master task table
-dbrow	7564	sailing_charting_drink_crate_alco_sol_core	sailing	configs/sailing_charting_core.dbrow	high	sailing charting table
-dbrow	6725	turael_spiders	skill_slayer	configs/slayer_master_task.dbrow	high	slayer master task table
-dbrow	6741	turael_wolves	skill_slayer	configs/slayer_master_task.dbrow	high	slayer master task table
-dbrow	6730	turael_zombies	skill_slayer	configs/slayer_master_task.dbrow	high	slayer master task table
-dbrow	17176	ui_highlighting_style_ping_tfa	general	configs/ui_highlighting_style_border.dbrow	high	ui highlighting table in general
-dbrow	7036	ui_highlighting_style_tutorial_alert	general	configs/ui_highlighting_style_border.dbrow	high	ui highlighting table in general
-dbrow	7034	ui_highlighting_style_tutorial_cta	general	configs/ui_highlighting_style_border.dbrow	high	ui highlighting table in general
-dbrow	16915	uncooked_berry_pie_recipe	skill_cooking	configs/preparation_recipe.dbrow	high	cooking recipe table
-dbrow	16450	vanescula_drakan_stats	areas/area_castle_drakan	configs/drakan_fight_ally.dbrow	high	drakan table and names
-dbrow	6556	vannaka_aberrantspectres	skill_slayer	configs/slayer_master_task.dbrow	high	slayer master task table
-dbrow	6531	vannaka_abyssaldemons	skill_slayer	configs/slayer_master_task.dbrow	high	slayer master task table
-dbrow	6551	vannaka_ankou	skill_slayer	configs/slayer_master_task.dbrow	high	slayer master task table
-dbrow	6545	vannaka_basilisks	skill_slayer	configs/slayer_master_task.dbrow	high	slayer master task table
-dbrow	6568	vannaka_bloodveld	skill_slayer	configs/slayer_master_task.dbrow	high	slayer master task table
-dbrow	6557	vannaka_bluedragons	skill_slayer	configs/slayer_master_task.dbrow	high	slayer master task table
-dbrow	6547	vannaka_brinerats	skill_slayer	configs/slayer_master_task.dbrow	high	slayer master task table
-dbrow	6539	vannaka_cockatrice	skill_slayer	configs/slayer_master_task.dbrow	high	slayer master task table
-dbrow	6529	vannaka_crabs	skill_slayer	configs/slayer_master_task.dbrow	high	slayer master task table
-dbrow	6564	vannaka_crocodiles	skill_slayer	configs/slayer_master_task.dbrow	high	slayer master task table
-dbrow	6572	vannaka_dagannoth	skill_slayer	configs/slayer_master_task.dbrow	high	slayer master task table
-dbrow	6558	vannaka_dustdevils	skill_slayer	configs/slayer_master_task.dbrow	high	slayer master task table
-dbrow	6571	vannaka_elves	skill_slayer	configs/slayer_master_task.dbrow	high	slayer master task table
-dbrow	6546	vannaka_feverspiders	skill_slayer	configs/slayer_master_task.dbrow	high	slayer master task table
-dbrow	6565	vannaka_firegiants	skill_slayer	configs/slayer_master_task.dbrow	high	slayer master task table
-dbrow	6533	vannaka_gargoyles	skill_slayer	configs/slayer_master_task.dbrow	high	slayer master task table
-dbrow	6536	vannaka_ghouls	skill_slayer	configs/slayer_master_task.dbrow	high	slayer master task table
-dbrow	5671	poh_trophy_abyssal	skill_construction	configs/furniture.dbrow	high	poh furniture; script refs
-dbrow	9413	vannaka_gryphons	skill_slayer	configs/slayer_master_task.dbrow	high	slayer master task table
-dbrow	6573	vannaka_harpiebugswarms	skill_slayer	configs/slayer_master_task.dbrow	high	slayer master task table
-dbrow	6559	vannaka_hellhounds	skill_slayer	configs/slayer_master_task.dbrow	high	slayer master task table
-dbrow	6535	vannaka_hillgiants	skill_slayer	configs/slayer_master_task.dbrow	high	slayer master task table
-dbrow	6534	vannaka_hobgoblins	skill_slayer	configs/slayer_master_task.dbrow	high	slayer master task table
-dbrow	6550	vannaka_icegiants	skill_slayer	configs/slayer_master_task.dbrow	high	slayer master task table
-dbrow	6537	vannaka_icewarriors	skill_slayer	configs/slayer_master_task.dbrow	high	slayer master task table
-dbrow	6548	vannaka_infernalmages	skill_slayer	configs/slayer_master_task.dbrow	high	slayer master task table
-dbrow	6549	vannaka_jellies	skill_slayer	configs/slayer_master_task.dbrow	high	slayer master task table
-dbrow	6553	vannaka_junglehorrors	skill_slayer	configs/slayer_master_task.dbrow	high	slayer master task table
-dbrow	6566	vannaka_kalphite	skill_slayer	configs/slayer_master_task.dbrow	high	slayer master task table
-dbrow	6567	vannaka_kurask	skill_slayer	configs/slayer_master_task.dbrow	high	slayer master task table
-dbrow	6554	vannaka_lesserdemons	skill_slayer	configs/slayer_master_task.dbrow	high	slayer master task table
-dbrow	6542	vannaka_mogres	skill_slayer	configs/slayer_master_task.dbrow	high	slayer master task table
-dbrow	6543	vannaka_molanisks	skill_slayer	configs/slayer_master_task.dbrow	high	slayer master task table
-dbrow	9594	deadman_skull_shop_sigil_of_onslaught	minigames/minigame_deadman	configs/omnishop_stock_data.dbrow	high	deadman skull shop rows
-dbrow	6561	vannaka_mossgiants	skill_slayer	configs/slayer_master_task.dbrow	high	slayer master task table
-dbrow	6532	vannaka_nechryael	skill_slayer	configs/slayer_master_task.dbrow	high	slayer master task table
-dbrow	6563	vannaka_ogres	skill_slayer	configs/slayer_master_task.dbrow	high	slayer master task table
-dbrow	6538	vannaka_otherworldlybeings	skill_slayer	configs/slayer_master_task.dbrow	high	slayer master task table
-dbrow	6541	vannaka_pyrefiends	skill_slayer	configs/slayer_master_task.dbrow	high	slayer master task table
-dbrow	6562	vannaka_seasnakes	skill_slayer	configs/slayer_master_task.dbrow	high	slayer master task table
-dbrow	6540	vannaka_shades	skill_slayer	configs/slayer_master_task.dbrow	high	slayer master task table
-dbrow	6570	vannaka_shadowwarriors	skill_slayer	configs/slayer_master_task.dbrow	high	slayer master task table
-dbrow	6530	vannaka_spiritualgwd	skill_slayer	configs/slayer_master_task.dbrow	high	slayer master task table
-dbrow	6555	vannaka_terrordogs	skill_slayer	configs/slayer_master_task.dbrow	high	slayer master task table
-dbrow	6560	vannaka_trolls	skill_slayer	configs/slayer_master_task.dbrow	high	slayer master task table
-dbrow	6552	vannaka_turoth	skill_slayer	configs/slayer_master_task.dbrow	high	slayer master task table
-dbrow	6544	vannaka_vampyres	skill_slayer	configs/slayer_master_task.dbrow	high	slayer master task table
-dbrow	6569	vannaka_werewolves	skill_slayer	configs/slayer_master_task.dbrow	high	slayer master task table
-dbrow	3763	varlamore_wyrm_agility_route_advanced	skill_agility	configs/varlamore_wyrm_agility_route.dbrow	high	agility route table
+dbrow	9465	skill_guide_v2_icon_defence	interface_skill_guide	skill_guide_v2_inline_icon.dbrow	high	table and names interface_skill_guide
+dbrow	9483	skill_guide_v2_icon_farming	interface_skill_guide	skill_guide_v2_inline_icon.dbrow	high	table and names interface_skill_guide
+dbrow	9480	skill_guide_v2_icon_firemaking	interface_skill_guide	skill_guide_v2_inline_icon.dbrow	high	table and names interface_skill_guide
+dbrow	9478	skill_guide_v2_icon_fishing	interface_skill_guide	skill_guide_v2_inline_icon.dbrow	high	table and names interface_skill_guide
+dbrow	9475	skill_guide_v2_icon_fletching	interface_skill_guide	skill_guide_v2_inline_icon.dbrow	high	table and names interface_skill_guide
+dbrow	9472	skill_guide_v2_icon_herblore	interface_skill_guide	skill_guide_v2_inline_icon.dbrow	high	table and names interface_skill_guide
+dbrow	9549	skill_guide_v2_icon_hitmark_armour	interface_skill_guide	skill_guide_v2_inline_icon.dbrow	high	table and names interface_skill_guide
+dbrow	9558	skill_guide_v2_icon_hitmark_bleed	interface_skill_guide	skill_guide_v2_inline_icon.dbrow	high	table and names interface_skill_guide
+dbrow	9565	skill_guide_v2_icon_hitmark_boat	interface_skill_guide	skill_guide_v2_inline_icon.dbrow	high	table and names interface_skill_guide
+dbrow	9562	skill_guide_v2_icon_hitmark_burn	interface_skill_guide	skill_guide_v2_inline_icon.dbrow	high	table and names interface_skill_guide
+dbrow	9550	skill_guide_v2_icon_hitmark_charge	interface_skill_guide	skill_guide_v2_inline_icon.dbrow	high	table and names interface_skill_guide
+dbrow	9554	skill_guide_v2_icon_hitmark_charge_blue	interface_skill_guide	skill_guide_v2_inline_icon.dbrow	high	table and names interface_skill_guide
+dbrow	9563	skill_guide_v2_icon_hitmark_cold	interface_skill_guide	skill_guide_v2_inline_icon.dbrow	high	table and names interface_skill_guide
+dbrow	9564	skill_guide_v2_icon_hitmark_corrosion	interface_skill_guide	skill_guide_v2_inline_icon.dbrow	high	table and names interface_skill_guide
+dbrow	9552	skill_guide_v2_icon_hitmark_corruption	interface_skill_guide	skill_guide_v2_inline_icon.dbrow	high	table and names interface_skill_guide
+dbrow	9541	skill_guide_v2_icon_hitmark_damage	interface_skill_guide	skill_guide_v2_inline_icon.dbrow	high	table and names interface_skill_guide
+dbrow	9545	skill_guide_v2_icon_hitmark_disease_health	interface_skill_guide	skill_guide_v2_inline_icon.dbrow	high	table and names interface_skill_guide
+dbrow	9546	skill_guide_v2_icon_hitmark_disease_stat	interface_skill_guide	skill_guide_v2_inline_icon.dbrow	high	table and names interface_skill_guide
+dbrow	9553	skill_guide_v2_icon_hitmark_dodge	interface_skill_guide	skill_guide_v2_inline_icon.dbrow	high	table and names interface_skill_guide
+dbrow	9561	skill_guide_v2_icon_hitmark_doom	interface_skill_guide	skill_guide_v2_inline_icon.dbrow	high	table and names interface_skill_guide
+dbrow	9543	skill_guide_v2_icon_hitmark_heal	interface_skill_guide	skill_guide_v2_inline_icon.dbrow	high	table and names interface_skill_guide
+dbrow	9542	skill_guide_v2_icon_hitmark_maxhit	interface_skill_guide	skill_guide_v2_inline_icon.dbrow	high	table and names interface_skill_guide
+dbrow	9540	skill_guide_v2_icon_hitmark_miss	interface_skill_guide	skill_guide_v2_inline_icon.dbrow	high	table and names interface_skill_guide
+dbrow	9556	skill_guide_v2_icon_hitmark_poise	interface_skill_guide	skill_guide_v2_inline_icon.dbrow	high	table and names interface_skill_guide
+dbrow	9544	skill_guide_v2_icon_hitmark_poison	interface_skill_guide	skill_guide_v2_inline_icon.dbrow	high	table and names interface_skill_guide
+dbrow	9557	skill_guide_v2_icon_hitmark_prayer_drain	interface_skill_guide	skill_guide_v2_inline_icon.dbrow	high	table and names interface_skill_guide
+dbrow	9560	skill_guide_v2_icon_hitmark_sanity_gain	interface_skill_guide	skill_guide_v2_inline_icon.dbrow	high	table and names interface_skill_guide
+dbrow	9559	skill_guide_v2_icon_hitmark_sanity_lose	interface_skill_guide	skill_guide_v2_inline_icon.dbrow	high	table and names interface_skill_guide
+dbrow	9548	skill_guide_v2_icon_hitmark_shield	interface_skill_guide	skill_guide_v2_inline_icon.dbrow	high	table and names interface_skill_guide
+dbrow	9551	skill_guide_v2_icon_hitmark_uncharge	interface_skill_guide	skill_guide_v2_inline_icon.dbrow	high	table and names interface_skill_guide
+dbrow	9555	skill_guide_v2_icon_hitmark_uncharge_blue	interface_skill_guide	skill_guide_v2_inline_icon.dbrow	high	table and names interface_skill_guide
+dbrow	9547	skill_guide_v2_icon_hitmark_venom	interface_skill_guide	skill_guide_v2_inline_icon.dbrow	high	table and names interface_skill_guide
+dbrow	9470	skill_guide_v2_icon_hitpoints	interface_skill_guide	skill_guide_v2_inline_icon.dbrow	high	table and names interface_skill_guide
+dbrow	9485	skill_guide_v2_icon_hunter	interface_skill_guide	skill_guide_v2_inline_icon.dbrow	high	table and names interface_skill_guide
+dbrow	9468	skill_guide_v2_icon_magic	interface_skill_guide	skill_guide_v2_inline_icon.dbrow	high	table and names interface_skill_guide
+dbrow	9487	skill_guide_v2_icon_map_agility_shortcut	interface_skill_guide	skill_guide_v2_inline_icon.dbrow	high	table and names interface_skill_guide
+dbrow	9532	skill_guide_v2_icon_map_agility_training	interface_skill_guide	skill_guide_v2_inline_icon.dbrow	high	table and names interface_skill_guide
+dbrow	9488	skill_guide_v2_icon_map_altar	interface_skill_guide	skill_guide_v2_inline_icon.dbrow	high	table and names interface_skill_guide
+dbrow	9489	skill_guide_v2_icon_map_anvil	interface_skill_guide	skill_guide_v2_inline_icon.dbrow	high	table and names interface_skill_guide
+dbrow	9490	skill_guide_v2_icon_map_archery_shop	interface_skill_guide	skill_guide_v2_inline_icon.dbrow	high	table and names interface_skill_guide
+dbrow	9491	skill_guide_v2_icon_map_axe_shop	interface_skill_guide	skill_guide_v2_inline_icon.dbrow	high	table and names interface_skill_guide
+dbrow	9492	skill_guide_v2_icon_map_bank	interface_skill_guide	skill_guide_v2_inline_icon.dbrow	high	table and names interface_skill_guide
+dbrow	9535	skill_guide_v2_icon_map_barracuda_trial	interface_skill_guide	skill_guide_v2_inline_icon.dbrow	high	table and names interface_skill_guide
+dbrow	9493	skill_guide_v2_icon_map_clothes_shop	interface_skill_guide	skill_guide_v2_inline_icon.dbrow	high	table and names interface_skill_guide
+dbrow	9494	skill_guide_v2_icon_map_cooking_range	interface_skill_guide	skill_guide_v2_inline_icon.dbrow	high	table and names interface_skill_guide
+dbrow	9495	skill_guide_v2_icon_map_crafting_shop	interface_skill_guide	skill_guide_v2_inline_icon.dbrow	high	table and names interface_skill_guide
+dbrow	9539	skill_guide_v2_icon_map_crew_registrar	interface_skill_guide	skill_guide_v2_inline_icon.dbrow	high	table and names interface_skill_guide
+dbrow	9538	skill_guide_v2_icon_map_docking_point	interface_skill_guide	skill_guide_v2_inline_icon.dbrow	high	table and names interface_skill_guide
+dbrow	9496	skill_guide_v2_icon_map_estate_agent	interface_skill_guide	skill_guide_v2_inline_icon.dbrow	high	table and names interface_skill_guide
+dbrow	9497	skill_guide_v2_icon_map_farming_patch	interface_skill_guide	skill_guide_v2_inline_icon.dbrow	high	table and names interface_skill_guide
+dbrow	9498	skill_guide_v2_icon_map_farming_shop	interface_skill_guide	skill_guide_v2_inline_icon.dbrow	high	table and names interface_skill_guide
+dbrow	9536	skill_guide_v2_icon_map_fishing_shoal	interface_skill_guide	skill_guide_v2_inline_icon.dbrow	high	table and names interface_skill_guide
+dbrow	9499	skill_guide_v2_icon_map_fishing_shop	interface_skill_guide	skill_guide_v2_inline_icon.dbrow	high	table and names interface_skill_guide
+dbrow	9500	skill_guide_v2_icon_map_fishing_spot	interface_skill_guide	skill_guide_v2_inline_icon.dbrow	high	table and names interface_skill_guide
+dbrow	9531	skill_guide_v2_icon_map_forestry_shop	interface_skill_guide	skill_guide_v2_inline_icon.dbrow	high	table and names interface_skill_guide
+dbrow	9501	skill_guide_v2_icon_map_furnace	interface_skill_guide	skill_guide_v2_inline_icon.dbrow	high	table and names interface_skill_guide
+dbrow	9502	skill_guide_v2_icon_map_general_store	interface_skill_guide	skill_guide_v2_inline_icon.dbrow	high	table and names interface_skill_guide
+dbrow	9503	skill_guide_v2_icon_map_grand_exchange	interface_skill_guide	skill_guide_v2_inline_icon.dbrow	high	table and names interface_skill_guide
+dbrow	9504	skill_guide_v2_icon_map_helmet_shop	interface_skill_guide	skill_guide_v2_inline_icon.dbrow	high	table and names interface_skill_guide
+dbrow	9505	skill_guide_v2_icon_map_herbalist	interface_skill_guide	skill_guide_v2_inline_icon.dbrow	high	table and names interface_skill_guide
+dbrow	9506	skill_guide_v2_icon_map_hunter_store	interface_skill_guide	skill_guide_v2_inline_icon.dbrow	high	table and names interface_skill_guide
+dbrow	9530	skill_guide_v2_icon_map_icon_garden_supplier	interface_skill_guide	skill_guide_v2_inline_icon.dbrow	high	table and names interface_skill_guide
+dbrow	9507	skill_guide_v2_icon_map_loom	interface_skill_guide	skill_guide_v2_inline_icon.dbrow	high	table and names interface_skill_guide
+dbrow	9508	skill_guide_v2_icon_map_magic_shop	interface_skill_guide	skill_guide_v2_inline_icon.dbrow	high	table and names interface_skill_guide
+dbrow	9509	skill_guide_v2_icon_map_mining_shop	interface_skill_guide	skill_guide_v2_inline_icon.dbrow	high	table and names interface_skill_guide
+dbrow	9510	skill_guide_v2_icon_map_mining_site	interface_skill_guide	skill_guide_v2_inline_icon.dbrow	high	table and names interface_skill_guide
+dbrow	9511	skill_guide_v2_icon_map_platebody_shop	interface_skill_guide	skill_guide_v2_inline_icon.dbrow	high	table and names interface_skill_guide
+dbrow	9512	skill_guide_v2_icon_map_platelegs_shop	interface_skill_guide	skill_guide_v2_inline_icon.dbrow	high	table and names interface_skill_guide
+dbrow	9513	skill_guide_v2_icon_map_plateskirt_shop	interface_skill_guide	skill_guide_v2_inline_icon.dbrow	high	table and names interface_skill_guide
+dbrow	9514	skill_guide_v2_icon_map_poh_portal	interface_skill_guide	skill_guide_v2_inline_icon.dbrow	high	table and names interface_skill_guide
+dbrow	9533	skill_guide_v2_icon_map_port_task_board	interface_skill_guide	skill_guide_v2_inline_icon.dbrow	high	table and names interface_skill_guide
+dbrow	9515	skill_guide_v2_icon_map_pottery_wheel	interface_skill_guide	skill_guide_v2_inline_icon.dbrow	high	table and names interface_skill_guide
+dbrow	9516	skill_guide_v2_icon_map_rare_trees	interface_skill_guide	skill_guide_v2_inline_icon.dbrow	high	table and names interface_skill_guide
+dbrow	9534	skill_guide_v2_icon_map_salvaging_spot	interface_skill_guide	skill_guide_v2_inline_icon.dbrow	high	table and names interface_skill_guide
+dbrow	9517	skill_guide_v2_icon_map_sawmill	interface_skill_guide	skill_guide_v2_inline_icon.dbrow	high	table and names interface_skill_guide
+dbrow	9519	skill_guide_v2_icon_map_scimitar_shop	interface_skill_guide	skill_guide_v2_inline_icon.dbrow	high	table and names interface_skill_guide
+dbrow	9537	skill_guide_v2_icon_map_shipwright	interface_skill_guide	skill_guide_v2_inline_icon.dbrow	high	table and names interface_skill_guide
+dbrow	9520	skill_guide_v2_icon_map_slayer_master	interface_skill_guide	skill_guide_v2_inline_icon.dbrow	high	table and names interface_skill_guide
+dbrow	9521	skill_guide_v2_icon_map_spinning_wheel	interface_skill_guide	skill_guide_v2_inline_icon.dbrow	high	table and names interface_skill_guide
+dbrow	9522	skill_guide_v2_icon_map_staff_shop	interface_skill_guide	skill_guide_v2_inline_icon.dbrow	high	table and names interface_skill_guide
+dbrow	9518	skill_guide_v2_icon_map_sword_shop	interface_skill_guide	skill_guide_v2_inline_icon.dbrow	high	table and names interface_skill_guide
+dbrow	9523	skill_guide_v2_icon_map_tannery	interface_skill_guide	skill_guide_v2_inline_icon.dbrow	high	table and names interface_skill_guide
+dbrow	9524	skill_guide_v2_icon_map_water_source	interface_skill_guide	skill_guide_v2_inline_icon.dbrow	high	table and names interface_skill_guide
+dbrow	9476	skill_guide_v2_icon_mining	interface_skill_guide	skill_guide_v2_inline_icon.dbrow	high	table and names interface_skill_guide
+dbrow	9467	skill_guide_v2_icon_prayer	interface_skill_guide	skill_guide_v2_inline_icon.dbrow	high	table and names interface_skill_guide
+dbrow	9569	skill_guide_v2_icon_quest	interface_skill_guide	skill_guide_v2_inline_icon.dbrow	high	table and names interface_skill_guide
+dbrow	9466	skill_guide_v2_icon_ranged	interface_skill_guide	skill_guide_v2_inline_icon.dbrow	high	table and names interface_skill_guide
+dbrow	9469	skill_guide_v2_icon_runecraft	interface_skill_guide	skill_guide_v2_inline_icon.dbrow	high	table and names interface_skill_guide
+dbrow	9486	skill_guide_v2_icon_sailing	interface_skill_guide	skill_guide_v2_inline_icon.dbrow	high	table and names interface_skill_guide
+dbrow	9570	skill_guide_v2_icon_sailing_options	interface_skill_guide	skill_guide_v2_inline_icon.dbrow	high	table and names interface_skill_guide
+dbrow	9482	skill_guide_v2_icon_slayer	interface_skill_guide	skill_guide_v2_inline_icon.dbrow	high	table and names interface_skill_guide
+dbrow	9477	skill_guide_v2_icon_smithing	interface_skill_guide	skill_guide_v2_inline_icon.dbrow	high	table and names interface_skill_guide
+dbrow	9567	skill_guide_v2_icon_spellbook	interface_skill_guide	skill_guide_v2_inline_icon.dbrow	high	table and names interface_skill_guide
+dbrow	9464	skill_guide_v2_icon_strength	interface_skill_guide	skill_guide_v2_inline_icon.dbrow	high	table and names interface_skill_guide
+dbrow	9473	skill_guide_v2_icon_thieving	interface_skill_guide	skill_guide_v2_inline_icon.dbrow	high	table and names interface_skill_guide
+dbrow	9568	skill_guide_v2_icon_wiki	interface_skill_guide	skill_guide_v2_inline_icon.dbrow	high	table and names interface_skill_guide
+dbrow	9481	skill_guide_v2_icon_woodcutting	interface_skill_guide	skill_guide_v2_inline_icon.dbrow	high	table and names interface_skill_guide
+dbrow	7205	slayer_modifier_clues	skill_slayer	slayer_modifiers.dbrow	high	slayer modifiers table
+dbrow	7202	slayer_modifier_none	skill_slayer	slayer_modifiers.dbrow	high	slayer modifiers table
+dbrow	7203	slayer_modifier_points	skill_slayer	slayer_modifiers.dbrow	high	slayer modifiers table
+dbrow	7204	slayer_modifier_quantity	skill_slayer	slayer_modifiers.dbrow	high	slayer modifiers table
+dbrow	7206	slayer_modifier_superior_chance	skill_slayer	slayer_modifiers.dbrow	high	slayer modifiers table
+dbrow	7207	slayer_modifier_xp_boost	skill_slayer	slayer_modifiers.dbrow	high	slayer modifiers table
+dbrow	6330	slayer_target_brutalblackdragons	skill_slayer	slayer_task.dbrow	high	slayer task table; near slayer targets
+dbrow	6331	slayer_target_brutaldragons	skill_slayer	slayer_task.dbrow	high	slayer task table; near slayer targets
+dbrow	6310	slayer_target_jad	skill_slayer	slayer_task.dbrow	high	slayer task table; near slayer targets
+dbrow	6332	slayer_target_sandcrabs	skill_slayer	slayer_task.dbrow	high	slayer task table; near slayer targets
+dbrow	6329	slayer_target_sulphurlizards	skill_slayer	slayer_task.dbrow	high	slayer task table; near slayer targets
+dbrow	6327	slayer_target_templespiders	skill_slayer	slayer_task.dbrow	high	slayer task table; near slayer targets
+dbrow	6328	slayer_target_undeaddruids	skill_slayer	slayer_task.dbrow	high	slayer task table; near slayer targets
+dbrow	6309	slayer_target_zuk	skill_slayer	slayer_task.dbrow	high	slayer task table; near slayer targets
+dbrow	5160	smoke_from_airaltar	skill_runecraft	comborune_recipe.dbrow	high	combo rune recipe
+dbrow	5159	smoke_from_firealtar	skill_runecraft	comborune_recipe.dbrow	high	combo rune recipe
+dbrow	17321	snailquest_objects_food2	quests	snailquest_objects.dbrow	low	snail quest; no folder, near quests
+dbrow	17317	snailquest_objects_food1a	quests	snailquest_objects.dbrow	low	snail quest; no folder, near quests
+dbrow	17318	snailquest_objects_food1b	quests	snailquest_objects.dbrow	low	snail quest; no folder, near quests
+dbrow	7844	sailing_charting_mermaid_guide_lunar_sea_core	sailing	sailing_charting_core.dbrow	high	sailing charting table
+dbrow	17319	snailquest_objects_healing	quests	snailquest_objects.dbrow	low	snail quest; no folder, near quests
+dbrow	17320	snailquest_objects_sticks	quests	snailquest_objects.dbrow	low	snail quest; no folder, near quests
+dbrow	5156	soul_rune_alternatives	skill_magic	multirunes.dbrow	medium	rune alternatives; names skill_magic
+dbrow	6769	spria_banshees	skill_slayer	slayer_master_task.dbrow	high	slayer master task table
+dbrow	6756	spria_bats	skill_slayer	slayer_master_task.dbrow	high	slayer master task table
+dbrow	6757	spria_bears	skill_slayer	slayer_master_task.dbrow	high	slayer master task table
+dbrow	6749	spria_birds	skill_slayer	slayer_master_task.dbrow	high	slayer master task table
+dbrow	6753	spria_cavebugs	skill_slayer	slayer_master_task.dbrow	high	slayer master task table
+dbrow	6759	spria_cavecrawlers	skill_slayer	slayer_master_task.dbrow	high	slayer master task table
+dbrow	6763	spria_caveslimes	skill_slayer	slayer_master_task.dbrow	high	slayer master task table
+dbrow	6748	spria_cows	skill_slayer	slayer_master_task.dbrow	high	slayer master task table
+dbrow	6768	spria_crawlinghands	skill_slayer	slayer_master_task.dbrow	high	slayer master task table
+dbrow	6764	spria_dogs	skill_slayer	slayer_master_task.dbrow	high	slayer master task table
+dbrow	6751	spria_dwarves	skill_slayer	slayer_master_task.dbrow	high	slayer master task table
+dbrow	6758	spria_ghosts	skill_slayer	slayer_master_task.dbrow	high	slayer master task table
+dbrow	6765	spria_goblins	skill_slayer	slayer_master_task.dbrow	high	slayer master task table
+dbrow	6761	spria_icefiends	skill_slayer	slayer_master_task.dbrow	high	slayer master task table
+dbrow	6762	spria_kalphite	skill_slayer	slayer_master_task.dbrow	high	slayer master task table
+dbrow	6752	spria_lizards	skill_slayer	slayer_master_task.dbrow	high	slayer master task table
+dbrow	6760	spria_minotaurs	skill_slayer	slayer_master_task.dbrow	high	slayer master task table
+dbrow	6747	spria_monkeys	skill_slayer	slayer_master_task.dbrow	high	slayer master task table
+dbrow	6746	spria_rats	skill_slayer	slayer_master_task.dbrow	high	slayer master task table
+dbrow	6754	spria_scorpions	skill_slayer	slayer_master_task.dbrow	high	slayer master task table
+dbrow	6767	spria_skeletons	skill_slayer	slayer_master_task.dbrow	high	slayer master task table
+dbrow	6745	spria_sourhogs	skill_slayer	slayer_master_task.dbrow	high	slayer master task table
+dbrow	6750	spria_spiders	skill_slayer	slayer_master_task.dbrow	high	slayer master task table
+dbrow	6766	spria_wolves	skill_slayer	slayer_master_task.dbrow	high	slayer master task table
+dbrow	6755	spria_zombies	skill_slayer	slayer_master_task.dbrow	high	slayer master task table
+dbrow	5161	steam_from_firealtar	skill_runecraft	comborune_recipe.dbrow	high	combo rune recipe
+dbrow	5162	steam_from_wateraltar	skill_runecraft	comborune_recipe.dbrow	high	combo rune recipe
+dbrow	16454	sugadinti_drakan_stats	areas/area_castle_drakan	drakan_fight_ally.dbrow	high	drakan table and names
+dbrow	16389	sugadinti_hideout_inner	areas/area_castle_drakan	ambient_sfx.dbrow	medium	sugadinti hideout; drakan table
+dbrow	16390	sugadinti_hideout_outer	areas/area_castle_drakan	ambient_sfx.dbrow	medium	sugadinti hideout; drakan table
+dbrow	5169	sunfire_from_ralosshrine	skill_runecraft	comborune_recipe.dbrow	high	combo rune recipe
+dbrow	9422	tarnished_pirate_thieving_chest	skill_thieving	thieving_chest.dbrow	high	thieving chest table
+dbrow	9266	task_board_layout_0	sailing	task_board_layout.dbrow	high	port task board; sailing
+dbrow	17039	top_point	areas/area_guthixian_archive	tfa_ezekiel_star.dbrow	high	tfa stem and table
+dbrow	16198	transmute_ashes	skill_prayer	transmutation.dbrow	medium	ashes; names prayer
+dbrow	16184	transmute_bones	skill_prayer	transmutation.dbrow	medium	bones; names prayer
+dbrow	16183	transmute_bones_zogre	skill_prayer	transmutation.dbrow	low	zogre bones; names general
+dbrow	16196	transmute_compost	skill_farming	transmutation.dbrow	medium	compost; names farming
+dbrow	16197	transmute_gems_uncut	skill_crafting	transmutation.dbrow	medium	uncut gems; names crafting
+dbrow	16200	transmute_hides	skill_crafting	transmutation.dbrow	medium	hides; names crafting
+dbrow	16180	transmute_logs_normal	skill_firemaking	transmutation.dbrow	low	logs; names mortton only
+dbrow	16181	transmute_logs_pyre	skill_firemaking	transmutation.dbrow	low	pyre logs; names mortton only
+dbrow	16185	transmute_ore_crafting	skill_mining	transmutation.dbrow	medium	ores; names mining
+dbrow	16186	transmute_ore_normal	skill_mining	transmutation.dbrow	medium	ores; names mining
+dbrow	16182	transmute_raw_fish	skill_fishing	transmutation.dbrow	medium	raw fish; names fishing
+dbrow		poh_runtime_hotspot_poh_bedroom_5_side	skill_construction	poh_hotspot_runtime.dbrow	high	poh hotspot table
+dbrow	16199	transmute_runes	skill_runecraft	transmutation.dbrow	low	runes; names magic, runecraft product
+dbrow	16187	transmute_seeds_allotment	skill_farming	transmutation.dbrow	medium	seeds; names farming
+dbrow	16191	transmute_seeds_bush	skill_farming	transmutation.dbrow	medium	seeds; names farming
+dbrow	16195	transmute_seeds_cactus	skill_farming	transmutation.dbrow	medium	seeds; names farming
+dbrow	16188	transmute_seeds_flower	skill_farming	transmutation.dbrow	medium	seeds; names farming
+dbrow	16193	transmute_seeds_fruit_tree	skill_farming	transmutation.dbrow	medium	seeds; names farming
+dbrow	16194	transmute_seeds_hardwood	skill_farming	transmutation.dbrow	medium	seeds; names farming
+dbrow	16189	transmute_seeds_herbs	skill_farming	transmutation.dbrow	medium	seeds; names farming
+dbrow	16190	transmute_seeds_hops	skill_farming	transmutation.dbrow	medium	seeds; names farming
+dbrow	16192	transmute_seeds_tree	skill_farming	transmutation.dbrow	medium	seeds; names farming
+dbrow	6744	turael_banshees	skill_slayer	slayer_master_task.dbrow	high	slayer master task table
+dbrow	6731	turael_bats	skill_slayer	slayer_master_task.dbrow	high	slayer master task table
+dbrow	6732	turael_bears	skill_slayer	slayer_master_task.dbrow	high	slayer master task table
+dbrow	6724	turael_birds	skill_slayer	slayer_master_task.dbrow	high	slayer master task table
+dbrow		slayer_member_black_demon2	skill_slayer	slayer_task_member.dbrow	high	slayer task member; family
+dbrow	6728	turael_cavebugs	skill_slayer	slayer_master_task.dbrow	high	slayer master task table
+dbrow	6734	turael_cavecrawlers	skill_slayer	slayer_master_task.dbrow	high	slayer master task table
+dbrow	6738	turael_caveslimes	skill_slayer	slayer_master_task.dbrow	high	slayer master task table
+dbrow	6723	turael_cows	skill_slayer	slayer_master_task.dbrow	high	slayer master task table
+dbrow	6743	turael_crawlinghands	skill_slayer	slayer_master_task.dbrow	high	slayer master task table
+dbrow	6739	turael_dogs	skill_slayer	slayer_master_task.dbrow	high	slayer master task table
+dbrow	6726	turael_dwarves	skill_slayer	slayer_master_task.dbrow	high	slayer master task table
+dbrow	6733	turael_ghosts	skill_slayer	slayer_master_task.dbrow	high	slayer master task table
+dbrow	6740	turael_goblins	skill_slayer	slayer_master_task.dbrow	high	slayer master task table
+dbrow	6736	turael_icefiends	skill_slayer	slayer_master_task.dbrow	high	slayer master task table
+dbrow	6737	turael_kalphite	skill_slayer	slayer_master_task.dbrow	high	slayer master task table
+dbrow	6727	turael_lizards	skill_slayer	slayer_master_task.dbrow	high	slayer master task table
+dbrow	6735	turael_minotaurs	skill_slayer	slayer_master_task.dbrow	high	slayer master task table
+dbrow	6722	turael_monkeys	skill_slayer	slayer_master_task.dbrow	high	slayer master task table
+dbrow	6721	turael_rats	skill_slayer	slayer_master_task.dbrow	high	slayer master task table
+dbrow	6729	turael_scorpions	skill_slayer	slayer_master_task.dbrow	high	slayer master task table
+dbrow	6742	turael_skeletons	skill_slayer	slayer_master_task.dbrow	high	slayer master task table
+dbrow	7564	sailing_charting_drink_crate_alco_sol_core	sailing	sailing_charting_core.dbrow	high	sailing charting table
+dbrow	6725	turael_spiders	skill_slayer	slayer_master_task.dbrow	high	slayer master task table
+dbrow	6741	turael_wolves	skill_slayer	slayer_master_task.dbrow	high	slayer master task table
+dbrow	6730	turael_zombies	skill_slayer	slayer_master_task.dbrow	high	slayer master task table
+dbrow	17176	ui_highlighting_style_ping_tfa	general	ui_highlighting_style_border.dbrow	high	ui highlighting table in general
+dbrow	7036	ui_highlighting_style_tutorial_alert	general	ui_highlighting_style_border.dbrow	high	ui highlighting table in general
+dbrow	7034	ui_highlighting_style_tutorial_cta	general	ui_highlighting_style_border.dbrow	high	ui highlighting table in general
+dbrow	16915	uncooked_berry_pie_recipe	skill_cooking	preparation_recipe.dbrow	high	cooking recipe table
+dbrow	16450	vanescula_drakan_stats	areas/area_castle_drakan	drakan_fight_ally.dbrow	high	drakan table and names
+dbrow	6556	vannaka_aberrantspectres	skill_slayer	slayer_master_task.dbrow	high	slayer master task table
+dbrow	6531	vannaka_abyssaldemons	skill_slayer	slayer_master_task.dbrow	high	slayer master task table
+dbrow	6551	vannaka_ankou	skill_slayer	slayer_master_task.dbrow	high	slayer master task table
+dbrow	6545	vannaka_basilisks	skill_slayer	slayer_master_task.dbrow	high	slayer master task table
+dbrow	6568	vannaka_bloodveld	skill_slayer	slayer_master_task.dbrow	high	slayer master task table
+dbrow	6557	vannaka_bluedragons	skill_slayer	slayer_master_task.dbrow	high	slayer master task table
+dbrow	6547	vannaka_brinerats	skill_slayer	slayer_master_task.dbrow	high	slayer master task table
+dbrow	6539	vannaka_cockatrice	skill_slayer	slayer_master_task.dbrow	high	slayer master task table
+dbrow	6529	vannaka_crabs	skill_slayer	slayer_master_task.dbrow	high	slayer master task table
+dbrow	6564	vannaka_crocodiles	skill_slayer	slayer_master_task.dbrow	high	slayer master task table
+dbrow	6572	vannaka_dagannoth	skill_slayer	slayer_master_task.dbrow	high	slayer master task table
+dbrow	6558	vannaka_dustdevils	skill_slayer	slayer_master_task.dbrow	high	slayer master task table
+dbrow	6571	vannaka_elves	skill_slayer	slayer_master_task.dbrow	high	slayer master task table
+dbrow	6546	vannaka_feverspiders	skill_slayer	slayer_master_task.dbrow	high	slayer master task table
+dbrow	6565	vannaka_firegiants	skill_slayer	slayer_master_task.dbrow	high	slayer master task table
+dbrow	6533	vannaka_gargoyles	skill_slayer	slayer_master_task.dbrow	high	slayer master task table
+dbrow	6536	vannaka_ghouls	skill_slayer	slayer_master_task.dbrow	high	slayer master task table
+dbrow	5671	poh_trophy_abyssal	skill_construction	furniture.dbrow	high	poh furniture; script refs
+dbrow	9413	vannaka_gryphons	skill_slayer	slayer_master_task.dbrow	high	slayer master task table
+dbrow	6573	vannaka_harpiebugswarms	skill_slayer	slayer_master_task.dbrow	high	slayer master task table
+dbrow	6559	vannaka_hellhounds	skill_slayer	slayer_master_task.dbrow	high	slayer master task table
+dbrow	6535	vannaka_hillgiants	skill_slayer	slayer_master_task.dbrow	high	slayer master task table
+dbrow	6534	vannaka_hobgoblins	skill_slayer	slayer_master_task.dbrow	high	slayer master task table
+dbrow	6550	vannaka_icegiants	skill_slayer	slayer_master_task.dbrow	high	slayer master task table
+dbrow	6537	vannaka_icewarriors	skill_slayer	slayer_master_task.dbrow	high	slayer master task table
+dbrow	6548	vannaka_infernalmages	skill_slayer	slayer_master_task.dbrow	high	slayer master task table
+dbrow	6549	vannaka_jellies	skill_slayer	slayer_master_task.dbrow	high	slayer master task table
+dbrow	6553	vannaka_junglehorrors	skill_slayer	slayer_master_task.dbrow	high	slayer master task table
+dbrow	6566	vannaka_kalphite	skill_slayer	slayer_master_task.dbrow	high	slayer master task table
+dbrow	6567	vannaka_kurask	skill_slayer	slayer_master_task.dbrow	high	slayer master task table
+dbrow	6554	vannaka_lesserdemons	skill_slayer	slayer_master_task.dbrow	high	slayer master task table
+dbrow	6542	vannaka_mogres	skill_slayer	slayer_master_task.dbrow	high	slayer master task table
+dbrow	6543	vannaka_molanisks	skill_slayer	slayer_master_task.dbrow	high	slayer master task table
+dbrow	9594	deadman_skull_shop_sigil_of_onslaught	minigames/minigame_deadman	omnishop_stock_data.dbrow	high	deadman skull shop rows
+dbrow	6561	vannaka_mossgiants	skill_slayer	slayer_master_task.dbrow	high	slayer master task table
+dbrow	6532	vannaka_nechryael	skill_slayer	slayer_master_task.dbrow	high	slayer master task table
+dbrow	6563	vannaka_ogres	skill_slayer	slayer_master_task.dbrow	high	slayer master task table
+dbrow	6538	vannaka_otherworldlybeings	skill_slayer	slayer_master_task.dbrow	high	slayer master task table
+dbrow	6541	vannaka_pyrefiends	skill_slayer	slayer_master_task.dbrow	high	slayer master task table
+dbrow	6562	vannaka_seasnakes	skill_slayer	slayer_master_task.dbrow	high	slayer master task table
+dbrow	6540	vannaka_shades	skill_slayer	slayer_master_task.dbrow	high	slayer master task table
+dbrow	6570	vannaka_shadowwarriors	skill_slayer	slayer_master_task.dbrow	high	slayer master task table
+dbrow	6530	vannaka_spiritualgwd	skill_slayer	slayer_master_task.dbrow	high	slayer master task table
+dbrow	6555	vannaka_terrordogs	skill_slayer	slayer_master_task.dbrow	high	slayer master task table
+dbrow	6560	vannaka_trolls	skill_slayer	slayer_master_task.dbrow	high	slayer master task table
+dbrow	6552	vannaka_turoth	skill_slayer	slayer_master_task.dbrow	high	slayer master task table
+dbrow	6544	vannaka_vampyres	skill_slayer	slayer_master_task.dbrow	high	slayer master task table
+dbrow	6569	vannaka_werewolves	skill_slayer	slayer_master_task.dbrow	high	slayer master task table
+dbrow	3763	varlamore_wyrm_agility_route_advanced	skill_agility	varlamore_wyrm_agility_route.dbrow	high	agility route table

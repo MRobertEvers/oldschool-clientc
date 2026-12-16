@@ -1,12 +1,12 @@
 # Theatre of Blood: audiovisual and presentation inventory
 
 > **Layout note (2026-12-15).** Parts of this page predate the current content layout: every
-> record is now authored whole in one home under `server/scripts/<rev>/<area or feature>/configs/`,
+> record is now authored whole in one home under `scripts/<area or feature>/<rev>/`,
 > named by `pack/<world>/<type>.packsources` (docs/PACK_REVCONFIG.md, "The content layout as it is").
 > Where it names a `configs/<rev>/all.<type>` export, a `*.generated.<type>` layer or a tracked
 > `_unpack`, read the record in its home; a server-only param is a `server_param=` line.
 
-`AV_INVENTORY.tsv` (989 rows) has one row for each rev-239 cache asset this raid ships, and records whether our content uses it. The assets come from `sources/cache_{seq,spotanim,sounds,locs,vars,npc_*}.txt`, plus the 14 music tracks, the Verzik's Defeat jingle and the 7 `tob_*` interfaces. Paths below are relative to the worktree. `MT` stands for `OSRS-Content/osrs-content/server/scripts/osrs243/minigames/minigame_tob/scripts/`.
+`AV_INVENTORY.tsv` (989 rows) has one row for each rev-239 cache asset this raid ships, and records whether our content uses it. The assets come from `sources/cache_{seq,spotanim,sounds,locs,vars,npc_*}.txt`, plus the 14 music tracks, the Verzik's Defeat jingle and the 7 `tob_*` interfaces. Paths below are relative to the worktree. `MT` stands for `OSRS-Content/osrs-content/scripts/minigames/minigame_tob/osrs243/`.
 
 **How "used" was decided.** Each asset was matched whole-symbol against every non-comment line of `minigame_tob/` (scripts and configs) and the 19 other server files that name ToB symbols. Numeric forms (`varb6447_*`, `seq_N`, ...) were matched separately. No script uses a bare numeric id for a seq, spotanim, sound, loc or npc; the varbits are all written in the `varbNNNN_name` form. An asset also counts as used when it is reached through other content:
 - a seq that is the `readyanim`/`walkanim` (cache record) of an npc we spawn;
@@ -113,7 +113,7 @@ The `unknown` room covers assets two rooms share (`tob_shadow_projectile*` is th
 
 ## 4. Locs never placed or never changed
 
-- **Treasure vault (the biggest gap).** The cache map puts the vault in square 50_67. `^tob_template_loot` is defined (`minigame_tob/configs/tob.constant:67`) but `~tob_room_alloc` never instances it (`MT/tob_raid.rs2:58-62`). Verzik's death calls `~tob_open_vault` (`MT/tob_raid.rs2:1436`), which drops the loot straight into the inventory (`MT/tob_rewards.rs2:51-68`). The consequences:
+- **Treasure vault (the biggest gap).** The cache map puts the vault in square 50_67. `^tob_template_loot` is defined (`minigame_tob/osrs243/tob.constant:67`) but `~tob_room_alloc` never instances it (`MT/tob_raid.rs2:58-62`). Verzik's death calls `~tob_open_vault` (`MT/tob_raid.rs2:1436`), which drops the loot straight into the inventory (`MT/tob_rewards.rs2:51-68`). The consequences:
   - The per-player chests are never placed: `tob_treasureroom_chest_loc0..4` 33086-33090 (each with a `multivarbit` on 6450-6454, `configs/osrs243/all.loc:375257`) and their states 32990-32994 and 41746. There is no arrow and no purple aura.
   - The exit crystal 32996, stairs 32995, bookcases 33000-33003, small chests 33016 and spectator walls 33021-33025 never reach a player.
   - The oploc handlers for the war table and library table (`MT/tob_board.rs2:63-69`) can never fire.

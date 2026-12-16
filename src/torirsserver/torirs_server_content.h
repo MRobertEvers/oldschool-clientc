@@ -697,7 +697,7 @@ struct ToriRSServerNpcDef
      * at her centre). 0 keeps the synths.
      *
      * NOT band fields: the npc params `defend_sound_range` /
-     * `death_sound_range` (skill_combat/configs/npc_combat.param, default 0),
+     * `death_sound_range` (skill_combat/osrs243/npc_combat.param, default 0),
      * read off the cache record when the def is seeded. A band field would
      * make every npc record restate it; a param is opt-in per npc.
      */
@@ -710,7 +710,7 @@ struct ToriRSServerNpcDef
      * (healthbar 38), which fills from 0 to full as raiders hit it and kneels
      * when it is full (RSProx 14: fill 10, 18, 27 ... 140 for hits of 10, 8,
      * 9 ... on a 140 pool; HUD varbit 6099 counting up the same way). The npc
-     * param `headbar_inverted` (skill_combat/configs/npc_combat.param,
+     * param `headbar_inverted` (skill_combat/osrs243/npc_combat.param,
      * default 0), opt-in per record like the sound ranges above.
      */
     int headbar_inverted;

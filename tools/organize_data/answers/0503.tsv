@@ -1,257 +1,257 @@
 type	id	name	home_folder	home_file	confidence	reason
-dbrow	3826	hw24_pumpkin_byface_white_derp	seasonal	configs/transmog.dbrow	high	halloween reward transmog; seasonal
-dbrow	3840	hw24_pumpkin_byface_white_evil	seasonal	configs/transmog.dbrow	high	halloween reward transmog; seasonal
-dbrow	3687	hw24_pumpkin_byface_white_ew	seasonal	configs/transmog.dbrow	high	halloween reward transmog; seasonal
-dbrow	3854	hw24_pumpkin_byface_white_grr	seasonal	configs/transmog.dbrow	high	halloween reward transmog; seasonal
-dbrow	3868	hw24_pumpkin_byface_white_meh	seasonal	configs/transmog.dbrow	high	halloween reward transmog; seasonal
-dbrow	3882	hw24_pumpkin_byface_white_oh	seasonal	configs/transmog.dbrow	high	halloween reward transmog; seasonal
-dbrow	3896	hw24_pumpkin_byface_white_sad	seasonal	configs/transmog.dbrow	high	halloween reward transmog; seasonal
-dbrow	3910	hw24_pumpkin_byface_white_woo	seasonal	configs/transmog.dbrow	high	halloween reward transmog; seasonal
-dbrow	3924	hw24_pumpkin_byface_white_yay	seasonal	configs/transmog.dbrow	high	halloween reward transmog; seasonal
-dbrow	3828	hw24_pumpkin_byface_yellow_derp	seasonal	configs/transmog.dbrow	high	halloween reward transmog; seasonal
-dbrow	3842	hw24_pumpkin_byface_yellow_evil	seasonal	configs/transmog.dbrow	high	halloween reward transmog; seasonal
-dbrow	3814	hw24_pumpkin_byface_yellow_ew	seasonal	configs/transmog.dbrow	high	halloween reward transmog; seasonal
-dbrow	3856	hw24_pumpkin_byface_yellow_grr	seasonal	configs/transmog.dbrow	high	halloween reward transmog; seasonal
-dbrow	3870	hw24_pumpkin_byface_yellow_meh	seasonal	configs/transmog.dbrow	high	halloween reward transmog; seasonal
-dbrow	3884	hw24_pumpkin_byface_yellow_oh	seasonal	configs/transmog.dbrow	high	halloween reward transmog; seasonal
-dbrow	3898	hw24_pumpkin_byface_yellow_sad	seasonal	configs/transmog.dbrow	high	halloween reward transmog; seasonal
-dbrow	3912	hw24_pumpkin_byface_yellow_woo	seasonal	configs/transmog.dbrow	high	halloween reward transmog; seasonal
-dbrow	3926	hw24_pumpkin_byface_yellow_yay	seasonal	configs/transmog.dbrow	high	halloween reward transmog; seasonal
-dbrow	9653	iceplateau_teleport	seasonal	configs/teleports.dbrow	medium	league dock teleport; near seasonal
-dbrow	16693	icyene_burst	areas/area_castle_drakan	configs/castle_drakan.dbrow	medium	icyene burst; near drakan rows
-dbrow	16452	ivan_drakan_stats	areas/area_castle_drakan	configs/castle_drakan.dbrow	high	ivan drakan fight ally
-dbrow	6926	jagex_bingo_event1	general	configs/bingo_events.dbrow	medium	bingo event; names bingo, general
-dbrow	9652	khazard_teleport	seasonal	configs/teleports.dbrow	medium	league dock teleport; near seasonal
-dbrow	6468	konar_aberrantspectres	skill_slayer	configs/slayer_master_task.dbrow	high	slayer master task; slayer
-dbrow	6487	konar_abyssaldemons	skill_slayer	configs/slayer_master_task.dbrow	high	slayer master task; slayer
-dbrow	6462	konar_ankou	skill_slayer	configs/slayer_master_task.dbrow	high	slayer master task; slayer
-dbrow	6471	konar_aviansies	skill_slayer	configs/slayer_master_task.dbrow	high	slayer master task; slayer
-dbrow	6453	konar_basilisks	skill_slayer	configs/slayer_master_task.dbrow	high	slayer master task; slayer
-dbrow	6486	konar_blackdemons	skill_slayer	configs/slayer_master_task.dbrow	high	slayer master task; slayer
-dbrow	6465	konar_blackdragons	skill_slayer	configs/slayer_master_task.dbrow	high	slayer master task; slayer
-dbrow	6485	konar_bloodveld	skill_slayer	configs/slayer_master_task.dbrow	high	slayer master task; slayer
-dbrow	6459	konar_bluedragons	skill_slayer	configs/slayer_master_task.dbrow	high	slayer master task; slayer
-dbrow	6478	konar_boss	skill_slayer	configs/slayer_master_task.dbrow	high	slayer master task; slayer
-dbrow	6455	konar_brinerats	skill_slayer	configs/slayer_master_task.dbrow	high	slayer master task; slayer
-dbrow	6482	konar_cavekraken	skill_slayer	configs/slayer_master_task.dbrow	high	slayer master task; slayer
-dbrow	6477	konar_dagannoth	skill_slayer	configs/slayer_master_task.dbrow	high	slayer master task; slayer
-dbrow	6464	konar_darkbeasts	skill_slayer	configs/slayer_master_task.dbrow	high	slayer master task; slayer
-dbrow	6480	konar_drakes	skill_slayer	configs/slayer_master_task.dbrow	high	slayer master task; slayer
-dbrow	6469	konar_dustdevils	skill_slayer	configs/slayer_master_task.dbrow	high	slayer master task; slayer
-dbrow	6483	konar_firegiants	skill_slayer	configs/slayer_master_task.dbrow	high	slayer master task; slayer
-dbrow	6461	konar_fossilwyverns	skill_slayer	configs/slayer_master_task.dbrow	high	slayer master task; slayer
-dbrow	6470	konar_gargoyles	skill_slayer	configs/slayer_master_task.dbrow	high	slayer master task; slayer
-dbrow	6472	konar_greaterdemons	skill_slayer	configs/slayer_master_task.dbrow	high	slayer master task; slayer
-dbrow	6476	konar_hellhounds	skill_slayer	configs/slayer_master_task.dbrow	high	slayer master task; slayer
-dbrow	6481	konar_hydras	skill_slayer	configs/slayer_master_task.dbrow	high	slayer master task; slayer
-dbrow	6466	konar_jellies	skill_slayer	configs/slayer_master_task.dbrow	high	slayer master task; slayer
-dbrow	6484	konar_kalphite	skill_slayer	configs/slayer_master_task.dbrow	high	slayer master task; slayer
-dbrow	6458	konar_kurask	skill_slayer	configs/slayer_master_task.dbrow	high	slayer master task; slayer
-dbrow	6450	konar_lesser_nagua	skill_slayer	configs/slayer_master_task.dbrow	high	slayer master task; slayer
-dbrow	6475	konar_lizardmen	skill_slayer	configs/slayer_master_task.dbrow	high	slayer master task; slayer
-dbrow	6488	konar_metaldragons	skill_slayer	configs/slayer_master_task.dbrow	high	slayer master task; slayer
-dbrow	6454	konar_mutatedzygomites	skill_slayer	configs/slayer_master_task.dbrow	high	slayer master task; slayer
-dbrow	6474	konar_nechryael	skill_slayer	configs/slayer_master_task.dbrow	high	slayer master task; slayer
-dbrow	6463	konar_reddragons	skill_slayer	configs/slayer_master_task.dbrow	high	slayer master task; slayer
-dbrow	6460	konar_skeletalwyverns	skill_slayer	configs/slayer_master_task.dbrow	high	slayer master task; slayer
-dbrow	6473	konar_smokedevil	skill_slayer	configs/slayer_master_task.dbrow	high	slayer master task; slayer
-dbrow	6467	konar_trolls	skill_slayer	configs/slayer_master_task.dbrow	high	slayer master task; slayer
-dbrow	6457	konar_turoth	skill_slayer	configs/slayer_master_task.dbrow	high	slayer master task; slayer
-dbrow	6452	konar_vampyres	skill_slayer	configs/slayer_master_task.dbrow	high	slayer master task; slayer
-dbrow	6451	konar_warpedcreatures	skill_slayer	configs/slayer_master_task.dbrow	high	slayer master task; slayer
-dbrow	6456	konar_waterfiends	skill_slayer	configs/slayer_master_task.dbrow	high	slayer master task; slayer
-dbrow	6479	konar_wyrms	skill_slayer	configs/slayer_master_task.dbrow	high	slayer master task; slayer
-dbrow	6574	krystillia_abyssaldemons	skill_slayer	configs/slayer_master_task.dbrow	high	slayer master task; slayer
-dbrow	6600	krystillia_ankou	skill_slayer	configs/slayer_master_task.dbrow	high	slayer master task; slayer
-dbrow	6606	krystillia_aviansies	skill_slayer	configs/slayer_master_task.dbrow	high	slayer master task; slayer
-dbrow	6591	krystillia_bandits	skill_slayer	configs/slayer_master_task.dbrow	high	slayer master task; slayer
-dbrow	6598	krystillia_bears	skill_slayer	configs/slayer_master_task.dbrow	high	slayer master task; slayer
-dbrow	6605	krystillia_blackdemons	skill_slayer	configs/slayer_master_task.dbrow	high	slayer master task; slayer
-dbrow	6590	krystillia_blackdragons	skill_slayer	configs/slayer_master_task.dbrow	high	slayer master task; slayer
-dbrow	6579	krystillia_blackknight	skill_slayer	configs/slayer_master_task.dbrow	high	slayer master task; slayer
-dbrow	6583	krystillia_bloodveld	skill_slayer	configs/slayer_master_task.dbrow	high	slayer master task; slayer
-dbrow	6609	krystillia_boss	skill_slayer	configs/slayer_master_task.dbrow	high	slayer master task; slayer
-dbrow		maplink_0_39_53_21_36_up	ladders_stairs	configs/maplink.dbrow	low	spiral stairs; square unknown
-dbrow	6584	krystillia_chaosdruids	skill_slayer	configs/slayer_master_task.dbrow	high	slayer master task; slayer
-dbrow	6589	krystillia_darkwarriors	skill_slayer	configs/slayer_master_task.dbrow	high	slayer master task; slayer
-dbrow	6575	krystillia_dustdevils	skill_slayer	configs/slayer_master_task.dbrow	high	slayer master task; slayer
-dbrow	6599	krystillia_earthwarriors	skill_slayer	configs/slayer_master_task.dbrow	high	slayer master task; slayer
-dbrow	6592	krystillia_ents	skill_slayer	configs/slayer_master_task.dbrow	high	slayer master task; slayer
-dbrow	6608	krystillia_firegiants	skill_slayer	configs/slayer_master_task.dbrow	high	slayer master task; slayer
-dbrow	6610	krystillia_greaterdemons	skill_slayer	configs/slayer_master_task.dbrow	high	slayer master task; slayer
-dbrow	6588	krystillia_greendragons	skill_slayer	configs/slayer_master_task.dbrow	high	slayer master task; slayer
-dbrow	6604	krystillia_hellhounds	skill_slayer	configs/slayer_master_task.dbrow	high	slayer master task; slayer
-dbrow	6582	krystillia_hillgiants	skill_slayer	configs/slayer_master_task.dbrow	high	slayer master task; slayer
-dbrow	6601	krystillia_icegiants	skill_slayer	configs/slayer_master_task.dbrow	high	slayer master task; slayer
-dbrow	6607	krystillia_icewarriors	skill_slayer	configs/slayer_master_task.dbrow	high	slayer master task; slayer
-dbrow	6577	krystillia_jellies	skill_slayer	configs/slayer_master_task.dbrow	high	slayer master task; slayer
-dbrow	6587	krystillia_lavadragons	skill_slayer	configs/slayer_master_task.dbrow	high	slayer master task; slayer
-dbrow	6585	krystillia_lesserdemons	skill_slayer	configs/slayer_master_task.dbrow	high	slayer master task; slayer
-dbrow	14352	league_task_complete_tzhaarketraks_first_challenge	seasonal	configs/league_tasks.dbrow	medium	league task action; near seasonal
-dbrow	6603	krystillia_magicaxes	skill_slayer	configs/slayer_master_task.dbrow	high	slayer master task; slayer
-dbrow	6595	krystillia_mammoths	skill_slayer	configs/slayer_master_task.dbrow	high	slayer master task; slayer
-dbrow	6581	krystillia_mossgiants	skill_slayer	configs/slayer_master_task.dbrow	high	slayer master task; slayer
-dbrow	6576	krystillia_nechryael	skill_slayer	configs/slayer_master_task.dbrow	high	slayer master task; slayer
-dbrow	6578	krystillia_pirates	skill_slayer	configs/slayer_master_task.dbrow	high	slayer master task; slayer
-dbrow	6586	krystillia_revenants	skill_slayer	configs/slayer_master_task.dbrow	high	slayer master task; slayer
-dbrow	6594	krystillia_rogues	skill_slayer	configs/slayer_master_task.dbrow	high	slayer master task; slayer
-dbrow	6597	krystillia_scorpions	skill_slayer	configs/slayer_master_task.dbrow	high	slayer master task; slayer
-dbrow	6593	krystillia_skeletons	skill_slayer	configs/slayer_master_task.dbrow	high	slayer master task; slayer
-dbrow	6596	krystillia_spiders	skill_slayer	configs/slayer_master_task.dbrow	high	slayer master task; slayer
-dbrow	6602	krystillia_spiritualgwd	skill_slayer	configs/slayer_master_task.dbrow	high	slayer master task; slayer
-dbrow	6580	krystillia_zombies	skill_slayer	configs/slayer_master_task.dbrow	high	slayer master task; slayer
-dbrow	5157	lava_from_earthaltar	skill_runecraft	configs/runecraft_combo.dbrow	high	combo rune recipe; runecraft
-dbrow	5158	lava_from_firealtar	skill_runecraft	configs/runecraft_combo.dbrow	high	combo rune recipe; runecraft
-dbrow	16210	leagues_birds	skill_slayer	configs/slayer_master_task.dbrow	medium	slayer master task; slayer
-dbrow	16208	leagues_cows	skill_slayer	configs/slayer_master_task.dbrow	medium	slayer master task; slayer
-dbrow	16179	leagues_echo_amoxliatl	seasonal	configs/leagues_echo_bosses.dbrow	high	leagues echo boss; seasonal
-dbrow	4218	leagues_echo_cerberus	seasonal	configs/leagues_echo_bosses.dbrow	high	leagues echo boss; seasonal
-dbrow	4220	leagues_echo_dagannoth_kings	seasonal	configs/leagues_echo_bosses.dbrow	high	leagues echo boss; seasonal
-dbrow	4222	leagues_echo_grotesque_guardians	seasonal	configs/leagues_echo_bosses.dbrow	high	leagues echo boss; seasonal
-dbrow	4225	leagues_echo_hespori	seasonal	configs/leagues_echo_bosses.dbrow	high	leagues echo boss; seasonal
-dbrow	4223	leagues_echo_hunleff	seasonal	configs/leagues_echo_bosses.dbrow	high	leagues echo boss; seasonal
-dbrow	4219	leagues_echo_kalphite_queen	seasonal	configs/leagues_echo_bosses.dbrow	high	leagues echo boss; seasonal
-dbrow	4224	leagues_echo_kbd	seasonal	configs/leagues_echo_bosses.dbrow	high	leagues echo boss; seasonal
-dbrow	4226	leagues_echo_sol_heredit	seasonal	configs/leagues_echo_bosses.dbrow	high	leagues echo boss; seasonal
-dbrow	4221	leagues_echo_thermonuclear_smoke_devil	seasonal	configs/leagues_echo_bosses.dbrow	high	leagues echo boss; seasonal
-dbrow	17037	left_point	areas/area_guthixian_archive	configs/guthixian_archive.dbrow	high	tfa_ stem; table home
-dbrow	4270	magic_enchant_diamond_amulet	skill_magic	configs/magic_enchant.dbrow	high	enchant table; magic
-dbrow	4272	magic_enchant_diamond_bracelet	skill_magic	configs/magic_enchant.dbrow	high	enchant table; magic
-dbrow	4273	magic_enchant_diamond_necklace	skill_magic	configs/magic_enchant.dbrow	high	enchant table; magic
-dbrow	4271	magic_enchant_diamond_ring	skill_magic	configs/magic_enchant.dbrow	high	enchant table; magic
-dbrow	4275	magic_enchant_dragonstone_amulet	skill_magic	configs/magic_enchant.dbrow	high	enchant table; magic
-dbrow	4278	magic_enchant_dragonstone_bracelet	skill_magic	configs/magic_enchant.dbrow	high	enchant table; magic
-dbrow	4277	magic_enchant_dragonstone_necklace	skill_magic	configs/magic_enchant.dbrow	high	enchant table; magic
-dbrow	4276	magic_enchant_dragonstone_ring	skill_magic	configs/magic_enchant.dbrow	high	enchant table; magic
-dbrow	4247	magic_enchant_emerald_amulet	skill_magic	configs/magic_enchant.dbrow	high	enchant table; magic
-dbrow	4251	magic_enchant_emerald_bracelet	skill_magic	configs/magic_enchant.dbrow	high	enchant table; magic
-dbrow	4250	magic_enchant_emerald_necklace	skill_magic	configs/magic_enchant.dbrow	high	enchant table; magic
-dbrow	4249	magic_enchant_emerald_ring	skill_magic	configs/magic_enchant.dbrow	high	enchant table; magic
-dbrow	4252	magic_enchant_jade_amulet	skill_magic	configs/magic_enchant.dbrow	high	enchant table; magic
-dbrow	4255	magic_enchant_jade_bracelet	skill_magic	configs/magic_enchant.dbrow	high	enchant table; magic
-dbrow	4254	magic_enchant_jade_necklace	skill_magic	configs/magic_enchant.dbrow	high	enchant table; magic
-dbrow	4253	magic_enchant_jade_ring	skill_magic	configs/magic_enchant.dbrow	high	enchant table; magic
-dbrow	4291	magic_enchant_magictraining_cube1	skill_magic	configs/magic_enchant.dbrow	high	enchant table; magic
-dbrow	4295	magic_enchant_magictraining_cube2	skill_magic	configs/magic_enchant.dbrow	high	enchant table; magic
-dbrow	4299	magic_enchant_magictraining_cube3	skill_magic	configs/magic_enchant.dbrow	high	enchant table; magic
-dbrow	4303	magic_enchant_magictraining_cube4	skill_magic	configs/magic_enchant.dbrow	high	enchant table; magic
-dbrow	4307	magic_enchant_magictraining_cube5	skill_magic	configs/magic_enchant.dbrow	high	enchant table; magic
-dbrow	4311	magic_enchant_magictraining_cube6	skill_magic	configs/magic_enchant.dbrow	high	enchant table; magic
-dbrow	4315	magic_enchant_magictraining_cube7	skill_magic	configs/magic_enchant.dbrow	high	enchant table; magic
-dbrow	4290	magic_enchant_magictraining_cylinder1	skill_magic	configs/magic_enchant.dbrow	high	enchant table; magic
-dbrow	4294	magic_enchant_magictraining_cylinder2	skill_magic	configs/magic_enchant.dbrow	high	enchant table; magic
-dbrow	4298	magic_enchant_magictraining_cylinder3	skill_magic	configs/magic_enchant.dbrow	high	enchant table; magic
-dbrow	4302	magic_enchant_magictraining_cylinder4	skill_magic	configs/magic_enchant.dbrow	high	enchant table; magic
-dbrow	4306	magic_enchant_magictraining_cylinder5	skill_magic	configs/magic_enchant.dbrow	high	enchant table; magic
-dbrow	4310	magic_enchant_magictraining_cylinder6	skill_magic	configs/magic_enchant.dbrow	high	enchant table; magic
-dbrow	4314	magic_enchant_magictraining_cylinder7	skill_magic	configs/magic_enchant.dbrow	high	enchant table; magic
-dbrow	4319	magic_enchant_magictraining_dragonstone1	skill_magic	configs/magic_enchant.dbrow	high	enchant table; magic
-dbrow	4320	magic_enchant_magictraining_dragonstone2	skill_magic	configs/magic_enchant.dbrow	high	enchant table; magic
-dbrow	4321	magic_enchant_magictraining_dragonstone3	skill_magic	configs/magic_enchant.dbrow	high	enchant table; magic
-dbrow	4322	magic_enchant_magictraining_dragonstone4	skill_magic	configs/magic_enchant.dbrow	high	enchant table; magic
-dbrow	4323	magic_enchant_magictraining_dragonstone5	skill_magic	configs/magic_enchant.dbrow	high	enchant table; magic
-dbrow	4324	magic_enchant_magictraining_dragonstone6	skill_magic	configs/magic_enchant.dbrow	high	enchant table; magic
-dbrow	4325	magic_enchant_magictraining_dragonstone7	skill_magic	configs/magic_enchant.dbrow	high	enchant table; magic
-dbrow	4292	magic_enchant_magictraining_icosahendron1	skill_magic	configs/magic_enchant.dbrow	high	enchant table; magic
-dbrow	4296	magic_enchant_magictraining_icosahendron2	skill_magic	configs/magic_enchant.dbrow	high	enchant table; magic
-dbrow	4300	magic_enchant_magictraining_icosahendron3	skill_magic	configs/magic_enchant.dbrow	high	enchant table; magic
-dbrow	1179	cluehelper_challenge_question_hickton	minigames/game_trail	configs/trail.dbrow	high	clue challenge question; table home
-dbrow	4304	magic_enchant_magictraining_icosahendron4	skill_magic	configs/magic_enchant.dbrow	high	enchant table; magic
-dbrow	4308	magic_enchant_magictraining_icosahendron5	skill_magic	configs/magic_enchant.dbrow	high	enchant table; magic
-dbrow	4312	magic_enchant_magictraining_icosahendron6	skill_magic	configs/magic_enchant.dbrow	high	enchant table; magic
-dbrow	4316	magic_enchant_magictraining_icosahendron7	skill_magic	configs/magic_enchant.dbrow	high	enchant table; magic
-dbrow	4293	magic_enchant_magictraining_pentamid1	skill_magic	configs/magic_enchant.dbrow	high	enchant table; magic
-dbrow	4297	magic_enchant_magictraining_pentamid2	skill_magic	configs/magic_enchant.dbrow	high	enchant table; magic
-dbrow	4301	magic_enchant_magictraining_pentamid3	skill_magic	configs/magic_enchant.dbrow	high	enchant table; magic
-dbrow	4305	magic_enchant_magictraining_pentamid4	skill_magic	configs/magic_enchant.dbrow	high	enchant table; magic
-dbrow	4309	magic_enchant_magictraining_pentamid5	skill_magic	configs/magic_enchant.dbrow	high	enchant table; magic
-dbrow	4313	magic_enchant_magictraining_pentamid6	skill_magic	configs/magic_enchant.dbrow	high	enchant table; magic
-dbrow	4317	magic_enchant_magictraining_pentamid7	skill_magic	configs/magic_enchant.dbrow	high	enchant table; magic
-dbrow	4280	magic_enchant_onyx_amulet	skill_magic	configs/magic_enchant.dbrow	high	enchant table; magic
-dbrow	4282	magic_enchant_onyx_bracelet	skill_magic	configs/magic_enchant.dbrow	high	enchant table; magic
-dbrow	4281	magic_enchant_onyx_necklace	skill_magic	configs/magic_enchant.dbrow	high	enchant table; magic
-dbrow	4283	magic_enchant_onyx_ring	skill_magic	configs/magic_enchant.dbrow	high	enchant table; magic
-dbrow	2454	bh_shop_data_emblem_6	minigames/game_bountyhunter	configs/bountyhunter.dbrow	high	bh_shop_data emblem; names bountyhunter
-dbrow	4239	magic_enchant_opal_amulet	skill_magic	configs/magic_enchant.dbrow	high	enchant table; magic
-dbrow	4242	magic_enchant_opal_bracelet	skill_magic	configs/magic_enchant.dbrow	high	enchant table; magic
-dbrow	4241	magic_enchant_opal_necklace	skill_magic	configs/magic_enchant.dbrow	high	enchant table; magic
-dbrow	4240	magic_enchant_opal_ring	skill_magic	configs/magic_enchant.dbrow	high	enchant table; magic
-dbrow	4248	magic_enchant_prenature_amulet	skill_magic	configs/magic_enchant.dbrow	high	enchant table; magic
-dbrow	4259	magic_enchant_ruby_amulet	skill_magic	configs/magic_enchant.dbrow	high	enchant table; magic
-dbrow	4262	magic_enchant_ruby_bracelet	skill_magic	configs/magic_enchant.dbrow	high	enchant table; magic
-dbrow	13724	league_task_defeat_a_crocodile	seasonal	configs/league_tasks.dbrow	medium	league task action; near seasonal
-dbrow	4261	magic_enchant_ruby_necklace	skill_magic	configs/magic_enchant.dbrow	high	enchant table; magic
-dbrow	4260	magic_enchant_ruby_ring	skill_magic	configs/magic_enchant.dbrow	high	enchant table; magic
-dbrow	4235	magic_enchant_sapphire_amulet	skill_magic	configs/magic_enchant.dbrow	high	enchant table; magic
-dbrow	4238	magic_enchant_sapphire_bracelet	skill_magic	configs/magic_enchant.dbrow	high	enchant table; magic
-dbrow	4237	magic_enchant_sapphire_necklace	skill_magic	configs/magic_enchant.dbrow	high	enchant table; magic
-dbrow	4236	magic_enchant_sapphire_ring	skill_magic	configs/magic_enchant.dbrow	high	enchant table; magic
-dbrow	16936	magic_enchant_silver_sickle_diamond	skill_magic	configs/magic_enchant.dbrow	high	enchant table; magic
-dbrow	4258	magic_enchant_silver_sickle_emerald	skill_magic	configs/magic_enchant.dbrow	high	enchant table; magic
-dbrow	4269	magic_enchant_silver_sickle_ruby	skill_magic	configs/magic_enchant.dbrow	high	enchant table; magic
-dbrow	16934	magic_enchant_silvthrill_rod	skill_magic	configs/magic_enchant.dbrow	high	enchant table; magic
-dbrow	16935	magic_enchant_silvthrill_rod2	skill_magic	configs/magic_enchant.dbrow	high	enchant table; magic
-dbrow	4264	magic_enchant_topaz_amulet	skill_magic	configs/magic_enchant.dbrow	high	enchant table; magic
-dbrow	4267	magic_enchant_topaz_bracelet	skill_magic	configs/magic_enchant.dbrow	high	enchant table; magic
-dbrow	4266	magic_enchant_topaz_necklace	skill_magic	configs/magic_enchant.dbrow	high	enchant table; magic
-dbrow	4265	magic_enchant_topaz_ring	skill_magic	configs/magic_enchant.dbrow	high	enchant table; magic
-dbrow	4274	magic_enchant_unstrung_diamond_amulet	skill_magic	configs/magic_enchant.dbrow	high	enchant table; magic
-dbrow	4279	magic_enchant_unstrung_dragonstone_amulet	skill_magic	configs/magic_enchant.dbrow	high	enchant table; magic
-dbrow	4256	magic_enchant_unstrung_emerald_amulet	skill_magic	configs/magic_enchant.dbrow	high	enchant table; magic
-dbrow	4257	magic_enchant_unstrung_jade_amulet	skill_magic	configs/magic_enchant.dbrow	high	enchant table; magic
-dbrow	4284	magic_enchant_unstrung_onyx_amulet	skill_magic	configs/magic_enchant.dbrow	high	enchant table; magic
-dbrow	4246	magic_enchant_unstrung_opal_amulet	skill_magic	configs/magic_enchant.dbrow	high	enchant table; magic
-dbrow	4263	magic_enchant_unstrung_ruby_amulet	skill_magic	configs/magic_enchant.dbrow	high	enchant table; magic
-dbrow	4245	magic_enchant_unstrung_sapphire_amulet	skill_magic	configs/magic_enchant.dbrow	high	enchant table; magic
-dbrow	4268	magic_enchant_unstrung_topaz_amulet	skill_magic	configs/magic_enchant.dbrow	high	enchant table; magic
-dbrow	4289	magic_enchant_unstrung_zenyte_amulet	skill_magic	configs/magic_enchant.dbrow	high	enchant table; magic
-dbrow	4285	magic_enchant_zenyte_amulet	skill_magic	configs/magic_enchant.dbrow	high	enchant table; magic
-dbrow	4287	magic_enchant_zenyte_bracelet	skill_magic	configs/magic_enchant.dbrow	high	enchant table; magic
-dbrow	4286	magic_enchant_zenyte_necklace	skill_magic	configs/magic_enchant.dbrow	high	enchant table; magic
-dbrow	4288	magic_enchant_zenyte_ring	skill_magic	configs/magic_enchant.dbrow	high	enchant table; magic
-dbrow	7008	marim_teleport	seasonal	configs/teleports.dbrow	medium	league dock teleport; near seasonal
-dbrow	6638	mazchna_banshees	skill_slayer	configs/slayer_master_task.dbrow	high	slayer master task; slayer
-dbrow	6613	mazchna_bats	skill_slayer	configs/slayer_master_task.dbrow	high	slayer master task; slayer
-dbrow	6617	mazchna_bears	skill_slayer	configs/slayer_master_task.dbrow	high	slayer master task; slayer
-dbrow	6622	mazchna_catablepon	skill_slayer	configs/slayer_master_task.dbrow	high	slayer master task; slayer
-dbrow	6614	mazchna_cavebugs	skill_slayer	configs/slayer_master_task.dbrow	high	slayer master task; slayer
-dbrow	27	quest_deserttreasure	quests/quest_deserttreasure	configs/deserttreasure.dbrow	medium	quest row for deserttreasure
-dbrow	6619	mazchna_cavecrawlers	skill_slayer	configs/slayer_master_task.dbrow	high	slayer master task; slayer
-dbrow	6627	mazchna_caveslimes	skill_slayer	configs/slayer_master_task.dbrow	high	slayer master task; slayer
-dbrow	6631	mazchna_cockatrice	skill_slayer	configs/slayer_master_task.dbrow	high	slayer master task; slayer
-dbrow	6611	mazchna_crabs	skill_slayer	configs/slayer_master_task.dbrow	high	slayer master task; slayer
-dbrow	6637	mazchna_crawlinghands	skill_slayer	configs/slayer_master_task.dbrow	high	slayer master task; slayer
-dbrow	6624	mazchna_dogs	skill_slayer	configs/slayer_master_task.dbrow	high	slayer master task; slayer
-dbrow	6623	mazchna_fleshcrawlers	skill_slayer	configs/slayer_master_task.dbrow	high	slayer master task; slayer
-dbrow	6618	mazchna_ghosts	skill_slayer	configs/slayer_master_task.dbrow	high	slayer master task; slayer
-dbrow	6639	mazchna_ghouls	skill_slayer	configs/slayer_master_task.dbrow	high	slayer master task; slayer
-dbrow	6630	mazchna_hillgiants	skill_slayer	configs/slayer_master_task.dbrow	high	slayer master task; slayer
-dbrow	6626	mazchna_hobgoblins	skill_slayer	configs/slayer_master_task.dbrow	high	slayer master task; slayer
-dbrow	6615	mazchna_icewarriors	skill_slayer	configs/slayer_master_task.dbrow	high	slayer master task; slayer
-dbrow	6620	mazchna_kalphite	skill_slayer	configs/slayer_master_task.dbrow	high	slayer master task; slayer
-dbrow	6633	mazchna_killerwatts	skill_slayer	configs/slayer_master_task.dbrow	high	slayer master task; slayer
-dbrow	6628	mazchna_lizards	skill_slayer	configs/slayer_master_task.dbrow	high	slayer master task; slayer
-dbrow	6635	mazchna_mogres	skill_slayer	configs/slayer_master_task.dbrow	high	slayer master task; slayer
-dbrow	6634	mazchna_pyrefiends	skill_slayer	configs/slayer_master_task.dbrow	high	slayer master task; slayer
-dbrow	6629	mazchna_rockslugs	skill_slayer	configs/slayer_master_task.dbrow	high	slayer master task; slayer
-dbrow	6612	mazchna_scorpions	skill_slayer	configs/slayer_master_task.dbrow	high	slayer master task; slayer
-dbrow	6632	mazchna_shades	skill_slayer	configs/slayer_master_task.dbrow	high	slayer master task; slayer
-dbrow	6636	mazchna_skeletons	skill_slayer	configs/slayer_master_task.dbrow	high	slayer master task; slayer
-dbrow	6640	mazchna_vampyres	skill_slayer	configs/slayer_master_task.dbrow	high	slayer master task; slayer
-dbrow	6621	mazchna_wallbeasts	skill_slayer	configs/slayer_master_task.dbrow	high	slayer master task; slayer
-dbrow	6625	mazchna_wolves	skill_slayer	configs/slayer_master_task.dbrow	high	slayer master task; slayer
-dbrow	6616	mazchna_zombies	skill_slayer	configs/slayer_master_task.dbrow	high	slayer master task; slayer
-dbrow	5168	mist_from_airaltar	skill_runecraft	configs/runecraft_combo.dbrow	high	combo rune recipe; runecraft
-dbrow	5167	mist_from_wateraltar	skill_runecraft	configs/runecraft_combo.dbrow	high	combo rune recipe; runecraft
-dbrow	7186	mortimer_aberrantspectres	skill_slayer	configs/slayer_master_task.dbrow	high	slayer master task; slayer
-dbrow	7196	mortimer_abyssaldemons	skill_slayer	configs/slayer_master_task.dbrow	high	slayer master task; slayer
-dbrow	7193	mortimer_aquanites	skill_slayer	configs/slayer_master_task.dbrow	high	slayer master task; slayer
-dbrow	7198	mortimer_araxytes	skill_slayer	configs/slayer_master_task.dbrow	high	slayer master task; slayer
-dbrow	7174	mortimer_banshees	skill_slayer	configs/slayer_master_task.dbrow	high	slayer master task; slayer
-dbrow	7187	mortimer_basilisks	skill_slayer	configs/slayer_master_task.dbrow	high	slayer master task; slayer
-dbrow	7179	mortimer_bloodveld	skill_slayer	configs/slayer_master_task.dbrow	high	slayer master task; slayer
-dbrow	7173	mortimer_cavecrawlers	skill_slayer	configs/slayer_master_task.dbrow	high	slayer master task; slayer
-dbrow	7185	mortimer_cavehorrors	skill_slayer	configs/slayer_master_task.dbrow	high	slayer master task; slayer
-dbrow	7176	mortimer_cockatrice	skill_slayer	configs/slayer_master_task.dbrow	high	slayer master task; slayer
-dbrow	7172	mortimer_crawlinghands	skill_slayer	configs/slayer_master_task.dbrow	high	slayer master task; slayer
-dbrow	7182	mortimer_custodians	skill_slayer	configs/slayer_master_task.dbrow	high	slayer master task; slayer
+dbrow	3826	hw24_pumpkin_byface_white_derp	seasonal	transmog.dbrow	high	halloween reward transmog; seasonal
+dbrow	3840	hw24_pumpkin_byface_white_evil	seasonal	transmog.dbrow	high	halloween reward transmog; seasonal
+dbrow	3687	hw24_pumpkin_byface_white_ew	seasonal	transmog.dbrow	high	halloween reward transmog; seasonal
+dbrow	3854	hw24_pumpkin_byface_white_grr	seasonal	transmog.dbrow	high	halloween reward transmog; seasonal
+dbrow	3868	hw24_pumpkin_byface_white_meh	seasonal	transmog.dbrow	high	halloween reward transmog; seasonal
+dbrow	3882	hw24_pumpkin_byface_white_oh	seasonal	transmog.dbrow	high	halloween reward transmog; seasonal
+dbrow	3896	hw24_pumpkin_byface_white_sad	seasonal	transmog.dbrow	high	halloween reward transmog; seasonal
+dbrow	3910	hw24_pumpkin_byface_white_woo	seasonal	transmog.dbrow	high	halloween reward transmog; seasonal
+dbrow	3924	hw24_pumpkin_byface_white_yay	seasonal	transmog.dbrow	high	halloween reward transmog; seasonal
+dbrow	3828	hw24_pumpkin_byface_yellow_derp	seasonal	transmog.dbrow	high	halloween reward transmog; seasonal
+dbrow	3842	hw24_pumpkin_byface_yellow_evil	seasonal	transmog.dbrow	high	halloween reward transmog; seasonal
+dbrow	3814	hw24_pumpkin_byface_yellow_ew	seasonal	transmog.dbrow	high	halloween reward transmog; seasonal
+dbrow	3856	hw24_pumpkin_byface_yellow_grr	seasonal	transmog.dbrow	high	halloween reward transmog; seasonal
+dbrow	3870	hw24_pumpkin_byface_yellow_meh	seasonal	transmog.dbrow	high	halloween reward transmog; seasonal
+dbrow	3884	hw24_pumpkin_byface_yellow_oh	seasonal	transmog.dbrow	high	halloween reward transmog; seasonal
+dbrow	3898	hw24_pumpkin_byface_yellow_sad	seasonal	transmog.dbrow	high	halloween reward transmog; seasonal
+dbrow	3912	hw24_pumpkin_byface_yellow_woo	seasonal	transmog.dbrow	high	halloween reward transmog; seasonal
+dbrow	3926	hw24_pumpkin_byface_yellow_yay	seasonal	transmog.dbrow	high	halloween reward transmog; seasonal
+dbrow	9653	iceplateau_teleport	seasonal	teleports.dbrow	medium	league dock teleport; near seasonal
+dbrow	16693	icyene_burst	areas/area_castle_drakan	castle_drakan.dbrow	medium	icyene burst; near drakan rows
+dbrow	16452	ivan_drakan_stats	areas/area_castle_drakan	castle_drakan.dbrow	high	ivan drakan fight ally
+dbrow	6926	jagex_bingo_event1	general	bingo_events.dbrow	medium	bingo event; names bingo, general
+dbrow	9652	khazard_teleport	seasonal	teleports.dbrow	medium	league dock teleport; near seasonal
+dbrow	6468	konar_aberrantspectres	skill_slayer	slayer_master_task.dbrow	high	slayer master task; slayer
+dbrow	6487	konar_abyssaldemons	skill_slayer	slayer_master_task.dbrow	high	slayer master task; slayer
+dbrow	6462	konar_ankou	skill_slayer	slayer_master_task.dbrow	high	slayer master task; slayer
+dbrow	6471	konar_aviansies	skill_slayer	slayer_master_task.dbrow	high	slayer master task; slayer
+dbrow	6453	konar_basilisks	skill_slayer	slayer_master_task.dbrow	high	slayer master task; slayer
+dbrow	6486	konar_blackdemons	skill_slayer	slayer_master_task.dbrow	high	slayer master task; slayer
+dbrow	6465	konar_blackdragons	skill_slayer	slayer_master_task.dbrow	high	slayer master task; slayer
+dbrow	6485	konar_bloodveld	skill_slayer	slayer_master_task.dbrow	high	slayer master task; slayer
+dbrow	6459	konar_bluedragons	skill_slayer	slayer_master_task.dbrow	high	slayer master task; slayer
+dbrow	6478	konar_boss	skill_slayer	slayer_master_task.dbrow	high	slayer master task; slayer
+dbrow	6455	konar_brinerats	skill_slayer	slayer_master_task.dbrow	high	slayer master task; slayer
+dbrow	6482	konar_cavekraken	skill_slayer	slayer_master_task.dbrow	high	slayer master task; slayer
+dbrow	6477	konar_dagannoth	skill_slayer	slayer_master_task.dbrow	high	slayer master task; slayer
+dbrow	6464	konar_darkbeasts	skill_slayer	slayer_master_task.dbrow	high	slayer master task; slayer
+dbrow	6480	konar_drakes	skill_slayer	slayer_master_task.dbrow	high	slayer master task; slayer
+dbrow	6469	konar_dustdevils	skill_slayer	slayer_master_task.dbrow	high	slayer master task; slayer
+dbrow	6483	konar_firegiants	skill_slayer	slayer_master_task.dbrow	high	slayer master task; slayer
+dbrow	6461	konar_fossilwyverns	skill_slayer	slayer_master_task.dbrow	high	slayer master task; slayer
+dbrow	6470	konar_gargoyles	skill_slayer	slayer_master_task.dbrow	high	slayer master task; slayer
+dbrow	6472	konar_greaterdemons	skill_slayer	slayer_master_task.dbrow	high	slayer master task; slayer
+dbrow	6476	konar_hellhounds	skill_slayer	slayer_master_task.dbrow	high	slayer master task; slayer
+dbrow	6481	konar_hydras	skill_slayer	slayer_master_task.dbrow	high	slayer master task; slayer
+dbrow	6466	konar_jellies	skill_slayer	slayer_master_task.dbrow	high	slayer master task; slayer
+dbrow	6484	konar_kalphite	skill_slayer	slayer_master_task.dbrow	high	slayer master task; slayer
+dbrow	6458	konar_kurask	skill_slayer	slayer_master_task.dbrow	high	slayer master task; slayer
+dbrow	6450	konar_lesser_nagua	skill_slayer	slayer_master_task.dbrow	high	slayer master task; slayer
+dbrow	6475	konar_lizardmen	skill_slayer	slayer_master_task.dbrow	high	slayer master task; slayer
+dbrow	6488	konar_metaldragons	skill_slayer	slayer_master_task.dbrow	high	slayer master task; slayer
+dbrow	6454	konar_mutatedzygomites	skill_slayer	slayer_master_task.dbrow	high	slayer master task; slayer
+dbrow	6474	konar_nechryael	skill_slayer	slayer_master_task.dbrow	high	slayer master task; slayer
+dbrow	6463	konar_reddragons	skill_slayer	slayer_master_task.dbrow	high	slayer master task; slayer
+dbrow	6460	konar_skeletalwyverns	skill_slayer	slayer_master_task.dbrow	high	slayer master task; slayer
+dbrow	6473	konar_smokedevil	skill_slayer	slayer_master_task.dbrow	high	slayer master task; slayer
+dbrow	6467	konar_trolls	skill_slayer	slayer_master_task.dbrow	high	slayer master task; slayer
+dbrow	6457	konar_turoth	skill_slayer	slayer_master_task.dbrow	high	slayer master task; slayer
+dbrow	6452	konar_vampyres	skill_slayer	slayer_master_task.dbrow	high	slayer master task; slayer
+dbrow	6451	konar_warpedcreatures	skill_slayer	slayer_master_task.dbrow	high	slayer master task; slayer
+dbrow	6456	konar_waterfiends	skill_slayer	slayer_master_task.dbrow	high	slayer master task; slayer
+dbrow	6479	konar_wyrms	skill_slayer	slayer_master_task.dbrow	high	slayer master task; slayer
+dbrow	6574	krystillia_abyssaldemons	skill_slayer	slayer_master_task.dbrow	high	slayer master task; slayer
+dbrow	6600	krystillia_ankou	skill_slayer	slayer_master_task.dbrow	high	slayer master task; slayer
+dbrow	6606	krystillia_aviansies	skill_slayer	slayer_master_task.dbrow	high	slayer master task; slayer
+dbrow	6591	krystillia_bandits	skill_slayer	slayer_master_task.dbrow	high	slayer master task; slayer
+dbrow	6598	krystillia_bears	skill_slayer	slayer_master_task.dbrow	high	slayer master task; slayer
+dbrow	6605	krystillia_blackdemons	skill_slayer	slayer_master_task.dbrow	high	slayer master task; slayer
+dbrow	6590	krystillia_blackdragons	skill_slayer	slayer_master_task.dbrow	high	slayer master task; slayer
+dbrow	6579	krystillia_blackknight	skill_slayer	slayer_master_task.dbrow	high	slayer master task; slayer
+dbrow	6583	krystillia_bloodveld	skill_slayer	slayer_master_task.dbrow	high	slayer master task; slayer
+dbrow	6609	krystillia_boss	skill_slayer	slayer_master_task.dbrow	high	slayer master task; slayer
+dbrow		maplink_0_39_53_21_36_up	ladders_stairs	maplink.dbrow	low	spiral stairs; square unknown
+dbrow	6584	krystillia_chaosdruids	skill_slayer	slayer_master_task.dbrow	high	slayer master task; slayer
+dbrow	6589	krystillia_darkwarriors	skill_slayer	slayer_master_task.dbrow	high	slayer master task; slayer
+dbrow	6575	krystillia_dustdevils	skill_slayer	slayer_master_task.dbrow	high	slayer master task; slayer
+dbrow	6599	krystillia_earthwarriors	skill_slayer	slayer_master_task.dbrow	high	slayer master task; slayer
+dbrow	6592	krystillia_ents	skill_slayer	slayer_master_task.dbrow	high	slayer master task; slayer
+dbrow	6608	krystillia_firegiants	skill_slayer	slayer_master_task.dbrow	high	slayer master task; slayer
+dbrow	6610	krystillia_greaterdemons	skill_slayer	slayer_master_task.dbrow	high	slayer master task; slayer
+dbrow	6588	krystillia_greendragons	skill_slayer	slayer_master_task.dbrow	high	slayer master task; slayer
+dbrow	6604	krystillia_hellhounds	skill_slayer	slayer_master_task.dbrow	high	slayer master task; slayer
+dbrow	6582	krystillia_hillgiants	skill_slayer	slayer_master_task.dbrow	high	slayer master task; slayer
+dbrow	6601	krystillia_icegiants	skill_slayer	slayer_master_task.dbrow	high	slayer master task; slayer
+dbrow	6607	krystillia_icewarriors	skill_slayer	slayer_master_task.dbrow	high	slayer master task; slayer
+dbrow	6577	krystillia_jellies	skill_slayer	slayer_master_task.dbrow	high	slayer master task; slayer
+dbrow	6587	krystillia_lavadragons	skill_slayer	slayer_master_task.dbrow	high	slayer master task; slayer
+dbrow	6585	krystillia_lesserdemons	skill_slayer	slayer_master_task.dbrow	high	slayer master task; slayer
+dbrow	14352	league_task_complete_tzhaarketraks_first_challenge	seasonal	league_tasks.dbrow	medium	league task action; near seasonal
+dbrow	6603	krystillia_magicaxes	skill_slayer	slayer_master_task.dbrow	high	slayer master task; slayer
+dbrow	6595	krystillia_mammoths	skill_slayer	slayer_master_task.dbrow	high	slayer master task; slayer
+dbrow	6581	krystillia_mossgiants	skill_slayer	slayer_master_task.dbrow	high	slayer master task; slayer
+dbrow	6576	krystillia_nechryael	skill_slayer	slayer_master_task.dbrow	high	slayer master task; slayer
+dbrow	6578	krystillia_pirates	skill_slayer	slayer_master_task.dbrow	high	slayer master task; slayer
+dbrow	6586	krystillia_revenants	skill_slayer	slayer_master_task.dbrow	high	slayer master task; slayer
+dbrow	6594	krystillia_rogues	skill_slayer	slayer_master_task.dbrow	high	slayer master task; slayer
+dbrow	6597	krystillia_scorpions	skill_slayer	slayer_master_task.dbrow	high	slayer master task; slayer
+dbrow	6593	krystillia_skeletons	skill_slayer	slayer_master_task.dbrow	high	slayer master task; slayer
+dbrow	6596	krystillia_spiders	skill_slayer	slayer_master_task.dbrow	high	slayer master task; slayer
+dbrow	6602	krystillia_spiritualgwd	skill_slayer	slayer_master_task.dbrow	high	slayer master task; slayer
+dbrow	6580	krystillia_zombies	skill_slayer	slayer_master_task.dbrow	high	slayer master task; slayer
+dbrow	5157	lava_from_earthaltar	skill_runecraft	runecraft_combo.dbrow	high	combo rune recipe; runecraft
+dbrow	5158	lava_from_firealtar	skill_runecraft	runecraft_combo.dbrow	high	combo rune recipe; runecraft
+dbrow	16210	leagues_birds	skill_slayer	slayer_master_task.dbrow	medium	slayer master task; slayer
+dbrow	16208	leagues_cows	skill_slayer	slayer_master_task.dbrow	medium	slayer master task; slayer
+dbrow	16179	leagues_echo_amoxliatl	seasonal	leagues_echo_bosses.dbrow	high	leagues echo boss; seasonal
+dbrow	4218	leagues_echo_cerberus	seasonal	leagues_echo_bosses.dbrow	high	leagues echo boss; seasonal
+dbrow	4220	leagues_echo_dagannoth_kings	seasonal	leagues_echo_bosses.dbrow	high	leagues echo boss; seasonal
+dbrow	4222	leagues_echo_grotesque_guardians	seasonal	leagues_echo_bosses.dbrow	high	leagues echo boss; seasonal
+dbrow	4225	leagues_echo_hespori	seasonal	leagues_echo_bosses.dbrow	high	leagues echo boss; seasonal
+dbrow	4223	leagues_echo_hunleff	seasonal	leagues_echo_bosses.dbrow	high	leagues echo boss; seasonal
+dbrow	4219	leagues_echo_kalphite_queen	seasonal	leagues_echo_bosses.dbrow	high	leagues echo boss; seasonal
+dbrow	4224	leagues_echo_kbd	seasonal	leagues_echo_bosses.dbrow	high	leagues echo boss; seasonal
+dbrow	4226	leagues_echo_sol_heredit	seasonal	leagues_echo_bosses.dbrow	high	leagues echo boss; seasonal
+dbrow	4221	leagues_echo_thermonuclear_smoke_devil	seasonal	leagues_echo_bosses.dbrow	high	leagues echo boss; seasonal
+dbrow	17037	left_point	areas/area_guthixian_archive	guthixian_archive.dbrow	high	tfa_ stem; table home
+dbrow	4270	magic_enchant_diamond_amulet	skill_magic	magic_enchant.dbrow	high	enchant table; magic
+dbrow	4272	magic_enchant_diamond_bracelet	skill_magic	magic_enchant.dbrow	high	enchant table; magic
+dbrow	4273	magic_enchant_diamond_necklace	skill_magic	magic_enchant.dbrow	high	enchant table; magic
+dbrow	4271	magic_enchant_diamond_ring	skill_magic	magic_enchant.dbrow	high	enchant table; magic
+dbrow	4275	magic_enchant_dragonstone_amulet	skill_magic	magic_enchant.dbrow	high	enchant table; magic
+dbrow	4278	magic_enchant_dragonstone_bracelet	skill_magic	magic_enchant.dbrow	high	enchant table; magic
+dbrow	4277	magic_enchant_dragonstone_necklace	skill_magic	magic_enchant.dbrow	high	enchant table; magic
+dbrow	4276	magic_enchant_dragonstone_ring	skill_magic	magic_enchant.dbrow	high	enchant table; magic
+dbrow	4247	magic_enchant_emerald_amulet	skill_magic	magic_enchant.dbrow	high	enchant table; magic
+dbrow	4251	magic_enchant_emerald_bracelet	skill_magic	magic_enchant.dbrow	high	enchant table; magic
+dbrow	4250	magic_enchant_emerald_necklace	skill_magic	magic_enchant.dbrow	high	enchant table; magic
+dbrow	4249	magic_enchant_emerald_ring	skill_magic	magic_enchant.dbrow	high	enchant table; magic
+dbrow	4252	magic_enchant_jade_amulet	skill_magic	magic_enchant.dbrow	high	enchant table; magic
+dbrow	4255	magic_enchant_jade_bracelet	skill_magic	magic_enchant.dbrow	high	enchant table; magic
+dbrow	4254	magic_enchant_jade_necklace	skill_magic	magic_enchant.dbrow	high	enchant table; magic
+dbrow	4253	magic_enchant_jade_ring	skill_magic	magic_enchant.dbrow	high	enchant table; magic
+dbrow	4291	magic_enchant_magictraining_cube1	skill_magic	magic_enchant.dbrow	high	enchant table; magic
+dbrow	4295	magic_enchant_magictraining_cube2	skill_magic	magic_enchant.dbrow	high	enchant table; magic
+dbrow	4299	magic_enchant_magictraining_cube3	skill_magic	magic_enchant.dbrow	high	enchant table; magic
+dbrow	4303	magic_enchant_magictraining_cube4	skill_magic	magic_enchant.dbrow	high	enchant table; magic
+dbrow	4307	magic_enchant_magictraining_cube5	skill_magic	magic_enchant.dbrow	high	enchant table; magic
+dbrow	4311	magic_enchant_magictraining_cube6	skill_magic	magic_enchant.dbrow	high	enchant table; magic
+dbrow	4315	magic_enchant_magictraining_cube7	skill_magic	magic_enchant.dbrow	high	enchant table; magic
+dbrow	4290	magic_enchant_magictraining_cylinder1	skill_magic	magic_enchant.dbrow	high	enchant table; magic
+dbrow	4294	magic_enchant_magictraining_cylinder2	skill_magic	magic_enchant.dbrow	high	enchant table; magic
+dbrow	4298	magic_enchant_magictraining_cylinder3	skill_magic	magic_enchant.dbrow	high	enchant table; magic
+dbrow	4302	magic_enchant_magictraining_cylinder4	skill_magic	magic_enchant.dbrow	high	enchant table; magic
+dbrow	4306	magic_enchant_magictraining_cylinder5	skill_magic	magic_enchant.dbrow	high	enchant table; magic
+dbrow	4310	magic_enchant_magictraining_cylinder6	skill_magic	magic_enchant.dbrow	high	enchant table; magic
+dbrow	4314	magic_enchant_magictraining_cylinder7	skill_magic	magic_enchant.dbrow	high	enchant table; magic
+dbrow	4319	magic_enchant_magictraining_dragonstone1	skill_magic	magic_enchant.dbrow	high	enchant table; magic
+dbrow	4320	magic_enchant_magictraining_dragonstone2	skill_magic	magic_enchant.dbrow	high	enchant table; magic
+dbrow	4321	magic_enchant_magictraining_dragonstone3	skill_magic	magic_enchant.dbrow	high	enchant table; magic
+dbrow	4322	magic_enchant_magictraining_dragonstone4	skill_magic	magic_enchant.dbrow	high	enchant table; magic
+dbrow	4323	magic_enchant_magictraining_dragonstone5	skill_magic	magic_enchant.dbrow	high	enchant table; magic
+dbrow	4324	magic_enchant_magictraining_dragonstone6	skill_magic	magic_enchant.dbrow	high	enchant table; magic
+dbrow	4325	magic_enchant_magictraining_dragonstone7	skill_magic	magic_enchant.dbrow	high	enchant table; magic
+dbrow	4292	magic_enchant_magictraining_icosahendron1	skill_magic	magic_enchant.dbrow	high	enchant table; magic
+dbrow	4296	magic_enchant_magictraining_icosahendron2	skill_magic	magic_enchant.dbrow	high	enchant table; magic
+dbrow	4300	magic_enchant_magictraining_icosahendron3	skill_magic	magic_enchant.dbrow	high	enchant table; magic
+dbrow	1179	cluehelper_challenge_question_hickton	minigames/game_trail	trail.dbrow	high	clue challenge question; table home
+dbrow	4304	magic_enchant_magictraining_icosahendron4	skill_magic	magic_enchant.dbrow	high	enchant table; magic
+dbrow	4308	magic_enchant_magictraining_icosahendron5	skill_magic	magic_enchant.dbrow	high	enchant table; magic
+dbrow	4312	magic_enchant_magictraining_icosahendron6	skill_magic	magic_enchant.dbrow	high	enchant table; magic
+dbrow	4316	magic_enchant_magictraining_icosahendron7	skill_magic	magic_enchant.dbrow	high	enchant table; magic
+dbrow	4293	magic_enchant_magictraining_pentamid1	skill_magic	magic_enchant.dbrow	high	enchant table; magic
+dbrow	4297	magic_enchant_magictraining_pentamid2	skill_magic	magic_enchant.dbrow	high	enchant table; magic
+dbrow	4301	magic_enchant_magictraining_pentamid3	skill_magic	magic_enchant.dbrow	high	enchant table; magic
+dbrow	4305	magic_enchant_magictraining_pentamid4	skill_magic	magic_enchant.dbrow	high	enchant table; magic
+dbrow	4309	magic_enchant_magictraining_pentamid5	skill_magic	magic_enchant.dbrow	high	enchant table; magic
+dbrow	4313	magic_enchant_magictraining_pentamid6	skill_magic	magic_enchant.dbrow	high	enchant table; magic
+dbrow	4317	magic_enchant_magictraining_pentamid7	skill_magic	magic_enchant.dbrow	high	enchant table; magic
+dbrow	4280	magic_enchant_onyx_amulet	skill_magic	magic_enchant.dbrow	high	enchant table; magic
+dbrow	4282	magic_enchant_onyx_bracelet	skill_magic	magic_enchant.dbrow	high	enchant table; magic
+dbrow	4281	magic_enchant_onyx_necklace	skill_magic	magic_enchant.dbrow	high	enchant table; magic
+dbrow	4283	magic_enchant_onyx_ring	skill_magic	magic_enchant.dbrow	high	enchant table; magic
+dbrow	2454	bh_shop_data_emblem_6	minigames/game_bountyhunter	bountyhunter.dbrow	high	bh_shop_data emblem; names bountyhunter
+dbrow	4239	magic_enchant_opal_amulet	skill_magic	magic_enchant.dbrow	high	enchant table; magic
+dbrow	4242	magic_enchant_opal_bracelet	skill_magic	magic_enchant.dbrow	high	enchant table; magic
+dbrow	4241	magic_enchant_opal_necklace	skill_magic	magic_enchant.dbrow	high	enchant table; magic
+dbrow	4240	magic_enchant_opal_ring	skill_magic	magic_enchant.dbrow	high	enchant table; magic
+dbrow	4248	magic_enchant_prenature_amulet	skill_magic	magic_enchant.dbrow	high	enchant table; magic
+dbrow	4259	magic_enchant_ruby_amulet	skill_magic	magic_enchant.dbrow	high	enchant table; magic
+dbrow	4262	magic_enchant_ruby_bracelet	skill_magic	magic_enchant.dbrow	high	enchant table; magic
+dbrow	13724	league_task_defeat_a_crocodile	seasonal	league_tasks.dbrow	medium	league task action; near seasonal
+dbrow	4261	magic_enchant_ruby_necklace	skill_magic	magic_enchant.dbrow	high	enchant table; magic
+dbrow	4260	magic_enchant_ruby_ring	skill_magic	magic_enchant.dbrow	high	enchant table; magic
+dbrow	4235	magic_enchant_sapphire_amulet	skill_magic	magic_enchant.dbrow	high	enchant table; magic
+dbrow	4238	magic_enchant_sapphire_bracelet	skill_magic	magic_enchant.dbrow	high	enchant table; magic
+dbrow	4237	magic_enchant_sapphire_necklace	skill_magic	magic_enchant.dbrow	high	enchant table; magic
+dbrow	4236	magic_enchant_sapphire_ring	skill_magic	magic_enchant.dbrow	high	enchant table; magic
+dbrow	16936	magic_enchant_silver_sickle_diamond	skill_magic	magic_enchant.dbrow	high	enchant table; magic
+dbrow	4258	magic_enchant_silver_sickle_emerald	skill_magic	magic_enchant.dbrow	high	enchant table; magic
+dbrow	4269	magic_enchant_silver_sickle_ruby	skill_magic	magic_enchant.dbrow	high	enchant table; magic
+dbrow	16934	magic_enchant_silvthrill_rod	skill_magic	magic_enchant.dbrow	high	enchant table; magic
+dbrow	16935	magic_enchant_silvthrill_rod2	skill_magic	magic_enchant.dbrow	high	enchant table; magic
+dbrow	4264	magic_enchant_topaz_amulet	skill_magic	magic_enchant.dbrow	high	enchant table; magic
+dbrow	4267	magic_enchant_topaz_bracelet	skill_magic	magic_enchant.dbrow	high	enchant table; magic
+dbrow	4266	magic_enchant_topaz_necklace	skill_magic	magic_enchant.dbrow	high	enchant table; magic
+dbrow	4265	magic_enchant_topaz_ring	skill_magic	magic_enchant.dbrow	high	enchant table; magic
+dbrow	4274	magic_enchant_unstrung_diamond_amulet	skill_magic	magic_enchant.dbrow	high	enchant table; magic
+dbrow	4279	magic_enchant_unstrung_dragonstone_amulet	skill_magic	magic_enchant.dbrow	high	enchant table; magic
+dbrow	4256	magic_enchant_unstrung_emerald_amulet	skill_magic	magic_enchant.dbrow	high	enchant table; magic
+dbrow	4257	magic_enchant_unstrung_jade_amulet	skill_magic	magic_enchant.dbrow	high	enchant table; magic
+dbrow	4284	magic_enchant_unstrung_onyx_amulet	skill_magic	magic_enchant.dbrow	high	enchant table; magic
+dbrow	4246	magic_enchant_unstrung_opal_amulet	skill_magic	magic_enchant.dbrow	high	enchant table; magic
+dbrow	4263	magic_enchant_unstrung_ruby_amulet	skill_magic	magic_enchant.dbrow	high	enchant table; magic
+dbrow	4245	magic_enchant_unstrung_sapphire_amulet	skill_magic	magic_enchant.dbrow	high	enchant table; magic
+dbrow	4268	magic_enchant_unstrung_topaz_amulet	skill_magic	magic_enchant.dbrow	high	enchant table; magic
+dbrow	4289	magic_enchant_unstrung_zenyte_amulet	skill_magic	magic_enchant.dbrow	high	enchant table; magic
+dbrow	4285	magic_enchant_zenyte_amulet	skill_magic	magic_enchant.dbrow	high	enchant table; magic
+dbrow	4287	magic_enchant_zenyte_bracelet	skill_magic	magic_enchant.dbrow	high	enchant table; magic
+dbrow	4286	magic_enchant_zenyte_necklace	skill_magic	magic_enchant.dbrow	high	enchant table; magic
+dbrow	4288	magic_enchant_zenyte_ring	skill_magic	magic_enchant.dbrow	high	enchant table; magic
+dbrow	7008	marim_teleport	seasonal	teleports.dbrow	medium	league dock teleport; near seasonal
+dbrow	6638	mazchna_banshees	skill_slayer	slayer_master_task.dbrow	high	slayer master task; slayer
+dbrow	6613	mazchna_bats	skill_slayer	slayer_master_task.dbrow	high	slayer master task; slayer
+dbrow	6617	mazchna_bears	skill_slayer	slayer_master_task.dbrow	high	slayer master task; slayer
+dbrow	6622	mazchna_catablepon	skill_slayer	slayer_master_task.dbrow	high	slayer master task; slayer
+dbrow	6614	mazchna_cavebugs	skill_slayer	slayer_master_task.dbrow	high	slayer master task; slayer
+dbrow	27	quest_deserttreasure	quests/quest_deserttreasure	deserttreasure.dbrow	medium	quest row for deserttreasure
+dbrow	6619	mazchna_cavecrawlers	skill_slayer	slayer_master_task.dbrow	high	slayer master task; slayer
+dbrow	6627	mazchna_caveslimes	skill_slayer	slayer_master_task.dbrow	high	slayer master task; slayer
+dbrow	6631	mazchna_cockatrice	skill_slayer	slayer_master_task.dbrow	high	slayer master task; slayer
+dbrow	6611	mazchna_crabs	skill_slayer	slayer_master_task.dbrow	high	slayer master task; slayer
+dbrow	6637	mazchna_crawlinghands	skill_slayer	slayer_master_task.dbrow	high	slayer master task; slayer
+dbrow	6624	mazchna_dogs	skill_slayer	slayer_master_task.dbrow	high	slayer master task; slayer
+dbrow	6623	mazchna_fleshcrawlers	skill_slayer	slayer_master_task.dbrow	high	slayer master task; slayer
+dbrow	6618	mazchna_ghosts	skill_slayer	slayer_master_task.dbrow	high	slayer master task; slayer
+dbrow	6639	mazchna_ghouls	skill_slayer	slayer_master_task.dbrow	high	slayer master task; slayer
+dbrow	6630	mazchna_hillgiants	skill_slayer	slayer_master_task.dbrow	high	slayer master task; slayer
+dbrow	6626	mazchna_hobgoblins	skill_slayer	slayer_master_task.dbrow	high	slayer master task; slayer
+dbrow	6615	mazchna_icewarriors	skill_slayer	slayer_master_task.dbrow	high	slayer master task; slayer
+dbrow	6620	mazchna_kalphite	skill_slayer	slayer_master_task.dbrow	high	slayer master task; slayer
+dbrow	6633	mazchna_killerwatts	skill_slayer	slayer_master_task.dbrow	high	slayer master task; slayer
+dbrow	6628	mazchna_lizards	skill_slayer	slayer_master_task.dbrow	high	slayer master task; slayer
+dbrow	6635	mazchna_mogres	skill_slayer	slayer_master_task.dbrow	high	slayer master task; slayer
+dbrow	6634	mazchna_pyrefiends	skill_slayer	slayer_master_task.dbrow	high	slayer master task; slayer
+dbrow	6629	mazchna_rockslugs	skill_slayer	slayer_master_task.dbrow	high	slayer master task; slayer
+dbrow	6612	mazchna_scorpions	skill_slayer	slayer_master_task.dbrow	high	slayer master task; slayer
+dbrow	6632	mazchna_shades	skill_slayer	slayer_master_task.dbrow	high	slayer master task; slayer
+dbrow	6636	mazchna_skeletons	skill_slayer	slayer_master_task.dbrow	high	slayer master task; slayer
+dbrow	6640	mazchna_vampyres	skill_slayer	slayer_master_task.dbrow	high	slayer master task; slayer
+dbrow	6621	mazchna_wallbeasts	skill_slayer	slayer_master_task.dbrow	high	slayer master task; slayer
+dbrow	6625	mazchna_wolves	skill_slayer	slayer_master_task.dbrow	high	slayer master task; slayer
+dbrow	6616	mazchna_zombies	skill_slayer	slayer_master_task.dbrow	high	slayer master task; slayer
+dbrow	5168	mist_from_airaltar	skill_runecraft	runecraft_combo.dbrow	high	combo rune recipe; runecraft
+dbrow	5167	mist_from_wateraltar	skill_runecraft	runecraft_combo.dbrow	high	combo rune recipe; runecraft
+dbrow	7186	mortimer_aberrantspectres	skill_slayer	slayer_master_task.dbrow	high	slayer master task; slayer
+dbrow	7196	mortimer_abyssaldemons	skill_slayer	slayer_master_task.dbrow	high	slayer master task; slayer
+dbrow	7193	mortimer_aquanites	skill_slayer	slayer_master_task.dbrow	high	slayer master task; slayer
+dbrow	7198	mortimer_araxytes	skill_slayer	slayer_master_task.dbrow	high	slayer master task; slayer
+dbrow	7174	mortimer_banshees	skill_slayer	slayer_master_task.dbrow	high	slayer master task; slayer
+dbrow	7187	mortimer_basilisks	skill_slayer	slayer_master_task.dbrow	high	slayer master task; slayer
+dbrow	7179	mortimer_bloodveld	skill_slayer	slayer_master_task.dbrow	high	slayer master task; slayer
+dbrow	7173	mortimer_cavecrawlers	skill_slayer	slayer_master_task.dbrow	high	slayer master task; slayer
+dbrow	7185	mortimer_cavehorrors	skill_slayer	slayer_master_task.dbrow	high	slayer master task; slayer
+dbrow	7176	mortimer_cockatrice	skill_slayer	slayer_master_task.dbrow	high	slayer master task; slayer
+dbrow	7172	mortimer_crawlinghands	skill_slayer	slayer_master_task.dbrow	high	slayer master task; slayer
+dbrow	7182	mortimer_custodians	skill_slayer	slayer_master_task.dbrow	high	slayer master task; slayer

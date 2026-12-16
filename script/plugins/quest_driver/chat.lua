@@ -1453,7 +1453,7 @@ end
 -- the bow), pages, menu (true when his options page is up), text }.
 --
 -- THE GAME IS INTERFACE 9 (`ahoy_runedraw`), as RSProx recorded it and
--- quest_ghostsahoy/scripts/ahoy_manual.rs2 plays it since 96a05ddce9 -- not
+-- quest_ghostsahoy/osrs243/ahoy_manual.rs2 plays it since 96a05ddce9 -- not
 -- the dialogue pages this verb was first written for.  The 25-coin stake goes
 -- with the "Yes" page.  A ten-rune bag (Air 1 .. Nature 9 and the Death
 -- rune), each draw uniform over what is left.  The player's Draw puts a rune

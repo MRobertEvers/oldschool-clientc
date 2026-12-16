@@ -1,257 +1,257 @@
 type	id	name	home_folder	home_file	confidence	reason
-loc	8852	crystal_wall_base3l	general	configs/crystal_wall.loc	medium	near crystal_wall_maindoor general
-loc	8847	crystal_wall_basel	general	configs/crystal_wall.loc	medium	near crystal_wall_maindoor general
-loc	8857	crystal_wall_growth1	general	configs/crystal_wall.loc	medium	near crystal_wall_maindoor general
-loc	8858	crystal_wall_growth2	general	configs/crystal_wall.loc	medium	near crystal_wall_maindoor general
-loc	8859	crystal_wall_growth3	general	configs/crystal_wall.loc	medium	near crystal_wall_maindoor general
-loc	60570	cursed_remains	sailing	configs/sailing.loc	low	near sailing ids; names general
-loc	57268	custodia_pass_cave_exit01	areas/area_varlamore_underground	configs/varlamore_underground.loc	medium	near custodia_pass cave kit
-loc	8949	dagannoth_cave_torch	areas/area_waterbirth_island	configs/waterbirth_island.loc	high	stem dagannoth; family waterbirth
-loc	8936	dagannoth_mountain_cavewall_top5	areas/area_waterbirth_island	configs/waterbirth_island.loc	high	stem dagannoth; family waterbirth
-loc	8937	dagannoth_mountaincavewall_top_higher	areas/area_waterbirth_island	configs/waterbirth_island.loc	high	stem dagannoth; family waterbirth
-loc	8938	dagannoth_mountaincavewall_top_lower	areas/area_waterbirth_island	configs/waterbirth_island.loc	high	stem dagannoth; family waterbirth
-loc	33171	dairy_cow_icon	general	configs/map_icons.loc	low	shop icon placed in many areas
-loc	1076	dancing_donkey_plaque	areas/area_burthorpe	configs/burthorpe.loc	low	Dancing Donkey Inn sign; placement unclear
-loc	1065	dancingdonkeysign	areas/area_burthorpe	configs/burthorpe.loc	low	Dancing Donkey Inn sign; placement unclear
-loc	41232	dandd_icon	general	configs/map_icons.loc	low	icon placed in many areas
-loc	35900	dark_seren_cutscene_defeated	quests/quest_songoftheelves	configs/songoftheelves.loc	high	Seren; near sote locs
-loc	37319	dark_seren_defeated	quests/quest_songoftheelves	configs/songoftheelves.loc	high	Seren; near sote locs
-loc	35901	dark_seren_defeated_vis	quests/quest_songoftheelves	configs/songoftheelves.loc	high	Seren; near sote locs
-loc	24981	darkbow_cavewall_top	general	configs/darkbow_cave.loc	low	cave wall kit; near ids only
-loc	24982	darkbow_cavewall_top5	general	configs/darkbow_cave.loc	low	cave wall kit; near ids only
-loc	25031	darkbow_cavewall_top5_falloff	general	configs/darkbow_cave.loc	low	cave wall kit; near ids only
-loc	25032	darkbow_cavewall_top5_falloff_mirror	general	configs/darkbow_cave.loc	low	cave wall kit; near ids only
-loc	25030	darkbow_cavewall_top_falloff	general	configs/darkbow_cave.loc	low	cave wall kit; near ids only
-loc	24983	darkbow_cavewall_top_short	general	configs/darkbow_cave.loc	low	cave wall kit; near ids only
-loc	24977	darkbow_wall_back	general	configs/darkbow_cave.loc	low	cave wall kit; near ids only
-loc	24978	darkbow_wall_back_corner	general	configs/darkbow_cave.loc	low	cave wall kit; near ids only
-loc	24979	darkbow_wall_back_corner_blend	general	configs/darkbow_cave.loc	low	cave wall kit; near ids only
-loc	24980	darkbow_wall_back_corner_blend_mirror	general	configs/darkbow_cave.loc	low	cave wall kit; near ids only
-loc	1040	darkshopsign	general	configs/shopsign.loc	medium	near shopsign general
-loc	160	hauntedleverup	quests/quest_haunted	configs/quest_haunted.loc	high	script quest_haunted; near haunted locs
-loc	1488	darkwall	general	configs/cavewall.loc	low	cave wall; near cavewall general
-loc	43850	deadtree_burnt_inactive	minigames/minigame_gotr	configs/gotr.loc	low	near gotr barrier ids
-loc	7268	death_short_grass_4_wall_corner	quests/quest_death	configs/quest_death.loc	high	stem death_; near quest_death
-loc	27090	deathly_poh_cross_beam	skill_construction	configs/construction.loc	high	stem deathly_poh; near poh_deathly
-loc	27088	deathly_poh_roof	skill_construction	configs/construction.loc	high	stem deathly_poh; near poh_deathly
-loc	27089	deathly_poh_roof_mirror	skill_construction	configs/construction.loc	high	stem deathly_poh; near poh_deathly
-loc	27082	deathly_poh_wall	skill_construction	configs/construction.loc	high	stem deathly_poh; near poh_deathly
-loc	49473	debug_cube	general	configs/debug.loc	high	debug test object
-loc	54062	debug_man	general	configs/debug.loc	high	debug test object
-loc	57656	debug_wall	general	configs/debug.loc	high	debug test object
-loc	62183	debug_wall_tall	general	configs/debug.loc	high	debug test object
-loc	54063	debug_woman	general	configs/debug.loc	high	debug test object
-loc	48932	decal_dirt04_edge01	general	configs/decal.loc	low	decal kit; placed unknown square
-loc	45799	decal_feces04_tomb02	minigames/minigame_toa	configs/toa.loc	medium	family decal_feces04 toa
-loc	54671	decal_ice01_cracks07	areas/area_cam_torum	configs/cam_torum.loc	medium	family decal_ice01_cracks cam_torum
-loc	51785	decal_ledge01_grass01	areas/area_varlamore	configs/varlamore.loc	low	near varlamore plant kit
-loc	51786	decal_ledge01_grass02	areas/area_varlamore	configs/varlamore.loc	low	near varlamore plant kit
-loc	44244	decal_sand01_edge01	areas/area_desert	configs/desert.loc	medium	near desert decal_sand/stone
-loc	44245	decal_sand01_edge02	areas/area_desert	configs/desert.loc	medium	near desert decal_sand/stone
-loc	169	decking_border	general	configs/decking.loc	low	placed 35_75 unknown; near ids mixed
-loc	4033	decking_corner_b_chaos	general	configs/decking.loc	low	placed 35_75 unknown; near ids mixed
-loc	2669	decking_corner_c_chaos	general	configs/decking.loc	low	placed 35_75 unknown; near ids mixed
-loc	168	decking_twister	general	configs/decking.loc	low	placed 35_75 unknown; near ids mixed
-loc	54339	decokit_ice01_tapoyauik01	areas/area_tapoyauik	configs/tapoyauik.loc	high	stem tapoyauik; near tapo locs
-loc	54340	decokit_ice01_tapoyauik02	areas/area_tapoyauik	configs/tapoyauik.loc	high	stem tapoyauik; near tapo locs
-loc	54341	decokit_ice01_tapoyauik03	areas/area_tapoyauik	configs/tapoyauik.loc	high	stem tapoyauik; near tapo locs
-loc	54342	decokit_ice01_tapoyauik04	areas/area_tapoyauik	configs/tapoyauik.loc	high	stem tapoyauik; near tapo locs
-loc	54343	decokit_ice01_tapoyauik05	areas/area_tapoyauik	configs/tapoyauik.loc	high	stem tapoyauik; near tapo locs
-loc	54344	decokit_ice01_tapoyauik06	areas/area_tapoyauik	configs/tapoyauik.loc	high	stem tapoyauik; near tapo locs
-loc	54345	decokit_ice01_tapoyauik07	areas/area_tapoyauik	configs/tapoyauik.loc	high	stem tapoyauik; near tapo locs
-loc	54346	decokit_ice01_tapoyauik08	areas/area_tapoyauik	configs/tapoyauik.loc	high	stem tapoyauik; near tapo locs
-loc	54347	decokit_ice01_tapoyauik09	areas/area_tapoyauik	configs/tapoyauik.loc	high	stem tapoyauik; near tapo locs
-loc	56026	decokit_ice_9slice01	areas/area_asgarnia_ice_cave	configs/asgarnia_ice_cave.loc	medium	near decokit_ice asgarnia_ice_cave
-loc	56027	decokit_ice_9slice02	areas/area_asgarnia_ice_cave	configs/asgarnia_ice_cave.loc	medium	near decokit_ice asgarnia_ice_cave
-loc	56028	decokit_ice_9slice03	areas/area_asgarnia_ice_cave	configs/asgarnia_ice_cave.loc	medium	near decokit_ice asgarnia_ice_cave
-loc	56029	decokit_ice_9slice04	areas/area_asgarnia_ice_cave	configs/asgarnia_ice_cave.loc	medium	near decokit_ice asgarnia_ice_cave
-loc	56030	decokit_ice_9slice05	areas/area_asgarnia_ice_cave	configs/asgarnia_ice_cave.loc	medium	near decokit_ice asgarnia_ice_cave
-loc	56031	decokit_ice_9slice06	areas/area_asgarnia_ice_cave	configs/asgarnia_ice_cave.loc	medium	near decokit_ice asgarnia_ice_cave
-loc	56032	decokit_ice_9slice07	areas/area_asgarnia_ice_cave	configs/asgarnia_ice_cave.loc	medium	near decokit_ice asgarnia_ice_cave
-loc	56033	decokit_ice_9slice08	areas/area_asgarnia_ice_cave	configs/asgarnia_ice_cave.loc	medium	near decokit_ice asgarnia_ice_cave
-loc	56034	decokit_ice_9slice09	areas/area_asgarnia_ice_cave	configs/asgarnia_ice_cave.loc	medium	near decokit_ice asgarnia_ice_cave
-loc	60045	decokit_lighthouse_web01_straight04	areas/area_morytania_underground	configs/morytania_underground.loc	low	placed 44_36 with decokit_web locs
-loc	60046	decokit_lighthouse_web01_straight05	areas/area_morytania_underground	configs/morytania_underground.loc	low	placed 44_36 with decokit_web locs
-loc	33624	bgsound_brimstone_dungeon_gas_loop_1	general	configs/bgsound.loc	medium	family bgsound_brimstone general
-loc	51860	decokit_mud01_corner01	areas/area_varlamore	configs/varlamore.loc	medium	placed Avium Savannah; near varlamore
-loc	51861	decokit_mud01_corner02	areas/area_varlamore	configs/varlamore.loc	medium	placed Avium Savannah; near varlamore
-loc	51862	decokit_mud01_corner03	areas/area_varlamore	configs/varlamore.loc	medium	placed Avium Savannah; near varlamore
-loc	51863	decokit_mud01_edge01	areas/area_varlamore	configs/varlamore.loc	medium	placed Avium Savannah; near varlamore
-loc	51864	decokit_mud01_edge02	areas/area_varlamore	configs/varlamore.loc	medium	placed Avium Savannah; near varlamore
-loc	51865	decokit_mud01_edge03	areas/area_varlamore	configs/varlamore.loc	medium	placed Avium Savannah; near varlamore
-loc	51866	decokit_mud01_edge04	areas/area_varlamore	configs/varlamore.loc	medium	placed Avium Savannah; near varlamore
-loc	51867	decokit_mud01_join01	areas/area_varlamore	configs/varlamore.loc	medium	placed Avium Savannah; near varlamore
-loc	51868	decokit_mud01_join02	areas/area_varlamore	configs/varlamore.loc	medium	placed Avium Savannah; near varlamore
-loc	51858	decokit_mud01_middle01	areas/area_varlamore	configs/varlamore.loc	medium	placed Avium Savannah; near varlamore
-loc	51859	decokit_mud01_middle02	areas/area_varlamore	configs/varlamore.loc	medium	placed Avium Savannah; near varlamore
-loc	55133	decokit_mud01_pawprints01	areas/area_varlamore	configs/varlamore.loc	medium	placed Avium Savannah; near varlamore
-loc	55134	decokit_mud01_pawprints02	areas/area_varlamore	configs/varlamore.loc	medium	placed Avium Savannah; near varlamore
-loc	44249	decokit_sand01_pile02	areas/area_desert	configs/desert.loc	high	family decokit_sand01 desert
-loc	45222	decokit_tomb01_corner01	minigames/minigame_toa	configs/toa.loc	medium	near toa tomb statues
-loc	45223	decokit_tomb01_corner02	minigames/minigame_toa	configs/toa.loc	medium	near toa tomb statues
-loc	45224	decokit_tomb01_edge01	minigames/minigame_toa	configs/toa.loc	medium	near toa tomb statues
-loc	45225	decokit_tomb01_edge02	minigames/minigame_toa	configs/toa.loc	medium	near toa tomb statues
-loc	45226	decokit_tomb01_edge03	minigames/minigame_toa	configs/toa.loc	medium	near toa tomb statues
-loc	45227	decokit_tomb01_edge04	minigames/minigame_toa	configs/toa.loc	medium	near toa tomb statues
-loc	45228	decokit_tomb01_middle01	minigames/minigame_toa	configs/toa.loc	medium	near toa tomb statues
-loc	45229	decokit_tomb01_middle02	minigames/minigame_toa	configs/toa.loc	medium	near toa tomb statues
-loc	45230	decokit_tomb02_corner01	minigames/minigame_toa	configs/toa.loc	medium	near toa tomb statues
-loc	45231	decokit_tomb02_corner02	minigames/minigame_toa	configs/toa.loc	medium	near toa tomb statues
-loc	45232	decokit_tomb02_corner03	minigames/minigame_toa	configs/toa.loc	medium	near toa tomb statues
-loc	45233	decokit_tomb02_corner041	minigames/minigame_toa	configs/toa.loc	medium	near toa tomb statues
-loc	45234	decokit_tomb02_edge01	minigames/minigame_toa	configs/toa.loc	medium	near toa tomb statues
-loc	45235	decokit_tomb02_edge02	minigames/minigame_toa	configs/toa.loc	medium	near toa tomb statues
-loc	45236	decokit_tomb02_edge03	minigames/minigame_toa	configs/toa.loc	medium	near toa tomb statues
-loc	45237	decokit_tomb02_edge04	minigames/minigame_toa	configs/toa.loc	medium	near toa tomb statues
-loc	45238	decokit_tomb02_middle01	minigames/minigame_toa	configs/toa.loc	medium	near toa tomb statues
-loc	45239	decokit_tomb02_middle02	minigames/minigame_toa	configs/toa.loc	medium	near toa tomb statues
-loc	45240	decokit_tomb03_corner01	minigames/minigame_toa	configs/toa.loc	medium	near toa tomb statues
-loc	45241	decokit_tomb03_corner02	minigames/minigame_toa	configs/toa.loc	medium	near toa tomb statues
-loc	45242	decokit_tomb03_edge01	minigames/minigame_toa	configs/toa.loc	medium	near toa tomb statues
-loc	45243	decokit_tomb03_middle01	minigames/minigame_toa	configs/toa.loc	medium	near toa tomb statues
-loc	43587	decokit_vines01_abyssal02_corner	minigames/minigame_gotr	configs/gotr.loc	medium	near gotr chasm locs
-loc	43589	decokit_vines01_abyssal02_diag01	minigames/minigame_gotr	configs/gotr.loc	medium	near gotr chasm locs
-loc	43590	decokit_vines01_abyssal02_diag02	minigames/minigame_gotr	configs/gotr.loc	medium	near gotr chasm locs
-loc	18880	tourtrap_qip_footprints_diagonal_4	quests/quest_desertrescue	configs/desertrescue.loc	high	script desertrescue; family
-loc	43591	decokit_vines01_abyssal02_diag03	minigames/minigame_gotr	configs/gotr.loc	medium	near gotr chasm locs
-loc	43592	decokit_vines01_abyssal02_diagfiller	minigames/minigame_gotr	configs/gotr.loc	medium	near gotr chasm locs
-loc	43593	decokit_vines01_abyssal02_end01	minigames/minigame_gotr	configs/gotr.loc	medium	near gotr chasm locs
-loc	50269	mom2_dungeon_dais_left	quests/quest_curseofarrav	configs/curseofarrav.loc	high	family mom2_dungeon_dais curseofarrav
-loc	43594	decokit_vines01_abyssal02_end02	minigames/minigame_gotr	configs/gotr.loc	medium	near gotr chasm locs
-loc	43588	decokit_vines01_abyssal02_junction	minigames/minigame_gotr	configs/gotr.loc	medium	near gotr chasm locs
-loc	43586	decokit_vines01_abyssal02_straight	minigames/minigame_gotr	configs/gotr.loc	medium	near gotr chasm locs
-loc	43596	decokit_vines01_abyssal03_corner	minigames/minigame_gotr	configs/gotr.loc	medium	near gotr chasm locs
-loc	43598	decokit_vines01_abyssal03_diag01	minigames/minigame_gotr	configs/gotr.loc	medium	near gotr chasm locs
-loc	43599	decokit_vines01_abyssal03_diag02	minigames/minigame_gotr	configs/gotr.loc	medium	near gotr chasm locs
-loc	43600	decokit_vines01_abyssal03_diag03	minigames/minigame_gotr	configs/gotr.loc	medium	near gotr chasm locs
-loc	43601	decokit_vines01_abyssal03_diagfiller	minigames/minigame_gotr	configs/gotr.loc	medium	near gotr chasm locs
-loc	43602	decokit_vines01_abyssal03_end01	minigames/minigame_gotr	configs/gotr.loc	medium	near gotr chasm locs
-loc	43603	decokit_vines01_abyssal03_end02	minigames/minigame_gotr	configs/gotr.loc	medium	near gotr chasm locs
-loc	43597	decokit_vines01_abyssal03_junction	minigames/minigame_gotr	configs/gotr.loc	medium	near gotr chasm locs
-loc	43595	decokit_vines01_abyssal03_straight	minigames/minigame_gotr	configs/gotr.loc	medium	near gotr chasm locs
-loc	43578	decokit_vines01_abyssal_corner	minigames/minigame_gotr	configs/gotr.loc	medium	near gotr chasm locs
-loc	43580	decokit_vines01_abyssal_diag01	minigames/minigame_gotr	configs/gotr.loc	medium	near gotr chasm locs
-loc	43581	decokit_vines01_abyssal_diag02	minigames/minigame_gotr	configs/gotr.loc	medium	near gotr chasm locs
-loc	43582	decokit_vines01_abyssal_diag03	minigames/minigame_gotr	configs/gotr.loc	medium	near gotr chasm locs
-loc	43583	decokit_vines01_abyssal_diagfiller	minigames/minigame_gotr	configs/gotr.loc	medium	near gotr chasm locs
-loc	43584	decokit_vines01_abyssal_end01	minigames/minigame_gotr	configs/gotr.loc	medium	near gotr chasm locs
-loc	43585	decokit_vines01_abyssal_end02	minigames/minigame_gotr	configs/gotr.loc	medium	near gotr chasm locs
-loc	43579	decokit_vines01_abyssal_junction	minigames/minigame_gotr	configs/gotr.loc	medium	near gotr chasm locs
-loc	43577	decokit_vines01_abyssal_straight	minigames/minigame_gotr	configs/gotr.loc	medium	near gotr chasm locs
-loc	42282	decokit_vines01_dark_diag03	areas/area_kourend_underground	configs/kourend_underground.loc	high	family decokit_vines01_dark kourend ug
-loc	3143	arena_scaffold_support_0_left	minigames/game_duelarena	configs/duel.loc	high	family arena_scaffold duelarena
-loc	48151	decokit_vines01_shadow_corner	areas/area_lassar_undercity	configs/lassar_undercity.loc	medium	near lassar undercity vines
-loc	42607	decokit_web01_straight01	areas/area_morytania_underground	configs/morytania_underground.loc	medium	near decokit_web morytania_underground
-loc	42608	decokit_web01_straight02	areas/area_morytania_underground	configs/morytania_underground.loc	medium	near decokit_web morytania_underground
-loc	42609	decokit_web01_straight03	areas/area_morytania_underground	configs/morytania_underground.loc	medium	near decokit_web morytania_underground
-loc	42634	decokit_web01_straight04	areas/area_morytania_underground	configs/morytania_underground.loc	medium	near decokit_web morytania_underground
-loc	42635	decokit_web01_straight05	areas/area_morytania_underground	configs/morytania_underground.loc	medium	near decokit_web morytania_underground
-loc	42636	decokit_web01_straight06	areas/area_morytania_underground	configs/morytania_underground.loc	medium	near decokit_web morytania_underground
-loc	42637	decokit_web04_straight01	areas/area_morytania_underground	configs/morytania_underground.loc	medium	near decokit_web morytania_underground
-loc	42638	decokit_web04_straight02	areas/area_morytania_underground	configs/morytania_underground.loc	medium	near decokit_web morytania_underground
-loc	42639	decokit_web04_straight03	areas/area_morytania_underground	configs/morytania_underground.loc	medium	near decokit_web morytania_underground
-loc	42640	decokit_web04_straight04	areas/area_morytania_underground	configs/morytania_underground.loc	medium	near decokit_web morytania_underground
-loc	26651	desert_gazebo_roof_ripped_mirror	areas/area_desert	configs/desert.loc	high	stem desert_; near area_desert
-loc	6229	desert_wall_broken_connects_l	areas/area_desert	configs/desert.loc	high	stem desert_; near area_desert
-loc	6228	desert_wall_broken_connects_r	areas/area_desert	configs/desert.loc	high	stem desert_; near area_desert
-loc	6225	desert_wall_smashed_l	areas/area_desert	configs/desert.loc	high	stem desert_; near area_desert
-loc	6227	desert_wall_smashed_low_l	areas/area_desert	configs/desert.loc	high	stem desert_; near area_desert
-loc	6226	desert_wall_smashed_low_r	areas/area_desert	configs/desert.loc	high	stem desert_; near area_desert
-loc	6224	desert_wall_smashed_r	areas/area_desert	configs/desert.loc	high	stem desert_; near area_desert
-loc	6221	desert_wallarch_broken_l	areas/area_desert	configs/desert.loc	high	stem desert_; near area_desert
-loc	6220	desert_wallarch_broken_r	areas/area_desert	configs/desert.loc	high	stem desert_; near area_desert
-loc	6223	desert_wallarch_lip_l	areas/area_desert	configs/desert.loc	high	stem desert_; near area_desert
-loc	6222	desert_wallarch_lip_r	areas/area_desert	configs/desert.loc	high	stem desert_; near area_desert
-loc	9055	desertroofwall_larch	areas/area_desert	configs/desert.loc	high	stem desert_; near area_desert
-loc	9056	desertroofwall_rarch	areas/area_desert	configs/desert.loc	high	stem desert_; near area_desert
-loc	13010	desertwall_nosharelight	areas/area_desert	configs/desert.loc	high	stem desert_; near area_desert
-loc	46906	devious_altar_noop	quests/quest_deviousminds	configs/deviousminds.loc	medium	names deviousminds records
-loc	50376	di2_boxes1	quests/quest_curseofarrav	configs/curseofarrav.loc	medium	near mom2 arrav ids; placed 60_71
-loc	50377	di2_boxes2	quests/quest_curseofarrav	configs/curseofarrav.loc	medium	near mom2 arrav ids; placed 60_71
-loc	50378	di2_boxes3	quests/quest_curseofarrav	configs/curseofarrav.loc	medium	near mom2 arrav ids; placed 60_71
-loc	50379	di2_boxes4	quests/quest_curseofarrav	configs/curseofarrav.loc	medium	near mom2 arrav ids; placed 60_71
-loc	53602	di2_cave_rocks_big1_bluegrey	general	configs/di2_cave.loc	low	ice rock kit placed in 3 areas
-loc	50370	di2_cave_rocks_big1_grey	quests/quest_curseofarrav	configs/curseofarrav.loc	medium	near mom2 arrav ids; placed 60_71
-loc	53596	di2_cave_rocks_big1_ice	general	configs/di2_cave.loc	low	ice rock kit placed in 3 areas
-loc	53603	di2_cave_rocks_big2_bluegrey	general	configs/di2_cave.loc	low	ice rock kit placed in 3 areas
-loc	50371	di2_cave_rocks_big2_grey	quests/quest_curseofarrav	configs/curseofarrav.loc	medium	near mom2 arrav ids; placed 60_71
-loc	53597	di2_cave_rocks_big2_ice	general	configs/di2_cave.loc	low	ice rock kit placed in 3 areas
-loc	50372	di2_cave_rocks_big3_grey	quests/quest_curseofarrav	configs/curseofarrav.loc	medium	near mom2 arrav ids; placed 60_71
-loc	53598	di2_cave_rocks_big3_ice	general	configs/di2_cave.loc	low	ice rock kit placed in 3 areas
-loc	53604	di2_cave_rocks_small1_bluegrey	general	configs/di2_cave.loc	low	ice rock kit placed in 3 areas
-loc	50373	di2_cave_rocks_small1_grey	quests/quest_curseofarrav	configs/curseofarrav.loc	medium	near mom2 arrav ids; placed 60_71
-loc	53599	di2_cave_rocks_small1_ice	general	configs/di2_cave.loc	low	ice rock kit placed in 3 areas
-loc	53605	di2_cave_rocks_small2_bluegrey	general	configs/di2_cave.loc	low	ice rock kit placed in 3 areas
-loc	50374	di2_cave_rocks_small2_grey	quests/quest_curseofarrav	configs/curseofarrav.loc	medium	near mom2 arrav ids; placed 60_71
-loc	53600	di2_cave_rocks_small2_ice	general	configs/di2_cave.loc	low	ice rock kit placed in 3 areas
-loc	53606	di2_cave_rocks_small3_bluegrey	general	configs/di2_cave.loc	low	ice rock kit placed in 3 areas
-loc	50375	di2_cave_rocks_small3_grey	quests/quest_curseofarrav	configs/curseofarrav.loc	medium	near mom2 arrav ids; placed 60_71
-loc	53601	di2_cave_rocks_small3_ice	general	configs/di2_cave.loc	low	ice rock kit placed in 3 areas
-loc	50367	di2_cave_wall1_grey	quests/quest_curseofarrav	configs/curseofarrav.loc	medium	near mom2 arrav ids; placed 60_71
-loc	53877	di2_cave_wall1_lunar_mine	quests/quest_whileguthixsleeps	configs/whileguthixsleeps.loc	low	near luc2 ids; lunar mine
-loc	50369	di2_cave_wall_qversion_join2m_grey	quests/quest_curseofarrav	configs/curseofarrav.loc	medium	near mom2 arrav ids; placed 60_71
-loc	50364	di2_cave_wall_support_left_grey	quests/quest_curseofarrav	configs/curseofarrav.loc	medium	near mom2 arrav ids; placed 60_71
-loc	50365	di2_cave_wall_support_right_grey	quests/quest_curseofarrav	configs/curseofarrav.loc	medium	near mom2 arrav ids; placed 60_71
-loc	50366	di2_cave_wall_support_torch_grey	quests/quest_curseofarrav	configs/curseofarrav.loc	medium	near mom2 arrav ids; placed 60_71
-loc	50363	di2_cave_wall_top_black	quests/quest_curseofarrav	configs/curseofarrav.loc	medium	near mom2 arrav ids; placed 60_71
-loc	50385	di2_cave_wall_top_crnr2_grey	quests/quest_curseofarrav	configs/curseofarrav.loc	medium	near mom2 arrav ids; placed 60_71
-loc	50386	di2_cave_wall_top_crnr3_grey	quests/quest_curseofarrav	configs/curseofarrav.loc	medium	near mom2 arrav ids; placed 60_71
-loc	50388	di2_cave_wall_top_crnr_grey	quests/quest_curseofarrav	configs/curseofarrav.loc	medium	near mom2 arrav ids; placed 60_71
-loc	50368	di2_cave_wall_top_full_grey	quests/quest_curseofarrav	configs/curseofarrav.loc	medium	near mom2 arrav ids; placed 60_71
-loc	50387	di2_cave_wall_top_grey	quests/quest_curseofarrav	configs/curseofarrav.loc	medium	near mom2 arrav ids; placed 60_71
-loc	40682	di2_lava_depth_fix_wilderness_01	minigames/minigame_soul_wars	configs/soul_wars.loc	medium	near snp lava; placed isle of souls
-loc	40683	di2_lava_depth_fix_wilderness_03	minigames/minigame_soul_wars	configs/soul_wars.loc	medium	near snp lava; placed isle of souls
-loc	40684	di2_lava_depth_fix_wilderness_06	minigames/minigame_soul_wars	configs/soul_wars.loc	medium	near snp lava; placed isle of souls
-loc	40685	di2_lava_depth_fix_wilderness_07	minigames/minigame_soul_wars	configs/soul_wars.loc	medium	near snp lava; placed isle of souls
-loc	40686	di2_lava_depth_fix_wilderness_12	minigames/minigame_soul_wars	configs/soul_wars.loc	medium	near snp lava; placed isle of souls
-loc	58934	sailing_bt_crystal_ithell_parent	sailing	configs/sailing.loc	high	stem sailing_bt
-loc	40687	di2_lava_depth_fix_wilderness_13	minigames/minigame_soul_wars	configs/soul_wars.loc	medium	near snp lava; placed isle of souls
-loc	40688	di2_lava_depth_fix_wilderness_09	minigames/minigame_soul_wars	configs/soul_wars.loc	medium	near snp lava; placed isle of souls
-loc	40689	di2_lava_depth_fix_wilderness_02	minigames/minigame_soul_wars	configs/soul_wars.loc	medium	near snp lava; placed isle of souls
-loc	40690	di2_lava_depth_fix_wilderness_02_no_rim	minigames/minigame_soul_wars	configs/soul_wars.loc	medium	near snp lava; placed isle of souls
-loc	40671	di2_lava_edge_wilderness_2	minigames/minigame_soul_wars	configs/soul_wars.loc	medium	near snp lava; placed isle of souls
-loc	40672	di2_lava_edge_wilderness_3	minigames/minigame_soul_wars	configs/soul_wars.loc	medium	near snp lava; placed isle of souls
-loc	40673	di2_lava_edge_wilderness_5	minigames/minigame_soul_wars	configs/soul_wars.loc	medium	near snp lava; placed isle of souls
-loc	40674	di2_lava_edge_wilderness_9	minigames/minigame_soul_wars	configs/soul_wars.loc	medium	near snp lava; placed isle of souls
-loc	40675	di2_lava_edge_wilderness_7	minigames/minigame_soul_wars	configs/soul_wars.loc	medium	near snp lava; placed isle of souls
-loc	40676	di2_lava_edge_wilderness_6	minigames/minigame_soul_wars	configs/soul_wars.loc	medium	near snp lava; placed isle of souls
-loc	40677	di2_lava_edge_wilderness_4	minigames/minigame_soul_wars	configs/soul_wars.loc	medium	near snp lava; placed isle of souls
-loc	40678	di2_lava_edge_wilderness_1	minigames/minigame_soul_wars	configs/soul_wars.loc	medium	near snp lava; placed isle of souls
-loc	40679	di2_lava_edge_wilderness_10	minigames/minigame_soul_wars	configs/soul_wars.loc	medium	near snp lava; placed isle of souls
-loc	40680	di2_lava_edge_wilderness_11	minigames/minigame_soul_wars	configs/soul_wars.loc	medium	near snp lava; placed isle of souls
-loc	40681	di2_lava_edge_wilderness_8	minigames/minigame_soul_wars	configs/soul_wars.loc	medium	near snp lava; placed isle of souls
-loc	40670	di2_lava_floor_ground_decor	minigames/minigame_soul_wars	configs/soul_wars.loc	medium	near snp lava; placed isle of souls
-loc	50380	di2_rocks_dark_brown	quests/quest_curseofarrav	configs/curseofarrav.loc	medium	near mom2 arrav ids; placed 60_71
-loc	50381	di2_rocks_dark_brown2	quests/quest_curseofarrav	configs/curseofarrav.loc	medium	near mom2 arrav ids; placed 60_71
-loc	50382	di2_rocks_dark_brown3	quests/quest_curseofarrav	configs/curseofarrav.loc	medium	near mom2 arrav ids; placed 60_71
-loc	50383	di2_rocks_dark_brown4	quests/quest_curseofarrav	configs/curseofarrav.loc	medium	near mom2 arrav ids; placed 60_71
-loc	50384	di2_rocks_dark_brown5	quests/quest_curseofarrav	configs/curseofarrav.loc	medium	near mom2 arrav ids; placed 60_71
-loc	53878	di2_rocks_lunar_mine	quests/quest_whileguthixsleeps	configs/whileguthixsleeps.loc	low	near luc2 ids; lunar mine
-loc	53879	di2_rocks_lunar_mine2	quests/quest_whileguthixsleeps	configs/whileguthixsleeps.loc	low	near luc2 ids; lunar mine
-loc	53880	di2_rocks_lunar_mine4	quests/quest_whileguthixsleeps	configs/whileguthixsleeps.loc	low	near luc2 ids; lunar mine
-loc	53881	di2_rocks_lunar_mine5	quests/quest_whileguthixsleeps	configs/whileguthixsleeps.loc	low	near luc2 ids; lunar mine
-loc	53876	di2_torch_grey	quests/quest_whileguthixsleeps	configs/whileguthixsleeps.loc	medium	names whileguthixsleeps; near luc2
-loc	53875	di2_torch_metal	quests/quest_whileguthixsleeps	configs/whileguthixsleeps.loc	medium	names whileguthixsleeps; near luc2
-loc	25058	dragon_slayer_mine_wall_top_edge	quests/quest_dragon	configs/quest_dragon.loc	high	stem dragon_slayer; near quest_dragon
-loc	25119	dragon_slayer_qip_brick_wall	quests/quest_dragon	configs/quest_dragon.loc	high	stem dragon_slayer; near quest_dragon
-loc	25059	dragon_slayer_qip_mine_wall_end	quests/quest_dragon	configs/quest_dragon.loc	high	stem dragon_slayer; near quest_dragon
-loc	25060	dragon_slayer_qip_mine_wall_end2	quests/quest_dragon	configs/quest_dragon.loc	high	stem dragon_slayer; near quest_dragon
-loc	25173	dragon_slayer_qip_stone_crumbly_right	quests/quest_dragon	configs/quest_dragon.loc	high	stem dragon_slayer; near quest_dragon
-loc	25195	dragon_slayer_qip_wall	quests/quest_dragon	configs/quest_dragon.loc	high	stem dragon_slayer; near quest_dragon
-loc	25196	dragon_slayer_qip_wall_crumble1	quests/quest_dragon	configs/quest_dragon.loc	high	stem dragon_slayer; near quest_dragon
-loc	25197	dragon_slayer_qip_wall_crumble2	quests/quest_dragon	configs/quest_dragon.loc	high	stem dragon_slayer; near quest_dragon
-loc	25198	dragon_slayer_qip_wall_crumble_mirror	quests/quest_dragon	configs/quest_dragon.loc	high	stem dragon_slayer; near quest_dragon
-loc	9424	dragonkin_city_bridge2	quests/quest_dragonslayer2	configs/dragonslayer2.loc	low	dragonkin city; one square 29_70
-loc	9426	dragonkin_city_bridge2_middle	quests/quest_dragonslayer2	configs/dragonslayer2.loc	low	dragonkin city; one square 29_70
-loc	9425	dragonkin_city_bridge2_mirror	quests/quest_dragonslayer2	configs/dragonslayer2.loc	low	dragonkin city; one square 29_70
-loc	9421	dragonkin_city_decor1	quests/quest_dragonslayer2	configs/dragonslayer2.loc	low	dragonkin city; one square 29_70
-loc	9422	dragonkin_city_decor2	quests/quest_dragonslayer2	configs/dragonslayer2.loc	low	dragonkin city; one square 29_70
-loc	9423	dragonkin_city_decor3	quests/quest_dragonslayer2	configs/dragonslayer2.loc	low	dragonkin city; one square 29_70
-loc	9427	dragonkin_city_overpart	quests/quest_dragonslayer2	configs/dragonslayer2.loc	low	dragonkin city; one square 29_70
-loc	9411	dragonkin_city_top1	quests/quest_dragonslayer2	configs/dragonslayer2.loc	low	dragonkin city; one square 29_70
-loc	9412	dragonkin_city_top2	quests/quest_dragonslayer2	configs/dragonslayer2.loc	low	dragonkin city; one square 29_70
-loc	9413	dragonkin_city_top3	quests/quest_dragonslayer2	configs/dragonslayer2.loc	low	dragonkin city; one square 29_70
-loc	9417	dragonkin_city_wall1	quests/quest_dragonslayer2	configs/dragonslayer2.loc	low	dragonkin city; one square 29_70
-loc	9418	dragonkin_city_wall2	quests/quest_dragonslayer2	configs/dragonslayer2.loc	low	dragonkin city; one square 29_70
-loc	9419	dragonkin_city_wall3	quests/quest_dragonslayer2	configs/dragonslayer2.loc	low	dragonkin city; one square 29_70
-loc	9420	dragonkin_city_wall_base1	quests/quest_dragonslayer2	configs/dragonslayer2.loc	low	dragonkin city; one square 29_70
+loc	8852	crystal_wall_base3l	general	crystal_wall.loc	medium	near crystal_wall_maindoor general
+loc	8847	crystal_wall_basel	general	crystal_wall.loc	medium	near crystal_wall_maindoor general
+loc	8857	crystal_wall_growth1	general	crystal_wall.loc	medium	near crystal_wall_maindoor general
+loc	8858	crystal_wall_growth2	general	crystal_wall.loc	medium	near crystal_wall_maindoor general
+loc	8859	crystal_wall_growth3	general	crystal_wall.loc	medium	near crystal_wall_maindoor general
+loc	60570	cursed_remains	sailing	sailing.loc	low	near sailing ids; names general
+loc	57268	custodia_pass_cave_exit01	areas/area_varlamore_underground	varlamore_underground.loc	medium	near custodia_pass cave kit
+loc	8949	dagannoth_cave_torch	areas/area_waterbirth_island	waterbirth_island.loc	high	stem dagannoth; family waterbirth
+loc	8936	dagannoth_mountain_cavewall_top5	areas/area_waterbirth_island	waterbirth_island.loc	high	stem dagannoth; family waterbirth
+loc	8937	dagannoth_mountaincavewall_top_higher	areas/area_waterbirth_island	waterbirth_island.loc	high	stem dagannoth; family waterbirth
+loc	8938	dagannoth_mountaincavewall_top_lower	areas/area_waterbirth_island	waterbirth_island.loc	high	stem dagannoth; family waterbirth
+loc	33171	dairy_cow_icon	general	map_icons.loc	low	shop icon placed in many areas
+loc	1076	dancing_donkey_plaque	areas/area_burthorpe	burthorpe.loc	low	Dancing Donkey Inn sign; placement unclear
+loc	1065	dancingdonkeysign	areas/area_burthorpe	burthorpe.loc	low	Dancing Donkey Inn sign; placement unclear
+loc	41232	dandd_icon	general	map_icons.loc	low	icon placed in many areas
+loc	35900	dark_seren_cutscene_defeated	quests/quest_songoftheelves	songoftheelves.loc	high	Seren; near sote locs
+loc	37319	dark_seren_defeated	quests/quest_songoftheelves	songoftheelves.loc	high	Seren; near sote locs
+loc	35901	dark_seren_defeated_vis	quests/quest_songoftheelves	songoftheelves.loc	high	Seren; near sote locs
+loc	24981	darkbow_cavewall_top	general	darkbow_cave.loc	low	cave wall kit; near ids only
+loc	24982	darkbow_cavewall_top5	general	darkbow_cave.loc	low	cave wall kit; near ids only
+loc	25031	darkbow_cavewall_top5_falloff	general	darkbow_cave.loc	low	cave wall kit; near ids only
+loc	25032	darkbow_cavewall_top5_falloff_mirror	general	darkbow_cave.loc	low	cave wall kit; near ids only
+loc	25030	darkbow_cavewall_top_falloff	general	darkbow_cave.loc	low	cave wall kit; near ids only
+loc	24983	darkbow_cavewall_top_short	general	darkbow_cave.loc	low	cave wall kit; near ids only
+loc	24977	darkbow_wall_back	general	darkbow_cave.loc	low	cave wall kit; near ids only
+loc	24978	darkbow_wall_back_corner	general	darkbow_cave.loc	low	cave wall kit; near ids only
+loc	24979	darkbow_wall_back_corner_blend	general	darkbow_cave.loc	low	cave wall kit; near ids only
+loc	24980	darkbow_wall_back_corner_blend_mirror	general	darkbow_cave.loc	low	cave wall kit; near ids only
+loc	1040	darkshopsign	general	shopsign.loc	medium	near shopsign general
+loc	160	hauntedleverup	quests/quest_haunted	quest_haunted.loc	high	script quest_haunted; near haunted locs
+loc	1488	darkwall	general	cavewall.loc	low	cave wall; near cavewall general
+loc	43850	deadtree_burnt_inactive	minigames/minigame_gotr	gotr.loc	low	near gotr barrier ids
+loc	7268	death_short_grass_4_wall_corner	quests/quest_death	quest_death.loc	high	stem death_; near quest_death
+loc	27090	deathly_poh_cross_beam	skill_construction	construction.loc	high	stem deathly_poh; near poh_deathly
+loc	27088	deathly_poh_roof	skill_construction	construction.loc	high	stem deathly_poh; near poh_deathly
+loc	27089	deathly_poh_roof_mirror	skill_construction	construction.loc	high	stem deathly_poh; near poh_deathly
+loc	27082	deathly_poh_wall	skill_construction	construction.loc	high	stem deathly_poh; near poh_deathly
+loc	49473	debug_cube	general	debug.loc	high	debug test object
+loc	54062	debug_man	general	debug.loc	high	debug test object
+loc	57656	debug_wall	general	debug.loc	high	debug test object
+loc	62183	debug_wall_tall	general	debug.loc	high	debug test object
+loc	54063	debug_woman	general	debug.loc	high	debug test object
+loc	48932	decal_dirt04_edge01	general	decal.loc	low	decal kit; placed unknown square
+loc	45799	decal_feces04_tomb02	minigames/minigame_toa	toa.loc	medium	family decal_feces04 toa
+loc	54671	decal_ice01_cracks07	areas/area_cam_torum	cam_torum.loc	medium	family decal_ice01_cracks cam_torum
+loc	51785	decal_ledge01_grass01	areas/area_varlamore	varlamore.loc	low	near varlamore plant kit
+loc	51786	decal_ledge01_grass02	areas/area_varlamore	varlamore.loc	low	near varlamore plant kit
+loc	44244	decal_sand01_edge01	areas/area_desert	desert.loc	medium	near desert decal_sand/stone
+loc	44245	decal_sand01_edge02	areas/area_desert	desert.loc	medium	near desert decal_sand/stone
+loc	169	decking_border	general	decking.loc	low	placed 35_75 unknown; near ids mixed
+loc	4033	decking_corner_b_chaos	general	decking.loc	low	placed 35_75 unknown; near ids mixed
+loc	2669	decking_corner_c_chaos	general	decking.loc	low	placed 35_75 unknown; near ids mixed
+loc	168	decking_twister	general	decking.loc	low	placed 35_75 unknown; near ids mixed
+loc	54339	decokit_ice01_tapoyauik01	areas/area_tapoyauik	tapoyauik.loc	high	stem tapoyauik; near tapo locs
+loc	54340	decokit_ice01_tapoyauik02	areas/area_tapoyauik	tapoyauik.loc	high	stem tapoyauik; near tapo locs
+loc	54341	decokit_ice01_tapoyauik03	areas/area_tapoyauik	tapoyauik.loc	high	stem tapoyauik; near tapo locs
+loc	54342	decokit_ice01_tapoyauik04	areas/area_tapoyauik	tapoyauik.loc	high	stem tapoyauik; near tapo locs
+loc	54343	decokit_ice01_tapoyauik05	areas/area_tapoyauik	tapoyauik.loc	high	stem tapoyauik; near tapo locs
+loc	54344	decokit_ice01_tapoyauik06	areas/area_tapoyauik	tapoyauik.loc	high	stem tapoyauik; near tapo locs
+loc	54345	decokit_ice01_tapoyauik07	areas/area_tapoyauik	tapoyauik.loc	high	stem tapoyauik; near tapo locs
+loc	54346	decokit_ice01_tapoyauik08	areas/area_tapoyauik	tapoyauik.loc	high	stem tapoyauik; near tapo locs
+loc	54347	decokit_ice01_tapoyauik09	areas/area_tapoyauik	tapoyauik.loc	high	stem tapoyauik; near tapo locs
+loc	56026	decokit_ice_9slice01	areas/area_asgarnia_ice_cave	asgarnia_ice_cave.loc	medium	near decokit_ice asgarnia_ice_cave
+loc	56027	decokit_ice_9slice02	areas/area_asgarnia_ice_cave	asgarnia_ice_cave.loc	medium	near decokit_ice asgarnia_ice_cave
+loc	56028	decokit_ice_9slice03	areas/area_asgarnia_ice_cave	asgarnia_ice_cave.loc	medium	near decokit_ice asgarnia_ice_cave
+loc	56029	decokit_ice_9slice04	areas/area_asgarnia_ice_cave	asgarnia_ice_cave.loc	medium	near decokit_ice asgarnia_ice_cave
+loc	56030	decokit_ice_9slice05	areas/area_asgarnia_ice_cave	asgarnia_ice_cave.loc	medium	near decokit_ice asgarnia_ice_cave
+loc	56031	decokit_ice_9slice06	areas/area_asgarnia_ice_cave	asgarnia_ice_cave.loc	medium	near decokit_ice asgarnia_ice_cave
+loc	56032	decokit_ice_9slice07	areas/area_asgarnia_ice_cave	asgarnia_ice_cave.loc	medium	near decokit_ice asgarnia_ice_cave
+loc	56033	decokit_ice_9slice08	areas/area_asgarnia_ice_cave	asgarnia_ice_cave.loc	medium	near decokit_ice asgarnia_ice_cave
+loc	56034	decokit_ice_9slice09	areas/area_asgarnia_ice_cave	asgarnia_ice_cave.loc	medium	near decokit_ice asgarnia_ice_cave
+loc	60045	decokit_lighthouse_web01_straight04	areas/area_morytania_underground	morytania_underground.loc	low	placed 44_36 with decokit_web locs
+loc	60046	decokit_lighthouse_web01_straight05	areas/area_morytania_underground	morytania_underground.loc	low	placed 44_36 with decokit_web locs
+loc	33624	bgsound_brimstone_dungeon_gas_loop_1	general	bgsound.loc	medium	family bgsound_brimstone general
+loc	51860	decokit_mud01_corner01	areas/area_varlamore	varlamore.loc	medium	placed Avium Savannah; near varlamore
+loc	51861	decokit_mud01_corner02	areas/area_varlamore	varlamore.loc	medium	placed Avium Savannah; near varlamore
+loc	51862	decokit_mud01_corner03	areas/area_varlamore	varlamore.loc	medium	placed Avium Savannah; near varlamore
+loc	51863	decokit_mud01_edge01	areas/area_varlamore	varlamore.loc	medium	placed Avium Savannah; near varlamore
+loc	51864	decokit_mud01_edge02	areas/area_varlamore	varlamore.loc	medium	placed Avium Savannah; near varlamore
+loc	51865	decokit_mud01_edge03	areas/area_varlamore	varlamore.loc	medium	placed Avium Savannah; near varlamore
+loc	51866	decokit_mud01_edge04	areas/area_varlamore	varlamore.loc	medium	placed Avium Savannah; near varlamore
+loc	51867	decokit_mud01_join01	areas/area_varlamore	varlamore.loc	medium	placed Avium Savannah; near varlamore
+loc	51868	decokit_mud01_join02	areas/area_varlamore	varlamore.loc	medium	placed Avium Savannah; near varlamore
+loc	51858	decokit_mud01_middle01	areas/area_varlamore	varlamore.loc	medium	placed Avium Savannah; near varlamore
+loc	51859	decokit_mud01_middle02	areas/area_varlamore	varlamore.loc	medium	placed Avium Savannah; near varlamore
+loc	55133	decokit_mud01_pawprints01	areas/area_varlamore	varlamore.loc	medium	placed Avium Savannah; near varlamore
+loc	55134	decokit_mud01_pawprints02	areas/area_varlamore	varlamore.loc	medium	placed Avium Savannah; near varlamore
+loc	44249	decokit_sand01_pile02	areas/area_desert	desert.loc	high	family decokit_sand01 desert
+loc	45222	decokit_tomb01_corner01	minigames/minigame_toa	toa.loc	medium	near toa tomb statues
+loc	45223	decokit_tomb01_corner02	minigames/minigame_toa	toa.loc	medium	near toa tomb statues
+loc	45224	decokit_tomb01_edge01	minigames/minigame_toa	toa.loc	medium	near toa tomb statues
+loc	45225	decokit_tomb01_edge02	minigames/minigame_toa	toa.loc	medium	near toa tomb statues
+loc	45226	decokit_tomb01_edge03	minigames/minigame_toa	toa.loc	medium	near toa tomb statues
+loc	45227	decokit_tomb01_edge04	minigames/minigame_toa	toa.loc	medium	near toa tomb statues
+loc	45228	decokit_tomb01_middle01	minigames/minigame_toa	toa.loc	medium	near toa tomb statues
+loc	45229	decokit_tomb01_middle02	minigames/minigame_toa	toa.loc	medium	near toa tomb statues
+loc	45230	decokit_tomb02_corner01	minigames/minigame_toa	toa.loc	medium	near toa tomb statues
+loc	45231	decokit_tomb02_corner02	minigames/minigame_toa	toa.loc	medium	near toa tomb statues
+loc	45232	decokit_tomb02_corner03	minigames/minigame_toa	toa.loc	medium	near toa tomb statues
+loc	45233	decokit_tomb02_corner041	minigames/minigame_toa	toa.loc	medium	near toa tomb statues
+loc	45234	decokit_tomb02_edge01	minigames/minigame_toa	toa.loc	medium	near toa tomb statues
+loc	45235	decokit_tomb02_edge02	minigames/minigame_toa	toa.loc	medium	near toa tomb statues
+loc	45236	decokit_tomb02_edge03	minigames/minigame_toa	toa.loc	medium	near toa tomb statues
+loc	45237	decokit_tomb02_edge04	minigames/minigame_toa	toa.loc	medium	near toa tomb statues
+loc	45238	decokit_tomb02_middle01	minigames/minigame_toa	toa.loc	medium	near toa tomb statues
+loc	45239	decokit_tomb02_middle02	minigames/minigame_toa	toa.loc	medium	near toa tomb statues
+loc	45240	decokit_tomb03_corner01	minigames/minigame_toa	toa.loc	medium	near toa tomb statues
+loc	45241	decokit_tomb03_corner02	minigames/minigame_toa	toa.loc	medium	near toa tomb statues
+loc	45242	decokit_tomb03_edge01	minigames/minigame_toa	toa.loc	medium	near toa tomb statues
+loc	45243	decokit_tomb03_middle01	minigames/minigame_toa	toa.loc	medium	near toa tomb statues
+loc	43587	decokit_vines01_abyssal02_corner	minigames/minigame_gotr	gotr.loc	medium	near gotr chasm locs
+loc	43589	decokit_vines01_abyssal02_diag01	minigames/minigame_gotr	gotr.loc	medium	near gotr chasm locs
+loc	43590	decokit_vines01_abyssal02_diag02	minigames/minigame_gotr	gotr.loc	medium	near gotr chasm locs
+loc	18880	tourtrap_qip_footprints_diagonal_4	quests/quest_desertrescue	desertrescue.loc	high	script desertrescue; family
+loc	43591	decokit_vines01_abyssal02_diag03	minigames/minigame_gotr	gotr.loc	medium	near gotr chasm locs
+loc	43592	decokit_vines01_abyssal02_diagfiller	minigames/minigame_gotr	gotr.loc	medium	near gotr chasm locs
+loc	43593	decokit_vines01_abyssal02_end01	minigames/minigame_gotr	gotr.loc	medium	near gotr chasm locs
+loc	50269	mom2_dungeon_dais_left	quests/quest_curseofarrav	curseofarrav.loc	high	family mom2_dungeon_dais curseofarrav
+loc	43594	decokit_vines01_abyssal02_end02	minigames/minigame_gotr	gotr.loc	medium	near gotr chasm locs
+loc	43588	decokit_vines01_abyssal02_junction	minigames/minigame_gotr	gotr.loc	medium	near gotr chasm locs
+loc	43586	decokit_vines01_abyssal02_straight	minigames/minigame_gotr	gotr.loc	medium	near gotr chasm locs
+loc	43596	decokit_vines01_abyssal03_corner	minigames/minigame_gotr	gotr.loc	medium	near gotr chasm locs
+loc	43598	decokit_vines01_abyssal03_diag01	minigames/minigame_gotr	gotr.loc	medium	near gotr chasm locs
+loc	43599	decokit_vines01_abyssal03_diag02	minigames/minigame_gotr	gotr.loc	medium	near gotr chasm locs
+loc	43600	decokit_vines01_abyssal03_diag03	minigames/minigame_gotr	gotr.loc	medium	near gotr chasm locs
+loc	43601	decokit_vines01_abyssal03_diagfiller	minigames/minigame_gotr	gotr.loc	medium	near gotr chasm locs
+loc	43602	decokit_vines01_abyssal03_end01	minigames/minigame_gotr	gotr.loc	medium	near gotr chasm locs
+loc	43603	decokit_vines01_abyssal03_end02	minigames/minigame_gotr	gotr.loc	medium	near gotr chasm locs
+loc	43597	decokit_vines01_abyssal03_junction	minigames/minigame_gotr	gotr.loc	medium	near gotr chasm locs
+loc	43595	decokit_vines01_abyssal03_straight	minigames/minigame_gotr	gotr.loc	medium	near gotr chasm locs
+loc	43578	decokit_vines01_abyssal_corner	minigames/minigame_gotr	gotr.loc	medium	near gotr chasm locs
+loc	43580	decokit_vines01_abyssal_diag01	minigames/minigame_gotr	gotr.loc	medium	near gotr chasm locs
+loc	43581	decokit_vines01_abyssal_diag02	minigames/minigame_gotr	gotr.loc	medium	near gotr chasm locs
+loc	43582	decokit_vines01_abyssal_diag03	minigames/minigame_gotr	gotr.loc	medium	near gotr chasm locs
+loc	43583	decokit_vines01_abyssal_diagfiller	minigames/minigame_gotr	gotr.loc	medium	near gotr chasm locs
+loc	43584	decokit_vines01_abyssal_end01	minigames/minigame_gotr	gotr.loc	medium	near gotr chasm locs
+loc	43585	decokit_vines01_abyssal_end02	minigames/minigame_gotr	gotr.loc	medium	near gotr chasm locs
+loc	43579	decokit_vines01_abyssal_junction	minigames/minigame_gotr	gotr.loc	medium	near gotr chasm locs
+loc	43577	decokit_vines01_abyssal_straight	minigames/minigame_gotr	gotr.loc	medium	near gotr chasm locs
+loc	42282	decokit_vines01_dark_diag03	areas/area_kourend_underground	kourend_underground.loc	high	family decokit_vines01_dark kourend ug
+loc	3143	arena_scaffold_support_0_left	minigames/game_duelarena	duel.loc	high	family arena_scaffold duelarena
+loc	48151	decokit_vines01_shadow_corner	areas/area_lassar_undercity	lassar_undercity.loc	medium	near lassar undercity vines
+loc	42607	decokit_web01_straight01	areas/area_morytania_underground	morytania_underground.loc	medium	near decokit_web morytania_underground
+loc	42608	decokit_web01_straight02	areas/area_morytania_underground	morytania_underground.loc	medium	near decokit_web morytania_underground
+loc	42609	decokit_web01_straight03	areas/area_morytania_underground	morytania_underground.loc	medium	near decokit_web morytania_underground
+loc	42634	decokit_web01_straight04	areas/area_morytania_underground	morytania_underground.loc	medium	near decokit_web morytania_underground
+loc	42635	decokit_web01_straight05	areas/area_morytania_underground	morytania_underground.loc	medium	near decokit_web morytania_underground
+loc	42636	decokit_web01_straight06	areas/area_morytania_underground	morytania_underground.loc	medium	near decokit_web morytania_underground
+loc	42637	decokit_web04_straight01	areas/area_morytania_underground	morytania_underground.loc	medium	near decokit_web morytania_underground
+loc	42638	decokit_web04_straight02	areas/area_morytania_underground	morytania_underground.loc	medium	near decokit_web morytania_underground
+loc	42639	decokit_web04_straight03	areas/area_morytania_underground	morytania_underground.loc	medium	near decokit_web morytania_underground
+loc	42640	decokit_web04_straight04	areas/area_morytania_underground	morytania_underground.loc	medium	near decokit_web morytania_underground
+loc	26651	desert_gazebo_roof_ripped_mirror	areas/area_desert	desert.loc	high	stem desert_; near area_desert
+loc	6229	desert_wall_broken_connects_l	areas/area_desert	desert.loc	high	stem desert_; near area_desert
+loc	6228	desert_wall_broken_connects_r	areas/area_desert	desert.loc	high	stem desert_; near area_desert
+loc	6225	desert_wall_smashed_l	areas/area_desert	desert.loc	high	stem desert_; near area_desert
+loc	6227	desert_wall_smashed_low_l	areas/area_desert	desert.loc	high	stem desert_; near area_desert
+loc	6226	desert_wall_smashed_low_r	areas/area_desert	desert.loc	high	stem desert_; near area_desert
+loc	6224	desert_wall_smashed_r	areas/area_desert	desert.loc	high	stem desert_; near area_desert
+loc	6221	desert_wallarch_broken_l	areas/area_desert	desert.loc	high	stem desert_; near area_desert
+loc	6220	desert_wallarch_broken_r	areas/area_desert	desert.loc	high	stem desert_; near area_desert
+loc	6223	desert_wallarch_lip_l	areas/area_desert	desert.loc	high	stem desert_; near area_desert
+loc	6222	desert_wallarch_lip_r	areas/area_desert	desert.loc	high	stem desert_; near area_desert
+loc	9055	desertroofwall_larch	areas/area_desert	desert.loc	high	stem desert_; near area_desert
+loc	9056	desertroofwall_rarch	areas/area_desert	desert.loc	high	stem desert_; near area_desert
+loc	13010	desertwall_nosharelight	areas/area_desert	desert.loc	high	stem desert_; near area_desert
+loc	46906	devious_altar_noop	quests/quest_deviousminds	deviousminds.loc	medium	names deviousminds records
+loc	50376	di2_boxes1	quests/quest_curseofarrav	curseofarrav.loc	medium	near mom2 arrav ids; placed 60_71
+loc	50377	di2_boxes2	quests/quest_curseofarrav	curseofarrav.loc	medium	near mom2 arrav ids; placed 60_71
+loc	50378	di2_boxes3	quests/quest_curseofarrav	curseofarrav.loc	medium	near mom2 arrav ids; placed 60_71
+loc	50379	di2_boxes4	quests/quest_curseofarrav	curseofarrav.loc	medium	near mom2 arrav ids; placed 60_71
+loc	53602	di2_cave_rocks_big1_bluegrey	general	di2_cave.loc	low	ice rock kit placed in 3 areas
+loc	50370	di2_cave_rocks_big1_grey	quests/quest_curseofarrav	curseofarrav.loc	medium	near mom2 arrav ids; placed 60_71
+loc	53596	di2_cave_rocks_big1_ice	general	di2_cave.loc	low	ice rock kit placed in 3 areas
+loc	53603	di2_cave_rocks_big2_bluegrey	general	di2_cave.loc	low	ice rock kit placed in 3 areas
+loc	50371	di2_cave_rocks_big2_grey	quests/quest_curseofarrav	curseofarrav.loc	medium	near mom2 arrav ids; placed 60_71
+loc	53597	di2_cave_rocks_big2_ice	general	di2_cave.loc	low	ice rock kit placed in 3 areas
+loc	50372	di2_cave_rocks_big3_grey	quests/quest_curseofarrav	curseofarrav.loc	medium	near mom2 arrav ids; placed 60_71
+loc	53598	di2_cave_rocks_big3_ice	general	di2_cave.loc	low	ice rock kit placed in 3 areas
+loc	53604	di2_cave_rocks_small1_bluegrey	general	di2_cave.loc	low	ice rock kit placed in 3 areas
+loc	50373	di2_cave_rocks_small1_grey	quests/quest_curseofarrav	curseofarrav.loc	medium	near mom2 arrav ids; placed 60_71
+loc	53599	di2_cave_rocks_small1_ice	general	di2_cave.loc	low	ice rock kit placed in 3 areas
+loc	53605	di2_cave_rocks_small2_bluegrey	general	di2_cave.loc	low	ice rock kit placed in 3 areas
+loc	50374	di2_cave_rocks_small2_grey	quests/quest_curseofarrav	curseofarrav.loc	medium	near mom2 arrav ids; placed 60_71
+loc	53600	di2_cave_rocks_small2_ice	general	di2_cave.loc	low	ice rock kit placed in 3 areas
+loc	53606	di2_cave_rocks_small3_bluegrey	general	di2_cave.loc	low	ice rock kit placed in 3 areas
+loc	50375	di2_cave_rocks_small3_grey	quests/quest_curseofarrav	curseofarrav.loc	medium	near mom2 arrav ids; placed 60_71
+loc	53601	di2_cave_rocks_small3_ice	general	di2_cave.loc	low	ice rock kit placed in 3 areas
+loc	50367	di2_cave_wall1_grey	quests/quest_curseofarrav	curseofarrav.loc	medium	near mom2 arrav ids; placed 60_71
+loc	53877	di2_cave_wall1_lunar_mine	quests/quest_whileguthixsleeps	whileguthixsleeps.loc	low	near luc2 ids; lunar mine
+loc	50369	di2_cave_wall_qversion_join2m_grey	quests/quest_curseofarrav	curseofarrav.loc	medium	near mom2 arrav ids; placed 60_71
+loc	50364	di2_cave_wall_support_left_grey	quests/quest_curseofarrav	curseofarrav.loc	medium	near mom2 arrav ids; placed 60_71
+loc	50365	di2_cave_wall_support_right_grey	quests/quest_curseofarrav	curseofarrav.loc	medium	near mom2 arrav ids; placed 60_71
+loc	50366	di2_cave_wall_support_torch_grey	quests/quest_curseofarrav	curseofarrav.loc	medium	near mom2 arrav ids; placed 60_71
+loc	50363	di2_cave_wall_top_black	quests/quest_curseofarrav	curseofarrav.loc	medium	near mom2 arrav ids; placed 60_71
+loc	50385	di2_cave_wall_top_crnr2_grey	quests/quest_curseofarrav	curseofarrav.loc	medium	near mom2 arrav ids; placed 60_71
+loc	50386	di2_cave_wall_top_crnr3_grey	quests/quest_curseofarrav	curseofarrav.loc	medium	near mom2 arrav ids; placed 60_71
+loc	50388	di2_cave_wall_top_crnr_grey	quests/quest_curseofarrav	curseofarrav.loc	medium	near mom2 arrav ids; placed 60_71
+loc	50368	di2_cave_wall_top_full_grey	quests/quest_curseofarrav	curseofarrav.loc	medium	near mom2 arrav ids; placed 60_71
+loc	50387	di2_cave_wall_top_grey	quests/quest_curseofarrav	curseofarrav.loc	medium	near mom2 arrav ids; placed 60_71
+loc	40682	di2_lava_depth_fix_wilderness_01	minigames/minigame_soul_wars	soul_wars.loc	medium	near snp lava; placed isle of souls
+loc	40683	di2_lava_depth_fix_wilderness_03	minigames/minigame_soul_wars	soul_wars.loc	medium	near snp lava; placed isle of souls
+loc	40684	di2_lava_depth_fix_wilderness_06	minigames/minigame_soul_wars	soul_wars.loc	medium	near snp lava; placed isle of souls
+loc	40685	di2_lava_depth_fix_wilderness_07	minigames/minigame_soul_wars	soul_wars.loc	medium	near snp lava; placed isle of souls
+loc	40686	di2_lava_depth_fix_wilderness_12	minigames/minigame_soul_wars	soul_wars.loc	medium	near snp lava; placed isle of souls
+loc	58934	sailing_bt_crystal_ithell_parent	sailing	sailing.loc	high	stem sailing_bt
+loc	40687	di2_lava_depth_fix_wilderness_13	minigames/minigame_soul_wars	soul_wars.loc	medium	near snp lava; placed isle of souls
+loc	40688	di2_lava_depth_fix_wilderness_09	minigames/minigame_soul_wars	soul_wars.loc	medium	near snp lava; placed isle of souls
+loc	40689	di2_lava_depth_fix_wilderness_02	minigames/minigame_soul_wars	soul_wars.loc	medium	near snp lava; placed isle of souls
+loc	40690	di2_lava_depth_fix_wilderness_02_no_rim	minigames/minigame_soul_wars	soul_wars.loc	medium	near snp lava; placed isle of souls
+loc	40671	di2_lava_edge_wilderness_2	minigames/minigame_soul_wars	soul_wars.loc	medium	near snp lava; placed isle of souls
+loc	40672	di2_lava_edge_wilderness_3	minigames/minigame_soul_wars	soul_wars.loc	medium	near snp lava; placed isle of souls
+loc	40673	di2_lava_edge_wilderness_5	minigames/minigame_soul_wars	soul_wars.loc	medium	near snp lava; placed isle of souls
+loc	40674	di2_lava_edge_wilderness_9	minigames/minigame_soul_wars	soul_wars.loc	medium	near snp lava; placed isle of souls
+loc	40675	di2_lava_edge_wilderness_7	minigames/minigame_soul_wars	soul_wars.loc	medium	near snp lava; placed isle of souls
+loc	40676	di2_lava_edge_wilderness_6	minigames/minigame_soul_wars	soul_wars.loc	medium	near snp lava; placed isle of souls
+loc	40677	di2_lava_edge_wilderness_4	minigames/minigame_soul_wars	soul_wars.loc	medium	near snp lava; placed isle of souls
+loc	40678	di2_lava_edge_wilderness_1	minigames/minigame_soul_wars	soul_wars.loc	medium	near snp lava; placed isle of souls
+loc	40679	di2_lava_edge_wilderness_10	minigames/minigame_soul_wars	soul_wars.loc	medium	near snp lava; placed isle of souls
+loc	40680	di2_lava_edge_wilderness_11	minigames/minigame_soul_wars	soul_wars.loc	medium	near snp lava; placed isle of souls
+loc	40681	di2_lava_edge_wilderness_8	minigames/minigame_soul_wars	soul_wars.loc	medium	near snp lava; placed isle of souls
+loc	40670	di2_lava_floor_ground_decor	minigames/minigame_soul_wars	soul_wars.loc	medium	near snp lava; placed isle of souls
+loc	50380	di2_rocks_dark_brown	quests/quest_curseofarrav	curseofarrav.loc	medium	near mom2 arrav ids; placed 60_71
+loc	50381	di2_rocks_dark_brown2	quests/quest_curseofarrav	curseofarrav.loc	medium	near mom2 arrav ids; placed 60_71
+loc	50382	di2_rocks_dark_brown3	quests/quest_curseofarrav	curseofarrav.loc	medium	near mom2 arrav ids; placed 60_71
+loc	50383	di2_rocks_dark_brown4	quests/quest_curseofarrav	curseofarrav.loc	medium	near mom2 arrav ids; placed 60_71
+loc	50384	di2_rocks_dark_brown5	quests/quest_curseofarrav	curseofarrav.loc	medium	near mom2 arrav ids; placed 60_71
+loc	53878	di2_rocks_lunar_mine	quests/quest_whileguthixsleeps	whileguthixsleeps.loc	low	near luc2 ids; lunar mine
+loc	53879	di2_rocks_lunar_mine2	quests/quest_whileguthixsleeps	whileguthixsleeps.loc	low	near luc2 ids; lunar mine
+loc	53880	di2_rocks_lunar_mine4	quests/quest_whileguthixsleeps	whileguthixsleeps.loc	low	near luc2 ids; lunar mine
+loc	53881	di2_rocks_lunar_mine5	quests/quest_whileguthixsleeps	whileguthixsleeps.loc	low	near luc2 ids; lunar mine
+loc	53876	di2_torch_grey	quests/quest_whileguthixsleeps	whileguthixsleeps.loc	medium	names whileguthixsleeps; near luc2
+loc	53875	di2_torch_metal	quests/quest_whileguthixsleeps	whileguthixsleeps.loc	medium	names whileguthixsleeps; near luc2
+loc	25058	dragon_slayer_mine_wall_top_edge	quests/quest_dragon	quest_dragon.loc	high	stem dragon_slayer; near quest_dragon
+loc	25119	dragon_slayer_qip_brick_wall	quests/quest_dragon	quest_dragon.loc	high	stem dragon_slayer; near quest_dragon
+loc	25059	dragon_slayer_qip_mine_wall_end	quests/quest_dragon	quest_dragon.loc	high	stem dragon_slayer; near quest_dragon
+loc	25060	dragon_slayer_qip_mine_wall_end2	quests/quest_dragon	quest_dragon.loc	high	stem dragon_slayer; near quest_dragon
+loc	25173	dragon_slayer_qip_stone_crumbly_right	quests/quest_dragon	quest_dragon.loc	high	stem dragon_slayer; near quest_dragon
+loc	25195	dragon_slayer_qip_wall	quests/quest_dragon	quest_dragon.loc	high	stem dragon_slayer; near quest_dragon
+loc	25196	dragon_slayer_qip_wall_crumble1	quests/quest_dragon	quest_dragon.loc	high	stem dragon_slayer; near quest_dragon
+loc	25197	dragon_slayer_qip_wall_crumble2	quests/quest_dragon	quest_dragon.loc	high	stem dragon_slayer; near quest_dragon
+loc	25198	dragon_slayer_qip_wall_crumble_mirror	quests/quest_dragon	quest_dragon.loc	high	stem dragon_slayer; near quest_dragon
+loc	9424	dragonkin_city_bridge2	quests/quest_dragonslayer2	dragonslayer2.loc	low	dragonkin city; one square 29_70
+loc	9426	dragonkin_city_bridge2_middle	quests/quest_dragonslayer2	dragonslayer2.loc	low	dragonkin city; one square 29_70
+loc	9425	dragonkin_city_bridge2_mirror	quests/quest_dragonslayer2	dragonslayer2.loc	low	dragonkin city; one square 29_70
+loc	9421	dragonkin_city_decor1	quests/quest_dragonslayer2	dragonslayer2.loc	low	dragonkin city; one square 29_70
+loc	9422	dragonkin_city_decor2	quests/quest_dragonslayer2	dragonslayer2.loc	low	dragonkin city; one square 29_70
+loc	9423	dragonkin_city_decor3	quests/quest_dragonslayer2	dragonslayer2.loc	low	dragonkin city; one square 29_70
+loc	9427	dragonkin_city_overpart	quests/quest_dragonslayer2	dragonslayer2.loc	low	dragonkin city; one square 29_70
+loc	9411	dragonkin_city_top1	quests/quest_dragonslayer2	dragonslayer2.loc	low	dragonkin city; one square 29_70
+loc	9412	dragonkin_city_top2	quests/quest_dragonslayer2	dragonslayer2.loc	low	dragonkin city; one square 29_70
+loc	9413	dragonkin_city_top3	quests/quest_dragonslayer2	dragonslayer2.loc	low	dragonkin city; one square 29_70
+loc	9417	dragonkin_city_wall1	quests/quest_dragonslayer2	dragonslayer2.loc	low	dragonkin city; one square 29_70
+loc	9418	dragonkin_city_wall2	quests/quest_dragonslayer2	dragonslayer2.loc	low	dragonkin city; one square 29_70
+loc	9419	dragonkin_city_wall3	quests/quest_dragonslayer2	dragonslayer2.loc	low	dragonkin city; one square 29_70
+loc	9420	dragonkin_city_wall_base1	quests/quest_dragonslayer2	dragonslayer2.loc	low	dragonkin city; one square 29_70

@@ -1,248 +1,248 @@
 type	id	name	home_folder	home_file	confidence	reason
-dbrow	16586	dr_final_jab_fast_random	areas/area_castle_drakan	configs/castle_drakan.dbrow	high	dr_ stem; drakan fight rows
-dbrow	16592	dr_final_jab_fast_rll	areas/area_castle_drakan	configs/castle_drakan.dbrow	high	dr_ stem; drakan fight rows
-dbrow	16589	dr_final_jab_fast_rlr	areas/area_castle_drakan	configs/castle_drakan.dbrow	high	dr_ stem; drakan fight rows
-dbrow	16591	dr_final_jab_fast_rrl	areas/area_castle_drakan	configs/castle_drakan.dbrow	high	dr_ stem; drakan fight rows
-dbrow	16593	dr_final_jab_slow_fast	areas/area_castle_drakan	configs/castle_drakan.dbrow	high	dr_ stem; drakan fight rows
-dbrow	16604	dr_final_jj_standard	areas/area_castle_drakan	configs/castle_drakan.dbrow	high	dr_ stem; drakan fight rows
-dbrow	16601	dr_final_jjj_slow_slow	areas/area_castle_drakan	configs/castle_drakan.dbrow	high	dr_ stem; drakan fight rows
-dbrow	16603	dr_final_jjj_standard	areas/area_castle_drakan	configs/castle_drakan.dbrow	high	dr_ stem; drakan fight rows
-dbrow	16602	dr_final_jjj_standard_slow	areas/area_castle_drakan	configs/castle_drakan.dbrow	high	dr_ stem; drakan fight rows
-dbrow	16649	dr_final_late_spins	areas/area_castle_drakan	configs/castle_drakan.dbrow	high	dr_ stem; drakan fight rows
-dbrow	16652	dr_final_late_spins_slow	areas/area_castle_drakan	configs/castle_drakan.dbrow	high	dr_ stem; drakan fight rows
-dbrow	16582	dr_final_lsll	areas/area_castle_drakan	configs/castle_drakan.dbrow	high	dr_ stem; drakan fight rows
-dbrow	16579	dr_final_lslr	areas/area_castle_drakan	configs/castle_drakan.dbrow	high	dr_ stem; drakan fight rows
-dbrow	16580	dr_final_lsrl	areas/area_castle_drakan	configs/castle_drakan.dbrow	high	dr_ stem; drakan fight rows
-dbrow	16581	dr_final_lsrl_slow	areas/area_castle_drakan	configs/castle_drakan.dbrow	high	dr_ stem; drakan fight rows
-dbrow	16583	dr_final_lsrr	areas/area_castle_drakan	configs/castle_drakan.dbrow	high	dr_ stem; drakan fight rows
-dbrow	16656	dr_final_mixups	areas/area_castle_drakan	configs/castle_drakan.dbrow	high	dr_ stem; drakan fight rows
-dbrow	16655	dr_final_quick_jabs	areas/area_castle_drakan	configs/castle_drakan.dbrow	high	dr_ stem; drakan fight rows
-dbrow	16599	dr_final_quick_random_random_s_random	areas/area_castle_drakan	configs/castle_drakan.dbrow	high	dr_ stem; drakan fight rows
-dbrow	16597	dr_final_quick_random_random_s_random_s_random	areas/area_castle_drakan	configs/castle_drakan.dbrow	high	dr_ stem; drakan fight rows
-dbrow	16600	dr_final_quick_random_s_random_random	areas/area_castle_drakan	configs/castle_drakan.dbrow	high	dr_ stem; drakan fight rows
-dbrow	16598	dr_final_quick_random_s_random_random_random_s	areas/area_castle_drakan	configs/castle_drakan.dbrow	high	dr_ stem; drakan fight rows
-dbrow	16585	dr_final_rsll	areas/area_castle_drakan	configs/castle_drakan.dbrow	high	dr_ stem; drakan fight rows
-dbrow	16576	dr_final_rslr	areas/area_castle_drakan	configs/castle_drakan.dbrow	high	dr_ stem; drakan fight rows
-dbrow	16577	dr_final_rslr_slow	areas/area_castle_drakan	configs/castle_drakan.dbrow	high	dr_ stem; drakan fight rows
-dbrow	16578	dr_final_rsrl	areas/area_castle_drakan	configs/castle_drakan.dbrow	high	dr_ stem; drakan fight rows
-dbrow	16584	dr_final_rsrr	areas/area_castle_drakan	configs/castle_drakan.dbrow	high	dr_ stem; drakan fight rows
-dbrow	1067	cluehelper_target_loc_draynor_wardrobe	minigames/game_trail	configs/trail.dbrow	medium	cluehelper target; table home trail
-dbrow	16638	dr_final_simple_wides	areas/area_castle_drakan	configs/castle_drakan.dbrow	high	dr_ stem; drakan fight rows
-dbrow	16657	dr_final_swipes	areas/area_castle_drakan	configs/castle_drakan.dbrow	high	dr_ stem; drakan fight rows
-dbrow	16640	dr_final_wides	areas/area_castle_drakan	configs/castle_drakan.dbrow	high	dr_ stem; drakan fight rows
-dbrow	16664	dr_gielinor_advanced_attacks	areas/area_castle_drakan	configs/castle_drakan.dbrow	high	dr_ stem; drakan fight rows
-dbrow	16663	dr_gielinor_basic_attacks	areas/area_castle_drakan	configs/castle_drakan.dbrow	high	dr_ stem; drakan fight rows
-dbrow	16665	dr_gielinor_jabs	areas/area_castle_drakan	configs/castle_drakan.dbrow	high	dr_ stem; drakan fight rows
-dbrow	16562	dr_gielinor_lls	areas/area_castle_drakan	configs/castle_drakan.dbrow	high	dr_ stem; drakan fight rows
-dbrow	16568	dr_gielinor_lls_slow	areas/area_castle_drakan	configs/castle_drakan.dbrow	high	dr_ stem; drakan fight rows
-dbrow	16563	dr_gielinor_lrs	areas/area_castle_drakan	configs/castle_drakan.dbrow	high	dr_ stem; drakan fight rows
-dbrow	16569	dr_gielinor_lrs_slow	areas/area_castle_drakan	configs/castle_drakan.dbrow	high	dr_ stem; drakan fight rows
-dbrow	16564	dr_gielinor_lsr_slow	areas/area_castle_drakan	configs/castle_drakan.dbrow	high	dr_ stem; drakan fight rows
-dbrow	16667	dr_gielinor_mixups	areas/area_castle_drakan	configs/castle_drakan.dbrow	high	dr_ stem; drakan fight rows
-dbrow	16662	dr_gielinor_player_list	areas/area_castle_drakan	configs/castle_drakan.dbrow	high	dr_ stem; drakan fight rows
-dbrow	16560	dr_gielinor_rls	areas/area_castle_drakan	configs/castle_drakan.dbrow	high	dr_ stem; drakan fight rows
-dbrow	16565	dr_gielinor_rls_slow	areas/area_castle_drakan	configs/castle_drakan.dbrow	high	dr_ stem; drakan fight rows
-dbrow	16561	dr_gielinor_rrs	areas/area_castle_drakan	configs/castle_drakan.dbrow	high	dr_ stem; drakan fight rows
-dbrow	16567	dr_gielinor_rrs_slow	areas/area_castle_drakan	configs/castle_drakan.dbrow	high	dr_ stem; drakan fight rows
-dbrow	16566	dr_gielinor_rsl_slow	areas/area_castle_drakan	configs/castle_drakan.dbrow	high	dr_ stem; drakan fight rows
-dbrow	16666	dr_gielinor_spins	areas/area_castle_drakan	configs/castle_drakan.dbrow	high	dr_ stem; drakan fight rows
-dbrow	16668	dr_gielinor_swipes	areas/area_castle_drakan	configs/castle_drakan.dbrow	high	dr_ stem; drakan fight rows
-dbrow	16478	dr_ha_jab_left	areas/area_castle_drakan	configs/castle_drakan.dbrow	high	dr_ stem; drakan fight rows
-dbrow	16479	dr_ha_jab_right	areas/area_castle_drakan	configs/castle_drakan.dbrow	high	dr_ stem; drakan fight rows
-dbrow	16484	dr_ha_melee	areas/area_castle_drakan	configs/castle_drakan.dbrow	high	dr_ stem; drakan fight rows
-dbrow	16480	dr_ha_spin	areas/area_castle_drakan	configs/castle_drakan.dbrow	high	dr_ stem; drakan fight rows
-dbrow	16482	dr_ha_swipe	areas/area_castle_drakan	configs/castle_drakan.dbrow	high	dr_ stem; drakan fight rows
-dbrow	16483	dr_ha_wide_jab_f	areas/area_castle_drakan	configs/castle_drakan.dbrow	high	dr_ stem; drakan fight rows
-dbrow	16674	dr_ivan_advanced_attacks	areas/area_castle_drakan	configs/castle_drakan.dbrow	high	dr_ stem; drakan fight rows
-dbrow		magic_spell_blood_barrage	skill_magic	configs/magic_spells.dbrow	high	blood barrage spell; magic
-dbrow	16673	dr_ivan_basic_attacks	areas/area_castle_drakan	configs/castle_drakan.dbrow	high	dr_ stem; drakan fight rows
-dbrow	16672	dr_ivan_list	areas/area_castle_drakan	configs/castle_drakan.dbrow	high	dr_ stem; drakan fight rows
-dbrow	16607	dr_j_swipe_jj	areas/area_castle_drakan	configs/castle_drakan.dbrow	high	dr_ stem; drakan fight rows
-dbrow	16415	dr_jab_left	areas/area_castle_drakan	configs/castle_drakan.dbrow	high	dr_ stem; drakan fight rows
-dbrow	16418	dr_jab_right	areas/area_castle_drakan	configs/castle_drakan.dbrow	high	dr_ stem; drakan fight rows
-dbrow	16515	dr_jab_2	areas/area_castle_drakan	configs/castle_drakan.dbrow	high	dr_ stem; drakan fight rows
-dbrow	16605	dr_jab_left_right_list	areas/area_castle_drakan	configs/castle_drakan.dbrow	high	dr_ stem; drakan fight rows
-dbrow	16606	dr_jab_left_right_list_slow	areas/area_castle_drakan	configs/castle_drakan.dbrow	high	dr_ stem; drakan fight rows
-dbrow	16444	dr_jab_left_slow	areas/area_castle_drakan	configs/castle_drakan.dbrow	high	dr_ stem; drakan fight rows
-dbrow	16491	dr_jab_lll	areas/area_castle_drakan	configs/castle_drakan.dbrow	high	dr_ stem; drakan fight rows
-dbrow	16507	dr_jab_lll_slow_slow	areas/area_castle_drakan	configs/castle_drakan.dbrow	high	dr_ stem; drakan fight rows
-dbrow	16499	dr_jab_lll_standard_slow	areas/area_castle_drakan	configs/castle_drakan.dbrow	high	dr_ stem; drakan fight rows
-dbrow	16488	dr_jab_llr	areas/area_castle_drakan	configs/castle_drakan.dbrow	high	dr_ stem; drakan fight rows
-dbrow	16504	dr_jab_llr_slow_slow	areas/area_castle_drakan	configs/castle_drakan.dbrow	high	dr_ stem; drakan fight rows
-dbrow	16496	dr_jab_llr_standard_slow	areas/area_castle_drakan	configs/castle_drakan.dbrow	high	dr_ stem; drakan fight rows
-dbrow	16485	dr_jab_lrl	areas/area_castle_drakan	configs/castle_drakan.dbrow	high	dr_ stem; drakan fight rows
-dbrow	16501	dr_jab_lrl_slow_slow	areas/area_castle_drakan	configs/castle_drakan.dbrow	high	dr_ stem; drakan fight rows
-dbrow	16493	dr_jab_lrl_standard_slow	areas/area_castle_drakan	configs/castle_drakan.dbrow	high	dr_ stem; drakan fight rows
-dbrow	16490	dr_jab_lrr	areas/area_castle_drakan	configs/castle_drakan.dbrow	high	dr_ stem; drakan fight rows
-dbrow	16506	dr_jab_lrr_slow_slow	areas/area_castle_drakan	configs/castle_drakan.dbrow	high	dr_ stem; drakan fight rows
-dbrow	16498	dr_jab_lrr_standard_slow	areas/area_castle_drakan	configs/castle_drakan.dbrow	high	dr_ stem; drakan fight rows
-dbrow	16516	dr_jab_magic	areas/area_castle_drakan	configs/castle_drakan.dbrow	high	dr_ stem; drakan fight rows
-dbrow	16529	dr_jab_player_test_lrl	areas/area_castle_drakan	configs/castle_drakan.dbrow	high	dr_ stem; drakan fight rows
-dbrow	16530	dr_jab_player_test_rlr	areas/area_castle_drakan	configs/castle_drakan.dbrow	high	dr_ stem; drakan fight rows
-dbrow	16527	dr_jab_player_village_2	areas/area_castle_drakan	configs/castle_drakan.dbrow	high	dr_ stem; drakan fight rows
-dbrow	16523	dr_jab_player_village_l	areas/area_castle_drakan	configs/castle_drakan.dbrow	high	dr_ stem; drakan fight rows
-dbrow	16521	dr_jab_player_village_lr	areas/area_castle_drakan	configs/castle_drakan.dbrow	high	dr_ stem; drakan fight rows
-dbrow	16525	dr_jab_player_village_ls	areas/area_castle_drakan	configs/castle_drakan.dbrow	high	dr_ stem; drakan fight rows
-dbrow	16524	dr_jab_player_village_r	areas/area_castle_drakan	configs/castle_drakan.dbrow	high	dr_ stem; drakan fight rows
-dbrow	16522	dr_jab_player_village_rl	areas/area_castle_drakan	configs/castle_drakan.dbrow	high	dr_ stem; drakan fight rows
-dbrow	16526	dr_jab_player_village_rs	areas/area_castle_drakan	configs/castle_drakan.dbrow	high	dr_ stem; drakan fight rows
-dbrow	16538	dr_jab_pushback	areas/area_castle_drakan	configs/castle_drakan.dbrow	high	dr_ stem; drakan fight rows
-dbrow	16509	dr_jab_quick_1	areas/area_castle_drakan	configs/castle_drakan.dbrow	high	dr_ stem; drakan fight rows
-dbrow	16510	dr_jab_quick_2	areas/area_castle_drakan	configs/castle_drakan.dbrow	high	dr_ stem; drakan fight rows
-dbrow	16511	dr_jab_quick_3	areas/area_castle_drakan	configs/castle_drakan.dbrow	high	dr_ stem; drakan fight rows
-dbrow	16512	dr_jab_quick_4	areas/area_castle_drakan	configs/castle_drakan.dbrow	high	dr_ stem; drakan fight rows
-dbrow	16514	dr_jab_quick_llrs_pause_wrr	areas/area_castle_drakan	configs/castle_drakan.dbrow	high	dr_ stem; drakan fight rows
-dbrow	16513	dr_jab_quick_llrsl	areas/area_castle_drakan	configs/castle_drakan.dbrow	high	dr_ stem; drakan fight rows
-dbrow	16446	dr_jab_right_slow	areas/area_castle_drakan	configs/castle_drakan.dbrow	high	dr_ stem; drakan fight rows
-dbrow	16489	dr_jab_rll	areas/area_castle_drakan	configs/castle_drakan.dbrow	high	dr_ stem; drakan fight rows
-dbrow	16505	dr_jab_rll_slow_slow	areas/area_castle_drakan	configs/castle_drakan.dbrow	high	dr_ stem; drakan fight rows
-dbrow	16497	dr_jab_rll_standard_slow	areas/area_castle_drakan	configs/castle_drakan.dbrow	high	dr_ stem; drakan fight rows
-dbrow	16486	dr_jab_rlr	areas/area_castle_drakan	configs/castle_drakan.dbrow	high	dr_ stem; drakan fight rows
-dbrow	16502	dr_jab_rlr_slow_slow	areas/area_castle_drakan	configs/castle_drakan.dbrow	high	dr_ stem; drakan fight rows
-dbrow	16494	dr_jab_rlr_standard_slow	areas/area_castle_drakan	configs/castle_drakan.dbrow	high	dr_ stem; drakan fight rows
-dbrow	16487	dr_jab_rrl	areas/area_castle_drakan	configs/castle_drakan.dbrow	high	dr_ stem; drakan fight rows
-dbrow	16503	dr_jab_rrl_slow_slow	areas/area_castle_drakan	configs/castle_drakan.dbrow	high	dr_ stem; drakan fight rows
-dbrow	16495	dr_jab_rrl_standard_slow	areas/area_castle_drakan	configs/castle_drakan.dbrow	high	dr_ stem; drakan fight rows
-dbrow	16492	dr_jab_rrr	areas/area_castle_drakan	configs/castle_drakan.dbrow	high	dr_ stem; drakan fight rows
-dbrow	16508	dr_jab_rrr_slow_slow	areas/area_castle_drakan	configs/castle_drakan.dbrow	high	dr_ stem; drakan fight rows
-dbrow	16500	dr_jab_rrr_standard_slow	areas/area_castle_drakan	configs/castle_drakan.dbrow	high	dr_ stem; drakan fight rows
-dbrow	16610	dr_jjpj	areas/area_castle_drakan	configs/castle_drakan.dbrow	high	dr_ stem; drakan fight rows
-dbrow	16609	dr_jpjj	areas/area_castle_drakan	configs/castle_drakan.dbrow	high	dr_ stem; drakan fight rows
-dbrow	16611	dr_jpjjpj	areas/area_castle_drakan	configs/castle_drakan.dbrow	high	dr_ stem; drakan fight rows
-dbrow	16608	dr_jwjj	areas/area_castle_drakan	configs/castle_drakan.dbrow	high	dr_ stem; drakan fight rows
-dbrow	16557	dr_llsl	areas/area_castle_drakan	configs/castle_drakan.dbrow	high	dr_ stem; drakan fight rows
-dbrow	16555	dr_llsr	areas/area_castle_drakan	configs/castle_drakan.dbrow	high	dr_ stem; drakan fight rows
-dbrow	16550	dr_lrsl	areas/area_castle_drakan	configs/castle_drakan.dbrow	high	dr_ stem; drakan fight rows
-dbrow	16551	dr_lrsl_slow	areas/area_castle_drakan	configs/castle_drakan.dbrow	high	dr_ stem; drakan fight rows
-dbrow	16552	dr_lrsr	areas/area_castle_drakan	configs/castle_drakan.dbrow	high	dr_ stem; drakan fight rows
-dbrow	16438	dr_magic	areas/area_castle_drakan	configs/castle_drakan.dbrow	high	dr_ stem; drakan fight rows
-dbrow	16520	dr_magic_only	areas/area_castle_drakan	configs/castle_drakan.dbrow	high	dr_ stem; drakan fight rows
-dbrow	16436	dr_magic_push	areas/area_castle_drakan	configs/castle_drakan.dbrow	high	dr_ stem; drakan fight rows
-dbrow	16441	dr_melee	areas/area_castle_drakan	configs/castle_drakan.dbrow	high	dr_ stem; drakan fight rows
-dbrow	16539	dr_melee_magic	areas/area_castle_drakan	configs/castle_drakan.dbrow	high	dr_ stem; drakan fight rows
-dbrow	16540	dr_melee_magic_2	areas/area_castle_drakan	configs/castle_drakan.dbrow	high	dr_ stem; drakan fight rows
-dbrow	16541	dr_melee_magic_3	areas/area_castle_drakan	configs/castle_drakan.dbrow	high	dr_ stem; drakan fight rows
-dbrow	16519	dr_melee_only	areas/area_castle_drakan	configs/castle_drakan.dbrow	high	dr_ stem; drakan fight rows
-dbrow	16625	dr_o_barrage_thin	areas/area_castle_drakan	configs/castle_drakan.dbrow	medium	dr_ stem; drakan fight rows
-dbrow	16617	dr_o_jab_left	areas/area_castle_drakan	configs/castle_drakan.dbrow	medium	dr_ stem; drakan fight rows
-dbrow	16619	dr_o_jab_right	areas/area_castle_drakan	configs/castle_drakan.dbrow	medium	dr_ stem; drakan fight rows
-dbrow	16626	dr_o_magic_push	areas/area_castle_drakan	configs/castle_drakan.dbrow	medium	dr_ stem; drakan fight rows
-dbrow	16621	dr_o_spin	areas/area_castle_drakan	configs/castle_drakan.dbrow	medium	dr_ stem; drakan fight rows
-dbrow	16622	dr_o_swipe	areas/area_castle_drakan	configs/castle_drakan.dbrow	medium	dr_ stem; drakan fight rows
-dbrow	16623	dr_o_wide_jab_f	areas/area_castle_drakan	configs/castle_drakan.dbrow	medium	dr_ stem; drakan fight rows
-dbrow	16624	dr_o_wide_jab_b	areas/area_castle_drakan	configs/castle_drakan.dbrow	medium	dr_ stem; drakan fight rows
-dbrow	16618	dr_od_jab_left	areas/area_castle_drakan	configs/castle_drakan.dbrow	medium	dr_ stem; drakan fight rows
-dbrow	16620	dr_od_jab_right	areas/area_castle_drakan	configs/castle_drakan.dbrow	medium	dr_ stem; drakan fight rows
-dbrow	16678	dr_palace_advanced_attacks	areas/area_castle_drakan	configs/castle_drakan.dbrow	high	dr_ stem; drakan fight rows
-dbrow		blisterwood_tree_table	skill_woodcutting	configs/woodcutting.dbrow	medium	tree table; woodcutting
-dbrow	16677	dr_palace_basic_attacks	areas/area_castle_drakan	configs/castle_drakan.dbrow	high	dr_ stem; drakan fight rows
-dbrow	16544	dr_palace_jab_ll	areas/area_castle_drakan	configs/castle_drakan.dbrow	high	dr_ stem; drakan fight rows
-dbrow	16542	dr_palace_jab_lr	areas/area_castle_drakan	configs/castle_drakan.dbrow	high	dr_ stem; drakan fight rows
-dbrow	16543	dr_palace_jab_rl	areas/area_castle_drakan	configs/castle_drakan.dbrow	high	dr_ stem; drakan fight rows
-dbrow	16545	dr_palace_jab_rr	areas/area_castle_drakan	configs/castle_drakan.dbrow	high	dr_ stem; drakan fight rows
-dbrow	16679	dr_palace_jabs	areas/area_castle_drakan	configs/castle_drakan.dbrow	high	dr_ stem; drakan fight rows
-dbrow	16676	dr_palace_player_list	areas/area_castle_drakan	configs/castle_drakan.dbrow	high	dr_ stem; drakan fight rows
-dbrow	16546	dr_palace_wl	areas/area_castle_drakan	configs/castle_drakan.dbrow	high	dr_ stem; drakan fight rows
-dbrow	16547	dr_palace_wr	areas/area_castle_drakan	configs/castle_drakan.dbrow	high	dr_ stem; drakan fight rows
-dbrow	16548	dr_palace_wwlrs	areas/area_castle_drakan	configs/castle_drakan.dbrow	high	dr_ stem; drakan fight rows
-dbrow	16549	dr_palace_wxrsl	areas/area_castle_drakan	configs/castle_drakan.dbrow	high	dr_ stem; drakan fight rows
-dbrow	16553	dr_rlsl	areas/area_castle_drakan	configs/castle_drakan.dbrow	high	dr_ stem; drakan fight rows
-dbrow	16558	dr_rlsr	areas/area_castle_drakan	configs/castle_drakan.dbrow	high	dr_ stem; drakan fight rows
-dbrow	16559	dr_rlsr_slow	areas/area_castle_drakan	configs/castle_drakan.dbrow	high	dr_ stem; drakan fight rows
-dbrow	16554	dr_rrsl	areas/area_castle_drakan	configs/castle_drakan.dbrow	high	dr_ stem; drakan fight rows
-dbrow	16556	dr_rrsr	areas/area_castle_drakan	configs/castle_drakan.dbrow	high	dr_ stem; drakan fight rows
-dbrow	6777	action_vorkath_unique	minigames/minigame_vorkath	configs/vorkath.dbrow	medium	vorkath unique drop action
-dbrow	16421	dr_spin	areas/area_castle_drakan	configs/castle_drakan.dbrow	high	dr_ stem; drakan fight rows
-dbrow	16448	dr_spin_slow	areas/area_castle_drakan	configs/castle_drakan.dbrow	high	dr_ stem; drakan fight rows
-dbrow	16671	dr_sugadinti_advanced_attacks	areas/area_castle_drakan	configs/castle_drakan.dbrow	high	dr_ stem; drakan fight rows
-dbrow	16670	dr_sugadinti_basic_attacks	areas/area_castle_drakan	configs/castle_drakan.dbrow	high	dr_ stem; drakan fight rows
-dbrow	16669	dr_sugadinti_list	areas/area_castle_drakan	configs/castle_drakan.dbrow	high	dr_ stem; drakan fight rows
-dbrow	16424	dr_swipe	areas/area_castle_drakan	configs/castle_drakan.dbrow	high	dr_ stem; drakan fight rows
-dbrow	16596	dr_swipe_3random	areas/area_castle_drakan	configs/castle_drakan.dbrow	high	dr_ stem; drakan fight rows
-dbrow	16532	dr_swipe_ll	areas/area_castle_drakan	configs/castle_drakan.dbrow	high	dr_ stem; drakan fight rows
-dbrow	16534	dr_swipe_lr	areas/area_castle_drakan	configs/castle_drakan.dbrow	high	dr_ stem; drakan fight rows
-dbrow	16536	dr_swipe_player_palace_1	areas/area_castle_drakan	configs/castle_drakan.dbrow	high	dr_ stem; drakan fight rows
-dbrow	16537	dr_swipe_player_palace_2	areas/area_castle_drakan	configs/castle_drakan.dbrow	high	dr_ stem; drakan fight rows
-dbrow	16531	dr_swipe_player_village_1	areas/area_castle_drakan	configs/castle_drakan.dbrow	high	dr_ stem; drakan fight rows
-dbrow	16533	dr_swipe_rl	areas/area_castle_drakan	configs/castle_drakan.dbrow	high	dr_ stem; drakan fight rows
-dbrow	16535	dr_swipe_rr	areas/area_castle_drakan	configs/castle_drakan.dbrow	high	dr_ stem; drakan fight rows
-dbrow	16473	dr_ta_jab_left	areas/area_castle_drakan	configs/castle_drakan.dbrow	high	dr_ stem; drakan fight rows
-dbrow	16474	dr_ta_jab_right	areas/area_castle_drakan	configs/castle_drakan.dbrow	high	dr_ stem; drakan fight rows
-dbrow		arceuus_maplink_up_1667_3729_0	areas/area_arceuus	configs/arceuus_stairs_maplinks.dbrow	high	arceuus_maplink family; archeuus stairs
-dbrow	16476	dr_ta_magic	areas/area_castle_drakan	configs/castle_drakan.dbrow	high	dr_ stem; drakan fight rows
-dbrow	16475	dr_ta_spin	areas/area_castle_drakan	configs/castle_drakan.dbrow	high	dr_ stem; drakan fight rows
-dbrow	16481	dr_ta_swipe	areas/area_castle_drakan	configs/castle_drakan.dbrow	high	dr_ stem; drakan fight rows
-dbrow	16477	dr_ta_wide_jab_f	areas/area_castle_drakan	configs/castle_drakan.dbrow	high	dr_ stem; drakan fight rows
-dbrow	16528	dr_test_spin	areas/area_castle_drakan	configs/castle_drakan.dbrow	high	dr_ stem; drakan fight rows
-dbrow	16689	dr_vanescula_advanced_attacks	areas/area_castle_drakan	configs/castle_drakan.dbrow	high	dr_ stem; drakan fight rows
-dbrow	16688	dr_vanescula_basic_attacks	areas/area_castle_drakan	configs/castle_drakan.dbrow	high	dr_ stem; drakan fight rows
-dbrow	4737	synth_coa	general	configs/synth.dbrow	medium	synth coa; table and sibling general
-dbrow	16687	dr_vanescula_list	areas/area_castle_drakan	configs/castle_drakan.dbrow	high	dr_ stem; drakan fight rows
-dbrow	16692	dr_veliaf_advanced_attacks	areas/area_castle_drakan	configs/castle_drakan.dbrow	high	dr_ stem; drakan fight rows
-dbrow	16691	dr_veliaf_basic_attacks	areas/area_castle_drakan	configs/castle_drakan.dbrow	high	dr_ stem; drakan fight rows
-dbrow	16690	dr_veliaf_list	areas/area_castle_drakan	configs/castle_drakan.dbrow	high	dr_ stem; drakan fight rows
-dbrow	16684	dr_village_basic_attacks	areas/area_castle_drakan	configs/castle_drakan.dbrow	high	dr_ stem; drakan fight rows
-dbrow	16685	dr_village_basic_jabs	areas/area_castle_drakan	configs/castle_drakan.dbrow	high	dr_ stem; drakan fight rows
-dbrow	16683	dr_village_player_list	areas/area_castle_drakan	configs/castle_drakan.dbrow	high	dr_ stem; drakan fight rows
-dbrow	16686	dr_village_spin_jabs	areas/area_castle_drakan	configs/castle_drakan.dbrow	high	dr_ stem; drakan fight rows
-dbrow	16427	dr_wide_jab_f	areas/area_castle_drakan	configs/castle_drakan.dbrow	high	dr_ stem; drakan fight rows
-dbrow	16517	dr_wide_jab_1	areas/area_castle_drakan	configs/castle_drakan.dbrow	high	dr_ stem; drakan fight rows
-dbrow	16595	dr_wide_jab_3random	areas/area_castle_drakan	configs/castle_drakan.dbrow	high	dr_ stem; drakan fight rows
-dbrow	16430	dr_wide_jab_b	areas/area_castle_drakan	configs/castle_drakan.dbrow	high	dr_ stem; drakan fight rows
-dbrow	16575	dr_wide_jab_wl	areas/area_castle_drakan	configs/castle_drakan.dbrow	high	dr_ stem; drakan fight rows
-dbrow	16570	dr_wide_jab_wll	areas/area_castle_drakan	configs/castle_drakan.dbrow	high	dr_ stem; drakan fight rows
-dbrow	16571	dr_wide_jab_wlr	areas/area_castle_drakan	configs/castle_drakan.dbrow	high	dr_ stem; drakan fight rows
-dbrow	16574	dr_wide_jab_wr	areas/area_castle_drakan	configs/castle_drakan.dbrow	high	dr_ stem; drakan fight rows
-dbrow	16573	dr_wide_jab_wrl	areas/area_castle_drakan	configs/castle_drakan.dbrow	high	dr_ stem; drakan fight rows
-dbrow	16572	dr_wide_jab_wrr	areas/area_castle_drakan	configs/castle_drakan.dbrow	high	dr_ stem; drakan fight rows
-dbrow	17022	drop_instant_reveal_cox	minigames/minigame_cox	configs/cox.dbrow	medium	drop reveal for cox
-dbrow	17026	drop_instant_reveal_tfa	areas/area_guthixian_archive	configs/guthixian_archive.dbrow	low	drop reveal for tfa
-dbrow	17024	drop_instant_reveal_toa	minigames/minigame_toa	configs/toa.dbrow	medium	drop reveal for toa
-dbrow	17023	drop_instant_reveal_tob	minigames/minigame_tob	configs/tob.dbrow	medium	drop reveal for tob
-dbrow	17025	drop_instant_reveal_yama	areas/area_yamas_lair	configs/yamas_lair.dbrow	low	drop reveal for yama
-dbrow	6519	duradel_aberrantspectres	skill_slayer	configs/slayer_master_task.dbrow	high	duradel task; slayer
-dbrow	6524	duradel_abyssaldemons	skill_slayer	configs/slayer_master_task.dbrow	high	duradel task; slayer
-dbrow	6504	duradel_ankou	skill_slayer	configs/slayer_master_task.dbrow	high	duradel task; slayer
-dbrow	9408	duradel_aquanites	skill_slayer	configs/slayer_master_task.dbrow	high	duradel task; slayer
-dbrow	6489	duradel_araxytes	skill_slayer	configs/slayer_master_task.dbrow	high	duradel task; slayer
-dbrow	6514	duradel_aviansies	skill_slayer	configs/slayer_master_task.dbrow	high	duradel task; slayer
-dbrow	6492	duradel_basilisks	skill_slayer	configs/slayer_master_task.dbrow	high	duradel task; slayer
-dbrow	6517	duradel_blackdemons	skill_slayer	configs/slayer_master_task.dbrow	high	duradel task; slayer
-dbrow	6513	duradel_blackdragons	skill_slayer	configs/slayer_master_task.dbrow	high	duradel task; slayer
-dbrow	6516	duradel_bloodveld	skill_slayer	configs/slayer_master_task.dbrow	high	duradel task; slayer
-dbrow	6498	duradel_bluedragons	skill_slayer	configs/slayer_master_task.dbrow	high	duradel task; slayer
-dbrow	6526	duradel_boss	skill_slayer	configs/slayer_master_task.dbrow	high	duradel task; slayer
-dbrow	6500	duradel_cavehorrors	skill_slayer	configs/slayer_master_task.dbrow	high	duradel task; slayer
-dbrow	6520	duradel_cavekraken	skill_slayer	configs/slayer_master_task.dbrow	high	duradel task; slayer
-dbrow	6507	duradel_dagannoth	skill_slayer	configs/slayer_master_task.dbrow	high	duradel task; slayer
-dbrow	6525	duradel_darkbeasts	skill_slayer	configs/slayer_master_task.dbrow	high	duradel task; slayer
-dbrow	6493	duradel_drakes	skill_slayer	configs/slayer_master_task.dbrow	high	duradel task; slayer
-dbrow	6502	duradel_dustdevils	skill_slayer	configs/slayer_master_task.dbrow	high	duradel task; slayer
-dbrow	6497	duradel_elves	skill_slayer	configs/slayer_master_task.dbrow	high	duradel task; slayer
-dbrow	6508	duradel_firegiants	skill_slayer	configs/slayer_master_task.dbrow	high	duradel task; slayer
-dbrow	6511	duradel_fossilwyverns	skill_slayer	configs/slayer_master_task.dbrow	high	duradel task; slayer
-dbrow	9409	duradel_frost_dragons	skill_slayer	configs/slayer_master_task.dbrow	high	duradel task; slayer
-dbrow	6518	duradel_gargoyles	skill_slayer	configs/slayer_master_task.dbrow	high	duradel task; slayer
-dbrow	6512	duradel_greaterdemons	skill_slayer	configs/slayer_master_task.dbrow	high	duradel task; slayer
-dbrow	9407	duradel_gryphons	skill_slayer	configs/slayer_master_task.dbrow	high	duradel task; slayer
-dbrow	6506	duradel_hellhounds	skill_slayer	configs/slayer_master_task.dbrow	high	duradel task; slayer
-dbrow	6523	duradel_kalphite	skill_slayer	configs/slayer_master_task.dbrow	high	duradel task; slayer
-dbrow	6503	duradel_kurask	skill_slayer	configs/slayer_master_task.dbrow	high	duradel task; slayer
-dbrow	6496	duradel_lizardmen	skill_slayer	configs/slayer_master_task.dbrow	high	duradel task; slayer
-dbrow	6528	duradel_metaldragons	skill_slayer	configs/slayer_master_task.dbrow	high	duradel task; slayer
-dbrow	6505	duradel_mutatedzygomites	skill_slayer	configs/slayer_master_task.dbrow	high	duradel task; slayer
-dbrow	6522	duradel_nechryael	skill_slayer	configs/slayer_master_task.dbrow	high	duradel task; slayer
-dbrow	6495	duradel_reddragons	skill_slayer	configs/slayer_master_task.dbrow	high	duradel task; slayer
-dbrow	6510	duradel_skeletalwyverns	skill_slayer	configs/slayer_master_task.dbrow	high	duradel task; slayer
-dbrow	6521	duradel_smokedevil	skill_slayer	configs/slayer_master_task.dbrow	high	duradel task; slayer
-dbrow	6515	duradel_spiritualgwd	skill_slayer	configs/slayer_master_task.dbrow	high	duradel task; slayer
-dbrow	6509	duradel_suqahs	skill_slayer	configs/slayer_master_task.dbrow	high	duradel task; slayer
-dbrow	6501	duradel_trolls	skill_slayer	configs/slayer_master_task.dbrow	high	duradel task; slayer
-dbrow	6527	duradel_tzhaar	skill_slayer	configs/slayer_master_task.dbrow	high	duradel task; slayer
-dbrow	6491	duradel_vampyres	skill_slayer	configs/slayer_master_task.dbrow	high	duradel task; slayer
-dbrow	6490	duradel_warpedcreatures	skill_slayer	configs/slayer_master_task.dbrow	high	duradel task; slayer
-dbrow	6499	duradel_waterfiends	skill_slayer	configs/slayer_master_task.dbrow	high	duradel task; slayer
-dbrow	6494	duradel_wyrms	skill_slayer	configs/slayer_master_task.dbrow	high	duradel task; slayer
-dbrow	5163	dust_from_airaltar	skill_runecraft	configs/runecraft_combo.dbrow	high	combo rune recipe; runecraft
-dbrow	5164	dust_from_earthaltar	skill_runecraft	configs/runecraft_combo.dbrow	high	combo rune recipe; runecraft
-dbrow	4965	dynamic_builders_demo	general	configs/dynamic_builders_demo.dbrow	low	demo for cs2 builders; no feature
+dbrow	16586	dr_final_jab_fast_random	areas/area_castle_drakan	castle_drakan.dbrow	high	dr_ stem; drakan fight rows
+dbrow	16592	dr_final_jab_fast_rll	areas/area_castle_drakan	castle_drakan.dbrow	high	dr_ stem; drakan fight rows
+dbrow	16589	dr_final_jab_fast_rlr	areas/area_castle_drakan	castle_drakan.dbrow	high	dr_ stem; drakan fight rows
+dbrow	16591	dr_final_jab_fast_rrl	areas/area_castle_drakan	castle_drakan.dbrow	high	dr_ stem; drakan fight rows
+dbrow	16593	dr_final_jab_slow_fast	areas/area_castle_drakan	castle_drakan.dbrow	high	dr_ stem; drakan fight rows
+dbrow	16604	dr_final_jj_standard	areas/area_castle_drakan	castle_drakan.dbrow	high	dr_ stem; drakan fight rows
+dbrow	16601	dr_final_jjj_slow_slow	areas/area_castle_drakan	castle_drakan.dbrow	high	dr_ stem; drakan fight rows
+dbrow	16603	dr_final_jjj_standard	areas/area_castle_drakan	castle_drakan.dbrow	high	dr_ stem; drakan fight rows
+dbrow	16602	dr_final_jjj_standard_slow	areas/area_castle_drakan	castle_drakan.dbrow	high	dr_ stem; drakan fight rows
+dbrow	16649	dr_final_late_spins	areas/area_castle_drakan	castle_drakan.dbrow	high	dr_ stem; drakan fight rows
+dbrow	16652	dr_final_late_spins_slow	areas/area_castle_drakan	castle_drakan.dbrow	high	dr_ stem; drakan fight rows
+dbrow	16582	dr_final_lsll	areas/area_castle_drakan	castle_drakan.dbrow	high	dr_ stem; drakan fight rows
+dbrow	16579	dr_final_lslr	areas/area_castle_drakan	castle_drakan.dbrow	high	dr_ stem; drakan fight rows
+dbrow	16580	dr_final_lsrl	areas/area_castle_drakan	castle_drakan.dbrow	high	dr_ stem; drakan fight rows
+dbrow	16581	dr_final_lsrl_slow	areas/area_castle_drakan	castle_drakan.dbrow	high	dr_ stem; drakan fight rows
+dbrow	16583	dr_final_lsrr	areas/area_castle_drakan	castle_drakan.dbrow	high	dr_ stem; drakan fight rows
+dbrow	16656	dr_final_mixups	areas/area_castle_drakan	castle_drakan.dbrow	high	dr_ stem; drakan fight rows
+dbrow	16655	dr_final_quick_jabs	areas/area_castle_drakan	castle_drakan.dbrow	high	dr_ stem; drakan fight rows
+dbrow	16599	dr_final_quick_random_random_s_random	areas/area_castle_drakan	castle_drakan.dbrow	high	dr_ stem; drakan fight rows
+dbrow	16597	dr_final_quick_random_random_s_random_s_random	areas/area_castle_drakan	castle_drakan.dbrow	high	dr_ stem; drakan fight rows
+dbrow	16600	dr_final_quick_random_s_random_random	areas/area_castle_drakan	castle_drakan.dbrow	high	dr_ stem; drakan fight rows
+dbrow	16598	dr_final_quick_random_s_random_random_random_s	areas/area_castle_drakan	castle_drakan.dbrow	high	dr_ stem; drakan fight rows
+dbrow	16585	dr_final_rsll	areas/area_castle_drakan	castle_drakan.dbrow	high	dr_ stem; drakan fight rows
+dbrow	16576	dr_final_rslr	areas/area_castle_drakan	castle_drakan.dbrow	high	dr_ stem; drakan fight rows
+dbrow	16577	dr_final_rslr_slow	areas/area_castle_drakan	castle_drakan.dbrow	high	dr_ stem; drakan fight rows
+dbrow	16578	dr_final_rsrl	areas/area_castle_drakan	castle_drakan.dbrow	high	dr_ stem; drakan fight rows
+dbrow	16584	dr_final_rsrr	areas/area_castle_drakan	castle_drakan.dbrow	high	dr_ stem; drakan fight rows
+dbrow	1067	cluehelper_target_loc_draynor_wardrobe	minigames/game_trail	trail.dbrow	medium	cluehelper target; table home trail
+dbrow	16638	dr_final_simple_wides	areas/area_castle_drakan	castle_drakan.dbrow	high	dr_ stem; drakan fight rows
+dbrow	16657	dr_final_swipes	areas/area_castle_drakan	castle_drakan.dbrow	high	dr_ stem; drakan fight rows
+dbrow	16640	dr_final_wides	areas/area_castle_drakan	castle_drakan.dbrow	high	dr_ stem; drakan fight rows
+dbrow	16664	dr_gielinor_advanced_attacks	areas/area_castle_drakan	castle_drakan.dbrow	high	dr_ stem; drakan fight rows
+dbrow	16663	dr_gielinor_basic_attacks	areas/area_castle_drakan	castle_drakan.dbrow	high	dr_ stem; drakan fight rows
+dbrow	16665	dr_gielinor_jabs	areas/area_castle_drakan	castle_drakan.dbrow	high	dr_ stem; drakan fight rows
+dbrow	16562	dr_gielinor_lls	areas/area_castle_drakan	castle_drakan.dbrow	high	dr_ stem; drakan fight rows
+dbrow	16568	dr_gielinor_lls_slow	areas/area_castle_drakan	castle_drakan.dbrow	high	dr_ stem; drakan fight rows
+dbrow	16563	dr_gielinor_lrs	areas/area_castle_drakan	castle_drakan.dbrow	high	dr_ stem; drakan fight rows
+dbrow	16569	dr_gielinor_lrs_slow	areas/area_castle_drakan	castle_drakan.dbrow	high	dr_ stem; drakan fight rows
+dbrow	16564	dr_gielinor_lsr_slow	areas/area_castle_drakan	castle_drakan.dbrow	high	dr_ stem; drakan fight rows
+dbrow	16667	dr_gielinor_mixups	areas/area_castle_drakan	castle_drakan.dbrow	high	dr_ stem; drakan fight rows
+dbrow	16662	dr_gielinor_player_list	areas/area_castle_drakan	castle_drakan.dbrow	high	dr_ stem; drakan fight rows
+dbrow	16560	dr_gielinor_rls	areas/area_castle_drakan	castle_drakan.dbrow	high	dr_ stem; drakan fight rows
+dbrow	16565	dr_gielinor_rls_slow	areas/area_castle_drakan	castle_drakan.dbrow	high	dr_ stem; drakan fight rows
+dbrow	16561	dr_gielinor_rrs	areas/area_castle_drakan	castle_drakan.dbrow	high	dr_ stem; drakan fight rows
+dbrow	16567	dr_gielinor_rrs_slow	areas/area_castle_drakan	castle_drakan.dbrow	high	dr_ stem; drakan fight rows
+dbrow	16566	dr_gielinor_rsl_slow	areas/area_castle_drakan	castle_drakan.dbrow	high	dr_ stem; drakan fight rows
+dbrow	16666	dr_gielinor_spins	areas/area_castle_drakan	castle_drakan.dbrow	high	dr_ stem; drakan fight rows
+dbrow	16668	dr_gielinor_swipes	areas/area_castle_drakan	castle_drakan.dbrow	high	dr_ stem; drakan fight rows
+dbrow	16478	dr_ha_jab_left	areas/area_castle_drakan	castle_drakan.dbrow	high	dr_ stem; drakan fight rows
+dbrow	16479	dr_ha_jab_right	areas/area_castle_drakan	castle_drakan.dbrow	high	dr_ stem; drakan fight rows
+dbrow	16484	dr_ha_melee	areas/area_castle_drakan	castle_drakan.dbrow	high	dr_ stem; drakan fight rows
+dbrow	16480	dr_ha_spin	areas/area_castle_drakan	castle_drakan.dbrow	high	dr_ stem; drakan fight rows
+dbrow	16482	dr_ha_swipe	areas/area_castle_drakan	castle_drakan.dbrow	high	dr_ stem; drakan fight rows
+dbrow	16483	dr_ha_wide_jab_f	areas/area_castle_drakan	castle_drakan.dbrow	high	dr_ stem; drakan fight rows
+dbrow	16674	dr_ivan_advanced_attacks	areas/area_castle_drakan	castle_drakan.dbrow	high	dr_ stem; drakan fight rows
+dbrow		magic_spell_blood_barrage	skill_magic	magic_spells.dbrow	high	blood barrage spell; magic
+dbrow	16673	dr_ivan_basic_attacks	areas/area_castle_drakan	castle_drakan.dbrow	high	dr_ stem; drakan fight rows
+dbrow	16672	dr_ivan_list	areas/area_castle_drakan	castle_drakan.dbrow	high	dr_ stem; drakan fight rows
+dbrow	16607	dr_j_swipe_jj	areas/area_castle_drakan	castle_drakan.dbrow	high	dr_ stem; drakan fight rows
+dbrow	16415	dr_jab_left	areas/area_castle_drakan	castle_drakan.dbrow	high	dr_ stem; drakan fight rows
+dbrow	16418	dr_jab_right	areas/area_castle_drakan	castle_drakan.dbrow	high	dr_ stem; drakan fight rows
+dbrow	16515	dr_jab_2	areas/area_castle_drakan	castle_drakan.dbrow	high	dr_ stem; drakan fight rows
+dbrow	16605	dr_jab_left_right_list	areas/area_castle_drakan	castle_drakan.dbrow	high	dr_ stem; drakan fight rows
+dbrow	16606	dr_jab_left_right_list_slow	areas/area_castle_drakan	castle_drakan.dbrow	high	dr_ stem; drakan fight rows
+dbrow	16444	dr_jab_left_slow	areas/area_castle_drakan	castle_drakan.dbrow	high	dr_ stem; drakan fight rows
+dbrow	16491	dr_jab_lll	areas/area_castle_drakan	castle_drakan.dbrow	high	dr_ stem; drakan fight rows
+dbrow	16507	dr_jab_lll_slow_slow	areas/area_castle_drakan	castle_drakan.dbrow	high	dr_ stem; drakan fight rows
+dbrow	16499	dr_jab_lll_standard_slow	areas/area_castle_drakan	castle_drakan.dbrow	high	dr_ stem; drakan fight rows
+dbrow	16488	dr_jab_llr	areas/area_castle_drakan	castle_drakan.dbrow	high	dr_ stem; drakan fight rows
+dbrow	16504	dr_jab_llr_slow_slow	areas/area_castle_drakan	castle_drakan.dbrow	high	dr_ stem; drakan fight rows
+dbrow	16496	dr_jab_llr_standard_slow	areas/area_castle_drakan	castle_drakan.dbrow	high	dr_ stem; drakan fight rows
+dbrow	16485	dr_jab_lrl	areas/area_castle_drakan	castle_drakan.dbrow	high	dr_ stem; drakan fight rows
+dbrow	16501	dr_jab_lrl_slow_slow	areas/area_castle_drakan	castle_drakan.dbrow	high	dr_ stem; drakan fight rows
+dbrow	16493	dr_jab_lrl_standard_slow	areas/area_castle_drakan	castle_drakan.dbrow	high	dr_ stem; drakan fight rows
+dbrow	16490	dr_jab_lrr	areas/area_castle_drakan	castle_drakan.dbrow	high	dr_ stem; drakan fight rows
+dbrow	16506	dr_jab_lrr_slow_slow	areas/area_castle_drakan	castle_drakan.dbrow	high	dr_ stem; drakan fight rows
+dbrow	16498	dr_jab_lrr_standard_slow	areas/area_castle_drakan	castle_drakan.dbrow	high	dr_ stem; drakan fight rows
+dbrow	16516	dr_jab_magic	areas/area_castle_drakan	castle_drakan.dbrow	high	dr_ stem; drakan fight rows
+dbrow	16529	dr_jab_player_test_lrl	areas/area_castle_drakan	castle_drakan.dbrow	high	dr_ stem; drakan fight rows
+dbrow	16530	dr_jab_player_test_rlr	areas/area_castle_drakan	castle_drakan.dbrow	high	dr_ stem; drakan fight rows
+dbrow	16527	dr_jab_player_village_2	areas/area_castle_drakan	castle_drakan.dbrow	high	dr_ stem; drakan fight rows
+dbrow	16523	dr_jab_player_village_l	areas/area_castle_drakan	castle_drakan.dbrow	high	dr_ stem; drakan fight rows
+dbrow	16521	dr_jab_player_village_lr	areas/area_castle_drakan	castle_drakan.dbrow	high	dr_ stem; drakan fight rows
+dbrow	16525	dr_jab_player_village_ls	areas/area_castle_drakan	castle_drakan.dbrow	high	dr_ stem; drakan fight rows
+dbrow	16524	dr_jab_player_village_r	areas/area_castle_drakan	castle_drakan.dbrow	high	dr_ stem; drakan fight rows
+dbrow	16522	dr_jab_player_village_rl	areas/area_castle_drakan	castle_drakan.dbrow	high	dr_ stem; drakan fight rows
+dbrow	16526	dr_jab_player_village_rs	areas/area_castle_drakan	castle_drakan.dbrow	high	dr_ stem; drakan fight rows
+dbrow	16538	dr_jab_pushback	areas/area_castle_drakan	castle_drakan.dbrow	high	dr_ stem; drakan fight rows
+dbrow	16509	dr_jab_quick_1	areas/area_castle_drakan	castle_drakan.dbrow	high	dr_ stem; drakan fight rows
+dbrow	16510	dr_jab_quick_2	areas/area_castle_drakan	castle_drakan.dbrow	high	dr_ stem; drakan fight rows
+dbrow	16511	dr_jab_quick_3	areas/area_castle_drakan	castle_drakan.dbrow	high	dr_ stem; drakan fight rows
+dbrow	16512	dr_jab_quick_4	areas/area_castle_drakan	castle_drakan.dbrow	high	dr_ stem; drakan fight rows
+dbrow	16514	dr_jab_quick_llrs_pause_wrr	areas/area_castle_drakan	castle_drakan.dbrow	high	dr_ stem; drakan fight rows
+dbrow	16513	dr_jab_quick_llrsl	areas/area_castle_drakan	castle_drakan.dbrow	high	dr_ stem; drakan fight rows
+dbrow	16446	dr_jab_right_slow	areas/area_castle_drakan	castle_drakan.dbrow	high	dr_ stem; drakan fight rows
+dbrow	16489	dr_jab_rll	areas/area_castle_drakan	castle_drakan.dbrow	high	dr_ stem; drakan fight rows
+dbrow	16505	dr_jab_rll_slow_slow	areas/area_castle_drakan	castle_drakan.dbrow	high	dr_ stem; drakan fight rows
+dbrow	16497	dr_jab_rll_standard_slow	areas/area_castle_drakan	castle_drakan.dbrow	high	dr_ stem; drakan fight rows
+dbrow	16486	dr_jab_rlr	areas/area_castle_drakan	castle_drakan.dbrow	high	dr_ stem; drakan fight rows
+dbrow	16502	dr_jab_rlr_slow_slow	areas/area_castle_drakan	castle_drakan.dbrow	high	dr_ stem; drakan fight rows
+dbrow	16494	dr_jab_rlr_standard_slow	areas/area_castle_drakan	castle_drakan.dbrow	high	dr_ stem; drakan fight rows
+dbrow	16487	dr_jab_rrl	areas/area_castle_drakan	castle_drakan.dbrow	high	dr_ stem; drakan fight rows
+dbrow	16503	dr_jab_rrl_slow_slow	areas/area_castle_drakan	castle_drakan.dbrow	high	dr_ stem; drakan fight rows
+dbrow	16495	dr_jab_rrl_standard_slow	areas/area_castle_drakan	castle_drakan.dbrow	high	dr_ stem; drakan fight rows
+dbrow	16492	dr_jab_rrr	areas/area_castle_drakan	castle_drakan.dbrow	high	dr_ stem; drakan fight rows
+dbrow	16508	dr_jab_rrr_slow_slow	areas/area_castle_drakan	castle_drakan.dbrow	high	dr_ stem; drakan fight rows
+dbrow	16500	dr_jab_rrr_standard_slow	areas/area_castle_drakan	castle_drakan.dbrow	high	dr_ stem; drakan fight rows
+dbrow	16610	dr_jjpj	areas/area_castle_drakan	castle_drakan.dbrow	high	dr_ stem; drakan fight rows
+dbrow	16609	dr_jpjj	areas/area_castle_drakan	castle_drakan.dbrow	high	dr_ stem; drakan fight rows
+dbrow	16611	dr_jpjjpj	areas/area_castle_drakan	castle_drakan.dbrow	high	dr_ stem; drakan fight rows
+dbrow	16608	dr_jwjj	areas/area_castle_drakan	castle_drakan.dbrow	high	dr_ stem; drakan fight rows
+dbrow	16557	dr_llsl	areas/area_castle_drakan	castle_drakan.dbrow	high	dr_ stem; drakan fight rows
+dbrow	16555	dr_llsr	areas/area_castle_drakan	castle_drakan.dbrow	high	dr_ stem; drakan fight rows
+dbrow	16550	dr_lrsl	areas/area_castle_drakan	castle_drakan.dbrow	high	dr_ stem; drakan fight rows
+dbrow	16551	dr_lrsl_slow	areas/area_castle_drakan	castle_drakan.dbrow	high	dr_ stem; drakan fight rows
+dbrow	16552	dr_lrsr	areas/area_castle_drakan	castle_drakan.dbrow	high	dr_ stem; drakan fight rows
+dbrow	16438	dr_magic	areas/area_castle_drakan	castle_drakan.dbrow	high	dr_ stem; drakan fight rows
+dbrow	16520	dr_magic_only	areas/area_castle_drakan	castle_drakan.dbrow	high	dr_ stem; drakan fight rows
+dbrow	16436	dr_magic_push	areas/area_castle_drakan	castle_drakan.dbrow	high	dr_ stem; drakan fight rows
+dbrow	16441	dr_melee	areas/area_castle_drakan	castle_drakan.dbrow	high	dr_ stem; drakan fight rows
+dbrow	16539	dr_melee_magic	areas/area_castle_drakan	castle_drakan.dbrow	high	dr_ stem; drakan fight rows
+dbrow	16540	dr_melee_magic_2	areas/area_castle_drakan	castle_drakan.dbrow	high	dr_ stem; drakan fight rows
+dbrow	16541	dr_melee_magic_3	areas/area_castle_drakan	castle_drakan.dbrow	high	dr_ stem; drakan fight rows
+dbrow	16519	dr_melee_only	areas/area_castle_drakan	castle_drakan.dbrow	high	dr_ stem; drakan fight rows
+dbrow	16625	dr_o_barrage_thin	areas/area_castle_drakan	castle_drakan.dbrow	medium	dr_ stem; drakan fight rows
+dbrow	16617	dr_o_jab_left	areas/area_castle_drakan	castle_drakan.dbrow	medium	dr_ stem; drakan fight rows
+dbrow	16619	dr_o_jab_right	areas/area_castle_drakan	castle_drakan.dbrow	medium	dr_ stem; drakan fight rows
+dbrow	16626	dr_o_magic_push	areas/area_castle_drakan	castle_drakan.dbrow	medium	dr_ stem; drakan fight rows
+dbrow	16621	dr_o_spin	areas/area_castle_drakan	castle_drakan.dbrow	medium	dr_ stem; drakan fight rows
+dbrow	16622	dr_o_swipe	areas/area_castle_drakan	castle_drakan.dbrow	medium	dr_ stem; drakan fight rows
+dbrow	16623	dr_o_wide_jab_f	areas/area_castle_drakan	castle_drakan.dbrow	medium	dr_ stem; drakan fight rows
+dbrow	16624	dr_o_wide_jab_b	areas/area_castle_drakan	castle_drakan.dbrow	medium	dr_ stem; drakan fight rows
+dbrow	16618	dr_od_jab_left	areas/area_castle_drakan	castle_drakan.dbrow	medium	dr_ stem; drakan fight rows
+dbrow	16620	dr_od_jab_right	areas/area_castle_drakan	castle_drakan.dbrow	medium	dr_ stem; drakan fight rows
+dbrow	16678	dr_palace_advanced_attacks	areas/area_castle_drakan	castle_drakan.dbrow	high	dr_ stem; drakan fight rows
+dbrow		blisterwood_tree_table	skill_woodcutting	woodcutting.dbrow	medium	tree table; woodcutting
+dbrow	16677	dr_palace_basic_attacks	areas/area_castle_drakan	castle_drakan.dbrow	high	dr_ stem; drakan fight rows
+dbrow	16544	dr_palace_jab_ll	areas/area_castle_drakan	castle_drakan.dbrow	high	dr_ stem; drakan fight rows
+dbrow	16542	dr_palace_jab_lr	areas/area_castle_drakan	castle_drakan.dbrow	high	dr_ stem; drakan fight rows
+dbrow	16543	dr_palace_jab_rl	areas/area_castle_drakan	castle_drakan.dbrow	high	dr_ stem; drakan fight rows
+dbrow	16545	dr_palace_jab_rr	areas/area_castle_drakan	castle_drakan.dbrow	high	dr_ stem; drakan fight rows
+dbrow	16679	dr_palace_jabs	areas/area_castle_drakan	castle_drakan.dbrow	high	dr_ stem; drakan fight rows
+dbrow	16676	dr_palace_player_list	areas/area_castle_drakan	castle_drakan.dbrow	high	dr_ stem; drakan fight rows
+dbrow	16546	dr_palace_wl	areas/area_castle_drakan	castle_drakan.dbrow	high	dr_ stem; drakan fight rows
+dbrow	16547	dr_palace_wr	areas/area_castle_drakan	castle_drakan.dbrow	high	dr_ stem; drakan fight rows
+dbrow	16548	dr_palace_wwlrs	areas/area_castle_drakan	castle_drakan.dbrow	high	dr_ stem; drakan fight rows
+dbrow	16549	dr_palace_wxrsl	areas/area_castle_drakan	castle_drakan.dbrow	high	dr_ stem; drakan fight rows
+dbrow	16553	dr_rlsl	areas/area_castle_drakan	castle_drakan.dbrow	high	dr_ stem; drakan fight rows
+dbrow	16558	dr_rlsr	areas/area_castle_drakan	castle_drakan.dbrow	high	dr_ stem; drakan fight rows
+dbrow	16559	dr_rlsr_slow	areas/area_castle_drakan	castle_drakan.dbrow	high	dr_ stem; drakan fight rows
+dbrow	16554	dr_rrsl	areas/area_castle_drakan	castle_drakan.dbrow	high	dr_ stem; drakan fight rows
+dbrow	16556	dr_rrsr	areas/area_castle_drakan	castle_drakan.dbrow	high	dr_ stem; drakan fight rows
+dbrow	6777	action_vorkath_unique	minigames/minigame_vorkath	vorkath.dbrow	medium	vorkath unique drop action
+dbrow	16421	dr_spin	areas/area_castle_drakan	castle_drakan.dbrow	high	dr_ stem; drakan fight rows
+dbrow	16448	dr_spin_slow	areas/area_castle_drakan	castle_drakan.dbrow	high	dr_ stem; drakan fight rows
+dbrow	16671	dr_sugadinti_advanced_attacks	areas/area_castle_drakan	castle_drakan.dbrow	high	dr_ stem; drakan fight rows
+dbrow	16670	dr_sugadinti_basic_attacks	areas/area_castle_drakan	castle_drakan.dbrow	high	dr_ stem; drakan fight rows
+dbrow	16669	dr_sugadinti_list	areas/area_castle_drakan	castle_drakan.dbrow	high	dr_ stem; drakan fight rows
+dbrow	16424	dr_swipe	areas/area_castle_drakan	castle_drakan.dbrow	high	dr_ stem; drakan fight rows
+dbrow	16596	dr_swipe_3random	areas/area_castle_drakan	castle_drakan.dbrow	high	dr_ stem; drakan fight rows
+dbrow	16532	dr_swipe_ll	areas/area_castle_drakan	castle_drakan.dbrow	high	dr_ stem; drakan fight rows
+dbrow	16534	dr_swipe_lr	areas/area_castle_drakan	castle_drakan.dbrow	high	dr_ stem; drakan fight rows
+dbrow	16536	dr_swipe_player_palace_1	areas/area_castle_drakan	castle_drakan.dbrow	high	dr_ stem; drakan fight rows
+dbrow	16537	dr_swipe_player_palace_2	areas/area_castle_drakan	castle_drakan.dbrow	high	dr_ stem; drakan fight rows
+dbrow	16531	dr_swipe_player_village_1	areas/area_castle_drakan	castle_drakan.dbrow	high	dr_ stem; drakan fight rows
+dbrow	16533	dr_swipe_rl	areas/area_castle_drakan	castle_drakan.dbrow	high	dr_ stem; drakan fight rows
+dbrow	16535	dr_swipe_rr	areas/area_castle_drakan	castle_drakan.dbrow	high	dr_ stem; drakan fight rows
+dbrow	16473	dr_ta_jab_left	areas/area_castle_drakan	castle_drakan.dbrow	high	dr_ stem; drakan fight rows
+dbrow	16474	dr_ta_jab_right	areas/area_castle_drakan	castle_drakan.dbrow	high	dr_ stem; drakan fight rows
+dbrow		arceuus_maplink_up_1667_3729_0	areas/area_arceuus	arceuus_stairs_maplinks.dbrow	high	arceuus_maplink family; archeuus stairs
+dbrow	16476	dr_ta_magic	areas/area_castle_drakan	castle_drakan.dbrow	high	dr_ stem; drakan fight rows
+dbrow	16475	dr_ta_spin	areas/area_castle_drakan	castle_drakan.dbrow	high	dr_ stem; drakan fight rows
+dbrow	16481	dr_ta_swipe	areas/area_castle_drakan	castle_drakan.dbrow	high	dr_ stem; drakan fight rows
+dbrow	16477	dr_ta_wide_jab_f	areas/area_castle_drakan	castle_drakan.dbrow	high	dr_ stem; drakan fight rows
+dbrow	16528	dr_test_spin	areas/area_castle_drakan	castle_drakan.dbrow	high	dr_ stem; drakan fight rows
+dbrow	16689	dr_vanescula_advanced_attacks	areas/area_castle_drakan	castle_drakan.dbrow	high	dr_ stem; drakan fight rows
+dbrow	16688	dr_vanescula_basic_attacks	areas/area_castle_drakan	castle_drakan.dbrow	high	dr_ stem; drakan fight rows
+dbrow	4737	synth_coa	general	synth.dbrow	medium	synth coa; table and sibling general
+dbrow	16687	dr_vanescula_list	areas/area_castle_drakan	castle_drakan.dbrow	high	dr_ stem; drakan fight rows
+dbrow	16692	dr_veliaf_advanced_attacks	areas/area_castle_drakan	castle_drakan.dbrow	high	dr_ stem; drakan fight rows
+dbrow	16691	dr_veliaf_basic_attacks	areas/area_castle_drakan	castle_drakan.dbrow	high	dr_ stem; drakan fight rows
+dbrow	16690	dr_veliaf_list	areas/area_castle_drakan	castle_drakan.dbrow	high	dr_ stem; drakan fight rows
+dbrow	16684	dr_village_basic_attacks	areas/area_castle_drakan	castle_drakan.dbrow	high	dr_ stem; drakan fight rows
+dbrow	16685	dr_village_basic_jabs	areas/area_castle_drakan	castle_drakan.dbrow	high	dr_ stem; drakan fight rows
+dbrow	16683	dr_village_player_list	areas/area_castle_drakan	castle_drakan.dbrow	high	dr_ stem; drakan fight rows
+dbrow	16686	dr_village_spin_jabs	areas/area_castle_drakan	castle_drakan.dbrow	high	dr_ stem; drakan fight rows
+dbrow	16427	dr_wide_jab_f	areas/area_castle_drakan	castle_drakan.dbrow	high	dr_ stem; drakan fight rows
+dbrow	16517	dr_wide_jab_1	areas/area_castle_drakan	castle_drakan.dbrow	high	dr_ stem; drakan fight rows
+dbrow	16595	dr_wide_jab_3random	areas/area_castle_drakan	castle_drakan.dbrow	high	dr_ stem; drakan fight rows
+dbrow	16430	dr_wide_jab_b	areas/area_castle_drakan	castle_drakan.dbrow	high	dr_ stem; drakan fight rows
+dbrow	16575	dr_wide_jab_wl	areas/area_castle_drakan	castle_drakan.dbrow	high	dr_ stem; drakan fight rows
+dbrow	16570	dr_wide_jab_wll	areas/area_castle_drakan	castle_drakan.dbrow	high	dr_ stem; drakan fight rows
+dbrow	16571	dr_wide_jab_wlr	areas/area_castle_drakan	castle_drakan.dbrow	high	dr_ stem; drakan fight rows
+dbrow	16574	dr_wide_jab_wr	areas/area_castle_drakan	castle_drakan.dbrow	high	dr_ stem; drakan fight rows
+dbrow	16573	dr_wide_jab_wrl	areas/area_castle_drakan	castle_drakan.dbrow	high	dr_ stem; drakan fight rows
+dbrow	16572	dr_wide_jab_wrr	areas/area_castle_drakan	castle_drakan.dbrow	high	dr_ stem; drakan fight rows
+dbrow	17022	drop_instant_reveal_cox	minigames/minigame_cox	cox.dbrow	medium	drop reveal for cox
+dbrow	17026	drop_instant_reveal_tfa	areas/area_guthixian_archive	guthixian_archive.dbrow	low	drop reveal for tfa
+dbrow	17024	drop_instant_reveal_toa	minigames/minigame_toa	toa.dbrow	medium	drop reveal for toa
+dbrow	17023	drop_instant_reveal_tob	minigames/minigame_tob	tob.dbrow	medium	drop reveal for tob
+dbrow	17025	drop_instant_reveal_yama	areas/area_yamas_lair	yamas_lair.dbrow	low	drop reveal for yama
+dbrow	6519	duradel_aberrantspectres	skill_slayer	slayer_master_task.dbrow	high	duradel task; slayer
+dbrow	6524	duradel_abyssaldemons	skill_slayer	slayer_master_task.dbrow	high	duradel task; slayer
+dbrow	6504	duradel_ankou	skill_slayer	slayer_master_task.dbrow	high	duradel task; slayer
+dbrow	9408	duradel_aquanites	skill_slayer	slayer_master_task.dbrow	high	duradel task; slayer
+dbrow	6489	duradel_araxytes	skill_slayer	slayer_master_task.dbrow	high	duradel task; slayer
+dbrow	6514	duradel_aviansies	skill_slayer	slayer_master_task.dbrow	high	duradel task; slayer
+dbrow	6492	duradel_basilisks	skill_slayer	slayer_master_task.dbrow	high	duradel task; slayer
+dbrow	6517	duradel_blackdemons	skill_slayer	slayer_master_task.dbrow	high	duradel task; slayer
+dbrow	6513	duradel_blackdragons	skill_slayer	slayer_master_task.dbrow	high	duradel task; slayer
+dbrow	6516	duradel_bloodveld	skill_slayer	slayer_master_task.dbrow	high	duradel task; slayer
+dbrow	6498	duradel_bluedragons	skill_slayer	slayer_master_task.dbrow	high	duradel task; slayer
+dbrow	6526	duradel_boss	skill_slayer	slayer_master_task.dbrow	high	duradel task; slayer
+dbrow	6500	duradel_cavehorrors	skill_slayer	slayer_master_task.dbrow	high	duradel task; slayer
+dbrow	6520	duradel_cavekraken	skill_slayer	slayer_master_task.dbrow	high	duradel task; slayer
+dbrow	6507	duradel_dagannoth	skill_slayer	slayer_master_task.dbrow	high	duradel task; slayer
+dbrow	6525	duradel_darkbeasts	skill_slayer	slayer_master_task.dbrow	high	duradel task; slayer
+dbrow	6493	duradel_drakes	skill_slayer	slayer_master_task.dbrow	high	duradel task; slayer
+dbrow	6502	duradel_dustdevils	skill_slayer	slayer_master_task.dbrow	high	duradel task; slayer
+dbrow	6497	duradel_elves	skill_slayer	slayer_master_task.dbrow	high	duradel task; slayer
+dbrow	6508	duradel_firegiants	skill_slayer	slayer_master_task.dbrow	high	duradel task; slayer
+dbrow	6511	duradel_fossilwyverns	skill_slayer	slayer_master_task.dbrow	high	duradel task; slayer
+dbrow	9409	duradel_frost_dragons	skill_slayer	slayer_master_task.dbrow	high	duradel task; slayer
+dbrow	6518	duradel_gargoyles	skill_slayer	slayer_master_task.dbrow	high	duradel task; slayer
+dbrow	6512	duradel_greaterdemons	skill_slayer	slayer_master_task.dbrow	high	duradel task; slayer
+dbrow	9407	duradel_gryphons	skill_slayer	slayer_master_task.dbrow	high	duradel task; slayer
+dbrow	6506	duradel_hellhounds	skill_slayer	slayer_master_task.dbrow	high	duradel task; slayer
+dbrow	6523	duradel_kalphite	skill_slayer	slayer_master_task.dbrow	high	duradel task; slayer
+dbrow	6503	duradel_kurask	skill_slayer	slayer_master_task.dbrow	high	duradel task; slayer
+dbrow	6496	duradel_lizardmen	skill_slayer	slayer_master_task.dbrow	high	duradel task; slayer
+dbrow	6528	duradel_metaldragons	skill_slayer	slayer_master_task.dbrow	high	duradel task; slayer
+dbrow	6505	duradel_mutatedzygomites	skill_slayer	slayer_master_task.dbrow	high	duradel task; slayer
+dbrow	6522	duradel_nechryael	skill_slayer	slayer_master_task.dbrow	high	duradel task; slayer
+dbrow	6495	duradel_reddragons	skill_slayer	slayer_master_task.dbrow	high	duradel task; slayer
+dbrow	6510	duradel_skeletalwyverns	skill_slayer	slayer_master_task.dbrow	high	duradel task; slayer
+dbrow	6521	duradel_smokedevil	skill_slayer	slayer_master_task.dbrow	high	duradel task; slayer
+dbrow	6515	duradel_spiritualgwd	skill_slayer	slayer_master_task.dbrow	high	duradel task; slayer
+dbrow	6509	duradel_suqahs	skill_slayer	slayer_master_task.dbrow	high	duradel task; slayer
+dbrow	6501	duradel_trolls	skill_slayer	slayer_master_task.dbrow	high	duradel task; slayer
+dbrow	6527	duradel_tzhaar	skill_slayer	slayer_master_task.dbrow	high	duradel task; slayer
+dbrow	6491	duradel_vampyres	skill_slayer	slayer_master_task.dbrow	high	duradel task; slayer
+dbrow	6490	duradel_warpedcreatures	skill_slayer	slayer_master_task.dbrow	high	duradel task; slayer
+dbrow	6499	duradel_waterfiends	skill_slayer	slayer_master_task.dbrow	high	duradel task; slayer
+dbrow	6494	duradel_wyrms	skill_slayer	slayer_master_task.dbrow	high	duradel task; slayer
+dbrow	5163	dust_from_airaltar	skill_runecraft	runecraft_combo.dbrow	high	combo rune recipe; runecraft
+dbrow	5164	dust_from_earthaltar	skill_runecraft	runecraft_combo.dbrow	high	combo rune recipe; runecraft
+dbrow	4965	dynamic_builders_demo	general	dynamic_builders_demo.dbrow	low	demo for cs2 builders; no feature

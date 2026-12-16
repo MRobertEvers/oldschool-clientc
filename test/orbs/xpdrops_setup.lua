@@ -6,7 +6,7 @@
 -- client's settings mirror (TORIRS_CONTROL_SETTINGS_VAR) does not carry it
 -- either. The server hears the choice only as the row's IF_BUTTON1
 -- (xpdrops_setup:<list>_options, sub = row + 1), which
--- interface_chrome/scripts/xpdrops_setup.rs2 arms on open and applies. Before
+-- interface_chrome/osrs243/xpdrops_setup.rs2 arms on open and applies. Before
 -- that, nothing reached the server: the logout save kept the defaults and the
 -- next login's varp burst put them back.
 --

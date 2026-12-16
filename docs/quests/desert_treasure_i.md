@@ -239,17 +239,17 @@ critical steps and every unlock cross into shared systems.
 
 | Surface | Current responsibility | Audit result |
 | --- | --- | --- |
-| `quest_deserttreasure/configs/deserttreasure.constant` | Old primary/custom stages, coordinates, combat constants | Primary ladder is incompatible; comments document several approximations |
-| `quest_deserttreasure/configs/deserttreasure.varp` | Native carriers plus authored custom state | Safe bit carriers, but duplicated route truth |
+| `quest_deserttreasure/osrs243/deserttreasure.constant` | Old primary/custom stages, coordinates, combat constants | Primary ladder is incompatible; comments document several approximations |
+| `quest_deserttreasure/osrs243/deserttreasure.varp` | Native carriers plus authored custom state | Safe bit carriers, but duplicated route truth |
 | `quest_deserttreasure/scripts/deserttreasure.rs2` | Main route, bosses, journal, completion, debug | Recognizable skeleton with deterministic discovery, route, and finale blockers |
-| `quest_deserttreasure/scripts/ancient_sceptre.rs2` | Eblis staff/icon combine | Missing Secrets of the North gate; not a substitute for staff/signets service |
-| `quest_deserttreasure/scripts/ancient_sceptre_elemental.rs2` | Quartz variants | Missing DT2 gate and passive effects |
-| `quest_itexam/scripts/archaeological_expert.rs2` | Terry Balando and Dig Site sharing | DT1 routing exists; needs native-state/recovery regression |
-| `areas/area_entrana/scripts/high_priest_of_entrana.rs2` | Blessing the silver pot | Shared item step exists; must preserve all other priest topics |
+| `quest_deserttreasure/osrs243/ancient_sceptre.rs2` | Eblis staff/icon combine | Missing Secrets of the North gate; not a substitute for staff/signets service |
+| `quest_deserttreasure/osrs243/ancient_sceptre_elemental.rs2` | Quartz variants | Missing DT2 gate and passive effects |
+| `quest_itexam/osrs243/archaeological_expert.rs2` | Terry Balando and Dig Site sharing | DT1 routing exists; needs native-state/recovery regression |
+| `areas/area_entrana/osrs243/high_priest_of_entrana.rs2` | Blessing the silver pot | Shared item step exists; must preserve all other priest topics |
 | world spawn files | Quest NPC discovery | Asgarnia base/visible form is absent; most later route NPCs exist |
 | ladder/maplink system | Smoke Dungeon, pyramid floors, and back-door travel | Static links exist, but links do not implement route gates or pyramid encounters |
 | combat damage/magic/poison systems | Boss damage, spell typing, poison | Current handlers cover only fragments of canonical mechanics |
-| `skill_magic/scripts/spellbook_switch.rs2` | Ancient altar | Completion gate works; Prayer drain and immediate completion switch do not |
+| `skill_magic/osrs243/spellbook_switch.rs2` | Ancient altar | Completion gate works; Prayer drain and immediate completion switch do not |
 | POH spellbook altars / spellbook swap | Post-quest Ancient access | Completion consumers exist and need migrated-state regression |
 | Nightmare Zone | Boss availability | Dream roster/instance remains deferred; DT bosses are not a working unlock |
 | RFD finale / Frozen Door / DT2 | Downstream completion consumers | Some gates exist; sequel and shared presentation are incomplete independently |

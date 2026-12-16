@@ -3,7 +3,7 @@ obj	12446	cert_black_skirt_gold	stay	-	medium	cert of unhomed base; no evidence
 obj	12448	cert_black_skirt_trim	stay	-	medium	cert of unhomed base; no evidence
 obj	20267	cert_black_unicorn_mask	stay	-	medium	cert of unhomed base; no evidence
 obj	12450	cert_black_wizards_robe_gold	stay	-	medium	cert of unhomed base; no evidence
-obj	32453	cargo_crate_gold_ore_ardougne	sailing	configs/cargo_crates_bas.obj	high	cargo_crate family; port task crate
+obj	32453	cargo_crate_gold_ore_ardougne	sailing	cargo_crates_bas.obj	high	cargo_crate family; port task crate
 obj	12452	cert_black_wizards_robe_trim	stay	-	medium	cert of unhomed base; no evidence
 obj	29945	cert_blackbird_red	stay	-	medium	cert of unhomed base; no evidence
 obj	549	cert_blackrobebottom	stay	-	medium	cert of unhomed base; no evidence
@@ -12,9 +12,9 @@ obj	19989	cert_blacksmith_helm	stay	-	medium	cert of unhomed base; no evidence
 obj	1018	cert_blackwizhat	stay	-	medium	cert of unhomed base; no evidence
 obj	12454	cert_blackwizhat_gold	stay	-	medium	cert of unhomed base; no evidence
 obj	12456	cert_blackwizhat_trim	stay	-	medium	cert of unhomed base; no evidence
-obj	1437	cert_blankrune	skill_runecraft	configs/runecraft.obj	medium	blank rune: runecraft
-obj	34603	cert_blankrune_daeyalt	skill_runecraft	configs/runecraft.obj	medium	blank rune: runecraft
-obj	7937	cert_blankrune_high	skill_runecraft	configs/runecraft.obj	medium	blank rune: runecraft
+obj	1437	cert_blankrune	skill_runecraft	runecraft.obj	medium	blank rune: runecraft
+obj	34603	cert_blankrune_daeyalt	skill_runecraft	runecraft.obj	medium	blank rune: runecraft
+obj	7937	cert_blankrune_high	skill_runecraft	runecraft.obj	medium	blank rune: runecraft
 obj	6452	cert_blast_furnace_conveyor_held	stay	-	medium	cert of unhomed base; no evidence
 obj	6450	cert_blast_furnace_pump_held	stay	-	medium	cert of unhomed base; no evidence
 obj	3852	cert_blessedsnake	stay	-	medium	cert of unhomed base; no evidence
@@ -24,35 +24,35 @@ obj	20233	cert_blessing_bandos	stay	-	medium	cert of unhomed base; no evidence
 obj	20227	cert_blessing_guthix	stay	-	medium	cert of unhomed base; no evidence
 obj	20221	cert_blessing_saradomin	stay	-	medium	cert of unhomed base; no evidence
 obj	20224	cert_blessing_zamorak	stay	-	medium	cert of unhomed base; no evidence
-varp	714	varp_rag_quest	quests/quest_ragandboneman	configs/ragandboneman.varp	high	scripts mostly quest_ragandboneman; rag quest
+varp	714	varp_rag_quest	quests/quest_ragandboneman	ragandboneman.varp	high	scripts mostly quest_ragandboneman; rag quest
 obj	20236	cert_blessing_zaros	stay	-	medium	cert of unhomed base; no evidence
-obj	24606	cert_blighted_1dose2restore	skill_herblore	configs/herblore.obj	high	cert; base obj home skill_herblore
-obj	24604	cert_blighted_2dose2restore	skill_herblore	configs/herblore.obj	high	cert; base obj home skill_herblore
-obj	24602	cert_blighted_3dose2restore	skill_herblore	configs/herblore.obj	high	cert; base obj home skill_herblore
-obj	24599	cert_blighted_4dose2restore	minigames/game_bountyhunter	configs/bountyhunter.obj	medium	blighted/bounty hunter shop
-obj	24593	cert_blighted_anglerfish	minigames/game_bountyhunter	configs/bountyhunter.obj	medium	blighted/bounty hunter shop
-obj	24596	cert_blighted_karambwan	minigames/game_bountyhunter	configs/bountyhunter.obj	medium	blighted/bounty hunter shop
-obj	24590	cert_blighted_mantaray	minigames/game_bountyhunter	configs/bountyhunter.obj	medium	blighted/bounty hunter shop
+obj	24606	cert_blighted_1dose2restore	skill_herblore	herblore.obj	high	cert; base obj home skill_herblore
+obj	24604	cert_blighted_2dose2restore	skill_herblore	herblore.obj	high	cert; base obj home skill_herblore
+obj	24602	cert_blighted_3dose2restore	skill_herblore	herblore.obj	high	cert; base obj home skill_herblore
+obj	24599	cert_blighted_4dose2restore	minigames/game_bountyhunter	bountyhunter.obj	medium	blighted/bounty hunter shop
+obj	24593	cert_blighted_anglerfish	minigames/game_bountyhunter	bountyhunter.obj	medium	blighted/bounty hunter shop
+obj	24596	cert_blighted_karambwan	minigames/game_bountyhunter	bountyhunter.obj	medium	blighted/bounty hunter shop
+obj	24590	cert_blighted_mantaray	minigames/game_bountyhunter	bountyhunter.obj	medium	blighted/bounty hunter shop
 obj	2420	cert_blondwig	stay	-	medium	cert of unhomed base; no evidence
-obj	29023	cert_blood_moon_chestplate	quests/quest_perilousmoons	configs/perilousmoons.obj	medium	Blood moon set; Moons of Peril
-obj	29068	cert_blood_moon_chestplate_broken	quests/quest_perilousmoons	configs/perilousmoons.obj	medium	Blood moon set; Moons of Peril
-obj	29029	cert_blood_moon_helm	quests/quest_perilousmoons	configs/perilousmoons.obj	medium	Blood moon set; Moons of Peril
-obj	29074	cert_blood_moon_helm_broken	quests/quest_perilousmoons	configs/perilousmoons.obj	medium	Blood moon set; Moons of Peril
-obj	29026	cert_blood_moon_tassets	quests/quest_perilousmoons	configs/perilousmoons.obj	medium	Blood moon set; Moons of Peril
-obj	29071	cert_blood_moon_tassets_broken	quests/quest_perilousmoons	configs/perilousmoons.obj	medium	Blood moon set; Moons of Peril
+obj	29023	cert_blood_moon_chestplate	quests/quest_perilousmoons	perilousmoons.obj	medium	Blood moon set; Moons of Peril
+obj	29068	cert_blood_moon_chestplate_broken	quests/quest_perilousmoons	perilousmoons.obj	medium	Blood moon set; Moons of Peril
+obj	29029	cert_blood_moon_helm	quests/quest_perilousmoons	perilousmoons.obj	medium	Blood moon set; Moons of Peril
+obj	29074	cert_blood_moon_helm_broken	quests/quest_perilousmoons	perilousmoons.obj	medium	Blood moon set; Moons of Peril
+obj	29026	cert_blood_moon_tassets	quests/quest_perilousmoons	perilousmoons.obj	medium	Blood moon set; Moons of Peril
+obj	29071	cert_blood_moon_tassets_broken	quests/quest_perilousmoons	perilousmoons.obj	medium	Blood moon set; Moons of Peril
 obj	24775	cert_blood_pint	stay	-	medium	cert of unhomed base; no evidence
 obj	24778	cert_blood_shard	stay	-	medium	cert of unhomed base; no evidence
 obj	25405	cert_bloodbark_body	stay	-	medium	cert of unhomed base; no evidence
 obj	25408	cert_bloodbark_gauntlets	stay	-	medium	cert of unhomed base; no evidence
 obj	25411	cert_bloodbark_greaves	stay	-	medium	cert of unhomed base; no evidence
-obj	4217	roving_crystal_bow_700	skill_combat	configs/combat.obj	high	family roving_crystal_bow in skill_combat
+obj	4217	roving_crystal_bow_700	skill_combat	combat.obj	high	family roving_crystal_bow in skill_combat
 obj	25414	cert_bloodbark_helm	stay	-	medium	cert of unhomed base; no evidence
 obj	25417	cert_bloodbark_legs	stay	-	medium	cert of unhomed base; no evidence
 obj	12923	cert_blowpipe_fang	stay	-	medium	cert of unhomed base; no evidence
 obj	1022	cert_blue_cape	stay	-	medium	cert of unhomed base; no evidence
 obj	31675	cert_blue_crab	stay	-	medium	cert of unhomed base; no evidence
 obj	31696	cert_blue_crab_meat	stay	-	medium	cert of unhomed base; no evidence
-obj	244	cert_blue_dragon_scale	skill_herblore	configs/herblore.obj	medium	dragon scale: herblore ingredient
+obj	244	cert_blue_dragon_scale	skill_herblore	herblore.obj	medium	dragon scale: herblore ingredient
 obj	2488	cert_blue_dragon_vambraces	stay	-	medium	cert of unhomed base; no evidence
 obj	2500	cert_blue_dragonhide_body	stay	-	medium	cert of unhomed base; no evidence
 obj	7377	cert_blue_dragonhide_body_trim	stay	-	medium	cert of unhomed base; no evidence
@@ -65,64 +65,64 @@ obj	1012	cert_blue_skirt	stay	-	medium	cert of unhomed base; no evidence
 obj	7389	cert_blue_skirt_trim	stay	-	medium	cert of unhomed base; no evidence
 obj	7387	cert_blue_skirt_trim_gold	stay	-	medium	cert of unhomed base; no evidence
 obj	1768	cert_bluedye	stay	-	medium	cert of unhomed base; no evidence
-obj	32345	cert_bluefin	skill_fishing	configs/fishing.obj	medium	raw fish: fishing
+obj	32345	cert_bluefin	skill_fishing	fishing.obj	medium	raw fish: fishing
 obj	580	cert_bluewizhat	stay	-	medium	cert of unhomed base; no evidence
 obj	7397	cert_bluewizhat_trim	stay	-	medium	cert of unhomed base; no evidence
 obj	7395	cert_bluewizhat_trim_gold	stay	-	medium	cert of unhomed base; no evidence
-obj	2065	cert_blurberry_special	skill_cooking	configs/gnome_cooking/gnome_products.obj	medium	gnome cocktail
-obj	31965	cert_boat_repair_kit	sailing	configs/sailing.obj	medium	sailing boat repair kit
-obj	31977	cert_boat_repair_kit_camphor	sailing	configs/sailing.obj	medium	sailing boat repair kit
-obj	31980	cert_boat_repair_kit_ironwood	sailing	configs/sailing.obj	medium	sailing boat repair kit
-obj	31974	cert_boat_repair_kit_mahogany	sailing	configs/sailing.obj	medium	sailing boat repair kit
-obj	31968	cert_boat_repair_kit_oak	sailing	configs/sailing.obj	medium	sailing boat repair kit
-obj	31983	cert_boat_repair_kit_rosewood	sailing	configs/sailing.obj	medium	sailing boat repair kit
-obj	31971	cert_boat_repair_kit_teak	sailing	configs/sailing.obj	medium	sailing boat repair kit
+obj	2065	cert_blurberry_special	skill_cooking	gnome_cooking/gnome_products.obj	medium	gnome cocktail
+obj	31965	cert_boat_repair_kit	sailing	sailing.obj	medium	sailing boat repair kit
+obj	31977	cert_boat_repair_kit_camphor	sailing	sailing.obj	medium	sailing boat repair kit
+obj	31980	cert_boat_repair_kit_ironwood	sailing	sailing.obj	medium	sailing boat repair kit
+obj	31974	cert_boat_repair_kit_mahogany	sailing	sailing.obj	medium	sailing boat repair kit
+obj	31968	cert_boat_repair_kit_oak	sailing	sailing.obj	medium	sailing boat repair kit
+obj	31983	cert_boat_repair_kit_rosewood	sailing	sailing.obj	medium	sailing boat repair kit
+obj	31971	cert_boat_repair_kit_teak	sailing	sailing.obj	medium	sailing boat repair kit
 obj	31476	cert_bolt_of_canvas	stay	-	medium	cert of unhomed base; no evidence
 obj	31479	cert_bolt_of_cotton	stay	-	medium	cert of unhomed base; no evidence
 obj	31473	cert_bolt_of_linen	stay	-	medium	cert of unhomed base; no evidence
 obj	29575	cert_bone_claw	stay	-	medium	cert of unhomed base; no evidence
-obj	527	cert_bones	general	configs/bones.obj	medium	bones: shared by many features
-obj	529	cert_bones_burnt	general	configs/bones.obj	medium	bones: shared by many features
+obj	527	cert_bones	general	bones.obj	medium	bones: shared by many features
+obj	529	cert_bones_burnt	general	bones.obj	medium	bones: shared by many features
 obj	11655	cert_book_of_astrology	stay	-	medium	cert of unhomed base; no evidence
 obj	7163	cert_book_recipie_pie	stay	-	medium	cert of unhomed base; no evidence
 obj	21388	cert_bookofscrolls_empty	stay	-	medium	cert of unhomed base; no evidence
-obj	22952	cert_boots_of_brimstone	minigames/minigame_brimstone	configs/brimstone.obj	medium	stem brimstone
+obj	22952	cert_boots_of_brimstone	minigames/minigame_brimstone	brimstone.obj	medium	stem brimstone
 obj	23038	cert_boots_of_stone	stay	-	medium	cert of unhomed base; no evidence
 obj	2578	cert_boots_ranger	stay	-	medium	cert of unhomed base; no evidence
 obj	2580	cert_boots_wizard	stay	-	medium	cert of unhomed base; no evidence
-obj	19663	cert_botanical_pie	skill_cooking	configs/cooking.obj	medium	cooked food
+obj	19663	cert_botanical_pie	skill_cooking	cooking.obj	medium	cooked food
 obj	23003	cert_bottled_dragonbreath	stay	-	medium	cert of unhomed base; no evidence
 obj	31950	cert_bottled_storm	stay	-	medium	cert of unhomed base; no evidence
-obj	22995	cert_bottomless_compost_bucket	skill_farming	configs/farming.obj	medium	compost: farming
-obj	12847	cert_bounty_teleport_scroll	minigames/game_bountyhunter	configs/bountyhunter.obj	medium	blighted/bounty hunter shop
-obj	1778	cert_bow_string	skill_fletching	configs/fletching.obj	medium	fletching product
-obj	1924	cert_bowl_empty	skill_cooking	configs/cooking.obj	medium	cooking bowl food
-obj	7071	cert_bowl_carne	skill_cooking	configs/cooking.obj	medium	cooking bowl food
-obj	7073	cert_bowl_chilli	skill_cooking	configs/cooking.obj	medium	cooking bowl food
-obj	7091	cert_bowl_egg_burnt	skill_cooking	configs/cooking.obj	medium	cooking bowl food
-obj	7077	cert_bowl_egg_raw	skill_cooking	configs/cooking.obj	medium	cooking bowl food
-obj	7079	cert_bowl_egg_scrambled	skill_cooking	configs/cooking.obj	medium	cooking bowl food
-obj	2965	cert_bowl_empty_filliman	quests/quest_druidspirit	configs/quest_druidspirit.obj	medium	Filliman Tarlock; Nature Spirit
-obj	7075	cert_bowl_garlic	skill_cooking	configs/cooking.obj	medium	cooking bowl food
-obj	4457	cert_bowl_hot_water	skill_cooking	configs/cooking.obj	medium	cooking bowl food
-obj	7095	cert_bowl_mushroom_burnt	skill_cooking	configs/cooking.obj	medium	cooking bowl food
-obj	7083	cert_bowl_mushroom_fried	skill_cooking	configs/cooking.obj	medium	cooking bowl food
-obj	7081	cert_bowl_mushroom_raw	skill_cooking	configs/cooking.obj	medium	cooking bowl food
-obj	1872	cert_bowl_onion	skill_cooking	configs/cooking.obj	medium	cooking bowl food
-obj	7093	cert_bowl_onion_burnt	skill_cooking	configs/cooking.obj	medium	cooking bowl food
-obj	7085	cert_bowl_onion_fried	skill_cooking	configs/cooking.obj	medium	cooking bowl food
-obj	1876	cert_bowl_oniontomato	skill_cooking	configs/cooking.obj	medium	cooking bowl food
-obj	1882	cert_bowl_oniontomugthanki	skill_cooking	configs/cooking.obj	medium	cooking bowl food
-obj	9997	cert_bowl_spicymeat	skill_cooking	configs/cooking.obj	medium	cooking bowl food
-obj	9995	cert_bowl_spicytomato	skill_cooking	configs/cooking.obj	medium	cooking bowl food
-obj	7089	cert_bowl_sweetcorn	skill_cooking	configs/cooking.obj	medium	cooking bowl food
-obj	1870	cert_bowl_tomato	skill_cooking	configs/cooking.obj	medium	cooking bowl food
-obj	7087	cert_bowl_tuna	skill_cooking	configs/cooking.obj	medium	cooking bowl food
-obj	1874	cert_bowl_ugthanki	skill_cooking	configs/cooking.obj	medium	cooking bowl food
-obj	1878	cert_bowl_ugthankionion	skill_cooking	configs/cooking.obj	medium	cooking bowl food
-obj	1880	cert_bowl_ugthankitomato	skill_cooking	configs/cooking.obj	medium	cooking bowl food
+obj	22995	cert_bottomless_compost_bucket	skill_farming	farming.obj	medium	compost: farming
+obj	12847	cert_bounty_teleport_scroll	minigames/game_bountyhunter	bountyhunter.obj	medium	blighted/bounty hunter shop
+obj	1778	cert_bow_string	skill_fletching	fletching.obj	medium	fletching product
+obj	1924	cert_bowl_empty	skill_cooking	cooking.obj	medium	cooking bowl food
+obj	7071	cert_bowl_carne	skill_cooking	cooking.obj	medium	cooking bowl food
+obj	7073	cert_bowl_chilli	skill_cooking	cooking.obj	medium	cooking bowl food
+obj	7091	cert_bowl_egg_burnt	skill_cooking	cooking.obj	medium	cooking bowl food
+obj	7077	cert_bowl_egg_raw	skill_cooking	cooking.obj	medium	cooking bowl food
+obj	7079	cert_bowl_egg_scrambled	skill_cooking	cooking.obj	medium	cooking bowl food
+obj	2965	cert_bowl_empty_filliman	quests/quest_druidspirit	quest_druidspirit.obj	medium	Filliman Tarlock; Nature Spirit
+obj	7075	cert_bowl_garlic	skill_cooking	cooking.obj	medium	cooking bowl food
+obj	4457	cert_bowl_hot_water	skill_cooking	cooking.obj	medium	cooking bowl food
+obj	7095	cert_bowl_mushroom_burnt	skill_cooking	cooking.obj	medium	cooking bowl food
+obj	7083	cert_bowl_mushroom_fried	skill_cooking	cooking.obj	medium	cooking bowl food
+obj	7081	cert_bowl_mushroom_raw	skill_cooking	cooking.obj	medium	cooking bowl food
+obj	1872	cert_bowl_onion	skill_cooking	cooking.obj	medium	cooking bowl food
+obj	7093	cert_bowl_onion_burnt	skill_cooking	cooking.obj	medium	cooking bowl food
+obj	7085	cert_bowl_onion_fried	skill_cooking	cooking.obj	medium	cooking bowl food
+obj	1876	cert_bowl_oniontomato	skill_cooking	cooking.obj	medium	cooking bowl food
+obj	1882	cert_bowl_oniontomugthanki	skill_cooking	cooking.obj	medium	cooking bowl food
+obj	9997	cert_bowl_spicymeat	skill_cooking	cooking.obj	medium	cooking bowl food
+obj	9995	cert_bowl_spicytomato	skill_cooking	cooking.obj	medium	cooking bowl food
+obj	7089	cert_bowl_sweetcorn	skill_cooking	cooking.obj	medium	cooking bowl food
+obj	1870	cert_bowl_tomato	skill_cooking	cooking.obj	medium	cooking bowl food
+obj	7087	cert_bowl_tuna	skill_cooking	cooking.obj	medium	cooking bowl food
+obj	1874	cert_bowl_ugthanki	skill_cooking	cooking.obj	medium	cooking bowl food
+obj	1878	cert_bowl_ugthankionion	skill_cooking	cooking.obj	medium	cooking bowl food
+obj	1880	cert_bowl_ugthankitomato	skill_cooking	cooking.obj	medium	cooking bowl food
 obj	1792	cert_bowl_unfired	stay	-	medium	cert of unhomed base; no evidence
-obj	1922	cert_bowl_water	skill_cooking	configs/cooking.obj	medium	cooking bowl food
+obj	1922	cert_bowl_water	skill_cooking	cooking.obj	medium	cooking bowl food
 obj	11913	cert_box_of_choc_strawberries	stay	-	medium	cert of unhomed base; no evidence
 obj	11915	cert_box_of_choc_strawberries_open	stay	-	medium	cert of unhomed base; no evidence
 obj	23610	cert_br_anma_50_reward	stay	-	medium	cert of unhomed base; no evidence
@@ -168,42 +168,42 @@ obj	21184	cert_bracelet_of_slaughter	stay	-	medium	cert of unhomed base; no evid
 obj	10892	cert_brain_inv_wooden_cat	stay	-	medium	cert of unhomed base; no evidence
 obj	10951	cert_brain_plunder	stay	-	medium	cert of unhomed base; no evidence
 obj	1010	cert_brass_necklace	stay	-	medium	cert of unhomed base; no evidence
-obj	2310	cert_bread	skill_cooking	configs/cooking.obj	medium	cooked food
-obj	2308	cert_bread_dough	skill_cooking	configs/cooking.obj	medium	cooked food
-obj	8937	cert_brew_blue_flower	quests/quest_rumdeal	configs/rumdeal.obj	medium	Rum Deal brew items (scrapey, sweetgrubs)
-obj	33079	cert_brew_blue_rum	quests/quest_rumdeal	configs/rumdeal.obj	medium	Rum Deal brew items (scrapey, sweetgrubs)
-obj	8975	cert_brew_bowl_blue	quests/quest_rumdeal	configs/rumdeal.obj	medium	Rum Deal brew items (scrapey, sweetgrubs)
-obj	8973	cert_brew_bowl_red	quests/quest_rumdeal	configs/rumdeal.obj	medium	Rum Deal brew items (scrapey, sweetgrubs)
-obj	8980	cert_brew_bridge_section	quests/quest_rumdeal	configs/rumdeal.obj	medium	Rum Deal brew items (scrapey, sweetgrubs)
-obj	8933	cert_brew_lumber_patch	quests/quest_rumdeal	configs/rumdeal.obj	medium	Rum Deal brew items (scrapey, sweetgrubs)
-obj	8931	cert_brew_pipe_section	quests/quest_rumdeal	configs/rumdeal.obj	medium	Rum Deal brew items (scrapey, sweetgrubs)
-obj	8939	cert_brew_red_flower	quests/quest_rumdeal	configs/rumdeal.obj	medium	Rum Deal brew items (scrapey, sweetgrubs)
-obj	33078	cert_brew_red_rum	quests/quest_rumdeal	configs/rumdeal.obj	medium	Rum Deal brew items (scrapey, sweetgrubs)
-obj	8978	cert_brew_scrapey_bark	quests/quest_rumdeal	configs/rumdeal.obj	medium	Rum Deal brew items (scrapey, sweetgrubs)
-obj	8935	cert_brew_scrapey_logs	quests/quest_rumdeal	configs/rumdeal.obj	medium	Rum Deal brew items (scrapey, sweetgrubs)
-obj	8982	cert_brew_sweetgrubs	quests/quest_rumdeal	configs/rumdeal.obj	medium	Rum Deal brew items (scrapey, sweetgrubs)
-obj	22976	cert_brimstone_ring	minigames/minigame_brimstone	configs/brimstone.obj	medium	stem brimstone
+obj	2310	cert_bread	skill_cooking	cooking.obj	medium	cooked food
+obj	2308	cert_bread_dough	skill_cooking	cooking.obj	medium	cooked food
+obj	8937	cert_brew_blue_flower	quests/quest_rumdeal	rumdeal.obj	medium	Rum Deal brew items (scrapey, sweetgrubs)
+obj	33079	cert_brew_blue_rum	quests/quest_rumdeal	rumdeal.obj	medium	Rum Deal brew items (scrapey, sweetgrubs)
+obj	8975	cert_brew_bowl_blue	quests/quest_rumdeal	rumdeal.obj	medium	Rum Deal brew items (scrapey, sweetgrubs)
+obj	8973	cert_brew_bowl_red	quests/quest_rumdeal	rumdeal.obj	medium	Rum Deal brew items (scrapey, sweetgrubs)
+obj	8980	cert_brew_bridge_section	quests/quest_rumdeal	rumdeal.obj	medium	Rum Deal brew items (scrapey, sweetgrubs)
+obj	8933	cert_brew_lumber_patch	quests/quest_rumdeal	rumdeal.obj	medium	Rum Deal brew items (scrapey, sweetgrubs)
+obj	8931	cert_brew_pipe_section	quests/quest_rumdeal	rumdeal.obj	medium	Rum Deal brew items (scrapey, sweetgrubs)
+obj	8939	cert_brew_red_flower	quests/quest_rumdeal	rumdeal.obj	medium	Rum Deal brew items (scrapey, sweetgrubs)
+obj	33078	cert_brew_red_rum	quests/quest_rumdeal	rumdeal.obj	medium	Rum Deal brew items (scrapey, sweetgrubs)
+obj	8978	cert_brew_scrapey_bark	quests/quest_rumdeal	rumdeal.obj	medium	Rum Deal brew items (scrapey, sweetgrubs)
+obj	8935	cert_brew_scrapey_logs	quests/quest_rumdeal	rumdeal.obj	medium	Rum Deal brew items (scrapey, sweetgrubs)
+obj	8982	cert_brew_sweetgrubs	quests/quest_rumdeal	rumdeal.obj	medium	Rum Deal brew items (scrapey, sweetgrubs)
+obj	22976	cert_brimstone_ring	minigames/minigame_brimstone	brimstone.obj	medium	stem brimstone
 obj	22964	cert_broken_dragon_hasta	stay	-	medium	cert of unhomed base; no evidence
 obj	31962	cert_broken_dragon_hook	stay	-	medium	cert of unhomed base; no evidence
 obj	26407	cert_broken_torva_chest	stay	-	medium	cert of unhomed base; no evidence
 obj	26406	cert_broken_torva_helm	stay	-	medium	cert of unhomed base; no evidence
 obj	26408	cert_broken_torva_legs	stay	-	medium	cert of unhomed base; no evidence
-obj	4120	cert_bronze_armoured_boots	skill_combat	configs/combat.obj	medium	plain armour; lostcity combat gear
-obj	2350	cert_bronze_bar	skill_smithing	configs/smithing.obj	medium	bar: smithing product
-obj	1104	cert_bronze_chainbody	skill_combat	configs/combat.obj	medium	plain armour; lostcity combat gear
-obj	1156	cert_bronze_full_helm	skill_combat	configs/combat.obj	medium	plain armour; lostcity combat gear
+obj	4120	cert_bronze_armoured_boots	skill_combat	combat.obj	medium	plain armour; lostcity combat gear
+obj	2350	cert_bronze_bar	skill_smithing	smithing.obj	medium	bar: smithing product
+obj	1104	cert_bronze_chainbody	skill_combat	combat.obj	medium	plain armour; lostcity combat gear
+obj	1156	cert_bronze_full_helm	skill_combat	combat.obj	medium	plain armour; lostcity combat gear
 obj	12212	cert_bronze_full_helm_gold	stay	-	medium	cert of unhomed base; no evidence
 obj	12222	cert_bronze_full_helm_trim	stay	-	medium	cert of unhomed base; no evidence
-npc	11188	tobquest_athanatos	quests/quest_nightatthetheatre	configs/nightatthetheatre.npc	high	real; script quest_nightatthetheatre
-obj	1140	cert_bronze_med_helm	skill_combat	configs/combat.obj	medium	plain armour; lostcity combat gear
-obj	1266	cert_bronze_pickaxe	skill_combat	configs/combat.obj	high	cert; base obj home skill_combat
-obj	1118	cert_bronze_platebody	skill_combat	configs/combat.obj	medium	plain armour; lostcity combat gear
+npc	11188	tobquest_athanatos	quests/quest_nightatthetheatre	nightatthetheatre.npc	high	real; script quest_nightatthetheatre
+obj	1140	cert_bronze_med_helm	skill_combat	combat.obj	medium	plain armour; lostcity combat gear
+obj	1266	cert_bronze_pickaxe	skill_combat	combat.obj	high	cert; base obj home skill_combat
+obj	1118	cert_bronze_platebody	skill_combat	combat.obj	medium	plain armour; lostcity combat gear
 obj	12206	cert_bronze_platebody_gold	stay	-	medium	cert of unhomed base; no evidence
 obj	12216	cert_bronze_platebody_trim	stay	-	medium	cert of unhomed base; no evidence
-obj	1076	cert_bronze_platelegs	skill_combat	configs/combat.obj	medium	plain armour; lostcity combat gear
+obj	1076	cert_bronze_platelegs	skill_combat	combat.obj	medium	plain armour; lostcity combat gear
 obj	12208	cert_bronze_platelegs_gold	stay	-	medium	cert of unhomed base; no evidence
 obj	12218	cert_bronze_platelegs_trim	stay	-	medium	cert of unhomed base; no evidence
-obj	1088	cert_bronze_plateskirt	skill_combat	configs/combat.obj	medium	plain armour; lostcity combat gear
+obj	1088	cert_bronze_plateskirt	skill_combat	combat.obj	medium	plain armour; lostcity combat gear
 obj	12210	cert_bronze_plateskirt_gold	stay	-	medium	cert of unhomed base; no evidence
 obj	12220	cert_bronze_plateskirt_trim	stay	-	medium	cert of unhomed base; no evidence
 obj	1795	cert_bronzecraftwire	stay	-	medium	cert of unhomed base; no evidence
@@ -211,47 +211,47 @@ obj	6340	cert_broodoomask_combat	stay	-	medium	cert of unhomed base; no evidence
 obj	6338	cert_broodoomask_disease	stay	-	medium	cert of unhomed base; no evidence
 obj	6336	cert_broodoomask_poison	stay	-	medium	cert of unhomed base; no evidence
 obj	1758	cert_brown_apron	stay	-	medium	cert of unhomed base; no evidence
-obj	11327	cert_brut_caviar	skill_fishing	configs/fishing.obj	medium	barbarian fishing catch
+obj	11327	cert_brut_caviar	skill_fishing	fishing.obj	medium	barbarian fishing catch
 obj	11336	cert_brut_dragon_full_helm	stay	-	medium	cert of unhomed base; no evidence
 obj	22744	cert_brut_dragon_spear_kp	stay	-	medium	cert of unhomed base; no evidence
-obj	11325	cert_brut_roe	skill_fishing	configs/fishing.obj	medium	barbarian fishing catch
-obj	11331	cert_brut_spawning_salmon	skill_fishing	configs/fishing.obj	medium	barbarian fishing catch
-loc	58842	flax_2_watered	skill_farming	configs/farming.loc	high	farming patch crop stage; patch refs
-obj	11329	cert_brut_spawning_trout	skill_fishing	configs/fishing.obj	medium	barbarian fishing catch
-obj	11333	cert_brut_sturgeon	skill_fishing	configs/fishing.obj	medium	barbarian fishing catch
-obj	11464	cert_brutal_1dose1agility	skill_herblore	configs/herblore.obj	high	cert; base obj home skill_herblore
-obj	11508	cert_brutal_1dose1antidragon	skill_herblore	configs/herblore.obj	high	cert; base obj home skill_herblore
-obj	11432	cert_brutal_1dose1attack	skill_herblore	configs/herblore.obj	high	cert; base obj home skill_herblore
-obj	11460	cert_brutal_1dose1defense	skill_herblore	configs/herblore.obj	high	cert; base obj home skill_herblore
-obj	11456	cert_brutal_1dose1energy	skill_herblore	configs/herblore.obj	high	cert; base obj home skill_herblore
-obj	11520	cert_brutal_1dose1hunting	skill_herblore	configs/herblore.obj	high	cert; base obj home skill_herblore
-obj	11516	cert_brutal_1dose1magic	skill_herblore	configs/herblore.obj	high	cert; base obj home skill_herblore
-obj	11442	cert_brutal_1dose1strength	skill_herblore	configs/herblore.obj	high	cert; base obj home skill_herblore
-obj	11963	cert_brutal_1dose2antidragon	skill_herblore	configs/herblore.obj	high	cert; base obj home skill_herblore
-obj	11476	cert_brutal_1dose2antipoison	skill_herblore	configs/herblore.obj	high	cert; base obj home skill_herblore
-obj	11472	cert_brutal_1dose2attack	skill_herblore	configs/herblore.obj	high	cert; base obj home skill_herblore
-obj	11500	cert_brutal_1dose2defense	skill_herblore	configs/herblore.obj	high	cert; base obj home skill_herblore
-obj	11484	cert_brutal_1dose2energy	skill_herblore	configs/herblore.obj	high	cert; base obj home skill_herblore
-obj	11496	cert_brutal_1dose2restore	skill_herblore	configs/herblore.obj	high	cert; base obj home skill_herblore
-obj	11488	cert_brutal_1dose2strength	skill_herblore	configs/herblore.obj	high	cert; base obj home skill_herblore
-obj	21998	cert_brutal_1dose3antidragon	skill_herblore	configs/herblore.obj	high	cert; base obj home skill_herblore
-obj	22225	cert_brutal_1dose4antidragon	skill_herblore	configs/herblore.obj	high	cert; base obj home skill_herblore
-obj	26354	cert_brutal_1doseancientbrew	skill_herblore	configs/herblore.obj	high	cert; base obj home skill_herblore
-obj	11436	cert_brutal_1doseantipoison	skill_herblore	configs/herblore.obj	high	cert; base obj home skill_herblore
-loc	50520	mah3_base_door_mirror_open	doors	configs/doors.loc	high	owner mah3_base_door_mirror in doors
-obj	11448	cert_brutal_1dosecombat	skill_herblore	configs/herblore.obj	high	cert; base obj home skill_herblore
-obj	11480	cert_brutal_1dosefisherspotion	skill_herblore	configs/herblore.obj	high	cert; base obj home skill_herblore
-obj	11492	cert_brutal_1dosemagicess	skill_herblore	configs/herblore.obj	high	cert; base obj home skill_herblore
-obj	11524	cert_brutal_1dosepotionofzamorak	skill_herblore	configs/herblore.obj	high	cert; base obj home skill_herblore
-obj	11468	cert_brutal_1doseprayerrestore	skill_herblore	configs/herblore.obj	high	cert; base obj home skill_herblore
-obj	11512	cert_brutal_1doserangerspotion	skill_herblore	configs/herblore.obj	high	cert; base obj home skill_herblore
-obj	12636	cert_brutal_1dosestamina	skill_herblore	configs/herblore.obj	high	cert; base obj home skill_herblore
-obj	11452	cert_brutal_1dosestatrestore	skill_herblore	configs/herblore.obj	high	cert; base obj home skill_herblore
-obj	11462	cert_brutal_2dose1agility	skill_herblore	configs/herblore.obj	high	cert; base obj home skill_herblore
-obj	11506	cert_brutal_2dose1antidragon	skill_herblore	configs/herblore.obj	high	cert; base obj home skill_herblore
-obj	11430	cert_brutal_2dose1attack	skill_herblore	configs/herblore.obj	high	cert; base obj home skill_herblore
-obj	11458	cert_brutal_2dose1defense	skill_herblore	configs/herblore.obj	high	cert; base obj home skill_herblore
-obj	11454	cert_brutal_2dose1energy	skill_herblore	configs/herblore.obj	high	cert; base obj home skill_herblore
-obj	11518	cert_brutal_2dose1hunting	skill_herblore	configs/herblore.obj	high	cert; base obj home skill_herblore
-obj	11514	cert_brutal_2dose1magic	skill_herblore	configs/herblore.obj	high	cert; base obj home skill_herblore
-obj	11444	cert_brutal_2dose1strength	skill_herblore	configs/herblore.obj	high	cert; base obj home skill_herblore
+obj	11325	cert_brut_roe	skill_fishing	fishing.obj	medium	barbarian fishing catch
+obj	11331	cert_brut_spawning_salmon	skill_fishing	fishing.obj	medium	barbarian fishing catch
+loc	58842	flax_2_watered	skill_farming	farming.loc	high	farming patch crop stage; patch refs
+obj	11329	cert_brut_spawning_trout	skill_fishing	fishing.obj	medium	barbarian fishing catch
+obj	11333	cert_brut_sturgeon	skill_fishing	fishing.obj	medium	barbarian fishing catch
+obj	11464	cert_brutal_1dose1agility	skill_herblore	herblore.obj	high	cert; base obj home skill_herblore
+obj	11508	cert_brutal_1dose1antidragon	skill_herblore	herblore.obj	high	cert; base obj home skill_herblore
+obj	11432	cert_brutal_1dose1attack	skill_herblore	herblore.obj	high	cert; base obj home skill_herblore
+obj	11460	cert_brutal_1dose1defense	skill_herblore	herblore.obj	high	cert; base obj home skill_herblore
+obj	11456	cert_brutal_1dose1energy	skill_herblore	herblore.obj	high	cert; base obj home skill_herblore
+obj	11520	cert_brutal_1dose1hunting	skill_herblore	herblore.obj	high	cert; base obj home skill_herblore
+obj	11516	cert_brutal_1dose1magic	skill_herblore	herblore.obj	high	cert; base obj home skill_herblore
+obj	11442	cert_brutal_1dose1strength	skill_herblore	herblore.obj	high	cert; base obj home skill_herblore
+obj	11963	cert_brutal_1dose2antidragon	skill_herblore	herblore.obj	high	cert; base obj home skill_herblore
+obj	11476	cert_brutal_1dose2antipoison	skill_herblore	herblore.obj	high	cert; base obj home skill_herblore
+obj	11472	cert_brutal_1dose2attack	skill_herblore	herblore.obj	high	cert; base obj home skill_herblore
+obj	11500	cert_brutal_1dose2defense	skill_herblore	herblore.obj	high	cert; base obj home skill_herblore
+obj	11484	cert_brutal_1dose2energy	skill_herblore	herblore.obj	high	cert; base obj home skill_herblore
+obj	11496	cert_brutal_1dose2restore	skill_herblore	herblore.obj	high	cert; base obj home skill_herblore
+obj	11488	cert_brutal_1dose2strength	skill_herblore	herblore.obj	high	cert; base obj home skill_herblore
+obj	21998	cert_brutal_1dose3antidragon	skill_herblore	herblore.obj	high	cert; base obj home skill_herblore
+obj	22225	cert_brutal_1dose4antidragon	skill_herblore	herblore.obj	high	cert; base obj home skill_herblore
+obj	26354	cert_brutal_1doseancientbrew	skill_herblore	herblore.obj	high	cert; base obj home skill_herblore
+obj	11436	cert_brutal_1doseantipoison	skill_herblore	herblore.obj	high	cert; base obj home skill_herblore
+loc	50520	mah3_base_door_mirror_open	doors	doors.loc	high	owner mah3_base_door_mirror in doors
+obj	11448	cert_brutal_1dosecombat	skill_herblore	herblore.obj	high	cert; base obj home skill_herblore
+obj	11480	cert_brutal_1dosefisherspotion	skill_herblore	herblore.obj	high	cert; base obj home skill_herblore
+obj	11492	cert_brutal_1dosemagicess	skill_herblore	herblore.obj	high	cert; base obj home skill_herblore
+obj	11524	cert_brutal_1dosepotionofzamorak	skill_herblore	herblore.obj	high	cert; base obj home skill_herblore
+obj	11468	cert_brutal_1doseprayerrestore	skill_herblore	herblore.obj	high	cert; base obj home skill_herblore
+obj	11512	cert_brutal_1doserangerspotion	skill_herblore	herblore.obj	high	cert; base obj home skill_herblore
+obj	12636	cert_brutal_1dosestamina	skill_herblore	herblore.obj	high	cert; base obj home skill_herblore
+obj	11452	cert_brutal_1dosestatrestore	skill_herblore	herblore.obj	high	cert; base obj home skill_herblore
+obj	11462	cert_brutal_2dose1agility	skill_herblore	herblore.obj	high	cert; base obj home skill_herblore
+obj	11506	cert_brutal_2dose1antidragon	skill_herblore	herblore.obj	high	cert; base obj home skill_herblore
+obj	11430	cert_brutal_2dose1attack	skill_herblore	herblore.obj	high	cert; base obj home skill_herblore
+obj	11458	cert_brutal_2dose1defense	skill_herblore	herblore.obj	high	cert; base obj home skill_herblore
+obj	11454	cert_brutal_2dose1energy	skill_herblore	herblore.obj	high	cert; base obj home skill_herblore
+obj	11518	cert_brutal_2dose1hunting	skill_herblore	herblore.obj	high	cert; base obj home skill_herblore
+obj	11514	cert_brutal_2dose1magic	skill_herblore	herblore.obj	high	cert; base obj home skill_herblore
+obj	11444	cert_brutal_2dose1strength	skill_herblore	herblore.obj	high	cert; base obj home skill_herblore

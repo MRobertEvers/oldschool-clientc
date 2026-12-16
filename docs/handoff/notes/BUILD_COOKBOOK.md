@@ -141,7 +141,7 @@ make -C src -j16 $O sscompile                     #   4 s
 make -C src -j16 $O torirspack                    #  31 s
 make -C src -j16 $O torirsserver                  #  25 s  -> src/build_mapedint_wsl_opt/torirsserver
 make -C src -j16 $O check-pack-revconfigs         #  10 s  pass (fails on the CRLF tree)
-make -C src -j16 $O torirsserver-scripts-torirs   #   8 s  -> OSRS-Content/osrs-content/server/scripts/build_torirs (ignored)
+make -C src -j16 $O torirsserver-scripts-torirs   #   8 s  -> OSRS-Content/osrs-content/build/scripts/torirs (ignored)
 make -C src -j16 $O pack-revconfig-torirs         #   3 s  rewrites pack/torirs: 0 tracked changes
 make -C src -j16 $O torirsserver-servcache-torirs # 143 s  -> build/servcache/torirs/{client,server,pack.state}
 make -C src -j16 $O torirsserver-servpack         #  21 s  needed by test-torirsserver-revconfig
@@ -251,7 +251,7 @@ mingw32-make -C src CC=gcc LTO_CACHE_LINK= PLATFORM_OBJ_BASE=b<x> check-maped
 - Tests started by the driver run with CHECK_MAPED_PREBUILT=1 OBJVERIFY_SKIP=1 (no .d
   reading: a make's parse goes from 8-10 s to 0.9 s on Windows). Use them by hand too
   after a build, for one target: `make ... CHECK_MAPED_PREBUILT=1 OBJVERIFY_SKIP=1 test-x`.
-- Cold first runs on Windows: test-editor-script / test-builder stage server/scripts and
+- Cold first runs on Windows: test-editor-script / test-builder stage scripts and
   run a full sscompile into src/<obj>/tmp (62k files): 264 s cold, 9 s warm. Keep tmp/.
 - `make -C src test-torirsserver-servcache-reload` needs no args in WSL now (private
   rsync'd tree copy); 1023 s (was 1170-1220). SERVCACHE_RELOAD_REBUILD=full = old mode.

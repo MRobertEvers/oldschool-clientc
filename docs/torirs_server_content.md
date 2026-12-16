@@ -49,35 +49,35 @@ OSRS-Content/osrs-content/
       varp_mock.pack         aliases for varps this world repurposed
       category.pack          obj categories the cache states but does not name
     scripts/
-      interface_chat/scripts/chat.rs2            ~chatnpc / ~chatplayer / ~mesbox
-      interface_chat/configs/chat.constant       chathead expressions
-      areas/area_lumbridge/configs/lumbridge.npc      combat blocks
+      interface_chat/osrs243/chat.rs2            ~chatnpc / ~chatplayer / ~mesbox
+      interface_chat/osrs243/chat.constant       chathead expressions
+      areas/area_lumbridge/osrs243/lumbridge.npc      combat blocks
       areas/area_lumbridge/scripts/*.rs2              dialogue: hans, bob,
                                                  father_aereck, tutors, citizens
-      skill_combat/configs/combat.param          LostCity's param names, verbatim
-      skill_combat/configs/npc_combat.param
+      skill_combat/osrs243/combat.param          LostCity's param names, verbatim
+      skill_combat/osrs243/npc_combat.param
       skill_combat/combat.rs2
-      skill_combat/configs/equipment.obj          equip requirements, GENERATED
-      skill_combat/configs/equipment_disputed.obj the 18 the sources fight over
-      skill_thieving/scripts/pickpocket.rs2      [opnpc3] on every human
-      skill_thieving/configs/thieving.constant   levels, experience, stun
-      skill_prayer/scripts/bury_bone.rs2         [opheld1,_bones]
-      skill_prayer/scripts/altar.rs2             [oploc1,altar]
-      skill_prayer/configs/bones.constant        prayer experience per bone
-      skill_prayer/configs/prayers.dbtable       the prayer table (schema)
-      skill_prayer/configs/prayers.dbrow         the 29 prayers (rows)
-      skill_prayer/scripts/cheat_prayer.rs2      [debugproc,pray]
-      skill_prayer/configs/prayers.constant      overhead icon indices
-      general/scripts/food.rs2                   eating, bound by obj category
-      general/configs/food.constant              hitpoints healed per food
-      doors/configs/doors.loc                    generated + cache-validated
+      skill_combat/osrs243/equipment.obj          equip requirements, GENERATED
+      skill_combat/osrs243/equipment_disputed.obj the 18 the sources fight over
+      skill_thieving/osrs243/pickpocket.rs2      [opnpc3] on every human
+      skill_thieving/osrs243/thieving.constant   levels, experience, stun
+      skill_prayer/osrs243/bury_bone.rs2         [opheld1,_bones]
+      skill_prayer/osrs243/altar.rs2             [oploc1,altar]
+      skill_prayer/osrs243/bones.constant        prayer experience per bone
+      skill_prayer/osrs243/prayers.dbtable       the prayer table (schema)
+      skill_prayer/osrs243/prayers.dbrow         the 29 prayers (rows)
+      skill_prayer/osrs243/cheat_prayer.rs2      [debugproc,pray]
+      skill_prayer/osrs243/prayers.constant      overhead icon indices
+      general/osrs243/food.rs2                   eating, bound by obj category
+      general/osrs243/food.constant              hitpoints healed per food
+      doors/osrs243/doors.loc                    generated + cache-validated
       drop_tables/scripts/*.rs2                  [ai_queue3] drop tables
-      drop_tables/configs/lootdrop.constant
+      drop_tables/osrs243/lootdrop.constant
       interface_bank/scripts/*.rs2               the bank — docs/torirs_server_bank.md
-      interface_bank/configs/bank.varp           the varps its varbits live in
-      interface_bank/configs/bank.constant       quantity modes
-      interface_bank/configs/bank.enum           tab index -> tab-size varbit
-      player/configs/worn.enum                   worn-tab cell -> wear slot
+      interface_bank/osrs243/bank.varp           the varps its varbits live in
+      interface_bank/osrs243/bank.constant       quantity modes
+      interface_bank/osrs243/bank.enum           tab index -> tab-size varbit
+      player/osrs243/worn.enum                   worn-tab cell -> wear slot
       player/login.rs2
       build/                                     compiled script pack (gitignored)
 ```
@@ -322,7 +322,7 @@ thing, and the id lives in one file.
 
 ## 3. Dialogue
 
-`interface_chat/scripts/chat.rs2` is LostCity's dialogue toolkit, and every
+`interface_chat/osrs243/chat.rs2` is LostCity's dialogue toolkit, and every
 conversation in the tree goes through it. Four procs:
 
 ```rs2
@@ -466,7 +466,7 @@ Both directions, in the same list. Preferring the cache because it is 55
 revisions newer puts the twisted bow ten levels too high; preferring Kronos
 because it is hand-curated drops guardian boots fifteen too low. So the importer
 **withholds** them and they are settled by hand in
-`skill_combat/configs/equipment_disputed.obj`, each carrying both candidates in a
+`skill_combat/osrs243/equipment_disputed.obj`, each carrying both candidates in a
 comment and two marked `UNSURE`. The generator does not own that file and will
 not overwrite it — the same rule the LostCity exporter has.
 
@@ -511,7 +511,7 @@ relocated: the `.obj` params remain the authored home, `ToriRSServer_Pack` still
 validates them, and `ToriRSServer_ObjRequire` still holds them. What did not survive
 is the inference that a rule reading data must therefore be C. A
 refusal-with-a-message is a rule, and rules are content's:
-`~levelrequire_check` (`skill_combat/scripts/levelrequire.rs2`) decides and
+`~levelrequire_check` (`skill_combat/osrs243/levelrequire.rs2`) decides and
 speaks, from one `[opheld2,_]` binding rather than 857, and
 `ToriRSServer_EquipmentMayWear` is deleted (`osrs230_mockserver.md` §3.18, triage
 §10.1).

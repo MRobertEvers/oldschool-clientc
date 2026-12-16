@@ -8,7 +8,7 @@ make -C src -j16 PLATFORM_OBJ_BASE=build_mipk5 sscompile torirspack > /dev/null 
 run() { s=$(date +%s.%N); make -C src -j2 $O maped-run-build > $L/$1.log 2>&1; echo "$1: rc=$? $(echo "$(date +%s.%N) - $s" | bc) s"; }
 run first
 run nochange
-f=$T/server/scripts/osrs243/areas/area_lumbridge/scripts/hans.rs2
+f=$T/scripts/areas/area_lumbridge/osrs243/hans.rs2
 sed -i 's/Hello. What are you doing here?/Hello. What are you doing here, timing?/' $f; run script
 sp=$(grep -v '^//' $T/pack/osrs243/spawn.packsources | head -1); echo "npc man 3209 3233 0" >/dev/null
 printf 'man 3209 3233 0\n' >> $T/$sp; run spawn

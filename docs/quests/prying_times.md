@@ -1,7 +1,7 @@
 # Prying Times -- content brief (wiki-sourced)
 
 > **Layout note (2026-12-15).** Parts of this page predate the current content layout: every
-> record is now authored whole in one home under `server/scripts/<rev>/<area or feature>/configs/`,
+> record is now authored whole in one home under `scripts/<area or feature>/<rev>/`,
 > named by `pack/<world>/<type>.packsources` (docs/PACK_REVCONFIG.md, "The content layout as it is").
 > Where it names a `configs/<rev>/all.<type>` export, a `*.generated.<type>` layer or a tracked
 > `_unpack`, read the record in its home; a server-only param is a `server_param=` line.
@@ -34,7 +34,7 @@ level 12, no starting_port -- no notice board offers it);
 | Stage | Guide step | Content (file) |
 | --- | --- | --- |
 | 0 -> 5 | startQuest | Steve's "Got any work that needs doing here?" -> "... it is you!" -> "Start the Prying Times miniquest?" Yes writes 5; "give me your log" writes task 600 into a free port-task slot (no log / full log branches verbatim). `pryingtimes.rs2` |
-| 5 | getDeliveryTask / deliverCargo (PortTaskStep 600) | Take-cargo at Port Sarim's ledger table, carry or load into the hold of the player's OWN boat, sail, withdraw, Deposit-cargo at the Pandemonium's ledger. Completion pays 180 Sailing XP and writes 10 (`sailing/scripts/port_tasks.rs2` -> `[proc,pry_looty_delivered]`). |
+| 5 | getDeliveryTask / deliverCargo (PortTaskStep 600) | Take-cargo at Port Sarim's ledger table, carry or load into the hold of the player's OWN boat, sail, withdraw, Deposit-cargo at the Pandemonium's ledger. Completion pays 180 Sailing XP and writes 10 (`sailing/osrs243/port_tasks.rs2` -> `[proc,pry_looty_delivered]`). |
 | 10 -> 15 | letSteveKnow | "I delivered that cargo for you." |
 | 15 -> 20 | getKey | Thurgo: "I need some help with a 'special key'." -> his offer writes 20; "Make a crowbar with Thurgo?" consumes the steel bar and redberry pie (hammer kept). `pryingtimes_locs.rs2` |
 | 20 -> 25 | giveKey | "I made that 'special key' you needed." |

@@ -2,5 +2,5 @@ rule	folder	file
 # Where the records with no name and no user anywhere go (rules_unused.tsv), in ONE place.
 # The owner (2026-12-15): "For empty or unused, put them in an empty.X or unused.X".
 # empty: every key default in Jagex's cache; unused: states something, nothing uses or names it.
-empty_no_evidence	general	configs/empty.<type>
-unused_no_evidence	general	configs/unused.<type>
+empty_no_evidence	general	empty.<type>
+unused_no_evidence	general	unused.<type>

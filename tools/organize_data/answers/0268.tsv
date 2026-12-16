@@ -1,257 +1,257 @@
 type	id	name	home_folder	home_file	confidence	reason
-loc	56055	poh_portal_league_5_marim	skill_construction	configs/construction.loc	high	poh_ stem; ruling construction
-loc	56066	poh_portal_league_5_mind_altar	skill_construction	configs/construction.loc	high	poh_ stem; ruling construction
-loc	60778	poh_portal_league_5_ourania	skill_construction	configs/construction.loc	high	poh_ stem; ruling construction
-loc	60775	poh_portal_league_5_paddewwa	skill_construction	configs/construction.loc	high	poh_ stem; ruling construction
-loc	60782	poh_portal_league_5_respawn	skill_construction	configs/construction.loc	high	poh_ stem; ruling construction
-loc	56067	poh_portal_league_5_salve_graveyard	skill_construction	configs/construction.loc	high	poh_ stem; ruling construction
-loc	56051	poh_portal_league_5_senntisten	skill_construction	configs/construction.loc	high	poh_ stem; ruling construction
-loc	56058	poh_portal_league_5_stronghold	skill_construction	configs/construction.loc	high	poh_ stem; ruling construction
-loc	60774	poh_portal_league_5_trollheim	skill_construction	configs/construction.loc	high	poh_ stem; ruling construction
-loc	56037	poh_portal_league_5_varrock	skill_construction	configs/construction.loc	high	poh_ stem; ruling construction
-loc	56039	poh_portal_league_5_varrock_ge1st	skill_construction	configs/construction.loc	high	poh_ stem; ruling construction
-loc	56038	poh_portal_league_5_varrock_varrock1st	skill_construction	configs/construction.loc	high	poh_ stem; ruling construction
-loc	56053	poh_portal_league_5_waterbirth	skill_construction	configs/construction.loc	high	poh_ stem; ruling construction
-loc	56062	poh_portal_league_5_weiss	skill_construction	configs/construction.loc	high	poh_ stem; ruling construction
-loc	56069	poh_portal_league_5_west_ardougne	skill_construction	configs/construction.loc	high	poh_ stem; ruling construction
-loc	56046	poh_portal_league_5_yanille	skill_construction	configs/construction.loc	high	poh_ stem; ruling construction
-loc	56047	poh_portal_league_5_yanille_watchtower1st	skill_construction	configs/construction.loc	high	poh_ stem; ruling construction
-loc	56048	poh_portal_league_5_yanille_yanille1st	skill_construction	configs/construction.loc	high	poh_ stem; ruling construction
-loc	29349	poh_portal_mag_annakarl	skill_construction	configs/construction.loc	high	poh_ stem; ruling construction
-loc	37604	poh_portal_mag_ape_atoll	skill_construction	configs/construction.loc	high	poh_ stem; ruling construction
-loc	41417	poh_portal_mag_arceuus_library	skill_construction	configs/construction.loc	high	poh_ stem; ruling construction
-loc	60805	poh_portal_mag_barbarian	skill_construction	configs/construction.loc	high	poh_ stem; ruling construction
-loc	37603	poh_portal_mag_barrows	skill_construction	configs/construction.loc	high	poh_ stem; ruling construction
-loc	37596	poh_portal_mag_battlefront	skill_construction	configs/construction.loc	high	poh_ stem; ruling construction
-varp	5351	varp_music_playlist_3_13	interface_music	configs/music.varp	high	music playlist family
-loc	60809	poh_portal_mag_boat	skill_construction	configs/construction.loc	high	poh_ stem; ruling construction
-loc	33437	poh_portal_mag_carrallangar	skill_construction	configs/construction.loc	high	poh_ stem; ruling construction
-loc	33435	poh_portal_mag_catherby	skill_construction	configs/construction.loc	high	poh_ stem; ruling construction
-loc	37602	poh_portal_mag_cemetery	skill_construction	configs/construction.loc	high	poh_ stem; ruling construction
-loc	60803	poh_portal_mag_dareeyak	skill_construction	configs/construction.loc	high	poh_ stem; ruling construction
-loc	37595	poh_portal_mag_draynor_manor	skill_construction	configs/construction.loc	high	poh_ stem; ruling construction
-loc	37599	poh_portal_mag_fenkenstrain	skill_construction	configs/construction.loc	high	poh_ stem; ruling construction
-loc	29351	poh_portal_mag_fishingguild	skill_construction	configs/construction.loc	high	poh_ stem; ruling construction
-loc	50714	poh_portal_mag_fortis	skill_construction	configs/construction.loc	high	poh_ stem; ruling construction
-loc	33436	poh_portal_mag_ghorrock	skill_construction	configs/construction.loc	high	poh_ stem; ruling construction
-loc	37601	poh_portal_mag_harmony_island	skill_construction	configs/construction.loc	high	poh_ stem; ruling construction
-loc	60807	poh_portal_mag_iceplateau	skill_construction	configs/construction.loc	high	poh_ stem; ruling construction
-loc	29346	poh_portal_mag_kharyrll	skill_construction	configs/construction.loc	high	poh_ stem; ruling construction
-loc	60806	poh_portal_mag_khazard	skill_construction	configs/construction.loc	high	poh_ stem; ruling construction
-loc	29353	poh_portal_mag_kourend	skill_construction	configs/construction.loc	high	poh_ stem; ruling construction
-loc	60802	poh_portal_mag_lassar	skill_construction	configs/construction.loc	high	poh_ stem; ruling construction
-loc	29347	poh_portal_mag_lunarisle	skill_construction	configs/construction.loc	high	poh_ stem; ruling construction
-loc	29352	poh_portal_mag_marim	skill_construction	configs/construction.loc	high	poh_ stem; ruling construction
-loc	37597	poh_portal_mag_mind_altar	skill_construction	configs/construction.loc	high	poh_ stem; ruling construction
-loc	60804	poh_portal_mag_ourania	skill_construction	configs/construction.loc	high	poh_ stem; ruling construction
-loc	60801	poh_portal_mag_paddewwa	skill_construction	configs/construction.loc	high	poh_ stem; ruling construction
-loc	60808	poh_portal_mag_respawn	skill_construction	configs/construction.loc	high	poh_ stem; ruling construction
-loc	37598	poh_portal_mag_salve_graveyard	skill_construction	configs/construction.loc	high	poh_ stem; ruling construction
-loc	29348	poh_portal_mag_senntisten	skill_construction	configs/construction.loc	high	poh_ stem; ruling construction
-loc	33180	poh_portal_mag_stronghold	skill_construction	configs/construction.loc	high	poh_ stem; ruling construction
-loc	60800	poh_portal_mag_trollheim	skill_construction	configs/construction.loc	high	poh_ stem; ruling construction
-loc	29350	poh_portal_mag_waterbirth	skill_construction	configs/construction.loc	high	poh_ stem; ruling construction
-loc	37593	poh_portal_mag_weiss	skill_construction	configs/construction.loc	high	poh_ stem; ruling construction
-loc	9008	temple_pyre_bones_teak	minigames/game_mortton	configs/mortton.loc	high	used by mortton pyre loc/struct
-loc	37600	poh_portal_mag_west_ardougne	skill_construction	configs/construction.loc	high	poh_ stem; ruling construction
-loc	29357	poh_portal_marble_annakarl	skill_construction	configs/construction.loc	high	poh_ stem; ruling construction
-loc	37616	poh_portal_marble_ape_atoll	skill_construction	configs/construction.loc	high	poh_ stem; ruling construction
-loc	41418	poh_portal_marble_arceuus_library	skill_construction	configs/construction.loc	high	poh_ stem; ruling construction
-loc	60815	poh_portal_marble_barbarian	skill_construction	configs/construction.loc	high	poh_ stem; ruling construction
-loc	37615	poh_portal_marble_barrows	skill_construction	configs/construction.loc	high	poh_ stem; ruling construction
-loc	37608	poh_portal_marble_battlefront	skill_construction	configs/construction.loc	high	poh_ stem; ruling construction
-loc	60819	poh_portal_marble_boat	skill_construction	configs/construction.loc	high	poh_ stem; ruling construction
-loc	33440	poh_portal_marble_carrallangar	skill_construction	configs/construction.loc	high	poh_ stem; ruling construction
-loc	33438	poh_portal_marble_catherby	skill_construction	configs/construction.loc	high	poh_ stem; ruling construction
-loc	37614	poh_portal_marble_cemetery	skill_construction	configs/construction.loc	high	poh_ stem; ruling construction
-loc	60813	poh_portal_marble_dareeyak	skill_construction	configs/construction.loc	high	poh_ stem; ruling construction
-loc	37607	poh_portal_marble_draynor_manor	skill_construction	configs/construction.loc	high	poh_ stem; ruling construction
-loc	37611	poh_portal_marble_fenkenstrain	skill_construction	configs/construction.loc	high	poh_ stem; ruling construction
-loc	29359	poh_portal_marble_fishingguild	skill_construction	configs/construction.loc	high	poh_ stem; ruling construction
-loc	50715	poh_portal_marble_fortis	skill_construction	configs/construction.loc	high	poh_ stem; ruling construction
-loc	33439	poh_portal_marble_ghorrock	skill_construction	configs/construction.loc	high	poh_ stem; ruling construction
-loc	37613	poh_portal_marble_harmony_island	skill_construction	configs/construction.loc	high	poh_ stem; ruling construction
-loc	60817	poh_portal_marble_iceplateau	skill_construction	configs/construction.loc	high	poh_ stem; ruling construction
-loc	29354	poh_portal_marble_kharyrll	skill_construction	configs/construction.loc	high	poh_ stem; ruling construction
-loc	60816	poh_portal_marble_khazard	skill_construction	configs/construction.loc	high	poh_ stem; ruling construction
-loc	29361	poh_portal_marble_kourend	skill_construction	configs/construction.loc	high	poh_ stem; ruling construction
-loc	60812	poh_portal_marble_lassar	skill_construction	configs/construction.loc	high	poh_ stem; ruling construction
-loc	29355	poh_portal_marble_lunarisle	skill_construction	configs/construction.loc	high	poh_ stem; ruling construction
-loc	29360	poh_portal_marble_marim	skill_construction	configs/construction.loc	high	poh_ stem; ruling construction
-loc	37609	poh_portal_marble_mind_altar	skill_construction	configs/construction.loc	high	poh_ stem; ruling construction
-loc	60814	poh_portal_marble_ourania	skill_construction	configs/construction.loc	high	poh_ stem; ruling construction
-loc	60811	poh_portal_marble_paddewwa	skill_construction	configs/construction.loc	high	poh_ stem; ruling construction
-loc	60818	poh_portal_marble_respawn	skill_construction	configs/construction.loc	high	poh_ stem; ruling construction
-loc	37610	poh_portal_marble_salve_graveyard	skill_construction	configs/construction.loc	high	poh_ stem; ruling construction
-loc	29356	poh_portal_marble_senntisten	skill_construction	configs/construction.loc	high	poh_ stem; ruling construction
-loc	33181	poh_portal_marble_stronghold	skill_construction	configs/construction.loc	high	poh_ stem; ruling construction
-loc	60810	poh_portal_marble_trollheim	skill_construction	configs/construction.loc	high	poh_ stem; ruling construction
-loc	29358	poh_portal_marble_waterbirth	skill_construction	configs/construction.loc	high	poh_ stem; ruling construction
-loc	37605	poh_portal_marble_weiss	skill_construction	configs/construction.loc	high	poh_ stem; ruling construction
-loc	37612	poh_portal_marble_west_ardougne	skill_construction	configs/construction.loc	high	poh_ stem; ruling construction
-loc	30173	poh_portal_noop	skill_construction	configs/construction.loc	high	poh_ stem; ruling construction
-loc	30172	poh_portal_op	skill_construction	configs/construction.loc	high	poh_ stem; ruling construction
-loc	29341	poh_portal_teak_annakarl	skill_construction	configs/construction.loc	high	poh_ stem; ruling construction
-loc	37592	poh_portal_teak_ape_atoll	skill_construction	configs/construction.loc	high	poh_ stem; ruling construction
-loc	41416	poh_portal_teak_arceuus_library	skill_construction	configs/construction.loc	high	poh_ stem; ruling construction
-loc	60795	poh_portal_teak_barbarian	skill_construction	configs/construction.loc	high	poh_ stem; ruling construction
-loc	37591	poh_portal_teak_barrows	skill_construction	configs/construction.loc	high	poh_ stem; ruling construction
-loc	37584	poh_portal_teak_battlefront	skill_construction	configs/construction.loc	high	poh_ stem; ruling construction
-loc	60799	poh_portal_teak_boat	skill_construction	configs/construction.loc	high	poh_ stem; ruling construction
-loc	33434	poh_portal_teak_carrallangar	skill_construction	configs/construction.loc	high	poh_ stem; ruling construction
-loc	33432	poh_portal_teak_catherby	skill_construction	configs/construction.loc	high	poh_ stem; ruling construction
-loc	37590	poh_portal_teak_cemetery	skill_construction	configs/construction.loc	high	poh_ stem; ruling construction
-loc	60793	poh_portal_teak_dareeyak	skill_construction	configs/construction.loc	high	poh_ stem; ruling construction
-loc	37583	poh_portal_teak_draynor_manor	skill_construction	configs/construction.loc	high	poh_ stem; ruling construction
-loc	37587	poh_portal_teak_fenkenstrain	skill_construction	configs/construction.loc	high	poh_ stem; ruling construction
-loc	29343	poh_portal_teak_fishingguild	skill_construction	configs/construction.loc	high	poh_ stem; ruling construction
-loc	50713	poh_portal_teak_fortis	skill_construction	configs/construction.loc	high	poh_ stem; ruling construction
-loc	33433	poh_portal_teak_ghorrock	skill_construction	configs/construction.loc	high	poh_ stem; ruling construction
-loc	37589	poh_portal_teak_harmony_island	skill_construction	configs/construction.loc	high	poh_ stem; ruling construction
-loc	60797	poh_portal_teak_iceplateau	skill_construction	configs/construction.loc	high	poh_ stem; ruling construction
-loc	29338	poh_portal_teak_kharyrll	skill_construction	configs/construction.loc	high	poh_ stem; ruling construction
-loc	60796	poh_portal_teak_khazard	skill_construction	configs/construction.loc	high	poh_ stem; ruling construction
-loc	29345	poh_portal_teak_kourend	skill_construction	configs/construction.loc	high	poh_ stem; ruling construction
-loc	60792	poh_portal_teak_lassar	skill_construction	configs/construction.loc	high	poh_ stem; ruling construction
-loc	29339	poh_portal_teak_lunarisle	skill_construction	configs/construction.loc	high	poh_ stem; ruling construction
-loc	29344	poh_portal_teak_marim	skill_construction	configs/construction.loc	high	poh_ stem; ruling construction
-loc	37585	poh_portal_teak_mind_altar	skill_construction	configs/construction.loc	high	poh_ stem; ruling construction
-loc	60794	poh_portal_teak_ourania	skill_construction	configs/construction.loc	high	poh_ stem; ruling construction
-loc	60791	poh_portal_teak_paddewwa	skill_construction	configs/construction.loc	high	poh_ stem; ruling construction
-loc	60798	poh_portal_teak_respawn	skill_construction	configs/construction.loc	high	poh_ stem; ruling construction
-loc	37586	poh_portal_teak_salve_graveyard	skill_construction	configs/construction.loc	high	poh_ stem; ruling construction
-loc	29340	poh_portal_teak_senntisten	skill_construction	configs/construction.loc	high	poh_ stem; ruling construction
-loc	33179	poh_portal_teak_stronghold	skill_construction	configs/construction.loc	high	poh_ stem; ruling construction
-loc	60790	poh_portal_teak_trollheim	skill_construction	configs/construction.loc	high	poh_ stem; ruling construction
-loc	29342	poh_portal_teak_waterbirth	skill_construction	configs/construction.loc	high	poh_ stem; ruling construction
-loc	37581	poh_portal_teak_weiss	skill_construction	configs/construction.loc	high	poh_ stem; ruling construction
-loc	37588	poh_portal_teak_west_ardougne	skill_construction	configs/construction.loc	high	poh_ stem; ruling construction
-loc	21872	tol_gapfill01	quests/quest_toweroflife	configs/toweroflife.loc	high	stem tol_; placed 41_50 tower of life
-loc	13513	poh_portrait_prince+princess_1	skill_construction	configs/construction.loc	high	poh_ stem; ruling construction
-loc	15452	poh_preview_wall	skill_construction	configs/construction.loc	high	poh_ stem; ruling construction
-loc	17180	poh_rellekka_region_roof01	skill_construction	configs/construction.loc	high	poh_ stem; ruling construction
-loc	17181	poh_rellekka_region_roof02	skill_construction	configs/construction.loc	high	poh_ stem; ruling construction
-loc	17182	poh_rellekka_region_roof03	skill_construction	configs/construction.loc	high	poh_ stem; ruling construction
-loc	17183	poh_rellekka_region_roof04	skill_construction	configs/construction.loc	high	poh_ stem; ruling construction
-loc	17184	poh_rellekka_region_roof05	skill_construction	configs/construction.loc	high	poh_ stem; ruling construction
-loc	17185	poh_rellekka_region_roof06	skill_construction	configs/construction.loc	high	poh_ stem; ruling construction
-loc	17186	poh_rellekka_region_roof07	skill_construction	configs/construction.loc	high	poh_ stem; ruling construction
-loc	17187	poh_rellekka_region_roof08	skill_construction	configs/construction.loc	high	poh_ stem; ruling construction
-loc	17188	poh_rellekka_region_roof09	skill_construction	configs/construction.loc	high	poh_ stem; ruling construction
-loc	17189	poh_rellekka_region_roof10	skill_construction	configs/construction.loc	high	poh_ stem; ruling construction
-loc	17190	poh_rellekka_region_roof11	skill_construction	configs/construction.loc	high	poh_ stem; ruling construction
-loc	17191	poh_rellekka_region_roof12	skill_construction	configs/construction.loc	high	poh_ stem; ruling construction
-loc	17192	poh_rellekka_region_roof13	skill_construction	configs/construction.loc	high	poh_ stem; ruling construction
-loc	17193	poh_rellekka_region_roof14	skill_construction	configs/construction.loc	high	poh_ stem; ruling construction
-loc	17194	poh_rellekka_region_roof15	skill_construction	configs/construction.loc	high	poh_ stem; ruling construction
-loc	17195	poh_rellekka_region_roof16	skill_construction	configs/construction.loc	high	poh_ stem; ruling construction
-loc	17164	poh_rimmington_region_roof01	skill_construction	configs/construction.loc	high	poh_ stem; ruling construction
-loc	17165	poh_rimmington_region_roof02	skill_construction	configs/construction.loc	high	poh_ stem; ruling construction
-loc	17166	poh_rimmington_region_roof03	skill_construction	configs/construction.loc	high	poh_ stem; ruling construction
-loc	17167	poh_rimmington_region_roof04	skill_construction	configs/construction.loc	high	poh_ stem; ruling construction
-loc	17168	poh_rimmington_region_roof05	skill_construction	configs/construction.loc	high	poh_ stem; ruling construction
-loc	17169	poh_rimmington_region_roof06	skill_construction	configs/construction.loc	high	poh_ stem; ruling construction
-loc	17170	poh_rimmington_region_roof07	skill_construction	configs/construction.loc	high	poh_ stem; ruling construction
-loc	17171	poh_rimmington_region_roof08	skill_construction	configs/construction.loc	high	poh_ stem; ruling construction
-loc	17172	poh_rimmington_region_roof09	skill_construction	configs/construction.loc	high	poh_ stem; ruling construction
-loc	17173	poh_rimmington_region_roof10	skill_construction	configs/construction.loc	high	poh_ stem; ruling construction
-loc	17174	poh_rimmington_region_roof11	skill_construction	configs/construction.loc	high	poh_ stem; ruling construction
-loc	17175	poh_rimmington_region_roof12	skill_construction	configs/construction.loc	high	poh_ stem; ruling construction
-loc	17176	poh_rimmington_region_roof13	skill_construction	configs/construction.loc	high	poh_ stem; ruling construction
-loc	17177	poh_rimmington_region_roof14	skill_construction	configs/construction.loc	high	poh_ stem; ruling construction
-loc	17178	poh_rimmington_region_roof15	skill_construction	configs/construction.loc	high	poh_ stem; ruling construction
-loc	17179	poh_rimmington_region_roof16	skill_construction	configs/construction.loc	high	poh_ stem; ruling construction
-loc	15533	poh_sawmill_icon	skill_construction	configs/construction.loc	high	poh_ stem; ruling construction
-loc	15468	poh_sawmill_loc_item	skill_construction	configs/construction.loc	high	poh_ stem; ruling construction
-varp	5316	varp_music_playlist_2_28	interface_music	configs/music.varp	high	music playlist family
-loc	15467	poh_servant_loc_item	skill_construction	configs/construction.loc	high	poh_ stem; ruling construction
-loc	15472	poh_servants_guild_table_item	skill_construction	configs/construction.loc	high	poh_ stem; ruling construction
-loc	15474	poh_servants_guild_wall_piece	skill_construction	configs/construction.loc	high	poh_ stem; ruling construction
-loc	15473	poh_servents_guild_diningtable	skill_construction	configs/construction.loc	high	poh_ stem; ruling construction
-loc	13272	poh_statue_angel	skill_construction	configs/construction.loc	high	poh_ stem; ruling construction
-loc	13398	poh_stick+hoop1	skill_construction	configs/construction.loc	high	poh_ stem; ruling construction
-loc	13399	poh_stick+hoop2	skill_construction	configs/construction.loc	high	poh_ stem; ruling construction
-loc	15534	poh_stonemason_icon	skill_construction	configs/construction.loc	high	poh_ stem; ruling construction
-loc	15466	poh_stonemasons_loc_item	skill_construction	configs/construction.loc	high	poh_ stem; ruling construction
-loc	15475	poh_stonemasons_wall_piece	skill_construction	configs/construction.loc	high	poh_ stem; ruling construction
-loc	15469	poh_taxidermist_loc_item	skill_construction	configs/construction.loc	high	poh_ stem; ruling construction
-loc	15470	poh_taxidermist_sheep_rug	skill_construction	configs/construction.loc	high	poh_ stem; ruling construction
-loc	15471	poh_taxidermists_table_item	skill_construction	configs/construction.loc	high	poh_ stem; ruling construction
-loc	15476	poh_taxidermists_wall_piece	skill_construction	configs/construction.loc	high	poh_ stem; ruling construction
-loc	29459	poh_throne_8	skill_construction	configs/construction.loc	high	poh_ stem; ruling construction
-loc	13690	poh_throne_backdecor_cloth	skill_construction	configs/construction.loc	high	poh_ stem; ruling construction
-loc	13691	poh_throne_backdecor_gold+mag	skill_construction	configs/construction.loc	high	poh_ stem; ruling construction
-loc	13692	poh_throne_backdecor_gold+marble	skill_construction	configs/construction.loc	high	poh_ stem; ruling construction
-loc	13693	poh_throne_backdecor_stainedglass	skill_construction	configs/construction.loc	high	poh_ stem; ruling construction
-loc	13698	poh_throne_herald	skill_construction	configs/construction.loc	high	poh_ stem; ruling construction
-loc	15433	poh_throne_room_3	skill_construction	configs/construction.loc	high	poh_ stem; ruling construction
-loc	29146	poh_tipjar	skill_construction	configs/construction.loc	high	poh_ stem; ruling construction
-loc	58667	poh_trophy_giant_krill_mahogany	skill_construction	configs/construction.loc	high	poh_ stem; ruling construction
-loc	58669	poh_trophy_haddock_mahogany	skill_construction	configs/construction.loc	high	poh_ stem; ruling construction
-loc	58671	poh_trophy_yellowfin_mahogany	skill_construction	configs/construction.loc	high	poh_ stem; ruling construction
-loc	44937	poh_wall_deco_league05	skill_construction	configs/construction.loc	high	poh_ stem; ruling construction
-loc	13527	poh_wall_map_world+underground	skill_construction	configs/construction.loc	high	poh_ stem; ruling construction
-loc	13662	poh_wallchart_1	skill_construction	configs/construction.loc	high	poh_ stem; ruling construction
-loc	13663	poh_wallchart_2	skill_construction	configs/construction.loc	high	poh_ stem; ruling construction
-loc	13664	poh_wallchart_3	skill_construction	configs/construction.loc	high	poh_ stem; ruling construction
-loc	41434	poh_wallchart_4	skill_construction	configs/construction.loc	high	poh_ stem; ruling construction
-loc	13382	poh_weapons_rack_gloves+woodenstuff	skill_construction	configs/construction.loc	high	poh_ stem; ruling construction
-loc	13383	poh_weapons_rack_gloves+woodenstuff+pugels	skill_construction	configs/construction.loc	high	poh_ stem; ruling construction
-loc	15449	poh_workshop_4_stool	skill_construction	configs/construction.loc	high	poh_ stem; ruling construction
-loc	46441	poh_xmas2020_region_doubledoor_closed	skill_construction	configs/construction.loc	high	poh_ stem; ruling construction
-loc	40849	poh_xmas2020_window_shutters	skill_construction	configs/construction.loc	high	poh_ stem; ruling construction
+loc	56055	poh_portal_league_5_marim	skill_construction	construction.loc	high	poh_ stem; ruling construction
+loc	56066	poh_portal_league_5_mind_altar	skill_construction	construction.loc	high	poh_ stem; ruling construction
+loc	60778	poh_portal_league_5_ourania	skill_construction	construction.loc	high	poh_ stem; ruling construction
+loc	60775	poh_portal_league_5_paddewwa	skill_construction	construction.loc	high	poh_ stem; ruling construction
+loc	60782	poh_portal_league_5_respawn	skill_construction	construction.loc	high	poh_ stem; ruling construction
+loc	56067	poh_portal_league_5_salve_graveyard	skill_construction	construction.loc	high	poh_ stem; ruling construction
+loc	56051	poh_portal_league_5_senntisten	skill_construction	construction.loc	high	poh_ stem; ruling construction
+loc	56058	poh_portal_league_5_stronghold	skill_construction	construction.loc	high	poh_ stem; ruling construction
+loc	60774	poh_portal_league_5_trollheim	skill_construction	construction.loc	high	poh_ stem; ruling construction
+loc	56037	poh_portal_league_5_varrock	skill_construction	construction.loc	high	poh_ stem; ruling construction
+loc	56039	poh_portal_league_5_varrock_ge1st	skill_construction	construction.loc	high	poh_ stem; ruling construction
+loc	56038	poh_portal_league_5_varrock_varrock1st	skill_construction	construction.loc	high	poh_ stem; ruling construction
+loc	56053	poh_portal_league_5_waterbirth	skill_construction	construction.loc	high	poh_ stem; ruling construction
+loc	56062	poh_portal_league_5_weiss	skill_construction	construction.loc	high	poh_ stem; ruling construction
+loc	56069	poh_portal_league_5_west_ardougne	skill_construction	construction.loc	high	poh_ stem; ruling construction
+loc	56046	poh_portal_league_5_yanille	skill_construction	construction.loc	high	poh_ stem; ruling construction
+loc	56047	poh_portal_league_5_yanille_watchtower1st	skill_construction	construction.loc	high	poh_ stem; ruling construction
+loc	56048	poh_portal_league_5_yanille_yanille1st	skill_construction	construction.loc	high	poh_ stem; ruling construction
+loc	29349	poh_portal_mag_annakarl	skill_construction	construction.loc	high	poh_ stem; ruling construction
+loc	37604	poh_portal_mag_ape_atoll	skill_construction	construction.loc	high	poh_ stem; ruling construction
+loc	41417	poh_portal_mag_arceuus_library	skill_construction	construction.loc	high	poh_ stem; ruling construction
+loc	60805	poh_portal_mag_barbarian	skill_construction	construction.loc	high	poh_ stem; ruling construction
+loc	37603	poh_portal_mag_barrows	skill_construction	construction.loc	high	poh_ stem; ruling construction
+loc	37596	poh_portal_mag_battlefront	skill_construction	construction.loc	high	poh_ stem; ruling construction
+varp	5351	varp_music_playlist_3_13	interface_music	music.varp	high	music playlist family
+loc	60809	poh_portal_mag_boat	skill_construction	construction.loc	high	poh_ stem; ruling construction
+loc	33437	poh_portal_mag_carrallangar	skill_construction	construction.loc	high	poh_ stem; ruling construction
+loc	33435	poh_portal_mag_catherby	skill_construction	construction.loc	high	poh_ stem; ruling construction
+loc	37602	poh_portal_mag_cemetery	skill_construction	construction.loc	high	poh_ stem; ruling construction
+loc	60803	poh_portal_mag_dareeyak	skill_construction	construction.loc	high	poh_ stem; ruling construction
+loc	37595	poh_portal_mag_draynor_manor	skill_construction	construction.loc	high	poh_ stem; ruling construction
+loc	37599	poh_portal_mag_fenkenstrain	skill_construction	construction.loc	high	poh_ stem; ruling construction
+loc	29351	poh_portal_mag_fishingguild	skill_construction	construction.loc	high	poh_ stem; ruling construction
+loc	50714	poh_portal_mag_fortis	skill_construction	construction.loc	high	poh_ stem; ruling construction
+loc	33436	poh_portal_mag_ghorrock	skill_construction	construction.loc	high	poh_ stem; ruling construction
+loc	37601	poh_portal_mag_harmony_island	skill_construction	construction.loc	high	poh_ stem; ruling construction
+loc	60807	poh_portal_mag_iceplateau	skill_construction	construction.loc	high	poh_ stem; ruling construction
+loc	29346	poh_portal_mag_kharyrll	skill_construction	construction.loc	high	poh_ stem; ruling construction
+loc	60806	poh_portal_mag_khazard	skill_construction	construction.loc	high	poh_ stem; ruling construction
+loc	29353	poh_portal_mag_kourend	skill_construction	construction.loc	high	poh_ stem; ruling construction
+loc	60802	poh_portal_mag_lassar	skill_construction	construction.loc	high	poh_ stem; ruling construction
+loc	29347	poh_portal_mag_lunarisle	skill_construction	construction.loc	high	poh_ stem; ruling construction
+loc	29352	poh_portal_mag_marim	skill_construction	construction.loc	high	poh_ stem; ruling construction
+loc	37597	poh_portal_mag_mind_altar	skill_construction	construction.loc	high	poh_ stem; ruling construction
+loc	60804	poh_portal_mag_ourania	skill_construction	construction.loc	high	poh_ stem; ruling construction
+loc	60801	poh_portal_mag_paddewwa	skill_construction	construction.loc	high	poh_ stem; ruling construction
+loc	60808	poh_portal_mag_respawn	skill_construction	construction.loc	high	poh_ stem; ruling construction
+loc	37598	poh_portal_mag_salve_graveyard	skill_construction	construction.loc	high	poh_ stem; ruling construction
+loc	29348	poh_portal_mag_senntisten	skill_construction	construction.loc	high	poh_ stem; ruling construction
+loc	33180	poh_portal_mag_stronghold	skill_construction	construction.loc	high	poh_ stem; ruling construction
+loc	60800	poh_portal_mag_trollheim	skill_construction	construction.loc	high	poh_ stem; ruling construction
+loc	29350	poh_portal_mag_waterbirth	skill_construction	construction.loc	high	poh_ stem; ruling construction
+loc	37593	poh_portal_mag_weiss	skill_construction	construction.loc	high	poh_ stem; ruling construction
+loc	9008	temple_pyre_bones_teak	minigames/game_mortton	mortton.loc	high	used by mortton pyre loc/struct
+loc	37600	poh_portal_mag_west_ardougne	skill_construction	construction.loc	high	poh_ stem; ruling construction
+loc	29357	poh_portal_marble_annakarl	skill_construction	construction.loc	high	poh_ stem; ruling construction
+loc	37616	poh_portal_marble_ape_atoll	skill_construction	construction.loc	high	poh_ stem; ruling construction
+loc	41418	poh_portal_marble_arceuus_library	skill_construction	construction.loc	high	poh_ stem; ruling construction
+loc	60815	poh_portal_marble_barbarian	skill_construction	construction.loc	high	poh_ stem; ruling construction
+loc	37615	poh_portal_marble_barrows	skill_construction	construction.loc	high	poh_ stem; ruling construction
+loc	37608	poh_portal_marble_battlefront	skill_construction	construction.loc	high	poh_ stem; ruling construction
+loc	60819	poh_portal_marble_boat	skill_construction	construction.loc	high	poh_ stem; ruling construction
+loc	33440	poh_portal_marble_carrallangar	skill_construction	construction.loc	high	poh_ stem; ruling construction
+loc	33438	poh_portal_marble_catherby	skill_construction	construction.loc	high	poh_ stem; ruling construction
+loc	37614	poh_portal_marble_cemetery	skill_construction	construction.loc	high	poh_ stem; ruling construction
+loc	60813	poh_portal_marble_dareeyak	skill_construction	construction.loc	high	poh_ stem; ruling construction
+loc	37607	poh_portal_marble_draynor_manor	skill_construction	construction.loc	high	poh_ stem; ruling construction
+loc	37611	poh_portal_marble_fenkenstrain	skill_construction	construction.loc	high	poh_ stem; ruling construction
+loc	29359	poh_portal_marble_fishingguild	skill_construction	construction.loc	high	poh_ stem; ruling construction
+loc	50715	poh_portal_marble_fortis	skill_construction	construction.loc	high	poh_ stem; ruling construction
+loc	33439	poh_portal_marble_ghorrock	skill_construction	construction.loc	high	poh_ stem; ruling construction
+loc	37613	poh_portal_marble_harmony_island	skill_construction	construction.loc	high	poh_ stem; ruling construction
+loc	60817	poh_portal_marble_iceplateau	skill_construction	construction.loc	high	poh_ stem; ruling construction
+loc	29354	poh_portal_marble_kharyrll	skill_construction	construction.loc	high	poh_ stem; ruling construction
+loc	60816	poh_portal_marble_khazard	skill_construction	construction.loc	high	poh_ stem; ruling construction
+loc	29361	poh_portal_marble_kourend	skill_construction	construction.loc	high	poh_ stem; ruling construction
+loc	60812	poh_portal_marble_lassar	skill_construction	construction.loc	high	poh_ stem; ruling construction
+loc	29355	poh_portal_marble_lunarisle	skill_construction	construction.loc	high	poh_ stem; ruling construction
+loc	29360	poh_portal_marble_marim	skill_construction	construction.loc	high	poh_ stem; ruling construction
+loc	37609	poh_portal_marble_mind_altar	skill_construction	construction.loc	high	poh_ stem; ruling construction
+loc	60814	poh_portal_marble_ourania	skill_construction	construction.loc	high	poh_ stem; ruling construction
+loc	60811	poh_portal_marble_paddewwa	skill_construction	construction.loc	high	poh_ stem; ruling construction
+loc	60818	poh_portal_marble_respawn	skill_construction	construction.loc	high	poh_ stem; ruling construction
+loc	37610	poh_portal_marble_salve_graveyard	skill_construction	construction.loc	high	poh_ stem; ruling construction
+loc	29356	poh_portal_marble_senntisten	skill_construction	construction.loc	high	poh_ stem; ruling construction
+loc	33181	poh_portal_marble_stronghold	skill_construction	construction.loc	high	poh_ stem; ruling construction
+loc	60810	poh_portal_marble_trollheim	skill_construction	construction.loc	high	poh_ stem; ruling construction
+loc	29358	poh_portal_marble_waterbirth	skill_construction	construction.loc	high	poh_ stem; ruling construction
+loc	37605	poh_portal_marble_weiss	skill_construction	construction.loc	high	poh_ stem; ruling construction
+loc	37612	poh_portal_marble_west_ardougne	skill_construction	construction.loc	high	poh_ stem; ruling construction
+loc	30173	poh_portal_noop	skill_construction	construction.loc	high	poh_ stem; ruling construction
+loc	30172	poh_portal_op	skill_construction	construction.loc	high	poh_ stem; ruling construction
+loc	29341	poh_portal_teak_annakarl	skill_construction	construction.loc	high	poh_ stem; ruling construction
+loc	37592	poh_portal_teak_ape_atoll	skill_construction	construction.loc	high	poh_ stem; ruling construction
+loc	41416	poh_portal_teak_arceuus_library	skill_construction	construction.loc	high	poh_ stem; ruling construction
+loc	60795	poh_portal_teak_barbarian	skill_construction	construction.loc	high	poh_ stem; ruling construction
+loc	37591	poh_portal_teak_barrows	skill_construction	construction.loc	high	poh_ stem; ruling construction
+loc	37584	poh_portal_teak_battlefront	skill_construction	construction.loc	high	poh_ stem; ruling construction
+loc	60799	poh_portal_teak_boat	skill_construction	construction.loc	high	poh_ stem; ruling construction
+loc	33434	poh_portal_teak_carrallangar	skill_construction	construction.loc	high	poh_ stem; ruling construction
+loc	33432	poh_portal_teak_catherby	skill_construction	construction.loc	high	poh_ stem; ruling construction
+loc	37590	poh_portal_teak_cemetery	skill_construction	construction.loc	high	poh_ stem; ruling construction
+loc	60793	poh_portal_teak_dareeyak	skill_construction	construction.loc	high	poh_ stem; ruling construction
+loc	37583	poh_portal_teak_draynor_manor	skill_construction	construction.loc	high	poh_ stem; ruling construction
+loc	37587	poh_portal_teak_fenkenstrain	skill_construction	construction.loc	high	poh_ stem; ruling construction
+loc	29343	poh_portal_teak_fishingguild	skill_construction	construction.loc	high	poh_ stem; ruling construction
+loc	50713	poh_portal_teak_fortis	skill_construction	construction.loc	high	poh_ stem; ruling construction
+loc	33433	poh_portal_teak_ghorrock	skill_construction	construction.loc	high	poh_ stem; ruling construction
+loc	37589	poh_portal_teak_harmony_island	skill_construction	construction.loc	high	poh_ stem; ruling construction
+loc	60797	poh_portal_teak_iceplateau	skill_construction	construction.loc	high	poh_ stem; ruling construction
+loc	29338	poh_portal_teak_kharyrll	skill_construction	construction.loc	high	poh_ stem; ruling construction
+loc	60796	poh_portal_teak_khazard	skill_construction	construction.loc	high	poh_ stem; ruling construction
+loc	29345	poh_portal_teak_kourend	skill_construction	construction.loc	high	poh_ stem; ruling construction
+loc	60792	poh_portal_teak_lassar	skill_construction	construction.loc	high	poh_ stem; ruling construction
+loc	29339	poh_portal_teak_lunarisle	skill_construction	construction.loc	high	poh_ stem; ruling construction
+loc	29344	poh_portal_teak_marim	skill_construction	construction.loc	high	poh_ stem; ruling construction
+loc	37585	poh_portal_teak_mind_altar	skill_construction	construction.loc	high	poh_ stem; ruling construction
+loc	60794	poh_portal_teak_ourania	skill_construction	construction.loc	high	poh_ stem; ruling construction
+loc	60791	poh_portal_teak_paddewwa	skill_construction	construction.loc	high	poh_ stem; ruling construction
+loc	60798	poh_portal_teak_respawn	skill_construction	construction.loc	high	poh_ stem; ruling construction
+loc	37586	poh_portal_teak_salve_graveyard	skill_construction	construction.loc	high	poh_ stem; ruling construction
+loc	29340	poh_portal_teak_senntisten	skill_construction	construction.loc	high	poh_ stem; ruling construction
+loc	33179	poh_portal_teak_stronghold	skill_construction	construction.loc	high	poh_ stem; ruling construction
+loc	60790	poh_portal_teak_trollheim	skill_construction	construction.loc	high	poh_ stem; ruling construction
+loc	29342	poh_portal_teak_waterbirth	skill_construction	construction.loc	high	poh_ stem; ruling construction
+loc	37581	poh_portal_teak_weiss	skill_construction	construction.loc	high	poh_ stem; ruling construction
+loc	37588	poh_portal_teak_west_ardougne	skill_construction	construction.loc	high	poh_ stem; ruling construction
+loc	21872	tol_gapfill01	quests/quest_toweroflife	toweroflife.loc	high	stem tol_; placed 41_50 tower of life
+loc	13513	poh_portrait_prince+princess_1	skill_construction	construction.loc	high	poh_ stem; ruling construction
+loc	15452	poh_preview_wall	skill_construction	construction.loc	high	poh_ stem; ruling construction
+loc	17180	poh_rellekka_region_roof01	skill_construction	construction.loc	high	poh_ stem; ruling construction
+loc	17181	poh_rellekka_region_roof02	skill_construction	construction.loc	high	poh_ stem; ruling construction
+loc	17182	poh_rellekka_region_roof03	skill_construction	construction.loc	high	poh_ stem; ruling construction
+loc	17183	poh_rellekka_region_roof04	skill_construction	construction.loc	high	poh_ stem; ruling construction
+loc	17184	poh_rellekka_region_roof05	skill_construction	construction.loc	high	poh_ stem; ruling construction
+loc	17185	poh_rellekka_region_roof06	skill_construction	construction.loc	high	poh_ stem; ruling construction
+loc	17186	poh_rellekka_region_roof07	skill_construction	construction.loc	high	poh_ stem; ruling construction
+loc	17187	poh_rellekka_region_roof08	skill_construction	construction.loc	high	poh_ stem; ruling construction
+loc	17188	poh_rellekka_region_roof09	skill_construction	construction.loc	high	poh_ stem; ruling construction
+loc	17189	poh_rellekka_region_roof10	skill_construction	construction.loc	high	poh_ stem; ruling construction
+loc	17190	poh_rellekka_region_roof11	skill_construction	construction.loc	high	poh_ stem; ruling construction
+loc	17191	poh_rellekka_region_roof12	skill_construction	construction.loc	high	poh_ stem; ruling construction
+loc	17192	poh_rellekka_region_roof13	skill_construction	construction.loc	high	poh_ stem; ruling construction
+loc	17193	poh_rellekka_region_roof14	skill_construction	construction.loc	high	poh_ stem; ruling construction
+loc	17194	poh_rellekka_region_roof15	skill_construction	construction.loc	high	poh_ stem; ruling construction
+loc	17195	poh_rellekka_region_roof16	skill_construction	construction.loc	high	poh_ stem; ruling construction
+loc	17164	poh_rimmington_region_roof01	skill_construction	construction.loc	high	poh_ stem; ruling construction
+loc	17165	poh_rimmington_region_roof02	skill_construction	construction.loc	high	poh_ stem; ruling construction
+loc	17166	poh_rimmington_region_roof03	skill_construction	construction.loc	high	poh_ stem; ruling construction
+loc	17167	poh_rimmington_region_roof04	skill_construction	construction.loc	high	poh_ stem; ruling construction
+loc	17168	poh_rimmington_region_roof05	skill_construction	construction.loc	high	poh_ stem; ruling construction
+loc	17169	poh_rimmington_region_roof06	skill_construction	construction.loc	high	poh_ stem; ruling construction
+loc	17170	poh_rimmington_region_roof07	skill_construction	construction.loc	high	poh_ stem; ruling construction
+loc	17171	poh_rimmington_region_roof08	skill_construction	construction.loc	high	poh_ stem; ruling construction
+loc	17172	poh_rimmington_region_roof09	skill_construction	construction.loc	high	poh_ stem; ruling construction
+loc	17173	poh_rimmington_region_roof10	skill_construction	construction.loc	high	poh_ stem; ruling construction
+loc	17174	poh_rimmington_region_roof11	skill_construction	construction.loc	high	poh_ stem; ruling construction
+loc	17175	poh_rimmington_region_roof12	skill_construction	construction.loc	high	poh_ stem; ruling construction
+loc	17176	poh_rimmington_region_roof13	skill_construction	construction.loc	high	poh_ stem; ruling construction
+loc	17177	poh_rimmington_region_roof14	skill_construction	construction.loc	high	poh_ stem; ruling construction
+loc	17178	poh_rimmington_region_roof15	skill_construction	construction.loc	high	poh_ stem; ruling construction
+loc	17179	poh_rimmington_region_roof16	skill_construction	construction.loc	high	poh_ stem; ruling construction
+loc	15533	poh_sawmill_icon	skill_construction	construction.loc	high	poh_ stem; ruling construction
+loc	15468	poh_sawmill_loc_item	skill_construction	construction.loc	high	poh_ stem; ruling construction
+varp	5316	varp_music_playlist_2_28	interface_music	music.varp	high	music playlist family
+loc	15467	poh_servant_loc_item	skill_construction	construction.loc	high	poh_ stem; ruling construction
+loc	15472	poh_servants_guild_table_item	skill_construction	construction.loc	high	poh_ stem; ruling construction
+loc	15474	poh_servants_guild_wall_piece	skill_construction	construction.loc	high	poh_ stem; ruling construction
+loc	15473	poh_servents_guild_diningtable	skill_construction	construction.loc	high	poh_ stem; ruling construction
+loc	13272	poh_statue_angel	skill_construction	construction.loc	high	poh_ stem; ruling construction
+loc	13398	poh_stick+hoop1	skill_construction	construction.loc	high	poh_ stem; ruling construction
+loc	13399	poh_stick+hoop2	skill_construction	construction.loc	high	poh_ stem; ruling construction
+loc	15534	poh_stonemason_icon	skill_construction	construction.loc	high	poh_ stem; ruling construction
+loc	15466	poh_stonemasons_loc_item	skill_construction	construction.loc	high	poh_ stem; ruling construction
+loc	15475	poh_stonemasons_wall_piece	skill_construction	construction.loc	high	poh_ stem; ruling construction
+loc	15469	poh_taxidermist_loc_item	skill_construction	construction.loc	high	poh_ stem; ruling construction
+loc	15470	poh_taxidermist_sheep_rug	skill_construction	construction.loc	high	poh_ stem; ruling construction
+loc	15471	poh_taxidermists_table_item	skill_construction	construction.loc	high	poh_ stem; ruling construction
+loc	15476	poh_taxidermists_wall_piece	skill_construction	construction.loc	high	poh_ stem; ruling construction
+loc	29459	poh_throne_8	skill_construction	construction.loc	high	poh_ stem; ruling construction
+loc	13690	poh_throne_backdecor_cloth	skill_construction	construction.loc	high	poh_ stem; ruling construction
+loc	13691	poh_throne_backdecor_gold+mag	skill_construction	construction.loc	high	poh_ stem; ruling construction
+loc	13692	poh_throne_backdecor_gold+marble	skill_construction	construction.loc	high	poh_ stem; ruling construction
+loc	13693	poh_throne_backdecor_stainedglass	skill_construction	construction.loc	high	poh_ stem; ruling construction
+loc	13698	poh_throne_herald	skill_construction	construction.loc	high	poh_ stem; ruling construction
+loc	15433	poh_throne_room_3	skill_construction	construction.loc	high	poh_ stem; ruling construction
+loc	29146	poh_tipjar	skill_construction	construction.loc	high	poh_ stem; ruling construction
+loc	58667	poh_trophy_giant_krill_mahogany	skill_construction	construction.loc	high	poh_ stem; ruling construction
+loc	58669	poh_trophy_haddock_mahogany	skill_construction	construction.loc	high	poh_ stem; ruling construction
+loc	58671	poh_trophy_yellowfin_mahogany	skill_construction	construction.loc	high	poh_ stem; ruling construction
+loc	44937	poh_wall_deco_league05	skill_construction	construction.loc	high	poh_ stem; ruling construction
+loc	13527	poh_wall_map_world+underground	skill_construction	construction.loc	high	poh_ stem; ruling construction
+loc	13662	poh_wallchart_1	skill_construction	construction.loc	high	poh_ stem; ruling construction
+loc	13663	poh_wallchart_2	skill_construction	construction.loc	high	poh_ stem; ruling construction
+loc	13664	poh_wallchart_3	skill_construction	construction.loc	high	poh_ stem; ruling construction
+loc	41434	poh_wallchart_4	skill_construction	construction.loc	high	poh_ stem; ruling construction
+loc	13382	poh_weapons_rack_gloves+woodenstuff	skill_construction	construction.loc	high	poh_ stem; ruling construction
+loc	13383	poh_weapons_rack_gloves+woodenstuff+pugels	skill_construction	construction.loc	high	poh_ stem; ruling construction
+loc	15449	poh_workshop_4_stool	skill_construction	construction.loc	high	poh_ stem; ruling construction
+loc	46441	poh_xmas2020_region_doubledoor_closed	skill_construction	construction.loc	high	poh_ stem; ruling construction
+loc	40849	poh_xmas2020_window_shutters	skill_construction	construction.loc	high	poh_ stem; ruling construction
 loc	9550	pokers	stay	-	medium	unnamed; one low-confidence square
 loc	9551	pokers_wall	stay	-	medium	unnamed; one low-confidence square
-npc	9758	vyrewatch_elite_3	quests/quest_sinsofthefather	configs/sinsofthefather.npc	medium	real; script folder sinsofthefather; darkmeyer
-loc	26301	poll_booth_icon	general	configs/pollbooth.loc	medium	poll booths stand in many areas
-loc	8720	pollbooth_blue	general	configs/pollbooth.loc	medium	poll booths stand in many areas
-loc	26796	pollbooth_blue_highlight	general	configs/pollbooth.loc	medium	poll booths stand in many areas
-loc	26492	pollbooth_blue_standard	general	configs/pollbooth.loc	medium	poll booths stand in many areas
-loc	32138	pollbooth_brimstone	general	configs/pollbooth.loc	medium	poll booths stand in many areas
-loc	33482	pollbooth_brimstone_highlight	general	configs/pollbooth.loc	medium	poll booths stand in many areas
-loc	33481	pollbooth_brimstone_standard	general	configs/pollbooth.loc	medium	poll booths stand in many areas
-loc	26813	pollbooth_brown	general	configs/pollbooth.loc	medium	poll booths stand in many areas
-loc	26798	pollbooth_brown_highlight	general	configs/pollbooth.loc	medium	poll booths stand in many areas
-loc	26797	pollbooth_brown_standard	general	configs/pollbooth.loc	medium	poll booths stand in many areas
-loc	26818	pollbooth_grey	general	configs/pollbooth.loc	medium	poll booths stand in many areas
-loc	26808	pollbooth_grey_highlight	general	configs/pollbooth.loc	medium	poll booths stand in many areas
-loc	26807	pollbooth_grey_standard	general	configs/pollbooth.loc	medium	poll booths stand in many areas
-loc	26819	pollbooth_greyframe	general	configs/pollbooth.loc	medium	poll booths stand in many areas
-loc	26810	pollbooth_greyframe_highlight	general	configs/pollbooth.loc	medium	poll booths stand in many areas
-loc	26809	pollbooth_greyframe_standard	general	configs/pollbooth.loc	medium	poll booths stand in many areas
-loc	26814	pollbooth_red	general	configs/pollbooth.loc	medium	poll booths stand in many areas
-loc	26800	pollbooth_red_highlight	general	configs/pollbooth.loc	medium	poll booths stand in many areas
-loc	26799	pollbooth_red_standard	general	configs/pollbooth.loc	medium	poll booths stand in many areas
-loc	26817	pollbooth_rotten	general	configs/pollbooth.loc	medium	poll booths stand in many areas
-loc	32649	pollbooth_sanguine	general	configs/pollbooth.loc	medium	poll booths stand in many areas
-loc	38101	pollbooth_sanguine_darkm	general	configs/pollbooth.loc	medium	poll booths stand in many areas
-loc	32547	pollbooth_sanguine_highlight	general	configs/pollbooth.loc	medium	poll booths stand in many areas
-loc	32546	pollbooth_sanguine_standard	general	configs/pollbooth.loc	medium	poll booths stand in many areas
-loc	26816	pollbooth_swamp	general	configs/pollbooth.loc	medium	poll booths stand in many areas
-loc	26804	pollbooth_swamp_highlight	general	configs/pollbooth.loc	medium	poll booths stand in many areas
-loc	26803	pollbooth_swamp_standard	general	configs/pollbooth.loc	medium	poll booths stand in many areas
-loc	26820	pollbooth_tzhaar	general	configs/pollbooth.loc	medium	poll booths stand in many areas
-loc	26812	pollbooth_tzhaar_highlight	general	configs/pollbooth.loc	medium	poll booths stand in many areas
-loc	26811	pollbooth_tzhaar_standard	general	configs/pollbooth.loc	medium	poll booths stand in many areas
-loc	62416	pollnivneach_scramble_across	areas/area_desert	configs/desert.loc	high	placed 52_46 desert; Pollnivneach
-loc	62415	pollnivneach_scramble_down	areas/area_desert	configs/desert.loc	high	placed 52_46 desert; Pollnivneach
-npc	7568	raids_vasanistirio_crystal	minigames/minigame_cox	configs/cox.npc	high	real; scripts cox; raids stem
-loc	62414	pollnivneach_scramble_up	areas/area_desert	configs/desert.loc	high	placed 52_46 desert; Pollnivneach
-loc	56367	pool_of_ichor	areas/area_kourend_underground	configs/kourend_underground.loc	medium	placed kourend underground
-loc	9509	poor_bigbed	areas/rimmington	configs/rimmington.loc	medium	placed 46_50 rimmington
-loc	5288	poor_roof_a	areas/area_port_phasmatys	configs/port_phasmatys.loc	medium	placed only 57_54 port phasmatys
-loc	5290	poor_roof_g	areas/area_port_phasmatys	configs/port_phasmatys.loc	medium	placed only 57_54 port phasmatys
-loc	5292	poor_roof_h	areas/area_port_phasmatys	configs/port_phasmatys.loc	medium	placed only 57_54 port phasmatys
-loc	5294	poor_roof_tilea1	areas/area_port_phasmatys	configs/port_phasmatys.loc	medium	placed only 57_54 port phasmatys
-loc	5295	poor_roof_tilea2	areas/area_port_phasmatys	configs/port_phasmatys.loc	medium	placed only 57_54 port phasmatys
-loc	5296	poor_roof_tilea3	areas/area_port_phasmatys	configs/port_phasmatys.loc	medium	placed only 57_54 port phasmatys
-loc	5297	poor_roof_tilea4	areas/area_port_phasmatys	configs/port_phasmatys.loc	medium	placed only 57_54 port phasmatys
-loc	5298	poor_roof_tileg1	areas/area_port_phasmatys	configs/port_phasmatys.loc	medium	placed only 57_54 port phasmatys
-loc	5301	poor_roof_tilepile1	areas/area_port_phasmatys	configs/port_phasmatys.loc	medium	placed only 57_54 port phasmatys
-loc	5302	poor_roof_tilepile2	areas/area_port_phasmatys	configs/port_phasmatys.loc	medium	placed only 57_54 port phasmatys
-loc	5303	poor_roof_tilepile3	areas/area_port_phasmatys	configs/port_phasmatys.loc	medium	placed only 57_54 port phasmatys
-loc	5293	poor_roof_z	areas/area_port_phasmatys	configs/port_phasmatys.loc	medium	placed only 57_54 port phasmatys
-loc	422	poorbed	general	configs/bed.loc	medium	bed placed in several areas
-loc	423	poorbed2	general	configs/bed.loc	medium	bed placed in several areas
-loc	58574	poorbed3	general	configs/bed.loc	medium	bed placed in several areas
-loc	62184	poorbed3_noblockwalk	general	configs/bed.loc	medium	bed placed in several areas
+npc	9758	vyrewatch_elite_3	quests/quest_sinsofthefather	sinsofthefather.npc	medium	real; script folder sinsofthefather; darkmeyer
+loc	26301	poll_booth_icon	general	pollbooth.loc	medium	poll booths stand in many areas
+loc	8720	pollbooth_blue	general	pollbooth.loc	medium	poll booths stand in many areas
+loc	26796	pollbooth_blue_highlight	general	pollbooth.loc	medium	poll booths stand in many areas
+loc	26492	pollbooth_blue_standard	general	pollbooth.loc	medium	poll booths stand in many areas
+loc	32138	pollbooth_brimstone	general	pollbooth.loc	medium	poll booths stand in many areas
+loc	33482	pollbooth_brimstone_highlight	general	pollbooth.loc	medium	poll booths stand in many areas
+loc	33481	pollbooth_brimstone_standard	general	pollbooth.loc	medium	poll booths stand in many areas
+loc	26813	pollbooth_brown	general	pollbooth.loc	medium	poll booths stand in many areas
+loc	26798	pollbooth_brown_highlight	general	pollbooth.loc	medium	poll booths stand in many areas
+loc	26797	pollbooth_brown_standard	general	pollbooth.loc	medium	poll booths stand in many areas
+loc	26818	pollbooth_grey	general	pollbooth.loc	medium	poll booths stand in many areas
+loc	26808	pollbooth_grey_highlight	general	pollbooth.loc	medium	poll booths stand in many areas
+loc	26807	pollbooth_grey_standard	general	pollbooth.loc	medium	poll booths stand in many areas
+loc	26819	pollbooth_greyframe	general	pollbooth.loc	medium	poll booths stand in many areas
+loc	26810	pollbooth_greyframe_highlight	general	pollbooth.loc	medium	poll booths stand in many areas
+loc	26809	pollbooth_greyframe_standard	general	pollbooth.loc	medium	poll booths stand in many areas
+loc	26814	pollbooth_red	general	pollbooth.loc	medium	poll booths stand in many areas
+loc	26800	pollbooth_red_highlight	general	pollbooth.loc	medium	poll booths stand in many areas
+loc	26799	pollbooth_red_standard	general	pollbooth.loc	medium	poll booths stand in many areas
+loc	26817	pollbooth_rotten	general	pollbooth.loc	medium	poll booths stand in many areas
+loc	32649	pollbooth_sanguine	general	pollbooth.loc	medium	poll booths stand in many areas
+loc	38101	pollbooth_sanguine_darkm	general	pollbooth.loc	medium	poll booths stand in many areas
+loc	32547	pollbooth_sanguine_highlight	general	pollbooth.loc	medium	poll booths stand in many areas
+loc	32546	pollbooth_sanguine_standard	general	pollbooth.loc	medium	poll booths stand in many areas
+loc	26816	pollbooth_swamp	general	pollbooth.loc	medium	poll booths stand in many areas
+loc	26804	pollbooth_swamp_highlight	general	pollbooth.loc	medium	poll booths stand in many areas
+loc	26803	pollbooth_swamp_standard	general	pollbooth.loc	medium	poll booths stand in many areas
+loc	26820	pollbooth_tzhaar	general	pollbooth.loc	medium	poll booths stand in many areas
+loc	26812	pollbooth_tzhaar_highlight	general	pollbooth.loc	medium	poll booths stand in many areas
+loc	26811	pollbooth_tzhaar_standard	general	pollbooth.loc	medium	poll booths stand in many areas
+loc	62416	pollnivneach_scramble_across	areas/area_desert	desert.loc	high	placed 52_46 desert; Pollnivneach
+loc	62415	pollnivneach_scramble_down	areas/area_desert	desert.loc	high	placed 52_46 desert; Pollnivneach
+npc	7568	raids_vasanistirio_crystal	minigames/minigame_cox	cox.npc	high	real; scripts cox; raids stem
+loc	62414	pollnivneach_scramble_up	areas/area_desert	desert.loc	high	placed 52_46 desert; Pollnivneach
+loc	56367	pool_of_ichor	areas/area_kourend_underground	kourend_underground.loc	medium	placed kourend underground
+loc	9509	poor_bigbed	areas/rimmington	rimmington.loc	medium	placed 46_50 rimmington
+loc	5288	poor_roof_a	areas/area_port_phasmatys	port_phasmatys.loc	medium	placed only 57_54 port phasmatys
+loc	5290	poor_roof_g	areas/area_port_phasmatys	port_phasmatys.loc	medium	placed only 57_54 port phasmatys
+loc	5292	poor_roof_h	areas/area_port_phasmatys	port_phasmatys.loc	medium	placed only 57_54 port phasmatys
+loc	5294	poor_roof_tilea1	areas/area_port_phasmatys	port_phasmatys.loc	medium	placed only 57_54 port phasmatys
+loc	5295	poor_roof_tilea2	areas/area_port_phasmatys	port_phasmatys.loc	medium	placed only 57_54 port phasmatys
+loc	5296	poor_roof_tilea3	areas/area_port_phasmatys	port_phasmatys.loc	medium	placed only 57_54 port phasmatys
+loc	5297	poor_roof_tilea4	areas/area_port_phasmatys	port_phasmatys.loc	medium	placed only 57_54 port phasmatys
+loc	5298	poor_roof_tileg1	areas/area_port_phasmatys	port_phasmatys.loc	medium	placed only 57_54 port phasmatys
+loc	5301	poor_roof_tilepile1	areas/area_port_phasmatys	port_phasmatys.loc	medium	placed only 57_54 port phasmatys
+loc	5302	poor_roof_tilepile2	areas/area_port_phasmatys	port_phasmatys.loc	medium	placed only 57_54 port phasmatys
+loc	5303	poor_roof_tilepile3	areas/area_port_phasmatys	port_phasmatys.loc	medium	placed only 57_54 port phasmatys
+loc	5293	poor_roof_z	areas/area_port_phasmatys	port_phasmatys.loc	medium	placed only 57_54 port phasmatys
+loc	422	poorbed	general	bed.loc	medium	bed placed in several areas
+loc	423	poorbed2	general	bed.loc	medium	bed placed in several areas
+loc	58574	poorbed3	general	bed.loc	medium	bed placed in several areas
+loc	62184	poorbed3_noblockwalk	general	bed.loc	medium	bed placed in several areas

@@ -482,7 +482,7 @@
   placed: nowhere in the selected map squares
 
 [30282] inferno_entrance_op    (configs/osrs243/all.loc:345066)
-  why= name: inferno_entrance_op; ref: server/scripts/osrs243/minigames/minigame_inferno/scripts/inferno.rs2:273; bind: multiloc3 (value 2) of loc inferno_entrance
+  why= name: inferno_entrance_op; ref: scripts/minigames/minigame_inferno/osrs243/inferno.rs2:273; bind: multiloc3 (value 2) of loc inferno_entrance
   name=The Inferno
   models=33022
   blockwalk=0
@@ -493,7 +493,7 @@
   placed: nowhere in the selected map squares
 
 [30283] inferno_exit    (configs/osrs243/all.loc:345075)
-  why= name: inferno_exit; map: arena m35_83; ref: server/scripts/osrs243/minigames/minigame_inferno/scripts/inferno.rs2:288 (+1)
+  why= name: inferno_exit; map: arena m35_83; ref: scripts/minigames/minigame_inferno/osrs243/inferno.rs2:288 (+1)
   name=Cave exit
   models=33041
   width=5
@@ -1230,7 +1230,7 @@
   placed: arena m35_83 level 0 local 56,33 shape 10 angle 0  (maps/m35_83.jl2:2656)
 
 [30324] inferno_wall_edge_large_06    (configs/osrs243/all.loc:345452)
-  why= name: inferno_wall_edge_large_06; map: arena m35_83; ref: server/scripts/osrs243/minigames/minigame_inferno/scripts/inferno_zuk.rs2:342 (+1)
+  why= name: inferno_wall_edge_large_06; map: arena m35_83; ref: scripts/minigames/minigame_inferno/osrs243/inferno_zuk.rs2:342 (+1)
   models=33066
   width=2
   blockwalk=1
@@ -1344,7 +1344,7 @@
   placed: nowhere in the selected map squares
 
 [30332] inferno_collapsing_adjacent_wall_floor_corner_right_state1    (configs/osrs243/all.loc:345511)
-  why= name: inferno_collapsing_adjacent_wall_floor_corner_right_state1; map: arena m35_83; ref: server/scripts/osrs243/minigames/minigame_inferno/scripts/inferno_zuk.rs2:336
+  why= name: inferno_collapsing_adjacent_wall_floor_corner_right_state1; map: arena m35_83; ref: scripts/minigames/minigame_inferno/osrs243/inferno_zuk.rs2:336
   models=33096
   width=2
   blockwalk=1
@@ -1354,7 +1354,7 @@
   placed: arena m35_83 level 0 local 35,52 shape 10 angle 3  (maps/m35_83.jl2:2787)
 
 [30333] inferno_collapsing_adjacent_wall_floor_corner_left_state1    (configs/osrs243/all.loc:345519)
-  why= name: inferno_collapsing_adjacent_wall_floor_corner_left_state1; map: arena m35_83; ref: server/scripts/osrs243/minigames/minigame_inferno/scripts/inferno_zuk.rs2:339
+  why= name: inferno_collapsing_adjacent_wall_floor_corner_left_state1; map: arena m35_83; ref: scripts/minigames/minigame_inferno/osrs243/inferno_zuk.rs2:339
   models=33096
   width=2
   blockwalk=1
@@ -1364,7 +1364,7 @@
   placed: arena m35_83 level 0 local 27,52 shape 10 angle 3  (maps/m35_83.jl2:2788)
 
 [30334] inferno_collapsing_adjacent_corner_join_right_state1    (configs/osrs243/all.loc:345527)
-  why= name: inferno_collapsing_adjacent_corner_join_right_state1; map: arena m35_83; ref: server/scripts/osrs243/minigames/minigame_inferno/scripts/inferno_zuk.rs2:347
+  why= name: inferno_collapsing_adjacent_corner_join_right_state1; map: arena m35_83; ref: scripts/minigames/minigame_inferno/osrs243/inferno_zuk.rs2:347
   models=33066
   width=2
   blockwalk=1
@@ -1384,7 +1384,7 @@
   placed: nowhere in the selected map squares
 
 [30336] inferno_collapsing_wall_side_right_state1    (configs/osrs243/all.loc:345543)
-  why= name: inferno_collapsing_wall_side_right_state1; map: arena m35_83; ref: server/scripts/osrs243/minigames/minigame_inferno/scripts/inferno_zuk.rs2:83 (+3)
+  why= name: inferno_collapsing_wall_side_right_state1; map: arena m35_83; ref: scripts/minigames/minigame_inferno/osrs243/inferno_zuk.rs2:83 (+3)
   models=33040
   width=5
   length=2
@@ -1396,7 +1396,7 @@
   placed: arena m35_83 level 0 local 33,52 shape 10 angle 3  (maps/m35_83.jl2:2790)
 
 [30337] inferno_collapsing_wall_side_left_state1    (configs/osrs243/all.loc:345553)
-  why= name: inferno_collapsing_wall_side_left_state1; map: arena m35_83; ref: server/scripts/osrs243/minigames/minigame_inferno/scripts/inferno_zuk.rs2:82 (+3)
+  why= name: inferno_collapsing_wall_side_left_state1; map: arena m35_83; ref: scripts/minigames/minigame_inferno/osrs243/inferno_zuk.rs2:82 (+3)
   models=33033
   width=5
   length=2
@@ -1408,7 +1408,7 @@
   placed: arena m35_83 level 0 local 28,52 shape 10 angle 3  (maps/m35_83.jl2:2791)
 
 [30338] inferno_collapsing_wall_safespot_state1    (configs/osrs243/all.loc:345563)
-  why= name: inferno_collapsing_wall_safespot_state1; map: arena m35_83; ref: server/scripts/osrs243/minigames/minigame_inferno/scripts/inferno_zuk.rs2:145 (+3)
+  why= name: inferno_collapsing_wall_safespot_state1; map: arena m35_83; ref: scripts/minigames/minigame_inferno/osrs243/inferno_zuk.rs2:145 (+3)
   name=Ancestral Glyph
   models=33037
   width=6
@@ -1421,7 +1421,7 @@
   placed: arena m35_83 level 0 local 30,51 shape 10 angle 3  (maps/m35_83.jl2:2792)
 
 [30339] inferno_prison_wall_floor_corner_right_state2    (configs/osrs243/all.loc:345574)
-  why= name: inferno_prison_wall_floor_corner_right_state2; ref: server/scripts/osrs243/minigames/minigame_inferno/scripts/inferno_zuk.rs2:337
+  why= name: inferno_prison_wall_floor_corner_right_state2; ref: scripts/minigames/minigame_inferno/osrs243/inferno_zuk.rs2:337
   models=33089
   width=2
   blockwalk=1
@@ -1431,7 +1431,7 @@
   placed: nowhere in the selected map squares
 
 [30340] inferno_prison_wall_floor_corner_left_state2    (configs/osrs243/all.loc:345582)
-  why= name: inferno_prison_wall_floor_corner_left_state2; ref: server/scripts/osrs243/minigames/minigame_inferno/scripts/inferno_zuk.rs2:339
+  why= name: inferno_prison_wall_floor_corner_left_state2; ref: scripts/minigames/minigame_inferno/osrs243/inferno_zuk.rs2:339
   models=33094
   width=2
   blockwalk=1
@@ -1441,7 +1441,7 @@
   placed: nowhere in the selected map squares
 
 [30341] inferno_prison_wall_corner_join_right_state2    (configs/osrs243/all.loc:345590)
-  why= name: inferno_prison_wall_corner_join_right_state2; ref: server/scripts/osrs243/minigames/minigame_inferno/scripts/inferno_zuk.rs2:347
+  why= name: inferno_prison_wall_corner_join_right_state2; ref: scripts/minigames/minigame_inferno/osrs243/inferno_zuk.rs2:347
   models=33088
   width=2
   blockwalk=1
@@ -1451,7 +1451,7 @@
   placed: nowhere in the selected map squares
 
 [30342] inferno_prison_wall_corner_join_left_state2    (configs/osrs243/all.loc:345598)
-  why= name: inferno_prison_wall_corner_join_left_state2; ref: server/scripts/osrs243/minigames/minigame_inferno/scripts/inferno_zuk.rs2:343 (+2)
+  why= name: inferno_prison_wall_corner_join_left_state2; ref: scripts/minigames/minigame_inferno/osrs243/inferno_zuk.rs2:343 (+2)
   models=33090
   width=2
   blockwalk=1
@@ -1461,7 +1461,7 @@
   placed: nowhere in the selected map squares
 
 [30343] inferno_collapsing_wall_side_right_state2    (configs/osrs243/all.loc:345606)
-  why= name: inferno_collapsing_wall_side_right_state2; ref: server/scripts/osrs243/minigames/minigame_inferno/scripts/inferno_zuk.rs2:83 (+4)
+  why= name: inferno_collapsing_wall_side_right_state2; ref: scripts/minigames/minigame_inferno/osrs243/inferno_zuk.rs2:83 (+4)
   name=Falling rock
   models=33039
   width=5
@@ -1475,7 +1475,7 @@
   placed: nowhere in the selected map squares
 
 [30344] inferno_collapsing_wall_side_left_state2    (configs/osrs243/all.loc:345618)
-  why= name: inferno_collapsing_wall_side_left_state2; ref: server/scripts/osrs243/minigames/minigame_inferno/scripts/inferno_zuk.rs2:82 (+6)
+  why= name: inferno_collapsing_wall_side_left_state2; ref: scripts/minigames/minigame_inferno/osrs243/inferno_zuk.rs2:82 (+6)
   name=Falling rock
   models=33035
   width=5
@@ -1489,7 +1489,7 @@
   placed: nowhere in the selected map squares
 
 [30345] inferno_collapsing_wall_side_right_state3    (configs/osrs243/all.loc:345630)
-  why= name: inferno_collapsing_wall_side_right_state3; ref: server/scripts/osrs243/minigames/minigame_inferno/scripts/inferno_zuk.rs2:386 (+2)
+  why= name: inferno_collapsing_wall_side_right_state3; ref: scripts/minigames/minigame_inferno/osrs243/inferno_zuk.rs2:386 (+2)
   models=33038
   width=5
   length=2
@@ -1501,7 +1501,7 @@
   placed: nowhere in the selected map squares
 
 [30346] inferno_collapsing_wall_side_left_state3    (configs/osrs243/all.loc:345640)
-  why= name: inferno_collapsing_wall_side_left_state3; ref: server/scripts/osrs243/minigames/minigame_inferno/scripts/inferno_zuk.rs2:385 (+2)
+  why= name: inferno_collapsing_wall_side_left_state3; ref: scripts/minigames/minigame_inferno/osrs243/inferno_zuk.rs2:385 (+2)
   models=33038
   width=5
   length=2
@@ -2408,7 +2408,7 @@
   placed: nowhere in the selected map squares
 
 [30356] inferno_collapsing_prison_roof    (configs/osrs243/all.loc:346502)
-  why= name: inferno_collapsing_prison_roof; map: arena m35_83; ref: server/scripts/osrs243/minigames/minigame_inferno/scripts/inferno_zuk.rs2:398
+  why= name: inferno_collapsing_prison_roof; map: arena m35_83; ref: scripts/minigames/minigame_inferno/osrs243/inferno_zuk.rs2:398
   width=9
   length=4
   blockwalk=1

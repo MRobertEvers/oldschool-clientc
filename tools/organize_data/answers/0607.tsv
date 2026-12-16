@@ -1,257 +1,257 @@
 type	id	name	home_folder	home_file	confidence	reason
-varbit	17969	varbit_rune_pouch_loadout_e_rune3	interface_bank	configs/bank.varbit	medium	used by bank cs2; rune pouch
-varbit	17970	varbit_rune_pouch_loadout_e_rune4	interface_bank	configs/bank.varbit	medium	used by bank cs2; rune pouch
-varbit	17997	varbit_rune_pouch_loadout_e_rune1_bitsa	interface_bank	configs/bank.varbit	medium	used by bank cs2; rune pouch
-varbit	18003	varbit_rune_pouch_loadout_e_rune1_bitsb	interface_bank	configs/bank.varbit	medium	used by bank cs2; rune pouch
-varbit	18000	varbit_rune_pouch_loadout_e_rune2_bitsa	interface_bank	configs/bank.varbit	medium	used by bank cs2; rune pouch
-varbit	18004	varbit_rune_pouch_loadout_e_rune2_bitsb	interface_bank	configs/bank.varbit	medium	used by bank cs2; rune pouch
-varbit	17987	varbit_rune_pouch_loadout_f_cap1	interface_bank	configs/bank.varbit	medium	used by bank cs2; rune pouch
-varbit	17989	varbit_rune_pouch_loadout_f_cap2	interface_bank	configs/bank.varbit	medium	used by bank cs2; rune pouch
-varbit	17990	varbit_rune_pouch_loadout_f_cap3	interface_bank	configs/bank.varbit	medium	used by bank cs2; rune pouch
-varbit	17992	varbit_rune_pouch_loadout_f_cap4	interface_bank	configs/bank.varbit	medium	used by bank cs2; rune pouch
-varbit	17971	varbit_rune_pouch_loadout_f_rune1	interface_bank	configs/bank.varbit	medium	used by bank cs2; rune pouch
-varbit	17973	varbit_rune_pouch_loadout_f_rune2	interface_bank	configs/bank.varbit	medium	used by bank cs2; rune pouch
-varbit	17974	varbit_rune_pouch_loadout_f_rune3	interface_bank	configs/bank.varbit	medium	used by bank cs2; rune pouch
-varbit	17975	varbit_rune_pouch_loadout_f_rune4	interface_bank	configs/bank.varbit	medium	used by bank cs2; rune pouch
-varbit	17993	varbit_rune_pouch_loadout_g_cap1	interface_bank	configs/bank.varbit	medium	used by bank cs2; rune pouch
-varbit	17995	varbit_rune_pouch_loadout_g_cap2	interface_bank	configs/bank.varbit	medium	used by bank cs2; rune pouch
-varbit	17996	varbit_rune_pouch_loadout_g_cap3	interface_bank	configs/bank.varbit	medium	used by bank cs2; rune pouch
-varbit	17998	varbit_rune_pouch_loadout_g_cap4	interface_bank	configs/bank.varbit	medium	used by bank cs2; rune pouch
-varbit	17977	varbit_rune_pouch_loadout_g_rune1	interface_bank	configs/bank.varbit	medium	used by bank cs2; rune pouch
-varbit	17978	varbit_rune_pouch_loadout_g_rune2	interface_bank	configs/bank.varbit	medium	used by bank cs2; rune pouch
-varbit	17979	varbit_rune_pouch_loadout_g_rune3	interface_bank	configs/bank.varbit	medium	used by bank cs2; rune pouch
-varbit	17981	varbit_rune_pouch_loadout_g_rune4	interface_bank	configs/bank.varbit	medium	used by bank cs2; rune pouch
-varbit	17999	varbit_rune_pouch_loadout_h_cap1	interface_bank	configs/bank.varbit	medium	used by bank cs2; rune pouch
-varbit	18001	varbit_rune_pouch_loadout_h_cap2	interface_bank	configs/bank.varbit	medium	used by bank cs2; rune pouch
-varbit	18002	varbit_rune_pouch_loadout_h_cap4	interface_bank	configs/bank.varbit	medium	used by bank cs2; rune pouch
-varbit	17988	varbit_rune_pouch_loadout_h_cap3_bitsa	interface_bank	configs/bank.varbit	medium	used by bank cs2; rune pouch
-varbit	17991	varbit_rune_pouch_loadout_h_cap3_bitsb	interface_bank	configs/bank.varbit	medium	used by bank cs2; rune pouch
-varbit	17994	varbit_rune_pouch_loadout_h_cap3_bitsc	interface_bank	configs/bank.varbit	medium	used by bank cs2; rune pouch
-varbit	17982	varbit_rune_pouch_loadout_h_rune1	interface_bank	configs/bank.varbit	medium	used by bank cs2; rune pouch
-varbit	17983	varbit_rune_pouch_loadout_h_rune2	interface_bank	configs/bank.varbit	medium	used by bank cs2; rune pouch
-varbit	17985	varbit_rune_pouch_loadout_h_rune3	interface_bank	configs/bank.varbit	medium	used by bank cs2; rune pouch
-varbit	17986	varbit_rune_pouch_loadout_h_rune4	interface_bank	configs/bank.varbit	medium	used by bank cs2; rune pouch
-varbit	18008	varbit_rune_pouch_loadout_i_cap1	interface_bank	configs/bank.varbit	medium	used by bank cs2; rune pouch
-varbit	18012	varbit_rune_pouch_loadout_i_cap2	interface_bank	configs/bank.varbit	medium	used by bank cs2; rune pouch
-varbit	18013	varbit_rune_pouch_loadout_i_cap3	interface_bank	configs/bank.varbit	medium	used by bank cs2; rune pouch
-varbit	18014	varbit_rune_pouch_loadout_i_cap4	interface_bank	configs/bank.varbit	medium	used by bank cs2; rune pouch
-varbit	18005	varbit_rune_pouch_loadout_i_rune3	interface_bank	configs/bank.varbit	medium	used by bank cs2; rune pouch
-varbit	18006	varbit_rune_pouch_loadout_i_rune4	interface_bank	configs/bank.varbit	medium	used by bank cs2; rune pouch
-varbit	18020	varbit_rune_pouch_loadout_i_rune1_bitsa	interface_bank	configs/bank.varbit	medium	used by bank cs2; rune pouch
-varbit	18021	varbit_rune_pouch_loadout_i_rune1_bitsb	interface_bank	configs/bank.varbit	medium	used by bank cs2; rune pouch
-varbit	18019	varbit_rune_pouch_loadout_i_rune2_bitsa	interface_bank	configs/bank.varbit	medium	used by bank cs2; rune pouch
-varbit	18022	varbit_rune_pouch_loadout_i_rune2_bitsb	interface_bank	configs/bank.varbit	medium	used by bank cs2; rune pouch
-varbit	18015	varbit_rune_pouch_loadout_j_cap2	interface_bank	configs/bank.varbit	medium	used by bank cs2; rune pouch
-varbit	18016	varbit_rune_pouch_loadout_j_cap3	interface_bank	configs/bank.varbit	medium	used by bank cs2; rune pouch
-varbit	18017	varbit_rune_pouch_loadout_j_cap4	interface_bank	configs/bank.varbit	medium	used by bank cs2; rune pouch
-varbit	18018	varbit_rune_pouch_loadout_j_cap1	interface_bank	configs/bank.varbit	medium	used by bank cs2; rune pouch
-varbit	18007	varbit_rune_pouch_loadout_j_rune1	interface_bank	configs/bank.varbit	medium	used by bank cs2; rune pouch
-varbit	18009	varbit_rune_pouch_loadout_j_rune2	interface_bank	configs/bank.varbit	medium	used by bank cs2; rune pouch
-varbit	18010	varbit_rune_pouch_loadout_j_rune3	interface_bank	configs/bank.varbit	medium	used by bank cs2; rune pouch
-varbit	18011	varbit_rune_pouch_loadout_j_rune4	interface_bank	configs/bank.varbit	medium	used by bank cs2; rune pouch
-varbit	15375	varbit_rune_pouch_quantity_5	skill_magic	configs/magic.varbit	medium	family_home rune pouch magic
-varbit	15376	varbit_rune_pouch_quantity_6	skill_magic	configs/magic.varbit	medium	family_home rune pouch magic
-varbit	15373	varbit_rune_pouch_type_5	skill_magic	configs/magic.varbit	medium	family_home rune pouch magic
-varbit	15374	varbit_rune_pouch_type_6	skill_magic	configs/magic.varbit	medium	family_home rune pouch magic
-varbit	1771	varbit_runefest_2014_emote	interface_emote	configs/emote.varbit	medium	emote varbit
-varbit	11031	varbit_runenergy_autoenable	interface_settings_side	configs/settings_side.varbit	medium	settings option
-varbit	8119	varbit_has_displayname_transmitter	interface_account	configs/account.varbit	low	account name transmit; many users
-varbit	19596	varbit_salvaging_rare_broken_compass_claimed	sailing	configs/sailing.varbit	high	sailing varp salvaging
-varbit	19598	varbit_salvaging_rare_broken_sextant_claimed	sailing	configs/sailing.varbit	high	sailing varp salvaging
-varbit	19595	varbit_salvaging_rare_dull_knife_claimed	sailing	configs/sailing.varbit	high	sailing varp salvaging
-varbit	19594	varbit_salvaging_rare_mouldy_block_claimed	sailing	configs/sailing.varbit	high	sailing varp salvaging
-varbit	19600	varbit_salvaging_rare_mouldy_doll_claimed	sailing	configs/sailing.varbit	high	sailing varp salvaging
-varbit	19597	varbit_salvaging_rare_rusty_coin_claimed	sailing	configs/sailing.varbit	high	sailing varp salvaging
-varbit	19593	varbit_salvaging_rare_rusty_locket_claimed	sailing	configs/sailing.varbit	high	sailing varp salvaging
-varbit	1403	varbit_ratcatch_withdrawfrom_kingrat	quests/quest_ratcatchers	configs/quest_ratcatchers.varbit	high	ratcatch stem
-varbit	19599	varbit_salvaging_rare_smashed_mirror_claimed	sailing	configs/sailing.varbit	high	sailing varp salvaging
-varbit	15575	varbit_sangvesti_bank_door	areas/area_vampyrium	configs/vampyrium.varbit	high	sangvesti stem; varp
-varbit	15642	varbit_sangvesti_bank_door_found	areas/area_vampyrium	configs/vampyrium.varbit	high	sangvesti stem; varp
-varbit	15673	varbit_sangvesti_basic_house_2_door_found	areas/area_vampyrium	configs/vampyrium.varbit	high	sangvesti stem; varp
-varbit	15674	varbit_sangvesti_basic_house_3_door_found	areas/area_vampyrium	configs/vampyrium.varbit	high	sangvesti stem; varp
-varbit	15570	varbit_sangvesti_basic_house_door	areas/area_vampyrium	configs/vampyrium.varbit	high	sangvesti stem; varp
-varbit	15637	varbit_sangvesti_basic_house_door_found	areas/area_vampyrium	configs/vampyrium.varbit	high	sangvesti stem; varp
-varbit	15569	varbit_sangvesti_blacksmith_door	areas/area_vampyrium	configs/vampyrium.varbit	high	sangvesti stem; varp
-varbit	15636	varbit_sangvesti_blacksmith_door_found	areas/area_vampyrium	configs/vampyrium.varbit	high	sangvesti stem; varp
-varbit	15590	varbit_sangvesti_chapel_back_door_1	areas/area_vampyrium	configs/vampyrium.varbit	high	sangvesti stem; varp
-varbit	15591	varbit_sangvesti_chapel_back_door_2	areas/area_vampyrium	configs/vampyrium.varbit	high	sangvesti stem; varp
-varbit	15633	varbit_sangvesti_chapel_back_door_1_found	areas/area_vampyrium	configs/vampyrium.varbit	high	sangvesti stem; varp
-varbit	15634	varbit_sangvesti_chapel_back_door_2_found	areas/area_vampyrium	configs/vampyrium.varbit	high	sangvesti stem; varp
-varbit	15587	varbit_sangvesti_clothes_shop_back_door	areas/area_vampyrium	configs/vampyrium.varbit	high	sangvesti stem; varp
-varbit	15630	varbit_sangvesti_clothes_shop_back_door_found	areas/area_vampyrium	configs/vampyrium.varbit	high	sangvesti stem; varp
-varbit	15629	varbit_sangvesti_clothes_shop_door_found	areas/area_vampyrium	configs/vampyrium.varbit	high	sangvesti stem; varp
-varbit	15579	varbit_sangvesti_fancy_house_1_back_door	areas/area_vampyrium	configs/vampyrium.varbit	high	sangvesti stem; varp
-varbit	15646	varbit_sangvesti_fancy_house_1_back_door_found	areas/area_vampyrium	configs/vampyrium.varbit	high	sangvesti stem; varp
-varbit	15578	varbit_sangvesti_fancy_house_1_door	areas/area_vampyrium	configs/vampyrium.varbit	high	sangvesti stem; varp
-varbit	15645	varbit_sangvesti_fancy_house_1_door_found	areas/area_vampyrium	configs/vampyrium.varbit	high	sangvesti stem; varp
-varbit	15582	varbit_sangvesti_fancy_house_2_back_door	areas/area_vampyrium	configs/vampyrium.varbit	high	sangvesti stem; varp
-varbit	15668	varbit_sangvesti_fancy_house_2_back_door_found	areas/area_vampyrium	configs/vampyrium.varbit	high	sangvesti stem; varp
-varbit	15581	varbit_sangvesti_fancy_house_2_door	areas/area_vampyrium	configs/vampyrium.varbit	high	sangvesti stem; varp
-varbit	15667	varbit_sangvesti_fancy_house_2_door_found	areas/area_vampyrium	configs/vampyrium.varbit	high	sangvesti stem; varp
-varbit	15589	varbit_sangvesti_fancy_house_3_back_door	areas/area_vampyrium	configs/vampyrium.varbit	high	sangvesti stem; varp
-varbit	15632	varbit_sangvesti_fancy_house_3_back_door_found	areas/area_vampyrium	configs/vampyrium.varbit	high	sangvesti stem; varp
-varbit	15588	varbit_sangvesti_fancy_house_3_door	areas/area_vampyrium	configs/vampyrium.varbit	high	sangvesti stem; varp
-varbit	15631	varbit_sangvesti_fancy_house_3_door_found	areas/area_vampyrium	configs/vampyrium.varbit	high	sangvesti stem; varp
-varbit	15584	varbit_sangvesti_food_shop_back_door	areas/area_vampyrium	configs/vampyrium.varbit	high	sangvesti stem; varp
-varbit	15670	varbit_sangvesti_food_shop_back_door_found	areas/area_vampyrium	configs/vampyrium.varbit	high	sangvesti stem; varp
-varbit	15583	varbit_sangvesti_food_shop_door	areas/area_vampyrium	configs/vampyrium.varbit	high	sangvesti stem; varp
-varbit	15669	varbit_sangvesti_food_shop_door_found	areas/area_vampyrium	configs/vampyrium.varbit	high	sangvesti stem; varp
-varbit	15672	varbit_sangvesti_general_store_door_found	areas/area_vampyrium	configs/vampyrium.varbit	high	sangvesti stem; varp
-varbit	15679	varbit_sangvesti_hint_basic_house_3	areas/area_vampyrium	configs/vampyrium.varbit	high	sangvesti stem; varp
-varbit	15683	varbit_sangvesti_hint_blacksmith	areas/area_vampyrium	configs/vampyrium.varbit	high	sangvesti stem; varp
-varbit	15677	varbit_sangvesti_hint_chapel	areas/area_vampyrium	configs/vampyrium.varbit	high	sangvesti stem; varp
-varbit	15681	varbit_sangvesti_hint_clothes_shop	areas/area_vampyrium	configs/vampyrium.varbit	high	sangvesti stem; varp
-varbit	15675	varbit_sangvesti_hint_fancy_house_3	areas/area_vampyrium	configs/vampyrium.varbit	high	sangvesti stem; varp
-varbit	15682	varbit_sangvesti_hint_fancy_house_1	areas/area_vampyrium	configs/vampyrium.varbit	high	sangvesti stem; varp
-varbit	15678	varbit_sangvesti_hint_food_shop	areas/area_vampyrium	configs/vampyrium.varbit	high	sangvesti stem; varp
-varbit	15680	varbit_sangvesti_hint_pub	areas/area_vampyrium	configs/vampyrium.varbit	high	sangvesti stem; varp
-varbit	15676	varbit_sangvesti_hint_vitur_manor	areas/area_vampyrium	configs/vampyrium.varbit	high	sangvesti stem; varp
-varbit	15576	varbit_sangvesti_interior_bank_door	areas/area_vampyrium	configs/vampyrium.varbit	high	sangvesti stem; varp
-varbit	15643	varbit_sangvesti_interior_bank_door_found	areas/area_vampyrium	configs/vampyrium.varbit	high	sangvesti stem; varp
-varbit	15574	varbit_sangvesti_myrmel_manor_back_door	areas/area_vampyrium	configs/vampyrium.varbit	high	sangvesti stem; varp
-varbit	15641	varbit_sangvesti_myrmel_manor_back_door_found	areas/area_vampyrium	configs/vampyrium.varbit	high	sangvesti stem; varp
-varbit	15573	varbit_sangvesti_myrmel_manor_door	areas/area_vampyrium	configs/vampyrium.varbit	high	sangvesti stem; varp
-varbit	15640	varbit_sangvesti_myrmel_manor_door_found	areas/area_vampyrium	configs/vampyrium.varbit	high	sangvesti stem; varp
-varbit	15572	varbit_sangvesti_pub_back_door	areas/area_vampyrium	configs/vampyrium.varbit	high	sangvesti stem; varp
-varbit	15639	varbit_sangvesti_pub_back_door_found	areas/area_vampyrium	configs/vampyrium.varbit	high	sangvesti stem; varp
-varbit	15597	varbit_sangvesti_pub_barrel_1_filled	areas/area_vampyrium	configs/vampyrium.varbit	high	sangvesti stem; varp
-varbit	15598	varbit_sangvesti_pub_barrel_2_filled	areas/area_vampyrium	configs/vampyrium.varbit	high	sangvesti stem; varp
-varbit	15599	varbit_sangvesti_pub_barrel_3_filled	areas/area_vampyrium	configs/vampyrium.varbit	high	sangvesti stem; varp
-varbit	15571	varbit_sangvesti_pub_door	areas/area_vampyrium	configs/vampyrium.varbit	high	sangvesti stem; varp
-varbit	15638	varbit_sangvesti_pub_door_found	areas/area_vampyrium	configs/vampyrium.varbit	high	sangvesti stem; varp
-varbit	15577	varbit_sangvesti_shadum_manor_door	areas/area_vampyrium	configs/vampyrium.varbit	high	sangvesti stem; varp
-varbit	15644	varbit_sangvesti_shadum_manor_door_found	areas/area_vampyrium	configs/vampyrium.varbit	high	sangvesti stem; varp
-varbit	15635	varbit_sangvesti_trapdoor_found	areas/area_vampyrium	configs/vampyrium.varbit	high	sangvesti stem; varp
-varbit	15580	varbit_sangvesti_vitur_manor_door	areas/area_vampyrium	configs/vampyrium.varbit	high	sangvesti stem; varp
-varbit	15666	varbit_sangvesti_vitur_manor_door_found	areas/area_vampyrium	configs/vampyrium.varbit	high	sangvesti stem; varp
-varbit	15064	varbit_sanity	bosses/boss_dt2	configs/dt2.varbit	medium	whisperer sanity; varp
-varbit	821	varbit_secret_ghost6_backstory	quests/quest_curseoftheemptylord	configs/quest_curseoftheemptylord.varbit	medium	secret_ghost stem; varp is viking
-varbit	815	varbit_secret_ghost_randomiser	quests/quest_curseoftheemptylord	configs/quest_curseoftheemptylord.varbit	medium	secret_ghost stem; varp is viking
-varbit	8171	varbit_seed_vault_category	interface_farming	configs/farming.varbit	high	seed vault farming interface
-varbit	8172	varbit_seed_vault_fave1	interface_farming	configs/farming.varbit	high	seed vault farming interface
-varbit	8173	varbit_seed_vault_fave2	interface_farming	configs/farming.varbit	high	seed vault farming interface
-varbit	8174	varbit_seed_vault_fave3	interface_farming	configs/farming.varbit	high	seed vault farming interface
-varbit	8175	varbit_seed_vault_fave4	interface_farming	configs/farming.varbit	high	seed vault farming interface
-varbit	8176	varbit_seed_vault_fave5	interface_farming	configs/farming.varbit	high	seed vault farming interface
-varbit	8177	varbit_seed_vault_fave6	interface_farming	configs/farming.varbit	high	seed vault farming interface
-varbit	8178	varbit_seed_vault_fave7	interface_farming	configs/farming.varbit	high	seed vault farming interface
-varbit	8179	varbit_seed_vault_fave8	interface_farming	configs/farming.varbit	high	seed vault farming interface
-varbit	5983	varbit_settings_barbarian_potion_makex	skill_herblore	configs/herblore.varbit	medium	barbarian potion make-x
-varbit	17869	varbit_settings_birdhouse_seed_warning_enabled	sailing	configs/sailing.varbit	low	sailing setting; alt settings tab
-varbit	17939	varbit_settings_ca_open_last_interface_disabled	interface_settings_side	configs/settings_side.varbit	medium	settings stem
-varbit	19614	varbit_settings_cargo_hold_privacy	sailing	configs/sailing.varbit	low	sailing setting; alt settings tab
-varbit	18144	varbit_settings_cargo_in_hold_warning	sailing	configs/sailing.varbit	low	sailing setting; alt settings tab
-varbit	12384	varbit_settings_chat_timestamps	interface_settings_side	configs/settings_side.varbit	medium	settings stem
-varbit	12284	varbit_settings_colour_modal_opened	interface_settings_side	configs/settings_side.varbit	medium	settings stem
-varbit	1532	varbit_handsand_serum	quests/quest_handinthesand	configs/quest_handinthesand.varbit	high	varp handsand
-varbit	18132	varbit_settings_colourful_fade_disabled	sailing	configs/sailing.varbit	low	sailing setting; alt settings tab
-varbit	16235	varbit_settings_didyouknow_disabled	interface_settings_side	configs/settings_side.varbit	medium	settings stem
-varbit	16774	varbit_settings_disable_quest_rating_prompts	interface_questjournal	configs/questjournal.varbit	high	questlist varp
-varbit	9665	varbit_settings_disable_tooltip_in_interface	interface_settings_side	configs/settings_side.varbit	medium	settings stem
-varbit	19648	varbit_settings_fairyring_mobile_keyboard_autoopen_disabled	interface_settings_side	configs/settings_side.varbit	medium	settings stem
-varbit	17797	varbit_settings_farming_dig_disable_warning	skill_farming	configs/farming.varbit	medium	farming warning
-varbit	9776	varbit_settings_gravestone_autoequip	interface_settings_side	configs/settings_side.varbit	medium	settings stem
-varbit	16856	varbit_settings_hardcore_broadcast_level	interface_settings_side	configs/settings_side.varbit	medium	settings stem
-varbit	10748	varbit_settings_hd_beta_enabled	interface_settings_side	configs/settings_side.varbit	medium	settings stem
-varbit	10731	varbit_settings_hit_sounds	interface_settings_side	configs/settings_side.varbit	medium	settings stem
-varbit	14195	varbit_settings_hitsplat_threshold	interface_settings_side	configs/settings_side.varbit	medium	settings stem
-varbit	17772	varbit_settings_interface_resizing	interface_settings_side	configs/settings_side.varbit	medium	settings stem
-varbit	10385	varbit_settings_ironman_cargo_warning	sailing	configs/sailing.varbit	low	sailing setting; alt settings tab
-varbit	11532	varbit_settings_minimenu_filter_cancel	interface_settings_side	configs/settings_side.varbit	medium	settings stem
-varbit	11533	varbit_settings_minimenu_filter_examine	interface_settings_side	configs/settings_side.varbit	medium	settings stem
-varbit	11529	varbit_settings_minimenu_filter_global_click	interface_settings_side	configs/settings_side.varbit	medium	settings stem
-varbit	11527	varbit_settings_minimenu_filter_interface	interface_settings_side	configs/settings_side.varbit	medium	settings stem
-varbit	11530	varbit_settings_minimenu_filter_player	interface_settings_side	configs/settings_side.varbit	medium	settings stem
-varbit	11525	varbit_settings_minimenu_filter_target	interface_settings_side	configs/settings_side.varbit	medium	settings stem
-varbit	11531	varbit_settings_minimenu_filter_use	interface_settings_side	configs/settings_side.varbit	medium	settings stem
-varbit	11524	varbit_settings_minimenu_filter_visual_feedback	interface_settings_side	configs/settings_side.varbit	medium	settings stem
-varbit	71	varbit_settings_minimenu_scrollbar_toggle	interface_settings_side	configs/settings_side.varbit	medium	settings stem
-varbit	11523	varbit_settings_minimenu_spacing	interface_settings_side	configs/settings_side.varbit	medium	settings stem
-varbit	11522	varbit_settings_minimenu_start_index	interface_settings_side	configs/settings_side.varbit	medium	settings stem
-varbit	11520	varbit_settings_minimenu_start_index_toggle	interface_settings_side	configs/settings_side.varbit	medium	settings stem
-varbit	16116	varbit_settings_mobile_show_filter_stones_enabled	interface_settings_side	configs/settings_side.varbit	medium	settings stem
-varbit	19735	varbit_settings_music_default_track_on_area_entry	interface_music	configs/music.varbit	high	music player settings
-varbit	19732	varbit_settings_music_player_disable_text_shadow	interface_music	configs/music.varbit	high	music player settings
-varbit	19733	varbit_settings_music_player_hide_tracks	interface_music	configs/music.varbit	high	music player settings
-varbit	14711	varbit_settings_muspah_messages	bosses/boss_muspah	configs/muspah.varbit	medium	muspah message setting
-varbit	19615	varbit_settings_new_menu_interface	sailing	configs/sailing.varbit	low	sailing setting; alt settings tab
-varbit	19646	varbit_settings_new_menu_transparent_interface_disabled	sailing	configs/sailing.varbit	low	sailing setting; alt settings tab
-varbit	11558	varbit_settings_osm_hotkeys_open_sidepanels_on_left	interface_chrome	configs/chrome.varbit	medium	osm hotkeys chrome
-varbit	11559	varbit_settings_osm_hotkeys_show_empty_hotkeys	interface_chrome	configs/chrome.varbit	medium	osm hotkeys chrome
-varbit	16775	varbit_settings_quest_rating_prompts_ever_changed	interface_questjournal	configs/questjournal.varbit	high	questlist varp
-varbit	19647	varbit_settings_runepouch_loadout_names_disabled	interface_bank	configs/bank.varbit	low	rune pouch loadout names
-varbit	18142	varbit_settings_sailing_charting_popup	sailing	configs/sailing.varbit	low	sailing setting; alt settings tab
-varbit	18143	varbit_settings_sailing_dropitem_warning	sailing	configs/sailing.varbit	low	sailing setting; alt settings tab
-varbit	18131	varbit_settings_sailing_side_panel_onlyonboat	sailing	configs/sailing.varbit	low	sailing setting; alt settings tab
-varbit	11624	varbit_settings_sailing_wind_on_orb_disabled	sailing	configs/sailing.varbit	low	sailing setting; alt settings tab
-varbit	16619	varbit_settings_sd_beta_enabled	interface_settings_side	configs/settings_side.varbit	medium	settings stem
-varbit	9657	varbit_settings_selected_setting	interface_settings_side	configs/settings_side.varbit	medium	settings stem
-varbit	14816	varbit_settings_textfield_csv_modal_opened	interface_settings_side	configs/settings_side.varbit	medium	settings stem
-varbit	10988	varbit_settings_transmit_pronouns	interface_settings_side	configs/settings_side.varbit	medium	settings stem
-varbit	75	varbit_settings_warning_confirmation_charter_ships	transport_charter	configs/transport_charter.varbit	medium	charter ships warning
-varbit	16621	varbit_settings_world_map_hotkey_disabled	interface_settings_side	configs/settings_side.varbit	medium	settings stem
-varbit	14709	varbit_show_dialogue_in_chatbox	interface_chat	configs/chat.varbit	medium	chatbox display option
-varbit	14710	varbit_show_mesbox_in_chatbox	interface_chat	configs/chat.varbit	medium	chatbox display option
-varbit	12135	varbit_side_container_steel	interface_chrome	configs/chrome.varbit	medium	chrome frame varp
-varbit	4609	varbit_side_transparency	interface_chrome	configs/chrome.varbit	medium	chrome frame varp
-varbit	19683	varbit_sigil_of_agile_fortune_state	minigames/minigame_deadman	configs/deadman.varbit	medium	sigil varp deadman
-varbit	19710	varbit_sigil_of_automation_state	minigames/minigame_deadman	configs/deadman.varbit	medium	sigil varp deadman
-varbit	19709	varbit_sigil_of_conclusion_state	minigames/minigame_deadman	configs/deadman.varbit	medium	sigil varp deadman
-varbit	16635	varbit_soc_citizen	quests/quest_shadowsofcustodia	configs/quest_shadowsofcustodia.varbit	high	soc stem; varp
-varbit	19685	varbit_sigil_of_deception_state	minigames/minigame_deadman	configs/deadman.varbit	medium	sigil varp deadman
-varbit	19698	varbit_sigil_of_deft_strikes_state	minigames/minigame_deadman	configs/deadman.varbit	medium	sigil varp deadman
-varbit	19695	varbit_sigil_of_devotion_state	minigames/minigame_deadman	configs/deadman.varbit	medium	sigil varp deadman
-varbit	19719	varbit_sigil_of_devotion_toggle	minigames/minigame_deadman	configs/deadman.varbit	medium	sigil varp deadman
-varbit	19712	varbit_sigil_of_efficiency_state	minigames/minigame_deadman	configs/deadman.varbit	medium	sigil varp deadman
-varbit	19704	varbit_sigil_of_enhanced_harvest_state	minigames/minigame_deadman	configs/deadman.varbit	medium	sigil varp deadman
-varbit	19714	varbit_sigil_of_enhanced_harvest_toggle	minigames/minigame_deadman	configs/deadman.varbit	medium	sigil varp deadman
-varbit	19711	varbit_sigil_of_eternal_belief_state	minigames/minigame_deadman	configs/deadman.varbit	medium	sigil varp deadman
-varbit	19694	varbit_sigil_of_faith_state	minigames/minigame_deadman	configs/deadman.varbit	medium	sigil varp deadman
-varbit	19684	varbit_sigil_of_hoarding_state	minigames/minigame_deadman	configs/deadman.varbit	medium	sigil varp deadman
-varbit	19686	varbit_sigil_of_lithe_state	minigames/minigame_deadman	configs/deadman.varbit	medium	sigil varp deadman
-varbit	11188	varbit_mag_portions_sauce	quests/quest_meatandgreet	configs/quest_meatandgreet.varbit	high	varp meatandgreet
-varbit	19703	varbit_sigil_of_meticulousness_state	minigames/minigame_deadman	configs/deadman.varbit	medium	sigil varp deadman
-varbit	19693	varbit_sigil_of_nature_state	minigames/minigame_deadman	configs/deadman.varbit	medium	sigil varp deadman
-varbit	19700	varbit_sigil_of_onslaught_state	minigames/minigame_deadman	configs/deadman.varbit	medium	sigil varp deadman
-varbit	19708	varbit_sigil_of_remote_storage_state	minigames/minigame_deadman	configs/deadman.varbit	medium	sigil varp deadman
-varbit	19718	varbit_sigil_of_remote_storage_toggle	minigames/minigame_deadman	configs/deadman.varbit	medium	sigil varp deadman
-varbit	19697	varbit_sigil_of_resistance_state	minigames/minigame_deadman	configs/deadman.varbit	medium	sigil varp deadman
-varbit	19701	varbit_sigil_of_restoration_state	minigames/minigame_deadman	configs/deadman.varbit	medium	sigil varp deadman
-varbit	19713	varbit_sigil_of_revoked_limitation_state	minigames/minigame_deadman	configs/deadman.varbit	medium	sigil varp deadman
-varbit	19706	varbit_sigil_of_slaughter_state	minigames/minigame_deadman	configs/deadman.varbit	medium	sigil varp deadman
-varbit	19716	varbit_sigil_of_slaughter_toggle	minigames/minigame_deadman	configs/deadman.varbit	medium	sigil varp deadman
-varbit	19696	varbit_sigil_of_the_alchemaniac_state	minigames/minigame_deadman	configs/deadman.varbit	medium	sigil varp deadman
-varbit	19699	varbit_sigil_of_the_augmented_thrall_state	minigames/minigame_deadman	configs/deadman.varbit	medium	sigil varp deadman
-varbit	19687	varbit_sigil_of_the_food_master_state	minigames/minigame_deadman	configs/deadman.varbit	medium	sigil varp deadman
-varbit	19691	varbit_sigil_of_the_hunter_state	minigames/minigame_deadman	configs/deadman.varbit	medium	sigil varp deadman
-varbit	19692	varbit_sigil_of_the_infernal_chef_state	minigames/minigame_deadman	configs/deadman.varbit	medium	sigil varp deadman
-varbit	19689	varbit_sigil_of_the_potion_master_state	minigames/minigame_deadman	configs/deadman.varbit	medium	sigil varp deadman
-varbit	19690	varbit_sigil_of_the_treasure_hunter_state	minigames/minigame_deadman	configs/deadman.varbit	medium	sigil varp deadman
-varbit	19688	varbit_sigil_of_the_well_fed_state	minigames/minigame_deadman	configs/deadman.varbit	medium	sigil varp deadman
-varbit	19702	varbit_sigil_of_titanium_state	minigames/minigame_deadman	configs/deadman.varbit	medium	sigil varp deadman
-varbit	19707	varbit_sigil_of_woodcraft_state	minigames/minigame_deadman	configs/deadman.varbit	medium	sigil varp deadman
-varbit	19717	varbit_sigil_of_woodcraft_toggle	minigames/minigame_deadman	configs/deadman.varbit	medium	sigil varp deadman
-varbit	5961	varbit_singleway_plus_indicator	interface_chrome	configs/chrome.varbit	medium	chrome frame varp
-varbit	14520	varbit_sinsofthefather_speedrun_trophies	quests/quest_sinsofthefather	configs/quest_sinsofthefather.varbit	medium	quest name speedrun
-varbit	19568	varbit_sleve_mcdichael_met	sailing	configs/sailing.varbit	high	sailing varp salvaging
-varbit	15029	varbit_sliding_cipher_current_value	quests/quest_deserttreasureii	configs/quest_deserttreasureii.varbit	low	near ids dt2 content; cipher puzzle
-varbit	603	varbit_small_essence_pouch	skill_runecraft	configs/runecraft.varbit	high	pouch varp runecraft
-varbit	2088	varbit_small_essence_pouch_type	skill_runecraft	configs/runecraft.varbit	high	pouch varp runecraft
-varbit	3203	varbit_snow_loc_shape	areas/area_karamja	configs/karamja.varbit	low	gublinch event; near gublinch_state
-varbit	14521	varbit_songoftheelves_speedrun_trophies	quests/quest_songoftheelves	configs/quest_songoftheelves.varbit	medium	quest name speedrun
-varbit	9794	varbit_soul_wars_activity_value	minigames/minigame_soul_wars	configs/soul_wars.varbit	high	soul_wars stem
-varbit	11764	varbit_soul_wars_clan_challenge_accept	minigames/minigame_soul_wars	configs/soul_wars.varbit	high	soul_wars stem
-varbit	9850	varbit_soul_wars_east_gy_alignment	minigames/minigame_soul_wars	configs/soul_wars.varbit	high	soul_wars stem
-varbit	3813	varbit_soul_wars_east_gy_contested	minigames/minigame_soul_wars	configs/soul_wars.varbit	high	soul_wars stem
-varbit	3810	varbit_soul_wars_east_gy_holder	minigames/minigame_soul_wars	configs/soul_wars.varbit	high	soul_wars stem
-varbit	9849	varbit_soul_wars_obelisk_alignment	minigames/minigame_soul_wars	configs/soul_wars.varbit	high	soul_wars stem
-varbit	3812	varbit_soul_wars_obelisk_contested	minigames/minigame_soul_wars	configs/soul_wars.varbit	high	soul_wars stem
-varbit	3809	varbit_soul_wars_obelisk_holder	minigames/minigame_soul_wars	configs/soul_wars.varbit	high	soul_wars stem
-varbit	17838	varbit_slayer_blocked_konar_3	skill_slayer	configs/slayer.varbit	high	family slayer_blocked
-varbit	9852	varbit_soul_wars_west_gy_alignment	minigames/minigame_soul_wars	configs/soul_wars.varbit	high	soul_wars stem
-varbit	3814	varbit_soul_wars_west_gy_contested	minigames/minigame_soul_wars	configs/soul_wars.varbit	high	soul_wars stem
-varbit	3811	varbit_soul_wars_west_gy_holder	minigames/minigame_soul_wars	configs/soul_wars.varbit	high	soul_wars stem
-varbit	1463	varbit_spectator_toplevel_enabled	interface_chrome	configs/chrome.varbit	low	spectator toplevel
-varbit	13631	varbit_speedrunning_beta_tester	quests	configs/quests.varbit	medium	speedrun trophy totals
-varbit	13632	varbit_speedrunning_bronze_trophies	quests	configs/quests.varbit	medium	speedrun trophy totals
-varbit	6543	varbit_speedrunning_diamond_trophies	quests	configs/quests.varbit	medium	speedrun trophy totals
+varbit	17969	varbit_rune_pouch_loadout_e_rune3	interface_bank	bank.varbit	medium	used by bank cs2; rune pouch
+varbit	17970	varbit_rune_pouch_loadout_e_rune4	interface_bank	bank.varbit	medium	used by bank cs2; rune pouch
+varbit	17997	varbit_rune_pouch_loadout_e_rune1_bitsa	interface_bank	bank.varbit	medium	used by bank cs2; rune pouch
+varbit	18003	varbit_rune_pouch_loadout_e_rune1_bitsb	interface_bank	bank.varbit	medium	used by bank cs2; rune pouch
+varbit	18000	varbit_rune_pouch_loadout_e_rune2_bitsa	interface_bank	bank.varbit	medium	used by bank cs2; rune pouch
+varbit	18004	varbit_rune_pouch_loadout_e_rune2_bitsb	interface_bank	bank.varbit	medium	used by bank cs2; rune pouch
+varbit	17987	varbit_rune_pouch_loadout_f_cap1	interface_bank	bank.varbit	medium	used by bank cs2; rune pouch
+varbit	17989	varbit_rune_pouch_loadout_f_cap2	interface_bank	bank.varbit	medium	used by bank cs2; rune pouch
+varbit	17990	varbit_rune_pouch_loadout_f_cap3	interface_bank	bank.varbit	medium	used by bank cs2; rune pouch
+varbit	17992	varbit_rune_pouch_loadout_f_cap4	interface_bank	bank.varbit	medium	used by bank cs2; rune pouch
+varbit	17971	varbit_rune_pouch_loadout_f_rune1	interface_bank	bank.varbit	medium	used by bank cs2; rune pouch
+varbit	17973	varbit_rune_pouch_loadout_f_rune2	interface_bank	bank.varbit	medium	used by bank cs2; rune pouch
+varbit	17974	varbit_rune_pouch_loadout_f_rune3	interface_bank	bank.varbit	medium	used by bank cs2; rune pouch
+varbit	17975	varbit_rune_pouch_loadout_f_rune4	interface_bank	bank.varbit	medium	used by bank cs2; rune pouch
+varbit	17993	varbit_rune_pouch_loadout_g_cap1	interface_bank	bank.varbit	medium	used by bank cs2; rune pouch
+varbit	17995	varbit_rune_pouch_loadout_g_cap2	interface_bank	bank.varbit	medium	used by bank cs2; rune pouch
+varbit	17996	varbit_rune_pouch_loadout_g_cap3	interface_bank	bank.varbit	medium	used by bank cs2; rune pouch
+varbit	17998	varbit_rune_pouch_loadout_g_cap4	interface_bank	bank.varbit	medium	used by bank cs2; rune pouch
+varbit	17977	varbit_rune_pouch_loadout_g_rune1	interface_bank	bank.varbit	medium	used by bank cs2; rune pouch
+varbit	17978	varbit_rune_pouch_loadout_g_rune2	interface_bank	bank.varbit	medium	used by bank cs2; rune pouch
+varbit	17979	varbit_rune_pouch_loadout_g_rune3	interface_bank	bank.varbit	medium	used by bank cs2; rune pouch
+varbit	17981	varbit_rune_pouch_loadout_g_rune4	interface_bank	bank.varbit	medium	used by bank cs2; rune pouch
+varbit	17999	varbit_rune_pouch_loadout_h_cap1	interface_bank	bank.varbit	medium	used by bank cs2; rune pouch
+varbit	18001	varbit_rune_pouch_loadout_h_cap2	interface_bank	bank.varbit	medium	used by bank cs2; rune pouch
+varbit	18002	varbit_rune_pouch_loadout_h_cap4	interface_bank	bank.varbit	medium	used by bank cs2; rune pouch
+varbit	17988	varbit_rune_pouch_loadout_h_cap3_bitsa	interface_bank	bank.varbit	medium	used by bank cs2; rune pouch
+varbit	17991	varbit_rune_pouch_loadout_h_cap3_bitsb	interface_bank	bank.varbit	medium	used by bank cs2; rune pouch
+varbit	17994	varbit_rune_pouch_loadout_h_cap3_bitsc	interface_bank	bank.varbit	medium	used by bank cs2; rune pouch
+varbit	17982	varbit_rune_pouch_loadout_h_rune1	interface_bank	bank.varbit	medium	used by bank cs2; rune pouch
+varbit	17983	varbit_rune_pouch_loadout_h_rune2	interface_bank	bank.varbit	medium	used by bank cs2; rune pouch
+varbit	17985	varbit_rune_pouch_loadout_h_rune3	interface_bank	bank.varbit	medium	used by bank cs2; rune pouch
+varbit	17986	varbit_rune_pouch_loadout_h_rune4	interface_bank	bank.varbit	medium	used by bank cs2; rune pouch
+varbit	18008	varbit_rune_pouch_loadout_i_cap1	interface_bank	bank.varbit	medium	used by bank cs2; rune pouch
+varbit	18012	varbit_rune_pouch_loadout_i_cap2	interface_bank	bank.varbit	medium	used by bank cs2; rune pouch
+varbit	18013	varbit_rune_pouch_loadout_i_cap3	interface_bank	bank.varbit	medium	used by bank cs2; rune pouch
+varbit	18014	varbit_rune_pouch_loadout_i_cap4	interface_bank	bank.varbit	medium	used by bank cs2; rune pouch
+varbit	18005	varbit_rune_pouch_loadout_i_rune3	interface_bank	bank.varbit	medium	used by bank cs2; rune pouch
+varbit	18006	varbit_rune_pouch_loadout_i_rune4	interface_bank	bank.varbit	medium	used by bank cs2; rune pouch
+varbit	18020	varbit_rune_pouch_loadout_i_rune1_bitsa	interface_bank	bank.varbit	medium	used by bank cs2; rune pouch
+varbit	18021	varbit_rune_pouch_loadout_i_rune1_bitsb	interface_bank	bank.varbit	medium	used by bank cs2; rune pouch
+varbit	18019	varbit_rune_pouch_loadout_i_rune2_bitsa	interface_bank	bank.varbit	medium	used by bank cs2; rune pouch
+varbit	18022	varbit_rune_pouch_loadout_i_rune2_bitsb	interface_bank	bank.varbit	medium	used by bank cs2; rune pouch
+varbit	18015	varbit_rune_pouch_loadout_j_cap2	interface_bank	bank.varbit	medium	used by bank cs2; rune pouch
+varbit	18016	varbit_rune_pouch_loadout_j_cap3	interface_bank	bank.varbit	medium	used by bank cs2; rune pouch
+varbit	18017	varbit_rune_pouch_loadout_j_cap4	interface_bank	bank.varbit	medium	used by bank cs2; rune pouch
+varbit	18018	varbit_rune_pouch_loadout_j_cap1	interface_bank	bank.varbit	medium	used by bank cs2; rune pouch
+varbit	18007	varbit_rune_pouch_loadout_j_rune1	interface_bank	bank.varbit	medium	used by bank cs2; rune pouch
+varbit	18009	varbit_rune_pouch_loadout_j_rune2	interface_bank	bank.varbit	medium	used by bank cs2; rune pouch
+varbit	18010	varbit_rune_pouch_loadout_j_rune3	interface_bank	bank.varbit	medium	used by bank cs2; rune pouch
+varbit	18011	varbit_rune_pouch_loadout_j_rune4	interface_bank	bank.varbit	medium	used by bank cs2; rune pouch
+varbit	15375	varbit_rune_pouch_quantity_5	skill_magic	magic.varbit	medium	family_home rune pouch magic
+varbit	15376	varbit_rune_pouch_quantity_6	skill_magic	magic.varbit	medium	family_home rune pouch magic
+varbit	15373	varbit_rune_pouch_type_5	skill_magic	magic.varbit	medium	family_home rune pouch magic
+varbit	15374	varbit_rune_pouch_type_6	skill_magic	magic.varbit	medium	family_home rune pouch magic
+varbit	1771	varbit_runefest_2014_emote	interface_emote	emote.varbit	medium	emote varbit
+varbit	11031	varbit_runenergy_autoenable	interface_settings_side	settings_side.varbit	medium	settings option
+varbit	8119	varbit_has_displayname_transmitter	interface_account	account.varbit	low	account name transmit; many users
+varbit	19596	varbit_salvaging_rare_broken_compass_claimed	sailing	sailing.varbit	high	sailing varp salvaging
+varbit	19598	varbit_salvaging_rare_broken_sextant_claimed	sailing	sailing.varbit	high	sailing varp salvaging
+varbit	19595	varbit_salvaging_rare_dull_knife_claimed	sailing	sailing.varbit	high	sailing varp salvaging
+varbit	19594	varbit_salvaging_rare_mouldy_block_claimed	sailing	sailing.varbit	high	sailing varp salvaging
+varbit	19600	varbit_salvaging_rare_mouldy_doll_claimed	sailing	sailing.varbit	high	sailing varp salvaging
+varbit	19597	varbit_salvaging_rare_rusty_coin_claimed	sailing	sailing.varbit	high	sailing varp salvaging
+varbit	19593	varbit_salvaging_rare_rusty_locket_claimed	sailing	sailing.varbit	high	sailing varp salvaging
+varbit	1403	varbit_ratcatch_withdrawfrom_kingrat	quests/quest_ratcatchers	quest_ratcatchers.varbit	high	ratcatch stem
+varbit	19599	varbit_salvaging_rare_smashed_mirror_claimed	sailing	sailing.varbit	high	sailing varp salvaging
+varbit	15575	varbit_sangvesti_bank_door	areas/area_vampyrium	vampyrium.varbit	high	sangvesti stem; varp
+varbit	15642	varbit_sangvesti_bank_door_found	areas/area_vampyrium	vampyrium.varbit	high	sangvesti stem; varp
+varbit	15673	varbit_sangvesti_basic_house_2_door_found	areas/area_vampyrium	vampyrium.varbit	high	sangvesti stem; varp
+varbit	15674	varbit_sangvesti_basic_house_3_door_found	areas/area_vampyrium	vampyrium.varbit	high	sangvesti stem; varp
+varbit	15570	varbit_sangvesti_basic_house_door	areas/area_vampyrium	vampyrium.varbit	high	sangvesti stem; varp
+varbit	15637	varbit_sangvesti_basic_house_door_found	areas/area_vampyrium	vampyrium.varbit	high	sangvesti stem; varp
+varbit	15569	varbit_sangvesti_blacksmith_door	areas/area_vampyrium	vampyrium.varbit	high	sangvesti stem; varp
+varbit	15636	varbit_sangvesti_blacksmith_door_found	areas/area_vampyrium	vampyrium.varbit	high	sangvesti stem; varp
+varbit	15590	varbit_sangvesti_chapel_back_door_1	areas/area_vampyrium	vampyrium.varbit	high	sangvesti stem; varp
+varbit	15591	varbit_sangvesti_chapel_back_door_2	areas/area_vampyrium	vampyrium.varbit	high	sangvesti stem; varp
+varbit	15633	varbit_sangvesti_chapel_back_door_1_found	areas/area_vampyrium	vampyrium.varbit	high	sangvesti stem; varp
+varbit	15634	varbit_sangvesti_chapel_back_door_2_found	areas/area_vampyrium	vampyrium.varbit	high	sangvesti stem; varp
+varbit	15587	varbit_sangvesti_clothes_shop_back_door	areas/area_vampyrium	vampyrium.varbit	high	sangvesti stem; varp
+varbit	15630	varbit_sangvesti_clothes_shop_back_door_found	areas/area_vampyrium	vampyrium.varbit	high	sangvesti stem; varp
+varbit	15629	varbit_sangvesti_clothes_shop_door_found	areas/area_vampyrium	vampyrium.varbit	high	sangvesti stem; varp
+varbit	15579	varbit_sangvesti_fancy_house_1_back_door	areas/area_vampyrium	vampyrium.varbit	high	sangvesti stem; varp
+varbit	15646	varbit_sangvesti_fancy_house_1_back_door_found	areas/area_vampyrium	vampyrium.varbit	high	sangvesti stem; varp
+varbit	15578	varbit_sangvesti_fancy_house_1_door	areas/area_vampyrium	vampyrium.varbit	high	sangvesti stem; varp
+varbit	15645	varbit_sangvesti_fancy_house_1_door_found	areas/area_vampyrium	vampyrium.varbit	high	sangvesti stem; varp
+varbit	15582	varbit_sangvesti_fancy_house_2_back_door	areas/area_vampyrium	vampyrium.varbit	high	sangvesti stem; varp
+varbit	15668	varbit_sangvesti_fancy_house_2_back_door_found	areas/area_vampyrium	vampyrium.varbit	high	sangvesti stem; varp
+varbit	15581	varbit_sangvesti_fancy_house_2_door	areas/area_vampyrium	vampyrium.varbit	high	sangvesti stem; varp
+varbit	15667	varbit_sangvesti_fancy_house_2_door_found	areas/area_vampyrium	vampyrium.varbit	high	sangvesti stem; varp
+varbit	15589	varbit_sangvesti_fancy_house_3_back_door	areas/area_vampyrium	vampyrium.varbit	high	sangvesti stem; varp
+varbit	15632	varbit_sangvesti_fancy_house_3_back_door_found	areas/area_vampyrium	vampyrium.varbit	high	sangvesti stem; varp
+varbit	15588	varbit_sangvesti_fancy_house_3_door	areas/area_vampyrium	vampyrium.varbit	high	sangvesti stem; varp
+varbit	15631	varbit_sangvesti_fancy_house_3_door_found	areas/area_vampyrium	vampyrium.varbit	high	sangvesti stem; varp
+varbit	15584	varbit_sangvesti_food_shop_back_door	areas/area_vampyrium	vampyrium.varbit	high	sangvesti stem; varp
+varbit	15670	varbit_sangvesti_food_shop_back_door_found	areas/area_vampyrium	vampyrium.varbit	high	sangvesti stem; varp
+varbit	15583	varbit_sangvesti_food_shop_door	areas/area_vampyrium	vampyrium.varbit	high	sangvesti stem; varp
+varbit	15669	varbit_sangvesti_food_shop_door_found	areas/area_vampyrium	vampyrium.varbit	high	sangvesti stem; varp
+varbit	15672	varbit_sangvesti_general_store_door_found	areas/area_vampyrium	vampyrium.varbit	high	sangvesti stem; varp
+varbit	15679	varbit_sangvesti_hint_basic_house_3	areas/area_vampyrium	vampyrium.varbit	high	sangvesti stem; varp
+varbit	15683	varbit_sangvesti_hint_blacksmith	areas/area_vampyrium	vampyrium.varbit	high	sangvesti stem; varp
+varbit	15677	varbit_sangvesti_hint_chapel	areas/area_vampyrium	vampyrium.varbit	high	sangvesti stem; varp
+varbit	15681	varbit_sangvesti_hint_clothes_shop	areas/area_vampyrium	vampyrium.varbit	high	sangvesti stem; varp
+varbit	15675	varbit_sangvesti_hint_fancy_house_3	areas/area_vampyrium	vampyrium.varbit	high	sangvesti stem; varp
+varbit	15682	varbit_sangvesti_hint_fancy_house_1	areas/area_vampyrium	vampyrium.varbit	high	sangvesti stem; varp
+varbit	15678	varbit_sangvesti_hint_food_shop	areas/area_vampyrium	vampyrium.varbit	high	sangvesti stem; varp
+varbit	15680	varbit_sangvesti_hint_pub	areas/area_vampyrium	vampyrium.varbit	high	sangvesti stem; varp
+varbit	15676	varbit_sangvesti_hint_vitur_manor	areas/area_vampyrium	vampyrium.varbit	high	sangvesti stem; varp
+varbit	15576	varbit_sangvesti_interior_bank_door	areas/area_vampyrium	vampyrium.varbit	high	sangvesti stem; varp
+varbit	15643	varbit_sangvesti_interior_bank_door_found	areas/area_vampyrium	vampyrium.varbit	high	sangvesti stem; varp
+varbit	15574	varbit_sangvesti_myrmel_manor_back_door	areas/area_vampyrium	vampyrium.varbit	high	sangvesti stem; varp
+varbit	15641	varbit_sangvesti_myrmel_manor_back_door_found	areas/area_vampyrium	vampyrium.varbit	high	sangvesti stem; varp
+varbit	15573	varbit_sangvesti_myrmel_manor_door	areas/area_vampyrium	vampyrium.varbit	high	sangvesti stem; varp
+varbit	15640	varbit_sangvesti_myrmel_manor_door_found	areas/area_vampyrium	vampyrium.varbit	high	sangvesti stem; varp
+varbit	15572	varbit_sangvesti_pub_back_door	areas/area_vampyrium	vampyrium.varbit	high	sangvesti stem; varp
+varbit	15639	varbit_sangvesti_pub_back_door_found	areas/area_vampyrium	vampyrium.varbit	high	sangvesti stem; varp
+varbit	15597	varbit_sangvesti_pub_barrel_1_filled	areas/area_vampyrium	vampyrium.varbit	high	sangvesti stem; varp
+varbit	15598	varbit_sangvesti_pub_barrel_2_filled	areas/area_vampyrium	vampyrium.varbit	high	sangvesti stem; varp
+varbit	15599	varbit_sangvesti_pub_barrel_3_filled	areas/area_vampyrium	vampyrium.varbit	high	sangvesti stem; varp
+varbit	15571	varbit_sangvesti_pub_door	areas/area_vampyrium	vampyrium.varbit	high	sangvesti stem; varp
+varbit	15638	varbit_sangvesti_pub_door_found	areas/area_vampyrium	vampyrium.varbit	high	sangvesti stem; varp
+varbit	15577	varbit_sangvesti_shadum_manor_door	areas/area_vampyrium	vampyrium.varbit	high	sangvesti stem; varp
+varbit	15644	varbit_sangvesti_shadum_manor_door_found	areas/area_vampyrium	vampyrium.varbit	high	sangvesti stem; varp
+varbit	15635	varbit_sangvesti_trapdoor_found	areas/area_vampyrium	vampyrium.varbit	high	sangvesti stem; varp
+varbit	15580	varbit_sangvesti_vitur_manor_door	areas/area_vampyrium	vampyrium.varbit	high	sangvesti stem; varp
+varbit	15666	varbit_sangvesti_vitur_manor_door_found	areas/area_vampyrium	vampyrium.varbit	high	sangvesti stem; varp
+varbit	15064	varbit_sanity	bosses/boss_dt2	dt2.varbit	medium	whisperer sanity; varp
+varbit	821	varbit_secret_ghost6_backstory	quests/quest_curseoftheemptylord	quest_curseoftheemptylord.varbit	medium	secret_ghost stem; varp is viking
+varbit	815	varbit_secret_ghost_randomiser	quests/quest_curseoftheemptylord	quest_curseoftheemptylord.varbit	medium	secret_ghost stem; varp is viking
+varbit	8171	varbit_seed_vault_category	interface_farming	farming.varbit	high	seed vault farming interface
+varbit	8172	varbit_seed_vault_fave1	interface_farming	farming.varbit	high	seed vault farming interface
+varbit	8173	varbit_seed_vault_fave2	interface_farming	farming.varbit	high	seed vault farming interface
+varbit	8174	varbit_seed_vault_fave3	interface_farming	farming.varbit	high	seed vault farming interface
+varbit	8175	varbit_seed_vault_fave4	interface_farming	farming.varbit	high	seed vault farming interface
+varbit	8176	varbit_seed_vault_fave5	interface_farming	farming.varbit	high	seed vault farming interface
+varbit	8177	varbit_seed_vault_fave6	interface_farming	farming.varbit	high	seed vault farming interface
+varbit	8178	varbit_seed_vault_fave7	interface_farming	farming.varbit	high	seed vault farming interface
+varbit	8179	varbit_seed_vault_fave8	interface_farming	farming.varbit	high	seed vault farming interface
+varbit	5983	varbit_settings_barbarian_potion_makex	skill_herblore	herblore.varbit	medium	barbarian potion make-x
+varbit	17869	varbit_settings_birdhouse_seed_warning_enabled	sailing	sailing.varbit	low	sailing setting; alt settings tab
+varbit	17939	varbit_settings_ca_open_last_interface_disabled	interface_settings_side	settings_side.varbit	medium	settings stem
+varbit	19614	varbit_settings_cargo_hold_privacy	sailing	sailing.varbit	low	sailing setting; alt settings tab
+varbit	18144	varbit_settings_cargo_in_hold_warning	sailing	sailing.varbit	low	sailing setting; alt settings tab
+varbit	12384	varbit_settings_chat_timestamps	interface_settings_side	settings_side.varbit	medium	settings stem
+varbit	12284	varbit_settings_colour_modal_opened	interface_settings_side	settings_side.varbit	medium	settings stem
+varbit	1532	varbit_handsand_serum	quests/quest_handinthesand	quest_handinthesand.varbit	high	varp handsand
+varbit	18132	varbit_settings_colourful_fade_disabled	sailing	sailing.varbit	low	sailing setting; alt settings tab
+varbit	16235	varbit_settings_didyouknow_disabled	interface_settings_side	settings_side.varbit	medium	settings stem
+varbit	16774	varbit_settings_disable_quest_rating_prompts	interface_questjournal	questjournal.varbit	high	questlist varp
+varbit	9665	varbit_settings_disable_tooltip_in_interface	interface_settings_side	settings_side.varbit	medium	settings stem
+varbit	19648	varbit_settings_fairyring_mobile_keyboard_autoopen_disabled	interface_settings_side	settings_side.varbit	medium	settings stem
+varbit	17797	varbit_settings_farming_dig_disable_warning	skill_farming	farming.varbit	medium	farming warning
+varbit	9776	varbit_settings_gravestone_autoequip	interface_settings_side	settings_side.varbit	medium	settings stem
+varbit	16856	varbit_settings_hardcore_broadcast_level	interface_settings_side	settings_side.varbit	medium	settings stem
+varbit	10748	varbit_settings_hd_beta_enabled	interface_settings_side	settings_side.varbit	medium	settings stem
+varbit	10731	varbit_settings_hit_sounds	interface_settings_side	settings_side.varbit	medium	settings stem
+varbit	14195	varbit_settings_hitsplat_threshold	interface_settings_side	settings_side.varbit	medium	settings stem
+varbit	17772	varbit_settings_interface_resizing	interface_settings_side	settings_side.varbit	medium	settings stem
+varbit	10385	varbit_settings_ironman_cargo_warning	sailing	sailing.varbit	low	sailing setting; alt settings tab
+varbit	11532	varbit_settings_minimenu_filter_cancel	interface_settings_side	settings_side.varbit	medium	settings stem
+varbit	11533	varbit_settings_minimenu_filter_examine	interface_settings_side	settings_side.varbit	medium	settings stem
+varbit	11529	varbit_settings_minimenu_filter_global_click	interface_settings_side	settings_side.varbit	medium	settings stem
+varbit	11527	varbit_settings_minimenu_filter_interface	interface_settings_side	settings_side.varbit	medium	settings stem
+varbit	11530	varbit_settings_minimenu_filter_player	interface_settings_side	settings_side.varbit	medium	settings stem
+varbit	11525	varbit_settings_minimenu_filter_target	interface_settings_side	settings_side.varbit	medium	settings stem
+varbit	11531	varbit_settings_minimenu_filter_use	interface_settings_side	settings_side.varbit	medium	settings stem
+varbit	11524	varbit_settings_minimenu_filter_visual_feedback	interface_settings_side	settings_side.varbit	medium	settings stem
+varbit	71	varbit_settings_minimenu_scrollbar_toggle	interface_settings_side	settings_side.varbit	medium	settings stem
+varbit	11523	varbit_settings_minimenu_spacing	interface_settings_side	settings_side.varbit	medium	settings stem
+varbit	11522	varbit_settings_minimenu_start_index	interface_settings_side	settings_side.varbit	medium	settings stem
+varbit	11520	varbit_settings_minimenu_start_index_toggle	interface_settings_side	settings_side.varbit	medium	settings stem
+varbit	16116	varbit_settings_mobile_show_filter_stones_enabled	interface_settings_side	settings_side.varbit	medium	settings stem
+varbit	19735	varbit_settings_music_default_track_on_area_entry	interface_music	music.varbit	high	music player settings
+varbit	19732	varbit_settings_music_player_disable_text_shadow	interface_music	music.varbit	high	music player settings
+varbit	19733	varbit_settings_music_player_hide_tracks	interface_music	music.varbit	high	music player settings
+varbit	14711	varbit_settings_muspah_messages	bosses/boss_muspah	muspah.varbit	medium	muspah message setting
+varbit	19615	varbit_settings_new_menu_interface	sailing	sailing.varbit	low	sailing setting; alt settings tab
+varbit	19646	varbit_settings_new_menu_transparent_interface_disabled	sailing	sailing.varbit	low	sailing setting; alt settings tab
+varbit	11558	varbit_settings_osm_hotkeys_open_sidepanels_on_left	interface_chrome	chrome.varbit	medium	osm hotkeys chrome
+varbit	11559	varbit_settings_osm_hotkeys_show_empty_hotkeys	interface_chrome	chrome.varbit	medium	osm hotkeys chrome
+varbit	16775	varbit_settings_quest_rating_prompts_ever_changed	interface_questjournal	questjournal.varbit	high	questlist varp
+varbit	19647	varbit_settings_runepouch_loadout_names_disabled	interface_bank	bank.varbit	low	rune pouch loadout names
+varbit	18142	varbit_settings_sailing_charting_popup	sailing	sailing.varbit	low	sailing setting; alt settings tab
+varbit	18143	varbit_settings_sailing_dropitem_warning	sailing	sailing.varbit	low	sailing setting; alt settings tab
+varbit	18131	varbit_settings_sailing_side_panel_onlyonboat	sailing	sailing.varbit	low	sailing setting; alt settings tab
+varbit	11624	varbit_settings_sailing_wind_on_orb_disabled	sailing	sailing.varbit	low	sailing setting; alt settings tab
+varbit	16619	varbit_settings_sd_beta_enabled	interface_settings_side	settings_side.varbit	medium	settings stem
+varbit	9657	varbit_settings_selected_setting	interface_settings_side	settings_side.varbit	medium	settings stem
+varbit	14816	varbit_settings_textfield_csv_modal_opened	interface_settings_side	settings_side.varbit	medium	settings stem
+varbit	10988	varbit_settings_transmit_pronouns	interface_settings_side	settings_side.varbit	medium	settings stem
+varbit	75	varbit_settings_warning_confirmation_charter_ships	transport_charter	transport_charter.varbit	medium	charter ships warning
+varbit	16621	varbit_settings_world_map_hotkey_disabled	interface_settings_side	settings_side.varbit	medium	settings stem
+varbit	14709	varbit_show_dialogue_in_chatbox	interface_chat	chat.varbit	medium	chatbox display option
+varbit	14710	varbit_show_mesbox_in_chatbox	interface_chat	chat.varbit	medium	chatbox display option
+varbit	12135	varbit_side_container_steel	interface_chrome	chrome.varbit	medium	chrome frame varp
+varbit	4609	varbit_side_transparency	interface_chrome	chrome.varbit	medium	chrome frame varp
+varbit	19683	varbit_sigil_of_agile_fortune_state	minigames/minigame_deadman	deadman.varbit	medium	sigil varp deadman
+varbit	19710	varbit_sigil_of_automation_state	minigames/minigame_deadman	deadman.varbit	medium	sigil varp deadman
+varbit	19709	varbit_sigil_of_conclusion_state	minigames/minigame_deadman	deadman.varbit	medium	sigil varp deadman
+varbit	16635	varbit_soc_citizen	quests/quest_shadowsofcustodia	quest_shadowsofcustodia.varbit	high	soc stem; varp
+varbit	19685	varbit_sigil_of_deception_state	minigames/minigame_deadman	deadman.varbit	medium	sigil varp deadman
+varbit	19698	varbit_sigil_of_deft_strikes_state	minigames/minigame_deadman	deadman.varbit	medium	sigil varp deadman
+varbit	19695	varbit_sigil_of_devotion_state	minigames/minigame_deadman	deadman.varbit	medium	sigil varp deadman
+varbit	19719	varbit_sigil_of_devotion_toggle	minigames/minigame_deadman	deadman.varbit	medium	sigil varp deadman
+varbit	19712	varbit_sigil_of_efficiency_state	minigames/minigame_deadman	deadman.varbit	medium	sigil varp deadman
+varbit	19704	varbit_sigil_of_enhanced_harvest_state	minigames/minigame_deadman	deadman.varbit	medium	sigil varp deadman
+varbit	19714	varbit_sigil_of_enhanced_harvest_toggle	minigames/minigame_deadman	deadman.varbit	medium	sigil varp deadman
+varbit	19711	varbit_sigil_of_eternal_belief_state	minigames/minigame_deadman	deadman.varbit	medium	sigil varp deadman
+varbit	19694	varbit_sigil_of_faith_state	minigames/minigame_deadman	deadman.varbit	medium	sigil varp deadman
+varbit	19684	varbit_sigil_of_hoarding_state	minigames/minigame_deadman	deadman.varbit	medium	sigil varp deadman
+varbit	19686	varbit_sigil_of_lithe_state	minigames/minigame_deadman	deadman.varbit	medium	sigil varp deadman
+varbit	11188	varbit_mag_portions_sauce	quests/quest_meatandgreet	quest_meatandgreet.varbit	high	varp meatandgreet
+varbit	19703	varbit_sigil_of_meticulousness_state	minigames/minigame_deadman	deadman.varbit	medium	sigil varp deadman
+varbit	19693	varbit_sigil_of_nature_state	minigames/minigame_deadman	deadman.varbit	medium	sigil varp deadman
+varbit	19700	varbit_sigil_of_onslaught_state	minigames/minigame_deadman	deadman.varbit	medium	sigil varp deadman
+varbit	19708	varbit_sigil_of_remote_storage_state	minigames/minigame_deadman	deadman.varbit	medium	sigil varp deadman
+varbit	19718	varbit_sigil_of_remote_storage_toggle	minigames/minigame_deadman	deadman.varbit	medium	sigil varp deadman
+varbit	19697	varbit_sigil_of_resistance_state	minigames/minigame_deadman	deadman.varbit	medium	sigil varp deadman
+varbit	19701	varbit_sigil_of_restoration_state	minigames/minigame_deadman	deadman.varbit	medium	sigil varp deadman
+varbit	19713	varbit_sigil_of_revoked_limitation_state	minigames/minigame_deadman	deadman.varbit	medium	sigil varp deadman
+varbit	19706	varbit_sigil_of_slaughter_state	minigames/minigame_deadman	deadman.varbit	medium	sigil varp deadman
+varbit	19716	varbit_sigil_of_slaughter_toggle	minigames/minigame_deadman	deadman.varbit	medium	sigil varp deadman
+varbit	19696	varbit_sigil_of_the_alchemaniac_state	minigames/minigame_deadman	deadman.varbit	medium	sigil varp deadman
+varbit	19699	varbit_sigil_of_the_augmented_thrall_state	minigames/minigame_deadman	deadman.varbit	medium	sigil varp deadman
+varbit	19687	varbit_sigil_of_the_food_master_state	minigames/minigame_deadman	deadman.varbit	medium	sigil varp deadman
+varbit	19691	varbit_sigil_of_the_hunter_state	minigames/minigame_deadman	deadman.varbit	medium	sigil varp deadman
+varbit	19692	varbit_sigil_of_the_infernal_chef_state	minigames/minigame_deadman	deadman.varbit	medium	sigil varp deadman
+varbit	19689	varbit_sigil_of_the_potion_master_state	minigames/minigame_deadman	deadman.varbit	medium	sigil varp deadman
+varbit	19690	varbit_sigil_of_the_treasure_hunter_state	minigames/minigame_deadman	deadman.varbit	medium	sigil varp deadman
+varbit	19688	varbit_sigil_of_the_well_fed_state	minigames/minigame_deadman	deadman.varbit	medium	sigil varp deadman
+varbit	19702	varbit_sigil_of_titanium_state	minigames/minigame_deadman	deadman.varbit	medium	sigil varp deadman
+varbit	19707	varbit_sigil_of_woodcraft_state	minigames/minigame_deadman	deadman.varbit	medium	sigil varp deadman
+varbit	19717	varbit_sigil_of_woodcraft_toggle	minigames/minigame_deadman	deadman.varbit	medium	sigil varp deadman
+varbit	5961	varbit_singleway_plus_indicator	interface_chrome	chrome.varbit	medium	chrome frame varp
+varbit	14520	varbit_sinsofthefather_speedrun_trophies	quests/quest_sinsofthefather	quest_sinsofthefather.varbit	medium	quest name speedrun
+varbit	19568	varbit_sleve_mcdichael_met	sailing	sailing.varbit	high	sailing varp salvaging
+varbit	15029	varbit_sliding_cipher_current_value	quests/quest_deserttreasureii	quest_deserttreasureii.varbit	low	near ids dt2 content; cipher puzzle
+varbit	603	varbit_small_essence_pouch	skill_runecraft	runecraft.varbit	high	pouch varp runecraft
+varbit	2088	varbit_small_essence_pouch_type	skill_runecraft	runecraft.varbit	high	pouch varp runecraft
+varbit	3203	varbit_snow_loc_shape	areas/area_karamja	karamja.varbit	low	gublinch event; near gublinch_state
+varbit	14521	varbit_songoftheelves_speedrun_trophies	quests/quest_songoftheelves	quest_songoftheelves.varbit	medium	quest name speedrun
+varbit	9794	varbit_soul_wars_activity_value	minigames/minigame_soul_wars	soul_wars.varbit	high	soul_wars stem
+varbit	11764	varbit_soul_wars_clan_challenge_accept	minigames/minigame_soul_wars	soul_wars.varbit	high	soul_wars stem
+varbit	9850	varbit_soul_wars_east_gy_alignment	minigames/minigame_soul_wars	soul_wars.varbit	high	soul_wars stem
+varbit	3813	varbit_soul_wars_east_gy_contested	minigames/minigame_soul_wars	soul_wars.varbit	high	soul_wars stem
+varbit	3810	varbit_soul_wars_east_gy_holder	minigames/minigame_soul_wars	soul_wars.varbit	high	soul_wars stem
+varbit	9849	varbit_soul_wars_obelisk_alignment	minigames/minigame_soul_wars	soul_wars.varbit	high	soul_wars stem
+varbit	3812	varbit_soul_wars_obelisk_contested	minigames/minigame_soul_wars	soul_wars.varbit	high	soul_wars stem
+varbit	3809	varbit_soul_wars_obelisk_holder	minigames/minigame_soul_wars	soul_wars.varbit	high	soul_wars stem
+varbit	17838	varbit_slayer_blocked_konar_3	skill_slayer	slayer.varbit	high	family slayer_blocked
+varbit	9852	varbit_soul_wars_west_gy_alignment	minigames/minigame_soul_wars	soul_wars.varbit	high	soul_wars stem
+varbit	3814	varbit_soul_wars_west_gy_contested	minigames/minigame_soul_wars	soul_wars.varbit	high	soul_wars stem
+varbit	3811	varbit_soul_wars_west_gy_holder	minigames/minigame_soul_wars	soul_wars.varbit	high	soul_wars stem
+varbit	1463	varbit_spectator_toplevel_enabled	interface_chrome	chrome.varbit	low	spectator toplevel
+varbit	13631	varbit_speedrunning_beta_tester	quests	quests.varbit	medium	speedrun trophy totals
+varbit	13632	varbit_speedrunning_bronze_trophies	quests	quests.varbit	medium	speedrun trophy totals
+varbit	6543	varbit_speedrunning_diamond_trophies	quests	quests.varbit	medium	speedrun trophy totals

@@ -30,11 +30,11 @@
 --      same press, framing, re-aim and far-side logic player.attack and
 --      use_on's second phase use.  The client sends OPNPCT with the spell's
 --      component; the server runs `[apnpct,magic_spellbook:<spell>]`
---      (skill_combat/scripts/player/player_magic.rs2) -> ~pvm_default_spell.
+--      (skill_combat/osrs243/player/player_magic.rs2) -> ~pvm_default_spell.
 --   4. The server's answer, which is what this verb settles on:
 --        - a REFUSAL sentence in the chat ring.  "You do not have enough
 --          <Rune> Runes to cast this spell." is its own word, `no_runes`
---          (skill_magic/scripts/magic.rs2 [proc,check_spell_requirements]);
+--          (skill_magic/osrs243/magic.rs2 [proc,check_spell_requirements]);
 --          the level/members/immune/frozen sentences and the engine's
 --          single-way pair (QD.ATTACK_REFUSAL_LINES) are `refused`.
 --        - the CAST itself: ~pvm_spell_cast deletes the runes and pays the
@@ -96,7 +96,7 @@ QD.player.SPELL_NO_RUNES_PATTERN = "^You do not have enough (.-) Runes to cast t
 -- [proc,pvm_freeze_allowed]).  The engine's own single-way refusals are
 -- QD.ATTACK_REFUSAL_LINES (combat.lua) and its unreachable-target line is
 -- QD.player.CLICK_REFUSAL_LINES (pointer.lua); both are checked beside these.
--- The last three are Crumble Undead's own (skill_combat/scripts/player/
+-- The last three are Crumble Undead's own (skill_combat/osrs243/player/
 -- spells/crumble_undead.rs2 [proc,pvm_crumble_undead]); the "only affects"
 -- line read as `timeout` "the cast never ran" on Slash Bash, four casts in a
 -- row, until seam22 read the chat pane in the -FAIL shot
@@ -110,14 +110,14 @@ QD.player.SPELL_REFUSAL_LINES = {
     "Crumble Undead has no effect on the Draugen.",
     "This spell only affects skeletons, zombies, ghosts and shades.",
     -- A cast on a GROUND OBJ or a LOC (seam23, QD.player._cast_on_world):
-    -- Telekinetic Grab's own sentences (skill_magic/scripts/spells/
+    -- Telekinetic Grab's own sentences (skill_magic/osrs243/spells/
     -- telegrab.rs2 [label,magic_spell_telegrab]: the telegrab_disabled param,
     -- a stack that left before the grab landed -- runes and XP already
     -- paid, nothing gained -- and ~pickup_obj_check_for_space's
     -- ~inv_no_space_message, player/messages.rs2), the Charge Orb family's
-    -- (skill_magic/scripts/spells/charge_orb.rs2 [label,
+    -- (skill_magic/osrs243/spells/charge_orb.rs2 [label,
     -- magic_spell_charge_orb]) and the Lunar farming spells'
-    -- (skill_magic/scripts/spells/farming_spells.rs2).
+    -- (skill_magic/osrs243/spells/farming_spells.rs2).
     "You can't cast this spell on that object.",
     "Too late - it's gone!",
     "You don't have enough inventory space.",
@@ -1368,7 +1368,7 @@ end
 -- ------------------------------------------------------------ a SELF-CAST
 --
 -- SEAM self_cast_and_moving_multinpc_press (seam28, 2026-09-29).  Plague
--- City's reward is the Ardougne Teleport gate (skill_magic/scripts/spells/
+-- City's reward is the Ardougne Teleport gate (skill_magic/osrs243/spells/
 -- teleport.rs2:16-23, from LostCity teleport.rs2): before %elenaquest reaches
 -- ^elena_complete the spell answers "You must have completed Plague City to
 -- use this spell.", after it and before the scroll is read "You havn't learnt

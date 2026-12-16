@@ -99,7 +99,7 @@ enum	3057	enum_3057	stay	-	high	only unhomed struct/enum/pet owners
 enum	3058	enum_3058	stay	-	high	only unhomed struct/enum/pet owners
 enum	3059	enum_3059	stay	-	high	only unhomed struct/enum/pet owners
 enum	3076	enum_3076	stay	-	high	only unhomed struct/enum/pet owners
-enum	3077	enum_3077	skill_construction	configs/construction.enum	medium	single script folder hint
+enum	3077	enum_3077	skill_construction	construction.enum	medium	single script folder hint
 enum	3078	enum_3078	stay	-	high	only unhomed struct/enum/pet owners
 enum	3079	enum_3079	stay	-	high	only unhomed struct/enum/pet owners
 enum	3080	enum_3080	stay	-	high	only unhomed struct/enum/pet owners

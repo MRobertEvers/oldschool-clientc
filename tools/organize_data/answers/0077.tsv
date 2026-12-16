@@ -1,90 +1,90 @@
 type	id	name	home_folder	home_file	confidence	reason
-obj	21835	deadman_level99_lamp	minigames/minigame_deadman	configs/deadman.obj	high	stem deadman
-obj	13302	deadman_loot_key0	minigames/minigame_deadman	configs/deadman.obj	high	stem deadman
-obj	13303	deadman_loot_key1	minigames/minigame_deadman	configs/deadman.obj	high	stem deadman
-obj	13304	deadman_loot_key2	minigames/minigame_deadman	configs/deadman.obj	high	stem deadman
-obj	13305	deadman_loot_key3	minigames/minigame_deadman	configs/deadman.obj	high	stem deadman
-obj	13306	deadman_loot_key4	minigames/minigame_deadman	configs/deadman.obj	high	stem deadman
-obj	34607	deadman_ma2_zaros_cape	minigames/minigame_deadman	configs/deadman.obj	high	stem deadman
-obj	30676	deadman_nimbleness_charm	minigames/minigame_deadman	configs/deadman.obj	high	stem deadman
-obj	29643	deadman_overload_chitin	minigames/minigame_deadman	configs/deadman.obj	high	stem deadman
-obj	29646	deadman_points	minigames/minigame_deadman	configs/deadman.obj	high	stem deadman
-obj	28551	deadman_quest_lamp_tier_1	minigames/minigame_deadman	configs/deadman.obj	high	stem deadman
-obj	28552	deadman_quest_lamp_tier_2	minigames/minigame_deadman	configs/deadman.obj	high	stem deadman
-obj	28553	deadman_quest_lamp_tier_3	minigames/minigame_deadman	configs/deadman.obj	high	stem deadman
-obj	28554	deadman_quest_lamp_tier_4	minigames/minigame_deadman	configs/deadman.obj	high	stem deadman
-obj	33004	deadman_quest_lamp_tier_5	minigames/minigame_deadman	configs/deadman.obj	high	stem deadman
-obj	33005	deadman_quest_lamp_tier_6	minigames/minigame_deadman	configs/deadman.obj	high	stem deadman
-obj	33006	deadman_quest_lamp_tier_7	minigames/minigame_deadman	configs/deadman.obj	high	stem deadman
-obj	33007	deadman_quest_lamp_tier_8	minigames/minigame_deadman	configs/deadman.obj	high	stem deadman
-obj	33008	deadman_quest_lamp_tier_9	minigames/minigame_deadman	configs/deadman.obj	high	stem deadman
-obj	33009	deadman_quest_lamp_tier_10	minigames/minigame_deadman	configs/deadman.obj	high	stem deadman
-obj	34059	deadman_quest_lamp_tier_11	minigames/minigame_deadman	configs/deadman.obj	high	stem deadman
-obj	29619	deadman_rug	minigames/minigame_deadman	configs/deadman.obj	high	stem deadman
-obj	33010	deadman_ruinous_powers_book	minigames/minigame_deadman	configs/deadman.obj	high	stem deadman
-obj	33065	deadman_skull	minigames/minigame_deadman	configs/deadman.obj	high	stem deadman
-obj	33063	deadman_starter_cape	minigames/minigame_deadman	configs/deadman.obj	high	stem deadman
-obj	22330	deadman_starter_pack	minigames/minigame_deadman	configs/deadman.obj	high	stem deadman
-obj	26149	deadman_starter_tuna	minigames/minigame_deadman	configs/deadman.obj	high	stem deadman
-obj	30679	deadman_stockpiling_charm	minigames/minigame_deadman	configs/deadman.obj	high	stem deadman
-obj	13666	deadman_tournament_teletab	minigames/minigame_deadman	configs/deadman.obj	high	stem deadman
-obj	22582	deadman_tutor_icon_dummy	minigames/minigame_deadman	configs/deadman.obj	high	stem deadman
-obj	30685	deadman_vulnerability_charm	minigames/minigame_deadman	configs/deadman.obj	high	stem deadman
-obj	6711	deal_blindweed	quests/quest_rumdeal	configs/rumdeal.obj	high	stem deal; scripts rumdeal
-obj	6710	deal_blindweed_seed	quests/quest_rumdeal	configs/rumdeal.obj	high	stem deal; scripts rumdeal
-obj	6719	deal_bucket_swill	quests/quest_rumdeal	configs/rumdeal.obj	high	stem deal; scripts rumdeal
-obj	6716	deal_karamthulhu	quests/quest_rumdeal	configs/rumdeal.obj	high	stem deal; scripts rumdeal
-obj	6721	deal_rusty_scimitar	quests/quest_rumdeal	configs/rumdeal.obj	high	stem deal; scripts rumdeal
-obj	6720	deal_slayer_gloves	quests/quest_rumdeal	configs/rumdeal.obj	high	stem deal; scripts rumdeal
-obj	6715	deal_slugling	quests/quest_rumdeal	configs/rumdeal.obj	high	stem deal; scripts rumdeal
-obj	6718	deal_spider_body	quests/quest_rumdeal	configs/rumdeal.obj	high	stem deal; scripts rumdeal
-obj	6712	deal_stagnant_bucket	quests/quest_rumdeal	configs/rumdeal.obj	high	stem deal; scripts rumdeal
-obj	6713	deal_wrench	quests/quest_rumdeal	configs/rumdeal.obj	high	stem deal; scripts rumdeal
-obj	6714	deal_wrench_blessed	quests/quest_rumdeal	configs/rumdeal.obj	high	stem deal; scripts rumdeal
-obj	30806	death_charge_scroll	minigames/minigame_chasm_of_fire	configs/chasm_of_fire.obj	medium	scripts chasm_of_fire
-obj	12540	deerstalker	minigames/game_trail	configs/trail.obj	medium	trail reward
-obj	6496	delphinium_seed_2	skill_farming	configs/farming.obj	medium	farming seed variant
-obj	6497	delphinium_seed_3	skill_farming	configs/farming.obj	medium	farming seed variant
-obj	6498	delphinium_seed_4	skill_farming	configs/farming.obj	medium	farming seed variant
-obj	6499	delphinium_seed_5	skill_farming	configs/farming.obj	medium	farming seed variant
-obj	34749	demon_slayer_lamp	quests/quest_demon	configs/demon.obj	medium	demon slayer lamp script
-obj	23294	demon_slippers	minigames/game_trail	configs/trail.obj	medium	trail reward
-obj	31111	demon_tear	skill_woodcutting	configs/woodcutting.obj	medium	woodcutting dbrow demon tear
-obj	30800	demonic_tallow	minigames/minigame_chasm_of_fire	configs/chasm_of_fire.obj	medium	scripts chasm_of_fire
-obj	30795	demonic_tallow_barrel_full	minigames/minigame_chasm_of_fire	configs/chasm_of_fire.obj	medium	scripts chasm_of_fire
-obj	30798	demonic_tallow_barrel_var	minigames/minigame_chasm_of_fire	configs/chasm_of_fire.obj	medium	scripts chasm_of_fire
-obj	13133	desert_amulet_easy	areas/area_desert	configs/desert.obj	medium	desert diary amulets
-obj	13136	desert_amulet_elite	areas/area_desert	configs/desert.obj	medium	desert diary amulets
-obj	13135	desert_amulet_hard	areas/area_desert	configs/desert.obj	medium	desert diary amulets
-obj	13134	desert_amulet_medium	areas/area_desert	configs/desert.obj	medium	desert diary amulets
-obj	1837	desert_boots	general	configs/desert_clothing.obj	medium	used by many quests and shops
-obj	9735	desert_goat_horn	skill_herblore	configs/herblore.obj	medium	herblore grind dbrow
-obj	1835	desert_robe	general	configs/desert_clothing.obj	medium	used by many quests and shops
-obj	1833	desert_shirt	general	configs/desert_clothing.obj	medium	used by many quests and shops
-obj	30640	desiccated_page	areas/area_guthixian_archive	configs/guthixian_archive.obj	medium	script guthixian_archive
-obj	6818	devious_bowsword	quests/quest_deviousminds	configs/deviousminds.obj	high	stem devious; scripts
-obj	6821	devious_glowingorb	quests/quest_deviousminds	configs/deviousminds.obj	high	stem devious; scripts
-obj	6819	devious_glowingpouch	quests/quest_deviousminds	configs/deviousminds.obj	high	stem devious; scripts
-obj	26906	devious_glowingpouch_colossal	quests/quest_deviousminds	configs/deviousminds.obj	high	stem devious; scripts
-obj	6820	devious_relic_fragment_saradomin	quests/quest_deviousminds	configs/deviousminds.obj	high	stem devious; scripts
-obj	6817	devious_slenderblade	quests/quest_deviousminds	configs/deviousminds.obj	high	stem devious; scripts
-obj	30773	diabolic_worms	minigames/minigame_chasm_of_fire	configs/chasm_of_fire.obj	medium	scripts chasm_of_fire
-obj	13145	diary_easy_lamp	interface_diaries	configs/diaries.obj	medium	diary reward lamps
-obj	13148	diary_elite_lamp	interface_diaries	configs/diaries.obj	medium	diary reward lamps
-obj	13147	diary_hard_lamp	interface_diaries	configs/diaries.obj	medium	diary reward lamps
-obj	13146	diary_med_lamp	interface_diaries	configs/diaries.obj	medium	diary reward lamps
-obj	5343	dibber	skill_farming	configs/farming.obj	medium	farming tool
-obj	27281	divine_rune_pouch	skill_magic	configs/magic.obj	medium	rune pouch scripts magic
-obj	27509	divine_rune_pouch_trouver	skill_magic	configs/magic.obj	medium	rune pouch scripts magic
-obj	28826	dizanas_quiver_broken	minigames/minigame_colosseum	configs/colosseum.obj	medium	Dizana quiver from colosseum
-obj	28828	dizanas_quiver_infinite_broken	minigames/minigame_colosseum	configs/colosseum.obj	medium	Dizana quiver from colosseum
-obj	33528	dizanas_quiver_infinite_trouver_broken	minigames/minigame_colosseum	configs/colosseum.obj	medium	Dizana quiver from colosseum
-obj	33530	dizanas_quiver_infinite_trouver_mangled	minigames/minigame_colosseum	configs/colosseum.obj	medium	Dizana quiver from colosseum
-obj	33524	dizanas_quiver_trouver_broken	minigames/minigame_colosseum	configs/colosseum.obj	medium	Dizana quiver from colosseum
-obj	33526	dizanas_quiver_trouver_mangled	minigames/minigame_colosseum	configs/colosseum.obj	medium	Dizana quiver from colosseum
-obj	21826	dmm_ref_hat	minigames/minigame_deadman	configs/deadman.obj	high	stem deadman
-obj	21832	dmm_ref_legs	minigames/minigame_deadman	configs/deadman.obj	high	stem deadman
-obj	21829	dmm_ref_torso	minigames/minigame_deadman	configs/deadman.obj	high	stem deadman
+obj	21835	deadman_level99_lamp	minigames/minigame_deadman	deadman.obj	high	stem deadman
+obj	13302	deadman_loot_key0	minigames/minigame_deadman	deadman.obj	high	stem deadman
+obj	13303	deadman_loot_key1	minigames/minigame_deadman	deadman.obj	high	stem deadman
+obj	13304	deadman_loot_key2	minigames/minigame_deadman	deadman.obj	high	stem deadman
+obj	13305	deadman_loot_key3	minigames/minigame_deadman	deadman.obj	high	stem deadman
+obj	13306	deadman_loot_key4	minigames/minigame_deadman	deadman.obj	high	stem deadman
+obj	34607	deadman_ma2_zaros_cape	minigames/minigame_deadman	deadman.obj	high	stem deadman
+obj	30676	deadman_nimbleness_charm	minigames/minigame_deadman	deadman.obj	high	stem deadman
+obj	29643	deadman_overload_chitin	minigames/minigame_deadman	deadman.obj	high	stem deadman
+obj	29646	deadman_points	minigames/minigame_deadman	deadman.obj	high	stem deadman
+obj	28551	deadman_quest_lamp_tier_1	minigames/minigame_deadman	deadman.obj	high	stem deadman
+obj	28552	deadman_quest_lamp_tier_2	minigames/minigame_deadman	deadman.obj	high	stem deadman
+obj	28553	deadman_quest_lamp_tier_3	minigames/minigame_deadman	deadman.obj	high	stem deadman
+obj	28554	deadman_quest_lamp_tier_4	minigames/minigame_deadman	deadman.obj	high	stem deadman
+obj	33004	deadman_quest_lamp_tier_5	minigames/minigame_deadman	deadman.obj	high	stem deadman
+obj	33005	deadman_quest_lamp_tier_6	minigames/minigame_deadman	deadman.obj	high	stem deadman
+obj	33006	deadman_quest_lamp_tier_7	minigames/minigame_deadman	deadman.obj	high	stem deadman
+obj	33007	deadman_quest_lamp_tier_8	minigames/minigame_deadman	deadman.obj	high	stem deadman
+obj	33008	deadman_quest_lamp_tier_9	minigames/minigame_deadman	deadman.obj	high	stem deadman
+obj	33009	deadman_quest_lamp_tier_10	minigames/minigame_deadman	deadman.obj	high	stem deadman
+obj	34059	deadman_quest_lamp_tier_11	minigames/minigame_deadman	deadman.obj	high	stem deadman
+obj	29619	deadman_rug	minigames/minigame_deadman	deadman.obj	high	stem deadman
+obj	33010	deadman_ruinous_powers_book	minigames/minigame_deadman	deadman.obj	high	stem deadman
+obj	33065	deadman_skull	minigames/minigame_deadman	deadman.obj	high	stem deadman
+obj	33063	deadman_starter_cape	minigames/minigame_deadman	deadman.obj	high	stem deadman
+obj	22330	deadman_starter_pack	minigames/minigame_deadman	deadman.obj	high	stem deadman
+obj	26149	deadman_starter_tuna	minigames/minigame_deadman	deadman.obj	high	stem deadman
+obj	30679	deadman_stockpiling_charm	minigames/minigame_deadman	deadman.obj	high	stem deadman
+obj	13666	deadman_tournament_teletab	minigames/minigame_deadman	deadman.obj	high	stem deadman
+obj	22582	deadman_tutor_icon_dummy	minigames/minigame_deadman	deadman.obj	high	stem deadman
+obj	30685	deadman_vulnerability_charm	minigames/minigame_deadman	deadman.obj	high	stem deadman
+obj	6711	deal_blindweed	quests/quest_rumdeal	rumdeal.obj	high	stem deal; scripts rumdeal
+obj	6710	deal_blindweed_seed	quests/quest_rumdeal	rumdeal.obj	high	stem deal; scripts rumdeal
+obj	6719	deal_bucket_swill	quests/quest_rumdeal	rumdeal.obj	high	stem deal; scripts rumdeal
+obj	6716	deal_karamthulhu	quests/quest_rumdeal	rumdeal.obj	high	stem deal; scripts rumdeal
+obj	6721	deal_rusty_scimitar	quests/quest_rumdeal	rumdeal.obj	high	stem deal; scripts rumdeal
+obj	6720	deal_slayer_gloves	quests/quest_rumdeal	rumdeal.obj	high	stem deal; scripts rumdeal
+obj	6715	deal_slugling	quests/quest_rumdeal	rumdeal.obj	high	stem deal; scripts rumdeal
+obj	6718	deal_spider_body	quests/quest_rumdeal	rumdeal.obj	high	stem deal; scripts rumdeal
+obj	6712	deal_stagnant_bucket	quests/quest_rumdeal	rumdeal.obj	high	stem deal; scripts rumdeal
+obj	6713	deal_wrench	quests/quest_rumdeal	rumdeal.obj	high	stem deal; scripts rumdeal
+obj	6714	deal_wrench_blessed	quests/quest_rumdeal	rumdeal.obj	high	stem deal; scripts rumdeal
+obj	30806	death_charge_scroll	minigames/minigame_chasm_of_fire	chasm_of_fire.obj	medium	scripts chasm_of_fire
+obj	12540	deerstalker	minigames/game_trail	trail.obj	medium	trail reward
+obj	6496	delphinium_seed_2	skill_farming	farming.obj	medium	farming seed variant
+obj	6497	delphinium_seed_3	skill_farming	farming.obj	medium	farming seed variant
+obj	6498	delphinium_seed_4	skill_farming	farming.obj	medium	farming seed variant
+obj	6499	delphinium_seed_5	skill_farming	farming.obj	medium	farming seed variant
+obj	34749	demon_slayer_lamp	quests/quest_demon	demon.obj	medium	demon slayer lamp script
+obj	23294	demon_slippers	minigames/game_trail	trail.obj	medium	trail reward
+obj	31111	demon_tear	skill_woodcutting	woodcutting.obj	medium	woodcutting dbrow demon tear
+obj	30800	demonic_tallow	minigames/minigame_chasm_of_fire	chasm_of_fire.obj	medium	scripts chasm_of_fire
+obj	30795	demonic_tallow_barrel_full	minigames/minigame_chasm_of_fire	chasm_of_fire.obj	medium	scripts chasm_of_fire
+obj	30798	demonic_tallow_barrel_var	minigames/minigame_chasm_of_fire	chasm_of_fire.obj	medium	scripts chasm_of_fire
+obj	13133	desert_amulet_easy	areas/area_desert	desert.obj	medium	desert diary amulets
+obj	13136	desert_amulet_elite	areas/area_desert	desert.obj	medium	desert diary amulets
+obj	13135	desert_amulet_hard	areas/area_desert	desert.obj	medium	desert diary amulets
+obj	13134	desert_amulet_medium	areas/area_desert	desert.obj	medium	desert diary amulets
+obj	1837	desert_boots	general	desert_clothing.obj	medium	used by many quests and shops
+obj	9735	desert_goat_horn	skill_herblore	herblore.obj	medium	herblore grind dbrow
+obj	1835	desert_robe	general	desert_clothing.obj	medium	used by many quests and shops
+obj	1833	desert_shirt	general	desert_clothing.obj	medium	used by many quests and shops
+obj	30640	desiccated_page	areas/area_guthixian_archive	guthixian_archive.obj	medium	script guthixian_archive
+obj	6818	devious_bowsword	quests/quest_deviousminds	deviousminds.obj	high	stem devious; scripts
+obj	6821	devious_glowingorb	quests/quest_deviousminds	deviousminds.obj	high	stem devious; scripts
+obj	6819	devious_glowingpouch	quests/quest_deviousminds	deviousminds.obj	high	stem devious; scripts
+obj	26906	devious_glowingpouch_colossal	quests/quest_deviousminds	deviousminds.obj	high	stem devious; scripts
+obj	6820	devious_relic_fragment_saradomin	quests/quest_deviousminds	deviousminds.obj	high	stem devious; scripts
+obj	6817	devious_slenderblade	quests/quest_deviousminds	deviousminds.obj	high	stem devious; scripts
+obj	30773	diabolic_worms	minigames/minigame_chasm_of_fire	chasm_of_fire.obj	medium	scripts chasm_of_fire
+obj	13145	diary_easy_lamp	interface_diaries	diaries.obj	medium	diary reward lamps
+obj	13148	diary_elite_lamp	interface_diaries	diaries.obj	medium	diary reward lamps
+obj	13147	diary_hard_lamp	interface_diaries	diaries.obj	medium	diary reward lamps
+obj	13146	diary_med_lamp	interface_diaries	diaries.obj	medium	diary reward lamps
+obj	5343	dibber	skill_farming	farming.obj	medium	farming tool
+obj	27281	divine_rune_pouch	skill_magic	magic.obj	medium	rune pouch scripts magic
+obj	27509	divine_rune_pouch_trouver	skill_magic	magic.obj	medium	rune pouch scripts magic
+obj	28826	dizanas_quiver_broken	minigames/minigame_colosseum	colosseum.obj	medium	Dizana quiver from colosseum
+obj	28828	dizanas_quiver_infinite_broken	minigames/minigame_colosseum	colosseum.obj	medium	Dizana quiver from colosseum
+obj	33528	dizanas_quiver_infinite_trouver_broken	minigames/minigame_colosseum	colosseum.obj	medium	Dizana quiver from colosseum
+obj	33530	dizanas_quiver_infinite_trouver_mangled	minigames/minigame_colosseum	colosseum.obj	medium	Dizana quiver from colosseum
+obj	33524	dizanas_quiver_trouver_broken	minigames/minigame_colosseum	colosseum.obj	medium	Dizana quiver from colosseum
+obj	33526	dizanas_quiver_trouver_mangled	minigames/minigame_colosseum	colosseum.obj	medium	Dizana quiver from colosseum
+obj	21826	dmm_ref_hat	minigames/minigame_deadman	deadman.obj	high	stem deadman
+obj	21832	dmm_ref_legs	minigames/minigame_deadman	deadman.obj	high	stem deadman
+obj	21829	dmm_ref_torso	minigames/minigame_deadman	deadman.obj	high	stem deadman
 obj	29730	dni23_arms_bare	stay	-	high	unknown content code, no evidence
 obj	29736	dni23_arms_bareshoulders	stay	-	high	unknown content code, no evidence
 obj	29732	dni23_arms_frilly	stay	-	high	unknown content code, no evidence
@@ -101,148 +101,148 @@ obj	29764	dni23_legs_bighem	stay	-	high	unknown content code, no evidence
 obj	29760	dni23_legs_layered	stay	-	high	unknown content code, no evidence
 obj	29744	dni23_legs_leggings	stay	-	high	unknown content code, no evidence
 obj	29756	dni23_legs_longnarrowskirt	stay	-	high	unknown content code, no evidence
-varp	4840	varp_slayer_rewards_blocked_12	skill_slayer	configs/slayer_rewards_blocked.varp	medium	name family slayer rewards
+varp	4840	varp_slayer_rewards_blocked_12	skill_slayer	slayer_rewards_blocked.varp	medium	name family slayer rewards
 obj	29754	dni23_legs_longskirt	stay	-	high	unknown content code, no evidence
 obj	29750	dni23_legs_patched	stay	-	high	unknown content code, no evidence
 obj	29772	dni23_legs_patchedskirt	stay	-	high	unknown content code, no evidence
 obj	29768	dni23_legs_patterned	stay	-	high	unknown content code, no evidence
 obj	29742	dni23_legs_princely	stay	-	high	unknown content code, no evidence
-obj	32988	cargo_crate_fish_red_rock_1	sailing	configs/cargo_crates.obj	medium	sailing cargo crate family
+obj	32988	cargo_crate_fish_red_rock_1	sailing	cargo_crates.obj	medium	sailing cargo crate family
 obj	29748	dni23_legs_ripped	stay	-	high	unknown content code, no evidence
 obj	29762	dni23_legs_sashdots	stay	-	high	unknown content code, no evidence
 obj	29766	dni23_legs_sashtrousers	stay	-	high	unknown content code, no evidence
 obj	29738	dni23_legs_shorts	stay	-	high	unknown content code, no evidence
 obj	29758	dni23_legs_shortskirt	stay	-	high	unknown content code, no evidence
-loc	39792	herb_lantadyme_seed	skill_farming	configs/farming.loc	high	farming herb patch locs
+loc	39792	herb_lantadyme_seed	skill_farming	farming.loc	high	farming herb patch locs
 obj	29746	dni23_legs_sidestripes	stay	-	high	unknown content code, no evidence
 obj	29752	dni23_legs_skirt	stay	-	high	unknown content code, no evidence
 obj	29770	dni23_legs_tornskirt	stay	-	high	unknown content code, no evidence
 obj	29714	dni23_torso_bodice	stay	-	high	unknown content code, no evidence
 obj	29712	dni23_torso_corsetry	stay	-	high	unknown content code, no evidence
-loc	39806	herb_torstol_fullygrown	skill_farming	configs/farming.loc	high	farming herb patch locs
+loc	39806	herb_torstol_fullygrown	skill_farming	farming.loc	high	farming herb patch locs
 obj	29704	dni23_torso_croptops	stay	-	high	unknown content code, no evidence
 obj	29688	dni23_torso_darkbuttons	stay	-	high	unknown content code, no evidence
 obj	29710	dni23_torso_frilly	stay	-	high	unknown content code, no evidence
 obj	29690	dni23_torso_jacket	stay	-	high	unknown content code, no evidence
 obj	29686	dni23_torso_lightbuttons	stay	-	high	unknown content code, no evidence
-npc	1970	troll_block_2	quests/quest_deserttreasure	configs/deserttreasure.npc	high	name family; script deserttreasure
+npc	1970	troll_block_2	quests/quest_deserttreasure	deserttreasure.npc	high	name family; script deserttreasure
 obj	29706	dni23_torso_poloneck	stay	-	high	unknown content code, no evidence
 obj	29698	dni23_torso_princely	stay	-	high	unknown content code, no evidence
 obj	29700	dni23_torso_rippedweskit	stay	-	high	unknown content code, no evidence
 obj	29692	dni23_torso_shirt	stay	-	high	unknown content code, no evidence
 obj	29708	dni23_torso_simple	stay	-	high	unknown content code, no evidence
-varp	5323	varp_music_playlist_2_35	interface_music	configs/music.varp	high	music playlist varp family
+varp	5323	varp_music_playlist_2_35	interface_music	music.varp	high	music playlist varp family
 obj	29694	dni23_torso_stitching	stay	-	high	unknown content code, no evidence
 obj	29702	dni23_torso_tornweskit	stay	-	high	unknown content code, no evidence
 obj	29696	dni23_torso_twotoned	stay	-	high	unknown content code, no evidence
-obj	32914	docking_point_icon_dummy	quests/quest_pandemonium	configs/pandemonium.obj	medium	script pandemonium
-obj	21143	dodgy_necklace	general	configs/dodgy_necklace.obj	medium	used by thieving, magic, general scripts
-obj	22376	dogadilepet	minigames/minigame_cox	configs/cox.obj	medium	pet of mutated guardian of Xeric
-obj	34598	dogq_puppy_one_object	quests/quest_ruffsituation	configs/ruffsituation.obj	high	stem dogq; ruling
-obj	34600	dogq_puppy_three_object	quests/quest_ruffsituation	configs/ruffsituation.obj	high	stem dogq; ruling
-obj	34599	dogq_puppy_two_object	quests/quest_ruffsituation	configs/ruffsituation.obj	high	stem dogq; ruling
-obj	34601	dogq_stray_dog_follower_object	quests/quest_ruffsituation	configs/ruffsituation.obj	high	stem dogq; ruling
-obj	34602	dogq_stuffed_dog	quests/quest_ruffsituation	configs/ruffsituation.obj	high	stem dogq; ruling
-obj	31099	dom_teleport_item	minigames/minigame_dom	configs/dom.obj	high	stem dom; Dom pet
-obj	31101	dom_teleport_item_1	minigames/minigame_dom	configs/dom.obj	high	stem dom; Dom pet
-obj	31102	dom_teleport_item_2	minigames/minigame_dom	configs/dom.obj	high	stem dom; Dom pet
-obj	31103	dom_teleport_item_3	minigames/minigame_dom	configs/dom.obj	high	stem dom; Dom pet
-obj	31104	dom_teleport_item_4	minigames/minigame_dom	configs/dom.obj	high	stem dom; Dom pet
-obj	31105	dom_teleport_item_5	minigames/minigame_dom	configs/dom.obj	high	stem dom; Dom pet
-obj	31130	dompet	minigames/minigame_dom	configs/dom.obj	high	stem dom; Dom pet
-obj	10964	dorgesh_bat_shish	areas/dorgeshkaan	configs/dorgeshkaan.obj	medium	stem dorgesh
-obj	10969	dorgesh_cave_crawler_fillets	areas/dorgeshkaan	configs/dorgeshkaan.obj	medium	stem dorgesh
-obj	10971	dorgesh_cave_eel_sushi	areas/dorgeshkaan	configs/dorgeshkaan.obj	medium	stem dorgesh
-obj	10976	dorgesh_construction_bone	areas/dorgeshkaan	configs/dorgeshkaan.obj	medium	stem dorgesh
-obj	10977	dorgesh_construction_bone_curved	areas/dorgeshkaan	configs/dorgeshkaan.obj	medium	stem dorgesh
-obj	10963	dorgesh_crispy_froglegs	areas/dorgeshkaan	configs/dorgeshkaan.obj	medium	stem dorgesh
-obj	10962	dorgesh_frog_burger	areas/dorgeshkaan	configs/dorgeshkaan.obj	medium	stem dorgesh
-obj	10961	dorgesh_frog_spawn_gumbo	areas/dorgeshkaan	configs/dorgeshkaan.obj	medium	stem dorgesh
-obj	10960	dorgesh_green_gloop_soup	areas/dorgeshkaan	configs/dorgeshkaan.obj	medium	stem dorgesh
-obj	10966	dorgesh_grubs_a_la_mode	areas/dorgeshkaan	configs/dorgeshkaan.obj	medium	stem dorgesh
-obj	10973	dorgesh_light_bulb	skill_crafting	configs/crafting.obj	medium	crafting glassblowing dbrow
-obj	10980	dorgesh_lightbulb_nofilament	skill_crafting	configs/crafting.obj	medium	crafting glassblowing dbrow
-obj	10989	dorgesh_powerstation_battery	areas/dorgeshkaan	configs/dorgeshkaan.obj	medium	stem dorgesh
-obj	10990	dorgesh_powerstation_battery_broken	areas/dorgeshkaan	configs/dorgeshkaan.obj	medium	stem dorgesh
-obj	10983	dorgesh_powerstation_cog	areas/dorgeshkaan	configs/dorgeshkaan.obj	medium	stem dorgesh
-obj	10984	dorgesh_powerstation_cog_broken	areas/dorgeshkaan	configs/dorgeshkaan.obj	medium	stem dorgesh
-obj	10985	dorgesh_powerstation_fuse	areas/dorgeshkaan	configs/dorgeshkaan.obj	medium	stem dorgesh
-obj	10986	dorgesh_powerstation_fuse_broken	areas/dorgeshkaan	configs/dorgeshkaan.obj	medium	stem dorgesh
-obj	10991	dorgesh_powerstation_lever	areas/dorgeshkaan	configs/dorgeshkaan.obj	medium	stem dorgesh
-obj	10992	dorgesh_powerstation_lever_broken	areas/dorgeshkaan	configs/dorgeshkaan.obj	medium	stem dorgesh
-obj	10987	dorgesh_powerstation_meter	areas/dorgeshkaan	configs/dorgeshkaan.obj	medium	stem dorgesh
-obj	10988	dorgesh_powerstation_meter_broken	areas/dorgeshkaan	configs/dorgeshkaan.obj	medium	stem dorgesh
-obj	10993	dorgesh_powerstation_powerbox	areas/dorgeshkaan	configs/dorgeshkaan.obj	medium	stem dorgesh
-obj	10994	dorgesh_powerstation_powerbox_broken	areas/dorgeshkaan	configs/dorgeshkaan.obj	medium	stem dorgesh
-obj	10968	dorgesh_sauteed_mushrooms	areas/dorgeshkaan	configs/dorgeshkaan.obj	medium	stem dorgesh
-obj	10996	dorgesh_snail_shell	areas/dorgeshkaan	configs/dorgeshkaan.obj	medium	stem dorgesh
-obj	10975	dorgesh_spanner	areas/dorgeshkaan	configs/dorgeshkaan.obj	medium	stem dorgesh
-obj	10970	dorgesh_steamed_pond_loach	areas/dorgeshkaan	configs/dorgeshkaan.obj	medium	stem dorgesh
-obj	10978	dorgesh_swamp_weed	areas/dorgeshkaan	configs/dorgeshkaan.obj	medium	stem dorgesh
-obj	10972	dorgesh_teleport_artifact	areas/dorgeshkaan	configs/dorgeshkaan.obj	medium	stem dorgesh
-obj	10995	dorgesh_tortoise_shell	areas/dorgeshkaan	configs/dorgeshkaan.obj	medium	stem dorgesh
-obj	10965	dorgesh_wall_beast_fingers	areas/dorgeshkaan	configs/dorgeshkaan.obj	medium	stem dorgesh
-obj	10967	dorgesh_whole_roasted_frog	areas/dorgeshkaan	configs/dorgeshkaan.obj	medium	stem dorgesh
-obj	10981	dorgesh_wire	areas/dorgeshkaan	configs/dorgeshkaan.obj	medium	stem dorgesh
-obj	29912	doti_butler_tray_a	quests/quest_deathontheisle	configs/deathontheisle.obj	high	stem doti; scripts
-obj	30156	doti_butler_tray_a_villa	quests/quest_deathontheisle	configs/deathontheisle.obj	high	stem doti; scripts
-obj	29913	doti_butler_tray_b	quests/quest_deathontheisle	configs/deathontheisle.obj	high	stem doti; scripts
-obj	30157	doti_butler_tray_b_villa	quests/quest_deathontheisle	configs/deathontheisle.obj	high	stem doti; scripts
-obj	29916	doti_butleruniform	quests/quest_deathontheisle	configs/deathontheisle.obj	high	stem doti; scripts
-obj	29918	doti_butleruniform_legs	quests/quest_deathontheisle	configs/deathontheisle.obj	high	stem doti; scripts
-obj	29915	doti_butleruniform_legs_villa	quests/quest_deathontheisle	configs/deathontheisle.obj	high	stem doti; scripts
-obj	29914	doti_butleruniform_villa	quests/quest_deathontheisle	configs/deathontheisle.obj	high	stem doti; scripts
-obj	29922	doti_casefile	quests/quest_deathontheisle	configs/deathontheisle.obj	high	stem doti; scripts
-obj	29927	doti_contract	quests/quest_deathontheisle	configs/deathontheisle.obj	high	stem doti; scripts
-obj	29925	doti_flask	quests/quest_deathontheisle	configs/deathontheisle.obj	high	stem doti; scripts
-obj	29928	doti_labels	quests/quest_deathontheisle	configs/deathontheisle.obj	high	stem doti; scripts
-obj	29926	doti_letter	quests/quest_deathontheisle	configs/deathontheisle.obj	high	stem doti; scripts
-obj	27012	double_ammo_mould	quests/quest_betweenarock	configs/betweenarock.obj	high	script betweenarock
-obj	28803	dov_base_key	quests/quest_defenderofvarrock	configs/defenderofvarrock.obj	high	stem dov; scripts
-obj	28809	dov_elias_white_follower_obj	quests/quest_defenderofvarrock	configs/defenderofvarrock.obj	high	stem dov; scripts
-obj	28806	dov_imbued_barronite	quests/quest_defenderofvarrock	configs/defenderofvarrock.obj	high	stem dov; scripts
-obj	28804	dov_mist_bottle_empty	quests/quest_defenderofvarrock	configs/defenderofvarrock.obj	high	stem dov; scripts
-obj	28805	dov_mist_bottle_full	quests/quest_defenderofvarrock	configs/defenderofvarrock.obj	high	stem dov; scripts
-obj	28808	dov_name_list	quests/quest_defenderofvarrock	configs/defenderofvarrock.obj	high	stem dov; scripts
-obj	28807	dov_shield_of_arrav	quests/quest_defenderofvarrock	configs/defenderofvarrock.obj	high	stem dov; scripts
-obj	11227	dragon_arrow_p	skill_combat	configs/combat.obj	medium	ammo variants; combat script
-obj	11228	dragon_arrow_p+	skill_combat	configs/combat.obj	medium	ammo variants; combat script
-obj	11229	dragon_arrow_p++	skill_combat	configs/combat.obj	medium	ammo variants; combat script
-obj	11237	dragon_arrowheads	skill_fletching	configs/fletching.obj	medium	fletching products
-obj	11213	dragon_arrows2	skill_combat	configs/combat.obj	medium	ammo variants; combat script
-obj	11214	dragon_arrows3	skill_combat	configs/combat.obj	medium	ammo variants; combat script
-obj	11215	dragon_arrows4	skill_combat	configs/combat.obj	medium	ammo variants; combat script
-obj	11216	dragon_arrows5	skill_combat	configs/combat.obj	medium	ammo variants; combat script
-obj	21924	dragon_bolts_p	skill_combat	configs/combat.obj	medium	ammo variants; combat script
-obj	21926	dragon_bolts_p+	skill_combat	configs/combat.obj	medium	ammo variants; combat script
-obj	21928	dragon_bolts_p++	skill_combat	configs/combat.obj	medium	ammo variants; combat script
-obj	21969	dragon_bolts_unenchanted_diamond	skill_fletching	configs/fletching.obj	medium	fletching products
-obj	21971	dragon_bolts_unenchanted_dragonstone	skill_fletching	configs/fletching.obj	medium	fletching products
-obj	21965	dragon_bolts_unenchanted_emerald	skill_fletching	configs/fletching.obj	medium	fletching products
-obj	21957	dragon_bolts_unenchanted_jade	skill_fletching	configs/fletching.obj	medium	fletching products
-obj	21973	dragon_bolts_unenchanted_onyx	skill_fletching	configs/fletching.obj	medium	fletching products
-obj	21955	dragon_bolts_unenchanted_opal	skill_fletching	configs/fletching.obj	medium	fletching products
-obj	21959	dragon_bolts_unenchanted_pearl	skill_fletching	configs/fletching.obj	medium	fletching products
-obj	21967	dragon_bolts_unenchanted_ruby	skill_fletching	configs/fletching.obj	medium	fletching products
-obj	21963	dragon_bolts_unenchanted_sapphire	skill_fletching	configs/fletching.obj	medium	fletching products
-obj	21961	dragon_bolts_unenchanted_topaz	skill_fletching	configs/fletching.obj	medium	fletching products
-obj	21930	dragon_bolts_unfeathered	skill_fletching	configs/fletching.obj	medium	fletching products
-obj	22124	dragon_bones_superior	skill_prayer	configs/prayer.obj	medium	prayer scripts
-obj	22234	dragon_boots_gold	minigames/game_trail	configs/trail.obj	medium	trail reward
-obj	22231	dragon_boots_kit	minigames/game_trail	configs/trail.obj	medium	trail reward
-obj	32115	dragon_cannon_barrel	sailing	configs/sailing.obj	medium	sailing cannon dbrow
-obj	31916	dragon_cannonball	sailing	configs/sailing.obj	medium	sailing cannon dbrow
-obj	33403	dragon_cannonball_sidepanel	sailing	configs/sailing.obj	medium	sailing cannon dbrow
-obj	12534	dragon_chainbody_kit	minigames/game_trail	configs/trail.obj	medium	trail reward
-obj	31930	dragon_chainshot_cannonball	sailing	configs/sailing.obj	medium	sailing cannon dbrow
-obj	33412	dragon_chainshot_cannonball_sidepanel	sailing	configs/sailing.obj	medium	sailing cannon dbrow
-obj	11232	dragon_dart_tip	skill_fletching	configs/fletching.obj	medium	fletching products
-obj	12538	dragon_full_helm_kit	minigames/game_trail	configs/trail.obj	medium	trail reward
-obj	31944	dragon_incendiary_cannonball	sailing	configs/sailing.obj	medium	sailing cannon dbrow
-obj	33419	dragon_incendiary_cannonball_sidepanel	sailing	configs/sailing.obj	medium	sailing cannon dbrow
-obj	19484	dragon_javelin	skill_fletching	configs/fletching.obj	medium	fletching products
-obj	19582	dragon_javelin_head	skill_fletching	configs/fletching.obj	medium	fletching products
-obj	19486	dragon_javelin_p	skill_combat	configs/combat.obj	medium	ammo variants; combat script
+obj	32914	docking_point_icon_dummy	quests/quest_pandemonium	pandemonium.obj	medium	script pandemonium
+obj	21143	dodgy_necklace	general	dodgy_necklace.obj	medium	used by thieving, magic, general scripts
+obj	22376	dogadilepet	minigames/minigame_cox	cox.obj	medium	pet of mutated guardian of Xeric
+obj	34598	dogq_puppy_one_object	quests/quest_ruffsituation	ruffsituation.obj	high	stem dogq; ruling
+obj	34600	dogq_puppy_three_object	quests/quest_ruffsituation	ruffsituation.obj	high	stem dogq; ruling
+obj	34599	dogq_puppy_two_object	quests/quest_ruffsituation	ruffsituation.obj	high	stem dogq; ruling
+obj	34601	dogq_stray_dog_follower_object	quests/quest_ruffsituation	ruffsituation.obj	high	stem dogq; ruling
+obj	34602	dogq_stuffed_dog	quests/quest_ruffsituation	ruffsituation.obj	high	stem dogq; ruling
+obj	31099	dom_teleport_item	minigames/minigame_dom	dom.obj	high	stem dom; Dom pet
+obj	31101	dom_teleport_item_1	minigames/minigame_dom	dom.obj	high	stem dom; Dom pet
+obj	31102	dom_teleport_item_2	minigames/minigame_dom	dom.obj	high	stem dom; Dom pet
+obj	31103	dom_teleport_item_3	minigames/minigame_dom	dom.obj	high	stem dom; Dom pet
+obj	31104	dom_teleport_item_4	minigames/minigame_dom	dom.obj	high	stem dom; Dom pet
+obj	31105	dom_teleport_item_5	minigames/minigame_dom	dom.obj	high	stem dom; Dom pet
+obj	31130	dompet	minigames/minigame_dom	dom.obj	high	stem dom; Dom pet
+obj	10964	dorgesh_bat_shish	areas/dorgeshkaan	dorgeshkaan.obj	medium	stem dorgesh
+obj	10969	dorgesh_cave_crawler_fillets	areas/dorgeshkaan	dorgeshkaan.obj	medium	stem dorgesh
+obj	10971	dorgesh_cave_eel_sushi	areas/dorgeshkaan	dorgeshkaan.obj	medium	stem dorgesh
+obj	10976	dorgesh_construction_bone	areas/dorgeshkaan	dorgeshkaan.obj	medium	stem dorgesh
+obj	10977	dorgesh_construction_bone_curved	areas/dorgeshkaan	dorgeshkaan.obj	medium	stem dorgesh
+obj	10963	dorgesh_crispy_froglegs	areas/dorgeshkaan	dorgeshkaan.obj	medium	stem dorgesh
+obj	10962	dorgesh_frog_burger	areas/dorgeshkaan	dorgeshkaan.obj	medium	stem dorgesh
+obj	10961	dorgesh_frog_spawn_gumbo	areas/dorgeshkaan	dorgeshkaan.obj	medium	stem dorgesh
+obj	10960	dorgesh_green_gloop_soup	areas/dorgeshkaan	dorgeshkaan.obj	medium	stem dorgesh
+obj	10966	dorgesh_grubs_a_la_mode	areas/dorgeshkaan	dorgeshkaan.obj	medium	stem dorgesh
+obj	10973	dorgesh_light_bulb	skill_crafting	crafting.obj	medium	crafting glassblowing dbrow
+obj	10980	dorgesh_lightbulb_nofilament	skill_crafting	crafting.obj	medium	crafting glassblowing dbrow
+obj	10989	dorgesh_powerstation_battery	areas/dorgeshkaan	dorgeshkaan.obj	medium	stem dorgesh
+obj	10990	dorgesh_powerstation_battery_broken	areas/dorgeshkaan	dorgeshkaan.obj	medium	stem dorgesh
+obj	10983	dorgesh_powerstation_cog	areas/dorgeshkaan	dorgeshkaan.obj	medium	stem dorgesh
+obj	10984	dorgesh_powerstation_cog_broken	areas/dorgeshkaan	dorgeshkaan.obj	medium	stem dorgesh
+obj	10985	dorgesh_powerstation_fuse	areas/dorgeshkaan	dorgeshkaan.obj	medium	stem dorgesh
+obj	10986	dorgesh_powerstation_fuse_broken	areas/dorgeshkaan	dorgeshkaan.obj	medium	stem dorgesh
+obj	10991	dorgesh_powerstation_lever	areas/dorgeshkaan	dorgeshkaan.obj	medium	stem dorgesh
+obj	10992	dorgesh_powerstation_lever_broken	areas/dorgeshkaan	dorgeshkaan.obj	medium	stem dorgesh
+obj	10987	dorgesh_powerstation_meter	areas/dorgeshkaan	dorgeshkaan.obj	medium	stem dorgesh
+obj	10988	dorgesh_powerstation_meter_broken	areas/dorgeshkaan	dorgeshkaan.obj	medium	stem dorgesh
+obj	10993	dorgesh_powerstation_powerbox	areas/dorgeshkaan	dorgeshkaan.obj	medium	stem dorgesh
+obj	10994	dorgesh_powerstation_powerbox_broken	areas/dorgeshkaan	dorgeshkaan.obj	medium	stem dorgesh
+obj	10968	dorgesh_sauteed_mushrooms	areas/dorgeshkaan	dorgeshkaan.obj	medium	stem dorgesh
+obj	10996	dorgesh_snail_shell	areas/dorgeshkaan	dorgeshkaan.obj	medium	stem dorgesh
+obj	10975	dorgesh_spanner	areas/dorgeshkaan	dorgeshkaan.obj	medium	stem dorgesh
+obj	10970	dorgesh_steamed_pond_loach	areas/dorgeshkaan	dorgeshkaan.obj	medium	stem dorgesh
+obj	10978	dorgesh_swamp_weed	areas/dorgeshkaan	dorgeshkaan.obj	medium	stem dorgesh
+obj	10972	dorgesh_teleport_artifact	areas/dorgeshkaan	dorgeshkaan.obj	medium	stem dorgesh
+obj	10995	dorgesh_tortoise_shell	areas/dorgeshkaan	dorgeshkaan.obj	medium	stem dorgesh
+obj	10965	dorgesh_wall_beast_fingers	areas/dorgeshkaan	dorgeshkaan.obj	medium	stem dorgesh
+obj	10967	dorgesh_whole_roasted_frog	areas/dorgeshkaan	dorgeshkaan.obj	medium	stem dorgesh
+obj	10981	dorgesh_wire	areas/dorgeshkaan	dorgeshkaan.obj	medium	stem dorgesh
+obj	29912	doti_butler_tray_a	quests/quest_deathontheisle	deathontheisle.obj	high	stem doti; scripts
+obj	30156	doti_butler_tray_a_villa	quests/quest_deathontheisle	deathontheisle.obj	high	stem doti; scripts
+obj	29913	doti_butler_tray_b	quests/quest_deathontheisle	deathontheisle.obj	high	stem doti; scripts
+obj	30157	doti_butler_tray_b_villa	quests/quest_deathontheisle	deathontheisle.obj	high	stem doti; scripts
+obj	29916	doti_butleruniform	quests/quest_deathontheisle	deathontheisle.obj	high	stem doti; scripts
+obj	29918	doti_butleruniform_legs	quests/quest_deathontheisle	deathontheisle.obj	high	stem doti; scripts
+obj	29915	doti_butleruniform_legs_villa	quests/quest_deathontheisle	deathontheisle.obj	high	stem doti; scripts
+obj	29914	doti_butleruniform_villa	quests/quest_deathontheisle	deathontheisle.obj	high	stem doti; scripts
+obj	29922	doti_casefile	quests/quest_deathontheisle	deathontheisle.obj	high	stem doti; scripts
+obj	29927	doti_contract	quests/quest_deathontheisle	deathontheisle.obj	high	stem doti; scripts
+obj	29925	doti_flask	quests/quest_deathontheisle	deathontheisle.obj	high	stem doti; scripts
+obj	29928	doti_labels	quests/quest_deathontheisle	deathontheisle.obj	high	stem doti; scripts
+obj	29926	doti_letter	quests/quest_deathontheisle	deathontheisle.obj	high	stem doti; scripts
+obj	27012	double_ammo_mould	quests/quest_betweenarock	betweenarock.obj	high	script betweenarock
+obj	28803	dov_base_key	quests/quest_defenderofvarrock	defenderofvarrock.obj	high	stem dov; scripts
+obj	28809	dov_elias_white_follower_obj	quests/quest_defenderofvarrock	defenderofvarrock.obj	high	stem dov; scripts
+obj	28806	dov_imbued_barronite	quests/quest_defenderofvarrock	defenderofvarrock.obj	high	stem dov; scripts
+obj	28804	dov_mist_bottle_empty	quests/quest_defenderofvarrock	defenderofvarrock.obj	high	stem dov; scripts
+obj	28805	dov_mist_bottle_full	quests/quest_defenderofvarrock	defenderofvarrock.obj	high	stem dov; scripts
+obj	28808	dov_name_list	quests/quest_defenderofvarrock	defenderofvarrock.obj	high	stem dov; scripts
+obj	28807	dov_shield_of_arrav	quests/quest_defenderofvarrock	defenderofvarrock.obj	high	stem dov; scripts
+obj	11227	dragon_arrow_p	skill_combat	combat.obj	medium	ammo variants; combat script
+obj	11228	dragon_arrow_p+	skill_combat	combat.obj	medium	ammo variants; combat script
+obj	11229	dragon_arrow_p++	skill_combat	combat.obj	medium	ammo variants; combat script
+obj	11237	dragon_arrowheads	skill_fletching	fletching.obj	medium	fletching products
+obj	11213	dragon_arrows2	skill_combat	combat.obj	medium	ammo variants; combat script
+obj	11214	dragon_arrows3	skill_combat	combat.obj	medium	ammo variants; combat script
+obj	11215	dragon_arrows4	skill_combat	combat.obj	medium	ammo variants; combat script
+obj	11216	dragon_arrows5	skill_combat	combat.obj	medium	ammo variants; combat script
+obj	21924	dragon_bolts_p	skill_combat	combat.obj	medium	ammo variants; combat script
+obj	21926	dragon_bolts_p+	skill_combat	combat.obj	medium	ammo variants; combat script
+obj	21928	dragon_bolts_p++	skill_combat	combat.obj	medium	ammo variants; combat script
+obj	21969	dragon_bolts_unenchanted_diamond	skill_fletching	fletching.obj	medium	fletching products
+obj	21971	dragon_bolts_unenchanted_dragonstone	skill_fletching	fletching.obj	medium	fletching products
+obj	21965	dragon_bolts_unenchanted_emerald	skill_fletching	fletching.obj	medium	fletching products
+obj	21957	dragon_bolts_unenchanted_jade	skill_fletching	fletching.obj	medium	fletching products
+obj	21973	dragon_bolts_unenchanted_onyx	skill_fletching	fletching.obj	medium	fletching products
+obj	21955	dragon_bolts_unenchanted_opal	skill_fletching	fletching.obj	medium	fletching products
+obj	21959	dragon_bolts_unenchanted_pearl	skill_fletching	fletching.obj	medium	fletching products
+obj	21967	dragon_bolts_unenchanted_ruby	skill_fletching	fletching.obj	medium	fletching products
+obj	21963	dragon_bolts_unenchanted_sapphire	skill_fletching	fletching.obj	medium	fletching products
+obj	21961	dragon_bolts_unenchanted_topaz	skill_fletching	fletching.obj	medium	fletching products
+obj	21930	dragon_bolts_unfeathered	skill_fletching	fletching.obj	medium	fletching products
+obj	22124	dragon_bones_superior	skill_prayer	prayer.obj	medium	prayer scripts
+obj	22234	dragon_boots_gold	minigames/game_trail	trail.obj	medium	trail reward
+obj	22231	dragon_boots_kit	minigames/game_trail	trail.obj	medium	trail reward
+obj	32115	dragon_cannon_barrel	sailing	sailing.obj	medium	sailing cannon dbrow
+obj	31916	dragon_cannonball	sailing	sailing.obj	medium	sailing cannon dbrow
+obj	33403	dragon_cannonball_sidepanel	sailing	sailing.obj	medium	sailing cannon dbrow
+obj	12534	dragon_chainbody_kit	minigames/game_trail	trail.obj	medium	trail reward
+obj	31930	dragon_chainshot_cannonball	sailing	sailing.obj	medium	sailing cannon dbrow
+obj	33412	dragon_chainshot_cannonball_sidepanel	sailing	sailing.obj	medium	sailing cannon dbrow
+obj	11232	dragon_dart_tip	skill_fletching	fletching.obj	medium	fletching products
+obj	12538	dragon_full_helm_kit	minigames/game_trail	trail.obj	medium	trail reward
+obj	31944	dragon_incendiary_cannonball	sailing	sailing.obj	medium	sailing cannon dbrow
+obj	33419	dragon_incendiary_cannonball_sidepanel	sailing	sailing.obj	medium	sailing cannon dbrow
+obj	19484	dragon_javelin	skill_fletching	fletching.obj	medium	fletching products
+obj	19582	dragon_javelin_head	skill_fletching	fletching.obj	medium	fletching products
+obj	19486	dragon_javelin_p	skill_combat	combat.obj	medium	ammo variants; combat script
 obj	33305	demonic_axe_ornament_kit	stay	-	high	no home evidence
 obj	33118	demonic_potato	stay	-	high	no home evidence
 obj	33302	demonic_skin_ornament_kit	stay	-	high	no home evidence

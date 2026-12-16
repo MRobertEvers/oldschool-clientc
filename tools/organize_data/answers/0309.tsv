@@ -1,251 +1,251 @@
 type	id	name	home_folder	home_file	confidence	reason
-loc	44307	toa_entrance_steps01	minigames/minigame_toa	configs/toa.loc	medium	stem toa_entrance; entrance belongs toa
-loc	44308	toa_entrance_steps02	minigames/minigame_toa	configs/toa.loc	medium	stem toa_entrance; entrance belongs toa
-loc	44309	toa_entrance_steps03	minigames/minigame_toa	configs/toa.loc	medium	stem toa_entrance; entrance belongs toa
-loc	44310	toa_entrance_steps04	minigames/minigame_toa	configs/toa.loc	medium	stem toa_entrance; entrance belongs toa
-loc	44311	toa_entrance_steps05	minigames/minigame_toa	configs/toa.loc	medium	stem toa_entrance; entrance belongs toa
-loc	44312	toa_entrance_steps06	minigames/minigame_toa	configs/toa.loc	medium	stem toa_entrance; entrance belongs toa
-loc	44313	toa_entrance_steps07	minigames/minigame_toa	configs/toa.loc	medium	stem toa_entrance; entrance belongs toa
-loc	44314	toa_entrance_steps08	minigames/minigame_toa	configs/toa.loc	medium	stem toa_entrance; entrance belongs toa
-loc	44315	toa_entrance_steps09	minigames/minigame_toa	configs/toa.loc	medium	stem toa_entrance; entrance belongs toa
-loc	44316	toa_entrance_steps10	minigames/minigame_toa	configs/toa.loc	medium	stem toa_entrance; entrance belongs toa
-loc	44317	toa_entrance_steps11	minigames/minigame_toa	configs/toa.loc	medium	stem toa_entrance; entrance belongs toa
-loc	44318	toa_entrance_steps12	minigames/minigame_toa	configs/toa.loc	medium	stem toa_entrance; entrance belongs toa
-loc	44319	toa_entrance_steps13	minigames/minigame_toa	configs/toa.loc	medium	stem toa_entrance; entrance belongs toa
-loc	44320	toa_entrance_steps14	minigames/minigame_toa	configs/toa.loc	medium	stem toa_entrance; entrance belongs toa
-loc	44321	toa_entrance_steps15	minigames/minigame_toa	configs/toa.loc	medium	stem toa_entrance; entrance belongs toa
-loc	44322	toa_entrance_steps16	minigames/minigame_toa	configs/toa.loc	medium	stem toa_entrance; entrance belongs toa
-loc	44323	toa_entrance_steps17	minigames/minigame_toa	configs/toa.loc	medium	stem toa_entrance; entrance belongs toa
-loc	44324	toa_entrance_steps18	minigames/minigame_toa	configs/toa.loc	medium	stem toa_entrance; entrance belongs toa
-loc	44325	toa_entrance_steps19	minigames/minigame_toa	configs/toa.loc	medium	stem toa_entrance; entrance belongs toa
-loc	44326	toa_entrance_steps20	minigames/minigame_toa	configs/toa.loc	medium	stem toa_entrance; entrance belongs toa
-loc	44327	toa_entrance_steps21	minigames/minigame_toa	configs/toa.loc	medium	stem toa_entrance; entrance belongs toa
-loc	44328	toa_entrance_steps22	minigames/minigame_toa	configs/toa.loc	medium	stem toa_entrance; entrance belongs toa
-loc	44329	toa_entrance_steps23	minigames/minigame_toa	configs/toa.loc	medium	stem toa_entrance; entrance belongs toa
-loc	44330	toa_entrance_steps24	minigames/minigame_toa	configs/toa.loc	medium	stem toa_entrance; entrance belongs toa
-loc	44331	toa_entrance_steps25	minigames/minigame_toa	configs/toa.loc	medium	stem toa_entrance; entrance belongs toa
-loc	44332	toa_entrance_steps26	minigames/minigame_toa	configs/toa.loc	medium	stem toa_entrance; entrance belongs toa
-loc	44333	toa_entrance_steps27	minigames/minigame_toa	configs/toa.loc	medium	stem toa_entrance; entrance belongs toa
-loc	44334	toa_entrance_steps28	minigames/minigame_toa	configs/toa.loc	medium	stem toa_entrance; entrance belongs toa
-loc	44335	toa_entrance_steps29	minigames/minigame_toa	configs/toa.loc	medium	stem toa_entrance; entrance belongs toa
-loc	44336	toa_entrance_steps30	minigames/minigame_toa	configs/toa.loc	medium	stem toa_entrance; entrance belongs toa
-loc	44337	toa_entrance_steps31	minigames/minigame_toa	configs/toa.loc	medium	stem toa_entrance; entrance belongs toa
-loc	44338	toa_entrance_steps32	minigames/minigame_toa	configs/toa.loc	medium	stem toa_entrance; entrance belongs toa
-loc	44339	toa_entrance_steps33	minigames/minigame_toa	configs/toa.loc	medium	stem toa_entrance; entrance belongs toa
-loc	44340	toa_entrance_steps34	minigames/minigame_toa	configs/toa.loc	medium	stem toa_entrance; entrance belongs toa
-loc	44341	toa_entrance_steps35	minigames/minigame_toa	configs/toa.loc	medium	stem toa_entrance; entrance belongs toa
-loc	44342	toa_entrance_steps36	minigames/minigame_toa	configs/toa.loc	medium	stem toa_entrance; entrance belongs toa
-loc	44343	toa_entrance_steps37	minigames/minigame_toa	configs/toa.loc	medium	stem toa_entrance; entrance belongs toa
-loc	44344	toa_entrance_steps38	minigames/minigame_toa	configs/toa.loc	medium	stem toa_entrance; entrance belongs toa
-loc	44345	toa_entrance_steps39	minigames/minigame_toa	configs/toa.loc	medium	stem toa_entrance; entrance belongs toa
-loc	44346	toa_entrance_steps40	minigames/minigame_toa	configs/toa.loc	medium	stem toa_entrance; entrance belongs toa
-loc	44347	toa_entrance_steps41	minigames/minigame_toa	configs/toa.loc	medium	stem toa_entrance; entrance belongs toa
-loc	44348	toa_entrance_steps42	minigames/minigame_toa	configs/toa.loc	medium	stem toa_entrance; entrance belongs toa
-loc	44349	toa_entrance_steps43	minigames/minigame_toa	configs/toa.loc	medium	stem toa_entrance; entrance belongs toa
-loc	44350	toa_entrance_steps44	minigames/minigame_toa	configs/toa.loc	medium	stem toa_entrance; entrance belongs toa
-loc	44351	toa_entrance_steps45	minigames/minigame_toa	configs/toa.loc	medium	stem toa_entrance; entrance belongs toa
-loc	44352	toa_entrance_steps_side01	minigames/minigame_toa	configs/toa.loc	medium	stem toa_entrance; entrance belongs toa
-loc	44353	toa_entrance_steps_side02	minigames/minigame_toa	configs/toa.loc	medium	stem toa_entrance; entrance belongs toa
-loc	44354	toa_entrance_steps_side03	minigames/minigame_toa	configs/toa.loc	medium	stem toa_entrance; entrance belongs toa
-loc	44355	toa_entrance_steps_side04	minigames/minigame_toa	configs/toa.loc	medium	stem toa_entrance; entrance belongs toa
-loc	44356	toa_entrance_steps_side05	minigames/minigame_toa	configs/toa.loc	medium	stem toa_entrance; entrance belongs toa
-loc	44357	toa_entrance_steps_side06	minigames/minigame_toa	configs/toa.loc	medium	stem toa_entrance; entrance belongs toa
-loc	44358	toa_entrance_steps_side07	minigames/minigame_toa	configs/toa.loc	medium	stem toa_entrance; entrance belongs toa
-loc	44359	toa_entrance_steps_side08	minigames/minigame_toa	configs/toa.loc	medium	stem toa_entrance; entrance belongs toa
-loc	44360	toa_entrance_steps_side09	minigames/minigame_toa	configs/toa.loc	medium	stem toa_entrance; entrance belongs toa
-loc	44361	toa_entrance_steps_side10	minigames/minigame_toa	configs/toa.loc	medium	stem toa_entrance; entrance belongs toa
-loc	44362	toa_entrance_steps_side11	minigames/minigame_toa	configs/toa.loc	medium	stem toa_entrance; entrance belongs toa
-loc	44363	toa_entrance_steps_side12	minigames/minigame_toa	configs/toa.loc	medium	stem toa_entrance; entrance belongs toa
-loc	44364	toa_entrance_steps_side13	minigames/minigame_toa	configs/toa.loc	medium	stem toa_entrance; entrance belongs toa
-loc	44365	toa_entrance_steps_side14	minigames/minigame_toa	configs/toa.loc	medium	stem toa_entrance; entrance belongs toa
-loc	44366	toa_entrance_steps_side15	minigames/minigame_toa	configs/toa.loc	medium	stem toa_entrance; entrance belongs toa
-loc	44367	toa_entrance_steps_side16	minigames/minigame_toa	configs/toa.loc	medium	stem toa_entrance; entrance belongs toa
-loc	44368	toa_entrance_steps_side17	minigames/minigame_toa	configs/toa.loc	medium	stem toa_entrance; entrance belongs toa
-loc	44369	toa_entrance_steps_side18	minigames/minigame_toa	configs/toa.loc	medium	stem toa_entrance; entrance belongs toa
-loc	44370	toa_entrance_steps_side19	minigames/minigame_toa	configs/toa.loc	medium	stem toa_entrance; entrance belongs toa
-loc	44371	toa_entrance_steps_side20	minigames/minigame_toa	configs/toa.loc	medium	stem toa_entrance; entrance belongs toa
-loc	45198	toa_floorkit_akkha01_chunk01	minigames/minigame_toa	configs/toa.loc	high	stem toa; minigame_toa
-loc	45202	toa_floorkit_akkha01_chunk01_mirror	minigames/minigame_toa	configs/toa.loc	high	stem toa; minigame_toa
-loc	45195	toa_floorkit_akkha01_edge01	minigames/minigame_toa	configs/toa.loc	high	stem toa; minigame_toa
-loc	45196	toa_floorkit_akkha01_edge02	minigames/minigame_toa	configs/toa.loc	high	stem toa; minigame_toa
-loc	45197	toa_floorkit_akkha01_edge03	minigames/minigame_toa	configs/toa.loc	high	stem toa; minigame_toa
-loc	45199	toa_floorkit_akkha01_edge01_mirror	minigames/minigame_toa	configs/toa.loc	high	stem toa; minigame_toa
-loc	45200	toa_floorkit_akkha01_edge02_mirror	minigames/minigame_toa	configs/toa.loc	high	stem toa; minigame_toa
-loc	45201	toa_floorkit_akkha01_edge03_mirror	minigames/minigame_toa	configs/toa.loc	high	stem toa; minigame_toa
-loc	45334	toa_fx_fire01_small01	minigames/minigame_toa	configs/toa.loc	high	stem toa; minigame_toa
-loc	46098	toa_gateway_lobby01	minigames/minigame_toa	configs/toa.loc	high	stem toa; minigame_toa
-loc	46099	toa_gateway_lobby02	minigames/minigame_toa	configs/toa.loc	high	stem toa; minigame_toa
-loc	46100	toa_gateway_lobby03	minigames/minigame_toa	configs/toa.loc	high	stem toa; minigame_toa
-loc	46069	toa_grouping_board_noop	minigames/minigame_toa	configs/toa.loc	high	stem toa; minigame_toa
-loc	46070	toa_grouping_board_top	minigames/minigame_toa	configs/toa.loc	high	stem toa; minigame_toa
-loc	45487	toa_het_barrier_mound	minigames/minigame_toa	configs/toa.loc	high	stem toa; minigame_toa
-loc	45488	toa_het_goal_box	minigames/minigame_toa	configs/toa.loc	high	stem toa; minigame_toa
-loc	45467	toa_het_mirror_destroyed	minigames/minigame_toa	configs/toa.loc	high	stem toa; minigame_toa
-loc	45492	toa_het_pillar01	minigames/minigame_toa	configs/toa.loc	high	stem toa; minigame_toa
-loc	45491	toa_het_rubble	minigames/minigame_toa	configs/toa.loc	high	stem toa; minigame_toa
-loc	45469	toa_het_statue_pickaxe_empty01	minigames/minigame_toa	configs/toa.loc	high	stem toa; minigame_toa
-loc	45481	toa_het_statue_pickaxe_3rdage01	minigames/minigame_toa	configs/toa.loc	high	stem toa; minigame_toa
-loc	45475	toa_het_statue_pickaxe_adamant01	minigames/minigame_toa	configs/toa.loc	high	stem toa; minigame_toa
-loc	45473	toa_het_statue_pickaxe_black01	minigames/minigame_toa	configs/toa.loc	high	stem toa; minigame_toa
-loc	45470	toa_het_statue_pickaxe_bronze01	minigames/minigame_toa	configs/toa.loc	high	stem toa; minigame_toa
-loc	45483	toa_het_statue_pickaxe_crystal01	minigames/minigame_toa	configs/toa.loc	high	stem toa; minigame_toa
-loc	45478	toa_het_statue_pickaxe_dragon01	minigames/minigame_toa	configs/toa.loc	high	stem toa; minigame_toa
-loc	45479	toa_het_statue_pickaxe_dragon02	minigames/minigame_toa	configs/toa.loc	high	stem toa; minigame_toa
-loc	45480	toa_het_statue_pickaxe_dragon03	minigames/minigame_toa	configs/toa.loc	high	stem toa; minigame_toa
-loc	45477	toa_het_statue_pickaxe_gilded01	minigames/minigame_toa	configs/toa.loc	high	stem toa; minigame_toa
-loc	45482	toa_het_statue_pickaxe_infernal01	minigames/minigame_toa	configs/toa.loc	high	stem toa; minigame_toa
-loc	45471	toa_het_statue_pickaxe_iron01	minigames/minigame_toa	configs/toa.loc	high	stem toa; minigame_toa
-loc	55808	toa_het_statue_pickaxe_leagues	minigames/minigame_toa	configs/toa.loc	high	stem toa; minigame_toa
-loc	45474	toa_het_statue_pickaxe_mithril01	minigames/minigame_toa	configs/toa.loc	high	stem toa; minigame_toa
-loc	45476	toa_het_statue_pickaxe_rune01	minigames/minigame_toa	configs/toa.loc	high	stem toa; minigame_toa
-loc	45472	toa_het_statue_pickaxe_steel01	minigames/minigame_toa	configs/toa.loc	high	stem toa; minigame_toa
-loc	45484	toa_het_statue_pickaxe_trailblazer01	minigames/minigame_toa	configs/toa.loc	high	stem toa; minigame_toa
-loc	55809	toa_het_statue_pickaxe_trailblazer_reloaded	minigames/minigame_toa	configs/toa.loc	high	stem toa; minigame_toa
-loc	46074	toa_invocation_board_noop	minigames/minigame_toa	configs/toa.loc	high	stem toa; minigame_toa
-loc	45149	toa_kephri_dung01	minigames/minigame_toa	configs/toa.loc	high	stem toa; minigame_toa
-loc	45150	toa_kephri_dung02	minigames/minigame_toa	configs/toa.loc	high	stem toa; minigame_toa
-loc	45151	toa_kephri_dung03	minigames/minigame_toa	configs/toa.loc	high	stem toa; minigame_toa
-loc	62519	toa_kephri_dung01_tile	minigames/minigame_toa	configs/toa.loc	high	stem toa; minigame_toa
-loc	62520	toa_kephri_dung02_tile	minigames/minigame_toa	configs/toa.loc	high	stem toa; minigame_toa
-loc	62521	toa_kephri_dung03_tile	minigames/minigame_toa	configs/toa.loc	high	stem toa; minigame_toa
-loc	46128	toa_lobby01_barrier01	minigames/minigame_toa	configs/toa.loc	high	stem toa; minigame_toa
-loc	46154	toa_lobby_barrier	minigames/minigame_toa	configs/toa.loc	high	stem toa; minigame_toa
-loc	46081	toa_lobby_cape_chest_noop	minigames/minigame_toa	configs/toa.loc	high	stem toa; minigame_toa
-loc	46130	toa_lobby_crate01_default01	minigames/minigame_toa	configs/toa.loc	high	stem toa; minigame_toa
-loc	46131	toa_lobby_crate01_stack01	minigames/minigame_toa	configs/toa.loc	high	stem toa; minigame_toa
-loc	46138	toa_lobby_crate02_default	minigames/minigame_toa	configs/toa.loc	high	stem toa; minigame_toa
-loc	46153	toa_lobby_debris_stone	minigames/minigame_toa	configs/toa.loc	high	stem toa; minigame_toa
-loc	46088	toa_lobby_exit_noop	minigames/minigame_toa	configs/toa.loc	high	stem toa; minigame_toa
-loc	46078	toa_lobby_gravestone_chest	minigames/minigame_toa	configs/toa.loc	high	stem toa; minigame_toa
-loc	46079	toa_lobby_gravestone_chest_noop	minigames/minigame_toa	configs/toa.loc	high	stem toa; minigame_toa
-loc	46148	toa_lobby_inviswall_active	minigames/minigame_toa	configs/toa.loc	high	stem toa; minigame_toa
-loc	46225	toa_lobby_lamp_crate	minigames/minigame_toa	configs/toa.loc	high	stem toa; minigame_toa
-loc	46086	toa_lobby_lamp_crate_noop	minigames/minigame_toa	configs/toa.loc	high	stem toa; minigame_toa
-loc	46103	toa_lobby_monkey01	minigames/minigame_toa	configs/toa.loc	high	stem toa; minigame_toa
-loc	46132	toa_lobby_pottery01	minigames/minigame_toa	configs/toa.loc	high	stem toa; minigame_toa
-loc	46133	toa_lobby_pottery02	minigames/minigame_toa	configs/toa.loc	high	stem toa; minigame_toa
-loc	46134	toa_lobby_pottery03	minigames/minigame_toa	configs/toa.loc	high	stem toa; minigame_toa
-loc	46090	toa_lobby_raid_entry_noop	minigames/minigame_toa	configs/toa.loc	high	stem toa; minigame_toa
-loc	46149	toa_lobby_scaffolding01	minigames/minigame_toa	configs/toa.loc	high	stem toa; minigame_toa
-loc	46135	toa_lobby_urn03	minigames/minigame_toa	configs/toa.loc	high	stem toa; minigame_toa
-loc	46136	toa_lobby_urn04	minigames/minigame_toa	configs/toa.loc	high	stem toa; minigame_toa
-loc	46137	toa_lobby_urn06	minigames/minigame_toa	configs/toa.loc	high	stem toa; minigame_toa
-loc	46139	toa_lobby_wall01	minigames/minigame_toa	configs/toa.loc	high	stem toa; minigame_toa
-loc	46142	toa_lobby_wall02	minigames/minigame_toa	configs/toa.loc	high	stem toa; minigame_toa
-loc	46140	toa_lobby_wall01_broken02	minigames/minigame_toa	configs/toa.loc	high	stem toa; minigame_toa
-loc	46141	toa_lobby_wall01_broken02_mirror	minigames/minigame_toa	configs/toa.loc	high	stem toa; minigame_toa
-loc	46144	toa_lobby_wall01_sand01	minigames/minigame_toa	configs/toa.loc	high	stem toa; minigame_toa
-loc	46146	toa_lobby_wall01_sand02	minigames/minigame_toa	configs/toa.loc	high	stem toa; minigame_toa
-loc	46145	toa_lobby_wall01_sand01_mirror	minigames/minigame_toa	configs/toa.loc	high	stem toa; minigame_toa
-loc	49567	toa_lobby_wall02_cavity_01	minigames/minigame_toa	configs/toa.loc	high	stem toa; minigame_toa
-loc	49566	toa_lobby_wall02_cavity_parent	minigames/minigame_toa	configs/toa.loc	high	stem toa; minigame_toa
-loc	49568	toa_lobby_wall02_cavity_pickaxe_empty01	minigames/minigame_toa	configs/toa.loc	high	stem toa; minigame_toa
-loc	49579	toa_lobby_wall02_cavity_pickaxe_3rdage01	minigames/minigame_toa	configs/toa.loc	high	stem toa; minigame_toa
-loc	49573	toa_lobby_wall02_cavity_pickaxe_adamant01	minigames/minigame_toa	configs/toa.loc	high	stem toa; minigame_toa
-loc	49571	toa_lobby_wall02_cavity_pickaxe_black01	minigames/minigame_toa	configs/toa.loc	high	stem toa; minigame_toa
-loc	49581	toa_lobby_wall02_cavity_pickaxe_crystal01	minigames/minigame_toa	configs/toa.loc	high	stem toa; minigame_toa
-loc	49576	toa_lobby_wall02_cavity_pickaxe_dragon01	minigames/minigame_toa	configs/toa.loc	high	stem toa; minigame_toa
-loc	49577	toa_lobby_wall02_cavity_pickaxe_dragon02	minigames/minigame_toa	configs/toa.loc	high	stem toa; minigame_toa
-loc	49578	toa_lobby_wall02_cavity_pickaxe_dragon03	minigames/minigame_toa	configs/toa.loc	high	stem toa; minigame_toa
-loc	49575	toa_lobby_wall02_cavity_pickaxe_gilded01	minigames/minigame_toa	configs/toa.loc	high	stem toa; minigame_toa
-loc	49580	toa_lobby_wall02_cavity_pickaxe_infernal01	minigames/minigame_toa	configs/toa.loc	high	stem toa; minigame_toa
-loc	49569	toa_lobby_wall02_cavity_pickaxe_iron01	minigames/minigame_toa	configs/toa.loc	high	stem toa; minigame_toa
-loc	55810	toa_lobby_wall02_cavity_pickaxe_leagues	minigames/minigame_toa	configs/toa.loc	high	stem toa; minigame_toa
-loc	49572	toa_lobby_wall02_cavity_pickaxe_mithril01	minigames/minigame_toa	configs/toa.loc	high	stem toa; minigame_toa
-loc	49574	toa_lobby_wall02_cavity_pickaxe_rune01	minigames/minigame_toa	configs/toa.loc	high	stem toa; minigame_toa
-loc	49570	toa_lobby_wall02_cavity_pickaxe_steel01	minigames/minigame_toa	configs/toa.loc	high	stem toa; minigame_toa
-loc	49582	toa_lobby_wall02_cavity_pickaxe_trailblazer01	minigames/minigame_toa	configs/toa.loc	high	stem toa; minigame_toa
-loc	55811	toa_lobby_wall02_cavity_pickaxe_trailblazer_reloaded	minigames/minigame_toa	configs/toa.loc	high	stem toa; minigame_toa
-loc	46143	toa_lobby_wall02_transition01	minigames/minigame_toa	configs/toa.loc	high	stem toa; minigame_toa
-loc	46147	toa_lobby_wall_retaining01	minigames/minigame_toa	configs/toa.loc	high	stem toa; minigame_toa
-loc	45183	toa_mural_kephri01	minigames/minigame_toa	configs/toa.loc	high	stem toa; minigame_toa
-loc	46159	toa_nexus_apmeken_door_unselected	minigames/minigame_toa	configs/toa.loc	high	stem toa; minigame_toa
-loc	46162	toa_nexus_crondis_door_unselected	minigames/minigame_toa	configs/toa.loc	high	stem toa; minigame_toa
-loc	46185	toa_nexus_floor_symbol_gold01	minigames/minigame_toa	configs/toa.loc	high	stem toa; minigame_toa
-loc	46186	toa_nexus_floor_symbol_gold02	minigames/minigame_toa	configs/toa.loc	high	stem toa; minigame_toa
-loc	46187	toa_nexus_floor_symbol_gold03	minigames/minigame_toa	configs/toa.loc	high	stem toa; minigame_toa
-loc	46188	toa_nexus_floor_symbol_gold04	minigames/minigame_toa	configs/toa.loc	high	stem toa; minigame_toa
-loc	46189	toa_nexus_floor_symbol_gold05	minigames/minigame_toa	configs/toa.loc	high	stem toa; minigame_toa
-loc	46165	toa_nexus_het_door_unselected	minigames/minigame_toa	configs/toa.loc	high	stem toa; minigame_toa
-loc	46170	toa_nexus_pillar01	minigames/minigame_toa	configs/toa.loc	high	stem toa; minigame_toa
-loc	46171	toa_nexus_pillar_broken01	minigames/minigame_toa	configs/toa.loc	high	stem toa; minigame_toa
-loc	46172	toa_nexus_pillar_broken02	minigames/minigame_toa	configs/toa.loc	high	stem toa; minigame_toa
-loc	46156	toa_nexus_scabaras_door_unselected	minigames/minigame_toa	configs/toa.loc	high	stem toa; minigame_toa
-loc	46174	toa_nexus_skewsteps_corner	minigames/minigame_toa	configs/toa.loc	high	stem toa; minigame_toa
-loc	46175	toa_nexus_skewsteps_corner2	minigames/minigame_toa	configs/toa.loc	high	stem toa; minigame_toa
-loc	46176	toa_nexus_skewsteps_corner3	minigames/minigame_toa	configs/toa.loc	high	stem toa; minigame_toa
-loc	46173	toa_nexus_skewsteps_straight	minigames/minigame_toa	configs/toa.loc	high	stem toa; minigame_toa
-loc	46179	toa_nexus_tallwall	minigames/minigame_toa	configs/toa.loc	high	stem toa; minigame_toa
-loc	46180	toa_nexus_torch	minigames/minigame_toa	configs/toa.loc	high	stem toa; minigame_toa
-loc	46181	toa_nexus_vase01	minigames/minigame_toa	configs/toa.loc	high	stem toa; minigame_toa
-loc	46182	toa_nexus_vase02	minigames/minigame_toa	configs/toa.loc	high	stem toa; minigame_toa
-loc	46183	toa_nexus_vase03	minigames/minigame_toa	configs/toa.loc	high	stem toa; minigame_toa
-loc	46184	toa_nexus_vase04	minigames/minigame_toa	configs/toa.loc	high	stem toa; minigame_toa
-loc	46177	toa_nexus_wall_alt	minigames/minigame_toa	configs/toa.loc	high	stem toa; minigame_toa
-loc	46178	toa_nexus_wall_alt_mirror	minigames/minigame_toa	configs/toa.loc	high	stem toa; minigame_toa
-loc	46169	toa_nexus_wardens_door_side01	minigames/minigame_toa	configs/toa.loc	high	stem toa; minigame_toa
-loc	45496	toa_path_apmeken_pillar_no_repair	minigames/minigame_toa	configs/toa.loc	high	stem toa; minigame_toa
-loc	45501	toa_path_apmeken_transition	minigames/minigame_toa	configs/toa.loc	high	stem toa; minigame_toa
-loc	45502	toa_path_apmeken_transition_m	minigames/minigame_toa	configs/toa.loc	high	stem toa; minigame_toa
-loc	45499	toa_path_apmeken_vent	minigames/minigame_toa	configs/toa.loc	high	stem toa; minigame_toa
-loc	45310	toa_pillar01_ornate01_shadow01	minigames/minigame_toa	configs/toa.loc	high	stem toa; minigame_toa
-loc	45311	toa_pillar01_ornate01_shadow02	minigames/minigame_toa	configs/toa.loc	high	stem toa; minigame_toa
-loc	45312	toa_pillar01_ornate01_shadow03	minigames/minigame_toa	configs/toa.loc	high	stem toa; minigame_toa
-loc	45313	toa_pillar01_ornate01_shadow04	minigames/minigame_toa	configs/toa.loc	high	stem toa; minigame_toa
-loc	45289	toa_pottery_single01_broken01	minigames/minigame_toa	configs/toa.loc	high	stem toa; minigame_toa
-loc	45290	toa_pottery_single01_broken02	minigames/minigame_toa	configs/toa.loc	high	stem toa; minigame_toa
-loc	45293	toa_pottery_single01_broken01_het01	minigames/minigame_toa	configs/toa.loc	high	stem toa; minigame_toa
-loc	45291	toa_pottery_single01_broken01_scabaras01	minigames/minigame_toa	configs/toa.loc	high	stem toa; minigame_toa
-loc	45294	toa_pottery_single01_broken02_het01	minigames/minigame_toa	configs/toa.loc	high	stem toa; minigame_toa
-loc	45292	toa_pottery_single01_broken02_scabaras01	minigames/minigame_toa	configs/toa.loc	high	stem toa; minigame_toa
-loc	45295	toa_pottery_single02_broken01	minigames/minigame_toa	configs/toa.loc	high	stem toa; minigame_toa
-loc	45296	toa_pottery_single02_broken02	minigames/minigame_toa	configs/toa.loc	high	stem toa; minigame_toa
-loc	45297	toa_pottery_single03_broken01	minigames/minigame_toa	configs/toa.loc	high	stem toa; minigame_toa
-loc	46084	toa_rewards_chest_lobby_noop	minigames/minigame_toa	configs/toa.loc	high	stem toa; minigame_toa
-loc	45336	toa_scabaras_barrier_active	minigames/minigame_toa	configs/toa.loc	high	stem toa; minigame_toa
-loc	45374	toa_scabaras_divider	minigames/minigame_toa	configs/toa.loc	high	stem toa; minigame_toa
-loc	45355	toa_scabaras_final_button	minigames/minigame_toa	configs/toa.loc	high	stem toa; minigame_toa
-loc	45385	toa_scabaras_fx02	minigames/minigame_toa	configs/toa.loc	high	stem toa; minigame_toa
-loc	45139	toa_scabaras_hints01	minigames/minigame_toa	configs/toa.loc	high	stem toa; minigame_toa
-loc	45140	toa_scabaras_hints02	minigames/minigame_toa	configs/toa.loc	high	stem toa; minigame_toa
-loc	45354	toa_scabaras_swarm	minigames/minigame_toa	configs/toa.loc	high	stem toa; minigame_toa
-loc	46196	toa_scarab_shells01_corner01	minigames/minigame_toa	configs/toa.loc	high	stem toa; minigame_toa
-loc	46197	toa_scarab_shells01_dense01	minigames/minigame_toa	configs/toa.loc	high	stem toa; minigame_toa
-loc	46194	toa_scarab_shells01_sparse01	minigames/minigame_toa	configs/toa.loc	high	stem toa; minigame_toa
-loc	46195	toa_scarab_shells01_sparse02	minigames/minigame_toa	configs/toa.loc	high	stem toa; minigame_toa
-loc	45156	toa_steps_corner01_dark01	minigames/minigame_toa	configs/toa.loc	high	stem toa; minigame_toa
-loc	45157	toa_steps_corner02_dark01	minigames/minigame_toa	configs/toa.loc	high	stem toa; minigame_toa
-loc	45158	toa_steps_corner03_light01	minigames/minigame_toa	configs/toa.loc	high	stem toa; minigame_toa
-loc	45153	toa_steps_dark01	minigames/minigame_toa	configs/toa.loc	high	stem toa; minigame_toa
-loc	45154	toa_steps_dark02	minigames/minigame_toa	configs/toa.loc	high	stem toa; minigame_toa
-loc	45155	toa_steps_dark03	minigames/minigame_toa	configs/toa.loc	high	stem toa; minigame_toa
-loc	45152	toa_steps_light01	minigames/minigame_toa	configs/toa.loc	high	stem toa; minigame_toa
-loc	45159	toa_steps_stone01	minigames/minigame_toa	configs/toa.loc	high	stem toa; minigame_toa
-loc	45741	toa_tile01_hit01	minigames/minigame_toa	configs/toa.loc	high	stem toa; minigame_toa
-loc	45745	toa_tile01_hit02	minigames/minigame_toa	configs/toa.loc	high	stem toa; minigame_toa
-loc	45742	toa_tile01_hit01_corner01	minigames/minigame_toa	configs/toa.loc	high	stem toa; minigame_toa
-loc	45746	toa_tile01_hit02_corner	minigames/minigame_toa	configs/toa.loc	high	stem toa; minigame_toa
-loc	45739	toa_tile01_warning01	minigames/minigame_toa	configs/toa.loc	high	stem toa; minigame_toa
-loc	45743	toa_tile01_warning02	minigames/minigame_toa	configs/toa.loc	high	stem toa; minigame_toa
-loc	45740	toa_tile01_warning01_corner01	minigames/minigame_toa	configs/toa.loc	high	stem toa; minigame_toa
-loc	45744	toa_tile01_warning02_corner	minigames/minigame_toa	configs/toa.loc	high	stem toa; minigame_toa
-loc	45179	toa_tomb04_tile01_center01_yellow01	minigames/minigame_toa	configs/toa.loc	high	stem toa; minigame_toa
-loc	45180	toa_tomb04_tile01_center01_yellow01_m	minigames/minigame_toa	configs/toa.loc	high	stem toa; minigame_toa
-loc	45181	toa_tomb04_tile01_center02_yellow01	minigames/minigame_toa	configs/toa.loc	high	stem toa; minigame_toa
-loc	45182	toa_tomb04_tile01_center03_yellow01	minigames/minigame_toa	configs/toa.loc	high	stem toa; minigame_toa
-loc	45176	toa_tomb04_tile01_corner01_white01	minigames/minigame_toa	configs/toa.loc	high	stem toa; minigame_toa
-loc	45178	toa_tomb04_tile01_corner02_red01	minigames/minigame_toa	configs/toa.loc	high	stem toa; minigame_toa
-loc	45177	toa_tomb04_tile01_corner02_yellow01	minigames/minigame_toa	configs/toa.loc	high	stem toa; minigame_toa
-loc	45166	toa_tomb04_tile01_edge01_red01	minigames/minigame_toa	configs/toa.loc	high	stem toa; minigame_toa
-loc	45167	toa_tomb04_tile01_edge01_red01_m	minigames/minigame_toa	configs/toa.loc	high	stem toa; minigame_toa
-loc	45168	toa_tomb04_tile01_edge01_white01	minigames/minigame_toa	configs/toa.loc	high	stem toa; minigame_toa
-loc	45169	toa_tomb04_tile01_edge01_white01_m	minigames/minigame_toa	configs/toa.loc	high	stem toa; minigame_toa
-loc	45170	toa_tomb04_tile01_edge02_red01	minigames/minigame_toa	configs/toa.loc	high	stem toa; minigame_toa
-loc	45171	toa_tomb04_tile01_edge02_white01	minigames/minigame_toa	configs/toa.loc	high	stem toa; minigame_toa
-loc	45172	toa_tomb04_tile01_edge02_yellow01	minigames/minigame_toa	configs/toa.loc	high	stem toa; minigame_toa
-loc	45173	toa_tomb04_tile01_edge02_yellow02	minigames/minigame_toa	configs/toa.loc	high	stem toa; minigame_toa
-loc	45174	toa_tomb04_tile01_edge03_red01	minigames/minigame_toa	configs/toa.loc	high	stem toa; minigame_toa
-loc	45175	toa_tomb04_tile01_edge03_red01_m	minigames/minigame_toa	configs/toa.loc	high	stem toa; minigame_toa
-loc	45160	toa_tomb04_tile01_full01_red01	minigames/minigame_toa	configs/toa.loc	high	stem toa; minigame_toa
-loc	45161	toa_tomb04_tile01_full01_yellow01	minigames/minigame_toa	configs/toa.loc	high	stem toa; minigame_toa
-loc	45162	toa_tomb04_tile01_half01_green01	minigames/minigame_toa	configs/toa.loc	high	stem toa; minigame_toa
+loc	44307	toa_entrance_steps01	minigames/minigame_toa	toa.loc	medium	stem toa_entrance; entrance belongs toa
+loc	44308	toa_entrance_steps02	minigames/minigame_toa	toa.loc	medium	stem toa_entrance; entrance belongs toa
+loc	44309	toa_entrance_steps03	minigames/minigame_toa	toa.loc	medium	stem toa_entrance; entrance belongs toa
+loc	44310	toa_entrance_steps04	minigames/minigame_toa	toa.loc	medium	stem toa_entrance; entrance belongs toa
+loc	44311	toa_entrance_steps05	minigames/minigame_toa	toa.loc	medium	stem toa_entrance; entrance belongs toa
+loc	44312	toa_entrance_steps06	minigames/minigame_toa	toa.loc	medium	stem toa_entrance; entrance belongs toa
+loc	44313	toa_entrance_steps07	minigames/minigame_toa	toa.loc	medium	stem toa_entrance; entrance belongs toa
+loc	44314	toa_entrance_steps08	minigames/minigame_toa	toa.loc	medium	stem toa_entrance; entrance belongs toa
+loc	44315	toa_entrance_steps09	minigames/minigame_toa	toa.loc	medium	stem toa_entrance; entrance belongs toa
+loc	44316	toa_entrance_steps10	minigames/minigame_toa	toa.loc	medium	stem toa_entrance; entrance belongs toa
+loc	44317	toa_entrance_steps11	minigames/minigame_toa	toa.loc	medium	stem toa_entrance; entrance belongs toa
+loc	44318	toa_entrance_steps12	minigames/minigame_toa	toa.loc	medium	stem toa_entrance; entrance belongs toa
+loc	44319	toa_entrance_steps13	minigames/minigame_toa	toa.loc	medium	stem toa_entrance; entrance belongs toa
+loc	44320	toa_entrance_steps14	minigames/minigame_toa	toa.loc	medium	stem toa_entrance; entrance belongs toa
+loc	44321	toa_entrance_steps15	minigames/minigame_toa	toa.loc	medium	stem toa_entrance; entrance belongs toa
+loc	44322	toa_entrance_steps16	minigames/minigame_toa	toa.loc	medium	stem toa_entrance; entrance belongs toa
+loc	44323	toa_entrance_steps17	minigames/minigame_toa	toa.loc	medium	stem toa_entrance; entrance belongs toa
+loc	44324	toa_entrance_steps18	minigames/minigame_toa	toa.loc	medium	stem toa_entrance; entrance belongs toa
+loc	44325	toa_entrance_steps19	minigames/minigame_toa	toa.loc	medium	stem toa_entrance; entrance belongs toa
+loc	44326	toa_entrance_steps20	minigames/minigame_toa	toa.loc	medium	stem toa_entrance; entrance belongs toa
+loc	44327	toa_entrance_steps21	minigames/minigame_toa	toa.loc	medium	stem toa_entrance; entrance belongs toa
+loc	44328	toa_entrance_steps22	minigames/minigame_toa	toa.loc	medium	stem toa_entrance; entrance belongs toa
+loc	44329	toa_entrance_steps23	minigames/minigame_toa	toa.loc	medium	stem toa_entrance; entrance belongs toa
+loc	44330	toa_entrance_steps24	minigames/minigame_toa	toa.loc	medium	stem toa_entrance; entrance belongs toa
+loc	44331	toa_entrance_steps25	minigames/minigame_toa	toa.loc	medium	stem toa_entrance; entrance belongs toa
+loc	44332	toa_entrance_steps26	minigames/minigame_toa	toa.loc	medium	stem toa_entrance; entrance belongs toa
+loc	44333	toa_entrance_steps27	minigames/minigame_toa	toa.loc	medium	stem toa_entrance; entrance belongs toa
+loc	44334	toa_entrance_steps28	minigames/minigame_toa	toa.loc	medium	stem toa_entrance; entrance belongs toa
+loc	44335	toa_entrance_steps29	minigames/minigame_toa	toa.loc	medium	stem toa_entrance; entrance belongs toa
+loc	44336	toa_entrance_steps30	minigames/minigame_toa	toa.loc	medium	stem toa_entrance; entrance belongs toa
+loc	44337	toa_entrance_steps31	minigames/minigame_toa	toa.loc	medium	stem toa_entrance; entrance belongs toa
+loc	44338	toa_entrance_steps32	minigames/minigame_toa	toa.loc	medium	stem toa_entrance; entrance belongs toa
+loc	44339	toa_entrance_steps33	minigames/minigame_toa	toa.loc	medium	stem toa_entrance; entrance belongs toa
+loc	44340	toa_entrance_steps34	minigames/minigame_toa	toa.loc	medium	stem toa_entrance; entrance belongs toa
+loc	44341	toa_entrance_steps35	minigames/minigame_toa	toa.loc	medium	stem toa_entrance; entrance belongs toa
+loc	44342	toa_entrance_steps36	minigames/minigame_toa	toa.loc	medium	stem toa_entrance; entrance belongs toa
+loc	44343	toa_entrance_steps37	minigames/minigame_toa	toa.loc	medium	stem toa_entrance; entrance belongs toa
+loc	44344	toa_entrance_steps38	minigames/minigame_toa	toa.loc	medium	stem toa_entrance; entrance belongs toa
+loc	44345	toa_entrance_steps39	minigames/minigame_toa	toa.loc	medium	stem toa_entrance; entrance belongs toa
+loc	44346	toa_entrance_steps40	minigames/minigame_toa	toa.loc	medium	stem toa_entrance; entrance belongs toa
+loc	44347	toa_entrance_steps41	minigames/minigame_toa	toa.loc	medium	stem toa_entrance; entrance belongs toa
+loc	44348	toa_entrance_steps42	minigames/minigame_toa	toa.loc	medium	stem toa_entrance; entrance belongs toa
+loc	44349	toa_entrance_steps43	minigames/minigame_toa	toa.loc	medium	stem toa_entrance; entrance belongs toa
+loc	44350	toa_entrance_steps44	minigames/minigame_toa	toa.loc	medium	stem toa_entrance; entrance belongs toa
+loc	44351	toa_entrance_steps45	minigames/minigame_toa	toa.loc	medium	stem toa_entrance; entrance belongs toa
+loc	44352	toa_entrance_steps_side01	minigames/minigame_toa	toa.loc	medium	stem toa_entrance; entrance belongs toa
+loc	44353	toa_entrance_steps_side02	minigames/minigame_toa	toa.loc	medium	stem toa_entrance; entrance belongs toa
+loc	44354	toa_entrance_steps_side03	minigames/minigame_toa	toa.loc	medium	stem toa_entrance; entrance belongs toa
+loc	44355	toa_entrance_steps_side04	minigames/minigame_toa	toa.loc	medium	stem toa_entrance; entrance belongs toa
+loc	44356	toa_entrance_steps_side05	minigames/minigame_toa	toa.loc	medium	stem toa_entrance; entrance belongs toa
+loc	44357	toa_entrance_steps_side06	minigames/minigame_toa	toa.loc	medium	stem toa_entrance; entrance belongs toa
+loc	44358	toa_entrance_steps_side07	minigames/minigame_toa	toa.loc	medium	stem toa_entrance; entrance belongs toa
+loc	44359	toa_entrance_steps_side08	minigames/minigame_toa	toa.loc	medium	stem toa_entrance; entrance belongs toa
+loc	44360	toa_entrance_steps_side09	minigames/minigame_toa	toa.loc	medium	stem toa_entrance; entrance belongs toa
+loc	44361	toa_entrance_steps_side10	minigames/minigame_toa	toa.loc	medium	stem toa_entrance; entrance belongs toa
+loc	44362	toa_entrance_steps_side11	minigames/minigame_toa	toa.loc	medium	stem toa_entrance; entrance belongs toa
+loc	44363	toa_entrance_steps_side12	minigames/minigame_toa	toa.loc	medium	stem toa_entrance; entrance belongs toa
+loc	44364	toa_entrance_steps_side13	minigames/minigame_toa	toa.loc	medium	stem toa_entrance; entrance belongs toa
+loc	44365	toa_entrance_steps_side14	minigames/minigame_toa	toa.loc	medium	stem toa_entrance; entrance belongs toa
+loc	44366	toa_entrance_steps_side15	minigames/minigame_toa	toa.loc	medium	stem toa_entrance; entrance belongs toa
+loc	44367	toa_entrance_steps_side16	minigames/minigame_toa	toa.loc	medium	stem toa_entrance; entrance belongs toa
+loc	44368	toa_entrance_steps_side17	minigames/minigame_toa	toa.loc	medium	stem toa_entrance; entrance belongs toa
+loc	44369	toa_entrance_steps_side18	minigames/minigame_toa	toa.loc	medium	stem toa_entrance; entrance belongs toa
+loc	44370	toa_entrance_steps_side19	minigames/minigame_toa	toa.loc	medium	stem toa_entrance; entrance belongs toa
+loc	44371	toa_entrance_steps_side20	minigames/minigame_toa	toa.loc	medium	stem toa_entrance; entrance belongs toa
+loc	45198	toa_floorkit_akkha01_chunk01	minigames/minigame_toa	toa.loc	high	stem toa; minigame_toa
+loc	45202	toa_floorkit_akkha01_chunk01_mirror	minigames/minigame_toa	toa.loc	high	stem toa; minigame_toa
+loc	45195	toa_floorkit_akkha01_edge01	minigames/minigame_toa	toa.loc	high	stem toa; minigame_toa
+loc	45196	toa_floorkit_akkha01_edge02	minigames/minigame_toa	toa.loc	high	stem toa; minigame_toa
+loc	45197	toa_floorkit_akkha01_edge03	minigames/minigame_toa	toa.loc	high	stem toa; minigame_toa
+loc	45199	toa_floorkit_akkha01_edge01_mirror	minigames/minigame_toa	toa.loc	high	stem toa; minigame_toa
+loc	45200	toa_floorkit_akkha01_edge02_mirror	minigames/minigame_toa	toa.loc	high	stem toa; minigame_toa
+loc	45201	toa_floorkit_akkha01_edge03_mirror	minigames/minigame_toa	toa.loc	high	stem toa; minigame_toa
+loc	45334	toa_fx_fire01_small01	minigames/minigame_toa	toa.loc	high	stem toa; minigame_toa
+loc	46098	toa_gateway_lobby01	minigames/minigame_toa	toa.loc	high	stem toa; minigame_toa
+loc	46099	toa_gateway_lobby02	minigames/minigame_toa	toa.loc	high	stem toa; minigame_toa
+loc	46100	toa_gateway_lobby03	minigames/minigame_toa	toa.loc	high	stem toa; minigame_toa
+loc	46069	toa_grouping_board_noop	minigames/minigame_toa	toa.loc	high	stem toa; minigame_toa
+loc	46070	toa_grouping_board_top	minigames/minigame_toa	toa.loc	high	stem toa; minigame_toa
+loc	45487	toa_het_barrier_mound	minigames/minigame_toa	toa.loc	high	stem toa; minigame_toa
+loc	45488	toa_het_goal_box	minigames/minigame_toa	toa.loc	high	stem toa; minigame_toa
+loc	45467	toa_het_mirror_destroyed	minigames/minigame_toa	toa.loc	high	stem toa; minigame_toa
+loc	45492	toa_het_pillar01	minigames/minigame_toa	toa.loc	high	stem toa; minigame_toa
+loc	45491	toa_het_rubble	minigames/minigame_toa	toa.loc	high	stem toa; minigame_toa
+loc	45469	toa_het_statue_pickaxe_empty01	minigames/minigame_toa	toa.loc	high	stem toa; minigame_toa
+loc	45481	toa_het_statue_pickaxe_3rdage01	minigames/minigame_toa	toa.loc	high	stem toa; minigame_toa
+loc	45475	toa_het_statue_pickaxe_adamant01	minigames/minigame_toa	toa.loc	high	stem toa; minigame_toa
+loc	45473	toa_het_statue_pickaxe_black01	minigames/minigame_toa	toa.loc	high	stem toa; minigame_toa
+loc	45470	toa_het_statue_pickaxe_bronze01	minigames/minigame_toa	toa.loc	high	stem toa; minigame_toa
+loc	45483	toa_het_statue_pickaxe_crystal01	minigames/minigame_toa	toa.loc	high	stem toa; minigame_toa
+loc	45478	toa_het_statue_pickaxe_dragon01	minigames/minigame_toa	toa.loc	high	stem toa; minigame_toa
+loc	45479	toa_het_statue_pickaxe_dragon02	minigames/minigame_toa	toa.loc	high	stem toa; minigame_toa
+loc	45480	toa_het_statue_pickaxe_dragon03	minigames/minigame_toa	toa.loc	high	stem toa; minigame_toa
+loc	45477	toa_het_statue_pickaxe_gilded01	minigames/minigame_toa	toa.loc	high	stem toa; minigame_toa
+loc	45482	toa_het_statue_pickaxe_infernal01	minigames/minigame_toa	toa.loc	high	stem toa; minigame_toa
+loc	45471	toa_het_statue_pickaxe_iron01	minigames/minigame_toa	toa.loc	high	stem toa; minigame_toa
+loc	55808	toa_het_statue_pickaxe_leagues	minigames/minigame_toa	toa.loc	high	stem toa; minigame_toa
+loc	45474	toa_het_statue_pickaxe_mithril01	minigames/minigame_toa	toa.loc	high	stem toa; minigame_toa
+loc	45476	toa_het_statue_pickaxe_rune01	minigames/minigame_toa	toa.loc	high	stem toa; minigame_toa
+loc	45472	toa_het_statue_pickaxe_steel01	minigames/minigame_toa	toa.loc	high	stem toa; minigame_toa
+loc	45484	toa_het_statue_pickaxe_trailblazer01	minigames/minigame_toa	toa.loc	high	stem toa; minigame_toa
+loc	55809	toa_het_statue_pickaxe_trailblazer_reloaded	minigames/minigame_toa	toa.loc	high	stem toa; minigame_toa
+loc	46074	toa_invocation_board_noop	minigames/minigame_toa	toa.loc	high	stem toa; minigame_toa
+loc	45149	toa_kephri_dung01	minigames/minigame_toa	toa.loc	high	stem toa; minigame_toa
+loc	45150	toa_kephri_dung02	minigames/minigame_toa	toa.loc	high	stem toa; minigame_toa
+loc	45151	toa_kephri_dung03	minigames/minigame_toa	toa.loc	high	stem toa; minigame_toa
+loc	62519	toa_kephri_dung01_tile	minigames/minigame_toa	toa.loc	high	stem toa; minigame_toa
+loc	62520	toa_kephri_dung02_tile	minigames/minigame_toa	toa.loc	high	stem toa; minigame_toa
+loc	62521	toa_kephri_dung03_tile	minigames/minigame_toa	toa.loc	high	stem toa; minigame_toa
+loc	46128	toa_lobby01_barrier01	minigames/minigame_toa	toa.loc	high	stem toa; minigame_toa
+loc	46154	toa_lobby_barrier	minigames/minigame_toa	toa.loc	high	stem toa; minigame_toa
+loc	46081	toa_lobby_cape_chest_noop	minigames/minigame_toa	toa.loc	high	stem toa; minigame_toa
+loc	46130	toa_lobby_crate01_default01	minigames/minigame_toa	toa.loc	high	stem toa; minigame_toa
+loc	46131	toa_lobby_crate01_stack01	minigames/minigame_toa	toa.loc	high	stem toa; minigame_toa
+loc	46138	toa_lobby_crate02_default	minigames/minigame_toa	toa.loc	high	stem toa; minigame_toa
+loc	46153	toa_lobby_debris_stone	minigames/minigame_toa	toa.loc	high	stem toa; minigame_toa
+loc	46088	toa_lobby_exit_noop	minigames/minigame_toa	toa.loc	high	stem toa; minigame_toa
+loc	46078	toa_lobby_gravestone_chest	minigames/minigame_toa	toa.loc	high	stem toa; minigame_toa
+loc	46079	toa_lobby_gravestone_chest_noop	minigames/minigame_toa	toa.loc	high	stem toa; minigame_toa
+loc	46148	toa_lobby_inviswall_active	minigames/minigame_toa	toa.loc	high	stem toa; minigame_toa
+loc	46225	toa_lobby_lamp_crate	minigames/minigame_toa	toa.loc	high	stem toa; minigame_toa
+loc	46086	toa_lobby_lamp_crate_noop	minigames/minigame_toa	toa.loc	high	stem toa; minigame_toa
+loc	46103	toa_lobby_monkey01	minigames/minigame_toa	toa.loc	high	stem toa; minigame_toa
+loc	46132	toa_lobby_pottery01	minigames/minigame_toa	toa.loc	high	stem toa; minigame_toa
+loc	46133	toa_lobby_pottery02	minigames/minigame_toa	toa.loc	high	stem toa; minigame_toa
+loc	46134	toa_lobby_pottery03	minigames/minigame_toa	toa.loc	high	stem toa; minigame_toa
+loc	46090	toa_lobby_raid_entry_noop	minigames/minigame_toa	toa.loc	high	stem toa; minigame_toa
+loc	46149	toa_lobby_scaffolding01	minigames/minigame_toa	toa.loc	high	stem toa; minigame_toa
+loc	46135	toa_lobby_urn03	minigames/minigame_toa	toa.loc	high	stem toa; minigame_toa
+loc	46136	toa_lobby_urn04	minigames/minigame_toa	toa.loc	high	stem toa; minigame_toa
+loc	46137	toa_lobby_urn06	minigames/minigame_toa	toa.loc	high	stem toa; minigame_toa
+loc	46139	toa_lobby_wall01	minigames/minigame_toa	toa.loc	high	stem toa; minigame_toa
+loc	46142	toa_lobby_wall02	minigames/minigame_toa	toa.loc	high	stem toa; minigame_toa
+loc	46140	toa_lobby_wall01_broken02	minigames/minigame_toa	toa.loc	high	stem toa; minigame_toa
+loc	46141	toa_lobby_wall01_broken02_mirror	minigames/minigame_toa	toa.loc	high	stem toa; minigame_toa
+loc	46144	toa_lobby_wall01_sand01	minigames/minigame_toa	toa.loc	high	stem toa; minigame_toa
+loc	46146	toa_lobby_wall01_sand02	minigames/minigame_toa	toa.loc	high	stem toa; minigame_toa
+loc	46145	toa_lobby_wall01_sand01_mirror	minigames/minigame_toa	toa.loc	high	stem toa; minigame_toa
+loc	49567	toa_lobby_wall02_cavity_01	minigames/minigame_toa	toa.loc	high	stem toa; minigame_toa
+loc	49566	toa_lobby_wall02_cavity_parent	minigames/minigame_toa	toa.loc	high	stem toa; minigame_toa
+loc	49568	toa_lobby_wall02_cavity_pickaxe_empty01	minigames/minigame_toa	toa.loc	high	stem toa; minigame_toa
+loc	49579	toa_lobby_wall02_cavity_pickaxe_3rdage01	minigames/minigame_toa	toa.loc	high	stem toa; minigame_toa
+loc	49573	toa_lobby_wall02_cavity_pickaxe_adamant01	minigames/minigame_toa	toa.loc	high	stem toa; minigame_toa
+loc	49571	toa_lobby_wall02_cavity_pickaxe_black01	minigames/minigame_toa	toa.loc	high	stem toa; minigame_toa
+loc	49581	toa_lobby_wall02_cavity_pickaxe_crystal01	minigames/minigame_toa	toa.loc	high	stem toa; minigame_toa
+loc	49576	toa_lobby_wall02_cavity_pickaxe_dragon01	minigames/minigame_toa	toa.loc	high	stem toa; minigame_toa
+loc	49577	toa_lobby_wall02_cavity_pickaxe_dragon02	minigames/minigame_toa	toa.loc	high	stem toa; minigame_toa
+loc	49578	toa_lobby_wall02_cavity_pickaxe_dragon03	minigames/minigame_toa	toa.loc	high	stem toa; minigame_toa
+loc	49575	toa_lobby_wall02_cavity_pickaxe_gilded01	minigames/minigame_toa	toa.loc	high	stem toa; minigame_toa
+loc	49580	toa_lobby_wall02_cavity_pickaxe_infernal01	minigames/minigame_toa	toa.loc	high	stem toa; minigame_toa
+loc	49569	toa_lobby_wall02_cavity_pickaxe_iron01	minigames/minigame_toa	toa.loc	high	stem toa; minigame_toa
+loc	55810	toa_lobby_wall02_cavity_pickaxe_leagues	minigames/minigame_toa	toa.loc	high	stem toa; minigame_toa
+loc	49572	toa_lobby_wall02_cavity_pickaxe_mithril01	minigames/minigame_toa	toa.loc	high	stem toa; minigame_toa
+loc	49574	toa_lobby_wall02_cavity_pickaxe_rune01	minigames/minigame_toa	toa.loc	high	stem toa; minigame_toa
+loc	49570	toa_lobby_wall02_cavity_pickaxe_steel01	minigames/minigame_toa	toa.loc	high	stem toa; minigame_toa
+loc	49582	toa_lobby_wall02_cavity_pickaxe_trailblazer01	minigames/minigame_toa	toa.loc	high	stem toa; minigame_toa
+loc	55811	toa_lobby_wall02_cavity_pickaxe_trailblazer_reloaded	minigames/minigame_toa	toa.loc	high	stem toa; minigame_toa
+loc	46143	toa_lobby_wall02_transition01	minigames/minigame_toa	toa.loc	high	stem toa; minigame_toa
+loc	46147	toa_lobby_wall_retaining01	minigames/minigame_toa	toa.loc	high	stem toa; minigame_toa
+loc	45183	toa_mural_kephri01	minigames/minigame_toa	toa.loc	high	stem toa; minigame_toa
+loc	46159	toa_nexus_apmeken_door_unselected	minigames/minigame_toa	toa.loc	high	stem toa; minigame_toa
+loc	46162	toa_nexus_crondis_door_unselected	minigames/minigame_toa	toa.loc	high	stem toa; minigame_toa
+loc	46185	toa_nexus_floor_symbol_gold01	minigames/minigame_toa	toa.loc	high	stem toa; minigame_toa
+loc	46186	toa_nexus_floor_symbol_gold02	minigames/minigame_toa	toa.loc	high	stem toa; minigame_toa
+loc	46187	toa_nexus_floor_symbol_gold03	minigames/minigame_toa	toa.loc	high	stem toa; minigame_toa
+loc	46188	toa_nexus_floor_symbol_gold04	minigames/minigame_toa	toa.loc	high	stem toa; minigame_toa
+loc	46189	toa_nexus_floor_symbol_gold05	minigames/minigame_toa	toa.loc	high	stem toa; minigame_toa
+loc	46165	toa_nexus_het_door_unselected	minigames/minigame_toa	toa.loc	high	stem toa; minigame_toa
+loc	46170	toa_nexus_pillar01	minigames/minigame_toa	toa.loc	high	stem toa; minigame_toa
+loc	46171	toa_nexus_pillar_broken01	minigames/minigame_toa	toa.loc	high	stem toa; minigame_toa
+loc	46172	toa_nexus_pillar_broken02	minigames/minigame_toa	toa.loc	high	stem toa; minigame_toa
+loc	46156	toa_nexus_scabaras_door_unselected	minigames/minigame_toa	toa.loc	high	stem toa; minigame_toa
+loc	46174	toa_nexus_skewsteps_corner	minigames/minigame_toa	toa.loc	high	stem toa; minigame_toa
+loc	46175	toa_nexus_skewsteps_corner2	minigames/minigame_toa	toa.loc	high	stem toa; minigame_toa
+loc	46176	toa_nexus_skewsteps_corner3	minigames/minigame_toa	toa.loc	high	stem toa; minigame_toa
+loc	46173	toa_nexus_skewsteps_straight	minigames/minigame_toa	toa.loc	high	stem toa; minigame_toa
+loc	46179	toa_nexus_tallwall	minigames/minigame_toa	toa.loc	high	stem toa; minigame_toa
+loc	46180	toa_nexus_torch	minigames/minigame_toa	toa.loc	high	stem toa; minigame_toa
+loc	46181	toa_nexus_vase01	minigames/minigame_toa	toa.loc	high	stem toa; minigame_toa
+loc	46182	toa_nexus_vase02	minigames/minigame_toa	toa.loc	high	stem toa; minigame_toa
+loc	46183	toa_nexus_vase03	minigames/minigame_toa	toa.loc	high	stem toa; minigame_toa
+loc	46184	toa_nexus_vase04	minigames/minigame_toa	toa.loc	high	stem toa; minigame_toa
+loc	46177	toa_nexus_wall_alt	minigames/minigame_toa	toa.loc	high	stem toa; minigame_toa
+loc	46178	toa_nexus_wall_alt_mirror	minigames/minigame_toa	toa.loc	high	stem toa; minigame_toa
+loc	46169	toa_nexus_wardens_door_side01	minigames/minigame_toa	toa.loc	high	stem toa; minigame_toa
+loc	45496	toa_path_apmeken_pillar_no_repair	minigames/minigame_toa	toa.loc	high	stem toa; minigame_toa
+loc	45501	toa_path_apmeken_transition	minigames/minigame_toa	toa.loc	high	stem toa; minigame_toa
+loc	45502	toa_path_apmeken_transition_m	minigames/minigame_toa	toa.loc	high	stem toa; minigame_toa
+loc	45499	toa_path_apmeken_vent	minigames/minigame_toa	toa.loc	high	stem toa; minigame_toa
+loc	45310	toa_pillar01_ornate01_shadow01	minigames/minigame_toa	toa.loc	high	stem toa; minigame_toa
+loc	45311	toa_pillar01_ornate01_shadow02	minigames/minigame_toa	toa.loc	high	stem toa; minigame_toa
+loc	45312	toa_pillar01_ornate01_shadow03	minigames/minigame_toa	toa.loc	high	stem toa; minigame_toa
+loc	45313	toa_pillar01_ornate01_shadow04	minigames/minigame_toa	toa.loc	high	stem toa; minigame_toa
+loc	45289	toa_pottery_single01_broken01	minigames/minigame_toa	toa.loc	high	stem toa; minigame_toa
+loc	45290	toa_pottery_single01_broken02	minigames/minigame_toa	toa.loc	high	stem toa; minigame_toa
+loc	45293	toa_pottery_single01_broken01_het01	minigames/minigame_toa	toa.loc	high	stem toa; minigame_toa
+loc	45291	toa_pottery_single01_broken01_scabaras01	minigames/minigame_toa	toa.loc	high	stem toa; minigame_toa
+loc	45294	toa_pottery_single01_broken02_het01	minigames/minigame_toa	toa.loc	high	stem toa; minigame_toa
+loc	45292	toa_pottery_single01_broken02_scabaras01	minigames/minigame_toa	toa.loc	high	stem toa; minigame_toa
+loc	45295	toa_pottery_single02_broken01	minigames/minigame_toa	toa.loc	high	stem toa; minigame_toa
+loc	45296	toa_pottery_single02_broken02	minigames/minigame_toa	toa.loc	high	stem toa; minigame_toa
+loc	45297	toa_pottery_single03_broken01	minigames/minigame_toa	toa.loc	high	stem toa; minigame_toa
+loc	46084	toa_rewards_chest_lobby_noop	minigames/minigame_toa	toa.loc	high	stem toa; minigame_toa
+loc	45336	toa_scabaras_barrier_active	minigames/minigame_toa	toa.loc	high	stem toa; minigame_toa
+loc	45374	toa_scabaras_divider	minigames/minigame_toa	toa.loc	high	stem toa; minigame_toa
+loc	45355	toa_scabaras_final_button	minigames/minigame_toa	toa.loc	high	stem toa; minigame_toa
+loc	45385	toa_scabaras_fx02	minigames/minigame_toa	toa.loc	high	stem toa; minigame_toa
+loc	45139	toa_scabaras_hints01	minigames/minigame_toa	toa.loc	high	stem toa; minigame_toa
+loc	45140	toa_scabaras_hints02	minigames/minigame_toa	toa.loc	high	stem toa; minigame_toa
+loc	45354	toa_scabaras_swarm	minigames/minigame_toa	toa.loc	high	stem toa; minigame_toa
+loc	46196	toa_scarab_shells01_corner01	minigames/minigame_toa	toa.loc	high	stem toa; minigame_toa
+loc	46197	toa_scarab_shells01_dense01	minigames/minigame_toa	toa.loc	high	stem toa; minigame_toa
+loc	46194	toa_scarab_shells01_sparse01	minigames/minigame_toa	toa.loc	high	stem toa; minigame_toa
+loc	46195	toa_scarab_shells01_sparse02	minigames/minigame_toa	toa.loc	high	stem toa; minigame_toa
+loc	45156	toa_steps_corner01_dark01	minigames/minigame_toa	toa.loc	high	stem toa; minigame_toa
+loc	45157	toa_steps_corner02_dark01	minigames/minigame_toa	toa.loc	high	stem toa; minigame_toa
+loc	45158	toa_steps_corner03_light01	minigames/minigame_toa	toa.loc	high	stem toa; minigame_toa
+loc	45153	toa_steps_dark01	minigames/minigame_toa	toa.loc	high	stem toa; minigame_toa
+loc	45154	toa_steps_dark02	minigames/minigame_toa	toa.loc	high	stem toa; minigame_toa
+loc	45155	toa_steps_dark03	minigames/minigame_toa	toa.loc	high	stem toa; minigame_toa
+loc	45152	toa_steps_light01	minigames/minigame_toa	toa.loc	high	stem toa; minigame_toa
+loc	45159	toa_steps_stone01	minigames/minigame_toa	toa.loc	high	stem toa; minigame_toa
+loc	45741	toa_tile01_hit01	minigames/minigame_toa	toa.loc	high	stem toa; minigame_toa
+loc	45745	toa_tile01_hit02	minigames/minigame_toa	toa.loc	high	stem toa; minigame_toa
+loc	45742	toa_tile01_hit01_corner01	minigames/minigame_toa	toa.loc	high	stem toa; minigame_toa
+loc	45746	toa_tile01_hit02_corner	minigames/minigame_toa	toa.loc	high	stem toa; minigame_toa
+loc	45739	toa_tile01_warning01	minigames/minigame_toa	toa.loc	high	stem toa; minigame_toa
+loc	45743	toa_tile01_warning02	minigames/minigame_toa	toa.loc	high	stem toa; minigame_toa
+loc	45740	toa_tile01_warning01_corner01	minigames/minigame_toa	toa.loc	high	stem toa; minigame_toa
+loc	45744	toa_tile01_warning02_corner	minigames/minigame_toa	toa.loc	high	stem toa; minigame_toa
+loc	45179	toa_tomb04_tile01_center01_yellow01	minigames/minigame_toa	toa.loc	high	stem toa; minigame_toa
+loc	45180	toa_tomb04_tile01_center01_yellow01_m	minigames/minigame_toa	toa.loc	high	stem toa; minigame_toa
+loc	45181	toa_tomb04_tile01_center02_yellow01	minigames/minigame_toa	toa.loc	high	stem toa; minigame_toa
+loc	45182	toa_tomb04_tile01_center03_yellow01	minigames/minigame_toa	toa.loc	high	stem toa; minigame_toa
+loc	45176	toa_tomb04_tile01_corner01_white01	minigames/minigame_toa	toa.loc	high	stem toa; minigame_toa
+loc	45178	toa_tomb04_tile01_corner02_red01	minigames/minigame_toa	toa.loc	high	stem toa; minigame_toa
+loc	45177	toa_tomb04_tile01_corner02_yellow01	minigames/minigame_toa	toa.loc	high	stem toa; minigame_toa
+loc	45166	toa_tomb04_tile01_edge01_red01	minigames/minigame_toa	toa.loc	high	stem toa; minigame_toa
+loc	45167	toa_tomb04_tile01_edge01_red01_m	minigames/minigame_toa	toa.loc	high	stem toa; minigame_toa
+loc	45168	toa_tomb04_tile01_edge01_white01	minigames/minigame_toa	toa.loc	high	stem toa; minigame_toa
+loc	45169	toa_tomb04_tile01_edge01_white01_m	minigames/minigame_toa	toa.loc	high	stem toa; minigame_toa
+loc	45170	toa_tomb04_tile01_edge02_red01	minigames/minigame_toa	toa.loc	high	stem toa; minigame_toa
+loc	45171	toa_tomb04_tile01_edge02_white01	minigames/minigame_toa	toa.loc	high	stem toa; minigame_toa
+loc	45172	toa_tomb04_tile01_edge02_yellow01	minigames/minigame_toa	toa.loc	high	stem toa; minigame_toa
+loc	45173	toa_tomb04_tile01_edge02_yellow02	minigames/minigame_toa	toa.loc	high	stem toa; minigame_toa
+loc	45174	toa_tomb04_tile01_edge03_red01	minigames/minigame_toa	toa.loc	high	stem toa; minigame_toa
+loc	45175	toa_tomb04_tile01_edge03_red01_m	minigames/minigame_toa	toa.loc	high	stem toa; minigame_toa
+loc	45160	toa_tomb04_tile01_full01_red01	minigames/minigame_toa	toa.loc	high	stem toa; minigame_toa
+loc	45161	toa_tomb04_tile01_full01_yellow01	minigames/minigame_toa	toa.loc	high	stem toa; minigame_toa
+loc	45162	toa_tomb04_tile01_half01_green01	minigames/minigame_toa	toa.loc	high	stem toa; minigame_toa

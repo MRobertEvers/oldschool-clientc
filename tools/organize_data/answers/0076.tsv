@@ -1,252 +1,252 @@
 type	id	name	home_folder	home_file	confidence	reason
-obj	31511	coral_elkhorn_frag	skill_farming	configs/farming.obj	medium	coral farming products
-obj	31484	coral_pillar	skill_farming	configs/farming.obj	medium	coral farming products
-obj	31513	coral_pillar_frag	skill_farming	configs/farming.obj	medium	coral farming products
-obj	31487	coral_umbral	skill_farming	configs/farming.obj	medium	coral farming products
-obj	31515	coral_umbral_frag	skill_farming	configs/farming.obj	medium	coral farming products
-obj	12816	corepet	bosses/boss_corp	configs/corp.obj	medium	corporeal beast pets
-obj	34449	corgi_tan_object	quests/quest_ruffsituation	configs/ruffsituation.obj	medium	adoptable dog pet objects (ruling)
-obj	34527	corgi_tan_puppy_object	quests/quest_ruffsituation	configs/ruffsituation.obj	medium	adoptable dog pet objects (ruling)
-obj	34453	corgi_toasted_object	quests/quest_ruffsituation	configs/ruffsituation.obj	medium	adoptable dog pet objects (ruling)
-obj	34531	corgi_toasted_puppy_object	quests/quest_ruffsituation	configs/ruffsituation.obj	medium	adoptable dog pet objects (ruling)
-obj	34451	corgi_yellow_object	quests/quest_ruffsituation	configs/ruffsituation.obj	medium	adoptable dog pet objects (ruling)
-obj	34529	corgi_yellow_puppy_object	quests/quest_ruffsituation	configs/ruffsituation.obj	medium	adoptable dog pet objects (ruling)
-obj	7463	cornflour	quests/quest_recipefordisaster	configs/recipefordisaster.obj	high	script recipefordisaster
-obj	22318	corppet	bosses/boss_corp	configs/corp.obj	medium	corporeal beast pets
-obj	21837	corscurs_relic	quests/quest_corsaircurse	configs/corsaircurse.obj	high	stem; scripts corsaircurse
+obj	31511	coral_elkhorn_frag	skill_farming	farming.obj	medium	coral farming products
+obj	31484	coral_pillar	skill_farming	farming.obj	medium	coral farming products
+obj	31513	coral_pillar_frag	skill_farming	farming.obj	medium	coral farming products
+obj	31487	coral_umbral	skill_farming	farming.obj	medium	coral farming products
+obj	31515	coral_umbral_frag	skill_farming	farming.obj	medium	coral farming products
+obj	12816	corepet	bosses/boss_corp	corp.obj	medium	corporeal beast pets
+obj	34449	corgi_tan_object	quests/quest_ruffsituation	ruffsituation.obj	medium	adoptable dog pet objects (ruling)
+obj	34527	corgi_tan_puppy_object	quests/quest_ruffsituation	ruffsituation.obj	medium	adoptable dog pet objects (ruling)
+obj	34453	corgi_toasted_object	quests/quest_ruffsituation	ruffsituation.obj	medium	adoptable dog pet objects (ruling)
+obj	34531	corgi_toasted_puppy_object	quests/quest_ruffsituation	ruffsituation.obj	medium	adoptable dog pet objects (ruling)
+obj	34451	corgi_yellow_object	quests/quest_ruffsituation	ruffsituation.obj	medium	adoptable dog pet objects (ruling)
+obj	34529	corgi_yellow_puppy_object	quests/quest_ruffsituation	ruffsituation.obj	medium	adoptable dog pet objects (ruling)
+obj	7463	cornflour	quests/quest_recipefordisaster	recipefordisaster.obj	high	script recipefordisaster
+obj	22318	corppet	bosses/boss_corp	corp.obj	medium	corporeal beast pets
+obj	21837	corscurs_relic	quests/quest_corsaircurse	corsaircurse.obj	high	stem; scripts corsaircurse
 obj	30771	cosmic_soul_catalyst	stay	-	medium	scripts span two folders
-obj	29920	costumeneedle	general	configs/costumeneedle.obj	medium	scripts span quests and skills
-obj	31460	cotton_boll	skill_farming	configs/farming.obj	medium	cotton farming product
-obj	31525	cotton_seed_2	skill_farming	configs/farming.obj	medium	cotton farming product
-obj	31526	cotton_seed_3	skill_farming	configs/farming.obj	medium	cotton farming product
-obj	31527	cotton_seed_4	skill_farming	configs/farming.obj	medium	cotton farming product
-obj	31528	cotton_seed_5	skill_farming	configs/farming.obj	medium	cotton farming product
-obj	31545	cotton_seed	skill_farming	configs/farming.obj	medium	cotton farming product
-obj	31469	cotton_yarn	skill_farming	configs/farming.obj	medium	cotton farming product
+obj	29920	costumeneedle	general	costumeneedle.obj	medium	scripts span quests and skills
+obj	31460	cotton_boll	skill_farming	farming.obj	medium	cotton farming product
+obj	31525	cotton_seed_2	skill_farming	farming.obj	medium	cotton farming product
+obj	31526	cotton_seed_3	skill_farming	farming.obj	medium	cotton farming product
+obj	31527	cotton_seed_4	skill_farming	farming.obj	medium	cotton farming product
+obj	31528	cotton_seed_5	skill_farming	farming.obj	medium	cotton farming product
+obj	31545	cotton_seed	skill_farming	farming.obj	medium	cotton farming product
+obj	31469	cotton_yarn	skill_farming	farming.obj	medium	cotton farming product
 obj	12958	cow_gloves	stay	-	medium	cow costume; no evidence
 obj	12957	cow_legs	stay	-	medium	cow costume; no evidence
 obj	11919	cow_mask	stay	-	medium	cow costume; no evidence
 obj	12959	cow_shoes	stay	-	medium	cow costume; no evidence
-obj	33093	cow_slippers	quests/quest_idesofmilk	configs/idesofmilk.obj	medium	Brutus slippers; ids next to cowboss
-obj	33096	cow_slippers_recol_1	quests/quest_idesofmilk	configs/idesofmilk.obj	medium	Brutus slippers; ids next to cowboss
-obj	33097	cow_slippers_recol_2	quests/quest_idesofmilk	configs/idesofmilk.obj	medium	Brutus slippers; ids next to cowboss
-obj	33098	cow_slippers_recol_3	quests/quest_idesofmilk	configs/idesofmilk.obj	medium	Brutus slippers; ids next to cowboss
-obj	33099	cow_slippers_recol_4	quests/quest_idesofmilk	configs/idesofmilk.obj	medium	Brutus slippers; ids next to cowboss
+obj	33093	cow_slippers	quests/quest_idesofmilk	idesofmilk.obj	medium	Brutus slippers; ids next to cowboss
+obj	33096	cow_slippers_recol_1	quests/quest_idesofmilk	idesofmilk.obj	medium	Brutus slippers; ids next to cowboss
+obj	33097	cow_slippers_recol_2	quests/quest_idesofmilk	idesofmilk.obj	medium	Brutus slippers; ids next to cowboss
+obj	33098	cow_slippers_recol_3	quests/quest_idesofmilk	idesofmilk.obj	medium	Brutus slippers; ids next to cowboss
+obj	33099	cow_slippers_recol_4	quests/quest_idesofmilk	idesofmilk.obj	medium	Brutus slippers; ids next to cowboss
 obj	12956	cow_top	stay	-	medium	cow costume; no evidence
-obj	33103	cowbell_amulet_empty	quests/quest_idesofmilk	configs/idesofmilk.obj	high	scripts idesofmilk; stem
-obj	33104	cowbell_amulet	quests/quest_idesofmilk	configs/idesofmilk.obj	high	scripts idesofmilk; stem
-obj	33117	cowboss_reward_lamp	quests/quest_idesofmilk	configs/idesofmilk.obj	high	scripts idesofmilk; stem
-obj	33124	cowbosspet	quests/quest_idesofmilk	configs/idesofmilk.obj	high	scripts idesofmilk; stem
-obj	33126	cowquest_husbandry_book	quests/quest_idesofmilk	configs/idesofmilk.obj	high	scripts idesofmilk; stem
-obj	33128	cowquest_milk_sample_1	quests/quest_idesofmilk	configs/idesofmilk.obj	high	scripts idesofmilk; stem
-obj	33130	cowquest_milk_sample_2	quests/quest_idesofmilk	configs/idesofmilk.obj	high	scripts idesofmilk; stem
-obj	22388	cox_challenge_cape_t1	minigames/minigame_cox	configs/cox.obj	high	stem cox
-obj	22390	cox_challenge_cape_t2	minigames/minigame_cox	configs/cox.obj	high	stem cox
-obj	22392	cox_challenge_cape_t3	minigames/minigame_cox	configs/cox.obj	high	stem cox
-obj	22394	cox_challenge_cape_t4	minigames/minigame_cox	configs/cox.obj	high	stem cox
-obj	22396	cox_challenge_cape_t5	minigames/minigame_cox	configs/cox.obj	high	stem cox
-obj	34585	crab_barrel	quests/quest_crabquest	configs/crabquest.obj	high	stem crab; declared quest
-obj	34587	crab_bass	quests/quest_crabquest	configs/crabquest.obj	high	stem crab; declared quest
-obj	34588	crab_bottle	quests/quest_crabquest	configs/crabquest.obj	high	stem crab; declared quest
-obj	34586	crab_bowstring	quests/quest_crabquest	configs/crabquest.obj	high	stem crab; declared quest
-obj	7540	crab_claw_broken	quests/quest_crabquest	configs/crabquest.obj	high	stem crab; declared quest
-obj	31708	crab_paste	skill_hunter	configs/hunter.obj	medium	hunter/herblore product
-obj	34584	crab_plank	quests/quest_crabquest	configs/crabquest.obj	high	stem crab; declared quest
-obj	34575	crab_shell_1	quests/quest_crabquest	configs/crabquest.obj	high	stem crab; declared quest
-obj	34576	crab_shell_2	quests/quest_crabquest	configs/crabquest.obj	high	stem crab; declared quest
-obj	34577	crab_shell_3	quests/quest_crabquest	configs/crabquest.obj	high	stem crab; declared quest
-obj	34578	crab_shell_4	quests/quest_crabquest	configs/crabquest.obj	high	stem crab; declared quest
-obj	34579	crab_shell_5	quests/quest_crabquest	configs/crabquest.obj	high	stem crab; declared quest
-obj	34580	crab_shell_6	quests/quest_crabquest	configs/crabquest.obj	high	stem crab; declared quest
-obj	34581	crab_shell_7	quests/quest_crabquest	configs/crabquest.obj	high	stem crab; declared quest
-obj	34582	crab_shell_bad1	quests/quest_crabquest	configs/crabquest.obj	high	stem crab; declared quest
-obj	34583	crab_shell_bad2	quests/quest_crabquest	configs/crabquest.obj	high	stem crab; declared quest
-obj	7541	crab_shell_broken	quests/quest_crabquest	configs/crabquest.obj	high	stem crab; declared quest
-obj	34589	crab_shell_container	quests/quest_crabquest	configs/crabquest.obj	high	stem crab; declared quest
-obj	34591	crab_shell_reward_1	quests/quest_crabquest	configs/crabquest.obj	high	stem crab; declared quest
-obj	34592	crab_shell_reward_2	quests/quest_crabquest	configs/crabquest.obj	high	stem crab; declared quest
-obj	34593	crab_shell_reward_3	quests/quest_crabquest	configs/crabquest.obj	high	stem crab; declared quest
-obj	34594	crab_shell_reward_4	quests/quest_crabquest	configs/crabquest.obj	high	stem crab; declared quest
-obj	34595	crab_shell_reward_5	quests/quest_crabquest	configs/crabquest.obj	high	stem crab; declared quest
-obj	34596	crab_shell_reward_6	quests/quest_crabquest	configs/crabquest.obj	high	stem crab; declared quest
-obj	34597	crab_shell_reward_7	quests/quest_crabquest	configs/crabquest.obj	high	stem crab; declared quest
-obj	27427	crackclue_2022	minigames/game_trail	configs/trail.obj	medium	clue scroll
-obj	6693	crushed_bird_nest	skill_herblore	configs/herblore.obj	high	herblore dbrow grind
-obj	21975	crushed_dragon_bones	skill_herblore	configs/herblore.obj	high	herblore dbrow grind
+obj	33103	cowbell_amulet_empty	quests/quest_idesofmilk	idesofmilk.obj	high	scripts idesofmilk; stem
+obj	33104	cowbell_amulet	quests/quest_idesofmilk	idesofmilk.obj	high	scripts idesofmilk; stem
+obj	33117	cowboss_reward_lamp	quests/quest_idesofmilk	idesofmilk.obj	high	scripts idesofmilk; stem
+obj	33124	cowbosspet	quests/quest_idesofmilk	idesofmilk.obj	high	scripts idesofmilk; stem
+obj	33126	cowquest_husbandry_book	quests/quest_idesofmilk	idesofmilk.obj	high	scripts idesofmilk; stem
+obj	33128	cowquest_milk_sample_1	quests/quest_idesofmilk	idesofmilk.obj	high	scripts idesofmilk; stem
+obj	33130	cowquest_milk_sample_2	quests/quest_idesofmilk	idesofmilk.obj	high	scripts idesofmilk; stem
+obj	22388	cox_challenge_cape_t1	minigames/minigame_cox	cox.obj	high	stem cox
+obj	22390	cox_challenge_cape_t2	minigames/minigame_cox	cox.obj	high	stem cox
+obj	22392	cox_challenge_cape_t3	minigames/minigame_cox	cox.obj	high	stem cox
+obj	22394	cox_challenge_cape_t4	minigames/minigame_cox	cox.obj	high	stem cox
+obj	22396	cox_challenge_cape_t5	minigames/minigame_cox	cox.obj	high	stem cox
+obj	34585	crab_barrel	quests/quest_crabquest	crabquest.obj	high	stem crab; declared quest
+obj	34587	crab_bass	quests/quest_crabquest	crabquest.obj	high	stem crab; declared quest
+obj	34588	crab_bottle	quests/quest_crabquest	crabquest.obj	high	stem crab; declared quest
+obj	34586	crab_bowstring	quests/quest_crabquest	crabquest.obj	high	stem crab; declared quest
+obj	7540	crab_claw_broken	quests/quest_crabquest	crabquest.obj	high	stem crab; declared quest
+obj	31708	crab_paste	skill_hunter	hunter.obj	medium	hunter/herblore product
+obj	34584	crab_plank	quests/quest_crabquest	crabquest.obj	high	stem crab; declared quest
+obj	34575	crab_shell_1	quests/quest_crabquest	crabquest.obj	high	stem crab; declared quest
+obj	34576	crab_shell_2	quests/quest_crabquest	crabquest.obj	high	stem crab; declared quest
+obj	34577	crab_shell_3	quests/quest_crabquest	crabquest.obj	high	stem crab; declared quest
+obj	34578	crab_shell_4	quests/quest_crabquest	crabquest.obj	high	stem crab; declared quest
+obj	34579	crab_shell_5	quests/quest_crabquest	crabquest.obj	high	stem crab; declared quest
+obj	34580	crab_shell_6	quests/quest_crabquest	crabquest.obj	high	stem crab; declared quest
+obj	34581	crab_shell_7	quests/quest_crabquest	crabquest.obj	high	stem crab; declared quest
+obj	34582	crab_shell_bad1	quests/quest_crabquest	crabquest.obj	high	stem crab; declared quest
+obj	34583	crab_shell_bad2	quests/quest_crabquest	crabquest.obj	high	stem crab; declared quest
+obj	7541	crab_shell_broken	quests/quest_crabquest	crabquest.obj	high	stem crab; declared quest
+obj	34589	crab_shell_container	quests/quest_crabquest	crabquest.obj	high	stem crab; declared quest
+obj	34591	crab_shell_reward_1	quests/quest_crabquest	crabquest.obj	high	stem crab; declared quest
+obj	34592	crab_shell_reward_2	quests/quest_crabquest	crabquest.obj	high	stem crab; declared quest
+obj	34593	crab_shell_reward_3	quests/quest_crabquest	crabquest.obj	high	stem crab; declared quest
+obj	34594	crab_shell_reward_4	quests/quest_crabquest	crabquest.obj	high	stem crab; declared quest
+obj	34595	crab_shell_reward_5	quests/quest_crabquest	crabquest.obj	high	stem crab; declared quest
+obj	34596	crab_shell_reward_6	quests/quest_crabquest	crabquest.obj	high	stem crab; declared quest
+obj	34597	crab_shell_reward_7	quests/quest_crabquest	crabquest.obj	high	stem crab; declared quest
+obj	27427	crackclue_2022	minigames/game_trail	trail.obj	medium	clue scroll
+obj	6693	crushed_bird_nest	skill_herblore	herblore.obj	high	herblore dbrow grind
+obj	21975	crushed_dragon_bones	skill_herblore	herblore.obj	high	herblore dbrow grind
 obj	30848	crushed_infernal_shale	stay	-	high	infernal shale unknown
 obj	30850	crushed_infernal_shale_2	stay	-	high	infernal shale unknown
 obj	30851	crushed_infernal_shale_3	stay	-	high	infernal shale unknown
 obj	30852	crushed_infernal_shale_4	stay	-	high	infernal shale unknown
 obj	30853	crushed_infernal_shale_5	stay	-	high	infernal shale unknown
-obj	30384	crystal_blessing	minigames/minigame_gauntlet	configs/gauntlet.obj	medium	stem crystal; gauntlet scripts
-obj	23975	crystal_chestplate	minigames/minigame_gauntlet	configs/gauntlet.obj	medium	stem crystal; gauntlet scripts
-obj	27769	crystal_chestplate_amlodd	areas/area_prifddinas	configs/prifddinas.obj	medium	clan crystal variant enum prifddinas
-obj	27745	crystal_chestplate_cadarn	areas/area_prifddinas	configs/prifddinas.obj	medium	clan crystal variant enum prifddinas
-obj	27757	crystal_chestplate_crwys	areas/area_prifddinas	configs/prifddinas.obj	medium	clan crystal variant enum prifddinas
-obj	33023	crystal_chestplate_deadman	minigames/minigame_deadman	configs/deadman.obj	medium	deadman crystal copy
-obj	27697	crystal_chestplate_hefin	areas/area_prifddinas	configs/prifddinas.obj	medium	clan crystal variant enum prifddinas
-obj	23977	crystal_chestplate_inactive	minigames/minigame_gauntlet	configs/gauntlet.obj	medium	stem crystal; gauntlet scripts
-obj	27771	crystal_chestplate_inactive_amlodd	areas/area_prifddinas	configs/prifddinas.obj	medium	clan crystal variant enum prifddinas
-obj	27747	crystal_chestplate_inactive_cadarn	areas/area_prifddinas	configs/prifddinas.obj	medium	clan crystal variant enum prifddinas
-obj	27759	crystal_chestplate_inactive_crwys	areas/area_prifddinas	configs/prifddinas.obj	medium	clan crystal variant enum prifddinas
-obj	33025	crystal_chestplate_inactive_deadman	minigames/minigame_deadman	configs/deadman.obj	medium	deadman crystal copy
-obj	27699	crystal_chestplate_inactive_hefin	areas/area_prifddinas	configs/prifddinas.obj	medium	clan crystal variant enum prifddinas
-obj	27723	crystal_chestplate_inactive_iorwerth	areas/area_prifddinas	configs/prifddinas.obj	medium	clan crystal variant enum prifddinas
-obj	27711	crystal_chestplate_inactive_ithell	areas/area_prifddinas	configs/prifddinas.obj	medium	clan crystal variant enum prifddinas
-obj	27735	crystal_chestplate_inactive_trahaearn	areas/area_prifddinas	configs/prifddinas.obj	medium	clan crystal variant enum prifddinas
-obj	27721	crystal_chestplate_iorwerth	areas/area_prifddinas	configs/prifddinas.obj	medium	clan crystal variant enum prifddinas
-obj	27709	crystal_chestplate_ithell	areas/area_prifddinas	configs/prifddinas.obj	medium	clan crystal variant enum prifddinas
-obj	27733	crystal_chestplate_trahaearn	areas/area_prifddinas	configs/prifddinas.obj	medium	clan crystal variant enum prifddinas
-obj	28577	crystal_chime	quests/quest_pathofglouphrie	configs/pathofglouphrie.obj	high	scripts pathofglouphrie
-obj	28575	crystal_chime_seed	quests/quest_pathofglouphrie	configs/pathofglouphrie.obj	high	scripts pathofglouphrie
-obj	23925	crystal_crown_amlodd	areas/area_prifddinas	configs/prifddinas.obj	medium	clan crystal variant enum prifddinas
-obj	23917	crystal_crown_cadarn	areas/area_prifddinas	configs/prifddinas.obj	medium	clan crystal variant enum prifddinas
-obj	23919	crystal_crown_crwys	areas/area_prifddinas	configs/prifddinas.obj	medium	clan crystal variant enum prifddinas
-obj	23923	crystal_crown_hefin	areas/area_prifddinas	configs/prifddinas.obj	medium	clan crystal variant enum prifddinas
-obj	23913	crystal_crown_iorwerth	areas/area_prifddinas	configs/prifddinas.obj	medium	clan crystal variant enum prifddinas
-obj	23911	crystal_crown_ithell	areas/area_prifddinas	configs/prifddinas.obj	medium	clan crystal variant enum prifddinas
-obj	23921	crystal_crown_meilyr	areas/area_prifddinas	configs/prifddinas.obj	medium	clan crystal variant enum prifddinas
-obj	23915	crystal_crown_trahaearn	areas/area_prifddinas	configs/prifddinas.obj	medium	clan crystal variant enum prifddinas
-obj	23766	crystal_harpoon_fishing	minigames/minigame_gauntlet	configs/gauntlet.obj	medium	stem crystal; gauntlet scripts
-obj	23971	crystal_helmet	minigames/minigame_gauntlet	configs/gauntlet.obj	medium	stem crystal; gauntlet scripts
-obj	27777	crystal_helmet_amlodd	areas/area_prifddinas	configs/prifddinas.obj	medium	clan crystal variant enum prifddinas
-obj	27753	crystal_helmet_cadarn	areas/area_prifddinas	configs/prifddinas.obj	medium	clan crystal variant enum prifddinas
-obj	27765	crystal_helmet_crwys	areas/area_prifddinas	configs/prifddinas.obj	medium	clan crystal variant enum prifddinas
-obj	33031	crystal_helmet_deadman	minigames/minigame_deadman	configs/deadman.obj	medium	deadman crystal copy
-obj	27705	crystal_helmet_hefin	areas/area_prifddinas	configs/prifddinas.obj	medium	clan crystal variant enum prifddinas
-obj	23973	crystal_helmet_inactive	minigames/minigame_gauntlet	configs/gauntlet.obj	medium	stem crystal; gauntlet scripts
-obj	27779	crystal_helmet_inactive_amlodd	areas/area_prifddinas	configs/prifddinas.obj	medium	clan crystal variant enum prifddinas
-npc	8514	arcquest_soul	quests/quest_ascentofarceuus	configs/ascentofarceuus.npc	high	script ascentofarceuus; quest npc
-obj	27755	crystal_helmet_inactive_cadarn	areas/area_prifddinas	configs/prifddinas.obj	medium	clan crystal variant enum prifddinas
-obj	27767	crystal_helmet_inactive_crwys	areas/area_prifddinas	configs/prifddinas.obj	medium	clan crystal variant enum prifddinas
-obj	33033	crystal_helmet_inactive_deadman	minigames/minigame_deadman	configs/deadman.obj	medium	deadman crystal copy
-obj	27707	crystal_helmet_inactive_hefin	areas/area_prifddinas	configs/prifddinas.obj	medium	clan crystal variant enum prifddinas
-obj	27731	crystal_helmet_inactive_iorwerth	areas/area_prifddinas	configs/prifddinas.obj	medium	clan crystal variant enum prifddinas
-obj	27719	crystal_helmet_inactive_ithell	areas/area_prifddinas	configs/prifddinas.obj	medium	clan crystal variant enum prifddinas
-varp	5091	varp_sailing_boat_4_name	sailing	configs/sailing.varp	medium	sailing boat varp
-obj	27743	crystal_helmet_inactive_trahaearn	areas/area_prifddinas	configs/prifddinas.obj	medium	clan crystal variant enum prifddinas
-obj	27729	crystal_helmet_iorwerth	areas/area_prifddinas	configs/prifddinas.obj	medium	clan crystal variant enum prifddinas
-obj	27717	crystal_helmet_ithell	areas/area_prifddinas	configs/prifddinas.obj	medium	clan crystal variant enum prifddinas
-obj	27741	crystal_helmet_trahaearn	areas/area_prifddinas	configs/prifddinas.obj	medium	clan crystal variant enum prifddinas
-obj	989	crystal_key	general	configs/crystal_key.obj	medium	used by gauntlet, taverly, godwars, trail
-obj	23684	crystal_pickaxe_glow	minigames/minigame_gauntlet	configs/gauntlet.obj	medium	stem crystal; gauntlet scripts
-loc	20354	contact_ladder_top	quests/quest_contact	configs/contact.loc	medium	stem contact; placed 51_43
-obj	23979	crystal_platelegs	minigames/minigame_gauntlet	configs/gauntlet.obj	medium	stem crystal; gauntlet scripts
-obj	27773	crystal_platelegs_amlodd	areas/area_prifddinas	configs/prifddinas.obj	medium	clan crystal variant enum prifddinas
-obj	27749	crystal_platelegs_cadarn	areas/area_prifddinas	configs/prifddinas.obj	medium	clan crystal variant enum prifddinas
-obj	27761	crystal_platelegs_crwys	areas/area_prifddinas	configs/prifddinas.obj	medium	clan crystal variant enum prifddinas
-obj	33027	crystal_platelegs_deadman	minigames/minigame_deadman	configs/deadman.obj	medium	deadman crystal copy
-obj	27701	crystal_platelegs_hefin	areas/area_prifddinas	configs/prifddinas.obj	medium	clan crystal variant enum prifddinas
-loc	7920	woad_1	skill_farming	configs/farming.loc	high	farming patch loc
-obj	23981	crystal_platelegs_inactive	minigames/minigame_gauntlet	configs/gauntlet.obj	medium	stem crystal; gauntlet scripts
-obj	27775	crystal_platelegs_inactive_amlodd	areas/area_prifddinas	configs/prifddinas.obj	medium	clan crystal variant enum prifddinas
-obj	27751	crystal_platelegs_inactive_cadarn	areas/area_prifddinas	configs/prifddinas.obj	medium	clan crystal variant enum prifddinas
-obj	27763	crystal_platelegs_inactive_crwys	areas/area_prifddinas	configs/prifddinas.obj	medium	clan crystal variant enum prifddinas
-obj	33029	crystal_platelegs_inactive_deadman	minigames/minigame_deadman	configs/deadman.obj	medium	deadman crystal copy
-obj	27703	crystal_platelegs_inactive_hefin	areas/area_prifddinas	configs/prifddinas.obj	medium	clan crystal variant enum prifddinas
-npc	13467	elite_dark_ranger_1	quests/quest_whileguthixsleeps	configs/whileguthixsleeps.npc	high	script whileguthixsleeps
-obj	27727	crystal_platelegs_inactive_iorwerth	areas/area_prifddinas	configs/prifddinas.obj	medium	clan crystal variant enum prifddinas
-obj	27715	crystal_platelegs_inactive_ithell	areas/area_prifddinas	configs/prifddinas.obj	medium	clan crystal variant enum prifddinas
-obj	27739	crystal_platelegs_inactive_trahaearn	areas/area_prifddinas	configs/prifddinas.obj	medium	clan crystal variant enum prifddinas
-obj	27725	crystal_platelegs_iorwerth	areas/area_prifddinas	configs/prifddinas.obj	medium	clan crystal variant enum prifddinas
-obj	27713	crystal_platelegs_ithell	areas/area_prifddinas	configs/prifddinas.obj	medium	clan crystal variant enum prifddinas
-obj	27737	crystal_platelegs_trahaearn	areas/area_prifddinas	configs/prifddinas.obj	medium	clan crystal variant enum prifddinas
-varp	6039	varp_hc_stockmarket_rank25	player	configs/stockmarket_rank.varp	medium	name family player
-obj	4207	crystal_seed_old	minigames/minigame_gauntlet	configs/gauntlet.obj	medium	stem crystal; gauntlet scripts
-obj	9626	crystal_seed_old_small	quests/quest_theeyesofglouphrie	configs/theeyesofglouphrie.obj	medium	scripts theeyesofglouphrie
-obj	23993	crystal_shield_inactive	minigames/minigame_gauntlet	configs/gauntlet.obj	medium	stem crystal; gauntlet scripts
-obj	23661	crystal_tree_seed	skill_farming	configs/farming.obj	high	farming sapling dbrow
-obj	23663	crystal_tree_seed_2	skill_farming	configs/farming.obj	high	farming sapling dbrow
-obj	23664	crystal_tree_seed_3	skill_farming	configs/farming.obj	high	farming sapling dbrow
-obj	23665	crystal_tree_seed_4	skill_farming	configs/farming.obj	high	farming sapling dbrow
-obj	23666	crystal_tree_seed_5	skill_farming	configs/farming.obj	high	farming sapling dbrow
-obj	4081	crystalshard_necklace	quests/quest_hauntedmine	configs/hauntedmine.obj	high	scripts hauntedmine
-obj	4082	crystalshard_necklace_unstrung	quests/quest_hauntedmine	configs/hauntedmine.obj	high	scripts hauntedmine
-obj	30985	cup_damiana_tea	skill_cooking	configs/cooking.obj	medium	cooking product
-obj	30987	cup_damiana_tea_milky	skill_cooking	configs/cooking.obj	medium	cooking product
-obj	4460	cup_hot_water	skill_cooking	configs/cooking.obj	medium	cooking product
-obj	4242	cup_of_nettletea	skill_cooking	configs/cooking.obj	medium	cooking product
-obj	4243	cup_of_nettletea_milky	skill_cooking	configs/cooking.obj	medium	cooking product
-obj	28193	cup_unfired	skill_crafting	configs/crafting.obj	high	pottery dbrow
-obj	4458	cup_water	skill_cooking	configs/cooking.obj	medium	cooking product
-obj	32892	cupronickel_bar	sailing	configs/sailing.obj	medium	sailing boat dbrow
-obj	31327	current_affairs_form	quests/quest_currentaffairs	configs/currentaffairs.obj	high	stem; scripts currentaffairs
-obj	31328	current_affairs_form_2	quests/quest_currentaffairs	configs/currentaffairs.obj	high	stem; scripts currentaffairs
-obj	31329	current_affairs_form_2_signed	quests/quest_currentaffairs	configs/currentaffairs.obj	high	stem; scripts currentaffairs
-obj	31331	current_affairs_mayor_of_catherby	quests/quest_currentaffairs	configs/currentaffairs.obj	high	stem; scripts currentaffairs
-obj	31330	current_affairs_mayoral_fishbowl	quests/quest_currentaffairs	configs/currentaffairs.obj	high	stem; scripts currentaffairs
-obj	5970	curry_leaf	skill_farming	configs/farming.obj	high	farming dbrow
-obj	5240	curry_seed_2	skill_farming	configs/farming.obj	high	farming dbrow
-obj	5241	curry_seed_3	skill_farming	configs/farming.obj	high	farming dbrow
-obj	5242	curry_seed_4	skill_farming	configs/farming.obj	high	farming dbrow
-obj	5243	curry_seed_5	skill_farming	configs/farming.obj	high	farming dbrow
-obj	5286	curry_tree_seed	skill_farming	configs/farming.obj	high	farming dbrow
-obj	13200	cyan_mutagen	minigames/minigame_zulrah	configs/zulrah.obj	medium	script zulrah
-obj	19915	cyclops_mask	minigames/game_trail	configs/trail.obj	medium	trail reward
-obj	24940	daddyshome_reward	quests/quest_daddyshome	configs/daddyshome.obj	high	stem; scripts daddyshome
-obj	24938	daddyshome_waxwood_logs	quests/quest_daddyshome	configs/daddyshome.obj	high	stem; scripts daddyshome
-obj	24939	daddyshome_waxwood_plank	quests/quest_daddyshome	configs/daddyshome.obj	high	stem; scripts daddyshome
-obj	24706	daeyalt_shard	areas/area_daeyalt_mine	configs/daeyalt_mine.obj	medium	stem daeyalt
-obj	6729	dagannoth_king_bones	skill_prayer	configs/prayer.obj	medium	bones; prayer scripts
-obj	6155	dagganoth_hide	minigames/minigame_dagannothkings	configs/dagannothkings.obj	medium	dagannoth king drops
-obj	6165	dagganoth_mage_body_part	minigames/minigame_dagannothkings	configs/dagannothkings.obj	medium	dagannoth king drops
-obj	6147	dagganoth_mage_feet	minigames/minigame_dagannothkings	configs/dagannothkings.obj	medium	dagannoth king drops
-obj	6153	dagganoth_mage_gloves	minigames/minigame_dagannothkings	configs/dagannothkings.obj	medium	dagannoth king drops
-obj	6163	dagganoth_mage_head_part	minigames/minigame_dagannothkings	configs/dagannothkings.obj	medium	dagannoth king drops
-obj	6167	dagganoth_mage_leg_part	minigames/minigame_dagannothkings	configs/dagannothkings.obj	medium	dagannoth king drops
-obj	6159	dagganoth_melee_body_part	minigames/minigame_dagannothkings	configs/dagannothkings.obj	medium	dagannoth king drops
-obj	6145	dagganoth_melee_feet	minigames/minigame_dagannothkings	configs/dagannothkings.obj	medium	dagannoth king drops
-obj	6151	dagganoth_melee_gloves	minigames/minigame_dagannothkings	configs/dagannothkings.obj	medium	dagannoth king drops
-obj	6157	dagganoth_melee_head_part	minigames/minigame_dagannothkings	configs/dagannothkings.obj	medium	dagannoth king drops
-obj	6161	dagganoth_melee_leg_part	minigames/minigame_dagannothkings	configs/dagannothkings.obj	medium	dagannoth king drops
-obj	6171	dagganoth_range_body_part	minigames/minigame_dagannothkings	configs/dagannothkings.obj	medium	dagannoth king drops
-obj	6143	dagganoth_range_feet	minigames/minigame_dagannothkings	configs/dagannothkings.obj	medium	dagannoth king drops
-obj	6149	dagganoth_range_gloves	minigames/minigame_dagannothkings	configs/dagannothkings.obj	medium	dagannoth king drops
-obj	6169	dagganoth_range_head_part	minigames/minigame_dagannothkings	configs/dagannothkings.obj	medium	dagannoth king drops
-obj	6173	dagganoth_range_leg_part	minigames/minigame_dagannothkings	configs/dagannothkings.obj	medium	dagannoth king drops
-obj	24288	dagonhai_hat	skill_magic	configs/magic.obj	medium	magic dbrow dagonhai robes
-obj	27123	dagonhai_hat_pretty	skill_magic	configs/magic.obj	medium	magic dbrow dagonhai robes
-obj	24294	dagonhai_robe_bottom	skill_magic	configs/magic.obj	medium	magic dbrow dagonhai robes
-obj	27127	dagonhai_robe_bottom_pretty	skill_magic	configs/magic.obj	medium	magic dbrow dagonhai robes
-obj	24291	dagonhai_robe_top	skill_magic	configs/magic.obj	medium	magic dbrow dagonhai robes
-obj	27125	dagonhai_robe_top_pretty	skill_magic	configs/magic.obj	medium	magic dbrow dagonhai robes
-obj	19665	damaged_ballista_rope	skill_crafting	configs/crafting.obj	medium	crafting dbrow
-obj	30977	damiana_leaves	skill_cooking	configs/cooking.obj	medium	cooking product
-obj	12851	damned_amulet	minigames/game_mortton	configs/mortton.obj	medium	script mortton
-obj	12853	damned_amulet_degraded	minigames/game_mortton	configs/mortton.obj	medium	script mortton
-obj	30380	damned_gloves	minigames/game_mortton	configs/mortton.obj	medium	script mortton
-obj	1467	damp_sticks	quests/quest_seaslug	configs/seaslug.obj	high	script seaslug
-obj	4073	damp_tinderbox	quests/quest_hauntedmine	configs/hauntedmine.obj	high	script hauntedmine
-obj	11936	dark_crab	skill_cooking	configs/cooking.obj	medium	cooking product
-obj	12528	dark_inf_kit	minigames/game_trail	configs/trail.obj	medium	trail reward
-obj	24842	darkmeyer_book	quests/quest_tasteofhope	configs/tasteofhope.obj	medium	A taste of hope book
-obj	29134	dashingkebbit_cooked	skill_cooking	configs/cooking.obj	medium	cooking product
-obj	21748	dawnpet	minigames/minigame_grotesque	configs/grotesque.obj	medium	Noon pet
-obj	20143	dd_ornament_kit	minigames/game_trail	configs/trail.obj	medium	trail reward
-obj	29628	deadman_2024_cape_ornament_scroll	minigames/minigame_deadman	configs/deadman.obj	high	stem deadman
-obj	29622	deadman_2024_home_teleport_scroll	minigames/minigame_deadman	configs/deadman.obj	high	stem deadman
-obj	29625	deadman_2024_weapon_ornament_scroll	minigames/minigame_deadman	configs/deadman.obj	high	stem deadman
-obj	33018	deadman_2026_home_teleport_scroll	minigames/minigame_deadman	configs/deadman.obj	high	stem deadman
-obj	33015	deadman_2026_poh_ornament_scroll	minigames/minigame_deadman	configs/deadman.obj	high	stem deadman
-obj	33012	deadman_2026_weapon_ornament_scroll	minigames/minigame_deadman	configs/deadman.obj	high	stem deadman
-obj	30682	deadman_accumulation_charm	minigames/minigame_deadman	configs/deadman.obj	high	stem deadman
-obj	33424	deadman_all_star_mission_totem	minigames/minigame_deadman	configs/deadman.obj	high	stem deadman
-obj	28557	deadman_apocalypse_staff	minigames/minigame_deadman	configs/deadman.obj	high	stem deadman
-obj	13317	deadman_body	minigames/minigame_deadman	configs/deadman.obj	high	stem deadman
-obj	30688	deadman_broken_charm	minigames/minigame_deadman	configs/deadman.obj	high	stem deadman
-obj	30689	deadman_broken_trinket	minigames/minigame_deadman	configs/deadman.obj	high	stem deadman
-obj	13319	deadman_cape	minigames/minigame_deadman	configs/deadman.obj	high	stem deadman
-obj	13307	deadman_coins	minigames/minigame_deadman	configs/deadman.obj	high	stem deadman
-obj	13308	deadman_coins_2	minigames/minigame_deadman	configs/deadman.obj	high	stem deadman
-obj	13309	deadman_coins_3	minigames/minigame_deadman	configs/deadman.obj	high	stem deadman
-obj	13310	deadman_coins_4	minigames/minigame_deadman	configs/deadman.obj	high	stem deadman
-obj	13311	deadman_coins_5	minigames/minigame_deadman	configs/deadman.obj	high	stem deadman
-obj	13312	deadman_coins_25	minigames/minigame_deadman	configs/deadman.obj	high	stem deadman
-obj	13313	deadman_coins_100	minigames/minigame_deadman	configs/deadman.obj	high	stem deadman
-obj	13314	deadman_coins_250	minigames/minigame_deadman	configs/deadman.obj	high	stem deadman
-obj	13315	deadman_coins_1000	minigames/minigame_deadman	configs/deadman.obj	high	stem deadman
-obj	13316	deadman_coins_10000	minigames/minigame_deadman	configs/deadman.obj	high	stem deadman
-obj	13318	deadman_legs	minigames/minigame_deadman	configs/deadman.obj	high	stem deadman
+obj	30384	crystal_blessing	minigames/minigame_gauntlet	gauntlet.obj	medium	stem crystal; gauntlet scripts
+obj	23975	crystal_chestplate	minigames/minigame_gauntlet	gauntlet.obj	medium	stem crystal; gauntlet scripts
+obj	27769	crystal_chestplate_amlodd	areas/area_prifddinas	prifddinas.obj	medium	clan crystal variant enum prifddinas
+obj	27745	crystal_chestplate_cadarn	areas/area_prifddinas	prifddinas.obj	medium	clan crystal variant enum prifddinas
+obj	27757	crystal_chestplate_crwys	areas/area_prifddinas	prifddinas.obj	medium	clan crystal variant enum prifddinas
+obj	33023	crystal_chestplate_deadman	minigames/minigame_deadman	deadman.obj	medium	deadman crystal copy
+obj	27697	crystal_chestplate_hefin	areas/area_prifddinas	prifddinas.obj	medium	clan crystal variant enum prifddinas
+obj	23977	crystal_chestplate_inactive	minigames/minigame_gauntlet	gauntlet.obj	medium	stem crystal; gauntlet scripts
+obj	27771	crystal_chestplate_inactive_amlodd	areas/area_prifddinas	prifddinas.obj	medium	clan crystal variant enum prifddinas
+obj	27747	crystal_chestplate_inactive_cadarn	areas/area_prifddinas	prifddinas.obj	medium	clan crystal variant enum prifddinas
+obj	27759	crystal_chestplate_inactive_crwys	areas/area_prifddinas	prifddinas.obj	medium	clan crystal variant enum prifddinas
+obj	33025	crystal_chestplate_inactive_deadman	minigames/minigame_deadman	deadman.obj	medium	deadman crystal copy
+obj	27699	crystal_chestplate_inactive_hefin	areas/area_prifddinas	prifddinas.obj	medium	clan crystal variant enum prifddinas
+obj	27723	crystal_chestplate_inactive_iorwerth	areas/area_prifddinas	prifddinas.obj	medium	clan crystal variant enum prifddinas
+obj	27711	crystal_chestplate_inactive_ithell	areas/area_prifddinas	prifddinas.obj	medium	clan crystal variant enum prifddinas
+obj	27735	crystal_chestplate_inactive_trahaearn	areas/area_prifddinas	prifddinas.obj	medium	clan crystal variant enum prifddinas
+obj	27721	crystal_chestplate_iorwerth	areas/area_prifddinas	prifddinas.obj	medium	clan crystal variant enum prifddinas
+obj	27709	crystal_chestplate_ithell	areas/area_prifddinas	prifddinas.obj	medium	clan crystal variant enum prifddinas
+obj	27733	crystal_chestplate_trahaearn	areas/area_prifddinas	prifddinas.obj	medium	clan crystal variant enum prifddinas
+obj	28577	crystal_chime	quests/quest_pathofglouphrie	pathofglouphrie.obj	high	scripts pathofglouphrie
+obj	28575	crystal_chime_seed	quests/quest_pathofglouphrie	pathofglouphrie.obj	high	scripts pathofglouphrie
+obj	23925	crystal_crown_amlodd	areas/area_prifddinas	prifddinas.obj	medium	clan crystal variant enum prifddinas
+obj	23917	crystal_crown_cadarn	areas/area_prifddinas	prifddinas.obj	medium	clan crystal variant enum prifddinas
+obj	23919	crystal_crown_crwys	areas/area_prifddinas	prifddinas.obj	medium	clan crystal variant enum prifddinas
+obj	23923	crystal_crown_hefin	areas/area_prifddinas	prifddinas.obj	medium	clan crystal variant enum prifddinas
+obj	23913	crystal_crown_iorwerth	areas/area_prifddinas	prifddinas.obj	medium	clan crystal variant enum prifddinas
+obj	23911	crystal_crown_ithell	areas/area_prifddinas	prifddinas.obj	medium	clan crystal variant enum prifddinas
+obj	23921	crystal_crown_meilyr	areas/area_prifddinas	prifddinas.obj	medium	clan crystal variant enum prifddinas
+obj	23915	crystal_crown_trahaearn	areas/area_prifddinas	prifddinas.obj	medium	clan crystal variant enum prifddinas
+obj	23766	crystal_harpoon_fishing	minigames/minigame_gauntlet	gauntlet.obj	medium	stem crystal; gauntlet scripts
+obj	23971	crystal_helmet	minigames/minigame_gauntlet	gauntlet.obj	medium	stem crystal; gauntlet scripts
+obj	27777	crystal_helmet_amlodd	areas/area_prifddinas	prifddinas.obj	medium	clan crystal variant enum prifddinas
+obj	27753	crystal_helmet_cadarn	areas/area_prifddinas	prifddinas.obj	medium	clan crystal variant enum prifddinas
+obj	27765	crystal_helmet_crwys	areas/area_prifddinas	prifddinas.obj	medium	clan crystal variant enum prifddinas
+obj	33031	crystal_helmet_deadman	minigames/minigame_deadman	deadman.obj	medium	deadman crystal copy
+obj	27705	crystal_helmet_hefin	areas/area_prifddinas	prifddinas.obj	medium	clan crystal variant enum prifddinas
+obj	23973	crystal_helmet_inactive	minigames/minigame_gauntlet	gauntlet.obj	medium	stem crystal; gauntlet scripts
+obj	27779	crystal_helmet_inactive_amlodd	areas/area_prifddinas	prifddinas.obj	medium	clan crystal variant enum prifddinas
+npc	8514	arcquest_soul	quests/quest_ascentofarceuus	ascentofarceuus.npc	high	script ascentofarceuus; quest npc
+obj	27755	crystal_helmet_inactive_cadarn	areas/area_prifddinas	prifddinas.obj	medium	clan crystal variant enum prifddinas
+obj	27767	crystal_helmet_inactive_crwys	areas/area_prifddinas	prifddinas.obj	medium	clan crystal variant enum prifddinas
+obj	33033	crystal_helmet_inactive_deadman	minigames/minigame_deadman	deadman.obj	medium	deadman crystal copy
+obj	27707	crystal_helmet_inactive_hefin	areas/area_prifddinas	prifddinas.obj	medium	clan crystal variant enum prifddinas
+obj	27731	crystal_helmet_inactive_iorwerth	areas/area_prifddinas	prifddinas.obj	medium	clan crystal variant enum prifddinas
+obj	27719	crystal_helmet_inactive_ithell	areas/area_prifddinas	prifddinas.obj	medium	clan crystal variant enum prifddinas
+varp	5091	varp_sailing_boat_4_name	sailing	sailing.varp	medium	sailing boat varp
+obj	27743	crystal_helmet_inactive_trahaearn	areas/area_prifddinas	prifddinas.obj	medium	clan crystal variant enum prifddinas
+obj	27729	crystal_helmet_iorwerth	areas/area_prifddinas	prifddinas.obj	medium	clan crystal variant enum prifddinas
+obj	27717	crystal_helmet_ithell	areas/area_prifddinas	prifddinas.obj	medium	clan crystal variant enum prifddinas
+obj	27741	crystal_helmet_trahaearn	areas/area_prifddinas	prifddinas.obj	medium	clan crystal variant enum prifddinas
+obj	989	crystal_key	general	crystal_key.obj	medium	used by gauntlet, taverly, godwars, trail
+obj	23684	crystal_pickaxe_glow	minigames/minigame_gauntlet	gauntlet.obj	medium	stem crystal; gauntlet scripts
+loc	20354	contact_ladder_top	quests/quest_contact	contact.loc	medium	stem contact; placed 51_43
+obj	23979	crystal_platelegs	minigames/minigame_gauntlet	gauntlet.obj	medium	stem crystal; gauntlet scripts
+obj	27773	crystal_platelegs_amlodd	areas/area_prifddinas	prifddinas.obj	medium	clan crystal variant enum prifddinas
+obj	27749	crystal_platelegs_cadarn	areas/area_prifddinas	prifddinas.obj	medium	clan crystal variant enum prifddinas
+obj	27761	crystal_platelegs_crwys	areas/area_prifddinas	prifddinas.obj	medium	clan crystal variant enum prifddinas
+obj	33027	crystal_platelegs_deadman	minigames/minigame_deadman	deadman.obj	medium	deadman crystal copy
+obj	27701	crystal_platelegs_hefin	areas/area_prifddinas	prifddinas.obj	medium	clan crystal variant enum prifddinas
+loc	7920	woad_1	skill_farming	farming.loc	high	farming patch loc
+obj	23981	crystal_platelegs_inactive	minigames/minigame_gauntlet	gauntlet.obj	medium	stem crystal; gauntlet scripts
+obj	27775	crystal_platelegs_inactive_amlodd	areas/area_prifddinas	prifddinas.obj	medium	clan crystal variant enum prifddinas
+obj	27751	crystal_platelegs_inactive_cadarn	areas/area_prifddinas	prifddinas.obj	medium	clan crystal variant enum prifddinas
+obj	27763	crystal_platelegs_inactive_crwys	areas/area_prifddinas	prifddinas.obj	medium	clan crystal variant enum prifddinas
+obj	33029	crystal_platelegs_inactive_deadman	minigames/minigame_deadman	deadman.obj	medium	deadman crystal copy
+obj	27703	crystal_platelegs_inactive_hefin	areas/area_prifddinas	prifddinas.obj	medium	clan crystal variant enum prifddinas
+npc	13467	elite_dark_ranger_1	quests/quest_whileguthixsleeps	whileguthixsleeps.npc	high	script whileguthixsleeps
+obj	27727	crystal_platelegs_inactive_iorwerth	areas/area_prifddinas	prifddinas.obj	medium	clan crystal variant enum prifddinas
+obj	27715	crystal_platelegs_inactive_ithell	areas/area_prifddinas	prifddinas.obj	medium	clan crystal variant enum prifddinas
+obj	27739	crystal_platelegs_inactive_trahaearn	areas/area_prifddinas	prifddinas.obj	medium	clan crystal variant enum prifddinas
+obj	27725	crystal_platelegs_iorwerth	areas/area_prifddinas	prifddinas.obj	medium	clan crystal variant enum prifddinas
+obj	27713	crystal_platelegs_ithell	areas/area_prifddinas	prifddinas.obj	medium	clan crystal variant enum prifddinas
+obj	27737	crystal_platelegs_trahaearn	areas/area_prifddinas	prifddinas.obj	medium	clan crystal variant enum prifddinas
+varp	6039	varp_hc_stockmarket_rank25	player	stockmarket_rank.varp	medium	name family player
+obj	4207	crystal_seed_old	minigames/minigame_gauntlet	gauntlet.obj	medium	stem crystal; gauntlet scripts
+obj	9626	crystal_seed_old_small	quests/quest_theeyesofglouphrie	theeyesofglouphrie.obj	medium	scripts theeyesofglouphrie
+obj	23993	crystal_shield_inactive	minigames/minigame_gauntlet	gauntlet.obj	medium	stem crystal; gauntlet scripts
+obj	23661	crystal_tree_seed	skill_farming	farming.obj	high	farming sapling dbrow
+obj	23663	crystal_tree_seed_2	skill_farming	farming.obj	high	farming sapling dbrow
+obj	23664	crystal_tree_seed_3	skill_farming	farming.obj	high	farming sapling dbrow
+obj	23665	crystal_tree_seed_4	skill_farming	farming.obj	high	farming sapling dbrow
+obj	23666	crystal_tree_seed_5	skill_farming	farming.obj	high	farming sapling dbrow
+obj	4081	crystalshard_necklace	quests/quest_hauntedmine	hauntedmine.obj	high	scripts hauntedmine
+obj	4082	crystalshard_necklace_unstrung	quests/quest_hauntedmine	hauntedmine.obj	high	scripts hauntedmine
+obj	30985	cup_damiana_tea	skill_cooking	cooking.obj	medium	cooking product
+obj	30987	cup_damiana_tea_milky	skill_cooking	cooking.obj	medium	cooking product
+obj	4460	cup_hot_water	skill_cooking	cooking.obj	medium	cooking product
+obj	4242	cup_of_nettletea	skill_cooking	cooking.obj	medium	cooking product
+obj	4243	cup_of_nettletea_milky	skill_cooking	cooking.obj	medium	cooking product
+obj	28193	cup_unfired	skill_crafting	crafting.obj	high	pottery dbrow
+obj	4458	cup_water	skill_cooking	cooking.obj	medium	cooking product
+obj	32892	cupronickel_bar	sailing	sailing.obj	medium	sailing boat dbrow
+obj	31327	current_affairs_form	quests/quest_currentaffairs	currentaffairs.obj	high	stem; scripts currentaffairs
+obj	31328	current_affairs_form_2	quests/quest_currentaffairs	currentaffairs.obj	high	stem; scripts currentaffairs
+obj	31329	current_affairs_form_2_signed	quests/quest_currentaffairs	currentaffairs.obj	high	stem; scripts currentaffairs
+obj	31331	current_affairs_mayor_of_catherby	quests/quest_currentaffairs	currentaffairs.obj	high	stem; scripts currentaffairs
+obj	31330	current_affairs_mayoral_fishbowl	quests/quest_currentaffairs	currentaffairs.obj	high	stem; scripts currentaffairs
+obj	5970	curry_leaf	skill_farming	farming.obj	high	farming dbrow
+obj	5240	curry_seed_2	skill_farming	farming.obj	high	farming dbrow
+obj	5241	curry_seed_3	skill_farming	farming.obj	high	farming dbrow
+obj	5242	curry_seed_4	skill_farming	farming.obj	high	farming dbrow
+obj	5243	curry_seed_5	skill_farming	farming.obj	high	farming dbrow
+obj	5286	curry_tree_seed	skill_farming	farming.obj	high	farming dbrow
+obj	13200	cyan_mutagen	minigames/minigame_zulrah	zulrah.obj	medium	script zulrah
+obj	19915	cyclops_mask	minigames/game_trail	trail.obj	medium	trail reward
+obj	24940	daddyshome_reward	quests/quest_daddyshome	daddyshome.obj	high	stem; scripts daddyshome
+obj	24938	daddyshome_waxwood_logs	quests/quest_daddyshome	daddyshome.obj	high	stem; scripts daddyshome
+obj	24939	daddyshome_waxwood_plank	quests/quest_daddyshome	daddyshome.obj	high	stem; scripts daddyshome
+obj	24706	daeyalt_shard	areas/area_daeyalt_mine	daeyalt_mine.obj	medium	stem daeyalt
+obj	6729	dagannoth_king_bones	skill_prayer	prayer.obj	medium	bones; prayer scripts
+obj	6155	dagganoth_hide	minigames/minigame_dagannothkings	dagannothkings.obj	medium	dagannoth king drops
+obj	6165	dagganoth_mage_body_part	minigames/minigame_dagannothkings	dagannothkings.obj	medium	dagannoth king drops
+obj	6147	dagganoth_mage_feet	minigames/minigame_dagannothkings	dagannothkings.obj	medium	dagannoth king drops
+obj	6153	dagganoth_mage_gloves	minigames/minigame_dagannothkings	dagannothkings.obj	medium	dagannoth king drops
+obj	6163	dagganoth_mage_head_part	minigames/minigame_dagannothkings	dagannothkings.obj	medium	dagannoth king drops
+obj	6167	dagganoth_mage_leg_part	minigames/minigame_dagannothkings	dagannothkings.obj	medium	dagannoth king drops
+obj	6159	dagganoth_melee_body_part	minigames/minigame_dagannothkings	dagannothkings.obj	medium	dagannoth king drops
+obj	6145	dagganoth_melee_feet	minigames/minigame_dagannothkings	dagannothkings.obj	medium	dagannoth king drops
+obj	6151	dagganoth_melee_gloves	minigames/minigame_dagannothkings	dagannothkings.obj	medium	dagannoth king drops
+obj	6157	dagganoth_melee_head_part	minigames/minigame_dagannothkings	dagannothkings.obj	medium	dagannoth king drops
+obj	6161	dagganoth_melee_leg_part	minigames/minigame_dagannothkings	dagannothkings.obj	medium	dagannoth king drops
+obj	6171	dagganoth_range_body_part	minigames/minigame_dagannothkings	dagannothkings.obj	medium	dagannoth king drops
+obj	6143	dagganoth_range_feet	minigames/minigame_dagannothkings	dagannothkings.obj	medium	dagannoth king drops
+obj	6149	dagganoth_range_gloves	minigames/minigame_dagannothkings	dagannothkings.obj	medium	dagannoth king drops
+obj	6169	dagganoth_range_head_part	minigames/minigame_dagannothkings	dagannothkings.obj	medium	dagannoth king drops
+obj	6173	dagganoth_range_leg_part	minigames/minigame_dagannothkings	dagannothkings.obj	medium	dagannoth king drops
+obj	24288	dagonhai_hat	skill_magic	magic.obj	medium	magic dbrow dagonhai robes
+obj	27123	dagonhai_hat_pretty	skill_magic	magic.obj	medium	magic dbrow dagonhai robes
+obj	24294	dagonhai_robe_bottom	skill_magic	magic.obj	medium	magic dbrow dagonhai robes
+obj	27127	dagonhai_robe_bottom_pretty	skill_magic	magic.obj	medium	magic dbrow dagonhai robes
+obj	24291	dagonhai_robe_top	skill_magic	magic.obj	medium	magic dbrow dagonhai robes
+obj	27125	dagonhai_robe_top_pretty	skill_magic	magic.obj	medium	magic dbrow dagonhai robes
+obj	19665	damaged_ballista_rope	skill_crafting	crafting.obj	medium	crafting dbrow
+obj	30977	damiana_leaves	skill_cooking	cooking.obj	medium	cooking product
+obj	12851	damned_amulet	minigames/game_mortton	mortton.obj	medium	script mortton
+obj	12853	damned_amulet_degraded	minigames/game_mortton	mortton.obj	medium	script mortton
+obj	30380	damned_gloves	minigames/game_mortton	mortton.obj	medium	script mortton
+obj	1467	damp_sticks	quests/quest_seaslug	seaslug.obj	high	script seaslug
+obj	4073	damp_tinderbox	quests/quest_hauntedmine	hauntedmine.obj	high	script hauntedmine
+obj	11936	dark_crab	skill_cooking	cooking.obj	medium	cooking product
+obj	12528	dark_inf_kit	minigames/game_trail	trail.obj	medium	trail reward
+obj	24842	darkmeyer_book	quests/quest_tasteofhope	tasteofhope.obj	medium	A taste of hope book
+obj	29134	dashingkebbit_cooked	skill_cooking	cooking.obj	medium	cooking product
+obj	21748	dawnpet	minigames/minigame_grotesque	grotesque.obj	medium	Noon pet
+obj	20143	dd_ornament_kit	minigames/game_trail	trail.obj	medium	trail reward
+obj	29628	deadman_2024_cape_ornament_scroll	minigames/minigame_deadman	deadman.obj	high	stem deadman
+obj	29622	deadman_2024_home_teleport_scroll	minigames/minigame_deadman	deadman.obj	high	stem deadman
+obj	29625	deadman_2024_weapon_ornament_scroll	minigames/minigame_deadman	deadman.obj	high	stem deadman
+obj	33018	deadman_2026_home_teleport_scroll	minigames/minigame_deadman	deadman.obj	high	stem deadman
+obj	33015	deadman_2026_poh_ornament_scroll	minigames/minigame_deadman	deadman.obj	high	stem deadman
+obj	33012	deadman_2026_weapon_ornament_scroll	minigames/minigame_deadman	deadman.obj	high	stem deadman
+obj	30682	deadman_accumulation_charm	minigames/minigame_deadman	deadman.obj	high	stem deadman
+obj	33424	deadman_all_star_mission_totem	minigames/minigame_deadman	deadman.obj	high	stem deadman
+obj	28557	deadman_apocalypse_staff	minigames/minigame_deadman	deadman.obj	high	stem deadman
+obj	13317	deadman_body	minigames/minigame_deadman	deadman.obj	high	stem deadman
+obj	30688	deadman_broken_charm	minigames/minigame_deadman	deadman.obj	high	stem deadman
+obj	30689	deadman_broken_trinket	minigames/minigame_deadman	deadman.obj	high	stem deadman
+obj	13319	deadman_cape	minigames/minigame_deadman	deadman.obj	high	stem deadman
+obj	13307	deadman_coins	minigames/minigame_deadman	deadman.obj	high	stem deadman
+obj	13308	deadman_coins_2	minigames/minigame_deadman	deadman.obj	high	stem deadman
+obj	13309	deadman_coins_3	minigames/minigame_deadman	deadman.obj	high	stem deadman
+obj	13310	deadman_coins_4	minigames/minigame_deadman	deadman.obj	high	stem deadman
+obj	13311	deadman_coins_5	minigames/minigame_deadman	deadman.obj	high	stem deadman
+obj	13312	deadman_coins_25	minigames/minigame_deadman	deadman.obj	high	stem deadman
+obj	13313	deadman_coins_100	minigames/minigame_deadman	deadman.obj	high	stem deadman
+obj	13314	deadman_coins_250	minigames/minigame_deadman	deadman.obj	high	stem deadman
+obj	13315	deadman_coins_1000	minigames/minigame_deadman	deadman.obj	high	stem deadman
+obj	13316	deadman_coins_10000	minigames/minigame_deadman	deadman.obj	high	stem deadman
+obj	13318	deadman_legs	minigames/minigame_deadman	deadman.obj	high	stem deadman
 obj	4076	crystalshard_dagger	stay	-	high	no home evidence
 obj	31086	custodian_broken_antler	stay	-	high	no home evidence
 obj	31077	custodian_lorebook	stay	-	high	no home evidence

@@ -2,9 +2,9 @@ type	id	name	home_folder	home_file	confidence	reason
 obj	16544	placeholder_super_kebab	stay	-	medium	no evidence for home
 obj	16545	placeholder_superhot_kebab_sauce	stay	-	medium	no evidence for home
 obj	15287	placeholder_supremepet	stay	-	medium	no evidence for home
-obj	16699	placeholder_suqka_hide	quests/quest_lunardiplomacy	configs/lunardiplomacy.obj	medium	suqah items; Lunar Diplomacy
-obj	16698	placeholder_suqka_hide_untanned	quests/quest_lunardiplomacy	configs/lunardiplomacy.obj	medium	suqah items; Lunar Diplomacy
-obj	16697	placeholder_suqka_tooth	quests/quest_lunardiplomacy	configs/lunardiplomacy.obj	medium	suqah items; Lunar Diplomacy
+obj	16699	placeholder_suqka_hide	quests/quest_lunardiplomacy	lunardiplomacy.obj	medium	suqah items; Lunar Diplomacy
+obj	16698	placeholder_suqka_hide_untanned	quests/quest_lunardiplomacy	lunardiplomacy.obj	medium	suqah items; Lunar Diplomacy
+obj	16697	placeholder_suqka_tooth	quests/quest_lunardiplomacy	lunardiplomacy.obj	medium	suqah items; Lunar Diplomacy
 obj	16961	placeholder_surok_diary	stay	-	medium	no evidence for home
 obj	16970	placeholder_surok_glowingwand	stay	-	medium	no evidence for home
 obj	16968	placeholder_surok_instructions	stay	-	medium	no evidence for home
@@ -15,73 +15,73 @@ obj	16965	placeholder_surok_paper	stay	-	medium	no evidence for home
 obj	16962	placeholder_surok_rat_emptyfolder	stay	-	medium	no evidence for home
 obj	16964	placeholder_surok_rat_fullfolder	stay	-	medium	no evidence for home
 obj	16963	placeholder_surok_rat_halffolder	stay	-	medium	no evidence for home
-loc	3510	branch_druidicspirit	quests/quest_druidspirit	configs/quest_druidspirit.loc	high	LostCity and script folder agree
+loc	3510	branch_druidicspirit	quests/quest_druidspirit	quest_druidspirit.loc	high	LostCity and script folder agree
 obj	16971	placeholder_surok_ring	stay	-	medium	no evidence for home
 obj	16960	placeholder_surok_tome	stay	-	medium	no evidence for home
-obj	25265	placeholder_sw_berzerker_ring	item_imbue	configs/item_imbue.obj	medium	imbued ring/helm/amulet variants
-obj	25277	placeholder_sw_black_mask	item_imbue	configs/item_imbue.obj	medium	imbued ring/helm/amulet variants
+obj	25265	placeholder_sw_berzerker_ring	item_imbue	item_imbue.obj	medium	imbued ring/helm/amulet variants
+obj	25277	placeholder_sw_black_mask	item_imbue	item_imbue.obj	medium	imbued ring/helm/amulet variants
 obj	25245	placeholder_sw_dungeon_chest_key	stay	-	high	no evidence
-obj	25194	placeholder_sw_granite_ring	item_imbue	configs/item_imbue.obj	medium	imbued ring/helm/amulet variants
-obj	25255	placeholder_sw_heavy_ring	item_imbue	configs/item_imbue.obj	medium	imbued ring/helm/amulet variants
-obj	33442	placeholder_sw_league_6_slayer_helm1_i	item_imbue	configs/item_imbue.obj	medium	imbued ring/helm/amulet variants
-obj	33448	placeholder_sw_league_6_slayer_helm2_i	item_imbue	configs/item_imbue.obj	medium	imbued ring/helm/amulet variants
-obj	25261	placeholder_sw_ranger_ring	item_imbue	configs/item_imbue.obj	medium	imbued ring/helm/amulet variants
-obj	25253	placeholder_sw_rotg	item_imbue	configs/item_imbue.obj	medium	imbued ring/helm/amulet variants
-obj	25251	placeholder_sw_salve_amulet	item_imbue	configs/item_imbue.obj	medium	imbued ring/helm/amulet variants
-obj	25279	placeholder_sw_salve_amulet_e	item_imbue	configs/item_imbue.obj	medium	imbued ring/helm/amulet variants
-obj	25259	placeholder_sw_seer_ring	item_imbue	configs/item_imbue.obj	medium	imbued ring/helm/amulet variants
-obj	25257	placeholder_sw_sharp_ring	item_imbue	configs/item_imbue.obj	medium	imbued ring/helm/amulet variants
-obj	25178	placeholder_sw_slayer_helm_i	item_imbue	configs/item_imbue.obj	medium	imbued ring/helm/amulet variants
-obj	29821	placeholder_sw_slayer_helm_i_araxyte	item_imbue	configs/item_imbue.obj	medium	imbued ring/helm/amulet variants
-obj	25180	placeholder_sw_slayer_helm_i_black	item_imbue	configs/item_imbue.obj	medium	imbued ring/helm/amulet variants
-obj	25182	placeholder_sw_slayer_helm_i_green	item_imbue	configs/item_imbue.obj	medium	imbued ring/helm/amulet variants
-obj	33071	placeholder_sw_slayer_helm_i_hooded	item_imbue	configs/item_imbue.obj	medium	imbued ring/helm/amulet variants
-obj	25190	placeholder_sw_slayer_helm_i_hydra	item_imbue	configs/item_imbue.obj	medium	imbued ring/helm/amulet variants
-obj	25903	placeholder_sw_slayer_helm_i_jad	item_imbue	configs/item_imbue.obj	medium	imbued ring/helm/amulet variants
-obj	25186	placeholder_sw_slayer_helm_i_purple	item_imbue	configs/item_imbue.obj	medium	imbued ring/helm/amulet variants
-obj	25184	placeholder_sw_slayer_helm_i_red	item_imbue	configs/item_imbue.obj	medium	imbued ring/helm/amulet variants
-obj	25188	placeholder_sw_slayer_helm_i_turquoise	item_imbue	configs/item_imbue.obj	medium	imbued ring/helm/amulet variants
-obj	25192	placeholder_sw_slayer_helm_i_twisted	item_imbue	configs/item_imbue.obj	medium	imbued ring/helm/amulet variants
-obj	25909	placeholder_sw_slayer_helm_i_verzik	item_imbue	configs/item_imbue.obj	medium	imbued ring/helm/amulet variants
-obj	25915	placeholder_sw_slayer_helm_i_zuk	item_imbue	configs/item_imbue.obj	medium	imbued ring/helm/amulet variants
-obj	25263	placeholder_sw_warrior_ring	item_imbue	configs/item_imbue.obj	medium	imbued ring/helm/amulet variants
-obj	25247	placeholder_sw_zenyte_ring_enchanted	item_imbue	configs/item_imbue.obj	medium	imbued ring/helm/amulet variants
-obj	25249	placeholder_sw_zenyte_ring_enchanted_recoil	item_imbue	configs/item_imbue.obj	medium	imbued ring/helm/amulet variants
+obj	25194	placeholder_sw_granite_ring	item_imbue	item_imbue.obj	medium	imbued ring/helm/amulet variants
+obj	25255	placeholder_sw_heavy_ring	item_imbue	item_imbue.obj	medium	imbued ring/helm/amulet variants
+obj	33442	placeholder_sw_league_6_slayer_helm1_i	item_imbue	item_imbue.obj	medium	imbued ring/helm/amulet variants
+obj	33448	placeholder_sw_league_6_slayer_helm2_i	item_imbue	item_imbue.obj	medium	imbued ring/helm/amulet variants
+obj	25261	placeholder_sw_ranger_ring	item_imbue	item_imbue.obj	medium	imbued ring/helm/amulet variants
+obj	25253	placeholder_sw_rotg	item_imbue	item_imbue.obj	medium	imbued ring/helm/amulet variants
+obj	25251	placeholder_sw_salve_amulet	item_imbue	item_imbue.obj	medium	imbued ring/helm/amulet variants
+obj	25279	placeholder_sw_salve_amulet_e	item_imbue	item_imbue.obj	medium	imbued ring/helm/amulet variants
+obj	25259	placeholder_sw_seer_ring	item_imbue	item_imbue.obj	medium	imbued ring/helm/amulet variants
+obj	25257	placeholder_sw_sharp_ring	item_imbue	item_imbue.obj	medium	imbued ring/helm/amulet variants
+obj	25178	placeholder_sw_slayer_helm_i	item_imbue	item_imbue.obj	medium	imbued ring/helm/amulet variants
+obj	29821	placeholder_sw_slayer_helm_i_araxyte	item_imbue	item_imbue.obj	medium	imbued ring/helm/amulet variants
+obj	25180	placeholder_sw_slayer_helm_i_black	item_imbue	item_imbue.obj	medium	imbued ring/helm/amulet variants
+obj	25182	placeholder_sw_slayer_helm_i_green	item_imbue	item_imbue.obj	medium	imbued ring/helm/amulet variants
+obj	33071	placeholder_sw_slayer_helm_i_hooded	item_imbue	item_imbue.obj	medium	imbued ring/helm/amulet variants
+obj	25190	placeholder_sw_slayer_helm_i_hydra	item_imbue	item_imbue.obj	medium	imbued ring/helm/amulet variants
+obj	25903	placeholder_sw_slayer_helm_i_jad	item_imbue	item_imbue.obj	medium	imbued ring/helm/amulet variants
+obj	25186	placeholder_sw_slayer_helm_i_purple	item_imbue	item_imbue.obj	medium	imbued ring/helm/amulet variants
+obj	25184	placeholder_sw_slayer_helm_i_red	item_imbue	item_imbue.obj	medium	imbued ring/helm/amulet variants
+obj	25188	placeholder_sw_slayer_helm_i_turquoise	item_imbue	item_imbue.obj	medium	imbued ring/helm/amulet variants
+obj	25192	placeholder_sw_slayer_helm_i_twisted	item_imbue	item_imbue.obj	medium	imbued ring/helm/amulet variants
+obj	25909	placeholder_sw_slayer_helm_i_verzik	item_imbue	item_imbue.obj	medium	imbued ring/helm/amulet variants
+obj	25915	placeholder_sw_slayer_helm_i_zuk	item_imbue	item_imbue.obj	medium	imbued ring/helm/amulet variants
+obj	25263	placeholder_sw_warrior_ring	item_imbue	item_imbue.obj	medium	imbued ring/helm/amulet variants
+obj	25247	placeholder_sw_zenyte_ring_enchanted	item_imbue	item_imbue.obj	medium	imbued ring/helm/amulet variants
+obj	25249	placeholder_sw_zenyte_ring_enchanted_recoil	item_imbue	item_imbue.obj	medium	imbued ring/helm/amulet variants
 obj	19172	placeholder_swamp_tar	stay	-	medium	no evidence for home
-obj	19030	placeholder_swamp_toad	skill_cooking	configs/gnome_cooking/gnome_products.obj	medium	gnome cooking ingredient
+obj	19030	placeholder_swamp_toad	skill_cooking	gnome_cooking/gnome_products.obj	medium	gnome cooking ingredient
 obj	25391	placeholder_swampbark_body	stay	-	medium	no evidence for home
 obj	25394	placeholder_swampbark_gauntlets	stay	-	medium	no evidence for home
 obj	25397	placeholder_swampbark_greaves	stay	-	medium	no evidence for home
 obj	25400	placeholder_swampbark_helm	stay	-	medium	no evidence for home
 obj	25403	placeholder_swampbark_legs	stay	-	medium	no evidence for home
 obj	19174	placeholder_swamppaste	stay	-	medium	no evidence for home
-varp	6032	varp_hc_stockmarket_rank18	player	configs/varp_defaults.varp	medium	varp family follows player
+varp	6032	varp_hc_stockmarket_rank18	player	varp_defaults.varp	medium	varp family follows player
 obj	17175	placeholder_swamprocks1	stay	-	medium	no evidence for home
-obj	17066	placeholder_swan_army	quests/quest_swansong	configs/swansong.obj	medium	stem swan_; Swan Song items
-obj	17067	placeholder_swan_book	quests/quest_swansong	configs/swansong.obj	medium	stem swan_; Swan Song items
-obj	17063	placeholder_swan_monkfish	quests/quest_swansong	configs/swansong.obj	medium	stem swan_; Swan Song items
-obj	17062	placeholder_swan_raw_monkfish	quests/quest_swansong	configs/swansong.obj	medium	stem swan_; Swan Song items
-obj	13858	placeholder_sweetcorn	skill_farming	configs/farming.obj	medium	farming crop/seed
-obj	13859	placeholder_sweetcorn_cooked	skill_cooking	configs/cooking.obj	medium	cooked food product
-obj	13798	placeholder_sweetcorn_seed	skill_farming	configs/farming.obj	medium	farming crop/seed
+obj	17066	placeholder_swan_army	quests/quest_swansong	swansong.obj	medium	stem swan_; Swan Song items
+obj	17067	placeholder_swan_book	quests/quest_swansong	swansong.obj	medium	stem swan_; Swan Song items
+obj	17063	placeholder_swan_monkfish	quests/quest_swansong	swansong.obj	medium	stem swan_; Swan Song items
+obj	17062	placeholder_swan_raw_monkfish	quests/quest_swansong	swansong.obj	medium	stem swan_; Swan Song items
+obj	13858	placeholder_sweetcorn	skill_farming	farming.obj	medium	farming crop/seed
+obj	13859	placeholder_sweetcorn_cooked	skill_cooking	cooking.obj	medium	cooked food product
+obj	13798	placeholder_sweetcorn_seed	skill_farming	farming.obj	medium	farming crop/seed
 obj	31953	placeholder_swift_albatross_feather	stay	-	medium	no evidence for home
-obj	15465	placeholder_swordfish	skill_fishing	configs/fishing.obj	medium	fish catch
-obj	31558	placeholder_swordtip_squid	skill_fishing	configs/fishing.obj	medium	fish catch
-obj	15080	placeholder_tablet_annakarl	skill_magic	configs/magic.obj	medium	ancient teleport tablets
-obj	15081	placeholder_tablet_carrallangar	skill_magic	configs/magic.obj	medium	ancient teleport tablets
-obj	15082	placeholder_tablet_dareeyak	skill_magic	configs/magic.obj	medium	ancient teleport tablets
-obj	15083	placeholder_tablet_ghorrock	skill_magic	configs/magic.obj	medium	ancient teleport tablets
-obj	15084	placeholder_tablet_kharyll	skill_magic	configs/magic.obj	medium	ancient teleport tablets
-obj	15085	placeholder_tablet_lassar	skill_magic	configs/magic.obj	medium	ancient teleport tablets
-obj	15086	placeholder_tablet_paddewa	skill_magic	configs/magic.obj	medium	ancient teleport tablets
-obj	15087	placeholder_tablet_senntisten	skill_magic	configs/magic.obj	medium	ancient teleport tablets
+obj	15465	placeholder_swordfish	skill_fishing	fishing.obj	medium	fish catch
+obj	31558	placeholder_swordtip_squid	skill_fishing	fishing.obj	medium	fish catch
+obj	15080	placeholder_tablet_annakarl	skill_magic	magic.obj	medium	ancient teleport tablets
+obj	15081	placeholder_tablet_carrallangar	skill_magic	magic.obj	medium	ancient teleport tablets
+obj	15082	placeholder_tablet_dareeyak	skill_magic	magic.obj	medium	ancient teleport tablets
+obj	15083	placeholder_tablet_ghorrock	skill_magic	magic.obj	medium	ancient teleport tablets
+obj	15084	placeholder_tablet_kharyll	skill_magic	magic.obj	medium	ancient teleport tablets
+obj	15085	placeholder_tablet_lassar	skill_magic	magic.obj	medium	ancient teleport tablets
+obj	15086	placeholder_tablet_paddewa	skill_magic	magic.obj	medium	ancient teleport tablets
+obj	15087	placeholder_tablet_senntisten	skill_magic	magic.obj	medium	ancient teleport tablets
 obj	24337	placeholder_tablet_target	stay	-	medium	no evidence for home
 obj	24252	placeholder_tablet_wildycrabs	stay	-	medium	no evidence for home
-obj	25581	placeholder_tackle_box	minigames/minigame_tempoross	configs/tempoross.obj	medium	Tempoross reward item
+obj	25581	placeholder_tackle_box	minigames/minigame_tempoross	tempoross.obj	medium	Tempoross reward item
 obj	22048	placeholder_tale_serafina	stay	-	medium	no evidence for home
 obj	31122	placeholder_talteklan_letter	stay	-	medium	no evidence for home
 obj	30391	placeholder_tangled_lizard_charged	stay	-	medium	no evidence for home
-obj	19027	placeholder_tangled_toads_legs	skill_cooking	configs/gnome_cooking/gnome_products.obj	medium	gnome cooking ingredient
+obj	19027	placeholder_tangled_toads_legs	skill_cooking	gnome_cooking/gnome_products.obj	medium	gnome cooking ingredient
 obj	33682	placeholder_tarnished_2h_sword	stay	-	medium	no evidence for home
 obj	33694	placeholder_tarnished_amulet	stay	-	medium	no evidence for home
 obj	33684	placeholder_tarnished_battleaxe	stay	-	medium	no evidence for home
@@ -91,167 +91,167 @@ obj	33678	placeholder_tarnished_longsword	stay	-	medium	no evidence for home
 obj	33692	placeholder_tarnished_necklace	stay	-	medium	no evidence for home
 obj	33688	placeholder_tarnished_ring	stay	-	medium	no evidence for home
 obj	33680	placeholder_tarnished_spear	stay	-	medium	no evidence for home
-obj	15217	placeholder_tarromin	skill_herblore	configs/herblore.obj	medium	herb and potion vial
-obj	13767	placeholder_tarromin_seed	skill_farming	configs/farming.obj	medium	farming seed
-obj	19289	placeholder_tarrominvial	skill_herblore	configs/herblore.obj	medium	herb and potion vial
+obj	15217	placeholder_tarromin	skill_herblore	herblore.obj	medium	herb and potion vial
+obj	13767	placeholder_tarromin_seed	skill_farming	farming.obj	medium	farming seed
+obj	19289	placeholder_tarrominvial	skill_herblore	herblore.obj	medium	herb and potion vial
 obj	33111	placeholder_tbone_steak	stay	-	medium	no evidence for home
-loc	39660	wildy_hub_gate_r_open	areas/area_ferox_enclave	configs/ferox_enclave.loc	medium	stem wildy_hub_; declared folder
+loc	39660	wildy_hub_gate_r_open	areas/area_ferox_enclave	ferox_enclave.loc	medium	stem wildy_hub_; declared folder
 obj	33114	placeholder_tbone_steak_burned	stay	-	medium	no evidence for home
-obj	18718	placeholder_tbw_skewer_stick	areas/area_karamja	configs/karamja.obj	medium	Tai Bwo Wannai village items
-obj	18717	placeholder_tbw_spider_on_shaft_cooked	areas/area_karamja	configs/karamja.obj	medium	Tai Bwo Wannai village items
-obj	18715	placeholder_tbw_spider_on_shaft_raw	areas/area_karamja	configs/karamja.obj	medium	Tai Bwo Wannai village items
-obj	18716	placeholder_tbw_spider_on_stick_cooked	areas/area_karamja	configs/karamja.obj	medium	Tai Bwo Wannai village items
-obj	18714	placeholder_tbw_spider_on_stick_raw	areas/area_karamja	configs/karamja.obj	medium	Tai Bwo Wannai village items
-obj	18744	placeholder_tbw_villager_armband_blue	areas/area_karamja	configs/karamja.obj	medium	Tai Bwo Wannai village items
-obj	18738	placeholder_tbw_villager_armband_cream	areas/area_karamja	configs/karamja.obj	medium	Tai Bwo Wannai village items
-obj	18754	placeholder_tbw_villager_armband_purple	areas/area_karamja	configs/karamja.obj	medium	Tai Bwo Wannai village items
-obj	18749	placeholder_tbw_villager_armband_yellow	areas/area_karamja	configs/karamja.obj	medium	Tai Bwo Wannai village items
-obj	18742	placeholder_tbw_villager_hat_blue	areas/area_karamja	configs/karamja.obj	medium	Tai Bwo Wannai village items
-obj	18737	placeholder_tbw_villager_hat_cream	areas/area_karamja	configs/karamja.obj	medium	Tai Bwo Wannai village items
-obj	18752	placeholder_tbw_villager_hat_purple	areas/area_karamja	configs/karamja.obj	medium	Tai Bwo Wannai village items
-obj	18747	placeholder_tbw_villager_hat_yellow	areas/area_karamja	configs/karamja.obj	medium	Tai Bwo Wannai village items
-obj	18741	placeholder_tbw_villager_robe_blue	areas/area_karamja	configs/karamja.obj	medium	Tai Bwo Wannai village items
-obj	18736	placeholder_tbw_villager_robe_cream	areas/area_karamja	configs/karamja.obj	medium	Tai Bwo Wannai village items
-obj	18751	placeholder_tbw_villager_robe_purple	areas/area_karamja	configs/karamja.obj	medium	Tai Bwo Wannai village items
-obj	18746	placeholder_tbw_villager_robe_yellow	areas/area_karamja	configs/karamja.obj	medium	Tai Bwo Wannai village items
-obj	18743	placeholder_tbw_villager_sandals_blue	areas/area_karamja	configs/karamja.obj	medium	Tai Bwo Wannai village items
-obj	18739	placeholder_tbw_villager_sandals_cream	areas/area_karamja	configs/karamja.obj	medium	Tai Bwo Wannai village items
-obj	18753	placeholder_tbw_villager_sandals_purple	areas/area_karamja	configs/karamja.obj	medium	Tai Bwo Wannai village items
-obj	18748	placeholder_tbw_villager_sandals_yellow	areas/area_karamja	configs/karamja.obj	medium	Tai Bwo Wannai village items
-obj	18740	placeholder_tbw_villager_shirt_blue	areas/area_karamja	configs/karamja.obj	medium	Tai Bwo Wannai village items
-obj	18735	placeholder_tbw_villager_shirt_cream	areas/area_karamja	configs/karamja.obj	medium	Tai Bwo Wannai village items
-obj	18750	placeholder_tbw_villager_shirt_purple	areas/area_karamja	configs/karamja.obj	medium	Tai Bwo Wannai village items
-obj	18745	placeholder_tbw_villager_shirt_yellow	areas/area_karamja	configs/karamja.obj	medium	Tai Bwo Wannai village items
-obj	17265	placeholder_tbwt_banana_in_karamja_rum	quests/quest_tbwt	configs/quest_tbwt.obj	high	stem tbwt_; quest folder tbwt
-obj	17241	placeholder_tbwt_beast_bones	quests/quest_tbwt	configs/quest_tbwt.obj	high	stem tbwt_; quest folder tbwt
-obj	17243	placeholder_tbwt_burnt_jogre_bones	quests/quest_tbwt	configs/quest_tbwt.obj	high	stem tbwt_; quest folder tbwt
-obj	17245	placeholder_tbwt_burnt_jogre_bones_in_cooked_karambwanji_paste	quests/quest_tbwt	configs/quest_tbwt.obj	high	stem tbwt_; quest folder tbwt
-obj	17244	placeholder_tbwt_burnt_jogre_bones_in_raw_karambwanji_paste	quests/quest_tbwt	configs/quest_tbwt.obj	high	stem tbwt_; quest folder tbwt
-obj	17246	placeholder_tbwt_burnt_jogre_bones_marinated_in_karambwanji	quests/quest_tbwt	configs/quest_tbwt.obj	high	stem tbwt_; quest folder tbwt
-obj	17270	placeholder_tbwt_cleaning_cloth	quests/quest_tbwt	configs/quest_tbwt.obj	high	stem tbwt_; quest folder tbwt
-obj	17251	placeholder_tbwt_cooked_karambwan	quests/quest_tbwt	configs/quest_tbwt.obj	high	stem tbwt_; quest folder tbwt
-obj	17257	placeholder_tbwt_cooked_karambwan_paste	quests/quest_tbwt	configs/quest_tbwt.obj	high	stem tbwt_; quest folder tbwt
-obj	17254	placeholder_tbwt_cooked_karambwanji	quests/quest_tbwt	configs/quest_tbwt.obj	high	stem tbwt_; quest folder tbwt
-obj	17259	placeholder_tbwt_cooked_karambwanji_paste	quests/quest_tbwt	configs/quest_tbwt.obj	high	stem tbwt_; quest folder tbwt
-obj	17262	placeholder_tbwt_crafting_manual	quests/quest_tbwt	configs/quest_tbwt.obj	high	stem tbwt_; quest folder tbwt
-obj	17242	placeholder_tbwt_jogre_bones	quests/quest_tbwt	configs/quest_tbwt.obj	high	stem tbwt_; quest folder tbwt
-obj	1255	steel_spear_p	skill_combat	configs/melee/spears.obj	high	LostCity skill_combat spears; weapon
-obj	17248	placeholder_tbwt_jogre_bones_in_cooked_karambwanji_paste	quests/quest_tbwt	configs/quest_tbwt.obj	high	stem tbwt_; quest folder tbwt
-obj	17247	placeholder_tbwt_jogre_bones_in_raw_karambwanji_paste	quests/quest_tbwt	configs/quest_tbwt.obj	high	stem tbwt_; quest folder tbwt
-obj	17249	placeholder_tbwt_jogre_bones_marinated_in_karambwanji	quests/quest_tbwt	configs/quest_tbwt.obj	high	stem tbwt_; quest folder tbwt
-obj	17260	placeholder_tbwt_karambwan_vessel	quests/quest_tbwt	configs/quest_tbwt.obj	high	stem tbwt_; quest folder tbwt
-obj	17261	placeholder_tbwt_karambwan_vessel_loaded_with_karambwanji	quests/quest_tbwt	configs/quest_tbwt.obj	high	stem tbwt_; quest folder tbwt
-obj	17266	placeholder_tbwt_monkey_corpse	quests/quest_tbwt	configs/quest_tbwt.obj	high	stem tbwt_; quest folder tbwt
-obj	17267	placeholder_tbwt_monkey_skin	quests/quest_tbwt	configs/quest_tbwt.obj	high	stem tbwt_; quest folder tbwt
-obj	17256	placeholder_tbwt_poisonous_karambwan_paste	quests/quest_tbwt	configs/quest_tbwt.obj	high	stem tbwt_; quest folder tbwt
-obj	17252	placeholder_tbwt_poorly_cooked_karambwan	quests/quest_tbwt	configs/quest_tbwt.obj	high	stem tbwt_; quest folder tbwt
-obj	21395	placeholder_tbwt_quest_cooked_karambwanji	quests/quest_tbwt	configs/quest_tbwt.obj	high	stem tbwt_; quest folder tbwt
-obj	17250	placeholder_tbwt_raw_karambwan	quests/quest_tbwt	configs/quest_tbwt.obj	high	stem tbwt_; quest folder tbwt
-obj	17255	placeholder_tbwt_raw_karambwan_paste	quests/quest_tbwt	configs/quest_tbwt.obj	high	stem tbwt_; quest folder tbwt
-obj	17253	placeholder_tbwt_raw_karambwanji	quests/quest_tbwt	configs/quest_tbwt.obj	high	stem tbwt_; quest folder tbwt
-obj	17258	placeholder_tbwt_raw_karambwanji_paste	quests/quest_tbwt	configs/quest_tbwt.obj	high	stem tbwt_; quest folder tbwt
-obj	17269	placeholder_tbwt_seaweed_in_monkey_corpse	quests/quest_tbwt	configs/quest_tbwt.obj	high	stem tbwt_; quest folder tbwt
-obj	17268	placeholder_tbwt_seaweed_in_monkey_skin_sandwich	quests/quest_tbwt	configs/quest_tbwt.obj	high	stem tbwt_; quest folder tbwt
-obj	17263	placeholder_tbwt_sliced_banana	quests/quest_tbwt	configs/quest_tbwt.obj	high	stem tbwt_; quest folder tbwt
-obj	17264	placeholder_tbwt_sliced_banana_in_karamja_rum	quests/quest_tbwt	configs/quest_tbwt.obj	high	stem tbwt_; quest folder tbwt
-obj	21487	placeholder_teak_seed	skill_farming	configs/farming.obj	medium	farming seed
+obj	18718	placeholder_tbw_skewer_stick	areas/area_karamja	karamja.obj	medium	Tai Bwo Wannai village items
+obj	18717	placeholder_tbw_spider_on_shaft_cooked	areas/area_karamja	karamja.obj	medium	Tai Bwo Wannai village items
+obj	18715	placeholder_tbw_spider_on_shaft_raw	areas/area_karamja	karamja.obj	medium	Tai Bwo Wannai village items
+obj	18716	placeholder_tbw_spider_on_stick_cooked	areas/area_karamja	karamja.obj	medium	Tai Bwo Wannai village items
+obj	18714	placeholder_tbw_spider_on_stick_raw	areas/area_karamja	karamja.obj	medium	Tai Bwo Wannai village items
+obj	18744	placeholder_tbw_villager_armband_blue	areas/area_karamja	karamja.obj	medium	Tai Bwo Wannai village items
+obj	18738	placeholder_tbw_villager_armband_cream	areas/area_karamja	karamja.obj	medium	Tai Bwo Wannai village items
+obj	18754	placeholder_tbw_villager_armband_purple	areas/area_karamja	karamja.obj	medium	Tai Bwo Wannai village items
+obj	18749	placeholder_tbw_villager_armband_yellow	areas/area_karamja	karamja.obj	medium	Tai Bwo Wannai village items
+obj	18742	placeholder_tbw_villager_hat_blue	areas/area_karamja	karamja.obj	medium	Tai Bwo Wannai village items
+obj	18737	placeholder_tbw_villager_hat_cream	areas/area_karamja	karamja.obj	medium	Tai Bwo Wannai village items
+obj	18752	placeholder_tbw_villager_hat_purple	areas/area_karamja	karamja.obj	medium	Tai Bwo Wannai village items
+obj	18747	placeholder_tbw_villager_hat_yellow	areas/area_karamja	karamja.obj	medium	Tai Bwo Wannai village items
+obj	18741	placeholder_tbw_villager_robe_blue	areas/area_karamja	karamja.obj	medium	Tai Bwo Wannai village items
+obj	18736	placeholder_tbw_villager_robe_cream	areas/area_karamja	karamja.obj	medium	Tai Bwo Wannai village items
+obj	18751	placeholder_tbw_villager_robe_purple	areas/area_karamja	karamja.obj	medium	Tai Bwo Wannai village items
+obj	18746	placeholder_tbw_villager_robe_yellow	areas/area_karamja	karamja.obj	medium	Tai Bwo Wannai village items
+obj	18743	placeholder_tbw_villager_sandals_blue	areas/area_karamja	karamja.obj	medium	Tai Bwo Wannai village items
+obj	18739	placeholder_tbw_villager_sandals_cream	areas/area_karamja	karamja.obj	medium	Tai Bwo Wannai village items
+obj	18753	placeholder_tbw_villager_sandals_purple	areas/area_karamja	karamja.obj	medium	Tai Bwo Wannai village items
+obj	18748	placeholder_tbw_villager_sandals_yellow	areas/area_karamja	karamja.obj	medium	Tai Bwo Wannai village items
+obj	18740	placeholder_tbw_villager_shirt_blue	areas/area_karamja	karamja.obj	medium	Tai Bwo Wannai village items
+obj	18735	placeholder_tbw_villager_shirt_cream	areas/area_karamja	karamja.obj	medium	Tai Bwo Wannai village items
+obj	18750	placeholder_tbw_villager_shirt_purple	areas/area_karamja	karamja.obj	medium	Tai Bwo Wannai village items
+obj	18745	placeholder_tbw_villager_shirt_yellow	areas/area_karamja	karamja.obj	medium	Tai Bwo Wannai village items
+obj	17265	placeholder_tbwt_banana_in_karamja_rum	quests/quest_tbwt	quest_tbwt.obj	high	stem tbwt_; quest folder tbwt
+obj	17241	placeholder_tbwt_beast_bones	quests/quest_tbwt	quest_tbwt.obj	high	stem tbwt_; quest folder tbwt
+obj	17243	placeholder_tbwt_burnt_jogre_bones	quests/quest_tbwt	quest_tbwt.obj	high	stem tbwt_; quest folder tbwt
+obj	17245	placeholder_tbwt_burnt_jogre_bones_in_cooked_karambwanji_paste	quests/quest_tbwt	quest_tbwt.obj	high	stem tbwt_; quest folder tbwt
+obj	17244	placeholder_tbwt_burnt_jogre_bones_in_raw_karambwanji_paste	quests/quest_tbwt	quest_tbwt.obj	high	stem tbwt_; quest folder tbwt
+obj	17246	placeholder_tbwt_burnt_jogre_bones_marinated_in_karambwanji	quests/quest_tbwt	quest_tbwt.obj	high	stem tbwt_; quest folder tbwt
+obj	17270	placeholder_tbwt_cleaning_cloth	quests/quest_tbwt	quest_tbwt.obj	high	stem tbwt_; quest folder tbwt
+obj	17251	placeholder_tbwt_cooked_karambwan	quests/quest_tbwt	quest_tbwt.obj	high	stem tbwt_; quest folder tbwt
+obj	17257	placeholder_tbwt_cooked_karambwan_paste	quests/quest_tbwt	quest_tbwt.obj	high	stem tbwt_; quest folder tbwt
+obj	17254	placeholder_tbwt_cooked_karambwanji	quests/quest_tbwt	quest_tbwt.obj	high	stem tbwt_; quest folder tbwt
+obj	17259	placeholder_tbwt_cooked_karambwanji_paste	quests/quest_tbwt	quest_tbwt.obj	high	stem tbwt_; quest folder tbwt
+obj	17262	placeholder_tbwt_crafting_manual	quests/quest_tbwt	quest_tbwt.obj	high	stem tbwt_; quest folder tbwt
+obj	17242	placeholder_tbwt_jogre_bones	quests/quest_tbwt	quest_tbwt.obj	high	stem tbwt_; quest folder tbwt
+obj	1255	steel_spear_p	skill_combat	melee/spears.obj	high	LostCity skill_combat spears; weapon
+obj	17248	placeholder_tbwt_jogre_bones_in_cooked_karambwanji_paste	quests/quest_tbwt	quest_tbwt.obj	high	stem tbwt_; quest folder tbwt
+obj	17247	placeholder_tbwt_jogre_bones_in_raw_karambwanji_paste	quests/quest_tbwt	quest_tbwt.obj	high	stem tbwt_; quest folder tbwt
+obj	17249	placeholder_tbwt_jogre_bones_marinated_in_karambwanji	quests/quest_tbwt	quest_tbwt.obj	high	stem tbwt_; quest folder tbwt
+obj	17260	placeholder_tbwt_karambwan_vessel	quests/quest_tbwt	quest_tbwt.obj	high	stem tbwt_; quest folder tbwt
+obj	17261	placeholder_tbwt_karambwan_vessel_loaded_with_karambwanji	quests/quest_tbwt	quest_tbwt.obj	high	stem tbwt_; quest folder tbwt
+obj	17266	placeholder_tbwt_monkey_corpse	quests/quest_tbwt	quest_tbwt.obj	high	stem tbwt_; quest folder tbwt
+obj	17267	placeholder_tbwt_monkey_skin	quests/quest_tbwt	quest_tbwt.obj	high	stem tbwt_; quest folder tbwt
+obj	17256	placeholder_tbwt_poisonous_karambwan_paste	quests/quest_tbwt	quest_tbwt.obj	high	stem tbwt_; quest folder tbwt
+obj	17252	placeholder_tbwt_poorly_cooked_karambwan	quests/quest_tbwt	quest_tbwt.obj	high	stem tbwt_; quest folder tbwt
+obj	21395	placeholder_tbwt_quest_cooked_karambwanji	quests/quest_tbwt	quest_tbwt.obj	high	stem tbwt_; quest folder tbwt
+obj	17250	placeholder_tbwt_raw_karambwan	quests/quest_tbwt	quest_tbwt.obj	high	stem tbwt_; quest folder tbwt
+obj	17255	placeholder_tbwt_raw_karambwan_paste	quests/quest_tbwt	quest_tbwt.obj	high	stem tbwt_; quest folder tbwt
+obj	17253	placeholder_tbwt_raw_karambwanji	quests/quest_tbwt	quest_tbwt.obj	high	stem tbwt_; quest folder tbwt
+obj	17258	placeholder_tbwt_raw_karambwanji_paste	quests/quest_tbwt	quest_tbwt.obj	high	stem tbwt_; quest folder tbwt
+obj	17269	placeholder_tbwt_seaweed_in_monkey_corpse	quests/quest_tbwt	quest_tbwt.obj	high	stem tbwt_; quest folder tbwt
+obj	17268	placeholder_tbwt_seaweed_in_monkey_skin_sandwich	quests/quest_tbwt	quest_tbwt.obj	high	stem tbwt_; quest folder tbwt
+obj	17263	placeholder_tbwt_sliced_banana	quests/quest_tbwt	quest_tbwt.obj	high	stem tbwt_; quest folder tbwt
+obj	17264	placeholder_tbwt_sliced_banana_in_karamja_rum	quests/quest_tbwt	quest_tbwt.obj	high	stem tbwt_; quest folder tbwt
+obj	21487	placeholder_teak_seed	skill_farming	farming.obj	medium	farming seed
 obj	18121	placeholder_team_leader_helper	stay	-	medium	no evidence for home
 obj	15097	placeholder_tear_of_saradomin	stay	-	medium	no evidence for home
-obj	24657	placeholder_tektonenragedpet	minigames/minigame_cox	configs/cox.obj	medium	Tekton pets; Chambers of Xeric
-obj	22379	placeholder_tektonpet	minigames/minigame_cox	configs/cox.obj	medium	Tekton pets; Chambers of Xeric
-obj	34034	placeholder_teleportscroll_ardeaglais	general	configs/teleportscroll.obj	medium	teleport scroll family; many destinations
-obj	14030	placeholder_teleportscroll_cerberus	general	configs/teleportscroll.obj	medium	teleport scroll family; many destinations
-obj	30776	placeholder_teleportscroll_chasmoffire	general	configs/teleportscroll.obj	medium	teleport scroll family; many destinations
-obj	30041	placeholder_teleportscroll_colossal_wyrm	general	configs/teleportscroll.obj	medium	teleport scroll family; many destinations
-obj	15940	placeholder_teleportscroll_digsite	general	configs/teleportscroll.obj	medium	teleport scroll family; many destinations
-obj	15947	placeholder_teleportscroll_elf	general	configs/teleportscroll.obj	medium	teleport scroll family; many destinations
-obj	15941	placeholder_teleportscroll_feldip	general	configs/teleportscroll.obj	medium	teleport scroll family; many destinations
-obj	29685	placeholder_teleportscroll_guthixian_temple	general	configs/teleportscroll.obj	medium	teleport scroll family; many destinations
-obj	15949	placeholder_teleportscroll_lumberyard	general	configs/teleportscroll.obj	medium	teleport scroll family; many destinations
-obj	15942	placeholder_teleportscroll_lunarisle	general	configs/teleportscroll.obj	medium	teleport scroll family; many destinations
-obj	15943	placeholder_teleportscroll_mortton	general	configs/teleportscroll.obj	medium	teleport scroll family; many destinations
-obj	15948	placeholder_teleportscroll_mosles	general	configs/teleportscroll.obj	medium	teleport scroll family; many destinations
-obj	15939	placeholder_teleportscroll_nardah	general	configs/teleportscroll.obj	medium	teleport scroll family; many destinations
-obj	15944	placeholder_teleportscroll_pestcontrol	general	configs/teleportscroll.obj	medium	teleport scroll family; many destinations
-obj	15945	placeholder_teleportscroll_piscatoris	general	configs/teleportscroll.obj	medium	teleport scroll family; many destinations
-obj	21803	placeholder_teleportscroll_revenants	general	configs/teleportscroll.obj	medium	teleport scroll family; many destinations
-obj	29783	placeholder_teleportscroll_spidercave	general	configs/teleportscroll.obj	medium	teleport scroll family; many destinations
-obj	15946	placeholder_teleportscroll_taibwo	general	configs/teleportscroll.obj	medium	teleport scroll family; many destinations
-obj	23388	placeholder_teleportscroll_watson	general	configs/teleportscroll.obj	medium	teleport scroll family; many destinations
-obj	15326	placeholder_teleportscroll_zulandra	general	configs/teleportscroll.obj	medium	teleport scroll family; many destinations
-obj	19632	placeholder_teletab_ape	skill_magic	configs/magic.obj	medium	teleport tablet family
-obj	19630	placeholder_teletab_barrows	skill_magic	configs/magic.obj	medium	teleport tablet family
-obj	22950	placeholder_teletab_battlefront	skill_magic	configs/magic.obj	medium	teleport tablet family
-obj	19628	placeholder_teletab_cemetery	skill_magic	configs/magic.obj	medium	teleport tablet family
-obj	19616	placeholder_teletab_draynor	skill_magic	configs/magic.obj	medium	teleport tablet family
-obj	19622	placeholder_teletab_fenk	skill_magic	configs/magic.obj	medium	teleport tablet family
-obj	19626	placeholder_teletab_harmony	skill_magic	configs/magic.obj	medium	teleport tablet family
-obj	19614	placeholder_teletab_lumbridge	skill_magic	configs/magic.obj	medium	teleport tablet family
-obj	19618	placeholder_teletab_mind_altar	skill_magic	configs/magic.obj	medium	teleport tablet family
-obj	19620	placeholder_teletab_salve	skill_magic	configs/magic.obj	medium	teleport tablet family
-obj	19624	placeholder_teletab_westardy	skill_magic	configs/magic.obj	medium	teleport tablet family
+obj	24657	placeholder_tektonenragedpet	minigames/minigame_cox	cox.obj	medium	Tekton pets; Chambers of Xeric
+obj	22379	placeholder_tektonpet	minigames/minigame_cox	cox.obj	medium	Tekton pets; Chambers of Xeric
+obj	34034	placeholder_teleportscroll_ardeaglais	general	teleportscroll.obj	medium	teleport scroll family; many destinations
+obj	14030	placeholder_teleportscroll_cerberus	general	teleportscroll.obj	medium	teleport scroll family; many destinations
+obj	30776	placeholder_teleportscroll_chasmoffire	general	teleportscroll.obj	medium	teleport scroll family; many destinations
+obj	30041	placeholder_teleportscroll_colossal_wyrm	general	teleportscroll.obj	medium	teleport scroll family; many destinations
+obj	15940	placeholder_teleportscroll_digsite	general	teleportscroll.obj	medium	teleport scroll family; many destinations
+obj	15947	placeholder_teleportscroll_elf	general	teleportscroll.obj	medium	teleport scroll family; many destinations
+obj	15941	placeholder_teleportscroll_feldip	general	teleportscroll.obj	medium	teleport scroll family; many destinations
+obj	29685	placeholder_teleportscroll_guthixian_temple	general	teleportscroll.obj	medium	teleport scroll family; many destinations
+obj	15949	placeholder_teleportscroll_lumberyard	general	teleportscroll.obj	medium	teleport scroll family; many destinations
+obj	15942	placeholder_teleportscroll_lunarisle	general	teleportscroll.obj	medium	teleport scroll family; many destinations
+obj	15943	placeholder_teleportscroll_mortton	general	teleportscroll.obj	medium	teleport scroll family; many destinations
+obj	15948	placeholder_teleportscroll_mosles	general	teleportscroll.obj	medium	teleport scroll family; many destinations
+obj	15939	placeholder_teleportscroll_nardah	general	teleportscroll.obj	medium	teleport scroll family; many destinations
+obj	15944	placeholder_teleportscroll_pestcontrol	general	teleportscroll.obj	medium	teleport scroll family; many destinations
+obj	15945	placeholder_teleportscroll_piscatoris	general	teleportscroll.obj	medium	teleport scroll family; many destinations
+obj	21803	placeholder_teleportscroll_revenants	general	teleportscroll.obj	medium	teleport scroll family; many destinations
+obj	29783	placeholder_teleportscroll_spidercave	general	teleportscroll.obj	medium	teleport scroll family; many destinations
+obj	15946	placeholder_teleportscroll_taibwo	general	teleportscroll.obj	medium	teleport scroll family; many destinations
+obj	23388	placeholder_teleportscroll_watson	general	teleportscroll.obj	medium	teleport scroll family; many destinations
+obj	15326	placeholder_teleportscroll_zulandra	general	teleportscroll.obj	medium	teleport scroll family; many destinations
+obj	19632	placeholder_teletab_ape	skill_magic	magic.obj	medium	teleport tablet family
+obj	19630	placeholder_teletab_barrows	skill_magic	magic.obj	medium	teleport tablet family
+obj	22950	placeholder_teletab_battlefront	skill_magic	magic.obj	medium	teleport tablet family
+obj	19628	placeholder_teletab_cemetery	skill_magic	magic.obj	medium	teleport tablet family
+obj	19616	placeholder_teletab_draynor	skill_magic	magic.obj	medium	teleport tablet family
+obj	19622	placeholder_teletab_fenk	skill_magic	magic.obj	medium	teleport tablet family
+obj	19626	placeholder_teletab_harmony	skill_magic	magic.obj	medium	teleport tablet family
+obj	19614	placeholder_teletab_lumbridge	skill_magic	magic.obj	medium	teleport tablet family
+obj	19618	placeholder_teletab_mind_altar	skill_magic	magic.obj	medium	teleport tablet family
+obj	19620	placeholder_teletab_salve	skill_magic	magic.obj	medium	teleport tablet family
+obj	19624	placeholder_teletab_westardy	skill_magic	magic.obj	medium	teleport tablet family
 obj	26983	placeholder_temp_lion_helm01	stay	-	high	null test record
-obj	15600	placeholder_templetrek_blue_token	minigames/minigame_templetrek	configs/templetrek.obj	high	stem templetrek_; minigame folder
-obj	15605	placeholder_templetrek_blue_token_var	minigames/minigame_templetrek	configs/templetrek.obj	high	stem templetrek_; minigame folder
-loc	13108	rellekka_poh_doubledoor_open	doors	configs/doubledoors.loc	medium	follows owner doubledoor in doors
-obj	15599	placeholder_templetrek_red_token	minigames/minigame_templetrek	configs/templetrek.obj	high	stem templetrek_; minigame folder
-obj	15604	placeholder_templetrek_red_token_var	minigames/minigame_templetrek	configs/templetrek.obj	high	stem templetrek_; minigame folder
-obj	15601	placeholder_templetrek_snail_shell	minigames/minigame_templetrek	configs/templetrek.obj	high	stem templetrek_; minigame folder
-obj	15602	placeholder_templetrek_swamp_snake_hide	minigames/minigame_templetrek	configs/templetrek.obj	high	stem templetrek_; minigame folder
-obj	15598	placeholder_templetrek_yellow_token	minigames/minigame_templetrek	configs/templetrek.obj	high	stem templetrek_; minigame folder
-obj	15603	placeholder_templetrek_yellow_token_var	minigames/minigame_templetrek	configs/templetrek.obj	high	stem templetrek_; minigame folder
+obj	15600	placeholder_templetrek_blue_token	minigames/minigame_templetrek	templetrek.obj	high	stem templetrek_; minigame folder
+obj	15605	placeholder_templetrek_blue_token_var	minigames/minigame_templetrek	templetrek.obj	high	stem templetrek_; minigame folder
+loc	13108	rellekka_poh_doubledoor_open	doors	doubledoors.loc	medium	follows owner doubledoor in doors
+obj	15599	placeholder_templetrek_red_token	minigames/minigame_templetrek	templetrek.obj	high	stem templetrek_; minigame folder
+obj	15604	placeholder_templetrek_red_token_var	minigames/minigame_templetrek	templetrek.obj	high	stem templetrek_; minigame folder
+obj	15601	placeholder_templetrek_snail_shell	minigames/minigame_templetrek	templetrek.obj	high	stem templetrek_; minigame folder
+obj	15602	placeholder_templetrek_swamp_snake_hide	minigames/minigame_templetrek	templetrek.obj	high	stem templetrek_; minigame folder
+obj	15598	placeholder_templetrek_yellow_token	minigames/minigame_templetrek	templetrek.obj	high	stem templetrek_; minigame folder
+obj	15603	placeholder_templetrek_yellow_token_var	minigames/minigame_templetrek	templetrek.obj	high	stem templetrek_; minigame folder
 obj	31739	placeholder_tempor_tantrum_cosmetic_chest	stay	-	medium	no evidence for home
 obj	31743	placeholder_tempor_tantrum_cosmetic_feet	stay	-	medium	no evidence for home
 obj	31737	placeholder_tempor_tantrum_cosmetic_head	stay	-	medium	no evidence for home
 obj	31741	placeholder_tempor_tantrum_cosmetic_legs	stay	-	medium	no evidence for home
-obj	25570	placeholder_tempoross_book_research_notes	minigames/minigame_tempoross	configs/tempoross.obj	high	stem tempoross; declared folder
-obj	25568	placeholder_tempoross_book_ships_log	minigames/minigame_tempoross	configs/tempoross.obj	high	stem tempoross; declared folder
-obj	25573	placeholder_tempoross_damp_egg	minigames/minigame_tempoross	configs/tempoross.obj	high	stem tempoross; declared folder
-obj	25591	placeholder_tempoross_reward_casket	minigames/minigame_tempoross	configs/tempoross.obj	high	stem tempoross; declared folder
-obj	25603	placeholder_temporosspet	minigames/minigame_tempoross	configs/tempoross.obj	high	stem tempoross; declared folder
+obj	25570	placeholder_tempoross_book_research_notes	minigames/minigame_tempoross	tempoross.obj	high	stem tempoross; declared folder
+obj	25568	placeholder_tempoross_book_ships_log	minigames/minigame_tempoross	tempoross.obj	high	stem tempoross; declared folder
+obj	25573	placeholder_tempoross_damp_egg	minigames/minigame_tempoross	tempoross.obj	high	stem tempoross; declared folder
+obj	25591	placeholder_tempoross_reward_casket	minigames/minigame_tempoross	tempoross.obj	high	stem tempoross; declared folder
+obj	25603	placeholder_temporosspet	minigames/minigame_tempoross	tempoross.obj	high	stem tempoross; declared folder
 obj	17219	placeholder_tentipineapple	stay	-	medium	no evidence for home
 obj	25667	placeholder_tetra	stay	-	medium	no evidence for home
-obj	34660	placeholder_tfa_cape_t1	areas/area_guthixian_archive	configs/guthixian_archive.obj	medium	stem tfa_; Guthixian Archive
-obj	34662	placeholder_tfa_cape_t2	areas/area_guthixian_archive	configs/guthixian_archive.obj	medium	stem tfa_; Guthixian Archive
-obj	34664	placeholder_tfa_cape_t3	areas/area_guthixian_archive	configs/guthixian_archive.obj	medium	stem tfa_; Guthixian Archive
-obj	34666	placeholder_tfa_cape_t4	areas/area_guthixian_archive	configs/guthixian_archive.obj	medium	stem tfa_; Guthixian Archive
-obj	34668	placeholder_tfa_cape_t5	areas/area_guthixian_archive	configs/guthixian_archive.obj	medium	stem tfa_; Guthixian Archive
-obj	34676	placeholder_tfa_mote_air	areas/area_guthixian_archive	configs/guthixian_archive.obj	medium	stem tfa_; Guthixian Archive
-obj	34672	placeholder_tfa_mote_earth	areas/area_guthixian_archive	configs/guthixian_archive.obj	medium	stem tfa_; Guthixian Archive
-obj	34678	placeholder_tfa_mote_fire	areas/area_guthixian_archive	configs/guthixian_archive.obj	medium	stem tfa_; Guthixian Archive
-obj	34674	placeholder_tfa_mote_water	areas/area_guthixian_archive	configs/guthixian_archive.obj	medium	stem tfa_; Guthixian Archive
+obj	34660	placeholder_tfa_cape_t1	areas/area_guthixian_archive	guthixian_archive.obj	medium	stem tfa_; Guthixian Archive
+obj	34662	placeholder_tfa_cape_t2	areas/area_guthixian_archive	guthixian_archive.obj	medium	stem tfa_; Guthixian Archive
+obj	34664	placeholder_tfa_cape_t3	areas/area_guthixian_archive	guthixian_archive.obj	medium	stem tfa_; Guthixian Archive
+obj	34666	placeholder_tfa_cape_t4	areas/area_guthixian_archive	guthixian_archive.obj	medium	stem tfa_; Guthixian Archive
+obj	34668	placeholder_tfa_cape_t5	areas/area_guthixian_archive	guthixian_archive.obj	medium	stem tfa_; Guthixian Archive
+obj	34676	placeholder_tfa_mote_air	areas/area_guthixian_archive	guthixian_archive.obj	medium	stem tfa_; Guthixian Archive
+obj	34672	placeholder_tfa_mote_earth	areas/area_guthixian_archive	guthixian_archive.obj	medium	stem tfa_; Guthixian Archive
+obj	34678	placeholder_tfa_mote_fire	areas/area_guthixian_archive	guthixian_archive.obj	medium	stem tfa_; Guthixian Archive
+obj	34674	placeholder_tfa_mote_water	areas/area_guthixian_archive	guthixian_archive.obj	medium	stem tfa_; Guthixian Archive
 obj	27512	placeholder_tgod_journal	stay	-	medium	no evidence for home
 obj	27514	placeholder_tgod_translations	stay	-	medium	no evidence for home
-obj	18710	placeholder_thatching_spar_dense	areas/area_karamja	configs/karamja.obj	medium	Tai Bwo Wannai village items
-obj	18708	placeholder_thatching_spar_light	areas/area_karamja	configs/karamja.obj	medium	Tai Bwo Wannai village items
-obj	18709	placeholder_thatching_spar_med	areas/area_karamja	configs/karamja.obj	medium	Tai Bwo Wannai village items
-obj	17220	placeholder_thbedobinkey	quests/quest_touristtrap	configs/touristtrap.obj	medium	Tourist Trap items; stem th
-obj	17218	placeholder_thcaptplans	quests/quest_touristtrap	configs/touristtrap.obj	medium	Tourist Trap items; stem th
-obj	17209	placeholder_thcelldoorkey	quests/quest_touristtrap	configs/touristtrap.obj	medium	Tourist Trap items; stem th
+obj	18710	placeholder_thatching_spar_dense	areas/area_karamja	karamja.obj	medium	Tai Bwo Wannai village items
+obj	18708	placeholder_thatching_spar_light	areas/area_karamja	karamja.obj	medium	Tai Bwo Wannai village items
+obj	18709	placeholder_thatching_spar_med	areas/area_karamja	karamja.obj	medium	Tai Bwo Wannai village items
+obj	17220	placeholder_thbedobinkey	quests/quest_touristtrap	touristtrap.obj	medium	Tourist Trap items; stem th
+obj	17218	placeholder_thcaptplans	quests/quest_touristtrap	touristtrap.obj	medium	Tourist Trap items; stem th
+obj	17209	placeholder_thcelldoorkey	quests/quest_touristtrap	touristtrap.obj	medium	Tourist Trap items; stem th
 obj	20112	placeholder_the_bowl	stay	-	medium	no evidence for home
 obj	17862	placeholder_the_shield_of_arrav	stay	-	medium	no evidence for home
 obj	22050	placeholder_the_weeping	stay	-	medium	no evidence for home
-obj	17211	placeholder_thgoodminekey	quests/quest_touristtrap	configs/touristtrap.obj	medium	Tourist Trap items; stem th
-npc	738	feud_bandit_toughguy	quests/quest_thefeud	configs/thefeud.npc	high	stem feud_; script folder
-obj	23226	placeholder_thieving_bag	skill_thieving	configs/thieving.obj	medium	thieving tool
+obj	17211	placeholder_thgoodminekey	quests/quest_touristtrap	touristtrap.obj	medium	Tourist Trap items; stem th
+npc	738	feud_bandit_toughguy	quests/quest_thefeud	thefeud.npc	high	stem feud_; script folder
+obj	23226	placeholder_thieving_bag	skill_thieving	thieving.obj	medium	thieving tool
 obj	16784	placeholder_thkaramjamap	stay	-	medium	no evidence for home
 obj	16785	placeholder_thkaramjamapcomp	stay	-	medium	no evidence for home
 obj	17215	placeholder_thkebabinstructs	stay	-	medium	no evidence for home
-obj	17210	placeholder_thminebarrel_empty	quests/quest_touristtrap	configs/touristtrap.obj	medium	Tourist Trap items; stem th
-obj	17217	placeholder_thprotodart	quests/quest_touristtrap	configs/touristtrap.obj	medium	Tourist Trap items; stem th
-obj	17221	placeholder_thprotodarttip	quests/quest_touristtrap	configs/touristtrap.obj	medium	Tourist Trap items; stem th
-obj	16271	placeholder_thread	skill_crafting	configs/crafting.obj	medium	crafting material
+obj	17210	placeholder_thminebarrel_empty	quests/quest_touristtrap	touristtrap.obj	medium	Tourist Trap items; stem th
+obj	17217	placeholder_thprotodart	quests/quest_touristtrap	touristtrap.obj	medium	Tourist Trap items; stem th
+obj	17221	placeholder_thprotodarttip	quests/quest_touristtrap	touristtrap.obj	medium	Tourist Trap items; stem th
+obj	16271	placeholder_thread	skill_crafting	crafting.obj	medium	crafting material
 obj	27280	placeholder_thread_of_elidinis	stay	-	medium	no evidence for home
-obj	17216	placeholder_thshantaydisc	quests/quest_touristtrap	configs/touristtrap.obj	medium	Tourist Trap items; stem th
+obj	17216	placeholder_thshantaydisc	quests/quest_touristtrap	touristtrap.obj	medium	Tourist Trap items; stem th
 obj	16815	placeholder_thtotempole	stay	-	medium	no evidence for home
 obj	16816	placeholder_thtotempolegift	stay	-	medium	no evidence for home
-obj	19248	placeholder_tiara	skill_runecraft	configs/runecraft.obj	medium	tiara family; runecraft
-obj	19249	placeholder_tiara_air	skill_runecraft	configs/runecraft.obj	medium	tiara family; runecraft
-obj	19260	placeholder_tiara_astral	skill_runecraft	configs/runecraft.obj	medium	tiara family; runecraft
-obj	26791	placeholder_tiara_blood	skill_runecraft	configs/runecraft.obj	medium	tiara family; runecraft
-obj	19252	placeholder_tiara_body	skill_runecraft	configs/runecraft.obj	medium	tiara family; runecraft
-obj	26803	placeholder_tiara_catalytic	skill_runecraft	configs/runecraft.obj	medium	tiara family; runecraft
-obj	19257	placeholder_tiara_chaos	skill_runecraft	configs/runecraft.obj	medium	tiara family; runecraft
-obj	19255	placeholder_tiara_cosmic	skill_runecraft	configs/runecraft.obj	medium	tiara family; runecraft
-obj	19259	placeholder_tiara_death	skill_runecraft	configs/runecraft.obj	medium	tiara family; runecraft
-obj	19253	placeholder_tiara_earth	skill_runecraft	configs/runecraft.obj	medium	tiara family; runecraft
+obj	19248	placeholder_tiara	skill_runecraft	runecraft.obj	medium	tiara family; runecraft
+obj	19249	placeholder_tiara_air	skill_runecraft	runecraft.obj	medium	tiara family; runecraft
+obj	19260	placeholder_tiara_astral	skill_runecraft	runecraft.obj	medium	tiara family; runecraft
+obj	26791	placeholder_tiara_blood	skill_runecraft	runecraft.obj	medium	tiara family; runecraft
+obj	19252	placeholder_tiara_body	skill_runecraft	runecraft.obj	medium	tiara family; runecraft
+obj	26803	placeholder_tiara_catalytic	skill_runecraft	runecraft.obj	medium	tiara family; runecraft
+obj	19257	placeholder_tiara_chaos	skill_runecraft	runecraft.obj	medium	tiara family; runecraft
+obj	19255	placeholder_tiara_cosmic	skill_runecraft	runecraft.obj	medium	tiara family; runecraft
+obj	19259	placeholder_tiara_death	skill_runecraft	runecraft.obj	medium	tiara family; runecraft
+obj	19253	placeholder_tiara_earth	skill_runecraft	runecraft.obj	medium	tiara family; runecraft

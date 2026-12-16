@@ -11,7 +11,7 @@ Boots (gdwarf_boots.rs2)
 - Left boot = ground obj at 2838,10220 inside; take is op 3 (click_obj). Needs Thieving 14.
 - Right boot = ground obj 2836,10226; Take says "out of your reach". Stand OUTSIDE at 2836,10229 (north of the
   window dwarf_keldagrim_house_window_open 2836,10227) and cast telegrab (t.player.cast("telegrab", obj)). Law+air rune.
-  The telegrab hook is skill_magic/scripts/spells/telegrab.rs2 (gdwarf_right_boot_ok, gdwarf_boots_check).
+  The telegrab hook is skill_magic/osrs243/spells/telegrab.rs2 (gdwarf_right_boot_ok, gdwarf_boots_check).
 - Holding both boots they combine at once into the pair; stage 14. Right boot first is allowed.
 
 Consortium (gdwarf_consortium.rs2)

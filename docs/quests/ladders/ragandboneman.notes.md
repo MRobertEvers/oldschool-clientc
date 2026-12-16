@@ -26,7 +26,7 @@ Dialogue
 - Hand-in: polished bones are taken; raw or in-vinegar bones answer "just clean them up in the
   pot-boiler"; with nothing the Old Man lists a hint for every bone still owed.
 - Using the jug on the pot or the pot on the jug both work (the jug-on-pot order is a branch in
-  quest_swansong/scripts/swansong_army.rs2 [opheldu,pot_empty]).
+  quest_swansong/osrs243/swansong_army.rs2 [opheldu,pot_empty]).
 
 Different from the guide
 - Fortunato sells by dialogue, not a shop interface (ragandboneman_fortunato.rs2).

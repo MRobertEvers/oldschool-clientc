@@ -282,7 +282,7 @@ def clean(text: str) -> str:
     text = re.sub(r"\{\{[^{}]*\}\}", "", text)
     # A line break inside one spoken line is a layout break in the wiki's box,
     # not a pause: this era's chat body is one wrapping component, so it joins
-    # with a space (interface_chat/scripts/chat.rs2).
+    # with a space (interface_chat/osrs243/chat.rs2).
     text = re.sub(r"<br\s*/?>", " ", text, flags=re.I)
     text = re.sub(r"\[\[[^\]|]*\|([^\]]*)\]\]", r"\1", text)
     text = re.sub(r"\[\[([^\]]*)\]\]", r"\1", text)

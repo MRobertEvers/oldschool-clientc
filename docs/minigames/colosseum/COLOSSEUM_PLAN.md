@@ -182,16 +182,16 @@ broken, max cape and hood) in `sources/cache_objs.txt`.
 
 ### 1.7 What our tree already has
 
-- `OSRS-Content/osrs-content/server/scripts/osrs243/quests/quest_twilightspromise/scripts/twilightspromise.rs2:351-370`
+- `OSRS-Content/osrs-content/scripts/quests/quest_twilightspromise/osrs243/twilightspromise.rs2:351-370`
   owns `[oploc1,colosseum_entrance_outside]`: at Meat and Greet stages it teleports to
   `^mg_arena_coord` 0_28_48_31_33, at Twilight's Promise stages to the lobby
   (0_28_148_27_12 or 0_28_148_13_50), else prints "The Colosseum entrance.". `:372`
   owns `[oploc1,colosseum_exit_lobby]` (teleport 0_28_48_4_34). `maplink.dbrow:445-456`
   links the stairs. `tele_destinations.rs2:848` maps "fortis_colosseum" to 0_28_48_33_37.
   **`colosseum_entrance` (lobby Enter) and `colosseum_master` have no handler.**
-- Rewards built elsewhere: Dizana's quiver (`interface_equipment/scripts/quiver.rs2`,
+- Rewards built elsewhere: Dizana's quiver (`interface_equipment/osrs243/quiver.rs2`,
   `quiver.varp`, `player_ranged.rs2:510`), the tonalztics
-  (`skill_combat/scripts/player/gear/tonalztics_of_ralos.rs2` and its special), the
+  (`skill_combat/osrs243/player/gear/tonalztics_of_ralos.rs2` and its special), the
   menagerie pet (`poh_menagerie.rs2:99,146,185`), the jewellery-box teleports.
 - `npc_combat/c/colosseum_*.combat` (34 generated ledgers) are **not sources**; Sol's
   are wrong (`CONTENT_BUGS.md` RIG-1..RIG-4: he is given the javelin colossus's attack
@@ -837,7 +837,7 @@ prayer row depends on it).
 
 ## 6. Build order
 
-New content lives in `OSRS-Content/osrs-content/server/scripts/osrs243/minigames/minigame_colosseum/`
+New content lives in `OSRS-Content/osrs-content/scripts/minigames/minigame_colosseum/osrs243/`
 (`configs/`, `scripts/`), the Inferno's layout. One seam per file, in dependency order.
 **Before a seam starts, its spec table(s) exist and pass the validator**; the seam
 builds only rows graded A-D or tagged `[Mn]`, and opens a `CONTENT_BUGS.md` row for

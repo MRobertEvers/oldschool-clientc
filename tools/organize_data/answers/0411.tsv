@@ -1,236 +1,236 @@
 type	id	name	home_folder	home_file	confidence	reason
-seq	10816	vfx_colosseum_hot_sand_02_idle_01	minigames/minigame_colosseum	configs/colosseum.seq	high	script colosseum only
-seq	10815	vfx_colosseum_hot_sand_02_projectile_01	minigames/minigame_colosseum	configs/colosseum.seq	high	script colosseum only
-seq	10834	vfx_colosseum_human_gib_01	minigames/minigame_colosseum	configs/colosseum.seq	high	script colosseum only
-seq	10838	vfx_colosseum_manticore_explosion_01	minigames/minigame_colosseum	configs/colosseum.seq	high	script colosseum only
-seq	10835	vfx_colosseum_manticore_gib_01	minigames/minigame_colosseum	configs/colosseum.seq	high	script colosseum only
-seq	10837	vfx_colosseum_minotaur_gib_01	minigames/minigame_colosseum	configs/colosseum.seq	high	script colosseum only
-seq	10812	vfx_colosseum_sunfire_lightning_01_beam_01	minigames/minigame_colosseum	configs/colosseum.seq	high	script colosseum only
-seq	10829	vfx_colosseum_totem_impact_01	minigames/minigame_colosseum	configs/colosseum.seq	high	script colosseum only
-seq	10826	vfx_colosseum_totem_projectile_01	minigames/minigame_colosseum	configs/colosseum.seq	high	script colosseum only
-seq	12162	vfx_combat_despawn01	minigames/minigame_chasm_of_fire	configs/chasm_of_fire.seq	medium	used by yama spotanims
-seq	12157	vfx_combat_summon01	minigames/minigame_chasm_of_fire	configs/chasm_of_fire.seq	medium	used by yama spotanims
-seq	13808	vfx_cowboss_stomp_impact01	quests/quest_idesofmilk	configs/idesofmilk.seq	high	stem cowboss; script idesofmilk
-seq	13809	vfx_cowboss_stomp_impact02	quests/quest_idesofmilk	configs/idesofmilk.seq	high	stem cowboss; script idesofmilk
-seq	12488	vfx_crab_boss_death	areas/area_varlamore	configs/varlamore.seq	medium	single script area_varlamore
-seq	14256	vfx_crimson_kisten_special	skill_combat	configs/skill_combat.seq	medium	script skill_combat
-seq	14598	vfx_dagonhai_attack_magic_01	areas/area_guthixian_archive	configs/guthixian_archive.seq	high	tfa stem; scripts guthixian_archive
-seq	14600	vfx_dagonhai_attack_magic_02	areas/area_guthixian_archive	configs/guthixian_archive.seq	high	tfa stem; scripts guthixian_archive
-seq	14602	vfx_dagonhai_attack_magic_03	areas/area_guthixian_archive	configs/guthixian_archive.seq	high	tfa stem; scripts guthixian_archive
-seq	14605	vfx_dagonhai_attack_magic_04	areas/area_guthixian_archive	configs/guthixian_archive.seq	high	tfa stem; scripts guthixian_archive
-seq	14606	vfx_dagonhai_attack_magic_04_guthix_energy	areas/area_guthixian_archive	configs/guthixian_archive.seq	high	tfa stem; scripts guthixian_archive
-seq	14594	vfx_dagonhai_attack_ranged_01	areas/area_guthixian_archive	configs/guthixian_archive.seq	high	tfa stem; scripts guthixian_archive
-seq	14658	vfx_dagonhai_cauldron_attack_01_zamorak	areas/area_guthixian_archive	configs/guthixian_archive.seq	high	tfa stem; scripts guthixian_archive
-seq	14660	vfx_dagonhai_cauldron_attack_02_saradomin	areas/area_guthixian_archive	configs/guthixian_archive.seq	high	tfa stem; scripts guthixian_archive
-seq	14662	vfx_dagonhai_cauldron_attack_03_bandos	areas/area_guthixian_archive	configs/guthixian_archive.seq	high	tfa stem; scripts guthixian_archive
-seq	14680	vfx_dagonhai_cauldron_attack_04_guthix_02	areas/area_guthixian_archive	configs/guthixian_archive.seq	high	tfa stem; scripts guthixian_archive
-seq	14673	vfx_dagonhai_cauldron_attack_bandos_aoe_attack_01	areas/area_guthixian_archive	configs/guthixian_archive.seq	high	tfa stem; scripts guthixian_archive
-seq	14674	vfx_dagonhai_cauldron_attack_bandos_aoe_attack_02	areas/area_guthixian_archive	configs/guthixian_archive.seq	high	tfa stem; scripts guthixian_archive
-seq	14675	vfx_dagonhai_cauldron_attack_bandos_aoe_attack_03	areas/area_guthixian_archive	configs/guthixian_archive.seq	high	tfa stem; scripts guthixian_archive
-seq	14676	vfx_dagonhai_cauldron_attack_bandos_aoe_attack_04	areas/area_guthixian_archive	configs/guthixian_archive.seq	high	tfa stem; scripts guthixian_archive
-seq	14668	vfx_dagonhai_cauldron_attack_zamorak_aoe_attack_01	areas/area_guthixian_archive	configs/guthixian_archive.seq	high	tfa stem; scripts guthixian_archive
-seq	14664	vfx_dagonhai_cauldron_attack_zamorak_aoe_idle_00	areas/area_guthixian_archive	configs/guthixian_archive.seq	high	tfa stem; scripts guthixian_archive
-seq	14666	vfx_dagonhai_cauldron_attack_zamorak_aoe_idle_02	areas/area_guthixian_archive	configs/guthixian_archive.seq	high	tfa stem; scripts guthixian_archive
-seq	14663	vfx_dagonhai_cauldron_attack_zamorak_projanim_01	areas/area_guthixian_archive	configs/guthixian_archive.seq	high	tfa stem; scripts guthixian_archive
-seq	14610	vfx_dagonhai_charge_cauldron_end_01	areas/area_guthixian_archive	configs/guthixian_archive.seq	high	tfa stem; scripts guthixian_archive
-seq	14615	vfx_dagonhai_charge_cauldron_end_02	areas/area_guthixian_archive	configs/guthixian_archive.seq	high	tfa stem; scripts guthixian_archive
-seq	14620	vfx_dagonhai_charge_cauldron_end_03	areas/area_guthixian_archive	configs/guthixian_archive.seq	high	tfa stem; scripts guthixian_archive
-seq	14608	vfx_dagonhai_charge_cauldron_idle_01	areas/area_guthixian_archive	configs/guthixian_archive.seq	high	tfa stem; scripts guthixian_archive
-seq	14613	vfx_dagonhai_charge_cauldron_idle_02	areas/area_guthixian_archive	configs/guthixian_archive.seq	high	tfa stem; scripts guthixian_archive
-seq	14618	vfx_dagonhai_charge_cauldron_idle_03	areas/area_guthixian_archive	configs/guthixian_archive.seq	high	tfa stem; scripts guthixian_archive
-seq	14655	vfx_dagonhai_death_03	areas/area_guthixian_archive	configs/guthixian_archive.seq	high	tfa stem; scripts guthixian_archive
-seq	14677	vfx_dagonhai_demon_buff_player_spotanim_01	areas/area_guthixian_archive	configs/guthixian_archive.seq	high	tfa stem; scripts guthixian_archive
-seq	14580	vfx_dagonhai_demonic_strength_telegraph	areas/area_guthixian_archive	configs/guthixian_archive.seq	high	tfa stem; scripts guthixian_archive
-seq	14629	vfx_dagonhai_throw_book_bandos_01	areas/area_guthixian_archive	configs/guthixian_archive.seq	high	tfa stem; scripts guthixian_archive
-seq	14637	vfx_dagonhai_throw_book_bandos_02	areas/area_guthixian_archive	configs/guthixian_archive.seq	high	tfa stem; scripts guthixian_archive
-seq	14646	vfx_dagonhai_throw_book_floor_spotanim_east_01	areas/area_guthixian_archive	configs/guthixian_archive.seq	high	tfa stem; scripts guthixian_archive
-seq	14644	vfx_dagonhai_throw_book_floor_spotanim_north_01	areas/area_guthixian_archive	configs/guthixian_archive.seq	high	tfa stem; scripts guthixian_archive
-seq	14645	vfx_dagonhai_throw_book_floor_spotanim_north_east_01	areas/area_guthixian_archive	configs/guthixian_archive.seq	high	tfa stem; scripts guthixian_archive
-seq	14651	vfx_dagonhai_throw_book_floor_spotanim_north_west_01	areas/area_guthixian_archive	configs/guthixian_archive.seq	high	tfa stem; scripts guthixian_archive
-seq	14648	vfx_dagonhai_throw_book_floor_spotanim_south_01	areas/area_guthixian_archive	configs/guthixian_archive.seq	high	tfa stem; scripts guthixian_archive
-seq	14647	vfx_dagonhai_throw_book_floor_spotanim_south_east_01	areas/area_guthixian_archive	configs/guthixian_archive.seq	high	tfa stem; scripts guthixian_archive
-seq	14649	vfx_dagonhai_throw_book_floor_spotanim_south_west_01	areas/area_guthixian_archive	configs/guthixian_archive.seq	high	tfa stem; scripts guthixian_archive
-seq	14650	vfx_dagonhai_throw_book_floor_spotanim_west_01	areas/area_guthixian_archive	configs/guthixian_archive.seq	high	tfa stem; scripts guthixian_archive
-seq	14643	vfx_dagonhai_throw_book_impact_bandos_01	areas/area_guthixian_archive	configs/guthixian_archive.seq	high	tfa stem; scripts guthixian_archive
-seq	14641	vfx_dagonhai_throw_book_impact_saradomin_01	areas/area_guthixian_archive	configs/guthixian_archive.seq	high	tfa stem; scripts guthixian_archive
-seq	14639	vfx_dagonhai_throw_book_impact_zamorak_01	areas/area_guthixian_archive	configs/guthixian_archive.seq	high	tfa stem; scripts guthixian_archive
-seq	14642	vfx_dagonhai_throw_book_projectile_bandos_01	areas/area_guthixian_archive	configs/guthixian_archive.seq	high	tfa stem; scripts guthixian_archive
-seq	14640	vfx_dagonhai_throw_book_projectile_saradomin_01	areas/area_guthixian_archive	configs/guthixian_archive.seq	high	tfa stem; scripts guthixian_archive
-seq	14638	vfx_dagonhai_throw_book_projectile_zamorak_01	areas/area_guthixian_archive	configs/guthixian_archive.seq	high	tfa stem; scripts guthixian_archive
-seq	14628	vfx_dagonhai_throw_book_saradomin_01	areas/area_guthixian_archive	configs/guthixian_archive.seq	high	tfa stem; scripts guthixian_archive
-seq	14636	vfx_dagonhai_throw_book_saradomin_02	areas/area_guthixian_archive	configs/guthixian_archive.seq	high	tfa stem; scripts guthixian_archive
-seq	14627	vfx_dagonhai_throw_book_zamorak_01	areas/area_guthixian_archive	configs/guthixian_archive.seq	high	tfa stem; scripts guthixian_archive
-seq	14635	vfx_dagonhai_throw_book_zamorak_02	areas/area_guthixian_archive	configs/guthixian_archive.seq	high	tfa stem; scripts guthixian_archive
+seq	10816	vfx_colosseum_hot_sand_02_idle_01	minigames/minigame_colosseum	colosseum.seq	high	script colosseum only
+seq	10815	vfx_colosseum_hot_sand_02_projectile_01	minigames/minigame_colosseum	colosseum.seq	high	script colosseum only
+seq	10834	vfx_colosseum_human_gib_01	minigames/minigame_colosseum	colosseum.seq	high	script colosseum only
+seq	10838	vfx_colosseum_manticore_explosion_01	minigames/minigame_colosseum	colosseum.seq	high	script colosseum only
+seq	10835	vfx_colosseum_manticore_gib_01	minigames/minigame_colosseum	colosseum.seq	high	script colosseum only
+seq	10837	vfx_colosseum_minotaur_gib_01	minigames/minigame_colosseum	colosseum.seq	high	script colosseum only
+seq	10812	vfx_colosseum_sunfire_lightning_01_beam_01	minigames/minigame_colosseum	colosseum.seq	high	script colosseum only
+seq	10829	vfx_colosseum_totem_impact_01	minigames/minigame_colosseum	colosseum.seq	high	script colosseum only
+seq	10826	vfx_colosseum_totem_projectile_01	minigames/minigame_colosseum	colosseum.seq	high	script colosseum only
+seq	12162	vfx_combat_despawn01	minigames/minigame_chasm_of_fire	chasm_of_fire.seq	medium	used by yama spotanims
+seq	12157	vfx_combat_summon01	minigames/minigame_chasm_of_fire	chasm_of_fire.seq	medium	used by yama spotanims
+seq	13808	vfx_cowboss_stomp_impact01	quests/quest_idesofmilk	idesofmilk.seq	high	stem cowboss; script idesofmilk
+seq	13809	vfx_cowboss_stomp_impact02	quests/quest_idesofmilk	idesofmilk.seq	high	stem cowboss; script idesofmilk
+seq	12488	vfx_crab_boss_death	areas/area_varlamore	varlamore.seq	medium	single script area_varlamore
+seq	14256	vfx_crimson_kisten_special	skill_combat	skill_combat.seq	medium	script skill_combat
+seq	14598	vfx_dagonhai_attack_magic_01	areas/area_guthixian_archive	guthixian_archive.seq	high	tfa stem; scripts guthixian_archive
+seq	14600	vfx_dagonhai_attack_magic_02	areas/area_guthixian_archive	guthixian_archive.seq	high	tfa stem; scripts guthixian_archive
+seq	14602	vfx_dagonhai_attack_magic_03	areas/area_guthixian_archive	guthixian_archive.seq	high	tfa stem; scripts guthixian_archive
+seq	14605	vfx_dagonhai_attack_magic_04	areas/area_guthixian_archive	guthixian_archive.seq	high	tfa stem; scripts guthixian_archive
+seq	14606	vfx_dagonhai_attack_magic_04_guthix_energy	areas/area_guthixian_archive	guthixian_archive.seq	high	tfa stem; scripts guthixian_archive
+seq	14594	vfx_dagonhai_attack_ranged_01	areas/area_guthixian_archive	guthixian_archive.seq	high	tfa stem; scripts guthixian_archive
+seq	14658	vfx_dagonhai_cauldron_attack_01_zamorak	areas/area_guthixian_archive	guthixian_archive.seq	high	tfa stem; scripts guthixian_archive
+seq	14660	vfx_dagonhai_cauldron_attack_02_saradomin	areas/area_guthixian_archive	guthixian_archive.seq	high	tfa stem; scripts guthixian_archive
+seq	14662	vfx_dagonhai_cauldron_attack_03_bandos	areas/area_guthixian_archive	guthixian_archive.seq	high	tfa stem; scripts guthixian_archive
+seq	14680	vfx_dagonhai_cauldron_attack_04_guthix_02	areas/area_guthixian_archive	guthixian_archive.seq	high	tfa stem; scripts guthixian_archive
+seq	14673	vfx_dagonhai_cauldron_attack_bandos_aoe_attack_01	areas/area_guthixian_archive	guthixian_archive.seq	high	tfa stem; scripts guthixian_archive
+seq	14674	vfx_dagonhai_cauldron_attack_bandos_aoe_attack_02	areas/area_guthixian_archive	guthixian_archive.seq	high	tfa stem; scripts guthixian_archive
+seq	14675	vfx_dagonhai_cauldron_attack_bandos_aoe_attack_03	areas/area_guthixian_archive	guthixian_archive.seq	high	tfa stem; scripts guthixian_archive
+seq	14676	vfx_dagonhai_cauldron_attack_bandos_aoe_attack_04	areas/area_guthixian_archive	guthixian_archive.seq	high	tfa stem; scripts guthixian_archive
+seq	14668	vfx_dagonhai_cauldron_attack_zamorak_aoe_attack_01	areas/area_guthixian_archive	guthixian_archive.seq	high	tfa stem; scripts guthixian_archive
+seq	14664	vfx_dagonhai_cauldron_attack_zamorak_aoe_idle_00	areas/area_guthixian_archive	guthixian_archive.seq	high	tfa stem; scripts guthixian_archive
+seq	14666	vfx_dagonhai_cauldron_attack_zamorak_aoe_idle_02	areas/area_guthixian_archive	guthixian_archive.seq	high	tfa stem; scripts guthixian_archive
+seq	14663	vfx_dagonhai_cauldron_attack_zamorak_projanim_01	areas/area_guthixian_archive	guthixian_archive.seq	high	tfa stem; scripts guthixian_archive
+seq	14610	vfx_dagonhai_charge_cauldron_end_01	areas/area_guthixian_archive	guthixian_archive.seq	high	tfa stem; scripts guthixian_archive
+seq	14615	vfx_dagonhai_charge_cauldron_end_02	areas/area_guthixian_archive	guthixian_archive.seq	high	tfa stem; scripts guthixian_archive
+seq	14620	vfx_dagonhai_charge_cauldron_end_03	areas/area_guthixian_archive	guthixian_archive.seq	high	tfa stem; scripts guthixian_archive
+seq	14608	vfx_dagonhai_charge_cauldron_idle_01	areas/area_guthixian_archive	guthixian_archive.seq	high	tfa stem; scripts guthixian_archive
+seq	14613	vfx_dagonhai_charge_cauldron_idle_02	areas/area_guthixian_archive	guthixian_archive.seq	high	tfa stem; scripts guthixian_archive
+seq	14618	vfx_dagonhai_charge_cauldron_idle_03	areas/area_guthixian_archive	guthixian_archive.seq	high	tfa stem; scripts guthixian_archive
+seq	14655	vfx_dagonhai_death_03	areas/area_guthixian_archive	guthixian_archive.seq	high	tfa stem; scripts guthixian_archive
+seq	14677	vfx_dagonhai_demon_buff_player_spotanim_01	areas/area_guthixian_archive	guthixian_archive.seq	high	tfa stem; scripts guthixian_archive
+seq	14580	vfx_dagonhai_demonic_strength_telegraph	areas/area_guthixian_archive	guthixian_archive.seq	high	tfa stem; scripts guthixian_archive
+seq	14629	vfx_dagonhai_throw_book_bandos_01	areas/area_guthixian_archive	guthixian_archive.seq	high	tfa stem; scripts guthixian_archive
+seq	14637	vfx_dagonhai_throw_book_bandos_02	areas/area_guthixian_archive	guthixian_archive.seq	high	tfa stem; scripts guthixian_archive
+seq	14646	vfx_dagonhai_throw_book_floor_spotanim_east_01	areas/area_guthixian_archive	guthixian_archive.seq	high	tfa stem; scripts guthixian_archive
+seq	14644	vfx_dagonhai_throw_book_floor_spotanim_north_01	areas/area_guthixian_archive	guthixian_archive.seq	high	tfa stem; scripts guthixian_archive
+seq	14645	vfx_dagonhai_throw_book_floor_spotanim_north_east_01	areas/area_guthixian_archive	guthixian_archive.seq	high	tfa stem; scripts guthixian_archive
+seq	14651	vfx_dagonhai_throw_book_floor_spotanim_north_west_01	areas/area_guthixian_archive	guthixian_archive.seq	high	tfa stem; scripts guthixian_archive
+seq	14648	vfx_dagonhai_throw_book_floor_spotanim_south_01	areas/area_guthixian_archive	guthixian_archive.seq	high	tfa stem; scripts guthixian_archive
+seq	14647	vfx_dagonhai_throw_book_floor_spotanim_south_east_01	areas/area_guthixian_archive	guthixian_archive.seq	high	tfa stem; scripts guthixian_archive
+seq	14649	vfx_dagonhai_throw_book_floor_spotanim_south_west_01	areas/area_guthixian_archive	guthixian_archive.seq	high	tfa stem; scripts guthixian_archive
+seq	14650	vfx_dagonhai_throw_book_floor_spotanim_west_01	areas/area_guthixian_archive	guthixian_archive.seq	high	tfa stem; scripts guthixian_archive
+seq	14643	vfx_dagonhai_throw_book_impact_bandos_01	areas/area_guthixian_archive	guthixian_archive.seq	high	tfa stem; scripts guthixian_archive
+seq	14641	vfx_dagonhai_throw_book_impact_saradomin_01	areas/area_guthixian_archive	guthixian_archive.seq	high	tfa stem; scripts guthixian_archive
+seq	14639	vfx_dagonhai_throw_book_impact_zamorak_01	areas/area_guthixian_archive	guthixian_archive.seq	high	tfa stem; scripts guthixian_archive
+seq	14642	vfx_dagonhai_throw_book_projectile_bandos_01	areas/area_guthixian_archive	guthixian_archive.seq	high	tfa stem; scripts guthixian_archive
+seq	14640	vfx_dagonhai_throw_book_projectile_saradomin_01	areas/area_guthixian_archive	guthixian_archive.seq	high	tfa stem; scripts guthixian_archive
+seq	14638	vfx_dagonhai_throw_book_projectile_zamorak_01	areas/area_guthixian_archive	guthixian_archive.seq	high	tfa stem; scripts guthixian_archive
+seq	14628	vfx_dagonhai_throw_book_saradomin_01	areas/area_guthixian_archive	guthixian_archive.seq	high	tfa stem; scripts guthixian_archive
+seq	14636	vfx_dagonhai_throw_book_saradomin_02	areas/area_guthixian_archive	guthixian_archive.seq	high	tfa stem; scripts guthixian_archive
+seq	14627	vfx_dagonhai_throw_book_zamorak_01	areas/area_guthixian_archive	guthixian_archive.seq	high	tfa stem; scripts guthixian_archive
+seq	14635	vfx_dagonhai_throw_book_zamorak_02	areas/area_guthixian_archive	guthixian_archive.seq	high	tfa stem; scripts guthixian_archive
 seq	12468	vfx_demonic_grub_player_impact02	stay	-	high	no evidence of home
-seq	10993	vfx_djinn_01_magic_01	quests/quest_perilousmoons	configs/perilousmoons.seq	high	pmoon npcs/locs use it
-seq	10994	vfx_djinn_01_magic_proj	quests/quest_perilousmoons	configs/perilousmoons.seq	high	pmoon npcs/locs use it
-seq	10969	vfx_djinn_blood_pool_attack_01	quests/quest_perilousmoons	configs/perilousmoons.seq	high	pmoon npcs/locs use it
-seq	10966	vfx_djinn_blood_pool_idle_01	quests/quest_perilousmoons	configs/perilousmoons.seq	high	pmoon npcs/locs use it
-seq	11035	vfx_djinn_blue_ice_block_explode_01	quests/quest_perilousmoons	configs/perilousmoons.seq	high	pmoon npcs/locs use it
-seq	11030	vfx_djinn_blue_ice_block_idle_01	quests/quest_perilousmoons	configs/perilousmoons.seq	high	pmoon npcs/locs use it
-seq	11034	vfx_djinn_blue_ice_block_idle_03	quests/quest_perilousmoons	configs/perilousmoons.seq	high	pmoon npcs/locs use it
-seq	11029	vfx_djinn_blue_ice_block_spawn_01	quests/quest_perilousmoons	configs/perilousmoons.seq	high	pmoon npcs/locs use it
-seq	11037	vfx_djinn_blue_magic_impact_01	quests/quest_perilousmoons	configs/perilousmoons.seq	high	pmoon npcs/locs use it
-seq	11025	vfx_djinn_blue_magic_player_spotanim_01	quests/quest_perilousmoons	configs/perilousmoons.seq	high	pmoon npcs/locs use it
-seq	11026	vfx_djinn_blue_magic_player_spotanim_01_reverse	quests/quest_perilousmoons	configs/perilousmoons.seq	high	pmoon npcs/locs use it
-seq	11036	vfx_djinn_blue_magic_projectile_02	quests/quest_perilousmoons	configs/perilousmoons.seq	high	pmoon npcs/locs use it
-seq	10972	vfx_djinn_blue_tempest_despawn_01	quests/quest_perilousmoons	configs/perilousmoons.seq	high	pmoon npcs/locs use it
-seq	10971	vfx_djinn_blue_tempest_idle_01	quests/quest_perilousmoons	configs/perilousmoons.seq	high	pmoon npcs/locs use it
-seq	10970	vfx_djinn_blue_tempest_spawn_01	quests/quest_perilousmoons	configs/perilousmoons.seq	high	pmoon npcs/locs use it
-seq	10974	vfx_djinn_eclipse_moon_idle_01	quests/quest_perilousmoons	configs/perilousmoons.seq	high	pmoon npcs/locs use it
-seq	10973	vfx_djinn_eclipse_moon_spawn_01	quests/quest_perilousmoons	configs/perilousmoons.seq	high	pmoon npcs/locs use it
-seq	10976	vfx_djinn_eclipse_moon_spotanim_01	quests/quest_perilousmoons	configs/perilousmoons.seq	high	pmoon npcs/locs use it
-seq	10977	vfx_djinn_eclipse_moon_spotanim_02	quests/quest_perilousmoons	configs/perilousmoons.seq	high	pmoon npcs/locs use it
-seq	11040	vfx_djinn_ice_floor_attack_01	quests/quest_perilousmoons	configs/perilousmoons.seq	high	pmoon npcs/locs use it
-seq	11039	vfx_djinn_ice_floor_idle_01	quests/quest_perilousmoons	configs/perilousmoons.seq	high	pmoon npcs/locs use it
-seq	11038	vfx_djinn_ice_floor_spawn_01	quests/quest_perilousmoons	configs/perilousmoons.seq	high	pmoon npcs/locs use it
-seq	10980	vfx_djinn_ueyatlalli_protection_despawn_01	quests/quest_perilousmoons	configs/perilousmoons.seq	high	pmoon npcs/locs use it
-seq	10979	vfx_djinn_ueyatlalli_protection_idle_01	quests/quest_perilousmoons	configs/perilousmoons.seq	high	pmoon npcs/locs use it
-seq	10982	vfx_djinn_ueyatlalli_protection_idle_02	quests/quest_perilousmoons	configs/perilousmoons.seq	high	pmoon npcs/locs use it
-seq	10978	vfx_djinn_ueyatlalli_protection_spawn_01	quests/quest_perilousmoons	configs/perilousmoons.seq	high	pmoon npcs/locs use it
-seq	11445	vfx_dm_armageddon_teleport_01	minigames/minigame_deadman	configs/deadman.seq	medium	deadman locs/spotanims
-seq	10423	vfx_dm_boss_transparent	minigames/minigame_deadman	configs/deadman.seq	medium	deadman locs/spotanims
-seq	10419	vfx_dm_breach_despawn	minigames/minigame_deadman	configs/deadman.seq	medium	deadman locs/spotanims
-seq	10418	vfx_dm_breach_loop	minigames/minigame_deadman	configs/deadman.seq	medium	deadman locs/spotanims
-seq	11451	vfx_dmm2024_home_teleport_01	minigames/minigame_deadman	configs/deadman.seq	medium	deadman locs/spotanims
-seq	11452	vfx_dmm2024_home_teleport_02	minigames/minigame_deadman	configs/deadman.seq	medium	deadman locs/spotanims
-seq	11453	vfx_dmm2024_home_teleport_03	minigames/minigame_deadman	configs/deadman.seq	medium	deadman locs/spotanims
-seq	11454	vfx_dmm2024_home_teleport_04	minigames/minigame_deadman	configs/deadman.seq	medium	deadman locs/spotanims
-seq	11455	vfx_dmm2024_home_teleport_05	minigames/minigame_deadman	configs/deadman.seq	medium	deadman locs/spotanims
-seq	12469	vfx_doom_blood_splat	minigames/minigame_dom	configs/dom.seq	medium	doom boss stem; dom loc
-seq	12610	vfx_doom_blood_splat_and_despawn	minigames/minigame_dom	configs/dom.seq	medium	doom boss stem; dom loc
-seq	12470	vfx_doom_blood_splat_despawn	minigames/minigame_dom	configs/dom.seq	medium	doom boss stem; dom loc
-seq	2755	vfx_doom_hole_idle_unique	minigames/minigame_dom	configs/dom.seq	medium	doom boss stem; dom loc
-seq	10819	vfx_doom_scorpion_01_player_death_01	minigames/minigame_colosseum	configs/colosseum.seq	high	script colosseum only
-seq	10818	vfx_doom_scorpion_attack_impact_01	minigames/minigame_colosseum	configs/colosseum.seq	high	script colosseum only
-seq	14133	vfx_drakan_blood_combo_left	areas/area_castle_drakan	configs/castle_drakan.seq	medium	drakan/venator stem
-seq	14134	vfx_drakan_blood_combo_right	areas/area_castle_drakan	configs/castle_drakan.seq	medium	drakan/venator stem
-seq	14137	vfx_drakan_blood_combo_particle_left01	areas/area_castle_drakan	configs/castle_drakan.seq	medium	drakan/venator stem
-seq	14138	vfx_drakan_blood_combo_particle_right01	areas/area_castle_drakan	configs/castle_drakan.seq	medium	drakan/venator stem
-seq	14139	vfx_drakan_blood_combo_particle_left01_slow	areas/area_castle_drakan	configs/castle_drakan.seq	medium	drakan/venator stem
-seq	14140	vfx_drakan_blood_combo_particle_right01_slow	areas/area_castle_drakan	configs/castle_drakan.seq	medium	drakan/venator stem
-seq	14195	vfx_drakan_blood_combo_particle_spin01_fast	areas/area_castle_drakan	configs/castle_drakan.seq	medium	drakan/venator stem
-seq	14196	vfx_drakan_blood_combo_particle_spin01_slow	areas/area_castle_drakan	configs/castle_drakan.seq	medium	drakan/venator stem
-seq	14293	vfx_drakan_wing_cutscene_idle	quests/quest_bloodmoonrises	configs/bloodmoonrises.seq	medium	myq6 cutscene npcs/locs
-seq	14217	vfx_drakan_wing_restore_cutscene	quests/quest_bloodmoonrises	configs/bloodmoonrises.seq	medium	myq6 cutscene npcs/locs
+seq	10993	vfx_djinn_01_magic_01	quests/quest_perilousmoons	perilousmoons.seq	high	pmoon npcs/locs use it
+seq	10994	vfx_djinn_01_magic_proj	quests/quest_perilousmoons	perilousmoons.seq	high	pmoon npcs/locs use it
+seq	10969	vfx_djinn_blood_pool_attack_01	quests/quest_perilousmoons	perilousmoons.seq	high	pmoon npcs/locs use it
+seq	10966	vfx_djinn_blood_pool_idle_01	quests/quest_perilousmoons	perilousmoons.seq	high	pmoon npcs/locs use it
+seq	11035	vfx_djinn_blue_ice_block_explode_01	quests/quest_perilousmoons	perilousmoons.seq	high	pmoon npcs/locs use it
+seq	11030	vfx_djinn_blue_ice_block_idle_01	quests/quest_perilousmoons	perilousmoons.seq	high	pmoon npcs/locs use it
+seq	11034	vfx_djinn_blue_ice_block_idle_03	quests/quest_perilousmoons	perilousmoons.seq	high	pmoon npcs/locs use it
+seq	11029	vfx_djinn_blue_ice_block_spawn_01	quests/quest_perilousmoons	perilousmoons.seq	high	pmoon npcs/locs use it
+seq	11037	vfx_djinn_blue_magic_impact_01	quests/quest_perilousmoons	perilousmoons.seq	high	pmoon npcs/locs use it
+seq	11025	vfx_djinn_blue_magic_player_spotanim_01	quests/quest_perilousmoons	perilousmoons.seq	high	pmoon npcs/locs use it
+seq	11026	vfx_djinn_blue_magic_player_spotanim_01_reverse	quests/quest_perilousmoons	perilousmoons.seq	high	pmoon npcs/locs use it
+seq	11036	vfx_djinn_blue_magic_projectile_02	quests/quest_perilousmoons	perilousmoons.seq	high	pmoon npcs/locs use it
+seq	10972	vfx_djinn_blue_tempest_despawn_01	quests/quest_perilousmoons	perilousmoons.seq	high	pmoon npcs/locs use it
+seq	10971	vfx_djinn_blue_tempest_idle_01	quests/quest_perilousmoons	perilousmoons.seq	high	pmoon npcs/locs use it
+seq	10970	vfx_djinn_blue_tempest_spawn_01	quests/quest_perilousmoons	perilousmoons.seq	high	pmoon npcs/locs use it
+seq	10974	vfx_djinn_eclipse_moon_idle_01	quests/quest_perilousmoons	perilousmoons.seq	high	pmoon npcs/locs use it
+seq	10973	vfx_djinn_eclipse_moon_spawn_01	quests/quest_perilousmoons	perilousmoons.seq	high	pmoon npcs/locs use it
+seq	10976	vfx_djinn_eclipse_moon_spotanim_01	quests/quest_perilousmoons	perilousmoons.seq	high	pmoon npcs/locs use it
+seq	10977	vfx_djinn_eclipse_moon_spotanim_02	quests/quest_perilousmoons	perilousmoons.seq	high	pmoon npcs/locs use it
+seq	11040	vfx_djinn_ice_floor_attack_01	quests/quest_perilousmoons	perilousmoons.seq	high	pmoon npcs/locs use it
+seq	11039	vfx_djinn_ice_floor_idle_01	quests/quest_perilousmoons	perilousmoons.seq	high	pmoon npcs/locs use it
+seq	11038	vfx_djinn_ice_floor_spawn_01	quests/quest_perilousmoons	perilousmoons.seq	high	pmoon npcs/locs use it
+seq	10980	vfx_djinn_ueyatlalli_protection_despawn_01	quests/quest_perilousmoons	perilousmoons.seq	high	pmoon npcs/locs use it
+seq	10979	vfx_djinn_ueyatlalli_protection_idle_01	quests/quest_perilousmoons	perilousmoons.seq	high	pmoon npcs/locs use it
+seq	10982	vfx_djinn_ueyatlalli_protection_idle_02	quests/quest_perilousmoons	perilousmoons.seq	high	pmoon npcs/locs use it
+seq	10978	vfx_djinn_ueyatlalli_protection_spawn_01	quests/quest_perilousmoons	perilousmoons.seq	high	pmoon npcs/locs use it
+seq	11445	vfx_dm_armageddon_teleport_01	minigames/minigame_deadman	deadman.seq	medium	deadman locs/spotanims
+seq	10423	vfx_dm_boss_transparent	minigames/minigame_deadman	deadman.seq	medium	deadman locs/spotanims
+seq	10419	vfx_dm_breach_despawn	minigames/minigame_deadman	deadman.seq	medium	deadman locs/spotanims
+seq	10418	vfx_dm_breach_loop	minigames/minigame_deadman	deadman.seq	medium	deadman locs/spotanims
+seq	11451	vfx_dmm2024_home_teleport_01	minigames/minigame_deadman	deadman.seq	medium	deadman locs/spotanims
+seq	11452	vfx_dmm2024_home_teleport_02	minigames/minigame_deadman	deadman.seq	medium	deadman locs/spotanims
+seq	11453	vfx_dmm2024_home_teleport_03	minigames/minigame_deadman	deadman.seq	medium	deadman locs/spotanims
+seq	11454	vfx_dmm2024_home_teleport_04	minigames/minigame_deadman	deadman.seq	medium	deadman locs/spotanims
+seq	11455	vfx_dmm2024_home_teleport_05	minigames/minigame_deadman	deadman.seq	medium	deadman locs/spotanims
+seq	12469	vfx_doom_blood_splat	minigames/minigame_dom	dom.seq	medium	doom boss stem; dom loc
+seq	12610	vfx_doom_blood_splat_and_despawn	minigames/minigame_dom	dom.seq	medium	doom boss stem; dom loc
+seq	12470	vfx_doom_blood_splat_despawn	minigames/minigame_dom	dom.seq	medium	doom boss stem; dom loc
+seq	2755	vfx_doom_hole_idle_unique	minigames/minigame_dom	dom.seq	medium	doom boss stem; dom loc
+seq	10819	vfx_doom_scorpion_01_player_death_01	minigames/minigame_colosseum	colosseum.seq	high	script colosseum only
+seq	10818	vfx_doom_scorpion_attack_impact_01	minigames/minigame_colosseum	colosseum.seq	high	script colosseum only
+seq	14133	vfx_drakan_blood_combo_left	areas/area_castle_drakan	castle_drakan.seq	medium	drakan/venator stem
+seq	14134	vfx_drakan_blood_combo_right	areas/area_castle_drakan	castle_drakan.seq	medium	drakan/venator stem
+seq	14137	vfx_drakan_blood_combo_particle_left01	areas/area_castle_drakan	castle_drakan.seq	medium	drakan/venator stem
+seq	14138	vfx_drakan_blood_combo_particle_right01	areas/area_castle_drakan	castle_drakan.seq	medium	drakan/venator stem
+seq	14139	vfx_drakan_blood_combo_particle_left01_slow	areas/area_castle_drakan	castle_drakan.seq	medium	drakan/venator stem
+seq	14140	vfx_drakan_blood_combo_particle_right01_slow	areas/area_castle_drakan	castle_drakan.seq	medium	drakan/venator stem
+seq	14195	vfx_drakan_blood_combo_particle_spin01_fast	areas/area_castle_drakan	castle_drakan.seq	medium	drakan/venator stem
+seq	14196	vfx_drakan_blood_combo_particle_spin01_slow	areas/area_castle_drakan	castle_drakan.seq	medium	drakan/venator stem
+seq	14293	vfx_drakan_wing_cutscene_idle	quests/quest_bloodmoonrises	bloodmoonrises.seq	medium	myq6 cutscene npcs/locs
+seq	14217	vfx_drakan_wing_restore_cutscene	quests/quest_bloodmoonrises	bloodmoonrises.seq	medium	myq6 cutscene npcs/locs
 seq	14781	vfx_dreadnoth_ranged01	stay	-	high	no evidence of home
 seq	13741	vfx_echo_arrow	stay	-	high	no evidence of home
-seq	14212	vfx_efaritay_hallow_door_defend01	quests/quest_darknessofhallowvale	configs/darknessofhallowvale.seq	medium	efaritay hallow stem
-seq	14213	vfx_efarity_hallow_door_defend02	quests/quest_darknessofhallowvale	configs/darknessofhallowvale.seq	medium	efaritay hallow stem
-seq	14215	vfx_efarity_hallow_door_defend00	quests/quest_darknessofhallowvale	configs/darknessofhallowvale.seq	medium	efaritay hallow stem
-seq	11125	vfx_elder_maul_special	skill_combat	configs/skill_combat.seq	medium	weapon special effect
+seq	14212	vfx_efaritay_hallow_door_defend01	quests/quest_darknessofhallowvale	darknessofhallowvale.seq	medium	efaritay hallow stem
+seq	14213	vfx_efarity_hallow_door_defend02	quests/quest_darknessofhallowvale	darknessofhallowvale.seq	medium	efaritay hallow stem
+seq	14215	vfx_efarity_hallow_door_defend00	quests/quest_darknessofhallowvale	darknessofhallowvale.seq	medium	efaritay hallow stem
+seq	11125	vfx_elder_maul_special	skill_combat	skill_combat.seq	medium	weapon special effect
 seq	10531	vfx_ent_stump_dust	stay	-	high	no evidence of home
 seq	13728	vfx_evil_eye01	stay	-	high	no evidence of home
-seq	14707	vfx_ezekial_sword_spin	areas/area_guthixian_archive	configs/guthixian_archive.seq	high	tfa stem; scripts guthixian_archive
-seq	14729	vfx_ezekiel_fence_template	areas/area_guthixian_archive	configs/guthixian_archive.seq	high	tfa stem; scripts guthixian_archive
-seq	14708	vfx_ezekiel_finale_attack01	areas/area_guthixian_archive	configs/guthixian_archive.seq	high	tfa stem; scripts guthixian_archive
-seq	14709	vfx_ezekiel_finale_attack_loop01	areas/area_guthixian_archive	configs/guthixian_archive.seq	high	tfa stem; scripts guthixian_archive
-seq	14726	vfx_ezekiel_finale_impact_large01	areas/area_guthixian_archive	configs/guthixian_archive.seq	high	tfa stem; scripts guthixian_archive
-seq	14727	vfx_ezekiel_finale_impact_medium01	areas/area_guthixian_archive	configs/guthixian_archive.seq	high	tfa stem; scripts guthixian_archive
-seq	14728	vfx_ezekiel_finale_impact_small01	areas/area_guthixian_archive	configs/guthixian_archive.seq	high	tfa stem; scripts guthixian_archive
-seq	14712	vfx_ezekiel_finale_sword_despawn01	areas/area_guthixian_archive	configs/guthixian_archive.seq	high	tfa stem; scripts guthixian_archive
-seq	14716	vfx_ezekiel_finale_sword_despawn02	areas/area_guthixian_archive	configs/guthixian_archive.seq	high	tfa stem; scripts guthixian_archive
-seq	14720	vfx_ezekiel_finale_sword_despawn03	areas/area_guthixian_archive	configs/guthixian_archive.seq	high	tfa stem; scripts guthixian_archive
-seq	14724	vfx_ezekiel_finale_sword_despawn04	areas/area_guthixian_archive	configs/guthixian_archive.seq	high	tfa stem; scripts guthixian_archive
-seq	14710	vfx_ezekiel_finale_sword_drop01	areas/area_guthixian_archive	configs/guthixian_archive.seq	high	tfa stem; scripts guthixian_archive
-seq	14714	vfx_ezekiel_finale_sword_drop02	areas/area_guthixian_archive	configs/guthixian_archive.seq	high	tfa stem; scripts guthixian_archive
-seq	14718	vfx_ezekiel_finale_sword_drop03	areas/area_guthixian_archive	configs/guthixian_archive.seq	high	tfa stem; scripts guthixian_archive
-seq	14722	vfx_ezekiel_finale_sword_drop04	areas/area_guthixian_archive	configs/guthixian_archive.seq	high	tfa stem; scripts guthixian_archive
-seq	14713	vfx_ezekiel_finale_sword_idle01	areas/area_guthixian_archive	configs/guthixian_archive.seq	high	tfa stem; scripts guthixian_archive
-seq	14717	vfx_ezekiel_finale_sword_idle02	areas/area_guthixian_archive	configs/guthixian_archive.seq	high	tfa stem; scripts guthixian_archive
-seq	14721	vfx_ezekiel_finale_sword_idle03	areas/area_guthixian_archive	configs/guthixian_archive.seq	high	tfa stem; scripts guthixian_archive
-seq	14725	vfx_ezekiel_finale_sword_idle04	areas/area_guthixian_archive	configs/guthixian_archive.seq	high	tfa stem; scripts guthixian_archive
-seq	14711	vfx_ezekiel_finale_sword_telegraph01	areas/area_guthixian_archive	configs/guthixian_archive.seq	high	tfa stem; scripts guthixian_archive
-seq	14715	vfx_ezekiel_finale_sword_telegraph02	areas/area_guthixian_archive	configs/guthixian_archive.seq	high	tfa stem; scripts guthixian_archive
-seq	14719	vfx_ezekiel_finale_sword_telegraph03	areas/area_guthixian_archive	configs/guthixian_archive.seq	high	tfa stem; scripts guthixian_archive
-seq	14723	vfx_ezekiel_finale_sword_telegraph04	areas/area_guthixian_archive	configs/guthixian_archive.seq	high	tfa stem; scripts guthixian_archive
-seq	14704	vfx_ezekiel_heal01	areas/area_guthixian_archive	configs/guthixian_archive.seq	high	tfa stem; scripts guthixian_archive
-seq	14698	vfx_ezekiel_magic_attack01	areas/area_guthixian_archive	configs/guthixian_archive.seq	high	tfa stem; scripts guthixian_archive
-seq	14699	vfx_ezekiel_magic_attack_impact01	areas/area_guthixian_archive	configs/guthixian_archive.seq	high	tfa stem; scripts guthixian_archive
-seq	14700	vfx_ezekiel_star_crack01	areas/area_guthixian_archive	configs/guthixian_archive.seq	high	tfa stem; scripts guthixian_archive
-seq	14703	vfx_ezekiel_star_explosion01	areas/area_guthixian_archive	configs/guthixian_archive.seq	high	tfa stem; scripts guthixian_archive
-seq	14702	vfx_ezekiel_star_explosion_marker01	areas/area_guthixian_archive	configs/guthixian_archive.seq	high	tfa stem; scripts guthixian_archive
-seq	14701	vfx_ezekiel_star_explosion_spawn01	areas/area_guthixian_archive	configs/guthixian_archive.seq	high	tfa stem; scripts guthixian_archive
-seq	14731	vfx_ezekiel_sword_fence_drop01	areas/area_guthixian_archive	configs/guthixian_archive.seq	high	tfa stem; scripts guthixian_archive
-seq	14733	vfx_ezekiel_sword_fence_drop02	areas/area_guthixian_archive	configs/guthixian_archive.seq	high	tfa stem; scripts guthixian_archive
-seq	14735	vfx_ezekiel_sword_fence_drop03	areas/area_guthixian_archive	configs/guthixian_archive.seq	high	tfa stem; scripts guthixian_archive
-seq	14737	vfx_ezekiel_sword_fence_drop04	areas/area_guthixian_archive	configs/guthixian_archive.seq	high	tfa stem; scripts guthixian_archive
-seq	14739	vfx_ezekiel_sword_fence_drop05	areas/area_guthixian_archive	configs/guthixian_archive.seq	high	tfa stem; scripts guthixian_archive
-seq	14741	vfx_ezekiel_sword_fence_drop06	areas/area_guthixian_archive	configs/guthixian_archive.seq	high	tfa stem; scripts guthixian_archive
-seq	14743	vfx_ezekiel_sword_fence_drop07	areas/area_guthixian_archive	configs/guthixian_archive.seq	high	tfa stem; scripts guthixian_archive
-seq	14732	vfx_ezekiel_sword_fence_idle01	areas/area_guthixian_archive	configs/guthixian_archive.seq	high	tfa stem; scripts guthixian_archive
-seq	14734	vfx_ezekiel_sword_fence_idle02	areas/area_guthixian_archive	configs/guthixian_archive.seq	high	tfa stem; scripts guthixian_archive
-seq	14736	vfx_ezekiel_sword_fence_idle03	areas/area_guthixian_archive	configs/guthixian_archive.seq	high	tfa stem; scripts guthixian_archive
-seq	14738	vfx_ezekiel_sword_fence_idle04	areas/area_guthixian_archive	configs/guthixian_archive.seq	high	tfa stem; scripts guthixian_archive
-seq	14740	vfx_ezekiel_sword_fence_idle05	areas/area_guthixian_archive	configs/guthixian_archive.seq	high	tfa stem; scripts guthixian_archive
-seq	14742	vfx_ezekiel_sword_fence_idle06	areas/area_guthixian_archive	configs/guthixian_archive.seq	high	tfa stem; scripts guthixian_archive
-seq	14744	vfx_ezekiel_sword_fence_idle07	areas/area_guthixian_archive	configs/guthixian_archive.seq	high	tfa stem; scripts guthixian_archive
-seq	11999	vfx_fire_giant_branda_queen_attack_aoe01	bosses/boss_royal_titans	configs/royal_titans.seq	medium	branda/eldric royal titans
-seq	12001	vfx_fire_giant_branda_queen_death01	bosses/boss_royal_titans	configs/royal_titans.seq	medium	branda/eldric royal titans
-seq	12125	vfx_fire_wall_01	minigames/minigame_chasm_of_fire	configs/chasm_of_fire.seq	high	script chasm_of_fire
-seq	13756	vfx_flames_of_cerberus	minigames/minigame_cerberus	configs/cerberus.seq	medium	cerberus stem
-seq	12015	vfx_giant_attack_aoe_protection01	quests/quest_perilousmoons	configs/perilousmoons.seq	high	pmoon npcs/locs use it
-seq	14596	vfx_hitanim_dagonhai_attack_ranged_01	areas/area_guthixian_archive	configs/guthixian_archive.seq	high	tfa stem; scripts guthixian_archive
+seq	14707	vfx_ezekial_sword_spin	areas/area_guthixian_archive	guthixian_archive.seq	high	tfa stem; scripts guthixian_archive
+seq	14729	vfx_ezekiel_fence_template	areas/area_guthixian_archive	guthixian_archive.seq	high	tfa stem; scripts guthixian_archive
+seq	14708	vfx_ezekiel_finale_attack01	areas/area_guthixian_archive	guthixian_archive.seq	high	tfa stem; scripts guthixian_archive
+seq	14709	vfx_ezekiel_finale_attack_loop01	areas/area_guthixian_archive	guthixian_archive.seq	high	tfa stem; scripts guthixian_archive
+seq	14726	vfx_ezekiel_finale_impact_large01	areas/area_guthixian_archive	guthixian_archive.seq	high	tfa stem; scripts guthixian_archive
+seq	14727	vfx_ezekiel_finale_impact_medium01	areas/area_guthixian_archive	guthixian_archive.seq	high	tfa stem; scripts guthixian_archive
+seq	14728	vfx_ezekiel_finale_impact_small01	areas/area_guthixian_archive	guthixian_archive.seq	high	tfa stem; scripts guthixian_archive
+seq	14712	vfx_ezekiel_finale_sword_despawn01	areas/area_guthixian_archive	guthixian_archive.seq	high	tfa stem; scripts guthixian_archive
+seq	14716	vfx_ezekiel_finale_sword_despawn02	areas/area_guthixian_archive	guthixian_archive.seq	high	tfa stem; scripts guthixian_archive
+seq	14720	vfx_ezekiel_finale_sword_despawn03	areas/area_guthixian_archive	guthixian_archive.seq	high	tfa stem; scripts guthixian_archive
+seq	14724	vfx_ezekiel_finale_sword_despawn04	areas/area_guthixian_archive	guthixian_archive.seq	high	tfa stem; scripts guthixian_archive
+seq	14710	vfx_ezekiel_finale_sword_drop01	areas/area_guthixian_archive	guthixian_archive.seq	high	tfa stem; scripts guthixian_archive
+seq	14714	vfx_ezekiel_finale_sword_drop02	areas/area_guthixian_archive	guthixian_archive.seq	high	tfa stem; scripts guthixian_archive
+seq	14718	vfx_ezekiel_finale_sword_drop03	areas/area_guthixian_archive	guthixian_archive.seq	high	tfa stem; scripts guthixian_archive
+seq	14722	vfx_ezekiel_finale_sword_drop04	areas/area_guthixian_archive	guthixian_archive.seq	high	tfa stem; scripts guthixian_archive
+seq	14713	vfx_ezekiel_finale_sword_idle01	areas/area_guthixian_archive	guthixian_archive.seq	high	tfa stem; scripts guthixian_archive
+seq	14717	vfx_ezekiel_finale_sword_idle02	areas/area_guthixian_archive	guthixian_archive.seq	high	tfa stem; scripts guthixian_archive
+seq	14721	vfx_ezekiel_finale_sword_idle03	areas/area_guthixian_archive	guthixian_archive.seq	high	tfa stem; scripts guthixian_archive
+seq	14725	vfx_ezekiel_finale_sword_idle04	areas/area_guthixian_archive	guthixian_archive.seq	high	tfa stem; scripts guthixian_archive
+seq	14711	vfx_ezekiel_finale_sword_telegraph01	areas/area_guthixian_archive	guthixian_archive.seq	high	tfa stem; scripts guthixian_archive
+seq	14715	vfx_ezekiel_finale_sword_telegraph02	areas/area_guthixian_archive	guthixian_archive.seq	high	tfa stem; scripts guthixian_archive
+seq	14719	vfx_ezekiel_finale_sword_telegraph03	areas/area_guthixian_archive	guthixian_archive.seq	high	tfa stem; scripts guthixian_archive
+seq	14723	vfx_ezekiel_finale_sword_telegraph04	areas/area_guthixian_archive	guthixian_archive.seq	high	tfa stem; scripts guthixian_archive
+seq	14704	vfx_ezekiel_heal01	areas/area_guthixian_archive	guthixian_archive.seq	high	tfa stem; scripts guthixian_archive
+seq	14698	vfx_ezekiel_magic_attack01	areas/area_guthixian_archive	guthixian_archive.seq	high	tfa stem; scripts guthixian_archive
+seq	14699	vfx_ezekiel_magic_attack_impact01	areas/area_guthixian_archive	guthixian_archive.seq	high	tfa stem; scripts guthixian_archive
+seq	14700	vfx_ezekiel_star_crack01	areas/area_guthixian_archive	guthixian_archive.seq	high	tfa stem; scripts guthixian_archive
+seq	14703	vfx_ezekiel_star_explosion01	areas/area_guthixian_archive	guthixian_archive.seq	high	tfa stem; scripts guthixian_archive
+seq	14702	vfx_ezekiel_star_explosion_marker01	areas/area_guthixian_archive	guthixian_archive.seq	high	tfa stem; scripts guthixian_archive
+seq	14701	vfx_ezekiel_star_explosion_spawn01	areas/area_guthixian_archive	guthixian_archive.seq	high	tfa stem; scripts guthixian_archive
+seq	14731	vfx_ezekiel_sword_fence_drop01	areas/area_guthixian_archive	guthixian_archive.seq	high	tfa stem; scripts guthixian_archive
+seq	14733	vfx_ezekiel_sword_fence_drop02	areas/area_guthixian_archive	guthixian_archive.seq	high	tfa stem; scripts guthixian_archive
+seq	14735	vfx_ezekiel_sword_fence_drop03	areas/area_guthixian_archive	guthixian_archive.seq	high	tfa stem; scripts guthixian_archive
+seq	14737	vfx_ezekiel_sword_fence_drop04	areas/area_guthixian_archive	guthixian_archive.seq	high	tfa stem; scripts guthixian_archive
+seq	14739	vfx_ezekiel_sword_fence_drop05	areas/area_guthixian_archive	guthixian_archive.seq	high	tfa stem; scripts guthixian_archive
+seq	14741	vfx_ezekiel_sword_fence_drop06	areas/area_guthixian_archive	guthixian_archive.seq	high	tfa stem; scripts guthixian_archive
+seq	14743	vfx_ezekiel_sword_fence_drop07	areas/area_guthixian_archive	guthixian_archive.seq	high	tfa stem; scripts guthixian_archive
+seq	14732	vfx_ezekiel_sword_fence_idle01	areas/area_guthixian_archive	guthixian_archive.seq	high	tfa stem; scripts guthixian_archive
+seq	14734	vfx_ezekiel_sword_fence_idle02	areas/area_guthixian_archive	guthixian_archive.seq	high	tfa stem; scripts guthixian_archive
+seq	14736	vfx_ezekiel_sword_fence_idle03	areas/area_guthixian_archive	guthixian_archive.seq	high	tfa stem; scripts guthixian_archive
+seq	14738	vfx_ezekiel_sword_fence_idle04	areas/area_guthixian_archive	guthixian_archive.seq	high	tfa stem; scripts guthixian_archive
+seq	14740	vfx_ezekiel_sword_fence_idle05	areas/area_guthixian_archive	guthixian_archive.seq	high	tfa stem; scripts guthixian_archive
+seq	14742	vfx_ezekiel_sword_fence_idle06	areas/area_guthixian_archive	guthixian_archive.seq	high	tfa stem; scripts guthixian_archive
+seq	14744	vfx_ezekiel_sword_fence_idle07	areas/area_guthixian_archive	guthixian_archive.seq	high	tfa stem; scripts guthixian_archive
+seq	11999	vfx_fire_giant_branda_queen_attack_aoe01	bosses/boss_royal_titans	royal_titans.seq	medium	branda/eldric royal titans
+seq	12001	vfx_fire_giant_branda_queen_death01	bosses/boss_royal_titans	royal_titans.seq	medium	branda/eldric royal titans
+seq	12125	vfx_fire_wall_01	minigames/minigame_chasm_of_fire	chasm_of_fire.seq	high	script chasm_of_fire
+seq	13756	vfx_flames_of_cerberus	minigames/minigame_cerberus	cerberus.seq	medium	cerberus stem
+seq	12015	vfx_giant_attack_aoe_protection01	quests/quest_perilousmoons	perilousmoons.seq	high	pmoon npcs/locs use it
+seq	14596	vfx_hitanim_dagonhai_attack_ranged_01	areas/area_guthixian_archive	guthixian_archive.seq	high	tfa stem; scripts guthixian_archive
 seq	13723	vfx_hotfoot01	stay	-	high	no evidence of home
-seq	11724	vfx_huey_tail_slam_shockwave	bosses/boss_hueycoatl	configs/hueycoatl.seq	high	huey stem
-seq	11725	vfx_huey_tail_slam_shockwave_diag	bosses/boss_hueycoatl	configs/hueycoatl.seq	high	huey stem
-seq	11727	vfx_huey_tail_slam_shockwave_diag_second_layer	bosses/boss_hueycoatl	configs/hueycoatl.seq	high	huey stem
-seq	11728	vfx_huey_tail_slam_shockwave_impact	bosses/boss_hueycoatl	configs/hueycoatl.seq	high	huey stem
-seq	11729	vfx_huey_tail_slam_shockwave_impact_diag	bosses/boss_hueycoatl	configs/hueycoatl.seq	high	huey stem
-seq	11726	vfx_huey_tail_slam_shockwave_second_layer	bosses/boss_hueycoatl	configs/hueycoatl.seq	high	huey stem
-seq	11730	vfx_hueycoatl_prayer_01	bosses/boss_hueycoatl	configs/hueycoatl.seq	high	huey stem
-seq	11061	vfx_human_atlatl_special_attack_01	skill_combat	configs/skill_combat.seq	medium	weapon special effect
-seq	11062	vfx_human_atlatl_special_attack_impact_01	skill_combat	configs/skill_combat.seq	medium	weapon special effect
-seq	604	vfx_human_axe_soulreaper_orn_special	skill_combat	configs/skill_combat.seq	medium	weapon special effect
-seq	609	vfx_human_axe_soulreaper_special	skill_combat	configs/skill_combat.seq	medium	weapon special effect
-seq	13812	vfx_human_cowboss_teleport	quests/quest_idesofmilk	configs/idesofmilk.seq	high	stem cowboss; script idesofmilk
-seq	13813	vfx_human_cowboss_teleport_loop	quests/quest_idesofmilk	configs/idesofmilk.seq	high	stem cowboss; script idesofmilk
+seq	11724	vfx_huey_tail_slam_shockwave	bosses/boss_hueycoatl	hueycoatl.seq	high	huey stem
+seq	11725	vfx_huey_tail_slam_shockwave_diag	bosses/boss_hueycoatl	hueycoatl.seq	high	huey stem
+seq	11727	vfx_huey_tail_slam_shockwave_diag_second_layer	bosses/boss_hueycoatl	hueycoatl.seq	high	huey stem
+seq	11728	vfx_huey_tail_slam_shockwave_impact	bosses/boss_hueycoatl	hueycoatl.seq	high	huey stem
+seq	11729	vfx_huey_tail_slam_shockwave_impact_diag	bosses/boss_hueycoatl	hueycoatl.seq	high	huey stem
+seq	11726	vfx_huey_tail_slam_shockwave_second_layer	bosses/boss_hueycoatl	hueycoatl.seq	high	huey stem
+seq	11730	vfx_hueycoatl_prayer_01	bosses/boss_hueycoatl	hueycoatl.seq	high	huey stem
+seq	11061	vfx_human_atlatl_special_attack_01	skill_combat	skill_combat.seq	medium	weapon special effect
+seq	11062	vfx_human_atlatl_special_attack_impact_01	skill_combat	skill_combat.seq	medium	weapon special effect
+seq	604	vfx_human_axe_soulreaper_orn_special	skill_combat	skill_combat.seq	medium	weapon special effect
+seq	609	vfx_human_axe_soulreaper_special	skill_combat	skill_combat.seq	medium	weapon special effect
+seq	13812	vfx_human_cowboss_teleport	quests/quest_idesofmilk	idesofmilk.seq	high	stem cowboss; script idesofmilk
+seq	13813	vfx_human_cowboss_teleport_loop	quests/quest_idesofmilk	idesofmilk.seq	high	stem cowboss; script idesofmilk
 seq	11521	vfx_human_craft_rancor_end	stay	-	high	no evidence of home
 seq	11520	vfx_human_craft_rancor_start	stay	-	high	no evidence of home
-seq	13760	vfx_human_lithic_sceptre_spotanim	skill_combat	configs/skill_combat.seq	medium	weapon special effect
-seq	14912	vfx_human_ocellus_voidflare_buff	areas/area_guthixian_archive	configs/guthixian_archive.seq	high	tfa stem; scripts guthixian_archive
-seq	14910	vfx_human_ocellus_voidflare_default	areas/area_guthixian_archive	configs/guthixian_archive.seq	high	tfa stem; scripts guthixian_archive
-seq	14911	vfx_human_ocellus_voidflare_heal	areas/area_guthixian_archive	configs/guthixian_archive.seq	high	tfa stem; scripts guthixian_archive
-seq	11132	vfx_human_scorching_bow_special_attack_01	skill_combat	configs/skill_combat.seq	medium	weapon special effect
-seq	12011	vfx_ice_king_loc01_despawn01	bosses/boss_royal_titans	configs/royal_titans.seq	medium	branda/eldric royal titans
-seq	12010	vfx_ice_king_loc01_idle01	bosses/boss_royal_titans	configs/royal_titans.seq	medium	branda/eldric royal titans
-seq	12008	vfx_ice_king_loc01_spawn01	bosses/boss_royal_titans	configs/royal_titans.seq	medium	branda/eldric royal titans
-seq	12009	vfx_ice_king_loc01_spawn02	bosses/boss_royal_titans	configs/royal_titans.seq	medium	branda/eldric royal titans
-seq	11141	vfx_ignite_staff	skill_combat	configs/skill_combat.seq	medium	weapon special effect
-seq	12092	vfx_ignite_staff_loop	minigames/minigame_chasm_of_fire	configs/chasm_of_fire.seq	high	yama; chasm_of_fire scripts
+seq	13760	vfx_human_lithic_sceptre_spotanim	skill_combat	skill_combat.seq	medium	weapon special effect
+seq	14912	vfx_human_ocellus_voidflare_buff	areas/area_guthixian_archive	guthixian_archive.seq	high	tfa stem; scripts guthixian_archive
+seq	14910	vfx_human_ocellus_voidflare_default	areas/area_guthixian_archive	guthixian_archive.seq	high	tfa stem; scripts guthixian_archive
+seq	14911	vfx_human_ocellus_voidflare_heal	areas/area_guthixian_archive	guthixian_archive.seq	high	tfa stem; scripts guthixian_archive
+seq	11132	vfx_human_scorching_bow_special_attack_01	skill_combat	skill_combat.seq	medium	weapon special effect
+seq	12011	vfx_ice_king_loc01_despawn01	bosses/boss_royal_titans	royal_titans.seq	medium	branda/eldric royal titans
+seq	12010	vfx_ice_king_loc01_idle01	bosses/boss_royal_titans	royal_titans.seq	medium	branda/eldric royal titans
+seq	12008	vfx_ice_king_loc01_spawn01	bosses/boss_royal_titans	royal_titans.seq	medium	branda/eldric royal titans
+seq	12009	vfx_ice_king_loc01_spawn02	bosses/boss_royal_titans	royal_titans.seq	medium	branda/eldric royal titans
+seq	11141	vfx_ignite_staff	skill_combat	skill_combat.seq	medium	weapon special effect
+seq	12092	vfx_ignite_staff_loop	minigames/minigame_chasm_of_fire	chasm_of_fire.seq	high	yama; chasm_of_fire scripts
 seq	13725	vfx_impersonation_mark01	stay	-	high	no evidence of home
-seq	11810	vfx_khopesh_lightning_extra	skill_combat	configs/skill_combat.seq	medium	weapon special effect
-seq	11811	vfx_khopesh_lightning_impact	skill_combat	configs/skill_combat.seq	medium	weapon special effect
-seq	13226	vfx_kraken01_magic01	minigames/minigame_kraken	configs/kraken.seq	medium	kraken stem
-seq	13227	vfx_kraken01_magic01_projectile	minigames/minigame_kraken	configs/kraken.seq	medium	kraken stem
+seq	11810	vfx_khopesh_lightning_extra	skill_combat	skill_combat.seq	medium	weapon special effect
+seq	11811	vfx_khopesh_lightning_impact	skill_combat	skill_combat.seq	medium	weapon special effect
+seq	13226	vfx_kraken01_magic01	minigames/minigame_kraken	kraken.seq	medium	kraken stem
+seq	13227	vfx_kraken01_magic01_projectile	minigames/minigame_kraken	kraken.seq	medium	kraken stem
 seq	11903	vfx_league_05_echo_trail_death	stay	-	high	no evidence of home
 seq	10330	vfx_leviathan_01_projectile_impact_01	stay	-	high	no evidence of home
 seq	10329	vfx_leviathan_01_projectile_magic_01	stay	-	high	no evidence of home
 seq	10328	vfx_leviathan_01_projectile_melee_01	stay	-	high	no evidence of home
 seq	10327	vfx_leviathan_01_projectile_ranged_01	stay	-	high	no evidence of home
 seq	12521	vfx_lightning_flicker	stay	-	high	no evidence of home
-seq	13757	vfx_lithic_sceptre_shatter_spotanim_01	skill_combat	configs/skill_combat.seq	medium	weapon special effect
-seq	13758	vfx_lithic_sceptre_shatter_spotanim_02	skill_combat	configs/skill_combat.seq	medium	weapon special effect
-seq	13759	vfx_lithic_sceptre_shatter_spotanim_03	skill_combat	configs/skill_combat.seq	medium	weapon special effect
+seq	13757	vfx_lithic_sceptre_shatter_spotanim_01	skill_combat	skill_combat.seq	medium	weapon special effect
+seq	13758	vfx_lithic_sceptre_shatter_spotanim_02	skill_combat	skill_combat.seq	medium	weapon special effect
+seq	13759	vfx_lithic_sceptre_shatter_spotanim_03	skill_combat	skill_combat.seq	medium	weapon special effect
 seq	11858	vfx_lore_dust_devil_attack_ranged_impactanim	stay	-	high	no evidence of home
 seq	11857	vfx_lore_dust_devil_attack_ranged_projanim	stay	-	high	no evidence of home
 seq	11860	vfx_lore_dust_devil_attack_special_impactanim	stay	-	high	no evidence of home
 seq	11861	vfx_lore_dust_devil_attack_special_player_death_01	stay	-	high	no evidence of home
 seq	11859	vfx_lore_dust_devil_attack_special_projanim	stay	-	high	no evidence of home
 seq	11856	vfx_lore_dust_devil_spawn_spotanim	stay	-	high	no evidence of home
-seq	14374	vfx_lowerniel_drakan_barrier_lightning01	quests/quest_bloodmoonrises	configs/bloodmoonrises.seq	medium	myq6 cutscene npcs/locs
-seq	14376	vfx_lowerniel_drakan_barrier_lightning_loop01	quests/quest_bloodmoonrises	configs/bloodmoonrises.seq	medium	myq6 cutscene npcs/locs
-seq	14377	vfx_lowerniel_drakan_barrier_stab01	quests/quest_bloodmoonrises	configs/bloodmoonrises.seq	medium	myq6 cutscene npcs/locs
-seq	14368	vfx_lowerniel_drakan_blood_wing_dodge_left	quests/quest_bloodmoonrises	configs/bloodmoonrises.seq	medium	myq6 cutscene npcs/locs
-seq	14369	vfx_lowerniel_drakan_blood_wing_dodge_right	quests/quest_bloodmoonrises	configs/bloodmoonrises.seq	medium	myq6 cutscene npcs/locs
-seq	14370	vfx_lowerniel_drakan_blood_wing_dodge_back	quests/quest_bloodmoonrises	configs/bloodmoonrises.seq	medium	myq6 cutscene npcs/locs
-seq	14375	vfx_lowerniel_drakan_portal_summon01	quests/quest_bloodmoonrises	configs/bloodmoonrises.seq	medium	myq6 cutscene npcs/locs
+seq	14374	vfx_lowerniel_drakan_barrier_lightning01	quests/quest_bloodmoonrises	bloodmoonrises.seq	medium	myq6 cutscene npcs/locs
+seq	14376	vfx_lowerniel_drakan_barrier_lightning_loop01	quests/quest_bloodmoonrises	bloodmoonrises.seq	medium	myq6 cutscene npcs/locs
+seq	14377	vfx_lowerniel_drakan_barrier_stab01	quests/quest_bloodmoonrises	bloodmoonrises.seq	medium	myq6 cutscene npcs/locs
+seq	14368	vfx_lowerniel_drakan_blood_wing_dodge_left	quests/quest_bloodmoonrises	bloodmoonrises.seq	medium	myq6 cutscene npcs/locs
+seq	14369	vfx_lowerniel_drakan_blood_wing_dodge_right	quests/quest_bloodmoonrises	bloodmoonrises.seq	medium	myq6 cutscene npcs/locs
+seq	14370	vfx_lowerniel_drakan_blood_wing_dodge_back	quests/quest_bloodmoonrises	bloodmoonrises.seq	medium	myq6 cutscene npcs/locs
+seq	14375	vfx_lowerniel_drakan_portal_summon01	quests/quest_bloodmoonrises	bloodmoonrises.seq	medium	myq6 cutscene npcs/locs
 seq	11413	vfx_mahjarrat_attack_lightning05_spotanim	stay	-	high	no evidence of home
 seq	9903	vfx_mahjarrat_attack_magic	stay	-	high	no evidence of home
 seq	10131	vfx_mahjarrat_attack_magic_02	stay	-	high	no evidence of home
 seq	9904	vfx_mahjarrat_attack_magic_impact	stay	-	high	no evidence of home
 seq	9902	vfx_mahjarrat_attack_summon	stay	-	high	no evidence of home
-seq	10130	vfx_mahjarrat_attack_summon_02	skill_slayer	configs/skill_slayer.seq	medium	used by slayer killerwatt npc
+seq	10130	vfx_mahjarrat_attack_summon_02	skill_slayer	skill_slayer.seq	medium	used by slayer killerwatt npc
 seq	11415	vfx_mahjarrat_attack_summon_undead05_projanim	stay	-	high	no evidence of home
 seq	11414	vfx_mahjarrat_attack_summon_undead05_spotanim	stay	-	high	no evidence of home
 seq	10138	vfx_mahjarrat_ketla_smoke	stay	-	high	no evidence of home

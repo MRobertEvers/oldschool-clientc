@@ -20,7 +20,7 @@ transcript (rev 15397834) is used and marked UNVERIFIED in the scripts.
 
 | file | what |
 |---|---|
-| `quest_itwatchtower/scripts/watchtower_wizard.rs2` | the Watchtower Wizard at every stage, the relic hand-in and assembly, the crystals shown, the potion infused; the three wizards on the top floor |
+| `quest_itwatchtower/osrs243/watchtower_wizard.rs2` | the Watchtower Wizard at every stage, the relic hand-in and assembly, the crystals shown, the potion infused; the three wizards on the top floor |
 | `quest_itwatchtower.rs2` | the bushes, the tower ladder and trellis, the skavid caves (map, dark, insects), Toban's island, the relic parts, the rope swing, the battlement, the rock cake, the Gu'Tanoth chests and bridge, the enclave door, the Rock of Dalgroth, the robe, the pillars, the lever and completion, the scroll |
 | `ogre_guard.rs2` | the four Gu'Tanoth guards, the push down the hill, the gates opened for the player |
 | `og.rs2`, `grew.rs2`, `toban.rs2`, `gorad.rs2` | the three chiefs and Gorad (talk, Attack refusal, the tooth) |
@@ -31,8 +31,8 @@ transcript (rev 15397834) is used and marked UNVERIFIED in the scripts.
 | `ogre_potion.rs2` | the mixes |
 | `itwatchtower_journal.rs2` | the journal, row for row |
 | `configs/quest_itwatchtower.constant` | `^watchtower_enclave_entry`, `^watchtower_cws_count_max` |
-| `areas/area_yanille/scripts/yanille_thin_npcs.rs2` | Colonel Radick's first page and menu ([496..501]) |
-| `areas/area_yanille/scripts/yanille_shop_stubs.rs2` | the ogre trader's page (no forced break) |
+| `areas/area_yanille/osrs243/yanille_thin_npcs.rs2` | Colonel Radick's first page and menu ([496..501]) |
+| `areas/area_yanille/osrs243/yanille_shop_stubs.rs2` | the ogre trader's page (no forced break) |
 | `test/quests/itwatchtower.lua` | the gate test, on the recorded pages and flows |
 
 Deleted from the 2004 port: the dark-cave detour (`darkcaverock`, `darkcave_escape`,

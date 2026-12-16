@@ -11,7 +11,7 @@ Requirements: Thieving 21 (boostable). Rewards: 1 Quest Point, 1,775 Thieving XP
 5 swordfish. Stage var `%totemquest` (0 not started .. 5 complete), plus
 `%handelmort_traps_disabled` bit 0 = combination door solved, bit 1 = stairs trap found.
 
-## Legs (port file: `quests/quest_totem/scripts/totem_mansion.rs2`)
+## Legs (port file: `quests/quest_totem/osrs243/totem_mansion.rs2`)
 
 | Leg | LostCity | OSRS-era difference kept |
 | --- | --- | --- |

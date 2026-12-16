@@ -1,209 +1,209 @@
 type	id	name	home_folder	home_file	confidence	reason
-seq	8060	tob_xarpus_absorb	minigames/minigame_tob	configs/tob.seq	high	tob stem; nylocas/xarpus; tob script
-seq	8069	tob_xarpus_acid_splat_end	minigames/minigame_tob	configs/tob.seq	high	tob stem; nylocas/xarpus; tob script
-seq	8068	tob_xarpus_acid_splat_loop	minigames/minigame_tob	configs/tob.seq	high	tob stem; nylocas/xarpus; tob script
-seq	8067	tob_xarpus_acid_splat_start	minigames/minigame_tob	configs/tob.seq	high	tob stem; nylocas/xarpus; tob script
-seq	8059	tob_xarpus_attack_ranged	minigames/minigame_tob	configs/tob.seq	high	tob stem; nylocas/xarpus; tob script
-seq	8062	tob_xarpus_death_a	minigames/minigame_tob	configs/tob.seq	high	tob stem; nylocas/xarpus; tob script
-seq	8063	tob_xarpus_death_b	minigames/minigame_tob	configs/tob.seq	high	tob stem; nylocas/xarpus; tob script
-seq	8066	tob_xarpus_exhumed_end	minigames/minigame_tob	configs/tob.seq	high	tob stem; nylocas/xarpus; tob script
-seq	8065	tob_xarpus_exhumed_loop	minigames/minigame_tob	configs/tob.seq	high	tob stem; nylocas/xarpus; tob script
-seq	8064	tob_xarpus_exhumed_start	minigames/minigame_tob	configs/tob.seq	high	tob stem; nylocas/xarpus; tob script
-seq	8061	tob_xarpus_fly_up	minigames/minigame_tob	configs/tob.seq	high	tob stem; nylocas/xarpus; tob script
-seq	8058	tob_xarpus_idle	minigames/minigame_tob	configs/tob.seq	high	tob stem; nylocas/xarpus; tob script
-seq	9033	tob_xarpus_pet_idle	minigames/minigame_tob	configs/tob.seq	high	tob stem; nylocas/xarpus; tob script
-seq	2044	tog_lean_back_bowl	minigames/game_tearsofguthix	configs/tearsofguthix.seq	medium	tog stem; tears of guthix
-seq	2048	tog_player_float_across	minigames/game_tearsofguthix	configs/tearsofguthix.seq	medium	tog stem; tears of guthix
-seq	2046	tog_player_float_up	minigames/game_tearsofguthix	configs/tearsofguthix.seq	medium	tog stem; tears of guthix
-seq	2055	tog_snake_openclose	minigames/game_tearsofguthix	configs/tearsofguthix.seq	medium	tog stem; tears of guthix
-seq	2057	tog_snake_ready	minigames/game_tearsofguthix	configs/tearsofguthix.seq	medium	tog stem; tears of guthix
-seq	2056	tog_snake_sleep	minigames/game_tearsofguthix	configs/tearsofguthix.seq	medium	tog stem; tears of guthix
-seq	2054	tog_weeping_wall	minigames/game_tearsofguthix	configs/tearsofguthix.seq	medium	tog stem; tears of guthix
-seq	5830	tol_cage_surround_anim	quests/quest_toweroflife	configs/toweroflife.seq	high	tol stem; tower of life cast
-seq	5842	tol_frogeel_attack	quests/quest_toweroflife	configs/toweroflife.seq	high	tol stem; tower of life cast
-seq	5841	tol_frogeel_death	quests/quest_toweroflife	configs/toweroflife.seq	high	tol stem; tower of life cast
-seq	5843	tol_frogeel_defend	quests/quest_toweroflife	configs/toweroflife.seq	high	tol stem; tower of life cast
-seq	5839	tol_frogeel_ready	quests/quest_toweroflife	configs/toweroflife.seq	high	tol stem; tower of life cast
-seq	5840	tol_frogeel_walk	quests/quest_toweroflife	configs/toweroflife.seq	high	tol stem; tower of life cast
-seq	5837	tol_homonculus_angry	quests/quest_toweroflife	configs/toweroflife.seq	high	tol stem; tower of life cast
-seq	5834	tol_homonculus_magic	quests/quest_toweroflife	configs/toweroflife.seq	high	tol stem; tower of life cast
-seq	5835	tol_homonculus_magic_spotanim	quests/quest_toweroflife	configs/toweroflife.seq	high	tol stem; tower of life cast
-seq	9798	tol_homonculus_magic_spotanim_loop	quests/quest_toweroflife	configs/toweroflife.seq	high	tol stem; tower of life cast
-seq	11809	tol_homonculus_magic_spotanim_quick	quests/quest_toweroflife	configs/toweroflife.seq	high	tol stem; tower of life cast
-seq	5838	tol_homonculus_quizical	quests/quest_toweroflife	configs/toweroflife.seq	high	tol stem; tower of life cast
-seq	5831	tol_homonculus_ready	quests/quest_toweroflife	configs/toweroflife.seq	high	tol stem; tower of life cast
-seq	5833	tol_homonculus_summon	quests/quest_toweroflife	configs/toweroflife.seq	high	tol stem; tower of life cast
-seq	5836	tol_homonculus_talking	quests/quest_toweroflife	configs/toweroflife.seq	high	tol stem; tower of life cast
-seq	5832	tol_homonculus_walk	quests/quest_toweroflife	configs/toweroflife.seq	high	tol stem; tower of life cast
-seq	5813	tol_interface_leak	quests/quest_toweroflife	configs/toweroflife.seq	high	tol stem; tower of life cast
-seq	5814	tol_lazy_builder01	quests/quest_toweroflife	configs/toweroflife.seq	high	tol stem; tower of life cast
-seq	5815	tol_lazy_builder02	quests/quest_toweroflife	configs/toweroflife.seq	high	tol stem; tower of life cast
-seq	5816	tol_lazy_builder03	quests/quest_toweroflife	configs/toweroflife.seq	high	tol stem; tower of life cast
-seq	5818	tol_lazy_builder04	quests/quest_toweroflife	configs/toweroflife.seq	high	tol stem; tower of life cast
-seq	5817	tol_lazy_builder03_north	quests/quest_toweroflife	configs/toweroflife.seq	high	tol stem; tower of life cast
-seq	5844	tol_lifesymbol_glow	quests/quest_toweroflife	configs/toweroflife.seq	high	tol stem; tower of life cast
-seq	5823	tol_mage_ready01	quests/quest_toweroflife	configs/toweroflife.seq	high	tol stem; tower of life cast
-seq	5822	tol_mage_walk01	quests/quest_toweroflife	configs/toweroflife.seq	high	tol stem; tower of life cast
-seq	5825	tol_magic_pipe01	quests/quest_toweroflife	configs/toweroflife.seq	high	tol stem; tower of life cast
-seq	5824	tol_magic_table01	quests/quest_toweroflife	configs/toweroflife.seq	high	tol stem; tower of life cast
-seq	5827	tol_player_drink_tea01	quests/quest_toweroflife	configs/toweroflife.seq	high	tol stem; tower of life cast
-seq	5846	tol_player_fix_machine	quests/quest_toweroflife	configs/toweroflife.seq	high	tol stem; tower of life cast
-seq	8923	tol_player_fix_machine_imcando_hammer	quests/quest_toweroflife	configs/toweroflife.seq	high	tol stem; tower of life cast
-seq	5819	tol_player_rummage01	quests/quest_toweroflife	configs/toweroflife.seq	high	tol stem; tower of life cast
-seq	5820	tol_player_rummage02	quests/quest_toweroflife	configs/toweroflife.seq	high	tol stem; tower of life cast
-seq	14473	tol_player_rummage01_walkmerge	quests/quest_toweroflife	configs/toweroflife.seq	high	tol stem; tower of life cast
-seq	5821	tol_player_whistle01	quests/quest_toweroflife	configs/toweroflife.seq	high	tol stem; tower of life cast
-seq	5845	tol_player_whistle_beckon	quests/quest_toweroflife	configs/toweroflife.seq	high	tol stem; tower of life cast
-seq	5847	tol_swinging_cage_small	quests/quest_toweroflife	configs/toweroflife.seq	high	tol stem; tower of life cast
-seq	5826	tol_swordchick_walk01	quests/quest_toweroflife	configs/toweroflife.seq	high	tol stem; tower of life cast
-seq	5829	tol_water_bubbles	quests/quest_toweroflife	configs/toweroflife.seq	high	tol stem; tower of life cast
-seq	5828	tol_water_flow	quests/quest_toweroflife	configs/toweroflife.seq	high	tol stem; tower of life cast
-seq	3836	tolna_hole	quests/quest_soulsbane	configs/soulsbane.seq	high	single script soulsbane
-seq	3837	tolna_scared	quests/quest_soulsbane	configs/soulsbane.seq	high	single script soulsbane
-seq	1944	tomb_wall_crushing	quests/quest_deserttreasure	configs/deserttreasure.seq	medium	deserttreasure wall crusher loc
-seq	7989	top_spider_magic_attack	minigames/minigame_tob	configs/tob.seq	high	tob stem; nylocas/xarpus; tob script
-seq	7991	top_spider_magic_death	minigames/minigame_tob	configs/tob.seq	high	tob stem; nylocas/xarpus; tob script
-seq	7992	top_spider_magic_death_detonate	minigames/minigame_tob	configs/tob.seq	high	tob stem; nylocas/xarpus; tob script
-seq	7988	top_spider_magic_idle	minigames/minigame_tob	configs/tob.seq	high	tob stem; nylocas/xarpus; tob script
-seq	7990	top_spider_magic_meleeattack	minigames/minigame_tob	configs/tob.seq	high	tob stem; nylocas/xarpus; tob script
-seq	7987	top_spider_magic_walk	minigames/minigame_tob	configs/tob.seq	high	tob stem; nylocas/xarpus; tob script
-seq	8004	top_spider_melee_attack	minigames/minigame_tob	configs/tob.seq	high	tob stem; nylocas/xarpus; tob script
-seq	8005	top_spider_melee_death	minigames/minigame_tob	configs/tob.seq	high	tob stem; nylocas/xarpus; tob script
-seq	8006	top_spider_melee_death_detonate	minigames/minigame_tob	configs/tob.seq	high	tob stem; nylocas/xarpus; tob script
-seq	8002	top_spider_melee_idle	minigames/minigame_tob	configs/tob.seq	high	tob stem; nylocas/xarpus; tob script
-seq	8075	top_spider_melee_spawn	minigames/minigame_tob	configs/tob.seq	high	tob stem; nylocas/xarpus; tob script
-seq	9030	top_spider_melee_spawn_noloop	minigames/minigame_tob	configs/tob.seq	high	tob stem; nylocas/xarpus; tob script
-seq	8003	top_spider_melee_walk	minigames/minigame_tob	configs/tob.seq	high	tob stem; nylocas/xarpus; tob script
-seq	7999	top_spider_ranged_attack	minigames/minigame_tob	configs/tob.seq	high	tob stem; nylocas/xarpus; tob script
-seq	7998	top_spider_ranged_death	minigames/minigame_tob	configs/tob.seq	high	tob stem; nylocas/xarpus; tob script
-seq	8000	top_spider_ranged_death_detonate	minigames/minigame_tob	configs/tob.seq	high	tob stem; nylocas/xarpus; tob script
-seq	7993	top_spider_ranged_idle	minigames/minigame_tob	configs/tob.seq	high	tob stem; nylocas/xarpus; tob script
-seq	8001	top_spider_ranged_meleeattack	minigames/minigame_tob	configs/tob.seq	high	tob stem; nylocas/xarpus; tob script
-seq	7997	top_spider_ranged_walk	minigames/minigame_tob	configs/tob.seq	high	tob stem; nylocas/xarpus; tob script
+seq	8060	tob_xarpus_absorb	minigames/minigame_tob	tob.seq	high	tob stem; nylocas/xarpus; tob script
+seq	8069	tob_xarpus_acid_splat_end	minigames/minigame_tob	tob.seq	high	tob stem; nylocas/xarpus; tob script
+seq	8068	tob_xarpus_acid_splat_loop	minigames/minigame_tob	tob.seq	high	tob stem; nylocas/xarpus; tob script
+seq	8067	tob_xarpus_acid_splat_start	minigames/minigame_tob	tob.seq	high	tob stem; nylocas/xarpus; tob script
+seq	8059	tob_xarpus_attack_ranged	minigames/minigame_tob	tob.seq	high	tob stem; nylocas/xarpus; tob script
+seq	8062	tob_xarpus_death_a	minigames/minigame_tob	tob.seq	high	tob stem; nylocas/xarpus; tob script
+seq	8063	tob_xarpus_death_b	minigames/minigame_tob	tob.seq	high	tob stem; nylocas/xarpus; tob script
+seq	8066	tob_xarpus_exhumed_end	minigames/minigame_tob	tob.seq	high	tob stem; nylocas/xarpus; tob script
+seq	8065	tob_xarpus_exhumed_loop	minigames/minigame_tob	tob.seq	high	tob stem; nylocas/xarpus; tob script
+seq	8064	tob_xarpus_exhumed_start	minigames/minigame_tob	tob.seq	high	tob stem; nylocas/xarpus; tob script
+seq	8061	tob_xarpus_fly_up	minigames/minigame_tob	tob.seq	high	tob stem; nylocas/xarpus; tob script
+seq	8058	tob_xarpus_idle	minigames/minigame_tob	tob.seq	high	tob stem; nylocas/xarpus; tob script
+seq	9033	tob_xarpus_pet_idle	minigames/minigame_tob	tob.seq	high	tob stem; nylocas/xarpus; tob script
+seq	2044	tog_lean_back_bowl	minigames/game_tearsofguthix	tearsofguthix.seq	medium	tog stem; tears of guthix
+seq	2048	tog_player_float_across	minigames/game_tearsofguthix	tearsofguthix.seq	medium	tog stem; tears of guthix
+seq	2046	tog_player_float_up	minigames/game_tearsofguthix	tearsofguthix.seq	medium	tog stem; tears of guthix
+seq	2055	tog_snake_openclose	minigames/game_tearsofguthix	tearsofguthix.seq	medium	tog stem; tears of guthix
+seq	2057	tog_snake_ready	minigames/game_tearsofguthix	tearsofguthix.seq	medium	tog stem; tears of guthix
+seq	2056	tog_snake_sleep	minigames/game_tearsofguthix	tearsofguthix.seq	medium	tog stem; tears of guthix
+seq	2054	tog_weeping_wall	minigames/game_tearsofguthix	tearsofguthix.seq	medium	tog stem; tears of guthix
+seq	5830	tol_cage_surround_anim	quests/quest_toweroflife	toweroflife.seq	high	tol stem; tower of life cast
+seq	5842	tol_frogeel_attack	quests/quest_toweroflife	toweroflife.seq	high	tol stem; tower of life cast
+seq	5841	tol_frogeel_death	quests/quest_toweroflife	toweroflife.seq	high	tol stem; tower of life cast
+seq	5843	tol_frogeel_defend	quests/quest_toweroflife	toweroflife.seq	high	tol stem; tower of life cast
+seq	5839	tol_frogeel_ready	quests/quest_toweroflife	toweroflife.seq	high	tol stem; tower of life cast
+seq	5840	tol_frogeel_walk	quests/quest_toweroflife	toweroflife.seq	high	tol stem; tower of life cast
+seq	5837	tol_homonculus_angry	quests/quest_toweroflife	toweroflife.seq	high	tol stem; tower of life cast
+seq	5834	tol_homonculus_magic	quests/quest_toweroflife	toweroflife.seq	high	tol stem; tower of life cast
+seq	5835	tol_homonculus_magic_spotanim	quests/quest_toweroflife	toweroflife.seq	high	tol stem; tower of life cast
+seq	9798	tol_homonculus_magic_spotanim_loop	quests/quest_toweroflife	toweroflife.seq	high	tol stem; tower of life cast
+seq	11809	tol_homonculus_magic_spotanim_quick	quests/quest_toweroflife	toweroflife.seq	high	tol stem; tower of life cast
+seq	5838	tol_homonculus_quizical	quests/quest_toweroflife	toweroflife.seq	high	tol stem; tower of life cast
+seq	5831	tol_homonculus_ready	quests/quest_toweroflife	toweroflife.seq	high	tol stem; tower of life cast
+seq	5833	tol_homonculus_summon	quests/quest_toweroflife	toweroflife.seq	high	tol stem; tower of life cast
+seq	5836	tol_homonculus_talking	quests/quest_toweroflife	toweroflife.seq	high	tol stem; tower of life cast
+seq	5832	tol_homonculus_walk	quests/quest_toweroflife	toweroflife.seq	high	tol stem; tower of life cast
+seq	5813	tol_interface_leak	quests/quest_toweroflife	toweroflife.seq	high	tol stem; tower of life cast
+seq	5814	tol_lazy_builder01	quests/quest_toweroflife	toweroflife.seq	high	tol stem; tower of life cast
+seq	5815	tol_lazy_builder02	quests/quest_toweroflife	toweroflife.seq	high	tol stem; tower of life cast
+seq	5816	tol_lazy_builder03	quests/quest_toweroflife	toweroflife.seq	high	tol stem; tower of life cast
+seq	5818	tol_lazy_builder04	quests/quest_toweroflife	toweroflife.seq	high	tol stem; tower of life cast
+seq	5817	tol_lazy_builder03_north	quests/quest_toweroflife	toweroflife.seq	high	tol stem; tower of life cast
+seq	5844	tol_lifesymbol_glow	quests/quest_toweroflife	toweroflife.seq	high	tol stem; tower of life cast
+seq	5823	tol_mage_ready01	quests/quest_toweroflife	toweroflife.seq	high	tol stem; tower of life cast
+seq	5822	tol_mage_walk01	quests/quest_toweroflife	toweroflife.seq	high	tol stem; tower of life cast
+seq	5825	tol_magic_pipe01	quests/quest_toweroflife	toweroflife.seq	high	tol stem; tower of life cast
+seq	5824	tol_magic_table01	quests/quest_toweroflife	toweroflife.seq	high	tol stem; tower of life cast
+seq	5827	tol_player_drink_tea01	quests/quest_toweroflife	toweroflife.seq	high	tol stem; tower of life cast
+seq	5846	tol_player_fix_machine	quests/quest_toweroflife	toweroflife.seq	high	tol stem; tower of life cast
+seq	8923	tol_player_fix_machine_imcando_hammer	quests/quest_toweroflife	toweroflife.seq	high	tol stem; tower of life cast
+seq	5819	tol_player_rummage01	quests/quest_toweroflife	toweroflife.seq	high	tol stem; tower of life cast
+seq	5820	tol_player_rummage02	quests/quest_toweroflife	toweroflife.seq	high	tol stem; tower of life cast
+seq	14473	tol_player_rummage01_walkmerge	quests/quest_toweroflife	toweroflife.seq	high	tol stem; tower of life cast
+seq	5821	tol_player_whistle01	quests/quest_toweroflife	toweroflife.seq	high	tol stem; tower of life cast
+seq	5845	tol_player_whistle_beckon	quests/quest_toweroflife	toweroflife.seq	high	tol stem; tower of life cast
+seq	5847	tol_swinging_cage_small	quests/quest_toweroflife	toweroflife.seq	high	tol stem; tower of life cast
+seq	5826	tol_swordchick_walk01	quests/quest_toweroflife	toweroflife.seq	high	tol stem; tower of life cast
+seq	5829	tol_water_bubbles	quests/quest_toweroflife	toweroflife.seq	high	tol stem; tower of life cast
+seq	5828	tol_water_flow	quests/quest_toweroflife	toweroflife.seq	high	tol stem; tower of life cast
+seq	3836	tolna_hole	quests/quest_soulsbane	soulsbane.seq	high	single script soulsbane
+seq	3837	tolna_scared	quests/quest_soulsbane	soulsbane.seq	high	single script soulsbane
+seq	1944	tomb_wall_crushing	quests/quest_deserttreasure	deserttreasure.seq	medium	deserttreasure wall crusher loc
+seq	7989	top_spider_magic_attack	minigames/minigame_tob	tob.seq	high	tob stem; nylocas/xarpus; tob script
+seq	7991	top_spider_magic_death	minigames/minigame_tob	tob.seq	high	tob stem; nylocas/xarpus; tob script
+seq	7992	top_spider_magic_death_detonate	minigames/minigame_tob	tob.seq	high	tob stem; nylocas/xarpus; tob script
+seq	7988	top_spider_magic_idle	minigames/minigame_tob	tob.seq	high	tob stem; nylocas/xarpus; tob script
+seq	7990	top_spider_magic_meleeattack	minigames/minigame_tob	tob.seq	high	tob stem; nylocas/xarpus; tob script
+seq	7987	top_spider_magic_walk	minigames/minigame_tob	tob.seq	high	tob stem; nylocas/xarpus; tob script
+seq	8004	top_spider_melee_attack	minigames/minigame_tob	tob.seq	high	tob stem; nylocas/xarpus; tob script
+seq	8005	top_spider_melee_death	minigames/minigame_tob	tob.seq	high	tob stem; nylocas/xarpus; tob script
+seq	8006	top_spider_melee_death_detonate	minigames/minigame_tob	tob.seq	high	tob stem; nylocas/xarpus; tob script
+seq	8002	top_spider_melee_idle	minigames/minigame_tob	tob.seq	high	tob stem; nylocas/xarpus; tob script
+seq	8075	top_spider_melee_spawn	minigames/minigame_tob	tob.seq	high	tob stem; nylocas/xarpus; tob script
+seq	9030	top_spider_melee_spawn_noloop	minigames/minigame_tob	tob.seq	high	tob stem; nylocas/xarpus; tob script
+seq	8003	top_spider_melee_walk	minigames/minigame_tob	tob.seq	high	tob stem; nylocas/xarpus; tob script
+seq	7999	top_spider_ranged_attack	minigames/minigame_tob	tob.seq	high	tob stem; nylocas/xarpus; tob script
+seq	7998	top_spider_ranged_death	minigames/minigame_tob	tob.seq	high	tob stem; nylocas/xarpus; tob script
+seq	8000	top_spider_ranged_death_detonate	minigames/minigame_tob	tob.seq	high	tob stem; nylocas/xarpus; tob script
+seq	7993	top_spider_ranged_idle	minigames/minigame_tob	tob.seq	high	tob stem; nylocas/xarpus; tob script
+seq	8001	top_spider_ranged_meleeattack	minigames/minigame_tob	tob.seq	high	tob stem; nylocas/xarpus; tob script
+seq	7997	top_spider_ranged_walk	minigames/minigame_tob	tob.seq	high	tob stem; nylocas/xarpus; tob script
 seq	481	torch	stay	-	high	nothing points anywhere
 seq	3573	torch_incense_smoke	stay	-	high	nothing points anywhere
-seq	3882	torcher_attack	minigames/minigame_pestcontrol	configs/pestcontrol.seq	medium	pest torcher npcs
-seq	3881	torcher_death	minigames/minigame_pestcontrol	configs/pestcontrol.seq	medium	pest torcher npcs
-seq	3880	torcher_defend	minigames/minigame_pestcontrol	configs/pestcontrol.seq	medium	pest torcher npcs
-seq	3885	torcher_fireball_impact	minigames/minigame_pestcontrol	configs/pestcontrol.seq	medium	pest torcher npcs
-seq	3883	torcher_fireball_launch	minigames/minigame_pestcontrol	configs/pestcontrol.seq	medium	pest torcher npcs
-seq	3884	torcher_fireball_travel	minigames/minigame_pestcontrol	configs/pestcontrol.seq	medium	pest torcher npcs
-seq	3878	torcher_ready	minigames/minigame_pestcontrol	configs/pestcontrol.seq	medium	pest torcher npcs
-seq	3879	torcher_walk	minigames/minigame_pestcontrol	configs/pestcontrol.seq	medium	pest torcher npcs
-seq	12598	tortugan_apron_walk_f	quests/quest_troubledtortugans	configs/troubledtortugans.seq	medium	tortugan stem
-seq	12597	tortugan_death	quests/quest_troubledtortugans	configs/troubledtortugans.seq	medium	tortugan stem
-seq	12601	tortugan_farmer_master_ready	quests/quest_troubledtortugans	configs/troubledtortugans.seq	medium	tortugan stem
-seq	12602	tortugan_farmer_master_walk_f	quests/quest_troubledtortugans	configs/troubledtortugans.seq	medium	tortugan stem
-seq	12599	tortugan_fishingrod_ready	quests/quest_troubledtortugans	configs/troubledtortugans.seq	medium	tortugan stem
-seq	12600	tortugan_fishingrod_walk_f	quests/quest_troubledtortugans	configs/troubledtortugans.seq	medium	tortugan stem
-seq	12591	tortugan_ready	quests/quest_troubledtortugans	configs/troubledtortugans.seq	medium	tortugan stem
-seq	12592	tortugan_ready_staff	quests/quest_troubledtortugans	configs/troubledtortugans.seq	medium	tortugan stem
-seq	12596	tortugan_staff_stab	quests/quest_troubledtortugans	configs/troubledtortugans.seq	medium	tortugan stem
-seq	12595	tortugan_staff_walk_f	quests/quest_troubledtortugans	configs/troubledtortugans.seq	medium	tortugan stem
-seq	12594	tortugan_walk_f	quests/quest_troubledtortugans	configs/troubledtortugans.seq	medium	tortugan stem
-seq	12593	tortugan_walk_f_no_overlap	quests/quest_troubledtortugans	configs/troubledtortugans.seq	medium	tortugan stem
-seq	9398	tote_flyback	quests/quest_templeoftheeye	configs/templeoftheeye.seq	medium	tote stem
-seq	10933	toucan_update_fly	areas/area_varlamore	configs/varlamore.seq	medium	varlamore toucan npcs
-seq	5037	tourtrap_qip_bend_bars	quests/quest_desertrescue	configs/desertrescue.seq	high	tourtrap stem; desertrescue script
-seq	5044	tourtrap_qip_camel_ready	quests/quest_desertrescue	configs/desertrescue.seq	high	tourtrap stem; desertrescue script
-seq	5049	tourtrap_qip_cart_success	quests/quest_desertrescue	configs/desertrescue.seq	high	tourtrap stem; desertrescue script
-seq	5040	tourtrap_qip_cliff_drop_pt1	quests/quest_desertrescue	configs/desertrescue.seq	high	tourtrap stem; desertrescue script
-seq	5043	tourtrap_qip_climb_cliff_fail_pt1	quests/quest_desertrescue	configs/desertrescue.seq	high	tourtrap stem; desertrescue script
-seq	5038	tourtrap_qip_escape_through_bars	quests/quest_desertrescue	configs/desertrescue.seq	high	tourtrap stem; desertrescue script
-seq	5056	tourtrap_qip_get_up_dust_off	quests/quest_desertrescue	configs/desertrescue.seq	high	tourtrap stem; desertrescue script
-seq	5054	tourtrap_qip_human_winching	quests/quest_desertrescue	configs/desertrescue.seq	high	tourtrap stem; desertrescue script
-seq	5052	tourtrap_qip_loading_barrel_c	quests/quest_desertrescue	configs/desertrescue.seq	high	tourtrap stem; desertrescue script
-seq	5042	tourtrap_qip_scrabble_fail_part1	quests/quest_desertrescue	configs/desertrescue.seq	high	tourtrap stem; desertrescue script
-seq	5041	tourtrap_qip_scrabble_success	quests/quest_desertrescue	configs/desertrescue.seq	high	tourtrap stem; desertrescue script
-seq	5053	tourtrap_qip_winching_machine	quests/quest_desertrescue	configs/desertrescue.seq	high	tourtrap stem; desertrescue script
+seq	3882	torcher_attack	minigames/minigame_pestcontrol	pestcontrol.seq	medium	pest torcher npcs
+seq	3881	torcher_death	minigames/minigame_pestcontrol	pestcontrol.seq	medium	pest torcher npcs
+seq	3880	torcher_defend	minigames/minigame_pestcontrol	pestcontrol.seq	medium	pest torcher npcs
+seq	3885	torcher_fireball_impact	minigames/minigame_pestcontrol	pestcontrol.seq	medium	pest torcher npcs
+seq	3883	torcher_fireball_launch	minigames/minigame_pestcontrol	pestcontrol.seq	medium	pest torcher npcs
+seq	3884	torcher_fireball_travel	minigames/minigame_pestcontrol	pestcontrol.seq	medium	pest torcher npcs
+seq	3878	torcher_ready	minigames/minigame_pestcontrol	pestcontrol.seq	medium	pest torcher npcs
+seq	3879	torcher_walk	minigames/minigame_pestcontrol	pestcontrol.seq	medium	pest torcher npcs
+seq	12598	tortugan_apron_walk_f	quests/quest_troubledtortugans	troubledtortugans.seq	medium	tortugan stem
+seq	12597	tortugan_death	quests/quest_troubledtortugans	troubledtortugans.seq	medium	tortugan stem
+seq	12601	tortugan_farmer_master_ready	quests/quest_troubledtortugans	troubledtortugans.seq	medium	tortugan stem
+seq	12602	tortugan_farmer_master_walk_f	quests/quest_troubledtortugans	troubledtortugans.seq	medium	tortugan stem
+seq	12599	tortugan_fishingrod_ready	quests/quest_troubledtortugans	troubledtortugans.seq	medium	tortugan stem
+seq	12600	tortugan_fishingrod_walk_f	quests/quest_troubledtortugans	troubledtortugans.seq	medium	tortugan stem
+seq	12591	tortugan_ready	quests/quest_troubledtortugans	troubledtortugans.seq	medium	tortugan stem
+seq	12592	tortugan_ready_staff	quests/quest_troubledtortugans	troubledtortugans.seq	medium	tortugan stem
+seq	12596	tortugan_staff_stab	quests/quest_troubledtortugans	troubledtortugans.seq	medium	tortugan stem
+seq	12595	tortugan_staff_walk_f	quests/quest_troubledtortugans	troubledtortugans.seq	medium	tortugan stem
+seq	12594	tortugan_walk_f	quests/quest_troubledtortugans	troubledtortugans.seq	medium	tortugan stem
+seq	12593	tortugan_walk_f_no_overlap	quests/quest_troubledtortugans	troubledtortugans.seq	medium	tortugan stem
+seq	9398	tote_flyback	quests/quest_templeoftheeye	templeoftheeye.seq	medium	tote stem
+seq	10933	toucan_update_fly	areas/area_varlamore	varlamore.seq	medium	varlamore toucan npcs
+seq	5037	tourtrap_qip_bend_bars	quests/quest_desertrescue	desertrescue.seq	high	tourtrap stem; desertrescue script
+seq	5044	tourtrap_qip_camel_ready	quests/quest_desertrescue	desertrescue.seq	high	tourtrap stem; desertrescue script
+seq	5049	tourtrap_qip_cart_success	quests/quest_desertrescue	desertrescue.seq	high	tourtrap stem; desertrescue script
+seq	5040	tourtrap_qip_cliff_drop_pt1	quests/quest_desertrescue	desertrescue.seq	high	tourtrap stem; desertrescue script
+seq	5043	tourtrap_qip_climb_cliff_fail_pt1	quests/quest_desertrescue	desertrescue.seq	high	tourtrap stem; desertrescue script
+seq	5038	tourtrap_qip_escape_through_bars	quests/quest_desertrescue	desertrescue.seq	high	tourtrap stem; desertrescue script
+seq	5056	tourtrap_qip_get_up_dust_off	quests/quest_desertrescue	desertrescue.seq	high	tourtrap stem; desertrescue script
+seq	5054	tourtrap_qip_human_winching	quests/quest_desertrescue	desertrescue.seq	high	tourtrap stem; desertrescue script
+seq	5052	tourtrap_qip_loading_barrel_c	quests/quest_desertrescue	desertrescue.seq	high	tourtrap stem; desertrescue script
+seq	5042	tourtrap_qip_scrabble_fail_part1	quests/quest_desertrescue	desertrescue.seq	high	tourtrap stem; desertrescue script
+seq	5041	tourtrap_qip_scrabble_success	quests/quest_desertrescue	desertrescue.seq	high	tourtrap stem; desertrescue script
+seq	5053	tourtrap_qip_winching_machine	quests/quest_desertrescue	desertrescue.seq	high	tourtrap stem; desertrescue script
 seq	1126	town_crier_book	stay	-	high	nothing points anywhere
 seq	6864	town_crier_ready	stay	-	high	nothing points anywhere
 seq	6863	town_crier_scratch_head	stay	-	high	nothing points anywhere
 seq	6867	town_crier_walk	stay	-	high	nothing points anywhere
-seq	876	toxic_blowpipe_special_updated	skill_combat	configs/combat.seq	medium	blowpipe special attack
-seq	5315	trail_angry_emote	minigames/game_trail	configs/trail.seq	high	trail stem
-seq	12078	trail_angry_emote_loop	minigames/game_trail	configs/trail.seq	high	trail stem
-seq	5312	trail_bow_emote	minigames/game_trail	configs/trail.seq	high	trail stem
-seq	12076	trail_bow_emote_loop	minigames/game_trail	configs/trail.seq	high	trail stem
-seq	5316	trail_dance_emote	minigames/game_trail	configs/trail.seq	high	trail stem
-seq	12079	trail_dance_emote_loop	minigames/game_trail	configs/trail.seq	high	trail stem
-seq	949	trail_sextant_arm01	minigames/game_trail	configs/trail.seq	high	trail stem
-seq	950	trail_sextant_arm02	minigames/game_trail	configs/trail.seq	high	trail stem
-seq	951	trail_sextant_arm03	minigames/game_trail	configs/trail.seq	high	trail stem
-seq	952	trail_sextant_arm04	minigames/game_trail	configs/trail.seq	high	trail stem
-seq	953	trail_sextant_arm05	minigames/game_trail	configs/trail.seq	high	trail stem
-seq	954	trail_sextant_arm06	minigames/game_trail	configs/trail.seq	high	trail stem
-seq	955	trail_sextant_arm07	minigames/game_trail	configs/trail.seq	high	trail stem
-seq	956	trail_sextant_arm08	minigames/game_trail	configs/trail.seq	high	trail stem
-seq	957	trail_sextant_arm09	minigames/game_trail	configs/trail.seq	high	trail stem
-seq	958	trail_sextant_arm10	minigames/game_trail	configs/trail.seq	high	trail stem
-seq	959	trail_sextant_arm11	minigames/game_trail	configs/trail.seq	high	trail stem
-seq	960	trail_sextant_arm12	minigames/game_trail	configs/trail.seq	high	trail stem
-seq	961	trail_sextant_arm13	minigames/game_trail	configs/trail.seq	high	trail stem
-seq	962	trail_sextant_arm14	minigames/game_trail	configs/trail.seq	high	trail stem
-seq	963	trail_sextant_arm15	minigames/game_trail	configs/trail.seq	high	trail stem
-seq	964	trail_sextant_arm16	minigames/game_trail	configs/trail.seq	high	trail stem
-seq	965	trail_sextant_arm17	minigames/game_trail	configs/trail.seq	high	trail stem
-seq	966	trail_sextant_arm18	minigames/game_trail	configs/trail.seq	high	trail stem
-seq	967	trail_sextant_arm19	minigames/game_trail	configs/trail.seq	high	trail stem
-seq	968	trail_sextant_arm20	minigames/game_trail	configs/trail.seq	high	trail stem
-seq	969	trail_sextant_arm21	minigames/game_trail	configs/trail.seq	high	trail stem
-seq	970	trail_sextant_arm22	minigames/game_trail	configs/trail.seq	high	trail stem
-seq	971	trail_sextant_arm23	minigames/game_trail	configs/trail.seq	high	trail stem
-seq	972	trail_sextant_arm24	minigames/game_trail	configs/trail.seq	high	trail stem
-seq	973	trail_sextant_arm25	minigames/game_trail	configs/trail.seq	high	trail stem
-seq	974	trail_sextant_arm26	minigames/game_trail	configs/trail.seq	high	trail stem
-seq	975	trail_sextant_arm27	minigames/game_trail	configs/trail.seq	high	trail stem
-seq	976	trail_sextant_arm28	minigames/game_trail	configs/trail.seq	high	trail stem
-seq	977	trail_sextant_arm29	minigames/game_trail	configs/trail.seq	high	trail stem
-seq	978	trail_sextant_arm30	minigames/game_trail	configs/trail.seq	high	trail stem
-seq	979	trail_sextant_arm31	minigames/game_trail	configs/trail.seq	high	trail stem
-seq	980	trail_sextant_arm32	minigames/game_trail	configs/trail.seq	high	trail stem
-seq	981	trail_sextant_arm33	minigames/game_trail	configs/trail.seq	high	trail stem
-seq	982	trail_sextant_arm34	minigames/game_trail	configs/trail.seq	high	trail stem
-seq	983	trail_sextant_arm35	minigames/game_trail	configs/trail.seq	high	trail stem
-seq	984	trail_sextant_arm36	minigames/game_trail	configs/trail.seq	high	trail stem
-seq	985	trail_sextant_arm37	minigames/game_trail	configs/trail.seq	high	trail stem
-seq	986	trail_sextant_arm38	minigames/game_trail	configs/trail.seq	high	trail stem
-seq	987	trail_sextant_arm39	minigames/game_trail	configs/trail.seq	high	trail stem
-seq	988	trail_sextant_arm40	minigames/game_trail	configs/trail.seq	high	trail stem
-seq	989	trail_sextant_arm41	minigames/game_trail	configs/trail.seq	high	trail stem
-seq	990	trail_sextant_arm42	minigames/game_trail	configs/trail.seq	high	trail stem
-seq	991	trail_sextant_arm43	minigames/game_trail	configs/trail.seq	high	trail stem
-seq	992	trail_sextant_arm44	minigames/game_trail	configs/trail.seq	high	trail stem
-seq	993	trail_sextant_arm45	minigames/game_trail	configs/trail.seq	high	trail stem
-seq	994	trail_sextant_arm46	minigames/game_trail	configs/trail.seq	high	trail stem
-seq	995	trail_sextant_arm47	minigames/game_trail	configs/trail.seq	high	trail stem
-seq	996	trail_sextant_arm48	minigames/game_trail	configs/trail.seq	high	trail stem
-seq	997	trail_sextant_arm49	minigames/game_trail	configs/trail.seq	high	trail stem
-seq	998	trail_sextant_arm50	minigames/game_trail	configs/trail.seq	high	trail stem
-seq	999	trail_sextant_arm51	minigames/game_trail	configs/trail.seq	high	trail stem
-seq	1000	trail_sextant_arm52	minigames/game_trail	configs/trail.seq	high	trail stem
-seq	1001	trail_sextant_arm53	minigames/game_trail	configs/trail.seq	high	trail stem
-seq	1002	trail_sextant_arm54	minigames/game_trail	configs/trail.seq	high	trail stem
-seq	1003	trail_sextant_arm55	minigames/game_trail	configs/trail.seq	high	trail stem
-seq	1004	trail_sextant_arm56	minigames/game_trail	configs/trail.seq	high	trail stem
-seq	1005	trail_sextant_arm57	minigames/game_trail	configs/trail.seq	high	trail stem
-seq	1006	trail_sextant_arm58	minigames/game_trail	configs/trail.seq	high	trail stem
-seq	934	trail_sextant_back01	minigames/game_trail	configs/trail.seq	high	trail stem
-seq	935	trail_sextant_back02	minigames/game_trail	configs/trail.seq	high	trail stem
-seq	936	trail_sextant_back03	minigames/game_trail	configs/trail.seq	high	trail stem
-seq	937	trail_sextant_back04	minigames/game_trail	configs/trail.seq	high	trail stem
-seq	938	trail_sextant_back05	minigames/game_trail	configs/trail.seq	high	trail stem
-seq	939	trail_sextant_back06	minigames/game_trail	configs/trail.seq	high	trail stem
-seq	940	trail_sextant_back07	minigames/game_trail	configs/trail.seq	high	trail stem
-seq	941	trail_sextant_back08	minigames/game_trail	configs/trail.seq	high	trail stem
-seq	942	trail_sextant_back09	minigames/game_trail	configs/trail.seq	high	trail stem
-seq	943	trail_sextant_back10	minigames/game_trail	configs/trail.seq	high	trail stem
-seq	944	trail_sextant_back11	minigames/game_trail	configs/trail.seq	high	trail stem
-seq	945	trail_sextant_back12	minigames/game_trail	configs/trail.seq	high	trail stem
-seq	946	trail_sextant_back13	minigames/game_trail	configs/trail.seq	high	trail stem
-seq	947	trail_sextant_back14	minigames/game_trail	configs/trail.seq	high	trail stem
-seq	948	trail_sextant_back15	minigames/game_trail	configs/trail.seq	high	trail stem
-seq	5313	trail_yawn_emote	minigames/game_trail	configs/trail.seq	high	trail stem
-seq	12077	trail_yawn_emote_loop	minigames/game_trail	configs/trail.seq	high	trail stem
-seq	5314	trail_yawn_emote_spotanim	minigames/game_trail	configs/trail.seq	high	trail stem
-seq	12086	trail_yawn_emote_spotanim_loop	minigames/game_trail	configs/trail.seq	high	trail stem
+seq	876	toxic_blowpipe_special_updated	skill_combat	combat.seq	medium	blowpipe special attack
+seq	5315	trail_angry_emote	minigames/game_trail	trail.seq	high	trail stem
+seq	12078	trail_angry_emote_loop	minigames/game_trail	trail.seq	high	trail stem
+seq	5312	trail_bow_emote	minigames/game_trail	trail.seq	high	trail stem
+seq	12076	trail_bow_emote_loop	minigames/game_trail	trail.seq	high	trail stem
+seq	5316	trail_dance_emote	minigames/game_trail	trail.seq	high	trail stem
+seq	12079	trail_dance_emote_loop	minigames/game_trail	trail.seq	high	trail stem
+seq	949	trail_sextant_arm01	minigames/game_trail	trail.seq	high	trail stem
+seq	950	trail_sextant_arm02	minigames/game_trail	trail.seq	high	trail stem
+seq	951	trail_sextant_arm03	minigames/game_trail	trail.seq	high	trail stem
+seq	952	trail_sextant_arm04	minigames/game_trail	trail.seq	high	trail stem
+seq	953	trail_sextant_arm05	minigames/game_trail	trail.seq	high	trail stem
+seq	954	trail_sextant_arm06	minigames/game_trail	trail.seq	high	trail stem
+seq	955	trail_sextant_arm07	minigames/game_trail	trail.seq	high	trail stem
+seq	956	trail_sextant_arm08	minigames/game_trail	trail.seq	high	trail stem
+seq	957	trail_sextant_arm09	minigames/game_trail	trail.seq	high	trail stem
+seq	958	trail_sextant_arm10	minigames/game_trail	trail.seq	high	trail stem
+seq	959	trail_sextant_arm11	minigames/game_trail	trail.seq	high	trail stem
+seq	960	trail_sextant_arm12	minigames/game_trail	trail.seq	high	trail stem
+seq	961	trail_sextant_arm13	minigames/game_trail	trail.seq	high	trail stem
+seq	962	trail_sextant_arm14	minigames/game_trail	trail.seq	high	trail stem
+seq	963	trail_sextant_arm15	minigames/game_trail	trail.seq	high	trail stem
+seq	964	trail_sextant_arm16	minigames/game_trail	trail.seq	high	trail stem
+seq	965	trail_sextant_arm17	minigames/game_trail	trail.seq	high	trail stem
+seq	966	trail_sextant_arm18	minigames/game_trail	trail.seq	high	trail stem
+seq	967	trail_sextant_arm19	minigames/game_trail	trail.seq	high	trail stem
+seq	968	trail_sextant_arm20	minigames/game_trail	trail.seq	high	trail stem
+seq	969	trail_sextant_arm21	minigames/game_trail	trail.seq	high	trail stem
+seq	970	trail_sextant_arm22	minigames/game_trail	trail.seq	high	trail stem
+seq	971	trail_sextant_arm23	minigames/game_trail	trail.seq	high	trail stem
+seq	972	trail_sextant_arm24	minigames/game_trail	trail.seq	high	trail stem
+seq	973	trail_sextant_arm25	minigames/game_trail	trail.seq	high	trail stem
+seq	974	trail_sextant_arm26	minigames/game_trail	trail.seq	high	trail stem
+seq	975	trail_sextant_arm27	minigames/game_trail	trail.seq	high	trail stem
+seq	976	trail_sextant_arm28	minigames/game_trail	trail.seq	high	trail stem
+seq	977	trail_sextant_arm29	minigames/game_trail	trail.seq	high	trail stem
+seq	978	trail_sextant_arm30	minigames/game_trail	trail.seq	high	trail stem
+seq	979	trail_sextant_arm31	minigames/game_trail	trail.seq	high	trail stem
+seq	980	trail_sextant_arm32	minigames/game_trail	trail.seq	high	trail stem
+seq	981	trail_sextant_arm33	minigames/game_trail	trail.seq	high	trail stem
+seq	982	trail_sextant_arm34	minigames/game_trail	trail.seq	high	trail stem
+seq	983	trail_sextant_arm35	minigames/game_trail	trail.seq	high	trail stem
+seq	984	trail_sextant_arm36	minigames/game_trail	trail.seq	high	trail stem
+seq	985	trail_sextant_arm37	minigames/game_trail	trail.seq	high	trail stem
+seq	986	trail_sextant_arm38	minigames/game_trail	trail.seq	high	trail stem
+seq	987	trail_sextant_arm39	minigames/game_trail	trail.seq	high	trail stem
+seq	988	trail_sextant_arm40	minigames/game_trail	trail.seq	high	trail stem
+seq	989	trail_sextant_arm41	minigames/game_trail	trail.seq	high	trail stem
+seq	990	trail_sextant_arm42	minigames/game_trail	trail.seq	high	trail stem
+seq	991	trail_sextant_arm43	minigames/game_trail	trail.seq	high	trail stem
+seq	992	trail_sextant_arm44	minigames/game_trail	trail.seq	high	trail stem
+seq	993	trail_sextant_arm45	minigames/game_trail	trail.seq	high	trail stem
+seq	994	trail_sextant_arm46	minigames/game_trail	trail.seq	high	trail stem
+seq	995	trail_sextant_arm47	minigames/game_trail	trail.seq	high	trail stem
+seq	996	trail_sextant_arm48	minigames/game_trail	trail.seq	high	trail stem
+seq	997	trail_sextant_arm49	minigames/game_trail	trail.seq	high	trail stem
+seq	998	trail_sextant_arm50	minigames/game_trail	trail.seq	high	trail stem
+seq	999	trail_sextant_arm51	minigames/game_trail	trail.seq	high	trail stem
+seq	1000	trail_sextant_arm52	minigames/game_trail	trail.seq	high	trail stem
+seq	1001	trail_sextant_arm53	minigames/game_trail	trail.seq	high	trail stem
+seq	1002	trail_sextant_arm54	minigames/game_trail	trail.seq	high	trail stem
+seq	1003	trail_sextant_arm55	minigames/game_trail	trail.seq	high	trail stem
+seq	1004	trail_sextant_arm56	minigames/game_trail	trail.seq	high	trail stem
+seq	1005	trail_sextant_arm57	minigames/game_trail	trail.seq	high	trail stem
+seq	1006	trail_sextant_arm58	minigames/game_trail	trail.seq	high	trail stem
+seq	934	trail_sextant_back01	minigames/game_trail	trail.seq	high	trail stem
+seq	935	trail_sextant_back02	minigames/game_trail	trail.seq	high	trail stem
+seq	936	trail_sextant_back03	minigames/game_trail	trail.seq	high	trail stem
+seq	937	trail_sextant_back04	minigames/game_trail	trail.seq	high	trail stem
+seq	938	trail_sextant_back05	minigames/game_trail	trail.seq	high	trail stem
+seq	939	trail_sextant_back06	minigames/game_trail	trail.seq	high	trail stem
+seq	940	trail_sextant_back07	minigames/game_trail	trail.seq	high	trail stem
+seq	941	trail_sextant_back08	minigames/game_trail	trail.seq	high	trail stem
+seq	942	trail_sextant_back09	minigames/game_trail	trail.seq	high	trail stem
+seq	943	trail_sextant_back10	minigames/game_trail	trail.seq	high	trail stem
+seq	944	trail_sextant_back11	minigames/game_trail	trail.seq	high	trail stem
+seq	945	trail_sextant_back12	minigames/game_trail	trail.seq	high	trail stem
+seq	946	trail_sextant_back13	minigames/game_trail	trail.seq	high	trail stem
+seq	947	trail_sextant_back14	minigames/game_trail	trail.seq	high	trail stem
+seq	948	trail_sextant_back15	minigames/game_trail	trail.seq	high	trail stem
+seq	5313	trail_yawn_emote	minigames/game_trail	trail.seq	high	trail stem
+seq	12077	trail_yawn_emote_loop	minigames/game_trail	trail.seq	high	trail stem
+seq	5314	trail_yawn_emote_spotanim	minigames/game_trail	trail.seq	high	trail stem
+seq	12086	trail_yawn_emote_spotanim_loop	minigames/game_trail	trail.seq	high	trail stem
 seq	10630	trailblazer_death_spotanim	stay	-	high	nothing points anywhere
 seq	10641	trailblazer_guardian_01_attack_magic_01_impactanim_01	stay	-	high	nothing points anywhere
 seq	10640	trailblazer_guardian_01_attack_magic_01_projanim_01	stay	-	high	nothing points anywhere
@@ -214,30 +214,30 @@ seq	10635	trailblazer_spawn_spotanim	stay	-	high	nothing points anywhere
 seq	10646	trailblazer_summon_guardian_player_01_spotanim_01	stay	-	high	nothing points anywhere
 seq	10627	trailblazer_undying_retribution_spotanim_01	stay	-	high	nothing points anywhere
 seq	10628	trailblazer_undying_retribution_spotanim_02	stay	-	high	nothing points anywhere
-seq	2571	tranquillity_trolley_move_one_square	quests/quest_gardenoftranquility	configs/gardenoftranquility.seq	medium	garden trolley owner
+seq	2571	tranquillity_trolley_move_one_square	quests/quest_gardenoftranquility	gardenoftranquility.seq	medium	garden trolley owner
 seq	13720	transmutation_relic_downgrade_spotanim01	stay	-	high	nothing points anywhere
 seq	13719	transmutation_relic_upgrade_spotanim01	stay	-	high	nothing points anywhere
 seq	10000	trap_bear01_idle	stay	-	high	nothing points anywhere
 seq	9998	trap_bear01_spawn	stay	-	high	nothing points anywhere
 seq	3117	treasure_magic_chest	stay	-	high	nothing points anywhere
 seq	3118	treasure_magic_openchest	stay	-	high	nothing points anywhere
-seq	2315	treegate_open	quests/quest_mourningsendparti	configs/mourningsendparti.seq	medium	single script mourningsendparti
-seq	2313	treegate_close	quests/quest_mourningsendparti	configs/mourningsendparti.seq	medium	single script mourningsendparti
-seq	3725	trek_giant_snail_slime_attack_spotanim	minigames/minigame_templetrek	configs/templetrek.seq	medium	trek stem; templetrek
+seq	2315	treegate_open	quests/quest_mourningsendparti	mourningsendparti.seq	medium	single script mourningsendparti
+seq	2313	treegate_close	quests/quest_mourningsendparti	mourningsendparti.seq	medium	single script mourningsendparti
+seq	3725	trek_giant_snail_slime_attack_spotanim	minigames/minigame_templetrek	templetrek.seq	medium	trek stem; templetrek
 seq	5989	trek_nailbeast_attack	stay	-	high	nothing points anywhere
 seq	5990	trek_nailbeast_death	stay	-	high	nothing points anywhere
 seq	5988	trek_nailbeast_defend	stay	-	high	nothing points anywhere
 seq	5986	trek_nailbeast_ready	stay	-	high	nothing points anywhere
 seq	5987	trek_nailbeast_walk	stay	-	high	nothing points anywhere
-seq	3746	trek_snail_acid_hit	minigames/minigame_templetrek	configs/templetrek.seq	medium	trek stem; templetrek
-seq	3744	trek_tentacle_bubbles	minigames/minigame_templetrek	configs/templetrek.seq	medium	trek stem; templetrek
-seq	353	triffid_angry_attack	macro_strange_plant	configs/macro_strange_plant.seq	medium	strange plant triffid
-seq	354	triffid_angry_block	macro_strange_plant	configs/macro_strange_plant.seq	medium	strange plant triffid
-seq	355	triffid_angry_death	macro_strange_plant	configs/macro_strange_plant.seq	medium	strange plant triffid
-seq	350	triffid_fruit_picked	macro_strange_plant	configs/macro_strange_plant.seq	medium	strange plant triffid
-seq	348	triffid_grow	macro_strange_plant	configs/macro_strange_plant.seq	medium	strange plant triffid
-seq	349	triffid_ready	macro_strange_plant	configs/macro_strange_plant.seq	medium	strange plant triffid
-seq	1221	trigger_catapult	quests/quest_regicide	configs/regicide.seq	medium	single script regicide
+seq	3746	trek_snail_acid_hit	minigames/minigame_templetrek	templetrek.seq	medium	trek stem; templetrek
+seq	3744	trek_tentacle_bubbles	minigames/minigame_templetrek	templetrek.seq	medium	trek stem; templetrek
+seq	353	triffid_angry_attack	macro_strange_plant	macro_strange_plant.seq	medium	strange plant triffid
+seq	354	triffid_angry_block	macro_strange_plant	macro_strange_plant.seq	medium	strange plant triffid
+seq	355	triffid_angry_death	macro_strange_plant	macro_strange_plant.seq	medium	strange plant triffid
+seq	350	triffid_fruit_picked	macro_strange_plant	macro_strange_plant.seq	medium	strange plant triffid
+seq	348	triffid_grow	macro_strange_plant	macro_strange_plant.seq	medium	strange plant triffid
+seq	349	triffid_ready	macro_strange_plant	macro_strange_plant.seq	medium	strange plant triffid
+seq	1221	trigger_catapult	quests/quest_regicide	regicide.seq	medium	single script regicide
 seq	1214	tripwire	stay	-	high	nothing points anywhere
 seq	284	troll_attack	stay	-	high	nothing points anywhere
 seq	285	troll_block	stay	-	high	nothing points anywhere
@@ -245,7 +245,7 @@ seq	287	troll_death	stay	-	high	nothing points anywhere
 seq	286	troll_ready	stay	-	high	nothing points anywhere
 seq	926	troll_ready_shield	stay	-	high	nothing points anywhere
 seq	925	troll_ready_sword	stay	-	high	nothing points anywhere
-seq	1143	troll_rock_launch	quests/quest_death	configs/death.seq	medium	death plateau thrower trolls
-seq	1142	troll_rock_throw	quests/quest_death	configs/death.seq	medium	death plateau thrower trolls
-seq	1488	troll_rock_throw_lefthand	quests/quest_troll_love	configs/troll_love.seq	medium	single script troll_love
-seq	1159	troll_sleep	quests/quest_troll	configs/troll.seq	medium	troll quest prison guards
+seq	1143	troll_rock_launch	quests/quest_death	death.seq	medium	death plateau thrower trolls
+seq	1142	troll_rock_throw	quests/quest_death	death.seq	medium	death plateau thrower trolls
+seq	1488	troll_rock_throw_lefthand	quests/quest_troll_love	troll_love.seq	medium	single script troll_love
+seq	1159	troll_sleep	quests/quest_troll	troll.seq	medium	troll quest prison guards

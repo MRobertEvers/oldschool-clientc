@@ -1,12 +1,12 @@
 type	id	name	home_folder	home_file	confidence	reason
 obj	20144	cert_dd_ornament_kit	stay	-	high	no home evidence; noted or unnamed
-obj	29641	cert_deadman1doseoverload	skill_herblore	configs/herblore.obj	medium	noted form of base potion; base in herblore
-obj	29638	cert_deadman2doseoverload	skill_herblore	configs/herblore.obj	medium	noted form of base potion; base in herblore
-obj	29635	cert_deadman3doseoverload	skill_herblore	configs/herblore.obj	medium	noted form of base potion; base in herblore
-obj	29632	cert_deadman4doseoverload	skill_herblore	configs/herblore.obj	medium	noted form of base potion; base in herblore
+obj	29641	cert_deadman1doseoverload	skill_herblore	herblore.obj	medium	noted form of base potion; base in herblore
+obj	29638	cert_deadman2doseoverload	skill_herblore	herblore.obj	medium	noted form of base potion; base in herblore
+obj	29635	cert_deadman3doseoverload	skill_herblore	herblore.obj	medium	noted form of base potion; base in herblore
+obj	29632	cert_deadman4doseoverload	skill_herblore	herblore.obj	medium	noted form of base potion; base in herblore
 obj	29629	cert_deadman_2024_cape_ornament_scroll	stay	-	high	no home evidence; noted or unnamed
 obj	29623	cert_deadman_2024_home_teleport_scroll	stay	-	high	no home evidence; noted or unnamed
-obj	22145	poh_shield_kandarin_adamant	skill_construction	configs/construction.obj	medium	single script folder skill_construction
+obj	22145	poh_shield_kandarin_adamant	skill_construction	construction.obj	medium	single script folder skill_construction
 obj	29626	cert_deadman_2024_weapon_ornament_scroll	stay	-	high	no home evidence; noted or unnamed
 obj	33019	cert_deadman_2026_home_teleport_scroll	stay	-	high	no home evidence; noted or unnamed
 obj	33016	cert_deadman_2026_poh_ornament_scroll	stay	-	high	no home evidence; noted or unnamed
@@ -25,7 +25,7 @@ obj	30677	cert_deadman_nimbleness_charm	stay	-	high	no home evidence; noted or u
 obj	29644	cert_deadman_overload_chitin	stay	-	high	no home evidence; noted or unnamed
 obj	29620	cert_deadman_rug	stay	-	high	no home evidence; noted or unnamed
 obj	30680	cert_deadman_stockpiling_charm	stay	-	high	no home evidence; noted or unnamed
-npc	10861	tob_verzik_phase2_armourednylocas_hard	minigames/minigame_tob	configs/tob_verzik.npc	high	stem tob_verzik; tob script
+npc	10861	tob_verzik_phase2_armourednylocas_hard	minigames/minigame_tob	tob_verzik.npc	high	stem tob_verzik; tob script
 obj	30686	cert_deadman_vulnerability_charm	stay	-	high	no home evidence; noted or unnamed
 obj	3106	cert_death_climbingboots	stay	-	high	no home evidence; noted or unnamed
 obj	3108	cert_death_spikedboots	stay	-	high	no home evidence; noted or unnamed
@@ -66,8 +66,8 @@ obj	22232	cert_dragon_boots_kit	stay	-	high	no home evidence; noted or unnamed
 obj	32116	cert_dragon_cannon_barrel	stay	-	high	no home evidence; noted or unnamed
 obj	3141	cert_dragon_chainbody	stay	-	high	no home evidence; noted or unnamed
 obj	12535	cert_dragon_chainbody_kit	stay	-	high	no home evidence; noted or unnamed
-obj	1216	cert_dragon_dagger	skill_combat	configs/combat.obj	medium	noted form of base obj in skill_combat
-obj	1232	cert_dragon_dagger_p	skill_combat	configs/combat.obj	medium	noted form of base obj in skill_combat
+obj	1216	cert_dragon_dagger	skill_combat	combat.obj	medium	noted form of base obj in skill_combat
+obj	1232	cert_dragon_dagger_p	skill_combat	combat.obj	medium	noted form of base obj in skill_combat
 obj	12539	cert_dragon_full_helm_kit	stay	-	high	no home evidence; noted or unnamed
 obj	22240	cert_dragon_kiteshield_kit	stay	-	high	no home evidence; noted or unnamed
 obj	1746	cert_dragon_leather	stay	-	high	no home evidence; noted or unnamed
@@ -76,7 +76,7 @@ obj	2506	cert_dragon_leather_blue	stay	-	high	no home evidence; noted or unnamed
 obj	2508	cert_dragon_leather_red	stay	-	high	no home evidence; noted or unnamed
 obj	22104	cert_dragon_lump	stay	-	high	no home evidence; noted or unnamed
 obj	1150	cert_dragon_med_helm	stay	-	high	no home evidence; noted or unnamed
-obj	11921	cert_dragon_pickaxe	skill_combat	configs/combat.obj	medium	noted form of base obj in skill_combat
+obj	11921	cert_dragon_pickaxe	skill_combat	combat.obj	medium	noted form of base obj in skill_combat
 obj	12801	cert_dragon_pickaxe_upgrade_kit	stay	-	high	no home evidence; noted or unnamed
 obj	21893	cert_dragon_platebody	stay	-	high	no home evidence; noted or unnamed
 obj	22237	cert_dragon_platebody_kit	stay	-	high	no home evidence; noted or unnamed
@@ -183,7 +183,7 @@ obj	5035	cert_dwarf_shirt3	stay	-	high	no home evidence; noted or unnamed
 obj	5043	cert_dwarf_shorts1	stay	-	high	no home evidence; noted or unnamed
 obj	5045	cert_dwarf_shorts2	stay	-	high	no home evidence; noted or unnamed
 obj	5047	cert_dwarf_shorts3	stay	-	high	no home evidence; noted or unnamed
-npc	2146	52_59_rarefish	skill_fishing	configs/fishing.npc	medium	fishing spot ops Cage Harpoon
+npc	2146	52_59_rarefish	skill_fishing	fishing.npc	medium	fishing spot ops Cage Harpoon
 obj	5049	cert_dwarf_skirt1	stay	-	high	no home evidence; noted or unnamed
 obj	5051	cert_dwarf_skirt2	stay	-	high	no home evidence; noted or unnamed
 obj	5053	cert_dwarf_skirt3	stay	-	high	no home evidence; noted or unnamed
@@ -203,7 +203,7 @@ obj	22362	cert_easter18_handegg_chaos	stay	-	high	no home evidence; noted or unn
 obj	22356	cert_easter18_handegg_light	stay	-	high	no home evidence; noted or unnamed
 obj	1962	cert_easter_egg	stay	-	high	no home evidence; noted or unnamed
 obj	28943	cert_echo_crystal	stay	-	high	no home evidence; noted or unnamed
-loc	7662	poisonivy_bush_seedling	skill_farming	configs/farming.loc	high	farming patch crop; name_family farming
+loc	7662	poisonivy_bush_seedling	skill_farming	farming.loc	high	farming patch crop; name_family farming
 obj	31947	cert_echo_pearl	stay	-	high	no home evidence; noted or unnamed
 obj	29005	cert_eclipse_moon_chestplate	stay	-	high	no home evidence; noted or unnamed
 obj	29050	cert_eclipse_moon_chestplate_broken	stay	-	high	no home evidence; noted or unnamed
@@ -223,7 +223,7 @@ obj	20518	cert_elderchaos_top	stay	-	high	no home evidence; noted or unnamed
 obj	24518	cert_eldritch_orb	stay	-	high	no home evidence; noted or unnamed
 obj	9730	cert_elem_elemental_helm	stay	-	high	no home evidence; noted or unnamed
 obj	9734	cert_elem_mind_helm	stay	-	high	no home evidence; noted or unnamed
-loc	17092	xbowsdoubledoor_openl	doors	configs/doubledoors.loc	medium	double door; owner in doors
+loc	17092	xbowsdoubledoor_openl	doors	doubledoors.loc	medium	double door; owner in doors
 obj	34429	cert_elemental_amulet	stay	-	high	no home evidence; noted or unnamed
 obj	6795	cert_elid_choc_ice	stay	-	high	no home evidence; noted or unnamed
 obj	6784	cert_elid_key_outline	stay	-	high	no home evidence; noted or unnamed
@@ -243,7 +243,7 @@ obj	6976	cert_enakh_sandstone_medium	stay	-	high	no home evidence; noted or unna
 obj	6974	cert_enakh_sandstone_small	stay	-	high	no home evidence; noted or unnamed
 obj	6972	cert_enakh_sandstone_tiny	stay	-	high	no home evidence; noted or unnamed
 obj	7403	cert_enchanted_hat	stay	-	high	no home evidence; noted or unnamed
-varp	5143	varp_sailing_boat_hp_storage_4	sailing	configs/sailing.varp	medium	name family sailing boat
+varp	5143	varp_sailing_boat_hp_storage_4	sailing	sailing.varp	medium	name family sailing boat
 obj	6586	cert_enchanted_onyx_amulet	stay	-	high	no home evidence; noted or unnamed
 obj	6584	cert_enchanted_onyx_ring	stay	-	high	no home evidence; noted or unnamed
 obj	7401	cert_enchanted_robelegs	stay	-	high	no home evidence; noted or unnamed

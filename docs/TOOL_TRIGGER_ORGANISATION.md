@@ -1,7 +1,7 @@
 # Organising shared use-on triggers (`[opheldu]`)
 
 > **Layout note (2026-12-15).** Parts of this page predate the current content layout: every
-> record is now authored whole in one home under `server/scripts/<rev>/<area or feature>/configs/`,
+> record is now authored whole in one home under `scripts/<area or feature>/<rev>/`,
 > named by `pack/<world>/<type>.packsources` (docs/PACK_REVCONFIG.md, "The content layout as it is").
 > Where it names a `configs/<rev>/all.<type>` export, a `*.generated.<type>` layer or a tracked
 > `_unpack`, read the record in its home; a server-only param is a `server_param=` line.
@@ -14,7 +14,7 @@ half wrong. This doc says what the engine actually does, how LostCity handles
 the same problem, and the plan.
 
 Written while planning [`CRAFTING_COMPLETION_PLAN.md`](CRAFTING_COMPLETION_PLAN.md)
-and re-checked against `skill_fletching/scripts/bows.rs2`; applies to
+and re-checked against `skill_fletching/osrs243/bows.rs2`; applies to
 Fletching, Crafting, Herblore, Cooking, Firemaking alike.
 
 > **Updated 2026-08-16.** The engine changed underneath this document. A rung
@@ -78,8 +78,8 @@ Surveyed in `~/Documents/git_repos/LostCity_Server/content/scripts` (rev 254):
 
 | Question | LostCity's answer |
 |---|---|
-| Who owns `[opheldu,chisel]`? | The skill that ported it first (`skill_crafting/scripts/gem/uncut_gem.rs2`). Fletching's bolt tips and quest items are `case` lines in that switch that jump to a `[label,…]` **declared in the contributing lane's own tree** (`@make_bolt_tips` lives in `skill_fletching/scripts/bolts.rs2`, `@craft_ivorybeads` in the quest). The trigger is a router; the body lives with its owner. |
-| Where do tool triggers that belong to no skill go? | `general_use/scripts/hammer.rs2` — the only one, and it is a pure dispatcher (two `case` lines and a default). |
+| Who owns `[opheldu,chisel]`? | The skill that ported it first (`skill_crafting/osrs243/gem/uncut_gem.rs2`). Fletching's bolt tips and quest items are `case` lines in that switch that jump to a `[label,…]` **declared in the contributing lane's own tree** (`@make_bolt_tips` lives in `skill_fletching/osrs243/bolts.rs2`, `@craft_ivorybeads` in the quest). The trigger is a router; the body lives with its owner. |
+| Where do tool triggers that belong to no skill go? | `general_use/osrs243/hammer.rs2` — the only one, and it is a pure dispatcher (two `case` lines and a default). |
 | Reverse binds? | Habitually **yes** — `[opheldu,_unstrung_bow]`, `[opheldu,_category_22]` (logs), `_category_3` (snelm), `_craft_orb`, `_category_530` (bolt tips), `_category_969` (dart tips) all pair a type-bound tool with a category binding on the target. Every one of them is dead by §1c, and every one is written in the *non*-inverted orientation (`switch_obj(last_useitem) { case chisel : … }`), which would be wrong if it were live. They compile, they never run, nobody noticed. |
 | Cross-family recipes (potion × potion)? | `[opheldu,_potion]` with a symmetric body — orientation cannot matter, so it works. |
 | Recipe data? | dbtables keyed by the input obj (`fletch_bow_table`, `gem_cutting_table`, `fletching_table`), so a new tier is a dbrow. |
@@ -107,7 +107,7 @@ one side of stocks × limbs (16 → 8), 5 ballista stages, 3 of `mith_grapple`'s
 **Dead category bindings, in the wrong orientation.** `cut_logs.rs2
 [opheldu,_firemaking_logs]`, `arrows.rs2 [opheldu,_arrowheads]`, `darts.rs2
 [opheldu,_dart_tips]`, `bolts.rs2 [opheldu,_bolttips]`, and all five in
-`skill_combat/scripts/weapon_poison.rs2` (`_weapon_stab_sword`, `_weapon_spear`,
+`skill_combat/osrs243/weapon_poison.rs2` (`_weapon_stab_sword`, `_weapon_spear`,
 `_weapon_thrown`, `_bolts`, `_arrows`) — every one pairs with a type-bound tool
 (`knife`, `tinderbox`, `headless_arrow`, `feather`, `bolt`, `weapon_poison`,
 `tbwt_cleaning_cloth`), so none is reachable for its own purpose, and every
@@ -130,7 +130,7 @@ Nothing in the tree drives dispatch except the four-item stanza in
 type-bound).
 
 **Coupling.** A lane cannot add a recipe without editing another skill's file:
-Fletching's amethyst edits `skill_crafting/scripts/gem/uncut_gem.rs2`; nine
+Fletching's amethyst edits `skill_crafting/osrs243/gem/uncut_gem.rs2`; nine
 non-fletching consumers (Wintertodt bruma, sacred eel, Elid shoes, Brain
 Robbery planks, Fremennik arctic pine, barbarian fish, fruit, achey logs, the
 selftest probe) live inside Fletching's `[opheldu,knife]`. Parallel lanes
@@ -149,11 +149,11 @@ same state.
 
 **R2 — the target side gets a category, not a binding.** Categories exist so
 the hub can `switch_category(oc_category(last_useitem))` (the form
-`interface_combat/scripts/weapon_type.rs2:28` uses) instead of listing twelve
+`interface_combat/osrs243/weapon_type.rs2:28` uses) instead of listing twelve
 bows, and so a new product is a dbrow + a three-line `category=` overlay with
 no script edit at all. Content-allocatable: append to `pack/category.pack`
 (content owns `8216=talismans`, `8217=rc_pouch`, `8218=farming_crop`), rank-1
-`.obj` overlay stating only `category=` (`skill_runecraft/configs/runecraft_pouch.obj`).
+`.obj` overlay stating only `category=` (`skill_runecraft/osrs243/runecraft_pouch.obj`).
 Check the obj does not already carry a meaningful one first
 (`grep -a -A40 '^\[<name>\]$' configs/osrs243/all.obj | grep -a '^category='`).
 
@@ -189,23 +189,23 @@ to `switch_obj` for genuine one-offs, and jumps to a `@label` (or `~proc`)
 declared in the contributing lane's own tree. That is LostCity's rule; the only
 thing we change is where the router file lives (R7).
 
-**R7 — routers live in `general_use/scripts/tools/`.** LostCity leaves each
+**R7 — routers live in `general_use/osrs243/tools/`.** LostCity leaves each
 router in the skill that ported it, which is fine for one team on one branch.
 With parallel lanes it is the file everyone edits, so it moves to the
 directory that already holds `hammer.rs2` (the one router LostCity itself put
 there):
 
 ```
-general_use/scripts/tools/
+general_use/osrs243/tools/
     chisel.rs2      [opheldu,chisel]
     knife.rs2       [opheldu,knife]
     needle.rs2      [opheldu,needle]
-    hammer.rs2      (moved from general_use/scripts/)
+    hammer.rs2      (moved from general_use/osrs243/)
     tinderbox.rs2   [opheldu,tinderbox]
     feather.rs2     [opheldu,feather]
 ```
 
-Header of every file: *"`general_use/scripts/tools/` owns the trigger; the
+Header of every file: *"`general_use/osrs243/tools/` owns the trigger; the
 skill owns the label. Add a `case` line here, the body in your own tree — or,
 if your objs carry a category this file already routes, add nothing here."*
 
@@ -234,7 +234,7 @@ dispatch.
 | **S0** | A dispatch driver: `::useon <obj> <useobj>` debug cheat (or a second stanza next to `torirs_server_world.c:30915`) that builds the OPHELDU payload and calls `ToriRSServer_WorldHandle`, plus a `[debugproc,useonrun]` that fires the pairs each skill cares about and asserts the product landed. | Makes every claim below falsifiable | Before S1: runite bolts × onyx tips both orders → 0 tipped bolts (the defect, red). Delete `[opheldu,unstrung_shortbow]`, string a shortbow both orders → still strung (R1, green). |
 | **S1** | Fix the bolts defect: delete `weapon_poison.rs2`'s five category bindings (its two hubs already cover them), rewrite `[opheldu,_bolttips]` inverted per R3, delete `[opheldu,bolt]`. Same treatment for `_arrowheads`, `_dart_tips`, `_firemaking_logs` (delete — their hubs route them). | −9 dead/wrong bindings, one real bug fixed | S0's bolt probe goes green; poison-on-bolts still works. |
 | **S2** | Fletching reverse-bind cleanup: 12 unstrung bows, 8 unstrung crossbows, 8 javelin heads, 8 of stocks/limbs, 5 ballista, 3 grapple. `bows.rs2` becomes `[opheldu,bow_string]` + procs, exactly LostCity's shape minus its dead `_unstrung_bow`. | −44 triggers, ~−250 lines, zero behaviour change | S0 both-order probes for one member of each family. |
-| **S3** | `general_use/scripts/tools/`: create, move `hammer.rs2`, move `[opheldu,knife]` out of `cut_logs.rs2` and `[opheldu,chisel]` out of `uncut_gem.rs2` as routers; the fletching/crafting bodies stay where they are as labels. Fold the selftest `bucket_water` probe into a `case`. | Unblocks amethyst and the nine knife consumers from editing another lane | Compile clean, S0 probes, `--selftest` unchanged. |
+| **S3** | `general_use/osrs243/tools/`: create, move `hammer.rs2`, move `[opheldu,knife]` out of `cut_logs.rs2` and `[opheldu,chisel]` out of `uncut_gem.rs2` as routers; the fletching/crafting bodies stay where they are as labels. Fold the selftest `bucket_water` probe into a `case`. | Unblocks amethyst and the nine knife consumers from editing another lane | Compile clean, S0 probes, `--selftest` unchanged. |
 | **S4** | Categories for hub targets: `unstrung_bow`, `unstrung_crossbow`, `crossbow_stock`, `crossbow_limbs`, `javelin_head`, `uncut_gem`, `snelm_shell`, `unstrung_amulet`, `craft_orb`, `craft_leather`, `craft_dye`. Routers switch to `switch_category`; per-tier `case` lists go away. | Every new tier is a dbrow + overlay; ~50 of Crafting's 53 collapse to ~8 | S0 probes per family; `awk`/`grep` that no member has a live name binding (R9). |
 | **S5** | Herblore (136, `brew_potion.rs2` 103) and Cooking (115): same audit — hubs `vial_water`, `pestle_and_mortar`, `knife`; unf-potion × secondary is family × family → one inverted category binding (R3). | Largest single reduction | S0 probes. |
 

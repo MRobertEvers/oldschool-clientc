@@ -24,7 +24,7 @@
 3. tools/organize_data/*.tsv and the tool's own files were written CRLF-unaware: on Windows run it only on an LF tree (use WSL).
 
 ## Inventory (f551c9d039 + fe3c716402; re-run after the merges)
-- 26,939 files move, 3 `.revision` markers go. server/scripts: osrs243 12,965; osrs1 2,874; torirs 15; torirs_extras 155.
+- 26,939 files move, 3 `.revision` markers go. scripts: osrs243 12,965; osrs1 2,874; torirs 15; torirs_extras 155.
   configs/<world> records+notes: torirs 5, torirs_extras 424. clientscripts: 210 / 10,266 / 4 / 21.
 - List lines 41,518 in 82 lists: osrs1 2,872; osrs243 12,686; torirs 12,704; torirs_extras 13,256.
 - Organize tables: 680 files, 236,999 homes in folder/file columns. Mentions rewritten: 281,229 (266,447 are the two resolved.tsv).
@@ -48,8 +48,8 @@
 4. build/scripts/<world>/ and build/serverpack/, untracked, osrs243 not special: YES.
 5. scripts/_unpack/<rev>/all.<type>, untracked: YES; check_world_files must still refuse a list line naming it.
 6. Path rules outside the packer all go: lists decide. Delete sscompile's --src folder mode once its callers use --sources.
-7. A fast-tier check must fail on any `server/scripts/` left in src/, 3rd/, tools/, test/, with an explicit allow list for history docs.
-- Spawn reload's `areas/world/configs/` boot-only rule (torirs_server_content.c ~3118): main wants to know what it protects before it
+7. A fast-tier check must fail on any `scripts/` left in src/, 3rd/, tools/, test/, with an explicit allow list for history docs.
+- Spawn reload's `areas/world/osrs243/` boot-only rule (torirs_server_content.c ~3118): main wants to know what it protects before it
   goes. From reading: it refuses a live re-read of the generated world spawn files and reports "restart needed". It is reached only when
   the spawns came from text; a server booted from a server cache refuses earlier, and the cache reload (WorldReloadSpawnsStaged)
   applies every file alike. I found no technical reason in the code. live_reload_test.c:518 asserts the refusal. NOT yet told to main.
@@ -84,13 +84,13 @@
 - REMAP_MARKER, the first line of rs2012.*, is read by src/engine/proctex/test/rs2012_material_bake.c: a split keeps it in the old file.
 - A long heredoc is refused by the Windows shell: write files with the Write tool. WSL's /tmp was emptied once between calls.
 
-## The owner's steps for OSRS-Content-Shots (written from selftest/quests/README.md; NOT run or tested)
+## The owner's steps for OSRS-Content-Shots (written from selftest/osrs243/quests/README.md; NOT run or tested)
 The images are untracked in OSRS-Content, so a pull moves the ledgers and leaves the images behind. After pulling the move, from the
 client repository's root (the Shots git directory is its sibling, ../OSRS-Content-Shots):
     C=OSRS-Content/osrs-content
     git -C ../OSRS-Content-Shots status                  # commit anything open first
     # move the images in, keeping the ledgers already there
-    (cd $C/server/scripts/osrs243/selftest && tar cf - .) | (cd $C/selftest/osrs243 && tar xf -)
+    (cd $C/selftest/osrs243 && tar cf - .) | (cd $C/selftest/osrs243 && tar xf -)
     git -C ../OSRS-Content-Shots config core.worktree "<absolute path of $C/selftest/osrs243>"
     git -C ../OSRS-Content-Shots status                  # expect no change: paths inside the folder are the same
     # only when that is clean: delete $C/server (old images, old build output)

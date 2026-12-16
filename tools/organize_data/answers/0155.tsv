@@ -1,247 +1,247 @@
 type	id	name	home_folder	home_file	confidence	reason
-loc	32463	ds2_varrock_door_open	quests/quest_dragonslayer2	configs/dragonslayer2.loc	medium	stem ds2_ quest door
-loc	10843	agility_pyramid_tent_flaps	skill_agility	configs/agility_pyramid.loc	high	stem agility_pyramid; agility course
-loc	10838	agility_pyramid_tent_side	skill_agility	configs/agility_pyramid.loc	high	stem agility_pyramid; agility course
-loc	10841	agility_pyramid_tent_top	skill_agility	configs/agility_pyramid.loc	high	stem agility_pyramid; agility course
-loc	10842	agility_pyramid_tent_top_end	skill_agility	configs/agility_pyramid.loc	high	stem agility_pyramid; agility course
-loc	10875	agility_pyramid_tilting_floor	skill_agility	configs/agility_pyramid.loc	high	stem agility_pyramid; agility course
-loc	10877	agility_pyramid_tilting_floor_multi_1	skill_agility	configs/agility_pyramid.loc	high	stem agility_pyramid; agility course
-loc	10878	agility_pyramid_tilting_floor_multi_2	skill_agility	configs/agility_pyramid.loc	high	stem agility_pyramid; agility course
-loc	10879	agility_pyramid_tilting_floor_multi_3	skill_agility	configs/agility_pyramid.loc	high	stem agility_pyramid; agility course
-loc	10880	agility_pyramid_tilting_floor_multi_4	skill_agility	configs/agility_pyramid.loc	high	stem agility_pyramid; agility course
-loc	10881	agility_pyramid_tilting_floor_multi_5	skill_agility	configs/agility_pyramid.loc	high	stem agility_pyramid; agility course
-loc	10876	agility_pyramid_tilting_floor_noanim	skill_agility	configs/agility_pyramid.loc	high	stem agility_pyramid; agility course
-loc	10870	agility_pyramid_top	skill_agility	configs/agility_pyramid.loc	high	stem agility_pyramid; agility course
-loc	10893	agility_pyramid_top1	skill_agility	configs/agility_pyramid.loc	high	stem agility_pyramid; agility course
-loc	10894	agility_pyramid_top2	skill_agility	configs/agility_pyramid.loc	high	stem agility_pyramid; agility course
-loc	10895	agility_pyramid_top3	skill_agility	configs/agility_pyramid.loc	high	stem agility_pyramid; agility course
-loc	10896	agility_pyramid_top4	skill_agility	configs/agility_pyramid.loc	high	stem agility_pyramid; agility course
-loc	10937	agility_pyramid_top1_gap1_plank_offset	skill_agility	configs/agility_pyramid.loc	high	stem agility_pyramid; agility course
-loc	10922	agility_pyramid_top1_ledge2	skill_agility	configs/agility_pyramid.loc	high	stem agility_pyramid; agility course
-loc	10932	agility_pyramid_top1_ledge2_offset	skill_agility	configs/agility_pyramid.loc	high	stem agility_pyramid; agility course
-loc	10939	agility_pyramid_top1_offset512	skill_agility	configs/agility_pyramid.loc	high	stem agility_pyramid; agility course
-loc	10924	agility_pyramid_top1_penny	skill_agility	configs/agility_pyramid.loc	high	stem agility_pyramid; agility course
-loc	10914	agility_pyramid_top2_corner	skill_agility	configs/agility_pyramid.loc	high	stem agility_pyramid; agility course
-loc	10926	agility_pyramid_top2_corner_offsety	skill_agility	configs/agility_pyramid.loc	high	stem agility_pyramid; agility course
-loc	10935	agility_pyramid_top2_corner_plankend_offset	skill_agility	configs/agility_pyramid.loc	high	stem agility_pyramid; agility course
-loc	10921	agility_pyramid_top2_ledge1	skill_agility	configs/agility_pyramid.loc	high	stem agility_pyramid; agility course
-loc	10931	agility_pyramid_top2_ledge1_offset	skill_agility	configs/agility_pyramid.loc	high	stem agility_pyramid; agility course
-loc	10940	agility_pyramid_top2_offset512	skill_agility	configs/agility_pyramid.loc	high	stem agility_pyramid; agility course
-loc	10910	agility_pyramid_top2_side4	skill_agility	configs/agility_pyramid.loc	high	stem agility_pyramid; agility course
-loc	10919	agility_pyramid_top2_side3	skill_agility	configs/agility_pyramid.loc	high	stem agility_pyramid; agility course
-loc	10929	agility_pyramid_top2_side3_offsety	skill_agility	configs/agility_pyramid.loc	high	stem agility_pyramid; agility course
-loc	10938	agility_pyramid_top2_side3_plank_offset	skill_agility	configs/agility_pyramid.loc	high	stem agility_pyramid; agility course
-loc	10930	agility_pyramid_top2_side4_offsety	skill_agility	configs/agility_pyramid.loc	high	stem agility_pyramid; agility course
-loc	10912	agility_pyramid_top2_tilting_floor	skill_agility	configs/agility_pyramid.loc	high	stem agility_pyramid; agility course
-loc	10913	agility_pyramid_top3_gap	skill_agility	configs/agility_pyramid.loc	high	stem agility_pyramid; agility course
-loc	10917	agility_pyramid_top3_gap3	skill_agility	configs/agility_pyramid.loc	high	stem agility_pyramid; agility course
-loc	10934	agility_pyramid_top3_gap3_offset	skill_agility	configs/agility_pyramid.loc	high	stem agility_pyramid; agility course
-loc	10941	agility_pyramid_top3_offset512	skill_agility	configs/agility_pyramid.loc	high	stem agility_pyramid; agility course
-loc	10920	agility_pyramid_top3_side1	skill_agility	configs/agility_pyramid.loc	high	stem agility_pyramid; agility course
-loc	10927	agility_pyramid_top3_side1_offsety	skill_agility	configs/agility_pyramid.loc	high	stem agility_pyramid; agility course
-loc	10911	agility_pyramid_top4_corner	skill_agility	configs/agility_pyramid.loc	high	stem agility_pyramid; agility course
-loc	10918	agility_pyramid_top4_gap1	skill_agility	configs/agility_pyramid.loc	high	stem agility_pyramid; agility course
-loc	10936	agility_pyramid_top4_gap3_plank_offset	skill_agility	configs/agility_pyramid.loc	high	stem agility_pyramid; agility course
-loc	10942	agility_pyramid_top4_offset512	skill_agility	configs/agility_pyramid.loc	high	stem agility_pyramid; agility course
-loc	10916	agility_pyramid_top4_side2	skill_agility	configs/agility_pyramid.loc	high	stem agility_pyramid; agility course
-loc	10923	agility_pyramid_top4_side2_lowwall	skill_agility	configs/agility_pyramid.loc	high	stem agility_pyramid; agility course
-loc	10933	agility_pyramid_top4_side2_lowwall_offset	skill_agility	configs/agility_pyramid.loc	high	stem agility_pyramid; agility course
-loc	10928	agility_pyramid_top4_side2_offsety	skill_agility	configs/agility_pyramid.loc	high	stem agility_pyramid; agility course
-loc	10915	agility_pyramid_top4_top	skill_agility	configs/agility_pyramid.loc	high	stem agility_pyramid; agility course
-loc	10871	agility_pyramid_top_cap	skill_agility	configs/agility_pyramid.loc	high	stem agility_pyramid; agility course
-loc	10869	agility_pyramid_top_multiloc	skill_agility	configs/agility_pyramid.loc	high	stem agility_pyramid; agility course
-loc	10890	agility_pyramid_wall_rocks_offset512	skill_agility	configs/agility_pyramid.loc	high	stem agility_pyramid; agility course
-loc	10864	agility_pyramid_wallhang_end_hotspot	skill_agility	configs/agility_pyramid.loc	high	stem agility_pyramid; agility course
-loc	10862	agility_pyramid_wallhang_end_hotspot_ground	skill_agility	configs/agility_pyramid.loc	high	stem agility_pyramid; agility course
-loc	10883	agility_pyramid_wallhang_end_south_hotspot	skill_agility	configs/agility_pyramid.loc	high	stem agility_pyramid; agility course
-npc	9628	route_polmafi_ferdygris_parent	quests/quest_routequest	configs/quest_routequest.npc	medium	stem route_; scripts routequest
-loc	10885	agility_pyramid_wallhang_end_west_hotspot	skill_agility	configs/agility_pyramid.loc	high	stem agility_pyramid; agility course
-loc	17030	agility_shortcut_icon	general	configs/map_icons.loc	medium	map icon placed in several areas
-loc	775	agility_training_icon	general	configs/map_icons.loc	medium	map icon placed in several areas
-loc	5064	agilityarena_ropeswing_filler	minigames/game_agilityarena	configs/agilityarena.loc	medium	stem agilityarena_
+loc	32463	ds2_varrock_door_open	quests/quest_dragonslayer2	dragonslayer2.loc	medium	stem ds2_ quest door
+loc	10843	agility_pyramid_tent_flaps	skill_agility	agility_pyramid.loc	high	stem agility_pyramid; agility course
+loc	10838	agility_pyramid_tent_side	skill_agility	agility_pyramid.loc	high	stem agility_pyramid; agility course
+loc	10841	agility_pyramid_tent_top	skill_agility	agility_pyramid.loc	high	stem agility_pyramid; agility course
+loc	10842	agility_pyramid_tent_top_end	skill_agility	agility_pyramid.loc	high	stem agility_pyramid; agility course
+loc	10875	agility_pyramid_tilting_floor	skill_agility	agility_pyramid.loc	high	stem agility_pyramid; agility course
+loc	10877	agility_pyramid_tilting_floor_multi_1	skill_agility	agility_pyramid.loc	high	stem agility_pyramid; agility course
+loc	10878	agility_pyramid_tilting_floor_multi_2	skill_agility	agility_pyramid.loc	high	stem agility_pyramid; agility course
+loc	10879	agility_pyramid_tilting_floor_multi_3	skill_agility	agility_pyramid.loc	high	stem agility_pyramid; agility course
+loc	10880	agility_pyramid_tilting_floor_multi_4	skill_agility	agility_pyramid.loc	high	stem agility_pyramid; agility course
+loc	10881	agility_pyramid_tilting_floor_multi_5	skill_agility	agility_pyramid.loc	high	stem agility_pyramid; agility course
+loc	10876	agility_pyramid_tilting_floor_noanim	skill_agility	agility_pyramid.loc	high	stem agility_pyramid; agility course
+loc	10870	agility_pyramid_top	skill_agility	agility_pyramid.loc	high	stem agility_pyramid; agility course
+loc	10893	agility_pyramid_top1	skill_agility	agility_pyramid.loc	high	stem agility_pyramid; agility course
+loc	10894	agility_pyramid_top2	skill_agility	agility_pyramid.loc	high	stem agility_pyramid; agility course
+loc	10895	agility_pyramid_top3	skill_agility	agility_pyramid.loc	high	stem agility_pyramid; agility course
+loc	10896	agility_pyramid_top4	skill_agility	agility_pyramid.loc	high	stem agility_pyramid; agility course
+loc	10937	agility_pyramid_top1_gap1_plank_offset	skill_agility	agility_pyramid.loc	high	stem agility_pyramid; agility course
+loc	10922	agility_pyramid_top1_ledge2	skill_agility	agility_pyramid.loc	high	stem agility_pyramid; agility course
+loc	10932	agility_pyramid_top1_ledge2_offset	skill_agility	agility_pyramid.loc	high	stem agility_pyramid; agility course
+loc	10939	agility_pyramid_top1_offset512	skill_agility	agility_pyramid.loc	high	stem agility_pyramid; agility course
+loc	10924	agility_pyramid_top1_penny	skill_agility	agility_pyramid.loc	high	stem agility_pyramid; agility course
+loc	10914	agility_pyramid_top2_corner	skill_agility	agility_pyramid.loc	high	stem agility_pyramid; agility course
+loc	10926	agility_pyramid_top2_corner_offsety	skill_agility	agility_pyramid.loc	high	stem agility_pyramid; agility course
+loc	10935	agility_pyramid_top2_corner_plankend_offset	skill_agility	agility_pyramid.loc	high	stem agility_pyramid; agility course
+loc	10921	agility_pyramid_top2_ledge1	skill_agility	agility_pyramid.loc	high	stem agility_pyramid; agility course
+loc	10931	agility_pyramid_top2_ledge1_offset	skill_agility	agility_pyramid.loc	high	stem agility_pyramid; agility course
+loc	10940	agility_pyramid_top2_offset512	skill_agility	agility_pyramid.loc	high	stem agility_pyramid; agility course
+loc	10910	agility_pyramid_top2_side4	skill_agility	agility_pyramid.loc	high	stem agility_pyramid; agility course
+loc	10919	agility_pyramid_top2_side3	skill_agility	agility_pyramid.loc	high	stem agility_pyramid; agility course
+loc	10929	agility_pyramid_top2_side3_offsety	skill_agility	agility_pyramid.loc	high	stem agility_pyramid; agility course
+loc	10938	agility_pyramid_top2_side3_plank_offset	skill_agility	agility_pyramid.loc	high	stem agility_pyramid; agility course
+loc	10930	agility_pyramid_top2_side4_offsety	skill_agility	agility_pyramid.loc	high	stem agility_pyramid; agility course
+loc	10912	agility_pyramid_top2_tilting_floor	skill_agility	agility_pyramid.loc	high	stem agility_pyramid; agility course
+loc	10913	agility_pyramid_top3_gap	skill_agility	agility_pyramid.loc	high	stem agility_pyramid; agility course
+loc	10917	agility_pyramid_top3_gap3	skill_agility	agility_pyramid.loc	high	stem agility_pyramid; agility course
+loc	10934	agility_pyramid_top3_gap3_offset	skill_agility	agility_pyramid.loc	high	stem agility_pyramid; agility course
+loc	10941	agility_pyramid_top3_offset512	skill_agility	agility_pyramid.loc	high	stem agility_pyramid; agility course
+loc	10920	agility_pyramid_top3_side1	skill_agility	agility_pyramid.loc	high	stem agility_pyramid; agility course
+loc	10927	agility_pyramid_top3_side1_offsety	skill_agility	agility_pyramid.loc	high	stem agility_pyramid; agility course
+loc	10911	agility_pyramid_top4_corner	skill_agility	agility_pyramid.loc	high	stem agility_pyramid; agility course
+loc	10918	agility_pyramid_top4_gap1	skill_agility	agility_pyramid.loc	high	stem agility_pyramid; agility course
+loc	10936	agility_pyramid_top4_gap3_plank_offset	skill_agility	agility_pyramid.loc	high	stem agility_pyramid; agility course
+loc	10942	agility_pyramid_top4_offset512	skill_agility	agility_pyramid.loc	high	stem agility_pyramid; agility course
+loc	10916	agility_pyramid_top4_side2	skill_agility	agility_pyramid.loc	high	stem agility_pyramid; agility course
+loc	10923	agility_pyramid_top4_side2_lowwall	skill_agility	agility_pyramid.loc	high	stem agility_pyramid; agility course
+loc	10933	agility_pyramid_top4_side2_lowwall_offset	skill_agility	agility_pyramid.loc	high	stem agility_pyramid; agility course
+loc	10928	agility_pyramid_top4_side2_offsety	skill_agility	agility_pyramid.loc	high	stem agility_pyramid; agility course
+loc	10915	agility_pyramid_top4_top	skill_agility	agility_pyramid.loc	high	stem agility_pyramid; agility course
+loc	10871	agility_pyramid_top_cap	skill_agility	agility_pyramid.loc	high	stem agility_pyramid; agility course
+loc	10869	agility_pyramid_top_multiloc	skill_agility	agility_pyramid.loc	high	stem agility_pyramid; agility course
+loc	10890	agility_pyramid_wall_rocks_offset512	skill_agility	agility_pyramid.loc	high	stem agility_pyramid; agility course
+loc	10864	agility_pyramid_wallhang_end_hotspot	skill_agility	agility_pyramid.loc	high	stem agility_pyramid; agility course
+loc	10862	agility_pyramid_wallhang_end_hotspot_ground	skill_agility	agility_pyramid.loc	high	stem agility_pyramid; agility course
+loc	10883	agility_pyramid_wallhang_end_south_hotspot	skill_agility	agility_pyramid.loc	high	stem agility_pyramid; agility course
+npc	9628	route_polmafi_ferdygris_parent	quests/quest_routequest	quest_routequest.npc	medium	stem route_; scripts routequest
+loc	10885	agility_pyramid_wallhang_end_west_hotspot	skill_agility	agility_pyramid.loc	high	stem agility_pyramid; agility course
+loc	17030	agility_shortcut_icon	general	map_icons.loc	medium	map icon placed in several areas
+loc	775	agility_training_icon	general	map_icons.loc	medium	map icon placed in several areas
+loc	5064	agilityarena_ropeswing_filler	minigames/game_agilityarena	agilityarena.loc	medium	stem agilityarena_
 loc	10249	agrith_wizard_rubble	stay	-	medium	agrith could be two quests; one instance square
-loc	5351	ahoy_bar_no_pumps	quests/quest_ghostsahoy	configs/ghostsahoy.loc	high	stem ahoy_ Ghosts Ahoy; port phasmatys
-loc	5345	ahoy_chair_1	quests/quest_ghostsahoy	configs/ghostsahoy.loc	high	stem ahoy_ Ghosts Ahoy; port phasmatys
-loc	5346	ahoy_chair_2	quests/quest_ghostsahoy	configs/ghostsahoy.loc	high	stem ahoy_ Ghosts Ahoy; port phasmatys
-loc	5347	ahoy_chair_3	quests/quest_ghostsahoy	configs/ghostsahoy.loc	high	stem ahoy_ Ghosts Ahoy; port phasmatys
-loc	5355	ahoy_crate	quests/quest_ghostsahoy	configs/ghostsahoy.loc	high	stem ahoy_ Ghosts Ahoy; port phasmatys
-loc	5356	ahoy_crates	quests/quest_ghostsahoy	configs/ghostsahoy.loc	high	stem ahoy_ Ghosts Ahoy; port phasmatys
-loc	5357	ahoy_crates_2	quests/quest_ghostsahoy	configs/ghostsahoy.loc	high	stem ahoy_ Ghosts Ahoy; port phasmatys
-loc	5324	ahoy_dugupsoil_1	general	configs/dugupsoil.loc	medium	generic dug-up soil in many areas
-loc	5325	ahoy_dugupsoil_2	general	configs/dugupsoil.loc	medium	generic dug-up soil in many areas
-loc	5326	ahoy_dugupsoil_3	general	configs/dugupsoil.loc	medium	generic dug-up soil in many areas
-loc	5377	ahoy_ecto_walldecor1	quests/quest_ghostsahoy	configs/ghostsahoy.loc	high	stem ahoy_ Ghosts Ahoy; port phasmatys
-loc	5378	ahoy_ecto_walldecor2	quests/quest_ghostsahoy	configs/ghostsahoy.loc	high	stem ahoy_ Ghosts Ahoy; port phasmatys
-loc	5379	ahoy_ecto_walldecor3	quests/quest_ghostsahoy	configs/ghostsahoy.loc	high	stem ahoy_ Ghosts Ahoy; port phasmatys
-loc	5380	ahoy_ecto_walldecor4	quests/quest_ghostsahoy	configs/ghostsahoy.loc	high	stem ahoy_ Ghosts Ahoy; port phasmatys
-loc	49599	pog_hatch_closed_door	quests/quest_pathofglouphrie	configs/pathofglouphrie.loc	medium	stem pog_ quest door
-loc	5381	ahoy_ecto_walldecor_crumbly1	quests/quest_ghostsahoy	configs/ghostsahoy.loc	high	stem ahoy_ Ghosts Ahoy; port phasmatys
-loc	5382	ahoy_ecto_walldecor_crumbly2	quests/quest_ghostsahoy	configs/ghostsahoy.loc	high	stem ahoy_ Ghosts Ahoy; port phasmatys
-loc	5383	ahoy_ecto_walldecor_crumbly1_mirror	quests/quest_ghostsahoy	configs/ghostsahoy.loc	high	stem ahoy_ Ghosts Ahoy; port phasmatys
-loc	5384	ahoy_ecto_walldecor_crumbly2_mirror	quests/quest_ghostsahoy	configs/ghostsahoy.loc	high	stem ahoy_ Ghosts Ahoy; port phasmatys
-loc	16648	ahoy_ectofuntus	skill_prayer	configs/ectofuntus.loc	medium	ectofuntus bone grinder; prayer skill
-loc	16649	ahoy_ectofuntus_small	skill_prayer	configs/ectofuntus.loc	medium	ectofuntus bone grinder; prayer skill
-loc	5240	ahoy_farmhouse_wall	quests/quest_ghostsahoy	configs/ghostsahoy.loc	medium	stem ahoy_ Ghosts Ahoy
-loc	5241	ahoy_farmhouse_wall_window	quests/quest_ghostsahoy	configs/ghostsahoy.loc	medium	stem ahoy_ Ghosts Ahoy
-loc	5413	ahoy_ghostship_backsail_hoisted	quests/quest_ghostsahoy	configs/ghostsahoy.loc	medium	stem ahoy_ Ghosts Ahoy
-loc	5408	ahoy_ghostship_frontmast	quests/quest_ghostsahoy	configs/ghostsahoy.loc	medium	stem ahoy_ Ghosts Ahoy
-loc	5414	ahoy_ghostship_frontsail_hoisted	quests/quest_ghostsahoy	configs/ghostsahoy.loc	medium	stem ahoy_ Ghosts Ahoy
-loc	5394	ahoy_ghostship_rudder	quests/quest_ghostsahoy	configs/ghostsahoy.loc	high	stem ahoy_ Ghosts Ahoy; port phasmatys
-loc	5429	ahoy_ghostship_table_candle	quests/quest_ghostsahoy	configs/ghostsahoy.loc	medium	stem ahoy_ Ghosts Ahoy
-loc	5428	ahoy_ghostship_tall_wall_flipped	quests/quest_ghostsahoy	configs/ghostsahoy.loc	medium	stem ahoy_ Ghosts Ahoy
-loc	5389	ahoy_ghostshipfloor	quests/quest_ghostsahoy	configs/ghostsahoy.loc	medium	stem ahoy_ Ghosts Ahoy
-loc	5423	ahoy_ghostshipfloor_broken1	quests/quest_ghostsahoy	configs/ghostsahoy.loc	medium	stem ahoy_ Ghosts Ahoy
-loc	5425	ahoy_ghostshipfloor_broken2	quests/quest_ghostsahoy	configs/ghostsahoy.loc	medium	stem ahoy_ Ghosts Ahoy
-loc	5424	ahoy_ghostshipfloor_broken1_mirror	quests/quest_ghostsahoy	configs/ghostsahoy.loc	medium	stem ahoy_ Ghosts Ahoy
-loc	5426	ahoy_ghostshipfloor_broken2_mirror	quests/quest_ghostsahoy	configs/ghostsahoy.loc	medium	stem ahoy_ Ghosts Ahoy
-loc	5391	ahoy_ghostshipfloor_half	quests/quest_ghostsahoy	configs/ghostsahoy.loc	medium	stem ahoy_ Ghosts Ahoy
-loc	5392	ahoy_ghostshipfloor_half_mirror	quests/quest_ghostsahoy	configs/ghostsahoy.loc	medium	stem ahoy_ Ghosts Ahoy
-loc	5393	ahoy_ghostshipfloor_hole	quests/quest_ghostsahoy	configs/ghostsahoy.loc	medium	stem ahoy_ Ghosts Ahoy
-loc	5390	ahoy_ghostshipfloor_mirror	quests/quest_ghostsahoy	configs/ghostsahoy.loc	medium	stem ahoy_ Ghosts Ahoy
-loc	5421	ahoy_ghostshipfloor_sunk	quests/quest_ghostsahoy	configs/ghostsahoy.loc	medium	stem ahoy_ Ghosts Ahoy
-loc	5422	ahoy_ghostshipfloor_sunk_mirror	quests/quest_ghostsahoy	configs/ghostsahoy.loc	medium	stem ahoy_ Ghosts Ahoy
-loc	5395	ahoy_ghostshipfrontmast_supportl	quests/quest_ghostsahoy	configs/ghostsahoy.loc	medium	stem ahoy_ Ghosts Ahoy
-loc	5396	ahoy_ghostshipfrontmast_supportr	quests/quest_ghostsahoy	configs/ghostsahoy.loc	medium	stem ahoy_ Ghosts Ahoy
-loc	5385	ahoy_ghostshiphull	quests/quest_ghostsahoy	configs/ghostsahoy.loc	medium	stem ahoy_ Ghosts Ahoy
-loc	5386	ahoy_ghostshiphull+porthole	quests/quest_ghostsahoy	configs/ghostsahoy.loc	medium	stem ahoy_ Ghosts Ahoy
-loc	5387	ahoy_ghostshiphull_diag	quests/quest_ghostsahoy	configs/ghostsahoy.loc	medium	stem ahoy_ Ghosts Ahoy
-loc	5388	ahoy_ghostshiphull_filler	quests/quest_ghostsahoy	configs/ghostsahoy.loc	medium	stem ahoy_ Ghosts Ahoy
-loc	5418	ahoy_ghostshiphull_rib	quests/quest_ghostsahoy	configs/ghostsahoy.loc	medium	stem ahoy_ Ghosts Ahoy
-loc	5419	ahoy_ghostshiphull_rib+planks_left	quests/quest_ghostsahoy	configs/ghostsahoy.loc	medium	stem ahoy_ Ghosts Ahoy
-loc	5420	ahoy_ghostshiphull_rib+planks_right	quests/quest_ghostsahoy	configs/ghostsahoy.loc	medium	stem ahoy_ Ghosts Ahoy
-loc	5417	ahoy_ghostshipladder_bridge_ledge	quests/quest_ghostsahoy	configs/ghostsahoy.loc	high	stem ahoy_ Ghosts Ahoy; port phasmatys
-loc	5405	ahoy_ghostshipmast2	quests/quest_ghostsahoy	configs/ghostsahoy.loc	medium	stem ahoy_ Ghosts Ahoy
-loc	5406	ahoy_ghostshipmast3	quests/quest_ghostsahoy	configs/ghostsahoy.loc	medium	stem ahoy_ Ghosts Ahoy
-loc	5407	ahoy_ghostshipmast4	quests/quest_ghostsahoy	configs/ghostsahoy.loc	medium	stem ahoy_ Ghosts Ahoy
-loc	5398	ahoy_ghostshiprail	quests/quest_ghostsahoy	configs/ghostsahoy.loc	medium	stem ahoy_ Ghosts Ahoy
-loc	5409	ahoy_ghostshipsail1_hoistedl	quests/quest_ghostsahoy	configs/ghostsahoy.loc	medium	stem ahoy_ Ghosts Ahoy
-loc	5410	ahoy_ghostshipsail1_hoistedr	quests/quest_ghostsahoy	configs/ghostsahoy.loc	medium	stem ahoy_ Ghosts Ahoy
-loc	5411	ahoy_ghostshipsail2_hoistedl	quests/quest_ghostsahoy	configs/ghostsahoy.loc	medium	stem ahoy_ Ghosts Ahoy
-loc	5412	ahoy_ghostshipsail2_hoistedr	quests/quest_ghostsahoy	configs/ghostsahoy.loc	medium	stem ahoy_ Ghosts Ahoy
-loc	16650	ahoy_grinder	skill_prayer	configs/ectofuntus.loc	medium	ectofuntus bone grinder; prayer skill
-loc	5439	ahoy_harbour_broken_door	quests/quest_ghostsahoy	configs/ghostsahoy.loc	high	stem ahoy_ Ghosts Ahoy; port phasmatys
-loc	1749	ahoy_harbour_door_open_perm	quests/quest_ghostsahoy	configs/ghostsahoy.loc	high	stem ahoy_ Ghosts Ahoy; port phasmatys
-loc	5441	ahoy_harbourwall_crumbly_1	quests/quest_ghostsahoy	configs/ghostsahoy.loc	high	stem ahoy_ Ghosts Ahoy; port phasmatys
-loc	5442	ahoy_harbourwall_crumbly_2	quests/quest_ghostsahoy	configs/ghostsahoy.loc	high	stem ahoy_ Ghosts Ahoy; port phasmatys
-loc	5443	ahoy_harbourwall_crumbly_1_mirror	quests/quest_ghostsahoy	configs/ghostsahoy.loc	high	stem ahoy_ Ghosts Ahoy; port phasmatys
-loc	5444	ahoy_harbourwall_crumbly_2_mirror	quests/quest_ghostsahoy	configs/ghostsahoy.loc	high	stem ahoy_ Ghosts Ahoy; port phasmatys
-loc	5445	ahoy_harbourwall_crumbly_low_1	quests/quest_ghostsahoy	configs/ghostsahoy.loc	high	stem ahoy_ Ghosts Ahoy; port phasmatys
-loc	5446	ahoy_harbourwall_crumbly_low_2	quests/quest_ghostsahoy	configs/ghostsahoy.loc	high	stem ahoy_ Ghosts Ahoy; port phasmatys
-loc	5447	ahoy_harbourwall_crumbly_pile_1	quests/quest_ghostsahoy	configs/ghostsahoy.loc	high	stem ahoy_ Ghosts Ahoy; port phasmatys
-loc	5448	ahoy_harbourwall_crumbly_pile_2	quests/quest_ghostsahoy	configs/ghostsahoy.loc	high	stem ahoy_ Ghosts Ahoy; port phasmatys
-loc	5440	ahoy_harbourwalls	quests/quest_ghostsahoy	configs/ghostsahoy.loc	high	stem ahoy_ Ghosts Ahoy; port phasmatys
-loc	5327	ahoy_indoor_dugupsoil_1	general	configs/dugupsoil.loc	medium	generic dug-up soil in many areas
-loc	8120	papaya_tree_2_diseased	skill_farming	configs/farming.loc	high	farming patch stage; used by patch locs
-loc	5328	ahoy_indoor_dugupsoil_2	general	configs/dugupsoil.loc	medium	generic dug-up soil in many areas
-loc	5329	ahoy_indoor_dugupsoil_3	general	configs/dugupsoil.loc	medium	generic dug-up soil in many areas
-loc	16657	ahoy_new_furnace	skill_smithing	configs/smithing_sources.loc	medium	smelting furnace; smithing source
-loc	5432	ahoy_oldfencing	quests/quest_ghostsahoy	configs/ghostsahoy.loc	medium	stem ahoy_ Ghosts Ahoy
-loc	5433	ahoy_oldfencing_2	quests/quest_ghostsahoy	configs/ghostsahoy.loc	high	stem ahoy_ Ghosts Ahoy; port phasmatys
-loc	5434	ahoy_oldfencing_3	quests/quest_ghostsahoy	configs/ghostsahoy.loc	medium	stem ahoy_ Ghosts Ahoy
-loc	5435	ahoy_oldfencing_4	quests/quest_ghostsahoy	configs/ghostsahoy.loc	high	stem ahoy_ Ghosts Ahoy; port phasmatys
-loc	5437	ahoy_oldfencing_5	quests/quest_ghostsahoy	configs/ghostsahoy.loc	high	stem ahoy_ Ghosts Ahoy; port phasmatys
-loc	5438	ahoy_oldfencing_6	quests/quest_ghostsahoy	configs/ghostsahoy.loc	high	stem ahoy_ Ghosts Ahoy; port phasmatys
-loc	5436	ahoy_oldfencing_4_mirror	quests/quest_ghostsahoy	configs/ghostsahoy.loc	high	stem ahoy_ Ghosts Ahoy; port phasmatys
-loc	5239	ahoy_pier	quests/quest_ghostsahoy	configs/ghostsahoy.loc	high	stem ahoy_ Ghosts Ahoy; port phasmatys
-loc	5455	ahoy_pier2	quests/quest_ghostsahoy	configs/ghostsahoy.loc	high	stem ahoy_ Ghosts Ahoy; port phasmatys
-loc	5456	ahoy_pier3	quests/quest_ghostsahoy	configs/ghostsahoy.loc	high	stem ahoy_ Ghosts Ahoy; port phasmatys
-loc	5238	ahoy_pier_broken	quests/quest_ghostsahoy	configs/ghostsahoy.loc	high	stem ahoy_ Ghosts Ahoy; port phasmatys
-loc	13865	ahoy_pier_broken_mirror	quests/quest_ghostsahoy	configs/ghostsahoy.loc	high	stem ahoy_ Ghosts Ahoy; port phasmatys
-loc	5457	ahoy_pier_edge	quests/quest_ghostsahoy	configs/ghostsahoy.loc	high	stem ahoy_ Ghosts Ahoy; port phasmatys
-loc	5458	ahoy_pier_edge_2	quests/quest_ghostsahoy	configs/ghostsahoy.loc	medium	stem ahoy_ Ghosts Ahoy
-loc	16998	morytania_climbingrocks_sc_top	areas/area_mortmyre	configs/mortmyre.loc	medium	placed mortmyre; climbing rocks
-loc	5459	ahoy_pier_edge_3	quests/quest_ghostsahoy	configs/ghostsahoy.loc	medium	stem ahoy_ Ghosts Ahoy
-loc	5236	ahoy_pier_rail	quests/quest_ghostsahoy	configs/ghostsahoy.loc	high	stem ahoy_ Ghosts Ahoy; port phasmatys
-loc	5237	ahoy_pier_rail_tall2	quests/quest_ghostsahoy	configs/ghostsahoy.loc	medium	stem ahoy_ Ghosts Ahoy
-loc	5310	ahoy_pier_support_high	quests/quest_ghostsahoy	configs/ghostsahoy.loc	high	stem ahoy_ Ghosts Ahoy; port phasmatys
-loc	5313	ahoy_pier_support_higher	quests/quest_ghostsahoy	configs/ghostsahoy.loc	high	stem ahoy_ Ghosts Ahoy; port phasmatys
-loc	5312	ahoy_pier_support_low	quests/quest_ghostsahoy	configs/ghostsahoy.loc	high	stem ahoy_ Ghosts Ahoy; port phasmatys
-loc	5311	ahoy_pier_support_medium	quests/quest_ghostsahoy	configs/ghostsahoy.loc	high	stem ahoy_ Ghosts Ahoy; port phasmatys
-loc	5331	ahoy_plant_1	quests/quest_ghostsahoy	configs/ghostsahoy.loc	medium	stem ahoy_ Ghosts Ahoy
-loc	5332	ahoy_plant_2	quests/quest_ghostsahoy	configs/ghostsahoy.loc	medium	stem ahoy_ Ghosts Ahoy
-loc	5333	ahoy_plant_3	quests/quest_ghostsahoy	configs/ghostsahoy.loc	medium	stem ahoy_ Ghosts Ahoy
-loc	5334	ahoy_plant_4	quests/quest_ghostsahoy	configs/ghostsahoy.loc	medium	stem ahoy_ Ghosts Ahoy
-loc	34740	ahoy_plant_1_inactive	quests/quest_ghostsahoy	configs/ghostsahoy.loc	medium	stem ahoy_ Ghosts Ahoy
-loc	5306	ahoy_rowboat	quests/quest_ghostsahoy	configs/ghostsahoy.loc	high	stem ahoy_ Ghosts Ahoy; port phasmatys
-loc	5305	ahoy_ship_gangplank_get_off	quests/quest_ghostsahoy	configs/ghostsahoy.loc	high	stem ahoy_ Ghosts Ahoy; port phasmatys
-loc	5304	ahoy_ship_gangplank_get_on	quests/quest_ghostsahoy	configs/ghostsahoy.loc	high	stem ahoy_ Ghosts Ahoy; port phasmatys
-loc	5308	ahoy_shipwreck_rocks	quests/quest_ghostsahoy	configs/ghostsahoy.loc	medium	stem ahoy_ Ghosts Ahoy
-loc	5323	ahoy_shipwreck_rocks_cavewall_top_low	quests/quest_ghostsahoy	configs/ghostsahoy.loc	medium	stem ahoy_ Ghosts Ahoy
-loc	5322	ahoy_shipwreck_rocks_cavewall_top_med_low	quests/quest_ghostsahoy	configs/ghostsahoy.loc	medium	stem ahoy_ Ghosts Ahoy
-loc	5319	ahoy_shipwreck_rocks_cavewall_top_medium	quests/quest_ghostsahoy	configs/ghostsahoy.loc	medium	stem ahoy_ Ghosts Ahoy
-loc	5320	ahoy_shipwreck_rocks_cavewall_top_tall	quests/quest_ghostsahoy	configs/ghostsahoy.loc	medium	stem ahoy_ Ghosts Ahoy
-loc	5321	ahoy_shipwreck_rocks_cavewall_top_taller	quests/quest_ghostsahoy	configs/ghostsahoy.loc	medium	stem ahoy_ Ghosts Ahoy
-loc	5309	ahoy_shipwreck_rocks_large	quests/quest_ghostsahoy	configs/ghostsahoy.loc	medium	stem ahoy_ Ghosts Ahoy
-loc	5317	ahoy_shipwreck_rocks_low	quests/quest_ghostsahoy	configs/ghostsahoy.loc	medium	stem ahoy_ Ghosts Ahoy
-loc	5314	ahoy_shipwreck_rocks_medium	quests/quest_ghostsahoy	configs/ghostsahoy.loc	medium	stem ahoy_ Ghosts Ahoy
-loc	5318	ahoy_shipwreck_rocks_medium_low	quests/quest_ghostsahoy	configs/ghostsahoy.loc	medium	stem ahoy_ Ghosts Ahoy
-loc	5315	ahoy_shipwreck_rocks_tall	quests/quest_ghostsahoy	configs/ghostsahoy.loc	medium	stem ahoy_ Ghosts Ahoy
-loc	5316	ahoy_shipwreck_rocks_taller	quests/quest_ghostsahoy	configs/ghostsahoy.loc	medium	stem ahoy_ Ghosts Ahoy
-loc	5335	ahoy_short_grass_1	general	configs/grass.loc	medium	generic grass tile used in many areas
-loc	5336	ahoy_short_grass_2	general	configs/grass.loc	medium	generic grass tile used in many areas
-loc	5337	ahoy_short_grass_3	general	configs/grass.loc	medium	generic grass tile used in many areas
-loc	5338	ahoy_short_grass_4	general	configs/grass.loc	medium	generic grass tile used in many areas
-loc	8724	ahoy_short_grass_2_wall_corner	general	configs/grass.loc	medium	generic grass tile used in many areas
-loc	5339	ahoy_short_grass_3_wall_edge	general	configs/grass.loc	medium	generic grass tile used in many areas
-loc	5341	ahoy_short_grass_4_wall_corner	general	configs/grass.loc	medium	generic grass tile used in many areas
-loc	5340	ahoy_short_grass_4_wall_edge	general	configs/grass.loc	medium	generic grass tile used in many areas
-loc	5342	ahoy_short_grass_wall_edge_2	general	configs/grass.loc	medium	generic grass tile used in many areas
-loc	5343	ahoy_shutterwindow	quests/quest_ghostsahoy	configs/ghostsahoy.loc	high	stem ahoy_ Ghosts Ahoy; port phasmatys
-loc	5344	ahoy_shutterwindow_broken	quests/quest_ghostsahoy	configs/ghostsahoy.loc	high	stem ahoy_ Ghosts Ahoy; port phasmatys
-loc	5358	ahoy_skeleton_1	quests/quest_ghostsahoy	configs/ghostsahoy.loc	high	stem ahoy_ Ghosts Ahoy; port phasmatys
-loc	5359	ahoy_skeleton_2	quests/quest_ghostsahoy	configs/ghostsahoy.loc	high	stem ahoy_ Ghosts Ahoy; port phasmatys
-loc	5360	ahoy_skeleton_3	quests/quest_ghostsahoy	configs/ghostsahoy.loc	high	stem ahoy_ Ghosts Ahoy; port phasmatys
-loc	5307	ahoy_skewsteps	quests/quest_ghostsahoy	configs/ghostsahoy.loc	high	stem ahoy_ Ghosts Ahoy; port phasmatys
-loc	5349	ahoy_table	quests/quest_ghostsahoy	configs/ghostsahoy.loc	high	stem ahoy_ Ghosts Ahoy; port phasmatys
-loc	5480	ahoy_tomb_blockpile1	quests/quest_ghostsahoy	configs/ghostsahoy.loc	medium	stem ahoy_ Ghosts Ahoy
-loc	5475	ahoy_tomb_wall	quests/quest_ghostsahoy	configs/ghostsahoy.loc	medium	stem ahoy_ Ghosts Ahoy
-loc	5479	ahoy_tomb_wall_damage	quests/quest_ghostsahoy	configs/ghostsahoy.loc	medium	stem ahoy_ Ghosts Ahoy
-loc	5477	ahoy_tomb_wall_lev2	quests/quest_ghostsahoy	configs/ghostsahoy.loc	medium	stem ahoy_ Ghosts Ahoy
-loc	5476	ahoy_tomb_wall_tablet	quests/quest_ghostsahoy	configs/ghostsahoy.loc	medium	stem ahoy_ Ghosts Ahoy
-loc	5478	ahoy_tomb_wall_tablet_lev2	quests/quest_ghostsahoy	configs/ghostsahoy.loc	medium	stem ahoy_ Ghosts Ahoy
-loc	5481	ahoy_tomb_wall_top	quests/quest_ghostsahoy	configs/ghostsahoy.loc	medium	stem ahoy_ Ghosts Ahoy
-loc	5483	ahoy_tomb_wall_top1	quests/quest_ghostsahoy	configs/ghostsahoy.loc	medium	stem ahoy_ Ghosts Ahoy
-loc	5484	ahoy_tomb_wall_top_2	quests/quest_ghostsahoy	configs/ghostsahoy.loc	medium	stem ahoy_ Ghosts Ahoy
-loc	5485	ahoy_tomb_wall_top_5	quests/quest_ghostsahoy	configs/ghostsahoy.loc	medium	stem ahoy_ Ghosts Ahoy
-loc	5482	ahoy_tomb_wall_top_g	quests/quest_ghostsahoy	configs/ghostsahoy.loc	medium	stem ahoy_ Ghosts Ahoy
-loc	5361	ahoy_tower_exterior_wall	quests/quest_ghostsahoy	configs/ghostsahoy.loc	high	stem ahoy_ Ghosts Ahoy; port phasmatys
-loc	5362	ahoy_tower_exterior_wall_lvl2	quests/quest_ghostsahoy	configs/ghostsahoy.loc	high	stem ahoy_ Ghosts Ahoy; port phasmatys
-loc	5452	ahoy_town_wall_standardwall	quests/quest_ghostsahoy	configs/ghostsahoy.loc	high	stem ahoy_ Ghosts Ahoy; port phasmatys
-loc	5353	ahoy_wheel_barrow	quests/quest_ghostsahoy	configs/ghostsahoy.loc	medium	stem ahoy_ Ghosts Ahoy
-loc	5460	ahoy_wood_skewsteps	quests/quest_ghostsahoy	configs/ghostsahoy.loc	high	stem ahoy_ Ghosts Ahoy; port phasmatys
-loc	5363	ahoy_wooden_roof1	quests/quest_ghostsahoy	configs/ghostsahoy.loc	medium	stem ahoy_ Ghosts Ahoy
-loc	5364	ahoy_wooden_roof2	quests/quest_ghostsahoy	configs/ghostsahoy.loc	medium	stem ahoy_ Ghosts Ahoy
-loc	5365	ahoy_wooden_roof	quests/quest_ghostsahoy	configs/ghostsahoy.loc	medium	stem ahoy_ Ghosts Ahoy
-loc	5366	ahoy_wooden_roof_edge	quests/quest_ghostsahoy	configs/ghostsahoy.loc	medium	stem ahoy_ Ghosts Ahoy
-loc	6832	ahoy_wooden_roof_edge_2	quests/quest_ghostsahoy	configs/ghostsahoy.loc	medium	stem ahoy_ Ghosts Ahoy
-loc	6833	ahoy_wooden_roof_edge_2_mirror	quests/quest_ghostsahoy	configs/ghostsahoy.loc	medium	stem ahoy_ Ghosts Ahoy
-loc	5367	ahoy_wooden_roof_edge_mirror	quests/quest_ghostsahoy	configs/ghostsahoy.loc	medium	stem ahoy_ Ghosts Ahoy
-loc	6831	ahoy_wooden_roof_mid2	quests/quest_ghostsahoy	configs/ghostsahoy.loc	medium	stem ahoy_ Ghosts Ahoy
-loc	5368	ahoy_wooden_roof_mid_edge	quests/quest_ghostsahoy	configs/ghostsahoy.loc	medium	stem ahoy_ Ghosts Ahoy
-loc	6834	ahoy_wooden_roof_mid_edge2	quests/quest_ghostsahoy	configs/ghostsahoy.loc	medium	stem ahoy_ Ghosts Ahoy
-loc	5487	ahoy_x_start	quests/quest_ghostsahoy	configs/ghostsahoy.loc	medium	stem ahoy_ Ghosts Ahoy
-loc	18492	aide_bankbooth_closed	general	configs/bank_booths.loc	medium	named furniture placed in several areas
-loc	15677	aide_banktable	general	configs/tables.loc	medium	named furniture placed in several areas
-loc	15674	aide_barrel	general	configs/barrels.loc	medium	named furniture placed in several areas
-loc	15675	aide_barrel_fish	general	configs/barrels.loc	medium	named furniture placed in several areas
-varp	4624	varp_collection_overview_last_item0_date	interface_collection	configs/collection.varp	high	scripts interface_collection
-loc	15676	aide_barrel_tap	general	configs/barrels.loc	medium	named furniture placed in several areas
+loc	5351	ahoy_bar_no_pumps	quests/quest_ghostsahoy	ghostsahoy.loc	high	stem ahoy_ Ghosts Ahoy; port phasmatys
+loc	5345	ahoy_chair_1	quests/quest_ghostsahoy	ghostsahoy.loc	high	stem ahoy_ Ghosts Ahoy; port phasmatys
+loc	5346	ahoy_chair_2	quests/quest_ghostsahoy	ghostsahoy.loc	high	stem ahoy_ Ghosts Ahoy; port phasmatys
+loc	5347	ahoy_chair_3	quests/quest_ghostsahoy	ghostsahoy.loc	high	stem ahoy_ Ghosts Ahoy; port phasmatys
+loc	5355	ahoy_crate	quests/quest_ghostsahoy	ghostsahoy.loc	high	stem ahoy_ Ghosts Ahoy; port phasmatys
+loc	5356	ahoy_crates	quests/quest_ghostsahoy	ghostsahoy.loc	high	stem ahoy_ Ghosts Ahoy; port phasmatys
+loc	5357	ahoy_crates_2	quests/quest_ghostsahoy	ghostsahoy.loc	high	stem ahoy_ Ghosts Ahoy; port phasmatys
+loc	5324	ahoy_dugupsoil_1	general	dugupsoil.loc	medium	generic dug-up soil in many areas
+loc	5325	ahoy_dugupsoil_2	general	dugupsoil.loc	medium	generic dug-up soil in many areas
+loc	5326	ahoy_dugupsoil_3	general	dugupsoil.loc	medium	generic dug-up soil in many areas
+loc	5377	ahoy_ecto_walldecor1	quests/quest_ghostsahoy	ghostsahoy.loc	high	stem ahoy_ Ghosts Ahoy; port phasmatys
+loc	5378	ahoy_ecto_walldecor2	quests/quest_ghostsahoy	ghostsahoy.loc	high	stem ahoy_ Ghosts Ahoy; port phasmatys
+loc	5379	ahoy_ecto_walldecor3	quests/quest_ghostsahoy	ghostsahoy.loc	high	stem ahoy_ Ghosts Ahoy; port phasmatys
+loc	5380	ahoy_ecto_walldecor4	quests/quest_ghostsahoy	ghostsahoy.loc	high	stem ahoy_ Ghosts Ahoy; port phasmatys
+loc	49599	pog_hatch_closed_door	quests/quest_pathofglouphrie	pathofglouphrie.loc	medium	stem pog_ quest door
+loc	5381	ahoy_ecto_walldecor_crumbly1	quests/quest_ghostsahoy	ghostsahoy.loc	high	stem ahoy_ Ghosts Ahoy; port phasmatys
+loc	5382	ahoy_ecto_walldecor_crumbly2	quests/quest_ghostsahoy	ghostsahoy.loc	high	stem ahoy_ Ghosts Ahoy; port phasmatys
+loc	5383	ahoy_ecto_walldecor_crumbly1_mirror	quests/quest_ghostsahoy	ghostsahoy.loc	high	stem ahoy_ Ghosts Ahoy; port phasmatys
+loc	5384	ahoy_ecto_walldecor_crumbly2_mirror	quests/quest_ghostsahoy	ghostsahoy.loc	high	stem ahoy_ Ghosts Ahoy; port phasmatys
+loc	16648	ahoy_ectofuntus	skill_prayer	ectofuntus.loc	medium	ectofuntus bone grinder; prayer skill
+loc	16649	ahoy_ectofuntus_small	skill_prayer	ectofuntus.loc	medium	ectofuntus bone grinder; prayer skill
+loc	5240	ahoy_farmhouse_wall	quests/quest_ghostsahoy	ghostsahoy.loc	medium	stem ahoy_ Ghosts Ahoy
+loc	5241	ahoy_farmhouse_wall_window	quests/quest_ghostsahoy	ghostsahoy.loc	medium	stem ahoy_ Ghosts Ahoy
+loc	5413	ahoy_ghostship_backsail_hoisted	quests/quest_ghostsahoy	ghostsahoy.loc	medium	stem ahoy_ Ghosts Ahoy
+loc	5408	ahoy_ghostship_frontmast	quests/quest_ghostsahoy	ghostsahoy.loc	medium	stem ahoy_ Ghosts Ahoy
+loc	5414	ahoy_ghostship_frontsail_hoisted	quests/quest_ghostsahoy	ghostsahoy.loc	medium	stem ahoy_ Ghosts Ahoy
+loc	5394	ahoy_ghostship_rudder	quests/quest_ghostsahoy	ghostsahoy.loc	high	stem ahoy_ Ghosts Ahoy; port phasmatys
+loc	5429	ahoy_ghostship_table_candle	quests/quest_ghostsahoy	ghostsahoy.loc	medium	stem ahoy_ Ghosts Ahoy
+loc	5428	ahoy_ghostship_tall_wall_flipped	quests/quest_ghostsahoy	ghostsahoy.loc	medium	stem ahoy_ Ghosts Ahoy
+loc	5389	ahoy_ghostshipfloor	quests/quest_ghostsahoy	ghostsahoy.loc	medium	stem ahoy_ Ghosts Ahoy
+loc	5423	ahoy_ghostshipfloor_broken1	quests/quest_ghostsahoy	ghostsahoy.loc	medium	stem ahoy_ Ghosts Ahoy
+loc	5425	ahoy_ghostshipfloor_broken2	quests/quest_ghostsahoy	ghostsahoy.loc	medium	stem ahoy_ Ghosts Ahoy
+loc	5424	ahoy_ghostshipfloor_broken1_mirror	quests/quest_ghostsahoy	ghostsahoy.loc	medium	stem ahoy_ Ghosts Ahoy
+loc	5426	ahoy_ghostshipfloor_broken2_mirror	quests/quest_ghostsahoy	ghostsahoy.loc	medium	stem ahoy_ Ghosts Ahoy
+loc	5391	ahoy_ghostshipfloor_half	quests/quest_ghostsahoy	ghostsahoy.loc	medium	stem ahoy_ Ghosts Ahoy
+loc	5392	ahoy_ghostshipfloor_half_mirror	quests/quest_ghostsahoy	ghostsahoy.loc	medium	stem ahoy_ Ghosts Ahoy
+loc	5393	ahoy_ghostshipfloor_hole	quests/quest_ghostsahoy	ghostsahoy.loc	medium	stem ahoy_ Ghosts Ahoy
+loc	5390	ahoy_ghostshipfloor_mirror	quests/quest_ghostsahoy	ghostsahoy.loc	medium	stem ahoy_ Ghosts Ahoy
+loc	5421	ahoy_ghostshipfloor_sunk	quests/quest_ghostsahoy	ghostsahoy.loc	medium	stem ahoy_ Ghosts Ahoy
+loc	5422	ahoy_ghostshipfloor_sunk_mirror	quests/quest_ghostsahoy	ghostsahoy.loc	medium	stem ahoy_ Ghosts Ahoy
+loc	5395	ahoy_ghostshipfrontmast_supportl	quests/quest_ghostsahoy	ghostsahoy.loc	medium	stem ahoy_ Ghosts Ahoy
+loc	5396	ahoy_ghostshipfrontmast_supportr	quests/quest_ghostsahoy	ghostsahoy.loc	medium	stem ahoy_ Ghosts Ahoy
+loc	5385	ahoy_ghostshiphull	quests/quest_ghostsahoy	ghostsahoy.loc	medium	stem ahoy_ Ghosts Ahoy
+loc	5386	ahoy_ghostshiphull+porthole	quests/quest_ghostsahoy	ghostsahoy.loc	medium	stem ahoy_ Ghosts Ahoy
+loc	5387	ahoy_ghostshiphull_diag	quests/quest_ghostsahoy	ghostsahoy.loc	medium	stem ahoy_ Ghosts Ahoy
+loc	5388	ahoy_ghostshiphull_filler	quests/quest_ghostsahoy	ghostsahoy.loc	medium	stem ahoy_ Ghosts Ahoy
+loc	5418	ahoy_ghostshiphull_rib	quests/quest_ghostsahoy	ghostsahoy.loc	medium	stem ahoy_ Ghosts Ahoy
+loc	5419	ahoy_ghostshiphull_rib+planks_left	quests/quest_ghostsahoy	ghostsahoy.loc	medium	stem ahoy_ Ghosts Ahoy
+loc	5420	ahoy_ghostshiphull_rib+planks_right	quests/quest_ghostsahoy	ghostsahoy.loc	medium	stem ahoy_ Ghosts Ahoy
+loc	5417	ahoy_ghostshipladder_bridge_ledge	quests/quest_ghostsahoy	ghostsahoy.loc	high	stem ahoy_ Ghosts Ahoy; port phasmatys
+loc	5405	ahoy_ghostshipmast2	quests/quest_ghostsahoy	ghostsahoy.loc	medium	stem ahoy_ Ghosts Ahoy
+loc	5406	ahoy_ghostshipmast3	quests/quest_ghostsahoy	ghostsahoy.loc	medium	stem ahoy_ Ghosts Ahoy
+loc	5407	ahoy_ghostshipmast4	quests/quest_ghostsahoy	ghostsahoy.loc	medium	stem ahoy_ Ghosts Ahoy
+loc	5398	ahoy_ghostshiprail	quests/quest_ghostsahoy	ghostsahoy.loc	medium	stem ahoy_ Ghosts Ahoy
+loc	5409	ahoy_ghostshipsail1_hoistedl	quests/quest_ghostsahoy	ghostsahoy.loc	medium	stem ahoy_ Ghosts Ahoy
+loc	5410	ahoy_ghostshipsail1_hoistedr	quests/quest_ghostsahoy	ghostsahoy.loc	medium	stem ahoy_ Ghosts Ahoy
+loc	5411	ahoy_ghostshipsail2_hoistedl	quests/quest_ghostsahoy	ghostsahoy.loc	medium	stem ahoy_ Ghosts Ahoy
+loc	5412	ahoy_ghostshipsail2_hoistedr	quests/quest_ghostsahoy	ghostsahoy.loc	medium	stem ahoy_ Ghosts Ahoy
+loc	16650	ahoy_grinder	skill_prayer	ectofuntus.loc	medium	ectofuntus bone grinder; prayer skill
+loc	5439	ahoy_harbour_broken_door	quests/quest_ghostsahoy	ghostsahoy.loc	high	stem ahoy_ Ghosts Ahoy; port phasmatys
+loc	1749	ahoy_harbour_door_open_perm	quests/quest_ghostsahoy	ghostsahoy.loc	high	stem ahoy_ Ghosts Ahoy; port phasmatys
+loc	5441	ahoy_harbourwall_crumbly_1	quests/quest_ghostsahoy	ghostsahoy.loc	high	stem ahoy_ Ghosts Ahoy; port phasmatys
+loc	5442	ahoy_harbourwall_crumbly_2	quests/quest_ghostsahoy	ghostsahoy.loc	high	stem ahoy_ Ghosts Ahoy; port phasmatys
+loc	5443	ahoy_harbourwall_crumbly_1_mirror	quests/quest_ghostsahoy	ghostsahoy.loc	high	stem ahoy_ Ghosts Ahoy; port phasmatys
+loc	5444	ahoy_harbourwall_crumbly_2_mirror	quests/quest_ghostsahoy	ghostsahoy.loc	high	stem ahoy_ Ghosts Ahoy; port phasmatys
+loc	5445	ahoy_harbourwall_crumbly_low_1	quests/quest_ghostsahoy	ghostsahoy.loc	high	stem ahoy_ Ghosts Ahoy; port phasmatys
+loc	5446	ahoy_harbourwall_crumbly_low_2	quests/quest_ghostsahoy	ghostsahoy.loc	high	stem ahoy_ Ghosts Ahoy; port phasmatys
+loc	5447	ahoy_harbourwall_crumbly_pile_1	quests/quest_ghostsahoy	ghostsahoy.loc	high	stem ahoy_ Ghosts Ahoy; port phasmatys
+loc	5448	ahoy_harbourwall_crumbly_pile_2	quests/quest_ghostsahoy	ghostsahoy.loc	high	stem ahoy_ Ghosts Ahoy; port phasmatys
+loc	5440	ahoy_harbourwalls	quests/quest_ghostsahoy	ghostsahoy.loc	high	stem ahoy_ Ghosts Ahoy; port phasmatys
+loc	5327	ahoy_indoor_dugupsoil_1	general	dugupsoil.loc	medium	generic dug-up soil in many areas
+loc	8120	papaya_tree_2_diseased	skill_farming	farming.loc	high	farming patch stage; used by patch locs
+loc	5328	ahoy_indoor_dugupsoil_2	general	dugupsoil.loc	medium	generic dug-up soil in many areas
+loc	5329	ahoy_indoor_dugupsoil_3	general	dugupsoil.loc	medium	generic dug-up soil in many areas
+loc	16657	ahoy_new_furnace	skill_smithing	smithing_sources.loc	medium	smelting furnace; smithing source
+loc	5432	ahoy_oldfencing	quests/quest_ghostsahoy	ghostsahoy.loc	medium	stem ahoy_ Ghosts Ahoy
+loc	5433	ahoy_oldfencing_2	quests/quest_ghostsahoy	ghostsahoy.loc	high	stem ahoy_ Ghosts Ahoy; port phasmatys
+loc	5434	ahoy_oldfencing_3	quests/quest_ghostsahoy	ghostsahoy.loc	medium	stem ahoy_ Ghosts Ahoy
+loc	5435	ahoy_oldfencing_4	quests/quest_ghostsahoy	ghostsahoy.loc	high	stem ahoy_ Ghosts Ahoy; port phasmatys
+loc	5437	ahoy_oldfencing_5	quests/quest_ghostsahoy	ghostsahoy.loc	high	stem ahoy_ Ghosts Ahoy; port phasmatys
+loc	5438	ahoy_oldfencing_6	quests/quest_ghostsahoy	ghostsahoy.loc	high	stem ahoy_ Ghosts Ahoy; port phasmatys
+loc	5436	ahoy_oldfencing_4_mirror	quests/quest_ghostsahoy	ghostsahoy.loc	high	stem ahoy_ Ghosts Ahoy; port phasmatys
+loc	5239	ahoy_pier	quests/quest_ghostsahoy	ghostsahoy.loc	high	stem ahoy_ Ghosts Ahoy; port phasmatys
+loc	5455	ahoy_pier2	quests/quest_ghostsahoy	ghostsahoy.loc	high	stem ahoy_ Ghosts Ahoy; port phasmatys
+loc	5456	ahoy_pier3	quests/quest_ghostsahoy	ghostsahoy.loc	high	stem ahoy_ Ghosts Ahoy; port phasmatys
+loc	5238	ahoy_pier_broken	quests/quest_ghostsahoy	ghostsahoy.loc	high	stem ahoy_ Ghosts Ahoy; port phasmatys
+loc	13865	ahoy_pier_broken_mirror	quests/quest_ghostsahoy	ghostsahoy.loc	high	stem ahoy_ Ghosts Ahoy; port phasmatys
+loc	5457	ahoy_pier_edge	quests/quest_ghostsahoy	ghostsahoy.loc	high	stem ahoy_ Ghosts Ahoy; port phasmatys
+loc	5458	ahoy_pier_edge_2	quests/quest_ghostsahoy	ghostsahoy.loc	medium	stem ahoy_ Ghosts Ahoy
+loc	16998	morytania_climbingrocks_sc_top	areas/area_mortmyre	mortmyre.loc	medium	placed mortmyre; climbing rocks
+loc	5459	ahoy_pier_edge_3	quests/quest_ghostsahoy	ghostsahoy.loc	medium	stem ahoy_ Ghosts Ahoy
+loc	5236	ahoy_pier_rail	quests/quest_ghostsahoy	ghostsahoy.loc	high	stem ahoy_ Ghosts Ahoy; port phasmatys
+loc	5237	ahoy_pier_rail_tall2	quests/quest_ghostsahoy	ghostsahoy.loc	medium	stem ahoy_ Ghosts Ahoy
+loc	5310	ahoy_pier_support_high	quests/quest_ghostsahoy	ghostsahoy.loc	high	stem ahoy_ Ghosts Ahoy; port phasmatys
+loc	5313	ahoy_pier_support_higher	quests/quest_ghostsahoy	ghostsahoy.loc	high	stem ahoy_ Ghosts Ahoy; port phasmatys
+loc	5312	ahoy_pier_support_low	quests/quest_ghostsahoy	ghostsahoy.loc	high	stem ahoy_ Ghosts Ahoy; port phasmatys
+loc	5311	ahoy_pier_support_medium	quests/quest_ghostsahoy	ghostsahoy.loc	high	stem ahoy_ Ghosts Ahoy; port phasmatys
+loc	5331	ahoy_plant_1	quests/quest_ghostsahoy	ghostsahoy.loc	medium	stem ahoy_ Ghosts Ahoy
+loc	5332	ahoy_plant_2	quests/quest_ghostsahoy	ghostsahoy.loc	medium	stem ahoy_ Ghosts Ahoy
+loc	5333	ahoy_plant_3	quests/quest_ghostsahoy	ghostsahoy.loc	medium	stem ahoy_ Ghosts Ahoy
+loc	5334	ahoy_plant_4	quests/quest_ghostsahoy	ghostsahoy.loc	medium	stem ahoy_ Ghosts Ahoy
+loc	34740	ahoy_plant_1_inactive	quests/quest_ghostsahoy	ghostsahoy.loc	medium	stem ahoy_ Ghosts Ahoy
+loc	5306	ahoy_rowboat	quests/quest_ghostsahoy	ghostsahoy.loc	high	stem ahoy_ Ghosts Ahoy; port phasmatys
+loc	5305	ahoy_ship_gangplank_get_off	quests/quest_ghostsahoy	ghostsahoy.loc	high	stem ahoy_ Ghosts Ahoy; port phasmatys
+loc	5304	ahoy_ship_gangplank_get_on	quests/quest_ghostsahoy	ghostsahoy.loc	high	stem ahoy_ Ghosts Ahoy; port phasmatys
+loc	5308	ahoy_shipwreck_rocks	quests/quest_ghostsahoy	ghostsahoy.loc	medium	stem ahoy_ Ghosts Ahoy
+loc	5323	ahoy_shipwreck_rocks_cavewall_top_low	quests/quest_ghostsahoy	ghostsahoy.loc	medium	stem ahoy_ Ghosts Ahoy
+loc	5322	ahoy_shipwreck_rocks_cavewall_top_med_low	quests/quest_ghostsahoy	ghostsahoy.loc	medium	stem ahoy_ Ghosts Ahoy
+loc	5319	ahoy_shipwreck_rocks_cavewall_top_medium	quests/quest_ghostsahoy	ghostsahoy.loc	medium	stem ahoy_ Ghosts Ahoy
+loc	5320	ahoy_shipwreck_rocks_cavewall_top_tall	quests/quest_ghostsahoy	ghostsahoy.loc	medium	stem ahoy_ Ghosts Ahoy
+loc	5321	ahoy_shipwreck_rocks_cavewall_top_taller	quests/quest_ghostsahoy	ghostsahoy.loc	medium	stem ahoy_ Ghosts Ahoy
+loc	5309	ahoy_shipwreck_rocks_large	quests/quest_ghostsahoy	ghostsahoy.loc	medium	stem ahoy_ Ghosts Ahoy
+loc	5317	ahoy_shipwreck_rocks_low	quests/quest_ghostsahoy	ghostsahoy.loc	medium	stem ahoy_ Ghosts Ahoy
+loc	5314	ahoy_shipwreck_rocks_medium	quests/quest_ghostsahoy	ghostsahoy.loc	medium	stem ahoy_ Ghosts Ahoy
+loc	5318	ahoy_shipwreck_rocks_medium_low	quests/quest_ghostsahoy	ghostsahoy.loc	medium	stem ahoy_ Ghosts Ahoy
+loc	5315	ahoy_shipwreck_rocks_tall	quests/quest_ghostsahoy	ghostsahoy.loc	medium	stem ahoy_ Ghosts Ahoy
+loc	5316	ahoy_shipwreck_rocks_taller	quests/quest_ghostsahoy	ghostsahoy.loc	medium	stem ahoy_ Ghosts Ahoy
+loc	5335	ahoy_short_grass_1	general	grass.loc	medium	generic grass tile used in many areas
+loc	5336	ahoy_short_grass_2	general	grass.loc	medium	generic grass tile used in many areas
+loc	5337	ahoy_short_grass_3	general	grass.loc	medium	generic grass tile used in many areas
+loc	5338	ahoy_short_grass_4	general	grass.loc	medium	generic grass tile used in many areas
+loc	8724	ahoy_short_grass_2_wall_corner	general	grass.loc	medium	generic grass tile used in many areas
+loc	5339	ahoy_short_grass_3_wall_edge	general	grass.loc	medium	generic grass tile used in many areas
+loc	5341	ahoy_short_grass_4_wall_corner	general	grass.loc	medium	generic grass tile used in many areas
+loc	5340	ahoy_short_grass_4_wall_edge	general	grass.loc	medium	generic grass tile used in many areas
+loc	5342	ahoy_short_grass_wall_edge_2	general	grass.loc	medium	generic grass tile used in many areas
+loc	5343	ahoy_shutterwindow	quests/quest_ghostsahoy	ghostsahoy.loc	high	stem ahoy_ Ghosts Ahoy; port phasmatys
+loc	5344	ahoy_shutterwindow_broken	quests/quest_ghostsahoy	ghostsahoy.loc	high	stem ahoy_ Ghosts Ahoy; port phasmatys
+loc	5358	ahoy_skeleton_1	quests/quest_ghostsahoy	ghostsahoy.loc	high	stem ahoy_ Ghosts Ahoy; port phasmatys
+loc	5359	ahoy_skeleton_2	quests/quest_ghostsahoy	ghostsahoy.loc	high	stem ahoy_ Ghosts Ahoy; port phasmatys
+loc	5360	ahoy_skeleton_3	quests/quest_ghostsahoy	ghostsahoy.loc	high	stem ahoy_ Ghosts Ahoy; port phasmatys
+loc	5307	ahoy_skewsteps	quests/quest_ghostsahoy	ghostsahoy.loc	high	stem ahoy_ Ghosts Ahoy; port phasmatys
+loc	5349	ahoy_table	quests/quest_ghostsahoy	ghostsahoy.loc	high	stem ahoy_ Ghosts Ahoy; port phasmatys
+loc	5480	ahoy_tomb_blockpile1	quests/quest_ghostsahoy	ghostsahoy.loc	medium	stem ahoy_ Ghosts Ahoy
+loc	5475	ahoy_tomb_wall	quests/quest_ghostsahoy	ghostsahoy.loc	medium	stem ahoy_ Ghosts Ahoy
+loc	5479	ahoy_tomb_wall_damage	quests/quest_ghostsahoy	ghostsahoy.loc	medium	stem ahoy_ Ghosts Ahoy
+loc	5477	ahoy_tomb_wall_lev2	quests/quest_ghostsahoy	ghostsahoy.loc	medium	stem ahoy_ Ghosts Ahoy
+loc	5476	ahoy_tomb_wall_tablet	quests/quest_ghostsahoy	ghostsahoy.loc	medium	stem ahoy_ Ghosts Ahoy
+loc	5478	ahoy_tomb_wall_tablet_lev2	quests/quest_ghostsahoy	ghostsahoy.loc	medium	stem ahoy_ Ghosts Ahoy
+loc	5481	ahoy_tomb_wall_top	quests/quest_ghostsahoy	ghostsahoy.loc	medium	stem ahoy_ Ghosts Ahoy
+loc	5483	ahoy_tomb_wall_top1	quests/quest_ghostsahoy	ghostsahoy.loc	medium	stem ahoy_ Ghosts Ahoy
+loc	5484	ahoy_tomb_wall_top_2	quests/quest_ghostsahoy	ghostsahoy.loc	medium	stem ahoy_ Ghosts Ahoy
+loc	5485	ahoy_tomb_wall_top_5	quests/quest_ghostsahoy	ghostsahoy.loc	medium	stem ahoy_ Ghosts Ahoy
+loc	5482	ahoy_tomb_wall_top_g	quests/quest_ghostsahoy	ghostsahoy.loc	medium	stem ahoy_ Ghosts Ahoy
+loc	5361	ahoy_tower_exterior_wall	quests/quest_ghostsahoy	ghostsahoy.loc	high	stem ahoy_ Ghosts Ahoy; port phasmatys
+loc	5362	ahoy_tower_exterior_wall_lvl2	quests/quest_ghostsahoy	ghostsahoy.loc	high	stem ahoy_ Ghosts Ahoy; port phasmatys
+loc	5452	ahoy_town_wall_standardwall	quests/quest_ghostsahoy	ghostsahoy.loc	high	stem ahoy_ Ghosts Ahoy; port phasmatys
+loc	5353	ahoy_wheel_barrow	quests/quest_ghostsahoy	ghostsahoy.loc	medium	stem ahoy_ Ghosts Ahoy
+loc	5460	ahoy_wood_skewsteps	quests/quest_ghostsahoy	ghostsahoy.loc	high	stem ahoy_ Ghosts Ahoy; port phasmatys
+loc	5363	ahoy_wooden_roof1	quests/quest_ghostsahoy	ghostsahoy.loc	medium	stem ahoy_ Ghosts Ahoy
+loc	5364	ahoy_wooden_roof2	quests/quest_ghostsahoy	ghostsahoy.loc	medium	stem ahoy_ Ghosts Ahoy
+loc	5365	ahoy_wooden_roof	quests/quest_ghostsahoy	ghostsahoy.loc	medium	stem ahoy_ Ghosts Ahoy
+loc	5366	ahoy_wooden_roof_edge	quests/quest_ghostsahoy	ghostsahoy.loc	medium	stem ahoy_ Ghosts Ahoy
+loc	6832	ahoy_wooden_roof_edge_2	quests/quest_ghostsahoy	ghostsahoy.loc	medium	stem ahoy_ Ghosts Ahoy
+loc	6833	ahoy_wooden_roof_edge_2_mirror	quests/quest_ghostsahoy	ghostsahoy.loc	medium	stem ahoy_ Ghosts Ahoy
+loc	5367	ahoy_wooden_roof_edge_mirror	quests/quest_ghostsahoy	ghostsahoy.loc	medium	stem ahoy_ Ghosts Ahoy
+loc	6831	ahoy_wooden_roof_mid2	quests/quest_ghostsahoy	ghostsahoy.loc	medium	stem ahoy_ Ghosts Ahoy
+loc	5368	ahoy_wooden_roof_mid_edge	quests/quest_ghostsahoy	ghostsahoy.loc	medium	stem ahoy_ Ghosts Ahoy
+loc	6834	ahoy_wooden_roof_mid_edge2	quests/quest_ghostsahoy	ghostsahoy.loc	medium	stem ahoy_ Ghosts Ahoy
+loc	5487	ahoy_x_start	quests/quest_ghostsahoy	ghostsahoy.loc	medium	stem ahoy_ Ghosts Ahoy
+loc	18492	aide_bankbooth_closed	general	bank_booths.loc	medium	named furniture placed in several areas
+loc	15677	aide_banktable	general	tables.loc	medium	named furniture placed in several areas
+loc	15674	aide_barrel	general	barrels.loc	medium	named furniture placed in several areas
+loc	15675	aide_barrel_fish	general	barrels.loc	medium	named furniture placed in several areas
+varp	4624	varp_collection_overview_last_item0_date	interface_collection	collection.varp	high	scripts interface_collection
+loc	15676	aide_barrel_tap	general	barrels.loc	medium	named furniture placed in several areas
 loc	15682	aide_chair	stay	-	medium	aide_ unnamed furniture; no stem home
-loc	15692	aide_crates_stacked	general	configs/crates.loc	medium	named furniture placed in several areas
+loc	15692	aide_crates_stacked	general	crates.loc	medium	named furniture placed in several areas
 loc	15694	aide_lantern	stay	-	medium	aide_ unnamed furniture; no stem home
-loc	15683	aide_normal_bed	general	configs/beds.loc	medium	named furniture placed in several areas
-loc	15691	aide_painting_elf	general	configs/paintings.loc	medium	named furniture placed in several areas
-loc	15690	aide_painting_king	general	configs/paintings.loc	medium	named furniture placed in several areas
+loc	15683	aide_normal_bed	general	beds.loc	medium	named furniture placed in several areas
+loc	15691	aide_painting_elf	general	paintings.loc	medium	named furniture placed in several areas
+loc	15690	aide_painting_king	general	paintings.loc	medium	named furniture placed in several areas
 loc	15687	aide_poorrug_corner	stay	-	medium	aide_ unnamed furniture; no stem home
 loc	15688	aide_poorrug_side	stay	-	medium	aide_ unnamed furniture; no stem home
 loc	15681	aide_rockingchair	stay	-	medium	aide_ unnamed furniture; no stem home
 loc	18496	aide_shutterwindow	stay	-	medium	aide_ unnamed furniture; no stem home
-loc	18493	aide_signpost_1	general	configs/signposts.loc	medium	named furniture placed in several areas
-loc	15693	aide_small_crates	general	configs/crates.loc	medium	named furniture placed in several areas
-loc	15679	aide_stool	general	configs/stools.loc	medium	named furniture placed in several areas
-loc	15680	aide_table_small	general	configs/tables.loc	medium	named furniture placed in several areas
+loc	18493	aide_signpost_1	general	signposts.loc	medium	named furniture placed in several areas
+loc	15693	aide_small_crates	general	crates.loc	medium	named furniture placed in several areas
+loc	15679	aide_stool	general	stools.loc	medium	named furniture placed in several areas
+loc	15680	aide_table_small	general	tables.loc	medium	named furniture placed in several areas
 loc	15689	aide_torch	stay	-	medium	aide_ unnamed furniture; no stem home
-loc	15684	aide_wooden_table	general	configs/tables.loc	medium	named furniture placed in several areas
-loc	41926	akd_barbarian_bars	quests/quest_kingdomdivided	configs/kingdomdivided.loc	high	stem akd_ A Kingdom Divided
-loc	41927	akd_barbarian_gate	quests/quest_kingdomdivided	configs/kingdomdivided.loc	high	stem akd_ A Kingdom Divided
-loc	42200	akd_bow_shop_poster01	quests/quest_kingdomdivided	configs/kingdomdivided.loc	high	stem akd_ A Kingdom Divided
+loc	15684	aide_wooden_table	general	tables.loc	medium	named furniture placed in several areas
+loc	41926	akd_barbarian_bars	quests/quest_kingdomdivided	kingdomdivided.loc	high	stem akd_ A Kingdom Divided
+loc	41927	akd_barbarian_gate	quests/quest_kingdomdivided	kingdomdivided.loc	high	stem akd_ A Kingdom Divided
+loc	42200	akd_bow_shop_poster01	quests/quest_kingdomdivided	kingdomdivided.loc	high	stem akd_ A Kingdom Divided

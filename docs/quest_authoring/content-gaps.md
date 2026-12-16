@@ -1,7 +1,7 @@
 # Content gaps reviewers named (section 8)
 
 > **Layout note (2026-12-15).** Parts of this page predate the current content layout: every
-> record is now authored whole in one home under `server/scripts/<rev>/<area or feature>/configs/`,
+> record is now authored whole in one home under `scripts/<area or feature>/<rev>/`,
 > named by `pack/<world>/<type>.packsources` (docs/PACK_REVCONFIG.md, "The content layout as it is").
 > Where it names a `configs/<rev>/all.<type>` export, a `*.generated.<type>` layer or a tracked
 > `_unpack`, read the record in its home; a server-only param is a `server_param=` line.
@@ -32,13 +32,13 @@ and Energy Barrier), so the gaps below are history.
 
 ### Content gaps reviewers named (One Small Favour)
 
-CONTENT GAPS REVIEWERS NAMED (One Small Favour, `quest_onesmallfavour/scripts/`; declare them, never
+CONTENT GAPS REVIEWERS NAMED (One Small Favour, `quest_onesmallfavour/osrs243/`; declare them, never
 drive around them): `fixAllLamps` narrated by a mesbox that sets the eight light vars itself
 (`onesmallfavour_relay.rs2:333`); `useHammerOnVane`/`searchVaneAgain` collapsed into one hammer
 mesbox (`onesmallfavour_puzzles.rs2:114`); `talkToAggie` (`onesmallfavour_relay.rs2:20`); Tassie
 hands an empty pot with no soft clay (`onesmallfavour_relay.rs2:52-59`); Horvik never takes the
 pigeon cages and hands chicken cages for the salts instead
-(`areas/area_varrock/scripts/horvik.rs2:20-33`, `talkToHorvikFinal`), and pigeons spawn only three at a
+(`areas/area_varrock/osrs243/horvik.rs2:20-33`, `talkToHorvikFinal`), and pigeons spawn only three at a
 time.
 
 ## Dragon Slayer: the guild master's questions and the Oracle's magic door (sonnet-b36; FIXED seam31)
@@ -83,7 +83,7 @@ GuildmasterDialogue.java / DSMagicDoorPlugin.java and the OSRS wiki brief
   completes inside King Roald's throne-room dialogue (`talkToRoald`), so there is no `cutscene:`
   row to write and `cutscene_row_required` does not apply.
 - THE GIANT DWARF'S PRE-QUEST BOATMAN HAS NO SPAWN ROW. `dwarf_city_boatman_mines_prequest` is
-  placed nowhere; the only placement is `dwarf_city_boatman_mines` (`areas/world/configs/m44_158.spawn`).
+  placed nowhere; the only placement is `dwarf_city_boatman_mines` (`areas/world/osrs243/m44_158.spawn`).
   `gdwarf_start.rs2:11-14` sends that npc's op1 to the pre-quest proc while
   `%giantdwarf_quest = ^gdwarf_not_started`, so talk to `dwarf_city_boatman_mines` to start.
 
@@ -107,7 +107,7 @@ GuildmasterDialogue.java / DSMagicDoorPlugin.java and the OSRS wiki brief
 
 The Lost Tribe's floor trap drops the player into the Lumbridge Swamp Caves and turns
 `candle_lantern_lit` into `candle_lantern_unlit` (`losttribe_tunnels.rs2`). `[opheldu,tinderbox]`
-(`skill_firemaking/scripts/firemaking.rs2:25-55`) has cases for lit arrows, logs, jogre bones, the
+(`skill_firemaking/osrs243/firemaking.rs2:25-55`) has cases for lit arrows, logs, jogre bones, the
 black candle, the sapphire lantern and Olaf's planks, but none for a candle lantern. A tinderbox on
 the unlit lantern answers "Nothing interesting happens." The tunnels never test for a light either,
 so a test that falls in walks on with the lantern out. Stay on the marked path; report a relight
@@ -119,7 +119,7 @@ Symptom: `t.npc.nearest("zembo", 15)` answers `no_row zembo (id 13655, searched 
 at the guide's WorldPoint, and grep finds the symbol in no `.spawn` file. The generated squares
 (`areas/world/configs/m*.spawn`, `gen_spawns.py`, do-not-hand-edit) dropped him. The fix is content
 ported from its source, kept in a quest-local `.spawn` the generator cannot clear (the
-`quest_prince.spawn` precedent): Tai Bwo Wannai Trio's Zembo is `quest_tbwt/configs/tbwt_zembo.spawn`
+`quest_prince.spawn` precedent): Tai Bwo Wannai Trio's Zembo is `quest_tbwt/osrs243/tbwt_zembo.spawn`
 (2925,3143, LostCity m45_49.jm2), `tbwt_zembo.inv` `[boozeshop]` and `tbwt_zembo.rs2` (LostCity
 `zambo.rs2`). Drive him with `talk_to` + `choose:Yes please.` + `t.shop.attach("boozeshop")`, or
 `t.shop.open("zembo", 3, "boozeshop")`; rum is 30 coins (conformance row
@@ -164,7 +164,7 @@ with a `content_bug` that names the missing source. The ladder notes say the sam
 
 The quest's other hand-ins, the potato sacks, red and yellow dye, silk and the bowl, were
 `::give`n too. Each is the same finding: the guide has you obtain them. Silk has a source in the
-world (`areas/area_alkharid/scripts/silk_trader.rs2`). The b50 reviewer did not trace the dye, sack,
+world (`areas/area_alkharid/osrs243/silk_trader.rs2`). The b50 reviewer did not trace the dye, sack,
 potato or bowl sources. Grep the content for the `inv_add` before you write that leg. Do not
 assume an item has no source.
 
@@ -185,8 +185,8 @@ row. Quest runs and JS5 read the pristine `cache.osrs239` (run.py `write_manifes
 ## The Queen of Thieves: an uncooked stew cannot be cooked, so the stew is bought (matthew-mbp-m4-b53)
 
 O'Reilly wants a bowl of stew (Quest Helper `talkToOReilly`, item "Stew"). Making one gets as far
-as `uncooked_stew` (`skill_cooking/scripts/cooking_inv/scripts/stew.rs2`). But
-`skill_cooking/configs/cooking_generic.dbrow` has no row for it, so a range answers "You can't cook
+as `uncooked_stew` (`skill_cooking/osrs243/cooking_inv/stew.rs2`). But
+`skill_cooking/osrs243/cooking_generic.dbrow` has no row for it, so a range answers "You can't cook
 that." (`cooking.rs2` `[proc,attempt_cook]`, the `db_find(cooking_generic:uncooked, ...)` miss).
 The stew is a bring-along, so buying it is allowed: the Shayzien barman (`shayzien_barman`, op 3,
 shop `shayzien_pub`, The Cloak and Stagger, 1550,3560) sells one for 20 coins. The only setup

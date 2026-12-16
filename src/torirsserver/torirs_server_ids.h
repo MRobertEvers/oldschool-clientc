@@ -380,7 +380,7 @@ struct ToriRSServerIds
      * Which course the Agility helper is about, as an index into `enum_3507`.
      *
      * Content's to write, not this engine's: the course numbering in
-     * `skill_agility/configs/agility.constant` is that lane's own and says so,
+     * `skill_agility/osrs243/agility.constant` is that lane's own and says so,
      * so the lane maps its id to the cache's here rather than C guessing at a
      * correspondence between two lists that merely both mention Draynor.
      * Non-zero is also how the tick knows the helper is wanted at all.
@@ -480,7 +480,7 @@ struct ToriRSServerIds
     int varbit_stamina_active;
     /** The ring whose worn charge var `run_energy_tick` reads for the 15%
      *  passive drain cut, and the obj param naming each graceful piece's
-     *  restore bonus (player/configs/weight_reducing.param). */
+     *  restore bonus (player/osrs243/weight_reducing.param). */
     int obj_ring_of_endurance;
     int param_graceful_energy_restore;
 
@@ -493,7 +493,7 @@ struct ToriRSServerIds
     int bank_qty_x;
     int bank_qty_all;
     /** Ticks a dropped obj stays on the floor — `^lootdrop_duration`, which
-     *  drop_tables/configs/lootdrop.constant has stated all along while
+     *  drop_tables/osrs243/lootdrop.constant has stated all along while
      *  `TORIRSSERVER_LOOT_TICKS` said the same 200 in C beside it. */
     int lootdrop_duration;
     /** `^ring_of_endurance_passive_charges`: the charge count at which a worn

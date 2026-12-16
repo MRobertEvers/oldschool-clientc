@@ -239,10 +239,10 @@ def main() -> int:
         world.file(args.tree, "summoning_cohort_dreadfowl.npc"),
         encoding="utf-8")
     familiar_cs2 = (
-        args.tree / "scripts/torirs_extras/summoning_familiar_init.cs2"
+        args.tree / "clientscripts/torirs_extras/summoning_familiar_init.cs2"
     ).read_text(encoding="utf-8")
     sidebar_cs2 = (
-        args.tree / "scripts/torirs_extras/summoning_sidebar_layout.cs2"
+        args.tree / "clientscripts/torirs_extras/summoning_sidebar_layout.cs2"
     ).read_text(encoding="utf-8")
     # The world restates wornitems whole; its own entry is the summoning_entry
     # block, and the native call_follower keeps its op1.

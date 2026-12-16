@@ -1,5 +1,5 @@
 -- kitten: the pet kitten's care, as the owner's sessions with it out recorded it
--- (quest_fluffs/scripts/kitten_pet.rs2's header, RSProx index 4401..4429):
+-- (quest_fluffs/osrs243/kitten_pet.rs2's header, RSProx index 4401..4429):
 --   - Interact: the menu "Interact with kitten", Stroke (the line, then the page
 --     three ticks on), Guess age (63 cycles: "1 hour 34 minutes" / "1 hour 25
 --     minutes", 4426 [1323]);

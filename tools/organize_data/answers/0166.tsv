@@ -1,256 +1,256 @@
 type	id	name	home_folder	home_file	confidence	reason
-loc	44005	bcs_necropolis_entry01	quests/quest_beneathcursedsands	configs/beneathcursedsands.loc	high	bcs stem; Beneath Cursed Sands
-loc	44006	bcs_necropolis_entry02	quests/quest_beneathcursedsands	configs/beneathcursedsands.loc	high	bcs stem; Beneath Cursed Sands
-loc	44007	bcs_necropolis_entry03	quests/quest_beneathcursedsands	configs/beneathcursedsands.loc	high	bcs stem; Beneath Cursed Sands
-loc	44595	bcs_necropolis_entry	quests/quest_beneathcursedsands	configs/beneathcursedsands.loc	high	bcs stem; Beneath Cursed Sands
-loc	43987	bcs_nolily_noop	quests/quest_beneathcursedsands	configs/beneathcursedsands.loc	high	bcs stem; Beneath Cursed Sands
-loc	43986	bcs_nolily_op	quests/quest_beneathcursedsands	configs/beneathcursedsands.loc	high	bcs stem; Beneath Cursed Sands
-loc	6579	bcs_pillar	quests/quest_beneathcursedsands	configs/beneathcursedsands.loc	high	bcs stem; Beneath Cursed Sands
-loc	43901	bcs_pillar_emblem_noop	quests/quest_beneathcursedsands	configs/beneathcursedsands.loc	high	bcs stem; Beneath Cursed Sands
-loc	43900	bcs_pillar_emblem_op	quests/quest_beneathcursedsands	configs/beneathcursedsands.loc	high	bcs stem; Beneath Cursed Sands
-loc	43899	bcs_pillar_noop	quests/quest_beneathcursedsands	configs/beneathcursedsands.loc	high	bcs stem; Beneath Cursed Sands
-loc	43898	bcs_pillar_op	quests/quest_beneathcursedsands	configs/beneathcursedsands.loc	high	bcs stem; Beneath Cursed Sands
-loc	43972	bcs_riddle_plaque_noop	quests/quest_beneathcursedsands	configs/beneathcursedsands.loc	high	bcs stem; Beneath Cursed Sands
-loc	43971	bcs_riddle_plaque_op	quests/quest_beneathcursedsands	configs/beneathcursedsands.loc	high	bcs stem; Beneath Cursed Sands
-loc	43883	bcs_rocks	quests/quest_beneathcursedsands	configs/beneathcursedsands.loc	high	bcs stem; Beneath Cursed Sands
-loc	43882	bcs_rocks_pickaxe	quests/quest_beneathcursedsands	configs/beneathcursedsands.loc	high	bcs stem; Beneath Cursed Sands
-loc	43927	bcs_sargophagus	quests/quest_beneathcursedsands	configs/beneathcursedsands.loc	high	bcs stem; Beneath Cursed Sands
-loc	43978	bcs_scabaras_plaque	quests/quest_beneathcursedsands	configs/beneathcursedsands.loc	high	bcs stem; Beneath Cursed Sands
-loc	43938	bcs_scabaras_statue	quests/quest_beneathcursedsands	configs/beneathcursedsands.loc	high	bcs stem; Beneath Cursed Sands
-loc	43939	bcs_scabaras_statue02	quests/quest_beneathcursedsands	configs/beneathcursedsands.loc	high	bcs stem; Beneath Cursed Sands
-loc	43940	bcs_scabaras_statue03	quests/quest_beneathcursedsands	configs/beneathcursedsands.loc	high	bcs stem; Beneath Cursed Sands
-loc	43941	bcs_scabaras_statue04	quests/quest_beneathcursedsands	configs/beneathcursedsands.loc	high	bcs stem; Beneath Cursed Sands
-loc	43935	bcs_skeleton_noop1	quests/quest_beneathcursedsands	configs/beneathcursedsands.loc	high	bcs stem; Beneath Cursed Sands
-loc	43936	bcs_skeleton_noop2	quests/quest_beneathcursedsands	configs/beneathcursedsands.loc	high	bcs stem; Beneath Cursed Sands
-loc	43937	bcs_skeleton_noop3	quests/quest_beneathcursedsands	configs/beneathcursedsands.loc	high	bcs stem; Beneath Cursed Sands
-loc	43884	bcs_spade	quests/quest_beneathcursedsands	configs/beneathcursedsands.loc	high	bcs stem; Beneath Cursed Sands
-loc	43885	bcs_spade_gone	quests/quest_beneathcursedsands	configs/beneathcursedsands.loc	high	bcs stem; Beneath Cursed Sands
-loc	43886	bcs_spade_noop	quests/quest_beneathcursedsands	configs/beneathcursedsands.loc	high	bcs stem; Beneath Cursed Sands
-loc	43942	bcs_statue_rubble01	quests/quest_beneathcursedsands	configs/beneathcursedsands.loc	high	bcs stem; Beneath Cursed Sands
-loc	43943	bcs_statue_rubble02	quests/quest_beneathcursedsands	configs/beneathcursedsands.loc	high	bcs stem; Beneath Cursed Sands
-loc	43944	bcs_statue_rubble03	quests/quest_beneathcursedsands	configs/beneathcursedsands.loc	high	bcs stem; Beneath Cursed Sands
-loc	43945	bcs_statue_rubble04	quests/quest_beneathcursedsands	configs/beneathcursedsands.loc	high	bcs stem; Beneath Cursed Sands
-loc	43946	bcs_statue_rubble05	quests/quest_beneathcursedsands	configs/beneathcursedsands.loc	high	bcs stem; Beneath Cursed Sands
-loc	43947	bcs_statue_rubble06	quests/quest_beneathcursedsands	configs/beneathcursedsands.loc	high	bcs stem; Beneath Cursed Sands
-loc	44592	bcs_tomb_altar	quests/quest_beneathcursedsands	configs/beneathcursedsands.loc	high	bcs stem; Beneath Cursed Sands
-loc	43982	bcs_tomb_altar_noop	quests/quest_beneathcursedsands	configs/beneathcursedsands.loc	high	bcs stem; Beneath Cursed Sands
-loc	43983	bcs_tomb_altar_op	quests/quest_beneathcursedsands	configs/beneathcursedsands.loc	high	bcs stem; Beneath Cursed Sands
-loc	43964	bcs_tomb_door_open	quests/quest_beneathcursedsands	configs/beneathcursedsands.loc	high	bcs stem; Beneath Cursed Sands
-loc	43966	bcs_tomb_door_escape	quests/quest_beneathcursedsands	configs/beneathcursedsands.loc	high	bcs stem; Beneath Cursed Sands
-loc	43965	bcs_tomb_door_noop	quests/quest_beneathcursedsands	configs/beneathcursedsands.loc	high	bcs stem; Beneath Cursed Sands
-loc	43918	bcs_tomb_door_overhang	quests/quest_beneathcursedsands	configs/beneathcursedsands.loc	high	bcs stem; Beneath Cursed Sands
-loc	43928	bcs_tomb_dugupsoil01	quests/quest_beneathcursedsands	configs/beneathcursedsands.loc	high	bcs stem; Beneath Cursed Sands
-obj	25870	blade_of_saeldor_infinite_ithell	areas/area_prifddinas	configs/prifddinas.obj	medium	used by prifddinas clan crystal enum
-loc	43929	bcs_tomb_dugupsoil02	quests/quest_beneathcursedsands	configs/beneathcursedsands.loc	high	bcs stem; Beneath Cursed Sands
-loc	43930	bcs_tomb_dugupsoil03	quests/quest_beneathcursedsands	configs/beneathcursedsands.loc	high	bcs stem; Beneath Cursed Sands
-loc	43931	bcs_tomb_dugupsoil04	quests/quest_beneathcursedsands	configs/beneathcursedsands.loc	high	bcs stem; Beneath Cursed Sands
-loc	43932	bcs_tomb_dugupsoil05	quests/quest_beneathcursedsands	configs/beneathcursedsands.loc	high	bcs stem; Beneath Cursed Sands
-loc	43933	bcs_tomb_dugupsoil06	quests/quest_beneathcursedsands	configs/beneathcursedsands.loc	high	bcs stem; Beneath Cursed Sands
-loc	43934	bcs_tomb_dugupsoil07	quests/quest_beneathcursedsands	configs/beneathcursedsands.loc	high	bcs stem; Beneath Cursed Sands
-loc	34917	crystal_tree_tree_claimxp	skill_farming	configs/farming.loc	high	farming tree patch script
-loc	43953	bcs_tomb_entrance_closed	quests/quest_beneathcursedsands	configs/beneathcursedsands.loc	high	bcs stem; Beneath Cursed Sands
-loc	43954	bcs_tomb_entrance_open	quests/quest_beneathcursedsands	configs/beneathcursedsands.loc	high	bcs stem; Beneath Cursed Sands
-loc	43952	bcs_tomb_entrance_closed_noop	quests/quest_beneathcursedsands	configs/beneathcursedsands.loc	high	bcs stem; Beneath Cursed Sands
-loc	43967	bcs_tomb_lever_off	quests/quest_beneathcursedsands	configs/beneathcursedsands.loc	high	bcs stem; Beneath Cursed Sands
-loc	43980	bcs_tomb_urn_noop	quests/quest_beneathcursedsands	configs/beneathcursedsands.loc	high	bcs stem; Beneath Cursed Sands
-loc	43979	bcs_tomb_urn_op	quests/quest_beneathcursedsands	configs/beneathcursedsands.loc	high	bcs stem; Beneath Cursed Sands
-loc	43904	bcs_tomb_wall01	quests/quest_beneathcursedsands	configs/beneathcursedsands.loc	high	bcs stem; Beneath Cursed Sands
-loc	43905	bcs_tomb_wall02	quests/quest_beneathcursedsands	configs/beneathcursedsands.loc	high	bcs stem; Beneath Cursed Sands
-loc	43906	bcs_tomb_wall03	quests/quest_beneathcursedsands	configs/beneathcursedsands.loc	high	bcs stem; Beneath Cursed Sands
-loc	58195	bcs_tomb_wall01_darker	quests/quest_beneathcursedsands	configs/beneathcursedsands.loc	high	bcs stem; Beneath Cursed Sands
-loc	58194	bcs_tomb_wall01_darktop	quests/quest_beneathcursedsands	configs/beneathcursedsands.loc	high	bcs stem; Beneath Cursed Sands
-loc	43907	bcs_tomb_wall03_mirror	quests/quest_beneathcursedsands	configs/beneathcursedsands.loc	high	bcs stem; Beneath Cursed Sands
-loc	43908	bcs_tomb_wall_alcove	quests/quest_beneathcursedsands	configs/beneathcursedsands.loc	high	bcs stem; Beneath Cursed Sands
-loc	43911	bcs_tomb_wall_door_connector	quests/quest_beneathcursedsands	configs/beneathcursedsands.loc	high	bcs stem; Beneath Cursed Sands
-loc	43912	bcs_tomb_wall_door_connector_mirror	quests/quest_beneathcursedsands	configs/beneathcursedsands.loc	high	bcs stem; Beneath Cursed Sands
-loc	43909	bcs_tomb_wall_hole_closed	quests/quest_beneathcursedsands	configs/beneathcursedsands.loc	high	bcs stem; Beneath Cursed Sands
-loc	43910	bcs_tomb_wall_hole_open	quests/quest_beneathcursedsands	configs/beneathcursedsands.loc	high	bcs stem; Beneath Cursed Sands
-loc	43969	bcs_tomb_wall_lever_off	quests/quest_beneathcursedsands	configs/beneathcursedsands.loc	high	bcs stem; Beneath Cursed Sands
-loc	43970	bcs_tomb_wall_lever_on	quests/quest_beneathcursedsands	configs/beneathcursedsands.loc	high	bcs stem; Beneath Cursed Sands
-loc	43913	bcs_tomb_walltop	quests/quest_beneathcursedsands	configs/beneathcursedsands.loc	high	bcs stem; Beneath Cursed Sands
-loc	43914	bcs_tomb_walltop02	quests/quest_beneathcursedsands	configs/beneathcursedsands.loc	high	bcs stem; Beneath Cursed Sands
-loc	43915	bcs_tomb_walltop03	quests/quest_beneathcursedsands	configs/beneathcursedsands.loc	high	bcs stem; Beneath Cursed Sands
-loc	43916	bcs_tomb_walltop04	quests/quest_beneathcursedsands	configs/beneathcursedsands.loc	high	bcs stem; Beneath Cursed Sands
-loc	43917	bcs_tomb_walltop05	quests/quest_beneathcursedsands	configs/beneathcursedsands.loc	high	bcs stem; Beneath Cursed Sands
-loc	43993	bcs_ullek_pillar01	quests/quest_beneathcursedsands	configs/beneathcursedsands.loc	high	bcs stem; Beneath Cursed Sands
-loc	43994	bcs_ullek_pillar02	quests/quest_beneathcursedsands	configs/beneathcursedsands.loc	high	bcs stem; Beneath Cursed Sands
-loc	43995	bcs_ullek_pillar03	quests/quest_beneathcursedsands	configs/beneathcursedsands.loc	high	bcs stem; Beneath Cursed Sands
-loc	43996	bcs_ullek_pillar04	quests/quest_beneathcursedsands	configs/beneathcursedsands.loc	high	bcs stem; Beneath Cursed Sands
-loc	43997	bcs_ullek_pillar05	quests/quest_beneathcursedsands	configs/beneathcursedsands.loc	high	bcs stem; Beneath Cursed Sands
-loc	43998	bcs_ullek_pillar_fallen01	quests/quest_beneathcursedsands	configs/beneathcursedsands.loc	high	bcs stem; Beneath Cursed Sands
-loc	43999	bcs_ullek_pillar_fallen02	quests/quest_beneathcursedsands	configs/beneathcursedsands.loc	high	bcs stem; Beneath Cursed Sands
-loc	44000	bcs_ullek_rubble01	quests/quest_beneathcursedsands	configs/beneathcursedsands.loc	high	bcs stem; Beneath Cursed Sands
-loc	44001	bcs_ullek_rubble02	quests/quest_beneathcursedsands	configs/beneathcursedsands.loc	high	bcs stem; Beneath Cursed Sands
-loc	44002	bcs_ullek_rubble03	quests/quest_beneathcursedsands	configs/beneathcursedsands.loc	high	bcs stem; Beneath Cursed Sands
-loc	43919	bcs_urn_noop01	quests/quest_beneathcursedsands	configs/beneathcursedsands.loc	high	bcs stem; Beneath Cursed Sands
-loc	43920	bcs_urn_noop02	quests/quest_beneathcursedsands	configs/beneathcursedsands.loc	high	bcs stem; Beneath Cursed Sands
-loc	43921	bcs_urn_noop03	quests/quest_beneathcursedsands	configs/beneathcursedsands.loc	high	bcs stem; Beneath Cursed Sands
-loc	43922	bcs_urn_noop04	quests/quest_beneathcursedsands	configs/beneathcursedsands.loc	high	bcs stem; Beneath Cursed Sands
-loc	43923	bcs_urn_noop05	quests/quest_beneathcursedsands	configs/beneathcursedsands.loc	high	bcs stem; Beneath Cursed Sands
-loc	43924	bcs_urn_noop06	quests/quest_beneathcursedsands	configs/beneathcursedsands.loc	high	bcs stem; Beneath Cursed Sands
-loc	43925	bcs_urn_noop07	quests/quest_beneathcursedsands	configs/beneathcursedsands.loc	high	bcs stem; Beneath Cursed Sands
-loc	43926	bcs_urn_noop08	quests/quest_beneathcursedsands	configs/beneathcursedsands.loc	high	bcs stem; Beneath Cursed Sands
-loc	6630	bcs_well	quests/quest_beneathcursedsands	configs/beneathcursedsands.loc	high	bcs stem; Beneath Cursed Sands
-loc	43902	bcs_well_noop	quests/quest_beneathcursedsands	configs/beneathcursedsands.loc	high	bcs stem; Beneath Cursed Sands
-loc	43903	bcs_well_op	quests/quest_beneathcursedsands	configs/beneathcursedsands.loc	high	bcs stem; Beneath Cursed Sands
-loc	26295	bear_shit_in_the_woods	areas/area_wilderness	configs/wilderness.loc	medium	placed wilderness
+loc	44005	bcs_necropolis_entry01	quests/quest_beneathcursedsands	beneathcursedsands.loc	high	bcs stem; Beneath Cursed Sands
+loc	44006	bcs_necropolis_entry02	quests/quest_beneathcursedsands	beneathcursedsands.loc	high	bcs stem; Beneath Cursed Sands
+loc	44007	bcs_necropolis_entry03	quests/quest_beneathcursedsands	beneathcursedsands.loc	high	bcs stem; Beneath Cursed Sands
+loc	44595	bcs_necropolis_entry	quests/quest_beneathcursedsands	beneathcursedsands.loc	high	bcs stem; Beneath Cursed Sands
+loc	43987	bcs_nolily_noop	quests/quest_beneathcursedsands	beneathcursedsands.loc	high	bcs stem; Beneath Cursed Sands
+loc	43986	bcs_nolily_op	quests/quest_beneathcursedsands	beneathcursedsands.loc	high	bcs stem; Beneath Cursed Sands
+loc	6579	bcs_pillar	quests/quest_beneathcursedsands	beneathcursedsands.loc	high	bcs stem; Beneath Cursed Sands
+loc	43901	bcs_pillar_emblem_noop	quests/quest_beneathcursedsands	beneathcursedsands.loc	high	bcs stem; Beneath Cursed Sands
+loc	43900	bcs_pillar_emblem_op	quests/quest_beneathcursedsands	beneathcursedsands.loc	high	bcs stem; Beneath Cursed Sands
+loc	43899	bcs_pillar_noop	quests/quest_beneathcursedsands	beneathcursedsands.loc	high	bcs stem; Beneath Cursed Sands
+loc	43898	bcs_pillar_op	quests/quest_beneathcursedsands	beneathcursedsands.loc	high	bcs stem; Beneath Cursed Sands
+loc	43972	bcs_riddle_plaque_noop	quests/quest_beneathcursedsands	beneathcursedsands.loc	high	bcs stem; Beneath Cursed Sands
+loc	43971	bcs_riddle_plaque_op	quests/quest_beneathcursedsands	beneathcursedsands.loc	high	bcs stem; Beneath Cursed Sands
+loc	43883	bcs_rocks	quests/quest_beneathcursedsands	beneathcursedsands.loc	high	bcs stem; Beneath Cursed Sands
+loc	43882	bcs_rocks_pickaxe	quests/quest_beneathcursedsands	beneathcursedsands.loc	high	bcs stem; Beneath Cursed Sands
+loc	43927	bcs_sargophagus	quests/quest_beneathcursedsands	beneathcursedsands.loc	high	bcs stem; Beneath Cursed Sands
+loc	43978	bcs_scabaras_plaque	quests/quest_beneathcursedsands	beneathcursedsands.loc	high	bcs stem; Beneath Cursed Sands
+loc	43938	bcs_scabaras_statue	quests/quest_beneathcursedsands	beneathcursedsands.loc	high	bcs stem; Beneath Cursed Sands
+loc	43939	bcs_scabaras_statue02	quests/quest_beneathcursedsands	beneathcursedsands.loc	high	bcs stem; Beneath Cursed Sands
+loc	43940	bcs_scabaras_statue03	quests/quest_beneathcursedsands	beneathcursedsands.loc	high	bcs stem; Beneath Cursed Sands
+loc	43941	bcs_scabaras_statue04	quests/quest_beneathcursedsands	beneathcursedsands.loc	high	bcs stem; Beneath Cursed Sands
+loc	43935	bcs_skeleton_noop1	quests/quest_beneathcursedsands	beneathcursedsands.loc	high	bcs stem; Beneath Cursed Sands
+loc	43936	bcs_skeleton_noop2	quests/quest_beneathcursedsands	beneathcursedsands.loc	high	bcs stem; Beneath Cursed Sands
+loc	43937	bcs_skeleton_noop3	quests/quest_beneathcursedsands	beneathcursedsands.loc	high	bcs stem; Beneath Cursed Sands
+loc	43884	bcs_spade	quests/quest_beneathcursedsands	beneathcursedsands.loc	high	bcs stem; Beneath Cursed Sands
+loc	43885	bcs_spade_gone	quests/quest_beneathcursedsands	beneathcursedsands.loc	high	bcs stem; Beneath Cursed Sands
+loc	43886	bcs_spade_noop	quests/quest_beneathcursedsands	beneathcursedsands.loc	high	bcs stem; Beneath Cursed Sands
+loc	43942	bcs_statue_rubble01	quests/quest_beneathcursedsands	beneathcursedsands.loc	high	bcs stem; Beneath Cursed Sands
+loc	43943	bcs_statue_rubble02	quests/quest_beneathcursedsands	beneathcursedsands.loc	high	bcs stem; Beneath Cursed Sands
+loc	43944	bcs_statue_rubble03	quests/quest_beneathcursedsands	beneathcursedsands.loc	high	bcs stem; Beneath Cursed Sands
+loc	43945	bcs_statue_rubble04	quests/quest_beneathcursedsands	beneathcursedsands.loc	high	bcs stem; Beneath Cursed Sands
+loc	43946	bcs_statue_rubble05	quests/quest_beneathcursedsands	beneathcursedsands.loc	high	bcs stem; Beneath Cursed Sands
+loc	43947	bcs_statue_rubble06	quests/quest_beneathcursedsands	beneathcursedsands.loc	high	bcs stem; Beneath Cursed Sands
+loc	44592	bcs_tomb_altar	quests/quest_beneathcursedsands	beneathcursedsands.loc	high	bcs stem; Beneath Cursed Sands
+loc	43982	bcs_tomb_altar_noop	quests/quest_beneathcursedsands	beneathcursedsands.loc	high	bcs stem; Beneath Cursed Sands
+loc	43983	bcs_tomb_altar_op	quests/quest_beneathcursedsands	beneathcursedsands.loc	high	bcs stem; Beneath Cursed Sands
+loc	43964	bcs_tomb_door_open	quests/quest_beneathcursedsands	beneathcursedsands.loc	high	bcs stem; Beneath Cursed Sands
+loc	43966	bcs_tomb_door_escape	quests/quest_beneathcursedsands	beneathcursedsands.loc	high	bcs stem; Beneath Cursed Sands
+loc	43965	bcs_tomb_door_noop	quests/quest_beneathcursedsands	beneathcursedsands.loc	high	bcs stem; Beneath Cursed Sands
+loc	43918	bcs_tomb_door_overhang	quests/quest_beneathcursedsands	beneathcursedsands.loc	high	bcs stem; Beneath Cursed Sands
+loc	43928	bcs_tomb_dugupsoil01	quests/quest_beneathcursedsands	beneathcursedsands.loc	high	bcs stem; Beneath Cursed Sands
+obj	25870	blade_of_saeldor_infinite_ithell	areas/area_prifddinas	prifddinas.obj	medium	used by prifddinas clan crystal enum
+loc	43929	bcs_tomb_dugupsoil02	quests/quest_beneathcursedsands	beneathcursedsands.loc	high	bcs stem; Beneath Cursed Sands
+loc	43930	bcs_tomb_dugupsoil03	quests/quest_beneathcursedsands	beneathcursedsands.loc	high	bcs stem; Beneath Cursed Sands
+loc	43931	bcs_tomb_dugupsoil04	quests/quest_beneathcursedsands	beneathcursedsands.loc	high	bcs stem; Beneath Cursed Sands
+loc	43932	bcs_tomb_dugupsoil05	quests/quest_beneathcursedsands	beneathcursedsands.loc	high	bcs stem; Beneath Cursed Sands
+loc	43933	bcs_tomb_dugupsoil06	quests/quest_beneathcursedsands	beneathcursedsands.loc	high	bcs stem; Beneath Cursed Sands
+loc	43934	bcs_tomb_dugupsoil07	quests/quest_beneathcursedsands	beneathcursedsands.loc	high	bcs stem; Beneath Cursed Sands
+loc	34917	crystal_tree_tree_claimxp	skill_farming	farming.loc	high	farming tree patch script
+loc	43953	bcs_tomb_entrance_closed	quests/quest_beneathcursedsands	beneathcursedsands.loc	high	bcs stem; Beneath Cursed Sands
+loc	43954	bcs_tomb_entrance_open	quests/quest_beneathcursedsands	beneathcursedsands.loc	high	bcs stem; Beneath Cursed Sands
+loc	43952	bcs_tomb_entrance_closed_noop	quests/quest_beneathcursedsands	beneathcursedsands.loc	high	bcs stem; Beneath Cursed Sands
+loc	43967	bcs_tomb_lever_off	quests/quest_beneathcursedsands	beneathcursedsands.loc	high	bcs stem; Beneath Cursed Sands
+loc	43980	bcs_tomb_urn_noop	quests/quest_beneathcursedsands	beneathcursedsands.loc	high	bcs stem; Beneath Cursed Sands
+loc	43979	bcs_tomb_urn_op	quests/quest_beneathcursedsands	beneathcursedsands.loc	high	bcs stem; Beneath Cursed Sands
+loc	43904	bcs_tomb_wall01	quests/quest_beneathcursedsands	beneathcursedsands.loc	high	bcs stem; Beneath Cursed Sands
+loc	43905	bcs_tomb_wall02	quests/quest_beneathcursedsands	beneathcursedsands.loc	high	bcs stem; Beneath Cursed Sands
+loc	43906	bcs_tomb_wall03	quests/quest_beneathcursedsands	beneathcursedsands.loc	high	bcs stem; Beneath Cursed Sands
+loc	58195	bcs_tomb_wall01_darker	quests/quest_beneathcursedsands	beneathcursedsands.loc	high	bcs stem; Beneath Cursed Sands
+loc	58194	bcs_tomb_wall01_darktop	quests/quest_beneathcursedsands	beneathcursedsands.loc	high	bcs stem; Beneath Cursed Sands
+loc	43907	bcs_tomb_wall03_mirror	quests/quest_beneathcursedsands	beneathcursedsands.loc	high	bcs stem; Beneath Cursed Sands
+loc	43908	bcs_tomb_wall_alcove	quests/quest_beneathcursedsands	beneathcursedsands.loc	high	bcs stem; Beneath Cursed Sands
+loc	43911	bcs_tomb_wall_door_connector	quests/quest_beneathcursedsands	beneathcursedsands.loc	high	bcs stem; Beneath Cursed Sands
+loc	43912	bcs_tomb_wall_door_connector_mirror	quests/quest_beneathcursedsands	beneathcursedsands.loc	high	bcs stem; Beneath Cursed Sands
+loc	43909	bcs_tomb_wall_hole_closed	quests/quest_beneathcursedsands	beneathcursedsands.loc	high	bcs stem; Beneath Cursed Sands
+loc	43910	bcs_tomb_wall_hole_open	quests/quest_beneathcursedsands	beneathcursedsands.loc	high	bcs stem; Beneath Cursed Sands
+loc	43969	bcs_tomb_wall_lever_off	quests/quest_beneathcursedsands	beneathcursedsands.loc	high	bcs stem; Beneath Cursed Sands
+loc	43970	bcs_tomb_wall_lever_on	quests/quest_beneathcursedsands	beneathcursedsands.loc	high	bcs stem; Beneath Cursed Sands
+loc	43913	bcs_tomb_walltop	quests/quest_beneathcursedsands	beneathcursedsands.loc	high	bcs stem; Beneath Cursed Sands
+loc	43914	bcs_tomb_walltop02	quests/quest_beneathcursedsands	beneathcursedsands.loc	high	bcs stem; Beneath Cursed Sands
+loc	43915	bcs_tomb_walltop03	quests/quest_beneathcursedsands	beneathcursedsands.loc	high	bcs stem; Beneath Cursed Sands
+loc	43916	bcs_tomb_walltop04	quests/quest_beneathcursedsands	beneathcursedsands.loc	high	bcs stem; Beneath Cursed Sands
+loc	43917	bcs_tomb_walltop05	quests/quest_beneathcursedsands	beneathcursedsands.loc	high	bcs stem; Beneath Cursed Sands
+loc	43993	bcs_ullek_pillar01	quests/quest_beneathcursedsands	beneathcursedsands.loc	high	bcs stem; Beneath Cursed Sands
+loc	43994	bcs_ullek_pillar02	quests/quest_beneathcursedsands	beneathcursedsands.loc	high	bcs stem; Beneath Cursed Sands
+loc	43995	bcs_ullek_pillar03	quests/quest_beneathcursedsands	beneathcursedsands.loc	high	bcs stem; Beneath Cursed Sands
+loc	43996	bcs_ullek_pillar04	quests/quest_beneathcursedsands	beneathcursedsands.loc	high	bcs stem; Beneath Cursed Sands
+loc	43997	bcs_ullek_pillar05	quests/quest_beneathcursedsands	beneathcursedsands.loc	high	bcs stem; Beneath Cursed Sands
+loc	43998	bcs_ullek_pillar_fallen01	quests/quest_beneathcursedsands	beneathcursedsands.loc	high	bcs stem; Beneath Cursed Sands
+loc	43999	bcs_ullek_pillar_fallen02	quests/quest_beneathcursedsands	beneathcursedsands.loc	high	bcs stem; Beneath Cursed Sands
+loc	44000	bcs_ullek_rubble01	quests/quest_beneathcursedsands	beneathcursedsands.loc	high	bcs stem; Beneath Cursed Sands
+loc	44001	bcs_ullek_rubble02	quests/quest_beneathcursedsands	beneathcursedsands.loc	high	bcs stem; Beneath Cursed Sands
+loc	44002	bcs_ullek_rubble03	quests/quest_beneathcursedsands	beneathcursedsands.loc	high	bcs stem; Beneath Cursed Sands
+loc	43919	bcs_urn_noop01	quests/quest_beneathcursedsands	beneathcursedsands.loc	high	bcs stem; Beneath Cursed Sands
+loc	43920	bcs_urn_noop02	quests/quest_beneathcursedsands	beneathcursedsands.loc	high	bcs stem; Beneath Cursed Sands
+loc	43921	bcs_urn_noop03	quests/quest_beneathcursedsands	beneathcursedsands.loc	high	bcs stem; Beneath Cursed Sands
+loc	43922	bcs_urn_noop04	quests/quest_beneathcursedsands	beneathcursedsands.loc	high	bcs stem; Beneath Cursed Sands
+loc	43923	bcs_urn_noop05	quests/quest_beneathcursedsands	beneathcursedsands.loc	high	bcs stem; Beneath Cursed Sands
+loc	43924	bcs_urn_noop06	quests/quest_beneathcursedsands	beneathcursedsands.loc	high	bcs stem; Beneath Cursed Sands
+loc	43925	bcs_urn_noop07	quests/quest_beneathcursedsands	beneathcursedsands.loc	high	bcs stem; Beneath Cursed Sands
+loc	43926	bcs_urn_noop08	quests/quest_beneathcursedsands	beneathcursedsands.loc	high	bcs stem; Beneath Cursed Sands
+loc	6630	bcs_well	quests/quest_beneathcursedsands	beneathcursedsands.loc	high	bcs stem; Beneath Cursed Sands
+loc	43902	bcs_well_noop	quests/quest_beneathcursedsands	beneathcursedsands.loc	high	bcs stem; Beneath Cursed Sands
+loc	43903	bcs_well_op	quests/quest_beneathcursedsands	beneathcursedsands.loc	high	bcs stem; Beneath Cursed Sands
+loc	26295	bear_shit_in_the_woods	areas/area_wilderness	wilderness.loc	medium	placed wilderness
 loc	14015	bear_skull	stay	-	medium	one unlabeled placement
-loc	417	bed	general	configs/bed.loc	medium	bed placed in many areas
-loc	55083	bed_aldarin01_bunkbed01	areas/area_varlamore	configs/varlamore.loc	high	varlamore town stem; placed varlamore
-loc	56390	bed_aldarin01_bunkbed01_small	areas/area_varlamore	configs/varlamore.loc	high	varlamore town stem; placed varlamore
-loc	56391	bed_aldarin01_bunkbed01_small2	areas/area_varlamore	configs/varlamore.loc	high	varlamore town stem; placed varlamore
-loc	55087	bed_aldarin01_large01	areas/area_varlamore	configs/varlamore.loc	high	varlamore town stem; placed varlamore
-loc	434	bed_bamboo	general	configs/bed.loc	medium	bed placed in many areas
-loc	435	bed_bamboo_mirror	general	configs/bed.loc	medium	bed placed in many areas
-loc	51570	bed_bunk01_imcando01	areas/area_cam_torum	configs/cam_torum.loc	medium	imcando stem; placed cam torum
-loc	48173	bed_bunk01_lassar01	areas/area_lassar_undercity	configs/lassar_undercity.loc	high	lassar stem; placed lassar undercity
-loc	47929	bed_bunk01_lassar01_shadow	areas/area_lassar_undercity	configs/lassar_undercity.loc	high	lassar stem; placed lassar undercity
-loc	52453	bed_civitas01_double01	areas/area_varlamore	configs/varlamore.loc	high	varlamore town stem; placed varlamore
-loc	51528	bed_double01_imcando01	areas/area_cam_torum	configs/cam_torum.loc	medium	imcando stem; placed cam torum
-loc	48172	bed_double01_lassar01	areas/area_lassar_undercity	configs/lassar_undercity.loc	high	lassar stem; placed lassar undercity
-loc	47928	bed_double01_lassar01_shadow	areas/area_lassar_undercity	configs/lassar_undercity.loc	high	lassar stem; placed lassar undercity
-loc	51538	bed_imcando01_basic01	areas/area_cam_torum	configs/cam_torum.loc	medium	imcando stem; placed cam torum
-loc	51539	bed_imcando01_posh01	areas/area_cam_torum	configs/cam_torum.loc	medium	imcando stem; placed cam torum
-loc	2764	beer_store_icon	general	configs/store_icon.loc	medium	map icon placed in many areas
-loc	56961	belladonna_patch_weeds_1_1x1	skill_farming	configs/farming.loc	medium	farming patch
-loc	56962	belladonna_patch_weeds_2_1x1	skill_farming	configs/farming.loc	medium	farming patch
-loc	56963	belladonna_patch_weeds_3_1x1	skill_farming	configs/farming.loc	medium	farming patch
-loc	1106	bench	general	configs/bench.loc	medium	bench placed in many areas
-loc	5615	bench2	general	configs/bench.loc	medium	bench placed in many areas
-loc	52395	bench_stone01_civitas01	areas/area_varlamore	configs/varlamore.loc	high	varlamore town stem; placed varlamore
-loc	48162	bench_stone01_lassar01	areas/area_lassar_undercity	configs/lassar_undercity.loc	high	lassar stem; placed lassar undercity
-loc	47918	bench_stone01_lassar01_shadow	areas/area_lassar_undercity	configs/lassar_undercity.loc	high	lassar stem; placed lassar undercity
-loc	29979	bf_arrows_few	general	configs/battlefront.loc	medium	placed kebos shayzien lovakengj
-loc	29982	bf_arrows_loads	general	configs/battlefront.loc	medium	placed kebos shayzien lovakengj
-loc	29981	bf_arrows_lots	general	configs/battlefront.loc	medium	placed kebos shayzien lovakengj
-loc	29980	bf_arrows_many	general	configs/battlefront.loc	medium	placed kebos shayzien lovakengj
-loc	29986	bf_head_spike1	general	configs/battlefront.loc	medium	placed kebos shayzien lovakengj
-loc	29987	bf_head_spike2	general	configs/battlefront.loc	medium	placed kebos shayzien lovakengj
-loc	29988	bf_head_spike3	general	configs/battlefront.loc	medium	placed kebos shayzien lovakengj
-loc	29989	bf_head_spike4	general	configs/battlefront.loc	medium	placed kebos shayzien lovakengj
-loc	29983	bf_liz_corpse1	general	configs/battlefront.loc	medium	placed kebos shayzien lovakengj
-obj	11382	brut_bronze_spear_p+	skill_combat	configs/combat.obj	low	poisoned hasta weapon
-loc	29984	bf_liz_corpse2	general	configs/battlefront.loc	medium	placed kebos shayzien lovakengj
-loc	29985	bf_liz_corpse3	general	configs/battlefront.loc	medium	placed kebos shayzien lovakengj
-loc	41599	bgsound_bim_dungeon_gentle_wind_atmos	general	configs/bgsound.loc	medium	ambient sound loc in many areas
-loc	41598	bgsound_bim_dungeon_water_atmos	general	configs/bgsound.loc	medium	ambient sound loc in many areas
-loc	16410	bgsound_blustery_wind_1_15	general	configs/bgsound.loc	medium	ambient sound loc in many areas
-loc	16411	bgsound_blustery_wind_2_15	general	configs/bgsound.loc	medium	ambient sound loc in many areas
-loc	33615	bgsound_blustery_wind_3_15	general	configs/bgsound.loc	medium	ambient sound loc in many areas
-loc	33616	bgsound_blustery_wind_4_15	general	configs/bgsound.loc	medium	ambient sound loc in many areas
-loc	37625	bgsound_blustery_wind_1_6	general	configs/bgsound.loc	medium	ambient sound loc in many areas
-loc	37627	bgsound_blustery_wind_3_6	general	configs/bgsound.loc	medium	ambient sound loc in many areas
-loc	8091	palm_tree_claim_xp	skill_farming	configs/farming.loc	high	farming tree patch script
-loc	37628	bgsound_blustery_wind_4_6	general	configs/bgsound.loc	medium	ambient sound loc in many areas
-loc	16407	bgsound_breeze_1_15	general	configs/bgsound.loc	medium	ambient sound loc in many areas
-loc	16408	bgsound_breeze_2_15	general	configs/bgsound.loc	medium	ambient sound loc in many areas
-loc	37623	bgsound_breeze_1_6	general	configs/bgsound.loc	medium	ambient sound loc in many areas
-loc	37624	bgsound_breeze_2_6	general	configs/bgsound.loc	medium	ambient sound loc in many areas
-loc	33621	bgsound_brimstone_dungeon_fire_loop_1	general	configs/bgsound.loc	medium	ambient sound loc in many areas
-loc	33622	bgsound_brimstone_dungeon_fire_loop_2	general	configs/bgsound.loc	medium	ambient sound loc in many areas
-loc	33624	bgsound_brimstone_dungeon_gas_loop_1	general	configs/bgsound.loc	medium	ambient sound loc in many areas
-loc	33625	bgsound_brimstone_dungeon_gas_loop_2	general	configs/bgsound.loc	medium	ambient sound loc in many areas
-loc	33626	bgsound_brimstone_dungeon_gas_loop_3	general	configs/bgsound.loc	medium	ambient sound loc in many areas
-loc	33627	bgsound_brimstone_dungeon_gas_loop_4	general	configs/bgsound.loc	medium	ambient sound loc in many areas
-loc	33628	bgsound_brimstone_dungeon_gas_loop_5	general	configs/bgsound.loc	medium	ambient sound loc in many areas
-loc	33629	bgsound_brimstone_dungeon_gas_loop_6	general	configs/bgsound.loc	medium	ambient sound loc in many areas
-loc	33636	bgsound_brimstone_dungeon_hydra_boss_generator_loop	general	configs/bgsound.loc	medium	ambient sound loc in many areas
-loc	33623	bgsound_brimstone_dungeon_rumble_loop	general	configs/bgsound.loc	medium	ambient sound loc in many areas
-loc	33630	bgsound_brimstone_dungeon_water_flow_loop_1	general	configs/bgsound.loc	medium	ambient sound loc in many areas
-loc	33631	bgsound_brimstone_dungeon_water_flow_loop_2	general	configs/bgsound.loc	medium	ambient sound loc in many areas
-loc	33632	bgsound_brimstone_dungeon_water_flow_loop_3	general	configs/bgsound.loc	medium	ambient sound loc in many areas
-loc	33633	bgsound_brimstone_dungeon_water_flow_loop_4	general	configs/bgsound.loc	medium	ambient sound loc in many areas
-loc	33634	bgsound_brimstone_dungeon_water_flow_loop_5	general	configs/bgsound.loc	medium	ambient sound loc in many areas
-loc	33635	bgsound_brimstone_dungeon_wind_loop	general	configs/bgsound.loc	medium	ambient sound loc in many areas
-loc	16397	bgsound_bubbling_river_10	general	configs/bgsound.loc	medium	ambient sound loc in many areas
-loc	16395	bgsound_bubbling_stream_10	general	configs/bgsound.loc	medium	ambient sound loc in many areas
-loc	16424	bgsound_cave_bubbling_10	general	configs/bgsound.loc	medium	ambient sound loc in many areas
-loc	16425	bgsound_cave_rumbling_loop_10	general	configs/bgsound.loc	medium	ambient sound loc in many areas
-loc	18409	bgsound_cave_rumbling_loop_quieter	general	configs/bgsound.loc	medium	ambient sound loc in many areas
-loc	16417	bgsound_cicadas_1_10	general	configs/bgsound.loc	medium	ambient sound loc in many areas
-loc	16418	bgsound_cicadas_2_10	general	configs/bgsound.loc	medium	ambient sound loc in many areas
-loc	41735	bgsound_clan_hall_clock	areas/area_clan_hall	configs/clan_hall.loc	medium	clan hall stem
-loc	41736	bgsound_clan_hall_fireplace	areas/area_clan_hall	configs/clan_hall.loc	medium	clan hall stem
-loc	41737	bgsound_clan_hall_steam	areas/area_clan_hall	configs/clan_hall.loc	medium	clan hall stem
-loc	50661	bgsound_cooking_loop_2	general	configs/bgsound.loc	medium	ambient sound loc in many areas
-loc	16416	bgsound_creaking_wind_15	general	configs/bgsound.loc	medium	ambient sound loc in many areas
-loc	16419	bgsound_crickets_1_10	general	configs/bgsound.loc	medium	ambient sound loc in many areas
-loc	16420	bgsound_crickets_2_10	general	configs/bgsound.loc	medium	ambient sound loc in many areas
-loc	18407	bgsound_crickets_slow	general	configs/bgsound.loc	medium	ambient sound loc in many areas
-loc	53195	bgsound_crypt_hum_01_church_of_ayaster_crypt	general	configs/bgsound.loc	medium	ambient sound loc in many areas
-loc	53199	bgsound_crypt_wind_01	general	configs/bgsound.loc	medium	ambient sound loc in many areas
-loc	53200	bgsound_crypt_wind_02	general	configs/bgsound.loc	medium	ambient sound loc in many areas
-loc	53201	bgsound_crypt_wind_03	general	configs/bgsound.loc	medium	ambient sound loc in many areas
-loc	53202	bgsound_crypt_wind_04	general	configs/bgsound.loc	medium	ambient sound loc in many areas
-loc	50657	bgsound_detect_human_spells	general	configs/bgsound.loc	medium	ambient sound loc in many areas
-loc	53196	bgsound_egg_mine_wind_01	general	configs/bgsound.loc	medium	ambient sound loc in many areas
-loc	53197	bgsound_egg_mine_wind_02	general	configs/bgsound.loc	medium	ambient sound loc in many areas
-loc	53198	bgsound_egg_mine_wind_03	general	configs/bgsound.loc	medium	ambient sound loc in many areas
-loc	18410	bgsound_elem_machine_rumble	general	configs/bgsound.loc	medium	ambient sound loc in many areas
-loc	18688	bgsound_elem_windtunnel_fanblade	general	configs/bgsound.loc	medium	ambient sound loc in many areas
-loc	16388	bgsound_fire_fierce	general	configs/bgsound.loc	medium	ambient sound loc in many areas
-loc	16389	bgsound_fire_large	general	configs/bgsound.loc	medium	ambient sound loc in many areas
-loc	50658	bgsound_fire_lasers	general	configs/bgsound.loc	medium	ambient sound loc in many areas
-loc	16390	bgsound_fire_med	general	configs/bgsound.loc	medium	ambient sound loc in many areas
-loc	16391	bgsound_fire_small	general	configs/bgsound.loc	medium	ambient sound loc in many areas
-loc	46866	bgsound_fire_small_5	general	configs/bgsound.loc	medium	ambient sound loc in many areas
-loc	18406	bgsound_flag_flutter_1	general	configs/bgsound.loc	medium	ambient sound loc in many areas
-loc	16421	bgsound_frog_10	general	configs/bgsound.loc	medium	ambient sound loc in many areas
-loc	16553	bgsound_gas_hiss	general	configs/bgsound.loc	medium	ambient sound loc in many areas
-loc	58532	bgsound_gentle_island_wind	general	configs/bgsound.loc	medium	ambient sound loc in many areas
-loc	43836	bgsound_gotr_dungeon_water_atmos	minigames/minigame_gotr	configs/gotr.loc	high	gotr stem
-loc	43837	bgsound_gotr_guardian_under_water_loop_02	minigames/minigame_gotr	configs/gotr.loc	high	gotr stem
-loc	16423	bgsound_heartbeat_10	general	configs/bgsound.loc	medium	ambient sound loc in many areas
-loc	16430	bgsound_icy_wind_1_15	general	configs/bgsound.loc	medium	ambient sound loc in many areas
-loc	16431	bgsound_icy_wind_2_15	general	configs/bgsound.loc	medium	ambient sound loc in many areas
-loc	16432	bgsound_icy_wind_3_15	general	configs/bgsound.loc	medium	ambient sound loc in many areas
-loc	16428	bgsound_jungle_ambience_1_15	general	configs/bgsound.loc	medium	ambient sound loc in many areas
-loc	16429	bgsound_jungle_ambience_2_15	general	configs/bgsound.loc	medium	ambient sound loc in many areas
-loc	57651	bgsound_mok_dungeon_water_stream_01	minigames/minigame_dom	configs/dom.loc	medium	mok stem; Mokhaiotl dungeon
-loc	57652	bgsound_mok_dungeon_water_stream_02	minigames/minigame_dom	configs/dom.loc	medium	mok stem; Mokhaiotl dungeon
-loc	16404	bgsound_ocean_1_20	general	configs/bgsound.loc	medium	ambient sound loc in many areas
-loc	16405	bgsound_ocean_2_20	general	configs/bgsound.loc	medium	ambient sound loc in many areas
-loc	16406	bgsound_ocean_3_20	general	configs/bgsound.loc	medium	ambient sound loc in many areas
-loc	16403	bgsound_ocean_gentle_20	general	configs/bgsound.loc	medium	ambient sound loc in many areas
-obj	804	adamnt_thrownaxe	skill_combat	configs/ranged/thrownaxes.obj	high	lostcity thrownaxes; combat dbrows
-loc	53194	bgsound_ocean_gentle_20_church_of_ayaster	general	configs/bgsound.loc	medium	ambient sound loc in many areas
-loc	16412	bgsound_ocean_wind_1_15	general	configs/bgsound.loc	medium	ambient sound loc in many areas
-loc	16413	bgsound_ocean_wind_2_15	general	configs/bgsound.loc	medium	ambient sound loc in many areas
-loc	55806	bgsound_pedestal_heart_multi	general	configs/bgsound.loc	medium	ambient sound loc in many areas
-loc	55805	bgsound_pedestal_heart_multi_nosound	general	configs/bgsound.loc	medium	ambient sound loc in many areas
-loc	50512	bgsound_pedestal_heart_multi_sound	general	configs/bgsound.loc	medium	ambient sound loc in many areas
-loc	49887	bgsound_pog_bubbling_sewer	quests/quest_pathofglouphrie	configs/pathofglouphrie.loc	medium	pog stem; Path of Glouphrie
-loc	49888	bgsound_pog_bubbling_sewer_small_range	quests/quest_pathofglouphrie	configs/pathofglouphrie.loc	medium	pog stem; Path of Glouphrie
-loc	34865	hosdun_entrance_spiral_steps_hole	areas/area_hosidius	configs/hosidius.loc	medium	hosdun stem; placed hosidius
-loc	49621	bgsound_pog_cave_wind	quests/quest_pathofglouphrie	configs/pathofglouphrie.loc	medium	pog stem; Path of Glouphrie
-loc	40762	bgsound_portal_loop_1	general	configs/bgsound.loc	medium	ambient sound loc in many areas
-loc	16554	bgsound_roaring	general	configs/bgsound.loc	medium	ambient sound loc in many areas
-loc	43834	bgsound_rune_altar_ambience	general	configs/bgsound.loc	medium	ambient sound loc in many areas
-loc	16400	bgsound_running_water	general	configs/bgsound.loc	medium	ambient sound loc in many areas
-loc	29462	bgsound_sailing_red_reef_ocean_water_loop_01	sailing	configs/sailing.loc	medium	sailing stem
-loc	16396	bgsound_slow_bubbling_stream_10	general	configs/bgsound.loc	medium	ambient sound loc in many areas
-loc	46868	bgsound_sotn_ice_wind_loop	general	configs/bgsound.loc	medium	ambient sound loc in many areas
-loc	16427	bgsound_stalagtite_dripping_5	general	configs/bgsound.loc	medium	ambient sound loc in many areas
-loc	16426	bgsound_stalagtite_loop_5	general	configs/bgsound.loc	medium	ambient sound loc in many areas
-loc	52839	bgsound_statue_water_pouring_01	general	configs/bgsound.loc	medium	ambient sound loc in many areas
-loc	16392	bgsound_stream_large_20	general	configs/bgsound.loc	medium	ambient sound loc in many areas
-loc	16393	bgsound_stream_medium_20	general	configs/bgsound.loc	medium	ambient sound loc in many areas
-loc	16394	bgsound_stream_small_20	general	configs/bgsound.loc	medium	ambient sound loc in many areas
-loc	16398	bgsound_strong_river_20	general	configs/bgsound.loc	medium	ambient sound loc in many areas
-loc	16409	bgsound_strong_wind_15	general	configs/bgsound.loc	medium	ambient sound loc in many areas
-loc	40763	bgsound_sw_obelisk_pulse	minigames/minigame_soul_wars	configs/soul_wars.loc	medium	soul wars obelisk; isle of souls
-loc	33617	bgsound_swamp_bubble_loop_slow_1	general	configs/bgsound.loc	medium	ambient sound loc in many areas
-loc	33618	bgsound_swamp_bubble_loop_slow_2	general	configs/bgsound.loc	medium	ambient sound loc in many areas
-loc	33619	bgsound_swamp_bubble_loop_slow_3	general	configs/bgsound.loc	medium	ambient sound loc in many areas
-loc	33620	bgsound_swamp_bubble_loop_slow_4	general	configs/bgsound.loc	medium	ambient sound loc in many areas
-loc	16422	bgsound_toad_10	general	configs/bgsound.loc	medium	ambient sound loc in many areas
-loc	18408	bgsound_toad_slow	general	configs/bgsound.loc	medium	ambient sound loc in many areas
-loc	21807	bgsound_tol_bubbling	general	configs/bgsound.loc	medium	ambient sound loc in many areas
-loc	21806	bgsound_tol_low_hum	general	configs/bgsound.loc	medium	ambient sound loc in many areas
-loc	43833	bgsound_tote_magic_hum	quests/quest_templeoftheeye	configs/templeoftheeye.loc	low	tote stem; Temple of the Eye
-loc	46867	bgsound_tote_magic_hum_5	quests/quest_templeoftheeye	configs/templeoftheeye.loc	low	tote stem; Temple of the Eye
-loc	18138	bgsound_trickling_water	general	configs/bgsound.loc	medium	ambient sound loc in many areas
-loc	16399	bgsound_underground_river_10	general	configs/bgsound.loc	medium	ambient sound loc in many areas
-loc	18405	bgsound_underground_river_smallrange	general	configs/bgsound.loc	medium	ambient sound loc in many areas
-loc	54061	bgsound_underground_water	general	configs/bgsound.loc	medium	ambient sound loc in many areas
-loc	16402	bgsound_underwater_loop_1	general	configs/bgsound.loc	medium	ambient sound loc in many areas
+loc	417	bed	general	bed.loc	medium	bed placed in many areas
+loc	55083	bed_aldarin01_bunkbed01	areas/area_varlamore	varlamore.loc	high	varlamore town stem; placed varlamore
+loc	56390	bed_aldarin01_bunkbed01_small	areas/area_varlamore	varlamore.loc	high	varlamore town stem; placed varlamore
+loc	56391	bed_aldarin01_bunkbed01_small2	areas/area_varlamore	varlamore.loc	high	varlamore town stem; placed varlamore
+loc	55087	bed_aldarin01_large01	areas/area_varlamore	varlamore.loc	high	varlamore town stem; placed varlamore
+loc	434	bed_bamboo	general	bed.loc	medium	bed placed in many areas
+loc	435	bed_bamboo_mirror	general	bed.loc	medium	bed placed in many areas
+loc	51570	bed_bunk01_imcando01	areas/area_cam_torum	cam_torum.loc	medium	imcando stem; placed cam torum
+loc	48173	bed_bunk01_lassar01	areas/area_lassar_undercity	lassar_undercity.loc	high	lassar stem; placed lassar undercity
+loc	47929	bed_bunk01_lassar01_shadow	areas/area_lassar_undercity	lassar_undercity.loc	high	lassar stem; placed lassar undercity
+loc	52453	bed_civitas01_double01	areas/area_varlamore	varlamore.loc	high	varlamore town stem; placed varlamore
+loc	51528	bed_double01_imcando01	areas/area_cam_torum	cam_torum.loc	medium	imcando stem; placed cam torum
+loc	48172	bed_double01_lassar01	areas/area_lassar_undercity	lassar_undercity.loc	high	lassar stem; placed lassar undercity
+loc	47928	bed_double01_lassar01_shadow	areas/area_lassar_undercity	lassar_undercity.loc	high	lassar stem; placed lassar undercity
+loc	51538	bed_imcando01_basic01	areas/area_cam_torum	cam_torum.loc	medium	imcando stem; placed cam torum
+loc	51539	bed_imcando01_posh01	areas/area_cam_torum	cam_torum.loc	medium	imcando stem; placed cam torum
+loc	2764	beer_store_icon	general	store_icon.loc	medium	map icon placed in many areas
+loc	56961	belladonna_patch_weeds_1_1x1	skill_farming	farming.loc	medium	farming patch
+loc	56962	belladonna_patch_weeds_2_1x1	skill_farming	farming.loc	medium	farming patch
+loc	56963	belladonna_patch_weeds_3_1x1	skill_farming	farming.loc	medium	farming patch
+loc	1106	bench	general	bench.loc	medium	bench placed in many areas
+loc	5615	bench2	general	bench.loc	medium	bench placed in many areas
+loc	52395	bench_stone01_civitas01	areas/area_varlamore	varlamore.loc	high	varlamore town stem; placed varlamore
+loc	48162	bench_stone01_lassar01	areas/area_lassar_undercity	lassar_undercity.loc	high	lassar stem; placed lassar undercity
+loc	47918	bench_stone01_lassar01_shadow	areas/area_lassar_undercity	lassar_undercity.loc	high	lassar stem; placed lassar undercity
+loc	29979	bf_arrows_few	general	battlefront.loc	medium	placed kebos shayzien lovakengj
+loc	29982	bf_arrows_loads	general	battlefront.loc	medium	placed kebos shayzien lovakengj
+loc	29981	bf_arrows_lots	general	battlefront.loc	medium	placed kebos shayzien lovakengj
+loc	29980	bf_arrows_many	general	battlefront.loc	medium	placed kebos shayzien lovakengj
+loc	29986	bf_head_spike1	general	battlefront.loc	medium	placed kebos shayzien lovakengj
+loc	29987	bf_head_spike2	general	battlefront.loc	medium	placed kebos shayzien lovakengj
+loc	29988	bf_head_spike3	general	battlefront.loc	medium	placed kebos shayzien lovakengj
+loc	29989	bf_head_spike4	general	battlefront.loc	medium	placed kebos shayzien lovakengj
+loc	29983	bf_liz_corpse1	general	battlefront.loc	medium	placed kebos shayzien lovakengj
+obj	11382	brut_bronze_spear_p+	skill_combat	combat.obj	low	poisoned hasta weapon
+loc	29984	bf_liz_corpse2	general	battlefront.loc	medium	placed kebos shayzien lovakengj
+loc	29985	bf_liz_corpse3	general	battlefront.loc	medium	placed kebos shayzien lovakengj
+loc	41599	bgsound_bim_dungeon_gentle_wind_atmos	general	bgsound.loc	medium	ambient sound loc in many areas
+loc	41598	bgsound_bim_dungeon_water_atmos	general	bgsound.loc	medium	ambient sound loc in many areas
+loc	16410	bgsound_blustery_wind_1_15	general	bgsound.loc	medium	ambient sound loc in many areas
+loc	16411	bgsound_blustery_wind_2_15	general	bgsound.loc	medium	ambient sound loc in many areas
+loc	33615	bgsound_blustery_wind_3_15	general	bgsound.loc	medium	ambient sound loc in many areas
+loc	33616	bgsound_blustery_wind_4_15	general	bgsound.loc	medium	ambient sound loc in many areas
+loc	37625	bgsound_blustery_wind_1_6	general	bgsound.loc	medium	ambient sound loc in many areas
+loc	37627	bgsound_blustery_wind_3_6	general	bgsound.loc	medium	ambient sound loc in many areas
+loc	8091	palm_tree_claim_xp	skill_farming	farming.loc	high	farming tree patch script
+loc	37628	bgsound_blustery_wind_4_6	general	bgsound.loc	medium	ambient sound loc in many areas
+loc	16407	bgsound_breeze_1_15	general	bgsound.loc	medium	ambient sound loc in many areas
+loc	16408	bgsound_breeze_2_15	general	bgsound.loc	medium	ambient sound loc in many areas
+loc	37623	bgsound_breeze_1_6	general	bgsound.loc	medium	ambient sound loc in many areas
+loc	37624	bgsound_breeze_2_6	general	bgsound.loc	medium	ambient sound loc in many areas
+loc	33621	bgsound_brimstone_dungeon_fire_loop_1	general	bgsound.loc	medium	ambient sound loc in many areas
+loc	33622	bgsound_brimstone_dungeon_fire_loop_2	general	bgsound.loc	medium	ambient sound loc in many areas
+loc	33624	bgsound_brimstone_dungeon_gas_loop_1	general	bgsound.loc	medium	ambient sound loc in many areas
+loc	33625	bgsound_brimstone_dungeon_gas_loop_2	general	bgsound.loc	medium	ambient sound loc in many areas
+loc	33626	bgsound_brimstone_dungeon_gas_loop_3	general	bgsound.loc	medium	ambient sound loc in many areas
+loc	33627	bgsound_brimstone_dungeon_gas_loop_4	general	bgsound.loc	medium	ambient sound loc in many areas
+loc	33628	bgsound_brimstone_dungeon_gas_loop_5	general	bgsound.loc	medium	ambient sound loc in many areas
+loc	33629	bgsound_brimstone_dungeon_gas_loop_6	general	bgsound.loc	medium	ambient sound loc in many areas
+loc	33636	bgsound_brimstone_dungeon_hydra_boss_generator_loop	general	bgsound.loc	medium	ambient sound loc in many areas
+loc	33623	bgsound_brimstone_dungeon_rumble_loop	general	bgsound.loc	medium	ambient sound loc in many areas
+loc	33630	bgsound_brimstone_dungeon_water_flow_loop_1	general	bgsound.loc	medium	ambient sound loc in many areas
+loc	33631	bgsound_brimstone_dungeon_water_flow_loop_2	general	bgsound.loc	medium	ambient sound loc in many areas
+loc	33632	bgsound_brimstone_dungeon_water_flow_loop_3	general	bgsound.loc	medium	ambient sound loc in many areas
+loc	33633	bgsound_brimstone_dungeon_water_flow_loop_4	general	bgsound.loc	medium	ambient sound loc in many areas
+loc	33634	bgsound_brimstone_dungeon_water_flow_loop_5	general	bgsound.loc	medium	ambient sound loc in many areas
+loc	33635	bgsound_brimstone_dungeon_wind_loop	general	bgsound.loc	medium	ambient sound loc in many areas
+loc	16397	bgsound_bubbling_river_10	general	bgsound.loc	medium	ambient sound loc in many areas
+loc	16395	bgsound_bubbling_stream_10	general	bgsound.loc	medium	ambient sound loc in many areas
+loc	16424	bgsound_cave_bubbling_10	general	bgsound.loc	medium	ambient sound loc in many areas
+loc	16425	bgsound_cave_rumbling_loop_10	general	bgsound.loc	medium	ambient sound loc in many areas
+loc	18409	bgsound_cave_rumbling_loop_quieter	general	bgsound.loc	medium	ambient sound loc in many areas
+loc	16417	bgsound_cicadas_1_10	general	bgsound.loc	medium	ambient sound loc in many areas
+loc	16418	bgsound_cicadas_2_10	general	bgsound.loc	medium	ambient sound loc in many areas
+loc	41735	bgsound_clan_hall_clock	areas/area_clan_hall	clan_hall.loc	medium	clan hall stem
+loc	41736	bgsound_clan_hall_fireplace	areas/area_clan_hall	clan_hall.loc	medium	clan hall stem
+loc	41737	bgsound_clan_hall_steam	areas/area_clan_hall	clan_hall.loc	medium	clan hall stem
+loc	50661	bgsound_cooking_loop_2	general	bgsound.loc	medium	ambient sound loc in many areas
+loc	16416	bgsound_creaking_wind_15	general	bgsound.loc	medium	ambient sound loc in many areas
+loc	16419	bgsound_crickets_1_10	general	bgsound.loc	medium	ambient sound loc in many areas
+loc	16420	bgsound_crickets_2_10	general	bgsound.loc	medium	ambient sound loc in many areas
+loc	18407	bgsound_crickets_slow	general	bgsound.loc	medium	ambient sound loc in many areas
+loc	53195	bgsound_crypt_hum_01_church_of_ayaster_crypt	general	bgsound.loc	medium	ambient sound loc in many areas
+loc	53199	bgsound_crypt_wind_01	general	bgsound.loc	medium	ambient sound loc in many areas
+loc	53200	bgsound_crypt_wind_02	general	bgsound.loc	medium	ambient sound loc in many areas
+loc	53201	bgsound_crypt_wind_03	general	bgsound.loc	medium	ambient sound loc in many areas
+loc	53202	bgsound_crypt_wind_04	general	bgsound.loc	medium	ambient sound loc in many areas
+loc	50657	bgsound_detect_human_spells	general	bgsound.loc	medium	ambient sound loc in many areas
+loc	53196	bgsound_egg_mine_wind_01	general	bgsound.loc	medium	ambient sound loc in many areas
+loc	53197	bgsound_egg_mine_wind_02	general	bgsound.loc	medium	ambient sound loc in many areas
+loc	53198	bgsound_egg_mine_wind_03	general	bgsound.loc	medium	ambient sound loc in many areas
+loc	18410	bgsound_elem_machine_rumble	general	bgsound.loc	medium	ambient sound loc in many areas
+loc	18688	bgsound_elem_windtunnel_fanblade	general	bgsound.loc	medium	ambient sound loc in many areas
+loc	16388	bgsound_fire_fierce	general	bgsound.loc	medium	ambient sound loc in many areas
+loc	16389	bgsound_fire_large	general	bgsound.loc	medium	ambient sound loc in many areas
+loc	50658	bgsound_fire_lasers	general	bgsound.loc	medium	ambient sound loc in many areas
+loc	16390	bgsound_fire_med	general	bgsound.loc	medium	ambient sound loc in many areas
+loc	16391	bgsound_fire_small	general	bgsound.loc	medium	ambient sound loc in many areas
+loc	46866	bgsound_fire_small_5	general	bgsound.loc	medium	ambient sound loc in many areas
+loc	18406	bgsound_flag_flutter_1	general	bgsound.loc	medium	ambient sound loc in many areas
+loc	16421	bgsound_frog_10	general	bgsound.loc	medium	ambient sound loc in many areas
+loc	16553	bgsound_gas_hiss	general	bgsound.loc	medium	ambient sound loc in many areas
+loc	58532	bgsound_gentle_island_wind	general	bgsound.loc	medium	ambient sound loc in many areas
+loc	43836	bgsound_gotr_dungeon_water_atmos	minigames/minigame_gotr	gotr.loc	high	gotr stem
+loc	43837	bgsound_gotr_guardian_under_water_loop_02	minigames/minigame_gotr	gotr.loc	high	gotr stem
+loc	16423	bgsound_heartbeat_10	general	bgsound.loc	medium	ambient sound loc in many areas
+loc	16430	bgsound_icy_wind_1_15	general	bgsound.loc	medium	ambient sound loc in many areas
+loc	16431	bgsound_icy_wind_2_15	general	bgsound.loc	medium	ambient sound loc in many areas
+loc	16432	bgsound_icy_wind_3_15	general	bgsound.loc	medium	ambient sound loc in many areas
+loc	16428	bgsound_jungle_ambience_1_15	general	bgsound.loc	medium	ambient sound loc in many areas
+loc	16429	bgsound_jungle_ambience_2_15	general	bgsound.loc	medium	ambient sound loc in many areas
+loc	57651	bgsound_mok_dungeon_water_stream_01	minigames/minigame_dom	dom.loc	medium	mok stem; Mokhaiotl dungeon
+loc	57652	bgsound_mok_dungeon_water_stream_02	minigames/minigame_dom	dom.loc	medium	mok stem; Mokhaiotl dungeon
+loc	16404	bgsound_ocean_1_20	general	bgsound.loc	medium	ambient sound loc in many areas
+loc	16405	bgsound_ocean_2_20	general	bgsound.loc	medium	ambient sound loc in many areas
+loc	16406	bgsound_ocean_3_20	general	bgsound.loc	medium	ambient sound loc in many areas
+loc	16403	bgsound_ocean_gentle_20	general	bgsound.loc	medium	ambient sound loc in many areas
+obj	804	adamnt_thrownaxe	skill_combat	ranged/thrownaxes.obj	high	lostcity thrownaxes; combat dbrows
+loc	53194	bgsound_ocean_gentle_20_church_of_ayaster	general	bgsound.loc	medium	ambient sound loc in many areas
+loc	16412	bgsound_ocean_wind_1_15	general	bgsound.loc	medium	ambient sound loc in many areas
+loc	16413	bgsound_ocean_wind_2_15	general	bgsound.loc	medium	ambient sound loc in many areas
+loc	55806	bgsound_pedestal_heart_multi	general	bgsound.loc	medium	ambient sound loc in many areas
+loc	55805	bgsound_pedestal_heart_multi_nosound	general	bgsound.loc	medium	ambient sound loc in many areas
+loc	50512	bgsound_pedestal_heart_multi_sound	general	bgsound.loc	medium	ambient sound loc in many areas
+loc	49887	bgsound_pog_bubbling_sewer	quests/quest_pathofglouphrie	pathofglouphrie.loc	medium	pog stem; Path of Glouphrie
+loc	49888	bgsound_pog_bubbling_sewer_small_range	quests/quest_pathofglouphrie	pathofglouphrie.loc	medium	pog stem; Path of Glouphrie
+loc	34865	hosdun_entrance_spiral_steps_hole	areas/area_hosidius	hosidius.loc	medium	hosdun stem; placed hosidius
+loc	49621	bgsound_pog_cave_wind	quests/quest_pathofglouphrie	pathofglouphrie.loc	medium	pog stem; Path of Glouphrie
+loc	40762	bgsound_portal_loop_1	general	bgsound.loc	medium	ambient sound loc in many areas
+loc	16554	bgsound_roaring	general	bgsound.loc	medium	ambient sound loc in many areas
+loc	43834	bgsound_rune_altar_ambience	general	bgsound.loc	medium	ambient sound loc in many areas
+loc	16400	bgsound_running_water	general	bgsound.loc	medium	ambient sound loc in many areas
+loc	29462	bgsound_sailing_red_reef_ocean_water_loop_01	sailing	sailing.loc	medium	sailing stem
+loc	16396	bgsound_slow_bubbling_stream_10	general	bgsound.loc	medium	ambient sound loc in many areas
+loc	46868	bgsound_sotn_ice_wind_loop	general	bgsound.loc	medium	ambient sound loc in many areas
+loc	16427	bgsound_stalagtite_dripping_5	general	bgsound.loc	medium	ambient sound loc in many areas
+loc	16426	bgsound_stalagtite_loop_5	general	bgsound.loc	medium	ambient sound loc in many areas
+loc	52839	bgsound_statue_water_pouring_01	general	bgsound.loc	medium	ambient sound loc in many areas
+loc	16392	bgsound_stream_large_20	general	bgsound.loc	medium	ambient sound loc in many areas
+loc	16393	bgsound_stream_medium_20	general	bgsound.loc	medium	ambient sound loc in many areas
+loc	16394	bgsound_stream_small_20	general	bgsound.loc	medium	ambient sound loc in many areas
+loc	16398	bgsound_strong_river_20	general	bgsound.loc	medium	ambient sound loc in many areas
+loc	16409	bgsound_strong_wind_15	general	bgsound.loc	medium	ambient sound loc in many areas
+loc	40763	bgsound_sw_obelisk_pulse	minigames/minigame_soul_wars	soul_wars.loc	medium	soul wars obelisk; isle of souls
+loc	33617	bgsound_swamp_bubble_loop_slow_1	general	bgsound.loc	medium	ambient sound loc in many areas
+loc	33618	bgsound_swamp_bubble_loop_slow_2	general	bgsound.loc	medium	ambient sound loc in many areas
+loc	33619	bgsound_swamp_bubble_loop_slow_3	general	bgsound.loc	medium	ambient sound loc in many areas
+loc	33620	bgsound_swamp_bubble_loop_slow_4	general	bgsound.loc	medium	ambient sound loc in many areas
+loc	16422	bgsound_toad_10	general	bgsound.loc	medium	ambient sound loc in many areas
+loc	18408	bgsound_toad_slow	general	bgsound.loc	medium	ambient sound loc in many areas
+loc	21807	bgsound_tol_bubbling	general	bgsound.loc	medium	ambient sound loc in many areas
+loc	21806	bgsound_tol_low_hum	general	bgsound.loc	medium	ambient sound loc in many areas
+loc	43833	bgsound_tote_magic_hum	quests/quest_templeoftheeye	templeoftheeye.loc	low	tote stem; Temple of the Eye
+loc	46867	bgsound_tote_magic_hum_5	quests/quest_templeoftheeye	templeoftheeye.loc	low	tote stem; Temple of the Eye
+loc	18138	bgsound_trickling_water	general	bgsound.loc	medium	ambient sound loc in many areas
+loc	16399	bgsound_underground_river_10	general	bgsound.loc	medium	ambient sound loc in many areas
+loc	18405	bgsound_underground_river_smallrange	general	bgsound.loc	medium	ambient sound loc in many areas
+loc	54061	bgsound_underground_water	general	bgsound.loc	medium	ambient sound loc in many areas
+loc	16402	bgsound_underwater_loop_1	general	bgsound.loc	medium	ambient sound loc in many areas

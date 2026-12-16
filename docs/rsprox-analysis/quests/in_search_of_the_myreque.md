@@ -13,7 +13,7 @@ rebuilt here from the recording; a branch no session takes is the OSRS wiki tran
 (`Transcript:In_Search_of_the_Myreque`, fetched 2026-11-21; itself an older text than the
 recording) and is marked `[wiki]` in the scripts, mood unverified.
 
-Files: `OSRS-Content/osrs-content/server/scripts/osrs243/quests/quest_routequest/`
+Files: `OSRS-Content/osrs-content/scripts/quests/quest_routequest/osrs243/`
 `scripts/routequest_start_and_route.rs2` (Vanstrom, Cyreg, boats, bridge, Curpile, doors),
 `scripts/routequest_hideout.rs2` (cave mouths, members, Veliaf, ambush, hound, way out, Stranger,
 completion), `scripts/routequest_shared.rs2` (fades, boxes, the copy, the lock, the hooks),
@@ -83,11 +83,11 @@ Both words are `scope=perm, transmit=yes` (4633 logs in with all of 388 restored
 | 1835 .. 2102 | Curpile Fyod | **this content** |
 | 2111..2138 | freedomfighterentrancer / undergroundentrancel | **this content** (doors) |
 | 2148 | thrttavernbasementfalsewall at stage 60 | **this content**: "You search the wall but don't find anything of note." |
-| 2152, 2154 | crate3 / crate3_old (basement) | generic crates: crate3 was bound, crate3_old was NOT (fixed in general_use/scripts/crates.rs2) |
+| 2152, 2154 | crate3 / crate3_old (basement) | generic crates: crate3 was bound, crate3_old was NOT (fixed in general_use/osrs243/crates.rs2) |
 | 2166, 2168 | a giant rat (attack, special) | generic combat, the recorder's kit (magic shortbow (i)) |
 | 2184 | route_cavewalltunnel (in) | **this content** |
 | 2202..2223 | the six Myreque | **this content** |
-| 2230..2239 | burgh_chest_closed / open (garlic) | **In Aid of the Myreque's** garlic chest: now bound (quest_inaidofthemyreque/scripts/myreque2_hideout.rs2): Open = general_use `~open_chest` (L+2 human_openchest + chest_open, L+3 the open chest), Search = C human_closechest + chest_close, C+2 "You search the chest..." / "...you find a bulb of garlic which you add to your inventory.", a garlic, myq2_garlic_chest + 1 (0 -> 1 -> 2, saved). Unrecorded: Close, the open chest's lifetime (300 ticks), a full backpack, the varbit past 2 (capped at 3) |
+| 2230..2239 | burgh_chest_closed / open (garlic) | **In Aid of the Myreque's** garlic chest: now bound (quest_inaidofthemyreque/osrs243/myreque2_hideout.rs2): Open = general_use `~open_chest` (L+2 human_openchest + chest_open, L+3 the open chest), Search = C human_closechest + chest_close, C+2 "You search the chest..." / "...you find a bulb of garlic which you add to your inventory.", a garlic, myq2_garlic_chest + 1 (0 -> 1 -> 2, saved). Unrecorded: Close, the open chest's lifetime (300 ticks), a full backpack, the varbit past 2 (capped at 3) |
 | 2555..2560 | the hound (Attack), prayers | **this content** (fight); prayers generic |
 | 2566 | route_cavewalltunnel_escape | **this content** (escape) |
 | 2578 | logout | client |

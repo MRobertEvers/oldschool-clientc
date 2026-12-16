@@ -1,6 +1,6 @@
 
 
-> **2026-12 note:** the content-lane machinery this document is written against (a per-lane directory with a descriptor, default-definition seams, overlay caches, `stage_summoning_overlay.py`, the `torirsserver-*-summoning` targets) is gone. Summoning is part of the `torirs_extras` world (`configs/torirs_extras/summoning/`, `<kind>/torirs_extras/`, `server/scripts/torirs_extras/summoning/`); read the torirs_extras world wherever the text says "the ported lane". The text is kept as the design history of the port.
+> **2026-12 note:** the content-lane machinery this document is written against (a per-lane directory with a descriptor, default-definition seams, overlay caches, `stage_summoning_overlay.py`, the `torirsserver-*-summoning` targets) is gone. Summoning is part of the `torirs_extras` world (`configs/torirs_extras/summoning/`, `<kind>/torirs_extras/`, `scripts/skill_summoning/torirs_extras/`); read the torirs_extras world wherever the text says "the ported lane". The text is kept as the design history of the port.
 
 > **Binding corrections for every design below:** an OSRS239 NPC_INFO v5 add carries a 16-bit
 > per-client NPC index (`0xffff` terminator), then a 14-bit initial NPC definition. For definition
@@ -18,7 +18,7 @@
 # 530 → 239 asset import pipeline — design
 
 > **Layout note (2026-12-15).** Parts of this page predate the current content layout: every
-> record is now authored whole in one home under `server/scripts/<rev>/<area or feature>/configs/`,
+> record is now authored whole in one home under `scripts/<area or feature>/<rev>/`,
 > named by `pack/<world>/<type>.packsources` (docs/PACK_REVCONFIG.md, "The content layout as it is").
 > Where it names a `configs/<rev>/all.<type>` export, a `*.generated.<type>` layer or a tracked
 > `_unpack`, read the record in its home; a server-only param is a `server_param=` line.
@@ -88,7 +88,7 @@ to_rev     = osrs239
 to_tree    = OSRS-Content/osrs-content
 dest       = <a folder under to_tree, e.g. scape2009_summoning> ; asset paths
                                             ; (<kind>/<dest>/) and <dest>/{configs,pack}
-configs    = server/scripts/torirs_extras/summoning/configs
+configs    = scripts/skill_summoning/torirs_extras
 ledger     = port/scape2009_530.map
 
 [export:npc]
@@ -608,7 +608,7 @@ Client headroom is exact: `src/game/rs_player_stats.h:11` `#define RS_PLAYER_STA
 
 - `src/game/rs_player_stats.c:76-89` — `RS_SKILL_{DEFENCE,HITPOINTS,PRAYER,ATTACK,STRENGTH,RANGED,MAGIC}` only.
 - `src/torirsserver/torirs_server_combat.c:913-925` — `TORIRSSERVER_STAT_{DEFENCE,HITPOINTS,PRAYER,ATTACK,STRENGTH}` only.
-- `server/scripts/osrs243/player/scripts/combat_level.rs2:5-11` — `stat_base(defence|hitpoints|prayer|attack|strength|ranged|magic)` only.
+- `scripts/player/osrs243/combat_level.rs2:5-11` — `stat_base(defence|hitpoints|prayer|attack|strength|ranged|magic)` only.
 
 **No change, and no risk.** Add a regression assertion anyway (§7).
 
@@ -856,8 +856,8 @@ Ranked, all of them real:
 - 860 draws none of itself. Everything is clientscript **1902** → `if_setonresize("script1903(...)")` → **1904**, which lays out the window and builds every row.
 - Selection state is **client varcs, not varbits**: `%varcint1172` = skill (an `enum_681` **slot**, 1..24), `%varcint1173` = subsection id. (The rev-530 `varbit 3288/3289` in the recon is 2009scape's, not this cache's.)
 - Server side already exists and is complete for 24 skills:
-  - `server/scripts/osrs243/interface_skill_guide/configs/skill_guide.constant` — `^clientscript_skill_guide_init = 1902`, `^skill_guide_tab_default = 0`, `^skill_guide_attack..^skill_guide_sailing = 1..24`
-  - `server/scripts/osrs243/interface_skill_guide/scripts/skill_guide.rs2` — `[proc,skill_guide_login]` with 24 `if_setevents(stats:<skill>, 0, 0, ^if_event_op2)`, `[proc,skill_guide_open](int $skill)` = `if_opensub(toplevel_osrs_stretch:mainmodal, skill_guide_v2, 0)` **then** `runclientscript*(1902)($skill, 0, 0, 0)` (order load-bearing), and 24 `[if_button2,stats:<skill>]` handlers.
+  - `scripts/interface_skill_guide/osrs243/skill_guide.constant` — `^clientscript_skill_guide_init = 1902`, `^skill_guide_tab_default = 0`, `^skill_guide_attack..^skill_guide_sailing = 1..24`
+  - `scripts/interface_skill_guide/osrs243/skill_guide.rs2` — `[proc,skill_guide_login]` with 24 `if_setevents(stats:<skill>, 0, 0, ^if_event_op2)`, `[proc,skill_guide_open](int $skill)` = `if_opensub(toplevel_osrs_stretch:mainmodal, skill_guide_v2, 0)` **then** `runclientscript*(1902)($skill, 0, 0, 0)` (order load-bearing), and 24 `[if_button2,stats:<skill>]` handlers.
 
 ### 4.2 Where the content lives — two cache dbtables, keyed by slot
 
@@ -909,7 +909,7 @@ values=6:0:1
 
 ### 4.3 The exact records to add
 
-**Constants + arming** (`server/scripts/osrs243/interface_skill_guide/`):
+**Constants + arming** (`scripts/interface_skill_guide/osrs243/`):
 ```
 ^skill_guide_summoning = 25
 if_setevents(stats:summoning, 0, 0, ^if_event_op2);
@@ -1001,7 +1001,7 @@ the vacant target id 229 and records the 222→229 translation in `port/summonin
 Measured in `3rd/rscache/tools/cachepack/cp_merge.c:300-380`: **arity is observed from rank 0**, and *"a key rank 0 states more than once is a list: append, never replace."* `enum_681` states `val=` 24 times in `configs/osrs243/all.enum` (rank 0), so `val` is multi-valued for enums, so a rank-1 block:
 
 ```ini
-; OSRS-Content/osrs-content/server/scripts/torirs_extras/summoning/configs/summoning.enum
+; OSRS-Content/osrs-content/scripts/skill_summoning/torirs_extras/summoning.enum
 ; Policy: 2009scape Skills.java (SUMMONING) — remapped to stat 24, see docs/SUMMONING_PORT.md
 [enum_681]
 val=25,24
@@ -1020,7 +1020,7 @@ Tree layout:
 
 ```
 OSRS-Content/osrs-content/
-  server/scripts/torirs_extras/summoning/
+  scripts/skill_summoning/torirs_extras/
     configs/  summoning.enum          # the 8 enum overlays above
               summoning.constant      # ^summoning_enabled, ^skill_guide_summoning
               summoning.varp          # server-side runtime state
@@ -1035,7 +1035,7 @@ OSRS-Content/osrs-content/
 
 Provenance marking follows the tree's actual convention (measured: 1,101 files say `ported`, 295 say `2009scape`, zero directories are provenance-named — but `port_lostcity`'s `areas/area_ported` default is the one precedent): **a `// Policy: 2009scape <Class>.java` header on every file**, plus the directory name, plus a `port/summoning_530.map` ledger wired into `make -C src test-port`.
 
-Records that *must* live in shared files (the 25th cell in `stats.if`, the `case 24` in `script_8950.cs2`) get a `// ported: 2009scape Summoning — see server/scripts/torirs_extras/summoning/` comment. `content.ini`'s existing-but-unused `names = imported` value ("a foreign revision's table — every line is a *claim*") is the right register marker for any name table crawled out of the 530 cache.
+Records that *must* live in shared files (the 25th cell in `stats.if`, the `case 24` in `script_8950.cs2`) get a `// ported: 2009scape Summoning — see scripts/skill_summoning/torirs_extras/` comment. `content.ini`'s existing-but-unused `names = imported` value ("a foreign revision's table — every line is a *claim*") is the right register marker for any name table crawled out of the 530 cache.
 
 ### 5.2 Prerequisite: `varbit` must be allowed to grow
 
@@ -1060,7 +1060,7 @@ The gate varbit is then `content_restrict_summoning_serverside`: `basevar=conten
 | layer | mechanism | what it gates | cost |
 |---|---|---|---|
 | **1. bake** (primary) | which cache is baked / booted. `manifests/manifest_osrs239.ini` → pristine `cache.osrs239` = flag-off client, for free. `make -C src torirsserver-cache TORIRSSERVER_CACHE_DIR=$PWD/cache.osrs239.summoning` + `manifests/manifest_osrs239_summoning.ini` = flag-on. | every client-visible record: the 25th cell, the enums, the guide rows, the orb, the sprites | zero new mechanism |
-| **2. server** | `^summoning_enabled` in `torirs_extras/summoning/configs/summoning.constant`, tested at the top of every ported entry point; plus the one C branch in §2 gating the stat-24 transmit | all server behaviour, and third-party-client safety | one constant + one `if` |
+| **2. server** | `^summoning_enabled` in `skill_summoning/torirs_extras/summoning.constant`, tested at the top of every ported entry point; plus the one C branch in §2 gating the stat-24 transmit | all server behaviour, and third-party-client safety | one constant + one `if` |
 | **3. in-cache soft gate** (polish) | `script_8950` `case 24` → `content_restrict_summoning_serverside` on varp 4940 bit 1 | lets **one** baked cache ship both states: cell greys out, Total level excludes it, guide still opens | needs §5.2 |
 
 Layers 1+2 are sufficient and cheap. Layer 3 is what you want once the port is real, because the tab and the totals already listen on varp 4940 (measured) and repaint the instant the bit flips.
@@ -1093,17 +1093,17 @@ Edits:
 
 Measured: **all 70 xpdrops-touching scripts compile from the tree, 0 failures.** Trigger-list ceilings are not at risk (`RS_CS2_HOST_TRANSMIT_TRIGGER_MAX = 32`; script 393's longest list is 25 varps).
 
-Server side: `xp_drops` is mounted by `server/scripts/osrs243/interface_orbs/scripts/orbs.rs2:41-68` behind `%xpdrops_enabled` — nothing to change.
+Server side: `xp_drops` is mounted by `scripts/interface_orbs/osrs243/orbs.rs2:41-68` behind `%xpdrops_enabled` — nothing to change.
 
 ### 6.2 Level-up
 
 Server: one line, in the torirs_extras world rather than the shared file:
 
 ```
-// server/scripts/torirs_extras/summoning/scripts/summoning_skill.rs2
+// scripts/skill_summoning/torirs_extras/summoning_skill.rs2
 [advancestat,summoning]
 if (%summoning_enabled = 0) { return; }
-@levelup;                      // the shared label in levelup/scripts/levelup.rs2
+@levelup;                      // the shared label in levelup/osrs243/levelup.rs2
 ```
 
 `ToriRSServer_CombatAddXp` (`torirs_server_combat.c:469-508`) fires `SS_TRIGGER_ADVANCESTAT` with the stat as subject on any base-level change; the shared `[label,levelup]` does `mes("You feel yourself getting stronger."); ~summary_combat_level_push;`.
@@ -1116,7 +1116,7 @@ if (%summoning_enabled = 0) { return; }
 
 **Yes, authorable, and it is the lowest-risk piece of the whole design** — the minimap chrome is a *cache record*, not CS2-generated.
 
-**Interface 160 = `orbs`**, mounted into `toplevel_osrs_stretch:orbs` (161:33) by `server/scripts/osrs243/player/configs/gameframe.enum`. 57 components today, ids 0..56.
+**Interface 160 = `orbs`**, mounted into `toplevel_osrs_stretch:orbs` (161:33) by `scripts/player/osrs243/gameframe.enum`. 57 components today, ids 0..56.
 
 Measured layout (the descending arc):
 
@@ -1430,7 +1430,7 @@ OSRS-Content/osrs-content/
 
 Two structural notes:
 
-- **`cachepack` config merge roots are `{"configs", "server/scripts"}`** (`cp_pack.c:1669`, four identical literals). So every `.obj`/`.npc`/`.loc`/`.param`/`.enum` under `server/scripts/ported_2009scape_summoning/configs/` is a **rank-1 overlay** and is picked up by the baker with **zero tool change**. Verified.
+- **`cachepack` config merge roots are `{"configs", "scripts"}`** (`cp_pack.c:1669`, four identical literals). So every `.obj`/`.npc`/`.loc`/`.param`/`.enum` under `server/scripts/ported_2009scape_summoning/configs/` is a **rank-1 overlay** and is picked up by the baker with **zero tool change**. Verified.
 - **Asset pack names carry the path.** `cp_assets.c` walks `pack/<ns>.pack`, not the directory, and builds `<root>/<dir>/<name>.<ext>`. So `pack/7_models.pack` line `100000=ported_2009scape/summoning/spirit_wolf` resolves to `models/ported_2009scape/summoning/spirit_wolf.model`. This is already in use (`models/npc/…`, `models/idk/`) — no tool change.
 
 ---
@@ -1490,8 +1490,8 @@ Two slices, in this order.
 | `src/torirsserver/torirs_server.h:558` | `TORIRSSERVER_STAT_COUNT = 23` → `25`. Widens `stat_level/boosted/xp_tenths[]` and npc `stat_drain[]`. `stat_dirty` is `uint32_t` — 25 bits fits. |
 | `configs/osrs243/all.enum` | `[enum_681] val=25,24` · `[enum_108] valstr=25,Summoning` · `[enum_680] valstr=24,Summoning` · `[enum_255] val=24,<sprite>` · `[enum_5917] val=24,<silhouette>` · `[enum_1497] val=24,1` |
 | `interfaces/stats.{if,compack}` | 25th cell + `[universe]` / `[total]` geometry (see §Risks R4) |
-| `server/scripts/osrs243/levelup/scripts/levelup.rs2` | `[advancestat,summoning]` → `[label,levelup]` |
-| `server/scripts/osrs243/interface_skill_guide/` | `^skill_guide_summoning = 25`, `if_setevents(stats:summoning,…)`, `[if_button2,stats:summoning]` |
+| `scripts/levelup/osrs243/levelup.rs2` | `[advancestat,summoning]` → `[label,levelup]` |
+| `scripts/interface_skill_guide/osrs243/` | `^skill_guide_summoning = 25`, `if_setevents(stats:summoning,…)`, `[if_button2,stats:summoning]` |
 
 Three hazards, all measured:
 
@@ -1954,7 +1954,7 @@ H1 remaining BoBs · H2 minotaurs + cockatrices (shared specials) · H3 titans �
 
 Two more load-bearing facts confirmed:
 
-- **`cachepack`'s config walk has exactly two roots**: `static const char* const ROOTS[] = { "configs", "server/scripts" };` at `cp_pack.c:1669, 1788, 2169, 2605`. A top-level directory in the content tree is invisible to it.
+- **`cachepack`'s config walk has exactly two roots**: `static const char* const ROOTS[] = { "configs", "scripts" };` at `cp_pack.c:1669, 1788, 2169, 2605`. A top-level directory in the content tree is invisible to it.
 - **`RSCache_Dat2EditCommit` merges**: `dat2_edit_load_existing_files()` (`3rd/rscache/src/cache_edit.c:387`, called at `:513`) reads the base archive's existing files before applying puts, and `cp_pack.c:1576` puts **one file per record**. A *partial* source tree therefore preserves every base record it does not state. This is what makes a chained overlay bake viable.
 
 **CORRECTED:** the old “hard ceiling” paragraph reversed the NPC_INFO fields. Rev239 uses a
@@ -1987,7 +1987,7 @@ same-packet extended/update + mask-`0x1` transformed-16-bit replacement path. Th
 
 ```
 OSRS-Content/osrs-content/
-  torirs_extras/summoning/          <- NEW top-level dir. Invisible to every walker.
+  skill_summoning/torirs_extras/          <- NEW top-level dir. Invisible to every walker.
     README.md                          <- provenance, policy, the flag contract
     client/                            <- the overlay half
       configs/osrs243/all.enum + .compack      <- ONLY the edited/new blocks
@@ -1999,15 +1999,15 @@ OSRS-Content/osrs-content/
       scripts/script_8950.cs2          <- full copy
       models/ animsets/ framemaps/ sprites/ synth/
       pack/                            <- ADDITIVE asset packs + obj.client/npc.client/...
-    server/scripts/                    <- .rs2 + configs/, staged into the second script tree
+    scripts/                    <- .rs2 + configs/, staged into the second script tree
 ```
 
 Why this is invisible with the flag off, mechanically:
 
-1. **cachepack configs** — the walk roots are `configs/` and `server/scripts/` only (`cp_pack.c:1669`). `torirs_extras/summoning/` is neither.
+1. **cachepack configs** — the walk roots are `configs/` and `scripts/` only (`cp_pack.c:1669`). `skill_summoning/torirs_extras/` is neither.
 2. **cachepack assets** — `import_one` walks `pack/<ns>.pack`, not the directory (`cp_assets.c:1383-1387`: *"a file whose name it does not list has no id to be written to"*). The base tree's pack files gain no lines.
-3. **ToriRSServer content** — `walk_configs` (`torirs_server_content.c:2879`) recurses `server/scripts` only.
-4. **sscompile** — `collect_sources` (`ssc_compile.c:2867`) recurses `--src`, which is `server/scripts`.
+3. **ToriRSServer content** — `walk_configs` (`torirs_server_content.c:2879`) recurses `scripts` only.
+4. **sscompile** — `collect_sources` (`ssc_compile.c:2867`) recurses `--src`, which is `scripts`.
 
 No walker is modified. No `.` -prefix parking (forbidden by `.cursor/rules/no-park-sibling-content.mdc`). No sibling lane touched.
 
@@ -2053,7 +2053,7 @@ The two things the staging tool must get right, and they are the spike in Phase 
 
 Two checks, both permanent:
 
-1. **`tools/check_summoning_isolation.py --check`** (new, wired into `make -C src test-content`): asserts (a) nothing under `torirs_extras/summoning/` is reachable from `configs/` or `server/scripts/` by path or symlink; (b) no line in `pack/*.pack` or `pack/*.client` names a summoning entity; (c) the summoning commits' `git diff --stat` touches no file under `configs/ interfaces/ scripts/ sprites/ models/ animsets/ framemaps/ synth/` or `pack/*.pack` / `pack/*.client`.
+1. **`tools/check_summoning_isolation.py --check`** (new, wired into `make -C src test-content`): asserts (a) nothing under `skill_summoning/torirs_extras/` is reachable from `configs/` or `scripts/` by path or symlink; (b) no line in `pack/*.pack` or `pack/*.client` names a summoning entity; (c) the summoning commits' `git diff --stat` touches no file under `configs/ interfaces/ scripts/ sprites/ models/ animsets/ framemaps/ synth/` or `pack/*.pack` / `pack/*.client`.
 2. **Phase-0 empirical proof, recorded once in the queue doc**: `shasum -a 256 cache.osrs239.baked/*` before and after landing the ported folder — identical. Do not check the digest in as a test; it is a digest of a derived artifact that legitimately moves when unrelated content lands.
 
 *(Note the baseline that matters is `cache.osrs239.baked`. `cache.osrs239` pristine is never written by anything and is trivially identical.)*
@@ -2122,7 +2122,7 @@ Not because Summoning is special, but because it is the first port that is **(a)
 
 ### 3.3 Also update
 
-- `OSRS-Content/README.md` — the `torirs_extras/summoning/` directory and what it means; correct the two stale claims recon found (`pack/<type>.pack` as "the id authority, 40 of them"; `server/pack/*.pack` holding "skills and varp aliases").
+- `OSRS-Content/README.md` — the `skill_summoning/torirs_extras/` directory and what it means; correct the two stale claims recon found (`pack/<type>.pack` as "the id authority, 40 of them"; `server/pack/*.pack` holding "skills and varp aliases").
 - `3rd/rscache/EXCEPTIONS.md` — **H1 is stale** (dbrow/dbtable are packable; verified 16711/16711 + 246/246 exact). Add an entry for the rev-530 profile and its codec deltas.
 - `docs/DBTABLES.md` — same H1 staleness.
 - A topic doc `docs/summoning.md` (case-file style, like `docs/skill_guide.md`) written *as part of done*, not after.

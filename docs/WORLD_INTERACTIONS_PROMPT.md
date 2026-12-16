@@ -1,7 +1,7 @@
 # World-interaction implementation loop — agent prompt
 
 > **Layout note (2026-12-15).** Parts of this page predate the current content layout: every
-> record is now authored whole in one home under `server/scripts/<rev>/<area or feature>/configs/`,
+> record is now authored whole in one home under `scripts/<area or feature>/<rev>/`,
 > named by `pack/<world>/<type>.packsources` (docs/PACK_REVCONFIG.md, "The content layout as it is").
 > Where it names a `configs/<rev>/all.<type>` export, a `*.generated.<type>` layer or a tracked
 > `_unpack`, read the record in its home; a server-only param is a `server_param=` line.
@@ -57,7 +57,7 @@ resolves to a live binding and a test you have proven can fail says so.
    member carries the id; fall back to explicit symbols for members that carry
    no category (that is exactly why the Keldagrim furnaces were dead).
 4. **Implement.** Minimal diffs, matching the surrounding file's idiom. Put
-   generic interactions in `server/scripts/osrs243/general_use/scripts/` or the owning
+   generic interactions in `scripts/general_use/osrs243/` or the owning
    `skill_*` dir; do not create a lane. Reuse existing labels and procs rather
    than duplicating a body across records.
 5. **Compile.** Rebuild sscompile first, absolute paths, private objdir, and

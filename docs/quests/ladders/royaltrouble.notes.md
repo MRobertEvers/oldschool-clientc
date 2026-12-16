@@ -1,7 +1,7 @@
 # Royal Trouble -- what the ladder cannot know (driven 2026-10-02, vm-parity1)
 
 Where things really stand
-- Sailor: the guide says 2578,3845; he stands at 2581,3847 (areas/world/configs/m40_60.spawn:12).
+- Sailor: the guide says 2578,3845; he stands at 2581,3847 (areas/world/osrs243/m40_60.spawn:12).
 - Ladder down: stand on 2509,3847 (maplink row src); it lands on 2509,10245 in the dwarf village.
 - Armod and the four others wander around 2571-2573,10277-10278: walk near, then talk.
 - Giant Sea Snake (vm-b1-seam1): the guide's 2615,10280 is the MIDDLE of its 5x5 body (RuneLite

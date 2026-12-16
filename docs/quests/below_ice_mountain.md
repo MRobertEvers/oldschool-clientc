@@ -115,9 +115,9 @@ Paths below are relative to `OSRS-Content/osrs-content/`.
 
 | Path | Present responsibility | Audit result |
 | --- | --- | --- |
-| `server/scripts/osrs243/quests/quest_belowicemountain/configs/belowicemountain.constant` | Primary/recruit breakpoints, rewards, and coordinates | End state and bit-width comments are wrong; state 25 and finale range 45–119 are missing; dungeon coordinate is a surface tile |
-| `server/scripts/osrs243/quests/quest_belowicemountain/configs/belowicemountain.varp` | Overlay declarations for `bim_main` and `bim_extra` | Carriers are native, but the comment wrongly says recruit bits live on `bim_extra`; all three actually live on `bim_main` |
-| `server/scripts/osrs243/quests/quest_belowicemountain/scripts/belowicemountain.rs2` | Entire start, recruit, recipe, barmaid, entrance, Guardian, completion, journal, and debug route | A 521-line monolith with explicit soft-skips for the defining montage, RPS game, instance, pillars, finale, and post-quest scene |
+| `scripts/quests/quest_belowicemountain/osrs243/belowicemountain.constant` | Primary/recruit breakpoints, rewards, and coordinates | End state and bit-width comments are wrong; state 25 and finale range 45–119 are missing; dungeon coordinate is a surface tile |
+| `scripts/quests/quest_belowicemountain/osrs243/belowicemountain.varp` | Overlay declarations for `bim_main` and `bim_extra` | Carriers are native, but the comment wrongly says recruit bits live on `bim_extra`; all three actually live on `bim_main` |
+| `scripts/quests/quest_belowicemountain/osrs243/belowicemountain.rs2` | Entire start, recruit, recipe, barmaid, entrance, Guardian, completion, journal, and debug route | A 521-line monolith with explicit soft-skips for the defining montage, RPS game, instance, pillars, finale, and post-quest scene |
 
 The root totals 570 lines across three files. Its header explicitly defers the
 Atlas workout/counter, Charlie branch, full RPS matrix, dungeon instance, four
@@ -129,22 +129,22 @@ and completes at the wrong value. It proves only that selected symbols link.
 
 | Path / subsystem | Relationship | Audit result / required ownership |
 | --- | --- | --- |
-| `server/scripts/osrs243/interface_questjournal/scripts/quest_journal.rs2` | Dynamic quest journal dispatcher | Correctly calls `~belowicemountain_journal`; the journal omits most native states and every recruit substate |
-| `server/scripts/osrs243/quests/scripts/quest_cheat.rs2` | `::complete` adapter | Uses the wrong `^bim_complete=45` and leaves native unlock/lifecycle bits untouched |
-| `server/scripts/osrs243/areas/world/configs/m46_53.spawn`, `m48_53.spawn`, `m48_54.spawn`, `m46_52.spawn`, `m50_53.spawn`, and `m46_54.spawn` | Willow, Atlas, Checkal, Marley, Burntof, barmaids, cook, and entrance crew | Production carriers exist and their native transforms broadly match primary/recruit progress |
-| `server/scripts/osrs243/areas/area_varrock/scripts/tramp.rs2` | Charlie the Tramp | Existing op1 is a full Shield of Arrav/general dispatcher; Below Ice Mountain has no additive Marley referral branch |
-| `server/scripts/osrs243/skill_cooking/scripts/cooking_inv/scripts/cooked_meat.rs2` and the quest's bread trigger | Sandwich use-on directions | The cooked-meat branch is deliberately merged to avoid a duplicate trigger; preserve that ownership and add exact animation/capacity behavior |
-| `server/scripts/osrs243/general/scripts/food.rs2` and food data | Steak sandwich Eat | Already category-driven and restores the native six Hitpoints; do not replace it with a quest-only Eat handler |
-| `server/scripts/osrs243/areas/falador/scripts/barmaid.rs2` and Recipe for Disaster dwarf dialogue | Rising Sun shared NPCs | Quest handler correctly delegates RFD first and ordinary sales outside its window, but during the errand it hides two valid shop drinks and changes the normal menu/price path |
-| `server/scripts/osrs243/interface_emote/scripts/emote.rs2` | Flex display and execution | Animates Flex for everyone and has no unlock policy or nearby-Checkal completion hook, despite native `%emote_flex` existing |
-| `server/scripts/osrs243/interface_music/scripts/music.rs2` | Track lock/read policy | Correctly reads music bits, but no script writes `musicmulti_21` bit 2 for `Barbarian Workout` or bit 0 for `The Ruins of Camdozaal` |
+| `scripts/interface_questjournal/osrs243/quest_journal.rs2` | Dynamic quest journal dispatcher | Correctly calls `~belowicemountain_journal`; the journal omits most native states and every recruit substate |
+| `scripts/quests/osrs243/quest_cheat.rs2` | `::complete` adapter | Uses the wrong `^bim_complete=45` and leaves native unlock/lifecycle bits untouched |
+| `scripts/areas/world/osrs243/m46_53.spawn`, `m48_53.spawn`, `m48_54.spawn`, `m46_52.spawn`, `m50_53.spawn`, and `m46_54.spawn` | Willow, Atlas, Checkal, Marley, Burntof, barmaids, cook, and entrance crew | Production carriers exist and their native transforms broadly match primary/recruit progress |
+| `scripts/areas/area_varrock/osrs243/tramp.rs2` | Charlie the Tramp | Existing op1 is a full Shield of Arrav/general dispatcher; Below Ice Mountain has no additive Marley referral branch |
+| `scripts/skill_cooking/osrs243/cooking_inv/cooked_meat.rs2` and the quest's bread trigger | Sandwich use-on directions | The cooked-meat branch is deliberately merged to avoid a duplicate trigger; preserve that ownership and add exact animation/capacity behavior |
+| `scripts/general/osrs243/food.rs2` and food data | Steak sandwich Eat | Already category-driven and restores the native six Hitpoints; do not replace it with a quest-only Eat handler |
+| `scripts/areas/falador/osrs243/barmaid.rs2` and Recipe for Disaster dwarf dialogue | Rising Sun shared NPCs | Quest handler correctly delegates RFD first and ordinary sales outside its window, but during the errand it hides two valid shop drinks and changes the normal menu/price path |
+| `scripts/interface_emote/osrs243/emote.rs2` | Flex display and execution | Animates Flex for everyone and has no unlock policy or nearby-Checkal completion hook, despite native `%emote_flex` existing |
+| `scripts/interface_music/osrs243/music.rs2` | Track lock/read policy | Correctly reads music bits, but no script writes `musicmulti_21` bit 2 for `Barbarian Workout` or bit 0 for `The Ruins of Camdozaal` |
 | Private-map/instance services | Excavation dungeon | Modern owner-scoped map instances exist elsewhere in the tree; Below Ice Mountain never uses them |
 | Combat, death, and Mining/pickaxe services | Guardian or four-pillar solution | No real combat/death branch, pickaxe validation, per-pillar state, mining action, or reset/re-entry lifecycle exists |
-| `server/scripts/osrs243/areas/world/configs/m46_90.spawn` and adjacent Camdozaal squares | Permanent ruins | The native Ramarno carriers and much of the scenery/world population exist; entry and exit are unbound in this quest |
-| `server/scripts/osrs243/quests/quest_defenderofvarrock/scripts/dov_camdozaal.rs2` | Ramarno and sacred forge | Hand-spawns a base Ramarno despite native transformed carriers and owns his op1 for DOV/DT2; BIM introduction must be merged through one shared dispatcher |
-| `server/scripts/osrs243/quests/quest_defenderofvarrock/scripts/dov_rovin.rs2` | Later Camdozaal travel | Comments assume BIM already teleports into the ruins, but the current coordinate is outside; the downstream leg is therefore blocked |
-| `server/scripts/osrs243/quests/quest_deserttreasureii/` | Downstream prerequisite and Ramarno/Whisperer route | Current DT2 implementation explicitly defers hard quest gates and shares Ramarno through DOV; modernization must preserve dispatch while DT2 separately fixes prerequisites |
-| `server/scripts/osrs243/areas/world/configs/m53_45.spawn` | Members' post-quest Nardah crew | All four carriers exist but remain hidden because they require `%bim=120` |
+| `scripts/areas/world/osrs243/m46_90.spawn` and adjacent Camdozaal squares | Permanent ruins | The native Ramarno carriers and much of the scenery/world population exist; entry and exit are unbound in this quest |
+| `scripts/quests/quest_defenderofvarrock/osrs243/dov_camdozaal.rs2` | Ramarno and sacred forge | Hand-spawns a base Ramarno despite native transformed carriers and owns his op1 for DOV/DT2; BIM introduction must be merged through one shared dispatcher |
+| `scripts/quests/quest_defenderofvarrock/osrs243/dov_rovin.rs2` | Later Camdozaal travel | Comments assume BIM already teleports into the ruins, but the current coordinate is outside; the downstream leg is therefore blocked |
+| `scripts/quests/quest_deserttreasureii/osrs243/` | Downstream prerequisite and Ramarno/Whisperer route | Current DT2 implementation explicitly defers hard quest gates and shares Ramarno through DOV; modernization must preserve dispatch while DT2 separately fixes prerequisites |
+| `scripts/areas/world/osrs243/m53_45.spawn` | Members' post-quest Nardah crew | All four carriers exist but remain hidden because they require `%bim=120` |
 
 ### Cache-native assets already available
 

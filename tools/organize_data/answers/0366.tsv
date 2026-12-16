@@ -8,50 +8,50 @@ mapelement	40	mapelement_40	stay	-	high	unnamed label, no placement
 mapelement	57	mapelement_57	stay	-	medium	label names no filed folder
 mapelement	78	mapelement_78	stay	-	medium	label names no filed folder
 mapelement	85	mapelement_85	stay	-	medium	label names no filed folder
-mapelement	87	mapelement_87	areas/lumbridge	configs/lumbridge.mapelement	medium	world map label names this place
-mapelement	88	mapelement_88	areas/varrock	configs/varrock.mapelement	medium	world map label names this place
+mapelement	87	mapelement_87	areas/lumbridge	lumbridge.mapelement	medium	world map label names this place
+mapelement	88	mapelement_88	areas/varrock	varrock.mapelement	medium	world map label names this place
 mapelement	89	mapelement_89	stay	-	medium	label names no filed folder
-mapelement	90	mapelement_90	areas/area_alkharid	configs/alkharid.mapelement	medium	world map label names this place
+mapelement	90	mapelement_90	areas/area_alkharid	alkharid.mapelement	medium	world map label names this place
 mapelement	92	mapelement_92	stay	-	medium	label names no filed folder
 mapelement	93	mapelement_93	stay	-	medium	label names no filed folder
-mapelement	94	mapelement_94	tutorial	configs/tutorial.mapelement	medium	world map label names this place
-mapelement	95	mapelement_95	areas/port_sarim	configs/port_sarim.mapelement	medium	world map label names this place
-mapelement	96	mapelement_96	areas/area_falador	configs/falador.mapelement	medium	world map label names this place
-mapelement	97	mapelement_97	areas/edgeville	configs/edgeville.mapelement	medium	world map label names this place
-mapelement	98	mapelement_98	areas/area_brimhaven	configs/brimhaven.mapelement	medium	world map label names this place
-mapelement	99	mapelement_99	areas/area_karamja	configs/karamja.mapelement	medium	world map label names this place
+mapelement	94	mapelement_94	tutorial	tutorial.mapelement	medium	world map label names this place
+mapelement	95	mapelement_95	areas/port_sarim	port_sarim.mapelement	medium	world map label names this place
+mapelement	96	mapelement_96	areas/area_falador	falador.mapelement	medium	world map label names this place
+mapelement	97	mapelement_97	areas/edgeville	edgeville.mapelement	medium	world map label names this place
+mapelement	98	mapelement_98	areas/area_brimhaven	brimhaven.mapelement	medium	world map label names this place
+mapelement	99	mapelement_99	areas/area_karamja	karamja.mapelement	medium	world map label names this place
 mapelement	100	mapelement_100	stay	-	medium	label names no filed folder
-mapelement	101	mapelement_101	areas/entrana	configs/entrana.mapelement	medium	world map label names this place
-mapelement	102	mapelement_102	areas/draynor	configs/draynor.mapelement	medium	world map label names this place
+mapelement	101	mapelement_101	areas/entrana	entrana.mapelement	medium	world map label names this place
+mapelement	102	mapelement_102	areas/draynor	draynor.mapelement	medium	world map label names this place
 mapelement	103	mapelement_103	stay	-	medium	label names no filed folder
 mapelement	104	mapelement_104	stay	-	medium	label names no filed folder
-mapelement	105	mapelement_105	areas/draynor	configs/draynor.mapelement	medium	world map label names this place
-mapelement	106	mapelement_106	areas/barbarian_village	configs/barbarian_village.mapelement	medium	world map label names this place
+mapelement	105	mapelement_105	areas/draynor	draynor.mapelement	medium	world map label names this place
+mapelement	106	mapelement_106	areas/barbarian_village	barbarian_village.mapelement	medium	world map label names this place
 mapelement	107	mapelement_107	stay	-	medium	label names no filed folder
 mapelement	108	mapelement_108	stay	-	medium	label names no filed folder
 mapelement	109	mapelement_109	stay	-	medium	label names no filed folder
-mapelement	110	mapelement_110	areas/area_digsite	configs/digsite.mapelement	medium	world map label names this place
+mapelement	110	mapelement_110	areas/area_digsite	digsite.mapelement	medium	world map label names this place
 mapelement	111	mapelement_111	stay	-	medium	label names no filed folder
 mapelement	112	mapelement_112	stay	-	medium	label names no filed folder
 mapelement	113	mapelement_113	stay	-	medium	label names no filed folder
 mapelement	114	mapelement_114	stay	-	medium	label names no filed folder
-mapelement	115	mapelement_115	areas/monastery	configs/monastery.mapelement	medium	world map label names this place
-mapelement	116	mapelement_116	areas/area_dwarven_mines	configs/dwarven_mines.mapelement	low	world map label names this place
+mapelement	115	mapelement_115	areas/monastery	monastery.mapelement	medium	world map label names this place
+mapelement	116	mapelement_116	areas/area_dwarven_mines	dwarven_mines.mapelement	low	world map label names this place
 mapelement	117	mapelement_117	stay	-	medium	label names no filed folder
-mapelement	118	mapelement_118	quests/quest_blackknight	configs/blackknight.mapelement	medium	world map label names this place
+mapelement	118	mapelement_118	quests/quest_blackknight	blackknight.mapelement	medium	world map label names this place
 mapelement	119	mapelement_119	stay	-	medium	label names no filed folder
 mapelement	120	mapelement_120	stay	-	medium	label names no filed folder
 mapelement	121	mapelement_121	stay	-	medium	label names no filed folder
 mapelement	122	mapelement_122	stay	-	medium	label names no filed folder
 mapelement	123	mapelement_123	stay	-	medium	label names no filed folder
-mapelement	124	mapelement_124	areas/area_slayer_tower	configs/slayer_tower.mapelement	medium	world map label names this place
+mapelement	124	mapelement_124	areas/area_slayer_tower	slayer_tower.mapelement	medium	world map label names this place
 mapelement	125	mapelement_125	stay	-	medium	label names no filed folder
-mapelement	126	mapelement_126	areas/rimmington	configs/rimmington.mapelement	medium	world map label names this place
-mapelement	127	mapelement_127	areas/area_wizard_tower	configs/wizard_tower.mapelement	medium	world map label names this place
+mapelement	126	mapelement_126	areas/rimmington	rimmington.mapelement	medium	world map label names this place
+mapelement	127	mapelement_127	areas/area_wizard_tower	wizard_tower.mapelement	medium	world map label names this place
 mapelement	128	mapelement_128	stay	-	medium	label names no filed folder
-mapelement	129	mapelement_129	areas/area_fishing_platform	configs/fishing_platform.mapelement	medium	world map label names this place
+mapelement	129	mapelement_129	areas/area_fishing_platform	fishing_platform.mapelement	medium	world map label names this place
 mapelement	130	mapelement_130	stay	-	medium	label names no filed folder
-mapelement	131	mapelement_131	areas/area_shilo	configs/shilo.mapelement	medium	world map label names this place
+mapelement	131	mapelement_131	areas/area_shilo	shilo.mapelement	medium	world map label names this place
 mapelement	132	mapelement_132	stay	-	medium	label names no filed folder
 mapelement	133	mapelement_133	stay	-	medium	label names no filed folder
 mapelement	134	mapelement_134	stay	-	medium	label names no filed folder
@@ -63,28 +63,28 @@ mapelement	139	mapelement_139	stay	-	medium	label names no filed folder
 mapelement	140	mapelement_140	stay	-	medium	label names no filed folder
 mapelement	141	mapelement_141	stay	-	medium	label names no filed folder
 mapelement	142	mapelement_142	stay	-	medium	label names no filed folder
-mapelement	143	mapelement_143	areas/area_wilderness	configs/wilderness.mapelement	medium	world map label names this place
+mapelement	143	mapelement_143	areas/area_wilderness	wilderness.mapelement	medium	world map label names this place
 mapelement	144	mapelement_144	stay	-	medium	label names no filed folder
 mapelement	145	mapelement_145	stay	-	medium	label names no filed folder
 mapelement	146	mapelement_146	stay	-	medium	label names no filed folder
 mapelement	147	mapelement_147	stay	-	medium	label names no filed folder
-mapelement	148	mapelement_148	areas/area_mage_arena	configs/mage_arena.mapelement	medium	world map label names this place
+mapelement	148	mapelement_148	areas/area_mage_arena	mage_arena.mapelement	medium	world map label names this place
 mapelement	149	mapelement_149	stay	-	medium	label names no filed folder
 mapelement	150	mapelement_150	stay	-	medium	label names no filed folder
 mapelement	151	mapelement_151	stay	-	medium	label names no filed folder
 mapelement	152	mapelement_152	stay	-	medium	label names no filed folder
 mapelement	153	mapelement_153	stay	-	medium	label names no filed folder
-mapelement	154	mapelement_154	minigames/minigame_fountain_of_rune	configs/fountain_of_rune.mapelement	medium	world map label names this place
+mapelement	154	mapelement_154	minigames/minigame_fountain_of_rune	fountain_of_rune.mapelement	medium	world map label names this place
 mapelement	155	mapelement_155	stay	-	medium	label names no filed folder
 mapelement	156	mapelement_156	stay	-	medium	label names no filed folder
-mapelement	157	mapelement_157	areas/heroes_guild	configs/heroes_guild.mapelement	medium	world map label names this place
+mapelement	157	mapelement_157	areas/heroes_guild	heroes_guild.mapelement	medium	world map label names this place
 mapelement	158	mapelement_158	stay	-	medium	label names no filed folder
-mapelement	159	mapelement_159	areas/area_taverly	configs/taverly.mapelement	medium	world map label names this place
-mapelement	160	mapelement_160	areas/area_white_wolf_mountain	configs/white_wolf_mountain.mapelement	medium	world map label names this place
-mapelement	161	mapelement_161	areas/area_catherby	configs/catherby.mapelement	medium	world map label names this place
-mapelement	162	mapelement_162	areas/area_camelot	configs/camelot.mapelement	medium	world map label names this place
-mapelement	163	mapelement_163	areas/area_seers	configs/seers.mapelement	medium	world map label names this place
-mapelement	164	mapelement_164	quests/quest_murder	configs/murder.mapelement	low	world map label names this place
+mapelement	159	mapelement_159	areas/area_taverly	taverly.mapelement	medium	world map label names this place
+mapelement	160	mapelement_160	areas/area_white_wolf_mountain	white_wolf_mountain.mapelement	medium	world map label names this place
+mapelement	161	mapelement_161	areas/area_catherby	catherby.mapelement	medium	world map label names this place
+mapelement	162	mapelement_162	areas/area_camelot	camelot.mapelement	medium	world map label names this place
+mapelement	163	mapelement_163	areas/area_seers	seers.mapelement	medium	world map label names this place
+mapelement	164	mapelement_164	quests/quest_murder	murder.mapelement	low	world map label names this place
 mapelement	167	mapelement_167	stay	-	medium	label names no filed folder
 mapelement	168	mapelement_168	stay	-	medium	label names no filed folder
 mapelement	169	mapelement_169	stay	-	medium	label names no filed folder
@@ -93,132 +93,132 @@ mapelement	171	mapelement_171	stay	-	medium	label names no filed folder
 mapelement	172	mapelement_172	stay	-	medium	label names no filed folder
 mapelement	173	mapelement_173	stay	-	medium	label names no filed folder
 mapelement	174	mapelement_174	stay	-	medium	label names no filed folder
-mapelement	175	mapelement_175	areas/area_ardougne_east	configs/ardougne_east.mapelement	medium	world map label names this place
-mapelement	176	mapelement_176	areas/area_ardougne_west	configs/ardougne_west.mapelement	medium	world map label names this place
-mapelement	177	mapelement_177	areas/area_combat_training	configs/combat_training.mapelement	medium	world map label names this place
+mapelement	175	mapelement_175	areas/area_ardougne_east	ardougne_east.mapelement	medium	world map label names this place
+mapelement	176	mapelement_176	areas/area_ardougne_west	ardougne_west.mapelement	medium	world map label names this place
+mapelement	177	mapelement_177	areas/area_combat_training	combat_training.mapelement	medium	world map label names this place
 mapelement	178	mapelement_178	stay	-	high	unnamed label, no placement
 mapelement	179	mapelement_179	stay	-	medium	label names no filed folder
 mapelement	180	mapelement_180	stay	-	medium	label names no filed folder
 mapelement	181	mapelement_181	stay	-	medium	label names no filed folder
-mapelement	182	mapelement_182	minigames/game_gnomeball	configs/gnomeball.mapelement	medium	world map label names this place
-mapelement	183	mapelement_183	areas/area_barbarian_outpost	configs/barbarian_outpost.mapelement	medium	world map label names this place
-mapelement	184	mapelement_184	quests/quest_upass	configs/upass.mapelement	low	world map label names this place
+mapelement	182	mapelement_182	minigames/game_gnomeball	gnomeball.mapelement	medium	world map label names this place
+mapelement	183	mapelement_183	areas/area_barbarian_outpost	barbarian_outpost.mapelement	medium	world map label names this place
+mapelement	184	mapelement_184	quests/quest_upass	upass.mapelement	low	world map label names this place
 mapelement	185	mapelement_185	stay	-	medium	label names no filed folder
 mapelement	186	mapelement_186	stay	-	medium	label names no filed folder
-mapelement	187	mapelement_187	areas/area_tree_gnome_village	configs/tree_gnome_village.mapelement	medium	world map label names this place
-mapelement	188	mapelement_188	quests/quest_arena	configs/arena.mapelement	low	world map label names this place
-mapelement	189	mapelement_189	areas/area_port_khazard	configs/port_khazard.mapelement	medium	world map label names this place
-mapelement	190	mapelement_190	areas/area_yanille	configs/yanille.mapelement	medium	world map label names this place
+mapelement	187	mapelement_187	areas/area_tree_gnome_village	tree_gnome_village.mapelement	medium	world map label names this place
+mapelement	188	mapelement_188	quests/quest_arena	arena.mapelement	low	world map label names this place
+mapelement	189	mapelement_189	areas/area_port_khazard	port_khazard.mapelement	medium	world map label names this place
+mapelement	190	mapelement_190	areas/area_yanille	yanille.mapelement	medium	world map label names this place
 mapelement	191	mapelement_191	stay	-	medium	label names no filed folder
-mapelement	192	mapelement_192	minigames/minigame_nightmarezone	configs/nightmarezone.mapelement	medium	world map label names this place
+mapelement	192	mapelement_192	minigames/minigame_nightmarezone	nightmarezone.mapelement	medium	world map label names this place
 mapelement	193	mapelement_193	stay	-	medium	label names no filed folder
 mapelement	194	mapelement_194	stay	-	medium	label names no filed folder
 mapelement	195	mapelement_195	stay	-	medium	label names no filed folder
-mapelement	196	mapelement_196	areas/area_feldip_hills	configs/feldip_hills.mapelement	medium	world map label names this place
+mapelement	196	mapelement_196	areas/area_feldip_hills	feldip_hills.mapelement	medium	world map label names this place
 mapelement	197	mapelement_197	stay	-	medium	label names no filed folder
 mapelement	198	mapelement_198	stay	-	medium	label names no filed folder
-mapelement	199	mapelement_199	areas/area_mortmyre	configs/mortmyre.mapelement	medium	world map label names this place
-mapelement	200	mapelement_200	areas/area_canifis	configs/canifis.mapelement	medium	world map label names this place
+mapelement	199	mapelement_199	areas/area_mortmyre	mortmyre.mapelement	medium	world map label names this place
+mapelement	200	mapelement_200	areas/area_canifis	canifis.mapelement	medium	world map label names this place
 mapelement	201	mapelement_201	stay	-	medium	label names no filed folder
 mapelement	202	mapelement_202	stay	-	medium	label names no filed folder
 mapelement	203	mapelement_203	stay	-	medium	label names no filed folder
-mapelement	204	mapelement_204	minigames/game_agilityarena	configs/agilityarena.mapelement	medium	world map label names this place
-mapelement	205	mapelement_205	areas/area_burthorpe	configs/burthorpe.mapelement	low	world map label names this place
+mapelement	204	mapelement_204	minigames/game_agilityarena	agilityarena.mapelement	medium	world map label names this place
+mapelement	205	mapelement_205	areas/area_burthorpe	burthorpe.mapelement	low	world map label names this place
 mapelement	206	mapelement_206	stay	-	medium	label names no filed folder
-mapelement	207	mapelement_207	areas/area_tirannwn	configs/tirannwn.mapelement	medium	world map label names this place
+mapelement	207	mapelement_207	areas/area_tirannwn	tirannwn.mapelement	medium	world map label names this place
 mapelement	208	mapelement_208	stay	-	medium	label names no filed folder
 mapelement	209	mapelement_209	stay	-	medium	label names no filed folder
-mapelement	210	mapelement_210	areas/area_prifddinas	configs/prifddinas.mapelement	medium	world map label names this place
+mapelement	210	mapelement_210	areas/area_prifddinas	prifddinas.mapelement	medium	world map label names this place
 mapelement	211	mapelement_211	stay	-	medium	label names no filed folder
 mapelement	212	mapelement_212	stay	-	medium	label names no filed folder
-mapelement	213	mapelement_213	areas/area_trollheim	configs/trollheim.mapelement	medium	world map label names this place
+mapelement	213	mapelement_213	areas/area_trollheim	trollheim.mapelement	medium	world map label names this place
 mapelement	214	mapelement_214	stay	-	medium	label names no filed folder
-mapelement	215	mapelement_215	minigames/game_mortton	configs/mortton.mapelement	medium	world map label names this place
+mapelement	215	mapelement_215	minigames/game_mortton	mortton.mapelement	medium	world map label names this place
 mapelement	216	mapelement_216	stay	-	medium	label names no filed folder
 mapelement	217	mapelement_217	stay	-	medium	label names no filed folder
-mapelement	218	mapelement_218	minigames/minigame_castlewars	configs/castlewars.mapelement	medium	world map label names this place
+mapelement	218	mapelement_218	minigames/minigame_castlewars	castlewars.mapelement	medium	world map label names this place
 mapelement	219	mapelement_219	stay	-	medium	label names no filed folder
-mapelement	220	mapelement_220	areas/area_rellekka	configs/rellekka.mapelement	medium	world map label names this place
+mapelement	220	mapelement_220	areas/area_rellekka	rellekka.mapelement	medium	world map label names this place
 mapelement	221	mapelement_221	stay	-	medium	label names no filed folder
 mapelement	222	mapelement_222	stay	-	medium	label names no filed folder
 mapelement	223	mapelement_223	stay	-	medium	label names no filed folder
 mapelement	224	mapelement_224	stay	-	medium	label names no filed folder
 mapelement	225	mapelement_225	stay	-	medium	label names no filed folder
-mapelement	226	mapelement_226	areas/area_miscellania	configs/miscellania.mapelement	medium	world map label names this place
+mapelement	226	mapelement_226	areas/area_miscellania	miscellania.mapelement	medium	world map label names this place
 mapelement	227	mapelement_227	stay	-	medium	label names no filed folder
-mapelement	228	mapelement_228	areas/area_ape_atoll	configs/ape_atoll.mapelement	medium	world map label names this place
+mapelement	228	mapelement_228	areas/area_ape_atoll	ape_atoll.mapelement	medium	world map label names this place
 mapelement	229	mapelement_229	stay	-	medium	label names no filed folder
 mapelement	230	mapelement_230	stay	-	medium	label names no filed folder
-mapelement	231	mapelement_231	quests/quest_fenkenstrain	configs/fenkenstrain.mapelement	medium	world map label names this place
-mapelement	232	mapelement_232	areas/area_mausoleum	configs/mausoleum.mapelement	medium	world map label names this place
-mapelement	233	mapelement_233	areas/area_trollweiss	configs/trollweiss.mapelement	medium	world map label names this place
-mapelement	234	mapelement_234	quests/quest_hauntedmine	configs/hauntedmine.mapelement	low	world map label names this place
+mapelement	231	mapelement_231	quests/quest_fenkenstrain	fenkenstrain.mapelement	medium	world map label names this place
+mapelement	232	mapelement_232	areas/area_mausoleum	mausoleum.mapelement	medium	world map label names this place
+mapelement	233	mapelement_233	areas/area_trollweiss	trollweiss.mapelement	medium	world map label names this place
+mapelement	234	mapelement_234	quests/quest_hauntedmine	hauntedmine.mapelement	low	world map label names this place
 mapelement	235	mapelement_235	stay	-	medium	label names no filed folder
 mapelement	236	mapelement_236	stay	-	medium	label names no filed folder
-mapelement	237	mapelement_237	areas/area_kalphite	configs/kalphite.mapelement	medium	world map label names this place
+mapelement	237	mapelement_237	areas/area_kalphite	kalphite.mapelement	medium	world map label names this place
 mapelement	238	mapelement_238	stay	-	medium	label names no filed folder
 mapelement	239	mapelement_239	stay	-	high	unnamed label, no placement
-mapelement	240	mapelement_240	areas/area_menaphos	configs/menaphos.mapelement	medium	world map label names this place
+mapelement	240	mapelement_240	areas/area_menaphos	menaphos.mapelement	medium	world map label names this place
 mapelement	241	mapelement_241	stay	-	medium	label names no filed folder
 mapelement	242	mapelement_242	stay	-	medium	label names no filed folder
 mapelement	243	mapelement_243	stay	-	medium	label names no filed folder
-mapelement	244	mapelement_244	areas/area_port_phasmatys	configs/port_phasmatys.mapelement	medium	world map label names this place
+mapelement	244	mapelement_244	areas/area_port_phasmatys	port_phasmatys.mapelement	medium	world map label names this place
 mapelement	245	mapelement_245	stay	-	medium	label names no filed folder
 mapelement	246	mapelement_246	stay	-	medium	label names no filed folder
 mapelement	247	mapelement_247	stay	-	medium	label names no filed folder
 mapelement	248	mapelement_248	stay	-	medium	label names no filed folder
-mapelement	249	mapelement_249	areas/area_godwars	configs/godwars.mapelement	medium	world map label names this place
-mapelement	250	mapelement_250	minigames/minigame_barrows	configs/barrows.mapelement	medium	world map label names this place
+mapelement	249	mapelement_249	areas/area_godwars	godwars.mapelement	medium	world map label names this place
+mapelement	250	mapelement_250	minigames/minigame_barrows	barrows.mapelement	medium	world map label names this place
 mapelement	251	mapelement_251	stay	-	medium	label names no filed folder
 mapelement	252	mapelement_252	stay	-	medium	label names no filed folder
 mapelement	253	mapelement_253	stay	-	medium	label names no filed folder
-mapelement	254	mapelement_254	minigames/minigame_mta	configs/mta.mapelement	medium	world map label names this place
-mapelement	255	mapelement_255	areas/area_keldagrim	configs/keldagrim.mapelement	medium	world map label names this place
-mapelement	256	mapelement_256	areas/area_waterbirth_island	configs/waterbirth_island.mapelement	medium	world map label names this place
+mapelement	254	mapelement_254	minigames/minigame_mta	mta.mapelement	medium	world map label names this place
+mapelement	255	mapelement_255	areas/area_keldagrim	keldagrim.mapelement	medium	world map label names this place
+mapelement	256	mapelement_256	areas/area_waterbirth_island	waterbirth_island.mapelement	medium	world map label names this place
 mapelement	257	mapelement_257	stay	-	medium	label names no filed folder
-mapelement	258	mapelement_258	areas/area_burgh_de_rott	configs/burgh_de_rott.mapelement	medium	world map label names this place
+mapelement	258	mapelement_258	areas/area_burgh_de_rott	burgh_de_rott.mapelement	medium	world map label names this place
 mapelement	259	mapelement_259	stay	-	medium	label names no filed folder
 mapelement	260	mapelement_260	stay	-	medium	label names no filed folder
 mapelement	261	mapelement_261	stay	-	medium	label names no filed folder
-mapelement	262	mapelement_262	areas/area_mos_leharmless	configs/mos_leharmless.mapelement	medium	world map label names this place
+mapelement	262	mapelement_262	areas/area_mos_leharmless	mos_leharmless.mapelement	medium	world map label names this place
 mapelement	263	mapelement_263	stay	-	high	unnamed label, no placement
-mapelement	264	mapelement_264	minigames/game_ranging	configs/ranging.mapelement	medium	world map label names this place
+mapelement	264	mapelement_264	minigames/game_ranging	ranging.mapelement	medium	world map label names this place
 mapelement	265	mapelement_265	stay	-	medium	label names no filed folder
-mapelement	266	mapelement_266	areas/area_piscatoris	configs/piscatoris.mapelement	medium	world map label names this place
+mapelement	266	mapelement_266	areas/area_piscatoris	piscatoris.mapelement	medium	world map label names this place
 mapelement	267	mapelement_267	stay	-	medium	label names no filed folder
 mapelement	268	mapelement_268	stay	-	medium	label names no filed folder
-mapelement	269	mapelement_269	areas/area_lunar_isle	configs/lunar_isle.mapelement	medium	world map label names this place
+mapelement	269	mapelement_269	areas/area_lunar_isle	lunar_isle.mapelement	medium	world map label names this place
 mapelement	270	mapelement_270	stay	-	medium	label names no filed folder
 mapelement	271	mapelement_271	stay	-	medium	label names no filed folder
 mapelement	272	mapelement_272	stay	-	medium	label names no filed folder
-mapelement	273	mapelement_273	areas/area_castle_drakan	configs/castle_drakan.mapelement	medium	world map label names this place
-mapelement	275	mapelement_275	areas/area_meiyerditch	configs/meiyerditch.mapelement	medium	world map label names this place
-mapelement	276	mapelement_276	areas/area_witchaven	configs/witchaven.mapelement	medium	world map label names this place
-mapelement	277	mapelement_277	minigames/minigame_warriorsguild	configs/warriorsguild.mapelement	medium	world map label names this place
+mapelement	273	mapelement_273	areas/area_castle_drakan	castle_drakan.mapelement	medium	world map label names this place
+mapelement	275	mapelement_275	areas/area_meiyerditch	meiyerditch.mapelement	medium	world map label names this place
+mapelement	276	mapelement_276	areas/area_witchaven	witchaven.mapelement	medium	world map label names this place
+mapelement	277	mapelement_277	minigames/minigame_warriorsguild	warriorsguild.mapelement	medium	world map label names this place
 mapelement	278	mapelement_278	stay	-	medium	label names no filed folder
-mapelement	279	mapelement_279	areas/area_eagles_peak	configs/eagles_peak.mapelement	medium	world map label names this place
+mapelement	279	mapelement_279	areas/area_eagles_peak	eagles_peak.mapelement	medium	world map label names this place
 mapelement	280	mapelement_280	stay	-	high	unnamed label, no placement
-mapelement	281	mapelement_281	minigames/minigame_barbarianassault	configs/barbarianassault.mapelement	medium	world map label names this place
+mapelement	281	mapelement_281	minigames/minigame_barbarianassault	barbarianassault.mapelement	medium	world map label names this place
 mapelement	282	mapelement_282	stay	-	medium	label names no filed folder
-mapelement	283	mapelement_283	minigames/minigame_pestcontrol	configs/pestcontrol.mapelement	medium	world map label names this place
+mapelement	283	mapelement_283	minigames/minigame_pestcontrol	pestcontrol.mapelement	medium	world map label names this place
 mapelement	284	mapelement_284	stay	-	medium	label names no filed folder
 mapelement	285	mapelement_285	stay	-	medium	label names no filed folder
-mapelement	286	mapelement_286	areas/area_fremennik_isles	configs/fremennik_isles.mapelement	medium	world map label names this place
-mapelement	287	mapelement_287	quests/quest_toweroflife	configs/toweroflife.mapelement	low	world map label names this place
-mapelement	288	mapelement_288	quests/quest_cog	configs/cog.mapelement	low	world map label names this place
-mapelement	289	mapelement_289	areas/area_harmony_island	configs/harmony_island.mapelement	medium	world map label names this place
-mapelement	290	mapelement_290	minigames/game_trawler	configs/trawler.mapelement	medium	world map label names this place
+mapelement	286	mapelement_286	areas/area_fremennik_isles	fremennik_isles.mapelement	medium	world map label names this place
+mapelement	287	mapelement_287	quests/quest_toweroflife	toweroflife.mapelement	low	world map label names this place
+mapelement	288	mapelement_288	quests/quest_cog	cog.mapelement	low	world map label names this place
+mapelement	289	mapelement_289	areas/area_harmony_island	harmony_island.mapelement	medium	world map label names this place
+mapelement	290	mapelement_290	minigames/game_trawler	trawler.mapelement	medium	world map label names this place
 mapelement	291	mapelement_291	stay	-	medium	label names no filed folder
-mapelement	292	mapelement_292	minigames/game_clanwars	configs/clanwars.mapelement	medium	world map label names this place
+mapelement	292	mapelement_292	minigames/game_clanwars	clanwars.mapelement	medium	world map label names this place
 mapelement	293	mapelement_293	stay	-	medium	label names no filed folder
-mapelement	294	mapelement_294	minigames/minigame_zulrah	configs/zulrah.mapelement	medium	world map label names this place
+mapelement	294	mapelement_294	minigames/minigame_zulrah	zulrah.mapelement	medium	world map label names this place
 mapelement	295	mapelement_295	stay	-	medium	label names no filed folder
 mapelement	296	mapelement_296	stay	-	medium	label names no filed folder
-mapelement	297	mapelement_297	areas/area_arceuus	configs/arceuus.mapelement	medium	world map label names this place
-mapelement	298	mapelement_298	areas/area_hosidius	configs/hosidius.mapelement	medium	world map label names this place
-mapelement	299	mapelement_299	areas/area_lovakengj	configs/lovakengj.mapelement	medium	world map label names this place
-mapelement	300	mapelement_300	areas/area_piscarilius	configs/piscarilius.mapelement	medium	world map label names this place
-mapelement	301	mapelement_301	areas/area_shayzien	configs/shayzien.mapelement	medium	world map label names this place
+mapelement	297	mapelement_297	areas/area_arceuus	arceuus.mapelement	medium	world map label names this place
+mapelement	298	mapelement_298	areas/area_hosidius	hosidius.mapelement	medium	world map label names this place
+mapelement	299	mapelement_299	areas/area_lovakengj	lovakengj.mapelement	medium	world map label names this place
+mapelement	300	mapelement_300	areas/area_piscarilius	piscarilius.mapelement	medium	world map label names this place
+mapelement	301	mapelement_301	areas/area_shayzien	shayzien.mapelement	medium	world map label names this place
 mapelement	302	mapelement_302	stay	-	medium	label names no filed folder
 mapelement	303	mapelement_303	stay	-	medium	label names no filed folder
 mapelement	304	mapelement_304	stay	-	medium	label names no filed folder
@@ -235,9 +235,9 @@ mapelement	314	mapelement_314	stay	-	medium	label names no filed folder
 mapelement	315	mapelement_315	stay	-	medium	label names no filed folder
 mapelement	316	mapelement_316	stay	-	medium	label names no filed folder
 mapelement	317	mapelement_317	stay	-	medium	label names no filed folder
-mapelement	318	mapelement_318	areas/area_woodcutting_guild	configs/woodcutting_guild.mapelement	medium	world map label names this place
+mapelement	318	mapelement_318	areas/area_woodcutting_guild	woodcutting_guild.mapelement	medium	world map label names this place
 mapelement	319	mapelement_319	stay	-	medium	label names no filed folder
-mapelement	320	mapelement_320	minigames/minigame_wintertodt	configs/wintertodt.mapelement	medium	world map label names this place
+mapelement	320	mapelement_320	minigames/minigame_wintertodt	wintertodt.mapelement	medium	world map label names this place
 mapelement	321	mapelement_321	stay	-	medium	label names no filed folder
 mapelement	322	mapelement_322	stay	-	medium	label names no filed folder
 mapelement	323	mapelement_323	stay	-	medium	label names no filed folder

@@ -1,5 +1,5 @@
 -- autocast: the combat tab's Spell buttons and the autocast panel (interface 201,
--- skill_combat/scripts/player/auto_cast.rs2). The client draws the grid from
+-- skill_combat/osrs243/player/auto_cast.rs2). The client draws the grid from
 -- varp 664's layout key and reads the pick from varbit 276, so both are read off
 -- the CLIENT's copy: an untransmitted carrier fails here. Covers the standard
 -- layout (-1), the Ancient one (4675, RSProx), a pick the layout did not draw,

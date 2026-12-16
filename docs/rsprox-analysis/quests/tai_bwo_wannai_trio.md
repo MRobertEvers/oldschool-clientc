@@ -1,9 +1,9 @@
 # Tai Bwo Wannai Trio — port from RSProx
 
 Content: `quests/quest_tbwt/` and `areas/area_karamja/scripts/tbwt_*.rs2`,
-`trufitus.rs2`; shared fixes in `skill_herblore/scripts/herblore.rs2` (grind
-line type), `skill_cooking/scripts/cooking.rs2` (bone hook),
-`skill_fishing/scripts/fishing_spots/tbwt.rs2`. Test: `test/quests/tbwt.lua`.
+`trufitus.rs2`; shared fixes in `skill_herblore/osrs243/herblore.rs2` (grind
+line type), `skill_cooking/osrs243/cooking.rs2` (bone hook),
+`skill_fishing/osrs243/fishing_spots/tbwt.rs2`. Test: `test/quests/tbwt.lua`.
 
 The content was a LostCity (2004) port. Most of its text survived into OSRS,
 but moods, menus, timing, the hunt scenes, the journal and the post-quest

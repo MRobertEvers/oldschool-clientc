@@ -264,12 +264,12 @@ instances, combat, cutscenes, drops, and post-quest systems are counted.
 
 | Surface | Current responsibility | Audit result |
 | --- | --- | --- |
-| `quest_deserttreasureii/configs/deserttreasureii.constant` | Twenty coarse primary constants and one exterior coordinate | Correct end state; incomplete state contract and no route constants |
-| `quest_deserttreasureii/configs/deserttreasureii.varp` | Declares only `dt2_primary` | Other native carriers and transforms are unusable |
-| `quest_deserttreasureii/scripts/deserttreasureii.rs2` | All route/finale/reward soft skips, journal, debug | No canonical end-to-end path or encounter |
-| `quest_itexam/scripts/archaeological_expert.rs2` | Terry shared branch | One-line skip; precedence affects DT1 and The Dig Site |
-| `quest_defenderofvarrock/scripts/dov_camdozaal.rs2` | Ramarno shared branch | DT2 branch directly grants Whisperer medallion and can shadow Defender dialogue |
-| `quest_secretsofthenorth/scripts/secretsofthenorth.rs2` | Jhallan shared branch | DT2 branch directly grants Sucellus medallion; requirements omission can deadlock SOTN sharing |
+| `quest_deserttreasureii/osrs243/deserttreasureii.constant` | Twenty coarse primary constants and one exterior coordinate | Correct end state; incomplete state contract and no route constants |
+| `quest_deserttreasureii/osrs243/deserttreasureii.varp` | Declares only `dt2_primary` | Other native carriers and transforms are unusable |
+| `quest_deserttreasureii/osrs243/deserttreasureii.rs2` | All route/finale/reward soft skips, journal, debug | No canonical end-to-end path or encounter |
+| `quest_itexam/osrs243/archaeological_expert.rs2` | Terry shared branch | One-line skip; precedence affects DT1 and The Dig Site |
+| `quest_defenderofvarrock/osrs243/dov_camdozaal.rs2` | Ramarno shared branch | DT2 branch directly grants Whisperer medallion and can shadow Defender dialogue |
+| `quest_secretsofthenorth/osrs243/secretsofthenorth.rs2` | Jhallan shared branch | DT2 branch directly grants Sucellus medallion; requirements omission can deadlock SOTN sharing |
 | world spawn files | Boss and route actor discovery | Only unconditional Vardorvis, Leviathan, and `whisperer_quest` examples exist; core quest actors are absent |
 | generic doors/ladders/maplinks | Some static route travel | Cache geometry exists, but state-driven entries and instances do not |
 | `general/.../ring_of_shadows.rs2` | Charge/uncharge and one teleport | Wrong default destination, four permanent refusals, no tablet/native unlocks, incomplete restrictions/recovery |

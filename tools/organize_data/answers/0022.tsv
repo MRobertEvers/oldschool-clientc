@@ -1,254 +1,254 @@
 type	id	name	home_folder	home_file	confidence	reason
-npc	6723	superior_nechryael_ranged_spawn	skill_slayer	configs/slayer.npc	medium	stem superior_; slayer superior
-npc	7394	superior_pyrefiend	skill_slayer	configs/slayer.npc	medium	stem superior_; slayer superior
-npc	10398	superior_wyrm_dark	skill_slayer	configs/slayer.npc	medium	stem superior_; slayer superior
-npc	10399	superior_wyrm_light	skill_slayer	configs/slayer.npc	medium	stem superior_; slayer superior
-npc	6628	supreme_pet	minigames/minigame_dagannothkings	configs/dks.npc	medium	Dagannoth Supreme pet
-npc	4164	surok_monk1	quests/quest_whatliesbelow	configs/whatliesbelow.npc	medium	stem surok_; What Lies Below
-npc	4177	surok_monkey	quests/quest_whatliesbelow	configs/whatliesbelow.npc	low	stem surok_; family kept together
-npc	10542	sw_armadyl_ghost	minigames/minigame_soul_wars	configs/soul_wars.npc	medium	stem sw_; Soul Wars squares
-npc	10557	sw_armadyl_ghost_vis	minigames/minigame_soul_wars	configs/soul_wars.npc	medium	stem sw_; Soul Wars ghosts
-npc	10543	sw_bandos_ghost	minigames/minigame_soul_wars	configs/soul_wars.npc	medium	stem sw_; Soul Wars squares
-npc	10558	sw_bandos_ghost_vis	minigames/minigame_soul_wars	configs/soul_wars.npc	medium	stem sw_; Soul Wars ghosts
-npc	10541	sw_bird_blue	minigames/minigame_soul_wars	configs/soul_wars.npc	medium	stem sw_; Soul Wars squares
-npc	10544	sw_tower_ghost1	minigames/minigame_soul_wars	configs/soul_wars.npc	medium	stem sw_; Forgotten Soul
-npc	10545	sw_tower_ghost2	minigames/minigame_soul_wars	configs/soul_wars.npc	medium	stem sw_; Forgotten Soul
-npc	8297	swampcrab	areas/area_mortmyre	configs/mortmyre.npc	medium	sibling swampcrab_inactive placed mortmyre
-loc	27985	archeuus_runestone_shortcut_grey_bottom	skill_agility	configs/agility.loc	medium	agility shortcut rocks
-npc	8298	swampcrab_bloom	areas/area_mortmyre	configs/mortmyre.npc	medium	sibling swampcrab_inactive placed mortmyre
-npc	8299	swampcrab_inactive	areas/area_mortmyre	configs/mortmyre.npc	medium	placed mortmyre
-npc	4293	swan_arnold	quests/quest_swansong	configs/swansong.npc	high	stem swan_; Swan Song cast
-npc	4296	swan_colonist_3	quests/quest_swansong	configs/swansong.npc	high	stem swan_; Swan Song cast
-npc	4305	swan_drunkendwarf	quests/quest_swansong	configs/swansong.npc	medium	stem swan_; macro lookalike
-npc	4303	swan_kalphite_1	quests/quest_swansong	configs/swansong.npc	high	stem swan_; Swan Song boss
-npc	4304	swan_kalphite_2	quests/quest_swansong	configs/swansong.npc	high	stem swan_; Swan Song boss
-npc	4312	swan_skeleton_battle	quests/quest_swansong	configs/swansong.npc	high	stem swan_
-npc	4318	swan_skeleton_unattackable	quests/quest_swansong	configs/swansong.npc	high	stem swan_
-npc	4313	swan_troll_battle	quests/quest_swansong	configs/swansong.npc	high	stem swan_
-npc	4309	swan_troll_fishing_1	quests/quest_swansong	configs/swansong.npc	high	stem swan_
-npc	4310	swan_troll_fishing_2	quests/quest_swansong	configs/swansong.npc	high	stem swan_
-npc	4311	swan_troll_fishing_3	quests/quest_swansong	configs/swansong.npc	high	stem swan_
-npc	4314	swan_troll_general	quests/quest_swansong	configs/swansong.npc	high	stem swan_
-npc	4306	swan_wom_ambush	quests/quest_swansong	configs/swansong.npc	high	stem swan_
+npc	6723	superior_nechryael_ranged_spawn	skill_slayer	slayer.npc	medium	stem superior_; slayer superior
+npc	7394	superior_pyrefiend	skill_slayer	slayer.npc	medium	stem superior_; slayer superior
+npc	10398	superior_wyrm_dark	skill_slayer	slayer.npc	medium	stem superior_; slayer superior
+npc	10399	superior_wyrm_light	skill_slayer	slayer.npc	medium	stem superior_; slayer superior
+npc	6628	supreme_pet	minigames/minigame_dagannothkings	dks.npc	medium	Dagannoth Supreme pet
+npc	4164	surok_monk1	quests/quest_whatliesbelow	whatliesbelow.npc	medium	stem surok_; What Lies Below
+npc	4177	surok_monkey	quests/quest_whatliesbelow	whatliesbelow.npc	low	stem surok_; family kept together
+npc	10542	sw_armadyl_ghost	minigames/minigame_soul_wars	soul_wars.npc	medium	stem sw_; Soul Wars squares
+npc	10557	sw_armadyl_ghost_vis	minigames/minigame_soul_wars	soul_wars.npc	medium	stem sw_; Soul Wars ghosts
+npc	10543	sw_bandos_ghost	minigames/minigame_soul_wars	soul_wars.npc	medium	stem sw_; Soul Wars squares
+npc	10558	sw_bandos_ghost_vis	minigames/minigame_soul_wars	soul_wars.npc	medium	stem sw_; Soul Wars ghosts
+npc	10541	sw_bird_blue	minigames/minigame_soul_wars	soul_wars.npc	medium	stem sw_; Soul Wars squares
+npc	10544	sw_tower_ghost1	minigames/minigame_soul_wars	soul_wars.npc	medium	stem sw_; Forgotten Soul
+npc	10545	sw_tower_ghost2	minigames/minigame_soul_wars	soul_wars.npc	medium	stem sw_; Forgotten Soul
+npc	8297	swampcrab	areas/area_mortmyre	mortmyre.npc	medium	sibling swampcrab_inactive placed mortmyre
+loc	27985	archeuus_runestone_shortcut_grey_bottom	skill_agility	agility.loc	medium	agility shortcut rocks
+npc	8298	swampcrab_bloom	areas/area_mortmyre	mortmyre.npc	medium	sibling swampcrab_inactive placed mortmyre
+npc	8299	swampcrab_inactive	areas/area_mortmyre	mortmyre.npc	medium	placed mortmyre
+npc	4293	swan_arnold	quests/quest_swansong	swansong.npc	high	stem swan_; Swan Song cast
+npc	4296	swan_colonist_3	quests/quest_swansong	swansong.npc	high	stem swan_; Swan Song cast
+npc	4305	swan_drunkendwarf	quests/quest_swansong	swansong.npc	medium	stem swan_; macro lookalike
+npc	4303	swan_kalphite_1	quests/quest_swansong	swansong.npc	high	stem swan_; Swan Song boss
+npc	4304	swan_kalphite_2	quests/quest_swansong	swansong.npc	high	stem swan_; Swan Song boss
+npc	4312	swan_skeleton_battle	quests/quest_swansong	swansong.npc	high	stem swan_
+npc	4318	swan_skeleton_unattackable	quests/quest_swansong	swansong.npc	high	stem swan_
+npc	4313	swan_troll_battle	quests/quest_swansong	swansong.npc	high	stem swan_
+npc	4309	swan_troll_fishing_1	quests/quest_swansong	swansong.npc	high	stem swan_
+npc	4310	swan_troll_fishing_2	quests/quest_swansong	swansong.npc	high	stem swan_
+npc	4311	swan_troll_fishing_3	quests/quest_swansong	swansong.npc	high	stem swan_
+npc	4314	swan_troll_general	quests/quest_swansong	swansong.npc	high	stem swan_
+npc	4306	swan_wom_ambush	quests/quest_swansong	swansong.npc	high	stem swan_
 npc	680	sword_skeleton_3	stay	-	medium	stem sword_ unclear; squares unknown
 npc	681	sword_skeleton_3b	stay	-	medium	stem sword_ unclear; squares unknown
-npc	2884	swordshop1	areas/varrock	configs/varrock.npc	high	lostcity varrock; placed varrock
-npc	2887	tailorp	areas/varrock	configs/varrock.npc	high	lostcity varrock; placed varrock
-npc	14771	tal_teklan_child_m_1	areas/area_varlamore	configs/varlamore.npc	medium	stem tal_teklan; sibling placed varlamore
-npc	14772	tal_teklan_child_f_1	areas/area_varlamore	configs/varlamore.npc	medium	stem tal_teklan; placed varlamore
+npc	2884	swordshop1	areas/varrock	varrock.npc	high	lostcity varrock; placed varrock
+npc	2887	tailorp	areas/varrock	varrock.npc	high	lostcity varrock; placed varrock
+npc	14771	tal_teklan_child_m_1	areas/area_varlamore	varlamore.npc	medium	stem tal_teklan; sibling placed varlamore
+npc	14772	tal_teklan_child_f_1	areas/area_varlamore	varlamore.npc	medium	stem tal_teklan; placed varlamore
 npc	1266	talking_sack	stay	-	medium	no placement or stem evidence
-npc	5809	tanner	areas/area_alkharid	configs/alkharid.npc	medium	lostcity alkharid tanner
+npc	5809	tanner	areas/area_alkharid	alkharid.npc	medium	lostcity alkharid tanner
 npc	13798	tapo_ice_spider_shortrange	stay	-	medium	unknown stem tapo_; no placement
-npc	6413	tbwcu_broodoo_combat	quests/quest_tbwt	configs/tbwt_npcs.npc	medium	stem tbwcu_; Tai Bwo Wannai
-npc	6411	tbwcu_broodoo_disease	quests/quest_tbwt	configs/tbwt_npcs.npc	medium	stem tbwcu_; Tai Bwo Wannai
-npc	6409	tbwcu_broodoo_poison	quests/quest_tbwt	configs/tbwt_npcs.npc	medium	stem tbwcu_; Tai Bwo Wannai
-varp	4082	varp_ca_boss_tasks11	interface_combat_achievements	configs/ca.varp	medium	name ca boss tasks
-npc	6267	tbwcu_jungle_spider	quests/quest_tbwt	configs/tbwt_npcs.npc	medium	stem tbwcu_; Tai Bwo Wannai
-npc	6550	tbwcu_layleen_multinpc	quests/quest_tbwt	configs/tbwt_npcs.npc	medium	stem tbwcu_; placed Tai Bwo Wannai
-npc	6549	tbwcu_mamma_bufetta_multinpc	quests/quest_tbwt	configs/tbwt_npcs.npc	medium	stem tbwcu_; placed Tai Bwo Wannai
-npc	6272	tbwcu_mosquito_single	quests/quest_tbwt	configs/tbwt_npcs.npc	medium	stem tbwcu_; Tai Bwo Wannai
-npc	6273	tbwcu_mosquito_swarm3	quests/quest_tbwt	configs/tbwt_npcs.npc	medium	stem tbwcu_; Tai Bwo Wannai
-npc	6402	tbwcu_mosquito_swarm5	quests/quest_tbwt	configs/tbwt_npcs.npc	medium	stem tbwcu_; Tai Bwo Wannai
-npc	6556	tbwcu_safta_doc_multinpc	quests/quest_tbwt	configs/tbwt_npcs.npc	medium	stem tbwcu_; placed Tai Bwo Wannai
-npc	6548	tbwcu_sharimika_multinpc	quests/quest_tbwt	configs/tbwt_npcs.npc	medium	stem tbwcu_; placed Tai Bwo Wannai
-npc	6103	tbwcu_snakejungle_appear	quests/quest_tbwt	configs/tbwt_npcs.npc	medium	stem tbwcu_; Tai Bwo Wannai
-npc	6271	tbwcu_spider_appear	quests/quest_tbwt	configs/tbwt_npcs.npc	medium	stem tbwcu_; Tai Bwo Wannai
-npc	6407	tbwcu_tribesman	quests/quest_tbwt	configs/tbwt_npcs.npc	medium	stem tbwcu_; Tai Bwo Wannai
-npc	6406	tbwcu_tribesman_instant	quests/quest_tbwt	configs/tbwt_npcs.npc	medium	stem tbwcu_; Tai Bwo Wannai
-npc	6102	tbwcu_village_snake	quests/quest_tbwt	configs/tbwt_npcs.npc	medium	stem tbwcu_; Tai Bwo Wannai
-npc	4708	tbwt_beast	quests/quest_tbwt	configs/tbwt_npcs.npc	high	stem tbwt_; lostcity quest_tbwt
-npc	4699	tbwt_tiadeche	quests/quest_tbwt	configs/tbwt_npcs.npc	high	stem tbwt_; lostcity quest_tbwt
-npc	8687	tea_seller	areas/varrock	configs/varrock.npc	high	lostcity varrock; placed varrock
-npc	4263	ted_rehnison	quests/quest_elena	configs/quest_elena.npc	medium	lostcity rehnisons; Plague City family
-npc	9513	tekton_enraged_pet	minigames/minigame_cox	configs/cox.npc	medium	Tekton pet; CoX boss
-npc	8202	tekton_pet	minigames/minigame_cox	configs/cox.npc	medium	Tekton pet; CoX boss
-npc	5931	telecrystal_wizard	areas/area_wizard_tower	configs/wizard_tower.npc	high	stem telecrystal; placed wizard tower
-npc	11409	telecrystal_wizard_no_shop	areas/area_wizard_tower	configs/wizard_tower.npc	medium	sibling of telecrystal_wizard
-npc	11410	telecrystal_wizard_shop	areas/area_wizard_tower	configs/wizard_tower.npc	medium	sibling of telecrystal_wizard
-npc	5646	templetrek_tentacle_arm_spawning	minigames/minigame_templetrek	configs/templetrek.npc	high	stem templetrek_
-npc	5645	templetrek_tentacle_head_spawning	minigames/minigame_templetrek	configs/templetrek.npc	high	stem templetrek_
-npc	10575	tempoross_boss_enraged	minigames/minigame_tempoross	configs/tempoross.npc	medium	stem tempoross_; minigame
-npc	10572	tempoross_boss_ready	minigames/minigame_tempoross	configs/tempoross.npc	medium	stem tempoross_; minigame
-npc	10573	tempoross_boss_unengaged	minigames/minigame_tempoross	configs/tempoross.npc	medium	stem tempoross_; minigame
+npc	6413	tbwcu_broodoo_combat	quests/quest_tbwt	tbwt_npcs.npc	medium	stem tbwcu_; Tai Bwo Wannai
+npc	6411	tbwcu_broodoo_disease	quests/quest_tbwt	tbwt_npcs.npc	medium	stem tbwcu_; Tai Bwo Wannai
+npc	6409	tbwcu_broodoo_poison	quests/quest_tbwt	tbwt_npcs.npc	medium	stem tbwcu_; Tai Bwo Wannai
+varp	4082	varp_ca_boss_tasks11	interface_combat_achievements	ca.varp	medium	name ca boss tasks
+npc	6267	tbwcu_jungle_spider	quests/quest_tbwt	tbwt_npcs.npc	medium	stem tbwcu_; Tai Bwo Wannai
+npc	6550	tbwcu_layleen_multinpc	quests/quest_tbwt	tbwt_npcs.npc	medium	stem tbwcu_; placed Tai Bwo Wannai
+npc	6549	tbwcu_mamma_bufetta_multinpc	quests/quest_tbwt	tbwt_npcs.npc	medium	stem tbwcu_; placed Tai Bwo Wannai
+npc	6272	tbwcu_mosquito_single	quests/quest_tbwt	tbwt_npcs.npc	medium	stem tbwcu_; Tai Bwo Wannai
+npc	6273	tbwcu_mosquito_swarm3	quests/quest_tbwt	tbwt_npcs.npc	medium	stem tbwcu_; Tai Bwo Wannai
+npc	6402	tbwcu_mosquito_swarm5	quests/quest_tbwt	tbwt_npcs.npc	medium	stem tbwcu_; Tai Bwo Wannai
+npc	6556	tbwcu_safta_doc_multinpc	quests/quest_tbwt	tbwt_npcs.npc	medium	stem tbwcu_; placed Tai Bwo Wannai
+npc	6548	tbwcu_sharimika_multinpc	quests/quest_tbwt	tbwt_npcs.npc	medium	stem tbwcu_; placed Tai Bwo Wannai
+npc	6103	tbwcu_snakejungle_appear	quests/quest_tbwt	tbwt_npcs.npc	medium	stem tbwcu_; Tai Bwo Wannai
+npc	6271	tbwcu_spider_appear	quests/quest_tbwt	tbwt_npcs.npc	medium	stem tbwcu_; Tai Bwo Wannai
+npc	6407	tbwcu_tribesman	quests/quest_tbwt	tbwt_npcs.npc	medium	stem tbwcu_; Tai Bwo Wannai
+npc	6406	tbwcu_tribesman_instant	quests/quest_tbwt	tbwt_npcs.npc	medium	stem tbwcu_; Tai Bwo Wannai
+npc	6102	tbwcu_village_snake	quests/quest_tbwt	tbwt_npcs.npc	medium	stem tbwcu_; Tai Bwo Wannai
+npc	4708	tbwt_beast	quests/quest_tbwt	tbwt_npcs.npc	high	stem tbwt_; lostcity quest_tbwt
+npc	4699	tbwt_tiadeche	quests/quest_tbwt	tbwt_npcs.npc	high	stem tbwt_; lostcity quest_tbwt
+npc	8687	tea_seller	areas/varrock	varrock.npc	high	lostcity varrock; placed varrock
+npc	4263	ted_rehnison	quests/quest_elena	quest_elena.npc	medium	lostcity rehnisons; Plague City family
+npc	9513	tekton_enraged_pet	minigames/minigame_cox	cox.npc	medium	Tekton pet; CoX boss
+npc	8202	tekton_pet	minigames/minigame_cox	cox.npc	medium	Tekton pet; CoX boss
+npc	5931	telecrystal_wizard	areas/area_wizard_tower	wizard_tower.npc	high	stem telecrystal; placed wizard tower
+npc	11409	telecrystal_wizard_no_shop	areas/area_wizard_tower	wizard_tower.npc	medium	sibling of telecrystal_wizard
+npc	11410	telecrystal_wizard_shop	areas/area_wizard_tower	wizard_tower.npc	medium	sibling of telecrystal_wizard
+npc	5646	templetrek_tentacle_arm_spawning	minigames/minigame_templetrek	templetrek.npc	high	stem templetrek_
+npc	5645	templetrek_tentacle_head_spawning	minigames/minigame_templetrek	templetrek.npc	high	stem templetrek_
+npc	10575	tempoross_boss_enraged	minigames/minigame_tempoross	tempoross.npc	medium	stem tempoross_; minigame
+npc	10572	tempoross_boss_ready	minigames/minigame_tempoross	tempoross.npc	medium	stem tempoross_; minigame
+npc	10573	tempoross_boss_unengaged	minigames/minigame_tempoross	tempoross.npc	medium	stem tempoross_; minigame
 varp	4823	varp_settings_varp_temp_1	stay	-	medium	temp varp; no evidence
-npc	10574	tempoross_boss_whirlpool	minigames/minigame_tempoross	configs/tempoross.npc	medium	stem tempoross_; minigame
-npc	10612	tempoross_hut_character	minigames/minigame_tempoross	configs/tempoross.npc	medium	stem tempoross_; placed ruins of unkah
-npc	10563	tempoross_island_crab	minigames/minigame_tempoross	configs/tempoross.npc	medium	stem tempoross_; minigame
-npc	10580	tempoross_lightning_cloud	minigames/minigame_tempoross	configs/tempoross.npc	medium	stem tempoross_; minigame
-npc	10581	tempoross_lightning_strike	minigames/minigame_tempoross	configs/tempoross.npc	medium	stem tempoross_; minigame
-npc	10613	tempoross_lobby_outfit_vendor	minigames/minigame_tempoross	configs/tempoross.npc	medium	stem tempoross_; placed ruins of unkah
-npc	10605	tempoross_lobby_pool_watcher	minigames/minigame_tempoross	configs/tempoross.npc	medium	stem tempoross_; placed ruins of unkah
-npc	10606	tempoross_lobby_spirit_angler_man_1	minigames/minigame_tempoross	configs/tempoross.npc	medium	stem tempoross_; placed ruins of unkah
-npc	10608	tempoross_lobby_spirit_angler_woman_1	minigames/minigame_tempoross	configs/tempoross.npc	medium	stem tempoross_; placed ruins of unkah
-npc	10571	tempoross_p2_fishingspot	minigames/minigame_tempoross	configs/tempoross.npc	medium	stem tempoross_; minigame
-npc	10570	tempoross_p2_fishingspot_inactive	minigames/minigame_tempoross	configs/tempoross.npc	medium	stem tempoross_; minigame
-npc	10634	tempoross_pass_guard	minigames/minigame_tempoross	configs/tempoross.npc	medium	stem tempoross_; placed ruins of unkah
-npc	10637	tempoross_pet	minigames/minigame_tempoross	configs/tempoross.npc	medium	stem tempoross_; minigame
-npc	6257	tempoross_transmog	minigames/minigame_tempoross	configs/tempoross.npc	medium	stem tempoross_; minigame
-npc	2064	terrorbird	areas/area_gnome	configs/gnome.npc	high	lostcity gnome; placed gnome stronghold
-npc	2065	terrorbird2	areas/area_gnome	configs/gnome.npc	high	lostcity gnome; placed gnome stronghold
-npc	2066	terrorbird3	areas/area_gnome	configs/gnome.npc	high	lostcity gnome; placed gnome stronghold
-npc	2067	terrorbird_mounted	areas/area_gnome	configs/gnome.npc	high	lostcity gnome; placed gnome stronghold
-npc	2068	terrorbird_mountedspear	areas/area_gnome	configs/gnome.npc	high	lostcity gnome; family terrorbird
+npc	10574	tempoross_boss_whirlpool	minigames/minigame_tempoross	tempoross.npc	medium	stem tempoross_; minigame
+npc	10612	tempoross_hut_character	minigames/minigame_tempoross	tempoross.npc	medium	stem tempoross_; placed ruins of unkah
+npc	10563	tempoross_island_crab	minigames/minigame_tempoross	tempoross.npc	medium	stem tempoross_; minigame
+npc	10580	tempoross_lightning_cloud	minigames/minigame_tempoross	tempoross.npc	medium	stem tempoross_; minigame
+npc	10581	tempoross_lightning_strike	minigames/minigame_tempoross	tempoross.npc	medium	stem tempoross_; minigame
+npc	10613	tempoross_lobby_outfit_vendor	minigames/minigame_tempoross	tempoross.npc	medium	stem tempoross_; placed ruins of unkah
+npc	10605	tempoross_lobby_pool_watcher	minigames/minigame_tempoross	tempoross.npc	medium	stem tempoross_; placed ruins of unkah
+npc	10606	tempoross_lobby_spirit_angler_man_1	minigames/minigame_tempoross	tempoross.npc	medium	stem tempoross_; placed ruins of unkah
+npc	10608	tempoross_lobby_spirit_angler_woman_1	minigames/minigame_tempoross	tempoross.npc	medium	stem tempoross_; placed ruins of unkah
+npc	10571	tempoross_p2_fishingspot	minigames/minigame_tempoross	tempoross.npc	medium	stem tempoross_; minigame
+npc	10570	tempoross_p2_fishingspot_inactive	minigames/minigame_tempoross	tempoross.npc	medium	stem tempoross_; minigame
+npc	10634	tempoross_pass_guard	minigames/minigame_tempoross	tempoross.npc	medium	stem tempoross_; placed ruins of unkah
+npc	10637	tempoross_pet	minigames/minigame_tempoross	tempoross.npc	medium	stem tempoross_; minigame
+npc	6257	tempoross_transmog	minigames/minigame_tempoross	tempoross.npc	medium	stem tempoross_; minigame
+npc	2064	terrorbird	areas/area_gnome	gnome.npc	high	lostcity gnome; placed gnome stronghold
+npc	2065	terrorbird2	areas/area_gnome	gnome.npc	high	lostcity gnome; placed gnome stronghold
+npc	2066	terrorbird3	areas/area_gnome	gnome.npc	high	lostcity gnome; placed gnome stronghold
+npc	2067	terrorbird_mounted	areas/area_gnome	gnome.npc	high	lostcity gnome; placed gnome stronghold
+npc	2068	terrorbird_mountedspear	areas/area_gnome	gnome.npc	high	lostcity gnome; family terrorbird
 npc	6802	test_combat_dummy	stay	-	high	test record
 npc	8479	test_combat_dummy_maxhit	stay	-	high	test record
 npc	15192	test_combat_maxhit	stay	-	high	test record
-npc	534	thessalia	areas/varrock	configs/varrock.npc	high	lostcity varrock; placed varrock
-npc	10478	thessalia_league	areas/varrock	configs/varrock.npc	medium	variant of thessalia
-npc	10477	thessalia_normal	areas/varrock	configs/varrock.npc	medium	variant of thessalia
-npc	3253	thief2	areas/port_sarim	configs/port_sarim.npc	medium	placed port sarim
+npc	534	thessalia	areas/varrock	varrock.npc	high	lostcity varrock; placed varrock
+npc	10478	thessalia_league	areas/varrock	varrock.npc	medium	variant of thessalia
+npc	10477	thessalia_normal	areas/varrock	varrock.npc	medium	variant of thessalia
+npc	3253	thief2	areas/port_sarim	port_sarim.npc	medium	placed port sarim
 npc	297	thordur	stay	-	medium	no placement or stem evidence
-loc	12907	burgh_ladder_hatch_up	areas/area_burgh_de_rott	configs/burgh_de_rott.loc	medium	stem burgh_; placed burgh de rott
+loc	12907	burgh_ladder_hatch_up	areas/area_burgh_de_rott	burgh_de_rott.loc	medium	stem burgh_; placed burgh de rott
 npc	298	thordur_facepalm	stay	-	medium	no placement or stem evidence
-npc	5232	thormac	areas/area_seers	configs/seers.npc	medium	sorcerers tower square near seers
-npc	15703	thrall_imp_magic_greater	skill_magic	configs/magic.npc	medium	stem thrall_; arceuus thrall spells
-npc	15701	thrall_imp_magic_lesser	skill_magic	configs/magic.npc	medium	stem thrall_; arceuus thrall spells
-npc	15702	thrall_imp_magic_superior	skill_magic	configs/magic.npc	medium	stem thrall_; arceuus thrall spells
-npc	15709	thrall_imp_melee_greater	skill_magic	configs/magic.npc	medium	stem thrall_; arceuus thrall spells
-npc	15707	thrall_imp_melee_lesser	skill_magic	configs/magic.npc	medium	stem thrall_; arceuus thrall spells
-npc	15708	thrall_imp_melee_superior	skill_magic	configs/magic.npc	medium	stem thrall_; arceuus thrall spells
-npc	15706	thrall_imp_ranged_greater	skill_magic	configs/magic.npc	medium	stem thrall_; arceuus thrall spells
-npc	15704	thrall_imp_ranged_lesser	skill_magic	configs/magic.npc	medium	stem thrall_; arceuus thrall spells
-npc	15705	thrall_imp_ranged_superior	skill_magic	configs/magic.npc	medium	stem thrall_; arceuus thrall spells
-npc	525	thug	areas/area_misthalin_underground	configs/misthalin_underground.npc	medium	placed misthalin underground
-npc	1358	tindel_marchant	areas/area_port_khazard	configs/port_khazard.npc	medium	placed port khazard
+npc	5232	thormac	areas/area_seers	seers.npc	medium	sorcerers tower square near seers
+npc	15703	thrall_imp_magic_greater	skill_magic	magic.npc	medium	stem thrall_; arceuus thrall spells
+npc	15701	thrall_imp_magic_lesser	skill_magic	magic.npc	medium	stem thrall_; arceuus thrall spells
+npc	15702	thrall_imp_magic_superior	skill_magic	magic.npc	medium	stem thrall_; arceuus thrall spells
+npc	15709	thrall_imp_melee_greater	skill_magic	magic.npc	medium	stem thrall_; arceuus thrall spells
+npc	15707	thrall_imp_melee_lesser	skill_magic	magic.npc	medium	stem thrall_; arceuus thrall spells
+npc	15708	thrall_imp_melee_superior	skill_magic	magic.npc	medium	stem thrall_; arceuus thrall spells
+npc	15706	thrall_imp_ranged_greater	skill_magic	magic.npc	medium	stem thrall_; arceuus thrall spells
+npc	15704	thrall_imp_ranged_lesser	skill_magic	magic.npc	medium	stem thrall_; arceuus thrall spells
+npc	15705	thrall_imp_ranged_superior	skill_magic	magic.npc	medium	stem thrall_; arceuus thrall spells
+npc	525	thug	areas/area_misthalin_underground	misthalin_underground.npc	medium	placed misthalin underground
+npc	1358	tindel_marchant	areas/area_port_khazard	port_khazard.npc	medium	placed port khazard
 npc	14940	tinyscorpion	stay	-	medium	placement unknown; hint weak
-npc	12844	tlati_mossgiant01	areas/area_tlati	configs/tlati.npc	medium	stem tlati_
-npc	12845	tlati_mossgiant02	areas/area_tlati	configs/tlati.npc	medium	stem tlati_
-npc	12846	tlati_mossgiant03	areas/area_tlati	configs/tlati.npc	medium	stem tlati_
-npc	12847	tlati_mossgiant04	areas/area_tlati	configs/tlati.npc	medium	stem tlati_
-npc	4189	toa_apmeken_captured	minigames/minigame_toa	configs/toa.npc	high	stem toa_
-npc	11654	toa_apmeken_captured_vis	minigames/minigame_toa	configs/toa.npc	high	stem toa_
-npc	11818	toa_apmeken_freed	minigames/minigame_toa	configs/toa.npc	high	stem toa_
-npc	11655	toa_apmeken_freed_vis	minigames/minigame_toa	configs/toa.npc	high	stem toa_
-npc	11819	toa_apmeken_nexus	minigames/minigame_toa	configs/toa.npc	high	stem toa_
-npc	11656	toa_apmeken_nexus_vis	minigames/minigame_toa	configs/toa.npc	high	stem toa_
-npc	11809	toa_apmeken_vis	minigames/minigame_toa	configs/toa.npc	high	stem toa_
-npc	11820	toa_crondis_captured	minigames/minigame_toa	configs/toa.npc	high	stem toa_
-npc	11657	toa_crondis_captured_vis	minigames/minigame_toa	configs/toa.npc	high	stem toa_
-npc	11704	toa_crondis_tree_5	minigames/minigame_toa	configs/toa.npc	high	stem toa_
-npc	11821	toa_crondis_freed	minigames/minigame_toa	configs/toa.npc	high	stem toa_
-npc	11659	toa_crondis_freed_vis	minigames/minigame_toa	configs/toa.npc	high	stem toa_
-npc	11822	toa_crondis_nexus	minigames/minigame_toa	configs/toa.npc	high	stem toa_
-npc	11660	toa_crondis_nexus_vis	minigames/minigame_toa	configs/toa.npc	high	stem toa_
-npc	11810	toa_crondis_vis	minigames/minigame_toa	configs/toa.npc	high	stem toa_
-npc	11826	toa_het_captured	minigames/minigame_toa	configs/toa.npc	high	stem toa_
-npc	11686	toa_het_captured_vis	minigames/minigame_toa	configs/toa.npc	high	stem toa_
-npc	11827	toa_het_freed	minigames/minigame_toa	configs/toa.npc	high	stem toa_
-npc	11687	toa_het_freed_vis	minigames/minigame_toa	configs/toa.npc	high	stem toa_
-npc	11828	toa_het_nexus	minigames/minigame_toa	configs/toa.npc	high	stem toa_
-npc	11688	toa_het_nexus_vis	minigames/minigame_toa	configs/toa.npc	high	stem toa_
-npc	11811	toa_het_vis	minigames/minigame_toa	configs/toa.npc	high	stem toa_
-npc	11837	toa_lobby_apmeken	minigames/minigame_toa	configs/toa.npc	high	stem toa_
-npc	11838	toa_lobby_crondis	minigames/minigame_toa	configs/toa.npc	high	stem toa_
-npc	11839	toa_lobby_het	minigames/minigame_toa	configs/toa.npc	high	stem toa_
-npc	11691	toa_osmumten_vault_vis_0	minigames/minigame_toa	configs/toa.npc	high	stem toa_
-npc	11692	toa_osmumten_vault_vis_1	minigames/minigame_toa	configs/toa.npc	high	stem toa_
-npc	11693	toa_osmumten_vault_vis_2	minigames/minigame_toa	configs/toa.npc	high	stem toa_
-npc	11689	toa_osmumten_vis	minigames/minigame_toa	configs/toa.npc	high	stem toa_
-npc	11690	toa_osmumten_wardens_vis	minigames/minigame_toa	configs/toa.npc	high	stem toa_
-npc	11695	toa_player_ghost	minigames/minigame_toa	configs/toa.npc	high	stem toa_
-npc	11823	toa_scabaras_captured	minigames/minigame_toa	configs/toa.npc	high	stem toa_
-npc	11661	toa_scabaras_captured_vis	minigames/minigame_toa	configs/toa.npc	high	stem toa_
-npc	11824	toa_scabaras_freed	minigames/minigame_toa	configs/toa.npc	high	stem toa_
-npc	11662	toa_scabaras_freed_vis	minigames/minigame_toa	configs/toa.npc	high	stem toa_
-npc	11825	toa_scabaras_nexus	minigames/minigame_toa	configs/toa.npc	high	stem toa_
-npc	11663	toa_scabaras_nexus_vis	minigames/minigame_toa	configs/toa.npc	high	stem toa_
-inv	240	wildernesscapeshop5	shop/around_the_rogues_castle	configs/edwards_wilderness_cape_shop.inv	medium	single script folder; wilderness cape shop
-npc	11740	toa_zebak_landcroc	minigames/minigame_toa	configs/toa.npc	high	stem toa_
-npc	10680	toa_zebak_transmog	minigames/minigame_toa	configs/toa.npc	high	stem toa_
-npc	1473	toad	quests/quest_chompybird	configs/quest_chompybird.npc	high	lostcity chompybird; placed feldip hills
-npc	7319	toad_inactive	quests/quest_chompybird	configs/quest_chompybird.npc	medium	variant of toad
-npc	8326	tob_door_guard	minigames/minigame_tob	configs/tob.npc	high	stem tob_; placed meiyerditch
-npc	8327	tob_door_guard_inner	minigames/minigame_tob	configs/tob.npc	high	stem tob_
-npc	16280	tob_female_orator_myq6	minigames/minigame_tob	configs/tob.npc	medium	stem tob_; myq6 cutscene
-npc	16279	tob_male_orator_myq6	minigames/minigame_tob	configs/tob.npc	medium	stem tob_; myq6 cutscene
-npc	8332	tob_noble_1	minigames/minigame_tob	configs/tob.npc	high	stem tob_
-npc	8333	tob_noble_2	minigames/minigame_tob	configs/tob.npc	high	stem tob_
-npc	8334	tob_noble_3	minigames/minigame_tob	configs/tob.npc	high	stem tob_
-npc	8335	tob_noble_4	minigames/minigame_tob	configs/tob.npc	high	stem tob_
-npc	8325	tob_stranger	minigames/minigame_tob	configs/tob.npc	high	stem tob_
-npc	4366	toban	areas/area_yanille	configs/yanille.npc	high	lostcity yanille; placed yanille
-npc	5525	toby_varrock_diary	areas/varrock	configs/varrock.npc	high	stem varrock_diary; placed varrock
-npc	5785	tog_juna_dummy	quests/quest_tearsofguthix	configs/quest_tearsofguthix.npc	medium	stem tog_; quest folder has npc file
-npc	401	tog_light_creature	quests/quest_tearsofguthix	configs/quest_tearsofguthix.npc	medium	stem tog_; quest folder has npc file
-npc	5434	tog_light_creature_noop	quests/quest_tearsofguthix	configs/quest_tearsofguthix.npc	medium	stem tog_; quest folder has npc file
-npc	5435	tog_light_creature_op	quests/quest_tearsofguthix	configs/quest_tearsofguthix.npc	medium	stem tog_; quest folder has npc file
-npc	3600	tol_frogeel	quests/quest_toweroflife	configs/toweroflife.npc	high	stem tol_; Tower of Life creature
-npc	3604	tol_jubster	quests/quest_toweroflife	configs/toweroflife.npc	high	stem tol_; Tower of Life creature
-npc	3605	tol_newtroost	quests/quest_toweroflife	configs/toweroflife.npc	high	stem tol_; Tower of Life creature
-npc	3602	tol_spidine	quests/quest_toweroflife	configs/toweroflife.npc	high	stem tol_; Tower of Life creature
-npc	3603	tol_swordchick	quests/quest_toweroflife	configs/toweroflife.npc	high	stem tol_; Tower of Life creature
-npc	3601	tol_unicow	quests/quest_toweroflife	configs/toweroflife.npc	high	stem tol_; Tower of Life creature
-npc	14419	tonali_portable_teleporter	areas/area_varlamore	configs/varlamore.npc	low	Tonali is Varlamore; no placement
+npc	12844	tlati_mossgiant01	areas/area_tlati	tlati.npc	medium	stem tlati_
+npc	12845	tlati_mossgiant02	areas/area_tlati	tlati.npc	medium	stem tlati_
+npc	12846	tlati_mossgiant03	areas/area_tlati	tlati.npc	medium	stem tlati_
+npc	12847	tlati_mossgiant04	areas/area_tlati	tlati.npc	medium	stem tlati_
+npc	4189	toa_apmeken_captured	minigames/minigame_toa	toa.npc	high	stem toa_
+npc	11654	toa_apmeken_captured_vis	minigames/minigame_toa	toa.npc	high	stem toa_
+npc	11818	toa_apmeken_freed	minigames/minigame_toa	toa.npc	high	stem toa_
+npc	11655	toa_apmeken_freed_vis	minigames/minigame_toa	toa.npc	high	stem toa_
+npc	11819	toa_apmeken_nexus	minigames/minigame_toa	toa.npc	high	stem toa_
+npc	11656	toa_apmeken_nexus_vis	minigames/minigame_toa	toa.npc	high	stem toa_
+npc	11809	toa_apmeken_vis	minigames/minigame_toa	toa.npc	high	stem toa_
+npc	11820	toa_crondis_captured	minigames/minigame_toa	toa.npc	high	stem toa_
+npc	11657	toa_crondis_captured_vis	minigames/minigame_toa	toa.npc	high	stem toa_
+npc	11704	toa_crondis_tree_5	minigames/minigame_toa	toa.npc	high	stem toa_
+npc	11821	toa_crondis_freed	minigames/minigame_toa	toa.npc	high	stem toa_
+npc	11659	toa_crondis_freed_vis	minigames/minigame_toa	toa.npc	high	stem toa_
+npc	11822	toa_crondis_nexus	minigames/minigame_toa	toa.npc	high	stem toa_
+npc	11660	toa_crondis_nexus_vis	minigames/minigame_toa	toa.npc	high	stem toa_
+npc	11810	toa_crondis_vis	minigames/minigame_toa	toa.npc	high	stem toa_
+npc	11826	toa_het_captured	minigames/minigame_toa	toa.npc	high	stem toa_
+npc	11686	toa_het_captured_vis	minigames/minigame_toa	toa.npc	high	stem toa_
+npc	11827	toa_het_freed	minigames/minigame_toa	toa.npc	high	stem toa_
+npc	11687	toa_het_freed_vis	minigames/minigame_toa	toa.npc	high	stem toa_
+npc	11828	toa_het_nexus	minigames/minigame_toa	toa.npc	high	stem toa_
+npc	11688	toa_het_nexus_vis	minigames/minigame_toa	toa.npc	high	stem toa_
+npc	11811	toa_het_vis	minigames/minigame_toa	toa.npc	high	stem toa_
+npc	11837	toa_lobby_apmeken	minigames/minigame_toa	toa.npc	high	stem toa_
+npc	11838	toa_lobby_crondis	minigames/minigame_toa	toa.npc	high	stem toa_
+npc	11839	toa_lobby_het	minigames/minigame_toa	toa.npc	high	stem toa_
+npc	11691	toa_osmumten_vault_vis_0	minigames/minigame_toa	toa.npc	high	stem toa_
+npc	11692	toa_osmumten_vault_vis_1	minigames/minigame_toa	toa.npc	high	stem toa_
+npc	11693	toa_osmumten_vault_vis_2	minigames/minigame_toa	toa.npc	high	stem toa_
+npc	11689	toa_osmumten_vis	minigames/minigame_toa	toa.npc	high	stem toa_
+npc	11690	toa_osmumten_wardens_vis	minigames/minigame_toa	toa.npc	high	stem toa_
+npc	11695	toa_player_ghost	minigames/minigame_toa	toa.npc	high	stem toa_
+npc	11823	toa_scabaras_captured	minigames/minigame_toa	toa.npc	high	stem toa_
+npc	11661	toa_scabaras_captured_vis	minigames/minigame_toa	toa.npc	high	stem toa_
+npc	11824	toa_scabaras_freed	minigames/minigame_toa	toa.npc	high	stem toa_
+npc	11662	toa_scabaras_freed_vis	minigames/minigame_toa	toa.npc	high	stem toa_
+npc	11825	toa_scabaras_nexus	minigames/minigame_toa	toa.npc	high	stem toa_
+npc	11663	toa_scabaras_nexus_vis	minigames/minigame_toa	toa.npc	high	stem toa_
+inv	240	wildernesscapeshop5	shop/around_the_rogues_castle	edwards_wilderness_cape_shop.inv	medium	single script folder; wilderness cape shop
+npc	11740	toa_zebak_landcroc	minigames/minigame_toa	toa.npc	high	stem toa_
+npc	10680	toa_zebak_transmog	minigames/minigame_toa	toa.npc	high	stem toa_
+npc	1473	toad	quests/quest_chompybird	quest_chompybird.npc	high	lostcity chompybird; placed feldip hills
+npc	7319	toad_inactive	quests/quest_chompybird	quest_chompybird.npc	medium	variant of toad
+npc	8326	tob_door_guard	minigames/minigame_tob	tob.npc	high	stem tob_; placed meiyerditch
+npc	8327	tob_door_guard_inner	minigames/minigame_tob	tob.npc	high	stem tob_
+npc	16280	tob_female_orator_myq6	minigames/minigame_tob	tob.npc	medium	stem tob_; myq6 cutscene
+npc	16279	tob_male_orator_myq6	minigames/minigame_tob	tob.npc	medium	stem tob_; myq6 cutscene
+npc	8332	tob_noble_1	minigames/minigame_tob	tob.npc	high	stem tob_
+npc	8333	tob_noble_2	minigames/minigame_tob	tob.npc	high	stem tob_
+npc	8334	tob_noble_3	minigames/minigame_tob	tob.npc	high	stem tob_
+npc	8335	tob_noble_4	minigames/minigame_tob	tob.npc	high	stem tob_
+npc	8325	tob_stranger	minigames/minigame_tob	tob.npc	high	stem tob_
+npc	4366	toban	areas/area_yanille	yanille.npc	high	lostcity yanille; placed yanille
+npc	5525	toby_varrock_diary	areas/varrock	varrock.npc	high	stem varrock_diary; placed varrock
+npc	5785	tog_juna_dummy	quests/quest_tearsofguthix	quest_tearsofguthix.npc	medium	stem tog_; quest folder has npc file
+npc	401	tog_light_creature	quests/quest_tearsofguthix	quest_tearsofguthix.npc	medium	stem tog_; quest folder has npc file
+npc	5434	tog_light_creature_noop	quests/quest_tearsofguthix	quest_tearsofguthix.npc	medium	stem tog_; quest folder has npc file
+npc	5435	tog_light_creature_op	quests/quest_tearsofguthix	quest_tearsofguthix.npc	medium	stem tog_; quest folder has npc file
+npc	3600	tol_frogeel	quests/quest_toweroflife	toweroflife.npc	high	stem tol_; Tower of Life creature
+npc	3604	tol_jubster	quests/quest_toweroflife	toweroflife.npc	high	stem tol_; Tower of Life creature
+npc	3605	tol_newtroost	quests/quest_toweroflife	toweroflife.npc	high	stem tol_; Tower of Life creature
+npc	3602	tol_spidine	quests/quest_toweroflife	toweroflife.npc	high	stem tol_; Tower of Life creature
+npc	3603	tol_swordchick	quests/quest_toweroflife	toweroflife.npc	high	stem tol_; Tower of Life creature
+npc	3601	tol_unicow	quests/quest_toweroflife	toweroflife.npc	high	stem tol_; Tower of Life creature
+npc	14419	tonali_portable_teleporter	areas/area_varlamore	varlamore.npc	low	Tonali is Varlamore; no placement
 npc	15429	tortoise	stay	-	medium	no placement or stem evidence
-npc	14851	tortugan_amma	quests/quest_troubledtortugans	configs/troubledtortugans.npc	medium	stem tortugan_
-npc	14847	tortugan_banker	quests/quest_troubledtortugans	configs/troubledtortugans.npc	medium	stem tortugan_
-npc	14838	tortugan_blunn_2ops	quests/quest_troubledtortugans	configs/troubledtortugans.npc	medium	stem tortugan_; quest elder
-npc	14829	tortugan_coco_2ops	quests/quest_troubledtortugans	configs/troubledtortugans.npc	medium	stem tortugan_; quest elder
-npc	15061	tortugan_coral_farmer	quests/quest_troubledtortugans	configs/troubledtortugans.npc	medium	stem tortugan_
-npc	15062	tortugan_coral_farmer_locked	quests/quest_troubledtortugans	configs/troubledtortugans.npc	medium	stem tortugan_
-npc	14849	tortugan_dalna	quests/quest_troubledtortugans	configs/troubledtortugans.npc	medium	stem tortugan_
-npc	14873	tortugan_kebba	quests/quest_troubledtortugans	configs/troubledtortugans.npc	medium	stem tortugan_
-npc	14835	tortugan_krill_2ops	quests/quest_troubledtortugans	configs/troubledtortugans.npc	medium	stem tortugan_; quest elder
-npc	14848	tortugan_leff	quests/quest_troubledtortugans	configs/troubledtortugans.npc	medium	stem tortugan_
-npc	14839	tortugan_mag	quests/quest_troubledtortugans	configs/troubledtortugans.npc	medium	stem tortugan_; quest elder
-npc	14840	tortugan_mag_1op	quests/quest_troubledtortugans	configs/troubledtortugans.npc	medium	stem tortugan_; quest elder
-npc	14841	tortugan_mag_2ops	quests/quest_troubledtortugans	configs/troubledtortugans.npc	medium	stem tortugan_; quest elder
-npc	14900	tortugan_marm	quests/quest_troubledtortugans	configs/troubledtortugans.npc	medium	stem tortugan_
-npc	14842	tortugan_reggle	quests/quest_troubledtortugans	configs/troubledtortugans.npc	medium	stem tortugan_; quest elder
-npc	14843	tortugan_reggle_1op	quests/quest_troubledtortugans	configs/troubledtortugans.npc	medium	stem tortugan_; quest elder
-npc	14844	tortugan_reggle_2ops	quests/quest_troubledtortugans	configs/troubledtortugans.npc	medium	stem tortugan_; quest elder
-npc	14832	tortugan_strom_2ops	quests/quest_troubledtortugans	configs/troubledtortugans.npc	medium	stem tortugan_; quest elder
-npc	11453	tote_abyssal_pyramid_cutscene	quests/quest_templeoftheeye	configs/templeoftheeye.npc	high	stem tote_; Temple of the Eye
-npc	11454	tote_abyssal_walker_cutscene	quests/quest_templeoftheeye	configs/templeoftheeye.npc	high	stem tote_; Temple of the Eye
-npc	11455	tote_great_guardian_noop	quests/quest_templeoftheeye	configs/templeoftheeye.npc	high	stem tote_; Temple of the Eye
-npc	4677	tourtrap_qip_anabarrel	quests/quest_desertrescue	configs/desertrescue.npc	high	lostcity desertrescue; Tourist Trap
-npc	4678	tourtrap_qip_still_desert_mining_guard	quests/quest_desertrescue	configs/desertrescue.npc	high	lostcity desertrescue; Tourist Trap
-npc	4405	tower_guard	areas/area_yanille	configs/yanille.npc	high	lostcity yanille; placed yanille
-npc	5081	traiborn	areas/area_wizard_tower	configs/wizard_tower.npc	high	placed wizard tower; lostcity draynor
-npc	7310	trail_cabbage_mage	minigames/game_trail	configs/trail.npc	medium	stem trail_; clue trail
-npc	2954	trail_hard	minigames/game_trail	configs/trail.npc	high	stem trail_; lostcity game_trail
-npc	2955	trail_hard2	minigames/game_trail	configs/trail.npc	high	stem trail_; lostcity game_trail
-npc	8633	trail_mimic_combat	minigames/game_trail	configs/trail.npc	medium	stem trail_; clue trail mimic
-npc	7979	trail_mimic_noncombat	minigames/game_trail	configs/trail.npc	medium	stem trail_; clue trail mimic
-npc	8637	trail_mimic_spawn_mage	minigames/game_trail	configs/trail.npc	medium	stem trail_; clue trail mimic
-npc	8635	trail_mimic_spawn_melee	minigames/game_trail	configs/trail.npc	medium	stem trail_; clue trail mimic
-npc	8636	trail_mimic_spawn_ranger	minigames/game_trail	configs/trail.npc	medium	stem trail_; clue trail mimic
-npc	7309	trail_zaros_melee	minigames/game_trail	configs/trail.npc	medium	stem trail_; clue trail
-npc	7308	trail_zaros_range	minigames/game_trail	configs/trail.npc	medium	stem trail_; clue trail
-npc	7307	trail_zaros_wizard	minigames/game_trail	configs/trail.npc	medium	stem trail_; clue trail
-npc	14919	trawler_gull	minigames/game_trawler	configs/trawler.npc	high	stem trawler_; lostcity game_trawler
-npc	10710	trawler_tentacle_port	minigames/game_trawler	configs/trawler.npc	medium	stem trawler_; minigame
-npc	10711	trawler_tentacle_starboard	minigames/game_trawler	configs/trawler.npc	medium	stem trawler_; minigame
-npc	4965	treevillage_shopkeeper1	areas/area_gnome	configs/gnome.npc	medium	lostcity gnome; placed gnome
-npc	4982	treevillage_spirittree	areas/area_gnome	configs/gnome.npc	medium	stem treevillage_; lostcity gnome
-npc	5640	trek_vampire_juve_angry_1	minigames/minigame_templetrek	configs/templetrek.npc	medium	stem trek_; Temple Trek vampyres
-npc	5641	trek_vampire_juve_angry_2	minigames/minigame_templetrek	configs/templetrek.npc	medium	stem trek_; Temple Trek vampyres
-npc	5642	trek_vampire_juve_angry_3	minigames/minigame_templetrek	configs/templetrek.npc	medium	stem trek_; Temple Trek vampyres
-npc	5637	trek_vampire_juve_held_1	minigames/minigame_templetrek	configs/templetrek.npc	medium	stem trek_; Temple Trek vampyres
-npc	5638	trek_vampire_juve_held_2	minigames/minigame_templetrek	configs/templetrek.npc	medium	stem trek_; Temple Trek vampyres
-npc	5639	trek_vampire_juve_held_3	minigames/minigame_templetrek	configs/templetrek.npc	medium	stem trek_; Temple Trek vampyres
-npc	7484	tribes_boatman_island	areas/area_hosidius	configs/hosidius.npc	medium	placed hosidius
-npc	11954	tribesman_variant01	areas/area_karamja	configs/karamja.npc	medium	tribesmen of Karamja
-npc	11955	tribeswoman	areas/area_karamja	configs/karamja.npc	medium	tribesmen of Karamja
-npc	11956	tribeswoman_variant01	areas/area_karamja	configs/karamja.npc	medium	tribesmen of Karamja
-npc	5577	trickortreater_1	seasonal	configs/seasonal.npc	medium	halloween trick or treat
-npc	5578	trickortreater_2	seasonal	configs/seasonal.npc	medium	halloween trick or treat
-npc	5579	trickortreater_3	seasonal	configs/seasonal.npc	medium	halloween trick or treat
-npc	5580	trickortreater_4	seasonal	configs/seasonal.npc	medium	halloween trick or treat
-npc	5581	trickortreater_5	seasonal	configs/seasonal.npc	medium	halloween trick or treat
-npc	5582	trickortreater_6	seasonal	configs/seasonal.npc	medium	halloween trick or treat
-npc	4917	trobert	quests/quest_hero	configs/quest_hero.npc	high	lostcity quest_hero; placed brimhaven
-npc	4140	troll_cook	quests/quest_troll	configs/quest_troll.npc	high	stem troll_; lostcity quest_troll
-npc	4141	troll_cook2	quests/quest_troll	configs/quest_troll.npc	high	stem troll_; lostcity quest_troll
-npc	4142	troll_cook3	quests/quest_troll	configs/quest_troll.npc	high	stem troll_; lostcity quest_troll
-npc	4118	troll_eadgar	quests/quest_troll	configs/quest_troll.npc	high	stem troll_; lostcity quest_troll
-npc	4145	troll_mountain_goat	quests/quest_troll	configs/quest_troll.npc	medium	stem troll_; lostcity quest_troll
-npc	4146	troll_mountain_goat2	quests/quest_troll	configs/quest_troll.npc	medium	stem troll_; family troll_mountain_goat
-npc	4147	troll_mountain_goat_smaller	quests/quest_troll	configs/quest_troll.npc	medium	stem troll_; lostcity quest_troll
-npc	642	trollromance_arrg	quests/quest_troll_love	configs/quest_troll_love.npc	high	stem trollromance_; placed trollheim
-npc	644	trollromance_eat_test	quests/quest_troll_love	configs/quest_troll_love.npc	high	stem trollromance_
-npc	645	trollromance_ice_wolf_1	quests/quest_troll_love	configs/quest_troll_love.npc	high	stem trollromance_; placed trollweiss
-npc	647	trollromance_ice_wolf_2	quests/quest_troll_love	configs/quest_troll_love.npc	high	stem trollromance_
-npc	646	trollromance_ice_wolf_1b	quests/quest_troll_love	configs/quest_troll_love.npc	high	stem trollromance_; placed trollweiss
+npc	14851	tortugan_amma	quests/quest_troubledtortugans	troubledtortugans.npc	medium	stem tortugan_
+npc	14847	tortugan_banker	quests/quest_troubledtortugans	troubledtortugans.npc	medium	stem tortugan_
+npc	14838	tortugan_blunn_2ops	quests/quest_troubledtortugans	troubledtortugans.npc	medium	stem tortugan_; quest elder
+npc	14829	tortugan_coco_2ops	quests/quest_troubledtortugans	troubledtortugans.npc	medium	stem tortugan_; quest elder
+npc	15061	tortugan_coral_farmer	quests/quest_troubledtortugans	troubledtortugans.npc	medium	stem tortugan_
+npc	15062	tortugan_coral_farmer_locked	quests/quest_troubledtortugans	troubledtortugans.npc	medium	stem tortugan_
+npc	14849	tortugan_dalna	quests/quest_troubledtortugans	troubledtortugans.npc	medium	stem tortugan_
+npc	14873	tortugan_kebba	quests/quest_troubledtortugans	troubledtortugans.npc	medium	stem tortugan_
+npc	14835	tortugan_krill_2ops	quests/quest_troubledtortugans	troubledtortugans.npc	medium	stem tortugan_; quest elder
+npc	14848	tortugan_leff	quests/quest_troubledtortugans	troubledtortugans.npc	medium	stem tortugan_
+npc	14839	tortugan_mag	quests/quest_troubledtortugans	troubledtortugans.npc	medium	stem tortugan_; quest elder
+npc	14840	tortugan_mag_1op	quests/quest_troubledtortugans	troubledtortugans.npc	medium	stem tortugan_; quest elder
+npc	14841	tortugan_mag_2ops	quests/quest_troubledtortugans	troubledtortugans.npc	medium	stem tortugan_; quest elder
+npc	14900	tortugan_marm	quests/quest_troubledtortugans	troubledtortugans.npc	medium	stem tortugan_
+npc	14842	tortugan_reggle	quests/quest_troubledtortugans	troubledtortugans.npc	medium	stem tortugan_; quest elder
+npc	14843	tortugan_reggle_1op	quests/quest_troubledtortugans	troubledtortugans.npc	medium	stem tortugan_; quest elder
+npc	14844	tortugan_reggle_2ops	quests/quest_troubledtortugans	troubledtortugans.npc	medium	stem tortugan_; quest elder
+npc	14832	tortugan_strom_2ops	quests/quest_troubledtortugans	troubledtortugans.npc	medium	stem tortugan_; quest elder
+npc	11453	tote_abyssal_pyramid_cutscene	quests/quest_templeoftheeye	templeoftheeye.npc	high	stem tote_; Temple of the Eye
+npc	11454	tote_abyssal_walker_cutscene	quests/quest_templeoftheeye	templeoftheeye.npc	high	stem tote_; Temple of the Eye
+npc	11455	tote_great_guardian_noop	quests/quest_templeoftheeye	templeoftheeye.npc	high	stem tote_; Temple of the Eye
+npc	4677	tourtrap_qip_anabarrel	quests/quest_desertrescue	desertrescue.npc	high	lostcity desertrescue; Tourist Trap
+npc	4678	tourtrap_qip_still_desert_mining_guard	quests/quest_desertrescue	desertrescue.npc	high	lostcity desertrescue; Tourist Trap
+npc	4405	tower_guard	areas/area_yanille	yanille.npc	high	lostcity yanille; placed yanille
+npc	5081	traiborn	areas/area_wizard_tower	wizard_tower.npc	high	placed wizard tower; lostcity draynor
+npc	7310	trail_cabbage_mage	minigames/game_trail	trail.npc	medium	stem trail_; clue trail
+npc	2954	trail_hard	minigames/game_trail	trail.npc	high	stem trail_; lostcity game_trail
+npc	2955	trail_hard2	minigames/game_trail	trail.npc	high	stem trail_; lostcity game_trail
+npc	8633	trail_mimic_combat	minigames/game_trail	trail.npc	medium	stem trail_; clue trail mimic
+npc	7979	trail_mimic_noncombat	minigames/game_trail	trail.npc	medium	stem trail_; clue trail mimic
+npc	8637	trail_mimic_spawn_mage	minigames/game_trail	trail.npc	medium	stem trail_; clue trail mimic
+npc	8635	trail_mimic_spawn_melee	minigames/game_trail	trail.npc	medium	stem trail_; clue trail mimic
+npc	8636	trail_mimic_spawn_ranger	minigames/game_trail	trail.npc	medium	stem trail_; clue trail mimic
+npc	7309	trail_zaros_melee	minigames/game_trail	trail.npc	medium	stem trail_; clue trail
+npc	7308	trail_zaros_range	minigames/game_trail	trail.npc	medium	stem trail_; clue trail
+npc	7307	trail_zaros_wizard	minigames/game_trail	trail.npc	medium	stem trail_; clue trail
+npc	14919	trawler_gull	minigames/game_trawler	trawler.npc	high	stem trawler_; lostcity game_trawler
+npc	10710	trawler_tentacle_port	minigames/game_trawler	trawler.npc	medium	stem trawler_; minigame
+npc	10711	trawler_tentacle_starboard	minigames/game_trawler	trawler.npc	medium	stem trawler_; minigame
+npc	4965	treevillage_shopkeeper1	areas/area_gnome	gnome.npc	medium	lostcity gnome; placed gnome
+npc	4982	treevillage_spirittree	areas/area_gnome	gnome.npc	medium	stem treevillage_; lostcity gnome
+npc	5640	trek_vampire_juve_angry_1	minigames/minigame_templetrek	templetrek.npc	medium	stem trek_; Temple Trek vampyres
+npc	5641	trek_vampire_juve_angry_2	minigames/minigame_templetrek	templetrek.npc	medium	stem trek_; Temple Trek vampyres
+npc	5642	trek_vampire_juve_angry_3	minigames/minigame_templetrek	templetrek.npc	medium	stem trek_; Temple Trek vampyres
+npc	5637	trek_vampire_juve_held_1	minigames/minigame_templetrek	templetrek.npc	medium	stem trek_; Temple Trek vampyres
+npc	5638	trek_vampire_juve_held_2	minigames/minigame_templetrek	templetrek.npc	medium	stem trek_; Temple Trek vampyres
+npc	5639	trek_vampire_juve_held_3	minigames/minigame_templetrek	templetrek.npc	medium	stem trek_; Temple Trek vampyres
+npc	7484	tribes_boatman_island	areas/area_hosidius	hosidius.npc	medium	placed hosidius
+npc	11954	tribesman_variant01	areas/area_karamja	karamja.npc	medium	tribesmen of Karamja
+npc	11955	tribeswoman	areas/area_karamja	karamja.npc	medium	tribesmen of Karamja
+npc	11956	tribeswoman_variant01	areas/area_karamja	karamja.npc	medium	tribesmen of Karamja
+npc	5577	trickortreater_1	seasonal	seasonal.npc	medium	halloween trick or treat
+npc	5578	trickortreater_2	seasonal	seasonal.npc	medium	halloween trick or treat
+npc	5579	trickortreater_3	seasonal	seasonal.npc	medium	halloween trick or treat
+npc	5580	trickortreater_4	seasonal	seasonal.npc	medium	halloween trick or treat
+npc	5581	trickortreater_5	seasonal	seasonal.npc	medium	halloween trick or treat
+npc	5582	trickortreater_6	seasonal	seasonal.npc	medium	halloween trick or treat
+npc	4917	trobert	quests/quest_hero	quest_hero.npc	high	lostcity quest_hero; placed brimhaven
+npc	4140	troll_cook	quests/quest_troll	quest_troll.npc	high	stem troll_; lostcity quest_troll
+npc	4141	troll_cook2	quests/quest_troll	quest_troll.npc	high	stem troll_; lostcity quest_troll
+npc	4142	troll_cook3	quests/quest_troll	quest_troll.npc	high	stem troll_; lostcity quest_troll
+npc	4118	troll_eadgar	quests/quest_troll	quest_troll.npc	high	stem troll_; lostcity quest_troll
+npc	4145	troll_mountain_goat	quests/quest_troll	quest_troll.npc	medium	stem troll_; lostcity quest_troll
+npc	4146	troll_mountain_goat2	quests/quest_troll	quest_troll.npc	medium	stem troll_; family troll_mountain_goat
+npc	4147	troll_mountain_goat_smaller	quests/quest_troll	quest_troll.npc	medium	stem troll_; lostcity quest_troll
+npc	642	trollromance_arrg	quests/quest_troll_love	quest_troll_love.npc	high	stem trollromance_; placed trollheim
+npc	644	trollromance_eat_test	quests/quest_troll_love	quest_troll_love.npc	high	stem trollromance_
+npc	645	trollromance_ice_wolf_1	quests/quest_troll_love	quest_troll_love.npc	high	stem trollromance_; placed trollweiss
+npc	647	trollromance_ice_wolf_2	quests/quest_troll_love	quest_troll_love.npc	high	stem trollromance_
+npc	646	trollromance_ice_wolf_1b	quests/quest_troll_love	quest_troll_love.npc	high	stem trollromance_; placed trollweiss

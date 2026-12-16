@@ -1,251 +1,251 @@
 type	id	name	home_folder	home_file	confidence	reason
-varbit	16583	varbit_hw26_jackolantern_smashed_1	seasonal	configs/seasonal.varbit	medium	Halloween event stem hw; seasonal folder
-varbit	16584	varbit_hw26_jackolantern_smashed_2	seasonal	configs/seasonal.varbit	medium	Halloween event stem hw; seasonal folder
-varbit	16585	varbit_hw26_jackolantern_smashed_3	seasonal	configs/seasonal.varbit	medium	Halloween event stem hw; seasonal folder
-varbit	16610	varbit_hw26_jackolantern_smashed_4	seasonal	configs/seasonal.varbit	medium	Halloween event stem hw; seasonal folder
-varbit	16611	varbit_hw26_jackolantern_smashed_5	seasonal	configs/seasonal.varbit	medium	Halloween event stem hw; seasonal folder
-varbit	16612	varbit_hw26_jackolantern_smashed_6	seasonal	configs/seasonal.varbit	medium	Halloween event stem hw; seasonal folder
-varbit	16613	varbit_hw26_jackolantern_smashed_7	seasonal	configs/seasonal.varbit	medium	Halloween event stem hw; seasonal folder
-varbit	16614	varbit_hw26_jackolantern_smashed_8	seasonal	configs/seasonal.varbit	medium	Halloween event stem hw; seasonal folder
+varbit	16583	varbit_hw26_jackolantern_smashed_1	seasonal	seasonal.varbit	medium	Halloween event stem hw; seasonal folder
+varbit	16584	varbit_hw26_jackolantern_smashed_2	seasonal	seasonal.varbit	medium	Halloween event stem hw; seasonal folder
+varbit	16585	varbit_hw26_jackolantern_smashed_3	seasonal	seasonal.varbit	medium	Halloween event stem hw; seasonal folder
+varbit	16610	varbit_hw26_jackolantern_smashed_4	seasonal	seasonal.varbit	medium	Halloween event stem hw; seasonal folder
+varbit	16611	varbit_hw26_jackolantern_smashed_5	seasonal	seasonal.varbit	medium	Halloween event stem hw; seasonal folder
+varbit	16612	varbit_hw26_jackolantern_smashed_6	seasonal	seasonal.varbit	medium	Halloween event stem hw; seasonal folder
+varbit	16613	varbit_hw26_jackolantern_smashed_7	seasonal	seasonal.varbit	medium	Halloween event stem hw; seasonal folder
+varbit	16614	varbit_hw26_jackolantern_smashed_8	seasonal	seasonal.varbit	medium	Halloween event stem hw; seasonal folder
 varbit	16662	varbit_ic	stay	-	high	no evidence of home
-varbit	13883	varbit_ics_cat_safe	quests/quest_icthlarin	configs/icthlarin.varbit	high	stem ics; scripts quest_icthlarin
-varbit	448	varbit_ics_chestempty	quests/quest_icthlarin	configs/icthlarin.varbit	high	stem ics; scripts quest_icthlarin
-varbit	13884	varbit_ics_given_token	quests/quest_icthlarin	configs/icthlarin.varbit	high	stem ics; scripts quest_icthlarin
-varbit	450	varbit_ics_givensphinxstatue	quests/quest_icthlarin	configs/icthlarin.varbit	high	stem ics; scripts quest_icthlarin
-varbit	403	varbit_ics_gotlinen	quests/quest_icthlarin	configs/icthlarin.varbit	high	stem ics; scripts quest_icthlarin
-varbit	401	varbit_ics_gotsalt	quests/quest_icthlarin	configs/icthlarin.varbit	high	stem ics; scripts quest_icthlarin
-varbit	402	varbit_ics_gotsap	quests/quest_icthlarin	configs/icthlarin.varbit	high	stem ics; scripts quest_icthlarin
-varbit	407	varbit_ics_intestinespot_vis	quests/quest_icthlarin	configs/icthlarin.varbit	high	stem ics; scripts quest_icthlarin
-varbit	398	varbit_ics_little_carpenter_multi	quests/quest_icthlarin	configs/icthlarin.varbit	high	stem ics; scripts quest_icthlarin
-varbit	397	varbit_ics_little_jar_multi	quests/quest_icthlarin	configs/icthlarin.varbit	high	stem ics; scripts quest_icthlarin
-varbit	409	varbit_ics_little_tilecount	quests/quest_icthlarin	configs/icthlarin.varbit	high	stem ics; scripts quest_icthlarin
-varbit	418	varbit_ics_little_var	quests/quest_icthlarin	configs/icthlarin.varbit	high	stem ics; scripts quest_icthlarin
-varbit	404	varbit_ics_liverpot_vis	quests/quest_icthlarin	configs/icthlarin.varbit	high	stem ics; scripts quest_icthlarin
-varbit	405	varbit_ics_lungpot_vis	quests/quest_icthlarin	configs/icthlarin.varbit	high	stem ics; scripts quest_icthlarin
-varbit	13882	varbit_ics_met_sphinx	quests/quest_icthlarin	configs/icthlarin.varbit	high	stem ics; scripts quest_icthlarin
-varbit	412	varbit_ics_metcarpenter	quests/quest_icthlarin	configs/icthlarin.varbit	high	stem ics; scripts quest_icthlarin
-varbit	399	varbit_ics_metembalmer	quests/quest_icthlarin	configs/icthlarin.varbit	high	stem ics; scripts quest_icthlarin
-varbit	410	varbit_ics_scarabs	quests/quest_icthlarin	configs/icthlarin.varbit	high	stem ics; scripts quest_icthlarin
-varbit	449	varbit_ics_specvis	quests/quest_icthlarin	configs/icthlarin.varbit	high	stem ics; scripts quest_icthlarin
-varbit	13885	varbit_ics_sphinx_amascut	quests/quest_icthlarin	configs/icthlarin.varbit	high	stem ics; scripts quest_icthlarin
-varbit	446	varbit_ics_stateofmind	quests/quest_icthlarin	configs/icthlarin.varbit	high	stem ics; scripts quest_icthlarin
-varbit	406	varbit_ics_stomachpot_vis	quests/quest_icthlarin	configs/icthlarin.varbit	high	stem ics; scripts quest_icthlarin
-varbit	419	varbit_ics_suntrapgotsalt	quests/quest_icthlarin	configs/icthlarin.varbit	high	stem ics; scripts quest_icthlarin
-varbit	420	varbit_ics_tile1	quests/quest_icthlarin	configs/icthlarin.varbit	high	stem ics; scripts quest_icthlarin
-varbit	421	varbit_ics_tile2	quests/quest_icthlarin	configs/icthlarin.varbit	high	stem ics; scripts quest_icthlarin
-varbit	422	varbit_ics_tile3	quests/quest_icthlarin	configs/icthlarin.varbit	high	stem ics; scripts quest_icthlarin
-varbit	423	varbit_ics_tile4	quests/quest_icthlarin	configs/icthlarin.varbit	high	stem ics; scripts quest_icthlarin
-varbit	424	varbit_ics_tile5	quests/quest_icthlarin	configs/icthlarin.varbit	high	stem ics; scripts quest_icthlarin
-varbit	425	varbit_ics_tile6	quests/quest_icthlarin	configs/icthlarin.varbit	high	stem ics; scripts quest_icthlarin
-varbit	426	varbit_ics_tile7	quests/quest_icthlarin	configs/icthlarin.varbit	high	stem ics; scripts quest_icthlarin
-varbit	427	varbit_ics_tile8	quests/quest_icthlarin	configs/icthlarin.varbit	high	stem ics; scripts quest_icthlarin
-varbit	428	varbit_ics_tile9	quests/quest_icthlarin	configs/icthlarin.varbit	high	stem ics; scripts quest_icthlarin
-varbit	429	varbit_ics_tile10	quests/quest_icthlarin	configs/icthlarin.varbit	high	stem ics; scripts quest_icthlarin
-varbit	430	varbit_ics_tile11	quests/quest_icthlarin	configs/icthlarin.varbit	high	stem ics; scripts quest_icthlarin
-varbit	431	varbit_ics_tile12	quests/quest_icthlarin	configs/icthlarin.varbit	high	stem ics; scripts quest_icthlarin
-varbit	432	varbit_ics_tile13	quests/quest_icthlarin	configs/icthlarin.varbit	high	stem ics; scripts quest_icthlarin
-varbit	433	varbit_ics_tile14	quests/quest_icthlarin	configs/icthlarin.varbit	high	stem ics; scripts quest_icthlarin
-varbit	434	varbit_ics_tile15	quests/quest_icthlarin	configs/icthlarin.varbit	high	stem ics; scripts quest_icthlarin
-varbit	435	varbit_ics_tile16	quests/quest_icthlarin	configs/icthlarin.varbit	high	stem ics; scripts quest_icthlarin
-varbit	436	varbit_ics_tile17	quests/quest_icthlarin	configs/icthlarin.varbit	high	stem ics; scripts quest_icthlarin
-varbit	437	varbit_ics_tile18	quests/quest_icthlarin	configs/icthlarin.varbit	high	stem ics; scripts quest_icthlarin
-varbit	438	varbit_ics_tile19	quests/quest_icthlarin	configs/icthlarin.varbit	high	stem ics; scripts quest_icthlarin
-varbit	439	varbit_ics_tile20	quests/quest_icthlarin	configs/icthlarin.varbit	high	stem ics; scripts quest_icthlarin
-varbit	440	varbit_ics_tile21	quests/quest_icthlarin	configs/icthlarin.varbit	high	stem ics; scripts quest_icthlarin
-varbit	441	varbit_ics_tile22	quests/quest_icthlarin	configs/icthlarin.varbit	high	stem ics; scripts quest_icthlarin
-varbit	442	varbit_ics_tile23	quests/quest_icthlarin	configs/icthlarin.varbit	high	stem ics; scripts quest_icthlarin
-varbit	443	varbit_ics_tile24	quests/quest_icthlarin	configs/icthlarin.varbit	high	stem ics; scripts quest_icthlarin
-varbit	444	varbit_ics_tile25	quests/quest_icthlarin	configs/icthlarin.varbit	high	stem ics; scripts quest_icthlarin
-varbit	445	varbit_ics_tilechecker	quests/quest_icthlarin	configs/icthlarin.varbit	high	stem ics; scripts quest_icthlarin
-varbit	415	varbit_ics_wanderermulti	quests/quest_icthlarin	configs/icthlarin.varbit	high	stem ics; scripts quest_icthlarin
-varbit	3726	varbit_ii_elnock_given_freestuff	minigames/minigame_puropuro	configs/puropuro.varbit	high	stem ii; scripts minigame_puropuro
-varbit	11795	varbit_ii_elnock_storage_selectedquantity	minigames/minigame_puropuro	configs/puropuro.varbit	high	stem ii; scripts minigame_puropuro
-varbit	3730	varbit_ii_overlay_toggle	minigames/minigame_puropuro	configs/puropuro.varbit	high	stem ii; scripts minigame_puropuro
-varbit	11770	varbit_ii_stored_impling_jars	minigames/minigame_puropuro	configs/puropuro.varbit	high	stem ii; scripts minigame_puropuro
-varbit	11767	varbit_ii_stored_net	minigames/minigame_puropuro	configs/puropuro.varbit	high	stem ii; scripts minigame_puropuro
-varbit	11768	varbit_ii_stored_repellent	minigames/minigame_puropuro	configs/puropuro.varbit	high	stem ii; scripts minigame_puropuro
-varbit	10753	varbit_ikov_lucien_vis	quests/quest_ikov	configs/ikov.varbit	high	stem ikov; scripts quest_ikov
-varbit	9053	varbit_ilfeen_prif	areas/area_prifddinas	configs/prifddinas.varbit	medium	Ilfeen npc of Prifddinas
-varbit	5652	varbit_inferno_prisonroof_hidden	minigames/minigame_inferno	configs/inferno.varbit	high	stem inferno; scripts minigame_inferno
-varbit	5646	varbit_inferno_sacrificed_firecape	minigames/minigame_inferno	configs/inferno.varbit	high	stem inferno; scripts minigame_inferno
-varbit	5655	varbit_inferno_safespot1_health	minigames/minigame_inferno	configs/inferno.varbit	high	stem inferno; scripts minigame_inferno
-varbit	5656	varbit_inferno_safespot2_health	minigames/minigame_inferno	configs/inferno.varbit	high	stem inferno; scripts minigame_inferno
-varbit	5657	varbit_inferno_safespot3_health	minigames/minigame_inferno	configs/inferno.varbit	high	stem inferno; scripts minigame_inferno
-varbit	5654	varbit_inferno_zuk_base_hp	minigames/minigame_inferno	configs/inferno.varbit	high	stem inferno; scripts minigame_inferno
-varbit	5653	varbit_inferno_zuk_hp	minigames/minigame_inferno	configs/inferno.varbit	high	stem inferno; scripts minigame_inferno
-varbit	1777	varbit_ironman	player	configs/ironman.varbit	medium	scripts player, settings, many
-varbit	2552	varbit_itcuratorletter	quests/quest_itexam	configs/itexam.varbit	high	stem it; scripts quest_itexam
-varbit	2547	varbit_itdigsitebarrel	quests/quest_itexam	configs/itexam.varbit	high	stem it; scripts quest_itexam
-varbit	2549	varbit_itdigsitehint	quests/quest_itexam	configs/itexam.varbit	high	stem it; scripts quest_itexam
-varbit	2548	varbit_itdigsitetablet	quests/quest_itexam	configs/itexam.varbit	high	stem it; scripts quest_itexam
-varbit	2544	varbit_itdigsitetea	quests/quest_itexam	configs/itexam.varbit	high	stem it; scripts quest_itexam
-varbit	2545	varbit_itdigsitewinch1	quests/quest_itexam	configs/itexam.varbit	high	stem it; scripts quest_itexam
-varbit	2546	varbit_itdigsitewinch2	quests/quest_itexam	configs/itexam.varbit	high	stem it; scripts quest_itexam
-varbit	2551	varbit_itexaminerletter	quests/quest_itexam	configs/itexam.varbit	high	stem it; scripts quest_itexam
-varbit	2550	varbit_itexpertletter	quests/quest_itexam	configs/itexam.varbit	high	stem it; scripts quest_itexam
-varbit	13836	varbit_itt	minigames/minigame_toa	configs/toa.varbit	high	scripts minigame_toa
-varbit	14464	varbit_itt_met_osmumten	minigames/minigame_toa	configs/toa.varbit	high	scripts minigame_toa
-varbit	14462	varbit_itt_met_trader	minigames/minigame_toa	configs/toa.varbit	high	scripts minigame_toa
+varbit	13883	varbit_ics_cat_safe	quests/quest_icthlarin	icthlarin.varbit	high	stem ics; scripts quest_icthlarin
+varbit	448	varbit_ics_chestempty	quests/quest_icthlarin	icthlarin.varbit	high	stem ics; scripts quest_icthlarin
+varbit	13884	varbit_ics_given_token	quests/quest_icthlarin	icthlarin.varbit	high	stem ics; scripts quest_icthlarin
+varbit	450	varbit_ics_givensphinxstatue	quests/quest_icthlarin	icthlarin.varbit	high	stem ics; scripts quest_icthlarin
+varbit	403	varbit_ics_gotlinen	quests/quest_icthlarin	icthlarin.varbit	high	stem ics; scripts quest_icthlarin
+varbit	401	varbit_ics_gotsalt	quests/quest_icthlarin	icthlarin.varbit	high	stem ics; scripts quest_icthlarin
+varbit	402	varbit_ics_gotsap	quests/quest_icthlarin	icthlarin.varbit	high	stem ics; scripts quest_icthlarin
+varbit	407	varbit_ics_intestinespot_vis	quests/quest_icthlarin	icthlarin.varbit	high	stem ics; scripts quest_icthlarin
+varbit	398	varbit_ics_little_carpenter_multi	quests/quest_icthlarin	icthlarin.varbit	high	stem ics; scripts quest_icthlarin
+varbit	397	varbit_ics_little_jar_multi	quests/quest_icthlarin	icthlarin.varbit	high	stem ics; scripts quest_icthlarin
+varbit	409	varbit_ics_little_tilecount	quests/quest_icthlarin	icthlarin.varbit	high	stem ics; scripts quest_icthlarin
+varbit	418	varbit_ics_little_var	quests/quest_icthlarin	icthlarin.varbit	high	stem ics; scripts quest_icthlarin
+varbit	404	varbit_ics_liverpot_vis	quests/quest_icthlarin	icthlarin.varbit	high	stem ics; scripts quest_icthlarin
+varbit	405	varbit_ics_lungpot_vis	quests/quest_icthlarin	icthlarin.varbit	high	stem ics; scripts quest_icthlarin
+varbit	13882	varbit_ics_met_sphinx	quests/quest_icthlarin	icthlarin.varbit	high	stem ics; scripts quest_icthlarin
+varbit	412	varbit_ics_metcarpenter	quests/quest_icthlarin	icthlarin.varbit	high	stem ics; scripts quest_icthlarin
+varbit	399	varbit_ics_metembalmer	quests/quest_icthlarin	icthlarin.varbit	high	stem ics; scripts quest_icthlarin
+varbit	410	varbit_ics_scarabs	quests/quest_icthlarin	icthlarin.varbit	high	stem ics; scripts quest_icthlarin
+varbit	449	varbit_ics_specvis	quests/quest_icthlarin	icthlarin.varbit	high	stem ics; scripts quest_icthlarin
+varbit	13885	varbit_ics_sphinx_amascut	quests/quest_icthlarin	icthlarin.varbit	high	stem ics; scripts quest_icthlarin
+varbit	446	varbit_ics_stateofmind	quests/quest_icthlarin	icthlarin.varbit	high	stem ics; scripts quest_icthlarin
+varbit	406	varbit_ics_stomachpot_vis	quests/quest_icthlarin	icthlarin.varbit	high	stem ics; scripts quest_icthlarin
+varbit	419	varbit_ics_suntrapgotsalt	quests/quest_icthlarin	icthlarin.varbit	high	stem ics; scripts quest_icthlarin
+varbit	420	varbit_ics_tile1	quests/quest_icthlarin	icthlarin.varbit	high	stem ics; scripts quest_icthlarin
+varbit	421	varbit_ics_tile2	quests/quest_icthlarin	icthlarin.varbit	high	stem ics; scripts quest_icthlarin
+varbit	422	varbit_ics_tile3	quests/quest_icthlarin	icthlarin.varbit	high	stem ics; scripts quest_icthlarin
+varbit	423	varbit_ics_tile4	quests/quest_icthlarin	icthlarin.varbit	high	stem ics; scripts quest_icthlarin
+varbit	424	varbit_ics_tile5	quests/quest_icthlarin	icthlarin.varbit	high	stem ics; scripts quest_icthlarin
+varbit	425	varbit_ics_tile6	quests/quest_icthlarin	icthlarin.varbit	high	stem ics; scripts quest_icthlarin
+varbit	426	varbit_ics_tile7	quests/quest_icthlarin	icthlarin.varbit	high	stem ics; scripts quest_icthlarin
+varbit	427	varbit_ics_tile8	quests/quest_icthlarin	icthlarin.varbit	high	stem ics; scripts quest_icthlarin
+varbit	428	varbit_ics_tile9	quests/quest_icthlarin	icthlarin.varbit	high	stem ics; scripts quest_icthlarin
+varbit	429	varbit_ics_tile10	quests/quest_icthlarin	icthlarin.varbit	high	stem ics; scripts quest_icthlarin
+varbit	430	varbit_ics_tile11	quests/quest_icthlarin	icthlarin.varbit	high	stem ics; scripts quest_icthlarin
+varbit	431	varbit_ics_tile12	quests/quest_icthlarin	icthlarin.varbit	high	stem ics; scripts quest_icthlarin
+varbit	432	varbit_ics_tile13	quests/quest_icthlarin	icthlarin.varbit	high	stem ics; scripts quest_icthlarin
+varbit	433	varbit_ics_tile14	quests/quest_icthlarin	icthlarin.varbit	high	stem ics; scripts quest_icthlarin
+varbit	434	varbit_ics_tile15	quests/quest_icthlarin	icthlarin.varbit	high	stem ics; scripts quest_icthlarin
+varbit	435	varbit_ics_tile16	quests/quest_icthlarin	icthlarin.varbit	high	stem ics; scripts quest_icthlarin
+varbit	436	varbit_ics_tile17	quests/quest_icthlarin	icthlarin.varbit	high	stem ics; scripts quest_icthlarin
+varbit	437	varbit_ics_tile18	quests/quest_icthlarin	icthlarin.varbit	high	stem ics; scripts quest_icthlarin
+varbit	438	varbit_ics_tile19	quests/quest_icthlarin	icthlarin.varbit	high	stem ics; scripts quest_icthlarin
+varbit	439	varbit_ics_tile20	quests/quest_icthlarin	icthlarin.varbit	high	stem ics; scripts quest_icthlarin
+varbit	440	varbit_ics_tile21	quests/quest_icthlarin	icthlarin.varbit	high	stem ics; scripts quest_icthlarin
+varbit	441	varbit_ics_tile22	quests/quest_icthlarin	icthlarin.varbit	high	stem ics; scripts quest_icthlarin
+varbit	442	varbit_ics_tile23	quests/quest_icthlarin	icthlarin.varbit	high	stem ics; scripts quest_icthlarin
+varbit	443	varbit_ics_tile24	quests/quest_icthlarin	icthlarin.varbit	high	stem ics; scripts quest_icthlarin
+varbit	444	varbit_ics_tile25	quests/quest_icthlarin	icthlarin.varbit	high	stem ics; scripts quest_icthlarin
+varbit	445	varbit_ics_tilechecker	quests/quest_icthlarin	icthlarin.varbit	high	stem ics; scripts quest_icthlarin
+varbit	415	varbit_ics_wanderermulti	quests/quest_icthlarin	icthlarin.varbit	high	stem ics; scripts quest_icthlarin
+varbit	3726	varbit_ii_elnock_given_freestuff	minigames/minigame_puropuro	puropuro.varbit	high	stem ii; scripts minigame_puropuro
+varbit	11795	varbit_ii_elnock_storage_selectedquantity	minigames/minigame_puropuro	puropuro.varbit	high	stem ii; scripts minigame_puropuro
+varbit	3730	varbit_ii_overlay_toggle	minigames/minigame_puropuro	puropuro.varbit	high	stem ii; scripts minigame_puropuro
+varbit	11770	varbit_ii_stored_impling_jars	minigames/minigame_puropuro	puropuro.varbit	high	stem ii; scripts minigame_puropuro
+varbit	11767	varbit_ii_stored_net	minigames/minigame_puropuro	puropuro.varbit	high	stem ii; scripts minigame_puropuro
+varbit	11768	varbit_ii_stored_repellent	minigames/minigame_puropuro	puropuro.varbit	high	stem ii; scripts minigame_puropuro
+varbit	10753	varbit_ikov_lucien_vis	quests/quest_ikov	ikov.varbit	high	stem ikov; scripts quest_ikov
+varbit	9053	varbit_ilfeen_prif	areas/area_prifddinas	prifddinas.varbit	medium	Ilfeen npc of Prifddinas
+varbit	5652	varbit_inferno_prisonroof_hidden	minigames/minigame_inferno	inferno.varbit	high	stem inferno; scripts minigame_inferno
+varbit	5646	varbit_inferno_sacrificed_firecape	minigames/minigame_inferno	inferno.varbit	high	stem inferno; scripts minigame_inferno
+varbit	5655	varbit_inferno_safespot1_health	minigames/minigame_inferno	inferno.varbit	high	stem inferno; scripts minigame_inferno
+varbit	5656	varbit_inferno_safespot2_health	minigames/minigame_inferno	inferno.varbit	high	stem inferno; scripts minigame_inferno
+varbit	5657	varbit_inferno_safespot3_health	minigames/minigame_inferno	inferno.varbit	high	stem inferno; scripts minigame_inferno
+varbit	5654	varbit_inferno_zuk_base_hp	minigames/minigame_inferno	inferno.varbit	high	stem inferno; scripts minigame_inferno
+varbit	5653	varbit_inferno_zuk_hp	minigames/minigame_inferno	inferno.varbit	high	stem inferno; scripts minigame_inferno
+varbit	1777	varbit_ironman	player	ironman.varbit	medium	scripts player, settings, many
+varbit	2552	varbit_itcuratorletter	quests/quest_itexam	itexam.varbit	high	stem it; scripts quest_itexam
+varbit	2547	varbit_itdigsitebarrel	quests/quest_itexam	itexam.varbit	high	stem it; scripts quest_itexam
+varbit	2549	varbit_itdigsitehint	quests/quest_itexam	itexam.varbit	high	stem it; scripts quest_itexam
+varbit	2548	varbit_itdigsitetablet	quests/quest_itexam	itexam.varbit	high	stem it; scripts quest_itexam
+varbit	2544	varbit_itdigsitetea	quests/quest_itexam	itexam.varbit	high	stem it; scripts quest_itexam
+varbit	2545	varbit_itdigsitewinch1	quests/quest_itexam	itexam.varbit	high	stem it; scripts quest_itexam
+varbit	2546	varbit_itdigsitewinch2	quests/quest_itexam	itexam.varbit	high	stem it; scripts quest_itexam
+varbit	2551	varbit_itexaminerletter	quests/quest_itexam	itexam.varbit	high	stem it; scripts quest_itexam
+varbit	2550	varbit_itexpertletter	quests/quest_itexam	itexam.varbit	high	stem it; scripts quest_itexam
+varbit	13836	varbit_itt	minigames/minigame_toa	toa.varbit	high	scripts minigame_toa
+varbit	14464	varbit_itt_met_osmumten	minigames/minigame_toa	toa.varbit	high	scripts minigame_toa
+varbit	14462	varbit_itt_met_trader	minigames/minigame_toa	toa.varbit	high	scripts minigame_toa
 varbit	15467	varbit_ivan_strom_location	stay	-	high	no evidence of home
-varbit	1983	varbit_ivandis_tomb_boards	quests/quest_inaidofthemyreque	configs/myreque2.varbit	high	scripts inaidofthemyreque
-varbit	11875	varbit_jad_challenge_master_met	minigames/minigame_fightcave	configs/fightcave.varbit	medium	follows fightcave owner
-varbit	1997	varbit_juve_blood_tithe_chat	quests/quest_inaidofthemyreque	configs/myreque2.varbit	high	scripts inaidofthemyreque
-varbit	2000	varbit_juvinate_ambush_deaths	quests/quest_inaidofthemyreque	configs/myreque2.varbit	high	scripts inaidofthemyreque
-varbit	2001	varbit_juvinate_ambush_routetaken	quests/quest_inaidofthemyreque	configs/myreque2.varbit	high	scripts inaidofthemyreque
-varbit	1999	varbit_juvinate_deaths	quests/quest_inaidofthemyreque	configs/myreque2.varbit	high	scripts inaidofthemyreque
-varbit	11705	varbit_kalphite_chamber_entrance	areas/area_kalphite	configs/kalphite.varbit	medium	kalphite lair entrance locs
-varbit	11706	varbit_kalphite_chamber_entrance_rope	areas/area_kalphite	configs/kalphite.varbit	medium	kalphite lair entrance locs
-varbit	4586	varbit_kalphite_rope_1	areas/area_kalphite	configs/kalphite.varbit	medium	kalphite lair entrance locs
-varbit	4475	varbit_kandarin_diary_easy_complete	interface_diaries	configs/diaries.varbit	medium	achievement diary vars
-varbit	4478	varbit_kandarin_diary_elite_complete	interface_diaries	configs/diaries.varbit	medium	achievement diary vars
-varbit	4477	varbit_kandarin_diary_hard_complete	interface_diaries	configs/diaries.varbit	medium	achievement diary vars
-varbit	4476	varbit_kandarin_diary_medium_complete	interface_diaries	configs/diaries.varbit	medium	achievement diary vars
-varbit	6307	varbit_kandarin_easy_count	interface_diaries	configs/diaries.varbit	medium	achievement diary vars
-varbit	6310	varbit_kandarin_elite_count	interface_diaries	configs/diaries.varbit	medium	achievement diary vars
-varbit	4518	varbit_kandarin_elite_reward	interface_diaries	configs/diaries.varbit	medium	achievement diary vars
-varbit	6309	varbit_kandarin_hard_count	interface_diaries	configs/diaries.varbit	medium	achievement diary vars
-varbit	4517	varbit_kandarin_hard_reward	interface_diaries	configs/diaries.varbit	medium	achievement diary vars
-varbit	6308	varbit_kandarin_med_count	interface_diaries	configs/diaries.varbit	medium	achievement diary vars
-varbit	4516	varbit_kandarin_medium_reward	interface_diaries	configs/diaries.varbit	medium	achievement diary vars
-varbit	5629	varbit_karam_dungeon_backdoor	areas/area_karamja	configs/karamja.varbit	medium	scripts area_karamja; dungeon entrance
-varbit	8123	varbit_karam_dungeon_doordata	areas/area_karamja	configs/karamja.varbit	medium	scripts area_karamja; dungeon entrance
-varbit	5628	varbit_karam_dungeon_entryfee	areas/area_karamja	configs/karamja.varbit	medium	scripts area_karamja; dungeon entrance
-varbit	8122	varbit_karam_dungeon_permanentaccess	areas/area_karamja	configs/karamja.varbit	medium	scripts area_karamja; dungeon entrance
-varbit	4566	varbit_karamja_diary_elite_complete	interface_diaries	configs/diaries.varbit	medium	achievement diary vars
-varbit	2423	varbit_karamja_easy_count	interface_diaries	configs/diaries.varbit	medium	achievement diary vars
-varbit	6290	varbit_karamja_elite_count	interface_diaries	configs/diaries.varbit	medium	achievement diary vars
-varbit	4567	varbit_karamja_elite_reward	interface_diaries	configs/diaries.varbit	medium	achievement diary vars
-varbit	6289	varbit_karamja_hard_count	interface_diaries	configs/diaries.varbit	medium	achievement diary vars
-varbit	6288	varbit_karamja_med_count	interface_diaries	configs/diaries.varbit	medium	achievement diary vars
-varbit	559	varbit_keldagrim_kebab_status	areas/area_keldagrim	configs/keldagrim.varbit	medium	used by Keldagrim dwarf npc
-varbit	4681	varbit_keybinding_esc_to_close	interface_settings_side	configs/settings_side.varbit	high	scripts interface_settings_side
-varbit	3460	varbit_khazard_warlord_fighting	quests/quest_tree	configs/quest_tree.varbit	high	follows owner quest_tree
-varbit	7917	varbit_kourend_diary_arc_teleport	interface_diaries	configs/diaries.varbit	medium	achievement diary vars
-varbit	7925	varbit_kourend_diary_easy_complete	interface_diaries	configs/diaries.varbit	medium	achievement diary vars
-varbit	7928	varbit_kourend_diary_elite_complete	interface_diaries	configs/diaries.varbit	medium	achievement diary vars
-varbit	7927	varbit_kourend_diary_hard_complete	interface_diaries	configs/diaries.varbit	medium	achievement diary vars
-varbit	7918	varbit_kourend_diary_hos_teleport	interface_diaries	configs/diaries.varbit	medium	achievement diary vars
-varbit	7919	varbit_kourend_diary_lova_teleport	interface_diaries	configs/diaries.varbit	medium	achievement diary vars
-varbit	7926	varbit_kourend_diary_medium_complete	interface_diaries	configs/diaries.varbit	medium	achievement diary vars
-varbit	7921	varbit_kourend_diary_pisc_teleport	interface_diaries	configs/diaries.varbit	medium	achievement diary vars
-varbit	7920	varbit_kourend_diary_shay_teleport	interface_diaries	configs/diaries.varbit	medium	achievement diary vars
-varbit	7933	varbit_kourend_easy_count	interface_diaries	configs/diaries.varbit	medium	achievement diary vars
-varbit	7936	varbit_kourend_elite_count	interface_diaries	configs/diaries.varbit	medium	achievement diary vars
-varbit	7935	varbit_kourend_hard_count	interface_diaries	configs/diaries.varbit	medium	achievement diary vars
-varbit	7934	varbit_kourend_med_count	interface_diaries	configs/diaries.varbit	medium	achievement diary vars
-varbit	7930	varbit_kourend_medium_reward	interface_diaries	configs/diaries.varbit	medium	achievement diary vars
-varbit	3892	varbit_kr_clue_armour	quests/quest_kingsransom	configs/kingsransom.varbit	high	stem kr; scripts quest_kingsransom
-varbit	3890	varbit_kr_clue_form	quests/quest_kingsransom	configs/kingsransom.varbit	high	stem kr; scripts quest_kingsransom
-varbit	3891	varbit_kr_clue_note	quests/quest_kingsransom	configs/kingsransom.varbit	high	stem kr; scripts quest_kingsransom
-varbit	3913	varbit_kr_court_butl_proof	quests/quest_kingsransom	configs/kingsransom.varbit	high	stem kr; scripts quest_kingsransom
-varbit	3912	varbit_kr_court_dog_proof	quests/quest_kingsransom	configs/kingsransom.varbit	high	stem kr; scripts quest_kingsransom
-varbit	3915	varbit_kr_court_maid_proof	quests/quest_kingsransom	configs/kingsransom.varbit	high	stem kr; scripts quest_kingsransom
-varbit	3900	varbit_kr_court_thread	quests/quest_kingsransom	configs/kingsransom.varbit	high	stem kr; scripts quest_kingsransom
-varbit	3907	varbit_kr_court_witness	quests/quest_kingsransom	configs/kingsransom.varbit	high	stem kr; scripts quest_kingsransom
-varbit	3909	varbit_kr_knightwaves_state	quests/quest_kingsransom	configs/kingsransom.varbit	high	stem kr; scripts quest_kingsransom
-varbit	3888	varbit_kr_quest	quests/quest_kingsransom	configs/kingsransom.varbit	high	stem kr; scripts quest_kingsransom
-varbit	3889	varbit_kr_window	quests/quest_kingsransom	configs/kingsransom.varbit	high	stem kr; scripts quest_kingsransom
+varbit	1983	varbit_ivandis_tomb_boards	quests/quest_inaidofthemyreque	myreque2.varbit	high	scripts inaidofthemyreque
+varbit	11875	varbit_jad_challenge_master_met	minigames/minigame_fightcave	fightcave.varbit	medium	follows fightcave owner
+varbit	1997	varbit_juve_blood_tithe_chat	quests/quest_inaidofthemyreque	myreque2.varbit	high	scripts inaidofthemyreque
+varbit	2000	varbit_juvinate_ambush_deaths	quests/quest_inaidofthemyreque	myreque2.varbit	high	scripts inaidofthemyreque
+varbit	2001	varbit_juvinate_ambush_routetaken	quests/quest_inaidofthemyreque	myreque2.varbit	high	scripts inaidofthemyreque
+varbit	1999	varbit_juvinate_deaths	quests/quest_inaidofthemyreque	myreque2.varbit	high	scripts inaidofthemyreque
+varbit	11705	varbit_kalphite_chamber_entrance	areas/area_kalphite	kalphite.varbit	medium	kalphite lair entrance locs
+varbit	11706	varbit_kalphite_chamber_entrance_rope	areas/area_kalphite	kalphite.varbit	medium	kalphite lair entrance locs
+varbit	4586	varbit_kalphite_rope_1	areas/area_kalphite	kalphite.varbit	medium	kalphite lair entrance locs
+varbit	4475	varbit_kandarin_diary_easy_complete	interface_diaries	diaries.varbit	medium	achievement diary vars
+varbit	4478	varbit_kandarin_diary_elite_complete	interface_diaries	diaries.varbit	medium	achievement diary vars
+varbit	4477	varbit_kandarin_diary_hard_complete	interface_diaries	diaries.varbit	medium	achievement diary vars
+varbit	4476	varbit_kandarin_diary_medium_complete	interface_diaries	diaries.varbit	medium	achievement diary vars
+varbit	6307	varbit_kandarin_easy_count	interface_diaries	diaries.varbit	medium	achievement diary vars
+varbit	6310	varbit_kandarin_elite_count	interface_diaries	diaries.varbit	medium	achievement diary vars
+varbit	4518	varbit_kandarin_elite_reward	interface_diaries	diaries.varbit	medium	achievement diary vars
+varbit	6309	varbit_kandarin_hard_count	interface_diaries	diaries.varbit	medium	achievement diary vars
+varbit	4517	varbit_kandarin_hard_reward	interface_diaries	diaries.varbit	medium	achievement diary vars
+varbit	6308	varbit_kandarin_med_count	interface_diaries	diaries.varbit	medium	achievement diary vars
+varbit	4516	varbit_kandarin_medium_reward	interface_diaries	diaries.varbit	medium	achievement diary vars
+varbit	5629	varbit_karam_dungeon_backdoor	areas/area_karamja	karamja.varbit	medium	scripts area_karamja; dungeon entrance
+varbit	8123	varbit_karam_dungeon_doordata	areas/area_karamja	karamja.varbit	medium	scripts area_karamja; dungeon entrance
+varbit	5628	varbit_karam_dungeon_entryfee	areas/area_karamja	karamja.varbit	medium	scripts area_karamja; dungeon entrance
+varbit	8122	varbit_karam_dungeon_permanentaccess	areas/area_karamja	karamja.varbit	medium	scripts area_karamja; dungeon entrance
+varbit	4566	varbit_karamja_diary_elite_complete	interface_diaries	diaries.varbit	medium	achievement diary vars
+varbit	2423	varbit_karamja_easy_count	interface_diaries	diaries.varbit	medium	achievement diary vars
+varbit	6290	varbit_karamja_elite_count	interface_diaries	diaries.varbit	medium	achievement diary vars
+varbit	4567	varbit_karamja_elite_reward	interface_diaries	diaries.varbit	medium	achievement diary vars
+varbit	6289	varbit_karamja_hard_count	interface_diaries	diaries.varbit	medium	achievement diary vars
+varbit	6288	varbit_karamja_med_count	interface_diaries	diaries.varbit	medium	achievement diary vars
+varbit	559	varbit_keldagrim_kebab_status	areas/area_keldagrim	keldagrim.varbit	medium	used by Keldagrim dwarf npc
+varbit	4681	varbit_keybinding_esc_to_close	interface_settings_side	settings_side.varbit	high	scripts interface_settings_side
+varbit	3460	varbit_khazard_warlord_fighting	quests/quest_tree	quest_tree.varbit	high	follows owner quest_tree
+varbit	7917	varbit_kourend_diary_arc_teleport	interface_diaries	diaries.varbit	medium	achievement diary vars
+varbit	7925	varbit_kourend_diary_easy_complete	interface_diaries	diaries.varbit	medium	achievement diary vars
+varbit	7928	varbit_kourend_diary_elite_complete	interface_diaries	diaries.varbit	medium	achievement diary vars
+varbit	7927	varbit_kourend_diary_hard_complete	interface_diaries	diaries.varbit	medium	achievement diary vars
+varbit	7918	varbit_kourend_diary_hos_teleport	interface_diaries	diaries.varbit	medium	achievement diary vars
+varbit	7919	varbit_kourend_diary_lova_teleport	interface_diaries	diaries.varbit	medium	achievement diary vars
+varbit	7926	varbit_kourend_diary_medium_complete	interface_diaries	diaries.varbit	medium	achievement diary vars
+varbit	7921	varbit_kourend_diary_pisc_teleport	interface_diaries	diaries.varbit	medium	achievement diary vars
+varbit	7920	varbit_kourend_diary_shay_teleport	interface_diaries	diaries.varbit	medium	achievement diary vars
+varbit	7933	varbit_kourend_easy_count	interface_diaries	diaries.varbit	medium	achievement diary vars
+varbit	7936	varbit_kourend_elite_count	interface_diaries	diaries.varbit	medium	achievement diary vars
+varbit	7935	varbit_kourend_hard_count	interface_diaries	diaries.varbit	medium	achievement diary vars
+varbit	7934	varbit_kourend_med_count	interface_diaries	diaries.varbit	medium	achievement diary vars
+varbit	7930	varbit_kourend_medium_reward	interface_diaries	diaries.varbit	medium	achievement diary vars
+varbit	3892	varbit_kr_clue_armour	quests/quest_kingsransom	kingsransom.varbit	high	stem kr; scripts quest_kingsransom
+varbit	3890	varbit_kr_clue_form	quests/quest_kingsransom	kingsransom.varbit	high	stem kr; scripts quest_kingsransom
+varbit	3891	varbit_kr_clue_note	quests/quest_kingsransom	kingsransom.varbit	high	stem kr; scripts quest_kingsransom
+varbit	3913	varbit_kr_court_butl_proof	quests/quest_kingsransom	kingsransom.varbit	high	stem kr; scripts quest_kingsransom
+varbit	3912	varbit_kr_court_dog_proof	quests/quest_kingsransom	kingsransom.varbit	high	stem kr; scripts quest_kingsransom
+varbit	3915	varbit_kr_court_maid_proof	quests/quest_kingsransom	kingsransom.varbit	high	stem kr; scripts quest_kingsransom
+varbit	3900	varbit_kr_court_thread	quests/quest_kingsransom	kingsransom.varbit	high	stem kr; scripts quest_kingsransom
+varbit	3907	varbit_kr_court_witness	quests/quest_kingsransom	kingsransom.varbit	high	stem kr; scripts quest_kingsransom
+varbit	3909	varbit_kr_knightwaves_state	quests/quest_kingsransom	kingsransom.varbit	high	stem kr; scripts quest_kingsransom
+varbit	3888	varbit_kr_quest	quests/quest_kingsransom	kingsransom.varbit	high	stem kr; scripts quest_kingsransom
+varbit	3889	varbit_kr_window	quests/quest_kingsransom	kingsransom.varbit	high	stem kr; scripts quest_kingsransom
 varbit	19573	varbit_laguna_aurorae_visited	stay	-	high	no evidence of home
 varbit	281	varbit_lamp_oil_still_state	stay	-	high	no evidence of home
-varbit	16768	varbit_last_completed_quest_but_1_id	quests	configs/recent_quests.varbit	high	scripts quests; recent quest ids
-varbit	16772	varbit_last_completed_quest_but_2_id	quests	configs/recent_quests.varbit	high	scripts quests; recent quest ids
-varbit	16773	varbit_last_completed_quest_but_3_id	quests	configs/recent_quests.varbit	high	scripts quests; recent quest ids
-varbit	16767	varbit_last_completed_quest_id	quests	configs/recent_quests.varbit	high	scripts quests; recent quest ids
-varbit	16742	varbit_last_quest_but_1_id	quests	configs/recent_quests.varbit	high	scripts quests; recent quest ids
-varbit	16746	varbit_last_quest_but_2_id	quests	configs/recent_quests.varbit	high	scripts quests; recent quest ids
-varbit	16747	varbit_last_quest_but_3_id	quests	configs/recent_quests.varbit	high	scripts quests; recent quest ids
-varbit	16748	varbit_last_quest_but_4_id	quests	configs/recent_quests.varbit	high	scripts quests; recent quest ids
-varbit	16749	varbit_last_quest_but_5_id	quests	configs/recent_quests.varbit	high	scripts quests; recent quest ids
-varbit	16753	varbit_last_quest_but_6_id	quests	configs/recent_quests.varbit	high	scripts quests; recent quest ids
-varbit	16754	varbit_last_quest_but_7_id	quests	configs/recent_quests.varbit	high	scripts quests; recent quest ids
-varbit	16755	varbit_last_quest_but_8_id	quests	configs/recent_quests.varbit	high	scripts quests; recent quest ids
-varbit	16756	varbit_last_quest_but_9_id	quests	configs/recent_quests.varbit	high	scripts quests; recent quest ids
-varbit	16741	varbit_last_quest_id	quests	configs/recent_quests.varbit	high	scripts quests; recent quest ids
-varbit	16761	varbit_last_started_quest_but_1_id	quests	configs/recent_quests.varbit	high	scripts quests; recent quest ids
-varbit	16762	varbit_last_started_quest_but_2_id	quests	configs/recent_quests.varbit	high	scripts quests; recent quest ids
-varbit	16763	varbit_last_started_quest_but_3_id	quests	configs/recent_quests.varbit	high	scripts quests; recent quest ids
-varbit	16760	varbit_last_started_quest_id	quests	configs/recent_quests.varbit	high	scripts quests; recent quest ids
-varbit	13585	varbit_league_3_arg_a	seasonal	configs/league.varbit	medium	league event content; seasonal folder
-varbit	13586	varbit_league_3_arg_b	seasonal	configs/league.varbit	medium	league event content; seasonal folder
-varbit	13587	varbit_league_3_arg_c	seasonal	configs/league.varbit	medium	league event content; seasonal folder
-varbit	13393	varbit_league_3_lock_boss_abyssal_sire	seasonal	configs/league.varbit	medium	league event content; seasonal folder
-varbit	13382	varbit_league_3_lock_boss_armadyl	seasonal	configs/league.varbit	medium	league event content; seasonal folder
-varbit	13383	varbit_league_3_lock_boss_bandos	seasonal	configs/league.varbit	medium	league event content; seasonal folder
-varbit	13370	varbit_league_3_lock_boss_barrows	seasonal	configs/league.varbit	medium	league event content; seasonal folder
-varbit	13381	varbit_league_3_lock_boss_cerberus	seasonal	configs/league.varbit	medium	league event content; seasonal folder
-varbit	13392	varbit_league_3_lock_boss_corp	seasonal	configs/league.varbit	medium	league event content; seasonal folder
-varbit	13388	varbit_league_3_lock_boss_cox	seasonal	configs/league.varbit	medium	league event content; seasonal folder
-varbit	13371	varbit_league_3_lock_boss_dagannoth	seasonal	configs/league.varbit	medium	league event content; seasonal folder
-varbit	13369	varbit_league_3_lock_boss_gargoyle	seasonal	configs/league.varbit	medium	league event content; seasonal folder
-varbit	13377	varbit_league_3_lock_boss_gauntlet	seasonal	configs/league.varbit	medium	league event content; seasonal folder
-varbit	13372	varbit_league_3_lock_boss_hespori	seasonal	configs/league.varbit	medium	league event content; seasonal folder
-varbit	13367	varbit_league_3_lock_boss_hillgiant	seasonal	configs/league.varbit	medium	league event content; seasonal folder
-varbit	13387	varbit_league_3_lock_boss_hydra	seasonal	configs/league.varbit	medium	league event content; seasonal folder
-varbit	13366	varbit_league_3_lock_boss_kalphite_queen	seasonal	configs/league.varbit	medium	league event content; seasonal folder
-varbit	13364	varbit_league_3_lock_boss_king_dragon	seasonal	configs/league.varbit	medium	league event content; seasonal folder
-varbit	13376	varbit_league_3_lock_boss_kraken	seasonal	configs/league.varbit	medium	league event content; seasonal folder
-varbit	13365	varbit_league_3_lock_boss_mole	seasonal	configs/league.varbit	medium	league event content; seasonal folder
-varbit	13368	varbit_league_3_lock_boss_mossgiant	seasonal	configs/league.varbit	medium	league event content; seasonal folder
-varbit	13394	varbit_league_3_lock_boss_nex	seasonal	configs/league.varbit	medium	league event content; seasonal folder
-varbit	13386	varbit_league_3_lock_boss_nightmare	seasonal	configs/league.varbit	medium	league event content; seasonal folder
-varbit	13373	varbit_league_3_lock_boss_sarachnis	seasonal	configs/league.varbit	medium	league event content; seasonal folder
-varbit	13384	varbit_league_3_lock_boss_saradomin	seasonal	configs/league.varbit	medium	league event content; seasonal folder
-varbit	13374	varbit_league_3_lock_boss_skotizo	seasonal	configs/league.varbit	medium	league event content; seasonal folder
-varbit	13378	varbit_league_3_lock_boss_smokedevil	seasonal	configs/league.varbit	medium	league event content; seasonal folder
-varbit	13390	varbit_league_3_lock_boss_tempoross	seasonal	configs/league.varbit	medium	league event content; seasonal folder
-varbit	13389	varbit_league_3_lock_boss_tob	seasonal	configs/league.varbit	medium	league event content; seasonal folder
-varbit	13380	varbit_league_3_lock_boss_vorkath	seasonal	configs/league.varbit	medium	league event content; seasonal folder
-varbit	13391	varbit_league_3_lock_boss_wintertodt	seasonal	configs/league.varbit	medium	league event content; seasonal folder
-varbit	13375	varbit_league_3_lock_boss_zalcano	seasonal	configs/league.varbit	medium	league event content; seasonal folder
-varbit	13385	varbit_league_3_lock_boss_zamorak	seasonal	configs/league.varbit	medium	league event content; seasonal folder
-varbit	13379	varbit_league_3_lock_boss_zulrah	seasonal	configs/league.varbit	medium	league event content; seasonal folder
-varbit	13512	varbit_league_3_waypoint_alkharid	seasonal	configs/league.varbit	medium	league event content; seasonal folder
-varbit	13514	varbit_league_3_waypoint_ardougne	seasonal	configs/league.varbit	medium	league event content; seasonal folder
-varbit	13515	varbit_league_3_waypoint_brimhaven	seasonal	configs/league.varbit	medium	league event content; seasonal folder
-varbit	13518	varbit_league_3_waypoint_canifis	seasonal	configs/league.varbit	medium	league event content; seasonal folder
-varbit	13513	varbit_league_3_waypoint_catherby	seasonal	configs/league.varbit	medium	league event content; seasonal folder
-varbit	13510	varbit_league_3_waypoint_falador	seasonal	configs/league.varbit	medium	league event content; seasonal folder
-varbit	13517	varbit_league_3_waypoint_ferox	seasonal	configs/league.varbit	medium	league event content; seasonal folder
-varbit	13520	varbit_league_3_waypoint_kourend	seasonal	configs/league.varbit	medium	league event content; seasonal folder
-varbit	13509	varbit_league_3_waypoint_lumbridge	seasonal	configs/league.varbit	medium	league event content; seasonal folder
-varbit	13519	varbit_league_3_waypoint_prifddinas	seasonal	configs/league.varbit	medium	league event content; seasonal folder
-varbit	13516	varbit_league_3_waypoint_rellekka	seasonal	configs/league.varbit	medium	league event content; seasonal folder
-varbit	13511	varbit_league_3_waypoint_varrock	seasonal	configs/league.varbit	medium	league event content; seasonal folder
-varbit	10031	varbit_league_account	seasonal	configs/league.varbit	medium	league event content; seasonal folder
-varbit	6068	varbit_lootingbag_useallitems	areas/area_wilderness	configs/wilderness.varbit	low	script area_wilderness only
-varbit	20227	varbit_lost_schematic_ballistic_attractor	sailing	configs/sailing.varbit	high	scripts sailing
-varbit	13318	varbit_lost_schematic_bosuns_workbench	sailing	configs/sailing.varbit	high	scripts sailing
-varbit	19549	varbit_lost_schematic_dragon_cannon	sailing	configs/sailing.varbit	high	scripts sailing
-varbit	19553	varbit_lost_schematic_dragon_keel	sailing	configs/sailing.varbit	high	scripts sailing
-varbit	19547	varbit_lost_schematic_dragon_salvaging_hook	sailing	configs/sailing.varbit	high	scripts sailing
-varbit	19552	varbit_lost_schematic_dragon_tiller	sailing	configs/sailing.varbit	high	scripts sailing
-varbit	19546	varbit_lost_schematic_eternal_brazier	sailing	configs/sailing.varbit	high	scripts sailing
-varbit	19545	varbit_lost_schematic_gale_catcher	sailing	configs/sailing.varbit	high	scripts sailing
-varbit	19548	varbit_lost_schematic_rosewood_cargo_hold	sailing	configs/sailing.varbit	high	scripts sailing
-varbit	19550	varbit_lost_schematic_rosewood_hull	sailing	configs/sailing.varbit	high	scripts sailing
-varbit	19551	varbit_lost_schematic_rosewood_sail	sailing	configs/sailing.varbit	high	scripts sailing
-varbit	19544	varbit_lost_schematic_salvaging_station	sailing	configs/sailing.varbit	high	scripts sailing
-varbit	541	varbit_lost_tribe_bookmark	quests/quest_losttribe	configs/losttribe.varbit	high	stem lost_tribe; scripts losttribe
-varbit	537	varbit_lost_tribe_contact	quests/quest_losttribe	configs/losttribe.varbit	high	stem lost_tribe; scripts losttribe
-varbit	534	varbit_lost_tribe_ham	quests/quest_losttribe	configs/losttribe.varbit	high	stem lost_tribe; scripts losttribe
-varbit	538	varbit_lost_tribe_hole_2_dug	quests/quest_losttribe	configs/losttribe.varbit	high	stem lost_tribe; scripts losttribe
-varbit	535	varbit_lost_tribe_mistag_denial	quests/quest_losttribe	configs/losttribe.varbit	high	stem lost_tribe; scripts losttribe
-varbit	532	varbit_lost_tribe_quest	quests/quest_losttribe	configs/losttribe.varbit	high	stem lost_tribe; scripts losttribe
-varbit	533	varbit_lost_tribe_returned_brooch	quests/quest_losttribe	configs/losttribe.varbit	high	stem lost_tribe; scripts losttribe
-varbit	540	varbit_lost_tribe_sigmund_leaving	quests/quest_losttribe	configs/losttribe.varbit	high	stem lost_tribe; scripts losttribe
-varbit	13599	varbit_lotg	quests/quest_landofthegoblins	configs/landofthegoblins.varbit	high	stem lotg; scripts landofthegoblins
-varbit	13603	varbit_lotg_connectors_1	quests/quest_landofthegoblins	configs/landofthegoblins.varbit	high	stem lotg; scripts landofthegoblins
-varbit	13604	varbit_lotg_connectors_2	quests/quest_landofthegoblins	configs/landofthegoblins.varbit	high	stem lotg; scripts landofthegoblins
-varbit	13605	varbit_lotg_connectors_3	quests/quest_landofthegoblins	configs/landofthegoblins.varbit	high	stem lotg; scripts landofthegoblins
-varbit	13611	varbit_lotg_fairy_ring_animating	quests/quest_landofthegoblins	configs/landofthegoblins.varbit	high	stem lotg; scripts landofthegoblins
-varbit	13606	varbit_lotg_found_sphere	quests/quest_landofthegoblins	configs/landofthegoblins.varbit	high	stem lotg; scripts landofthegoblins
-varbit	13600	varbit_lotg_grubfoot_at_entrance	quests/quest_landofthegoblins	configs/landofthegoblins.varbit	high	stem lotg; scripts landofthegoblins
-varbit	13602	varbit_lotg_know_about_fish	quests/quest_landofthegoblins	configs/landofthegoblins.varbit	high	stem lotg; scripts landofthegoblins
-varbit	13618	varbit_lotg_machine_explained	quests/quest_landofthegoblins	configs/landofthegoblins.varbit	high	stem lotg; scripts landofthegoblins
-varbit	13612	varbit_lotg_player_is_a_goblin	quests/quest_landofthegoblins	configs/landofthegoblins.varbit	high	stem lotg; scripts landofthegoblins
-varbit	13601	varbit_lotg_zanik_in_lab	quests/quest_landofthegoblins	configs/landofthegoblins.varbit	high	stem lotg; scripts landofthegoblins
-varbit	13610	varbit_lotg_zanik_outside_temple	quests/quest_landofthegoblins	configs/landofthegoblins.varbit	high	stem lotg; scripts landofthegoblins
+varbit	16768	varbit_last_completed_quest_but_1_id	quests	recent_quests.varbit	high	scripts quests; recent quest ids
+varbit	16772	varbit_last_completed_quest_but_2_id	quests	recent_quests.varbit	high	scripts quests; recent quest ids
+varbit	16773	varbit_last_completed_quest_but_3_id	quests	recent_quests.varbit	high	scripts quests; recent quest ids
+varbit	16767	varbit_last_completed_quest_id	quests	recent_quests.varbit	high	scripts quests; recent quest ids
+varbit	16742	varbit_last_quest_but_1_id	quests	recent_quests.varbit	high	scripts quests; recent quest ids
+varbit	16746	varbit_last_quest_but_2_id	quests	recent_quests.varbit	high	scripts quests; recent quest ids
+varbit	16747	varbit_last_quest_but_3_id	quests	recent_quests.varbit	high	scripts quests; recent quest ids
+varbit	16748	varbit_last_quest_but_4_id	quests	recent_quests.varbit	high	scripts quests; recent quest ids
+varbit	16749	varbit_last_quest_but_5_id	quests	recent_quests.varbit	high	scripts quests; recent quest ids
+varbit	16753	varbit_last_quest_but_6_id	quests	recent_quests.varbit	high	scripts quests; recent quest ids
+varbit	16754	varbit_last_quest_but_7_id	quests	recent_quests.varbit	high	scripts quests; recent quest ids
+varbit	16755	varbit_last_quest_but_8_id	quests	recent_quests.varbit	high	scripts quests; recent quest ids
+varbit	16756	varbit_last_quest_but_9_id	quests	recent_quests.varbit	high	scripts quests; recent quest ids
+varbit	16741	varbit_last_quest_id	quests	recent_quests.varbit	high	scripts quests; recent quest ids
+varbit	16761	varbit_last_started_quest_but_1_id	quests	recent_quests.varbit	high	scripts quests; recent quest ids
+varbit	16762	varbit_last_started_quest_but_2_id	quests	recent_quests.varbit	high	scripts quests; recent quest ids
+varbit	16763	varbit_last_started_quest_but_3_id	quests	recent_quests.varbit	high	scripts quests; recent quest ids
+varbit	16760	varbit_last_started_quest_id	quests	recent_quests.varbit	high	scripts quests; recent quest ids
+varbit	13585	varbit_league_3_arg_a	seasonal	league.varbit	medium	league event content; seasonal folder
+varbit	13586	varbit_league_3_arg_b	seasonal	league.varbit	medium	league event content; seasonal folder
+varbit	13587	varbit_league_3_arg_c	seasonal	league.varbit	medium	league event content; seasonal folder
+varbit	13393	varbit_league_3_lock_boss_abyssal_sire	seasonal	league.varbit	medium	league event content; seasonal folder
+varbit	13382	varbit_league_3_lock_boss_armadyl	seasonal	league.varbit	medium	league event content; seasonal folder
+varbit	13383	varbit_league_3_lock_boss_bandos	seasonal	league.varbit	medium	league event content; seasonal folder
+varbit	13370	varbit_league_3_lock_boss_barrows	seasonal	league.varbit	medium	league event content; seasonal folder
+varbit	13381	varbit_league_3_lock_boss_cerberus	seasonal	league.varbit	medium	league event content; seasonal folder
+varbit	13392	varbit_league_3_lock_boss_corp	seasonal	league.varbit	medium	league event content; seasonal folder
+varbit	13388	varbit_league_3_lock_boss_cox	seasonal	league.varbit	medium	league event content; seasonal folder
+varbit	13371	varbit_league_3_lock_boss_dagannoth	seasonal	league.varbit	medium	league event content; seasonal folder
+varbit	13369	varbit_league_3_lock_boss_gargoyle	seasonal	league.varbit	medium	league event content; seasonal folder
+varbit	13377	varbit_league_3_lock_boss_gauntlet	seasonal	league.varbit	medium	league event content; seasonal folder
+varbit	13372	varbit_league_3_lock_boss_hespori	seasonal	league.varbit	medium	league event content; seasonal folder
+varbit	13367	varbit_league_3_lock_boss_hillgiant	seasonal	league.varbit	medium	league event content; seasonal folder
+varbit	13387	varbit_league_3_lock_boss_hydra	seasonal	league.varbit	medium	league event content; seasonal folder
+varbit	13366	varbit_league_3_lock_boss_kalphite_queen	seasonal	league.varbit	medium	league event content; seasonal folder
+varbit	13364	varbit_league_3_lock_boss_king_dragon	seasonal	league.varbit	medium	league event content; seasonal folder
+varbit	13376	varbit_league_3_lock_boss_kraken	seasonal	league.varbit	medium	league event content; seasonal folder
+varbit	13365	varbit_league_3_lock_boss_mole	seasonal	league.varbit	medium	league event content; seasonal folder
+varbit	13368	varbit_league_3_lock_boss_mossgiant	seasonal	league.varbit	medium	league event content; seasonal folder
+varbit	13394	varbit_league_3_lock_boss_nex	seasonal	league.varbit	medium	league event content; seasonal folder
+varbit	13386	varbit_league_3_lock_boss_nightmare	seasonal	league.varbit	medium	league event content; seasonal folder
+varbit	13373	varbit_league_3_lock_boss_sarachnis	seasonal	league.varbit	medium	league event content; seasonal folder
+varbit	13384	varbit_league_3_lock_boss_saradomin	seasonal	league.varbit	medium	league event content; seasonal folder
+varbit	13374	varbit_league_3_lock_boss_skotizo	seasonal	league.varbit	medium	league event content; seasonal folder
+varbit	13378	varbit_league_3_lock_boss_smokedevil	seasonal	league.varbit	medium	league event content; seasonal folder
+varbit	13390	varbit_league_3_lock_boss_tempoross	seasonal	league.varbit	medium	league event content; seasonal folder
+varbit	13389	varbit_league_3_lock_boss_tob	seasonal	league.varbit	medium	league event content; seasonal folder
+varbit	13380	varbit_league_3_lock_boss_vorkath	seasonal	league.varbit	medium	league event content; seasonal folder
+varbit	13391	varbit_league_3_lock_boss_wintertodt	seasonal	league.varbit	medium	league event content; seasonal folder
+varbit	13375	varbit_league_3_lock_boss_zalcano	seasonal	league.varbit	medium	league event content; seasonal folder
+varbit	13385	varbit_league_3_lock_boss_zamorak	seasonal	league.varbit	medium	league event content; seasonal folder
+varbit	13379	varbit_league_3_lock_boss_zulrah	seasonal	league.varbit	medium	league event content; seasonal folder
+varbit	13512	varbit_league_3_waypoint_alkharid	seasonal	league.varbit	medium	league event content; seasonal folder
+varbit	13514	varbit_league_3_waypoint_ardougne	seasonal	league.varbit	medium	league event content; seasonal folder
+varbit	13515	varbit_league_3_waypoint_brimhaven	seasonal	league.varbit	medium	league event content; seasonal folder
+varbit	13518	varbit_league_3_waypoint_canifis	seasonal	league.varbit	medium	league event content; seasonal folder
+varbit	13513	varbit_league_3_waypoint_catherby	seasonal	league.varbit	medium	league event content; seasonal folder
+varbit	13510	varbit_league_3_waypoint_falador	seasonal	league.varbit	medium	league event content; seasonal folder
+varbit	13517	varbit_league_3_waypoint_ferox	seasonal	league.varbit	medium	league event content; seasonal folder
+varbit	13520	varbit_league_3_waypoint_kourend	seasonal	league.varbit	medium	league event content; seasonal folder
+varbit	13509	varbit_league_3_waypoint_lumbridge	seasonal	league.varbit	medium	league event content; seasonal folder
+varbit	13519	varbit_league_3_waypoint_prifddinas	seasonal	league.varbit	medium	league event content; seasonal folder
+varbit	13516	varbit_league_3_waypoint_rellekka	seasonal	league.varbit	medium	league event content; seasonal folder
+varbit	13511	varbit_league_3_waypoint_varrock	seasonal	league.varbit	medium	league event content; seasonal folder
+varbit	10031	varbit_league_account	seasonal	league.varbit	medium	league event content; seasonal folder
+varbit	6068	varbit_lootingbag_useallitems	areas/area_wilderness	wilderness.varbit	low	script area_wilderness only
+varbit	20227	varbit_lost_schematic_ballistic_attractor	sailing	sailing.varbit	high	scripts sailing
+varbit	13318	varbit_lost_schematic_bosuns_workbench	sailing	sailing.varbit	high	scripts sailing
+varbit	19549	varbit_lost_schematic_dragon_cannon	sailing	sailing.varbit	high	scripts sailing
+varbit	19553	varbit_lost_schematic_dragon_keel	sailing	sailing.varbit	high	scripts sailing
+varbit	19547	varbit_lost_schematic_dragon_salvaging_hook	sailing	sailing.varbit	high	scripts sailing
+varbit	19552	varbit_lost_schematic_dragon_tiller	sailing	sailing.varbit	high	scripts sailing
+varbit	19546	varbit_lost_schematic_eternal_brazier	sailing	sailing.varbit	high	scripts sailing
+varbit	19545	varbit_lost_schematic_gale_catcher	sailing	sailing.varbit	high	scripts sailing
+varbit	19548	varbit_lost_schematic_rosewood_cargo_hold	sailing	sailing.varbit	high	scripts sailing
+varbit	19550	varbit_lost_schematic_rosewood_hull	sailing	sailing.varbit	high	scripts sailing
+varbit	19551	varbit_lost_schematic_rosewood_sail	sailing	sailing.varbit	high	scripts sailing
+varbit	19544	varbit_lost_schematic_salvaging_station	sailing	sailing.varbit	high	scripts sailing
+varbit	541	varbit_lost_tribe_bookmark	quests/quest_losttribe	losttribe.varbit	high	stem lost_tribe; scripts losttribe
+varbit	537	varbit_lost_tribe_contact	quests/quest_losttribe	losttribe.varbit	high	stem lost_tribe; scripts losttribe
+varbit	534	varbit_lost_tribe_ham	quests/quest_losttribe	losttribe.varbit	high	stem lost_tribe; scripts losttribe
+varbit	538	varbit_lost_tribe_hole_2_dug	quests/quest_losttribe	losttribe.varbit	high	stem lost_tribe; scripts losttribe
+varbit	535	varbit_lost_tribe_mistag_denial	quests/quest_losttribe	losttribe.varbit	high	stem lost_tribe; scripts losttribe
+varbit	532	varbit_lost_tribe_quest	quests/quest_losttribe	losttribe.varbit	high	stem lost_tribe; scripts losttribe
+varbit	533	varbit_lost_tribe_returned_brooch	quests/quest_losttribe	losttribe.varbit	high	stem lost_tribe; scripts losttribe
+varbit	540	varbit_lost_tribe_sigmund_leaving	quests/quest_losttribe	losttribe.varbit	high	stem lost_tribe; scripts losttribe
+varbit	13599	varbit_lotg	quests/quest_landofthegoblins	landofthegoblins.varbit	high	stem lotg; scripts landofthegoblins
+varbit	13603	varbit_lotg_connectors_1	quests/quest_landofthegoblins	landofthegoblins.varbit	high	stem lotg; scripts landofthegoblins
+varbit	13604	varbit_lotg_connectors_2	quests/quest_landofthegoblins	landofthegoblins.varbit	high	stem lotg; scripts landofthegoblins
+varbit	13605	varbit_lotg_connectors_3	quests/quest_landofthegoblins	landofthegoblins.varbit	high	stem lotg; scripts landofthegoblins
+varbit	13611	varbit_lotg_fairy_ring_animating	quests/quest_landofthegoblins	landofthegoblins.varbit	high	stem lotg; scripts landofthegoblins
+varbit	13606	varbit_lotg_found_sphere	quests/quest_landofthegoblins	landofthegoblins.varbit	high	stem lotg; scripts landofthegoblins
+varbit	13600	varbit_lotg_grubfoot_at_entrance	quests/quest_landofthegoblins	landofthegoblins.varbit	high	stem lotg; scripts landofthegoblins
+varbit	13602	varbit_lotg_know_about_fish	quests/quest_landofthegoblins	landofthegoblins.varbit	high	stem lotg; scripts landofthegoblins
+varbit	13618	varbit_lotg_machine_explained	quests/quest_landofthegoblins	landofthegoblins.varbit	high	stem lotg; scripts landofthegoblins
+varbit	13612	varbit_lotg_player_is_a_goblin	quests/quest_landofthegoblins	landofthegoblins.varbit	high	stem lotg; scripts landofthegoblins
+varbit	13601	varbit_lotg_zanik_in_lab	quests/quest_landofthegoblins	landofthegoblins.varbit	high	stem lotg; scripts landofthegoblins
+varbit	13610	varbit_lotg_zanik_outside_temple	quests/quest_landofthegoblins	landofthegoblins.varbit	high	stem lotg; scripts landofthegoblins
 varbit	3290	varbit_lotr_instance_entered	stay	-	high	no evidence of home
-varbit	6033	varbit_lovakengj_page	general	configs/general.varbit	low	scripts general only
-varbit	7796	varbit_lovaquest	quests/quest_forsakentower	configs/forsakentower.varbit	medium	lovaquest altar; scripts forsakentower
-varbit	7800	varbit_lovaquest_altar	quests/quest_forsakentower	configs/forsakentower.varbit	medium	lovaquest altar; scripts forsakentower
+varbit	6033	varbit_lovakengj_page	general	general.varbit	low	scripts general only
+varbit	7796	varbit_lovaquest	quests/quest_forsakentower	forsakentower.varbit	medium	lovaquest altar; scripts forsakentower
+varbit	7800	varbit_lovaquest_altar	quests/quest_forsakentower	forsakentower.varbit	medium	lovaquest altar; scripts forsakentower

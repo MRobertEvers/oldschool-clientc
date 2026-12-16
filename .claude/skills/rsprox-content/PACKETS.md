@@ -21,7 +21,7 @@ workflow.
   **Angles** run 0..2047: 0 south, 512 west, 1024 north, 1536 east. **Coordinates** are
   `(x, z, level)` absolute, but instance tiles are translated to the template unless the
   transcript is `--raw`.
-- **Our command** is the RuneScript command (`OSRS-Content/osrs-content/server/scripts`) that
+- **Our command** is the RuneScript command (`OSRS-Content/osrs-content/scripts`) that
   puts this packet on our wire. The signatures are in `src/serverscript/ssc_command_kinds.gen.h`.
   Our extra opcodes (11xxx) are documented in `src/serverscript/gen_opcode_meta.py` EXTRA_OPCODES.
   To see our own wire, set `TORIRSSERVER_TRACE_OUT=1` (or `=2` to include packet bodies).

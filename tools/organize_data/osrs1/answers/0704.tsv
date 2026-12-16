@@ -1,251 +1,251 @@
 type	id	name	home_folder	home_file	confidence	reason
-loc	1438	loc_1438	areas/area_ape_atoll	configs/ape_atoll.loc	low	placed area_ape_atoll
-loc	1439	loc_1439	areas/area_ape_atoll	configs/ape_atoll.loc	low	placed area_ape_atoll
-loc	1440	loc_1440	general	configs/pineapple_plant_no_pineapples.loc	low	many areas; near ids only
-loc	1441	loc_1441	general	configs/pineapple_plant_no_pineapples.loc	low	many areas; near ids only
-loc	1442	loc_1442	areas/area_taverly	configs/taverly.loc	low	placed area_taverly
-loc	1443	loc_1443	areas/area_brimhaven	configs/brimhaven.loc	low	unplaced; near ids only
-loc	1444	loc_1444	general	configs/pineapple_plant_no_pineapples.loc	low	many areas; near ids only
-loc	1445	loc_1445	general	configs/pineapple_plant_no_pineapples.loc	low	many areas; near ids only
-loc	1446	loc_1446	general	configs/pineapple_plant_no_pineapples.loc	low	many areas; near ids only
-loc	1447	loc_1447	general	configs/pineapple_plant_no_pineapples.loc	low	many areas; near ids only
-loc	1448	loc_1448	areas/area_brimhaven	configs/brimhaven.loc	low	unplaced; near ids only
-loc	1449	loc_1449	areas/area_brimhaven	configs/brimhaven.loc	low	unplaced; near ids only
-loc	1450	loc_1450	areas/area_brimhaven	configs/brimhaven.loc	low	unplaced; near ids only
-loc	1451	loc_1451	areas/area_brimhaven	configs/brimhaven.loc	low	unplaced; near ids only
-loc	1452	loc_1452	general	configs/pineapple_plant_no_pineapples.loc	low	many areas; near ids only
-loc	1453	loc_1453	general	configs/pineapple_plant_no_pineapples.loc	low	many areas; near ids only
-loc	1454	loc_1454	general	configs/pineapple_plant_no_pineapples.loc	low	many areas; near ids only
-loc	1455	loc_1455	general	configs/pineapple_plant_no_pineapples.loc	low	many areas; near ids only
-loc	1457	loc_1457	general	configs/pineapple_plant_no_pineapples.loc	low	many areas; near ids only
-loc	1458	loc_1458	general	configs/pineapple_plant_no_pineapples.loc	low	many areas; near ids only
-loc	1459	loc_1459	general	configs/pineapple_plant_no_pineapples.loc	low	many areas; near ids only
-loc	1460	loc_1460	general	configs/pineapple_plant_no_pineapples.loc	low	many areas; near ids only
-loc	1461	loc_1461	areas/area_brimhaven	configs/brimhaven.loc	low	unplaced; near ids only
-loc	1462	loc_1462	areas/area_brimhaven	configs/brimhaven.loc	low	unplaced; near ids only
-loc	1463	loc_1463	areas/area_brimhaven	configs/brimhaven.loc	low	unplaced; near ids only
-loc	1464	loc_1464	doors	configs/doors.loc	low	door near ids
-loc	1465	loc_1465	doors	configs/doors.loc	low	door near ids
-loc	1466	loc_1466	doors	configs/doors.loc	low	door near ids
-loc	1467	loc_1467	doors	configs/doors.loc	low	door in many areas
-loc	1468	loc_1468	doors	configs/doors.loc	low	door near ids
-loc	1469	loc_1469	doors	configs/doors.loc	low	door in many areas
-loc	1470	loc_1470	doors	configs/doors.loc	low	door near ids
-loc	1471	loc_1471	doors	configs/doors.loc	low	door near ids
-loc	1472	loc_1472	doors	configs/doors.loc	low	door in many areas
-loc	1473	loc_1473	areas/area_taverly	configs/taverly.loc	low	placed area_taverly
-loc	1474	loc_1474	doors	configs/doors.loc	low	door in many areas
-loc	1475	loc_1475	doors	configs/doors.loc	low	door in many areas
-loc	1476	loc_1476	areas/area_taverly	configs/taverly.loc	low	placed area_taverly
-loc	1477	loc_1477	doors	configs/doors.loc	low	door in many areas
-loc	1478	loc_1478	areas/area_wilderness	configs/wilderness.loc	low	placed area_wilderness
-loc	1479	loc_1479	doors	configs/doors.loc	low	door near ids
-loc	1480	loc_1480	doors	configs/doors.loc	low	door near ids
-loc	1481	loc_1481	doors	configs/doors.loc	low	door near ids
-loc	1482	loc_1482	doors	configs/doors.loc	low	door near ids
-loc	1483	loc_1483	doors	configs/doors.loc	low	door near ids
-loc	1484	loc_1484	doors	configs/doors.loc	low	door near ids
-loc	1488	loc_1488	doors	configs/doors.loc	low	door near ids
-loc	1489	loc_1489	doors	configs/doors.loc	low	door in many areas
-loc	1490	loc_1490	doors	configs/doors.loc	low	door in many areas
-loc	1491	loc_1491	areas/area_mage_arena	configs/mage_arena.loc	low	placed area_mage_arena
-loc	1492	loc_1492	doors	configs/doors.loc	low	door in many areas
-loc	1493	loc_1493	doors	configs/doors.loc	low	door in many areas
-loc	1494	loc_1494	doors	configs/doors.loc	low	door near ids
-loc	1495	loc_1495	doors	configs/doors.loc	low	door near ids
-loc	1496	loc_1496	doors	configs/doors.loc	low	door in many areas
-loc	1497	loc_1497	doors	configs/doors.loc	low	door in many areas
-loc	1498	loc_1498	doors	configs/doors.loc	low	door in many areas
-loc	1499	loc_1499	doors	configs/doors.loc	low	door in many areas
-loc	1500	loc_1500	doors	configs/doors.loc	low	door in many areas
-loc	1501	loc_1501	doors	configs/doors.loc	low	door in many areas
-loc	1502	loc_1502	doors	configs/doors.loc	low	door near ids
-loc	1503	loc_1503	doors	configs/doors.loc	low	door in many areas
-loc	1506	loc_1506	areas/area_alkharid	configs/alkharid.loc	medium	placed area_alkharid
-loc	1507	loc_1507	tutorial	configs/tutorial.loc	medium	placed tutorial
-loc	1508	loc_1508	areas/area_alkharid	configs/alkharid.loc	medium	placed area_alkharid
-loc	1509	loc_1509	doors	configs/doors.loc	low	door in many areas
-loc	1510	loc_1510	doors	configs/doors.loc	low	door in many areas
-loc	1518	loc_1518	doors	configs/doors.loc	low	door near ids
-loc	1521	loc_1521	doors	configs/doors.loc	low	door near ids
-loc	1522	loc_1522	areas/area_brimhaven	configs/brimhaven.loc	low	placed area_brimhaven
-loc	1523	loc_1523	areas/area_brimhaven	configs/brimhaven.loc	low	placed area_brimhaven
-loc	1524	loc_1524	doors	configs/doors.loc	low	door in many areas
-loc	1525	loc_1525	doors	configs/doors.loc	low	door in many areas
-loc	1528	loc_1528	areas/area_desert	configs/desert.loc	medium	placed area_desert
-loc	1529	loc_1529	areas/area_alkharid	configs/alkharid.loc	medium	placed area_alkharid
-loc	1530	loc_1530	doors	configs/doors.loc	medium	door in many areas
-loc	1531	loc_1531	doors	configs/doors.loc	medium	door in many areas
-loc	1532	loc_1532	doors	configs/doors.loc	low	door in many areas
-loc	1533	loc_1533	doors	configs/doors.loc	medium	door in many areas
-loc	1534	loc_1534	doors	configs/doors.loc	medium	door in many areas
-loc	1535	loc_1535	doors	configs/doors.loc	low	door in many areas
-loc	1537	loc_1537	areas/edgeville	configs/edgeville.loc	medium	placed edgeville
-loc	1538	loc_1538	areas/area_lumbridge	configs/lumbridge.loc	low	placed area_lumbridge
-loc	1539	loc_1539	areas/area_wilderness	configs/wilderness.loc	medium	placed area_wilderness
-loc	1541	loc_1541	doors	configs/doors.loc	low	door in many areas
-loc	1542	loc_1542	doors	configs/doors.loc	medium	door in many areas
-loc	1547	loc_1547	areas/area_wilderness	configs/wilderness.loc	low	placed area_wilderness
-loc	1548	loc_1548	areas/area_wilderness	configs/wilderness.loc	low	placed area_wilderness
-loc	1549	loc_1549	doors	configs/doors.loc	low	door in many areas
-loc	1550	loc_1550	doors	configs/doors.loc	low	door in many areas
-loc	1551	loc_1551	doors	configs/doors.loc	medium	door in many areas
-loc	1553	loc_1553	doors	configs/doors.loc	medium	door in many areas
-loc	1557	loc_1557	doors	configs/doors.loc	medium	door in many areas
-loc	1567	loc_1567	doors	configs/doors.loc	low	door in many areas
-loc	1568	loc_1568	doors	configs/doors.loc	medium	door in many areas
-loc	1578	loc_1578	areas/area_taverly	configs/taverly.loc	medium	placed area_taverly
-loc	1579	loc_1579	areas/area_taverly	configs/taverly.loc	medium	placed area_taverly
-loc	1580	loc_1580	doors	configs/doors.loc	medium	door in many areas
-loc	1581	loc_1581	doors	configs/doors.loc	medium	door in many areas
-loc	1582	loc_1582	general	configs/stone_arched_doortop.loc	low	many areas; near ids only
-loc	1586	loc_1586	general	configs/wall.loc	low	named scenery, many areas
-loc	1589	loc_1589	doors	configs/doors.loc	medium	door in many areas
-loc	1590	loc_1590	doors	configs/doors.loc	medium	door in many areas
-loc	1591	loc_1591	doors	configs/doors.loc	medium	door in many areas
-loc	1596	loc_1596	doors	configs/doors.loc	medium	door in many areas
-loc	1597	loc_1597	doors	configs/doors.loc	medium	door in many areas
-loc	1600	loc_1600	areas/area_yanille	configs/yanille.loc	medium	placed area_yanille
-loc	1601	loc_1601	areas/area_yanille	configs/yanille.loc	medium	placed area_yanille
-loc	1602	loc_1602	general	configs/dungeondoor.loc	low	many areas; near ids only
-loc	1603	loc_1603	areas/area_ardougne_east	configs/ardougne_east.loc	low	placed area_ardougne_east
-loc	1604	loc_1604	general	configs/dungeondoor.loc	low	many areas; near ids only
-loc	1605	loc_1605	general	configs/dungeondoor.loc	low	many areas; near ids only
-loc	1606	loc_1606	general	configs/dungeondoor.loc	low	many areas; near ids only
-loc	1607	loc_1607	areas/area_ardougne_east	configs/ardougne_east.loc	low	placed area_ardougne_east
-loc	1608	loc_1608	areas/area_ardougne_east	configs/ardougne_east.loc	low	placed area_ardougne_east
-loc	1616	loc_1616	general	configs/broken_timber.loc	low	many areas; near ids only
-loc	1617	loc_1617	areas/area_karamja	configs/karamja.loc	low	placed area_karamja
-loc	1618	loc_1618	general	configs/broken_timber.loc	low	many areas; near ids only
-loc	1619	loc_1619	areas/area_lumbridge	configs/lumbridge.loc	low	placed area_lumbridge
-loc	1620	loc_1620	general	configs/broken_timber.loc	low	many areas; near ids only
-loc	1621	loc_1621	general	configs/broken_timber.loc	low	many areas; near ids only
-loc	1622	loc_1622	general	configs/broken_timber.loc	low	many areas; near ids only
-loc	1623	loc_1623	areas/area_ardougne_east	configs/ardougne_east.loc	low	placed area_ardougne_east
-loc	1624	loc_1624	general	configs/broken_timber.loc	low	many areas; near ids only
-loc	1625	loc_1625	general	configs/broken_timber.loc	low	many areas; near ids only
-loc	1626	loc_1626	general	configs/broken_timber.loc	low	many areas; near ids only
-loc	1627	loc_1627	general	configs/broken_timber.loc	low	many areas; near ids only
-loc	1628	loc_1628	areas/area_taverly	configs/taverly.loc	low	placed area_taverly
-loc	1629	loc_1629	general	configs/broken_timber.loc	low	many areas; near ids only
-loc	1630	loc_1630	general	configs/broken_timber.loc	low	many areas; near ids only
-loc	1631	loc_1631	general	configs/broken_timber.loc	low	many areas; near ids only
-loc	1632	loc_1632	general	configs/broken_timber.loc	low	many areas; near ids only
-loc	1633	loc_1633	general	configs/broken_timber.loc	low	many areas; near ids only
-loc	1634	loc_1634	general	configs/broken_timber.loc	low	many areas; near ids only
-loc	1635	loc_1635	general	configs/broken_timber.loc	low	many areas; near ids only
-loc	1636	loc_1636	general	configs/broken_timber.loc	low	many areas; near ids only
-loc	1637	loc_1637	areas/area_ardougne_east	configs/ardougne_east.loc	low	placed area_ardougne_east
-loc	1638	loc_1638	areas/area_ardougne_east	configs/ardougne_east.loc	low	placed area_ardougne_east
-loc	1639	loc_1639	areas/area_ardougne_east	configs/ardougne_east.loc	low	placed area_ardougne_east
-loc	1640	loc_1640	general	configs/broken_timber.loc	low	many areas; near ids only
-loc	1641	loc_1641	general	configs/broken_timber.loc	low	many areas; near ids only
-loc	1642	loc_1642	general	configs/broken_timber.loc	low	many areas; near ids only
-loc	1643	loc_1643	general	configs/broken_timber.loc	low	many areas; near ids only
-loc	1644	loc_1644	general	configs/broken_timber.loc	low	many areas; near ids only
-loc	1646	loc_1646	general	configs/broken_timber.loc	low	many areas; near ids only
-loc	1647	loc_1647	general	configs/broken_timber.loc	low	many areas; near ids only
-loc	1648	loc_1648	general	configs/broken_timber.loc	low	many areas; near ids only
-loc	1649	loc_1649	general	configs/broken_timber.loc	low	many areas; near ids only
-loc	1650	loc_1650	general	configs/broken_timber.loc	low	many areas; near ids only
-loc	1651	loc_1651	general	configs/broken_timber.loc	low	many areas; near ids only
-loc	1653	loc_1653	general	configs/broken_timber.loc	low	many areas; near ids only
-loc	1654	loc_1654	general	configs/broken_timber.loc	low	many areas; near ids only
-loc	1656	loc_1656	general	configs/broken_timber.loc	low	many areas; near ids only
-loc	1658	loc_1658	general	configs/broken_timber.loc	low	many areas; near ids only
-loc	1659	loc_1659	general	configs/broken_timber.loc	low	many areas; near ids only
-loc	1660	loc_1660	general	configs/broken_timber.loc	low	many areas; near ids only
-loc	1664	loc_1664	general	configs/oldpileofbricks.loc	low	many areas; near ids only
-loc	1665	loc_1665	general	configs/oldpileofbricks.loc	low	many areas; near ids only
-loc	1667	loc_1667	general	configs/oldpileofbricks.loc	low	many areas; near ids only
-loc	1670	loc_1670	general	configs/oldpileofbricks.loc	low	many areas; near ids only
-loc	1673	loc_1673	general	configs/oldpileofbricks.loc	low	many areas; near ids only
-loc	1674	loc_1674	areas/area_desert	configs/desert.loc	low	placed area_desert
-loc	1675	loc_1675	areas/entrana	configs/entrana.loc	low	placed entrana
-loc	1676	loc_1676	areas/area_desert	configs/desert.loc	low	placed area_desert
-loc	1677	loc_1677	areas/area_catherby	configs/catherby.loc	low	placed area_catherby
-loc	1678	loc_1678	areas/area_alkharid	configs/alkharid.loc	low	placed area_alkharid
-loc	1680	loc_1680	general	configs/oldpileofbricks.loc	low	many areas; near ids only
-loc	1681	loc_1681	general	configs/oldpileofbricks.loc	low	many areas; near ids only
-loc	1683	loc_1683	general	configs/oldpileofbricks.loc	low	many areas; near ids only
-loc	1684	loc_1684	areas/area_seers	configs/seers.loc	low	placed area_seers
-loc	1686	loc_1686	general	configs/oldpileofbricks.loc	low	many areas; near ids only
-loc	1687	loc_1687	areas/area_mage_arena	configs/mage_arena.loc	low	placed area_mage_arena
-loc	1688	loc_1688	general	configs/oldpileofbricks.loc	low	many areas; near ids only
-loc	1689	loc_1689	general	configs/oldpileofbricks.loc	low	many areas; near ids only
-loc	1690	loc_1690	general	configs/oldpileofbricks.loc	low	many areas; near ids only
-loc	1691	loc_1691	areas/area_desert	configs/desert.loc	low	placed area_desert
-loc	1692	loc_1692	areas/area_desert	configs/desert.loc	low	placed area_desert
-loc	1695	loc_1695	general	configs/oldpileofbricks.loc	low	many areas; near ids only
-loc	1701	loc_1701	areas/area_gnome	configs/gnome.loc	low	placed area_gnome
-loc	1702	loc_1702	areas/area_gnome	configs/gnome.loc	low	placed area_gnome
-loc	1703	loc_1703	areas/area_gnome	configs/gnome.loc	low	placed area_gnome
-loc	1704	loc_1704	areas/area_gnome	configs/gnome.loc	low	placed area_gnome
-loc	1706	loc_1706	areas/area_gnome	configs/gnome.loc	low	placed area_gnome
-loc	1708	loc_1708	areas/area_gnome	configs/gnome.loc	low	placed area_gnome
-loc	1710	loc_1710	general	configs/oldpileofbricks.loc	low	many areas; near ids only
-loc	1711	loc_1711	areas/area_ardougne_east	configs/ardougne_east.loc	low	placed area_ardougne_east
-loc	1714	loc_1714	areas/edgeville	configs/edgeville.loc	low	placed edgeville
-loc	1716	loc_1716	areas/area_ardougne_east	configs/ardougne_east.loc	low	placed area_ardougne_east
-loc	1719	loc_1719	ladders_stairs	configs/ladders.loc	low	ladder or stairs near ids
-loc	1721	loc_1721	ladders_stairs	configs/ladders.loc	low	ladder or stairs near ids
-loc	1722	loc_1722	ladders_stairs	configs/ladders.loc	medium	ladder or stairs near ids
-loc	1728	loc_1728	areas/area_yanille	configs/yanille.loc	medium	placed area_yanille
-loc	1729	loc_1729	areas/area_yanille	configs/yanille.loc	medium	placed area_yanille
-loc	1733	loc_1733	ladders_stairs	configs/ladders.loc	medium	ladder or stairs near ids
-loc	1734	loc_1734	ladders_stairs	configs/ladders.loc	medium	ladder or stairs near ids
-loc	1738	loc_1738	ladders_stairs	configs/ladders.loc	medium	ladder or stairs near ids
-loc	1739	loc_1739	ladders_stairs	configs/ladders.loc	medium	ladder or stairs near ids
-loc	1742	loc_1742	areas/area_gnome	configs/gnome.loc	medium	placed area_gnome
-loc	1743	loc_1743	areas/area_miscellania	configs/miscellania.loc	medium	placed area_miscellania
-loc	1746	loc_1746	ladders_stairs	configs/ladders.loc	medium	ladder or stairs near ids
-loc	1747	loc_1747	ladders_stairs	configs/ladders.loc	medium	ladder or stairs near ids
-loc	1748	loc_1748	ladders_stairs	configs/ladders.loc	medium	ladder or stairs near ids
-loc	1749	loc_1749	ladders_stairs	configs/ladders.loc	medium	ladder or stairs near ids
-loc	1750	loc_1750	ladders_stairs	configs/ladders.loc	medium	ladder or stairs near ids
-loc	1752	loc_1752	ladders_stairs	configs/ladders.loc	medium	ladder or stairs near ids
-loc	1754	loc_1754	ladders_stairs	configs/ladders.loc	medium	ladder or stairs near ids
-loc	1755	loc_1755	ladders_stairs	configs/ladders.loc	medium	ladder or stairs near ids
-loc	1757	loc_1757	ladders_stairs	configs/ladders.loc	medium	ladder or stairs near ids
-loc	1764	loc_1764	areas/area_ardent_ocean_underground	configs/ardent_ocean_underground.loc	medium	placed area_ardent_ocean_underg
-loc	1765	loc_1765	ladders_stairs	configs/ladders.loc	medium	ladder or stairs near ids
-loc	1766	loc_1766	areas/area_wilderness	configs/wilderness.loc	medium	placed area_wilderness
-loc	1767	loc_1767	ladders_stairs	configs/ladders.loc	medium	ladder or stairs near ids
-loc	1768	loc_1768	areas/area_wilderness	configs/wilderness.loc	medium	placed area_wilderness
-loc	1769	loc_1769	general	configs/climbing_rope.loc	low	many areas; near ids only
-loc	1770	loc_1770	general	configs/climbing_rope.loc	low	many areas; near ids only
-loc	1771	loc_1771	general	configs/climbing_rope.loc	low	many areas; near ids only
-loc	1772	loc_1772	areas/area_shilo	configs/shilo.loc	low	placed area_shilo
-loc	1773	loc_1773	general	configs/climbing_rope.loc	low	many areas; near ids only
-loc	1774	loc_1774	general	configs/climbing_rope.loc	low	many areas; near ids only
-loc	1775	loc_1775	general	configs/climbing_rope.loc	low	many areas; near ids only
-loc	1776	loc_1776	general	configs/climbing_rope.loc	low	many areas; near ids only
-loc	1777	loc_1777	general	configs/climbing_rope.loc	low	many areas; near ids only
-loc	1781	loc_1781	general	configs/sailobject.loc	low	many areas; near ids only
-loc	1784	loc_1784	general	configs/millbase_flour.loc	low	many areas; near ids only
-loc	1790	loc_1790	general	configs/millbase_flour.loc	low	many areas; near ids only
-loc	1791	loc_1791	general	configs/millbase_flour.loc	low	many areas; near ids only
-loc	1792	loc_1792	general	configs/millbase_flour.loc	low	many areas; near ids only
-loc	1793	loc_1793	general	configs/millbase_flour.loc	low	many areas; near ids only
-loc	1794	loc_1794	general	configs/millbase_flour.loc	low	many areas; near ids only
-loc	1795	loc_1795	general	configs/millbase_flour.loc	low	many areas; near ids only
-loc	1798	loc_1798	general	configs/waterfallsquishedrocks.loc	low	many areas; near ids only
-loc	1809	loc_1809	areas/area_wilderness	configs/wilderness.loc	low	placed area_wilderness
-loc	1815	loc_1815	areas/area_wilderness	configs/wilderness.loc	medium	placed area_wilderness
-loc	1821	loc_1821	ladders_stairs	configs/ladders.loc	low	ladder or stairs near ids
-loc	1822	loc_1822	ladders_stairs	configs/ladders.loc	low	ladder or stairs near ids
-loc	1823	loc_1823	ladders_stairs	configs/ladders.loc	low	ladder or stairs near ids
-loc	1824	loc_1824	areas/area_ardougne_east	configs/ardougne_east.loc	low	placed area_ardougne_east
-loc	1825	loc_1825	areas/area_port_khazard	configs/port_khazard.loc	low	placed area_port_khazard
-loc	1826	loc_1826	ladders_stairs	configs/ladders.loc	low	ladder or stairs near ids
-loc	1827	loc_1827	ladders_stairs	configs/ladders.loc	low	ladder or stairs near ids
-loc	1828	loc_1828	ladders_stairs	configs/ladders.loc	low	ladder or stairs near ids
-loc	1829	loc_1829	areas/area_ardougne_east	configs/ardougne_east.loc	low	placed area_ardougne_east
-loc	1830	loc_1830	areas/area_ardougne_east	configs/ardougne_east.loc	low	placed area_ardougne_east
-loc	1832	loc_1832	ladders_stairs	configs/ladders.loc	low	ladder or stairs near ids
-loc	1834	loc_1834	areas/area_ardougne_east	configs/ardougne_east.loc	low	placed area_ardougne_east
-loc	1835	loc_1835	areas/area_ardougne_east	configs/ardougne_east.loc	low	placed area_ardougne_east
-loc	1836	loc_1836	ladders_stairs	configs/ladders.loc	low	ladder or stairs near ids
-loc	1837	loc_1837	ladders_stairs	configs/ladders.loc	low	ladder or stairs near ids
-loc	1838	loc_1838	ladders_stairs	configs/ladders.loc	low	ladder or stairs near ids
-loc	1839	loc_1839	ladders_stairs	configs/ladders.loc	low	ladder or stairs near ids
+loc	1438	loc_1438	areas/area_ape_atoll	ape_atoll.loc	low	placed area_ape_atoll
+loc	1439	loc_1439	areas/area_ape_atoll	ape_atoll.loc	low	placed area_ape_atoll
+loc	1440	loc_1440	general	pineapple_plant_no_pineapples.loc	low	many areas; near ids only
+loc	1441	loc_1441	general	pineapple_plant_no_pineapples.loc	low	many areas; near ids only
+loc	1442	loc_1442	areas/area_taverly	taverly.loc	low	placed area_taverly
+loc	1443	loc_1443	areas/area_brimhaven	brimhaven.loc	low	unplaced; near ids only
+loc	1444	loc_1444	general	pineapple_plant_no_pineapples.loc	low	many areas; near ids only
+loc	1445	loc_1445	general	pineapple_plant_no_pineapples.loc	low	many areas; near ids only
+loc	1446	loc_1446	general	pineapple_plant_no_pineapples.loc	low	many areas; near ids only
+loc	1447	loc_1447	general	pineapple_plant_no_pineapples.loc	low	many areas; near ids only
+loc	1448	loc_1448	areas/area_brimhaven	brimhaven.loc	low	unplaced; near ids only
+loc	1449	loc_1449	areas/area_brimhaven	brimhaven.loc	low	unplaced; near ids only
+loc	1450	loc_1450	areas/area_brimhaven	brimhaven.loc	low	unplaced; near ids only
+loc	1451	loc_1451	areas/area_brimhaven	brimhaven.loc	low	unplaced; near ids only
+loc	1452	loc_1452	general	pineapple_plant_no_pineapples.loc	low	many areas; near ids only
+loc	1453	loc_1453	general	pineapple_plant_no_pineapples.loc	low	many areas; near ids only
+loc	1454	loc_1454	general	pineapple_plant_no_pineapples.loc	low	many areas; near ids only
+loc	1455	loc_1455	general	pineapple_plant_no_pineapples.loc	low	many areas; near ids only
+loc	1457	loc_1457	general	pineapple_plant_no_pineapples.loc	low	many areas; near ids only
+loc	1458	loc_1458	general	pineapple_plant_no_pineapples.loc	low	many areas; near ids only
+loc	1459	loc_1459	general	pineapple_plant_no_pineapples.loc	low	many areas; near ids only
+loc	1460	loc_1460	general	pineapple_plant_no_pineapples.loc	low	many areas; near ids only
+loc	1461	loc_1461	areas/area_brimhaven	brimhaven.loc	low	unplaced; near ids only
+loc	1462	loc_1462	areas/area_brimhaven	brimhaven.loc	low	unplaced; near ids only
+loc	1463	loc_1463	areas/area_brimhaven	brimhaven.loc	low	unplaced; near ids only
+loc	1464	loc_1464	doors	doors.loc	low	door near ids
+loc	1465	loc_1465	doors	doors.loc	low	door near ids
+loc	1466	loc_1466	doors	doors.loc	low	door near ids
+loc	1467	loc_1467	doors	doors.loc	low	door in many areas
+loc	1468	loc_1468	doors	doors.loc	low	door near ids
+loc	1469	loc_1469	doors	doors.loc	low	door in many areas
+loc	1470	loc_1470	doors	doors.loc	low	door near ids
+loc	1471	loc_1471	doors	doors.loc	low	door near ids
+loc	1472	loc_1472	doors	doors.loc	low	door in many areas
+loc	1473	loc_1473	areas/area_taverly	taverly.loc	low	placed area_taverly
+loc	1474	loc_1474	doors	doors.loc	low	door in many areas
+loc	1475	loc_1475	doors	doors.loc	low	door in many areas
+loc	1476	loc_1476	areas/area_taverly	taverly.loc	low	placed area_taverly
+loc	1477	loc_1477	doors	doors.loc	low	door in many areas
+loc	1478	loc_1478	areas/area_wilderness	wilderness.loc	low	placed area_wilderness
+loc	1479	loc_1479	doors	doors.loc	low	door near ids
+loc	1480	loc_1480	doors	doors.loc	low	door near ids
+loc	1481	loc_1481	doors	doors.loc	low	door near ids
+loc	1482	loc_1482	doors	doors.loc	low	door near ids
+loc	1483	loc_1483	doors	doors.loc	low	door near ids
+loc	1484	loc_1484	doors	doors.loc	low	door near ids
+loc	1488	loc_1488	doors	doors.loc	low	door near ids
+loc	1489	loc_1489	doors	doors.loc	low	door in many areas
+loc	1490	loc_1490	doors	doors.loc	low	door in many areas
+loc	1491	loc_1491	areas/area_mage_arena	mage_arena.loc	low	placed area_mage_arena
+loc	1492	loc_1492	doors	doors.loc	low	door in many areas
+loc	1493	loc_1493	doors	doors.loc	low	door in many areas
+loc	1494	loc_1494	doors	doors.loc	low	door near ids
+loc	1495	loc_1495	doors	doors.loc	low	door near ids
+loc	1496	loc_1496	doors	doors.loc	low	door in many areas
+loc	1497	loc_1497	doors	doors.loc	low	door in many areas
+loc	1498	loc_1498	doors	doors.loc	low	door in many areas
+loc	1499	loc_1499	doors	doors.loc	low	door in many areas
+loc	1500	loc_1500	doors	doors.loc	low	door in many areas
+loc	1501	loc_1501	doors	doors.loc	low	door in many areas
+loc	1502	loc_1502	doors	doors.loc	low	door near ids
+loc	1503	loc_1503	doors	doors.loc	low	door in many areas
+loc	1506	loc_1506	areas/area_alkharid	alkharid.loc	medium	placed area_alkharid
+loc	1507	loc_1507	tutorial	tutorial.loc	medium	placed tutorial
+loc	1508	loc_1508	areas/area_alkharid	alkharid.loc	medium	placed area_alkharid
+loc	1509	loc_1509	doors	doors.loc	low	door in many areas
+loc	1510	loc_1510	doors	doors.loc	low	door in many areas
+loc	1518	loc_1518	doors	doors.loc	low	door near ids
+loc	1521	loc_1521	doors	doors.loc	low	door near ids
+loc	1522	loc_1522	areas/area_brimhaven	brimhaven.loc	low	placed area_brimhaven
+loc	1523	loc_1523	areas/area_brimhaven	brimhaven.loc	low	placed area_brimhaven
+loc	1524	loc_1524	doors	doors.loc	low	door in many areas
+loc	1525	loc_1525	doors	doors.loc	low	door in many areas
+loc	1528	loc_1528	areas/area_desert	desert.loc	medium	placed area_desert
+loc	1529	loc_1529	areas/area_alkharid	alkharid.loc	medium	placed area_alkharid
+loc	1530	loc_1530	doors	doors.loc	medium	door in many areas
+loc	1531	loc_1531	doors	doors.loc	medium	door in many areas
+loc	1532	loc_1532	doors	doors.loc	low	door in many areas
+loc	1533	loc_1533	doors	doors.loc	medium	door in many areas
+loc	1534	loc_1534	doors	doors.loc	medium	door in many areas
+loc	1535	loc_1535	doors	doors.loc	low	door in many areas
+loc	1537	loc_1537	areas/edgeville	edgeville.loc	medium	placed edgeville
+loc	1538	loc_1538	areas/area_lumbridge	lumbridge.loc	low	placed area_lumbridge
+loc	1539	loc_1539	areas/area_wilderness	wilderness.loc	medium	placed area_wilderness
+loc	1541	loc_1541	doors	doors.loc	low	door in many areas
+loc	1542	loc_1542	doors	doors.loc	medium	door in many areas
+loc	1547	loc_1547	areas/area_wilderness	wilderness.loc	low	placed area_wilderness
+loc	1548	loc_1548	areas/area_wilderness	wilderness.loc	low	placed area_wilderness
+loc	1549	loc_1549	doors	doors.loc	low	door in many areas
+loc	1550	loc_1550	doors	doors.loc	low	door in many areas
+loc	1551	loc_1551	doors	doors.loc	medium	door in many areas
+loc	1553	loc_1553	doors	doors.loc	medium	door in many areas
+loc	1557	loc_1557	doors	doors.loc	medium	door in many areas
+loc	1567	loc_1567	doors	doors.loc	low	door in many areas
+loc	1568	loc_1568	doors	doors.loc	medium	door in many areas
+loc	1578	loc_1578	areas/area_taverly	taverly.loc	medium	placed area_taverly
+loc	1579	loc_1579	areas/area_taverly	taverly.loc	medium	placed area_taverly
+loc	1580	loc_1580	doors	doors.loc	medium	door in many areas
+loc	1581	loc_1581	doors	doors.loc	medium	door in many areas
+loc	1582	loc_1582	general	stone_arched_doortop.loc	low	many areas; near ids only
+loc	1586	loc_1586	general	wall.loc	low	named scenery, many areas
+loc	1589	loc_1589	doors	doors.loc	medium	door in many areas
+loc	1590	loc_1590	doors	doors.loc	medium	door in many areas
+loc	1591	loc_1591	doors	doors.loc	medium	door in many areas
+loc	1596	loc_1596	doors	doors.loc	medium	door in many areas
+loc	1597	loc_1597	doors	doors.loc	medium	door in many areas
+loc	1600	loc_1600	areas/area_yanille	yanille.loc	medium	placed area_yanille
+loc	1601	loc_1601	areas/area_yanille	yanille.loc	medium	placed area_yanille
+loc	1602	loc_1602	general	dungeondoor.loc	low	many areas; near ids only
+loc	1603	loc_1603	areas/area_ardougne_east	ardougne_east.loc	low	placed area_ardougne_east
+loc	1604	loc_1604	general	dungeondoor.loc	low	many areas; near ids only
+loc	1605	loc_1605	general	dungeondoor.loc	low	many areas; near ids only
+loc	1606	loc_1606	general	dungeondoor.loc	low	many areas; near ids only
+loc	1607	loc_1607	areas/area_ardougne_east	ardougne_east.loc	low	placed area_ardougne_east
+loc	1608	loc_1608	areas/area_ardougne_east	ardougne_east.loc	low	placed area_ardougne_east
+loc	1616	loc_1616	general	broken_timber.loc	low	many areas; near ids only
+loc	1617	loc_1617	areas/area_karamja	karamja.loc	low	placed area_karamja
+loc	1618	loc_1618	general	broken_timber.loc	low	many areas; near ids only
+loc	1619	loc_1619	areas/area_lumbridge	lumbridge.loc	low	placed area_lumbridge
+loc	1620	loc_1620	general	broken_timber.loc	low	many areas; near ids only
+loc	1621	loc_1621	general	broken_timber.loc	low	many areas; near ids only
+loc	1622	loc_1622	general	broken_timber.loc	low	many areas; near ids only
+loc	1623	loc_1623	areas/area_ardougne_east	ardougne_east.loc	low	placed area_ardougne_east
+loc	1624	loc_1624	general	broken_timber.loc	low	many areas; near ids only
+loc	1625	loc_1625	general	broken_timber.loc	low	many areas; near ids only
+loc	1626	loc_1626	general	broken_timber.loc	low	many areas; near ids only
+loc	1627	loc_1627	general	broken_timber.loc	low	many areas; near ids only
+loc	1628	loc_1628	areas/area_taverly	taverly.loc	low	placed area_taverly
+loc	1629	loc_1629	general	broken_timber.loc	low	many areas; near ids only
+loc	1630	loc_1630	general	broken_timber.loc	low	many areas; near ids only
+loc	1631	loc_1631	general	broken_timber.loc	low	many areas; near ids only
+loc	1632	loc_1632	general	broken_timber.loc	low	many areas; near ids only
+loc	1633	loc_1633	general	broken_timber.loc	low	many areas; near ids only
+loc	1634	loc_1634	general	broken_timber.loc	low	many areas; near ids only
+loc	1635	loc_1635	general	broken_timber.loc	low	many areas; near ids only
+loc	1636	loc_1636	general	broken_timber.loc	low	many areas; near ids only
+loc	1637	loc_1637	areas/area_ardougne_east	ardougne_east.loc	low	placed area_ardougne_east
+loc	1638	loc_1638	areas/area_ardougne_east	ardougne_east.loc	low	placed area_ardougne_east
+loc	1639	loc_1639	areas/area_ardougne_east	ardougne_east.loc	low	placed area_ardougne_east
+loc	1640	loc_1640	general	broken_timber.loc	low	many areas; near ids only
+loc	1641	loc_1641	general	broken_timber.loc	low	many areas; near ids only
+loc	1642	loc_1642	general	broken_timber.loc	low	many areas; near ids only
+loc	1643	loc_1643	general	broken_timber.loc	low	many areas; near ids only
+loc	1644	loc_1644	general	broken_timber.loc	low	many areas; near ids only
+loc	1646	loc_1646	general	broken_timber.loc	low	many areas; near ids only
+loc	1647	loc_1647	general	broken_timber.loc	low	many areas; near ids only
+loc	1648	loc_1648	general	broken_timber.loc	low	many areas; near ids only
+loc	1649	loc_1649	general	broken_timber.loc	low	many areas; near ids only
+loc	1650	loc_1650	general	broken_timber.loc	low	many areas; near ids only
+loc	1651	loc_1651	general	broken_timber.loc	low	many areas; near ids only
+loc	1653	loc_1653	general	broken_timber.loc	low	many areas; near ids only
+loc	1654	loc_1654	general	broken_timber.loc	low	many areas; near ids only
+loc	1656	loc_1656	general	broken_timber.loc	low	many areas; near ids only
+loc	1658	loc_1658	general	broken_timber.loc	low	many areas; near ids only
+loc	1659	loc_1659	general	broken_timber.loc	low	many areas; near ids only
+loc	1660	loc_1660	general	broken_timber.loc	low	many areas; near ids only
+loc	1664	loc_1664	general	oldpileofbricks.loc	low	many areas; near ids only
+loc	1665	loc_1665	general	oldpileofbricks.loc	low	many areas; near ids only
+loc	1667	loc_1667	general	oldpileofbricks.loc	low	many areas; near ids only
+loc	1670	loc_1670	general	oldpileofbricks.loc	low	many areas; near ids only
+loc	1673	loc_1673	general	oldpileofbricks.loc	low	many areas; near ids only
+loc	1674	loc_1674	areas/area_desert	desert.loc	low	placed area_desert
+loc	1675	loc_1675	areas/entrana	entrana.loc	low	placed entrana
+loc	1676	loc_1676	areas/area_desert	desert.loc	low	placed area_desert
+loc	1677	loc_1677	areas/area_catherby	catherby.loc	low	placed area_catherby
+loc	1678	loc_1678	areas/area_alkharid	alkharid.loc	low	placed area_alkharid
+loc	1680	loc_1680	general	oldpileofbricks.loc	low	many areas; near ids only
+loc	1681	loc_1681	general	oldpileofbricks.loc	low	many areas; near ids only
+loc	1683	loc_1683	general	oldpileofbricks.loc	low	many areas; near ids only
+loc	1684	loc_1684	areas/area_seers	seers.loc	low	placed area_seers
+loc	1686	loc_1686	general	oldpileofbricks.loc	low	many areas; near ids only
+loc	1687	loc_1687	areas/area_mage_arena	mage_arena.loc	low	placed area_mage_arena
+loc	1688	loc_1688	general	oldpileofbricks.loc	low	many areas; near ids only
+loc	1689	loc_1689	general	oldpileofbricks.loc	low	many areas; near ids only
+loc	1690	loc_1690	general	oldpileofbricks.loc	low	many areas; near ids only
+loc	1691	loc_1691	areas/area_desert	desert.loc	low	placed area_desert
+loc	1692	loc_1692	areas/area_desert	desert.loc	low	placed area_desert
+loc	1695	loc_1695	general	oldpileofbricks.loc	low	many areas; near ids only
+loc	1701	loc_1701	areas/area_gnome	gnome.loc	low	placed area_gnome
+loc	1702	loc_1702	areas/area_gnome	gnome.loc	low	placed area_gnome
+loc	1703	loc_1703	areas/area_gnome	gnome.loc	low	placed area_gnome
+loc	1704	loc_1704	areas/area_gnome	gnome.loc	low	placed area_gnome
+loc	1706	loc_1706	areas/area_gnome	gnome.loc	low	placed area_gnome
+loc	1708	loc_1708	areas/area_gnome	gnome.loc	low	placed area_gnome
+loc	1710	loc_1710	general	oldpileofbricks.loc	low	many areas; near ids only
+loc	1711	loc_1711	areas/area_ardougne_east	ardougne_east.loc	low	placed area_ardougne_east
+loc	1714	loc_1714	areas/edgeville	edgeville.loc	low	placed edgeville
+loc	1716	loc_1716	areas/area_ardougne_east	ardougne_east.loc	low	placed area_ardougne_east
+loc	1719	loc_1719	ladders_stairs	ladders.loc	low	ladder or stairs near ids
+loc	1721	loc_1721	ladders_stairs	ladders.loc	low	ladder or stairs near ids
+loc	1722	loc_1722	ladders_stairs	ladders.loc	medium	ladder or stairs near ids
+loc	1728	loc_1728	areas/area_yanille	yanille.loc	medium	placed area_yanille
+loc	1729	loc_1729	areas/area_yanille	yanille.loc	medium	placed area_yanille
+loc	1733	loc_1733	ladders_stairs	ladders.loc	medium	ladder or stairs near ids
+loc	1734	loc_1734	ladders_stairs	ladders.loc	medium	ladder or stairs near ids
+loc	1738	loc_1738	ladders_stairs	ladders.loc	medium	ladder or stairs near ids
+loc	1739	loc_1739	ladders_stairs	ladders.loc	medium	ladder or stairs near ids
+loc	1742	loc_1742	areas/area_gnome	gnome.loc	medium	placed area_gnome
+loc	1743	loc_1743	areas/area_miscellania	miscellania.loc	medium	placed area_miscellania
+loc	1746	loc_1746	ladders_stairs	ladders.loc	medium	ladder or stairs near ids
+loc	1747	loc_1747	ladders_stairs	ladders.loc	medium	ladder or stairs near ids
+loc	1748	loc_1748	ladders_stairs	ladders.loc	medium	ladder or stairs near ids
+loc	1749	loc_1749	ladders_stairs	ladders.loc	medium	ladder or stairs near ids
+loc	1750	loc_1750	ladders_stairs	ladders.loc	medium	ladder or stairs near ids
+loc	1752	loc_1752	ladders_stairs	ladders.loc	medium	ladder or stairs near ids
+loc	1754	loc_1754	ladders_stairs	ladders.loc	medium	ladder or stairs near ids
+loc	1755	loc_1755	ladders_stairs	ladders.loc	medium	ladder or stairs near ids
+loc	1757	loc_1757	ladders_stairs	ladders.loc	medium	ladder or stairs near ids
+loc	1764	loc_1764	areas/area_ardent_ocean_underground	ardent_ocean_underground.loc	medium	placed area_ardent_ocean_underg
+loc	1765	loc_1765	ladders_stairs	ladders.loc	medium	ladder or stairs near ids
+loc	1766	loc_1766	areas/area_wilderness	wilderness.loc	medium	placed area_wilderness
+loc	1767	loc_1767	ladders_stairs	ladders.loc	medium	ladder or stairs near ids
+loc	1768	loc_1768	areas/area_wilderness	wilderness.loc	medium	placed area_wilderness
+loc	1769	loc_1769	general	climbing_rope.loc	low	many areas; near ids only
+loc	1770	loc_1770	general	climbing_rope.loc	low	many areas; near ids only
+loc	1771	loc_1771	general	climbing_rope.loc	low	many areas; near ids only
+loc	1772	loc_1772	areas/area_shilo	shilo.loc	low	placed area_shilo
+loc	1773	loc_1773	general	climbing_rope.loc	low	many areas; near ids only
+loc	1774	loc_1774	general	climbing_rope.loc	low	many areas; near ids only
+loc	1775	loc_1775	general	climbing_rope.loc	low	many areas; near ids only
+loc	1776	loc_1776	general	climbing_rope.loc	low	many areas; near ids only
+loc	1777	loc_1777	general	climbing_rope.loc	low	many areas; near ids only
+loc	1781	loc_1781	general	sailobject.loc	low	many areas; near ids only
+loc	1784	loc_1784	general	millbase_flour.loc	low	many areas; near ids only
+loc	1790	loc_1790	general	millbase_flour.loc	low	many areas; near ids only
+loc	1791	loc_1791	general	millbase_flour.loc	low	many areas; near ids only
+loc	1792	loc_1792	general	millbase_flour.loc	low	many areas; near ids only
+loc	1793	loc_1793	general	millbase_flour.loc	low	many areas; near ids only
+loc	1794	loc_1794	general	millbase_flour.loc	low	many areas; near ids only
+loc	1795	loc_1795	general	millbase_flour.loc	low	many areas; near ids only
+loc	1798	loc_1798	general	waterfallsquishedrocks.loc	low	many areas; near ids only
+loc	1809	loc_1809	areas/area_wilderness	wilderness.loc	low	placed area_wilderness
+loc	1815	loc_1815	areas/area_wilderness	wilderness.loc	medium	placed area_wilderness
+loc	1821	loc_1821	ladders_stairs	ladders.loc	low	ladder or stairs near ids
+loc	1822	loc_1822	ladders_stairs	ladders.loc	low	ladder or stairs near ids
+loc	1823	loc_1823	ladders_stairs	ladders.loc	low	ladder or stairs near ids
+loc	1824	loc_1824	areas/area_ardougne_east	ardougne_east.loc	low	placed area_ardougne_east
+loc	1825	loc_1825	areas/area_port_khazard	port_khazard.loc	low	placed area_port_khazard
+loc	1826	loc_1826	ladders_stairs	ladders.loc	low	ladder or stairs near ids
+loc	1827	loc_1827	ladders_stairs	ladders.loc	low	ladder or stairs near ids
+loc	1828	loc_1828	ladders_stairs	ladders.loc	low	ladder or stairs near ids
+loc	1829	loc_1829	areas/area_ardougne_east	ardougne_east.loc	low	placed area_ardougne_east
+loc	1830	loc_1830	areas/area_ardougne_east	ardougne_east.loc	low	placed area_ardougne_east
+loc	1832	loc_1832	ladders_stairs	ladders.loc	low	ladder or stairs near ids
+loc	1834	loc_1834	areas/area_ardougne_east	ardougne_east.loc	low	placed area_ardougne_east
+loc	1835	loc_1835	areas/area_ardougne_east	ardougne_east.loc	low	placed area_ardougne_east
+loc	1836	loc_1836	ladders_stairs	ladders.loc	low	ladder or stairs near ids
+loc	1837	loc_1837	ladders_stairs	ladders.loc	low	ladder or stairs near ids
+loc	1838	loc_1838	ladders_stairs	ladders.loc	low	ladder or stairs near ids
+loc	1839	loc_1839	ladders_stairs	ladders.loc	low	ladder or stairs near ids

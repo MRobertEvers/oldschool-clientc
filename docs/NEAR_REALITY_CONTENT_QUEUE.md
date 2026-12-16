@@ -1,7 +1,7 @@
 # Near-Reality content port — the remaining-content plan and queue
 
 > **Layout note (2026-12-15).** Parts of this page predate the current content layout: every
-> record is now authored whole in one home under `server/scripts/<rev>/<area or feature>/configs/`,
+> record is now authored whole in one home under `scripts/<area or feature>/<rev>/`,
 > named by `pack/<world>/<type>.packsources` (docs/PACK_REVCONFIG.md, "The content layout as it is").
 > Where it names a `configs/<rev>/all.<type>` export, a `*.generated.<type>` layer or a tracked
 > `_unpack`, read the record in its home; a server-only param is a `server_param=` line.
@@ -14,7 +14,7 @@ its measured size on both sides).
 
 Written 2026-08-19 from a full audit of
 `~/Documents/git_repos/RSPS-NEAR-REALITY/near-reality-server-main` against
-`OSRS-Content/osrs-content/server/scripts`.
+`OSRS-Content/osrs-content/scripts`.
 
 Companion documents — read them, do not restate them:
 
@@ -72,7 +72,7 @@ Each has already cost a pass in this tree.
 ### 0.3 Additional traps specific to this queue
 
 5. **A grep hit is not an implementation.** The audit below distinguishes
-   *mentioned* (a name in `tele_names.enum`, a spawn row in `areas/world/configs/`,
+   *mentioned* (a name in `tele_names.enum`, a spawn row in `areas/world/osrs243/`,
    a drop table entry) from *implemented* (scripts that run the content). Twelve
    of the "we have this" first impressions were spawns and teleport rows only —
    Zalcano, Vardorvis, the Whisperer, Leviathan, Duke Sucellus, the Nightmare,
@@ -120,7 +120,7 @@ Reproducible; re-run it after any large wave to re-measure the deltas.
 
 ```sh
 NR=~/Documents/git_repos/RSPS-NEAR-REALITY/near-reality-server-main
-OURS=OSRS-Content/osrs-content/server/scripts
+OURS=OSRS-Content/osrs-content/scripts
 
 # NR content surface: every package under game/content, aggregated across
 # core/, core-restricted/, plugins/excluded/ (a package is split across modules).
@@ -436,8 +436,8 @@ with and without, and what was explicitly deferred with its reason.
 
 ---
 
-- 2026-08-19 — **A2 done.** `minigames/game_trail/scripts/trail_emote.rs2` (+ constants, varps,
-  two selftests), one hook line in `interface_emote/scripts/emote.rs2`.
+- 2026-08-19 — **A2 done.** `minigames/game_trail/osrs243/trail_emote.rs2` (+ constants, varps,
+  two selftests), one hook line in `interface_emote/osrs243/emote.rs2`.
 
   Near-Reality's `EmoteClue.java` is 1,699 lines — the largest single file in
   its content tree — and all of it is the clue table: 126 clues × location
@@ -474,9 +474,9 @@ with and without, and what was explicitly deferred with its reason.
   Not in A2, by design: hidey-holes/STASH (119 emote rows carry one) are A6, and
   the two emote rows with a `requirements` column are A3's requirement model.
 
-- 2026-08-19 — **A3a done.** `minigames/game_trail/scripts/trail_target.rs2` +
+- 2026-08-19 — **A3a done.** `minigames/game_trail/osrs243/trail_target.rs2` +
   `trail_dig.rs2`, two more selftests, one link added to
-  `general_use/scripts/spade.rs2`'s `~*_try_dig` chain.
+  `general_use/osrs243/spade.rs2`'s `~*_try_dig` chain.
 
   The finding that set the shape: organising by *clue type* is the wrong axis.
   Every one of the 967 clue rows ends in a `target` pointing at one of five
@@ -533,7 +533,7 @@ with and without, and what was explicitly deferred with its reason.
   the 218 npcs a clue can point at already own an `[opnpc1,…]`. The same seam is
   what a Slayer-task hook and an achievement-diary task hook (A7) will want.
 
-  Content: `minigames/game_trail/scripts/trail_solve.rs2` — 222 npc targets and 105 loc
+  Content: `minigames/game_trail/osrs243/trail_solve.rs2` — 222 npc targets and 105 loc
   targets, with `fallback_npc`/`fallback_loc` honoured, and the anagram/cipher
   challenge posed (83 + 17 rows carry one). Claims only op 1, so a clue in the
   backpack cannot change what Attack or Pickpocket do on the same npc.
@@ -550,8 +550,8 @@ with and without, and what was explicitly deferred with its reason.
   from the lane running alongside this one.
 
 - 2026-08-19 — **A5 done.** `tools/gen_trail_rewards.py` +
-  `trail_reward_aliases.tsv` + `minigames/game_trail/configs/trail_rewards.dbrow` (1,083
-  entries over six tiers) + `minigames/game_trail/scripts/trail_casket.rs2`.
+  `trail_reward_aliases.tsv` + `minigames/game_trail/osrs243/trail_rewards.dbrow` (1,083
+  entries over six tiers) + `minigames/game_trail/osrs243/trail_casket.rs2`.
 
   Near-Reality's five reward tables are 1,347 lines of hand-typed Java. The
   wiki carries the same tables as 1,238 structured `{{DropsLineReward}}`
@@ -627,7 +627,7 @@ with and without, and what was explicitly deferred with its reason.
   selftests green; all three generators `--check` clean; 9 unique suite
   failures, all CoX/ToB/pathing from the neighbouring lane.
 
-- 2026-08-19 — **A4a done.** `minigames/game_trail/scripts/trail_hotcold.rs2`.
+- 2026-08-19 — **A4a done.** `minigames/game_trail/osrs243/trail_hotcold.rs2`.
 
   All 142 `cluehelper_clue_hotcold` rows carry a coord target, so the dig that
   *ends* a hot/cold clue was already the ordinary dig path from A3a. What was
@@ -646,7 +646,7 @@ with and without, and what was explicitly deferred with its reason.
   Suite: **0 unique failures** — the neighbouring lane's CoX/ToB reds cleared —
   and all twelve trail selftests green. `ToriRSServer_Pack` 0 errors.
 
-- 2026-08-19 — **A6a done.** `minigames/game_trail/scripts/trail_milestone.rs2`.
+- 2026-08-19 — **A6a done.** `minigames/game_trail/osrs243/trail_milestone.rs2`.
 
   Milestone rewards fire from `~trail_reward`, on the tick a casket is counted —
   the wiki's own trigger, and what `%trail_done_<tier>` has been counting since
@@ -672,7 +672,7 @@ with and without, and what was explicitly deferred with its reason.
   three generators, and a 36-page pinned wiki corpus. `ToriRSServer_Pack` 0 errors,
   all generators `--check` clean, no trail failures in the suite.
 
-- 2026-08-19 — **A9 done.** `server/scripts/osrs243/cannon/`, a pinned 10-page wiki
+- 2026-08-19 — **A9 done.** `scripts/cannon/osrs243/`, a pinned 10-page wiki
   corpus in `docs/cannon/sources/`, and two selftests.
 
   The cache ships the entire build chain and needed no authoring:
@@ -787,7 +787,7 @@ with and without, and what was explicitly deferred with its reason.
   clean; 23 owned assertions green.
 
 - 2026-08-20 — **A7a done.** `tools/gen_diary_tasks.py`,
-  `interface_diaries/configs/diary_task{,s}.dbrow|dbtable`, a twelve-page pinned
+  `interface_diaries/osrs243/diary_task{,s}.dbrow|dbtable`, a twelve-page pinned
   corpus, one selftest.
 
   Established first, by checking rather than assuming: **the diary task list is
@@ -960,7 +960,7 @@ with and without, and what was explicitly deferred with its reason.
     whichever bound first would win and the other would silently never run. B19
     is done, and what this slice actually contributed to it was the
     `damagetype` its melee bite rolls against.
-  * **Both archaeologists** — `npc/scripts/npc_stats_attackstyle.generated.rs2`
+  * **Both archaeologists** — `npc/osrs243/npc_stats_attackstyle.generated.rs2`
     already routes them to `~npc_rangeattack`. That file is machine-owned and
     exists for a reason its header states: a Ranged- or Magic-style npc left on
     the melee default rolls accuracy off Attack and damage off Strength whatever
@@ -1085,7 +1085,7 @@ with and without, and what was explicitly deferred with its reason.
   and the spawns need a live scene. Their numbers are in the config and cited.
 
   Noted in passing: `ToriRSServer_Pack` went to 4 errors during this slice, all of
-  them `minigame_cox/configs/cox.varp` from the lane running alongside — a
+  them `minigame_cox/osrs243/cox.varp` from the lane running alongside — a
   varbit name not in `all.varp.compack` and a malformed line. Not this lane's,
   and recorded so the next reader of that count knows whose it was.
 
@@ -1587,7 +1587,7 @@ with and without, and what was explicitly deferred with its reason.
   in front of the Void Knight; splitting them is what let the exchange be
   asserted at all. The selftest first failed at 16 of 18 for exactly that reason.
 
-  A shared `%combat_achievement_tier` varp now lives in `player/configs/` rather
+  A shared `%combat_achievement_tier` varp now lives in `player/osrs243/` rather
   than each reward table inventing a private one — Pest Control and the
   Warriors' Guild both read it. This tree still has no Combat Achievement system
   to write it; the seam exists so that the day one lands, every table that
@@ -2014,7 +2014,7 @@ with and without, and what was explicitly deferred with its reason.
   **Status is "written, unverified", deliberately.** The code compiles — it
   built clean at 28,426 scripts — but the runtime selftest has never run against
   it. The shared tree has been broken by another lane throughout
-  (`quest_arthur/scripts/thrantax_altar.rs2:85`, an unknown type subject on an
+  (`quest_arthur/osrs243/thrantax_altar.rs2:85`, an unknown type subject on an
   `ai_queue1` trigger), and `ToriRSServer` refuses to run on a stale script pack, so
   every attempt aborted before reaching the stanza. I polled for about twenty
   minutes across three waits. The assertion is wired into
@@ -4001,7 +4001,7 @@ with and without, and what was explicitly deferred with its reason.
 
   Two stanzas are legitimately unreachable and the tool knows why:
   `selftest_curses_sa_energy_scale` lives in the Ancient Curses scripts
-  (`server/scripts/torirs_extras/curses/`), which only the torirs_extras world compiles.
+  (`scripts/skill_prayer/torirs_extras/curses/`), which only the torirs_extras world compiles.
 
 - 2026-08-20 — **B13 Mage Arena II — the base class that decides which attack happens.**
   The three bosses' own specials were already here; `MageArenaBossBase` is what
@@ -4764,7 +4764,7 @@ with and without, and what was explicitly deferred with its reason.
   cheapest correct hooks available.
 
   **Morytania easy 7, "Kill a Ghoul".** The ghoul had no death script at all, so
-  the trigger is created in `interface_diaries/scripts/diary_kill_hooks.rs2`
+  the trigger is created in `interface_diaries/osrs243/diary_kill_hooks.rs2`
   rather than adding a bare file to a drop-table directory that would then hold
   no drop table. Bound to `ghoul` by symbol: `champions_ghoul` is the Champion's
   Challenge monster and a different fight, and binding by symbol rather than by

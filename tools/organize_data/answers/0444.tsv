@@ -1,5 +1,5 @@
 type	id	name	home_folder	home_file	confidence	reason
-varbit	348	varbit_golem_clay	quests/quest_golem	configs/golem.varbit	high	stem golem; scripts quest_golem
+varbit	348	varbit_golem_clay	quests/quest_golem	golem.varbit	high	stem golem; scripts quest_golem
 varbit	15728	varbit_golem_crafting_station_1	stay	-	medium	new golem crafting feature; no home
 varbit	15733	varbit_golem_crafting_station_2	stay	-	medium	new golem crafting feature; no home
 varbit	15730	varbit_golem_crafting_station_1_east	stay	-	medium	new golem crafting feature; no home
@@ -10,235 +10,235 @@ varbit	15735	varbit_golem_crafting_station_2_east	stay	-	medium	new golem crafti
 varbit	15734	varbit_golem_crafting_station_2_north	stay	-	medium	new golem crafting feature; no home
 varbit	15736	varbit_golem_crafting_station_2_south	stay	-	medium	new golem crafting feature; no home
 varbit	15737	varbit_golem_crafting_station_2_west	stay	-	medium	new golem crafting feature; no home
-varbit	353	varbit_golem_head_open	quests/quest_golem	configs/golem.varbit	high	stem golem; scripts quest_golem
-varbit	355	varbit_golem_retrieved_statuette	quests/quest_golem	configs/golem.varbit	high	stem golem; scripts quest_golem
-varbit	356	varbit_golem_seen_underground	quests/quest_golem	configs/golem.varbit	high	stem golem; scripts quest_golem
-varbit	349	varbit_golem_statuettestatusa	quests/quest_golem	configs/golem.varbit	high	stem golem; scripts quest_golem
-varbit	350	varbit_golem_statuettestatusb	quests/quest_golem	configs/golem.varbit	high	stem golem; scripts quest_golem
-varbit	351	varbit_golem_statuettestatusc	quests/quest_golem	configs/golem.varbit	high	stem golem; scripts quest_golem
-varbit	352	varbit_golem_statuettestatusd	quests/quest_golem	configs/golem.varbit	high	stem golem; scripts quest_golem
-varbit	354	varbit_golem_throne_gems	quests/quest_golem	configs/golem.varbit	high	stem golem; scripts quest_golem
-varbit	13809	varbit_gotr_amulet_of_the_eye_obtained	minigames/minigame_gotr	configs/gotr.varbit	high	stem gotr; declared minigame_gotr
-varbit	14672	varbit_gotr_cordelia_repair_pouch	minigames/minigame_gotr	configs/gotr.varbit	high	stem gotr; declared minigame_gotr
-varbit	13810	varbit_gotr_lumbridge_guide_chat	minigames/minigame_gotr	configs/gotr.varbit	high	stem gotr; declared minigame_gotr
-varbit	13687	varbit_gotr_portal_bottom_visible	minigames/minigame_gotr	configs/gotr.varbit	high	stem gotr; declared minigame_gotr
-varbit	13897	varbit_gotr_tamara_lock_op	minigames/minigame_gotr	configs/gotr.varbit	high	stem gotr; declared minigame_gotr
-varbit	10465	varbit_gravestone_duration	player	configs/gravestone.varbit	medium	player gravestone vars
-varbit	12139	varbit_gravestone_tli_hide	player	configs/gravestone.varbit	medium	player gravestone vars
-varbit	10464	varbit_gravestone_visible	player	configs/gravestone.varbit	medium	player gravestone vars
-varbit	16952	varbit_graveyard	quests/quest_graveyard	configs/graveyard.varbit	high	stem graveyard; declared quest_graveyard
-varbit	16962	varbit_graveyard_echo_captain_dead_1	quests/quest_graveyard	configs/graveyard.varbit	high	stem graveyard; declared quest_graveyard
-varbit	16963	varbit_graveyard_echo_captain_dead_2	quests/quest_graveyard	configs/graveyard.varbit	high	stem graveyard; declared quest_graveyard
-varbit	16964	varbit_graveyard_echo_captain_dead_3	quests/quest_graveyard	configs/graveyard.varbit	high	stem graveyard; declared quest_graveyard
-varbit	16965	varbit_graveyard_echo_captain_dead_4	quests/quest_graveyard	configs/graveyard.varbit	high	stem graveyard; declared quest_graveyard
-varbit	16966	varbit_graveyard_echo_captain_dead_5	quests/quest_graveyard	configs/graveyard.varbit	high	stem graveyard; declared quest_graveyard
-varbit	16967	varbit_graveyard_echo_captain_dead_6	quests/quest_graveyard	configs/graveyard.varbit	high	stem graveyard; declared quest_graveyard
-varbit	16968	varbit_graveyard_echo_staked_1	quests/quest_graveyard	configs/graveyard.varbit	high	stem graveyard; declared quest_graveyard
-varbit	16969	varbit_graveyard_echo_staked_2	quests/quest_graveyard	configs/graveyard.varbit	high	stem graveyard; declared quest_graveyard
-varbit	16970	varbit_graveyard_echo_staked_3	quests/quest_graveyard	configs/graveyard.varbit	high	stem graveyard; declared quest_graveyard
-varbit	16971	varbit_graveyard_echo_staked_4	quests/quest_graveyard	configs/graveyard.varbit	high	stem graveyard; declared quest_graveyard
-varbit	16972	varbit_graveyard_echo_staked_5	quests/quest_graveyard	configs/graveyard.varbit	high	stem graveyard; declared quest_graveyard
-varbit	16973	varbit_graveyard_echo_staked_6	quests/quest_graveyard	configs/graveyard.varbit	high	stem graveyard; declared quest_graveyard
-varbit	16978	varbit_graveyard_shortcut_unlocked	quests/quest_graveyard	configs/graveyard.varbit	high	stem graveyard; declared quest_graveyard
-varbit	16957	varbit_graveyard_staging_door_unblocked	quests/quest_graveyard	configs/graveyard.varbit	high	stem graveyard; declared quest_graveyard
-varbit	16961	varbit_graveyard_volf_treasure	quests/quest_graveyard	configs/graveyard.varbit	high	stem graveyard; declared quest_graveyard
-varbit	3710	varbit_grim_beard_climb	quests/quest_grimtales	configs/grimtales.varbit	high	stem grim; scripts quest_grimtales
-varbit	3701	varbit_grim_dwarf_vis	quests/quest_grimtales	configs/grimtales.varbit	high	stem grim; scripts quest_grimtales
-varbit	3711	varbit_grim_dwarf_vis_tower	quests/quest_grimtales	configs/grimtales.varbit	high	stem grim; scripts quest_grimtales
-varbit	3694	varbit_grim_dwarfquest	quests/quest_grimtales	configs/grimtales.varbit	high	stem grim; scripts quest_grimtales
-varbit	3715	varbit_grim_giant_dead	quests/quest_grimtales	configs/grimtales.varbit	high	stem grim; scripts quest_grimtales
-varbit	3719	varbit_grim_given_feather	quests/quest_grimtales	configs/grimtales.varbit	high	stem grim; scripts quest_grimtales
-varbit	3700	varbit_grim_gramma_check	quests/quest_grimtales	configs/grimtales.varbit	high	stem grim; scripts quest_grimtales
-varbit	3717	varbit_grim_griffin_asleep	quests/quest_grimtales	configs/grimtales.varbit	high	stem grim; scripts quest_grimtales
-varbit	3721	varbit_grim_have_pendant	quests/quest_grimtales	configs/grimtales.varbit	high	stem grim; scripts quest_grimtales
-varbit	3716	varbit_grim_head_found	quests/quest_grimtales	configs/grimtales.varbit	high	stem grim; scripts quest_grimtales
-varbit	3702	varbit_grim_piano_note_ue	quests/quest_grimtales	configs/grimtales.varbit	high	stem grim; scripts quest_grimtales
-varbit	3698	varbit_grim_piano_used	quests/quest_grimtales	configs/grimtales.varbit	high	stem grim; scripts quest_grimtales
-varbit	3697	varbit_grim_pianotrack	quests/quest_grimtales	configs/grimtales.varbit	high	stem grim; scripts quest_grimtales
-varbit	2783	varbit_grim_quest	quests/quest_grimtales	configs/grimtales.varbit	high	stem grim; scripts quest_grimtales
-varbit	3722	varbit_grim_show_glyph	quests/quest_grimtales	configs/grimtales.varbit	high	stem grim; scripts quest_grimtales
-varbit	3723	varbit_grim_show_musicsheet	quests/quest_grimtales	configs/grimtales.varbit	high	stem grim; scripts quest_grimtales
-varbit	3712	varbit_grim_small	quests/quest_grimtales	configs/grimtales.varbit	high	stem grim; scripts quest_grimtales
-varbit	3714	varbit_grim_stalk_state	quests/quest_grimtales	configs/grimtales.varbit	high	stem grim; scripts quest_grimtales
-varbit	3693	varbit_grim_storyline	quests/quest_grimtales	configs/grimtales.varbit	high	stem grim; scripts quest_grimtales
+varbit	353	varbit_golem_head_open	quests/quest_golem	golem.varbit	high	stem golem; scripts quest_golem
+varbit	355	varbit_golem_retrieved_statuette	quests/quest_golem	golem.varbit	high	stem golem; scripts quest_golem
+varbit	356	varbit_golem_seen_underground	quests/quest_golem	golem.varbit	high	stem golem; scripts quest_golem
+varbit	349	varbit_golem_statuettestatusa	quests/quest_golem	golem.varbit	high	stem golem; scripts quest_golem
+varbit	350	varbit_golem_statuettestatusb	quests/quest_golem	golem.varbit	high	stem golem; scripts quest_golem
+varbit	351	varbit_golem_statuettestatusc	quests/quest_golem	golem.varbit	high	stem golem; scripts quest_golem
+varbit	352	varbit_golem_statuettestatusd	quests/quest_golem	golem.varbit	high	stem golem; scripts quest_golem
+varbit	354	varbit_golem_throne_gems	quests/quest_golem	golem.varbit	high	stem golem; scripts quest_golem
+varbit	13809	varbit_gotr_amulet_of_the_eye_obtained	minigames/minigame_gotr	gotr.varbit	high	stem gotr; declared minigame_gotr
+varbit	14672	varbit_gotr_cordelia_repair_pouch	minigames/minigame_gotr	gotr.varbit	high	stem gotr; declared minigame_gotr
+varbit	13810	varbit_gotr_lumbridge_guide_chat	minigames/minigame_gotr	gotr.varbit	high	stem gotr; declared minigame_gotr
+varbit	13687	varbit_gotr_portal_bottom_visible	minigames/minigame_gotr	gotr.varbit	high	stem gotr; declared minigame_gotr
+varbit	13897	varbit_gotr_tamara_lock_op	minigames/minigame_gotr	gotr.varbit	high	stem gotr; declared minigame_gotr
+varbit	10465	varbit_gravestone_duration	player	gravestone.varbit	medium	player gravestone vars
+varbit	12139	varbit_gravestone_tli_hide	player	gravestone.varbit	medium	player gravestone vars
+varbit	10464	varbit_gravestone_visible	player	gravestone.varbit	medium	player gravestone vars
+varbit	16952	varbit_graveyard	quests/quest_graveyard	graveyard.varbit	high	stem graveyard; declared quest_graveyard
+varbit	16962	varbit_graveyard_echo_captain_dead_1	quests/quest_graveyard	graveyard.varbit	high	stem graveyard; declared quest_graveyard
+varbit	16963	varbit_graveyard_echo_captain_dead_2	quests/quest_graveyard	graveyard.varbit	high	stem graveyard; declared quest_graveyard
+varbit	16964	varbit_graveyard_echo_captain_dead_3	quests/quest_graveyard	graveyard.varbit	high	stem graveyard; declared quest_graveyard
+varbit	16965	varbit_graveyard_echo_captain_dead_4	quests/quest_graveyard	graveyard.varbit	high	stem graveyard; declared quest_graveyard
+varbit	16966	varbit_graveyard_echo_captain_dead_5	quests/quest_graveyard	graveyard.varbit	high	stem graveyard; declared quest_graveyard
+varbit	16967	varbit_graveyard_echo_captain_dead_6	quests/quest_graveyard	graveyard.varbit	high	stem graveyard; declared quest_graveyard
+varbit	16968	varbit_graveyard_echo_staked_1	quests/quest_graveyard	graveyard.varbit	high	stem graveyard; declared quest_graveyard
+varbit	16969	varbit_graveyard_echo_staked_2	quests/quest_graveyard	graveyard.varbit	high	stem graveyard; declared quest_graveyard
+varbit	16970	varbit_graveyard_echo_staked_3	quests/quest_graveyard	graveyard.varbit	high	stem graveyard; declared quest_graveyard
+varbit	16971	varbit_graveyard_echo_staked_4	quests/quest_graveyard	graveyard.varbit	high	stem graveyard; declared quest_graveyard
+varbit	16972	varbit_graveyard_echo_staked_5	quests/quest_graveyard	graveyard.varbit	high	stem graveyard; declared quest_graveyard
+varbit	16973	varbit_graveyard_echo_staked_6	quests/quest_graveyard	graveyard.varbit	high	stem graveyard; declared quest_graveyard
+varbit	16978	varbit_graveyard_shortcut_unlocked	quests/quest_graveyard	graveyard.varbit	high	stem graveyard; declared quest_graveyard
+varbit	16957	varbit_graveyard_staging_door_unblocked	quests/quest_graveyard	graveyard.varbit	high	stem graveyard; declared quest_graveyard
+varbit	16961	varbit_graveyard_volf_treasure	quests/quest_graveyard	graveyard.varbit	high	stem graveyard; declared quest_graveyard
+varbit	3710	varbit_grim_beard_climb	quests/quest_grimtales	grimtales.varbit	high	stem grim; scripts quest_grimtales
+varbit	3701	varbit_grim_dwarf_vis	quests/quest_grimtales	grimtales.varbit	high	stem grim; scripts quest_grimtales
+varbit	3711	varbit_grim_dwarf_vis_tower	quests/quest_grimtales	grimtales.varbit	high	stem grim; scripts quest_grimtales
+varbit	3694	varbit_grim_dwarfquest	quests/quest_grimtales	grimtales.varbit	high	stem grim; scripts quest_grimtales
+varbit	3715	varbit_grim_giant_dead	quests/quest_grimtales	grimtales.varbit	high	stem grim; scripts quest_grimtales
+varbit	3719	varbit_grim_given_feather	quests/quest_grimtales	grimtales.varbit	high	stem grim; scripts quest_grimtales
+varbit	3700	varbit_grim_gramma_check	quests/quest_grimtales	grimtales.varbit	high	stem grim; scripts quest_grimtales
+varbit	3717	varbit_grim_griffin_asleep	quests/quest_grimtales	grimtales.varbit	high	stem grim; scripts quest_grimtales
+varbit	3721	varbit_grim_have_pendant	quests/quest_grimtales	grimtales.varbit	high	stem grim; scripts quest_grimtales
+varbit	3716	varbit_grim_head_found	quests/quest_grimtales	grimtales.varbit	high	stem grim; scripts quest_grimtales
+varbit	3702	varbit_grim_piano_note_ue	quests/quest_grimtales	grimtales.varbit	high	stem grim; scripts quest_grimtales
+varbit	3698	varbit_grim_piano_used	quests/quest_grimtales	grimtales.varbit	high	stem grim; scripts quest_grimtales
+varbit	3697	varbit_grim_pianotrack	quests/quest_grimtales	grimtales.varbit	high	stem grim; scripts quest_grimtales
+varbit	2783	varbit_grim_quest	quests/quest_grimtales	grimtales.varbit	high	stem grim; scripts quest_grimtales
+varbit	3722	varbit_grim_show_glyph	quests/quest_grimtales	grimtales.varbit	high	stem grim; scripts quest_grimtales
+varbit	3723	varbit_grim_show_musicsheet	quests/quest_grimtales	grimtales.varbit	high	stem grim; scripts quest_grimtales
+varbit	3712	varbit_grim_small	quests/quest_grimtales	grimtales.varbit	high	stem grim; scripts quest_grimtales
+varbit	3714	varbit_grim_stalk_state	quests/quest_grimtales	grimtales.varbit	high	stem grim; scripts quest_grimtales
+varbit	3693	varbit_grim_storyline	quests/quest_grimtales	grimtales.varbit	high	stem grim; scripts quest_grimtales
 varbit	11623	varbit_grimstone_uncerter_status	stay	-	high	no evidence of home
 varbit	19564	varbit_grimstone_visited	stay	-	high	no evidence of home
-varbit	14872	varbit_ground_items_edit_mode_enabled_mobile	general	configs/settings_ground_items.varbit	high	ground item settings; general/player scripts
-varbit	14869	varbit_ground_items_enabled	general	configs/settings_ground_items.varbit	high	ground item settings; general/player scripts
-varbit	15021	varbit_ground_items_max_lines	general	configs/settings_ground_items.varbit	high	ground item settings; general/player scripts
-varbit	3201	varbit_gublinch_state	areas/area_karamja	configs/karamja.varbit	medium	follows owner Karamja npcs
-varbit	10436	varbit_hallowed_adventurer_floor1_east	minigames/minigame_sepulchre	configs/sepulchre.varbit	high	stem hallowed; follows sepulchre
-varbit	10438	varbit_hallowed_adventurer_floor1_melvin	minigames/minigame_sepulchre	configs/sepulchre.varbit	high	stem hallowed; follows sepulchre
-varbit	10437	varbit_hallowed_adventurer_floor1_west	minigames/minigame_sepulchre	configs/sepulchre.varbit	high	stem hallowed; follows sepulchre
-varbit	10439	varbit_hallowed_adventurer_floor2_north	minigames/minigame_sepulchre	configs/sepulchre.varbit	high	stem hallowed; follows sepulchre
-varbit	10440	varbit_hallowed_adventurer_floor2_south	minigames/minigame_sepulchre	configs/sepulchre.varbit	high	stem hallowed; follows sepulchre
-varbit	10442	varbit_hallowed_adventurer_floor2_west	minigames/minigame_sepulchre	configs/sepulchre.varbit	high	stem hallowed; follows sepulchre
-varbit	10441	varbit_hallowed_adventurer_floor3_east	minigames/minigame_sepulchre	configs/sepulchre.varbit	high	stem hallowed; follows sepulchre
-varbit	10444	varbit_hallowed_adventurer_floor3_treasure	minigames/minigame_sepulchre	configs/sepulchre.varbit	high	stem hallowed; follows sepulchre
-varbit	10443	varbit_hallowed_adventurer_floor3_west	minigames/minigame_sepulchre	configs/sepulchre.varbit	high	stem hallowed; follows sepulchre
-varbit	10426	varbit_hallowed_construction_state	minigames/minigame_sepulchre	configs/sepulchre.varbit	high	stem hallowed; follows sepulchre
-varbit	10430	varbit_hallowed_current_floor_looted	minigames/minigame_sepulchre	configs/sepulchre.varbit	high	stem hallowed; follows sepulchre
-varbit	10456	varbit_hallowed_current_floor_looted_b	minigames/minigame_sepulchre	configs/sepulchre.varbit	high	stem hallowed; follows sepulchre
-varbit	10423	varbit_hallowed_final_chest_count	minigames/minigame_sepulchre	configs/sepulchre.varbit	high	stem hallowed; follows sepulchre
-varbit	10432	varbit_hallowed_final_floor_looted	minigames/minigame_sepulchre	configs/sepulchre.varbit	high	stem hallowed; follows sepulchre
-varbit	10435	varbit_hallowed_floor5_bridge_looted	minigames/minigame_sepulchre	configs/sepulchre.varbit	high	stem hallowed; follows sepulchre
-varbit	10433	varbit_hallowed_floor5_grapple_looted	minigames/minigame_sepulchre	configs/sepulchre.varbit	high	stem hallowed; follows sepulchre
-varbit	10434	varbit_hallowed_floor5_portal_looted	minigames/minigame_sepulchre	configs/sepulchre.varbit	high	stem hallowed; follows sepulchre
-varbit	10405	varbit_hallowed_ghost_archpriest_visible	minigames/minigame_sepulchre	configs/sepulchre.varbit	high	stem hallowed; follows sepulchre
-varbit	10402	varbit_hallowed_ghost_lionknight_visible	minigames/minigame_sepulchre	configs/sepulchre.varbit	high	stem hallowed; follows sepulchre
-varbit	10401	varbit_hallowed_ghost_owlknight_visible	minigames/minigame_sepulchre	configs/sepulchre.varbit	high	stem hallowed; follows sepulchre
-varbit	10404	varbit_hallowed_ghost_unicornknight_visible	minigames/minigame_sepulchre	configs/sepulchre.varbit	high	stem hallowed; follows sepulchre
-varbit	10403	varbit_hallowed_ghost_wolfknight_visible	minigames/minigame_sepulchre	configs/sepulchre.varbit	high	stem hallowed; follows sepulchre
-varbit	10431	varbit_hallowed_grapple_type	minigames/minigame_sepulchre	configs/sepulchre.varbit	high	stem hallowed; follows sepulchre
-varbit	10427	varbit_hallowed_magic_state	minigames/minigame_sepulchre	configs/sepulchre.varbit	high	stem hallowed; follows sepulchre
-varbit	10425	varbit_hallowed_prayer_state	minigames/minigame_sepulchre	configs/sepulchre.varbit	high	stem hallowed; follows sepulchre
-varbit	10424	varbit_hallowed_ranged_state	minigames/minigame_sepulchre	configs/sepulchre.varbit	high	stem hallowed; follows sepulchre
-varbit	10392	varbit_hallowed_time_remaining	minigames/minigame_sepulchre	configs/sepulchre.varbit	high	stem hallowed; follows sepulchre
-varbit	10408	varbit_hallowed_tutorial	minigames/minigame_sepulchre	configs/sepulchre.varbit	high	stem hallowed; follows sepulchre
-varbit	235	varbit_ham_thief	quests/quest_losttribe	configs/losttribe.varbit	medium	scripts quest_losttribe
-varbit	1536	varbit_handsand_coffee_multi	quests/quest_handinthesand	configs/handinthesand.varbit	high	stem handsand; scripts handinthesand
-varbit	1537	varbit_handsand_counter_multi	quests/quest_handinthesand	configs/handinthesand.varbit	high	stem handsand; scripts handinthesand
-varbit	1527	varbit_handsand_quest	quests/quest_handinthesand	configs/handinthesand.varbit	high	stem handsand; scripts handinthesand
-varbit	1528	varbit_handsand_question1	quests/quest_handinthesand	configs/handinthesand.varbit	high	stem handsand; scripts handinthesand
-varbit	1529	varbit_handsand_question2	quests/quest_handinthesand	configs/handinthesand.varbit	high	stem handsand; scripts handinthesand
-varbit	1530	varbit_handsand_question3	quests/quest_handinthesand	configs/handinthesand.varbit	high	stem handsand; scripts handinthesand
-varbit	1535	varbit_handsand_sandy_multi	quests/quest_handinthesand	configs/handinthesand.varbit	high	stem handsand; scripts handinthesand
-varbit	1532	varbit_handsand_serum	quests/quest_handinthesand	configs/handinthesand.varbit	high	stem handsand; scripts handinthesand
-varbit	1531	varbit_handsand_tele	quests/quest_handinthesand	configs/handinthesand.varbit	high	stem handsand; scripts handinthesand
-varbit	3465	varbit_hard_clues_completed_deprecated	minigames/game_trail	configs/trail.varbit	medium	hard clue count
-varbit	15609	varbit_harlow_given_beer	quests/quest_vampire	configs/quest_vampire.varbit	high	scripts quest_vampire
-varbit	15610	varbit_harlow_given_stake	quests/quest_vampire	configs/quest_vampire.varbit	high	scripts quest_vampire
-varbit	8119	varbit_has_displayname_transmitter	player	configs/displayname.varbit	medium	scripts player, tutorial
-varbit	2520	varbit_hauntedmine_animate_38_42	quests/quest_hauntedmine	configs/hauntedmine.varbit	high	stem hauntedmine; scripts
-varbit	2521	varbit_hauntedmine_animate_38_44	quests/quest_hauntedmine	configs/hauntedmine.varbit	high	stem hauntedmine; scripts
-varbit	2522	varbit_hauntedmine_animate_37_47	quests/quest_hauntedmine	configs/hauntedmine.varbit	high	stem hauntedmine; scripts
-varbit	2523	varbit_hauntedmine_animate_39_50	quests/quest_hauntedmine	configs/hauntedmine.varbit	high	stem hauntedmine; scripts
-varbit	2524	varbit_hauntedmine_animate_35_59	quests/quest_hauntedmine	configs/hauntedmine.varbit	high	stem hauntedmine; scripts
-varbit	2525	varbit_hauntedmine_animate_returned	quests/quest_hauntedmine	configs/hauntedmine.varbit	high	stem hauntedmine; scripts
-varbit	2518	varbit_hauntedmine_animate_start	quests/quest_hauntedmine	configs/hauntedmine.varbit	high	stem hauntedmine; scripts
-varbit	2519	varbit_hauntedmine_animate_success	quests/quest_hauntedmine	configs/hauntedmine.varbit	high	stem hauntedmine; scripts
-varbit	2395	varbit_hauntedmine_begincart_fungus	quests/quest_hauntedmine	configs/hauntedmine.varbit	high	stem hauntedmine; scripts
-varbit	2396	varbit_hauntedmine_endcart_fungus	quests/quest_hauntedmine	configs/hauntedmine.varbit	high	stem hauntedmine; scripts
-varbit	2397	varbit_hauntedmine_heardaboutkey	quests/quest_hauntedmine	configs/hauntedmine.varbit	high	stem hauntedmine; scripts
-varbit	2386	varbit_hauntedmine_lever_a	quests/quest_hauntedmine	configs/hauntedmine.varbit	high	stem hauntedmine; scripts
-varbit	2385	varbit_hauntedmine_lever_b	quests/quest_hauntedmine	configs/hauntedmine.varbit	high	stem hauntedmine; scripts
-varbit	2387	varbit_hauntedmine_lever_c	quests/quest_hauntedmine	configs/hauntedmine.varbit	high	stem hauntedmine; scripts
-varbit	2388	varbit_hauntedmine_lever_d	quests/quest_hauntedmine	configs/hauntedmine.varbit	high	stem hauntedmine; scripts
-varbit	2389	varbit_hauntedmine_lever_e	quests/quest_hauntedmine	configs/hauntedmine.varbit	high	stem hauntedmine; scripts
-varbit	2390	varbit_hauntedmine_lever_i	quests/quest_hauntedmine	configs/hauntedmine.varbit	high	stem hauntedmine; scripts
-varbit	2391	varbit_hauntedmine_lever_j	quests/quest_hauntedmine	configs/hauntedmine.varbit	high	stem hauntedmine; scripts
-varbit	2392	varbit_hauntedmine_lever_k	quests/quest_hauntedmine	configs/hauntedmine.varbit	high	stem hauntedmine; scripts
-varbit	2394	varbit_hauntedmine_liftpowerednow	quests/quest_hauntedmine	configs/hauntedmine.varbit	high	stem hauntedmine; scripts
-varbit	2393	varbit_hauntedmine_liftpoweredonce	quests/quest_hauntedmine	configs/hauntedmine.varbit	high	stem hauntedmine; scripts
-varbit	2384	varbit_hauntedmine_pointspuzzlestarted	quests/quest_hauntedmine	configs/hauntedmine.varbit	high	stem hauntedmine; scripts
-varbit	14771	varbit_hazeelcult_alomone_met	quests/quest_hazeelcult	configs/hazeelcult.varbit	high	stem hazeelcult; scripts
-varbit	14770	varbit_hazeelcult_alomone_vis	quests/quest_hazeelcult	configs/hazeelcult.varbit	high	stem hazeelcult; scripts
-varbit	14769	varbit_hazeelcult_clivet_location	quests/quest_hazeelcult	configs/hazeelcult.varbit	high	stem hazeelcult; scripts
-varbit	14778	varbit_hazeelcult_found_armour	quests/quest_hazeelcult	configs/hazeelcult.varbit	high	stem hazeelcult; scripts
-varbit	14776	varbit_hazeelcult_given_amulet	quests/quest_hazeelcult	configs/hazeelcult.varbit	high	stem hazeelcult; scripts
-varbit	14772	varbit_hazeelcult_given_armour	quests/quest_hazeelcult	configs/hazeelcult.varbit	high	stem hazeelcult; scripts
-varbit	14782	varbit_hazeelcult_given_poison	quests/quest_hazeelcult	configs/hazeelcult.varbit	high	stem hazeelcult; scripts
-varbit	14780	varbit_hazeelcult_given_scroll	quests/quest_hazeelcult	configs/hazeelcult.varbit	high	stem hazeelcult; scripts
-varbit	14781	varbit_hazeelcult_hazeel_cutscene	quests/quest_hazeelcult	configs/hazeelcult.varbit	high	stem hazeelcult; scripts
-varbit	14773	varbit_hazeelcult_jones_cutscene	quests/quest_hazeelcult	configs/hazeelcult.varbit	high	stem hazeelcult; scripts
-varbit	14774	varbit_hazeelcult_jones_location	quests/quest_hazeelcult	configs/hazeelcult.varbit	high	stem hazeelcult; scripts
-varbit	14775	varbit_hazeelcult_poison_success	quests/quest_hazeelcult	configs/hazeelcult.varbit	high	stem hazeelcult; scripts
-varbit	14783	varbit_hazeelcult_returned_to_ceril	quests/quest_hazeelcult	configs/hazeelcult.varbit	high	stem hazeelcult; scripts
-varbit	14777	varbit_hazeelcult_sewer_chat	quests/quest_hazeelcult	configs/hazeelcult.varbit	high	stem hazeelcult; scripts
+varbit	14872	varbit_ground_items_edit_mode_enabled_mobile	general	settings_ground_items.varbit	high	ground item settings; general/player scripts
+varbit	14869	varbit_ground_items_enabled	general	settings_ground_items.varbit	high	ground item settings; general/player scripts
+varbit	15021	varbit_ground_items_max_lines	general	settings_ground_items.varbit	high	ground item settings; general/player scripts
+varbit	3201	varbit_gublinch_state	areas/area_karamja	karamja.varbit	medium	follows owner Karamja npcs
+varbit	10436	varbit_hallowed_adventurer_floor1_east	minigames/minigame_sepulchre	sepulchre.varbit	high	stem hallowed; follows sepulchre
+varbit	10438	varbit_hallowed_adventurer_floor1_melvin	minigames/minigame_sepulchre	sepulchre.varbit	high	stem hallowed; follows sepulchre
+varbit	10437	varbit_hallowed_adventurer_floor1_west	minigames/minigame_sepulchre	sepulchre.varbit	high	stem hallowed; follows sepulchre
+varbit	10439	varbit_hallowed_adventurer_floor2_north	minigames/minigame_sepulchre	sepulchre.varbit	high	stem hallowed; follows sepulchre
+varbit	10440	varbit_hallowed_adventurer_floor2_south	minigames/minigame_sepulchre	sepulchre.varbit	high	stem hallowed; follows sepulchre
+varbit	10442	varbit_hallowed_adventurer_floor2_west	minigames/minigame_sepulchre	sepulchre.varbit	high	stem hallowed; follows sepulchre
+varbit	10441	varbit_hallowed_adventurer_floor3_east	minigames/minigame_sepulchre	sepulchre.varbit	high	stem hallowed; follows sepulchre
+varbit	10444	varbit_hallowed_adventurer_floor3_treasure	minigames/minigame_sepulchre	sepulchre.varbit	high	stem hallowed; follows sepulchre
+varbit	10443	varbit_hallowed_adventurer_floor3_west	minigames/minigame_sepulchre	sepulchre.varbit	high	stem hallowed; follows sepulchre
+varbit	10426	varbit_hallowed_construction_state	minigames/minigame_sepulchre	sepulchre.varbit	high	stem hallowed; follows sepulchre
+varbit	10430	varbit_hallowed_current_floor_looted	minigames/minigame_sepulchre	sepulchre.varbit	high	stem hallowed; follows sepulchre
+varbit	10456	varbit_hallowed_current_floor_looted_b	minigames/minigame_sepulchre	sepulchre.varbit	high	stem hallowed; follows sepulchre
+varbit	10423	varbit_hallowed_final_chest_count	minigames/minigame_sepulchre	sepulchre.varbit	high	stem hallowed; follows sepulchre
+varbit	10432	varbit_hallowed_final_floor_looted	minigames/minigame_sepulchre	sepulchre.varbit	high	stem hallowed; follows sepulchre
+varbit	10435	varbit_hallowed_floor5_bridge_looted	minigames/minigame_sepulchre	sepulchre.varbit	high	stem hallowed; follows sepulchre
+varbit	10433	varbit_hallowed_floor5_grapple_looted	minigames/minigame_sepulchre	sepulchre.varbit	high	stem hallowed; follows sepulchre
+varbit	10434	varbit_hallowed_floor5_portal_looted	minigames/minigame_sepulchre	sepulchre.varbit	high	stem hallowed; follows sepulchre
+varbit	10405	varbit_hallowed_ghost_archpriest_visible	minigames/minigame_sepulchre	sepulchre.varbit	high	stem hallowed; follows sepulchre
+varbit	10402	varbit_hallowed_ghost_lionknight_visible	minigames/minigame_sepulchre	sepulchre.varbit	high	stem hallowed; follows sepulchre
+varbit	10401	varbit_hallowed_ghost_owlknight_visible	minigames/minigame_sepulchre	sepulchre.varbit	high	stem hallowed; follows sepulchre
+varbit	10404	varbit_hallowed_ghost_unicornknight_visible	minigames/minigame_sepulchre	sepulchre.varbit	high	stem hallowed; follows sepulchre
+varbit	10403	varbit_hallowed_ghost_wolfknight_visible	minigames/minigame_sepulchre	sepulchre.varbit	high	stem hallowed; follows sepulchre
+varbit	10431	varbit_hallowed_grapple_type	minigames/minigame_sepulchre	sepulchre.varbit	high	stem hallowed; follows sepulchre
+varbit	10427	varbit_hallowed_magic_state	minigames/minigame_sepulchre	sepulchre.varbit	high	stem hallowed; follows sepulchre
+varbit	10425	varbit_hallowed_prayer_state	minigames/minigame_sepulchre	sepulchre.varbit	high	stem hallowed; follows sepulchre
+varbit	10424	varbit_hallowed_ranged_state	minigames/minigame_sepulchre	sepulchre.varbit	high	stem hallowed; follows sepulchre
+varbit	10392	varbit_hallowed_time_remaining	minigames/minigame_sepulchre	sepulchre.varbit	high	stem hallowed; follows sepulchre
+varbit	10408	varbit_hallowed_tutorial	minigames/minigame_sepulchre	sepulchre.varbit	high	stem hallowed; follows sepulchre
+varbit	235	varbit_ham_thief	quests/quest_losttribe	losttribe.varbit	medium	scripts quest_losttribe
+varbit	1536	varbit_handsand_coffee_multi	quests/quest_handinthesand	handinthesand.varbit	high	stem handsand; scripts handinthesand
+varbit	1537	varbit_handsand_counter_multi	quests/quest_handinthesand	handinthesand.varbit	high	stem handsand; scripts handinthesand
+varbit	1527	varbit_handsand_quest	quests/quest_handinthesand	handinthesand.varbit	high	stem handsand; scripts handinthesand
+varbit	1528	varbit_handsand_question1	quests/quest_handinthesand	handinthesand.varbit	high	stem handsand; scripts handinthesand
+varbit	1529	varbit_handsand_question2	quests/quest_handinthesand	handinthesand.varbit	high	stem handsand; scripts handinthesand
+varbit	1530	varbit_handsand_question3	quests/quest_handinthesand	handinthesand.varbit	high	stem handsand; scripts handinthesand
+varbit	1535	varbit_handsand_sandy_multi	quests/quest_handinthesand	handinthesand.varbit	high	stem handsand; scripts handinthesand
+varbit	1532	varbit_handsand_serum	quests/quest_handinthesand	handinthesand.varbit	high	stem handsand; scripts handinthesand
+varbit	1531	varbit_handsand_tele	quests/quest_handinthesand	handinthesand.varbit	high	stem handsand; scripts handinthesand
+varbit	3465	varbit_hard_clues_completed_deprecated	minigames/game_trail	trail.varbit	medium	hard clue count
+varbit	15609	varbit_harlow_given_beer	quests/quest_vampire	quest_vampire.varbit	high	scripts quest_vampire
+varbit	15610	varbit_harlow_given_stake	quests/quest_vampire	quest_vampire.varbit	high	scripts quest_vampire
+varbit	8119	varbit_has_displayname_transmitter	player	displayname.varbit	medium	scripts player, tutorial
+varbit	2520	varbit_hauntedmine_animate_38_42	quests/quest_hauntedmine	hauntedmine.varbit	high	stem hauntedmine; scripts
+varbit	2521	varbit_hauntedmine_animate_38_44	quests/quest_hauntedmine	hauntedmine.varbit	high	stem hauntedmine; scripts
+varbit	2522	varbit_hauntedmine_animate_37_47	quests/quest_hauntedmine	hauntedmine.varbit	high	stem hauntedmine; scripts
+varbit	2523	varbit_hauntedmine_animate_39_50	quests/quest_hauntedmine	hauntedmine.varbit	high	stem hauntedmine; scripts
+varbit	2524	varbit_hauntedmine_animate_35_59	quests/quest_hauntedmine	hauntedmine.varbit	high	stem hauntedmine; scripts
+varbit	2525	varbit_hauntedmine_animate_returned	quests/quest_hauntedmine	hauntedmine.varbit	high	stem hauntedmine; scripts
+varbit	2518	varbit_hauntedmine_animate_start	quests/quest_hauntedmine	hauntedmine.varbit	high	stem hauntedmine; scripts
+varbit	2519	varbit_hauntedmine_animate_success	quests/quest_hauntedmine	hauntedmine.varbit	high	stem hauntedmine; scripts
+varbit	2395	varbit_hauntedmine_begincart_fungus	quests/quest_hauntedmine	hauntedmine.varbit	high	stem hauntedmine; scripts
+varbit	2396	varbit_hauntedmine_endcart_fungus	quests/quest_hauntedmine	hauntedmine.varbit	high	stem hauntedmine; scripts
+varbit	2397	varbit_hauntedmine_heardaboutkey	quests/quest_hauntedmine	hauntedmine.varbit	high	stem hauntedmine; scripts
+varbit	2386	varbit_hauntedmine_lever_a	quests/quest_hauntedmine	hauntedmine.varbit	high	stem hauntedmine; scripts
+varbit	2385	varbit_hauntedmine_lever_b	quests/quest_hauntedmine	hauntedmine.varbit	high	stem hauntedmine; scripts
+varbit	2387	varbit_hauntedmine_lever_c	quests/quest_hauntedmine	hauntedmine.varbit	high	stem hauntedmine; scripts
+varbit	2388	varbit_hauntedmine_lever_d	quests/quest_hauntedmine	hauntedmine.varbit	high	stem hauntedmine; scripts
+varbit	2389	varbit_hauntedmine_lever_e	quests/quest_hauntedmine	hauntedmine.varbit	high	stem hauntedmine; scripts
+varbit	2390	varbit_hauntedmine_lever_i	quests/quest_hauntedmine	hauntedmine.varbit	high	stem hauntedmine; scripts
+varbit	2391	varbit_hauntedmine_lever_j	quests/quest_hauntedmine	hauntedmine.varbit	high	stem hauntedmine; scripts
+varbit	2392	varbit_hauntedmine_lever_k	quests/quest_hauntedmine	hauntedmine.varbit	high	stem hauntedmine; scripts
+varbit	2394	varbit_hauntedmine_liftpowerednow	quests/quest_hauntedmine	hauntedmine.varbit	high	stem hauntedmine; scripts
+varbit	2393	varbit_hauntedmine_liftpoweredonce	quests/quest_hauntedmine	hauntedmine.varbit	high	stem hauntedmine; scripts
+varbit	2384	varbit_hauntedmine_pointspuzzlestarted	quests/quest_hauntedmine	hauntedmine.varbit	high	stem hauntedmine; scripts
+varbit	14771	varbit_hazeelcult_alomone_met	quests/quest_hazeelcult	hazeelcult.varbit	high	stem hazeelcult; scripts
+varbit	14770	varbit_hazeelcult_alomone_vis	quests/quest_hazeelcult	hazeelcult.varbit	high	stem hazeelcult; scripts
+varbit	14769	varbit_hazeelcult_clivet_location	quests/quest_hazeelcult	hazeelcult.varbit	high	stem hazeelcult; scripts
+varbit	14778	varbit_hazeelcult_found_armour	quests/quest_hazeelcult	hazeelcult.varbit	high	stem hazeelcult; scripts
+varbit	14776	varbit_hazeelcult_given_amulet	quests/quest_hazeelcult	hazeelcult.varbit	high	stem hazeelcult; scripts
+varbit	14772	varbit_hazeelcult_given_armour	quests/quest_hazeelcult	hazeelcult.varbit	high	stem hazeelcult; scripts
+varbit	14782	varbit_hazeelcult_given_poison	quests/quest_hazeelcult	hazeelcult.varbit	high	stem hazeelcult; scripts
+varbit	14780	varbit_hazeelcult_given_scroll	quests/quest_hazeelcult	hazeelcult.varbit	high	stem hazeelcult; scripts
+varbit	14781	varbit_hazeelcult_hazeel_cutscene	quests/quest_hazeelcult	hazeelcult.varbit	high	stem hazeelcult; scripts
+varbit	14773	varbit_hazeelcult_jones_cutscene	quests/quest_hazeelcult	hazeelcult.varbit	high	stem hazeelcult; scripts
+varbit	14774	varbit_hazeelcult_jones_location	quests/quest_hazeelcult	hazeelcult.varbit	high	stem hazeelcult; scripts
+varbit	14775	varbit_hazeelcult_poison_success	quests/quest_hazeelcult	hazeelcult.varbit	high	stem hazeelcult; scripts
+varbit	14783	varbit_hazeelcult_returned_to_ceril	quests/quest_hazeelcult	hazeelcult.varbit	high	stem hazeelcult; scripts
+varbit	14777	varbit_hazeelcult_sewer_chat	quests/quest_hazeelcult	hazeelcult.varbit	high	stem hazeelcult; scripts
 varbit	16684	varbit_hc_main	stay	-	high	no evidence of home
-varbit	13140	varbit_helper_agility_highlighted_course	skill_agility	configs/agility_helper.varbit	high	scripts skill_agility; agility helper
+varbit	13140	varbit_helper_agility_highlighted_course	skill_agility	agility_helper.varbit	high	scripts skill_agility; agility helper
 varbit	14973	varbit_hfs	stay	-	high	no evidence of home
-varbit	8254	varbit_hh_constructed_beginner001	minigames/game_trail	configs/trail_stash.varbit	medium	clue tiers; stash units constructed
-varbit	8255	varbit_hh_constructed_beginner002	minigames/game_trail	configs/trail_stash.varbit	medium	clue tiers; stash units constructed
-varbit	8256	varbit_hh_constructed_beginner003	minigames/game_trail	configs/trail_stash.varbit	medium	clue tiers; stash units constructed
-varbit	5196	varbit_hh_constructed_easy001	minigames/game_trail	configs/trail_stash.varbit	medium	clue tiers; stash units constructed
-varbit	5197	varbit_hh_constructed_easy002	minigames/game_trail	configs/trail_stash.varbit	medium	clue tiers; stash units constructed
-varbit	5198	varbit_hh_constructed_easy003	minigames/game_trail	configs/trail_stash.varbit	medium	clue tiers; stash units constructed
-varbit	5199	varbit_hh_constructed_easy004	minigames/game_trail	configs/trail_stash.varbit	medium	clue tiers; stash units constructed
-varbit	5200	varbit_hh_constructed_easy005	minigames/game_trail	configs/trail_stash.varbit	medium	clue tiers; stash units constructed
-varbit	5201	varbit_hh_constructed_easy006	minigames/game_trail	configs/trail_stash.varbit	medium	clue tiers; stash units constructed
-varbit	5202	varbit_hh_constructed_easy007	minigames/game_trail	configs/trail_stash.varbit	medium	clue tiers; stash units constructed
-varbit	5203	varbit_hh_constructed_easy008	minigames/game_trail	configs/trail_stash.varbit	medium	clue tiers; stash units constructed
-varbit	5204	varbit_hh_constructed_easy009	minigames/game_trail	configs/trail_stash.varbit	medium	clue tiers; stash units constructed
-varbit	5205	varbit_hh_constructed_easy010	minigames/game_trail	configs/trail_stash.varbit	medium	clue tiers; stash units constructed
-varbit	5206	varbit_hh_constructed_easy011	minigames/game_trail	configs/trail_stash.varbit	medium	clue tiers; stash units constructed
-varbit	5207	varbit_hh_constructed_easy012	minigames/game_trail	configs/trail_stash.varbit	medium	clue tiers; stash units constructed
-varbit	5208	varbit_hh_constructed_easy013	minigames/game_trail	configs/trail_stash.varbit	medium	clue tiers; stash units constructed
-varbit	5209	varbit_hh_constructed_easy014	minigames/game_trail	configs/trail_stash.varbit	medium	clue tiers; stash units constructed
-varbit	5210	varbit_hh_constructed_easy015	minigames/game_trail	configs/trail_stash.varbit	medium	clue tiers; stash units constructed
-varbit	5211	varbit_hh_constructed_easy016	minigames/game_trail	configs/trail_stash.varbit	medium	clue tiers; stash units constructed
-varbit	5212	varbit_hh_constructed_easy018	minigames/game_trail	configs/trail_stash.varbit	medium	clue tiers; stash units constructed
-varbit	5213	varbit_hh_constructed_easy019	minigames/game_trail	configs/trail_stash.varbit	medium	clue tiers; stash units constructed
-varbit	5214	varbit_hh_constructed_easy020	minigames/game_trail	configs/trail_stash.varbit	medium	clue tiers; stash units constructed
-varbit	5215	varbit_hh_constructed_easy021	minigames/game_trail	configs/trail_stash.varbit	medium	clue tiers; stash units constructed
-varbit	5216	varbit_hh_constructed_easy022	minigames/game_trail	configs/trail_stash.varbit	medium	clue tiers; stash units constructed
-varbit	5217	varbit_hh_constructed_easy024	minigames/game_trail	configs/trail_stash.varbit	medium	clue tiers; stash units constructed
-varbit	5218	varbit_hh_constructed_easy025	minigames/game_trail	configs/trail_stash.varbit	medium	clue tiers; stash units constructed
-varbit	5219	varbit_hh_constructed_easy026	minigames/game_trail	configs/trail_stash.varbit	medium	clue tiers; stash units constructed
-varbit	5220	varbit_hh_constructed_easy027	minigames/game_trail	configs/trail_stash.varbit	medium	clue tiers; stash units constructed
-varbit	5221	varbit_hh_constructed_easy_exp1	minigames/game_trail	configs/trail_stash.varbit	medium	clue tiers; stash units constructed
-varbit	5222	varbit_hh_constructed_easy_exp2	minigames/game_trail	configs/trail_stash.varbit	medium	clue tiers; stash units constructed
-varbit	5223	varbit_hh_constructed_easy_exp3	minigames/game_trail	configs/trail_stash.varbit	medium	clue tiers; stash units constructed
-varbit	5224	varbit_hh_constructed_easy_exp4	minigames/game_trail	configs/trail_stash.varbit	medium	clue tiers; stash units constructed
-varbit	18163	varbit_hh_constructed_easy_sail	minigames/game_trail	configs/trail_stash.varbit	medium	clue tiers; stash units constructed
-varbit	9780	varbit_hh_constructed_easy_vm01	minigames/game_trail	configs/trail_stash.varbit	medium	clue tiers; stash units constructed
-varbit	5265	varbit_hh_constructed_elite_exp1	minigames/game_trail	configs/trail_stash.varbit	medium	clue tiers; stash units constructed
-varbit	5266	varbit_hh_constructed_elite_exp2	minigames/game_trail	configs/trail_stash.varbit	medium	clue tiers; stash units constructed
-varbit	5267	varbit_hh_constructed_elite_exp3	minigames/game_trail	configs/trail_stash.varbit	medium	clue tiers; stash units constructed
-varbit	5268	varbit_hh_constructed_elite_exp4	minigames/game_trail	configs/trail_stash.varbit	medium	clue tiers; stash units constructed
-varbit	5269	varbit_hh_constructed_elite_exp5	minigames/game_trail	configs/trail_stash.varbit	medium	clue tiers; stash units constructed
-varbit	5270	varbit_hh_constructed_elite_exp6	minigames/game_trail	configs/trail_stash.varbit	medium	clue tiers; stash units constructed
-varbit	5271	varbit_hh_constructed_elite_exp7	minigames/game_trail	configs/trail_stash.varbit	medium	clue tiers; stash units constructed
-varbit	5272	varbit_hh_constructed_elite_exp8	minigames/game_trail	configs/trail_stash.varbit	medium	clue tiers; stash units constructed
-varbit	5273	varbit_hh_constructed_elite_exp9	minigames/game_trail	configs/trail_stash.varbit	medium	clue tiers; stash units constructed
-varbit	5274	varbit_hh_constructed_elite_exp10	minigames/game_trail	configs/trail_stash.varbit	medium	clue tiers; stash units constructed
-varbit	5275	varbit_hh_constructed_elite_exp11	minigames/game_trail	configs/trail_stash.varbit	medium	clue tiers; stash units constructed
-varbit	5276	varbit_hh_constructed_elite_exp12	minigames/game_trail	configs/trail_stash.varbit	medium	clue tiers; stash units constructed
-varbit	5277	varbit_hh_constructed_elite_exp13	minigames/game_trail	configs/trail_stash.varbit	medium	clue tiers; stash units constructed
-varbit	5278	varbit_hh_constructed_elite_exp14	minigames/game_trail	configs/trail_stash.varbit	medium	clue tiers; stash units constructed
-varbit	5279	varbit_hh_constructed_elite_exp15	minigames/game_trail	configs/trail_stash.varbit	medium	clue tiers; stash units constructed
-varbit	5280	varbit_hh_constructed_elite_exp16	minigames/game_trail	configs/trail_stash.varbit	medium	clue tiers; stash units constructed
-varbit	12295	varbit_hh_constructed_elite_exp17	minigames/game_trail	configs/trail_stash.varbit	medium	clue tiers; stash units constructed
-varbit	18164	varbit_hh_constructed_elite_sail	minigames/game_trail	configs/trail_stash.varbit	medium	clue tiers; stash units constructed
-varbit	9781	varbit_hh_constructed_elite_vm01	minigames/game_trail	configs/trail_stash.varbit	medium	clue tiers; stash units constructed
-varbit	5249	varbit_hh_constructed_hard001	minigames/game_trail	configs/trail_stash.varbit	medium	clue tiers; stash units constructed
-varbit	5250	varbit_hh_constructed_hard002	minigames/game_trail	configs/trail_stash.varbit	medium	clue tiers; stash units constructed
-varbit	5251	varbit_hh_constructed_hard003	minigames/game_trail	configs/trail_stash.varbit	medium	clue tiers; stash units constructed
-varbit	5252	varbit_hh_constructed_hard005	minigames/game_trail	configs/trail_stash.varbit	medium	clue tiers; stash units constructed
-varbit	5253	varbit_hh_constructed_hard006	minigames/game_trail	configs/trail_stash.varbit	medium	clue tiers; stash units constructed
-varbit	5254	varbit_hh_constructed_hard007	minigames/game_trail	configs/trail_stash.varbit	medium	clue tiers; stash units constructed
-varbit	5255	varbit_hh_constructed_hard008	minigames/game_trail	configs/trail_stash.varbit	medium	clue tiers; stash units constructed
-varbit	5256	varbit_hh_constructed_hard009	minigames/game_trail	configs/trail_stash.varbit	medium	clue tiers; stash units constructed
-varbit	5257	varbit_hh_constructed_hard010	minigames/game_trail	configs/trail_stash.varbit	medium	clue tiers; stash units constructed
-varbit	5258	varbit_hh_constructed_hard_exp1	minigames/game_trail	configs/trail_stash.varbit	medium	clue tiers; stash units constructed
-varbit	5259	varbit_hh_constructed_hard_exp2	minigames/game_trail	configs/trail_stash.varbit	medium	clue tiers; stash units constructed
-varbit	5260	varbit_hh_constructed_hard_exp3	minigames/game_trail	configs/trail_stash.varbit	medium	clue tiers; stash units constructed
-varbit	5261	varbit_hh_constructed_hard_exp4	minigames/game_trail	configs/trail_stash.varbit	medium	clue tiers; stash units constructed
-varbit	5262	varbit_hh_constructed_hard_exp5	minigames/game_trail	configs/trail_stash.varbit	medium	clue tiers; stash units constructed
-varbit	5263	varbit_hh_constructed_hard_exp6	minigames/game_trail	configs/trail_stash.varbit	medium	clue tiers; stash units constructed
-varbit	11417	varbit_hh_constructed_hard_exp7	minigames/game_trail	configs/trail_stash.varbit	medium	clue tiers; stash units constructed
-varbit	5282	varbit_hh_constructed_master001	minigames/game_trail	configs/trail_stash.varbit	medium	clue tiers; stash units constructed
-varbit	5283	varbit_hh_constructed_master002	minigames/game_trail	configs/trail_stash.varbit	medium	clue tiers; stash units constructed
-varbit	5284	varbit_hh_constructed_master003	minigames/game_trail	configs/trail_stash.varbit	medium	clue tiers; stash units constructed
-varbit	5285	varbit_hh_constructed_master004	minigames/game_trail	configs/trail_stash.varbit	medium	clue tiers; stash units constructed
-varbit	5286	varbit_hh_constructed_master005	minigames/game_trail	configs/trail_stash.varbit	medium	clue tiers; stash units constructed
-varbit	5287	varbit_hh_constructed_master006	minigames/game_trail	configs/trail_stash.varbit	medium	clue tiers; stash units constructed
-varbit	5288	varbit_hh_constructed_master007	minigames/game_trail	configs/trail_stash.varbit	medium	clue tiers; stash units constructed
-varbit	5289	varbit_hh_constructed_master008	minigames/game_trail	configs/trail_stash.varbit	medium	clue tiers; stash units constructed
-varbit	5290	varbit_hh_constructed_master009	minigames/game_trail	configs/trail_stash.varbit	medium	clue tiers; stash units constructed
-varbit	5291	varbit_hh_constructed_master010	minigames/game_trail	configs/trail_stash.varbit	medium	clue tiers; stash units constructed
-varbit	5292	varbit_hh_constructed_master011	minigames/game_trail	configs/trail_stash.varbit	medium	clue tiers; stash units constructed
-varbit	5293	varbit_hh_constructed_master012	minigames/game_trail	configs/trail_stash.varbit	medium	clue tiers; stash units constructed
-varbit	5294	varbit_hh_constructed_master013	minigames/game_trail	configs/trail_stash.varbit	medium	clue tiers; stash units constructed
-varbit	5295	varbit_hh_constructed_master014	minigames/game_trail	configs/trail_stash.varbit	medium	clue tiers; stash units constructed
-varbit	5296	varbit_hh_constructed_master015	minigames/game_trail	configs/trail_stash.varbit	medium	clue tiers; stash units constructed
-varbit	5297	varbit_hh_constructed_master016	minigames/game_trail	configs/trail_stash.varbit	medium	clue tiers; stash units constructed
-varbit	5298	varbit_hh_constructed_master017	minigames/game_trail	configs/trail_stash.varbit	medium	clue tiers; stash units constructed
-varbit	5299	varbit_hh_constructed_master018	minigames/game_trail	configs/trail_stash.varbit	medium	clue tiers; stash units constructed
-varbit	5300	varbit_hh_constructed_master019	minigames/game_trail	configs/trail_stash.varbit	medium	clue tiers; stash units constructed
-varbit	5301	varbit_hh_constructed_master020	minigames/game_trail	configs/trail_stash.varbit	medium	clue tiers; stash units constructed
-varbit	5302	varbit_hh_constructed_master021	minigames/game_trail	configs/trail_stash.varbit	medium	clue tiers; stash units constructed
-varbit	8443	varbit_hh_constructed_master022	minigames/game_trail	configs/trail_stash.varbit	medium	clue tiers; stash units constructed
-varbit	18165	varbit_hh_constructed_master_sail	minigames/game_trail	configs/trail_stash.varbit	medium	clue tiers; stash units constructed
-varbit	9782	varbit_hh_constructed_master_vm01	minigames/game_trail	configs/trail_stash.varbit	medium	clue tiers; stash units constructed
-varbit	11030	varbit_hh_constructed_master_vm02	minigames/game_trail	configs/trail_stash.varbit	medium	clue tiers; stash units constructed
+varbit	8254	varbit_hh_constructed_beginner001	minigames/game_trail	trail_stash.varbit	medium	clue tiers; stash units constructed
+varbit	8255	varbit_hh_constructed_beginner002	minigames/game_trail	trail_stash.varbit	medium	clue tiers; stash units constructed
+varbit	8256	varbit_hh_constructed_beginner003	minigames/game_trail	trail_stash.varbit	medium	clue tiers; stash units constructed
+varbit	5196	varbit_hh_constructed_easy001	minigames/game_trail	trail_stash.varbit	medium	clue tiers; stash units constructed
+varbit	5197	varbit_hh_constructed_easy002	minigames/game_trail	trail_stash.varbit	medium	clue tiers; stash units constructed
+varbit	5198	varbit_hh_constructed_easy003	minigames/game_trail	trail_stash.varbit	medium	clue tiers; stash units constructed
+varbit	5199	varbit_hh_constructed_easy004	minigames/game_trail	trail_stash.varbit	medium	clue tiers; stash units constructed
+varbit	5200	varbit_hh_constructed_easy005	minigames/game_trail	trail_stash.varbit	medium	clue tiers; stash units constructed
+varbit	5201	varbit_hh_constructed_easy006	minigames/game_trail	trail_stash.varbit	medium	clue tiers; stash units constructed
+varbit	5202	varbit_hh_constructed_easy007	minigames/game_trail	trail_stash.varbit	medium	clue tiers; stash units constructed
+varbit	5203	varbit_hh_constructed_easy008	minigames/game_trail	trail_stash.varbit	medium	clue tiers; stash units constructed
+varbit	5204	varbit_hh_constructed_easy009	minigames/game_trail	trail_stash.varbit	medium	clue tiers; stash units constructed
+varbit	5205	varbit_hh_constructed_easy010	minigames/game_trail	trail_stash.varbit	medium	clue tiers; stash units constructed
+varbit	5206	varbit_hh_constructed_easy011	minigames/game_trail	trail_stash.varbit	medium	clue tiers; stash units constructed
+varbit	5207	varbit_hh_constructed_easy012	minigames/game_trail	trail_stash.varbit	medium	clue tiers; stash units constructed
+varbit	5208	varbit_hh_constructed_easy013	minigames/game_trail	trail_stash.varbit	medium	clue tiers; stash units constructed
+varbit	5209	varbit_hh_constructed_easy014	minigames/game_trail	trail_stash.varbit	medium	clue tiers; stash units constructed
+varbit	5210	varbit_hh_constructed_easy015	minigames/game_trail	trail_stash.varbit	medium	clue tiers; stash units constructed
+varbit	5211	varbit_hh_constructed_easy016	minigames/game_trail	trail_stash.varbit	medium	clue tiers; stash units constructed
+varbit	5212	varbit_hh_constructed_easy018	minigames/game_trail	trail_stash.varbit	medium	clue tiers; stash units constructed
+varbit	5213	varbit_hh_constructed_easy019	minigames/game_trail	trail_stash.varbit	medium	clue tiers; stash units constructed
+varbit	5214	varbit_hh_constructed_easy020	minigames/game_trail	trail_stash.varbit	medium	clue tiers; stash units constructed
+varbit	5215	varbit_hh_constructed_easy021	minigames/game_trail	trail_stash.varbit	medium	clue tiers; stash units constructed
+varbit	5216	varbit_hh_constructed_easy022	minigames/game_trail	trail_stash.varbit	medium	clue tiers; stash units constructed
+varbit	5217	varbit_hh_constructed_easy024	minigames/game_trail	trail_stash.varbit	medium	clue tiers; stash units constructed
+varbit	5218	varbit_hh_constructed_easy025	minigames/game_trail	trail_stash.varbit	medium	clue tiers; stash units constructed
+varbit	5219	varbit_hh_constructed_easy026	minigames/game_trail	trail_stash.varbit	medium	clue tiers; stash units constructed
+varbit	5220	varbit_hh_constructed_easy027	minigames/game_trail	trail_stash.varbit	medium	clue tiers; stash units constructed
+varbit	5221	varbit_hh_constructed_easy_exp1	minigames/game_trail	trail_stash.varbit	medium	clue tiers; stash units constructed
+varbit	5222	varbit_hh_constructed_easy_exp2	minigames/game_trail	trail_stash.varbit	medium	clue tiers; stash units constructed
+varbit	5223	varbit_hh_constructed_easy_exp3	minigames/game_trail	trail_stash.varbit	medium	clue tiers; stash units constructed
+varbit	5224	varbit_hh_constructed_easy_exp4	minigames/game_trail	trail_stash.varbit	medium	clue tiers; stash units constructed
+varbit	18163	varbit_hh_constructed_easy_sail	minigames/game_trail	trail_stash.varbit	medium	clue tiers; stash units constructed
+varbit	9780	varbit_hh_constructed_easy_vm01	minigames/game_trail	trail_stash.varbit	medium	clue tiers; stash units constructed
+varbit	5265	varbit_hh_constructed_elite_exp1	minigames/game_trail	trail_stash.varbit	medium	clue tiers; stash units constructed
+varbit	5266	varbit_hh_constructed_elite_exp2	minigames/game_trail	trail_stash.varbit	medium	clue tiers; stash units constructed
+varbit	5267	varbit_hh_constructed_elite_exp3	minigames/game_trail	trail_stash.varbit	medium	clue tiers; stash units constructed
+varbit	5268	varbit_hh_constructed_elite_exp4	minigames/game_trail	trail_stash.varbit	medium	clue tiers; stash units constructed
+varbit	5269	varbit_hh_constructed_elite_exp5	minigames/game_trail	trail_stash.varbit	medium	clue tiers; stash units constructed
+varbit	5270	varbit_hh_constructed_elite_exp6	minigames/game_trail	trail_stash.varbit	medium	clue tiers; stash units constructed
+varbit	5271	varbit_hh_constructed_elite_exp7	minigames/game_trail	trail_stash.varbit	medium	clue tiers; stash units constructed
+varbit	5272	varbit_hh_constructed_elite_exp8	minigames/game_trail	trail_stash.varbit	medium	clue tiers; stash units constructed
+varbit	5273	varbit_hh_constructed_elite_exp9	minigames/game_trail	trail_stash.varbit	medium	clue tiers; stash units constructed
+varbit	5274	varbit_hh_constructed_elite_exp10	minigames/game_trail	trail_stash.varbit	medium	clue tiers; stash units constructed
+varbit	5275	varbit_hh_constructed_elite_exp11	minigames/game_trail	trail_stash.varbit	medium	clue tiers; stash units constructed
+varbit	5276	varbit_hh_constructed_elite_exp12	minigames/game_trail	trail_stash.varbit	medium	clue tiers; stash units constructed
+varbit	5277	varbit_hh_constructed_elite_exp13	minigames/game_trail	trail_stash.varbit	medium	clue tiers; stash units constructed
+varbit	5278	varbit_hh_constructed_elite_exp14	minigames/game_trail	trail_stash.varbit	medium	clue tiers; stash units constructed
+varbit	5279	varbit_hh_constructed_elite_exp15	minigames/game_trail	trail_stash.varbit	medium	clue tiers; stash units constructed
+varbit	5280	varbit_hh_constructed_elite_exp16	minigames/game_trail	trail_stash.varbit	medium	clue tiers; stash units constructed
+varbit	12295	varbit_hh_constructed_elite_exp17	minigames/game_trail	trail_stash.varbit	medium	clue tiers; stash units constructed
+varbit	18164	varbit_hh_constructed_elite_sail	minigames/game_trail	trail_stash.varbit	medium	clue tiers; stash units constructed
+varbit	9781	varbit_hh_constructed_elite_vm01	minigames/game_trail	trail_stash.varbit	medium	clue tiers; stash units constructed
+varbit	5249	varbit_hh_constructed_hard001	minigames/game_trail	trail_stash.varbit	medium	clue tiers; stash units constructed
+varbit	5250	varbit_hh_constructed_hard002	minigames/game_trail	trail_stash.varbit	medium	clue tiers; stash units constructed
+varbit	5251	varbit_hh_constructed_hard003	minigames/game_trail	trail_stash.varbit	medium	clue tiers; stash units constructed
+varbit	5252	varbit_hh_constructed_hard005	minigames/game_trail	trail_stash.varbit	medium	clue tiers; stash units constructed
+varbit	5253	varbit_hh_constructed_hard006	minigames/game_trail	trail_stash.varbit	medium	clue tiers; stash units constructed
+varbit	5254	varbit_hh_constructed_hard007	minigames/game_trail	trail_stash.varbit	medium	clue tiers; stash units constructed
+varbit	5255	varbit_hh_constructed_hard008	minigames/game_trail	trail_stash.varbit	medium	clue tiers; stash units constructed
+varbit	5256	varbit_hh_constructed_hard009	minigames/game_trail	trail_stash.varbit	medium	clue tiers; stash units constructed
+varbit	5257	varbit_hh_constructed_hard010	minigames/game_trail	trail_stash.varbit	medium	clue tiers; stash units constructed
+varbit	5258	varbit_hh_constructed_hard_exp1	minigames/game_trail	trail_stash.varbit	medium	clue tiers; stash units constructed
+varbit	5259	varbit_hh_constructed_hard_exp2	minigames/game_trail	trail_stash.varbit	medium	clue tiers; stash units constructed
+varbit	5260	varbit_hh_constructed_hard_exp3	minigames/game_trail	trail_stash.varbit	medium	clue tiers; stash units constructed
+varbit	5261	varbit_hh_constructed_hard_exp4	minigames/game_trail	trail_stash.varbit	medium	clue tiers; stash units constructed
+varbit	5262	varbit_hh_constructed_hard_exp5	minigames/game_trail	trail_stash.varbit	medium	clue tiers; stash units constructed
+varbit	5263	varbit_hh_constructed_hard_exp6	minigames/game_trail	trail_stash.varbit	medium	clue tiers; stash units constructed
+varbit	11417	varbit_hh_constructed_hard_exp7	minigames/game_trail	trail_stash.varbit	medium	clue tiers; stash units constructed
+varbit	5282	varbit_hh_constructed_master001	minigames/game_trail	trail_stash.varbit	medium	clue tiers; stash units constructed
+varbit	5283	varbit_hh_constructed_master002	minigames/game_trail	trail_stash.varbit	medium	clue tiers; stash units constructed
+varbit	5284	varbit_hh_constructed_master003	minigames/game_trail	trail_stash.varbit	medium	clue tiers; stash units constructed
+varbit	5285	varbit_hh_constructed_master004	minigames/game_trail	trail_stash.varbit	medium	clue tiers; stash units constructed
+varbit	5286	varbit_hh_constructed_master005	minigames/game_trail	trail_stash.varbit	medium	clue tiers; stash units constructed
+varbit	5287	varbit_hh_constructed_master006	minigames/game_trail	trail_stash.varbit	medium	clue tiers; stash units constructed
+varbit	5288	varbit_hh_constructed_master007	minigames/game_trail	trail_stash.varbit	medium	clue tiers; stash units constructed
+varbit	5289	varbit_hh_constructed_master008	minigames/game_trail	trail_stash.varbit	medium	clue tiers; stash units constructed
+varbit	5290	varbit_hh_constructed_master009	minigames/game_trail	trail_stash.varbit	medium	clue tiers; stash units constructed
+varbit	5291	varbit_hh_constructed_master010	minigames/game_trail	trail_stash.varbit	medium	clue tiers; stash units constructed
+varbit	5292	varbit_hh_constructed_master011	minigames/game_trail	trail_stash.varbit	medium	clue tiers; stash units constructed
+varbit	5293	varbit_hh_constructed_master012	minigames/game_trail	trail_stash.varbit	medium	clue tiers; stash units constructed
+varbit	5294	varbit_hh_constructed_master013	minigames/game_trail	trail_stash.varbit	medium	clue tiers; stash units constructed
+varbit	5295	varbit_hh_constructed_master014	minigames/game_trail	trail_stash.varbit	medium	clue tiers; stash units constructed
+varbit	5296	varbit_hh_constructed_master015	minigames/game_trail	trail_stash.varbit	medium	clue tiers; stash units constructed
+varbit	5297	varbit_hh_constructed_master016	minigames/game_trail	trail_stash.varbit	medium	clue tiers; stash units constructed
+varbit	5298	varbit_hh_constructed_master017	minigames/game_trail	trail_stash.varbit	medium	clue tiers; stash units constructed
+varbit	5299	varbit_hh_constructed_master018	minigames/game_trail	trail_stash.varbit	medium	clue tiers; stash units constructed
+varbit	5300	varbit_hh_constructed_master019	minigames/game_trail	trail_stash.varbit	medium	clue tiers; stash units constructed
+varbit	5301	varbit_hh_constructed_master020	minigames/game_trail	trail_stash.varbit	medium	clue tiers; stash units constructed
+varbit	5302	varbit_hh_constructed_master021	minigames/game_trail	trail_stash.varbit	medium	clue tiers; stash units constructed
+varbit	8443	varbit_hh_constructed_master022	minigames/game_trail	trail_stash.varbit	medium	clue tiers; stash units constructed
+varbit	18165	varbit_hh_constructed_master_sail	minigames/game_trail	trail_stash.varbit	medium	clue tiers; stash units constructed
+varbit	9782	varbit_hh_constructed_master_vm01	minigames/game_trail	trail_stash.varbit	medium	clue tiers; stash units constructed
+varbit	11030	varbit_hh_constructed_master_vm02	minigames/game_trail	trail_stash.varbit	medium	clue tiers; stash units constructed

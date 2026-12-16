@@ -1,5 +1,5 @@
 -- Dorgesh-Kaan's citizens and the Varrock Museum gate guard, as RSProx index
--- 4524 talked to them (areas/dorgeshkaan/scripts/citizens.rs2,
+-- 4524 talked to them (areas/dorgeshkaan/osrs243/citizens.rs2,
 -- areas/varrock/scripts/vm_museum_guard.rs2): Barlak [220..281] and Ur-meg
 -- [419..449] down their recorded menu paths, a cave goblin and the cave goblin
 -- guard (one of five / three lines at random, so only drained), and the museum

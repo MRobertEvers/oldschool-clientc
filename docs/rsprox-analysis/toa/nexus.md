@@ -2,7 +2,7 @@
 
 Read from every Nexus stay in 14 and 1852. Full inventory: [nexus.out](nexus.out).
 
-**Ours:** `minigame_toa/scripts/toa_nexus.rs2` (doors compared 2026-10-19).
+**Ours:** `minigame_toa/osrs243/toa_nexus.rs2` (doors compared 2026-10-19).
 
 ## Doors
 

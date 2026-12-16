@@ -1,257 +1,257 @@
 type	id	name	home_folder	home_file	confidence	reason
-npc	15981	myq6_theatre_nylocas_big_magic	areas/area_vampyrium	configs/vampyrium.npc	medium	stem myq6
-npc	15979	myq6_theatre_nylocas_big_melee	areas/area_vampyrium	configs/vampyrium.npc	medium	stem myq6
-npc	15980	myq6_theatre_nylocas_big_ranged	areas/area_vampyrium	configs/vampyrium.npc	medium	stem myq6
-npc	15978	myq6_theatre_nylocas_magic	areas/area_vampyrium	configs/vampyrium.npc	medium	stem myq6
-npc	15976	myq6_theatre_nylocas_melee	areas/area_vampyrium	configs/vampyrium.npc	medium	stem myq6
-npc	15977	myq6_theatre_nylocas_ranged	areas/area_vampyrium	configs/vampyrium.npc	medium	stem myq6
-npc	15907	myq6_vanescula_castle_drakan	areas/area_vampyrium	configs/vampyrium.npc	medium	stem myq6
-npc	15904	myq6_vanescula_castle_entry_hall	areas/area_vampyrium	configs/vampyrium.npc	medium	stem myq6
-npc	15903	myq6_vanescula_castle_prison	areas/area_vampyrium	configs/vampyrium.npc	medium	stem myq6
-npc	15914	myq6_vanescula_cutscene	areas/area_vampyrium	configs/vampyrium.npc	medium	stem myq6
-npc	15917	myq6_vanescula_cutscene_2	areas/area_vampyrium	configs/vampyrium.npc	medium	stem myq6
-npc	15915	myq6_vanescula_cutscene_passthru_all	areas/area_vampyrium	configs/vampyrium.npc	medium	stem myq6
-npc	15913	myq6_vanescula_cutscene_trapped	areas/area_vampyrium	configs/vampyrium.npc	medium	stem myq6
-npc	15916	myq6_vanescula_cutscene_vampyre	areas/area_vampyrium	configs/vampyrium.npc	medium	stem myq6
-npc	15918	myq6_vanescula_cutscene_vampyre_2	areas/area_vampyrium	configs/vampyrium.npc	medium	stem myq6
-npc	15910	myq6_vanescula_hideout_trapped_vis	areas/area_vampyrium	configs/vampyrium.npc	medium	stem myq6
-varp	3970	varp_total_vardorvis_kills	interface_collection	configs/collection_kc.varp	medium	boss kill count; refs interface_collection
-npc	15911	myq6_vanescula_injured_vis	areas/area_vampyrium	configs/vampyrium.npc	medium	stem myq6
-npc	15908	myq6_vanescula_postquest	areas/area_vampyrium	configs/vampyrium.npc	medium	stem myq6
-npc	15905	myq6_vanescula_sangvesti	areas/area_vampyrium	configs/vampyrium.npc	medium	stem myq6
-npc	15906	myq6_vanescula_sugadinti_hideout	areas/area_vampyrium	configs/vampyrium.npc	medium	stem myq6
-npc	15912	myq6_vanescula_unconscious	areas/area_vampyrium	configs/vampyrium.npc	medium	stem myq6
-npc	15909	myq6_vanescula_vis	areas/area_vampyrium	configs/vampyrium.npc	medium	stem myq6
-npc	15886	myq6_veliaf_combat	areas/area_vampyrium	configs/vampyrium.npc	medium	stem myq6
-npc	15887	myq6_veliaf_combat_done	areas/area_vampyrium	configs/vampyrium.npc	medium	stem myq6
-npc	16177	myq6_veliaf_combat_drakan	areas/area_vampyrium	configs/vampyrium.npc	medium	stem myq6
-npc	15877	myq6_veliaf_follower	areas/area_vampyrium	configs/vampyrium.npc	medium	stem myq6
-npc	15884	myq6_veliaf_manor_combat	areas/area_vampyrium	configs/vampyrium.npc	medium	stem myq6
-npc	15885	myq6_veliaf_manor_combat_done	areas/area_vampyrium	configs/vampyrium.npc	medium	stem myq6
-npc	15878	myq6_veliaf_vis	areas/area_vampyrium	configs/vampyrium.npc	medium	stem myq6
-npc	16148	myq6_vyrelord	areas/area_vampyrium	configs/vampyrium.npc	medium	stem myq6
-npc	16125	myq6_vyrewatch_1	areas/area_vampyrium	configs/vampyrium.npc	medium	stem myq6
-npc	16126	myq6_vyrewatch_2	areas/area_vampyrium	configs/vampyrium.npc	medium	stem myq6
-npc	16127	myq6_vyrewatch_3	areas/area_vampyrium	configs/vampyrium.npc	medium	stem myq6
-npc	16128	myq6_vyrewatch_4	areas/area_vampyrium	configs/vampyrium.npc	medium	stem myq6
-npc	16129	myq6_vyrewatch_5	areas/area_vampyrium	configs/vampyrium.npc	medium	stem myq6
-npc	16130	myq6_vyrewatch_1_cutscene	areas/area_vampyrium	configs/vampyrium.npc	medium	stem myq6
-npc	16131	myq6_vyrewatch_2_cutscene	areas/area_vampyrium	configs/vampyrium.npc	medium	stem myq6
-npc	16132	myq6_vyrewatch_3_cutscene	areas/area_vampyrium	configs/vampyrium.npc	medium	stem myq6
-npc	16133	myq6_vyrewatch_4_cutscene	areas/area_vampyrium	configs/vampyrium.npc	medium	stem myq6
-npc	16134	myq6_vyrewatch_5_cutscene	areas/area_vampyrium	configs/vampyrium.npc	medium	stem myq6
-npc	16135	myq6_vyrewatch_5_cutscene_2	areas/area_vampyrium	configs/vampyrium.npc	medium	stem myq6
-npc	16136	myq6_vyrewatch_elite	areas/area_vampyrium	configs/vampyrium.npc	medium	stem myq6
-npc	16137	myq6_vyrewatch_elite_2	areas/area_vampyrium	configs/vampyrium.npc	medium	stem myq6
-npc	15723	myq6_vyrewatch_elite_1_postquest	areas/area_vampyrium	configs/vampyrium.npc	medium	stem myq6
-npc	15724	myq6_vyrewatch_elite_1_postquest_vis	areas/area_vampyrium	configs/vampyrium.npc	medium	stem myq6
-npc	15725	myq6_vyrewatch_elite_2_postquest	areas/area_vampyrium	configs/vampyrium.npc	medium	stem myq6
-npc	15726	myq6_vyrewatch_elite_2_postquest_vis	areas/area_vampyrium	configs/vampyrium.npc	medium	stem myq6
-npc	15997	myq6_wyrd_cutscene	areas/area_vampyrium	configs/vampyrium.npc	medium	stem myq6
-npc	15998	myq6_wyrd_cutscene_booth	areas/area_vampyrium	configs/vampyrium.npc	medium	stem myq6
-npc	15995	myq6_wyrd_graveyard	areas/area_vampyrium	configs/vampyrium.npc	medium	stem myq6
-npc	15996	myq6_wyrd_post_combat	areas/area_vampyrium	configs/vampyrium.npc	medium	stem myq6
-loc	7453	kore2_hos_door_open	areas/area_hosidius	configs/hosidius.loc	medium	door placed hosidius; stem kore2_hos
-npc	15999	myq6_wyrd_stage_2_cutscene	areas/area_vampyrium	configs/vampyrium.npc	medium	stem myq6
-npc	16000	myq6_wyrd_stage_2_cutscene_injured	areas/area_vampyrium	configs/vampyrium.npc	medium	stem myq6
-npc	16001	myq6_wyrd_stage_2_cutscene_injured_inactive	areas/area_vampyrium	configs/vampyrium.npc	medium	stem myq6
-npc	16002	myq6_wyrd_stage_2_portal_cutscene	areas/area_vampyrium	configs/vampyrium.npc	medium	stem myq6
-npc	16004	myq6_wyrd_stage_3_cutscene	areas/area_vampyrium	configs/vampyrium.npc	medium	stem myq6
-npc	16003	myq6_wyrd_stage_3_cutscene_transition	areas/area_vampyrium	configs/vampyrium.npc	medium	stem myq6
-npc	16154	myq6_zamorak_monk_1	areas/area_vampyrium	configs/vampyrium.npc	medium	stem myq6
-npc	16155	myq6_zamorak_monk_2	areas/area_vampyrium	configs/vampyrium.npc	medium	stem myq6
-npc	16156	myq6_zamorak_monk_3	areas/area_vampyrium	configs/vampyrium.npc	medium	stem myq6
-npc	3825	myq_pt3_cutscene_werewolf_1	quests/quest_darknessofhallowvale	configs/darknessofhallowvale.npc	medium	stem myq pt3
-npc	3826	myq_pt3_cutscene_werewolf_2	quests/quest_darknessofhallowvale	configs/darknessofhallowvale.npc	medium	stem myq pt3
-npc	3827	myq_pt3_cutscene_werewolf_3	quests/quest_darknessofhallowvale	configs/darknessofhallowvale.npc	medium	stem myq pt3
-npc	3764	myreque_pt3_takeoff_ns_vyrewatch_female_1	quests/quest_darknessofhallowvale	configs/darknessofhallowvale.npc	medium	stem myreque_pt3
-npc	3765	myreque_pt3_takeoff_ns_vyrewatch_female_2	quests/quest_darknessofhallowvale	configs/darknessofhallowvale.npc	medium	stem myreque_pt3
-npc	3766	myreque_pt3_takeoff_ns_vyrewatch_female_3	quests/quest_darknessofhallowvale	configs/darknessofhallowvale.npc	medium	stem myreque_pt3
-npc	3767	myreque_pt3_takeoff_ns_vyrewatch_female_4	quests/quest_darknessofhallowvale	configs/darknessofhallowvale.npc	medium	stem myreque_pt3
-npc	3768	myreque_pt3_takeoff_ns_vyrewatch_male_1	quests/quest_darknessofhallowvale	configs/darknessofhallowvale.npc	medium	stem myreque_pt3
-npc	3769	myreque_pt3_takeoff_ns_vyrewatch_male_2	quests/quest_darknessofhallowvale	configs/darknessofhallowvale.npc	medium	stem myreque_pt3
-npc	3770	myreque_pt3_takeoff_ns_vyrewatch_male_3	quests/quest_darknessofhallowvale	configs/darknessofhallowvale.npc	medium	stem myreque_pt3
-npc	3771	myreque_pt3_takeoff_ns_vyrewatch_male_4	quests/quest_darknessofhallowvale	configs/darknessofhallowvale.npc	medium	stem myreque_pt3
-npc	3713	myreque_pt3_takeoff_vyrewatch_female_1	quests/quest_darknessofhallowvale	configs/darknessofhallowvale.npc	medium	stem myreque_pt3
-npc	3714	myreque_pt3_takeoff_vyrewatch_female_2	quests/quest_darknessofhallowvale	configs/darknessofhallowvale.npc	medium	stem myreque_pt3
-npc	3715	myreque_pt3_takeoff_vyrewatch_female_3	quests/quest_darknessofhallowvale	configs/darknessofhallowvale.npc	medium	stem myreque_pt3
-npc	3716	myreque_pt3_takeoff_vyrewatch_female_4	quests/quest_darknessofhallowvale	configs/darknessofhallowvale.npc	medium	stem myreque_pt3
-npc	3725	myreque_pt3_takeoff_vyrewatch_male_1	quests/quest_darknessofhallowvale	configs/darknessofhallowvale.npc	medium	stem myreque_pt3
-npc	3726	myreque_pt3_takeoff_vyrewatch_male_2	quests/quest_darknessofhallowvale	configs/darknessofhallowvale.npc	medium	stem myreque_pt3
-npc	3727	myreque_pt3_takeoff_vyrewatch_male_3	quests/quest_darknessofhallowvale	configs/darknessofhallowvale.npc	medium	stem myreque_pt3
-npc	3728	myreque_pt3_takeoff_vyrewatch_male_4	quests/quest_darknessofhallowvale	configs/darknessofhallowvale.npc	medium	stem myreque_pt3
-npc	13852	mystery_butler01_vis	quests/quest_deathontheisle	configs/deathontheisle.npc	low	butler; doti head models
-npc	13854	mystery_butler01f_vis	quests/quest_deathontheisle	configs/deathontheisle.npc	low	butler; doti head models
-npc	13856	mystery_butler02_vis	quests/quest_deathontheisle	configs/deathontheisle.npc	low	butler; doti head models
-npc	13858	mystery_butler02f_vis	quests/quest_deathontheisle	configs/deathontheisle.npc	low	butler; doti head models
-npc	13860	mystery_butler03_vis	quests/quest_deathontheisle	configs/deathontheisle.npc	low	butler; doti head models
-npc	13862	mystery_butler03f_vis	quests/quest_deathontheisle	configs/deathontheisle.npc	low	butler; doti head models
-npc	13864	mystery_butler04_vis	quests/quest_deathontheisle	configs/deathontheisle.npc	low	butler; doti head models
-loc	32579	myq4_hideout_exit	quests/quest_tasteofhope	configs/tasteofhope.loc	high	stem myq4; single script folder tasteofhope
-npc	13866	mystery_butler04f_vis	quests/quest_deathontheisle	configs/deathontheisle.npc	low	butler; doti head models
-npc	13868	mystery_butler05_vis	quests/quest_deathontheisle	configs/deathontheisle.npc	low	butler; doti head models
-npc	13870	mystery_butler05f_vis	quests/quest_deathontheisle	configs/deathontheisle.npc	low	butler; doti head models
-npc	8041	myths_guild_dog	areas/area_myths_guild	configs/myths_guild.npc	high	stem myths_guild; placed 38_44
-npc	8039	myths_guild_frem	areas/area_myths_guild	configs/myths_guild.npc	high	stem myths_guild; placed 38_44
-npc	7953	myths_guild_herbalist	areas/area_myths_guild	configs/myths_guild.npc	high	stem myths_guild; placed 38_44
-npc	7954	myths_guild_hero	areas/area_myths_guild	configs/myths_guild.npc	high	stem myths_guild; placed 38_44
-npc	8040	myths_guild_librarian	areas/area_myths_guild	configs/myths_guild.npc	high	stem myths_guild; placed 38_44
-npc	8038	myths_guild_trainer	areas/area_myths_guild	configs/myths_guild.npc	high	stem myths_guild; placed 38_44
-npc	9712	nakasa_jovkai	areas/area_darkmeyer	configs/darkmeyer.npc	medium	vyre noble; family placed darkmeyer
-npc	4417	nasty_tree_choppable	areas/draynor	configs/manor_trees.npc	medium	follows owner nasty_tree in draynor
-npc	3240	nasty_tree_swamp	areas/area_mortmyre	configs/mortmyre.npc	high	placed mortmyre; lostcity mortmyre
-npc	4416	nasty_tree_unchoppable	areas/draynor	configs/manor_trees.npc	medium	follows owner nasty_tree in draynor
-npc	9707	natalidae_shadum	areas/area_darkmeyer	configs/darkmeyer.npc	high	placed darkmeyer; vyre noble family
-npc	14047	naughtyseabird	minigames/game_trawler	configs/trawler.npc	medium	lostcity trawler counterpart
-npc	4280	ned	areas/draynor	configs/draynor.npc	high	placed draynor; lostcity draynor
-npc	14661	nemus_retreat_bartender	areas/area_varlamore	configs/varlamore.npc	low	stem nemus_retreat; varlamore place
-npc	3316	newbiechicken	tutorial	configs/tutorial.npc	high	scripts tutorial; lostcity tutorial
-npc	11277	nex_pet	areas/area_godwars	configs/godwars.npc	low	nex pet; godwars boss
-npc	8141	niete_burthorpe	areas/area_burthorpe	configs/burthorpe.npc	medium	placed burthorpe
-npc	9431	nightmare_blast	bosses/boss_nightmare	configs/nightmare.npc	high	stem nightmare
-npc	9422	nightmare_challenge_blast	bosses/boss_nightmare	configs/nightmare.npc	high	stem nightmare
-npc	377	nightmare_challenge_dead	bosses/boss_nightmare	configs/nightmare.npc	high	stem nightmare
-npc	9424	nightmare_challenge_dying	bosses/boss_nightmare	configs/nightmare.npc	high	stem nightmare
-npc	9466	nightmare_challenge_husk_magic	bosses/boss_nightmare	configs/nightmare.npc	high	stem nightmare
-npc	9467	nightmare_challenge_husk_ranged	bosses/boss_nightmare	configs/nightmare.npc	high	stem nightmare
-npc	9423	nightmare_challenge_initial	bosses/boss_nightmare	configs/nightmare.npc	high	stem nightmare
-npc	9468	nightmare_challenge_parasite	bosses/boss_nightmare	configs/nightmare.npc	high	stem nightmare
-npc	9469	nightmare_challenge_parasite_weak	bosses/boss_nightmare	configs/nightmare.npc	high	stem nightmare
-npc	11153	nightmare_challenge_phase_04	bosses/boss_nightmare	configs/nightmare.npc	high	stem nightmare
-npc	11154	nightmare_challenge_phase_05	bosses/boss_nightmare	configs/nightmare.npc	high	stem nightmare
-npc	9470	nightmare_challenge_sleepwalker	bosses/boss_nightmare	configs/nightmare.npc	high	stem nightmare
-npc	11155	nightmare_challenge_weak_phase_04	bosses/boss_nightmare	configs/nightmare.npc	high	stem nightmare
-npc	378	nightmare_dead	bosses/boss_nightmare	configs/nightmare.npc	high	stem nightmare
-npc	9433	nightmare_dying	bosses/boss_nightmare	configs/nightmare.npc	high	stem nightmare
-loc	13475	swan_opendoor_r	doors	configs/doors.loc	medium	follows owner swan_door_r in doors
-npc	9461	nightmare_entry_open	bosses/boss_nightmare	configs/nightmare.npc	high	stem nightmare
-npc	9462	nightmare_entry_closed_01	bosses/boss_nightmare	configs/nightmare.npc	high	stem nightmare
-npc	9463	nightmare_entry_closed_02	bosses/boss_nightmare	configs/nightmare.npc	high	stem nightmare
-npc	9464	nightmare_entry_closed_03	bosses/boss_nightmare	configs/nightmare.npc	high	stem nightmare
-npc	9460	nightmare_entry_ready	bosses/boss_nightmare	configs/nightmare.npc	high	stem nightmare; placed 59_152
-npc	9454	nightmare_husk_magic	bosses/boss_nightmare	configs/nightmare.npc	high	stem nightmare
-npc	9455	nightmare_husk_ranged	bosses/boss_nightmare	configs/nightmare.npc	high	stem nightmare
-npc	9432	nightmare_initial	bosses/boss_nightmare	configs/nightmare.npc	high	stem nightmare
-npc	9458	nightmare_outer_ghost	bosses/boss_nightmare	configs/nightmare.npc	high	stem nightmare
-npc	9452	nightmare_parasite	bosses/boss_nightmare	configs/nightmare.npc	high	stem nightmare
-npc	9453	nightmare_parasite_weak	bosses/boss_nightmare	configs/nightmare.npc	high	stem nightmare
-npc	9399	nightmare_pet	bosses/boss_nightmare	configs/nightmare.npc	high	stem nightmare
-npc	8541	nightmare_pet_parasite	bosses/boss_nightmare	configs/nightmare.npc	high	stem nightmare
-npc	9446	nightmare_sleepwalker_1	bosses/boss_nightmare	configs/nightmare.npc	high	stem nightmare
-npc	9447	nightmare_sleepwalker_2	bosses/boss_nightmare	configs/nightmare.npc	high	stem nightmare
-npc	9448	nightmare_sleepwalker_3	bosses/boss_nightmare	configs/nightmare.npc	high	stem nightmare
-npc	9449	nightmare_sleepwalker_4	bosses/boss_nightmare	configs/nightmare.npc	high	stem nightmare
-npc	9450	nightmare_sleepwalker_5	bosses/boss_nightmare	configs/nightmare.npc	high	stem nightmare
-npc	9451	nightmare_sleepwalker_6	bosses/boss_nightmare	configs/nightmare.npc	high	stem nightmare
-npc	9800	nightmare_sleepwalker_control	bosses/boss_nightmare	configs/nightmare.npc	high	stem nightmare
-npc	1029	nightmare_sleepwalker_pre1	bosses/boss_nightmare	configs/nightmare.npc	high	stem nightmare
-npc	9695	noctillion_lugosi	areas/area_darkmeyer	configs/darkmeyer.npc	high	placed darkmeyer; vyre noble family
-npc	3318	noobbanker	tutorial	configs/tutorial.npc	high	placed tutorial; lostcity tutorial
-npc	8116	not_bob	macro_evil_bob_island	configs/macro_evil_bob_island.npc	low	evil bob cat models
-npc	8117	not_bob_cutscene	macro_evil_bob_island	configs/macro_evil_bob_island.npc	low	evil bob cat models
-npc	8692	noterazzo	areas/area_wilderness	configs/bandit_camp.npc	high	placed wilderness; lostcity bandit_camp
-npc	15455	npc_boat_pirate_captain	sailing	configs/sailing.npc	medium	boat pirate; sailing system
-npc	15456	npc_boat_pirate_melee	sailing	configs/sailing.npc	medium	boat pirate; sailing system
-npc	14239	npc_dog_gus	areas/area_varlamore	configs/varlamore.npc	low	vmq dog model
-npc	14240	npc_dog_gus_vis	areas/area_varlamore	configs/varlamore.npc	low	vmq dog model
-npc	2104	npc_ork_update01	quests/quest_fairytale1	configs/fairytale1.npc	low	used_by fairy godfather army
-npc	2105	npc_ork_update02	quests/quest_fairytale1	configs/fairytale1.npc	low	same family as godfather army orks
-npc	2106	npc_ork_update03	quests/quest_fairytale1	configs/fairytale1.npc	low	used_by fairy godfather army
-npc	2107	npc_ork_update04	quests/quest_fairytale1	configs/fairytale1.npc	low	same family as godfather army orks
+npc	15981	myq6_theatre_nylocas_big_magic	areas/area_vampyrium	vampyrium.npc	medium	stem myq6
+npc	15979	myq6_theatre_nylocas_big_melee	areas/area_vampyrium	vampyrium.npc	medium	stem myq6
+npc	15980	myq6_theatre_nylocas_big_ranged	areas/area_vampyrium	vampyrium.npc	medium	stem myq6
+npc	15978	myq6_theatre_nylocas_magic	areas/area_vampyrium	vampyrium.npc	medium	stem myq6
+npc	15976	myq6_theatre_nylocas_melee	areas/area_vampyrium	vampyrium.npc	medium	stem myq6
+npc	15977	myq6_theatre_nylocas_ranged	areas/area_vampyrium	vampyrium.npc	medium	stem myq6
+npc	15907	myq6_vanescula_castle_drakan	areas/area_vampyrium	vampyrium.npc	medium	stem myq6
+npc	15904	myq6_vanescula_castle_entry_hall	areas/area_vampyrium	vampyrium.npc	medium	stem myq6
+npc	15903	myq6_vanescula_castle_prison	areas/area_vampyrium	vampyrium.npc	medium	stem myq6
+npc	15914	myq6_vanescula_cutscene	areas/area_vampyrium	vampyrium.npc	medium	stem myq6
+npc	15917	myq6_vanescula_cutscene_2	areas/area_vampyrium	vampyrium.npc	medium	stem myq6
+npc	15915	myq6_vanescula_cutscene_passthru_all	areas/area_vampyrium	vampyrium.npc	medium	stem myq6
+npc	15913	myq6_vanescula_cutscene_trapped	areas/area_vampyrium	vampyrium.npc	medium	stem myq6
+npc	15916	myq6_vanescula_cutscene_vampyre	areas/area_vampyrium	vampyrium.npc	medium	stem myq6
+npc	15918	myq6_vanescula_cutscene_vampyre_2	areas/area_vampyrium	vampyrium.npc	medium	stem myq6
+npc	15910	myq6_vanescula_hideout_trapped_vis	areas/area_vampyrium	vampyrium.npc	medium	stem myq6
+varp	3970	varp_total_vardorvis_kills	interface_collection	collection_kc.varp	medium	boss kill count; refs interface_collection
+npc	15911	myq6_vanescula_injured_vis	areas/area_vampyrium	vampyrium.npc	medium	stem myq6
+npc	15908	myq6_vanescula_postquest	areas/area_vampyrium	vampyrium.npc	medium	stem myq6
+npc	15905	myq6_vanescula_sangvesti	areas/area_vampyrium	vampyrium.npc	medium	stem myq6
+npc	15906	myq6_vanescula_sugadinti_hideout	areas/area_vampyrium	vampyrium.npc	medium	stem myq6
+npc	15912	myq6_vanescula_unconscious	areas/area_vampyrium	vampyrium.npc	medium	stem myq6
+npc	15909	myq6_vanescula_vis	areas/area_vampyrium	vampyrium.npc	medium	stem myq6
+npc	15886	myq6_veliaf_combat	areas/area_vampyrium	vampyrium.npc	medium	stem myq6
+npc	15887	myq6_veliaf_combat_done	areas/area_vampyrium	vampyrium.npc	medium	stem myq6
+npc	16177	myq6_veliaf_combat_drakan	areas/area_vampyrium	vampyrium.npc	medium	stem myq6
+npc	15877	myq6_veliaf_follower	areas/area_vampyrium	vampyrium.npc	medium	stem myq6
+npc	15884	myq6_veliaf_manor_combat	areas/area_vampyrium	vampyrium.npc	medium	stem myq6
+npc	15885	myq6_veliaf_manor_combat_done	areas/area_vampyrium	vampyrium.npc	medium	stem myq6
+npc	15878	myq6_veliaf_vis	areas/area_vampyrium	vampyrium.npc	medium	stem myq6
+npc	16148	myq6_vyrelord	areas/area_vampyrium	vampyrium.npc	medium	stem myq6
+npc	16125	myq6_vyrewatch_1	areas/area_vampyrium	vampyrium.npc	medium	stem myq6
+npc	16126	myq6_vyrewatch_2	areas/area_vampyrium	vampyrium.npc	medium	stem myq6
+npc	16127	myq6_vyrewatch_3	areas/area_vampyrium	vampyrium.npc	medium	stem myq6
+npc	16128	myq6_vyrewatch_4	areas/area_vampyrium	vampyrium.npc	medium	stem myq6
+npc	16129	myq6_vyrewatch_5	areas/area_vampyrium	vampyrium.npc	medium	stem myq6
+npc	16130	myq6_vyrewatch_1_cutscene	areas/area_vampyrium	vampyrium.npc	medium	stem myq6
+npc	16131	myq6_vyrewatch_2_cutscene	areas/area_vampyrium	vampyrium.npc	medium	stem myq6
+npc	16132	myq6_vyrewatch_3_cutscene	areas/area_vampyrium	vampyrium.npc	medium	stem myq6
+npc	16133	myq6_vyrewatch_4_cutscene	areas/area_vampyrium	vampyrium.npc	medium	stem myq6
+npc	16134	myq6_vyrewatch_5_cutscene	areas/area_vampyrium	vampyrium.npc	medium	stem myq6
+npc	16135	myq6_vyrewatch_5_cutscene_2	areas/area_vampyrium	vampyrium.npc	medium	stem myq6
+npc	16136	myq6_vyrewatch_elite	areas/area_vampyrium	vampyrium.npc	medium	stem myq6
+npc	16137	myq6_vyrewatch_elite_2	areas/area_vampyrium	vampyrium.npc	medium	stem myq6
+npc	15723	myq6_vyrewatch_elite_1_postquest	areas/area_vampyrium	vampyrium.npc	medium	stem myq6
+npc	15724	myq6_vyrewatch_elite_1_postquest_vis	areas/area_vampyrium	vampyrium.npc	medium	stem myq6
+npc	15725	myq6_vyrewatch_elite_2_postquest	areas/area_vampyrium	vampyrium.npc	medium	stem myq6
+npc	15726	myq6_vyrewatch_elite_2_postquest_vis	areas/area_vampyrium	vampyrium.npc	medium	stem myq6
+npc	15997	myq6_wyrd_cutscene	areas/area_vampyrium	vampyrium.npc	medium	stem myq6
+npc	15998	myq6_wyrd_cutscene_booth	areas/area_vampyrium	vampyrium.npc	medium	stem myq6
+npc	15995	myq6_wyrd_graveyard	areas/area_vampyrium	vampyrium.npc	medium	stem myq6
+npc	15996	myq6_wyrd_post_combat	areas/area_vampyrium	vampyrium.npc	medium	stem myq6
+loc	7453	kore2_hos_door_open	areas/area_hosidius	hosidius.loc	medium	door placed hosidius; stem kore2_hos
+npc	15999	myq6_wyrd_stage_2_cutscene	areas/area_vampyrium	vampyrium.npc	medium	stem myq6
+npc	16000	myq6_wyrd_stage_2_cutscene_injured	areas/area_vampyrium	vampyrium.npc	medium	stem myq6
+npc	16001	myq6_wyrd_stage_2_cutscene_injured_inactive	areas/area_vampyrium	vampyrium.npc	medium	stem myq6
+npc	16002	myq6_wyrd_stage_2_portal_cutscene	areas/area_vampyrium	vampyrium.npc	medium	stem myq6
+npc	16004	myq6_wyrd_stage_3_cutscene	areas/area_vampyrium	vampyrium.npc	medium	stem myq6
+npc	16003	myq6_wyrd_stage_3_cutscene_transition	areas/area_vampyrium	vampyrium.npc	medium	stem myq6
+npc	16154	myq6_zamorak_monk_1	areas/area_vampyrium	vampyrium.npc	medium	stem myq6
+npc	16155	myq6_zamorak_monk_2	areas/area_vampyrium	vampyrium.npc	medium	stem myq6
+npc	16156	myq6_zamorak_monk_3	areas/area_vampyrium	vampyrium.npc	medium	stem myq6
+npc	3825	myq_pt3_cutscene_werewolf_1	quests/quest_darknessofhallowvale	darknessofhallowvale.npc	medium	stem myq pt3
+npc	3826	myq_pt3_cutscene_werewolf_2	quests/quest_darknessofhallowvale	darknessofhallowvale.npc	medium	stem myq pt3
+npc	3827	myq_pt3_cutscene_werewolf_3	quests/quest_darknessofhallowvale	darknessofhallowvale.npc	medium	stem myq pt3
+npc	3764	myreque_pt3_takeoff_ns_vyrewatch_female_1	quests/quest_darknessofhallowvale	darknessofhallowvale.npc	medium	stem myreque_pt3
+npc	3765	myreque_pt3_takeoff_ns_vyrewatch_female_2	quests/quest_darknessofhallowvale	darknessofhallowvale.npc	medium	stem myreque_pt3
+npc	3766	myreque_pt3_takeoff_ns_vyrewatch_female_3	quests/quest_darknessofhallowvale	darknessofhallowvale.npc	medium	stem myreque_pt3
+npc	3767	myreque_pt3_takeoff_ns_vyrewatch_female_4	quests/quest_darknessofhallowvale	darknessofhallowvale.npc	medium	stem myreque_pt3
+npc	3768	myreque_pt3_takeoff_ns_vyrewatch_male_1	quests/quest_darknessofhallowvale	darknessofhallowvale.npc	medium	stem myreque_pt3
+npc	3769	myreque_pt3_takeoff_ns_vyrewatch_male_2	quests/quest_darknessofhallowvale	darknessofhallowvale.npc	medium	stem myreque_pt3
+npc	3770	myreque_pt3_takeoff_ns_vyrewatch_male_3	quests/quest_darknessofhallowvale	darknessofhallowvale.npc	medium	stem myreque_pt3
+npc	3771	myreque_pt3_takeoff_ns_vyrewatch_male_4	quests/quest_darknessofhallowvale	darknessofhallowvale.npc	medium	stem myreque_pt3
+npc	3713	myreque_pt3_takeoff_vyrewatch_female_1	quests/quest_darknessofhallowvale	darknessofhallowvale.npc	medium	stem myreque_pt3
+npc	3714	myreque_pt3_takeoff_vyrewatch_female_2	quests/quest_darknessofhallowvale	darknessofhallowvale.npc	medium	stem myreque_pt3
+npc	3715	myreque_pt3_takeoff_vyrewatch_female_3	quests/quest_darknessofhallowvale	darknessofhallowvale.npc	medium	stem myreque_pt3
+npc	3716	myreque_pt3_takeoff_vyrewatch_female_4	quests/quest_darknessofhallowvale	darknessofhallowvale.npc	medium	stem myreque_pt3
+npc	3725	myreque_pt3_takeoff_vyrewatch_male_1	quests/quest_darknessofhallowvale	darknessofhallowvale.npc	medium	stem myreque_pt3
+npc	3726	myreque_pt3_takeoff_vyrewatch_male_2	quests/quest_darknessofhallowvale	darknessofhallowvale.npc	medium	stem myreque_pt3
+npc	3727	myreque_pt3_takeoff_vyrewatch_male_3	quests/quest_darknessofhallowvale	darknessofhallowvale.npc	medium	stem myreque_pt3
+npc	3728	myreque_pt3_takeoff_vyrewatch_male_4	quests/quest_darknessofhallowvale	darknessofhallowvale.npc	medium	stem myreque_pt3
+npc	13852	mystery_butler01_vis	quests/quest_deathontheisle	deathontheisle.npc	low	butler; doti head models
+npc	13854	mystery_butler01f_vis	quests/quest_deathontheisle	deathontheisle.npc	low	butler; doti head models
+npc	13856	mystery_butler02_vis	quests/quest_deathontheisle	deathontheisle.npc	low	butler; doti head models
+npc	13858	mystery_butler02f_vis	quests/quest_deathontheisle	deathontheisle.npc	low	butler; doti head models
+npc	13860	mystery_butler03_vis	quests/quest_deathontheisle	deathontheisle.npc	low	butler; doti head models
+npc	13862	mystery_butler03f_vis	quests/quest_deathontheisle	deathontheisle.npc	low	butler; doti head models
+npc	13864	mystery_butler04_vis	quests/quest_deathontheisle	deathontheisle.npc	low	butler; doti head models
+loc	32579	myq4_hideout_exit	quests/quest_tasteofhope	tasteofhope.loc	high	stem myq4; single script folder tasteofhope
+npc	13866	mystery_butler04f_vis	quests/quest_deathontheisle	deathontheisle.npc	low	butler; doti head models
+npc	13868	mystery_butler05_vis	quests/quest_deathontheisle	deathontheisle.npc	low	butler; doti head models
+npc	13870	mystery_butler05f_vis	quests/quest_deathontheisle	deathontheisle.npc	low	butler; doti head models
+npc	8041	myths_guild_dog	areas/area_myths_guild	myths_guild.npc	high	stem myths_guild; placed 38_44
+npc	8039	myths_guild_frem	areas/area_myths_guild	myths_guild.npc	high	stem myths_guild; placed 38_44
+npc	7953	myths_guild_herbalist	areas/area_myths_guild	myths_guild.npc	high	stem myths_guild; placed 38_44
+npc	7954	myths_guild_hero	areas/area_myths_guild	myths_guild.npc	high	stem myths_guild; placed 38_44
+npc	8040	myths_guild_librarian	areas/area_myths_guild	myths_guild.npc	high	stem myths_guild; placed 38_44
+npc	8038	myths_guild_trainer	areas/area_myths_guild	myths_guild.npc	high	stem myths_guild; placed 38_44
+npc	9712	nakasa_jovkai	areas/area_darkmeyer	darkmeyer.npc	medium	vyre noble; family placed darkmeyer
+npc	4417	nasty_tree_choppable	areas/draynor	manor_trees.npc	medium	follows owner nasty_tree in draynor
+npc	3240	nasty_tree_swamp	areas/area_mortmyre	mortmyre.npc	high	placed mortmyre; lostcity mortmyre
+npc	4416	nasty_tree_unchoppable	areas/draynor	manor_trees.npc	medium	follows owner nasty_tree in draynor
+npc	9707	natalidae_shadum	areas/area_darkmeyer	darkmeyer.npc	high	placed darkmeyer; vyre noble family
+npc	14047	naughtyseabird	minigames/game_trawler	trawler.npc	medium	lostcity trawler counterpart
+npc	4280	ned	areas/draynor	draynor.npc	high	placed draynor; lostcity draynor
+npc	14661	nemus_retreat_bartender	areas/area_varlamore	varlamore.npc	low	stem nemus_retreat; varlamore place
+npc	3316	newbiechicken	tutorial	tutorial.npc	high	scripts tutorial; lostcity tutorial
+npc	11277	nex_pet	areas/area_godwars	godwars.npc	low	nex pet; godwars boss
+npc	8141	niete_burthorpe	areas/area_burthorpe	burthorpe.npc	medium	placed burthorpe
+npc	9431	nightmare_blast	bosses/boss_nightmare	nightmare.npc	high	stem nightmare
+npc	9422	nightmare_challenge_blast	bosses/boss_nightmare	nightmare.npc	high	stem nightmare
+npc	377	nightmare_challenge_dead	bosses/boss_nightmare	nightmare.npc	high	stem nightmare
+npc	9424	nightmare_challenge_dying	bosses/boss_nightmare	nightmare.npc	high	stem nightmare
+npc	9466	nightmare_challenge_husk_magic	bosses/boss_nightmare	nightmare.npc	high	stem nightmare
+npc	9467	nightmare_challenge_husk_ranged	bosses/boss_nightmare	nightmare.npc	high	stem nightmare
+npc	9423	nightmare_challenge_initial	bosses/boss_nightmare	nightmare.npc	high	stem nightmare
+npc	9468	nightmare_challenge_parasite	bosses/boss_nightmare	nightmare.npc	high	stem nightmare
+npc	9469	nightmare_challenge_parasite_weak	bosses/boss_nightmare	nightmare.npc	high	stem nightmare
+npc	11153	nightmare_challenge_phase_04	bosses/boss_nightmare	nightmare.npc	high	stem nightmare
+npc	11154	nightmare_challenge_phase_05	bosses/boss_nightmare	nightmare.npc	high	stem nightmare
+npc	9470	nightmare_challenge_sleepwalker	bosses/boss_nightmare	nightmare.npc	high	stem nightmare
+npc	11155	nightmare_challenge_weak_phase_04	bosses/boss_nightmare	nightmare.npc	high	stem nightmare
+npc	378	nightmare_dead	bosses/boss_nightmare	nightmare.npc	high	stem nightmare
+npc	9433	nightmare_dying	bosses/boss_nightmare	nightmare.npc	high	stem nightmare
+loc	13475	swan_opendoor_r	doors	doors.loc	medium	follows owner swan_door_r in doors
+npc	9461	nightmare_entry_open	bosses/boss_nightmare	nightmare.npc	high	stem nightmare
+npc	9462	nightmare_entry_closed_01	bosses/boss_nightmare	nightmare.npc	high	stem nightmare
+npc	9463	nightmare_entry_closed_02	bosses/boss_nightmare	nightmare.npc	high	stem nightmare
+npc	9464	nightmare_entry_closed_03	bosses/boss_nightmare	nightmare.npc	high	stem nightmare
+npc	9460	nightmare_entry_ready	bosses/boss_nightmare	nightmare.npc	high	stem nightmare; placed 59_152
+npc	9454	nightmare_husk_magic	bosses/boss_nightmare	nightmare.npc	high	stem nightmare
+npc	9455	nightmare_husk_ranged	bosses/boss_nightmare	nightmare.npc	high	stem nightmare
+npc	9432	nightmare_initial	bosses/boss_nightmare	nightmare.npc	high	stem nightmare
+npc	9458	nightmare_outer_ghost	bosses/boss_nightmare	nightmare.npc	high	stem nightmare
+npc	9452	nightmare_parasite	bosses/boss_nightmare	nightmare.npc	high	stem nightmare
+npc	9453	nightmare_parasite_weak	bosses/boss_nightmare	nightmare.npc	high	stem nightmare
+npc	9399	nightmare_pet	bosses/boss_nightmare	nightmare.npc	high	stem nightmare
+npc	8541	nightmare_pet_parasite	bosses/boss_nightmare	nightmare.npc	high	stem nightmare
+npc	9446	nightmare_sleepwalker_1	bosses/boss_nightmare	nightmare.npc	high	stem nightmare
+npc	9447	nightmare_sleepwalker_2	bosses/boss_nightmare	nightmare.npc	high	stem nightmare
+npc	9448	nightmare_sleepwalker_3	bosses/boss_nightmare	nightmare.npc	high	stem nightmare
+npc	9449	nightmare_sleepwalker_4	bosses/boss_nightmare	nightmare.npc	high	stem nightmare
+npc	9450	nightmare_sleepwalker_5	bosses/boss_nightmare	nightmare.npc	high	stem nightmare
+npc	9451	nightmare_sleepwalker_6	bosses/boss_nightmare	nightmare.npc	high	stem nightmare
+npc	9800	nightmare_sleepwalker_control	bosses/boss_nightmare	nightmare.npc	high	stem nightmare
+npc	1029	nightmare_sleepwalker_pre1	bosses/boss_nightmare	nightmare.npc	high	stem nightmare
+npc	9695	noctillion_lugosi	areas/area_darkmeyer	darkmeyer.npc	high	placed darkmeyer; vyre noble family
+npc	3318	noobbanker	tutorial	tutorial.npc	high	placed tutorial; lostcity tutorial
+npc	8116	not_bob	macro_evil_bob_island	macro_evil_bob_island.npc	low	evil bob cat models
+npc	8117	not_bob_cutscene	macro_evil_bob_island	macro_evil_bob_island.npc	low	evil bob cat models
+npc	8692	noterazzo	areas/area_wilderness	bandit_camp.npc	high	placed wilderness; lostcity bandit_camp
+npc	15455	npc_boat_pirate_captain	sailing	sailing.npc	medium	boat pirate; sailing system
+npc	15456	npc_boat_pirate_melee	sailing	sailing.npc	medium	boat pirate; sailing system
+npc	14239	npc_dog_gus	areas/area_varlamore	varlamore.npc	low	vmq dog model
+npc	14240	npc_dog_gus_vis	areas/area_varlamore	varlamore.npc	low	vmq dog model
+npc	2104	npc_ork_update01	quests/quest_fairytale1	fairytale1.npc	low	used_by fairy godfather army
+npc	2105	npc_ork_update02	quests/quest_fairytale1	fairytale1.npc	low	same family as godfather army orks
+npc	2106	npc_ork_update03	quests/quest_fairytale1	fairytale1.npc	low	used_by fairy godfather army
+npc	2107	npc_ork_update04	quests/quest_fairytale1	fairytale1.npc	low	same family as godfather army orks
 npc	11473	ntk_tarik_nospots	stay	-	low	no placement; unknown ntk code
-obj	29080	4dosemoonlightpotion	skill_herblore	configs/herblore.obj	medium	potion obj; herblore product
-npc	1400	nulodion	quests/quest_mcannon	configs/mcannon.npc	high	scripts mcannon; lostcity mcannon
-npc	8686	nurmof	areas/area_falador	configs/falador.npc	high	placed falador; lostcity falador
-npc	6327	nzone_agrith_naar_hard	minigames/minigame_nightmarezone	configs/nightmarezone.npc	high	stem nzone
-npc	6388	nzone_agrith_naar_normal	minigames/minigame_nightmarezone	configs/nightmarezone.npc	high	stem nzone
-npc	8529	nzone_arceuusquest_soul_hard	minigames/minigame_nightmarezone	configs/nightmarezone.npc	high	stem nzone
-npc	8528	nzone_arceuusquest_soul_normal	minigames/minigame_nightmarezone	configs/nightmarezone.npc	high	stem nzone
-npc	6293	nzone_arena_bouncer_hard	minigames/minigame_nightmarezone	configs/nightmarezone.npc	high	stem nzone
-npc	6355	nzone_arena_bouncer_normal	minigames/minigame_nightmarezone	configs/nightmarezone.npc	high	stem nzone
-npc	6299	nzone_black_knight_titan_hard	minigames/minigame_nightmarezone	configs/nightmarezone.npc	high	stem nzone
-npc	6360	nzone_black_knight_titan_normal	minigames/minigame_nightmarezone	configs/nightmarezone.npc	high	stem nzone
-npc	1128	nzone_blooddiamond_vampirewarrior_hard	minigames/minigame_nightmarezone	configs/nightmarezone.npc	high	stem nzone
-npc	6344	nzone_blooddiamond_vampirewarrior_normal	minigames/minigame_nightmarezone	configs/nightmarezone.npc	high	stem nzone
-npc	1126	nzone_brain_barrel_chest_hard	minigames/minigame_nightmarezone	configs/nightmarezone.npc	high	stem nzone
-npc	6342	nzone_brain_barrel_chest_normal	minigames/minigame_nightmarezone	configs/nightmarezone.npc	high	stem nzone
-npc	6306	nzone_chickenquest_evil_chicken_hard	minigames/minigame_nightmarezone	configs/nightmarezone.npc	high	stem nzone
-npc	6367	nzone_chickenquest_evil_chicken_normal	minigames/minigame_nightmarezone	configs/nightmarezone.npc	high	stem nzone
-npc	6292	nzone_chronozon_hard	minigames/minigame_nightmarezone	configs/nightmarezone.npc	high	stem nzone
-npc	6354	nzone_chronozon_normal	minigames/minigame_nightmarezone	configs/nightmarezone.npc	high	stem nzone
-npc	1127	nzone_contact_scarab_boss_hard	minigames/minigame_nightmarezone	configs/nightmarezone.npc	high	stem nzone
-npc	6343	nzone_contact_scarab_boss_normal	minigames/minigame_nightmarezone	configs/nightmarezone.npc	high	stem nzone
-npc	7948	nzone_corsaircurse_navigator_hard	minigames/minigame_nightmarezone	configs/nightmarezone.npc	high	stem nzone
-npc	7949	nzone_corsaircurse_navigator_normal	minigames/minigame_nightmarezone	configs/nightmarezone.npc	high	stem nzone
-npc	6332	nzone_count_draynor_hard	minigames/minigame_nightmarezone	configs/nightmarezone.npc	high	stem nzone
-npc	6340	nzone_cow_hard	minigames/minigame_nightmarezone	configs/nightmarezone.npc	high	stem nzone
-npc	6401	nzone_cow_normal	minigames/minigame_nightmarezone	configs/nightmarezone.npc	high	stem nzone
-npc	6120	nzone_dream_everlasting_hard	minigames/minigame_nightmarezone	configs/nightmarezone.npc	high	stem nzone
-npc	6351	nzone_dream_everlasting_normal	minigames/minigame_nightmarezone	configs/nightmarezone.npc	high	stem nzone
-npc	6119	nzone_dream_inadequacy_hard	minigames/minigame_nightmarezone	configs/nightmarezone.npc	high	stem nzone
-npc	6350	nzone_dream_inadequacy_normal	minigames/minigame_nightmarezone	configs/nightmarezone.npc	high	stem nzone
-npc	6121	nzone_dream_untouchable_hard	minigames/minigame_nightmarezone	configs/nightmarezone.npc	high	stem nzone
-npc	6352	nzone_dream_untouchable_normal	minigames/minigame_nightmarezone	configs/nightmarezone.npc	high	stem nzone
-npc	6118	nzone_elvarg_hard	minigames/minigame_nightmarezone	configs/nightmarezone.npc	high	stem nzone
-npc	6291	nzone_fairy_tanglefoot_hard	minigames/minigame_nightmarezone	configs/nightmarezone.npc	high	stem nzone
-npc	6353	nzone_fairy_tanglefoot_normal	minigames/minigame_nightmarezone	configs/nightmarezone.npc	high	stem nzone
-npc	1134	nzone_fd_damis_normal_hard	minigames/minigame_nightmarezone	configs/nightmarezone.npc	high	stem nzone
-obj	23619	br_morrigans_javelin	skill_combat	configs/combat.obj	medium	single script folder skill_combat
-npc	6346	nzone_fd_damis_normal_normal	minigames/minigame_nightmarezone	configs/nightmarezone.npc	high	stem nzone
-npc	1135	nzone_fd_damis_tougher_hard	minigames/minigame_nightmarezone	configs/nightmarezone.npc	high	stem nzone
-npc	6347	nzone_fd_damis_tougher_normal	minigames/minigame_nightmarezone	configs/nightmarezone.npc	high	stem nzone
-npc	4115	nzone_firediamond_firewarrior_hard	minigames/minigame_nightmarezone	configs/nightmarezone.npc	high	stem nzone
-npc	6348	nzone_firediamond_firewarrior_normal	minigames/minigame_nightmarezone	configs/nightmarezone.npc	high	stem nzone
-npc	6294	nzone_fris_troll_king_true_hard	minigames/minigame_nightmarezone	configs/nightmarezone.npc	high	stem nzone
-npc	6356	nzone_fris_troll_king_true_normal	minigames/minigame_nightmarezone	configs/nightmarezone.npc	high	stem nzone
-npc	10492	nzone_ga_beast_hard	minigames/minigame_nightmarezone	configs/nightmarezone.npc	high	stem nzone
-npc	10493	nzone_ga_beast_normal	minigames/minigame_nightmarezone	configs/nightmarezone.npc	high	stem nzone
-npc	6295	nzone_grandtree_blackdemon_hard	minigames/minigame_nightmarezone	configs/nightmarezone.npc	high	stem nzone
-npc	6357	nzone_grandtree_blackdemon_normal	minigames/minigame_nightmarezone	configs/nightmarezone.npc	high	stem nzone
-npc	6297	nzone_grim_glod_hard	minigames/minigame_nightmarezone	configs/nightmarezone.npc	high	stem nzone
-npc	6358	nzone_grim_glod_normal	minigames/minigame_nightmarezone	configs/nightmarezone.npc	high	stem nzone
-npc	6298	nzone_hauntedmine_boss_ghost_hard	minigames/minigame_nightmarezone	configs/nightmarezone.npc	high	stem nzone
-npc	6359	nzone_hauntedmine_boss_ghost_normal	minigames/minigame_nightmarezone	configs/nightmarezone.npc	high	stem nzone
-npc	6300	nzone_horror_dagganoth_air_hard	minigames/minigame_nightmarezone	configs/nightmarezone.npc	high	stem nzone
-npc	6361	nzone_horror_dagganoth_air_normal	minigames/minigame_nightmarezone	configs/nightmarezone.npc	high	stem nzone
-npc	6303	nzone_horror_dagganoth_earth_hard	minigames/minigame_nightmarezone	configs/nightmarezone.npc	high	stem nzone
-npc	6364	nzone_horror_dagganoth_earth_normal	minigames/minigame_nightmarezone	configs/nightmarezone.npc	high	stem nzone
-npc	6302	nzone_horror_dagganoth_fire_hard	minigames/minigame_nightmarezone	configs/nightmarezone.npc	high	stem nzone
-npc	6363	nzone_horror_dagganoth_fire_normal	minigames/minigame_nightmarezone	configs/nightmarezone.npc	high	stem nzone
-npc	6305	nzone_horror_dagganoth_melee_hard	minigames/minigame_nightmarezone	configs/nightmarezone.npc	high	stem nzone
-npc	6366	nzone_horror_dagganoth_melee_normal	minigames/minigame_nightmarezone	configs/nightmarezone.npc	high	stem nzone
-npc	6304	nzone_horror_dagganoth_ranged_hard	minigames/minigame_nightmarezone	configs/nightmarezone.npc	high	stem nzone
-npc	6365	nzone_horror_dagganoth_ranged_normal	minigames/minigame_nightmarezone	configs/nightmarezone.npc	high	stem nzone
-npc	6301	nzone_horror_dagganoth_water_hard	minigames/minigame_nightmarezone	configs/nightmarezone.npc	high	stem nzone
-npc	6362	nzone_horror_dagganoth_water_normal	minigames/minigame_nightmarezone	configs/nightmarezone.npc	high	stem nzone
-npc	7894	nzone_hosidiusquest_snake_hard	minigames/minigame_nightmarezone	configs/nightmarezone.npc	high	stem nzone
-npc	7895	nzone_hosidiusquest_snake_normal	minigames/minigame_nightmarezone	configs/nightmarezone.npc	high	stem nzone
-npc	6307	nzone_hundred_culinaromancer_final_hard	minigames/minigame_nightmarezone	configs/nightmarezone.npc	high	stem nzone
-npc	6368	nzone_hundred_culinaromancer_final_normal	minigames/minigame_nightmarezone	configs/nightmarezone.npc	high	stem nzone
-npc	6308	nzone_hundred_minion1_hard	minigames/minigame_nightmarezone	configs/nightmarezone.npc	high	stem nzone
-npc	6369	nzone_hundred_minion1_normal	minigames/minigame_nightmarezone	configs/nightmarezone.npc	high	stem nzone
-npc	6309	nzone_hundred_minion2_hard	minigames/minigame_nightmarezone	configs/nightmarezone.npc	high	stem nzone
-npc	6370	nzone_hundred_minion2_normal	minigames/minigame_nightmarezone	configs/nightmarezone.npc	high	stem nzone
-npc	6310	nzone_hundred_minion3_hard	minigames/minigame_nightmarezone	configs/nightmarezone.npc	high	stem nzone
-npc	6371	nzone_hundred_minion3_normal	minigames/minigame_nightmarezone	configs/nightmarezone.npc	high	stem nzone
-npc	6311	nzone_hundred_minion4_hard	minigames/minigame_nightmarezone	configs/nightmarezone.npc	high	stem nzone
-npc	6372	nzone_hundred_minion4_normal	minigames/minigame_nightmarezone	configs/nightmarezone.npc	high	stem nzone
-npc	6312	nzone_hundred_minion5_air_hard	minigames/minigame_nightmarezone	configs/nightmarezone.npc	high	stem nzone
-npc	6373	nzone_hundred_minion5_air_normal	minigames/minigame_nightmarezone	configs/nightmarezone.npc	high	stem nzone
-npc	6317	nzone_hundred_minion5_earth_hard	minigames/minigame_nightmarezone	configs/nightmarezone.npc	high	stem nzone
-npc	6378	nzone_hundred_minion5_earth_normal	minigames/minigame_nightmarezone	configs/nightmarezone.npc	high	stem nzone
-npc	6315	nzone_hundred_minion5_fire_hard	minigames/minigame_nightmarezone	configs/nightmarezone.npc	high	stem nzone
-npc	6376	nzone_hundred_minion5_fire_normal	minigames/minigame_nightmarezone	configs/nightmarezone.npc	high	stem nzone
-npc	6313	nzone_hundred_minion5_melee_hard	minigames/minigame_nightmarezone	configs/nightmarezone.npc	high	stem nzone
-npc	6374	nzone_hundred_minion5_melee_normal	minigames/minigame_nightmarezone	configs/nightmarezone.npc	high	stem nzone
-npc	6316	nzone_hundred_minion5_ranged_hard	minigames/minigame_nightmarezone	configs/nightmarezone.npc	high	stem nzone
-npc	6377	nzone_hundred_minion5_ranged_normal	minigames/minigame_nightmarezone	configs/nightmarezone.npc	high	stem nzone
-npc	6314	nzone_hundred_minion5_water_hard	minigames/minigame_nightmarezone	configs/nightmarezone.npc	high	stem nzone
-npc	6375	nzone_hundred_minion5_water_normal	minigames/minigame_nightmarezone	configs/nightmarezone.npc	high	stem nzone
-npc	1129	nzone_icediamond_icewarrior_hard	minigames/minigame_nightmarezone	configs/nightmarezone.npc	high	stem nzone
-npc	6345	nzone_icediamond_icewarrior_normal	minigames/minigame_nightmarezone	configs/nightmarezone.npc	high	stem nzone
-npc	6329	nzone_khazard_warlord_hard	minigames/minigame_nightmarezone	configs/nightmarezone.npc	high	stem nzone
-npc	6390	nzone_khazard_warlord_normal	minigames/minigame_nightmarezone	configs/nightmarezone.npc	high	stem nzone
-npc	6322	nzone_mdaughter_bearman_fighter_hard	minigames/minigame_nightmarezone	configs/nightmarezone.npc	high	stem nzone
-npc	6383	nzone_mdaughter_bearman_fighter_normal	minigames/minigame_nightmarezone	configs/nightmarezone.npc	high	stem nzone
-npc	6321	nzone_mm_demon_hard	minigames/minigame_nightmarezone	configs/nightmarezone.npc	high	stem nzone
-npc	6382	nzone_mm_demon_normal	minigames/minigame_nightmarezone	configs/nightmarezone.npc	high	stem nzone
+obj	29080	4dosemoonlightpotion	skill_herblore	herblore.obj	medium	potion obj; herblore product
+npc	1400	nulodion	quests/quest_mcannon	mcannon.npc	high	scripts mcannon; lostcity mcannon
+npc	8686	nurmof	areas/area_falador	falador.npc	high	placed falador; lostcity falador
+npc	6327	nzone_agrith_naar_hard	minigames/minigame_nightmarezone	nightmarezone.npc	high	stem nzone
+npc	6388	nzone_agrith_naar_normal	minigames/minigame_nightmarezone	nightmarezone.npc	high	stem nzone
+npc	8529	nzone_arceuusquest_soul_hard	minigames/minigame_nightmarezone	nightmarezone.npc	high	stem nzone
+npc	8528	nzone_arceuusquest_soul_normal	minigames/minigame_nightmarezone	nightmarezone.npc	high	stem nzone
+npc	6293	nzone_arena_bouncer_hard	minigames/minigame_nightmarezone	nightmarezone.npc	high	stem nzone
+npc	6355	nzone_arena_bouncer_normal	minigames/minigame_nightmarezone	nightmarezone.npc	high	stem nzone
+npc	6299	nzone_black_knight_titan_hard	minigames/minigame_nightmarezone	nightmarezone.npc	high	stem nzone
+npc	6360	nzone_black_knight_titan_normal	minigames/minigame_nightmarezone	nightmarezone.npc	high	stem nzone
+npc	1128	nzone_blooddiamond_vampirewarrior_hard	minigames/minigame_nightmarezone	nightmarezone.npc	high	stem nzone
+npc	6344	nzone_blooddiamond_vampirewarrior_normal	minigames/minigame_nightmarezone	nightmarezone.npc	high	stem nzone
+npc	1126	nzone_brain_barrel_chest_hard	minigames/minigame_nightmarezone	nightmarezone.npc	high	stem nzone
+npc	6342	nzone_brain_barrel_chest_normal	minigames/minigame_nightmarezone	nightmarezone.npc	high	stem nzone
+npc	6306	nzone_chickenquest_evil_chicken_hard	minigames/minigame_nightmarezone	nightmarezone.npc	high	stem nzone
+npc	6367	nzone_chickenquest_evil_chicken_normal	minigames/minigame_nightmarezone	nightmarezone.npc	high	stem nzone
+npc	6292	nzone_chronozon_hard	minigames/minigame_nightmarezone	nightmarezone.npc	high	stem nzone
+npc	6354	nzone_chronozon_normal	minigames/minigame_nightmarezone	nightmarezone.npc	high	stem nzone
+npc	1127	nzone_contact_scarab_boss_hard	minigames/minigame_nightmarezone	nightmarezone.npc	high	stem nzone
+npc	6343	nzone_contact_scarab_boss_normal	minigames/minigame_nightmarezone	nightmarezone.npc	high	stem nzone
+npc	7948	nzone_corsaircurse_navigator_hard	minigames/minigame_nightmarezone	nightmarezone.npc	high	stem nzone
+npc	7949	nzone_corsaircurse_navigator_normal	minigames/minigame_nightmarezone	nightmarezone.npc	high	stem nzone
+npc	6332	nzone_count_draynor_hard	minigames/minigame_nightmarezone	nightmarezone.npc	high	stem nzone
+npc	6340	nzone_cow_hard	minigames/minigame_nightmarezone	nightmarezone.npc	high	stem nzone
+npc	6401	nzone_cow_normal	minigames/minigame_nightmarezone	nightmarezone.npc	high	stem nzone
+npc	6120	nzone_dream_everlasting_hard	minigames/minigame_nightmarezone	nightmarezone.npc	high	stem nzone
+npc	6351	nzone_dream_everlasting_normal	minigames/minigame_nightmarezone	nightmarezone.npc	high	stem nzone
+npc	6119	nzone_dream_inadequacy_hard	minigames/minigame_nightmarezone	nightmarezone.npc	high	stem nzone
+npc	6350	nzone_dream_inadequacy_normal	minigames/minigame_nightmarezone	nightmarezone.npc	high	stem nzone
+npc	6121	nzone_dream_untouchable_hard	minigames/minigame_nightmarezone	nightmarezone.npc	high	stem nzone
+npc	6352	nzone_dream_untouchable_normal	minigames/minigame_nightmarezone	nightmarezone.npc	high	stem nzone
+npc	6118	nzone_elvarg_hard	minigames/minigame_nightmarezone	nightmarezone.npc	high	stem nzone
+npc	6291	nzone_fairy_tanglefoot_hard	minigames/minigame_nightmarezone	nightmarezone.npc	high	stem nzone
+npc	6353	nzone_fairy_tanglefoot_normal	minigames/minigame_nightmarezone	nightmarezone.npc	high	stem nzone
+npc	1134	nzone_fd_damis_normal_hard	minigames/minigame_nightmarezone	nightmarezone.npc	high	stem nzone
+obj	23619	br_morrigans_javelin	skill_combat	combat.obj	medium	single script folder skill_combat
+npc	6346	nzone_fd_damis_normal_normal	minigames/minigame_nightmarezone	nightmarezone.npc	high	stem nzone
+npc	1135	nzone_fd_damis_tougher_hard	minigames/minigame_nightmarezone	nightmarezone.npc	high	stem nzone
+npc	6347	nzone_fd_damis_tougher_normal	minigames/minigame_nightmarezone	nightmarezone.npc	high	stem nzone
+npc	4115	nzone_firediamond_firewarrior_hard	minigames/minigame_nightmarezone	nightmarezone.npc	high	stem nzone
+npc	6348	nzone_firediamond_firewarrior_normal	minigames/minigame_nightmarezone	nightmarezone.npc	high	stem nzone
+npc	6294	nzone_fris_troll_king_true_hard	minigames/minigame_nightmarezone	nightmarezone.npc	high	stem nzone
+npc	6356	nzone_fris_troll_king_true_normal	minigames/minigame_nightmarezone	nightmarezone.npc	high	stem nzone
+npc	10492	nzone_ga_beast_hard	minigames/minigame_nightmarezone	nightmarezone.npc	high	stem nzone
+npc	10493	nzone_ga_beast_normal	minigames/minigame_nightmarezone	nightmarezone.npc	high	stem nzone
+npc	6295	nzone_grandtree_blackdemon_hard	minigames/minigame_nightmarezone	nightmarezone.npc	high	stem nzone
+npc	6357	nzone_grandtree_blackdemon_normal	minigames/minigame_nightmarezone	nightmarezone.npc	high	stem nzone
+npc	6297	nzone_grim_glod_hard	minigames/minigame_nightmarezone	nightmarezone.npc	high	stem nzone
+npc	6358	nzone_grim_glod_normal	minigames/minigame_nightmarezone	nightmarezone.npc	high	stem nzone
+npc	6298	nzone_hauntedmine_boss_ghost_hard	minigames/minigame_nightmarezone	nightmarezone.npc	high	stem nzone
+npc	6359	nzone_hauntedmine_boss_ghost_normal	minigames/minigame_nightmarezone	nightmarezone.npc	high	stem nzone
+npc	6300	nzone_horror_dagganoth_air_hard	minigames/minigame_nightmarezone	nightmarezone.npc	high	stem nzone
+npc	6361	nzone_horror_dagganoth_air_normal	minigames/minigame_nightmarezone	nightmarezone.npc	high	stem nzone
+npc	6303	nzone_horror_dagganoth_earth_hard	minigames/minigame_nightmarezone	nightmarezone.npc	high	stem nzone
+npc	6364	nzone_horror_dagganoth_earth_normal	minigames/minigame_nightmarezone	nightmarezone.npc	high	stem nzone
+npc	6302	nzone_horror_dagganoth_fire_hard	minigames/minigame_nightmarezone	nightmarezone.npc	high	stem nzone
+npc	6363	nzone_horror_dagganoth_fire_normal	minigames/minigame_nightmarezone	nightmarezone.npc	high	stem nzone
+npc	6305	nzone_horror_dagganoth_melee_hard	minigames/minigame_nightmarezone	nightmarezone.npc	high	stem nzone
+npc	6366	nzone_horror_dagganoth_melee_normal	minigames/minigame_nightmarezone	nightmarezone.npc	high	stem nzone
+npc	6304	nzone_horror_dagganoth_ranged_hard	minigames/minigame_nightmarezone	nightmarezone.npc	high	stem nzone
+npc	6365	nzone_horror_dagganoth_ranged_normal	minigames/minigame_nightmarezone	nightmarezone.npc	high	stem nzone
+npc	6301	nzone_horror_dagganoth_water_hard	minigames/minigame_nightmarezone	nightmarezone.npc	high	stem nzone
+npc	6362	nzone_horror_dagganoth_water_normal	minigames/minigame_nightmarezone	nightmarezone.npc	high	stem nzone
+npc	7894	nzone_hosidiusquest_snake_hard	minigames/minigame_nightmarezone	nightmarezone.npc	high	stem nzone
+npc	7895	nzone_hosidiusquest_snake_normal	minigames/minigame_nightmarezone	nightmarezone.npc	high	stem nzone
+npc	6307	nzone_hundred_culinaromancer_final_hard	minigames/minigame_nightmarezone	nightmarezone.npc	high	stem nzone
+npc	6368	nzone_hundred_culinaromancer_final_normal	minigames/minigame_nightmarezone	nightmarezone.npc	high	stem nzone
+npc	6308	nzone_hundred_minion1_hard	minigames/minigame_nightmarezone	nightmarezone.npc	high	stem nzone
+npc	6369	nzone_hundred_minion1_normal	minigames/minigame_nightmarezone	nightmarezone.npc	high	stem nzone
+npc	6309	nzone_hundred_minion2_hard	minigames/minigame_nightmarezone	nightmarezone.npc	high	stem nzone
+npc	6370	nzone_hundred_minion2_normal	minigames/minigame_nightmarezone	nightmarezone.npc	high	stem nzone
+npc	6310	nzone_hundred_minion3_hard	minigames/minigame_nightmarezone	nightmarezone.npc	high	stem nzone
+npc	6371	nzone_hundred_minion3_normal	minigames/minigame_nightmarezone	nightmarezone.npc	high	stem nzone
+npc	6311	nzone_hundred_minion4_hard	minigames/minigame_nightmarezone	nightmarezone.npc	high	stem nzone
+npc	6372	nzone_hundred_minion4_normal	minigames/minigame_nightmarezone	nightmarezone.npc	high	stem nzone
+npc	6312	nzone_hundred_minion5_air_hard	minigames/minigame_nightmarezone	nightmarezone.npc	high	stem nzone
+npc	6373	nzone_hundred_minion5_air_normal	minigames/minigame_nightmarezone	nightmarezone.npc	high	stem nzone
+npc	6317	nzone_hundred_minion5_earth_hard	minigames/minigame_nightmarezone	nightmarezone.npc	high	stem nzone
+npc	6378	nzone_hundred_minion5_earth_normal	minigames/minigame_nightmarezone	nightmarezone.npc	high	stem nzone
+npc	6315	nzone_hundred_minion5_fire_hard	minigames/minigame_nightmarezone	nightmarezone.npc	high	stem nzone
+npc	6376	nzone_hundred_minion5_fire_normal	minigames/minigame_nightmarezone	nightmarezone.npc	high	stem nzone
+npc	6313	nzone_hundred_minion5_melee_hard	minigames/minigame_nightmarezone	nightmarezone.npc	high	stem nzone
+npc	6374	nzone_hundred_minion5_melee_normal	minigames/minigame_nightmarezone	nightmarezone.npc	high	stem nzone
+npc	6316	nzone_hundred_minion5_ranged_hard	minigames/minigame_nightmarezone	nightmarezone.npc	high	stem nzone
+npc	6377	nzone_hundred_minion5_ranged_normal	minigames/minigame_nightmarezone	nightmarezone.npc	high	stem nzone
+npc	6314	nzone_hundred_minion5_water_hard	minigames/minigame_nightmarezone	nightmarezone.npc	high	stem nzone
+npc	6375	nzone_hundred_minion5_water_normal	minigames/minigame_nightmarezone	nightmarezone.npc	high	stem nzone
+npc	1129	nzone_icediamond_icewarrior_hard	minigames/minigame_nightmarezone	nightmarezone.npc	high	stem nzone
+npc	6345	nzone_icediamond_icewarrior_normal	minigames/minigame_nightmarezone	nightmarezone.npc	high	stem nzone
+npc	6329	nzone_khazard_warlord_hard	minigames/minigame_nightmarezone	nightmarezone.npc	high	stem nzone
+npc	6390	nzone_khazard_warlord_normal	minigames/minigame_nightmarezone	nightmarezone.npc	high	stem nzone
+npc	6322	nzone_mdaughter_bearman_fighter_hard	minigames/minigame_nightmarezone	nightmarezone.npc	high	stem nzone
+npc	6383	nzone_mdaughter_bearman_fighter_normal	minigames/minigame_nightmarezone	nightmarezone.npc	high	stem nzone
+npc	6321	nzone_mm_demon_hard	minigames/minigame_nightmarezone	nightmarezone.npc	high	stem nzone
+npc	6382	nzone_mm_demon_normal	minigames/minigame_nightmarezone	nightmarezone.npc	high	stem nzone

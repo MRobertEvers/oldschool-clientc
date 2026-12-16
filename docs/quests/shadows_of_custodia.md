@@ -12,4 +12,4 @@ Legs: notice board (Auburn Pub) -> Marcus/bartender/shopkeeper/Ictus/Ariadna -> 
 Ictus first) -> wall, puddle, plank (rod) -> parents with cloth -> Stalker Den, injured boy ->
 parents, wall reinforce + 4 willow longbows to Ariadna -> Etz/Shas upstairs -> Antos, 3 strange
 creatures (level 93, 100 hp, crush + bleed) -> Ariadna. No cutscene (docs/quests/cutscenes/TRIAGE.tsv).
-Port: server/scripts/osrs243/quests/quest_shadowsofcustodia (rs2, npc, spawn); ladder in docs/quests/ladders/.
+Port: scripts/quests/quest_shadowsofcustodia/osrs243 (rs2, npc, spawn); ladder in docs/quests/ladders/.

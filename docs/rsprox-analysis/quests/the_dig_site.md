@@ -1,7 +1,7 @@
 # The Dig Site — RSProx index 4446 and 4447
 
 > **Layout note (2026-12-15).** Parts of this page predate the current content layout: every
-> record is now authored whole in one home under `server/scripts/<rev>/<area or feature>/configs/`,
+> record is now authored whole in one home under `scripts/<area or feature>/<rev>/`,
 > named by `pack/<world>/<type>.packsources` (docs/PACK_REVCONFIG.md, "The content layout as it is").
 > Where it names a `configs/<rev>/all.<type>` export, a `*.generated.<type>` layer or a tracked
 > `_unpack`, read the record in its home; a server-only param is a `server_param=` line.
@@ -30,9 +30,9 @@ them.
 **Ours:** `quests/quest_itexam/` (scripts `quest_itexam.rs2`, `examiner.rs2`, `student1..3.rs2`,
 `archaeological_expert.rs2`, `researcher.rs2` (new), `panning_guide.rs2`, `digsite_workman.rs2`,
 `private_dig_worker.rs2`, `area_digsite.rs2`, `area_exam_centre.rs2`, `itexam_chemistry.rs2`,
-`itexam_journal.rs2`); `areas/area_varrock/scripts/curator.rs2` (the stamp, the menu);
-`general_use/scripts/chests.rs2` (the Exam Centre's chests); `skill_magic/scripts/spells/
-teleport_scroll.rs2` (the Digsite scroll); `areas/world/configs/m52_52.spawn`, `m52_153.spawn`;
+`itexam_journal.rs2`); `areas/area_varrock/osrs243/curator.rs2` (the stamp, the menu);
+`general_use/osrs243/chests.rs2` (the Exam Centre's chests); `skill_magic/osrs243/spells/
+teleport_scroll.rs2` (the Digsite scroll); `areas/world/osrs243/m52_52.spawn`, `m52_153.spawn`;
 `npc/configs/npc_movement.generated.npc` (Terry Balando).
 
 **Tests:** `test/quests/itexam.lua` (scriptrun, the recorded flow), `test/quests/_journals.lua`

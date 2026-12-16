@@ -71,7 +71,7 @@ Verify `ToriRSServer_Pack --check-only` + `make -C src torirsserver-scripts`. Ma
 
 - plan created: wiki Magic + Standard/Ancient/Lunar/Arceuus; LC utility+F2P combat live; gaps → M1–M10; dedicated magic loop (does not use general skills_port selection).
 - M1 done: LC `player_magic.rs2` members debuff/bind family. Added `apnpct` for snare/entangle/vuln/enfeeble/stun; combat dbrows for vuln/enfeeble/stun (`magic_spellbook:*`, no synth). Scripts green; pack 0 errors. Sibling gauntlet compile blockers fixed (varp rename vs cache varbit, hunllef stub/anims, healstat→stat_heal) — not parked.
-- M2 done: wiki Magic potion +4; `player/scripts/consumption/magic_potion.rs2` dose ladder. Battlemage/divine deferred. Next = M3 Crumble.
+- M2 done: wiki Magic potion +4; `player/osrs243/consumption/magic_potion.rs2` dose ladder. Battlemage/divine deferred. Next = M3 Crumble.
 - M3 done: LC `crumble_undead.rs2` → `spells/crumble_undead.rs2` + combat dbrow; `undead` in `combat.param`; `apply_param` hosts `undead`; seed `undead.npc` overlays. Scripts green; pack 0 errors. Next = M4 god/iban.
 - M4 done: LC god/iban → `spells/god_iban.rs2` + combat dbrows; `%iban_staff_charges` authored; Arena unlock via `%saramage`/`%guthmage`/`%zamomage` + `mage_arena` zone; charge cape ×1.5; npc_statsub deferred. Next = M5 utility.
 - M5 done: `oc_cost`/`oc_members` already hosted (`torirs_server_ops_obj.c`). Bones to Peaches as `^bones_to_peaches` + `magic_spellbook:bones_peaches` (MTA unlock gate); Magic Dart (`^magic_dart=54`, Slayer 55 / slayer staff, maxhit floor(Magic/10)+10). Deferred: teleother/teleblock (PvP/#2), house/ape/kourend/fortis teles, enchant6/xbow. Scripts green; pack 0 errors. Sibling: stub `[softtimer,gauntlet_floor_tick]` (not parked). Next = M6 autocast.

@@ -1,7 +1,7 @@
 # Character Summary (`account_summary_sidepanel` 712): what the server owes
 
 > **Layout note (2026-12-15).** Parts of this page predate the current content layout: every
-> record is now authored whole in one home under `server/scripts/<rev>/<area or feature>/configs/`,
+> record is now authored whole in one home under `scripts/<area or feature>/<rev>/`,
 > named by `pack/<world>/<type>.packsources` (docs/PACK_REVCONFIG.md, "The content layout as it is").
 > Where it names a `configs/<rev>/all.<type>` export, a `*.generated.<type>` layer or a tracked
 > `_unpack`, read the record in its home; a server-only param is a `server_param=` line.
@@ -9,7 +9,7 @@
 > **LANDED 2026-08-03.** The sidepanel already drew (clientscript 3174 →
 > 3310). What was missing was arming `summary_click_layer` and the server
 > state behind every counter the draw reads. Content lives under
-> `server/scripts/osrs243/interface_summary/` plus the feature packages named below.
+> `scripts/interface_summary/osrs243/` plus the feature packages named below.
 > The wire contract is asserted by `ToriRSServer --selftest` ("character summary").
 
 ## 0. Status at a glance
@@ -50,12 +50,12 @@ hint was removed in `ssc_compile.c`.
 
 | counter | carriers / source | content |
 |---|---|---|
-| Combat Level | client `%varcint52` via CS2 3954 | `player/scripts/combat_level.rs2` (`~player_combat_level`); pushed from `~if_opened_account_summary_sidepanel` and `[proc,combat_levelup_message]` |
-| Quest points / completed / total | varp `qp` (101), `qp_total` (904), `qp_total2` (2920) | `quests/scripts/questpoints.rs2` — denominators from dbtable `quest`; `~quest_complete` |
+| Combat Level | client `%varcint52` via CS2 3954 | `player/osrs243/combat_level.rs2` (`~player_combat_level`); pushed from `~if_opened_account_summary_sidepanel` and `[proc,combat_levelup_message]` |
+| Quest points / completed / total | varp `qp` (101), `qp_total` (904), `qp_total2` (2920) | `quests/osrs243/questpoints.rs2` — denominators from dbtable `quest`; `~quest_complete` |
 | Combat Achievements | 21× `ca_task_completed_*` (`wholewrite=allow`), tier counts, `ca_points`, tier status | `interface_combat_achievements/` — `~ca_task_complete` / `::catask` |
 | Collection Log | container 620 `collection_transmit`; counts 2943/2944/4612 + subsection + ring | `interface_collection/` — `~collection_earn`, catalog max from enums 2102–2107; death-drop hook in `npc_default_death` |
 | Achievement Diaries | 10 diary count carriers (varbits summed by CS2 4072) | `interface_diaries/` — `~diary_task_complete`; list rows arm + `~diary_journal_open` → `journalscroll` |
-| Time Played | `%playtime_minutes` (server-only) + `%account_summary_display_playtime` | `player/scripts/playtime.rs2` timer @ 100 ticks; redraw via CS2 3970 |
+| Time Played | `%playtime_minutes` (server-only) + `%account_summary_display_playtime` | `player/osrs243/playtime.rs2` timer @ 100 ticks; redraw via CS2 3970 |
 
 Awarding CA/diary tasks from live gameplay, and wiring every drop table into
 `~collection_earn`, remain ongoing content. Counters report the truth; most

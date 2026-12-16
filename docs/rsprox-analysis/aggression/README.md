@@ -1,7 +1,7 @@
 # Npc aggression: Lumbridge and the Stronghold of Security
 
 > **Layout note (2026-12-15).** Parts of this page predate the current content layout: every
-> record is now authored whole in one home under `server/scripts/<rev>/<area or feature>/configs/`,
+> record is now authored whole in one home under `scripts/<area or feature>/<rev>/`,
 > named by `pack/<world>/<type>.packsources` (docs/PACK_REVCONFIG.md, "The content layout as it is").
 > Where it names a `configs/<rev>/all.<type>` export, a `*.generated.<type>` layer or a tracked
 > `_unpack`, read the record in its home; a server-only param is a `server_param=` line.
@@ -72,7 +72,7 @@ account standing still beside each would settle them.
 - The rest: `npc/configs/combat_stats.generated.npc`, pinned by their ledgers
   (`npc_stats/<shard>/<type>.stats`, `source = authored`) so a
   `tools/gen_npc_stats.py --write` keeps them; `sos_pest_giantspider1` in
-  `areas/area_lumbridge/configs/lumbridge.npc`.
+  `areas/area_lumbridge/osrs243/lumbridge.npc`.
 - `tools/wiki_fetch.py` `VARIANT_PAGES` names the Stronghold pages and
   `tools/gen_npc_stats.py` resolves an id there when the name's own page does
   not list it.

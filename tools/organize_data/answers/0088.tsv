@@ -1,169 +1,169 @@
 type	id	name	home_folder	home_file	confidence	reason
-obj	30293	hw24_reward_pumpkin_powdergrey_ew	seasonal	configs/halloween.obj	high	stem hw24 Halloween event
-obj	30296	hw24_reward_pumpkin_powdergrey_grr	seasonal	configs/halloween.obj	high	stem hw24 Halloween event
-obj	30297	hw24_reward_pumpkin_powdergrey_meh	seasonal	configs/halloween.obj	high	stem hw24 Halloween event
-obj	30298	hw24_reward_pumpkin_powdergrey_oh	seasonal	configs/halloween.obj	high	stem hw24 Halloween event
-obj	30299	hw24_reward_pumpkin_powdergrey_sad	seasonal	configs/halloween.obj	high	stem hw24 Halloween event
-obj	30300	hw24_reward_pumpkin_powdergrey_woo	seasonal	configs/halloween.obj	high	stem hw24 Halloween event
-obj	30301	hw24_reward_pumpkin_powdergrey_yay	seasonal	configs/halloween.obj	high	stem hw24 Halloween event
-obj	30276	hw24_reward_pumpkin_red_derp	seasonal	configs/halloween.obj	high	stem hw24 Halloween event
-obj	30277	hw24_reward_pumpkin_red_evil	seasonal	configs/halloween.obj	high	stem hw24 Halloween event
-obj	30275	hw24_reward_pumpkin_red_ew	seasonal	configs/halloween.obj	high	stem hw24 Halloween event
-obj	30278	hw24_reward_pumpkin_red_grr	seasonal	configs/halloween.obj	high	stem hw24 Halloween event
-obj	30279	hw24_reward_pumpkin_red_meh	seasonal	configs/halloween.obj	high	stem hw24 Halloween event
-obj	30280	hw24_reward_pumpkin_red_oh	seasonal	configs/halloween.obj	high	stem hw24 Halloween event
-obj	30281	hw24_reward_pumpkin_red_sad	seasonal	configs/halloween.obj	high	stem hw24 Halloween event
-obj	30282	hw24_reward_pumpkin_red_woo	seasonal	configs/halloween.obj	high	stem hw24 Halloween event
-obj	30283	hw24_reward_pumpkin_red_yay	seasonal	configs/halloween.obj	high	stem hw24 Halloween event
-obj	30249	hw24_reward_pumpkin_white_derp	seasonal	configs/halloween.obj	high	stem hw24 Halloween event
-obj	30250	hw24_reward_pumpkin_white_evil	seasonal	configs/halloween.obj	high	stem hw24 Halloween event
-obj	30248	hw24_reward_pumpkin_white_ew	seasonal	configs/halloween.obj	high	stem hw24 Halloween event
-obj	30251	hw24_reward_pumpkin_white_grr	seasonal	configs/halloween.obj	high	stem hw24 Halloween event
-obj	30252	hw24_reward_pumpkin_white_meh	seasonal	configs/halloween.obj	high	stem hw24 Halloween event
-obj	30253	hw24_reward_pumpkin_white_oh	seasonal	configs/halloween.obj	high	stem hw24 Halloween event
-obj	30254	hw24_reward_pumpkin_white_sad	seasonal	configs/halloween.obj	high	stem hw24 Halloween event
-obj	30255	hw24_reward_pumpkin_white_woo	seasonal	configs/halloween.obj	high	stem hw24 Halloween event
-obj	30256	hw24_reward_pumpkin_white_yay	seasonal	configs/halloween.obj	high	stem hw24 Halloween event
-obj	30258	hw24_reward_pumpkin_yellow_derp	seasonal	configs/halloween.obj	high	stem hw24 Halloween event
-obj	30259	hw24_reward_pumpkin_yellow_evil	seasonal	configs/halloween.obj	high	stem hw24 Halloween event
-obj	30257	hw24_reward_pumpkin_yellow_ew	seasonal	configs/halloween.obj	high	stem hw24 Halloween event
-obj	30260	hw24_reward_pumpkin_yellow_grr	seasonal	configs/halloween.obj	high	stem hw24 Halloween event
-obj	30261	hw24_reward_pumpkin_yellow_meh	seasonal	configs/halloween.obj	high	stem hw24 Halloween event
-obj	30262	hw24_reward_pumpkin_yellow_oh	seasonal	configs/halloween.obj	high	stem hw24 Halloween event
-obj	30263	hw24_reward_pumpkin_yellow_sad	seasonal	configs/halloween.obj	high	stem hw24 Halloween event
-obj	30264	hw24_reward_pumpkin_yellow_woo	seasonal	configs/halloween.obj	high	stem hw24 Halloween event
-obj	30265	hw24_reward_pumpkin_yellow_yay	seasonal	configs/halloween.obj	high	stem hw24 Halloween event
-obj	30234	hw24_scarecrow	seasonal	configs/halloween.obj	high	stem hw24 Halloween event
-obj	30161	hw24_seed_packet	seasonal	configs/halloween.obj	high	stem hw24 Halloween event
-obj	30232	hw24_shirt	seasonal	configs/halloween.obj	high	stem hw24 Halloween event
-obj	31225	hw25_chair_obj_reward	seasonal	configs/halloween.obj	high	stem hw25 Halloween event
-obj	31231	hw25_grim_reaper_bottoms	seasonal	configs/halloween.obj	high	stem hw25 Halloween event
-obj	31233	hw25_grim_reaper_gloves	seasonal	configs/halloween.obj	high	stem hw25 Halloween event
-obj	31229	hw25_grim_reaper_top	seasonal	configs/halloween.obj	high	stem hw25 Halloween event
-obj	31227	hw25_pumpkin_lantern_reward	seasonal	configs/halloween.obj	high	stem hw25 Halloween event
-obj	31222	hw25_spooky_painting	seasonal	configs/halloween.obj	high	stem hw25 Halloween event
-obj	31224	hw25_spooky_scarecrow	seasonal	configs/halloween.obj	high	stem hw25 Halloween event
-obj	31223	hw25_spooky_wall_lamp	seasonal	configs/halloween.obj	high	stem hw25 Halloween event
-obj	34732	hw26_candy_onion	seasonal	configs/halloween.obj	high	stem hw26 Halloween event
-obj	34736	hw26_molten_sugar	seasonal	configs/halloween.obj	high	stem hw26 Halloween event
-obj	34738	hw26_onion	seasonal	configs/halloween.obj	high	stem hw26 Halloween event
-obj	34746	hw26_reward_cape	seasonal	configs/halloween.obj	high	stem hw26 Halloween event
-obj	34740	hw26_reward_head	seasonal	configs/halloween.obj	high	stem hw26 Halloween event
-obj	34744	hw26_reward_legs	seasonal	configs/halloween.obj	high	stem hw26 Halloween event
-obj	34742	hw26_reward_top	seasonal	configs/halloween.obj	high	stem hw26 Halloween event
-obj	34734	hw26_sugar	seasonal	configs/halloween.obj	high	stem hw26 Halloween event
-obj	22786	hydra_bones	general	configs/bones.obj	medium	bones; prayer, npc drops, construction
-obj	22966	hydra_claw	minigames/minigame_hydra	configs/hydra.obj	high	stem hydra; boss drop or pet
-obj	22973	hydra_eye	minigames/minigame_hydra	configs/hydra.obj	high	stem hydra; boss drop or pet
-obj	22971	hydra_fang	minigames/minigame_hydra	configs/hydra.obj	high	stem hydra; boss drop or pet
-obj	22969	hydra_heart	minigames/minigame_hydra	configs/hydra.obj	high	stem hydra; boss drop or pet
-obj	22983	hydra_leather	minigames/minigame_hydra	configs/hydra.obj	high	stem hydra; boss drop or pet
-obj	22988	hydra_tail	minigames/minigame_hydra	configs/hydra.obj	high	stem hydra; boss drop or pet
-obj	22746	hydrapet	minigames/minigame_hydra	configs/hydra.obj	high	stem hydra; boss drop or pet
-obj	22748	hydrapet_electric	minigames/minigame_hydra	configs/hydra.obj	high	stem hydra; boss drop or pet
-obj	22752	hydrapet_extinguished	minigames/minigame_hydra	configs/hydra.obj	high	stem hydra; boss drop or pet
-obj	22750	hydrapet_fire	minigames/minigame_hydra	configs/hydra.obj	high	stem hydra; boss drop or pet
-obj	22883	iasor_seed	skill_farming	configs/farming.obj	high	seed; farming dbrow
-obj	22913	iasor_seed_2	skill_farming	configs/farming.obj	high	seed; farming dbrow
-obj	22914	iasor_seed_3	skill_farming	configs/farming.obj	high	seed; farming dbrow
-obj	22915	iasor_seed_4	skill_farming	configs/farming.obj	high	seed; farming dbrow
-obj	22916	iasor_seed_5	skill_farming	configs/farming.obj	high	seed; farming dbrow
-obj	33330	iban_staff_orn	skill_combat	configs/combat.obj	medium	staff ornament variant; combat gear
-obj	33332	iban_staff_upgraded_orn	skill_combat	configs/combat.obj	medium	staff ornament variant; combat gear
-obj	1580	ice_gloves	general	configs/ice_gloves.obj	medium	used by five quests
-obj	28270	ice_quartz	quests/quest_deserttreasure	configs/deserttreasure.obj	medium	script quest_deserttreasure
+obj	30293	hw24_reward_pumpkin_powdergrey_ew	seasonal	halloween.obj	high	stem hw24 Halloween event
+obj	30296	hw24_reward_pumpkin_powdergrey_grr	seasonal	halloween.obj	high	stem hw24 Halloween event
+obj	30297	hw24_reward_pumpkin_powdergrey_meh	seasonal	halloween.obj	high	stem hw24 Halloween event
+obj	30298	hw24_reward_pumpkin_powdergrey_oh	seasonal	halloween.obj	high	stem hw24 Halloween event
+obj	30299	hw24_reward_pumpkin_powdergrey_sad	seasonal	halloween.obj	high	stem hw24 Halloween event
+obj	30300	hw24_reward_pumpkin_powdergrey_woo	seasonal	halloween.obj	high	stem hw24 Halloween event
+obj	30301	hw24_reward_pumpkin_powdergrey_yay	seasonal	halloween.obj	high	stem hw24 Halloween event
+obj	30276	hw24_reward_pumpkin_red_derp	seasonal	halloween.obj	high	stem hw24 Halloween event
+obj	30277	hw24_reward_pumpkin_red_evil	seasonal	halloween.obj	high	stem hw24 Halloween event
+obj	30275	hw24_reward_pumpkin_red_ew	seasonal	halloween.obj	high	stem hw24 Halloween event
+obj	30278	hw24_reward_pumpkin_red_grr	seasonal	halloween.obj	high	stem hw24 Halloween event
+obj	30279	hw24_reward_pumpkin_red_meh	seasonal	halloween.obj	high	stem hw24 Halloween event
+obj	30280	hw24_reward_pumpkin_red_oh	seasonal	halloween.obj	high	stem hw24 Halloween event
+obj	30281	hw24_reward_pumpkin_red_sad	seasonal	halloween.obj	high	stem hw24 Halloween event
+obj	30282	hw24_reward_pumpkin_red_woo	seasonal	halloween.obj	high	stem hw24 Halloween event
+obj	30283	hw24_reward_pumpkin_red_yay	seasonal	halloween.obj	high	stem hw24 Halloween event
+obj	30249	hw24_reward_pumpkin_white_derp	seasonal	halloween.obj	high	stem hw24 Halloween event
+obj	30250	hw24_reward_pumpkin_white_evil	seasonal	halloween.obj	high	stem hw24 Halloween event
+obj	30248	hw24_reward_pumpkin_white_ew	seasonal	halloween.obj	high	stem hw24 Halloween event
+obj	30251	hw24_reward_pumpkin_white_grr	seasonal	halloween.obj	high	stem hw24 Halloween event
+obj	30252	hw24_reward_pumpkin_white_meh	seasonal	halloween.obj	high	stem hw24 Halloween event
+obj	30253	hw24_reward_pumpkin_white_oh	seasonal	halloween.obj	high	stem hw24 Halloween event
+obj	30254	hw24_reward_pumpkin_white_sad	seasonal	halloween.obj	high	stem hw24 Halloween event
+obj	30255	hw24_reward_pumpkin_white_woo	seasonal	halloween.obj	high	stem hw24 Halloween event
+obj	30256	hw24_reward_pumpkin_white_yay	seasonal	halloween.obj	high	stem hw24 Halloween event
+obj	30258	hw24_reward_pumpkin_yellow_derp	seasonal	halloween.obj	high	stem hw24 Halloween event
+obj	30259	hw24_reward_pumpkin_yellow_evil	seasonal	halloween.obj	high	stem hw24 Halloween event
+obj	30257	hw24_reward_pumpkin_yellow_ew	seasonal	halloween.obj	high	stem hw24 Halloween event
+obj	30260	hw24_reward_pumpkin_yellow_grr	seasonal	halloween.obj	high	stem hw24 Halloween event
+obj	30261	hw24_reward_pumpkin_yellow_meh	seasonal	halloween.obj	high	stem hw24 Halloween event
+obj	30262	hw24_reward_pumpkin_yellow_oh	seasonal	halloween.obj	high	stem hw24 Halloween event
+obj	30263	hw24_reward_pumpkin_yellow_sad	seasonal	halloween.obj	high	stem hw24 Halloween event
+obj	30264	hw24_reward_pumpkin_yellow_woo	seasonal	halloween.obj	high	stem hw24 Halloween event
+obj	30265	hw24_reward_pumpkin_yellow_yay	seasonal	halloween.obj	high	stem hw24 Halloween event
+obj	30234	hw24_scarecrow	seasonal	halloween.obj	high	stem hw24 Halloween event
+obj	30161	hw24_seed_packet	seasonal	halloween.obj	high	stem hw24 Halloween event
+obj	30232	hw24_shirt	seasonal	halloween.obj	high	stem hw24 Halloween event
+obj	31225	hw25_chair_obj_reward	seasonal	halloween.obj	high	stem hw25 Halloween event
+obj	31231	hw25_grim_reaper_bottoms	seasonal	halloween.obj	high	stem hw25 Halloween event
+obj	31233	hw25_grim_reaper_gloves	seasonal	halloween.obj	high	stem hw25 Halloween event
+obj	31229	hw25_grim_reaper_top	seasonal	halloween.obj	high	stem hw25 Halloween event
+obj	31227	hw25_pumpkin_lantern_reward	seasonal	halloween.obj	high	stem hw25 Halloween event
+obj	31222	hw25_spooky_painting	seasonal	halloween.obj	high	stem hw25 Halloween event
+obj	31224	hw25_spooky_scarecrow	seasonal	halloween.obj	high	stem hw25 Halloween event
+obj	31223	hw25_spooky_wall_lamp	seasonal	halloween.obj	high	stem hw25 Halloween event
+obj	34732	hw26_candy_onion	seasonal	halloween.obj	high	stem hw26 Halloween event
+obj	34736	hw26_molten_sugar	seasonal	halloween.obj	high	stem hw26 Halloween event
+obj	34738	hw26_onion	seasonal	halloween.obj	high	stem hw26 Halloween event
+obj	34746	hw26_reward_cape	seasonal	halloween.obj	high	stem hw26 Halloween event
+obj	34740	hw26_reward_head	seasonal	halloween.obj	high	stem hw26 Halloween event
+obj	34744	hw26_reward_legs	seasonal	halloween.obj	high	stem hw26 Halloween event
+obj	34742	hw26_reward_top	seasonal	halloween.obj	high	stem hw26 Halloween event
+obj	34734	hw26_sugar	seasonal	halloween.obj	high	stem hw26 Halloween event
+obj	22786	hydra_bones	general	bones.obj	medium	bones; prayer, npc drops, construction
+obj	22966	hydra_claw	minigames/minigame_hydra	hydra.obj	high	stem hydra; boss drop or pet
+obj	22973	hydra_eye	minigames/minigame_hydra	hydra.obj	high	stem hydra; boss drop or pet
+obj	22971	hydra_fang	minigames/minigame_hydra	hydra.obj	high	stem hydra; boss drop or pet
+obj	22969	hydra_heart	minigames/minigame_hydra	hydra.obj	high	stem hydra; boss drop or pet
+obj	22983	hydra_leather	minigames/minigame_hydra	hydra.obj	high	stem hydra; boss drop or pet
+obj	22988	hydra_tail	minigames/minigame_hydra	hydra.obj	high	stem hydra; boss drop or pet
+obj	22746	hydrapet	minigames/minigame_hydra	hydra.obj	high	stem hydra; boss drop or pet
+obj	22748	hydrapet_electric	minigames/minigame_hydra	hydra.obj	high	stem hydra; boss drop or pet
+obj	22752	hydrapet_extinguished	minigames/minigame_hydra	hydra.obj	high	stem hydra; boss drop or pet
+obj	22750	hydrapet_fire	minigames/minigame_hydra	hydra.obj	high	stem hydra; boss drop or pet
+obj	22883	iasor_seed	skill_farming	farming.obj	high	seed; farming dbrow
+obj	22913	iasor_seed_2	skill_farming	farming.obj	high	seed; farming dbrow
+obj	22914	iasor_seed_3	skill_farming	farming.obj	high	seed; farming dbrow
+obj	22915	iasor_seed_4	skill_farming	farming.obj	high	seed; farming dbrow
+obj	22916	iasor_seed_5	skill_farming	farming.obj	high	seed; farming dbrow
+obj	33330	iban_staff_orn	skill_combat	combat.obj	medium	staff ornament variant; combat gear
+obj	33332	iban_staff_upgraded_orn	skill_combat	combat.obj	medium	staff ornament variant; combat gear
+obj	1580	ice_gloves	general	ice_gloves.obj	medium	used by five quests
+obj	28270	ice_quartz	quests/quest_deserttreasure	deserttreasure.obj	medium	script quest_deserttreasure
 obj	24217	icon_of_guthix	stay	-	medium	no folder or evidence
-obj	4692	ics_goldleaf	quests/quest_icthlarin	configs/icthlarin.obj	medium	stem ics_; Icthlarin quest set
-obj	4677	ics_little_amulet_of_catspeak	quests/quest_icthlarin	configs/icthlarin.obj	high	stem ics_; script quest_icthlarin
-obj	4686	ics_little_bookofembalming	quests/quest_icthlarin	configs/icthlarin.obj	high	stem ics_; script quest_icthlarin
-obj	4679	ics_little_canopic_jar_intestines	quests/quest_icthlarin	configs/icthlarin.obj	high	stem ics_; script quest_icthlarin
-loc	48278	lassar_door_closed_l_shadow	areas/area_lassar_undercity	configs/lassar_undercity.loc	medium	stem lassar_; door of Lassar Undercity
-obj	4678	ics_little_canopic_jar_liver	quests/quest_icthlarin	configs/icthlarin.obj	high	stem ics_; script quest_icthlarin
-obj	4681	ics_little_canopic_jar_lungs	quests/quest_icthlarin	configs/icthlarin.obj	high	stem ics_; script quest_icthlarin
-obj	4680	ics_little_canopic_jar_stomach	quests/quest_icthlarin	configs/icthlarin.obj	high	stem ics_; script quest_icthlarin
-obj	4682	ics_little_holy_symbol	quests/quest_icthlarin	configs/icthlarin.obj	high	stem ics_; script quest_icthlarin
-obj	4684	ics_little_linen	quests/quest_icthlarin	configs/icthlarin.obj	high	stem ics_; script quest_icthlarin
-varp	3387	varp_ca_task_completed_13	interface_combat_achievements	configs/ca.varp	high	ca task varp; script folder
-obj	4689	ics_little_pileofsalt	quests/quest_icthlarin	configs/icthlarin.obj	high	stem ics_; script quest_icthlarin
-obj	4693	ics_little_saltwaterbucket	quests/quest_icthlarin	configs/icthlarin.obj	high	stem ics_; script quest_icthlarin
-obj	4687	ics_little_sap_bucket	quests/quest_icthlarin	configs/icthlarin.obj	high	stem ics_; script quest_icthlarin
-obj	4691	ics_little_sphinxstatue	quests/quest_icthlarin	configs/icthlarin.obj	high	stem ics_; script quest_icthlarin
-obj	4683	ics_little_unholy_symbol	quests/quest_icthlarin	configs/icthlarin.obj	high	stem ics_; script quest_icthlarin
-obj	20992	raids_vial_overload_4	skill_herblore	configs/herblore.obj	medium	overload potion; herblore dbrow
-obj	27267	icthlarins_hood	minigames/minigame_toa	configs/toa.obj	medium	Icthlarin shroud; shares toa enum
-obj	27257	icthlarins_shroud_1	minigames/minigame_toa	configs/toa.obj	medium	Icthlarin shroud; shares toa enum
-obj	27259	icthlarins_shroud_2	minigames/minigame_toa	configs/toa.obj	medium	Icthlarin shroud; shares toa enum
-obj	27261	icthlarins_shroud_3	minigames/minigame_toa	configs/toa.obj	medium	Icthlarin shroud; shares toa enum
-obj	27263	icthlarins_shroud_4	minigames/minigame_toa	configs/toa.obj	medium	Icthlarin shroud; shares toa enum
-obj	2597	black_kiteshield_gold	skill_combat	configs/melee/trails.obj	high	lostcity skill_combat trails.obj
-obj	27265	icthlarins_shroud_5	minigames/minigame_toa	configs/toa.obj	medium	Icthlarin shroud; shares toa enum
+obj	4692	ics_goldleaf	quests/quest_icthlarin	icthlarin.obj	medium	stem ics_; Icthlarin quest set
+obj	4677	ics_little_amulet_of_catspeak	quests/quest_icthlarin	icthlarin.obj	high	stem ics_; script quest_icthlarin
+obj	4686	ics_little_bookofembalming	quests/quest_icthlarin	icthlarin.obj	high	stem ics_; script quest_icthlarin
+obj	4679	ics_little_canopic_jar_intestines	quests/quest_icthlarin	icthlarin.obj	high	stem ics_; script quest_icthlarin
+loc	48278	lassar_door_closed_l_shadow	areas/area_lassar_undercity	lassar_undercity.loc	medium	stem lassar_; door of Lassar Undercity
+obj	4678	ics_little_canopic_jar_liver	quests/quest_icthlarin	icthlarin.obj	high	stem ics_; script quest_icthlarin
+obj	4681	ics_little_canopic_jar_lungs	quests/quest_icthlarin	icthlarin.obj	high	stem ics_; script quest_icthlarin
+obj	4680	ics_little_canopic_jar_stomach	quests/quest_icthlarin	icthlarin.obj	high	stem ics_; script quest_icthlarin
+obj	4682	ics_little_holy_symbol	quests/quest_icthlarin	icthlarin.obj	high	stem ics_; script quest_icthlarin
+obj	4684	ics_little_linen	quests/quest_icthlarin	icthlarin.obj	high	stem ics_; script quest_icthlarin
+varp	3387	varp_ca_task_completed_13	interface_combat_achievements	ca.varp	high	ca task varp; script folder
+obj	4689	ics_little_pileofsalt	quests/quest_icthlarin	icthlarin.obj	high	stem ics_; script quest_icthlarin
+obj	4693	ics_little_saltwaterbucket	quests/quest_icthlarin	icthlarin.obj	high	stem ics_; script quest_icthlarin
+obj	4687	ics_little_sap_bucket	quests/quest_icthlarin	icthlarin.obj	high	stem ics_; script quest_icthlarin
+obj	4691	ics_little_sphinxstatue	quests/quest_icthlarin	icthlarin.obj	high	stem ics_; script quest_icthlarin
+obj	4683	ics_little_unholy_symbol	quests/quest_icthlarin	icthlarin.obj	high	stem ics_; script quest_icthlarin
+obj	20992	raids_vial_overload_4	skill_herblore	herblore.obj	medium	overload potion; herblore dbrow
+obj	27267	icthlarins_hood	minigames/minigame_toa	toa.obj	medium	Icthlarin shroud; shares toa enum
+obj	27257	icthlarins_shroud_1	minigames/minigame_toa	toa.obj	medium	Icthlarin shroud; shares toa enum
+obj	27259	icthlarins_shroud_2	minigames/minigame_toa	toa.obj	medium	Icthlarin shroud; shares toa enum
+obj	27261	icthlarins_shroud_3	minigames/minigame_toa	toa.obj	medium	Icthlarin shroud; shares toa enum
+obj	27263	icthlarins_shroud_4	minigames/minigame_toa	toa.obj	medium	Icthlarin shroud; shares toa enum
+obj	2597	black_kiteshield_gold	skill_combat	melee/trails.obj	high	lostcity skill_combat trails.obj
+obj	27265	icthlarins_shroud_5	minigames/minigame_toa	toa.obj	medium	Icthlarin shroud; shares toa enum
 obj	24688	ig_mud_armour	stay	-	medium	no folder or evidence
 obj	24686	ig_mud_page	stay	-	medium	no folder or evidence
-obj	11264	ii_anchovy_oil	minigames/minigame_puropuro	configs/puropuro.obj	high	stem ii_; puropuro scripts
-obj	11266	ii_anchovy_paste	minigames/minigame_puropuro	configs/puropuro.obj	high	stem ii_; puropuro scripts
-obj	10555	barbassault_penance_ranger_legs	minigames/minigame_barbarianassault	configs/barbarianassault.obj	high	stem barbassault; penance monster gear
-obj	11238	ii_captured_impling_1	minigames/minigame_puropuro	configs/puropuro.obj	high	stem ii_; puropuro scripts
-obj	11240	ii_captured_impling_2	minigames/minigame_puropuro	configs/puropuro.obj	high	stem ii_; puropuro scripts
-obj	11242	ii_captured_impling_3	minigames/minigame_puropuro	configs/puropuro.obj	high	stem ii_; puropuro scripts
-obj	11244	ii_captured_impling_4	minigames/minigame_puropuro	configs/puropuro.obj	high	stem ii_; puropuro scripts
-obj	11246	ii_captured_impling_5	minigames/minigame_puropuro	configs/puropuro.obj	high	stem ii_; puropuro scripts
-npc	6566	motherlode_miner_2	minigames/minigame_motherlode	configs/motherlode.npc	high	stem motherlode; placed motherlode
-obj	11248	ii_captured_impling_6	minigames/minigame_puropuro	configs/puropuro.obj	high	stem ii_; puropuro scripts
-obj	11250	ii_captured_impling_7	minigames/minigame_puropuro	configs/puropuro.obj	high	stem ii_; puropuro scripts
-obj	11252	ii_captured_impling_8	minigames/minigame_puropuro	configs/puropuro.obj	high	stem ii_; puropuro scripts
-obj	11254	ii_captured_impling_9	minigames/minigame_puropuro	configs/puropuro.obj	high	stem ii_; puropuro scripts
-obj	11256	ii_captured_impling_10	minigames/minigame_puropuro	configs/puropuro.obj	high	stem ii_; puropuro scripts
-obj	19732	ii_captured_impling_11	minigames/minigame_puropuro	configs/puropuro.obj	high	stem ii_; puropuro scripts
-obj	23768	ii_captured_impling_12	minigames/minigame_puropuro	configs/puropuro.obj	high	stem ii_; puropuro scripts
-obj	11262	ii_imp_repellent	minigames/minigame_puropuro	configs/puropuro.obj	high	stem ii_; puropuro scripts
-obj	11271	ii_imp_repellent_dummy	minigames/minigame_puropuro	configs/puropuro.obj	high	stem ii_; puropuro scripts
-obj	11260	ii_impling_jar	minigames/minigame_puropuro	configs/puropuro.obj	high	stem ii_; puropuro scripts
-obj	11269	ii_impling_jar_dummy	minigames/minigame_puropuro	configs/puropuro.obj	high	stem ii_; puropuro scripts
-obj	11273	ii_impling_scroll	minigames/minigame_puropuro	configs/puropuro.obj	high	stem ii_; puropuro scripts
-obj	11258	ii_jar_generator	minigames/minigame_puropuro	configs/puropuro.obj	high	stem ii_; puropuro scripts
-obj	11267	ii_jar_generator_dummy	minigames/minigame_puropuro	configs/puropuro.obj	high	stem ii_; puropuro scripts
-obj	11268	ii_magic_butterfly_net_dummy	minigames/minigame_puropuro	configs/puropuro.obj	high	stem ii_; puropuro scripts
+obj	11264	ii_anchovy_oil	minigames/minigame_puropuro	puropuro.obj	high	stem ii_; puropuro scripts
+obj	11266	ii_anchovy_paste	minigames/minigame_puropuro	puropuro.obj	high	stem ii_; puropuro scripts
+obj	10555	barbassault_penance_ranger_legs	minigames/minigame_barbarianassault	barbarianassault.obj	high	stem barbassault; penance monster gear
+obj	11238	ii_captured_impling_1	minigames/minigame_puropuro	puropuro.obj	high	stem ii_; puropuro scripts
+obj	11240	ii_captured_impling_2	minigames/minigame_puropuro	puropuro.obj	high	stem ii_; puropuro scripts
+obj	11242	ii_captured_impling_3	minigames/minigame_puropuro	puropuro.obj	high	stem ii_; puropuro scripts
+obj	11244	ii_captured_impling_4	minigames/minigame_puropuro	puropuro.obj	high	stem ii_; puropuro scripts
+obj	11246	ii_captured_impling_5	minigames/minigame_puropuro	puropuro.obj	high	stem ii_; puropuro scripts
+npc	6566	motherlode_miner_2	minigames/minigame_motherlode	motherlode.npc	high	stem motherlode; placed motherlode
+obj	11248	ii_captured_impling_6	minigames/minigame_puropuro	puropuro.obj	high	stem ii_; puropuro scripts
+obj	11250	ii_captured_impling_7	minigames/minigame_puropuro	puropuro.obj	high	stem ii_; puropuro scripts
+obj	11252	ii_captured_impling_8	minigames/minigame_puropuro	puropuro.obj	high	stem ii_; puropuro scripts
+obj	11254	ii_captured_impling_9	minigames/minigame_puropuro	puropuro.obj	high	stem ii_; puropuro scripts
+obj	11256	ii_captured_impling_10	minigames/minigame_puropuro	puropuro.obj	high	stem ii_; puropuro scripts
+obj	19732	ii_captured_impling_11	minigames/minigame_puropuro	puropuro.obj	high	stem ii_; puropuro scripts
+obj	23768	ii_captured_impling_12	minigames/minigame_puropuro	puropuro.obj	high	stem ii_; puropuro scripts
+obj	11262	ii_imp_repellent	minigames/minigame_puropuro	puropuro.obj	high	stem ii_; puropuro scripts
+obj	11271	ii_imp_repellent_dummy	minigames/minigame_puropuro	puropuro.obj	high	stem ii_; puropuro scripts
+obj	11260	ii_impling_jar	minigames/minigame_puropuro	puropuro.obj	high	stem ii_; puropuro scripts
+obj	11269	ii_impling_jar_dummy	minigames/minigame_puropuro	puropuro.obj	high	stem ii_; puropuro scripts
+obj	11273	ii_impling_scroll	minigames/minigame_puropuro	puropuro.obj	high	stem ii_; puropuro scripts
+obj	11258	ii_jar_generator	minigames/minigame_puropuro	puropuro.obj	high	stem ii_; puropuro scripts
+obj	11267	ii_jar_generator_dummy	minigames/minigame_puropuro	puropuro.obj	high	stem ii_; puropuro scripts
+obj	11268	ii_magic_butterfly_net_dummy	minigames/minigame_puropuro	puropuro.obj	high	stem ii_; puropuro scripts
 obj	22043	imafore_betrayal	stay	-	medium	no folder or evidence
-obj	20724	imbued_heart	skill_herblore	configs/herblore.obj	medium	scripts herblore and slayer; potion item
-obj	25633	imcando_hammer_broken	skill_smithing	configs/smithing.obj	medium	hammer tool; mining/firemaking scripts
-obj	29775	imcando_hammer_offhand	skill_smithing	configs/smithing.obj	medium	hammer tool; mining/firemaking scripts
-obj	33382	immaculate_mole_skin	bosses/boss_giantmole	configs/giantmole.obj	medium	mole skin; giant mole product
-obj	28831	immature_mountain_salamander	skill_hunter	configs/hunter.obj	high	dbrow hunter_net_mountain
-obj	12249	imp_mask	minigames/game_trail	configs/game_trail.obj	medium	dbrow trail_reward_easy
+obj	20724	imbued_heart	skill_herblore	herblore.obj	medium	scripts herblore and slayer; potion item
+obj	25633	imcando_hammer_broken	skill_smithing	smithing.obj	medium	hammer tool; mining/firemaking scripts
+obj	29775	imcando_hammer_offhand	skill_smithing	smithing.obj	medium	hammer tool; mining/firemaking scripts
+obj	33382	immaculate_mole_skin	bosses/boss_giantmole	giantmole.obj	medium	mole skin; giant mole product
+obj	28831	immature_mountain_salamander	skill_hunter	hunter.obj	high	dbrow hunter_net_mountain
+obj	12249	imp_mask	minigames/game_trail	game_trail.obj	medium	dbrow trail_reward_easy
 obj	29966	imperial_rose	stay	-	medium	no folder or evidence
 obj	6717	inactivepet_squid	stay	-	medium	no folder or evidence
 obj	33396	incendiary_data	stay	-	medium	no folder or evidence
-obj	25778	infernal_ashes	skill_prayer	configs/prayers.obj	medium	ashes; prayer script and dbrow
-obj	30854	infernal_blend	skill_smithing	configs/smithing.obj	medium	infernal metal chain; shale is mining
-obj	21295	infernal_cape	minigames/minigame_inferno	configs/inferno.obj	high	script inferno; infernal cape
-obj	21287	infernal_cape_broken	minigames/minigame_inferno	configs/inferno.obj	high	script inferno; infernal cape
-obj	21297	infernal_cape_dummy	minigames/minigame_inferno	configs/inferno.obj	high	script inferno; infernal cape
-obj	24224	infernal_cape_trouver	minigames/minigame_inferno	configs/inferno.obj	high	script inferno; infernal cape
-obj	33500	infernal_cape_trouver_broken	minigames/minigame_inferno	configs/inferno.obj	high	script inferno; infernal cape
-obj	33502	infernal_cape_trouver_mangled	minigames/minigame_inferno	configs/inferno.obj	high	script inferno; infernal cape
-obj	30862	infernal_chunk	skill_smithing	configs/smithing.obj	medium	infernal metal chain; shale is mining
-obj	22441	infernal_defender_broken	minigames/minigame_tob	configs/tob.obj	medium	Avernic defender; tob drop
-obj	22477	infernal_defender_hilt	minigames/minigame_tob	configs/tob.obj	high	dbrow tob unique; script tob
-obj	30393	infernal_echoing_orb	minigames/minigame_leagues	configs/leagues.obj	medium	dbrow leagues_echo; echo orb
-obj	21293	infernal_eel	skill_fishing	configs/fishing.obj	high	dbrow fishing_catch; script fishing
-obj	30858	infernal_nugget	skill_smithing	configs/smithing.obj	medium	infernal metal chain; shale is mining
-obj	30864	infernal_plate	skill_smithing	configs/smithing.obj	medium	infernal metal chain; shale is mining
-obj	30866	infernal_plate_2	skill_smithing	configs/smithing.obj	medium	infernal metal chain; shale is mining
-obj	30867	infernal_plate_3	skill_smithing	configs/smithing.obj	medium	infernal metal chain; shale is mining
-obj	30868	infernal_plate_4	skill_smithing	configs/smithing.obj	medium	infernal metal chain; shale is mining
-obj	30869	infernal_plate_5	skill_smithing	configs/smithing.obj	medium	infernal metal chain; shale is mining
-obj	30870	infernal_plate_6	skill_smithing	configs/smithing.obj	medium	infernal metal chain; shale is mining
-obj	30871	infernal_plate_7	skill_smithing	configs/smithing.obj	medium	infernal metal chain; shale is mining
-obj	30846	infernal_shale	skill_mining	configs/mining.obj	medium	dbrow skill_feature_mining_infernal_shale
-obj	33243	infernal_tecpatl	minigames/minigame_leagues	configs/leagues.obj	medium	dbrow leagues_echo_amoxliatl
-obj	21291	infernopet	minigames/minigame_inferno	configs/inferno.obj	high	script inferno; pet
-obj	22319	infernopet_zuk	minigames/minigame_inferno	configs/inferno.obj	high	script inferno; Zuk pet
+obj	25778	infernal_ashes	skill_prayer	prayers.obj	medium	ashes; prayer script and dbrow
+obj	30854	infernal_blend	skill_smithing	smithing.obj	medium	infernal metal chain; shale is mining
+obj	21295	infernal_cape	minigames/minigame_inferno	inferno.obj	high	script inferno; infernal cape
+obj	21287	infernal_cape_broken	minigames/minigame_inferno	inferno.obj	high	script inferno; infernal cape
+obj	21297	infernal_cape_dummy	minigames/minigame_inferno	inferno.obj	high	script inferno; infernal cape
+obj	24224	infernal_cape_trouver	minigames/minigame_inferno	inferno.obj	high	script inferno; infernal cape
+obj	33500	infernal_cape_trouver_broken	minigames/minigame_inferno	inferno.obj	high	script inferno; infernal cape
+obj	33502	infernal_cape_trouver_mangled	minigames/minigame_inferno	inferno.obj	high	script inferno; infernal cape
+obj	30862	infernal_chunk	skill_smithing	smithing.obj	medium	infernal metal chain; shale is mining
+obj	22441	infernal_defender_broken	minigames/minigame_tob	tob.obj	medium	Avernic defender; tob drop
+obj	22477	infernal_defender_hilt	minigames/minigame_tob	tob.obj	high	dbrow tob unique; script tob
+obj	30393	infernal_echoing_orb	minigames/minigame_leagues	leagues.obj	medium	dbrow leagues_echo; echo orb
+obj	21293	infernal_eel	skill_fishing	fishing.obj	high	dbrow fishing_catch; script fishing
+obj	30858	infernal_nugget	skill_smithing	smithing.obj	medium	infernal metal chain; shale is mining
+obj	30864	infernal_plate	skill_smithing	smithing.obj	medium	infernal metal chain; shale is mining
+obj	30866	infernal_plate_2	skill_smithing	smithing.obj	medium	infernal metal chain; shale is mining
+obj	30867	infernal_plate_3	skill_smithing	smithing.obj	medium	infernal metal chain; shale is mining
+obj	30868	infernal_plate_4	skill_smithing	smithing.obj	medium	infernal metal chain; shale is mining
+obj	30869	infernal_plate_5	skill_smithing	smithing.obj	medium	infernal metal chain; shale is mining
+obj	30870	infernal_plate_6	skill_smithing	smithing.obj	medium	infernal metal chain; shale is mining
+obj	30871	infernal_plate_7	skill_smithing	smithing.obj	medium	infernal metal chain; shale is mining
+obj	30846	infernal_shale	skill_mining	mining.obj	medium	dbrow skill_feature_mining_infernal_shale
+obj	33243	infernal_tecpatl	minigames/minigame_leagues	leagues.obj	medium	dbrow leagues_echo_amoxliatl
+obj	21291	infernopet	minigames/minigame_inferno	inferno.obj	high	script inferno; pet
+obj	22319	infernopet_zuk	minigames/minigame_inferno	inferno.obj	high	script inferno; Zuk pet
 obj	27440	infinite_moneybag	stay	-	medium	no folder or evidence
 obj	28967	infused_earth_talisman	stay	-	medium	no folder or evidence
 obj	28966	infused_water_talisman	stay	-	medium	no folder or evidence
 obj	30872	inv_setcustomwear_placeholder	stay	-	medium	no folder or evidence
 obj	23806	inversion_potion	stay	-	medium	no folder or evidence
-obj	13344	inverted_santa_hat	seasonal	configs/christmas.obj	medium	Christmas hat variant
+obj	13344	inverted_santa_hat	seasonal	christmas.obj	medium	Christmas hat variant
 obj	6566	invis_amulet6	stay	-	high	invisible helper objs
 obj	19504	invis_amulet7	stay	-	high	invisible helper objs
 obj	6565	invis_necklace6	stay	-	high	invisible helper objs
@@ -171,86 +171,86 @@ obj	19500	invis_necklace7	stay	-	high	invisible helper objs
 obj	6564	invis_ring6	stay	-	high	invisible helper objs
 obj	19499	invis_ring7	stay	-	high	invisible helper objs
 obj	7620	invis_rod	stay	-	high	invisible helper objs
-obj	5297	irit_seed	skill_farming	configs/farming.obj	high	seed; farming dbrow
-obj	4121	iron_armoured_boots	skill_combat	configs/combat.obj	medium	plain armour; combat gear
-obj	5617	iron_arrow_p+	skill_combat	configs/combat.obj	medium	poisoned ammo; combat gear
-obj	5623	iron_arrow_p++	skill_combat	configs/combat.obj	medium	poisoned ammo; combat gear
-obj	31908	iron_cannonball	sailing	configs/sailing.obj	high	boat cannon ammo; sailing dbrow
-obj	33398	iron_cannonball_sidepanel	sailing	configs/sailing.obj	high	boat cannon ammo; sailing dbrow
-obj	31920	iron_chainshot_cannonball	sailing	configs/sailing.obj	high	boat cannon ammo; sailing dbrow
-obj	33407	iron_chainshot_cannonball_sidepanel	sailing	configs/sailing.obj	high	boat cannon ammo; sailing dbrow
-obj	12241	iron_full_helm_gold	skill_combat	configs/melee/trails.obj	medium	clue trim reward; lostcity trails.obj family
-obj	12231	iron_full_helm_trim	skill_combat	configs/melee/trails.obj	medium	clue trim reward; lostcity trails.obj family
-obj	31934	iron_incendiary_cannonball	sailing	configs/sailing.obj	high	boat cannon ammo; sailing dbrow
-obj	33414	iron_incendiary_cannonball_sidepanel	sailing	configs/sailing.obj	high	boat cannon ammo; sailing dbrow
-obj	19572	iron_javelin_head	skill_fletching	configs/fletching.obj	high	dbrow fletching_iron_javelin
-obj	5643	iron_javelin_p+	skill_fletching	configs/fletching.obj	medium	javelin family; fletching
-obj	5649	iron_javelin_p++	skill_fletching	configs/fletching.obj	medium	javelin family; fletching
-obj	20451	iron_parryingdagger_broken	skill_combat	configs/combat.obj	medium	broken defender; combat gear
-obj	12235	iron_platebody_gold	skill_combat	configs/melee/trails.obj	medium	clue trim reward; lostcity trails.obj family
-obj	12225	iron_platebody_trim	skill_combat	configs/melee/trails.obj	medium	clue trim reward; lostcity trails.obj family
-obj	12237	iron_platelegs_gold	skill_combat	configs/melee/trails.obj	medium	clue trim reward; lostcity trails.obj family
-obj	12227	iron_platelegs_trim	skill_combat	configs/melee/trails.obj	medium	clue trim reward; lostcity trails.obj family
-obj	12239	iron_plateskirt_gold	skill_combat	configs/melee/trails.obj	medium	clue trim reward; lostcity trails.obj family
-obj	12229	iron_plateskirt_trim	skill_combat	configs/melee/trails.obj	medium	clue trim reward; lostcity trails.obj family
-obj	7941	iron_sheet	quests/quest_swansong	configs/swansong.obj	high	scripts quest_swansong
-obj	12810	ironman_helm	areas/lumbridge	configs/lumbridge.obj	medium	script areas/lumbridge
-obj	12811	ironman_platebody	areas/lumbridge	configs/lumbridge.obj	medium	script areas/lumbridge
-obj	12812	ironman_platelegs	areas/lumbridge	configs/lumbridge.obj	medium	script areas/lumbridge
-obj	31581	ironwood_blowpipe_empty	skill_combat	configs/combat.obj	high	script skill_combat; blowpipe
-obj	31549	ironwood_seed	skill_farming	configs/farming.obj	high	seed; farming dbrow
-obj	31533	ironwood_seeds_2	skill_farming	configs/farming.obj	high	seed; farming dbrow
-obj	31534	ironwood_seeds_3	skill_farming	configs/farming.obj	high	seed; farming dbrow
-obj	31535	ironwood_seeds_4	skill_farming	configs/farming.obj	high	seed; farming dbrow
-obj	31536	ironwood_seeds_5	skill_farming	configs/farming.obj	high	seed; farming dbrow
+obj	5297	irit_seed	skill_farming	farming.obj	high	seed; farming dbrow
+obj	4121	iron_armoured_boots	skill_combat	combat.obj	medium	plain armour; combat gear
+obj	5617	iron_arrow_p+	skill_combat	combat.obj	medium	poisoned ammo; combat gear
+obj	5623	iron_arrow_p++	skill_combat	combat.obj	medium	poisoned ammo; combat gear
+obj	31908	iron_cannonball	sailing	sailing.obj	high	boat cannon ammo; sailing dbrow
+obj	33398	iron_cannonball_sidepanel	sailing	sailing.obj	high	boat cannon ammo; sailing dbrow
+obj	31920	iron_chainshot_cannonball	sailing	sailing.obj	high	boat cannon ammo; sailing dbrow
+obj	33407	iron_chainshot_cannonball_sidepanel	sailing	sailing.obj	high	boat cannon ammo; sailing dbrow
+obj	12241	iron_full_helm_gold	skill_combat	melee/trails.obj	medium	clue trim reward; lostcity trails.obj family
+obj	12231	iron_full_helm_trim	skill_combat	melee/trails.obj	medium	clue trim reward; lostcity trails.obj family
+obj	31934	iron_incendiary_cannonball	sailing	sailing.obj	high	boat cannon ammo; sailing dbrow
+obj	33414	iron_incendiary_cannonball_sidepanel	sailing	sailing.obj	high	boat cannon ammo; sailing dbrow
+obj	19572	iron_javelin_head	skill_fletching	fletching.obj	high	dbrow fletching_iron_javelin
+obj	5643	iron_javelin_p+	skill_fletching	fletching.obj	medium	javelin family; fletching
+obj	5649	iron_javelin_p++	skill_fletching	fletching.obj	medium	javelin family; fletching
+obj	20451	iron_parryingdagger_broken	skill_combat	combat.obj	medium	broken defender; combat gear
+obj	12235	iron_platebody_gold	skill_combat	melee/trails.obj	medium	clue trim reward; lostcity trails.obj family
+obj	12225	iron_platebody_trim	skill_combat	melee/trails.obj	medium	clue trim reward; lostcity trails.obj family
+obj	12237	iron_platelegs_gold	skill_combat	melee/trails.obj	medium	clue trim reward; lostcity trails.obj family
+obj	12227	iron_platelegs_trim	skill_combat	melee/trails.obj	medium	clue trim reward; lostcity trails.obj family
+obj	12239	iron_plateskirt_gold	skill_combat	melee/trails.obj	medium	clue trim reward; lostcity trails.obj family
+obj	12229	iron_plateskirt_trim	skill_combat	melee/trails.obj	medium	clue trim reward; lostcity trails.obj family
+obj	7941	iron_sheet	quests/quest_swansong	swansong.obj	high	scripts quest_swansong
+obj	12810	ironman_helm	areas/lumbridge	lumbridge.obj	medium	script areas/lumbridge
+obj	12811	ironman_platebody	areas/lumbridge	lumbridge.obj	medium	script areas/lumbridge
+obj	12812	ironman_platelegs	areas/lumbridge	lumbridge.obj	medium	script areas/lumbridge
+obj	31581	ironwood_blowpipe_empty	skill_combat	combat.obj	high	script skill_combat; blowpipe
+obj	31549	ironwood_seed	skill_farming	farming.obj	high	seed; farming dbrow
+obj	31533	ironwood_seeds_2	skill_farming	farming.obj	high	seed; farming dbrow
+obj	31534	ironwood_seeds_3	skill_farming	farming.obj	high	seed; farming dbrow
+obj	31535	ironwood_seeds_4	skill_farming	farming.obj	high	seed; farming dbrow
+obj	31536	ironwood_seeds_5	skill_farming	farming.obj	high	seed; farming dbrow
 obj	27299	itt_lamp	stay	-	medium	no folder or evidence
 obj	27298	itt_maisa_message	stay	-	medium	no folder or evidence
 obj	29952	ixcoztic_white	stay	-	medium	no folder or evidence
-obj	13225	jad_pet	minigames/minigame_fightcave	configs/fightcave.obj	high	script fightcave; Jad pet
-obj	25519	jad_pet_inferno	minigames/minigame_inferno	configs/inferno.obj	medium	stem inferno; Jad pet
-obj	21120	jade_bracelet	skill_crafting	configs/crafting.obj	medium	jewellery; crafting scripts
-obj	21093	jade_necklace	skill_crafting	configs/crafting.obj	medium	jewellery; crafting scripts
-obj	21084	jade_ring	skill_crafting	configs/crafting.obj	medium	jewellery; crafting scripts
-obj	1591	jail_key	areas/taverly/dungeon	configs/taverly_dungeon.obj	medium	desc Taverley Dungeon cell; script
-obj	5104	jangerberry_bush_seed	skill_farming	configs/farming.obj	high	seed; farming dbrow
-obj	5216	jangerberry_seed_2	skill_farming	configs/farming.obj	high	seed; farming dbrow
-obj	5217	jangerberry_seed_3	skill_farming	configs/farming.obj	high	seed; farming dbrow
-obj	5218	jangerberry_seed_4	skill_farming	configs/farming.obj	high	seed; farming dbrow
-obj	5219	jangerberry_seed_5	skill_farming	configs/farming.obj	high	seed; farming dbrow
-obj	23064	jar_of_chemicals	general	configs/jar.obj	medium	boss jar family; many features
-obj	19701	jar_of_darkness	general	configs/jar.obj	medium	boss jar family; many features
-obj	22106	jar_of_decay	general	configs/jar.obj	medium	boss jar family; many features
-obj	12007	jar_of_dirt	general	configs/jar.obj	medium	boss jar family; many features
-obj	24495	jar_of_dreams	general	configs/jar.obj	medium	boss jar family; many features
-obj	23525	jar_of_eyes	general	configs/jar.obj	medium	boss jar family; many features
-obj	32921	jar_of_feathers	general	configs/jar.obj	medium	boss jar family; many features
-obj	34030	jar_of_light	general	configs/jar.obj	medium	boss jar family; many features
-obj	13277	jar_of_miasma	general	configs/jar.obj	medium	boss jar family; many features
-obj	12885	jar_of_sand	general	configs/jar.obj	medium	boss jar family; many features
-obj	25524	jar_of_smoke	general	configs/jar.obj	medium	boss jar family; many features
-obj	13245	jar_of_souls	general	configs/jar.obj	medium	boss jar family; many features
-obj	25521	jar_of_spirits	general	configs/jar.obj	medium	boss jar family; many features
-obj	21745	jar_of_stone	general	configs/jar.obj	medium	boss jar family; many features
-obj	12936	jar_of_swamp	general	configs/jar.obj	medium	boss jar family; many features
-obj	29786	jar_of_venom	general	configs/jar.obj	medium	boss jar family; many features
-obj	32902	jatoba_logs	quests/quest_troubledtortugans	configs/troubledtortugans.obj	high	dbrow jatoba_tree_table; quest script
-obj	1417	javelin	skill_fletching	configs/fletching.obj	medium	dbrow javelin heads; fletching product
-obj	19584	javelin_shaft	skill_fletching	configs/fletching.obj	high	scripts skill_fletching
+obj	13225	jad_pet	minigames/minigame_fightcave	fightcave.obj	high	script fightcave; Jad pet
+obj	25519	jad_pet_inferno	minigames/minigame_inferno	inferno.obj	medium	stem inferno; Jad pet
+obj	21120	jade_bracelet	skill_crafting	crafting.obj	medium	jewellery; crafting scripts
+obj	21093	jade_necklace	skill_crafting	crafting.obj	medium	jewellery; crafting scripts
+obj	21084	jade_ring	skill_crafting	crafting.obj	medium	jewellery; crafting scripts
+obj	1591	jail_key	areas/taverly/dungeon	taverly_dungeon.obj	medium	desc Taverley Dungeon cell; script
+obj	5104	jangerberry_bush_seed	skill_farming	farming.obj	high	seed; farming dbrow
+obj	5216	jangerberry_seed_2	skill_farming	farming.obj	high	seed; farming dbrow
+obj	5217	jangerberry_seed_3	skill_farming	farming.obj	high	seed; farming dbrow
+obj	5218	jangerberry_seed_4	skill_farming	farming.obj	high	seed; farming dbrow
+obj	5219	jangerberry_seed_5	skill_farming	farming.obj	high	seed; farming dbrow
+obj	23064	jar_of_chemicals	general	jar.obj	medium	boss jar family; many features
+obj	19701	jar_of_darkness	general	jar.obj	medium	boss jar family; many features
+obj	22106	jar_of_decay	general	jar.obj	medium	boss jar family; many features
+obj	12007	jar_of_dirt	general	jar.obj	medium	boss jar family; many features
+obj	24495	jar_of_dreams	general	jar.obj	medium	boss jar family; many features
+obj	23525	jar_of_eyes	general	jar.obj	medium	boss jar family; many features
+obj	32921	jar_of_feathers	general	jar.obj	medium	boss jar family; many features
+obj	34030	jar_of_light	general	jar.obj	medium	boss jar family; many features
+obj	13277	jar_of_miasma	general	jar.obj	medium	boss jar family; many features
+obj	12885	jar_of_sand	general	jar.obj	medium	boss jar family; many features
+obj	25524	jar_of_smoke	general	jar.obj	medium	boss jar family; many features
+obj	13245	jar_of_souls	general	jar.obj	medium	boss jar family; many features
+obj	25521	jar_of_spirits	general	jar.obj	medium	boss jar family; many features
+obj	21745	jar_of_stone	general	jar.obj	medium	boss jar family; many features
+obj	12936	jar_of_swamp	general	jar.obj	medium	boss jar family; many features
+obj	29786	jar_of_venom	general	jar.obj	medium	boss jar family; many features
+obj	32902	jatoba_logs	quests/quest_troubledtortugans	troubledtortugans.obj	high	dbrow jatoba_tree_table; quest script
+obj	1417	javelin	skill_fletching	fletching.obj	medium	dbrow javelin heads; fletching product
+obj	19584	javelin_shaft	skill_fletching	fletching.obj	high	scripts skill_fletching
 obj	34651	jellypet	stay	-	medium	no folder or evidence
-obj	23297	jester_cape	minigames/game_trail	configs/game_trail.obj	medium	dbrow trail_reward_beginner
-obj	30893	jewel_of_amascut	minigames/minigame_toa	configs/toa.obj	high	dbrow toa unique; script toa
-obj	27289	jewel_of_the_sun	minigames/minigame_toa	configs/toa.obj	high	dbrow toa unique; script toa
-obj	34024	jewellers_chisel	skill_crafting	configs/crafting.obj	medium	gem cutting tool
-obj	11128	jewl_beserker_necklace	skill_crafting	configs/crafting.obj	medium	jewellery; crafting scripts
-obj	23240	jewl_beserker_necklace_ornament	skill_crafting	configs/crafting.obj	medium	jewellery; crafting scripts
-obj	11065	jewl_bracelet_mould	skill_crafting	configs/crafting.obj	medium	jewellery; crafting scripts
-obj	11074	jewl_bracelet_of_clay	skill_crafting	configs/crafting.obj	medium	jewellery; crafting scripts
-obj	11118	jewl_bracelet_of_combat_4	skill_crafting	configs/crafting.obj	medium	jewellery; crafting scripts
-obj	11120	jewl_bracelet_of_combat_3	skill_crafting	configs/crafting.obj	medium	jewellery; crafting scripts
-obj	11122	jewl_bracelet_of_combat_2	skill_crafting	configs/crafting.obj	medium	jewellery; crafting scripts
-obj	11124	jewl_bracelet_of_combat_1	skill_crafting	configs/crafting.obj	medium	jewellery; crafting scripts
-obj	11126	jewl_bracelet_of_combat	skill_crafting	configs/crafting.obj	medium	jewellery; crafting scripts
-obj	11972	jewl_bracelet_of_combat_6	skill_crafting	configs/crafting.obj	medium	jewellery; crafting scripts
-obj	11974	jewl_bracelet_of_combat_5	skill_crafting	configs/crafting.obj	medium	jewellery; crafting scripts
-obj	11088	jewl_bracelet_of_innoculation	skill_crafting	configs/crafting.obj	medium	jewellery; crafting scripts
-obj	11133	jewl_bracelet_regen	skill_crafting	configs/crafting.obj	medium	jewellery; crafting scripts
+obj	23297	jester_cape	minigames/game_trail	game_trail.obj	medium	dbrow trail_reward_beginner
+obj	30893	jewel_of_amascut	minigames/minigame_toa	toa.obj	high	dbrow toa unique; script toa
+obj	27289	jewel_of_the_sun	minigames/minigame_toa	toa.obj	high	dbrow toa unique; script toa
+obj	34024	jewellers_chisel	skill_crafting	crafting.obj	medium	gem cutting tool
+obj	11128	jewl_beserker_necklace	skill_crafting	crafting.obj	medium	jewellery; crafting scripts
+obj	23240	jewl_beserker_necklace_ornament	skill_crafting	crafting.obj	medium	jewellery; crafting scripts
+obj	11065	jewl_bracelet_mould	skill_crafting	crafting.obj	medium	jewellery; crafting scripts
+obj	11074	jewl_bracelet_of_clay	skill_crafting	crafting.obj	medium	jewellery; crafting scripts
+obj	11118	jewl_bracelet_of_combat_4	skill_crafting	crafting.obj	medium	jewellery; crafting scripts
+obj	11120	jewl_bracelet_of_combat_3	skill_crafting	crafting.obj	medium	jewellery; crafting scripts
+obj	11122	jewl_bracelet_of_combat_2	skill_crafting	crafting.obj	medium	jewellery; crafting scripts
+obj	11124	jewl_bracelet_of_combat_1	skill_crafting	crafting.obj	medium	jewellery; crafting scripts
+obj	11126	jewl_bracelet_of_combat	skill_crafting	crafting.obj	medium	jewellery; crafting scripts
+obj	11972	jewl_bracelet_of_combat_6	skill_crafting	crafting.obj	medium	jewellery; crafting scripts
+obj	11974	jewl_bracelet_of_combat_5	skill_crafting	crafting.obj	medium	jewellery; crafting scripts
+obj	11088	jewl_bracelet_of_innoculation	skill_crafting	crafting.obj	medium	jewellery; crafting scripts
+obj	11133	jewl_bracelet_regen	skill_crafting	crafting.obj	medium	jewellery; crafting scripts

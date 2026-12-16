@@ -1,7 +1,7 @@
 # Treasure Trails
 
 > **Layout note (2026-12-15).** Parts of this page predate the current content layout: every
-> record is now authored whole in one home under `server/scripts/<rev>/<area or feature>/configs/`,
+> record is now authored whole in one home under `scripts/<area or feature>/<rev>/`,
 > named by `pack/<world>/<type>.packsources` (docs/PACK_REVCONFIG.md, "The content layout as it is").
 > Where it names a `configs/<rev>/all.<type>` export, a `*.generated.<type>` layer or a tracked
 > `_unpack`, read the record in its home; a server-only param is a `server_param=` line.
@@ -107,7 +107,7 @@ minimum passes a range check and is still wrong.
 2. **`db_getfield` is runtime-typed.** `return(db_getfield(...))` from a proc
    declared `(string)` compiles as an int, pushes to the wrong stack and
    underflows the int stack two frames later. It must land in a `def_string`
-   first. `quests/scripts/questpoints.rs2` carries the same note.
+   first. `quests/osrs243/questpoints.rs2` carries the same note.
 3. **There is no string-equality opcode.** `if ($text = "")` is not refused by
    the compiler — it compiles as an int comparison and underflows at run time.
    Use `string_length($text) = 0`. See §5.
@@ -115,7 +115,7 @@ minimum passes a range check and is still wrong.
    name-bound list. `[opheld1,_]` would claim Read on every held obj in the
    game. The cache already groups them; two categories it left unnamed are
    named in `pack/category.pack` and two objs it left uncategorised are given
-   one in `minigames/game_trail/configs/trail.obj`.
+   one in `minigames/game_trail/osrs243/trail.obj`.
 5. **A selftest on the shared player must put the backpack back.** The first
    draft `inv_clear`ed it and got away with it only because of stanza ordering.
 

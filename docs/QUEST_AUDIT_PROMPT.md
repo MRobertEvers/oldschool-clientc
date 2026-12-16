@@ -31,7 +31,7 @@ content dir (`server/scripts/osrs243/quests/quest_*`), status
 (`unaudited | in-progress | audited-clean | fixed | blocked:<reason>`),
 date, one-line note. Build it ONCE from the OSRS wiki's quest list with
 release dates (fetch raw wikitext: `?action=raw`; cross-check dir names
-against `ls server/scripts/osrs243/quests/`). Quests with no dir get
+against `ls scripts/quests/osrs243/`). Quests with no dir get
 `blocked:not-ported` — do not implement missing quests in this loop, only
 audit existing ones. Update the row at the START (in-progress) and END of
 every iteration.

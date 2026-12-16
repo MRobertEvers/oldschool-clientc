@@ -1,243 +1,243 @@
 type	id	name	home_folder	home_file	confidence	reason
-loc	62647	tfa_wallkit_archive01_walltop_moia01_transition01	areas/area_guthixian_archive	configs/guthixian_archive.loc	high	stem tfa_; stem table archive
-loc	62648	tfa_wallkit_archive01_walltop_moia01_transition02	areas/area_guthixian_archive	configs/guthixian_archive.loc	high	stem tfa_; stem table archive
-loc	62649	tfa_wallkit_archive01_walltop_moia01_transition03	areas/area_guthixian_archive	configs/guthixian_archive.loc	high	stem tfa_; stem table archive
-loc	62650	tfa_wallkit_archive01_walltop_moia01_transition03_m	areas/area_guthixian_archive	configs/guthixian_archive.loc	high	stem tfa_; stem table archive
-loc	63156	tfa_wallkit_archive01_walltop_roots01	areas/area_guthixian_archive	configs/guthixian_archive.loc	high	stem tfa_; stem table archive
-loc	63162	tfa_wallkit_archive01_walltop_roots01_corner01	areas/area_guthixian_archive	configs/guthixian_archive.loc	high	stem tfa_; stem table archive
-loc	63167	tfa_wallkit_archive01_walltop_roots01_corner02	areas/area_guthixian_archive	configs/guthixian_archive.loc	high	stem tfa_; stem table archive
-loc	63163	tfa_wallkit_archive01_walltop_roots01_corner01_darker01	areas/area_guthixian_archive	configs/guthixian_archive.loc	high	stem tfa_; stem table archive
-loc	63164	tfa_wallkit_archive01_walltop_roots01_corner01_darker02	areas/area_guthixian_archive	configs/guthixian_archive.loc	high	stem tfa_; stem table archive
-loc	63165	tfa_wallkit_archive01_walltop_roots01_corner01_darker03	areas/area_guthixian_archive	configs/guthixian_archive.loc	high	stem tfa_; stem table archive
-loc	63166	tfa_wallkit_archive01_walltop_roots01_corner01_darker04	areas/area_guthixian_archive	configs/guthixian_archive.loc	high	stem tfa_; stem table archive
-loc	63168	tfa_wallkit_archive01_walltop_roots01_corner02_darker02	areas/area_guthixian_archive	configs/guthixian_archive.loc	high	stem tfa_; stem table archive
-loc	63169	tfa_wallkit_archive01_walltop_roots01_corner02_darker03	areas/area_guthixian_archive	configs/guthixian_archive.loc	high	stem tfa_; stem table archive
-loc	63170	tfa_wallkit_archive01_walltop_roots01_corner02_darker04	areas/area_guthixian_archive	configs/guthixian_archive.loc	high	stem tfa_; stem table archive
-loc	63157	tfa_wallkit_archive01_walltop_roots01_dark01	areas/area_guthixian_archive	configs/guthixian_archive.loc	high	stem tfa_; stem table archive
-loc	63158	tfa_wallkit_archive01_walltop_roots01_dark02	areas/area_guthixian_archive	configs/guthixian_archive.loc	high	stem tfa_; stem table archive
-loc	63159	tfa_wallkit_archive01_walltop_roots01_dark03	areas/area_guthixian_archive	configs/guthixian_archive.loc	high	stem tfa_; stem table archive
-loc	63160	tfa_wallkit_archive01_walltop_roots01_dark04	areas/area_guthixian_archive	configs/guthixian_archive.loc	high	stem tfa_; stem table archive
-loc	63161	tfa_wallkit_archive01_walltop_roots01_dark05	areas/area_guthixian_archive	configs/guthixian_archive.loc	high	stem tfa_; stem table archive
-loc	63171	tfa_wallkit_archive01_walltop_roots01_transition01	areas/area_guthixian_archive	configs/guthixian_archive.loc	high	stem tfa_; stem table archive
-loc	63176	tfa_wallkit_archive01_walltop_roots01_transition02	areas/area_guthixian_archive	configs/guthixian_archive.loc	high	stem tfa_; stem table archive
-loc	63179	tfa_wallkit_archive01_walltop_roots01_transition03	areas/area_guthixian_archive	configs/guthixian_archive.loc	high	stem tfa_; stem table archive
-loc	63172	tfa_wallkit_archive01_walltop_roots01_transition01_darker01	areas/area_guthixian_archive	configs/guthixian_archive.loc	high	stem tfa_; stem table archive
-loc	63173	tfa_wallkit_archive01_walltop_roots01_transition01_darker02	areas/area_guthixian_archive	configs/guthixian_archive.loc	high	stem tfa_; stem table archive
-loc	63174	tfa_wallkit_archive01_walltop_roots01_transition01_darker03	areas/area_guthixian_archive	configs/guthixian_archive.loc	high	stem tfa_; stem table archive
-loc	63175	tfa_wallkit_archive01_walltop_roots01_transition01_darker04	areas/area_guthixian_archive	configs/guthixian_archive.loc	high	stem tfa_; stem table archive
-loc	63177	tfa_wallkit_archive01_walltop_roots01_transition02_darker03	areas/area_guthixian_archive	configs/guthixian_archive.loc	high	stem tfa_; stem table archive
-loc	63178	tfa_wallkit_archive01_walltop_roots01_transition02_darker04	areas/area_guthixian_archive	configs/guthixian_archive.loc	high	stem tfa_; stem table archive
-loc	63184	tfa_wallkit_archive01_walltop_roots01_transition03_m	areas/area_guthixian_archive	configs/guthixian_archive.loc	high	stem tfa_; stem table archive
-loc	63180	tfa_wallkit_archive01_walltop_roots01_transition03_darker01	areas/area_guthixian_archive	configs/guthixian_archive.loc	high	stem tfa_; stem table archive
-loc	63181	tfa_wallkit_archive01_walltop_roots01_transition03_darker02	areas/area_guthixian_archive	configs/guthixian_archive.loc	high	stem tfa_; stem table archive
-loc	63182	tfa_wallkit_archive01_walltop_roots01_transition03_darker03	areas/area_guthixian_archive	configs/guthixian_archive.loc	high	stem tfa_; stem table archive
-loc	63183	tfa_wallkit_archive01_walltop_roots01_transition03_darker04	areas/area_guthixian_archive	configs/guthixian_archive.loc	high	stem tfa_; stem table archive
-loc	62906	tfa_wallkit_archive02_corner00	areas/area_guthixian_archive	configs/guthixian_archive.loc	high	stem tfa_; stem table archive
-loc	62897	tfa_wallkit_archive02_filler00	areas/area_guthixian_archive	configs/guthixian_archive.loc	high	stem tfa_; stem table archive
-loc	62899	tfa_wallkit_archive02_filler01	areas/area_guthixian_archive	configs/guthixian_archive.loc	high	stem tfa_; stem table archive
-loc	62898	tfa_wallkit_archive02_filler00_m	areas/area_guthixian_archive	configs/guthixian_archive.loc	high	stem tfa_; stem table archive
-loc	62900	tfa_wallkit_archive02_filler01_m	areas/area_guthixian_archive	configs/guthixian_archive.loc	high	stem tfa_; stem table archive
-loc	62907	tfa_wallkit_archive02_pillar00	areas/area_guthixian_archive	configs/guthixian_archive.loc	high	stem tfa_; stem table archive
-loc	62908	tfa_wallkit_archive02_pillar03	areas/area_guthixian_archive	configs/guthixian_archive.loc	high	stem tfa_; stem table archive
-loc	62909	tfa_wallkit_archive02_pillar04	areas/area_guthixian_archive	configs/guthixian_archive.loc	high	stem tfa_; stem table archive
-loc	62910	tfa_wallkit_archive02_pillar01	areas/area_guthixian_archive	configs/guthixian_archive.loc	high	stem tfa_; stem table archive
-loc	62962	tfa_wallkit_archive02_pillar02	areas/area_guthixian_archive	configs/guthixian_archive.loc	high	stem tfa_; stem table archive
-loc	62901	tfa_wallkit_archive02_skull01	areas/area_guthixian_archive	configs/guthixian_archive.loc	high	stem tfa_; stem table archive
-loc	62905	tfa_wallkit_archive02_skull02	areas/area_guthixian_archive	configs/guthixian_archive.loc	high	stem tfa_; stem table archive
-loc	62902	tfa_wallkit_archive02_straight00	areas/area_guthixian_archive	configs/guthixian_archive.loc	high	stem tfa_; stem table archive
-loc	62923	tfa_wallkit_archive02_top01	areas/area_guthixian_archive	configs/guthixian_archive.loc	high	stem tfa_; stem table archive
-loc	62903	tfa_wallkit_archive02_transition01	areas/area_guthixian_archive	configs/guthixian_archive.loc	high	stem tfa_; stem table archive
-loc	62904	tfa_wallkit_archive02_transition01_m	areas/area_guthixian_archive	configs/guthixian_archive.loc	high	stem tfa_; stem table archive
-loc	62911	tfa_wallkit_archive02_vines00	areas/area_guthixian_archive	configs/guthixian_archive.loc	high	stem tfa_; stem table archive
-loc	62914	tfa_wallkit_archive02_vines01	areas/area_guthixian_archive	configs/guthixian_archive.loc	high	stem tfa_; stem table archive
-loc	62916	tfa_wallkit_archive02_vines02	areas/area_guthixian_archive	configs/guthixian_archive.loc	high	stem tfa_; stem table archive
-loc	62918	tfa_wallkit_archive02_vines03	areas/area_guthixian_archive	configs/guthixian_archive.loc	high	stem tfa_; stem table archive
-loc	62912	tfa_wallkit_archive02_vines00_small	areas/area_guthixian_archive	configs/guthixian_archive.loc	high	stem tfa_; stem table archive
-loc	62913	tfa_wallkit_archive02_vines00_small_m	areas/area_guthixian_archive	configs/guthixian_archive.loc	high	stem tfa_; stem table archive
-loc	62915	tfa_wallkit_archive02_vines01_small	areas/area_guthixian_archive	configs/guthixian_archive.loc	high	stem tfa_; stem table archive
-loc	62917	tfa_wallkit_archive02_vines02_small	areas/area_guthixian_archive	configs/guthixian_archive.loc	high	stem tfa_; stem table archive
-loc	62919	tfa_wallkit_archive02_vines03_small	areas/area_guthixian_archive	configs/guthixian_archive.loc	high	stem tfa_; stem table archive
-loc	62920	tfa_wallkit_archive02_walkway00	areas/area_guthixian_archive	configs/guthixian_archive.loc	high	stem tfa_; stem table archive
-loc	62921	tfa_wallkit_archive02_walkway01	areas/area_guthixian_archive	configs/guthixian_archive.loc	high	stem tfa_; stem table archive
-loc	62922	tfa_wallkit_archive02_walkway02	areas/area_guthixian_archive	configs/guthixian_archive.loc	high	stem tfa_; stem table archive
-loc	62950	tfa_wallkit_archive03_entrance01	areas/area_guthixian_archive	configs/guthixian_archive.loc	high	stem tfa_; stem table archive
-loc	62951	tfa_wallkit_archive03_entrance02_open	areas/area_guthixian_archive	configs/guthixian_archive.loc	high	stem tfa_; stem table archive
-loc	62949	tfa_wallkit_archive03_entrance_gate	areas/area_guthixian_archive	configs/guthixian_archive.loc	high	stem tfa_; stem table archive
-loc	62924	tfa_wallkit_archive03_slice01	areas/area_guthixian_archive	configs/guthixian_archive.loc	high	stem tfa_; stem table archive
-loc	62925	tfa_wallkit_archive03_slice01_m	areas/area_guthixian_archive	configs/guthixian_archive.loc	high	stem tfa_; stem table archive
-loc	62926	tfa_wallkit_archive03_slice01_offset	areas/area_guthixian_archive	configs/guthixian_archive.loc	high	stem tfa_; stem table archive
-loc	62927	tfa_wallkit_archive03_straight01	areas/area_guthixian_archive	configs/guthixian_archive.loc	high	stem tfa_; stem table archive
-loc	62928	tfa_wallkit_archive03_straight02	areas/area_guthixian_archive	configs/guthixian_archive.loc	high	stem tfa_; stem table archive
-loc	62957	tfa_wallkit_archive03_walkway01	areas/area_guthixian_archive	configs/guthixian_archive.loc	high	stem tfa_; stem table archive
-loc	62958	tfa_wallkit_archive03_walkway02	areas/area_guthixian_archive	configs/guthixian_archive.loc	high	stem tfa_; stem table archive
-loc	62959	tfa_wallkit_archive03_walkway03	areas/area_guthixian_archive	configs/guthixian_archive.loc	high	stem tfa_; stem table archive
-loc	62960	tfa_wallkit_archive03_walkway04	areas/area_guthixian_archive	configs/guthixian_archive.loc	high	stem tfa_; stem table archive
-loc	62961	tfa_wallkit_archive03_walkway05	areas/area_guthixian_archive	configs/guthixian_archive.loc	high	stem tfa_; stem table archive
-loc	62862	tfa_wallkit_ezekiel01_lights01	areas/area_guthixian_archive	configs/guthixian_archive.loc	high	stem tfa_; stem table archive
-loc	62978	tfa_wallkit_guthixloot01_platform01	areas/area_guthixian_archive	configs/guthixian_archive.loc	high	stem tfa_; stem table archive
-loc	62979	tfa_wallkit_guthixloot01_platform02	areas/area_guthixian_archive	configs/guthixian_archive.loc	high	stem tfa_; stem table archive
-loc	62980	tfa_wallkit_guthixloot01_platform03	areas/area_guthixian_archive	configs/guthixian_archive.loc	high	stem tfa_; stem table archive
-loc	62981	tfa_wallkit_guthixloot01_platform04	areas/area_guthixian_archive	configs/guthixian_archive.loc	high	stem tfa_; stem table archive
-loc	62977	tfa_wallkit_guthixloot01_ramp01	areas/area_guthixian_archive	configs/guthixian_archive.loc	high	stem tfa_; stem table archive
-loc	62982	tfa_wallkit_guthixloot01_trees01	areas/area_guthixian_archive	configs/guthixian_archive.loc	high	stem tfa_; stem table archive
-loc	62983	tfa_wallkit_guthixloot01_trees02	areas/area_guthixian_archive	configs/guthixian_archive.loc	high	stem tfa_; stem table archive
-loc	62984	tfa_wallkit_guthixloot01_trees03	areas/area_guthixian_archive	configs/guthixian_archive.loc	high	stem tfa_; stem table archive
-loc	62985	tfa_wallkit_guthixloot01_trees04	areas/area_guthixian_archive	configs/guthixian_archive.loc	high	stem tfa_; stem table archive
-loc	62986	tfa_wallkit_guthixloot01_trees05	areas/area_guthixian_archive	configs/guthixian_archive.loc	high	stem tfa_; stem table archive
-loc	62987	tfa_wallkit_guthixloot01_trees06	areas/area_guthixian_archive	configs/guthixian_archive.loc	high	stem tfa_; stem table archive
-loc	62988	tfa_wallkit_guthixloot01_trees07	areas/area_guthixian_archive	configs/guthixian_archive.loc	high	stem tfa_; stem table archive
-loc	62974	tfa_wallkit_guthixloot01_walkway01	areas/area_guthixian_archive	configs/guthixian_archive.loc	high	stem tfa_; stem table archive
-loc	62975	tfa_wallkit_guthixloot01_walkway02	areas/area_guthixian_archive	configs/guthixian_archive.loc	high	stem tfa_; stem table archive
-loc	62976	tfa_wallkit_guthixloot01_walkway03	areas/area_guthixian_archive	configs/guthixian_archive.loc	high	stem tfa_; stem table archive
-loc	63023	tfa_wallkit_lobby01_chasm01	areas/area_guthixian_archive	configs/guthixian_archive.loc	high	stem tfa_; stem table archive
-loc	63052	tfa_wallkit_lobby01_default01	areas/area_guthixian_archive	configs/guthixian_archive.loc	high	stem tfa_; stem table archive
-loc	63053	tfa_wallkit_lobby01_default02	areas/area_guthixian_archive	configs/guthixian_archive.loc	high	stem tfa_; stem table archive
-loc	63054	tfa_wallkit_lobby01_default02_blend	areas/area_guthixian_archive	configs/guthixian_archive.loc	high	stem tfa_; stem table archive
-loc	63055	tfa_wallkit_lobby01_default02_blend_mirror	areas/area_guthixian_archive	configs/guthixian_archive.loc	high	stem tfa_; stem table archive
-loc	63060	tfa_wallkit_lobby01_top01	areas/area_guthixian_archive	configs/guthixian_archive.loc	high	stem tfa_; stem table archive
-loc	63061	tfa_wallkit_lobby01_top02	areas/area_guthixian_archive	configs/guthixian_archive.loc	high	stem tfa_; stem table archive
-loc	63062	tfa_wallkit_lobby01_top03	areas/area_guthixian_archive	configs/guthixian_archive.loc	high	stem tfa_; stem table archive
-loc	63058	tfa_wallkit_lobby02_default01	areas/area_guthixian_archive	configs/guthixian_archive.loc	high	stem tfa_; stem table archive
-loc	63059	tfa_wallkit_lobby02_default02	areas/area_guthixian_archive	configs/guthixian_archive.loc	high	stem tfa_; stem table archive
-loc	63056	tfa_wallkit_lobby02_low01	areas/area_guthixian_archive	configs/guthixian_archive.loc	high	stem tfa_; stem table archive
-loc	63057	tfa_wallkit_lobby02_low01_top01	areas/area_guthixian_archive	configs/guthixian_archive.loc	high	stem tfa_; stem table archive
-loc	62635	tfa_wallkit_moia01_default01	areas/area_guthixian_archive	configs/guthixian_archive.loc	high	stem tfa_; stem table archive
-loc	62636	tfa_wallkit_moia01_default02	areas/area_guthixian_archive	configs/guthixian_archive.loc	high	stem tfa_; stem table archive
-loc	62638	tfa_wallkit_moia01_pillar01_m	areas/area_guthixian_archive	configs/guthixian_archive.loc	high	stem tfa_; stem table archive
-loc	62643	tfa_wallkit_moia01_trunks01	areas/area_guthixian_archive	configs/guthixian_archive.loc	high	stem tfa_; stem table archive
-loc	63132	tfa_wallkit_soulprison01_pillar01	areas/area_guthixian_archive	configs/guthixian_archive.loc	high	stem tfa_; stem table archive
-loc	63133	tfa_wallkit_soulprison01_portal01	areas/area_guthixian_archive	configs/guthixian_archive.loc	high	stem tfa_; stem table archive
-loc	62714	tfa_wallkit_xarth01_default01	areas/area_guthixian_archive	configs/guthixian_archive.loc	high	stem tfa_; stem table archive
-loc	62731	tfa_wallkit_xarth01_default01_burnt01	areas/area_guthixian_archive	configs/guthixian_archive.loc	high	stem tfa_; stem table archive
-loc	62732	tfa_wallkit_xarth01_default01_burnt02	areas/area_guthixian_archive	configs/guthixian_archive.loc	high	stem tfa_; stem table archive
-loc	62716	tfa_wallkit_xarth01_pillar01	areas/area_guthixian_archive	configs/guthixian_archive.loc	high	stem tfa_; stem table archive
-loc	62715	tfa_wallkit_xarth01_pillar01_m	areas/area_guthixian_archive	configs/guthixian_archive.loc	high	stem tfa_; stem table archive
-loc	62735	tfa_wallkit_xarth01_pillar01_burnt01	areas/area_guthixian_archive	configs/guthixian_archive.loc	high	stem tfa_; stem table archive
-loc	62717	tfa_wallkit_xarth01_transition01	areas/area_guthixian_archive	configs/guthixian_archive.loc	high	stem tfa_; stem table archive
-loc	62718	tfa_wallkit_xarth01_transition02	areas/area_guthixian_archive	configs/guthixian_archive.loc	high	stem tfa_; stem table archive
-loc	62733	tfa_wallkit_xarth01_transition01_burnt01	areas/area_guthixian_archive	configs/guthixian_archive.loc	high	stem tfa_; stem table archive
-loc	62734	tfa_wallkit_xarth01_transition02_burnt01	areas/area_guthixian_archive	configs/guthixian_archive.loc	high	stem tfa_; stem table archive
-loc	62730	tfa_wallkit_xarth01_trunks01_burnt01	areas/area_guthixian_archive	configs/guthixian_archive.loc	high	stem tfa_; stem table archive
-loc	62719	tfa_wallkit_xarth01_vivarium01	areas/area_guthixian_archive	configs/guthixian_archive.loc	high	stem tfa_; stem table archive
-loc	62720	tfa_wallkit_xarth01_vivarium02	areas/area_guthixian_archive	configs/guthixian_archive.loc	high	stem tfa_; stem table archive
-loc	62721	tfa_wallkit_xarth01_vivarium03	areas/area_guthixian_archive	configs/guthixian_archive.loc	high	stem tfa_; stem table archive
-loc	62722	tfa_wallkit_xarth01_vivarium04	areas/area_guthixian_archive	configs/guthixian_archive.loc	high	stem tfa_; stem table archive
-loc	62723	tfa_wallkit_xarth01_vivarium05	areas/area_guthixian_archive	configs/guthixian_archive.loc	high	stem tfa_; stem table archive
-loc	62729	tfa_wallkit_xarth01_vivarium01_entrance01	areas/area_guthixian_archive	configs/guthixian_archive.loc	high	stem tfa_; stem table archive
-loc	62724	tfa_wallkit_xarth01_vivarium01_fish	areas/area_guthixian_archive	configs/guthixian_archive.loc	high	stem tfa_; stem table archive
-loc	62725	tfa_wallkit_xarth01_vivarium02_fish	areas/area_guthixian_archive	configs/guthixian_archive.loc	high	stem tfa_; stem table archive
-loc	62726	tfa_wallkit_xarth01_vivarium03_fish	areas/area_guthixian_archive	configs/guthixian_archive.loc	high	stem tfa_; stem table archive
-loc	62727	tfa_wallkit_xarth01_vivarium04_fish	areas/area_guthixian_archive	configs/guthixian_archive.loc	high	stem tfa_; stem table archive
-loc	62728	tfa_wallkit_xarth01_vivarium05_fish	areas/area_guthixian_archive	configs/guthixian_archive.loc	high	stem tfa_; stem table archive
-loc	62868	tfa_weapon_archive01_shield01_forinthry01	areas/area_guthixian_archive	configs/guthixian_archive.loc	high	stem tfa_; stem table archive
-loc	62867	tfa_weapon_archive01_shield01_zamorak01	areas/area_guthixian_archive	configs/guthixian_archive.loc	high	stem tfa_; stem table archive
-loc	62866	tfa_weapons_archive01_leaning01	areas/area_guthixian_archive	configs/guthixian_archive.loc	high	stem tfa_; stem table archive
-loc	62787	tfa_wheelbarrow_nexus01_supply01	areas/area_guthixian_archive	configs/guthixian_archive.loc	high	stem tfa_; stem table archive
-loc	62799	tfa_whetstone_nexus01_noop01	areas/area_guthixian_archive	configs/guthixian_archive.loc	high	stem tfa_; stem table archive
-loc	62747	tfa_xarth01_corpse_pile01	areas/area_guthixian_archive	configs/guthixian_archive.loc	high	stem tfa_; stem table archive
-loc	62749	tfa_xarth01_corpse_pile02	areas/area_guthixian_archive	configs/guthixian_archive.loc	high	stem tfa_; stem table archive
-loc	62751	tfa_xarth01_corpse_pile03	areas/area_guthixian_archive	configs/guthixian_archive.loc	high	stem tfa_; stem table archive
-loc	62753	tfa_xarth01_corpse_pile04	areas/area_guthixian_archive	configs/guthixian_archive.loc	high	stem tfa_; stem table archive
-loc	62755	tfa_xarth01_corpse_pile05	areas/area_guthixian_archive	configs/guthixian_archive.loc	high	stem tfa_; stem table archive
-loc	62757	tfa_xarth01_corpse_pile06	areas/area_guthixian_archive	configs/guthixian_archive.loc	high	stem tfa_; stem table archive
-loc	62759	tfa_xarth01_corpse_pile07	areas/area_guthixian_archive	configs/guthixian_archive.loc	high	stem tfa_; stem table archive
-loc	62761	tfa_xarth01_corpse_pile08	areas/area_guthixian_archive	configs/guthixian_archive.loc	high	stem tfa_; stem table archive
-loc	62763	tfa_xarth01_corpse_pile09	areas/area_guthixian_archive	configs/guthixian_archive.loc	high	stem tfa_; stem table archive
-loc	62764	tfa_xarth01_corpse_pile010	areas/area_guthixian_archive	configs/guthixian_archive.loc	high	stem tfa_; stem table archive
-loc	62710	tfa_xarth_rubble_3	areas/area_guthixian_archive	configs/guthixian_archive.loc	high	stem tfa_; stem table archive
-loc	46405	tgod_campfire	areas/area_kebos_underground	configs/kebos_underground.loc	low	tgod garden family; neighbours kebos underground
-loc	46385	tgod_garden_1_hourglass_chest	areas/area_kebos_underground	configs/kebos_underground.loc	low	tgod garden family; neighbours kebos underground
-loc	46383	tgod_garden_1_lake_map_table	areas/area_kebos_underground	configs/kebos_underground.loc	low	tgod garden family; neighbours kebos underground
-loc	46386	tgod_garden_1_note_vase	areas/area_kebos_underground	configs/kebos_underground.loc	low	tgod garden family; neighbours kebos underground
-loc	46384	tgod_garden_1_plant_diagram_table	areas/area_kebos_underground	configs/kebos_underground.loc	low	tgod garden family; neighbours kebos underground
-loc	46392	tgod_garden_2_compost_vase	areas/area_kebos_underground	configs/kebos_underground.loc	low	tgod garden family; neighbours kebos underground
-loc	46434	tgod_garden_2_entry	areas/area_kebos_underground	configs/kebos_underground.loc	low	tgod garden family; neighbours kebos underground
-loc	46328	tgod_garden_2_entry_hidden	areas/area_kebos_underground	configs/kebos_underground.loc	low	tgod garden family; neighbours kebos underground
-loc	46387	tgod_garden_2_forest_map_table	areas/area_kebos_underground	configs/kebos_underground.loc	low	tgod garden family; neighbours kebos underground
-loc	46391	tgod_garden_2_poison_chest	areas/area_kebos_underground	configs/kebos_underground.loc	low	tgod garden family; neighbours kebos underground
-loc	46388	tgod_garden_2_poison_diagram_vase	areas/area_kebos_underground	configs/kebos_underground.loc	low	tgod garden family; neighbours kebos underground
-loc	46390	tgod_garden_2_rune_chest	areas/area_kebos_underground	configs/kebos_underground.loc	low	tgod garden family; neighbours kebos underground
-loc	46389	tgod_garden_2_rune_diagram_rubble	areas/area_kebos_underground	configs/kebos_underground.loc	low	tgod garden family; neighbours kebos underground
-loc	46393	tgod_garden_3_bucket_diagram_table	areas/area_kebos_underground	configs/kebos_underground.loc	low	tgod garden family; neighbours kebos underground
-loc	46394	tgod_garden_3_carving_diagram_table	areas/area_kebos_underground	configs/kebos_underground.loc	low	tgod garden family; neighbours kebos underground
-loc	46397	tgod_garden_3_compass_chest	areas/area_kebos_underground	configs/kebos_underground.loc	low	tgod garden family; neighbours kebos underground
-loc	46435	tgod_garden_3_entry	areas/area_kebos_underground	configs/kebos_underground.loc	low	tgod garden family; neighbours kebos underground
-loc	46331	tgod_garden_3_entry_hidden	areas/area_kebos_underground	configs/kebos_underground.loc	low	tgod garden family; neighbours kebos underground
-loc	46395	tgod_garden_3_package_diagram_vase	areas/area_kebos_underground	configs/kebos_underground.loc	low	tgod garden family; neighbours kebos underground
-loc	46396	tgod_garden_3_transfer_diagram_mushroom	areas/area_kebos_underground	configs/kebos_underground.loc	low	tgod garden family; neighbours kebos underground
-loc	46398	tgod_garden_4_creature_diagram_table	areas/area_kebos_underground	configs/kebos_underground.loc	low	tgod garden family; neighbours kebos underground
-loc	46402	tgod_garden_4_delivery_diagram_rubble	areas/area_kebos_underground	configs/kebos_underground.loc	low	tgod garden family; neighbours kebos underground
-loc	46436	tgod_garden_4_entry	areas/area_kebos_underground	configs/kebos_underground.loc	low	tgod garden family; neighbours kebos underground
-loc	46334	tgod_garden_4_entry_hidden	areas/area_kebos_underground	configs/kebos_underground.loc	low	tgod garden family; neighbours kebos underground
-loc	46400	tgod_garden_4_light_diagram_chest	areas/area_kebos_underground	configs/kebos_underground.loc	low	tgod garden family; neighbours kebos underground
-loc	46404	tgod_garden_4_note_rubble	areas/area_kebos_underground	configs/kebos_underground.loc	low	tgod garden family; neighbours kebos underground
-loc	46399	tgod_garden_4_recycling_diagram_table	areas/area_kebos_underground	configs/kebos_underground.loc	low	tgod garden family; neighbours kebos underground
-loc	46401	tgod_garden_4_rune_diagram_vase	areas/area_kebos_underground	configs/kebos_underground.loc	low	tgod garden family; neighbours kebos underground
-loc	46403	tgod_garden_4_teleport_chest	areas/area_kebos_underground	configs/kebos_underground.loc	low	tgod garden family; neighbours kebos underground
-loc	46356	tgod_garden_big_table_1_noop	areas/area_kebos_underground	configs/kebos_underground.loc	low	tgod garden family; neighbours kebos underground
-loc	46370	tgod_garden_big_table_1_op	areas/area_kebos_underground	configs/kebos_underground.loc	low	tgod garden family; neighbours kebos underground
-loc	46357	tgod_garden_big_table_2_noop	areas/area_kebos_underground	configs/kebos_underground.loc	low	tgod garden family; neighbours kebos underground
-loc	46358	tgod_garden_big_table_3_noop	areas/area_kebos_underground	configs/kebos_underground.loc	low	tgod garden family; neighbours kebos underground
-loc	46372	tgod_garden_big_table_3_op	areas/area_kebos_underground	configs/kebos_underground.loc	low	tgod garden family; neighbours kebos underground
-loc	46359	tgod_garden_big_table_4_noop	areas/area_kebos_underground	configs/kebos_underground.loc	low	tgod garden family; neighbours kebos underground
-loc	46373	tgod_garden_big_table_4_op	areas/area_kebos_underground	configs/kebos_underground.loc	low	tgod garden family; neighbours kebos underground
-loc	46360	tgod_garden_big_table_5_noop	areas/area_kebos_underground	configs/kebos_underground.loc	low	tgod garden family; neighbours kebos underground
-loc	46374	tgod_garden_big_table_5_op	areas/area_kebos_underground	configs/kebos_underground.loc	low	tgod garden family; neighbours kebos underground
-loc	46341	tgod_garden_chest_closed_noop	areas/area_kebos_underground	configs/kebos_underground.loc	low	tgod garden family; neighbours kebos underground
-loc	46339	tgod_garden_chest_noop	areas/area_kebos_underground	configs/kebos_underground.loc	low	tgod garden family; neighbours kebos underground
-loc	46344	tgod_garden_mushroom_1_noop	areas/area_kebos_underground	configs/kebos_underground.loc	low	tgod garden family; neighbours kebos underground
-loc	46345	tgod_garden_mushroom_1_op	areas/area_kebos_underground	configs/kebos_underground.loc	low	tgod garden family; neighbours kebos underground
-loc	46346	tgod_garden_mushroom_2_noop	areas/area_kebos_underground	configs/kebos_underground.loc	low	tgod garden family; neighbours kebos underground
-loc	46361	tgod_garden_small_table_1_noop	areas/area_kebos_underground	configs/kebos_underground.loc	low	tgod garden family; neighbours kebos underground
-loc	46375	tgod_garden_small_table_1_op	areas/area_kebos_underground	configs/kebos_underground.loc	low	tgod garden family; neighbours kebos underground
-loc	46348	tgod_garden_table_1_noop	areas/area_kebos_underground	configs/kebos_underground.loc	low	tgod garden family; neighbours kebos underground
-loc	46362	tgod_garden_table_1_op	areas/area_kebos_underground	configs/kebos_underground.loc	low	tgod garden family; neighbours kebos underground
-loc	46349	tgod_garden_table_2_noop	areas/area_kebos_underground	configs/kebos_underground.loc	low	tgod garden family; neighbours kebos underground
-loc	46350	tgod_garden_table_3_noop	areas/area_kebos_underground	configs/kebos_underground.loc	low	tgod garden family; neighbours kebos underground
-loc	46351	tgod_garden_table_4_noop	areas/area_kebos_underground	configs/kebos_underground.loc	low	tgod garden family; neighbours kebos underground
-loc	46352	tgod_garden_table_5_noop	areas/area_kebos_underground	configs/kebos_underground.loc	low	tgod garden family; neighbours kebos underground
-loc	46353	tgod_garden_table_6_noop	areas/area_kebos_underground	configs/kebos_underground.loc	low	tgod garden family; neighbours kebos underground
-loc	46367	tgod_garden_table_6_op	areas/area_kebos_underground	configs/kebos_underground.loc	low	tgod garden family; neighbours kebos underground
-loc	46354	tgod_garden_table_7_noop	areas/area_kebos_underground	configs/kebos_underground.loc	low	tgod garden family; neighbours kebos underground
-loc	46368	tgod_garden_table_7_op	areas/area_kebos_underground	configs/kebos_underground.loc	low	tgod garden family; neighbours kebos underground
-loc	46355	tgod_garden_table_8_noop	areas/area_kebos_underground	configs/kebos_underground.loc	low	tgod garden family; neighbours kebos underground
-loc	46369	tgod_garden_table_8_op	areas/area_kebos_underground	configs/kebos_underground.loc	low	tgod garden family; neighbours kebos underground
-loc	46412	tgod_garden_temple_farming_border_corner_outside	areas/area_kebos_underground	configs/kebos_underground.loc	low	tgod garden family; neighbours kebos underground
-loc	46414	tgod_garden_temple_farming_border_corner_outside_nograss	areas/area_kebos_underground	configs/kebos_underground.loc	low	tgod garden family; neighbours kebos underground
-loc	46411	tgod_garden_temple_farming_border_straight	areas/area_kebos_underground	configs/kebos_underground.loc	low	tgod garden family; neighbours kebos underground
-loc	46413	tgod_garden_temple_farming_border_straight_nograss	areas/area_kebos_underground	configs/kebos_underground.loc	low	tgod garden family; neighbours kebos underground
-loc	46408	tgod_garden_temple_stalagtite_01	areas/area_kebos_underground	configs/kebos_underground.loc	low	tgod garden family; neighbours kebos underground
-loc	46409	tgod_garden_temple_stalagtite_02	areas/area_kebos_underground	configs/kebos_underground.loc	low	tgod garden family; neighbours kebos underground
-loc	46407	tgod_garden_temple_steps	areas/area_kebos_underground	configs/kebos_underground.loc	low	tgod garden family; neighbours kebos underground
-loc	46415	tgod_pillar01	areas/area_kebos_underground	configs/kebos_underground.loc	low	tgod garden family; neighbours kebos underground
-loc	46416	tgod_strangler_vine01	areas/area_kebos_underground	configs/kebos_underground.loc	low	tgod garden family; neighbours kebos underground
-loc	46417	tgod_strangler_vine02	areas/area_kebos_underground	configs/kebos_underground.loc	low	tgod garden family; neighbours kebos underground
-loc	46418	tgod_strangler_vine03	areas/area_kebos_underground	configs/kebos_underground.loc	low	tgod garden family; neighbours kebos underground
-loc	1604	thatched_timberroof	general	configs/thatched_timberroof.loc	medium	roof placed in several areas
-loc	5637	thatched_timberroof_brown	general	configs/thatched_timberroof.loc	medium	roof placed in several areas
-loc	1605	thatched_timberroof_fill	general	configs/thatched_timberroof.loc	medium	roof placed in several areas
-loc	5638	thatched_timberroof_fill_brown	general	configs/thatched_timberroof.loc	medium	roof placed in several areas
-loc	54131	thatched_timberroof_fill_end_fix	general	configs/thatched_timberroof.loc	medium	roof placed in several areas
+loc	62647	tfa_wallkit_archive01_walltop_moia01_transition01	areas/area_guthixian_archive	guthixian_archive.loc	high	stem tfa_; stem table archive
+loc	62648	tfa_wallkit_archive01_walltop_moia01_transition02	areas/area_guthixian_archive	guthixian_archive.loc	high	stem tfa_; stem table archive
+loc	62649	tfa_wallkit_archive01_walltop_moia01_transition03	areas/area_guthixian_archive	guthixian_archive.loc	high	stem tfa_; stem table archive
+loc	62650	tfa_wallkit_archive01_walltop_moia01_transition03_m	areas/area_guthixian_archive	guthixian_archive.loc	high	stem tfa_; stem table archive
+loc	63156	tfa_wallkit_archive01_walltop_roots01	areas/area_guthixian_archive	guthixian_archive.loc	high	stem tfa_; stem table archive
+loc	63162	tfa_wallkit_archive01_walltop_roots01_corner01	areas/area_guthixian_archive	guthixian_archive.loc	high	stem tfa_; stem table archive
+loc	63167	tfa_wallkit_archive01_walltop_roots01_corner02	areas/area_guthixian_archive	guthixian_archive.loc	high	stem tfa_; stem table archive
+loc	63163	tfa_wallkit_archive01_walltop_roots01_corner01_darker01	areas/area_guthixian_archive	guthixian_archive.loc	high	stem tfa_; stem table archive
+loc	63164	tfa_wallkit_archive01_walltop_roots01_corner01_darker02	areas/area_guthixian_archive	guthixian_archive.loc	high	stem tfa_; stem table archive
+loc	63165	tfa_wallkit_archive01_walltop_roots01_corner01_darker03	areas/area_guthixian_archive	guthixian_archive.loc	high	stem tfa_; stem table archive
+loc	63166	tfa_wallkit_archive01_walltop_roots01_corner01_darker04	areas/area_guthixian_archive	guthixian_archive.loc	high	stem tfa_; stem table archive
+loc	63168	tfa_wallkit_archive01_walltop_roots01_corner02_darker02	areas/area_guthixian_archive	guthixian_archive.loc	high	stem tfa_; stem table archive
+loc	63169	tfa_wallkit_archive01_walltop_roots01_corner02_darker03	areas/area_guthixian_archive	guthixian_archive.loc	high	stem tfa_; stem table archive
+loc	63170	tfa_wallkit_archive01_walltop_roots01_corner02_darker04	areas/area_guthixian_archive	guthixian_archive.loc	high	stem tfa_; stem table archive
+loc	63157	tfa_wallkit_archive01_walltop_roots01_dark01	areas/area_guthixian_archive	guthixian_archive.loc	high	stem tfa_; stem table archive
+loc	63158	tfa_wallkit_archive01_walltop_roots01_dark02	areas/area_guthixian_archive	guthixian_archive.loc	high	stem tfa_; stem table archive
+loc	63159	tfa_wallkit_archive01_walltop_roots01_dark03	areas/area_guthixian_archive	guthixian_archive.loc	high	stem tfa_; stem table archive
+loc	63160	tfa_wallkit_archive01_walltop_roots01_dark04	areas/area_guthixian_archive	guthixian_archive.loc	high	stem tfa_; stem table archive
+loc	63161	tfa_wallkit_archive01_walltop_roots01_dark05	areas/area_guthixian_archive	guthixian_archive.loc	high	stem tfa_; stem table archive
+loc	63171	tfa_wallkit_archive01_walltop_roots01_transition01	areas/area_guthixian_archive	guthixian_archive.loc	high	stem tfa_; stem table archive
+loc	63176	tfa_wallkit_archive01_walltop_roots01_transition02	areas/area_guthixian_archive	guthixian_archive.loc	high	stem tfa_; stem table archive
+loc	63179	tfa_wallkit_archive01_walltop_roots01_transition03	areas/area_guthixian_archive	guthixian_archive.loc	high	stem tfa_; stem table archive
+loc	63172	tfa_wallkit_archive01_walltop_roots01_transition01_darker01	areas/area_guthixian_archive	guthixian_archive.loc	high	stem tfa_; stem table archive
+loc	63173	tfa_wallkit_archive01_walltop_roots01_transition01_darker02	areas/area_guthixian_archive	guthixian_archive.loc	high	stem tfa_; stem table archive
+loc	63174	tfa_wallkit_archive01_walltop_roots01_transition01_darker03	areas/area_guthixian_archive	guthixian_archive.loc	high	stem tfa_; stem table archive
+loc	63175	tfa_wallkit_archive01_walltop_roots01_transition01_darker04	areas/area_guthixian_archive	guthixian_archive.loc	high	stem tfa_; stem table archive
+loc	63177	tfa_wallkit_archive01_walltop_roots01_transition02_darker03	areas/area_guthixian_archive	guthixian_archive.loc	high	stem tfa_; stem table archive
+loc	63178	tfa_wallkit_archive01_walltop_roots01_transition02_darker04	areas/area_guthixian_archive	guthixian_archive.loc	high	stem tfa_; stem table archive
+loc	63184	tfa_wallkit_archive01_walltop_roots01_transition03_m	areas/area_guthixian_archive	guthixian_archive.loc	high	stem tfa_; stem table archive
+loc	63180	tfa_wallkit_archive01_walltop_roots01_transition03_darker01	areas/area_guthixian_archive	guthixian_archive.loc	high	stem tfa_; stem table archive
+loc	63181	tfa_wallkit_archive01_walltop_roots01_transition03_darker02	areas/area_guthixian_archive	guthixian_archive.loc	high	stem tfa_; stem table archive
+loc	63182	tfa_wallkit_archive01_walltop_roots01_transition03_darker03	areas/area_guthixian_archive	guthixian_archive.loc	high	stem tfa_; stem table archive
+loc	63183	tfa_wallkit_archive01_walltop_roots01_transition03_darker04	areas/area_guthixian_archive	guthixian_archive.loc	high	stem tfa_; stem table archive
+loc	62906	tfa_wallkit_archive02_corner00	areas/area_guthixian_archive	guthixian_archive.loc	high	stem tfa_; stem table archive
+loc	62897	tfa_wallkit_archive02_filler00	areas/area_guthixian_archive	guthixian_archive.loc	high	stem tfa_; stem table archive
+loc	62899	tfa_wallkit_archive02_filler01	areas/area_guthixian_archive	guthixian_archive.loc	high	stem tfa_; stem table archive
+loc	62898	tfa_wallkit_archive02_filler00_m	areas/area_guthixian_archive	guthixian_archive.loc	high	stem tfa_; stem table archive
+loc	62900	tfa_wallkit_archive02_filler01_m	areas/area_guthixian_archive	guthixian_archive.loc	high	stem tfa_; stem table archive
+loc	62907	tfa_wallkit_archive02_pillar00	areas/area_guthixian_archive	guthixian_archive.loc	high	stem tfa_; stem table archive
+loc	62908	tfa_wallkit_archive02_pillar03	areas/area_guthixian_archive	guthixian_archive.loc	high	stem tfa_; stem table archive
+loc	62909	tfa_wallkit_archive02_pillar04	areas/area_guthixian_archive	guthixian_archive.loc	high	stem tfa_; stem table archive
+loc	62910	tfa_wallkit_archive02_pillar01	areas/area_guthixian_archive	guthixian_archive.loc	high	stem tfa_; stem table archive
+loc	62962	tfa_wallkit_archive02_pillar02	areas/area_guthixian_archive	guthixian_archive.loc	high	stem tfa_; stem table archive
+loc	62901	tfa_wallkit_archive02_skull01	areas/area_guthixian_archive	guthixian_archive.loc	high	stem tfa_; stem table archive
+loc	62905	tfa_wallkit_archive02_skull02	areas/area_guthixian_archive	guthixian_archive.loc	high	stem tfa_; stem table archive
+loc	62902	tfa_wallkit_archive02_straight00	areas/area_guthixian_archive	guthixian_archive.loc	high	stem tfa_; stem table archive
+loc	62923	tfa_wallkit_archive02_top01	areas/area_guthixian_archive	guthixian_archive.loc	high	stem tfa_; stem table archive
+loc	62903	tfa_wallkit_archive02_transition01	areas/area_guthixian_archive	guthixian_archive.loc	high	stem tfa_; stem table archive
+loc	62904	tfa_wallkit_archive02_transition01_m	areas/area_guthixian_archive	guthixian_archive.loc	high	stem tfa_; stem table archive
+loc	62911	tfa_wallkit_archive02_vines00	areas/area_guthixian_archive	guthixian_archive.loc	high	stem tfa_; stem table archive
+loc	62914	tfa_wallkit_archive02_vines01	areas/area_guthixian_archive	guthixian_archive.loc	high	stem tfa_; stem table archive
+loc	62916	tfa_wallkit_archive02_vines02	areas/area_guthixian_archive	guthixian_archive.loc	high	stem tfa_; stem table archive
+loc	62918	tfa_wallkit_archive02_vines03	areas/area_guthixian_archive	guthixian_archive.loc	high	stem tfa_; stem table archive
+loc	62912	tfa_wallkit_archive02_vines00_small	areas/area_guthixian_archive	guthixian_archive.loc	high	stem tfa_; stem table archive
+loc	62913	tfa_wallkit_archive02_vines00_small_m	areas/area_guthixian_archive	guthixian_archive.loc	high	stem tfa_; stem table archive
+loc	62915	tfa_wallkit_archive02_vines01_small	areas/area_guthixian_archive	guthixian_archive.loc	high	stem tfa_; stem table archive
+loc	62917	tfa_wallkit_archive02_vines02_small	areas/area_guthixian_archive	guthixian_archive.loc	high	stem tfa_; stem table archive
+loc	62919	tfa_wallkit_archive02_vines03_small	areas/area_guthixian_archive	guthixian_archive.loc	high	stem tfa_; stem table archive
+loc	62920	tfa_wallkit_archive02_walkway00	areas/area_guthixian_archive	guthixian_archive.loc	high	stem tfa_; stem table archive
+loc	62921	tfa_wallkit_archive02_walkway01	areas/area_guthixian_archive	guthixian_archive.loc	high	stem tfa_; stem table archive
+loc	62922	tfa_wallkit_archive02_walkway02	areas/area_guthixian_archive	guthixian_archive.loc	high	stem tfa_; stem table archive
+loc	62950	tfa_wallkit_archive03_entrance01	areas/area_guthixian_archive	guthixian_archive.loc	high	stem tfa_; stem table archive
+loc	62951	tfa_wallkit_archive03_entrance02_open	areas/area_guthixian_archive	guthixian_archive.loc	high	stem tfa_; stem table archive
+loc	62949	tfa_wallkit_archive03_entrance_gate	areas/area_guthixian_archive	guthixian_archive.loc	high	stem tfa_; stem table archive
+loc	62924	tfa_wallkit_archive03_slice01	areas/area_guthixian_archive	guthixian_archive.loc	high	stem tfa_; stem table archive
+loc	62925	tfa_wallkit_archive03_slice01_m	areas/area_guthixian_archive	guthixian_archive.loc	high	stem tfa_; stem table archive
+loc	62926	tfa_wallkit_archive03_slice01_offset	areas/area_guthixian_archive	guthixian_archive.loc	high	stem tfa_; stem table archive
+loc	62927	tfa_wallkit_archive03_straight01	areas/area_guthixian_archive	guthixian_archive.loc	high	stem tfa_; stem table archive
+loc	62928	tfa_wallkit_archive03_straight02	areas/area_guthixian_archive	guthixian_archive.loc	high	stem tfa_; stem table archive
+loc	62957	tfa_wallkit_archive03_walkway01	areas/area_guthixian_archive	guthixian_archive.loc	high	stem tfa_; stem table archive
+loc	62958	tfa_wallkit_archive03_walkway02	areas/area_guthixian_archive	guthixian_archive.loc	high	stem tfa_; stem table archive
+loc	62959	tfa_wallkit_archive03_walkway03	areas/area_guthixian_archive	guthixian_archive.loc	high	stem tfa_; stem table archive
+loc	62960	tfa_wallkit_archive03_walkway04	areas/area_guthixian_archive	guthixian_archive.loc	high	stem tfa_; stem table archive
+loc	62961	tfa_wallkit_archive03_walkway05	areas/area_guthixian_archive	guthixian_archive.loc	high	stem tfa_; stem table archive
+loc	62862	tfa_wallkit_ezekiel01_lights01	areas/area_guthixian_archive	guthixian_archive.loc	high	stem tfa_; stem table archive
+loc	62978	tfa_wallkit_guthixloot01_platform01	areas/area_guthixian_archive	guthixian_archive.loc	high	stem tfa_; stem table archive
+loc	62979	tfa_wallkit_guthixloot01_platform02	areas/area_guthixian_archive	guthixian_archive.loc	high	stem tfa_; stem table archive
+loc	62980	tfa_wallkit_guthixloot01_platform03	areas/area_guthixian_archive	guthixian_archive.loc	high	stem tfa_; stem table archive
+loc	62981	tfa_wallkit_guthixloot01_platform04	areas/area_guthixian_archive	guthixian_archive.loc	high	stem tfa_; stem table archive
+loc	62977	tfa_wallkit_guthixloot01_ramp01	areas/area_guthixian_archive	guthixian_archive.loc	high	stem tfa_; stem table archive
+loc	62982	tfa_wallkit_guthixloot01_trees01	areas/area_guthixian_archive	guthixian_archive.loc	high	stem tfa_; stem table archive
+loc	62983	tfa_wallkit_guthixloot01_trees02	areas/area_guthixian_archive	guthixian_archive.loc	high	stem tfa_; stem table archive
+loc	62984	tfa_wallkit_guthixloot01_trees03	areas/area_guthixian_archive	guthixian_archive.loc	high	stem tfa_; stem table archive
+loc	62985	tfa_wallkit_guthixloot01_trees04	areas/area_guthixian_archive	guthixian_archive.loc	high	stem tfa_; stem table archive
+loc	62986	tfa_wallkit_guthixloot01_trees05	areas/area_guthixian_archive	guthixian_archive.loc	high	stem tfa_; stem table archive
+loc	62987	tfa_wallkit_guthixloot01_trees06	areas/area_guthixian_archive	guthixian_archive.loc	high	stem tfa_; stem table archive
+loc	62988	tfa_wallkit_guthixloot01_trees07	areas/area_guthixian_archive	guthixian_archive.loc	high	stem tfa_; stem table archive
+loc	62974	tfa_wallkit_guthixloot01_walkway01	areas/area_guthixian_archive	guthixian_archive.loc	high	stem tfa_; stem table archive
+loc	62975	tfa_wallkit_guthixloot01_walkway02	areas/area_guthixian_archive	guthixian_archive.loc	high	stem tfa_; stem table archive
+loc	62976	tfa_wallkit_guthixloot01_walkway03	areas/area_guthixian_archive	guthixian_archive.loc	high	stem tfa_; stem table archive
+loc	63023	tfa_wallkit_lobby01_chasm01	areas/area_guthixian_archive	guthixian_archive.loc	high	stem tfa_; stem table archive
+loc	63052	tfa_wallkit_lobby01_default01	areas/area_guthixian_archive	guthixian_archive.loc	high	stem tfa_; stem table archive
+loc	63053	tfa_wallkit_lobby01_default02	areas/area_guthixian_archive	guthixian_archive.loc	high	stem tfa_; stem table archive
+loc	63054	tfa_wallkit_lobby01_default02_blend	areas/area_guthixian_archive	guthixian_archive.loc	high	stem tfa_; stem table archive
+loc	63055	tfa_wallkit_lobby01_default02_blend_mirror	areas/area_guthixian_archive	guthixian_archive.loc	high	stem tfa_; stem table archive
+loc	63060	tfa_wallkit_lobby01_top01	areas/area_guthixian_archive	guthixian_archive.loc	high	stem tfa_; stem table archive
+loc	63061	tfa_wallkit_lobby01_top02	areas/area_guthixian_archive	guthixian_archive.loc	high	stem tfa_; stem table archive
+loc	63062	tfa_wallkit_lobby01_top03	areas/area_guthixian_archive	guthixian_archive.loc	high	stem tfa_; stem table archive
+loc	63058	tfa_wallkit_lobby02_default01	areas/area_guthixian_archive	guthixian_archive.loc	high	stem tfa_; stem table archive
+loc	63059	tfa_wallkit_lobby02_default02	areas/area_guthixian_archive	guthixian_archive.loc	high	stem tfa_; stem table archive
+loc	63056	tfa_wallkit_lobby02_low01	areas/area_guthixian_archive	guthixian_archive.loc	high	stem tfa_; stem table archive
+loc	63057	tfa_wallkit_lobby02_low01_top01	areas/area_guthixian_archive	guthixian_archive.loc	high	stem tfa_; stem table archive
+loc	62635	tfa_wallkit_moia01_default01	areas/area_guthixian_archive	guthixian_archive.loc	high	stem tfa_; stem table archive
+loc	62636	tfa_wallkit_moia01_default02	areas/area_guthixian_archive	guthixian_archive.loc	high	stem tfa_; stem table archive
+loc	62638	tfa_wallkit_moia01_pillar01_m	areas/area_guthixian_archive	guthixian_archive.loc	high	stem tfa_; stem table archive
+loc	62643	tfa_wallkit_moia01_trunks01	areas/area_guthixian_archive	guthixian_archive.loc	high	stem tfa_; stem table archive
+loc	63132	tfa_wallkit_soulprison01_pillar01	areas/area_guthixian_archive	guthixian_archive.loc	high	stem tfa_; stem table archive
+loc	63133	tfa_wallkit_soulprison01_portal01	areas/area_guthixian_archive	guthixian_archive.loc	high	stem tfa_; stem table archive
+loc	62714	tfa_wallkit_xarth01_default01	areas/area_guthixian_archive	guthixian_archive.loc	high	stem tfa_; stem table archive
+loc	62731	tfa_wallkit_xarth01_default01_burnt01	areas/area_guthixian_archive	guthixian_archive.loc	high	stem tfa_; stem table archive
+loc	62732	tfa_wallkit_xarth01_default01_burnt02	areas/area_guthixian_archive	guthixian_archive.loc	high	stem tfa_; stem table archive
+loc	62716	tfa_wallkit_xarth01_pillar01	areas/area_guthixian_archive	guthixian_archive.loc	high	stem tfa_; stem table archive
+loc	62715	tfa_wallkit_xarth01_pillar01_m	areas/area_guthixian_archive	guthixian_archive.loc	high	stem tfa_; stem table archive
+loc	62735	tfa_wallkit_xarth01_pillar01_burnt01	areas/area_guthixian_archive	guthixian_archive.loc	high	stem tfa_; stem table archive
+loc	62717	tfa_wallkit_xarth01_transition01	areas/area_guthixian_archive	guthixian_archive.loc	high	stem tfa_; stem table archive
+loc	62718	tfa_wallkit_xarth01_transition02	areas/area_guthixian_archive	guthixian_archive.loc	high	stem tfa_; stem table archive
+loc	62733	tfa_wallkit_xarth01_transition01_burnt01	areas/area_guthixian_archive	guthixian_archive.loc	high	stem tfa_; stem table archive
+loc	62734	tfa_wallkit_xarth01_transition02_burnt01	areas/area_guthixian_archive	guthixian_archive.loc	high	stem tfa_; stem table archive
+loc	62730	tfa_wallkit_xarth01_trunks01_burnt01	areas/area_guthixian_archive	guthixian_archive.loc	high	stem tfa_; stem table archive
+loc	62719	tfa_wallkit_xarth01_vivarium01	areas/area_guthixian_archive	guthixian_archive.loc	high	stem tfa_; stem table archive
+loc	62720	tfa_wallkit_xarth01_vivarium02	areas/area_guthixian_archive	guthixian_archive.loc	high	stem tfa_; stem table archive
+loc	62721	tfa_wallkit_xarth01_vivarium03	areas/area_guthixian_archive	guthixian_archive.loc	high	stem tfa_; stem table archive
+loc	62722	tfa_wallkit_xarth01_vivarium04	areas/area_guthixian_archive	guthixian_archive.loc	high	stem tfa_; stem table archive
+loc	62723	tfa_wallkit_xarth01_vivarium05	areas/area_guthixian_archive	guthixian_archive.loc	high	stem tfa_; stem table archive
+loc	62729	tfa_wallkit_xarth01_vivarium01_entrance01	areas/area_guthixian_archive	guthixian_archive.loc	high	stem tfa_; stem table archive
+loc	62724	tfa_wallkit_xarth01_vivarium01_fish	areas/area_guthixian_archive	guthixian_archive.loc	high	stem tfa_; stem table archive
+loc	62725	tfa_wallkit_xarth01_vivarium02_fish	areas/area_guthixian_archive	guthixian_archive.loc	high	stem tfa_; stem table archive
+loc	62726	tfa_wallkit_xarth01_vivarium03_fish	areas/area_guthixian_archive	guthixian_archive.loc	high	stem tfa_; stem table archive
+loc	62727	tfa_wallkit_xarth01_vivarium04_fish	areas/area_guthixian_archive	guthixian_archive.loc	high	stem tfa_; stem table archive
+loc	62728	tfa_wallkit_xarth01_vivarium05_fish	areas/area_guthixian_archive	guthixian_archive.loc	high	stem tfa_; stem table archive
+loc	62868	tfa_weapon_archive01_shield01_forinthry01	areas/area_guthixian_archive	guthixian_archive.loc	high	stem tfa_; stem table archive
+loc	62867	tfa_weapon_archive01_shield01_zamorak01	areas/area_guthixian_archive	guthixian_archive.loc	high	stem tfa_; stem table archive
+loc	62866	tfa_weapons_archive01_leaning01	areas/area_guthixian_archive	guthixian_archive.loc	high	stem tfa_; stem table archive
+loc	62787	tfa_wheelbarrow_nexus01_supply01	areas/area_guthixian_archive	guthixian_archive.loc	high	stem tfa_; stem table archive
+loc	62799	tfa_whetstone_nexus01_noop01	areas/area_guthixian_archive	guthixian_archive.loc	high	stem tfa_; stem table archive
+loc	62747	tfa_xarth01_corpse_pile01	areas/area_guthixian_archive	guthixian_archive.loc	high	stem tfa_; stem table archive
+loc	62749	tfa_xarth01_corpse_pile02	areas/area_guthixian_archive	guthixian_archive.loc	high	stem tfa_; stem table archive
+loc	62751	tfa_xarth01_corpse_pile03	areas/area_guthixian_archive	guthixian_archive.loc	high	stem tfa_; stem table archive
+loc	62753	tfa_xarth01_corpse_pile04	areas/area_guthixian_archive	guthixian_archive.loc	high	stem tfa_; stem table archive
+loc	62755	tfa_xarth01_corpse_pile05	areas/area_guthixian_archive	guthixian_archive.loc	high	stem tfa_; stem table archive
+loc	62757	tfa_xarth01_corpse_pile06	areas/area_guthixian_archive	guthixian_archive.loc	high	stem tfa_; stem table archive
+loc	62759	tfa_xarth01_corpse_pile07	areas/area_guthixian_archive	guthixian_archive.loc	high	stem tfa_; stem table archive
+loc	62761	tfa_xarth01_corpse_pile08	areas/area_guthixian_archive	guthixian_archive.loc	high	stem tfa_; stem table archive
+loc	62763	tfa_xarth01_corpse_pile09	areas/area_guthixian_archive	guthixian_archive.loc	high	stem tfa_; stem table archive
+loc	62764	tfa_xarth01_corpse_pile010	areas/area_guthixian_archive	guthixian_archive.loc	high	stem tfa_; stem table archive
+loc	62710	tfa_xarth_rubble_3	areas/area_guthixian_archive	guthixian_archive.loc	high	stem tfa_; stem table archive
+loc	46405	tgod_campfire	areas/area_kebos_underground	kebos_underground.loc	low	tgod garden family; neighbours kebos underground
+loc	46385	tgod_garden_1_hourglass_chest	areas/area_kebos_underground	kebos_underground.loc	low	tgod garden family; neighbours kebos underground
+loc	46383	tgod_garden_1_lake_map_table	areas/area_kebos_underground	kebos_underground.loc	low	tgod garden family; neighbours kebos underground
+loc	46386	tgod_garden_1_note_vase	areas/area_kebos_underground	kebos_underground.loc	low	tgod garden family; neighbours kebos underground
+loc	46384	tgod_garden_1_plant_diagram_table	areas/area_kebos_underground	kebos_underground.loc	low	tgod garden family; neighbours kebos underground
+loc	46392	tgod_garden_2_compost_vase	areas/area_kebos_underground	kebos_underground.loc	low	tgod garden family; neighbours kebos underground
+loc	46434	tgod_garden_2_entry	areas/area_kebos_underground	kebos_underground.loc	low	tgod garden family; neighbours kebos underground
+loc	46328	tgod_garden_2_entry_hidden	areas/area_kebos_underground	kebos_underground.loc	low	tgod garden family; neighbours kebos underground
+loc	46387	tgod_garden_2_forest_map_table	areas/area_kebos_underground	kebos_underground.loc	low	tgod garden family; neighbours kebos underground
+loc	46391	tgod_garden_2_poison_chest	areas/area_kebos_underground	kebos_underground.loc	low	tgod garden family; neighbours kebos underground
+loc	46388	tgod_garden_2_poison_diagram_vase	areas/area_kebos_underground	kebos_underground.loc	low	tgod garden family; neighbours kebos underground
+loc	46390	tgod_garden_2_rune_chest	areas/area_kebos_underground	kebos_underground.loc	low	tgod garden family; neighbours kebos underground
+loc	46389	tgod_garden_2_rune_diagram_rubble	areas/area_kebos_underground	kebos_underground.loc	low	tgod garden family; neighbours kebos underground
+loc	46393	tgod_garden_3_bucket_diagram_table	areas/area_kebos_underground	kebos_underground.loc	low	tgod garden family; neighbours kebos underground
+loc	46394	tgod_garden_3_carving_diagram_table	areas/area_kebos_underground	kebos_underground.loc	low	tgod garden family; neighbours kebos underground
+loc	46397	tgod_garden_3_compass_chest	areas/area_kebos_underground	kebos_underground.loc	low	tgod garden family; neighbours kebos underground
+loc	46435	tgod_garden_3_entry	areas/area_kebos_underground	kebos_underground.loc	low	tgod garden family; neighbours kebos underground
+loc	46331	tgod_garden_3_entry_hidden	areas/area_kebos_underground	kebos_underground.loc	low	tgod garden family; neighbours kebos underground
+loc	46395	tgod_garden_3_package_diagram_vase	areas/area_kebos_underground	kebos_underground.loc	low	tgod garden family; neighbours kebos underground
+loc	46396	tgod_garden_3_transfer_diagram_mushroom	areas/area_kebos_underground	kebos_underground.loc	low	tgod garden family; neighbours kebos underground
+loc	46398	tgod_garden_4_creature_diagram_table	areas/area_kebos_underground	kebos_underground.loc	low	tgod garden family; neighbours kebos underground
+loc	46402	tgod_garden_4_delivery_diagram_rubble	areas/area_kebos_underground	kebos_underground.loc	low	tgod garden family; neighbours kebos underground
+loc	46436	tgod_garden_4_entry	areas/area_kebos_underground	kebos_underground.loc	low	tgod garden family; neighbours kebos underground
+loc	46334	tgod_garden_4_entry_hidden	areas/area_kebos_underground	kebos_underground.loc	low	tgod garden family; neighbours kebos underground
+loc	46400	tgod_garden_4_light_diagram_chest	areas/area_kebos_underground	kebos_underground.loc	low	tgod garden family; neighbours kebos underground
+loc	46404	tgod_garden_4_note_rubble	areas/area_kebos_underground	kebos_underground.loc	low	tgod garden family; neighbours kebos underground
+loc	46399	tgod_garden_4_recycling_diagram_table	areas/area_kebos_underground	kebos_underground.loc	low	tgod garden family; neighbours kebos underground
+loc	46401	tgod_garden_4_rune_diagram_vase	areas/area_kebos_underground	kebos_underground.loc	low	tgod garden family; neighbours kebos underground
+loc	46403	tgod_garden_4_teleport_chest	areas/area_kebos_underground	kebos_underground.loc	low	tgod garden family; neighbours kebos underground
+loc	46356	tgod_garden_big_table_1_noop	areas/area_kebos_underground	kebos_underground.loc	low	tgod garden family; neighbours kebos underground
+loc	46370	tgod_garden_big_table_1_op	areas/area_kebos_underground	kebos_underground.loc	low	tgod garden family; neighbours kebos underground
+loc	46357	tgod_garden_big_table_2_noop	areas/area_kebos_underground	kebos_underground.loc	low	tgod garden family; neighbours kebos underground
+loc	46358	tgod_garden_big_table_3_noop	areas/area_kebos_underground	kebos_underground.loc	low	tgod garden family; neighbours kebos underground
+loc	46372	tgod_garden_big_table_3_op	areas/area_kebos_underground	kebos_underground.loc	low	tgod garden family; neighbours kebos underground
+loc	46359	tgod_garden_big_table_4_noop	areas/area_kebos_underground	kebos_underground.loc	low	tgod garden family; neighbours kebos underground
+loc	46373	tgod_garden_big_table_4_op	areas/area_kebos_underground	kebos_underground.loc	low	tgod garden family; neighbours kebos underground
+loc	46360	tgod_garden_big_table_5_noop	areas/area_kebos_underground	kebos_underground.loc	low	tgod garden family; neighbours kebos underground
+loc	46374	tgod_garden_big_table_5_op	areas/area_kebos_underground	kebos_underground.loc	low	tgod garden family; neighbours kebos underground
+loc	46341	tgod_garden_chest_closed_noop	areas/area_kebos_underground	kebos_underground.loc	low	tgod garden family; neighbours kebos underground
+loc	46339	tgod_garden_chest_noop	areas/area_kebos_underground	kebos_underground.loc	low	tgod garden family; neighbours kebos underground
+loc	46344	tgod_garden_mushroom_1_noop	areas/area_kebos_underground	kebos_underground.loc	low	tgod garden family; neighbours kebos underground
+loc	46345	tgod_garden_mushroom_1_op	areas/area_kebos_underground	kebos_underground.loc	low	tgod garden family; neighbours kebos underground
+loc	46346	tgod_garden_mushroom_2_noop	areas/area_kebos_underground	kebos_underground.loc	low	tgod garden family; neighbours kebos underground
+loc	46361	tgod_garden_small_table_1_noop	areas/area_kebos_underground	kebos_underground.loc	low	tgod garden family; neighbours kebos underground
+loc	46375	tgod_garden_small_table_1_op	areas/area_kebos_underground	kebos_underground.loc	low	tgod garden family; neighbours kebos underground
+loc	46348	tgod_garden_table_1_noop	areas/area_kebos_underground	kebos_underground.loc	low	tgod garden family; neighbours kebos underground
+loc	46362	tgod_garden_table_1_op	areas/area_kebos_underground	kebos_underground.loc	low	tgod garden family; neighbours kebos underground
+loc	46349	tgod_garden_table_2_noop	areas/area_kebos_underground	kebos_underground.loc	low	tgod garden family; neighbours kebos underground
+loc	46350	tgod_garden_table_3_noop	areas/area_kebos_underground	kebos_underground.loc	low	tgod garden family; neighbours kebos underground
+loc	46351	tgod_garden_table_4_noop	areas/area_kebos_underground	kebos_underground.loc	low	tgod garden family; neighbours kebos underground
+loc	46352	tgod_garden_table_5_noop	areas/area_kebos_underground	kebos_underground.loc	low	tgod garden family; neighbours kebos underground
+loc	46353	tgod_garden_table_6_noop	areas/area_kebos_underground	kebos_underground.loc	low	tgod garden family; neighbours kebos underground
+loc	46367	tgod_garden_table_6_op	areas/area_kebos_underground	kebos_underground.loc	low	tgod garden family; neighbours kebos underground
+loc	46354	tgod_garden_table_7_noop	areas/area_kebos_underground	kebos_underground.loc	low	tgod garden family; neighbours kebos underground
+loc	46368	tgod_garden_table_7_op	areas/area_kebos_underground	kebos_underground.loc	low	tgod garden family; neighbours kebos underground
+loc	46355	tgod_garden_table_8_noop	areas/area_kebos_underground	kebos_underground.loc	low	tgod garden family; neighbours kebos underground
+loc	46369	tgod_garden_table_8_op	areas/area_kebos_underground	kebos_underground.loc	low	tgod garden family; neighbours kebos underground
+loc	46412	tgod_garden_temple_farming_border_corner_outside	areas/area_kebos_underground	kebos_underground.loc	low	tgod garden family; neighbours kebos underground
+loc	46414	tgod_garden_temple_farming_border_corner_outside_nograss	areas/area_kebos_underground	kebos_underground.loc	low	tgod garden family; neighbours kebos underground
+loc	46411	tgod_garden_temple_farming_border_straight	areas/area_kebos_underground	kebos_underground.loc	low	tgod garden family; neighbours kebos underground
+loc	46413	tgod_garden_temple_farming_border_straight_nograss	areas/area_kebos_underground	kebos_underground.loc	low	tgod garden family; neighbours kebos underground
+loc	46408	tgod_garden_temple_stalagtite_01	areas/area_kebos_underground	kebos_underground.loc	low	tgod garden family; neighbours kebos underground
+loc	46409	tgod_garden_temple_stalagtite_02	areas/area_kebos_underground	kebos_underground.loc	low	tgod garden family; neighbours kebos underground
+loc	46407	tgod_garden_temple_steps	areas/area_kebos_underground	kebos_underground.loc	low	tgod garden family; neighbours kebos underground
+loc	46415	tgod_pillar01	areas/area_kebos_underground	kebos_underground.loc	low	tgod garden family; neighbours kebos underground
+loc	46416	tgod_strangler_vine01	areas/area_kebos_underground	kebos_underground.loc	low	tgod garden family; neighbours kebos underground
+loc	46417	tgod_strangler_vine02	areas/area_kebos_underground	kebos_underground.loc	low	tgod garden family; neighbours kebos underground
+loc	46418	tgod_strangler_vine03	areas/area_kebos_underground	kebos_underground.loc	low	tgod garden family; neighbours kebos underground
+loc	1604	thatched_timberroof	general	thatched_timberroof.loc	medium	roof placed in several areas
+loc	5637	thatched_timberroof_brown	general	thatched_timberroof.loc	medium	roof placed in several areas
+loc	1605	thatched_timberroof_fill	general	thatched_timberroof.loc	medium	roof placed in several areas
+loc	5638	thatched_timberroof_fill_brown	general	thatched_timberroof.loc	medium	roof placed in several areas
+loc	54131	thatched_timberroof_fill_end_fix	general	thatched_timberroof.loc	medium	roof placed in several areas
 loc	1207	thick_root_vineplant	stay	-	high	unplaced, no refs, no family
-loc	50830	thieving_icon	skill_thieving	configs/thieving.loc	medium	thieving map icon, desert and varlamore
+loc	50830	thieving_icon	skill_thieving	thieving.loc	medium	thieving map icon, desert and varlamore
 loc	18962	thminebarrel_ana_winchside	stay	-	medium	tourist trap barrel; no folder
-loc	1097	throne	general	configs/throne.loc	medium	plain throne in many areas
-loc	52513	throne_civitas_colosseum01	minigames/minigame_colosseum	configs/colosseum.loc	medium	placed colosseum; civitas stem
-loc	56265	throne_demonic01_stone01	minigames/minigame_chasm_of_fire	configs/yama.loc	medium	Yama throne; chasm of fire
-loc	61449	throne_drakan01_default01	areas/area_castle_drakan	configs/castle_drakan.loc	medium	drakan stem
-loc	55979	throne_ice01_eldric01	bosses/boss_royal_titans	configs/royal_titans.loc	medium	Eldric frozen throne, ice cave
-loc	55980	throne_ice01_spikes01	bosses/boss_royal_titans	configs/royal_titans.loc	medium	Eldric frozen throne, ice cave
-loc	55981	throne_ice01_spikes02	bosses/boss_royal_titans	configs/royal_titans.loc	medium	Eldric frozen throne, ice cave
-loc	55982	throne_ice01_spikes03	bosses/boss_royal_titans	configs/royal_titans.loc	medium	Eldric frozen throne, ice cave
-loc	55983	throne_ice01_spikes04	bosses/boss_royal_titans	configs/royal_titans.loc	medium	Eldric frozen throne, ice cave
-loc	55984	throne_ice01_spikes05	bosses/boss_royal_titans	configs/royal_titans.loc	medium	Eldric frozen throne, ice cave
-loc	55985	throne_ice01_spikes06	bosses/boss_royal_titans	configs/royal_titans.loc	medium	Eldric frozen throne, ice cave
-loc	1099	throne_orange	general	configs/throne.loc	medium	plain throne in many areas
-loc	45756	throne_tomb_baba01	minigames/minigame_toa	configs/toa.loc	medium	Ba-Ba throne, tombs of Amascut
-loc	1098	throne_white	general	configs/throne.loc	medium	plain throne in many areas
-loc	55069	tilekit_aldarin_brick01_default01	areas/area_varlamore	configs/varlamore.loc	medium	placed area_varlamore
-loc	55070	tilekit_aldarin_brick01_default02	areas/area_varlamore	configs/varlamore.loc	medium	placed area_varlamore
-loc	55071	tilekit_aldarin_brick01_default03	areas/area_varlamore	configs/varlamore.loc	medium	placed area_varlamore
-loc	57281	tilekit_aldarin_brick01_default04	areas/area_varlamore	configs/varlamore.loc	medium	placed area_varlamore
-loc	55072	tilekit_aldarin_brick01_diagonal01	areas/area_varlamore	configs/varlamore.loc	medium	placed area_varlamore
-loc	55073	tilekit_aldarin_brick01_diagonal02	areas/area_varlamore	configs/varlamore.loc	medium	placed area_varlamore
+loc	1097	throne	general	throne.loc	medium	plain throne in many areas
+loc	52513	throne_civitas_colosseum01	minigames/minigame_colosseum	colosseum.loc	medium	placed colosseum; civitas stem
+loc	56265	throne_demonic01_stone01	minigames/minigame_chasm_of_fire	yama.loc	medium	Yama throne; chasm of fire
+loc	61449	throne_drakan01_default01	areas/area_castle_drakan	castle_drakan.loc	medium	drakan stem
+loc	55979	throne_ice01_eldric01	bosses/boss_royal_titans	royal_titans.loc	medium	Eldric frozen throne, ice cave
+loc	55980	throne_ice01_spikes01	bosses/boss_royal_titans	royal_titans.loc	medium	Eldric frozen throne, ice cave
+loc	55981	throne_ice01_spikes02	bosses/boss_royal_titans	royal_titans.loc	medium	Eldric frozen throne, ice cave
+loc	55982	throne_ice01_spikes03	bosses/boss_royal_titans	royal_titans.loc	medium	Eldric frozen throne, ice cave
+loc	55983	throne_ice01_spikes04	bosses/boss_royal_titans	royal_titans.loc	medium	Eldric frozen throne, ice cave
+loc	55984	throne_ice01_spikes05	bosses/boss_royal_titans	royal_titans.loc	medium	Eldric frozen throne, ice cave
+loc	55985	throne_ice01_spikes06	bosses/boss_royal_titans	royal_titans.loc	medium	Eldric frozen throne, ice cave
+loc	1099	throne_orange	general	throne.loc	medium	plain throne in many areas
+loc	45756	throne_tomb_baba01	minigames/minigame_toa	toa.loc	medium	Ba-Ba throne, tombs of Amascut
+loc	1098	throne_white	general	throne.loc	medium	plain throne in many areas
+loc	55069	tilekit_aldarin_brick01_default01	areas/area_varlamore	varlamore.loc	medium	placed area_varlamore
+loc	55070	tilekit_aldarin_brick01_default02	areas/area_varlamore	varlamore.loc	medium	placed area_varlamore
+loc	55071	tilekit_aldarin_brick01_default03	areas/area_varlamore	varlamore.loc	medium	placed area_varlamore
+loc	57281	tilekit_aldarin_brick01_default04	areas/area_varlamore	varlamore.loc	medium	placed area_varlamore
+loc	55072	tilekit_aldarin_brick01_diagonal01	areas/area_varlamore	varlamore.loc	medium	placed area_varlamore
+loc	55073	tilekit_aldarin_brick01_diagonal02	areas/area_varlamore	varlamore.loc	medium	placed area_varlamore

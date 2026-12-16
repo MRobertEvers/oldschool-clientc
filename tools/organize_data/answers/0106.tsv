@@ -1,15 +1,15 @@
 type	id	name	home_folder	home_file	confidence	reason
 obj	23290	placeholder_frog_slippers	stay	-	high	placeholder; no stem or evidence
 obj	31731	placeholder_frost_dragon_bones	stay	-	high	placeholder; no stem or evidence
-obj	29015	placeholder_frost_moon_chestplate	quests/quest_perilousmoons	configs/perilousmoons.obj	medium	Moons of Peril set
-obj	29060	placeholder_frost_moon_chestplate_broken	quests/quest_perilousmoons	configs/perilousmoons.obj	medium	Moons of Peril set
-obj	29038	placeholder_frost_moon_chestplate_degraded	quests/quest_perilousmoons	configs/perilousmoons.obj	medium	Moons of Peril set
-obj	29021	placeholder_frost_moon_helm	quests/quest_perilousmoons	configs/perilousmoons.obj	medium	Moons of Peril set
-obj	29066	placeholder_frost_moon_helm_broken	quests/quest_perilousmoons	configs/perilousmoons.obj	medium	Moons of Peril set
-obj	29042	placeholder_frost_moon_helm_degraded	quests/quest_perilousmoons	configs/perilousmoons.obj	medium	Moons of Peril set
-obj	29018	placeholder_frost_moon_tassets	quests/quest_perilousmoons	configs/perilousmoons.obj	medium	Moons of Peril set
-obj	29063	placeholder_frost_moon_tassets_broken	quests/quest_perilousmoons	configs/perilousmoons.obj	medium	Moons of Peril set
-obj	29040	placeholder_frost_moon_tassets_degraded	quests/quest_perilousmoons	configs/perilousmoons.obj	medium	Moons of Peril set
+obj	29015	placeholder_frost_moon_chestplate	quests/quest_perilousmoons	perilousmoons.obj	medium	Moons of Peril set
+obj	29060	placeholder_frost_moon_chestplate_broken	quests/quest_perilousmoons	perilousmoons.obj	medium	Moons of Peril set
+obj	29038	placeholder_frost_moon_chestplate_degraded	quests/quest_perilousmoons	perilousmoons.obj	medium	Moons of Peril set
+obj	29021	placeholder_frost_moon_helm	quests/quest_perilousmoons	perilousmoons.obj	medium	Moons of Peril set
+obj	29066	placeholder_frost_moon_helm_broken	quests/quest_perilousmoons	perilousmoons.obj	medium	Moons of Peril set
+obj	29042	placeholder_frost_moon_helm_degraded	quests/quest_perilousmoons	perilousmoons.obj	medium	Moons of Peril set
+obj	29018	placeholder_frost_moon_tassets	quests/quest_perilousmoons	perilousmoons.obj	medium	Moons of Peril set
+obj	29063	placeholder_frost_moon_tassets_broken	quests/quest_perilousmoons	perilousmoons.obj	medium	Moons of Peril set
+obj	29040	placeholder_frost_moon_tassets_degraded	quests/quest_perilousmoons	perilousmoons.obj	medium	Moons of Peril set
 obj	27623	placeholder_frozen_cache	stay	-	high	placeholder; no stem or evidence
 obj	29896	placeholder_frozen_tear	stay	-	high	placeholder; no stem or evidence
 obj	19060	placeholder_fruit_batta	stay	-	high	placeholder; no stem or evidence
@@ -19,46 +19,46 @@ obj	15998	placeholder_fury_kit	stay	-	high	placeholder; no stem or evidence
 obj	15966	placeholder_fury_ornament	stay	-	high	placeholder; no stem or evidence
 obj	25153	placeholder_ga_journal	stay	-	high	placeholder; no stem or evidence
 obj	16224	placeholder_game_brew_instruction_book	stay	-	high	placeholder; no stem or evidence
-obj	20480	placeholder_game_pest_archer_helm_broken	minigames/minigame_pestcontrol	configs/pestcontrol.obj	medium	Void Knight set (Pest Control)
-obj	33473	placeholder_game_pest_archer_helm_trouver_broken	minigames/minigame_pestcontrol	configs/pestcontrol.obj	medium	Void Knight set (Pest Control)
-obj	33475	placeholder_game_pest_archer_helm_trouver_mangled	minigames/minigame_pestcontrol	configs/pestcontrol.obj	medium	Void Knight set (Pest Control)
-obj	20478	placeholder_game_pest_mage_helm_broken	minigames/minigame_pestcontrol	configs/pestcontrol.obj	medium	Void Knight set (Pest Control)
-obj	33469	placeholder_game_pest_mage_helm_trouver_broken	minigames/minigame_pestcontrol	configs/pestcontrol.obj	medium	Void Knight set (Pest Control)
-obj	33471	placeholder_game_pest_mage_helm_trouver_mangled	minigames/minigame_pestcontrol	configs/pestcontrol.obj	medium	Void Knight set (Pest Control)
-obj	20482	placeholder_game_pest_melee_helm_broken	minigames/minigame_pestcontrol	configs/pestcontrol.obj	medium	Void Knight set (Pest Control)
-obj	33465	placeholder_game_pest_melee_helm_trouver_broken	minigames/minigame_pestcontrol	configs/pestcontrol.obj	medium	Void Knight set (Pest Control)
-obj	33467	placeholder_game_pest_melee_helm_trouver_mangled	minigames/minigame_pestcontrol	configs/pestcontrol.obj	medium	Void Knight set (Pest Control)
+obj	20480	placeholder_game_pest_archer_helm_broken	minigames/minigame_pestcontrol	pestcontrol.obj	medium	Void Knight set (Pest Control)
+obj	33473	placeholder_game_pest_archer_helm_trouver_broken	minigames/minigame_pestcontrol	pestcontrol.obj	medium	Void Knight set (Pest Control)
+obj	33475	placeholder_game_pest_archer_helm_trouver_mangled	minigames/minigame_pestcontrol	pestcontrol.obj	medium	Void Knight set (Pest Control)
+obj	20478	placeholder_game_pest_mage_helm_broken	minigames/minigame_pestcontrol	pestcontrol.obj	medium	Void Knight set (Pest Control)
+obj	33469	placeholder_game_pest_mage_helm_trouver_broken	minigames/minigame_pestcontrol	pestcontrol.obj	medium	Void Knight set (Pest Control)
+obj	33471	placeholder_game_pest_mage_helm_trouver_mangled	minigames/minigame_pestcontrol	pestcontrol.obj	medium	Void Knight set (Pest Control)
+obj	20482	placeholder_game_pest_melee_helm_broken	minigames/minigame_pestcontrol	pestcontrol.obj	medium	Void Knight set (Pest Control)
+obj	33465	placeholder_game_pest_melee_helm_trouver_broken	minigames/minigame_pestcontrol	pestcontrol.obj	medium	Void Knight set (Pest Control)
+obj	33467	placeholder_game_pest_melee_helm_trouver_mangled	minigames/minigame_pestcontrol	pestcontrol.obj	medium	Void Knight set (Pest Control)
 obj	19179	placeholder_garden_pie	stay	-	high	placeholder; no stem or evidence
-obj	17757	placeholder_garden_white_tree_fruit	quests/quest_gardenoftranquility	configs/gardenoftranquility.obj	medium	Garden of Tranquility fruit
-obj	13882	placeholder_gardening_boots	skill_farming	configs/farming.obj	medium	farming tool
-obj	13875	placeholder_gardening_trowel	skill_farming	configs/farming.obj	medium	farming tool
+obj	17757	placeholder_garden_white_tree_fruit	quests/quest_gardenoftranquility	gardenoftranquility.obj	medium	Garden of Tranquility fruit
+obj	13882	placeholder_gardening_boots	skill_farming	farming.obj	medium	farming tool
+obj	13875	placeholder_gardening_trowel	skill_farming	farming.obj	medium	farming tool
 obj	16493	placeholder_garlic	stay	-	high	placeholder; no stem or evidence
 obj	33538	placeholder_garlic_cocktail	stay	-	high	placeholder; no stem or evidence
-obj	17051	placeholder_gasmask	quests/quest_elena	configs/elena.obj	medium	Plague City gas mask
-obj	28647	placeholder_gathering_event_bees_smokercanister	forestry	configs/forestry.obj	high	stem forestry_/gathering_event_
-obj	28645	placeholder_gathering_event_bees_smokerfuel	forestry	configs/forestry.obj	high	stem forestry_/gathering_event_
-obj	28652	placeholder_gathering_event_enchanted_ritual_charm	forestry	configs/forestry.obj	high	stem forestry_/gathering_event_
-obj	28654	placeholder_gathering_event_enchanted_ritual_circlet	forestry	configs/forestry.obj	high	stem forestry_/gathering_event_
-obj	28656	placeholder_gathering_event_enchanted_ritual_garland	forestry	configs/forestry.obj	high	stem forestry_/gathering_event_
-obj	28185	placeholder_gathering_event_flowering_tree_beestick	forestry	configs/forestry.obj	high	stem forestry_/gathering_event_
-obj	28191	placeholder_gathering_event_flowering_tree_powderedpollen	forestry	configs/forestry.obj	high	stem forestry_/gathering_event_
-obj	28180	placeholder_gathering_event_leprechaun_charm	forestry	configs/forestry.obj	high	stem forestry_/gathering_event_
-obj	28182	placeholder_gathering_event_leprechaun_insignia	forestry	configs/forestry.obj	high	stem forestry_/gathering_event_
-obj	28662	placeholder_gathering_event_pheasant_egg01	forestry	configs/forestry.obj	high	stem forestry_/gathering_event_
-obj	28660	placeholder_gathering_event_pheasant_egg_cradle	forestry	configs/forestry.obj	high	stem forestry_/gathering_event_
-obj	28658	placeholder_gathering_event_pheasant_egg_spoon	forestry	configs/forestry.obj	high	stem forestry_/gathering_event_
-obj	28666	placeholder_gathering_event_poachers_disarmer	forestry	configs/forestry.obj	high	stem forestry_/gathering_event_
-obj	28668	placeholder_gathering_event_poachers_disarmer_blueprint	forestry	configs/forestry.obj	high	stem forestry_/gathering_event_
-obj	23860	placeholder_gauntlet_crystalline_cape	minigames/minigame_gauntlet	configs/gauntlet.obj	medium	Gauntlet cape
-obj	17653	placeholder_gauntlets_of_chaos	quests/quest_recipefordisaster	configs/recipefordisaster.obj	medium	RFD gauntlets
-obj	17651	placeholder_gauntlets_of_cooking	quests/quest_recipefordisaster	configs/recipefordisaster.obj	medium	RFD gauntlets
-obj	17652	placeholder_gauntlets_of_goldsmithing	quests/quest_recipefordisaster	configs/recipefordisaster.obj	medium	RFD gauntlets
+obj	17051	placeholder_gasmask	quests/quest_elena	elena.obj	medium	Plague City gas mask
+obj	28647	placeholder_gathering_event_bees_smokercanister	forestry	forestry.obj	high	stem forestry_/gathering_event_
+obj	28645	placeholder_gathering_event_bees_smokerfuel	forestry	forestry.obj	high	stem forestry_/gathering_event_
+obj	28652	placeholder_gathering_event_enchanted_ritual_charm	forestry	forestry.obj	high	stem forestry_/gathering_event_
+obj	28654	placeholder_gathering_event_enchanted_ritual_circlet	forestry	forestry.obj	high	stem forestry_/gathering_event_
+obj	28656	placeholder_gathering_event_enchanted_ritual_garland	forestry	forestry.obj	high	stem forestry_/gathering_event_
+obj	28185	placeholder_gathering_event_flowering_tree_beestick	forestry	forestry.obj	high	stem forestry_/gathering_event_
+obj	28191	placeholder_gathering_event_flowering_tree_powderedpollen	forestry	forestry.obj	high	stem forestry_/gathering_event_
+obj	28180	placeholder_gathering_event_leprechaun_charm	forestry	forestry.obj	high	stem forestry_/gathering_event_
+obj	28182	placeholder_gathering_event_leprechaun_insignia	forestry	forestry.obj	high	stem forestry_/gathering_event_
+obj	28662	placeholder_gathering_event_pheasant_egg01	forestry	forestry.obj	high	stem forestry_/gathering_event_
+obj	28660	placeholder_gathering_event_pheasant_egg_cradle	forestry	forestry.obj	high	stem forestry_/gathering_event_
+obj	28658	placeholder_gathering_event_pheasant_egg_spoon	forestry	forestry.obj	high	stem forestry_/gathering_event_
+obj	28666	placeholder_gathering_event_poachers_disarmer	forestry	forestry.obj	high	stem forestry_/gathering_event_
+obj	28668	placeholder_gathering_event_poachers_disarmer_blueprint	forestry	forestry.obj	high	stem forestry_/gathering_event_
+obj	23860	placeholder_gauntlet_crystalline_cape	minigames/minigame_gauntlet	gauntlet.obj	medium	Gauntlet cape
+obj	17653	placeholder_gauntlets_of_chaos	quests/quest_recipefordisaster	recipefordisaster.obj	medium	RFD gauntlets
+obj	17651	placeholder_gauntlets_of_cooking	quests/quest_recipefordisaster	recipefordisaster.obj	medium	RFD gauntlets
+obj	17652	placeholder_gauntlets_of_goldsmithing	quests/quest_recipefordisaster	recipefordisaster.obj	medium	RFD gauntlets
 obj	16250	placeholder_gem_bag	stay	-	high	placeholder; no stem or evidence
 obj	33385	placeholder_gem_pouch	stay	-	high	placeholder; no stem or evidence
 obj	33394	placeholder_gem_sack	stay	-	high	placeholder; no stem or evidence
 obj	33388	placeholder_gem_satchel	stay	-	high	placeholder; no stem or evidence
 obj	33391	placeholder_gem_tote	stay	-	high	placeholder; no stem or evidence
-obj	16515	placeholder_gertrudekittens	quests/quest_fluffs	configs/fluffs.obj	medium	Gertrude cat kittens
+obj	16515	placeholder_gertrudekittens	quests/quest_fluffs	fluffs.obj	medium	Gertrude cat kittens
 obj	35032	placeholder_ghostly_sail_kit	stay	-	high	placeholder; no stem or evidence
 obj	16919	placeholder_ghostskull	stay	-	high	placeholder; no stem or evidence
 obj	19038	placeholder_gianne_dough	stay	-	high	placeholder; no stem or evidence
@@ -71,16 +71,16 @@ obj	15483	placeholder_giant_frogspawn	stay	-	high	placeholder; no stem or eviden
 obj	32314	placeholder_giant_krill	stay	-	high	placeholder; no stem or evidence
 obj	21506	placeholder_giant_seaweed	stay	-	high	placeholder; no stem or evidence
 obj	27415	placeholder_giant_stopwatch	stay	-	high	placeholder; no stem or evidence
-obj	27020	placeholder_giants_foundry_ore_pack	skill_smithing	configs/smithing.obj	medium	Giants Foundry smithing
-obj	27011	placeholder_giants_foundry_preform	skill_smithing	configs/smithing.obj	medium	Giants Foundry smithing
+obj	27020	placeholder_giants_foundry_ore_pack	skill_smithing	smithing.obj	medium	Giants Foundry smithing
+obj	27011	placeholder_giants_foundry_preform	skill_smithing	smithing.obj	medium	Giants Foundry smithing
 obj	27034	placeholder_giants_foundry_tester	stay	-	high	placeholder; no stem or evidence
 obj	30639	placeholder_giantsoul_amulet_charged	stay	-	high	placeholder; no stem or evidence
 obj	29891	placeholder_glacial_temotli	stay	-	high	placeholder; no stem or evidence
-obj	16975	placeholder_glarials_amulet_waterfall_quest	quests/quest_waterfall	configs/waterfall.obj	high	Waterfall quest items
-obj	16974	placeholder_glarials_pebble_waterfall_quest	quests/quest_waterfall	configs/waterfall.obj	high	Waterfall quest items
-obj	16977	placeholder_glarials_urn_empty_waterfall_quest	quests/quest_waterfall	configs/waterfall.obj	high	Waterfall quest items
-obj	16976	placeholder_glarials_urn_full_waterfall_quest	quests/quest_waterfall	configs/waterfall.obj	high	Waterfall quest items
-obj	16300	placeholder_glassblowingpipe	skill_crafting	configs/crafting.obj	medium	crafting tool
+obj	16975	placeholder_glarials_amulet_waterfall_quest	quests/quest_waterfall	waterfall.obj	high	Waterfall quest items
+obj	16974	placeholder_glarials_pebble_waterfall_quest	quests/quest_waterfall	waterfall.obj	high	Waterfall quest items
+obj	16977	placeholder_glarials_urn_empty_waterfall_quest	quests/quest_waterfall	waterfall.obj	high	Waterfall quest items
+obj	16976	placeholder_glarials_urn_full_waterfall_quest	quests/quest_waterfall	waterfall.obj	high	Waterfall quest items
+obj	16300	placeholder_glassblowingpipe	skill_crafting	crafting.obj	medium	crafting tool
 obj	16605	placeholder_glowing_fungus	stay	-	high	placeholder; no stem or evidence
 obj	17648	placeholder_gnome_amulet	stay	-	high	placeholder; no stem or evidence
 obj	14050	placeholder_gnome_boots_blue	stay	-	high	placeholder; no stem or evidence
@@ -104,38 +104,38 @@ obj	14054	placeholder_gnome_robetop_green	stay	-	high	placeholder; no stem or ev
 obj	14053	placeholder_gnome_robetop_pink	stay	-	high	placeholder; no stem or evidence
 obj	14057	placeholder_gnome_robetop_turquoise	stay	-	high	placeholder; no stem or evidence
 obj	18149	placeholder_gnomechild_hat	stay	-	high	placeholder; no stem or evidence
-obj	20277	placeholder_gnomish_firelighter	skill_firemaking	configs/firemaking.obj	medium	firelighter
-obj	16015	placeholder_gnomish_firelighter_blue	skill_firemaking	configs/firemaking.obj	medium	firelighter
-obj	20279	placeholder_gnomish_firelighter_charged	skill_firemaking	configs/firemaking.obj	medium	firelighter
-npc	1520	0_44_53_memberfish	skill_fishing	configs/fishing.npc	high	LostCity fishing.npc; fishing spot
-obj	16014	placeholder_gnomish_firelighter_green	skill_firemaking	configs/firemaking.obj	medium	firelighter
-obj	16013	placeholder_gnomish_firelighter_red	skill_firemaking	configs/firemaking.obj	medium	firelighter
+obj	20277	placeholder_gnomish_firelighter	skill_firemaking	firemaking.obj	medium	firelighter
+obj	16015	placeholder_gnomish_firelighter_blue	skill_firemaking	firemaking.obj	medium	firelighter
+obj	20279	placeholder_gnomish_firelighter_charged	skill_firemaking	firemaking.obj	medium	firelighter
+npc	1520	0_44_53_memberfish	skill_fishing	fishing.npc	high	LostCity fishing.npc; fishing spot
+obj	16014	placeholder_gnomish_firelighter_green	skill_firemaking	firemaking.obj	medium	firelighter
+obj	16013	placeholder_gnomish_firelighter_red	skill_firemaking	firemaking.obj	medium	firelighter
 obj	34019	placeholder_goat_pit_fur	stay	-	high	placeholder; no stem or evidence
 obj	34041	placeholder_goatpitpet	stay	-	high	placeholder; no stem or evidence
-obj	16428	placeholder_goblin_armour	quests/quest_gobdip	configs/gobdip.obj	medium	Goblin Diplomacy armour
-obj	16423	placeholder_goblin_armour_black	quests/quest_gobdip	configs/gobdip.obj	medium	Goblin Diplomacy armour
-obj	16421	placeholder_goblin_armour_darkblue	quests/quest_gobdip	configs/gobdip.obj	medium	Goblin Diplomacy armour
-obj	16425	placeholder_goblin_armour_green	quests/quest_gobdip	configs/gobdip.obj	medium	Goblin Diplomacy armour
-obj	16420	placeholder_goblin_armour_orange	quests/quest_gobdip	configs/gobdip.obj	medium	Goblin Diplomacy armour
-obj	16427	placeholder_goblin_armour_pink	quests/quest_gobdip	configs/gobdip.obj	medium	Goblin Diplomacy armour
-obj	16426	placeholder_goblin_armour_purple	quests/quest_gobdip	configs/gobdip.obj	medium	Goblin Diplomacy armour
-obj	16422	placeholder_goblin_armour_red	quests/quest_gobdip	configs/gobdip.obj	medium	Goblin Diplomacy armour
-obj	26568	placeholder_goblin_armour_white	quests/quest_gobdip	configs/gobdip.obj	medium	Goblin Diplomacy armour
-obj	16424	placeholder_goblin_armour_yellow	quests/quest_gobdip	configs/gobdip.obj	medium	Goblin Diplomacy armour
+obj	16428	placeholder_goblin_armour	quests/quest_gobdip	gobdip.obj	medium	Goblin Diplomacy armour
+obj	16423	placeholder_goblin_armour_black	quests/quest_gobdip	gobdip.obj	medium	Goblin Diplomacy armour
+obj	16421	placeholder_goblin_armour_darkblue	quests/quest_gobdip	gobdip.obj	medium	Goblin Diplomacy armour
+obj	16425	placeholder_goblin_armour_green	quests/quest_gobdip	gobdip.obj	medium	Goblin Diplomacy armour
+obj	16420	placeholder_goblin_armour_orange	quests/quest_gobdip	gobdip.obj	medium	Goblin Diplomacy armour
+obj	16427	placeholder_goblin_armour_pink	quests/quest_gobdip	gobdip.obj	medium	Goblin Diplomacy armour
+obj	16426	placeholder_goblin_armour_purple	quests/quest_gobdip	gobdip.obj	medium	Goblin Diplomacy armour
+obj	16422	placeholder_goblin_armour_red	quests/quest_gobdip	gobdip.obj	medium	Goblin Diplomacy armour
+obj	26568	placeholder_goblin_armour_white	quests/quest_gobdip	gobdip.obj	medium	Goblin Diplomacy armour
+obj	16424	placeholder_goblin_armour_yellow	quests/quest_gobdip	gobdip.obj	medium	Goblin Diplomacy armour
 obj	15866	placeholder_goblin_mask	stay	-	high	placeholder; no stem or evidence
 obj	18126	placeholder_goblinraid_staff	stay	-	high	placeholder; no stem or evidence
-obj	18362	placeholder_godwars_dwarven_book	areas/area_godwars	configs/godwars.obj	medium	stem godwars_
-obj	18335	placeholder_godwars_godsword_blade1	areas/area_godwars	configs/godwars.obj	medium	stem godwars_
-obj	18336	placeholder_godwars_godsword_blade2	areas/area_godwars	configs/godwars.obj	medium	stem godwars_
-obj	18337	placeholder_godwars_godsword_blade3	areas/area_godwars	configs/godwars.obj	medium	stem godwars_
-obj	26371	placeholder_godwars_godsword_hilt_ancient	areas/area_godwars	configs/godwars.obj	medium	stem godwars_
-obj	18346	placeholder_godwars_godsword_hilt_armadyl	areas/area_godwars	configs/godwars.obj	medium	stem godwars_
-loc	24771	grim_watchtower_top_wall_window_pipe_dwarf_beard_out	quests/quest_grimtales	configs/grimtales.loc	high	script quest_grimtales
-obj	18347	placeholder_godwars_godsword_hilt_bandos	areas/area_godwars	configs/godwars.obj	medium	stem godwars_
-obj	18348	placeholder_godwars_godsword_hilt_saradomin	areas/area_godwars	configs/godwars.obj	medium	stem godwars_
-obj	18349	placeholder_godwars_godsword_hilt_zamorak	areas/area_godwars	configs/godwars.obj	medium	stem godwars_
-obj	18363	placeholder_godwars_knights_scroll_closed	areas/area_godwars	configs/godwars.obj	medium	stem godwars_
-obj	18364	placeholder_godwars_knights_scroll_open	areas/area_godwars	configs/godwars.obj	medium	stem godwars_
+obj	18362	placeholder_godwars_dwarven_book	areas/area_godwars	godwars.obj	medium	stem godwars_
+obj	18335	placeholder_godwars_godsword_blade1	areas/area_godwars	godwars.obj	medium	stem godwars_
+obj	18336	placeholder_godwars_godsword_blade2	areas/area_godwars	godwars.obj	medium	stem godwars_
+obj	18337	placeholder_godwars_godsword_blade3	areas/area_godwars	godwars.obj	medium	stem godwars_
+obj	26371	placeholder_godwars_godsword_hilt_ancient	areas/area_godwars	godwars.obj	medium	stem godwars_
+obj	18346	placeholder_godwars_godsword_hilt_armadyl	areas/area_godwars	godwars.obj	medium	stem godwars_
+loc	24771	grim_watchtower_top_wall_window_pipe_dwarf_beard_out	quests/quest_grimtales	grimtales.loc	high	script quest_grimtales
+obj	18347	placeholder_godwars_godsword_hilt_bandos	areas/area_godwars	godwars.obj	medium	stem godwars_
+obj	18348	placeholder_godwars_godsword_hilt_saradomin	areas/area_godwars	godwars.obj	medium	stem godwars_
+obj	18349	placeholder_godwars_godsword_hilt_zamorak	areas/area_godwars	godwars.obj	medium	stem godwars_
+obj	18363	placeholder_godwars_knights_scroll_closed	areas/area_godwars	godwars.obj	medium	stem godwars_
+obj	18364	placeholder_godwars_knights_scroll_open	areas/area_godwars	godwars.obj	medium	stem godwars_
 obj	13890	placeholder_gold_bar	stay	-	high	placeholder; no stem or evidence
 obj	14942	placeholder_gold_leaf	stay	-	high	placeholder; no stem or evidence
 obj	16328	placeholder_gold_necklace	stay	-	high	placeholder; no stem or evidence
@@ -144,93 +144,93 @@ obj	16322	placeholder_gold_ring	stay	-	high	placeholder; no stem or evidence
 obj	16790	placeholder_goldbowlpic	stay	-	high	placeholder; no stem or evidence
 obj	20210	placeholder_golden_apron	stay	-	high	placeholder; no stem or evidence
 obj	22841	placeholder_golden_tench	stay	-	high	placeholder; no stem or evidence
-obj	17830	placeholder_golem_golemkey	quests/quest_golem	configs/golem.obj	high	stem golem_
-obj	17833	placeholder_golem_ink	quests/quest_golem	configs/golem.obj	high	stem golem_
-obj	17826	placeholder_golem_letter	quests/quest_golem	configs/golem.obj	high	stem golem_
-obj	17831	placeholder_golem_mushroom	quests/quest_golem	configs/golem.obj	high	stem golem_
-obj	17827	placeholder_golem_notes	quests/quest_golem	configs/golem.obj	high	stem golem_
-obj	17834	placeholder_golem_pen	quests/quest_golem	configs/golem.obj	high	stem golem_
-obj	17832	placeholder_golem_phoenixfeather	quests/quest_golem	configs/golem.obj	high	stem golem_
-obj	17835	placeholder_golem_program	quests/quest_golem	configs/golem.obj	high	stem golem_
-obj	17829	placeholder_golem_statuette	quests/quest_golem	configs/golem.obj	high	stem golem_
-loc	34031	dragonfruit_tree_4_dead	skill_farming	configs/farming.loc	high	fruit tree patch stage
-obj	17828	placeholder_golem_statuettekey	quests/quest_golem	configs/golem.obj	high	stem golem_
+obj	17830	placeholder_golem_golemkey	quests/quest_golem	golem.obj	high	stem golem_
+obj	17833	placeholder_golem_ink	quests/quest_golem	golem.obj	high	stem golem_
+obj	17826	placeholder_golem_letter	quests/quest_golem	golem.obj	high	stem golem_
+obj	17831	placeholder_golem_mushroom	quests/quest_golem	golem.obj	high	stem golem_
+obj	17827	placeholder_golem_notes	quests/quest_golem	golem.obj	high	stem golem_
+obj	17834	placeholder_golem_pen	quests/quest_golem	golem.obj	high	stem golem_
+obj	17832	placeholder_golem_phoenixfeather	quests/quest_golem	golem.obj	high	stem golem_
+obj	17835	placeholder_golem_program	quests/quest_golem	golem.obj	high	stem golem_
+obj	17829	placeholder_golem_statuette	quests/quest_golem	golem.obj	high	stem golem_
+loc	34031	dragonfruit_tree_4_dead	skill_farming	farming.loc	high	fruit tree patch stage
+obj	17828	placeholder_golem_statuettekey	quests/quest_golem	golem.obj	high	stem golem_
 obj	19655	placeholder_golovanova_top	stay	-	high	placeholder; no stem or evidence
-obj	16973	placeholder_golrie_key_waterfall_quest	quests/quest_waterfall	configs/waterfall.obj	high	Waterfall quest items
-obj	26915	placeholder_gotr_amulet_of_the_eye	minigames/minigame_gotr	configs/gotr.obj	high	stem gotr_
-obj	26995	placeholder_gotr_amulet_of_the_eye_blue	minigames/minigame_gotr	configs/gotr.obj	high	stem gotr_
-obj	26993	placeholder_gotr_amulet_of_the_eye_green	minigames/minigame_gotr	configs/gotr.obj	high	stem gotr_
-obj	26991	placeholder_gotr_amulet_of_the_eye_red	minigames/minigame_gotr	configs/gotr.obj	high	stem gotr_
-obj	26877	placeholder_gotr_book	minigames/minigame_gotr	configs/gotr.obj	high	stem gotr_
-obj	26909	placeholder_gotr_intricate_pouch	minigames/minigame_gotr	configs/gotr.obj	high	stem gotr_
-obj	26913	placeholder_gotr_lost_bag	minigames/minigame_gotr	configs/gotr.obj	high	stem gotr_
-obj	26989	placeholder_gotr_lost_bag_blue	minigames/minigame_gotr	configs/gotr.obj	high	stem gotr_
-obj	26987	placeholder_gotr_lost_bag_green	minigames/minigame_gotr	configs/gotr.obj	high	stem gotr_
-obj	26985	placeholder_gotr_lost_bag_red	minigames/minigame_gotr	configs/gotr.obj	high	stem gotr_
-obj	26911	placeholder_gotr_tarnished_locket	minigames/minigame_gotr	configs/gotr.obj	high	stem gotr_
+obj	16973	placeholder_golrie_key_waterfall_quest	quests/quest_waterfall	waterfall.obj	high	Waterfall quest items
+obj	26915	placeholder_gotr_amulet_of_the_eye	minigames/minigame_gotr	gotr.obj	high	stem gotr_
+obj	26995	placeholder_gotr_amulet_of_the_eye_blue	minigames/minigame_gotr	gotr.obj	high	stem gotr_
+obj	26993	placeholder_gotr_amulet_of_the_eye_green	minigames/minigame_gotr	gotr.obj	high	stem gotr_
+obj	26991	placeholder_gotr_amulet_of_the_eye_red	minigames/minigame_gotr	gotr.obj	high	stem gotr_
+obj	26877	placeholder_gotr_book	minigames/minigame_gotr	gotr.obj	high	stem gotr_
+obj	26909	placeholder_gotr_intricate_pouch	minigames/minigame_gotr	gotr.obj	high	stem gotr_
+obj	26913	placeholder_gotr_lost_bag	minigames/minigame_gotr	gotr.obj	high	stem gotr_
+obj	26989	placeholder_gotr_lost_bag_blue	minigames/minigame_gotr	gotr.obj	high	stem gotr_
+obj	26987	placeholder_gotr_lost_bag_green	minigames/minigame_gotr	gotr.obj	high	stem gotr_
+obj	26985	placeholder_gotr_lost_bag_red	minigames/minigame_gotr	gotr.obj	high	stem gotr_
+obj	26911	placeholder_gotr_tarnished_locket	minigames/minigame_gotr	gotr.obj	high	stem gotr_
 obj	29151	placeholder_graahk_cooked	stay	-	high	placeholder; no stem or evidence
-obj	18207	placeholder_grace	skill_agility	configs/agility.obj	medium	Graceful outfit / marks of grace
+obj	18207	placeholder_grace	skill_agility	agility.obj	medium	Graceful outfit / marks of grace
 obj	33372	placeholder_grace_hotfoot	stay	-	high	placeholder; no stem or evidence
-obj	18213	placeholder_graceful_boots	skill_agility	configs/agility.obj	medium	Graceful outfit / marks of grace
-obj	27460	placeholder_graceful_boots_adventurer	skill_agility	configs/agility.obj	medium	Graceful outfit / marks of grace
-obj	35055	placeholder_graceful_boots_fremennik	skill_agility	configs/agility.obj	medium	Graceful outfit / marks of grace
-obj	24759	placeholder_graceful_boots_hallowed	skill_agility	configs/agility.obj	medium	Graceful outfit / marks of grace
-obj	21077	placeholder_graceful_boots_skillcapecolour	skill_agility	configs/agility.obj	medium	Graceful outfit / marks of grace
-npc	7554	olm_head	minigames/minigame_cox	configs/cox.npc	high	scripts minigame_cox
-obj	25085	placeholder_graceful_boots_trailblazer	skill_agility	configs/agility.obj	medium	Graceful outfit / marks of grace
-obj	30061	placeholder_graceful_boots_wyrm	skill_agility	configs/agility.obj	medium	Graceful outfit / marks of grace
-obj	18209	placeholder_graceful_cape	skill_agility	configs/agility.obj	medium	Graceful outfit / marks of grace
-obj	27448	placeholder_graceful_cape_adventurer	skill_agility	configs/agility.obj	medium	Graceful outfit / marks of grace
-obj	35043	placeholder_graceful_cape_fremennik	skill_agility	configs/agility.obj	medium	Graceful outfit / marks of grace
-obj	24747	placeholder_graceful_cape_hallowed	skill_agility	configs/agility.obj	medium	Graceful outfit / marks of grace
-obj	21065	placeholder_graceful_cape_skillcapecolour	skill_agility	configs/agility.obj	medium	Graceful outfit / marks of grace
-obj	25073	placeholder_graceful_cape_trailblazer	skill_agility	configs/agility.obj	medium	Graceful outfit / marks of grace
-obj	30049	placeholder_graceful_cape_wyrm	skill_agility	configs/agility.obj	medium	Graceful outfit / marks of grace
-obj	18212	placeholder_graceful_gloves	skill_agility	configs/agility.obj	medium	Graceful outfit / marks of grace
-obj	27457	placeholder_graceful_gloves_adventurer	skill_agility	configs/agility.obj	medium	Graceful outfit / marks of grace
-obj	35052	placeholder_graceful_gloves_fremennik	skill_agility	configs/agility.obj	medium	Graceful outfit / marks of grace
-obj	24756	placeholder_graceful_gloves_hallowed	skill_agility	configs/agility.obj	medium	Graceful outfit / marks of grace
-obj	21074	placeholder_graceful_gloves_skillcapecolour	skill_agility	configs/agility.obj	medium	Graceful outfit / marks of grace
-obj	25082	placeholder_graceful_gloves_trailblazer	skill_agility	configs/agility.obj	medium	Graceful outfit / marks of grace
-obj	30058	placeholder_graceful_gloves_wyrm	skill_agility	configs/agility.obj	medium	Graceful outfit / marks of grace
-obj	18208	placeholder_graceful_hood	skill_agility	configs/agility.obj	medium	Graceful outfit / marks of grace
-obj	27445	placeholder_graceful_hood_adventurer	skill_agility	configs/agility.obj	medium	Graceful outfit / marks of grace
-obj	35040	placeholder_graceful_hood_fremennik	skill_agility	configs/agility.obj	medium	Graceful outfit / marks of grace
-obj	24744	placeholder_graceful_hood_hallowed	skill_agility	configs/agility.obj	medium	Graceful outfit / marks of grace
-obj	21062	placeholder_graceful_hood_skillcapecolour	skill_agility	configs/agility.obj	medium	Graceful outfit / marks of grace
-obj	25070	placeholder_graceful_hood_trailblazer	skill_agility	configs/agility.obj	medium	Graceful outfit / marks of grace
-loc	27204	shayzien_stairs_top_03	areas/area_shayzien	configs/shayzien.loc	medium	stem shayzien_ stairs
-obj	30046	placeholder_graceful_hood_wyrm	skill_agility	configs/agility.obj	medium	Graceful outfit / marks of grace
-obj	18211	placeholder_graceful_legs	skill_agility	configs/agility.obj	medium	Graceful outfit / marks of grace
-obj	27454	placeholder_graceful_legs_adventurer	skill_agility	configs/agility.obj	medium	Graceful outfit / marks of grace
-obj	35049	placeholder_graceful_legs_fremennik	skill_agility	configs/agility.obj	medium	Graceful outfit / marks of grace
-obj	24753	placeholder_graceful_legs_hallowed	skill_agility	configs/agility.obj	medium	Graceful outfit / marks of grace
-obj	21071	placeholder_graceful_legs_skillcapecolour	skill_agility	configs/agility.obj	medium	Graceful outfit / marks of grace
-obj	25079	placeholder_graceful_legs_trailblazer	skill_agility	configs/agility.obj	medium	Graceful outfit / marks of grace
-obj	30055	placeholder_graceful_legs_wyrm	skill_agility	configs/agility.obj	medium	Graceful outfit / marks of grace
-obj	18210	placeholder_graceful_top	skill_agility	configs/agility.obj	medium	Graceful outfit / marks of grace
-obj	27451	placeholder_graceful_top_adventurer	skill_agility	configs/agility.obj	medium	Graceful outfit / marks of grace
-obj	35046	placeholder_graceful_top_fremennik	skill_agility	configs/agility.obj	medium	Graceful outfit / marks of grace
-obj	24750	placeholder_graceful_top_hallowed	skill_agility	configs/agility.obj	medium	Graceful outfit / marks of grace
-obj	21068	placeholder_graceful_top_skillcapecolour	skill_agility	configs/agility.obj	medium	Graceful outfit / marks of grace
-obj	25076	placeholder_graceful_top_trailblazer	skill_agility	configs/agility.obj	medium	Graceful outfit / marks of grace
-obj	30052	placeholder_graceful_top_wyrm	skill_agility	configs/agility.obj	medium	Graceful outfit / marks of grace
-obj	16940	placeholder_grail_bell	quests/quest_grail	configs/grail.obj	medium	Holy Grail item
+obj	18213	placeholder_graceful_boots	skill_agility	agility.obj	medium	Graceful outfit / marks of grace
+obj	27460	placeholder_graceful_boots_adventurer	skill_agility	agility.obj	medium	Graceful outfit / marks of grace
+obj	35055	placeholder_graceful_boots_fremennik	skill_agility	agility.obj	medium	Graceful outfit / marks of grace
+obj	24759	placeholder_graceful_boots_hallowed	skill_agility	agility.obj	medium	Graceful outfit / marks of grace
+obj	21077	placeholder_graceful_boots_skillcapecolour	skill_agility	agility.obj	medium	Graceful outfit / marks of grace
+npc	7554	olm_head	minigames/minigame_cox	cox.npc	high	scripts minigame_cox
+obj	25085	placeholder_graceful_boots_trailblazer	skill_agility	agility.obj	medium	Graceful outfit / marks of grace
+obj	30061	placeholder_graceful_boots_wyrm	skill_agility	agility.obj	medium	Graceful outfit / marks of grace
+obj	18209	placeholder_graceful_cape	skill_agility	agility.obj	medium	Graceful outfit / marks of grace
+obj	27448	placeholder_graceful_cape_adventurer	skill_agility	agility.obj	medium	Graceful outfit / marks of grace
+obj	35043	placeholder_graceful_cape_fremennik	skill_agility	agility.obj	medium	Graceful outfit / marks of grace
+obj	24747	placeholder_graceful_cape_hallowed	skill_agility	agility.obj	medium	Graceful outfit / marks of grace
+obj	21065	placeholder_graceful_cape_skillcapecolour	skill_agility	agility.obj	medium	Graceful outfit / marks of grace
+obj	25073	placeholder_graceful_cape_trailblazer	skill_agility	agility.obj	medium	Graceful outfit / marks of grace
+obj	30049	placeholder_graceful_cape_wyrm	skill_agility	agility.obj	medium	Graceful outfit / marks of grace
+obj	18212	placeholder_graceful_gloves	skill_agility	agility.obj	medium	Graceful outfit / marks of grace
+obj	27457	placeholder_graceful_gloves_adventurer	skill_agility	agility.obj	medium	Graceful outfit / marks of grace
+obj	35052	placeholder_graceful_gloves_fremennik	skill_agility	agility.obj	medium	Graceful outfit / marks of grace
+obj	24756	placeholder_graceful_gloves_hallowed	skill_agility	agility.obj	medium	Graceful outfit / marks of grace
+obj	21074	placeholder_graceful_gloves_skillcapecolour	skill_agility	agility.obj	medium	Graceful outfit / marks of grace
+obj	25082	placeholder_graceful_gloves_trailblazer	skill_agility	agility.obj	medium	Graceful outfit / marks of grace
+obj	30058	placeholder_graceful_gloves_wyrm	skill_agility	agility.obj	medium	Graceful outfit / marks of grace
+obj	18208	placeholder_graceful_hood	skill_agility	agility.obj	medium	Graceful outfit / marks of grace
+obj	27445	placeholder_graceful_hood_adventurer	skill_agility	agility.obj	medium	Graceful outfit / marks of grace
+obj	35040	placeholder_graceful_hood_fremennik	skill_agility	agility.obj	medium	Graceful outfit / marks of grace
+obj	24744	placeholder_graceful_hood_hallowed	skill_agility	agility.obj	medium	Graceful outfit / marks of grace
+obj	21062	placeholder_graceful_hood_skillcapecolour	skill_agility	agility.obj	medium	Graceful outfit / marks of grace
+obj	25070	placeholder_graceful_hood_trailblazer	skill_agility	agility.obj	medium	Graceful outfit / marks of grace
+loc	27204	shayzien_stairs_top_03	areas/area_shayzien	shayzien.loc	medium	stem shayzien_ stairs
+obj	30046	placeholder_graceful_hood_wyrm	skill_agility	agility.obj	medium	Graceful outfit / marks of grace
+obj	18211	placeholder_graceful_legs	skill_agility	agility.obj	medium	Graceful outfit / marks of grace
+obj	27454	placeholder_graceful_legs_adventurer	skill_agility	agility.obj	medium	Graceful outfit / marks of grace
+obj	35049	placeholder_graceful_legs_fremennik	skill_agility	agility.obj	medium	Graceful outfit / marks of grace
+obj	24753	placeholder_graceful_legs_hallowed	skill_agility	agility.obj	medium	Graceful outfit / marks of grace
+obj	21071	placeholder_graceful_legs_skillcapecolour	skill_agility	agility.obj	medium	Graceful outfit / marks of grace
+obj	25079	placeholder_graceful_legs_trailblazer	skill_agility	agility.obj	medium	Graceful outfit / marks of grace
+obj	30055	placeholder_graceful_legs_wyrm	skill_agility	agility.obj	medium	Graceful outfit / marks of grace
+obj	18210	placeholder_graceful_top	skill_agility	agility.obj	medium	Graceful outfit / marks of grace
+obj	27451	placeholder_graceful_top_adventurer	skill_agility	agility.obj	medium	Graceful outfit / marks of grace
+obj	35046	placeholder_graceful_top_fremennik	skill_agility	agility.obj	medium	Graceful outfit / marks of grace
+obj	24750	placeholder_graceful_top_hallowed	skill_agility	agility.obj	medium	Graceful outfit / marks of grace
+obj	21068	placeholder_graceful_top_skillcapecolour	skill_agility	agility.obj	medium	Graceful outfit / marks of grace
+obj	25076	placeholder_graceful_top_trailblazer	skill_agility	agility.obj	medium	Graceful outfit / marks of grace
+obj	30052	placeholder_graceful_top_wyrm	skill_agility	agility.obj	medium	Graceful outfit / marks of grace
+obj	16940	placeholder_grail_bell	quests/quest_grail	grail.obj	medium	Holy Grail item
 obj	18939	placeholder_grain	stay	-	high	placeholder; no stem or evidence
-obj	17877	placeholder_grandtree_barksample	quests/quest_grandtree	configs/grandtree.obj	high	stem grandtree_
-obj	17887	placeholder_grandtree_daconiarock	quests/quest_grandtree	configs/grandtree.obj	high	stem grandtree_
-obj	17882	placeholder_grandtree_gloughskey	quests/quest_grandtree	configs/grandtree.obj	high	stem grandtree_
-obj	17888	placeholder_grandtree_invasionplans	quests/quest_grandtree	configs/grandtree.obj	high	stem grandtree_
-obj	17879	placeholder_grandtree_journal	quests/quest_grandtree	configs/grandtree.obj	high	stem grandtree_
-loc	8465	oak_tree_3	skill_farming	configs/farming.loc	high	farming tree patch stage
-obj	17881	placeholder_grandtree_order	quests/quest_grandtree	configs/grandtree.obj	high	stem grandtree_
-obj	17880	placeholder_grandtree_scroll	quests/quest_grandtree	configs/grandtree.obj	high	stem grandtree_
-obj	17878	placeholder_grandtree_translationbook	quests/quest_grandtree	configs/grandtree.obj	high	stem grandtree_
-obj	17886	placeholder_grandtree_twigo	quests/quest_grandtree	configs/grandtree.obj	high	stem grandtree_
-obj	17883	placeholder_grandtree_twigt	quests/quest_grandtree	configs/grandtree.obj	high	stem grandtree_
-obj	17884	placeholder_grandtree_twigu	quests/quest_grandtree	configs/grandtree.obj	high	stem grandtree_
-obj	17885	placeholder_grandtree_twigz	quests/quest_grandtree	configs/grandtree.obj	high	stem grandtree_
-obj	17889	placeholder_grandtree_warship	quests/quest_grandtree	configs/grandtree.obj	high	stem grandtree_
+obj	17877	placeholder_grandtree_barksample	quests/quest_grandtree	grandtree.obj	high	stem grandtree_
+obj	17887	placeholder_grandtree_daconiarock	quests/quest_grandtree	grandtree.obj	high	stem grandtree_
+obj	17882	placeholder_grandtree_gloughskey	quests/quest_grandtree	grandtree.obj	high	stem grandtree_
+obj	17888	placeholder_grandtree_invasionplans	quests/quest_grandtree	grandtree.obj	high	stem grandtree_
+obj	17879	placeholder_grandtree_journal	quests/quest_grandtree	grandtree.obj	high	stem grandtree_
+loc	8465	oak_tree_3	skill_farming	farming.loc	high	farming tree patch stage
+obj	17881	placeholder_grandtree_order	quests/quest_grandtree	grandtree.obj	high	stem grandtree_
+obj	17880	placeholder_grandtree_scroll	quests/quest_grandtree	grandtree.obj	high	stem grandtree_
+obj	17878	placeholder_grandtree_translationbook	quests/quest_grandtree	grandtree.obj	high	stem grandtree_
+obj	17886	placeholder_grandtree_twigo	quests/quest_grandtree	grandtree.obj	high	stem grandtree_
+obj	17883	placeholder_grandtree_twigt	quests/quest_grandtree	grandtree.obj	high	stem grandtree_
+obj	17884	placeholder_grandtree_twigu	quests/quest_grandtree	grandtree.obj	high	stem grandtree_
+obj	17885	placeholder_grandtree_twigz	quests/quest_grandtree	grandtree.obj	high	stem grandtree_
+obj	17889	placeholder_grandtree_warship	quests/quest_grandtree	grandtree.obj	high	stem grandtree_
 obj	21645	placeholder_granite_boots	stay	-	high	placeholder; no stem or evidence
 obj	21729	placeholder_granite_cannonball	stay	-	high	placeholder; no stem or evidence
 obj	33405	placeholder_granite_cannonball_sidepanel	stay	-	high	placeholder; no stem or evidence
@@ -247,10 +247,10 @@ obj	18119	placeholder_gravedigger_gloves	stay	-	high	placeholder; no stem or evi
 obj	18115	placeholder_gravedigger_hat	stay	-	high	placeholder; no stem or evidence
 obj	18117	placeholder_gravedigger_legs	stay	-	high	placeholder; no stem or evidence
 obj	18116	placeholder_gravedigger_top	stay	-	high	placeholder; no stem or evidence
-obj	35064	placeholder_graveyard_basic_stake	quests/quest_graveyard	configs/graveyard.obj	medium	stem graveyard_
-obj	35068	placeholder_graveyard_enchanted_stake	quests/quest_graveyard	configs/graveyard.obj	medium	stem graveyard_
-obj	35066	placeholder_graveyard_infused_stake	quests/quest_graveyard	configs/graveyard.obj	medium	stem graveyard_
-obj	35070	placeholder_graveyard_soul_essence	quests/quest_graveyard	configs/graveyard.obj	medium	stem graveyard_
+obj	35064	placeholder_graveyard_basic_stake	quests/quest_graveyard	graveyard.obj	medium	stem graveyard_
+obj	35068	placeholder_graveyard_enchanted_stake	quests/quest_graveyard	graveyard.obj	medium	stem graveyard_
+obj	35066	placeholder_graveyard_infused_stake	quests/quest_graveyard	graveyard.obj	medium	stem graveyard_
+obj	35070	placeholder_graveyard_soul_essence	quests/quest_graveyard	graveyard.obj	medium	stem graveyard_
 obj	20025	placeholder_greater_demon_mask	stay	-	high	placeholder; no stem or evidence
 obj	14381	placeholder_green_cape	stay	-	high	placeholder; no stem or evidence
 obj	13980	placeholder_green_logs	stay	-	high	placeholder; no stem or evidence

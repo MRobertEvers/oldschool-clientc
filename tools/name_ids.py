@@ -121,7 +121,7 @@ ASSET_PACKS = {
     "animsets": "0_animations", "framemaps": "1_skeletons", "interfaces": "3_interfaces",
     "synth": "4_soundeffects", "maps": "5_maps", "songs": "6_musictracks",
     "models": "7_models", "sprites": "8_sprites", "textures": "9_textures",
-    "binary": "10_binary", "jingles": "11_musicjingles", "scripts": "12_clientscripts",
+    "binary": "10_binary", "jingles": "11_musicjingles", "clientscripts": "12_clientscripts",
     "fonts": "13_fonts", "samples": "14_musicsamples", "patches": "15_musicpatches",
     "defaults": "17_defaults", "worldmap/geography": "18_worldmapgeography",
     "worldmap/areas": "19_worldmap", "worldmap/ground": "20_worldmapground",

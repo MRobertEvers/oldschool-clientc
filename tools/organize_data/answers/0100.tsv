@@ -17,7 +17,7 @@ obj	15534	placeholder_brut_document_6	stay	-	high	placeholder obj; no authored d
 obj	15535	placeholder_brut_document_7	stay	-	high	placeholder obj; no authored data
 obj	15536	placeholder_brut_document_8	stay	-	high	placeholder obj; no authored data
 obj	15537	placeholder_brut_document_9	stay	-	high	placeholder obj; no authored data
-varp	0	varp_mcannon	quests/quest_mcannon	configs/quest_mcannon.varp	high	mcannon quest scripts dominate
+varp	0	varp_mcannon	quests/quest_mcannon	quest_mcannon.varp	high	mcannon quest scripts dominate
 obj	15538	placeholder_brut_document_10	stay	-	high	placeholder obj; no authored data
 obj	15539	placeholder_brut_document_11	stay	-	high	placeholder obj; no authored data
 obj	15540	placeholder_brut_document_12	stay	-	high	placeholder obj; no authored data
@@ -38,7 +38,7 @@ obj	15584	placeholder_brut_dragon_full_helm	stay	-	high	placeholder obj; no auth
 obj	15494	placeholder_brut_fish_cuts	stay	-	high	placeholder obj; no authored data
 obj	15488	placeholder_brut_fishing_rod	stay	-	high	placeholder obj; no authored data
 obj	15526	placeholder_brut_logbook	stay	-	high	placeholder obj; no authored data
-loc	34553	karuulm_hydra_room_door	minigames/minigame_hydra	configs/hydra.loc	medium	hydra script; Alchemical door
+loc	34553	karuulm_hydra_room_door	minigames/minigame_hydra	hydra.loc	medium	hydra script; Alchemical door
 obj	15527	placeholder_brut_logbook_main	stay	-	high	placeholder obj; no authored data
 obj	15489	placeholder_brut_roe	stay	-	high	placeholder obj; no authored data
 obj	15492	placeholder_brut_spawning_salmon	stay	-	high	placeholder obj; no authored data
@@ -59,7 +59,7 @@ obj	33540	placeholder_bucket_of_bloodwood_sap	stay	-	high	placeholder obj; no au
 obj	16299	placeholder_bucket_sand	stay	-	high	placeholder obj; no authored data
 obj	33438	placeholder_bucket_sulphurous_fertiliser	stay	-	high	placeholder obj; no authored data
 obj	13743	placeholder_bucket_supercompost	stay	-	high	placeholder obj; no authored data
-loc	11797	fai_varrock_stairs_taller	areas/varrock	configs/varrock.loc	medium	placed varrock high; stairs
+loc	11797	fai_varrock_stairs_taller	areas/varrock	varrock.loc	medium	placed varrock high; stairs
 obj	21485	placeholder_bucket_ultracompost	stay	-	high	placeholder obj; no authored data
 obj	19109	placeholder_bucket_water	stay	-	high	placeholder obj; no authored data
 obj	16522	placeholder_bucket_wax	stay	-	high	placeholder obj; no authored data
@@ -80,7 +80,7 @@ obj	17121	placeholder_burgh_book_historiesofhallowland	stay	-	high	placeholder o
 obj	17122	placeholder_burgh_book_moderndaymorytania	stay	-	high	placeholder obj; no authored data
 obj	17120	placeholder_burgh_book_sevenwarriors	stay	-	high	placeholder obj; no authored data
 obj	17117	placeholder_burgh_efaritay_info_scroll	stay	-	high	placeholder obj; no authored data
-loc	8635	sweetcorn_5_diseased	skill_farming	configs/farming.loc	high	farming patch multiloc
+loc	8635	sweetcorn_5_diseased	skill_farming	farming.loc	high	farming patch multiloc
 obj	17118	placeholder_burgh_generalstore_crate	stay	-	high	placeholder obj; no authored data
 obj	17119	placeholder_burgh_key	stay	-	high	placeholder obj; no authored data
 obj	17116	placeholder_burgh_plaster_inscription_ivandis	stay	-	high	placeholder obj; no authored data
@@ -101,7 +101,7 @@ obj	28892	placeholder_butterfly_jar_sunmoth	stay	-	high	placeholder obj; no auth
 obj	15422	placeholder_butterfly_jar_warlock	stay	-	high	placeholder obj; no authored data
 obj	27545	placeholder_ca_ammoslot	stay	-	high	placeholder obj; no authored data
 obj	25957	placeholder_ca_book	stay	-	high	placeholder obj; no authored data
-obj	4107	mystic_boots_dark	skill_combat	configs/combat.obj	medium	equipment boots; combat level requirements
+obj	4107	mystic_boots_dark	skill_combat	combat.obj	medium	equipment boots; combat level requirements
 obj	25927	placeholder_ca_offhand_easy	stay	-	high	placeholder obj; no authored data
 obj	25933	placeholder_ca_offhand_elite	stay	-	high	placeholder obj; no authored data
 obj	25937	placeholder_ca_offhand_grandmaster	stay	-	high	placeholder obj; no authored data
@@ -239,5 +239,5 @@ obj	17155	placeholder_caveorb3	stay	-	high	placeholder obj; no authored data
 obj	17156	placeholder_caveorb4	stay	-	high	placeholder obj; no authored data
 obj	17152	placeholder_caveorb4dot	stay	-	high	placeholder obj; no authored data
 obj	17158	placeholder_caverailing	stay	-	high	placeholder obj; no authored data
-loc	36231	prif_agility_tree_ladder_long	skill_agility	configs/agility.loc	medium	prif agility tree ladder
+loc	36231	prif_agility_tree_ladder_long	skill_agility	agility.loc	medium	prif agility tree ladder
 obj	17163	placeholder_cavewitchcat	stay	-	high	placeholder obj; no authored data

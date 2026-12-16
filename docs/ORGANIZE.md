@@ -6,13 +6,13 @@ Parts 1-4 below are runbooks of what was done; they are kept as the record. The 
 today:
 
 - Every record of osrs243 (207,422) and osrs1 (59,025) is authored whole in one
-  home under `server/scripts/<rev>/<area or feature>/configs/`; a record no area or
-  feature owns is in `general/configs/`, an empty one in `general/configs/empty.<type>`,
+  home under `scripts/<area or feature>/<rev>/`; a record no area or
+  feature owns is in `general/osrs243/`, an empty one in `general/configs/empty.<type>`,
   an unused one in `general/configs/unused.<type>`.
 - Every world's `pack/<world>/<type>.packsources` names its files; nothing is found by
   a folder scan. `spawn.packsources` is in load order and never re-sorted.
 - There is no `configs/<rev>/all.<type>` export and no `.generated.<type>` layer.
-  `server/scripts/<rev>/_unpack/` is an untracked working dump: `cachepack unpack`
+  `scripts/_unpack/<rev>/` is an untracked working dump: `cachepack unpack`
   writes nothing into it on this tree, and fills it only while a new cache is being
   introduced (docs/UNPACK.md), until `cachepack organize` gives those records homes.
 - A `param=` line is a param the world's client cache carries; a server-only param
@@ -41,7 +41,7 @@ held-out answers agreed, 87.7%.)
 
 The owner's rules: records are authored WHOLE in area/feature files (LostCity's
 layout), every field stated ("There should be no absent fields. Our policy is to
-explicitly state"); `server/scripts/<rev>/_unpack/all.<type>` is only the raw dump
+explicitly state"); `scripts/_unpack/<rev>/all.<type>` is only the raw dump
 of the Jagex cache (docs/UNPACK.md). Organize is the step that gets a revision
 there from the old layering (the export `configs/<rev>/all.<type>`, server
 sections in feature files, generated layers), and keeps working as the mapping
@@ -95,7 +95,7 @@ cachepack organize <tree>/pack/<world>/pack_revconfig_<world>.ini \
 
 - Opens the world as its exact build does and merges each config type exactly as
   the build merges it, from the files of the world's lists that are its
-  REVISION's (`configs/<rev>/`, `server/scripts/<rev>/`). A world's own files are
+  REVISION's (`configs/<rev>/`, `scripts/<feature>/<rev>/`). A world's own files are
   never touched.
 - Writes each record WHOLE to its home: the merged lines in merged order, every
   client key (`key=default` where unstated), every server field. A record whose
@@ -165,7 +165,7 @@ rate are then seeded like every other npc's (`gains a def`).
 ## What the packer does with an organized type
 
 A type is ORGANIZED in a world when its list names no export
-(`configs/<rev>/all.<type>`). Then every file under `server/scripts/<rev>/` is the
+(`configs/<rev>/all.<type>`). Then every file under `scripts/<feature>/<rev>/` is the
 revision's layer, rank 0 (a `.parked.` file rank 3), each record stated once; the
 labelled revision's pure client takes the revision's records from the ids in
 `pack/<rev>/client.crcs` (the homes hold the server's own records too). The old
@@ -214,7 +214,7 @@ TORIRSSERVER_SERVER_REVCONFIG=$T/pack/osrs243/server_revconfig_osrs243.ini \
 ```
 
 **2. The content changes the code needs, as their own content commit.**
-- `server/scripts/torirs_extras/curses/configs/curses.varp`, block
+- `scripts/skill_prayer/torirs_extras/curses/curses.varp`, block
   `[varp_torirs_prayer_curses_0]`: `wholewrite=allow` with the comment
   "curses.varbit lays varbit_torirs_prayer_allactive_curses (bits 0-19) over this
   varp for the prayer clientscripts, so it is a carrier; every write here is
@@ -416,7 +416,7 @@ files whose forms now follow their item; `organize.missed.tsv` empty; every
 
 ```sh
 grep -l _unpack $T/pack/*/*.packsources            # nothing
-ls $T/server/scripts/osrs243/_unpack $T/server/scripts/osrs1/_unpack   # .unpacked only
+ls $T/scripts/_unpack/osrs243 $T/scripts/_unpack/osrs1   # .unpacked only
 ```
 
 **3. The cache has nothing left to dump.** The unpack with every list as
@@ -435,7 +435,7 @@ ls $T/server/scripts/osrs243/_unpack $T/server/scripts/osrs1/_unpack   # .unpack
   dump); both fast tables;
 - the open trace (part 2: scratch `impl/wp_pk5/opentrace.c`, `seed.sh`) of every
   world's from-nothing build and of a session's first build opens no
-  `server/scripts/<rev>/_unpack/` file.
+  `scripts/_unpack/<rev>/` file.
 
 **5. Commit, in this order, on the content branch:**
 1. the organized tree (homes, deleted dumps and files, rewritten lists,
@@ -443,9 +443,9 @@ ls $T/server/scripts/osrs243/_unpack $T/server/scripts/osrs1/_unpack   # .unpack
    this runbook;
 2. `_unpack` out of git, its own commit:
    ```sh
-   echo 'osrs-content/server/scripts/*/_unpack/' >> $T/../.gitignore
-   git -C $T rm -r --cached --quiet server/scripts/osrs243/_unpack \
-       server/scripts/osrs1/_unpack     # ($T is osrs-content/; the .unpacked markers stay on disk)
+   echo 'osrs-content/scripts/_unpack/*/' >> $T/../.gitignore
+   git -C $T rm -r --cached --quiet scripts/_unpack/osrs243 \
+       scripts/_unpack/osrs1     # ($T is osrs-content/; the .unpacked markers stay on disk)
    ```
 3. then the code repository's pointer (and the two resolved tables if step 1
    changed them).
@@ -486,7 +486,7 @@ Rehearsed on 60953c828f (after steps 1-5 and (a)): 15 folders (`areas/alkharid`,
 `varrock`, `wilderness`, `wizard_tower` -> `areas/area_<name>`), 278 files (179
 scripts moved, 1 renamed for a same-named script in the target:
 `areas/wizard_tower/scripts/wizard.rs2` ->
-`areas/area_wizard_tower/scripts/wizard_wizard_tower.rs2`; 88 record files moved, 4
+`areas/area_wizard_tower/osrs243/wizard_wizard_tower.rs2`; 88 record files moved, 4
 merged into the target's file of the same name; 4 other files; torirs_extras' 2
 copies under `replaces/` (`tanner.rs2`, `thurgo.rs2`) moved with their official
 folders), 825 list lines in 42 lists, and 361 other mentions to change in the same

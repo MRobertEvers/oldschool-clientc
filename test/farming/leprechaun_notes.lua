@@ -1,5 +1,5 @@
 -- Produce used on a tool leprechaun, as RSProx 4427 / 4422 / 4419 record it
--- (interface_farming/scripts/farming_tools.rs2, "Produce used on a tool
+-- (interface_farming/osrs243/farming_tools.rs2, "Produce used on a tool
 -- leprechaun"): Catherby notes the whole stack ([362]) or a single one ([376]);
 -- Falador's leprechaun refuses a cabbage ([481]).
 local function count(t, name)

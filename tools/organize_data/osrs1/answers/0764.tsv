@@ -1,184 +1,184 @@
 type	id	name	home_folder	home_file	confidence	reason
-obj	10154	obj_10154	skill_hunter	configs/hunter.obj	high	used by hunter seqs
-obj	10155	obj_10155	skill_hunter	configs/hunter.obj	high	used by hunter seqs
-obj	10164	obj_10164	skill_hunter	configs/hunter.obj	high	used by hunter seqs
-obj	10168	obj_10168	quests/quest_eaglepeak	configs/eaglepeak.obj	high	eagle feather noted forms; near
-obj	10169	obj_10169	quests/quest_eaglepeak	configs/eaglepeak.obj	high	eagle feather noted forms; near
-obj	10170	obj_10170	quests/quest_eaglepeak	configs/eaglepeak.obj	high	eagle feather noted forms; near
-obj	10316	obj_10316	minigames/game_trail	configs/trail.obj	medium	clue reward clothing; near trail ids
-obj	10318	obj_10318	minigames/game_trail	configs/trail.obj	medium	clue reward clothing; near trail ids
-obj	10320	obj_10320	minigames/game_trail	configs/trail.obj	medium	clue reward clothing; near trail ids
-obj	10322	obj_10322	minigames/game_trail	configs/trail.obj	medium	clue reward clothing; near trail ids
-obj	10324	obj_10324	minigames/game_trail	configs/trail.obj	medium	clue reward clothing; near trail ids
-obj	10330	obj_10330	skill_combat	configs/equipment.obj	medium	trimmed armour; near trail_ skill_combat
-obj	10332	obj_10332	skill_combat	configs/equipment.obj	medium	trimmed armour; near trail_ skill_combat
-obj	10334	obj_10334	skill_combat	configs/equipment.obj	medium	trimmed armour; near trail_ skill_combat
-obj	10336	obj_10336	skill_combat	configs/equipment.obj	medium	trimmed armour; near trail_ skill_combat
-obj	10338	obj_10338	skill_combat	configs/equipment.obj	medium	trimmed armour; near trail_ skill_combat
-obj	10340	obj_10340	skill_combat	configs/equipment.obj	medium	trimmed armour; near trail_ skill_combat
-obj	10342	obj_10342	skill_combat	configs/equipment.obj	medium	trimmed armour; near trail_ skill_combat
-obj	10344	obj_10344	skill_combat	configs/equipment.obj	medium	trimmed armour; near trail_ skill_combat
-obj	10346	obj_10346	skill_combat	configs/equipment.obj	medium	trimmed armour; near trail_ skill_combat
-obj	10348	obj_10348	skill_combat	configs/equipment.obj	medium	trimmed armour; near trail_ skill_combat
-obj	10350	obj_10350	skill_combat	configs/equipment.obj	medium	trimmed armour; near trail_ skill_combat
-obj	10352	obj_10352	skill_combat	configs/equipment.obj	medium	trimmed armour; near trail_ skill_combat
-obj	10354	obj_10354	skill_combat	configs/equipment.obj	medium	trimmed armour; near trail_ skill_combat
-obj	10356	obj_10356	skill_combat	configs/equipment.obj	medium	trimmed armour; near trail_ skill_combat
-obj	10358	obj_10358	skill_combat	configs/equipment.obj	medium	trimmed armour; near trail_ skill_combat
-obj	10360	obj_10360	skill_combat	configs/equipment.obj	medium	trimmed armour; near trail_ skill_combat
-obj	10362	obj_10362	skill_combat	configs/equipment.obj	medium	trimmed armour; near trail_ skill_combat
-obj	10364	obj_10364	skill_combat	configs/equipment.obj	medium	trimmed armour; near trail_ skill_combat
-obj	10366	obj_10366	skill_combat	configs/equipment.obj	medium	trimmed armour; near trail_ skill_combat
-obj	10370	obj_10370	skill_combat	configs/equipment.obj	medium	trimmed armour; near trail_ skill_combat
-obj	10378	obj_10378	skill_combat	configs/equipment.obj	medium	trimmed armour; near trail_ skill_combat
-obj	10386	obj_10386	skill_combat	configs/equipment.obj	medium	trimmed armour; near trail_ skill_combat
-obj	10400	obj_10400	minigames/game_trail	configs/trail.obj	medium	clue reward clothing; near trail ids
-obj	10402	obj_10402	minigames/game_trail	configs/trail.obj	medium	clue reward clothing; near trail ids
-obj	10404	obj_10404	minigames/game_trail	configs/trail.obj	medium	clue reward clothing; near trail ids
-obj	10406	obj_10406	minigames/game_trail	configs/trail.obj	medium	clue reward clothing; near trail ids
-obj	10408	obj_10408	minigames/game_trail	configs/trail.obj	medium	clue reward clothing; near trail ids
-obj	10410	obj_10410	minigames/game_trail	configs/trail.obj	medium	clue reward clothing; near trail ids
-obj	10412	obj_10412	minigames/game_trail	configs/trail.obj	medium	clue reward clothing; near trail ids
-obj	10414	obj_10414	minigames/game_trail	configs/trail.obj	medium	clue reward clothing; near trail ids
-obj	10416	obj_10416	minigames/game_trail	configs/trail.obj	medium	clue reward clothing; near trail ids
-obj	10418	obj_10418	minigames/game_trail	configs/trail.obj	medium	clue reward clothing; near trail ids
-obj	10420	obj_10420	minigames/game_trail	configs/trail.obj	medium	clue reward clothing; near trail ids
-obj	10422	obj_10422	minigames/game_trail	configs/trail.obj	medium	clue reward clothing; near trail ids
-obj	10424	obj_10424	minigames/game_trail	configs/trail.obj	medium	clue reward clothing; near trail ids
-obj	10426	obj_10426	minigames/game_trail	configs/trail.obj	medium	clue reward clothing; near trail ids
-obj	10428	obj_10428	minigames/game_trail	configs/trail.obj	medium	clue reward clothing; near trail ids
-obj	10430	obj_10430	minigames/game_trail	configs/trail.obj	medium	clue reward clothing; near trail ids
-obj	10432	obj_10432	minigames/game_trail	configs/trail.obj	medium	clue reward clothing; near trail ids
-obj	10434	obj_10434	minigames/game_trail	configs/trail.obj	medium	clue reward clothing; near trail ids
-obj	10436	obj_10436	minigames/game_trail	configs/trail.obj	medium	clue reward clothing; near trail ids
-obj	10438	obj_10438	minigames/game_trail	configs/trail.obj	medium	clue reward clothing; near trail ids
-obj	10464	obj_10464	minigames/game_trail	configs/trail.obj	medium	clue reward clothing; near trail ids
-obj	10477	obj_10477	minigames/game_trail	configs/trail.obj	high	used by trail_sweets
-obj	10478	obj_10478	minigames/game_trail	configs/trail.obj	high	used by trail_sweets
-obj	10479	obj_10479	minigames/game_trail	configs/trail.obj	high	used by trail_sweets
-obj	10480	obj_10480	minigames/game_trail	configs/trail.obj	high	used by trail_sweets
-obj	10481	obj_10481	minigames/game_trail	configs/trail.obj	high	used by trail_sweets
-obj	10482	obj_10482	minigames/game_trail	configs/trail.obj	high	used by trail_sweets
-obj	10483	obj_10483	minigames/game_trail	configs/trail.obj	high	used by trail_sweets
-obj	10484	obj_10484	skill_hunter	configs/hunter.obj	high	used by hunter seqs
-obj	10502	obj_10502	seasonal	configs/seasonal.obj	high	gublinch xmas snowball user
-obj	10503	obj_10503	seasonal	configs/seasonal.obj	high	gublinch xmas snowball user
-obj	10504	obj_10504	seasonal	configs/seasonal.obj	high	gublinch xmas snowball user
-obj	10505	obj_10505	seasonal	configs/seasonal.obj	high	gublinch xmas snowball user
-obj	10509	obj_10509	seasonal	configs/seasonal.obj	high	gublinch xmas snowball user
-obj	10567	obj_10567	general	configs/thingy.obj	low	unnamed Thingy; near tzhaar dummy general
-obj	10569	obj_10569	general	configs/thingy.obj	low	unnamed Thingy; near tzhaar dummy general
-obj	10571	obj_10571	general	configs/thingy.obj	low	unnamed Thingy; near tzhaar dummy general
-obj	10573	obj_10573	general	configs/thingy.obj	low	unnamed Thingy; near tzhaar dummy general
-obj	10575	obj_10575	general	configs/thingy.obj	low	unnamed Thingy; near tzhaar dummy general
-obj	10577	obj_10577	general	configs/thingy.obj	low	unnamed Thingy; near tzhaar dummy general
-obj	10579	obj_10579	general	configs/thingy.obj	low	unnamed Thingy; near tzhaar dummy general
-obj	10736	obj_10736	skill_combat	configs/equipment.obj	low	duplicate of trail armour; id near mortton
-obj	10738	obj_10738	skill_combat	configs/equipment.obj	low	duplicate of trail armour; id near mortton
-obj	10740	obj_10740	minigames/game_trail	configs/trail.obj	medium	clue reward clothing; near trail ids
-obj	10742	obj_10742	minigames/game_trail	configs/trail.obj	medium	clue reward clothing; near trail ids
-obj	10744	obj_10744	minigames/game_trail	configs/trail.obj	medium	clue reward clothing; near trail ids
-obj	10746	obj_10746	minigames/game_trail	configs/trail.obj	medium	clue reward clothing; near trail ids
-obj	10748	obj_10748	minigames/game_trail	configs/trail.obj	medium	clue reward clothing; near trail ids
-obj	10750	obj_10750	minigames/game_trail	configs/trail.obj	medium	clue reward clothing; near trail ids
-obj	10752	obj_10752	minigames/game_trail	configs/trail.obj	medium	clue reward clothing; near trail ids
-obj	10754	obj_10754	minigames/game_trail	configs/trail.obj	medium	clue reward clothing; near trail ids
-obj	10756	obj_10756	minigames/game_trail	configs/trail.obj	medium	clue reward clothing; near trail ids
-obj	10758	obj_10758	minigames/game_trail	configs/trail.obj	medium	clue reward clothing; near trail ids
-obj	10760	obj_10760	minigames/game_trail	configs/trail.obj	medium	clue reward clothing; near trail ids
-obj	10762	obj_10762	minigames/game_trail	configs/trail.obj	medium	clue reward clothing; near trail ids
-obj	10764	obj_10764	minigames/game_trail	configs/trail.obj	medium	clue reward clothing; near trail ids
-obj	10766	obj_10766	minigames/game_trail	configs/trail.obj	medium	clue reward clothing; near trail ids
-obj	10768	obj_10768	minigames/game_trail	configs/trail.obj	medium	clue reward clothing; near trail ids
-obj	10770	obj_10770	minigames/game_trail	configs/trail.obj	medium	clue reward clothing; near trail ids
-obj	10772	obj_10772	minigames/game_trail	configs/trail.obj	medium	clue reward clothing; near trail ids
-obj	10774	obj_10774	minigames/game_trail	configs/trail.obj	medium	clue reward clothing; near trail ids
-obj	10776	obj_10776	skill_combat	configs/equipment.obj	low	duplicate of trail armour; id near mortton
-obj	10778	obj_10778	skill_combat	configs/equipment.obj	low	duplicate of trail armour; id near mortton
-obj	10780	obj_10780	skill_combat	configs/equipment.obj	low	duplicate of trail armour; id near mortton
-obj	10782	obj_10782	skill_combat	configs/equipment.obj	low	duplicate of trail armour; id near mortton
-obj	10784	obj_10784	minigames/game_trail	configs/trail.obj	medium	clue reward clothing; near trail ids
-obj	10786	obj_10786	minigames/game_trail	configs/trail.obj	medium	clue reward clothing; near trail ids
-obj	10788	obj_10788	minigames/game_trail	configs/trail.obj	medium	clue reward clothing; near trail ids
-obj	10790	obj_10790	skill_combat	configs/equipment.obj	low	duplicate of trail armour; id near mortton
-obj	10792	obj_10792	skill_combat	configs/equipment.obj	low	duplicate of trail armour; id near mortton
-obj	10794	obj_10794	skill_combat	configs/equipment.obj	low	duplicate of trail armour; id near mortton
-obj	10796	obj_10796	minigames/game_trail	configs/trail.obj	medium	clue reward clothing; near trail ids
-obj	10798	obj_10798	skill_combat	configs/equipment.obj	low	duplicate of trail armour; id near mortton
-obj	10800	obj_10800	skill_combat	configs/equipment.obj	low	duplicate of trail armour; id near mortton
-obj	10802	obj_10802	minigames/game_trail	configs/trail.obj	medium	clue reward clothing; near trail ids
-obj	10804	obj_10804	minigames/game_trail	configs/trail.obj	medium	clue reward clothing; near trail ids
-obj	10806	obj_10806	minigames/game_trail	configs/trail.obj	medium	clue reward clothing; near trail ids
-obj	10826	obj_10826	quests/quest_thefremennikisles	configs/thefremennikisles.obj	medium	near frisd items; neitiznot gear
-obj	10828	obj_10828	quests/quest_thefremennikisles	configs/thefremennikisles.obj	medium	near frisd items; neitiznot gear
-obj	10860	obj_10860	quests/quest_toweroflife	configs/toweroflife.obj	high	tol_ users; near
-obj	10861	obj_10861	quests/quest_toweroflife	configs/toweroflife.obj	high	tol_ users; near
-obj	10867	obj_10867	quests/quest_toweroflife	configs/toweroflife.obj	high	tol_ users; near
-obj	10868	obj_10868	quests/quest_toweroflife	configs/toweroflife.obj	high	tol_ users; near
-obj	10869	obj_10869	quests/quest_toweroflife	configs/toweroflife.obj	high	tol_ users; near
-obj	10900	obj_10900	quests/quest_thegreatbrainrobbery	configs/thegreatbrainrobbery.obj	high	brain_inv users; near
-obj	10901	obj_10901	quests/quest_thegreatbrainrobbery	configs/thegreatbrainrobbery.obj	high	brain_inv users; near
-obj	10902	obj_10902	quests/quest_thegreatbrainrobbery	configs/thegreatbrainrobbery.obj	high	brain_inv users; near
-obj	10903	obj_10903	quests/quest_thegreatbrainrobbery	configs/thegreatbrainrobbery.obj	high	brain_inv users; near
-obj	10905	obj_10905	quests/quest_thegreatbrainrobbery	configs/thegreatbrainrobbery.obj	high	brain_inv users; near
-obj	10906	obj_10906	quests/quest_thegreatbrainrobbery	configs/thegreatbrainrobbery.obj	high	brain_inv users; near
-obj	10907	obj_10907	quests/quest_thegreatbrainrobbery	configs/thegreatbrainrobbery.obj	high	brain_inv users; near
-obj	10908	obj_10908	quests/quest_thegreatbrainrobbery	configs/thegreatbrainrobbery.obj	high	brain_inv users; near
-obj	11004	obj_11004	quests/quest_whatliesbelow	configs/whatliesbelow.obj	high	surok_rat folder users
-obj	11005	obj_11005	quests/quest_whatliesbelow	configs/whatliesbelow.obj	high	surok_rat folder users
-obj	11063	obj_11063	quests/quest_anothersliceofham	configs/anothersliceofham.obj	high	vm_ seq of slice quest
-obj	11079	obj_11079	skill_crafting	configs/crafting.obj	low	near jewl_ bracelets; castlewars alt
-obj	11081	obj_11081	skill_crafting	configs/crafting.obj	low	near jewl_ bracelets; castlewars alt
-obj	11083	obj_11083	skill_crafting	configs/crafting.obj	low	near jewl_ bracelets; castlewars alt
-obj	11088	obj_11088	skill_crafting	configs/crafting.obj	low	near jewl_ bracelets; castlewars alt
-obj	11095	obj_11095	skill_crafting	configs/crafting.obj	low	near jewl_ bracelets; castlewars alt
-obj	11097	obj_11097	skill_crafting	configs/crafting.obj	low	near jewl_ bracelets; castlewars alt
-obj	11099	obj_11099	skill_crafting	configs/crafting.obj	low	near jewl_ bracelets; castlewars alt
-obj	11101	obj_11101	skill_crafting	configs/crafting.obj	low	near jewl_ bracelets; castlewars alt
-obj	11103	obj_11103	skill_crafting	configs/crafting.obj	low	near jewl_ bracelets; castlewars alt
-obj	11160	obj_11160	skill_fletching	configs/fletching.obj	high	ogre_headless_arrow users
-obj	11161	obj_11161	skill_fletching	configs/fletching.obj	high	ogre_headless_arrow users
-obj	11162	obj_11162	skill_fletching	configs/fletching.obj	high	ogre_headless_arrow users
-obj	11163	obj_11163	skill_fletching	configs/fletching.obj	high	ogre_headless_arrow users
-obj	11206	obj_11206	quests/quest_grimtales	configs/grimtales.obj	high	grim_turnip users
-obj	11207	obj_11207	quests/quest_grimtales	configs/grimtales.obj	high	grim_turnip users
-obj	11208	obj_11208	quests/quest_grimtales	configs/grimtales.obj	high	grim_turnip users
-obj	11209	obj_11209	quests/quest_grimtales	configs/grimtales.obj	high	grim_turnip users
-obj	11213	obj_11213	skill_combat	configs/equipment.obj	high	dragon_arrow users skill_combat
-obj	11214	obj_11214	skill_combat	configs/equipment.obj	high	dragon_arrow users skill_combat
-obj	11215	obj_11215	skill_combat	configs/equipment.obj	high	dragon_arrow users skill_combat
-obj	11216	obj_11216	skill_combat	configs/equipment.obj	high	dragon_arrow users skill_combat
-obj	11218	obj_11218	skill_combat	configs/equipment.obj	medium	dragon arrow variants; near
-obj	11219	obj_11219	skill_combat	configs/equipment.obj	medium	dragon arrow variants; near
-obj	11220	obj_11220	skill_combat	configs/equipment.obj	medium	dragon arrow variants; near
-obj	11221	obj_11221	skill_combat	configs/equipment.obj	medium	dragon arrow variants; near
-obj	11223	obj_11223	skill_combat	configs/equipment.obj	medium	dragon arrow variants; near
-obj	11224	obj_11224	skill_combat	configs/equipment.obj	medium	dragon arrow variants; near
-obj	11225	obj_11225	skill_combat	configs/equipment.obj	medium	dragon arrow variants; near
-obj	11226	obj_11226	skill_combat	configs/equipment.obj	medium	dragon arrow variants; near
-obj	11242	obj_11242	minigames/minigame_puropuro	configs/puropuro.obj	high	impling jars; near ii_ puropuro
-obj	11246	obj_11246	minigames/minigame_puropuro	configs/puropuro.obj	high	impling jars; near ii_ puropuro
-obj	11306	obj_11306	quests/quest_barbariantraining	configs/barbariantraining.obj	high	brut_ seq users
-obj	11307	obj_11307	quests/quest_barbariantraining	configs/barbariantraining.obj	high	brut_ seq users
-obj	11308	obj_11308	quests/quest_barbariantraining	configs/barbariantraining.obj	high	brut_ seq users
-obj	11309	obj_11309	quests/quest_barbariantraining	configs/barbariantraining.obj	high	brut_ seq users
-obj	11310	obj_11310	quests/quest_barbariantraining	configs/barbariantraining.obj	high	brut_ seq users
-obj	11311	obj_11311	quests/quest_barbariantraining	configs/barbariantraining.obj	high	brut_ seq users
-obj	11312	obj_11312	quests/quest_barbariantraining	configs/barbariantraining.obj	high	brut_ seq users
-obj	11319	obj_11319	quests/quest_barbariantraining	configs/barbariantraining.obj	high	brut_ seq users
-obj	11320	obj_11320	quests/quest_barbariantraining	configs/barbariantraining.obj	high	brut_ seq users
-obj	11321	obj_11321	quests/quest_barbariantraining	configs/barbariantraining.obj	high	brut_ seq users
-obj	11322	obj_11322	quests/quest_barbariantraining	configs/barbariantraining.obj	high	brut_ seq users
-obj	11412	obj_11412	skill_combat	configs/melee/spears.obj	medium	near brut spears skill_combat
-obj	11473	obj_11473	skill_herblore	configs/herblore.obj	medium	mix potions; near brutal_ herblore
-obj	11475	obj_11475	skill_herblore	configs/herblore.obj	medium	mix potions; near brutal_ herblore
-obj	11481	obj_11481	skill_herblore	configs/herblore.obj	medium	mix potions; near brutal_ herblore
-obj	11483	obj_11483	skill_herblore	configs/herblore.obj	medium	mix potions; near brutal_ herblore
-obj	11485	obj_11485	skill_herblore	configs/herblore.obj	medium	mix potions; near brutal_ herblore
-obj	11487	obj_11487	skill_herblore	configs/herblore.obj	medium	mix potions; near brutal_ herblore
-obj	11489	obj_11489	skill_herblore	configs/herblore.obj	medium	mix potions; near brutal_ herblore
-obj	11491	obj_11491	skill_herblore	configs/herblore.obj	medium	mix potions; near brutal_ herblore
-obj	11493	obj_11493	skill_herblore	configs/herblore.obj	medium	mix potions; near brutal_ herblore
-obj	11495	obj_11495	skill_herblore	configs/herblore.obj	medium	mix potions; near brutal_ herblore
-obj	11497	obj_11497	skill_herblore	configs/herblore.obj	medium	mix potions; near brutal_ herblore
-obj	11499	obj_11499	skill_herblore	configs/herblore.obj	medium	mix potions; near brutal_ herblore
+obj	10154	obj_10154	skill_hunter	hunter.obj	high	used by hunter seqs
+obj	10155	obj_10155	skill_hunter	hunter.obj	high	used by hunter seqs
+obj	10164	obj_10164	skill_hunter	hunter.obj	high	used by hunter seqs
+obj	10168	obj_10168	quests/quest_eaglepeak	eaglepeak.obj	high	eagle feather noted forms; near
+obj	10169	obj_10169	quests/quest_eaglepeak	eaglepeak.obj	high	eagle feather noted forms; near
+obj	10170	obj_10170	quests/quest_eaglepeak	eaglepeak.obj	high	eagle feather noted forms; near
+obj	10316	obj_10316	minigames/game_trail	trail.obj	medium	clue reward clothing; near trail ids
+obj	10318	obj_10318	minigames/game_trail	trail.obj	medium	clue reward clothing; near trail ids
+obj	10320	obj_10320	minigames/game_trail	trail.obj	medium	clue reward clothing; near trail ids
+obj	10322	obj_10322	minigames/game_trail	trail.obj	medium	clue reward clothing; near trail ids
+obj	10324	obj_10324	minigames/game_trail	trail.obj	medium	clue reward clothing; near trail ids
+obj	10330	obj_10330	skill_combat	equipment.obj	medium	trimmed armour; near trail_ skill_combat
+obj	10332	obj_10332	skill_combat	equipment.obj	medium	trimmed armour; near trail_ skill_combat
+obj	10334	obj_10334	skill_combat	equipment.obj	medium	trimmed armour; near trail_ skill_combat
+obj	10336	obj_10336	skill_combat	equipment.obj	medium	trimmed armour; near trail_ skill_combat
+obj	10338	obj_10338	skill_combat	equipment.obj	medium	trimmed armour; near trail_ skill_combat
+obj	10340	obj_10340	skill_combat	equipment.obj	medium	trimmed armour; near trail_ skill_combat
+obj	10342	obj_10342	skill_combat	equipment.obj	medium	trimmed armour; near trail_ skill_combat
+obj	10344	obj_10344	skill_combat	equipment.obj	medium	trimmed armour; near trail_ skill_combat
+obj	10346	obj_10346	skill_combat	equipment.obj	medium	trimmed armour; near trail_ skill_combat
+obj	10348	obj_10348	skill_combat	equipment.obj	medium	trimmed armour; near trail_ skill_combat
+obj	10350	obj_10350	skill_combat	equipment.obj	medium	trimmed armour; near trail_ skill_combat
+obj	10352	obj_10352	skill_combat	equipment.obj	medium	trimmed armour; near trail_ skill_combat
+obj	10354	obj_10354	skill_combat	equipment.obj	medium	trimmed armour; near trail_ skill_combat
+obj	10356	obj_10356	skill_combat	equipment.obj	medium	trimmed armour; near trail_ skill_combat
+obj	10358	obj_10358	skill_combat	equipment.obj	medium	trimmed armour; near trail_ skill_combat
+obj	10360	obj_10360	skill_combat	equipment.obj	medium	trimmed armour; near trail_ skill_combat
+obj	10362	obj_10362	skill_combat	equipment.obj	medium	trimmed armour; near trail_ skill_combat
+obj	10364	obj_10364	skill_combat	equipment.obj	medium	trimmed armour; near trail_ skill_combat
+obj	10366	obj_10366	skill_combat	equipment.obj	medium	trimmed armour; near trail_ skill_combat
+obj	10370	obj_10370	skill_combat	equipment.obj	medium	trimmed armour; near trail_ skill_combat
+obj	10378	obj_10378	skill_combat	equipment.obj	medium	trimmed armour; near trail_ skill_combat
+obj	10386	obj_10386	skill_combat	equipment.obj	medium	trimmed armour; near trail_ skill_combat
+obj	10400	obj_10400	minigames/game_trail	trail.obj	medium	clue reward clothing; near trail ids
+obj	10402	obj_10402	minigames/game_trail	trail.obj	medium	clue reward clothing; near trail ids
+obj	10404	obj_10404	minigames/game_trail	trail.obj	medium	clue reward clothing; near trail ids
+obj	10406	obj_10406	minigames/game_trail	trail.obj	medium	clue reward clothing; near trail ids
+obj	10408	obj_10408	minigames/game_trail	trail.obj	medium	clue reward clothing; near trail ids
+obj	10410	obj_10410	minigames/game_trail	trail.obj	medium	clue reward clothing; near trail ids
+obj	10412	obj_10412	minigames/game_trail	trail.obj	medium	clue reward clothing; near trail ids
+obj	10414	obj_10414	minigames/game_trail	trail.obj	medium	clue reward clothing; near trail ids
+obj	10416	obj_10416	minigames/game_trail	trail.obj	medium	clue reward clothing; near trail ids
+obj	10418	obj_10418	minigames/game_trail	trail.obj	medium	clue reward clothing; near trail ids
+obj	10420	obj_10420	minigames/game_trail	trail.obj	medium	clue reward clothing; near trail ids
+obj	10422	obj_10422	minigames/game_trail	trail.obj	medium	clue reward clothing; near trail ids
+obj	10424	obj_10424	minigames/game_trail	trail.obj	medium	clue reward clothing; near trail ids
+obj	10426	obj_10426	minigames/game_trail	trail.obj	medium	clue reward clothing; near trail ids
+obj	10428	obj_10428	minigames/game_trail	trail.obj	medium	clue reward clothing; near trail ids
+obj	10430	obj_10430	minigames/game_trail	trail.obj	medium	clue reward clothing; near trail ids
+obj	10432	obj_10432	minigames/game_trail	trail.obj	medium	clue reward clothing; near trail ids
+obj	10434	obj_10434	minigames/game_trail	trail.obj	medium	clue reward clothing; near trail ids
+obj	10436	obj_10436	minigames/game_trail	trail.obj	medium	clue reward clothing; near trail ids
+obj	10438	obj_10438	minigames/game_trail	trail.obj	medium	clue reward clothing; near trail ids
+obj	10464	obj_10464	minigames/game_trail	trail.obj	medium	clue reward clothing; near trail ids
+obj	10477	obj_10477	minigames/game_trail	trail.obj	high	used by trail_sweets
+obj	10478	obj_10478	minigames/game_trail	trail.obj	high	used by trail_sweets
+obj	10479	obj_10479	minigames/game_trail	trail.obj	high	used by trail_sweets
+obj	10480	obj_10480	minigames/game_trail	trail.obj	high	used by trail_sweets
+obj	10481	obj_10481	minigames/game_trail	trail.obj	high	used by trail_sweets
+obj	10482	obj_10482	minigames/game_trail	trail.obj	high	used by trail_sweets
+obj	10483	obj_10483	minigames/game_trail	trail.obj	high	used by trail_sweets
+obj	10484	obj_10484	skill_hunter	hunter.obj	high	used by hunter seqs
+obj	10502	obj_10502	seasonal	seasonal.obj	high	gublinch xmas snowball user
+obj	10503	obj_10503	seasonal	seasonal.obj	high	gublinch xmas snowball user
+obj	10504	obj_10504	seasonal	seasonal.obj	high	gublinch xmas snowball user
+obj	10505	obj_10505	seasonal	seasonal.obj	high	gublinch xmas snowball user
+obj	10509	obj_10509	seasonal	seasonal.obj	high	gublinch xmas snowball user
+obj	10567	obj_10567	general	thingy.obj	low	unnamed Thingy; near tzhaar dummy general
+obj	10569	obj_10569	general	thingy.obj	low	unnamed Thingy; near tzhaar dummy general
+obj	10571	obj_10571	general	thingy.obj	low	unnamed Thingy; near tzhaar dummy general
+obj	10573	obj_10573	general	thingy.obj	low	unnamed Thingy; near tzhaar dummy general
+obj	10575	obj_10575	general	thingy.obj	low	unnamed Thingy; near tzhaar dummy general
+obj	10577	obj_10577	general	thingy.obj	low	unnamed Thingy; near tzhaar dummy general
+obj	10579	obj_10579	general	thingy.obj	low	unnamed Thingy; near tzhaar dummy general
+obj	10736	obj_10736	skill_combat	equipment.obj	low	duplicate of trail armour; id near mortton
+obj	10738	obj_10738	skill_combat	equipment.obj	low	duplicate of trail armour; id near mortton
+obj	10740	obj_10740	minigames/game_trail	trail.obj	medium	clue reward clothing; near trail ids
+obj	10742	obj_10742	minigames/game_trail	trail.obj	medium	clue reward clothing; near trail ids
+obj	10744	obj_10744	minigames/game_trail	trail.obj	medium	clue reward clothing; near trail ids
+obj	10746	obj_10746	minigames/game_trail	trail.obj	medium	clue reward clothing; near trail ids
+obj	10748	obj_10748	minigames/game_trail	trail.obj	medium	clue reward clothing; near trail ids
+obj	10750	obj_10750	minigames/game_trail	trail.obj	medium	clue reward clothing; near trail ids
+obj	10752	obj_10752	minigames/game_trail	trail.obj	medium	clue reward clothing; near trail ids
+obj	10754	obj_10754	minigames/game_trail	trail.obj	medium	clue reward clothing; near trail ids
+obj	10756	obj_10756	minigames/game_trail	trail.obj	medium	clue reward clothing; near trail ids
+obj	10758	obj_10758	minigames/game_trail	trail.obj	medium	clue reward clothing; near trail ids
+obj	10760	obj_10760	minigames/game_trail	trail.obj	medium	clue reward clothing; near trail ids
+obj	10762	obj_10762	minigames/game_trail	trail.obj	medium	clue reward clothing; near trail ids
+obj	10764	obj_10764	minigames/game_trail	trail.obj	medium	clue reward clothing; near trail ids
+obj	10766	obj_10766	minigames/game_trail	trail.obj	medium	clue reward clothing; near trail ids
+obj	10768	obj_10768	minigames/game_trail	trail.obj	medium	clue reward clothing; near trail ids
+obj	10770	obj_10770	minigames/game_trail	trail.obj	medium	clue reward clothing; near trail ids
+obj	10772	obj_10772	minigames/game_trail	trail.obj	medium	clue reward clothing; near trail ids
+obj	10774	obj_10774	minigames/game_trail	trail.obj	medium	clue reward clothing; near trail ids
+obj	10776	obj_10776	skill_combat	equipment.obj	low	duplicate of trail armour; id near mortton
+obj	10778	obj_10778	skill_combat	equipment.obj	low	duplicate of trail armour; id near mortton
+obj	10780	obj_10780	skill_combat	equipment.obj	low	duplicate of trail armour; id near mortton
+obj	10782	obj_10782	skill_combat	equipment.obj	low	duplicate of trail armour; id near mortton
+obj	10784	obj_10784	minigames/game_trail	trail.obj	medium	clue reward clothing; near trail ids
+obj	10786	obj_10786	minigames/game_trail	trail.obj	medium	clue reward clothing; near trail ids
+obj	10788	obj_10788	minigames/game_trail	trail.obj	medium	clue reward clothing; near trail ids
+obj	10790	obj_10790	skill_combat	equipment.obj	low	duplicate of trail armour; id near mortton
+obj	10792	obj_10792	skill_combat	equipment.obj	low	duplicate of trail armour; id near mortton
+obj	10794	obj_10794	skill_combat	equipment.obj	low	duplicate of trail armour; id near mortton
+obj	10796	obj_10796	minigames/game_trail	trail.obj	medium	clue reward clothing; near trail ids
+obj	10798	obj_10798	skill_combat	equipment.obj	low	duplicate of trail armour; id near mortton
+obj	10800	obj_10800	skill_combat	equipment.obj	low	duplicate of trail armour; id near mortton
+obj	10802	obj_10802	minigames/game_trail	trail.obj	medium	clue reward clothing; near trail ids
+obj	10804	obj_10804	minigames/game_trail	trail.obj	medium	clue reward clothing; near trail ids
+obj	10806	obj_10806	minigames/game_trail	trail.obj	medium	clue reward clothing; near trail ids
+obj	10826	obj_10826	quests/quest_thefremennikisles	thefremennikisles.obj	medium	near frisd items; neitiznot gear
+obj	10828	obj_10828	quests/quest_thefremennikisles	thefremennikisles.obj	medium	near frisd items; neitiznot gear
+obj	10860	obj_10860	quests/quest_toweroflife	toweroflife.obj	high	tol_ users; near
+obj	10861	obj_10861	quests/quest_toweroflife	toweroflife.obj	high	tol_ users; near
+obj	10867	obj_10867	quests/quest_toweroflife	toweroflife.obj	high	tol_ users; near
+obj	10868	obj_10868	quests/quest_toweroflife	toweroflife.obj	high	tol_ users; near
+obj	10869	obj_10869	quests/quest_toweroflife	toweroflife.obj	high	tol_ users; near
+obj	10900	obj_10900	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.obj	high	brain_inv users; near
+obj	10901	obj_10901	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.obj	high	brain_inv users; near
+obj	10902	obj_10902	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.obj	high	brain_inv users; near
+obj	10903	obj_10903	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.obj	high	brain_inv users; near
+obj	10905	obj_10905	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.obj	high	brain_inv users; near
+obj	10906	obj_10906	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.obj	high	brain_inv users; near
+obj	10907	obj_10907	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.obj	high	brain_inv users; near
+obj	10908	obj_10908	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.obj	high	brain_inv users; near
+obj	11004	obj_11004	quests/quest_whatliesbelow	whatliesbelow.obj	high	surok_rat folder users
+obj	11005	obj_11005	quests/quest_whatliesbelow	whatliesbelow.obj	high	surok_rat folder users
+obj	11063	obj_11063	quests/quest_anothersliceofham	anothersliceofham.obj	high	vm_ seq of slice quest
+obj	11079	obj_11079	skill_crafting	crafting.obj	low	near jewl_ bracelets; castlewars alt
+obj	11081	obj_11081	skill_crafting	crafting.obj	low	near jewl_ bracelets; castlewars alt
+obj	11083	obj_11083	skill_crafting	crafting.obj	low	near jewl_ bracelets; castlewars alt
+obj	11088	obj_11088	skill_crafting	crafting.obj	low	near jewl_ bracelets; castlewars alt
+obj	11095	obj_11095	skill_crafting	crafting.obj	low	near jewl_ bracelets; castlewars alt
+obj	11097	obj_11097	skill_crafting	crafting.obj	low	near jewl_ bracelets; castlewars alt
+obj	11099	obj_11099	skill_crafting	crafting.obj	low	near jewl_ bracelets; castlewars alt
+obj	11101	obj_11101	skill_crafting	crafting.obj	low	near jewl_ bracelets; castlewars alt
+obj	11103	obj_11103	skill_crafting	crafting.obj	low	near jewl_ bracelets; castlewars alt
+obj	11160	obj_11160	skill_fletching	fletching.obj	high	ogre_headless_arrow users
+obj	11161	obj_11161	skill_fletching	fletching.obj	high	ogre_headless_arrow users
+obj	11162	obj_11162	skill_fletching	fletching.obj	high	ogre_headless_arrow users
+obj	11163	obj_11163	skill_fletching	fletching.obj	high	ogre_headless_arrow users
+obj	11206	obj_11206	quests/quest_grimtales	grimtales.obj	high	grim_turnip users
+obj	11207	obj_11207	quests/quest_grimtales	grimtales.obj	high	grim_turnip users
+obj	11208	obj_11208	quests/quest_grimtales	grimtales.obj	high	grim_turnip users
+obj	11209	obj_11209	quests/quest_grimtales	grimtales.obj	high	grim_turnip users
+obj	11213	obj_11213	skill_combat	equipment.obj	high	dragon_arrow users skill_combat
+obj	11214	obj_11214	skill_combat	equipment.obj	high	dragon_arrow users skill_combat
+obj	11215	obj_11215	skill_combat	equipment.obj	high	dragon_arrow users skill_combat
+obj	11216	obj_11216	skill_combat	equipment.obj	high	dragon_arrow users skill_combat
+obj	11218	obj_11218	skill_combat	equipment.obj	medium	dragon arrow variants; near
+obj	11219	obj_11219	skill_combat	equipment.obj	medium	dragon arrow variants; near
+obj	11220	obj_11220	skill_combat	equipment.obj	medium	dragon arrow variants; near
+obj	11221	obj_11221	skill_combat	equipment.obj	medium	dragon arrow variants; near
+obj	11223	obj_11223	skill_combat	equipment.obj	medium	dragon arrow variants; near
+obj	11224	obj_11224	skill_combat	equipment.obj	medium	dragon arrow variants; near
+obj	11225	obj_11225	skill_combat	equipment.obj	medium	dragon arrow variants; near
+obj	11226	obj_11226	skill_combat	equipment.obj	medium	dragon arrow variants; near
+obj	11242	obj_11242	minigames/minigame_puropuro	puropuro.obj	high	impling jars; near ii_ puropuro
+obj	11246	obj_11246	minigames/minigame_puropuro	puropuro.obj	high	impling jars; near ii_ puropuro
+obj	11306	obj_11306	quests/quest_barbariantraining	barbariantraining.obj	high	brut_ seq users
+obj	11307	obj_11307	quests/quest_barbariantraining	barbariantraining.obj	high	brut_ seq users
+obj	11308	obj_11308	quests/quest_barbariantraining	barbariantraining.obj	high	brut_ seq users
+obj	11309	obj_11309	quests/quest_barbariantraining	barbariantraining.obj	high	brut_ seq users
+obj	11310	obj_11310	quests/quest_barbariantraining	barbariantraining.obj	high	brut_ seq users
+obj	11311	obj_11311	quests/quest_barbariantraining	barbariantraining.obj	high	brut_ seq users
+obj	11312	obj_11312	quests/quest_barbariantraining	barbariantraining.obj	high	brut_ seq users
+obj	11319	obj_11319	quests/quest_barbariantraining	barbariantraining.obj	high	brut_ seq users
+obj	11320	obj_11320	quests/quest_barbariantraining	barbariantraining.obj	high	brut_ seq users
+obj	11321	obj_11321	quests/quest_barbariantraining	barbariantraining.obj	high	brut_ seq users
+obj	11322	obj_11322	quests/quest_barbariantraining	barbariantraining.obj	high	brut_ seq users
+obj	11412	obj_11412	skill_combat	melee/spears.obj	medium	near brut spears skill_combat
+obj	11473	obj_11473	skill_herblore	herblore.obj	medium	mix potions; near brutal_ herblore
+obj	11475	obj_11475	skill_herblore	herblore.obj	medium	mix potions; near brutal_ herblore
+obj	11481	obj_11481	skill_herblore	herblore.obj	medium	mix potions; near brutal_ herblore
+obj	11483	obj_11483	skill_herblore	herblore.obj	medium	mix potions; near brutal_ herblore
+obj	11485	obj_11485	skill_herblore	herblore.obj	medium	mix potions; near brutal_ herblore
+obj	11487	obj_11487	skill_herblore	herblore.obj	medium	mix potions; near brutal_ herblore
+obj	11489	obj_11489	skill_herblore	herblore.obj	medium	mix potions; near brutal_ herblore
+obj	11491	obj_11491	skill_herblore	herblore.obj	medium	mix potions; near brutal_ herblore
+obj	11493	obj_11493	skill_herblore	herblore.obj	medium	mix potions; near brutal_ herblore
+obj	11495	obj_11495	skill_herblore	herblore.obj	medium	mix potions; near brutal_ herblore
+obj	11497	obj_11497	skill_herblore	herblore.obj	medium	mix potions; near brutal_ herblore
+obj	11499	obj_11499	skill_herblore	herblore.obj	medium	mix potions; near brutal_ herblore

@@ -28,14 +28,14 @@ silent, the monks' block wrong and silent, and the start with no confirm.
 copy), evil_monks.rs2 (the hunt), trapped_drezel.rs2, vampire_coffin.rs2, monuments.rs2,
 mausoleum_interactions.rs2, mausoleum_drezel.rs2, priestperil_journal.rs2,
 quest_priestperil.npc, .enum, .constant, .loc, .spawn (new));
-`areas/area_varrock/scripts/king_roald.rs2` (the Priest in Peril section);
-`areas/area_mausoleum/scripts/gates.rs2` and `paterdomus.rs2` (new: the bookcases, the
-keyhole); `general_use/scripts/trapdoors.rs2` and `ladders_stairs/scripts/ladders.rs2`
-(the cellar copy's hooks); `quests/scripts/questscroll.rs2` (the talk after the scroll),
-`questpoints.rs2` (jingle 153); `interface_questjournal/scripts/quest_overview_start.rs2`
-(six recorded overviews); `quests/quest_druidspirit/scripts/druidspirit_drezel.rs2` (Nature
-Spirit's offer); `quests/quest_deviousminds/scripts/deviousminds_monk.rs2` (the
-not-eligible pages); `macro_jekyll/` (new); `areas/world/configs/m53_54.spawn` and
+`areas/area_varrock/osrs243/king_roald.rs2` (the Priest in Peril section);
+`areas/area_mausoleum/osrs243/gates.rs2` and `paterdomus.rs2` (new: the bookcases, the
+keyhole); `general_use/osrs243/trapdoors.rs2` and `ladders_stairs/osrs243/ladders.rs2`
+(the cellar copy's hooks); `quests/osrs243/questscroll.rs2` (the talk after the scroll),
+`questpoints.rs2` (jingle 153); `interface_questjournal/osrs243/quest_overview_start.rs2`
+(six recorded overviews); `quests/quest_druidspirit/osrs243/druidspirit_drezel.rs2` (Nature
+Spirit's offer); `quests/quest_deviousminds/osrs243/deviousminds_monk.rs2` (the
+not-eligible pages); `macro_jekyll/` (new); `areas/world/osrs243/m53_54.spawn` and
 `tools/gen_spawns.py` (one leader, not three); the monks' generated npc block;
 `tools/check_quest_combat_contract.py` (check_priest_in_peril pins the recording). Test:
 `test/quests/priestperil.lua`.
@@ -48,7 +48,7 @@ not-eligible pages); `macro_jekyll/` (new); `areas/world/configs/m53_54.spawn` a
 | 58, 253, 354, 589, 842, 1799 | Varrock teleport tablet Break (x7) | generic tablets, audited 2026-10-29 |
 | 87 | fai_varrock_castle_door | door generic (L+1, synth 44) |
 | 91, 622, 874, 1907 | King Roald | **this content** |
-| 205, 212 | poll booth, ballot close | generic (tutorial/scripts/guides/banker.rs2) |
+| 205, 212 | poll booth, ballot close | generic (tutorial/osrs243/guides/banker.rs2) |
 | 213..358, 959..992, 1831..1849 | bank booths, banker, GE clerk and offers, bank tabs/withdraws/deposits | generic |
 | 365, 918, 953, 1849 | stamina potions | generic |
 | 375, 1138, 1319 | essence and murky water drops; pick-ups (essence, buckets, the golden key) | generic; the murky water drops as a private quest item (`ownership=self, neverturnpublic=true`) |

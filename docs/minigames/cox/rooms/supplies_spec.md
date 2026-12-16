@@ -8,7 +8,7 @@ source. Sources are under `docs/minigames/cox/sources/` (wiki pages pinned in
 (NR) > our code.**
 
 Content files: `cox_scavengers.rs2`, `cox_resource.rs2`, `cox_herblore.rs2`,
-`cox_bats.rs2`, `player/scripts/consumption/cox_potion.rs2`, configs
+`cox_bats.rs2`, `player/osrs243/consumption/cox_potion.rs2`, configs
 `cox_resource.{constant,varp,loc,npc}`, `cox_herblore.constant`,
 `cox_bat.constant`, `cox_potion.varp`, and the supply block of `cox.constant`.
 
@@ -256,8 +256,8 @@ kill dropping bones, weeds raking, overload (+) brewed and drunk. **0 aborts, 0
 6. ~~invented fishing-spot npc~~ deleted (round 2: record, `pack/npc.server` line,
    generated block).
 8. ~~Cooking needs~~ (done, see 3; kept for the record), outside this unit: 14 rows (7 fish, 7 bats: raw/cooked/burnt,
-   levels 1..90, xp 10..28, burn chances) in `skill_cooking/configs/cooking_generic.dbrow`
-   (`[oplocu,_cooking_fire]` in `skill_cooking/scripts/cooking.rs2` reads it); kindling
+   levels 1..90, xp 10..28, burn chances) in `skill_cooking/osrs243/cooking_generic.dbrow`
+   (`[oplocu,_cooking_fire]` in `skill_cooking/osrs243/cooking.rs2` reads it); kindling
    (`raids_wood`) as a lightable log in `skill_firemaking` (the tinderbox handler and its
    log table), and a Woodcutting handler for the room's Sapling `raids_woodsource_roots`
    -> `_depleted` (shared with the Ice demon's kindling); the cook's points need an obj var

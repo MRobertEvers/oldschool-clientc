@@ -50,9 +50,9 @@ the arbitrary-path experiment, any test of the new refusals.
 S = this folder. Commands run in WSL: wsl.exe -e bash -lc '...'
 1. Replace test_world_copies.sh with tools/test_world_files.py + target test-world-files. Measured: a config+asset
    `cachepack pack --revconfig <tree>/pack/torirs/pack_revconfig_torirs.ini --output client --out D --exact` takes
-   35 s alone (86 s cpu), no sscompile needed: an EMPTY server/scripts/build_torirs/scripts.pack in the scratch tree
+   35 s alone (86 s cpu), no sscompile needed: an EMPTY build/scripts/torirs/scripts.pack in the scratch tree
    is enough. That is over the fast tier's "seconds alone": either a [dat2_pack:client] reduced to index 2, or a
-   small fixture. Cases: each type's first server/scripts/osrs243 file moved to an arbitrary path (PK8's
+   small fixture. Cases: each type's first scripts/<feature>/osrs243 file moved to an arbitrary path (PK8's
    experiment), every listed file moved, at least one under server/scripts/areas/area_x/torirs/ -> client identical;
    name, op and param edit on a loc, npc, obj reach the world's client; osrs243 with an unstated key and param ->
    refused with file:line; a listed file removed -> the backstop names the record.
@@ -63,7 +63,7 @@ S = this folder. Commands run in WSL: wsl.exe -e bash -lc '...'
    ~467, torirspack_submit.c ~794, revconfig_new.py, pack_revconfig_init.py, the inis; torirs_maped_import.c:444 and
    torirs_maped_links.c:321 are in src/torirsmaped: ask main/PK8) and the last .revision reads. Then
    bash $S/accept.sh n7, all tests again, the Windows table alone, the final grep (replaces, configs/,
-   server/scripts/, .revision, client_roots, organized, rank) with every hit accounted for, squash the WIP commits.
+   scripts/, .revision, client_roots, organized, rank) with every hit accounted for, squash the WIP commits.
 
 ## Traps
 - accept.sh/build.sh need a NEW label (build/keep/<label> must not exist). base2 is the reference: do not delete it.

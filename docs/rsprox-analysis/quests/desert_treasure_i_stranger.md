@@ -1,7 +1,7 @@
 # Desert Treasure I: the Stranger
 
 The assassin (npc 685, cache symbol `fourdiamonds_assasin`, "Stranger") who comes for a player
-carrying a Diamond of Azzanadra. Content: `quest_deserttreasure/scripts/dt_stranger.rs2`, his
+carrying a Diamond of Azzanadra. Content: `quest_deserttreasure/osrs243/dt_stranger.rs2`, his
 block in `configs/deserttreasure.npc`, `configs/dt_stranger.varn` (npc vars 84..87). Test:
 `test/quests/_dt_stranger.lua`.
 
@@ -138,7 +138,7 @@ Two faults the runs found and fixed:
   way.
 - **The player's block with a scimitar was `human_unarmedblock`**: fixed 2026-11-23 for every
   weapon and shield, from the recordings (`tools/port_weapon_defend.py`,
-  `skill_combat/configs/bas/defend_anims_recorded.obj`); the scimitar now blocks with
+  `skill_combat/osrs243/bas/defend_anims_recorded.obj`); the scimitar now blocks with
   `human_sword_def` (388) on all 26 of the Stranger's hits (run strangerBlk), as at 4628 [3082].
 - **The pyramid's mummies** ("Rawr!", the emerge seq): fixed 2026-11-23; see
   `desert_treasure_i_pyramid.md`.

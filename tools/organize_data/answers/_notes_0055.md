@@ -5,5 +5,5 @@ Least sure decisions (batches 0055-0058):
 - cert_Ndose* potion notes (35): filed to skill_herblore as the likely parent home; alternative stay.
 - vmq4_* locs: filed to quest_sinsofthefather (vmq4 reading); the doors hint says doors. ahoy_town_walldoor stayed.
 - blessed bones to skill_crafting (script) vs skill_prayer; blisterwood_logs to the quest vs woodcutting; blackjack_oak to thieving vs thefeud.
-- Lanterns (bullseye/candle) to general/configs/lanterns.obj; the cave goblin helmets and candle lanterns went to lost tribe, an inconsistency.
+- Lanterns (bullseye/candle) to general/osrs243/lanterns.obj; the cave goblin helmets and candle lanterns went to lost tribe, an inconsistency.
 - bought_* and trail-reward armour: bought_* stay; clue gold/trim armour to trail.

@@ -1,251 +1,251 @@
 type	id	name	home_folder	home_file	confidence	reason
-npc	1533	npc_1533	minigames/minigame_castlewars	configs/castlewars.npc	medium	castle wars barricade; near castlewars
-npc	1535	npc_1535	minigames/minigame_castlewars	configs/castlewars.npc	medium	castle wars barricade; near castlewars
-npc	1549	npc_1549	quests/quest_hauntedmine	configs/hauntedmine.npc	low	ghost; near hauntedmine ids
-npc	1552	npc_1552	seasonal	configs/seasonal.npc	low	Santa; no quest evidence
-npc	1553	npc_1553	quests/quest_troll_love	configs/troll_love.npc	medium	Ug; names troll_love
-npc	1555	npc_1555	quests/quest_death	configs/death.npc	medium	Arrg; names death
-npc	1556	npc_1556	quests/quest_death	configs/death.npc	medium	Arrg; names death
-npc	1557	npc_1557	quests/quest_troll_love	configs/troll_love.npc	medium	Ug; names troll_love
-npc	1558	npc_1558	npc	configs/ice_wolf.npc	low	generic ice wolf
-npc	1559	npc_1559	npc	configs/ice_wolf.npc	low	generic ice wolf
-npc	1569	npc_1569	quests/quest_routequest	configs/quest_routequest.npc	medium	Myreque cast; near routequest
-npc	1574	npc_1574	quests/quest_routequest	configs/quest_routequest.npc	medium	Myreque cast; near routequest
-npc	1577	npc_1577	quests/quest_routequest	configs/quest_routequest.npc	medium	Myreque cast; near routequest
-npc	1578	npc_1578	quests/quest_routequest	configs/quest_routequest.npc	medium	Myreque cast; near routequest
-npc	1579	npc_1579	quests/quest_routequest	configs/quest_routequest.npc	medium	Myreque cast; near routequest
-npc	1580	npc_1580	quests/quest_routequest	configs/quest_routequest.npc	medium	Myreque cast; near routequest
-npc	1581	npc_1581	quests/quest_routequest	configs/quest_routequest.npc	medium	Myreque cast; near routequest
-npc	1582	npc_1582	npc	configs/fire_giant.npc	medium	generic fire giant; near firegiant
-npc	1583	npc_1583	npc	configs/fire_giant.npc	medium	generic fire giant; near firegiant
-npc	1584	npc_1584	npc	configs/fire_giant.npc	medium	generic fire giant; near firegiant
-npc	1585	npc_1585	npc	configs/fire_giant.npc	medium	generic fire giant; near firegiant
-npc	1588	npc_1588	npc	configs/moss_giant.npc	medium	generic moss giant
-npc	1589	npc_1589	npc	configs/baby_dragon.npc	medium	generic baby dragon
-npc	1596	npc_1596	interface_slayer	configs/slayer_rewards.npc	medium	slayer master Mazchna; near slayer masters
-npc	1604	npc_1604	skill_slayer	configs/slayer.npc	high	slayer monster; near skill_slayer
-npc	1605	npc_1605	skill_slayer	configs/slayer.npc	high	slayer monster; near skill_slayer
-npc	1606	npc_1606	skill_slayer	configs/slayer.npc	high	slayer monster; near skill_slayer
-npc	1607	npc_1607	skill_slayer	configs/slayer.npc	high	slayer monster; near skill_slayer
-npc	1608	npc_1608	skill_slayer	configs/slayer.npc	high	slayer monster; near skill_slayer
-npc	1609	npc_1609	skill_slayer	configs/slayer.npc	high	slayer monster; near skill_slayer
-npc	1616	npc_1616	skill_slayer	configs/slayer.npc	high	slayer monster; near skill_slayer
-npc	1617	npc_1617	skill_slayer	configs/slayer.npc	high	slayer monster; near skill_slayer
-npc	1618	npc_1618	skill_slayer	configs/slayer.npc	high	slayer monster; near skill_slayer
-npc	1619	npc_1619	skill_slayer	configs/slayer.npc	high	slayer monster; near skill_slayer
-npc	1625	npc_1625	skill_slayer	configs/slayer.npc	high	slayer monster; near skill_slayer
-npc	1633	npc_1633	skill_slayer	configs/slayer.npc	high	slayer monster; near skill_slayer
-npc	1634	npc_1634	skill_slayer	configs/slayer.npc	high	slayer monster; near skill_slayer
-npc	1635	npc_1635	skill_slayer	configs/slayer.npc	high	slayer monster; near skill_slayer
-npc	1636	npc_1636	skill_slayer	configs/slayer.npc	high	slayer monster; near skill_slayer
-npc	1666	npc_1666	quests/quest_fenkenstrain	configs/fenkenstrain.npc	medium	unnamed; names/near fenkenstrain
-npc	1667	npc_1667	quests/quest_fenkenstrain	configs/fenkenstrain.npc	medium	unnamed; names/near fenkenstrain
-npc	1668	npc_1668	quests/quest_fenkenstrain	configs/fenkenstrain.npc	medium	unnamed; names/near fenkenstrain
-npc	1669	npc_1669	quests/quest_fenkenstrain	configs/fenkenstrain.npc	medium	unnamed; names/near fenkenstrain
-npc	1671	npc_1671	quests/quest_fenkenstrain	configs/fenkenstrain.npc	medium	unnamed; names/near fenkenstrain
-npc	1672	npc_1672	quests/quest_fenkenstrain	configs/fenkenstrain.npc	medium	unnamed; names/near fenkenstrain
-npc	1679	npc_1679	quests/quest_rovingelves	configs/rovingelves.npc	low	elves Eluned Islwyn; game knowledge
-npc	1680	npc_1680	quests/quest_rovingelves	configs/rovingelves.npc	low	elves Eluned Islwyn; game knowledge
-npc	1681	npc_1681	npc	configs/moss_giant.npc	medium	generic moss giant
-npc	1687	npc_1687	quests/quest_ghostsahoy	configs/ghostsahoy.npc	low	unnamed; names ghostsahoy
-npc	1691	npc_1691	npc	configs/undead_cow.npc	low	undead cow; near ghostsahoy
-npc	1704	npc_1704	quests/quest_ghostsahoy	configs/ghostsahoy.npc	medium	ghost captain; near ghostsahoy
-npc	1705	npc_1705	quests/quest_ghostsahoy	configs/ghostsahoy.npc	medium	ghost captain; near ghostsahoy
-npc	1709	npc_1709	quests/quest_ghostsahoy	configs/ghostsahoy.npc	medium	ghost captain; near ghostsahoy
-npc	1710	npc_1710	minigames/minigame_ham_storerooms	configs/ham_storerooms.npc	low	H.A.M. members guards
-npc	1712	npc_1712	minigames/minigame_ham_storerooms	configs/ham_storerooms.npc	low	H.A.M. members guards
-npc	1713	npc_1713	minigames/minigame_ham_storerooms	configs/ham_storerooms.npc	low	H.A.M. members guards
-npc	1714	npc_1714	minigames/minigame_ham_storerooms	configs/ham_storerooms.npc	low	H.A.M. members guards
-npc	1715	npc_1715	minigames/minigame_ham_storerooms	configs/ham_storerooms.npc	low	H.A.M. members guards
-npc	1716	npc_1716	minigames/minigame_ham_storerooms	configs/ham_storerooms.npc	low	H.A.M. members guards
-npc	1717	npc_1717	minigames/minigame_ham_storerooms	configs/ham_storerooms.npc	low	H.A.M. members guards
-npc	1732	npc_1732	quests/quest_deathtothedorgeshuun	configs/deathtothedorgeshuun.npc	low	unnamed; near dttd
-npc	1753	npc_1753	areas/area_gnome	configs/gnome.npc	medium	terrorbird gnome; near gnome
-npc	1754	npc_1754	npc	configs/crow.npc	low	generic crow
-npc	1755	npc_1755	npc	configs/crow.npc	low	generic crow
-npc	1756	npc_1756	npc	configs/crow.npc	low	generic crow
-npc	1758	npc_1758	skill_thieving	configs/thieving.npc	medium	farmer pickpocket
-npc	1762	npc_1762	npc	configs/sheep.npc	medium	generic sheep
-npc	1763	npc_1763	npc	configs/sheep.npc	medium	generic sheep
-npc	1764	npc_1764	npc	configs/sheep.npc	medium	generic sheep
-npc	1765	npc_1765	npc	configs/sheep.npc	medium	generic sheep
-npc	1766	npc_1766	npc	configs/cow_calf.npc	medium	generic cow calf
-npc	1768	npc_1768	npc	configs/cow_calf.npc	medium	generic cow calf
-npc	1769	npc_1769	quests/quest_gobdip	configs/gobdip.npc	medium	goblin; names gobdip
-npc	1772	npc_1772	quests/quest_gobdip	configs/gobdip.npc	medium	goblin; names gobdip
-npc	1773	npc_1773	quests/quest_gobdip	configs/gobdip.npc	medium	goblin; names gobdip
-npc	1774	npc_1774	quests/quest_gobdip	configs/gobdip.npc	medium	goblin; names gobdip
-npc	1776	npc_1776	quests/quest_gobdip	configs/gobdip.npc	medium	goblin; names gobdip
-npc	1777	npc_1777	areas/area_tirannwn	configs/tirannwn.npc	low	Ilfeen elf; game knowledge
-npc	1802	npc_1802	minigames/minigame_nightmarezone	configs/nightmarezone.npc	low	Slagilith; names nmz
-npc	1804	npc_1804	areas/area_ardougne_underground	configs/ardougne_underground.npc	low	Slagilith; names ardougne underground
-npc	1811	npc_1811	quests/quest_mountaindaughter	configs/mountaindaughter.npc	high	Kendal; names and near
-npc	1812	npc_1812	quests/quest_mountaindaughter	configs/mountaindaughter.npc	high	Kendal; names and near
-npc	1813	npc_1813	quests/quest_mountaindaughter	configs/mountaindaughter.npc	high	Kendal; names and near
-npc	1819	npc_1819	npc	configs/mountain_goat.npc	low	generic goat
-npc	1820	npc_1820	npc	configs/mountain_goat.npc	low	generic goat
-npc	1823	npc_1823	areas/dorgeshkaan	configs/dorgeshkaan.npc	medium	cave goblins; names dorgeshkaan
-npc	1824	npc_1824	areas/dorgeshkaan	configs/dorgeshkaan.npc	medium	cave goblins; names dorgeshkaan
-npc	1830	npc_1830	npc	configs/frog.npc	medium	generic frog
-npc	1836	npc_1836	quests/quest_betweenarock	configs/betweenarock.npc	high	names/near betweenarock
-npc	1837	npc_1837	quests/quest_betweenarock	configs/betweenarock.npc	high	names/near betweenarock
-npc	1838	npc_1838	quests/quest_betweenarock	configs/betweenarock.npc	high	names/near betweenarock
-npc	1845	npc_1845	quests/quest_betweenarock	configs/betweenarock.npc	high	names/near betweenarock
-npc	1861	npc_1861	tutorial	configs/tutorial.npc	low	ranged combat tutor
-npc	1862	npc_1862	quests/quest_thefeud	configs/thefeud.npc	high	Feud cast; names and near
-npc	1864	npc_1864	quests/quest_thefeud	configs/thefeud.npc	high	Feud cast; names and near
-npc	1869	npc_1869	quests/quest_thefeud	configs/thefeud.npc	high	Feud cast; names and near
-npc	1874	npc_1874	quests/quest_thefeud	configs/thefeud.npc	low	desert snake; near feud snakes
-npc	1876	npc_1876	quests/quest_thefeud	configs/thefeud.npc	high	Feud cast; names and near
-npc	1877	npc_1877	quests/quest_thefeud	configs/thefeud.npc	high	Feud cast; names and near
-npc	1879	npc_1879	quests/quest_thefeud	configs/thefeud.npc	high	Feud cast; names and near
-npc	1880	npc_1880	quests/quest_thefeud	configs/thefeud.npc	high	Feud cast; names and near
-npc	1881	npc_1881	quests/quest_thefeud	configs/thefeud.npc	high	Feud cast; names and near
-npc	1882	npc_1882	quests/quest_thefeud	configs/thefeud.npc	high	Feud cast; names and near
-npc	1883	npc_1883	quests/quest_thefeud	configs/thefeud.npc	high	Feud cast; names and near
-npc	1884	npc_1884	quests/quest_thefeud	configs/thefeud.npc	high	Feud cast; names and near
-npc	1887	npc_1887	quests/quest_thefeud	configs/thefeud.npc	high	Feud cast; names and near
-npc	1888	npc_1888	quests/quest_thefeud	configs/thefeud.npc	high	Feud cast; names and near
-npc	1889	npc_1889	quests/quest_thefeud	configs/thefeud.npc	high	Feud cast; names and near
-npc	1890	npc_1890	quests/quest_thefeud	configs/thefeud.npc	high	Feud cast; names and near
-npc	1891	npc_1891	quests/quest_thefeud	configs/thefeud.npc	high	Feud cast; names and near
-npc	1892	npc_1892	quests/quest_thefeud	configs/thefeud.npc	high	Feud cast; names and near
-npc	1893	npc_1893	quests/quest_thefeud	configs/thefeud.npc	high	Feud cast; names and near
-npc	1894	npc_1894	quests/quest_thefeud	configs/thefeud.npc	high	Feud cast; names and near
-npc	1895	npc_1895	quests/quest_thefeud	configs/thefeud.npc	high	Feud cast; names and near
-npc	1896	npc_1896	quests/quest_thefeud	configs/thefeud.npc	high	Feud cast; names and near
-npc	1897	npc_1897	quests/quest_thefeud	configs/thefeud.npc	high	Feud cast; names and near
-npc	1898	npc_1898	quests/quest_thefeud	configs/thefeud.npc	high	Feud cast; names and near
-npc	1899	npc_1899	quests/quest_thefeud	configs/thefeud.npc	high	Feud cast; names and near
-npc	1900	npc_1900	quests/quest_thefeud	configs/thefeud.npc	high	Feud cast; names and near
-npc	1903	npc_1903	quests/quest_thefeud	configs/thefeud.npc	high	Feud cast; names and near
-npc	1904	npc_1904	quests/quest_thefeud	configs/thefeud.npc	high	Feud cast; names and near
-npc	1905	npc_1905	quests/quest_thefeud	configs/thefeud.npc	high	Feud cast; names and near
-npc	1907	npc_1907	quests/quest_golem	configs/golem.npc	medium	clay golem; names golem
-npc	1910	npc_1910	quests/quest_golem	configs/golem.npc	medium	clay golem; names golem
-npc	1914	npc_1914	quests/quest_deserttreasure	configs/deserttreasure.npc	medium	DT cast; near deserttreasure
-npc	1915	npc_1915	quests/quest_deserttreasure	configs/deserttreasure.npc	medium	DT cast; near deserttreasure
-npc	1922	npc_1922	quests/quest_deserttreasure	configs/deserttreasure.npc	medium	DT cast; near deserttreasure
-npc	1923	npc_1923	quests/quest_deserttreasure	configs/deserttreasure.npc	medium	DT cast; near deserttreasure
-npc	1924	npc_1924	quests/quest_deserttreasure	configs/deserttreasure.npc	medium	DT cast; near deserttreasure
-npc	1925	npc_1925	quests/quest_deserttreasure	configs/deserttreasure.npc	medium	DT cast; near deserttreasure
-npc	1926	npc_1926	areas/area_desert	configs/desert.npc	low	desert bandit pickpocket
-npc	1927	npc_1927	quests/quest_deserttreasure	configs/deserttreasure.npc	medium	DT cast; near deserttreasure
-npc	1928	npc_1928	quests/quest_deserttreasure	configs/deserttreasure.npc	low	bandit; near DT
-npc	1929	npc_1929	quests/quest_deserttreasure	configs/deserttreasure.npc	medium	DT cast; near deserttreasure
-npc	1930	npc_1930	quests/quest_deserttreasure	configs/deserttreasure.npc	medium	DT cast; near deserttreasure
-npc	1931	npc_1931	areas/area_desert	configs/desert.npc	low	desert bandit pickpocket
-npc	1932	npc_1932	quests/quest_death	configs/death.npc	medium	trolls; names death
-npc	1933	npc_1933	quests/quest_death	configs/death.npc	medium	trolls; names death
-npc	1934	npc_1934	quests/quest_death	configs/death.npc	medium	trolls; names death
-npc	1935	npc_1935	quests/quest_death	configs/death.npc	medium	trolls; names death
-npc	1938	npc_1938	quests/quest_death	configs/death.npc	medium	trolls; names death
-npc	1943	npc_1943	quests/quest_deserttreasure	configs/deserttreasure.npc	medium	DT cast; near deserttreasure
-npc	1944	npc_1944	quests/quest_deserttreasure	configs/deserttreasure.npc	medium	DT cast; near deserttreasure
-npc	1945	npc_1945	quests/quest_deserttreasure	configs/deserttreasure.npc	medium	DT cast; near deserttreasure
-npc	1946	npc_1946	quests/quest_deserttreasure	configs/deserttreasure.npc	medium	DT cast; near deserttreasure
-npc	1947	npc_1947	quests/quest_deserttreasure	configs/deserttreasure.npc	medium	DT cast; near deserttreasure
-npc	1949	npc_1949	quests/quest_deserttreasure	configs/deserttreasure.npc	medium	DT cast; near deserttreasure
-npc	1951	npc_1951	npc	configs/ice_wolf.npc	low	generic ice wolf
-npc	1952	npc_1952	npc	configs/ice_wolf.npc	low	generic ice wolf
-npc	1953	npc_1953	npc	configs/ice_wolf.npc	low	generic ice wolf
-npc	1954	npc_1954	npc	configs/ice_wolf.npc	low	generic ice wolf
-npc	1955	npc_1955	npc	configs/ice_wolf.npc	low	generic ice wolf
-npc	1956	npc_1956	npc	configs/ice_wolf.npc	low	generic ice wolf
-npc	1957	npc_1957	quests/quest_deserttreasure	configs/deserttreasure.npc	medium	DT cast; near deserttreasure
-npc	1959	npc_1959	npc	configs/mummy.npc	low	generic mummy
-npc	1965	npc_1965	npc	configs/mummy.npc	low	generic mummy
-npc	1966	npc_1966	npc	configs/mummy.npc	low	generic mummy
-npc	1970	npc_1970	quests/quest_deserttreasure	configs/deserttreasure.npc	medium	DT cast; near deserttreasure
-npc	1971	npc_1971	quests/quest_deserttreasure	configs/deserttreasure.npc	medium	DT cast; near deserttreasure
-npc	1978	npc_1978	quests/quest_icthlarin	configs/icthlarin.npc	medium	Icthlarin cast; near icthlarin
-npc	1980	npc_1980	quests/quest_icthlarin	configs/icthlarin.npc	medium	Icthlarin cast; near icthlarin
-npc	1981	npc_1981	quests/quest_icthlarin	configs/icthlarin.npc	medium	Icthlarin cast; near icthlarin
-npc	1984	npc_1984	quests/quest_icthlarin	configs/icthlarin.npc	medium	Icthlarin cast; near icthlarin
-npc	1985	npc_1985	quests/quest_icthlarin	configs/icthlarin.npc	medium	Icthlarin cast; near icthlarin
-npc	1987	npc_1987	quests/quest_icthlarin	configs/icthlarin.npc	medium	Icthlarin cast; near icthlarin
-npc	1988	npc_1988	quests/quest_icthlarin	configs/icthlarin.npc	medium	Icthlarin cast; near icthlarin
-npc	1989	npc_1989	quests/quest_icthlarin	configs/icthlarin.npc	medium	Icthlarin cast; near icthlarin
-npc	1990	npc_1990	quests/quest_icthlarin	configs/icthlarin.npc	medium	Icthlarin cast; near icthlarin
-npc	2001	npc_2001	quests/quest_icthlarin	configs/icthlarin.npc	medium	Icthlarin cast; near icthlarin
-npc	2002	npc_2002	quests/quest_icthlarin	configs/icthlarin.npc	medium	Icthlarin cast; near icthlarin
-npc	2003	npc_2003	quests/quest_icthlarin	configs/icthlarin.npc	medium	Icthlarin cast; near icthlarin
-npc	2004	npc_2004	quests/quest_icthlarin	configs/icthlarin.npc	medium	Icthlarin cast; near icthlarin
-npc	2005	npc_2005	quests/quest_icthlarin	configs/icthlarin.npc	medium	Icthlarin cast; near icthlarin
-npc	2006	npc_2006	quests/quest_icthlarin	configs/icthlarin.npc	medium	Icthlarin cast; near icthlarin
-npc	2011	npc_2011	quests/quest_icthlarin	configs/icthlarin.npc	medium	Icthlarin cast; near icthlarin
-npc	2013	npc_2013	quests/quest_icthlarin	configs/icthlarin.npc	medium	Icthlarin cast; near icthlarin
-npc	2015	npc_2015	quests/quest_icthlarin	configs/icthlarin.npc	medium	Icthlarin cast; near icthlarin
-npc	2016	npc_2016	quests/quest_icthlarin	configs/icthlarin.npc	medium	Icthlarin cast; near icthlarin
-npc	2017	npc_2017	quests/quest_icthlarin	configs/icthlarin.npc	medium	Icthlarin cast; near icthlarin
-npc	2018	npc_2018	quests/quest_icthlarin	configs/icthlarin.npc	medium	Icthlarin cast; near icthlarin
-npc	2019	npc_2019	quests/quest_icthlarin	configs/icthlarin.npc	medium	Icthlarin cast; near icthlarin
-npc	2020	npc_2020	quests/quest_routequest	configs/quest_routequest.npc	medium	Myreque cast; near routequest
-npc	2021	npc_2021	quests/quest_tearsofguthix	configs/tearsofguthix.npc	low	light creature; near tearsofguthix
-npc	2042	npc_2042	quests/quest_zogreflesheaters	configs/zogreflesheaters.npc	medium	zogre cast; near zogre
-npc	2043	npc_2043	quests/quest_zogreflesheaters	configs/zogreflesheaters.npc	medium	zogre cast; near zogre
-npc	2045	npc_2045	quests/quest_zogreflesheaters	configs/zogreflesheaters.npc	medium	zogre cast; near zogre
-npc	2046	npc_2046	quests/quest_zogreflesheaters	configs/zogreflesheaters.npc	medium	zogre cast; near zogre
-npc	2047	npc_2047	quests/quest_zogreflesheaters	configs/zogreflesheaters.npc	medium	zogre cast; near zogre
-npc	2048	npc_2048	quests/quest_zogreflesheaters	configs/zogreflesheaters.npc	medium	zogre cast; near zogre
-npc	2049	npc_2049	quests/quest_zogreflesheaters	configs/zogreflesheaters.npc	medium	zogre cast; near zogre
-npc	2050	npc_2050	quests/quest_zogreflesheaters	configs/zogreflesheaters.npc	medium	zogre cast; near zogre
-npc	2051	npc_2051	quests/quest_zogreflesheaters	configs/zogreflesheaters.npc	medium	zogre cast; near zogre
-npc	2052	npc_2052	quests/quest_zogreflesheaters	configs/zogreflesheaters.npc	medium	zogre cast; near zogre
-npc	2053	npc_2053	quests/quest_zogreflesheaters	configs/zogreflesheaters.npc	medium	zogre cast; near zogre
-npc	2054	npc_2054	quests/quest_zogreflesheaters	configs/zogreflesheaters.npc	medium	zogre cast; near zogre
-npc	2057	npc_2057	quests/quest_zogreflesheaters	configs/zogreflesheaters.npc	medium	zogre cast; near zogre
-npc	2067	npc_2067	skill_fishing	configs/fishing.npc	high	fishing spot
-npc	2068	npc_2068	skill_fishing	configs/fishing.npc	high	fishing spot
-npc	2069	npc_2069	areas/dorgeshkaan	configs/dorgeshkaan.npc	medium	cave goblins; names dorgeshkaan
-npc	2070	npc_2070	areas/dorgeshkaan	configs/dorgeshkaan.npc	medium	cave goblins; names dorgeshkaan
-npc	2071	npc_2071	areas/dorgeshkaan	configs/dorgeshkaan.npc	medium	cave goblins; names dorgeshkaan
-npc	2072	npc_2072	areas/dorgeshkaan	configs/dorgeshkaan.npc	medium	cave goblins; names dorgeshkaan
-npc	2075	npc_2075	areas/dorgeshkaan	configs/dorgeshkaan.npc	medium	cave goblins; names dorgeshkaan
-npc	2076	npc_2076	areas/dorgeshkaan	configs/dorgeshkaan.npc	medium	cave goblins; names dorgeshkaan
-npc	2077	npc_2077	areas/dorgeshkaan	configs/dorgeshkaan.npc	medium	cave goblins; names dorgeshkaan
-npc	2078	npc_2078	areas/dorgeshkaan	configs/dorgeshkaan.npc	medium	cave goblins; names dorgeshkaan
-npc	2079	npc_2079	quests/quest_losttribe	configs/losttribe.npc	medium	Lost Tribe cast
-npc	2080	npc_2080	quests/quest_losttribe	configs/losttribe.npc	medium	Lost Tribe cast
-npc	2081	npc_2081	quests/quest_losttribe	configs/losttribe.npc	medium	Lost Tribe cast
-npc	2083	npc_2083	quests/quest_losttribe	configs/losttribe.npc	medium	Lost Tribe cast
-npc	2084	npc_2084	areas/dorgeshkaan	configs/dorgeshkaan.npc	medium	cave goblins; names dorgeshkaan
-npc	2085	npc_2085	areas/dorgeshkaan	configs/dorgeshkaan.npc	medium	cave goblins; names dorgeshkaan
-npc	2087	npc_2087	areas/dorgeshkaan	configs/dorgeshkaan.npc	medium	cave goblins; names dorgeshkaan
-npc	2088	npc_2088	quests/quest_losttribe	configs/losttribe.npc	medium	Lost Tribe cast
-npc	2089	npc_2089	areas/dorgeshkaan	configs/dorgeshkaan.npc	medium	cave goblins; names dorgeshkaan
-npc	2090	npc_2090	quests/quest_losttribe	configs/losttribe.npc	medium	Lost Tribe cast
-npc	2100	npc_2100	quests/quest_kingdomdivided	configs/kingdomdivided.npc	medium	Keldagrim cast; names kingdomdivided
-npc	2101	npc_2101	quests/quest_kingdomdivided	configs/kingdomdivided.npc	medium	Keldagrim cast; names kingdomdivided
-npc	2102	npc_2102	quests/quest_kingdomdivided	configs/kingdomdivided.npc	medium	Keldagrim cast; names kingdomdivided
-npc	2103	npc_2103	quests/quest_kingdomdivided	configs/kingdomdivided.npc	medium	Keldagrim cast; names kingdomdivided
-npc	2104	npc_2104	quests/quest_kingdomdivided	configs/kingdomdivided.npc	medium	Keldagrim cast; names kingdomdivided
-npc	2105	npc_2105	quests/quest_kingdomdivided	configs/kingdomdivided.npc	medium	Keldagrim cast; names kingdomdivided
-npc	2106	npc_2106	quests/quest_kingdomdivided	configs/kingdomdivided.npc	medium	Keldagrim cast; names kingdomdivided
-npc	2107	npc_2107	quests/quest_kingdomdivided	configs/kingdomdivided.npc	medium	Keldagrim cast; names kingdomdivided
-npc	2108	npc_2108	quests/quest_kingdomdivided	configs/kingdomdivided.npc	medium	Keldagrim cast; names kingdomdivided
-npc	2123	npc_2123	areas/area_keldagrim	configs/keldagrim.npc	low	Keldagrim; near keldagrim
-npc	2125	npc_2125	areas/area_keldagrim	configs/keldagrim.npc	low	Keldagrim; near keldagrim
-npc	2129	npc_2129	quests/quest_kingdomdivided	configs/kingdomdivided.npc	medium	Keldagrim cast; names kingdomdivided
-npc	2130	npc_2130	quests/quest_kingdomdivided	configs/kingdomdivided.npc	medium	Keldagrim cast; names kingdomdivided
-npc	2131	npc_2131	quests/quest_kingdomdivided	configs/kingdomdivided.npc	medium	Keldagrim cast; names kingdomdivided
-npc	2132	npc_2132	quests/quest_kingdomdivided	configs/kingdomdivided.npc	medium	Keldagrim cast; names kingdomdivided
-npc	2133	npc_2133	quests/quest_kingdomdivided	configs/kingdomdivided.npc	medium	Keldagrim cast; names kingdomdivided
-npc	2136	npc_2136	quests/quest_kingdomdivided	configs/kingdomdivided.npc	medium	Keldagrim cast; names kingdomdivided
-npc	2137	npc_2137	areas/area_keldagrim	configs/keldagrim.npc	low	Keldagrim; near keldagrim
-npc	2138	npc_2138	areas/area_keldagrim	configs/keldagrim.npc	low	Keldagrim; near keldagrim
-npc	2139	npc_2139	areas/area_keldagrim	configs/keldagrim.npc	low	Keldagrim; near keldagrim
-npc	2142	npc_2142	quests/quest_kingdomdivided	configs/kingdomdivided.npc	medium	Keldagrim cast; names kingdomdivided
-npc	2143	npc_2143	quests/quest_kingdomdivided	configs/kingdomdivided.npc	medium	Keldagrim cast; names kingdomdivided
-npc	2144	npc_2144	quests/quest_kingdomdivided	configs/kingdomdivided.npc	medium	Keldagrim cast; names kingdomdivided
-npc	2145	npc_2145	quests/quest_kingdomdivided	configs/kingdomdivided.npc	medium	Keldagrim cast; names kingdomdivided
-npc	2146	npc_2146	quests/quest_kingdomdivided	configs/kingdomdivided.npc	medium	Keldagrim cast; names kingdomdivided
-npc	2147	npc_2147	quests/quest_kingdomdivided	configs/kingdomdivided.npc	medium	Keldagrim cast; names kingdomdivided
-npc	2148	npc_2148	quests/quest_kingdomdivided	configs/kingdomdivided.npc	medium	Keldagrim cast; names kingdomdivided
-npc	2149	npc_2149	quests/quest_kingdomdivided	configs/kingdomdivided.npc	medium	Keldagrim cast; names kingdomdivided
-npc	2150	npc_2150	quests/quest_kingdomdivided	configs/kingdomdivided.npc	medium	Keldagrim cast; names kingdomdivided
-npc	2154	npc_2154	quests/quest_kingdomdivided	configs/kingdomdivided.npc	medium	Keldagrim cast; names kingdomdivided
-npc	2158	npc_2158	quests/quest_kingdomdivided	configs/kingdomdivided.npc	medium	Keldagrim cast; names kingdomdivided
-npc	2173	npc_2173	quests/quest_kingdomdivided	configs/kingdomdivided.npc	medium	Keldagrim cast; names kingdomdivided
-npc	2181	npc_2181	quests/quest_kingdomdivided	configs/kingdomdivided.npc	medium	Keldagrim cast; names kingdomdivided
-npc	2185	npc_2185	quests/quest_kingdomdivided	configs/kingdomdivided.npc	medium	Keldagrim cast; names kingdomdivided
+npc	1533	npc_1533	minigames/minigame_castlewars	castlewars.npc	medium	castle wars barricade; near castlewars
+npc	1535	npc_1535	minigames/minigame_castlewars	castlewars.npc	medium	castle wars barricade; near castlewars
+npc	1549	npc_1549	quests/quest_hauntedmine	hauntedmine.npc	low	ghost; near hauntedmine ids
+npc	1552	npc_1552	seasonal	seasonal.npc	low	Santa; no quest evidence
+npc	1553	npc_1553	quests/quest_troll_love	troll_love.npc	medium	Ug; names troll_love
+npc	1555	npc_1555	quests/quest_death	death.npc	medium	Arrg; names death
+npc	1556	npc_1556	quests/quest_death	death.npc	medium	Arrg; names death
+npc	1557	npc_1557	quests/quest_troll_love	troll_love.npc	medium	Ug; names troll_love
+npc	1558	npc_1558	npc	ice_wolf.npc	low	generic ice wolf
+npc	1559	npc_1559	npc	ice_wolf.npc	low	generic ice wolf
+npc	1569	npc_1569	quests/quest_routequest	quest_routequest.npc	medium	Myreque cast; near routequest
+npc	1574	npc_1574	quests/quest_routequest	quest_routequest.npc	medium	Myreque cast; near routequest
+npc	1577	npc_1577	quests/quest_routequest	quest_routequest.npc	medium	Myreque cast; near routequest
+npc	1578	npc_1578	quests/quest_routequest	quest_routequest.npc	medium	Myreque cast; near routequest
+npc	1579	npc_1579	quests/quest_routequest	quest_routequest.npc	medium	Myreque cast; near routequest
+npc	1580	npc_1580	quests/quest_routequest	quest_routequest.npc	medium	Myreque cast; near routequest
+npc	1581	npc_1581	quests/quest_routequest	quest_routequest.npc	medium	Myreque cast; near routequest
+npc	1582	npc_1582	npc	fire_giant.npc	medium	generic fire giant; near firegiant
+npc	1583	npc_1583	npc	fire_giant.npc	medium	generic fire giant; near firegiant
+npc	1584	npc_1584	npc	fire_giant.npc	medium	generic fire giant; near firegiant
+npc	1585	npc_1585	npc	fire_giant.npc	medium	generic fire giant; near firegiant
+npc	1588	npc_1588	npc	moss_giant.npc	medium	generic moss giant
+npc	1589	npc_1589	npc	baby_dragon.npc	medium	generic baby dragon
+npc	1596	npc_1596	interface_slayer	slayer_rewards.npc	medium	slayer master Mazchna; near slayer masters
+npc	1604	npc_1604	skill_slayer	slayer.npc	high	slayer monster; near skill_slayer
+npc	1605	npc_1605	skill_slayer	slayer.npc	high	slayer monster; near skill_slayer
+npc	1606	npc_1606	skill_slayer	slayer.npc	high	slayer monster; near skill_slayer
+npc	1607	npc_1607	skill_slayer	slayer.npc	high	slayer monster; near skill_slayer
+npc	1608	npc_1608	skill_slayer	slayer.npc	high	slayer monster; near skill_slayer
+npc	1609	npc_1609	skill_slayer	slayer.npc	high	slayer monster; near skill_slayer
+npc	1616	npc_1616	skill_slayer	slayer.npc	high	slayer monster; near skill_slayer
+npc	1617	npc_1617	skill_slayer	slayer.npc	high	slayer monster; near skill_slayer
+npc	1618	npc_1618	skill_slayer	slayer.npc	high	slayer monster; near skill_slayer
+npc	1619	npc_1619	skill_slayer	slayer.npc	high	slayer monster; near skill_slayer
+npc	1625	npc_1625	skill_slayer	slayer.npc	high	slayer monster; near skill_slayer
+npc	1633	npc_1633	skill_slayer	slayer.npc	high	slayer monster; near skill_slayer
+npc	1634	npc_1634	skill_slayer	slayer.npc	high	slayer monster; near skill_slayer
+npc	1635	npc_1635	skill_slayer	slayer.npc	high	slayer monster; near skill_slayer
+npc	1636	npc_1636	skill_slayer	slayer.npc	high	slayer monster; near skill_slayer
+npc	1666	npc_1666	quests/quest_fenkenstrain	fenkenstrain.npc	medium	unnamed; names/near fenkenstrain
+npc	1667	npc_1667	quests/quest_fenkenstrain	fenkenstrain.npc	medium	unnamed; names/near fenkenstrain
+npc	1668	npc_1668	quests/quest_fenkenstrain	fenkenstrain.npc	medium	unnamed; names/near fenkenstrain
+npc	1669	npc_1669	quests/quest_fenkenstrain	fenkenstrain.npc	medium	unnamed; names/near fenkenstrain
+npc	1671	npc_1671	quests/quest_fenkenstrain	fenkenstrain.npc	medium	unnamed; names/near fenkenstrain
+npc	1672	npc_1672	quests/quest_fenkenstrain	fenkenstrain.npc	medium	unnamed; names/near fenkenstrain
+npc	1679	npc_1679	quests/quest_rovingelves	rovingelves.npc	low	elves Eluned Islwyn; game knowledge
+npc	1680	npc_1680	quests/quest_rovingelves	rovingelves.npc	low	elves Eluned Islwyn; game knowledge
+npc	1681	npc_1681	npc	moss_giant.npc	medium	generic moss giant
+npc	1687	npc_1687	quests/quest_ghostsahoy	ghostsahoy.npc	low	unnamed; names ghostsahoy
+npc	1691	npc_1691	npc	undead_cow.npc	low	undead cow; near ghostsahoy
+npc	1704	npc_1704	quests/quest_ghostsahoy	ghostsahoy.npc	medium	ghost captain; near ghostsahoy
+npc	1705	npc_1705	quests/quest_ghostsahoy	ghostsahoy.npc	medium	ghost captain; near ghostsahoy
+npc	1709	npc_1709	quests/quest_ghostsahoy	ghostsahoy.npc	medium	ghost captain; near ghostsahoy
+npc	1710	npc_1710	minigames/minigame_ham_storerooms	ham_storerooms.npc	low	H.A.M. members guards
+npc	1712	npc_1712	minigames/minigame_ham_storerooms	ham_storerooms.npc	low	H.A.M. members guards
+npc	1713	npc_1713	minigames/minigame_ham_storerooms	ham_storerooms.npc	low	H.A.M. members guards
+npc	1714	npc_1714	minigames/minigame_ham_storerooms	ham_storerooms.npc	low	H.A.M. members guards
+npc	1715	npc_1715	minigames/minigame_ham_storerooms	ham_storerooms.npc	low	H.A.M. members guards
+npc	1716	npc_1716	minigames/minigame_ham_storerooms	ham_storerooms.npc	low	H.A.M. members guards
+npc	1717	npc_1717	minigames/minigame_ham_storerooms	ham_storerooms.npc	low	H.A.M. members guards
+npc	1732	npc_1732	quests/quest_deathtothedorgeshuun	deathtothedorgeshuun.npc	low	unnamed; near dttd
+npc	1753	npc_1753	areas/area_gnome	gnome.npc	medium	terrorbird gnome; near gnome
+npc	1754	npc_1754	npc	crow.npc	low	generic crow
+npc	1755	npc_1755	npc	crow.npc	low	generic crow
+npc	1756	npc_1756	npc	crow.npc	low	generic crow
+npc	1758	npc_1758	skill_thieving	thieving.npc	medium	farmer pickpocket
+npc	1762	npc_1762	npc	sheep.npc	medium	generic sheep
+npc	1763	npc_1763	npc	sheep.npc	medium	generic sheep
+npc	1764	npc_1764	npc	sheep.npc	medium	generic sheep
+npc	1765	npc_1765	npc	sheep.npc	medium	generic sheep
+npc	1766	npc_1766	npc	cow_calf.npc	medium	generic cow calf
+npc	1768	npc_1768	npc	cow_calf.npc	medium	generic cow calf
+npc	1769	npc_1769	quests/quest_gobdip	gobdip.npc	medium	goblin; names gobdip
+npc	1772	npc_1772	quests/quest_gobdip	gobdip.npc	medium	goblin; names gobdip
+npc	1773	npc_1773	quests/quest_gobdip	gobdip.npc	medium	goblin; names gobdip
+npc	1774	npc_1774	quests/quest_gobdip	gobdip.npc	medium	goblin; names gobdip
+npc	1776	npc_1776	quests/quest_gobdip	gobdip.npc	medium	goblin; names gobdip
+npc	1777	npc_1777	areas/area_tirannwn	tirannwn.npc	low	Ilfeen elf; game knowledge
+npc	1802	npc_1802	minigames/minigame_nightmarezone	nightmarezone.npc	low	Slagilith; names nmz
+npc	1804	npc_1804	areas/area_ardougne_underground	ardougne_underground.npc	low	Slagilith; names ardougne underground
+npc	1811	npc_1811	quests/quest_mountaindaughter	mountaindaughter.npc	high	Kendal; names and near
+npc	1812	npc_1812	quests/quest_mountaindaughter	mountaindaughter.npc	high	Kendal; names and near
+npc	1813	npc_1813	quests/quest_mountaindaughter	mountaindaughter.npc	high	Kendal; names and near
+npc	1819	npc_1819	npc	mountain_goat.npc	low	generic goat
+npc	1820	npc_1820	npc	mountain_goat.npc	low	generic goat
+npc	1823	npc_1823	areas/dorgeshkaan	dorgeshkaan.npc	medium	cave goblins; names dorgeshkaan
+npc	1824	npc_1824	areas/dorgeshkaan	dorgeshkaan.npc	medium	cave goblins; names dorgeshkaan
+npc	1830	npc_1830	npc	frog.npc	medium	generic frog
+npc	1836	npc_1836	quests/quest_betweenarock	betweenarock.npc	high	names/near betweenarock
+npc	1837	npc_1837	quests/quest_betweenarock	betweenarock.npc	high	names/near betweenarock
+npc	1838	npc_1838	quests/quest_betweenarock	betweenarock.npc	high	names/near betweenarock
+npc	1845	npc_1845	quests/quest_betweenarock	betweenarock.npc	high	names/near betweenarock
+npc	1861	npc_1861	tutorial	tutorial.npc	low	ranged combat tutor
+npc	1862	npc_1862	quests/quest_thefeud	thefeud.npc	high	Feud cast; names and near
+npc	1864	npc_1864	quests/quest_thefeud	thefeud.npc	high	Feud cast; names and near
+npc	1869	npc_1869	quests/quest_thefeud	thefeud.npc	high	Feud cast; names and near
+npc	1874	npc_1874	quests/quest_thefeud	thefeud.npc	low	desert snake; near feud snakes
+npc	1876	npc_1876	quests/quest_thefeud	thefeud.npc	high	Feud cast; names and near
+npc	1877	npc_1877	quests/quest_thefeud	thefeud.npc	high	Feud cast; names and near
+npc	1879	npc_1879	quests/quest_thefeud	thefeud.npc	high	Feud cast; names and near
+npc	1880	npc_1880	quests/quest_thefeud	thefeud.npc	high	Feud cast; names and near
+npc	1881	npc_1881	quests/quest_thefeud	thefeud.npc	high	Feud cast; names and near
+npc	1882	npc_1882	quests/quest_thefeud	thefeud.npc	high	Feud cast; names and near
+npc	1883	npc_1883	quests/quest_thefeud	thefeud.npc	high	Feud cast; names and near
+npc	1884	npc_1884	quests/quest_thefeud	thefeud.npc	high	Feud cast; names and near
+npc	1887	npc_1887	quests/quest_thefeud	thefeud.npc	high	Feud cast; names and near
+npc	1888	npc_1888	quests/quest_thefeud	thefeud.npc	high	Feud cast; names and near
+npc	1889	npc_1889	quests/quest_thefeud	thefeud.npc	high	Feud cast; names and near
+npc	1890	npc_1890	quests/quest_thefeud	thefeud.npc	high	Feud cast; names and near
+npc	1891	npc_1891	quests/quest_thefeud	thefeud.npc	high	Feud cast; names and near
+npc	1892	npc_1892	quests/quest_thefeud	thefeud.npc	high	Feud cast; names and near
+npc	1893	npc_1893	quests/quest_thefeud	thefeud.npc	high	Feud cast; names and near
+npc	1894	npc_1894	quests/quest_thefeud	thefeud.npc	high	Feud cast; names and near
+npc	1895	npc_1895	quests/quest_thefeud	thefeud.npc	high	Feud cast; names and near
+npc	1896	npc_1896	quests/quest_thefeud	thefeud.npc	high	Feud cast; names and near
+npc	1897	npc_1897	quests/quest_thefeud	thefeud.npc	high	Feud cast; names and near
+npc	1898	npc_1898	quests/quest_thefeud	thefeud.npc	high	Feud cast; names and near
+npc	1899	npc_1899	quests/quest_thefeud	thefeud.npc	high	Feud cast; names and near
+npc	1900	npc_1900	quests/quest_thefeud	thefeud.npc	high	Feud cast; names and near
+npc	1903	npc_1903	quests/quest_thefeud	thefeud.npc	high	Feud cast; names and near
+npc	1904	npc_1904	quests/quest_thefeud	thefeud.npc	high	Feud cast; names and near
+npc	1905	npc_1905	quests/quest_thefeud	thefeud.npc	high	Feud cast; names and near
+npc	1907	npc_1907	quests/quest_golem	golem.npc	medium	clay golem; names golem
+npc	1910	npc_1910	quests/quest_golem	golem.npc	medium	clay golem; names golem
+npc	1914	npc_1914	quests/quest_deserttreasure	deserttreasure.npc	medium	DT cast; near deserttreasure
+npc	1915	npc_1915	quests/quest_deserttreasure	deserttreasure.npc	medium	DT cast; near deserttreasure
+npc	1922	npc_1922	quests/quest_deserttreasure	deserttreasure.npc	medium	DT cast; near deserttreasure
+npc	1923	npc_1923	quests/quest_deserttreasure	deserttreasure.npc	medium	DT cast; near deserttreasure
+npc	1924	npc_1924	quests/quest_deserttreasure	deserttreasure.npc	medium	DT cast; near deserttreasure
+npc	1925	npc_1925	quests/quest_deserttreasure	deserttreasure.npc	medium	DT cast; near deserttreasure
+npc	1926	npc_1926	areas/area_desert	desert.npc	low	desert bandit pickpocket
+npc	1927	npc_1927	quests/quest_deserttreasure	deserttreasure.npc	medium	DT cast; near deserttreasure
+npc	1928	npc_1928	quests/quest_deserttreasure	deserttreasure.npc	low	bandit; near DT
+npc	1929	npc_1929	quests/quest_deserttreasure	deserttreasure.npc	medium	DT cast; near deserttreasure
+npc	1930	npc_1930	quests/quest_deserttreasure	deserttreasure.npc	medium	DT cast; near deserttreasure
+npc	1931	npc_1931	areas/area_desert	desert.npc	low	desert bandit pickpocket
+npc	1932	npc_1932	quests/quest_death	death.npc	medium	trolls; names death
+npc	1933	npc_1933	quests/quest_death	death.npc	medium	trolls; names death
+npc	1934	npc_1934	quests/quest_death	death.npc	medium	trolls; names death
+npc	1935	npc_1935	quests/quest_death	death.npc	medium	trolls; names death
+npc	1938	npc_1938	quests/quest_death	death.npc	medium	trolls; names death
+npc	1943	npc_1943	quests/quest_deserttreasure	deserttreasure.npc	medium	DT cast; near deserttreasure
+npc	1944	npc_1944	quests/quest_deserttreasure	deserttreasure.npc	medium	DT cast; near deserttreasure
+npc	1945	npc_1945	quests/quest_deserttreasure	deserttreasure.npc	medium	DT cast; near deserttreasure
+npc	1946	npc_1946	quests/quest_deserttreasure	deserttreasure.npc	medium	DT cast; near deserttreasure
+npc	1947	npc_1947	quests/quest_deserttreasure	deserttreasure.npc	medium	DT cast; near deserttreasure
+npc	1949	npc_1949	quests/quest_deserttreasure	deserttreasure.npc	medium	DT cast; near deserttreasure
+npc	1951	npc_1951	npc	ice_wolf.npc	low	generic ice wolf
+npc	1952	npc_1952	npc	ice_wolf.npc	low	generic ice wolf
+npc	1953	npc_1953	npc	ice_wolf.npc	low	generic ice wolf
+npc	1954	npc_1954	npc	ice_wolf.npc	low	generic ice wolf
+npc	1955	npc_1955	npc	ice_wolf.npc	low	generic ice wolf
+npc	1956	npc_1956	npc	ice_wolf.npc	low	generic ice wolf
+npc	1957	npc_1957	quests/quest_deserttreasure	deserttreasure.npc	medium	DT cast; near deserttreasure
+npc	1959	npc_1959	npc	mummy.npc	low	generic mummy
+npc	1965	npc_1965	npc	mummy.npc	low	generic mummy
+npc	1966	npc_1966	npc	mummy.npc	low	generic mummy
+npc	1970	npc_1970	quests/quest_deserttreasure	deserttreasure.npc	medium	DT cast; near deserttreasure
+npc	1971	npc_1971	quests/quest_deserttreasure	deserttreasure.npc	medium	DT cast; near deserttreasure
+npc	1978	npc_1978	quests/quest_icthlarin	icthlarin.npc	medium	Icthlarin cast; near icthlarin
+npc	1980	npc_1980	quests/quest_icthlarin	icthlarin.npc	medium	Icthlarin cast; near icthlarin
+npc	1981	npc_1981	quests/quest_icthlarin	icthlarin.npc	medium	Icthlarin cast; near icthlarin
+npc	1984	npc_1984	quests/quest_icthlarin	icthlarin.npc	medium	Icthlarin cast; near icthlarin
+npc	1985	npc_1985	quests/quest_icthlarin	icthlarin.npc	medium	Icthlarin cast; near icthlarin
+npc	1987	npc_1987	quests/quest_icthlarin	icthlarin.npc	medium	Icthlarin cast; near icthlarin
+npc	1988	npc_1988	quests/quest_icthlarin	icthlarin.npc	medium	Icthlarin cast; near icthlarin
+npc	1989	npc_1989	quests/quest_icthlarin	icthlarin.npc	medium	Icthlarin cast; near icthlarin
+npc	1990	npc_1990	quests/quest_icthlarin	icthlarin.npc	medium	Icthlarin cast; near icthlarin
+npc	2001	npc_2001	quests/quest_icthlarin	icthlarin.npc	medium	Icthlarin cast; near icthlarin
+npc	2002	npc_2002	quests/quest_icthlarin	icthlarin.npc	medium	Icthlarin cast; near icthlarin
+npc	2003	npc_2003	quests/quest_icthlarin	icthlarin.npc	medium	Icthlarin cast; near icthlarin
+npc	2004	npc_2004	quests/quest_icthlarin	icthlarin.npc	medium	Icthlarin cast; near icthlarin
+npc	2005	npc_2005	quests/quest_icthlarin	icthlarin.npc	medium	Icthlarin cast; near icthlarin
+npc	2006	npc_2006	quests/quest_icthlarin	icthlarin.npc	medium	Icthlarin cast; near icthlarin
+npc	2011	npc_2011	quests/quest_icthlarin	icthlarin.npc	medium	Icthlarin cast; near icthlarin
+npc	2013	npc_2013	quests/quest_icthlarin	icthlarin.npc	medium	Icthlarin cast; near icthlarin
+npc	2015	npc_2015	quests/quest_icthlarin	icthlarin.npc	medium	Icthlarin cast; near icthlarin
+npc	2016	npc_2016	quests/quest_icthlarin	icthlarin.npc	medium	Icthlarin cast; near icthlarin
+npc	2017	npc_2017	quests/quest_icthlarin	icthlarin.npc	medium	Icthlarin cast; near icthlarin
+npc	2018	npc_2018	quests/quest_icthlarin	icthlarin.npc	medium	Icthlarin cast; near icthlarin
+npc	2019	npc_2019	quests/quest_icthlarin	icthlarin.npc	medium	Icthlarin cast; near icthlarin
+npc	2020	npc_2020	quests/quest_routequest	quest_routequest.npc	medium	Myreque cast; near routequest
+npc	2021	npc_2021	quests/quest_tearsofguthix	tearsofguthix.npc	low	light creature; near tearsofguthix
+npc	2042	npc_2042	quests/quest_zogreflesheaters	zogreflesheaters.npc	medium	zogre cast; near zogre
+npc	2043	npc_2043	quests/quest_zogreflesheaters	zogreflesheaters.npc	medium	zogre cast; near zogre
+npc	2045	npc_2045	quests/quest_zogreflesheaters	zogreflesheaters.npc	medium	zogre cast; near zogre
+npc	2046	npc_2046	quests/quest_zogreflesheaters	zogreflesheaters.npc	medium	zogre cast; near zogre
+npc	2047	npc_2047	quests/quest_zogreflesheaters	zogreflesheaters.npc	medium	zogre cast; near zogre
+npc	2048	npc_2048	quests/quest_zogreflesheaters	zogreflesheaters.npc	medium	zogre cast; near zogre
+npc	2049	npc_2049	quests/quest_zogreflesheaters	zogreflesheaters.npc	medium	zogre cast; near zogre
+npc	2050	npc_2050	quests/quest_zogreflesheaters	zogreflesheaters.npc	medium	zogre cast; near zogre
+npc	2051	npc_2051	quests/quest_zogreflesheaters	zogreflesheaters.npc	medium	zogre cast; near zogre
+npc	2052	npc_2052	quests/quest_zogreflesheaters	zogreflesheaters.npc	medium	zogre cast; near zogre
+npc	2053	npc_2053	quests/quest_zogreflesheaters	zogreflesheaters.npc	medium	zogre cast; near zogre
+npc	2054	npc_2054	quests/quest_zogreflesheaters	zogreflesheaters.npc	medium	zogre cast; near zogre
+npc	2057	npc_2057	quests/quest_zogreflesheaters	zogreflesheaters.npc	medium	zogre cast; near zogre
+npc	2067	npc_2067	skill_fishing	fishing.npc	high	fishing spot
+npc	2068	npc_2068	skill_fishing	fishing.npc	high	fishing spot
+npc	2069	npc_2069	areas/dorgeshkaan	dorgeshkaan.npc	medium	cave goblins; names dorgeshkaan
+npc	2070	npc_2070	areas/dorgeshkaan	dorgeshkaan.npc	medium	cave goblins; names dorgeshkaan
+npc	2071	npc_2071	areas/dorgeshkaan	dorgeshkaan.npc	medium	cave goblins; names dorgeshkaan
+npc	2072	npc_2072	areas/dorgeshkaan	dorgeshkaan.npc	medium	cave goblins; names dorgeshkaan
+npc	2075	npc_2075	areas/dorgeshkaan	dorgeshkaan.npc	medium	cave goblins; names dorgeshkaan
+npc	2076	npc_2076	areas/dorgeshkaan	dorgeshkaan.npc	medium	cave goblins; names dorgeshkaan
+npc	2077	npc_2077	areas/dorgeshkaan	dorgeshkaan.npc	medium	cave goblins; names dorgeshkaan
+npc	2078	npc_2078	areas/dorgeshkaan	dorgeshkaan.npc	medium	cave goblins; names dorgeshkaan
+npc	2079	npc_2079	quests/quest_losttribe	losttribe.npc	medium	Lost Tribe cast
+npc	2080	npc_2080	quests/quest_losttribe	losttribe.npc	medium	Lost Tribe cast
+npc	2081	npc_2081	quests/quest_losttribe	losttribe.npc	medium	Lost Tribe cast
+npc	2083	npc_2083	quests/quest_losttribe	losttribe.npc	medium	Lost Tribe cast
+npc	2084	npc_2084	areas/dorgeshkaan	dorgeshkaan.npc	medium	cave goblins; names dorgeshkaan
+npc	2085	npc_2085	areas/dorgeshkaan	dorgeshkaan.npc	medium	cave goblins; names dorgeshkaan
+npc	2087	npc_2087	areas/dorgeshkaan	dorgeshkaan.npc	medium	cave goblins; names dorgeshkaan
+npc	2088	npc_2088	quests/quest_losttribe	losttribe.npc	medium	Lost Tribe cast
+npc	2089	npc_2089	areas/dorgeshkaan	dorgeshkaan.npc	medium	cave goblins; names dorgeshkaan
+npc	2090	npc_2090	quests/quest_losttribe	losttribe.npc	medium	Lost Tribe cast
+npc	2100	npc_2100	quests/quest_kingdomdivided	kingdomdivided.npc	medium	Keldagrim cast; names kingdomdivided
+npc	2101	npc_2101	quests/quest_kingdomdivided	kingdomdivided.npc	medium	Keldagrim cast; names kingdomdivided
+npc	2102	npc_2102	quests/quest_kingdomdivided	kingdomdivided.npc	medium	Keldagrim cast; names kingdomdivided
+npc	2103	npc_2103	quests/quest_kingdomdivided	kingdomdivided.npc	medium	Keldagrim cast; names kingdomdivided
+npc	2104	npc_2104	quests/quest_kingdomdivided	kingdomdivided.npc	medium	Keldagrim cast; names kingdomdivided
+npc	2105	npc_2105	quests/quest_kingdomdivided	kingdomdivided.npc	medium	Keldagrim cast; names kingdomdivided
+npc	2106	npc_2106	quests/quest_kingdomdivided	kingdomdivided.npc	medium	Keldagrim cast; names kingdomdivided
+npc	2107	npc_2107	quests/quest_kingdomdivided	kingdomdivided.npc	medium	Keldagrim cast; names kingdomdivided
+npc	2108	npc_2108	quests/quest_kingdomdivided	kingdomdivided.npc	medium	Keldagrim cast; names kingdomdivided
+npc	2123	npc_2123	areas/area_keldagrim	keldagrim.npc	low	Keldagrim; near keldagrim
+npc	2125	npc_2125	areas/area_keldagrim	keldagrim.npc	low	Keldagrim; near keldagrim
+npc	2129	npc_2129	quests/quest_kingdomdivided	kingdomdivided.npc	medium	Keldagrim cast; names kingdomdivided
+npc	2130	npc_2130	quests/quest_kingdomdivided	kingdomdivided.npc	medium	Keldagrim cast; names kingdomdivided
+npc	2131	npc_2131	quests/quest_kingdomdivided	kingdomdivided.npc	medium	Keldagrim cast; names kingdomdivided
+npc	2132	npc_2132	quests/quest_kingdomdivided	kingdomdivided.npc	medium	Keldagrim cast; names kingdomdivided
+npc	2133	npc_2133	quests/quest_kingdomdivided	kingdomdivided.npc	medium	Keldagrim cast; names kingdomdivided
+npc	2136	npc_2136	quests/quest_kingdomdivided	kingdomdivided.npc	medium	Keldagrim cast; names kingdomdivided
+npc	2137	npc_2137	areas/area_keldagrim	keldagrim.npc	low	Keldagrim; near keldagrim
+npc	2138	npc_2138	areas/area_keldagrim	keldagrim.npc	low	Keldagrim; near keldagrim
+npc	2139	npc_2139	areas/area_keldagrim	keldagrim.npc	low	Keldagrim; near keldagrim
+npc	2142	npc_2142	quests/quest_kingdomdivided	kingdomdivided.npc	medium	Keldagrim cast; names kingdomdivided
+npc	2143	npc_2143	quests/quest_kingdomdivided	kingdomdivided.npc	medium	Keldagrim cast; names kingdomdivided
+npc	2144	npc_2144	quests/quest_kingdomdivided	kingdomdivided.npc	medium	Keldagrim cast; names kingdomdivided
+npc	2145	npc_2145	quests/quest_kingdomdivided	kingdomdivided.npc	medium	Keldagrim cast; names kingdomdivided
+npc	2146	npc_2146	quests/quest_kingdomdivided	kingdomdivided.npc	medium	Keldagrim cast; names kingdomdivided
+npc	2147	npc_2147	quests/quest_kingdomdivided	kingdomdivided.npc	medium	Keldagrim cast; names kingdomdivided
+npc	2148	npc_2148	quests/quest_kingdomdivided	kingdomdivided.npc	medium	Keldagrim cast; names kingdomdivided
+npc	2149	npc_2149	quests/quest_kingdomdivided	kingdomdivided.npc	medium	Keldagrim cast; names kingdomdivided
+npc	2150	npc_2150	quests/quest_kingdomdivided	kingdomdivided.npc	medium	Keldagrim cast; names kingdomdivided
+npc	2154	npc_2154	quests/quest_kingdomdivided	kingdomdivided.npc	medium	Keldagrim cast; names kingdomdivided
+npc	2158	npc_2158	quests/quest_kingdomdivided	kingdomdivided.npc	medium	Keldagrim cast; names kingdomdivided
+npc	2173	npc_2173	quests/quest_kingdomdivided	kingdomdivided.npc	medium	Keldagrim cast; names kingdomdivided
+npc	2181	npc_2181	quests/quest_kingdomdivided	kingdomdivided.npc	medium	Keldagrim cast; names kingdomdivided
+npc	2185	npc_2185	quests/quest_kingdomdivided	kingdomdivided.npc	medium	Keldagrim cast; names kingdomdivided

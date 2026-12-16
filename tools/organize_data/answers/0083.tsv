@@ -1,257 +1,257 @@
 type	id	name	home_folder	home_file	confidence	reason
-obj	21580	fossil_medium_1	areas/area_fossil_island	configs/area_fossil_island.obj	medium	stem fossil_; museum and swamp items
-obj	21582	fossil_medium_2	areas/area_fossil_island	configs/area_fossil_island.obj	medium	stem fossil_; museum and swamp items
-obj	21584	fossil_medium_3	areas/area_fossil_island	configs/area_fossil_island.obj	medium	stem fossil_; museum and swamp items
-obj	21586	fossil_medium_4	areas/area_fossil_island	configs/area_fossil_island.obj	medium	stem fossil_; museum and swamp items
-obj	21588	fossil_medium_5	areas/area_fossil_island	configs/area_fossil_island.obj	medium	stem fossil_; museum and swamp items
-obj	21564	fossil_medium_unid	areas/area_fossil_island	configs/area_fossil_island.obj	medium	stem fossil_; museum and swamp items
-obj	21656	fossil_mermaid_tear	areas/area_fossil_island	configs/area_fossil_island.obj	medium	stem fossil_; museum and swamp items
-obj	21658	fossil_mermaid_tear_2	areas/area_fossil_island	configs/area_fossil_island.obj	medium	stem fossil_; museum and swamp items
-obj	21659	fossil_mermaid_tear_3	areas/area_fossil_island	configs/area_fossil_island.obj	medium	stem fossil_; museum and swamp items
-obj	21660	fossil_mermaid_tear_4	areas/area_fossil_island	configs/area_fossil_island.obj	medium	stem fossil_; museum and swamp items
-obj	21661	fossil_mermaid_tear_5	areas/area_fossil_island	configs/area_fossil_island.obj	medium	stem fossil_; museum and swamp items
-obj	21537	fossil_mine_fragment_adamantite	minigames/minigame_volcanic_mine	configs/minigame_volcanic_mine.obj	medium	stem fossil_mine; volcanic mine items
-obj	21534	fossil_mine_fragment_coal	minigames/minigame_volcanic_mine	configs/minigame_volcanic_mine.obj	medium	stem fossil_mine; volcanic mine items
-obj	21535	fossil_mine_fragment_gold	minigames/minigame_volcanic_mine	configs/minigame_volcanic_mine.obj	medium	stem fossil_mine; volcanic mine items
-obj	21532	fossil_mine_fragment_iron	minigames/minigame_volcanic_mine	configs/minigame_volcanic_mine.obj	medium	stem fossil_mine; volcanic mine items
-obj	21536	fossil_mine_fragment_mithril	minigames/minigame_volcanic_mine	configs/minigame_volcanic_mine.obj	medium	stem fossil_mine; volcanic mine items
-obj	21538	fossil_mine_fragment_runite	minigames/minigame_volcanic_mine	configs/minigame_volcanic_mine.obj	medium	stem fossil_mine; volcanic mine items
-obj	21533	fossil_mine_fragment_silver	minigames/minigame_volcanic_mine	configs/minigame_volcanic_mine.obj	medium	stem fossil_mine; volcanic mine items
-obj	21540	fossil_mine_large_rock	minigames/minigame_volcanic_mine	configs/minigame_volcanic_mine.obj	medium	stem fossil_mine; volcanic mine items
-obj	21697	fossil_mine_ultrasoil_book	minigames/minigame_volcanic_mine	configs/minigame_volcanic_mine.obj	medium	stem fossil_mine; volcanic mine items
-obj	21539	fossil_mine_water_container	minigames/minigame_volcanic_mine	configs/minigame_volcanic_mine.obj	medium	stem fossil_mine; volcanic mine items
-obj	25615	fossil_mine_water_container_dummy	minigames/minigame_volcanic_mine	configs/minigame_volcanic_mine.obj	medium	stem fossil_mine; volcanic mine items
-obj	29478	fossil_motherlode_reward_boots	minigames/minigame_motherlode	configs/motherlode.obj	medium	prospector outfit reward
-obj	29472	fossil_motherlode_reward_hat	minigames/minigame_motherlode	configs/motherlode.obj	medium	prospector outfit reward
-obj	29476	fossil_motherlode_reward_legs	minigames/minigame_motherlode	configs/motherlode.obj	medium	prospector outfit reward
-obj	29474	fossil_motherlode_reward_top	minigames/minigame_motherlode	configs/motherlode.obj	medium	prospector outfit reward
-obj	21664	fossil_note1	areas/area_fossil_island	configs/area_fossil_island.obj	medium	stem fossil_; museum and swamp items
-obj	21666	fossil_note2	areas/area_fossil_island	configs/area_fossil_island.obj	medium	stem fossil_; museum and swamp items
-obj	21668	fossil_note3	areas/area_fossil_island	configs/area_fossil_island.obj	medium	stem fossil_; museum and swamp items
-obj	21670	fossil_note4	areas/area_fossil_island	configs/area_fossil_island.obj	medium	stem fossil_; museum and swamp items
-obj	21672	fossil_note5	areas/area_fossil_island	configs/area_fossil_island.obj	medium	stem fossil_; museum and swamp items
-obj	21674	fossil_note6	areas/area_fossil_island	configs/area_fossil_island.obj	medium	stem fossil_; museum and swamp items
-obj	21676	fossil_note7	areas/area_fossil_island	configs/area_fossil_island.obj	medium	stem fossil_; museum and swamp items
-obj	21678	fossil_note8	areas/area_fossil_island	configs/area_fossil_island.obj	medium	stem fossil_; museum and swamp items
-obj	21680	fossil_note9	areas/area_fossil_island	configs/area_fossil_island.obj	medium	stem fossil_; museum and swamp items
-obj	21682	fossil_note10	areas/area_fossil_island	configs/area_fossil_island.obj	medium	stem fossil_; museum and swamp items
-obj	21662	fossil_note_book	quests/quest_bonevoyage	configs/bonevoyage.obj	medium	script quest_bonevoyage
-obj	21555	fossil_numulite	areas/area_fossil_island	configs/area_fossil_island.obj	medium	stem fossil_; museum and swamp items
-obj	21590	fossil_plant_1	areas/area_fossil_island	configs/area_fossil_island.obj	medium	stem fossil_; museum and swamp items
-obj	21592	fossil_plant_2	areas/area_fossil_island	configs/area_fossil_island.obj	medium	stem fossil_; museum and swamp items
-obj	21594	fossil_plant_3	areas/area_fossil_island	configs/area_fossil_island.obj	medium	stem fossil_; museum and swamp items
-obj	21596	fossil_plant_4	areas/area_fossil_island	configs/area_fossil_island.obj	medium	stem fossil_; museum and swamp items
-obj	21598	fossil_plant_5	areas/area_fossil_island	configs/area_fossil_island.obj	medium	stem fossil_; museum and swamp items
-obj	21655	fossil_puffer_fish	skill_fishing	configs/fishing.obj	medium	driftnet fishing catch
-obj	21545	fossil_pyrophosphite	areas/area_fossil_island	configs/area_fossil_island.obj	medium	stem fossil_; museum and swamp items
-obj	21610	fossil_rare_1	areas/area_fossil_island	configs/area_fossil_island.obj	medium	stem fossil_; museum and swamp items
-obj	21612	fossil_rare_2	areas/area_fossil_island	configs/area_fossil_island.obj	medium	stem fossil_; museum and swamp items
-obj	21614	fossil_rare_3	areas/area_fossil_island	configs/area_fossil_island.obj	medium	stem fossil_; museum and swamp items
-obj	21616	fossil_rare_4	areas/area_fossil_island	configs/area_fossil_island.obj	medium	stem fossil_; museum and swamp items
-obj	21618	fossil_rare_5	areas/area_fossil_island	configs/area_fossil_island.obj	medium	stem fossil_; museum and swamp items
-obj	21620	fossil_rare_6	areas/area_fossil_island	configs/area_fossil_island.obj	medium	stem fossil_; museum and swamp items
-obj	21568	fossil_rare_unid	areas/area_fossil_island	configs/area_fossil_island.obj	medium	stem fossil_; museum and swamp items
-obj	21570	fossil_small_1	areas/area_fossil_island	configs/area_fossil_island.obj	medium	stem fossil_; museum and swamp items
-obj	21572	fossil_small_2	areas/area_fossil_island	configs/area_fossil_island.obj	medium	stem fossil_; museum and swamp items
-obj	21574	fossil_small_3	areas/area_fossil_island	configs/area_fossil_island.obj	medium	stem fossil_; museum and swamp items
-obj	21576	fossil_small_4	areas/area_fossil_island	configs/area_fossil_island.obj	medium	stem fossil_; museum and swamp items
-obj	21578	fossil_small_5	areas/area_fossil_island	configs/area_fossil_island.obj	medium	stem fossil_; museum and swamp items
-obj	21562	fossil_small_unid	areas/area_fossil_island	configs/area_fossil_island.obj	medium	stem fossil_; museum and swamp items
-obj	21626	fossil_sulliuscep_cap	skill_woodcutting	configs/woodcutting.obj	medium	woodcutting dbrow; script skill_woodcutting
-obj	21629	fossil_swamp_diary	areas/area_fossil_island	configs/area_fossil_island.obj	medium	stem fossil_; museum and swamp items
-obj	21541	fossil_tablet_volcanoteleport	minigames/minigame_volcanic_mine	configs/minigame_volcanic_mine.obj	high	volcanic mine teleport
-obj	21622	fossil_volcanic_ash	areas/area_fossil_island	configs/area_fossil_island.obj	medium	stem fossil_; museum and swamp items
-obj	21530	fossilquest_bone_charm	quests/quest_bonevoyage	configs/bonevoyage.obj	high	stem fossilquest; script quest_bonevoyage
-obj	21531	fossilquest_potion	quests/quest_bonevoyage	configs/bonevoyage.obj	high	stem fossilquest; script quest_bonevoyage
-obj	21529	fossilquest_sawmill_agreement	quests/quest_bonevoyage	configs/bonevoyage.obj	high	stem fossilquest; script quest_bonevoyage
-obj	21528	fossilquest_sawmill_proposal	quests/quest_bonevoyage	configs/bonevoyage.obj	high	stem fossilquest; script quest_bonevoyage
-obj	4654	four_diamonds_etchings	quests/quest_deserttreasure	configs/deserttreasure.obj	high	stem four_diamonds; script deserttreasure
-obj	4655	four_diamonds_translation_primer	quests/quest_deserttreasure	configs/deserttreasure.obj	high	stem four_diamonds; script deserttreasure
-obj	13129	fremennik_boots_easy	areas/area_rellekka	configs/area_rellekka.obj	low	Fremennik sea boots; lost_property script
-obj	13132	fremennik_boots_elite	areas/area_rellekka	configs/area_rellekka.obj	low	Fremennik sea boots; lost_property script
-obj	13131	fremennik_boots_hard	areas/area_rellekka	configs/area_rellekka.obj	low	Fremennik sea boots; lost_property script
-obj	13130	fremennik_boots_medium	areas/area_rellekka	configs/area_rellekka.obj	low	Fremennik sea boots; lost_property script
-obj	35027	fremennik_graceful_kit	skill_agility	configs/graceful.obj	medium	graceful ornament kit
+obj	21580	fossil_medium_1	areas/area_fossil_island	area_fossil_island.obj	medium	stem fossil_; museum and swamp items
+obj	21582	fossil_medium_2	areas/area_fossil_island	area_fossil_island.obj	medium	stem fossil_; museum and swamp items
+obj	21584	fossil_medium_3	areas/area_fossil_island	area_fossil_island.obj	medium	stem fossil_; museum and swamp items
+obj	21586	fossil_medium_4	areas/area_fossil_island	area_fossil_island.obj	medium	stem fossil_; museum and swamp items
+obj	21588	fossil_medium_5	areas/area_fossil_island	area_fossil_island.obj	medium	stem fossil_; museum and swamp items
+obj	21564	fossil_medium_unid	areas/area_fossil_island	area_fossil_island.obj	medium	stem fossil_; museum and swamp items
+obj	21656	fossil_mermaid_tear	areas/area_fossil_island	area_fossil_island.obj	medium	stem fossil_; museum and swamp items
+obj	21658	fossil_mermaid_tear_2	areas/area_fossil_island	area_fossil_island.obj	medium	stem fossil_; museum and swamp items
+obj	21659	fossil_mermaid_tear_3	areas/area_fossil_island	area_fossil_island.obj	medium	stem fossil_; museum and swamp items
+obj	21660	fossil_mermaid_tear_4	areas/area_fossil_island	area_fossil_island.obj	medium	stem fossil_; museum and swamp items
+obj	21661	fossil_mermaid_tear_5	areas/area_fossil_island	area_fossil_island.obj	medium	stem fossil_; museum and swamp items
+obj	21537	fossil_mine_fragment_adamantite	minigames/minigame_volcanic_mine	minigame_volcanic_mine.obj	medium	stem fossil_mine; volcanic mine items
+obj	21534	fossil_mine_fragment_coal	minigames/minigame_volcanic_mine	minigame_volcanic_mine.obj	medium	stem fossil_mine; volcanic mine items
+obj	21535	fossil_mine_fragment_gold	minigames/minigame_volcanic_mine	minigame_volcanic_mine.obj	medium	stem fossil_mine; volcanic mine items
+obj	21532	fossil_mine_fragment_iron	minigames/minigame_volcanic_mine	minigame_volcanic_mine.obj	medium	stem fossil_mine; volcanic mine items
+obj	21536	fossil_mine_fragment_mithril	minigames/minigame_volcanic_mine	minigame_volcanic_mine.obj	medium	stem fossil_mine; volcanic mine items
+obj	21538	fossil_mine_fragment_runite	minigames/minigame_volcanic_mine	minigame_volcanic_mine.obj	medium	stem fossil_mine; volcanic mine items
+obj	21533	fossil_mine_fragment_silver	minigames/minigame_volcanic_mine	minigame_volcanic_mine.obj	medium	stem fossil_mine; volcanic mine items
+obj	21540	fossil_mine_large_rock	minigames/minigame_volcanic_mine	minigame_volcanic_mine.obj	medium	stem fossil_mine; volcanic mine items
+obj	21697	fossil_mine_ultrasoil_book	minigames/minigame_volcanic_mine	minigame_volcanic_mine.obj	medium	stem fossil_mine; volcanic mine items
+obj	21539	fossil_mine_water_container	minigames/minigame_volcanic_mine	minigame_volcanic_mine.obj	medium	stem fossil_mine; volcanic mine items
+obj	25615	fossil_mine_water_container_dummy	minigames/minigame_volcanic_mine	minigame_volcanic_mine.obj	medium	stem fossil_mine; volcanic mine items
+obj	29478	fossil_motherlode_reward_boots	minigames/minigame_motherlode	motherlode.obj	medium	prospector outfit reward
+obj	29472	fossil_motherlode_reward_hat	minigames/minigame_motherlode	motherlode.obj	medium	prospector outfit reward
+obj	29476	fossil_motherlode_reward_legs	minigames/minigame_motherlode	motherlode.obj	medium	prospector outfit reward
+obj	29474	fossil_motherlode_reward_top	minigames/minigame_motherlode	motherlode.obj	medium	prospector outfit reward
+obj	21664	fossil_note1	areas/area_fossil_island	area_fossil_island.obj	medium	stem fossil_; museum and swamp items
+obj	21666	fossil_note2	areas/area_fossil_island	area_fossil_island.obj	medium	stem fossil_; museum and swamp items
+obj	21668	fossil_note3	areas/area_fossil_island	area_fossil_island.obj	medium	stem fossil_; museum and swamp items
+obj	21670	fossil_note4	areas/area_fossil_island	area_fossil_island.obj	medium	stem fossil_; museum and swamp items
+obj	21672	fossil_note5	areas/area_fossil_island	area_fossil_island.obj	medium	stem fossil_; museum and swamp items
+obj	21674	fossil_note6	areas/area_fossil_island	area_fossil_island.obj	medium	stem fossil_; museum and swamp items
+obj	21676	fossil_note7	areas/area_fossil_island	area_fossil_island.obj	medium	stem fossil_; museum and swamp items
+obj	21678	fossil_note8	areas/area_fossil_island	area_fossil_island.obj	medium	stem fossil_; museum and swamp items
+obj	21680	fossil_note9	areas/area_fossil_island	area_fossil_island.obj	medium	stem fossil_; museum and swamp items
+obj	21682	fossil_note10	areas/area_fossil_island	area_fossil_island.obj	medium	stem fossil_; museum and swamp items
+obj	21662	fossil_note_book	quests/quest_bonevoyage	bonevoyage.obj	medium	script quest_bonevoyage
+obj	21555	fossil_numulite	areas/area_fossil_island	area_fossil_island.obj	medium	stem fossil_; museum and swamp items
+obj	21590	fossil_plant_1	areas/area_fossil_island	area_fossil_island.obj	medium	stem fossil_; museum and swamp items
+obj	21592	fossil_plant_2	areas/area_fossil_island	area_fossil_island.obj	medium	stem fossil_; museum and swamp items
+obj	21594	fossil_plant_3	areas/area_fossil_island	area_fossil_island.obj	medium	stem fossil_; museum and swamp items
+obj	21596	fossil_plant_4	areas/area_fossil_island	area_fossil_island.obj	medium	stem fossil_; museum and swamp items
+obj	21598	fossil_plant_5	areas/area_fossil_island	area_fossil_island.obj	medium	stem fossil_; museum and swamp items
+obj	21655	fossil_puffer_fish	skill_fishing	fishing.obj	medium	driftnet fishing catch
+obj	21545	fossil_pyrophosphite	areas/area_fossil_island	area_fossil_island.obj	medium	stem fossil_; museum and swamp items
+obj	21610	fossil_rare_1	areas/area_fossil_island	area_fossil_island.obj	medium	stem fossil_; museum and swamp items
+obj	21612	fossil_rare_2	areas/area_fossil_island	area_fossil_island.obj	medium	stem fossil_; museum and swamp items
+obj	21614	fossil_rare_3	areas/area_fossil_island	area_fossil_island.obj	medium	stem fossil_; museum and swamp items
+obj	21616	fossil_rare_4	areas/area_fossil_island	area_fossil_island.obj	medium	stem fossil_; museum and swamp items
+obj	21618	fossil_rare_5	areas/area_fossil_island	area_fossil_island.obj	medium	stem fossil_; museum and swamp items
+obj	21620	fossil_rare_6	areas/area_fossil_island	area_fossil_island.obj	medium	stem fossil_; museum and swamp items
+obj	21568	fossil_rare_unid	areas/area_fossil_island	area_fossil_island.obj	medium	stem fossil_; museum and swamp items
+obj	21570	fossil_small_1	areas/area_fossil_island	area_fossil_island.obj	medium	stem fossil_; museum and swamp items
+obj	21572	fossil_small_2	areas/area_fossil_island	area_fossil_island.obj	medium	stem fossil_; museum and swamp items
+obj	21574	fossil_small_3	areas/area_fossil_island	area_fossil_island.obj	medium	stem fossil_; museum and swamp items
+obj	21576	fossil_small_4	areas/area_fossil_island	area_fossil_island.obj	medium	stem fossil_; museum and swamp items
+obj	21578	fossil_small_5	areas/area_fossil_island	area_fossil_island.obj	medium	stem fossil_; museum and swamp items
+obj	21562	fossil_small_unid	areas/area_fossil_island	area_fossil_island.obj	medium	stem fossil_; museum and swamp items
+obj	21626	fossil_sulliuscep_cap	skill_woodcutting	woodcutting.obj	medium	woodcutting dbrow; script skill_woodcutting
+obj	21629	fossil_swamp_diary	areas/area_fossil_island	area_fossil_island.obj	medium	stem fossil_; museum and swamp items
+obj	21541	fossil_tablet_volcanoteleport	minigames/minigame_volcanic_mine	minigame_volcanic_mine.obj	high	volcanic mine teleport
+obj	21622	fossil_volcanic_ash	areas/area_fossil_island	area_fossil_island.obj	medium	stem fossil_; museum and swamp items
+obj	21530	fossilquest_bone_charm	quests/quest_bonevoyage	bonevoyage.obj	high	stem fossilquest; script quest_bonevoyage
+obj	21531	fossilquest_potion	quests/quest_bonevoyage	bonevoyage.obj	high	stem fossilquest; script quest_bonevoyage
+obj	21529	fossilquest_sawmill_agreement	quests/quest_bonevoyage	bonevoyage.obj	high	stem fossilquest; script quest_bonevoyage
+obj	21528	fossilquest_sawmill_proposal	quests/quest_bonevoyage	bonevoyage.obj	high	stem fossilquest; script quest_bonevoyage
+obj	4654	four_diamonds_etchings	quests/quest_deserttreasure	deserttreasure.obj	high	stem four_diamonds; script deserttreasure
+obj	4655	four_diamonds_translation_primer	quests/quest_deserttreasure	deserttreasure.obj	high	stem four_diamonds; script deserttreasure
+obj	13129	fremennik_boots_easy	areas/area_rellekka	area_rellekka.obj	low	Fremennik sea boots; lost_property script
+obj	13132	fremennik_boots_elite	areas/area_rellekka	area_rellekka.obj	low	Fremennik sea boots; lost_property script
+obj	13131	fremennik_boots_hard	areas/area_rellekka	area_rellekka.obj	low	Fremennik sea boots; lost_property script
+obj	13130	fremennik_boots_medium	areas/area_rellekka	area_rellekka.obj	low	Fremennik sea boots; lost_property script
+obj	35027	fremennik_graceful_kit	skill_agility	graceful.obj	medium	graceful ornament kit
 obj	23246	fremennik_kilt	stay	-	high	no evidence
-obj	35029	fremennik_sail_kit	sailing	configs/sailing.obj	medium	sailing boat sail dbrows
+obj	35029	fremennik_sail_kit	sailing	sailing.obj	medium	sailing boat sail dbrows
 obj	27462	fresh_start_helper	stay	-	high	no evidence
-obj	10841	fris_pie	quests/quest_thefremennikisles	configs/thefremennikisles.obj	high	stem fris; script thefremennikisles
-obj	10839	frisd_jester_boots	quests/quest_thefremennikisles	configs/thefremennikisles.obj	high	stem fris; script thefremennikisles
-obj	10836	frisd_jester_hat	quests/quest_thefremennikisles	configs/thefremennikisles.obj	high	stem fris; script thefremennikisles
-obj	10838	frisd_jester_legs	quests/quest_thefremennikisles	configs/thefremennikisles.obj	high	stem fris; script thefremennikisles
-obj	10837	frisd_jester_top	quests/quest_thefremennikisles	configs/thefremennikisles.obj	high	stem fris; script thefremennikisles
-obj	10840	frisd_jesterstick	quests/quest_thefremennikisles	configs/thefremennikisles.obj	high	stem fris; script thefremennikisles
-loc	1586	palacedoor_l	doors	configs/doors.loc	medium	owner openpalacedoor_l in doors
-loc	6280	castlewars_saradomin_spawnladder	minigames/minigame_castlewars	configs/castlewars.loc	medium	stem castlewars; ladder
+obj	10841	fris_pie	quests/quest_thefremennikisles	thefremennikisles.obj	high	stem fris; script thefremennikisles
+obj	10839	frisd_jester_boots	quests/quest_thefremennikisles	thefremennikisles.obj	high	stem fris; script thefremennikisles
+obj	10836	frisd_jester_hat	quests/quest_thefremennikisles	thefremennikisles.obj	high	stem fris; script thefremennikisles
+obj	10838	frisd_jester_legs	quests/quest_thefremennikisles	thefremennikisles.obj	high	stem fris; script thefremennikisles
+obj	10837	frisd_jester_top	quests/quest_thefremennikisles	thefremennikisles.obj	high	stem fris; script thefremennikisles
+obj	10840	frisd_jesterstick	quests/quest_thefremennikisles	thefremennikisles.obj	high	stem fris; script thefremennikisles
+loc	1586	palacedoor_l	doors	doors.loc	medium	owner openpalacedoor_l in doors
+loc	6280	castlewars_saradomin_spawnladder	minigames/minigame_castlewars	castlewars.loc	medium	stem castlewars; ladder
 varp	1535	varp_mistmyst_main	stay	-	high	no evidence
-npc	5850	fairy_godfather_multi	quests/quest_fairytale1	configs/fairytale1.npc	medium	scripts fairytale1 and 2; Zanaris
-obj	4935	barrows_karil_weapon_75	minigames/minigame_barrows	configs/barrows.obj	medium	stem barrows_karil
-loc	7142	fai_varrock_bearpit_trapdoor	quests/quest_itwatchtower	configs/quest_itwatchtower.loc	medium	LostCity itwatchtower; Varrock
-obj	10830	frisd_reciept	quests/quest_thefremennikisles	configs/thefremennikisles.obj	high	stem fris; script thefremennikisles
-obj	10831	frisd_taxbag_empty	quests/quest_thefremennikisles	configs/thefremennikisles.obj	high	stem fris; script thefremennikisles
-obj	10835	frisd_taxbag_bulging	quests/quest_thefremennikisles	configs/thefremennikisles.obj	high	stem fris; script thefremennikisles
-obj	10834	frisd_taxbag_hefty	quests/quest_thefremennikisles	configs/thefremennikisles.obj	high	stem fris; script thefremennikisles
-obj	10832	frisd_taxbag_light	quests/quest_thefremennikisles	configs/thefremennikisles.obj	high	stem fris; script thefremennikisles
-obj	10833	frisd_taxbag_normal	quests/quest_thefremennikisles	configs/thefremennikisles.obj	high	stem fris; script thefremennikisles
-obj	10829	frisd_trade	quests/quest_thefremennikisles	configs/thefremennikisles.obj	high	stem fris; script thefremennikisles
-obj	10842	frisr_trollkinghead	quests/quest_thefremennikisles	configs/thefremennikisles.obj	high	stem fris; script thefremennikisles
-obj	28986	frog_quest_letter	quests/quest_ribbitingtale	configs/ribbitingtale.obj	high	stem frog_quest; script ribbitingtale
-obj	28987	frog_quest_plushy	quests/quest_ribbitingtale	configs/ribbitingtale.obj	high	stem frog_quest; script ribbitingtale
+npc	5850	fairy_godfather_multi	quests/quest_fairytale1	fairytale1.npc	medium	scripts fairytale1 and 2; Zanaris
+obj	4935	barrows_karil_weapon_75	minigames/minigame_barrows	barrows.obj	medium	stem barrows_karil
+loc	7142	fai_varrock_bearpit_trapdoor	quests/quest_itwatchtower	quest_itwatchtower.loc	medium	LostCity itwatchtower; Varrock
+obj	10830	frisd_reciept	quests/quest_thefremennikisles	thefremennikisles.obj	high	stem fris; script thefremennikisles
+obj	10831	frisd_taxbag_empty	quests/quest_thefremennikisles	thefremennikisles.obj	high	stem fris; script thefremennikisles
+obj	10835	frisd_taxbag_bulging	quests/quest_thefremennikisles	thefremennikisles.obj	high	stem fris; script thefremennikisles
+obj	10834	frisd_taxbag_hefty	quests/quest_thefremennikisles	thefremennikisles.obj	high	stem fris; script thefremennikisles
+obj	10832	frisd_taxbag_light	quests/quest_thefremennikisles	thefremennikisles.obj	high	stem fris; script thefremennikisles
+obj	10833	frisd_taxbag_normal	quests/quest_thefremennikisles	thefremennikisles.obj	high	stem fris; script thefremennikisles
+obj	10829	frisd_trade	quests/quest_thefremennikisles	thefremennikisles.obj	high	stem fris; script thefremennikisles
+obj	10842	frisr_trollkinghead	quests/quest_thefremennikisles	thefremennikisles.obj	high	stem fris; script thefremennikisles
+obj	28986	frog_quest_letter	quests/quest_ribbitingtale	ribbitingtale.obj	high	stem frog_quest; script ribbitingtale
+obj	28987	frog_quest_plushy	quests/quest_ribbitingtale	ribbitingtale.obj	high	stem frog_quest; script ribbitingtale
 obj	23288	frog_slippers	stay	-	high	no evidence
-obj	31729	frost_dragon_bones	general	configs/bones.obj	medium	bones shared by drops and slayer
+obj	31729	frost_dragon_bones	general	bones.obj	medium	bones shared by drops and slayer
 obj	27622	frozen_cache	stay	-	high	no evidence
 obj	29895	frozen_tear	stay	-	high	no evidence
-obj	948	fur	general	configs/fur.obj	medium	used by many quests and tables
+obj	948	fur	general	fur.obj	medium	used by many quests and tables
 obj	12526	fury_kit	stay	-	high	no evidence
 obj	12436	fury_ornament	stay	-	high	no evidence
-obj	25147	ga_bloodhead	quests/quest_gettingahead	configs/gettingahead.obj	high	stem ga_; script gettingahead
-obj	25150	ga_bloodhead_large	quests/quest_gettingahead	configs/gettingahead.obj	high	stem ga_; script gettingahead
-obj	25145	ga_clayhead	quests/quest_gettingahead	configs/gettingahead.obj	high	stem ga_; script gettingahead
-obj	25148	ga_clayhead_large	quests/quest_gettingahead	configs/gettingahead.obj	high	stem ga_; script gettingahead
-obj	25146	ga_furhead	quests/quest_gettingahead	configs/gettingahead.obj	high	stem ga_; script gettingahead
-obj	25149	ga_furhead_large	quests/quest_gettingahead	configs/gettingahead.obj	high	stem ga_; script gettingahead
-obj	25152	ga_journal	quests/quest_gettingahead	configs/gettingahead.obj	high	stem ga_; script gettingahead
-obj	25151	ga_mounted_head	quests/quest_gettingahead	configs/gettingahead.obj	high	stem ga_; script gettingahead
+obj	25147	ga_bloodhead	quests/quest_gettingahead	gettingahead.obj	high	stem ga_; script gettingahead
+obj	25150	ga_bloodhead_large	quests/quest_gettingahead	gettingahead.obj	high	stem ga_; script gettingahead
+obj	25145	ga_clayhead	quests/quest_gettingahead	gettingahead.obj	high	stem ga_; script gettingahead
+obj	25148	ga_clayhead_large	quests/quest_gettingahead	gettingahead.obj	high	stem ga_; script gettingahead
+obj	25146	ga_furhead	quests/quest_gettingahead	gettingahead.obj	high	stem ga_; script gettingahead
+obj	25149	ga_furhead_large	quests/quest_gettingahead	gettingahead.obj	high	stem ga_; script gettingahead
+obj	25152	ga_journal	quests/quest_gettingahead	gettingahead.obj	high	stem ga_; script gettingahead
+obj	25151	ga_mounted_head	quests/quest_gettingahead	gettingahead.obj	high	stem ga_; script gettingahead
 obj	8989	game_brew_instruction_book	stay	-	high	no evidence
 obj	8990	game_brew_instruction_book_dummy	stay	-	high	no evidence
-obj	20479	game_pest_archer_helm_broken	minigames/minigame_pestcontrol	configs/pestcontrol.obj	high	stem game_pest; void knight gear
-obj	24184	game_pest_archer_helm_trouver	minigames/minigame_pestcontrol	configs/pestcontrol.obj	high	stem game_pest; void knight gear
-obj	33472	game_pest_archer_helm_trouver_broken	minigames/minigame_pestcontrol	configs/pestcontrol.obj	high	stem game_pest; void knight gear
-obj	33474	game_pest_archer_helm_trouver_mangled	minigames/minigame_pestcontrol	configs/pestcontrol.obj	high	stem game_pest; void knight gear
-obj	20477	game_pest_mage_helm_broken	minigames/minigame_pestcontrol	configs/pestcontrol.obj	high	stem game_pest; void knight gear
-obj	24183	game_pest_mage_helm_trouver	minigames/minigame_pestcontrol	configs/pestcontrol.obj	high	stem game_pest; void knight gear
-obj	33468	game_pest_mage_helm_trouver_broken	minigames/minigame_pestcontrol	configs/pestcontrol.obj	high	stem game_pest; void knight gear
-obj	33470	game_pest_mage_helm_trouver_mangled	minigames/minigame_pestcontrol	configs/pestcontrol.obj	high	stem game_pest; void knight gear
-obj	20481	game_pest_melee_helm_broken	minigames/minigame_pestcontrol	configs/pestcontrol.obj	high	stem game_pest; void knight gear
-obj	24185	game_pest_melee_helm_trouver	minigames/minigame_pestcontrol	configs/pestcontrol.obj	high	stem game_pest; void knight gear
-obj	33464	game_pest_melee_helm_trouver_broken	minigames/minigame_pestcontrol	configs/pestcontrol.obj	high	stem game_pest; void knight gear
-obj	33466	game_pest_melee_helm_trouver_mangled	minigames/minigame_pestcontrol	configs/pestcontrol.obj	high	stem game_pest; void knight gear
-obj	6457	garden_delphinium_seed	quests/quest_gardenoftranquility	configs/gardenoftranquility.obj	high	stem garden_; script gardenoftranquility
-obj	6479	garden_list	quests/quest_gardenoftranquility	configs/gardenoftranquility.obj	high	stem garden_; script gardenoftranquility
-obj	6458	garden_orchid_pink_seed	quests/quest_gardenoftranquility	configs/gardenoftranquility.obj	high	stem garden_; script gardenoftranquility
-obj	6459	garden_orchid_yellow_seed	quests/quest_gardenoftranquility	configs/gardenoftranquility.obj	high	stem garden_; script gardenoftranquility
-obj	7178	garden_pie	skill_cooking	configs/pies.obj	medium	pie; same family as half pies
-obj	6455	garden_rosebush_seed_pink	quests/quest_gardenoftranquility	configs/gardenoftranquility.obj	high	stem garden_; script gardenoftranquility
-obj	6454	garden_rosebush_seed_red	quests/quest_gardenoftranquility	configs/gardenoftranquility.obj	high	stem garden_; script gardenoftranquility
-obj	6453	garden_rosebush_seed_white	quests/quest_gardenoftranquility	configs/gardenoftranquility.obj	high	stem garden_; script gardenoftranquility
-obj	6460	garden_snowdrop_seed	quests/quest_gardenoftranquility	configs/gardenoftranquility.obj	high	stem garden_; script gardenoftranquility
-obj	6478	garden_trolley_obj	quests/quest_gardenoftranquility	configs/gardenoftranquility.obj	high	stem garden_; script gardenoftranquility
-obj	6456	garden_vine_seed	quests/quest_gardenoftranquility	configs/gardenoftranquility.obj	high	stem garden_; script gardenoftranquility
-obj	6469	garden_white_tree_fruit	quests/quest_gardenoftranquility	configs/gardenoftranquility.obj	high	stem garden_; script gardenoftranquility
-obj	6464	garden_white_tree_plantpot_sapling	quests/quest_gardenoftranquility	configs/gardenoftranquility.obj	high	stem garden_; script gardenoftranquility
-obj	6462	garden_white_tree_plantpot_shoot	quests/quest_gardenoftranquility	configs/gardenoftranquility.obj	high	stem garden_; script gardenoftranquility
-obj	6463	garden_white_tree_plantpot_shoot_watered	quests/quest_gardenoftranquility	configs/gardenoftranquility.obj	high	stem garden_; script gardenoftranquility
-obj	6461	garden_white_tree_shoot	quests/quest_gardenoftranquility	configs/gardenoftranquility.obj	high	stem garden_; script gardenoftranquility
+obj	20479	game_pest_archer_helm_broken	minigames/minigame_pestcontrol	pestcontrol.obj	high	stem game_pest; void knight gear
+obj	24184	game_pest_archer_helm_trouver	minigames/minigame_pestcontrol	pestcontrol.obj	high	stem game_pest; void knight gear
+obj	33472	game_pest_archer_helm_trouver_broken	minigames/minigame_pestcontrol	pestcontrol.obj	high	stem game_pest; void knight gear
+obj	33474	game_pest_archer_helm_trouver_mangled	minigames/minigame_pestcontrol	pestcontrol.obj	high	stem game_pest; void knight gear
+obj	20477	game_pest_mage_helm_broken	minigames/minigame_pestcontrol	pestcontrol.obj	high	stem game_pest; void knight gear
+obj	24183	game_pest_mage_helm_trouver	minigames/minigame_pestcontrol	pestcontrol.obj	high	stem game_pest; void knight gear
+obj	33468	game_pest_mage_helm_trouver_broken	minigames/minigame_pestcontrol	pestcontrol.obj	high	stem game_pest; void knight gear
+obj	33470	game_pest_mage_helm_trouver_mangled	minigames/minigame_pestcontrol	pestcontrol.obj	high	stem game_pest; void knight gear
+obj	20481	game_pest_melee_helm_broken	minigames/minigame_pestcontrol	pestcontrol.obj	high	stem game_pest; void knight gear
+obj	24185	game_pest_melee_helm_trouver	minigames/minigame_pestcontrol	pestcontrol.obj	high	stem game_pest; void knight gear
+obj	33464	game_pest_melee_helm_trouver_broken	minigames/minigame_pestcontrol	pestcontrol.obj	high	stem game_pest; void knight gear
+obj	33466	game_pest_melee_helm_trouver_mangled	minigames/minigame_pestcontrol	pestcontrol.obj	high	stem game_pest; void knight gear
+obj	6457	garden_delphinium_seed	quests/quest_gardenoftranquility	gardenoftranquility.obj	high	stem garden_; script gardenoftranquility
+obj	6479	garden_list	quests/quest_gardenoftranquility	gardenoftranquility.obj	high	stem garden_; script gardenoftranquility
+obj	6458	garden_orchid_pink_seed	quests/quest_gardenoftranquility	gardenoftranquility.obj	high	stem garden_; script gardenoftranquility
+obj	6459	garden_orchid_yellow_seed	quests/quest_gardenoftranquility	gardenoftranquility.obj	high	stem garden_; script gardenoftranquility
+obj	7178	garden_pie	skill_cooking	pies.obj	medium	pie; same family as half pies
+obj	6455	garden_rosebush_seed_pink	quests/quest_gardenoftranquility	gardenoftranquility.obj	high	stem garden_; script gardenoftranquility
+obj	6454	garden_rosebush_seed_red	quests/quest_gardenoftranquility	gardenoftranquility.obj	high	stem garden_; script gardenoftranquility
+obj	6453	garden_rosebush_seed_white	quests/quest_gardenoftranquility	gardenoftranquility.obj	high	stem garden_; script gardenoftranquility
+obj	6460	garden_snowdrop_seed	quests/quest_gardenoftranquility	gardenoftranquility.obj	high	stem garden_; script gardenoftranquility
+obj	6478	garden_trolley_obj	quests/quest_gardenoftranquility	gardenoftranquility.obj	high	stem garden_; script gardenoftranquility
+obj	6456	garden_vine_seed	quests/quest_gardenoftranquility	gardenoftranquility.obj	high	stem garden_; script gardenoftranquility
+obj	6469	garden_white_tree_fruit	quests/quest_gardenoftranquility	gardenoftranquility.obj	high	stem garden_; script gardenoftranquility
+obj	6464	garden_white_tree_plantpot_sapling	quests/quest_gardenoftranquility	gardenoftranquility.obj	high	stem garden_; script gardenoftranquility
+obj	6462	garden_white_tree_plantpot_shoot	quests/quest_gardenoftranquility	gardenoftranquility.obj	high	stem garden_; script gardenoftranquility
+obj	6463	garden_white_tree_plantpot_shoot_watered	quests/quest_gardenoftranquility	gardenoftranquility.obj	high	stem garden_; script gardenoftranquility
+obj	6461	garden_white_tree_shoot	quests/quest_gardenoftranquility	gardenoftranquility.obj	high	stem garden_; script gardenoftranquility
 obj	5345	gardening_boots	stay	-	high	no evidence
-obj	5325	gardening_trowel	skill_farming	configs/farming.obj	medium	farming tool
-obj	1550	garlic	general	configs/garlic.obj	medium	shared by many quests and herblore
+obj	5325	gardening_trowel	skill_farming	farming.obj	medium	farming tool
+obj	1550	garlic	general	garlic.obj	medium	shared by many quests and herblore
 obj	33537	garlic_cocktail	stay	-	high	no evidence
-obj	28646	gathering_event_bees_smokercanister	forestry	configs/forestry.obj	high	stem gathering_event; hint forestry
-obj	28644	gathering_event_bees_smokerfuel	forestry	configs/forestry.obj	high	stem gathering_event; hint forestry
-obj	28651	gathering_event_enchanted_ritual_charm	forestry	configs/forestry.obj	high	stem gathering_event; hint forestry
-obj	28653	gathering_event_enchanted_ritual_circlet	forestry	configs/forestry.obj	high	stem gathering_event; hint forestry
-obj	28655	gathering_event_enchanted_ritual_garland	forestry	configs/forestry.obj	high	stem gathering_event; hint forestry
-obj	28184	gathering_event_flowering_tree_beestick	forestry	configs/forestry.obj	high	stem gathering_event; hint forestry
-obj	28186	gathering_event_flowering_tree_beestick2	forestry	configs/forestry.obj	high	stem gathering_event; hint forestry
-obj	28187	gathering_event_flowering_tree_beestick3	forestry	configs/forestry.obj	high	stem gathering_event; hint forestry
-obj	28188	gathering_event_flowering_tree_beestick4	forestry	configs/forestry.obj	high	stem gathering_event; hint forestry
-obj	28189	gathering_event_flowering_tree_beestick5	forestry	configs/forestry.obj	high	stem gathering_event; hint forestry
-obj	28192	gathering_event_flowering_tree_pollen	forestry	configs/forestry.obj	high	stem gathering_event; hint forestry
-obj	28190	gathering_event_flowering_tree_powderedpollen	forestry	configs/forestry.obj	high	stem gathering_event; hint forestry
-obj	28179	gathering_event_leprechaun_charm	forestry	configs/forestry.obj	high	stem gathering_event; hint forestry
-obj	28181	gathering_event_leprechaun_insignia	forestry	configs/forestry.obj	high	stem gathering_event; hint forestry
-obj	28661	gathering_event_pheasant_egg01	forestry	configs/forestry.obj	high	stem gathering_event; hint forestry
-obj	28659	gathering_event_pheasant_egg_cradle	forestry	configs/forestry.obj	high	stem gathering_event; hint forestry
-obj	28657	gathering_event_pheasant_egg_spoon	forestry	configs/forestry.obj	high	stem gathering_event; hint forestry
-obj	28665	gathering_event_poachers_disarmer	forestry	configs/forestry.obj	high	stem gathering_event; hint forestry
-obj	28667	gathering_event_poachers_disarmer_blueprint	forestry	configs/forestry.obj	high	stem gathering_event; hint forestry
-obj	28183	gathering_event_sapling_mulch	forestry	configs/forestry.obj	high	stem gathering_event; hint forestry
-obj	28648	gathering_event_sapling_mulch_stage1	forestry	configs/forestry.obj	high	stem gathering_event; hint forestry
-obj	28649	gathering_event_sapling_mulch_stage2	forestry	configs/forestry.obj	high	stem gathering_event; hint forestry
-obj	28650	gathering_event_sapling_mulch_stage3	forestry	configs/forestry.obj	high	stem gathering_event; hint forestry
-obj	23878	gauntlet_bark	minigames/minigame_gauntlet	configs/gauntlet.obj	high	stem gauntlet; script minigame_gauntlet
-obj	23838	gauntlet_bark_hm	minigames/minigame_gauntlet	configs/gauntlet.obj	high	stem gauntlet; script minigame_gauntlet
-obj	23873	gauntlet_burnt_food	minigames/minigame_gauntlet	configs/gauntlet.obj	high	stem gauntlet; script minigame_gauntlet
-obj	23889	gauntlet_chestplate_t1	minigames/minigame_gauntlet	configs/gauntlet.obj	high	stem gauntlet; script minigame_gauntlet
-obj	23890	gauntlet_chestplate_t2	minigames/minigame_gauntlet	configs/gauntlet.obj	high	stem gauntlet; script minigame_gauntlet
-obj	23891	gauntlet_chestplate_t3	minigames/minigame_gauntlet	configs/gauntlet.obj	high	stem gauntlet; script minigame_gauntlet
-obj	23843	gauntlet_chestplate_t1_hm	minigames/minigame_gauntlet	configs/gauntlet.obj	high	stem gauntlet; script minigame_gauntlet
-obj	23844	gauntlet_chestplate_t2_hm	minigames/minigame_gauntlet	configs/gauntlet.obj	high	stem gauntlet; script minigame_gauntlet
-obj	23845	gauntlet_chestplate_t3_hm	minigames/minigame_gauntlet	configs/gauntlet.obj	high	stem gauntlet; script minigame_gauntlet
-obj	25960	gauntlet_combo_food	minigames/minigame_gauntlet	configs/gauntlet.obj	high	stem gauntlet; script minigame_gauntlet
-obj	25958	gauntlet_combo_food_hm	minigames/minigame_gauntlet	configs/gauntlet.obj	high	stem gauntlet; script minigame_gauntlet
-obj	23866	gauntlet_crystal_shard	minigames/minigame_gauntlet	configs/gauntlet.obj	high	stem gauntlet; script minigame_gauntlet
-obj	23867	gauntlet_crystal_shard_crushed	minigames/minigame_gauntlet	configs/gauntlet.obj	high	stem gauntlet; script minigame_gauntlet
-obj	23830	gauntlet_crystal_shard_crushed_hm	minigames/minigame_gauntlet	configs/gauntlet.obj	high	stem gauntlet; script minigame_gauntlet
-obj	23824	gauntlet_crystal_shard_hm	minigames/minigame_gauntlet	configs/gauntlet.obj	high	stem gauntlet; script minigame_gauntlet
-obj	23825	gauntlet_crystal_shard_hm_2	minigames/minigame_gauntlet	configs/gauntlet.obj	high	stem gauntlet; script minigame_gauntlet
-obj	23826	gauntlet_crystal_shard_hm_3	minigames/minigame_gauntlet	configs/gauntlet.obj	high	stem gauntlet; script minigame_gauntlet
-obj	23827	gauntlet_crystal_shard_hm_4	minigames/minigame_gauntlet	configs/gauntlet.obj	high	stem gauntlet; script minigame_gauntlet
-obj	23828	gauntlet_crystal_shard_hm_5	minigames/minigame_gauntlet	configs/gauntlet.obj	high	stem gauntlet; script minigame_gauntlet
-obj	23829	gauntlet_crystal_shard_hm_25	minigames/minigame_gauntlet	configs/gauntlet.obj	high	stem gauntlet; script minigame_gauntlet
-obj	23859	gauntlet_crystalline_cape	minigames/minigame_gauntlet	configs/gauntlet.obj	high	stem gauntlet; script minigame_gauntlet
-obj	25961	gauntlet_escape_crystal	minigames/minigame_gauntlet	configs/gauntlet.obj	high	stem gauntlet; script minigame_gauntlet
-obj	25959	gauntlet_escape_crystal_hm	minigames/minigame_gauntlet	configs/gauntlet.obj	high	stem gauntlet; script minigame_gauntlet
-obj	23876	gauntlet_fibre	minigames/minigame_gauntlet	configs/gauntlet.obj	high	stem gauntlet; script minigame_gauntlet
-obj	23836	gauntlet_fibre_hm	minigames/minigame_gauntlet	configs/gauntlet.obj	high	stem gauntlet; script minigame_gauntlet
-obj	23874	gauntlet_food	minigames/minigame_gauntlet	configs/gauntlet.obj	high	stem gauntlet; script minigame_gauntlet
-obj	23871	gauntlet_generic_component	minigames/minigame_gauntlet	configs/gauntlet.obj	high	stem gauntlet; script minigame_gauntlet
-obj	23834	gauntlet_generic_component_hm	minigames/minigame_gauntlet	configs/gauntlet.obj	high	stem gauntlet; script minigame_gauntlet
-obj	23886	gauntlet_helmet_t1	minigames/minigame_gauntlet	configs/gauntlet.obj	high	stem gauntlet; script minigame_gauntlet
-obj	23887	gauntlet_helmet_t2	minigames/minigame_gauntlet	configs/gauntlet.obj	high	stem gauntlet; script minigame_gauntlet
-obj	23888	gauntlet_helmet_t3	minigames/minigame_gauntlet	configs/gauntlet.obj	high	stem gauntlet; script minigame_gauntlet
-obj	23840	gauntlet_helmet_t1_hm	minigames/minigame_gauntlet	configs/gauntlet.obj	high	stem gauntlet; script minigame_gauntlet
-obj	23841	gauntlet_helmet_t2_hm	minigames/minigame_gauntlet	configs/gauntlet.obj	high	stem gauntlet; script minigame_gauntlet
-obj	23842	gauntlet_helmet_t3_hm	minigames/minigame_gauntlet	configs/gauntlet.obj	high	stem gauntlet; script minigame_gauntlet
-obj	23875	gauntlet_herb	minigames/minigame_gauntlet	configs/gauntlet.obj	high	stem gauntlet; script minigame_gauntlet
-obj	23835	gauntlet_herb_hm	minigames/minigame_gauntlet	configs/gauntlet.obj	high	stem gauntlet; script minigame_gauntlet
-obj	23767	gauntlet_hm_harpoon_fishing	minigames/minigame_gauntlet	configs/gauntlet.obj	high	stem gauntlet; script minigame_gauntlet
-obj	23870	gauntlet_magic_component	minigames/minigame_gauntlet	configs/gauntlet.obj	high	stem gauntlet; script minigame_gauntlet
-obj	23833	gauntlet_magic_component_hm	minigames/minigame_gauntlet	configs/gauntlet.obj	high	stem gauntlet; script minigame_gauntlet
-obj	23852	gauntlet_magic_t1_hm	minigames/minigame_gauntlet	configs/gauntlet.obj	high	stem gauntlet; script minigame_gauntlet
-obj	23853	gauntlet_magic_t2_hm	minigames/minigame_gauntlet	configs/gauntlet.obj	high	stem gauntlet; script minigame_gauntlet
-obj	23854	gauntlet_magic_t3_hm	minigames/minigame_gauntlet	configs/gauntlet.obj	high	stem gauntlet; script minigame_gauntlet
-obj	23868	gauntlet_melee_component	minigames/minigame_gauntlet	configs/gauntlet.obj	high	stem gauntlet; script minigame_gauntlet
-obj	23831	gauntlet_melee_component_hm	minigames/minigame_gauntlet	configs/gauntlet.obj	high	stem gauntlet; script minigame_gauntlet
-obj	23877	gauntlet_ore	minigames/minigame_gauntlet	configs/gauntlet.obj	high	stem gauntlet; script minigame_gauntlet
-obj	23837	gauntlet_ore_hm	minigames/minigame_gauntlet	configs/gauntlet.obj	high	stem gauntlet; script minigame_gauntlet
-obj	23865	gauntlet_pestle	minigames/minigame_gauntlet	configs/gauntlet.obj	high	stem gauntlet; script minigame_gauntlet
-obj	23892	gauntlet_platelegs_t1	minigames/minigame_gauntlet	configs/gauntlet.obj	high	stem gauntlet; script minigame_gauntlet
-obj	23893	gauntlet_platelegs_t2	minigames/minigame_gauntlet	configs/gauntlet.obj	high	stem gauntlet; script minigame_gauntlet
-obj	23894	gauntlet_platelegs_t3	minigames/minigame_gauntlet	configs/gauntlet.obj	high	stem gauntlet; script minigame_gauntlet
-obj	23846	gauntlet_platelegs_t1_hm	minigames/minigame_gauntlet	configs/gauntlet.obj	high	stem gauntlet; script minigame_gauntlet
-obj	23847	gauntlet_platelegs_t2_hm	minigames/minigame_gauntlet	configs/gauntlet.obj	high	stem gauntlet; script minigame_gauntlet
-obj	23848	gauntlet_platelegs_t3_hm	minigames/minigame_gauntlet	configs/gauntlet.obj	high	stem gauntlet; script minigame_gauntlet
-obj	23881	gauntlet_potion_unfinished	minigames/minigame_gauntlet	configs/gauntlet.obj	high	stem gauntlet; script minigame_gauntlet
-obj	23869	gauntlet_ranged_component	minigames/minigame_gauntlet	configs/gauntlet.obj	high	stem gauntlet; script minigame_gauntlet
-obj	23832	gauntlet_ranged_component_hm	minigames/minigame_gauntlet	configs/gauntlet.obj	high	stem gauntlet; script minigame_gauntlet
-obj	23872	gauntlet_raw_food	minigames/minigame_gauntlet	configs/gauntlet.obj	high	stem gauntlet; script minigame_gauntlet
-obj	23904	gauntlet_teleport_crystal	minigames/minigame_gauntlet	configs/gauntlet.obj	high	stem gauntlet; script minigame_gauntlet
-obj	23858	gauntlet_teleport_crystal_hm	minigames/minigame_gauntlet	configs/gauntlet.obj	high	stem gauntlet; script minigame_gauntlet
-obj	23879	gauntlet_vial_empty	minigames/minigame_gauntlet	configs/gauntlet.obj	high	stem gauntlet; script minigame_gauntlet
-obj	23839	gauntlet_vial_empty_hm	minigames/minigame_gauntlet	configs/gauntlet.obj	high	stem gauntlet; script minigame_gauntlet
-obj	23880	gauntlet_vial_water	minigames/minigame_gauntlet	configs/gauntlet.obj	high	stem gauntlet; script minigame_gauntlet
-obj	22372	gb_moss_essence	minigames/minigame_bryophyta	configs/bryophyta.obj	medium	Bryophyta essence
-obj	12020	gem_bag	skill_mining	configs/mining.obj	low	gem bag; mining guide
-obj	24481	gem_bag_open	skill_mining	configs/mining.obj	low	gem bag; mining guide
-obj	25628	gem_bag_dummy	skill_mining	configs/mining.obj	low	gem bag; mining guide
-obj	33384	gem_pouch	skill_crafting	configs/crafting.obj	medium	crafting dbrows
-obj	33386	gem_pouch_open	skill_crafting	configs/crafting.obj	medium	crafting dbrows
-obj	33393	gem_sack	skill_crafting	configs/crafting.obj	medium	crafting dbrows
-obj	33395	gem_sack_open	skill_crafting	configs/crafting.obj	medium	crafting dbrows
-obj	33387	gem_satchel	skill_crafting	configs/crafting.obj	medium	crafting dbrows
-obj	33389	gem_satchel_open	skill_crafting	configs/crafting.obj	medium	crafting dbrows
-obj	33390	gem_tote	skill_crafting	configs/crafting.obj	medium	crafting dbrows
-obj	33392	gem_tote_open	skill_crafting	configs/crafting.obj	medium	crafting dbrows
-obj	35031	ghostly_sail_kit	sailing	configs/sailing.obj	medium	sailing boat sail dbrows
-obj	30898	giant_bones	general	configs/bones.obj	medium	bones shared by drops and slayer
+obj	28646	gathering_event_bees_smokercanister	forestry	forestry.obj	high	stem gathering_event; hint forestry
+obj	28644	gathering_event_bees_smokerfuel	forestry	forestry.obj	high	stem gathering_event; hint forestry
+obj	28651	gathering_event_enchanted_ritual_charm	forestry	forestry.obj	high	stem gathering_event; hint forestry
+obj	28653	gathering_event_enchanted_ritual_circlet	forestry	forestry.obj	high	stem gathering_event; hint forestry
+obj	28655	gathering_event_enchanted_ritual_garland	forestry	forestry.obj	high	stem gathering_event; hint forestry
+obj	28184	gathering_event_flowering_tree_beestick	forestry	forestry.obj	high	stem gathering_event; hint forestry
+obj	28186	gathering_event_flowering_tree_beestick2	forestry	forestry.obj	high	stem gathering_event; hint forestry
+obj	28187	gathering_event_flowering_tree_beestick3	forestry	forestry.obj	high	stem gathering_event; hint forestry
+obj	28188	gathering_event_flowering_tree_beestick4	forestry	forestry.obj	high	stem gathering_event; hint forestry
+obj	28189	gathering_event_flowering_tree_beestick5	forestry	forestry.obj	high	stem gathering_event; hint forestry
+obj	28192	gathering_event_flowering_tree_pollen	forestry	forestry.obj	high	stem gathering_event; hint forestry
+obj	28190	gathering_event_flowering_tree_powderedpollen	forestry	forestry.obj	high	stem gathering_event; hint forestry
+obj	28179	gathering_event_leprechaun_charm	forestry	forestry.obj	high	stem gathering_event; hint forestry
+obj	28181	gathering_event_leprechaun_insignia	forestry	forestry.obj	high	stem gathering_event; hint forestry
+obj	28661	gathering_event_pheasant_egg01	forestry	forestry.obj	high	stem gathering_event; hint forestry
+obj	28659	gathering_event_pheasant_egg_cradle	forestry	forestry.obj	high	stem gathering_event; hint forestry
+obj	28657	gathering_event_pheasant_egg_spoon	forestry	forestry.obj	high	stem gathering_event; hint forestry
+obj	28665	gathering_event_poachers_disarmer	forestry	forestry.obj	high	stem gathering_event; hint forestry
+obj	28667	gathering_event_poachers_disarmer_blueprint	forestry	forestry.obj	high	stem gathering_event; hint forestry
+obj	28183	gathering_event_sapling_mulch	forestry	forestry.obj	high	stem gathering_event; hint forestry
+obj	28648	gathering_event_sapling_mulch_stage1	forestry	forestry.obj	high	stem gathering_event; hint forestry
+obj	28649	gathering_event_sapling_mulch_stage2	forestry	forestry.obj	high	stem gathering_event; hint forestry
+obj	28650	gathering_event_sapling_mulch_stage3	forestry	forestry.obj	high	stem gathering_event; hint forestry
+obj	23878	gauntlet_bark	minigames/minigame_gauntlet	gauntlet.obj	high	stem gauntlet; script minigame_gauntlet
+obj	23838	gauntlet_bark_hm	minigames/minigame_gauntlet	gauntlet.obj	high	stem gauntlet; script minigame_gauntlet
+obj	23873	gauntlet_burnt_food	minigames/minigame_gauntlet	gauntlet.obj	high	stem gauntlet; script minigame_gauntlet
+obj	23889	gauntlet_chestplate_t1	minigames/minigame_gauntlet	gauntlet.obj	high	stem gauntlet; script minigame_gauntlet
+obj	23890	gauntlet_chestplate_t2	minigames/minigame_gauntlet	gauntlet.obj	high	stem gauntlet; script minigame_gauntlet
+obj	23891	gauntlet_chestplate_t3	minigames/minigame_gauntlet	gauntlet.obj	high	stem gauntlet; script minigame_gauntlet
+obj	23843	gauntlet_chestplate_t1_hm	minigames/minigame_gauntlet	gauntlet.obj	high	stem gauntlet; script minigame_gauntlet
+obj	23844	gauntlet_chestplate_t2_hm	minigames/minigame_gauntlet	gauntlet.obj	high	stem gauntlet; script minigame_gauntlet
+obj	23845	gauntlet_chestplate_t3_hm	minigames/minigame_gauntlet	gauntlet.obj	high	stem gauntlet; script minigame_gauntlet
+obj	25960	gauntlet_combo_food	minigames/minigame_gauntlet	gauntlet.obj	high	stem gauntlet; script minigame_gauntlet
+obj	25958	gauntlet_combo_food_hm	minigames/minigame_gauntlet	gauntlet.obj	high	stem gauntlet; script minigame_gauntlet
+obj	23866	gauntlet_crystal_shard	minigames/minigame_gauntlet	gauntlet.obj	high	stem gauntlet; script minigame_gauntlet
+obj	23867	gauntlet_crystal_shard_crushed	minigames/minigame_gauntlet	gauntlet.obj	high	stem gauntlet; script minigame_gauntlet
+obj	23830	gauntlet_crystal_shard_crushed_hm	minigames/minigame_gauntlet	gauntlet.obj	high	stem gauntlet; script minigame_gauntlet
+obj	23824	gauntlet_crystal_shard_hm	minigames/minigame_gauntlet	gauntlet.obj	high	stem gauntlet; script minigame_gauntlet
+obj	23825	gauntlet_crystal_shard_hm_2	minigames/minigame_gauntlet	gauntlet.obj	high	stem gauntlet; script minigame_gauntlet
+obj	23826	gauntlet_crystal_shard_hm_3	minigames/minigame_gauntlet	gauntlet.obj	high	stem gauntlet; script minigame_gauntlet
+obj	23827	gauntlet_crystal_shard_hm_4	minigames/minigame_gauntlet	gauntlet.obj	high	stem gauntlet; script minigame_gauntlet
+obj	23828	gauntlet_crystal_shard_hm_5	minigames/minigame_gauntlet	gauntlet.obj	high	stem gauntlet; script minigame_gauntlet
+obj	23829	gauntlet_crystal_shard_hm_25	minigames/minigame_gauntlet	gauntlet.obj	high	stem gauntlet; script minigame_gauntlet
+obj	23859	gauntlet_crystalline_cape	minigames/minigame_gauntlet	gauntlet.obj	high	stem gauntlet; script minigame_gauntlet
+obj	25961	gauntlet_escape_crystal	minigames/minigame_gauntlet	gauntlet.obj	high	stem gauntlet; script minigame_gauntlet
+obj	25959	gauntlet_escape_crystal_hm	minigames/minigame_gauntlet	gauntlet.obj	high	stem gauntlet; script minigame_gauntlet
+obj	23876	gauntlet_fibre	minigames/minigame_gauntlet	gauntlet.obj	high	stem gauntlet; script minigame_gauntlet
+obj	23836	gauntlet_fibre_hm	minigames/minigame_gauntlet	gauntlet.obj	high	stem gauntlet; script minigame_gauntlet
+obj	23874	gauntlet_food	minigames/minigame_gauntlet	gauntlet.obj	high	stem gauntlet; script minigame_gauntlet
+obj	23871	gauntlet_generic_component	minigames/minigame_gauntlet	gauntlet.obj	high	stem gauntlet; script minigame_gauntlet
+obj	23834	gauntlet_generic_component_hm	minigames/minigame_gauntlet	gauntlet.obj	high	stem gauntlet; script minigame_gauntlet
+obj	23886	gauntlet_helmet_t1	minigames/minigame_gauntlet	gauntlet.obj	high	stem gauntlet; script minigame_gauntlet
+obj	23887	gauntlet_helmet_t2	minigames/minigame_gauntlet	gauntlet.obj	high	stem gauntlet; script minigame_gauntlet
+obj	23888	gauntlet_helmet_t3	minigames/minigame_gauntlet	gauntlet.obj	high	stem gauntlet; script minigame_gauntlet
+obj	23840	gauntlet_helmet_t1_hm	minigames/minigame_gauntlet	gauntlet.obj	high	stem gauntlet; script minigame_gauntlet
+obj	23841	gauntlet_helmet_t2_hm	minigames/minigame_gauntlet	gauntlet.obj	high	stem gauntlet; script minigame_gauntlet
+obj	23842	gauntlet_helmet_t3_hm	minigames/minigame_gauntlet	gauntlet.obj	high	stem gauntlet; script minigame_gauntlet
+obj	23875	gauntlet_herb	minigames/minigame_gauntlet	gauntlet.obj	high	stem gauntlet; script minigame_gauntlet
+obj	23835	gauntlet_herb_hm	minigames/minigame_gauntlet	gauntlet.obj	high	stem gauntlet; script minigame_gauntlet
+obj	23767	gauntlet_hm_harpoon_fishing	minigames/minigame_gauntlet	gauntlet.obj	high	stem gauntlet; script minigame_gauntlet
+obj	23870	gauntlet_magic_component	minigames/minigame_gauntlet	gauntlet.obj	high	stem gauntlet; script minigame_gauntlet
+obj	23833	gauntlet_magic_component_hm	minigames/minigame_gauntlet	gauntlet.obj	high	stem gauntlet; script minigame_gauntlet
+obj	23852	gauntlet_magic_t1_hm	minigames/minigame_gauntlet	gauntlet.obj	high	stem gauntlet; script minigame_gauntlet
+obj	23853	gauntlet_magic_t2_hm	minigames/minigame_gauntlet	gauntlet.obj	high	stem gauntlet; script minigame_gauntlet
+obj	23854	gauntlet_magic_t3_hm	minigames/minigame_gauntlet	gauntlet.obj	high	stem gauntlet; script minigame_gauntlet
+obj	23868	gauntlet_melee_component	minigames/minigame_gauntlet	gauntlet.obj	high	stem gauntlet; script minigame_gauntlet
+obj	23831	gauntlet_melee_component_hm	minigames/minigame_gauntlet	gauntlet.obj	high	stem gauntlet; script minigame_gauntlet
+obj	23877	gauntlet_ore	minigames/minigame_gauntlet	gauntlet.obj	high	stem gauntlet; script minigame_gauntlet
+obj	23837	gauntlet_ore_hm	minigames/minigame_gauntlet	gauntlet.obj	high	stem gauntlet; script minigame_gauntlet
+obj	23865	gauntlet_pestle	minigames/minigame_gauntlet	gauntlet.obj	high	stem gauntlet; script minigame_gauntlet
+obj	23892	gauntlet_platelegs_t1	minigames/minigame_gauntlet	gauntlet.obj	high	stem gauntlet; script minigame_gauntlet
+obj	23893	gauntlet_platelegs_t2	minigames/minigame_gauntlet	gauntlet.obj	high	stem gauntlet; script minigame_gauntlet
+obj	23894	gauntlet_platelegs_t3	minigames/minigame_gauntlet	gauntlet.obj	high	stem gauntlet; script minigame_gauntlet
+obj	23846	gauntlet_platelegs_t1_hm	minigames/minigame_gauntlet	gauntlet.obj	high	stem gauntlet; script minigame_gauntlet
+obj	23847	gauntlet_platelegs_t2_hm	minigames/minigame_gauntlet	gauntlet.obj	high	stem gauntlet; script minigame_gauntlet
+obj	23848	gauntlet_platelegs_t3_hm	minigames/minigame_gauntlet	gauntlet.obj	high	stem gauntlet; script minigame_gauntlet
+obj	23881	gauntlet_potion_unfinished	minigames/minigame_gauntlet	gauntlet.obj	high	stem gauntlet; script minigame_gauntlet
+obj	23869	gauntlet_ranged_component	minigames/minigame_gauntlet	gauntlet.obj	high	stem gauntlet; script minigame_gauntlet
+obj	23832	gauntlet_ranged_component_hm	minigames/minigame_gauntlet	gauntlet.obj	high	stem gauntlet; script minigame_gauntlet
+obj	23872	gauntlet_raw_food	minigames/minigame_gauntlet	gauntlet.obj	high	stem gauntlet; script minigame_gauntlet
+obj	23904	gauntlet_teleport_crystal	minigames/minigame_gauntlet	gauntlet.obj	high	stem gauntlet; script minigame_gauntlet
+obj	23858	gauntlet_teleport_crystal_hm	minigames/minigame_gauntlet	gauntlet.obj	high	stem gauntlet; script minigame_gauntlet
+obj	23879	gauntlet_vial_empty	minigames/minigame_gauntlet	gauntlet.obj	high	stem gauntlet; script minigame_gauntlet
+obj	23839	gauntlet_vial_empty_hm	minigames/minigame_gauntlet	gauntlet.obj	high	stem gauntlet; script minigame_gauntlet
+obj	23880	gauntlet_vial_water	minigames/minigame_gauntlet	gauntlet.obj	high	stem gauntlet; script minigame_gauntlet
+obj	22372	gb_moss_essence	minigames/minigame_bryophyta	bryophyta.obj	medium	Bryophyta essence
+obj	12020	gem_bag	skill_mining	mining.obj	low	gem bag; mining guide
+obj	24481	gem_bag_open	skill_mining	mining.obj	low	gem bag; mining guide
+obj	25628	gem_bag_dummy	skill_mining	mining.obj	low	gem bag; mining guide
+obj	33384	gem_pouch	skill_crafting	crafting.obj	medium	crafting dbrows
+obj	33386	gem_pouch_open	skill_crafting	crafting.obj	medium	crafting dbrows
+obj	33393	gem_sack	skill_crafting	crafting.obj	medium	crafting dbrows
+obj	33395	gem_sack_open	skill_crafting	crafting.obj	medium	crafting dbrows
+obj	33387	gem_satchel	skill_crafting	crafting.obj	medium	crafting dbrows
+obj	33389	gem_satchel_open	skill_crafting	crafting.obj	medium	crafting dbrows
+obj	33390	gem_tote	skill_crafting	crafting.obj	medium	crafting dbrows
+obj	33392	gem_tote_open	skill_crafting	crafting.obj	medium	crafting dbrows
+obj	35031	ghostly_sail_kit	sailing	sailing.obj	medium	sailing boat sail dbrows
+obj	30898	giant_bones	general	bones.obj	medium	bones shared by drops and slayer
 obj	23252	giant_boot	stay	-	high	no evidence
-obj	4517	giant_frog_legs	general	configs/giant_frog_legs.obj	low	drop tables and quest wanted
+obj	4517	giant_frog_legs	general	giant_frog_legs.obj	low	drop tables and quest wanted
 obj	5004	giant_frogspawn	stay	-	high	no evidence
 obj	32312	giant_krill	stay	-	high	no evidence
-obj	21504	giant_seaweed	skill_farming	configs/farming.obj	medium	farming special; script interface_farming
+obj	21504	giant_seaweed	skill_farming	farming.obj	medium	farming special; script interface_farming
 obj	27414	giant_stopwatch	stay	-	high	no evidence
-obj	27019	giants_foundry_ore_pack	quests/quest_sleepinggiants	configs/sleepinggiants.obj	medium	Giants Foundry; sleepinggiants script
-obj	27010	giants_foundry_preform	quests/quest_sleepinggiants	configs/sleepinggiants.obj	medium	Giants Foundry; sleepinggiants script
-obj	27033	giants_foundry_tester	quests/quest_sleepinggiants	configs/sleepinggiants.obj	medium	Giants Foundry; sleepinggiants script
-obj	30638	giantsoul_amulet_charged	quests/quest_sleepinggiants	configs/sleepinggiants.obj	medium	Giants Foundry; sleepinggiants script
+obj	27019	giants_foundry_ore_pack	quests/quest_sleepinggiants	sleepinggiants.obj	medium	Giants Foundry; sleepinggiants script
+obj	27010	giants_foundry_preform	quests/quest_sleepinggiants	sleepinggiants.obj	medium	Giants Foundry; sleepinggiants script
+obj	27033	giants_foundry_tester	quests/quest_sleepinggiants	sleepinggiants.obj	medium	Giants Foundry; sleepinggiants script
+obj	30638	giantsoul_amulet_charged	quests/quest_sleepinggiants	sleepinggiants.obj	medium	Giants Foundry; sleepinggiants script

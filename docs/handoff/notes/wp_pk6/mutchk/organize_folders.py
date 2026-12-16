@@ -226,7 +226,7 @@ def apply(args):
             paths = sorted({sub.get(l.strip(), l.strip()) for l in lines if l.strip()})
         with open(p, "w", encoding="utf-8", newline="\n") as f:
             f.write("\n".join(head + paths) + "\n")
-    # the old folders, emptied, go (deepest first; never above server/scripts/<rev>)
+    # the old folders, emptied, go (deepest first; never above scripts/<feature>/<rev>)
     for d in sorted({os.path.dirname(m[0]) for m in moves}, key=lambda x: -x.count("/")):
         while d.count("/") > 2 and os.path.isdir(os.path.join(args.content, d)) and \
                 not os.listdir(os.path.join(args.content, d)):

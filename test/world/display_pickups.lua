@@ -1,6 +1,6 @@
 -- display_pickups: a stand-in pickup lies alone on its tile and its Take gives
 -- the real item (gen_spawns.py OBJ_SPAWN_EXCLUSIONS, the stacked-spawn rows;
--- player/scripts/pickup_display.rs2 and brain_door.rs2 in OSRS-Content).
+-- player/osrs243/pickup_display.rs2 and brain_door.rs2 in OSRS-Content).
 --   Lumbridge farm 3232,3296: the axe-in-logs loc, no bronze_axe obj on it.
 --   Lumbridge Swamp 3244,3159: the fishing-net loc, no net obj; its Take gives
 --     a net every time (RSProx index 1842 [13823..13831]).

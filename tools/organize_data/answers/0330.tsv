@@ -1,174 +1,174 @@
 type	id	name	home_folder	home_file	confidence	reason
-loc	28877	zeah_cata_floor_01	minigames/minigame_catacombs	configs/catacombs.loc	medium	catacombs stem; placed kourend underground
-loc	28878	zeah_cata_floor_02	minigames/minigame_catacombs	configs/catacombs.loc	medium	catacombs stem; placed kourend underground
-loc	28879	zeah_cata_floor_03	minigames/minigame_catacombs	configs/catacombs.loc	medium	catacombs stem; placed kourend underground
-loc	28880	zeah_cata_floor_04	minigames/minigame_catacombs	configs/catacombs.loc	medium	catacombs stem; placed kourend underground
-loc	28881	zeah_cata_floor_05	minigames/minigame_catacombs	configs/catacombs.loc	medium	catacombs stem; placed kourend underground
-loc	28882	zeah_cata_floor_06	minigames/minigame_catacombs	configs/catacombs.loc	medium	catacombs stem; placed kourend underground
-loc	28883	zeah_cata_floor_07	minigames/minigame_catacombs	configs/catacombs.loc	medium	catacombs stem; placed kourend underground
-loc	28884	zeah_cata_floor_08	minigames/minigame_catacombs	configs/catacombs.loc	medium	catacombs stem; placed kourend underground
-loc	28885	zeah_cata_floor_09	minigames/minigame_catacombs	configs/catacombs.loc	medium	catacombs stem; placed kourend underground
-loc	28886	zeah_cata_floor_10	minigames/minigame_catacombs	configs/catacombs.loc	medium	catacombs stem; placed kourend underground
-loc	28887	zeah_cata_floor_11	minigames/minigame_catacombs	configs/catacombs.loc	medium	catacombs stem; placed kourend underground
-loc	28888	zeah_cata_floor_12	minigames/minigame_catacombs	configs/catacombs.loc	medium	catacombs stem; placed kourend underground
-loc	28889	zeah_cata_floor_13	minigames/minigame_catacombs	configs/catacombs.loc	medium	catacombs stem; placed kourend underground
-loc	28871	zeah_cata_overpass_01	minigames/minigame_catacombs	configs/catacombs.loc	medium	catacombs stem; placed kourend underground
-loc	28872	zeah_cata_overpass_02	minigames/minigame_catacombs	configs/catacombs.loc	medium	catacombs stem; placed kourend underground
-loc	28873	zeah_cata_overpass_side_01	minigames/minigame_catacombs	configs/catacombs.loc	medium	catacombs stem; placed kourend underground
-loc	28874	zeah_cata_overpass_side_02	minigames/minigame_catacombs	configs/catacombs.loc	medium	catacombs stem; placed kourend underground
-loc	28890	zeah_cata_rock_mine	minigames/minigame_catacombs	configs/catacombs.loc	medium	catacombs stem; placed kourend underground
-loc	28876	zeah_cata_stairs_01	minigames/minigame_catacombs	configs/catacombs.loc	medium	catacombs stem; placed kourend underground
-loc	28867	zeah_cata_wall_01	minigames/minigame_catacombs	configs/catacombs.loc	medium	catacombs stem; placed kourend underground
-loc	28868	zeah_cata_wall_02	minigames/minigame_catacombs	configs/catacombs.loc	medium	catacombs stem; placed kourend underground
-loc	28869	zeah_cata_wall_03	minigames/minigame_catacombs	configs/catacombs.loc	medium	catacombs stem; placed kourend underground
-loc	28870	zeah_cata_wall_04	minigames/minigame_catacombs	configs/catacombs.loc	medium	catacombs stem; placed kourend underground
+loc	28877	zeah_cata_floor_01	minigames/minigame_catacombs	catacombs.loc	medium	catacombs stem; placed kourend underground
+loc	28878	zeah_cata_floor_02	minigames/minigame_catacombs	catacombs.loc	medium	catacombs stem; placed kourend underground
+loc	28879	zeah_cata_floor_03	minigames/minigame_catacombs	catacombs.loc	medium	catacombs stem; placed kourend underground
+loc	28880	zeah_cata_floor_04	minigames/minigame_catacombs	catacombs.loc	medium	catacombs stem; placed kourend underground
+loc	28881	zeah_cata_floor_05	minigames/minigame_catacombs	catacombs.loc	medium	catacombs stem; placed kourend underground
+loc	28882	zeah_cata_floor_06	minigames/minigame_catacombs	catacombs.loc	medium	catacombs stem; placed kourend underground
+loc	28883	zeah_cata_floor_07	minigames/minigame_catacombs	catacombs.loc	medium	catacombs stem; placed kourend underground
+loc	28884	zeah_cata_floor_08	minigames/minigame_catacombs	catacombs.loc	medium	catacombs stem; placed kourend underground
+loc	28885	zeah_cata_floor_09	minigames/minigame_catacombs	catacombs.loc	medium	catacombs stem; placed kourend underground
+loc	28886	zeah_cata_floor_10	minigames/minigame_catacombs	catacombs.loc	medium	catacombs stem; placed kourend underground
+loc	28887	zeah_cata_floor_11	minigames/minigame_catacombs	catacombs.loc	medium	catacombs stem; placed kourend underground
+loc	28888	zeah_cata_floor_12	minigames/minigame_catacombs	catacombs.loc	medium	catacombs stem; placed kourend underground
+loc	28889	zeah_cata_floor_13	minigames/minigame_catacombs	catacombs.loc	medium	catacombs stem; placed kourend underground
+loc	28871	zeah_cata_overpass_01	minigames/minigame_catacombs	catacombs.loc	medium	catacombs stem; placed kourend underground
+loc	28872	zeah_cata_overpass_02	minigames/minigame_catacombs	catacombs.loc	medium	catacombs stem; placed kourend underground
+loc	28873	zeah_cata_overpass_side_01	minigames/minigame_catacombs	catacombs.loc	medium	catacombs stem; placed kourend underground
+loc	28874	zeah_cata_overpass_side_02	minigames/minigame_catacombs	catacombs.loc	medium	catacombs stem; placed kourend underground
+loc	28890	zeah_cata_rock_mine	minigames/minigame_catacombs	catacombs.loc	medium	catacombs stem; placed kourend underground
+loc	28876	zeah_cata_stairs_01	minigames/minigame_catacombs	catacombs.loc	medium	catacombs stem; placed kourend underground
+loc	28867	zeah_cata_wall_01	minigames/minigame_catacombs	catacombs.loc	medium	catacombs stem; placed kourend underground
+loc	28868	zeah_cata_wall_02	minigames/minigame_catacombs	catacombs.loc	medium	catacombs stem; placed kourend underground
+loc	28869	zeah_cata_wall_03	minigames/minigame_catacombs	catacombs.loc	medium	catacombs stem; placed kourend underground
+loc	28870	zeah_cata_wall_04	minigames/minigame_catacombs	catacombs.loc	medium	catacombs stem; placed kourend underground
 loc	42343	zeah_kourend_statue_plinth_noop	stay	-	medium	no area known
-loc	27782	zeah_ship1_shipplank_off	transport_ship	configs/transport_ship.loc	medium	gangplank of ship travel
-loc	27781	zeah_ship1_shipplank_on	transport_ship	configs/transport_ship.loc	medium	gangplank of ship travel
-loc	27784	zeah_ship2_shipplank_off	transport_ship	configs/transport_ship.loc	medium	gangplank of ship travel
-loc	27783	zeah_ship2_shipplank_on	transport_ship	configs/transport_ship.loc	medium	gangplank of ship travel
-loc	27778	zeah_travel_kourend_shipplank_off	transport_ship	configs/transport_ship.loc	medium	gangplank of ship travel
-loc	50064	zeah_travel_kourend_shipplank_off_2	transport_ship	configs/transport_ship.loc	medium	gangplank of ship travel
-loc	27777	zeah_travel_kourend_shipplank_on	transport_ship	configs/transport_ship.loc	medium	gangplank of ship travel
-loc	50063	zeah_travel_kourend_shipplank_on_2	transport_ship	configs/transport_ship.loc	medium	gangplank of ship travel
-loc	29724	zeah_travel_landsend_shipplank_off	transport_ship	configs/transport_ship.loc	medium	gangplank of ship travel
-loc	50066	zeah_travel_landsend_shipplank_off_2	transport_ship	configs/transport_ship.loc	medium	gangplank of ship travel
-loc	29723	zeah_travel_landsend_shipplank_on	transport_ship	configs/transport_ship.loc	medium	gangplank of ship travel
-loc	50065	zeah_travel_landsend_shipplank_on_2	transport_ship	configs/transport_ship.loc	medium	gangplank of ship travel
-loc	41429	zeah_travel_shipplank_on_noop	transport_ship	configs/transport_ship.loc	medium	gangplank of ship travel
-loc	48649	zema_chest	areas/area_stranglewood	configs/stranglewood.loc	medium	stem zema; placed stranglewood
-loc	48650	zema_chest_closed	areas/area_stranglewood	configs/stranglewood.loc	medium	stem zema; placed stranglewood
-loc	48633	zema_entry	areas/area_stranglewood	configs/stranglewood.loc	medium	stem zema; placed stranglewood
-loc	48634	zema_entry_small	areas/area_stranglewood	configs/stranglewood.loc	medium	stem zema; placed stranglewood
-loc	48646	zema_table_1x1	areas/area_stranglewood	configs/stranglewood.loc	medium	stem zema; placed stranglewood
-loc	48647	zema_table_2x2	areas/area_stranglewood	configs/stranglewood.loc	medium	stem zema; placed stranglewood
-loc	48648	zema_table_2x1	areas/area_stranglewood	configs/stranglewood.loc	medium	stem zema; placed stranglewood
-loc	48625	zema_temple01_flatskew_alt_lvl0	areas/area_stranglewood	configs/stranglewood.loc	medium	stem zema; placed stranglewood
-loc	48629	zema_temple01_flatskew_alt_lvl1	areas/area_stranglewood	configs/stranglewood.loc	medium	stem zema; placed stranglewood
-loc	48626	zema_temple01_flatskew_corn_alt_lvl0	areas/area_stranglewood	configs/stranglewood.loc	medium	stem zema; placed stranglewood
-loc	48630	zema_temple01_flatskew_corn_alt_lvl1	areas/area_stranglewood	configs/stranglewood.loc	medium	stem zema; placed stranglewood
-loc	48624	zema_temple01_flatskew_corn_lvl0	areas/area_stranglewood	configs/stranglewood.loc	medium	stem zema; placed stranglewood
-loc	48628	zema_temple01_flatskew_corn_lvl1	areas/area_stranglewood	configs/stranglewood.loc	medium	stem zema; placed stranglewood
-loc	48632	zema_temple01_flatskew_corn_lvl2	areas/area_stranglewood	configs/stranglewood.loc	medium	stem zema; placed stranglewood
-loc	48623	zema_temple01_flatskew_lvl0	areas/area_stranglewood	configs/stranglewood.loc	medium	stem zema; placed stranglewood
-loc	48627	zema_temple01_flatskew_lvl1	areas/area_stranglewood	configs/stranglewood.loc	medium	stem zema; placed stranglewood
-loc	48631	zema_temple01_flatskew_lvl2	areas/area_stranglewood	configs/stranglewood.loc	medium	stem zema; placed stranglewood
-loc	48654	zema_temple_chest	areas/area_stranglewood	configs/stranglewood.loc	medium	stem zema; placed stranglewood
-loc	48655	zema_temple_chest_closed	areas/area_stranglewood	configs/stranglewood.loc	medium	stem zema; placed stranglewood
-loc	48635	zema_temple_entry	areas/area_stranglewood	configs/stranglewood.loc	medium	stem zema; placed stranglewood
-loc	48636	zema_temple_entry_small	areas/area_stranglewood	configs/stranglewood.loc	medium	stem zema; placed stranglewood
-loc	48651	zema_temple_table_1x1	areas/area_stranglewood	configs/stranglewood.loc	medium	stem zema; placed stranglewood
-loc	48652	zema_temple_table_2x2	areas/area_stranglewood	configs/stranglewood.loc	medium	stem zema; placed stranglewood
-loc	48653	zema_temple_table_2x1	areas/area_stranglewood	configs/stranglewood.loc	medium	stem zema; placed stranglewood
-loc	48656	zema_temple_wall	areas/area_stranglewood	configs/stranglewood.loc	medium	stem zema; placed stranglewood
-loc	48657	zema_temple_wall_tablet	areas/area_stranglewood	configs/stranglewood.loc	medium	stem zema; placed stranglewood
-loc	48661	zema_temple_wall_top	areas/area_stranglewood	configs/stranglewood.loc	medium	stem zema; placed stranglewood
-loc	48637	zema_underground_wall	areas/area_stranglewood	configs/stranglewood.loc	medium	stem zema; placed stranglewood
-loc	48638	zema_underground_wall_tablet	areas/area_stranglewood	configs/stranglewood.loc	medium	stem zema; placed stranglewood
-loc	48642	zema_underground_wall_top	areas/area_stranglewood	configs/stranglewood.loc	medium	stem zema; placed stranglewood
-loc	50169	zemo_base_gate_base	quests/quest_defenderofvarrock	configs/defenderofvarrock.loc	medium	stem zemo; broken varrock castle
-loc	50173	zemo_base_gate_base_m	quests/quest_defenderofvarrock	configs/defenderofvarrock.loc	medium	stem zemo; broken varrock castle
-loc	50174	zemo_base_lvl1_door	quests/quest_defenderofvarrock	configs/defenderofvarrock.loc	medium	stem zemo; broken varrock castle
-loc	50164	zemo_base_lvl1_wall_v1	quests/quest_defenderofvarrock	configs/defenderofvarrock.loc	medium	stem zemo; broken varrock castle
-loc	50178	zemo_base_lvl2_balcony_wall	quests/quest_defenderofvarrock	configs/defenderofvarrock.loc	medium	stem zemo; broken varrock castle
-loc	50179	zemo_base_lvl2_balcony_wall2	quests/quest_defenderofvarrock	configs/defenderofvarrock.loc	medium	stem zemo; broken varrock castle
-loc	50180	zemo_base_lvl2_balcony_wall3	quests/quest_defenderofvarrock	configs/defenderofvarrock.loc	medium	stem zemo; broken varrock castle
-loc	50167	zemo_base_lvl2_wall_gate	quests/quest_defenderofvarrock	configs/defenderofvarrock.loc	medium	stem zemo; broken varrock castle
-loc	50171	zemo_base_lvl2_wall_gate_m	quests/quest_defenderofvarrock	configs/defenderofvarrock.loc	medium	stem zemo; broken varrock castle
-loc	50168	zemo_base_lvl2_wall_gate_joiner	quests/quest_defenderofvarrock	configs/defenderofvarrock.loc	medium	stem zemo; broken varrock castle
-loc	50172	zemo_base_lvl2_wall_gate_joiner_m	quests/quest_defenderofvarrock	configs/defenderofvarrock.loc	medium	stem zemo; broken varrock castle
-loc	50165	zemo_base_lvl2_wall_v2	quests/quest_defenderofvarrock	configs/defenderofvarrock.loc	medium	stem zemo; broken varrock castle
-loc	50166	zemo_base_lvl2_wall_v3	quests/quest_defenderofvarrock	configs/defenderofvarrock.loc	medium	stem zemo; broken varrock castle
-loc	50185	zemo_base_stalagmites	quests/quest_defenderofvarrock	configs/defenderofvarrock.loc	medium	stem zemo; broken varrock castle
-loc	50170	zemo_base_torch	quests/quest_defenderofvarrock	configs/defenderofvarrock.loc	medium	stem zemo; broken varrock castle
-loc	50176	zemo_base_wall2_lvl1	quests/quest_defenderofvarrock	configs/defenderofvarrock.loc	medium	stem zemo; broken varrock castle
-loc	50175	zemo_base_wall_lvl1	quests/quest_defenderofvarrock	configs/defenderofvarrock.loc	medium	stem zemo; broken varrock castle
-loc	50177	zemo_base_wall_lvl2	quests/quest_defenderofvarrock	configs/defenderofvarrock.loc	medium	stem zemo; broken varrock castle
-loc	50184	zemo_top_blank	quests/quest_defenderofvarrock	configs/defenderofvarrock.loc	medium	stem zemo; broken varrock castle
-loc	50138	zemo_varrock_broken_stool	quests/quest_defenderofvarrock	configs/defenderofvarrock.loc	medium	stem zemo; broken varrock castle
-loc	50122	zemo_varrock_broken_suit_of_armour	quests/quest_defenderofvarrock	configs/defenderofvarrock.loc	medium	stem zemo; broken varrock castle
-loc	50123	zemo_varrock_broken_suit_of_armour2	quests/quest_defenderofvarrock	configs/defenderofvarrock.loc	medium	stem zemo; broken varrock castle
-loc	50129	zemo_varrock_candle_stand1	quests/quest_defenderofvarrock	configs/defenderofvarrock.loc	medium	stem zemo; broken varrock castle
-loc	50130	zemo_varrock_candle_stand2	quests/quest_defenderofvarrock	configs/defenderofvarrock.loc	medium	stem zemo; broken varrock castle
-loc	50119	zemo_varrock_castle_wall_broken_left	quests/quest_defenderofvarrock	configs/defenderofvarrock.loc	medium	stem zemo; broken varrock castle
-loc	50120	zemo_varrock_castle_wall_broken_right	quests/quest_defenderofvarrock	configs/defenderofvarrock.loc	medium	stem zemo; broken varrock castle
-loc	50121	zemo_varrock_castle_wall_middle	quests/quest_defenderofvarrock	configs/defenderofvarrock.loc	medium	stem zemo; broken varrock castle
-loc	50133	zemo_varrock_chair_broken1	quests/quest_defenderofvarrock	configs/defenderofvarrock.loc	medium	stem zemo; broken varrock castle
-loc	50134	zemo_varrock_chair_broken2	quests/quest_defenderofvarrock	configs/defenderofvarrock.loc	medium	stem zemo; broken varrock castle
-loc	50135	zemo_varrock_chair_broken3	quests/quest_defenderofvarrock	configs/defenderofvarrock.loc	medium	stem zemo; broken varrock castle
-loc	50132	zemo_varrock_chair_posh	quests/quest_defenderofvarrock	configs/defenderofvarrock.loc	medium	stem zemo; broken varrock castle
-loc	50139	zemo_varrock_desk_turned_over	quests/quest_defenderofvarrock	configs/defenderofvarrock.loc	medium	stem zemo; broken varrock castle
-loc	50136	zemo_varrock_pew_broken	quests/quest_defenderofvarrock	configs/defenderofvarrock.loc	medium	stem zemo; broken varrock castle
-loc	50137	zemo_varrock_pew_broken_m	quests/quest_defenderofvarrock	configs/defenderofvarrock.loc	medium	stem zemo; broken varrock castle
-loc	50127	zemo_varrock_statue_fallen	quests/quest_defenderofvarrock	configs/defenderofvarrock.loc	medium	stem zemo; broken varrock castle
-loc	50126	zemo_varrock_statue_stand	quests/quest_defenderofvarrock	configs/defenderofvarrock.loc	medium	stem zemo; broken varrock castle
-loc	50124	zemo_varrock_wallshield_broken	quests/quest_defenderofvarrock	configs/defenderofvarrock.loc	medium	stem zemo; broken varrock castle
-loc	50125	zemo_varrock_wallshield_broken2	quests/quest_defenderofvarrock	configs/defenderofvarrock.loc	medium	stem zemo; broken varrock castle
-loc	19130	zep_balloon	quests/quest_enlightenedjourney	configs/enlightenedjourney.loc	high	balloon quest; Piccard; stem zep
-loc	31571	zep_bush	quests/quest_enlightenedjourney	configs/enlightenedjourney.loc	high	balloon quest; Piccard; stem zep
-loc	19127	zep_candles	quests/quest_enlightenedjourney	configs/enlightenedjourney.loc	high	balloon quest; Piccard; stem zep
-loc	19163	zep_frame_bits	quests/quest_enlightenedjourney	configs/enlightenedjourney.loc	high	balloon quest; Piccard; stem zep
-loc	19162	zep_frame_crashed_land	quests/quest_enlightenedjourney	configs/enlightenedjourney.loc	high	balloon quest; Piccard; stem zep
-loc	19138	zep_multi_balloon_cast	quests/quest_enlightenedjourney	configs/enlightenedjourney.loc	high	balloon quest; Piccard; stem zep
-loc	19142	zep_multi_balloon_craft	quests/quest_enlightenedjourney	configs/enlightenedjourney.loc	high	balloon quest; Piccard; stem zep
-loc	19134	zep_multi_balloon_entrana	quests/quest_enlightenedjourney	configs/enlightenedjourney.loc	high	balloon quest; Piccard; stem zep
-loc	19140	zep_multi_balloon_gno	quests/quest_enlightenedjourney	configs/enlightenedjourney.loc	high	balloon quest; Piccard; stem zep
-loc	19136	zep_multi_balloon_tav	quests/quest_enlightenedjourney	configs/enlightenedjourney.loc	high	balloon quest; Piccard; stem zep
-loc	19144	zep_multi_balloon_varr	quests/quest_enlightenedjourney	configs/enlightenedjourney.loc	high	balloon quest; Piccard; stem zep
-loc	19137	zep_multi_basket_cast	quests/quest_enlightenedjourney	configs/enlightenedjourney.loc	high	balloon quest; Piccard; stem zep
-loc	19141	zep_multi_basket_craft	quests/quest_enlightenedjourney	configs/enlightenedjourney.loc	high	balloon quest; Piccard; stem zep
-loc	19139	zep_multi_basket_gno	quests/quest_enlightenedjourney	configs/enlightenedjourney.loc	high	balloon quest; Piccard; stem zep
-loc	19135	zep_multi_basket_tav	quests/quest_enlightenedjourney	configs/enlightenedjourney.loc	high	balloon quest; Piccard; stem zep
-loc	19143	zep_multi_basket_varr	quests/quest_enlightenedjourney	configs/enlightenedjourney.loc	high	balloon quest; Piccard; stem zep
-loc	31575	zep_multi_storage_cast	quests/quest_enlightenedjourney	configs/enlightenedjourney.loc	high	balloon quest; Piccard; stem zep
-loc	31577	zep_multi_storage_craft	quests/quest_enlightenedjourney	configs/enlightenedjourney.loc	high	balloon quest; Piccard; stem zep
-loc	31573	zep_multi_storage_entrana	quests/quest_enlightenedjourney	configs/enlightenedjourney.loc	high	balloon quest; Piccard; stem zep
-loc	31576	zep_multi_storage_gno	quests/quest_enlightenedjourney	configs/enlightenedjourney.loc	high	balloon quest; Piccard; stem zep
-loc	31574	zep_multi_storage_tav	quests/quest_enlightenedjourney	configs/enlightenedjourney.loc	high	balloon quest; Piccard; stem zep
-loc	31578	zep_multi_storage_varr	quests/quest_enlightenedjourney	configs/enlightenedjourney.loc	high	balloon quest; Piccard; stem zep
-loc	19157	zep_piccards_bed	quests/quest_enlightenedjourney	configs/enlightenedjourney.loc	high	balloon quest; Piccard; stem zep
-loc	19160	zep_piccards_door	quests/quest_enlightenedjourney	configs/enlightenedjourney.loc	high	balloon quest; Piccard; stem zep
-loc	19158	zep_piccards_table	quests/quest_enlightenedjourney	configs/enlightenedjourney.loc	high	balloon quest; Piccard; stem zep
-loc	19149	zep_platform_a	quests/quest_enlightenedjourney	configs/enlightenedjourney.loc	high	balloon quest; Piccard; stem zep
-loc	19150	zep_platform_b	quests/quest_enlightenedjourney	configs/enlightenedjourney.loc	high	balloon quest; Piccard; stem zep
-loc	19151	zep_platform_c	quests/quest_enlightenedjourney	configs/enlightenedjourney.loc	high	balloon quest; Piccard; stem zep
-loc	19152	zep_platform_d	quests/quest_enlightenedjourney	configs/enlightenedjourney.loc	high	balloon quest; Piccard; stem zep
-loc	19154	zep_platform_steps	quests/quest_enlightenedjourney	configs/enlightenedjourney.loc	high	balloon quest; Piccard; stem zep
-loc	19131	zep_pre_quest_rock	quests/quest_enlightenedjourney	configs/enlightenedjourney.loc	high	balloon quest; Piccard; stem zep
-loc	31572	zep_storage	quests/quest_enlightenedjourney	configs/enlightenedjourney.loc	high	balloon quest; Piccard; stem zep
-loc	19155	zep_target_grass	quests/quest_enlightenedjourney	configs/enlightenedjourney.loc	high	balloon quest; Piccard; stem zep
-loc	19165	zep_tree	quests/quest_enlightenedjourney	configs/enlightenedjourney.loc	high	balloon quest; Piccard; stem zep
-loc	19166	zep_tree2	quests/quest_enlightenedjourney	configs/enlightenedjourney.loc	high	balloon quest; Piccard; stem zep
-loc	19167	zep_tree3	quests/quest_enlightenedjourney	configs/enlightenedjourney.loc	high	balloon quest; Piccard; stem zep
-loc	13456	zig_flower_red	general	configs/zig_scenery.loc	medium	scenery in several areas
-loc	13457	zig_flower_yellow	general	configs/zig_scenery.loc	medium	scenery in several areas
-loc	13452	zig_rock_1x1	general	configs/zig_scenery.loc	medium	scenery in several areas
-loc	13445	zig_rockery_1x1_01	general	configs/zig_scenery.loc	medium	scenery in several areas
-loc	13446	zig_rockery_1x1_02	general	configs/zig_scenery.loc	medium	scenery in several areas
-loc	13447	zig_rockery_1x1_03	general	configs/zig_scenery.loc	medium	scenery in several areas
-loc	13444	zig_rockery_2x2	general	configs/zig_scenery.loc	medium	scenery in several areas
-loc	13443	zig_rockery_3x3	general	configs/zig_scenery.loc	medium	scenery in several areas
-loc	13441	zig_rockery_4x4_01	general	configs/zig_scenery.loc	medium	scenery in several areas
-loc	13442	zig_rockery_4x4_02	general	configs/zig_scenery.loc	medium	scenery in several areas
-loc	13451	zig_rocks_1x1	general	configs/zig_scenery.loc	medium	scenery in several areas
-loc	13450	zig_rocks_2x2	general	configs/zig_scenery.loc	medium	scenery in several areas
-loc	13449	zig_rocks_3x3	general	configs/zig_scenery.loc	medium	scenery in several areas
-loc	13448	zig_rocks_4x4	general	configs/zig_scenery.loc	medium	scenery in several areas
-loc	6890	zogre_coffin_open	quests/quest_zogreflesheaters	configs/zogreflesheaters.loc	high	stem zogre
-loc	6843	zogre_coffin_special_entity	quests/quest_zogreflesheaters	configs/zogreflesheaters.loc	high	stem zogre
-loc	6891	zogre_dark_coffin_open	quests/quest_zogreflesheaters	configs/zogreflesheaters.loc	high	stem zogre
-loc	6884	zogre_dugupsoil1	quests/quest_zogreflesheaters	configs/zogreflesheaters.loc	high	stem zogre
-loc	6885	zogre_dugupsoil2	quests/quest_zogreflesheaters	configs/zogreflesheaters.loc	high	stem zogre
-loc	6886	zogre_dugupsoil3	quests/quest_zogreflesheaters	configs/zogreflesheaters.loc	high	stem zogre
-loc	6879	zogre_multi_blocking_barricade_r	quests/quest_zogreflesheaters	configs/zogreflesheaters.loc	high	stem zogre
-loc	6849	zogre_signpost	quests/quest_zogreflesheaters	configs/zogreflesheaters.loc	high	stem zogre
-loc	6887	zogre_sithik_bed_entity	quests/quest_zogreflesheaters	configs/zogreflesheaters.loc	high	stem zogre
-loc	6892	zogre_wall_coffin_open	quests/quest_zogreflesheaters	configs/zogreflesheaters.loc	high	stem zogre
-loc	2270	zqdoorhideplant	quests/quest_zombiequeen	configs/zombiequeen.loc	medium	stem zq; placed shilo
-loc	29662	zqfurnace	quests/quest_zombiequeen	configs/zombiequeen.loc	medium	stem zq; placed shilo
-loc	30157	zqfurnace_unlit	quests/quest_zombiequeen	configs/zombiequeen.loc	medium	stem zq; placed shilo
-loc	30159	zqfurnace_glow	quests/quest_zombiequeen	configs/zombiequeen.loc	medium	stem zq; placed shilo
-dbrow	6143	achievement_display_hotspot	skill_construction	configs/construction.dbrow	high	poh hotspot; script skill_construction
+loc	27782	zeah_ship1_shipplank_off	transport_ship	transport_ship.loc	medium	gangplank of ship travel
+loc	27781	zeah_ship1_shipplank_on	transport_ship	transport_ship.loc	medium	gangplank of ship travel
+loc	27784	zeah_ship2_shipplank_off	transport_ship	transport_ship.loc	medium	gangplank of ship travel
+loc	27783	zeah_ship2_shipplank_on	transport_ship	transport_ship.loc	medium	gangplank of ship travel
+loc	27778	zeah_travel_kourend_shipplank_off	transport_ship	transport_ship.loc	medium	gangplank of ship travel
+loc	50064	zeah_travel_kourend_shipplank_off_2	transport_ship	transport_ship.loc	medium	gangplank of ship travel
+loc	27777	zeah_travel_kourend_shipplank_on	transport_ship	transport_ship.loc	medium	gangplank of ship travel
+loc	50063	zeah_travel_kourend_shipplank_on_2	transport_ship	transport_ship.loc	medium	gangplank of ship travel
+loc	29724	zeah_travel_landsend_shipplank_off	transport_ship	transport_ship.loc	medium	gangplank of ship travel
+loc	50066	zeah_travel_landsend_shipplank_off_2	transport_ship	transport_ship.loc	medium	gangplank of ship travel
+loc	29723	zeah_travel_landsend_shipplank_on	transport_ship	transport_ship.loc	medium	gangplank of ship travel
+loc	50065	zeah_travel_landsend_shipplank_on_2	transport_ship	transport_ship.loc	medium	gangplank of ship travel
+loc	41429	zeah_travel_shipplank_on_noop	transport_ship	transport_ship.loc	medium	gangplank of ship travel
+loc	48649	zema_chest	areas/area_stranglewood	stranglewood.loc	medium	stem zema; placed stranglewood
+loc	48650	zema_chest_closed	areas/area_stranglewood	stranglewood.loc	medium	stem zema; placed stranglewood
+loc	48633	zema_entry	areas/area_stranglewood	stranglewood.loc	medium	stem zema; placed stranglewood
+loc	48634	zema_entry_small	areas/area_stranglewood	stranglewood.loc	medium	stem zema; placed stranglewood
+loc	48646	zema_table_1x1	areas/area_stranglewood	stranglewood.loc	medium	stem zema; placed stranglewood
+loc	48647	zema_table_2x2	areas/area_stranglewood	stranglewood.loc	medium	stem zema; placed stranglewood
+loc	48648	zema_table_2x1	areas/area_stranglewood	stranglewood.loc	medium	stem zema; placed stranglewood
+loc	48625	zema_temple01_flatskew_alt_lvl0	areas/area_stranglewood	stranglewood.loc	medium	stem zema; placed stranglewood
+loc	48629	zema_temple01_flatskew_alt_lvl1	areas/area_stranglewood	stranglewood.loc	medium	stem zema; placed stranglewood
+loc	48626	zema_temple01_flatskew_corn_alt_lvl0	areas/area_stranglewood	stranglewood.loc	medium	stem zema; placed stranglewood
+loc	48630	zema_temple01_flatskew_corn_alt_lvl1	areas/area_stranglewood	stranglewood.loc	medium	stem zema; placed stranglewood
+loc	48624	zema_temple01_flatskew_corn_lvl0	areas/area_stranglewood	stranglewood.loc	medium	stem zema; placed stranglewood
+loc	48628	zema_temple01_flatskew_corn_lvl1	areas/area_stranglewood	stranglewood.loc	medium	stem zema; placed stranglewood
+loc	48632	zema_temple01_flatskew_corn_lvl2	areas/area_stranglewood	stranglewood.loc	medium	stem zema; placed stranglewood
+loc	48623	zema_temple01_flatskew_lvl0	areas/area_stranglewood	stranglewood.loc	medium	stem zema; placed stranglewood
+loc	48627	zema_temple01_flatskew_lvl1	areas/area_stranglewood	stranglewood.loc	medium	stem zema; placed stranglewood
+loc	48631	zema_temple01_flatskew_lvl2	areas/area_stranglewood	stranglewood.loc	medium	stem zema; placed stranglewood
+loc	48654	zema_temple_chest	areas/area_stranglewood	stranglewood.loc	medium	stem zema; placed stranglewood
+loc	48655	zema_temple_chest_closed	areas/area_stranglewood	stranglewood.loc	medium	stem zema; placed stranglewood
+loc	48635	zema_temple_entry	areas/area_stranglewood	stranglewood.loc	medium	stem zema; placed stranglewood
+loc	48636	zema_temple_entry_small	areas/area_stranglewood	stranglewood.loc	medium	stem zema; placed stranglewood
+loc	48651	zema_temple_table_1x1	areas/area_stranglewood	stranglewood.loc	medium	stem zema; placed stranglewood
+loc	48652	zema_temple_table_2x2	areas/area_stranglewood	stranglewood.loc	medium	stem zema; placed stranglewood
+loc	48653	zema_temple_table_2x1	areas/area_stranglewood	stranglewood.loc	medium	stem zema; placed stranglewood
+loc	48656	zema_temple_wall	areas/area_stranglewood	stranglewood.loc	medium	stem zema; placed stranglewood
+loc	48657	zema_temple_wall_tablet	areas/area_stranglewood	stranglewood.loc	medium	stem zema; placed stranglewood
+loc	48661	zema_temple_wall_top	areas/area_stranglewood	stranglewood.loc	medium	stem zema; placed stranglewood
+loc	48637	zema_underground_wall	areas/area_stranglewood	stranglewood.loc	medium	stem zema; placed stranglewood
+loc	48638	zema_underground_wall_tablet	areas/area_stranglewood	stranglewood.loc	medium	stem zema; placed stranglewood
+loc	48642	zema_underground_wall_top	areas/area_stranglewood	stranglewood.loc	medium	stem zema; placed stranglewood
+loc	50169	zemo_base_gate_base	quests/quest_defenderofvarrock	defenderofvarrock.loc	medium	stem zemo; broken varrock castle
+loc	50173	zemo_base_gate_base_m	quests/quest_defenderofvarrock	defenderofvarrock.loc	medium	stem zemo; broken varrock castle
+loc	50174	zemo_base_lvl1_door	quests/quest_defenderofvarrock	defenderofvarrock.loc	medium	stem zemo; broken varrock castle
+loc	50164	zemo_base_lvl1_wall_v1	quests/quest_defenderofvarrock	defenderofvarrock.loc	medium	stem zemo; broken varrock castle
+loc	50178	zemo_base_lvl2_balcony_wall	quests/quest_defenderofvarrock	defenderofvarrock.loc	medium	stem zemo; broken varrock castle
+loc	50179	zemo_base_lvl2_balcony_wall2	quests/quest_defenderofvarrock	defenderofvarrock.loc	medium	stem zemo; broken varrock castle
+loc	50180	zemo_base_lvl2_balcony_wall3	quests/quest_defenderofvarrock	defenderofvarrock.loc	medium	stem zemo; broken varrock castle
+loc	50167	zemo_base_lvl2_wall_gate	quests/quest_defenderofvarrock	defenderofvarrock.loc	medium	stem zemo; broken varrock castle
+loc	50171	zemo_base_lvl2_wall_gate_m	quests/quest_defenderofvarrock	defenderofvarrock.loc	medium	stem zemo; broken varrock castle
+loc	50168	zemo_base_lvl2_wall_gate_joiner	quests/quest_defenderofvarrock	defenderofvarrock.loc	medium	stem zemo; broken varrock castle
+loc	50172	zemo_base_lvl2_wall_gate_joiner_m	quests/quest_defenderofvarrock	defenderofvarrock.loc	medium	stem zemo; broken varrock castle
+loc	50165	zemo_base_lvl2_wall_v2	quests/quest_defenderofvarrock	defenderofvarrock.loc	medium	stem zemo; broken varrock castle
+loc	50166	zemo_base_lvl2_wall_v3	quests/quest_defenderofvarrock	defenderofvarrock.loc	medium	stem zemo; broken varrock castle
+loc	50185	zemo_base_stalagmites	quests/quest_defenderofvarrock	defenderofvarrock.loc	medium	stem zemo; broken varrock castle
+loc	50170	zemo_base_torch	quests/quest_defenderofvarrock	defenderofvarrock.loc	medium	stem zemo; broken varrock castle
+loc	50176	zemo_base_wall2_lvl1	quests/quest_defenderofvarrock	defenderofvarrock.loc	medium	stem zemo; broken varrock castle
+loc	50175	zemo_base_wall_lvl1	quests/quest_defenderofvarrock	defenderofvarrock.loc	medium	stem zemo; broken varrock castle
+loc	50177	zemo_base_wall_lvl2	quests/quest_defenderofvarrock	defenderofvarrock.loc	medium	stem zemo; broken varrock castle
+loc	50184	zemo_top_blank	quests/quest_defenderofvarrock	defenderofvarrock.loc	medium	stem zemo; broken varrock castle
+loc	50138	zemo_varrock_broken_stool	quests/quest_defenderofvarrock	defenderofvarrock.loc	medium	stem zemo; broken varrock castle
+loc	50122	zemo_varrock_broken_suit_of_armour	quests/quest_defenderofvarrock	defenderofvarrock.loc	medium	stem zemo; broken varrock castle
+loc	50123	zemo_varrock_broken_suit_of_armour2	quests/quest_defenderofvarrock	defenderofvarrock.loc	medium	stem zemo; broken varrock castle
+loc	50129	zemo_varrock_candle_stand1	quests/quest_defenderofvarrock	defenderofvarrock.loc	medium	stem zemo; broken varrock castle
+loc	50130	zemo_varrock_candle_stand2	quests/quest_defenderofvarrock	defenderofvarrock.loc	medium	stem zemo; broken varrock castle
+loc	50119	zemo_varrock_castle_wall_broken_left	quests/quest_defenderofvarrock	defenderofvarrock.loc	medium	stem zemo; broken varrock castle
+loc	50120	zemo_varrock_castle_wall_broken_right	quests/quest_defenderofvarrock	defenderofvarrock.loc	medium	stem zemo; broken varrock castle
+loc	50121	zemo_varrock_castle_wall_middle	quests/quest_defenderofvarrock	defenderofvarrock.loc	medium	stem zemo; broken varrock castle
+loc	50133	zemo_varrock_chair_broken1	quests/quest_defenderofvarrock	defenderofvarrock.loc	medium	stem zemo; broken varrock castle
+loc	50134	zemo_varrock_chair_broken2	quests/quest_defenderofvarrock	defenderofvarrock.loc	medium	stem zemo; broken varrock castle
+loc	50135	zemo_varrock_chair_broken3	quests/quest_defenderofvarrock	defenderofvarrock.loc	medium	stem zemo; broken varrock castle
+loc	50132	zemo_varrock_chair_posh	quests/quest_defenderofvarrock	defenderofvarrock.loc	medium	stem zemo; broken varrock castle
+loc	50139	zemo_varrock_desk_turned_over	quests/quest_defenderofvarrock	defenderofvarrock.loc	medium	stem zemo; broken varrock castle
+loc	50136	zemo_varrock_pew_broken	quests/quest_defenderofvarrock	defenderofvarrock.loc	medium	stem zemo; broken varrock castle
+loc	50137	zemo_varrock_pew_broken_m	quests/quest_defenderofvarrock	defenderofvarrock.loc	medium	stem zemo; broken varrock castle
+loc	50127	zemo_varrock_statue_fallen	quests/quest_defenderofvarrock	defenderofvarrock.loc	medium	stem zemo; broken varrock castle
+loc	50126	zemo_varrock_statue_stand	quests/quest_defenderofvarrock	defenderofvarrock.loc	medium	stem zemo; broken varrock castle
+loc	50124	zemo_varrock_wallshield_broken	quests/quest_defenderofvarrock	defenderofvarrock.loc	medium	stem zemo; broken varrock castle
+loc	50125	zemo_varrock_wallshield_broken2	quests/quest_defenderofvarrock	defenderofvarrock.loc	medium	stem zemo; broken varrock castle
+loc	19130	zep_balloon	quests/quest_enlightenedjourney	enlightenedjourney.loc	high	balloon quest; Piccard; stem zep
+loc	31571	zep_bush	quests/quest_enlightenedjourney	enlightenedjourney.loc	high	balloon quest; Piccard; stem zep
+loc	19127	zep_candles	quests/quest_enlightenedjourney	enlightenedjourney.loc	high	balloon quest; Piccard; stem zep
+loc	19163	zep_frame_bits	quests/quest_enlightenedjourney	enlightenedjourney.loc	high	balloon quest; Piccard; stem zep
+loc	19162	zep_frame_crashed_land	quests/quest_enlightenedjourney	enlightenedjourney.loc	high	balloon quest; Piccard; stem zep
+loc	19138	zep_multi_balloon_cast	quests/quest_enlightenedjourney	enlightenedjourney.loc	high	balloon quest; Piccard; stem zep
+loc	19142	zep_multi_balloon_craft	quests/quest_enlightenedjourney	enlightenedjourney.loc	high	balloon quest; Piccard; stem zep
+loc	19134	zep_multi_balloon_entrana	quests/quest_enlightenedjourney	enlightenedjourney.loc	high	balloon quest; Piccard; stem zep
+loc	19140	zep_multi_balloon_gno	quests/quest_enlightenedjourney	enlightenedjourney.loc	high	balloon quest; Piccard; stem zep
+loc	19136	zep_multi_balloon_tav	quests/quest_enlightenedjourney	enlightenedjourney.loc	high	balloon quest; Piccard; stem zep
+loc	19144	zep_multi_balloon_varr	quests/quest_enlightenedjourney	enlightenedjourney.loc	high	balloon quest; Piccard; stem zep
+loc	19137	zep_multi_basket_cast	quests/quest_enlightenedjourney	enlightenedjourney.loc	high	balloon quest; Piccard; stem zep
+loc	19141	zep_multi_basket_craft	quests/quest_enlightenedjourney	enlightenedjourney.loc	high	balloon quest; Piccard; stem zep
+loc	19139	zep_multi_basket_gno	quests/quest_enlightenedjourney	enlightenedjourney.loc	high	balloon quest; Piccard; stem zep
+loc	19135	zep_multi_basket_tav	quests/quest_enlightenedjourney	enlightenedjourney.loc	high	balloon quest; Piccard; stem zep
+loc	19143	zep_multi_basket_varr	quests/quest_enlightenedjourney	enlightenedjourney.loc	high	balloon quest; Piccard; stem zep
+loc	31575	zep_multi_storage_cast	quests/quest_enlightenedjourney	enlightenedjourney.loc	high	balloon quest; Piccard; stem zep
+loc	31577	zep_multi_storage_craft	quests/quest_enlightenedjourney	enlightenedjourney.loc	high	balloon quest; Piccard; stem zep
+loc	31573	zep_multi_storage_entrana	quests/quest_enlightenedjourney	enlightenedjourney.loc	high	balloon quest; Piccard; stem zep
+loc	31576	zep_multi_storage_gno	quests/quest_enlightenedjourney	enlightenedjourney.loc	high	balloon quest; Piccard; stem zep
+loc	31574	zep_multi_storage_tav	quests/quest_enlightenedjourney	enlightenedjourney.loc	high	balloon quest; Piccard; stem zep
+loc	31578	zep_multi_storage_varr	quests/quest_enlightenedjourney	enlightenedjourney.loc	high	balloon quest; Piccard; stem zep
+loc	19157	zep_piccards_bed	quests/quest_enlightenedjourney	enlightenedjourney.loc	high	balloon quest; Piccard; stem zep
+loc	19160	zep_piccards_door	quests/quest_enlightenedjourney	enlightenedjourney.loc	high	balloon quest; Piccard; stem zep
+loc	19158	zep_piccards_table	quests/quest_enlightenedjourney	enlightenedjourney.loc	high	balloon quest; Piccard; stem zep
+loc	19149	zep_platform_a	quests/quest_enlightenedjourney	enlightenedjourney.loc	high	balloon quest; Piccard; stem zep
+loc	19150	zep_platform_b	quests/quest_enlightenedjourney	enlightenedjourney.loc	high	balloon quest; Piccard; stem zep
+loc	19151	zep_platform_c	quests/quest_enlightenedjourney	enlightenedjourney.loc	high	balloon quest; Piccard; stem zep
+loc	19152	zep_platform_d	quests/quest_enlightenedjourney	enlightenedjourney.loc	high	balloon quest; Piccard; stem zep
+loc	19154	zep_platform_steps	quests/quest_enlightenedjourney	enlightenedjourney.loc	high	balloon quest; Piccard; stem zep
+loc	19131	zep_pre_quest_rock	quests/quest_enlightenedjourney	enlightenedjourney.loc	high	balloon quest; Piccard; stem zep
+loc	31572	zep_storage	quests/quest_enlightenedjourney	enlightenedjourney.loc	high	balloon quest; Piccard; stem zep
+loc	19155	zep_target_grass	quests/quest_enlightenedjourney	enlightenedjourney.loc	high	balloon quest; Piccard; stem zep
+loc	19165	zep_tree	quests/quest_enlightenedjourney	enlightenedjourney.loc	high	balloon quest; Piccard; stem zep
+loc	19166	zep_tree2	quests/quest_enlightenedjourney	enlightenedjourney.loc	high	balloon quest; Piccard; stem zep
+loc	19167	zep_tree3	quests/quest_enlightenedjourney	enlightenedjourney.loc	high	balloon quest; Piccard; stem zep
+loc	13456	zig_flower_red	general	zig_scenery.loc	medium	scenery in several areas
+loc	13457	zig_flower_yellow	general	zig_scenery.loc	medium	scenery in several areas
+loc	13452	zig_rock_1x1	general	zig_scenery.loc	medium	scenery in several areas
+loc	13445	zig_rockery_1x1_01	general	zig_scenery.loc	medium	scenery in several areas
+loc	13446	zig_rockery_1x1_02	general	zig_scenery.loc	medium	scenery in several areas
+loc	13447	zig_rockery_1x1_03	general	zig_scenery.loc	medium	scenery in several areas
+loc	13444	zig_rockery_2x2	general	zig_scenery.loc	medium	scenery in several areas
+loc	13443	zig_rockery_3x3	general	zig_scenery.loc	medium	scenery in several areas
+loc	13441	zig_rockery_4x4_01	general	zig_scenery.loc	medium	scenery in several areas
+loc	13442	zig_rockery_4x4_02	general	zig_scenery.loc	medium	scenery in several areas
+loc	13451	zig_rocks_1x1	general	zig_scenery.loc	medium	scenery in several areas
+loc	13450	zig_rocks_2x2	general	zig_scenery.loc	medium	scenery in several areas
+loc	13449	zig_rocks_3x3	general	zig_scenery.loc	medium	scenery in several areas
+loc	13448	zig_rocks_4x4	general	zig_scenery.loc	medium	scenery in several areas
+loc	6890	zogre_coffin_open	quests/quest_zogreflesheaters	zogreflesheaters.loc	high	stem zogre
+loc	6843	zogre_coffin_special_entity	quests/quest_zogreflesheaters	zogreflesheaters.loc	high	stem zogre
+loc	6891	zogre_dark_coffin_open	quests/quest_zogreflesheaters	zogreflesheaters.loc	high	stem zogre
+loc	6884	zogre_dugupsoil1	quests/quest_zogreflesheaters	zogreflesheaters.loc	high	stem zogre
+loc	6885	zogre_dugupsoil2	quests/quest_zogreflesheaters	zogreflesheaters.loc	high	stem zogre
+loc	6886	zogre_dugupsoil3	quests/quest_zogreflesheaters	zogreflesheaters.loc	high	stem zogre
+loc	6879	zogre_multi_blocking_barricade_r	quests/quest_zogreflesheaters	zogreflesheaters.loc	high	stem zogre
+loc	6849	zogre_signpost	quests/quest_zogreflesheaters	zogreflesheaters.loc	high	stem zogre
+loc	6887	zogre_sithik_bed_entity	quests/quest_zogreflesheaters	zogreflesheaters.loc	high	stem zogre
+loc	6892	zogre_wall_coffin_open	quests/quest_zogreflesheaters	zogreflesheaters.loc	high	stem zogre
+loc	2270	zqdoorhideplant	quests/quest_zombiequeen	zombiequeen.loc	medium	stem zq; placed shilo
+loc	29662	zqfurnace	quests/quest_zombiequeen	zombiequeen.loc	medium	stem zq; placed shilo
+loc	30157	zqfurnace_unlit	quests/quest_zombiequeen	zombiequeen.loc	medium	stem zq; placed shilo
+loc	30159	zqfurnace_glow	quests/quest_zombiequeen	zombiequeen.loc	medium	stem zq; placed shilo
+dbrow	6143	achievement_display_hotspot	skill_construction	construction.dbrow	high	poh hotspot; script skill_construction
 dbrow	14791	action_alchemy_500	stay	-	medium	shared action table, no single home
 dbrow	6854	action_alchemy_30k	stay	-	medium	shared action table, no single home
 dbrow	6812	action_araxxor_unique	stay	-	medium	shared action table, no single home

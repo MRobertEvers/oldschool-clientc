@@ -1,257 +1,257 @@
 type	id	name	home_folder	home_file	confidence	reason
-npc	8074	ds2_blue_dragon_flying	quests/quest_dragonslayer2	configs/dragonslayer2.npc	high	stem ds2_
-npc	8093	ds2_brut_black_dragon	quests/quest_dragonslayer2	configs/dragonslayer2.npc	high	stem ds2_
-npc	8092	ds2_brut_black_dragon_cutscene	quests/quest_dragonslayer2	configs/dragonslayer2.npc	high	stem ds2_
-npc	8172	ds2_cutscene_achietties	quests/quest_dragonslayer2	configs/dragonslayer2.npc	high	stem ds2_
-npc	8171	ds2_cutscene_jardric	quests/quest_dragonslayer2	configs/dragonslayer2.npc	high	stem ds2_
-npc	8168	ds2_cutscene_soldier	quests/quest_dragonslayer2	configs/dragonslayer2.npc	high	stem ds2_
-npc	11898	ds2_cutscene_soldier_f	quests/quest_dragonslayer2	configs/dragonslayer2.npc	high	stem ds2_
-npc	11899	ds2_cutscene_soldier_variant	quests/quest_dragonslayer2	configs/dragonslayer2.npc	high	stem ds2_
-npc	11900	ds2_cutscene_soldier_variant_f	quests/quest_dragonslayer2	configs/dragonslayer2.npc	high	stem ds2_
-npc	8144	ds2_dragon_head_lit	quests/quest_dragonslayer2	configs/dragonslayer2.npc	high	stem ds2_
-npc	8076	ds2_green_dragon_cutscene_flying	quests/quest_dragonslayer2	configs/dragonslayer2.npc	high	stem ds2_
-npc	8073	ds2_green_dragon_flying	quests/quest_dragonslayer2	configs/dragonslayer2.npc	high	stem ds2_
-npc	8108	ds2_jardric_crossbow	quests/quest_dragonslayer2	configs/dragonslayer2.npc	high	stem ds2_
-npc	8054	ds2_meeting_achietties	quests/quest_dragonslayer2	configs/dragonslayer2.npc	high	stem ds2_
-npc	8055	ds2_meeting_bob	quests/quest_dragonslayer2	configs/dragonslayer2.npc	high	stem ds2_
-npc	8050	ds2_meeting_denulth	quests/quest_dragonslayer2	configs/dragonslayer2.npc	high	stem ds2_
-npc	10820	maiden_elemental_story	minigames/minigame_tob	configs/tob.npc	medium	tob stem/single script
-npc	8051	ds2_meeting_duke_horacio	quests/quest_dragonslayer2	configs/dragonslayer2.npc	high	stem ds2_
-npc	8053	ds2_meeting_jardric	quests/quest_dragonslayer2	configs/dragonslayer2.npc	high	stem ds2_
-npc	8047	ds2_meeting_king_arthur	quests/quest_dragonslayer2	configs/dragonslayer2.npc	high	stem ds2_
-npc	8046	ds2_meeting_king_lathas	quests/quest_dragonslayer2	configs/dragonslayer2.npc	high	stem ds2_
-npc	8042	ds2_meeting_king_roald	quests/quest_dragonslayer2	configs/dragonslayer2.npc	high	stem ds2_
-npc	8044	ds2_meeting_sir_amik_varze	quests/quest_dragonslayer2	configs/dragonslayer2.npc	high	stem ds2_
-npc	8089	ds2_mithril_dragon	quests/quest_dragonslayer2	configs/dragonslayer2.npc	high	stem ds2_
-npc	8150	ds2_paladin	quests/quest_dragonslayer2	configs/dragonslayer2.npc	high	stem ds2_
-npc	11894	ds2_paladin_f	quests/quest_dragonslayer2	configs/dragonslayer2.npc	high	stem ds2_
-npc	11893	ds2_paladin_variant02	quests/quest_dragonslayer2	configs/dragonslayer2.npc	high	stem ds2_
-npc	8078	ds2_red_dragon_cutscene_flying	quests/quest_dragonslayer2	configs/dragonslayer2.npc	high	stem ds2_
-npc	8075	ds2_red_dragon_flying	quests/quest_dragonslayer2	configs/dragonslayer2.npc	high	stem ds2_
-npc	8149	ds2_white_knight	quests/quest_dragonslayer2	configs/dragonslayer2.npc	high	stem ds2_
-npc	11892	ds2_white_knight_f	quests/quest_dragonslayer2	configs/dragonslayer2.npc	high	stem ds2_
-npc	8069	ds2_zombie_magic	quests/quest_dragonslayer2	configs/dragonslayer2.npc	high	stem ds2_
-npc	8067	ds2_zombie_melee	quests/quest_dragonslayer2	configs/dragonslayer2.npc	high	stem ds2_
-npc	8068	ds2_zombie_ranged	quests/quest_dragonslayer2	configs/dragonslayer2.npc	high	stem ds2_
-npc	12322	dt2_ahrim_combat	quests/quest_deserttreasureii	configs/deserttreasureii.npc	high	stem dt2_
-npc	12316	dt2_ahrim_cutscene	quests/quest_deserttreasureii	configs/deserttreasureii.npc	high	stem dt2_
-npc	12313	dt2_akthanakos_camel	quests/quest_deserttreasureii	configs/deserttreasureii.npc	high	stem dt2_
-npc	12312	dt2_akthanakos_combat	quests/quest_deserttreasureii	configs/deserttreasureii.npc	high	stem dt2_
-npc	12311	dt2_akthanakos_cutscene	quests/quest_deserttreasureii	configs/deserttreasureii.npc	high	stem dt2_
-npc	12308	dt2_azzanadra_combat	quests/quest_deserttreasureii	configs/deserttreasureii.npc	high	stem dt2_
-npc	12306	dt2_azzanadra_cutscene	quests/quest_deserttreasureii	configs/deserttreasureii.npc	high	stem dt2_
-npc	12307	dt2_azzanadra_cutscene_3	quests/quest_deserttreasureii	configs/deserttreasureii.npc	high	stem dt2_
-npc	12420	dt2_azzanadra_cutscene_3_inactive	quests/quest_deserttreasureii	configs/deserttreasureii.npc	high	stem dt2_
-npc	12407	dt2_azzanadra_vault	quests/quest_deserttreasureii	configs/deserttreasureii.npc	high	stem dt2_
-npc	12417	dt2_catalytic_guardian	quests/quest_deserttreasureii	configs/deserttreasureii.npc	high	stem dt2_
-npc	12383	dt2_catalytic_guardian_1op	quests/quest_deserttreasureii	configs/deserttreasureii.npc	high	stem dt2_
-npc	12384	dt2_catalytic_guardian_2ops	quests/quest_deserttreasureii	configs/deserttreasureii.npc	high	stem dt2_
-npc	12323	dt2_dharok_combat	quests/quest_deserttreasureii	configs/deserttreasureii.npc	high	stem dt2_
-npc	12317	dt2_dharok_cutscene	quests/quest_deserttreasureii	configs/deserttreasureii.npc	high	stem dt2_
-npc	12310	dt2_enakhra_combat	quests/quest_deserttreasureii	configs/deserttreasureii.npc	high	stem dt2_
-npc	12309	dt2_enakhra_cutscene	quests/quest_deserttreasureii	configs/deserttreasureii.npc	high	stem dt2_
-npc	12324	dt2_guthan_combat	quests/quest_deserttreasureii	configs/deserttreasureii.npc	high	stem dt2_
-npc	10865	tob_sotetseg_combat_story	minigames/minigame_tob	configs/tob.npc	medium	tob stem/single script
-npc	12318	dt2_guthan_cutscene	quests/quest_deserttreasureii	configs/deserttreasureii.npc	high	stem dt2_
-npc	12304	dt2_hazeel_combat	quests/quest_deserttreasureii	configs/deserttreasureii.npc	high	stem dt2_
-npc	12303	dt2_hazeel_cutscene	quests/quest_deserttreasureii	configs/deserttreasureii.npc	high	stem dt2_
-npc	12406	dt2_hazeel_vault	quests/quest_deserttreasureii	configs/deserttreasureii.npc	high	stem dt2_
-npc	12302	dt2_hazeel_vis	quests/quest_deserttreasureii	configs/deserttreasureii.npc	high	stem dt2_
-npc	12355	dt2_jhallan_cutscene	quests/quest_deserttreasureii	configs/deserttreasureii.npc	high	stem dt2_
-npc	12325	dt2_karil_combat	quests/quest_deserttreasureii	configs/deserttreasureii.npc	high	stem dt2_
-npc	12319	dt2_karil_cutscene	quests/quest_deserttreasureii	configs/deserttreasureii.npc	high	stem dt2_
-npc	12263	dt2_kasonde_combat_opbreak	quests/quest_deserttreasureii	configs/deserttreasureii.npc	high	stem dt2_
-npc	12257	dt2_kasonde_survival	quests/quest_deserttreasureii	configs/deserttreasureii.npc	high	stem dt2_
-npc	12259	dt2_kasonde_temple_fight	quests/quest_deserttreasureii	configs/deserttreasureii.npc	high	stem dt2_
-npc	12332	dt2_kasonde_wight_combat_opbreak	quests/quest_deserttreasureii	configs/deserttreasureii.npc	high	stem dt2_
-npc	12233	dt2_ketla_cutscene	quests/quest_deserttreasureii	configs/deserttreasureii.npc	high	stem dt2_
-npc	12418	dt2_ketla_cutscene_inactive	quests/quest_deserttreasureii	configs/deserttreasureii.npc	high	stem dt2_
-npc	12330	dt2_ketla_wight_combat_clone	quests/quest_deserttreasureii	configs/deserttreasureii.npc	high	stem dt2_
-npc	12399	dt2_ketla_workshop	quests/quest_deserttreasureii	configs/deserttreasureii.npc	high	stem dt2_
-npc	12234	dt2_lassar_ghost	quests/quest_deserttreasureii	configs/deserttreasureii.npc	high	stem dt2_
-npc	12254	dt2_lassar_maze_npc	quests/quest_deserttreasureii	configs/deserttreasureii.npc	high	stem dt2_
-npc	12255	dt2_lovakengj_historian	quests/quest_deserttreasureii	configs/deserttreasureii.npc	high	stem dt2_
-npc	12299	dt2_pursuer_disguised	quests/quest_deserttreasureii	configs/deserttreasureii.npc	high	stem dt2_
-npc	12300	dt2_pursuer_overworld_combat	quests/quest_deserttreasureii	configs/deserttreasureii.npc	high	stem dt2_
-npc	12391	dt2_scar_abyssal_leech	quests/quest_deserttreasureii	configs/deserttreasureii.npc	high	stem dt2_
-npc	12392	dt2_scar_abyssal_walker	quests/quest_deserttreasureii	configs/deserttreasureii.npc	high	stem dt2_
-npc	12386	dt2_scar_black_demon_2	quests/quest_deserttreasureii	configs/deserttreasureii.npc	high	stem dt2_
-npc	12387	dt2_scar_greater_demon_1	quests/quest_deserttreasureii	configs/deserttreasureii.npc	high	stem dt2_
-npc	12388	dt2_scar_greater_demon_2	quests/quest_deserttreasureii	configs/deserttreasureii.npc	high	stem dt2_
-npc	12393	dt2_scar_leech	quests/quest_deserttreasureii	configs/deserttreasureii.npc	high	stem dt2_
-npc	12389	dt2_scar_lesser_demon_1	quests/quest_deserttreasureii	configs/deserttreasureii.npc	high	stem dt2_
-npc	12390	dt2_scar_lesser_demon_2	quests/quest_deserttreasureii	configs/deserttreasureii.npc	high	stem dt2_
-npc	12356	dt2_scar_maze_1_electric_npc	quests/quest_deserttreasureii	configs/deserttreasureii.npc	high	stem dt2_
-npc	12357	dt2_scar_maze_1_electric_npc_reverse	quests/quest_deserttreasureii	configs/deserttreasureii.npc	high	stem dt2_
-npc	12359	dt2_scar_maze_1_ritual_catalyst	quests/quest_deserttreasureii	configs/deserttreasureii.npc	high	stem dt2_
-npc	12358	dt2_scar_maze_1_ritual_npc	quests/quest_deserttreasureii	configs/deserttreasureii.npc	high	stem dt2_
-npc	12369	dt2_scar_maze_2_blood_cell_red	quests/quest_deserttreasureii	configs/deserttreasureii.npc	high	stem dt2_
-npc	12370	dt2_scar_maze_2_blood_cell_white	quests/quest_deserttreasureii	configs/deserttreasureii.npc	high	stem dt2_
-npc	11191	tobquest_nylocas_3	quests/quest_nightatthetheatre	configs/nightatthetheatre.npc	high	single script; name family
-npc	12371	dt2_scar_maze_2_pillar	quests/quest_deserttreasureii	configs/deserttreasureii.npc	high	stem dt2_
-npc	12373	dt2_scar_maze_2_pillar_attacker	quests/quest_deserttreasureii	configs/deserttreasureii.npc	high	stem dt2_
-npc	12374	dt2_scar_maze_2_pillar_attacker_dog	quests/quest_deserttreasureii	configs/deserttreasureii.npc	high	stem dt2_
-npc	12372	dt2_scar_maze_2_pillar_repairer	quests/quest_deserttreasureii	configs/deserttreasureii.npc	high	stem dt2_
-npc	12378	dt2_scar_maze_3_link_attacker	quests/quest_deserttreasureii	configs/deserttreasureii.npc	high	stem dt2_
-npc	12379	dt2_scar_maze_3_link_attacker_dog	quests/quest_deserttreasureii	configs/deserttreasureii.npc	high	stem dt2_
-npc	12376	dt2_scar_maze_3_link_chanter	quests/quest_deserttreasureii	configs/deserttreasureii.npc	high	stem dt2_
-npc	12377	dt2_scar_maze_3_link_npc	quests/quest_deserttreasureii	configs/deserttreasureii.npc	high	stem dt2_
-npc	12375	dt2_scar_maze_3_pathing_npc	quests/quest_deserttreasureii	configs/deserttreasureii.npc	high	stem dt2_
-npc	12366	dt2_scar_maze_leech	quests/quest_deserttreasureii	configs/deserttreasureii.npc	high	stem dt2_
-npc	12367	dt2_scar_maze_light_leech	quests/quest_deserttreasureii	configs/deserttreasureii.npc	high	stem dt2_
-npc	12368	dt2_scar_maze_light_leech_aggressive	quests/quest_deserttreasureii	configs/deserttreasureii.npc	high	stem dt2_
-npc	12360	dt2_scar_maze_mage_demon	quests/quest_deserttreasureii	configs/deserttreasureii.npc	high	stem dt2_
-npc	12361	dt2_scar_maze_mage_demon_normal	quests/quest_deserttreasureii	configs/deserttreasureii.npc	high	stem dt2_
-npc	12362	dt2_scar_maze_melee_demon	quests/quest_deserttreasureii	configs/deserttreasureii.npc	high	stem dt2_
-npc	12363	dt2_scar_maze_melee_demon_normal	quests/quest_deserttreasureii	configs/deserttreasureii.npc	high	stem dt2_
-npc	12364	dt2_scar_maze_ranged_demon	quests/quest_deserttreasureii	configs/deserttreasureii.npc	high	stem dt2_
-npc	12365	dt2_scar_maze_ranged_demon_normal	quests/quest_deserttreasureii	configs/deserttreasureii.npc	high	stem dt2_
-npc	12394	dt2_scar_walker	quests/quest_deserttreasureii	configs/deserttreasureii.npc	high	stem dt2_
-npc	12249	dt2_shadow_creature_crawling_hand	quests/quest_deserttreasureii	configs/deserttreasureii.npc	high	stem dt2_
-npc	12252	dt2_shadow_creature_wall_east	quests/quest_deserttreasureii	configs/deserttreasureii.npc	high	stem dt2_
-npc	12250	dt2_shadow_creature_wall_north	quests/quest_deserttreasureii	configs/deserttreasureii.npc	high	stem dt2_
-npc	12251	dt2_shadow_creature_wall_south	quests/quest_deserttreasureii	configs/deserttreasureii.npc	high	stem dt2_
-npc	12253	dt2_shadow_creature_wall_west	quests/quest_deserttreasureii	configs/deserttreasureii.npc	high	stem dt2_
-npc	12248	dt2_shadow_keeper	quests/quest_deserttreasureii	configs/deserttreasureii.npc	high	stem dt2_
-npc	12314	dt2_sliske_cutscene	quests/quest_deserttreasureii	configs/deserttreasureii.npc	high	stem dt2_
-npc	12421	dt2_sliske_cutscene_inactive	quests/quest_deserttreasureii	configs/deserttreasureii.npc	high	stem dt2_
-npc	12315	dt2_sliske_cutscene_teleporting	quests/quest_deserttreasureii	configs/deserttreasureii.npc	high	stem dt2_
-npc	12429	dt2_strangled_base_t1_1	quests/quest_deserttreasureii	configs/deserttreasureii.npc	high	stem dt2_
-npc	12430	dt2_strangled_base_t1_2	quests/quest_deserttreasureii	configs/deserttreasureii.npc	high	stem dt2_
-npc	12431	dt2_strangled_base_t1_3	quests/quest_deserttreasureii	configs/deserttreasureii.npc	high	stem dt2_
-npc	12432	dt2_strangled_base_t1_4	quests/quest_deserttreasureii	configs/deserttreasureii.npc	high	stem dt2_
-npc	12433	dt2_strangled_base_t2_1	quests/quest_deserttreasureii	configs/deserttreasureii.npc	high	stem dt2_
-npc	12434	dt2_strangled_base_t2_2	quests/quest_deserttreasureii	configs/deserttreasureii.npc	high	stem dt2_
-npc	12435	dt2_strangled_base_t2_3	quests/quest_deserttreasureii	configs/deserttreasureii.npc	high	stem dt2_
-npc	11713	toa_path_apmeken_baboon_ranged_2	minigames/minigame_toa	configs/toa.npc	medium	toa stem/single script
-npc	12288	dt2_strangled_bear	quests/quest_deserttreasureii	configs/deserttreasureii.npc	high	stem dt2_
-npc	12289	dt2_strangled_boar	quests/quest_deserttreasureii	configs/deserttreasureii.npc	high	stem dt2_
-npc	12290	dt2_strangled_lynx	quests/quest_deserttreasureii	configs/deserttreasureii.npc	high	stem dt2_
-npc	12268	dt2_strangled_ruins_t1_1	quests/quest_deserttreasureii	configs/deserttreasureii.npc	high	stem dt2_
-npc	12269	dt2_strangled_ruins_t1_2	quests/quest_deserttreasureii	configs/deserttreasureii.npc	high	stem dt2_
-npc	12270	dt2_strangled_ruins_t1_3	quests/quest_deserttreasureii	configs/deserttreasureii.npc	high	stem dt2_
-npc	12271	dt2_strangled_ruins_t1_4	quests/quest_deserttreasureii	configs/deserttreasureii.npc	high	stem dt2_
-npc	12272	dt2_strangled_ruins_t2_1	quests/quest_deserttreasureii	configs/deserttreasureii.npc	high	stem dt2_
-npc	12273	dt2_strangled_ruins_t2_2	quests/quest_deserttreasureii	configs/deserttreasureii.npc	high	stem dt2_
-npc	12274	dt2_strangled_ruins_t2_3	quests/quest_deserttreasureii	configs/deserttreasureii.npc	high	stem dt2_
-npc	12275	dt2_strangled_survival_t1_1	quests/quest_deserttreasureii	configs/deserttreasureii.npc	high	stem dt2_
-npc	12276	dt2_strangled_survival_t1_2	quests/quest_deserttreasureii	configs/deserttreasureii.npc	high	stem dt2_
-npc	12277	dt2_strangled_survival_t1_3	quests/quest_deserttreasureii	configs/deserttreasureii.npc	high	stem dt2_
-npc	12278	dt2_strangled_survival_t2_1	quests/quest_deserttreasureii	configs/deserttreasureii.npc	high	stem dt2_
-npc	12281	dt2_strangled_t1_1_cutscene	quests/quest_deserttreasureii	configs/deserttreasureii.npc	high	stem dt2_
-npc	12282	dt2_strangled_t1_2_cutscene	quests/quest_deserttreasureii	configs/deserttreasureii.npc	high	stem dt2_
-npc	12283	dt2_strangled_t1_3_cutscene	quests/quest_deserttreasureii	configs/deserttreasureii.npc	high	stem dt2_
-npc	12284	dt2_strangled_t1_4_cutscene	quests/quest_deserttreasureii	configs/deserttreasureii.npc	high	stem dt2_
-npc	12285	dt2_strangled_t2_1_cutscene	quests/quest_deserttreasureii	configs/deserttreasureii.npc	high	stem dt2_
-npc	12286	dt2_strangled_t2_2_cutscene	quests/quest_deserttreasureii	configs/deserttreasureii.npc	high	stem dt2_
-npc	12287	dt2_strangled_t2_3_cutscene	quests/quest_deserttreasureii	configs/deserttreasureii.npc	high	stem dt2_
-npc	12279	dt2_strangled_temple_1	quests/quest_deserttreasureii	configs/deserttreasureii.npc	high	stem dt2_
-npc	12280	dt2_strangled_temple_2	quests/quest_deserttreasureii	configs/deserttreasureii.npc	high	stem dt2_
-npc	12266	dt2_stranglewood_cutscene_invisible_npc	quests/quest_deserttreasureii	configs/deserttreasureii.npc	high	stem dt2_
-npc	12265	dt2_stranglewood_survival_barricade	quests/quest_deserttreasureii	configs/deserttreasureii.npc	high	stem dt2_
-npc	12326	dt2_torag_combat	quests/quest_deserttreasureii	configs/deserttreasureii.npc	high	stem dt2_
-npc	12320	dt2_torag_cutscene	quests/quest_deserttreasureii	configs/deserttreasureii.npc	high	stem dt2_
-npc	12327	dt2_verac_combat	quests/quest_deserttreasureii	configs/deserttreasureii.npc	high	stem dt2_
-npc	12321	dt2_verac_cutscene	quests/quest_deserttreasureii	configs/deserttreasureii.npc	high	stem dt2_
-npc	12338	dt2_warmind	quests/quest_deserttreasureii	configs/deserttreasureii.npc	high	stem dt2_
-npc	12335	dt2_wight_persten_npc	quests/quest_deserttreasureii	configs/deserttreasureii.npc	high	stem dt2_
-npc	12334	dt2_wight_persten_portal	quests/quest_deserttreasureii	configs/deserttreasureii.npc	high	stem dt2_
-npc	1833	dt_bandit_shopkeeper	quests/quest_deserttreasure	configs/deserttreasure.npc	medium	stem dt_; script
-npc	4512	dttd_delivery_dwarf_there	quests/quest_deathtothedorgeshuun	configs/deathtothedorgeshuun.npc	high	stem dttd_
-npc	1996	dttd_maze_guide	quests/quest_deathtothedorgeshuun	configs/deathtothedorgeshuun.npc	high	stem dttd_
-npc	11754	toa_warden_elidinis_phase2_range	minigames/minigame_toa	configs/toa.npc	medium	toa stem/single script
-npc	997	dttd_maze_guide_there	quests/quest_deathtothedorgeshuun	configs/deathtothedorgeshuun.npc	high	stem dttd_
-npc	4515	dttd_mill_man_invisible	quests/quest_deathtothedorgeshuun	configs/deathtothedorgeshuun.npc	high	stem dttd_
-npc	4510	dttd_zanik_follower_jumping_into_crate	quests/quest_deathtothedorgeshuun	configs/deathtothedorgeshuun.npc	high	stem dttd_
-npc	4506	dttd_zanik_marked	quests/quest_deathtothedorgeshuun	configs/deathtothedorgeshuun.npc	high	stem dttd_
+npc	8074	ds2_blue_dragon_flying	quests/quest_dragonslayer2	dragonslayer2.npc	high	stem ds2_
+npc	8093	ds2_brut_black_dragon	quests/quest_dragonslayer2	dragonslayer2.npc	high	stem ds2_
+npc	8092	ds2_brut_black_dragon_cutscene	quests/quest_dragonslayer2	dragonslayer2.npc	high	stem ds2_
+npc	8172	ds2_cutscene_achietties	quests/quest_dragonslayer2	dragonslayer2.npc	high	stem ds2_
+npc	8171	ds2_cutscene_jardric	quests/quest_dragonslayer2	dragonslayer2.npc	high	stem ds2_
+npc	8168	ds2_cutscene_soldier	quests/quest_dragonslayer2	dragonslayer2.npc	high	stem ds2_
+npc	11898	ds2_cutscene_soldier_f	quests/quest_dragonslayer2	dragonslayer2.npc	high	stem ds2_
+npc	11899	ds2_cutscene_soldier_variant	quests/quest_dragonslayer2	dragonslayer2.npc	high	stem ds2_
+npc	11900	ds2_cutscene_soldier_variant_f	quests/quest_dragonslayer2	dragonslayer2.npc	high	stem ds2_
+npc	8144	ds2_dragon_head_lit	quests/quest_dragonslayer2	dragonslayer2.npc	high	stem ds2_
+npc	8076	ds2_green_dragon_cutscene_flying	quests/quest_dragonslayer2	dragonslayer2.npc	high	stem ds2_
+npc	8073	ds2_green_dragon_flying	quests/quest_dragonslayer2	dragonslayer2.npc	high	stem ds2_
+npc	8108	ds2_jardric_crossbow	quests/quest_dragonslayer2	dragonslayer2.npc	high	stem ds2_
+npc	8054	ds2_meeting_achietties	quests/quest_dragonslayer2	dragonslayer2.npc	high	stem ds2_
+npc	8055	ds2_meeting_bob	quests/quest_dragonslayer2	dragonslayer2.npc	high	stem ds2_
+npc	8050	ds2_meeting_denulth	quests/quest_dragonslayer2	dragonslayer2.npc	high	stem ds2_
+npc	10820	maiden_elemental_story	minigames/minigame_tob	tob.npc	medium	tob stem/single script
+npc	8051	ds2_meeting_duke_horacio	quests/quest_dragonslayer2	dragonslayer2.npc	high	stem ds2_
+npc	8053	ds2_meeting_jardric	quests/quest_dragonslayer2	dragonslayer2.npc	high	stem ds2_
+npc	8047	ds2_meeting_king_arthur	quests/quest_dragonslayer2	dragonslayer2.npc	high	stem ds2_
+npc	8046	ds2_meeting_king_lathas	quests/quest_dragonslayer2	dragonslayer2.npc	high	stem ds2_
+npc	8042	ds2_meeting_king_roald	quests/quest_dragonslayer2	dragonslayer2.npc	high	stem ds2_
+npc	8044	ds2_meeting_sir_amik_varze	quests/quest_dragonslayer2	dragonslayer2.npc	high	stem ds2_
+npc	8089	ds2_mithril_dragon	quests/quest_dragonslayer2	dragonslayer2.npc	high	stem ds2_
+npc	8150	ds2_paladin	quests/quest_dragonslayer2	dragonslayer2.npc	high	stem ds2_
+npc	11894	ds2_paladin_f	quests/quest_dragonslayer2	dragonslayer2.npc	high	stem ds2_
+npc	11893	ds2_paladin_variant02	quests/quest_dragonslayer2	dragonslayer2.npc	high	stem ds2_
+npc	8078	ds2_red_dragon_cutscene_flying	quests/quest_dragonslayer2	dragonslayer2.npc	high	stem ds2_
+npc	8075	ds2_red_dragon_flying	quests/quest_dragonslayer2	dragonslayer2.npc	high	stem ds2_
+npc	8149	ds2_white_knight	quests/quest_dragonslayer2	dragonslayer2.npc	high	stem ds2_
+npc	11892	ds2_white_knight_f	quests/quest_dragonslayer2	dragonslayer2.npc	high	stem ds2_
+npc	8069	ds2_zombie_magic	quests/quest_dragonslayer2	dragonslayer2.npc	high	stem ds2_
+npc	8067	ds2_zombie_melee	quests/quest_dragonslayer2	dragonslayer2.npc	high	stem ds2_
+npc	8068	ds2_zombie_ranged	quests/quest_dragonslayer2	dragonslayer2.npc	high	stem ds2_
+npc	12322	dt2_ahrim_combat	quests/quest_deserttreasureii	deserttreasureii.npc	high	stem dt2_
+npc	12316	dt2_ahrim_cutscene	quests/quest_deserttreasureii	deserttreasureii.npc	high	stem dt2_
+npc	12313	dt2_akthanakos_camel	quests/quest_deserttreasureii	deserttreasureii.npc	high	stem dt2_
+npc	12312	dt2_akthanakos_combat	quests/quest_deserttreasureii	deserttreasureii.npc	high	stem dt2_
+npc	12311	dt2_akthanakos_cutscene	quests/quest_deserttreasureii	deserttreasureii.npc	high	stem dt2_
+npc	12308	dt2_azzanadra_combat	quests/quest_deserttreasureii	deserttreasureii.npc	high	stem dt2_
+npc	12306	dt2_azzanadra_cutscene	quests/quest_deserttreasureii	deserttreasureii.npc	high	stem dt2_
+npc	12307	dt2_azzanadra_cutscene_3	quests/quest_deserttreasureii	deserttreasureii.npc	high	stem dt2_
+npc	12420	dt2_azzanadra_cutscene_3_inactive	quests/quest_deserttreasureii	deserttreasureii.npc	high	stem dt2_
+npc	12407	dt2_azzanadra_vault	quests/quest_deserttreasureii	deserttreasureii.npc	high	stem dt2_
+npc	12417	dt2_catalytic_guardian	quests/quest_deserttreasureii	deserttreasureii.npc	high	stem dt2_
+npc	12383	dt2_catalytic_guardian_1op	quests/quest_deserttreasureii	deserttreasureii.npc	high	stem dt2_
+npc	12384	dt2_catalytic_guardian_2ops	quests/quest_deserttreasureii	deserttreasureii.npc	high	stem dt2_
+npc	12323	dt2_dharok_combat	quests/quest_deserttreasureii	deserttreasureii.npc	high	stem dt2_
+npc	12317	dt2_dharok_cutscene	quests/quest_deserttreasureii	deserttreasureii.npc	high	stem dt2_
+npc	12310	dt2_enakhra_combat	quests/quest_deserttreasureii	deserttreasureii.npc	high	stem dt2_
+npc	12309	dt2_enakhra_cutscene	quests/quest_deserttreasureii	deserttreasureii.npc	high	stem dt2_
+npc	12324	dt2_guthan_combat	quests/quest_deserttreasureii	deserttreasureii.npc	high	stem dt2_
+npc	10865	tob_sotetseg_combat_story	minigames/minigame_tob	tob.npc	medium	tob stem/single script
+npc	12318	dt2_guthan_cutscene	quests/quest_deserttreasureii	deserttreasureii.npc	high	stem dt2_
+npc	12304	dt2_hazeel_combat	quests/quest_deserttreasureii	deserttreasureii.npc	high	stem dt2_
+npc	12303	dt2_hazeel_cutscene	quests/quest_deserttreasureii	deserttreasureii.npc	high	stem dt2_
+npc	12406	dt2_hazeel_vault	quests/quest_deserttreasureii	deserttreasureii.npc	high	stem dt2_
+npc	12302	dt2_hazeel_vis	quests/quest_deserttreasureii	deserttreasureii.npc	high	stem dt2_
+npc	12355	dt2_jhallan_cutscene	quests/quest_deserttreasureii	deserttreasureii.npc	high	stem dt2_
+npc	12325	dt2_karil_combat	quests/quest_deserttreasureii	deserttreasureii.npc	high	stem dt2_
+npc	12319	dt2_karil_cutscene	quests/quest_deserttreasureii	deserttreasureii.npc	high	stem dt2_
+npc	12263	dt2_kasonde_combat_opbreak	quests/quest_deserttreasureii	deserttreasureii.npc	high	stem dt2_
+npc	12257	dt2_kasonde_survival	quests/quest_deserttreasureii	deserttreasureii.npc	high	stem dt2_
+npc	12259	dt2_kasonde_temple_fight	quests/quest_deserttreasureii	deserttreasureii.npc	high	stem dt2_
+npc	12332	dt2_kasonde_wight_combat_opbreak	quests/quest_deserttreasureii	deserttreasureii.npc	high	stem dt2_
+npc	12233	dt2_ketla_cutscene	quests/quest_deserttreasureii	deserttreasureii.npc	high	stem dt2_
+npc	12418	dt2_ketla_cutscene_inactive	quests/quest_deserttreasureii	deserttreasureii.npc	high	stem dt2_
+npc	12330	dt2_ketla_wight_combat_clone	quests/quest_deserttreasureii	deserttreasureii.npc	high	stem dt2_
+npc	12399	dt2_ketla_workshop	quests/quest_deserttreasureii	deserttreasureii.npc	high	stem dt2_
+npc	12234	dt2_lassar_ghost	quests/quest_deserttreasureii	deserttreasureii.npc	high	stem dt2_
+npc	12254	dt2_lassar_maze_npc	quests/quest_deserttreasureii	deserttreasureii.npc	high	stem dt2_
+npc	12255	dt2_lovakengj_historian	quests/quest_deserttreasureii	deserttreasureii.npc	high	stem dt2_
+npc	12299	dt2_pursuer_disguised	quests/quest_deserttreasureii	deserttreasureii.npc	high	stem dt2_
+npc	12300	dt2_pursuer_overworld_combat	quests/quest_deserttreasureii	deserttreasureii.npc	high	stem dt2_
+npc	12391	dt2_scar_abyssal_leech	quests/quest_deserttreasureii	deserttreasureii.npc	high	stem dt2_
+npc	12392	dt2_scar_abyssal_walker	quests/quest_deserttreasureii	deserttreasureii.npc	high	stem dt2_
+npc	12386	dt2_scar_black_demon_2	quests/quest_deserttreasureii	deserttreasureii.npc	high	stem dt2_
+npc	12387	dt2_scar_greater_demon_1	quests/quest_deserttreasureii	deserttreasureii.npc	high	stem dt2_
+npc	12388	dt2_scar_greater_demon_2	quests/quest_deserttreasureii	deserttreasureii.npc	high	stem dt2_
+npc	12393	dt2_scar_leech	quests/quest_deserttreasureii	deserttreasureii.npc	high	stem dt2_
+npc	12389	dt2_scar_lesser_demon_1	quests/quest_deserttreasureii	deserttreasureii.npc	high	stem dt2_
+npc	12390	dt2_scar_lesser_demon_2	quests/quest_deserttreasureii	deserttreasureii.npc	high	stem dt2_
+npc	12356	dt2_scar_maze_1_electric_npc	quests/quest_deserttreasureii	deserttreasureii.npc	high	stem dt2_
+npc	12357	dt2_scar_maze_1_electric_npc_reverse	quests/quest_deserttreasureii	deserttreasureii.npc	high	stem dt2_
+npc	12359	dt2_scar_maze_1_ritual_catalyst	quests/quest_deserttreasureii	deserttreasureii.npc	high	stem dt2_
+npc	12358	dt2_scar_maze_1_ritual_npc	quests/quest_deserttreasureii	deserttreasureii.npc	high	stem dt2_
+npc	12369	dt2_scar_maze_2_blood_cell_red	quests/quest_deserttreasureii	deserttreasureii.npc	high	stem dt2_
+npc	12370	dt2_scar_maze_2_blood_cell_white	quests/quest_deserttreasureii	deserttreasureii.npc	high	stem dt2_
+npc	11191	tobquest_nylocas_3	quests/quest_nightatthetheatre	nightatthetheatre.npc	high	single script; name family
+npc	12371	dt2_scar_maze_2_pillar	quests/quest_deserttreasureii	deserttreasureii.npc	high	stem dt2_
+npc	12373	dt2_scar_maze_2_pillar_attacker	quests/quest_deserttreasureii	deserttreasureii.npc	high	stem dt2_
+npc	12374	dt2_scar_maze_2_pillar_attacker_dog	quests/quest_deserttreasureii	deserttreasureii.npc	high	stem dt2_
+npc	12372	dt2_scar_maze_2_pillar_repairer	quests/quest_deserttreasureii	deserttreasureii.npc	high	stem dt2_
+npc	12378	dt2_scar_maze_3_link_attacker	quests/quest_deserttreasureii	deserttreasureii.npc	high	stem dt2_
+npc	12379	dt2_scar_maze_3_link_attacker_dog	quests/quest_deserttreasureii	deserttreasureii.npc	high	stem dt2_
+npc	12376	dt2_scar_maze_3_link_chanter	quests/quest_deserttreasureii	deserttreasureii.npc	high	stem dt2_
+npc	12377	dt2_scar_maze_3_link_npc	quests/quest_deserttreasureii	deserttreasureii.npc	high	stem dt2_
+npc	12375	dt2_scar_maze_3_pathing_npc	quests/quest_deserttreasureii	deserttreasureii.npc	high	stem dt2_
+npc	12366	dt2_scar_maze_leech	quests/quest_deserttreasureii	deserttreasureii.npc	high	stem dt2_
+npc	12367	dt2_scar_maze_light_leech	quests/quest_deserttreasureii	deserttreasureii.npc	high	stem dt2_
+npc	12368	dt2_scar_maze_light_leech_aggressive	quests/quest_deserttreasureii	deserttreasureii.npc	high	stem dt2_
+npc	12360	dt2_scar_maze_mage_demon	quests/quest_deserttreasureii	deserttreasureii.npc	high	stem dt2_
+npc	12361	dt2_scar_maze_mage_demon_normal	quests/quest_deserttreasureii	deserttreasureii.npc	high	stem dt2_
+npc	12362	dt2_scar_maze_melee_demon	quests/quest_deserttreasureii	deserttreasureii.npc	high	stem dt2_
+npc	12363	dt2_scar_maze_melee_demon_normal	quests/quest_deserttreasureii	deserttreasureii.npc	high	stem dt2_
+npc	12364	dt2_scar_maze_ranged_demon	quests/quest_deserttreasureii	deserttreasureii.npc	high	stem dt2_
+npc	12365	dt2_scar_maze_ranged_demon_normal	quests/quest_deserttreasureii	deserttreasureii.npc	high	stem dt2_
+npc	12394	dt2_scar_walker	quests/quest_deserttreasureii	deserttreasureii.npc	high	stem dt2_
+npc	12249	dt2_shadow_creature_crawling_hand	quests/quest_deserttreasureii	deserttreasureii.npc	high	stem dt2_
+npc	12252	dt2_shadow_creature_wall_east	quests/quest_deserttreasureii	deserttreasureii.npc	high	stem dt2_
+npc	12250	dt2_shadow_creature_wall_north	quests/quest_deserttreasureii	deserttreasureii.npc	high	stem dt2_
+npc	12251	dt2_shadow_creature_wall_south	quests/quest_deserttreasureii	deserttreasureii.npc	high	stem dt2_
+npc	12253	dt2_shadow_creature_wall_west	quests/quest_deserttreasureii	deserttreasureii.npc	high	stem dt2_
+npc	12248	dt2_shadow_keeper	quests/quest_deserttreasureii	deserttreasureii.npc	high	stem dt2_
+npc	12314	dt2_sliske_cutscene	quests/quest_deserttreasureii	deserttreasureii.npc	high	stem dt2_
+npc	12421	dt2_sliske_cutscene_inactive	quests/quest_deserttreasureii	deserttreasureii.npc	high	stem dt2_
+npc	12315	dt2_sliske_cutscene_teleporting	quests/quest_deserttreasureii	deserttreasureii.npc	high	stem dt2_
+npc	12429	dt2_strangled_base_t1_1	quests/quest_deserttreasureii	deserttreasureii.npc	high	stem dt2_
+npc	12430	dt2_strangled_base_t1_2	quests/quest_deserttreasureii	deserttreasureii.npc	high	stem dt2_
+npc	12431	dt2_strangled_base_t1_3	quests/quest_deserttreasureii	deserttreasureii.npc	high	stem dt2_
+npc	12432	dt2_strangled_base_t1_4	quests/quest_deserttreasureii	deserttreasureii.npc	high	stem dt2_
+npc	12433	dt2_strangled_base_t2_1	quests/quest_deserttreasureii	deserttreasureii.npc	high	stem dt2_
+npc	12434	dt2_strangled_base_t2_2	quests/quest_deserttreasureii	deserttreasureii.npc	high	stem dt2_
+npc	12435	dt2_strangled_base_t2_3	quests/quest_deserttreasureii	deserttreasureii.npc	high	stem dt2_
+npc	11713	toa_path_apmeken_baboon_ranged_2	minigames/minigame_toa	toa.npc	medium	toa stem/single script
+npc	12288	dt2_strangled_bear	quests/quest_deserttreasureii	deserttreasureii.npc	high	stem dt2_
+npc	12289	dt2_strangled_boar	quests/quest_deserttreasureii	deserttreasureii.npc	high	stem dt2_
+npc	12290	dt2_strangled_lynx	quests/quest_deserttreasureii	deserttreasureii.npc	high	stem dt2_
+npc	12268	dt2_strangled_ruins_t1_1	quests/quest_deserttreasureii	deserttreasureii.npc	high	stem dt2_
+npc	12269	dt2_strangled_ruins_t1_2	quests/quest_deserttreasureii	deserttreasureii.npc	high	stem dt2_
+npc	12270	dt2_strangled_ruins_t1_3	quests/quest_deserttreasureii	deserttreasureii.npc	high	stem dt2_
+npc	12271	dt2_strangled_ruins_t1_4	quests/quest_deserttreasureii	deserttreasureii.npc	high	stem dt2_
+npc	12272	dt2_strangled_ruins_t2_1	quests/quest_deserttreasureii	deserttreasureii.npc	high	stem dt2_
+npc	12273	dt2_strangled_ruins_t2_2	quests/quest_deserttreasureii	deserttreasureii.npc	high	stem dt2_
+npc	12274	dt2_strangled_ruins_t2_3	quests/quest_deserttreasureii	deserttreasureii.npc	high	stem dt2_
+npc	12275	dt2_strangled_survival_t1_1	quests/quest_deserttreasureii	deserttreasureii.npc	high	stem dt2_
+npc	12276	dt2_strangled_survival_t1_2	quests/quest_deserttreasureii	deserttreasureii.npc	high	stem dt2_
+npc	12277	dt2_strangled_survival_t1_3	quests/quest_deserttreasureii	deserttreasureii.npc	high	stem dt2_
+npc	12278	dt2_strangled_survival_t2_1	quests/quest_deserttreasureii	deserttreasureii.npc	high	stem dt2_
+npc	12281	dt2_strangled_t1_1_cutscene	quests/quest_deserttreasureii	deserttreasureii.npc	high	stem dt2_
+npc	12282	dt2_strangled_t1_2_cutscene	quests/quest_deserttreasureii	deserttreasureii.npc	high	stem dt2_
+npc	12283	dt2_strangled_t1_3_cutscene	quests/quest_deserttreasureii	deserttreasureii.npc	high	stem dt2_
+npc	12284	dt2_strangled_t1_4_cutscene	quests/quest_deserttreasureii	deserttreasureii.npc	high	stem dt2_
+npc	12285	dt2_strangled_t2_1_cutscene	quests/quest_deserttreasureii	deserttreasureii.npc	high	stem dt2_
+npc	12286	dt2_strangled_t2_2_cutscene	quests/quest_deserttreasureii	deserttreasureii.npc	high	stem dt2_
+npc	12287	dt2_strangled_t2_3_cutscene	quests/quest_deserttreasureii	deserttreasureii.npc	high	stem dt2_
+npc	12279	dt2_strangled_temple_1	quests/quest_deserttreasureii	deserttreasureii.npc	high	stem dt2_
+npc	12280	dt2_strangled_temple_2	quests/quest_deserttreasureii	deserttreasureii.npc	high	stem dt2_
+npc	12266	dt2_stranglewood_cutscene_invisible_npc	quests/quest_deserttreasureii	deserttreasureii.npc	high	stem dt2_
+npc	12265	dt2_stranglewood_survival_barricade	quests/quest_deserttreasureii	deserttreasureii.npc	high	stem dt2_
+npc	12326	dt2_torag_combat	quests/quest_deserttreasureii	deserttreasureii.npc	high	stem dt2_
+npc	12320	dt2_torag_cutscene	quests/quest_deserttreasureii	deserttreasureii.npc	high	stem dt2_
+npc	12327	dt2_verac_combat	quests/quest_deserttreasureii	deserttreasureii.npc	high	stem dt2_
+npc	12321	dt2_verac_cutscene	quests/quest_deserttreasureii	deserttreasureii.npc	high	stem dt2_
+npc	12338	dt2_warmind	quests/quest_deserttreasureii	deserttreasureii.npc	high	stem dt2_
+npc	12335	dt2_wight_persten_npc	quests/quest_deserttreasureii	deserttreasureii.npc	high	stem dt2_
+npc	12334	dt2_wight_persten_portal	quests/quest_deserttreasureii	deserttreasureii.npc	high	stem dt2_
+npc	1833	dt_bandit_shopkeeper	quests/quest_deserttreasure	deserttreasure.npc	medium	stem dt_; script
+npc	4512	dttd_delivery_dwarf_there	quests/quest_deathtothedorgeshuun	deathtothedorgeshuun.npc	high	stem dttd_
+npc	1996	dttd_maze_guide	quests/quest_deathtothedorgeshuun	deathtothedorgeshuun.npc	high	stem dttd_
+npc	11754	toa_warden_elidinis_phase2_range	minigames/minigame_toa	toa.npc	medium	toa stem/single script
+npc	997	dttd_maze_guide_there	quests/quest_deathtothedorgeshuun	deathtothedorgeshuun.npc	high	stem dttd_
+npc	4515	dttd_mill_man_invisible	quests/quest_deathtothedorgeshuun	deathtothedorgeshuun.npc	high	stem dttd_
+npc	4510	dttd_zanik_follower_jumping_into_crate	quests/quest_deathtothedorgeshuun	deathtothedorgeshuun.npc	high	stem dttd_
+npc	4506	dttd_zanik_marked	quests/quest_deathtothedorgeshuun	deathtothedorgeshuun.npc	high	stem dttd_
 npc	10547	duck_female_noop	stay	-	low	no evidence
 npc	10546	duck_noop	stay	-	low	no evidence
-npc	2002	duck_update_ducklings	areas/lumbridge	configs/lumbridge.npc	medium	placed lumbridge squares
-npc	2003	duck_update_on_land_duck	areas/lumbridge	configs/lumbridge.npc	medium	placed lumbridge squares
-npc	12199	duke_extremity_cone_1	quests/quest_deserttreasureii	configs/deserttreasureii.npc	low	duke family
-npc	12200	duke_extremity_cone_2	quests/quest_deserttreasureii	configs/deserttreasureii.npc	low	duke family
-npc	12201	duke_extremity_cone_3	quests/quest_deserttreasureii	configs/deserttreasureii.npc	low	duke family
-npc	12167	duke_sucellus_asleep	quests/quest_deserttreasureii	configs/deserttreasureii.npc	medium	scripts dt2 quest; stem duke_
-npc	12195	duke_sucellus_awake_quest	quests/quest_deserttreasureii	configs/deserttreasureii.npc	medium	scripts dt2 quest; stem duke_
-npc	12202	duke_sucellus_base	quests/quest_deserttreasureii	configs/deserttreasureii.npc	medium	scripts dt2 quest; stem duke_
-npc	12192	duke_sucellus_dead	quests/quest_deserttreasureii	configs/deserttreasureii.npc	medium	scripts dt2 quest; stem duke_
-npc	12196	duke_sucellus_dead_quest	quests/quest_deserttreasureii	configs/deserttreasureii.npc	medium	scripts dt2 quest; stem duke_
-npc	12166	duke_sucellus_inactive	quests/quest_deserttreasureii	configs/deserttreasureii.npc	medium	scripts dt2 quest; stem duke_
-npc	12159	duke_sucellus_pet	quests/quest_deserttreasureii	configs/deserttreasureii.npc	medium	scripts dt2 quest; stem duke_
-npc	5932	dungeon_dagganoth_egg1	quests/quest_horror	configs/horror.npc	low	family dungeon_dagganoth
-npc	5933	dungeon_dagganoth_egg2	quests/quest_horror	configs/horror.npc	low	family dungeon_dagganoth
-npc	2259	dungeon_dagganoth_lighter	quests/quest_horror	configs/horror.npc	medium	lostcity quest_horror; dagannoth lair
-npc	5942	dungeon_dagganoth_lighter_deeper	quests/quest_horror	configs/horror.npc	medium	lostcity quest_horror; dagannoth lair
-npc	3185	dungeon_dagganoth_mainroom	quests/quest_horror	configs/horror.npc	medium	lostcity quest_horror; dagannoth lair
-npc	5943	dungeon_dagganoth_mainroom_deeper	quests/quest_horror	configs/horror.npc	medium	lostcity quest_horror; dagannoth lair
+npc	2002	duck_update_ducklings	areas/lumbridge	lumbridge.npc	medium	placed lumbridge squares
+npc	2003	duck_update_on_land_duck	areas/lumbridge	lumbridge.npc	medium	placed lumbridge squares
+npc	12199	duke_extremity_cone_1	quests/quest_deserttreasureii	deserttreasureii.npc	low	duke family
+npc	12200	duke_extremity_cone_2	quests/quest_deserttreasureii	deserttreasureii.npc	low	duke family
+npc	12201	duke_extremity_cone_3	quests/quest_deserttreasureii	deserttreasureii.npc	low	duke family
+npc	12167	duke_sucellus_asleep	quests/quest_deserttreasureii	deserttreasureii.npc	medium	scripts dt2 quest; stem duke_
+npc	12195	duke_sucellus_awake_quest	quests/quest_deserttreasureii	deserttreasureii.npc	medium	scripts dt2 quest; stem duke_
+npc	12202	duke_sucellus_base	quests/quest_deserttreasureii	deserttreasureii.npc	medium	scripts dt2 quest; stem duke_
+npc	12192	duke_sucellus_dead	quests/quest_deserttreasureii	deserttreasureii.npc	medium	scripts dt2 quest; stem duke_
+npc	12196	duke_sucellus_dead_quest	quests/quest_deserttreasureii	deserttreasureii.npc	medium	scripts dt2 quest; stem duke_
+npc	12166	duke_sucellus_inactive	quests/quest_deserttreasureii	deserttreasureii.npc	medium	scripts dt2 quest; stem duke_
+npc	12159	duke_sucellus_pet	quests/quest_deserttreasureii	deserttreasureii.npc	medium	scripts dt2 quest; stem duke_
+npc	5932	dungeon_dagganoth_egg1	quests/quest_horror	horror.npc	low	family dungeon_dagganoth
+npc	5933	dungeon_dagganoth_egg2	quests/quest_horror	horror.npc	low	family dungeon_dagganoth
+npc	2259	dungeon_dagganoth_lighter	quests/quest_horror	horror.npc	medium	lostcity quest_horror; dagannoth lair
+npc	5942	dungeon_dagganoth_lighter_deeper	quests/quest_horror	horror.npc	medium	lostcity quest_horror; dagannoth lair
+npc	3185	dungeon_dagganoth_mainroom	quests/quest_horror	horror.npc	medium	lostcity quest_horror; dagannoth lair
+npc	5943	dungeon_dagganoth_mainroom_deeper	quests/quest_horror	horror.npc	medium	lostcity quest_horror; dagannoth lair
 npc	5373	dungeonspider	stay	-	low	no evidence
 npc	7893	dusk_pet	stay	-	low	no evidence
 npc	291	dwarf_chaos	stay	-	low	no evidence
-npc	2383	dwarf_city_barmaid_poor	areas/area_keldagrim	configs/keldagrim.npc	high	stem dwarf_city; placed 44_159
-npc	2232	dwarf_city_berserker_cutscene	areas/area_keldagrim	configs/keldagrim.npc	high	stem dwarf_city; placed 44_159
-npc	6030	dwarf_city_blue_trader2	areas/area_keldagrim	configs/keldagrim.npc	high	stem dwarf_city; placed 44_159
-npc	6040	dwarf_city_brown_trader2	areas/area_keldagrim	configs/keldagrim.npc	high	stem dwarf_city; placed 44_159
-npc	6025	dwarf_city_director_red_axe	areas/area_keldagrim	configs/keldagrim.npc	high	stem dwarf_city; placed 44_159
-npc	2409	dwarf_city_drunken_kebab	areas/area_keldagrim	configs/keldagrim.npc	high	stem dwarf_city; placed 44_159
-npc	2397	dwarf_city_dwarf_man1	areas/area_keldagrim	configs/keldagrim.npc	high	stem dwarf_city; placed 44_159
-npc	2435	dwarf_city_dwarf_sack_in_cart_empty	areas/area_keldagrim	configs/keldagrim.npc	high	stem dwarf_city; placed 44_159
-npc	11797	akkha_shadow	minigames/minigame_toa	configs/toa.npc	medium	toa stem/single script
-npc	2440	dwarf_city_dwarf_sack_in_cart_empty2	areas/area_keldagrim	configs/keldagrim.npc	high	stem dwarf_city; placed 44_159
-npc	2445	dwarf_city_dwarf_sack_in_cart_empty3	areas/area_keldagrim	configs/keldagrim.npc	high	stem dwarf_city; placed 44_159
-npc	6026	dwarf_city_evil_cat	areas/area_keldagrim	configs/keldagrim.npc	high	stem dwarf_city; placed 44_159
-npc	2230	dwarf_city_evil_cat_cutscene_sleeping	areas/area_keldagrim	configs/keldagrim.npc	high	stem dwarf_city; placed 44_159
-npc	2376	dwarf_city_factory_guard	areas/area_keldagrim	configs/keldagrim.npc	high	stem dwarf_city; placed 44_159
-npc	2377	dwarf_city_factory_worker1	areas/area_keldagrim	configs/keldagrim.npc	high	stem dwarf_city; placed 44_159
-npc	2378	dwarf_city_factory_worker2	areas/area_keldagrim	configs/keldagrim.npc	high	stem dwarf_city; placed 44_159
-npc	2379	dwarf_city_factory_worker3	areas/area_keldagrim	configs/keldagrim.npc	high	stem dwarf_city; placed 44_159
-npc	2380	dwarf_city_factory_worker4	areas/area_keldagrim	configs/keldagrim.npc	high	stem dwarf_city; placed 44_159
-npc	6053	dwarf_city_gnome_emissary	areas/area_keldagrim	configs/keldagrim.npc	high	stem dwarf_city; placed 44_159
-npc	6054	dwarf_city_gnome_female_emissary	areas/area_keldagrim	configs/keldagrim.npc	high	stem dwarf_city; placed 44_159
-npc	6055	dwarf_city_gnome_male_emissary	areas/area_keldagrim	configs/keldagrim.npc	high	stem dwarf_city; placed 44_159
-npc	2381	dwarf_city_inn_keeper_poor	areas/area_keldagrim	configs/keldagrim.npc	high	stem dwarf_city; placed 44_159
-npc	2396	dwarf_city_old_dwarf3	areas/area_keldagrim	configs/keldagrim.npc	high	stem dwarf_city; placed 44_159
-npc	6028	dwarf_city_purple_trader2	areas/area_keldagrim	configs/keldagrim.npc	high	stem dwarf_city; placed 44_159
-npc	6041	dwarf_city_red_trader1	areas/area_keldagrim	configs/keldagrim.npc	high	stem dwarf_city; placed 44_159
-npc	6042	dwarf_city_red_trader2	areas/area_keldagrim	configs/keldagrim.npc	high	stem dwarf_city; placed 44_159
-npc	6540	dwarf_city_red_trader1_multi	areas/area_keldagrim	configs/keldagrim.npc	high	stem dwarf_city; placed 44_159
-npc	6541	dwarf_city_red_trader2_multi	areas/area_keldagrim	configs/keldagrim.npc	high	stem dwarf_city; placed 44_159
-npc	5989	dwarf_city_secretary	areas/area_keldagrim	configs/keldagrim.npc	high	stem dwarf_city; placed 44_159
-npc	5997	dwarf_city_secretary_red_axe	areas/area_keldagrim	configs/keldagrim.npc	high	stem dwarf_city; placed 44_159
-npc	2358	dwarf_city_shop_armour	areas/area_keldagrim	configs/keldagrim.npc	high	stem dwarf_city; placed 44_159
-npc	2361	dwarf_city_shop_bakery	areas/area_keldagrim	configs/keldagrim.npc	high	stem dwarf_city; placed 44_159
-npc	2366	dwarf_city_shop_cloth	areas/area_keldagrim	configs/keldagrim.npc	high	stem dwarf_city; placed 44_159
-npc	2367	dwarf_city_shop_cloth_poor	areas/area_keldagrim	configs/keldagrim.npc	high	stem dwarf_city; placed 44_159
-npc	2363	dwarf_city_shop_craft	areas/area_keldagrim	configs/keldagrim.npc	high	stem dwarf_city; placed 44_159
-npc	2362	dwarf_city_shop_gems	areas/area_keldagrim	configs/keldagrim.npc	high	stem dwarf_city; placed 44_159
-npc	2359	dwarf_city_shop_general_store	areas/area_keldagrim	configs/keldagrim.npc	high	stem dwarf_city; placed 44_159
-npc	2365	dwarf_city_shop_pickaxe	areas/area_keldagrim	configs/keldagrim.npc	high	stem dwarf_city; placed 44_159
-npc	2351	dwarf_city_shop_sculpture_model_axe	areas/area_keldagrim	configs/keldagrim.npc	high	stem dwarf_city; placed 44_159
-npc	2349	dwarf_city_shop_sculpture_model_boots	areas/area_keldagrim	configs/keldagrim.npc	high	stem dwarf_city; placed 44_159
-npc	2353	dwarf_city_shop_sculpture_model_boots_and_axe	areas/area_keldagrim	configs/keldagrim.npc	high	stem dwarf_city; placed 44_159
-npc	2352	dwarf_city_shop_sculpture_model_boots_and_torso	areas/area_keldagrim	configs/keldagrim.npc	high	stem dwarf_city; placed 44_159
-npc	2355	dwarf_city_shop_sculpture_model_finished	areas/area_keldagrim	configs/keldagrim.npc	high	stem dwarf_city; placed 44_159
-npc	2350	dwarf_city_shop_sculpture_model_torso	areas/area_keldagrim	configs/keldagrim.npc	high	stem dwarf_city; placed 44_159
-npc	2354	dwarf_city_shop_sculpture_model_torso_and_axe	areas/area_keldagrim	configs/keldagrim.npc	high	stem dwarf_city; placed 44_159
-npc	2364	dwarf_city_shop_silver	areas/area_keldagrim	configs/keldagrim.npc	high	stem dwarf_city; placed 44_159
-npc	2356	dwarf_city_shop_warhammer	areas/area_keldagrim	configs/keldagrim.npc	high	stem dwarf_city; placed 44_159
-npc	2357	dwarf_city_shop_weapons	areas/area_keldagrim	configs/keldagrim.npc	high	stem dwarf_city; placed 44_159
-npc	2388	dwarf_city_train_conductor4	areas/area_keldagrim	configs/keldagrim.npc	high	stem dwarf_city; placed 44_159
-npc	6036	dwarf_city_white_trader2	areas/area_keldagrim	configs/keldagrim.npc	high	stem dwarf_city; placed 44_159
-npc	4569	dwarf_red_axe_henchman	areas/area_keldagrim	configs/keldagrim.npc	low	Red Axe family of dwarf_city
-npc	4570	dwarf_red_axe_henchman2	areas/area_keldagrim	configs/keldagrim.npc	low	Red Axe family of dwarf_city
-npc	1236	dwarf_rock_actual_demon	quests/quest_betweenarock	configs/betweenarock.npc	medium	stem dwarfrock
-npc	4899	dwarfrock_boatman_bruv1	quests/quest_betweenarock	configs/betweenarock.npc	medium	stem dwarfrock
-npc	4900	dwarfrock_boatman_bruv2	quests/quest_betweenarock	configs/betweenarock.npc	medium	stem dwarfrock
-npc	4901	dwarfrock_boatman_bruv3	quests/quest_betweenarock	configs/betweenarock.npc	medium	stem dwarfrock
-npc	4895	dwarfrock_engineer2	quests/quest_betweenarock	configs/betweenarock.npc	medium	stem dwarfrock
-npc	4892	dwarfrock_fake_dondakan	quests/quest_betweenarock	configs/betweenarock.npc	medium	stem dwarfrock
-npc	4898	dwarfrock_gold_boatman	quests/quest_betweenarock	configs/betweenarock.npc	medium	stem dwarfrock
-npc	6263	dwarfrock_multi_gold_boatman	quests/quest_betweenarock	configs/betweenarock.npc	medium	stem dwarfrock
-npc	5904	dwarven_shopkeeper	shop/dwarven_mine	configs/dwarven_mine.npc	medium	script shop dwarven_mine
-npc	4766	eadgar_druid_washing	quests/quest_eadgar	configs/eadgar.npc	high	stem eadgar_; scripts
-npc	4768	eadgar_parrotts	quests/quest_eadgar	configs/eadgar.npc	high	stem eadgar_; scripts
-npc	4157	eadgar_troll_chief_cook	quests/quest_eadgar	configs/eadgar.npc	high	stem eadgar_; scripts
-npc	4767	eadgar_troll_thistle	quests/quest_eadgar	configs/eadgar.npc	high	stem eadgar_; scripts
-npc	4769	eadgar_zoo_keeper_aviary	quests/quest_eadgar	configs/eadgar.npc	high	stem eadgar_; scripts
+npc	2383	dwarf_city_barmaid_poor	areas/area_keldagrim	keldagrim.npc	high	stem dwarf_city; placed 44_159
+npc	2232	dwarf_city_berserker_cutscene	areas/area_keldagrim	keldagrim.npc	high	stem dwarf_city; placed 44_159
+npc	6030	dwarf_city_blue_trader2	areas/area_keldagrim	keldagrim.npc	high	stem dwarf_city; placed 44_159
+npc	6040	dwarf_city_brown_trader2	areas/area_keldagrim	keldagrim.npc	high	stem dwarf_city; placed 44_159
+npc	6025	dwarf_city_director_red_axe	areas/area_keldagrim	keldagrim.npc	high	stem dwarf_city; placed 44_159
+npc	2409	dwarf_city_drunken_kebab	areas/area_keldagrim	keldagrim.npc	high	stem dwarf_city; placed 44_159
+npc	2397	dwarf_city_dwarf_man1	areas/area_keldagrim	keldagrim.npc	high	stem dwarf_city; placed 44_159
+npc	2435	dwarf_city_dwarf_sack_in_cart_empty	areas/area_keldagrim	keldagrim.npc	high	stem dwarf_city; placed 44_159
+npc	11797	akkha_shadow	minigames/minigame_toa	toa.npc	medium	toa stem/single script
+npc	2440	dwarf_city_dwarf_sack_in_cart_empty2	areas/area_keldagrim	keldagrim.npc	high	stem dwarf_city; placed 44_159
+npc	2445	dwarf_city_dwarf_sack_in_cart_empty3	areas/area_keldagrim	keldagrim.npc	high	stem dwarf_city; placed 44_159
+npc	6026	dwarf_city_evil_cat	areas/area_keldagrim	keldagrim.npc	high	stem dwarf_city; placed 44_159
+npc	2230	dwarf_city_evil_cat_cutscene_sleeping	areas/area_keldagrim	keldagrim.npc	high	stem dwarf_city; placed 44_159
+npc	2376	dwarf_city_factory_guard	areas/area_keldagrim	keldagrim.npc	high	stem dwarf_city; placed 44_159
+npc	2377	dwarf_city_factory_worker1	areas/area_keldagrim	keldagrim.npc	high	stem dwarf_city; placed 44_159
+npc	2378	dwarf_city_factory_worker2	areas/area_keldagrim	keldagrim.npc	high	stem dwarf_city; placed 44_159
+npc	2379	dwarf_city_factory_worker3	areas/area_keldagrim	keldagrim.npc	high	stem dwarf_city; placed 44_159
+npc	2380	dwarf_city_factory_worker4	areas/area_keldagrim	keldagrim.npc	high	stem dwarf_city; placed 44_159
+npc	6053	dwarf_city_gnome_emissary	areas/area_keldagrim	keldagrim.npc	high	stem dwarf_city; placed 44_159
+npc	6054	dwarf_city_gnome_female_emissary	areas/area_keldagrim	keldagrim.npc	high	stem dwarf_city; placed 44_159
+npc	6055	dwarf_city_gnome_male_emissary	areas/area_keldagrim	keldagrim.npc	high	stem dwarf_city; placed 44_159
+npc	2381	dwarf_city_inn_keeper_poor	areas/area_keldagrim	keldagrim.npc	high	stem dwarf_city; placed 44_159
+npc	2396	dwarf_city_old_dwarf3	areas/area_keldagrim	keldagrim.npc	high	stem dwarf_city; placed 44_159
+npc	6028	dwarf_city_purple_trader2	areas/area_keldagrim	keldagrim.npc	high	stem dwarf_city; placed 44_159
+npc	6041	dwarf_city_red_trader1	areas/area_keldagrim	keldagrim.npc	high	stem dwarf_city; placed 44_159
+npc	6042	dwarf_city_red_trader2	areas/area_keldagrim	keldagrim.npc	high	stem dwarf_city; placed 44_159
+npc	6540	dwarf_city_red_trader1_multi	areas/area_keldagrim	keldagrim.npc	high	stem dwarf_city; placed 44_159
+npc	6541	dwarf_city_red_trader2_multi	areas/area_keldagrim	keldagrim.npc	high	stem dwarf_city; placed 44_159
+npc	5989	dwarf_city_secretary	areas/area_keldagrim	keldagrim.npc	high	stem dwarf_city; placed 44_159
+npc	5997	dwarf_city_secretary_red_axe	areas/area_keldagrim	keldagrim.npc	high	stem dwarf_city; placed 44_159
+npc	2358	dwarf_city_shop_armour	areas/area_keldagrim	keldagrim.npc	high	stem dwarf_city; placed 44_159
+npc	2361	dwarf_city_shop_bakery	areas/area_keldagrim	keldagrim.npc	high	stem dwarf_city; placed 44_159
+npc	2366	dwarf_city_shop_cloth	areas/area_keldagrim	keldagrim.npc	high	stem dwarf_city; placed 44_159
+npc	2367	dwarf_city_shop_cloth_poor	areas/area_keldagrim	keldagrim.npc	high	stem dwarf_city; placed 44_159
+npc	2363	dwarf_city_shop_craft	areas/area_keldagrim	keldagrim.npc	high	stem dwarf_city; placed 44_159
+npc	2362	dwarf_city_shop_gems	areas/area_keldagrim	keldagrim.npc	high	stem dwarf_city; placed 44_159
+npc	2359	dwarf_city_shop_general_store	areas/area_keldagrim	keldagrim.npc	high	stem dwarf_city; placed 44_159
+npc	2365	dwarf_city_shop_pickaxe	areas/area_keldagrim	keldagrim.npc	high	stem dwarf_city; placed 44_159
+npc	2351	dwarf_city_shop_sculpture_model_axe	areas/area_keldagrim	keldagrim.npc	high	stem dwarf_city; placed 44_159
+npc	2349	dwarf_city_shop_sculpture_model_boots	areas/area_keldagrim	keldagrim.npc	high	stem dwarf_city; placed 44_159
+npc	2353	dwarf_city_shop_sculpture_model_boots_and_axe	areas/area_keldagrim	keldagrim.npc	high	stem dwarf_city; placed 44_159
+npc	2352	dwarf_city_shop_sculpture_model_boots_and_torso	areas/area_keldagrim	keldagrim.npc	high	stem dwarf_city; placed 44_159
+npc	2355	dwarf_city_shop_sculpture_model_finished	areas/area_keldagrim	keldagrim.npc	high	stem dwarf_city; placed 44_159
+npc	2350	dwarf_city_shop_sculpture_model_torso	areas/area_keldagrim	keldagrim.npc	high	stem dwarf_city; placed 44_159
+npc	2354	dwarf_city_shop_sculpture_model_torso_and_axe	areas/area_keldagrim	keldagrim.npc	high	stem dwarf_city; placed 44_159
+npc	2364	dwarf_city_shop_silver	areas/area_keldagrim	keldagrim.npc	high	stem dwarf_city; placed 44_159
+npc	2356	dwarf_city_shop_warhammer	areas/area_keldagrim	keldagrim.npc	high	stem dwarf_city; placed 44_159
+npc	2357	dwarf_city_shop_weapons	areas/area_keldagrim	keldagrim.npc	high	stem dwarf_city; placed 44_159
+npc	2388	dwarf_city_train_conductor4	areas/area_keldagrim	keldagrim.npc	high	stem dwarf_city; placed 44_159
+npc	6036	dwarf_city_white_trader2	areas/area_keldagrim	keldagrim.npc	high	stem dwarf_city; placed 44_159
+npc	4569	dwarf_red_axe_henchman	areas/area_keldagrim	keldagrim.npc	low	Red Axe family of dwarf_city
+npc	4570	dwarf_red_axe_henchman2	areas/area_keldagrim	keldagrim.npc	low	Red Axe family of dwarf_city
+npc	1236	dwarf_rock_actual_demon	quests/quest_betweenarock	betweenarock.npc	medium	stem dwarfrock
+npc	4899	dwarfrock_boatman_bruv1	quests/quest_betweenarock	betweenarock.npc	medium	stem dwarfrock
+npc	4900	dwarfrock_boatman_bruv2	quests/quest_betweenarock	betweenarock.npc	medium	stem dwarfrock
+npc	4901	dwarfrock_boatman_bruv3	quests/quest_betweenarock	betweenarock.npc	medium	stem dwarfrock
+npc	4895	dwarfrock_engineer2	quests/quest_betweenarock	betweenarock.npc	medium	stem dwarfrock
+npc	4892	dwarfrock_fake_dondakan	quests/quest_betweenarock	betweenarock.npc	medium	stem dwarfrock
+npc	4898	dwarfrock_gold_boatman	quests/quest_betweenarock	betweenarock.npc	medium	stem dwarfrock
+npc	6263	dwarfrock_multi_gold_boatman	quests/quest_betweenarock	betweenarock.npc	medium	stem dwarfrock
+npc	5904	dwarven_shopkeeper	shop/dwarven_mine	dwarven_mine.npc	medium	script shop dwarven_mine
+npc	4766	eadgar_druid_washing	quests/quest_eadgar	eadgar.npc	high	stem eadgar_; scripts
+npc	4768	eadgar_parrotts	quests/quest_eadgar	eadgar.npc	high	stem eadgar_; scripts
+npc	4157	eadgar_troll_chief_cook	quests/quest_eadgar	eadgar.npc	high	stem eadgar_; scripts
+npc	4767	eadgar_troll_thistle	quests/quest_eadgar	eadgar.npc	high	stem eadgar_; scripts
+npc	4769	eadgar_zoo_keeper_aviary	quests/quest_eadgar	eadgar.npc	high	stem eadgar_; scripts
 npc	5317	eagle_winged	stay	-	low	no evidence
 npc	14956	eagle_winged_land	stay	-	low	no evidence

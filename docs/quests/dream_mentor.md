@@ -259,7 +259,7 @@ Gate A also owns these external surfaces:
   forms;
 - Lunar Diplomacy's Oneiromancer fallback, seal issue/replacement, transport,
   Lunar Isle NPC transforms, and spellbook state;
-- `general_use/scripts/hammer.rs2` and Herblore's
+- `general_use/osrs243/hammer.rs2` and Herblore's
   `grind_ingredient.rs2`, which route the astral transformations;
 - Lunar utility, player-target, and spellbook-swap scripts containing the
   seven reward spells;

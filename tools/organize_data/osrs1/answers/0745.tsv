@@ -1,251 +1,251 @@
 type	id	name	home_folder	home_file	confidence	reason
-loc	23870	loc_23870	areas/area_varrock	configs/varrock.loc	medium	placed varrock
-loc	23871	loc_23871	areas/area_varrock	configs/varrock.loc	low	unplaced; id block is varrock
-loc	23872	loc_23872	areas/area_varrock	configs/varrock.loc	medium	placed varrock
-loc	23873	loc_23873	areas/area_varrock	configs/varrock.loc	medium	placed varrock
-loc	23874	loc_23874	areas/area_varrock	configs/varrock.loc	medium	placed varrock
-loc	23875	loc_23875	areas/area_varrock	configs/varrock.loc	medium	placed varrock
-loc	23876	loc_23876	areas/area_varrock	configs/varrock.loc	low	unplaced; id block is varrock
-loc	23877	loc_23877	areas/area_varrock	configs/varrock.loc	low	unplaced; id block is varrock
-loc	23878	loc_23878	areas/area_varrock	configs/varrock.loc	medium	placed varrock
-loc	23879	loc_23879	areas/area_varrock	configs/varrock.loc	medium	placed varrock
-loc	23880	loc_23880	areas/area_varrock	configs/varrock.loc	medium	placed varrock
-loc	23881	loc_23881	areas/area_varrock	configs/varrock.loc	medium	placed varrock
-loc	23882	loc_23882	areas/area_varrock	configs/varrock.loc	medium	placed varrock
-loc	23883	loc_23883	areas/area_varrock	configs/varrock.loc	medium	placed varrock
-loc	23884	loc_23884	areas/area_varrock	configs/varrock.loc	medium	placed varrock
-loc	23885	loc_23885	areas/area_varrock	configs/varrock.loc	medium	placed varrock
-loc	23886	loc_23886	areas/area_varrock	configs/varrock.loc	medium	placed varrock
-loc	23887	loc_23887	areas/area_varrock	configs/varrock.loc	medium	placed varrock
-loc	23888	loc_23888	areas/area_varrock	configs/varrock.loc	medium	placed varrock
-loc	23889	loc_23889	areas/area_varrock	configs/varrock.loc	medium	placed varrock
-loc	23890	loc_23890	areas/area_varrock	configs/varrock.loc	medium	placed varrock
-loc	23891	loc_23891	areas/area_varrock	configs/varrock.loc	medium	placed varrock
-loc	23895	loc_23895	areas/area_varrock	configs/varrock.loc	low	unplaced; id block is varrock
-loc	23896	loc_23896	areas/area_varrock	configs/varrock.loc	low	unplaced; id block is varrock
-loc	23897	loc_23897	areas/area_varrock	configs/varrock.loc	low	unplaced; id block is varrock
-loc	23898	loc_23898	areas/area_varrock	configs/varrock.loc	low	unplaced; id block is varrock
-loc	23899	loc_23899	areas/area_varrock	configs/varrock.loc	low	unplaced; id block is varrock
-loc	23900	loc_23900	areas/area_varrock	configs/varrock.loc	low	unplaced; id block is varrock
-loc	23901	loc_23901	areas/area_varrock	configs/varrock.loc	low	unplaced; id block is varrock
-loc	23902	loc_23902	areas/area_varrock	configs/varrock.loc	low	unplaced; id block is varrock
-loc	23904	loc_23904	areas/area_varrock	configs/varrock.loc	medium	placed varrock
-loc	23905	loc_23905	areas/area_varrock	configs/varrock.loc	medium	placed varrock
-loc	23907	loc_23907	areas/area_varrock	configs/varrock.loc	medium	placed varrock
-loc	23908	loc_23908	areas/area_varrock	configs/varrock.loc	medium	placed varrock
-loc	23909	loc_23909	areas/area_varrock	configs/varrock.loc	medium	placed varrock
-loc	23910	loc_23910	areas/area_varrock	configs/varrock.loc	medium	placed varrock
-loc	23911	loc_23911	areas/area_varrock	configs/varrock.loc	low	unplaced; id block is varrock
-loc	23912	loc_23912	areas/area_varrock	configs/varrock.loc	low	unplaced; id block is varrock
-loc	23913	loc_23913	areas/area_varrock	configs/varrock.loc	medium	placed varrock
-loc	23914	loc_23914	areas/area_varrock	configs/varrock.loc	low	unplaced; id block is varrock
-loc	23915	loc_23915	areas/area_varrock	configs/varrock.loc	low	unplaced; id block is varrock
-loc	23916	loc_23916	areas/area_varrock	configs/varrock.loc	low	unplaced; id block is varrock
-loc	23920	loc_23920	areas/area_varrock	configs/varrock.loc	medium	placed varrock
-loc	23922	loc_23922	areas/area_varrock	configs/varrock.loc	medium	placed varrock
-loc	23923	loc_23923	areas/area_varrock	configs/varrock.loc	medium	placed varrock
-loc	23927	loc_23927	areas/area_varrock	configs/varrock.loc	medium	placed varrock
-loc	23931	loc_23931	areas/area_varrock	configs/varrock.loc	medium	placed varrock
-loc	23932	loc_23932	areas/area_varrock	configs/varrock.loc	medium	placed varrock
-loc	23934	loc_23934	areas/area_varrock	configs/varrock.loc	medium	placed varrock
-loc	23935	loc_23935	areas/area_varrock	configs/varrock.loc	medium	placed varrock
-loc	23936	loc_23936	areas/area_varrock	configs/varrock.loc	medium	placed varrock
-loc	23937	loc_23937	areas/area_varrock	configs/varrock.loc	medium	placed varrock
-loc	23938	loc_23938	areas/area_varrock	configs/varrock.loc	medium	placed varrock
-loc	23940	loc_23940	areas/area_varrock	configs/varrock.loc	medium	placed varrock
-loc	23944	loc_23944	areas/area_varrock	configs/varrock.loc	medium	placed varrock
-loc	23945	loc_23945	areas/area_varrock	configs/varrock.loc	medium	placed varrock
-loc	23946	loc_23946	areas/area_varrock	configs/varrock.loc	medium	placed varrock
-loc	23948	loc_23948	areas/area_varrock	configs/varrock.loc	medium	placed varrock
-loc	23949	loc_23949	areas/area_varrock	configs/varrock.loc	medium	placed varrock
-loc	23950	loc_23950	areas/area_varrock	configs/varrock.loc	medium	placed varrock
-loc	23956	loc_23956	areas/area_varrock	configs/varrock.loc	medium	placed varrock
-loc	23957	loc_23957	areas/area_varrock	configs/varrock.loc	medium	placed varrock
-loc	23958	loc_23958	areas/area_varrock	configs/varrock.loc	medium	placed varrock
-loc	23959	loc_23959	areas/area_varrock	configs/varrock.loc	medium	placed varrock
-loc	23965	loc_23965	areas/area_varrock	configs/varrock.loc	medium	placed varrock
-loc	23966	loc_23966	areas/area_varrock	configs/varrock.loc	medium	placed varrock
-loc	23968	loc_23968	areas/area_varrock	configs/varrock.loc	low	unplaced; id block is varrock
-loc	23969	loc_23969	areas/area_varrock	configs/varrock.loc	low	unplaced; id block is varrock
-loc	23970	loc_23970	areas/area_varrock	configs/varrock.loc	medium	placed varrock
-loc	23971	loc_23971	areas/area_varrock	configs/varrock.loc	medium	placed varrock
-loc	23973	loc_23973	areas/area_varrock	configs/varrock.loc	medium	placed varrock
-loc	23975	loc_23975	areas/area_varrock	configs/varrock.loc	medium	placed varrock
-loc	23976	loc_23976	areas/area_varrock	configs/varrock.loc	medium	placed varrock
-loc	23979	loc_23979	areas/area_varrock	configs/varrock.loc	medium	placed varrock
-loc	23981	loc_23981	areas/area_varrock	configs/varrock.loc	medium	placed varrock
-loc	23990	loc_23990	areas/area_varrock	configs/varrock.loc	medium	placed varrock
-loc	23991	loc_23991	areas/area_varrock	configs/varrock.loc	medium	placed varrock
-loc	23992	loc_23992	areas/area_varrock	configs/varrock.loc	low	unplaced; id block is varrock
-loc	24002	loc_24002	areas/area_varrock	configs/varrock.loc	low	unplaced; id block is varrock
-loc	24004	loc_24004	areas/area_varrock	configs/varrock.loc	low	unplaced; id block is varrock
-loc	24005	loc_24005	areas/area_varrock	configs/varrock.loc	low	unplaced; id block is varrock
-loc	24006	loc_24006	areas/area_varrock	configs/varrock.loc	low	unplaced; id block is varrock
-loc	24007	loc_24007	areas/area_varrock	configs/varrock.loc	low	unplaced; id block is varrock
-loc	24008	loc_24008	areas/area_varrock	configs/varrock.loc	low	unplaced; id block is varrock
-loc	24009	loc_24009	areas/area_varrock	configs/varrock.loc	low	unplaced; id block is varrock
-loc	24010	loc_24010	areas/area_varrock	configs/varrock.loc	low	unplaced; id block is varrock
-loc	24015	loc_24015	areas/area_varrock	configs/varrock.loc	medium	placed varrock
-loc	24017	loc_24017	areas/area_varrock	configs/varrock.loc	low	unplaced; id block is varrock
-loc	24018	loc_24018	areas/area_varrock	configs/varrock.loc	medium	placed varrock
-loc	24019	loc_24019	areas/area_varrock	configs/varrock.loc	medium	placed varrock
-loc	24020	loc_24020	areas/area_varrock	configs/varrock.loc	medium	placed varrock
-loc	24021	loc_24021	areas/area_varrock	configs/varrock.loc	medium	placed varrock
-loc	24022	loc_24022	areas/area_varrock	configs/varrock.loc	medium	placed varrock
-loc	24023	loc_24023	areas/area_varrock	configs/varrock.loc	medium	placed varrock
-loc	24024	loc_24024	areas/area_varrock	configs/varrock.loc	medium	placed varrock
-loc	24032	loc_24032	areas/area_varrock	configs/varrock.loc	medium	placed varrock
-loc	24034	loc_24034	areas/area_varrock	configs/varrock.loc	medium	placed varrock
-loc	24035	loc_24035	areas/area_varrock	configs/varrock.loc	medium	placed varrock
-loc	24036	loc_24036	areas/area_varrock	configs/varrock.loc	medium	placed varrock
-loc	24037	loc_24037	areas/area_varrock	configs/varrock.loc	medium	placed varrock
-loc	24038	loc_24038	areas/area_varrock	configs/varrock.loc	medium	placed varrock
-loc	24039	loc_24039	areas/area_varrock	configs/varrock.loc	medium	placed varrock
-loc	24040	loc_24040	areas/area_varrock	configs/varrock.loc	medium	placed varrock
-loc	24041	loc_24041	areas/area_varrock	configs/varrock.loc	medium	placed varrock
-loc	24042	loc_24042	areas/area_varrock	configs/varrock.loc	medium	placed varrock
-loc	24044	loc_24044	areas/area_varrock	configs/varrock.loc	medium	placed varrock
-loc	24045	loc_24045	areas/area_varrock	configs/varrock.loc	medium	placed varrock
-loc	24046	loc_24046	areas/area_varrock	configs/varrock.loc	medium	placed varrock
-loc	24047	loc_24047	areas/area_varrock	configs/varrock.loc	medium	placed varrock
-loc	24048	loc_24048	areas/area_varrock	configs/varrock.loc	medium	placed varrock
-loc	24051	loc_24051	areas/area_varrock	configs/varrock.loc	medium	placed varrock
-loc	24052	loc_24052	areas/area_varrock	configs/varrock.loc	medium	placed varrock
-loc	24053	loc_24053	areas/area_varrock	configs/varrock.loc	medium	placed varrock
-loc	24054	loc_24054	areas/area_varrock	configs/varrock.loc	medium	placed varrock
-loc	24055	loc_24055	areas/area_varrock	configs/varrock.loc	medium	placed varrock
-loc	24056	loc_24056	areas/area_varrock	configs/varrock.loc	medium	placed varrock
-loc	24057	loc_24057	areas/area_varrock	configs/varrock.loc	medium	placed varrock
-loc	24058	loc_24058	areas/area_varrock	configs/varrock.loc	medium	placed varrock
-loc	24059	loc_24059	areas/area_varrock	configs/varrock.loc	medium	placed varrock
-loc	24060	loc_24060	areas/area_varrock	configs/varrock.loc	medium	placed varrock
-loc	24061	loc_24061	areas/area_varrock	configs/varrock.loc	medium	placed varrock
-loc	24062	loc_24062	areas/area_varrock	configs/varrock.loc	medium	placed varrock
-loc	24063	loc_24063	areas/area_varrock	configs/varrock.loc	medium	placed varrock
-loc	24064	loc_24064	areas/area_varrock	configs/varrock.loc	medium	placed varrock
-loc	24077	loc_24077	areas/area_varrock	configs/varrock.loc	medium	placed varrock
-loc	24078	loc_24078	areas/area_varrock	configs/varrock.loc	medium	placed varrock
-loc	24079	loc_24079	areas/area_varrock	configs/varrock.loc	medium	placed varrock
-loc	24080	loc_24080	areas/area_varrock	configs/varrock.loc	medium	placed varrock
-loc	24089	loc_24089	areas/area_varrock	configs/varrock.loc	medium	placed varrock
-loc	24102	loc_24102	areas/area_varrock	configs/varrock.loc	medium	placed varrock
-loc	24103	loc_24103	areas/area_varrock	configs/varrock.loc	medium	placed varrock
-loc	24107	loc_24107	areas/area_varrock	configs/varrock.loc	medium	placed varrock
-loc	24108	loc_24108	areas/area_varrock	configs/varrock.loc	medium	placed varrock
-loc	24117	loc_24117	areas/area_varrock	configs/varrock.loc	medium	placed varrock
-loc	24118	loc_24118	areas/area_varrock	configs/varrock.loc	medium	placed varrock
-loc	24119	loc_24119	areas/area_varrock	configs/varrock.loc	medium	placed varrock
-loc	24120	loc_24120	areas/area_varrock	configs/varrock.loc	medium	placed varrock
-loc	24121	loc_24121	areas/area_varrock	configs/varrock.loc	medium	placed varrock
-loc	24123	loc_24123	areas/area_varrock	configs/varrock.loc	medium	placed varrock
-loc	24125	loc_24125	areas/area_varrock	configs/varrock.loc	medium	placed varrock
-loc	24126	loc_24126	areas/area_varrock	configs/varrock.loc	medium	placed varrock
-loc	24129	loc_24129	areas/area_varrock	configs/varrock.loc	medium	placed varrock
-loc	24130	loc_24130	areas/area_varrock	configs/varrock.loc	medium	placed varrock
-loc	24131	loc_24131	areas/area_varrock	configs/varrock.loc	medium	placed varrock
-loc	24132	loc_24132	areas/area_varrock	configs/varrock.loc	medium	placed varrock
-loc	24133	loc_24133	areas/area_varrock	configs/varrock.loc	medium	placed varrock
-loc	24136	loc_24136	areas/area_varrock	configs/varrock.loc	medium	placed varrock
-loc	24137	loc_24137	areas/area_varrock	configs/varrock.loc	medium	placed varrock
-loc	24143	loc_24143	areas/area_varrock	configs/varrock.loc	medium	placed varrock
-loc	24144	loc_24144	areas/area_varrock	configs/varrock.loc	medium	placed varrock
-loc	24145	loc_24145	areas/area_varrock	configs/varrock.loc	medium	placed varrock
-loc	24146	loc_24146	areas/area_varrock	configs/varrock.loc	medium	placed varrock
-loc	24149	loc_24149	areas/area_varrock	configs/varrock.loc	medium	placed varrock
-loc	24151	loc_24151	areas/area_varrock	configs/varrock.loc	low	unplaced; id block is varrock
-loc	24152	loc_24152	areas/area_varrock	configs/varrock.loc	medium	placed varrock
-loc	24154	loc_24154	areas/area_varrock	configs/varrock.loc	medium	placed varrock
-loc	24155	loc_24155	areas/area_varrock	configs/varrock.loc	medium	placed varrock
-loc	24156	loc_24156	areas/area_varrock	configs/varrock.loc	medium	placed varrock
-loc	24157	loc_24157	areas/area_varrock	configs/varrock.loc	medium	placed varrock
-loc	24158	loc_24158	areas/area_varrock	configs/varrock.loc	medium	placed varrock
-loc	24159	loc_24159	areas/area_varrock	configs/varrock.loc	medium	placed varrock
-loc	24162	loc_24162	areas/area_varrock	configs/varrock.loc	medium	placed varrock
-loc	24173	loc_24173	areas/area_varrock	configs/varrock.loc	medium	placed varrock
-loc	24174	loc_24174	areas/area_varrock	configs/varrock.loc	medium	placed varrock
-loc	24175	loc_24175	areas/area_varrock	configs/varrock.loc	medium	placed varrock
-loc	24176	loc_24176	areas/area_varrock	configs/varrock.loc	medium	placed varrock
-loc	24177	loc_24177	areas/area_varrock	configs/varrock.loc	medium	placed varrock
-loc	24179	loc_24179	areas/area_varrock	configs/varrock.loc	medium	placed varrock
-loc	24180	loc_24180	areas/area_varrock	configs/varrock.loc	medium	placed varrock
-loc	24181	loc_24181	areas/area_varrock	configs/varrock.loc	medium	placed varrock
-loc	24182	loc_24182	areas/area_varrock	configs/varrock.loc	medium	placed varrock
-loc	24183	loc_24183	areas/area_varrock	configs/varrock.loc	medium	placed varrock
-loc	24184	loc_24184	areas/area_varrock	configs/varrock.loc	medium	placed varrock
-loc	24185	loc_24185	areas/area_varrock	configs/varrock.loc	medium	placed varrock
-loc	24186	loc_24186	areas/area_varrock	configs/varrock.loc	medium	placed varrock
-loc	24187	loc_24187	areas/area_varrock	configs/varrock.loc	medium	placed varrock
-loc	24188	loc_24188	areas/area_varrock	configs/varrock.loc	medium	placed varrock
-loc	24189	loc_24189	areas/area_varrock	configs/varrock.loc	medium	placed varrock
-loc	24190	loc_24190	areas/area_varrock	configs/varrock.loc	medium	placed varrock
-loc	24191	loc_24191	areas/area_varrock	configs/varrock.loc	medium	placed varrock
-loc	24193	loc_24193	areas/area_varrock	configs/varrock.loc	medium	placed varrock
-loc	24194	loc_24194	areas/area_varrock	configs/varrock.loc	medium	placed varrock
-loc	24195	loc_24195	areas/area_varrock	configs/varrock.loc	medium	placed varrock
-loc	24197	loc_24197	areas/area_varrock	configs/varrock.loc	medium	placed varrock
-loc	24198	loc_24198	areas/area_varrock	configs/varrock.loc	medium	placed varrock
-loc	24201	loc_24201	areas/area_varrock	configs/varrock.loc	medium	placed varrock
-loc	24210	loc_24210	areas/area_varrock	configs/varrock.loc	medium	placed varrock
-loc	24213	loc_24213	areas/area_varrock	configs/varrock.loc	medium	placed varrock
-loc	24217	loc_24217	areas/area_varrock	configs/varrock.loc	medium	placed varrock
-loc	24218	loc_24218	areas/area_varrock	configs/varrock.loc	medium	placed varrock
-loc	24219	loc_24219	areas/area_varrock	configs/varrock.loc	medium	placed varrock
-loc	24220	loc_24220	areas/area_varrock	configs/varrock.loc	medium	placed varrock
-loc	24221	loc_24221	areas/area_varrock	configs/varrock.loc	medium	placed varrock
-loc	24222	loc_24222	areas/area_varrock	configs/varrock.loc	medium	placed varrock
-loc	24223	loc_24223	areas/area_varrock	configs/varrock.loc	medium	placed varrock
-loc	24224	loc_24224	areas/area_varrock	configs/varrock.loc	medium	placed varrock
-loc	24225	loc_24225	areas/area_varrock	configs/varrock.loc	medium	placed varrock
-loc	24226	loc_24226	areas/area_varrock	configs/varrock.loc	medium	placed varrock
-loc	24227	loc_24227	areas/area_varrock	configs/varrock.loc	medium	placed varrock
-loc	24228	loc_24228	areas/area_varrock	configs/varrock.loc	medium	placed varrock
-loc	24229	loc_24229	areas/area_varrock	configs/varrock.loc	medium	placed varrock
-loc	24230	loc_24230	areas/area_varrock	configs/varrock.loc	medium	placed varrock
-loc	24231	loc_24231	areas/area_varrock	configs/varrock.loc	medium	placed varrock
-loc	24234	loc_24234	areas/area_varrock	configs/varrock.loc	medium	placed varrock
-loc	24235	loc_24235	areas/area_varrock	configs/varrock.loc	medium	placed varrock
-loc	24236	loc_24236	areas/area_varrock	configs/varrock.loc	medium	placed varrock
-loc	24237	loc_24237	areas/area_varrock	configs/varrock.loc	medium	placed varrock
-loc	24238	loc_24238	areas/area_varrock	configs/varrock.loc	medium	placed varrock
-loc	24239	loc_24239	areas/area_varrock	configs/varrock.loc	medium	placed varrock
-loc	24242	loc_24242	areas/area_varrock	configs/varrock.loc	medium	placed varrock
-loc	24243	loc_24243	areas/area_varrock	configs/varrock.loc	medium	placed varrock
-loc	24244	loc_24244	areas/area_varrock	configs/varrock.loc	medium	placed varrock
-loc	24245	loc_24245	areas/area_varrock	configs/varrock.loc	medium	placed varrock
-loc	24246	loc_24246	areas/area_varrock	configs/varrock.loc	medium	placed varrock
-loc	24247	loc_24247	areas/area_varrock	configs/varrock.loc	medium	placed varrock
-loc	24248	loc_24248	areas/area_varrock	configs/varrock.loc	medium	placed varrock
-loc	24249	loc_24249	areas/area_varrock	configs/varrock.loc	medium	placed varrock
-loc	24250	loc_24250	areas/area_varrock	configs/varrock.loc	medium	placed varrock
-loc	24251	loc_24251	areas/area_varrock	configs/varrock.loc	medium	placed varrock
-loc	24252	loc_24252	areas/area_varrock	configs/varrock.loc	medium	placed varrock
-loc	24253	loc_24253	areas/area_varrock	configs/varrock.loc	medium	placed varrock
-loc	24254	loc_24254	areas/area_varrock	configs/varrock.loc	medium	placed varrock
-loc	24256	loc_24256	areas/area_varrock	configs/varrock.loc	medium	placed varrock
-loc	24257	loc_24257	areas/area_varrock	configs/varrock.loc	medium	placed varrock
-loc	24258	loc_24258	areas/area_varrock	configs/varrock.loc	medium	placed varrock
-loc	24261	loc_24261	areas/area_varrock	configs/varrock.loc	medium	placed varrock
-loc	24262	loc_24262	areas/area_varrock	configs/varrock.loc	medium	placed varrock
-loc	24266	loc_24266	areas/area_varrock	configs/varrock.loc	medium	placed varrock
-loc	24267	loc_24267	areas/area_varrock	configs/varrock.loc	medium	placed varrock
-loc	24268	loc_24268	areas/area_varrock	configs/varrock.loc	medium	placed varrock
-loc	24269	loc_24269	areas/area_varrock	configs/varrock.loc	medium	placed varrock
-loc	24270	loc_24270	areas/area_varrock	configs/varrock.loc	medium	placed varrock
-loc	24271	loc_24271	areas/area_varrock	configs/varrock.loc	medium	placed varrock
-loc	24272	loc_24272	areas/area_varrock	configs/varrock.loc	medium	placed varrock
-loc	24273	loc_24273	areas/area_varrock	configs/varrock.loc	medium	placed varrock
-loc	24274	loc_24274	areas/area_varrock	configs/varrock.loc	medium	placed varrock
-loc	24275	loc_24275	areas/area_varrock	configs/varrock.loc	medium	placed varrock
-loc	24281	loc_24281	areas/area_varrock	configs/varrock.loc	medium	placed varrock
-loc	24282	loc_24282	areas/area_varrock	configs/varrock.loc	medium	placed varrock
-loc	24286	loc_24286	areas/area_varrock	configs/varrock.loc	medium	placed varrock
-loc	24288	loc_24288	areas/area_varrock	configs/varrock.loc	medium	placed varrock
-loc	24290	loc_24290	areas/area_varrock	configs/varrock.loc	medium	placed varrock
-loc	24291	loc_24291	areas/area_varrock	configs/varrock.loc	medium	placed varrock
-loc	24305	loc_24305	areas/area_varrock	configs/varrock.loc	medium	placed varrock
-loc	24306	loc_24306	areas/area_varrock	configs/varrock.loc	medium	placed varrock
-loc	24307	loc_24307	areas/area_varrock	configs/varrock.loc	medium	placed varrock
-loc	24308	loc_24308	areas/area_varrock	configs/varrock.loc	medium	placed varrock
-loc	24320	loc_24320	areas/area_varrock	configs/varrock.loc	medium	placed varrock
-loc	24325	loc_24325	areas/area_varrock	configs/varrock.loc	medium	placed varrock
-loc	24326	loc_24326	areas/area_varrock	configs/varrock.loc	medium	placed varrock
+loc	23870	loc_23870	areas/area_varrock	varrock.loc	medium	placed varrock
+loc	23871	loc_23871	areas/area_varrock	varrock.loc	low	unplaced; id block is varrock
+loc	23872	loc_23872	areas/area_varrock	varrock.loc	medium	placed varrock
+loc	23873	loc_23873	areas/area_varrock	varrock.loc	medium	placed varrock
+loc	23874	loc_23874	areas/area_varrock	varrock.loc	medium	placed varrock
+loc	23875	loc_23875	areas/area_varrock	varrock.loc	medium	placed varrock
+loc	23876	loc_23876	areas/area_varrock	varrock.loc	low	unplaced; id block is varrock
+loc	23877	loc_23877	areas/area_varrock	varrock.loc	low	unplaced; id block is varrock
+loc	23878	loc_23878	areas/area_varrock	varrock.loc	medium	placed varrock
+loc	23879	loc_23879	areas/area_varrock	varrock.loc	medium	placed varrock
+loc	23880	loc_23880	areas/area_varrock	varrock.loc	medium	placed varrock
+loc	23881	loc_23881	areas/area_varrock	varrock.loc	medium	placed varrock
+loc	23882	loc_23882	areas/area_varrock	varrock.loc	medium	placed varrock
+loc	23883	loc_23883	areas/area_varrock	varrock.loc	medium	placed varrock
+loc	23884	loc_23884	areas/area_varrock	varrock.loc	medium	placed varrock
+loc	23885	loc_23885	areas/area_varrock	varrock.loc	medium	placed varrock
+loc	23886	loc_23886	areas/area_varrock	varrock.loc	medium	placed varrock
+loc	23887	loc_23887	areas/area_varrock	varrock.loc	medium	placed varrock
+loc	23888	loc_23888	areas/area_varrock	varrock.loc	medium	placed varrock
+loc	23889	loc_23889	areas/area_varrock	varrock.loc	medium	placed varrock
+loc	23890	loc_23890	areas/area_varrock	varrock.loc	medium	placed varrock
+loc	23891	loc_23891	areas/area_varrock	varrock.loc	medium	placed varrock
+loc	23895	loc_23895	areas/area_varrock	varrock.loc	low	unplaced; id block is varrock
+loc	23896	loc_23896	areas/area_varrock	varrock.loc	low	unplaced; id block is varrock
+loc	23897	loc_23897	areas/area_varrock	varrock.loc	low	unplaced; id block is varrock
+loc	23898	loc_23898	areas/area_varrock	varrock.loc	low	unplaced; id block is varrock
+loc	23899	loc_23899	areas/area_varrock	varrock.loc	low	unplaced; id block is varrock
+loc	23900	loc_23900	areas/area_varrock	varrock.loc	low	unplaced; id block is varrock
+loc	23901	loc_23901	areas/area_varrock	varrock.loc	low	unplaced; id block is varrock
+loc	23902	loc_23902	areas/area_varrock	varrock.loc	low	unplaced; id block is varrock
+loc	23904	loc_23904	areas/area_varrock	varrock.loc	medium	placed varrock
+loc	23905	loc_23905	areas/area_varrock	varrock.loc	medium	placed varrock
+loc	23907	loc_23907	areas/area_varrock	varrock.loc	medium	placed varrock
+loc	23908	loc_23908	areas/area_varrock	varrock.loc	medium	placed varrock
+loc	23909	loc_23909	areas/area_varrock	varrock.loc	medium	placed varrock
+loc	23910	loc_23910	areas/area_varrock	varrock.loc	medium	placed varrock
+loc	23911	loc_23911	areas/area_varrock	varrock.loc	low	unplaced; id block is varrock
+loc	23912	loc_23912	areas/area_varrock	varrock.loc	low	unplaced; id block is varrock
+loc	23913	loc_23913	areas/area_varrock	varrock.loc	medium	placed varrock
+loc	23914	loc_23914	areas/area_varrock	varrock.loc	low	unplaced; id block is varrock
+loc	23915	loc_23915	areas/area_varrock	varrock.loc	low	unplaced; id block is varrock
+loc	23916	loc_23916	areas/area_varrock	varrock.loc	low	unplaced; id block is varrock
+loc	23920	loc_23920	areas/area_varrock	varrock.loc	medium	placed varrock
+loc	23922	loc_23922	areas/area_varrock	varrock.loc	medium	placed varrock
+loc	23923	loc_23923	areas/area_varrock	varrock.loc	medium	placed varrock
+loc	23927	loc_23927	areas/area_varrock	varrock.loc	medium	placed varrock
+loc	23931	loc_23931	areas/area_varrock	varrock.loc	medium	placed varrock
+loc	23932	loc_23932	areas/area_varrock	varrock.loc	medium	placed varrock
+loc	23934	loc_23934	areas/area_varrock	varrock.loc	medium	placed varrock
+loc	23935	loc_23935	areas/area_varrock	varrock.loc	medium	placed varrock
+loc	23936	loc_23936	areas/area_varrock	varrock.loc	medium	placed varrock
+loc	23937	loc_23937	areas/area_varrock	varrock.loc	medium	placed varrock
+loc	23938	loc_23938	areas/area_varrock	varrock.loc	medium	placed varrock
+loc	23940	loc_23940	areas/area_varrock	varrock.loc	medium	placed varrock
+loc	23944	loc_23944	areas/area_varrock	varrock.loc	medium	placed varrock
+loc	23945	loc_23945	areas/area_varrock	varrock.loc	medium	placed varrock
+loc	23946	loc_23946	areas/area_varrock	varrock.loc	medium	placed varrock
+loc	23948	loc_23948	areas/area_varrock	varrock.loc	medium	placed varrock
+loc	23949	loc_23949	areas/area_varrock	varrock.loc	medium	placed varrock
+loc	23950	loc_23950	areas/area_varrock	varrock.loc	medium	placed varrock
+loc	23956	loc_23956	areas/area_varrock	varrock.loc	medium	placed varrock
+loc	23957	loc_23957	areas/area_varrock	varrock.loc	medium	placed varrock
+loc	23958	loc_23958	areas/area_varrock	varrock.loc	medium	placed varrock
+loc	23959	loc_23959	areas/area_varrock	varrock.loc	medium	placed varrock
+loc	23965	loc_23965	areas/area_varrock	varrock.loc	medium	placed varrock
+loc	23966	loc_23966	areas/area_varrock	varrock.loc	medium	placed varrock
+loc	23968	loc_23968	areas/area_varrock	varrock.loc	low	unplaced; id block is varrock
+loc	23969	loc_23969	areas/area_varrock	varrock.loc	low	unplaced; id block is varrock
+loc	23970	loc_23970	areas/area_varrock	varrock.loc	medium	placed varrock
+loc	23971	loc_23971	areas/area_varrock	varrock.loc	medium	placed varrock
+loc	23973	loc_23973	areas/area_varrock	varrock.loc	medium	placed varrock
+loc	23975	loc_23975	areas/area_varrock	varrock.loc	medium	placed varrock
+loc	23976	loc_23976	areas/area_varrock	varrock.loc	medium	placed varrock
+loc	23979	loc_23979	areas/area_varrock	varrock.loc	medium	placed varrock
+loc	23981	loc_23981	areas/area_varrock	varrock.loc	medium	placed varrock
+loc	23990	loc_23990	areas/area_varrock	varrock.loc	medium	placed varrock
+loc	23991	loc_23991	areas/area_varrock	varrock.loc	medium	placed varrock
+loc	23992	loc_23992	areas/area_varrock	varrock.loc	low	unplaced; id block is varrock
+loc	24002	loc_24002	areas/area_varrock	varrock.loc	low	unplaced; id block is varrock
+loc	24004	loc_24004	areas/area_varrock	varrock.loc	low	unplaced; id block is varrock
+loc	24005	loc_24005	areas/area_varrock	varrock.loc	low	unplaced; id block is varrock
+loc	24006	loc_24006	areas/area_varrock	varrock.loc	low	unplaced; id block is varrock
+loc	24007	loc_24007	areas/area_varrock	varrock.loc	low	unplaced; id block is varrock
+loc	24008	loc_24008	areas/area_varrock	varrock.loc	low	unplaced; id block is varrock
+loc	24009	loc_24009	areas/area_varrock	varrock.loc	low	unplaced; id block is varrock
+loc	24010	loc_24010	areas/area_varrock	varrock.loc	low	unplaced; id block is varrock
+loc	24015	loc_24015	areas/area_varrock	varrock.loc	medium	placed varrock
+loc	24017	loc_24017	areas/area_varrock	varrock.loc	low	unplaced; id block is varrock
+loc	24018	loc_24018	areas/area_varrock	varrock.loc	medium	placed varrock
+loc	24019	loc_24019	areas/area_varrock	varrock.loc	medium	placed varrock
+loc	24020	loc_24020	areas/area_varrock	varrock.loc	medium	placed varrock
+loc	24021	loc_24021	areas/area_varrock	varrock.loc	medium	placed varrock
+loc	24022	loc_24022	areas/area_varrock	varrock.loc	medium	placed varrock
+loc	24023	loc_24023	areas/area_varrock	varrock.loc	medium	placed varrock
+loc	24024	loc_24024	areas/area_varrock	varrock.loc	medium	placed varrock
+loc	24032	loc_24032	areas/area_varrock	varrock.loc	medium	placed varrock
+loc	24034	loc_24034	areas/area_varrock	varrock.loc	medium	placed varrock
+loc	24035	loc_24035	areas/area_varrock	varrock.loc	medium	placed varrock
+loc	24036	loc_24036	areas/area_varrock	varrock.loc	medium	placed varrock
+loc	24037	loc_24037	areas/area_varrock	varrock.loc	medium	placed varrock
+loc	24038	loc_24038	areas/area_varrock	varrock.loc	medium	placed varrock
+loc	24039	loc_24039	areas/area_varrock	varrock.loc	medium	placed varrock
+loc	24040	loc_24040	areas/area_varrock	varrock.loc	medium	placed varrock
+loc	24041	loc_24041	areas/area_varrock	varrock.loc	medium	placed varrock
+loc	24042	loc_24042	areas/area_varrock	varrock.loc	medium	placed varrock
+loc	24044	loc_24044	areas/area_varrock	varrock.loc	medium	placed varrock
+loc	24045	loc_24045	areas/area_varrock	varrock.loc	medium	placed varrock
+loc	24046	loc_24046	areas/area_varrock	varrock.loc	medium	placed varrock
+loc	24047	loc_24047	areas/area_varrock	varrock.loc	medium	placed varrock
+loc	24048	loc_24048	areas/area_varrock	varrock.loc	medium	placed varrock
+loc	24051	loc_24051	areas/area_varrock	varrock.loc	medium	placed varrock
+loc	24052	loc_24052	areas/area_varrock	varrock.loc	medium	placed varrock
+loc	24053	loc_24053	areas/area_varrock	varrock.loc	medium	placed varrock
+loc	24054	loc_24054	areas/area_varrock	varrock.loc	medium	placed varrock
+loc	24055	loc_24055	areas/area_varrock	varrock.loc	medium	placed varrock
+loc	24056	loc_24056	areas/area_varrock	varrock.loc	medium	placed varrock
+loc	24057	loc_24057	areas/area_varrock	varrock.loc	medium	placed varrock
+loc	24058	loc_24058	areas/area_varrock	varrock.loc	medium	placed varrock
+loc	24059	loc_24059	areas/area_varrock	varrock.loc	medium	placed varrock
+loc	24060	loc_24060	areas/area_varrock	varrock.loc	medium	placed varrock
+loc	24061	loc_24061	areas/area_varrock	varrock.loc	medium	placed varrock
+loc	24062	loc_24062	areas/area_varrock	varrock.loc	medium	placed varrock
+loc	24063	loc_24063	areas/area_varrock	varrock.loc	medium	placed varrock
+loc	24064	loc_24064	areas/area_varrock	varrock.loc	medium	placed varrock
+loc	24077	loc_24077	areas/area_varrock	varrock.loc	medium	placed varrock
+loc	24078	loc_24078	areas/area_varrock	varrock.loc	medium	placed varrock
+loc	24079	loc_24079	areas/area_varrock	varrock.loc	medium	placed varrock
+loc	24080	loc_24080	areas/area_varrock	varrock.loc	medium	placed varrock
+loc	24089	loc_24089	areas/area_varrock	varrock.loc	medium	placed varrock
+loc	24102	loc_24102	areas/area_varrock	varrock.loc	medium	placed varrock
+loc	24103	loc_24103	areas/area_varrock	varrock.loc	medium	placed varrock
+loc	24107	loc_24107	areas/area_varrock	varrock.loc	medium	placed varrock
+loc	24108	loc_24108	areas/area_varrock	varrock.loc	medium	placed varrock
+loc	24117	loc_24117	areas/area_varrock	varrock.loc	medium	placed varrock
+loc	24118	loc_24118	areas/area_varrock	varrock.loc	medium	placed varrock
+loc	24119	loc_24119	areas/area_varrock	varrock.loc	medium	placed varrock
+loc	24120	loc_24120	areas/area_varrock	varrock.loc	medium	placed varrock
+loc	24121	loc_24121	areas/area_varrock	varrock.loc	medium	placed varrock
+loc	24123	loc_24123	areas/area_varrock	varrock.loc	medium	placed varrock
+loc	24125	loc_24125	areas/area_varrock	varrock.loc	medium	placed varrock
+loc	24126	loc_24126	areas/area_varrock	varrock.loc	medium	placed varrock
+loc	24129	loc_24129	areas/area_varrock	varrock.loc	medium	placed varrock
+loc	24130	loc_24130	areas/area_varrock	varrock.loc	medium	placed varrock
+loc	24131	loc_24131	areas/area_varrock	varrock.loc	medium	placed varrock
+loc	24132	loc_24132	areas/area_varrock	varrock.loc	medium	placed varrock
+loc	24133	loc_24133	areas/area_varrock	varrock.loc	medium	placed varrock
+loc	24136	loc_24136	areas/area_varrock	varrock.loc	medium	placed varrock
+loc	24137	loc_24137	areas/area_varrock	varrock.loc	medium	placed varrock
+loc	24143	loc_24143	areas/area_varrock	varrock.loc	medium	placed varrock
+loc	24144	loc_24144	areas/area_varrock	varrock.loc	medium	placed varrock
+loc	24145	loc_24145	areas/area_varrock	varrock.loc	medium	placed varrock
+loc	24146	loc_24146	areas/area_varrock	varrock.loc	medium	placed varrock
+loc	24149	loc_24149	areas/area_varrock	varrock.loc	medium	placed varrock
+loc	24151	loc_24151	areas/area_varrock	varrock.loc	low	unplaced; id block is varrock
+loc	24152	loc_24152	areas/area_varrock	varrock.loc	medium	placed varrock
+loc	24154	loc_24154	areas/area_varrock	varrock.loc	medium	placed varrock
+loc	24155	loc_24155	areas/area_varrock	varrock.loc	medium	placed varrock
+loc	24156	loc_24156	areas/area_varrock	varrock.loc	medium	placed varrock
+loc	24157	loc_24157	areas/area_varrock	varrock.loc	medium	placed varrock
+loc	24158	loc_24158	areas/area_varrock	varrock.loc	medium	placed varrock
+loc	24159	loc_24159	areas/area_varrock	varrock.loc	medium	placed varrock
+loc	24162	loc_24162	areas/area_varrock	varrock.loc	medium	placed varrock
+loc	24173	loc_24173	areas/area_varrock	varrock.loc	medium	placed varrock
+loc	24174	loc_24174	areas/area_varrock	varrock.loc	medium	placed varrock
+loc	24175	loc_24175	areas/area_varrock	varrock.loc	medium	placed varrock
+loc	24176	loc_24176	areas/area_varrock	varrock.loc	medium	placed varrock
+loc	24177	loc_24177	areas/area_varrock	varrock.loc	medium	placed varrock
+loc	24179	loc_24179	areas/area_varrock	varrock.loc	medium	placed varrock
+loc	24180	loc_24180	areas/area_varrock	varrock.loc	medium	placed varrock
+loc	24181	loc_24181	areas/area_varrock	varrock.loc	medium	placed varrock
+loc	24182	loc_24182	areas/area_varrock	varrock.loc	medium	placed varrock
+loc	24183	loc_24183	areas/area_varrock	varrock.loc	medium	placed varrock
+loc	24184	loc_24184	areas/area_varrock	varrock.loc	medium	placed varrock
+loc	24185	loc_24185	areas/area_varrock	varrock.loc	medium	placed varrock
+loc	24186	loc_24186	areas/area_varrock	varrock.loc	medium	placed varrock
+loc	24187	loc_24187	areas/area_varrock	varrock.loc	medium	placed varrock
+loc	24188	loc_24188	areas/area_varrock	varrock.loc	medium	placed varrock
+loc	24189	loc_24189	areas/area_varrock	varrock.loc	medium	placed varrock
+loc	24190	loc_24190	areas/area_varrock	varrock.loc	medium	placed varrock
+loc	24191	loc_24191	areas/area_varrock	varrock.loc	medium	placed varrock
+loc	24193	loc_24193	areas/area_varrock	varrock.loc	medium	placed varrock
+loc	24194	loc_24194	areas/area_varrock	varrock.loc	medium	placed varrock
+loc	24195	loc_24195	areas/area_varrock	varrock.loc	medium	placed varrock
+loc	24197	loc_24197	areas/area_varrock	varrock.loc	medium	placed varrock
+loc	24198	loc_24198	areas/area_varrock	varrock.loc	medium	placed varrock
+loc	24201	loc_24201	areas/area_varrock	varrock.loc	medium	placed varrock
+loc	24210	loc_24210	areas/area_varrock	varrock.loc	medium	placed varrock
+loc	24213	loc_24213	areas/area_varrock	varrock.loc	medium	placed varrock
+loc	24217	loc_24217	areas/area_varrock	varrock.loc	medium	placed varrock
+loc	24218	loc_24218	areas/area_varrock	varrock.loc	medium	placed varrock
+loc	24219	loc_24219	areas/area_varrock	varrock.loc	medium	placed varrock
+loc	24220	loc_24220	areas/area_varrock	varrock.loc	medium	placed varrock
+loc	24221	loc_24221	areas/area_varrock	varrock.loc	medium	placed varrock
+loc	24222	loc_24222	areas/area_varrock	varrock.loc	medium	placed varrock
+loc	24223	loc_24223	areas/area_varrock	varrock.loc	medium	placed varrock
+loc	24224	loc_24224	areas/area_varrock	varrock.loc	medium	placed varrock
+loc	24225	loc_24225	areas/area_varrock	varrock.loc	medium	placed varrock
+loc	24226	loc_24226	areas/area_varrock	varrock.loc	medium	placed varrock
+loc	24227	loc_24227	areas/area_varrock	varrock.loc	medium	placed varrock
+loc	24228	loc_24228	areas/area_varrock	varrock.loc	medium	placed varrock
+loc	24229	loc_24229	areas/area_varrock	varrock.loc	medium	placed varrock
+loc	24230	loc_24230	areas/area_varrock	varrock.loc	medium	placed varrock
+loc	24231	loc_24231	areas/area_varrock	varrock.loc	medium	placed varrock
+loc	24234	loc_24234	areas/area_varrock	varrock.loc	medium	placed varrock
+loc	24235	loc_24235	areas/area_varrock	varrock.loc	medium	placed varrock
+loc	24236	loc_24236	areas/area_varrock	varrock.loc	medium	placed varrock
+loc	24237	loc_24237	areas/area_varrock	varrock.loc	medium	placed varrock
+loc	24238	loc_24238	areas/area_varrock	varrock.loc	medium	placed varrock
+loc	24239	loc_24239	areas/area_varrock	varrock.loc	medium	placed varrock
+loc	24242	loc_24242	areas/area_varrock	varrock.loc	medium	placed varrock
+loc	24243	loc_24243	areas/area_varrock	varrock.loc	medium	placed varrock
+loc	24244	loc_24244	areas/area_varrock	varrock.loc	medium	placed varrock
+loc	24245	loc_24245	areas/area_varrock	varrock.loc	medium	placed varrock
+loc	24246	loc_24246	areas/area_varrock	varrock.loc	medium	placed varrock
+loc	24247	loc_24247	areas/area_varrock	varrock.loc	medium	placed varrock
+loc	24248	loc_24248	areas/area_varrock	varrock.loc	medium	placed varrock
+loc	24249	loc_24249	areas/area_varrock	varrock.loc	medium	placed varrock
+loc	24250	loc_24250	areas/area_varrock	varrock.loc	medium	placed varrock
+loc	24251	loc_24251	areas/area_varrock	varrock.loc	medium	placed varrock
+loc	24252	loc_24252	areas/area_varrock	varrock.loc	medium	placed varrock
+loc	24253	loc_24253	areas/area_varrock	varrock.loc	medium	placed varrock
+loc	24254	loc_24254	areas/area_varrock	varrock.loc	medium	placed varrock
+loc	24256	loc_24256	areas/area_varrock	varrock.loc	medium	placed varrock
+loc	24257	loc_24257	areas/area_varrock	varrock.loc	medium	placed varrock
+loc	24258	loc_24258	areas/area_varrock	varrock.loc	medium	placed varrock
+loc	24261	loc_24261	areas/area_varrock	varrock.loc	medium	placed varrock
+loc	24262	loc_24262	areas/area_varrock	varrock.loc	medium	placed varrock
+loc	24266	loc_24266	areas/area_varrock	varrock.loc	medium	placed varrock
+loc	24267	loc_24267	areas/area_varrock	varrock.loc	medium	placed varrock
+loc	24268	loc_24268	areas/area_varrock	varrock.loc	medium	placed varrock
+loc	24269	loc_24269	areas/area_varrock	varrock.loc	medium	placed varrock
+loc	24270	loc_24270	areas/area_varrock	varrock.loc	medium	placed varrock
+loc	24271	loc_24271	areas/area_varrock	varrock.loc	medium	placed varrock
+loc	24272	loc_24272	areas/area_varrock	varrock.loc	medium	placed varrock
+loc	24273	loc_24273	areas/area_varrock	varrock.loc	medium	placed varrock
+loc	24274	loc_24274	areas/area_varrock	varrock.loc	medium	placed varrock
+loc	24275	loc_24275	areas/area_varrock	varrock.loc	medium	placed varrock
+loc	24281	loc_24281	areas/area_varrock	varrock.loc	medium	placed varrock
+loc	24282	loc_24282	areas/area_varrock	varrock.loc	medium	placed varrock
+loc	24286	loc_24286	areas/area_varrock	varrock.loc	medium	placed varrock
+loc	24288	loc_24288	areas/area_varrock	varrock.loc	medium	placed varrock
+loc	24290	loc_24290	areas/area_varrock	varrock.loc	medium	placed varrock
+loc	24291	loc_24291	areas/area_varrock	varrock.loc	medium	placed varrock
+loc	24305	loc_24305	areas/area_varrock	varrock.loc	medium	placed varrock
+loc	24306	loc_24306	areas/area_varrock	varrock.loc	medium	placed varrock
+loc	24307	loc_24307	areas/area_varrock	varrock.loc	medium	placed varrock
+loc	24308	loc_24308	areas/area_varrock	varrock.loc	medium	placed varrock
+loc	24320	loc_24320	areas/area_varrock	varrock.loc	medium	placed varrock
+loc	24325	loc_24325	areas/area_varrock	varrock.loc	medium	placed varrock
+loc	24326	loc_24326	areas/area_varrock	varrock.loc	medium	placed varrock

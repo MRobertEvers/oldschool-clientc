@@ -1,95 +1,95 @@
 type	id	name	home_folder	home_file	confidence	reason
-varbit	10868	varbit_wgs_temple_statue_contents_1	quests/quest_whileguthixsleeps	configs/whileguthixsleeps.varbit	high	wgs stem; whileguthixsleeps scripts
-varbit	10869	varbit_wgs_temple_statue_contents_2	quests/quest_whileguthixsleeps	configs/whileguthixsleeps.varbit	high	wgs stem; whileguthixsleeps scripts
-varbit	10913	varbit_wgs_temple_statue_contents_3	quests/quest_whileguthixsleeps	configs/whileguthixsleeps.varbit	high	wgs stem; whileguthixsleeps scripts
-varbit	10924	varbit_wgs_temple_statue_contents_4	quests/quest_whileguthixsleeps	configs/whileguthixsleeps.varbit	high	wgs stem; whileguthixsleeps scripts
-varbit	10925	varbit_wgs_temple_statue_contents_5	quests/quest_whileguthixsleeps	configs/whileguthixsleeps.varbit	high	wgs stem; whileguthixsleeps scripts
-varbit	10926	varbit_wgs_temple_statue_contents_6	quests/quest_whileguthixsleeps	configs/whileguthixsleeps.varbit	high	wgs stem; whileguthixsleeps scripts
-varbit	10927	varbit_wgs_temple_statue_contents_7	quests/quest_whileguthixsleeps	configs/whileguthixsleeps.varbit	high	wgs stem; whileguthixsleeps scripts
-varbit	10928	varbit_wgs_temple_statue_contents_8	quests/quest_whileguthixsleeps	configs/whileguthixsleeps.varbit	high	wgs stem; whileguthixsleeps scripts
-varbit	16354	varbit_wgs_tfa_shortcut_unlocked	areas/area_guthixian_archive	configs/guthixian_archive.varbit	medium	archive script; raid entry loc
-varbit	10847	varbit_wgs_thaerisk_farm_chat	quests/quest_whileguthixsleeps	configs/whileguthixsleeps.varbit	high	wgs stem; whileguthixsleeps scripts
-varbit	10755	varbit_wgs_thaerisk_fight_chat	quests/quest_whileguthixsleeps	configs/whileguthixsleeps.varbit	high	wgs stem; whileguthixsleeps scripts
-varbit	10843	varbit_wgs_thaerisk_truth_serum	quests/quest_whileguthixsleeps	configs/whileguthixsleeps.varbit	high	wgs stem; whileguthixsleeps scripts
-varbit	10839	varbit_wgs_thaeriskvis	quests/quest_whileguthixsleeps	configs/whileguthixsleeps.varbit	high	wgs stem; whileguthixsleeps scripts
-varbit	10785	varbit_wgs_turael_recruit	quests/quest_whileguthixsleeps	configs/whileguthixsleeps.varbit	high	wgs stem; whileguthixsleeps scripts
-varbit	10756	varbit_wgs_washerman	quests/quest_whileguthixsleeps	configs/whileguthixsleeps.varbit	high	wgs stem; whileguthixsleeps scripts
-varbit	10814	varbit_wgs_water_brazier	quests/quest_whileguthixsleeps	configs/whileguthixsleeps.varbit	high	wgs stem; whileguthixsleeps scripts
-varbit	10822	varbit_wgs_water_key_used	quests/quest_whileguthixsleeps	configs/whileguthixsleeps.varbit	high	wgs stem; whileguthixsleeps scripts
-varbit	10817	varbit_wgs_water_orb_used	quests/quest_whileguthixsleeps	configs/whileguthixsleeps.varbit	high	wgs stem; whileguthixsleeps scripts
-varbit	10937	varbit_wgs_weight_statue_var	quests/quest_whileguthixsleeps	configs/whileguthixsleeps.varbit	high	wgs stem; whileguthixsleeps scripts
-varbit	10936	varbit_wgs_weight_var	quests/quest_whileguthixsleeps	configs/whileguthixsleeps.varbit	high	wgs stem; whileguthixsleeps scripts
-varbit	10763	varbit_wgs_wire_floor_section_1	quests/quest_whileguthixsleeps	configs/whileguthixsleeps.varbit	high	wgs stem; whileguthixsleeps scripts
-varbit	10764	varbit_wgs_wire_floor_section_2	quests/quest_whileguthixsleeps	configs/whileguthixsleeps.varbit	high	wgs stem; whileguthixsleeps scripts
-varbit	10765	varbit_wgs_wire_floor_section_3	quests/quest_whileguthixsleeps	configs/whileguthixsleeps.varbit	high	wgs stem; whileguthixsleeps scripts
-varbit	10766	varbit_wgs_wire_floor_section_4	quests/quest_whileguthixsleeps	configs/whileguthixsleeps.varbit	high	wgs stem; whileguthixsleeps scripts
-varbit	10767	varbit_wgs_wire_floor_section_5	quests/quest_whileguthixsleeps	configs/whileguthixsleeps.varbit	high	wgs stem; whileguthixsleeps scripts
-varbit	10768	varbit_wgs_wire_floor_section_6	quests/quest_whileguthixsleeps	configs/whileguthixsleeps.varbit	high	wgs stem; whileguthixsleeps scripts
-varbit	10769	varbit_wgs_wire_floor_section_7	quests/quest_whileguthixsleeps	configs/whileguthixsleeps.varbit	high	wgs stem; whileguthixsleeps scripts
-varbit	10762	varbit_wgs_wire_puzzle_process_main	quests/quest_whileguthixsleeps	configs/whileguthixsleeps.varbit	high	wgs stem; whileguthixsleeps scripts
-varbit	4466	varbit_wilderness_diary_easy_complete	interface_diaries	configs/diary_wilderness.varbit	high	wilderness diary; interface_diaries scripts
-varbit	4469	varbit_wilderness_diary_elite_complete	interface_diaries	configs/diary_wilderness.varbit	high	wilderness diary; interface_diaries scripts
-varbit	4468	varbit_wilderness_diary_hard_complete	interface_diaries	configs/diary_wilderness.varbit	high	wilderness diary; interface_diaries scripts
-varbit	4467	varbit_wilderness_diary_medium_complete	interface_diaries	configs/diary_wilderness.varbit	high	wilderness diary; interface_diaries scripts
-varbit	6323	varbit_wilderness_easy_count	interface_diaries	configs/diary_wilderness.varbit	high	wilderness diary; interface_diaries scripts
-varbit	6326	varbit_wilderness_elite_count	interface_diaries	configs/diary_wilderness.varbit	high	wilderness diary; interface_diaries scripts
-varbit	6325	varbit_wilderness_hard_count	interface_diaries	configs/diary_wilderness.varbit	high	wilderness diary; interface_diaries scripts
-varbit	6324	varbit_wilderness_med_count	interface_diaries	configs/diary_wilderness.varbit	high	wilderness diary; interface_diaries scripts
-varbit	14673	varbit_wildoutlever_vis	areas/area_wilderness	configs/wilderness.varbit	medium	wilderness lever or wildwars locs
-varbit	5701	varbit_wildwars_mode_pl	areas/area_wilderness	configs/wilderness.varbit	medium	wilderness lever or wildwars locs
-varbit	10532	varbit_wildy_hub_warning	areas/area_ferox_enclave	configs/ferox_enclave.varbit	medium	wildy_hub stem; ferox enclave
-varbit	13651	varbit_wildy_loot_chest_has_loot	areas/area_ferox_enclave	configs/ferox_enclave.varbit	medium	wildy_hub stem; ferox enclave
-varbit	3289	varbit_wildy_loot_chest_pvpw_lootstatus	areas/area_ferox_enclave	configs/ferox_enclave.varbit	medium	wildy_hub stem; ferox enclave
-varbit	10671	varbit_wildy_zombie_pirate_friendly_intro_chat	areas/area_wilderness	configs/wilderness.varbit	high	npc owned by wilderness; wildy stem
-varbit	1471	varbit_win05_decorating	seasonal	configs/seasonal.varbit	medium	holiday event stem
-varbit	5354	varbit_wint_area_attack	minigames/minigame_wintertodt	configs/wintertodt.varbit	high	wint stem; wintertodt scripts
-varbit	11436	varbit_wint_needs_warning	minigames/minigame_wintertodt	configs/wintertodt.varbit	high	wint stem; wintertodt scripts
-varbit	11435	varbit_wint_reward_pool	minigames/minigame_wintertodt	configs/wintertodt.varbit	high	wint stem; wintertodt scripts
-varbit	7980	varbit_wint_transmit_respawndelay	minigames/minigame_wintertodt	configs/wintertodt.varbit	high	wint stem; wintertodt scripts
-varbit	11434	varbit_wint_warmth	minigames/minigame_wintertodt	configs/wintertodt.varbit	high	wint stem; wintertodt scripts
-varbit	16800	varbit_wotw	quests/quest_writingsonthewall	configs/writingsonthewall.varbit	high	wotw stem; writingsonthewall cast
-varbit	16834	varbit_wotw_plank_removed	quests/quest_writingsonthewall	configs/writingsonthewall.varbit	high	wotw stem; writingsonthewall cast
-varbit	15720	varbit_wyrmscraig_cliff_shortcut	areas/area_wyrmscraig	configs/wyrmscraig.varbit	high	wyrmscraig stem; declared area
-varbit	15721	varbit_wyrmscraig_goat_retirement_boat_tracker	areas/area_wyrmscraig	configs/wyrmscraig.varbit	high	wyrmscraig stem; declared area
-varbit	15722	varbit_wyrmscraig_goat_retirement_completion_tracker	areas/area_wyrmscraig	configs/wyrmscraig.varbit	high	wyrmscraig stem; declared area
-varbit	11724	varbit_xmas20_boulder	seasonal	configs/seasonal.varbit	medium	holiday event stem
-varbit	11731	varbit_xmas20_time	seasonal	configs/seasonal.varbit	medium	holiday event stem
-varbit	11732	varbit_xmas20_time_pb	seasonal	configs/seasonal.varbit	medium	holiday event stem
-varbit	6275	varbit_xmas24_main	seasonal	configs/seasonal.varbit	medium	holiday event stem
-varbit	4695	varbit_xpdrops_colour	interface_chrome	configs/xpdrops.varbit	medium	xpdrops family; chrome scripts
-varbit	4697	varbit_xpdrops_counter_type	interface_chrome	configs/xpdrops.varbit	medium	xpdrops family; chrome scripts
-varbit	4694	varbit_xpdrops_duration	interface_chrome	configs/xpdrops.varbit	medium	xpdrops family; chrome scripts
-varbit	4702	varbit_xpdrops_enabled	interface_chrome	configs/xpdrops.varbit	medium	xpdrops family; chrome scripts
-varbit	8120	varbit_xpdrops_fakesoff	interface_chrome	configs/xpdrops.varbit	medium	xpdrops family; chrome scripts
-varbit	4696	varbit_xpdrops_groupskills	interface_chrome	configs/xpdrops.varbit	medium	xpdrops family; chrome scripts
-varbit	4692	varbit_xpdrops_position	interface_chrome	configs/xpdrops.varbit	medium	xpdrops family; chrome scripts
-varbit	4698	varbit_xpdrops_progress_type	interface_chrome	configs/xpdrops.varbit	medium	xpdrops family; chrome scripts
-varbit	4693	varbit_xpdrops_size	interface_chrome	configs/xpdrops.varbit	medium	xpdrops family; chrome scripts
-varbit	4722	varbit_xpdrops_speed	interface_chrome	configs/xpdrops.varbit	medium	xpdrops family; chrome scripts
-varbit	16285	varbit_yama_imp_contract_signed	minigames/minigame_chasm_of_fire	configs/chasm_of_fire.varbit	high	yama stem; chasm_of_fire scripts
-varbit	16286	varbit_yama_throne_state	minigames/minigame_chasm_of_fire	configs/chasm_of_fire.varbit	high	yama stem; chasm_of_fire scripts
-varbit	16550	varbit_yama_transition_phase	minigames/minigame_chasm_of_fire	configs/chasm_of_fire.varbit	high	yama stem; chasm_of_fire scripts
-varbit	4548	varbit_yanille_teleport_location	skill_construction	configs/skill_construction.varbit	medium	poh portal locs; construction scripts
-varbit	4539	varbit_zaff_last_claimed	areas/varrock	configs/varrock.varbit	medium	varrock battlestaff barrel loc
+varbit	10868	varbit_wgs_temple_statue_contents_1	quests/quest_whileguthixsleeps	whileguthixsleeps.varbit	high	wgs stem; whileguthixsleeps scripts
+varbit	10869	varbit_wgs_temple_statue_contents_2	quests/quest_whileguthixsleeps	whileguthixsleeps.varbit	high	wgs stem; whileguthixsleeps scripts
+varbit	10913	varbit_wgs_temple_statue_contents_3	quests/quest_whileguthixsleeps	whileguthixsleeps.varbit	high	wgs stem; whileguthixsleeps scripts
+varbit	10924	varbit_wgs_temple_statue_contents_4	quests/quest_whileguthixsleeps	whileguthixsleeps.varbit	high	wgs stem; whileguthixsleeps scripts
+varbit	10925	varbit_wgs_temple_statue_contents_5	quests/quest_whileguthixsleeps	whileguthixsleeps.varbit	high	wgs stem; whileguthixsleeps scripts
+varbit	10926	varbit_wgs_temple_statue_contents_6	quests/quest_whileguthixsleeps	whileguthixsleeps.varbit	high	wgs stem; whileguthixsleeps scripts
+varbit	10927	varbit_wgs_temple_statue_contents_7	quests/quest_whileguthixsleeps	whileguthixsleeps.varbit	high	wgs stem; whileguthixsleeps scripts
+varbit	10928	varbit_wgs_temple_statue_contents_8	quests/quest_whileguthixsleeps	whileguthixsleeps.varbit	high	wgs stem; whileguthixsleeps scripts
+varbit	16354	varbit_wgs_tfa_shortcut_unlocked	areas/area_guthixian_archive	guthixian_archive.varbit	medium	archive script; raid entry loc
+varbit	10847	varbit_wgs_thaerisk_farm_chat	quests/quest_whileguthixsleeps	whileguthixsleeps.varbit	high	wgs stem; whileguthixsleeps scripts
+varbit	10755	varbit_wgs_thaerisk_fight_chat	quests/quest_whileguthixsleeps	whileguthixsleeps.varbit	high	wgs stem; whileguthixsleeps scripts
+varbit	10843	varbit_wgs_thaerisk_truth_serum	quests/quest_whileguthixsleeps	whileguthixsleeps.varbit	high	wgs stem; whileguthixsleeps scripts
+varbit	10839	varbit_wgs_thaeriskvis	quests/quest_whileguthixsleeps	whileguthixsleeps.varbit	high	wgs stem; whileguthixsleeps scripts
+varbit	10785	varbit_wgs_turael_recruit	quests/quest_whileguthixsleeps	whileguthixsleeps.varbit	high	wgs stem; whileguthixsleeps scripts
+varbit	10756	varbit_wgs_washerman	quests/quest_whileguthixsleeps	whileguthixsleeps.varbit	high	wgs stem; whileguthixsleeps scripts
+varbit	10814	varbit_wgs_water_brazier	quests/quest_whileguthixsleeps	whileguthixsleeps.varbit	high	wgs stem; whileguthixsleeps scripts
+varbit	10822	varbit_wgs_water_key_used	quests/quest_whileguthixsleeps	whileguthixsleeps.varbit	high	wgs stem; whileguthixsleeps scripts
+varbit	10817	varbit_wgs_water_orb_used	quests/quest_whileguthixsleeps	whileguthixsleeps.varbit	high	wgs stem; whileguthixsleeps scripts
+varbit	10937	varbit_wgs_weight_statue_var	quests/quest_whileguthixsleeps	whileguthixsleeps.varbit	high	wgs stem; whileguthixsleeps scripts
+varbit	10936	varbit_wgs_weight_var	quests/quest_whileguthixsleeps	whileguthixsleeps.varbit	high	wgs stem; whileguthixsleeps scripts
+varbit	10763	varbit_wgs_wire_floor_section_1	quests/quest_whileguthixsleeps	whileguthixsleeps.varbit	high	wgs stem; whileguthixsleeps scripts
+varbit	10764	varbit_wgs_wire_floor_section_2	quests/quest_whileguthixsleeps	whileguthixsleeps.varbit	high	wgs stem; whileguthixsleeps scripts
+varbit	10765	varbit_wgs_wire_floor_section_3	quests/quest_whileguthixsleeps	whileguthixsleeps.varbit	high	wgs stem; whileguthixsleeps scripts
+varbit	10766	varbit_wgs_wire_floor_section_4	quests/quest_whileguthixsleeps	whileguthixsleeps.varbit	high	wgs stem; whileguthixsleeps scripts
+varbit	10767	varbit_wgs_wire_floor_section_5	quests/quest_whileguthixsleeps	whileguthixsleeps.varbit	high	wgs stem; whileguthixsleeps scripts
+varbit	10768	varbit_wgs_wire_floor_section_6	quests/quest_whileguthixsleeps	whileguthixsleeps.varbit	high	wgs stem; whileguthixsleeps scripts
+varbit	10769	varbit_wgs_wire_floor_section_7	quests/quest_whileguthixsleeps	whileguthixsleeps.varbit	high	wgs stem; whileguthixsleeps scripts
+varbit	10762	varbit_wgs_wire_puzzle_process_main	quests/quest_whileguthixsleeps	whileguthixsleeps.varbit	high	wgs stem; whileguthixsleeps scripts
+varbit	4466	varbit_wilderness_diary_easy_complete	interface_diaries	diary_wilderness.varbit	high	wilderness diary; interface_diaries scripts
+varbit	4469	varbit_wilderness_diary_elite_complete	interface_diaries	diary_wilderness.varbit	high	wilderness diary; interface_diaries scripts
+varbit	4468	varbit_wilderness_diary_hard_complete	interface_diaries	diary_wilderness.varbit	high	wilderness diary; interface_diaries scripts
+varbit	4467	varbit_wilderness_diary_medium_complete	interface_diaries	diary_wilderness.varbit	high	wilderness diary; interface_diaries scripts
+varbit	6323	varbit_wilderness_easy_count	interface_diaries	diary_wilderness.varbit	high	wilderness diary; interface_diaries scripts
+varbit	6326	varbit_wilderness_elite_count	interface_diaries	diary_wilderness.varbit	high	wilderness diary; interface_diaries scripts
+varbit	6325	varbit_wilderness_hard_count	interface_diaries	diary_wilderness.varbit	high	wilderness diary; interface_diaries scripts
+varbit	6324	varbit_wilderness_med_count	interface_diaries	diary_wilderness.varbit	high	wilderness diary; interface_diaries scripts
+varbit	14673	varbit_wildoutlever_vis	areas/area_wilderness	wilderness.varbit	medium	wilderness lever or wildwars locs
+varbit	5701	varbit_wildwars_mode_pl	areas/area_wilderness	wilderness.varbit	medium	wilderness lever or wildwars locs
+varbit	10532	varbit_wildy_hub_warning	areas/area_ferox_enclave	ferox_enclave.varbit	medium	wildy_hub stem; ferox enclave
+varbit	13651	varbit_wildy_loot_chest_has_loot	areas/area_ferox_enclave	ferox_enclave.varbit	medium	wildy_hub stem; ferox enclave
+varbit	3289	varbit_wildy_loot_chest_pvpw_lootstatus	areas/area_ferox_enclave	ferox_enclave.varbit	medium	wildy_hub stem; ferox enclave
+varbit	10671	varbit_wildy_zombie_pirate_friendly_intro_chat	areas/area_wilderness	wilderness.varbit	high	npc owned by wilderness; wildy stem
+varbit	1471	varbit_win05_decorating	seasonal	seasonal.varbit	medium	holiday event stem
+varbit	5354	varbit_wint_area_attack	minigames/minigame_wintertodt	wintertodt.varbit	high	wint stem; wintertodt scripts
+varbit	11436	varbit_wint_needs_warning	minigames/minigame_wintertodt	wintertodt.varbit	high	wint stem; wintertodt scripts
+varbit	11435	varbit_wint_reward_pool	minigames/minigame_wintertodt	wintertodt.varbit	high	wint stem; wintertodt scripts
+varbit	7980	varbit_wint_transmit_respawndelay	minigames/minigame_wintertodt	wintertodt.varbit	high	wint stem; wintertodt scripts
+varbit	11434	varbit_wint_warmth	minigames/minigame_wintertodt	wintertodt.varbit	high	wint stem; wintertodt scripts
+varbit	16800	varbit_wotw	quests/quest_writingsonthewall	writingsonthewall.varbit	high	wotw stem; writingsonthewall cast
+varbit	16834	varbit_wotw_plank_removed	quests/quest_writingsonthewall	writingsonthewall.varbit	high	wotw stem; writingsonthewall cast
+varbit	15720	varbit_wyrmscraig_cliff_shortcut	areas/area_wyrmscraig	wyrmscraig.varbit	high	wyrmscraig stem; declared area
+varbit	15721	varbit_wyrmscraig_goat_retirement_boat_tracker	areas/area_wyrmscraig	wyrmscraig.varbit	high	wyrmscraig stem; declared area
+varbit	15722	varbit_wyrmscraig_goat_retirement_completion_tracker	areas/area_wyrmscraig	wyrmscraig.varbit	high	wyrmscraig stem; declared area
+varbit	11724	varbit_xmas20_boulder	seasonal	seasonal.varbit	medium	holiday event stem
+varbit	11731	varbit_xmas20_time	seasonal	seasonal.varbit	medium	holiday event stem
+varbit	11732	varbit_xmas20_time_pb	seasonal	seasonal.varbit	medium	holiday event stem
+varbit	6275	varbit_xmas24_main	seasonal	seasonal.varbit	medium	holiday event stem
+varbit	4695	varbit_xpdrops_colour	interface_chrome	xpdrops.varbit	medium	xpdrops family; chrome scripts
+varbit	4697	varbit_xpdrops_counter_type	interface_chrome	xpdrops.varbit	medium	xpdrops family; chrome scripts
+varbit	4694	varbit_xpdrops_duration	interface_chrome	xpdrops.varbit	medium	xpdrops family; chrome scripts
+varbit	4702	varbit_xpdrops_enabled	interface_chrome	xpdrops.varbit	medium	xpdrops family; chrome scripts
+varbit	8120	varbit_xpdrops_fakesoff	interface_chrome	xpdrops.varbit	medium	xpdrops family; chrome scripts
+varbit	4696	varbit_xpdrops_groupskills	interface_chrome	xpdrops.varbit	medium	xpdrops family; chrome scripts
+varbit	4692	varbit_xpdrops_position	interface_chrome	xpdrops.varbit	medium	xpdrops family; chrome scripts
+varbit	4698	varbit_xpdrops_progress_type	interface_chrome	xpdrops.varbit	medium	xpdrops family; chrome scripts
+varbit	4693	varbit_xpdrops_size	interface_chrome	xpdrops.varbit	medium	xpdrops family; chrome scripts
+varbit	4722	varbit_xpdrops_speed	interface_chrome	xpdrops.varbit	medium	xpdrops family; chrome scripts
+varbit	16285	varbit_yama_imp_contract_signed	minigames/minigame_chasm_of_fire	chasm_of_fire.varbit	high	yama stem; chasm_of_fire scripts
+varbit	16286	varbit_yama_throne_state	minigames/minigame_chasm_of_fire	chasm_of_fire.varbit	high	yama stem; chasm_of_fire scripts
+varbit	16550	varbit_yama_transition_phase	minigames/minigame_chasm_of_fire	chasm_of_fire.varbit	high	yama stem; chasm_of_fire scripts
+varbit	4548	varbit_yanille_teleport_location	skill_construction	skill_construction.varbit	medium	poh portal locs; construction scripts
+varbit	4539	varbit_zaff_last_claimed	areas/varrock	varrock.varbit	medium	varrock battlestaff barrel loc
 varbit	4897	varbit_zeah_playerhasvisited	stay	-	high	scripts spread over four features
-varbit	2879	varbit_zep_alldye	quests/quest_enlightenedjourney	configs/enlightenedjourney.varbit	high	zep stem; enlightenedjourney scripts
-varbit	2878	varbit_zep_bowl	quests/quest_enlightenedjourney	configs/enlightenedjourney.varbit	high	zep stem; enlightenedjourney scripts
-varbit	2883	varbit_zep_if_balloon_height	quests/quest_enlightenedjourney	configs/enlightenedjourney.varbit	high	zep stem; enlightenedjourney scripts
-varbit	2884	varbit_zep_if_current_map	quests/quest_enlightenedjourney	configs/enlightenedjourney.varbit	high	zep stem; enlightenedjourney scripts
-varbit	2881	varbit_zep_if_logs	quests/quest_enlightenedjourney	configs/enlightenedjourney.varbit	high	zep stem; enlightenedjourney scripts
-varbit	2880	varbit_zep_if_sandbags	quests/quest_enlightenedjourney	configs/enlightenedjourney.varbit	high	zep stem; enlightenedjourney scripts
-varbit	2882	varbit_zep_if_screen_dist	quests/quest_enlightenedjourney	configs/enlightenedjourney.varbit	high	zep stem; enlightenedjourney scripts
-varbit	2867	varbit_zep_multi_basket	quests/quest_enlightenedjourney	configs/enlightenedjourney.varbit	high	zep stem; enlightenedjourney scripts
-varbit	2869	varbit_zep_multi_cast	quests/quest_enlightenedjourney	configs/enlightenedjourney.varbit	high	zep stem; enlightenedjourney scripts
-varbit	2871	varbit_zep_multi_craft	quests/quest_enlightenedjourney	configs/enlightenedjourney.varbit	high	zep stem; enlightenedjourney scripts
-varbit	2870	varbit_zep_multi_gno	quests/quest_enlightenedjourney	configs/enlightenedjourney.varbit	high	zep stem; enlightenedjourney scripts
-varbit	2868	varbit_zep_multi_piccard	quests/quest_enlightenedjourney	configs/enlightenedjourney.varbit	high	zep stem; enlightenedjourney scripts
-varbit	2872	varbit_zep_multi_varr	quests/quest_enlightenedjourney	configs/enlightenedjourney.varbit	high	zep stem; enlightenedjourney scripts
-varbit	2866	varbit_zep_quest	quests/quest_enlightenedjourney	configs/enlightenedjourney.varbit	high	zep stem; enlightenedjourney scripts
-varbit	2873	varbit_zep_rdye	quests/quest_enlightenedjourney	configs/enlightenedjourney.varbit	high	zep stem; enlightenedjourney scripts
-varbit	2875	varbit_zep_sandbags	quests/quest_enlightenedjourney	configs/enlightenedjourney.varbit	high	zep stem; enlightenedjourney scripts
-varbit	2876	varbit_zep_silk	quests/quest_enlightenedjourney	configs/enlightenedjourney.varbit	high	zep stem; enlightenedjourney scripts
-varbit	2874	varbit_zep_ydye	quests/quest_enlightenedjourney	configs/enlightenedjourney.varbit	high	zep stem; enlightenedjourney scripts
-varbit	487	varbit_zogre	quests/quest_zogreflesheaters	configs/zogreflesheaters.varbit	high	zogre stem; scripts agree
-varbit	8180	varbit_zqdoor_multi	quests/quest_zombiequeen	configs/zombiequeen.varbit	medium	zombiequeen script; hillside doors
-varbit	4565	varbit_zulrah_revive	minigames/minigame_zulrah	configs/zulrah.varbit	high	zulrah stem; zulrah script
+varbit	2879	varbit_zep_alldye	quests/quest_enlightenedjourney	enlightenedjourney.varbit	high	zep stem; enlightenedjourney scripts
+varbit	2878	varbit_zep_bowl	quests/quest_enlightenedjourney	enlightenedjourney.varbit	high	zep stem; enlightenedjourney scripts
+varbit	2883	varbit_zep_if_balloon_height	quests/quest_enlightenedjourney	enlightenedjourney.varbit	high	zep stem; enlightenedjourney scripts
+varbit	2884	varbit_zep_if_current_map	quests/quest_enlightenedjourney	enlightenedjourney.varbit	high	zep stem; enlightenedjourney scripts
+varbit	2881	varbit_zep_if_logs	quests/quest_enlightenedjourney	enlightenedjourney.varbit	high	zep stem; enlightenedjourney scripts
+varbit	2880	varbit_zep_if_sandbags	quests/quest_enlightenedjourney	enlightenedjourney.varbit	high	zep stem; enlightenedjourney scripts
+varbit	2882	varbit_zep_if_screen_dist	quests/quest_enlightenedjourney	enlightenedjourney.varbit	high	zep stem; enlightenedjourney scripts
+varbit	2867	varbit_zep_multi_basket	quests/quest_enlightenedjourney	enlightenedjourney.varbit	high	zep stem; enlightenedjourney scripts
+varbit	2869	varbit_zep_multi_cast	quests/quest_enlightenedjourney	enlightenedjourney.varbit	high	zep stem; enlightenedjourney scripts
+varbit	2871	varbit_zep_multi_craft	quests/quest_enlightenedjourney	enlightenedjourney.varbit	high	zep stem; enlightenedjourney scripts
+varbit	2870	varbit_zep_multi_gno	quests/quest_enlightenedjourney	enlightenedjourney.varbit	high	zep stem; enlightenedjourney scripts
+varbit	2868	varbit_zep_multi_piccard	quests/quest_enlightenedjourney	enlightenedjourney.varbit	high	zep stem; enlightenedjourney scripts
+varbit	2872	varbit_zep_multi_varr	quests/quest_enlightenedjourney	enlightenedjourney.varbit	high	zep stem; enlightenedjourney scripts
+varbit	2866	varbit_zep_quest	quests/quest_enlightenedjourney	enlightenedjourney.varbit	high	zep stem; enlightenedjourney scripts
+varbit	2873	varbit_zep_rdye	quests/quest_enlightenedjourney	enlightenedjourney.varbit	high	zep stem; enlightenedjourney scripts
+varbit	2875	varbit_zep_sandbags	quests/quest_enlightenedjourney	enlightenedjourney.varbit	high	zep stem; enlightenedjourney scripts
+varbit	2876	varbit_zep_silk	quests/quest_enlightenedjourney	enlightenedjourney.varbit	high	zep stem; enlightenedjourney scripts
+varbit	2874	varbit_zep_ydye	quests/quest_enlightenedjourney	enlightenedjourney.varbit	high	zep stem; enlightenedjourney scripts
+varbit	487	varbit_zogre	quests/quest_zogreflesheaters	zogreflesheaters.varbit	high	zogre stem; scripts agree
+varbit	8180	varbit_zqdoor_multi	quests/quest_zombiequeen	zombiequeen.varbit	medium	zombiequeen script; hillside doors
+varbit	4565	varbit_zulrah_revive	minigames/minigame_zulrah	zulrah.varbit	high	zulrah stem; zulrah script

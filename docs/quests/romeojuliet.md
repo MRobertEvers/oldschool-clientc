@@ -1,7 +1,7 @@
 # Romeo & Juliet -- pinned wiki brief (2026-09-23, parity pass 2)
 
 > **Layout note (2026-12-15).** Parts of this page predate the current content layout: every
-> record is now authored whole in one home under `server/scripts/<rev>/<area or feature>/configs/`,
+> record is now authored whole in one home under `scripts/<area or feature>/<rev>/`,
 > named by `pack/<world>/<type>.packsources` (docs/PACK_REVCONFIG.md, "The content layout as it is").
 > Where it names a `configs/<rev>/all.<type>` export, a `*.generated.<type>` layer or a tracked
 > `_unpack`, read the record in its home; a server-only param is a `server_param=` line.
@@ -40,7 +40,7 @@ Romeo to finish.
   `NpcStep`/`ObjectStep` in `loadSteps()`. The guide's own step ladder does
   not treat berry-gathering as a driven leg of the quest.
 
-**Verdict**: the port's `drop_tables/scripts/imp.rs2` already carries the
+**Verdict**: the port's `drop_tables/osrs243/imp.rs2` already carries the
 exact LostCity drop table verbatim (4/128 cadavaberries), which is still a
 live, correct OSRS source today -- not a stale 2004-only mechanic. The wild
 bush is a modern *convenience* OSRS added on top, not a replacement, and
@@ -62,7 +62,7 @@ empty" quirk -- a genuine OSRS-era addition (29 May 2007, "Varrock's New
 Look") this cache already ships, not something invented. A probe run
 (`build/quest_gate/probe_cadavabush`) confirmed all four are already
 PLACED on the live map at those exact tiles; nothing needed spawning.
-Implemented in a new file, `server/scripts/osrs243/areas/area_varrock/scripts/
+Implemented in a new file, `scripts/areas/area_varrock/osrs243/
 cadava_bush.rs2` (pick, deplete, wiki-quoted empty messages, 200-tick
 respawn via the same `loc_change` idiom `woodcut.rs2`'s tree stump uses,
 and the south-western bush's permanent-dud quirk). Proved live through the

@@ -3254,7 +3254,7 @@ npc_tolerance_ticks(const struct ToriRSServerNpc* npc)
  * The reference engine's `Player.isInWilderness()` (LostCity Player.ts), the
  * two boxes the hunt's "not too strong" check is waived in: the surface north
  * of the ditch and the dungeons under it. The same boxes as content's
- * `wilderness_zones` dbrow (area_wilderness/configs/wilderness_zones.dbrow).
+ * `wilderness_zones` dbrow (area_wilderness/osrs243/wilderness_zones.dbrow).
  */
 static bool
 player_in_wilderness(const struct ToriRSServerPlayer* player)

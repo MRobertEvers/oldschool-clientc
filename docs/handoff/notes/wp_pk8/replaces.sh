@@ -4,7 +4,7 @@
 set -u
 R=$HOME/mi-pk; D=$R/build/pk8rep; rm -rf $D; mkdir -p $D
 cp -al $R/OSRS-Content/osrs-content $D/tree
-T=$D/tree; f=server/scripts/osrs243/general/configs/flower.loc; w=server/scripts/torirs/replaces/general/configs/flower.loc
+T=$D/tree; f=scripts/general/osrs243/flower.loc; w=scripts/general/torirs/flower.loc
 mkdir -p $T/$(dirname $w); cp $T/$f $T/$w
 cp --remove-destination $T/pack/torirs/loc.packsources $T/pack/torirs/loc.tmp && mv $T/pack/torirs/loc.tmp $T/pack/torirs/loc.packsources
 sed -i "s#^$f\$#$w#" $T/pack/torirs/loc.packsources; grep -c "$w" $T/pack/torirs/loc.packsources

@@ -1,254 +1,254 @@
 type	id	name	home_folder	home_file	confidence	reason
-loc	61674	castle_drakan_gallery_display_case_hourglass	areas/area_castle_drakan	configs/castle_drakan.loc	high	stem castle_drakan_; placed 36-40_115
-loc	61677	castle_drakan_gallery_display_case_hourglass_knife	areas/area_castle_drakan	configs/castle_drakan.loc	high	stem castle_drakan_; placed 36-40_115
-loc	61678	castle_drakan_gallery_display_case_hourglass_skull	areas/area_castle_drakan	configs/castle_drakan.loc	high	stem castle_drakan_; placed 36-40_115
-loc	61675	castle_drakan_gallery_display_case_knife	areas/area_castle_drakan	configs/castle_drakan.loc	high	stem castle_drakan_; placed 36-40_115
-loc	61679	castle_drakan_gallery_display_case_knife_skull	areas/area_castle_drakan	configs/castle_drakan.loc	high	stem castle_drakan_; placed 36-40_115
-loc	61676	castle_drakan_gallery_display_case_skull	areas/area_castle_drakan	configs/castle_drakan.loc	high	stem castle_drakan_; placed 36-40_115
-loc	61713	castle_drakan_gallery_painting_aramindus	areas/area_castle_drakan	configs/castle_drakan.loc	high	stem castle_drakan_; placed 36-40_115
-loc	61717	castle_drakan_gallery_painting_draynor	areas/area_castle_drakan	configs/castle_drakan.loc	high	stem castle_drakan_; placed 36-40_115
-loc	61714	castle_drakan_gallery_painting_lowerniel	areas/area_castle_drakan	configs/castle_drakan.loc	high	stem castle_drakan_; placed 36-40_115
-loc	61715	castle_drakan_gallery_painting_ranis	areas/area_castle_drakan	configs/castle_drakan.loc	high	stem castle_drakan_; placed 36-40_115
-loc	61716	castle_drakan_gallery_painting_vanescula	areas/area_castle_drakan	configs/castle_drakan.loc	high	stem castle_drakan_; placed 36-40_115
-loc	61718	castle_drakan_gallery_plaque	areas/area_castle_drakan	configs/castle_drakan.loc	high	stem castle_drakan_; placed 36-40_115
-loc	61692	castle_drakan_gilded_bookcase	areas/area_castle_drakan	configs/castle_drakan.loc	high	stem castle_drakan_; placed 36-40_115
-loc	61626	castle_drakan_gilded_library_door	areas/area_castle_drakan	configs/castle_drakan.loc	high	stem castle_drakan_; placed 36-40_115
-loc	61627	castle_drakan_gilded_library_door_m	areas/area_castle_drakan	configs/castle_drakan.loc	high	stem castle_drakan_; placed 36-40_115
-loc	61684	castle_drakan_kitchen_chest_open	areas/area_castle_drakan	configs/castle_drakan.loc	high	stem castle_drakan_; placed 36-40_115
-loc	61719	castle_drakan_kitchen_sink	areas/area_castle_drakan	configs/castle_drakan.loc	high	stem castle_drakan_; placed 36-40_115
-loc	61727	castle_drakan_kitchen_venator	areas/area_castle_drakan	configs/castle_drakan.loc	high	stem castle_drakan_; placed 36-40_115
-loc	61728	castle_drakan_kitchen_venator_closed	areas/area_castle_drakan	configs/castle_drakan.loc	high	stem castle_drakan_; placed 36-40_115
-loc	61729	castle_drakan_kitchen_venator_opened	areas/area_castle_drakan	configs/castle_drakan.loc	high	stem castle_drakan_; placed 36-40_115
-loc	61710	castle_drakan_lab_analyser	areas/area_castle_drakan	configs/castle_drakan.loc	high	stem castle_drakan_; placed 36-40_115
-loc	8282	wildblood_hops_2_dead	skill_farming	configs/farming.loc	high	hops patch loc owner
-loc	61707	castle_drakan_lab_basin	areas/area_castle_drakan	configs/castle_drakan.loc	high	stem castle_drakan_; placed 36-40_115
-loc	61709	castle_drakan_lab_refiner	areas/area_castle_drakan	configs/castle_drakan.loc	high	stem castle_drakan_; placed 36-40_115
-loc	61708	castle_drakan_lab_shelves	areas/area_castle_drakan	configs/castle_drakan.loc	high	stem castle_drakan_; placed 36-40_115
-loc	61722	castle_drakan_larder_sink	areas/area_castle_drakan	configs/castle_drakan.loc	high	stem castle_drakan_; placed 36-40_115
-loc	61615	castle_drakan_library_passage	areas/area_castle_drakan	configs/castle_drakan.loc	high	stem castle_drakan_; placed 36-40_115
-loc	61618	castle_drakan_library_passage_open	areas/area_castle_drakan	configs/castle_drakan.loc	high	stem castle_drakan_; placed 36-40_115
-loc	61620	castle_drakan_library_passage_bookcase	areas/area_castle_drakan	configs/castle_drakan.loc	high	stem castle_drakan_; placed 36-40_115
-loc	61616	castle_drakan_library_passage_hidden	areas/area_castle_drakan	configs/castle_drakan.loc	high	stem castle_drakan_; placed 36-40_115
-loc	61617	castle_drakan_library_passage_inactive	areas/area_castle_drakan	configs/castle_drakan.loc	high	stem castle_drakan_; placed 36-40_115
-loc	61737	castle_drakan_lowerniel_banner_n	areas/area_castle_drakan	configs/castle_drakan.loc	high	stem castle_drakan_; placed 36-40_115
-loc	61738	castle_drakan_lowerniel_banner_s	areas/area_castle_drakan	configs/castle_drakan.loc	high	stem castle_drakan_; placed 36-40_115
-loc	61739	castle_drakan_lowerniel_banner_w	areas/area_castle_drakan	configs/castle_drakan.loc	high	stem castle_drakan_; placed 36-40_115
-loc	61740	castle_drakan_lowerniel_candlestick	areas/area_castle_drakan	configs/castle_drakan.loc	high	stem castle_drakan_; placed 36-40_115
-loc	61734	castle_drakan_lowerniel_chest	areas/area_castle_drakan	configs/castle_drakan.loc	high	stem castle_drakan_; placed 36-40_115
-loc	61735	castle_drakan_lowerniel_chest_open	areas/area_castle_drakan	configs/castle_drakan.loc	high	stem castle_drakan_; placed 36-40_115
-loc	61730	castle_drakan_lowerniel_fireplace	areas/area_castle_drakan	configs/castle_drakan.loc	high	stem castle_drakan_; placed 36-40_115
-loc	61731	castle_drakan_lowerniel_fireplace_lit	areas/area_castle_drakan	configs/castle_drakan.loc	high	stem castle_drakan_; placed 36-40_115
-loc	61732	castle_drakan_lowerniel_fireplace_unlit	areas/area_castle_drakan	configs/castle_drakan.loc	high	stem castle_drakan_; placed 36-40_115
-loc	61733	castle_drakan_lowerniel_fireplace_fire	areas/area_castle_drakan	configs/castle_drakan.loc	high	stem castle_drakan_; placed 36-40_115
-loc	61625	castle_drakan_lowerniel_library_door	areas/area_castle_drakan	configs/castle_drakan.loc	high	stem castle_drakan_; placed 36-40_115
-loc	61736	castle_drakan_lowerniel_shield	areas/area_castle_drakan	configs/castle_drakan.loc	high	stem castle_drakan_; placed 36-40_115
-loc	61581	castle_drakan_mory_door_m_noop	areas/area_castle_drakan	configs/castle_drakan.loc	high	stem castle_drakan_; placed 36-40_115
-loc	61580	castle_drakan_mory_door_noop	areas/area_castle_drakan	configs/castle_drakan.loc	high	stem castle_drakan_; placed 36-40_115
-loc	61669	castle_drakan_parlour_crest	areas/area_castle_drakan	configs/castle_drakan.loc	high	stem castle_drakan_; placed 36-40_115
-loc	61670	castle_drakan_parlour_crest_empty	areas/area_castle_drakan	configs/castle_drakan.loc	high	stem castle_drakan_; placed 36-40_115
-loc	61671	castle_drakan_parlour_crest_filled	areas/area_castle_drakan	configs/castle_drakan.loc	high	stem castle_drakan_; placed 36-40_115
-loc	61665	castle_drakan_parlour_fireplace	areas/area_castle_drakan	configs/castle_drakan.loc	high	stem castle_drakan_; placed 36-40_115
-loc	61666	castle_drakan_parlour_fireplace_empty	areas/area_castle_drakan	configs/castle_drakan.loc	high	stem castle_drakan_; placed 36-40_115
-loc	61667	castle_drakan_parlour_fireplace_crest	areas/area_castle_drakan	configs/castle_drakan.loc	high	stem castle_drakan_; placed 36-40_115
-loc	61668	castle_drakan_parlour_fireplace_fire	areas/area_castle_drakan	configs/castle_drakan.loc	high	stem castle_drakan_; placed 36-40_115
-loc	61762	castle_drakan_ranis_fireplace	areas/area_castle_drakan	configs/castle_drakan.loc	high	stem castle_drakan_; placed 36-40_115
-loc	61763	castle_drakan_ranis_fireplace_fire	areas/area_castle_drakan	configs/castle_drakan.loc	high	stem castle_drakan_; placed 36-40_115
-loc	61628	castle_drakan_roof_door	areas/area_castle_drakan	configs/castle_drakan.loc	high	stem castle_drakan_; placed 36-40_115
-loc	61629	castle_drakan_roof_door_m	areas/area_castle_drakan	configs/castle_drakan.loc	high	stem castle_drakan_; placed 36-40_115
-loc	61756	castle_drakan_searchable_bookcase_3	areas/area_castle_drakan	configs/castle_drakan.loc	high	stem castle_drakan_; placed 36-40_115
-loc	61757	castle_drakan_searchable_bookcase_4	areas/area_castle_drakan	configs/castle_drakan.loc	high	stem castle_drakan_; placed 36-40_115
-loc	61751	castle_drakan_searchable_crate	areas/area_castle_drakan	configs/castle_drakan.loc	high	stem castle_drakan_; placed 36-40_115
-loc	61752	castle_drakan_searchable_shelves	areas/area_castle_drakan	configs/castle_drakan.loc	high	stem castle_drakan_; placed 36-40_115
-loc	61698	castle_drakan_shield_mount	areas/area_castle_drakan	configs/castle_drakan.loc	high	stem castle_drakan_; placed 36-40_115
-loc	61699	castle_drakan_shield_mount_empty	areas/area_castle_drakan	configs/castle_drakan.loc	high	stem castle_drakan_; placed 36-40_115
-loc	61700	castle_drakan_shield_mount_full	areas/area_castle_drakan	configs/castle_drakan.loc	high	stem castle_drakan_; placed 36-40_115
-loc	61603	castle_drakan_spiral_stairs_up_noop	areas/area_castle_drakan	configs/castle_drakan.loc	high	stem castle_drakan_; placed 36-40_115
-loc	61601	castle_drakan_stairs_up_noop	areas/area_castle_drakan	configs/castle_drakan.loc	high	stem castle_drakan_; placed 36-40_115
-loc	61527	castle_drakan_stairs_up_noop_darkmeyer	areas/area_castle_drakan	configs/castle_drakan.loc	high	stem castle_drakan_; placed 36-40_115
-loc	61750	castle_drakan_statue_battleaxe	areas/area_castle_drakan	configs/castle_drakan.loc	high	stem castle_drakan_; placed 36-40_115
-varp	5365	varp_music_playlist_3_27	interface_music	configs/interface_music.varp	high	name family varp_music_playlist
-loc	61749	castle_drakan_statue_mace	areas/area_castle_drakan	configs/castle_drakan.loc	high	stem castle_drakan_; placed 36-40_115
-loc	61748	castle_drakan_statue_spear	areas/area_castle_drakan	configs/castle_drakan.loc	high	stem castle_drakan_; placed 36-40_115
-loc	61747	castle_drakan_statue_sword	areas/area_castle_drakan	configs/castle_drakan.loc	high	stem castle_drakan_; placed 36-40_115
-loc	61746	castle_drakan_statue_unarmed	areas/area_castle_drakan	configs/castle_drakan.loc	high	stem castle_drakan_; placed 36-40_115
-loc	61764	castle_drakan_supply_chest	areas/area_castle_drakan	configs/castle_drakan.loc	high	stem castle_drakan_; placed 36-40_115
-loc	61766	castle_drakan_supply_chest_deposit	areas/area_castle_drakan	configs/castle_drakan.loc	high	stem castle_drakan_; placed 36-40_115
-loc	61778	castle_drakan_teleport_lever_chapel_library	areas/area_castle_drakan	configs/castle_drakan.loc	high	stem castle_drakan_; placed 36-40_115
-loc	61788	castle_drakan_teleport_lever_down_e	areas/area_castle_drakan	configs/castle_drakan.loc	high	stem castle_drakan_; placed 36-40_115
-loc	61792	castle_drakan_teleport_lever_down_n	areas/area_castle_drakan	configs/castle_drakan.loc	high	stem castle_drakan_; placed 36-40_115
-loc	61794	castle_drakan_teleport_lever_down_s	areas/area_castle_drakan	configs/castle_drakan.loc	high	stem castle_drakan_; placed 36-40_115
-loc	61790	castle_drakan_teleport_lever_down_w	areas/area_castle_drakan	configs/castle_drakan.loc	high	stem castle_drakan_; placed 36-40_115
-loc	61776	castle_drakan_teleport_lever_guest_chamber_storeroom	areas/area_castle_drakan	configs/castle_drakan.loc	high	stem castle_drakan_; placed 36-40_115
-loc	61774	castle_drakan_teleport_lever_outer_library_hallway	areas/area_castle_drakan	configs/castle_drakan.loc	high	stem castle_drakan_; placed 36-40_115
-loc	61777	castle_drakan_teleport_lever_servants_quarters	areas/area_castle_drakan	configs/castle_drakan.loc	high	stem castle_drakan_; placed 36-40_115
-loc	61787	castle_drakan_teleport_lever_up_e	areas/area_castle_drakan	configs/castle_drakan.loc	high	stem castle_drakan_; placed 36-40_115
-loc	61791	castle_drakan_teleport_lever_up_n	areas/area_castle_drakan	configs/castle_drakan.loc	high	stem castle_drakan_; placed 36-40_115
-loc	61793	castle_drakan_teleport_lever_up_s	areas/area_castle_drakan	configs/castle_drakan.loc	high	stem castle_drakan_; placed 36-40_115
-loc	61789	castle_drakan_teleport_lever_up_w	areas/area_castle_drakan	configs/castle_drakan.loc	high	stem castle_drakan_; placed 36-40_115
-loc	61775	castle_drakan_teleport_lever_upper_storeroom	areas/area_castle_drakan	configs/castle_drakan.loc	high	stem castle_drakan_; placed 36-40_115
-loc	61779	castle_drakan_teleporter_active_a	areas/area_castle_drakan	configs/castle_drakan.loc	high	stem castle_drakan_; placed 36-40_115
-obj	5641	rune_dart_p++	skill_herblore	configs/herblore.obj	low	poisoned dart herblore product
-loc	61780	castle_drakan_teleporter_active_b	areas/area_castle_drakan	configs/castle_drakan.loc	high	stem castle_drakan_; placed 36-40_115
-loc	61781	castle_drakan_teleporter_active_c	areas/area_castle_drakan	configs/castle_drakan.loc	high	stem castle_drakan_; placed 36-40_115
-loc	61782	castle_drakan_teleporter_active_d	areas/area_castle_drakan	configs/castle_drakan.loc	high	stem castle_drakan_; placed 36-40_115
-loc	61773	castle_drakan_teleporter_chapel_library_to_servants_quarters	areas/area_castle_drakan	configs/castle_drakan.loc	high	stem castle_drakan_; placed 36-40_115
-loc	61771	castle_drakan_teleporter_guest_chamber_storeroom_to_upper_storeroom	areas/area_castle_drakan	configs/castle_drakan.loc	high	stem castle_drakan_; placed 36-40_115
-loc	61768	castle_drakan_teleporter_outer_library_hallway_to_throne_room_parlour	areas/area_castle_drakan	configs/castle_drakan.loc	high	stem castle_drakan_; placed 36-40_115
-loc	61772	castle_drakan_teleporter_servants_quarters_to_chapel_library	areas/area_castle_drakan	configs/castle_drakan.loc	high	stem castle_drakan_; placed 36-40_115
-loc	61783	castle_drakan_teleporter_statue_a	areas/area_castle_drakan	configs/castle_drakan.loc	high	stem castle_drakan_; placed 36-40_115
-loc	61784	castle_drakan_teleporter_statue_b	areas/area_castle_drakan	configs/castle_drakan.loc	high	stem castle_drakan_; placed 36-40_115
-loc	61785	castle_drakan_teleporter_statue_c	areas/area_castle_drakan	configs/castle_drakan.loc	high	stem castle_drakan_; placed 36-40_115
-loc	61786	castle_drakan_teleporter_statue_d	areas/area_castle_drakan	configs/castle_drakan.loc	high	stem castle_drakan_; placed 36-40_115
-loc	61769	castle_drakan_teleporter_throne_room_parlour_to_outer_library_hallway	areas/area_castle_drakan	configs/castle_drakan.loc	high	stem castle_drakan_; placed 36-40_115
-loc	61770	castle_drakan_teleporter_upper_storeroom_to_guest_chamber_storeroom	areas/area_castle_drakan	configs/castle_drakan.loc	high	stem castle_drakan_; placed 36-40_115
-loc	61630	castle_drakan_throne	areas/area_castle_drakan	configs/castle_drakan.loc	high	stem castle_drakan_; placed 36-40_115
-loc	61640	castle_drakan_throne_room_lever_1	areas/area_castle_drakan	configs/castle_drakan.loc	high	stem castle_drakan_; placed 36-40_115
-loc	61641	castle_drakan_throne_room_lever_2	areas/area_castle_drakan	configs/castle_drakan.loc	high	stem castle_drakan_; placed 36-40_115
-loc	61642	castle_drakan_throne_room_lever_3	areas/area_castle_drakan	configs/castle_drakan.loc	high	stem castle_drakan_; placed 36-40_115
-loc	61643	castle_drakan_throne_room_lever_4	areas/area_castle_drakan	configs/castle_drakan.loc	high	stem castle_drakan_; placed 36-40_115
-loc	61760	castle_drakan_vanescula_fireplace	areas/area_castle_drakan	configs/castle_drakan.loc	high	stem castle_drakan_; placed 36-40_115
-loc	61761	castle_drakan_vanescula_fireplace_fire	areas/area_castle_drakan	configs/castle_drakan.loc	high	stem castle_drakan_; placed 36-40_115
-loc	61687	castle_drakan_venator_head	areas/area_castle_drakan	configs/castle_drakan.loc	high	stem castle_drakan_; placed 36-40_115
-loc	61690	castle_drakan_venator_head_both_eyes	areas/area_castle_drakan	configs/castle_drakan.loc	high	stem castle_drakan_; placed 36-40_115
-loc	61688	castle_drakan_venator_head_no_eyes	areas/area_castle_drakan	configs/castle_drakan.loc	high	stem castle_drakan_; placed 36-40_115
-loc	61689	castle_drakan_venator_head_one_eye	areas/area_castle_drakan	configs/castle_drakan.loc	high	stem castle_drakan_; placed 36-40_115
-loc	61613	castle_drakan_wall_cracked	areas/area_castle_drakan	configs/castle_drakan.loc	high	stem castle_drakan_; placed 36-40_115
-loc	61612	castle_drakan_wall_ranis	areas/area_castle_drakan	configs/castle_drakan.loc	high	stem castle_drakan_; placed 36-40_115
-loc	61795	castle_drakan_wall_spikes	areas/area_castle_drakan	configs/castle_drakan.loc	high	stem castle_drakan_; placed 36-40_115
-loc	61611	castle_drakan_wall_vanescula	areas/area_castle_drakan	configs/castle_drakan.loc	high	stem castle_drakan_; placed 36-40_115
-loc	57681	castle_wall_arrowslit	general	configs/castle.loc	medium	castle scenery in several areas
-loc	1647	castlearch_left	general	configs/castle.loc	medium	castle scenery in several areas
-loc	1648	castlearch_right	general	configs/castle.loc	medium	castle scenery in several areas
-loc	1938	castlearrowslit	general	configs/castle.loc	medium	castle scenery in several areas
-loc	58527	castlearrowslit_offset	areas/area_ardougne_east	configs/ardougne_east.loc	medium	placed only ardougne east
-loc	1913	castlebattlements	general	configs/castle.loc	medium	castle scenery in several areas
-loc	1660	castlecrumbly2	general	configs/castle.loc	medium	castle scenery in several areas
-loc	1943	castlecrumbly_l	areas/area_burthorpe	configs/burthorpe.loc	medium	placed burthorpe only
-loc	1944	castlecrumbly_r	areas/area_burthorpe	configs/burthorpe.loc	medium	placed burthorpe only
-loc	1937	castletower_ardounge	areas/area_ardougne_east	configs/ardougne_east.loc	high	ardougne tower; placed high
-loc	1911	castlewall	general	configs/castle.loc	medium	castle scenery in several areas
-loc	1920	castlewall_with_battlements_a	areas/area_yanille	configs/yanille.loc	high	placed yanille squares
-loc	4450	castlewars_areana_stairentrance_mirror_saradomin	minigames/minigame_castlewars	configs/castlewars.loc	high	stem castlewars_
-loc	4449	castlewars_areana_stairentrance_saradomin	minigames/minigame_castlewars	configs/castlewars.loc	high	stem castlewars_
-loc	4436	castlewars_banner_blue	minigames/minigame_castlewars	configs/castlewars.loc	high	stem castlewars_
-loc	4435	castlewars_banner_red	minigames/minigame_castlewars	configs/castlewars.loc	high	stem castlewars_
-loc	4910	castlewars_barrel	minigames/minigame_castlewars	configs/castlewars.loc	high	stem castlewars_
-loc	4422	castlewars_barricade_burning	minigames/minigame_castlewars	configs/castlewars.loc	high	stem castlewars_
-loc	4445	castlewars_battlements_saradomin_blockrange	minigames/minigame_castlewars	configs/castlewars.loc	high	stem castlewars_
-loc	4446	castlewars_battlements_saradomin_climbable	minigames/minigame_castlewars	configs/castlewars.loc	high	stem castlewars_
-loc	4447	castlewars_battlements_zamorak_climbable	minigames/minigame_castlewars	configs/castlewars.loc	high	stem castlewars_
-loc	4437	castlewars_blocked_tunnel_1	minigames/minigame_castlewars	configs/castlewars.loc	high	stem castlewars_
-loc	4438	castlewars_blocked_tunnel_2	minigames/minigame_castlewars	configs/castlewars.loc	high	stem castlewars_
-loc	4439	castlewars_blocked_tunnel_3	minigames/minigame_castlewars	configs/castlewars.loc	high	stem castlewars_
-loc	4443	castlewars_blocked_tunnel_3_bottomleft	minigames/minigame_castlewars	configs/castlewars.loc	high	stem castlewars_
-loc	4442	castlewars_blocked_tunnel_3_bottomright	minigames/minigame_castlewars	configs/castlewars.loc	high	stem castlewars_
-loc	4441	castlewars_blocked_tunnel_3_topleft	minigames/minigame_castlewars	configs/castlewars.loc	high	stem castlewars_
-loc	4440	castlewars_blocked_tunnel_3_topright	minigames/minigame_castlewars	configs/castlewars.loc	high	stem castlewars_
-loc	4410	castlewars_castlebattlements_saradomin	minigames/minigame_castlewars	configs/castlewars.loc	high	stem castlewars_
-loc	4908	castlewars_castlebattlements_zamorak	minigames/minigame_castlewars	configs/castlewars.loc	high	stem castlewars_
-loc	4448	castlewars_cavewall_rockslide	minigames/minigame_castlewars	configs/castlewars.loc	high	stem castlewars_
-loc	4414	castlewars_outsidestairs	minigames/minigame_castlewars	configs/castlewars.loc	high	stem castlewars_
-loc	4900	castlewars_saradomin_banner	minigames/minigame_castlewars	configs/castlewars.loc	high	stem castlewars_
-loc	4902	castlewars_saradomin_banner+stand	minigames/minigame_castlewars	configs/castlewars.loc	high	stem castlewars_
-loc	4906	castlewars_saradomin_banner+stand_inactive	minigames/minigame_castlewars	configs/castlewars.loc	high	stem castlewars_
-loc	4431	castlewars_saradomin_brokendoorl	minigames/minigame_castlewars	configs/castlewars.loc	high	stem castlewars_
-loc	4432	castlewars_saradomin_brokendoorr	minigames/minigame_castlewars	configs/castlewars.loc	high	stem castlewars_
-loc	4406	castlewars_saradomin_quit	minigames/minigame_castlewars	configs/castlewars.loc	high	stem castlewars_
-loc	4465	castlewars_saradomin_sidedoor	minigames/minigame_castlewars	configs/castlewars.loc	high	stem castlewars_
-loc	4466	castlewars_saradomin_sidedoor_open	minigames/minigame_castlewars	configs/castlewars.loc	high	stem castlewars_
-loc	4469	castlewars_saradomin_spawndoor	minigames/minigame_castlewars	configs/castlewars.loc	high	stem castlewars_
-loc	8677	watermelon_5_diseased	skill_farming	configs/farming.loc	high	hops patch loc owner
-loc	4471	castlewars_saradomin_spawntrapdoor	minigames/minigame_castlewars	configs/castlewars.loc	high	stem castlewars_
-loc	4377	castlewars_saradomin_stand	minigames/minigame_castlewars	configs/castlewars.loc	high	stem castlewars_
-loc	4473	castlewars_stair_oldzero_a	minigames/minigame_castlewars	configs/castlewars.loc	high	stem castlewars_
-loc	4476	castlewars_stair_oldzero_a_mirr	minigames/minigame_castlewars	configs/castlewars.loc	high	stem castlewars_
-loc	4474	castlewars_stair_oldzero_b	minigames/minigame_castlewars	configs/castlewars.loc	high	stem castlewars_
-loc	4477	castlewars_stair_oldzero_b_mirr	minigames/minigame_castlewars	configs/castlewars.loc	high	stem castlewars_
-loc	4475	castlewars_stair_oldzero_c	minigames/minigame_castlewars	configs/castlewars.loc	high	stem castlewars_
-loc	4478	castlewars_stair_oldzero_c_mirr	minigames/minigame_castlewars	configs/castlewars.loc	high	stem castlewars_
-loc	4479	castlewars_stair_thin_a	minigames/minigame_castlewars	configs/castlewars.loc	high	stem castlewars_
-loc	4480	castlewars_stair_thin_b	minigames/minigame_castlewars	configs/castlewars.loc	high	stem castlewars_
-loc	4481	castlewars_stair_thin_c	minigames/minigame_castlewars	configs/castlewars.loc	high	stem castlewars_
-loc	4452	castlewars_stair_zero_a	minigames/minigame_castlewars	configs/castlewars.loc	high	stem castlewars_
-loc	4455	castlewars_stair_zero_a_mirr	minigames/minigame_castlewars	configs/castlewars.loc	high	stem castlewars_
-loc	4453	castlewars_stair_zero_b	minigames/minigame_castlewars	configs/castlewars.loc	high	stem castlewars_
-loc	4456	castlewars_stair_zero_b_mirr	minigames/minigame_castlewars	configs/castlewars.loc	high	stem castlewars_
-loc	4454	castlewars_stair_zero_c	minigames/minigame_castlewars	configs/castlewars.loc	high	stem castlewars_
-loc	4457	castlewars_stair_zero_c_mirr	minigames/minigame_castlewars	configs/castlewars.loc	high	stem castlewars_
-loc	56222	castlewars_table_bandages_saradomin	minigames/minigame_castlewars	configs/castlewars.loc	high	stem castlewars_
-loc	56223	castlewars_table_bandages_zamorak	minigames/minigame_castlewars	configs/castlewars.loc	high	stem castlewars_
-loc	4461	castlewars_table_barricades	minigames/minigame_castlewars	configs/castlewars.loc	high	stem castlewars_
-loc	56226	castlewars_table_buckets	minigames/minigame_castlewars	configs/castlewars.loc	high	stem castlewars_
-loc	4464	castlewars_table_pickaxes	minigames/minigame_castlewars	configs/castlewars.loc	high	stem castlewars_
-obj	27185	br_rune_parryingdagger	minigames/minigame_warriorsguild	configs/warriorsguild.obj	medium	rune defender; model warguild
-loc	4463	castlewars_table_potion	minigames/minigame_castlewars	configs/castlewars.loc	high	stem castlewars_
-loc	4460	castlewars_table_rocks	minigames/minigame_castlewars	configs/castlewars.loc	high	stem castlewars_
-loc	4462	castlewars_table_rope	minigames/minigame_castlewars	configs/castlewars.loc	high	stem castlewars_
-loc	56227	castlewars_table_runepouch_saradomin	minigames/minigame_castlewars	configs/castlewars.loc	high	stem castlewars_
-loc	56228	castlewars_table_runepouch_zamorak	minigames/minigame_castlewars	configs/castlewars.loc	high	stem castlewars_
-loc	40432	castlewars_table_skill_potion	minigames/minigame_castlewars	configs/castlewars.loc	high	stem castlewars_
-loc	56224	castlewars_table_skill_potion_saradomin	minigames/minigame_castlewars	configs/castlewars.loc	high	stem castlewars_
-loc	56225	castlewars_table_skill_potion_zamorak	minigames/minigame_castlewars	configs/castlewars.loc	high	stem castlewars_
-loc	4459	castlewars_table_toolbox	minigames/minigame_castlewars	configs/castlewars.loc	high	stem castlewars_
-loc	4482	castlewars_tap	minigames/minigame_castlewars	configs/castlewars.loc	high	stem castlewars_
-loc	4409	castlewars_wall_saradomin	minigames/minigame_castlewars	configs/castlewars.loc	high	stem castlewars_
-loc	4901	castlewars_zamorak_banner	minigames/minigame_castlewars	configs/castlewars.loc	high	stem castlewars_
-loc	4903	castlewars_zamorak_banner+stand	minigames/minigame_castlewars	configs/castlewars.loc	high	stem castlewars_
-loc	4907	castlewars_zamorak_banner+stand_inactive	minigames/minigame_castlewars	configs/castlewars.loc	high	stem castlewars_
-loc	4433	castlewars_zamorak_brokendoorl	minigames/minigame_castlewars	configs/castlewars.loc	high	stem castlewars_
-loc	4434	castlewars_zamorak_brokendoorr	minigames/minigame_castlewars	configs/castlewars.loc	high	stem castlewars_
-loc	4407	castlewars_zamorak_quit	minigames/minigame_castlewars	configs/castlewars.loc	high	stem castlewars_
-loc	4468	castlewars_zamorak_sidedoor_open	minigames/minigame_castlewars	configs/castlewars.loc	high	stem castlewars_
-loc	4470	castlewars_zamorak_spawndoor	minigames/minigame_castlewars	configs/castlewars.loc	high	stem castlewars_
-loc	4472	castlewars_zamorak_spawntrapdoor	minigames/minigame_castlewars	configs/castlewars.loc	high	stem castlewars_
-loc	4378	castlewars_zamorak_stand	minigames/minigame_castlewars	configs/castlewars.loc	high	stem castlewars_
-loc	28923	cata_boss_altar_open	minigames/minigame_skotizo	configs/skotizo.loc	high	ruling skotizo; cata_boss stem
-loc	28924	cata_boss_altar_closed	minigames/minigame_skotizo	configs/skotizo.loc	high	ruling skotizo; cata_boss stem
-loc	28925	cata_boss_exit_portal	minigames/minigame_skotizo	configs/skotizo.loc	high	ruling skotizo; cata_boss stem
-loc	28922	cata_boss_loot	minigames/minigame_skotizo	configs/skotizo.loc	high	ruling skotizo; cata_boss stem
-loc	28918	cata_hole1_multi	minigames/minigame_catacombs	configs/catacombs.loc	medium	stem cata_hole; catacombs holes
-loc	28906	cata_hole2_corner_multi	minigames/minigame_catacombs	configs/catacombs.loc	medium	stem cata_hole; catacombs holes
-loc	28919	cata_hole2_multi	minigames/minigame_catacombs	configs/catacombs.loc	medium	stem cata_hole; catacombs holes
-loc	28905	cata_hole2_side_multi	minigames/minigame_catacombs	configs/catacombs.loc	medium	stem cata_hole; catacombs holes
-loc	28908	cata_hole3_corner_multi	minigames/minigame_catacombs	configs/catacombs.loc	medium	stem cata_hole; catacombs holes
-loc	28920	cata_hole3_multi	minigames/minigame_catacombs	configs/catacombs.loc	medium	stem cata_hole; catacombs holes
-loc	28907	cata_hole3_side_multi	minigames/minigame_catacombs	configs/catacombs.loc	medium	stem cata_hole; catacombs holes
-loc	28911	cata_hole4_corner_multi	minigames/minigame_catacombs	configs/catacombs.loc	medium	stem cata_hole; catacombs holes
-loc	28921	cata_hole4_multi	minigames/minigame_catacombs	configs/catacombs.loc	medium	stem cata_hole; catacombs holes
-loc	28910	cata_hole4_side_multi	minigames/minigame_catacombs	configs/catacombs.loc	medium	stem cata_hole; catacombs holes
-loc	28917	cata_hole_corner	minigames/minigame_catacombs	configs/catacombs.loc	medium	stem cata_hole; catacombs holes
-loc	42351	cata_hole_giants_den_multi	minigames/minigame_catacombs	configs/catacombs.loc	medium	stem cata_hole; catacombs holes
-loc	28916	cata_hole_side	minigames/minigame_catacombs	configs/catacombs.loc	medium	stem cata_hole; catacombs holes
-loc	62421	catherby_island_swim	areas/area_catherby	configs/catherby.loc	high	stem catherby; placed high
-loc	692	cauldron	general	configs/cauldron.loc	medium	cauldron many areas and quests
-loc	55410	cauldron_generic_drink	areas/area_varlamore	configs/varlamore.loc	medium	placed varlamore only
-loc	1457	cave_blood1	general	configs/cave.loc	medium	cave scenery in many areas
-loc	1452	cave_detail1	general	configs/cave.loc	medium	cave scenery in many areas
-loc	1454	cave_detail2	general	configs/cave.loc	medium	cave scenery in many areas
-loc	1448	cave_detail1_black	general	configs/cave.loc	medium	cave scenery in many areas
-loc	1480	cave_detail1_body	general	configs/cave.loc	medium	cave scenery in many areas
-loc	1473	cave_detail1_dark	general	configs/cave.loc	medium	cave scenery in many areas
-loc	1493	cave_detail1_grey	general	configs/cave.loc	medium	cave scenery in many areas
-loc	6393	cave_detail1_vdarkbrown	general	configs/cave.loc	medium	cave scenery in many areas
-loc	1444	cave_detail1_white	general	configs/cave.loc	medium	cave scenery in many areas
-loc	1453	cave_detail1r	general	configs/cave.loc	medium	cave scenery in many areas
-loc	1449	cave_detail1r_black	general	configs/cave.loc	medium	cave scenery in many areas
-loc	1481	cave_detail1r_body	general	configs/cave.loc	medium	cave scenery in many areas
-loc	1474	cave_detail1r_dark	general	configs/cave.loc	medium	cave scenery in many areas
-loc	6394	cave_detail1r_vdarkbrown	general	configs/cave.loc	medium	cave scenery in many areas
-loc	1445	cave_detail1r_white	general	configs/cave.loc	medium	cave scenery in many areas
-loc	1450	cave_detail2_black	general	configs/cave.loc	medium	cave scenery in many areas
-loc	1482	cave_detail2_body	general	configs/cave.loc	medium	cave scenery in many areas
-loc	1475	cave_detail2_dark	general	configs/cave.loc	medium	cave scenery in many areas
-loc	6395	cave_detail2_vdarkbrown	general	configs/cave.loc	medium	cave scenery in many areas
-loc	1446	cave_detail2_white	general	configs/cave.loc	medium	cave scenery in many areas
-loc	1455	cave_detail2r	general	configs/cave.loc	medium	cave scenery in many areas
-loc	1451	cave_detail2r_black	general	configs/cave.loc	medium	cave scenery in many areas
-loc	1483	cave_detail2r_body	general	configs/cave.loc	medium	cave scenery in many areas
-loc	1476	cave_detail2r_dark	general	configs/cave.loc	medium	cave scenery in many areas
-loc	6396	cave_detail2r_vdarkbrown	general	configs/cave.loc	medium	cave scenery in many areas
-loc	1447	cave_detail2r_white	general	configs/cave.loc	medium	cave scenery in many areas
-loc	16466	shilo_river_steppingstone	skill_agility	configs/skill_agility.loc	high	agility shortcut dbrow; placed shilo
-loc	199	cave_facetorch	general	configs/cave.loc	medium	cave scenery in many areas
-loc	22540	cave_goblin_city_door_l_inact	areas/area_misthalin_underground	configs/misthalin_underground.loc	medium	placed misthalin underground
-loc	22539	cave_goblin_city_door_r_inact	areas/area_misthalin_underground	configs/misthalin_underground.loc	medium	placed misthalin underground
+loc	61674	castle_drakan_gallery_display_case_hourglass	areas/area_castle_drakan	castle_drakan.loc	high	stem castle_drakan_; placed 36-40_115
+loc	61677	castle_drakan_gallery_display_case_hourglass_knife	areas/area_castle_drakan	castle_drakan.loc	high	stem castle_drakan_; placed 36-40_115
+loc	61678	castle_drakan_gallery_display_case_hourglass_skull	areas/area_castle_drakan	castle_drakan.loc	high	stem castle_drakan_; placed 36-40_115
+loc	61675	castle_drakan_gallery_display_case_knife	areas/area_castle_drakan	castle_drakan.loc	high	stem castle_drakan_; placed 36-40_115
+loc	61679	castle_drakan_gallery_display_case_knife_skull	areas/area_castle_drakan	castle_drakan.loc	high	stem castle_drakan_; placed 36-40_115
+loc	61676	castle_drakan_gallery_display_case_skull	areas/area_castle_drakan	castle_drakan.loc	high	stem castle_drakan_; placed 36-40_115
+loc	61713	castle_drakan_gallery_painting_aramindus	areas/area_castle_drakan	castle_drakan.loc	high	stem castle_drakan_; placed 36-40_115
+loc	61717	castle_drakan_gallery_painting_draynor	areas/area_castle_drakan	castle_drakan.loc	high	stem castle_drakan_; placed 36-40_115
+loc	61714	castle_drakan_gallery_painting_lowerniel	areas/area_castle_drakan	castle_drakan.loc	high	stem castle_drakan_; placed 36-40_115
+loc	61715	castle_drakan_gallery_painting_ranis	areas/area_castle_drakan	castle_drakan.loc	high	stem castle_drakan_; placed 36-40_115
+loc	61716	castle_drakan_gallery_painting_vanescula	areas/area_castle_drakan	castle_drakan.loc	high	stem castle_drakan_; placed 36-40_115
+loc	61718	castle_drakan_gallery_plaque	areas/area_castle_drakan	castle_drakan.loc	high	stem castle_drakan_; placed 36-40_115
+loc	61692	castle_drakan_gilded_bookcase	areas/area_castle_drakan	castle_drakan.loc	high	stem castle_drakan_; placed 36-40_115
+loc	61626	castle_drakan_gilded_library_door	areas/area_castle_drakan	castle_drakan.loc	high	stem castle_drakan_; placed 36-40_115
+loc	61627	castle_drakan_gilded_library_door_m	areas/area_castle_drakan	castle_drakan.loc	high	stem castle_drakan_; placed 36-40_115
+loc	61684	castle_drakan_kitchen_chest_open	areas/area_castle_drakan	castle_drakan.loc	high	stem castle_drakan_; placed 36-40_115
+loc	61719	castle_drakan_kitchen_sink	areas/area_castle_drakan	castle_drakan.loc	high	stem castle_drakan_; placed 36-40_115
+loc	61727	castle_drakan_kitchen_venator	areas/area_castle_drakan	castle_drakan.loc	high	stem castle_drakan_; placed 36-40_115
+loc	61728	castle_drakan_kitchen_venator_closed	areas/area_castle_drakan	castle_drakan.loc	high	stem castle_drakan_; placed 36-40_115
+loc	61729	castle_drakan_kitchen_venator_opened	areas/area_castle_drakan	castle_drakan.loc	high	stem castle_drakan_; placed 36-40_115
+loc	61710	castle_drakan_lab_analyser	areas/area_castle_drakan	castle_drakan.loc	high	stem castle_drakan_; placed 36-40_115
+loc	8282	wildblood_hops_2_dead	skill_farming	farming.loc	high	hops patch loc owner
+loc	61707	castle_drakan_lab_basin	areas/area_castle_drakan	castle_drakan.loc	high	stem castle_drakan_; placed 36-40_115
+loc	61709	castle_drakan_lab_refiner	areas/area_castle_drakan	castle_drakan.loc	high	stem castle_drakan_; placed 36-40_115
+loc	61708	castle_drakan_lab_shelves	areas/area_castle_drakan	castle_drakan.loc	high	stem castle_drakan_; placed 36-40_115
+loc	61722	castle_drakan_larder_sink	areas/area_castle_drakan	castle_drakan.loc	high	stem castle_drakan_; placed 36-40_115
+loc	61615	castle_drakan_library_passage	areas/area_castle_drakan	castle_drakan.loc	high	stem castle_drakan_; placed 36-40_115
+loc	61618	castle_drakan_library_passage_open	areas/area_castle_drakan	castle_drakan.loc	high	stem castle_drakan_; placed 36-40_115
+loc	61620	castle_drakan_library_passage_bookcase	areas/area_castle_drakan	castle_drakan.loc	high	stem castle_drakan_; placed 36-40_115
+loc	61616	castle_drakan_library_passage_hidden	areas/area_castle_drakan	castle_drakan.loc	high	stem castle_drakan_; placed 36-40_115
+loc	61617	castle_drakan_library_passage_inactive	areas/area_castle_drakan	castle_drakan.loc	high	stem castle_drakan_; placed 36-40_115
+loc	61737	castle_drakan_lowerniel_banner_n	areas/area_castle_drakan	castle_drakan.loc	high	stem castle_drakan_; placed 36-40_115
+loc	61738	castle_drakan_lowerniel_banner_s	areas/area_castle_drakan	castle_drakan.loc	high	stem castle_drakan_; placed 36-40_115
+loc	61739	castle_drakan_lowerniel_banner_w	areas/area_castle_drakan	castle_drakan.loc	high	stem castle_drakan_; placed 36-40_115
+loc	61740	castle_drakan_lowerniel_candlestick	areas/area_castle_drakan	castle_drakan.loc	high	stem castle_drakan_; placed 36-40_115
+loc	61734	castle_drakan_lowerniel_chest	areas/area_castle_drakan	castle_drakan.loc	high	stem castle_drakan_; placed 36-40_115
+loc	61735	castle_drakan_lowerniel_chest_open	areas/area_castle_drakan	castle_drakan.loc	high	stem castle_drakan_; placed 36-40_115
+loc	61730	castle_drakan_lowerniel_fireplace	areas/area_castle_drakan	castle_drakan.loc	high	stem castle_drakan_; placed 36-40_115
+loc	61731	castle_drakan_lowerniel_fireplace_lit	areas/area_castle_drakan	castle_drakan.loc	high	stem castle_drakan_; placed 36-40_115
+loc	61732	castle_drakan_lowerniel_fireplace_unlit	areas/area_castle_drakan	castle_drakan.loc	high	stem castle_drakan_; placed 36-40_115
+loc	61733	castle_drakan_lowerniel_fireplace_fire	areas/area_castle_drakan	castle_drakan.loc	high	stem castle_drakan_; placed 36-40_115
+loc	61625	castle_drakan_lowerniel_library_door	areas/area_castle_drakan	castle_drakan.loc	high	stem castle_drakan_; placed 36-40_115
+loc	61736	castle_drakan_lowerniel_shield	areas/area_castle_drakan	castle_drakan.loc	high	stem castle_drakan_; placed 36-40_115
+loc	61581	castle_drakan_mory_door_m_noop	areas/area_castle_drakan	castle_drakan.loc	high	stem castle_drakan_; placed 36-40_115
+loc	61580	castle_drakan_mory_door_noop	areas/area_castle_drakan	castle_drakan.loc	high	stem castle_drakan_; placed 36-40_115
+loc	61669	castle_drakan_parlour_crest	areas/area_castle_drakan	castle_drakan.loc	high	stem castle_drakan_; placed 36-40_115
+loc	61670	castle_drakan_parlour_crest_empty	areas/area_castle_drakan	castle_drakan.loc	high	stem castle_drakan_; placed 36-40_115
+loc	61671	castle_drakan_parlour_crest_filled	areas/area_castle_drakan	castle_drakan.loc	high	stem castle_drakan_; placed 36-40_115
+loc	61665	castle_drakan_parlour_fireplace	areas/area_castle_drakan	castle_drakan.loc	high	stem castle_drakan_; placed 36-40_115
+loc	61666	castle_drakan_parlour_fireplace_empty	areas/area_castle_drakan	castle_drakan.loc	high	stem castle_drakan_; placed 36-40_115
+loc	61667	castle_drakan_parlour_fireplace_crest	areas/area_castle_drakan	castle_drakan.loc	high	stem castle_drakan_; placed 36-40_115
+loc	61668	castle_drakan_parlour_fireplace_fire	areas/area_castle_drakan	castle_drakan.loc	high	stem castle_drakan_; placed 36-40_115
+loc	61762	castle_drakan_ranis_fireplace	areas/area_castle_drakan	castle_drakan.loc	high	stem castle_drakan_; placed 36-40_115
+loc	61763	castle_drakan_ranis_fireplace_fire	areas/area_castle_drakan	castle_drakan.loc	high	stem castle_drakan_; placed 36-40_115
+loc	61628	castle_drakan_roof_door	areas/area_castle_drakan	castle_drakan.loc	high	stem castle_drakan_; placed 36-40_115
+loc	61629	castle_drakan_roof_door_m	areas/area_castle_drakan	castle_drakan.loc	high	stem castle_drakan_; placed 36-40_115
+loc	61756	castle_drakan_searchable_bookcase_3	areas/area_castle_drakan	castle_drakan.loc	high	stem castle_drakan_; placed 36-40_115
+loc	61757	castle_drakan_searchable_bookcase_4	areas/area_castle_drakan	castle_drakan.loc	high	stem castle_drakan_; placed 36-40_115
+loc	61751	castle_drakan_searchable_crate	areas/area_castle_drakan	castle_drakan.loc	high	stem castle_drakan_; placed 36-40_115
+loc	61752	castle_drakan_searchable_shelves	areas/area_castle_drakan	castle_drakan.loc	high	stem castle_drakan_; placed 36-40_115
+loc	61698	castle_drakan_shield_mount	areas/area_castle_drakan	castle_drakan.loc	high	stem castle_drakan_; placed 36-40_115
+loc	61699	castle_drakan_shield_mount_empty	areas/area_castle_drakan	castle_drakan.loc	high	stem castle_drakan_; placed 36-40_115
+loc	61700	castle_drakan_shield_mount_full	areas/area_castle_drakan	castle_drakan.loc	high	stem castle_drakan_; placed 36-40_115
+loc	61603	castle_drakan_spiral_stairs_up_noop	areas/area_castle_drakan	castle_drakan.loc	high	stem castle_drakan_; placed 36-40_115
+loc	61601	castle_drakan_stairs_up_noop	areas/area_castle_drakan	castle_drakan.loc	high	stem castle_drakan_; placed 36-40_115
+loc	61527	castle_drakan_stairs_up_noop_darkmeyer	areas/area_castle_drakan	castle_drakan.loc	high	stem castle_drakan_; placed 36-40_115
+loc	61750	castle_drakan_statue_battleaxe	areas/area_castle_drakan	castle_drakan.loc	high	stem castle_drakan_; placed 36-40_115
+varp	5365	varp_music_playlist_3_27	interface_music	interface_music.varp	high	name family varp_music_playlist
+loc	61749	castle_drakan_statue_mace	areas/area_castle_drakan	castle_drakan.loc	high	stem castle_drakan_; placed 36-40_115
+loc	61748	castle_drakan_statue_spear	areas/area_castle_drakan	castle_drakan.loc	high	stem castle_drakan_; placed 36-40_115
+loc	61747	castle_drakan_statue_sword	areas/area_castle_drakan	castle_drakan.loc	high	stem castle_drakan_; placed 36-40_115
+loc	61746	castle_drakan_statue_unarmed	areas/area_castle_drakan	castle_drakan.loc	high	stem castle_drakan_; placed 36-40_115
+loc	61764	castle_drakan_supply_chest	areas/area_castle_drakan	castle_drakan.loc	high	stem castle_drakan_; placed 36-40_115
+loc	61766	castle_drakan_supply_chest_deposit	areas/area_castle_drakan	castle_drakan.loc	high	stem castle_drakan_; placed 36-40_115
+loc	61778	castle_drakan_teleport_lever_chapel_library	areas/area_castle_drakan	castle_drakan.loc	high	stem castle_drakan_; placed 36-40_115
+loc	61788	castle_drakan_teleport_lever_down_e	areas/area_castle_drakan	castle_drakan.loc	high	stem castle_drakan_; placed 36-40_115
+loc	61792	castle_drakan_teleport_lever_down_n	areas/area_castle_drakan	castle_drakan.loc	high	stem castle_drakan_; placed 36-40_115
+loc	61794	castle_drakan_teleport_lever_down_s	areas/area_castle_drakan	castle_drakan.loc	high	stem castle_drakan_; placed 36-40_115
+loc	61790	castle_drakan_teleport_lever_down_w	areas/area_castle_drakan	castle_drakan.loc	high	stem castle_drakan_; placed 36-40_115
+loc	61776	castle_drakan_teleport_lever_guest_chamber_storeroom	areas/area_castle_drakan	castle_drakan.loc	high	stem castle_drakan_; placed 36-40_115
+loc	61774	castle_drakan_teleport_lever_outer_library_hallway	areas/area_castle_drakan	castle_drakan.loc	high	stem castle_drakan_; placed 36-40_115
+loc	61777	castle_drakan_teleport_lever_servants_quarters	areas/area_castle_drakan	castle_drakan.loc	high	stem castle_drakan_; placed 36-40_115
+loc	61787	castle_drakan_teleport_lever_up_e	areas/area_castle_drakan	castle_drakan.loc	high	stem castle_drakan_; placed 36-40_115
+loc	61791	castle_drakan_teleport_lever_up_n	areas/area_castle_drakan	castle_drakan.loc	high	stem castle_drakan_; placed 36-40_115
+loc	61793	castle_drakan_teleport_lever_up_s	areas/area_castle_drakan	castle_drakan.loc	high	stem castle_drakan_; placed 36-40_115
+loc	61789	castle_drakan_teleport_lever_up_w	areas/area_castle_drakan	castle_drakan.loc	high	stem castle_drakan_; placed 36-40_115
+loc	61775	castle_drakan_teleport_lever_upper_storeroom	areas/area_castle_drakan	castle_drakan.loc	high	stem castle_drakan_; placed 36-40_115
+loc	61779	castle_drakan_teleporter_active_a	areas/area_castle_drakan	castle_drakan.loc	high	stem castle_drakan_; placed 36-40_115
+obj	5641	rune_dart_p++	skill_herblore	herblore.obj	low	poisoned dart herblore product
+loc	61780	castle_drakan_teleporter_active_b	areas/area_castle_drakan	castle_drakan.loc	high	stem castle_drakan_; placed 36-40_115
+loc	61781	castle_drakan_teleporter_active_c	areas/area_castle_drakan	castle_drakan.loc	high	stem castle_drakan_; placed 36-40_115
+loc	61782	castle_drakan_teleporter_active_d	areas/area_castle_drakan	castle_drakan.loc	high	stem castle_drakan_; placed 36-40_115
+loc	61773	castle_drakan_teleporter_chapel_library_to_servants_quarters	areas/area_castle_drakan	castle_drakan.loc	high	stem castle_drakan_; placed 36-40_115
+loc	61771	castle_drakan_teleporter_guest_chamber_storeroom_to_upper_storeroom	areas/area_castle_drakan	castle_drakan.loc	high	stem castle_drakan_; placed 36-40_115
+loc	61768	castle_drakan_teleporter_outer_library_hallway_to_throne_room_parlour	areas/area_castle_drakan	castle_drakan.loc	high	stem castle_drakan_; placed 36-40_115
+loc	61772	castle_drakan_teleporter_servants_quarters_to_chapel_library	areas/area_castle_drakan	castle_drakan.loc	high	stem castle_drakan_; placed 36-40_115
+loc	61783	castle_drakan_teleporter_statue_a	areas/area_castle_drakan	castle_drakan.loc	high	stem castle_drakan_; placed 36-40_115
+loc	61784	castle_drakan_teleporter_statue_b	areas/area_castle_drakan	castle_drakan.loc	high	stem castle_drakan_; placed 36-40_115
+loc	61785	castle_drakan_teleporter_statue_c	areas/area_castle_drakan	castle_drakan.loc	high	stem castle_drakan_; placed 36-40_115
+loc	61786	castle_drakan_teleporter_statue_d	areas/area_castle_drakan	castle_drakan.loc	high	stem castle_drakan_; placed 36-40_115
+loc	61769	castle_drakan_teleporter_throne_room_parlour_to_outer_library_hallway	areas/area_castle_drakan	castle_drakan.loc	high	stem castle_drakan_; placed 36-40_115
+loc	61770	castle_drakan_teleporter_upper_storeroom_to_guest_chamber_storeroom	areas/area_castle_drakan	castle_drakan.loc	high	stem castle_drakan_; placed 36-40_115
+loc	61630	castle_drakan_throne	areas/area_castle_drakan	castle_drakan.loc	high	stem castle_drakan_; placed 36-40_115
+loc	61640	castle_drakan_throne_room_lever_1	areas/area_castle_drakan	castle_drakan.loc	high	stem castle_drakan_; placed 36-40_115
+loc	61641	castle_drakan_throne_room_lever_2	areas/area_castle_drakan	castle_drakan.loc	high	stem castle_drakan_; placed 36-40_115
+loc	61642	castle_drakan_throne_room_lever_3	areas/area_castle_drakan	castle_drakan.loc	high	stem castle_drakan_; placed 36-40_115
+loc	61643	castle_drakan_throne_room_lever_4	areas/area_castle_drakan	castle_drakan.loc	high	stem castle_drakan_; placed 36-40_115
+loc	61760	castle_drakan_vanescula_fireplace	areas/area_castle_drakan	castle_drakan.loc	high	stem castle_drakan_; placed 36-40_115
+loc	61761	castle_drakan_vanescula_fireplace_fire	areas/area_castle_drakan	castle_drakan.loc	high	stem castle_drakan_; placed 36-40_115
+loc	61687	castle_drakan_venator_head	areas/area_castle_drakan	castle_drakan.loc	high	stem castle_drakan_; placed 36-40_115
+loc	61690	castle_drakan_venator_head_both_eyes	areas/area_castle_drakan	castle_drakan.loc	high	stem castle_drakan_; placed 36-40_115
+loc	61688	castle_drakan_venator_head_no_eyes	areas/area_castle_drakan	castle_drakan.loc	high	stem castle_drakan_; placed 36-40_115
+loc	61689	castle_drakan_venator_head_one_eye	areas/area_castle_drakan	castle_drakan.loc	high	stem castle_drakan_; placed 36-40_115
+loc	61613	castle_drakan_wall_cracked	areas/area_castle_drakan	castle_drakan.loc	high	stem castle_drakan_; placed 36-40_115
+loc	61612	castle_drakan_wall_ranis	areas/area_castle_drakan	castle_drakan.loc	high	stem castle_drakan_; placed 36-40_115
+loc	61795	castle_drakan_wall_spikes	areas/area_castle_drakan	castle_drakan.loc	high	stem castle_drakan_; placed 36-40_115
+loc	61611	castle_drakan_wall_vanescula	areas/area_castle_drakan	castle_drakan.loc	high	stem castle_drakan_; placed 36-40_115
+loc	57681	castle_wall_arrowslit	general	castle.loc	medium	castle scenery in several areas
+loc	1647	castlearch_left	general	castle.loc	medium	castle scenery in several areas
+loc	1648	castlearch_right	general	castle.loc	medium	castle scenery in several areas
+loc	1938	castlearrowslit	general	castle.loc	medium	castle scenery in several areas
+loc	58527	castlearrowslit_offset	areas/area_ardougne_east	ardougne_east.loc	medium	placed only ardougne east
+loc	1913	castlebattlements	general	castle.loc	medium	castle scenery in several areas
+loc	1660	castlecrumbly2	general	castle.loc	medium	castle scenery in several areas
+loc	1943	castlecrumbly_l	areas/area_burthorpe	burthorpe.loc	medium	placed burthorpe only
+loc	1944	castlecrumbly_r	areas/area_burthorpe	burthorpe.loc	medium	placed burthorpe only
+loc	1937	castletower_ardounge	areas/area_ardougne_east	ardougne_east.loc	high	ardougne tower; placed high
+loc	1911	castlewall	general	castle.loc	medium	castle scenery in several areas
+loc	1920	castlewall_with_battlements_a	areas/area_yanille	yanille.loc	high	placed yanille squares
+loc	4450	castlewars_areana_stairentrance_mirror_saradomin	minigames/minigame_castlewars	castlewars.loc	high	stem castlewars_
+loc	4449	castlewars_areana_stairentrance_saradomin	minigames/minigame_castlewars	castlewars.loc	high	stem castlewars_
+loc	4436	castlewars_banner_blue	minigames/minigame_castlewars	castlewars.loc	high	stem castlewars_
+loc	4435	castlewars_banner_red	minigames/minigame_castlewars	castlewars.loc	high	stem castlewars_
+loc	4910	castlewars_barrel	minigames/minigame_castlewars	castlewars.loc	high	stem castlewars_
+loc	4422	castlewars_barricade_burning	minigames/minigame_castlewars	castlewars.loc	high	stem castlewars_
+loc	4445	castlewars_battlements_saradomin_blockrange	minigames/minigame_castlewars	castlewars.loc	high	stem castlewars_
+loc	4446	castlewars_battlements_saradomin_climbable	minigames/minigame_castlewars	castlewars.loc	high	stem castlewars_
+loc	4447	castlewars_battlements_zamorak_climbable	minigames/minigame_castlewars	castlewars.loc	high	stem castlewars_
+loc	4437	castlewars_blocked_tunnel_1	minigames/minigame_castlewars	castlewars.loc	high	stem castlewars_
+loc	4438	castlewars_blocked_tunnel_2	minigames/minigame_castlewars	castlewars.loc	high	stem castlewars_
+loc	4439	castlewars_blocked_tunnel_3	minigames/minigame_castlewars	castlewars.loc	high	stem castlewars_
+loc	4443	castlewars_blocked_tunnel_3_bottomleft	minigames/minigame_castlewars	castlewars.loc	high	stem castlewars_
+loc	4442	castlewars_blocked_tunnel_3_bottomright	minigames/minigame_castlewars	castlewars.loc	high	stem castlewars_
+loc	4441	castlewars_blocked_tunnel_3_topleft	minigames/minigame_castlewars	castlewars.loc	high	stem castlewars_
+loc	4440	castlewars_blocked_tunnel_3_topright	minigames/minigame_castlewars	castlewars.loc	high	stem castlewars_
+loc	4410	castlewars_castlebattlements_saradomin	minigames/minigame_castlewars	castlewars.loc	high	stem castlewars_
+loc	4908	castlewars_castlebattlements_zamorak	minigames/minigame_castlewars	castlewars.loc	high	stem castlewars_
+loc	4448	castlewars_cavewall_rockslide	minigames/minigame_castlewars	castlewars.loc	high	stem castlewars_
+loc	4414	castlewars_outsidestairs	minigames/minigame_castlewars	castlewars.loc	high	stem castlewars_
+loc	4900	castlewars_saradomin_banner	minigames/minigame_castlewars	castlewars.loc	high	stem castlewars_
+loc	4902	castlewars_saradomin_banner+stand	minigames/minigame_castlewars	castlewars.loc	high	stem castlewars_
+loc	4906	castlewars_saradomin_banner+stand_inactive	minigames/minigame_castlewars	castlewars.loc	high	stem castlewars_
+loc	4431	castlewars_saradomin_brokendoorl	minigames/minigame_castlewars	castlewars.loc	high	stem castlewars_
+loc	4432	castlewars_saradomin_brokendoorr	minigames/minigame_castlewars	castlewars.loc	high	stem castlewars_
+loc	4406	castlewars_saradomin_quit	minigames/minigame_castlewars	castlewars.loc	high	stem castlewars_
+loc	4465	castlewars_saradomin_sidedoor	minigames/minigame_castlewars	castlewars.loc	high	stem castlewars_
+loc	4466	castlewars_saradomin_sidedoor_open	minigames/minigame_castlewars	castlewars.loc	high	stem castlewars_
+loc	4469	castlewars_saradomin_spawndoor	minigames/minigame_castlewars	castlewars.loc	high	stem castlewars_
+loc	8677	watermelon_5_diseased	skill_farming	farming.loc	high	hops patch loc owner
+loc	4471	castlewars_saradomin_spawntrapdoor	minigames/minigame_castlewars	castlewars.loc	high	stem castlewars_
+loc	4377	castlewars_saradomin_stand	minigames/minigame_castlewars	castlewars.loc	high	stem castlewars_
+loc	4473	castlewars_stair_oldzero_a	minigames/minigame_castlewars	castlewars.loc	high	stem castlewars_
+loc	4476	castlewars_stair_oldzero_a_mirr	minigames/minigame_castlewars	castlewars.loc	high	stem castlewars_
+loc	4474	castlewars_stair_oldzero_b	minigames/minigame_castlewars	castlewars.loc	high	stem castlewars_
+loc	4477	castlewars_stair_oldzero_b_mirr	minigames/minigame_castlewars	castlewars.loc	high	stem castlewars_
+loc	4475	castlewars_stair_oldzero_c	minigames/minigame_castlewars	castlewars.loc	high	stem castlewars_
+loc	4478	castlewars_stair_oldzero_c_mirr	minigames/minigame_castlewars	castlewars.loc	high	stem castlewars_
+loc	4479	castlewars_stair_thin_a	minigames/minigame_castlewars	castlewars.loc	high	stem castlewars_
+loc	4480	castlewars_stair_thin_b	minigames/minigame_castlewars	castlewars.loc	high	stem castlewars_
+loc	4481	castlewars_stair_thin_c	minigames/minigame_castlewars	castlewars.loc	high	stem castlewars_
+loc	4452	castlewars_stair_zero_a	minigames/minigame_castlewars	castlewars.loc	high	stem castlewars_
+loc	4455	castlewars_stair_zero_a_mirr	minigames/minigame_castlewars	castlewars.loc	high	stem castlewars_
+loc	4453	castlewars_stair_zero_b	minigames/minigame_castlewars	castlewars.loc	high	stem castlewars_
+loc	4456	castlewars_stair_zero_b_mirr	minigames/minigame_castlewars	castlewars.loc	high	stem castlewars_
+loc	4454	castlewars_stair_zero_c	minigames/minigame_castlewars	castlewars.loc	high	stem castlewars_
+loc	4457	castlewars_stair_zero_c_mirr	minigames/minigame_castlewars	castlewars.loc	high	stem castlewars_
+loc	56222	castlewars_table_bandages_saradomin	minigames/minigame_castlewars	castlewars.loc	high	stem castlewars_
+loc	56223	castlewars_table_bandages_zamorak	minigames/minigame_castlewars	castlewars.loc	high	stem castlewars_
+loc	4461	castlewars_table_barricades	minigames/minigame_castlewars	castlewars.loc	high	stem castlewars_
+loc	56226	castlewars_table_buckets	minigames/minigame_castlewars	castlewars.loc	high	stem castlewars_
+loc	4464	castlewars_table_pickaxes	minigames/minigame_castlewars	castlewars.loc	high	stem castlewars_
+obj	27185	br_rune_parryingdagger	minigames/minigame_warriorsguild	warriorsguild.obj	medium	rune defender; model warguild
+loc	4463	castlewars_table_potion	minigames/minigame_castlewars	castlewars.loc	high	stem castlewars_
+loc	4460	castlewars_table_rocks	minigames/minigame_castlewars	castlewars.loc	high	stem castlewars_
+loc	4462	castlewars_table_rope	minigames/minigame_castlewars	castlewars.loc	high	stem castlewars_
+loc	56227	castlewars_table_runepouch_saradomin	minigames/minigame_castlewars	castlewars.loc	high	stem castlewars_
+loc	56228	castlewars_table_runepouch_zamorak	minigames/minigame_castlewars	castlewars.loc	high	stem castlewars_
+loc	40432	castlewars_table_skill_potion	minigames/minigame_castlewars	castlewars.loc	high	stem castlewars_
+loc	56224	castlewars_table_skill_potion_saradomin	minigames/minigame_castlewars	castlewars.loc	high	stem castlewars_
+loc	56225	castlewars_table_skill_potion_zamorak	minigames/minigame_castlewars	castlewars.loc	high	stem castlewars_
+loc	4459	castlewars_table_toolbox	minigames/minigame_castlewars	castlewars.loc	high	stem castlewars_
+loc	4482	castlewars_tap	minigames/minigame_castlewars	castlewars.loc	high	stem castlewars_
+loc	4409	castlewars_wall_saradomin	minigames/minigame_castlewars	castlewars.loc	high	stem castlewars_
+loc	4901	castlewars_zamorak_banner	minigames/minigame_castlewars	castlewars.loc	high	stem castlewars_
+loc	4903	castlewars_zamorak_banner+stand	minigames/minigame_castlewars	castlewars.loc	high	stem castlewars_
+loc	4907	castlewars_zamorak_banner+stand_inactive	minigames/minigame_castlewars	castlewars.loc	high	stem castlewars_
+loc	4433	castlewars_zamorak_brokendoorl	minigames/minigame_castlewars	castlewars.loc	high	stem castlewars_
+loc	4434	castlewars_zamorak_brokendoorr	minigames/minigame_castlewars	castlewars.loc	high	stem castlewars_
+loc	4407	castlewars_zamorak_quit	minigames/minigame_castlewars	castlewars.loc	high	stem castlewars_
+loc	4468	castlewars_zamorak_sidedoor_open	minigames/minigame_castlewars	castlewars.loc	high	stem castlewars_
+loc	4470	castlewars_zamorak_spawndoor	minigames/minigame_castlewars	castlewars.loc	high	stem castlewars_
+loc	4472	castlewars_zamorak_spawntrapdoor	minigames/minigame_castlewars	castlewars.loc	high	stem castlewars_
+loc	4378	castlewars_zamorak_stand	minigames/minigame_castlewars	castlewars.loc	high	stem castlewars_
+loc	28923	cata_boss_altar_open	minigames/minigame_skotizo	skotizo.loc	high	ruling skotizo; cata_boss stem
+loc	28924	cata_boss_altar_closed	minigames/minigame_skotizo	skotizo.loc	high	ruling skotizo; cata_boss stem
+loc	28925	cata_boss_exit_portal	minigames/minigame_skotizo	skotizo.loc	high	ruling skotizo; cata_boss stem
+loc	28922	cata_boss_loot	minigames/minigame_skotizo	skotizo.loc	high	ruling skotizo; cata_boss stem
+loc	28918	cata_hole1_multi	minigames/minigame_catacombs	catacombs.loc	medium	stem cata_hole; catacombs holes
+loc	28906	cata_hole2_corner_multi	minigames/minigame_catacombs	catacombs.loc	medium	stem cata_hole; catacombs holes
+loc	28919	cata_hole2_multi	minigames/minigame_catacombs	catacombs.loc	medium	stem cata_hole; catacombs holes
+loc	28905	cata_hole2_side_multi	minigames/minigame_catacombs	catacombs.loc	medium	stem cata_hole; catacombs holes
+loc	28908	cata_hole3_corner_multi	minigames/minigame_catacombs	catacombs.loc	medium	stem cata_hole; catacombs holes
+loc	28920	cata_hole3_multi	minigames/minigame_catacombs	catacombs.loc	medium	stem cata_hole; catacombs holes
+loc	28907	cata_hole3_side_multi	minigames/minigame_catacombs	catacombs.loc	medium	stem cata_hole; catacombs holes
+loc	28911	cata_hole4_corner_multi	minigames/minigame_catacombs	catacombs.loc	medium	stem cata_hole; catacombs holes
+loc	28921	cata_hole4_multi	minigames/minigame_catacombs	catacombs.loc	medium	stem cata_hole; catacombs holes
+loc	28910	cata_hole4_side_multi	minigames/minigame_catacombs	catacombs.loc	medium	stem cata_hole; catacombs holes
+loc	28917	cata_hole_corner	minigames/minigame_catacombs	catacombs.loc	medium	stem cata_hole; catacombs holes
+loc	42351	cata_hole_giants_den_multi	minigames/minigame_catacombs	catacombs.loc	medium	stem cata_hole; catacombs holes
+loc	28916	cata_hole_side	minigames/minigame_catacombs	catacombs.loc	medium	stem cata_hole; catacombs holes
+loc	62421	catherby_island_swim	areas/area_catherby	catherby.loc	high	stem catherby; placed high
+loc	692	cauldron	general	cauldron.loc	medium	cauldron many areas and quests
+loc	55410	cauldron_generic_drink	areas/area_varlamore	varlamore.loc	medium	placed varlamore only
+loc	1457	cave_blood1	general	cave.loc	medium	cave scenery in many areas
+loc	1452	cave_detail1	general	cave.loc	medium	cave scenery in many areas
+loc	1454	cave_detail2	general	cave.loc	medium	cave scenery in many areas
+loc	1448	cave_detail1_black	general	cave.loc	medium	cave scenery in many areas
+loc	1480	cave_detail1_body	general	cave.loc	medium	cave scenery in many areas
+loc	1473	cave_detail1_dark	general	cave.loc	medium	cave scenery in many areas
+loc	1493	cave_detail1_grey	general	cave.loc	medium	cave scenery in many areas
+loc	6393	cave_detail1_vdarkbrown	general	cave.loc	medium	cave scenery in many areas
+loc	1444	cave_detail1_white	general	cave.loc	medium	cave scenery in many areas
+loc	1453	cave_detail1r	general	cave.loc	medium	cave scenery in many areas
+loc	1449	cave_detail1r_black	general	cave.loc	medium	cave scenery in many areas
+loc	1481	cave_detail1r_body	general	cave.loc	medium	cave scenery in many areas
+loc	1474	cave_detail1r_dark	general	cave.loc	medium	cave scenery in many areas
+loc	6394	cave_detail1r_vdarkbrown	general	cave.loc	medium	cave scenery in many areas
+loc	1445	cave_detail1r_white	general	cave.loc	medium	cave scenery in many areas
+loc	1450	cave_detail2_black	general	cave.loc	medium	cave scenery in many areas
+loc	1482	cave_detail2_body	general	cave.loc	medium	cave scenery in many areas
+loc	1475	cave_detail2_dark	general	cave.loc	medium	cave scenery in many areas
+loc	6395	cave_detail2_vdarkbrown	general	cave.loc	medium	cave scenery in many areas
+loc	1446	cave_detail2_white	general	cave.loc	medium	cave scenery in many areas
+loc	1455	cave_detail2r	general	cave.loc	medium	cave scenery in many areas
+loc	1451	cave_detail2r_black	general	cave.loc	medium	cave scenery in many areas
+loc	1483	cave_detail2r_body	general	cave.loc	medium	cave scenery in many areas
+loc	1476	cave_detail2r_dark	general	cave.loc	medium	cave scenery in many areas
+loc	6396	cave_detail2r_vdarkbrown	general	cave.loc	medium	cave scenery in many areas
+loc	1447	cave_detail2r_white	general	cave.loc	medium	cave scenery in many areas
+loc	16466	shilo_river_steppingstone	skill_agility	skill_agility.loc	high	agility shortcut dbrow; placed shilo
+loc	199	cave_facetorch	general	cave.loc	medium	cave scenery in many areas
+loc	22540	cave_goblin_city_door_l_inact	areas/area_misthalin_underground	misthalin_underground.loc	medium	placed misthalin underground
+loc	22539	cave_goblin_city_door_r_inact	areas/area_misthalin_underground	misthalin_underground.loc	medium	placed misthalin underground

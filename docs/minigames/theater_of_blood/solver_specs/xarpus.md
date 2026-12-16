@@ -1,13 +1,13 @@
 # SPEC: Xarpus, Normal mode, trio (solver from scratch)
 
 > **Layout note (2026-12-15).** Parts of this page predate the current content layout: every
-> record is now authored whole in one home under `server/scripts/<rev>/<area or feature>/configs/`,
+> record is now authored whole in one home under `scripts/<area or feature>/<rev>/`,
 > named by `pack/<world>/<type>.packsources` (docs/PACK_REVCONFIG.md, "The content layout as it is").
 > Where it names a `configs/<rev>/all.<type>` export, a `*.generated.<type>` layer or a tracked
 > `_unpack`, read the record in its home; a server-only param is a `server_param=` line.
 
 Paths are abbreviated:
-- XR = OSRS-Content/osrs-content/server/scripts/osrs243/minigames/minigame_tob/scripts/tob_xarpus.rs2
+- XR = OSRS-Content/osrs-content/scripts/minigames/minigame_tob/osrs243/tob_xarpus.rs2
 - TC = .../minigame_tob/configs/tob.constant
 - XC = .../minigame_tob/configs/tob_xarpus.constant
 - DMG = .../minigame_tob/scripts/tob_damage.rs2
@@ -49,7 +49,7 @@ Throughout: `R` = the tick the leader's barrier answer starts the room (`^tob_va
   - static / feeding: size 3, SW anchor local (33,34) -> footprint x33..35, z34..36.
   - combat (P2/P3): size 5, SW anchor local (32,33) (stand-up teleports -1,-1) -> footprint x32..36, z33..37.
   - his CENTRE (the quadrant origin and the spit's source, `~npc_projectile_source` =
-    sw + size/2, skill_combat/scripts/projectile.rs2:74) is local (34,35) in every form.
+    sw + size/2, skill_combat/osrs243/projectile.rs2:74) is local (34,35) in every form.
 - Room origin (base) from a perceived npc row (`api_drive.npcs`, `server_x/server_z`, `npc_id`):
   `base = sw - (33,34)` for npc 8338/8339 (static/feeding), `base = sw - (32,33)` for 8340 (combat).
   Check: the harness's combat footprint 6432..6436 x 97..101 (tob_xarpus_normal.lua:84) gives base (6400,64).

@@ -6,7 +6,7 @@ X is phase two's end (the killing hit on the core); P is the party's arrival
 in the next square (X+15); C is a charge. Full inventory:
 [wardens_p3.out](wardens_p3.out). Phases 1–2: [wardens_p1p2.md](wardens_p1p2.md).
 
-**Ours:** `minigame_toa/scripts/toa_wardens.rs2` (`~toa_wd_transition`,
+**Ours:** `minigame_toa/osrs243/toa_wardens.rs2` (`~toa_wd_transition`,
 `~toa_wardens_p3_tick`, `~toa_wd4_*` for phase four), constants `^toa_wd_x_*` and `^toa_wd3_*` in
 `toa.constant`, enums `toa_wd_slam_*`, `toa_wd_siphons_*` and `toa_wd4_rip_mask` in `toa.enum`.
 Compared below (`test/raids/toa_wardens_p3_tells.lua`).

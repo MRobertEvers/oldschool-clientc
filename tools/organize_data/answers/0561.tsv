@@ -1,257 +1,257 @@
 type	id	name	home_folder	home_file	confidence	reason
-obj	9061	dye_left_blue	quests/quest_gobdip	configs/gobdip.obj	medium	goblin dye mixing seqs; near goblin armour
-obj	9060	dye_left_red	quests/quest_gobdip	configs/gobdip.obj	medium	goblin dye mixing seqs; near goblin armour
-obj	9062	dye_right_blue	quests/quest_gobdip	configs/gobdip.obj	medium	goblin dye mixing seqs; near goblin armour
-obj	31845	sailing_charting_drink_crate_point_punch	sailing	configs/sailing.obj	high	sailing charting family
-obj	9063	dye_right_yellow	quests/quest_gobdip	configs/gobdip.obj	medium	goblin dye mixing seqs; near goblin armour
-obj	11997	easter_helper	seasonal	configs/seasonal.obj	low	easter helper; near seasonal ids
-obj	30367	echo_godsword	seasonal	configs/seasonal.obj	medium	leagues item; near seasonal ids
-obj	33634	elder_venator_fang	areas/area_castle_drakan	configs/castle_drakan.obj	low	venator family; near castle drakan
-obj	31662	elkhornvial	skill_herblore	configs/herblore.obj	low	potion ingredient; near herblore
-obj	12819	elysian_sigil	skill_combat	configs/combat.obj	high	near elysian shield; collection
-obj	6675	empty_fishfood_box	quests/quest_currentaffairs	configs/currentaffairs.obj	low	fishfood boxes near current affairs net
-obj	26216	empty_object	player	configs/dummy.obj	low	near player icon dummies
-obj	28965	enchanted_earth_talisman	skill_hunter	configs/hunter.obj	low	near quetzal pet ids only
-obj	28964	enchanted_water_talisman	skill_hunter	configs/hunter.obj	low	near quetzal pet ids only
-obj	13685	eoc_cabbage_dummy_attack	seasonal	configs/seasonal.obj	medium	eoc family; near seasonal eoc items
-obj	13691	eoc_cabbage_dummy_crafting	seasonal	configs/seasonal.obj	medium	eoc family; near seasonal eoc items
-obj	22456	cert_2dosebattlemage	skill_herblore	configs/herblore.obj	high	cert of herblore potion
-obj	13684	eoc_cabbage_dummy_defence	seasonal	configs/seasonal.obj	medium	eoc family; near seasonal eoc items
-obj	13688	eoc_cabbage_dummy_firemaking	seasonal	configs/seasonal.obj	medium	eoc family; near seasonal eoc items
-obj	13686	eoc_cabbage_dummy_fishing	seasonal	configs/seasonal.obj	medium	eoc family; near seasonal eoc items
-obj	13692	eoc_cabbage_dummy_magic	seasonal	configs/seasonal.obj	medium	eoc family; near seasonal eoc items
-obj	13689	eoc_cabbage_dummy_mining	seasonal	configs/seasonal.obj	medium	eoc family; near seasonal eoc items
-obj	13693	eoc_cabbage_dummy_prayer	seasonal	configs/seasonal.obj	medium	eoc family; near seasonal eoc items
-obj	13690	eoc_cabbage_dummy_smithing	seasonal	configs/seasonal.obj	medium	eoc family; near seasonal eoc items
-obj	13683	eoc_cabbage_dummy_strength	seasonal	configs/seasonal.obj	medium	eoc family; near seasonal eoc items
-obj	13687	eoc_cabbage_dummy_woodcutting	seasonal	configs/seasonal.obj	medium	eoc family; near seasonal eoc items
-obj	33636	etched_elder_venator_fang	areas/area_castle_drakan	configs/castle_drakan.obj	low	venator family; near castle drakan
-obj	13227	eternal_crystal	minigames/minigame_cerberus	configs/cerberus.obj	medium	cerberus drop; near hell pet
-obj	31172	event_battlehat	general	configs/event.obj	medium	reward dbrows in general
-obj	31174	event_corrupted_shark	general	configs/event.obj	medium	reward dbrows in general
-obj	31179	event_fossil_range_dummy	general	configs/event.obj	low	action dbrow dummies; near general
-obj	31176	event_mushtree_dummy	general	configs/event.obj	low	action dbrow dummies; near general
-obj	31178	event_quetzal_landing_site_dummy	general	configs/event.obj	low	action dbrow dummies; near general
-obj	30997	event_tool	skill_slayer	configs/slayer.obj	low	near slayerguide ids only
-obj	20433	evil_chicken_feet	quests/quest_fairytale2	configs/fairytale2.obj	medium	near fairytale2 ids; outfit family
-obj	27983	bh_morrigans_leather_body_corrupt_inactive	minigames/game_bountyhunter	configs/bountyhunter.obj	high	placeholder of bh morrigans body
-obj	20439	evil_chicken_head	quests/quest_fairytale2	configs/fairytale2.obj	medium	near fairytale2 ids; outfit family
-obj	20442	evil_chicken_legs	quests/quest_fairytale2	configs/fairytale2.obj	medium	near fairytale2 ids; outfit family
-obj	20436	evil_chicken_wings	quests/quest_fairytale2	configs/fairytale2.obj	medium	near fairytale2 ids; outfit family
-obj	30396	explosive_echoing_orb	seasonal	configs/seasonal.obj	medium	leagues item; near seasonal ids
-obj	12955	f2p_pack	general	configs/f2p_pack.obj	low	near ids only
-obj	7586	fade_to_white_inv	general	configs/event.obj	low	near ids only
-obj	8829	fai_varrock_posh_chair_white	areas/varrock	configs/varrock.obj	low	varrock furniture; near poh dummies
-obj	8830	fai_varrock_posh_chair_white_diag	areas/varrock	configs/varrock.obj	low	varrock furniture; near poh dummies
-obj	8834	fai_varrock_sofa_endl	areas/varrock	configs/varrock.obj	low	varrock furniture; near poh dummies
-obj	8835	fai_varrock_sofa_endr	areas/varrock	configs/varrock.obj	low	varrock furniture; near poh dummies
-obj	8833	fai_varrock_sofa_mid	areas/varrock	configs/varrock.obj	low	varrock furniture; near poh dummies
-obj	8832	fai_varrock_sofa_small	areas/varrock	configs/varrock.obj	low	varrock furniture; near poh dummies
-obj	8831	fai_varrock_stool	areas/varrock	configs/varrock.obj	low	varrock furniture; near poh dummies
-obj	20388	fake_adamant_arrow	minigames/minigame_pvptutorial	configs/pvptutorial.obj	low	fake arrows; near pvp tutorial fakes
-obj	11700	fake_bronze_arrow	minigames/minigame_pvptutorial	configs/pvptutorial.obj	medium	fake items near pvp tutorial
-obj	20389	fake_dragon_arrow	minigames/minigame_pvptutorial	configs/pvptutorial.obj	low	fake arrows; near pvp tutorial fakes
-obj	11701	fake_iron_arrow	minigames/minigame_pvptutorial	configs/pvptutorial.obj	medium	fake items near pvp tutorial
-obj	11703	fake_mithril_arrow	minigames/minigame_pvptutorial	configs/pvptutorial.obj	medium	fake items near pvp tutorial
-obj	11702	fake_steel_arrow	minigames/minigame_pvptutorial	configs/pvptutorial.obj	medium	fake items near pvp tutorial
-obj	22041	fall_imcandoria	general	configs/books.obj	medium	books read via same enums; near general books
-obj	33377	fang_of_the_hound_fire	seasonal	configs/seasonal.obj	low	near seasonal ids only
-obj	1411	farmers_fork	skill_farming	configs/farming.obj	medium	farming tool or farming guild dummy
-obj	28730	league_4_relic_hunter_legs_t2	seasonal	configs/seasonal.obj	high	family in seasonal
-obj	23006	farming_guild_door_dummy	skill_farming	configs/farming.obj	medium	farming tool or farming guild dummy
-obj	23005	farming_guild_gate_dummy	skill_farming	configs/farming.obj	medium	farming tool or farming guild dummy
-obj	11990	fedora	general	configs/costume.obj	low	costume in armour case enums
-obj	24948	fguild_dummy_spirit_tree	skill_farming	configs/farming.obj	medium	farming tool or farming guild dummy
-obj	22818	fish_chunks	skill_fishing	configs/fishing.obj	medium	fishing item; near fishing ids
-obj	6664	fishing_explosive	skill_slayer	configs/slayer.obj	medium	mogre slayer items
-obj	5088	fishing_spot_icon_dummy	skill_fishing	configs/fishing.obj	medium	skill icon dummy; near skill icons
-obj	22572	fishing_tutor_icon_dummy	tutorial	configs/tutorial.obj	medium	tutor icon dummy; near main tutor icon
-obj	31045	flax_bale	skill_crafting	configs/crafting.obj	low	flax bale; near ids only
-obj	30357	foragers_pouch	seasonal	configs/seasonal.obj	low	leagues pouch; near seasonal ids
-obj	6663	forlorn_boot	skill_slayer	configs/slayer.obj	medium	mogre slayer items
-obj	29961	fortis_ash_white	quests/quest_deathontheisle	configs/deathontheisle.obj	medium	wine family near death on the isle
-obj	23246	fremennik_kilt	minigames/game_trail	configs/trail_rewards.obj	high	trail reward dbrow and near trail items
-obj	27462	fresh_start_helper	player	configs/player.obj	low	near player graceful ids
-obj	23288	frog_slippers	minigames/game_trail	configs/trail_rewards.obj	high	trail reward dbrow and near trail items
-obj	27622	frozen_cache	bosses/boss_muspah	configs/muspah.obj	medium	phantom muspah drop
-obj	29895	frozen_tear	general	configs/general.obj	low	near pendant of ates; collection
-obj	5084	furnace_icon_dummy	skill_smithing	configs/smithing.obj	medium	skill icon dummy; near anvil icon
-obj	12526	fury_kit	minigames/game_trail	configs/trail_rewards.obj	high	trail reward dbrow and near trail items
-obj	12436	fury_ornament	general	configs/fury_ornament.obj	medium	amulet ornament; users general
-obj	8989	game_brew_instruction_book	player	configs/player.obj	low	pickup_display script user
-obj	5345	gardening_boots	skill_farming	configs/farming.obj	medium	farming tool or farming guild dummy
-obj	33537	garlic_cocktail	areas/area_vampyrium	configs/vampyrium.obj	low	vampyrium update item
-obj	22566	ge_icon_dummy	interface_grandexchange	configs/interface_grandexchange.obj	low	ge icon dummy; near ids only
-obj	22584	ge_tutor_icon_dummy	tutorial	configs/tutorial.obj	medium	tutor icon dummy; near main tutor icon
-obj	5094	general_store_icon_dummy	shop	configs/shop.obj	medium	shop icon dummy
-obj	23252	giant_boot	minigames/game_trail	configs/trail_rewards.obj	high	trail reward dbrow and near trail items
-obj	5004	giant_frogspawn	skill_fishing	configs/fishing.obj	medium	fishing item; near fishing ids
-obj	32312	giant_krill	skill_cooking	configs/cooking.obj	medium	cooked fish; cooking dbrow
-obj	27414	giant_stopwatch	general	configs/costume.obj	low	costume in armour case enums
-obj	13655	gnomechild_hat	general	configs/costume.obj	low	costume in armour case enums
-obj	12251	goblin_mask	minigames/game_trail	configs/trail_rewards.obj	high	trail reward dbrow and near trail items
-obj	11709	goblinraid_staff	skill_combat	configs/combat.obj	medium	combat gear part; near combat ids
-obj	8784	gold_leaf	skill_construction	configs/construction.obj	medium	poh gallery dbrows
-obj	20208	golden_apron	minigames/game_trail	configs/trail_rewards.obj	high	trail reward dbrow and near trail items
-obj	12849	granite_clamp	skill_combat	configs/combat.obj	medium	combat gear part; near combat ids
-obj	21726	granite_dust	skill_combat	configs/combat.obj	medium	combat gear part; near combat ids
-obj	24229	granite_maul_upgrade	skill_combat	configs/combat.obj	medium	combat gear part; near combat ids
-obj	33659	grapevine	areas/area_vampyrium	configs/vampyrium.obj	low	vampyrium update item
-obj	20023	greater_demon_mask	minigames/game_trail	configs/trail_rewards.obj	high	trail reward dbrow and near trail items
-obj	7405	green_logs	minigames/game_trail	configs/trail.obj	low	near trail ids only
-obj	22597	green_salt	general	configs/salt.obj	medium	salt family in general
-obj	31218	gridmaster_points	seasonal	configs/seasonal.obj	low	bingo event points; bingo folder undeclared
-obj	31220	gridmaster_points_negative	seasonal	configs/seasonal.obj	low	bingo event points; bingo folder undeclared
-obj	7582	growncatobject_hell	skill_construction	configs/construction.obj	medium	hell cat family near construction
-obj	31235	gryphon_feather	skill_hunter	configs/hunter.obj	medium	gryphon feather and horn users in hunter
-obj	31237	gryphon_feather_2	skill_hunter	configs/hunter.obj	medium	gryphon feather and horn users in hunter
-obj	31238	gryphon_feather_3	skill_hunter	configs/hunter.obj	medium	gryphon feather and horn users in hunter
-obj	31239	gryphon_feather_4	skill_hunter	configs/hunter.obj	medium	gryphon feather and horn users in hunter
-obj	31240	gryphon_feather_5	skill_hunter	configs/hunter.obj	medium	gryphon feather and horn users in hunter
-obj	31285	gryphonbosspet	skill_hunter	configs/hunter.obj	low	gryphon pet; collection users
-obj	31287	gryphonbosspet_adult	skill_hunter	configs/hunter.obj	low	gryphon pet; collection users
-obj	6677	guam_fishfood_box	quests/quest_currentaffairs	configs/currentaffairs.obj	low	fishfood boxes near current affairs net
-obj	5079	guide_icon_dummy	minigames/minigame_templetrek	configs/templetrek.obj	low	enum_1382 templetrek user
-obj	25654	guppy	skill_cooking	configs/cooking.obj	medium	cooked fish; cooking dbrow
-obj	32320	haddock	skill_cooking	configs/cooking.obj	medium	cooked fish; cooking dbrow
-obj	31587	haemostatic_poultice	skill_herblore	configs/herblore.obj	low	potion ingredient; near herblore
-obj	32336	halibut	skill_cooking	configs/cooking.obj	medium	cooked fish; cooking dbrow
-obj	20798	hamlet_journal	general	configs/general.obj	low	near ids only
-obj	24511	harmonised_orb	bosses/boss_nightmare	configs/nightmare.obj	medium	nightmare drop; near nightmare staff
-obj	12301	headband_blue	minigames/game_trail	configs/trail_rewards.obj	high	trail reward dbrow and near trail items
-obj	12303	headband_gold	minigames/game_trail	configs/trail_rewards.obj	high	trail reward dbrow and near trail items
-obj	12307	headband_green	minigames/game_trail	configs/trail_rewards.obj	high	trail reward dbrow and near trail items
-obj	12305	headband_pink	minigames/game_trail	configs/trail_rewards.obj	high	trail reward dbrow and near trail items
-obj	31676	placeholder_blue_crab	skill_hunter	configs/hunter.obj	high	hunter kit or placeholder of hunter item
-obj	12299	headband_white	minigames/game_trail	configs/trail_rewards.obj	high	trail reward dbrow and near trail items
-obj	12603	heavy_ring	skill_combat	configs/combat.obj	medium	combat gear part; near combat ids
-obj	28132	hfs_reward_lamp	minigames/minigame_barrows	configs/barrows.obj	low	near barrows ids only
-obj	979	highwayman_mask	minigames/game_trail	configs/trail.obj	low	clue reward mask; near cooking pot
-obj	3239	hollow_bark	skill_crafting	configs/crafting.obj	medium	splitbark dbrows in crafting
-obj	12833	holy_elixir	skill_combat	configs/combat.obj	medium	combat gear part; near combat ids
-obj	12598	holy_sandals	minigames/game_trail	configs/trail_rewards.obj	high	trail reward dbrow and near trail items
-obj	19997	holy_wraps	minigames/game_trail	configs/trail_rewards.obj	high	trail reward dbrow and near trail items
-obj	31241	horn_of_plenty	skill_hunter	configs/hunter.obj	medium	gryphon feather and horn users in hunter
-obj	31243	horn_of_plenty_uncharged	skill_hunter	configs/hunter.obj	medium	gryphon feather and horn users in hunter
-obj	30034	human_alchemy01_mill01_interact01_herb01	minigames/minigame_mastering_mixology	configs/mastering_mixology.obj	medium	used by mixology seq
-obj	24273	human_jormungand_stone_01	minigames/minigame_toa	configs/toa.obj	medium	used by toa warden seqs
-obj	24274	human_jormungand_stone_02	minigames/minigame_toa	configs/toa.obj	low	family of stone_01
-obj	24275	human_jormungand_stone_03	minigames/minigame_toa	configs/toa.obj	low	family of stone_01
-obj	25000	human_league_area_unlock_scroll	seasonal	configs/seasonal.obj	medium	leagues item; near seasonal ids
-obj	30642	human_prayer_scroll_deadeye_dummy	skill_prayer	configs/prayer.obj	medium	prayer scroll read seqs
-obj	30643	human_prayer_scroll_mystic_vigour_dummy	skill_prayer	configs/prayer.obj	medium	prayer scroll read seqs
-obj	24217	icon_of_guthix	general	configs/general.obj	low	collection enum; near LMS ids
-obj	24688	ig_mud_armour	quests/quest_sinsofthefather	configs/sinsofthefather.obj	low	near sins of father ids
-obj	24686	ig_mud_page	quests/quest_sinsofthefather	configs/sinsofthefather.obj	low	near sins of father ids
-obj	22043	imafore_betrayal	general	configs/books.obj	medium	books read via same enums; near general books
-obj	29966	imperial_rose	quests/quest_deathontheisle	configs/deathontheisle.obj	medium	wine family near death on the isle
-obj	6717	inactivepet_squid	quests/quest_rumdeal	configs/rumdeal.obj	medium	near rum deal pets
-obj	33396	incendiary_data	seasonal	configs/seasonal.obj	low	near seasonal ids only
-obj	27440	infinite_moneybag	minigames/game_trail	configs/trail.obj	low	near clue rewards; action dbrow
-obj	28967	infused_earth_talisman	skill_hunter	configs/hunter.obj	low	near quetzal pet ids only
-obj	28966	infused_water_talisman	skill_hunter	configs/hunter.obj	low	near quetzal pet ids only
-obj	30872	inv_setcustomwear_placeholder	general	configs/event.obj	low	near ids only
-obj	23806	inversion_potion	skill_herblore	configs/herblore.obj	low	potion ingredient; near herblore
-obj	22580	ironman_tutor_icon_dummy	tutorial	configs/tutorial.obj	medium	tutor icon dummy; near main tutor icon
-obj	27299	itt_lamp	minigames/minigame_toa	configs/toa.obj	medium	itt toa quest items; near toa ids
-obj	27298	itt_maisa_message	minigames/minigame_toa	configs/toa.obj	medium	itt toa quest items; near toa ids
-obj	29952	ixcoztic_white	quests/quest_deathontheisle	configs/deathontheisle.obj	medium	wine family near death on the isle
-obj	20752	jug_unfermented_zamorak_wine	skill_cooking	configs/cooking.obj	medium	wine making
-obj	23007	kebos_shack_note	areas/area_kebos	configs/kebos.obj	low	kebos shack note
-obj	13248	key_masters_key	minigames/minigame_cerberus	configs/cerberus.obj	medium	cerberus drop; near hell pet
-obj	33374	kings_barrage_ice_attack	seasonal	configs/seasonal.obj	low	near seasonal ids only
-obj	27014	kovacs_grog	quests/quest_betweenarock	configs/betweenarock.obj	high	kovac; near between a rock ids
-obj	29309	huntsmans_kit	skill_hunter	configs/hunter.obj	high	hunter kit or placeholder of hunter item
-obj	31252	krill_angler_hat	skill_fishing	configs/fishing.obj	low	angler hat; near general ids
-obj	21202	lava_staff_upgrade_kit	skill_combat	configs/combat.obj	medium	combat gear part; near combat ids
-obj	30402	leagues_megarare_voucher	seasonal	configs/seasonal.obj	medium	leagues item; near seasonal ids
-obj	22287	leather_shield_info	skill_crafting	configs/crafting.obj	low	leather shield guide text
-obj	32915	ledger_table_icon_dummy	quests/quest_pandemonium	configs/pandemonium.obj	medium	near docking point icon dummy
-obj	9052	locust_meat	minigames/minigame_pyramidplunder	configs/pyramidplunder.obj	low	near pyramid plunder ids
-obj	24790	long_rope	areas/area_darkmeyer	configs/darkmeyer.obj	medium	darkmeyer shop only user
-obj	22045	lutwidge_moonfly	general	configs/books.obj	medium	books read via same enums; near general books
-obj	6193	macro_quiz_armour1	macro_certer	configs/macro_certer.obj	medium	quiz items; near macro_quiz_food1
-obj	6194	macro_quiz_armour2	macro_certer	configs/macro_certer.obj	medium	quiz items; near macro_quiz_food1
-obj	6190	macro_quiz_food2	macro_certer	configs/macro_certer.obj	medium	quiz items; near macro_quiz_food1
-obj	6197	macro_quiz_jewel1	macro_certer	configs/macro_certer.obj	medium	quiz items; near macro_quiz_food1
-obj	6198	macro_quiz_jewel2	macro_certer	configs/macro_certer.obj	medium	quiz items; near macro_quiz_food1
-obj	6195	macro_quiz_tool1	macro_certer	configs/macro_certer.obj	medium	quiz items; near macro_quiz_food1
-obj	6196	macro_quiz_tool2	macro_certer	configs/macro_certer.obj	medium	quiz items; near macro_quiz_food1
-obj	6191	macro_quiz_weapon1	macro_certer	configs/macro_certer.obj	medium	quiz items; near macro_quiz_food1
-obj	6192	macro_quiz_weapon2	macro_certer	configs/macro_certer.obj	medium	quiz items; near macro_quiz_food1
-obj	33665	maggot_egg	areas/area_castle_drakan	configs/castle_drakan.obj	low	venator family; near castle drakan
-obj	33642	maggotkingpet	areas/area_castle_drakan	configs/castle_drakan.obj	low	venator family; near castle drakan
-obj	30996	magic_hunter_rune_activation	skill_slayer	configs/slayer.obj	low	near slayerguide ids only
-obj	33044	magic_rock_of_avarice	minigames/minigame_deadman	configs/deadman.obj	medium	magic rocks near deadman items
-obj	28564	magic_rock_of_fairies	minigames/minigame_deadman	configs/deadman.obj	medium	magic rocks near deadman items
-obj	33050	magic_rock_of_fortuity_active	minigames/minigame_deadman	configs/deadman.obj	medium	magic rocks near deadman items
-obj	33047	magic_rock_of_fortuity_inactive	minigames/minigame_deadman	configs/deadman.obj	medium	magic rocks near deadman items
-obj	28570	magic_rock_of_undead	minigames/minigame_deadman	configs/deadman.obj	medium	magic rocks near deadman items
-obj	28561	magic_rock_of_vengeance	minigames/minigame_deadman	configs/deadman.obj	medium	magic rocks near deadman items
-obj	33431	magic_rock_of_vengeance_1_use	minigames/minigame_deadman	configs/deadman.obj	medium	magic rocks near deadman items
-obj	33428	magic_rock_of_vengeance_2_use	minigames/minigame_deadman	configs/deadman.obj	medium	magic rocks near deadman items
-obj	28567	magic_rock_of_weapons	minigames/minigame_deadman	configs/deadman.obj	medium	magic rocks near deadman items
-obj	6041	magic_strung_emerald_amulet	skill_crafting	configs/crafting.obj	high	magic string amulets near crafting
-obj	6125	magic_strung_lyre_2	quests/quest_viking	configs/viking.obj	medium	lyre family in viking
-obj	6126	magic_strung_lyre_3	quests/quest_viking	configs/viking.obj	medium	lyre family in viking
-obj	6127	magic_strung_lyre_4	quests/quest_viking	configs/viking.obj	medium	lyre family in viking
-obj	13079	magic_strung_lyre_5	quests/quest_viking	configs/viking.obj	medium	lyre family in viking
-obj	23458	magic_strung_lyre_infinite	quests/quest_viking	configs/viking.obj	medium	lyre family in viking
-obj	11931	malediction_shard1	skill_combat	configs/combat.obj	medium	combat gear part; near combat ids
-obj	11932	malediction_shard2	skill_combat	configs/combat.obj	medium	combat gear part; near combat ids
-obj	11933	malediction_shard3	skill_combat	configs/combat.obj	medium	combat gear part; near combat ids
-obj	30856	malformed_infernal_blend	skill_smithing	configs/smithing.obj	high	near infernal blend
-obj	24030	memoriam_crystal_1	areas/area_prifddinas	configs/prifddinas.obj	medium	memoriam crystals near prifddinas
-obj	24031	memoriam_crystal_2	areas/area_prifddinas	configs/prifddinas.obj	medium	memoriam crystals near prifddinas
-obj	24032	memoriam_crystal_3	areas/area_prifddinas	configs/prifddinas.obj	medium	memoriam crystals near prifddinas
-obj	24033	memoriam_crystal_4	areas/area_prifddinas	configs/prifddinas.obj	medium	memoriam crystals near prifddinas
-obj	29955	metztonalli_white	quests/quest_deathontheisle	configs/deathontheisle.obj	medium	wine family near death on the isle
-obj	5732	milking_stool	general_use	configs/general_use.obj	medium	milk seq user
-obj	22659	minigame_icon_dummy	general	configs/icon_dummy.obj	low	icon dummy; near ids only
-obj	33138	minigame_teleport	skill_magic	configs/magic.obj	medium	magic spell dbrow user
-obj	5082	mining_site_icon_dummy	skill_mining	configs/mining.obj	medium	skill icon dummy
-obj	22571	mining_tutor_icon_dummy	tutorial	configs/tutorial.obj	medium	tutor icon dummy; near main tutor icon
-obj	5619	mithril_arrow_p+	skill_combat	configs/combat.obj	medium	combat gear part; near combat ids
-obj	5625	mithril_arrow_p++	skill_combat	configs/combat.obj	medium	combat gear part; near combat ids
-obj	20457	mithril_parryingdagger_broken	minigames/minigame_warriorsguild	configs/warriorsguild.obj	medium	near warriors guild broken daggers
-obj	24331	mobile_birthday_cake_slice	seasonal	configs/seasonal.obj	low	mobile event; near seasonal ids
-obj	22703	mobile_star_rating	seasonal	configs/seasonal.obj	low	mobile event; near seasonal ids
-obj	22991	molch_ancient_tablet	general	configs/general.obj	low	near ids only
-obj	6666	mudskipper_flippers	skill_slayer	configs/slayer.obj	medium	mogre slayer items
-obj	6665	mudskipper_hat	skill_slayer	configs/slayer.obj	medium	mogre slayer items
-obj	6040	nature_amulet	skill_crafting	configs/crafting.obj	high	magic string amulets near crafting
-obj	28152	nature_offerings	forestry	configs/forestry.obj	high	forestry users and near
-obj	28154	nature_offerings_component	forestry	configs/forestry.obj	high	forestry users and near
-obj	33245	natures_recurve	seasonal	configs/seasonal.obj	medium	leagues item; near seasonal ids
-obj	21157	necklace_of_faith	skill_magic	configs/magic.obj	medium	enchant spell dbrow
-obj	12792	nest_box_empty	skill_woodcutting	configs/woodcutting.obj	medium	nest boxes; near bird nests
-obj	12793	nest_box_cheapseeds	skill_woodcutting	configs/woodcutting.obj	medium	nest boxes; near bird nests
-obj	13654	nest_box_decentseeds	skill_woodcutting	configs/woodcutting.obj	medium	nest boxes; near bird nests
-obj	23062	nest_box_decentseeds_jan2019	skill_woodcutting	configs/woodcutting.obj	medium	nest boxes; near bird nests
-obj	12794	nest_box_ring	skill_woodcutting	configs/woodcutting.obj	medium	nest boxes; near bird nests
-obj	9468	newsletter_sawdust	skill_construction	configs/construction.obj	low	sawdust; near ids only
-obj	6927	nobookindex	minigames/minigame_mta	configs/mta.obj	low	near mta ids only
-obj	33380	nosave_world_damage_clamping	seasonal	configs/seasonal.obj	medium	leagues item; near seasonal ids
-obj	33378	nosave_world_incoming_prayer_damage_modifier	seasonal	configs/seasonal.obj	medium	leagues item; near seasonal ids
-obj	29811	noxious_halberd_special_dummy	bosses/boss_araxxor	configs/araxxor.obj	medium	araxxor halberd; near araxxor
-obj	22364	oculus	seasonal	configs/seasonal.obj	low	april fools item; near seasonal ids
-obj	11928	odium_shard1	skill_combat	configs/combat.obj	medium	combat gear part; near combat ids
-obj	11929	odium_shard2	skill_combat	configs/combat.obj	medium	combat gear part; near combat ids
-obj	11930	odium_shard3	skill_combat	configs/combat.obj	medium	combat gear part; near combat ids
-obj	21838	ogre_helmet	skill_combat	configs/combat.obj	medium	combat gear part; near combat ids
-obj	31117	orange_hat	general	configs/costume.obj	medium	action dbrow general
-obj	33657	orikalkum_gravel	areas/area_vampyrium	configs/vampyrium.obj	low	vampyrium update item
-obj	23093	ornate_boots	minigames/minigame_brimstone	configs/brimstone.obj	low	ornate set near brimstone ids
-obj	23099	ornate_cape	minigames/minigame_brimstone	configs/brimstone.obj	low	ornate set near brimstone ids
-obj	23091	ornate_gloves	minigames/minigame_brimstone	configs/brimstone.obj	low	ornate set near brimstone ids
-obj	23101	ornate_helm	minigames/minigame_brimstone	configs/brimstone.obj	low	ornate set near brimstone ids
-obj	23095	ornate_legs	minigames/minigame_brimstone	configs/brimstone.obj	low	ornate set near brimstone ids
-obj	23097	ornate_top	minigames/minigame_brimstone	configs/brimstone.obj	low	ornate set near brimstone ids
-obj	13190	osrs_bond	general	configs/bond.obj	medium	bond shared item
-obj	13192	osrs_bond_untradeable	general	configs/bond.obj	medium	bond shared item
-obj	11573	pattern_adamant_axe_dummy	macro_surprise_exam	configs/macro_surprise_exam.obj	medium	surprise exam pattern items; near ids
-obj	11594	pattern_adamant_pickaxe_dummy	macro_surprise_exam	configs/macro_surprise_exam.obj	medium	surprise exam pattern items; near ids
-obj	11631	pattern_adamant_platelegs_dummy	macro_surprise_exam	configs/macro_surprise_exam.obj	medium	surprise exam pattern items; near ids
-obj	11534	pattern_air_battlestaff_dummy	macro_surprise_exam	configs/macro_surprise_exam.obj	medium	surprise exam pattern items; near ids
-obj	11533	pattern_airune_dummy	macro_surprise_exam	configs/macro_surprise_exam.obj	medium	surprise exam pattern items; near ids
-obj	11638	pattern_antidragonbreathshield_clean_dummy	macro_surprise_exam	configs/macro_surprise_exam.obj	medium	surprise exam pattern items; near ids
+obj	9061	dye_left_blue	quests/quest_gobdip	gobdip.obj	medium	goblin dye mixing seqs; near goblin armour
+obj	9060	dye_left_red	quests/quest_gobdip	gobdip.obj	medium	goblin dye mixing seqs; near goblin armour
+obj	9062	dye_right_blue	quests/quest_gobdip	gobdip.obj	medium	goblin dye mixing seqs; near goblin armour
+obj	31845	sailing_charting_drink_crate_point_punch	sailing	sailing.obj	high	sailing charting family
+obj	9063	dye_right_yellow	quests/quest_gobdip	gobdip.obj	medium	goblin dye mixing seqs; near goblin armour
+obj	11997	easter_helper	seasonal	seasonal.obj	low	easter helper; near seasonal ids
+obj	30367	echo_godsword	seasonal	seasonal.obj	medium	leagues item; near seasonal ids
+obj	33634	elder_venator_fang	areas/area_castle_drakan	castle_drakan.obj	low	venator family; near castle drakan
+obj	31662	elkhornvial	skill_herblore	herblore.obj	low	potion ingredient; near herblore
+obj	12819	elysian_sigil	skill_combat	combat.obj	high	near elysian shield; collection
+obj	6675	empty_fishfood_box	quests/quest_currentaffairs	currentaffairs.obj	low	fishfood boxes near current affairs net
+obj	26216	empty_object	player	dummy.obj	low	near player icon dummies
+obj	28965	enchanted_earth_talisman	skill_hunter	hunter.obj	low	near quetzal pet ids only
+obj	28964	enchanted_water_talisman	skill_hunter	hunter.obj	low	near quetzal pet ids only
+obj	13685	eoc_cabbage_dummy_attack	seasonal	seasonal.obj	medium	eoc family; near seasonal eoc items
+obj	13691	eoc_cabbage_dummy_crafting	seasonal	seasonal.obj	medium	eoc family; near seasonal eoc items
+obj	22456	cert_2dosebattlemage	skill_herblore	herblore.obj	high	cert of herblore potion
+obj	13684	eoc_cabbage_dummy_defence	seasonal	seasonal.obj	medium	eoc family; near seasonal eoc items
+obj	13688	eoc_cabbage_dummy_firemaking	seasonal	seasonal.obj	medium	eoc family; near seasonal eoc items
+obj	13686	eoc_cabbage_dummy_fishing	seasonal	seasonal.obj	medium	eoc family; near seasonal eoc items
+obj	13692	eoc_cabbage_dummy_magic	seasonal	seasonal.obj	medium	eoc family; near seasonal eoc items
+obj	13689	eoc_cabbage_dummy_mining	seasonal	seasonal.obj	medium	eoc family; near seasonal eoc items
+obj	13693	eoc_cabbage_dummy_prayer	seasonal	seasonal.obj	medium	eoc family; near seasonal eoc items
+obj	13690	eoc_cabbage_dummy_smithing	seasonal	seasonal.obj	medium	eoc family; near seasonal eoc items
+obj	13683	eoc_cabbage_dummy_strength	seasonal	seasonal.obj	medium	eoc family; near seasonal eoc items
+obj	13687	eoc_cabbage_dummy_woodcutting	seasonal	seasonal.obj	medium	eoc family; near seasonal eoc items
+obj	33636	etched_elder_venator_fang	areas/area_castle_drakan	castle_drakan.obj	low	venator family; near castle drakan
+obj	13227	eternal_crystal	minigames/minigame_cerberus	cerberus.obj	medium	cerberus drop; near hell pet
+obj	31172	event_battlehat	general	event.obj	medium	reward dbrows in general
+obj	31174	event_corrupted_shark	general	event.obj	medium	reward dbrows in general
+obj	31179	event_fossil_range_dummy	general	event.obj	low	action dbrow dummies; near general
+obj	31176	event_mushtree_dummy	general	event.obj	low	action dbrow dummies; near general
+obj	31178	event_quetzal_landing_site_dummy	general	event.obj	low	action dbrow dummies; near general
+obj	30997	event_tool	skill_slayer	slayer.obj	low	near slayerguide ids only
+obj	20433	evil_chicken_feet	quests/quest_fairytale2	fairytale2.obj	medium	near fairytale2 ids; outfit family
+obj	27983	bh_morrigans_leather_body_corrupt_inactive	minigames/game_bountyhunter	bountyhunter.obj	high	placeholder of bh morrigans body
+obj	20439	evil_chicken_head	quests/quest_fairytale2	fairytale2.obj	medium	near fairytale2 ids; outfit family
+obj	20442	evil_chicken_legs	quests/quest_fairytale2	fairytale2.obj	medium	near fairytale2 ids; outfit family
+obj	20436	evil_chicken_wings	quests/quest_fairytale2	fairytale2.obj	medium	near fairytale2 ids; outfit family
+obj	30396	explosive_echoing_orb	seasonal	seasonal.obj	medium	leagues item; near seasonal ids
+obj	12955	f2p_pack	general	f2p_pack.obj	low	near ids only
+obj	7586	fade_to_white_inv	general	event.obj	low	near ids only
+obj	8829	fai_varrock_posh_chair_white	areas/varrock	varrock.obj	low	varrock furniture; near poh dummies
+obj	8830	fai_varrock_posh_chair_white_diag	areas/varrock	varrock.obj	low	varrock furniture; near poh dummies
+obj	8834	fai_varrock_sofa_endl	areas/varrock	varrock.obj	low	varrock furniture; near poh dummies
+obj	8835	fai_varrock_sofa_endr	areas/varrock	varrock.obj	low	varrock furniture; near poh dummies
+obj	8833	fai_varrock_sofa_mid	areas/varrock	varrock.obj	low	varrock furniture; near poh dummies
+obj	8832	fai_varrock_sofa_small	areas/varrock	varrock.obj	low	varrock furniture; near poh dummies
+obj	8831	fai_varrock_stool	areas/varrock	varrock.obj	low	varrock furniture; near poh dummies
+obj	20388	fake_adamant_arrow	minigames/minigame_pvptutorial	pvptutorial.obj	low	fake arrows; near pvp tutorial fakes
+obj	11700	fake_bronze_arrow	minigames/minigame_pvptutorial	pvptutorial.obj	medium	fake items near pvp tutorial
+obj	20389	fake_dragon_arrow	minigames/minigame_pvptutorial	pvptutorial.obj	low	fake arrows; near pvp tutorial fakes
+obj	11701	fake_iron_arrow	minigames/minigame_pvptutorial	pvptutorial.obj	medium	fake items near pvp tutorial
+obj	11703	fake_mithril_arrow	minigames/minigame_pvptutorial	pvptutorial.obj	medium	fake items near pvp tutorial
+obj	11702	fake_steel_arrow	minigames/minigame_pvptutorial	pvptutorial.obj	medium	fake items near pvp tutorial
+obj	22041	fall_imcandoria	general	books.obj	medium	books read via same enums; near general books
+obj	33377	fang_of_the_hound_fire	seasonal	seasonal.obj	low	near seasonal ids only
+obj	1411	farmers_fork	skill_farming	farming.obj	medium	farming tool or farming guild dummy
+obj	28730	league_4_relic_hunter_legs_t2	seasonal	seasonal.obj	high	family in seasonal
+obj	23006	farming_guild_door_dummy	skill_farming	farming.obj	medium	farming tool or farming guild dummy
+obj	23005	farming_guild_gate_dummy	skill_farming	farming.obj	medium	farming tool or farming guild dummy
+obj	11990	fedora	general	costume.obj	low	costume in armour case enums
+obj	24948	fguild_dummy_spirit_tree	skill_farming	farming.obj	medium	farming tool or farming guild dummy
+obj	22818	fish_chunks	skill_fishing	fishing.obj	medium	fishing item; near fishing ids
+obj	6664	fishing_explosive	skill_slayer	slayer.obj	medium	mogre slayer items
+obj	5088	fishing_spot_icon_dummy	skill_fishing	fishing.obj	medium	skill icon dummy; near skill icons
+obj	22572	fishing_tutor_icon_dummy	tutorial	tutorial.obj	medium	tutor icon dummy; near main tutor icon
+obj	31045	flax_bale	skill_crafting	crafting.obj	low	flax bale; near ids only
+obj	30357	foragers_pouch	seasonal	seasonal.obj	low	leagues pouch; near seasonal ids
+obj	6663	forlorn_boot	skill_slayer	slayer.obj	medium	mogre slayer items
+obj	29961	fortis_ash_white	quests/quest_deathontheisle	deathontheisle.obj	medium	wine family near death on the isle
+obj	23246	fremennik_kilt	minigames/game_trail	trail_rewards.obj	high	trail reward dbrow and near trail items
+obj	27462	fresh_start_helper	player	player.obj	low	near player graceful ids
+obj	23288	frog_slippers	minigames/game_trail	trail_rewards.obj	high	trail reward dbrow and near trail items
+obj	27622	frozen_cache	bosses/boss_muspah	muspah.obj	medium	phantom muspah drop
+obj	29895	frozen_tear	general	general.obj	low	near pendant of ates; collection
+obj	5084	furnace_icon_dummy	skill_smithing	smithing.obj	medium	skill icon dummy; near anvil icon
+obj	12526	fury_kit	minigames/game_trail	trail_rewards.obj	high	trail reward dbrow and near trail items
+obj	12436	fury_ornament	general	fury_ornament.obj	medium	amulet ornament; users general
+obj	8989	game_brew_instruction_book	player	player.obj	low	pickup_display script user
+obj	5345	gardening_boots	skill_farming	farming.obj	medium	farming tool or farming guild dummy
+obj	33537	garlic_cocktail	areas/area_vampyrium	vampyrium.obj	low	vampyrium update item
+obj	22566	ge_icon_dummy	interface_grandexchange	interface_grandexchange.obj	low	ge icon dummy; near ids only
+obj	22584	ge_tutor_icon_dummy	tutorial	tutorial.obj	medium	tutor icon dummy; near main tutor icon
+obj	5094	general_store_icon_dummy	shop	shop.obj	medium	shop icon dummy
+obj	23252	giant_boot	minigames/game_trail	trail_rewards.obj	high	trail reward dbrow and near trail items
+obj	5004	giant_frogspawn	skill_fishing	fishing.obj	medium	fishing item; near fishing ids
+obj	32312	giant_krill	skill_cooking	cooking.obj	medium	cooked fish; cooking dbrow
+obj	27414	giant_stopwatch	general	costume.obj	low	costume in armour case enums
+obj	13655	gnomechild_hat	general	costume.obj	low	costume in armour case enums
+obj	12251	goblin_mask	minigames/game_trail	trail_rewards.obj	high	trail reward dbrow and near trail items
+obj	11709	goblinraid_staff	skill_combat	combat.obj	medium	combat gear part; near combat ids
+obj	8784	gold_leaf	skill_construction	construction.obj	medium	poh gallery dbrows
+obj	20208	golden_apron	minigames/game_trail	trail_rewards.obj	high	trail reward dbrow and near trail items
+obj	12849	granite_clamp	skill_combat	combat.obj	medium	combat gear part; near combat ids
+obj	21726	granite_dust	skill_combat	combat.obj	medium	combat gear part; near combat ids
+obj	24229	granite_maul_upgrade	skill_combat	combat.obj	medium	combat gear part; near combat ids
+obj	33659	grapevine	areas/area_vampyrium	vampyrium.obj	low	vampyrium update item
+obj	20023	greater_demon_mask	minigames/game_trail	trail_rewards.obj	high	trail reward dbrow and near trail items
+obj	7405	green_logs	minigames/game_trail	trail.obj	low	near trail ids only
+obj	22597	green_salt	general	salt.obj	medium	salt family in general
+obj	31218	gridmaster_points	seasonal	seasonal.obj	low	bingo event points; bingo folder undeclared
+obj	31220	gridmaster_points_negative	seasonal	seasonal.obj	low	bingo event points; bingo folder undeclared
+obj	7582	growncatobject_hell	skill_construction	construction.obj	medium	hell cat family near construction
+obj	31235	gryphon_feather	skill_hunter	hunter.obj	medium	gryphon feather and horn users in hunter
+obj	31237	gryphon_feather_2	skill_hunter	hunter.obj	medium	gryphon feather and horn users in hunter
+obj	31238	gryphon_feather_3	skill_hunter	hunter.obj	medium	gryphon feather and horn users in hunter
+obj	31239	gryphon_feather_4	skill_hunter	hunter.obj	medium	gryphon feather and horn users in hunter
+obj	31240	gryphon_feather_5	skill_hunter	hunter.obj	medium	gryphon feather and horn users in hunter
+obj	31285	gryphonbosspet	skill_hunter	hunter.obj	low	gryphon pet; collection users
+obj	31287	gryphonbosspet_adult	skill_hunter	hunter.obj	low	gryphon pet; collection users
+obj	6677	guam_fishfood_box	quests/quest_currentaffairs	currentaffairs.obj	low	fishfood boxes near current affairs net
+obj	5079	guide_icon_dummy	minigames/minigame_templetrek	templetrek.obj	low	enum_1382 templetrek user
+obj	25654	guppy	skill_cooking	cooking.obj	medium	cooked fish; cooking dbrow
+obj	32320	haddock	skill_cooking	cooking.obj	medium	cooked fish; cooking dbrow
+obj	31587	haemostatic_poultice	skill_herblore	herblore.obj	low	potion ingredient; near herblore
+obj	32336	halibut	skill_cooking	cooking.obj	medium	cooked fish; cooking dbrow
+obj	20798	hamlet_journal	general	general.obj	low	near ids only
+obj	24511	harmonised_orb	bosses/boss_nightmare	nightmare.obj	medium	nightmare drop; near nightmare staff
+obj	12301	headband_blue	minigames/game_trail	trail_rewards.obj	high	trail reward dbrow and near trail items
+obj	12303	headband_gold	minigames/game_trail	trail_rewards.obj	high	trail reward dbrow and near trail items
+obj	12307	headband_green	minigames/game_trail	trail_rewards.obj	high	trail reward dbrow and near trail items
+obj	12305	headband_pink	minigames/game_trail	trail_rewards.obj	high	trail reward dbrow and near trail items
+obj	31676	placeholder_blue_crab	skill_hunter	hunter.obj	high	hunter kit or placeholder of hunter item
+obj	12299	headband_white	minigames/game_trail	trail_rewards.obj	high	trail reward dbrow and near trail items
+obj	12603	heavy_ring	skill_combat	combat.obj	medium	combat gear part; near combat ids
+obj	28132	hfs_reward_lamp	minigames/minigame_barrows	barrows.obj	low	near barrows ids only
+obj	979	highwayman_mask	minigames/game_trail	trail.obj	low	clue reward mask; near cooking pot
+obj	3239	hollow_bark	skill_crafting	crafting.obj	medium	splitbark dbrows in crafting
+obj	12833	holy_elixir	skill_combat	combat.obj	medium	combat gear part; near combat ids
+obj	12598	holy_sandals	minigames/game_trail	trail_rewards.obj	high	trail reward dbrow and near trail items
+obj	19997	holy_wraps	minigames/game_trail	trail_rewards.obj	high	trail reward dbrow and near trail items
+obj	31241	horn_of_plenty	skill_hunter	hunter.obj	medium	gryphon feather and horn users in hunter
+obj	31243	horn_of_plenty_uncharged	skill_hunter	hunter.obj	medium	gryphon feather and horn users in hunter
+obj	30034	human_alchemy01_mill01_interact01_herb01	minigames/minigame_mastering_mixology	mastering_mixology.obj	medium	used by mixology seq
+obj	24273	human_jormungand_stone_01	minigames/minigame_toa	toa.obj	medium	used by toa warden seqs
+obj	24274	human_jormungand_stone_02	minigames/minigame_toa	toa.obj	low	family of stone_01
+obj	24275	human_jormungand_stone_03	minigames/minigame_toa	toa.obj	low	family of stone_01
+obj	25000	human_league_area_unlock_scroll	seasonal	seasonal.obj	medium	leagues item; near seasonal ids
+obj	30642	human_prayer_scroll_deadeye_dummy	skill_prayer	prayer.obj	medium	prayer scroll read seqs
+obj	30643	human_prayer_scroll_mystic_vigour_dummy	skill_prayer	prayer.obj	medium	prayer scroll read seqs
+obj	24217	icon_of_guthix	general	general.obj	low	collection enum; near LMS ids
+obj	24688	ig_mud_armour	quests/quest_sinsofthefather	sinsofthefather.obj	low	near sins of father ids
+obj	24686	ig_mud_page	quests/quest_sinsofthefather	sinsofthefather.obj	low	near sins of father ids
+obj	22043	imafore_betrayal	general	books.obj	medium	books read via same enums; near general books
+obj	29966	imperial_rose	quests/quest_deathontheisle	deathontheisle.obj	medium	wine family near death on the isle
+obj	6717	inactivepet_squid	quests/quest_rumdeal	rumdeal.obj	medium	near rum deal pets
+obj	33396	incendiary_data	seasonal	seasonal.obj	low	near seasonal ids only
+obj	27440	infinite_moneybag	minigames/game_trail	trail.obj	low	near clue rewards; action dbrow
+obj	28967	infused_earth_talisman	skill_hunter	hunter.obj	low	near quetzal pet ids only
+obj	28966	infused_water_talisman	skill_hunter	hunter.obj	low	near quetzal pet ids only
+obj	30872	inv_setcustomwear_placeholder	general	event.obj	low	near ids only
+obj	23806	inversion_potion	skill_herblore	herblore.obj	low	potion ingredient; near herblore
+obj	22580	ironman_tutor_icon_dummy	tutorial	tutorial.obj	medium	tutor icon dummy; near main tutor icon
+obj	27299	itt_lamp	minigames/minigame_toa	toa.obj	medium	itt toa quest items; near toa ids
+obj	27298	itt_maisa_message	minigames/minigame_toa	toa.obj	medium	itt toa quest items; near toa ids
+obj	29952	ixcoztic_white	quests/quest_deathontheisle	deathontheisle.obj	medium	wine family near death on the isle
+obj	20752	jug_unfermented_zamorak_wine	skill_cooking	cooking.obj	medium	wine making
+obj	23007	kebos_shack_note	areas/area_kebos	kebos.obj	low	kebos shack note
+obj	13248	key_masters_key	minigames/minigame_cerberus	cerberus.obj	medium	cerberus drop; near hell pet
+obj	33374	kings_barrage_ice_attack	seasonal	seasonal.obj	low	near seasonal ids only
+obj	27014	kovacs_grog	quests/quest_betweenarock	betweenarock.obj	high	kovac; near between a rock ids
+obj	29309	huntsmans_kit	skill_hunter	hunter.obj	high	hunter kit or placeholder of hunter item
+obj	31252	krill_angler_hat	skill_fishing	fishing.obj	low	angler hat; near general ids
+obj	21202	lava_staff_upgrade_kit	skill_combat	combat.obj	medium	combat gear part; near combat ids
+obj	30402	leagues_megarare_voucher	seasonal	seasonal.obj	medium	leagues item; near seasonal ids
+obj	22287	leather_shield_info	skill_crafting	crafting.obj	low	leather shield guide text
+obj	32915	ledger_table_icon_dummy	quests/quest_pandemonium	pandemonium.obj	medium	near docking point icon dummy
+obj	9052	locust_meat	minigames/minigame_pyramidplunder	pyramidplunder.obj	low	near pyramid plunder ids
+obj	24790	long_rope	areas/area_darkmeyer	darkmeyer.obj	medium	darkmeyer shop only user
+obj	22045	lutwidge_moonfly	general	books.obj	medium	books read via same enums; near general books
+obj	6193	macro_quiz_armour1	macro_certer	macro_certer.obj	medium	quiz items; near macro_quiz_food1
+obj	6194	macro_quiz_armour2	macro_certer	macro_certer.obj	medium	quiz items; near macro_quiz_food1
+obj	6190	macro_quiz_food2	macro_certer	macro_certer.obj	medium	quiz items; near macro_quiz_food1
+obj	6197	macro_quiz_jewel1	macro_certer	macro_certer.obj	medium	quiz items; near macro_quiz_food1
+obj	6198	macro_quiz_jewel2	macro_certer	macro_certer.obj	medium	quiz items; near macro_quiz_food1
+obj	6195	macro_quiz_tool1	macro_certer	macro_certer.obj	medium	quiz items; near macro_quiz_food1
+obj	6196	macro_quiz_tool2	macro_certer	macro_certer.obj	medium	quiz items; near macro_quiz_food1
+obj	6191	macro_quiz_weapon1	macro_certer	macro_certer.obj	medium	quiz items; near macro_quiz_food1
+obj	6192	macro_quiz_weapon2	macro_certer	macro_certer.obj	medium	quiz items; near macro_quiz_food1
+obj	33665	maggot_egg	areas/area_castle_drakan	castle_drakan.obj	low	venator family; near castle drakan
+obj	33642	maggotkingpet	areas/area_castle_drakan	castle_drakan.obj	low	venator family; near castle drakan
+obj	30996	magic_hunter_rune_activation	skill_slayer	slayer.obj	low	near slayerguide ids only
+obj	33044	magic_rock_of_avarice	minigames/minigame_deadman	deadman.obj	medium	magic rocks near deadman items
+obj	28564	magic_rock_of_fairies	minigames/minigame_deadman	deadman.obj	medium	magic rocks near deadman items
+obj	33050	magic_rock_of_fortuity_active	minigames/minigame_deadman	deadman.obj	medium	magic rocks near deadman items
+obj	33047	magic_rock_of_fortuity_inactive	minigames/minigame_deadman	deadman.obj	medium	magic rocks near deadman items
+obj	28570	magic_rock_of_undead	minigames/minigame_deadman	deadman.obj	medium	magic rocks near deadman items
+obj	28561	magic_rock_of_vengeance	minigames/minigame_deadman	deadman.obj	medium	magic rocks near deadman items
+obj	33431	magic_rock_of_vengeance_1_use	minigames/minigame_deadman	deadman.obj	medium	magic rocks near deadman items
+obj	33428	magic_rock_of_vengeance_2_use	minigames/minigame_deadman	deadman.obj	medium	magic rocks near deadman items
+obj	28567	magic_rock_of_weapons	minigames/minigame_deadman	deadman.obj	medium	magic rocks near deadman items
+obj	6041	magic_strung_emerald_amulet	skill_crafting	crafting.obj	high	magic string amulets near crafting
+obj	6125	magic_strung_lyre_2	quests/quest_viking	viking.obj	medium	lyre family in viking
+obj	6126	magic_strung_lyre_3	quests/quest_viking	viking.obj	medium	lyre family in viking
+obj	6127	magic_strung_lyre_4	quests/quest_viking	viking.obj	medium	lyre family in viking
+obj	13079	magic_strung_lyre_5	quests/quest_viking	viking.obj	medium	lyre family in viking
+obj	23458	magic_strung_lyre_infinite	quests/quest_viking	viking.obj	medium	lyre family in viking
+obj	11931	malediction_shard1	skill_combat	combat.obj	medium	combat gear part; near combat ids
+obj	11932	malediction_shard2	skill_combat	combat.obj	medium	combat gear part; near combat ids
+obj	11933	malediction_shard3	skill_combat	combat.obj	medium	combat gear part; near combat ids
+obj	30856	malformed_infernal_blend	skill_smithing	smithing.obj	high	near infernal blend
+obj	24030	memoriam_crystal_1	areas/area_prifddinas	prifddinas.obj	medium	memoriam crystals near prifddinas
+obj	24031	memoriam_crystal_2	areas/area_prifddinas	prifddinas.obj	medium	memoriam crystals near prifddinas
+obj	24032	memoriam_crystal_3	areas/area_prifddinas	prifddinas.obj	medium	memoriam crystals near prifddinas
+obj	24033	memoriam_crystal_4	areas/area_prifddinas	prifddinas.obj	medium	memoriam crystals near prifddinas
+obj	29955	metztonalli_white	quests/quest_deathontheisle	deathontheisle.obj	medium	wine family near death on the isle
+obj	5732	milking_stool	general_use	general_use.obj	medium	milk seq user
+obj	22659	minigame_icon_dummy	general	icon_dummy.obj	low	icon dummy; near ids only
+obj	33138	minigame_teleport	skill_magic	magic.obj	medium	magic spell dbrow user
+obj	5082	mining_site_icon_dummy	skill_mining	mining.obj	medium	skill icon dummy
+obj	22571	mining_tutor_icon_dummy	tutorial	tutorial.obj	medium	tutor icon dummy; near main tutor icon
+obj	5619	mithril_arrow_p+	skill_combat	combat.obj	medium	combat gear part; near combat ids
+obj	5625	mithril_arrow_p++	skill_combat	combat.obj	medium	combat gear part; near combat ids
+obj	20457	mithril_parryingdagger_broken	minigames/minigame_warriorsguild	warriorsguild.obj	medium	near warriors guild broken daggers
+obj	24331	mobile_birthday_cake_slice	seasonal	seasonal.obj	low	mobile event; near seasonal ids
+obj	22703	mobile_star_rating	seasonal	seasonal.obj	low	mobile event; near seasonal ids
+obj	22991	molch_ancient_tablet	general	general.obj	low	near ids only
+obj	6666	mudskipper_flippers	skill_slayer	slayer.obj	medium	mogre slayer items
+obj	6665	mudskipper_hat	skill_slayer	slayer.obj	medium	mogre slayer items
+obj	6040	nature_amulet	skill_crafting	crafting.obj	high	magic string amulets near crafting
+obj	28152	nature_offerings	forestry	forestry.obj	high	forestry users and near
+obj	28154	nature_offerings_component	forestry	forestry.obj	high	forestry users and near
+obj	33245	natures_recurve	seasonal	seasonal.obj	medium	leagues item; near seasonal ids
+obj	21157	necklace_of_faith	skill_magic	magic.obj	medium	enchant spell dbrow
+obj	12792	nest_box_empty	skill_woodcutting	woodcutting.obj	medium	nest boxes; near bird nests
+obj	12793	nest_box_cheapseeds	skill_woodcutting	woodcutting.obj	medium	nest boxes; near bird nests
+obj	13654	nest_box_decentseeds	skill_woodcutting	woodcutting.obj	medium	nest boxes; near bird nests
+obj	23062	nest_box_decentseeds_jan2019	skill_woodcutting	woodcutting.obj	medium	nest boxes; near bird nests
+obj	12794	nest_box_ring	skill_woodcutting	woodcutting.obj	medium	nest boxes; near bird nests
+obj	9468	newsletter_sawdust	skill_construction	construction.obj	low	sawdust; near ids only
+obj	6927	nobookindex	minigames/minigame_mta	mta.obj	low	near mta ids only
+obj	33380	nosave_world_damage_clamping	seasonal	seasonal.obj	medium	leagues item; near seasonal ids
+obj	33378	nosave_world_incoming_prayer_damage_modifier	seasonal	seasonal.obj	medium	leagues item; near seasonal ids
+obj	29811	noxious_halberd_special_dummy	bosses/boss_araxxor	araxxor.obj	medium	araxxor halberd; near araxxor
+obj	22364	oculus	seasonal	seasonal.obj	low	april fools item; near seasonal ids
+obj	11928	odium_shard1	skill_combat	combat.obj	medium	combat gear part; near combat ids
+obj	11929	odium_shard2	skill_combat	combat.obj	medium	combat gear part; near combat ids
+obj	11930	odium_shard3	skill_combat	combat.obj	medium	combat gear part; near combat ids
+obj	21838	ogre_helmet	skill_combat	combat.obj	medium	combat gear part; near combat ids
+obj	31117	orange_hat	general	costume.obj	medium	action dbrow general
+obj	33657	orikalkum_gravel	areas/area_vampyrium	vampyrium.obj	low	vampyrium update item
+obj	23093	ornate_boots	minigames/minigame_brimstone	brimstone.obj	low	ornate set near brimstone ids
+obj	23099	ornate_cape	minigames/minigame_brimstone	brimstone.obj	low	ornate set near brimstone ids
+obj	23091	ornate_gloves	minigames/minigame_brimstone	brimstone.obj	low	ornate set near brimstone ids
+obj	23101	ornate_helm	minigames/minigame_brimstone	brimstone.obj	low	ornate set near brimstone ids
+obj	23095	ornate_legs	minigames/minigame_brimstone	brimstone.obj	low	ornate set near brimstone ids
+obj	23097	ornate_top	minigames/minigame_brimstone	brimstone.obj	low	ornate set near brimstone ids
+obj	13190	osrs_bond	general	bond.obj	medium	bond shared item
+obj	13192	osrs_bond_untradeable	general	bond.obj	medium	bond shared item
+obj	11573	pattern_adamant_axe_dummy	macro_surprise_exam	macro_surprise_exam.obj	medium	surprise exam pattern items; near ids
+obj	11594	pattern_adamant_pickaxe_dummy	macro_surprise_exam	macro_surprise_exam.obj	medium	surprise exam pattern items; near ids
+obj	11631	pattern_adamant_platelegs_dummy	macro_surprise_exam	macro_surprise_exam.obj	medium	surprise exam pattern items; near ids
+obj	11534	pattern_air_battlestaff_dummy	macro_surprise_exam	macro_surprise_exam.obj	medium	surprise exam pattern items; near ids
+obj	11533	pattern_airune_dummy	macro_surprise_exam	macro_surprise_exam.obj	medium	surprise exam pattern items; near ids
+obj	11638	pattern_antidragonbreathshield_clean_dummy	macro_surprise_exam	macro_surprise_exam.obj	medium	surprise exam pattern items; near ids

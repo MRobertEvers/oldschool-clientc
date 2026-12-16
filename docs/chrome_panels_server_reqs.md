@@ -2,7 +2,7 @@
 
 > **REACHABLE FROM THE GAMEFRAME — 2026-08-02, verified by clicking.** The
 > panels are no longer debugproc-only. The chrome that opens them always
-> existed and this doc (and `interface_chrome/scripts/chrome_panels.rs2`'s own
+> existed and this doc (and `interface_chrome/osrs243/chrome_panels.rs2`'s own
 > header) was wrong to say it did not: it is the **popout launcher strip,
 > interface 728 `popout`**, already login-mounted by `gameframe.enum`, drawing
 > three icons down the right edge. See §8.
@@ -54,7 +54,7 @@ with screenshots under `tmp_panel_shots/after_*.png`, not a reading. See
 | `xptracker` | 729 | **mounted in `popout:container`** | **right-docked 264×491 inside widened strip (312px); overview keeps `Total XP/Hr` / `Total XP Gained`**. Exit 0. Screenshots: `tmp_panel_shots/after_xptracker.png`. | Set Goal dead (§1.1). Skill rows still empty after `::xp attack N` in the same cheat batch — baseline/transmit timing, not mount. |
 | `hiscores` | 894 | **honest failure path, framed** | **right-docked; 7809 status 3; cache text `In-world lookup: Disabled` draws inside the nine-slice frame**. Exit 0. `after_hiscores.png`. | Real HTTP lookup stays out of band; do not fabricate ranks. |
 | `loottools` | 650 | **mounted + framed; kill drops populate; settings gear opens** | **right-docked 264×491**. Combat kill → `RUNCLIENTSCRIPT` 7192 → native 7628. Headless `fight;loottools` shows non-zero totals (`after_kill_loot.png`). Gear → `IF_BUTTON1 650:28` → All Settings on the Popout tab, Loot Tracker section (§3.3). | Ignore chrome (the in-panel item/source ignore lists); undeclared `loottools_varp1` 3798 if chrome wants it. |
-| `xpdrops_setup` | 137 | **opener armed** | `orbs:xp_drops` op2 "Setup" → `if_opensub(…:mainmodal, xpdrops_setup, 0)`. Op1 Show/Hide arms with Setup (`^xpdrops_orb_events`), toggles `%xpdrops_enabled`, and `~xpdrops_sync_mount` opens/closes interface `xp_drops` (not in `gameframe.enum` — default off). | Configure's nine dropdowns: clientscript 1036 writes the client's copy only, so `interface_chrome/scripts/xpdrops_setup.rs2` arms each `*_options` list's rows (op1, sub = row + 1) on open and writes the varbit from the IF_BUTTON1; until 2026-12-07 nothing did, and a relog put every setting back (`test/orbs/xpdrops_setup.lua`). |
+| `xpdrops_setup` | 137 | **opener armed** | `orbs:xp_drops` op2 "Setup" → `if_opensub(…:mainmodal, xpdrops_setup, 0)`. Op1 Show/Hide arms with Setup (`^xpdrops_orb_events`), toggles `%xpdrops_enabled`, and `~xpdrops_sync_mount` opens/closes interface `xp_drops` (not in `gameframe.enum` — default off). | Configure's nine dropdowns: clientscript 1036 writes the client's copy only, so `interface_chrome/osrs243/xpdrops_setup.rs2` arms each `*_options` list's rows (op1, sub = row + 1) on open and writes the varbit from the IF_BUTTON1; until 2026-12-07 nothing did, and a relog put every setting back (`test/orbs/xpdrops_setup.lua`). |
 
 ---
 
@@ -94,7 +94,7 @@ Several row procs call `~xpdrops_data_get` (`script_1002.cs2`), which reads
 unrelated XP-drops number-panel feature. These already ride the generic
 `.varp` transmit wire (`src/torirsserver/torirs_server_content.c:1686-1694`), the same
 mechanism `%qp` needs in `docs/questlist_chatmenu_levelup.md` §1.2. **Nothing
-declares them**: `grep -rn "xpdrops_.*_start\|xpdrops_.*_end" server/scripts/`
+declares them**: `grep -rn "xpdrops_.*_start\|xpdrops_.*_end" scripts/`
 is empty.
 
 The "Set Goal" button itself (op 6 on the row context menu) has **no bound
@@ -176,13 +176,13 @@ click on each):
     torirsserver: <- IF_BUTTON1 894:18 sub=-1
     torirsserver: no trigger for [if_button1,hiscores:hiscores_lookup_toggle] …
 
-Content: `interface_hiscores/scripts/hiscores.rs2` binds both — the gear through
+Content: `interface_hiscores/osrs243/hiscores.rs2` binds both — the gear through
 `~settings_panel_open_tab(^settings_category_popout)` (the Hiscores row is
 struct_1083 on the All Settings **Popout** tab, confirmed by dumping interface
 134's text after the gear opened it), the stone by flipping
 `%popout_hiscores_globalclick_enabled` and pushing scripts 7541 and 7544. Its
 carrier `settings_varp_ehc_4` is declared `transmit=yes scope=perm` in
-`interface_hiscores/configs/hiscores.varp`, without which the server's write
+`interface_hiscores/osrs243/hiscores.varp`, without which the server's write
 never reaches the client at all.
 
 **The third control on that header is not a server op and never was.** The name
@@ -300,7 +300,7 @@ onload reads `%varbit9656` at mount (`script_3826` → 3827 → 3837/3840).
    on Activities with the write "done". It also means
    `~settings_search_release`'s clears — documented as transmitting — never
    did. Declared `transmit=yes scope=temp` in
-   `interface_settings_side/configs/settings_side.varp`.
+   `interface_settings_side/osrs243/settings_side.varp`.
 2. **A pushed clientscript cannot prepare an interface opened in the same
    tick.** The obvious first design was the panel's *search*: script_3841
    filters rows on the `param_1088` keyword blob, and script_5968 is a one-line
@@ -317,7 +317,7 @@ onload reads `%varbit9656` at mount (`script_3826` → 3827 → 3837/3840).
 | what | scope | ToriRSServer status |
 |---|---|---|
 | A new packet/dbtable/RUNCLIENTSCRIPT push for tracker data | loot-tracker-specific | **not evidenced as needed** — pending `script7166` re-decompile |
-| `.varp`/`.varbit` overlay for the view/ignore/value-mode toggles (`settings_varp_ehc_5`, `loottools_varp1`) | loot-tracker-specific, minor | **not declared** (`grep` confirms zero hits under `server/scripts/`) — same class as `bank_closing`/`shop_quantity` in `docs/shop_server_reqs.md` §5 |
+| `.varp`/`.varbit` overlay for the view/ignore/value-mode toggles (`settings_varp_ehc_5`, `loottools_varp1`) | loot-tracker-specific, minor | **not declared** (`grep` confirms zero hits under `scripts/`) — same class as `bank_closing`/`shop_quantity` in `docs/shop_server_reqs.md` §5 |
 | CS2 opcodes 7613/7614/7616/7617/7621 | loot-tracker-specific, client-side | **not implemented** in this build's VM |
 | Re-decompile `script_7166`/`script_7133` | prerequisite to everything else here | **corpus gap**, confirmed missing |
 | NPC-death drop-roll mechanism | **pre-existing, already documented** — NOT loot-tracker-specific; the tracker has nothing to show without it, same as it has nothing to show without NPCs existing | **mostly landed** — `ToriRSServer_WorldNpcDied` (`torirs_server_world.c:3360-3382`, confirmed) runs `[ai_queue3,<npc>]` drop scripts with a `param=death_drop` fallback; 71/71 LostCity `drop tables/scripts` confirmed present, 69 compiling (97.2%, `docs/LOSTCITY_PORT_TRIAGE.md`), blocked on npc-category plumbing for the rest |
@@ -443,13 +443,13 @@ rather than UB. Four cases added to `make -C src test-cs2-math`.
 
 ### 7.4 Content: the panels are reachable at all now
 
-`OSRS-Content/osrs-content/server/scripts/osrs243/interface_chrome/scripts/chrome_panels.rs2`
+`OSRS-Content/osrs-content/scripts/interface_chrome/osrs243/chrome_panels.rs2`
 adds `[debugproc,xptracker]`, `[debugproc,loottools]`, `[debugproc,hiscores]`,
 each opening its panel into **`popout:container` (728:9) type 1** — the
 overlay form the strip's own layout scripts size against. An earlier pass
 mounted them into `toplevel_osrs_stretch:mainmodal` type 0; that was wrong
 (see §8.2). Every id is resolved **by name** through the pack. Nothing is
-added to `player/configs/gameframe.enum`: the popout strip (728) is already
+added to `player/osrs243/gameframe.enum`: the popout strip (728) is already
 login-mounted there; the three panels open on demand into its container.
 
 This is not cosmetic. Before the debugprocs, **all 36 aborting opcodes were
@@ -595,9 +595,9 @@ thing here that is silently wrong if you get it backwards.
 
 | piece | file |
 |---|---|
-| declare varp 1021 `toplevel_temp` `transmit=yes scope=temp` | `interface_chrome/configs/chrome.varp` |
-| slot-name + layout clientscript constants | `interface_chrome/configs/chrome.constant` |
-| arm the range, `[if_button1,popout:buttons]`, open/close/toggle into **`popout:container` type 1**, drive `script5354` after every open/close | `interface_chrome/scripts/chrome_panels.rs2` |
+| declare varp 1021 `toplevel_temp` `transmit=yes scope=temp` | `interface_chrome/osrs243/chrome.varp` |
+| slot-name + layout clientscript constants | `interface_chrome/osrs243/chrome.constant` |
+| arm the range, `[if_button1,popout:buttons]`, open/close/toggle into **`popout:container` type 1**, drive `script5354` after every open/close | `interface_chrome/osrs243/chrome_panels.rs2` |
 | `~chrome_popout_login` (also arms XP tracker 5450+5455) | `player/login.rs2` |
 
 Every primitive already existed: `if_setevents` (11000), `IF_BUTTON1` (trigger

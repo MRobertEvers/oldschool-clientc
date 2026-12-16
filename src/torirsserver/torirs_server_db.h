@@ -12,7 +12,7 @@ struct RSCache_ServerPack;
  * why `skill_prayer` shipped a bespoke `.prayer` grammar the engine parsed in C,
  * and why the ported thieving content flattened its drop rates into `.constant`
  * files — both were written to avoid needing this. The prayer one is gone:
- * `skill_prayer/configs/prayers.dbtable` is an ordinary table now and no C reads
+ * `skill_prayer/osrs243/prayers.dbtable` is an ordinary table now and no C reads
  * it.
  *
  * Not to be confused with the *cache's* db tables, which the cache's dbtable records

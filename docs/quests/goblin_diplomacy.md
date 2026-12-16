@@ -2,7 +2,7 @@
 
 Status: `in-progress` — 2026-09-09 parent reopen. gp-gobdip-t1 claimed
 verified-modern and listed 13 BMPs, but
-`OSRS-Content/osrs-content/server/scripts/osrs243/selftest/quests/quest_gobdip/scenes/` is
+`OSRS-Content/osrs-content/selftest/osrs243/quests/quest_gobdip/scenes/` is
 empty on disk. A green selftest with missing interaction shots is not
 done. Do not double-claim. Content work stays in tree until named BMPs land.
 
@@ -145,17 +145,17 @@ and several quests that use the same actors and mail variants.
 
 | Path / subsystem | Present responsibility | Audit result |
 | --- | --- | --- |
-| `quest_gobdip/configs/quest_gobdip.constant` | Seven local state aliases and QP constant | End/QP correct; states 1–5 encode obsolete meanings |
-| `quest_gobdip/scripts/quest_gobdip.rs2` | Shared mail dyeing, historical dialogue, hand-ins, reward | Route-shaped old implementation; no current actor binds, modern start, crates, use-on generals, or fitting scenes |
-| `quest_gobdip/scripts/gobdip_journal.rs2` | Full dbrow journal | Well-rendered but entirely aligned to bartender-era states; current states 3–5 read one hand-in ahead |
+| `quest_gobdip/osrs243/quest_gobdip.constant` | Seven local state aliases and QP constant | End/QP correct; states 1–5 encode obsolete meanings |
+| `quest_gobdip/osrs243/quest_gobdip.rs2` | Shared mail dyeing, historical dialogue, hand-ins, reward | Route-shaped old implementation; no current actor binds, modern start, crates, use-on generals, or fitting scenes |
+| `quest_gobdip/osrs243/gobdip_journal.rs2` | Full dbrow journal | Well-rendered but entirely aligned to bartender-era states; current states 3–5 read one hand-in ahead |
 | `areas/falador/.../general_bentnoze.rs2` and `general_wartface.rs2` | Talk handlers and Lost Tribe delegation | Bind cache IDs 675/676, historical forms removed from the world in 2006 |
-| `areas/world/configs/m46_54.spawn` | Current Goblin Village cast | Correctly spawns IDs 669/670 equivalents and the Grubfoot shell |
+| `areas/world/osrs243/m46_54.spawn` | Current Goblin Village cast | Correctly spawns IDs 669/670 equivalents and the Grubfoot shell |
 | `quest_anothersliceofham/scripts/slice_generals.rs2` | Current red/green general handlers | Sole current actor owner; refuses every player below Another Slice's generals state, blocking Goblin Diplomacy, ordinary dialogue, Lost Tribe, and clues |
 | native locs / ladder categories | Three Search crates and upstairs travel | Ladder has working shared category bindings; all three crate Search ops are unhandled |
 | native NPC support | Grubfoot colours, Aggie Dyes form, current generals | Present but Goblin Diplomacy never writes/delegates them |
-| `skill_crafting/scripts/dye_cape.rs2` plus quest dye proc | Dye mixing and two-way mail dye use | Basic orange/blue path exists; selected-mail identity is lost, red/green mail omitted, and Land of the Goblins shares the unsafe proc |
-| `areas/area_draynor/scripts/aggie.rs2` | Dye ingredient trades and other quest topics | Single-dye path works; met bit, op 3, and current Make-All service are absent |
-| `areas/falador/scripts/wyson_the_gardener.rs2` | Woad-leaf purchase | Correct 20-coin/two-leaf option; full inventory with a surviving coin stack can charge without delivering |
+| `skill_crafting/osrs243/dye_cape.rs2` plus quest dye proc | Dye mixing and two-way mail dye use | Basic orange/blue path exists; selected-mail identity is lost, red/green mail omitted, and Land of the Goblins shares the unsafe proc |
+| `areas/area_draynor/osrs243/aggie.rs2` | Dye ingredient trades and other quest topics | Single-dye path works; met bit, op 3, and current Make-All service are absent |
+| `areas/falador/osrs243/wyson_the_gardener.rs2` | Woad-leaf purchase | Correct 20-coin/two-leaf option; full inventory with a surviving coin stack can charge without delivering |
 | goblin drop tables | Alternative mail acquisition | Generic goblins drop brown; red/green Goblin Village NPCs incorrectly share a brown-mail drop instead of matching coloured mail |
 | journal dispatcher / generic quest cheat | Journal and state-only completion | Both route to the correct row/varbit; admin completion intentionally grants no rewards |
 | The Lost Tribe | Direct prerequisite and shared general topic | Correctly gates start on state 6, but its general topic is attached through the unreachable historical handlers |

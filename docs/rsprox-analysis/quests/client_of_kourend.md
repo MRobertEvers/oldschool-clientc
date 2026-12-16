@@ -1,7 +1,7 @@
 # Client of Kourend and the Lovakengj Minecart Network (RSProx index 4415)
 
 > **Layout note (2026-12-15).** Parts of this page predate the current content layout: every
-> record is now authored whole in one home under `server/scripts/<rev>/<area or feature>/configs/`,
+> record is now authored whole in one home under `scripts/<area or feature>/<rev>/`,
 > named by `pack/<world>/<type>.packsources` (docs/PACK_REVCONFIG.md, "The content layout as it is").
 > Where it names a `configs/<rev>/all.<type>` export, a `*.generated.<type>` layer or a tracked
 > `_unpack`, read the record in its home; a server-only param is a `server_param=` line.
@@ -16,18 +16,18 @@ Reminisce and ride 7 more carts; 4418 breaks a Kourend Castle teleport tablet; 4
 wields the memoirs. They are sections 8 and 9 and the 4416/4418 rows of section 7.
 
 Content:
-- `quests/quest_clientofkourend/scripts/clientofkourend.rs2`: rebuilt from this recording.
-- `quests/quest_clientofkourend/scripts/veos_ferry.rs2`: the crossing and the first arrival.
-- `quests/quest_xmarksthespot/scripts/xmarksthespot.rs2`: the Port Sarim talk.
+- `quests/quest_clientofkourend/osrs243/clientofkourend.rs2`: rebuilt from this recording.
+- `quests/quest_clientofkourend/osrs243/veos_ferry.rs2`: the crossing and the first arrival.
+- `quests/quest_xmarksthespot/osrs243/xmarksthespot.rs2`: the Port Sarim talk.
 - `transport_lovakengj_minecart/`: the network. This replaces the old wiki placeholder,
   which had 6 of 12 stations, a chat menu, no frame and no fare frame.
-- `general/scripts/interface_menu.rs2`: `~menu_new_pick`, interface 947.
-- `areas/area_arceuus/scripts/trossa.rs2`.
-- `interface_questjournal/scripts/quest_journal.rs2`: the journal title colour.
-- `general/scripts/enchanted_jewellry/kharedst_memoirs.rs2`: the reward book, rebuilt
+- `general/osrs243/interface_menu.rs2`: `~menu_new_pick`, interface 947.
+- `areas/area_arceuus/osrs243/trossa.rs2`.
+- `interface_questjournal/osrs243/quest_journal.rs2`: the journal title colour.
+- `general/osrs243/enchanted_jewellry/kharedst_memoirs.rs2`: the reward book, rebuilt
   from 4416 and 4418 (section 8).
-- `skill_magic/configs/magic_spells.dbrow`: the Kourend Castle Teleport landing
-  (section 9). `skill_magic/scripts/spells/teleport.rs2`: the teleport guards split
+- `skill_magic/osrs243/magic_spells.dbrow`: the Kourend Castle Teleport landing
+  (section 9). `skill_magic/osrs243/spells/teleport.rs2`: the teleport guards split
   out as `~player_teleport_blocked`, for the memoirs' own cast.
 
 Tests:

@@ -1,7 +1,7 @@
 # Theatre of Blood: rig audit
 
 > **Layout note (2026-12-15).** Parts of this page predate the current content layout: every
-> record is now authored whole in one home under `server/scripts/<rev>/<area or feature>/configs/`,
+> record is now authored whole in one home under `scripts/<area or feature>/<rev>/`,
 > named by `pack/<world>/<type>.packsources` (docs/PACK_REVCONFIG.md, "The content layout as it is").
 > Where it names a `configs/<rev>/all.<type>` export, a `*.generated.<type>` layer or a tracked
 > `_unpack`, read the record in its home; a server-only param is a `server_param=` line.
@@ -12,8 +12,8 @@ The per-room joins are in `sources/rig/<room>.tsv`, and each has a `.md` with th
 
 Paths below are short forms:
 - `npc_combat/` means `OSRS-Content/osrs-content/npc_combat/`.
-- `gen.npc` means `OSRS-Content/osrs-content/server/scripts/osrs243/npc/configs/npc_anims.generated.npc`.
-- `tob.npc` and the `.rs2` files are under `OSRS-Content/osrs-content/server/scripts/osrs243/minigames/minigame_tob/`.
+- `gen.npc` means `OSRS-Content/osrs-content/scripts/npc/osrs243/npc_anims.generated.npc`.
+- `tob.npc` and the `.rs2` files are under `OSRS-Content/osrs-content/scripts/minigames/minigame_tob/osrs243/`.
 
 **STALE (seam11): the paragraph below is wrong.** The server loads every `*.generated.npc` first and every authored `.npc` second (`torirs_server_content.c` `load_npc_generated_config`, then `load_npc_authored_config`; cachepack ranks generated 1 and authored 2), so an authored value, `null` included, always wins; lines 2030-2041 are the per-header seed. The Athanatos null held in all three modes before any edit. The L rows were real for a different reason: `tob.npc` never stated an attack for those records. Seam11 authored the nulls (CONTENT_BUGS.md, seam11).
 

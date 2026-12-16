@@ -74,7 +74,7 @@ LISTS = list(revconfig_lists.LISTS)
 # groups, cp_revconfig.c rv_raw_group: <folder>/<file>.bin).
 KIND_DIRS = {0: "animsets", 1: "framemaps", 2: "configs", 3: "interfaces", 4: "synth", 5: "maps",
              6: "songs", 7: "models", 8: "sprites", 9: "textures", 10: "binary", 11: "jingles",
-             12: "scripts", 13: "fonts", 14: "samples", 15: "patches", 17: "defaults",
+             12: "clientscripts", 13: "fonts", 14: "samples", 15: "patches", 17: "defaults",
              18: "worldmap/geography", 19: "worldmap/areas", 20: "worldmap/ground", 21: "dbindex",
              22: "animayas", 24: "gamevals"}
 RAW_BIN = (2, 24)

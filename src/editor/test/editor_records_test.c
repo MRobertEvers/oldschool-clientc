@@ -365,7 +365,7 @@ test_check_lines(void)
 
     if( !made || !read )
         abort();
-    snprintf(made->diags[0].file, sizeof(made->diags[0].file), "%s", "areas/area_lumbridge/scripts/hans.rs2");
+    snprintf(made->diags[0].file, sizeof(made->diags[0].file), "%s", "areas/area_lumbridge/osrs243/hans.rs2");
     made->diags[0].line = 19;
     snprintf(made->diags[0].message, sizeof(made->diags[0].message), "%s", "unknown command `mes2`");
     snprintf(made->diags[1].file, sizeof(made->diags[1].file), "%s", "quests/x.rs2");
@@ -377,10 +377,10 @@ test_check_lines(void)
     made->seconds = 0.6;
 
     Builder_SscFormatDiag(&made->diags[0], line, sizeof(line));
-    CHECK(strcmp(line, "areas/area_lumbridge/scripts/hans.rs2:19: unknown command `mes2`") == 0, "check: a diag line (%s)",
+    CHECK(strcmp(line, "areas/area_lumbridge/osrs243/hans.rs2:19: unknown command `mes2`") == 0, "check: a diag line (%s)",
         line);
     CHECK(Builder_SscTakeLine(read, line) == 1 && read->diag_count == 1 && read->diags[0].line == 19
-              && strcmp(read->diags[0].file, "areas/area_lumbridge/scripts/hans.rs2") == 0 && !read->diags[0].warning,
+              && strcmp(read->diags[0].file, "areas/area_lumbridge/osrs243/hans.rs2") == 0 && !read->diags[0].warning,
         "check: read back as the same diag");
     Builder_SscFormatDiag(&made->diags[1], line, sizeof(line));
     CHECK(Builder_SscTakeLine(read, line) == 1 && read->diags[1].warning && strcmp(read->diags[1].message, "unused label") == 0,

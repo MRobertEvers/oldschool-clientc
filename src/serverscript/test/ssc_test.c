@@ -1670,7 +1670,7 @@ test_proc_param_kind_hint(void)
  * A comparison types the bare name on the other side, and a `switch_<type>`
  * types its case labels.
  *
- * `if (last_useitem = eadgar_troll_thistle)` in skill_cooking/scripts/
+ * `if (last_useitem = eadgar_troll_thistle)` in skill_cooking/osrs243/
  * cooking.rs2:39 compiled to `= 4767` — the NPC of that name, which no held
  * obj can ever equal — so Eadgar's Ruse could not dry its troll thistle by any
  * click sequence and answered "You can't cook that." instead. `last_useitem`

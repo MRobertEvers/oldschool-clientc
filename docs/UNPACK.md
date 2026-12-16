@@ -6,7 +6,7 @@ server does." and "_unpack is just the raw dump".
 
 **The dump is not kept by git** (the owner, 2026-12-15: "54k files should not stay
 in _unpack. All files should have a home in the core folders. The _unpack files
-shouldn't even be checked into git."). `server/scripts/<rev>/_unpack/` is ignored by
+shouldn't even be checked into git."). `scripts/_unpack/<rev>/` is ignored by
 the content repository: every record of a committed revision has a home, no
 committed `.packsources` names a dump (tools/check_world_files.py fails on one once
 the dump is ignored), `cachepack organize` refuses a record resolved to `_unpack`
@@ -40,7 +40,7 @@ Ours differs in four ways, all forced by our tree:
 
 | | LostCity | ours |
 |---|---|---|
-| where | `scripts/_unpack/<rev>/all.<type>` | `server/scripts/<rev>/_unpack/all.<type>` (each revision's records live under its own `server/scripts/<rev>/`) |
+| where | `scripts/_unpack/<rev>/all.<type>` | `scripts/_unpack/<rev>/all.<type>` (each revision's records live under its own `scripts/<feature>/<rev>/`) |
 | names for new ids | always `type_id` | the cache's own gameval name when it has one, else `<type>_<id>` |
 | id tables | one `pack/<type>.pack` for the world | one per world and type, `pack/<world>/<type>.pack` (a revision is a world: `pack/osrs243/npc.pack`); each restates every name its world packs, and a new revision's starts as a copy of the previous one's |
 | a revision's first dump | (none: LostCity is one world) | a full dump of every record, when a revision is unpacked on its own (osrs243 today) |
@@ -153,7 +153,7 @@ owner's checkout) and `cachepack=3rd/rscache/tools/cachepack/cachepack`.
 $cachepack unpack osrs243 cache.osrs243 --src $T
 ```
 
-writes `server/scripts/osrs243/_unpack/all.<type>` with EVERY record of the cache
+writes `scripts/_unpack/osrs243/all.<type>` with EVERY record of the cache
 (minus those `--organized` lists name), the id table only if an id lacked a name,
 and the stored order. On cache.osrs243 at content c026e9a4a7 (before every record
 had a home): 197,622 records in 20 files, 3.8 s on Linux; each file was byte for
@@ -169,7 +169,7 @@ cachepack unpack <rev> <cache> [<previous cache> [--previous-rev <rev>]] --src <
 ```
 
 - `<rev>` names the revision: its codec (the rscache registry), its folders
-  (`server/scripts/<rev>/`, its id table and order file), whatever revision the
+  (`scripts/<feature>/<rev>/`, its id table and order file), whatever revision the
   tree's `meta.ini` names. `meta.ini` is not written.
 - With `<previous cache>`: the comparison (only new records, `.merge`,
   `.removed`). The previous cache's records are decoded with the previous

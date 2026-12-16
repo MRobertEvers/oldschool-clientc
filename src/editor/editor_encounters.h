@@ -348,7 +348,7 @@ enum Editor_CombatTemplate
      *  bound explicitly so the step builder can grow it. */
     EDITOR_COMBAT_MELEE = 0,
     /** The tree's dark wizard's own `[ai_opplayer2]` body
-     *  (npc/scripts/dark_wizard.rs2), read from the content tree. */
+     *  (npc/osrs243/dark_wizard.rs2), read from the content tree. */
     EDITOR_COMBAT_CASTER,
     /** `~npc_rangeattack;` -- the generic, param-driven ranged swing
      *  (npc_combat_ranged.rs2; docs/NPC_WIKI_STATS_PLAN.md 0.4). */

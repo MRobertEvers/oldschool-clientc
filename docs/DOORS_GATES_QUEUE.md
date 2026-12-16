@@ -14,9 +14,9 @@ Coverage means one of five things now, in descending order of how OSRS-like
 the result is:
 
 1. **Paired in `doors.loc`/`doubledoors.loc`** — swings via the generic
-   `_door_closed`/`_door_opened` handlers (`doors/scripts/doors.rs2`) or,
+   `_door_closed`/`_door_opened` handlers (`doors/osrs243/doors.rs2`) or,
    for a confirmed two-leaf door, the `_door_left_*`/`_door_right_*`
-   handlers (`doors/scripts/doubledoors.rs2`, ported from LostCity, which
+   handlers (`doors/osrs243/doubledoors.rs2`, ported from LostCity, which
    also swings the opposite leaf). This is what a real door does.
 1b. **Self-staging (`doors_selfstage.loc`)** — the same swing, for a door
    the cache gives no opened counterpart. It re-adds *itself* at the swung
@@ -26,12 +26,12 @@ the result is:
    itself does — the 239 gamepack keeps both on its scene loc and its menu
    builder applies them over the loctype's (deob class69/class108) — and it
    is why the walk-through bucket below is now fifteen rows rather than
-   182. `doors/scripts/doors_selfstage.rs2` has the full reasoning.
+   182. `doors/osrs243/doors_selfstage.rs2` has the full reasoning.
 2. **Bound to a named script** (`[oplocN,<name>]` somewhere in
-   `server/scripts`) — a quest, minigame, or skill-specific mechanism
-   (`skill_thieving/scripts/doors/locked_door.rs2`, `general_use/scripts/
+   `scripts`) — a quest, minigame, or skill-specific mechanism
+   (`skill_thieving/osrs243/doors/locked_door.rs2`, `general_use/osrs243/
    gates.rs2`, and so on).
-3. **Walk-through fallback** (`general_use/scripts/
+3. **Walk-through fallback** (`general_use/osrs243/
    door_walkthrough_fallback.rs2`) — what is left once (1b) has taken every
    door a swing is right for: a shape with no direction to swing in, an op
    that is not Open, or a puzzle/maze mechanism that moves its own door.
@@ -39,11 +39,11 @@ the result is:
    dead click. Same fallback this tree already used for
    memberfencegate_l/r, thieving locked doors, and several quests before
    this pass existed.
-4. **Eternal-lock fallback** (`general_use/scripts/
+4. **Eternal-lock fallback** (`general_use/osrs243/
    door_locked_fallback.rs2`) — same situation as (3), but the loc's own
    name says "locked" and letting the player through for free would be
    wrong. Responds "It's locked." and nothing else; several of these carry
-   a Pick-lock op that really wants `skill_thieving/configs/doors/
+   a Pick-lock op that really wants `skill_thieving/osrs243/doors/
    locked_door.dbrow` data (level, tool, success chance) this pass does not
    have the source for.
 5. **Correctly inert** (no Open/Close/Enter-style op) — decorative archway
@@ -80,8 +80,8 @@ tracked separately below rather than silently dropped.
 | 5185 | `fenk_door_arch_mirror` |  | 5 | op1=Open | blocked — placed on a non-wall shape [22], nothing to change into |
 | 2417 | `kr_opendoubledoor_l` | Large door | 2 | op1=Close | deferred — op1 is not Open |
 | 4465 | `castlewars_saradomin_sidedoor` | Door | 2 | op1=Unlock | deferred — op1 is not Open |
-| 11151 | `enakh_b+w_arm` | Door | 2 | op1=Open | owned by `server/scripts/osrs243/general_use/scripts` |
-| 11152 | `enakh_b+w_leg` | Door | 2 | op1=Open | owned by `server/scripts/osrs243/general_use/scripts` |
+| 11151 | `enakh_b+w_arm` | Door | 2 | op1=Open | owned by `scripts/general_use/osrs243` |
+| 11152 | `enakh_b+w_leg` | Door | 2 | op1=Open | owned by `scripts/general_use/osrs243` |
 | 2109 | `slayertower_door_arch` |  | 1 | op1=Open | blocked — placed on a non-wall shape [10], nothing to change into |
 | 2110 | `slayertower_door_arch_mirror` |  | 1 | op1=Open | blocked — placed on a non-wall shape [10], nothing to change into |
 | 3765 | `troll_celldoor_eadgar` | Cell Door | 1 | op1=Unlock | deferred — op1 is not Open |
@@ -97,12 +97,12 @@ tracked separately below rather than silently dropped.
 | 8960 | `dagannoth_pressure_door3` | Door | 1 | op1=Open | blocked — placed on a non-wall shape [10], nothing to change into |
 | 9038 | `tbwcu_bamboo_door_l` | Hardwood Grove Doors | 1 | op1=Open, op2=Quick-Pay(100) | deferred — carries a gated op (Quick-Pay(100)) |
 | 9039 | `tbwcu_bamboo_door_r` | Hardwood Grove Doors | 1 | op1=Open, op2=Quick-Pay(100) | deferred — carries a gated op (Quick-Pay(100)) |
-| 11057 | `enakh_door_k_sigil` | Door | 1 | op1=Open | owned by `server/scripts/osrs243/quests/quest_enakhraslament/configs` |
-| 11064 | `enakh_door_left_arm` | Door | 1 | op1=Open | owned by `server/scripts/osrs243/quests/quest_enakhraslament/configs` |
+| 11057 | `enakh_door_k_sigil` | Door | 1 | op1=Open | owned by `scripts/quests/quest_enakhraslament/osrs243` |
+| 11064 | `enakh_door_left_arm` | Door | 1 | op1=Open | owned by `scripts/quests/quest_enakhraslament/osrs243` |
 | 14974 | `mm_door_unopenable` | Bamboo Door | 1 | op1=Open | deferred — name says unopenable |
 | 14983 | `macro_maze_walllow_safe4` | Gate | 1 | op1=Open | deferred — name says maze |
 | 18359 | `slug2_dungeon_door_close` | Wall | 1 | op1=Push | deferred — op1 is not Open |
-| 19843 | `eaglepeak_gate` |  | 1 | op1=Open | owned by `server/scripts/osrs243/quests/quest_eaglepeak/scripts` |
+| 19843 | `eaglepeak_gate` |  | 1 | op1=Open | owned by `scripts/quests/quest_eaglepeak/osrs243` |
 | 20341 | `contact_barricade` | Gate | 1 | op1=Open | blocked — placed on a non-wall shape [10], nothing to change into |
 | 21068 | `peng_base_blast_door` | Door | 1 | op1=Open | blocked — placed on a non-wall shape [10], nothing to change into |
 | 21400 | `frisd_town_wall_door_locked` | Large door | 1 | op1=Open | deferred — name says locked |

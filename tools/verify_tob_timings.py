@@ -6,7 +6,7 @@
     tools/verify_tob_timings.py --ticklog build/quest_gate/<run>/ticklog.tsv \
         [--start-tick N | --start-mark REGEX [--anchor-offset -1]] [--mode hard] [--scale N]
 
-Every tick constant in `minigame_tob/configs/tob.constant` came from a plugin's
+Every tick constant in `minigame_tob/osrs243/tob.constant` came from a plugin's
 source, a wiki sentence, or somebody's guide. This measures them against what
 actually happened in real raids, which is the only source that cannot be out of
 date or misread.

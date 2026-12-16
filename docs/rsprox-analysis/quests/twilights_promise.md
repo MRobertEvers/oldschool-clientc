@@ -25,10 +25,10 @@ flight, bare `p_telejump` stairs, and no binding for any of the Varlamore townsf
 the recorder talked to.
 
 **Ours:** `quests/quest_twilightspromise/` (`twilightspromise.rs2`, `_knights.rs2`,
-`_colosseum.rs2`, `_teomat.rs2`, `_battle.rs2`), `skill_hunter/scripts/quetzal_transport.rs2`,
-`areas/area_varlamore/scripts/varlamore_people.rs2` (new), `skill_thieving/scripts/coin_pouch.rs2`
-(new), `sailing/scripts/boat_selection.rs2`, the shared frames `general/scripts/fade_move.rs2`
-and `general/scripts/cutscene_frame.rs2` (new), and the client fix in
+`_colosseum.rs2`, `_teomat.rs2`, `_battle.rs2`), `skill_hunter/osrs243/quetzal_transport.rs2`,
+`areas/area_varlamore/osrs243/varlamore_people.rs2` (new), `skill_thieving/osrs243/coin_pouch.rs2`
+(new), `sailing/osrs243/boat_selection.rs2`, the shared frames `general/osrs243/fade_move.rs2`
+and `general/osrs243/cutscene_frame.rs2` (new), and the client fix in
 `3rd/toridraw/toridraw_model_sprite.c`.
 
 ## The quetzal travel interface: a client bug (fixed)
@@ -278,7 +278,7 @@ per-player name the npc info then reuses; Azali's script sets `follower_obj` (44
 Ours: 877723697 (13393 << 16 | 49) and 28977 on the follow's tick, both -1 at the lock, as
 [1155] / [1236]. Other followers (pets) get 447 from the engine; their 448 is theirs to set.
 
-**The workbench (built, `sailing/scripts/shipwright_workbench.rs2`).** Index 3443 (rev 235,
+**The workbench (built, `sailing/osrs243/shipwright_workbench.rs2`).** Index 3443 (rev 235,
 Catherby) crafts at it 44 times: Craft opens "What would you like to craft?" "Hull parts."/
 "Repair kits." at L+2, the make-X menu the tick after; each craft is a 4-tick cycle
 (`human_poh_build` + `poh_build_wood`, the product and the line on the 4th tick): "You craft some

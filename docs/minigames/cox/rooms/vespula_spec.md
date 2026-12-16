@@ -1,13 +1,13 @@
 # Vespula — tick spec, rulings and content audit (2026-10-18)
 
 > **Layout note (2026-12-15).** Parts of this page predate the current content layout: every
-> record is now authored whole in one home under `server/scripts/<rev>/<area or feature>/configs/`,
+> record is now authored whole in one home under `scripts/<area or feature>/<rev>/`,
 > named by `pack/<world>/<type>.packsources` (docs/PACK_REVCONFIG.md, "The content layout as it is").
 > Where it names a `configs/<rev>/all.<type>` export, a `*.generated.<type>` layer or a tracked
 > `_unpack`, read the record in its home; a server-only param is a `server_param=` line.
 
 Unit `vespula` (COX_FINISH_PLAN.md R). Content: `OSRS-Content/osrs-content/
-server/scripts/osrs243/minigames/minigame_cox/scripts/cox_vespula.rs2`, Vespula blocks in
+scripts/minigames/minigame_cox/osrs243/cox_vespula.rs2`, Vespula blocks in
 `configs/cox.constant` / `cox.npc`. Solver plan: `vespula_solver.md`.
 
 **RECORDED DATA NOW OUTRANKS sections 3-7.** Three RSProx recordings of Jagex's

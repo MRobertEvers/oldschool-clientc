@@ -1,7 +1,7 @@
 # Twilight's Promise (wiki-pinned brief)
 
 Pinned 2026-10-03 for parity b56. Not a LostCity quest (2024). Quest dir
-`OSRS-Content/osrs-content/server/scripts/osrs243/quests/quest_twilightspromise/`, progress var
+`OSRS-Content/osrs-content/scripts/quests/quest_twilightspromise/osrs243/`, progress var
 `varbit_vmq2` (carrier `varp_vmq2_primary`, bits 0-6), complete = 50.
 
 ## Sources (wiki oldids, fetched through api.php)

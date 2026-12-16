@@ -1,257 +1,257 @@
 type	id	name	home_folder	home_file	confidence	reason
-mapelement	360	mapelement_360	areas/dorgeshkaan	configs/dorgeshkaan.mapelement	medium	label placed in dorgeshkaan
-mapelement	361	mapelement_361	areas/dorgeshkaan	configs/dorgeshkaan.mapelement	medium	label placed in dorgeshkaan
-mapelement	362	mapelement_362	areas/dorgeshkaan	configs/dorgeshkaan.mapelement	medium	Dorgesh-Kaan squares 43-44_83-85
-mapelement	363	mapelement_363	areas/dorgeshkaan	configs/dorgeshkaan.mapelement	medium	Dorgesh-Kaan squares 43-44_83-85
-mapelement	364	mapelement_364	areas/dorgeshkaan	configs/dorgeshkaan.mapelement	medium	Dorgesh-Kaan squares 43-44_83-85
-mapelement	365	mapelement_365	areas/dorgeshkaan	configs/dorgeshkaan.mapelement	medium	label placed in dorgeshkaan
-mapelement	366	mapelement_366	areas/dorgeshkaan	configs/dorgeshkaan.mapelement	medium	label placed in dorgeshkaan
-mapelement	367	mapelement_367	areas/dorgeshkaan	configs/dorgeshkaan.mapelement	medium	label placed in dorgeshkaan
-mapelement	368	mapelement_368	areas/dorgeshkaan	configs/dorgeshkaan.mapelement	medium	label placed in dorgeshkaan
-mapelement	369	mapelement_369	areas/dorgeshkaan	configs/dorgeshkaan.mapelement	medium	Dorgesh-Kaan squares 43-44_83-85
-mapelement	370	mapelement_370	areas/dorgeshkaan	configs/dorgeshkaan.mapelement	medium	Dorgesh-Kaan squares 43-44_83-85
-mapelement	371	mapelement_371	areas/area_dwarven_mines	configs/dwarven_mines.mapelement	low	dwarven mines top placement
-mapelement	372	mapelement_372	areas/area_falador	configs/falador.mapelement	low	top of several placements
-mapelement	373	mapelement_373	areas/area_dwarven_mines	configs/dwarven_mines.mapelement	medium	label placed in dwarven_mines
-mapelement	374	mapelement_374	areas/area_dwarven_mines	configs/dwarven_mines.mapelement	medium	Hammerspike/Boot are Dwarven Mine
-mapelement	375	mapelement_375	areas/area_dwarven_mines	configs/dwarven_mines.mapelement	medium	Hammerspike/Boot are Dwarven Mine
-mapelement	376	mapelement_376	areas/area_fremennik_slayer_cave	configs/fremennik_slayer_cave.mapelement	low	top of several placements
-mapelement	377	mapelement_377	areas/area_fremennik_slayer_cave	configs/fremennik_slayer_cave.mapelement	medium	label placed in fremennik_slayer_cave
-mapelement	378	mapelement_378	areas/area_fremennik_slayer_cave	configs/fremennik_slayer_cave.mapelement	medium	label placed in fremennik_slayer_cave
-mapelement	379	mapelement_379	areas/area_fremennik_slayer_cave	configs/fremennik_slayer_cave.mapelement	low	top of several placements
-mapelement	380	mapelement_380	areas/area_fremennik_slayer_cave	configs/fremennik_slayer_cave.mapelement	medium	label placed in fremennik_slayer_cave
-mapelement	381	mapelement_381	areas/area_fremennik_slayer_cave	configs/fremennik_slayer_cave.mapelement	medium	label placed in fremennik_slayer_cave
-mapelement	733	mapelement_733	quests/quest_eaglepeak	configs/eaglepeak.mapelement	high	quest start icon; users eaglepeak
-mapelement	382	mapelement_382	areas/area_fremennik_slayer_cave	configs/fremennik_slayer_cave.mapelement	medium	slayer cave monster label
-mapelement	383	mapelement_383	areas/area_fremennik_slayer_cave	configs/fremennik_slayer_cave.mapelement	medium	slayer cave monster label
-mapelement	388	mapelement_388	areas/area_kalphite	configs/kalphite.mapelement	medium	Kalphite Queen's chamber/soldiers/guardians
-mapelement	389	mapelement_389	areas/area_kalphite	configs/kalphite.mapelement	medium	Kalphite Queen's chamber/soldiers/guardians
-mapelement	390	mapelement_390	areas/area_kalphite	configs/kalphite.mapelement	medium	Kalphite Queen's chamber/soldiers/guardians
-mapelement	391	mapelement_391	areas/area_brimhaven	configs/brimhaven.mapelement	medium	Brimhaven Dungeon monster label
-mapelement	392	mapelement_392	areas/area_brimhaven	configs/brimhaven.mapelement	medium	Brimhaven Dungeon monster label
-mapelement	393	mapelement_393	areas/area_brimhaven	configs/brimhaven.mapelement	medium	Brimhaven Dungeon monster label
-mapelement	394	mapelement_394	areas/area_brimhaven	configs/brimhaven.mapelement	medium	Brimhaven Dungeon monster label
-mapelement	395	mapelement_395	areas/area_brimhaven	configs/brimhaven.mapelement	medium	Brimhaven Dungeon monster label
-mapelement	778	mapelement_778	quests/quest_lunardiplomacy	configs/lunardiplomacy.mapelement	high	quest start icon; users lunardiplomacy
-mapelement	396	mapelement_396	areas/area_brimhaven	configs/brimhaven.mapelement	medium	Brimhaven Dungeon monster label
-mapelement	397	mapelement_397	areas/area_brimhaven	configs/brimhaven.mapelement	medium	Brimhaven Dungeon monster label
-mapelement	398	mapelement_398	areas/area_brimhaven	configs/brimhaven.mapelement	medium	Brimhaven Dungeon monster label
-mapelement	399	mapelement_399	areas/area_brimhaven	configs/brimhaven.mapelement	medium	Brimhaven Dungeon monster label
-mapelement	401	mapelement_401	areas/area_brimhaven	configs/brimhaven.mapelement	medium	Brimhaven Dungeon monster label
-mapelement	402	mapelement_402	areas/area_brimhaven	configs/brimhaven.mapelement	medium	Brimhaven Dungeon monster label
-mapelement	403	mapelement_403	areas/area_brimhaven	configs/brimhaven.mapelement	medium	Brimhaven Dungeon monster label
-mapelement	404	mapelement_404	areas/area_taverly	configs/taverly.mapelement	low	black demons; taverly placement
-mapelement	405	mapelement_405	areas/area_misthalin_underground	configs/misthalin_underground.mapelement	low	top of several placements
-mapelement	406	mapelement_406	areas/area_misthalin_underground	configs/misthalin_underground.mapelement	low	skeletons; table order odd
-mapelement	407	mapelement_407	areas/area_keldagrim	configs/keldagrim.mapelement	medium	label placed in keldagrim
-mapelement	409	mapelement_409	areas/area_keldagrim	configs/keldagrim.mapelement	medium	label placed in keldagrim
-mapelement	411	mapelement_411	areas/area_keldagrim	configs/keldagrim.mapelement	medium	label placed in keldagrim
-mapelement	412	mapelement_412	areas/area_keldagrim	configs/keldagrim.mapelement	medium	label placed in keldagrim
-mapelement	413	mapelement_413	areas/area_trollheim	configs/trollheim.mapelement	low	top of several placements
-mapelement	414	mapelement_414	areas/area_tarn_razorlor	configs/tarn_razorlor.mapelement	medium	label placed in tarn_razorlor
-mapelement	415	mapelement_415	areas/area_tarn_razorlor	configs/tarn_razorlor.mapelement	medium	label placed in tarn_razorlor
-mapelement	416	mapelement_416	skill_runecraft	configs/skill_runecraft.mapelement	medium	Essence Mine is runecraft
-mapelement	418	mapelement_418	areas/area_northern_ocean_underground	configs/northern_ocean_underground.mapelement	medium	label placed in northern_ocean_underground
-mapelement	419	mapelement_419	minigames/minigame_ham_storerooms	configs/ham_storerooms.mapelement	medium	H.A.M. Cult storerooms
-mapelement	420	mapelement_420	areas/draynor	configs/draynor.mapelement	medium	Draynor sewers/manor basement
-mapelement	421	mapelement_421	areas/area_misthalin_underground	configs/misthalin_underground.mapelement	medium	label placed in misthalin_underground
-mapelement	422	mapelement_422	areas/area_misthalin_underground	configs/misthalin_underground.mapelement	medium	label placed in misthalin_underground
-mapelement	424	mapelement_424	areas/draynor	configs/draynor.mapelement	medium	Draynor sewers/manor basement
-mapelement	425	mapelement_425	areas/area_vt	configs/vt.mapelement	low	VTAM Corporation; vt area
-mapelement	426	mapelement_426	areas/area_misthalin_underground	configs/misthalin_underground.mapelement	low	top of several placements
-mapelement	427	mapelement_427	areas/area_misthalin_underground	configs/misthalin_underground.mapelement	medium	label placed in misthalin_underground
-mapelement	428	mapelement_428	areas/area_misthalin_underground	configs/misthalin_underground.mapelement	medium	label placed in misthalin_underground
-mapelement	431	mapelement_431	areas/area_lostcity	configs/lostcity.mapelement	medium	label placed in lostcity
-mapelement	432	mapelement_432	areas/area_misthalin_underground	configs/misthalin_underground.mapelement	low	hill giants; Edgeville dungeon
-mapelement	958	mapelement_958	quests/quest_deathontheisle	configs/deathontheisle.mapelement	high	quest start icon; users deathontheisle
-mapelement	434	mapelement_434	areas/area_misthalin_underground	configs/misthalin_underground.mapelement	medium	label placed in misthalin_underground
-mapelement	435	mapelement_435	areas/area_misthalin_underground	configs/misthalin_underground.mapelement	medium	label placed in misthalin_underground
-mapelement	436	mapelement_436	areas/area_misthalin_underground	configs/misthalin_underground.mapelement	medium	label placed in misthalin_underground
-mapelement	437	mapelement_437	areas/area_misthalin_underground	configs/misthalin_underground.mapelement	low	top of several placements
-mapelement	438	mapelement_438	areas/area_taverly	configs/taverly.mapelement	low	top of several placements
-mapelement	439	mapelement_439	areas/area_taverly	configs/taverly.mapelement	medium	label placed in taverly
-mapelement	440	mapelement_440	areas/area_misthalin_underground	configs/misthalin_underground.mapelement	medium	label placed in misthalin_underground
-mapelement	441	mapelement_441	areas/area_misthalin_underground	configs/misthalin_underground.mapelement	medium	label placed in misthalin_underground
-mapelement	442	mapelement_442	areas/area_misthalin_underground	configs/misthalin_underground.mapelement	low	top of several placements
-mapelement	443	mapelement_443	areas/area_misthalin_underground	configs/misthalin_underground.mapelement	medium	label placed in misthalin_underground
-mapelement	444	mapelement_444	areas/area_mole_hole	configs/mole_hole.mapelement	medium	label placed in mole_hole
-mapelement	446	mapelement_446	skill_agility	configs/skill_agility.mapelement	low	obstacle course; agility
-mapelement	447	mapelement_447	skill_agility	configs/skill_agility.mapelement	low	skullball course; agility
-mapelement	448	mapelement_448	minigames/game_mortton	configs/mortton.mapelement	low	top of several placements
-mapelement	449	mapelement_449	areas/area_morytania_underground	configs/morytania_underground.mapelement	medium	label placed in morytania_underground
-mapelement	450	mapelement_450	areas/area_slayer_tower	configs/slayer_tower.mapelement	medium	Slayer Tower monster label
-mapelement	451	mapelement_451	areas/area_slayer_tower	configs/slayer_tower.mapelement	medium	Slayer Tower monster label
-mapelement	452	mapelement_452	areas/area_slayer_tower	configs/slayer_tower.mapelement	medium	Slayer Tower monster label
-mapelement	453	mapelement_453	areas/area_slayer_tower	configs/slayer_tower.mapelement	medium	Slayer Tower monster label
-mapelement	454	mapelement_454	areas/area_stronghold_underground	configs/stronghold_underground.mapelement	medium	label placed in stronghold_underground
-mapelement	455	mapelement_455	areas/area_stronghold_underground	configs/stronghold_underground.mapelement	low	top of several placements
-mapelement	456	mapelement_456	areas/area_mos_leharmless	configs/mos_leharmless.mapelement	medium	label placed in mos_leharmless
-mapelement	457	mapelement_457	areas/area_ourania_altar	configs/ourania_altar.mapelement	low	top of several placements
-mapelement	458	mapelement_458	areas/area_ourania_altar	configs/ourania_altar.mapelement	medium	label placed in ourania_altar
-mapelement	459	mapelement_459	areas/area_stronghold	configs/stronghold.mapelement	medium	Stronghold of Security floors
-mapelement	460	mapelement_460	areas/area_stronghold	configs/stronghold.mapelement	medium	Stronghold of Security floors
-mapelement	461	mapelement_461	areas/area_stronghold	configs/stronghold.mapelement	medium	Stronghold of Security floors
-mapelement	462	mapelement_462	areas/area_stronghold	configs/stronghold.mapelement	medium	Stronghold of Security floors
-mapelement	463	mapelement_463	areas/area_stronghold	configs/stronghold.mapelement	medium	Stronghold of Security floors
-mapelement	464	mapelement_464	areas/area_stronghold	configs/stronghold.mapelement	medium	Stronghold of Security floors
-mapelement	465	mapelement_465	areas/area_stronghold	configs/stronghold.mapelement	medium	Stronghold of Security floors
-mapelement	466	mapelement_466	areas/area_stronghold	configs/stronghold.mapelement	medium	Stronghold of Security floors
-mapelement	467	mapelement_467	areas/area_taverly	configs/taverly.mapelement	medium	label placed in taverly
-mapelement	469	mapelement_469	areas/area_stronghold_underground	configs/stronghold_underground.mapelement	low	top of several placements
-mapelement	470	mapelement_470	areas/area_taverly	configs/taverly.mapelement	medium	label placed in taverly
-mapelement	471	mapelement_471	areas/area_taverly	configs/taverly.mapelement	low	top of several placements
-mapelement	472	mapelement_472	areas/area_wilderness	configs/wilderness.mapelement	medium	label placed in wilderness
-mapelement	474	mapelement_474	areas/area_taverly	configs/taverly.mapelement	low	top of several placements
-mapelement	475	mapelement_475	areas/area_taverly	configs/taverly.mapelement	low	top of several placements
-mapelement	476	mapelement_476	areas/area_taverly	configs/taverly.mapelement	low	top of several placements
-mapelement	477	mapelement_477	areas/area_taverly	configs/taverly.mapelement	medium	label placed in taverly
-mapelement	478	mapelement_478	areas/area_taverly	configs/taverly.mapelement	low	Taverley dungeon; square 44_156
-mapelement	479	mapelement_479	areas/area_taverly	configs/taverly.mapelement	low	Cyclopes; follows 478
-mapelement	480	mapelement_480	areas/area_asgarnia_ice_cave	configs/asgarnia_ice_cave.mapelement	medium	Ice Queen's lair in ice dungeon
-mapelement	481	mapelement_481	areas/heroes_guild	configs/heroes_guild.mapelement	medium	Fountain of Heroes
-mapelement	482	mapelement_482	areas/area_taverly	configs/taverly.mapelement	medium	label placed in taverly
-mapelement	483	mapelement_483	areas/area_taverly	configs/taverly.mapelement	medium	label placed in taverly
-mapelement	485	mapelement_485	minigames/minigame_cerberus	configs/cerberus.mapelement	low	hellhound dog; near cerberus ids
-mapelement	486	mapelement_486	areas/area_tolnas_rift	configs/tolnas_rift.mapelement	medium	label placed in tolnas_rift
-mapelement	487	mapelement_487	areas/area_tolnas_rift	configs/tolnas_rift.mapelement	medium	label placed in tolnas_rift
-mapelement	488	mapelement_488	areas/area_tolnas_rift	configs/tolnas_rift.mapelement	medium	label placed in tolnas_rift
-mapelement	489	mapelement_489	areas/area_tolnas_rift	configs/tolnas_rift.mapelement	medium	label placed in tolnas_rift
-mapelement	886	mapelement_886	minigames/game_bountyhunter	configs/bountyhunter.mapelement	medium	Bounty Hunter label; near
-mapelement	490	mapelement_490	areas/area_trollheim	configs/trollheim.mapelement	medium	Trollheim troll dungeon labels
-mapelement	491	mapelement_491	areas/area_trollheim	configs/trollheim.mapelement	medium	Trollheim troll dungeon labels
-mapelement	492	mapelement_492	areas/area_trollheim	configs/trollheim.mapelement	medium	Trollheim troll dungeon labels
-mapelement	493	mapelement_493	areas/area_mor_ul_rek	configs/mor_ul_rek.mapelement	medium	label placed in mor_ul_rek
-mapelement	495	mapelement_495	areas/area_waterbirth_island	configs/waterbirth_island.mapelement	medium	Waterbirth dungeon sub-levels and monsters
-mapelement	496	mapelement_496	areas/area_waterbirth_island	configs/waterbirth_island.mapelement	medium	Waterbirth dungeon sub-levels and monsters
-mapelement	497	mapelement_497	areas/area_waterbirth_island	configs/waterbirth_island.mapelement	medium	Waterbirth dungeon sub-levels and monsters
-mapelement	498	mapelement_498	areas/area_waterbirth_island	configs/waterbirth_island.mapelement	medium	Waterbirth dungeon sub-levels and monsters
-mapelement	499	mapelement_499	areas/area_waterbirth_island	configs/waterbirth_island.mapelement	medium	Waterbirth dungeon sub-levels and monsters
-mapelement	500	mapelement_500	areas/area_waterbirth_island	configs/waterbirth_island.mapelement	medium	Waterbirth dungeon sub-levels and monsters
-mapelement	501	mapelement_501	areas/area_waterbirth_island	configs/waterbirth_island.mapelement	medium	Waterbirth dungeon sub-levels and monsters
-mapelement	502	mapelement_502	areas/area_waterbirth_island	configs/waterbirth_island.mapelement	medium	Waterbirth dungeon sub-levels and monsters
-mapelement	503	mapelement_503	areas/area_waterbirth_island	configs/waterbirth_island.mapelement	medium	Waterbirth dungeon sub-levels and monsters
-mapelement	504	mapelement_504	areas/area_waterbirth_island	configs/waterbirth_island.mapelement	medium	Waterbirth dungeon sub-levels and monsters
-mapelement	505	mapelement_505	areas/area_waterbirth_island	configs/waterbirth_island.mapelement	medium	Waterbirth dungeon sub-levels and monsters
-mapelement	506	mapelement_506	areas/area_waterbirth_island	configs/waterbirth_island.mapelement	medium	Waterbirth dungeon sub-levels and monsters
-mapelement	508	mapelement_508	areas/area_wilderness	configs/wilderness.mapelement	medium	label placed in wilderness
-mapelement	509	mapelement_509	skill_agility	configs/skill_agility.mapelement	medium	wilderness agility course spikes
-mapelement	511	mapelement_511	bosses/boss_wilderness_singles	configs/wilderness_singles.mapelement	medium	King Black Dragon lair
-mapelement	513	mapelement_513	areas/area_yanille	configs/yanille.mapelement	medium	label placed in yanille
-mapelement	514	mapelement_514	areas/area_yanille	configs/yanille.mapelement	medium	label placed in yanille
-mapelement	516	mapelement_516	areas/area_lostcity	configs/lostcity.mapelement	medium	label placed in lostcity
-mapelement	517	mapelement_517	areas/area_lostcity	configs/lostcity.mapelement	medium	label placed in lostcity
-mapelement	518	mapelement_518	areas/area_lostcity	configs/lostcity.mapelement	medium	label placed in lostcity
-mapelement	519	mapelement_519	areas/area_lostcity	configs/lostcity.mapelement	medium	label placed in lostcity
-mapelement	521	mapelement_521	areas/area_lostcity	configs/lostcity.mapelement	medium	label placed in lostcity
-mapelement	522	mapelement_522	areas/area_stronghold_underground	configs/stronghold_underground.mapelement	medium	label placed in stronghold_underground
-mapelement	523	mapelement_523	minigames/minigame_chasm_of_fire	configs/chasm_of_fire.mapelement	medium	Voice of Yama; chasm of fire
-mapelement	524	mapelement_524	areas/area_kourend_underground	configs/kourend_underground.mapelement	medium	label placed in kourend_underground
-mapelement	525	mapelement_525	areas/area_kourend_underground	configs/kourend_underground.mapelement	medium	label placed in kourend_underground
-mapelement	526	mapelement_526	areas/area_kourend_underground	configs/kourend_underground.mapelement	medium	label placed in kourend_underground
-mapelement	527	mapelement_527	areas/area_kourend_underground	configs/kourend_underground.mapelement	medium	label placed in kourend_underground
-mapelement	528	mapelement_528	areas/area_prifddinas	configs/prifddinas.mapelement	medium	label placed in prifddinas
-mapelement	529	mapelement_529	areas/area_kourend_underground	configs/kourend_underground.mapelement	medium	label placed in kourend_underground
-mapelement	530	mapelement_530	areas/area_wilderness	configs/wilderness.mapelement	low	top of several placements
-mapelement	783	mapelement_783	quests/quest_mm	configs/mm.mapelement	high	quest start icon; users mm
-mapelement	531	mapelement_531	areas/area_kourend_underground	configs/kourend_underground.mapelement	medium	label placed in kourend_underground
-mapelement	532	mapelement_532	areas/area_kourend_underground	configs/kourend_underground.mapelement	medium	label placed in kourend_underground
-mapelement	533	mapelement_533	areas/area_kourend_underground	configs/kourend_underground.mapelement	medium	label placed in kourend_underground
-mapelement	536	mapelement_536	areas/area_kebos_underground	configs/kebos_underground.mapelement	medium	label placed in kebos_underground
-mapelement	537	mapelement_537	areas/area_fossil_island	configs/fossil_island.mapelement	medium	label placed in fossil_island
-mapelement	538	mapelement_538	areas/area_fossil_island	configs/fossil_island.mapelement	medium	label placed in fossil_island
-mapelement	539	mapelement_539	areas/area_fossil_island	configs/fossil_island.mapelement	medium	label placed in fossil_island
-mapelement	541	mapelement_541	areas/area_fossil_island	configs/fossil_island.mapelement	medium	label placed in fossil_island
-mapelement	542	mapelement_542	areas/area_fossil_island	configs/fossil_island.mapelement	medium	label placed in fossil_island
-mapelement	543	mapelement_543	areas/area_fossil_island	configs/fossil_island.mapelement	medium	label placed in fossil_island
-mapelement	545	mapelement_545	areas/area_fossil_island	configs/fossil_island.mapelement	high	label placed in fossil_island
-mapelement	546	mapelement_546	areas/area_fossil_island	configs/fossil_island.mapelement	medium	The Warrens on Fossil Island
-mapelement	547	mapelement_547	areas/area_fossil_island	configs/fossil_island.mapelement	high	label placed in fossil_island
-mapelement	258	mapelement_258	areas/area_burgh_de_rott	configs/burgh_de_rott.mapelement	medium	label placed in burgh_de_rott
-mapelement	548	mapelement_548	areas/area_fossil_island	configs/fossil_island.mapelement	high	label placed in fossil_island
-mapelement	549	mapelement_549	areas/area_fossil_island	configs/fossil_island.mapelement	high	label placed in fossil_island
-mapelement	550	mapelement_550	areas/area_fossil_island	configs/fossil_island.mapelement	high	label placed in fossil_island
-mapelement	551	mapelement_551	areas/area_kourend_underground	configs/kourend_underground.mapelement	medium	label placed in kourend_underground
-mapelement	553	mapelement_553	areas/area_asgarnia_ice_cave	configs/asgarnia_ice_cave.mapelement	low	top of several placements
-mapelement	554	mapelement_554	areas/area_morytania_underground	configs/morytania_underground.mapelement	low	top of several placements
-mapelement	556	mapelement_556	areas/area_wilderness	configs/wilderness.mapelement	medium	label placed in wilderness
-mapelement	560	mapelement_560	areas/area_ancient_cavern	configs/ancient_cavern.mapelement	medium	Ancient Cavern squares 28_83-84
-mapelement	561	mapelement_561	areas/area_feldip_underground	configs/feldip_underground.mapelement	medium	label placed in feldip_underground
-mapelement	562	mapelement_562	areas/area_feldip_underground	configs/feldip_underground.mapelement	low	chinchompas; square 31_141
-mapelement	563	mapelement_563	areas/area_feldip_underground	configs/feldip_underground.mapelement	medium	label placed in feldip_underground
-mapelement	564	mapelement_564	areas/area_feldip_underground	configs/feldip_underground.mapelement	medium	label placed in feldip_underground
-mapelement	566	mapelement_566	areas/area_fremennik_isles	configs/fremennik_isles.mapelement	low	Ungael island; square 35_63
-mapelement	568	mapelement_568	areas/area_shayzien	configs/shayzien.mapelement	medium	label placed in shayzien
-mapelement	569	mapelement_569	areas/area_piscarilius	configs/piscarilius.mapelement	medium	label placed in piscarilius
-mapelement	570	mapelement_570	areas/area_kingstown	configs/kingstown.mapelement	medium	label placed in kingstown
-mapelement	575	mapelement_575	minigames/minigame_tob	configs/tob.mapelement	low	Ver Sinhaza hosts Theatre of Blood
-mapelement	580	mapelement_580	areas/area_northern_ocean_underground	configs/northern_ocean_underground.mapelement	medium	label placed in northern_ocean_underground
-mapelement	587	mapelement_587	general	configs/map_icons.mapelement	medium	icon used by general locs
-mapelement	588	mapelement_588	general	configs/map_icons.mapelement	medium	icon used by general locs
-mapelement	589	mapelement_589	general	configs/map_icons.mapelement	medium	icon used by general locs
-mapelement	590	mapelement_590	general	configs/map_icons.mapelement	medium	icon used by general locs
-mapelement	591	mapelement_591	areas/draynor	configs/draynor.mapelement	medium	only user is a loc there
-mapelement	592	mapelement_592	areas/draynor	configs/draynor.mapelement	medium	only user is a loc there
-mapelement	593	mapelement_593	quests	configs/quests.mapelement	medium	generic quest start/shop icon loc
-mapelement	594	mapelement_594	areas/varrock	configs/varrock.mapelement	medium	only user is a loc there
-mapelement	595	mapelement_595	general	configs/map_icons.mapelement	medium	icon used by general locs
-mapelement	596	mapelement_596	general	configs/map_icons.mapelement	low	unused icon; neighbours general
-mapelement	597	mapelement_597	general	configs/map_icons.mapelement	medium	icon used by general locs
-mapelement	598	mapelement_598	general	configs/map_icons.mapelement	low	unused icon; neighbours general
-mapelement	599	mapelement_599	areas/draynor	configs/draynor.mapelement	medium	only user is a loc there
-mapelement	600	mapelement_600	general	configs/map_icons.mapelement	medium	icon used by general locs
-mapelement	606	mapelement_606	areas/area_kebos	configs/kebos.mapelement	medium	label placed in kebos
-mapelement	607	mapelement_607	areas/area_kebos	configs/kebos.mapelement	medium	label placed in kebos
-mapelement	609	mapelement_609	areas/area_kebos	configs/kebos.mapelement	high	label placed in kebos
-mapelement	610	mapelement_610	areas/area_kebos	configs/kebos.mapelement	high	label placed in kebos
-mapelement	611	mapelement_611	areas/area_kebos_underground	configs/kebos_underground.mapelement	medium	label placed in kebos_underground
-mapelement	612	mapelement_612	areas/area_kebos_underground	configs/kebos_underground.mapelement	low	Karuulm/hydra cave squares x18-20
-mapelement	613	mapelement_613	areas/area_kebos_underground	configs/kebos_underground.mapelement	medium	label placed in kebos_underground
-mapelement	615	mapelement_615	areas/area_kebos_underground	configs/kebos_underground.mapelement	low	Karuulm/hydra cave squares x18-20
-mapelement	616	mapelement_616	areas/area_kebos_underground	configs/kebos_underground.mapelement	medium	label placed in kebos_underground
-mapelement	618	mapelement_618	areas/area_kebos_underground	configs/kebos_underground.mapelement	low	Karuulm/hydra cave squares x18-20
-mapelement	622	mapelement_622	areas/area_wilderness	configs/wilderness.mapelement	medium	label placed in wilderness
-mapelement	624	mapelement_624	areas/area_seers	configs/seers.mapelement	low	River Dougne; square 39_53
-mapelement	625	mapelement_625	areas/area_piscarilius	configs/piscarilius.mapelement	medium	label placed in piscarilius
-mapelement	626	mapelement_626	areas/area_forthos	configs/forthos.mapelement	medium	label placed in forthos
-mapelement	627	mapelement_627	areas/area_forthos	configs/forthos.mapelement	medium	label placed in forthos
-mapelement	628	mapelement_628	areas/area_forthos	configs/forthos.mapelement	medium	label placed in forthos
-mapelement	630	mapelement_630	skill_runecraft	configs/skill_runecraft.mapelement	medium	runecraft icon loc
-mapelement	631	mapelement_631	general	configs/map_icons.mapelement	medium	icon used by general locs
-mapelement	632	mapelement_632	areas/area_prifddinas	configs/prifddinas.mapelement	medium	label placed in prifddinas
-mapelement	636	mapelement_636	areas/area_tirannwn	configs/tirannwn.mapelement	low	top of several placements
-mapelement	638	mapelement_638	areas/area_last_man_standing	configs/last_man_standing.mapelement	high	label placed in last_man_standing
-mapelement	639	mapelement_639	areas/area_last_man_standing	configs/last_man_standing.mapelement	high	label placed in last_man_standing
-mapelement	640	mapelement_640	areas/area_last_man_standing	configs/last_man_standing.mapelement	high	label placed in last_man_standing
-mapelement	641	mapelement_641	areas/area_last_man_standing	configs/last_man_standing.mapelement	high	label placed in last_man_standing
-mapelement	642	mapelement_642	areas/area_last_man_standing	configs/last_man_standing.mapelement	high	label placed in last_man_standing
-mapelement	643	mapelement_643	areas/area_last_man_standing	configs/last_man_standing.mapelement	medium	LMS map label; neighbours
-mapelement	644	mapelement_644	areas/area_northern_ocean_underground	configs/northern_ocean_underground.mapelement	medium	label placed in northern_ocean_underground
-mapelement	645	mapelement_645	seasonal	configs/seasonal.mapelement	low	near ids seasonal; c176
-mapelement	646	mapelement_646	areas/area_morytania_underground	configs/morytania_underground.mapelement	medium	label placed in morytania_underground
-mapelement	648	mapelement_648	areas/area_morytania_underground	configs/morytania_underground.mapelement	medium	label placed in morytania_underground
-mapelement	649	mapelement_649	areas/area_prifddinas	configs/prifddinas.mapelement	medium	label placed in prifddinas
-mapelement	650	mapelement_650	skill_hunter	configs/skill_hunter.mapelement	medium	hunter icon loc
-mapelement	651	mapelement_651	minigames/minigame_tob	configs/tob.mapelement	low	Icyene graveyard by Ver Sinhaza
-mapelement	652	mapelement_652	general	configs/map_icons.mapelement	medium	icon used by general locs
-mapelement	653	mapelement_653	areas/area_taverly	configs/taverly.mapelement	low	top of several placements
-mapelement	655	mapelement_655	areas/area_desert	configs/desert.mapelement	medium	label placed in desert
-mapelement	656	mapelement_656	areas/area_falador	configs/falador.mapelement	medium	Falador landmark; squares 45-47_51-52
-mapelement	657	mapelement_657	areas/area_misthalin_underground	configs/misthalin_underground.mapelement	medium	label placed in misthalin_underground
-mapelement	668	mapelement_668	areas/area_kourend_underground	configs/kourend_underground.mapelement	low	dragons; square 35_144 unplaced
-mapelement	669	mapelement_669	areas/area_last_man_standing	configs/last_man_standing.mapelement	medium	label placed in last_man_standing
-mapelement	670	mapelement_670	areas/area_last_man_standing	configs/last_man_standing.mapelement	medium	label placed in last_man_standing
-mapelement	671	mapelement_671	areas/area_last_man_standing	configs/last_man_standing.mapelement	medium	label placed in last_man_standing
-mapelement	672	mapelement_672	areas/area_last_man_standing	configs/last_man_standing.mapelement	medium	label placed in last_man_standing
-mapelement	673	mapelement_673	areas/area_last_man_standing	configs/last_man_standing.mapelement	medium	label placed in last_man_standing
-mapelement	674	mapelement_674	areas/area_last_man_standing	configs/last_man_standing.mapelement	medium	label placed in last_man_standing
-mapelement	675	mapelement_675	areas/area_last_man_standing	configs/last_man_standing.mapelement	medium	label placed in last_man_standing
-mapelement	676	mapelement_676	areas/area_last_man_standing	configs/last_man_standing.mapelement	medium	label placed in last_man_standing
-mapelement	677	mapelement_677	areas/area_last_man_standing	configs/last_man_standing.mapelement	medium	label placed in last_man_standing
-mapelement	678	mapelement_678	areas/area_last_man_standing	configs/last_man_standing.mapelement	medium	label placed in last_man_standing
-mapelement	679	mapelement_679	areas/area_last_man_standing	configs/last_man_standing.mapelement	medium	label placed in last_man_standing
-mapelement	680	mapelement_680	minigames/minigame_soul_wars	configs/soul_wars.mapelement	low	near ids only
-mapelement	681	mapelement_681	areas/area_desert	configs/desert.mapelement	medium	label placed in desert
-mapelement	682	mapelement_682	areas/area_karamja	configs/karamja.mapelement	low	Sea Spirit Dock south Karamja
-mapelement	685	mapelement_685	areas/area_camdozaal	configs/camdozaal.mapelement	high	label placed in camdozaal
-mapelement	686	mapelement_686	areas/area_camdozaal	configs/camdozaal.mapelement	high	label placed in camdozaal
-mapelement	687	mapelement_687	areas/area_camdozaal	configs/camdozaal.mapelement	high	label placed in camdozaal
+mapelement	360	mapelement_360	areas/dorgeshkaan	dorgeshkaan.mapelement	medium	label placed in dorgeshkaan
+mapelement	361	mapelement_361	areas/dorgeshkaan	dorgeshkaan.mapelement	medium	label placed in dorgeshkaan
+mapelement	362	mapelement_362	areas/dorgeshkaan	dorgeshkaan.mapelement	medium	Dorgesh-Kaan squares 43-44_83-85
+mapelement	363	mapelement_363	areas/dorgeshkaan	dorgeshkaan.mapelement	medium	Dorgesh-Kaan squares 43-44_83-85
+mapelement	364	mapelement_364	areas/dorgeshkaan	dorgeshkaan.mapelement	medium	Dorgesh-Kaan squares 43-44_83-85
+mapelement	365	mapelement_365	areas/dorgeshkaan	dorgeshkaan.mapelement	medium	label placed in dorgeshkaan
+mapelement	366	mapelement_366	areas/dorgeshkaan	dorgeshkaan.mapelement	medium	label placed in dorgeshkaan
+mapelement	367	mapelement_367	areas/dorgeshkaan	dorgeshkaan.mapelement	medium	label placed in dorgeshkaan
+mapelement	368	mapelement_368	areas/dorgeshkaan	dorgeshkaan.mapelement	medium	label placed in dorgeshkaan
+mapelement	369	mapelement_369	areas/dorgeshkaan	dorgeshkaan.mapelement	medium	Dorgesh-Kaan squares 43-44_83-85
+mapelement	370	mapelement_370	areas/dorgeshkaan	dorgeshkaan.mapelement	medium	Dorgesh-Kaan squares 43-44_83-85
+mapelement	371	mapelement_371	areas/area_dwarven_mines	dwarven_mines.mapelement	low	dwarven mines top placement
+mapelement	372	mapelement_372	areas/area_falador	falador.mapelement	low	top of several placements
+mapelement	373	mapelement_373	areas/area_dwarven_mines	dwarven_mines.mapelement	medium	label placed in dwarven_mines
+mapelement	374	mapelement_374	areas/area_dwarven_mines	dwarven_mines.mapelement	medium	Hammerspike/Boot are Dwarven Mine
+mapelement	375	mapelement_375	areas/area_dwarven_mines	dwarven_mines.mapelement	medium	Hammerspike/Boot are Dwarven Mine
+mapelement	376	mapelement_376	areas/area_fremennik_slayer_cave	fremennik_slayer_cave.mapelement	low	top of several placements
+mapelement	377	mapelement_377	areas/area_fremennik_slayer_cave	fremennik_slayer_cave.mapelement	medium	label placed in fremennik_slayer_cave
+mapelement	378	mapelement_378	areas/area_fremennik_slayer_cave	fremennik_slayer_cave.mapelement	medium	label placed in fremennik_slayer_cave
+mapelement	379	mapelement_379	areas/area_fremennik_slayer_cave	fremennik_slayer_cave.mapelement	low	top of several placements
+mapelement	380	mapelement_380	areas/area_fremennik_slayer_cave	fremennik_slayer_cave.mapelement	medium	label placed in fremennik_slayer_cave
+mapelement	381	mapelement_381	areas/area_fremennik_slayer_cave	fremennik_slayer_cave.mapelement	medium	label placed in fremennik_slayer_cave
+mapelement	733	mapelement_733	quests/quest_eaglepeak	eaglepeak.mapelement	high	quest start icon; users eaglepeak
+mapelement	382	mapelement_382	areas/area_fremennik_slayer_cave	fremennik_slayer_cave.mapelement	medium	slayer cave monster label
+mapelement	383	mapelement_383	areas/area_fremennik_slayer_cave	fremennik_slayer_cave.mapelement	medium	slayer cave monster label
+mapelement	388	mapelement_388	areas/area_kalphite	kalphite.mapelement	medium	Kalphite Queen's chamber/soldiers/guardians
+mapelement	389	mapelement_389	areas/area_kalphite	kalphite.mapelement	medium	Kalphite Queen's chamber/soldiers/guardians
+mapelement	390	mapelement_390	areas/area_kalphite	kalphite.mapelement	medium	Kalphite Queen's chamber/soldiers/guardians
+mapelement	391	mapelement_391	areas/area_brimhaven	brimhaven.mapelement	medium	Brimhaven Dungeon monster label
+mapelement	392	mapelement_392	areas/area_brimhaven	brimhaven.mapelement	medium	Brimhaven Dungeon monster label
+mapelement	393	mapelement_393	areas/area_brimhaven	brimhaven.mapelement	medium	Brimhaven Dungeon monster label
+mapelement	394	mapelement_394	areas/area_brimhaven	brimhaven.mapelement	medium	Brimhaven Dungeon monster label
+mapelement	395	mapelement_395	areas/area_brimhaven	brimhaven.mapelement	medium	Brimhaven Dungeon monster label
+mapelement	778	mapelement_778	quests/quest_lunardiplomacy	lunardiplomacy.mapelement	high	quest start icon; users lunardiplomacy
+mapelement	396	mapelement_396	areas/area_brimhaven	brimhaven.mapelement	medium	Brimhaven Dungeon monster label
+mapelement	397	mapelement_397	areas/area_brimhaven	brimhaven.mapelement	medium	Brimhaven Dungeon monster label
+mapelement	398	mapelement_398	areas/area_brimhaven	brimhaven.mapelement	medium	Brimhaven Dungeon monster label
+mapelement	399	mapelement_399	areas/area_brimhaven	brimhaven.mapelement	medium	Brimhaven Dungeon monster label
+mapelement	401	mapelement_401	areas/area_brimhaven	brimhaven.mapelement	medium	Brimhaven Dungeon monster label
+mapelement	402	mapelement_402	areas/area_brimhaven	brimhaven.mapelement	medium	Brimhaven Dungeon monster label
+mapelement	403	mapelement_403	areas/area_brimhaven	brimhaven.mapelement	medium	Brimhaven Dungeon monster label
+mapelement	404	mapelement_404	areas/area_taverly	taverly.mapelement	low	black demons; taverly placement
+mapelement	405	mapelement_405	areas/area_misthalin_underground	misthalin_underground.mapelement	low	top of several placements
+mapelement	406	mapelement_406	areas/area_misthalin_underground	misthalin_underground.mapelement	low	skeletons; table order odd
+mapelement	407	mapelement_407	areas/area_keldagrim	keldagrim.mapelement	medium	label placed in keldagrim
+mapelement	409	mapelement_409	areas/area_keldagrim	keldagrim.mapelement	medium	label placed in keldagrim
+mapelement	411	mapelement_411	areas/area_keldagrim	keldagrim.mapelement	medium	label placed in keldagrim
+mapelement	412	mapelement_412	areas/area_keldagrim	keldagrim.mapelement	medium	label placed in keldagrim
+mapelement	413	mapelement_413	areas/area_trollheim	trollheim.mapelement	low	top of several placements
+mapelement	414	mapelement_414	areas/area_tarn_razorlor	tarn_razorlor.mapelement	medium	label placed in tarn_razorlor
+mapelement	415	mapelement_415	areas/area_tarn_razorlor	tarn_razorlor.mapelement	medium	label placed in tarn_razorlor
+mapelement	416	mapelement_416	skill_runecraft	skill_runecraft.mapelement	medium	Essence Mine is runecraft
+mapelement	418	mapelement_418	areas/area_northern_ocean_underground	northern_ocean_underground.mapelement	medium	label placed in northern_ocean_underground
+mapelement	419	mapelement_419	minigames/minigame_ham_storerooms	ham_storerooms.mapelement	medium	H.A.M. Cult storerooms
+mapelement	420	mapelement_420	areas/draynor	draynor.mapelement	medium	Draynor sewers/manor basement
+mapelement	421	mapelement_421	areas/area_misthalin_underground	misthalin_underground.mapelement	medium	label placed in misthalin_underground
+mapelement	422	mapelement_422	areas/area_misthalin_underground	misthalin_underground.mapelement	medium	label placed in misthalin_underground
+mapelement	424	mapelement_424	areas/draynor	draynor.mapelement	medium	Draynor sewers/manor basement
+mapelement	425	mapelement_425	areas/area_vt	vt.mapelement	low	VTAM Corporation; vt area
+mapelement	426	mapelement_426	areas/area_misthalin_underground	misthalin_underground.mapelement	low	top of several placements
+mapelement	427	mapelement_427	areas/area_misthalin_underground	misthalin_underground.mapelement	medium	label placed in misthalin_underground
+mapelement	428	mapelement_428	areas/area_misthalin_underground	misthalin_underground.mapelement	medium	label placed in misthalin_underground
+mapelement	431	mapelement_431	areas/area_lostcity	lostcity.mapelement	medium	label placed in lostcity
+mapelement	432	mapelement_432	areas/area_misthalin_underground	misthalin_underground.mapelement	low	hill giants; Edgeville dungeon
+mapelement	958	mapelement_958	quests/quest_deathontheisle	deathontheisle.mapelement	high	quest start icon; users deathontheisle
+mapelement	434	mapelement_434	areas/area_misthalin_underground	misthalin_underground.mapelement	medium	label placed in misthalin_underground
+mapelement	435	mapelement_435	areas/area_misthalin_underground	misthalin_underground.mapelement	medium	label placed in misthalin_underground
+mapelement	436	mapelement_436	areas/area_misthalin_underground	misthalin_underground.mapelement	medium	label placed in misthalin_underground
+mapelement	437	mapelement_437	areas/area_misthalin_underground	misthalin_underground.mapelement	low	top of several placements
+mapelement	438	mapelement_438	areas/area_taverly	taverly.mapelement	low	top of several placements
+mapelement	439	mapelement_439	areas/area_taverly	taverly.mapelement	medium	label placed in taverly
+mapelement	440	mapelement_440	areas/area_misthalin_underground	misthalin_underground.mapelement	medium	label placed in misthalin_underground
+mapelement	441	mapelement_441	areas/area_misthalin_underground	misthalin_underground.mapelement	medium	label placed in misthalin_underground
+mapelement	442	mapelement_442	areas/area_misthalin_underground	misthalin_underground.mapelement	low	top of several placements
+mapelement	443	mapelement_443	areas/area_misthalin_underground	misthalin_underground.mapelement	medium	label placed in misthalin_underground
+mapelement	444	mapelement_444	areas/area_mole_hole	mole_hole.mapelement	medium	label placed in mole_hole
+mapelement	446	mapelement_446	skill_agility	skill_agility.mapelement	low	obstacle course; agility
+mapelement	447	mapelement_447	skill_agility	skill_agility.mapelement	low	skullball course; agility
+mapelement	448	mapelement_448	minigames/game_mortton	mortton.mapelement	low	top of several placements
+mapelement	449	mapelement_449	areas/area_morytania_underground	morytania_underground.mapelement	medium	label placed in morytania_underground
+mapelement	450	mapelement_450	areas/area_slayer_tower	slayer_tower.mapelement	medium	Slayer Tower monster label
+mapelement	451	mapelement_451	areas/area_slayer_tower	slayer_tower.mapelement	medium	Slayer Tower monster label
+mapelement	452	mapelement_452	areas/area_slayer_tower	slayer_tower.mapelement	medium	Slayer Tower monster label
+mapelement	453	mapelement_453	areas/area_slayer_tower	slayer_tower.mapelement	medium	Slayer Tower monster label
+mapelement	454	mapelement_454	areas/area_stronghold_underground	stronghold_underground.mapelement	medium	label placed in stronghold_underground
+mapelement	455	mapelement_455	areas/area_stronghold_underground	stronghold_underground.mapelement	low	top of several placements
+mapelement	456	mapelement_456	areas/area_mos_leharmless	mos_leharmless.mapelement	medium	label placed in mos_leharmless
+mapelement	457	mapelement_457	areas/area_ourania_altar	ourania_altar.mapelement	low	top of several placements
+mapelement	458	mapelement_458	areas/area_ourania_altar	ourania_altar.mapelement	medium	label placed in ourania_altar
+mapelement	459	mapelement_459	areas/area_stronghold	stronghold.mapelement	medium	Stronghold of Security floors
+mapelement	460	mapelement_460	areas/area_stronghold	stronghold.mapelement	medium	Stronghold of Security floors
+mapelement	461	mapelement_461	areas/area_stronghold	stronghold.mapelement	medium	Stronghold of Security floors
+mapelement	462	mapelement_462	areas/area_stronghold	stronghold.mapelement	medium	Stronghold of Security floors
+mapelement	463	mapelement_463	areas/area_stronghold	stronghold.mapelement	medium	Stronghold of Security floors
+mapelement	464	mapelement_464	areas/area_stronghold	stronghold.mapelement	medium	Stronghold of Security floors
+mapelement	465	mapelement_465	areas/area_stronghold	stronghold.mapelement	medium	Stronghold of Security floors
+mapelement	466	mapelement_466	areas/area_stronghold	stronghold.mapelement	medium	Stronghold of Security floors
+mapelement	467	mapelement_467	areas/area_taverly	taverly.mapelement	medium	label placed in taverly
+mapelement	469	mapelement_469	areas/area_stronghold_underground	stronghold_underground.mapelement	low	top of several placements
+mapelement	470	mapelement_470	areas/area_taverly	taverly.mapelement	medium	label placed in taverly
+mapelement	471	mapelement_471	areas/area_taverly	taverly.mapelement	low	top of several placements
+mapelement	472	mapelement_472	areas/area_wilderness	wilderness.mapelement	medium	label placed in wilderness
+mapelement	474	mapelement_474	areas/area_taverly	taverly.mapelement	low	top of several placements
+mapelement	475	mapelement_475	areas/area_taverly	taverly.mapelement	low	top of several placements
+mapelement	476	mapelement_476	areas/area_taverly	taverly.mapelement	low	top of several placements
+mapelement	477	mapelement_477	areas/area_taverly	taverly.mapelement	medium	label placed in taverly
+mapelement	478	mapelement_478	areas/area_taverly	taverly.mapelement	low	Taverley dungeon; square 44_156
+mapelement	479	mapelement_479	areas/area_taverly	taverly.mapelement	low	Cyclopes; follows 478
+mapelement	480	mapelement_480	areas/area_asgarnia_ice_cave	asgarnia_ice_cave.mapelement	medium	Ice Queen's lair in ice dungeon
+mapelement	481	mapelement_481	areas/heroes_guild	heroes_guild.mapelement	medium	Fountain of Heroes
+mapelement	482	mapelement_482	areas/area_taverly	taverly.mapelement	medium	label placed in taverly
+mapelement	483	mapelement_483	areas/area_taverly	taverly.mapelement	medium	label placed in taverly
+mapelement	485	mapelement_485	minigames/minigame_cerberus	cerberus.mapelement	low	hellhound dog; near cerberus ids
+mapelement	486	mapelement_486	areas/area_tolnas_rift	tolnas_rift.mapelement	medium	label placed in tolnas_rift
+mapelement	487	mapelement_487	areas/area_tolnas_rift	tolnas_rift.mapelement	medium	label placed in tolnas_rift
+mapelement	488	mapelement_488	areas/area_tolnas_rift	tolnas_rift.mapelement	medium	label placed in tolnas_rift
+mapelement	489	mapelement_489	areas/area_tolnas_rift	tolnas_rift.mapelement	medium	label placed in tolnas_rift
+mapelement	886	mapelement_886	minigames/game_bountyhunter	bountyhunter.mapelement	medium	Bounty Hunter label; near
+mapelement	490	mapelement_490	areas/area_trollheim	trollheim.mapelement	medium	Trollheim troll dungeon labels
+mapelement	491	mapelement_491	areas/area_trollheim	trollheim.mapelement	medium	Trollheim troll dungeon labels
+mapelement	492	mapelement_492	areas/area_trollheim	trollheim.mapelement	medium	Trollheim troll dungeon labels
+mapelement	493	mapelement_493	areas/area_mor_ul_rek	mor_ul_rek.mapelement	medium	label placed in mor_ul_rek
+mapelement	495	mapelement_495	areas/area_waterbirth_island	waterbirth_island.mapelement	medium	Waterbirth dungeon sub-levels and monsters
+mapelement	496	mapelement_496	areas/area_waterbirth_island	waterbirth_island.mapelement	medium	Waterbirth dungeon sub-levels and monsters
+mapelement	497	mapelement_497	areas/area_waterbirth_island	waterbirth_island.mapelement	medium	Waterbirth dungeon sub-levels and monsters
+mapelement	498	mapelement_498	areas/area_waterbirth_island	waterbirth_island.mapelement	medium	Waterbirth dungeon sub-levels and monsters
+mapelement	499	mapelement_499	areas/area_waterbirth_island	waterbirth_island.mapelement	medium	Waterbirth dungeon sub-levels and monsters
+mapelement	500	mapelement_500	areas/area_waterbirth_island	waterbirth_island.mapelement	medium	Waterbirth dungeon sub-levels and monsters
+mapelement	501	mapelement_501	areas/area_waterbirth_island	waterbirth_island.mapelement	medium	Waterbirth dungeon sub-levels and monsters
+mapelement	502	mapelement_502	areas/area_waterbirth_island	waterbirth_island.mapelement	medium	Waterbirth dungeon sub-levels and monsters
+mapelement	503	mapelement_503	areas/area_waterbirth_island	waterbirth_island.mapelement	medium	Waterbirth dungeon sub-levels and monsters
+mapelement	504	mapelement_504	areas/area_waterbirth_island	waterbirth_island.mapelement	medium	Waterbirth dungeon sub-levels and monsters
+mapelement	505	mapelement_505	areas/area_waterbirth_island	waterbirth_island.mapelement	medium	Waterbirth dungeon sub-levels and monsters
+mapelement	506	mapelement_506	areas/area_waterbirth_island	waterbirth_island.mapelement	medium	Waterbirth dungeon sub-levels and monsters
+mapelement	508	mapelement_508	areas/area_wilderness	wilderness.mapelement	medium	label placed in wilderness
+mapelement	509	mapelement_509	skill_agility	skill_agility.mapelement	medium	wilderness agility course spikes
+mapelement	511	mapelement_511	bosses/boss_wilderness_singles	wilderness_singles.mapelement	medium	King Black Dragon lair
+mapelement	513	mapelement_513	areas/area_yanille	yanille.mapelement	medium	label placed in yanille
+mapelement	514	mapelement_514	areas/area_yanille	yanille.mapelement	medium	label placed in yanille
+mapelement	516	mapelement_516	areas/area_lostcity	lostcity.mapelement	medium	label placed in lostcity
+mapelement	517	mapelement_517	areas/area_lostcity	lostcity.mapelement	medium	label placed in lostcity
+mapelement	518	mapelement_518	areas/area_lostcity	lostcity.mapelement	medium	label placed in lostcity
+mapelement	519	mapelement_519	areas/area_lostcity	lostcity.mapelement	medium	label placed in lostcity
+mapelement	521	mapelement_521	areas/area_lostcity	lostcity.mapelement	medium	label placed in lostcity
+mapelement	522	mapelement_522	areas/area_stronghold_underground	stronghold_underground.mapelement	medium	label placed in stronghold_underground
+mapelement	523	mapelement_523	minigames/minigame_chasm_of_fire	chasm_of_fire.mapelement	medium	Voice of Yama; chasm of fire
+mapelement	524	mapelement_524	areas/area_kourend_underground	kourend_underground.mapelement	medium	label placed in kourend_underground
+mapelement	525	mapelement_525	areas/area_kourend_underground	kourend_underground.mapelement	medium	label placed in kourend_underground
+mapelement	526	mapelement_526	areas/area_kourend_underground	kourend_underground.mapelement	medium	label placed in kourend_underground
+mapelement	527	mapelement_527	areas/area_kourend_underground	kourend_underground.mapelement	medium	label placed in kourend_underground
+mapelement	528	mapelement_528	areas/area_prifddinas	prifddinas.mapelement	medium	label placed in prifddinas
+mapelement	529	mapelement_529	areas/area_kourend_underground	kourend_underground.mapelement	medium	label placed in kourend_underground
+mapelement	530	mapelement_530	areas/area_wilderness	wilderness.mapelement	low	top of several placements
+mapelement	783	mapelement_783	quests/quest_mm	mm.mapelement	high	quest start icon; users mm
+mapelement	531	mapelement_531	areas/area_kourend_underground	kourend_underground.mapelement	medium	label placed in kourend_underground
+mapelement	532	mapelement_532	areas/area_kourend_underground	kourend_underground.mapelement	medium	label placed in kourend_underground
+mapelement	533	mapelement_533	areas/area_kourend_underground	kourend_underground.mapelement	medium	label placed in kourend_underground
+mapelement	536	mapelement_536	areas/area_kebos_underground	kebos_underground.mapelement	medium	label placed in kebos_underground
+mapelement	537	mapelement_537	areas/area_fossil_island	fossil_island.mapelement	medium	label placed in fossil_island
+mapelement	538	mapelement_538	areas/area_fossil_island	fossil_island.mapelement	medium	label placed in fossil_island
+mapelement	539	mapelement_539	areas/area_fossil_island	fossil_island.mapelement	medium	label placed in fossil_island
+mapelement	541	mapelement_541	areas/area_fossil_island	fossil_island.mapelement	medium	label placed in fossil_island
+mapelement	542	mapelement_542	areas/area_fossil_island	fossil_island.mapelement	medium	label placed in fossil_island
+mapelement	543	mapelement_543	areas/area_fossil_island	fossil_island.mapelement	medium	label placed in fossil_island
+mapelement	545	mapelement_545	areas/area_fossil_island	fossil_island.mapelement	high	label placed in fossil_island
+mapelement	546	mapelement_546	areas/area_fossil_island	fossil_island.mapelement	medium	The Warrens on Fossil Island
+mapelement	547	mapelement_547	areas/area_fossil_island	fossil_island.mapelement	high	label placed in fossil_island
+mapelement	258	mapelement_258	areas/area_burgh_de_rott	burgh_de_rott.mapelement	medium	label placed in burgh_de_rott
+mapelement	548	mapelement_548	areas/area_fossil_island	fossil_island.mapelement	high	label placed in fossil_island
+mapelement	549	mapelement_549	areas/area_fossil_island	fossil_island.mapelement	high	label placed in fossil_island
+mapelement	550	mapelement_550	areas/area_fossil_island	fossil_island.mapelement	high	label placed in fossil_island
+mapelement	551	mapelement_551	areas/area_kourend_underground	kourend_underground.mapelement	medium	label placed in kourend_underground
+mapelement	553	mapelement_553	areas/area_asgarnia_ice_cave	asgarnia_ice_cave.mapelement	low	top of several placements
+mapelement	554	mapelement_554	areas/area_morytania_underground	morytania_underground.mapelement	low	top of several placements
+mapelement	556	mapelement_556	areas/area_wilderness	wilderness.mapelement	medium	label placed in wilderness
+mapelement	560	mapelement_560	areas/area_ancient_cavern	ancient_cavern.mapelement	medium	Ancient Cavern squares 28_83-84
+mapelement	561	mapelement_561	areas/area_feldip_underground	feldip_underground.mapelement	medium	label placed in feldip_underground
+mapelement	562	mapelement_562	areas/area_feldip_underground	feldip_underground.mapelement	low	chinchompas; square 31_141
+mapelement	563	mapelement_563	areas/area_feldip_underground	feldip_underground.mapelement	medium	label placed in feldip_underground
+mapelement	564	mapelement_564	areas/area_feldip_underground	feldip_underground.mapelement	medium	label placed in feldip_underground
+mapelement	566	mapelement_566	areas/area_fremennik_isles	fremennik_isles.mapelement	low	Ungael island; square 35_63
+mapelement	568	mapelement_568	areas/area_shayzien	shayzien.mapelement	medium	label placed in shayzien
+mapelement	569	mapelement_569	areas/area_piscarilius	piscarilius.mapelement	medium	label placed in piscarilius
+mapelement	570	mapelement_570	areas/area_kingstown	kingstown.mapelement	medium	label placed in kingstown
+mapelement	575	mapelement_575	minigames/minigame_tob	tob.mapelement	low	Ver Sinhaza hosts Theatre of Blood
+mapelement	580	mapelement_580	areas/area_northern_ocean_underground	northern_ocean_underground.mapelement	medium	label placed in northern_ocean_underground
+mapelement	587	mapelement_587	general	map_icons.mapelement	medium	icon used by general locs
+mapelement	588	mapelement_588	general	map_icons.mapelement	medium	icon used by general locs
+mapelement	589	mapelement_589	general	map_icons.mapelement	medium	icon used by general locs
+mapelement	590	mapelement_590	general	map_icons.mapelement	medium	icon used by general locs
+mapelement	591	mapelement_591	areas/draynor	draynor.mapelement	medium	only user is a loc there
+mapelement	592	mapelement_592	areas/draynor	draynor.mapelement	medium	only user is a loc there
+mapelement	593	mapelement_593	quests	quests.mapelement	medium	generic quest start/shop icon loc
+mapelement	594	mapelement_594	areas/varrock	varrock.mapelement	medium	only user is a loc there
+mapelement	595	mapelement_595	general	map_icons.mapelement	medium	icon used by general locs
+mapelement	596	mapelement_596	general	map_icons.mapelement	low	unused icon; neighbours general
+mapelement	597	mapelement_597	general	map_icons.mapelement	medium	icon used by general locs
+mapelement	598	mapelement_598	general	map_icons.mapelement	low	unused icon; neighbours general
+mapelement	599	mapelement_599	areas/draynor	draynor.mapelement	medium	only user is a loc there
+mapelement	600	mapelement_600	general	map_icons.mapelement	medium	icon used by general locs
+mapelement	606	mapelement_606	areas/area_kebos	kebos.mapelement	medium	label placed in kebos
+mapelement	607	mapelement_607	areas/area_kebos	kebos.mapelement	medium	label placed in kebos
+mapelement	609	mapelement_609	areas/area_kebos	kebos.mapelement	high	label placed in kebos
+mapelement	610	mapelement_610	areas/area_kebos	kebos.mapelement	high	label placed in kebos
+mapelement	611	mapelement_611	areas/area_kebos_underground	kebos_underground.mapelement	medium	label placed in kebos_underground
+mapelement	612	mapelement_612	areas/area_kebos_underground	kebos_underground.mapelement	low	Karuulm/hydra cave squares x18-20
+mapelement	613	mapelement_613	areas/area_kebos_underground	kebos_underground.mapelement	medium	label placed in kebos_underground
+mapelement	615	mapelement_615	areas/area_kebos_underground	kebos_underground.mapelement	low	Karuulm/hydra cave squares x18-20
+mapelement	616	mapelement_616	areas/area_kebos_underground	kebos_underground.mapelement	medium	label placed in kebos_underground
+mapelement	618	mapelement_618	areas/area_kebos_underground	kebos_underground.mapelement	low	Karuulm/hydra cave squares x18-20
+mapelement	622	mapelement_622	areas/area_wilderness	wilderness.mapelement	medium	label placed in wilderness
+mapelement	624	mapelement_624	areas/area_seers	seers.mapelement	low	River Dougne; square 39_53
+mapelement	625	mapelement_625	areas/area_piscarilius	piscarilius.mapelement	medium	label placed in piscarilius
+mapelement	626	mapelement_626	areas/area_forthos	forthos.mapelement	medium	label placed in forthos
+mapelement	627	mapelement_627	areas/area_forthos	forthos.mapelement	medium	label placed in forthos
+mapelement	628	mapelement_628	areas/area_forthos	forthos.mapelement	medium	label placed in forthos
+mapelement	630	mapelement_630	skill_runecraft	skill_runecraft.mapelement	medium	runecraft icon loc
+mapelement	631	mapelement_631	general	map_icons.mapelement	medium	icon used by general locs
+mapelement	632	mapelement_632	areas/area_prifddinas	prifddinas.mapelement	medium	label placed in prifddinas
+mapelement	636	mapelement_636	areas/area_tirannwn	tirannwn.mapelement	low	top of several placements
+mapelement	638	mapelement_638	areas/area_last_man_standing	last_man_standing.mapelement	high	label placed in last_man_standing
+mapelement	639	mapelement_639	areas/area_last_man_standing	last_man_standing.mapelement	high	label placed in last_man_standing
+mapelement	640	mapelement_640	areas/area_last_man_standing	last_man_standing.mapelement	high	label placed in last_man_standing
+mapelement	641	mapelement_641	areas/area_last_man_standing	last_man_standing.mapelement	high	label placed in last_man_standing
+mapelement	642	mapelement_642	areas/area_last_man_standing	last_man_standing.mapelement	high	label placed in last_man_standing
+mapelement	643	mapelement_643	areas/area_last_man_standing	last_man_standing.mapelement	medium	LMS map label; neighbours
+mapelement	644	mapelement_644	areas/area_northern_ocean_underground	northern_ocean_underground.mapelement	medium	label placed in northern_ocean_underground
+mapelement	645	mapelement_645	seasonal	seasonal.mapelement	low	near ids seasonal; c176
+mapelement	646	mapelement_646	areas/area_morytania_underground	morytania_underground.mapelement	medium	label placed in morytania_underground
+mapelement	648	mapelement_648	areas/area_morytania_underground	morytania_underground.mapelement	medium	label placed in morytania_underground
+mapelement	649	mapelement_649	areas/area_prifddinas	prifddinas.mapelement	medium	label placed in prifddinas
+mapelement	650	mapelement_650	skill_hunter	skill_hunter.mapelement	medium	hunter icon loc
+mapelement	651	mapelement_651	minigames/minigame_tob	tob.mapelement	low	Icyene graveyard by Ver Sinhaza
+mapelement	652	mapelement_652	general	map_icons.mapelement	medium	icon used by general locs
+mapelement	653	mapelement_653	areas/area_taverly	taverly.mapelement	low	top of several placements
+mapelement	655	mapelement_655	areas/area_desert	desert.mapelement	medium	label placed in desert
+mapelement	656	mapelement_656	areas/area_falador	falador.mapelement	medium	Falador landmark; squares 45-47_51-52
+mapelement	657	mapelement_657	areas/area_misthalin_underground	misthalin_underground.mapelement	medium	label placed in misthalin_underground
+mapelement	668	mapelement_668	areas/area_kourend_underground	kourend_underground.mapelement	low	dragons; square 35_144 unplaced
+mapelement	669	mapelement_669	areas/area_last_man_standing	last_man_standing.mapelement	medium	label placed in last_man_standing
+mapelement	670	mapelement_670	areas/area_last_man_standing	last_man_standing.mapelement	medium	label placed in last_man_standing
+mapelement	671	mapelement_671	areas/area_last_man_standing	last_man_standing.mapelement	medium	label placed in last_man_standing
+mapelement	672	mapelement_672	areas/area_last_man_standing	last_man_standing.mapelement	medium	label placed in last_man_standing
+mapelement	673	mapelement_673	areas/area_last_man_standing	last_man_standing.mapelement	medium	label placed in last_man_standing
+mapelement	674	mapelement_674	areas/area_last_man_standing	last_man_standing.mapelement	medium	label placed in last_man_standing
+mapelement	675	mapelement_675	areas/area_last_man_standing	last_man_standing.mapelement	medium	label placed in last_man_standing
+mapelement	676	mapelement_676	areas/area_last_man_standing	last_man_standing.mapelement	medium	label placed in last_man_standing
+mapelement	677	mapelement_677	areas/area_last_man_standing	last_man_standing.mapelement	medium	label placed in last_man_standing
+mapelement	678	mapelement_678	areas/area_last_man_standing	last_man_standing.mapelement	medium	label placed in last_man_standing
+mapelement	679	mapelement_679	areas/area_last_man_standing	last_man_standing.mapelement	medium	label placed in last_man_standing
+mapelement	680	mapelement_680	minigames/minigame_soul_wars	soul_wars.mapelement	low	near ids only
+mapelement	681	mapelement_681	areas/area_desert	desert.mapelement	medium	label placed in desert
+mapelement	682	mapelement_682	areas/area_karamja	karamja.mapelement	low	Sea Spirit Dock south Karamja
+mapelement	685	mapelement_685	areas/area_camdozaal	camdozaal.mapelement	high	label placed in camdozaal
+mapelement	686	mapelement_686	areas/area_camdozaal	camdozaal.mapelement	high	label placed in camdozaal
+mapelement	687	mapelement_687	areas/area_camdozaal	camdozaal.mapelement	high	label placed in camdozaal

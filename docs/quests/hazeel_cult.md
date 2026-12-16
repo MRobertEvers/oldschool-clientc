@@ -689,7 +689,7 @@ PASS hazeelcult ritual_complete trigger=opnpc1,alomone_hazeel_cultist_1op state=
 PASS hazeelcult cleanup trigger=WorldNpcFree spawns reaped
 ```
 
-Gate D BMPs (`OSRS-Content/osrs-content/server/scripts/osrs243/selftest/quests/quest_hazeelcult/scenes/`, 18 unique MD5s):
+Gate D BMPs (`OSRS-Content/osrs-content/selftest/osrs243/quests/quest_hazeelcult/scenes/`, 18 unique MD5s):
 
 - `01_talk_ceril.png`
 - `02_choice_accept.png`

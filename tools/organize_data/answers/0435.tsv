@@ -158,7 +158,7 @@ struct	6333	struct_6333	stay	-	high	no home evidenced
 struct	6334	struct_6334	stay	-	high	no home evidenced
 struct	6335	struct_6335	stay	-	high	no home evidenced
 struct	6336	struct_6336	stay	-	high	no home evidenced
-struct	6337	struct_6337	interface_collection	configs/collection.struct	medium	enum in interface_collection
+struct	6337	struct_6337	interface_collection	collection.struct	medium	enum in interface_collection
 struct	6338	struct_6338	stay	-	high	no home evidenced
 struct	6339	struct_6339	stay	-	high	no home evidenced
 struct	6340	struct_6340	stay	-	high	no home evidenced
@@ -173,11 +173,11 @@ struct	6372	struct_6372	stay	-	high	no home evidenced
 struct	6373	struct_6373	stay	-	high	no home evidenced
 struct	6374	struct_6374	stay	-	high	no home evidenced
 struct	6375	struct_6375	stay	-	high	no home evidenced
-struct	6376	struct_6376	minigames/minigame_deadman	configs/deadman.struct	medium	dbrow deadmanskull
-struct	6377	struct_6377	minigames/minigame_deadman	configs/deadman.struct	medium	dbrow deadmanskull
-struct	6378	struct_6378	minigames/minigame_deadman	configs/deadman.struct	medium	dbrow deadmanskull
-struct	6379	struct_6379	minigames/minigame_deadman	configs/deadman.struct	medium	dbrow deadmanskull
-struct	6380	struct_6380	minigames/minigame_deadman	configs/deadman.struct	medium	dbrow deadmanskull
+struct	6376	struct_6376	minigames/minigame_deadman	deadman.struct	medium	dbrow deadmanskull
+struct	6377	struct_6377	minigames/minigame_deadman	deadman.struct	medium	dbrow deadmanskull
+struct	6378	struct_6378	minigames/minigame_deadman	deadman.struct	medium	dbrow deadmanskull
+struct	6379	struct_6379	minigames/minigame_deadman	deadman.struct	medium	dbrow deadmanskull
+struct	6380	struct_6380	minigames/minigame_deadman	deadman.struct	medium	dbrow deadmanskull
 struct	6381	struct_6381	stay	-	high	no home evidenced
 struct	6382	struct_6382	stay	-	high	no home evidenced
 struct	6383	struct_6383	stay	-	high	no home evidenced
@@ -210,7 +210,7 @@ struct	6409	struct_6409	stay	-	high	no home evidenced
 struct	6410	struct_6410	stay	-	high	no home evidenced
 struct	6411	struct_6411	stay	-	high	no home evidenced
 struct	6412	struct_6412	stay	-	high	no home evidenced
-struct	6413	struct_6413	interface_collection	configs/collection.struct	medium	enum in interface_collection
+struct	6413	struct_6413	interface_collection	collection.struct	medium	enum in interface_collection
 struct	6414	struct_6414	stay	-	high	no home evidenced
 struct	6415	struct_6415	stay	-	high	no home evidenced
 struct	6416	struct_6416	stay	-	high	no home evidenced

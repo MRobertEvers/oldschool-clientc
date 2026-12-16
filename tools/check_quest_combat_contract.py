@@ -1806,7 +1806,7 @@ def check_legends_quest() -> None:
     require("obj_add(" not in nezi and "obj_add_private(" not in nezi,
             "Legends' Quest: Nezikchened must remain no-loot")
 
-    # LostCity quest_legends/scripts/ungadulu.rs2 [opnpcu,ungadulu_good]: the
+    # LostCity quest_legends/osrs243/ungadulu.rs2 [opnpcu,ungadulu_good]: the
     # Book of Binding used on Ungadulu summons the first Nezikchened.
     ungadulu = LEGENDS_UNGADULU.read_text()
     require_text(

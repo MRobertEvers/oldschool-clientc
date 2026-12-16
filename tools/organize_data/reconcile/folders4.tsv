@@ -13,4 +13,4 @@ bosses/boss_gryphon	already a folder of the tree (accepted in rounds 1-3); the a
 macro_gravedigger	already a folder of the tree (accepted in rounds 1-3); the agents' taxonomy.md predated the organized tree	6	proposed again in 0500-0622	exists
 transport_fairyrings	already a folder of the tree (accepted in rounds 1-3); the agents' taxonomy.md predated the organized tree	67	proposed again in 0500-0622	exists
 quests/quest_touristtrap	Tourist Trap, a second folder for LostCity's quests/quest_desertrescue (both in the tree: 77 and 67 tourtrap_ records); round 4 files new tourtrap_ records to quest_desertrescue; a folder rename (touristtrap -> desertrescue) is recommended	0	proposal 0550	duplicate of quests/quest_desertrescue
-areas/area_world	not a place: kingdom/region map labels go to general/configs/map_labels.mapelement	0	answers 0552-0555	rejected
+areas/area_world	not a place: kingdom/region map labels go to general/osrs243/map_labels.mapelement	0	answers 0552-0555	rejected

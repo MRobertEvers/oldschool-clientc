@@ -1,7 +1,7 @@
 # Finishing Runecraft
 
 > **Layout note (2026-12-15).** Parts of this page predate the current content layout: every
-> record is now authored whole in one home under `server/scripts/<rev>/<area or feature>/configs/`,
+> record is now authored whole in one home under `scripts/<area or feature>/<rev>/`,
 > named by `pack/<world>/<type>.packsources` (docs/PACK_REVCONFIG.md, "The content layout as it is").
 > Where it names a `configs/<rev>/all.<type>` export, a `*.generated.<type>` layer or a tracked
 > `_unpack`, read the record in its home; a server-only param is a `server_param=` line.
@@ -22,7 +22,7 @@ of the Rift) is a minigame, not a skill slice, and is scoped out at §8.
 
 ## 0. Where runecrafting stands today — measured
 
-`OSRS-Content/osrs-content/server/scripts/osrs243/skill_runecraft/` is **~660 lines**
+`OSRS-Content/osrs-content/scripts/skill_runecraft/osrs243/` is **~660 lines**
 across 2 scripts and 6 config files:
 
 | file | lines | what it holds |
@@ -90,7 +90,7 @@ failure mode that surfaces as `~displaymessage(^dm_default)` — a UI bug, not a
 data bug.
 
 **Fix:** mint LostCity's own param. `rune_type` is already id 2679 in
-`pack/param.alloc`; declare it in a new `skill_runecraft/configs/runecraft.param`
+`pack/param.alloc`; declare it in a new `skill_runecraft/osrs243/runecraft.param`
 (`type=int`, `default=1`, no `ref` → decimal literal), set `param=rune_type,N`
 on every altar/ruins/portal block in `runecraft.loc` and on every talisman in a
 new `runecraft.obj`, then collapse both procs to `loc_param(rune_type)` /
@@ -129,7 +129,7 @@ ruins multiloc keys off them (`airtemple_ruined` →
 
 **Fix:** a `~rc_refresh_ruins_varbits` proc that walks the worn head slot and
 sets the 13 varbits, called from `~equip` and its unequip counterpart
-(`server/scripts/osrs243/player/scripts/equip.rs2:276`, the `[opheld2,_]` seam) and from
+(`scripts/player/osrs243/equip.rs2:276`, the `[opheld2,_]` seam) and from
 `[proc,worn_tab_login]` (`player/containers.rs2:53`). Without this, §2's tiara
 crafting produces an item that does nothing.
 
@@ -194,16 +194,16 @@ note was stale. Nothing to build here.
 
 | NPC | Talk-to | Teleport | file |
 |---|---|---|---|
-| Aubury | `[opnpc1,aubury]` | `[opnpc4,aubury]` | `areas/area_varrock/scripts/aubury.rs2` |
-| Archmage Sedridor | live | live | `areas/area_wizard_tower/scripts/sedridor.rs2` |
-| Wizard Distentor | `[opnpc1,guild_wizard]` | `[opnpc3,guild_wizard]` | `areas/area_yanille/scripts/yanille_thin_npcs.rs2` |
-| Wizard Cromperty | `[opnpc1,ardounge_wizard]`+aliases | `[opnpc3,...]` | `areas/area_ardougne_east/scripts/wizard_cromperty.rs2` |
-| Brimstail | `[opnpc1,gnome_brimstail]` | `[opnpc3,gnome_brimstail]` | `areas/area_gnome/scripts/brimstail.rs2` |
+| Aubury | `[opnpc1,aubury]` | `[opnpc4,aubury]` | `areas/area_varrock/osrs243/aubury.rs2` |
+| Archmage Sedridor | live | live | `areas/area_wizard_tower/osrs243/sedridor.rs2` |
+| Wizard Distentor | `[opnpc1,guild_wizard]` | `[opnpc3,guild_wizard]` | `areas/area_yanille/osrs243/yanille_thin_npcs.rs2` |
+| Wizard Cromperty | `[opnpc1,ardounge_wizard]`+aliases | `[opnpc3,...]` | `areas/area_ardougne_east/osrs243/wizard_cromperty.rs2` |
+| Brimstail | `[opnpc1,gnome_brimstail]` | `[opnpc3,gnome_brimstail]` | `areas/area_gnome/osrs243/brimstail.rs2` |
 
 Each gates Talk-to's teleport option on `%runemysteries = ^runemysteries_complete`
 and calls the shared `@teleport_to_essence_mine(^essence_mine_to_*)` label from
-`skill_runecraft/scripts/essence_mine.rs2`. Aubury's rune shop
-(`shop/varrock/scripts/auburys_rune_shop__1.rs2`, `[opnpc3,aubury]`) is live
+`skill_runecraft/osrs243/essence_mine.rs2`. Aubury's rune shop
+(`shop/varrock/osrs243/auburys_rune_shop__1.rs2`, `[opnpc3,aubury]`) is live
 too and does not collide with the op4 teleport binding.
 
 `~eta_charge_orb` is already called from `@teleport_to_essence_mine`, so Enter
@@ -253,10 +253,10 @@ tiara is needed"*) and takes **dark essence fragments**, not talismans:
 |---|---|---|
 | Mine dense runestone (38 Mining) | `arceuus_runestone_base_mine` (`all.loc:99316`) + `_middle_`/`_top_` and `_depleted` pairs | [Dense runestone](https://oldschool.runescape.wiki/w/Dense_runestone) |
 | Infuse at the Dark Altar — `[oploc1,archeus_altar_dark]` | `archeus_altar_dark` (`all.loc:308379`) | [Dark Altar](https://oldschool.runescape.wiki/w/Dark_Altar) |
-| Chisel into fragments — merged into `skill_crafting/scripts/gem/uncut_gem.rs2`'s shared `[opheldu,chisel]` | `arceuus_essence_block` → `_dark` (`all.obj:219777`) → `bigblankrune` (**cache name for "Dark essence fragments"** — a naming trap, not `dark_essence_fragments`) | [Dark essence fragments](https://oldschool.runescape.wiki/w/Dark_essence_fragments) |
+| Chisel into fragments — merged into `skill_crafting/osrs243/gem/uncut_gem.rs2`'s shared `[opheldu,chisel]` | `arceuus_essence_block` → `_dark` (`all.obj:219777`) → `bigblankrune` (**cache name for "Dark essence fragments"** — a naming trap, not `dark_essence_fragments`) | [Dark essence fragments](https://oldschool.runescape.wiki/w/Dark_essence_fragments) |
 | Craft — `~runecraft_kourend_bind`, shared by both altars | `archeus_altar_blood` (`:308366`) 77 RC 23.8 XP, gated on `%myq5 = ^sf_complete` (Sins of the Father); `archeus_altar_soul` (`:308392`) 90 RC 29.7 XP, no quest gate per the wiki | as above |
 
-Files: `skill_runecraft/scripts/runecraft_kourend.rs2` (new).
+Files: `skill_runecraft/osrs243/runecraft_kourend.rs2` (new).
 
 The mining half (`arceuus_runestone_*`) is Mining's `#49` lane and was **not**
 touched here — check `MINING_COMPLETION_PLAN.md` before adding it elsewhere.
@@ -295,7 +295,7 @@ Model this as its own `runecraft_combo_table` dbtable (altar type, other type,
 level, xp_low, xp_high, input rune, output rune) so the arm stays data-driven.
 
 **Runecraft cape**: `skillcape_boost.rs2`
-(`skill_combat/scripts/player/skillcape_boost.rs2`) has eleven cape branches and
+(`skill_combat/osrs243/player/skillcape_boost.rs2`) has eleven cape branches and
 no Runecraft one. Per the wiki the cape also **prevents pouch degradation**
 entirely — so land it *after* §6, and have §6's degrade proc consult it.
 
@@ -364,7 +364,7 @@ Entry point is the **Mage of Zamorak** (`rcu_zammy_mage1`, `_edge`,
 `rcu_zammy_mage1a/1b/_edgeb`, `rcu_zammy_mage2`) in low Wilderness. The **Dark
 mage** in the centre repairs pouches — he is *not* findable by `name=Dark mage`
 in `all.npc`; resolve his cache name before writing the dialogue
-(`general/scripts/misc/tele_destinations.rs2:581` already knows the coord
+(`general/osrs243/misc/tele_destinations.rs2:581` already knows the coord
 `0_47_75_31_34`, which is the fastest way to find him).
 
 `rcu_abyss_to_overseer` / `rcu_overseer_to_abyss` (`all.loc:299212`) are the GotR
@@ -428,7 +428,7 @@ coordinates or out of scope.
 
 ## 10. Verification
 
-Landed: `skill_runecraft/scripts/runecraft_selftest.rs2`, a `[debugproc,
+Landed: `skill_runecraft/osrs243/runecraft_selftest.rs2`, a `[debugproc,
 runecraftrun]` in the same shape as `::miningrun`/`::fishingrun` — one FAIL
 line and stop, or `runecraftrun OK - N checks passed`, restoring every stat/
 inventory/worn change it makes. It covers, each by mutating the implementation

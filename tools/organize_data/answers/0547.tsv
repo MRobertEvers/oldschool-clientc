@@ -1,254 +1,254 @@
 type	id	name	home_folder	home_file	confidence	reason
-loc	52555	pillar_civitas01_palace03_higher01	areas/area_varlamore	configs/varlamore.loc	high	family pillar_civitas; neighbours varlamore
-loc	52556	pillar_civitas01_palace03_lower01	areas/area_varlamore	configs/varlamore.loc	high	family pillar_civitas; neighbours varlamore
-loc	52558	pillar_civitas01_palace04_higher01	areas/area_varlamore	configs/varlamore.loc	high	family pillar_civitas; neighbours varlamore
-loc	52567	pillar_civitas01_palace07_higher01	areas/area_varlamore	configs/varlamore.loc	high	family pillar_civitas; neighbours varlamore
-loc	52566	pillar_civitas01_palace07_lower01	areas/area_varlamore	configs/varlamore.loc	high	family pillar_civitas; neighbours varlamore
-loc	52115	pillar_civitas10_default01	areas/area_varlamore	configs/varlamore.loc	high	family pillar_civitas; neighbours varlamore
-loc	61452	pillar_drakan02_broken01	areas/area_castle_drakan	configs/castle_drakan.loc	high	stem drakan; neighbours castle drakan
-loc	61450	pillar_drakan02_default01	areas/area_castle_drakan	configs/castle_drakan.loc	high	stem drakan; neighbours castle drakan
-loc	61451	pillar_drakan02_default02	areas/area_castle_drakan	configs/castle_drakan.loc	high	stem drakan; neighbours castle drakan
-loc	61453	pillar_drakan02_large01	areas/area_castle_drakan	configs/castle_drakan.loc	high	stem drakan; neighbours castle drakan
-loc	61454	pillar_drakan02_large02	areas/area_castle_drakan	configs/castle_drakan.loc	high	stem drakan; neighbours castle drakan
-loc	61455	pillar_drakan02_large_broken01	areas/area_castle_drakan	configs/castle_drakan.loc	high	stem drakan; neighbours castle drakan
-loc	61456	pillar_drakan02_small01	areas/area_castle_drakan	configs/castle_drakan.loc	high	stem drakan; neighbours castle drakan
-loc	47322	pillar_museum01_tall01	areas/area_varlamore	configs/varlamore.loc	low	civitas museum pillar; near ids mixed
-loc	45298	pillar_tomb02_broken01	minigames/minigame_toa	configs/toa.loc	medium	near toa pillar ids
-loc	45299	pillar_tomb02_default01	minigames/minigame_toa	configs/toa.loc	medium	near toa pillar ids
-loc	45300	pillar_tomb02_ornate01	minigames/minigame_toa	configs/toa.loc	medium	near toa pillar ids
-loc	45301	pillar_tomb03_broken01	minigames/minigame_toa	configs/toa.loc	medium	near toa pillar ids
-loc	45302	pillar_tomb03_default01	minigames/minigame_toa	configs/toa.loc	medium	near toa pillar ids
-loc	45303	pillar_tomb03_ornate01	minigames/minigame_toa	configs/toa.loc	medium	near toa pillar ids
-loc	45304	pillar_tomb04_broken01	minigames/minigame_toa	configs/toa.loc	medium	near toa pillar ids
-loc	45305	pillar_tomb04_default01	minigames/minigame_toa	configs/toa.loc	medium	near toa pillar ids
-loc	45306	pillar_tomb04_ornate01	minigames/minigame_toa	configs/toa.loc	medium	near toa pillar ids
-loc	45307	pillar_tomb05_broken01	minigames/minigame_toa	configs/toa.loc	medium	near toa pillar ids
-loc	45308	pillar_tomb05_default01	minigames/minigame_toa	configs/toa.loc	medium	near toa pillar ids
-loc	45309	pillar_tomb05_ornate01	minigames/minigame_toa	configs/toa.loc	medium	near toa pillar ids
-loc	54408	pillar_twilight01_combined01	areas/area_varlamore	configs/varlamore.loc	high	family pillar_civitas; neighbours varlamore
-loc	54414	pillar_twilight01_combined03	areas/area_varlamore	configs/varlamore.loc	high	family pillar_civitas; neighbours varlamore
-loc	54418	pillar_twilight01_palace04_arch01	areas/area_varlamore	configs/varlamore.loc	high	family pillar_civitas; neighbours varlamore
-loc	54415	pillar_twilight01_palace04_higher01	areas/area_varlamore	configs/varlamore.loc	high	family pillar_civitas; neighbours varlamore
-loc	57579	pillar_zema01_trunk02	areas/area_varlamore	configs/varlamore.loc	high	family pillar_civitas; neighbours varlamore
-loc	1833	pinkcurtainedposhbigwindow	general	configs/curtains.loc	medium	curtain window family general
-loc	11409	pipe_with_rope	quests/quest_elena	configs/elena.loc	medium	near waterfall/elena rope
-loc	11410	pipe_with_rope_anim	quests/quest_elena	configs/elena.loc	medium	near waterfall/elena rope
-loc	61440	pipes_drakan01_lab01	areas/area_castle_drakan	configs/castle_drakan.loc	high	stem drakan; neighbours castle drakan
-loc	61439	pipes_drakan01_wallpipes01	areas/area_castle_drakan	configs/castle_drakan.loc	high	stem drakan; neighbours castle drakan
-loc	61441	pipes_drakan02_lab01	areas/area_castle_drakan	configs/castle_drakan.loc	high	stem drakan; neighbours castle drakan
-loc	61442	pipes_drakan03_lab0	areas/area_castle_drakan	configs/castle_drakan.loc	high	stem drakan; neighbours castle drakan
-loc	61443	pipes_drakan03_lab0_offset	areas/area_castle_drakan	configs/castle_drakan.loc	high	stem drakan; neighbours castle drakan
-loc	60059	pirate_barrel	quests/quest_lunardiplomacy	configs/lunardiplomacy.loc	low	near lunar pirate ids
-loc	60062	pirate_chain	quests/quest_lunardiplomacy	configs/lunardiplomacy.loc	low	near lunar pirate ids
-loc	60054	pirate_crate_1	quests/quest_lunardiplomacy	configs/lunardiplomacy.loc	low	near lunar pirate ids
-loc	60060	pirate_crate_empty	quests/quest_lunardiplomacy	configs/lunardiplomacy.loc	low	near lunar pirate ids
-loc	60052	pirate_fish_table	quests/quest_lunardiplomacy	configs/lunardiplomacy.loc	low	near lunar pirate ids
-loc	60053	pirate_fish_table_offset	quests/quest_lunardiplomacy	configs/lunardiplomacy.loc	low	near lunar pirate ids
-loc	60049	pirate_lighthouse_barrels	quests/quest_lunardiplomacy	configs/lunardiplomacy.loc	low	near lunar pirate ids
-loc	60057	pirate_sacks	quests/quest_lunardiplomacy	configs/lunardiplomacy.loc	low	near lunar pirate ids
-loc	60058	pirate_sacks_2	quests/quest_lunardiplomacy	configs/lunardiplomacy.loc	low	near lunar pirate ids
-loc	60056	pirate_sacks_knife	quests/quest_lunardiplomacy	configs/lunardiplomacy.loc	low	near lunar pirate ids
-loc	60055	pirate_sea_grave	quests/quest_lunardiplomacy	configs/lunardiplomacy.loc	low	near lunar pirate ids
-loc	60061	pirate_torture_table	quests/quest_lunardiplomacy	configs/lunardiplomacy.loc	low	near lunar pirate ids
-loc	10084	piscquest_chest_closed	quests/quest_queenofthieves	configs/queenofthieves.loc	high	names queenofthieves; stem piscquest
-loc	31711	piscquest_chest_open	quests/quest_queenofthieves	configs/queenofthieves.loc	high	names queenofthieves; stem piscquest
-loc	41762	piscquest_chest_closed_noop	quests/quest_queenofthieves	configs/queenofthieves.loc	high	names queenofthieves; stem piscquest
-loc	793	pit_edge1_1	general	configs/pit_edge.loc	low	near pier general
-loc	795	pit_edge1corner	general	configs/pit_edge.loc	low	near pier general
-loc	794	pit_edge2corner	general	configs/pit_edge.loc	low	near pier general
-loc	42341	plank_floating_dark	areas/area_piscarilius	configs/piscarilius.loc	low	near piscarilius pier
-loc	44122	plank_wood01_leaning01	areas/area_desert	configs/desert.loc	medium	neighbours area_desert
-loc	44123	plank_wood01_leaning02	areas/area_desert	configs/desert.loc	medium	neighbours area_desert
-loc	19817	plant_barrier_threepeice	general	configs/plant_barrier.loc	medium	siblings general
-loc	19818	plant_barrier_threepeice_mirr	general	configs/plant_barrier.loc	medium	siblings general
-loc	51775	plant_bush_edge_b	areas/area_varlamore	configs/varlamore.loc	medium	siblings in varlamore
-loc	51778	plant_bush_threepeice	areas/area_varlamore	configs/varlamore.loc	medium	siblings in varlamore
-loc	51779	plant_bush_threepeice_mirr	areas/area_varlamore	configs/varlamore.loc	medium	siblings in varlamore
-loc	51781	plant_bush_wwwpeice_mirr	areas/area_varlamore	configs/varlamore.loc	medium	siblings in varlamore
-loc	41561	plant_fern_cavewall	areas/area_camdozaal	configs/camdozaal.loc	medium	neighbours camdozaal
-loc	51081	plant_moss01_sun01	areas/area_varlamore	configs/varlamore.loc	medium	siblings in varlamore
-loc	51082	plant_moss01_sun02	areas/area_varlamore	configs/varlamore.loc	medium	siblings in varlamore
-loc	51083	plant_moss01_sun03	areas/area_varlamore	configs/varlamore.loc	medium	siblings in varlamore
-loc	51084	plant_moss01_sun04	areas/area_varlamore	configs/varlamore.loc	medium	siblings in varlamore
-loc	57792	plant_tropical_01	areas/area_great_conch	configs/great_conch.loc	low	near great conch ids
-loc	57793	plant_tropical_02	areas/area_great_conch	configs/great_conch.loc	low	near great conch ids
-loc	57794	plant_tropical_03	areas/area_great_conch	configs/great_conch.loc	low	near great conch ids
-loc	57795	plant_tropical_04	areas/area_great_conch	configs/great_conch.loc	low	near great conch ids
-loc	57808	plant_tropical_bell01	areas/area_great_conch	configs/great_conch.loc	low	near great conch ids
-loc	57809	plant_tropical_bell02	areas/area_great_conch	configs/great_conch.loc	low	near great conch ids
-loc	57810	plant_tropical_bell03	areas/area_great_conch	configs/great_conch.loc	low	near great conch ids
-loc	57811	plant_tropical_bell04	areas/area_great_conch	configs/great_conch.loc	low	near great conch ids
-loc	57805	plant_tropical_bromelia01	areas/area_great_conch	configs/great_conch.loc	low	near great conch ids
-loc	57806	plant_tropical_bromelia02	areas/area_great_conch	configs/great_conch.loc	low	near great conch ids
-loc	57807	plant_tropical_bromelia03	areas/area_great_conch	configs/great_conch.loc	low	near great conch ids
-loc	57814	plant_tropical_fan01_large	areas/area_great_conch	configs/great_conch.loc	low	near great conch ids
-loc	57813	plant_tropical_fan01_medium	areas/area_great_conch	configs/great_conch.loc	low	near great conch ids
-loc	57812	plant_tropical_fan01_small	areas/area_great_conch	configs/great_conch.loc	low	near great conch ids
-loc	57816	plant_tropical_fan02_medium	areas/area_great_conch	configs/great_conch.loc	low	near great conch ids
-loc	57815	plant_tropical_fan02_small	areas/area_great_conch	configs/great_conch.loc	low	near great conch ids
-loc	57817	plant_tropical_fan03_large	areas/area_great_conch	configs/great_conch.loc	low	near great conch ids
-loc	57818	plant_tropical_fan03_medium01	areas/area_great_conch	configs/great_conch.loc	low	near great conch ids
-loc	57819	plant_tropical_fan03_small01	areas/area_great_conch	configs/great_conch.loc	low	near great conch ids
-loc	57822	plant_tropical_fan04_medium01	areas/area_great_conch	configs/great_conch.loc	low	near great conch ids
-loc	57823	plant_tropical_fan04_medium02	areas/area_great_conch	configs/great_conch.loc	low	near great conch ids
-loc	57820	plant_tropical_fan04_small01	areas/area_great_conch	configs/great_conch.loc	low	near great conch ids
-loc	57821	plant_tropical_fan04_small02	areas/area_great_conch	configs/great_conch.loc	low	near great conch ids
-loc	57796	plant_tropical_leafy01	areas/area_great_conch	configs/great_conch.loc	low	near great conch ids
-loc	57797	plant_tropical_leafy02	areas/area_great_conch	configs/great_conch.loc	low	near great conch ids
-loc	57798	plant_tropical_leafy03	areas/area_great_conch	configs/great_conch.loc	low	near great conch ids
-loc	57799	plant_tropical_leafy04	areas/area_great_conch	configs/great_conch.loc	low	near great conch ids
-loc	57800	plant_tropical_leafy05	areas/area_great_conch	configs/great_conch.loc	low	near great conch ids
-loc	57801	plant_tropical_leafy06	areas/area_great_conch	configs/great_conch.loc	low	near great conch ids
-loc	57802	plant_tropical_leafy07	areas/area_great_conch	configs/great_conch.loc	low	near great conch ids
-loc	57803	plant_tropical_leafy08	areas/area_great_conch	configs/great_conch.loc	low	near great conch ids
-loc	57804	plant_tropical_leafy09	areas/area_great_conch	configs/great_conch.loc	low	near great conch ids
-loc	44138	plant_water_lilypad01	general	configs/plant_water.loc	high	family plant_water_lilypad general
-loc	57768	platform_ocean_wood01_edge01	sailing	configs/sailing.loc	medium	near sailing barracuda ids
-loc	57770	platform_ocean_wood01_edge02	sailing	configs/sailing.loc	medium	near sailing barracuda ids
-loc	57772	platform_ocean_wood01_edge03	sailing	configs/sailing.loc	medium	near sailing barracuda ids
-loc	57769	platform_ocean_wood01_edge01b	sailing	configs/sailing.loc	medium	near sailing barracuda ids
-loc	57771	platform_ocean_wood01_edge02b	sailing	configs/sailing.loc	medium	near sailing barracuda ids
-loc	57773	platform_ocean_wood01_edge03b	sailing	configs/sailing.loc	medium	near sailing barracuda ids
-loc	57760	platform_ocean_wood01_floor01	sailing	configs/sailing.loc	medium	near sailing barracuda ids
-loc	57761	platform_ocean_wood01_floor02	sailing	configs/sailing.loc	medium	near sailing barracuda ids
-loc	57762	platform_ocean_wood01_pillar01	sailing	configs/sailing.loc	medium	near sailing barracuda ids
-loc	57764	platform_ocean_wood01_pillar02	sailing	configs/sailing.loc	medium	near sailing barracuda ids
-loc	57763	platform_ocean_wood01_pillar01b	sailing	configs/sailing.loc	medium	near sailing barracuda ids
-loc	57765	platform_ocean_wood01_pillar02b	sailing	configs/sailing.loc	medium	near sailing barracuda ids
-loc	57766	platform_ocean_wood01_pillar_outside01	sailing	configs/sailing.loc	medium	near sailing barracuda ids
-loc	57767	platform_ocean_wood01_pillar_outside01b	sailing	configs/sailing.loc	medium	near sailing barracuda ids
-loc	42346	platform_wood01_post01	areas/area_kingstown	configs/kingstown.loc	medium	placed kingstown
-loc	42347	platform_wood01_post02	areas/area_kingstown	configs/kingstown.loc	medium	placed kingstown
-loc	14610	wild3_bones_mid_01	areas/area_wilderness	configs/wilderness.loc	high	family wild3_bones_mid
-loc	42348	platform_wood01_post03	areas/area_kingstown	configs/kingstown.loc	medium	placed kingstown
-loc	4215	viking_longhall_roof_edge2_mirror	quests/quest_viking	configs/viking.loc	high	stem viking_longhall
-loc	9550	pokers	areas/port_sarim	configs/port_sarim.loc	low	near port sarim prison
-loc	9551	pokers_wall	areas/port_sarim	configs/port_sarim.loc	low	near port sarim prison
-loc	1538	poordoor_crossopen	doors	configs/doors.loc	medium	poor door family; doors
-loc	5557	poorrug1centre	general	configs/rugs.loc	medium	family poorrug general
-loc	9566	port_sarim_jaildoor_inactive	areas/port_sarim	configs/port_sarim.loc	high	stem port_sarim
-loc	11344	poshbigwindow_flowers	general	configs/curtains.loc	low	posh window; near general
-loc	46862	poshdoor_noop	doors	configs/doors.loc	medium	door; no area
-loc	2761	potions_store_icon	general	configs/icons.loc	medium	store icon siblings general
-loc	47475	pride23_flowers_petals01	seasonal	configs/seasonal.loc	high	family pride23 seasonal
-loc	47478	pride23_flowers_petals04	seasonal	configs/seasonal.loc	high	family pride23 seasonal
-loc	36223	prif_agility_tightrope_city_inactive	skill_agility	configs/agility.loc	high	siblings prif agility skill_agility
-loc	36622	prif_library_pillar_light_01	areas/area_prifddinas	configs/prifddinas.loc	high	stem prif; neighbours prifddinas
-loc	36655	prif_library_rug_centre_01	areas/area_prifddinas	configs/prifddinas.loc	high	stem prif; neighbours prifddinas
-loc	36657	prif_library_rug_corner_01	areas/area_prifddinas	configs/prifddinas.loc	high	stem prif; neighbours prifddinas
-loc	60799	poh_portal_teak_boat	skill_construction	configs/construction.loc	high	poh portal siblings
-loc	36658	prif_library_rug_corner_02	areas/area_prifddinas	configs/prifddinas.loc	high	stem prif; neighbours prifddinas
-loc	36656	prif_library_rug_edge_01	areas/area_prifddinas	configs/prifddinas.loc	high	stem prif; neighbours prifddinas
-loc	36696	prif_slayer_dungeon_waterfall1	areas/area_prifddinas	configs/prifddinas.loc	medium	stem prif; names ancient cavern
-loc	36697	prif_slayer_dungeon_waterfall2	areas/area_prifddinas	configs/prifddinas.loc	medium	stem prif; names ancient cavern
-loc	36328	prif_tower_ground_wall	areas/area_prifddinas	configs/prifddinas.loc	high	stem prif; neighbours prifddinas
-loc	36329	prif_tower_ground_window	areas/area_prifddinas	configs/prifddinas.loc	high	stem prif; neighbours prifddinas
-loc	36332	prif_tower_parapet	areas/area_prifddinas	configs/prifddinas.loc	high	stem prif; neighbours prifddinas
-loc	36331	prif_tower_roof	areas/area_prifddinas	configs/prifddinas.loc	high	stem prif; neighbours prifddinas
-loc	36330	prif_tower_tall_wall	areas/area_prifddinas	configs/prifddinas.loc	high	stem prif; neighbours prifddinas
-loc	36529	prif_wall_medium_01_mirror	areas/area_prifddinas	configs/prifddinas.loc	high	stem prif; neighbours prifddinas
-loc	36527	prif_wall_tall_01_mirror	areas/area_prifddinas	configs/prifddinas.loc	high	stem prif; neighbours prifddinas
-loc	34931	prisondoor_noop	doors	configs/doors.loc	medium	door; no area
-loc	1698	pyramid_corner	general	configs/pyramid.loc	low	pyramid pieces; near general
-loc	1700	pyramid_filledcorner	general	configs/pyramid.loc	low	pyramid pieces; near general
-loc	1699	pyramid_filledside	general	configs/pyramid.loc	low	pyramid pieces; near general
-loc	1697	pyramid_side	general	configs/pyramid.loc	low	pyramid pieces; near general
-loc	23615	qip_gertrude_cart	general	configs/gertrude.loc	low	Gertrude quest props; no folder
-loc	23614	qip_gertrude_log_stack	general	configs/gertrude.loc	low	Gertrude quest props; no folder
-loc	25466	qip_obs_floor1	quests/quest_itgronigen	configs/itgronigen.loc	high	family qip_obs; neighbours itgronigen
-loc	25467	qip_obs_floor2	quests/quest_itgronigen	configs/itgronigen.loc	high	family qip_obs; neighbours itgronigen
-loc	25468	qip_obs_floor3	quests/quest_itgronigen	configs/itgronigen.loc	high	family qip_obs; neighbours itgronigen
-loc	25469	qip_obs_floor4	quests/quest_itgronigen	configs/itgronigen.loc	high	family qip_obs; neighbours itgronigen
-loc	25470	qip_obs_floor5	quests/quest_itgronigen	configs/itgronigen.loc	high	family qip_obs; neighbours itgronigen
-loc	25471	qip_obs_floor6	quests/quest_itgronigen	configs/itgronigen.loc	high	family qip_obs; neighbours itgronigen
-loc	25472	qip_obs_floor7	quests/quest_itgronigen	configs/itgronigen.loc	high	family qip_obs; neighbours itgronigen
-loc	38756	hs_pool_corner_out	minigames/minigame_sepulchre	configs/sepulchre.loc	high	siblings hs_pool sepulchre
-loc	25473	qip_obs_floor8	quests/quest_itgronigen	configs/itgronigen.loc	high	family qip_obs; neighbours itgronigen
-loc	25474	qip_obs_floor9	quests/quest_itgronigen	configs/itgronigen.loc	high	family qip_obs; neighbours itgronigen
-loc	25475	qip_obs_floor10	quests/quest_itgronigen	configs/itgronigen.loc	high	family qip_obs; neighbours itgronigen
-loc	25513	qip_obs_mainwall2m	quests/quest_itgronigen	configs/itgronigen.loc	high	family qip_obs; neighbours itgronigen
-loc	25517	qip_obs_mainwall_crv7	quests/quest_itgronigen	configs/itgronigen.loc	high	family qip_obs; neighbours itgronigen
-loc	25518	qip_obs_mainwall_crv8	quests/quest_itgronigen	configs/itgronigen.loc	high	family qip_obs; neighbours itgronigen
-loc	25519	qip_obs_mainwall_crv9	quests/quest_itgronigen	configs/itgronigen.loc	high	family qip_obs; neighbours itgronigen
-loc	25523	qip_obs_mainwall_crv10	quests/quest_itgronigen	configs/itgronigen.loc	high	family qip_obs; neighbours itgronigen
-loc	25524	qip_obs_mainwall_crv11	quests/quest_itgronigen	configs/itgronigen.loc	high	family qip_obs; neighbours itgronigen
-loc	25525	qip_obs_mainwall_crv12	quests/quest_itgronigen	configs/itgronigen.loc	high	family qip_obs; neighbours itgronigen
-loc	25531	qip_obs_topwallm	quests/quest_itgronigen	configs/itgronigen.loc	high	family qip_obs; neighbours itgronigen
-loc	12975	qip_sheep_shearer_cookingshelf	quests/quest_sheep	configs/sheep.loc	high	stem qip_sheep_shearer
-loc	12984	qip_sheep_shearer_fence_terminator_left	quests/quest_sheep	configs/sheep.loc	high	stem qip_sheep_shearer
-loc	12985	qip_sheep_shearer_fence_terminator_right	quests/quest_sheep	configs/sheep.loc	high	stem qip_sheep_shearer
-loc	16830	quest_lunar_ejector_platform_ejecting	quests/quest_lunardiplomacy	configs/lunardiplomacy.loc	high	stem quest_lunar; neighbours same
-loc	16842	quest_lunar_ejector_platform_ejecting_dice	quests/quest_lunardiplomacy	configs/lunardiplomacy.loc	high	stem quest_lunar; neighbours same
-loc	16840	quest_lunar_ejector_platform_ejecting_jump	quests/quest_lunardiplomacy	configs/lunardiplomacy.loc	high	stem quest_lunar; neighbours same
-loc	16832	quest_lunar_ejector_platform_ejecting_music	quests/quest_lunardiplomacy	configs/lunardiplomacy.loc	high	stem quest_lunar; neighbours same
-loc	16834	quest_lunar_ejector_platform_ejecting_numbers	quests/quest_lunardiplomacy	configs/lunardiplomacy.loc	high	stem quest_lunar; neighbours same
-loc	16836	quest_lunar_ejector_platform_ejecting_power	quests/quest_lunardiplomacy	configs/lunardiplomacy.loc	high	stem quest_lunar; neighbours same
-loc	16838	quest_lunar_ejector_platform_ejecting_tree	quests/quest_lunardiplomacy	configs/lunardiplomacy.loc	high	stem quest_lunar; neighbours same
-loc	16896	quest_lunar_floorboards	quests/quest_lunardiplomacy	configs/lunardiplomacy.loc	high	stem quest_lunar; neighbours same
-loc	16897	quest_lunar_floorboards_mirror	quests/quest_lunardiplomacy	configs/lunardiplomacy.loc	high	stem quest_lunar; neighbours same
-loc	16983	quest_lunar_galleon_front_sail	quests/quest_lunardiplomacy	configs/lunardiplomacy.loc	high	stem quest_lunar; neighbours same
-loc	16944	quest_lunar_galleon_mainsail_test_height	quests/quest_lunardiplomacy	configs/lunardiplomacy.loc	high	stem quest_lunar; neighbours same
-loc	16964	quest_lunar_galleon_pier_lvl1_link	quests/quest_lunardiplomacy	configs/lunardiplomacy.loc	high	stem quest_lunar; neighbours same
-loc	16950	quest_lunar_galleon_rigging	quests/quest_lunardiplomacy	configs/lunardiplomacy.loc	high	stem quest_lunar; neighbours same
-loc	16908	quest_lunar_galleon_side_hole_lvl1	quests/quest_lunardiplomacy	configs/lunardiplomacy.loc	high	stem quest_lunar; neighbours same
-loc	16994	quest_lunar_pier_edge_2	quests/quest_lunardiplomacy	configs/lunardiplomacy.loc	high	stem quest_lunar; neighbours same
-loc	16995	quest_lunar_pier_edge_3	quests/quest_lunardiplomacy	configs/lunardiplomacy.loc	high	stem quest_lunar; neighbours same
-loc	16996	quest_lunar_wood_skewsteps	quests/quest_lunardiplomacy	configs/lunardiplomacy.loc	high	stem quest_lunar; neighbours same
-loc	55320	quetzacalli_target	areas/area_varlamore	configs/varlamore.loc	medium	neighbours varlamore
-loc	999	railing_diag_l	general	configs/railings.loc	medium	near general railings
-loc	998	railing_diag_r	general	configs/railings.loc	medium	near general railings
-loc	22533	ramble_bridge_beam_fix_1	minigames/minigame_templetrek	configs/templetrek.loc	medium	near ttrek; Paterdomus path
-loc	22534	ramble_bridge_beam_fix_2	minigames/minigame_templetrek	configs/templetrek.loc	medium	near ttrek; Paterdomus path
-loc	22535	ramble_bridge_beam_fix_3	minigames/minigame_templetrek	configs/templetrek.loc	medium	near ttrek; Paterdomus path
-loc	22532	ramble_drained_people_collapsed	minigames/minigame_templetrek	configs/templetrek.loc	medium	near ttrek; Paterdomus path
-loc	277	sail2_hoistedr	general	configs/ship.loc	medium	near general sails
-loc	22496	ramble_swamp_pater_return	minigames/minigame_templetrek	configs/templetrek.loc	medium	near ttrek; Paterdomus path
-loc	54146	randomsound_araxxor_cave_eggs_movement	bosses/boss_araxxor	configs/araxxor.loc	high	stem araxxor; neighbours same
-loc	53213	randomsound_crypt_water_drops_fall	general	configs/randomsound.loc	medium	ambient sound; neighbours general
-loc	54067	randomsound_dragonkin	general	configs/randomsound.loc	medium	ambient sound; neighbours general
-loc	60547	randomsound_flecked_waters_crystal_sparks	sailing	configs/sailing.loc	medium	flecked waters; near sailing
-loc	60548	randomsound_flecked_waters_crystal_sparks_02	sailing	configs/sailing.loc	medium	flecked waters; near sailing
-loc	58573	randomsound_island_gentle_waves	general	configs/randomsound.loc	medium	ambient sound; neighbours general
-loc	60549	randomsound_northern_ocean_creature_groans	areas/area_northern_ocean_underground	configs/northern_ocean_underground.loc	medium	ocean name
-loc	7390	randomsound_pog_bowl_ambience	quests/quest_pathofglouphrie	configs/pathofglouphrie.loc	medium	stem pog
-loc	58566	randomsound_skeletons	general	configs/randomsound.loc	medium	ambient sound; neighbours general
-loc	53204	randomsound_song_birds_ayaster_church	general	configs/randomsound.loc	medium	ambient sound; neighbours general
-loc	60545	randomsound_sunset_ocean_amb_waves	areas/area_sunset_ocean_underground	configs/sunset_ocean_underground.loc	medium	ocean name
-loc	60546	randomsound_tangled_kelp_seaweed	general	configs/randomsound.loc	medium	ambient sound; neighbours general
-loc	60543	randomsound_unquiet_ocean_amb_distant_creature_moans	areas/area_unquiet_ocean_underground	configs/unquiet_ocean_underground.loc	high	ocean name; neighbour same
-loc	54765	randomsound_varlamore_aldarin_lab_sparkle	areas/area_varlamore	configs/varlamore.loc	high	stem varlamore; neighbours same
-loc	24451	randomsound_vm_digsite	areas/varrock	configs/varrock.loc	medium	varrock museum digsite
-loc	2772	range_icon	general	configs/icons.loc	medium	icon placed in many areas
-loc	2767	rare_trees_icon	general	configs/icons.loc	medium	icon placed in many areas
-loc	29637	rc_zmi_lava_edge_1	skill_runecraft	configs/runecraft.loc	high	zmi runecraft altar
-loc	29638	rc_zmi_lava_edge_2	skill_runecraft	configs/runecraft.loc	high	zmi runecraft altar
-loc	29639	rc_zmi_lava_edge_3	skill_runecraft	configs/runecraft.loc	high	zmi runecraft altar
-loc	29640	rc_zmi_lava_edge_4	skill_runecraft	configs/runecraft.loc	high	zmi runecraft altar
-loc	29641	rc_zmi_lava_edge_5	skill_runecraft	configs/runecraft.loc	high	zmi runecraft altar
-loc	29642	rc_zmi_lava_edge_6	skill_runecraft	configs/runecraft.loc	high	zmi runecraft altar
-loc	29643	rc_zmi_lava_edge_7	skill_runecraft	configs/runecraft.loc	high	zmi runecraft altar
-loc	29644	rc_zmi_lava_edge_8	skill_runecraft	configs/runecraft.loc	high	zmi runecraft altar
-loc	29645	rc_zmi_lava_edge_9	skill_runecraft	configs/runecraft.loc	high	zmi runecraft altar
-loc	29646	rc_zmi_lava_edge_10	skill_runecraft	configs/runecraft.loc	high	zmi runecraft altar
-loc	29647	rc_zmi_lava_edge_11	skill_runecraft	configs/runecraft.loc	high	zmi runecraft altar
-loc	26160	rcu_abyssal_exit_hole_gdecor	areas/area_abyss	configs/abyss.loc	high	stem rcu_abyssal; neighbours abyss
-loc	26151	rcu_abyssal_wall_high	areas/area_abyss	configs/abyss.loc	high	stem rcu_abyssal; neighbours abyss
-loc	26155	rcu_abyssalwall_top5	areas/area_abyss	configs/abyss.loc	high	stem rcu_abyssal; neighbours abyss
-loc	58584	shipwright_icon_pier	sailing	configs/sailing.loc	medium	near sailing icons
-loc	26186	red_fire	general	configs/fire.loc	medium	fire siblings general
-loc	1214	redvine_corner	areas/area_shilo	configs/shilo.loc	medium	greenvine neighbours shilo
-loc	1216	redvine_diag1	areas/area_shilo	configs/shilo.loc	medium	greenvine neighbours shilo
-loc	1217	redvine_diag2	areas/area_shilo	configs/shilo.loc	medium	greenvine neighbours shilo
-loc	1218	redvine_diag3	areas/area_shilo	configs/shilo.loc	medium	greenvine neighbours shilo
-loc	1219	redvine_diagfiller	areas/area_shilo	configs/shilo.loc	medium	greenvine neighbours shilo
-loc	1220	redvine_end	areas/area_shilo	configs/shilo.loc	medium	greenvine neighbours shilo
-loc	1221	redvine_end_diag	areas/area_shilo	configs/shilo.loc	medium	greenvine neighbours shilo
-loc	1215	redvine_junction	areas/area_shilo	configs/shilo.loc	medium	greenvine neighbours shilo
-loc	1210	redvine_root	areas/area_shilo	configs/shilo.loc	medium	greenvine neighbours shilo
-loc	1209	redvine_star	areas/area_shilo	configs/shilo.loc	medium	greenvine neighbours shilo
-loc	1213	redvine_straight	areas/area_shilo	configs/shilo.loc	medium	greenvine neighbours shilo
-loc	58141	registrar_icon	sailing	configs/sailing.loc	medium	near sailing icons
-loc	37631	rental_supplies	bosses/boss_nightmare	configs/nightmare.loc	low	near nightmare pillars
-loc	15059	restless_crypt_wall_lv2	quests/quest_priest	configs/priest.loc	high	stem restless; neighbours priest
-loc	1059	risingsunsign	general	configs/signs.loc	low	generic shop sign
-loc	54261	rock_acid01_medium01	areas/area_morytania_underground	configs/morytania_underground.loc	high	family rock_acid01
+loc	52555	pillar_civitas01_palace03_higher01	areas/area_varlamore	varlamore.loc	high	family pillar_civitas; neighbours varlamore
+loc	52556	pillar_civitas01_palace03_lower01	areas/area_varlamore	varlamore.loc	high	family pillar_civitas; neighbours varlamore
+loc	52558	pillar_civitas01_palace04_higher01	areas/area_varlamore	varlamore.loc	high	family pillar_civitas; neighbours varlamore
+loc	52567	pillar_civitas01_palace07_higher01	areas/area_varlamore	varlamore.loc	high	family pillar_civitas; neighbours varlamore
+loc	52566	pillar_civitas01_palace07_lower01	areas/area_varlamore	varlamore.loc	high	family pillar_civitas; neighbours varlamore
+loc	52115	pillar_civitas10_default01	areas/area_varlamore	varlamore.loc	high	family pillar_civitas; neighbours varlamore
+loc	61452	pillar_drakan02_broken01	areas/area_castle_drakan	castle_drakan.loc	high	stem drakan; neighbours castle drakan
+loc	61450	pillar_drakan02_default01	areas/area_castle_drakan	castle_drakan.loc	high	stem drakan; neighbours castle drakan
+loc	61451	pillar_drakan02_default02	areas/area_castle_drakan	castle_drakan.loc	high	stem drakan; neighbours castle drakan
+loc	61453	pillar_drakan02_large01	areas/area_castle_drakan	castle_drakan.loc	high	stem drakan; neighbours castle drakan
+loc	61454	pillar_drakan02_large02	areas/area_castle_drakan	castle_drakan.loc	high	stem drakan; neighbours castle drakan
+loc	61455	pillar_drakan02_large_broken01	areas/area_castle_drakan	castle_drakan.loc	high	stem drakan; neighbours castle drakan
+loc	61456	pillar_drakan02_small01	areas/area_castle_drakan	castle_drakan.loc	high	stem drakan; neighbours castle drakan
+loc	47322	pillar_museum01_tall01	areas/area_varlamore	varlamore.loc	low	civitas museum pillar; near ids mixed
+loc	45298	pillar_tomb02_broken01	minigames/minigame_toa	toa.loc	medium	near toa pillar ids
+loc	45299	pillar_tomb02_default01	minigames/minigame_toa	toa.loc	medium	near toa pillar ids
+loc	45300	pillar_tomb02_ornate01	minigames/minigame_toa	toa.loc	medium	near toa pillar ids
+loc	45301	pillar_tomb03_broken01	minigames/minigame_toa	toa.loc	medium	near toa pillar ids
+loc	45302	pillar_tomb03_default01	minigames/minigame_toa	toa.loc	medium	near toa pillar ids
+loc	45303	pillar_tomb03_ornate01	minigames/minigame_toa	toa.loc	medium	near toa pillar ids
+loc	45304	pillar_tomb04_broken01	minigames/minigame_toa	toa.loc	medium	near toa pillar ids
+loc	45305	pillar_tomb04_default01	minigames/minigame_toa	toa.loc	medium	near toa pillar ids
+loc	45306	pillar_tomb04_ornate01	minigames/minigame_toa	toa.loc	medium	near toa pillar ids
+loc	45307	pillar_tomb05_broken01	minigames/minigame_toa	toa.loc	medium	near toa pillar ids
+loc	45308	pillar_tomb05_default01	minigames/minigame_toa	toa.loc	medium	near toa pillar ids
+loc	45309	pillar_tomb05_ornate01	minigames/minigame_toa	toa.loc	medium	near toa pillar ids
+loc	54408	pillar_twilight01_combined01	areas/area_varlamore	varlamore.loc	high	family pillar_civitas; neighbours varlamore
+loc	54414	pillar_twilight01_combined03	areas/area_varlamore	varlamore.loc	high	family pillar_civitas; neighbours varlamore
+loc	54418	pillar_twilight01_palace04_arch01	areas/area_varlamore	varlamore.loc	high	family pillar_civitas; neighbours varlamore
+loc	54415	pillar_twilight01_palace04_higher01	areas/area_varlamore	varlamore.loc	high	family pillar_civitas; neighbours varlamore
+loc	57579	pillar_zema01_trunk02	areas/area_varlamore	varlamore.loc	high	family pillar_civitas; neighbours varlamore
+loc	1833	pinkcurtainedposhbigwindow	general	curtains.loc	medium	curtain window family general
+loc	11409	pipe_with_rope	quests/quest_elena	elena.loc	medium	near waterfall/elena rope
+loc	11410	pipe_with_rope_anim	quests/quest_elena	elena.loc	medium	near waterfall/elena rope
+loc	61440	pipes_drakan01_lab01	areas/area_castle_drakan	castle_drakan.loc	high	stem drakan; neighbours castle drakan
+loc	61439	pipes_drakan01_wallpipes01	areas/area_castle_drakan	castle_drakan.loc	high	stem drakan; neighbours castle drakan
+loc	61441	pipes_drakan02_lab01	areas/area_castle_drakan	castle_drakan.loc	high	stem drakan; neighbours castle drakan
+loc	61442	pipes_drakan03_lab0	areas/area_castle_drakan	castle_drakan.loc	high	stem drakan; neighbours castle drakan
+loc	61443	pipes_drakan03_lab0_offset	areas/area_castle_drakan	castle_drakan.loc	high	stem drakan; neighbours castle drakan
+loc	60059	pirate_barrel	quests/quest_lunardiplomacy	lunardiplomacy.loc	low	near lunar pirate ids
+loc	60062	pirate_chain	quests/quest_lunardiplomacy	lunardiplomacy.loc	low	near lunar pirate ids
+loc	60054	pirate_crate_1	quests/quest_lunardiplomacy	lunardiplomacy.loc	low	near lunar pirate ids
+loc	60060	pirate_crate_empty	quests/quest_lunardiplomacy	lunardiplomacy.loc	low	near lunar pirate ids
+loc	60052	pirate_fish_table	quests/quest_lunardiplomacy	lunardiplomacy.loc	low	near lunar pirate ids
+loc	60053	pirate_fish_table_offset	quests/quest_lunardiplomacy	lunardiplomacy.loc	low	near lunar pirate ids
+loc	60049	pirate_lighthouse_barrels	quests/quest_lunardiplomacy	lunardiplomacy.loc	low	near lunar pirate ids
+loc	60057	pirate_sacks	quests/quest_lunardiplomacy	lunardiplomacy.loc	low	near lunar pirate ids
+loc	60058	pirate_sacks_2	quests/quest_lunardiplomacy	lunardiplomacy.loc	low	near lunar pirate ids
+loc	60056	pirate_sacks_knife	quests/quest_lunardiplomacy	lunardiplomacy.loc	low	near lunar pirate ids
+loc	60055	pirate_sea_grave	quests/quest_lunardiplomacy	lunardiplomacy.loc	low	near lunar pirate ids
+loc	60061	pirate_torture_table	quests/quest_lunardiplomacy	lunardiplomacy.loc	low	near lunar pirate ids
+loc	10084	piscquest_chest_closed	quests/quest_queenofthieves	queenofthieves.loc	high	names queenofthieves; stem piscquest
+loc	31711	piscquest_chest_open	quests/quest_queenofthieves	queenofthieves.loc	high	names queenofthieves; stem piscquest
+loc	41762	piscquest_chest_closed_noop	quests/quest_queenofthieves	queenofthieves.loc	high	names queenofthieves; stem piscquest
+loc	793	pit_edge1_1	general	pit_edge.loc	low	near pier general
+loc	795	pit_edge1corner	general	pit_edge.loc	low	near pier general
+loc	794	pit_edge2corner	general	pit_edge.loc	low	near pier general
+loc	42341	plank_floating_dark	areas/area_piscarilius	piscarilius.loc	low	near piscarilius pier
+loc	44122	plank_wood01_leaning01	areas/area_desert	desert.loc	medium	neighbours area_desert
+loc	44123	plank_wood01_leaning02	areas/area_desert	desert.loc	medium	neighbours area_desert
+loc	19817	plant_barrier_threepeice	general	plant_barrier.loc	medium	siblings general
+loc	19818	plant_barrier_threepeice_mirr	general	plant_barrier.loc	medium	siblings general
+loc	51775	plant_bush_edge_b	areas/area_varlamore	varlamore.loc	medium	siblings in varlamore
+loc	51778	plant_bush_threepeice	areas/area_varlamore	varlamore.loc	medium	siblings in varlamore
+loc	51779	plant_bush_threepeice_mirr	areas/area_varlamore	varlamore.loc	medium	siblings in varlamore
+loc	51781	plant_bush_wwwpeice_mirr	areas/area_varlamore	varlamore.loc	medium	siblings in varlamore
+loc	41561	plant_fern_cavewall	areas/area_camdozaal	camdozaal.loc	medium	neighbours camdozaal
+loc	51081	plant_moss01_sun01	areas/area_varlamore	varlamore.loc	medium	siblings in varlamore
+loc	51082	plant_moss01_sun02	areas/area_varlamore	varlamore.loc	medium	siblings in varlamore
+loc	51083	plant_moss01_sun03	areas/area_varlamore	varlamore.loc	medium	siblings in varlamore
+loc	51084	plant_moss01_sun04	areas/area_varlamore	varlamore.loc	medium	siblings in varlamore
+loc	57792	plant_tropical_01	areas/area_great_conch	great_conch.loc	low	near great conch ids
+loc	57793	plant_tropical_02	areas/area_great_conch	great_conch.loc	low	near great conch ids
+loc	57794	plant_tropical_03	areas/area_great_conch	great_conch.loc	low	near great conch ids
+loc	57795	plant_tropical_04	areas/area_great_conch	great_conch.loc	low	near great conch ids
+loc	57808	plant_tropical_bell01	areas/area_great_conch	great_conch.loc	low	near great conch ids
+loc	57809	plant_tropical_bell02	areas/area_great_conch	great_conch.loc	low	near great conch ids
+loc	57810	plant_tropical_bell03	areas/area_great_conch	great_conch.loc	low	near great conch ids
+loc	57811	plant_tropical_bell04	areas/area_great_conch	great_conch.loc	low	near great conch ids
+loc	57805	plant_tropical_bromelia01	areas/area_great_conch	great_conch.loc	low	near great conch ids
+loc	57806	plant_tropical_bromelia02	areas/area_great_conch	great_conch.loc	low	near great conch ids
+loc	57807	plant_tropical_bromelia03	areas/area_great_conch	great_conch.loc	low	near great conch ids
+loc	57814	plant_tropical_fan01_large	areas/area_great_conch	great_conch.loc	low	near great conch ids
+loc	57813	plant_tropical_fan01_medium	areas/area_great_conch	great_conch.loc	low	near great conch ids
+loc	57812	plant_tropical_fan01_small	areas/area_great_conch	great_conch.loc	low	near great conch ids
+loc	57816	plant_tropical_fan02_medium	areas/area_great_conch	great_conch.loc	low	near great conch ids
+loc	57815	plant_tropical_fan02_small	areas/area_great_conch	great_conch.loc	low	near great conch ids
+loc	57817	plant_tropical_fan03_large	areas/area_great_conch	great_conch.loc	low	near great conch ids
+loc	57818	plant_tropical_fan03_medium01	areas/area_great_conch	great_conch.loc	low	near great conch ids
+loc	57819	plant_tropical_fan03_small01	areas/area_great_conch	great_conch.loc	low	near great conch ids
+loc	57822	plant_tropical_fan04_medium01	areas/area_great_conch	great_conch.loc	low	near great conch ids
+loc	57823	plant_tropical_fan04_medium02	areas/area_great_conch	great_conch.loc	low	near great conch ids
+loc	57820	plant_tropical_fan04_small01	areas/area_great_conch	great_conch.loc	low	near great conch ids
+loc	57821	plant_tropical_fan04_small02	areas/area_great_conch	great_conch.loc	low	near great conch ids
+loc	57796	plant_tropical_leafy01	areas/area_great_conch	great_conch.loc	low	near great conch ids
+loc	57797	plant_tropical_leafy02	areas/area_great_conch	great_conch.loc	low	near great conch ids
+loc	57798	plant_tropical_leafy03	areas/area_great_conch	great_conch.loc	low	near great conch ids
+loc	57799	plant_tropical_leafy04	areas/area_great_conch	great_conch.loc	low	near great conch ids
+loc	57800	plant_tropical_leafy05	areas/area_great_conch	great_conch.loc	low	near great conch ids
+loc	57801	plant_tropical_leafy06	areas/area_great_conch	great_conch.loc	low	near great conch ids
+loc	57802	plant_tropical_leafy07	areas/area_great_conch	great_conch.loc	low	near great conch ids
+loc	57803	plant_tropical_leafy08	areas/area_great_conch	great_conch.loc	low	near great conch ids
+loc	57804	plant_tropical_leafy09	areas/area_great_conch	great_conch.loc	low	near great conch ids
+loc	44138	plant_water_lilypad01	general	plant_water.loc	high	family plant_water_lilypad general
+loc	57768	platform_ocean_wood01_edge01	sailing	sailing.loc	medium	near sailing barracuda ids
+loc	57770	platform_ocean_wood01_edge02	sailing	sailing.loc	medium	near sailing barracuda ids
+loc	57772	platform_ocean_wood01_edge03	sailing	sailing.loc	medium	near sailing barracuda ids
+loc	57769	platform_ocean_wood01_edge01b	sailing	sailing.loc	medium	near sailing barracuda ids
+loc	57771	platform_ocean_wood01_edge02b	sailing	sailing.loc	medium	near sailing barracuda ids
+loc	57773	platform_ocean_wood01_edge03b	sailing	sailing.loc	medium	near sailing barracuda ids
+loc	57760	platform_ocean_wood01_floor01	sailing	sailing.loc	medium	near sailing barracuda ids
+loc	57761	platform_ocean_wood01_floor02	sailing	sailing.loc	medium	near sailing barracuda ids
+loc	57762	platform_ocean_wood01_pillar01	sailing	sailing.loc	medium	near sailing barracuda ids
+loc	57764	platform_ocean_wood01_pillar02	sailing	sailing.loc	medium	near sailing barracuda ids
+loc	57763	platform_ocean_wood01_pillar01b	sailing	sailing.loc	medium	near sailing barracuda ids
+loc	57765	platform_ocean_wood01_pillar02b	sailing	sailing.loc	medium	near sailing barracuda ids
+loc	57766	platform_ocean_wood01_pillar_outside01	sailing	sailing.loc	medium	near sailing barracuda ids
+loc	57767	platform_ocean_wood01_pillar_outside01b	sailing	sailing.loc	medium	near sailing barracuda ids
+loc	42346	platform_wood01_post01	areas/area_kingstown	kingstown.loc	medium	placed kingstown
+loc	42347	platform_wood01_post02	areas/area_kingstown	kingstown.loc	medium	placed kingstown
+loc	14610	wild3_bones_mid_01	areas/area_wilderness	wilderness.loc	high	family wild3_bones_mid
+loc	42348	platform_wood01_post03	areas/area_kingstown	kingstown.loc	medium	placed kingstown
+loc	4215	viking_longhall_roof_edge2_mirror	quests/quest_viking	viking.loc	high	stem viking_longhall
+loc	9550	pokers	areas/port_sarim	port_sarim.loc	low	near port sarim prison
+loc	9551	pokers_wall	areas/port_sarim	port_sarim.loc	low	near port sarim prison
+loc	1538	poordoor_crossopen	doors	doors.loc	medium	poor door family; doors
+loc	5557	poorrug1centre	general	rugs.loc	medium	family poorrug general
+loc	9566	port_sarim_jaildoor_inactive	areas/port_sarim	port_sarim.loc	high	stem port_sarim
+loc	11344	poshbigwindow_flowers	general	curtains.loc	low	posh window; near general
+loc	46862	poshdoor_noop	doors	doors.loc	medium	door; no area
+loc	2761	potions_store_icon	general	icons.loc	medium	store icon siblings general
+loc	47475	pride23_flowers_petals01	seasonal	seasonal.loc	high	family pride23 seasonal
+loc	47478	pride23_flowers_petals04	seasonal	seasonal.loc	high	family pride23 seasonal
+loc	36223	prif_agility_tightrope_city_inactive	skill_agility	agility.loc	high	siblings prif agility skill_agility
+loc	36622	prif_library_pillar_light_01	areas/area_prifddinas	prifddinas.loc	high	stem prif; neighbours prifddinas
+loc	36655	prif_library_rug_centre_01	areas/area_prifddinas	prifddinas.loc	high	stem prif; neighbours prifddinas
+loc	36657	prif_library_rug_corner_01	areas/area_prifddinas	prifddinas.loc	high	stem prif; neighbours prifddinas
+loc	60799	poh_portal_teak_boat	skill_construction	construction.loc	high	poh portal siblings
+loc	36658	prif_library_rug_corner_02	areas/area_prifddinas	prifddinas.loc	high	stem prif; neighbours prifddinas
+loc	36656	prif_library_rug_edge_01	areas/area_prifddinas	prifddinas.loc	high	stem prif; neighbours prifddinas
+loc	36696	prif_slayer_dungeon_waterfall1	areas/area_prifddinas	prifddinas.loc	medium	stem prif; names ancient cavern
+loc	36697	prif_slayer_dungeon_waterfall2	areas/area_prifddinas	prifddinas.loc	medium	stem prif; names ancient cavern
+loc	36328	prif_tower_ground_wall	areas/area_prifddinas	prifddinas.loc	high	stem prif; neighbours prifddinas
+loc	36329	prif_tower_ground_window	areas/area_prifddinas	prifddinas.loc	high	stem prif; neighbours prifddinas
+loc	36332	prif_tower_parapet	areas/area_prifddinas	prifddinas.loc	high	stem prif; neighbours prifddinas
+loc	36331	prif_tower_roof	areas/area_prifddinas	prifddinas.loc	high	stem prif; neighbours prifddinas
+loc	36330	prif_tower_tall_wall	areas/area_prifddinas	prifddinas.loc	high	stem prif; neighbours prifddinas
+loc	36529	prif_wall_medium_01_mirror	areas/area_prifddinas	prifddinas.loc	high	stem prif; neighbours prifddinas
+loc	36527	prif_wall_tall_01_mirror	areas/area_prifddinas	prifddinas.loc	high	stem prif; neighbours prifddinas
+loc	34931	prisondoor_noop	doors	doors.loc	medium	door; no area
+loc	1698	pyramid_corner	general	pyramid.loc	low	pyramid pieces; near general
+loc	1700	pyramid_filledcorner	general	pyramid.loc	low	pyramid pieces; near general
+loc	1699	pyramid_filledside	general	pyramid.loc	low	pyramid pieces; near general
+loc	1697	pyramid_side	general	pyramid.loc	low	pyramid pieces; near general
+loc	23615	qip_gertrude_cart	general	gertrude.loc	low	Gertrude quest props; no folder
+loc	23614	qip_gertrude_log_stack	general	gertrude.loc	low	Gertrude quest props; no folder
+loc	25466	qip_obs_floor1	quests/quest_itgronigen	itgronigen.loc	high	family qip_obs; neighbours itgronigen
+loc	25467	qip_obs_floor2	quests/quest_itgronigen	itgronigen.loc	high	family qip_obs; neighbours itgronigen
+loc	25468	qip_obs_floor3	quests/quest_itgronigen	itgronigen.loc	high	family qip_obs; neighbours itgronigen
+loc	25469	qip_obs_floor4	quests/quest_itgronigen	itgronigen.loc	high	family qip_obs; neighbours itgronigen
+loc	25470	qip_obs_floor5	quests/quest_itgronigen	itgronigen.loc	high	family qip_obs; neighbours itgronigen
+loc	25471	qip_obs_floor6	quests/quest_itgronigen	itgronigen.loc	high	family qip_obs; neighbours itgronigen
+loc	25472	qip_obs_floor7	quests/quest_itgronigen	itgronigen.loc	high	family qip_obs; neighbours itgronigen
+loc	38756	hs_pool_corner_out	minigames/minigame_sepulchre	sepulchre.loc	high	siblings hs_pool sepulchre
+loc	25473	qip_obs_floor8	quests/quest_itgronigen	itgronigen.loc	high	family qip_obs; neighbours itgronigen
+loc	25474	qip_obs_floor9	quests/quest_itgronigen	itgronigen.loc	high	family qip_obs; neighbours itgronigen
+loc	25475	qip_obs_floor10	quests/quest_itgronigen	itgronigen.loc	high	family qip_obs; neighbours itgronigen
+loc	25513	qip_obs_mainwall2m	quests/quest_itgronigen	itgronigen.loc	high	family qip_obs; neighbours itgronigen
+loc	25517	qip_obs_mainwall_crv7	quests/quest_itgronigen	itgronigen.loc	high	family qip_obs; neighbours itgronigen
+loc	25518	qip_obs_mainwall_crv8	quests/quest_itgronigen	itgronigen.loc	high	family qip_obs; neighbours itgronigen
+loc	25519	qip_obs_mainwall_crv9	quests/quest_itgronigen	itgronigen.loc	high	family qip_obs; neighbours itgronigen
+loc	25523	qip_obs_mainwall_crv10	quests/quest_itgronigen	itgronigen.loc	high	family qip_obs; neighbours itgronigen
+loc	25524	qip_obs_mainwall_crv11	quests/quest_itgronigen	itgronigen.loc	high	family qip_obs; neighbours itgronigen
+loc	25525	qip_obs_mainwall_crv12	quests/quest_itgronigen	itgronigen.loc	high	family qip_obs; neighbours itgronigen
+loc	25531	qip_obs_topwallm	quests/quest_itgronigen	itgronigen.loc	high	family qip_obs; neighbours itgronigen
+loc	12975	qip_sheep_shearer_cookingshelf	quests/quest_sheep	sheep.loc	high	stem qip_sheep_shearer
+loc	12984	qip_sheep_shearer_fence_terminator_left	quests/quest_sheep	sheep.loc	high	stem qip_sheep_shearer
+loc	12985	qip_sheep_shearer_fence_terminator_right	quests/quest_sheep	sheep.loc	high	stem qip_sheep_shearer
+loc	16830	quest_lunar_ejector_platform_ejecting	quests/quest_lunardiplomacy	lunardiplomacy.loc	high	stem quest_lunar; neighbours same
+loc	16842	quest_lunar_ejector_platform_ejecting_dice	quests/quest_lunardiplomacy	lunardiplomacy.loc	high	stem quest_lunar; neighbours same
+loc	16840	quest_lunar_ejector_platform_ejecting_jump	quests/quest_lunardiplomacy	lunardiplomacy.loc	high	stem quest_lunar; neighbours same
+loc	16832	quest_lunar_ejector_platform_ejecting_music	quests/quest_lunardiplomacy	lunardiplomacy.loc	high	stem quest_lunar; neighbours same
+loc	16834	quest_lunar_ejector_platform_ejecting_numbers	quests/quest_lunardiplomacy	lunardiplomacy.loc	high	stem quest_lunar; neighbours same
+loc	16836	quest_lunar_ejector_platform_ejecting_power	quests/quest_lunardiplomacy	lunardiplomacy.loc	high	stem quest_lunar; neighbours same
+loc	16838	quest_lunar_ejector_platform_ejecting_tree	quests/quest_lunardiplomacy	lunardiplomacy.loc	high	stem quest_lunar; neighbours same
+loc	16896	quest_lunar_floorboards	quests/quest_lunardiplomacy	lunardiplomacy.loc	high	stem quest_lunar; neighbours same
+loc	16897	quest_lunar_floorboards_mirror	quests/quest_lunardiplomacy	lunardiplomacy.loc	high	stem quest_lunar; neighbours same
+loc	16983	quest_lunar_galleon_front_sail	quests/quest_lunardiplomacy	lunardiplomacy.loc	high	stem quest_lunar; neighbours same
+loc	16944	quest_lunar_galleon_mainsail_test_height	quests/quest_lunardiplomacy	lunardiplomacy.loc	high	stem quest_lunar; neighbours same
+loc	16964	quest_lunar_galleon_pier_lvl1_link	quests/quest_lunardiplomacy	lunardiplomacy.loc	high	stem quest_lunar; neighbours same
+loc	16950	quest_lunar_galleon_rigging	quests/quest_lunardiplomacy	lunardiplomacy.loc	high	stem quest_lunar; neighbours same
+loc	16908	quest_lunar_galleon_side_hole_lvl1	quests/quest_lunardiplomacy	lunardiplomacy.loc	high	stem quest_lunar; neighbours same
+loc	16994	quest_lunar_pier_edge_2	quests/quest_lunardiplomacy	lunardiplomacy.loc	high	stem quest_lunar; neighbours same
+loc	16995	quest_lunar_pier_edge_3	quests/quest_lunardiplomacy	lunardiplomacy.loc	high	stem quest_lunar; neighbours same
+loc	16996	quest_lunar_wood_skewsteps	quests/quest_lunardiplomacy	lunardiplomacy.loc	high	stem quest_lunar; neighbours same
+loc	55320	quetzacalli_target	areas/area_varlamore	varlamore.loc	medium	neighbours varlamore
+loc	999	railing_diag_l	general	railings.loc	medium	near general railings
+loc	998	railing_diag_r	general	railings.loc	medium	near general railings
+loc	22533	ramble_bridge_beam_fix_1	minigames/minigame_templetrek	templetrek.loc	medium	near ttrek; Paterdomus path
+loc	22534	ramble_bridge_beam_fix_2	minigames/minigame_templetrek	templetrek.loc	medium	near ttrek; Paterdomus path
+loc	22535	ramble_bridge_beam_fix_3	minigames/minigame_templetrek	templetrek.loc	medium	near ttrek; Paterdomus path
+loc	22532	ramble_drained_people_collapsed	minigames/minigame_templetrek	templetrek.loc	medium	near ttrek; Paterdomus path
+loc	277	sail2_hoistedr	general	ship.loc	medium	near general sails
+loc	22496	ramble_swamp_pater_return	minigames/minigame_templetrek	templetrek.loc	medium	near ttrek; Paterdomus path
+loc	54146	randomsound_araxxor_cave_eggs_movement	bosses/boss_araxxor	araxxor.loc	high	stem araxxor; neighbours same
+loc	53213	randomsound_crypt_water_drops_fall	general	randomsound.loc	medium	ambient sound; neighbours general
+loc	54067	randomsound_dragonkin	general	randomsound.loc	medium	ambient sound; neighbours general
+loc	60547	randomsound_flecked_waters_crystal_sparks	sailing	sailing.loc	medium	flecked waters; near sailing
+loc	60548	randomsound_flecked_waters_crystal_sparks_02	sailing	sailing.loc	medium	flecked waters; near sailing
+loc	58573	randomsound_island_gentle_waves	general	randomsound.loc	medium	ambient sound; neighbours general
+loc	60549	randomsound_northern_ocean_creature_groans	areas/area_northern_ocean_underground	northern_ocean_underground.loc	medium	ocean name
+loc	7390	randomsound_pog_bowl_ambience	quests/quest_pathofglouphrie	pathofglouphrie.loc	medium	stem pog
+loc	58566	randomsound_skeletons	general	randomsound.loc	medium	ambient sound; neighbours general
+loc	53204	randomsound_song_birds_ayaster_church	general	randomsound.loc	medium	ambient sound; neighbours general
+loc	60545	randomsound_sunset_ocean_amb_waves	areas/area_sunset_ocean_underground	sunset_ocean_underground.loc	medium	ocean name
+loc	60546	randomsound_tangled_kelp_seaweed	general	randomsound.loc	medium	ambient sound; neighbours general
+loc	60543	randomsound_unquiet_ocean_amb_distant_creature_moans	areas/area_unquiet_ocean_underground	unquiet_ocean_underground.loc	high	ocean name; neighbour same
+loc	54765	randomsound_varlamore_aldarin_lab_sparkle	areas/area_varlamore	varlamore.loc	high	stem varlamore; neighbours same
+loc	24451	randomsound_vm_digsite	areas/varrock	varrock.loc	medium	varrock museum digsite
+loc	2772	range_icon	general	icons.loc	medium	icon placed in many areas
+loc	2767	rare_trees_icon	general	icons.loc	medium	icon placed in many areas
+loc	29637	rc_zmi_lava_edge_1	skill_runecraft	runecraft.loc	high	zmi runecraft altar
+loc	29638	rc_zmi_lava_edge_2	skill_runecraft	runecraft.loc	high	zmi runecraft altar
+loc	29639	rc_zmi_lava_edge_3	skill_runecraft	runecraft.loc	high	zmi runecraft altar
+loc	29640	rc_zmi_lava_edge_4	skill_runecraft	runecraft.loc	high	zmi runecraft altar
+loc	29641	rc_zmi_lava_edge_5	skill_runecraft	runecraft.loc	high	zmi runecraft altar
+loc	29642	rc_zmi_lava_edge_6	skill_runecraft	runecraft.loc	high	zmi runecraft altar
+loc	29643	rc_zmi_lava_edge_7	skill_runecraft	runecraft.loc	high	zmi runecraft altar
+loc	29644	rc_zmi_lava_edge_8	skill_runecraft	runecraft.loc	high	zmi runecraft altar
+loc	29645	rc_zmi_lava_edge_9	skill_runecraft	runecraft.loc	high	zmi runecraft altar
+loc	29646	rc_zmi_lava_edge_10	skill_runecraft	runecraft.loc	high	zmi runecraft altar
+loc	29647	rc_zmi_lava_edge_11	skill_runecraft	runecraft.loc	high	zmi runecraft altar
+loc	26160	rcu_abyssal_exit_hole_gdecor	areas/area_abyss	abyss.loc	high	stem rcu_abyssal; neighbours abyss
+loc	26151	rcu_abyssal_wall_high	areas/area_abyss	abyss.loc	high	stem rcu_abyssal; neighbours abyss
+loc	26155	rcu_abyssalwall_top5	areas/area_abyss	abyss.loc	high	stem rcu_abyssal; neighbours abyss
+loc	58584	shipwright_icon_pier	sailing	sailing.loc	medium	near sailing icons
+loc	26186	red_fire	general	fire.loc	medium	fire siblings general
+loc	1214	redvine_corner	areas/area_shilo	shilo.loc	medium	greenvine neighbours shilo
+loc	1216	redvine_diag1	areas/area_shilo	shilo.loc	medium	greenvine neighbours shilo
+loc	1217	redvine_diag2	areas/area_shilo	shilo.loc	medium	greenvine neighbours shilo
+loc	1218	redvine_diag3	areas/area_shilo	shilo.loc	medium	greenvine neighbours shilo
+loc	1219	redvine_diagfiller	areas/area_shilo	shilo.loc	medium	greenvine neighbours shilo
+loc	1220	redvine_end	areas/area_shilo	shilo.loc	medium	greenvine neighbours shilo
+loc	1221	redvine_end_diag	areas/area_shilo	shilo.loc	medium	greenvine neighbours shilo
+loc	1215	redvine_junction	areas/area_shilo	shilo.loc	medium	greenvine neighbours shilo
+loc	1210	redvine_root	areas/area_shilo	shilo.loc	medium	greenvine neighbours shilo
+loc	1209	redvine_star	areas/area_shilo	shilo.loc	medium	greenvine neighbours shilo
+loc	1213	redvine_straight	areas/area_shilo	shilo.loc	medium	greenvine neighbours shilo
+loc	58141	registrar_icon	sailing	sailing.loc	medium	near sailing icons
+loc	37631	rental_supplies	bosses/boss_nightmare	nightmare.loc	low	near nightmare pillars
+loc	15059	restless_crypt_wall_lv2	quests/quest_priest	priest.loc	high	stem restless; neighbours priest
+loc	1059	risingsunsign	general	signs.loc	low	generic shop sign
+loc	54261	rock_acid01_medium01	areas/area_morytania_underground	morytania_underground.loc	high	family rock_acid01

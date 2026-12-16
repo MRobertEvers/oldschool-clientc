@@ -1,7 +1,7 @@
 # Cabin Fever modernization audit
 
 > **Layout note (2026-12-15).** Parts of this page predate the current content layout: every
-> record is now authored whole in one home under `server/scripts/<rev>/<area or feature>/configs/`,
+> record is now authored whole in one home under `scripts/<area or feature>/<rev>/`,
 > named by `pack/<world>/<type>.packsources` (docs/PACK_REVCONFIG.md, "The content layout as it is").
 > Where it names a `configs/<rev>/all.<type>` export, a `*.generated.<type>` layer or a tracked
 > `_unpack`, read the record in its home; a server-only param is a `server_param=` line.
@@ -183,7 +183,7 @@ Paths below are relative to `OSRS-Content/osrs-content/`.
 
 | Path | Present responsibility | Audit result |
 | --- | --- | --- |
-| `server/scripts/osrs243/quests/quest_cabinfever/configs/cabinfever.constant` | State constants, rewards, coordinates, extensive provenance comments | Correct XP quantities and several thresholds; primary ladder is collapsed, cannon state 3 is mislabeled repaired/ready, Priest in Peril note is stale, and comments claim combat behavior that code does not implement |
+| `scripts/quests/quest_cabinfever/osrs243/cabinfever.constant` | State constants, rewards, coordinates, extensive provenance comments | Correct XP quantities and several thresholds; primary ladder is collapsed, cannon state 3 is mislabeled repaired/ready, Priest in Peril note is stale, and comments claim combat behavior that code does not implement |
 | `configs/cabinfever.varp` | Four native carrier overlays | Native/transmitted/permanent, but no lifecycle reset contract |
 | `configs/cabinfever.npc` | Adds Talk-to to three pre/in-quest Bill types | Does not cover either post-quest Mos Le'Harmless Bill leaf or non-Talk-to operations |
 | `scripts/cabinfever_shared.rs2` | Requirement gate and completion | Missing Priest in Peril; non-atomic completion; wrong coin timing; lossy book grant; no arrival/cleanup |
@@ -211,11 +211,11 @@ the primary quest value once per canister shot.
 | `configs/osrs243/all.loc` | Gangplanks, sails, lockers, holes, loot, fuse, barrel, cannon, island gangplanks | Native menus and transforms already encode the intended actions; several exposed ops have no handler |
 | `configs/osrs243/all.npc` | Port, battle, island, and ship Bill types | Battle Bill exposes `Return-Home`; island ship Bill exposes `Travel`; neither operation is handled |
 | `configs/osrs243/all.obj` | Rope, tinderbox, fuse, repair items, plunder, cannon supplies, book | Items resolve; most quest items have no centralized loss/leave cleanup or recovery contract |
-| `areas/world/configs/m58_54.spawn` | Dock-side ship Bill | Wrapper is placed and usable from state 10; completion transforms it to an unhandled post-quest leaf |
-| `areas/world/configs/m28_75.spawn` | Static battle-map Bill, enemy pirates, and ambient NPCs | Public map is always populated; no per-player/private encounter owner or enemy reset exists |
-| `areas/world/configs/m57_46.spawn` | Island Bill and island ship Bill | Both are always placed, but neither has a production Talk-to/Travel handler |
-| `interface_questjournal/scripts/quest_journal.rs2` | Journal dispatcher | Correctly calls `~cabinfever_journal` |
-| `quests/scripts/quest_cheat.rs2` | Generic completion adapter | Writes only 140; does not normalize side state, move the player, grant/recover the book, arm coin claim, or unlock transport owners |
+| `areas/world/osrs243/m58_54.spawn` | Dock-side ship Bill | Wrapper is placed and usable from state 10; completion transforms it to an unhandled post-quest leaf |
+| `areas/world/osrs243/m28_75.spawn` | Static battle-map Bill, enemy pirates, and ambient NPCs | Public map is always populated; no per-player/private encounter owner or enemy reset exists |
+| `areas/world/osrs243/m57_46.spawn` | Island Bill and island ship Bill | Both are always placed, but neither has a production Talk-to/Travel handler |
+| `interface_questjournal/osrs243/quest_journal.rs2` | Journal dispatcher | Correctly calls `~cabinfever_journal` |
+| `quests/osrs243/quest_cheat.rs2` | Generic completion adapter | Writes only 140; does not normalize side state, move the player, grant/recover the book, arm coin claim, or unlock transport owners |
 | `quest_rumdeal` and `quest_priestperil` | Prerequisite implementation | Both now have real completion gates; Cabin Fever's omission rationale is obsolete |
 | `quest_thegreatbrainrobbery` | Direct downstream quest | Its current start deliberately soft-skips Cabin Fever, so this prerequisite remains unenforced |
 | Mos Le'Harmless world/shops/cave | Headline access reward | World NPCs, shops, bank, and cave horrors exist, but no Cabin Fever transport gate delivers or returns the player |

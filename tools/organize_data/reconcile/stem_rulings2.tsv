@@ -1,71 +1,71 @@
 pattern	home_folder	home_file	records_moved	evidence	certainty	policy
-^pottery_	minigames/minigame_toa	configs/<short>.<type>	34	seq pottery_tomb_bobbing01 is used_by loc toa_zebak_pottery08_sunken01	data	P8 data
-^mah3_	quests/quest_curseofarrav	configs/<short>.<type>	27	seqs coa_* used_by mah3_* locs; mah3_fort_tapestry1 script folder quest_curseofarrav	data	P8 data
-^luc2_	quests/quest_whileguthixsleeps	configs/<short>.<type>	8	73 luc2_ siblings carry script folder quest_whileguthixsleeps	data	P8 data
-^chickenquest_	quests/quest_recipefordisaster	configs/<short>.<type>	4	npc chickenquest_evil_chicken and obj brulee_mixture_supreme script folder RFD	data	P8 data
-^cowboss_	quests/quest_idesofmilk	configs/<short>.<type>	2	dbrow quest_idesofmilk names cowboss_farmer; cowboss npcs in that quest	data	P8 data
-^bim_	quests/quest_belowicemountain	configs/<short>.<type>	3	58 bim_ siblings script folder quest_belowicemountain	data	P8 data
-^arcquest_	quests/quest_ascentofarceuus	configs/<short>.<type>	1	24 arcquest_ siblings script folder quest_ascentofarceuus	data	P8 data
-^dov_	quests/quest_defenderofvarrock	configs/<short>.<type>	2	28 dov_ siblings script folder quest_defenderofvarrock; 59 dov npcs there	data	P8 data
-^crown_jewel_	sailing	configs/<short>.<type>	2	dbrow sailing_dock_the_crown_jewel script folder sailing; crown jewel is a sailing dock	data	P8 data
-^island_of_stone_	quests/quest_fremennikexiles	configs/<short>.<type>	2	sibling island_of_stone_cave script folder quest_fremennikexiles	data	P8 data
-^(qip_obs_tele|observatory_telescope)	quests/quest_itgronigen	configs/<short>.<type>	3	31 qip_obs siblings script folder quest_itgronigen; dbrow quest_observatory	data	P8 data
-^ga_cave_out_instance$	quests/quest_gettingahead	configs/<short>.<type>	1	siblings ga_cave, ga_cave_out script folder quest_gettingahead	data	P8 data
-^nex_scoreboard_noop$	areas/area_godwars	configs/<short>.<type>	1	sibling nex_scoreboard script folder and placement area_godwars	data	P8 data
-^peng_jump_	skill_agility	configs/<short>.<type>	1	8 peng_jump_stone siblings script folder skill_agility (P11)	data	P8 data
-^plague_grill_vis$	quests/quest_elena	configs/<short>.<type>	1	sibling plague_grill script folder quest_elena	data	P8 data
-^soc_log_noop$	quests/quest_shadowsofcustodia	configs/<short>.<type>	1	siblings soc_log, soc_log_op script folder quest_shadowsofcustodia	data	P8 data
-^toms_fever_	quests/quest_cabinfever	configs/<short>.<type>	2	fever_* cannon/ship siblings and dbrow quest_cabinfever (fever_teach); toms_fever_ is the same ship	data	P8 data
-^anatracks2$	quests/quest_desertrescue	configs/<short>.<type>	1	sibling anatracks1 script folder quest_desertrescue	data	P8 data
-^barrack_	macro_drill_demon	configs/<short>.<type>	1	barrack_ siblings script folder macro_drill_demon	data	P8 data
-^ntk_obelisk$	minigames/minigame_pyramidplunder	configs/<short>.<type>	1	75 ntk_ siblings script folder minigame_pyramidplunder	data	P8 data
-^surok_tunnel_small_table$	quests/quest_whatliesbelow	configs/<short>.<type>	1	32 surok_ siblings script folder quest_whatliesbelow	data	P8 data
-^magictraining_telescope	minigames/minigame_mta	configs/<short>.<type>	1	4 magictraining npcs in minigame_mta; sibling telescope placed there	data	P8 data
-^whippingplant$	areas/draynor	configs/<short>.<type>	1	seq/spotanim whippingplant_attack script folder areas/draynor	data	P8 data
-^crystalball_table$	skill_construction	configs/<short>.<type>	1	dbrow crystalball_hotspot script folder skill_construction	data	P8 data
-^(bigweb_|sliced_web)	general_use	configs/<short>.<type>	2	sibling bigweb scripts general_use; web scenery shared	data	P8 data
-^mourning_stocks$	quests/quest_mourningsendpartii	configs/<short>.<type>	1	mourning_ siblings: 87 script refs part II vs 49 part I (majority only)	majority	P8 data
-^scar_ventriculus_	quests/quest_deserttreasureii	configs/<short>.<type>	1	dt2_scar_maze_closed used_by scar_ventriculus; same squares 31_100	data	P8 data
-^tk1_fairyhouse$	areas/area_gnome	configs/<short>.<type>	1	tk1_/tk_ siblings placed in area_gnome	majority	P8 area
-^goblin_cavewall_stalagmite$	areas/area_lostcity	configs/<short>.<type>	1	placed 50_149:5 area_lostcity (medium)	majority	P8 area
-^max_rockslide$	minigames/minigame_warriorsguild	configs/<short>.<type>	1	placed 44_55 minigame_warriorsguild (medium)	majority	P8 area
-^favour_standing_torch$	areas/area_misthalin_underground	configs/<short>.<type>	1	placed 49_150:9 area_misthalin_underground (medium)	majority	P8 area
-^4d_	general	configs/standing_torch.<type>	9	no refs, family or area evidence; general fallback	knowledge	P8 general
-^rocko_	general	configs/rocko.<type>	8	no refs, family or area evidence; general fallback	knowledge	P8 general
-^greybox_	general	configs/greybox.<type>	7	no refs, family or area evidence; general fallback	knowledge	P8 general
-^crystal_cluster	general	configs/crystal_cluster.<type>	3	no refs, family or area evidence; general fallback	knowledge	P8 general
-^(light|dark)brick_	general	configs/brick.<type>	7	no refs, family or area evidence; general fallback	knowledge	P8 general
-^max_	general	configs/max_log.<type>	2	no refs, family or area evidence; general fallback	knowledge	P8 general
-^bh_	general	configs/bh_harbour.<type>	2	no refs, family or area evidence; general fallback	knowledge	P8 general
-^broken_timber	general	configs/broken_timber.<type>	2	no refs, family or area evidence; general fallback	knowledge	P8 general
-^cave_bolder1$	general	configs/boulder.<type>	1	no refs, family or area evidence; general fallback	knowledge	P8 general
-^bakerymarket$	general	configs/bakerymarket.<type>	1	no refs, family or area evidence; general fallback	knowledge	P8 general
-^(big|tomb)gravestone$	general	configs/gravestone.<type>	2	no refs, family or area evidence; general fallback	knowledge	P8 general
-^brittle_isle_cave$	general	configs/brittle_isle_cave.<type>	1	no refs, family or area evidence; general fallback	knowledge	P8 general
-^damagedarmour1	general	configs/damagedarmour.<type>	1	no refs, family or area evidence; general fallback	knowledge	P8 general
-^dungeondoor$	general	configs/dungeondoor.<type>	1	no refs, family or area evidence; general fallback	knowledge	P8 general
-^goblin_cavewall	general	configs/goblin_cavewall.<type>	1	no refs, family or area evidence; general fallback	knowledge	P8 general
-^hole_in_wall$	general	configs/hole_in_wall.<type>	1	no refs, family or area evidence; general fallback	knowledge	P8 general
-^kourend_portcullis$	general	configs/portcullis.<type>	1	no refs, family or area evidence; general fallback	knowledge	P8 general
-^(long)?stern	general	configs/figurehead.<type>	3	no refs, family or area evidence; general fallback	knowledge	P8 general
-^loosepanel$	general	configs/loosepanel.<type>	1	no refs, family or area evidence; general fallback	knowledge	P8 general
-^madmachine	general	configs/madmachine.<type>	3	no refs, family or area evidence; general fallback	knowledge	P8 general
-^mossbranch	general	configs/mossbranch.<type>	2	no refs, family or area evidence; general fallback	knowledge	P8 general
-^mudpatch$	general	configs/mudpatch.<type>	1	no refs, family or area evidence; general fallback	knowledge	P8 general
-^overhang3rock$	general	configs/overhang3rock.<type>	1	no refs, family or area evidence; general fallback	knowledge	P8 general
-^pirate_leaning_anchor$	general	configs/anchor.<type>	1	no refs, family or area evidence; general fallback	knowledge	P8 general
-^spookypicture$	general	configs/spookypicture.<type>	1	no refs, family or area evidence; general fallback	knowledge	P8 general
-^spotlight_museum	general	configs/spotlight.<type>	1	no refs, family or area evidence; general fallback	knowledge	P8 general
-^statue_saradomin	general	configs/statue_saradomin.<type>	2	no refs, family or area evidence; general fallback	knowledge	P8 general
-^wallkit_jovkai	general	configs/wallkit_jovkai.<type>	1	no refs, family or area evidence; general fallback	knowledge	P8 general
-^23_	general	configs/23.<type>	1	no refs, family or area evidence; general fallback	knowledge	P8 general
-^crystal_wall	general	configs/crystal_wall.<type>	2	no refs, family or area evidence; general fallback	knowledge	P8 general
-^ablenkian_escape$	general	configs/ablenkian_escape.<type>	1	no refs, family or area evidence; general fallback	knowledge	P8 general
-^runetemple	general	configs/runetemple.loc	22	22 locs span 11 areas	majority	P10
-^fai_varrock	general	configs/fai_varrock.loc	27	15 areas; area_varrock 221 of 1109 known	majority	P10
-^dorgesh	general	configs/dorgesh.loc	4	area_dorgeshkaan 51 of 219 known	majority	P10
-^sarim	general	configs/sarim.loc	4	7 areas, 18 of 42	majority	P10
-^(canafis|hos_|piscarilius|shayzien)	general	configs/canafis/hos/piscarilius/shayzien.loc	5	3 areas each, named area at most 50% (records with 2+ own areas only)	majority	P10
+^pottery_	minigames/minigame_toa	<short>.<type>	34	seq pottery_tomb_bobbing01 is used_by loc toa_zebak_pottery08_sunken01	data	P8 data
+^mah3_	quests/quest_curseofarrav	<short>.<type>	27	seqs coa_* used_by mah3_* locs; mah3_fort_tapestry1 script folder quest_curseofarrav	data	P8 data
+^luc2_	quests/quest_whileguthixsleeps	<short>.<type>	8	73 luc2_ siblings carry script folder quest_whileguthixsleeps	data	P8 data
+^chickenquest_	quests/quest_recipefordisaster	<short>.<type>	4	npc chickenquest_evil_chicken and obj brulee_mixture_supreme script folder RFD	data	P8 data
+^cowboss_	quests/quest_idesofmilk	<short>.<type>	2	dbrow quest_idesofmilk names cowboss_farmer; cowboss npcs in that quest	data	P8 data
+^bim_	quests/quest_belowicemountain	<short>.<type>	3	58 bim_ siblings script folder quest_belowicemountain	data	P8 data
+^arcquest_	quests/quest_ascentofarceuus	<short>.<type>	1	24 arcquest_ siblings script folder quest_ascentofarceuus	data	P8 data
+^dov_	quests/quest_defenderofvarrock	<short>.<type>	2	28 dov_ siblings script folder quest_defenderofvarrock; 59 dov npcs there	data	P8 data
+^crown_jewel_	sailing	<short>.<type>	2	dbrow sailing_dock_the_crown_jewel script folder sailing; crown jewel is a sailing dock	data	P8 data
+^island_of_stone_	quests/quest_fremennikexiles	<short>.<type>	2	sibling island_of_stone_cave script folder quest_fremennikexiles	data	P8 data
+^(qip_obs_tele|observatory_telescope)	quests/quest_itgronigen	<short>.<type>	3	31 qip_obs siblings script folder quest_itgronigen; dbrow quest_observatory	data	P8 data
+^ga_cave_out_instance$	quests/quest_gettingahead	<short>.<type>	1	siblings ga_cave, ga_cave_out script folder quest_gettingahead	data	P8 data
+^nex_scoreboard_noop$	areas/area_godwars	<short>.<type>	1	sibling nex_scoreboard script folder and placement area_godwars	data	P8 data
+^peng_jump_	skill_agility	<short>.<type>	1	8 peng_jump_stone siblings script folder skill_agility (P11)	data	P8 data
+^plague_grill_vis$	quests/quest_elena	<short>.<type>	1	sibling plague_grill script folder quest_elena	data	P8 data
+^soc_log_noop$	quests/quest_shadowsofcustodia	<short>.<type>	1	siblings soc_log, soc_log_op script folder quest_shadowsofcustodia	data	P8 data
+^toms_fever_	quests/quest_cabinfever	<short>.<type>	2	fever_* cannon/ship siblings and dbrow quest_cabinfever (fever_teach); toms_fever_ is the same ship	data	P8 data
+^anatracks2$	quests/quest_desertrescue	<short>.<type>	1	sibling anatracks1 script folder quest_desertrescue	data	P8 data
+^barrack_	macro_drill_demon	<short>.<type>	1	barrack_ siblings script folder macro_drill_demon	data	P8 data
+^ntk_obelisk$	minigames/minigame_pyramidplunder	<short>.<type>	1	75 ntk_ siblings script folder minigame_pyramidplunder	data	P8 data
+^surok_tunnel_small_table$	quests/quest_whatliesbelow	<short>.<type>	1	32 surok_ siblings script folder quest_whatliesbelow	data	P8 data
+^magictraining_telescope	minigames/minigame_mta	<short>.<type>	1	4 magictraining npcs in minigame_mta; sibling telescope placed there	data	P8 data
+^whippingplant$	areas/draynor	<short>.<type>	1	seq/spotanim whippingplant_attack script folder areas/draynor	data	P8 data
+^crystalball_table$	skill_construction	<short>.<type>	1	dbrow crystalball_hotspot script folder skill_construction	data	P8 data
+^(bigweb_|sliced_web)	general_use	<short>.<type>	2	sibling bigweb scripts general_use; web scenery shared	data	P8 data
+^mourning_stocks$	quests/quest_mourningsendpartii	<short>.<type>	1	mourning_ siblings: 87 script refs part II vs 49 part I (majority only)	majority	P8 data
+^scar_ventriculus_	quests/quest_deserttreasureii	<short>.<type>	1	dt2_scar_maze_closed used_by scar_ventriculus; same squares 31_100	data	P8 data
+^tk1_fairyhouse$	areas/area_gnome	<short>.<type>	1	tk1_/tk_ siblings placed in area_gnome	majority	P8 area
+^goblin_cavewall_stalagmite$	areas/area_lostcity	<short>.<type>	1	placed 50_149:5 area_lostcity (medium)	majority	P8 area
+^max_rockslide$	minigames/minigame_warriorsguild	<short>.<type>	1	placed 44_55 minigame_warriorsguild (medium)	majority	P8 area
+^favour_standing_torch$	areas/area_misthalin_underground	<short>.<type>	1	placed 49_150:9 area_misthalin_underground (medium)	majority	P8 area
+^4d_	general	standing_torch.<type>	9	no refs, family or area evidence; general fallback	knowledge	P8 general
+^rocko_	general	rocko.<type>	8	no refs, family or area evidence; general fallback	knowledge	P8 general
+^greybox_	general	greybox.<type>	7	no refs, family or area evidence; general fallback	knowledge	P8 general
+^crystal_cluster	general	crystal_cluster.<type>	3	no refs, family or area evidence; general fallback	knowledge	P8 general
+^(light|dark)brick_	general	brick.<type>	7	no refs, family or area evidence; general fallback	knowledge	P8 general
+^max_	general	max_log.<type>	2	no refs, family or area evidence; general fallback	knowledge	P8 general
+^bh_	general	bh_harbour.<type>	2	no refs, family or area evidence; general fallback	knowledge	P8 general
+^broken_timber	general	broken_timber.<type>	2	no refs, family or area evidence; general fallback	knowledge	P8 general
+^cave_bolder1$	general	boulder.<type>	1	no refs, family or area evidence; general fallback	knowledge	P8 general
+^bakerymarket$	general	bakerymarket.<type>	1	no refs, family or area evidence; general fallback	knowledge	P8 general
+^(big|tomb)gravestone$	general	gravestone.<type>	2	no refs, family or area evidence; general fallback	knowledge	P8 general
+^brittle_isle_cave$	general	brittle_isle_cave.<type>	1	no refs, family or area evidence; general fallback	knowledge	P8 general
+^damagedarmour1	general	damagedarmour.<type>	1	no refs, family or area evidence; general fallback	knowledge	P8 general
+^dungeondoor$	general	dungeondoor.<type>	1	no refs, family or area evidence; general fallback	knowledge	P8 general
+^goblin_cavewall	general	goblin_cavewall.<type>	1	no refs, family or area evidence; general fallback	knowledge	P8 general
+^hole_in_wall$	general	hole_in_wall.<type>	1	no refs, family or area evidence; general fallback	knowledge	P8 general
+^kourend_portcullis$	general	portcullis.<type>	1	no refs, family or area evidence; general fallback	knowledge	P8 general
+^(long)?stern	general	figurehead.<type>	3	no refs, family or area evidence; general fallback	knowledge	P8 general
+^loosepanel$	general	loosepanel.<type>	1	no refs, family or area evidence; general fallback	knowledge	P8 general
+^madmachine	general	madmachine.<type>	3	no refs, family or area evidence; general fallback	knowledge	P8 general
+^mossbranch	general	mossbranch.<type>	2	no refs, family or area evidence; general fallback	knowledge	P8 general
+^mudpatch$	general	mudpatch.<type>	1	no refs, family or area evidence; general fallback	knowledge	P8 general
+^overhang3rock$	general	overhang3rock.<type>	1	no refs, family or area evidence; general fallback	knowledge	P8 general
+^pirate_leaning_anchor$	general	anchor.<type>	1	no refs, family or area evidence; general fallback	knowledge	P8 general
+^spookypicture$	general	spookypicture.<type>	1	no refs, family or area evidence; general fallback	knowledge	P8 general
+^spotlight_museum	general	spotlight.<type>	1	no refs, family or area evidence; general fallback	knowledge	P8 general
+^statue_saradomin	general	statue_saradomin.<type>	2	no refs, family or area evidence; general fallback	knowledge	P8 general
+^wallkit_jovkai	general	wallkit_jovkai.<type>	1	no refs, family or area evidence; general fallback	knowledge	P8 general
+^23_	general	23.<type>	1	no refs, family or area evidence; general fallback	knowledge	P8 general
+^crystal_wall	general	crystal_wall.<type>	2	no refs, family or area evidence; general fallback	knowledge	P8 general
+^ablenkian_escape$	general	ablenkian_escape.<type>	1	no refs, family or area evidence; general fallback	knowledge	P8 general
+^runetemple	general	runetemple.loc	22	22 locs span 11 areas	majority	P10
+^fai_varrock	general	fai_varrock.loc	27	15 areas; area_varrock 221 of 1109 known	majority	P10
+^dorgesh	general	dorgesh.loc	4	area_dorgeshkaan 51 of 219 known	majority	P10
+^sarim	general	sarim.loc	4	7 areas, 18 of 42	majority	P10
+^(canafis|hos_|piscarilius|shayzien)	general	canafis/hos/piscarilius/shayzien.loc	5	3 areas each, named area at most 50% (records with 2+ own areas only)	majority	P10
 ^wild[1-6]_ (bones, stumps)	areas/area_wilderness	-	0	kept: 109/110, 119/120, 149/149, 31/31, 40/49, 24/25 known placements in area_wilderness	data	P10 (no change)
 ^moss_covered_rock	general	-	0	already general: mortton 15, burgh_de_rott 10, misthalin_underground 9	data	P10 (no change)
 ^lunar_	areas/area_lunar_isle	-	0	kept: top areas lunar_isle 21 and northern_ocean_underground 36 are Lunar Isle surroundings	knowledge	P10 (no change)

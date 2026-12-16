@@ -1,209 +1,209 @@
 type	id	name	home_folder	home_file	confidence	reason
-dbtable	108	dom_droptable	minigames/minigame_dom	configs/dom.dbtable	high	stem dom_; doom of mokhaiotl
-dbtable	242	drakan_anims	areas/area_castle_drakan	configs/castle_drakan.dbtable	medium	drakan fight; castle drakan
-dbtable	235	drakan_attack_list	areas/area_castle_drakan	configs/castle_drakan.dbtable	medium	drakan fight; castle drakan
-dbtable	237	drakan_attack_sequence	areas/area_castle_drakan	configs/castle_drakan.dbtable	medium	drakan fight; castle drakan
-dbtable	236	drakan_attack_sequence_list	areas/area_castle_drakan	configs/castle_drakan.dbtable	medium	drakan fight; castle drakan
-dbtable	245	drakan_fight_ally	areas/area_castle_drakan	configs/castle_drakan.dbtable	medium	drakan fight; castle drakan
-dbtable	244	drakan_spotanim_projanim_pairs	areas/area_castle_drakan	configs/castle_drakan.dbtable	medium	drakan fight; castle drakan
-dbtable	243	drakan_spotanims	areas/area_castle_drakan	configs/castle_drakan.dbtable	medium	drakan fight; castle drakan
-dbtable	238	drakan_tile_attack	areas/area_castle_drakan	configs/castle_drakan.dbtable	medium	drakan fight; castle drakan
-dbtable	239	drakan_tracking_attack	areas/area_castle_drakan	configs/castle_drakan.dbtable	medium	drakan fight; castle drakan
-dbtable	241	drakan_visuals	areas/area_castle_drakan	configs/castle_drakan.dbtable	medium	drakan fight; castle drakan
-dbtable	135	drop_instant_reveal	general	configs/drop_instant_reveal.dbtable	medium	shared by cox tob toa tfa
-dbtable	52	dt2_lassar_barrier	quests/quest_deserttreasureii	configs/dt2.dbtable	high	stem dt2_; lassar and scar
-dbtable	59	dt2_lassar_braziers	quests/quest_deserttreasureii	configs/dt2.dbtable	high	stem dt2_; lassar and scar
-dbtable	55	dt2_lassar_chest	quests/quest_deserttreasureii	configs/dt2.dbtable	high	stem dt2_; lassar and scar
-dbtable	54	dt2_lassar_door	quests/quest_deserttreasureii	configs/dt2.dbtable	high	stem dt2_; lassar and scar
-dbtable	56	dt2_lassar_ghosts	quests/quest_deserttreasureii	configs/dt2.dbtable	high	stem dt2_; lassar and scar
-dbtable	58	dt2_lassar_items	quests/quest_deserttreasureii	configs/dt2.dbtable	high	stem dt2_; lassar and scar
-dbtable	57	dt2_lassar_npcs	quests/quest_deserttreasureii	configs/dt2.dbtable	high	stem dt2_; lassar and scar
-dbtable	53	dt2_lassar_remnant	quests/quest_deserttreasureii	configs/dt2.dbtable	high	stem dt2_; lassar and scar
-dbtable	60	dt2_scar_maze	quests/quest_deserttreasureii	configs/dt2.dbtable	high	stem dt2_; lassar and scar
+dbtable	108	dom_droptable	minigames/minigame_dom	dom.dbtable	high	stem dom_; doom of mokhaiotl
+dbtable	242	drakan_anims	areas/area_castle_drakan	castle_drakan.dbtable	medium	drakan fight; castle drakan
+dbtable	235	drakan_attack_list	areas/area_castle_drakan	castle_drakan.dbtable	medium	drakan fight; castle drakan
+dbtable	237	drakan_attack_sequence	areas/area_castle_drakan	castle_drakan.dbtable	medium	drakan fight; castle drakan
+dbtable	236	drakan_attack_sequence_list	areas/area_castle_drakan	castle_drakan.dbtable	medium	drakan fight; castle drakan
+dbtable	245	drakan_fight_ally	areas/area_castle_drakan	castle_drakan.dbtable	medium	drakan fight; castle drakan
+dbtable	244	drakan_spotanim_projanim_pairs	areas/area_castle_drakan	castle_drakan.dbtable	medium	drakan fight; castle drakan
+dbtable	243	drakan_spotanims	areas/area_castle_drakan	castle_drakan.dbtable	medium	drakan fight; castle drakan
+dbtable	238	drakan_tile_attack	areas/area_castle_drakan	castle_drakan.dbtable	medium	drakan fight; castle drakan
+dbtable	239	drakan_tracking_attack	areas/area_castle_drakan	castle_drakan.dbtable	medium	drakan fight; castle drakan
+dbtable	241	drakan_visuals	areas/area_castle_drakan	castle_drakan.dbtable	medium	drakan fight; castle drakan
+dbtable	135	drop_instant_reveal	general	drop_instant_reveal.dbtable	medium	shared by cox tob toa tfa
+dbtable	52	dt2_lassar_barrier	quests/quest_deserttreasureii	dt2.dbtable	high	stem dt2_; lassar and scar
+dbtable	59	dt2_lassar_braziers	quests/quest_deserttreasureii	dt2.dbtable	high	stem dt2_; lassar and scar
+dbtable	55	dt2_lassar_chest	quests/quest_deserttreasureii	dt2.dbtable	high	stem dt2_; lassar and scar
+dbtable	54	dt2_lassar_door	quests/quest_deserttreasureii	dt2.dbtable	high	stem dt2_; lassar and scar
+dbtable	56	dt2_lassar_ghosts	quests/quest_deserttreasureii	dt2.dbtable	high	stem dt2_; lassar and scar
+dbtable	58	dt2_lassar_items	quests/quest_deserttreasureii	dt2.dbtable	high	stem dt2_; lassar and scar
+dbtable	57	dt2_lassar_npcs	quests/quest_deserttreasureii	dt2.dbtable	high	stem dt2_; lassar and scar
+dbtable	53	dt2_lassar_remnant	quests/quest_deserttreasureii	dt2.dbtable	high	stem dt2_; lassar and scar
+dbtable	60	dt2_scar_maze	quests/quest_deserttreasureii	dt2.dbtable	high	stem dt2_; lassar and scar
 dbtable	76	dynamic_builders_demo_sets	stay	-	high	nothing points anywhere
-dbtable	134	dynamic_table_theme	general	configs/dynamic_table.dbtable	low	shared ui table theme
-dbtable	73	eaa_shame_game	quests/quest_ethicallyacquiredantiquities	configs/eaa.dbtable	high	stem eaa_; quest script
-dbtable	105	ent_totems_animal_data	minigames/minigame_ent_totems	configs/ent_totems.dbtable	high	stem ent_totems_
-dbtable	104	ent_totems_base_data	minigames/minigame_ent_totems	configs/ent_totems.dbtable	high	stem ent_totems_
-dbtable	107	ent_totems_decoration_data	minigames/minigame_ent_totems	configs/ent_totems.dbtable	high	stem ent_totems_
-dbtable	106	ent_totems_site_data	minigames/minigame_ent_totems	configs/ent_totems.dbtable	high	stem ent_totems_
-dbtable	1	events	seasonal	configs/events.dbtable	medium	holiday and birthday events
-dbtable	38	facial_hair_styles	player	configs/player_design.dbtable	medium	character design styles
-dbtable	89	fairyring	general	configs/fairy_rings.dbtable	medium	general scripts; fairy rings
-dbtable	102	fletch_greenman_data	minigames/minigame_ent_totems	configs/ent_totems.dbtable	low	greenman fletching; ent totems
-dbtable	142	fletching_blowpipe_crafting	skill_fletching	configs/fletching.dbtable	high	blowpipe fletching
-dbtable	30	fsw_info_fresh_table	minigames/minigame_deadman	configs/fsw.dbtable	low	fresh start worlds; deadman points
-dbtable	31	fsw_info_normal_table	minigames/minigame_deadman	configs/fsw.dbtable	low	fresh start worlds; deadman points
-dbtable	33	fsw_points_boss_info_table	minigames/minigame_deadman	configs/fsw.dbtable	medium	deadman points rows use it
-dbtable	32	fsw_points_info_table	minigames/minigame_deadman	configs/fsw.dbtable	medium	deadman points rows use it
-dbtable	110	furniture	skill_construction	configs/furniture.dbtable	high	poh furniture; construction scripts
-dbtable	49	gathering_event_chance_data	forestry	configs/gathering_events.dbtable	medium	forestry gathering events
-dbtable	50	gathering_event_events_list	forestry	configs/gathering_events.dbtable	medium	forestry gathering events
-dbtable	47	gathering_event_sapling_loc	forestry	configs/gathering_events.dbtable	medium	forestry gathering events
-dbtable	103	greenman_mask	minigames/minigame_ent_totems	configs/ent_totems.dbtable	medium	ent totems shop users
-dbtable	48	group_gathering_resource	forestry	configs/gathering_events.dbtable	medium	forestry gathering events
-dbtable	37	hair_styles	player	configs/player_design.dbtable	medium	character design styles
-dbtable	69	hand_styles	player	configs/player_design.dbtable	medium	character design styles
-dbtable	80	hiscores_activity_info	interface_hiscores	configs/hiscores.dbtable	high	hiscores info
-dbtable	81	hiscores_bosses_info	interface_hiscores	configs/hiscores.dbtable	high	hiscores info
-dbtable	79	hiscores_skill_info	interface_hiscores	configs/hiscores.dbtable	high	hiscores info
-dbtable	75	huey_special_attack	bosses/boss_hueycoatl	configs/hueycoatl.dbtable	high	stem huey_; hueycoatl boss
-dbtable	34	item_transmog	seasonal	configs/item_transmog.dbtable	low	easter and xmas transmog rows
-dbtable	101	jigsaw	quests/quest_scrambled	configs/scrambled.dbtable	high	scrambled quest script
-dbtable	224	league_guardian_anim_data	seasonal	configs/leagues.dbtable	high	league records; seasonal
-dbtable	223	league_guardian_body_data	seasonal	configs/leagues.dbtable	high	league records; seasonal
-dbtable	222	league_guardian_data	seasonal	configs/leagues.dbtable	high	league records; seasonal
-dbtable	219	league_relic_clue_direct_teleport_item	seasonal	configs/leagues.dbtable	high	league records; seasonal
-dbtable	221	league_relic_effect_toggle	seasonal	configs/leagues.dbtable	high	league records; seasonal
-dbtable	220	league_relic_effect_toggle_list	seasonal	configs/leagues.dbtable	high	league records; seasonal
-dbtable	218	league_relic_teleport_item	seasonal	configs/leagues.dbtable	high	league records; seasonal
-dbtable	85	leagues_echo_bosses	seasonal	configs/leagues.dbtable	high	league records; seasonal
-dbtable	67	legging_styles	player	configs/player_design.dbtable	medium	character design styles
-dbtable	86	magic_enchant	skill_magic	configs/magic_enchant.dbtable	high	enchant spells
-dbtable	214	minigame_teleport	general	configs/minigame_teleport.dbtable	medium	teleports to many minigames
-dbtable	51	misc_woodcutting_resource_data	skill_woodcutting	configs/woodcutting.dbtable	high	woodcutting resource data
-dbtable	91	multirunes	skill_magic	configs/multirunes.dbtable	low	rune alternatives for spells
-dbtable	44	music	interface_music	configs/music.dbtable	medium	music tracks table
-dbtable	128	music_area_group	interface_music	configs/music.dbtable	medium	music area groups
-dbtable	130	npc_contact	skill_magic	configs/npc_contact.dbtable	high	npc contact spell; script
-dbtable	41	omnishop_currency_data	shop	configs/omnishop.dbtable	high	omnishop data; shop script
-dbtable	42	omnishop_purse_data	shop	configs/omnishop.dbtable	high	omnishop data
-dbtable	39	omnishop_shop_data	shop	configs/omnishop.dbtable	high	omnishop data; shop script
-dbtable	40	omnishop_stock_data	shop	configs/omnishop.dbtable	high	omnishop data; shop script
+dbtable	134	dynamic_table_theme	general	dynamic_table.dbtable	low	shared ui table theme
+dbtable	73	eaa_shame_game	quests/quest_ethicallyacquiredantiquities	eaa.dbtable	high	stem eaa_; quest script
+dbtable	105	ent_totems_animal_data	minigames/minigame_ent_totems	ent_totems.dbtable	high	stem ent_totems_
+dbtable	104	ent_totems_base_data	minigames/minigame_ent_totems	ent_totems.dbtable	high	stem ent_totems_
+dbtable	107	ent_totems_decoration_data	minigames/minigame_ent_totems	ent_totems.dbtable	high	stem ent_totems_
+dbtable	106	ent_totems_site_data	minigames/minigame_ent_totems	ent_totems.dbtable	high	stem ent_totems_
+dbtable	1	events	seasonal	events.dbtable	medium	holiday and birthday events
+dbtable	38	facial_hair_styles	player	player_design.dbtable	medium	character design styles
+dbtable	89	fairyring	general	fairy_rings.dbtable	medium	general scripts; fairy rings
+dbtable	102	fletch_greenman_data	minigames/minigame_ent_totems	ent_totems.dbtable	low	greenman fletching; ent totems
+dbtable	142	fletching_blowpipe_crafting	skill_fletching	fletching.dbtable	high	blowpipe fletching
+dbtable	30	fsw_info_fresh_table	minigames/minigame_deadman	fsw.dbtable	low	fresh start worlds; deadman points
+dbtable	31	fsw_info_normal_table	minigames/minigame_deadman	fsw.dbtable	low	fresh start worlds; deadman points
+dbtable	33	fsw_points_boss_info_table	minigames/minigame_deadman	fsw.dbtable	medium	deadman points rows use it
+dbtable	32	fsw_points_info_table	minigames/minigame_deadman	fsw.dbtable	medium	deadman points rows use it
+dbtable	110	furniture	skill_construction	furniture.dbtable	high	poh furniture; construction scripts
+dbtable	49	gathering_event_chance_data	forestry	gathering_events.dbtable	medium	forestry gathering events
+dbtable	50	gathering_event_events_list	forestry	gathering_events.dbtable	medium	forestry gathering events
+dbtable	47	gathering_event_sapling_loc	forestry	gathering_events.dbtable	medium	forestry gathering events
+dbtable	103	greenman_mask	minigames/minigame_ent_totems	ent_totems.dbtable	medium	ent totems shop users
+dbtable	48	group_gathering_resource	forestry	gathering_events.dbtable	medium	forestry gathering events
+dbtable	37	hair_styles	player	player_design.dbtable	medium	character design styles
+dbtable	69	hand_styles	player	player_design.dbtable	medium	character design styles
+dbtable	80	hiscores_activity_info	interface_hiscores	hiscores.dbtable	high	hiscores info
+dbtable	81	hiscores_bosses_info	interface_hiscores	hiscores.dbtable	high	hiscores info
+dbtable	79	hiscores_skill_info	interface_hiscores	hiscores.dbtable	high	hiscores info
+dbtable	75	huey_special_attack	bosses/boss_hueycoatl	hueycoatl.dbtable	high	stem huey_; hueycoatl boss
+dbtable	34	item_transmog	seasonal	item_transmog.dbtable	low	easter and xmas transmog rows
+dbtable	101	jigsaw	quests/quest_scrambled	scrambled.dbtable	high	scrambled quest script
+dbtable	224	league_guardian_anim_data	seasonal	leagues.dbtable	high	league records; seasonal
+dbtable	223	league_guardian_body_data	seasonal	leagues.dbtable	high	league records; seasonal
+dbtable	222	league_guardian_data	seasonal	leagues.dbtable	high	league records; seasonal
+dbtable	219	league_relic_clue_direct_teleport_item	seasonal	leagues.dbtable	high	league records; seasonal
+dbtable	221	league_relic_effect_toggle	seasonal	leagues.dbtable	high	league records; seasonal
+dbtable	220	league_relic_effect_toggle_list	seasonal	leagues.dbtable	high	league records; seasonal
+dbtable	218	league_relic_teleport_item	seasonal	leagues.dbtable	high	league records; seasonal
+dbtable	85	leagues_echo_bosses	seasonal	leagues.dbtable	high	league records; seasonal
+dbtable	67	legging_styles	player	player_design.dbtable	medium	character design styles
+dbtable	86	magic_enchant	skill_magic	magic_enchant.dbtable	high	enchant spells
+dbtable	214	minigame_teleport	general	minigame_teleport.dbtable	medium	teleports to many minigames
+dbtable	51	misc_woodcutting_resource_data	skill_woodcutting	woodcutting.dbtable	high	woodcutting resource data
+dbtable	91	multirunes	skill_magic	multirunes.dbtable	low	rune alternatives for spells
+dbtable	44	music	interface_music	music.dbtable	medium	music tracks table
+dbtable	128	music_area_group	interface_music	music.dbtable	medium	music area groups
+dbtable	130	npc_contact	skill_magic	npc_contact.dbtable	high	npc contact spell; script
+dbtable	41	omnishop_currency_data	shop	omnishop.dbtable	high	omnishop data; shop script
+dbtable	42	omnishop_purse_data	shop	omnishop.dbtable	high	omnishop data
+dbtable	39	omnishop_shop_data	shop	omnishop.dbtable	high	omnishop data; shop script
+dbtable	40	omnishop_stock_data	shop	omnishop.dbtable	high	omnishop data; shop script
 dbtable	208	patchy_data	stay	-	high	nothing points anywhere
-dbtable	72	pendant_of_ates_teleports	areas/area_varlamore	configs/varlamore.dbtable	low	varlamore teleport destinations
-dbtable	100	poh_heraldic_decor_variant	skill_construction	configs/poh_hotspot.dbtable	high	poh decor; ruling construction
-dbtable	112	poh_hotspot	skill_construction	configs/poh_hotspot.dbtable	high	poh hotspot; ruling construction
-dbtable	111	poh_room	skill_construction	configs/poh_room.dbtable	high	poh room; ruling construction
-dbtable	124	poll_filters	general	configs/poll.dbtable	low	poll filter table
-dbtable	197	port_task	sailing	configs/port_task.dbtable	high	port tasks; sailing scripts
-dbtable	256	preparation_recipe	skill_cooking	configs/cooking_generic.dbtable	medium	dough and pastry recipes
+dbtable	72	pendant_of_ates_teleports	areas/area_varlamore	varlamore.dbtable	low	varlamore teleport destinations
+dbtable	100	poh_heraldic_decor_variant	skill_construction	poh_hotspot.dbtable	high	poh decor; ruling construction
+dbtable	112	poh_hotspot	skill_construction	poh_hotspot.dbtable	high	poh hotspot; ruling construction
+dbtable	111	poh_room	skill_construction	poh_room.dbtable	high	poh room; ruling construction
+dbtable	124	poll_filters	general	poll.dbtable	low	poll filter table
+dbtable	197	port_task	sailing	port_task.dbtable	high	port tasks; sailing scripts
+dbtable	256	preparation_recipe	skill_cooking	cooking_generic.dbtable	medium	dough and pastry recipes
 dbtable	77	prepot_device_loadout_ui	stay	-	high	nothing points anywhere
 dbtable	132	puppy_colours	stay	-	high	nothing points anywhere
-dbtable	133	pvp_tutorial	minigames/minigame_pvptutorial	configs/pvptutorial.dbtable	high	stem pvptut_
-dbtable	0	quest	interface_questjournal	configs/quest.dbtable	high	taxonomy declares quest.dbtable here
-dbtable	64	quetzal	skill_hunter	configs/quetzal_transport.dbtable	medium	quetzal; hunter scripts lead
-dbtable	82	region_data	general	configs/region_data.dbtable	medium	generic region data
-dbtable	127	restrict_content_obj	sailing	configs/restrict_content.dbtable	medium	sailing restricted content rows
-dbtable	122	reward	general	configs/reward.dbtable	medium	generic rewards; many users
-dbtable	121	reward_selection	general	configs/bingo.dbtable	low	bingo reward selection
-dbtable	257	river_fishing	skill_fishing	configs/river_fishing.dbtable	medium	river fishing
-dbtable	199	sailing_anchor_anims	sailing	configs/sailing.dbtable	high	stem sailing_
-dbtable	166	sailing_boat	sailing	configs/sailing.dbtable	high	stem sailing_
-dbtable	185	sailing_boat_brazier	sailing	configs/sailing.dbtable	high	stem sailing_
-dbtable	196	sailing_boat_cargohold_whitelist_obj	sailing	configs/sailing.dbtable	high	stem sailing_
-dbtable	176	sailing_boat_facility	sailing	configs/sailing.dbtable	high	stem sailing_
-dbtable	164	sailing_boat_facility_stats	sailing	configs/sailing.dbtable	high	stem sailing_
-dbtable	184	sailing_boat_flag	sailing	configs/sailing.dbtable	high	stem sailing_
-dbtable	175	sailing_boat_hotspot	sailing	configs/sailing.dbtable	high	stem sailing_
-dbtable	178	sailing_boat_hull	sailing	configs/sailing.dbtable	high	stem sailing_
-dbtable	177	sailing_boat_keel	sailing	configs/sailing.dbtable	high	stem sailing_
-dbtable	187	sailing_boat_name_options	sailing	configs/sailing.dbtable	high	stem sailing_
-dbtable	179	sailing_boat_sail	sailing	configs/sailing.dbtable	high	stem sailing_
-dbtable	180	sailing_boat_sail_fx	sailing	configs/sailing.dbtable	high	stem sailing_
-dbtable	230	sailing_boat_sail_pattern	sailing	configs/sailing.dbtable	high	stem sailing_
-dbtable	181	sailing_boat_steering	sailing	configs/sailing.dbtable	high	stem sailing_
-dbtable	182	sailing_boat_steering_fx	sailing	configs/sailing.dbtable	high	stem sailing_
-dbtable	186	sailing_boat_trim	sailing	configs/sailing.dbtable	high	stem sailing_
-dbtable	144	sailing_bt_gwenith_glide_crystal_data	sailing	configs/sailing.dbtable	high	stem sailing_
-dbtable	145	sailing_bt_gwenith_glide_portals	sailing	configs/sailing.dbtable	high	stem sailing_
-dbtable	146	sailing_bt_jubbly_jive_pillars	sailing	configs/sailing.dbtable	high	stem sailing_
-dbtable	143	sailing_bt_trial_core	sailing	configs/sailing.dbtable	high	stem sailing_
-dbtable	151	sailing_chance_encounter_rescue_npcs	sailing	configs/sailing.dbtable	high	stem sailing_
-dbtable	150	sailing_chance_encounters	sailing	configs/sailing.dbtable	high	stem sailing_
-dbtable	152	sailing_chance_encounters_lost_goods	sailing	configs/sailing.dbtable	high	stem sailing_
-dbtable	153	sailing_chance_encounters_lost_goods_resource	sailing	configs/sailing.dbtable	high	stem sailing_
-dbtable	154	sailing_charting_core	sailing	configs/sailing.dbtable	high	stem sailing_
-dbtable	157	sailing_charting_current_duck	sailing	configs/sailing.dbtable	high	stem sailing_
-dbtable	158	sailing_charting_drink_crate	sailing	configs/sailing.dbtable	high	stem sailing_
-dbtable	155	sailing_charting_generic	sailing	configs/sailing.dbtable	high	stem sailing_
-dbtable	160	sailing_charting_mermaid_guide	sailing	configs/sailing.dbtable	high	stem sailing_
-dbtable	156	sailing_charting_spyglass	sailing	configs/sailing.dbtable	high	stem sailing_
-dbtable	161	sailing_charting_tool_recovery	sailing	configs/sailing.dbtable	high	stem sailing_
-dbtable	159	sailing_charting_weather_troll	sailing	configs/sailing.dbtable	high	stem sailing_
-dbtable	162	sailing_combat_facility	sailing	configs/sailing.dbtable	high	stem sailing_
-dbtable	165	sailing_combat_facility_ammunition	sailing	configs/sailing.dbtable	high	stem sailing_
-dbtable	163	sailing_combat_support_facility	sailing	configs/sailing.dbtable	high	stem sailing_
-dbtable	173	sailing_crew	sailing	configs/sailing.dbtable	high	stem sailing_
-dbtable	188	sailing_customisation_loc_angles	sailing	configs/sailing.dbtable	high	stem sailing_
-dbtable	189	sailing_customisation_tab	sailing	configs/sailing.dbtable	high	stem sailing_
-dbtable	194	sailing_dock	sailing	configs/sailing.dbtable	high	stem sailing_
-dbtable	215	sailing_gun_ports	sailing	configs/sailing.dbtable	high	stem sailing_
-dbtable	195	sailing_npc_boat	sailing	configs/sailing.dbtable	high	stem sailing_
-dbtable	231	sailing_npc_boat_base_stats	sailing	configs/sailing.dbtable	high	stem sailing_
-dbtable	233	sailing_npc_boat_steering	sailing	configs/sailing.dbtable	high	stem sailing_
-dbtable	232	sailing_npc_boat_weapon	sailing	configs/sailing.dbtable	high	stem sailing_
-dbtable	204	sailing_salvaging_hook_animations	sailing	configs/sailing.dbtable	high	stem sailing_
-dbtable	201	sailing_sea	sailing	configs/sailing.dbtable	high	stem sailing_
-dbtable	200	sailing_sea_hazard	sailing	configs/sailing.dbtable	high	stem sailing_
-dbtable	203	sailing_shipwreck	sailing	configs/sailing.dbtable	high	stem sailing_
-dbtable	202	sailing_shipwreck_cluster	sailing	configs/sailing.dbtable	high	stem sailing_
-dbtable	190	sailing_shoal	sailing	configs/sailing.dbtable	high	stem sailing_
-dbtable	192	sailing_shoal_droptable	sailing	configs/sailing.dbtable	high	stem sailing_
-dbtable	191	sailing_shoal_specific	sailing	configs/sailing.dbtable	high	stem sailing_
-dbtable	167	sailing_sidepanel_facility	sailing	configs/sailing.dbtable	high	stem sailing_
-dbtable	168	sailing_sidepanel_widget_button	sailing	configs/sailing.dbtable	high	stem sailing_
-dbtable	170	sailing_sidepanel_widget_graphic	sailing	configs/sailing.dbtable	high	stem sailing_
-dbtable	229	sailing_sidepanel_widget_objbutton	sailing	configs/sailing.dbtable	high	stem sailing_
-dbtable	171	sailing_sidepanel_widget_object	sailing	configs/sailing.dbtable	high	stem sailing_
-dbtable	172	sailing_sidepanel_widget_text	sailing	configs/sailing.dbtable	high	stem sailing_
-dbtable	193	sailing_trawling_animations	sailing	configs/sailing.dbtable	high	stem sailing_
-dbtable	249	sangvesti_drakan_patrol	areas/area_castle_drakan	configs/castle_drakan.dbtable	medium	stem drakan; castle drakan
-dbtable	250	sangvesti_spawn	areas/area_castle_drakan	configs/castle_drakan.dbtable	medium	sangvesti; castle drakan
-dbtable	68	shoe_styles	player	configs/player_design.dbtable	medium	character design styles
-dbtable	213	skill_features	interface_skill_guide	configs/skill_guide.dbtable	medium	skill guide features
-dbtable	212	skill_guide_subsections	interface_skill_guide	configs/skill_guide.dbtable	high	skill guide; script
-dbtable	209	skill_guide_v2_inline_icon	interface_skill_guide	configs/skill_guide.dbtable	high	skill guide icons
-dbtable	115	slayer_area	skill_slayer	configs/slayer.dbtable	high	slayer data
-dbtable	114	slayer_master_task	skill_slayer	configs/slayer_master_task.dbtable	high	taxonomy declares this file
-dbtable	131	slayer_modifiers	skill_slayer	configs/slayer.dbtable	high	slayer data
-dbtable	113	slayer_task	skill_slayer	configs/slayer_task.dbtable	high	taxonomy declares this file
-dbtable	116	slayer_task_sublist	skill_slayer	configs/slayer.dbtable	high	slayer data
-dbtable	117	slayer_unlock	skill_slayer	configs/slayer.dbtable	high	slayer unlocks; scripts
-dbtable	66	sleeve_styles	player	configs/player_design.dbtable	medium	character design styles
+dbtable	133	pvp_tutorial	minigames/minigame_pvptutorial	pvptutorial.dbtable	high	stem pvptut_
+dbtable	0	quest	interface_questjournal	quest.dbtable	high	taxonomy declares quest.dbtable here
+dbtable	64	quetzal	skill_hunter	quetzal_transport.dbtable	medium	quetzal; hunter scripts lead
+dbtable	82	region_data	general	region_data.dbtable	medium	generic region data
+dbtable	127	restrict_content_obj	sailing	restrict_content.dbtable	medium	sailing restricted content rows
+dbtable	122	reward	general	reward.dbtable	medium	generic rewards; many users
+dbtable	121	reward_selection	general	bingo.dbtable	low	bingo reward selection
+dbtable	257	river_fishing	skill_fishing	river_fishing.dbtable	medium	river fishing
+dbtable	199	sailing_anchor_anims	sailing	sailing.dbtable	high	stem sailing_
+dbtable	166	sailing_boat	sailing	sailing.dbtable	high	stem sailing_
+dbtable	185	sailing_boat_brazier	sailing	sailing.dbtable	high	stem sailing_
+dbtable	196	sailing_boat_cargohold_whitelist_obj	sailing	sailing.dbtable	high	stem sailing_
+dbtable	176	sailing_boat_facility	sailing	sailing.dbtable	high	stem sailing_
+dbtable	164	sailing_boat_facility_stats	sailing	sailing.dbtable	high	stem sailing_
+dbtable	184	sailing_boat_flag	sailing	sailing.dbtable	high	stem sailing_
+dbtable	175	sailing_boat_hotspot	sailing	sailing.dbtable	high	stem sailing_
+dbtable	178	sailing_boat_hull	sailing	sailing.dbtable	high	stem sailing_
+dbtable	177	sailing_boat_keel	sailing	sailing.dbtable	high	stem sailing_
+dbtable	187	sailing_boat_name_options	sailing	sailing.dbtable	high	stem sailing_
+dbtable	179	sailing_boat_sail	sailing	sailing.dbtable	high	stem sailing_
+dbtable	180	sailing_boat_sail_fx	sailing	sailing.dbtable	high	stem sailing_
+dbtable	230	sailing_boat_sail_pattern	sailing	sailing.dbtable	high	stem sailing_
+dbtable	181	sailing_boat_steering	sailing	sailing.dbtable	high	stem sailing_
+dbtable	182	sailing_boat_steering_fx	sailing	sailing.dbtable	high	stem sailing_
+dbtable	186	sailing_boat_trim	sailing	sailing.dbtable	high	stem sailing_
+dbtable	144	sailing_bt_gwenith_glide_crystal_data	sailing	sailing.dbtable	high	stem sailing_
+dbtable	145	sailing_bt_gwenith_glide_portals	sailing	sailing.dbtable	high	stem sailing_
+dbtable	146	sailing_bt_jubbly_jive_pillars	sailing	sailing.dbtable	high	stem sailing_
+dbtable	143	sailing_bt_trial_core	sailing	sailing.dbtable	high	stem sailing_
+dbtable	151	sailing_chance_encounter_rescue_npcs	sailing	sailing.dbtable	high	stem sailing_
+dbtable	150	sailing_chance_encounters	sailing	sailing.dbtable	high	stem sailing_
+dbtable	152	sailing_chance_encounters_lost_goods	sailing	sailing.dbtable	high	stem sailing_
+dbtable	153	sailing_chance_encounters_lost_goods_resource	sailing	sailing.dbtable	high	stem sailing_
+dbtable	154	sailing_charting_core	sailing	sailing.dbtable	high	stem sailing_
+dbtable	157	sailing_charting_current_duck	sailing	sailing.dbtable	high	stem sailing_
+dbtable	158	sailing_charting_drink_crate	sailing	sailing.dbtable	high	stem sailing_
+dbtable	155	sailing_charting_generic	sailing	sailing.dbtable	high	stem sailing_
+dbtable	160	sailing_charting_mermaid_guide	sailing	sailing.dbtable	high	stem sailing_
+dbtable	156	sailing_charting_spyglass	sailing	sailing.dbtable	high	stem sailing_
+dbtable	161	sailing_charting_tool_recovery	sailing	sailing.dbtable	high	stem sailing_
+dbtable	159	sailing_charting_weather_troll	sailing	sailing.dbtable	high	stem sailing_
+dbtable	162	sailing_combat_facility	sailing	sailing.dbtable	high	stem sailing_
+dbtable	165	sailing_combat_facility_ammunition	sailing	sailing.dbtable	high	stem sailing_
+dbtable	163	sailing_combat_support_facility	sailing	sailing.dbtable	high	stem sailing_
+dbtable	173	sailing_crew	sailing	sailing.dbtable	high	stem sailing_
+dbtable	188	sailing_customisation_loc_angles	sailing	sailing.dbtable	high	stem sailing_
+dbtable	189	sailing_customisation_tab	sailing	sailing.dbtable	high	stem sailing_
+dbtable	194	sailing_dock	sailing	sailing.dbtable	high	stem sailing_
+dbtable	215	sailing_gun_ports	sailing	sailing.dbtable	high	stem sailing_
+dbtable	195	sailing_npc_boat	sailing	sailing.dbtable	high	stem sailing_
+dbtable	231	sailing_npc_boat_base_stats	sailing	sailing.dbtable	high	stem sailing_
+dbtable	233	sailing_npc_boat_steering	sailing	sailing.dbtable	high	stem sailing_
+dbtable	232	sailing_npc_boat_weapon	sailing	sailing.dbtable	high	stem sailing_
+dbtable	204	sailing_salvaging_hook_animations	sailing	sailing.dbtable	high	stem sailing_
+dbtable	201	sailing_sea	sailing	sailing.dbtable	high	stem sailing_
+dbtable	200	sailing_sea_hazard	sailing	sailing.dbtable	high	stem sailing_
+dbtable	203	sailing_shipwreck	sailing	sailing.dbtable	high	stem sailing_
+dbtable	202	sailing_shipwreck_cluster	sailing	sailing.dbtable	high	stem sailing_
+dbtable	190	sailing_shoal	sailing	sailing.dbtable	high	stem sailing_
+dbtable	192	sailing_shoal_droptable	sailing	sailing.dbtable	high	stem sailing_
+dbtable	191	sailing_shoal_specific	sailing	sailing.dbtable	high	stem sailing_
+dbtable	167	sailing_sidepanel_facility	sailing	sailing.dbtable	high	stem sailing_
+dbtable	168	sailing_sidepanel_widget_button	sailing	sailing.dbtable	high	stem sailing_
+dbtable	170	sailing_sidepanel_widget_graphic	sailing	sailing.dbtable	high	stem sailing_
+dbtable	229	sailing_sidepanel_widget_objbutton	sailing	sailing.dbtable	high	stem sailing_
+dbtable	171	sailing_sidepanel_widget_object	sailing	sailing.dbtable	high	stem sailing_
+dbtable	172	sailing_sidepanel_widget_text	sailing	sailing.dbtable	high	stem sailing_
+dbtable	193	sailing_trawling_animations	sailing	sailing.dbtable	high	stem sailing_
+dbtable	249	sangvesti_drakan_patrol	areas/area_castle_drakan	castle_drakan.dbtable	medium	stem drakan; castle drakan
+dbtable	250	sangvesti_spawn	areas/area_castle_drakan	castle_drakan.dbtable	medium	sangvesti; castle drakan
+dbtable	68	shoe_styles	player	player_design.dbtable	medium	character design styles
+dbtable	213	skill_features	interface_skill_guide	skill_guide.dbtable	medium	skill guide features
+dbtable	212	skill_guide_subsections	interface_skill_guide	skill_guide.dbtable	high	skill guide; script
+dbtable	209	skill_guide_v2_inline_icon	interface_skill_guide	skill_guide.dbtable	high	skill guide icons
+dbtable	115	slayer_area	skill_slayer	slayer.dbtable	high	slayer data
+dbtable	114	slayer_master_task	skill_slayer	slayer_master_task.dbtable	high	taxonomy declares this file
+dbtable	131	slayer_modifiers	skill_slayer	slayer.dbtable	high	slayer data
+dbtable	113	slayer_task	skill_slayer	slayer_task.dbtable	high	taxonomy declares this file
+dbtable	116	slayer_task_sublist	skill_slayer	slayer.dbtable	high	slayer data
+dbtable	117	slayer_unlock	skill_slayer	slayer.dbtable	high	slayer unlocks; scripts
+dbtable	66	sleeve_styles	player	player_design.dbtable	medium	character design styles
 dbtable	272	snailquest_objects	stay	-	high	nothing points anywhere
-dbtable	252	sotfa_forest_encounter	quests/quest_sinsofthefather	configs/sotfa.dbtable	high	stem sotfa_
-dbtable	253	sotfa_forest_maxilla_beast_patrol	quests/quest_sinsofthefather	configs/sotfa.dbtable	high	stem sotfa_
-dbtable	251	sotfa_forest_variant	quests/quest_sinsofthefather	configs/sotfa.dbtable	high	stem sotfa_
-dbtable	61	speedrun	interface_questjournal	configs/speedrun.dbtable	medium	quest speedrun; journal script
-dbtable	228	spell_override	seasonal	configs/leagues.dbtable	medium	league_6 spell overrides
-dbtable	227	spell_override_list	seasonal	configs/leagues.dbtable	medium	league_6 spell overrides
-dbtable	88	synth	general	configs/synth.dbtable	medium	synth sound table; many users
-dbtable	217	talent_debug	seasonal	configs/leagues.dbtable	low	league build rows
-dbtable	216	talent_tree	seasonal	configs/leagues.dbtable	low	league talent tree nodes
-dbtable	198	task_board_layout	sailing	configs/task_board.dbtable	low	captains log task board
-dbtable	123	teleport_generic	general	configs/teleport_generic.dbtable	medium	teleports used by many folders
-dbtable	261	tfa_droptable	areas/area_guthixian_archive	configs/tfa.dbtable	medium	stem tfa_; guthixian archive
-dbtable	263	tfa_droptable_entry_item	areas/area_guthixian_archive	configs/tfa.dbtable	medium	stem tfa_; guthixian archive
-dbtable	262	tfa_droptable_entry_table	areas/area_guthixian_archive	configs/tfa.dbtable	medium	stem tfa_; guthixian archive
-dbtable	140	tfa_ezekiel_finale_attack	areas/area_guthixian_archive	configs/tfa.dbtable	medium	stem tfa_; guthixian archive
-dbtable	139	tfa_ezekiel_finale_combo	areas/area_guthixian_archive	configs/tfa.dbtable	medium	stem tfa_; guthixian archive
-dbtable	138	tfa_ezekiel_finale_rotation	areas/area_guthixian_archive	configs/tfa.dbtable	medium	stem tfa_; guthixian archive
-dbtable	137	tfa_ezekiel_star	areas/area_guthixian_archive	configs/tfa.dbtable	medium	stem tfa_; guthixian archive
-dbtable	136	tfa_ezekiel_sword_grid	areas/area_guthixian_archive	configs/tfa.dbtable	medium	stem tfa_; guthixian archive
-dbtable	260	tfa_nexus_doors	areas/area_guthixian_archive	configs/tfa.dbtable	medium	stem tfa_; guthixian archive
-dbtable	141	tfa_ocellus_barrage	areas/area_guthixian_archive	configs/tfa.dbtable	medium	stem tfa_; guthixian archive
-dbtable	259	tfa_room_encounter_entry_config	areas/area_guthixian_archive	configs/tfa.dbtable	medium	stem tfa_; guthixian archive
-dbtable	264	tfa_stats_category	areas/area_guthixian_archive	configs/tfa.dbtable	medium	stem tfa_; guthixian archive
-dbtable	265	tfa_stats_row	areas/area_guthixian_archive	configs/tfa.dbtable	medium	stem tfa_; guthixian archive
-dbtable	205	thieving_chest	skill_thieving	configs/thieving_chest.dbtable	high	thieving chests
-dbtable	83	toggle_list_interface	general	configs/toggle_list.dbtable	low	cosmetic toggles; many users
-dbtable	65	torso_styles	player	configs/player_design.dbtable	medium	character design styles
-dbtable	225	transmutation	areas/draynor	configs/draynor.dbtable	low	single script folder draynor
-dbtable	125	ui_highlighting_fx_pulse	general	configs/ui_highlighting.dbtable	medium	ui highlighting family
-dbtable	271	ui_highlighting_fx_single_pulse	general	configs/ui_highlighting.dbtable	medium	ui highlighting family
-dbtable	126	ui_highlighting_style_border	general	configs/ui_highlighting.dbtable	medium	ui highlighting family
-dbtable	63	varlamore_thieving_house	skill_thieving	configs/varlamore_thieving.dbtable	high	ruling skill_thieving
-dbtable	74	varlamore_wyrm_agility_route	skill_agility	configs/wyrm_agility.dbtable	high	wyrm agility route
-dbtable	70	vmq3_tower_trial_3	quests/quest_heartofdarkness	configs/vmq3.dbtable	high	stem vmq3_; ruling
-dbtable	71	vmq3_tower_trial_4_cone	quests/quest_heartofdarkness	configs/vmq3.dbtable	high	stem vmq3_; ruling
-dbtable	99	vmq4_crypt_waves	quests/quest_finaldawn	configs/vmq4.dbtable	high	stem vmq4_; ruling
-dbtable	93	vmq4_metzli_boss_special_teleport	quests/quest_finaldawn	configs/vmq4.dbtable	high	stem vmq4_; ruling
-dbtable	98	vmq4_moon_puzzle_braziers	quests/quest_finaldawn	configs/vmq4.dbtable	high	stem vmq4_; ruling
-dbtable	97	vmq4_moon_puzzle_roots	quests/quest_finaldawn	configs/vmq4.dbtable	high	stem vmq4_; ruling
-dbtable	96	vmq4_sun_puzzle_altars	quests/quest_finaldawn	configs/vmq4.dbtable	high	stem vmq4_; ruling
-dbtable	94	vmq4_teleporters	quests/quest_finaldawn	configs/vmq4.dbtable	high	stem vmq4_; ruling
-dbtable	95	vmq4_zema_taht_translations	quests/quest_finaldawn	configs/vmq4.dbtable	high	stem vmq4_; ruling
-dbtable	43	whisperer_seed_spawns	bosses/boss_dt2	configs/whisperer.dbtable	medium	stem table boss_dt2
-dbtable	46	woodcutting_basic_resource_data	skill_woodcutting	configs/woodcutting.dbtable	high	woodcutting resource data
-dbtable	45	woodcutting_resource	skill_woodcutting	configs/woodcutting.dbtable	high	woodcutting resource; script
+dbtable	252	sotfa_forest_encounter	quests/quest_sinsofthefather	sotfa.dbtable	high	stem sotfa_
+dbtable	253	sotfa_forest_maxilla_beast_patrol	quests/quest_sinsofthefather	sotfa.dbtable	high	stem sotfa_
+dbtable	251	sotfa_forest_variant	quests/quest_sinsofthefather	sotfa.dbtable	high	stem sotfa_
+dbtable	61	speedrun	interface_questjournal	speedrun.dbtable	medium	quest speedrun; journal script
+dbtable	228	spell_override	seasonal	leagues.dbtable	medium	league_6 spell overrides
+dbtable	227	spell_override_list	seasonal	leagues.dbtable	medium	league_6 spell overrides
+dbtable	88	synth	general	synth.dbtable	medium	synth sound table; many users
+dbtable	217	talent_debug	seasonal	leagues.dbtable	low	league build rows
+dbtable	216	talent_tree	seasonal	leagues.dbtable	low	league talent tree nodes
+dbtable	198	task_board_layout	sailing	task_board.dbtable	low	captains log task board
+dbtable	123	teleport_generic	general	teleport_generic.dbtable	medium	teleports used by many folders
+dbtable	261	tfa_droptable	areas/area_guthixian_archive	tfa.dbtable	medium	stem tfa_; guthixian archive
+dbtable	263	tfa_droptable_entry_item	areas/area_guthixian_archive	tfa.dbtable	medium	stem tfa_; guthixian archive
+dbtable	262	tfa_droptable_entry_table	areas/area_guthixian_archive	tfa.dbtable	medium	stem tfa_; guthixian archive
+dbtable	140	tfa_ezekiel_finale_attack	areas/area_guthixian_archive	tfa.dbtable	medium	stem tfa_; guthixian archive
+dbtable	139	tfa_ezekiel_finale_combo	areas/area_guthixian_archive	tfa.dbtable	medium	stem tfa_; guthixian archive
+dbtable	138	tfa_ezekiel_finale_rotation	areas/area_guthixian_archive	tfa.dbtable	medium	stem tfa_; guthixian archive
+dbtable	137	tfa_ezekiel_star	areas/area_guthixian_archive	tfa.dbtable	medium	stem tfa_; guthixian archive
+dbtable	136	tfa_ezekiel_sword_grid	areas/area_guthixian_archive	tfa.dbtable	medium	stem tfa_; guthixian archive
+dbtable	260	tfa_nexus_doors	areas/area_guthixian_archive	tfa.dbtable	medium	stem tfa_; guthixian archive
+dbtable	141	tfa_ocellus_barrage	areas/area_guthixian_archive	tfa.dbtable	medium	stem tfa_; guthixian archive
+dbtable	259	tfa_room_encounter_entry_config	areas/area_guthixian_archive	tfa.dbtable	medium	stem tfa_; guthixian archive
+dbtable	264	tfa_stats_category	areas/area_guthixian_archive	tfa.dbtable	medium	stem tfa_; guthixian archive
+dbtable	265	tfa_stats_row	areas/area_guthixian_archive	tfa.dbtable	medium	stem tfa_; guthixian archive
+dbtable	205	thieving_chest	skill_thieving	thieving_chest.dbtable	high	thieving chests
+dbtable	83	toggle_list_interface	general	toggle_list.dbtable	low	cosmetic toggles; many users
+dbtable	65	torso_styles	player	player_design.dbtable	medium	character design styles
+dbtable	225	transmutation	areas/draynor	draynor.dbtable	low	single script folder draynor
+dbtable	125	ui_highlighting_fx_pulse	general	ui_highlighting.dbtable	medium	ui highlighting family
+dbtable	271	ui_highlighting_fx_single_pulse	general	ui_highlighting.dbtable	medium	ui highlighting family
+dbtable	126	ui_highlighting_style_border	general	ui_highlighting.dbtable	medium	ui highlighting family
+dbtable	63	varlamore_thieving_house	skill_thieving	varlamore_thieving.dbtable	high	ruling skill_thieving
+dbtable	74	varlamore_wyrm_agility_route	skill_agility	wyrm_agility.dbtable	high	wyrm agility route
+dbtable	70	vmq3_tower_trial_3	quests/quest_heartofdarkness	vmq3.dbtable	high	stem vmq3_; ruling
+dbtable	71	vmq3_tower_trial_4_cone	quests/quest_heartofdarkness	vmq3.dbtable	high	stem vmq3_; ruling
+dbtable	99	vmq4_crypt_waves	quests/quest_finaldawn	vmq4.dbtable	high	stem vmq4_; ruling
+dbtable	93	vmq4_metzli_boss_special_teleport	quests/quest_finaldawn	vmq4.dbtable	high	stem vmq4_; ruling
+dbtable	98	vmq4_moon_puzzle_braziers	quests/quest_finaldawn	vmq4.dbtable	high	stem vmq4_; ruling
+dbtable	97	vmq4_moon_puzzle_roots	quests/quest_finaldawn	vmq4.dbtable	high	stem vmq4_; ruling
+dbtable	96	vmq4_sun_puzzle_altars	quests/quest_finaldawn	vmq4.dbtable	high	stem vmq4_; ruling
+dbtable	94	vmq4_teleporters	quests/quest_finaldawn	vmq4.dbtable	high	stem vmq4_; ruling
+dbtable	95	vmq4_zema_taht_translations	quests/quest_finaldawn	vmq4.dbtable	high	stem vmq4_; ruling
+dbtable	43	whisperer_seed_spawns	bosses/boss_dt2	whisperer.dbtable	medium	stem table boss_dt2
+dbtable	46	woodcutting_basic_resource_data	skill_woodcutting	woodcutting.dbtable	high	woodcutting resource data
+dbtable	45	woodcutting_resource	skill_woodcutting	woodcutting.dbtable	high	woodcutting resource; script

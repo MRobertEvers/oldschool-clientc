@@ -1,27 +1,27 @@
 type	id	name	home_folder	home_file	confidence	reason
-seq	6310	dream_razorbeast_attack	quests/quest_dreammentor	configs/dreammentor.seq	high	stem dream_; dreammentor
-seq	6315	dream_razorbeast_death	quests/quest_dreammentor	configs/dreammentor.seq	high	stem dream_; dreammentor
-seq	6313	dream_razorbeast_defend	quests/quest_dreammentor	configs/dreammentor.seq	high	stem dream_; dreammentor
-seq	6311	dream_razorbeast_ready	quests/quest_dreammentor	configs/dreammentor.seq	high	stem dream_; dreammentor
-seq	6314	dream_razorbeast_spawn	quests/quest_dreammentor	configs/dreammentor.seq	high	stem dream_; dreammentor
-seq	6312	dream_razorbeast_walk	quests/quest_dreammentor	configs/dreammentor.seq	high	stem dream_; dreammentor
-seq	6304	dream_reverse_teleport	quests/quest_dreammentor	configs/dreammentor.seq	high	stem dream_; dreammentor
-seq	7628	dream_spell_end	quests/quest_dreammentor	configs/dreammentor.seq	high	stem dream_; dreammentor
-seq	6306	dream_spell_monsterexam_statspy_spotanim	quests/quest_dreammentor	configs/dreammentor.seq	high	stem dream_; dreammentor
-seq	7627	dream_spell_start	quests/quest_dreammentor	configs/dreammentor.seq	high	stem dream_; dreammentor
-seq	6309	dream_spellbook_spotanim	quests/quest_dreammentor	configs/dreammentor.seq	high	stem dream_; dreammentor
-seq	6329	dream_untouchable_attack	quests/quest_dreammentor	configs/dreammentor.seq	high	stem dream_; dreammentor
-seq	6331	dream_untouchable_death	quests/quest_dreammentor	configs/dreammentor.seq	high	stem dream_; dreammentor
-seq	6330	dream_untouchable_defend	quests/quest_dreammentor	configs/dreammentor.seq	high	stem dream_; dreammentor
-seq	6328	dream_untouchable_ready_walk	quests/quest_dreammentor	configs/dreammentor.seq	high	stem dream_; dreammentor
-seq	6332	dream_untouchable_spawn	quests/quest_dreammentor	configs/dreammentor.seq	high	stem dream_; dreammentor
-seq	6333	dream_untouchable_spawn_spotanim	quests/quest_dreammentor	configs/dreammentor.seq	high	stem dream_; dreammentor
-seq	6334	dream_untouchable_transform_spotanim	quests/quest_dreammentor	configs/dreammentor.seq	high	stem dream_; dreammentor
-seq	6302	dream_zeds	quests/quest_dreammentor	configs/dreammentor.seq	high	stem dream_; dreammentor
-seq	1101	druidicspirit_bloom_player_spotanim	quests/quest_druidspirit	configs/druidspirit.seq	high	script druidspirit
-seq	1099	druidicspirit_bloom_spotanim	quests/quest_druidspirit	configs/druidspirit.seq	high	script druidspirit
-seq	1102	druidicspirit_druidsshield_spotanim	quests/quest_druidspirit	configs/druidspirit.seq	medium	script druidspirit
-seq	1100	druidicspirit_human_bloom	quests/quest_druidspirit	configs/druidspirit.seq	high	script druidspirit
+seq	6310	dream_razorbeast_attack	quests/quest_dreammentor	dreammentor.seq	high	stem dream_; dreammentor
+seq	6315	dream_razorbeast_death	quests/quest_dreammentor	dreammentor.seq	high	stem dream_; dreammentor
+seq	6313	dream_razorbeast_defend	quests/quest_dreammentor	dreammentor.seq	high	stem dream_; dreammentor
+seq	6311	dream_razorbeast_ready	quests/quest_dreammentor	dreammentor.seq	high	stem dream_; dreammentor
+seq	6314	dream_razorbeast_spawn	quests/quest_dreammentor	dreammentor.seq	high	stem dream_; dreammentor
+seq	6312	dream_razorbeast_walk	quests/quest_dreammentor	dreammentor.seq	high	stem dream_; dreammentor
+seq	6304	dream_reverse_teleport	quests/quest_dreammentor	dreammentor.seq	high	stem dream_; dreammentor
+seq	7628	dream_spell_end	quests/quest_dreammentor	dreammentor.seq	high	stem dream_; dreammentor
+seq	6306	dream_spell_monsterexam_statspy_spotanim	quests/quest_dreammentor	dreammentor.seq	high	stem dream_; dreammentor
+seq	7627	dream_spell_start	quests/quest_dreammentor	dreammentor.seq	high	stem dream_; dreammentor
+seq	6309	dream_spellbook_spotanim	quests/quest_dreammentor	dreammentor.seq	high	stem dream_; dreammentor
+seq	6329	dream_untouchable_attack	quests/quest_dreammentor	dreammentor.seq	high	stem dream_; dreammentor
+seq	6331	dream_untouchable_death	quests/quest_dreammentor	dreammentor.seq	high	stem dream_; dreammentor
+seq	6330	dream_untouchable_defend	quests/quest_dreammentor	dreammentor.seq	high	stem dream_; dreammentor
+seq	6328	dream_untouchable_ready_walk	quests/quest_dreammentor	dreammentor.seq	high	stem dream_; dreammentor
+seq	6332	dream_untouchable_spawn	quests/quest_dreammentor	dreammentor.seq	high	stem dream_; dreammentor
+seq	6333	dream_untouchable_spawn_spotanim	quests/quest_dreammentor	dreammentor.seq	high	stem dream_; dreammentor
+seq	6334	dream_untouchable_transform_spotanim	quests/quest_dreammentor	dreammentor.seq	high	stem dream_; dreammentor
+seq	6302	dream_zeds	quests/quest_dreammentor	dreammentor.seq	high	stem dream_; dreammentor
+seq	1101	druidicspirit_bloom_player_spotanim	quests/quest_druidspirit	druidspirit.seq	high	script druidspirit
+seq	1099	druidicspirit_bloom_spotanim	quests/quest_druidspirit	druidspirit.seq	high	script druidspirit
+seq	1102	druidicspirit_druidsshield_spotanim	quests/quest_druidspirit	druidspirit.seq	medium	script druidspirit
+seq	1100	druidicspirit_human_bloom	quests/quest_druidspirit	druidspirit.seq	high	script druidspirit
 seq	3040	drunk_holditem_ready	stay	-	high	generic or multi-user; evidence points nowhere
 seq	3039	drunk_holditem_walk	stay	-	high	generic or multi-user; evidence points nowhere
 seq	2770	drunk_player_ready	stay	-	high	generic or multi-user; evidence points nowhere
@@ -31,128 +31,128 @@ seq	95	dryhad_block	stay	-	high	generic or multi-user; evidence points nowhere
 seq	97	dryhad_death	stay	-	high	generic or multi-user; evidence points nowhere
 seq	96	dryhad_ready	stay	-	high	generic or multi-user; evidence points nowhere
 seq	93	dryhad_walk	stay	-	high	generic or multi-user; evidence points nowhere
-seq	7941	ds2_dead_pose_1	quests/quest_dragonslayer2	configs/dragonslayer2.seq	high	stem ds2_; ds2 locs and npcs
-seq	7942	ds2_dead_pose_2	quests/quest_dragonslayer2	configs/dragonslayer2.seq	high	stem ds2_; ds2 locs and npcs
-seq	7943	ds2_dead_pose_3	quests/quest_dragonslayer2	configs/dragonslayer2.seq	high	stem ds2_; ds2 locs and npcs
-seq	7944	ds2_dead_pose_4	quests/quest_dragonslayer2	configs/dragonslayer2.seq	high	stem ds2_; ds2 locs and npcs
-seq	7945	ds2_dead_pose_5	quests/quest_dragonslayer2	configs/dragonslayer2.seq	high	stem ds2_; ds2 locs and npcs
-seq	7928	ds2_debris_bobbing	quests/quest_dragonslayer2	configs/dragonslayer2.seq	high	stem ds2_; ds2 locs and npcs
-seq	7896	ds2_dragon_head_lit	quests/quest_dragonslayer2	configs/dragonslayer2.seq	high	stem ds2_; ds2 locs and npcs
-seq	7897	ds2_dragon_orb_fire	quests/quest_dragonslayer2	configs/dragonslayer2.seq	high	stem ds2_; ds2 locs and npcs
-seq	7880	ds2_entomb_impact	quests/quest_dragonslayer2	configs/dragonslayer2.seq	high	stem ds2_; ds2 locs and npcs
-seq	2685	ds2_fleet_whiteknight_steeringwheel	quests/quest_dragonslayer2	configs/dragonslayer2.seq	high	stem ds2_; ds2 locs and npcs
-seq	7939	ds2_fountain_idle	quests/quest_dragonslayer2	configs/dragonslayer2.seq	high	stem ds2_; ds2 locs and npcs
-seq	7940	ds2_fremmy_boatman_drum	quests/quest_dragonslayer2	configs/dragonslayer2.seq	high	stem ds2_; ds2 locs and npcs
-seq	7930	ds2_fremmy_boatman_hurt	quests/quest_dragonslayer2	configs/dragonslayer2.seq	high	stem ds2_; ds2 locs and npcs
-seq	7932	ds2_fremmy_boatman_hurt_o	quests/quest_dragonslayer2	configs/dragonslayer2.seq	high	stem ds2_; ds2 locs and npcs
-seq	7931	ds2_fremmy_boatman_row	quests/quest_dragonslayer2	configs/dragonslayer2.seq	high	stem ds2_; ds2 locs and npcs
-seq	7933	ds2_fremmy_boatman_row_o	quests/quest_dragonslayer2	configs/dragonslayer2.seq	high	stem ds2_; ds2 locs and npcs
-seq	7881	ds2_galvek_proj_travel	quests/quest_dragonslayer2	configs/dragonslayer2.seq	high	stem ds2_; ds2 locs and npcs
-seq	7882	ds2_galvek_prox_idle	quests/quest_dragonslayer2	configs/dragonslayer2.seq	high	stem ds2_; ds2 locs and npcs
-seq	7883	ds2_galvek_water_launched	quests/quest_dragonslayer2	configs/dragonslayer2.seq	high	stem ds2_; ds2 locs and npcs
-seq	7919	ds2_karamja_floortrap_fail	quests/quest_dragonslayer2	configs/dragonslayer2.seq	high	stem ds2_; ds2 locs and npcs
-seq	7920	ds2_karamja_floortrap_idle	quests/quest_dragonslayer2	configs/dragonslayer2.seq	high	stem ds2_; ds2 locs and npcs
-seq	7921	ds2_karamja_plinth_teleport	quests/quest_dragonslayer2	configs/dragonslayer2.seq	high	stem ds2_; ds2 locs and npcs
-seq	7918	ds2_karamja_walltrap_fail	quests/quest_dragonslayer2	configs/dragonslayer2.seq	high	stem ds2_; ds2 locs and npcs
-seq	7917	ds2_karamja_walltrap_idle	quests/quest_dragonslayer2	configs/dragonslayer2.seq	high	stem ds2_; ds2 locs and npcs
-seq	7938	ds2_leak	quests/quest_dragonslayer2	configs/dragonslayer2.seq	high	stem ds2_; ds2 locs and npcs
-seq	7929	ds2_lithkren_barrier_glow	quests/quest_dragonslayer2	configs/dragonslayer2.seq	high	stem ds2_; ds2 locs and npcs
-seq	7898	ds2_lithkren_generator_wheel	quests/quest_dragonslayer2	configs/dragonslayer2.seq	high	stem ds2_; ds2 locs and npcs
-seq	7899	ds2_lithkren_vault_lazor	quests/quest_dragonslayer2	configs/dragonslayer2.seq	high	stem ds2_; ds2 locs and npcs
-seq	2686	ds2_memory_pool_idle	quests/quest_dragonslayer2	configs/dragonslayer2.seq	high	stem ds2_; ds2 locs and npcs
-seq	7893	ds2_robert_bow_charge	quests/quest_dragonslayer2	configs/dragonslayer2.seq	high	stem ds2_; ds2 locs and npcs
-seq	7874	ds2_robert_spec_1	quests/quest_dragonslayer2	configs/dragonslayer2.seq	high	stem ds2_; ds2 locs and npcs
-seq	7875	ds2_robert_spec_2	quests/quest_dragonslayer2	configs/dragonslayer2.seq	high	stem ds2_; ds2 locs and npcs
-seq	7876	ds2_robert_spec_3	quests/quest_dragonslayer2	configs/dragonslayer2.seq	high	stem ds2_; ds2 locs and npcs
-seq	7886	ds2_robert_special	quests/quest_dragonslayer2	configs/dragonslayer2.seq	high	stem ds2_; ds2 locs and npcs
-seq	7937	ds2_sarcophagus_open	quests/quest_dragonslayer2	configs/dragonslayer2.seq	high	stem ds2_; ds2 locs and npcs
-seq	7935	ds2_sarcophagus_closing	quests/quest_dragonslayer2	configs/dragonslayer2.seq	high	stem ds2_; ds2 locs and npcs
-seq	7936	ds2_sarcophagus_opening	quests/quest_dragonslayer2	configs/dragonslayer2.seq	high	stem ds2_; ds2 locs and npcs
-seq	7828	ds2_sconce_idle	quests/quest_dragonslayer2	configs/dragonslayer2.seq	high	stem ds2_; ds2 locs and npcs
-seq	7890	ds2_spawn_attack	quests/quest_dragonslayer2	configs/dragonslayer2.seq	high	stem ds2_; ds2 locs and npcs
-seq	7891	ds2_spawn_death	quests/quest_dragonslayer2	configs/dragonslayer2.seq	high	stem ds2_; ds2 locs and npcs
-seq	7889	ds2_spawn_defend	quests/quest_dragonslayer2	configs/dragonslayer2.seq	high	stem ds2_; ds2 locs and npcs
-seq	7892	ds2_spawn_egg	quests/quest_dragonslayer2	configs/dragonslayer2.seq	high	stem ds2_; ds2 locs and npcs
-seq	7888	ds2_spawn_ready	quests/quest_dragonslayer2	configs/dragonslayer2.seq	high	stem ds2_; ds2 locs and npcs
-seq	7887	ds2_spawn_walk	quests/quest_dragonslayer2	configs/dragonslayer2.seq	high	stem ds2_; ds2 locs and npcs
-seq	7923	ds2_stone_guardian_attack	quests/quest_dragonslayer2	configs/dragonslayer2.seq	high	stem ds2_; ds2 locs and npcs
-seq	8410	ds2_stone_guardian_attack_move	quests/quest_dragonslayer2	configs/dragonslayer2.seq	high	stem ds2_; ds2 locs and npcs
-seq	7924	ds2_stone_guardian_death	quests/quest_dragonslayer2	configs/dragonslayer2.seq	high	stem ds2_; ds2 locs and npcs
-seq	7925	ds2_stone_guardian_defend	quests/quest_dragonslayer2	configs/dragonslayer2.seq	high	stem ds2_; ds2 locs and npcs
-seq	7927	ds2_stone_guardian_melee	quests/quest_dragonslayer2	configs/dragonslayer2.seq	high	stem ds2_; ds2 locs and npcs
-seq	7922	ds2_stone_guardian_ready	quests/quest_dragonslayer2	configs/dragonslayer2.seq	high	stem ds2_; ds2 locs and npcs
-seq	7926	ds2_stone_guardian_walk	quests/quest_dragonslayer2	configs/dragonslayer2.seq	high	stem ds2_; ds2 locs and npcs
-seq	7879	ds2_tidal_despawn	quests/quest_dragonslayer2	configs/dragonslayer2.seq	high	stem ds2_; ds2 locs and npcs
-seq	14007	ds2_tidal_despawn_fast	quests/quest_dragonslayer2	configs/dragonslayer2.seq	high	stem ds2_; ds2 locs and npcs
-seq	7877	ds2_tidal_proj	quests/quest_dragonslayer2	configs/dragonslayer2.seq	high	stem ds2_; ds2 locs and npcs
-seq	7878	ds2_tidal_spawn	quests/quest_dragonslayer2	configs/dragonslayer2.seq	high	stem ds2_; ds2 locs and npcs
-seq	14006	ds2_tidal_spawn_slow	quests/quest_dragonslayer2	configs/dragonslayer2.seq	high	stem ds2_; ds2 locs and npcs
-seq	7957	ds2_vorkath_acid	minigames/minigame_vorkath	configs/vorkath.seq	medium	vorkath boss npcs and pets
-seq	7951	ds2_vorkath_attack_melee	minigames/minigame_vorkath	configs/vorkath.seq	medium	vorkath boss npcs and pets
-seq	7885	ds2_vorkath_bone_ball_burst	minigames/minigame_vorkath	configs/vorkath.seq	medium	vorkath boss npcs and pets
-seq	7958	ds2_vorkath_chathead_talk	minigames/minigame_vorkath	configs/vorkath.seq	medium	vorkath boss npcs and pets
-seq	7949	ds2_vorkath_death	minigames/minigame_vorkath	configs/vorkath.seq	medium	vorkath boss npcs and pets
-seq	7956	ds2_vorkath_defend_down	minigames/minigame_vorkath	configs/vorkath.seq	medium	vorkath boss npcs and pets
-seq	7955	ds2_vorkath_defend_idle	minigames/minigame_vorkath	configs/vorkath.seq	medium	vorkath boss npcs and pets
-seq	7954	ds2_vorkath_defend_up	minigames/minigame_vorkath	configs/vorkath.seq	medium	vorkath boss npcs and pets
-seq	7884	ds2_vorkath_fireball	minigames/minigame_vorkath	configs/vorkath.seq	medium	vorkath boss npcs and pets
-seq	7948	ds2_vorkath_idle	minigames/minigame_vorkath	configs/vorkath.seq	medium	vorkath boss npcs and pets
-seq	7959	ds2_vorkath_pet_walk	minigames/minigame_vorkath	configs/vorkath.seq	medium	vorkath boss npcs and pets
-seq	7952	ds2_vorkath_ranged	minigames/minigame_vorkath	configs/vorkath.seq	medium	vorkath boss npcs and pets
-seq	7960	ds2_vorkath_ranged_up	minigames/minigame_vorkath	configs/vorkath.seq	medium	vorkath boss npcs and pets
-seq	7946	ds2_vorkath_sleeping	minigames/minigame_vorkath	configs/vorkath.seq	medium	vorkath boss npcs and pets
-seq	7950	ds2_vorkath_spawn	minigames/minigame_vorkath	configs/vorkath.seq	high	vorkath boss npcs and pets
-seq	7953	ds2_vorkath_stomp	minigames/minigame_vorkath	configs/vorkath.seq	medium	vorkath boss npcs and pets
-seq	7947	ds2_vorkath_walk	minigames/minigame_vorkath	configs/vorkath.seq	medium	vorkath boss npcs and pets
-seq	10384	dt2_kasonde_explosion	quests/quest_deserttreasureii	configs/deserttreasureii.seq	high	stem dt2_; dt2 locs
-seq	10387	dt2_shadow_blocker	quests/quest_deserttreasureii	configs/deserttreasureii.seq	high	stem dt2_; dt2 locs
-seq	4215	dttd_arm_puts_lid_on_box	quests/quest_deathtothedorgeshuun	configs/deathtothedorgeshuun.seq	high	stem dttd_; quest scripts
-seq	4195	dttd_bend_to_listen_at_door	quests/quest_deathtothedorgeshuun	configs/deathtothedorgeshuun.seq	high	stem dttd_; quest scripts
-seq	4196	dttd_bent_to_listen_at_door_idle	quests/quest_deathtothedorgeshuun	configs/deathtothedorgeshuun.seq	high	stem dttd_; quest scripts
-seq	4212	dttd_bone_dealer_coat_opening	quests/quest_deathtothedorgeshuun	configs/deathtothedorgeshuun.seq	high	stem dttd_; quest scripts
-seq	4211	dttd_bone_dealer_opening_coat	quests/quest_deathtothedorgeshuun	configs/deathtothedorgeshuun.seq	high	stem dttd_; quest scripts
-seq	4210	dttd_bone_dealer_ready	quests/quest_deathtothedorgeshuun	configs/deathtothedorgeshuun.seq	high	stem dttd_; quest scripts
-seq	4214	dttd_bowl_dropping_magic	quests/quest_deathtothedorgeshuun	configs/deathtothedorgeshuun.seq	high	stem dttd_; quest scripts
-seq	4193	dttd_carrying_crate_ready	quests/quest_deathtothedorgeshuun	configs/deathtothedorgeshuun.seq	high	stem dttd_; quest scripts
-seq	4194	dttd_carrying_crate_walk	quests/quest_deathtothedorgeshuun	configs/deathtothedorgeshuun.seq	high	stem dttd_; quest scripts
-seq	10679	dttd_carrying_crate_walk_fast	quests/quest_deathtothedorgeshuun	configs/deathtothedorgeshuun.seq	high	stem dttd_; quest scripts
-seq	4216	dttd_crossbow_drawn_and_fired	quests/quest_deathtothedorgeshuun	configs/deathtothedorgeshuun.seq	high	stem dttd_; quest scripts
-seq	4225	dttd_dagger_sp_attack	quests/quest_deathtothedorgeshuun	configs/deathtothedorgeshuun.seq	high	stem dttd_; quest scripts
-seq	4224	dttd_drill_machine_broken_parts_projectile	quests/quest_deathtothedorgeshuun	configs/deathtothedorgeshuun.seq	high	stem dttd_; quest scripts
-seq	4223	dttd_drill_machine_smashing_spot_anim_smoke	quests/quest_deathtothedorgeshuun	configs/deathtothedorgeshuun.seq	high	stem dttd_; quest scripts
-seq	4200	dttd_ham_cut_scene_death	quests/quest_deathtothedorgeshuun	configs/deathtothedorgeshuun.seq	high	stem dttd_; quest scripts
-seq	4207	dttd_ham_guard_pointing	quests/quest_deathtothedorgeshuun	configs/deathtothedorgeshuun.seq	high	stem dttd_; quest scripts
-seq	4208	dttd_ham_meeting_ready	quests/quest_deathtothedorgeshuun	configs/deathtothedorgeshuun.seq	high	stem dttd_; quest scripts
-seq	4209	dttd_ham_meeting_toasting	quests/quest_deathtothedorgeshuun	configs/deathtothedorgeshuun.seq	high	stem dttd_; quest scripts
-seq	4217	dttd_little_drip	quests/quest_deathtothedorgeshuun	configs/deathtothedorgeshuun.seq	high	stem dttd_; quest scripts
-seq	4218	dttd_little_drips	quests/quest_deathtothedorgeshuun	configs/deathtothedorgeshuun.seq	high	stem dttd_; quest scripts
-seq	4222	dttd_machine_smashing	quests/quest_deathtothedorgeshuun	configs/deathtothedorgeshuun.seq	high	stem dttd_; quest scripts
-seq	4199	dttd_player_fire_bone_crossbow	quests/quest_deathtothedorgeshuun	configs/deathtothedorgeshuun.seq	high	stem dttd_; quest scripts
-seq	7557	dttd_player_fire_bone_crossbow_pvn	quests/quest_deathtothedorgeshuun	configs/deathtothedorgeshuun.seq	high	stem dttd_; quest scripts
-seq	4198	dttd_player_stab_bone_dagger	quests/quest_deathtothedorgeshuun	configs/deathtothedorgeshuun.seq	high	stem dttd_; quest scripts
-seq	4192	dttd_player_through_crack	quests/quest_deathtothedorgeshuun	configs/deathtothedorgeshuun.seq	high	stem dttd_; quest scripts
-seq	4213	dttd_sigmund_vanishing	quests/quest_deathtothedorgeshuun	configs/deathtothedorgeshuun.seq	high	stem dttd_; quest scripts
-seq	4197	dttd_standing_after_listen_at_door	quests/quest_deathtothedorgeshuun	configs/deathtothedorgeshuun.seq	high	stem dttd_; quest scripts
-seq	4201	dttd_zanik_bend_to_listen_at_door	quests/quest_deathtothedorgeshuun	configs/deathtothedorgeshuun.seq	high	stem dttd_; quest scripts
-seq	4202	dttd_zanik_bent_to_listen_at_door_idle	quests/quest_deathtothedorgeshuun	configs/deathtothedorgeshuun.seq	high	stem dttd_; quest scripts
-seq	6000	dttd_zanik_bow	quests/quest_deathtothedorgeshuun	configs/deathtothedorgeshuun.seq	high	stem dttd_; quest scripts
-seq	5999	dttd_zanik_dance_spin	quests/quest_deathtothedorgeshuun	configs/deathtothedorgeshuun.seq	high	stem dttd_; quest scripts
-seq	4206	dttd_zanik_draw_and_fire_crossbow	quests/quest_deathtothedorgeshuun	configs/deathtothedorgeshuun.seq	high	stem dttd_; quest scripts
-seq	5996	dttd_zanik_drink_togbowl	quests/quest_deathtothedorgeshuun	configs/deathtothedorgeshuun.seq	high	stem dttd_; quest scripts
-seq	4205	dttd_zanik_drunk_tog_in_pain	quests/quest_deathtothedorgeshuun	configs/deathtothedorgeshuun.seq	high	stem dttd_; quest scripts
-seq	5998	dttd_zanik_firing_crossbow	quests/quest_deathtothedorgeshuun	configs/deathtothedorgeshuun.seq	high	stem dttd_; quest scripts
-seq	4204	dttd_zanik_jump_into_box	quests/quest_deathtothedorgeshuun	configs/deathtothedorgeshuun.seq	high	stem dttd_; quest scripts
-seq	5991	dttd_zanik_laugh	quests/quest_deathtothedorgeshuun	configs/deathtothedorgeshuun.seq	high	stem dttd_; quest scripts
-seq	5997	dttd_zanik_open_cell	quests/quest_deathtothedorgeshuun	configs/deathtothedorgeshuun.seq	high	stem dttd_; quest scripts
-seq	5992	dttd_zanik_point	quests/quest_deathtothedorgeshuun	configs/deathtothedorgeshuun.seq	high	stem dttd_; quest scripts
-seq	4221	dttd_zanik_return_to_life	quests/quest_deathtothedorgeshuun	configs/deathtothedorgeshuun.seq	high	stem dttd_; quest scripts
-seq	4219	dttd_zanik_revival	quests/quest_deathtothedorgeshuun	configs/deathtothedorgeshuun.seq	high	stem dttd_; quest scripts
-seq	4220	dttd_zanik_revival_static	quests/quest_deathtothedorgeshuun	configs/deathtothedorgeshuun.seq	high	stem dttd_; quest scripts
-seq	4203	dttd_zanik_stands_after_listening_at_door	quests/quest_deathtothedorgeshuun	configs/deathtothedorgeshuun.seq	high	stem dttd_; quest scripts
-seq	6107	dttd_zanik_stepping_stone_jump	quests/quest_deathtothedorgeshuun	configs/deathtothedorgeshuun.seq	high	stem dttd_; quest scripts
-seq	5994	dttd_zanik_tog_ready	quests/quest_deathtothedorgeshuun	configs/deathtothedorgeshuun.seq	high	stem dttd_; quest scripts
-seq	5995	dttd_zanik_tog_walk	quests/quest_deathtothedorgeshuun	configs/deathtothedorgeshuun.seq	high	stem dttd_; quest scripts
-seq	5993	dttd_zanik_turnonspot	quests/quest_deathtothedorgeshuun	configs/deathtothedorgeshuun.seq	high	stem dttd_; quest scripts
+seq	7941	ds2_dead_pose_1	quests/quest_dragonslayer2	dragonslayer2.seq	high	stem ds2_; ds2 locs and npcs
+seq	7942	ds2_dead_pose_2	quests/quest_dragonslayer2	dragonslayer2.seq	high	stem ds2_; ds2 locs and npcs
+seq	7943	ds2_dead_pose_3	quests/quest_dragonslayer2	dragonslayer2.seq	high	stem ds2_; ds2 locs and npcs
+seq	7944	ds2_dead_pose_4	quests/quest_dragonslayer2	dragonslayer2.seq	high	stem ds2_; ds2 locs and npcs
+seq	7945	ds2_dead_pose_5	quests/quest_dragonslayer2	dragonslayer2.seq	high	stem ds2_; ds2 locs and npcs
+seq	7928	ds2_debris_bobbing	quests/quest_dragonslayer2	dragonslayer2.seq	high	stem ds2_; ds2 locs and npcs
+seq	7896	ds2_dragon_head_lit	quests/quest_dragonslayer2	dragonslayer2.seq	high	stem ds2_; ds2 locs and npcs
+seq	7897	ds2_dragon_orb_fire	quests/quest_dragonslayer2	dragonslayer2.seq	high	stem ds2_; ds2 locs and npcs
+seq	7880	ds2_entomb_impact	quests/quest_dragonslayer2	dragonslayer2.seq	high	stem ds2_; ds2 locs and npcs
+seq	2685	ds2_fleet_whiteknight_steeringwheel	quests/quest_dragonslayer2	dragonslayer2.seq	high	stem ds2_; ds2 locs and npcs
+seq	7939	ds2_fountain_idle	quests/quest_dragonslayer2	dragonslayer2.seq	high	stem ds2_; ds2 locs and npcs
+seq	7940	ds2_fremmy_boatman_drum	quests/quest_dragonslayer2	dragonslayer2.seq	high	stem ds2_; ds2 locs and npcs
+seq	7930	ds2_fremmy_boatman_hurt	quests/quest_dragonslayer2	dragonslayer2.seq	high	stem ds2_; ds2 locs and npcs
+seq	7932	ds2_fremmy_boatman_hurt_o	quests/quest_dragonslayer2	dragonslayer2.seq	high	stem ds2_; ds2 locs and npcs
+seq	7931	ds2_fremmy_boatman_row	quests/quest_dragonslayer2	dragonslayer2.seq	high	stem ds2_; ds2 locs and npcs
+seq	7933	ds2_fremmy_boatman_row_o	quests/quest_dragonslayer2	dragonslayer2.seq	high	stem ds2_; ds2 locs and npcs
+seq	7881	ds2_galvek_proj_travel	quests/quest_dragonslayer2	dragonslayer2.seq	high	stem ds2_; ds2 locs and npcs
+seq	7882	ds2_galvek_prox_idle	quests/quest_dragonslayer2	dragonslayer2.seq	high	stem ds2_; ds2 locs and npcs
+seq	7883	ds2_galvek_water_launched	quests/quest_dragonslayer2	dragonslayer2.seq	high	stem ds2_; ds2 locs and npcs
+seq	7919	ds2_karamja_floortrap_fail	quests/quest_dragonslayer2	dragonslayer2.seq	high	stem ds2_; ds2 locs and npcs
+seq	7920	ds2_karamja_floortrap_idle	quests/quest_dragonslayer2	dragonslayer2.seq	high	stem ds2_; ds2 locs and npcs
+seq	7921	ds2_karamja_plinth_teleport	quests/quest_dragonslayer2	dragonslayer2.seq	high	stem ds2_; ds2 locs and npcs
+seq	7918	ds2_karamja_walltrap_fail	quests/quest_dragonslayer2	dragonslayer2.seq	high	stem ds2_; ds2 locs and npcs
+seq	7917	ds2_karamja_walltrap_idle	quests/quest_dragonslayer2	dragonslayer2.seq	high	stem ds2_; ds2 locs and npcs
+seq	7938	ds2_leak	quests/quest_dragonslayer2	dragonslayer2.seq	high	stem ds2_; ds2 locs and npcs
+seq	7929	ds2_lithkren_barrier_glow	quests/quest_dragonslayer2	dragonslayer2.seq	high	stem ds2_; ds2 locs and npcs
+seq	7898	ds2_lithkren_generator_wheel	quests/quest_dragonslayer2	dragonslayer2.seq	high	stem ds2_; ds2 locs and npcs
+seq	7899	ds2_lithkren_vault_lazor	quests/quest_dragonslayer2	dragonslayer2.seq	high	stem ds2_; ds2 locs and npcs
+seq	2686	ds2_memory_pool_idle	quests/quest_dragonslayer2	dragonslayer2.seq	high	stem ds2_; ds2 locs and npcs
+seq	7893	ds2_robert_bow_charge	quests/quest_dragonslayer2	dragonslayer2.seq	high	stem ds2_; ds2 locs and npcs
+seq	7874	ds2_robert_spec_1	quests/quest_dragonslayer2	dragonslayer2.seq	high	stem ds2_; ds2 locs and npcs
+seq	7875	ds2_robert_spec_2	quests/quest_dragonslayer2	dragonslayer2.seq	high	stem ds2_; ds2 locs and npcs
+seq	7876	ds2_robert_spec_3	quests/quest_dragonslayer2	dragonslayer2.seq	high	stem ds2_; ds2 locs and npcs
+seq	7886	ds2_robert_special	quests/quest_dragonslayer2	dragonslayer2.seq	high	stem ds2_; ds2 locs and npcs
+seq	7937	ds2_sarcophagus_open	quests/quest_dragonslayer2	dragonslayer2.seq	high	stem ds2_; ds2 locs and npcs
+seq	7935	ds2_sarcophagus_closing	quests/quest_dragonslayer2	dragonslayer2.seq	high	stem ds2_; ds2 locs and npcs
+seq	7936	ds2_sarcophagus_opening	quests/quest_dragonslayer2	dragonslayer2.seq	high	stem ds2_; ds2 locs and npcs
+seq	7828	ds2_sconce_idle	quests/quest_dragonslayer2	dragonslayer2.seq	high	stem ds2_; ds2 locs and npcs
+seq	7890	ds2_spawn_attack	quests/quest_dragonslayer2	dragonslayer2.seq	high	stem ds2_; ds2 locs and npcs
+seq	7891	ds2_spawn_death	quests/quest_dragonslayer2	dragonslayer2.seq	high	stem ds2_; ds2 locs and npcs
+seq	7889	ds2_spawn_defend	quests/quest_dragonslayer2	dragonslayer2.seq	high	stem ds2_; ds2 locs and npcs
+seq	7892	ds2_spawn_egg	quests/quest_dragonslayer2	dragonslayer2.seq	high	stem ds2_; ds2 locs and npcs
+seq	7888	ds2_spawn_ready	quests/quest_dragonslayer2	dragonslayer2.seq	high	stem ds2_; ds2 locs and npcs
+seq	7887	ds2_spawn_walk	quests/quest_dragonslayer2	dragonslayer2.seq	high	stem ds2_; ds2 locs and npcs
+seq	7923	ds2_stone_guardian_attack	quests/quest_dragonslayer2	dragonslayer2.seq	high	stem ds2_; ds2 locs and npcs
+seq	8410	ds2_stone_guardian_attack_move	quests/quest_dragonslayer2	dragonslayer2.seq	high	stem ds2_; ds2 locs and npcs
+seq	7924	ds2_stone_guardian_death	quests/quest_dragonslayer2	dragonslayer2.seq	high	stem ds2_; ds2 locs and npcs
+seq	7925	ds2_stone_guardian_defend	quests/quest_dragonslayer2	dragonslayer2.seq	high	stem ds2_; ds2 locs and npcs
+seq	7927	ds2_stone_guardian_melee	quests/quest_dragonslayer2	dragonslayer2.seq	high	stem ds2_; ds2 locs and npcs
+seq	7922	ds2_stone_guardian_ready	quests/quest_dragonslayer2	dragonslayer2.seq	high	stem ds2_; ds2 locs and npcs
+seq	7926	ds2_stone_guardian_walk	quests/quest_dragonslayer2	dragonslayer2.seq	high	stem ds2_; ds2 locs and npcs
+seq	7879	ds2_tidal_despawn	quests/quest_dragonslayer2	dragonslayer2.seq	high	stem ds2_; ds2 locs and npcs
+seq	14007	ds2_tidal_despawn_fast	quests/quest_dragonslayer2	dragonslayer2.seq	high	stem ds2_; ds2 locs and npcs
+seq	7877	ds2_tidal_proj	quests/quest_dragonslayer2	dragonslayer2.seq	high	stem ds2_; ds2 locs and npcs
+seq	7878	ds2_tidal_spawn	quests/quest_dragonslayer2	dragonslayer2.seq	high	stem ds2_; ds2 locs and npcs
+seq	14006	ds2_tidal_spawn_slow	quests/quest_dragonslayer2	dragonslayer2.seq	high	stem ds2_; ds2 locs and npcs
+seq	7957	ds2_vorkath_acid	minigames/minigame_vorkath	vorkath.seq	medium	vorkath boss npcs and pets
+seq	7951	ds2_vorkath_attack_melee	minigames/minigame_vorkath	vorkath.seq	medium	vorkath boss npcs and pets
+seq	7885	ds2_vorkath_bone_ball_burst	minigames/minigame_vorkath	vorkath.seq	medium	vorkath boss npcs and pets
+seq	7958	ds2_vorkath_chathead_talk	minigames/minigame_vorkath	vorkath.seq	medium	vorkath boss npcs and pets
+seq	7949	ds2_vorkath_death	minigames/minigame_vorkath	vorkath.seq	medium	vorkath boss npcs and pets
+seq	7956	ds2_vorkath_defend_down	minigames/minigame_vorkath	vorkath.seq	medium	vorkath boss npcs and pets
+seq	7955	ds2_vorkath_defend_idle	minigames/minigame_vorkath	vorkath.seq	medium	vorkath boss npcs and pets
+seq	7954	ds2_vorkath_defend_up	minigames/minigame_vorkath	vorkath.seq	medium	vorkath boss npcs and pets
+seq	7884	ds2_vorkath_fireball	minigames/minigame_vorkath	vorkath.seq	medium	vorkath boss npcs and pets
+seq	7948	ds2_vorkath_idle	minigames/minigame_vorkath	vorkath.seq	medium	vorkath boss npcs and pets
+seq	7959	ds2_vorkath_pet_walk	minigames/minigame_vorkath	vorkath.seq	medium	vorkath boss npcs and pets
+seq	7952	ds2_vorkath_ranged	minigames/minigame_vorkath	vorkath.seq	medium	vorkath boss npcs and pets
+seq	7960	ds2_vorkath_ranged_up	minigames/minigame_vorkath	vorkath.seq	medium	vorkath boss npcs and pets
+seq	7946	ds2_vorkath_sleeping	minigames/minigame_vorkath	vorkath.seq	medium	vorkath boss npcs and pets
+seq	7950	ds2_vorkath_spawn	minigames/minigame_vorkath	vorkath.seq	high	vorkath boss npcs and pets
+seq	7953	ds2_vorkath_stomp	minigames/minigame_vorkath	vorkath.seq	medium	vorkath boss npcs and pets
+seq	7947	ds2_vorkath_walk	minigames/minigame_vorkath	vorkath.seq	medium	vorkath boss npcs and pets
+seq	10384	dt2_kasonde_explosion	quests/quest_deserttreasureii	deserttreasureii.seq	high	stem dt2_; dt2 locs
+seq	10387	dt2_shadow_blocker	quests/quest_deserttreasureii	deserttreasureii.seq	high	stem dt2_; dt2 locs
+seq	4215	dttd_arm_puts_lid_on_box	quests/quest_deathtothedorgeshuun	deathtothedorgeshuun.seq	high	stem dttd_; quest scripts
+seq	4195	dttd_bend_to_listen_at_door	quests/quest_deathtothedorgeshuun	deathtothedorgeshuun.seq	high	stem dttd_; quest scripts
+seq	4196	dttd_bent_to_listen_at_door_idle	quests/quest_deathtothedorgeshuun	deathtothedorgeshuun.seq	high	stem dttd_; quest scripts
+seq	4212	dttd_bone_dealer_coat_opening	quests/quest_deathtothedorgeshuun	deathtothedorgeshuun.seq	high	stem dttd_; quest scripts
+seq	4211	dttd_bone_dealer_opening_coat	quests/quest_deathtothedorgeshuun	deathtothedorgeshuun.seq	high	stem dttd_; quest scripts
+seq	4210	dttd_bone_dealer_ready	quests/quest_deathtothedorgeshuun	deathtothedorgeshuun.seq	high	stem dttd_; quest scripts
+seq	4214	dttd_bowl_dropping_magic	quests/quest_deathtothedorgeshuun	deathtothedorgeshuun.seq	high	stem dttd_; quest scripts
+seq	4193	dttd_carrying_crate_ready	quests/quest_deathtothedorgeshuun	deathtothedorgeshuun.seq	high	stem dttd_; quest scripts
+seq	4194	dttd_carrying_crate_walk	quests/quest_deathtothedorgeshuun	deathtothedorgeshuun.seq	high	stem dttd_; quest scripts
+seq	10679	dttd_carrying_crate_walk_fast	quests/quest_deathtothedorgeshuun	deathtothedorgeshuun.seq	high	stem dttd_; quest scripts
+seq	4216	dttd_crossbow_drawn_and_fired	quests/quest_deathtothedorgeshuun	deathtothedorgeshuun.seq	high	stem dttd_; quest scripts
+seq	4225	dttd_dagger_sp_attack	quests/quest_deathtothedorgeshuun	deathtothedorgeshuun.seq	high	stem dttd_; quest scripts
+seq	4224	dttd_drill_machine_broken_parts_projectile	quests/quest_deathtothedorgeshuun	deathtothedorgeshuun.seq	high	stem dttd_; quest scripts
+seq	4223	dttd_drill_machine_smashing_spot_anim_smoke	quests/quest_deathtothedorgeshuun	deathtothedorgeshuun.seq	high	stem dttd_; quest scripts
+seq	4200	dttd_ham_cut_scene_death	quests/quest_deathtothedorgeshuun	deathtothedorgeshuun.seq	high	stem dttd_; quest scripts
+seq	4207	dttd_ham_guard_pointing	quests/quest_deathtothedorgeshuun	deathtothedorgeshuun.seq	high	stem dttd_; quest scripts
+seq	4208	dttd_ham_meeting_ready	quests/quest_deathtothedorgeshuun	deathtothedorgeshuun.seq	high	stem dttd_; quest scripts
+seq	4209	dttd_ham_meeting_toasting	quests/quest_deathtothedorgeshuun	deathtothedorgeshuun.seq	high	stem dttd_; quest scripts
+seq	4217	dttd_little_drip	quests/quest_deathtothedorgeshuun	deathtothedorgeshuun.seq	high	stem dttd_; quest scripts
+seq	4218	dttd_little_drips	quests/quest_deathtothedorgeshuun	deathtothedorgeshuun.seq	high	stem dttd_; quest scripts
+seq	4222	dttd_machine_smashing	quests/quest_deathtothedorgeshuun	deathtothedorgeshuun.seq	high	stem dttd_; quest scripts
+seq	4199	dttd_player_fire_bone_crossbow	quests/quest_deathtothedorgeshuun	deathtothedorgeshuun.seq	high	stem dttd_; quest scripts
+seq	7557	dttd_player_fire_bone_crossbow_pvn	quests/quest_deathtothedorgeshuun	deathtothedorgeshuun.seq	high	stem dttd_; quest scripts
+seq	4198	dttd_player_stab_bone_dagger	quests/quest_deathtothedorgeshuun	deathtothedorgeshuun.seq	high	stem dttd_; quest scripts
+seq	4192	dttd_player_through_crack	quests/quest_deathtothedorgeshuun	deathtothedorgeshuun.seq	high	stem dttd_; quest scripts
+seq	4213	dttd_sigmund_vanishing	quests/quest_deathtothedorgeshuun	deathtothedorgeshuun.seq	high	stem dttd_; quest scripts
+seq	4197	dttd_standing_after_listen_at_door	quests/quest_deathtothedorgeshuun	deathtothedorgeshuun.seq	high	stem dttd_; quest scripts
+seq	4201	dttd_zanik_bend_to_listen_at_door	quests/quest_deathtothedorgeshuun	deathtothedorgeshuun.seq	high	stem dttd_; quest scripts
+seq	4202	dttd_zanik_bent_to_listen_at_door_idle	quests/quest_deathtothedorgeshuun	deathtothedorgeshuun.seq	high	stem dttd_; quest scripts
+seq	6000	dttd_zanik_bow	quests/quest_deathtothedorgeshuun	deathtothedorgeshuun.seq	high	stem dttd_; quest scripts
+seq	5999	dttd_zanik_dance_spin	quests/quest_deathtothedorgeshuun	deathtothedorgeshuun.seq	high	stem dttd_; quest scripts
+seq	4206	dttd_zanik_draw_and_fire_crossbow	quests/quest_deathtothedorgeshuun	deathtothedorgeshuun.seq	high	stem dttd_; quest scripts
+seq	5996	dttd_zanik_drink_togbowl	quests/quest_deathtothedorgeshuun	deathtothedorgeshuun.seq	high	stem dttd_; quest scripts
+seq	4205	dttd_zanik_drunk_tog_in_pain	quests/quest_deathtothedorgeshuun	deathtothedorgeshuun.seq	high	stem dttd_; quest scripts
+seq	5998	dttd_zanik_firing_crossbow	quests/quest_deathtothedorgeshuun	deathtothedorgeshuun.seq	high	stem dttd_; quest scripts
+seq	4204	dttd_zanik_jump_into_box	quests/quest_deathtothedorgeshuun	deathtothedorgeshuun.seq	high	stem dttd_; quest scripts
+seq	5991	dttd_zanik_laugh	quests/quest_deathtothedorgeshuun	deathtothedorgeshuun.seq	high	stem dttd_; quest scripts
+seq	5997	dttd_zanik_open_cell	quests/quest_deathtothedorgeshuun	deathtothedorgeshuun.seq	high	stem dttd_; quest scripts
+seq	5992	dttd_zanik_point	quests/quest_deathtothedorgeshuun	deathtothedorgeshuun.seq	high	stem dttd_; quest scripts
+seq	4221	dttd_zanik_return_to_life	quests/quest_deathtothedorgeshuun	deathtothedorgeshuun.seq	high	stem dttd_; quest scripts
+seq	4219	dttd_zanik_revival	quests/quest_deathtothedorgeshuun	deathtothedorgeshuun.seq	high	stem dttd_; quest scripts
+seq	4220	dttd_zanik_revival_static	quests/quest_deathtothedorgeshuun	deathtothedorgeshuun.seq	high	stem dttd_; quest scripts
+seq	4203	dttd_zanik_stands_after_listening_at_door	quests/quest_deathtothedorgeshuun	deathtothedorgeshuun.seq	high	stem dttd_; quest scripts
+seq	6107	dttd_zanik_stepping_stone_jump	quests/quest_deathtothedorgeshuun	deathtothedorgeshuun.seq	high	stem dttd_; quest scripts
+seq	5994	dttd_zanik_tog_ready	quests/quest_deathtothedorgeshuun	deathtothedorgeshuun.seq	high	stem dttd_; quest scripts
+seq	5995	dttd_zanik_tog_walk	quests/quest_deathtothedorgeshuun	deathtothedorgeshuun.seq	high	stem dttd_; quest scripts
+seq	5993	dttd_zanik_turnonspot	quests/quest_deathtothedorgeshuun	deathtothedorgeshuun.seq	high	stem dttd_; quest scripts
 seq	3468	duck_rework_death	stay	-	high	generic or multi-user; evidence points nowhere
 seq	4539	duck_rework_land_ready	stay	-	high	generic or multi-user; evidence points nowhere
 seq	6815	duck_rework_land_ready_and_extra	stay	-	high	generic or multi-user; evidence points nowhere
@@ -160,92 +160,92 @@ seq	6813	duck_rework_land_ready_extra	stay	-	high	generic or multi-user; evidenc
 seq	6817	duck_rework_swim	stay	-	high	generic or multi-user; evidence points nowhere
 seq	6818	duck_rework_underwater_ready_and_extra	stay	-	high	generic or multi-user; evidence points nowhere
 seq	6819	duck_rework_walk	stay	-	high	generic or multi-user; evidence points nowhere
-seq	6821	ducklings_rework_ready	areas/lumbridge	configs/lumbridge.seq	high	lumbridge ducklings npc
-seq	6822	ducklings_rework_swim	areas/lumbridge	configs/lumbridge.seq	high	lumbridge ducklings npc
-seq	10184	duke_door_eye_01_asleep_idle_01	bosses/boss_dt2	configs/dt2.seq	medium	duke sucellus boss
-seq	10185	duke_door_eye_01_awake_idle_01	bosses/boss_dt2	configs/dt2.seq	medium	duke sucellus boss
-seq	10191	duke_door_eye_01_dead_01	bosses/boss_dt2	configs/dt2.seq	medium	duke sucellus boss
-seq	10190	duke_door_eye_01_death_01	bosses/boss_dt2	configs/dt2.seq	medium	duke sucellus boss
-seq	10187	duke_door_eye_01_rouse_01	bosses/boss_dt2	configs/dt2.seq	medium	duke sucellus boss
-seq	10188	duke_door_eye_01_rouse_02	bosses/boss_dt2	configs/dt2.seq	medium	duke sucellus boss
-seq	10189	duke_door_eye_01_rouse_03	bosses/boss_dt2	configs/dt2.seq	medium	duke sucellus boss
-seq	10219	duke_sucellus_pet_01_attack_01	bosses/boss_dt2	configs/dt2.seq	medium	duke sucellus boss
-seq	10217	duke_sucellus_pet_01_idle_01	bosses/boss_dt2	configs/dt2.seq	medium	duke sucellus boss
-seq	10218	duke_sucellus_pet_01_walk_01	bosses/boss_dt2	configs/dt2.seq	medium	duke sucellus boss
-seq	15034	dungeonkit_guthixian03_collapse_01_broken	areas/area_guthixian_archive	configs/guthixian_archive.seq	high	stem; tfa archive npcs, locs
-seq	15035	dungeonkit_guthixian03_collapse_02_broken	areas/area_guthixian_archive	configs/guthixian_archive.seq	high	stem; tfa archive npcs, locs
-seq	15036	dungeonkit_guthixian03_collapse_03_broken	areas/area_guthixian_archive	configs/guthixian_archive.seq	high	stem; tfa archive npcs, locs
-seq	15037	dungeonkit_guthixian03_collapse_04_broken	areas/area_guthixian_archive	configs/guthixian_archive.seq	high	stem; tfa archive npcs, locs
-seq	15046	dungeonkit_guthixian03_crack_empty_01	areas/area_guthixian_archive	configs/guthixian_archive.seq	high	stem; tfa archive npcs, locs
-seq	15047	dungeonkit_guthixian03_crack_empty_02	areas/area_guthixian_archive	configs/guthixian_archive.seq	high	stem; tfa archive npcs, locs
-seq	15048	dungeonkit_guthixian03_crack_empty_03	areas/area_guthixian_archive	configs/guthixian_archive.seq	high	stem; tfa archive npcs, locs
-seq	15049	dungeonkit_guthixian03_crack_empty_04	areas/area_guthixian_archive	configs/guthixian_archive.seq	high	stem; tfa archive npcs, locs
-seq	15042	dungeonkit_guthixian03_cracking_collapsing_01	areas/area_guthixian_archive	configs/guthixian_archive.seq	high	stem; tfa archive npcs, locs
-seq	15043	dungeonkit_guthixian03_cracking_collapsing_02	areas/area_guthixian_archive	configs/guthixian_archive.seq	high	stem; tfa archive npcs, locs
-seq	15044	dungeonkit_guthixian03_cracking_collapsing_03	areas/area_guthixian_archive	configs/guthixian_archive.seq	high	stem; tfa archive npcs, locs
-seq	15045	dungeonkit_guthixian03_cracking_collapsing_04	areas/area_guthixian_archive	configs/guthixian_archive.seq	high	stem; tfa archive npcs, locs
-seq	15038	dungeonkit_guthixian03_cracking_idle_01	areas/area_guthixian_archive	configs/guthixian_archive.seq	high	stem; tfa archive npcs, locs
-seq	15039	dungeonkit_guthixian03_cracking_idle_02	areas/area_guthixian_archive	configs/guthixian_archive.seq	high	stem; tfa archive npcs, locs
-seq	15040	dungeonkit_guthixian03_cracking_idle_03	areas/area_guthixian_archive	configs/guthixian_archive.seq	high	stem; tfa archive npcs, locs
-seq	15041	dungeonkit_guthixian03_cracking_idle_04	areas/area_guthixian_archive	configs/guthixian_archive.seq	high	stem; tfa archive npcs, locs
-seq	15027	dungeonkit_guthixian03_entrance_open	areas/area_guthixian_archive	configs/guthixian_archive.seq	high	stem; tfa archive npcs, locs
-seq	15029	dungeonkit_guthixian03_entrance_closed	areas/area_guthixian_archive	configs/guthixian_archive.seq	high	stem; tfa archive npcs, locs
-seq	15028	dungeonkit_guthixian03_entrance_closing	areas/area_guthixian_archive	configs/guthixian_archive.seq	high	stem; tfa archive npcs, locs
-seq	15052	dungeonkit_guthixian03_steppingstone_despawn_01	areas/area_guthixian_archive	configs/guthixian_archive.seq	high	stem; tfa archive npcs, locs
-seq	15053	dungeonkit_guthixian03_steppingstone_despawn_02	areas/area_guthixian_archive	configs/guthixian_archive.seq	high	stem; tfa archive npcs, locs
-seq	15054	dungeonkit_guthixian03_steppingstone_despawn_03	areas/area_guthixian_archive	configs/guthixian_archive.seq	high	stem; tfa archive npcs, locs
-seq	4185	dust_hands_play	quests/quest_corsaircurse	configs/corsaircurse.seq	high	script corsaircurse
-seq	4186	dust_hands_spot	quests/quest_corsaircurse	configs/corsaircurse.seq	medium	script corsaircurse
-seq	1557	dustdevil_attack	skill_slayer	configs/skill_slayer.seq	medium	slayer monster npcs
-seq	1558	dustdevil_death	skill_slayer	configs/skill_slayer.seq	medium	slayer monster npcs
-seq	1555	dustdevil_defend	skill_slayer	configs/skill_slayer.seq	medium	slayer monster npcs
-seq	1556	dustdevil_ready	skill_slayer	configs/skill_slayer.seq	medium	slayer monster npcs
-seq	1554	dustdevil_walk	skill_slayer	configs/skill_slayer.seq	medium	slayer monster npcs
+seq	6821	ducklings_rework_ready	areas/lumbridge	lumbridge.seq	high	lumbridge ducklings npc
+seq	6822	ducklings_rework_swim	areas/lumbridge	lumbridge.seq	high	lumbridge ducklings npc
+seq	10184	duke_door_eye_01_asleep_idle_01	bosses/boss_dt2	dt2.seq	medium	duke sucellus boss
+seq	10185	duke_door_eye_01_awake_idle_01	bosses/boss_dt2	dt2.seq	medium	duke sucellus boss
+seq	10191	duke_door_eye_01_dead_01	bosses/boss_dt2	dt2.seq	medium	duke sucellus boss
+seq	10190	duke_door_eye_01_death_01	bosses/boss_dt2	dt2.seq	medium	duke sucellus boss
+seq	10187	duke_door_eye_01_rouse_01	bosses/boss_dt2	dt2.seq	medium	duke sucellus boss
+seq	10188	duke_door_eye_01_rouse_02	bosses/boss_dt2	dt2.seq	medium	duke sucellus boss
+seq	10189	duke_door_eye_01_rouse_03	bosses/boss_dt2	dt2.seq	medium	duke sucellus boss
+seq	10219	duke_sucellus_pet_01_attack_01	bosses/boss_dt2	dt2.seq	medium	duke sucellus boss
+seq	10217	duke_sucellus_pet_01_idle_01	bosses/boss_dt2	dt2.seq	medium	duke sucellus boss
+seq	10218	duke_sucellus_pet_01_walk_01	bosses/boss_dt2	dt2.seq	medium	duke sucellus boss
+seq	15034	dungeonkit_guthixian03_collapse_01_broken	areas/area_guthixian_archive	guthixian_archive.seq	high	stem; tfa archive npcs, locs
+seq	15035	dungeonkit_guthixian03_collapse_02_broken	areas/area_guthixian_archive	guthixian_archive.seq	high	stem; tfa archive npcs, locs
+seq	15036	dungeonkit_guthixian03_collapse_03_broken	areas/area_guthixian_archive	guthixian_archive.seq	high	stem; tfa archive npcs, locs
+seq	15037	dungeonkit_guthixian03_collapse_04_broken	areas/area_guthixian_archive	guthixian_archive.seq	high	stem; tfa archive npcs, locs
+seq	15046	dungeonkit_guthixian03_crack_empty_01	areas/area_guthixian_archive	guthixian_archive.seq	high	stem; tfa archive npcs, locs
+seq	15047	dungeonkit_guthixian03_crack_empty_02	areas/area_guthixian_archive	guthixian_archive.seq	high	stem; tfa archive npcs, locs
+seq	15048	dungeonkit_guthixian03_crack_empty_03	areas/area_guthixian_archive	guthixian_archive.seq	high	stem; tfa archive npcs, locs
+seq	15049	dungeonkit_guthixian03_crack_empty_04	areas/area_guthixian_archive	guthixian_archive.seq	high	stem; tfa archive npcs, locs
+seq	15042	dungeonkit_guthixian03_cracking_collapsing_01	areas/area_guthixian_archive	guthixian_archive.seq	high	stem; tfa archive npcs, locs
+seq	15043	dungeonkit_guthixian03_cracking_collapsing_02	areas/area_guthixian_archive	guthixian_archive.seq	high	stem; tfa archive npcs, locs
+seq	15044	dungeonkit_guthixian03_cracking_collapsing_03	areas/area_guthixian_archive	guthixian_archive.seq	high	stem; tfa archive npcs, locs
+seq	15045	dungeonkit_guthixian03_cracking_collapsing_04	areas/area_guthixian_archive	guthixian_archive.seq	high	stem; tfa archive npcs, locs
+seq	15038	dungeonkit_guthixian03_cracking_idle_01	areas/area_guthixian_archive	guthixian_archive.seq	high	stem; tfa archive npcs, locs
+seq	15039	dungeonkit_guthixian03_cracking_idle_02	areas/area_guthixian_archive	guthixian_archive.seq	high	stem; tfa archive npcs, locs
+seq	15040	dungeonkit_guthixian03_cracking_idle_03	areas/area_guthixian_archive	guthixian_archive.seq	high	stem; tfa archive npcs, locs
+seq	15041	dungeonkit_guthixian03_cracking_idle_04	areas/area_guthixian_archive	guthixian_archive.seq	high	stem; tfa archive npcs, locs
+seq	15027	dungeonkit_guthixian03_entrance_open	areas/area_guthixian_archive	guthixian_archive.seq	high	stem; tfa archive npcs, locs
+seq	15029	dungeonkit_guthixian03_entrance_closed	areas/area_guthixian_archive	guthixian_archive.seq	high	stem; tfa archive npcs, locs
+seq	15028	dungeonkit_guthixian03_entrance_closing	areas/area_guthixian_archive	guthixian_archive.seq	high	stem; tfa archive npcs, locs
+seq	15052	dungeonkit_guthixian03_steppingstone_despawn_01	areas/area_guthixian_archive	guthixian_archive.seq	high	stem; tfa archive npcs, locs
+seq	15053	dungeonkit_guthixian03_steppingstone_despawn_02	areas/area_guthixian_archive	guthixian_archive.seq	high	stem; tfa archive npcs, locs
+seq	15054	dungeonkit_guthixian03_steppingstone_despawn_03	areas/area_guthixian_archive	guthixian_archive.seq	high	stem; tfa archive npcs, locs
+seq	4185	dust_hands_play	quests/quest_corsaircurse	corsaircurse.seq	high	script corsaircurse
+seq	4186	dust_hands_spot	quests/quest_corsaircurse	corsaircurse.seq	medium	script corsaircurse
+seq	1557	dustdevil_attack	skill_slayer	skill_slayer.seq	medium	slayer monster npcs
+seq	1558	dustdevil_death	skill_slayer	skill_slayer.seq	medium	slayer monster npcs
+seq	1555	dustdevil_defend	skill_slayer	skill_slayer.seq	medium	slayer monster npcs
+seq	1556	dustdevil_ready	skill_slayer	skill_slayer.seq	medium	slayer monster npcs
+seq	1554	dustdevil_walk	skill_slayer	skill_slayer.seq	medium	slayer monster npcs
 seq	99	dwarf_attack	stay	-	high	generic or multi-user; evidence points nowhere
-seq	7205	dwarf_bendover	quests/quest_belowicemountain	configs/belowicemountain.seq	high	bim burntof npcs
+seq	7205	dwarf_bendover	quests/quest_belowicemountain	belowicemountain.seq	high	bim burntof npcs
 seq	100	dwarf_block	stay	-	high	generic or multi-user; evidence points nowhere
-seq	2342	dwarf_clink_beerglass	areas/area_keldagrim	configs/keldagrim.seq	high	keldagrim and forgettable tale scripts
-seq	7861	dwarf_crossbow_idle	quests/quest_dragonslayer2	configs/dragonslayer2.seq	medium	ds2 jardric npcs
-seq	7862	dwarf_crossbow_walk	quests/quest_dragonslayer2	configs/dragonslayer2.seq	medium	ds2 jardric npcs
+seq	2342	dwarf_clink_beerglass	areas/area_keldagrim	keldagrim.seq	high	keldagrim and forgettable tale scripts
+seq	7861	dwarf_crossbow_idle	quests/quest_dragonslayer2	dragonslayer2.seq	medium	ds2 jardric npcs
+seq	7862	dwarf_crossbow_walk	quests/quest_dragonslayer2	dragonslayer2.seq	medium	ds2 jardric npcs
 seq	102	dwarf_death	stay	-	high	generic or multi-user; evidence points nowhere
-seq	2151	dwarf_director_table_ready	areas/area_keldagrim	configs/keldagrim.seq	medium	dwarf_city npcs
-seq	2152	dwarf_director_table_ready_nod	areas/area_keldagrim	configs/keldagrim.seq	medium	dwarf_city npcs
-seq	2153	dwarf_director_table_woman_ready_nod	areas/area_keldagrim	configs/keldagrim.seq	medium	dwarf_city npcs
-seq	900	dwarf_drunkready	quests/quest_belowicemountain	configs/belowicemountain.seq	medium	bim burntof npcs
-seq	104	dwarf_drunkwalk	quests/quest_belowicemountain	configs/belowicemountain.seq	medium	bim burntof npcs
-seq	105	dwarf_drunkwave	macro_invite	configs/macro_invite.seq	high	single script macro_invite
+seq	2151	dwarf_director_table_ready	areas/area_keldagrim	keldagrim.seq	medium	dwarf_city npcs
+seq	2152	dwarf_director_table_ready_nod	areas/area_keldagrim	keldagrim.seq	medium	dwarf_city npcs
+seq	2153	dwarf_director_table_woman_ready_nod	areas/area_keldagrim	keldagrim.seq	medium	dwarf_city npcs
+seq	900	dwarf_drunkready	quests/quest_belowicemountain	belowicemountain.seq	medium	bim burntof npcs
+seq	104	dwarf_drunkwalk	quests/quest_belowicemountain	belowicemountain.seq	medium	bim burntof npcs
+seq	105	dwarf_drunkwave	macro_invite	macro_invite.seq	high	single script macro_invite
 seq	1869	dwarf_fireplace	stay	-	high	generic or multi-user; evidence points nowhere
 seq	1868	dwarf_lamp	stay	-	high	generic or multi-user; evidence points nowhere
-seq	2150	dwarf_minecart_ready	areas/area_keldagrim	configs/keldagrim.seq	medium	dwarf_city npcs
+seq	2150	dwarf_minecart_ready	areas/area_keldagrim	keldagrim.seq	medium	dwarf_city npcs
 seq	101	dwarf_ready	stay	-	high	generic or multi-user; evidence points nowhere
 seq	9044	dwarf_ready_loop	stay	-	high	generic or multi-user; evidence points nowhere
-seq	2337	dwarf_ready_sitting_and_drinking	quests/quest_forgettabletale	configs/forgettabletale.seq	medium	forget cutscene npcs
-seq	10965	dwarf_ready_snooty	areas/area_cam_torum	configs/cam_torum.seq	medium	cam torum npcs
-seq	2155	dwarf_ready_walkingstick	areas/area_keldagrim	configs/keldagrim.seq	medium	dwarf_city npcs
-seq	2336	dwarf_ready_withhelmet	quests/quest_forgettabletale	configs/forgettabletale.seq	medium	forget cutscene npcs
+seq	2337	dwarf_ready_sitting_and_drinking	quests/quest_forgettabletale	forgettabletale.seq	medium	forget cutscene npcs
+seq	10965	dwarf_ready_snooty	areas/area_cam_torum	cam_torum.seq	medium	cam torum npcs
+seq	2155	dwarf_ready_walkingstick	areas/area_keldagrim	keldagrim.seq	medium	dwarf_city npcs
+seq	2336	dwarf_ready_withhelmet	quests/quest_forgettabletale	forgettabletale.seq	medium	forget cutscene npcs
 seq	2157	dwarf_ready_woman	stay	-	high	generic or multi-user; evidence points nowhere
 seq	9045	dwarf_ready_woman_loop	stay	-	high	generic or multi-user; evidence points nowhere
-seq	1845	dwarf_rock_cannonball	quests/quest_betweenarock	configs/betweenarock.seq	high	stem dwarf_rock; script
-seq	1846	dwarf_rock_cannonball_gold	quests/quest_betweenarock	configs/betweenarock.seq	high	stem dwarf_rock; script
-seq	1855	dwarf_rock_fade_out	quests/quest_betweenarock	configs/betweenarock.seq	high	stem dwarf_rock; script
-seq	1849	dwarf_rock_firewall_low	quests/quest_betweenarock	configs/betweenarock.seq	high	stem dwarf_rock; script
-seq	1854	dwarf_rock_interface_anim	quests/quest_betweenarock	configs/betweenarock.seq	high	stem dwarf_rock; script
-seq	1848	dwarf_rock_moves	quests/quest_betweenarock	configs/betweenarock.seq	high	stem dwarf_rock; script
-seq	1856	dwarf_rock_schematic1_rot1	quests/quest_betweenarock	configs/betweenarock.seq	high	stem dwarf_rock; script
-seq	1857	dwarf_rock_schematic1_rot2	quests/quest_betweenarock	configs/betweenarock.seq	high	stem dwarf_rock; script
-seq	1858	dwarf_rock_schematic1_rot3	quests/quest_betweenarock	configs/betweenarock.seq	high	stem dwarf_rock; script
-seq	1859	dwarf_rock_schematic1_rot4	quests/quest_betweenarock	configs/betweenarock.seq	high	stem dwarf_rock; script
-seq	1860	dwarf_rock_schematic2_rot1	quests/quest_betweenarock	configs/betweenarock.seq	high	stem dwarf_rock; script
-seq	1861	dwarf_rock_schematic2_rot2	quests/quest_betweenarock	configs/betweenarock.seq	high	stem dwarf_rock; script
-seq	1862	dwarf_rock_schematic2_rot3	quests/quest_betweenarock	configs/betweenarock.seq	high	stem dwarf_rock; script
-seq	1863	dwarf_rock_schematic2_rot4	quests/quest_betweenarock	configs/betweenarock.seq	high	stem dwarf_rock; script
-seq	1864	dwarf_rock_schematic3_rot1	quests/quest_betweenarock	configs/betweenarock.seq	high	stem dwarf_rock; script
-seq	1865	dwarf_rock_schematic3_rot2	quests/quest_betweenarock	configs/betweenarock.seq	high	stem dwarf_rock; script
-seq	1866	dwarf_rock_schematic3_rot3	quests/quest_betweenarock	configs/betweenarock.seq	high	stem dwarf_rock; script
-seq	1867	dwarf_rock_schematic3_rot4	quests/quest_betweenarock	configs/betweenarock.seq	high	stem dwarf_rock; script
-seq	8921	dwarf_rps	quests/quest_belowicemountain	configs/belowicemountain.seq	high	bim burntof npcs
-seq	2158	dwarf_secretary_ready	areas/area_keldagrim	configs/keldagrim.seq	medium	dwarf_city npcs
-seq	928	dwarf_stone_launch	macro_drunken_dwarf	configs/macro_drunken_dwarf.seq	medium	npc macro_dwarf
-seq	2942	dwarf_throne_sit	quests/quest_championschallenge	configs/championschallenge.seq	high	champions dwarf npc
+seq	1845	dwarf_rock_cannonball	quests/quest_betweenarock	betweenarock.seq	high	stem dwarf_rock; script
+seq	1846	dwarf_rock_cannonball_gold	quests/quest_betweenarock	betweenarock.seq	high	stem dwarf_rock; script
+seq	1855	dwarf_rock_fade_out	quests/quest_betweenarock	betweenarock.seq	high	stem dwarf_rock; script
+seq	1849	dwarf_rock_firewall_low	quests/quest_betweenarock	betweenarock.seq	high	stem dwarf_rock; script
+seq	1854	dwarf_rock_interface_anim	quests/quest_betweenarock	betweenarock.seq	high	stem dwarf_rock; script
+seq	1848	dwarf_rock_moves	quests/quest_betweenarock	betweenarock.seq	high	stem dwarf_rock; script
+seq	1856	dwarf_rock_schematic1_rot1	quests/quest_betweenarock	betweenarock.seq	high	stem dwarf_rock; script
+seq	1857	dwarf_rock_schematic1_rot2	quests/quest_betweenarock	betweenarock.seq	high	stem dwarf_rock; script
+seq	1858	dwarf_rock_schematic1_rot3	quests/quest_betweenarock	betweenarock.seq	high	stem dwarf_rock; script
+seq	1859	dwarf_rock_schematic1_rot4	quests/quest_betweenarock	betweenarock.seq	high	stem dwarf_rock; script
+seq	1860	dwarf_rock_schematic2_rot1	quests/quest_betweenarock	betweenarock.seq	high	stem dwarf_rock; script
+seq	1861	dwarf_rock_schematic2_rot2	quests/quest_betweenarock	betweenarock.seq	high	stem dwarf_rock; script
+seq	1862	dwarf_rock_schematic2_rot3	quests/quest_betweenarock	betweenarock.seq	high	stem dwarf_rock; script
+seq	1863	dwarf_rock_schematic2_rot4	quests/quest_betweenarock	betweenarock.seq	high	stem dwarf_rock; script
+seq	1864	dwarf_rock_schematic3_rot1	quests/quest_betweenarock	betweenarock.seq	high	stem dwarf_rock; script
+seq	1865	dwarf_rock_schematic3_rot2	quests/quest_betweenarock	betweenarock.seq	high	stem dwarf_rock; script
+seq	1866	dwarf_rock_schematic3_rot3	quests/quest_betweenarock	betweenarock.seq	high	stem dwarf_rock; script
+seq	1867	dwarf_rock_schematic3_rot4	quests/quest_betweenarock	betweenarock.seq	high	stem dwarf_rock; script
+seq	8921	dwarf_rps	quests/quest_belowicemountain	belowicemountain.seq	high	bim burntof npcs
+seq	2158	dwarf_secretary_ready	areas/area_keldagrim	keldagrim.seq	medium	dwarf_city npcs
+seq	928	dwarf_stone_launch	macro_drunken_dwarf	macro_drunken_dwarf.seq	medium	npc macro_dwarf
+seq	2942	dwarf_throne_sit	quests/quest_championschallenge	championschallenge.seq	high	champions dwarf npc
 seq	98	dwarf_walk	stay	-	high	generic or multi-user; evidence points nowhere
-seq	2154	dwarf_walk_walkingstick	areas/area_keldagrim	configs/keldagrim.seq	medium	dwarf_city npcs
+seq	2154	dwarf_walk_walkingstick	areas/area_keldagrim	keldagrim.seq	medium	dwarf_city npcs

@@ -37,4 +37,4 @@ was removed or changed. Not taken: 7 POH-portal rows whose destination moved
 (0_30_89_3_13 -> 0_29_110_2_11), the dropped `lumbridge_diary_desert_shortcut`
 agility row, and the `archeuus_stairs_upper` name binding the new data produces
 in maplink_shared.rs2 (name-wide over 17 placements; the tile rows live in
-areas/area_arceuus/configs/arceuus_stairs_maplinks.dbrow instead).
+areas/area_arceuus/osrs243/arceuus_stairs_maplinks.dbrow instead).

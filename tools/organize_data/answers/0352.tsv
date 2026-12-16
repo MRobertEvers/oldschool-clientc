@@ -1,251 +1,251 @@
 type	id	name	home_folder	home_file	confidence	reason
-dbrow	6303	slayer_target_magicaxes	skill_slayer	configs/slayer_task.dbrow	high	slayer_task table; slayer stem
-dbrow	6312	slayer_target_mammoths	skill_slayer	configs/slayer_task.dbrow	high	slayer_task table; slayer stem
-dbrow	6322	slayer_target_metaldragons	skill_slayer	configs/slayer_task.dbrow	high	slayer_task table; slayer stem
-dbrow	6289	slayer_target_minotaurs	skill_slayer	configs/slayer_task.dbrow	high	slayer_task table; slayer stem
-dbrow	6305	slayer_target_mithrildragons	skill_slayer	configs/slayer_task.dbrow	high	slayer_task table; slayer stem
-dbrow	6280	slayer_target_mogres	skill_slayer	configs/slayer_task.dbrow	high	slayer_task table; slayer stem
-dbrow	6299	slayer_target_molanisks	skill_slayer	configs/slayer_task.dbrow	high	slayer_task table; slayer stem
-dbrow	6214	slayer_target_monkeys	skill_slayer	configs/slayer_task.dbrow	high	slayer_task table; slayer stem
-dbrow	6230	slayer_target_mossgiants	skill_slayer	configs/slayer_task.dbrow	high	slayer_task table; slayer stem
-dbrow	6287	slayer_target_mutatedzygomites	skill_slayer	configs/slayer_task.dbrow	high	slayer_task table; slayer stem
-dbrow	6265	slayer_target_nechryael	skill_slayer	configs/slayer_task.dbrow	high	slayer_task table; slayer stem
-dbrow	6233	slayer_target_ogres	skill_slayer	configs/slayer_task.dbrow	high	slayer_task table; slayer stem
-dbrow	6268	slayer_target_otherworldlybeings	skill_slayer	configs/slayer_task.dbrow	high	slayer_task table; slayer stem
-dbrow	6335	slayer_target_pirates	skill_slayer	configs/slayer_task.dbrow	high	slayer_task table; slayer stem
-dbrow	6260	slayer_target_pyrefiends	skill_slayer	configs/slayer_task.dbrow	high	slayer_task table; slayer stem
-dbrow	6216	slayer_target_rats	skill_slayer	configs/slayer_task.dbrow	high	slayer_task table; slayer stem
-dbrow	6239	slayer_target_reddragons	skill_slayer	configs/slayer_task.dbrow	high	slayer_task table; slayer stem
-dbrow	6319	slayer_target_revenants	skill_slayer	configs/slayer_task.dbrow	high	slayer_task table; slayer stem
-dbrow	6264	slayer_target_rockslugs	skill_slayer	configs/slayer_task.dbrow	high	slayer_task table; slayer stem
-dbrow	6313	slayer_target_rogues	skill_slayer	configs/slayer_task.dbrow	high	slayer_task table; slayer stem
-dbrow	6321	slayer_target_runedragons	skill_slayer	configs/slayer_task.dbrow	high	slayer_task table; slayer stem
-dbrow	6297	slayer_target_scabarites	skill_slayer	configs/slayer_task.dbrow	high	slayer_task table; slayer stem
-dbrow	6220	slayer_target_scorpions	skill_slayer	configs/slayer_task.dbrow	high	slayer_task table; slayer stem
-dbrow	6284	slayer_target_seasnakes	skill_slayer	configs/slayer_task.dbrow	high	slayer_task table; slayer stem
-dbrow	6277	slayer_target_shades	skill_slayer	configs/slayer_task.dbrow	high	slayer_task table; slayer stem
-dbrow	6245	slayer_target_shadowwarriors	skill_slayer	configs/slayer_task.dbrow	high	slayer_task table; slayer stem
-dbrow	6285	slayer_target_skeletalwyverns	skill_slayer	configs/slayer_task.dbrow	high	slayer_task table; slayer stem
-dbrow	6224	slayer_target_skeletons	skill_slayer	configs/slayer_task.dbrow	high	slayer_task table; slayer stem
-dbrow	6307	slayer_target_smokedevil	skill_slayer	configs/slayer_task.dbrow	high	slayer_task table; slayer stem
-dbrow	6336	slayer_target_sourhogs	skill_slayer	configs/slayer_task.dbrow	high	slayer_task table; slayer stem
-dbrow	6217	slayer_target_spiders	skill_slayer	configs/slayer_task.dbrow	high	slayer_task table; slayer stem
-dbrow	6301	slayer_target_spiritualgwd	skill_slayer	configs/slayer_task.dbrow	high	slayer_task table; slayer stem
-dbrow	6273	slayer_target_steeldragons	skill_slayer	configs/slayer_task.dbrow	high	slayer_task table; slayer stem
-dbrow	6295	slayer_target_suqahs	skill_slayer	configs/slayer_task.dbrow	high	slayer_task table; slayer stem
-dbrow	6298	slayer_target_terrordogs	skill_slayer	configs/slayer_task.dbrow	high	slayer_task table; slayer stem
-dbrow	6231	slayer_target_trolls	skill_slayer	configs/slayer_task.dbrow	high	slayer_task table; slayer stem
-dbrow	6249	slayer_target_turoth	skill_slayer	configs/slayer_task.dbrow	high	slayer_task table; slayer stem
-dbrow	6308	slayer_target_tzhaar	skill_slayer	configs/slayer_task.dbrow	high	slayer_task table; slayer stem
-dbrow	6247	slayer_target_vampyres	skill_slayer	configs/slayer_task.dbrow	high	slayer_task table; slayer stem
-dbrow	7201	slayer_target_venators	skill_slayer	configs/slayer_task.dbrow	high	slayer_task table; slayer stem
-dbrow	6274	slayer_target_wallbeasts	skill_slayer	configs/slayer_task.dbrow	high	slayer_task table; slayer stem
-dbrow	6337	slayer_target_warpedcreatures	skill_slayer	configs/slayer_task.dbrow	high	slayer_task table; slayer stem
-dbrow	6300	slayer_target_waterfiends	skill_slayer	configs/slayer_task.dbrow	high	slayer_task table; slayer stem
-dbrow	6246	slayer_target_werewolves	skill_slayer	configs/slayer_task.dbrow	high	slayer_task table; slayer stem
-dbrow	6222	slayer_target_wolves	skill_slayer	configs/slayer_task.dbrow	high	slayer_task table; slayer stem
-dbrow	6324	slayer_target_wyrms	skill_slayer	configs/slayer_task.dbrow	high	slayer_task table; slayer stem
-dbrow	6223	slayer_target_zombies	skill_slayer	configs/slayer_task.dbrow	high	slayer_task table; slayer stem
-dbrow	6193	slayer_task_abyssalsire	skill_slayer	configs/slayer_task.dbrow	high	slayer_task table; slayer stem
-dbrow	6213	slayer_task_araxxor	skill_slayer	configs/slayer_task.dbrow	high	slayer_task table; slayer stem
-dbrow	6185	slayer_task_barrowsbrothers	skill_slayer	configs/slayer_task.dbrow	high	slayer_task table; slayer stem
-dbrow	6169	slayer_task_callisto	skill_slayer	configs/slayer_task.dbrow	high	slayer_task table; slayer stem
-dbrow	6187	slayer_task_cavekrakenboss	skill_slayer	configs/slayer_task.dbrow	high	slayer_task table; slayer stem
-dbrow	6191	slayer_task_cerberus	skill_slayer	configs/slayer_task.dbrow	high	slayer_task table; slayer stem
-dbrow	6175	slayer_task_chaoselemental	skill_slayer	configs/slayer_task.dbrow	high	slayer_task table; slayer stem
-dbrow	6177	slayer_task_chaosfanatic	skill_slayer	configs/slayer_task.dbrow	high	slayer_task table; slayer stem
-dbrow	6179	slayer_task_crazyarchaeologist	skill_slayer	configs/slayer_task.dbrow	high	slayer_task table; slayer stem
-dbrow	6161	slayer_task_dagannothkings	skill_slayer	configs/slayer_task.dbrow	high	slayer_task table; slayer stem
-dbrow	6207	slayer_task_dukesucellus	skill_slayer	configs/slayer_task.dbrow	high	slayer_task table; slayer stem
-dbrow	6157	slayer_task_graardor	skill_slayer	configs/slayer_task.dbrow	high	slayer_task table; slayer stem
-dbrow	6195	slayer_task_grotesqueguardians	skill_slayer	configs/slayer_task.dbrow	high	slayer_task table; slayer stem
-dbrow	9405	slayer_task_gryphonboss	skill_slayer	configs/slayer_task.dbrow	high	slayer_task table; slayer stem
-dbrow	6199	slayer_task_hydraboss	skill_slayer	configs/slayer_task.dbrow	high	slayer_task table; slayer stem
-dbrow	6167	slayer_task_kbd	skill_slayer	configs/slayer_task.dbrow	high	slayer_task table; slayer stem
-dbrow	6165	slayer_task_kq	skill_slayer	configs/slayer_task.dbrow	high	slayer_task table; slayer stem
-dbrow	545	slayer_task_kreearra	skill_slayer	configs/slayer_task.dbrow	high	slayer_task table; slayer stem
-dbrow	6159	slayer_task_kriltsutsaroth	skill_slayer	configs/slayer_task.dbrow	high	slayer_task table; slayer stem
-dbrow	6211	slayer_task_leviathan	skill_slayer	configs/slayer_task.dbrow	high	slayer_task table; slayer stem
-dbrow	16939	slayer_task_maggot_king	skill_slayer	configs/slayer_task.dbrow	high	slayer_task table; slayer stem
-dbrow	6163	slayer_task_mole	skill_slayer	configs/slayer_task.dbrow	high	slayer_task table; slayer stem
-dbrow	6203	slayer_task_muspah	skill_slayer	configs/slayer_task.dbrow	high	slayer_task table; slayer stem
-dbrow	6201	slayer_task_sarachnis	skill_slayer	configs/slayer_task.dbrow	high	slayer_task table; slayer stem
-dbrow	6181	slayer_task_scorpia	skill_slayer	configs/slayer_task.dbrow	high	slayer_task table; slayer stem
-dbrow	6189	slayer_task_smokedevilboss	skill_slayer	configs/slayer_task.dbrow	high	slayer_task table; slayer stem
-dbrow	6205	slayer_task_vardorvis	skill_slayer	configs/slayer_task.dbrow	high	slayer_task table; slayer stem
-dbrow	6171	slayer_task_venenatis	skill_slayer	configs/slayer_task.dbrow	high	slayer_task table; slayer stem
-dbrow	6173	slayer_task_vetion	skill_slayer	configs/slayer_task.dbrow	high	slayer_task table; slayer stem
-dbrow	6197	slayer_task_vorkath	skill_slayer	configs/slayer_task.dbrow	high	slayer_task table; slayer stem
-dbrow	6209	slayer_task_whisperer	skill_slayer	configs/slayer_task.dbrow	high	slayer_task table; slayer stem
-dbrow	6155	slayer_task_zilyana	skill_slayer	configs/slayer_task.dbrow	high	slayer_task table; slayer stem
-dbrow	6183	slayer_task_zulrah	minigames/minigame_zulrah	configs/zulrah.dbrow	medium	zulrah boss task; script folder zulrah
-dbrow	6379	slayerarea_abyss	skill_slayer	configs/slayer_area.dbrow	high	slayer master Konar area rows
-dbrow	6372	slayerarea_ancientcavern	skill_slayer	configs/slayer_area.dbrow	high	slayer master Konar area rows
-dbrow	6347	slayerarea_brimhavendungeon	skill_slayer	configs/slayer_area.dbrow	high	slayer master Konar area rows
-dbrow	6344	slayerarea_brimstonedungeon	skill_slayer	configs/slayer_area.dbrow	high	slayer master Konar area rows
-dbrow	6376	slayerarea_brineratcavern	skill_slayer	configs/slayer_area.dbrow	high	slayer master Konar area rows
-dbrow	9403	slayerarea_charred_island_dungeon	skill_slayer	configs/slayer_area.dbrow	high	slayer master Konar area rows
-dbrow	6350	slayerarea_chasmoffire	skill_slayer	configs/slayer_area.dbrow	high	slayer master Konar area rows
-dbrow	4099	slayerarea_cryptoftonali	skill_slayer	configs/slayer_area.dbrow	high	slayer master Konar area rows
-dbrow	6385	slayerarea_darkmeyer	skill_slayer	configs/slayer_area.dbrow	high	slayer master Konar area rows
-dbrow	6363	slayerarea_deathplateau	skill_slayer	configs/slayer_area.dbrow	high	slayer master Konar area rows
-dbrow	6378	slayerarea_evilchickenlair	skill_slayer	configs/slayer_area.dbrow	high	slayer master Konar area rows
-dbrow	6374	slayerarea_fossilisland	skill_slayer	configs/slayer_area.dbrow	high	slayer master Konar area rows
-dbrow	6368	slayerarea_fremdungeon	skill_slayer	configs/slayer_area.dbrow	high	slayer master Konar area rows
-dbrow	6349	slayerarea_giantsden	skill_slayer	configs/slayer_area.dbrow	high	slayer master Konar area rows
-dbrow	6354	slayerarea_godwars	skill_slayer	configs/slayer_area.dbrow	high	slayer master Konar area rows
-dbrow	6382	slayerarea_hosidiusdungeon	skill_slayer	configs/slayer_area.dbrow	high	slayer master Konar area rows
-dbrow	6391	slayerarea_icedungeon	skill_slayer	configs/slayer_area.dbrow	high	slayer master Konar area rows
-dbrow	6383	slayerarea_iorwerthdungeon	skill_slayer	configs/slayer_area.dbrow	high	slayer master Konar area rows
-dbrow	6348	slayerarea_isleofsouls	skill_slayer	configs/slayer_area.dbrow	high	slayer master Konar area rows
-dbrow	6367	slayerarea_jatneit	skill_slayer	configs/slayer_area.dbrow	high	slayer master Konar area rows
-dbrow	6384	slayerarea_jormungandprison	skill_slayer	configs/slayer_area.dbrow	high	slayer master Konar area rows
-dbrow	6356	slayerarea_kalphitecave	skill_slayer	configs/slayer_area.dbrow	high	slayer master Konar area rows
-dbrow	6355	slayerarea_kalphitelair	skill_slayer	configs/slayer_area.dbrow	high	slayer master Konar area rows
-dbrow	6381	slayerarea_kebosbattlefront	skill_slayer	configs/slayer_area.dbrow	high	slayer master Konar area rows
-dbrow	6380	slayerarea_kebosswamp	skill_slayer	configs/slayer_area.dbrow	high	slayer master Konar area rows
-dbrow	6365	slayerarea_keldagrim	skill_slayer	configs/slayer_area.dbrow	high	slayer master Konar area rows
-dbrow	6357	slayerarea_krakencove	skill_slayer	configs/slayer_area.dbrow	high	slayer master Konar area rows
-dbrow	6358	slayerarea_lighthouse	skill_slayer	configs/slayer_area.dbrow	high	slayer master Konar area rows
-dbrow	6371	slayerarea_lithkrenvault	skill_slayer	configs/slayer_area.dbrow	high	slayer master Konar area rows
-dbrow	6360	slayerarea_lizardmancanyon	skill_slayer	configs/slayer_area.dbrow	high	slayer master Konar area rows
-dbrow	6362	slayerarea_lizardmansettlement	skill_slayer	configs/slayer_area.dbrow	high	slayer master Konar area rows
-dbrow	6387	slayerarea_meiyerditchlabs	skill_slayer	configs/slayer_area.dbrow	high	slayer master Konar area rows
-dbrow	6361	slayerarea_molch	skill_slayer	configs/slayer_area.dbrow	high	slayer master Konar area rows
-dbrow	6370	slayerarea_mournertunnels	skill_slayer	configs/slayer_area.dbrow	high	slayer master Konar area rows
-dbrow	6369	slayerarea_mythsguild	skill_slayer	configs/slayer_area.dbrow	high	slayer master Konar area rows
-dbrow	6375	slayerarea_ogreenclave	skill_slayer	configs/slayer_area.dbrow	high	slayer master Konar area rows
-dbrow	6389	slayerarea_perilousmoonsdungeon	skill_slayer	configs/slayer_area.dbrow	high	slayer master Konar area rows
-dbrow	6388	slayerarea_poisonwastedungeon	skill_slayer	configs/slayer_area.dbrow	high	slayer master Konar area rows
-dbrow	6373	slayerarea_securitystronghold	skill_slayer	configs/slayer_area.dbrow	high	slayer master Konar area rows
-dbrow	6353	slayerarea_slayertower	skill_slayer	configs/slayer_area.dbrow	high	slayer master Konar area rows
-dbrow	6386	slayerarea_slepe	skill_slayer	configs/slayer_area.dbrow	high	slayer master Konar area rows
-dbrow	6343	slayerarea_smokedevildungeon	skill_slayer	configs/slayer_area.dbrow	high	slayer master Konar area rows
-dbrow	6342	slayerarea_smokedungeon	skill_slayer	configs/slayer_area.dbrow	high	slayer master Konar area rows
-dbrow	6366	slayerarea_southquidamortem	skill_slayer	configs/slayer_area.dbrow	high	slayer master Konar area rows
-dbrow	6345	slayerarea_strongholddungeon	skill_slayer	configs/slayer_area.dbrow	high	slayer master Konar area rows
-dbrow	6390	slayerarea_tapoyauik	skill_slayer	configs/slayer_area.dbrow	high	slayer master Konar area rows
-dbrow	6351	slayerarea_taverleydungeon	skill_slayer	configs/slayer_area.dbrow	high	slayer master Konar area rows
-dbrow	6364	slayerarea_trollstronghold	skill_slayer	configs/slayer_area.dbrow	high	slayer master Konar area rows
-dbrow	16937	slayerarea_vampyrium	skill_slayer	configs/slayer_area.dbrow	high	slayer master Konar area rows
-dbrow	6359	slayerarea_waterbirthisland	skill_slayer	configs/slayer_area.dbrow	high	slayer master Konar area rows
-dbrow	6346	slayerarea_waterfalldungeon	skill_slayer	configs/slayer_area.dbrow	high	slayer master Konar area rows
-dbrow	6352	slayerarea_witchhavendungeon	skill_slayer	configs/slayer_area.dbrow	high	slayer master Konar area rows
-dbrow	7171	slayerarea_wyrmscraig	skill_slayer	configs/slayer_area.dbrow	high	slayer master Konar area rows
-dbrow	6377	slayerarea_zanaris	skill_slayer	configs/slayer_area.dbrow	high	slayer master Konar area rows
-dbrow	6341	slayerarea_zeahcatacombs	skill_slayer	configs/slayer_area.dbrow	high	slayer master Konar area rows
-dbrow	3673	sleeve_bare_shoulders	player	configs/player_design.dbrow	medium	character design styles enum
-dbrow	3670	sleeve_bare_sleeves	player	configs/player_design.dbrow	medium	character design styles enum
-dbrow	3674	sleeve_frilly	player	configs/player_design.dbrow	medium	character design styles enum
-dbrow	3660	sleeve_large_cuffs	player	configs/player_design.dbrow	medium	character design styles enum
-dbrow	3671	sleeve_long_sleeved	player	configs/player_design.dbrow	medium	character design styles enum
-dbrow	3661	sleeve_loose_sleeves	player	configs/player_design.dbrow	medium	character design styles enum
-dbrow	3659	sleeve_muscly	player	configs/player_design.dbrow	medium	character design styles enum
-dbrow	3667	sleeve_princely	player	configs/player_design.dbrow	medium	character design styles enum
-dbrow	3658	sleeve_regular	player	configs/player_design.dbrow	medium	character design styles enum
-dbrow	3669	sleeve_ripped	player	configs/player_design.dbrow	medium	character design styles enum
-dbrow	3665	sleeve_shoulder_pads	player	configs/player_design.dbrow	medium	character design styles enum
-dbrow	3668	sleeve_tatty	player	configs/player_design.dbrow	medium	character design styles enum
-dbrow	3672	sleeve_tatty_shoulders	player	configs/player_design.dbrow	medium	character design styles enum
-dbrow	3666	sleeve_thick_stripe	player	configs/player_design.dbrow	medium	character design styles enum
-dbrow	3664	sleeve_thin	player	configs/player_design.dbrow	medium	character design styles enum
-dbrow	3662	sleeve_thin_stripe	player	configs/player_design.dbrow	medium	character design styles enum
-dbrow	3663	sleeve_white_cuffs	player	configs/player_design.dbrow	medium	character design styles enum
-dbrow	16960	spaniel	quests/quest_ruffsituation	configs/ruffsituation.dbrow	medium	dog breed pets; ruff situation pets
-dbrow	3289	speedrun_belowicemountain	quests/quest_belowicemountain	configs/belowicemountain.dbrow	medium	speedrun row; used by quest row
-dbrow	3462	speedrun_beneathcursedsands	quests/quest_beneathcursedsands	configs/beneathcursedsands.dbrow	medium	speedrun row; used by quest row
-dbrow	3432	speedrun_blackknightsfortress	quests/quest_blackknight	configs/blackknight.dbrow	medium	speedrun row; used by quest row
-dbrow	3436	speedrun_cooksassistant	quests/quest_cook	configs/cook.dbrow	medium	speedrun row; used by quest row
-dbrow	3437	speedrun_demonslayer	quests/quest_demon	configs/demon.dbrow	medium	speedrun row; used by quest row
-dbrow	3438	speedrun_dragonslayer1	quests/quest_dragon	configs/dragon.dbrow	medium	speedrun row; used by quest row
-dbrow	3452	speedrun_dragonslayer2	quests/quest_dragonslayer2	configs/dragonslayer2.dbrow	medium	speedrun row; used by quest row
-dbrow	3453	speedrun_ernestthechicken	quests/quest_haunted	configs/haunted.dbrow	medium	speedrun row; used by quest row
-dbrow	3454	speedrun_kingdomdivided	quests/quest_kingdomdivided	configs/kingdomdivided.dbrow	medium	speedrun row; used by quest row
-dbrow	3455	speedrun_knightssword	quests/quest_squire	configs/squire.dbrow	medium	speedrun row; used by quest row
-dbrow	3456	speedrun_princealirescue	quests/quest_prince	configs/prince.dbrow	medium	speedrun row; used by quest row
-dbrow	3457	speedrun_sinsofthefather	quests/quest_sinsofthefather	configs/sinsofthefather.dbrow	medium	speedrun row; used by quest row
-dbrow	3458	speedrun_tasteofhope	quests/quest_tasteofhope	configs/tasteofhope.dbrow	medium	speedrun row; used by quest row
-dbrow	3461	speedrun_templeoftheeye	quests/quest_templeoftheeye	configs/templeoftheeye.dbrow	medium	speedrun row; used by quest row
-dbrow	3459	speedrun_vampyreslayer	quests/quest_vampire	configs/vampire.dbrow	medium	speedrun row; used by quest row
-dbrow	3460	speedrun_xmarksthespot	quests/quest_xmarksthespot	configs/xmarksthespot.dbrow	medium	speedrun row; used by quest row
-dbrow	6139	spell_altar_hotspot	skill_construction	configs/poh_hotspot.dbrow	high	poh hotspot; script skill_construction
-dbrow	6042	spice_rack_hotspot	skill_construction	configs/poh_hotspot.dbrow	high	poh hotspot; script skill_construction
-dbrow	3620	spikes	player	configs/player_design.dbrow	medium	character design styles enum
-dbrow	2352	split_facial_hair	player	configs/player_design.dbrow	medium	character design styles enum
-dbrow	6062	stair_hotspot	skill_construction	configs/poh_hotspot.dbrow	high	poh hotspot; script skill_construction
-dbrow	6077	statue_hotspot	skill_construction	configs/poh_hotspot.dbrow	high	poh hotspot; script skill_construction
-dbrow	16926	steel_arrows	skill_fletching	configs/arrows/arrows.dbrow	medium	arrow fletching table
-dbrow	6035	stove_hotspot	skill_construction	configs/poh_hotspot.dbrow	high	poh hotspot; script skill_construction
-dbrow	3635	straight	player	configs/player_design.dbrow	medium	character design styles enum
-dbrow	2394	straightbraids	player	configs/player_design.dbrow	medium	character design styles enum
-dbrow	2314	subquest_rfd_amikvarze	quests/quest_recipefordisaster	configs/recipefordisaster.dbrow	high	rfd subquest; scripts recipefordisaster
-dbrow	2308	subquest_rfd_dwarf	quests/quest_recipefordisaster	configs/recipefordisaster.dbrow	high	rfd subquest; scripts recipefordisaster
-dbrow	2312	subquest_rfd_evildave	quests/quest_recipefordisaster	configs/recipefordisaster.dbrow	high	rfd subquest; scripts recipefordisaster
-dbrow	2316	subquest_rfd_finale	quests/quest_recipefordisaster	configs/recipefordisaster.dbrow	high	rfd subquest; scripts recipefordisaster
-dbrow	2309	subquest_rfd_goblins	quests/quest_recipefordisaster	configs/recipefordisaster.dbrow	high	rfd subquest; scripts recipefordisaster
-dbrow	2307	subquest_rfd_intro	quests/quest_recipefordisaster	configs/recipefordisaster.dbrow	high	rfd subquest; scripts recipefordisaster
-dbrow	2311	subquest_rfd_lumbridgeguide	quests/quest_recipefordisaster	configs/recipefordisaster.dbrow	high	rfd subquest; scripts recipefordisaster
-dbrow	2315	subquest_rfd_monkey	quests/quest_recipefordisaster	configs/recipefordisaster.dbrow	high	rfd subquest; scripts recipefordisaster
-dbrow	2313	subquest_rfd_ogre	quests/quest_recipefordisaster	configs/recipefordisaster.dbrow	high	rfd subquest; scripts recipefordisaster
-dbrow	2310	subquest_rfd_pirate	quests/quest_recipefordisaster	configs/recipefordisaster.dbrow	high	rfd subquest; scripts recipefordisaster
-dbrow	6071	sword_trophy_hotspot	skill_construction	configs/poh_hotspot.dbrow	high	poh hotspot; script skill_construction
-dbrow	4710	synth_100thquest	general	configs/synth.dbrow	medium	synth sound tree; shared sound system
-dbrow	4565	synth_abberantspectre	general	configs/synth.dbrow	medium	synth sound tree; shared sound system
-dbrow	4441	synth_abyss	general	configs/synth.dbrow	medium	synth sound tree; shared sound system
-dbrow	4566	synth_abyssal	general	configs/synth.dbrow	medium	synth sound tree; shared sound system
-dbrow	4567	synth_abyssalcreatures	general	configs/synth.dbrow	medium	synth sound tree; shared sound system
-dbrow	4464	synth_acidicminion	general	configs/synth.dbrow	medium	synth sound tree; shared sound system
-dbrow	4412	synth_adamantite	general	configs/synth.dbrow	medium	synth sound tree; shared sound system
-dbrow	4914	synth_adamantite_dupe1	general	configs/synth.dbrow	medium	synth sound tree; shared sound system
-dbrow	4413	synth_adammail	general	configs/synth.dbrow	medium	synth sound tree; shared sound system
-dbrow	4414	synth_adamplate	general	configs/synth.dbrow	medium	synth sound tree; shared sound system
-dbrow	4925	synth_agility	general	configs/synth.dbrow	medium	synth sound tree; shared sound system
-dbrow	4719	synth_agilityarena	general	configs/synth.dbrow	medium	synth sound tree; shared sound system
-dbrow	4720	synth_agilitypyramid	general	configs/synth.dbrow	medium	synth sound tree; shared sound system
-dbrow	4725	synth_akingdomdivided	general	configs/synth.dbrow	medium	synth sound tree; shared sound system
-dbrow	4900	synth_akkaboss	general	configs/synth.dbrow	medium	synth sound tree; shared sound system
-dbrow	4523	synth_alchemy	general	configs/synth.dbrow	medium	synth sound tree; shared sound system
-dbrow	4901	synth_ambience	general	configs/synth.dbrow	medium	synth sound tree; shared sound system
-dbrow	4401	synth_ambiences	general	configs/synth.dbrow	medium	synth sound tree; shared sound system
-dbrow	4711	synth_amikvarze	general	configs/synth.dbrow	medium	synth sound tree; shared sound system
-dbrow	4404	synth_amoxliatl	general	configs/synth.dbrow	medium	synth sound tree; shared sound system
-dbrow	4902	synth_ampeken	general	configs/synth.dbrow	medium	synth sound tree; shared sound system
-dbrow	16351	synth_anchor	general	configs/synth.dbrow	medium	synth sound tree; shared sound system
-dbrow	4926	synth_animallore	general	configs/synth.dbrow	medium	synth sound tree; shared sound system
-dbrow	4721	synth_animalmagnetism	general	configs/synth.dbrow	medium	synth sound tree; shared sound system
-dbrow	4442	synth_animals	general	configs/synth.dbrow	medium	synth sound tree; shared sound system
-dbrow	16342	synth_animals_dupe1	general	configs/synth.dbrow	medium	synth sound tree; shared sound system
-dbrow	4568	synth_animated	general	configs/synth.dbrow	medium	synth sound tree; shared sound system
-dbrow	4366	synth_animationrefresh	general	configs/synth.dbrow	medium	synth sound tree; shared sound system
-dbrow	4722	synth_anothersliceofham	general	configs/synth.dbrow	medium	synth sound tree; shared sound system
-dbrow	4718	synth_aporcineofinterest	general	configs/synth.dbrow	medium	synth sound tree; shared sound system
-dbrow	16384	synth_aquanites	general	configs/synth.dbrow	medium	synth sound tree; shared sound system
-dbrow	4462	synth_araxxor	general	configs/synth.dbrow	medium	synth sound tree; shared sound system
-dbrow	4463	synth_araxxorminions	general	configs/synth.dbrow	medium	synth sound tree; shared sound system
-dbrow	4524	synth_arceuusspells	general	configs/synth.dbrow	medium	synth sound tree; shared sound system
-dbrow	16365	synth_ardentocean	general	configs/synth.dbrow	medium	synth sound tree; shared sound system
-dbrow	4723	synth_arearimmington	general	configs/synth.dbrow	medium	synth sound tree; shared sound system
-dbrow	4368	synth_areas	general	configs/synth.dbrow	medium	synth sound tree; shared sound system
-dbrow	4724	synth_areatasksjungle	general	configs/synth.dbrow	medium	synth sound tree; shared sound system
-dbrow	16327	synth_arkanblade	general	configs/synth.dbrow	medium	synth sound tree; shared sound system
-dbrow	4411	synth_armour	general	configs/synth.dbrow	medium	synth sound tree; shared sound system
-dbrow	4440	synth_atmospherics	general	configs/synth.dbrow	medium	synth sound tree; shared sound system
-dbrow	4374	synth_atmospherics_dupe1	general	configs/synth.dbrow	medium	synth sound tree; shared sound system
-dbrow	4561	synth_avatarfireboss	general	configs/synth.dbrow	medium	synth sound tree; shared sound system
-dbrow	4562	synth_avatarnatureboss	general	configs/synth.dbrow	medium	synth sound tree; shared sound system
-dbrow	4903	synth_bababoss	general	configs/synth.dbrow	medium	synth sound tree; shared sound system
-dbrow	4883	synth_balanceelemenetaldeath2024	general	configs/synth.dbrow	medium	synth sound tree; shared sound system
-dbrow	4884	synth_balanceelemenetalspawn2024	general	configs/synth.dbrow	medium	synth sound tree; shared sound system
-dbrow	4885	synth_balanceelemental	general	configs/synth.dbrow	medium	synth sound tree; shared sound system
-dbrow	4443	synth_bank	general	configs/synth.dbrow	medium	synth sound tree; shared sound system
-dbrow	4726	synth_bankpin	general	configs/synth.dbrow	medium	synth sound tree; shared sound system
-dbrow	4569	synth_banshee	general	configs/synth.dbrow	medium	synth sound tree; shared sound system
-dbrow	4727	synth_barbarianassault	general	configs/synth.dbrow	medium	synth sound tree; shared sound system
-dbrow	16352	synth_barracudatrails	general	configs/synth.dbrow	medium	synth sound tree; shared sound system
-dbrow	4570	synth_basilisk	general	configs/synth.dbrow	medium	synth sound tree; shared sound system
-dbrow	4571	synth_bat	general	configs/synth.dbrow	medium	synth sound tree; shared sound system
-dbrow	4928	synth_battleaxe	general	configs/synth.dbrow	medium	synth sound tree; shared sound system
-dbrow	4444	synth_battleground	general	configs/synth.dbrow	medium	synth sound tree; shared sound system
-dbrow	4572	synth_bear	general	configs/synth.dbrow	medium	synth sound tree; shared sound system
-dbrow	4573	synth_bearman	general	configs/synth.dbrow	medium	synth sound tree; shared sound system
-dbrow	4728	synth_belowicemountain	general	configs/synth.dbrow	medium	synth sound tree; shared sound system
+dbrow	6303	slayer_target_magicaxes	skill_slayer	slayer_task.dbrow	high	slayer_task table; slayer stem
+dbrow	6312	slayer_target_mammoths	skill_slayer	slayer_task.dbrow	high	slayer_task table; slayer stem
+dbrow	6322	slayer_target_metaldragons	skill_slayer	slayer_task.dbrow	high	slayer_task table; slayer stem
+dbrow	6289	slayer_target_minotaurs	skill_slayer	slayer_task.dbrow	high	slayer_task table; slayer stem
+dbrow	6305	slayer_target_mithrildragons	skill_slayer	slayer_task.dbrow	high	slayer_task table; slayer stem
+dbrow	6280	slayer_target_mogres	skill_slayer	slayer_task.dbrow	high	slayer_task table; slayer stem
+dbrow	6299	slayer_target_molanisks	skill_slayer	slayer_task.dbrow	high	slayer_task table; slayer stem
+dbrow	6214	slayer_target_monkeys	skill_slayer	slayer_task.dbrow	high	slayer_task table; slayer stem
+dbrow	6230	slayer_target_mossgiants	skill_slayer	slayer_task.dbrow	high	slayer_task table; slayer stem
+dbrow	6287	slayer_target_mutatedzygomites	skill_slayer	slayer_task.dbrow	high	slayer_task table; slayer stem
+dbrow	6265	slayer_target_nechryael	skill_slayer	slayer_task.dbrow	high	slayer_task table; slayer stem
+dbrow	6233	slayer_target_ogres	skill_slayer	slayer_task.dbrow	high	slayer_task table; slayer stem
+dbrow	6268	slayer_target_otherworldlybeings	skill_slayer	slayer_task.dbrow	high	slayer_task table; slayer stem
+dbrow	6335	slayer_target_pirates	skill_slayer	slayer_task.dbrow	high	slayer_task table; slayer stem
+dbrow	6260	slayer_target_pyrefiends	skill_slayer	slayer_task.dbrow	high	slayer_task table; slayer stem
+dbrow	6216	slayer_target_rats	skill_slayer	slayer_task.dbrow	high	slayer_task table; slayer stem
+dbrow	6239	slayer_target_reddragons	skill_slayer	slayer_task.dbrow	high	slayer_task table; slayer stem
+dbrow	6319	slayer_target_revenants	skill_slayer	slayer_task.dbrow	high	slayer_task table; slayer stem
+dbrow	6264	slayer_target_rockslugs	skill_slayer	slayer_task.dbrow	high	slayer_task table; slayer stem
+dbrow	6313	slayer_target_rogues	skill_slayer	slayer_task.dbrow	high	slayer_task table; slayer stem
+dbrow	6321	slayer_target_runedragons	skill_slayer	slayer_task.dbrow	high	slayer_task table; slayer stem
+dbrow	6297	slayer_target_scabarites	skill_slayer	slayer_task.dbrow	high	slayer_task table; slayer stem
+dbrow	6220	slayer_target_scorpions	skill_slayer	slayer_task.dbrow	high	slayer_task table; slayer stem
+dbrow	6284	slayer_target_seasnakes	skill_slayer	slayer_task.dbrow	high	slayer_task table; slayer stem
+dbrow	6277	slayer_target_shades	skill_slayer	slayer_task.dbrow	high	slayer_task table; slayer stem
+dbrow	6245	slayer_target_shadowwarriors	skill_slayer	slayer_task.dbrow	high	slayer_task table; slayer stem
+dbrow	6285	slayer_target_skeletalwyverns	skill_slayer	slayer_task.dbrow	high	slayer_task table; slayer stem
+dbrow	6224	slayer_target_skeletons	skill_slayer	slayer_task.dbrow	high	slayer_task table; slayer stem
+dbrow	6307	slayer_target_smokedevil	skill_slayer	slayer_task.dbrow	high	slayer_task table; slayer stem
+dbrow	6336	slayer_target_sourhogs	skill_slayer	slayer_task.dbrow	high	slayer_task table; slayer stem
+dbrow	6217	slayer_target_spiders	skill_slayer	slayer_task.dbrow	high	slayer_task table; slayer stem
+dbrow	6301	slayer_target_spiritualgwd	skill_slayer	slayer_task.dbrow	high	slayer_task table; slayer stem
+dbrow	6273	slayer_target_steeldragons	skill_slayer	slayer_task.dbrow	high	slayer_task table; slayer stem
+dbrow	6295	slayer_target_suqahs	skill_slayer	slayer_task.dbrow	high	slayer_task table; slayer stem
+dbrow	6298	slayer_target_terrordogs	skill_slayer	slayer_task.dbrow	high	slayer_task table; slayer stem
+dbrow	6231	slayer_target_trolls	skill_slayer	slayer_task.dbrow	high	slayer_task table; slayer stem
+dbrow	6249	slayer_target_turoth	skill_slayer	slayer_task.dbrow	high	slayer_task table; slayer stem
+dbrow	6308	slayer_target_tzhaar	skill_slayer	slayer_task.dbrow	high	slayer_task table; slayer stem
+dbrow	6247	slayer_target_vampyres	skill_slayer	slayer_task.dbrow	high	slayer_task table; slayer stem
+dbrow	7201	slayer_target_venators	skill_slayer	slayer_task.dbrow	high	slayer_task table; slayer stem
+dbrow	6274	slayer_target_wallbeasts	skill_slayer	slayer_task.dbrow	high	slayer_task table; slayer stem
+dbrow	6337	slayer_target_warpedcreatures	skill_slayer	slayer_task.dbrow	high	slayer_task table; slayer stem
+dbrow	6300	slayer_target_waterfiends	skill_slayer	slayer_task.dbrow	high	slayer_task table; slayer stem
+dbrow	6246	slayer_target_werewolves	skill_slayer	slayer_task.dbrow	high	slayer_task table; slayer stem
+dbrow	6222	slayer_target_wolves	skill_slayer	slayer_task.dbrow	high	slayer_task table; slayer stem
+dbrow	6324	slayer_target_wyrms	skill_slayer	slayer_task.dbrow	high	slayer_task table; slayer stem
+dbrow	6223	slayer_target_zombies	skill_slayer	slayer_task.dbrow	high	slayer_task table; slayer stem
+dbrow	6193	slayer_task_abyssalsire	skill_slayer	slayer_task.dbrow	high	slayer_task table; slayer stem
+dbrow	6213	slayer_task_araxxor	skill_slayer	slayer_task.dbrow	high	slayer_task table; slayer stem
+dbrow	6185	slayer_task_barrowsbrothers	skill_slayer	slayer_task.dbrow	high	slayer_task table; slayer stem
+dbrow	6169	slayer_task_callisto	skill_slayer	slayer_task.dbrow	high	slayer_task table; slayer stem
+dbrow	6187	slayer_task_cavekrakenboss	skill_slayer	slayer_task.dbrow	high	slayer_task table; slayer stem
+dbrow	6191	slayer_task_cerberus	skill_slayer	slayer_task.dbrow	high	slayer_task table; slayer stem
+dbrow	6175	slayer_task_chaoselemental	skill_slayer	slayer_task.dbrow	high	slayer_task table; slayer stem
+dbrow	6177	slayer_task_chaosfanatic	skill_slayer	slayer_task.dbrow	high	slayer_task table; slayer stem
+dbrow	6179	slayer_task_crazyarchaeologist	skill_slayer	slayer_task.dbrow	high	slayer_task table; slayer stem
+dbrow	6161	slayer_task_dagannothkings	skill_slayer	slayer_task.dbrow	high	slayer_task table; slayer stem
+dbrow	6207	slayer_task_dukesucellus	skill_slayer	slayer_task.dbrow	high	slayer_task table; slayer stem
+dbrow	6157	slayer_task_graardor	skill_slayer	slayer_task.dbrow	high	slayer_task table; slayer stem
+dbrow	6195	slayer_task_grotesqueguardians	skill_slayer	slayer_task.dbrow	high	slayer_task table; slayer stem
+dbrow	9405	slayer_task_gryphonboss	skill_slayer	slayer_task.dbrow	high	slayer_task table; slayer stem
+dbrow	6199	slayer_task_hydraboss	skill_slayer	slayer_task.dbrow	high	slayer_task table; slayer stem
+dbrow	6167	slayer_task_kbd	skill_slayer	slayer_task.dbrow	high	slayer_task table; slayer stem
+dbrow	6165	slayer_task_kq	skill_slayer	slayer_task.dbrow	high	slayer_task table; slayer stem
+dbrow	545	slayer_task_kreearra	skill_slayer	slayer_task.dbrow	high	slayer_task table; slayer stem
+dbrow	6159	slayer_task_kriltsutsaroth	skill_slayer	slayer_task.dbrow	high	slayer_task table; slayer stem
+dbrow	6211	slayer_task_leviathan	skill_slayer	slayer_task.dbrow	high	slayer_task table; slayer stem
+dbrow	16939	slayer_task_maggot_king	skill_slayer	slayer_task.dbrow	high	slayer_task table; slayer stem
+dbrow	6163	slayer_task_mole	skill_slayer	slayer_task.dbrow	high	slayer_task table; slayer stem
+dbrow	6203	slayer_task_muspah	skill_slayer	slayer_task.dbrow	high	slayer_task table; slayer stem
+dbrow	6201	slayer_task_sarachnis	skill_slayer	slayer_task.dbrow	high	slayer_task table; slayer stem
+dbrow	6181	slayer_task_scorpia	skill_slayer	slayer_task.dbrow	high	slayer_task table; slayer stem
+dbrow	6189	slayer_task_smokedevilboss	skill_slayer	slayer_task.dbrow	high	slayer_task table; slayer stem
+dbrow	6205	slayer_task_vardorvis	skill_slayer	slayer_task.dbrow	high	slayer_task table; slayer stem
+dbrow	6171	slayer_task_venenatis	skill_slayer	slayer_task.dbrow	high	slayer_task table; slayer stem
+dbrow	6173	slayer_task_vetion	skill_slayer	slayer_task.dbrow	high	slayer_task table; slayer stem
+dbrow	6197	slayer_task_vorkath	skill_slayer	slayer_task.dbrow	high	slayer_task table; slayer stem
+dbrow	6209	slayer_task_whisperer	skill_slayer	slayer_task.dbrow	high	slayer_task table; slayer stem
+dbrow	6155	slayer_task_zilyana	skill_slayer	slayer_task.dbrow	high	slayer_task table; slayer stem
+dbrow	6183	slayer_task_zulrah	minigames/minigame_zulrah	zulrah.dbrow	medium	zulrah boss task; script folder zulrah
+dbrow	6379	slayerarea_abyss	skill_slayer	slayer_area.dbrow	high	slayer master Konar area rows
+dbrow	6372	slayerarea_ancientcavern	skill_slayer	slayer_area.dbrow	high	slayer master Konar area rows
+dbrow	6347	slayerarea_brimhavendungeon	skill_slayer	slayer_area.dbrow	high	slayer master Konar area rows
+dbrow	6344	slayerarea_brimstonedungeon	skill_slayer	slayer_area.dbrow	high	slayer master Konar area rows
+dbrow	6376	slayerarea_brineratcavern	skill_slayer	slayer_area.dbrow	high	slayer master Konar area rows
+dbrow	9403	slayerarea_charred_island_dungeon	skill_slayer	slayer_area.dbrow	high	slayer master Konar area rows
+dbrow	6350	slayerarea_chasmoffire	skill_slayer	slayer_area.dbrow	high	slayer master Konar area rows
+dbrow	4099	slayerarea_cryptoftonali	skill_slayer	slayer_area.dbrow	high	slayer master Konar area rows
+dbrow	6385	slayerarea_darkmeyer	skill_slayer	slayer_area.dbrow	high	slayer master Konar area rows
+dbrow	6363	slayerarea_deathplateau	skill_slayer	slayer_area.dbrow	high	slayer master Konar area rows
+dbrow	6378	slayerarea_evilchickenlair	skill_slayer	slayer_area.dbrow	high	slayer master Konar area rows
+dbrow	6374	slayerarea_fossilisland	skill_slayer	slayer_area.dbrow	high	slayer master Konar area rows
+dbrow	6368	slayerarea_fremdungeon	skill_slayer	slayer_area.dbrow	high	slayer master Konar area rows
+dbrow	6349	slayerarea_giantsden	skill_slayer	slayer_area.dbrow	high	slayer master Konar area rows
+dbrow	6354	slayerarea_godwars	skill_slayer	slayer_area.dbrow	high	slayer master Konar area rows
+dbrow	6382	slayerarea_hosidiusdungeon	skill_slayer	slayer_area.dbrow	high	slayer master Konar area rows
+dbrow	6391	slayerarea_icedungeon	skill_slayer	slayer_area.dbrow	high	slayer master Konar area rows
+dbrow	6383	slayerarea_iorwerthdungeon	skill_slayer	slayer_area.dbrow	high	slayer master Konar area rows
+dbrow	6348	slayerarea_isleofsouls	skill_slayer	slayer_area.dbrow	high	slayer master Konar area rows
+dbrow	6367	slayerarea_jatneit	skill_slayer	slayer_area.dbrow	high	slayer master Konar area rows
+dbrow	6384	slayerarea_jormungandprison	skill_slayer	slayer_area.dbrow	high	slayer master Konar area rows
+dbrow	6356	slayerarea_kalphitecave	skill_slayer	slayer_area.dbrow	high	slayer master Konar area rows
+dbrow	6355	slayerarea_kalphitelair	skill_slayer	slayer_area.dbrow	high	slayer master Konar area rows
+dbrow	6381	slayerarea_kebosbattlefront	skill_slayer	slayer_area.dbrow	high	slayer master Konar area rows
+dbrow	6380	slayerarea_kebosswamp	skill_slayer	slayer_area.dbrow	high	slayer master Konar area rows
+dbrow	6365	slayerarea_keldagrim	skill_slayer	slayer_area.dbrow	high	slayer master Konar area rows
+dbrow	6357	slayerarea_krakencove	skill_slayer	slayer_area.dbrow	high	slayer master Konar area rows
+dbrow	6358	slayerarea_lighthouse	skill_slayer	slayer_area.dbrow	high	slayer master Konar area rows
+dbrow	6371	slayerarea_lithkrenvault	skill_slayer	slayer_area.dbrow	high	slayer master Konar area rows
+dbrow	6360	slayerarea_lizardmancanyon	skill_slayer	slayer_area.dbrow	high	slayer master Konar area rows
+dbrow	6362	slayerarea_lizardmansettlement	skill_slayer	slayer_area.dbrow	high	slayer master Konar area rows
+dbrow	6387	slayerarea_meiyerditchlabs	skill_slayer	slayer_area.dbrow	high	slayer master Konar area rows
+dbrow	6361	slayerarea_molch	skill_slayer	slayer_area.dbrow	high	slayer master Konar area rows
+dbrow	6370	slayerarea_mournertunnels	skill_slayer	slayer_area.dbrow	high	slayer master Konar area rows
+dbrow	6369	slayerarea_mythsguild	skill_slayer	slayer_area.dbrow	high	slayer master Konar area rows
+dbrow	6375	slayerarea_ogreenclave	skill_slayer	slayer_area.dbrow	high	slayer master Konar area rows
+dbrow	6389	slayerarea_perilousmoonsdungeon	skill_slayer	slayer_area.dbrow	high	slayer master Konar area rows
+dbrow	6388	slayerarea_poisonwastedungeon	skill_slayer	slayer_area.dbrow	high	slayer master Konar area rows
+dbrow	6373	slayerarea_securitystronghold	skill_slayer	slayer_area.dbrow	high	slayer master Konar area rows
+dbrow	6353	slayerarea_slayertower	skill_slayer	slayer_area.dbrow	high	slayer master Konar area rows
+dbrow	6386	slayerarea_slepe	skill_slayer	slayer_area.dbrow	high	slayer master Konar area rows
+dbrow	6343	slayerarea_smokedevildungeon	skill_slayer	slayer_area.dbrow	high	slayer master Konar area rows
+dbrow	6342	slayerarea_smokedungeon	skill_slayer	slayer_area.dbrow	high	slayer master Konar area rows
+dbrow	6366	slayerarea_southquidamortem	skill_slayer	slayer_area.dbrow	high	slayer master Konar area rows
+dbrow	6345	slayerarea_strongholddungeon	skill_slayer	slayer_area.dbrow	high	slayer master Konar area rows
+dbrow	6390	slayerarea_tapoyauik	skill_slayer	slayer_area.dbrow	high	slayer master Konar area rows
+dbrow	6351	slayerarea_taverleydungeon	skill_slayer	slayer_area.dbrow	high	slayer master Konar area rows
+dbrow	6364	slayerarea_trollstronghold	skill_slayer	slayer_area.dbrow	high	slayer master Konar area rows
+dbrow	16937	slayerarea_vampyrium	skill_slayer	slayer_area.dbrow	high	slayer master Konar area rows
+dbrow	6359	slayerarea_waterbirthisland	skill_slayer	slayer_area.dbrow	high	slayer master Konar area rows
+dbrow	6346	slayerarea_waterfalldungeon	skill_slayer	slayer_area.dbrow	high	slayer master Konar area rows
+dbrow	6352	slayerarea_witchhavendungeon	skill_slayer	slayer_area.dbrow	high	slayer master Konar area rows
+dbrow	7171	slayerarea_wyrmscraig	skill_slayer	slayer_area.dbrow	high	slayer master Konar area rows
+dbrow	6377	slayerarea_zanaris	skill_slayer	slayer_area.dbrow	high	slayer master Konar area rows
+dbrow	6341	slayerarea_zeahcatacombs	skill_slayer	slayer_area.dbrow	high	slayer master Konar area rows
+dbrow	3673	sleeve_bare_shoulders	player	player_design.dbrow	medium	character design styles enum
+dbrow	3670	sleeve_bare_sleeves	player	player_design.dbrow	medium	character design styles enum
+dbrow	3674	sleeve_frilly	player	player_design.dbrow	medium	character design styles enum
+dbrow	3660	sleeve_large_cuffs	player	player_design.dbrow	medium	character design styles enum
+dbrow	3671	sleeve_long_sleeved	player	player_design.dbrow	medium	character design styles enum
+dbrow	3661	sleeve_loose_sleeves	player	player_design.dbrow	medium	character design styles enum
+dbrow	3659	sleeve_muscly	player	player_design.dbrow	medium	character design styles enum
+dbrow	3667	sleeve_princely	player	player_design.dbrow	medium	character design styles enum
+dbrow	3658	sleeve_regular	player	player_design.dbrow	medium	character design styles enum
+dbrow	3669	sleeve_ripped	player	player_design.dbrow	medium	character design styles enum
+dbrow	3665	sleeve_shoulder_pads	player	player_design.dbrow	medium	character design styles enum
+dbrow	3668	sleeve_tatty	player	player_design.dbrow	medium	character design styles enum
+dbrow	3672	sleeve_tatty_shoulders	player	player_design.dbrow	medium	character design styles enum
+dbrow	3666	sleeve_thick_stripe	player	player_design.dbrow	medium	character design styles enum
+dbrow	3664	sleeve_thin	player	player_design.dbrow	medium	character design styles enum
+dbrow	3662	sleeve_thin_stripe	player	player_design.dbrow	medium	character design styles enum
+dbrow	3663	sleeve_white_cuffs	player	player_design.dbrow	medium	character design styles enum
+dbrow	16960	spaniel	quests/quest_ruffsituation	ruffsituation.dbrow	medium	dog breed pets; ruff situation pets
+dbrow	3289	speedrun_belowicemountain	quests/quest_belowicemountain	belowicemountain.dbrow	medium	speedrun row; used by quest row
+dbrow	3462	speedrun_beneathcursedsands	quests/quest_beneathcursedsands	beneathcursedsands.dbrow	medium	speedrun row; used by quest row
+dbrow	3432	speedrun_blackknightsfortress	quests/quest_blackknight	blackknight.dbrow	medium	speedrun row; used by quest row
+dbrow	3436	speedrun_cooksassistant	quests/quest_cook	cook.dbrow	medium	speedrun row; used by quest row
+dbrow	3437	speedrun_demonslayer	quests/quest_demon	demon.dbrow	medium	speedrun row; used by quest row
+dbrow	3438	speedrun_dragonslayer1	quests/quest_dragon	dragon.dbrow	medium	speedrun row; used by quest row
+dbrow	3452	speedrun_dragonslayer2	quests/quest_dragonslayer2	dragonslayer2.dbrow	medium	speedrun row; used by quest row
+dbrow	3453	speedrun_ernestthechicken	quests/quest_haunted	haunted.dbrow	medium	speedrun row; used by quest row
+dbrow	3454	speedrun_kingdomdivided	quests/quest_kingdomdivided	kingdomdivided.dbrow	medium	speedrun row; used by quest row
+dbrow	3455	speedrun_knightssword	quests/quest_squire	squire.dbrow	medium	speedrun row; used by quest row
+dbrow	3456	speedrun_princealirescue	quests/quest_prince	prince.dbrow	medium	speedrun row; used by quest row
+dbrow	3457	speedrun_sinsofthefather	quests/quest_sinsofthefather	sinsofthefather.dbrow	medium	speedrun row; used by quest row
+dbrow	3458	speedrun_tasteofhope	quests/quest_tasteofhope	tasteofhope.dbrow	medium	speedrun row; used by quest row
+dbrow	3461	speedrun_templeoftheeye	quests/quest_templeoftheeye	templeoftheeye.dbrow	medium	speedrun row; used by quest row
+dbrow	3459	speedrun_vampyreslayer	quests/quest_vampire	vampire.dbrow	medium	speedrun row; used by quest row
+dbrow	3460	speedrun_xmarksthespot	quests/quest_xmarksthespot	xmarksthespot.dbrow	medium	speedrun row; used by quest row
+dbrow	6139	spell_altar_hotspot	skill_construction	poh_hotspot.dbrow	high	poh hotspot; script skill_construction
+dbrow	6042	spice_rack_hotspot	skill_construction	poh_hotspot.dbrow	high	poh hotspot; script skill_construction
+dbrow	3620	spikes	player	player_design.dbrow	medium	character design styles enum
+dbrow	2352	split_facial_hair	player	player_design.dbrow	medium	character design styles enum
+dbrow	6062	stair_hotspot	skill_construction	poh_hotspot.dbrow	high	poh hotspot; script skill_construction
+dbrow	6077	statue_hotspot	skill_construction	poh_hotspot.dbrow	high	poh hotspot; script skill_construction
+dbrow	16926	steel_arrows	skill_fletching	arrows/arrows.dbrow	medium	arrow fletching table
+dbrow	6035	stove_hotspot	skill_construction	poh_hotspot.dbrow	high	poh hotspot; script skill_construction
+dbrow	3635	straight	player	player_design.dbrow	medium	character design styles enum
+dbrow	2394	straightbraids	player	player_design.dbrow	medium	character design styles enum
+dbrow	2314	subquest_rfd_amikvarze	quests/quest_recipefordisaster	recipefordisaster.dbrow	high	rfd subquest; scripts recipefordisaster
+dbrow	2308	subquest_rfd_dwarf	quests/quest_recipefordisaster	recipefordisaster.dbrow	high	rfd subquest; scripts recipefordisaster
+dbrow	2312	subquest_rfd_evildave	quests/quest_recipefordisaster	recipefordisaster.dbrow	high	rfd subquest; scripts recipefordisaster
+dbrow	2316	subquest_rfd_finale	quests/quest_recipefordisaster	recipefordisaster.dbrow	high	rfd subquest; scripts recipefordisaster
+dbrow	2309	subquest_rfd_goblins	quests/quest_recipefordisaster	recipefordisaster.dbrow	high	rfd subquest; scripts recipefordisaster
+dbrow	2307	subquest_rfd_intro	quests/quest_recipefordisaster	recipefordisaster.dbrow	high	rfd subquest; scripts recipefordisaster
+dbrow	2311	subquest_rfd_lumbridgeguide	quests/quest_recipefordisaster	recipefordisaster.dbrow	high	rfd subquest; scripts recipefordisaster
+dbrow	2315	subquest_rfd_monkey	quests/quest_recipefordisaster	recipefordisaster.dbrow	high	rfd subquest; scripts recipefordisaster
+dbrow	2313	subquest_rfd_ogre	quests/quest_recipefordisaster	recipefordisaster.dbrow	high	rfd subquest; scripts recipefordisaster
+dbrow	2310	subquest_rfd_pirate	quests/quest_recipefordisaster	recipefordisaster.dbrow	high	rfd subquest; scripts recipefordisaster
+dbrow	6071	sword_trophy_hotspot	skill_construction	poh_hotspot.dbrow	high	poh hotspot; script skill_construction
+dbrow	4710	synth_100thquest	general	synth.dbrow	medium	synth sound tree; shared sound system
+dbrow	4565	synth_abberantspectre	general	synth.dbrow	medium	synth sound tree; shared sound system
+dbrow	4441	synth_abyss	general	synth.dbrow	medium	synth sound tree; shared sound system
+dbrow	4566	synth_abyssal	general	synth.dbrow	medium	synth sound tree; shared sound system
+dbrow	4567	synth_abyssalcreatures	general	synth.dbrow	medium	synth sound tree; shared sound system
+dbrow	4464	synth_acidicminion	general	synth.dbrow	medium	synth sound tree; shared sound system
+dbrow	4412	synth_adamantite	general	synth.dbrow	medium	synth sound tree; shared sound system
+dbrow	4914	synth_adamantite_dupe1	general	synth.dbrow	medium	synth sound tree; shared sound system
+dbrow	4413	synth_adammail	general	synth.dbrow	medium	synth sound tree; shared sound system
+dbrow	4414	synth_adamplate	general	synth.dbrow	medium	synth sound tree; shared sound system
+dbrow	4925	synth_agility	general	synth.dbrow	medium	synth sound tree; shared sound system
+dbrow	4719	synth_agilityarena	general	synth.dbrow	medium	synth sound tree; shared sound system
+dbrow	4720	synth_agilitypyramid	general	synth.dbrow	medium	synth sound tree; shared sound system
+dbrow	4725	synth_akingdomdivided	general	synth.dbrow	medium	synth sound tree; shared sound system
+dbrow	4900	synth_akkaboss	general	synth.dbrow	medium	synth sound tree; shared sound system
+dbrow	4523	synth_alchemy	general	synth.dbrow	medium	synth sound tree; shared sound system
+dbrow	4901	synth_ambience	general	synth.dbrow	medium	synth sound tree; shared sound system
+dbrow	4401	synth_ambiences	general	synth.dbrow	medium	synth sound tree; shared sound system
+dbrow	4711	synth_amikvarze	general	synth.dbrow	medium	synth sound tree; shared sound system
+dbrow	4404	synth_amoxliatl	general	synth.dbrow	medium	synth sound tree; shared sound system
+dbrow	4902	synth_ampeken	general	synth.dbrow	medium	synth sound tree; shared sound system
+dbrow	16351	synth_anchor	general	synth.dbrow	medium	synth sound tree; shared sound system
+dbrow	4926	synth_animallore	general	synth.dbrow	medium	synth sound tree; shared sound system
+dbrow	4721	synth_animalmagnetism	general	synth.dbrow	medium	synth sound tree; shared sound system
+dbrow	4442	synth_animals	general	synth.dbrow	medium	synth sound tree; shared sound system
+dbrow	16342	synth_animals_dupe1	general	synth.dbrow	medium	synth sound tree; shared sound system
+dbrow	4568	synth_animated	general	synth.dbrow	medium	synth sound tree; shared sound system
+dbrow	4366	synth_animationrefresh	general	synth.dbrow	medium	synth sound tree; shared sound system
+dbrow	4722	synth_anothersliceofham	general	synth.dbrow	medium	synth sound tree; shared sound system
+dbrow	4718	synth_aporcineofinterest	general	synth.dbrow	medium	synth sound tree; shared sound system
+dbrow	16384	synth_aquanites	general	synth.dbrow	medium	synth sound tree; shared sound system
+dbrow	4462	synth_araxxor	general	synth.dbrow	medium	synth sound tree; shared sound system
+dbrow	4463	synth_araxxorminions	general	synth.dbrow	medium	synth sound tree; shared sound system
+dbrow	4524	synth_arceuusspells	general	synth.dbrow	medium	synth sound tree; shared sound system
+dbrow	16365	synth_ardentocean	general	synth.dbrow	medium	synth sound tree; shared sound system
+dbrow	4723	synth_arearimmington	general	synth.dbrow	medium	synth sound tree; shared sound system
+dbrow	4368	synth_areas	general	synth.dbrow	medium	synth sound tree; shared sound system
+dbrow	4724	synth_areatasksjungle	general	synth.dbrow	medium	synth sound tree; shared sound system
+dbrow	16327	synth_arkanblade	general	synth.dbrow	medium	synth sound tree; shared sound system
+dbrow	4411	synth_armour	general	synth.dbrow	medium	synth sound tree; shared sound system
+dbrow	4440	synth_atmospherics	general	synth.dbrow	medium	synth sound tree; shared sound system
+dbrow	4374	synth_atmospherics_dupe1	general	synth.dbrow	medium	synth sound tree; shared sound system
+dbrow	4561	synth_avatarfireboss	general	synth.dbrow	medium	synth sound tree; shared sound system
+dbrow	4562	synth_avatarnatureboss	general	synth.dbrow	medium	synth sound tree; shared sound system
+dbrow	4903	synth_bababoss	general	synth.dbrow	medium	synth sound tree; shared sound system
+dbrow	4883	synth_balanceelemenetaldeath2024	general	synth.dbrow	medium	synth sound tree; shared sound system
+dbrow	4884	synth_balanceelemenetalspawn2024	general	synth.dbrow	medium	synth sound tree; shared sound system
+dbrow	4885	synth_balanceelemental	general	synth.dbrow	medium	synth sound tree; shared sound system
+dbrow	4443	synth_bank	general	synth.dbrow	medium	synth sound tree; shared sound system
+dbrow	4726	synth_bankpin	general	synth.dbrow	medium	synth sound tree; shared sound system
+dbrow	4569	synth_banshee	general	synth.dbrow	medium	synth sound tree; shared sound system
+dbrow	4727	synth_barbarianassault	general	synth.dbrow	medium	synth sound tree; shared sound system
+dbrow	16352	synth_barracudatrails	general	synth.dbrow	medium	synth sound tree; shared sound system
+dbrow	4570	synth_basilisk	general	synth.dbrow	medium	synth sound tree; shared sound system
+dbrow	4571	synth_bat	general	synth.dbrow	medium	synth sound tree; shared sound system
+dbrow	4928	synth_battleaxe	general	synth.dbrow	medium	synth sound tree; shared sound system
+dbrow	4444	synth_battleground	general	synth.dbrow	medium	synth sound tree; shared sound system
+dbrow	4572	synth_bear	general	synth.dbrow	medium	synth sound tree; shared sound system
+dbrow	4573	synth_bearman	general	synth.dbrow	medium	synth sound tree; shared sound system
+dbrow	4728	synth_belowicemountain	general	synth.dbrow	medium	synth sound tree; shared sound system

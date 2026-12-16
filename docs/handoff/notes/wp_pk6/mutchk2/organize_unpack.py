@@ -22,7 +22,7 @@ tree has:
           format types it: enum/struct/param/dbrow values by their declared
           type, `param=` by the param's type, seq keys, obj links, basevar...)
     rs2   a server script or constant file (its folder)
-    cs2   a clientscript (scripts/<rev>/*.cs2: names, `~proc` calls, hooks)
+    cs2   a clientscript (clientscripts/<rev>/*.cs2: names, `~proc` calls, hooks)
     if    an interface (interfaces/<rev>/*.if: hook script ids, varp/inv/stat
           triggers, cs1 varp/varbit/inv ops, model anims)
   placement (where it is put)

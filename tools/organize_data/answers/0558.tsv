@@ -1,257 +1,257 @@
 type	id	name	home_folder	home_file	confidence	reason
-obj	11143	01_lunar_home_tele	skill_magic	configs/magic.obj	high	spell/tablet; skill_feature_magic dbrow
-obj	3273	01_wind_strike	skill_magic	configs/magic.obj	high	spell/tablet; skill_feature_magic dbrow
-obj	11142	01_zaros_home_tele	skill_magic	configs/magic.obj	high	spell/tablet; skill_feature_magic dbrow
-obj	3274	03_confuse	skill_magic	configs/magic.obj	high	spell/tablet; skill_feature_magic dbrow
-obj	24350	04_enchant_bolt_opal	skill_magic	configs/magic.obj	high	spell/tablet; skill_feature_magic dbrow
-obj	3275	05_water_strike	skill_magic	configs/magic.obj	high	spell/tablet; skill_feature_magic dbrow
-obj	3276	07_enchant_amulet_lvl1	skill_magic	configs/magic.obj	high	spell/tablet; skill_feature_magic dbrow
-obj	24351	07_enchant_bolt_sapphire	skill_magic	configs/magic.obj	high	spell/tablet; skill_feature_magic dbrow
-obj	3277	09_earth_strike	skill_magic	configs/magic.obj	high	spell/tablet; skill_feature_magic dbrow
-obj	3278	11_weaken	skill_magic	configs/magic.obj	high	spell/tablet; skill_feature_magic dbrow
-obj	3279	13_fire_strike	skill_magic	configs/magic.obj	high	spell/tablet; skill_feature_magic dbrow
-obj	24352	14_enchant_bolt_jade	skill_magic	configs/magic.obj	high	spell/tablet; skill_feature_magic dbrow
-obj	3280	15_bones_bananas	skill_magic	configs/magic.obj	high	spell/tablet; skill_feature_magic dbrow
-obj	3281	17_wind_bolt	skill_magic	configs/magic.obj	high	spell/tablet; skill_feature_magic dbrow
-obj	3282	19_curse	skill_magic	configs/magic.obj	high	spell/tablet; skill_feature_magic dbrow
-obj	3283	20_bind	skill_magic	configs/magic.obj	high	spell/tablet; skill_feature_magic dbrow
-obj	3284	21_low_alchemy	skill_magic	configs/magic.obj	high	spell/tablet; skill_feature_magic dbrow
-obj	3285	23_water_bolt	skill_magic	configs/magic.obj	high	spell/tablet; skill_feature_magic dbrow
-obj	24353	24_enchant_bolt_pearl	skill_magic	configs/magic.obj	high	spell/tablet; skill_feature_magic dbrow
-obj	3286	25_varrock_teleport	skill_magic	configs/magic.obj	high	spell/tablet; skill_feature_magic dbrow
-obj	3287	27_enchant_amulet_lvl2	skill_magic	configs/magic.obj	high	spell/tablet; skill_feature_magic dbrow
-obj	24354	27_enchant_bolt_emerald	skill_magic	configs/magic.obj	high	spell/tablet; skill_feature_magic dbrow
-obj	3288	29_earth_bolt	skill_magic	configs/magic.obj	high	spell/tablet; skill_feature_magic dbrow
-obj	24355	29_enchant_bolt_redtopaz	skill_magic	configs/magic.obj	high	spell/tablet; skill_feature_magic dbrow
-obj	3289	31_lumbridge_teleport	skill_magic	configs/magic.obj	high	spell/tablet; skill_feature_magic dbrow
-obj	3290	33_tele_grab	skill_magic	configs/magic.obj	high	spell/tablet; skill_feature_magic dbrow
-obj	3291	35_fire_bolt	skill_magic	configs/magic.obj	high	spell/tablet; skill_feature_magic dbrow
-obj	3292	37_falador_teleport	skill_magic	configs/magic.obj	high	spell/tablet; skill_feature_magic dbrow
-obj	3293	39_crumble_undead	skill_magic	configs/magic.obj	high	spell/tablet; skill_feature_magic dbrow
-obj	3294	41_wind_blast	skill_magic	configs/magic.obj	high	spell/tablet; skill_feature_magic dbrow
-obj	3295	43_superheat_item	skill_magic	configs/magic.obj	high	spell/tablet; skill_feature_magic dbrow
-obj	3296	45_camelot_teleport	skill_magic	configs/magic.obj	high	spell/tablet; skill_feature_magic dbrow
-obj	3297	47_water_blast	skill_magic	configs/magic.obj	high	spell/tablet; skill_feature_magic dbrow
-obj	9712	48_home_teleport	skill_magic	configs/magic.obj	high	spell/tablet; skill_feature_magic dbrow
-obj	3298	49_enchant_amulet_lvl3	skill_magic	configs/magic.obj	high	spell/tablet; skill_feature_magic dbrow
-obj	24356	49_enchant_bolt_ruby	skill_magic	configs/magic.obj	high	spell/tablet; skill_feature_magic dbrow
-obj	3299	50_iban_blast	skill_magic	configs/magic.obj	high	spell/tablet; skill_feature_magic dbrow
-obj	4176	50_magic_dart	skill_magic	configs/magic.obj	high	spell/tablet; skill_feature_magic dbrow
-obj	5000	50_slayer_dart	skill_magic	configs/magic.obj	high	spell/tablet; skill_feature_magic dbrow
-obj	4629	50_smoke_rush	skill_magic	configs/magic.obj	high	spell/tablet; skill_feature_magic dbrow
-obj	3300	50_snare	skill_magic	configs/magic.obj	high	spell/tablet; skill_feature_magic dbrow
-obj	3301	51_ardougne_teleport	skill_magic	configs/magic.obj	high	spell/tablet; skill_feature_magic dbrow
-obj	4630	52_shadow_rush	skill_magic	configs/magic.obj	high	spell/tablet; skill_feature_magic dbrow
-obj	3302	53_earth_blast	skill_magic	configs/magic.obj	high	spell/tablet; skill_feature_magic dbrow
-obj	4631	54_paddewwa_teleport	skill_magic	configs/magic.obj	high	spell/tablet; skill_feature_magic dbrow
-obj	3303	55_high_alchemy	skill_magic	configs/magic.obj	high	spell/tablet; skill_feature_magic dbrow
-obj	4632	56_blood_rush	skill_magic	configs/magic.obj	high	spell/tablet; skill_feature_magic dbrow
-obj	3304	56_charge_water_orb	skill_magic	configs/magic.obj	high	spell/tablet; skill_feature_magic dbrow
-obj	31714	56_teleport_boat_to_me	skill_magic	configs/magic.obj	high	spell/tablet; skill_feature_magic dbrow
-obj	3305	57_enchant_amulet_lvl4	skill_magic	configs/magic.obj	high	spell/tablet; skill_feature_magic dbrow
-obj	24357	57_enchant_bolt_diamond	skill_magic	configs/magic.obj	high	spell/tablet; skill_feature_magic dbrow
-obj	4633	58_ice_rush	skill_magic	configs/magic.obj	high	spell/tablet; skill_feature_magic dbrow
-obj	3306	58_watchtower_teleport	skill_magic	configs/magic.obj	high	spell/tablet; skill_feature_magic dbrow
-obj	3307	59_fire_blast	skill_magic	configs/magic.obj	high	spell/tablet; skill_feature_magic dbrow
-obj	6884	60_bones_peaches	skill_magic	configs/magic.obj	high	spell/tablet; skill_feature_magic dbrow
-obj	3308	60_charge_earth_orb	skill_magic	configs/magic.obj	high	spell/tablet; skill_feature_magic dbrow
-obj	3309	60_claws_of_guthix	skill_magic	configs/magic.obj	high	spell/tablet; skill_feature_magic dbrow
-obj	3310	60_flames_of_zamorak	skill_magic	configs/magic.obj	high	spell/tablet; skill_feature_magic dbrow
-obj	3311	60_saradomin_strike	skill_magic	configs/magic.obj	high	spell/tablet; skill_feature_magic dbrow
-obj	4634	60_senntisten_teleport	skill_magic	configs/magic.obj	high	spell/tablet; skill_feature_magic dbrow
-obj	3312	61_trollheim_teleport	skill_magic	configs/magic.obj	high	spell/tablet; skill_feature_magic dbrow
-obj	4635	62_smoke_burst	skill_magic	configs/magic.obj	high	spell/tablet; skill_feature_magic dbrow
-obj	3313	62_wind_wave	skill_magic	configs/magic.obj	high	spell/tablet; skill_feature_magic dbrow
-obj	3314	63_charge_fire_orb	skill_magic	configs/magic.obj	high	spell/tablet; skill_feature_magic dbrow
-obj	7619	64_ape_atoll_teleport	skill_magic	configs/magic.obj	high	spell/tablet; skill_feature_magic dbrow
-obj	4636	64_shadow_burst	skill_magic	configs/magic.obj	high	spell/tablet; skill_feature_magic dbrow
-obj	9107	65_bake_pie	skill_magic	configs/magic.obj	high	spell/tablet; skill_feature_magic dbrow
-obj	3315	65_water_wave	skill_magic	configs/magic.obj	high	spell/tablet; skill_feature_magic dbrow
-obj	3316	66_charge_air_orb	skill_magic	configs/magic.obj	high	spell/tablet; skill_feature_magic dbrow
-obj	9108	66_cure_plant	skill_magic	configs/magic.obj	high	spell/tablet; skill_feature_magic dbrow
-obj	4637	66_kharyllyl_teleport	skill_magic	configs/magic.obj	high	spell/tablet; skill_feature_magic dbrow
-obj	11144	66_monster_examine	skill_magic	configs/magic.obj	high	spell/tablet; skill_feature_magic dbrow
-obj	3317	66_vulnerability	skill_magic	configs/magic.obj	high	spell/tablet; skill_feature_magic dbrow
-obj	8828	67_house_teleport	skill_magic	configs/magic.obj	high	spell/tablet; skill_feature_magic dbrow
-obj	9109	67_npc_contact	skill_magic	configs/magic.obj	high	spell/tablet; skill_feature_magic dbrow
-obj	31715	67_teleport_me_to_boat	skill_magic	configs/magic.obj	high	spell/tablet; skill_feature_magic dbrow
-obj	4638	68_blood_burst	skill_magic	configs/magic.obj	high	spell/tablet; skill_feature_magic dbrow
-obj	9110	68_cure_other	skill_magic	configs/magic.obj	high	spell/tablet; skill_feature_magic dbrow
-obj	3318	68_enchant_amulet_lvl5	skill_magic	configs/magic.obj	high	spell/tablet; skill_feature_magic dbrow
-obj	24358	68_enchant_bolt_dragonstone	skill_magic	configs/magic.obj	high	spell/tablet; skill_feature_magic dbrow
-obj	11145	68_humidify	skill_magic	configs/magic.obj	high	spell/tablet; skill_feature_magic dbrow
-obj	9111	69_tele_moonclan	skill_magic	configs/magic.obj	high	spell/tablet; skill_feature_magic dbrow
-obj	3319	70_earth_wave	skill_magic	configs/magic.obj	high	spell/tablet; skill_feature_magic dbrow
-obj	4639	70_ice_burst	skill_magic	configs/magic.obj	high	spell/tablet; skill_feature_magic dbrow
-obj	9112	70_tele_moonclan_group	skill_magic	configs/magic.obj	high	spell/tablet; skill_feature_magic dbrow
-obj	9113	71_cure_me	skill_magic	configs/magic.obj	high	spell/tablet; skill_feature_magic dbrow
-obj	11146	71_hunter_kit	skill_magic	configs/magic.obj	high	spell/tablet; skill_feature_magic dbrow
-obj	20759	71_tele_zmialtar	skill_magic	configs/magic.obj	high	spell/tablet; skill_feature_magic dbrow
-obj	4640	72_lassar_teleport	skill_magic	configs/magic.obj	high	spell/tablet; skill_feature_magic dbrow
-obj	9114	72_tele_waterbirth	skill_magic	configs/magic.obj	high	spell/tablet; skill_feature_magic dbrow
-obj	3320	73_enfeeble	skill_magic	configs/magic.obj	high	spell/tablet; skill_feature_magic dbrow
-obj	9115	73_tele_waterbirth_group	skill_magic	configs/magic.obj	high	spell/tablet; skill_feature_magic dbrow
-obj	9116	74_cure_group	skill_magic	configs/magic.obj	high	spell/tablet; skill_feature_magic dbrow
-obj	4641	74_smoke_blitz	skill_magic	configs/magic.obj	high	spell/tablet; skill_feature_magic dbrow
-obj	4553	74_teleother_lumbridge	skill_magic	configs/magic.obj	high	spell/tablet; skill_feature_magic dbrow
-obj	3321	75_fire_wave	skill_magic	configs/magic.obj	high	spell/tablet; skill_feature_magic dbrow
-obj	11147	75_stat_spy	skill_magic	configs/magic.obj	high	spell/tablet; skill_feature_magic dbrow
-obj	9117	75_tele_barb_outpost	skill_magic	configs/magic.obj	high	spell/tablet; skill_feature_magic dbrow
-obj	4642	76_shadow_blitz	skill_magic	configs/magic.obj	high	spell/tablet; skill_feature_magic dbrow
-obj	20589	76_spin_flax	skill_magic	configs/magic.obj	high	spell/tablet; skill_feature_magic dbrow
-obj	9118	76_tele_barb_outpost_group	skill_magic	configs/magic.obj	high	spell/tablet; skill_feature_magic dbrow
-obj	9119	77_superglass	skill_magic	configs/magic.obj	high	spell/tablet; skill_feature_magic dbrow
-obj	4643	78_dareeyak_teleport	skill_magic	configs/magic.obj	high	spell/tablet; skill_feature_magic dbrow
-obj	9120	78_tele_port_khazard	skill_magic	configs/magic.obj	high	spell/tablet; skill_feature_magic dbrow
-obj	11148	79_dream	skill_magic	configs/magic.obj	high	spell/tablet; skill_feature_magic dbrow
-obj	3322	79_entangle	skill_magic	configs/magic.obj	high	spell/tablet; skill_feature_magic dbrow
-obj	9121	79_tele_port_khazard_group	skill_magic	configs/magic.obj	high	spell/tablet; skill_feature_magic dbrow
-obj	4644	80_blood_blitz	skill_magic	configs/magic.obj	high	spell/tablet; skill_feature_magic dbrow
-obj	3323	80_charge	skill_magic	configs/magic.obj	high	spell/tablet; skill_feature_magic dbrow
-obj	9122	80_string_jewelry	skill_magic	configs/magic.obj	high	spell/tablet; skill_feature_magic dbrow
-obj	3324	80_stun	skill_magic	configs/magic.obj	high	spell/tablet; skill_feature_magic dbrow
-obj	9123	81_res_pot_share	skill_magic	configs/magic.obj	high	spell/tablet; skill_feature_magic dbrow
-obj	32201	sailing_skillguide_steel_cannon	sailing	configs/sailing.obj	medium	sailing skill guide
-obj	21876	81_wind_surge	skill_magic	configs/magic.obj	high	spell/tablet; skill_feature_magic dbrow
-obj	4645	82_ice_blitz	skill_magic	configs/magic.obj	high	spell/tablet; skill_feature_magic dbrow
-obj	9124	82_magic_imbue	skill_magic	configs/magic.obj	high	spell/tablet; skill_feature_magic dbrow
-obj	4554	82_teleother_falador	skill_magic	configs/magic.obj	high	spell/tablet; skill_feature_magic dbrow
-obj	9125	83_treat_soil	skill_magic	configs/magic.obj	high	spell/tablet; skill_feature_magic dbrow
-obj	4646	84_carrallagar_teleport	skill_magic	configs/magic.obj	high	spell/tablet; skill_feature_magic dbrow
-obj	9126	84_statboost_pot_share	skill_magic	configs/magic.obj	high	spell/tablet; skill_feature_magic dbrow
-obj	9127	85_tele_fish_guild	skill_magic	configs/magic.obj	high	spell/tablet; skill_feature_magic dbrow
-obj	4555	85_teleport_block	skill_magic	configs/magic.obj	high	spell/tablet; skill_feature_magic dbrow
-obj	21877	85_water_surge	skill_magic	configs/magic.obj	high	spell/tablet; skill_feature_magic dbrow
-obj	11149	86_plank_make	skill_magic	configs/magic.obj	high	spell/tablet; skill_feature_magic dbrow
-obj	4647	86_smoke_barrage	skill_magic	configs/magic.obj	high	spell/tablet; skill_feature_magic dbrow
-obj	9128	86_tele_fish_guild_group	skill_magic	configs/magic.obj	high	spell/tablet; skill_feature_magic dbrow
-obj	6567	87_enchant_amulet_lvl6	skill_magic	configs/magic.obj	high	spell/tablet; skill_feature_magic dbrow
-obj	24359	87_enchant_bolt_onyx	skill_magic	configs/magic.obj	high	spell/tablet; skill_feature_magic dbrow
-obj	9129	87_tele_catherby	skill_magic	configs/magic.obj	high	spell/tablet; skill_feature_magic dbrow
-obj	4648	88_shadow_barrage	skill_magic	configs/magic.obj	high	spell/tablet; skill_feature_magic dbrow
-obj	9130	88_tele_catherby_group	skill_magic	configs/magic.obj	high	spell/tablet; skill_feature_magic dbrow
-obj	9131	89_tele_ghorrock	skill_magic	configs/magic.obj	high	spell/tablet; skill_feature_magic dbrow
-obj	4649	90_annakarl_teleport	skill_magic	configs/magic.obj	high	spell/tablet; skill_feature_magic dbrow
-obj	17870	placeholder_qip_soa_phoenix_crossbow_2	skill_combat	configs/combat.obj	high	placeholder of skill_combat obj
-obj	21878	90_earth_surge	skill_magic	configs/magic.obj	high	spell/tablet; skill_feature_magic dbrow
-obj	9132	90_tele_ghorrock_group	skill_magic	configs/magic.obj	high	spell/tablet; skill_feature_magic dbrow
-obj	4556	90_teleother_camelot	skill_magic	configs/magic.obj	high	spell/tablet; skill_feature_magic dbrow
-obj	9133	91_energy_transfer	skill_magic	configs/magic.obj	high	spell/tablet; skill_feature_magic dbrow
-obj	4650	92_blood_barrage	skill_magic	configs/magic.obj	high	spell/tablet; skill_feature_magic dbrow
-obj	9134	92_heal_other	skill_magic	configs/magic.obj	high	spell/tablet; skill_feature_magic dbrow
-obj	19475	93_enchant_amulet_lvl7	skill_magic	configs/magic.obj	high	spell/tablet; skill_feature_magic dbrow
-obj	9135	93_vengeance_other	skill_magic	configs/magic.obj	high	spell/tablet; skill_feature_magic dbrow
-obj	4651	94_ice_barrage	skill_magic	configs/magic.obj	high	spell/tablet; skill_feature_magic dbrow
-obj	9136	94_vengeance	skill_magic	configs/magic.obj	high	spell/tablet; skill_feature_magic dbrow
-obj	21879	95_fire_surge	skill_magic	configs/magic.obj	high	spell/tablet; skill_feature_magic dbrow
-obj	9137	95_heal_group	skill_magic	configs/magic.obj	high	spell/tablet; skill_feature_magic dbrow
-obj	4652	96_ghorrock_teleport	skill_magic	configs/magic.obj	high	spell/tablet; skill_feature_magic dbrow
-obj	11150	96_spellbook_swap	skill_magic	configs/magic.obj	high	spell/tablet; skill_feature_magic dbrow
-obj	26901	abyssalpet	minigames/minigame_gotr	configs/gotr.obj	medium	Abyssal protector is GotR pet
-obj	20459	adamant_parryingdagger_broken	minigames/minigame_warriorsguild	configs/warriorsguild.obj	medium	broken defender; warriors guild
-obj	29458	adamant_seed	skill_farming	configs/farming.obj	low	seed; no user
-obj	30939	aec_mind_mender	quests/quest_shadowsofcustodia	configs/shadowsofcustodia.obj	low	near ids only
-obj	9711	aide_manual	skill_magic	configs/magic.obj	low	aide family; near aide_stick
-obj	9702	aide_stick	skill_magic	configs/magic.obj	medium	used by magic chalk circle seq
-obj	30973	alan_bones	quests/quest_scrambled	configs/scrambled.obj	low	near ids only
-obj	31084	alchemist_ring	general	configs/general.obj	low	collection item; no owner
-obj	9714	altar_icon_dummy	tutorial	configs/tutorial.obj	low	icon dummy; tutor icon family
-obj	30154	amoxliatlpet	areas/area_varlamore	configs/varlamore.obj	low	Moxi pet; Varlamore boss
-obj	30376	amulet_of_kings	general	configs/general.obj	medium	used by general reward dbrow
-obj	29486	amulet_of_magic_cursed	skill_combat	configs/combat.obj	medium	combat gear; skill_combat neighbours
-obj	29804	amulet_of_rancour_recol	skill_combat	configs/combat.obj	medium	combat gear; skill_combat neighbours
-obj	28238	ancient_sceptre_blood_broken	bosses/boss_dt2	configs/dt2.obj	medium	ancient sceptre DT2 reward
-obj	5966	basket_tomato_4	skill_farming	configs/farming.obj	high	cert basket in skill_farming
-obj	33504	ancient_sceptre_blood_trouver_broken	bosses/boss_dt2	configs/dt2.obj	medium	ancient sceptre DT2 reward
-obj	33506	ancient_sceptre_blood_trouver_mangled	bosses/boss_dt2	configs/dt2.obj	medium	ancient sceptre DT2 reward
-obj	28242	ancient_sceptre_ice_broken	bosses/boss_dt2	configs/dt2.obj	medium	ancient sceptre DT2 reward
-obj	33508	ancient_sceptre_ice_trouver_broken	bosses/boss_dt2	configs/dt2.obj	medium	ancient sceptre DT2 reward
-obj	33510	ancient_sceptre_ice_trouver_mangled	bosses/boss_dt2	configs/dt2.obj	medium	ancient sceptre DT2 reward
-obj	28244	ancient_sceptre_shadow_broken	bosses/boss_dt2	configs/dt2.obj	medium	ancient sceptre DT2 reward
-obj	33516	ancient_sceptre_shadow_trouver_broken	bosses/boss_dt2	configs/dt2.obj	medium	ancient sceptre DT2 reward
-obj	33518	ancient_sceptre_shadow_trouver_mangled	bosses/boss_dt2	configs/dt2.obj	medium	ancient sceptre DT2 reward
-obj	28240	ancient_sceptre_smoke_broken	bosses/boss_dt2	configs/dt2.obj	medium	ancient sceptre DT2 reward
-obj	33512	ancient_sceptre_smoke_trouver_broken	bosses/boss_dt2	configs/dt2.obj	medium	ancient sceptre DT2 reward
-obj	33514	ancient_sceptre_smoke_trouver_mangled	bosses/boss_dt2	configs/dt2.obj	medium	ancient sceptre DT2 reward
-obj	33827	ancient_sceptre_trouver_broken	bosses/boss_dt2	configs/dt2.obj	medium	ancient sceptre DT2 reward
-obj	33829	ancient_sceptre_trouver_mangled	bosses/boss_dt2	configs/dt2.obj	medium	ancient sceptre DT2 reward
-obj	13288	antipanties	seasonal	configs/seasonal.obj	low	holiday item
-obj	5992	apple_mush	skill_cooking	configs/cooking.obj	medium	cooking product/guide
-obj	32876	aquanite_tendon	skill_slayer	configs/slayer.obj	medium	slayer monster drop
-obj	29806	aranea_boots	general	configs/general.obj	low	collection item; no owner
-obj	12827	arcane_sigil	skill_combat	configs/combat.obj	medium	combat gear; skill_combat neighbours
-obj	23082	architectural_alliance_lamp	quests/quest_misc	configs/misc.obj	low	quest lamp; no quest folder
-obj	23787	ardougne_knight_body	areas/area_ardougne_east	configs/ardougne_east.obj	low	Ardougne knight set
-obj	23785	ardougne_knight_helm	areas/area_ardougne_east	configs/ardougne_east.obj	low	Ardougne knight set
-obj	23789	ardougne_knight_legs	areas/area_ardougne_east	configs/ardougne_east.obj	low	Ardougne knight set
-obj	23791	ardougne_knight_tabard	areas/area_ardougne_east	configs/ardougne_east.obj	low	Ardougne knight set
-obj	10408	trail_elegant_shirt_male_b	minigames/game_trail	configs/trail.obj	high	trail reward dbrow
-obj	21914	avas_assembler_broken	minigames/minigame_vorkath	configs/vorkath.obj	medium	assembler Vorkath drop
-obj	27359	avas_assembler_masori_broken	minigames/minigame_toa	configs/toa.obj	high	Masori; toa
-obj	27372	avas_assembler_ornament_kit	minigames/minigame_toa	configs/toa.obj	high	Masori; toa
-obj	31454	ball_of_cotton	sailing	configs/sailing.obj	low	sailing salvage guess
-obj	3177	banana_left	general	configs/banana.obj	low	left-handed banana
-obj	5080	bank_icon_dummy	tutorial	configs/tutorial.obj	low	icon dummy; tutor icon family
-obj	22568	bank_tutor_icon_dummy	tutorial	configs/tutorial.obj	low	icon dummy; tutor icon family
-obj	33218	barbarian_knapsack	seasonal	configs/seasonal.obj	high	used by seasonal struct
-obj	33220	barbarian_knapsack_closed	seasonal	configs/seasonal.obj	high	used by seasonal struct
-obj	31255	barnacle_blaster	sailing	configs/sailing.obj	high	used by sailing
-obj	25625	barronite_mace_broken	areas/area_camdozaal	configs/camdozaal.obj	medium	barronite camdozaal
-obj	22603	basalt	areas/area_trollweiss	configs/trollweiss.obj	low	weiss basalt
-obj	24268	basilisk_jaw	skill_slayer	configs/slayer.obj	medium	slayer monster drop
-obj	7939	battle_tortoise_shell	quests/quest_troubledtortugans	configs/troubledtortugans.obj	low	tortoise shell
-obj	25137	beekeeper_boots	general	configs/beekeeper.obj	low	random event outfit
-obj	25135	beekeeper_gloves	general	configs/beekeeper.obj	low	random event outfit
-obj	25129	beekeeper_hat	general	configs/beekeeper.obj	low	random event outfit
-obj	25133	beekeeper_legs	general	configs/beekeeper.obj	low	random event outfit
-obj	25131	beekeeper_top	general	configs/beekeeper.obj	low	random event outfit
-obj	31245	belles_folly_tarnished	sailing	configs/sailing.obj	low	sailing salvage guess
-obj	6737	berzerker_ring	skill_combat	configs/combat.obj	medium	combat gear; skill_combat neighbours
-obj	23108	birthday_cake	seasonal	configs/seasonal.obj	low	holiday item
-obj	11067	black_bracelet	skill_crafting	configs/crafting.obj	low	near bracelet mould
-obj	20076	placeholder_sgs_ornament_kit	minigames/game_trail	configs/trail.obj	high	placeholder of trail obj
-obj	20455	black_parryingdagger_broken	minigames/minigame_warriorsguild	configs/warriorsguild.obj	medium	broken defender; warriors guild
-obj	11862	black_partyhat	seasonal	configs/seasonal.obj	low	holiday item
-obj	1748	cert_dragonhide_black	skill_crafting	configs/crafting.obj	high	cert of crafting hide
-obj	13343	black_santa_hat	seasonal	configs/seasonal.obj	low	holiday item
-obj	1015	black_skirt	areas/varrock	configs/varrock.obj	medium	clothes shop varrock
-obj	29944	blackbird_red	skill_hunter	configs/hunter.obj	medium	bird hunter
-obj	28357	blackstone_fragment	bosses/boss_dt2	configs/dt2.obj	high	Duke Sucellus; near
-obj	28356	blackstone_fragment_active	bosses/boss_dt2	configs/dt2.obj	high	Duke Sucellus; near
-obj	28359	blackstone_fragment_initial	bosses/boss_dt2	configs/dt2.obj	high	Duke Sucellus; near
-obj	6512	blankobject	minigames/game_trail	configs/trail.obj	medium	used by trail dbrows
-obj	24684	blood_altar_note	quests/quest_sinsofthefather	configs/sinsofthefather.obj	medium	myq5 neighbour
-obj	33623	blood_sac	skill_fishing	configs/fishing.obj	low	near leechfin
-obj	31695	blue_crab_meat	quests/quest_crabquest	configs/crabquest.obj	low	crab family
-obj	7406	blue_logs	skill_firemaking	configs/firemaking.obj	medium	coloured logs
-obj	22595	blue_salt	sailing	configs/sailing.obj	medium	used by sailing facilities
-obj	1011	blue_skirt	areas/varrock	configs/varrock.obj	medium	clothes shop varrock
-obj	31128	blueberry_muffin	skill_cooking	configs/cooking.obj	medium	cooking product/guide
-obj	32344	bluefin	skill_cooking	configs/cooking.obj	medium	cooking product/guide
-obj	31251	blunn_hasta	sailing	configs/sailing.obj	low	sailing salvage guess
-obj	22585	bond_tutor_icon_dummy	tutorial	configs/tutorial.obj	low	icon dummy; tutor icon family
-obj	25818	book_of_the_dead	quests/quest_kingdomdivided	configs/kingdomdivided.obj	medium	kingdomdivided scripts
-obj	7162	book_recipie_pie	skill_cooking	configs/cooking.obj	medium	cooking product/guide
-obj	6928	bookindex	interface_book	configs/book.obj	medium	book index
-obj	6929	bookindex1	interface_book	configs/book.obj	medium	book index
-obj	6930	bookindex2	interface_book	configs/book.obj	medium	book index
-obj	6931	bookindex3	interface_book	configs/book.obj	medium	book index
-obj	6932	bookindex4	interface_book	configs/book.obj	medium	book index
-obj	6933	bookindex5	interface_book	configs/book.obj	medium	book index
-obj	6934	bookindex6	interface_book	configs/book.obj	medium	book index
-obj	6935	bookindex7	interface_book	configs/book.obj	medium	book index
-obj	6936	bookindex8	interface_book	configs/book.obj	medium	book index
-obj	6937	bookindex9	interface_book	configs/book.obj	medium	book index
-obj	6938	bookindex10	interface_book	configs/book.obj	medium	book index
-obj	6939	bookindex11	interface_book	configs/book.obj	medium	book index
-obj	6940	bookindex12	interface_book	configs/book.obj	medium	book index
-obj	6941	bookindex13	interface_book	configs/book.obj	medium	book index
-obj	6942	bookindex14	interface_book	configs/book.obj	medium	book index
-obj	6943	bookindex15	interface_book	configs/book.obj	medium	book index
-obj	6944	bookindex16	interface_book	configs/book.obj	medium	book index
-obj	12694	boss_kills_chaosele	minigames/minigame_nightmarezone	configs/nightmarezone.obj	medium	nmz boss; near
-obj	12693	boss_kills_kree	minigames/minigame_nightmarezone	configs/nightmarezone.obj	medium	nmz boss; near
-obj	19662	botanical_pie	skill_cooking	configs/cooking.obj	medium	cooking product/guide
-obj	23002	bottled_dragonbreath	skill_herblore	configs/herblore.obj	low	potion ingredient guess
-obj	33091	bottomless_milk_bucket	quests/quest_idesofmilk	configs/idesofmilk.obj	medium	Ides of Milk reward
-obj	33089	bottomless_milk_bucket_filled	quests/quest_idesofmilk	configs/idesofmilk.obj	medium	Ides of Milk reward
+obj	11143	01_lunar_home_tele	skill_magic	magic.obj	high	spell/tablet; skill_feature_magic dbrow
+obj	3273	01_wind_strike	skill_magic	magic.obj	high	spell/tablet; skill_feature_magic dbrow
+obj	11142	01_zaros_home_tele	skill_magic	magic.obj	high	spell/tablet; skill_feature_magic dbrow
+obj	3274	03_confuse	skill_magic	magic.obj	high	spell/tablet; skill_feature_magic dbrow
+obj	24350	04_enchant_bolt_opal	skill_magic	magic.obj	high	spell/tablet; skill_feature_magic dbrow
+obj	3275	05_water_strike	skill_magic	magic.obj	high	spell/tablet; skill_feature_magic dbrow
+obj	3276	07_enchant_amulet_lvl1	skill_magic	magic.obj	high	spell/tablet; skill_feature_magic dbrow
+obj	24351	07_enchant_bolt_sapphire	skill_magic	magic.obj	high	spell/tablet; skill_feature_magic dbrow
+obj	3277	09_earth_strike	skill_magic	magic.obj	high	spell/tablet; skill_feature_magic dbrow
+obj	3278	11_weaken	skill_magic	magic.obj	high	spell/tablet; skill_feature_magic dbrow
+obj	3279	13_fire_strike	skill_magic	magic.obj	high	spell/tablet; skill_feature_magic dbrow
+obj	24352	14_enchant_bolt_jade	skill_magic	magic.obj	high	spell/tablet; skill_feature_magic dbrow
+obj	3280	15_bones_bananas	skill_magic	magic.obj	high	spell/tablet; skill_feature_magic dbrow
+obj	3281	17_wind_bolt	skill_magic	magic.obj	high	spell/tablet; skill_feature_magic dbrow
+obj	3282	19_curse	skill_magic	magic.obj	high	spell/tablet; skill_feature_magic dbrow
+obj	3283	20_bind	skill_magic	magic.obj	high	spell/tablet; skill_feature_magic dbrow
+obj	3284	21_low_alchemy	skill_magic	magic.obj	high	spell/tablet; skill_feature_magic dbrow
+obj	3285	23_water_bolt	skill_magic	magic.obj	high	spell/tablet; skill_feature_magic dbrow
+obj	24353	24_enchant_bolt_pearl	skill_magic	magic.obj	high	spell/tablet; skill_feature_magic dbrow
+obj	3286	25_varrock_teleport	skill_magic	magic.obj	high	spell/tablet; skill_feature_magic dbrow
+obj	3287	27_enchant_amulet_lvl2	skill_magic	magic.obj	high	spell/tablet; skill_feature_magic dbrow
+obj	24354	27_enchant_bolt_emerald	skill_magic	magic.obj	high	spell/tablet; skill_feature_magic dbrow
+obj	3288	29_earth_bolt	skill_magic	magic.obj	high	spell/tablet; skill_feature_magic dbrow
+obj	24355	29_enchant_bolt_redtopaz	skill_magic	magic.obj	high	spell/tablet; skill_feature_magic dbrow
+obj	3289	31_lumbridge_teleport	skill_magic	magic.obj	high	spell/tablet; skill_feature_magic dbrow
+obj	3290	33_tele_grab	skill_magic	magic.obj	high	spell/tablet; skill_feature_magic dbrow
+obj	3291	35_fire_bolt	skill_magic	magic.obj	high	spell/tablet; skill_feature_magic dbrow
+obj	3292	37_falador_teleport	skill_magic	magic.obj	high	spell/tablet; skill_feature_magic dbrow
+obj	3293	39_crumble_undead	skill_magic	magic.obj	high	spell/tablet; skill_feature_magic dbrow
+obj	3294	41_wind_blast	skill_magic	magic.obj	high	spell/tablet; skill_feature_magic dbrow
+obj	3295	43_superheat_item	skill_magic	magic.obj	high	spell/tablet; skill_feature_magic dbrow
+obj	3296	45_camelot_teleport	skill_magic	magic.obj	high	spell/tablet; skill_feature_magic dbrow
+obj	3297	47_water_blast	skill_magic	magic.obj	high	spell/tablet; skill_feature_magic dbrow
+obj	9712	48_home_teleport	skill_magic	magic.obj	high	spell/tablet; skill_feature_magic dbrow
+obj	3298	49_enchant_amulet_lvl3	skill_magic	magic.obj	high	spell/tablet; skill_feature_magic dbrow
+obj	24356	49_enchant_bolt_ruby	skill_magic	magic.obj	high	spell/tablet; skill_feature_magic dbrow
+obj	3299	50_iban_blast	skill_magic	magic.obj	high	spell/tablet; skill_feature_magic dbrow
+obj	4176	50_magic_dart	skill_magic	magic.obj	high	spell/tablet; skill_feature_magic dbrow
+obj	5000	50_slayer_dart	skill_magic	magic.obj	high	spell/tablet; skill_feature_magic dbrow
+obj	4629	50_smoke_rush	skill_magic	magic.obj	high	spell/tablet; skill_feature_magic dbrow
+obj	3300	50_snare	skill_magic	magic.obj	high	spell/tablet; skill_feature_magic dbrow
+obj	3301	51_ardougne_teleport	skill_magic	magic.obj	high	spell/tablet; skill_feature_magic dbrow
+obj	4630	52_shadow_rush	skill_magic	magic.obj	high	spell/tablet; skill_feature_magic dbrow
+obj	3302	53_earth_blast	skill_magic	magic.obj	high	spell/tablet; skill_feature_magic dbrow
+obj	4631	54_paddewwa_teleport	skill_magic	magic.obj	high	spell/tablet; skill_feature_magic dbrow
+obj	3303	55_high_alchemy	skill_magic	magic.obj	high	spell/tablet; skill_feature_magic dbrow
+obj	4632	56_blood_rush	skill_magic	magic.obj	high	spell/tablet; skill_feature_magic dbrow
+obj	3304	56_charge_water_orb	skill_magic	magic.obj	high	spell/tablet; skill_feature_magic dbrow
+obj	31714	56_teleport_boat_to_me	skill_magic	magic.obj	high	spell/tablet; skill_feature_magic dbrow
+obj	3305	57_enchant_amulet_lvl4	skill_magic	magic.obj	high	spell/tablet; skill_feature_magic dbrow
+obj	24357	57_enchant_bolt_diamond	skill_magic	magic.obj	high	spell/tablet; skill_feature_magic dbrow
+obj	4633	58_ice_rush	skill_magic	magic.obj	high	spell/tablet; skill_feature_magic dbrow
+obj	3306	58_watchtower_teleport	skill_magic	magic.obj	high	spell/tablet; skill_feature_magic dbrow
+obj	3307	59_fire_blast	skill_magic	magic.obj	high	spell/tablet; skill_feature_magic dbrow
+obj	6884	60_bones_peaches	skill_magic	magic.obj	high	spell/tablet; skill_feature_magic dbrow
+obj	3308	60_charge_earth_orb	skill_magic	magic.obj	high	spell/tablet; skill_feature_magic dbrow
+obj	3309	60_claws_of_guthix	skill_magic	magic.obj	high	spell/tablet; skill_feature_magic dbrow
+obj	3310	60_flames_of_zamorak	skill_magic	magic.obj	high	spell/tablet; skill_feature_magic dbrow
+obj	3311	60_saradomin_strike	skill_magic	magic.obj	high	spell/tablet; skill_feature_magic dbrow
+obj	4634	60_senntisten_teleport	skill_magic	magic.obj	high	spell/tablet; skill_feature_magic dbrow
+obj	3312	61_trollheim_teleport	skill_magic	magic.obj	high	spell/tablet; skill_feature_magic dbrow
+obj	4635	62_smoke_burst	skill_magic	magic.obj	high	spell/tablet; skill_feature_magic dbrow
+obj	3313	62_wind_wave	skill_magic	magic.obj	high	spell/tablet; skill_feature_magic dbrow
+obj	3314	63_charge_fire_orb	skill_magic	magic.obj	high	spell/tablet; skill_feature_magic dbrow
+obj	7619	64_ape_atoll_teleport	skill_magic	magic.obj	high	spell/tablet; skill_feature_magic dbrow
+obj	4636	64_shadow_burst	skill_magic	magic.obj	high	spell/tablet; skill_feature_magic dbrow
+obj	9107	65_bake_pie	skill_magic	magic.obj	high	spell/tablet; skill_feature_magic dbrow
+obj	3315	65_water_wave	skill_magic	magic.obj	high	spell/tablet; skill_feature_magic dbrow
+obj	3316	66_charge_air_orb	skill_magic	magic.obj	high	spell/tablet; skill_feature_magic dbrow
+obj	9108	66_cure_plant	skill_magic	magic.obj	high	spell/tablet; skill_feature_magic dbrow
+obj	4637	66_kharyllyl_teleport	skill_magic	magic.obj	high	spell/tablet; skill_feature_magic dbrow
+obj	11144	66_monster_examine	skill_magic	magic.obj	high	spell/tablet; skill_feature_magic dbrow
+obj	3317	66_vulnerability	skill_magic	magic.obj	high	spell/tablet; skill_feature_magic dbrow
+obj	8828	67_house_teleport	skill_magic	magic.obj	high	spell/tablet; skill_feature_magic dbrow
+obj	9109	67_npc_contact	skill_magic	magic.obj	high	spell/tablet; skill_feature_magic dbrow
+obj	31715	67_teleport_me_to_boat	skill_magic	magic.obj	high	spell/tablet; skill_feature_magic dbrow
+obj	4638	68_blood_burst	skill_magic	magic.obj	high	spell/tablet; skill_feature_magic dbrow
+obj	9110	68_cure_other	skill_magic	magic.obj	high	spell/tablet; skill_feature_magic dbrow
+obj	3318	68_enchant_amulet_lvl5	skill_magic	magic.obj	high	spell/tablet; skill_feature_magic dbrow
+obj	24358	68_enchant_bolt_dragonstone	skill_magic	magic.obj	high	spell/tablet; skill_feature_magic dbrow
+obj	11145	68_humidify	skill_magic	magic.obj	high	spell/tablet; skill_feature_magic dbrow
+obj	9111	69_tele_moonclan	skill_magic	magic.obj	high	spell/tablet; skill_feature_magic dbrow
+obj	3319	70_earth_wave	skill_magic	magic.obj	high	spell/tablet; skill_feature_magic dbrow
+obj	4639	70_ice_burst	skill_magic	magic.obj	high	spell/tablet; skill_feature_magic dbrow
+obj	9112	70_tele_moonclan_group	skill_magic	magic.obj	high	spell/tablet; skill_feature_magic dbrow
+obj	9113	71_cure_me	skill_magic	magic.obj	high	spell/tablet; skill_feature_magic dbrow
+obj	11146	71_hunter_kit	skill_magic	magic.obj	high	spell/tablet; skill_feature_magic dbrow
+obj	20759	71_tele_zmialtar	skill_magic	magic.obj	high	spell/tablet; skill_feature_magic dbrow
+obj	4640	72_lassar_teleport	skill_magic	magic.obj	high	spell/tablet; skill_feature_magic dbrow
+obj	9114	72_tele_waterbirth	skill_magic	magic.obj	high	spell/tablet; skill_feature_magic dbrow
+obj	3320	73_enfeeble	skill_magic	magic.obj	high	spell/tablet; skill_feature_magic dbrow
+obj	9115	73_tele_waterbirth_group	skill_magic	magic.obj	high	spell/tablet; skill_feature_magic dbrow
+obj	9116	74_cure_group	skill_magic	magic.obj	high	spell/tablet; skill_feature_magic dbrow
+obj	4641	74_smoke_blitz	skill_magic	magic.obj	high	spell/tablet; skill_feature_magic dbrow
+obj	4553	74_teleother_lumbridge	skill_magic	magic.obj	high	spell/tablet; skill_feature_magic dbrow
+obj	3321	75_fire_wave	skill_magic	magic.obj	high	spell/tablet; skill_feature_magic dbrow
+obj	11147	75_stat_spy	skill_magic	magic.obj	high	spell/tablet; skill_feature_magic dbrow
+obj	9117	75_tele_barb_outpost	skill_magic	magic.obj	high	spell/tablet; skill_feature_magic dbrow
+obj	4642	76_shadow_blitz	skill_magic	magic.obj	high	spell/tablet; skill_feature_magic dbrow
+obj	20589	76_spin_flax	skill_magic	magic.obj	high	spell/tablet; skill_feature_magic dbrow
+obj	9118	76_tele_barb_outpost_group	skill_magic	magic.obj	high	spell/tablet; skill_feature_magic dbrow
+obj	9119	77_superglass	skill_magic	magic.obj	high	spell/tablet; skill_feature_magic dbrow
+obj	4643	78_dareeyak_teleport	skill_magic	magic.obj	high	spell/tablet; skill_feature_magic dbrow
+obj	9120	78_tele_port_khazard	skill_magic	magic.obj	high	spell/tablet; skill_feature_magic dbrow
+obj	11148	79_dream	skill_magic	magic.obj	high	spell/tablet; skill_feature_magic dbrow
+obj	3322	79_entangle	skill_magic	magic.obj	high	spell/tablet; skill_feature_magic dbrow
+obj	9121	79_tele_port_khazard_group	skill_magic	magic.obj	high	spell/tablet; skill_feature_magic dbrow
+obj	4644	80_blood_blitz	skill_magic	magic.obj	high	spell/tablet; skill_feature_magic dbrow
+obj	3323	80_charge	skill_magic	magic.obj	high	spell/tablet; skill_feature_magic dbrow
+obj	9122	80_string_jewelry	skill_magic	magic.obj	high	spell/tablet; skill_feature_magic dbrow
+obj	3324	80_stun	skill_magic	magic.obj	high	spell/tablet; skill_feature_magic dbrow
+obj	9123	81_res_pot_share	skill_magic	magic.obj	high	spell/tablet; skill_feature_magic dbrow
+obj	32201	sailing_skillguide_steel_cannon	sailing	sailing.obj	medium	sailing skill guide
+obj	21876	81_wind_surge	skill_magic	magic.obj	high	spell/tablet; skill_feature_magic dbrow
+obj	4645	82_ice_blitz	skill_magic	magic.obj	high	spell/tablet; skill_feature_magic dbrow
+obj	9124	82_magic_imbue	skill_magic	magic.obj	high	spell/tablet; skill_feature_magic dbrow
+obj	4554	82_teleother_falador	skill_magic	magic.obj	high	spell/tablet; skill_feature_magic dbrow
+obj	9125	83_treat_soil	skill_magic	magic.obj	high	spell/tablet; skill_feature_magic dbrow
+obj	4646	84_carrallagar_teleport	skill_magic	magic.obj	high	spell/tablet; skill_feature_magic dbrow
+obj	9126	84_statboost_pot_share	skill_magic	magic.obj	high	spell/tablet; skill_feature_magic dbrow
+obj	9127	85_tele_fish_guild	skill_magic	magic.obj	high	spell/tablet; skill_feature_magic dbrow
+obj	4555	85_teleport_block	skill_magic	magic.obj	high	spell/tablet; skill_feature_magic dbrow
+obj	21877	85_water_surge	skill_magic	magic.obj	high	spell/tablet; skill_feature_magic dbrow
+obj	11149	86_plank_make	skill_magic	magic.obj	high	spell/tablet; skill_feature_magic dbrow
+obj	4647	86_smoke_barrage	skill_magic	magic.obj	high	spell/tablet; skill_feature_magic dbrow
+obj	9128	86_tele_fish_guild_group	skill_magic	magic.obj	high	spell/tablet; skill_feature_magic dbrow
+obj	6567	87_enchant_amulet_lvl6	skill_magic	magic.obj	high	spell/tablet; skill_feature_magic dbrow
+obj	24359	87_enchant_bolt_onyx	skill_magic	magic.obj	high	spell/tablet; skill_feature_magic dbrow
+obj	9129	87_tele_catherby	skill_magic	magic.obj	high	spell/tablet; skill_feature_magic dbrow
+obj	4648	88_shadow_barrage	skill_magic	magic.obj	high	spell/tablet; skill_feature_magic dbrow
+obj	9130	88_tele_catherby_group	skill_magic	magic.obj	high	spell/tablet; skill_feature_magic dbrow
+obj	9131	89_tele_ghorrock	skill_magic	magic.obj	high	spell/tablet; skill_feature_magic dbrow
+obj	4649	90_annakarl_teleport	skill_magic	magic.obj	high	spell/tablet; skill_feature_magic dbrow
+obj	17870	placeholder_qip_soa_phoenix_crossbow_2	skill_combat	combat.obj	high	placeholder of skill_combat obj
+obj	21878	90_earth_surge	skill_magic	magic.obj	high	spell/tablet; skill_feature_magic dbrow
+obj	9132	90_tele_ghorrock_group	skill_magic	magic.obj	high	spell/tablet; skill_feature_magic dbrow
+obj	4556	90_teleother_camelot	skill_magic	magic.obj	high	spell/tablet; skill_feature_magic dbrow
+obj	9133	91_energy_transfer	skill_magic	magic.obj	high	spell/tablet; skill_feature_magic dbrow
+obj	4650	92_blood_barrage	skill_magic	magic.obj	high	spell/tablet; skill_feature_magic dbrow
+obj	9134	92_heal_other	skill_magic	magic.obj	high	spell/tablet; skill_feature_magic dbrow
+obj	19475	93_enchant_amulet_lvl7	skill_magic	magic.obj	high	spell/tablet; skill_feature_magic dbrow
+obj	9135	93_vengeance_other	skill_magic	magic.obj	high	spell/tablet; skill_feature_magic dbrow
+obj	4651	94_ice_barrage	skill_magic	magic.obj	high	spell/tablet; skill_feature_magic dbrow
+obj	9136	94_vengeance	skill_magic	magic.obj	high	spell/tablet; skill_feature_magic dbrow
+obj	21879	95_fire_surge	skill_magic	magic.obj	high	spell/tablet; skill_feature_magic dbrow
+obj	9137	95_heal_group	skill_magic	magic.obj	high	spell/tablet; skill_feature_magic dbrow
+obj	4652	96_ghorrock_teleport	skill_magic	magic.obj	high	spell/tablet; skill_feature_magic dbrow
+obj	11150	96_spellbook_swap	skill_magic	magic.obj	high	spell/tablet; skill_feature_magic dbrow
+obj	26901	abyssalpet	minigames/minigame_gotr	gotr.obj	medium	Abyssal protector is GotR pet
+obj	20459	adamant_parryingdagger_broken	minigames/minigame_warriorsguild	warriorsguild.obj	medium	broken defender; warriors guild
+obj	29458	adamant_seed	skill_farming	farming.obj	low	seed; no user
+obj	30939	aec_mind_mender	quests/quest_shadowsofcustodia	shadowsofcustodia.obj	low	near ids only
+obj	9711	aide_manual	skill_magic	magic.obj	low	aide family; near aide_stick
+obj	9702	aide_stick	skill_magic	magic.obj	medium	used by magic chalk circle seq
+obj	30973	alan_bones	quests/quest_scrambled	scrambled.obj	low	near ids only
+obj	31084	alchemist_ring	general	general.obj	low	collection item; no owner
+obj	9714	altar_icon_dummy	tutorial	tutorial.obj	low	icon dummy; tutor icon family
+obj	30154	amoxliatlpet	areas/area_varlamore	varlamore.obj	low	Moxi pet; Varlamore boss
+obj	30376	amulet_of_kings	general	general.obj	medium	used by general reward dbrow
+obj	29486	amulet_of_magic_cursed	skill_combat	combat.obj	medium	combat gear; skill_combat neighbours
+obj	29804	amulet_of_rancour_recol	skill_combat	combat.obj	medium	combat gear; skill_combat neighbours
+obj	28238	ancient_sceptre_blood_broken	bosses/boss_dt2	dt2.obj	medium	ancient sceptre DT2 reward
+obj	5966	basket_tomato_4	skill_farming	farming.obj	high	cert basket in skill_farming
+obj	33504	ancient_sceptre_blood_trouver_broken	bosses/boss_dt2	dt2.obj	medium	ancient sceptre DT2 reward
+obj	33506	ancient_sceptre_blood_trouver_mangled	bosses/boss_dt2	dt2.obj	medium	ancient sceptre DT2 reward
+obj	28242	ancient_sceptre_ice_broken	bosses/boss_dt2	dt2.obj	medium	ancient sceptre DT2 reward
+obj	33508	ancient_sceptre_ice_trouver_broken	bosses/boss_dt2	dt2.obj	medium	ancient sceptre DT2 reward
+obj	33510	ancient_sceptre_ice_trouver_mangled	bosses/boss_dt2	dt2.obj	medium	ancient sceptre DT2 reward
+obj	28244	ancient_sceptre_shadow_broken	bosses/boss_dt2	dt2.obj	medium	ancient sceptre DT2 reward
+obj	33516	ancient_sceptre_shadow_trouver_broken	bosses/boss_dt2	dt2.obj	medium	ancient sceptre DT2 reward
+obj	33518	ancient_sceptre_shadow_trouver_mangled	bosses/boss_dt2	dt2.obj	medium	ancient sceptre DT2 reward
+obj	28240	ancient_sceptre_smoke_broken	bosses/boss_dt2	dt2.obj	medium	ancient sceptre DT2 reward
+obj	33512	ancient_sceptre_smoke_trouver_broken	bosses/boss_dt2	dt2.obj	medium	ancient sceptre DT2 reward
+obj	33514	ancient_sceptre_smoke_trouver_mangled	bosses/boss_dt2	dt2.obj	medium	ancient sceptre DT2 reward
+obj	33827	ancient_sceptre_trouver_broken	bosses/boss_dt2	dt2.obj	medium	ancient sceptre DT2 reward
+obj	33829	ancient_sceptre_trouver_mangled	bosses/boss_dt2	dt2.obj	medium	ancient sceptre DT2 reward
+obj	13288	antipanties	seasonal	seasonal.obj	low	holiday item
+obj	5992	apple_mush	skill_cooking	cooking.obj	medium	cooking product/guide
+obj	32876	aquanite_tendon	skill_slayer	slayer.obj	medium	slayer monster drop
+obj	29806	aranea_boots	general	general.obj	low	collection item; no owner
+obj	12827	arcane_sigil	skill_combat	combat.obj	medium	combat gear; skill_combat neighbours
+obj	23082	architectural_alliance_lamp	quests/quest_misc	misc.obj	low	quest lamp; no quest folder
+obj	23787	ardougne_knight_body	areas/area_ardougne_east	ardougne_east.obj	low	Ardougne knight set
+obj	23785	ardougne_knight_helm	areas/area_ardougne_east	ardougne_east.obj	low	Ardougne knight set
+obj	23789	ardougne_knight_legs	areas/area_ardougne_east	ardougne_east.obj	low	Ardougne knight set
+obj	23791	ardougne_knight_tabard	areas/area_ardougne_east	ardougne_east.obj	low	Ardougne knight set
+obj	10408	trail_elegant_shirt_male_b	minigames/game_trail	trail.obj	high	trail reward dbrow
+obj	21914	avas_assembler_broken	minigames/minigame_vorkath	vorkath.obj	medium	assembler Vorkath drop
+obj	27359	avas_assembler_masori_broken	minigames/minigame_toa	toa.obj	high	Masori; toa
+obj	27372	avas_assembler_ornament_kit	minigames/minigame_toa	toa.obj	high	Masori; toa
+obj	31454	ball_of_cotton	sailing	sailing.obj	low	sailing salvage guess
+obj	3177	banana_left	general	banana.obj	low	left-handed banana
+obj	5080	bank_icon_dummy	tutorial	tutorial.obj	low	icon dummy; tutor icon family
+obj	22568	bank_tutor_icon_dummy	tutorial	tutorial.obj	low	icon dummy; tutor icon family
+obj	33218	barbarian_knapsack	seasonal	seasonal.obj	high	used by seasonal struct
+obj	33220	barbarian_knapsack_closed	seasonal	seasonal.obj	high	used by seasonal struct
+obj	31255	barnacle_blaster	sailing	sailing.obj	high	used by sailing
+obj	25625	barronite_mace_broken	areas/area_camdozaal	camdozaal.obj	medium	barronite camdozaal
+obj	22603	basalt	areas/area_trollweiss	trollweiss.obj	low	weiss basalt
+obj	24268	basilisk_jaw	skill_slayer	slayer.obj	medium	slayer monster drop
+obj	7939	battle_tortoise_shell	quests/quest_troubledtortugans	troubledtortugans.obj	low	tortoise shell
+obj	25137	beekeeper_boots	general	beekeeper.obj	low	random event outfit
+obj	25135	beekeeper_gloves	general	beekeeper.obj	low	random event outfit
+obj	25129	beekeeper_hat	general	beekeeper.obj	low	random event outfit
+obj	25133	beekeeper_legs	general	beekeeper.obj	low	random event outfit
+obj	25131	beekeeper_top	general	beekeeper.obj	low	random event outfit
+obj	31245	belles_folly_tarnished	sailing	sailing.obj	low	sailing salvage guess
+obj	6737	berzerker_ring	skill_combat	combat.obj	medium	combat gear; skill_combat neighbours
+obj	23108	birthday_cake	seasonal	seasonal.obj	low	holiday item
+obj	11067	black_bracelet	skill_crafting	crafting.obj	low	near bracelet mould
+obj	20076	placeholder_sgs_ornament_kit	minigames/game_trail	trail.obj	high	placeholder of trail obj
+obj	20455	black_parryingdagger_broken	minigames/minigame_warriorsguild	warriorsguild.obj	medium	broken defender; warriors guild
+obj	11862	black_partyhat	seasonal	seasonal.obj	low	holiday item
+obj	1748	cert_dragonhide_black	skill_crafting	crafting.obj	high	cert of crafting hide
+obj	13343	black_santa_hat	seasonal	seasonal.obj	low	holiday item
+obj	1015	black_skirt	areas/varrock	varrock.obj	medium	clothes shop varrock
+obj	29944	blackbird_red	skill_hunter	hunter.obj	medium	bird hunter
+obj	28357	blackstone_fragment	bosses/boss_dt2	dt2.obj	high	Duke Sucellus; near
+obj	28356	blackstone_fragment_active	bosses/boss_dt2	dt2.obj	high	Duke Sucellus; near
+obj	28359	blackstone_fragment_initial	bosses/boss_dt2	dt2.obj	high	Duke Sucellus; near
+obj	6512	blankobject	minigames/game_trail	trail.obj	medium	used by trail dbrows
+obj	24684	blood_altar_note	quests/quest_sinsofthefather	sinsofthefather.obj	medium	myq5 neighbour
+obj	33623	blood_sac	skill_fishing	fishing.obj	low	near leechfin
+obj	31695	blue_crab_meat	quests/quest_crabquest	crabquest.obj	low	crab family
+obj	7406	blue_logs	skill_firemaking	firemaking.obj	medium	coloured logs
+obj	22595	blue_salt	sailing	sailing.obj	medium	used by sailing facilities
+obj	1011	blue_skirt	areas/varrock	varrock.obj	medium	clothes shop varrock
+obj	31128	blueberry_muffin	skill_cooking	cooking.obj	medium	cooking product/guide
+obj	32344	bluefin	skill_cooking	cooking.obj	medium	cooking product/guide
+obj	31251	blunn_hasta	sailing	sailing.obj	low	sailing salvage guess
+obj	22585	bond_tutor_icon_dummy	tutorial	tutorial.obj	low	icon dummy; tutor icon family
+obj	25818	book_of_the_dead	quests/quest_kingdomdivided	kingdomdivided.obj	medium	kingdomdivided scripts
+obj	7162	book_recipie_pie	skill_cooking	cooking.obj	medium	cooking product/guide
+obj	6928	bookindex	interface_book	book.obj	medium	book index
+obj	6929	bookindex1	interface_book	book.obj	medium	book index
+obj	6930	bookindex2	interface_book	book.obj	medium	book index
+obj	6931	bookindex3	interface_book	book.obj	medium	book index
+obj	6932	bookindex4	interface_book	book.obj	medium	book index
+obj	6933	bookindex5	interface_book	book.obj	medium	book index
+obj	6934	bookindex6	interface_book	book.obj	medium	book index
+obj	6935	bookindex7	interface_book	book.obj	medium	book index
+obj	6936	bookindex8	interface_book	book.obj	medium	book index
+obj	6937	bookindex9	interface_book	book.obj	medium	book index
+obj	6938	bookindex10	interface_book	book.obj	medium	book index
+obj	6939	bookindex11	interface_book	book.obj	medium	book index
+obj	6940	bookindex12	interface_book	book.obj	medium	book index
+obj	6941	bookindex13	interface_book	book.obj	medium	book index
+obj	6942	bookindex14	interface_book	book.obj	medium	book index
+obj	6943	bookindex15	interface_book	book.obj	medium	book index
+obj	6944	bookindex16	interface_book	book.obj	medium	book index
+obj	12694	boss_kills_chaosele	minigames/minigame_nightmarezone	nightmarezone.obj	medium	nmz boss; near
+obj	12693	boss_kills_kree	minigames/minigame_nightmarezone	nightmarezone.obj	medium	nmz boss; near
+obj	19662	botanical_pie	skill_cooking	cooking.obj	medium	cooking product/guide
+obj	23002	bottled_dragonbreath	skill_herblore	herblore.obj	low	potion ingredient guess
+obj	33091	bottomless_milk_bucket	quests/quest_idesofmilk	idesofmilk.obj	medium	Ides of Milk reward
+obj	33089	bottomless_milk_bucket_filled	quests/quest_idesofmilk	idesofmilk.obj	medium	Ides of Milk reward

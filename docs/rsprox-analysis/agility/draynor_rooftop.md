@@ -6,7 +6,7 @@ lap, ticks [90]..[155], Agility 4 -> 5 on a normal world. Transcripts:
 session on the index runs the course; indexes 231, 1702 and 1707 are Leagues V
 rev 227 and were not used.
 
-Ours: `skill_agility/scripts/rooftop_draynor.rs2`, test
+Ours: `skill_agility/osrs243/rooftop_draynor.rs2`, test
 `test/agility/draynor_rooftop.lua` (scriptrun, two laps, 17/17 PASS,
 2026-10-25), wire from the tick log plus `TORIRS_SCRIPTRUN_WIRELOG`. Tick-log
 ticks are the wirelog's + 1. Offsets are from O, the engine's face to the

@@ -1,257 +1,257 @@
 type	id	name	home_folder	home_file	confidence	reason
-varc	526	varc_account_summary_playtime	interface_summary	configs/summary.varc	medium	summary sidepanel cs
-varc	1209	varc_actions_filter_type	interface_settings_side	configs/settings_side.varc	low	hotkey settings cs
-varc	383	varc_all_chat_cleared_time	interface_chat	configs/chat.varc	medium	chat clear time cs
-varc	1375	varc_allstar_oculus_hidehint	interface_settings_side	configs/settings_side.varc	low	camera/oculus controls cs
-varc	62	varc_autochat_pause	interface_chat	configs/chat.varc	medium	chat clientscripts
-npc	15564	deadman_chest_zemouregal	minigames/minigame_deadman	configs/deadman.npc	medium	deadman near ids; stem
-varc	51	varc_bank_scrollpos	interface_bank	configs/bank.varc	high	bank clientscripts
-varc	386	varc_bank_wornmode	interface_bank	configs/bank.varc	high	bank clientscripts
-varc	1380	varc_banktags_active_tag	interface_bank	configs/bank.varc	high	bank clientscripts
-varc	1401	varc_banktags_headers_scroll_offset	interface_bank	configs/bank.varc	high	bank clientscripts
-varc	1381	varc_banktags_headers_slot0	interface_bank	configs/bank.varc	high	bank clientscripts
-varc	1382	varc_banktags_headers_slot1	interface_bank	configs/bank.varc	high	bank clientscripts
-varc	1383	varc_banktags_headers_slot2	interface_bank	configs/bank.varc	high	bank clientscripts
-varc	1384	varc_banktags_headers_slot3	interface_bank	configs/bank.varc	high	bank clientscripts
-varc	1385	varc_banktags_headers_slot4	interface_bank	configs/bank.varc	high	bank clientscripts
-varc	1386	varc_banktags_headers_slot5	interface_bank	configs/bank.varc	high	bank clientscripts
-varc	1387	varc_banktags_headers_slot6	interface_bank	configs/bank.varc	high	bank clientscripts
-varc	1388	varc_banktags_headers_slot7	interface_bank	configs/bank.varc	high	bank clientscripts
-varc	1389	varc_banktags_headers_slot8	interface_bank	configs/bank.varc	high	bank clientscripts
-varc	1390	varc_banktags_headers_slot9	interface_bank	configs/bank.varc	high	bank clientscripts
-varc	1391	varc_banktags_headers_slot10	interface_bank	configs/bank.varc	high	bank clientscripts
-varc	1392	varc_banktags_headers_slot11	interface_bank	configs/bank.varc	high	bank clientscripts
-varc	1393	varc_banktags_headers_slot12	interface_bank	configs/bank.varc	high	bank clientscripts
-varc	1394	varc_banktags_headers_slot13	interface_bank	configs/bank.varc	high	bank clientscripts
-varc	1395	varc_banktags_headers_slot14	interface_bank	configs/bank.varc	high	bank clientscripts
-varc	1396	varc_banktags_headers_slot15	interface_bank	configs/bank.varc	high	bank clientscripts
-varc	1397	varc_banktags_headers_slot16	interface_bank	configs/bank.varc	high	bank clientscripts
-varc	1398	varc_banktags_headers_slot17	interface_bank	configs/bank.varc	high	bank clientscripts
-varc	1399	varc_banktags_headers_slot18	interface_bank	configs/bank.varc	high	bank clientscripts
-varc	1400	varc_banktags_headers_slot19	interface_bank	configs/bank.varc	high	bank clientscripts
-varc	1377	varc_banktags_needs_redraw	interface_bank	configs/bank.varc	high	bank clientscripts
-varc	1379	varc_banktags_scrollheight	interface_bank	configs/bank.varc	high	bank clientscripts
-varc	1378	varc_banktags_scrollpos	interface_bank	configs/bank.varc	high	bank clientscripts
-varc	1422	varc_banktags_t0_objicon	interface_bank	configs/bank.varc	high	bank clientscripts
-varc	1432	varc_banktags_t10_objicon	interface_bank	configs/bank.varc	high	bank clientscripts
-varc	1433	varc_banktags_t11_objicon	interface_bank	configs/bank.varc	high	bank clientscripts
-varc	1434	varc_banktags_t12_objicon	interface_bank	configs/bank.varc	high	bank clientscripts
-npc	13168	varlamore_citizen_poor_m_5	areas/area_varlamore	configs/varlamore.npc	high	family and near varlamore
-varc	1435	varc_banktags_t13_objicon	interface_bank	configs/bank.varc	high	bank clientscripts
-varc	1436	varc_banktags_t14_objicon	interface_bank	configs/bank.varc	high	bank clientscripts
-varc	1437	varc_banktags_t15_objicon	interface_bank	configs/bank.varc	high	bank clientscripts
-varc	1438	varc_banktags_t16_objicon	interface_bank	configs/bank.varc	high	bank clientscripts
-varc	1439	varc_banktags_t17_objicon	interface_bank	configs/bank.varc	high	bank clientscripts
-varc	1440	varc_banktags_t18_objicon	interface_bank	configs/bank.varc	high	bank clientscripts
-varc	1441	varc_banktags_t19_objicon	interface_bank	configs/bank.varc	high	bank clientscripts
-varc	1423	varc_banktags_t1_objicon	interface_bank	configs/bank.varc	high	bank clientscripts
-varc	1424	varc_banktags_t2_objicon	interface_bank	configs/bank.varc	high	bank clientscripts
-varc	1425	varc_banktags_t3_objicon	interface_bank	configs/bank.varc	high	bank clientscripts
-varc	1426	varc_banktags_t4_objicon	interface_bank	configs/bank.varc	high	bank clientscripts
-varc	1427	varc_banktags_t5_objicon	interface_bank	configs/bank.varc	high	bank clientscripts
-varc	1428	varc_banktags_t6_objicon	interface_bank	configs/bank.varc	high	bank clientscripts
-varc	1429	varc_banktags_t7_objicon	interface_bank	configs/bank.varc	high	bank clientscripts
-varc	1430	varc_banktags_t8_objicon	interface_bank	configs/bank.varc	high	bank clientscripts
-varc	1431	varc_banktags_t9_objicon	interface_bank	configs/bank.varc	high	bank clientscripts
-varc	985	varc_bcs_overlay_fade	quests/quest_beneathcursedsands	configs/beneathcursedsands.varc	low	stem bcs_
-varc	412	varc_beekeeper_legs_x	macro_beekeeper	configs/macro_beekeeper.varc	medium	beekeeper random event stem
-varc	413	varc_beekeeper_legs_y	macro_beekeeper	configs/macro_beekeeper.varc	medium	beekeeper random event stem
-varc	414	varc_beekeeper_legs_z	macro_beekeeper	configs/macro_beekeeper.varc	medium	beekeeper random event stem
-varc	403	varc_beekeeper_lid_x	macro_beekeeper	configs/macro_beekeeper.varc	medium	beekeeper random event stem
-varc	404	varc_beekeeper_lid_y	macro_beekeeper	configs/macro_beekeeper.varc	medium	beekeeper random event stem
-varc	405	varc_beekeeper_lid_z	macro_beekeeper	configs/macro_beekeeper.varc	medium	beekeeper random event stem
-varc	409	varc_beekeeper_lowermiddle_x	macro_beekeeper	configs/macro_beekeeper.varc	medium	beekeeper random event stem
-varc	410	varc_beekeeper_lowermiddle_y	macro_beekeeper	configs/macro_beekeeper.varc	medium	beekeeper random event stem
-varc	411	varc_beekeeper_lowermiddle_z	macro_beekeeper	configs/macro_beekeeper.varc	medium	beekeeper random event stem
-varc	406	varc_beekeeper_uppermiddle_x	macro_beekeeper	configs/macro_beekeeper.varc	medium	beekeeper random event stem
-varc	407	varc_beekeeper_uppermiddle_y	macro_beekeeper	configs/macro_beekeeper.varc	medium	beekeeper random event stem
-varc	408	varc_beekeeper_uppermiddle_z	macro_beekeeper	configs/macro_beekeeper.varc	medium	beekeeper random event stem
-npc	16435	labrador_black_puppy	quests/quest_ruffsituation	configs/ruffsituation.npc	medium	near puppies in ruffsituation
-varc	1267	varc_bingo_info_maximised	minigames/minigame_bingo	configs/bingo.varc	medium	bingo event stem
-varc	1266	varc_bingo_info_visible	minigames/minigame_bingo	configs/bingo.varc	medium	bingo event stem
-varc	1271	varc_bingo_overlay_height	minigames/minigame_bingo	configs/bingo.varc	medium	bingo event stem
-varc	1270	varc_bingo_overlay_width	minigames/minigame_bingo	configs/bingo.varc	medium	bingo event stem
-varc	1268	varc_bingo_overlay_x	minigames/minigame_bingo	configs/bingo.varc	medium	bingo event stem
-varc	1269	varc_bingo_overlay_y	minigames/minigame_bingo	configs/bingo.varc	medium	bingo event stem
-varc	1261	varc_bingo_selected_grid	minigames/minigame_bingo	configs/bingo.varc	medium	bingo event stem
-varc	1263	varc_bingo_selected_reward_option	minigames/minigame_bingo	configs/bingo.varc	medium	bingo event stem
-varc	1262	varc_bingo_selected_tile	minigames/minigame_bingo	configs/bingo.varc	medium	bingo event stem
-varc	1265	varc_bingo_show_rewards	minigames/minigame_bingo	configs/bingo.varc	medium	bingo event stem
-varc	67	varc_bondif_convert_count_cs	donator	configs/donator.varc	low	bond conversion interface
-varc	68	varc_bondif_convert_perbond_cs	donator	configs/donator.varc	low	bond conversion interface
-varc	202	varc_broadcast_cleared_time	interface_chat	configs/chat.varc	medium	chat clear time cs
-varc	1091	varc_buff_akkha_burn_end	minigames/minigame_toa	configs/toa.varc	medium	ToA buff timer
-varc	1092	varc_buff_akkha_darkness_end	minigames/minigame_toa	configs/toa.varc	medium	ToA buff timer
-varc	1093	varc_buff_akkha_freeze_end	minigames/minigame_toa	configs/toa.varc	medium	ToA buff timer
-varc	484	varc_buff_antifire_start	player	configs/player.varc	medium	potion timer; consumption
-varc	486	varc_buff_antipoison_start	player	configs/player.varc	medium	potion timer; consumption
-varc	1090	varc_buff_apmekens_sight_end	minigames/minigame_toa	configs/toa.varc	medium	ToA buff timer
-varc	384	varc_buff_bar_dodger_update	interface_chrome	configs/chrome.varc	medium	buff bar clientscripts
-varp		varp_torirs_diary_mask_kandarin_elite	interface_diaries	configs/diaries.varp	high	used by diary_award
-varc	1144	varc_buff_bar_exit_cave_debuff_start	interface_chrome	configs/chrome.varc	medium	buff bar clientscripts
-varc	382	varc_buff_bar_tooltip	interface_chrome	configs/chrome.varc	medium	buff bar clientscripts
-varc	1164	varc_buff_bleed_end	skill_combat	configs/combat.varc	medium	combat effect timer
-varc	1013	varc_buff_cannon_decay_start	cannon	configs/cannon.varc	medium	cannon decay
-varc	487	varc_buff_charge_start	skill_magic	configs/magic.varc	medium	spell effect timer
-varc	515	varc_buff_corruption_start	skill_magic	configs/magic.varc	medium	spell effect timer
-varc	1197	varc_buff_deadman_overload_potion_start	minigames/minigame_deadman	configs/deadman.varc	medium	deadman buff
-varc	520	varc_buff_death_charge_active_start	skill_magic	configs/magic.varc	medium	spell effect timer
-varc	519	varc_buff_death_charge_cooldown_start	skill_magic	configs/magic.varc	medium	spell effect timer
-varc	947	varc_buff_desert_damage_start	areas/area_desert	configs/desert.varc	medium	desert heat damage
-varc	1192	varc_buff_doom_on	minigames/minigame_dom	configs/dom.varc	low	doom on; dom stem
-varc	480	varc_buff_dragonfire_shield_start	skill_combat	configs/combat.varc	medium	combat effect timer
-varc	1190	varc_buff_dragonfire_ward_start	skill_combat	configs/combat.varc	medium	combat effect timer
-varc	1206	varc_buff_goading_potion_start	player	configs/player.varc	medium	potion timer; consumption
-varc	489	varc_buff_gwd_altar_start	areas/area_godwars	configs/godwars.varc	medium	godwars altar/nex
-varc	479	varc_buff_imbued_heart_start	skill_magic	configs/magic.varc	medium	spell effect timer
-varc	1184	varc_buff_league_guardian_active_duration	seasonal	configs/seasonal.varc	medium	league buff
-varc	1183	varc_buff_league_guardian_active_start	seasonal	configs/seasonal.varc	medium	league buff
-varc	1186	varc_buff_league_undying_retribution_duration	seasonal	configs/seasonal.varc	medium	league buff
-varc	1185	varc_buff_league_undying_retribution_start	seasonal	configs/seasonal.varc	medium	league buff
-varc	488	varc_buff_magic_imbue_start	skill_magic	configs/magic.varc	medium	spell effect timer
-varc	982	varc_buff_mark_of_darkness_duration	skill_magic	configs/magic.varc	medium	spell effect timer
-varc	516	varc_buff_mark_of_darkness_start	skill_magic	configs/magic.varc	medium	spell effect timer
-varc	1089	varc_buff_midraidloot_stats_start	minigames/minigame_toa	configs/toa.varc	medium	ToA buff timer
-varc	483	varc_buff_overload_start	player	configs/player.varc	medium	potion timer; consumption
-varc	476	varc_buff_player_frozen_time	skill_magic	configs/magic.varc	medium	spell effect timer
-varc	950	varc_buff_player_nex_prison	areas/area_godwars	configs/godwars.varc	medium	godwars altar/nex
-varc	951	varc_buff_player_nex_sacrifice	areas/area_godwars	configs/godwars.varc	medium	godwars altar/nex
-varc	952	varc_buff_player_nex_virus	areas/area_godwars	configs/godwars.varc	medium	godwars altar/nex
-varc	1193	varc_buff_pmoon_on	quests/quest_perilousmoons	configs/perilousmoons.varc	low	pmoon stem
-varc	983	varc_buff_poison_damage_timer_start	skill_combat	configs/combat.varc	medium	combat effect timer
-varc	482	varc_buff_prayer_enhance_start	player	configs/player.varc	medium	potion timer; consumption
-varc	1200	varc_buff_prayer_regeneration_start	player	configs/player.varc	medium	potion timer; consumption
-varc	1188	varc_buff_rat_boss_food_pile_start	general	configs/general.varc	low	rat boss food pile; no folder
-varc	1147	varc_buff_resurrection_active_duration	skill_magic	configs/magic.varc	medium	spell effect timer
-varc	524	varc_buff_resurrection_active_start	skill_magic	configs/magic.varc	medium	spell effect timer
-varc	523	varc_buff_resurrection_cooldown_start	skill_magic	configs/magic.varc	medium	spell effect timer
-varc	1321	varc_buff_sailing_speedboost_timer_start	sailing	configs/sailing.varc	high	sailing stem
-varc	1320	varc_buff_sailing_trim_timer_start	sailing	configs/sailing.varc	high	sailing stem
-varc	1319	varc_buff_sailing_winds_timer_start	sailing	configs/sailing.varc	high	sailing stem
-varc	518	varc_buff_shadow_veil_active_start	skill_magic	configs/magic.varc	medium	spell effect timer
-varc	517	varc_buff_shadow_veil_cooldown_start	skill_magic	configs/magic.varc	medium	spell effect timer
-varc	475	varc_buff_sire_stun_start	bosses/boss_abyssal_sire	configs/abyssal_sire.varc	medium	sire stun
-varc	477	varc_buff_sotd_special_start	skill_combat	configs/combat.varc	medium	combat effect timer
-varc	481	varc_buff_stamina_potion_start	player	configs/player.varc	medium	potion timer; consumption
-varc	1174	varc_buff_star_on	minigames/game_shootingstars	configs/shootingstars.varc	medium	star buff
-varp	3421	varp_bcs_primary	quests/quest_beneathcursedsands	configs/beneathcursedsands.varp	high	bcs varbits and near
-varc	1088	varc_buff_statrenewal_start	minigames/minigame_toa	configs/toa.varc	medium	ToA buff timer
-varc	485	varc_buff_super_antifire_start	player	configs/player.varc	medium	potion timer; consumption
-varc	1258	varc_buff_surge_potion_start	player	configs/player.varc	medium	potion timer; consumption
-varc	1097	varc_buff_toa_midraidloot_energy_end	minigames/minigame_toa	configs/toa.varc	medium	ToA buff timer
-varc	1095	varc_buff_toa_midraidloot_healing_end	minigames/minigame_toa	configs/toa.varc	medium	ToA buff timer
-varc	1096	varc_buff_toa_midraidloot_prayer_end	minigames/minigame_toa	configs/toa.varc	medium	ToA buff timer
-varc	1098	varc_buff_toa_midraidloot_stats_end	minigames/minigame_toa	configs/toa.varc	medium	ToA buff timer
-varc	478	varc_buff_vengeance_cast_start	skill_magic	configs/magic.varc	medium	spell effect timer
-varc	522	varc_buff_ward_of_arceuus_active_start	skill_magic	configs/magic.varc	medium	spell effect timer
-varc	521	varc_buff_ward_of_arceuus_cooldown_start	skill_magic	configs/magic.varc	medium	spell effect timer
-varc	1191	varc_buff_wyvern_shield_end	skill_combat	configs/combat.varc	medium	combat effect timer
-varc	1094	varc_buff_zebak_bleed_end	minigames/minigame_toa	configs/toa.varc	medium	ToA buff timer
-varc	529	varc_ca_boss_scrollpos	interface_combat_achievements	configs/combat_achievements.varc	high	ca clientscripts
-varc	528	varc_ca_ctrl_hit	interface_combat_achievements	configs/combat_achievements.varc	high	ca clientscripts
-varc	74	varc_camera_zoom_big	interface_settings_side	configs/settings_side.varc	medium	zoom settings cs
-varc	1341	varc_camera_zoom_big_max	interface_settings_side	configs/settings_side.varc	medium	zoom settings cs
-varc	1340	varc_camera_zoom_big_min	interface_settings_side	configs/settings_side.varc	medium	zoom settings cs
-varc	75	varc_camera_zoom_mouse_enabled	interface_settings_side	configs/settings_side.varc	medium	zoom settings cs
-varc	73	varc_camera_zoom_small	interface_settings_side	configs/settings_side.varc	medium	zoom settings cs
-varc	1339	varc_camera_zoom_small_max	interface_settings_side	configs/settings_side.varc	medium	zoom settings cs
-varc	1338	varc_camera_zoom_small_min	interface_settings_side	configs/settings_side.varc	medium	zoom settings cs
-varc	1505	varc_castle_drakan_world_map_x	areas/area_castle_drakan	configs/castle_drakan.varc	high	stem and worldmap cs
-varc	1506	varc_castle_drakan_world_map_y	areas/area_castle_drakan	configs/castle_drakan.varc	high	stem and worldmap cs
-varc	47	varc_chat_alert_clan	interface_chat	configs/chat.varc	medium	chat clientscripts
-varc	438	varc_chat_alert_friendschat	interface_chat	configs/chat.varc	medium	chat clientscripts
-varc	44	varc_chat_alert_game	interface_chat	configs/chat.varc	medium	chat clientscripts
-varc	46	varc_chat_alert_private	interface_chat	configs/chat.varc	medium	chat clientscripts
-varc	45	varc_chat_alert_public	interface_chat	configs/chat.varc	medium	chat clientscripts
-varc	48	varc_chat_alert_trade	interface_chat	configs/chat.varc	medium	chat clientscripts
-varc	223	varc_chat_background_invisible_timeout	interface_chat	configs/chat.varc	medium	chat clientscripts
-varc	65	varc_chat_force_chatbox_rebuild	interface_chat	configs/chat.varc	medium	chat clientscripts
-varc	42	varc_chat_highlight	interface_chat	configs/chat.varc	medium	chat clientscripts
-varc	980	varc_chat_inittime	interface_chat	configs/chat.varc	medium	chat clientscripts
-varc	57	varc_chat_lastalertcheck	interface_chat	configs/chat.varc	medium	chat clientscripts
-varc	55	varc_chat_lastbroadcast_time	interface_chat	configs/chat.varc	medium	chat clientscripts
-varc	61	varc_chat_lastoutput	interface_chat	configs/chat.varc	medium	chat clientscripts
-varc	1112	varc_chat_lastrebuild	interface_chat	configs/chat.varc	medium	chat clientscripts
-varc	7	varc_chat_lastscrollpos	interface_chat	configs/chat.varc	medium	chat clientscripts
-varc	8	varc_chat_lastscrollsize	interface_chat	configs/chat.varc	medium	chat clientscripts
-varc	60	varc_chat_tabfeedbackspam	interface_chat	configs/chat.varc	medium	chat clientscripts
-varc	41	varc_chat_view	interface_chat	configs/chat.varc	medium	chat clientscripts
-varc	196	varc_chat_view_saved	interface_chat	configs/chat.varc	medium	chat clientscripts
-varc	945	varc_chatbox_mode	interface_chat	configs/chat.varc	medium	chat clientscripts
-varc	206	varc_chatchannel_current_previoussort	interface_friends	configs/friends.varc	high	friends clientscripts
-varc	185	varc_chatchannel_current_sort	interface_friends	configs/friends.varc	high	friends clientscripts
-varc	186	varc_chatchannel_setup_sort	interface_friends	configs/friends.varc	high	friends clientscripts
-varc	3	varc_chatout_readpos	interface_chat	configs/chat.varc	medium	chat clientscripts
-varc	4	varc_chatout_writepos	interface_chat	configs/chat.varc	medium	chat clientscripts
-varc	453	varc_clan_board_sort	interface_friends	configs/friends.varc	medium	clan clientscripts
-varc	454	varc_clan_button_pressed	interface_friends	configs/friends.varc	medium	clan clientscripts
-varc	440	varc_clan_chat_cleared_time	interface_chat	configs/chat.varc	medium	chat clear time cs
-varc	1080	varc_clan_if_count_shown	interface_friends	configs/friends.varc	medium	clan clientscripts
-varc	441	varc_clan_lastclansearch_00	interface_friends	configs/friends.varc	medium	clan clientscripts
-varc	442	varc_clan_lastclansearch_01	interface_friends	configs/friends.varc	medium	clan clientscripts
-varc	443	varc_clan_lastclansearch_02	interface_friends	configs/friends.varc	medium	clan clientscripts
-varc	444	varc_clan_lastclansearch_03	interface_friends	configs/friends.varc	medium	clan clientscripts
-varc	445	varc_clan_lastclansearch_04	interface_friends	configs/friends.varc	medium	clan clientscripts
-varc	446	varc_clan_lastclansearch_05	interface_friends	configs/friends.varc	medium	clan clientscripts
-varc	447	varc_clan_lastclansearch_06	interface_friends	configs/friends.varc	medium	clan clientscripts
-varc	448	varc_clan_lastclansearch_07	interface_friends	configs/friends.varc	medium	clan clientscripts
-varc	449	varc_clan_lastclansearch_08	interface_friends	configs/friends.varc	medium	clan clientscripts
-varc	450	varc_clan_lastclansearch_09	interface_friends	configs/friends.varc	medium	clan clientscripts
-varc	451	varc_clan_lastclansearch_10	interface_friends	configs/friends.varc	medium	clan clientscripts
-varc	452	varc_clan_lastclansearch_11	interface_friends	configs/friends.varc	medium	clan clientscripts
-varc	455	varc_clan_piano_last_key_time	areas/area_clan_hall	configs/clan_hall.varc	low	clan hall piano
-varc	59	varc_clanwars_opponentchangetime	minigames/game_clanwars	configs/clanwars.varc	medium	clanwars cs
-varc	375	varc_clock_last_update	player	configs/player.varc	low	clock_set cs reaches player
-varc	1245	varc_collection_has_been_loaded_before	interface_collection	configs/collection.varc	high	collection clientscripts
-varc	1246	varc_collection_has_been_moved	interface_collection	configs/collection.varc	high	collection clientscripts
-varc	1242	varc_collection_height	interface_collection	configs/collection.varc	high	collection clientscripts
-varc	1249	varc_collection_overview_has_been_moved	interface_collection	configs/collection.varc	high	collection clientscripts
-varc	1247	varc_collection_overview_x	interface_collection	configs/collection.varc	high	collection clientscripts
-varc	1248	varc_collection_overview_y	interface_collection	configs/collection.varc	high	collection clientscripts
-varc	1241	varc_collection_width	interface_collection	configs/collection.varc	high	collection clientscripts
-varc	1243	varc_collection_x	interface_collection	configs/collection.varc	high	collection clientscripts
-varc	1244	varc_collection_y	interface_collection	configs/collection.varc	high	collection clientscripts
-varc	1196	varc_colosseum_intermission_2_tab	minigames/minigame_colosseum	configs/colosseum.varc	high	colosseum stem and cs
-varc	1195	varc_colosseum_reward_chest_2_tab	minigames/minigame_colosseum	configs/colosseum.varc	high	colosseum stem and cs
-varc	1194	varc_colosseum_selected_modifier_client	minigames/minigame_colosseum	configs/colosseum.varc	high	colosseum stem and cs
-varc	53	varc_combat_insidewilderness	areas/area_wilderness	configs/wilderness.varc	medium	wilderness pvp icons cs
-varc	52	varc_combat_level	interface_summary	configs/summary.varc	medium	summary cs
-varc	1113	varc_combination_lock_value_0	quests/quest_ribbitingtale	configs/ribbitingtale.varc	high	ribbiting tale cs
-varc	1114	varc_combination_lock_value_1	quests/quest_ribbitingtale	configs/ribbitingtale.varc	high	ribbiting tale cs
-varc	1115	varc_combination_lock_value_2	quests/quest_ribbitingtale	configs/ribbitingtale.varc	high	ribbiting tale cs
-varc	1116	varc_combination_lock_value_3	quests/quest_ribbitingtale	configs/ribbitingtale.varc	high	ribbiting tale cs
-varc	1117	varc_combination_lock_value_4	quests/quest_ribbitingtale	configs/ribbitingtale.varc	high	ribbiting tale cs
-varc	1118	varc_combination_lock_value_5	quests/quest_ribbitingtale	configs/ribbitingtale.varc	high	ribbiting tale cs
-varc	1008	varc_cr_active_module	interface_questjournal	configs/questjournal.varc	low	quest suggest ui
-varc	1002	varc_cr_quests_ui_awaiting_data	interface_questjournal	configs/questjournal.varc	low	quest suggest ui
-varc	1004	varc_cr_quests_ui_clicked_recommendation_index	interface_questjournal	configs/questjournal.varc	low	quest suggest ui
-varc	1001	varc_cr_quests_ui_recommendations_list_built	interface_questjournal	configs/questjournal.varc	low	quest suggest ui
-varc	1005	varc_cr_quests_ui_tab_all_start_id	interface_questjournal	configs/questjournal.varc	low	quest suggest ui
-varc	1006	varc_cr_quests_ui_tab_free_start_id	interface_questjournal	configs/questjournal.varc	low	quest suggest ui
-varc	1007	varc_cr_ui_open	interface_questjournal	configs/questjournal.varc	low	quest suggest ui
-varc	1012	varc_cr_ui_window_height	interface_questjournal	configs/questjournal.varc	low	quest suggest ui
-varc	1011	varc_cr_ui_window_width	interface_questjournal	configs/questjournal.varc	low	quest suggest ui
-varc	1009	varc_cr_ui_window_x	interface_questjournal	configs/questjournal.varc	low	quest suggest ui
-varc	1010	varc_cr_ui_window_y	interface_questjournal	configs/questjournal.varc	low	quest suggest ui
-varc	990	varc_crafting_listening	skill_crafting	configs/crafting.varc	medium	crafting cs
-varc	1189	varc_crm_overlay_active	interface_chrome	configs/chrome.varc	low	overlay cs
-varc	460	varc_dbg_stat_boosts_hud_debug_enabled	interface_settings_side	configs/settings_side.varc	medium	stat boosts hud debug
-varc	78	varc_deadman_insidesafezone	minigames/minigame_deadman	configs/deadman.varc	medium	deadman stem
-varc	365	varc_deadman_loot_value0	minigames/minigame_deadman	configs/deadman.varc	medium	deadman stem
-varc	366	varc_deadman_loot_value1	minigames/minigame_deadman	configs/deadman.varc	medium	deadman stem
-varc	367	varc_deadman_loot_value2	minigames/minigame_deadman	configs/deadman.varc	medium	deadman stem
-varc	368	varc_deadman_loot_value3	minigames/minigame_deadman	configs/deadman.varc	medium	deadman stem
-varc	369	varc_deadman_loot_value4	minigames/minigame_deadman	configs/deadman.varc	medium	deadman stem
-varc	221	varc_deadman_timer_previous	minigames/minigame_deadman	configs/deadman.varc	medium	deadman stem
-varc	195	varc_deadman_xp_remaining	minigames/minigame_deadman	configs/deadman.varc	medium	deadman stem
-varc	139	varc_deadmanprotect_tab	minigames/minigame_deadman	configs/deadman.varc	medium	deadman stem
-varc	1119	varc_directional_lock_input	minigames/game_trail	configs/trail.varc	low	lock puzzle; clue guess
-varc	1120	varc_directional_lock_length	minigames/game_trail	configs/trail.varc	low	lock puzzle; clue guess
-varc	435	varc_displayname_input_listening	interface_account	configs/account.varc	medium	display name menu cs
-varp	4851	varp_worn_item_bonus3	interface_equipment	configs/equipment.varp	high	family worn_item_bonus
-varc	229	varc_displayname_lookup	interface_account	configs/account.varc	medium	display name menu cs
-varc	1595	varc_displayname_menu_changedname	interface_account	configs/account.varc	medium	display name menu cs
-varc	1591	varc_displayname_menu_changetime	interface_account	configs/account.varc	medium	display name menu cs
-varc	1593	varc_displayname_menu_countchecks	interface_account	configs/account.varc	medium	display name menu cs
-varc	1589	varc_displayname_menu_edittime	interface_account	configs/account.varc	medium	display name menu cs
-varc	1588	varc_displayname_menu_input	interface_account	configs/account.varc	medium	display name menu cs
+varc	526	varc_account_summary_playtime	interface_summary	summary.varc	medium	summary sidepanel cs
+varc	1209	varc_actions_filter_type	interface_settings_side	settings_side.varc	low	hotkey settings cs
+varc	383	varc_all_chat_cleared_time	interface_chat	chat.varc	medium	chat clear time cs
+varc	1375	varc_allstar_oculus_hidehint	interface_settings_side	settings_side.varc	low	camera/oculus controls cs
+varc	62	varc_autochat_pause	interface_chat	chat.varc	medium	chat clientscripts
+npc	15564	deadman_chest_zemouregal	minigames/minigame_deadman	deadman.npc	medium	deadman near ids; stem
+varc	51	varc_bank_scrollpos	interface_bank	bank.varc	high	bank clientscripts
+varc	386	varc_bank_wornmode	interface_bank	bank.varc	high	bank clientscripts
+varc	1380	varc_banktags_active_tag	interface_bank	bank.varc	high	bank clientscripts
+varc	1401	varc_banktags_headers_scroll_offset	interface_bank	bank.varc	high	bank clientscripts
+varc	1381	varc_banktags_headers_slot0	interface_bank	bank.varc	high	bank clientscripts
+varc	1382	varc_banktags_headers_slot1	interface_bank	bank.varc	high	bank clientscripts
+varc	1383	varc_banktags_headers_slot2	interface_bank	bank.varc	high	bank clientscripts
+varc	1384	varc_banktags_headers_slot3	interface_bank	bank.varc	high	bank clientscripts
+varc	1385	varc_banktags_headers_slot4	interface_bank	bank.varc	high	bank clientscripts
+varc	1386	varc_banktags_headers_slot5	interface_bank	bank.varc	high	bank clientscripts
+varc	1387	varc_banktags_headers_slot6	interface_bank	bank.varc	high	bank clientscripts
+varc	1388	varc_banktags_headers_slot7	interface_bank	bank.varc	high	bank clientscripts
+varc	1389	varc_banktags_headers_slot8	interface_bank	bank.varc	high	bank clientscripts
+varc	1390	varc_banktags_headers_slot9	interface_bank	bank.varc	high	bank clientscripts
+varc	1391	varc_banktags_headers_slot10	interface_bank	bank.varc	high	bank clientscripts
+varc	1392	varc_banktags_headers_slot11	interface_bank	bank.varc	high	bank clientscripts
+varc	1393	varc_banktags_headers_slot12	interface_bank	bank.varc	high	bank clientscripts
+varc	1394	varc_banktags_headers_slot13	interface_bank	bank.varc	high	bank clientscripts
+varc	1395	varc_banktags_headers_slot14	interface_bank	bank.varc	high	bank clientscripts
+varc	1396	varc_banktags_headers_slot15	interface_bank	bank.varc	high	bank clientscripts
+varc	1397	varc_banktags_headers_slot16	interface_bank	bank.varc	high	bank clientscripts
+varc	1398	varc_banktags_headers_slot17	interface_bank	bank.varc	high	bank clientscripts
+varc	1399	varc_banktags_headers_slot18	interface_bank	bank.varc	high	bank clientscripts
+varc	1400	varc_banktags_headers_slot19	interface_bank	bank.varc	high	bank clientscripts
+varc	1377	varc_banktags_needs_redraw	interface_bank	bank.varc	high	bank clientscripts
+varc	1379	varc_banktags_scrollheight	interface_bank	bank.varc	high	bank clientscripts
+varc	1378	varc_banktags_scrollpos	interface_bank	bank.varc	high	bank clientscripts
+varc	1422	varc_banktags_t0_objicon	interface_bank	bank.varc	high	bank clientscripts
+varc	1432	varc_banktags_t10_objicon	interface_bank	bank.varc	high	bank clientscripts
+varc	1433	varc_banktags_t11_objicon	interface_bank	bank.varc	high	bank clientscripts
+varc	1434	varc_banktags_t12_objicon	interface_bank	bank.varc	high	bank clientscripts
+npc	13168	varlamore_citizen_poor_m_5	areas/area_varlamore	varlamore.npc	high	family and near varlamore
+varc	1435	varc_banktags_t13_objicon	interface_bank	bank.varc	high	bank clientscripts
+varc	1436	varc_banktags_t14_objicon	interface_bank	bank.varc	high	bank clientscripts
+varc	1437	varc_banktags_t15_objicon	interface_bank	bank.varc	high	bank clientscripts
+varc	1438	varc_banktags_t16_objicon	interface_bank	bank.varc	high	bank clientscripts
+varc	1439	varc_banktags_t17_objicon	interface_bank	bank.varc	high	bank clientscripts
+varc	1440	varc_banktags_t18_objicon	interface_bank	bank.varc	high	bank clientscripts
+varc	1441	varc_banktags_t19_objicon	interface_bank	bank.varc	high	bank clientscripts
+varc	1423	varc_banktags_t1_objicon	interface_bank	bank.varc	high	bank clientscripts
+varc	1424	varc_banktags_t2_objicon	interface_bank	bank.varc	high	bank clientscripts
+varc	1425	varc_banktags_t3_objicon	interface_bank	bank.varc	high	bank clientscripts
+varc	1426	varc_banktags_t4_objicon	interface_bank	bank.varc	high	bank clientscripts
+varc	1427	varc_banktags_t5_objicon	interface_bank	bank.varc	high	bank clientscripts
+varc	1428	varc_banktags_t6_objicon	interface_bank	bank.varc	high	bank clientscripts
+varc	1429	varc_banktags_t7_objicon	interface_bank	bank.varc	high	bank clientscripts
+varc	1430	varc_banktags_t8_objicon	interface_bank	bank.varc	high	bank clientscripts
+varc	1431	varc_banktags_t9_objicon	interface_bank	bank.varc	high	bank clientscripts
+varc	985	varc_bcs_overlay_fade	quests/quest_beneathcursedsands	beneathcursedsands.varc	low	stem bcs_
+varc	412	varc_beekeeper_legs_x	macro_beekeeper	macro_beekeeper.varc	medium	beekeeper random event stem
+varc	413	varc_beekeeper_legs_y	macro_beekeeper	macro_beekeeper.varc	medium	beekeeper random event stem
+varc	414	varc_beekeeper_legs_z	macro_beekeeper	macro_beekeeper.varc	medium	beekeeper random event stem
+varc	403	varc_beekeeper_lid_x	macro_beekeeper	macro_beekeeper.varc	medium	beekeeper random event stem
+varc	404	varc_beekeeper_lid_y	macro_beekeeper	macro_beekeeper.varc	medium	beekeeper random event stem
+varc	405	varc_beekeeper_lid_z	macro_beekeeper	macro_beekeeper.varc	medium	beekeeper random event stem
+varc	409	varc_beekeeper_lowermiddle_x	macro_beekeeper	macro_beekeeper.varc	medium	beekeeper random event stem
+varc	410	varc_beekeeper_lowermiddle_y	macro_beekeeper	macro_beekeeper.varc	medium	beekeeper random event stem
+varc	411	varc_beekeeper_lowermiddle_z	macro_beekeeper	macro_beekeeper.varc	medium	beekeeper random event stem
+varc	406	varc_beekeeper_uppermiddle_x	macro_beekeeper	macro_beekeeper.varc	medium	beekeeper random event stem
+varc	407	varc_beekeeper_uppermiddle_y	macro_beekeeper	macro_beekeeper.varc	medium	beekeeper random event stem
+varc	408	varc_beekeeper_uppermiddle_z	macro_beekeeper	macro_beekeeper.varc	medium	beekeeper random event stem
+npc	16435	labrador_black_puppy	quests/quest_ruffsituation	ruffsituation.npc	medium	near puppies in ruffsituation
+varc	1267	varc_bingo_info_maximised	minigames/minigame_bingo	bingo.varc	medium	bingo event stem
+varc	1266	varc_bingo_info_visible	minigames/minigame_bingo	bingo.varc	medium	bingo event stem
+varc	1271	varc_bingo_overlay_height	minigames/minigame_bingo	bingo.varc	medium	bingo event stem
+varc	1270	varc_bingo_overlay_width	minigames/minigame_bingo	bingo.varc	medium	bingo event stem
+varc	1268	varc_bingo_overlay_x	minigames/minigame_bingo	bingo.varc	medium	bingo event stem
+varc	1269	varc_bingo_overlay_y	minigames/minigame_bingo	bingo.varc	medium	bingo event stem
+varc	1261	varc_bingo_selected_grid	minigames/minigame_bingo	bingo.varc	medium	bingo event stem
+varc	1263	varc_bingo_selected_reward_option	minigames/minigame_bingo	bingo.varc	medium	bingo event stem
+varc	1262	varc_bingo_selected_tile	minigames/minigame_bingo	bingo.varc	medium	bingo event stem
+varc	1265	varc_bingo_show_rewards	minigames/minigame_bingo	bingo.varc	medium	bingo event stem
+varc	67	varc_bondif_convert_count_cs	donator	donator.varc	low	bond conversion interface
+varc	68	varc_bondif_convert_perbond_cs	donator	donator.varc	low	bond conversion interface
+varc	202	varc_broadcast_cleared_time	interface_chat	chat.varc	medium	chat clear time cs
+varc	1091	varc_buff_akkha_burn_end	minigames/minigame_toa	toa.varc	medium	ToA buff timer
+varc	1092	varc_buff_akkha_darkness_end	minigames/minigame_toa	toa.varc	medium	ToA buff timer
+varc	1093	varc_buff_akkha_freeze_end	minigames/minigame_toa	toa.varc	medium	ToA buff timer
+varc	484	varc_buff_antifire_start	player	player.varc	medium	potion timer; consumption
+varc	486	varc_buff_antipoison_start	player	player.varc	medium	potion timer; consumption
+varc	1090	varc_buff_apmekens_sight_end	minigames/minigame_toa	toa.varc	medium	ToA buff timer
+varc	384	varc_buff_bar_dodger_update	interface_chrome	chrome.varc	medium	buff bar clientscripts
+varp		varp_torirs_diary_mask_kandarin_elite	interface_diaries	diaries.varp	high	used by diary_award
+varc	1144	varc_buff_bar_exit_cave_debuff_start	interface_chrome	chrome.varc	medium	buff bar clientscripts
+varc	382	varc_buff_bar_tooltip	interface_chrome	chrome.varc	medium	buff bar clientscripts
+varc	1164	varc_buff_bleed_end	skill_combat	combat.varc	medium	combat effect timer
+varc	1013	varc_buff_cannon_decay_start	cannon	cannon.varc	medium	cannon decay
+varc	487	varc_buff_charge_start	skill_magic	magic.varc	medium	spell effect timer
+varc	515	varc_buff_corruption_start	skill_magic	magic.varc	medium	spell effect timer
+varc	1197	varc_buff_deadman_overload_potion_start	minigames/minigame_deadman	deadman.varc	medium	deadman buff
+varc	520	varc_buff_death_charge_active_start	skill_magic	magic.varc	medium	spell effect timer
+varc	519	varc_buff_death_charge_cooldown_start	skill_magic	magic.varc	medium	spell effect timer
+varc	947	varc_buff_desert_damage_start	areas/area_desert	desert.varc	medium	desert heat damage
+varc	1192	varc_buff_doom_on	minigames/minigame_dom	dom.varc	low	doom on; dom stem
+varc	480	varc_buff_dragonfire_shield_start	skill_combat	combat.varc	medium	combat effect timer
+varc	1190	varc_buff_dragonfire_ward_start	skill_combat	combat.varc	medium	combat effect timer
+varc	1206	varc_buff_goading_potion_start	player	player.varc	medium	potion timer; consumption
+varc	489	varc_buff_gwd_altar_start	areas/area_godwars	godwars.varc	medium	godwars altar/nex
+varc	479	varc_buff_imbued_heart_start	skill_magic	magic.varc	medium	spell effect timer
+varc	1184	varc_buff_league_guardian_active_duration	seasonal	seasonal.varc	medium	league buff
+varc	1183	varc_buff_league_guardian_active_start	seasonal	seasonal.varc	medium	league buff
+varc	1186	varc_buff_league_undying_retribution_duration	seasonal	seasonal.varc	medium	league buff
+varc	1185	varc_buff_league_undying_retribution_start	seasonal	seasonal.varc	medium	league buff
+varc	488	varc_buff_magic_imbue_start	skill_magic	magic.varc	medium	spell effect timer
+varc	982	varc_buff_mark_of_darkness_duration	skill_magic	magic.varc	medium	spell effect timer
+varc	516	varc_buff_mark_of_darkness_start	skill_magic	magic.varc	medium	spell effect timer
+varc	1089	varc_buff_midraidloot_stats_start	minigames/minigame_toa	toa.varc	medium	ToA buff timer
+varc	483	varc_buff_overload_start	player	player.varc	medium	potion timer; consumption
+varc	476	varc_buff_player_frozen_time	skill_magic	magic.varc	medium	spell effect timer
+varc	950	varc_buff_player_nex_prison	areas/area_godwars	godwars.varc	medium	godwars altar/nex
+varc	951	varc_buff_player_nex_sacrifice	areas/area_godwars	godwars.varc	medium	godwars altar/nex
+varc	952	varc_buff_player_nex_virus	areas/area_godwars	godwars.varc	medium	godwars altar/nex
+varc	1193	varc_buff_pmoon_on	quests/quest_perilousmoons	perilousmoons.varc	low	pmoon stem
+varc	983	varc_buff_poison_damage_timer_start	skill_combat	combat.varc	medium	combat effect timer
+varc	482	varc_buff_prayer_enhance_start	player	player.varc	medium	potion timer; consumption
+varc	1200	varc_buff_prayer_regeneration_start	player	player.varc	medium	potion timer; consumption
+varc	1188	varc_buff_rat_boss_food_pile_start	general	general.varc	low	rat boss food pile; no folder
+varc	1147	varc_buff_resurrection_active_duration	skill_magic	magic.varc	medium	spell effect timer
+varc	524	varc_buff_resurrection_active_start	skill_magic	magic.varc	medium	spell effect timer
+varc	523	varc_buff_resurrection_cooldown_start	skill_magic	magic.varc	medium	spell effect timer
+varc	1321	varc_buff_sailing_speedboost_timer_start	sailing	sailing.varc	high	sailing stem
+varc	1320	varc_buff_sailing_trim_timer_start	sailing	sailing.varc	high	sailing stem
+varc	1319	varc_buff_sailing_winds_timer_start	sailing	sailing.varc	high	sailing stem
+varc	518	varc_buff_shadow_veil_active_start	skill_magic	magic.varc	medium	spell effect timer
+varc	517	varc_buff_shadow_veil_cooldown_start	skill_magic	magic.varc	medium	spell effect timer
+varc	475	varc_buff_sire_stun_start	bosses/boss_abyssal_sire	abyssal_sire.varc	medium	sire stun
+varc	477	varc_buff_sotd_special_start	skill_combat	combat.varc	medium	combat effect timer
+varc	481	varc_buff_stamina_potion_start	player	player.varc	medium	potion timer; consumption
+varc	1174	varc_buff_star_on	minigames/game_shootingstars	shootingstars.varc	medium	star buff
+varp	3421	varp_bcs_primary	quests/quest_beneathcursedsands	beneathcursedsands.varp	high	bcs varbits and near
+varc	1088	varc_buff_statrenewal_start	minigames/minigame_toa	toa.varc	medium	ToA buff timer
+varc	485	varc_buff_super_antifire_start	player	player.varc	medium	potion timer; consumption
+varc	1258	varc_buff_surge_potion_start	player	player.varc	medium	potion timer; consumption
+varc	1097	varc_buff_toa_midraidloot_energy_end	minigames/minigame_toa	toa.varc	medium	ToA buff timer
+varc	1095	varc_buff_toa_midraidloot_healing_end	minigames/minigame_toa	toa.varc	medium	ToA buff timer
+varc	1096	varc_buff_toa_midraidloot_prayer_end	minigames/minigame_toa	toa.varc	medium	ToA buff timer
+varc	1098	varc_buff_toa_midraidloot_stats_end	minigames/minigame_toa	toa.varc	medium	ToA buff timer
+varc	478	varc_buff_vengeance_cast_start	skill_magic	magic.varc	medium	spell effect timer
+varc	522	varc_buff_ward_of_arceuus_active_start	skill_magic	magic.varc	medium	spell effect timer
+varc	521	varc_buff_ward_of_arceuus_cooldown_start	skill_magic	magic.varc	medium	spell effect timer
+varc	1191	varc_buff_wyvern_shield_end	skill_combat	combat.varc	medium	combat effect timer
+varc	1094	varc_buff_zebak_bleed_end	minigames/minigame_toa	toa.varc	medium	ToA buff timer
+varc	529	varc_ca_boss_scrollpos	interface_combat_achievements	combat_achievements.varc	high	ca clientscripts
+varc	528	varc_ca_ctrl_hit	interface_combat_achievements	combat_achievements.varc	high	ca clientscripts
+varc	74	varc_camera_zoom_big	interface_settings_side	settings_side.varc	medium	zoom settings cs
+varc	1341	varc_camera_zoom_big_max	interface_settings_side	settings_side.varc	medium	zoom settings cs
+varc	1340	varc_camera_zoom_big_min	interface_settings_side	settings_side.varc	medium	zoom settings cs
+varc	75	varc_camera_zoom_mouse_enabled	interface_settings_side	settings_side.varc	medium	zoom settings cs
+varc	73	varc_camera_zoom_small	interface_settings_side	settings_side.varc	medium	zoom settings cs
+varc	1339	varc_camera_zoom_small_max	interface_settings_side	settings_side.varc	medium	zoom settings cs
+varc	1338	varc_camera_zoom_small_min	interface_settings_side	settings_side.varc	medium	zoom settings cs
+varc	1505	varc_castle_drakan_world_map_x	areas/area_castle_drakan	castle_drakan.varc	high	stem and worldmap cs
+varc	1506	varc_castle_drakan_world_map_y	areas/area_castle_drakan	castle_drakan.varc	high	stem and worldmap cs
+varc	47	varc_chat_alert_clan	interface_chat	chat.varc	medium	chat clientscripts
+varc	438	varc_chat_alert_friendschat	interface_chat	chat.varc	medium	chat clientscripts
+varc	44	varc_chat_alert_game	interface_chat	chat.varc	medium	chat clientscripts
+varc	46	varc_chat_alert_private	interface_chat	chat.varc	medium	chat clientscripts
+varc	45	varc_chat_alert_public	interface_chat	chat.varc	medium	chat clientscripts
+varc	48	varc_chat_alert_trade	interface_chat	chat.varc	medium	chat clientscripts
+varc	223	varc_chat_background_invisible_timeout	interface_chat	chat.varc	medium	chat clientscripts
+varc	65	varc_chat_force_chatbox_rebuild	interface_chat	chat.varc	medium	chat clientscripts
+varc	42	varc_chat_highlight	interface_chat	chat.varc	medium	chat clientscripts
+varc	980	varc_chat_inittime	interface_chat	chat.varc	medium	chat clientscripts
+varc	57	varc_chat_lastalertcheck	interface_chat	chat.varc	medium	chat clientscripts
+varc	55	varc_chat_lastbroadcast_time	interface_chat	chat.varc	medium	chat clientscripts
+varc	61	varc_chat_lastoutput	interface_chat	chat.varc	medium	chat clientscripts
+varc	1112	varc_chat_lastrebuild	interface_chat	chat.varc	medium	chat clientscripts
+varc	7	varc_chat_lastscrollpos	interface_chat	chat.varc	medium	chat clientscripts
+varc	8	varc_chat_lastscrollsize	interface_chat	chat.varc	medium	chat clientscripts
+varc	60	varc_chat_tabfeedbackspam	interface_chat	chat.varc	medium	chat clientscripts
+varc	41	varc_chat_view	interface_chat	chat.varc	medium	chat clientscripts
+varc	196	varc_chat_view_saved	interface_chat	chat.varc	medium	chat clientscripts
+varc	945	varc_chatbox_mode	interface_chat	chat.varc	medium	chat clientscripts
+varc	206	varc_chatchannel_current_previoussort	interface_friends	friends.varc	high	friends clientscripts
+varc	185	varc_chatchannel_current_sort	interface_friends	friends.varc	high	friends clientscripts
+varc	186	varc_chatchannel_setup_sort	interface_friends	friends.varc	high	friends clientscripts
+varc	3	varc_chatout_readpos	interface_chat	chat.varc	medium	chat clientscripts
+varc	4	varc_chatout_writepos	interface_chat	chat.varc	medium	chat clientscripts
+varc	453	varc_clan_board_sort	interface_friends	friends.varc	medium	clan clientscripts
+varc	454	varc_clan_button_pressed	interface_friends	friends.varc	medium	clan clientscripts
+varc	440	varc_clan_chat_cleared_time	interface_chat	chat.varc	medium	chat clear time cs
+varc	1080	varc_clan_if_count_shown	interface_friends	friends.varc	medium	clan clientscripts
+varc	441	varc_clan_lastclansearch_00	interface_friends	friends.varc	medium	clan clientscripts
+varc	442	varc_clan_lastclansearch_01	interface_friends	friends.varc	medium	clan clientscripts
+varc	443	varc_clan_lastclansearch_02	interface_friends	friends.varc	medium	clan clientscripts
+varc	444	varc_clan_lastclansearch_03	interface_friends	friends.varc	medium	clan clientscripts
+varc	445	varc_clan_lastclansearch_04	interface_friends	friends.varc	medium	clan clientscripts
+varc	446	varc_clan_lastclansearch_05	interface_friends	friends.varc	medium	clan clientscripts
+varc	447	varc_clan_lastclansearch_06	interface_friends	friends.varc	medium	clan clientscripts
+varc	448	varc_clan_lastclansearch_07	interface_friends	friends.varc	medium	clan clientscripts
+varc	449	varc_clan_lastclansearch_08	interface_friends	friends.varc	medium	clan clientscripts
+varc	450	varc_clan_lastclansearch_09	interface_friends	friends.varc	medium	clan clientscripts
+varc	451	varc_clan_lastclansearch_10	interface_friends	friends.varc	medium	clan clientscripts
+varc	452	varc_clan_lastclansearch_11	interface_friends	friends.varc	medium	clan clientscripts
+varc	455	varc_clan_piano_last_key_time	areas/area_clan_hall	clan_hall.varc	low	clan hall piano
+varc	59	varc_clanwars_opponentchangetime	minigames/game_clanwars	clanwars.varc	medium	clanwars cs
+varc	375	varc_clock_last_update	player	player.varc	low	clock_set cs reaches player
+varc	1245	varc_collection_has_been_loaded_before	interface_collection	collection.varc	high	collection clientscripts
+varc	1246	varc_collection_has_been_moved	interface_collection	collection.varc	high	collection clientscripts
+varc	1242	varc_collection_height	interface_collection	collection.varc	high	collection clientscripts
+varc	1249	varc_collection_overview_has_been_moved	interface_collection	collection.varc	high	collection clientscripts
+varc	1247	varc_collection_overview_x	interface_collection	collection.varc	high	collection clientscripts
+varc	1248	varc_collection_overview_y	interface_collection	collection.varc	high	collection clientscripts
+varc	1241	varc_collection_width	interface_collection	collection.varc	high	collection clientscripts
+varc	1243	varc_collection_x	interface_collection	collection.varc	high	collection clientscripts
+varc	1244	varc_collection_y	interface_collection	collection.varc	high	collection clientscripts
+varc	1196	varc_colosseum_intermission_2_tab	minigames/minigame_colosseum	colosseum.varc	high	colosseum stem and cs
+varc	1195	varc_colosseum_reward_chest_2_tab	minigames/minigame_colosseum	colosseum.varc	high	colosseum stem and cs
+varc	1194	varc_colosseum_selected_modifier_client	minigames/minigame_colosseum	colosseum.varc	high	colosseum stem and cs
+varc	53	varc_combat_insidewilderness	areas/area_wilderness	wilderness.varc	medium	wilderness pvp icons cs
+varc	52	varc_combat_level	interface_summary	summary.varc	medium	summary cs
+varc	1113	varc_combination_lock_value_0	quests/quest_ribbitingtale	ribbitingtale.varc	high	ribbiting tale cs
+varc	1114	varc_combination_lock_value_1	quests/quest_ribbitingtale	ribbitingtale.varc	high	ribbiting tale cs
+varc	1115	varc_combination_lock_value_2	quests/quest_ribbitingtale	ribbitingtale.varc	high	ribbiting tale cs
+varc	1116	varc_combination_lock_value_3	quests/quest_ribbitingtale	ribbitingtale.varc	high	ribbiting tale cs
+varc	1117	varc_combination_lock_value_4	quests/quest_ribbitingtale	ribbitingtale.varc	high	ribbiting tale cs
+varc	1118	varc_combination_lock_value_5	quests/quest_ribbitingtale	ribbitingtale.varc	high	ribbiting tale cs
+varc	1008	varc_cr_active_module	interface_questjournal	questjournal.varc	low	quest suggest ui
+varc	1002	varc_cr_quests_ui_awaiting_data	interface_questjournal	questjournal.varc	low	quest suggest ui
+varc	1004	varc_cr_quests_ui_clicked_recommendation_index	interface_questjournal	questjournal.varc	low	quest suggest ui
+varc	1001	varc_cr_quests_ui_recommendations_list_built	interface_questjournal	questjournal.varc	low	quest suggest ui
+varc	1005	varc_cr_quests_ui_tab_all_start_id	interface_questjournal	questjournal.varc	low	quest suggest ui
+varc	1006	varc_cr_quests_ui_tab_free_start_id	interface_questjournal	questjournal.varc	low	quest suggest ui
+varc	1007	varc_cr_ui_open	interface_questjournal	questjournal.varc	low	quest suggest ui
+varc	1012	varc_cr_ui_window_height	interface_questjournal	questjournal.varc	low	quest suggest ui
+varc	1011	varc_cr_ui_window_width	interface_questjournal	questjournal.varc	low	quest suggest ui
+varc	1009	varc_cr_ui_window_x	interface_questjournal	questjournal.varc	low	quest suggest ui
+varc	1010	varc_cr_ui_window_y	interface_questjournal	questjournal.varc	low	quest suggest ui
+varc	990	varc_crafting_listening	skill_crafting	crafting.varc	medium	crafting cs
+varc	1189	varc_crm_overlay_active	interface_chrome	chrome.varc	low	overlay cs
+varc	460	varc_dbg_stat_boosts_hud_debug_enabled	interface_settings_side	settings_side.varc	medium	stat boosts hud debug
+varc	78	varc_deadman_insidesafezone	minigames/minigame_deadman	deadman.varc	medium	deadman stem
+varc	365	varc_deadman_loot_value0	minigames/minigame_deadman	deadman.varc	medium	deadman stem
+varc	366	varc_deadman_loot_value1	minigames/minigame_deadman	deadman.varc	medium	deadman stem
+varc	367	varc_deadman_loot_value2	minigames/minigame_deadman	deadman.varc	medium	deadman stem
+varc	368	varc_deadman_loot_value3	minigames/minigame_deadman	deadman.varc	medium	deadman stem
+varc	369	varc_deadman_loot_value4	minigames/minigame_deadman	deadman.varc	medium	deadman stem
+varc	221	varc_deadman_timer_previous	minigames/minigame_deadman	deadman.varc	medium	deadman stem
+varc	195	varc_deadman_xp_remaining	minigames/minigame_deadman	deadman.varc	medium	deadman stem
+varc	139	varc_deadmanprotect_tab	minigames/minigame_deadman	deadman.varc	medium	deadman stem
+varc	1119	varc_directional_lock_input	minigames/game_trail	trail.varc	low	lock puzzle; clue guess
+varc	1120	varc_directional_lock_length	minigames/game_trail	trail.varc	low	lock puzzle; clue guess
+varc	435	varc_displayname_input_listening	interface_account	account.varc	medium	display name menu cs
+varp	4851	varp_worn_item_bonus3	interface_equipment	equipment.varp	high	family worn_item_bonus
+varc	229	varc_displayname_lookup	interface_account	account.varc	medium	display name menu cs
+varc	1595	varc_displayname_menu_changedname	interface_account	account.varc	medium	display name menu cs
+varc	1591	varc_displayname_menu_changetime	interface_account	account.varc	medium	display name menu cs
+varc	1593	varc_displayname_menu_countchecks	interface_account	account.varc	medium	display name menu cs
+varc	1589	varc_displayname_menu_edittime	interface_account	account.varc	medium	display name menu cs
+varc	1588	varc_displayname_menu_input	interface_account	account.varc	medium	display name menu cs

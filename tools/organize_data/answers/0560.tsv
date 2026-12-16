@@ -1,257 +1,257 @@
 type	id	name	home_folder	home_file	confidence	reason
-obj	29750	dni23_legs_patched	general	configs/dni23.obj	low	test clothing set; near ids only
-obj	29772	dni23_legs_patchedskirt	general	configs/dni23.obj	low	test clothing set; near ids only
-obj	29768	dni23_legs_patterned	general	configs/dni23.obj	low	test clothing set; near ids only
-obj	29742	dni23_legs_princely	general	configs/dni23.obj	low	test clothing set; near ids only
-obj	29748	dni23_legs_ripped	general	configs/dni23.obj	low	test clothing set; near ids only
-obj	29762	dni23_legs_sashdots	general	configs/dni23.obj	low	test clothing set; near ids only
-obj	29766	dni23_legs_sashtrousers	general	configs/dni23.obj	low	test clothing set; near ids only
-obj	29738	dni23_legs_shorts	general	configs/dni23.obj	low	test clothing set; near ids only
-obj	29758	dni23_legs_shortskirt	general	configs/dni23.obj	low	test clothing set; near ids only
-obj	29746	dni23_legs_sidestripes	general	configs/dni23.obj	low	test clothing set; near ids only
-obj	29752	dni23_legs_skirt	general	configs/dni23.obj	low	test clothing set; near ids only
-obj	29770	dni23_legs_tornskirt	general	configs/dni23.obj	low	test clothing set; near ids only
-obj	29714	dni23_torso_bodice	general	configs/dni23.obj	low	test clothing set; near ids only
-obj	29712	dni23_torso_corsetry	general	configs/dni23.obj	low	test clothing set; near ids only
-obj	29704	dni23_torso_croptops	general	configs/dni23.obj	low	test clothing set; near ids only
-obj	29688	dni23_torso_darkbuttons	general	configs/dni23.obj	low	test clothing set; near ids only
-obj	29710	dni23_torso_frilly	general	configs/dni23.obj	low	test clothing set; near ids only
-obj	29690	dni23_torso_jacket	general	configs/dni23.obj	low	test clothing set; near ids only
-obj	29686	dni23_torso_lightbuttons	general	configs/dni23.obj	low	test clothing set; near ids only
-obj	29706	dni23_torso_poloneck	general	configs/dni23.obj	low	test clothing set; near ids only
-obj	29698	dni23_torso_princely	general	configs/dni23.obj	low	test clothing set; near ids only
-obj	29700	dni23_torso_rippedweskit	general	configs/dni23.obj	low	test clothing set; near ids only
-obj	29692	dni23_torso_shirt	general	configs/dni23.obj	low	test clothing set; near ids only
-obj	29708	dni23_torso_simple	general	configs/dni23.obj	low	test clothing set; near ids only
-obj	12903	cert_toxic_sotd	skill_combat	configs/combat.obj	high	form of toxic_sotd in combat
-obj	29694	dni23_torso_stitching	general	configs/dni23.obj	low	test clothing set; near ids only
-obj	29702	dni23_torso_tornweskit	general	configs/dni23.obj	low	test clothing set; near ids only
-obj	29696	dni23_torso_twotoned	general	configs/dni23.obj	low	test clothing set; near ids only
-obj	19727	double_eye_patch	general	configs/eye_patch.obj	medium	near eye_patch family in general
-obj	30399	draconic_echoing_orb	seasonal	configs/seasonal.obj	medium	leagues echo orb; near kingly orb
-obj	22103	dragon_lump	quests/quest_dragonslayer2	configs/dragonslayer2.obj	low	near ds2 items; shared users
-obj	22097	dragon_shard	quests/quest_dragonslayer2	configs/dragonslayer2.obj	low	near ds2 items; shared users
-obj	22100	dragon_slice	quests/quest_dragonslayer2	configs/dragonslayer2.obj	low	near ds2 items; shared users
-obj	24043	dragonstone_armoured_boots	skill_combat	configs/combat.obj	low	armour set; construction and collection users
-obj	24046	dragonstone_gauntlets	skill_combat	configs/combat.obj	low	armour set; construction and collection users
-obj	24034	dragonstone_helmet	skill_combat	configs/combat.obj	low	armour set; construction and collection users
-obj	24037	dragonstone_platebody	skill_combat	configs/combat.obj	low	armour set; construction and collection users
-obj	24040	dragonstone_platelegs	skill_combat	configs/combat.obj	low	armour set; construction and collection users
-obj	33627	dull_zarosian_medal	skill_hunter	configs/hunter.obj	low	near hunter items; struct users
-obj	10672	dummy_adamant_heraldic_kiteshield3	player	configs/dummy.obj	medium	dummy appearance item family
-obj	10675	dummy_adamant_heraldic_kiteshield4	player	configs/dummy.obj	medium	dummy appearance item family
-obj	10678	dummy_adamant_heraldic_kiteshield5	player	configs/dummy.obj	medium	dummy appearance item family
-obj	10698	dummy_adamant_platebody_gold	player	configs/dummy.obj	medium	dummy appearance item family
-obj	10697	dummy_adamant_platebody_trim	player	configs/dummy.obj	medium	dummy appearance item family
-obj	10619	dummy_basic_tk_body	player	configs/dummy.obj	medium	dummy appearance item family
-obj	10620	dummy_basic_tk_rank2_body	player	configs/dummy.obj	medium	dummy appearance item family
-obj	10694	dummy_berret_black	player	configs/dummy.obj	medium	dummy appearance item family
-obj	10693	dummy_berret_blue	player	configs/dummy.obj	medium	dummy appearance item family
-obj	10695	dummy_berret_white	player	configs/dummy.obj	medium	dummy appearance item family
-obj	10665	dummy_black_heraldic_kiteshield1	player	configs/dummy.obj	medium	dummy appearance item family
-obj	10668	dummy_black_heraldic_kiteshield2	player	configs/dummy.obj	medium	dummy appearance item family
-obj	14768	placeholder_bronze_spear	skill_combat	configs/combat.obj	high	form of bronze_spear in combat
-obj	10671	dummy_black_heraldic_kiteshield3	player	configs/dummy.obj	medium	dummy appearance item family
-obj	10674	dummy_black_heraldic_kiteshield4	player	configs/dummy.obj	medium	dummy appearance item family
-obj	10677	dummy_black_heraldic_kiteshield5	player	configs/dummy.obj	medium	dummy appearance item family
-obj	10691	dummy_black_platebody_gold	player	configs/dummy.obj	medium	dummy appearance item family
-obj	10690	dummy_black_platebody_trim	player	configs/dummy.obj	medium	dummy appearance item family
-obj	10634	dummy_blackrobetop	player	configs/dummy.obj	medium	dummy appearance item family
-obj	10685	dummy_blue_dragonhide_body_trim	player	configs/dummy.obj	medium	dummy appearance item family
-obj	10684	dummy_blue_dragonhide_body_trim_gold	player	configs/dummy.obj	medium	dummy appearance item family
-obj	11135	dummy_bomber_jacket	player	configs/dummy.obj	medium	dummy appearance item family
-obj	10696	dummy_boots_ranger	player	configs/dummy.obj	medium	dummy appearance item family
-obj	10689	dummy_boots_wizard	player	configs/dummy.obj	medium	dummy appearance item family
-obj	10617	dummy_broodoomask_combat	player	configs/dummy.obj	medium	dummy appearance item family
-obj	10616	dummy_broodoomask_disease	player	configs/dummy.obj	medium	dummy appearance item family
-obj	10615	dummy_broodoomask_poison	player	configs/dummy.obj	medium	dummy appearance item family
-obj	10734	dummy_bunnyears	player	configs/dummy.obj	medium	dummy appearance item family
-obj	10635	dummy_cape_of_legends	player	configs/dummy.obj	medium	dummy appearance item family
-obj	10610	dummy_castlewars_armour_body	player	configs/dummy.obj	medium	dummy appearance item family
-obj	10806	dummy_cavalier_black	player	configs/dummy.obj	medium	dummy appearance item family
-obj	10802	dummy_cavalier_brown	player	configs/dummy.obj	medium	dummy appearance item family
-obj	10804	dummy_cavalier_dark	player	configs/dummy.obj	medium	dummy appearance item family
-obj	10604	dummy_dagganoth_mage_helm	player	configs/dummy.obj	medium	dummy appearance item family
-obj	10613	dummy_dagganoth_melee_helm	player	configs/dummy.obj	medium	dummy appearance item family
-obj	10614	dummy_dagganoth_ranged_helm	player	configs/dummy.obj	medium	dummy appearance item family
-obj	10683	dummy_dragonhide_body_trim	player	configs/dummy.obj	medium	dummy appearance item family
-obj	10682	dummy_dragonhide_body_trim_gold	player	configs/dummy.obj	medium	dummy appearance item family
-obj	10632	dummy_drill_top	player	configs/dummy.obj	medium	dummy appearance item family
-obj	10729	dummy_easter06_ring_of_egg	player	configs/dummy.obj	medium	dummy appearance item family
-obj	11016	dummy_easter07_feet	player	configs/dummy.obj	medium	dummy appearance item family
-obj	11015	dummy_easter07_head	player	configs/dummy.obj	medium	dummy appearance item family
-obj	11018	dummy_easter07_legs	player	configs/dummy.obj	medium	dummy appearance item family
-obj	11017	dummy_easter07_torso	player	configs/dummy.obj	medium	dummy appearance item family
-obj	10688	dummy_enchanted_robetop	player	configs/dummy.obj	medium	dummy appearance item family
-obj	11675	dummy_game_pest_archer_helm	player	configs/dummy.obj	medium	dummy appearance item family
-obj	11674	dummy_game_pest_mage_helm	player	configs/dummy.obj	medium	dummy appearance item family
-obj	11676	dummy_game_pest_melee_helm	player	configs/dummy.obj	medium	dummy appearance item family
-obj	10722	dummy_gub_reindeer_hat	player	configs/dummy.obj	medium	dummy appearance item family
-obj	10720	dummy_guthix_cape	player	configs/dummy.obj	medium	dummy appearance item family
-obj	11274	dummy_ham_shirt	player	configs/dummy.obj	medium	dummy appearance item family
-obj	10770	dummy_headband_black	player	configs/dummy.obj	medium	dummy appearance item family
-obj	10772	dummy_headband_brown	player	configs/dummy.obj	medium	dummy appearance item family
-obj	10768	dummy_headband_red	player	configs/dummy.obj	medium	dummy appearance item family
-obj	23032	placeholder_karuulm_notes_5	minigames/minigame_karuulm	configs/karuulm.obj	high	placeholder of karuulm notes
-obj	10692	dummy_highwaymanmask	player	configs/dummy.obj	medium	dummy appearance item family
-obj	10627	dummy_hunting_camoflauge_robe_desert	player	configs/dummy.obj	medium	dummy appearance item family
-obj	10626	dummy_hunting_camoflauge_robe_jungle	player	configs/dummy.obj	medium	dummy appearance item family
-obj	10628	dummy_hunting_camoflauge_robe_polar	player	configs/dummy.obj	medium	dummy appearance item family
-obj	10625	dummy_hunting_camoflauge_robe_wood	player	configs/dummy.obj	medium	dummy appearance item family
-obj	10663	dummy_hunting_light_cape	player	configs/dummy.obj	medium	dummy appearance item family
-obj	10664	dummy_hunting_lighter_cape	player	configs/dummy.obj	medium	dummy appearance item family
-obj	10623	dummy_hunting_torso_jaguar	player	configs/dummy.obj	medium	dummy appearance item family
-obj	10624	dummy_hunting_torso_leopard	player	configs/dummy.obj	medium	dummy appearance item family
-obj	10622	dummy_hunting_torso_tiger	player	configs/dummy.obj	medium	dummy appearance item family
-obj	10723	dummy_hw06_pumpkin_head	player	configs/dummy.obj	medium	dummy appearance item family
-obj	10727	dummy_hw06_spooky_body	player	configs/dummy.obj	medium	dummy appearance item family
-obj	10724	dummy_hw06_spooky_boots	player	configs/dummy.obj	medium	dummy appearance item family
-obj	10725	dummy_hw06_spooky_gloves	player	configs/dummy.obj	medium	dummy appearance item family
-obj	10728	dummy_hw06_spooky_head	player	configs/dummy.obj	medium	dummy appearance item family
-obj	10726	dummy_hw06_spooky_legs	player	configs/dummy.obj	medium	dummy appearance item family
-obj	10633	dummy_laderhosen_top	player	configs/dummy.obj	medium	dummy appearance item family
-obj	10609	dummy_lunar_helmet	player	configs/dummy.obj	medium	dummy appearance item family
-obj	10608	dummy_lunar_moonclan_hat	player	configs/dummy.obj	medium	dummy appearance item family
-obj	10631	dummy_macro_digger_shirt	player	configs/dummy.obj	medium	dummy appearance item family
-obj	10721	dummy_macro_frog_mask	player	configs/dummy.obj	medium	dummy appearance item family
-obj	10629	dummy_macro_mime_mask	player	configs/dummy.obj	medium	dummy appearance item family
-obj	10630	dummy_macro_princess_torso	player	configs/dummy.obj	medium	dummy appearance item family
-obj	10605	dummy_magictraining_infinitytop	player	configs/dummy.obj	medium	dummy appearance item family
-obj	13282	dummy_max_cape	player	configs/dummy.obj	medium	dummy appearance item family
-obj	10621	dummy_mourning_mourner_top	player	configs/dummy.obj	medium	dummy appearance item family
-obj	13224	dummy_music_cape	player	configs/dummy.obj	medium	dummy appearance item family
-obj	10603	dummy_mystic_hat_light	player	configs/dummy.obj	medium	dummy appearance item family
-obj	10611	dummy_pest_void_knight_top	player	configs/dummy.obj	medium	dummy appearance item family
-obj	11278	dummy_pirate_hat_berret_mime_mask	player	configs/dummy.obj	medium	dummy appearance item family
-obj	11277	dummy_pirate_hat_cavalier_highway_mask	player	configs/dummy.obj	medium	dummy appearance item family
-obj	10774	dummy_piratehat	player	configs/dummy.obj	medium	dummy appearance item family
-obj	22667	dummy_pot4	player	configs/dummy.obj	low	dummy model item; near ids only
-obj	22668	dummy_pot3	player	configs/dummy.obj	low	dummy model item; near ids only
-obj	22669	dummy_pot2	player	configs/dummy.obj	low	dummy model item; near ids only
-obj	22670	dummy_pot1	player	configs/dummy.obj	low	dummy model item; near ids only
-obj	10945	dummy_ramble_lumberjack_top	player	configs/dummy.obj	medium	dummy appearance item family
-obj	32303	sailing_skillguide_boat_repair_kit_mahogany	sailing	configs/sailing.obj	medium	sailing repair kit family
-obj	10796	dummy_robinhoodhat	player	configs/dummy.obj	medium	dummy appearance item family
-obj	10612	dummy_roguesden_helm	player	configs/dummy.obj	medium	dummy appearance item family
-obj	10732	dummy_rubber_chicken	player	configs/dummy.obj	medium	dummy appearance item family
-obj	10667	dummy_rune_heraldic_kiteshield1	player	configs/dummy.obj	medium	dummy appearance item family
-obj	10670	dummy_rune_heraldic_kiteshield2	player	configs/dummy.obj	medium	dummy appearance item family
-obj	10673	dummy_rune_heraldic_kiteshield3	player	configs/dummy.obj	medium	dummy appearance item family
-obj	10676	dummy_rune_heraldic_kiteshield4	player	configs/dummy.obj	medium	dummy appearance item family
-obj	10679	dummy_rune_heraldic_kiteshield5	player	configs/dummy.obj	medium	dummy appearance item family
-obj	10798	dummy_rune_platebody_gold	player	configs/dummy.obj	medium	dummy appearance item family
-obj	10782	dummy_rune_platebody_goldplate	player	configs/dummy.obj	medium	dummy appearance item family
-obj	10780	dummy_rune_platebody_guthix	player	configs/dummy.obj	medium	dummy appearance item family
-obj	10778	dummy_rune_platebody_saradomin	player	configs/dummy.obj	medium	dummy appearance item family
-obj	10800	dummy_rune_platebody_trim	player	configs/dummy.obj	medium	dummy appearance item family
-obj	10776	dummy_rune_platebody_zamorak	player	configs/dummy.obj	medium	dummy appearance item family
-obj	10735	dummy_scythe	player	configs/dummy.obj	medium	dummy appearance item family
-obj	10607	dummy_secret_ghost_boots	player	configs/dummy.obj	medium	dummy appearance item family
-obj	3680	dummy_shoe1	player	configs/dummy.obj	medium	dummy appearance item family
-obj	3681	dummy_shoe2	player	configs/dummy.obj	medium	dummy appearance item family
-obj	3682	dummy_shoe3	player	configs/dummy.obj	medium	dummy appearance item family
-obj	3683	dummy_shoe4	player	configs/dummy.obj	medium	dummy appearance item family
-obj	3684	dummy_shoe5	player	configs/dummy.obj	medium	dummy appearance item family
-obj	3685	dummy_shoe6	player	configs/dummy.obj	medium	dummy appearance item family
-obj	26656	dummy_shoe_elfboot1	player	configs/dummy.obj	medium	dummy appearance item family
-obj	26657	dummy_shoe_elfboot2	player	configs/dummy.obj	medium	dummy appearance item family
-obj	26658	dummy_shoe_elfboot3	player	configs/dummy.obj	medium	dummy appearance item family
-obj	26659	dummy_shoe_elfboot4	player	configs/dummy.obj	medium	dummy appearance item family
-obj	26660	dummy_shoe_elfboot5	player	configs/dummy.obj	medium	dummy appearance item family
-obj	26661	dummy_shoe_elfboot6	player	configs/dummy.obj	medium	dummy appearance item family
-obj	26662	dummy_shoe_woman1	player	configs/dummy.obj	medium	dummy appearance item family
-obj	26663	dummy_shoe_woman2	player	configs/dummy.obj	medium	dummy appearance item family
-obj	26664	dummy_shoe_woman3	player	configs/dummy.obj	medium	dummy appearance item family
-obj	26665	dummy_shoe_woman4	player	configs/dummy.obj	medium	dummy appearance item family
-obj	26666	dummy_shoe_woman5	player	configs/dummy.obj	medium	dummy appearance item family
-obj	26667	dummy_shoe_woman6	player	configs/dummy.obj	medium	dummy appearance item family
-obj	26668	dummy_shoe_woman_elfboot1	player	configs/dummy.obj	medium	dummy appearance item family
-obj	26669	dummy_shoe_woman_elfboot2	player	configs/dummy.obj	medium	dummy appearance item family
-obj	26670	dummy_shoe_woman_elfboot3	player	configs/dummy.obj	medium	dummy appearance item family
-obj	26671	dummy_shoe_woman_elfboot4	player	configs/dummy.obj	medium	dummy appearance item family
-obj	26672	dummy_shoe_woman_elfboot5	player	configs/dummy.obj	medium	dummy appearance item family
-obj	26673	dummy_shoe_woman_elfboot6	player	configs/dummy.obj	medium	dummy appearance item family
-obj	10648	dummy_skillcape_agility	player	configs/dummy.obj	medium	dummy appearance item family
-obj	10639	dummy_skillcape_attack	player	configs/dummy.obj	medium	dummy appearance item family
-obj	10654	dummy_skillcape_construction	player	configs/dummy.obj	medium	dummy appearance item family
-obj	10658	dummy_skillcape_cooking	player	configs/dummy.obj	medium	dummy appearance item family
-obj	10651	dummy_skillcape_crafting	player	configs/dummy.obj	medium	dummy appearance item family
-obj	10641	dummy_skillcape_defence	player	configs/dummy.obj	medium	dummy appearance item family
-obj	10661	dummy_skillcape_farming	player	configs/dummy.obj	medium	dummy appearance item family
-obj	10659	dummy_skillcape_firemaking	player	configs/dummy.obj	medium	dummy appearance item family
-obj	10657	dummy_skillcape_fishing	player	configs/dummy.obj	medium	dummy appearance item family
-obj	10652	dummy_skillcape_fletching	player	configs/dummy.obj	medium	dummy appearance item family
-obj	10649	dummy_skillcape_herblore	player	configs/dummy.obj	medium	dummy appearance item family
-obj	10647	dummy_skillcape_hitpoints	player	configs/dummy.obj	medium	dummy appearance item family
-obj	10646	dummy_skillcape_hunting	player	configs/dummy.obj	medium	dummy appearance item family
-obj	10644	dummy_skillcape_magic	player	configs/dummy.obj	medium	dummy appearance item family
-obj	10655	dummy_skillcape_mining	player	configs/dummy.obj	medium	dummy appearance item family
-obj	10643	dummy_skillcape_prayer	player	configs/dummy.obj	medium	dummy appearance item family
-obj	10662	dummy_skillcape_qp	player	configs/dummy.obj	medium	dummy appearance item family
-obj	10642	dummy_skillcape_ranging	player	configs/dummy.obj	medium	dummy appearance item family
-obj	10645	dummy_skillcape_runecrafting	player	configs/dummy.obj	medium	dummy appearance item family
-obj	10653	dummy_skillcape_slayer	player	configs/dummy.obj	medium	dummy appearance item family
-obj	10656	dummy_skillcape_smithing	player	configs/dummy.obj	medium	dummy appearance item family
-obj	10640	dummy_skillcape_strength	player	configs/dummy.obj	medium	dummy appearance item family
-obj	10650	dummy_skillcape_thieving	player	configs/dummy.obj	medium	dummy appearance item family
-obj	10660	dummy_skillcape_woodcutting	player	configs/dummy.obj	medium	dummy appearance item family
-obj	10606	dummy_splitbark_helm	player	configs/dummy.obj	medium	dummy appearance item family
-obj	10766	dummy_strawboater_black	player	configs/dummy.obj	medium	dummy appearance item family
-obj	10764	dummy_strawboater_blue	player	configs/dummy.obj	medium	dummy appearance item family
-obj	10762	dummy_strawboater_green	player	configs/dummy.obj	medium	dummy appearance item family
-obj	10760	dummy_strawboater_orange	player	configs/dummy.obj	medium	dummy appearance item family
-obj	10758	dummy_strawboater_red	player	configs/dummy.obj	medium	dummy appearance item family
-obj	10681	dummy_studded_body_trim_fur	player	configs/dummy.obj	medium	dummy appearance item family
-obj	10680	dummy_studded_body_trim_gold	player	configs/dummy.obj	medium	dummy appearance item family
-obj	33644	dummy_stymphike_feather01	skill_hunter	configs/hunter.obj	medium	stymphike feather family in hunter
-obj	10883	dummy_tol_player_construction_hardhat	player	configs/dummy.obj	medium	dummy appearance item family
-obj	10719	dummy_trail_amulet_of_glory	player	configs/dummy.obj	medium	dummy appearance item family
-obj	10738	dummy_trail_amulet_of_magic	player	configs/dummy.obj	medium	dummy appearance item family
-obj	10736	dummy_trail_amulet_of_strength	player	configs/dummy.obj	medium	dummy appearance item family
-obj	10717	dummy_trail_bob_shirt_black	player	configs/dummy.obj	medium	dummy appearance item family
-obj	10715	dummy_trail_bob_shirt_blue	player	configs/dummy.obj	medium	dummy appearance item family
-obj	10716	dummy_trail_bob_shirt_green	player	configs/dummy.obj	medium	dummy appearance item family
-obj	10718	dummy_trail_bob_shirt_purple	player	configs/dummy.obj	medium	dummy appearance item family
-obj	10714	dummy_trail_bob_shirt_red	player	configs/dummy.obj	medium	dummy appearance item family
-obj	10748	dummy_trail_elegant_shirt_male	player	configs/dummy.obj	medium	dummy appearance item family
-obj	10752	dummy_trail_elegant_shirt_male_b	player	configs/dummy.obj	medium	dummy appearance item family
-obj	10754	dummy_trail_elegant_shirt_male_g	player	configs/dummy.obj	medium	dummy appearance item family
-obj	17843	placeholder_slice_artifact_2_dirty	quests/quest_anothersliceofham	configs/slice.obj	high	placeholder of slice artifact
-obj	10756	dummy_trail_elegant_shirt_male_p	player	configs/dummy.obj	medium	dummy appearance item family
-obj	10750	dummy_trail_elegant_shirt_male_r	player	configs/dummy.obj	medium	dummy appearance item family
-obj	33810	vampyrium_chunky_potion_1	areas/area_vampyrium	configs/vampyrium.obj	high	family and dbrow in vampyrium
-obj	10742	dummy_trail_flared_pants	player	configs/dummy.obj	medium	dummy appearance item family
-obj	10794	dummy_trail_guthix_chest	player	configs/dummy.obj	medium	dummy appearance item family
-obj	10788	dummy_trail_guthix_robe_t	player	configs/dummy.obj	medium	dummy appearance item family
-obj	10709	dummy_trail_heraldic_helm_1_adamant	player	configs/dummy.obj	medium	dummy appearance item family
-obj	10699	dummy_trail_heraldic_helm_1_black	player	configs/dummy.obj	medium	dummy appearance item family
-obj	10704	dummy_trail_heraldic_helm_1_rune	player	configs/dummy.obj	medium	dummy appearance item family
-obj	10710	dummy_trail_heraldic_helm_2_adamant	player	configs/dummy.obj	medium	dummy appearance item family
-obj	10700	dummy_trail_heraldic_helm_2_black	player	configs/dummy.obj	medium	dummy appearance item family
-obj	10705	dummy_trail_heraldic_helm_2_rune	player	configs/dummy.obj	medium	dummy appearance item family
-obj	10711	dummy_trail_heraldic_helm_3_adamant	player	configs/dummy.obj	medium	dummy appearance item family
-obj	10701	dummy_trail_heraldic_helm_3_black	player	configs/dummy.obj	medium	dummy appearance item family
-obj	10706	dummy_trail_heraldic_helm_3_rune	player	configs/dummy.obj	medium	dummy appearance item family
-obj	10712	dummy_trail_heraldic_helm_4_adamant	player	configs/dummy.obj	medium	dummy appearance item family
-obj	10702	dummy_trail_heraldic_helm_4_black	player	configs/dummy.obj	medium	dummy appearance item family
-obj	10707	dummy_trail_heraldic_helm_4_rune	player	configs/dummy.obj	medium	dummy appearance item family
-obj	10713	dummy_trail_heraldic_helm_5_adamant	player	configs/dummy.obj	medium	dummy appearance item family
-obj	10703	dummy_trail_heraldic_helm_5_black	player	configs/dummy.obj	medium	dummy appearance item family
-obj	10708	dummy_trail_heraldic_helm_5_rune	player	configs/dummy.obj	medium	dummy appearance item family
-obj	10744	dummy_trail_pantaloons	player	configs/dummy.obj	medium	dummy appearance item family
-obj	10792	dummy_trail_saradomin_chest	player	configs/dummy.obj	medium	dummy appearance item family
-obj	10784	dummy_trail_saradomin_robe_t	player	configs/dummy.obj	medium	dummy appearance item family
-obj	10746	dummy_trail_sleeping_cap	player	configs/dummy.obj	medium	dummy appearance item family
-obj	10740	dummy_trail_wig	player	configs/dummy.obj	medium	dummy appearance item family
-obj	10790	dummy_trail_zamorak_chest	player	configs/dummy.obj	medium	dummy appearance item family
-obj	10786	dummy_trail_zamorak_robe_t	player	configs/dummy.obj	medium	dummy appearance item family
-obj	10731	dummy_trick_or_treat_head	player	configs/dummy.obj	medium	dummy appearance item family
-obj	10637	dummy_tzhaar_cape_fire	player	configs/dummy.obj	medium	dummy appearance item family
-obj	10636	dummy_tzhaar_cape_obsidian	player	configs/dummy.obj	medium	dummy appearance item family
-obj	10618	dummy_white_platebody	player	configs/dummy.obj	medium	dummy appearance item family
-obj	10638	dummy_wilderness_cape_1	player	configs/dummy.obj	medium	dummy appearance item family
-obj	10730	dummy_win05_marionette_complete_blue_alive	player	configs/dummy.obj	medium	dummy appearance item family
-obj	10687	dummy_wizards_robe_trim	player	configs/dummy.obj	medium	dummy appearance item family
-obj	10686	dummy_wizards_robe_trim_gold	player	configs/dummy.obj	medium	dummy appearance item family
-obj	10733	dummy_xmas_yoyo	player	configs/dummy.obj	medium	dummy appearance item family
-obj	22564	dungeon_icon_dummy	general	configs/icon_dummy.obj	low	near tutor icon dummies
+obj	29750	dni23_legs_patched	general	dni23.obj	low	test clothing set; near ids only
+obj	29772	dni23_legs_patchedskirt	general	dni23.obj	low	test clothing set; near ids only
+obj	29768	dni23_legs_patterned	general	dni23.obj	low	test clothing set; near ids only
+obj	29742	dni23_legs_princely	general	dni23.obj	low	test clothing set; near ids only
+obj	29748	dni23_legs_ripped	general	dni23.obj	low	test clothing set; near ids only
+obj	29762	dni23_legs_sashdots	general	dni23.obj	low	test clothing set; near ids only
+obj	29766	dni23_legs_sashtrousers	general	dni23.obj	low	test clothing set; near ids only
+obj	29738	dni23_legs_shorts	general	dni23.obj	low	test clothing set; near ids only
+obj	29758	dni23_legs_shortskirt	general	dni23.obj	low	test clothing set; near ids only
+obj	29746	dni23_legs_sidestripes	general	dni23.obj	low	test clothing set; near ids only
+obj	29752	dni23_legs_skirt	general	dni23.obj	low	test clothing set; near ids only
+obj	29770	dni23_legs_tornskirt	general	dni23.obj	low	test clothing set; near ids only
+obj	29714	dni23_torso_bodice	general	dni23.obj	low	test clothing set; near ids only
+obj	29712	dni23_torso_corsetry	general	dni23.obj	low	test clothing set; near ids only
+obj	29704	dni23_torso_croptops	general	dni23.obj	low	test clothing set; near ids only
+obj	29688	dni23_torso_darkbuttons	general	dni23.obj	low	test clothing set; near ids only
+obj	29710	dni23_torso_frilly	general	dni23.obj	low	test clothing set; near ids only
+obj	29690	dni23_torso_jacket	general	dni23.obj	low	test clothing set; near ids only
+obj	29686	dni23_torso_lightbuttons	general	dni23.obj	low	test clothing set; near ids only
+obj	29706	dni23_torso_poloneck	general	dni23.obj	low	test clothing set; near ids only
+obj	29698	dni23_torso_princely	general	dni23.obj	low	test clothing set; near ids only
+obj	29700	dni23_torso_rippedweskit	general	dni23.obj	low	test clothing set; near ids only
+obj	29692	dni23_torso_shirt	general	dni23.obj	low	test clothing set; near ids only
+obj	29708	dni23_torso_simple	general	dni23.obj	low	test clothing set; near ids only
+obj	12903	cert_toxic_sotd	skill_combat	combat.obj	high	form of toxic_sotd in combat
+obj	29694	dni23_torso_stitching	general	dni23.obj	low	test clothing set; near ids only
+obj	29702	dni23_torso_tornweskit	general	dni23.obj	low	test clothing set; near ids only
+obj	29696	dni23_torso_twotoned	general	dni23.obj	low	test clothing set; near ids only
+obj	19727	double_eye_patch	general	eye_patch.obj	medium	near eye_patch family in general
+obj	30399	draconic_echoing_orb	seasonal	seasonal.obj	medium	leagues echo orb; near kingly orb
+obj	22103	dragon_lump	quests/quest_dragonslayer2	dragonslayer2.obj	low	near ds2 items; shared users
+obj	22097	dragon_shard	quests/quest_dragonslayer2	dragonslayer2.obj	low	near ds2 items; shared users
+obj	22100	dragon_slice	quests/quest_dragonslayer2	dragonslayer2.obj	low	near ds2 items; shared users
+obj	24043	dragonstone_armoured_boots	skill_combat	combat.obj	low	armour set; construction and collection users
+obj	24046	dragonstone_gauntlets	skill_combat	combat.obj	low	armour set; construction and collection users
+obj	24034	dragonstone_helmet	skill_combat	combat.obj	low	armour set; construction and collection users
+obj	24037	dragonstone_platebody	skill_combat	combat.obj	low	armour set; construction and collection users
+obj	24040	dragonstone_platelegs	skill_combat	combat.obj	low	armour set; construction and collection users
+obj	33627	dull_zarosian_medal	skill_hunter	hunter.obj	low	near hunter items; struct users
+obj	10672	dummy_adamant_heraldic_kiteshield3	player	dummy.obj	medium	dummy appearance item family
+obj	10675	dummy_adamant_heraldic_kiteshield4	player	dummy.obj	medium	dummy appearance item family
+obj	10678	dummy_adamant_heraldic_kiteshield5	player	dummy.obj	medium	dummy appearance item family
+obj	10698	dummy_adamant_platebody_gold	player	dummy.obj	medium	dummy appearance item family
+obj	10697	dummy_adamant_platebody_trim	player	dummy.obj	medium	dummy appearance item family
+obj	10619	dummy_basic_tk_body	player	dummy.obj	medium	dummy appearance item family
+obj	10620	dummy_basic_tk_rank2_body	player	dummy.obj	medium	dummy appearance item family
+obj	10694	dummy_berret_black	player	dummy.obj	medium	dummy appearance item family
+obj	10693	dummy_berret_blue	player	dummy.obj	medium	dummy appearance item family
+obj	10695	dummy_berret_white	player	dummy.obj	medium	dummy appearance item family
+obj	10665	dummy_black_heraldic_kiteshield1	player	dummy.obj	medium	dummy appearance item family
+obj	10668	dummy_black_heraldic_kiteshield2	player	dummy.obj	medium	dummy appearance item family
+obj	14768	placeholder_bronze_spear	skill_combat	combat.obj	high	form of bronze_spear in combat
+obj	10671	dummy_black_heraldic_kiteshield3	player	dummy.obj	medium	dummy appearance item family
+obj	10674	dummy_black_heraldic_kiteshield4	player	dummy.obj	medium	dummy appearance item family
+obj	10677	dummy_black_heraldic_kiteshield5	player	dummy.obj	medium	dummy appearance item family
+obj	10691	dummy_black_platebody_gold	player	dummy.obj	medium	dummy appearance item family
+obj	10690	dummy_black_platebody_trim	player	dummy.obj	medium	dummy appearance item family
+obj	10634	dummy_blackrobetop	player	dummy.obj	medium	dummy appearance item family
+obj	10685	dummy_blue_dragonhide_body_trim	player	dummy.obj	medium	dummy appearance item family
+obj	10684	dummy_blue_dragonhide_body_trim_gold	player	dummy.obj	medium	dummy appearance item family
+obj	11135	dummy_bomber_jacket	player	dummy.obj	medium	dummy appearance item family
+obj	10696	dummy_boots_ranger	player	dummy.obj	medium	dummy appearance item family
+obj	10689	dummy_boots_wizard	player	dummy.obj	medium	dummy appearance item family
+obj	10617	dummy_broodoomask_combat	player	dummy.obj	medium	dummy appearance item family
+obj	10616	dummy_broodoomask_disease	player	dummy.obj	medium	dummy appearance item family
+obj	10615	dummy_broodoomask_poison	player	dummy.obj	medium	dummy appearance item family
+obj	10734	dummy_bunnyears	player	dummy.obj	medium	dummy appearance item family
+obj	10635	dummy_cape_of_legends	player	dummy.obj	medium	dummy appearance item family
+obj	10610	dummy_castlewars_armour_body	player	dummy.obj	medium	dummy appearance item family
+obj	10806	dummy_cavalier_black	player	dummy.obj	medium	dummy appearance item family
+obj	10802	dummy_cavalier_brown	player	dummy.obj	medium	dummy appearance item family
+obj	10804	dummy_cavalier_dark	player	dummy.obj	medium	dummy appearance item family
+obj	10604	dummy_dagganoth_mage_helm	player	dummy.obj	medium	dummy appearance item family
+obj	10613	dummy_dagganoth_melee_helm	player	dummy.obj	medium	dummy appearance item family
+obj	10614	dummy_dagganoth_ranged_helm	player	dummy.obj	medium	dummy appearance item family
+obj	10683	dummy_dragonhide_body_trim	player	dummy.obj	medium	dummy appearance item family
+obj	10682	dummy_dragonhide_body_trim_gold	player	dummy.obj	medium	dummy appearance item family
+obj	10632	dummy_drill_top	player	dummy.obj	medium	dummy appearance item family
+obj	10729	dummy_easter06_ring_of_egg	player	dummy.obj	medium	dummy appearance item family
+obj	11016	dummy_easter07_feet	player	dummy.obj	medium	dummy appearance item family
+obj	11015	dummy_easter07_head	player	dummy.obj	medium	dummy appearance item family
+obj	11018	dummy_easter07_legs	player	dummy.obj	medium	dummy appearance item family
+obj	11017	dummy_easter07_torso	player	dummy.obj	medium	dummy appearance item family
+obj	10688	dummy_enchanted_robetop	player	dummy.obj	medium	dummy appearance item family
+obj	11675	dummy_game_pest_archer_helm	player	dummy.obj	medium	dummy appearance item family
+obj	11674	dummy_game_pest_mage_helm	player	dummy.obj	medium	dummy appearance item family
+obj	11676	dummy_game_pest_melee_helm	player	dummy.obj	medium	dummy appearance item family
+obj	10722	dummy_gub_reindeer_hat	player	dummy.obj	medium	dummy appearance item family
+obj	10720	dummy_guthix_cape	player	dummy.obj	medium	dummy appearance item family
+obj	11274	dummy_ham_shirt	player	dummy.obj	medium	dummy appearance item family
+obj	10770	dummy_headband_black	player	dummy.obj	medium	dummy appearance item family
+obj	10772	dummy_headband_brown	player	dummy.obj	medium	dummy appearance item family
+obj	10768	dummy_headband_red	player	dummy.obj	medium	dummy appearance item family
+obj	23032	placeholder_karuulm_notes_5	minigames/minigame_karuulm	karuulm.obj	high	placeholder of karuulm notes
+obj	10692	dummy_highwaymanmask	player	dummy.obj	medium	dummy appearance item family
+obj	10627	dummy_hunting_camoflauge_robe_desert	player	dummy.obj	medium	dummy appearance item family
+obj	10626	dummy_hunting_camoflauge_robe_jungle	player	dummy.obj	medium	dummy appearance item family
+obj	10628	dummy_hunting_camoflauge_robe_polar	player	dummy.obj	medium	dummy appearance item family
+obj	10625	dummy_hunting_camoflauge_robe_wood	player	dummy.obj	medium	dummy appearance item family
+obj	10663	dummy_hunting_light_cape	player	dummy.obj	medium	dummy appearance item family
+obj	10664	dummy_hunting_lighter_cape	player	dummy.obj	medium	dummy appearance item family
+obj	10623	dummy_hunting_torso_jaguar	player	dummy.obj	medium	dummy appearance item family
+obj	10624	dummy_hunting_torso_leopard	player	dummy.obj	medium	dummy appearance item family
+obj	10622	dummy_hunting_torso_tiger	player	dummy.obj	medium	dummy appearance item family
+obj	10723	dummy_hw06_pumpkin_head	player	dummy.obj	medium	dummy appearance item family
+obj	10727	dummy_hw06_spooky_body	player	dummy.obj	medium	dummy appearance item family
+obj	10724	dummy_hw06_spooky_boots	player	dummy.obj	medium	dummy appearance item family
+obj	10725	dummy_hw06_spooky_gloves	player	dummy.obj	medium	dummy appearance item family
+obj	10728	dummy_hw06_spooky_head	player	dummy.obj	medium	dummy appearance item family
+obj	10726	dummy_hw06_spooky_legs	player	dummy.obj	medium	dummy appearance item family
+obj	10633	dummy_laderhosen_top	player	dummy.obj	medium	dummy appearance item family
+obj	10609	dummy_lunar_helmet	player	dummy.obj	medium	dummy appearance item family
+obj	10608	dummy_lunar_moonclan_hat	player	dummy.obj	medium	dummy appearance item family
+obj	10631	dummy_macro_digger_shirt	player	dummy.obj	medium	dummy appearance item family
+obj	10721	dummy_macro_frog_mask	player	dummy.obj	medium	dummy appearance item family
+obj	10629	dummy_macro_mime_mask	player	dummy.obj	medium	dummy appearance item family
+obj	10630	dummy_macro_princess_torso	player	dummy.obj	medium	dummy appearance item family
+obj	10605	dummy_magictraining_infinitytop	player	dummy.obj	medium	dummy appearance item family
+obj	13282	dummy_max_cape	player	dummy.obj	medium	dummy appearance item family
+obj	10621	dummy_mourning_mourner_top	player	dummy.obj	medium	dummy appearance item family
+obj	13224	dummy_music_cape	player	dummy.obj	medium	dummy appearance item family
+obj	10603	dummy_mystic_hat_light	player	dummy.obj	medium	dummy appearance item family
+obj	10611	dummy_pest_void_knight_top	player	dummy.obj	medium	dummy appearance item family
+obj	11278	dummy_pirate_hat_berret_mime_mask	player	dummy.obj	medium	dummy appearance item family
+obj	11277	dummy_pirate_hat_cavalier_highway_mask	player	dummy.obj	medium	dummy appearance item family
+obj	10774	dummy_piratehat	player	dummy.obj	medium	dummy appearance item family
+obj	22667	dummy_pot4	player	dummy.obj	low	dummy model item; near ids only
+obj	22668	dummy_pot3	player	dummy.obj	low	dummy model item; near ids only
+obj	22669	dummy_pot2	player	dummy.obj	low	dummy model item; near ids only
+obj	22670	dummy_pot1	player	dummy.obj	low	dummy model item; near ids only
+obj	10945	dummy_ramble_lumberjack_top	player	dummy.obj	medium	dummy appearance item family
+obj	32303	sailing_skillguide_boat_repair_kit_mahogany	sailing	sailing.obj	medium	sailing repair kit family
+obj	10796	dummy_robinhoodhat	player	dummy.obj	medium	dummy appearance item family
+obj	10612	dummy_roguesden_helm	player	dummy.obj	medium	dummy appearance item family
+obj	10732	dummy_rubber_chicken	player	dummy.obj	medium	dummy appearance item family
+obj	10667	dummy_rune_heraldic_kiteshield1	player	dummy.obj	medium	dummy appearance item family
+obj	10670	dummy_rune_heraldic_kiteshield2	player	dummy.obj	medium	dummy appearance item family
+obj	10673	dummy_rune_heraldic_kiteshield3	player	dummy.obj	medium	dummy appearance item family
+obj	10676	dummy_rune_heraldic_kiteshield4	player	dummy.obj	medium	dummy appearance item family
+obj	10679	dummy_rune_heraldic_kiteshield5	player	dummy.obj	medium	dummy appearance item family
+obj	10798	dummy_rune_platebody_gold	player	dummy.obj	medium	dummy appearance item family
+obj	10782	dummy_rune_platebody_goldplate	player	dummy.obj	medium	dummy appearance item family
+obj	10780	dummy_rune_platebody_guthix	player	dummy.obj	medium	dummy appearance item family
+obj	10778	dummy_rune_platebody_saradomin	player	dummy.obj	medium	dummy appearance item family
+obj	10800	dummy_rune_platebody_trim	player	dummy.obj	medium	dummy appearance item family
+obj	10776	dummy_rune_platebody_zamorak	player	dummy.obj	medium	dummy appearance item family
+obj	10735	dummy_scythe	player	dummy.obj	medium	dummy appearance item family
+obj	10607	dummy_secret_ghost_boots	player	dummy.obj	medium	dummy appearance item family
+obj	3680	dummy_shoe1	player	dummy.obj	medium	dummy appearance item family
+obj	3681	dummy_shoe2	player	dummy.obj	medium	dummy appearance item family
+obj	3682	dummy_shoe3	player	dummy.obj	medium	dummy appearance item family
+obj	3683	dummy_shoe4	player	dummy.obj	medium	dummy appearance item family
+obj	3684	dummy_shoe5	player	dummy.obj	medium	dummy appearance item family
+obj	3685	dummy_shoe6	player	dummy.obj	medium	dummy appearance item family
+obj	26656	dummy_shoe_elfboot1	player	dummy.obj	medium	dummy appearance item family
+obj	26657	dummy_shoe_elfboot2	player	dummy.obj	medium	dummy appearance item family
+obj	26658	dummy_shoe_elfboot3	player	dummy.obj	medium	dummy appearance item family
+obj	26659	dummy_shoe_elfboot4	player	dummy.obj	medium	dummy appearance item family
+obj	26660	dummy_shoe_elfboot5	player	dummy.obj	medium	dummy appearance item family
+obj	26661	dummy_shoe_elfboot6	player	dummy.obj	medium	dummy appearance item family
+obj	26662	dummy_shoe_woman1	player	dummy.obj	medium	dummy appearance item family
+obj	26663	dummy_shoe_woman2	player	dummy.obj	medium	dummy appearance item family
+obj	26664	dummy_shoe_woman3	player	dummy.obj	medium	dummy appearance item family
+obj	26665	dummy_shoe_woman4	player	dummy.obj	medium	dummy appearance item family
+obj	26666	dummy_shoe_woman5	player	dummy.obj	medium	dummy appearance item family
+obj	26667	dummy_shoe_woman6	player	dummy.obj	medium	dummy appearance item family
+obj	26668	dummy_shoe_woman_elfboot1	player	dummy.obj	medium	dummy appearance item family
+obj	26669	dummy_shoe_woman_elfboot2	player	dummy.obj	medium	dummy appearance item family
+obj	26670	dummy_shoe_woman_elfboot3	player	dummy.obj	medium	dummy appearance item family
+obj	26671	dummy_shoe_woman_elfboot4	player	dummy.obj	medium	dummy appearance item family
+obj	26672	dummy_shoe_woman_elfboot5	player	dummy.obj	medium	dummy appearance item family
+obj	26673	dummy_shoe_woman_elfboot6	player	dummy.obj	medium	dummy appearance item family
+obj	10648	dummy_skillcape_agility	player	dummy.obj	medium	dummy appearance item family
+obj	10639	dummy_skillcape_attack	player	dummy.obj	medium	dummy appearance item family
+obj	10654	dummy_skillcape_construction	player	dummy.obj	medium	dummy appearance item family
+obj	10658	dummy_skillcape_cooking	player	dummy.obj	medium	dummy appearance item family
+obj	10651	dummy_skillcape_crafting	player	dummy.obj	medium	dummy appearance item family
+obj	10641	dummy_skillcape_defence	player	dummy.obj	medium	dummy appearance item family
+obj	10661	dummy_skillcape_farming	player	dummy.obj	medium	dummy appearance item family
+obj	10659	dummy_skillcape_firemaking	player	dummy.obj	medium	dummy appearance item family
+obj	10657	dummy_skillcape_fishing	player	dummy.obj	medium	dummy appearance item family
+obj	10652	dummy_skillcape_fletching	player	dummy.obj	medium	dummy appearance item family
+obj	10649	dummy_skillcape_herblore	player	dummy.obj	medium	dummy appearance item family
+obj	10647	dummy_skillcape_hitpoints	player	dummy.obj	medium	dummy appearance item family
+obj	10646	dummy_skillcape_hunting	player	dummy.obj	medium	dummy appearance item family
+obj	10644	dummy_skillcape_magic	player	dummy.obj	medium	dummy appearance item family
+obj	10655	dummy_skillcape_mining	player	dummy.obj	medium	dummy appearance item family
+obj	10643	dummy_skillcape_prayer	player	dummy.obj	medium	dummy appearance item family
+obj	10662	dummy_skillcape_qp	player	dummy.obj	medium	dummy appearance item family
+obj	10642	dummy_skillcape_ranging	player	dummy.obj	medium	dummy appearance item family
+obj	10645	dummy_skillcape_runecrafting	player	dummy.obj	medium	dummy appearance item family
+obj	10653	dummy_skillcape_slayer	player	dummy.obj	medium	dummy appearance item family
+obj	10656	dummy_skillcape_smithing	player	dummy.obj	medium	dummy appearance item family
+obj	10640	dummy_skillcape_strength	player	dummy.obj	medium	dummy appearance item family
+obj	10650	dummy_skillcape_thieving	player	dummy.obj	medium	dummy appearance item family
+obj	10660	dummy_skillcape_woodcutting	player	dummy.obj	medium	dummy appearance item family
+obj	10606	dummy_splitbark_helm	player	dummy.obj	medium	dummy appearance item family
+obj	10766	dummy_strawboater_black	player	dummy.obj	medium	dummy appearance item family
+obj	10764	dummy_strawboater_blue	player	dummy.obj	medium	dummy appearance item family
+obj	10762	dummy_strawboater_green	player	dummy.obj	medium	dummy appearance item family
+obj	10760	dummy_strawboater_orange	player	dummy.obj	medium	dummy appearance item family
+obj	10758	dummy_strawboater_red	player	dummy.obj	medium	dummy appearance item family
+obj	10681	dummy_studded_body_trim_fur	player	dummy.obj	medium	dummy appearance item family
+obj	10680	dummy_studded_body_trim_gold	player	dummy.obj	medium	dummy appearance item family
+obj	33644	dummy_stymphike_feather01	skill_hunter	hunter.obj	medium	stymphike feather family in hunter
+obj	10883	dummy_tol_player_construction_hardhat	player	dummy.obj	medium	dummy appearance item family
+obj	10719	dummy_trail_amulet_of_glory	player	dummy.obj	medium	dummy appearance item family
+obj	10738	dummy_trail_amulet_of_magic	player	dummy.obj	medium	dummy appearance item family
+obj	10736	dummy_trail_amulet_of_strength	player	dummy.obj	medium	dummy appearance item family
+obj	10717	dummy_trail_bob_shirt_black	player	dummy.obj	medium	dummy appearance item family
+obj	10715	dummy_trail_bob_shirt_blue	player	dummy.obj	medium	dummy appearance item family
+obj	10716	dummy_trail_bob_shirt_green	player	dummy.obj	medium	dummy appearance item family
+obj	10718	dummy_trail_bob_shirt_purple	player	dummy.obj	medium	dummy appearance item family
+obj	10714	dummy_trail_bob_shirt_red	player	dummy.obj	medium	dummy appearance item family
+obj	10748	dummy_trail_elegant_shirt_male	player	dummy.obj	medium	dummy appearance item family
+obj	10752	dummy_trail_elegant_shirt_male_b	player	dummy.obj	medium	dummy appearance item family
+obj	10754	dummy_trail_elegant_shirt_male_g	player	dummy.obj	medium	dummy appearance item family
+obj	17843	placeholder_slice_artifact_2_dirty	quests/quest_anothersliceofham	slice.obj	high	placeholder of slice artifact
+obj	10756	dummy_trail_elegant_shirt_male_p	player	dummy.obj	medium	dummy appearance item family
+obj	10750	dummy_trail_elegant_shirt_male_r	player	dummy.obj	medium	dummy appearance item family
+obj	33810	vampyrium_chunky_potion_1	areas/area_vampyrium	vampyrium.obj	high	family and dbrow in vampyrium
+obj	10742	dummy_trail_flared_pants	player	dummy.obj	medium	dummy appearance item family
+obj	10794	dummy_trail_guthix_chest	player	dummy.obj	medium	dummy appearance item family
+obj	10788	dummy_trail_guthix_robe_t	player	dummy.obj	medium	dummy appearance item family
+obj	10709	dummy_trail_heraldic_helm_1_adamant	player	dummy.obj	medium	dummy appearance item family
+obj	10699	dummy_trail_heraldic_helm_1_black	player	dummy.obj	medium	dummy appearance item family
+obj	10704	dummy_trail_heraldic_helm_1_rune	player	dummy.obj	medium	dummy appearance item family
+obj	10710	dummy_trail_heraldic_helm_2_adamant	player	dummy.obj	medium	dummy appearance item family
+obj	10700	dummy_trail_heraldic_helm_2_black	player	dummy.obj	medium	dummy appearance item family
+obj	10705	dummy_trail_heraldic_helm_2_rune	player	dummy.obj	medium	dummy appearance item family
+obj	10711	dummy_trail_heraldic_helm_3_adamant	player	dummy.obj	medium	dummy appearance item family
+obj	10701	dummy_trail_heraldic_helm_3_black	player	dummy.obj	medium	dummy appearance item family
+obj	10706	dummy_trail_heraldic_helm_3_rune	player	dummy.obj	medium	dummy appearance item family
+obj	10712	dummy_trail_heraldic_helm_4_adamant	player	dummy.obj	medium	dummy appearance item family
+obj	10702	dummy_trail_heraldic_helm_4_black	player	dummy.obj	medium	dummy appearance item family
+obj	10707	dummy_trail_heraldic_helm_4_rune	player	dummy.obj	medium	dummy appearance item family
+obj	10713	dummy_trail_heraldic_helm_5_adamant	player	dummy.obj	medium	dummy appearance item family
+obj	10703	dummy_trail_heraldic_helm_5_black	player	dummy.obj	medium	dummy appearance item family
+obj	10708	dummy_trail_heraldic_helm_5_rune	player	dummy.obj	medium	dummy appearance item family
+obj	10744	dummy_trail_pantaloons	player	dummy.obj	medium	dummy appearance item family
+obj	10792	dummy_trail_saradomin_chest	player	dummy.obj	medium	dummy appearance item family
+obj	10784	dummy_trail_saradomin_robe_t	player	dummy.obj	medium	dummy appearance item family
+obj	10746	dummy_trail_sleeping_cap	player	dummy.obj	medium	dummy appearance item family
+obj	10740	dummy_trail_wig	player	dummy.obj	medium	dummy appearance item family
+obj	10790	dummy_trail_zamorak_chest	player	dummy.obj	medium	dummy appearance item family
+obj	10786	dummy_trail_zamorak_robe_t	player	dummy.obj	medium	dummy appearance item family
+obj	10731	dummy_trick_or_treat_head	player	dummy.obj	medium	dummy appearance item family
+obj	10637	dummy_tzhaar_cape_fire	player	dummy.obj	medium	dummy appearance item family
+obj	10636	dummy_tzhaar_cape_obsidian	player	dummy.obj	medium	dummy appearance item family
+obj	10618	dummy_white_platebody	player	dummy.obj	medium	dummy appearance item family
+obj	10638	dummy_wilderness_cape_1	player	dummy.obj	medium	dummy appearance item family
+obj	10730	dummy_win05_marionette_complete_blue_alive	player	dummy.obj	medium	dummy appearance item family
+obj	10687	dummy_wizards_robe_trim	player	dummy.obj	medium	dummy appearance item family
+obj	10686	dummy_wizards_robe_trim_gold	player	dummy.obj	medium	dummy appearance item family
+obj	10733	dummy_xmas_yoyo	player	dummy.obj	medium	dummy appearance item family
+obj	22564	dungeon_icon_dummy	general	icon_dummy.obj	low	near tutor icon dummies

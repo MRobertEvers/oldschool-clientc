@@ -1,7 +1,7 @@
 # The Forsaken Tower — RSProx index 4424
 
 > **Layout note (2026-12-15).** Parts of this page predate the current content layout: every
-> record is now authored whole in one home under `server/scripts/<rev>/<area or feature>/configs/`,
+> record is now authored whole in one home under `scripts/<area or feature>/<rev>/`,
 > named by `pack/<world>/<type>.packsources` (docs/PACK_REVCONFIG.md, "The content layout as it is").
 > Where it names a `configs/<rev>/all.<type>` export, a `*.generated.<type>` layer or a tracked
 > `_unpack`, read the record in its home; a server-only param is a `server_param=` line.
@@ -14,7 +14,7 @@ Cites are `[tick]` in idx4424.txt.
 What was there before: a quest-helper/wiki build with invented dialogue (none of the
 189 recorded pages matched), invented puzzle messages, a deterministic grid, a fixed
 fluid riddle in its own words, and two "leftover" mesboxes. Rebuilt:
-`quest_forsakentower/scripts/forsakentower.rs2`, `ft_puzzles.rs2`, `configs/*`
+`quest_forsakentower/osrs243/forsakentower.rs2`, `ft_puzzles.rs2`, `configs/*`
 (`ft_bmp.rs2` deleted: its debugprocs drove the invented pages). Test:
 `test/quests/forsakentower.lua` (scriptrun: 186/187; the one failure is `quest.journal`,
 which fails on every quest under scriptrun), and `test/quests/_journals.lua`
@@ -46,7 +46,7 @@ and the fluid order (varp 7894, rolled at the start).
 
 | first tick | action | verdict |
 |---|---|---|
-| [13] [251] [1482] | doors: fai_varrock_poor_door_flipped, lova_wall_door_lower(_m) | generic. The Assembly door was WRONG: ours swung one leaf onto 1484,3742; Jagex swings both leaves in place with area `nicedoor_open` range 1. Fixed: `doors/scripts/lova_assembly_door.rs2` (this placement only) |
+| [13] [251] [1482] | doors: fai_varrock_poor_door_flipped, lova_wall_door_lower(_m) | generic. The Assembly door was WRONG: ours swung one leaf onto 1484,3742; Jagex swings both leaves in place with area `nicedoor_open` range 1. Fixed: `doors/osrs243/lova_assembly_door.rs2` (this placement only) |
 | [39..76] [1002] [1005] | quest list, overview (782), journal | generic; the stage-6 journal checked row for row (below) |
 | [77..142] [311..342] [470..485] [1079] | banks | generic, not audited here |
 | [153] [156] [1173] [1084] [1085] [192] [506] [1169] | potions combined, vials dropped, antipoison, lobsters, stamina | recorder's kit (the stamina's `clock_tick_1` / `tol_homonculus_crying` are its expiry warning, as the Grand Tree doc found) |
@@ -191,7 +191,7 @@ first sentence unstruck).
 | wint_master_smith (Undor) | 3 steps, within 1 of 1625,3943 | wander 5 | wander 1 |
 | wint_master_pyromancer | 0 steps | none | none |
 
-(`quest_forsakentower/configs/forsakentower.npc`; the four `defaultmode`/`wanderrange`
+(`quest_forsakentower/osrs243/forsakentower.npc`; the four `defaultmode`/`wanderrange`
 lines deleted from `server_fields.generated.npc`.)
 
 No cutscene: the recording's `cam_reset`/`minimap_toggle` lines are all teleports.

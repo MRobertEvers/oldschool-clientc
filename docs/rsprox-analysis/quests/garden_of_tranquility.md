@@ -12,17 +12,17 @@ chat menus, the trolley came back after every statue, the Falador scene was "not
 built here", the finale was eight invented lines with the rewards on the last,
 and the palace patches grew on a private 4-minute clock.
 
-Content: `OSRS-Content/osrs-content/server/scripts/osrs243/quests/quest_gardenoftranquility/`
+Content: `OSRS-Content/osrs-content/scripts/quests/quest_gardenoftranquility/osrs243/`
 (`garden_shared.rs2` Ellamaria, the list, growth, Roald, completion;
 `garden_wom.rs2`; `garden_elstan.rs2` the gardener menu, Elstan, Dantaera, the
 White Tree; `garden_lyra.rs2`; `garden_kragen.rs2`; `garden_althric.rs2`;
 `garden_bernald.rs2` Bernald, Alain, the vines, the strong cure;
 `garden_finalgarden.rs2` the palace patches; `garden_statues.rs2` the trolley;
 `garden_cutscenes.rs2`; `garden_journal.rs2`). Hooks outside it:
-`areas/area_varrock/scripts/king_roald.rs2` (the menu's middle option),
-`skill_farming/scripts/farming_growth.rs2` (`~garden_allot_grew` after an
-allotment step), `skill_farming/scripts/farming_gardener.rs2` (Lyra/Kragen refuse
-to protect their own crop), `quests/quest_fairytale1/scripts/ft1_martin.rs2`
+`areas/area_varrock/osrs243/king_roald.rs2` (the menu's middle option),
+`skill_farming/osrs243/farming_growth.rs2` (`~garden_allot_grew` after an
+allotment step), `skill_farming/osrs243/farming_gardener.rs2` (Lyra/Kragen refuse
+to protect their own crop), `quests/quest_fairytale1/osrs243/ft1_martin.rs2`
 (Lyra's patch question and names).
 
 ## 1. Stages and vars (all on garden_varp_1 / garden_varp_2: `perm`, `transmit=yes`)
@@ -218,7 +218,7 @@ first, reset last; the garden: moveto 2625 / lookat 250, reset).
 | watering can at a fountain | spam "You fill the watering can from the fountain.", human_pickuptable, tap_fill [1468] | a `_watersource` fountain refused cans; `fountain`/`sink` said "You fill the watering can." | **fixed** (both) |
 | allotment Inspect beside a grown protection flower | "...is at state 4/5." then "Your rosemary plant is protecting these crops from disease." [5264] | first line only | **fixed** |
 | Lyra/Kragen crop finished | "Perhaps I should check the cabbages/onions that I planted for Kragen/Lyra..." on the farming tick [5380] | nothing | **fixed** |
-| Falador noticeboard (Read) | messagescroll, 15 rows [1168..1170] | unbound | **fixed** (`areas/falador/scripts/falador_noticeboard.rs2`) |
+| Falador noticeboard (Read) | messagescroll, 15 rows [1168..1170] | unbound | **fixed** (`areas/falador/osrs243/falador_noticeboard.rs2`) |
 | every other farming line (planting, compost, harvest, clearing, leprechaun notes) | 4635 | present | matched by text |
 | Draynor market guard op2 [855] | nothing sent before the recorder moved off | unbound | nothing to copy |
 | Evil Bob random event [6505..6592] | the whole event | **not implemented** (no `macro_evil_bob_*` content) | open |

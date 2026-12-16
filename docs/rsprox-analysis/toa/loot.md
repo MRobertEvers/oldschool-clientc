@@ -3,7 +3,7 @@
 Read from 8 completions (14 and 1852), region 57,80. Full inventory:
 [loot.out](loot.out).
 
-**Ours:** `minigame_toa/scripts/toa_rewards.rs2` (not yet compared).
+**Ours:** `minigame_toa/osrs243/toa_rewards.rs2` (not yet compared).
 
 | Tick (from arrival) | Recorded |
 |---|---|

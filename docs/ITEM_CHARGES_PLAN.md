@@ -1,7 +1,7 @@
 # Charged items — charges, Check ops, and depletion
 
 > **Layout note (2026-12-15).** Parts of this page predate the current content layout: every
-> record is now authored whole in one home under `server/scripts/<rev>/<area or feature>/configs/`,
+> record is now authored whole in one home under `scripts/<area or feature>/<rev>/`,
 > named by `pack/<world>/<type>.packsources` (docs/PACK_REVCONFIG.md, "The content layout as it is").
 > Where it names a `configs/<rev>/all.<type>` export, a `*.generated.<type>` layer or a tracked
 > `_unpack`, read the record in its home; a server-only param is a `server_param=` line.
@@ -68,7 +68,7 @@ Examples: Barrows (`_100`/`_75`/`_50`/`_25` → broken), `Black mask (10)..(1)`,
 (tier, not charge — the *daily uses* are §2c), `Falador shield 1..4` (same).
 
 No storage needed. Precedent already in-tree:
-`general/scripts/enchanted_jewellry/ring_of_dueling.rs2`.
+`general/osrs243/enchanted_jewellry/ring_of_dueling.rs2`.
 
 ### 2b. `item_var` — a counter living on the item instance
 
@@ -119,7 +119,7 @@ Bound so the op answers, backed by no counter.
 
 ### The migration this implies
 
-`%scythe_of_vitur_charges` (`skill_combat/scripts/player/gear/scythe_of_vitur.rs2`)
+`%scythe_of_vitur_charges` (`skill_combat/osrs243/player/gear/scythe_of_vitur.rs2`)
 is `player_varp` today and the file's own header says that was a shortcut, not a
 finding. The wiki says the scythe's charges are on the item. It moves to
 `item_var` in Phase 6 and the private varp goes.
@@ -136,7 +136,7 @@ finding. The wiki says the scythe's charges are on the item. It moves to
 
 | path | vars survive |
 |---|---|
-| `inv_movetoslot` — equip, `player/scripts/equip.rs2:189` | yes, it swaps the whole `ToriRSServerItem` |
+| `inv_movetoslot` — equip, `player/osrs243/equip.rs2:189` | yes, it swaps the whole `ToriRSServerItem` |
 | `inv_moveitem` — unequip `equip.rs2:149`, bank deposit `bank_deposit.rs2:38` | **no** |
 | `inv_movefromslot` — `torirs_server_ops_inv.c:207` | **no** |
 | drop → pick up | **no** (ground objs have no var storage at all) |
@@ -167,7 +167,7 @@ the same shape as `DATE_MINUTES`: real time in, runedays since the epoch out.
 Confirmed: no `[opworn…]` in the content tree and no `SS_TRIGGER_OPWORN` in the
 engine. A Check op on a *worn* item arrives as an inventory-button op on the
 equipment tab — `[inv_button<N>,wornitems:slotX]`, the seam
-`skill_combat/scripts/player/skillcape_boost.rs2` already uses. §6 covers the
+`skill_combat/osrs243/player/skillcape_boost.rs2` already uses. §6 covers the
 generic dispatcher this needs so 182 families do not each hand-write 14 slots.
 
 ---
@@ -214,7 +214,7 @@ regex over the page corrupts on the first nested `{{plink|...}}`) to read
 
 ## 5. The shared content library
 
-`OSRS-Content/osrs-content/server/scripts/osrs243/general/scripts/charges/`
+`OSRS-Content/osrs-content/scripts/general/osrs243/charges/`
 
 One API over all four storage classes, so binding code never branches:
 
@@ -241,7 +241,7 @@ which is the "breaking / run out of charges" half of the task:
 The per-family data (max, storage class, depletion shape, target obj, message
 wording) lives in **one table**, generated into a `.dbtable`/`.dbrow` pair or a
 `.constant` block from the §4 ledger — not in 182 hand-copied `switch_obj`
-blocks. `skill_combat/configs/levelrequire.dbtable` + `tools/gen_levelrequire_dbrow.py`
+blocks. `skill_combat/osrs243/levelrequire.dbtable` + `tools/gen_levelrequire_dbrow.py`
 is the in-tree precedent for a generated script-readable index, including the
 selftest leg that walks the whole table so the two forms of one fact cannot
 drift apart.
@@ -267,7 +267,7 @@ fired from a skill event rather than a combat swing, and depletion shape
 
 Binding is generated where it is mechanical and hand-written where the wiki says
 something specific, following the same split
-`general/scripts/enchanted_jewellry/` already uses.
+`general/osrs243/enchanted_jewellry/` already uses.
 
 ---
 
@@ -292,7 +292,7 @@ the progress record, so a partial wave is legible rather than looking finished.
 ## 8. Verification
 
 - `::chargesrun`, a `[debugproc]` modelled on
-  `skill_combat/scripts/player/gear/gear_selftest.rs2` — one FAIL line and stop,
+  `skill_combat/osrs243/player/gear/gear_selftest.rs2` — one FAIL line and stop,
   or `chargesrun OK — N checks passed`. Covers each storage class, each
   depletion shape, and the equip/unequip/bank round-trip that §3a fixes.
 - `make -C src ToriRSServer && ./src/build/torirsserver --selftest`, run with **no env

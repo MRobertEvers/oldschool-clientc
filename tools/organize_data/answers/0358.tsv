@@ -1,13 +1,13 @@
 type	id	name	home_folder	home_file	confidence	reason
 enum	1363	enum_1363	stay	-	high	only other enums or structs name it
 enum	1366	enum_1366	stay	-	high	only other enums or structs name it
-enum	1377	enum_1377	skill_construction	configs/construction.enum	medium	single script folder skill_construction
+enum	1377	enum_1377	skill_construction	construction.enum	medium	single script folder skill_construction
 enum	1388	enum_1388	stay	-	high	only other enums or structs name it
 enum	1399	enum_1399	stay	-	high	only other enums or structs name it
 enum	1418	enum_1418	stay	-	high	only other enums or structs name it
 enum	1419	enum_1419	stay	-	high	only other enums or structs name it
 enum	1420	enum_1420	stay	-	high	only other enums or structs name it
-enum	1426	enum_1426	skill_farming	configs/tithe_farm.enum	medium	used by tithe shop dbrow
+enum	1426	enum_1426	skill_farming	tithe_farm.enum	medium	used by tithe shop dbrow
 enum	1432	enum_1432	stay	-	high	only other enums or structs name it
 enum	1433	enum_1433	stay	-	high	only other enums or structs name it
 enum	1434	enum_1434	stay	-	high	only other enums or structs name it
@@ -33,10 +33,10 @@ enum	1520	enum_1520	stay	-	high	only other enums or structs name it
 enum	1521	enum_1521	stay	-	high	only other enums or structs name it
 enum	1522	enum_1522	stay	-	high	only other enums or structs name it
 enum	1523	enum_1523	stay	-	high	only other enums or structs name it
-enum	1538	enum_1538	minigames/minigame_cox	configs/cox.enum	medium	single script folder minigame_cox
-enum	1539	enum_1539	minigames/minigame_cox	configs/cox.enum	medium	single script folder minigame_cox
-enum	1540	enum_1540	quests/quest_recipefordisaster	configs/recipefordisaster.enum	medium	single script folder quest_recipefordisaster
-enum	1559	enum_1559	shop/hunter_guild	configs/hunter_guild.enum	medium	single script folder hunter_guild
+enum	1538	enum_1538	minigames/minigame_cox	cox.enum	medium	single script folder minigame_cox
+enum	1539	enum_1539	minigames/minigame_cox	cox.enum	medium	single script folder minigame_cox
+enum	1540	enum_1540	quests/quest_recipefordisaster	recipefordisaster.enum	medium	single script folder quest_recipefordisaster
+enum	1559	enum_1559	shop/hunter_guild	hunter_guild.enum	medium	single script folder hunter_guild
 enum	1561	enum_1561	stay	-	high	only other enums or structs name it
 enum	1562	enum_1562	stay	-	high	only other enums or structs name it
 enum	1564	enum_1564	stay	-	high	only other enums or structs name it
@@ -62,28 +62,28 @@ enum	1603	enum_1603	stay	-	high	only other enums or structs name it
 enum	1604	enum_1604	stay	-	high	only other enums or structs name it
 enum	1611	enum_1611	stay	-	high	only other enums or structs name it
 enum	1612	enum_1612	stay	-	high	only other enums or structs name it
-enum	1625	enum_1625	interface_chrome	configs/chrome.enum	medium	single script folder interface_chrome
+enum	1625	enum_1625	interface_chrome	chrome.enum	medium	single script folder interface_chrome
 enum	1662	enum_1662	stay	-	high	only other enums or structs name it
-enum	1666	enum_1666	minigames/minigame_cox	configs/cox.enum	medium	single script folder minigame_cox
+enum	1666	enum_1666	minigames/minigame_cox	cox.enum	medium	single script folder minigame_cox
 enum	1670	enum_1670	stay	-	high	only other enums or structs name it
 enum	1682	enum_1682	stay	-	high	only other enums or structs name it
-enum	1686	enum_1686	areas/area_kalphite	configs/kalphite.enum	medium	pet obj family enum
-enum	1687	enum_1687	minigames/minigame_zulrah	configs/zulrah.enum	medium	pet obj family enum
-enum	1688	enum_1688	bosses/boss_wilderness_singles	configs/wilderness_singles.enum	medium	pet obj family enum
-enum	1689	enum_1689	skill_hunter	configs/hunter.enum	medium	pet obj family enum
-enum	1690	enum_1690	skill_runecraft	configs/runecraft.enum	medium	pet obj family enum
-enum	1691	enum_1691	skill_mining	configs/mining.enum	medium	pet obj family enum
+enum	1686	enum_1686	areas/area_kalphite	kalphite.enum	medium	pet obj family enum
+enum	1687	enum_1687	minigames/minigame_zulrah	zulrah.enum	medium	pet obj family enum
+enum	1688	enum_1688	bosses/boss_wilderness_singles	wilderness_singles.enum	medium	pet obj family enum
+enum	1689	enum_1689	skill_hunter	hunter.enum	medium	pet obj family enum
+enum	1690	enum_1690	skill_runecraft	runecraft.enum	medium	pet obj family enum
+enum	1691	enum_1691	skill_mining	mining.enum	medium	pet obj family enum
 enum	1695	enum_1695	stay	-	high	only other enums or structs name it
 enum	1701	enum_1701	stay	-	high	only other enums or structs name it
-enum	1711	enum_1711	minigames/minigame_cox	configs/cox.enum	medium	pet obj family enum
+enum	1711	enum_1711	minigames/minigame_cox	cox.enum	medium	pet obj family enum
 enum	1719	enum_1719	stay	-	high	only other enums or structs name it
 enum	1745	enum_1745	stay	-	high	only other enums or structs name it
 enum	1764	enum_1764	stay	-	high	only other enums or structs name it
 enum	1794	enum_1794	stay	-	high	only other enums or structs name it
 enum	1795	enum_1795	stay	-	high	only other enums or structs name it
 enum	1807	enum_1807	stay	-	high	only other enums or structs name it
-enum	1809	enum_1809	skill_cooking	configs/cooking.enum	medium	single script folder skill_cooking
-enum	1810	enum_1810	interface_skillmulti	configs/skillmulti.enum	medium	single script folder interface_skillmulti
+enum	1809	enum_1809	skill_cooking	cooking.enum	medium	single script folder skill_cooking
+enum	1810	enum_1810	interface_skillmulti	skillmulti.enum	medium	single script folder interface_skillmulti
 enum	1820	enum_1820	stay	-	high	only other enums or structs name it
 enum	1866	enum_1866	stay	-	high	only other enums or structs name it
 enum	1867	enum_1867	stay	-	high	only other enums or structs name it
@@ -97,17 +97,17 @@ enum	1874	enum_1874	stay	-	high	only other enums or structs name it
 enum	1875	enum_1875	stay	-	high	only other enums or structs name it
 enum	1878	enum_1878	stay	-	high	only other enums or structs name it
 enum	1879	enum_1879	stay	-	high	only other enums or structs name it
-enum	1893	enum_1893	minigames/minigame_inferno	configs/inferno.enum	medium	pet obj family enum
+enum	1893	enum_1893	minigames/minigame_inferno	inferno.enum	medium	pet obj family enum
 enum	1896	enum_1896	stay	-	high	only other enums or structs name it
-enum	1914	enum_1914	areas/area_quidamortem	configs/quidamortem.enum	medium	single script folder area_quidamortem
-enum	1915	enum_1915	areas/area_quidamortem	configs/quidamortem.enum	medium	single script folder area_quidamortem
+enum	1914	enum_1914	areas/area_quidamortem	quidamortem.enum	medium	single script folder area_quidamortem
+enum	1915	enum_1915	areas/area_quidamortem	quidamortem.enum	medium	single script folder area_quidamortem
 enum	1921	enum_1921	stay	-	high	only other enums or structs name it
 enum	1923	enum_1923	stay	-	high	only other enums or structs name it
 enum	1924	enum_1924	stay	-	high	only other enums or structs name it
-enum	1938	enum_1938	minigames/minigame_tob	configs/tob.enum	medium	single script folder minigame_tob
-enum	1939	enum_1939	minigames/minigame_tob	configs/tob.enum	medium	single script folder minigame_tob
-enum	1952	enum_1952	minigames/minigame_tob	configs/tob.enum	medium	single script folder minigame_tob
-enum	1953	enum_1953	minigames/minigame_tob	configs/tob.enum	medium	single script folder minigame_tob
+enum	1938	enum_1938	minigames/minigame_tob	tob.enum	medium	single script folder minigame_tob
+enum	1939	enum_1939	minigames/minigame_tob	tob.enum	medium	single script folder minigame_tob
+enum	1952	enum_1952	minigames/minigame_tob	tob.enum	medium	single script folder minigame_tob
+enum	1953	enum_1953	minigames/minigame_tob	tob.enum	medium	single script folder minigame_tob
 enum	1978	enum_1978	stay	-	high	only other enums or structs name it
 enum	1980	enum_1980	stay	-	high	only other enums or structs name it
 enum	1982	enum_1982	stay	-	high	only other enums or structs name it
@@ -218,34 +218,34 @@ enum	2091	enum_2091	stay	-	high	only other enums or structs name it
 enum	2094	enum_2094	stay	-	high	only other enums or structs name it
 enum	2099	enum_2099	stay	-	high	only other enums or structs name it
 enum	2100	enum_2100	stay	-	high	only other enums or structs name it
-enum	2102	enum_2102	interface_collection	configs/collection.enum	medium	single script folder interface_collection
-enum	2103	enum_2103	interface_collection	configs/collection.enum	medium	single script folder interface_collection
-enum	2104	enum_2104	interface_collection	configs/collection.enum	medium	single script folder interface_collection
-enum	2105	enum_2105	interface_collection	configs/collection.enum	medium	single script folder interface_collection
-enum	2106	enum_2106	interface_collection	configs/collection.enum	medium	single script folder interface_collection
-enum	2107	enum_2107	interface_collection	configs/collection.enum	medium	single script folder interface_collection
-enum	2108	enum_2108	interface_collection	configs/collection.enum	medium	single script folder interface_collection
-enum	2109	enum_2109	interface_collection	configs/collection.enum	low	collection struct chain; neighbours
-enum	2110	enum_2110	interface_collection	configs/collection.enum	low	collection struct chain; neighbours
-enum	2111	enum_2111	interface_collection	configs/collection.enum	low	collection struct chain; neighbours
-enum	2112	enum_2112	interface_collection	configs/collection.enum	low	collection struct chain; neighbours
-enum	2113	enum_2113	interface_collection	configs/collection.enum	low	collection struct chain; neighbours
-enum	2114	enum_2114	interface_collection	configs/collection.enum	low	collection struct chain; neighbours
-enum	2115	enum_2115	interface_collection	configs/collection.enum	low	collection struct chain; neighbours
-enum	2116	enum_2116	interface_collection	configs/collection.enum	low	collection struct chain; neighbours
-enum	2117	enum_2117	interface_collection	configs/collection.enum	low	collection struct chain; neighbours
-enum	2118	enum_2118	interface_collection	configs/collection.enum	low	collection struct chain; neighbours
-enum	2119	enum_2119	interface_collection	configs/collection.enum	low	collection struct chain; neighbours
-enum	2120	enum_2120	interface_collection	configs/collection.enum	low	collection struct chain; neighbours
-enum	2121	enum_2121	interface_collection	configs/collection.enum	low	collection struct chain; neighbours
-enum	2122	enum_2122	interface_collection	configs/collection.enum	low	collection struct chain; neighbours
-enum	2123	enum_2123	interface_collection	configs/collection.enum	low	collection struct chain; neighbours
-enum	2124	enum_2124	interface_collection	configs/collection.enum	low	collection struct chain; neighbours
-enum	2125	enum_2125	interface_collection	configs/collection.enum	low	collection struct chain; neighbours
-enum	2126	enum_2126	interface_collection	configs/collection.enum	low	collection struct chain; neighbours
-enum	2127	enum_2127	interface_collection	configs/collection.enum	low	collection struct chain; neighbours
-enum	2128	enum_2128	interface_collection	configs/collection.enum	low	collection struct chain; neighbours
-enum	2129	enum_2129	interface_collection	configs/collection.enum	low	collection struct chain; neighbours
-enum	2130	enum_2130	interface_collection	configs/collection.enum	low	collection struct chain; neighbours
-enum	2131	enum_2131	interface_collection	configs/collection.enum	low	collection struct chain; neighbours
-enum	2132	enum_2132	interface_collection	configs/collection.enum	low	collection struct chain; neighbours
+enum	2102	enum_2102	interface_collection	collection.enum	medium	single script folder interface_collection
+enum	2103	enum_2103	interface_collection	collection.enum	medium	single script folder interface_collection
+enum	2104	enum_2104	interface_collection	collection.enum	medium	single script folder interface_collection
+enum	2105	enum_2105	interface_collection	collection.enum	medium	single script folder interface_collection
+enum	2106	enum_2106	interface_collection	collection.enum	medium	single script folder interface_collection
+enum	2107	enum_2107	interface_collection	collection.enum	medium	single script folder interface_collection
+enum	2108	enum_2108	interface_collection	collection.enum	medium	single script folder interface_collection
+enum	2109	enum_2109	interface_collection	collection.enum	low	collection struct chain; neighbours
+enum	2110	enum_2110	interface_collection	collection.enum	low	collection struct chain; neighbours
+enum	2111	enum_2111	interface_collection	collection.enum	low	collection struct chain; neighbours
+enum	2112	enum_2112	interface_collection	collection.enum	low	collection struct chain; neighbours
+enum	2113	enum_2113	interface_collection	collection.enum	low	collection struct chain; neighbours
+enum	2114	enum_2114	interface_collection	collection.enum	low	collection struct chain; neighbours
+enum	2115	enum_2115	interface_collection	collection.enum	low	collection struct chain; neighbours
+enum	2116	enum_2116	interface_collection	collection.enum	low	collection struct chain; neighbours
+enum	2117	enum_2117	interface_collection	collection.enum	low	collection struct chain; neighbours
+enum	2118	enum_2118	interface_collection	collection.enum	low	collection struct chain; neighbours
+enum	2119	enum_2119	interface_collection	collection.enum	low	collection struct chain; neighbours
+enum	2120	enum_2120	interface_collection	collection.enum	low	collection struct chain; neighbours
+enum	2121	enum_2121	interface_collection	collection.enum	low	collection struct chain; neighbours
+enum	2122	enum_2122	interface_collection	collection.enum	low	collection struct chain; neighbours
+enum	2123	enum_2123	interface_collection	collection.enum	low	collection struct chain; neighbours
+enum	2124	enum_2124	interface_collection	collection.enum	low	collection struct chain; neighbours
+enum	2125	enum_2125	interface_collection	collection.enum	low	collection struct chain; neighbours
+enum	2126	enum_2126	interface_collection	collection.enum	low	collection struct chain; neighbours
+enum	2127	enum_2127	interface_collection	collection.enum	low	collection struct chain; neighbours
+enum	2128	enum_2128	interface_collection	collection.enum	low	collection struct chain; neighbours
+enum	2129	enum_2129	interface_collection	collection.enum	low	collection struct chain; neighbours
+enum	2130	enum_2130	interface_collection	collection.enum	low	collection struct chain; neighbours
+enum	2131	enum_2131	interface_collection	collection.enum	low	collection struct chain; neighbours
+enum	2132	enum_2132	interface_collection	collection.enum	low	collection struct chain; neighbours

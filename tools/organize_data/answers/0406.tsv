@@ -1,215 +1,215 @@
 type	id	name	home_folder	home_file	confidence	reason
-seq	6212	slice_zanik_train_track_get_up	quests/quest_anothersliceofham	configs/anothersliceofham.seq	high	stem slice_; quest script and loc
-seq	6211	slice_zanik_train_track_struggle	quests/quest_anothersliceofham	configs/anothersliceofham.seq	high	stem slice_; quest script and loc
+seq	6212	slice_zanik_train_track_get_up	quests/quest_anothersliceofham	anothersliceofham.seq	high	stem slice_; quest script and loc
+seq	6211	slice_zanik_train_track_struggle	quests/quest_anothersliceofham	anothersliceofham.seq	high	stem slice_; quest script and loc
 seq	4431	slow_hammock_swinging	stay	-	medium	no clear owner; shared anim
-seq	4827	slug2_blob_spot	quests/quest_theslugmenace	configs/theslugmenace.seq	high	stem slug2_; quest npcs, locs, spotanims
-seq	4781	slug2_bobbing	quests/quest_theslugmenace	configs/theslugmenace.seq	medium	stem slug2_; reused by other npcs/locs
-seq	4822	slug2_cave_door_open	quests/quest_theslugmenace	configs/theslugmenace.seq	high	stem slug2_; quest npcs, locs, spotanims
-seq	4823	slug2_cave_door_close	quests/quest_theslugmenace	configs/theslugmenace.seq	high	stem slug2_; quest npcs, locs, spotanims
-seq	4783	slug2_cave_torch_flame	quests/quest_theslugmenace	configs/theslugmenace.seq	high	stem slug2_; quest npcs, locs, spotanims
-seq	4782	slug2_church_light_anim	quests/quest_theslugmenace	configs/theslugmenace.seq	high	stem slug2_; quest npcs, locs, spotanims
-seq	4839	slug2_crystal_ball_scan	quests/quest_theslugmenace	configs/theslugmenace.seq	high	stem slug2_; quest npcs, locs, spotanims
-seq	4840	slug2_crystal_ball_scan_spot	quests/quest_theslugmenace	configs/theslugmenace.seq	high	stem slug2_; quest npcs, locs, spotanims
-seq	4841	slug2_death_blow	quests/quest_theslugmenace	configs/theslugmenace.seq	high	stem slug2_; quest npcs, locs, spotanims
-seq	4837	slug2_door_fx	quests/quest_theslugmenace	configs/theslugmenace.seq	high	stem slug2_; quest npcs, locs, spotanims
-seq	4833	slug2_goop_travel	quests/quest_theslugmenace	configs/theslugmenace.seq	high	stem slug2_; quest npcs, locs, spotanims
-seq	4826	slug2_human_blob_stuck	quests/quest_theslugmenace	configs/theslugmenace.seq	high	stem slug2_; quest npcs, locs, spotanims
-seq	4834	slug2_human_handing_over	quests/quest_theslugmenace	configs/theslugmenace.seq	high	stem slug2_; quest npcs, locs, spotanims
-seq	4780	slug2_human_rocking	quests/quest_theslugmenace	configs/theslugmenace.seq	high	stem slug2_; quest npcs, locs, spotanims
-seq	4835	slug2_human_stumble_back	quests/quest_theslugmenace	configs/theslugmenace.seq	high	stem slug2_; quest npcs, locs, spotanims
-seq	4812	slug2_page_east	quests/quest_theslugmenace	configs/theslugmenace.seq	high	stem slug2_; quest npcs, locs, spotanims
-seq	4816	slug2_page_east_fliped	quests/quest_theslugmenace	configs/theslugmenace.seq	high	stem slug2_; quest npcs, locs, spotanims
-seq	4811	slug2_page_north	quests/quest_theslugmenace	configs/theslugmenace.seq	high	stem slug2_; quest npcs, locs, spotanims
-seq	4815	slug2_page_north_fliped	quests/quest_theslugmenace	configs/theslugmenace.seq	high	stem slug2_; quest npcs, locs, spotanims
-seq	4813	slug2_page_south	quests/quest_theslugmenace	configs/theslugmenace.seq	high	stem slug2_; quest npcs, locs, spotanims
-seq	4817	slug2_page_south_fliped	quests/quest_theslugmenace	configs/theslugmenace.seq	high	stem slug2_; quest npcs, locs, spotanims
-seq	4814	slug2_page_west	quests/quest_theslugmenace	configs/theslugmenace.seq	high	stem slug2_; quest npcs, locs, spotanims
-seq	4818	slug2_page_west_fliped	quests/quest_theslugmenace	configs/theslugmenace.seq	high	stem slug2_; quest npcs, locs, spotanims
-seq	4829	slug2_prince_attack	quests/quest_theslugmenace	configs/theslugmenace.seq	high	stem slug2_; quest npcs, locs, spotanims
-seq	4832	slug2_prince_blow	quests/quest_theslugmenace	configs/theslugmenace.seq	high	stem slug2_; quest npcs, locs, spotanims
-seq	4830	slug2_prince_death	quests/quest_theslugmenace	configs/theslugmenace.seq	high	stem slug2_; quest npcs, locs, spotanims
-seq	4831	slug2_prince_defend	quests/quest_theslugmenace	configs/theslugmenace.seq	high	stem slug2_; quest npcs, locs, spotanims
-seq	4828	slug2_prince_ready	quests/quest_theslugmenace	configs/theslugmenace.seq	high	stem slug2_; quest npcs, locs, spotanims
-seq	4821	slug2_prince_walking	quests/quest_theslugmenace	configs/theslugmenace.seq	high	stem slug2_; quest npcs, locs, spotanims
-seq	4819	slug2_queen_ready	quests/quest_theslugmenace	configs/theslugmenace.seq	high	stem slug2_; quest npcs, locs, spotanims
-seq	4842	slug2_queen_ready_2_attack	quests/quest_theslugmenace	configs/theslugmenace.seq	high	stem slug2_; quest npcs, locs, spotanims
-seq	4825	slug2_ready_stage_one	quests/quest_theslugmenace	configs/theslugmenace.seq	medium	stem slug2_; reused by other npcs/locs
-seq	4838	slug2_sir_tiffy_drink_tea	quests/quest_theslugmenace	configs/theslugmenace.seq	medium	stem slug2_; reused by other npcs/locs
-seq	4820	slug2_slug_queen_walk	quests/quest_theslugmenace	configs/theslugmenace.seq	high	stem slug2_; quest npcs, locs, spotanims
-seq	4836	slug2_smoke_anim	quests/quest_theslugmenace	configs/theslugmenace.seq	high	stem slug2_; quest npcs, locs, spotanims
-seq	4779	slug2_walk_stage_one	quests/quest_theslugmenace	configs/theslugmenace.seq	medium	stem slug2_; reused by other npcs/locs
-seq	4824	slug2_walk_stage_two	quests/quest_theslugmenace	configs/theslugmenace.seq	high	stem slug2_; quest npcs, locs, spotanims
-seq	3578	small_globe_rotate	skill_construction	configs/skill_construction.seq	medium	poh globe loc
+seq	4827	slug2_blob_spot	quests/quest_theslugmenace	theslugmenace.seq	high	stem slug2_; quest npcs, locs, spotanims
+seq	4781	slug2_bobbing	quests/quest_theslugmenace	theslugmenace.seq	medium	stem slug2_; reused by other npcs/locs
+seq	4822	slug2_cave_door_open	quests/quest_theslugmenace	theslugmenace.seq	high	stem slug2_; quest npcs, locs, spotanims
+seq	4823	slug2_cave_door_close	quests/quest_theslugmenace	theslugmenace.seq	high	stem slug2_; quest npcs, locs, spotanims
+seq	4783	slug2_cave_torch_flame	quests/quest_theslugmenace	theslugmenace.seq	high	stem slug2_; quest npcs, locs, spotanims
+seq	4782	slug2_church_light_anim	quests/quest_theslugmenace	theslugmenace.seq	high	stem slug2_; quest npcs, locs, spotanims
+seq	4839	slug2_crystal_ball_scan	quests/quest_theslugmenace	theslugmenace.seq	high	stem slug2_; quest npcs, locs, spotanims
+seq	4840	slug2_crystal_ball_scan_spot	quests/quest_theslugmenace	theslugmenace.seq	high	stem slug2_; quest npcs, locs, spotanims
+seq	4841	slug2_death_blow	quests/quest_theslugmenace	theslugmenace.seq	high	stem slug2_; quest npcs, locs, spotanims
+seq	4837	slug2_door_fx	quests/quest_theslugmenace	theslugmenace.seq	high	stem slug2_; quest npcs, locs, spotanims
+seq	4833	slug2_goop_travel	quests/quest_theslugmenace	theslugmenace.seq	high	stem slug2_; quest npcs, locs, spotanims
+seq	4826	slug2_human_blob_stuck	quests/quest_theslugmenace	theslugmenace.seq	high	stem slug2_; quest npcs, locs, spotanims
+seq	4834	slug2_human_handing_over	quests/quest_theslugmenace	theslugmenace.seq	high	stem slug2_; quest npcs, locs, spotanims
+seq	4780	slug2_human_rocking	quests/quest_theslugmenace	theslugmenace.seq	high	stem slug2_; quest npcs, locs, spotanims
+seq	4835	slug2_human_stumble_back	quests/quest_theslugmenace	theslugmenace.seq	high	stem slug2_; quest npcs, locs, spotanims
+seq	4812	slug2_page_east	quests/quest_theslugmenace	theslugmenace.seq	high	stem slug2_; quest npcs, locs, spotanims
+seq	4816	slug2_page_east_fliped	quests/quest_theslugmenace	theslugmenace.seq	high	stem slug2_; quest npcs, locs, spotanims
+seq	4811	slug2_page_north	quests/quest_theslugmenace	theslugmenace.seq	high	stem slug2_; quest npcs, locs, spotanims
+seq	4815	slug2_page_north_fliped	quests/quest_theslugmenace	theslugmenace.seq	high	stem slug2_; quest npcs, locs, spotanims
+seq	4813	slug2_page_south	quests/quest_theslugmenace	theslugmenace.seq	high	stem slug2_; quest npcs, locs, spotanims
+seq	4817	slug2_page_south_fliped	quests/quest_theslugmenace	theslugmenace.seq	high	stem slug2_; quest npcs, locs, spotanims
+seq	4814	slug2_page_west	quests/quest_theslugmenace	theslugmenace.seq	high	stem slug2_; quest npcs, locs, spotanims
+seq	4818	slug2_page_west_fliped	quests/quest_theslugmenace	theslugmenace.seq	high	stem slug2_; quest npcs, locs, spotanims
+seq	4829	slug2_prince_attack	quests/quest_theslugmenace	theslugmenace.seq	high	stem slug2_; quest npcs, locs, spotanims
+seq	4832	slug2_prince_blow	quests/quest_theslugmenace	theslugmenace.seq	high	stem slug2_; quest npcs, locs, spotanims
+seq	4830	slug2_prince_death	quests/quest_theslugmenace	theslugmenace.seq	high	stem slug2_; quest npcs, locs, spotanims
+seq	4831	slug2_prince_defend	quests/quest_theslugmenace	theslugmenace.seq	high	stem slug2_; quest npcs, locs, spotanims
+seq	4828	slug2_prince_ready	quests/quest_theslugmenace	theslugmenace.seq	high	stem slug2_; quest npcs, locs, spotanims
+seq	4821	slug2_prince_walking	quests/quest_theslugmenace	theslugmenace.seq	high	stem slug2_; quest npcs, locs, spotanims
+seq	4819	slug2_queen_ready	quests/quest_theslugmenace	theslugmenace.seq	high	stem slug2_; quest npcs, locs, spotanims
+seq	4842	slug2_queen_ready_2_attack	quests/quest_theslugmenace	theslugmenace.seq	high	stem slug2_; quest npcs, locs, spotanims
+seq	4825	slug2_ready_stage_one	quests/quest_theslugmenace	theslugmenace.seq	medium	stem slug2_; reused by other npcs/locs
+seq	4838	slug2_sir_tiffy_drink_tea	quests/quest_theslugmenace	theslugmenace.seq	medium	stem slug2_; reused by other npcs/locs
+seq	4820	slug2_slug_queen_walk	quests/quest_theslugmenace	theslugmenace.seq	high	stem slug2_; quest npcs, locs, spotanims
+seq	4836	slug2_smoke_anim	quests/quest_theslugmenace	theslugmenace.seq	high	stem slug2_; quest npcs, locs, spotanims
+seq	4779	slug2_walk_stage_one	quests/quest_theslugmenace	theslugmenace.seq	medium	stem slug2_; reused by other npcs/locs
+seq	4824	slug2_walk_stage_two	quests/quest_theslugmenace	theslugmenace.seq	high	stem slug2_; quest npcs, locs, spotanims
+seq	3578	small_globe_rotate	skill_construction	skill_construction.seq	medium	poh globe loc
 seq	6261	small_scorpion_update_attack	stay	-	medium	no clear owner; shared anim
 seq	6260	small_scorpion_update_death	stay	-	medium	no clear owner; shared anim
 seq	6259	small_scorpion_update_defend	stay	-	medium	no clear owner; shared anim
 seq	6258	small_scorpion_update_ready	stay	-	medium	no clear owner; shared anim
 seq	6257	small_scorpion_update_walk	stay	-	medium	no clear owner; shared anim
-seq	13601	small_shipwreck_depleted_idle	sailing	configs/sailing.seq	medium	sailing shipwreck locs
-seq	13600	small_shipwreck_full_idle	sailing	configs/sailing.seq	medium	sailing shipwreck locs
+seq	13601	small_shipwreck_depleted_idle	sailing	sailing.seq	medium	sailing shipwreck locs
+seq	13600	small_shipwreck_full_idle	sailing	sailing.seq	medium	sailing shipwreck locs
 seq	5205	small_smokecloud	stay	-	medium	no clear owner; shared anim
 seq	6249	small_spider_update_attack	stay	-	medium	no clear owner; shared anim
-seq	10039	small_spider_update_attack_sound	bosses/boss_wilderness_singles	configs/wilderness_singles.seq	medium	follows owner spiderling bosses
+seq	10039	small_spider_update_attack_sound	bosses/boss_wilderness_singles	wilderness_singles.seq	medium	follows owner spiderling bosses
 seq	6251	small_spider_update_death	stay	-	medium	no clear owner; shared anim
 seq	6250	small_spider_update_defend	stay	-	medium	no clear owner; shared anim
-seq	10040	small_spider_update_defend_sound	bosses/boss_wilderness_singles	configs/wilderness_singles.seq	medium	follows owner spiderling bosses
+seq	10040	small_spider_update_defend_sound	bosses/boss_wilderness_singles	wilderness_singles.seq	medium	follows owner spiderling bosses
 seq	6247	small_spider_update_ready	stay	-	medium	no clear owner; shared anim
 seq	6248	small_spider_update_walk	stay	-	medium	no clear owner; shared anim
-seq	1987	smoke_barrage_impact	skill_combat	configs/skill_combat.seq	high	smoke spell dbrow in skill_combat
-seq	1986	smoke_barrage_travel	skill_combat	configs/skill_combat.seq	high	smoke spell dbrow in skill_combat
-seq	1983	smoke_blitz_impact	skill_combat	configs/skill_combat.seq	high	smoke spell dbrow in skill_combat
-seq	1981	smoke_blitz_travel	skill_combat	configs/skill_combat.seq	high	smoke spell dbrow in skill_combat
-seq	1985	smoke_burst_impact	skill_combat	configs/skill_combat.seq	high	smoke spell dbrow in skill_combat
-seq	1984	smoke_burst_travel	skill_combat	configs/skill_combat.seq	high	smoke spell dbrow in skill_combat
-seq	1982	smoke_rush_impact	skill_combat	configs/skill_combat.seq	high	smoke spell dbrow in skill_combat
-seq	1980	smoke_rush_travel	skill_combat	configs/skill_combat.seq	high	smoke spell dbrow in skill_combat
+seq	1987	smoke_barrage_impact	skill_combat	skill_combat.seq	high	smoke spell dbrow in skill_combat
+seq	1986	smoke_barrage_travel	skill_combat	skill_combat.seq	high	smoke spell dbrow in skill_combat
+seq	1983	smoke_blitz_impact	skill_combat	skill_combat.seq	high	smoke spell dbrow in skill_combat
+seq	1981	smoke_blitz_travel	skill_combat	skill_combat.seq	high	smoke spell dbrow in skill_combat
+seq	1985	smoke_burst_impact	skill_combat	skill_combat.seq	high	smoke spell dbrow in skill_combat
+seq	1984	smoke_burst_travel	skill_combat	skill_combat.seq	high	smoke spell dbrow in skill_combat
+seq	1982	smoke_rush_impact	skill_combat	skill_combat.seq	high	smoke spell dbrow in skill_combat
+seq	1980	smoke_rush_travel	skill_combat	skill_combat.seq	high	smoke spell dbrow in skill_combat
 seq	1921	smokeoverlay	stay	-	medium	no clear owner; shared anim
 seq	654	smokepuff	stay	-	medium	no clear owner; shared anim
 seq	11421	smokepuff_quick	stay	-	medium	no clear owner; shared anim
 seq	4508	smoulderstone_charge_axe_spotanim	stay	-	medium	no clear owner; shared anim
 seq	7404	smoulderstone_charge_harpoon	stay	-	medium	no clear owner; shared anim
 seq	4509	smoulderstone_charge_pickaxe_spotanim	stay	-	medium	no clear owner; shared anim
-seq	1277	snail_attack	areas/area_mortmyre	configs/mortmyre.seq	medium	follows owner mortmyre snail npcs
-seq	1279	snail_death	areas/area_mortmyre	configs/mortmyre.seq	medium	follows owner mortmyre snail npcs
-seq	1278	snail_defend	areas/area_mortmyre	configs/mortmyre.seq	medium	follows owner mortmyre snail npcs
-seq	1276	snail_ready	areas/area_mortmyre	configs/mortmyre.seq	medium	follows owner mortmyre snail npcs
-seq	1274	snail_walk	areas/area_mortmyre	configs/mortmyre.seq	medium	follows owner mortmyre snail npcs
+seq	1277	snail_attack	areas/area_mortmyre	mortmyre.seq	medium	follows owner mortmyre snail npcs
+seq	1279	snail_death	areas/area_mortmyre	mortmyre.seq	medium	follows owner mortmyre snail npcs
+seq	1278	snail_defend	areas/area_mortmyre	mortmyre.seq	medium	follows owner mortmyre snail npcs
+seq	1276	snail_ready	areas/area_mortmyre	mortmyre.seq	medium	follows owner mortmyre snail npcs
+seq	1274	snail_walk	areas/area_mortmyre	mortmyre.seq	medium	follows owner mortmyre snail npcs
 seq	275	snake_attack	stay	-	medium	no clear owner; shared anim
 seq	276	snake_block	stay	-	medium	no clear owner; shared anim
-seq	1900	snake_charmed	quests/quest_thefeud	configs/thefeud.seq	high	snake charmer; feud scripts
-seq	1877	snake_charming	minigames/minigame_pyramidplunder	configs/pyramidplunder.seq	medium	single script folder
+seq	1900	snake_charmed	quests/quest_thefeud	thefeud.seq	high	snake charmer; feud scripts
+seq	1877	snake_charming	minigames/minigame_pyramidplunder	pyramidplunder.seq	medium	single script folder
 seq	278	snake_death	stay	-	medium	no clear owner; shared anim
-seq	1901	snake_outof_charm	quests/quest_thefeud	configs/thefeud.seq	high	snake charmer; feud scripts
+seq	1901	snake_outof_charm	quests/quest_thefeud	thefeud.seq	high	snake charmer; feud scripts
 seq	277	snake_ready	stay	-	medium	no clear owner; shared anim
 seq	274	snake_walk	stay	-	medium	no clear owner; shared anim
-seq	5069	snakeboss_attack_acidx1	minigames/minigame_zulrah	configs/zulrah.seq	high	snakeboss_ zulrah scripts and npcs
-seq	5806	snakeboss_attack_tail_left	minigames/minigame_zulrah	configs/zulrah.seq	high	snakeboss_ zulrah scripts and npcs
-seq	5807	snakeboss_attack_tail_right	minigames/minigame_zulrah	configs/zulrah.seq	high	snakeboss_ zulrah scripts and npcs
-seq	5061	snakeboss_blowpipe_attack	skill_combat	configs/skill_combat.seq	medium	toxic blowpipe attack anim; owner skill_combat
-seq	10656	snakeboss_blowpipe_attack_ornament	skill_combat	configs/skill_combat.seq	medium	toxic blowpipe attack anim; owner skill_combat
-seq	5073	snakeboss_emergefast	minigames/minigame_zulrah	configs/zulrah.seq	high	snakeboss_ zulrah scripts and npcs
-seq	5070	snakeboss_idle	minigames/minigame_zulrah	configs/zulrah.seq	high	snakeboss_ zulrah scripts and npcs
-seq	1741	snakeboss_pet_attack	minigames/minigame_zulrah	configs/zulrah.seq	high	snakeboss_ zulrah scripts and npcs
-seq	2408	snakeboss_pet_death	minigames/minigame_zulrah	configs/zulrah.seq	high	snakeboss_ zulrah scripts and npcs
-seq	1742	snakeboss_pet_defend	minigames/minigame_zulrah	configs/zulrah.seq	high	snakeboss_ zulrah scripts and npcs
-seq	1721	snakeboss_pet_idle	minigames/minigame_zulrah	configs/zulrah.seq	high	snakeboss_ zulrah scripts and npcs
-seq	2413	snakeboss_pet_spawn	minigames/minigame_zulrah	configs/zulrah.seq	high	snakeboss_ zulrah scripts and npcs
-seq	2407	snakeboss_pet_walk_left	minigames/minigame_zulrah	configs/zulrah.seq	high	snakeboss_ zulrah scripts and npcs
-seq	2414	snakeboss_pet_walk_right	minigames/minigame_zulrah	configs/zulrah.seq	high	snakeboss_ zulrah scripts and npcs
-seq	2406	snakeboss_pet_walk_back	minigames/minigame_zulrah	configs/zulrah.seq	high	snakeboss_ zulrah scripts and npcs
-seq	2405	snakeboss_pet_walk_forward	minigames/minigame_zulrah	configs/zulrah.seq	high	snakeboss_ zulrah scripts and npcs
-seq	5072	snakeboss_sinkfast	minigames/minigame_zulrah	configs/zulrah.seq	high	snakeboss_ zulrah scripts and npcs
-seq	5071	snakeboss_spawn	minigames/minigame_zulrah	configs/zulrah.seq	high	snakeboss_ zulrah scripts and npcs
+seq	5069	snakeboss_attack_acidx1	minigames/minigame_zulrah	zulrah.seq	high	snakeboss_ zulrah scripts and npcs
+seq	5806	snakeboss_attack_tail_left	minigames/minigame_zulrah	zulrah.seq	high	snakeboss_ zulrah scripts and npcs
+seq	5807	snakeboss_attack_tail_right	minigames/minigame_zulrah	zulrah.seq	high	snakeboss_ zulrah scripts and npcs
+seq	5061	snakeboss_blowpipe_attack	skill_combat	skill_combat.seq	medium	toxic blowpipe attack anim; owner skill_combat
+seq	10656	snakeboss_blowpipe_attack_ornament	skill_combat	skill_combat.seq	medium	toxic blowpipe attack anim; owner skill_combat
+seq	5073	snakeboss_emergefast	minigames/minigame_zulrah	zulrah.seq	high	snakeboss_ zulrah scripts and npcs
+seq	5070	snakeboss_idle	minigames/minigame_zulrah	zulrah.seq	high	snakeboss_ zulrah scripts and npcs
+seq	1741	snakeboss_pet_attack	minigames/minigame_zulrah	zulrah.seq	high	snakeboss_ zulrah scripts and npcs
+seq	2408	snakeboss_pet_death	minigames/minigame_zulrah	zulrah.seq	high	snakeboss_ zulrah scripts and npcs
+seq	1742	snakeboss_pet_defend	minigames/minigame_zulrah	zulrah.seq	high	snakeboss_ zulrah scripts and npcs
+seq	1721	snakeboss_pet_idle	minigames/minigame_zulrah	zulrah.seq	high	snakeboss_ zulrah scripts and npcs
+seq	2413	snakeboss_pet_spawn	minigames/minigame_zulrah	zulrah.seq	high	snakeboss_ zulrah scripts and npcs
+seq	2407	snakeboss_pet_walk_left	minigames/minigame_zulrah	zulrah.seq	high	snakeboss_ zulrah scripts and npcs
+seq	2414	snakeboss_pet_walk_right	minigames/minigame_zulrah	zulrah.seq	high	snakeboss_ zulrah scripts and npcs
+seq	2406	snakeboss_pet_walk_back	minigames/minigame_zulrah	zulrah.seq	high	snakeboss_ zulrah scripts and npcs
+seq	2405	snakeboss_pet_walk_forward	minigames/minigame_zulrah	zulrah.seq	high	snakeboss_ zulrah scripts and npcs
+seq	5072	snakeboss_sinkfast	minigames/minigame_zulrah	zulrah.seq	high	snakeboss_ zulrah scripts and npcs
+seq	5071	snakeboss_spawn	minigames/minigame_zulrah	zulrah.seq	high	snakeboss_ zulrah scripts and npcs
 seq	1879	snakecharmer_charming	stay	-	medium	no clear owner; shared anim
 seq	1074	snapshot	stay	-	medium	no clear owner; shared anim
-seq	10683	sneaky_bag_idle	quests/quest_defenderofvarrock	configs/defenderofvarrock.seq	medium	vmq1 bag guard npcs
-seq	10684	sneaky_bag_look_around	quests/quest_defenderofvarrock	configs/defenderofvarrock.seq	medium	vmq1 bag guard npcs
-seq	10682	sneaky_bag_walk	quests/quest_defenderofvarrock	configs/defenderofvarrock.seq	medium	vmq1 bag guard npcs
-seq	8840	snp_fire_boss_attack	minigames/minigame_soul_wars	configs/soul_wars.seq	high	snp_ avatars; soul wars npcs and locs
-seq	8841	snp_fire_boss_death	minigames/minigame_soul_wars	configs/soul_wars.seq	high	snp_ avatars; soul wars npcs and locs
-seq	8847	snp_fire_boss_pet_walk	minigames/minigame_soul_wars	configs/soul_wars.seq	high	snp_ avatars; soul wars npcs and locs
-seq	3079	snp_fire_boss_ready	minigames/minigame_soul_wars	configs/soul_wars.seq	high	snp_ avatars; soul wars npcs and locs
-seq	3082	snp_fire_boss_walk	minigames/minigame_soul_wars	configs/soul_wars.seq	high	snp_ avatars; soul wars npcs and locs
-seq	8844	snp_nature_boss_attack	minigames/minigame_soul_wars	configs/soul_wars.seq	high	snp_ avatars; soul wars npcs and locs
-seq	8845	snp_nature_boss_death	minigames/minigame_soul_wars	configs/soul_wars.seq	high	snp_ avatars; soul wars npcs and locs
-seq	8846	snp_nature_boss_pet_walk	minigames/minigame_soul_wars	configs/soul_wars.seq	high	snp_ avatars; soul wars npcs and locs
-seq	8842	snp_nature_boss_ready	minigames/minigame_soul_wars	configs/soul_wars.seq	high	snp_ avatars; soul wars npcs and locs
-seq	8843	snp_nature_boss_walk	minigames/minigame_soul_wars	configs/soul_wars.seq	high	snp_ avatars; soul wars npcs and locs
-seq	8851	snp_obelisk	minigames/minigame_soul_wars	configs/soul_wars.seq	high	snp_ avatars; soul wars npcs and locs
+seq	10683	sneaky_bag_idle	quests/quest_defenderofvarrock	defenderofvarrock.seq	medium	vmq1 bag guard npcs
+seq	10684	sneaky_bag_look_around	quests/quest_defenderofvarrock	defenderofvarrock.seq	medium	vmq1 bag guard npcs
+seq	10682	sneaky_bag_walk	quests/quest_defenderofvarrock	defenderofvarrock.seq	medium	vmq1 bag guard npcs
+seq	8840	snp_fire_boss_attack	minigames/minigame_soul_wars	soul_wars.seq	high	snp_ avatars; soul wars npcs and locs
+seq	8841	snp_fire_boss_death	minigames/minigame_soul_wars	soul_wars.seq	high	snp_ avatars; soul wars npcs and locs
+seq	8847	snp_fire_boss_pet_walk	minigames/minigame_soul_wars	soul_wars.seq	high	snp_ avatars; soul wars npcs and locs
+seq	3079	snp_fire_boss_ready	minigames/minigame_soul_wars	soul_wars.seq	high	snp_ avatars; soul wars npcs and locs
+seq	3082	snp_fire_boss_walk	minigames/minigame_soul_wars	soul_wars.seq	high	snp_ avatars; soul wars npcs and locs
+seq	8844	snp_nature_boss_attack	minigames/minigame_soul_wars	soul_wars.seq	high	snp_ avatars; soul wars npcs and locs
+seq	8845	snp_nature_boss_death	minigames/minigame_soul_wars	soul_wars.seq	high	snp_ avatars; soul wars npcs and locs
+seq	8846	snp_nature_boss_pet_walk	minigames/minigame_soul_wars	soul_wars.seq	high	snp_ avatars; soul wars npcs and locs
+seq	8842	snp_nature_boss_ready	minigames/minigame_soul_wars	soul_wars.seq	high	snp_ avatars; soul wars npcs and locs
+seq	8843	snp_nature_boss_walk	minigames/minigame_soul_wars	soul_wars.seq	high	snp_ avatars; soul wars npcs and locs
+seq	8851	snp_obelisk	minigames/minigame_soul_wars	soul_wars.seq	high	snp_ avatars; soul wars npcs and locs
 seq	12210	soc_victim_pose_1	stay	-	medium	no clear owner; shared anim
 seq	12211	soc_victim_pose_2	stay	-	medium	no clear owner; shared anim
 seq	1573	sonic_attack	stay	-	medium	no clear owner; shared anim
-seq	4283	sos_security_door_appear	areas/area_stronghold	configs/stronghold.seq	medium	sos_ stronghold of security scripts
-seq	4282	sos_security_door_drag	areas/area_stronghold	configs/stronghold.seq	medium	sos_ stronghold of security scripts
-seq	4284	sos_security_door_glow	areas/area_stronghold	configs/stronghold.seq	medium	sos_ stronghold of security scripts
-seq	4274	sos_wall_light	areas/area_stronghold	configs/stronghold.seq	medium	sos_ stronghold of security scripts
-seq	7083	sotd_special	skill_combat	configs/skill_combat.seq	high	sotd/special scripts in skill_combat
-seq	7085	sotd_special_extra	skill_combat	configs/skill_combat.seq	medium	special attack spotanim anims
-seq	7084	sotd_special_start	skill_combat	configs/skill_combat.seq	high	sotd/special scripts in skill_combat
-seq	1720	sotd_special_toxic_charged	skill_combat	configs/skill_combat.seq	high	sotd/special scripts in skill_combat
-seq	1719	sotd_special_toxic_uncharged	skill_combat	configs/skill_combat.seq	high	sotd/special scripts in skill_combat
-seq	8396	sote_baxtorian_statue_awaken	quests/quest_songoftheelves	configs/songoftheelves.seq	high	stem sote_; quest npcs and locs
-seq	8397	sote_baxtorian_statue_ready	quests/quest_songoftheelves	configs/songoftheelves.seq	high	stem sote_; quest npcs and locs
-seq	8395	sote_baxtorian_statue_stone	quests/quest_songoftheelves	configs/songoftheelves.seq	high	stem sote_; quest npcs and locs
-seq	8366	sote_book_tornado_2x2	quests/quest_songoftheelves	configs/songoftheelves.seq	high	stem sote_; quest npcs and locs
-seq	8367	sote_book_tornado_3x3	quests/quest_songoftheelves	configs/songoftheelves.seq	high	stem sote_; quest npcs and locs
-seq	8404	sote_dead_elf_pose_a	quests/quest_songoftheelves	configs/songoftheelves.seq	high	stem sote_; quest npcs and locs
-seq	8405	sote_dead_elf_pose_b	quests/quest_songoftheelves	configs/songoftheelves.seq	high	stem sote_; quest npcs and locs
-seq	8406	sote_dead_elf_pose_c	quests/quest_songoftheelves	configs/songoftheelves.seq	high	stem sote_; quest npcs and locs
-seq	8407	sote_dead_elf_pose_d	quests/quest_songoftheelves	configs/songoftheelves.seq	high	stem sote_; quest npcs and locs
-seq	8408	sote_dead_elf_pose_e	quests/quest_songoftheelves	configs/songoftheelves.seq	high	stem sote_; quest npcs and locs
-seq	8409	sote_elena_sitting_up	quests/quest_songoftheelves	configs/songoftheelves.seq	high	stem sote_; quest npcs and locs
-seq	8365	sote_flying_book_idle	quests/quest_songoftheelves	configs/songoftheelves.seq	high	stem sote_; quest npcs and locs
-seq	8339	sote_gauntlet_spider_attack_melee	minigames/minigame_gauntlet	configs/gauntlet.seq	medium	sote_gauntlet_spider; crystal spider npcs
-seq	8338	sote_gauntlet_spider_death	minigames/minigame_gauntlet	configs/gauntlet.seq	medium	sote_gauntlet_spider; crystal spider npcs
-seq	8340	sote_gauntlet_spider_idle	minigames/minigame_gauntlet	configs/gauntlet.seq	medium	sote_gauntlet_spider; crystal spider npcs
-seq	8341	sote_gauntlet_spider_walk	minigames/minigame_gauntlet	configs/gauntlet.seq	medium	sote_gauntlet_spider; crystal spider npcs
-seq	10394	sote_human_hit	quests/quest_songoftheelves	configs/songoftheelves.seq	medium	stem sote_; unowned or reused
-seq	10395	sote_human_injured	quests/quest_songoftheelves	configs/songoftheelves.seq	medium	stem sote_; unowned or reused
-seq	10396	sote_human_injured_dying	quests/quest_songoftheelves	configs/songoftheelves.seq	medium	stem sote_; unowned or reused
-seq	8398	sote_human_stabbed	quests/quest_songoftheelves	configs/songoftheelves.seq	high	stem sote_; quest npcs and locs
-seq	8399	sote_ithell_symbol_glowing	quests/quest_songoftheelves	configs/songoftheelves.seq	high	stem sote_; quest npcs and locs
-seq	8400	sote_raise_orb	quests/quest_songoftheelves	configs/songoftheelves.seq	high	stem sote_; quest npcs and locs
-seq	8403	sote_raise_orb_dead	quests/quest_songoftheelves	configs/songoftheelves.seq	high	stem sote_; quest npcs and locs
-seq	8402	sote_raise_orb_dying	quests/quest_songoftheelves	configs/songoftheelves.seq	high	stem sote_; quest npcs and locs
-seq	10393	sote_raise_orb_hit	quests/quest_songoftheelves	configs/songoftheelves.seq	high	stem sote_; quest npcs and locs
-seq	8401	sote_raise_orb_injured	quests/quest_songoftheelves	configs/songoftheelves.seq	high	stem sote_; quest npcs and locs
-seq	8368	sote_seal_breaking	quests/quest_songoftheelves	configs/songoftheelves.seq	high	stem sote_; quest npcs and locs
-seq	8369	sote_seal_broken	quests/quest_songoftheelves	configs/songoftheelves.seq	high	stem sote_; quest npcs and locs
+seq	4283	sos_security_door_appear	areas/area_stronghold	stronghold.seq	medium	sos_ stronghold of security scripts
+seq	4282	sos_security_door_drag	areas/area_stronghold	stronghold.seq	medium	sos_ stronghold of security scripts
+seq	4284	sos_security_door_glow	areas/area_stronghold	stronghold.seq	medium	sos_ stronghold of security scripts
+seq	4274	sos_wall_light	areas/area_stronghold	stronghold.seq	medium	sos_ stronghold of security scripts
+seq	7083	sotd_special	skill_combat	skill_combat.seq	high	sotd/special scripts in skill_combat
+seq	7085	sotd_special_extra	skill_combat	skill_combat.seq	medium	special attack spotanim anims
+seq	7084	sotd_special_start	skill_combat	skill_combat.seq	high	sotd/special scripts in skill_combat
+seq	1720	sotd_special_toxic_charged	skill_combat	skill_combat.seq	high	sotd/special scripts in skill_combat
+seq	1719	sotd_special_toxic_uncharged	skill_combat	skill_combat.seq	high	sotd/special scripts in skill_combat
+seq	8396	sote_baxtorian_statue_awaken	quests/quest_songoftheelves	songoftheelves.seq	high	stem sote_; quest npcs and locs
+seq	8397	sote_baxtorian_statue_ready	quests/quest_songoftheelves	songoftheelves.seq	high	stem sote_; quest npcs and locs
+seq	8395	sote_baxtorian_statue_stone	quests/quest_songoftheelves	songoftheelves.seq	high	stem sote_; quest npcs and locs
+seq	8366	sote_book_tornado_2x2	quests/quest_songoftheelves	songoftheelves.seq	high	stem sote_; quest npcs and locs
+seq	8367	sote_book_tornado_3x3	quests/quest_songoftheelves	songoftheelves.seq	high	stem sote_; quest npcs and locs
+seq	8404	sote_dead_elf_pose_a	quests/quest_songoftheelves	songoftheelves.seq	high	stem sote_; quest npcs and locs
+seq	8405	sote_dead_elf_pose_b	quests/quest_songoftheelves	songoftheelves.seq	high	stem sote_; quest npcs and locs
+seq	8406	sote_dead_elf_pose_c	quests/quest_songoftheelves	songoftheelves.seq	high	stem sote_; quest npcs and locs
+seq	8407	sote_dead_elf_pose_d	quests/quest_songoftheelves	songoftheelves.seq	high	stem sote_; quest npcs and locs
+seq	8408	sote_dead_elf_pose_e	quests/quest_songoftheelves	songoftheelves.seq	high	stem sote_; quest npcs and locs
+seq	8409	sote_elena_sitting_up	quests/quest_songoftheelves	songoftheelves.seq	high	stem sote_; quest npcs and locs
+seq	8365	sote_flying_book_idle	quests/quest_songoftheelves	songoftheelves.seq	high	stem sote_; quest npcs and locs
+seq	8339	sote_gauntlet_spider_attack_melee	minigames/minigame_gauntlet	gauntlet.seq	medium	sote_gauntlet_spider; crystal spider npcs
+seq	8338	sote_gauntlet_spider_death	minigames/minigame_gauntlet	gauntlet.seq	medium	sote_gauntlet_spider; crystal spider npcs
+seq	8340	sote_gauntlet_spider_idle	minigames/minigame_gauntlet	gauntlet.seq	medium	sote_gauntlet_spider; crystal spider npcs
+seq	8341	sote_gauntlet_spider_walk	minigames/minigame_gauntlet	gauntlet.seq	medium	sote_gauntlet_spider; crystal spider npcs
+seq	10394	sote_human_hit	quests/quest_songoftheelves	songoftheelves.seq	medium	stem sote_; unowned or reused
+seq	10395	sote_human_injured	quests/quest_songoftheelves	songoftheelves.seq	medium	stem sote_; unowned or reused
+seq	10396	sote_human_injured_dying	quests/quest_songoftheelves	songoftheelves.seq	medium	stem sote_; unowned or reused
+seq	8398	sote_human_stabbed	quests/quest_songoftheelves	songoftheelves.seq	high	stem sote_; quest npcs and locs
+seq	8399	sote_ithell_symbol_glowing	quests/quest_songoftheelves	songoftheelves.seq	high	stem sote_; quest npcs and locs
+seq	8400	sote_raise_orb	quests/quest_songoftheelves	songoftheelves.seq	high	stem sote_; quest npcs and locs
+seq	8403	sote_raise_orb_dead	quests/quest_songoftheelves	songoftheelves.seq	high	stem sote_; quest npcs and locs
+seq	8402	sote_raise_orb_dying	quests/quest_songoftheelves	songoftheelves.seq	high	stem sote_; quest npcs and locs
+seq	10393	sote_raise_orb_hit	quests/quest_songoftheelves	songoftheelves.seq	high	stem sote_; quest npcs and locs
+seq	8401	sote_raise_orb_injured	quests/quest_songoftheelves	songoftheelves.seq	high	stem sote_; quest npcs and locs
+seq	8368	sote_seal_breaking	quests/quest_songoftheelves	songoftheelves.seq	high	stem sote_; quest npcs and locs
+seq	8369	sote_seal_broken	quests/quest_songoftheelves	songoftheelves.seq	high	stem sote_; quest npcs and locs
 seq	4517	soul_skull_active	stay	-	medium	no clear owner; shared anim
 seq	4516	soul_wave_anim	stay	-	medium	no clear owner; shared anim
-seq	338	souless_attack	quests/quest_upass	configs/upass.seq	medium	follows owner souless npcs
-seq	339	souless_block	quests/quest_upass	configs/upass.seq	medium	follows owner souless npcs
-seq	340	souless_death	quests/quest_upass	configs/upass.seq	medium	follows owner souless npcs
-seq	337	souless_ready	quests/quest_upass	configs/upass.seq	medium	follows owner souless npcs
-seq	336	souless_walk	quests/quest_upass	configs/upass.seq	medium	follows owner souless npcs
-seq	12150	soulflame_horn_blow_01	skill_combat	configs/skill_combat.seq	high	sotd/special scripts in skill_combat
-seq	8769	sourhog_attack_melee	quests/quest_porcineofinterest	configs/porcineofinterest.seq	high	sourhog; quest scripts and npcs
-seq	8770	sourhog_attack_ranged	quests/quest_porcineofinterest	configs/porcineofinterest.seq	high	sourhog; quest scripts and npcs
-seq	8771	sourhog_death	quests/quest_porcineofinterest	configs/porcineofinterest.seq	high	sourhog; quest scripts and npcs
-seq	8767	sourhog_idle	quests/quest_porcineofinterest	configs/porcineofinterest.seq	high	sourhog; quest scripts and npcs
-seq	8768	sourhog_walk	quests/quest_porcineofinterest	configs/porcineofinterest.seq	high	sourhog; quest scripts and npcs
-seq	1059	sp_attack_cleave_spotanim	skill_combat	configs/skill_combat.seq	high	sotd/special scripts in skill_combat
-seq	1872	sp_attack_dragon_scimitar	skill_combat	configs/skill_combat.seq	high	sotd/special scripts in skill_combat
-seq	1873	sp_attack_dragon_scimitar_trail	skill_combat	configs/skill_combat.seq	medium	special attack spotanim anims
-seq	924	sp_attack_impale_spotanim	skill_combat	configs/skill_combat.seq	high	sotd/special scripts in skill_combat
-seq	1063	sp_attack_puncture_spotanim	skill_combat	configs/skill_combat.seq	high	sotd/special scripts in skill_combat
-seq	1061	sp_attack_shatter_spotanim	skill_combat	configs/skill_combat.seq	high	sotd/special scripts in skill_combat
-seq	1065	sp_attack_shove_spotanim	skill_combat	configs/skill_combat.seq	high	sotd/special scripts in skill_combat
-seq	1075	sp_attack_snapshot_spotanim	skill_combat	configs/skill_combat.seq	high	sotd/special scripts in skill_combat
+seq	338	souless_attack	quests/quest_upass	upass.seq	medium	follows owner souless npcs
+seq	339	souless_block	quests/quest_upass	upass.seq	medium	follows owner souless npcs
+seq	340	souless_death	quests/quest_upass	upass.seq	medium	follows owner souless npcs
+seq	337	souless_ready	quests/quest_upass	upass.seq	medium	follows owner souless npcs
+seq	336	souless_walk	quests/quest_upass	upass.seq	medium	follows owner souless npcs
+seq	12150	soulflame_horn_blow_01	skill_combat	skill_combat.seq	high	sotd/special scripts in skill_combat
+seq	8769	sourhog_attack_melee	quests/quest_porcineofinterest	porcineofinterest.seq	high	sourhog; quest scripts and npcs
+seq	8770	sourhog_attack_ranged	quests/quest_porcineofinterest	porcineofinterest.seq	high	sourhog; quest scripts and npcs
+seq	8771	sourhog_death	quests/quest_porcineofinterest	porcineofinterest.seq	high	sourhog; quest scripts and npcs
+seq	8767	sourhog_idle	quests/quest_porcineofinterest	porcineofinterest.seq	high	sourhog; quest scripts and npcs
+seq	8768	sourhog_walk	quests/quest_porcineofinterest	porcineofinterest.seq	high	sourhog; quest scripts and npcs
+seq	1059	sp_attack_cleave_spotanim	skill_combat	skill_combat.seq	high	sotd/special scripts in skill_combat
+seq	1872	sp_attack_dragon_scimitar	skill_combat	skill_combat.seq	high	sotd/special scripts in skill_combat
+seq	1873	sp_attack_dragon_scimitar_trail	skill_combat	skill_combat.seq	medium	special attack spotanim anims
+seq	924	sp_attack_impale_spotanim	skill_combat	skill_combat.seq	high	sotd/special scripts in skill_combat
+seq	1063	sp_attack_puncture_spotanim	skill_combat	skill_combat.seq	high	sotd/special scripts in skill_combat
+seq	1061	sp_attack_shatter_spotanim	skill_combat	skill_combat.seq	high	sotd/special scripts in skill_combat
+seq	1065	sp_attack_shove_spotanim	skill_combat	skill_combat.seq	high	sotd/special scripts in skill_combat
+seq	1075	sp_attack_snapshot_spotanim	skill_combat	skill_combat.seq	high	sotd/special scripts in skill_combat
 seq	1055	sp_attackglow	stay	-	medium	no clear owner; shared anim
 seq	636	sp_attackglow_quick	stay	-	medium	no clear owner; shared anim
-seq	1204	sp_d_halberd_glow	skill_combat	configs/skill_combat.seq	high	sotd/special scripts in skill_combat
+seq	1204	sp_d_halberd_glow	skill_combat	skill_combat.seq	high	sotd/special scripts in skill_combat
 seq	2163	spade_ready	stay	-	medium	no clear owner; shared anim
 seq	2164	spade_walk	stay	-	medium	no clear owner; shared anim
-seq	3524	speak_no_evil_monkey_ready	quests/quest_recipefordisaster	configs/recipefordisaster.seq	medium	100_ ilm monkey npc
+seq	3524	speak_no_evil_monkey_ready	quests/quest_recipefordisaster	recipefordisaster.seq	medium	100_ ilm monkey npc
 seq	459	speartrap_release	stay	-	medium	no clear owner; shared anim
-seq	11054	special_dual_macuahuitl_spotanim	skill_combat	configs/skill_combat.seq	medium	special attack spotanim anims
-seq	7525	specialattack_disembowel	skill_combat	configs/skill_combat.seq	medium	special attack spotanim anims
-seq	11171	specialattack_unleash	skill_combat	configs/skill_combat.seq	medium	special attack spotanim anims
-seq	1507	specter_attack	skill_slayer	configs/skill_slayer.seq	medium	aberrant spectre slayer npcs
-seq	1508	specter_death	skill_slayer	configs/skill_slayer.seq	medium	aberrant spectre slayer npcs
+seq	11054	special_dual_macuahuitl_spotanim	skill_combat	skill_combat.seq	medium	special attack spotanim anims
+seq	7525	specialattack_disembowel	skill_combat	skill_combat.seq	medium	special attack spotanim anims
+seq	11171	specialattack_unleash	skill_combat	skill_combat.seq	medium	special attack spotanim anims
+seq	1507	specter_attack	skill_slayer	skill_slayer.seq	medium	aberrant spectre slayer npcs
+seq	1508	specter_death	skill_slayer	skill_slayer.seq	medium	aberrant spectre slayer npcs
 seq	1571	specter_goo_impact	stay	-	medium	no clear owner; shared anim
 seq	1569	specter_goo_launch	stay	-	medium	no clear owner; shared anim
 seq	1570	specter_goo_travel	stay	-	medium	no clear owner; shared anim
 seq	8652	specter_goo_travel_loop	stay	-	medium	no clear owner; shared anim
-seq	1509	specter_parry	skill_slayer	configs/skill_slayer.seq	medium	aberrant spectre slayer npcs
-seq	1506	specter_ready	skill_slayer	configs/skill_slayer.seq	medium	aberrant spectre slayer npcs
-seq	1505	specter_walk	skill_slayer	configs/skill_slayer.seq	medium	aberrant spectre slayer npcs
-seq	8531	spectre_ghost_defend	minigames/minigame_cerberus	configs/cerberus.seq	medium	cerberus spectre npcs
-seq	8527	spectre_ghost_fly	minigames/minigame_cerberus	configs/cerberus.seq	medium	cerberus spectre npcs
-seq	8529	spectre_ghost_mage_attack	minigames/minigame_cerberus	configs/cerberus.seq	medium	cerberus spectre npcs
-seq	8528	spectre_ghost_melee_attack	minigames/minigame_cerberus	configs/cerberus.seq	medium	cerberus spectre npcs
-seq	8526	spectre_ghost_ready	minigames/minigame_cerberus	configs/cerberus.seq	medium	cerberus spectre npcs
-seq	1967	spell_blood_barrage_impact	skill_combat	configs/skill_combat.seq	high	spell dbrow in skill_combat
-seq	1966	spell_blood_burst_impact	skill_combat	configs/skill_combat.seq	high	spell dbrow in skill_combat
-seq	1977	spell_shadow_barrage_impact	skill_combat	configs/skill_combat.seq	medium	ancient shadow spell spotanim anims
-seq	9416	spell_shadow_barrage_impact_fast	skill_combat	configs/skill_combat.seq	medium	ancient shadow spell spotanim anims
-seq	9469	spell_shadow_barrage_impact_med	skill_combat	configs/skill_combat.seq	medium	ancient shadow spell spotanim anims
-seq	1975	spell_shadow_blitz_travel	skill_combat	configs/skill_combat.seq	medium	ancient shadow spell spotanim anims
-seq	1976	spell_shadow_burst_impact	skill_combat	configs/skill_combat.seq	medium	ancient shadow spell spotanim anims
-seq	1973	spell_shadow_rush_impact	skill_combat	configs/skill_combat.seq	medium	ancient shadow spell spotanim anims
-seq	1974	spell_shadow_rush_travel	skill_combat	configs/skill_combat.seq	medium	ancient shadow spell spotanim anims
+seq	1509	specter_parry	skill_slayer	skill_slayer.seq	medium	aberrant spectre slayer npcs
+seq	1506	specter_ready	skill_slayer	skill_slayer.seq	medium	aberrant spectre slayer npcs
+seq	1505	specter_walk	skill_slayer	skill_slayer.seq	medium	aberrant spectre slayer npcs
+seq	8531	spectre_ghost_defend	minigames/minigame_cerberus	cerberus.seq	medium	cerberus spectre npcs
+seq	8527	spectre_ghost_fly	minigames/minigame_cerberus	cerberus.seq	medium	cerberus spectre npcs
+seq	8529	spectre_ghost_mage_attack	minigames/minigame_cerberus	cerberus.seq	medium	cerberus spectre npcs
+seq	8528	spectre_ghost_melee_attack	minigames/minigame_cerberus	cerberus.seq	medium	cerberus spectre npcs
+seq	8526	spectre_ghost_ready	minigames/minigame_cerberus	cerberus.seq	medium	cerberus spectre npcs
+seq	1967	spell_blood_barrage_impact	skill_combat	skill_combat.seq	high	spell dbrow in skill_combat
+seq	1966	spell_blood_burst_impact	skill_combat	skill_combat.seq	high	spell dbrow in skill_combat
+seq	1977	spell_shadow_barrage_impact	skill_combat	skill_combat.seq	medium	ancient shadow spell spotanim anims
+seq	9416	spell_shadow_barrage_impact_fast	skill_combat	skill_combat.seq	medium	ancient shadow spell spotanim anims
+seq	9469	spell_shadow_barrage_impact_med	skill_combat	skill_combat.seq	medium	ancient shadow spell spotanim anims
+seq	1975	spell_shadow_blitz_travel	skill_combat	skill_combat.seq	medium	ancient shadow spell spotanim anims
+seq	1976	spell_shadow_burst_impact	skill_combat	skill_combat.seq	medium	ancient shadow spell spotanim anims
+seq	1973	spell_shadow_rush_impact	skill_combat	skill_combat.seq	medium	ancient shadow spell spotanim anims
+seq	1974	spell_shadow_rush_travel	skill_combat	skill_combat.seq	medium	ancient shadow spell spotanim anims
 seq	10001	spells_vetion01_travel	stay	-	medium	no clear owner; shared anim
 seq	2029	sphinx_attack	stay	-	medium	no clear owner; shared anim
 seq	2031	sphinx_death	stay	-	medium	no clear owner; shared anim
@@ -221,30 +221,30 @@ seq	5329	spider_update_death	stay	-	medium	no clear owner; shared anim
 seq	5328	spider_update_defend	stay	-	medium	no clear owner; shared anim
 seq	5326	spider_update_ready	stay	-	medium	no clear owner; shared anim
 seq	5318	spider_update_ready_large	stay	-	medium	no clear owner; shared anim
-seq	5333	spider_update_tbw_bush_attack	quests/quest_tbwt	configs/tbwt.seq	medium	follows owner tbwcu spider
+seq	5333	spider_update_tbw_bush_attack	quests/quest_tbwt	tbwt.seq	medium	follows owner tbwcu spider
 seq	5325	spider_update_walk	stay	-	medium	no clear owner; shared anim
 seq	5317	spider_update_walk_large	stay	-	medium	no clear owner; shared anim
-seq	3908	spinner_attack	minigames/minigame_pestcontrol	configs/pestcontrol.seq	medium	pest control npcs and spotanims
-seq	3910	spinner_death	minigames/minigame_pestcontrol	configs/pestcontrol.seq	medium	pest control npcs and spotanims
-seq	3909	spinner_defend	minigames/minigame_pestcontrol	configs/pestcontrol.seq	medium	pest control npcs and spotanims
-seq	3906	spinner_ready	minigames/minigame_pestcontrol	configs/pestcontrol.seq	medium	pest control npcs and spotanims
-seq	3907	spinner_walk	minigames/minigame_pestcontrol	configs/pestcontrol.seq	medium	pest control npcs and spotanims
-seq	466	spinningwheel	skill_crafting	configs/skill_crafting.seq	high	lostcity skill_crafting; script
-seq	6889	spiral_attack	minigames/minigame_pestcontrol	configs/pestcontrol.seq	medium	pest control npcs and spotanims
-seq	6888	spiral_attack_human	minigames/minigame_pestcontrol	configs/pestcontrol.seq	medium	pest control npcs and spotanims
-seq	2804	spirit_attack	quests/quest_rumdeal	configs/rumdeal.seq	medium	follows owner deal_evil_spirit
-seq	2805	spirit_death	quests/quest_rumdeal	configs/rumdeal.seq	medium	follows owner deal_evil_spirit
-seq	2806	spirit_parry	quests/quest_rumdeal	configs/rumdeal.seq	medium	follows owner deal_evil_spirit
-seq	2803	spirit_ready	quests/quest_rumdeal	configs/rumdeal.seq	medium	follows owner deal_evil_spirit
+seq	3908	spinner_attack	minigames/minigame_pestcontrol	pestcontrol.seq	medium	pest control npcs and spotanims
+seq	3910	spinner_death	minigames/minigame_pestcontrol	pestcontrol.seq	medium	pest control npcs and spotanims
+seq	3909	spinner_defend	minigames/minigame_pestcontrol	pestcontrol.seq	medium	pest control npcs and spotanims
+seq	3906	spinner_ready	minigames/minigame_pestcontrol	pestcontrol.seq	medium	pest control npcs and spotanims
+seq	3907	spinner_walk	minigames/minigame_pestcontrol	pestcontrol.seq	medium	pest control npcs and spotanims
+seq	466	spinningwheel	skill_crafting	skill_crafting.seq	high	lostcity skill_crafting; script
+seq	6889	spiral_attack	minigames/minigame_pestcontrol	pestcontrol.seq	medium	pest control npcs and spotanims
+seq	6888	spiral_attack_human	minigames/minigame_pestcontrol	pestcontrol.seq	medium	pest control npcs and spotanims
+seq	2804	spirit_attack	quests/quest_rumdeal	rumdeal.seq	medium	follows owner deal_evil_spirit
+seq	2805	spirit_death	quests/quest_rumdeal	rumdeal.seq	medium	follows owner deal_evil_spirit
+seq	2806	spirit_parry	quests/quest_rumdeal	rumdeal.seq	medium	follows owner deal_evil_spirit
+seq	2803	spirit_ready	quests/quest_rumdeal	rumdeal.seq	medium	follows owner deal_evil_spirit
 seq	4571	spirit_tree_shadow	stay	-	medium	no clear owner; shared anim
-seq	2802	spirit_walk	quests/quest_rumdeal	configs/rumdeal.seq	medium	follows owner deal_evil_spirit
+seq	2802	spirit_walk	quests/quest_rumdeal	rumdeal.seq	medium	follows owner deal_evil_spirit
 seq	3180	spit_anim	stay	-	medium	no clear owner; shared anim
-seq	3891	splatter_attack	minigames/minigame_pestcontrol	configs/pestcontrol.seq	medium	pest control npcs and spotanims
-seq	3888	splatter_death	minigames/minigame_pestcontrol	configs/pestcontrol.seq	medium	pest control npcs and spotanims
-seq	3890	splatter_defend	minigames/minigame_pestcontrol	configs/pestcontrol.seq	medium	pest control npcs and spotanims
-seq	3889	splatter_exploding	minigames/minigame_pestcontrol	configs/pestcontrol.seq	medium	pest control npcs and spotanims
-seq	3886	splatter_ready	minigames/minigame_pestcontrol	configs/pestcontrol.seq	medium	pest control npcs and spotanims
-seq	3887	splatter_walk	minigames/minigame_pestcontrol	configs/pestcontrol.seq	medium	pest control npcs and spotanims
+seq	3891	splatter_attack	minigames/minigame_pestcontrol	pestcontrol.seq	medium	pest control npcs and spotanims
+seq	3888	splatter_death	minigames/minigame_pestcontrol	pestcontrol.seq	medium	pest control npcs and spotanims
+seq	3890	splatter_defend	minigames/minigame_pestcontrol	pestcontrol.seq	medium	pest control npcs and spotanims
+seq	3889	splatter_exploding	minigames/minigame_pestcontrol	pestcontrol.seq	medium	pest control npcs and spotanims
+seq	3886	splatter_ready	minigames/minigame_pestcontrol	pestcontrol.seq	medium	pest control npcs and spotanims
+seq	3887	splatter_walk	minigames/minigame_pestcontrol	pestcontrol.seq	medium	pest control npcs and spotanims
 seq	2830	split_head_spot	stay	-	medium	no clear owner; shared anim
 seq	2832	split_hip_spot	stay	-	medium	no clear owner; shared anim
 seq	2828	split_mid_spot	stay	-	medium	no clear owner; shared anim

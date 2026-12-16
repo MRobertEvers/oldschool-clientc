@@ -1,257 +1,257 @@
 type	id	name	home_folder	home_file	confidence	reason
-loc	7507	farming_shelves_props_1	skill_farming	configs/farming.loc	medium	stem farming_; shop props and patches
-loc	7508	farming_shelves_props_2	skill_farming	configs/farming.loc	medium	stem farming_; shop props and patches
-loc	7509	farming_shelves_props_3	skill_farming	configs/farming.loc	medium	stem farming_; shop props and patches
-loc	7510	farming_shelves_props_4	skill_farming	configs/farming.loc	medium	stem farming_; shop props and patches
-loc	7511	farming_shelves_props_5	skill_farming	configs/farming.loc	medium	stem farming_; shop props and patches
-loc	7499	farming_shelves_props_1_mory	skill_farming	configs/farming.loc	medium	stem farming_; shop props and patches
-loc	7500	farming_shelves_props_2_mory	skill_farming	configs/farming.loc	medium	stem farming_; shop props and patches
-loc	7501	farming_shelves_props_3_mory	skill_farming	configs/farming.loc	medium	stem farming_; shop props and patches
-loc	7502	farming_shelves_props_4_mory	skill_farming	configs/farming.loc	medium	stem farming_; shop props and patches
-loc	7512	farming_shop_sacks	skill_farming	configs/farming.loc	medium	stem farming_; shop props and patches
-loc	7513	farming_small_crates	skill_farming	configs/farming.loc	medium	stem farming_; shop props and patches
-loc	7516	farming_tools	interface_farming	configs/farming_tools.loc	medium	scripts interface_farming; stem
-loc	8384	farming_tree_patch_1_canopy	skill_farming	configs/farming.loc	medium	stem farming_; shop props and patches
-loc	8385	farming_tree_patch_2_canopy	skill_farming	configs/farming.loc	medium	stem farming_; shop props and patches
-loc	8386	farming_tree_patch_3_canopy	skill_farming	configs/farming.loc	medium	stem farming_; shop props and patches
-loc	8387	farming_tree_patch_4_canopy	skill_farming	configs/farming.loc	medium	stem farming_; shop props and patches
-loc	19146	farming_tree_patch_5_canopy	skill_farming	configs/farming.loc	medium	stem farming_; shop props and patches
-loc	33731	farming_tree_patch_6_canopy	skill_farming	configs/farming.loc	medium	stem farming_; shop props and patches
-loc	56952	farming_tree_patch_7_canopy	skill_farming	configs/farming.loc	medium	stem farming_; shop props and patches
-loc	8689	fat_cow	general	configs/dairy_cow.loc	medium	cow used by cook, coldwar, many areas
-loc	60788	fat_cow_fawest	general	configs/dairy_cow.loc	medium	cow used by cook, coldwar, many areas
-loc	5830	favour_antiqueshop_counterwall	quests/quest_onesmallfavour	configs/onesmallfavour.loc	medium	stem favour_; osf_ used_by
-loc	5831	favour_antiqueshop_counterwall_front	quests/quest_onesmallfavour	configs/onesmallfavour.loc	medium	stem favour_; osf_ used_by
-loc	5832	favour_antiqueshop_counterwall_mirror	quests/quest_onesmallfavour	configs/onesmallfavour.loc	medium	stem favour_; osf_ used_by
-loc	5827	favour_antiqueshop_roof	quests/quest_onesmallfavour	configs/onesmallfavour.loc	medium	stem favour_; osf_ used_by
-loc	5828	favour_antiqushop_support	quests/quest_onesmallfavour	configs/onesmallfavour.loc	medium	stem favour_; osf_ used_by
-loc	5497	favour_bed	quests/quest_onesmallfavour	configs/onesmallfavour.loc	medium	stem favour_; osf_ used_by
-loc	5498	favour_bunkbed	quests/quest_onesmallfavour	configs/onesmallfavour.loc	medium	stem favour_; osf_ used_by
-loc	5499	favour_campfire	quests/quest_onesmallfavour	configs/onesmallfavour.loc	medium	stem favour_; osf_ used_by
-loc	5500	favour_campfire_base	quests/quest_onesmallfavour	configs/onesmallfavour.loc	medium	stem favour_; osf_ used_by
-loc	46421	favour_campfire_base_empty	quests/quest_onesmallfavour	configs/onesmallfavour.loc	medium	stem favour_; osf_ used_by
-loc	5525	favour_cavewall_face1	quests/quest_onesmallfavour	configs/onesmallfavour.loc	medium	stem favour_; osf_ used_by
-loc	5529	favour_cavewall_face1_shorter	quests/quest_onesmallfavour	configs/onesmallfavour.loc	medium	stem favour_; osf_ used_by
-loc	5530	favour_cavewall_top_shorter	quests/quest_onesmallfavour	configs/onesmallfavour.loc	medium	stem favour_; osf_ used_by
-loc	5519	favour_dugupsoil_1	quests/quest_onesmallfavour	configs/onesmallfavour.loc	medium	stem favour_; osf_ used_by
-loc	5520	favour_dugupsoil_2	quests/quest_onesmallfavour	configs/onesmallfavour.loc	medium	stem favour_; osf_ used_by
-loc	5521	favour_dugupsoil_3	quests/quest_onesmallfavour	configs/onesmallfavour.loc	medium	stem favour_; osf_ used_by
-loc	5522	favour_dugupsoil_dark_1	quests/quest_onesmallfavour	configs/onesmallfavour.loc	medium	stem favour_; osf_ used_by
-loc	5523	favour_dugupsoil_dark_2	quests/quest_onesmallfavour	configs/onesmallfavour.loc	medium	stem favour_; osf_ used_by
-loc	5524	favour_dugupsoil_dark_3	quests/quest_onesmallfavour	configs/onesmallfavour.loc	medium	stem favour_; osf_ used_by
-loc	5496	favour_ham_banners	quests/quest_onesmallfavour	configs/onesmallfavour.loc	medium	stem favour_; osf_ used_by
-loc	5833	favour_kiosk_support_mirror	quests/quest_onesmallfavour	configs/onesmallfavour.loc	medium	stem favour_; osf_ used_by
-loc	5829	favour_kiosk_wood	quests/quest_onesmallfavour	configs/onesmallfavour.loc	medium	stem favour_; osf_ used_by
-loc	5814	favour_landing_light_base	quests/quest_onesmallfavour	configs/onesmallfavour.loc	medium	stem favour_; osf_ used_by
-loc	5818	favour_landing_light_jade	quests/quest_onesmallfavour	configs/onesmallfavour.loc	medium	stem favour_; osf_ used_by
-loc	5819	favour_landing_light_opal	quests/quest_onesmallfavour	configs/onesmallfavour.loc	medium	stem favour_; osf_ used_by
-loc	5817	favour_landing_light_redtopaz	quests/quest_onesmallfavour	configs/onesmallfavour.loc	medium	stem favour_; osf_ used_by
-loc	5816	favour_landing_light_sapphire	quests/quest_onesmallfavour	configs/onesmallfavour.loc	medium	stem favour_; osf_ used_by
-loc	5526	favour_mountain_cavewall_top	quests/quest_onesmallfavour	configs/onesmallfavour.loc	medium	stem favour_; osf_ used_by
-loc	5527	favour_mountain_cavewall_top5	quests/quest_onesmallfavour	configs/onesmallfavour.loc	medium	stem favour_; osf_ used_by
-loc	5528	favour_mountaincavewall_top_higher	quests/quest_onesmallfavour	configs/onesmallfavour.loc	medium	stem favour_; osf_ used_by
-loc	5511	favour_mountainrocks	quests/quest_onesmallfavour	configs/onesmallfavour.loc	medium	stem favour_; osf_ used_by
-loc	5512	favour_mountainrocks_large	quests/quest_onesmallfavour	configs/onesmallfavour.loc	medium	stem favour_; osf_ used_by
-loc	5824	favour_noblock_rocks	quests/quest_onesmallfavour	configs/onesmallfavour.loc	medium	stem favour_; osf_ used_by
-loc	5507	favour_podium_lectern	quests/quest_onesmallfavour	configs/onesmallfavour.loc	medium	stem favour_; osf_ used_by
-loc	5508	favour_podium_lectern_blocking	quests/quest_onesmallfavour	configs/onesmallfavour.loc	medium	stem favour_; osf_ used_by
-loc	5506	favour_podium_step_support	quests/quest_onesmallfavour	configs/onesmallfavour.loc	medium	stem favour_; osf_ used_by
-loc	5504	favour_podium_support_corner	quests/quest_onesmallfavour	configs/onesmallfavour.loc	medium	stem favour_; osf_ used_by
-loc	5505	favour_podium_support_side	quests/quest_onesmallfavour	configs/onesmallfavour.loc	medium	stem favour_; osf_ used_by
-loc	5495	favour_poorbed	quests/quest_onesmallfavour	configs/onesmallfavour.loc	medium	stem favour_; osf_ used_by
-loc	5503	favour_prisonwall	quests/quest_onesmallfavour	configs/onesmallfavour.loc	medium	stem favour_; osf_ used_by
-loc	5513	favour_rockslide1	quests/quest_onesmallfavour	configs/onesmallfavour.loc	medium	stem favour_; osf_ used_by
-loc	5514	favour_rockslide2	quests/quest_onesmallfavour	configs/onesmallfavour.loc	medium	stem favour_; osf_ used_by
-loc	5515	favour_rockslide3	quests/quest_onesmallfavour	configs/onesmallfavour.loc	medium	stem favour_; osf_ used_by
-loc	5516	favour_rockslide4	quests/quest_onesmallfavour	configs/onesmallfavour.loc	medium	stem favour_; osf_ used_by
-loc	5517	favour_rockslide5	quests/quest_onesmallfavour	configs/onesmallfavour.loc	medium	stem favour_; osf_ used_by
-loc	5518	favour_rockslide6	quests/quest_onesmallfavour	configs/onesmallfavour.loc	medium	stem favour_; osf_ used_by
-loc	5826	favour_swordshop_banner	quests/quest_onesmallfavour	configs/onesmallfavour.loc	medium	stem favour_; osf_ used_by
-loc	5247	favour_torch	quests/quest_onesmallfavour	configs/onesmallfavour.loc	medium	stem favour_; osf_ used_by
-loc	5510	favour_wall	quests/quest_onesmallfavour	configs/onesmallfavour.loc	medium	stem favour_; osf_ used_by
-loc	53350	wgs_black_knights_tunnel_revealed	quests/quest_whileguthixsleeps	configs/wgs.loc	high	stem wgs_; script whileguthixsleeps
-loc	5810	favour_weathervane	quests/quest_onesmallfavour	configs/onesmallfavour.loc	medium	stem favour_; osf_ used_by
-loc	5509	favour_wood_skewsteps	quests/quest_onesmallfavour	configs/onesmallfavour.loc	medium	stem favour_; osf_ used_by
+loc	7507	farming_shelves_props_1	skill_farming	farming.loc	medium	stem farming_; shop props and patches
+loc	7508	farming_shelves_props_2	skill_farming	farming.loc	medium	stem farming_; shop props and patches
+loc	7509	farming_shelves_props_3	skill_farming	farming.loc	medium	stem farming_; shop props and patches
+loc	7510	farming_shelves_props_4	skill_farming	farming.loc	medium	stem farming_; shop props and patches
+loc	7511	farming_shelves_props_5	skill_farming	farming.loc	medium	stem farming_; shop props and patches
+loc	7499	farming_shelves_props_1_mory	skill_farming	farming.loc	medium	stem farming_; shop props and patches
+loc	7500	farming_shelves_props_2_mory	skill_farming	farming.loc	medium	stem farming_; shop props and patches
+loc	7501	farming_shelves_props_3_mory	skill_farming	farming.loc	medium	stem farming_; shop props and patches
+loc	7502	farming_shelves_props_4_mory	skill_farming	farming.loc	medium	stem farming_; shop props and patches
+loc	7512	farming_shop_sacks	skill_farming	farming.loc	medium	stem farming_; shop props and patches
+loc	7513	farming_small_crates	skill_farming	farming.loc	medium	stem farming_; shop props and patches
+loc	7516	farming_tools	interface_farming	farming_tools.loc	medium	scripts interface_farming; stem
+loc	8384	farming_tree_patch_1_canopy	skill_farming	farming.loc	medium	stem farming_; shop props and patches
+loc	8385	farming_tree_patch_2_canopy	skill_farming	farming.loc	medium	stem farming_; shop props and patches
+loc	8386	farming_tree_patch_3_canopy	skill_farming	farming.loc	medium	stem farming_; shop props and patches
+loc	8387	farming_tree_patch_4_canopy	skill_farming	farming.loc	medium	stem farming_; shop props and patches
+loc	19146	farming_tree_patch_5_canopy	skill_farming	farming.loc	medium	stem farming_; shop props and patches
+loc	33731	farming_tree_patch_6_canopy	skill_farming	farming.loc	medium	stem farming_; shop props and patches
+loc	56952	farming_tree_patch_7_canopy	skill_farming	farming.loc	medium	stem farming_; shop props and patches
+loc	8689	fat_cow	general	dairy_cow.loc	medium	cow used by cook, coldwar, many areas
+loc	60788	fat_cow_fawest	general	dairy_cow.loc	medium	cow used by cook, coldwar, many areas
+loc	5830	favour_antiqueshop_counterwall	quests/quest_onesmallfavour	onesmallfavour.loc	medium	stem favour_; osf_ used_by
+loc	5831	favour_antiqueshop_counterwall_front	quests/quest_onesmallfavour	onesmallfavour.loc	medium	stem favour_; osf_ used_by
+loc	5832	favour_antiqueshop_counterwall_mirror	quests/quest_onesmallfavour	onesmallfavour.loc	medium	stem favour_; osf_ used_by
+loc	5827	favour_antiqueshop_roof	quests/quest_onesmallfavour	onesmallfavour.loc	medium	stem favour_; osf_ used_by
+loc	5828	favour_antiqushop_support	quests/quest_onesmallfavour	onesmallfavour.loc	medium	stem favour_; osf_ used_by
+loc	5497	favour_bed	quests/quest_onesmallfavour	onesmallfavour.loc	medium	stem favour_; osf_ used_by
+loc	5498	favour_bunkbed	quests/quest_onesmallfavour	onesmallfavour.loc	medium	stem favour_; osf_ used_by
+loc	5499	favour_campfire	quests/quest_onesmallfavour	onesmallfavour.loc	medium	stem favour_; osf_ used_by
+loc	5500	favour_campfire_base	quests/quest_onesmallfavour	onesmallfavour.loc	medium	stem favour_; osf_ used_by
+loc	46421	favour_campfire_base_empty	quests/quest_onesmallfavour	onesmallfavour.loc	medium	stem favour_; osf_ used_by
+loc	5525	favour_cavewall_face1	quests/quest_onesmallfavour	onesmallfavour.loc	medium	stem favour_; osf_ used_by
+loc	5529	favour_cavewall_face1_shorter	quests/quest_onesmallfavour	onesmallfavour.loc	medium	stem favour_; osf_ used_by
+loc	5530	favour_cavewall_top_shorter	quests/quest_onesmallfavour	onesmallfavour.loc	medium	stem favour_; osf_ used_by
+loc	5519	favour_dugupsoil_1	quests/quest_onesmallfavour	onesmallfavour.loc	medium	stem favour_; osf_ used_by
+loc	5520	favour_dugupsoil_2	quests/quest_onesmallfavour	onesmallfavour.loc	medium	stem favour_; osf_ used_by
+loc	5521	favour_dugupsoil_3	quests/quest_onesmallfavour	onesmallfavour.loc	medium	stem favour_; osf_ used_by
+loc	5522	favour_dugupsoil_dark_1	quests/quest_onesmallfavour	onesmallfavour.loc	medium	stem favour_; osf_ used_by
+loc	5523	favour_dugupsoil_dark_2	quests/quest_onesmallfavour	onesmallfavour.loc	medium	stem favour_; osf_ used_by
+loc	5524	favour_dugupsoil_dark_3	quests/quest_onesmallfavour	onesmallfavour.loc	medium	stem favour_; osf_ used_by
+loc	5496	favour_ham_banners	quests/quest_onesmallfavour	onesmallfavour.loc	medium	stem favour_; osf_ used_by
+loc	5833	favour_kiosk_support_mirror	quests/quest_onesmallfavour	onesmallfavour.loc	medium	stem favour_; osf_ used_by
+loc	5829	favour_kiosk_wood	quests/quest_onesmallfavour	onesmallfavour.loc	medium	stem favour_; osf_ used_by
+loc	5814	favour_landing_light_base	quests/quest_onesmallfavour	onesmallfavour.loc	medium	stem favour_; osf_ used_by
+loc	5818	favour_landing_light_jade	quests/quest_onesmallfavour	onesmallfavour.loc	medium	stem favour_; osf_ used_by
+loc	5819	favour_landing_light_opal	quests/quest_onesmallfavour	onesmallfavour.loc	medium	stem favour_; osf_ used_by
+loc	5817	favour_landing_light_redtopaz	quests/quest_onesmallfavour	onesmallfavour.loc	medium	stem favour_; osf_ used_by
+loc	5816	favour_landing_light_sapphire	quests/quest_onesmallfavour	onesmallfavour.loc	medium	stem favour_; osf_ used_by
+loc	5526	favour_mountain_cavewall_top	quests/quest_onesmallfavour	onesmallfavour.loc	medium	stem favour_; osf_ used_by
+loc	5527	favour_mountain_cavewall_top5	quests/quest_onesmallfavour	onesmallfavour.loc	medium	stem favour_; osf_ used_by
+loc	5528	favour_mountaincavewall_top_higher	quests/quest_onesmallfavour	onesmallfavour.loc	medium	stem favour_; osf_ used_by
+loc	5511	favour_mountainrocks	quests/quest_onesmallfavour	onesmallfavour.loc	medium	stem favour_; osf_ used_by
+loc	5512	favour_mountainrocks_large	quests/quest_onesmallfavour	onesmallfavour.loc	medium	stem favour_; osf_ used_by
+loc	5824	favour_noblock_rocks	quests/quest_onesmallfavour	onesmallfavour.loc	medium	stem favour_; osf_ used_by
+loc	5507	favour_podium_lectern	quests/quest_onesmallfavour	onesmallfavour.loc	medium	stem favour_; osf_ used_by
+loc	5508	favour_podium_lectern_blocking	quests/quest_onesmallfavour	onesmallfavour.loc	medium	stem favour_; osf_ used_by
+loc	5506	favour_podium_step_support	quests/quest_onesmallfavour	onesmallfavour.loc	medium	stem favour_; osf_ used_by
+loc	5504	favour_podium_support_corner	quests/quest_onesmallfavour	onesmallfavour.loc	medium	stem favour_; osf_ used_by
+loc	5505	favour_podium_support_side	quests/quest_onesmallfavour	onesmallfavour.loc	medium	stem favour_; osf_ used_by
+loc	5495	favour_poorbed	quests/quest_onesmallfavour	onesmallfavour.loc	medium	stem favour_; osf_ used_by
+loc	5503	favour_prisonwall	quests/quest_onesmallfavour	onesmallfavour.loc	medium	stem favour_; osf_ used_by
+loc	5513	favour_rockslide1	quests/quest_onesmallfavour	onesmallfavour.loc	medium	stem favour_; osf_ used_by
+loc	5514	favour_rockslide2	quests/quest_onesmallfavour	onesmallfavour.loc	medium	stem favour_; osf_ used_by
+loc	5515	favour_rockslide3	quests/quest_onesmallfavour	onesmallfavour.loc	medium	stem favour_; osf_ used_by
+loc	5516	favour_rockslide4	quests/quest_onesmallfavour	onesmallfavour.loc	medium	stem favour_; osf_ used_by
+loc	5517	favour_rockslide5	quests/quest_onesmallfavour	onesmallfavour.loc	medium	stem favour_; osf_ used_by
+loc	5518	favour_rockslide6	quests/quest_onesmallfavour	onesmallfavour.loc	medium	stem favour_; osf_ used_by
+loc	5826	favour_swordshop_banner	quests/quest_onesmallfavour	onesmallfavour.loc	medium	stem favour_; osf_ used_by
+loc	5247	favour_torch	quests/quest_onesmallfavour	onesmallfavour.loc	medium	stem favour_; osf_ used_by
+loc	5510	favour_wall	quests/quest_onesmallfavour	onesmallfavour.loc	medium	stem favour_; osf_ used_by
+loc	53350	wgs_black_knights_tunnel_revealed	quests/quest_whileguthixsleeps	wgs.loc	high	stem wgs_; script whileguthixsleeps
+loc	5810	favour_weathervane	quests/quest_onesmallfavour	onesmallfavour.loc	medium	stem favour_; osf_ used_by
+loc	5509	favour_wood_skewsteps	quests/quest_onesmallfavour	onesmallfavour.loc	medium	stem favour_; osf_ used_by
 loc	6453	fd_fw_cave_railings	stay	-	low	unknown stem fd_; sword_mirror
-obj	4979	barrows_verac_head_25	minigames/minigame_barrows	configs/barrows.obj	medium	Barrows armour set
+obj	4979	barrows_verac_head_25	minigames/minigame_barrows	barrows.obj	medium	Barrows armour set
 loc	6423	fd_mirror1	stay	-	low	unknown stem fd_; sword_mirror
 loc	6425	fd_mirror2	stay	-	low	unknown stem fd_; sword_mirror
 loc	6427	fd_mirror3	stay	-	low	unknown stem fd_; sword_mirror
 loc	6429	fd_mirror4	stay	-	low	unknown stem fd_; sword_mirror
 loc	6431	fd_mirror5	stay	-	low	unknown stem fd_; sword_mirror
 loc	6433	fd_mirror6	stay	-	low	unknown stem fd_; sword_mirror
-loc	60888	fence_drakan01_ruined01	areas/area_castle_drakan	configs/castle_drakan.loc	medium	stem drakan; ruined fences
-npc	5476	grab_good_twin_two_yellow	macro_evil_twin	configs/macro_evil_twin.npc	high	script macro_evil_twin
-loc	60889	fence_drakan01_ruined02	areas/area_castle_drakan	configs/castle_drakan.loc	medium	stem drakan; ruined fences
-loc	60890	fence_drakan01_ruined03	areas/area_castle_drakan	configs/castle_drakan.loc	medium	stem drakan; ruined fences
-loc	60891	fence_drakan01_ruined04	areas/area_castle_drakan	configs/castle_drakan.loc	medium	stem drakan; ruined fences
-loc	60900	fence_drakan01_ruined05	areas/area_castle_drakan	configs/castle_drakan.loc	medium	stem drakan; ruined fences
-loc	60901	fence_drakan01_ruined06	areas/area_castle_drakan	configs/castle_drakan.loc	medium	stem drakan; ruined fences
-loc	60902	fence_drakan01_ruined07	areas/area_castle_drakan	configs/castle_drakan.loc	medium	stem drakan; ruined fences
+loc	60888	fence_drakan01_ruined01	areas/area_castle_drakan	castle_drakan.loc	medium	stem drakan; ruined fences
+npc	5476	grab_good_twin_two_yellow	macro_evil_twin	macro_evil_twin.npc	high	script macro_evil_twin
+loc	60889	fence_drakan01_ruined02	areas/area_castle_drakan	castle_drakan.loc	medium	stem drakan; ruined fences
+loc	60890	fence_drakan01_ruined03	areas/area_castle_drakan	castle_drakan.loc	medium	stem drakan; ruined fences
+loc	60891	fence_drakan01_ruined04	areas/area_castle_drakan	castle_drakan.loc	medium	stem drakan; ruined fences
+loc	60900	fence_drakan01_ruined05	areas/area_castle_drakan	castle_drakan.loc	medium	stem drakan; ruined fences
+loc	60901	fence_drakan01_ruined06	areas/area_castle_drakan	castle_drakan.loc	medium	stem drakan; ruined fences
+loc	60902	fence_drakan01_ruined07	areas/area_castle_drakan	castle_drakan.loc	medium	stem drakan; ruined fences
 loc	61141	fence_sangvesti01_stakes01	stay	-	high	unnamed generic fences
 loc	61142	fence_sangvesti01_stakes02	stay	-	high	unnamed generic fences
 loc	1007	fence_terminator_left	stay	-	high	unnamed generic fences
 loc	1008	fence_terminator_right	stay	-	high	unnamed generic fences
 loc	58049	fence_wood_basic01	stay	-	high	unnamed generic fences
 loc	58050	fence_wood_basic01_mirror	stay	-	high	unnamed generic fences
-loc	5160	fenk_bridgebroken	quests/quest_fenkenstrain	configs/fenkenstrain.loc	medium	stem fenk_; castle scenery
-loc	57711	fenk_bridgebroken_build	quests/quest_fenkenstrain	configs/fenkenstrain.loc	medium	stem fenk_; castle scenery
-loc	57710	fenk_bridgebroken_mirror	quests/quest_fenkenstrain	configs/fenkenstrain.loc	medium	stem fenk_; castle scenery
-loc	57712	fenk_bridgebroken_mirror_build	quests/quest_fenkenstrain	configs/fenkenstrain.loc	medium	stem fenk_; castle scenery
-loc	57713	fenk_bridgebroken_reinforced01	quests/quest_fenkenstrain	configs/fenkenstrain.loc	medium	stem fenk_; castle scenery
-loc	57714	fenk_bridgebroken_reinforced01_mirror	quests/quest_fenkenstrain	configs/fenkenstrain.loc	medium	stem fenk_; castle scenery
-loc	57719	fenk_bridgebroken_support01	quests/quest_fenkenstrain	configs/fenkenstrain.loc	medium	stem fenk_; castle scenery
-loc	57709	fenk_bridgespan	quests/quest_fenkenstrain	configs/fenkenstrain.loc	medium	stem fenk_; castle scenery
-loc	57720	fenk_bridgesupport_multi_north	quests/quest_fenkenstrain	configs/fenkenstrain.loc	medium	stem fenk_; castle scenery
-loc	57721	fenk_bridgesupport_multi_south	quests/quest_fenkenstrain	configs/fenkenstrain.loc	medium	stem fenk_; castle scenery
-loc	5159	fenk_bridgesurface	quests/quest_fenkenstrain	configs/fenkenstrain.loc	medium	stem fenk_; castle scenery
-loc	5227	fenk_broken_twig	quests/quest_fenkenstrain	configs/fenkenstrain.loc	medium	stem fenk_; castle scenery
-loc	5194	fenk_crumblywall1	quests/quest_fenkenstrain	configs/fenkenstrain.loc	medium	stem fenk_; castle scenery
-loc	5196	fenk_crumblywall2	quests/quest_fenkenstrain	configs/fenkenstrain.loc	medium	stem fenk_; castle scenery
-loc	5195	fenk_crumblywall1r	quests/quest_fenkenstrain	configs/fenkenstrain.loc	medium	stem fenk_; castle scenery
-loc	5197	fenk_crumblywall2_top	quests/quest_fenkenstrain	configs/fenkenstrain.loc	medium	stem fenk_; castle scenery
-loc	5198	fenk_crumblywalllow	quests/quest_fenkenstrain	configs/fenkenstrain.loc	medium	stem fenk_; castle scenery
-loc	5199	fenk_crumblywalllow2	quests/quest_fenkenstrain	configs/fenkenstrain.loc	medium	stem fenk_; castle scenery
-loc	5184	fenk_door_arch	quests/quest_fenkenstrain	configs/fenkenstrain.loc	medium	stem fenk_; castle scenery
-loc	5185	fenk_door_arch_mirror	quests/quest_fenkenstrain	configs/fenkenstrain.loc	medium	stem fenk_; castle scenery
-loc	5233	fenk_dugupsoil1	quests/quest_fenkenstrain	configs/fenkenstrain.loc	medium	stem fenk_; castle scenery
-loc	5234	fenk_dugupsoil2	quests/quest_fenkenstrain	configs/fenkenstrain.loc	medium	stem fenk_; castle scenery
-loc	5235	fenk_dugupsoil3	quests/quest_fenkenstrain	configs/fenkenstrain.loc	medium	stem fenk_; castle scenery
-loc	5190	fenk_exterior_wall	quests/quest_fenkenstrain	configs/fenkenstrain.loc	medium	stem fenk_; castle scenery
-loc	5191	fenk_exterior_wall_lvl2	quests/quest_fenkenstrain	configs/fenkenstrain.loc	medium	stem fenk_; castle scenery
-loc	5178	fenk_fireplace_right	quests/quest_fenkenstrain	configs/fenkenstrain.loc	medium	stem fenk_; castle scenery
-loc	5179	fenk_fireplace_left	quests/quest_fenkenstrain	configs/fenkenstrain.loc	medium	stem fenk_; castle scenery
-loc	5226	fenk_full_twig	quests/quest_fenkenstrain	configs/fenkenstrain.loc	medium	stem fenk_; castle scenery
-loc	5209	fenk_gargoyle	quests/quest_fenkenstrain	configs/fenkenstrain.loc	medium	stem fenk_; castle scenery
-loc	5192	fenk_interior_wall	quests/quest_fenkenstrain	configs/fenkenstrain.loc	medium	stem fenk_; castle scenery
-loc	5210	fenk_light_grass_1	quests/quest_fenkenstrain	configs/fenkenstrain.loc	medium	stem fenk_; castle scenery
-loc	5211	fenk_light_grass_2	quests/quest_fenkenstrain	configs/fenkenstrain.loc	medium	stem fenk_; castle scenery
-loc	5212	fenk_light_grass_3	quests/quest_fenkenstrain	configs/fenkenstrain.loc	medium	stem fenk_; castle scenery
-loc	5213	fenk_light_grass_4	quests/quest_fenkenstrain	configs/fenkenstrain.loc	medium	stem fenk_; castle scenery
-loc	5202	fenk_pile_bicks	quests/quest_fenkenstrain	configs/fenkenstrain.loc	medium	stem fenk_; castle scenery
-loc	5214	fenk_short_grass_1	quests/quest_fenkenstrain	configs/fenkenstrain.loc	medium	stem fenk_; castle scenery
-loc	5215	fenk_short_grass_2	quests/quest_fenkenstrain	configs/fenkenstrain.loc	medium	stem fenk_; castle scenery
-loc	5216	fenk_short_grass_3	quests/quest_fenkenstrain	configs/fenkenstrain.loc	medium	stem fenk_; castle scenery
-loc	5217	fenk_short_grass_4	quests/quest_fenkenstrain	configs/fenkenstrain.loc	medium	stem fenk_; castle scenery
-loc	5218	fenk_short_grass_3_castle_edge	quests/quest_fenkenstrain	configs/fenkenstrain.loc	medium	stem fenk_; castle scenery
-loc	5222	fenk_short_grass_3_wall_edge	quests/quest_fenkenstrain	configs/fenkenstrain.loc	medium	stem fenk_; castle scenery
-loc	5219	fenk_short_grass_4_castle_edge	quests/quest_fenkenstrain	configs/fenkenstrain.loc	medium	stem fenk_; castle scenery
-loc	5224	fenk_short_grass_4_wall_corner	quests/quest_fenkenstrain	configs/fenkenstrain.loc	medium	stem fenk_; castle scenery
-loc	5223	fenk_short_grass_4_wall_edge	quests/quest_fenkenstrain	configs/fenkenstrain.loc	medium	stem fenk_; castle scenery
-loc	5225	fenk_short_grass_wall_edge_2	quests/quest_fenkenstrain	configs/fenkenstrain.loc	medium	stem fenk_; castle scenery
-loc	5189	fenk_skewsteps	quests/quest_fenkenstrain	configs/fenkenstrain.loc	medium	stem fenk_; castle scenery
-loc	5203	fenk_slayer_1	quests/quest_fenkenstrain	configs/fenkenstrain.loc	medium	stem fenk_; castle scenery
-loc	5204	fenk_slayer_2	quests/quest_fenkenstrain	configs/fenkenstrain.loc	medium	stem fenk_; castle scenery
-loc	5205	fenk_slayer_3	quests/quest_fenkenstrain	configs/fenkenstrain.loc	medium	stem fenk_; castle scenery
-loc	5180	fenk_table	quests/quest_fenkenstrain	configs/fenkenstrain.loc	medium	stem fenk_; castle scenery
-loc	5181	fenk_table_corpse	quests/quest_fenkenstrain	configs/fenkenstrain.loc	medium	stem fenk_; castle scenery
-loc	5182	fenk_table_multi	quests/quest_fenkenstrain	configs/fenkenstrain.loc	medium	stem fenk_; castle scenery
-loc	5208	fenk_torch	quests/quest_fenkenstrain	configs/fenkenstrain.loc	medium	stem fenk_; castle scenery
-loc	5200	fenk_window_wall	quests/quest_fenkenstrain	configs/fenkenstrain.loc	medium	stem fenk_; castle scenery
-loc	5201	fenk_window_wall_lvl2	quests/quest_fenkenstrain	configs/fenkenstrain.loc	medium	stem fenk_; castle scenery
-loc	1298	fern	general	configs/fern.loc	medium	plant placed in many areas
-loc	1299	fern1	general	configs/fern.loc	medium	plant placed in many areas
-loc	1300	fern2	general	configs/fern.loc	medium	plant placed in many areas
-loc	6233	feud_awning	quests/quest_thefeud	configs/thefeud.loc	high	stem feud_; desert placement
-loc	6235	feud_awning_l	quests/quest_thefeud	configs/thefeud.loc	high	stem feud_; desert placement
-loc	6234	feud_awning_r	quests/quest_thefeud	configs/thefeud.loc	high	stem feud_; desert placement
-loc	6266	feud_bird_cage	quests/quest_thefeud	configs/thefeud.loc	high	stem feud_; desert placement
-loc	6264	feud_bird_cage_stand	quests/quest_thefeud	configs/thefeud.loc	high	stem feud_; desert placement
-loc	6265	feud_bird_cage_table	quests/quest_thefeud	configs/thefeud.loc	high	stem feud_; desert placement
-loc	26824	feud_bird_cage_table_smaller	quests/quest_thefeud	configs/thefeud.loc	high	stem feud_; desert placement
-loc	9082	feud_clothesequip_table	quests/quest_thefeud	configs/thefeud.loc	high	stem feud_; desert placement
-loc	6247	feud_desertwindow	quests/quest_thefeud	configs/thefeud.loc	high	stem feud_; desert placement
-loc	6248	feud_fencing	quests/quest_thefeud	configs/thefeud.loc	high	stem feud_; desert placement
-loc	6254	feud_flag	quests/quest_thefeud	configs/thefeud.loc	high	stem feud_; desert placement
-loc	6267	feud_golden_bird_cage_stand	quests/quest_thefeud	configs/thefeud.loc	high	stem feud_; desert placement
-loc	6269	feud_pet_cages	quests/quest_thefeud	configs/thefeud.loc	high	stem feud_; desert placement
-loc	26823	feud_pet_cages_smaller	quests/quest_thefeud	configs/thefeud.loc	high	stem feud_; desert placement
-loc	6268	feud_pet_hutch	quests/quest_thefeud	configs/thefeud.loc	high	stem feud_; desert placement
-loc	26822	feud_pet_hutch_smaller	quests/quest_thefeud	configs/thefeud.loc	high	stem feud_; desert placement
-loc	6250	feud_poorbed	quests/quest_thefeud	configs/thefeud.loc	high	stem feud_; desert placement
-loc	6237	feud_potted_plant	quests/quest_thefeud	configs/thefeud.loc	high	stem feud_; desert placement
-loc	6251	feud_rugcorner_red	quests/quest_thefeud	configs/thefeud.loc	high	stem feud_; desert placement
-loc	6253	feud_rugmiddle_red	quests/quest_thefeud	configs/thefeud.loc	high	stem feud_; desert placement
-loc	41766	feud_rugmiddle_red_archery	quests/quest_thefeud	configs/thefeud.loc	high	stem feud_; desert placement
-loc	41765	feud_rugmiddle_red_sword	quests/quest_thefeud	configs/thefeud.loc	high	stem feud_; desert placement
-loc	6252	feud_rugside_red	quests/quest_thefeud	configs/thefeud.loc	high	stem feud_; desert placement
-loc	6236	feud_stop_sign	quests/quest_thefeud	configs/thefeud.loc	high	stem feud_; desert placement
-loc	6231	feud_table_bare	quests/quest_thefeud	configs/thefeud.loc	high	stem feud_; desert placement
-loc	6270	feud_tentdoor	quests/quest_thefeud	configs/thefeud.loc	high	stem feud_; desert placement
-loc	6272	feud_tentroof	quests/quest_thefeud	configs/thefeud.loc	high	stem feud_; desert placement
-loc	6273	feud_tentroofcentre	quests/quest_thefeud	configs/thefeud.loc	high	stem feud_; desert placement
-loc	6271	feud_tentwall	quests/quest_thefeud	configs/thefeud.loc	high	stem feud_; desert placement
-loc	6258	feud_ugthanki_pooh_old	quests/quest_thefeud	configs/thefeud.loc	high	stem feud_; desert placement
-loc	6259	feud_ugthanki_pooh_poisoned	quests/quest_thefeud	configs/thefeud.loc	high	stem feud_; desert placement
-loc	6263	feud_wall_hutch	quests/quest_thefeud	configs/thefeud.loc	high	stem feud_; desert placement
-loc	11302	fever_backsail	quests/quest_cabinfever	configs/cabinfever.loc	medium	stem fever_; ship scenery
-loc	11334	fever_bamboo_counter_pumps	quests/quest_cabinfever	configs/cabinfever.loc	medium	stem fever_; ship scenery
-loc	11327	fever_bamboo_doorway	quests/quest_cabinfever	configs/cabinfever.loc	medium	stem fever_; ship scenery
-loc	11325	fever_bamboo_wall	quests/quest_cabinfever	configs/cabinfever.loc	medium	stem fever_; ship scenery
-loc	11326	fever_bamboo_window	quests/quest_cabinfever	configs/cabinfever.loc	medium	stem fever_; ship scenery
-loc	11339	fever_bank_chest	quests/quest_cabinfever	configs/cabinfever.loc	medium	stem fever_; ship scenery
-loc	11234	fever_barrel_full	quests/quest_cabinfever	configs/cabinfever.loc	medium	stem fever_; ship scenery
-loc	11235	fever_barrel_empty	quests/quest_cabinfever	configs/cabinfever.loc	medium	stem fever_; ship scenery
-loc	11305	fever_barrel	quests/quest_cabinfever	configs/cabinfever.loc	medium	stem fever_; ship scenery
-loc	11329	fever_beer_barrel_rack	quests/quest_cabinfever	configs/cabinfever.loc	medium	stem fever_; ship scenery
-loc	11215	fever_cannon_destroyed	quests/quest_cabinfever	configs/cabinfever.loc	medium	stem fever_; ship scenery
-loc	11216	fever_cannon_no_barrel	quests/quest_cabinfever	configs/cabinfever.loc	medium	stem fever_; ship scenery
-loc	11340	fever_cannon_notactive	quests/quest_cabinfever	configs/cabinfever.loc	medium	stem fever_; ship scenery
-varp	5309	varp_music_playlist_2_21	interface_music	configs/music.varp	high	name family interface_music
-loc	11231	fever_chestclosed	quests/quest_cabinfever	configs/cabinfever.loc	medium	stem fever_; ship scenery
-obj	8752	poh_shield_dragon	skill_construction	configs/poh_runtime_generated.obj	medium	poh_ stem; script construction
-loc	11341	fever_chestclosed_nonactive	quests/quest_cabinfever	configs/cabinfever.loc	medium	stem fever_; ship scenery
-loc	11232	fever_chestopen	quests/quest_cabinfever	configs/cabinfever.loc	medium	stem fever_; ship scenery
-loc	11228	fever_crate	quests/quest_cabinfever	configs/cabinfever.loc	medium	stem fever_; ship scenery
-loc	11229	fever_crate_empty	quests/quest_cabinfever	configs/cabinfever.loc	medium	stem fever_; ship scenery
-loc	11330	fever_crate_notstcacked	quests/quest_cabinfever	configs/cabinfever.loc	medium	stem fever_; ship scenery
-npc	4463	burgh_vilager_sit1	quests/quest_inaidofthemyreque	configs/myreque2.npc	high	script and name family
-loc	11331	fever_crates_stacked	quests/quest_cabinfever	configs/cabinfever.loc	medium	stem fever_; ship scenery
-loc	11250	fever_cutscene_shiphull	quests/quest_cabinfever	configs/cabinfever.loc	medium	stem fever_; ship scenery
-loc	11336	fever_desk	quests/quest_cabinfever	configs/cabinfever.loc	medium	stem fever_; ship scenery
-loc	11335	fever_desk_beer	quests/quest_cabinfever	configs/cabinfever.loc	medium	stem fever_; ship scenery
-loc	11337	fever_desk_spirits	quests/quest_cabinfever	configs/cabinfever.loc	medium	stem fever_; ship scenery
-loc	11220	fever_enemy_cannon_destroyed	quests/quest_cabinfever	configs/cabinfever.loc	medium	stem fever_; ship scenery
-loc	11275	fever_frontmast	quests/quest_cabinfever	configs/cabinfever.loc	medium	stem fever_; ship scenery
-loc	11284	fever_frontmast_supportl	quests/quest_cabinfever	configs/cabinfever.loc	medium	stem fever_; ship scenery
-loc	11285	fever_frontmast_supportr	quests/quest_cabinfever	configs/cabinfever.loc	medium	stem fever_; ship scenery
-loc	11286	fever_frontmast_suppport	quests/quest_cabinfever	configs/cabinfever.loc	medium	stem fever_; ship scenery
-loc	11291	fever_frontsail	quests/quest_cabinfever	configs/cabinfever.loc	medium	stem fever_; ship scenery
-loc	11212	fever_gangplank_exit_harmless	quests/quest_cabinfever	configs/cabinfever.loc	medium	stem fever_; ship scenery
-loc	11211	fever_gangplank_harmless	quests/quest_cabinfever	configs/cabinfever.loc	medium	stem fever_; ship scenery
-loc	11238	fever_gunpowder_barrel	quests/quest_cabinfever	configs/cabinfever.loc	medium	stem fever_; ship scenery
-loc	11239	fever_gunpowder_barrel_exploded	quests/quest_cabinfever	configs/cabinfever.loc	medium	stem fever_; ship scenery
-loc	11240	fever_gunpowder_barrel_fused	quests/quest_cabinfever	configs/cabinfever.loc	medium	stem fever_; ship scenery
-loc	11218	fever_multi_enemy_cannon	quests/quest_cabinfever	configs/cabinfever.loc	medium	stem fever_; ship scenery
-loc	11224	fever_multi_hole_enemy_1	quests/quest_cabinfever	configs/cabinfever.loc	medium	stem fever_; ship scenery
-loc	11225	fever_multi_hole_enemy_2	quests/quest_cabinfever	configs/cabinfever.loc	medium	stem fever_; ship scenery
-loc	11226	fever_multi_hole_enemy_3	quests/quest_cabinfever	configs/cabinfever.loc	medium	stem fever_; ship scenery
-loc	11342	fever_repair_locker_nonactive	quests/quest_cabinfever	configs/cabinfever.loc	medium	stem fever_; ship scenery
-loc	11295	fever_sail1_floor	quests/quest_cabinfever	configs/cabinfever.loc	medium	stem fever_; ship scenery
-loc	11296	fever_sail1_floor_mirror	quests/quest_cabinfever	configs/cabinfever.loc	medium	stem fever_; ship scenery
-loc	11280	fever_sail1_l	quests/quest_cabinfever	configs/cabinfever.loc	medium	stem fever_; ship scenery
-loc	11281	fever_sail1_r	quests/quest_cabinfever	configs/cabinfever.loc	medium	stem fever_; ship scenery
-loc	11282	fever_sail2_l	quests/quest_cabinfever	configs/cabinfever.loc	medium	stem fever_; ship scenery
-loc	11283	fever_sail2_r	quests/quest_cabinfever	configs/cabinfever.loc	medium	stem fever_; ship scenery
-loc	11264	fever_shipfloor	quests/quest_cabinfever	configs/cabinfever.loc	medium	stem fever_; ship scenery
-loc	11273	fever_shipfloor_damaged2_l	quests/quest_cabinfever	configs/cabinfever.loc	medium	stem fever_; ship scenery
-loc	11274	fever_shipfloor_damaged2_r	quests/quest_cabinfever	configs/cabinfever.loc	medium	stem fever_; ship scenery
-loc	11271	fever_shipfloor_damaged_l	quests/quest_cabinfever	configs/cabinfever.loc	medium	stem fever_; ship scenery
-loc	11272	fever_shipfloor_damaged_r	quests/quest_cabinfever	configs/cabinfever.loc	medium	stem fever_; ship scenery
-loc	11268	fever_shipfloor_half	quests/quest_cabinfever	configs/cabinfever.loc	medium	stem fever_; ship scenery
-loc	11269	fever_shipfloor_half_mirror	quests/quest_cabinfever	configs/cabinfever.loc	medium	stem fever_; ship scenery
-loc	11270	fever_shipfloor_hole	quests/quest_cabinfever	configs/cabinfever.loc	medium	stem fever_; ship scenery
-loc	11265	fever_shipfloor_mirror	quests/quest_cabinfever	configs/cabinfever.loc	medium	stem fever_; ship scenery
-loc	11266	fever_shipfloor_puddle	quests/quest_cabinfever	configs/cabinfever.loc	medium	stem fever_; ship scenery
-loc	11267	fever_shipfloor_sunk	quests/quest_cabinfever	configs/cabinfever.loc	medium	stem fever_; ship scenery
-loc	11261	fever_shiphigherwall_back	quests/quest_cabinfever	configs/cabinfever.loc	medium	stem fever_; ship scenery
-loc	11262	fever_shiphigherwall_backedgel	quests/quest_cabinfever	configs/cabinfever.loc	medium	stem fever_; ship scenery
-loc	11263	fever_shiphigherwall_backedger	quests/quest_cabinfever	configs/cabinfever.loc	medium	stem fever_; ship scenery
-loc	11259	fever_shiphigherwall_low	quests/quest_cabinfever	configs/cabinfever.loc	medium	stem fever_; ship scenery
-loc	11260	fever_shiphigherwall_low2	quests/quest_cabinfever	configs/cabinfever.loc	medium	stem fever_; ship scenery
-loc	11252	fever_shiphull	quests/quest_cabinfever	configs/cabinfever.loc	medium	stem fever_; ship scenery
-loc	11253	fever_shiphull+porthole	quests/quest_cabinfever	configs/cabinfever.loc	medium	stem fever_; ship scenery
-loc	11256	fever_shiphull+window	quests/quest_cabinfever	configs/cabinfever.loc	medium	stem fever_; ship scenery
-loc	11254	fever_shiphull_cannon_open	quests/quest_cabinfever	configs/cabinfever.loc	medium	stem fever_; ship scenery
-loc	11255	fever_shiphull_diag	quests/quest_cabinfever	configs/cabinfever.loc	medium	stem fever_; ship scenery
-loc	11257	fever_shiphull_filler	quests/quest_cabinfever	configs/cabinfever.loc	medium	stem fever_; ship scenery
+loc	5160	fenk_bridgebroken	quests/quest_fenkenstrain	fenkenstrain.loc	medium	stem fenk_; castle scenery
+loc	57711	fenk_bridgebroken_build	quests/quest_fenkenstrain	fenkenstrain.loc	medium	stem fenk_; castle scenery
+loc	57710	fenk_bridgebroken_mirror	quests/quest_fenkenstrain	fenkenstrain.loc	medium	stem fenk_; castle scenery
+loc	57712	fenk_bridgebroken_mirror_build	quests/quest_fenkenstrain	fenkenstrain.loc	medium	stem fenk_; castle scenery
+loc	57713	fenk_bridgebroken_reinforced01	quests/quest_fenkenstrain	fenkenstrain.loc	medium	stem fenk_; castle scenery
+loc	57714	fenk_bridgebroken_reinforced01_mirror	quests/quest_fenkenstrain	fenkenstrain.loc	medium	stem fenk_; castle scenery
+loc	57719	fenk_bridgebroken_support01	quests/quest_fenkenstrain	fenkenstrain.loc	medium	stem fenk_; castle scenery
+loc	57709	fenk_bridgespan	quests/quest_fenkenstrain	fenkenstrain.loc	medium	stem fenk_; castle scenery
+loc	57720	fenk_bridgesupport_multi_north	quests/quest_fenkenstrain	fenkenstrain.loc	medium	stem fenk_; castle scenery
+loc	57721	fenk_bridgesupport_multi_south	quests/quest_fenkenstrain	fenkenstrain.loc	medium	stem fenk_; castle scenery
+loc	5159	fenk_bridgesurface	quests/quest_fenkenstrain	fenkenstrain.loc	medium	stem fenk_; castle scenery
+loc	5227	fenk_broken_twig	quests/quest_fenkenstrain	fenkenstrain.loc	medium	stem fenk_; castle scenery
+loc	5194	fenk_crumblywall1	quests/quest_fenkenstrain	fenkenstrain.loc	medium	stem fenk_; castle scenery
+loc	5196	fenk_crumblywall2	quests/quest_fenkenstrain	fenkenstrain.loc	medium	stem fenk_; castle scenery
+loc	5195	fenk_crumblywall1r	quests/quest_fenkenstrain	fenkenstrain.loc	medium	stem fenk_; castle scenery
+loc	5197	fenk_crumblywall2_top	quests/quest_fenkenstrain	fenkenstrain.loc	medium	stem fenk_; castle scenery
+loc	5198	fenk_crumblywalllow	quests/quest_fenkenstrain	fenkenstrain.loc	medium	stem fenk_; castle scenery
+loc	5199	fenk_crumblywalllow2	quests/quest_fenkenstrain	fenkenstrain.loc	medium	stem fenk_; castle scenery
+loc	5184	fenk_door_arch	quests/quest_fenkenstrain	fenkenstrain.loc	medium	stem fenk_; castle scenery
+loc	5185	fenk_door_arch_mirror	quests/quest_fenkenstrain	fenkenstrain.loc	medium	stem fenk_; castle scenery
+loc	5233	fenk_dugupsoil1	quests/quest_fenkenstrain	fenkenstrain.loc	medium	stem fenk_; castle scenery
+loc	5234	fenk_dugupsoil2	quests/quest_fenkenstrain	fenkenstrain.loc	medium	stem fenk_; castle scenery
+loc	5235	fenk_dugupsoil3	quests/quest_fenkenstrain	fenkenstrain.loc	medium	stem fenk_; castle scenery
+loc	5190	fenk_exterior_wall	quests/quest_fenkenstrain	fenkenstrain.loc	medium	stem fenk_; castle scenery
+loc	5191	fenk_exterior_wall_lvl2	quests/quest_fenkenstrain	fenkenstrain.loc	medium	stem fenk_; castle scenery
+loc	5178	fenk_fireplace_right	quests/quest_fenkenstrain	fenkenstrain.loc	medium	stem fenk_; castle scenery
+loc	5179	fenk_fireplace_left	quests/quest_fenkenstrain	fenkenstrain.loc	medium	stem fenk_; castle scenery
+loc	5226	fenk_full_twig	quests/quest_fenkenstrain	fenkenstrain.loc	medium	stem fenk_; castle scenery
+loc	5209	fenk_gargoyle	quests/quest_fenkenstrain	fenkenstrain.loc	medium	stem fenk_; castle scenery
+loc	5192	fenk_interior_wall	quests/quest_fenkenstrain	fenkenstrain.loc	medium	stem fenk_; castle scenery
+loc	5210	fenk_light_grass_1	quests/quest_fenkenstrain	fenkenstrain.loc	medium	stem fenk_; castle scenery
+loc	5211	fenk_light_grass_2	quests/quest_fenkenstrain	fenkenstrain.loc	medium	stem fenk_; castle scenery
+loc	5212	fenk_light_grass_3	quests/quest_fenkenstrain	fenkenstrain.loc	medium	stem fenk_; castle scenery
+loc	5213	fenk_light_grass_4	quests/quest_fenkenstrain	fenkenstrain.loc	medium	stem fenk_; castle scenery
+loc	5202	fenk_pile_bicks	quests/quest_fenkenstrain	fenkenstrain.loc	medium	stem fenk_; castle scenery
+loc	5214	fenk_short_grass_1	quests/quest_fenkenstrain	fenkenstrain.loc	medium	stem fenk_; castle scenery
+loc	5215	fenk_short_grass_2	quests/quest_fenkenstrain	fenkenstrain.loc	medium	stem fenk_; castle scenery
+loc	5216	fenk_short_grass_3	quests/quest_fenkenstrain	fenkenstrain.loc	medium	stem fenk_; castle scenery
+loc	5217	fenk_short_grass_4	quests/quest_fenkenstrain	fenkenstrain.loc	medium	stem fenk_; castle scenery
+loc	5218	fenk_short_grass_3_castle_edge	quests/quest_fenkenstrain	fenkenstrain.loc	medium	stem fenk_; castle scenery
+loc	5222	fenk_short_grass_3_wall_edge	quests/quest_fenkenstrain	fenkenstrain.loc	medium	stem fenk_; castle scenery
+loc	5219	fenk_short_grass_4_castle_edge	quests/quest_fenkenstrain	fenkenstrain.loc	medium	stem fenk_; castle scenery
+loc	5224	fenk_short_grass_4_wall_corner	quests/quest_fenkenstrain	fenkenstrain.loc	medium	stem fenk_; castle scenery
+loc	5223	fenk_short_grass_4_wall_edge	quests/quest_fenkenstrain	fenkenstrain.loc	medium	stem fenk_; castle scenery
+loc	5225	fenk_short_grass_wall_edge_2	quests/quest_fenkenstrain	fenkenstrain.loc	medium	stem fenk_; castle scenery
+loc	5189	fenk_skewsteps	quests/quest_fenkenstrain	fenkenstrain.loc	medium	stem fenk_; castle scenery
+loc	5203	fenk_slayer_1	quests/quest_fenkenstrain	fenkenstrain.loc	medium	stem fenk_; castle scenery
+loc	5204	fenk_slayer_2	quests/quest_fenkenstrain	fenkenstrain.loc	medium	stem fenk_; castle scenery
+loc	5205	fenk_slayer_3	quests/quest_fenkenstrain	fenkenstrain.loc	medium	stem fenk_; castle scenery
+loc	5180	fenk_table	quests/quest_fenkenstrain	fenkenstrain.loc	medium	stem fenk_; castle scenery
+loc	5181	fenk_table_corpse	quests/quest_fenkenstrain	fenkenstrain.loc	medium	stem fenk_; castle scenery
+loc	5182	fenk_table_multi	quests/quest_fenkenstrain	fenkenstrain.loc	medium	stem fenk_; castle scenery
+loc	5208	fenk_torch	quests/quest_fenkenstrain	fenkenstrain.loc	medium	stem fenk_; castle scenery
+loc	5200	fenk_window_wall	quests/quest_fenkenstrain	fenkenstrain.loc	medium	stem fenk_; castle scenery
+loc	5201	fenk_window_wall_lvl2	quests/quest_fenkenstrain	fenkenstrain.loc	medium	stem fenk_; castle scenery
+loc	1298	fern	general	fern.loc	medium	plant placed in many areas
+loc	1299	fern1	general	fern.loc	medium	plant placed in many areas
+loc	1300	fern2	general	fern.loc	medium	plant placed in many areas
+loc	6233	feud_awning	quests/quest_thefeud	thefeud.loc	high	stem feud_; desert placement
+loc	6235	feud_awning_l	quests/quest_thefeud	thefeud.loc	high	stem feud_; desert placement
+loc	6234	feud_awning_r	quests/quest_thefeud	thefeud.loc	high	stem feud_; desert placement
+loc	6266	feud_bird_cage	quests/quest_thefeud	thefeud.loc	high	stem feud_; desert placement
+loc	6264	feud_bird_cage_stand	quests/quest_thefeud	thefeud.loc	high	stem feud_; desert placement
+loc	6265	feud_bird_cage_table	quests/quest_thefeud	thefeud.loc	high	stem feud_; desert placement
+loc	26824	feud_bird_cage_table_smaller	quests/quest_thefeud	thefeud.loc	high	stem feud_; desert placement
+loc	9082	feud_clothesequip_table	quests/quest_thefeud	thefeud.loc	high	stem feud_; desert placement
+loc	6247	feud_desertwindow	quests/quest_thefeud	thefeud.loc	high	stem feud_; desert placement
+loc	6248	feud_fencing	quests/quest_thefeud	thefeud.loc	high	stem feud_; desert placement
+loc	6254	feud_flag	quests/quest_thefeud	thefeud.loc	high	stem feud_; desert placement
+loc	6267	feud_golden_bird_cage_stand	quests/quest_thefeud	thefeud.loc	high	stem feud_; desert placement
+loc	6269	feud_pet_cages	quests/quest_thefeud	thefeud.loc	high	stem feud_; desert placement
+loc	26823	feud_pet_cages_smaller	quests/quest_thefeud	thefeud.loc	high	stem feud_; desert placement
+loc	6268	feud_pet_hutch	quests/quest_thefeud	thefeud.loc	high	stem feud_; desert placement
+loc	26822	feud_pet_hutch_smaller	quests/quest_thefeud	thefeud.loc	high	stem feud_; desert placement
+loc	6250	feud_poorbed	quests/quest_thefeud	thefeud.loc	high	stem feud_; desert placement
+loc	6237	feud_potted_plant	quests/quest_thefeud	thefeud.loc	high	stem feud_; desert placement
+loc	6251	feud_rugcorner_red	quests/quest_thefeud	thefeud.loc	high	stem feud_; desert placement
+loc	6253	feud_rugmiddle_red	quests/quest_thefeud	thefeud.loc	high	stem feud_; desert placement
+loc	41766	feud_rugmiddle_red_archery	quests/quest_thefeud	thefeud.loc	high	stem feud_; desert placement
+loc	41765	feud_rugmiddle_red_sword	quests/quest_thefeud	thefeud.loc	high	stem feud_; desert placement
+loc	6252	feud_rugside_red	quests/quest_thefeud	thefeud.loc	high	stem feud_; desert placement
+loc	6236	feud_stop_sign	quests/quest_thefeud	thefeud.loc	high	stem feud_; desert placement
+loc	6231	feud_table_bare	quests/quest_thefeud	thefeud.loc	high	stem feud_; desert placement
+loc	6270	feud_tentdoor	quests/quest_thefeud	thefeud.loc	high	stem feud_; desert placement
+loc	6272	feud_tentroof	quests/quest_thefeud	thefeud.loc	high	stem feud_; desert placement
+loc	6273	feud_tentroofcentre	quests/quest_thefeud	thefeud.loc	high	stem feud_; desert placement
+loc	6271	feud_tentwall	quests/quest_thefeud	thefeud.loc	high	stem feud_; desert placement
+loc	6258	feud_ugthanki_pooh_old	quests/quest_thefeud	thefeud.loc	high	stem feud_; desert placement
+loc	6259	feud_ugthanki_pooh_poisoned	quests/quest_thefeud	thefeud.loc	high	stem feud_; desert placement
+loc	6263	feud_wall_hutch	quests/quest_thefeud	thefeud.loc	high	stem feud_; desert placement
+loc	11302	fever_backsail	quests/quest_cabinfever	cabinfever.loc	medium	stem fever_; ship scenery
+loc	11334	fever_bamboo_counter_pumps	quests/quest_cabinfever	cabinfever.loc	medium	stem fever_; ship scenery
+loc	11327	fever_bamboo_doorway	quests/quest_cabinfever	cabinfever.loc	medium	stem fever_; ship scenery
+loc	11325	fever_bamboo_wall	quests/quest_cabinfever	cabinfever.loc	medium	stem fever_; ship scenery
+loc	11326	fever_bamboo_window	quests/quest_cabinfever	cabinfever.loc	medium	stem fever_; ship scenery
+loc	11339	fever_bank_chest	quests/quest_cabinfever	cabinfever.loc	medium	stem fever_; ship scenery
+loc	11234	fever_barrel_full	quests/quest_cabinfever	cabinfever.loc	medium	stem fever_; ship scenery
+loc	11235	fever_barrel_empty	quests/quest_cabinfever	cabinfever.loc	medium	stem fever_; ship scenery
+loc	11305	fever_barrel	quests/quest_cabinfever	cabinfever.loc	medium	stem fever_; ship scenery
+loc	11329	fever_beer_barrel_rack	quests/quest_cabinfever	cabinfever.loc	medium	stem fever_; ship scenery
+loc	11215	fever_cannon_destroyed	quests/quest_cabinfever	cabinfever.loc	medium	stem fever_; ship scenery
+loc	11216	fever_cannon_no_barrel	quests/quest_cabinfever	cabinfever.loc	medium	stem fever_; ship scenery
+loc	11340	fever_cannon_notactive	quests/quest_cabinfever	cabinfever.loc	medium	stem fever_; ship scenery
+varp	5309	varp_music_playlist_2_21	interface_music	music.varp	high	name family interface_music
+loc	11231	fever_chestclosed	quests/quest_cabinfever	cabinfever.loc	medium	stem fever_; ship scenery
+obj	8752	poh_shield_dragon	skill_construction	poh_runtime_generated.obj	medium	poh_ stem; script construction
+loc	11341	fever_chestclosed_nonactive	quests/quest_cabinfever	cabinfever.loc	medium	stem fever_; ship scenery
+loc	11232	fever_chestopen	quests/quest_cabinfever	cabinfever.loc	medium	stem fever_; ship scenery
+loc	11228	fever_crate	quests/quest_cabinfever	cabinfever.loc	medium	stem fever_; ship scenery
+loc	11229	fever_crate_empty	quests/quest_cabinfever	cabinfever.loc	medium	stem fever_; ship scenery
+loc	11330	fever_crate_notstcacked	quests/quest_cabinfever	cabinfever.loc	medium	stem fever_; ship scenery
+npc	4463	burgh_vilager_sit1	quests/quest_inaidofthemyreque	myreque2.npc	high	script and name family
+loc	11331	fever_crates_stacked	quests/quest_cabinfever	cabinfever.loc	medium	stem fever_; ship scenery
+loc	11250	fever_cutscene_shiphull	quests/quest_cabinfever	cabinfever.loc	medium	stem fever_; ship scenery
+loc	11336	fever_desk	quests/quest_cabinfever	cabinfever.loc	medium	stem fever_; ship scenery
+loc	11335	fever_desk_beer	quests/quest_cabinfever	cabinfever.loc	medium	stem fever_; ship scenery
+loc	11337	fever_desk_spirits	quests/quest_cabinfever	cabinfever.loc	medium	stem fever_; ship scenery
+loc	11220	fever_enemy_cannon_destroyed	quests/quest_cabinfever	cabinfever.loc	medium	stem fever_; ship scenery
+loc	11275	fever_frontmast	quests/quest_cabinfever	cabinfever.loc	medium	stem fever_; ship scenery
+loc	11284	fever_frontmast_supportl	quests/quest_cabinfever	cabinfever.loc	medium	stem fever_; ship scenery
+loc	11285	fever_frontmast_supportr	quests/quest_cabinfever	cabinfever.loc	medium	stem fever_; ship scenery
+loc	11286	fever_frontmast_suppport	quests/quest_cabinfever	cabinfever.loc	medium	stem fever_; ship scenery
+loc	11291	fever_frontsail	quests/quest_cabinfever	cabinfever.loc	medium	stem fever_; ship scenery
+loc	11212	fever_gangplank_exit_harmless	quests/quest_cabinfever	cabinfever.loc	medium	stem fever_; ship scenery
+loc	11211	fever_gangplank_harmless	quests/quest_cabinfever	cabinfever.loc	medium	stem fever_; ship scenery
+loc	11238	fever_gunpowder_barrel	quests/quest_cabinfever	cabinfever.loc	medium	stem fever_; ship scenery
+loc	11239	fever_gunpowder_barrel_exploded	quests/quest_cabinfever	cabinfever.loc	medium	stem fever_; ship scenery
+loc	11240	fever_gunpowder_barrel_fused	quests/quest_cabinfever	cabinfever.loc	medium	stem fever_; ship scenery
+loc	11218	fever_multi_enemy_cannon	quests/quest_cabinfever	cabinfever.loc	medium	stem fever_; ship scenery
+loc	11224	fever_multi_hole_enemy_1	quests/quest_cabinfever	cabinfever.loc	medium	stem fever_; ship scenery
+loc	11225	fever_multi_hole_enemy_2	quests/quest_cabinfever	cabinfever.loc	medium	stem fever_; ship scenery
+loc	11226	fever_multi_hole_enemy_3	quests/quest_cabinfever	cabinfever.loc	medium	stem fever_; ship scenery
+loc	11342	fever_repair_locker_nonactive	quests/quest_cabinfever	cabinfever.loc	medium	stem fever_; ship scenery
+loc	11295	fever_sail1_floor	quests/quest_cabinfever	cabinfever.loc	medium	stem fever_; ship scenery
+loc	11296	fever_sail1_floor_mirror	quests/quest_cabinfever	cabinfever.loc	medium	stem fever_; ship scenery
+loc	11280	fever_sail1_l	quests/quest_cabinfever	cabinfever.loc	medium	stem fever_; ship scenery
+loc	11281	fever_sail1_r	quests/quest_cabinfever	cabinfever.loc	medium	stem fever_; ship scenery
+loc	11282	fever_sail2_l	quests/quest_cabinfever	cabinfever.loc	medium	stem fever_; ship scenery
+loc	11283	fever_sail2_r	quests/quest_cabinfever	cabinfever.loc	medium	stem fever_; ship scenery
+loc	11264	fever_shipfloor	quests/quest_cabinfever	cabinfever.loc	medium	stem fever_; ship scenery
+loc	11273	fever_shipfloor_damaged2_l	quests/quest_cabinfever	cabinfever.loc	medium	stem fever_; ship scenery
+loc	11274	fever_shipfloor_damaged2_r	quests/quest_cabinfever	cabinfever.loc	medium	stem fever_; ship scenery
+loc	11271	fever_shipfloor_damaged_l	quests/quest_cabinfever	cabinfever.loc	medium	stem fever_; ship scenery
+loc	11272	fever_shipfloor_damaged_r	quests/quest_cabinfever	cabinfever.loc	medium	stem fever_; ship scenery
+loc	11268	fever_shipfloor_half	quests/quest_cabinfever	cabinfever.loc	medium	stem fever_; ship scenery
+loc	11269	fever_shipfloor_half_mirror	quests/quest_cabinfever	cabinfever.loc	medium	stem fever_; ship scenery
+loc	11270	fever_shipfloor_hole	quests/quest_cabinfever	cabinfever.loc	medium	stem fever_; ship scenery
+loc	11265	fever_shipfloor_mirror	quests/quest_cabinfever	cabinfever.loc	medium	stem fever_; ship scenery
+loc	11266	fever_shipfloor_puddle	quests/quest_cabinfever	cabinfever.loc	medium	stem fever_; ship scenery
+loc	11267	fever_shipfloor_sunk	quests/quest_cabinfever	cabinfever.loc	medium	stem fever_; ship scenery
+loc	11261	fever_shiphigherwall_back	quests/quest_cabinfever	cabinfever.loc	medium	stem fever_; ship scenery
+loc	11262	fever_shiphigherwall_backedgel	quests/quest_cabinfever	cabinfever.loc	medium	stem fever_; ship scenery
+loc	11263	fever_shiphigherwall_backedger	quests/quest_cabinfever	cabinfever.loc	medium	stem fever_; ship scenery
+loc	11259	fever_shiphigherwall_low	quests/quest_cabinfever	cabinfever.loc	medium	stem fever_; ship scenery
+loc	11260	fever_shiphigherwall_low2	quests/quest_cabinfever	cabinfever.loc	medium	stem fever_; ship scenery
+loc	11252	fever_shiphull	quests/quest_cabinfever	cabinfever.loc	medium	stem fever_; ship scenery
+loc	11253	fever_shiphull+porthole	quests/quest_cabinfever	cabinfever.loc	medium	stem fever_; ship scenery
+loc	11256	fever_shiphull+window	quests/quest_cabinfever	cabinfever.loc	medium	stem fever_; ship scenery
+loc	11254	fever_shiphull_cannon_open	quests/quest_cabinfever	cabinfever.loc	medium	stem fever_; ship scenery
+loc	11255	fever_shiphull_diag	quests/quest_cabinfever	cabinfever.loc	medium	stem fever_; ship scenery
+loc	11257	fever_shiphull_filler	quests/quest_cabinfever	cabinfever.loc	medium	stem fever_; ship scenery

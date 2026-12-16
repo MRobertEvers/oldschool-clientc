@@ -1,257 +1,257 @@
 type	id	name	home_folder	home_file	confidence	reason
-seq	4871	elem_waterwall_door_opening_no_cart_top	quests/quest_elemental_workshop	configs/elemental_workshop.seq	low	near ids both workshops
-seq	4873	elem_waterwall_loading_arms_emerging_no_cart_top	quests/quest_elemental_workshop	configs/elemental_workshop.seq	low	near ids both workshops
-seq	4874	elem_waterwall_loading_arms_retreating_no_cart_top	quests/quest_elemental_workshop	configs/elemental_workshop.seq	low	near ids both workshops
-seq	1043	elemental_air_summon	quests/quest_elemental_workshop	configs/elemental_workshop.seq	high	elemental npcs; near same quest
-seq	1050	elemental_bellow_pump_reverse	quests/quest_elemental_workshop	configs/elemental_workshop.seq	high	elemental npcs; near same quest
-seq	1035	elemental_earth_attack	quests/quest_elemental_workshop	configs/elemental_workshop.seq	high	elemental npcs; near same quest
-seq	1037	elemental_earth_death	quests/quest_elemental_workshop	configs/elemental_workshop.seq	high	elemental npcs; near same quest
-seq	1036	elemental_earth_defend	quests/quest_elemental_workshop	configs/elemental_workshop.seq	high	elemental npcs; near same quest
-seq	1033	elemental_earth_ready	quests/quest_elemental_workshop	configs/elemental_workshop.seq	high	elemental npcs; near same quest
-seq	1038	elemental_earth_summon	quests/quest_elemental_workshop	configs/elemental_workshop.seq	high	elemental npcs; near same quest
-seq	1034	elemental_earth_walk	quests/quest_elemental_workshop	configs/elemental_workshop.seq	high	elemental npcs; near same quest
-seq	3996	elemental_equip_left_human_ready	general	configs/human.seq	low	near ids mixed
-seq	1032	elemental_fire_summon	quests/quest_elemental_workshop	configs/elemental_workshop.seq	high	elemental npcs; near same quest
-seq	3585	elemental_orb_closes	skill_construction	configs/construction.seq	medium	near ids construction
-seq	3583	elemental_orb_opens	skill_construction	configs/construction.seq	medium	near ids construction
-seq	2909	elid_climb_rope	quests/quest_spiritsoftheelid	configs/spiritsoftheelid.seq	high	stem elid; near same quest
-seq	2914	elid_robebottoms_crafting	quests/quest_spiritsoftheelid	configs/spiritsoftheelid.seq	high	stem elid; near same quest
-seq	2913	elid_robetop_crafting	quests/quest_spiritsoftheelid	configs/spiritsoftheelid.seq	high	stem elid; near same quest
-seq	2915	elid_rope_climb_long	quests/quest_spiritsoftheelid	configs/spiritsoftheelid.seq	high	stem elid; near same quest
-seq	2910	elid_rope_lasso	quests/quest_spiritsoftheelid	configs/spiritsoftheelid.seq	high	stem elid; near same quest
-seq	3091	enakhenakhra_transform_finish	quests/quest_enakhraslament	configs/enakhraslament.seq	high	Enakhra transform
-seq	3090	enakhenakhra_transform_start	quests/quest_enakhraslament	configs/enakhraslament.seq	high	Enakhra transform
-seq	12341	entangle_impact_no_red	minigames/minigame_ent_totems	configs/ent_totems.seq	low	ent entangle; near mixed
-seq	633	entrana_sarim	transport_ship	configs/transport_ship.seq	low	ship journey anim; near combat
-seq	12285	entrance_tonali01_open	quests/quest_finaldawn	configs/finaldawn.seq	medium	Tonali entrance; near finaldawn
-seq	12286	entrance_tonali01_closed	quests/quest_finaldawn	configs/finaldawn.seq	medium	Tonali entrance; near finaldawn
-seq	12283	entrance_tonali01_opening	quests/quest_finaldawn	configs/finaldawn.seq	medium	Tonali entrance; near finaldawn
-seq	809	human_ds_ready	general	configs/human.seq	medium	used by npcs of many folders
-seq	12284	entrance_tonali01_opening_wider	quests/quest_finaldawn	configs/finaldawn.seq	medium	Tonali entrance; near finaldawn
-seq	13727	evil_eye_cast01	seasonal	configs/seasonal.seq	high	near ids seasonal
-seq	3452	exit_egg_backward	quests/quest_recipefordisaster	configs/recipefordisaster.seq	medium	near ids recipefordisaster
-seq	3450	exit_egg_hero	quests/quest_recipefordisaster	configs/recipefordisaster.seq	medium	near ids recipefordisaster
-seq	3451	exit_egg_muscles	quests/quest_recipefordisaster	configs/recipefordisaster.seq	medium	near ids recipefordisaster
-seq	4551	exploding_dossier	quests/quest_aluftaloft	configs/aluftaloft.seq	low	dossier; near aluftaloft blackknight
-seq	2665	fadeout2	general	configs/misc.seq	low	near ids mixed
-seq	3209	fai_dwarf_working_cannon	areas/area_falador	configs/falador.seq	high	stem fai_; falador family
-seq	3233	fai_falador_unicorn_attack	areas/area_falador	configs/falador.seq	high	stem fai_; falador family
-seq	3234	fai_falador_unicorn_block	areas/area_falador	configs/falador.seq	high	stem fai_; falador family
-seq	3236	fai_falador_unicorn_death	areas/area_falador	configs/falador.seq	high	stem fai_; falador family
-seq	3235	fai_falador_unicorn_ready	areas/area_falador	configs/falador.seq	high	stem fai_; falador family
-seq	3232	fai_falador_unicorn_walk	areas/area_falador	configs/falador.seq	high	stem fai_; falador family
-seq	6379	fai_varrock_drunk_ready	areas/area_falador	configs/falador.seq	low	fai stem; varrock name
-seq	6378	fai_varrock_drunk_walk	areas/area_falador	configs/falador.seq	low	fai stem; varrock name
-seq	3267	fairy_cow_wheel	quests/quest_fairytale1	configs/fairytale1.seq	low	fairy cow wheel; guess
-seq	3344	fairy_dragon_chathead	quests/quest_recipefordisaster	configs/recipefordisaster.seq	low	near ids recipefordisaster
-seq	3345	fairy_dragon_ready	quests/quest_recipefordisaster	configs/recipefordisaster.seq	low	near ids recipefordisaster
-seq	3255	fairy_greek_choir_appear	quests/quest_fairytale2	configs/fairytale2.seq	low	near ids fairytale 1 and 2
-seq	3254	fairy_greek_choir_vanish	quests/quest_fairytale2	configs/fairytale2.seq	low	near ids fairytale 1 and 2
-seq	9331	fairy_ring_inner_ring_blows_out	quests/quest_landofthegoblins	configs/landofthegoblins.seq	medium	near ids landofthegoblins
-seq	9332	fairy_ring_mid_ring_blows_out	quests/quest_landofthegoblins	configs/landofthegoblins.seq	medium	near ids landofthegoblins
-seq	9333	fairy_ring_outer_ring_blows_out	quests/quest_landofthegoblins	configs/landofthegoblins.seq	medium	near ids landofthegoblins
-seq	3250	fairy_vanish	quests/quest_fairytale2	configs/fairytale2.seq	medium	near ids fairytale2
-seq	107	fairy_walkbackwards	quests/quest_fairytale2	configs/fairytale2.seq	medium	near ids fairytale2
-seq	108	fairy_walkleft	quests/quest_fairytale2	configs/fairytale2.seq	medium	near ids fairytale2
-seq	109	fairy_walkright	quests/quest_fairytale2	configs/fairytale2.seq	medium	near ids fairytale2
-seq	6934	falador_party_room_lever	minigames/game_partyroom	configs/partyroom.seq	medium	party room lever
-seq	6933	falador_partyroom_wall_lever	minigames/game_partyroom	configs/partyroom.seq	medium	party room lever
-seq	1951	falling_comedy_smoke	general	configs/misc.seq	medium	used by many quests
-seq	1670	favour_preach	skill_combat	configs/combat.seq	low	near ids combat
-seq	1672	favour_preach_3	skill_combat	configs/combat.seq	low	near ids combat
-seq	3814	fear_cut	quests/quest_soulsbane	configs/soulsbane.seq	high	used by soulsbane interface
-seq	2418	fedora_tip	interface_emote	configs/emote.seq	low	emote-like anim
-seq	1634	fenk_human_poke_short	quests/quest_fenkenstrain	configs/fenkenstrain.seq	high	stem fenk; names fenkenstrain
-seq	14188	feral_vyre_despawn	areas/area_castle_drakan	configs/castle_drakan.seq	medium	vyre; near castle drakan
-seq	14189	feral_vyre_spawn	areas/area_castle_drakan	configs/castle_drakan.seq	medium	vyre; near castle drakan
-seq	13532	fetid_water_goo_01	sailing	configs/sailing.seq	medium	family sailing
-seq	13533	fetid_water_goo_02	sailing	configs/sailing.seq	medium	family sailing
-seq	13534	fetid_water_goo_03	sailing	configs/sailing.seq	medium	family sailing
-seq	13535	fetid_water_goo_04	sailing	configs/sailing.seq	medium	family sailing
-seq	7727	fi_bone_fossil_appear	areas/area_fossil_island	configs/fossil_island.seq	high	stem fi_; near fossil island
-seq	7729	fi_bone_fossil_disappear	areas/area_fossil_island	configs/fossil_island.seq	high	stem fi_; near fossil island
-seq	7724	fi_bone_sluice_closed	areas/area_fossil_island	configs/fossil_island.seq	high	stem fi_; near fossil island
-seq	7730	fi_dkl_bone_machine_active	areas/area_fossil_island	configs/fossil_island.seq	high	stem fi_; near fossil island
-seq	7732	fi_dkl_pendant_machine_active	areas/area_fossil_island	configs/fossil_island.seq	high	stem fi_; near fossil island
-seq	7734	fi_dkl_shield_machine_active	areas/area_fossil_island	configs/fossil_island.seq	high	stem fi_; near fossil island
-seq	8850	fire_burning	minigames/minigame_soul_wars	configs/soul_wars.seq	low	near ids soul wars
-seq	11982	fire_giant_branda_queen_attack_aoe02	bosses/boss_royal_titans	configs/royal_titans.seq	high	royal titans family
-seq	11974	fire_giant_branda_queen_attack_melee01	bosses/boss_royal_titans	configs/royal_titans.seq	high	royal titans family
-seq	11976	fire_giant_branda_queen_attack_summon01	bosses/boss_royal_titans	configs/royal_titans.seq	high	royal titans family
-seq	11978	fire_giant_branda_queen_attack_summon02	bosses/boss_royal_titans	configs/royal_titans.seq	high	royal titans family
-seq	11990	fire_giant_branda_queen_inactive01	bosses/boss_royal_titans	configs/royal_titans.seq	high	royal titans family
-seq	11984	fire_giant_branda_queen_teleport01	bosses/boss_royal_titans	configs/royal_titans.seq	high	royal titans family
-seq	4507	fire_liquid_wall	minigames/minigame_cerberus	configs/cerberus.seq	low	near ids cerberus
-seq	11958	fire_minion_death_spotanim	bosses/boss_royal_titans	configs/royal_titans.seq	high	royal titans family
-seq	11961	fire_minion_explode01	bosses/boss_royal_titans	configs/royal_titans.seq	high	royal titans family
-seq	11962	fire_minion_explode_spotanim	bosses/boss_royal_titans	configs/royal_titans.seq	high	royal titans family
-seq	11956	fire_minion_spawn01	bosses/boss_royal_titans	configs/royal_titans.seq	high	royal titans family
-seq	11955	fire_minion_spawn_spotanim	bosses/boss_royal_titans	configs/royal_titans.seq	high	royal titans family
-seq	1920	fire_object	quests/quest_deserttreasure	configs/deserttreasure.seq	medium	near ids deserttreasure
-seq	115	firebird_attack	quests/quest_fairytale2	configs/fairytale2.seq	medium	near ids fairytale2
-seq	116	firebird_block	quests/quest_fairytale2	configs/fairytale2.seq	medium	near ids fairytale2
-seq	118	firebird_death	quests/quest_fairytale2	configs/fairytale2.seq	medium	near ids fairytale2
-seq	117	firebird_ready	quests/quest_fairytale2	configs/fairytale2.seq	medium	near ids fairytale2
-seq	114	firebird_walk	quests/quest_fairytale2	configs/fairytale2.seq	medium	near ids fairytale2
-seq	2773	fishbowl_excited	general	configs/misc.seq	low	near ids general
-seq	2772	fishbowl_swims	general	configs/misc.seq	low	near ids general
-seq	13607	fisherman_shipwreck_depleted_to_full	sailing	configs/sailing.seq	high	sailing shipwreck; near sailing
-seq	13606	fisherman_shipwreck_full_to_depleted	sailing	configs/sailing.seq	high	sailing shipwreck; near sailing
-seq	490	fishingcraneright	skill_fishing	configs/fishing.seq	low	fishing crane
-seq	8333	fishstabber_crystal	skill_combat	configs/combat.seq	medium	weapon; names combat
-seq	7394	fishstabber_infernal	skill_combat	configs/combat.seq	medium	weapon; names combat
-seq	8782	fishstabber_league_trailblazer	skill_combat	configs/combat.seq	medium	weapon; names combat
-seq	9071	npc_hand_left_pursuing	quests/quest_kingdomdivided	configs/kingdomdivided.seq	high	used by xamphur spotanim
-seq	11823	fishstabber_trailblazer	skill_combat	configs/combat.seq	medium	weapon; names combat
-seq	11824	fishstabber_trailblazer_reloaded	skill_combat	configs/combat.seq	medium	weapon; names combat
-seq	9003	flamewall_extended	quests/quest_kingdomdivided	configs/kingdomdivided.seq	low	near ids kingdomdivided
-seq	12732	flaming_prince_attack	general	configs/misc.seq	low	near ids general only
-seq	12733	flaming_prince_death	general	configs/misc.seq	low	near ids general only
-seq	12734	flaming_prince_defend	general	configs/misc.seq	low	near ids general only
-seq	12735	flaming_prince_fire_attack	general	configs/misc.seq	low	near ids general only
-seq	12736	flaming_prince_ready	general	configs/misc.seq	low	near ids general only
-seq	12738	flaming_prince_ready_timer	general	configs/misc.seq	low	near ids general only
-seq	12739	flaming_prince_summon	general	configs/misc.seq	low	near ids general only
-seq	12737	flaming_prince_walk	general	configs/misc.seq	low	near ids general only
-seq	2448	flashing_x	minigames/minigame_blastfurnace	configs/blastfurnace.seq	high	blast furnace plan
-seq	2449	flashing_x_off	minigames/minigame_blastfurnace	configs/blastfurnace.seq	high	blast furnace plan
-seq	2058	flob	minigames/game_tearsofguthix	configs/tearsofguthix.seq	low	near ids tog
-seq	1247	flytrap_attack	general	configs/misc.seq	medium	near ids general
-seq	10543	forestry_dryad_despawn	forestry	configs/forestry.seq	high	forestry stem; near forestry
-seq	10542	forestry_dryad_spawn	forestry	configs/forestry.seq	high	forestry stem; near forestry
-seq	10546	forestry_enchanted_ritual_despawn	forestry	configs/forestry.seq	high	forestry stem; near forestry
-seq	10547	forestry_enchanted_ritual_loop	forestry	configs/forestry.seq	high	forestry stem; near forestry
-seq	10548	forestry_enchanted_ritual_spawn	forestry	configs/forestry.seq	high	forestry stem; near forestry
-seq	10553	forestry_fox_trap_spawn	forestry	configs/forestry.seq	high	forestry stem; near forestry
-seq	10558	forestry_pheasant_spawn_spotanim	forestry	configs/forestry.seq	high	forestry stem; near forestry
-seq	7412	vasa_heal_spawn	minigames/minigame_cox	configs/cox.seq	high	used by cox script
-seq	10536	forestry_poacher_despawn	forestry	configs/forestry.seq	high	forestry stem; near forestry
-seq	10535	forestry_poacher_spawn	forestry	configs/forestry.seq	high	forestry stem; near forestry
-seq	10086	forestry_rising_roots_despawn	forestry	configs/forestry.seq	high	forestry stem; near forestry
-seq	10085	forestry_rising_roots_spawn	forestry	configs/forestry.seq	high	forestry stem; near forestry
-seq	10081	forestry_tea_brewing	forestry	configs/forestry.seq	high	forestry stem; near forestry
-seq	7744	fossil_bellshroom_swallow	areas/area_fossil_island	configs/fossil_island.seq	high	stem fossil_; near fossil island
-seq	7687	fossil_npc_herbiboar_appear	areas/area_fossil_island	configs/fossil_island.seq	high	stem fossil_; near fossil island
-seq	7690	fossil_npc_herbiboar_burrow	areas/area_fossil_island	configs/fossil_island.seq	high	stem fossil_; near fossil island
-seq	7676	fossil_npc_lavabeast_despawn	minigames/minigame_volcanic_mine	configs/volcanic_mine.seq	medium	lava beast declared volcanic mine
-seq	7675	fossil_npc_lavabeast_spawn	minigames/minigame_volcanic_mine	configs/volcanic_mine.seq	medium	lava beast declared volcanic mine
-seq	7660	fossil_npc_puffer_puff	areas/area_fossil_island	configs/fossil_island.seq	high	stem fossil_; near fossil island
-seq	7658	fossil_npc_wyvern_flight_bite	areas/area_fossil_island	configs/fossil_island.seq	high	stem fossil_; near fossil island
-seq	7653	fossil_npc_wyvern_flight_breath	areas/area_fossil_island	configs/fossil_island.seq	high	stem fossil_; near fossil island
-seq	7651	fossil_npc_wyvern_flight_claw	areas/area_fossil_island	configs/fossil_island.seq	high	stem fossil_; near fossil island
-seq	7657	fossil_npc_wyvern_flight_fire	areas/area_fossil_island	configs/fossil_island.seq	high	stem fossil_; near fossil island
-seq	7654	fossil_npc_wyvern_flight_tail	areas/area_fossil_island	configs/fossil_island.seq	high	stem fossil_; near fossil island
-seq	7684	fossil_projectile_hoopsnake	areas/area_fossil_island	configs/fossil_island.seq	high	stem fossil_; near fossil island
-seq	7700	fossil_wyvern_shield_release_charge	areas/area_fossil_island	configs/fossil_island.seq	high	stem fossil_; near fossil island
-seq	13627	fremennik_shipwreck_depleted_to_full	sailing	configs/sailing.seq	high	sailing shipwreck; near sailing
-seq	13626	fremennik_shipwreck_full_to_depleted	sailing	configs/sailing.seq	high	sailing shipwreck; near sailing
-seq	11566	frost_nagua_slayer_basic	skill_slayer	configs/slayer.seq	medium	frost nagua slayer monster
-seq	11567	frost_nagua_slayer_basic_louder	skill_slayer	configs/slayer.seq	medium	frost nagua slayer monster
-seq	11570	frost_nagua_slayer_spawn	skill_slayer	configs/slayer.seq	medium	frost nagua slayer monster
-seq	11571	frost_nagua_slayer_spawn_louder	skill_slayer	configs/slayer.seq	medium	frost nagua slayer monster
-seq	11568	frost_nagua_slayer_special	skill_slayer	configs/slayer.seq	medium	frost nagua slayer monster
-seq	8908	fsb_enraged_spawn	minigames/minigame_tempoross	configs/tempoross.seq	medium	near ids tempoross
-seq	8906	fsb_enraged_transition	minigames/minigame_tempoross	configs/tempoross.seq	medium	near ids tempoross
-seq	8905	fsb_lightening_cast	minigames/minigame_tempoross	configs/tempoross.seq	medium	near ids tempoross
-seq	8907	fsb_pet_chathead	minigames/minigame_tempoross	configs/tempoross.seq	medium	near ids tempoross
-seq	8900	fsb_ready_to_whirl	minigames/minigame_tempoross	configs/tempoross.seq	medium	near ids tempoross
-seq	8897	fsb_spawn	minigames/minigame_tempoross	configs/tempoross.seq	medium	near ids tempoross
-seq	8902	fsb_tidal_wave	minigames/minigame_tempoross	configs/tempoross.seq	medium	near ids tempoross
-seq	8903	fsb_torrent_cast	minigames/minigame_tempoross	configs/tempoross.seq	medium	near ids tempoross
-seq	8901	fsb_whirl_to_ready	minigames/minigame_tempoross	configs/tempoross.seq	medium	near ids tempoross
-seq	9568	fx_apmeken_floor	minigames/minigame_toa	configs/toa.seq	high	toa fx; near toa
-seq	9569	fx_apmeken_floor_long	minigames/minigame_toa	configs/toa.seq	high	toa fx; near toa
-seq	9566	fx_apmeken_sight	minigames/minigame_toa	configs/toa.seq	high	toa fx; near toa
-seq	9367	fx_beam_burst	minigames/minigame_gotr	configs/gotr.seq	medium	near ids gotr
-seq	10606	fx_beam_despawn	forestry	configs/forestry.seq	high	forestry stem; near forestry
-seq	10604	fx_beam_spawn	forestry	configs/forestry.seq	high	forestry stem; near forestry
-seq	10425	fx_cycle_6_items_extended	quests/quest_pathofglouphrie	configs/pathofglouphrie.seq	medium	near ids pog
-seq	11443	fx_cycle_bow	minigames/minigame_deadman	configs/deadman.seq	medium	near ids deadman
-seq	9521	fx_cycle_glow	minigames/minigame_toa	configs/toa.seq	high	toa fx; near toa
-seq	9522	fx_cycle_glow_loop	minigames/minigame_toa	configs/toa.seq	high	toa fx; near toa
-seq	10037	fx_dagger01_candle01_special	skill_combat	configs/combat.seq	low	dagger special spotanim
-seq	10038	fx_emote_party01_active	interface_emote	configs/emote.seq	medium	emote fx
-seq	11078	fx_fire02_idle	quests/quest_perilousmoons	configs/perilousmoons.seq	low	near ids perilousmoons varlamore
-seq	11079	fx_fire02_spawn	quests/quest_perilousmoons	configs/perilousmoons.seq	low	near ids perilousmoons varlamore
-seq	11081	fx_fire02_spawn_idle_delay_1	quests/quest_perilousmoons	configs/perilousmoons.seq	low	near ids perilousmoons varlamore
-seq	11082	fx_fire02_spawn_idle_delay_2	quests/quest_perilousmoons	configs/perilousmoons.seq	low	near ids perilousmoons varlamore
-seq	11083	fx_fire02_spawn_idle_delay_3	quests/quest_perilousmoons	configs/perilousmoons.seq	low	near ids perilousmoons varlamore
-seq	11084	fx_fire02_spawn_idle_delay_4	quests/quest_perilousmoons	configs/perilousmoons.seq	low	near ids perilousmoons varlamore
-seq	10003	fx_ursine01_special	bosses/boss_wilderness_singles	configs/wilderness_singles.seq	medium	Artio and Spindel specials
-seq	10004	fx_ursine02_special	bosses/boss_wilderness_singles	configs/wilderness_singles.seq	medium	Artio and Spindel specials
-seq	10005	fx_webweaver01_impact	bosses/boss_wilderness_singles	configs/wilderness_singles.seq	medium	Artio and Spindel specials
-seq	10006	fx_webweaver01_launch	bosses/boss_wilderness_singles	configs/wilderness_singles.seq	medium	Artio and Spindel specials
-seq	135	g_teleport	general	configs/teleport.seq	low	giant teleport spotanim
-seq	136	g_teleport_reverse	general	configs/teleport.seq	low	giant teleport spotanim
-seq	7904	galvek_flight_breath	quests/quest_dragonslayer2	configs/dragonslayer2.seq	high	Galvek; near same quest
-seq	7905	galvek_flight_crunch	quests/quest_dragonslayer2	configs/dragonslayer2.seq	high	Galvek; near same quest
-seq	7906	galvek_flight_disappear	quests/quest_dragonslayer2	configs/dragonslayer2.seq	high	Galvek; near same quest
-seq	7911	galvek_flight_launch_special	quests/quest_dragonslayer2	configs/dragonslayer2.seq	high	Galvek; near same quest
-seq	7907	galvek_flight_reappear	quests/quest_dragonslayer2	configs/dragonslayer2.seq	high	Galvek; near same quest
-seq	7901	galvek_grounded_breath	quests/quest_dragonslayer2	configs/dragonslayer2.seq	high	Galvek; near same quest
-seq	7909	galvek_grounded_disappear	quests/quest_dragonslayer2	configs/dragonslayer2.seq	high	Galvek; near same quest
-seq	7908	galvek_grounded_land	quests/quest_dragonslayer2	configs/dragonslayer2.seq	high	Galvek; near same quest
-seq	7910	galvek_grounded_launch_special	quests/quest_dragonslayer2	configs/dragonslayer2.seq	high	Galvek; near same quest
-seq	7900	galvek_grounded_slash	quests/quest_dragonslayer2	configs/dragonslayer2.seq	high	Galvek; near same quest
-seq	7914	galvek_spit	quests/quest_dragonslayer2	configs/dragonslayer2.seq	high	Galvek; near same quest
-seq	4262	game_brew_bottle_flash	areas/area_keldagrim	configs/keldagrim.seq	low	brew machine; guess
-seq	4260	game_brew_bottle_machine_vibrate	areas/area_keldagrim	configs/keldagrim.seq	low	brew machine; guess
-seq	4261	game_brew_bottle_steam	areas/area_keldagrim	configs/keldagrim.seq	low	brew machine; guess
-seq	8862	game_star_meteor	minigames/game_shootingstars	configs/shootingstars.seq	high	shooting stars
-seq	8865	game_star_meteor_despawn	minigames/game_shootingstars	configs/shootingstars.seq	high	shooting stars
-seq	2569	garden_apply_potion	quests/quest_gardenoftranquility	configs/gardenoftranquility.seq	high	stem garden; near same quest
-seq	2575	garden_cast_well	quests/quest_gardenoftranquility	configs/gardenoftranquility.seq	high	stem garden; near same quest
-seq	2576	garden_fish_well	quests/quest_gardenoftranquility	configs/gardenoftranquility.seq	high	stem garden; near same quest
-seq	2566	garden_pull_trolley	quests/quest_gardenoftranquility	configs/gardenoftranquility.seq	high	stem garden; near same quest
-seq	2565	garden_push_trolley	quests/quest_gardenoftranquility	configs/gardenoftranquility.seq	high	stem garden; near same quest
-seq	2567	garden_trolley_ready	quests/quest_gardenoftranquility	configs/gardenoftranquility.seq	high	stem garden; near same quest
-seq	2568	garden_trolley_walk	quests/quest_gardenoftranquility	configs/gardenoftranquility.seq	high	stem garden; near same quest
-seq	1520	gargoyle_boom	skill_slayer	configs/slayer.seq	medium	slayer gargoyles
-seq	7811	gargoyle_marble_attack	skill_slayer	configs/slayer.seq	medium	slayer gargoyles
-seq	7815	gargoyle_marble_attack_ranged	skill_slayer	configs/slayer.seq	medium	slayer gargoyles
-seq	7812	gargoyle_marble_death	skill_slayer	configs/slayer.seq	medium	slayer gargoyles
-seq	7813	gargoyle_marble_death_smash	skill_slayer	configs/slayer.seq	medium	slayer gargoyles
-seq	6041	dorgesh_goblin_walk	areas/dorgeshkaan	configs/dorgeshkaan.seq	medium	dorgesh npcs
-seq	7814	gargoyle_marble_defend	skill_slayer	configs/slayer.seq	medium	slayer gargoyles
-seq	9437	gas_short	general	configs/misc.seq	low	near ids mixed
-seq	4123	gas_vent	general	configs/misc.seq	low	near ids mixed
-seq	7748	gg_bell_swinging	areas/area_fossil_island	configs/fossil_island.seq	low	near ids fossil island
-seq	9115	gg_combined_ui_pose1	interface_combat_achievements	configs/combat_achievements.seq	medium	near ids combat achievements
-seq	7770	gg_dawn_attack_ranged	minigames/minigame_grotesque	configs/grotesque.seq	high	gg stem; grotesque guardians
-seq	7769	gg_dawn_attack_slash	minigames/minigame_grotesque	configs/grotesque.seq	high	gg stem; grotesque guardians
-seq	7772	gg_dawn_attack_special	minigames/minigame_grotesque	configs/grotesque.seq	high	gg stem; grotesque guardians
-seq	7777	gg_dawn_death_smash	minigames/minigame_grotesque	configs/grotesque.seq	high	gg stem; grotesque guardians
-seq	8161	my2arm_injured_falling_staff	quests/quest_makingfriendswithmyarm	configs/makingfriendswithmyarm.seq	high	stem my2arm
-seq	7774	gg_dawn_fly_down	minigames/minigame_grotesque	configs/grotesque.seq	high	gg stem; grotesque guardians
-seq	4534	sire_walk	bosses/boss_abyssal_sire	configs/abyssal_sire.seq	high	used by sire npcs
-seq	7773	gg_dawn_fly_up	minigames/minigame_grotesque	configs/grotesque.seq	high	gg stem; grotesque guardians
-seq	7767	gg_dawn_spawn_fly	minigames/minigame_grotesque	configs/grotesque.seq	high	gg stem; grotesque guardians
-seq	7802	gg_dusk_attack_forcefield	minigames/minigame_grotesque	configs/grotesque.seq	high	gg stem; grotesque guardians
-seq	7786	gg_dusk_attack_slash	minigames/minigame_grotesque	configs/grotesque.seq	high	gg stem; grotesque guardians
-seq	7785	gg_dusk_attack_slash_defensive	minigames/minigame_grotesque	configs/grotesque.seq	high	gg stem; grotesque guardians
-seq	7792	gg_dusk_attack_special	minigames/minigame_grotesque	configs/grotesque.seq	high	gg stem; grotesque guardians
-seq	7788	gg_dusk_attack_sweep	minigames/minigame_grotesque	configs/grotesque.seq	high	gg stem; grotesque guardians
-seq	7787	gg_dusk_attack_sweep_defensive	minigames/minigame_grotesque	configs/grotesque.seq	high	gg stem; grotesque guardians
-seq	7809	gg_dusk_death_smash	minigames/minigame_grotesque	configs/grotesque.seq	high	gg stem; grotesque guardians
-seq	7795	gg_dusk_enrage	minigames/minigame_grotesque	configs/grotesque.seq	high	gg stem; grotesque guardians
-seq	7801	gg_dusk_enrage_attack_ranged	minigames/minigame_grotesque	configs/grotesque.seq	high	gg stem; grotesque guardians
-seq	7800	gg_dusk_enrage_attack_slash	minigames/minigame_grotesque	configs/grotesque.seq	high	gg stem; grotesque guardians
-seq	7799	gg_dusk_enrage_attack_special	minigames/minigame_grotesque	configs/grotesque.seq	high	gg stem; grotesque guardians
-seq	7796	gg_dusk_enrage_spawn	minigames/minigame_grotesque	configs/grotesque.seq	high	gg stem; grotesque guardians
-seq	7784	gg_dusk_extend_wing	minigames/minigame_grotesque	configs/grotesque.seq	high	gg stem; grotesque guardians
-seq	7793	gg_dusk_fall_down	minigames/minigame_grotesque	configs/grotesque.seq	high	gg stem; grotesque guardians
-seq	8758	gg_dusk_fall_down_and_defend	minigames/minigame_grotesque	configs/grotesque.seq	high	gg stem; grotesque guardians
-seq	2851	gg_dusk_fly_transition	minigames/minigame_grotesque	configs/grotesque.seq	high	gg stem; grotesque guardians
-seq	7790	gg_dusk_fly_up	minigames/minigame_grotesque	configs/grotesque.seq	high	gg stem; grotesque guardians
-seq	7783	gg_dusk_retract_wing	minigames/minigame_grotesque	configs/grotesque.seq	high	gg stem; grotesque guardians
-seq	7789	gg_dusk_spawn_jump	minigames/minigame_grotesque	configs/grotesque.seq	high	gg stem; grotesque guardians
-seq	7804	gg_pet_chathead_laugh	minigames/minigame_grotesque	configs/grotesque.seq	high	gg stem; grotesque guardians
-seq	7805	gg_pet_chathead_talk_basic	minigames/minigame_grotesque	configs/grotesque.seq	high	gg stem; grotesque guardians
-seq	124	ghost_block	general	configs/ghost.seq	medium	generic ghost anims
-seq	125	ghost_ready	general	configs/ghost.seq	medium	generic ghost anims
-seq	4647	ghost_summon	general	configs/ghost.seq	medium	generic ghost anims
-seq	5795	ghost_update_fade_in_normal	general	configs/ghost.seq	medium	generic ghost anims
-seq	5794	ghost_update_fade_out_normal	general	configs/ghost.seq	medium	generic ghost anims
-seq	5535	ghost_update_nazastarool_attack	general	configs/ghost.seq	medium	generic ghost anims
-seq	5537	ghost_update_nazastarool_death	general	configs/ghost.seq	medium	generic ghost anims
-seq	5536	ghost_update_nazastarool_defend	general	configs/ghost.seq	medium	generic ghost anims
+seq	4871	elem_waterwall_door_opening_no_cart_top	quests/quest_elemental_workshop	elemental_workshop.seq	low	near ids both workshops
+seq	4873	elem_waterwall_loading_arms_emerging_no_cart_top	quests/quest_elemental_workshop	elemental_workshop.seq	low	near ids both workshops
+seq	4874	elem_waterwall_loading_arms_retreating_no_cart_top	quests/quest_elemental_workshop	elemental_workshop.seq	low	near ids both workshops
+seq	1043	elemental_air_summon	quests/quest_elemental_workshop	elemental_workshop.seq	high	elemental npcs; near same quest
+seq	1050	elemental_bellow_pump_reverse	quests/quest_elemental_workshop	elemental_workshop.seq	high	elemental npcs; near same quest
+seq	1035	elemental_earth_attack	quests/quest_elemental_workshop	elemental_workshop.seq	high	elemental npcs; near same quest
+seq	1037	elemental_earth_death	quests/quest_elemental_workshop	elemental_workshop.seq	high	elemental npcs; near same quest
+seq	1036	elemental_earth_defend	quests/quest_elemental_workshop	elemental_workshop.seq	high	elemental npcs; near same quest
+seq	1033	elemental_earth_ready	quests/quest_elemental_workshop	elemental_workshop.seq	high	elemental npcs; near same quest
+seq	1038	elemental_earth_summon	quests/quest_elemental_workshop	elemental_workshop.seq	high	elemental npcs; near same quest
+seq	1034	elemental_earth_walk	quests/quest_elemental_workshop	elemental_workshop.seq	high	elemental npcs; near same quest
+seq	3996	elemental_equip_left_human_ready	general	human.seq	low	near ids mixed
+seq	1032	elemental_fire_summon	quests/quest_elemental_workshop	elemental_workshop.seq	high	elemental npcs; near same quest
+seq	3585	elemental_orb_closes	skill_construction	construction.seq	medium	near ids construction
+seq	3583	elemental_orb_opens	skill_construction	construction.seq	medium	near ids construction
+seq	2909	elid_climb_rope	quests/quest_spiritsoftheelid	spiritsoftheelid.seq	high	stem elid; near same quest
+seq	2914	elid_robebottoms_crafting	quests/quest_spiritsoftheelid	spiritsoftheelid.seq	high	stem elid; near same quest
+seq	2913	elid_robetop_crafting	quests/quest_spiritsoftheelid	spiritsoftheelid.seq	high	stem elid; near same quest
+seq	2915	elid_rope_climb_long	quests/quest_spiritsoftheelid	spiritsoftheelid.seq	high	stem elid; near same quest
+seq	2910	elid_rope_lasso	quests/quest_spiritsoftheelid	spiritsoftheelid.seq	high	stem elid; near same quest
+seq	3091	enakhenakhra_transform_finish	quests/quest_enakhraslament	enakhraslament.seq	high	Enakhra transform
+seq	3090	enakhenakhra_transform_start	quests/quest_enakhraslament	enakhraslament.seq	high	Enakhra transform
+seq	12341	entangle_impact_no_red	minigames/minigame_ent_totems	ent_totems.seq	low	ent entangle; near mixed
+seq	633	entrana_sarim	transport_ship	transport_ship.seq	low	ship journey anim; near combat
+seq	12285	entrance_tonali01_open	quests/quest_finaldawn	finaldawn.seq	medium	Tonali entrance; near finaldawn
+seq	12286	entrance_tonali01_closed	quests/quest_finaldawn	finaldawn.seq	medium	Tonali entrance; near finaldawn
+seq	12283	entrance_tonali01_opening	quests/quest_finaldawn	finaldawn.seq	medium	Tonali entrance; near finaldawn
+seq	809	human_ds_ready	general	human.seq	medium	used by npcs of many folders
+seq	12284	entrance_tonali01_opening_wider	quests/quest_finaldawn	finaldawn.seq	medium	Tonali entrance; near finaldawn
+seq	13727	evil_eye_cast01	seasonal	seasonal.seq	high	near ids seasonal
+seq	3452	exit_egg_backward	quests/quest_recipefordisaster	recipefordisaster.seq	medium	near ids recipefordisaster
+seq	3450	exit_egg_hero	quests/quest_recipefordisaster	recipefordisaster.seq	medium	near ids recipefordisaster
+seq	3451	exit_egg_muscles	quests/quest_recipefordisaster	recipefordisaster.seq	medium	near ids recipefordisaster
+seq	4551	exploding_dossier	quests/quest_aluftaloft	aluftaloft.seq	low	dossier; near aluftaloft blackknight
+seq	2665	fadeout2	general	misc.seq	low	near ids mixed
+seq	3209	fai_dwarf_working_cannon	areas/area_falador	falador.seq	high	stem fai_; falador family
+seq	3233	fai_falador_unicorn_attack	areas/area_falador	falador.seq	high	stem fai_; falador family
+seq	3234	fai_falador_unicorn_block	areas/area_falador	falador.seq	high	stem fai_; falador family
+seq	3236	fai_falador_unicorn_death	areas/area_falador	falador.seq	high	stem fai_; falador family
+seq	3235	fai_falador_unicorn_ready	areas/area_falador	falador.seq	high	stem fai_; falador family
+seq	3232	fai_falador_unicorn_walk	areas/area_falador	falador.seq	high	stem fai_; falador family
+seq	6379	fai_varrock_drunk_ready	areas/area_falador	falador.seq	low	fai stem; varrock name
+seq	6378	fai_varrock_drunk_walk	areas/area_falador	falador.seq	low	fai stem; varrock name
+seq	3267	fairy_cow_wheel	quests/quest_fairytale1	fairytale1.seq	low	fairy cow wheel; guess
+seq	3344	fairy_dragon_chathead	quests/quest_recipefordisaster	recipefordisaster.seq	low	near ids recipefordisaster
+seq	3345	fairy_dragon_ready	quests/quest_recipefordisaster	recipefordisaster.seq	low	near ids recipefordisaster
+seq	3255	fairy_greek_choir_appear	quests/quest_fairytale2	fairytale2.seq	low	near ids fairytale 1 and 2
+seq	3254	fairy_greek_choir_vanish	quests/quest_fairytale2	fairytale2.seq	low	near ids fairytale 1 and 2
+seq	9331	fairy_ring_inner_ring_blows_out	quests/quest_landofthegoblins	landofthegoblins.seq	medium	near ids landofthegoblins
+seq	9332	fairy_ring_mid_ring_blows_out	quests/quest_landofthegoblins	landofthegoblins.seq	medium	near ids landofthegoblins
+seq	9333	fairy_ring_outer_ring_blows_out	quests/quest_landofthegoblins	landofthegoblins.seq	medium	near ids landofthegoblins
+seq	3250	fairy_vanish	quests/quest_fairytale2	fairytale2.seq	medium	near ids fairytale2
+seq	107	fairy_walkbackwards	quests/quest_fairytale2	fairytale2.seq	medium	near ids fairytale2
+seq	108	fairy_walkleft	quests/quest_fairytale2	fairytale2.seq	medium	near ids fairytale2
+seq	109	fairy_walkright	quests/quest_fairytale2	fairytale2.seq	medium	near ids fairytale2
+seq	6934	falador_party_room_lever	minigames/game_partyroom	partyroom.seq	medium	party room lever
+seq	6933	falador_partyroom_wall_lever	minigames/game_partyroom	partyroom.seq	medium	party room lever
+seq	1951	falling_comedy_smoke	general	misc.seq	medium	used by many quests
+seq	1670	favour_preach	skill_combat	combat.seq	low	near ids combat
+seq	1672	favour_preach_3	skill_combat	combat.seq	low	near ids combat
+seq	3814	fear_cut	quests/quest_soulsbane	soulsbane.seq	high	used by soulsbane interface
+seq	2418	fedora_tip	interface_emote	emote.seq	low	emote-like anim
+seq	1634	fenk_human_poke_short	quests/quest_fenkenstrain	fenkenstrain.seq	high	stem fenk; names fenkenstrain
+seq	14188	feral_vyre_despawn	areas/area_castle_drakan	castle_drakan.seq	medium	vyre; near castle drakan
+seq	14189	feral_vyre_spawn	areas/area_castle_drakan	castle_drakan.seq	medium	vyre; near castle drakan
+seq	13532	fetid_water_goo_01	sailing	sailing.seq	medium	family sailing
+seq	13533	fetid_water_goo_02	sailing	sailing.seq	medium	family sailing
+seq	13534	fetid_water_goo_03	sailing	sailing.seq	medium	family sailing
+seq	13535	fetid_water_goo_04	sailing	sailing.seq	medium	family sailing
+seq	7727	fi_bone_fossil_appear	areas/area_fossil_island	fossil_island.seq	high	stem fi_; near fossil island
+seq	7729	fi_bone_fossil_disappear	areas/area_fossil_island	fossil_island.seq	high	stem fi_; near fossil island
+seq	7724	fi_bone_sluice_closed	areas/area_fossil_island	fossil_island.seq	high	stem fi_; near fossil island
+seq	7730	fi_dkl_bone_machine_active	areas/area_fossil_island	fossil_island.seq	high	stem fi_; near fossil island
+seq	7732	fi_dkl_pendant_machine_active	areas/area_fossil_island	fossil_island.seq	high	stem fi_; near fossil island
+seq	7734	fi_dkl_shield_machine_active	areas/area_fossil_island	fossil_island.seq	high	stem fi_; near fossil island
+seq	8850	fire_burning	minigames/minigame_soul_wars	soul_wars.seq	low	near ids soul wars
+seq	11982	fire_giant_branda_queen_attack_aoe02	bosses/boss_royal_titans	royal_titans.seq	high	royal titans family
+seq	11974	fire_giant_branda_queen_attack_melee01	bosses/boss_royal_titans	royal_titans.seq	high	royal titans family
+seq	11976	fire_giant_branda_queen_attack_summon01	bosses/boss_royal_titans	royal_titans.seq	high	royal titans family
+seq	11978	fire_giant_branda_queen_attack_summon02	bosses/boss_royal_titans	royal_titans.seq	high	royal titans family
+seq	11990	fire_giant_branda_queen_inactive01	bosses/boss_royal_titans	royal_titans.seq	high	royal titans family
+seq	11984	fire_giant_branda_queen_teleport01	bosses/boss_royal_titans	royal_titans.seq	high	royal titans family
+seq	4507	fire_liquid_wall	minigames/minigame_cerberus	cerberus.seq	low	near ids cerberus
+seq	11958	fire_minion_death_spotanim	bosses/boss_royal_titans	royal_titans.seq	high	royal titans family
+seq	11961	fire_minion_explode01	bosses/boss_royal_titans	royal_titans.seq	high	royal titans family
+seq	11962	fire_minion_explode_spotanim	bosses/boss_royal_titans	royal_titans.seq	high	royal titans family
+seq	11956	fire_minion_spawn01	bosses/boss_royal_titans	royal_titans.seq	high	royal titans family
+seq	11955	fire_minion_spawn_spotanim	bosses/boss_royal_titans	royal_titans.seq	high	royal titans family
+seq	1920	fire_object	quests/quest_deserttreasure	deserttreasure.seq	medium	near ids deserttreasure
+seq	115	firebird_attack	quests/quest_fairytale2	fairytale2.seq	medium	near ids fairytale2
+seq	116	firebird_block	quests/quest_fairytale2	fairytale2.seq	medium	near ids fairytale2
+seq	118	firebird_death	quests/quest_fairytale2	fairytale2.seq	medium	near ids fairytale2
+seq	117	firebird_ready	quests/quest_fairytale2	fairytale2.seq	medium	near ids fairytale2
+seq	114	firebird_walk	quests/quest_fairytale2	fairytale2.seq	medium	near ids fairytale2
+seq	2773	fishbowl_excited	general	misc.seq	low	near ids general
+seq	2772	fishbowl_swims	general	misc.seq	low	near ids general
+seq	13607	fisherman_shipwreck_depleted_to_full	sailing	sailing.seq	high	sailing shipwreck; near sailing
+seq	13606	fisherman_shipwreck_full_to_depleted	sailing	sailing.seq	high	sailing shipwreck; near sailing
+seq	490	fishingcraneright	skill_fishing	fishing.seq	low	fishing crane
+seq	8333	fishstabber_crystal	skill_combat	combat.seq	medium	weapon; names combat
+seq	7394	fishstabber_infernal	skill_combat	combat.seq	medium	weapon; names combat
+seq	8782	fishstabber_league_trailblazer	skill_combat	combat.seq	medium	weapon; names combat
+seq	9071	npc_hand_left_pursuing	quests/quest_kingdomdivided	kingdomdivided.seq	high	used by xamphur spotanim
+seq	11823	fishstabber_trailblazer	skill_combat	combat.seq	medium	weapon; names combat
+seq	11824	fishstabber_trailblazer_reloaded	skill_combat	combat.seq	medium	weapon; names combat
+seq	9003	flamewall_extended	quests/quest_kingdomdivided	kingdomdivided.seq	low	near ids kingdomdivided
+seq	12732	flaming_prince_attack	general	misc.seq	low	near ids general only
+seq	12733	flaming_prince_death	general	misc.seq	low	near ids general only
+seq	12734	flaming_prince_defend	general	misc.seq	low	near ids general only
+seq	12735	flaming_prince_fire_attack	general	misc.seq	low	near ids general only
+seq	12736	flaming_prince_ready	general	misc.seq	low	near ids general only
+seq	12738	flaming_prince_ready_timer	general	misc.seq	low	near ids general only
+seq	12739	flaming_prince_summon	general	misc.seq	low	near ids general only
+seq	12737	flaming_prince_walk	general	misc.seq	low	near ids general only
+seq	2448	flashing_x	minigames/minigame_blastfurnace	blastfurnace.seq	high	blast furnace plan
+seq	2449	flashing_x_off	minigames/minigame_blastfurnace	blastfurnace.seq	high	blast furnace plan
+seq	2058	flob	minigames/game_tearsofguthix	tearsofguthix.seq	low	near ids tog
+seq	1247	flytrap_attack	general	misc.seq	medium	near ids general
+seq	10543	forestry_dryad_despawn	forestry	forestry.seq	high	forestry stem; near forestry
+seq	10542	forestry_dryad_spawn	forestry	forestry.seq	high	forestry stem; near forestry
+seq	10546	forestry_enchanted_ritual_despawn	forestry	forestry.seq	high	forestry stem; near forestry
+seq	10547	forestry_enchanted_ritual_loop	forestry	forestry.seq	high	forestry stem; near forestry
+seq	10548	forestry_enchanted_ritual_spawn	forestry	forestry.seq	high	forestry stem; near forestry
+seq	10553	forestry_fox_trap_spawn	forestry	forestry.seq	high	forestry stem; near forestry
+seq	10558	forestry_pheasant_spawn_spotanim	forestry	forestry.seq	high	forestry stem; near forestry
+seq	7412	vasa_heal_spawn	minigames/minigame_cox	cox.seq	high	used by cox script
+seq	10536	forestry_poacher_despawn	forestry	forestry.seq	high	forestry stem; near forestry
+seq	10535	forestry_poacher_spawn	forestry	forestry.seq	high	forestry stem; near forestry
+seq	10086	forestry_rising_roots_despawn	forestry	forestry.seq	high	forestry stem; near forestry
+seq	10085	forestry_rising_roots_spawn	forestry	forestry.seq	high	forestry stem; near forestry
+seq	10081	forestry_tea_brewing	forestry	forestry.seq	high	forestry stem; near forestry
+seq	7744	fossil_bellshroom_swallow	areas/area_fossil_island	fossil_island.seq	high	stem fossil_; near fossil island
+seq	7687	fossil_npc_herbiboar_appear	areas/area_fossil_island	fossil_island.seq	high	stem fossil_; near fossil island
+seq	7690	fossil_npc_herbiboar_burrow	areas/area_fossil_island	fossil_island.seq	high	stem fossil_; near fossil island
+seq	7676	fossil_npc_lavabeast_despawn	minigames/minigame_volcanic_mine	volcanic_mine.seq	medium	lava beast declared volcanic mine
+seq	7675	fossil_npc_lavabeast_spawn	minigames/minigame_volcanic_mine	volcanic_mine.seq	medium	lava beast declared volcanic mine
+seq	7660	fossil_npc_puffer_puff	areas/area_fossil_island	fossil_island.seq	high	stem fossil_; near fossil island
+seq	7658	fossil_npc_wyvern_flight_bite	areas/area_fossil_island	fossil_island.seq	high	stem fossil_; near fossil island
+seq	7653	fossil_npc_wyvern_flight_breath	areas/area_fossil_island	fossil_island.seq	high	stem fossil_; near fossil island
+seq	7651	fossil_npc_wyvern_flight_claw	areas/area_fossil_island	fossil_island.seq	high	stem fossil_; near fossil island
+seq	7657	fossil_npc_wyvern_flight_fire	areas/area_fossil_island	fossil_island.seq	high	stem fossil_; near fossil island
+seq	7654	fossil_npc_wyvern_flight_tail	areas/area_fossil_island	fossil_island.seq	high	stem fossil_; near fossil island
+seq	7684	fossil_projectile_hoopsnake	areas/area_fossil_island	fossil_island.seq	high	stem fossil_; near fossil island
+seq	7700	fossil_wyvern_shield_release_charge	areas/area_fossil_island	fossil_island.seq	high	stem fossil_; near fossil island
+seq	13627	fremennik_shipwreck_depleted_to_full	sailing	sailing.seq	high	sailing shipwreck; near sailing
+seq	13626	fremennik_shipwreck_full_to_depleted	sailing	sailing.seq	high	sailing shipwreck; near sailing
+seq	11566	frost_nagua_slayer_basic	skill_slayer	slayer.seq	medium	frost nagua slayer monster
+seq	11567	frost_nagua_slayer_basic_louder	skill_slayer	slayer.seq	medium	frost nagua slayer monster
+seq	11570	frost_nagua_slayer_spawn	skill_slayer	slayer.seq	medium	frost nagua slayer monster
+seq	11571	frost_nagua_slayer_spawn_louder	skill_slayer	slayer.seq	medium	frost nagua slayer monster
+seq	11568	frost_nagua_slayer_special	skill_slayer	slayer.seq	medium	frost nagua slayer monster
+seq	8908	fsb_enraged_spawn	minigames/minigame_tempoross	tempoross.seq	medium	near ids tempoross
+seq	8906	fsb_enraged_transition	minigames/minigame_tempoross	tempoross.seq	medium	near ids tempoross
+seq	8905	fsb_lightening_cast	minigames/minigame_tempoross	tempoross.seq	medium	near ids tempoross
+seq	8907	fsb_pet_chathead	minigames/minigame_tempoross	tempoross.seq	medium	near ids tempoross
+seq	8900	fsb_ready_to_whirl	minigames/minigame_tempoross	tempoross.seq	medium	near ids tempoross
+seq	8897	fsb_spawn	minigames/minigame_tempoross	tempoross.seq	medium	near ids tempoross
+seq	8902	fsb_tidal_wave	minigames/minigame_tempoross	tempoross.seq	medium	near ids tempoross
+seq	8903	fsb_torrent_cast	minigames/minigame_tempoross	tempoross.seq	medium	near ids tempoross
+seq	8901	fsb_whirl_to_ready	minigames/minigame_tempoross	tempoross.seq	medium	near ids tempoross
+seq	9568	fx_apmeken_floor	minigames/minigame_toa	toa.seq	high	toa fx; near toa
+seq	9569	fx_apmeken_floor_long	minigames/minigame_toa	toa.seq	high	toa fx; near toa
+seq	9566	fx_apmeken_sight	minigames/minigame_toa	toa.seq	high	toa fx; near toa
+seq	9367	fx_beam_burst	minigames/minigame_gotr	gotr.seq	medium	near ids gotr
+seq	10606	fx_beam_despawn	forestry	forestry.seq	high	forestry stem; near forestry
+seq	10604	fx_beam_spawn	forestry	forestry.seq	high	forestry stem; near forestry
+seq	10425	fx_cycle_6_items_extended	quests/quest_pathofglouphrie	pathofglouphrie.seq	medium	near ids pog
+seq	11443	fx_cycle_bow	minigames/minigame_deadman	deadman.seq	medium	near ids deadman
+seq	9521	fx_cycle_glow	minigames/minigame_toa	toa.seq	high	toa fx; near toa
+seq	9522	fx_cycle_glow_loop	minigames/minigame_toa	toa.seq	high	toa fx; near toa
+seq	10037	fx_dagger01_candle01_special	skill_combat	combat.seq	low	dagger special spotanim
+seq	10038	fx_emote_party01_active	interface_emote	emote.seq	medium	emote fx
+seq	11078	fx_fire02_idle	quests/quest_perilousmoons	perilousmoons.seq	low	near ids perilousmoons varlamore
+seq	11079	fx_fire02_spawn	quests/quest_perilousmoons	perilousmoons.seq	low	near ids perilousmoons varlamore
+seq	11081	fx_fire02_spawn_idle_delay_1	quests/quest_perilousmoons	perilousmoons.seq	low	near ids perilousmoons varlamore
+seq	11082	fx_fire02_spawn_idle_delay_2	quests/quest_perilousmoons	perilousmoons.seq	low	near ids perilousmoons varlamore
+seq	11083	fx_fire02_spawn_idle_delay_3	quests/quest_perilousmoons	perilousmoons.seq	low	near ids perilousmoons varlamore
+seq	11084	fx_fire02_spawn_idle_delay_4	quests/quest_perilousmoons	perilousmoons.seq	low	near ids perilousmoons varlamore
+seq	10003	fx_ursine01_special	bosses/boss_wilderness_singles	wilderness_singles.seq	medium	Artio and Spindel specials
+seq	10004	fx_ursine02_special	bosses/boss_wilderness_singles	wilderness_singles.seq	medium	Artio and Spindel specials
+seq	10005	fx_webweaver01_impact	bosses/boss_wilderness_singles	wilderness_singles.seq	medium	Artio and Spindel specials
+seq	10006	fx_webweaver01_launch	bosses/boss_wilderness_singles	wilderness_singles.seq	medium	Artio and Spindel specials
+seq	135	g_teleport	general	teleport.seq	low	giant teleport spotanim
+seq	136	g_teleport_reverse	general	teleport.seq	low	giant teleport spotanim
+seq	7904	galvek_flight_breath	quests/quest_dragonslayer2	dragonslayer2.seq	high	Galvek; near same quest
+seq	7905	galvek_flight_crunch	quests/quest_dragonslayer2	dragonslayer2.seq	high	Galvek; near same quest
+seq	7906	galvek_flight_disappear	quests/quest_dragonslayer2	dragonslayer2.seq	high	Galvek; near same quest
+seq	7911	galvek_flight_launch_special	quests/quest_dragonslayer2	dragonslayer2.seq	high	Galvek; near same quest
+seq	7907	galvek_flight_reappear	quests/quest_dragonslayer2	dragonslayer2.seq	high	Galvek; near same quest
+seq	7901	galvek_grounded_breath	quests/quest_dragonslayer2	dragonslayer2.seq	high	Galvek; near same quest
+seq	7909	galvek_grounded_disappear	quests/quest_dragonslayer2	dragonslayer2.seq	high	Galvek; near same quest
+seq	7908	galvek_grounded_land	quests/quest_dragonslayer2	dragonslayer2.seq	high	Galvek; near same quest
+seq	7910	galvek_grounded_launch_special	quests/quest_dragonslayer2	dragonslayer2.seq	high	Galvek; near same quest
+seq	7900	galvek_grounded_slash	quests/quest_dragonslayer2	dragonslayer2.seq	high	Galvek; near same quest
+seq	7914	galvek_spit	quests/quest_dragonslayer2	dragonslayer2.seq	high	Galvek; near same quest
+seq	4262	game_brew_bottle_flash	areas/area_keldagrim	keldagrim.seq	low	brew machine; guess
+seq	4260	game_brew_bottle_machine_vibrate	areas/area_keldagrim	keldagrim.seq	low	brew machine; guess
+seq	4261	game_brew_bottle_steam	areas/area_keldagrim	keldagrim.seq	low	brew machine; guess
+seq	8862	game_star_meteor	minigames/game_shootingstars	shootingstars.seq	high	shooting stars
+seq	8865	game_star_meteor_despawn	minigames/game_shootingstars	shootingstars.seq	high	shooting stars
+seq	2569	garden_apply_potion	quests/quest_gardenoftranquility	gardenoftranquility.seq	high	stem garden; near same quest
+seq	2575	garden_cast_well	quests/quest_gardenoftranquility	gardenoftranquility.seq	high	stem garden; near same quest
+seq	2576	garden_fish_well	quests/quest_gardenoftranquility	gardenoftranquility.seq	high	stem garden; near same quest
+seq	2566	garden_pull_trolley	quests/quest_gardenoftranquility	gardenoftranquility.seq	high	stem garden; near same quest
+seq	2565	garden_push_trolley	quests/quest_gardenoftranquility	gardenoftranquility.seq	high	stem garden; near same quest
+seq	2567	garden_trolley_ready	quests/quest_gardenoftranquility	gardenoftranquility.seq	high	stem garden; near same quest
+seq	2568	garden_trolley_walk	quests/quest_gardenoftranquility	gardenoftranquility.seq	high	stem garden; near same quest
+seq	1520	gargoyle_boom	skill_slayer	slayer.seq	medium	slayer gargoyles
+seq	7811	gargoyle_marble_attack	skill_slayer	slayer.seq	medium	slayer gargoyles
+seq	7815	gargoyle_marble_attack_ranged	skill_slayer	slayer.seq	medium	slayer gargoyles
+seq	7812	gargoyle_marble_death	skill_slayer	slayer.seq	medium	slayer gargoyles
+seq	7813	gargoyle_marble_death_smash	skill_slayer	slayer.seq	medium	slayer gargoyles
+seq	6041	dorgesh_goblin_walk	areas/dorgeshkaan	dorgeshkaan.seq	medium	dorgesh npcs
+seq	7814	gargoyle_marble_defend	skill_slayer	slayer.seq	medium	slayer gargoyles
+seq	9437	gas_short	general	misc.seq	low	near ids mixed
+seq	4123	gas_vent	general	misc.seq	low	near ids mixed
+seq	7748	gg_bell_swinging	areas/area_fossil_island	fossil_island.seq	low	near ids fossil island
+seq	9115	gg_combined_ui_pose1	interface_combat_achievements	combat_achievements.seq	medium	near ids combat achievements
+seq	7770	gg_dawn_attack_ranged	minigames/minigame_grotesque	grotesque.seq	high	gg stem; grotesque guardians
+seq	7769	gg_dawn_attack_slash	minigames/minigame_grotesque	grotesque.seq	high	gg stem; grotesque guardians
+seq	7772	gg_dawn_attack_special	minigames/minigame_grotesque	grotesque.seq	high	gg stem; grotesque guardians
+seq	7777	gg_dawn_death_smash	minigames/minigame_grotesque	grotesque.seq	high	gg stem; grotesque guardians
+seq	8161	my2arm_injured_falling_staff	quests/quest_makingfriendswithmyarm	makingfriendswithmyarm.seq	high	stem my2arm
+seq	7774	gg_dawn_fly_down	minigames/minigame_grotesque	grotesque.seq	high	gg stem; grotesque guardians
+seq	4534	sire_walk	bosses/boss_abyssal_sire	abyssal_sire.seq	high	used by sire npcs
+seq	7773	gg_dawn_fly_up	minigames/minigame_grotesque	grotesque.seq	high	gg stem; grotesque guardians
+seq	7767	gg_dawn_spawn_fly	minigames/minigame_grotesque	grotesque.seq	high	gg stem; grotesque guardians
+seq	7802	gg_dusk_attack_forcefield	minigames/minigame_grotesque	grotesque.seq	high	gg stem; grotesque guardians
+seq	7786	gg_dusk_attack_slash	minigames/minigame_grotesque	grotesque.seq	high	gg stem; grotesque guardians
+seq	7785	gg_dusk_attack_slash_defensive	minigames/minigame_grotesque	grotesque.seq	high	gg stem; grotesque guardians
+seq	7792	gg_dusk_attack_special	minigames/minigame_grotesque	grotesque.seq	high	gg stem; grotesque guardians
+seq	7788	gg_dusk_attack_sweep	minigames/minigame_grotesque	grotesque.seq	high	gg stem; grotesque guardians
+seq	7787	gg_dusk_attack_sweep_defensive	minigames/minigame_grotesque	grotesque.seq	high	gg stem; grotesque guardians
+seq	7809	gg_dusk_death_smash	minigames/minigame_grotesque	grotesque.seq	high	gg stem; grotesque guardians
+seq	7795	gg_dusk_enrage	minigames/minigame_grotesque	grotesque.seq	high	gg stem; grotesque guardians
+seq	7801	gg_dusk_enrage_attack_ranged	minigames/minigame_grotesque	grotesque.seq	high	gg stem; grotesque guardians
+seq	7800	gg_dusk_enrage_attack_slash	minigames/minigame_grotesque	grotesque.seq	high	gg stem; grotesque guardians
+seq	7799	gg_dusk_enrage_attack_special	minigames/minigame_grotesque	grotesque.seq	high	gg stem; grotesque guardians
+seq	7796	gg_dusk_enrage_spawn	minigames/minigame_grotesque	grotesque.seq	high	gg stem; grotesque guardians
+seq	7784	gg_dusk_extend_wing	minigames/minigame_grotesque	grotesque.seq	high	gg stem; grotesque guardians
+seq	7793	gg_dusk_fall_down	minigames/minigame_grotesque	grotesque.seq	high	gg stem; grotesque guardians
+seq	8758	gg_dusk_fall_down_and_defend	minigames/minigame_grotesque	grotesque.seq	high	gg stem; grotesque guardians
+seq	2851	gg_dusk_fly_transition	minigames/minigame_grotesque	grotesque.seq	high	gg stem; grotesque guardians
+seq	7790	gg_dusk_fly_up	minigames/minigame_grotesque	grotesque.seq	high	gg stem; grotesque guardians
+seq	7783	gg_dusk_retract_wing	minigames/minigame_grotesque	grotesque.seq	high	gg stem; grotesque guardians
+seq	7789	gg_dusk_spawn_jump	minigames/minigame_grotesque	grotesque.seq	high	gg stem; grotesque guardians
+seq	7804	gg_pet_chathead_laugh	minigames/minigame_grotesque	grotesque.seq	high	gg stem; grotesque guardians
+seq	7805	gg_pet_chathead_talk_basic	minigames/minigame_grotesque	grotesque.seq	high	gg stem; grotesque guardians
+seq	124	ghost_block	general	ghost.seq	medium	generic ghost anims
+seq	125	ghost_ready	general	ghost.seq	medium	generic ghost anims
+seq	4647	ghost_summon	general	ghost.seq	medium	generic ghost anims
+seq	5795	ghost_update_fade_in_normal	general	ghost.seq	medium	generic ghost anims
+seq	5794	ghost_update_fade_out_normal	general	ghost.seq	medium	generic ghost anims
+seq	5535	ghost_update_nazastarool_attack	general	ghost.seq	medium	generic ghost anims
+seq	5537	ghost_update_nazastarool_death	general	ghost.seq	medium	generic ghost anims
+seq	5536	ghost_update_nazastarool_defend	general	ghost.seq	medium	generic ghost anims

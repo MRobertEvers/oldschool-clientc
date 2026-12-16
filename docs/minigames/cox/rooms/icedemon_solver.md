@@ -103,7 +103,7 @@ P6 `grep abort` / `no primary player bound` = 0.
 ## 7. Engine / content work found
 
 - **Content** (not ours): `[oploc1,raids_icedemon_tinderbox]` is bound in
-  `quest_corsaircurse/scripts/corsaircurse.rs2`; move it to the quest's own loc so the
+  `quest_corsaircurse/osrs243/corsaircurse.rs2`; move it to the quest's own loc so the
   CoX Take can be bound (`~cox_icedemon_take_tinderbox` is ready).
 - **Content** (shared combat): the demon's magic defence must come from Defence 160
   (`~npc_defence_roll` magic case), spec A18.

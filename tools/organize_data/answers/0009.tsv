@@ -1,256 +1,256 @@
 type	id	name	home_folder	home_file	confidence	reason
-npc	4062	high_priest_of_entrana	areas/entrana	configs/entrana.npc	high	lostcity entrana; placed Entrana
-npc	4214	hobbes_the_butler	quests/quest_murder	configs/quest_murder.npc	high	lostcity murder; script quest_murder
-npc	3049	hobgoblin_unarmed	npc	configs/hobgoblin.npc	medium	generic hobgoblin in many areas
-npc	7324	holgartlandnotravel	areas/area_fishing_platform	configs/fishing_platform.npc	medium	lostcity fishing platform; Holgart
-npc	5073	holgartoutwater	areas/area_fishing_platform	configs/fishing_platform.npc	medium	lostcity fishing platform; Holgart
-npc	8996	holthion_vis	quests/quest_upass	configs/quest_upass.npc	high	owner quest_upass; lostcity upass
-npc	5315	horacio	areas/area_ardougne_east	configs/ardougne_east.npc	high	lostcity ardougne east; placed there
-npc	970	horror_dagganoth_jr	quests/quest_horror	configs/quest_horror.npc	high	stem horror; lostcity quest_horror
-npc	971	horror_dagganoth_jr_darker	quests/quest_horror	configs/quest_horror.npc	high	stem horror; lostcity quest_horror
-npc	972	horror_dagganoth_jr_lighter	quests/quest_horror	configs/quest_horror.npc	high	stem horror; lostcity quest_horror
-npc	4423	horror_lighthousekeeeper_well	quests/quest_horror	configs/quest_horror.npc	high	stem horror; script quest_horror
-npc	100	horror_rockcrab	quests/quest_horror	configs/quest_horror.npc	medium	stem horror; lostcity filed in viking
-npc	101	horror_rockcrab_inactive	quests/quest_horror	configs/quest_horror.npc	medium	stem horror; lostcity filed in viking
-npc	2882	horvik_the_armourer	areas/varrock	configs/varrock.npc	high	placed Varrock; lostcity varrock
-npc	8719	hosdun_faeded_beast	areas/area_forthos	configs/forthos.npc	high	stem hosdun; placed Forthos dungeon
-npc	8709	hosdun_shaeded_beast	areas/area_forthos	configs/forthos.npc	medium	sibling of hosdun_faeded_beast
-npc	6942	hosidius_banker_f_east	areas/area_hosidius	configs/hosidius.npc	high	stem hosidius; placed Hosidius
-npc	6940	hosidius_banker_m_east	areas/area_hosidius	configs/hosidius.npc	high	stem hosidius; placed Hosidius
-npc	6938	hosidius_citykitchen_assistant	areas/area_hosidius	configs/hosidius.npc	medium	stem hosidius city kitchen
-npc	6937	hosidius_citykitchen_chef	areas/area_hosidius	configs/hosidius.npc	medium	stem hosidius city kitchen
-npc	6949	hosidius_drunken_farmer_1	areas/area_hosidius	configs/hosidius.npc	high	stem hosidius; placed Hosidius
-npc	6950	hosidius_drunken_farmer_2	areas/area_hosidius	configs/hosidius.npc	high	stem hosidius; placed Hosidius
-npc	6951	hosidius_drunken_farmer_3	areas/area_hosidius	configs/hosidius.npc	high	stem hosidius; placed Hosidius
-npc	6952	hosidius_drunken_farmer_4	areas/area_hosidius	configs/hosidius.npc	high	stem hosidius; placed Hosidius
-npc	6947	hosidius_drunken_farmer_boss_1	areas/area_hosidius	configs/hosidius.npc	high	stem hosidius; placed Hosidius
-npc	6948	hosidius_drunken_farmer_boss_2	areas/area_hosidius	configs/hosidius.npc	high	stem hosidius; placed Hosidius
-npc	7415	hosidius_evilgrapegirl	areas/area_hosidius	configs/hosidius.npc	high	stem hosidius; placed Hosidius
-npc	6959	hosidius_farmer_farming1	areas/area_hosidius	configs/hosidius.npc	medium	stem hosidius; unplaced
-npc	6960	hosidius_farmer_farming2	areas/area_hosidius	configs/hosidius.npc	medium	stem hosidius; unplaced
-npc	6961	hosidius_farmer_farming3	areas/area_hosidius	configs/hosidius.npc	medium	stem hosidius; unplaced
-npc	6943	hosidius_generalstore	areas/area_hosidius	configs/hosidius.npc	high	stem hosidius; shop/hosidius; placed
-npc	7209	hosidius_guarddog	areas/area_hosidius	configs/hosidius.npc	high	stem hosidius; placed Hosidius
-npc	8181	hosidius_historian	areas/area_hosidius	configs/hosidius.npc	high	stem hosidius; placed Hosidius
-npc	6776	hosidius_man_on_toilet	areas/area_hosidius	configs/hosidius.npc	high	stem hosidius; placed Hosidius
-npc	395	hosidius_mess_cat	areas/area_piscarilius	configs/piscarilius.npc	medium	placed 25_56 Mess; stem hosidius
-npc	396	hosidius_mess_jon	areas/area_piscarilius	configs/piscarilius.npc	medium	placed 25_56 Mess; stem hosidius
-npc	6956	hosidius_monk	areas/area_hosidius	configs/hosidius.npc	high	stem hosidius; placed Hosidius
-npc	6962	hosidius_private_gardener	areas/area_hosidius	configs/hosidius.npc	high	stem hosidius; placed Hosidius
-npc	6933	hosidius_servery_diner_north_1	areas/area_piscarilius	configs/piscarilius.npc	medium	placed 25_56 Mess; servery stem
-npc	6934	hosidius_servery_diner_north_2	areas/area_piscarilius	configs/piscarilius.npc	medium	placed 25_56 Mess; servery stem
-npc	6935	hosidius_servery_diner_north_3	areas/area_piscarilius	configs/piscarilius.npc	medium	placed 25_56 Mess; servery stem
-loc	8103	palm_tree_fullygrown_dead	skill_farming	configs/farming.loc	high	used by fruit tree patches
-npc	6936	hosidius_servery_diner_north_4	areas/area_piscarilius	configs/piscarilius.npc	medium	placed 25_56 Mess; servery stem
-npc	6929	hosidius_servery_diner_south_1	areas/area_piscarilius	configs/piscarilius.npc	medium	placed 25_56 Mess; servery stem
-npc	6930	hosidius_servery_diner_south_2	areas/area_piscarilius	configs/piscarilius.npc	medium	placed 25_56 Mess; servery stem
-npc	6931	hosidius_servery_diner_south_3	areas/area_piscarilius	configs/piscarilius.npc	medium	placed 25_56 Mess; servery stem
-npc	6932	hosidius_servery_diner_south_4	areas/area_piscarilius	configs/piscarilius.npc	medium	placed 25_56 Mess; servery stem
-npc	6927	hosidius_servery_waiter_n	areas/area_piscarilius	configs/piscarilius.npc	medium	placed 25_56 Mess; servery stem
-npc	6928	hosidius_servery_waiter_s	areas/area_piscarilius	configs/piscarilius.npc	medium	placed 25_56 Mess; servery stem
-npc	6920	hosidius_tithe_farmer	areas/area_hosidius	configs/hosidius.npc	high	stem hosidius; placed Hosidius
-npc	7900	hosidiusquest_butler	quests/quest_depthsofdespair	configs/depthsofdespair.npc	medium	stem hosidiusquest; sibling librarian
-npc	11144	hosidiusquest_lady	quests/quest_depthsofdespair	configs/depthsofdespair.npc	medium	stem hosidiusquest; placed 27_55
-npc	7902	hosidiusquest_librarian	quests/quest_depthsofdespair	configs/depthsofdespair.npc	high	script depthsofdespair; stem hosidiusquest
-npc	473	house_ghost	areas/draynor	configs/draynor_manor.npc	medium	placed Draynor manor; ghost
-npc	474	house_ghost2	areas/draynor	configs/draynor_manor.npc	medium	placed Draynor manor; ghost
-npc	505	house_ghost3	areas/draynor	configs/draynor_manor.npc	medium	placed Draynor manor; ghost
-npc	506	house_ghost4	areas/draynor	configs/draynor_manor.npc	medium	placed Draynor manor; ghost
-npc	507	house_ghost5	areas/draynor	configs/draynor_manor.npc	medium	placed Draynor manor; ghost
-npc	14017	huey_body_part	bosses/boss_hueycoatl	configs/hueycoatl.npc	high	stem huey; The Hueycoatl boss
-npc	14009	huey_head	bosses/boss_hueycoatl	configs/hueycoatl.npc	high	stem huey; The Hueycoatl boss
-npc	14012	huey_head_defeated	bosses/boss_hueycoatl	configs/hueycoatl.npc	high	stem huey; The Hueycoatl boss
-npc	14013	huey_head_enraged	bosses/boss_hueycoatl	configs/hueycoatl.npc	high	stem huey; The Hueycoatl boss
-npc	14011	huey_head_invulnerable	bosses/boss_hueycoatl	configs/hueycoatl.npc	high	stem huey; The Hueycoatl boss
-npc	14010	huey_head_respawn_placeholder	bosses/boss_hueycoatl	configs/hueycoatl.npc	high	stem huey; The Hueycoatl boss
-npc	13997	huey_lobby_seer	bosses/boss_hueycoatl	configs/hueycoatl.npc	medium	stem huey; boss lobby seer
-npc	14045	huey_pet	bosses/boss_hueycoatl	configs/hueycoatl.npc	medium	stem huey; boss pet Huberte
-npc	14008	huey_seer	bosses/boss_hueycoatl	configs/hueycoatl.npc	medium	stem huey; boss seer
-npc	14014	huey_tail	bosses/boss_hueycoatl	configs/hueycoatl.npc	high	stem huey; The Hueycoatl boss
-npc	14015	huey_tail_broken	bosses/boss_hueycoatl	configs/hueycoatl.npc	high	stem huey; The Hueycoatl boss
-npc	14016	huey_tail_projectile	bosses/boss_hueycoatl	configs/hueycoatl.npc	high	stem huey; The Hueycoatl boss
-npc	10369	hundred_agility_monkey	quests/quest_recipefordisaster	configs/recipefordisaster.npc	medium	stem hundred; Awowogei lap counter
-npc	4879	hundred_culinaromancer_dead	quests/quest_recipefordisaster	configs/recipefordisaster.npc	high	stem hundred; Culinaromancer
-npc	6793	hundred_dave_bigrat	quests/quest_recipefordisaster	configs/recipefordisaster.npc	medium	stem hundred; Evil Dave hell-rat
-npc	4809	hundred_dave_hellrat	quests/quest_recipefordisaster	configs/recipefordisaster.npc	medium	stem hundred; Evil Dave hell-rat
-npc	1192	hundred_goblin_1	quests/quest_recipefordisaster	configs/recipefordisaster.npc	high	stem hundred; goblin generals
-npc	1193	hundred_goblin_2	quests/quest_recipefordisaster	configs/recipefordisaster.npc	high	stem hundred; goblin generals
-npc	1195	hundred_goblin_1_frozen_base	quests/quest_recipefordisaster	configs/recipefordisaster.npc	high	stem hundred; frozen subquest npc
-npc	1197	hundred_goblin_2_frozen_base	quests/quest_recipefordisaster	configs/recipefordisaster.npc	high	stem hundred; frozen subquest npc
-npc	2976	hundred_ilm_kikazaru	quests/quest_recipefordisaster	configs/recipefordisaster.npc	medium	stem hundred; Awowogei monkey
-npc	2975	hundred_ilm_mizaru	quests/quest_recipefordisaster	configs/recipefordisaster.npc	medium	stem hundred; Awowogei monkey
-npc	4889	hundred_minion5_earth	quests/quest_recipefordisaster	configs/recipefordisaster.npc	high	stem hundred; Gelatinnoth Mother
-loc	37954	tut2_combat_entry_r	tutorial	configs/tutorial.loc	medium	stem tut2; tutorial island gate
-npc	4887	hundred_minion5_fire	quests/quest_recipefordisaster	configs/recipefordisaster.npc	high	stem hundred; Gelatinnoth Mother
-npc	4885	hundred_minion5_melee	quests/quest_recipefordisaster	configs/recipefordisaster.npc	high	stem hundred; Gelatinnoth Mother
-npc	4888	hundred_minion5_ranged	quests/quest_recipefordisaster	configs/recipefordisaster.npc	high	stem hundred; Gelatinnoth Mother
-npc	4886	hundred_minion5_water	quests/quest_recipefordisaster	configs/recipefordisaster.npc	high	stem hundred; Gelatinnoth Mother
-npc	2972	hundred_monkey	quests/quest_recipefordisaster	configs/recipefordisaster.npc	high	stem hundred; King Awowogei
-npc	2974	hundred_monkey_frozen_base	quests/quest_recipefordisaster	configs/recipefordisaster.npc	high	stem hundred; frozen subquest npc
-npc	4854	hundred_ogre	quests/quest_recipefordisaster	configs/recipefordisaster.npc	high	stem hundred; Skrach Uglogwee
-npc	4853	hundred_ogre_frozen_base	quests/quest_recipefordisaster	configs/recipefordisaster.npc	high	stem hundred; frozen subquest npc
-npc	6258	hundred_ogre_skrach_multi	quests/quest_recipefordisaster	configs/recipefordisaster.npc	high	stem hundred; Skrach multi
-npc	1809	hundred_osman	quests/quest_recipefordisaster	configs/recipefordisaster.npc	high	stem hundred; Osman frozen subquest
-npc	1810	hundred_osman_frozen	quests/quest_recipefordisaster	configs/recipefordisaster.npc	high	stem hundred; Osman frozen subquest
-npc	1811	hundred_osman_frozen_base	quests/quest_recipefordisaster	configs/recipefordisaster.npc	high	stem hundred; Osman frozen subquest
-npc	1867	hundred_varze	quests/quest_recipefordisaster	configs/recipefordisaster.npc	high	stem hundred; Sir Amik Varze frozen
-npc	1869	hundred_varze_frozen_base	quests/quest_recipefordisaster	configs/recipefordisaster.npc	high	stem hundred; Sir Amik Varze frozen
-npc	13137	hunter_guild_chinchompa	skill_hunter	configs/hunter.npc	medium	hunter guild chinchompa
-npc	1345	hunting_falcon_on_perch	skill_hunter	configs/hunter.npc	medium	stem hunting; falconry
-npc	1505	hunting_ferret	skill_hunter	configs/hunter.npc	high	stem hunting; scripts skill_hunter
-npc	7213	hunting_monkey_invisible	areas/area_ape_atoll	configs/ape_atoll.npc	medium	Maniacal monkey for Ape Atoll dungeon
-npc	1349	huntingbeast_claws	skill_hunter	configs/hunter.npc	high	kebbit; hunter deadfall dbrow
-npc	1347	huntingbeast_sabreteeth	skill_hunter	configs/hunter.npc	high	kebbit; hunter deadfall dbrow
-npc	3306	hw18_boy	seasonal	configs/seasonal.npc	medium	stem hw18 halloween event
-npc	3369	hw18_girl	seasonal	configs/seasonal.npc	medium	stem hw18 halloween event
-npc	8485	hw18_spider_eek	seasonal	configs/seasonal.npc	medium	stem hw18 halloween event
-npc	11253	hw21_invis_npc	seasonal	configs/seasonal.npc	medium	stem hw21 halloween event
-npc	11867	hw22_stray_dog	seasonal	configs/seasonal.npc	medium	stem hw22 halloween event
-npc	11859	hw22_trick_ghost_1	seasonal	configs/seasonal.npc	medium	stem hw22 halloween event
-npc	11861	hw22_trick_ghost_2	seasonal	configs/seasonal.npc	medium	stem hw22 halloween event
-npc	11860	hw22_trick_ghost_1_vis	seasonal	configs/seasonal.npc	medium	stem hw22 halloween event
-npc	11862	hw22_trick_ghost_2_vis	seasonal	configs/seasonal.npc	medium	stem hw22 halloween event
-npc	12513	hw23_stray_dog	seasonal	configs/seasonal.npc	medium	stem hw23 halloween event
-npc	14110	hw24_crow	seasonal	configs/seasonal.npc	medium	stem hw24 halloween event
-npc	14111	hw24_crow_multi	seasonal	configs/seasonal.npc	medium	stem hw24 halloween event
-npc	14109	hw24_ghost_cat	seasonal	configs/seasonal.npc	medium	stem hw24 halloween event
-npc	14108	hw24_postie_pete	seasonal	configs/seasonal.npc	medium	stem hw24 halloween event
-npc	14112	hw24_straydog	seasonal	configs/seasonal.npc	medium	stem hw24 halloween event
-npc	14806	hw25_chair_npc_reward	seasonal	configs/seasonal.npc	medium	stem hw25 halloween event
-npc	8609	hydra	minigames/minigame_hydra	configs/hydra.npc	high	scripts minigame_hydra; Karuulm hydra
-npc	8492	hydra_pet	minigames/minigame_hydra	configs/hydra.npc	medium	stem hydra pet
-npc	8493	hydra_pet_electric	minigames/minigame_hydra	configs/hydra.npc	medium	stem hydra pet
-npc	8495	hydra_pet_extinguished	minigames/minigame_hydra	configs/hydra.npc	medium	stem hydra pet
-npc	8494	hydra_pet_fire	minigames/minigame_hydra	configs/hydra.npc	medium	stem hydra pet
-obj	27331	toa_supply_prayer_2	skill_herblore	configs/herblore.obj	medium	family toa_supply_prayer in herblore
-npc	8622	hydraboss_finaldeath	minigames/minigame_hydra	configs/hydra.npc	high	Alchemical Hydra boss phase
-npc	8616	hydraboss_p1_transition	minigames/minigame_hydra	configs/hydra.npc	high	Alchemical Hydra boss phase
-npc	8617	hydraboss_p2_transition	minigames/minigame_hydra	configs/hydra.npc	high	Alchemical Hydra boss phase
-npc	8618	hydraboss_p3_transition	minigames/minigame_hydra	configs/hydra.npc	high	Alchemical Hydra boss phase
-npc	11962	hydraboss_transmog	minigames/minigame_hydra	configs/hydra.npc	high	Alchemical Hydra boss phase
-npc	9221	iban	quests/quest_upass	configs/quest_upass.npc	high	scripts upass; lostcity upass
-npc	8998	iban_vis	quests/quest_upass	configs/quest_upass.npc	high	owner iban; quest_upass
-npc	8997	ibanmonk_vis	quests/quest_upass	configs/quest_upass.npc	high	owner ibanmonk in quest_upass
-npc	14233	ic_basement_imp	areas/area_wizard_tower	configs/wizard_tower.npc	medium	lostcity wizard tower; imp
-npc	13796	ice_giant_tapoyauik	areas/area_varlamore	configs/varlamore.npc	medium	Tapoyauik Varlamore region stem
-npc	13797	ice_giant_tapoyauik02	areas/area_varlamore	configs/varlamore.npc	medium	Tapoyauik Varlamore region stem
-npc	3022	ice_spider	npc	configs/ice_spider.npc	medium	generic ice spider in many areas
-npc	10722	ice_spider_shortrange	npc	configs/ice_spider.npc	medium	generic ice spider variant
-npc	13802	ice_warrior_tapoyauik	areas/area_varlamore	configs/varlamore.npc	medium	Tapoyauik Varlamore region stem
-npc	710	ice_wolf_1	areas/area_godwars	configs/godwars.npc	medium	placed godwars dungeon
-npc	711	ice_wolf_2	areas/area_godwars	configs/godwars.npc	medium	placed godwars dungeon
-npc	712	ice_wolf_3	areas/area_godwars	configs/godwars.npc	medium	placed godwars dungeon
-npc	713	ice_wolf_4	areas/area_godwars	configs/godwars.npc	medium	placed godwars dungeon
-npc	714	ice_wolf_5	areas/area_godwars	configs/godwars.npc	medium	placed godwars dungeon
-npc	715	ice_wolf_6	areas/area_godwars	configs/godwars.npc	medium	placed godwars dungeon
-npc	2841	icewarrior	npc	configs/ice_warrior.npc	medium	generic ice warrior in many areas
-npc	2842	icewarrior_low_wanderrange	npc	configs/ice_warrior.npc	medium	generic ice warrior variant
-npc	2851	icewarrior_queen	npc	configs/ice_warrior.npc	medium	generic ice warrior variant
-npc	4184	ics_little_croc	quests/quest_icthlarin	configs/icthlarin.npc	high	stem ics_little; desert placement
-npc	11581	ics_little_croc_blocked	quests/quest_icthlarin	configs/icthlarin.npc	high	stem ics_little; desert placement
-npc	11582	ics_little_croc_normal	quests/quest_icthlarin	configs/icthlarin.npc	high	stem ics_little; desert placement
-npc	4202	ics_little_embalmer	quests/quest_icthlarin	configs/icthlarin.npc	high	stem ics_little; script icthlarin
-npc	11604	ics_little_hipriest_2_noop	quests/quest_icthlarin	configs/icthlarin.npc	medium	stem ics_little; ceremony priest
-npc	11602	ics_little_hipriest_ceremony_noop	quests/quest_icthlarin	configs/icthlarin.npc	medium	stem ics_little; ceremony priest
-npc	11605	ics_little_hipriest_nospots	quests/quest_icthlarin	configs/icthlarin.npc	medium	stem ics_little; ceremony priest
-npc	4206	ics_little_hipriest_vis	quests/quest_icthlarin	configs/icthlarin.npc	high	stem ics_little; script icthlarin
-npc	4185	ics_little_jackal	quests/quest_icthlarin	configs/icthlarin.npc	high	stem ics_little; desert placement
-npc	11583	ics_little_jackal_alt	quests/quest_icthlarin	configs/icthlarin.npc	high	stem ics_little; desert placement
-npc	4186	ics_little_locust	quests/quest_icthlarin	configs/icthlarin.npc	high	stem ics_little; desert placement
-npc	11584	ics_little_locust_vis	quests/quest_icthlarin	configs/icthlarin.npc	high	stem ics_little; owner locust
-npc	11646	ics_little_plague_cow1	quests/quest_icthlarin	configs/icthlarin.npc	medium	stem ics_little; plague cow
-npc	11647	ics_little_plague_cow2	quests/quest_icthlarin	configs/icthlarin.npc	medium	stem ics_little; plague cow
-npc	11648	ics_little_plague_cow3	quests/quest_icthlarin	configs/icthlarin.npc	medium	stem ics_little; plague cow
-npc	11587	ics_little_plague_cow1_vis	quests/quest_icthlarin	configs/icthlarin.npc	medium	stem ics_little; plague cow
-npc	11588	ics_little_plague_cow2_vis	quests/quest_icthlarin	configs/icthlarin.npc	medium	stem ics_little; plague cow
-loc	61839	sangvesti_food_shop_back_door	areas/area_vampyrium	configs/vampyrium.loc	medium	placed Vampyrium; door has area
-npc	11589	ics_little_plague_cow3_vis	quests/quest_icthlarin	configs/icthlarin.npc	medium	stem ics_little; plague cow
-npc	4188	ics_little_plague_frog	quests/quest_icthlarin	configs/icthlarin.npc	high	stem ics_little; desert placement
-npc	11586	ics_little_plague_frog_vis	quests/quest_icthlarin	configs/icthlarin.npc	high	stem ics_little; owner plague frog
-npc	11607	ics_little_priest_nospots	quests/quest_icthlarin	configs/icthlarin.npc	medium	stem ics_little; ceremony priest
-npc	11609	ics_little_priestdoorman_alt	quests/quest_icthlarin	configs/icthlarin.npc	medium	stem ics_little; ceremony priest
-npc	11610	ics_little_priestdoorman_nospots	quests/quest_icthlarin	configs/icthlarin.npc	medium	stem ics_little; ceremony priest
-npc	4209	ics_little_sphinx	quests/quest_icthlarin	configs/icthlarin.npc	high	stem ics_little; script icthlarin
-npc	9609	ig_seagull	npc	configs/seagull.npc	low	generic seagull; unknown stem
-npc	15413	iguana	npc	configs/iguana.npc	low	generic animal; unknown area
-npc	15414	iguana_orange	npc	configs/iguana.npc	low	generic animal; unknown area
-npc	9392	ii_common_impling_precursor	quests/quest_impetuousimpulses	configs/impetuousimpulses.npc	medium	stem ii; Puro-Puro maze quest
-npc	9397	ii_crop_circle_npc	quests/quest_impetuousimpulses	configs/impetuousimpulses.npc	medium	stem ii; crop circle maze
-npc	9396	ii_impling_adder	quests/quest_impetuousimpulses	configs/impetuousimpulses.npc	medium	stem ii; placed Puro-Puro
-npc	5733	ii_impling_circle_drawer	quests/quest_impetuousimpulses	configs/impetuousimpulses.npc	medium	stem ii; crop circle maze
-npc	5737	ii_lost_impling	quests/quest_impetuousimpulses	configs/impetuousimpulses.npc	medium	stem ii; wandering impling
-npc	9394	ii_maze_blocking_timer	quests/quest_impetuousimpulses	configs/impetuousimpulses.npc	medium	stem ii; maze timer
-npc	9395	ii_maze_gate_timer	quests/quest_impetuousimpulses	configs/impetuousimpulses.npc	medium	stem ii; maze timer
-npc	9390	ii_rare_impling_precursor_maze	quests/quest_impetuousimpulses	configs/impetuousimpulses.npc	medium	stem ii; maze precursor
-npc	9391	ii_uncommon_impling_precursor	quests/quest_impetuousimpulses	configs/impetuousimpulses.npc	medium	stem ii; placed Puro-Puro
-npc	14207	imp_notele	areas/area_wizard_tower	configs/wizard_tower.npc	medium	lostcity wizard tower; imp
-npc	14035	inactive_fishing_spot	skill_fishing	configs/fishing.npc	high	fishing spot npc
-npc	7675	inferno_pet	minigames/minigame_inferno	configs/inferno.npc	high	Inferno pet Jal-Nib-Rek
-npc	4640	irena	quests/quest_desertrescue	configs/desertrescue.npc	high	script desertrescue; Tourist Trap
-npc	3203	irksol	areas/area_lostcity	configs/lostcity.npc	high	lostcity; placed Zanaris
-npc	3965	irvig_senay	quests/quest_legends	configs/quest_legends.npc	medium	lostcity legends; script legends
-npc	10624	jad_challenge_healer	minigames/minigame_fightcave	configs/fightcave.npc	medium	stem jad_challenge; fight cave
-npc	10623	jad_challenge_jad	minigames/minigame_fightcave	configs/fightcave.npc	medium	stem jad_challenge; fight cave
-npc	10626	jad_challenge_master	minigames/minigame_fightcave	configs/fightcave.npc	medium	stem jad_challenge; placed Mor Ul Rek
-npc	5893	jadpet	minigames/minigame_fightcave	configs/fightcave.npc	medium	TzRek-Jad pet; fight cave
-npc	10625	jadpet_inferno	minigames/minigame_inferno	configs/inferno.npc	medium	JalRek-Jad Inferno pet
-npc	1545	jail_black_knight	areas/port_sarim	configs/port_sarim.npc	medium	stem jail; placed Port Sarim
-npc	1461	jail_mugger	areas/port_sarim	configs/port_sarim.npc	medium	stem jail; placed Port Sarim
-npc	8732	jail_mugger_noop	areas/area_ardougne_underground	configs/ardougne_underground.npc	medium	placed Ardougne underground
-npc	1447	jail_pirate	areas/port_sarim	configs/port_sarim.npc	medium	stem jail; placed Port Sarim
-npc	1448	jail_thief	areas/port_sarim	configs/port_sarim.npc	medium	stem jail; placed Port Sarim
-npc	300	jailer	areas/taverly/dungeon	configs/taverly_dungeon.npc	high	lostcity taverly dungeon; placed Taverley
-npc	4279	jailguard_four_patrol	areas/draynor	configs/draynor.npc	high	stem jailguard; placed Draynor
-npc	4278	jailguard_three_patrol	areas/draynor	configs/draynor.npc	high	stem jailguard; placed Draynor
-npc	4277	jailguard_two_patrol	areas/draynor	configs/draynor.npc	high	stem jailguard; placed Draynor
-npc	3201	jakut	areas/area_lostcity	configs/lostcity.npc	high	lostcity; placed Zanaris shop
-obj	21198	lava_battlestaff_pretty	general	configs/lava_battlestaff.obj	medium	used by staff supplies and Wintertodt
-npc	8109	jardric_dungeon	minigames/minigame_lithkren	configs/lithkren.npc	medium	stem jardric; Lithkren transport dwarf
-npc	8107	jardric_lithkren	minigames/minigame_lithkren	configs/lithkren.npc	high	stem jardric; placed Lithkren
-npc	8110	jardric_varrock	minigames/minigame_lithkren	configs/lithkren.npc	medium	stem jardric; Lithkren transport dwarf
-npc	8532	jatix	areas/area_taverly	configs/taverly.npc	high	lostcity taverly; placed Taverley
-npc	2264	jb_baby_dagganoth	areas/area_waterbirth_island	configs/waterbirth_island.npc	medium	placed Waterbirth Island
-npc	2263	jb_viking_dude	areas/area_waterbirth_island	configs/waterbirth_island.npc	medium	placed Waterbirth Island
-npc	13799	jelly_tapoyauik	areas/area_varlamore	configs/varlamore.npc	medium	Tapoyauik Varlamore region stem
-npc	1145	jerico	quests/quest_biohazard	configs/quest_biohazard.npc	high	lostcity biohazard; script biohazard
-npc	8974	jethick_vis	areas/area_ardougne_west	configs/ardougne_west.npc	medium	lostcity ardougne west jethick
-npc	2893	jiminua	areas/area_karamja	configs/karamja.npc	high	lostcity karamja; shop/karamja script
-npc	2094	jogre	npc	configs/jogre.npc	medium	generic jogre in many areas
-npc	5443	johnathon_fitzharmon_1op	areas/varrock	configs/varrock.npc	medium	lostcity varrock
-npc	5445	johnathon_fitzharmon_2ops	areas/varrock	configs/varrock.npc	medium	owner johnathon_fitzharmon; varrock
-npc	14139	jonny_the_beard_2op	areas/varrock	configs/varrock.npc	medium	lostcity varrock
-npc	4074	joshua	areas/area_seers	configs/seers.npc	high	lostcity seers; placed Seers Village
-npc	5035	juliet	areas/varrock	configs/varrock.npc	medium	lostcity varrock; script romeojuliet
-npc	12034	justin_servil_vis	quests/quest_arena	configs/quest_arena.npc	medium	Servil family of Fight Arena
-npc	14702	juvenile_custodian_stalker	areas/area_varlamore	configs/varlamore.npc	low	custodian stalker; Varlamore monster
-npc	8608	kahlith_alchemical_hunter	areas/area_kebos_underground	configs/kebos_underground.npc	medium	stem kahlith; placed Kebos underground
-npc	8559	kahlith_artisan_1	areas/area_kebos	configs/kebos.npc	medium	stem kahlith; placed Kebos
-npc	8560	kahlith_artisan_2	areas/area_kebos	configs/kebos.npc	medium	stem kahlith; placed Kebos
-npc	8561	kahlith_artisan_3	areas/area_kebos	configs/kebos.npc	medium	stem kahlith; placed Kebos
-npc	8606	kahlith_drake_hunter	areas/area_kebos_underground	configs/kebos_underground.npc	medium	stem kahlith; placed Kebos underground
-npc	8548	kahlith_guardian_1	areas/area_kebos	configs/kebos.npc	medium	stem kahlith; placed Kebos
-npc	8549	kahlith_guardian_2	areas/area_kebos	configs/kebos.npc	medium	stem kahlith; placed Kebos
-npc	8550	kahlith_guardian_3	areas/area_kebos	configs/kebos.npc	medium	stem kahlith; placed Kebos
-npc	8551	kahlith_guardian_4	areas/area_kebos	configs/kebos.npc	medium	stem kahlith; placed Kebos
-npc	8552	kahlith_guardian_bank	areas/area_kebos	configs/kebos.npc	medium	stem kahlith; placed Kebos
-npc	8553	kahlith_hunter_1	areas/area_kebos	configs/kebos.npc	medium	stem kahlith; placed Kebos
-npc	8554	kahlith_hunter_2	areas/area_kebos	configs/kebos.npc	medium	stem kahlith; placed Kebos
-npc	8605	kahlith_hydra_hunter	areas/area_kebos_underground	configs/kebos_underground.npc	medium	stem kahlith; placed Kebos underground
-npc	8556	kahlith_mystic_1	areas/area_kebos	configs/kebos.npc	medium	stem kahlith; placed Kebos
-npc	8557	kahlith_mystic_2	areas/area_kebos	configs/kebos.npc	medium	stem kahlith; placed Kebos
-npc	8558	kahlith_mystic_3	areas/area_kebos	configs/kebos.npc	medium	stem kahlith; placed Kebos
-npc	8555	kahlith_mystic_main	areas/area_kebos	configs/kebos.npc	medium	stem kahlith; placed Kebos
-npc	8607	kahlith_wyrm_hunter	areas/area_kebos_underground	configs/kebos_underground.npc	medium	stem kahlith; placed Kebos underground
-npc	965	kalphite_flyingqueen	areas/area_kalphite	configs/kalphite.npc	high	lostcity kalphite; script area_kalphite
-npc	5860	kalphite_herohandler	areas/area_kalphite	configs/kalphite.npc	medium	stem kalphite; placed lair
-npc	959	kalphite_lord	areas/area_kalphite	configs/kalphite.npc	high	lostcity kalphite; placed lair
-npc	962	kalphite_lord_chamber	areas/area_kalphite	configs/kalphite.npc	high	lostcity kalphite; script area_kalphite
-loc	52606	fortis_door_double_l_open	doors	configs/doubledoors.loc	medium	family fortis_door_double_l in doors
-npc	957	kalphite_soldier	areas/area_kalphite	configs/kalphite.npc	high	lostcity kalphite; placed lair
-npc	955	kalphite_worker	areas/area_kalphite	configs/kalphite.npc	high	lostcity kalphite; placed lair
-npc	961	kalphite_worker_chamber	areas/area_kalphite	configs/kalphite.npc	high	lostcity kalphite; script area_kalphite
-npc	8993	kalrag_vis	quests/quest_upass	configs/quest_upass.npc	high	owner kalrag in quest_upass
-npc	3504	kanel	areas/varrock	configs/varrock.npc	high	lostcity varrock; placed Varrock
-npc	5316	kangai_mau	areas/area_brimhaven	configs/brimhaven.npc	high	lostcity brimhaven; placed Brimhaven
-npc	5045	kaqemeex	areas/area_taverly	configs/taverly.npc	high	lostcity taverly; placed Taverley
-npc	7667	karam_dungeon_metaldragonguardian	areas/area_karamja	configs/karamja.npc	medium	stem karam_dungeon; metal dragons
+npc	4062	high_priest_of_entrana	areas/entrana	entrana.npc	high	lostcity entrana; placed Entrana
+npc	4214	hobbes_the_butler	quests/quest_murder	quest_murder.npc	high	lostcity murder; script quest_murder
+npc	3049	hobgoblin_unarmed	npc	hobgoblin.npc	medium	generic hobgoblin in many areas
+npc	7324	holgartlandnotravel	areas/area_fishing_platform	fishing_platform.npc	medium	lostcity fishing platform; Holgart
+npc	5073	holgartoutwater	areas/area_fishing_platform	fishing_platform.npc	medium	lostcity fishing platform; Holgart
+npc	8996	holthion_vis	quests/quest_upass	quest_upass.npc	high	owner quest_upass; lostcity upass
+npc	5315	horacio	areas/area_ardougne_east	ardougne_east.npc	high	lostcity ardougne east; placed there
+npc	970	horror_dagganoth_jr	quests/quest_horror	quest_horror.npc	high	stem horror; lostcity quest_horror
+npc	971	horror_dagganoth_jr_darker	quests/quest_horror	quest_horror.npc	high	stem horror; lostcity quest_horror
+npc	972	horror_dagganoth_jr_lighter	quests/quest_horror	quest_horror.npc	high	stem horror; lostcity quest_horror
+npc	4423	horror_lighthousekeeeper_well	quests/quest_horror	quest_horror.npc	high	stem horror; script quest_horror
+npc	100	horror_rockcrab	quests/quest_horror	quest_horror.npc	medium	stem horror; lostcity filed in viking
+npc	101	horror_rockcrab_inactive	quests/quest_horror	quest_horror.npc	medium	stem horror; lostcity filed in viking
+npc	2882	horvik_the_armourer	areas/varrock	varrock.npc	high	placed Varrock; lostcity varrock
+npc	8719	hosdun_faeded_beast	areas/area_forthos	forthos.npc	high	stem hosdun; placed Forthos dungeon
+npc	8709	hosdun_shaeded_beast	areas/area_forthos	forthos.npc	medium	sibling of hosdun_faeded_beast
+npc	6942	hosidius_banker_f_east	areas/area_hosidius	hosidius.npc	high	stem hosidius; placed Hosidius
+npc	6940	hosidius_banker_m_east	areas/area_hosidius	hosidius.npc	high	stem hosidius; placed Hosidius
+npc	6938	hosidius_citykitchen_assistant	areas/area_hosidius	hosidius.npc	medium	stem hosidius city kitchen
+npc	6937	hosidius_citykitchen_chef	areas/area_hosidius	hosidius.npc	medium	stem hosidius city kitchen
+npc	6949	hosidius_drunken_farmer_1	areas/area_hosidius	hosidius.npc	high	stem hosidius; placed Hosidius
+npc	6950	hosidius_drunken_farmer_2	areas/area_hosidius	hosidius.npc	high	stem hosidius; placed Hosidius
+npc	6951	hosidius_drunken_farmer_3	areas/area_hosidius	hosidius.npc	high	stem hosidius; placed Hosidius
+npc	6952	hosidius_drunken_farmer_4	areas/area_hosidius	hosidius.npc	high	stem hosidius; placed Hosidius
+npc	6947	hosidius_drunken_farmer_boss_1	areas/area_hosidius	hosidius.npc	high	stem hosidius; placed Hosidius
+npc	6948	hosidius_drunken_farmer_boss_2	areas/area_hosidius	hosidius.npc	high	stem hosidius; placed Hosidius
+npc	7415	hosidius_evilgrapegirl	areas/area_hosidius	hosidius.npc	high	stem hosidius; placed Hosidius
+npc	6959	hosidius_farmer_farming1	areas/area_hosidius	hosidius.npc	medium	stem hosidius; unplaced
+npc	6960	hosidius_farmer_farming2	areas/area_hosidius	hosidius.npc	medium	stem hosidius; unplaced
+npc	6961	hosidius_farmer_farming3	areas/area_hosidius	hosidius.npc	medium	stem hosidius; unplaced
+npc	6943	hosidius_generalstore	areas/area_hosidius	hosidius.npc	high	stem hosidius; shop/hosidius; placed
+npc	7209	hosidius_guarddog	areas/area_hosidius	hosidius.npc	high	stem hosidius; placed Hosidius
+npc	8181	hosidius_historian	areas/area_hosidius	hosidius.npc	high	stem hosidius; placed Hosidius
+npc	6776	hosidius_man_on_toilet	areas/area_hosidius	hosidius.npc	high	stem hosidius; placed Hosidius
+npc	395	hosidius_mess_cat	areas/area_piscarilius	piscarilius.npc	medium	placed 25_56 Mess; stem hosidius
+npc	396	hosidius_mess_jon	areas/area_piscarilius	piscarilius.npc	medium	placed 25_56 Mess; stem hosidius
+npc	6956	hosidius_monk	areas/area_hosidius	hosidius.npc	high	stem hosidius; placed Hosidius
+npc	6962	hosidius_private_gardener	areas/area_hosidius	hosidius.npc	high	stem hosidius; placed Hosidius
+npc	6933	hosidius_servery_diner_north_1	areas/area_piscarilius	piscarilius.npc	medium	placed 25_56 Mess; servery stem
+npc	6934	hosidius_servery_diner_north_2	areas/area_piscarilius	piscarilius.npc	medium	placed 25_56 Mess; servery stem
+npc	6935	hosidius_servery_diner_north_3	areas/area_piscarilius	piscarilius.npc	medium	placed 25_56 Mess; servery stem
+loc	8103	palm_tree_fullygrown_dead	skill_farming	farming.loc	high	used by fruit tree patches
+npc	6936	hosidius_servery_diner_north_4	areas/area_piscarilius	piscarilius.npc	medium	placed 25_56 Mess; servery stem
+npc	6929	hosidius_servery_diner_south_1	areas/area_piscarilius	piscarilius.npc	medium	placed 25_56 Mess; servery stem
+npc	6930	hosidius_servery_diner_south_2	areas/area_piscarilius	piscarilius.npc	medium	placed 25_56 Mess; servery stem
+npc	6931	hosidius_servery_diner_south_3	areas/area_piscarilius	piscarilius.npc	medium	placed 25_56 Mess; servery stem
+npc	6932	hosidius_servery_diner_south_4	areas/area_piscarilius	piscarilius.npc	medium	placed 25_56 Mess; servery stem
+npc	6927	hosidius_servery_waiter_n	areas/area_piscarilius	piscarilius.npc	medium	placed 25_56 Mess; servery stem
+npc	6928	hosidius_servery_waiter_s	areas/area_piscarilius	piscarilius.npc	medium	placed 25_56 Mess; servery stem
+npc	6920	hosidius_tithe_farmer	areas/area_hosidius	hosidius.npc	high	stem hosidius; placed Hosidius
+npc	7900	hosidiusquest_butler	quests/quest_depthsofdespair	depthsofdespair.npc	medium	stem hosidiusquest; sibling librarian
+npc	11144	hosidiusquest_lady	quests/quest_depthsofdespair	depthsofdespair.npc	medium	stem hosidiusquest; placed 27_55
+npc	7902	hosidiusquest_librarian	quests/quest_depthsofdespair	depthsofdespair.npc	high	script depthsofdespair; stem hosidiusquest
+npc	473	house_ghost	areas/draynor	draynor_manor.npc	medium	placed Draynor manor; ghost
+npc	474	house_ghost2	areas/draynor	draynor_manor.npc	medium	placed Draynor manor; ghost
+npc	505	house_ghost3	areas/draynor	draynor_manor.npc	medium	placed Draynor manor; ghost
+npc	506	house_ghost4	areas/draynor	draynor_manor.npc	medium	placed Draynor manor; ghost
+npc	507	house_ghost5	areas/draynor	draynor_manor.npc	medium	placed Draynor manor; ghost
+npc	14017	huey_body_part	bosses/boss_hueycoatl	hueycoatl.npc	high	stem huey; The Hueycoatl boss
+npc	14009	huey_head	bosses/boss_hueycoatl	hueycoatl.npc	high	stem huey; The Hueycoatl boss
+npc	14012	huey_head_defeated	bosses/boss_hueycoatl	hueycoatl.npc	high	stem huey; The Hueycoatl boss
+npc	14013	huey_head_enraged	bosses/boss_hueycoatl	hueycoatl.npc	high	stem huey; The Hueycoatl boss
+npc	14011	huey_head_invulnerable	bosses/boss_hueycoatl	hueycoatl.npc	high	stem huey; The Hueycoatl boss
+npc	14010	huey_head_respawn_placeholder	bosses/boss_hueycoatl	hueycoatl.npc	high	stem huey; The Hueycoatl boss
+npc	13997	huey_lobby_seer	bosses/boss_hueycoatl	hueycoatl.npc	medium	stem huey; boss lobby seer
+npc	14045	huey_pet	bosses/boss_hueycoatl	hueycoatl.npc	medium	stem huey; boss pet Huberte
+npc	14008	huey_seer	bosses/boss_hueycoatl	hueycoatl.npc	medium	stem huey; boss seer
+npc	14014	huey_tail	bosses/boss_hueycoatl	hueycoatl.npc	high	stem huey; The Hueycoatl boss
+npc	14015	huey_tail_broken	bosses/boss_hueycoatl	hueycoatl.npc	high	stem huey; The Hueycoatl boss
+npc	14016	huey_tail_projectile	bosses/boss_hueycoatl	hueycoatl.npc	high	stem huey; The Hueycoatl boss
+npc	10369	hundred_agility_monkey	quests/quest_recipefordisaster	recipefordisaster.npc	medium	stem hundred; Awowogei lap counter
+npc	4879	hundred_culinaromancer_dead	quests/quest_recipefordisaster	recipefordisaster.npc	high	stem hundred; Culinaromancer
+npc	6793	hundred_dave_bigrat	quests/quest_recipefordisaster	recipefordisaster.npc	medium	stem hundred; Evil Dave hell-rat
+npc	4809	hundred_dave_hellrat	quests/quest_recipefordisaster	recipefordisaster.npc	medium	stem hundred; Evil Dave hell-rat
+npc	1192	hundred_goblin_1	quests/quest_recipefordisaster	recipefordisaster.npc	high	stem hundred; goblin generals
+npc	1193	hundred_goblin_2	quests/quest_recipefordisaster	recipefordisaster.npc	high	stem hundred; goblin generals
+npc	1195	hundred_goblin_1_frozen_base	quests/quest_recipefordisaster	recipefordisaster.npc	high	stem hundred; frozen subquest npc
+npc	1197	hundred_goblin_2_frozen_base	quests/quest_recipefordisaster	recipefordisaster.npc	high	stem hundred; frozen subquest npc
+npc	2976	hundred_ilm_kikazaru	quests/quest_recipefordisaster	recipefordisaster.npc	medium	stem hundred; Awowogei monkey
+npc	2975	hundred_ilm_mizaru	quests/quest_recipefordisaster	recipefordisaster.npc	medium	stem hundred; Awowogei monkey
+npc	4889	hundred_minion5_earth	quests/quest_recipefordisaster	recipefordisaster.npc	high	stem hundred; Gelatinnoth Mother
+loc	37954	tut2_combat_entry_r	tutorial	tutorial.loc	medium	stem tut2; tutorial island gate
+npc	4887	hundred_minion5_fire	quests/quest_recipefordisaster	recipefordisaster.npc	high	stem hundred; Gelatinnoth Mother
+npc	4885	hundred_minion5_melee	quests/quest_recipefordisaster	recipefordisaster.npc	high	stem hundred; Gelatinnoth Mother
+npc	4888	hundred_minion5_ranged	quests/quest_recipefordisaster	recipefordisaster.npc	high	stem hundred; Gelatinnoth Mother
+npc	4886	hundred_minion5_water	quests/quest_recipefordisaster	recipefordisaster.npc	high	stem hundred; Gelatinnoth Mother
+npc	2972	hundred_monkey	quests/quest_recipefordisaster	recipefordisaster.npc	high	stem hundred; King Awowogei
+npc	2974	hundred_monkey_frozen_base	quests/quest_recipefordisaster	recipefordisaster.npc	high	stem hundred; frozen subquest npc
+npc	4854	hundred_ogre	quests/quest_recipefordisaster	recipefordisaster.npc	high	stem hundred; Skrach Uglogwee
+npc	4853	hundred_ogre_frozen_base	quests/quest_recipefordisaster	recipefordisaster.npc	high	stem hundred; frozen subquest npc
+npc	6258	hundred_ogre_skrach_multi	quests/quest_recipefordisaster	recipefordisaster.npc	high	stem hundred; Skrach multi
+npc	1809	hundred_osman	quests/quest_recipefordisaster	recipefordisaster.npc	high	stem hundred; Osman frozen subquest
+npc	1810	hundred_osman_frozen	quests/quest_recipefordisaster	recipefordisaster.npc	high	stem hundred; Osman frozen subquest
+npc	1811	hundred_osman_frozen_base	quests/quest_recipefordisaster	recipefordisaster.npc	high	stem hundred; Osman frozen subquest
+npc	1867	hundred_varze	quests/quest_recipefordisaster	recipefordisaster.npc	high	stem hundred; Sir Amik Varze frozen
+npc	1869	hundred_varze_frozen_base	quests/quest_recipefordisaster	recipefordisaster.npc	high	stem hundred; Sir Amik Varze frozen
+npc	13137	hunter_guild_chinchompa	skill_hunter	hunter.npc	medium	hunter guild chinchompa
+npc	1345	hunting_falcon_on_perch	skill_hunter	hunter.npc	medium	stem hunting; falconry
+npc	1505	hunting_ferret	skill_hunter	hunter.npc	high	stem hunting; scripts skill_hunter
+npc	7213	hunting_monkey_invisible	areas/area_ape_atoll	ape_atoll.npc	medium	Maniacal monkey for Ape Atoll dungeon
+npc	1349	huntingbeast_claws	skill_hunter	hunter.npc	high	kebbit; hunter deadfall dbrow
+npc	1347	huntingbeast_sabreteeth	skill_hunter	hunter.npc	high	kebbit; hunter deadfall dbrow
+npc	3306	hw18_boy	seasonal	seasonal.npc	medium	stem hw18 halloween event
+npc	3369	hw18_girl	seasonal	seasonal.npc	medium	stem hw18 halloween event
+npc	8485	hw18_spider_eek	seasonal	seasonal.npc	medium	stem hw18 halloween event
+npc	11253	hw21_invis_npc	seasonal	seasonal.npc	medium	stem hw21 halloween event
+npc	11867	hw22_stray_dog	seasonal	seasonal.npc	medium	stem hw22 halloween event
+npc	11859	hw22_trick_ghost_1	seasonal	seasonal.npc	medium	stem hw22 halloween event
+npc	11861	hw22_trick_ghost_2	seasonal	seasonal.npc	medium	stem hw22 halloween event
+npc	11860	hw22_trick_ghost_1_vis	seasonal	seasonal.npc	medium	stem hw22 halloween event
+npc	11862	hw22_trick_ghost_2_vis	seasonal	seasonal.npc	medium	stem hw22 halloween event
+npc	12513	hw23_stray_dog	seasonal	seasonal.npc	medium	stem hw23 halloween event
+npc	14110	hw24_crow	seasonal	seasonal.npc	medium	stem hw24 halloween event
+npc	14111	hw24_crow_multi	seasonal	seasonal.npc	medium	stem hw24 halloween event
+npc	14109	hw24_ghost_cat	seasonal	seasonal.npc	medium	stem hw24 halloween event
+npc	14108	hw24_postie_pete	seasonal	seasonal.npc	medium	stem hw24 halloween event
+npc	14112	hw24_straydog	seasonal	seasonal.npc	medium	stem hw24 halloween event
+npc	14806	hw25_chair_npc_reward	seasonal	seasonal.npc	medium	stem hw25 halloween event
+npc	8609	hydra	minigames/minigame_hydra	hydra.npc	high	scripts minigame_hydra; Karuulm hydra
+npc	8492	hydra_pet	minigames/minigame_hydra	hydra.npc	medium	stem hydra pet
+npc	8493	hydra_pet_electric	minigames/minigame_hydra	hydra.npc	medium	stem hydra pet
+npc	8495	hydra_pet_extinguished	minigames/minigame_hydra	hydra.npc	medium	stem hydra pet
+npc	8494	hydra_pet_fire	minigames/minigame_hydra	hydra.npc	medium	stem hydra pet
+obj	27331	toa_supply_prayer_2	skill_herblore	herblore.obj	medium	family toa_supply_prayer in herblore
+npc	8622	hydraboss_finaldeath	minigames/minigame_hydra	hydra.npc	high	Alchemical Hydra boss phase
+npc	8616	hydraboss_p1_transition	minigames/minigame_hydra	hydra.npc	high	Alchemical Hydra boss phase
+npc	8617	hydraboss_p2_transition	minigames/minigame_hydra	hydra.npc	high	Alchemical Hydra boss phase
+npc	8618	hydraboss_p3_transition	minigames/minigame_hydra	hydra.npc	high	Alchemical Hydra boss phase
+npc	11962	hydraboss_transmog	minigames/minigame_hydra	hydra.npc	high	Alchemical Hydra boss phase
+npc	9221	iban	quests/quest_upass	quest_upass.npc	high	scripts upass; lostcity upass
+npc	8998	iban_vis	quests/quest_upass	quest_upass.npc	high	owner iban; quest_upass
+npc	8997	ibanmonk_vis	quests/quest_upass	quest_upass.npc	high	owner ibanmonk in quest_upass
+npc	14233	ic_basement_imp	areas/area_wizard_tower	wizard_tower.npc	medium	lostcity wizard tower; imp
+npc	13796	ice_giant_tapoyauik	areas/area_varlamore	varlamore.npc	medium	Tapoyauik Varlamore region stem
+npc	13797	ice_giant_tapoyauik02	areas/area_varlamore	varlamore.npc	medium	Tapoyauik Varlamore region stem
+npc	3022	ice_spider	npc	ice_spider.npc	medium	generic ice spider in many areas
+npc	10722	ice_spider_shortrange	npc	ice_spider.npc	medium	generic ice spider variant
+npc	13802	ice_warrior_tapoyauik	areas/area_varlamore	varlamore.npc	medium	Tapoyauik Varlamore region stem
+npc	710	ice_wolf_1	areas/area_godwars	godwars.npc	medium	placed godwars dungeon
+npc	711	ice_wolf_2	areas/area_godwars	godwars.npc	medium	placed godwars dungeon
+npc	712	ice_wolf_3	areas/area_godwars	godwars.npc	medium	placed godwars dungeon
+npc	713	ice_wolf_4	areas/area_godwars	godwars.npc	medium	placed godwars dungeon
+npc	714	ice_wolf_5	areas/area_godwars	godwars.npc	medium	placed godwars dungeon
+npc	715	ice_wolf_6	areas/area_godwars	godwars.npc	medium	placed godwars dungeon
+npc	2841	icewarrior	npc	ice_warrior.npc	medium	generic ice warrior in many areas
+npc	2842	icewarrior_low_wanderrange	npc	ice_warrior.npc	medium	generic ice warrior variant
+npc	2851	icewarrior_queen	npc	ice_warrior.npc	medium	generic ice warrior variant
+npc	4184	ics_little_croc	quests/quest_icthlarin	icthlarin.npc	high	stem ics_little; desert placement
+npc	11581	ics_little_croc_blocked	quests/quest_icthlarin	icthlarin.npc	high	stem ics_little; desert placement
+npc	11582	ics_little_croc_normal	quests/quest_icthlarin	icthlarin.npc	high	stem ics_little; desert placement
+npc	4202	ics_little_embalmer	quests/quest_icthlarin	icthlarin.npc	high	stem ics_little; script icthlarin
+npc	11604	ics_little_hipriest_2_noop	quests/quest_icthlarin	icthlarin.npc	medium	stem ics_little; ceremony priest
+npc	11602	ics_little_hipriest_ceremony_noop	quests/quest_icthlarin	icthlarin.npc	medium	stem ics_little; ceremony priest
+npc	11605	ics_little_hipriest_nospots	quests/quest_icthlarin	icthlarin.npc	medium	stem ics_little; ceremony priest
+npc	4206	ics_little_hipriest_vis	quests/quest_icthlarin	icthlarin.npc	high	stem ics_little; script icthlarin
+npc	4185	ics_little_jackal	quests/quest_icthlarin	icthlarin.npc	high	stem ics_little; desert placement
+npc	11583	ics_little_jackal_alt	quests/quest_icthlarin	icthlarin.npc	high	stem ics_little; desert placement
+npc	4186	ics_little_locust	quests/quest_icthlarin	icthlarin.npc	high	stem ics_little; desert placement
+npc	11584	ics_little_locust_vis	quests/quest_icthlarin	icthlarin.npc	high	stem ics_little; owner locust
+npc	11646	ics_little_plague_cow1	quests/quest_icthlarin	icthlarin.npc	medium	stem ics_little; plague cow
+npc	11647	ics_little_plague_cow2	quests/quest_icthlarin	icthlarin.npc	medium	stem ics_little; plague cow
+npc	11648	ics_little_plague_cow3	quests/quest_icthlarin	icthlarin.npc	medium	stem ics_little; plague cow
+npc	11587	ics_little_plague_cow1_vis	quests/quest_icthlarin	icthlarin.npc	medium	stem ics_little; plague cow
+npc	11588	ics_little_plague_cow2_vis	quests/quest_icthlarin	icthlarin.npc	medium	stem ics_little; plague cow
+loc	61839	sangvesti_food_shop_back_door	areas/area_vampyrium	vampyrium.loc	medium	placed Vampyrium; door has area
+npc	11589	ics_little_plague_cow3_vis	quests/quest_icthlarin	icthlarin.npc	medium	stem ics_little; plague cow
+npc	4188	ics_little_plague_frog	quests/quest_icthlarin	icthlarin.npc	high	stem ics_little; desert placement
+npc	11586	ics_little_plague_frog_vis	quests/quest_icthlarin	icthlarin.npc	high	stem ics_little; owner plague frog
+npc	11607	ics_little_priest_nospots	quests/quest_icthlarin	icthlarin.npc	medium	stem ics_little; ceremony priest
+npc	11609	ics_little_priestdoorman_alt	quests/quest_icthlarin	icthlarin.npc	medium	stem ics_little; ceremony priest
+npc	11610	ics_little_priestdoorman_nospots	quests/quest_icthlarin	icthlarin.npc	medium	stem ics_little; ceremony priest
+npc	4209	ics_little_sphinx	quests/quest_icthlarin	icthlarin.npc	high	stem ics_little; script icthlarin
+npc	9609	ig_seagull	npc	seagull.npc	low	generic seagull; unknown stem
+npc	15413	iguana	npc	iguana.npc	low	generic animal; unknown area
+npc	15414	iguana_orange	npc	iguana.npc	low	generic animal; unknown area
+npc	9392	ii_common_impling_precursor	quests/quest_impetuousimpulses	impetuousimpulses.npc	medium	stem ii; Puro-Puro maze quest
+npc	9397	ii_crop_circle_npc	quests/quest_impetuousimpulses	impetuousimpulses.npc	medium	stem ii; crop circle maze
+npc	9396	ii_impling_adder	quests/quest_impetuousimpulses	impetuousimpulses.npc	medium	stem ii; placed Puro-Puro
+npc	5733	ii_impling_circle_drawer	quests/quest_impetuousimpulses	impetuousimpulses.npc	medium	stem ii; crop circle maze
+npc	5737	ii_lost_impling	quests/quest_impetuousimpulses	impetuousimpulses.npc	medium	stem ii; wandering impling
+npc	9394	ii_maze_blocking_timer	quests/quest_impetuousimpulses	impetuousimpulses.npc	medium	stem ii; maze timer
+npc	9395	ii_maze_gate_timer	quests/quest_impetuousimpulses	impetuousimpulses.npc	medium	stem ii; maze timer
+npc	9390	ii_rare_impling_precursor_maze	quests/quest_impetuousimpulses	impetuousimpulses.npc	medium	stem ii; maze precursor
+npc	9391	ii_uncommon_impling_precursor	quests/quest_impetuousimpulses	impetuousimpulses.npc	medium	stem ii; placed Puro-Puro
+npc	14207	imp_notele	areas/area_wizard_tower	wizard_tower.npc	medium	lostcity wizard tower; imp
+npc	14035	inactive_fishing_spot	skill_fishing	fishing.npc	high	fishing spot npc
+npc	7675	inferno_pet	minigames/minigame_inferno	inferno.npc	high	Inferno pet Jal-Nib-Rek
+npc	4640	irena	quests/quest_desertrescue	desertrescue.npc	high	script desertrescue; Tourist Trap
+npc	3203	irksol	areas/area_lostcity	lostcity.npc	high	lostcity; placed Zanaris
+npc	3965	irvig_senay	quests/quest_legends	quest_legends.npc	medium	lostcity legends; script legends
+npc	10624	jad_challenge_healer	minigames/minigame_fightcave	fightcave.npc	medium	stem jad_challenge; fight cave
+npc	10623	jad_challenge_jad	minigames/minigame_fightcave	fightcave.npc	medium	stem jad_challenge; fight cave
+npc	10626	jad_challenge_master	minigames/minigame_fightcave	fightcave.npc	medium	stem jad_challenge; placed Mor Ul Rek
+npc	5893	jadpet	minigames/minigame_fightcave	fightcave.npc	medium	TzRek-Jad pet; fight cave
+npc	10625	jadpet_inferno	minigames/minigame_inferno	inferno.npc	medium	JalRek-Jad Inferno pet
+npc	1545	jail_black_knight	areas/port_sarim	port_sarim.npc	medium	stem jail; placed Port Sarim
+npc	1461	jail_mugger	areas/port_sarim	port_sarim.npc	medium	stem jail; placed Port Sarim
+npc	8732	jail_mugger_noop	areas/area_ardougne_underground	ardougne_underground.npc	medium	placed Ardougne underground
+npc	1447	jail_pirate	areas/port_sarim	port_sarim.npc	medium	stem jail; placed Port Sarim
+npc	1448	jail_thief	areas/port_sarim	port_sarim.npc	medium	stem jail; placed Port Sarim
+npc	300	jailer	areas/taverly/dungeon	taverly_dungeon.npc	high	lostcity taverly dungeon; placed Taverley
+npc	4279	jailguard_four_patrol	areas/draynor	draynor.npc	high	stem jailguard; placed Draynor
+npc	4278	jailguard_three_patrol	areas/draynor	draynor.npc	high	stem jailguard; placed Draynor
+npc	4277	jailguard_two_patrol	areas/draynor	draynor.npc	high	stem jailguard; placed Draynor
+npc	3201	jakut	areas/area_lostcity	lostcity.npc	high	lostcity; placed Zanaris shop
+obj	21198	lava_battlestaff_pretty	general	lava_battlestaff.obj	medium	used by staff supplies and Wintertodt
+npc	8109	jardric_dungeon	minigames/minigame_lithkren	lithkren.npc	medium	stem jardric; Lithkren transport dwarf
+npc	8107	jardric_lithkren	minigames/minigame_lithkren	lithkren.npc	high	stem jardric; placed Lithkren
+npc	8110	jardric_varrock	minigames/minigame_lithkren	lithkren.npc	medium	stem jardric; Lithkren transport dwarf
+npc	8532	jatix	areas/area_taverly	taverly.npc	high	lostcity taverly; placed Taverley
+npc	2264	jb_baby_dagganoth	areas/area_waterbirth_island	waterbirth_island.npc	medium	placed Waterbirth Island
+npc	2263	jb_viking_dude	areas/area_waterbirth_island	waterbirth_island.npc	medium	placed Waterbirth Island
+npc	13799	jelly_tapoyauik	areas/area_varlamore	varlamore.npc	medium	Tapoyauik Varlamore region stem
+npc	1145	jerico	quests/quest_biohazard	quest_biohazard.npc	high	lostcity biohazard; script biohazard
+npc	8974	jethick_vis	areas/area_ardougne_west	ardougne_west.npc	medium	lostcity ardougne west jethick
+npc	2893	jiminua	areas/area_karamja	karamja.npc	high	lostcity karamja; shop/karamja script
+npc	2094	jogre	npc	jogre.npc	medium	generic jogre in many areas
+npc	5443	johnathon_fitzharmon_1op	areas/varrock	varrock.npc	medium	lostcity varrock
+npc	5445	johnathon_fitzharmon_2ops	areas/varrock	varrock.npc	medium	owner johnathon_fitzharmon; varrock
+npc	14139	jonny_the_beard_2op	areas/varrock	varrock.npc	medium	lostcity varrock
+npc	4074	joshua	areas/area_seers	seers.npc	high	lostcity seers; placed Seers Village
+npc	5035	juliet	areas/varrock	varrock.npc	medium	lostcity varrock; script romeojuliet
+npc	12034	justin_servil_vis	quests/quest_arena	quest_arena.npc	medium	Servil family of Fight Arena
+npc	14702	juvenile_custodian_stalker	areas/area_varlamore	varlamore.npc	low	custodian stalker; Varlamore monster
+npc	8608	kahlith_alchemical_hunter	areas/area_kebos_underground	kebos_underground.npc	medium	stem kahlith; placed Kebos underground
+npc	8559	kahlith_artisan_1	areas/area_kebos	kebos.npc	medium	stem kahlith; placed Kebos
+npc	8560	kahlith_artisan_2	areas/area_kebos	kebos.npc	medium	stem kahlith; placed Kebos
+npc	8561	kahlith_artisan_3	areas/area_kebos	kebos.npc	medium	stem kahlith; placed Kebos
+npc	8606	kahlith_drake_hunter	areas/area_kebos_underground	kebos_underground.npc	medium	stem kahlith; placed Kebos underground
+npc	8548	kahlith_guardian_1	areas/area_kebos	kebos.npc	medium	stem kahlith; placed Kebos
+npc	8549	kahlith_guardian_2	areas/area_kebos	kebos.npc	medium	stem kahlith; placed Kebos
+npc	8550	kahlith_guardian_3	areas/area_kebos	kebos.npc	medium	stem kahlith; placed Kebos
+npc	8551	kahlith_guardian_4	areas/area_kebos	kebos.npc	medium	stem kahlith; placed Kebos
+npc	8552	kahlith_guardian_bank	areas/area_kebos	kebos.npc	medium	stem kahlith; placed Kebos
+npc	8553	kahlith_hunter_1	areas/area_kebos	kebos.npc	medium	stem kahlith; placed Kebos
+npc	8554	kahlith_hunter_2	areas/area_kebos	kebos.npc	medium	stem kahlith; placed Kebos
+npc	8605	kahlith_hydra_hunter	areas/area_kebos_underground	kebos_underground.npc	medium	stem kahlith; placed Kebos underground
+npc	8556	kahlith_mystic_1	areas/area_kebos	kebos.npc	medium	stem kahlith; placed Kebos
+npc	8557	kahlith_mystic_2	areas/area_kebos	kebos.npc	medium	stem kahlith; placed Kebos
+npc	8558	kahlith_mystic_3	areas/area_kebos	kebos.npc	medium	stem kahlith; placed Kebos
+npc	8555	kahlith_mystic_main	areas/area_kebos	kebos.npc	medium	stem kahlith; placed Kebos
+npc	8607	kahlith_wyrm_hunter	areas/area_kebos_underground	kebos_underground.npc	medium	stem kahlith; placed Kebos underground
+npc	965	kalphite_flyingqueen	areas/area_kalphite	kalphite.npc	high	lostcity kalphite; script area_kalphite
+npc	5860	kalphite_herohandler	areas/area_kalphite	kalphite.npc	medium	stem kalphite; placed lair
+npc	959	kalphite_lord	areas/area_kalphite	kalphite.npc	high	lostcity kalphite; placed lair
+npc	962	kalphite_lord_chamber	areas/area_kalphite	kalphite.npc	high	lostcity kalphite; script area_kalphite
+loc	52606	fortis_door_double_l_open	doors	doubledoors.loc	medium	family fortis_door_double_l in doors
+npc	957	kalphite_soldier	areas/area_kalphite	kalphite.npc	high	lostcity kalphite; placed lair
+npc	955	kalphite_worker	areas/area_kalphite	kalphite.npc	high	lostcity kalphite; placed lair
+npc	961	kalphite_worker_chamber	areas/area_kalphite	kalphite.npc	high	lostcity kalphite; script area_kalphite
+npc	8993	kalrag_vis	quests/quest_upass	quest_upass.npc	high	owner kalrag in quest_upass
+npc	3504	kanel	areas/varrock	varrock.npc	high	lostcity varrock; placed Varrock
+npc	5316	kangai_mau	areas/area_brimhaven	brimhaven.npc	high	lostcity brimhaven; placed Brimhaven
+npc	5045	kaqemeex	areas/area_taverly	taverly.npc	high	lostcity taverly; placed Taverley
+npc	7667	karam_dungeon_metaldragonguardian	areas/area_karamja	karamja.npc	medium	stem karam_dungeon; metal dragons

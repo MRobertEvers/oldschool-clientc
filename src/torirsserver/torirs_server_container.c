@@ -447,7 +447,7 @@ ToriRSServer_ContainerMarkAll(struct ToriRSServerContainer* container)
  *     one (torirs_server.h's table: 14730 has template 14401 and stands for 1277),
  *     and it exists only to hold a slot at zero. Content creates it through
  *     `inv_setslot(bank, $slot, $placeholder, 0)` — `~bank_leave_placeholder`,
- *     interface_bank/scripts/bank_placeholder.rs2:77.
+ *     interface_bank/osrs243/bank_placeholder.rs2:77.
  *   - A **shop's baseline line**, kept in place at zero rather than deleted so
  *     it still draws, still prices and can still restock. See
  *     ToriRSServer_ContainerClearSlot for the three bugs deleting it caused, and

@@ -1,251 +1,251 @@
 type	id	name	home_folder	home_file	confidence	reason
-loc	16647	loc_16647	areas/area_lunar_isle	configs/lunar_isle.loc	low	lunar ids; ladder-linked square 36_161
-loc	16648	loc_16648	areas/area_lunar_isle	configs/lunar_isle.loc	low	lunar ids; ladder-linked square 36_161
-loc	16650	loc_16650	areas/area_lunar_isle	configs/lunar_isle.loc	low	lunar ids; ladder-linked square 36_161
-loc	16651	loc_16651	areas/area_lunar_isle	configs/lunar_isle.loc	low	lunar ids; ladder-linked square 36_161
-loc	16652	loc_16652	areas/area_lunar_isle	configs/lunar_isle.loc	low	lunar ids; ladder-linked square 36_161
-loc	16653	loc_16653	areas/area_lunar_isle	configs/lunar_isle.loc	low	lunar ids; ladder-linked square 36_161
-loc	16654	loc_16654	areas/area_lunar_isle	configs/lunar_isle.loc	low	lunar ids; ladder-linked square 36_161
-loc	16661	loc_16661	areas/area_lunar_isle	configs/lunar_isle.loc	low	lunar ids; ladder-linked square 36_161
-loc	16662	loc_16662	areas/area_lunar_isle	configs/lunar_isle.loc	low	lunar ids; ladder-linked square 36_161
-loc	16667	loc_16667	areas/area_lunar_isle	configs/lunar_isle.loc	low	lunar ids; ladder-linked square 36_161
-loc	16671	loc_16671	areas/area_lunar_isle	configs/lunar_isle.loc	low	lunar ids; ladder-linked square 36_161
-loc	16673	loc_16673	areas/area_lunar_isle	configs/lunar_isle.loc	low	lunar ids; ladder-linked square 36_161
-loc	16676	loc_16676	areas/area_lunar_isle	configs/lunar_isle.loc	medium	lunar ids; Lunar Isle squares
-loc	16677	loc_16677	areas/area_lunar_isle	configs/lunar_isle.loc	medium	lunar ids; Lunar Isle squares
-loc	16678	loc_16678	areas/area_lunar_isle	configs/lunar_isle.loc	medium	lunar ids; Lunar Isle squares
-loc	16681	loc_16681	areas/area_lunar_isle	configs/lunar_isle.loc	medium	lunar ids; Lunar Isle squares
-loc	16682	loc_16682	areas/area_lunar_isle	configs/lunar_isle.loc	medium	lunar ids; Lunar Isle squares
-loc	16683	loc_16683	areas/area_lunar_isle	configs/lunar_isle.loc	medium	lunar ids; Lunar Isle squares
-loc	16684	loc_16684	skill_mining	configs/rocks.loc	medium	mineable rocks; mining skill
-loc	16690	loc_16690	areas/area_lunar_isle	configs/lunar_isle.loc	medium	placed Lunar Isle squares 32_60/32_61
-loc	16694	loc_16694	areas/area_lunar_isle	configs/lunar_isle.loc	medium	placed Lunar Isle squares 32_60/32_61
-loc	16698	loc_16698	areas/area_lunar_isle	configs/lunar_isle.loc	medium	placed Lunar Isle squares 32_60/32_61
-loc	16699	loc_16699	areas/area_lunar_isle	configs/lunar_isle.loc	medium	placed Lunar Isle squares 32_60/32_61
-loc	16709	loc_16709	areas/area_lunar_isle	configs/lunar_isle.loc	medium	placed Lunar Isle squares 32_60/32_61
-loc	16710	loc_16710	areas/area_lunar_isle	configs/lunar_isle.loc	medium	placed Lunar Isle squares 32_60/32_61
-loc	16711	loc_16711	areas/area_lunar_isle	configs/lunar_isle.loc	medium	placed Lunar Isle squares 32_60/32_61
-loc	16712	loc_16712	areas/area_lunar_isle	configs/lunar_isle.loc	medium	placed Lunar Isle squares 32_60/32_61
-loc	16713	loc_16713	areas/area_lunar_isle	configs/lunar_isle.loc	medium	placed Lunar Isle squares 32_60/32_61
-loc	16716	loc_16716	areas/area_lunar_isle	configs/lunar_isle.loc	medium	placed Lunar Isle squares 32_60/32_61
-loc	16717	loc_16717	areas/area_lunar_isle	configs/lunar_isle.loc	medium	placed Lunar Isle squares 32_60/32_61
-loc	16718	loc_16718	areas/area_lunar_isle	configs/lunar_isle.loc	medium	placed Lunar Isle squares 32_60/32_61
-loc	16722	loc_16722	areas/area_lunar_isle	configs/lunar_isle.loc	medium	placed Lunar Isle squares 32_60/32_61
-loc	16723	loc_16723	areas/area_lunar_isle	configs/lunar_isle.loc	medium	placed Lunar Isle squares 32_60/32_61
-loc	16724	loc_16724	areas/area_lunar_isle	configs/lunar_isle.loc	medium	placed Lunar Isle squares 32_60/32_61
-loc	16725	loc_16725	areas/area_lunar_isle	configs/lunar_isle.loc	medium	placed Lunar Isle squares 32_60/32_61
-loc	16726	loc_16726	areas/area_lunar_isle	configs/lunar_isle.loc	medium	placed Lunar Isle squares 32_60/32_61
-loc	16727	loc_16727	areas/area_lunar_isle	configs/lunar_isle.loc	medium	placed Lunar Isle squares 32_60/32_61
-loc	16728	loc_16728	areas/area_lunar_isle	configs/lunar_isle.loc	medium	placed Lunar Isle squares 32_60/32_61
-loc	16746	loc_16746	areas/area_lunar_isle	configs/lunar_isle.loc	medium	placed Lunar Isle squares 32_60/32_61
-loc	16747	loc_16747	areas/area_lunar_isle	configs/lunar_isle.loc	medium	placed Lunar Isle squares 32_60/32_61
-loc	16748	loc_16748	areas/area_lunar_isle	configs/lunar_isle.loc	medium	placed Lunar Isle squares 32_60/32_61
-loc	16749	loc_16749	areas/area_lunar_isle	configs/lunar_isle.loc	medium	placed Lunar Isle squares 32_60/32_61
-loc	16750	loc_16750	areas/area_lunar_isle	configs/lunar_isle.loc	medium	placed Lunar Isle squares 32_60/32_61
-loc	16751	loc_16751	areas/area_lunar_isle	configs/lunar_isle.loc	medium	placed Lunar Isle squares 32_60/32_61
-loc	16752	loc_16752	areas/area_lunar_isle	configs/lunar_isle.loc	medium	placed Lunar Isle squares 32_60/32_61
-loc	16753	loc_16753	areas/area_lunar_isle	configs/lunar_isle.loc	medium	placed Lunar Isle squares 32_60/32_61
-loc	16754	loc_16754	areas/area_lunar_isle	configs/lunar_isle.loc	medium	placed Lunar Isle squares 32_60/32_61
-loc	16755	loc_16755	areas/area_lunar_isle	configs/lunar_isle.loc	medium	placed Lunar Isle squares 32_60/32_61
-loc	16756	loc_16756	areas/area_lunar_isle	configs/lunar_isle.loc	medium	placed Lunar Isle squares 32_60/32_61
-loc	16757	loc_16757	areas/area_lunar_isle	configs/lunar_isle.loc	medium	placed Lunar Isle squares 32_60/32_61
-loc	16758	loc_16758	areas/area_lunar_isle	configs/lunar_isle.loc	medium	placed Lunar Isle squares 32_60/32_61
-loc	16759	loc_16759	areas/area_lunar_isle	configs/lunar_isle.loc	medium	placed Lunar Isle squares 32_60/32_61
-loc	16760	loc_16760	areas/area_lunar_isle	configs/lunar_isle.loc	medium	placed Lunar Isle squares 32_60/32_61
-loc	16761	loc_16761	areas/area_lunar_isle	configs/lunar_isle.loc	medium	placed Lunar Isle squares 32_60/32_61
-loc	16762	loc_16762	areas/area_lunar_isle	configs/lunar_isle.loc	medium	placed Lunar Isle squares 32_60/32_61
-loc	16763	loc_16763	areas/area_lunar_isle	configs/lunar_isle.loc	medium	placed Lunar Isle squares 32_60/32_61
-loc	16764	loc_16764	areas/area_lunar_isle	configs/lunar_isle.loc	medium	placed Lunar Isle squares 32_60/32_61
-loc	16765	loc_16765	areas/area_lunar_isle	configs/lunar_isle.loc	medium	placed Lunar Isle squares 32_60/32_61
-loc	16766	loc_16766	areas/area_lunar_isle	configs/lunar_isle.loc	medium	placed Lunar Isle squares 32_60/32_61
-loc	16767	loc_16767	areas/area_lunar_isle	configs/lunar_isle.loc	medium	placed Lunar Isle squares 32_60/32_61
-loc	16768	loc_16768	areas/area_lunar_isle	configs/lunar_isle.loc	medium	placed Lunar Isle squares 32_60/32_61
-loc	16769	loc_16769	areas/area_lunar_isle	configs/lunar_isle.loc	medium	placed Lunar Isle squares 32_60/32_61
-loc	16770	loc_16770	areas/area_lunar_isle	configs/lunar_isle.loc	medium	placed Lunar Isle squares 32_60/32_61
-loc	16771	loc_16771	areas/area_lunar_isle	configs/lunar_isle.loc	medium	placed Lunar Isle squares 32_60/32_61
-loc	16772	loc_16772	areas/area_lunar_isle	configs/lunar_isle.loc	medium	placed Lunar Isle squares 32_60/32_61
-loc	16773	loc_16773	areas/area_lunar_isle	configs/lunar_isle.loc	medium	placed Lunar Isle squares 32_60/32_61
-loc	16775	loc_16775	areas/area_lunar_isle	configs/lunar_isle.loc	medium	placed Lunar Isle squares 32_60/32_61
-loc	16780	loc_16780	areas/area_lunar_isle	configs/lunar_isle.loc	medium	placed Lunar Isle squares 32_60/32_61
-loc	16781	loc_16781	areas/area_lunar_isle	configs/lunar_isle.loc	medium	placed Lunar Isle squares 32_60/32_61
-loc	16782	loc_16782	areas/area_lunar_isle	configs/lunar_isle.loc	medium	placed Lunar Isle squares 32_60/32_61
-loc	16783	loc_16783	areas/area_lunar_isle	configs/lunar_isle.loc	medium	placed Lunar Isle squares 32_60/32_61
-loc	16784	loc_16784	areas/area_lunar_isle	configs/lunar_isle.loc	medium	placed Lunar Isle squares 32_60/32_61
-loc	16785	loc_16785	areas/area_lunar_isle	configs/lunar_isle.loc	medium	placed Lunar Isle squares 32_60/32_61
-loc	16787	loc_16787	areas/area_lunar_isle	configs/lunar_isle.loc	medium	placed Lunar Isle squares 32_60/32_61
-loc	16788	loc_16788	areas/area_lunar_isle	configs/lunar_isle.loc	medium	placed Lunar Isle squares 32_60/32_61
-loc	16790	loc_16790	areas/area_lunar_isle	configs/lunar_isle.loc	medium	placed Lunar Isle squares 32_60/32_61
-loc	16791	loc_16791	areas/area_lunar_isle	configs/lunar_isle.loc	medium	placed Lunar Isle squares 32_60/32_61
-loc	16792	loc_16792	areas/area_lunar_isle	configs/lunar_isle.loc	medium	placed Lunar Isle squares 32_60/32_61
-loc	16793	loc_16793	areas/area_lunar_isle	configs/lunar_isle.loc	medium	placed Lunar Isle squares 32_60/32_61
-loc	16794	loc_16794	areas/area_lunar_isle	configs/lunar_isle.loc	medium	placed Lunar Isle squares 32_60/32_61
-loc	16795	loc_16795	areas/area_lunar_isle	configs/lunar_isle.loc	medium	placed Lunar Isle squares 32_60/32_61
-loc	16796	loc_16796	areas/area_lunar_isle	configs/lunar_isle.loc	medium	placed Lunar Isle squares 32_60/32_61
-loc	16797	loc_16797	areas/area_lunar_isle	configs/lunar_isle.loc	medium	placed Lunar Isle squares 32_60/32_61
-loc	16798	loc_16798	areas/area_lunar_isle	configs/lunar_isle.loc	medium	placed Lunar Isle squares 32_60/32_61
-loc	16799	loc_16799	areas/area_lunar_isle	configs/lunar_isle.loc	medium	placed Lunar Isle squares 32_60/32_61
-loc	16800	loc_16800	areas/area_lunar_isle	configs/lunar_isle.loc	medium	placed Lunar Isle squares 32_60/32_61
-loc	16801	loc_16801	areas/area_lunar_isle	configs/lunar_isle.loc	medium	placed Lunar Isle squares 32_60/32_61
-loc	16802	loc_16802	areas/area_lunar_isle	configs/lunar_isle.loc	medium	placed Lunar Isle squares 32_60/32_61
-loc	16803	loc_16803	areas/area_lunar_isle	configs/lunar_isle.loc	medium	placed Lunar Isle squares 32_60/32_61
-loc	16804	loc_16804	areas/area_lunar_isle	configs/lunar_isle.loc	medium	placed Lunar Isle squares 32_60/32_61
-loc	16807	loc_16807	areas/area_lunar_isle	configs/lunar_isle.loc	medium	placed Lunar Isle squares 32_60/32_61
-loc	16816	loc_16816	areas/area_lunar_isle	configs/lunar_isle.loc	medium	placed Lunar Isle squares 32_60/32_61
-loc	16817	loc_16817	areas/area_lunar_isle	configs/lunar_isle.loc	medium	placed Lunar Isle squares 32_60/32_61
-loc	16818	loc_16818	areas/area_lunar_isle	configs/lunar_isle.loc	medium	placed Lunar Isle squares 32_60/32_61
-loc	16819	loc_16819	areas/area_lunar_isle	configs/lunar_isle.loc	medium	placed Lunar Isle squares 32_60/32_61
-loc	16820	loc_16820	areas/area_lunar_isle	configs/lunar_isle.loc	medium	placed Lunar Isle squares 32_60/32_61
-loc	16821	loc_16821	areas/area_lunar_isle	configs/lunar_isle.loc	medium	placed Lunar Isle squares 32_60/32_61
-loc	16822	loc_16822	areas/area_lunar_isle	configs/lunar_isle.loc	medium	placed Lunar Isle squares 32_60/32_61
-loc	16823	loc_16823	areas/area_lunar_isle	configs/lunar_isle.loc	medium	placed Lunar Isle squares 32_60/32_61
-loc	16824	loc_16824	areas/area_lunar_isle	configs/lunar_isle.loc	medium	placed Lunar Isle squares 32_60/32_61
-loc	16825	loc_16825	areas/area_lunar_isle	configs/lunar_isle.loc	medium	placed Lunar Isle squares 32_60/32_61
-loc	16826	loc_16826	areas/area_lunar_isle	configs/lunar_isle.loc	medium	placed Lunar Isle squares 32_60/32_61
-loc	16830	loc_16830	quests/quest_lunardiplomacy	configs/lunardiplomacy.loc	high	ejector platform; names lunardiplomacy
-loc	16832	loc_16832	quests/quest_lunardiplomacy	configs/lunardiplomacy.loc	high	ejector platform; names lunardiplomacy
-loc	16834	loc_16834	quests/quest_lunardiplomacy	configs/lunardiplomacy.loc	high	ejector platform; names lunardiplomacy
-loc	16836	loc_16836	quests/quest_lunardiplomacy	configs/lunardiplomacy.loc	high	ejector platform; names lunardiplomacy
-loc	16838	loc_16838	quests/quest_lunardiplomacy	configs/lunardiplomacy.loc	high	ejector platform; names lunardiplomacy
-loc	16840	loc_16840	quests/quest_lunardiplomacy	configs/lunardiplomacy.loc	high	ejector platform; names lunardiplomacy
-loc	16842	loc_16842	quests/quest_lunardiplomacy	configs/lunardiplomacy.loc	high	ejector platform; names lunardiplomacy
-loc	16892	loc_16892	quests/quest_lunardiplomacy	configs/lunardiplomacy.loc	medium	quest_lunar ids; Lunar Isle squares
-loc	16895	loc_16895	quests/quest_lunardiplomacy	configs/lunardiplomacy.loc	medium	quest_lunar ids; Lunar Isle squares
-loc	16898	loc_16898	quests/quest_lunardiplomacy	configs/lunardiplomacy.loc	medium	quest_lunar ids; Lunar Isle squares
-loc	16904	loc_16904	quests/quest_lunardiplomacy	configs/lunardiplomacy.loc	medium	quest_lunar ids; Lunar Isle squares
-loc	16905	loc_16905	quests/quest_lunardiplomacy	configs/lunardiplomacy.loc	medium	quest_lunar ids; Lunar Isle squares
-loc	16907	loc_16907	quests/quest_lunardiplomacy	configs/lunardiplomacy.loc	medium	quest_lunar ids; Lunar Isle squares
-loc	16909	loc_16909	quests/quest_lunardiplomacy	configs/lunardiplomacy.loc	medium	quest_lunar ids; Lunar Isle squares
-loc	16910	loc_16910	quests/quest_lunardiplomacy	configs/lunardiplomacy.loc	medium	quest_lunar ids; Lunar Isle squares
-loc	16911	loc_16911	quests/quest_lunardiplomacy	configs/lunardiplomacy.loc	medium	quest_lunar ids; Lunar Isle squares
-loc	16912	loc_16912	quests/quest_lunardiplomacy	configs/lunardiplomacy.loc	medium	quest_lunar ids; Lunar Isle squares
-loc	16913	loc_16913	quests/quest_lunardiplomacy	configs/lunardiplomacy.loc	medium	quest_lunar ids; Lunar Isle squares
-loc	16914	loc_16914	quests/quest_lunardiplomacy	configs/lunardiplomacy.loc	medium	quest_lunar ids; Lunar Isle squares
-loc	16915	loc_16915	quests/quest_lunardiplomacy	configs/lunardiplomacy.loc	medium	quest_lunar ids; Lunar Isle squares
-loc	16916	loc_16916	quests/quest_lunardiplomacy	configs/lunardiplomacy.loc	medium	quest_lunar ids; Lunar Isle squares
-loc	16917	loc_16917	quests/quest_lunardiplomacy	configs/lunardiplomacy.loc	medium	quest_lunar ids; Lunar Isle squares
-loc	16918	loc_16918	quests/quest_lunardiplomacy	configs/lunardiplomacy.loc	medium	quest_lunar ids; Lunar Isle squares
-loc	16919	loc_16919	quests/quest_lunardiplomacy	configs/lunardiplomacy.loc	medium	quest_lunar ids; Lunar Isle squares
-loc	16920	loc_16920	quests/quest_lunardiplomacy	configs/lunardiplomacy.loc	medium	quest_lunar ids; Lunar Isle squares
-loc	16921	loc_16921	quests/quest_lunardiplomacy	configs/lunardiplomacy.loc	medium	quest_lunar ids; Lunar Isle squares
-loc	16922	loc_16922	quests/quest_lunardiplomacy	configs/lunardiplomacy.loc	medium	quest_lunar ids; Lunar Isle squares
-loc	16923	loc_16923	quests/quest_lunardiplomacy	configs/lunardiplomacy.loc	medium	quest_lunar ids; Lunar Isle squares
-loc	16924	loc_16924	quests/quest_lunardiplomacy	configs/lunardiplomacy.loc	medium	quest_lunar ids; Lunar Isle squares
-loc	16925	loc_16925	quests/quest_lunardiplomacy	configs/lunardiplomacy.loc	medium	quest_lunar ids; Lunar Isle squares
-loc	16926	loc_16926	quests/quest_lunardiplomacy	configs/lunardiplomacy.loc	medium	quest_lunar ids; Lunar Isle squares
-loc	16927	loc_16927	quests/quest_lunardiplomacy	configs/lunardiplomacy.loc	medium	quest_lunar ids; Lunar Isle squares
-loc	16928	loc_16928	quests/quest_lunardiplomacy	configs/lunardiplomacy.loc	medium	quest_lunar ids; Lunar Isle squares
-loc	16929	loc_16929	quests/quest_lunardiplomacy	configs/lunardiplomacy.loc	medium	quest_lunar ids; Lunar Isle squares
-loc	16930	loc_16930	quests/quest_lunardiplomacy	configs/lunardiplomacy.loc	medium	quest_lunar ids; Lunar Isle squares
-loc	16931	loc_16931	quests/quest_lunardiplomacy	configs/lunardiplomacy.loc	medium	quest_lunar ids; Lunar Isle squares
-loc	16932	loc_16932	quests/quest_lunardiplomacy	configs/lunardiplomacy.loc	medium	quest_lunar ids; Lunar Isle squares
-loc	16933	loc_16933	quests/quest_lunardiplomacy	configs/lunardiplomacy.loc	medium	quest_lunar ids; Lunar Isle squares
-loc	16934	loc_16934	quests/quest_lunardiplomacy	configs/lunardiplomacy.loc	medium	quest_lunar ids; Lunar Isle squares
-loc	16935	loc_16935	quests/quest_lunardiplomacy	configs/lunardiplomacy.loc	medium	quest_lunar ids; Lunar Isle squares
-loc	16936	loc_16936	quests/quest_lunardiplomacy	configs/lunardiplomacy.loc	medium	quest_lunar ids; Lunar Isle squares
-loc	16937	loc_16937	quests/quest_lunardiplomacy	configs/lunardiplomacy.loc	medium	quest_lunar ids; Lunar Isle squares
-loc	16940	loc_16940	quests/quest_lunardiplomacy	configs/lunardiplomacy.loc	medium	quest_lunar ids; Lunar Isle squares
-loc	16942	loc_16942	quests/quest_lunardiplomacy	configs/lunardiplomacy.loc	medium	quest_lunar ids; Lunar Isle squares
-loc	16943	loc_16943	quests/quest_lunardiplomacy	configs/lunardiplomacy.loc	medium	quest_lunar ids; Lunar Isle squares
-loc	16949	loc_16949	areas/area_lunar_isle	configs/lunar_isle.loc	low	lunar scenery; near ids ladders
-loc	16963	loc_16963	areas/area_lunar_isle	configs/lunar_isle.loc	low	lunar scenery; near ids ladders
-loc	16965	loc_16965	areas/area_lunar_isle	configs/lunar_isle.loc	low	lunar scenery; near ids ladders
-loc	16966	loc_16966	areas/area_lunar_isle	configs/lunar_isle.loc	low	lunar scenery; near ids ladders
-loc	16967	loc_16967	areas/area_lunar_isle	configs/lunar_isle.loc	low	lunar scenery; near ids ladders
-loc	16976	loc_16976	quests/quest_lunardiplomacy	configs/lunardiplomacy.loc	low	near quest_lunar ids; lunar squares
-loc	16977	loc_16977	quests/quest_lunardiplomacy	configs/lunardiplomacy.loc	low	near quest_lunar ids; lunar squares
-loc	16982	loc_16982	quests/quest_lunardiplomacy	configs/lunardiplomacy.loc	low	near quest_lunar ids; lunar squares
-loc	16984	loc_16984	quests/quest_lunardiplomacy	configs/lunardiplomacy.loc	low	near quest_lunar ids; lunar squares
-loc	16985	loc_16985	quests/quest_lunardiplomacy	configs/lunardiplomacy.loc	low	near quest_lunar ids; lunar squares
-loc	16986	loc_16986	quests/quest_lunardiplomacy	configs/lunardiplomacy.loc	low	near quest_lunar ids; lunar squares
-loc	16987	loc_16987	quests/quest_lunardiplomacy	configs/lunardiplomacy.loc	low	near quest_lunar ids; lunar squares
-loc	16988	loc_16988	quests/quest_lunardiplomacy	configs/lunardiplomacy.loc	low	near quest_lunar ids; lunar squares
-loc	16989	loc_16989	quests/quest_lunardiplomacy	configs/lunardiplomacy.loc	low	near quest_lunar ids; lunar squares
-loc	16991	loc_16991	quests/quest_lunardiplomacy	configs/lunardiplomacy.loc	low	near quest_lunar ids; lunar squares
-loc	16992	loc_16992	quests/quest_lunardiplomacy	configs/lunardiplomacy.loc	low	near quest_lunar ids; lunar squares
-loc	16993	loc_16993	quests/quest_lunardiplomacy	configs/lunardiplomacy.loc	low	near quest_lunar ids; lunar squares
-loc	16997	loc_16997	quests/quest_lunardiplomacy	configs/lunardiplomacy.loc	low	near quest_lunar ids; lunar squares
-loc	17000	loc_17000	skill_mining	configs/rocks.loc	medium	mineable rocks; mining skill
-loc	17001	loc_17001	skill_mining	configs/rocks.loc	medium	mineable rocks; mining skill
-loc	17002	loc_17002	skill_mining	configs/rocks.loc	medium	mineable rocks; mining skill
-loc	17003	loc_17003	skill_mining	configs/rocks.loc	medium	mineable rocks; mining skill
-loc	17004	loc_17004	skill_mining	configs/rocks.loc	medium	mineable rocks; mining skill
-loc	17005	loc_17005	skill_mining	configs/rocks.loc	medium	mineable rocks; mining skill
-loc	17006	loc_17006	skill_mining	configs/rocks.loc	medium	mineable rocks; mining skill
-loc	17011	loc_17011	areas/area_lunar_isle	configs/lunar_isle.loc	medium	pillar placed Lunar Isle
-loc	17012	loc_17012	areas/area_lunar_isle	configs/lunar_isle.loc	medium	pillar placed Lunar Isle
-loc	17013	loc_17013	areas/area_lunar_isle	configs/lunar_isle.loc	medium	pillar placed Lunar Isle
-loc	17014	loc_17014	areas/area_lunar_isle	configs/lunar_isle.loc	medium	pillar placed Lunar Isle
-loc	17015	loc_17015	quests/quest_lunardiplomacy	configs/lunardiplomacy.loc	low	names lunardiplomacy records
-loc	17016	loc_17016	quests/quest_lunardiplomacy	configs/lunardiplomacy.loc	low	names lunardiplomacy records
-loc	17017	loc_17017	quests/quest_lunardiplomacy	configs/lunardiplomacy.loc	low	names lunardiplomacy records
-loc	17018	loc_17018	quests/quest_lunardiplomacy	configs/lunardiplomacy.loc	low	names lunardiplomacy records
-loc	17019	loc_17019	quests/quest_lunardiplomacy	configs/lunardiplomacy.loc	low	names lunardiplomacy records
-loc	17020	loc_17020	quests/quest_lunardiplomacy	configs/lunardiplomacy.loc	low	names lunardiplomacy records
-loc	17021	loc_17021	quests/quest_lunardiplomacy	configs/lunardiplomacy.loc	low	names lunardiplomacy records
-loc	17022	loc_17022	quests/quest_lunardiplomacy	configs/lunardiplomacy.loc	low	names lunardiplomacy records
-loc	17023	loc_17023	quests/quest_lunardiplomacy	configs/lunardiplomacy.loc	low	names lunardiplomacy records
-loc	17024	loc_17024	quests/quest_lunardiplomacy	configs/lunardiplomacy.loc	low	names lunardiplomacy records
-loc	17025	loc_17025	areas/area_lunar_isle	configs/lunar_isle.loc	medium	lunar brazier anim; Lunar Isle
-loc	17029	loc_17029	areas/area_keldagrim	configs/keldagrim.loc	low	near xbows keldagrim ids
-loc	17030	loc_17030	general	configs/scenery.loc	low	many areas, no name
-loc	17032	loc_17032	areas/area_keldagrim	configs/keldagrim.loc	medium	Keldagrim underground; xbows ids
-loc	17047	loc_17047	skill_agility	configs/agility.loc	medium	grapple wall; xbows agility ids
-loc	17049	loc_17049	skill_agility	configs/agility.loc	medium	grapple wall; xbows agility ids
-loc	17050	loc_17050	skill_agility	configs/agility.loc	medium	grapple wall; xbows agility ids
-loc	17053	loc_17053	skill_agility	configs/agility.loc	medium	grapple wall; xbows agility ids
-loc	17054	loc_17054	skill_agility	configs/agility.loc	medium	grapple wall; xbows agility ids
-loc	17055	loc_17055	skill_agility	configs/agility.loc	medium	grapple wall; xbows agility ids
-loc	17079	loc_17079	skill_agility	configs/agility.loc	low	catherby; near xbows grapple ids
-loc	17082	loc_17082	quests/quest_regicide	configs/quest_regicide.loc	low	near xbows_regicide ids
-loc	17083	loc_17083	quests/quest_regicide	configs/quest_regicide.loc	low	near xbows_regicide ids
-loc	17084	loc_17084	quests/quest_regicide	configs/quest_regicide.loc	low	near xbows_regicide ids
-loc	17085	loc_17085	quests/quest_regicide	configs/quest_regicide.loc	low	near xbows_regicide ids
-loc	17086	loc_17086	quests/quest_regicide	configs/quest_regicide.loc	low	near xbows_regicide ids
-loc	17087	loc_17087	quests/quest_regicide	configs/quest_regicide.loc	low	near xbows_regicide ids
-loc	17088	loc_17088	areas/area_yanille	configs/yanille.loc	low	placed Yanille squares
-loc	17095	loc_17095	areas/area_varrock	configs/varrock.loc	medium	shelf placed Varrock
-loc	17096	loc_17096	areas/area_varrock	configs/varrock.loc	medium	shelf placed Varrock
-loc	17097	loc_17097	areas/area_varrock	configs/varrock.loc	medium	shelf placed Varrock
-loc	17102	loc_17102	minigames/minigame_pestcontrol	configs/pestcontrol.loc	medium	square 41_41 pest ids
-loc	17103	loc_17103	minigames/minigame_pestcontrol	configs/pestcontrol.loc	medium	square 41_41 pest ids
-loc	17104	loc_17104	minigames/minigame_pestcontrol	configs/pestcontrol.loc	medium	square 41_41 pest ids
-loc	17107	loc_17107	minigames/minigame_pestcontrol	configs/pestcontrol.loc	medium	square 41_41 pest ids
-loc	17108	loc_17108	minigames/minigame_pestcontrol	configs/pestcontrol.loc	medium	square 41_41 pest ids
-loc	17109	loc_17109	minigames/minigame_pestcontrol	configs/pestcontrol.loc	medium	square 41_41 pest ids
-loc	17110	loc_17110	minigames/minigame_pestcontrol	configs/pestcontrol.loc	medium	square 41_41 pest ids
-loc	17111	loc_17111	minigames/minigame_pestcontrol	configs/pestcontrol.loc	medium	square 41_41 pest ids
-loc	17112	loc_17112	minigames/minigame_pestcontrol	configs/pestcontrol.loc	medium	square 41_41 pest ids
-loc	17113	loc_17113	minigames/minigame_pestcontrol	configs/pestcontrol.loc	medium	square 41_41 pest ids
-loc	17123	loc_17123	areas/area_yanille	configs/yanille.loc	medium	placed Yanille
-loc	17124	loc_17124	areas/area_gnome	configs/gnome.loc	medium	placed Gnome Stronghold 38_54
-loc	17138	loc_17138	areas/area_gnome	configs/gnome.loc	medium	placed Gnome Stronghold 38_54
-loc	17139	loc_17139	areas/area_gnome	configs/gnome.loc	medium	placed Gnome Stronghold 38_54
-loc	17147	loc_17147	areas/monastery	configs/monastery.loc	high	placed Monastery; dk ids
-loc	17154	loc_17154	areas/monastery	configs/monastery.loc	high	placed Monastery; dk ids
-loc	17156	loc_17156	areas/monastery	configs/monastery.loc	high	placed Monastery; dk ids
-loc	17157	loc_17157	areas/monastery	configs/monastery.loc	high	placed Monastery; dk ids
-loc	17163	loc_17163	areas/monastery	configs/monastery.loc	high	placed Monastery; dk ids
-loc	17164	loc_17164	quests/quest_theeyesofglouphrie	configs/theeyesofglouphrie.loc	low	squares 29_79; eyeglo ids near
-loc	17165	loc_17165	quests/quest_theeyesofglouphrie	configs/theeyesofglouphrie.loc	low	squares 29_79; eyeglo ids near
-loc	17166	loc_17166	quests/quest_theeyesofglouphrie	configs/theeyesofglouphrie.loc	low	squares 29_79; eyeglo ids near
-loc	17167	loc_17167	quests/quest_theeyesofglouphrie	configs/theeyesofglouphrie.loc	low	squares 29_79; eyeglo ids near
-loc	17168	loc_17168	quests/quest_theeyesofglouphrie	configs/theeyesofglouphrie.loc	low	squares 29_79; eyeglo ids near
-loc	17169	loc_17169	quests/quest_theeyesofglouphrie	configs/theeyesofglouphrie.loc	low	squares 29_79; eyeglo ids near
-loc	17170	loc_17170	quests/quest_theeyesofglouphrie	configs/theeyesofglouphrie.loc	low	squares 29_79; eyeglo ids near
-loc	17171	loc_17171	quests/quest_theeyesofglouphrie	configs/theeyesofglouphrie.loc	low	squares 29_79; eyeglo ids near
-loc	17172	loc_17172	quests/quest_theeyesofglouphrie	configs/theeyesofglouphrie.loc	low	squares 29_79; eyeglo ids near
-loc	17173	loc_17173	quests/quest_theeyesofglouphrie	configs/theeyesofglouphrie.loc	low	squares 29_79; eyeglo ids near
-loc	17174	loc_17174	quests/quest_theeyesofglouphrie	configs/theeyesofglouphrie.loc	low	squares 29_79; eyeglo ids near
-loc	17175	loc_17175	quests/quest_theeyesofglouphrie	configs/theeyesofglouphrie.loc	low	squares 29_79; eyeglo ids near
-loc	17176	loc_17176	quests/quest_theeyesofglouphrie	configs/theeyesofglouphrie.loc	low	squares 29_79; eyeglo ids near
-loc	17177	loc_17177	quests/quest_theeyesofglouphrie	configs/theeyesofglouphrie.loc	low	squares 29_79; eyeglo ids near
-loc	17178	loc_17178	quests/quest_theeyesofglouphrie	configs/theeyesofglouphrie.loc	low	squares 29_79; eyeglo ids near
-loc	17179	loc_17179	quests/quest_theeyesofglouphrie	configs/theeyesofglouphrie.loc	low	squares 29_79; eyeglo ids near
-loc	17180	loc_17180	quests/quest_theeyesofglouphrie	configs/theeyesofglouphrie.loc	low	squares 29_79; eyeglo ids near
-loc	17181	loc_17181	quests/quest_theeyesofglouphrie	configs/theeyesofglouphrie.loc	low	squares 29_79; eyeglo ids near
-loc	17182	loc_17182	quests/quest_theeyesofglouphrie	configs/theeyesofglouphrie.loc	low	squares 29_79; eyeglo ids near
-loc	17183	loc_17183	quests/quest_theeyesofglouphrie	configs/theeyesofglouphrie.loc	low	squares 29_79; eyeglo ids near
-loc	17184	loc_17184	quests/quest_theeyesofglouphrie	configs/theeyesofglouphrie.loc	low	squares 29_79; eyeglo ids near
-loc	17185	loc_17185	quests/quest_theeyesofglouphrie	configs/theeyesofglouphrie.loc	low	squares 29_79; eyeglo ids near
-loc	17186	loc_17186	quests/quest_theeyesofglouphrie	configs/theeyesofglouphrie.loc	low	squares 29_79; eyeglo ids near
-loc	17187	loc_17187	quests/quest_theeyesofglouphrie	configs/theeyesofglouphrie.loc	low	squares 29_79; eyeglo ids near
+loc	16647	loc_16647	areas/area_lunar_isle	lunar_isle.loc	low	lunar ids; ladder-linked square 36_161
+loc	16648	loc_16648	areas/area_lunar_isle	lunar_isle.loc	low	lunar ids; ladder-linked square 36_161
+loc	16650	loc_16650	areas/area_lunar_isle	lunar_isle.loc	low	lunar ids; ladder-linked square 36_161
+loc	16651	loc_16651	areas/area_lunar_isle	lunar_isle.loc	low	lunar ids; ladder-linked square 36_161
+loc	16652	loc_16652	areas/area_lunar_isle	lunar_isle.loc	low	lunar ids; ladder-linked square 36_161
+loc	16653	loc_16653	areas/area_lunar_isle	lunar_isle.loc	low	lunar ids; ladder-linked square 36_161
+loc	16654	loc_16654	areas/area_lunar_isle	lunar_isle.loc	low	lunar ids; ladder-linked square 36_161
+loc	16661	loc_16661	areas/area_lunar_isle	lunar_isle.loc	low	lunar ids; ladder-linked square 36_161
+loc	16662	loc_16662	areas/area_lunar_isle	lunar_isle.loc	low	lunar ids; ladder-linked square 36_161
+loc	16667	loc_16667	areas/area_lunar_isle	lunar_isle.loc	low	lunar ids; ladder-linked square 36_161
+loc	16671	loc_16671	areas/area_lunar_isle	lunar_isle.loc	low	lunar ids; ladder-linked square 36_161
+loc	16673	loc_16673	areas/area_lunar_isle	lunar_isle.loc	low	lunar ids; ladder-linked square 36_161
+loc	16676	loc_16676	areas/area_lunar_isle	lunar_isle.loc	medium	lunar ids; Lunar Isle squares
+loc	16677	loc_16677	areas/area_lunar_isle	lunar_isle.loc	medium	lunar ids; Lunar Isle squares
+loc	16678	loc_16678	areas/area_lunar_isle	lunar_isle.loc	medium	lunar ids; Lunar Isle squares
+loc	16681	loc_16681	areas/area_lunar_isle	lunar_isle.loc	medium	lunar ids; Lunar Isle squares
+loc	16682	loc_16682	areas/area_lunar_isle	lunar_isle.loc	medium	lunar ids; Lunar Isle squares
+loc	16683	loc_16683	areas/area_lunar_isle	lunar_isle.loc	medium	lunar ids; Lunar Isle squares
+loc	16684	loc_16684	skill_mining	rocks.loc	medium	mineable rocks; mining skill
+loc	16690	loc_16690	areas/area_lunar_isle	lunar_isle.loc	medium	placed Lunar Isle squares 32_60/32_61
+loc	16694	loc_16694	areas/area_lunar_isle	lunar_isle.loc	medium	placed Lunar Isle squares 32_60/32_61
+loc	16698	loc_16698	areas/area_lunar_isle	lunar_isle.loc	medium	placed Lunar Isle squares 32_60/32_61
+loc	16699	loc_16699	areas/area_lunar_isle	lunar_isle.loc	medium	placed Lunar Isle squares 32_60/32_61
+loc	16709	loc_16709	areas/area_lunar_isle	lunar_isle.loc	medium	placed Lunar Isle squares 32_60/32_61
+loc	16710	loc_16710	areas/area_lunar_isle	lunar_isle.loc	medium	placed Lunar Isle squares 32_60/32_61
+loc	16711	loc_16711	areas/area_lunar_isle	lunar_isle.loc	medium	placed Lunar Isle squares 32_60/32_61
+loc	16712	loc_16712	areas/area_lunar_isle	lunar_isle.loc	medium	placed Lunar Isle squares 32_60/32_61
+loc	16713	loc_16713	areas/area_lunar_isle	lunar_isle.loc	medium	placed Lunar Isle squares 32_60/32_61
+loc	16716	loc_16716	areas/area_lunar_isle	lunar_isle.loc	medium	placed Lunar Isle squares 32_60/32_61
+loc	16717	loc_16717	areas/area_lunar_isle	lunar_isle.loc	medium	placed Lunar Isle squares 32_60/32_61
+loc	16718	loc_16718	areas/area_lunar_isle	lunar_isle.loc	medium	placed Lunar Isle squares 32_60/32_61
+loc	16722	loc_16722	areas/area_lunar_isle	lunar_isle.loc	medium	placed Lunar Isle squares 32_60/32_61
+loc	16723	loc_16723	areas/area_lunar_isle	lunar_isle.loc	medium	placed Lunar Isle squares 32_60/32_61
+loc	16724	loc_16724	areas/area_lunar_isle	lunar_isle.loc	medium	placed Lunar Isle squares 32_60/32_61
+loc	16725	loc_16725	areas/area_lunar_isle	lunar_isle.loc	medium	placed Lunar Isle squares 32_60/32_61
+loc	16726	loc_16726	areas/area_lunar_isle	lunar_isle.loc	medium	placed Lunar Isle squares 32_60/32_61
+loc	16727	loc_16727	areas/area_lunar_isle	lunar_isle.loc	medium	placed Lunar Isle squares 32_60/32_61
+loc	16728	loc_16728	areas/area_lunar_isle	lunar_isle.loc	medium	placed Lunar Isle squares 32_60/32_61
+loc	16746	loc_16746	areas/area_lunar_isle	lunar_isle.loc	medium	placed Lunar Isle squares 32_60/32_61
+loc	16747	loc_16747	areas/area_lunar_isle	lunar_isle.loc	medium	placed Lunar Isle squares 32_60/32_61
+loc	16748	loc_16748	areas/area_lunar_isle	lunar_isle.loc	medium	placed Lunar Isle squares 32_60/32_61
+loc	16749	loc_16749	areas/area_lunar_isle	lunar_isle.loc	medium	placed Lunar Isle squares 32_60/32_61
+loc	16750	loc_16750	areas/area_lunar_isle	lunar_isle.loc	medium	placed Lunar Isle squares 32_60/32_61
+loc	16751	loc_16751	areas/area_lunar_isle	lunar_isle.loc	medium	placed Lunar Isle squares 32_60/32_61
+loc	16752	loc_16752	areas/area_lunar_isle	lunar_isle.loc	medium	placed Lunar Isle squares 32_60/32_61
+loc	16753	loc_16753	areas/area_lunar_isle	lunar_isle.loc	medium	placed Lunar Isle squares 32_60/32_61
+loc	16754	loc_16754	areas/area_lunar_isle	lunar_isle.loc	medium	placed Lunar Isle squares 32_60/32_61
+loc	16755	loc_16755	areas/area_lunar_isle	lunar_isle.loc	medium	placed Lunar Isle squares 32_60/32_61
+loc	16756	loc_16756	areas/area_lunar_isle	lunar_isle.loc	medium	placed Lunar Isle squares 32_60/32_61
+loc	16757	loc_16757	areas/area_lunar_isle	lunar_isle.loc	medium	placed Lunar Isle squares 32_60/32_61
+loc	16758	loc_16758	areas/area_lunar_isle	lunar_isle.loc	medium	placed Lunar Isle squares 32_60/32_61
+loc	16759	loc_16759	areas/area_lunar_isle	lunar_isle.loc	medium	placed Lunar Isle squares 32_60/32_61
+loc	16760	loc_16760	areas/area_lunar_isle	lunar_isle.loc	medium	placed Lunar Isle squares 32_60/32_61
+loc	16761	loc_16761	areas/area_lunar_isle	lunar_isle.loc	medium	placed Lunar Isle squares 32_60/32_61
+loc	16762	loc_16762	areas/area_lunar_isle	lunar_isle.loc	medium	placed Lunar Isle squares 32_60/32_61
+loc	16763	loc_16763	areas/area_lunar_isle	lunar_isle.loc	medium	placed Lunar Isle squares 32_60/32_61
+loc	16764	loc_16764	areas/area_lunar_isle	lunar_isle.loc	medium	placed Lunar Isle squares 32_60/32_61
+loc	16765	loc_16765	areas/area_lunar_isle	lunar_isle.loc	medium	placed Lunar Isle squares 32_60/32_61
+loc	16766	loc_16766	areas/area_lunar_isle	lunar_isle.loc	medium	placed Lunar Isle squares 32_60/32_61
+loc	16767	loc_16767	areas/area_lunar_isle	lunar_isle.loc	medium	placed Lunar Isle squares 32_60/32_61
+loc	16768	loc_16768	areas/area_lunar_isle	lunar_isle.loc	medium	placed Lunar Isle squares 32_60/32_61
+loc	16769	loc_16769	areas/area_lunar_isle	lunar_isle.loc	medium	placed Lunar Isle squares 32_60/32_61
+loc	16770	loc_16770	areas/area_lunar_isle	lunar_isle.loc	medium	placed Lunar Isle squares 32_60/32_61
+loc	16771	loc_16771	areas/area_lunar_isle	lunar_isle.loc	medium	placed Lunar Isle squares 32_60/32_61
+loc	16772	loc_16772	areas/area_lunar_isle	lunar_isle.loc	medium	placed Lunar Isle squares 32_60/32_61
+loc	16773	loc_16773	areas/area_lunar_isle	lunar_isle.loc	medium	placed Lunar Isle squares 32_60/32_61
+loc	16775	loc_16775	areas/area_lunar_isle	lunar_isle.loc	medium	placed Lunar Isle squares 32_60/32_61
+loc	16780	loc_16780	areas/area_lunar_isle	lunar_isle.loc	medium	placed Lunar Isle squares 32_60/32_61
+loc	16781	loc_16781	areas/area_lunar_isle	lunar_isle.loc	medium	placed Lunar Isle squares 32_60/32_61
+loc	16782	loc_16782	areas/area_lunar_isle	lunar_isle.loc	medium	placed Lunar Isle squares 32_60/32_61
+loc	16783	loc_16783	areas/area_lunar_isle	lunar_isle.loc	medium	placed Lunar Isle squares 32_60/32_61
+loc	16784	loc_16784	areas/area_lunar_isle	lunar_isle.loc	medium	placed Lunar Isle squares 32_60/32_61
+loc	16785	loc_16785	areas/area_lunar_isle	lunar_isle.loc	medium	placed Lunar Isle squares 32_60/32_61
+loc	16787	loc_16787	areas/area_lunar_isle	lunar_isle.loc	medium	placed Lunar Isle squares 32_60/32_61
+loc	16788	loc_16788	areas/area_lunar_isle	lunar_isle.loc	medium	placed Lunar Isle squares 32_60/32_61
+loc	16790	loc_16790	areas/area_lunar_isle	lunar_isle.loc	medium	placed Lunar Isle squares 32_60/32_61
+loc	16791	loc_16791	areas/area_lunar_isle	lunar_isle.loc	medium	placed Lunar Isle squares 32_60/32_61
+loc	16792	loc_16792	areas/area_lunar_isle	lunar_isle.loc	medium	placed Lunar Isle squares 32_60/32_61
+loc	16793	loc_16793	areas/area_lunar_isle	lunar_isle.loc	medium	placed Lunar Isle squares 32_60/32_61
+loc	16794	loc_16794	areas/area_lunar_isle	lunar_isle.loc	medium	placed Lunar Isle squares 32_60/32_61
+loc	16795	loc_16795	areas/area_lunar_isle	lunar_isle.loc	medium	placed Lunar Isle squares 32_60/32_61
+loc	16796	loc_16796	areas/area_lunar_isle	lunar_isle.loc	medium	placed Lunar Isle squares 32_60/32_61
+loc	16797	loc_16797	areas/area_lunar_isle	lunar_isle.loc	medium	placed Lunar Isle squares 32_60/32_61
+loc	16798	loc_16798	areas/area_lunar_isle	lunar_isle.loc	medium	placed Lunar Isle squares 32_60/32_61
+loc	16799	loc_16799	areas/area_lunar_isle	lunar_isle.loc	medium	placed Lunar Isle squares 32_60/32_61
+loc	16800	loc_16800	areas/area_lunar_isle	lunar_isle.loc	medium	placed Lunar Isle squares 32_60/32_61
+loc	16801	loc_16801	areas/area_lunar_isle	lunar_isle.loc	medium	placed Lunar Isle squares 32_60/32_61
+loc	16802	loc_16802	areas/area_lunar_isle	lunar_isle.loc	medium	placed Lunar Isle squares 32_60/32_61
+loc	16803	loc_16803	areas/area_lunar_isle	lunar_isle.loc	medium	placed Lunar Isle squares 32_60/32_61
+loc	16804	loc_16804	areas/area_lunar_isle	lunar_isle.loc	medium	placed Lunar Isle squares 32_60/32_61
+loc	16807	loc_16807	areas/area_lunar_isle	lunar_isle.loc	medium	placed Lunar Isle squares 32_60/32_61
+loc	16816	loc_16816	areas/area_lunar_isle	lunar_isle.loc	medium	placed Lunar Isle squares 32_60/32_61
+loc	16817	loc_16817	areas/area_lunar_isle	lunar_isle.loc	medium	placed Lunar Isle squares 32_60/32_61
+loc	16818	loc_16818	areas/area_lunar_isle	lunar_isle.loc	medium	placed Lunar Isle squares 32_60/32_61
+loc	16819	loc_16819	areas/area_lunar_isle	lunar_isle.loc	medium	placed Lunar Isle squares 32_60/32_61
+loc	16820	loc_16820	areas/area_lunar_isle	lunar_isle.loc	medium	placed Lunar Isle squares 32_60/32_61
+loc	16821	loc_16821	areas/area_lunar_isle	lunar_isle.loc	medium	placed Lunar Isle squares 32_60/32_61
+loc	16822	loc_16822	areas/area_lunar_isle	lunar_isle.loc	medium	placed Lunar Isle squares 32_60/32_61
+loc	16823	loc_16823	areas/area_lunar_isle	lunar_isle.loc	medium	placed Lunar Isle squares 32_60/32_61
+loc	16824	loc_16824	areas/area_lunar_isle	lunar_isle.loc	medium	placed Lunar Isle squares 32_60/32_61
+loc	16825	loc_16825	areas/area_lunar_isle	lunar_isle.loc	medium	placed Lunar Isle squares 32_60/32_61
+loc	16826	loc_16826	areas/area_lunar_isle	lunar_isle.loc	medium	placed Lunar Isle squares 32_60/32_61
+loc	16830	loc_16830	quests/quest_lunardiplomacy	lunardiplomacy.loc	high	ejector platform; names lunardiplomacy
+loc	16832	loc_16832	quests/quest_lunardiplomacy	lunardiplomacy.loc	high	ejector platform; names lunardiplomacy
+loc	16834	loc_16834	quests/quest_lunardiplomacy	lunardiplomacy.loc	high	ejector platform; names lunardiplomacy
+loc	16836	loc_16836	quests/quest_lunardiplomacy	lunardiplomacy.loc	high	ejector platform; names lunardiplomacy
+loc	16838	loc_16838	quests/quest_lunardiplomacy	lunardiplomacy.loc	high	ejector platform; names lunardiplomacy
+loc	16840	loc_16840	quests/quest_lunardiplomacy	lunardiplomacy.loc	high	ejector platform; names lunardiplomacy
+loc	16842	loc_16842	quests/quest_lunardiplomacy	lunardiplomacy.loc	high	ejector platform; names lunardiplomacy
+loc	16892	loc_16892	quests/quest_lunardiplomacy	lunardiplomacy.loc	medium	quest_lunar ids; Lunar Isle squares
+loc	16895	loc_16895	quests/quest_lunardiplomacy	lunardiplomacy.loc	medium	quest_lunar ids; Lunar Isle squares
+loc	16898	loc_16898	quests/quest_lunardiplomacy	lunardiplomacy.loc	medium	quest_lunar ids; Lunar Isle squares
+loc	16904	loc_16904	quests/quest_lunardiplomacy	lunardiplomacy.loc	medium	quest_lunar ids; Lunar Isle squares
+loc	16905	loc_16905	quests/quest_lunardiplomacy	lunardiplomacy.loc	medium	quest_lunar ids; Lunar Isle squares
+loc	16907	loc_16907	quests/quest_lunardiplomacy	lunardiplomacy.loc	medium	quest_lunar ids; Lunar Isle squares
+loc	16909	loc_16909	quests/quest_lunardiplomacy	lunardiplomacy.loc	medium	quest_lunar ids; Lunar Isle squares
+loc	16910	loc_16910	quests/quest_lunardiplomacy	lunardiplomacy.loc	medium	quest_lunar ids; Lunar Isle squares
+loc	16911	loc_16911	quests/quest_lunardiplomacy	lunardiplomacy.loc	medium	quest_lunar ids; Lunar Isle squares
+loc	16912	loc_16912	quests/quest_lunardiplomacy	lunardiplomacy.loc	medium	quest_lunar ids; Lunar Isle squares
+loc	16913	loc_16913	quests/quest_lunardiplomacy	lunardiplomacy.loc	medium	quest_lunar ids; Lunar Isle squares
+loc	16914	loc_16914	quests/quest_lunardiplomacy	lunardiplomacy.loc	medium	quest_lunar ids; Lunar Isle squares
+loc	16915	loc_16915	quests/quest_lunardiplomacy	lunardiplomacy.loc	medium	quest_lunar ids; Lunar Isle squares
+loc	16916	loc_16916	quests/quest_lunardiplomacy	lunardiplomacy.loc	medium	quest_lunar ids; Lunar Isle squares
+loc	16917	loc_16917	quests/quest_lunardiplomacy	lunardiplomacy.loc	medium	quest_lunar ids; Lunar Isle squares
+loc	16918	loc_16918	quests/quest_lunardiplomacy	lunardiplomacy.loc	medium	quest_lunar ids; Lunar Isle squares
+loc	16919	loc_16919	quests/quest_lunardiplomacy	lunardiplomacy.loc	medium	quest_lunar ids; Lunar Isle squares
+loc	16920	loc_16920	quests/quest_lunardiplomacy	lunardiplomacy.loc	medium	quest_lunar ids; Lunar Isle squares
+loc	16921	loc_16921	quests/quest_lunardiplomacy	lunardiplomacy.loc	medium	quest_lunar ids; Lunar Isle squares
+loc	16922	loc_16922	quests/quest_lunardiplomacy	lunardiplomacy.loc	medium	quest_lunar ids; Lunar Isle squares
+loc	16923	loc_16923	quests/quest_lunardiplomacy	lunardiplomacy.loc	medium	quest_lunar ids; Lunar Isle squares
+loc	16924	loc_16924	quests/quest_lunardiplomacy	lunardiplomacy.loc	medium	quest_lunar ids; Lunar Isle squares
+loc	16925	loc_16925	quests/quest_lunardiplomacy	lunardiplomacy.loc	medium	quest_lunar ids; Lunar Isle squares
+loc	16926	loc_16926	quests/quest_lunardiplomacy	lunardiplomacy.loc	medium	quest_lunar ids; Lunar Isle squares
+loc	16927	loc_16927	quests/quest_lunardiplomacy	lunardiplomacy.loc	medium	quest_lunar ids; Lunar Isle squares
+loc	16928	loc_16928	quests/quest_lunardiplomacy	lunardiplomacy.loc	medium	quest_lunar ids; Lunar Isle squares
+loc	16929	loc_16929	quests/quest_lunardiplomacy	lunardiplomacy.loc	medium	quest_lunar ids; Lunar Isle squares
+loc	16930	loc_16930	quests/quest_lunardiplomacy	lunardiplomacy.loc	medium	quest_lunar ids; Lunar Isle squares
+loc	16931	loc_16931	quests/quest_lunardiplomacy	lunardiplomacy.loc	medium	quest_lunar ids; Lunar Isle squares
+loc	16932	loc_16932	quests/quest_lunardiplomacy	lunardiplomacy.loc	medium	quest_lunar ids; Lunar Isle squares
+loc	16933	loc_16933	quests/quest_lunardiplomacy	lunardiplomacy.loc	medium	quest_lunar ids; Lunar Isle squares
+loc	16934	loc_16934	quests/quest_lunardiplomacy	lunardiplomacy.loc	medium	quest_lunar ids; Lunar Isle squares
+loc	16935	loc_16935	quests/quest_lunardiplomacy	lunardiplomacy.loc	medium	quest_lunar ids; Lunar Isle squares
+loc	16936	loc_16936	quests/quest_lunardiplomacy	lunardiplomacy.loc	medium	quest_lunar ids; Lunar Isle squares
+loc	16937	loc_16937	quests/quest_lunardiplomacy	lunardiplomacy.loc	medium	quest_lunar ids; Lunar Isle squares
+loc	16940	loc_16940	quests/quest_lunardiplomacy	lunardiplomacy.loc	medium	quest_lunar ids; Lunar Isle squares
+loc	16942	loc_16942	quests/quest_lunardiplomacy	lunardiplomacy.loc	medium	quest_lunar ids; Lunar Isle squares
+loc	16943	loc_16943	quests/quest_lunardiplomacy	lunardiplomacy.loc	medium	quest_lunar ids; Lunar Isle squares
+loc	16949	loc_16949	areas/area_lunar_isle	lunar_isle.loc	low	lunar scenery; near ids ladders
+loc	16963	loc_16963	areas/area_lunar_isle	lunar_isle.loc	low	lunar scenery; near ids ladders
+loc	16965	loc_16965	areas/area_lunar_isle	lunar_isle.loc	low	lunar scenery; near ids ladders
+loc	16966	loc_16966	areas/area_lunar_isle	lunar_isle.loc	low	lunar scenery; near ids ladders
+loc	16967	loc_16967	areas/area_lunar_isle	lunar_isle.loc	low	lunar scenery; near ids ladders
+loc	16976	loc_16976	quests/quest_lunardiplomacy	lunardiplomacy.loc	low	near quest_lunar ids; lunar squares
+loc	16977	loc_16977	quests/quest_lunardiplomacy	lunardiplomacy.loc	low	near quest_lunar ids; lunar squares
+loc	16982	loc_16982	quests/quest_lunardiplomacy	lunardiplomacy.loc	low	near quest_lunar ids; lunar squares
+loc	16984	loc_16984	quests/quest_lunardiplomacy	lunardiplomacy.loc	low	near quest_lunar ids; lunar squares
+loc	16985	loc_16985	quests/quest_lunardiplomacy	lunardiplomacy.loc	low	near quest_lunar ids; lunar squares
+loc	16986	loc_16986	quests/quest_lunardiplomacy	lunardiplomacy.loc	low	near quest_lunar ids; lunar squares
+loc	16987	loc_16987	quests/quest_lunardiplomacy	lunardiplomacy.loc	low	near quest_lunar ids; lunar squares
+loc	16988	loc_16988	quests/quest_lunardiplomacy	lunardiplomacy.loc	low	near quest_lunar ids; lunar squares
+loc	16989	loc_16989	quests/quest_lunardiplomacy	lunardiplomacy.loc	low	near quest_lunar ids; lunar squares
+loc	16991	loc_16991	quests/quest_lunardiplomacy	lunardiplomacy.loc	low	near quest_lunar ids; lunar squares
+loc	16992	loc_16992	quests/quest_lunardiplomacy	lunardiplomacy.loc	low	near quest_lunar ids; lunar squares
+loc	16993	loc_16993	quests/quest_lunardiplomacy	lunardiplomacy.loc	low	near quest_lunar ids; lunar squares
+loc	16997	loc_16997	quests/quest_lunardiplomacy	lunardiplomacy.loc	low	near quest_lunar ids; lunar squares
+loc	17000	loc_17000	skill_mining	rocks.loc	medium	mineable rocks; mining skill
+loc	17001	loc_17001	skill_mining	rocks.loc	medium	mineable rocks; mining skill
+loc	17002	loc_17002	skill_mining	rocks.loc	medium	mineable rocks; mining skill
+loc	17003	loc_17003	skill_mining	rocks.loc	medium	mineable rocks; mining skill
+loc	17004	loc_17004	skill_mining	rocks.loc	medium	mineable rocks; mining skill
+loc	17005	loc_17005	skill_mining	rocks.loc	medium	mineable rocks; mining skill
+loc	17006	loc_17006	skill_mining	rocks.loc	medium	mineable rocks; mining skill
+loc	17011	loc_17011	areas/area_lunar_isle	lunar_isle.loc	medium	pillar placed Lunar Isle
+loc	17012	loc_17012	areas/area_lunar_isle	lunar_isle.loc	medium	pillar placed Lunar Isle
+loc	17013	loc_17013	areas/area_lunar_isle	lunar_isle.loc	medium	pillar placed Lunar Isle
+loc	17014	loc_17014	areas/area_lunar_isle	lunar_isle.loc	medium	pillar placed Lunar Isle
+loc	17015	loc_17015	quests/quest_lunardiplomacy	lunardiplomacy.loc	low	names lunardiplomacy records
+loc	17016	loc_17016	quests/quest_lunardiplomacy	lunardiplomacy.loc	low	names lunardiplomacy records
+loc	17017	loc_17017	quests/quest_lunardiplomacy	lunardiplomacy.loc	low	names lunardiplomacy records
+loc	17018	loc_17018	quests/quest_lunardiplomacy	lunardiplomacy.loc	low	names lunardiplomacy records
+loc	17019	loc_17019	quests/quest_lunardiplomacy	lunardiplomacy.loc	low	names lunardiplomacy records
+loc	17020	loc_17020	quests/quest_lunardiplomacy	lunardiplomacy.loc	low	names lunardiplomacy records
+loc	17021	loc_17021	quests/quest_lunardiplomacy	lunardiplomacy.loc	low	names lunardiplomacy records
+loc	17022	loc_17022	quests/quest_lunardiplomacy	lunardiplomacy.loc	low	names lunardiplomacy records
+loc	17023	loc_17023	quests/quest_lunardiplomacy	lunardiplomacy.loc	low	names lunardiplomacy records
+loc	17024	loc_17024	quests/quest_lunardiplomacy	lunardiplomacy.loc	low	names lunardiplomacy records
+loc	17025	loc_17025	areas/area_lunar_isle	lunar_isle.loc	medium	lunar brazier anim; Lunar Isle
+loc	17029	loc_17029	areas/area_keldagrim	keldagrim.loc	low	near xbows keldagrim ids
+loc	17030	loc_17030	general	scenery.loc	low	many areas, no name
+loc	17032	loc_17032	areas/area_keldagrim	keldagrim.loc	medium	Keldagrim underground; xbows ids
+loc	17047	loc_17047	skill_agility	agility.loc	medium	grapple wall; xbows agility ids
+loc	17049	loc_17049	skill_agility	agility.loc	medium	grapple wall; xbows agility ids
+loc	17050	loc_17050	skill_agility	agility.loc	medium	grapple wall; xbows agility ids
+loc	17053	loc_17053	skill_agility	agility.loc	medium	grapple wall; xbows agility ids
+loc	17054	loc_17054	skill_agility	agility.loc	medium	grapple wall; xbows agility ids
+loc	17055	loc_17055	skill_agility	agility.loc	medium	grapple wall; xbows agility ids
+loc	17079	loc_17079	skill_agility	agility.loc	low	catherby; near xbows grapple ids
+loc	17082	loc_17082	quests/quest_regicide	quest_regicide.loc	low	near xbows_regicide ids
+loc	17083	loc_17083	quests/quest_regicide	quest_regicide.loc	low	near xbows_regicide ids
+loc	17084	loc_17084	quests/quest_regicide	quest_regicide.loc	low	near xbows_regicide ids
+loc	17085	loc_17085	quests/quest_regicide	quest_regicide.loc	low	near xbows_regicide ids
+loc	17086	loc_17086	quests/quest_regicide	quest_regicide.loc	low	near xbows_regicide ids
+loc	17087	loc_17087	quests/quest_regicide	quest_regicide.loc	low	near xbows_regicide ids
+loc	17088	loc_17088	areas/area_yanille	yanille.loc	low	placed Yanille squares
+loc	17095	loc_17095	areas/area_varrock	varrock.loc	medium	shelf placed Varrock
+loc	17096	loc_17096	areas/area_varrock	varrock.loc	medium	shelf placed Varrock
+loc	17097	loc_17097	areas/area_varrock	varrock.loc	medium	shelf placed Varrock
+loc	17102	loc_17102	minigames/minigame_pestcontrol	pestcontrol.loc	medium	square 41_41 pest ids
+loc	17103	loc_17103	minigames/minigame_pestcontrol	pestcontrol.loc	medium	square 41_41 pest ids
+loc	17104	loc_17104	minigames/minigame_pestcontrol	pestcontrol.loc	medium	square 41_41 pest ids
+loc	17107	loc_17107	minigames/minigame_pestcontrol	pestcontrol.loc	medium	square 41_41 pest ids
+loc	17108	loc_17108	minigames/minigame_pestcontrol	pestcontrol.loc	medium	square 41_41 pest ids
+loc	17109	loc_17109	minigames/minigame_pestcontrol	pestcontrol.loc	medium	square 41_41 pest ids
+loc	17110	loc_17110	minigames/minigame_pestcontrol	pestcontrol.loc	medium	square 41_41 pest ids
+loc	17111	loc_17111	minigames/minigame_pestcontrol	pestcontrol.loc	medium	square 41_41 pest ids
+loc	17112	loc_17112	minigames/minigame_pestcontrol	pestcontrol.loc	medium	square 41_41 pest ids
+loc	17113	loc_17113	minigames/minigame_pestcontrol	pestcontrol.loc	medium	square 41_41 pest ids
+loc	17123	loc_17123	areas/area_yanille	yanille.loc	medium	placed Yanille
+loc	17124	loc_17124	areas/area_gnome	gnome.loc	medium	placed Gnome Stronghold 38_54
+loc	17138	loc_17138	areas/area_gnome	gnome.loc	medium	placed Gnome Stronghold 38_54
+loc	17139	loc_17139	areas/area_gnome	gnome.loc	medium	placed Gnome Stronghold 38_54
+loc	17147	loc_17147	areas/monastery	monastery.loc	high	placed Monastery; dk ids
+loc	17154	loc_17154	areas/monastery	monastery.loc	high	placed Monastery; dk ids
+loc	17156	loc_17156	areas/monastery	monastery.loc	high	placed Monastery; dk ids
+loc	17157	loc_17157	areas/monastery	monastery.loc	high	placed Monastery; dk ids
+loc	17163	loc_17163	areas/monastery	monastery.loc	high	placed Monastery; dk ids
+loc	17164	loc_17164	quests/quest_theeyesofglouphrie	theeyesofglouphrie.loc	low	squares 29_79; eyeglo ids near
+loc	17165	loc_17165	quests/quest_theeyesofglouphrie	theeyesofglouphrie.loc	low	squares 29_79; eyeglo ids near
+loc	17166	loc_17166	quests/quest_theeyesofglouphrie	theeyesofglouphrie.loc	low	squares 29_79; eyeglo ids near
+loc	17167	loc_17167	quests/quest_theeyesofglouphrie	theeyesofglouphrie.loc	low	squares 29_79; eyeglo ids near
+loc	17168	loc_17168	quests/quest_theeyesofglouphrie	theeyesofglouphrie.loc	low	squares 29_79; eyeglo ids near
+loc	17169	loc_17169	quests/quest_theeyesofglouphrie	theeyesofglouphrie.loc	low	squares 29_79; eyeglo ids near
+loc	17170	loc_17170	quests/quest_theeyesofglouphrie	theeyesofglouphrie.loc	low	squares 29_79; eyeglo ids near
+loc	17171	loc_17171	quests/quest_theeyesofglouphrie	theeyesofglouphrie.loc	low	squares 29_79; eyeglo ids near
+loc	17172	loc_17172	quests/quest_theeyesofglouphrie	theeyesofglouphrie.loc	low	squares 29_79; eyeglo ids near
+loc	17173	loc_17173	quests/quest_theeyesofglouphrie	theeyesofglouphrie.loc	low	squares 29_79; eyeglo ids near
+loc	17174	loc_17174	quests/quest_theeyesofglouphrie	theeyesofglouphrie.loc	low	squares 29_79; eyeglo ids near
+loc	17175	loc_17175	quests/quest_theeyesofglouphrie	theeyesofglouphrie.loc	low	squares 29_79; eyeglo ids near
+loc	17176	loc_17176	quests/quest_theeyesofglouphrie	theeyesofglouphrie.loc	low	squares 29_79; eyeglo ids near
+loc	17177	loc_17177	quests/quest_theeyesofglouphrie	theeyesofglouphrie.loc	low	squares 29_79; eyeglo ids near
+loc	17178	loc_17178	quests/quest_theeyesofglouphrie	theeyesofglouphrie.loc	low	squares 29_79; eyeglo ids near
+loc	17179	loc_17179	quests/quest_theeyesofglouphrie	theeyesofglouphrie.loc	low	squares 29_79; eyeglo ids near
+loc	17180	loc_17180	quests/quest_theeyesofglouphrie	theeyesofglouphrie.loc	low	squares 29_79; eyeglo ids near
+loc	17181	loc_17181	quests/quest_theeyesofglouphrie	theeyesofglouphrie.loc	low	squares 29_79; eyeglo ids near
+loc	17182	loc_17182	quests/quest_theeyesofglouphrie	theeyesofglouphrie.loc	low	squares 29_79; eyeglo ids near
+loc	17183	loc_17183	quests/quest_theeyesofglouphrie	theeyesofglouphrie.loc	low	squares 29_79; eyeglo ids near
+loc	17184	loc_17184	quests/quest_theeyesofglouphrie	theeyesofglouphrie.loc	low	squares 29_79; eyeglo ids near
+loc	17185	loc_17185	quests/quest_theeyesofglouphrie	theeyesofglouphrie.loc	low	squares 29_79; eyeglo ids near
+loc	17186	loc_17186	quests/quest_theeyesofglouphrie	theeyesofglouphrie.loc	low	squares 29_79; eyeglo ids near
+loc	17187	loc_17187	quests/quest_theeyesofglouphrie	theeyesofglouphrie.loc	low	squares 29_79; eyeglo ids near

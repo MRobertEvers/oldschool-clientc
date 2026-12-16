@@ -1,6 +1,6 @@
 Ethically Acquired Antiquities - author notes (2026-10-03, wiki-sourced; LostCity has none)
 
-Spawns: nobody in the Fortis half stood anywhere. Now in quest_ethicallyacquiredantiquities/configs/eaa.spawn:
+Spawns: nobody in the Fortis half stood anywhere. Now in quest_ethicallyacquiredantiquities/osrs243/eaa.spawn:
 Herminius 1712,3163; Regulus 1701,3143; Artima 1766,3101; two citizens, two academics, two tourists spread round 1709-1716,3161-3168.
 The Fortis Cothon crew are crew_man3/woman3 at 1742-1744,3136 (not man1 as the guide says). Port Sarim crew are also man3/woman3 (3039,3193 / 3042,3192) beside Stan 3039,3192. All six crew models and Stan are bound.
 

@@ -1,241 +1,241 @@
 type	id	name	home_folder	home_file	confidence	reason
-npc	13414	pmoon_boss_overlay_quarter_waning	quests/quest_perilousmoons	configs/perilousmoons.npc	medium	stem pmoon; perilous moons boss
-npc	13408	pmoon_boss_overlay_quarter_waxing	quests/quest_perilousmoons	configs/perilousmoons.npc	medium	stem pmoon; perilous moons boss
-npc	13412	pmoon_boss_overlay_threequarter_waning	quests/quest_perilousmoons	configs/perilousmoons.npc	medium	stem pmoon; perilous moons boss
-npc	13410	pmoon_boss_overlay_threequarters_waxing	quests/quest_perilousmoons	configs/perilousmoons.npc	medium	stem pmoon; perilous moons boss
-npc	13014	pmoon_boss_small_threat_circle	quests/quest_perilousmoons	configs/perilousmoons.npc	medium	stem pmoon; perilous moons boss
-npc	13015	pmoon_boss_threat_circle	quests/quest_perilousmoons	configs/perilousmoons.npc	medium	stem pmoon; perilous moons boss
-npc	13009	pmoon_boss_tracking_npc	quests/quest_perilousmoons	configs/perilousmoons.npc	medium	stem pmoon; perilous moons boss
-npc	13027	pmoon_boss_winter_storm	quests/quest_perilousmoons	configs/perilousmoons.npc	medium	stem pmoon; perilous moons boss
-npc	12875	pmoon_digsite_workers_noplank	quests/quest_perilousmoons	configs/perilousmoons.npc	medium	stem pmoon
-npc	12877	pmoon_digsite_workers_noplank_vis	quests/quest_perilousmoons	configs/perilousmoons.npc	medium	stem pmoon
-npc	12871	pmoon_digsite_workers_plank	quests/quest_perilousmoons	configs/perilousmoons.npc	medium	stem pmoon
-npc	12874	pmoon_digsite_workers_plank_moving	quests/quest_perilousmoons	configs/perilousmoons.npc	medium	stem pmoon
-npc	12876	pmoon_digsite_workers_plank_vis	quests/quest_perilousmoons	configs/perilousmoons.npc	medium	stem pmoon
-npc	12867	pmoon_eyatlalli	quests/quest_perilousmoons	configs/perilousmoons.npc	medium	stem pmoon
-npc	12866	pmoon_eyatlalli_discovered	quests/quest_perilousmoons	configs/perilousmoons.npc	medium	stem pmoon
-loc	21511	frisb_watchtower_ladder_incative	areas/area_fremennik_isles	configs/fremennik_isles.loc	medium	placed fremennik isles; stem frisb
-npc	12868	pmoon_eyatlalli_postquest	quests/quest_perilousmoons	configs/perilousmoons.npc	medium	stem pmoon
-npc	13034	pmoon_little_frog	quests/quest_perilousmoons	configs/perilousmoons.npc	medium	stem pmoon
-npc	12878	pmoon_quest_nagua	quests/quest_perilousmoons	configs/perilousmoons.npc	medium	stem pmoon
-npc	13033	pmoon_sulphur_nagua	quests/quest_perilousmoons	configs/perilousmoons.npc	medium	stem pmoon
-npc	12475	pog_argenthorg	quests/quest_pathofglouphrie	configs/pathofglouphrie.npc	medium	stem pog; gnome cast
-npc	12472	pog_bolrie_noking	quests/quest_pathofglouphrie	configs/pathofglouphrie.npc	medium	stem pog; gnome cast
-npc	12473	pog_cutscene_hazelmere	quests/quest_pathofglouphrie	configs/pathofglouphrie.npc	medium	stem pog; gnome cast
-npc	13803	pog_cutscene_hazelmere_seed	quests/quest_pathofglouphrie	configs/pathofglouphrie.npc	medium	stem pog; gnome cast
-npc	12507	pog_engineered_terror_bird_guard_1	quests/quest_pathofglouphrie	configs/pathofglouphrie.npc	medium	stem pog
-npc	12508	pog_engineered_terror_bird_guard_2	quests/quest_pathofglouphrie	configs/pathofglouphrie.npc	medium	stem pog
-npc	12482	pog_engineered_terror_bird_guard_1_cutscene	quests/quest_pathofglouphrie	configs/pathofglouphrie.npc	medium	stem pog
-npc	12484	pog_engineered_terror_bird_guard_1_cutscene_panic	quests/quest_pathofglouphrie	configs/pathofglouphrie.npc	medium	stem pog
-npc	12480	pog_engineered_terror_bird_guard_1_vis	quests/quest_pathofglouphrie	configs/pathofglouphrie.npc	medium	stem pog
-npc	12483	pog_engineered_terror_bird_guard_2_cutscene	quests/quest_pathofglouphrie	configs/pathofglouphrie.npc	medium	stem pog
-npc	12485	pog_engineered_terror_bird_guard_2_cutscene_panic	quests/quest_pathofglouphrie	configs/pathofglouphrie.npc	medium	stem pog
-npc	12481	pog_engineered_terror_bird_guard_2_vis	quests/quest_pathofglouphrie	configs/pathofglouphrie.npc	medium	stem pog
-npc	12476	pog_fluffie_cute_1	quests/quest_pathofglouphrie	configs/pathofglouphrie.npc	medium	stem pog
-npc	12478	pog_fluffie_cute_cutscene	quests/quest_pathofglouphrie	configs/pathofglouphrie.npc	medium	stem pog
-npc	12479	pog_fluffie_evil_cutscene	quests/quest_pathofglouphrie	configs/pathofglouphrie.npc	medium	stem pog
-npc	12491	pog_mutated_terrorbird_1	quests/quest_pathofglouphrie	configs/pathofglouphrie.npc	medium	stem pog
-npc	12492	pog_mutated_terrorbird_2	quests/quest_pathofglouphrie	configs/pathofglouphrie.npc	medium	stem pog
-npc	12493	pog_mutated_terrorbird_3	quests/quest_pathofglouphrie	configs/pathofglouphrie.npc	medium	stem pog
-npc	12494	pog_mutated_terrorbird_4	quests/quest_pathofglouphrie	configs/pathofglouphrie.npc	medium	stem pog
-npc	12495	pog_mutated_terrorbird_5	quests/quest_pathofglouphrie	configs/pathofglouphrie.npc	medium	stem pog
-npc	12496	pog_mutated_terrorbird_6	quests/quest_pathofglouphrie	configs/pathofglouphrie.npc	medium	stem pog
-npc	12497	pog_mutated_terrorbird_7	quests/quest_pathofglouphrie	configs/pathofglouphrie.npc	medium	stem pog
-npc	12498	pog_mutated_terrorbird_8	quests/quest_pathofglouphrie	configs/pathofglouphrie.npc	medium	stem pog
-npc	12509	pog_mutated_terrorbird_boss_1_background	quests/quest_pathofglouphrie	configs/pathofglouphrie.npc	medium	stem pog
-npc	12502	pog_mutated_terrorbird_boss_1_background_vis	quests/quest_pathofglouphrie	configs/pathofglouphrie.npc	medium	stem pog
-npc	12510	pog_mutated_terrorbird_boss_2_background	quests/quest_pathofglouphrie	configs/pathofglouphrie.npc	medium	stem pog
-npc	12503	pog_mutated_terrorbird_boss_2_background_vis	quests/quest_pathofglouphrie	configs/pathofglouphrie.npc	medium	stem pog
-npc	12511	pog_mutated_terrorbird_boss_3_background	quests/quest_pathofglouphrie	configs/pathofglouphrie.npc	medium	stem pog
-varp	1661	varp_total_derangedarchaeologist_kills	interface_collection	configs/collection_kc.varp	medium	boss kill count; refs interface_collection
-npc	12504	pog_mutated_terrorbird_boss_3_background_vis	quests/quest_pathofglouphrie	configs/pathofglouphrie.npc	medium	stem pog
-npc	12490	pog_mutated_tortoise	quests/quest_pathofglouphrie	configs/pathofglouphrie.npc	medium	stem pog
-npc	12470	pog_yewnock	quests/quest_pathofglouphrie	configs/pathofglouphrie.npc	medium	stem pog; gnome cast
-npc	13682	poh_araxxor_pet_cute	bosses/boss_araxxor	configs/araxxor.npc	medium	araxxor boss pet
-npc	11982	poh_callisto_pet_legacy	bosses/boss_wilderness_singles	configs/bosses.npc	medium	callisto boss pet
-npc	5907	poh_chaos_elemental_pet	bosses/boss_wilderness_singles	configs/bosses.npc	medium	chaos elemental boss pet
-npc	10508	poh_combat_dummy_upgraded_ether_npc	skill_construction	configs/construction.npc	medium	poh combat dummy; refs skill_construction
-npc	10510	poh_combat_dummy_upgraded_kurask_npc	skill_construction	configs/construction.npc	medium	poh combat dummy; refs skill_construction
-npc	8008	poh_corppet	bosses/boss_corp	configs/corp.npc	medium	corporeal beast pet
-npc	8196	poh_dogadile_pet	minigames/minigame_cox	configs/cox.npc	medium	dogodile pet; chambers of xeric
-npc	7890	poh_dusk_pet	minigames/minigame_grotesque	configs/grotesque.npc	medium	dusk grotesque guardians pet
-npc	3377	poh_elemental_balance_1_blue1	skill_construction	configs/poh_balance.npc	high	owner dbrow poh_balance_state construction
-npc	3378	poh_elemental_balance_1_blue2	skill_construction	configs/poh_balance.npc	high	owner dbrow poh_balance_state construction
-npc	3379	poh_elemental_balance_1_blue3	skill_construction	configs/poh_balance.npc	high	owner dbrow poh_balance_state construction
-npc	3380	poh_elemental_balance_1_blue4	skill_construction	configs/poh_balance.npc	high	owner dbrow poh_balance_state construction
-npc	3381	poh_elemental_balance_1_blue5	skill_construction	configs/poh_balance.npc	high	owner dbrow poh_balance_state construction
-npc	3382	poh_elemental_balance_1_blue6	skill_construction	configs/poh_balance.npc	high	owner dbrow poh_balance_state construction
-npc	3402	poh_elemental_balance_1_cyan1	skill_construction	configs/poh_balance.npc	high	owner dbrow poh_balance_state construction
-npc	3403	poh_elemental_balance_1_cyan2	skill_construction	configs/poh_balance.npc	high	owner dbrow poh_balance_state construction
-npc	3404	poh_elemental_balance_1_cyan3	skill_construction	configs/poh_balance.npc	high	owner dbrow poh_balance_state construction
-npc	3405	poh_elemental_balance_1_cyan4	skill_construction	configs/poh_balance.npc	high	owner dbrow poh_balance_state construction
-npc	3406	poh_elemental_balance_1_cyan5	skill_construction	configs/poh_balance.npc	high	owner dbrow poh_balance_state construction
-npc	3407	poh_elemental_balance_1_cyan6	skill_construction	configs/poh_balance.npc	high	owner dbrow poh_balance_state construction
-npc	3383	poh_elemental_balance_1_green1	skill_construction	configs/poh_balance.npc	high	owner dbrow poh_balance_state construction
-npc	3384	poh_elemental_balance_1_green2	skill_construction	configs/poh_balance.npc	high	owner dbrow poh_balance_state construction
-npc	3385	poh_elemental_balance_1_green3	skill_construction	configs/poh_balance.npc	high	owner dbrow poh_balance_state construction
-npc	3386	poh_elemental_balance_1_green4	skill_construction	configs/poh_balance.npc	high	owner dbrow poh_balance_state construction
-npc	3387	poh_elemental_balance_1_green5	skill_construction	configs/poh_balance.npc	high	owner dbrow poh_balance_state construction
-npc	3401	poh_elemental_balance_1_green6	skill_construction	configs/poh_balance.npc	high	owner dbrow poh_balance_state construction
-npc	3371	poh_elemental_balance_1_red1	skill_construction	configs/poh_balance.npc	high	owner dbrow poh_balance_state construction
-npc	3372	poh_elemental_balance_1_red2	skill_construction	configs/poh_balance.npc	high	owner dbrow poh_balance_state construction
-npc	3373	poh_elemental_balance_1_red3	skill_construction	configs/poh_balance.npc	high	owner dbrow poh_balance_state construction
-npc	3374	poh_elemental_balance_1_red4	skill_construction	configs/poh_balance.npc	high	owner dbrow poh_balance_state construction
-npc	3375	poh_elemental_balance_1_red5	skill_construction	configs/poh_balance.npc	high	owner dbrow poh_balance_state construction
-npc	3376	poh_elemental_balance_1_red6	skill_construction	configs/poh_balance.npc	high	owner dbrow poh_balance_state construction
-npc	4301	poh_elemental_balance_2_blue1	skill_construction	configs/poh_balance.npc	high	owner dbrow poh_balance_state construction
-npc	4302	poh_elemental_balance_2_blue2	skill_construction	configs/poh_balance.npc	high	owner dbrow poh_balance_state construction
-npc	4620	poh_elemental_balance_2_blue3	skill_construction	configs/poh_balance.npc	high	owner dbrow poh_balance_state construction
-npc	4621	poh_elemental_balance_2_blue4	skill_construction	configs/poh_balance.npc	high	owner dbrow poh_balance_state construction
-npc	4622	poh_elemental_balance_2_blue5	skill_construction	configs/poh_balance.npc	high	owner dbrow poh_balance_state construction
-npc	4623	poh_elemental_balance_2_blue6	skill_construction	configs/poh_balance.npc	high	owner dbrow poh_balance_state construction
-npc	4870	poh_elemental_balance_2_cyan1	skill_construction	configs/poh_balance.npc	high	owner dbrow poh_balance_state construction
-npc	4871	poh_elemental_balance_2_cyan2	skill_construction	configs/poh_balance.npc	high	owner dbrow poh_balance_state construction
-npc	4989	poh_elemental_balance_2_cyan3	skill_construction	configs/poh_balance.npc	high	owner dbrow poh_balance_state construction
-npc	4990	poh_elemental_balance_2_cyan4	skill_construction	configs/poh_balance.npc	high	owner dbrow poh_balance_state construction
-npc	4991	poh_elemental_balance_2_cyan5	skill_construction	configs/poh_balance.npc	high	owner dbrow poh_balance_state construction
-npc	4992	poh_elemental_balance_2_cyan6	skill_construction	configs/poh_balance.npc	high	owner dbrow poh_balance_state construction
-npc	4624	poh_elemental_balance_2_green1	skill_construction	configs/poh_balance.npc	high	owner dbrow poh_balance_state construction
-npc	4865	poh_elemental_balance_2_green2	skill_construction	configs/poh_balance.npc	high	owner dbrow poh_balance_state construction
-npc	4866	poh_elemental_balance_2_green3	skill_construction	configs/poh_balance.npc	high	owner dbrow poh_balance_state construction
-npc	4867	poh_elemental_balance_2_green4	skill_construction	configs/poh_balance.npc	high	owner dbrow poh_balance_state construction
-npc	4868	poh_elemental_balance_2_green5	skill_construction	configs/poh_balance.npc	high	owner dbrow poh_balance_state construction
-npc	4869	poh_elemental_balance_2_green6	skill_construction	configs/poh_balance.npc	high	owner dbrow poh_balance_state construction
-npc	3409	poh_elemental_balance_2_red1	skill_construction	configs/poh_balance.npc	high	owner dbrow poh_balance_state construction
-npc	3410	poh_elemental_balance_2_red2	skill_construction	configs/poh_balance.npc	high	owner dbrow poh_balance_state construction
-npc	3411	poh_elemental_balance_2_red3	skill_construction	configs/poh_balance.npc	high	owner dbrow poh_balance_state construction
-npc	3412	poh_elemental_balance_2_red4	skill_construction	configs/poh_balance.npc	high	owner dbrow poh_balance_state construction
-npc	3457	poh_elemental_balance_2_red5	skill_construction	configs/poh_balance.npc	high	owner dbrow poh_balance_state construction
-npc	3777	poh_elemental_balance_2_red6	skill_construction	configs/poh_balance.npc	high	owner dbrow poh_balance_state construction
-npc	5000	poh_elemental_balance_3_blue1	skill_construction	configs/poh_balance.npc	high	owner dbrow poh_balance_state construction
-npc	5001	poh_elemental_balance_3_blue2	skill_construction	configs/poh_balance.npc	high	owner dbrow poh_balance_state construction
-npc	5002	poh_elemental_balance_3_blue3	skill_construction	configs/poh_balance.npc	high	owner dbrow poh_balance_state construction
-npc	5003	poh_elemental_balance_3_blue4	skill_construction	configs/poh_balance.npc	high	owner dbrow poh_balance_state construction
-npc	5004	poh_elemental_balance_3_blue5	skill_construction	configs/poh_balance.npc	high	owner dbrow poh_balance_state construction
-npc	5009	poh_elemental_balance_3_blue6	skill_construction	configs/poh_balance.npc	high	owner dbrow poh_balance_state construction
-npc	5016	poh_elemental_balance_3_cyan1	skill_construction	configs/poh_balance.npc	high	owner dbrow poh_balance_state construction
-npc	5017	poh_elemental_balance_3_cyan2	skill_construction	configs/poh_balance.npc	high	owner dbrow poh_balance_state construction
-npc	5018	poh_elemental_balance_3_cyan3	skill_construction	configs/poh_balance.npc	high	owner dbrow poh_balance_state construction
-npc	5019	poh_elemental_balance_3_cyan4	skill_construction	configs/poh_balance.npc	high	owner dbrow poh_balance_state construction
-npc	5020	poh_elemental_balance_3_cyan5	skill_construction	configs/poh_balance.npc	high	owner dbrow poh_balance_state construction
-npc	5021	poh_elemental_balance_3_cyan6	skill_construction	configs/poh_balance.npc	high	owner dbrow poh_balance_state construction
-npc	15021	trr_pirate_1	quests/quest_redreef	configs/redreef.npc	high	stem trr; single script folder redreef
-npc	5010	poh_elemental_balance_3_green1	skill_construction	configs/poh_balance.npc	high	owner dbrow poh_balance_state construction
-npc	5011	poh_elemental_balance_3_green2	skill_construction	configs/poh_balance.npc	high	owner dbrow poh_balance_state construction
-npc	5012	poh_elemental_balance_3_green3	skill_construction	configs/poh_balance.npc	high	owner dbrow poh_balance_state construction
-npc	5013	poh_elemental_balance_3_green4	skill_construction	configs/poh_balance.npc	high	owner dbrow poh_balance_state construction
-npc	5014	poh_elemental_balance_3_green5	skill_construction	configs/poh_balance.npc	high	owner dbrow poh_balance_state construction
-npc	5015	poh_elemental_balance_3_green6	skill_construction	configs/poh_balance.npc	high	owner dbrow poh_balance_state construction
-npc	4994	poh_elemental_balance_3_red1	skill_construction	configs/poh_balance.npc	high	owner dbrow poh_balance_state construction
-npc	4995	poh_elemental_balance_3_red2	skill_construction	configs/poh_balance.npc	high	owner dbrow poh_balance_state construction
-npc	4996	poh_elemental_balance_3_red3	skill_construction	configs/poh_balance.npc	high	owner dbrow poh_balance_state construction
-npc	4997	poh_elemental_balance_3_red4	skill_construction	configs/poh_balance.npc	high	owner dbrow poh_balance_state construction
-npc	4998	poh_elemental_balance_3_red5	skill_construction	configs/poh_balance.npc	high	owner dbrow poh_balance_state construction
-npc	4999	poh_elemental_balance_3_red6	skill_construction	configs/poh_balance.npc	high	owner dbrow poh_balance_state construction
-npc	3097	poh_estate_agent	skill_construction	configs/construction.npc	high	scripts skill_construction; estate agent
-npc	8730	poh_gauntlet_pet_corrupt	minigames/minigame_gauntlet	configs/gauntlet.npc	medium	gauntlet youngllef pet
-npc	15060	poh_gryphonboss_pet_adult	skill_construction	configs/poh_pets.npc	low	poh pet; no gryphon boss folder
-npc	8518	poh_hydra_pet_electric	minigames/minigame_hydra	configs/hydra.npc	medium	hydra boss pet
-npc	8520	poh_hydra_pet_extinguished	minigames/minigame_hydra	configs/hydra.npc	medium	hydra boss pet
-npc	8519	poh_hydra_pet_fire	minigames/minigame_hydra	configs/hydra.npc	medium	hydra boss pet
-npc	10620	poh_jadpet_inferno	minigames/minigame_inferno	configs/inferno.npc	medium	inferno jad pet
-npc	6653	poh_kq_pet_flying	areas/area_kalphite	configs/kalphite.npc	medium	kalphite queen pet
-npc	11158	poh_menagerie_sarachnispet_blue	minigames/minigame_sarachnis	configs/sarachnis.npc	medium	sarachnis boss pet
-npc	11157	poh_menagerie_sarachnispet_orange	minigames/minigame_sarachnis	configs/sarachnis.npc	medium	sarachnis boss pet
-npc	10650	poh_mole_pet_naked	bosses/boss_giantmole	configs/giantmole.npc	medium	giant mole pet
-npc	14175	poh_mounted_abyssaldemon_gilded	skill_construction	configs/poh_mounted.npc	medium	poh mounted head
-npc	14174	poh_mounted_abyssaldemon_mahogany	skill_construction	configs/poh_mounted.npc	medium	poh mounted head
-npc	14170	poh_mounted_basilisk_gilded	skill_construction	configs/poh_mounted.npc	medium	poh mounted head
-npc	14168	poh_mounted_basilisk_mahogany	skill_construction	configs/poh_mounted.npc	medium	poh mounted head
-npc	14166	poh_mounted_basilisk_teak	skill_construction	configs/poh_mounted.npc	medium	poh mounted head
-npc	14164	poh_mounted_cockatrice_gilded	skill_construction	configs/poh_mounted.npc	medium	poh mounted head
-npc	14162	poh_mounted_cockatrice_mahogany	skill_construction	configs/poh_mounted.npc	medium	poh mounted head
-npc	14161	poh_mounted_cockatrice_teak	skill_construction	configs/poh_mounted.npc	medium	poh mounted head
-npc	8634	poh_mounted_hydra	skill_construction	configs/poh_mounted.npc	medium	poh mounted head
-npc	128	poh_mounted_kq	skill_construction	configs/poh_mounted.npc	medium	poh mounted head
-loc	14940	rooftops_pollnivneach_wallclimb	skill_agility	configs/agility.loc	high	agility obstacle; single script skill_agility
-npc	12006	poh_muspah_pet_melee	bosses/boss_muspah	configs/muspah.npc	medium	phantom muspah pet
-npc	12007	poh_muspah_pet_shielded	bosses/boss_muspah	configs/muspah.npc	medium	phantom muspah pet
-npc	8183	poh_nightmare_pet_parasite	bosses/boss_nightmare	configs/nightmare.npc	medium	nightmare parasite pet
-npc	136	poh_ogre	areas/area_yanille	configs/ogre.npc	medium	lostcity yanille ogre display
-npc	3078	poh_phoenix_pet_blue	minigames/minigame_wintertodt	configs/wintertodt.npc	medium	phoenix wintertodt pet
-npc	3077	poh_phoenix_pet_green	minigames/minigame_wintertodt	configs/wintertodt.npc	medium	phoenix wintertodt pet
-npc	3080	poh_phoenix_pet_purple	minigames/minigame_wintertodt	configs/wintertodt.npc	medium	phoenix wintertodt pet
-npc	3079	poh_phoenix_pet_white	minigames/minigame_wintertodt	configs/wintertodt.npc	medium	phoenix wintertodt pet
-npc	12592	poh_rteldric_pet	skill_construction	configs/poh_pets.npc	low	poh pet; no royal titans folder
-npc	3101	poh_sawmill_opp	skill_construction	configs/construction.npc	medium	plank seller; scripts skill_construction
-npc	7331	poh_servant_demon_cutscene	skill_construction	configs/poh_servant.npc	high	poh servant; existing poh_servant files
-npc	15711	poh_servant_demon_leagues_6	skill_construction	configs/poh_servant.npc	high	poh servant; existing poh_servant files
-npc	7327	poh_servant_dogsbody_cutscene	skill_construction	configs/poh_servant.npc	high	poh servant; existing poh_servant files
-npc	7330	poh_servant_maitre_d_man_cutscene	skill_construction	configs/poh_servant.npc	high	poh servant; existing poh_servant files
-npc	7328	poh_servant_waiter_woman_cutscene	skill_construction	configs/poh_servant.npc	high	poh servant; existing poh_servant files
-npc	14032	poh_skillpet_agility_bone	skill_agility	configs/agility.npc	medium	agility skill pet
-npc	9638	poh_skillpet_agility_dark	skill_agility	configs/agility.npc	medium	agility skill pet
-npc	9492	poh_skillpet_farming_crystal	skill_farming	configs/farming.npc	medium	farming skill pet
-npc	9493	poh_skillpet_farming_dragon	skill_farming	configs/farming.npc	medium	farming skill pet
-npc	9494	poh_skillpet_farming_herb	skill_farming	configs/farming.npc	medium	farming skill pet
-npc	9495	poh_skillpet_farming_lily	skill_farming	configs/farming.npc	medium	farming skill pet
-npc	9496	poh_skillpet_farming_redwood	skill_farming	configs/farming.npc	medium	farming skill pet
-npc	6817	poh_skillpet_fish_tempoross	skill_fishing	configs/fishing.npc	medium	fishing skill pet
-npc	6720	poh_skillpet_hunter_black	skill_hunter	configs/hunter.npc	medium	hunter skill pet
-npc	6721	poh_skillpet_hunter_gold	skill_hunter	configs/hunter.npc	medium	hunter skill pet
-npc	6719	poh_skillpet_hunter_grey	skill_hunter	configs/hunter.npc	medium	hunter skill pet
-npc	7449	poh_skillpet_mining_adamantite	skill_mining	configs/mining.npc	medium	mining skill pet
-npc	2182	poh_skillpet_mining_amethyst	skill_mining	configs/mining.npc	medium	mining skill pet
-npc	7443	poh_skillpet_mining_blurite	skill_mining	configs/mining.npc	medium	mining skill pet
-npc	7445	poh_skillpet_mining_coal	skill_mining	configs/mining.npc	medium	mining skill pet
-npc	7441	poh_skillpet_mining_copper	skill_mining	configs/mining.npc	medium	mining skill pet
-npc	7738	poh_skillpet_mining_daeyalt	skill_mining	configs/mining.npc	medium	mining skill pet
-npc	7737	poh_skillpet_mining_elemental	skill_mining	configs/mining.npc	medium	mining skill pet
-varp	1274	varp_xpdrops_construction_end	interface_chrome	configs/xpdrops.varp	high	name family xpdrops; existing xpdrops file
-npc	7446	poh_skillpet_mining_gold	skill_mining	configs/mining.npc	medium	mining skill pet
-npc	7448	poh_skillpet_mining_granite	skill_mining	configs/mining.npc	medium	mining skill pet
-npc	7442	poh_skillpet_mining_iron	skill_mining	configs/mining.npc	medium	mining skill pet
-npc	15051	poh_skillpet_mining_lead	skill_mining	configs/mining.npc	medium	mining skill pet
-npc	7736	poh_skillpet_mining_lovakite	skill_mining	configs/mining.npc	medium	mining skill pet
-npc	7447	poh_skillpet_mining_mithril	skill_mining	configs/mining.npc	medium	mining skill pet
-npc	15053	poh_skillpet_mining_nickel	skill_mining	configs/mining.npc	medium	mining skill pet
-npc	15052	poh_skillpet_mining_rubium	skill_mining	configs/mining.npc	medium	mining skill pet
-npc	7450	poh_skillpet_mining_runite	skill_mining	configs/mining.npc	medium	mining skill pet
-npc	7444	poh_skillpet_mining_silver	skill_mining	configs/mining.npc	medium	mining skill pet
-npc	7440	poh_skillpet_mining_tin	skill_mining	configs/mining.npc	medium	mining skill pet
-npc	7338	poh_skillpet_runecrafting_air	skill_runecraft	configs/runecraft.npc	medium	runecraft skill pet
-npc	7349	poh_skillpet_runecrafting_astral	skill_runecraft	configs/runecraft.npc	medium	runecraft skill pet
-npc	7350	poh_skillpet_runecrafting_blood	skill_runecraft	configs/runecraft.npc	medium	runecraft skill pet
-npc	7342	poh_skillpet_runecrafting_body	skill_runecraft	configs/runecraft.npc	medium	runecraft skill pet
-npc	7344	poh_skillpet_runecrafting_chaos	skill_runecraft	configs/runecraft.npc	medium	runecraft skill pet
-npc	7343	poh_skillpet_runecrafting_cosmic	skill_runecraft	configs/runecraft.npc	medium	runecraft skill pet
-npc	7347	poh_skillpet_runecrafting_death	skill_runecraft	configs/runecraft.npc	medium	runecraft skill pet
-npc	7341	poh_skillpet_runecrafting_earth	skill_runecraft	configs/runecraft.npc	medium	runecraft skill pet
-npc	11401	poh_skillpet_runecrafting_gotr	skill_runecraft	configs/runecraft.npc	medium	runecraft skill pet; guardian
-npc	7346	poh_skillpet_runecrafting_law	skill_runecraft	configs/runecraft.npc	medium	runecraft skill pet
-npc	7339	poh_skillpet_runecrafting_mind	skill_runecraft	configs/runecraft.npc	medium	runecraft skill pet
-npc	7345	poh_skillpet_runecrafting_nature	skill_runecraft	configs/runecraft.npc	medium	runecraft skill pet
-npc	7348	poh_skillpet_runecrafting_soul	skill_runecraft	configs/runecraft.npc	medium	runecraft skill pet
-npc	7340	poh_skillpet_runecrafting_water	skill_runecraft	configs/runecraft.npc	medium	runecraft skill pet
-npc	8024	poh_skillpet_runecrafting_wrath	skill_runecraft	configs/runecraft.npc	medium	runecraft skill pet
-npc	9850	poh_skillpet_thieving_panda	skill_thieving	configs/thieving.npc	medium	thieving skill pet
-npc	9851	poh_skillpet_thieving_tanuki	skill_thieving	configs/thieving.npc	medium	thieving skill pet
-npc	12178	poh_skillpet_wc_arctic	skill_woodcutting	configs/woodcutting.npc	medium	woodcutting skill pet
-npc	15054	poh_skillpet_wc_camphor	skill_woodcutting	configs/woodcutting.npc	medium	woodcutting skill pet
-npc	12548	poh_skillpet_wc_fox	forestry	configs/forestry.npc	medium	forestry fox pet
-npc	15055	poh_skillpet_wc_ironwood	skill_woodcutting	configs/woodcutting.npc	medium	woodcutting skill pet
-npc	15056	poh_skillpet_wc_jatoba	skill_woodcutting	configs/woodcutting.npc	medium	woodcutting skill pet
-inv	261	keldagrim_warhammer_shop	shop/keldagrim	configs/keldagrim_warhammer_shop.inv	high	scripts shop/keldagrim; stem keldagrim
-npc	12174	poh_skillpet_wc_magic	skill_woodcutting	configs/woodcutting.npc	medium	woodcutting skill pet
-npc	12177	poh_skillpet_wc_mahogany	skill_woodcutting	configs/woodcutting.npc	medium	woodcutting skill pet
-npc	12172	poh_skillpet_wc_maple	skill_woodcutting	configs/woodcutting.npc	medium	woodcutting skill pet
-npc	12170	poh_skillpet_wc_oak	skill_woodcutting	configs/woodcutting.npc	medium	woodcutting skill pet
-npc	12547	poh_skillpet_wc_pheasant	forestry	configs/forestry.npc	medium	forestry pheasant pet
-npc	12175	poh_skillpet_wc_redwood	skill_woodcutting	configs/woodcutting.npc	medium	woodcutting skill pet
-npc	15057	poh_skillpet_wc_rosewood	skill_woodcutting	configs/woodcutting.npc	medium	woodcutting skill pet
-npc	12176	poh_skillpet_wc_teak	skill_woodcutting	configs/woodcutting.npc	medium	woodcutting skill pet
-npc	12171	poh_skillpet_wc_willow	skill_woodcutting	configs/woodcutting.npc	medium	woodcutting skill pet
-npc	12173	poh_skillpet_wc_yew	skill_woodcutting	configs/woodcutting.npc	medium	woodcutting skill pet
-npc	6655	poh_smoke_pet	minigames/minigame_thermy	configs/thermy.npc	medium	thermonuclear smoke devil pet
-npc	8482	poh_smoke_pet_old	minigames/minigame_thermy	configs/thermy.npc	medium	thermonuclear smoke devil pet
-npc	2129	poh_snake_pet_blue	minigames/minigame_zulrah	configs/zulrah.npc	medium	zulrah snakeling pet
-npc	2128	poh_snake_pet_orange	minigames/minigame_zulrah	configs/zulrah.npc	medium	zulrah snakeling pet
-npc	3564	poh_soulwars_pet_red	skill_construction	configs/poh_pets.npc	low	poh pet; no soul wars folder
-npc	3098	poh_stonemason	skill_construction	configs/construction.npc	medium	stem poh; construction supplier
-npc	3096	poh_taxidermist	skill_construction	configs/construction.npc	medium	stem poh; taxidermy trophies
+npc	13414	pmoon_boss_overlay_quarter_waning	quests/quest_perilousmoons	perilousmoons.npc	medium	stem pmoon; perilous moons boss
+npc	13408	pmoon_boss_overlay_quarter_waxing	quests/quest_perilousmoons	perilousmoons.npc	medium	stem pmoon; perilous moons boss
+npc	13412	pmoon_boss_overlay_threequarter_waning	quests/quest_perilousmoons	perilousmoons.npc	medium	stem pmoon; perilous moons boss
+npc	13410	pmoon_boss_overlay_threequarters_waxing	quests/quest_perilousmoons	perilousmoons.npc	medium	stem pmoon; perilous moons boss
+npc	13014	pmoon_boss_small_threat_circle	quests/quest_perilousmoons	perilousmoons.npc	medium	stem pmoon; perilous moons boss
+npc	13015	pmoon_boss_threat_circle	quests/quest_perilousmoons	perilousmoons.npc	medium	stem pmoon; perilous moons boss
+npc	13009	pmoon_boss_tracking_npc	quests/quest_perilousmoons	perilousmoons.npc	medium	stem pmoon; perilous moons boss
+npc	13027	pmoon_boss_winter_storm	quests/quest_perilousmoons	perilousmoons.npc	medium	stem pmoon; perilous moons boss
+npc	12875	pmoon_digsite_workers_noplank	quests/quest_perilousmoons	perilousmoons.npc	medium	stem pmoon
+npc	12877	pmoon_digsite_workers_noplank_vis	quests/quest_perilousmoons	perilousmoons.npc	medium	stem pmoon
+npc	12871	pmoon_digsite_workers_plank	quests/quest_perilousmoons	perilousmoons.npc	medium	stem pmoon
+npc	12874	pmoon_digsite_workers_plank_moving	quests/quest_perilousmoons	perilousmoons.npc	medium	stem pmoon
+npc	12876	pmoon_digsite_workers_plank_vis	quests/quest_perilousmoons	perilousmoons.npc	medium	stem pmoon
+npc	12867	pmoon_eyatlalli	quests/quest_perilousmoons	perilousmoons.npc	medium	stem pmoon
+npc	12866	pmoon_eyatlalli_discovered	quests/quest_perilousmoons	perilousmoons.npc	medium	stem pmoon
+loc	21511	frisb_watchtower_ladder_incative	areas/area_fremennik_isles	fremennik_isles.loc	medium	placed fremennik isles; stem frisb
+npc	12868	pmoon_eyatlalli_postquest	quests/quest_perilousmoons	perilousmoons.npc	medium	stem pmoon
+npc	13034	pmoon_little_frog	quests/quest_perilousmoons	perilousmoons.npc	medium	stem pmoon
+npc	12878	pmoon_quest_nagua	quests/quest_perilousmoons	perilousmoons.npc	medium	stem pmoon
+npc	13033	pmoon_sulphur_nagua	quests/quest_perilousmoons	perilousmoons.npc	medium	stem pmoon
+npc	12475	pog_argenthorg	quests/quest_pathofglouphrie	pathofglouphrie.npc	medium	stem pog; gnome cast
+npc	12472	pog_bolrie_noking	quests/quest_pathofglouphrie	pathofglouphrie.npc	medium	stem pog; gnome cast
+npc	12473	pog_cutscene_hazelmere	quests/quest_pathofglouphrie	pathofglouphrie.npc	medium	stem pog; gnome cast
+npc	13803	pog_cutscene_hazelmere_seed	quests/quest_pathofglouphrie	pathofglouphrie.npc	medium	stem pog; gnome cast
+npc	12507	pog_engineered_terror_bird_guard_1	quests/quest_pathofglouphrie	pathofglouphrie.npc	medium	stem pog
+npc	12508	pog_engineered_terror_bird_guard_2	quests/quest_pathofglouphrie	pathofglouphrie.npc	medium	stem pog
+npc	12482	pog_engineered_terror_bird_guard_1_cutscene	quests/quest_pathofglouphrie	pathofglouphrie.npc	medium	stem pog
+npc	12484	pog_engineered_terror_bird_guard_1_cutscene_panic	quests/quest_pathofglouphrie	pathofglouphrie.npc	medium	stem pog
+npc	12480	pog_engineered_terror_bird_guard_1_vis	quests/quest_pathofglouphrie	pathofglouphrie.npc	medium	stem pog
+npc	12483	pog_engineered_terror_bird_guard_2_cutscene	quests/quest_pathofglouphrie	pathofglouphrie.npc	medium	stem pog
+npc	12485	pog_engineered_terror_bird_guard_2_cutscene_panic	quests/quest_pathofglouphrie	pathofglouphrie.npc	medium	stem pog
+npc	12481	pog_engineered_terror_bird_guard_2_vis	quests/quest_pathofglouphrie	pathofglouphrie.npc	medium	stem pog
+npc	12476	pog_fluffie_cute_1	quests/quest_pathofglouphrie	pathofglouphrie.npc	medium	stem pog
+npc	12478	pog_fluffie_cute_cutscene	quests/quest_pathofglouphrie	pathofglouphrie.npc	medium	stem pog
+npc	12479	pog_fluffie_evil_cutscene	quests/quest_pathofglouphrie	pathofglouphrie.npc	medium	stem pog
+npc	12491	pog_mutated_terrorbird_1	quests/quest_pathofglouphrie	pathofglouphrie.npc	medium	stem pog
+npc	12492	pog_mutated_terrorbird_2	quests/quest_pathofglouphrie	pathofglouphrie.npc	medium	stem pog
+npc	12493	pog_mutated_terrorbird_3	quests/quest_pathofglouphrie	pathofglouphrie.npc	medium	stem pog
+npc	12494	pog_mutated_terrorbird_4	quests/quest_pathofglouphrie	pathofglouphrie.npc	medium	stem pog
+npc	12495	pog_mutated_terrorbird_5	quests/quest_pathofglouphrie	pathofglouphrie.npc	medium	stem pog
+npc	12496	pog_mutated_terrorbird_6	quests/quest_pathofglouphrie	pathofglouphrie.npc	medium	stem pog
+npc	12497	pog_mutated_terrorbird_7	quests/quest_pathofglouphrie	pathofglouphrie.npc	medium	stem pog
+npc	12498	pog_mutated_terrorbird_8	quests/quest_pathofglouphrie	pathofglouphrie.npc	medium	stem pog
+npc	12509	pog_mutated_terrorbird_boss_1_background	quests/quest_pathofglouphrie	pathofglouphrie.npc	medium	stem pog
+npc	12502	pog_mutated_terrorbird_boss_1_background_vis	quests/quest_pathofglouphrie	pathofglouphrie.npc	medium	stem pog
+npc	12510	pog_mutated_terrorbird_boss_2_background	quests/quest_pathofglouphrie	pathofglouphrie.npc	medium	stem pog
+npc	12503	pog_mutated_terrorbird_boss_2_background_vis	quests/quest_pathofglouphrie	pathofglouphrie.npc	medium	stem pog
+npc	12511	pog_mutated_terrorbird_boss_3_background	quests/quest_pathofglouphrie	pathofglouphrie.npc	medium	stem pog
+varp	1661	varp_total_derangedarchaeologist_kills	interface_collection	collection_kc.varp	medium	boss kill count; refs interface_collection
+npc	12504	pog_mutated_terrorbird_boss_3_background_vis	quests/quest_pathofglouphrie	pathofglouphrie.npc	medium	stem pog
+npc	12490	pog_mutated_tortoise	quests/quest_pathofglouphrie	pathofglouphrie.npc	medium	stem pog
+npc	12470	pog_yewnock	quests/quest_pathofglouphrie	pathofglouphrie.npc	medium	stem pog; gnome cast
+npc	13682	poh_araxxor_pet_cute	bosses/boss_araxxor	araxxor.npc	medium	araxxor boss pet
+npc	11982	poh_callisto_pet_legacy	bosses/boss_wilderness_singles	bosses.npc	medium	callisto boss pet
+npc	5907	poh_chaos_elemental_pet	bosses/boss_wilderness_singles	bosses.npc	medium	chaos elemental boss pet
+npc	10508	poh_combat_dummy_upgraded_ether_npc	skill_construction	construction.npc	medium	poh combat dummy; refs skill_construction
+npc	10510	poh_combat_dummy_upgraded_kurask_npc	skill_construction	construction.npc	medium	poh combat dummy; refs skill_construction
+npc	8008	poh_corppet	bosses/boss_corp	corp.npc	medium	corporeal beast pet
+npc	8196	poh_dogadile_pet	minigames/minigame_cox	cox.npc	medium	dogodile pet; chambers of xeric
+npc	7890	poh_dusk_pet	minigames/minigame_grotesque	grotesque.npc	medium	dusk grotesque guardians pet
+npc	3377	poh_elemental_balance_1_blue1	skill_construction	poh_balance.npc	high	owner dbrow poh_balance_state construction
+npc	3378	poh_elemental_balance_1_blue2	skill_construction	poh_balance.npc	high	owner dbrow poh_balance_state construction
+npc	3379	poh_elemental_balance_1_blue3	skill_construction	poh_balance.npc	high	owner dbrow poh_balance_state construction
+npc	3380	poh_elemental_balance_1_blue4	skill_construction	poh_balance.npc	high	owner dbrow poh_balance_state construction
+npc	3381	poh_elemental_balance_1_blue5	skill_construction	poh_balance.npc	high	owner dbrow poh_balance_state construction
+npc	3382	poh_elemental_balance_1_blue6	skill_construction	poh_balance.npc	high	owner dbrow poh_balance_state construction
+npc	3402	poh_elemental_balance_1_cyan1	skill_construction	poh_balance.npc	high	owner dbrow poh_balance_state construction
+npc	3403	poh_elemental_balance_1_cyan2	skill_construction	poh_balance.npc	high	owner dbrow poh_balance_state construction
+npc	3404	poh_elemental_balance_1_cyan3	skill_construction	poh_balance.npc	high	owner dbrow poh_balance_state construction
+npc	3405	poh_elemental_balance_1_cyan4	skill_construction	poh_balance.npc	high	owner dbrow poh_balance_state construction
+npc	3406	poh_elemental_balance_1_cyan5	skill_construction	poh_balance.npc	high	owner dbrow poh_balance_state construction
+npc	3407	poh_elemental_balance_1_cyan6	skill_construction	poh_balance.npc	high	owner dbrow poh_balance_state construction
+npc	3383	poh_elemental_balance_1_green1	skill_construction	poh_balance.npc	high	owner dbrow poh_balance_state construction
+npc	3384	poh_elemental_balance_1_green2	skill_construction	poh_balance.npc	high	owner dbrow poh_balance_state construction
+npc	3385	poh_elemental_balance_1_green3	skill_construction	poh_balance.npc	high	owner dbrow poh_balance_state construction
+npc	3386	poh_elemental_balance_1_green4	skill_construction	poh_balance.npc	high	owner dbrow poh_balance_state construction
+npc	3387	poh_elemental_balance_1_green5	skill_construction	poh_balance.npc	high	owner dbrow poh_balance_state construction
+npc	3401	poh_elemental_balance_1_green6	skill_construction	poh_balance.npc	high	owner dbrow poh_balance_state construction
+npc	3371	poh_elemental_balance_1_red1	skill_construction	poh_balance.npc	high	owner dbrow poh_balance_state construction
+npc	3372	poh_elemental_balance_1_red2	skill_construction	poh_balance.npc	high	owner dbrow poh_balance_state construction
+npc	3373	poh_elemental_balance_1_red3	skill_construction	poh_balance.npc	high	owner dbrow poh_balance_state construction
+npc	3374	poh_elemental_balance_1_red4	skill_construction	poh_balance.npc	high	owner dbrow poh_balance_state construction
+npc	3375	poh_elemental_balance_1_red5	skill_construction	poh_balance.npc	high	owner dbrow poh_balance_state construction
+npc	3376	poh_elemental_balance_1_red6	skill_construction	poh_balance.npc	high	owner dbrow poh_balance_state construction
+npc	4301	poh_elemental_balance_2_blue1	skill_construction	poh_balance.npc	high	owner dbrow poh_balance_state construction
+npc	4302	poh_elemental_balance_2_blue2	skill_construction	poh_balance.npc	high	owner dbrow poh_balance_state construction
+npc	4620	poh_elemental_balance_2_blue3	skill_construction	poh_balance.npc	high	owner dbrow poh_balance_state construction
+npc	4621	poh_elemental_balance_2_blue4	skill_construction	poh_balance.npc	high	owner dbrow poh_balance_state construction
+npc	4622	poh_elemental_balance_2_blue5	skill_construction	poh_balance.npc	high	owner dbrow poh_balance_state construction
+npc	4623	poh_elemental_balance_2_blue6	skill_construction	poh_balance.npc	high	owner dbrow poh_balance_state construction
+npc	4870	poh_elemental_balance_2_cyan1	skill_construction	poh_balance.npc	high	owner dbrow poh_balance_state construction
+npc	4871	poh_elemental_balance_2_cyan2	skill_construction	poh_balance.npc	high	owner dbrow poh_balance_state construction
+npc	4989	poh_elemental_balance_2_cyan3	skill_construction	poh_balance.npc	high	owner dbrow poh_balance_state construction
+npc	4990	poh_elemental_balance_2_cyan4	skill_construction	poh_balance.npc	high	owner dbrow poh_balance_state construction
+npc	4991	poh_elemental_balance_2_cyan5	skill_construction	poh_balance.npc	high	owner dbrow poh_balance_state construction
+npc	4992	poh_elemental_balance_2_cyan6	skill_construction	poh_balance.npc	high	owner dbrow poh_balance_state construction
+npc	4624	poh_elemental_balance_2_green1	skill_construction	poh_balance.npc	high	owner dbrow poh_balance_state construction
+npc	4865	poh_elemental_balance_2_green2	skill_construction	poh_balance.npc	high	owner dbrow poh_balance_state construction
+npc	4866	poh_elemental_balance_2_green3	skill_construction	poh_balance.npc	high	owner dbrow poh_balance_state construction
+npc	4867	poh_elemental_balance_2_green4	skill_construction	poh_balance.npc	high	owner dbrow poh_balance_state construction
+npc	4868	poh_elemental_balance_2_green5	skill_construction	poh_balance.npc	high	owner dbrow poh_balance_state construction
+npc	4869	poh_elemental_balance_2_green6	skill_construction	poh_balance.npc	high	owner dbrow poh_balance_state construction
+npc	3409	poh_elemental_balance_2_red1	skill_construction	poh_balance.npc	high	owner dbrow poh_balance_state construction
+npc	3410	poh_elemental_balance_2_red2	skill_construction	poh_balance.npc	high	owner dbrow poh_balance_state construction
+npc	3411	poh_elemental_balance_2_red3	skill_construction	poh_balance.npc	high	owner dbrow poh_balance_state construction
+npc	3412	poh_elemental_balance_2_red4	skill_construction	poh_balance.npc	high	owner dbrow poh_balance_state construction
+npc	3457	poh_elemental_balance_2_red5	skill_construction	poh_balance.npc	high	owner dbrow poh_balance_state construction
+npc	3777	poh_elemental_balance_2_red6	skill_construction	poh_balance.npc	high	owner dbrow poh_balance_state construction
+npc	5000	poh_elemental_balance_3_blue1	skill_construction	poh_balance.npc	high	owner dbrow poh_balance_state construction
+npc	5001	poh_elemental_balance_3_blue2	skill_construction	poh_balance.npc	high	owner dbrow poh_balance_state construction
+npc	5002	poh_elemental_balance_3_blue3	skill_construction	poh_balance.npc	high	owner dbrow poh_balance_state construction
+npc	5003	poh_elemental_balance_3_blue4	skill_construction	poh_balance.npc	high	owner dbrow poh_balance_state construction
+npc	5004	poh_elemental_balance_3_blue5	skill_construction	poh_balance.npc	high	owner dbrow poh_balance_state construction
+npc	5009	poh_elemental_balance_3_blue6	skill_construction	poh_balance.npc	high	owner dbrow poh_balance_state construction
+npc	5016	poh_elemental_balance_3_cyan1	skill_construction	poh_balance.npc	high	owner dbrow poh_balance_state construction
+npc	5017	poh_elemental_balance_3_cyan2	skill_construction	poh_balance.npc	high	owner dbrow poh_balance_state construction
+npc	5018	poh_elemental_balance_3_cyan3	skill_construction	poh_balance.npc	high	owner dbrow poh_balance_state construction
+npc	5019	poh_elemental_balance_3_cyan4	skill_construction	poh_balance.npc	high	owner dbrow poh_balance_state construction
+npc	5020	poh_elemental_balance_3_cyan5	skill_construction	poh_balance.npc	high	owner dbrow poh_balance_state construction
+npc	5021	poh_elemental_balance_3_cyan6	skill_construction	poh_balance.npc	high	owner dbrow poh_balance_state construction
+npc	15021	trr_pirate_1	quests/quest_redreef	redreef.npc	high	stem trr; single script folder redreef
+npc	5010	poh_elemental_balance_3_green1	skill_construction	poh_balance.npc	high	owner dbrow poh_balance_state construction
+npc	5011	poh_elemental_balance_3_green2	skill_construction	poh_balance.npc	high	owner dbrow poh_balance_state construction
+npc	5012	poh_elemental_balance_3_green3	skill_construction	poh_balance.npc	high	owner dbrow poh_balance_state construction
+npc	5013	poh_elemental_balance_3_green4	skill_construction	poh_balance.npc	high	owner dbrow poh_balance_state construction
+npc	5014	poh_elemental_balance_3_green5	skill_construction	poh_balance.npc	high	owner dbrow poh_balance_state construction
+npc	5015	poh_elemental_balance_3_green6	skill_construction	poh_balance.npc	high	owner dbrow poh_balance_state construction
+npc	4994	poh_elemental_balance_3_red1	skill_construction	poh_balance.npc	high	owner dbrow poh_balance_state construction
+npc	4995	poh_elemental_balance_3_red2	skill_construction	poh_balance.npc	high	owner dbrow poh_balance_state construction
+npc	4996	poh_elemental_balance_3_red3	skill_construction	poh_balance.npc	high	owner dbrow poh_balance_state construction
+npc	4997	poh_elemental_balance_3_red4	skill_construction	poh_balance.npc	high	owner dbrow poh_balance_state construction
+npc	4998	poh_elemental_balance_3_red5	skill_construction	poh_balance.npc	high	owner dbrow poh_balance_state construction
+npc	4999	poh_elemental_balance_3_red6	skill_construction	poh_balance.npc	high	owner dbrow poh_balance_state construction
+npc	3097	poh_estate_agent	skill_construction	construction.npc	high	scripts skill_construction; estate agent
+npc	8730	poh_gauntlet_pet_corrupt	minigames/minigame_gauntlet	gauntlet.npc	medium	gauntlet youngllef pet
+npc	15060	poh_gryphonboss_pet_adult	skill_construction	poh_pets.npc	low	poh pet; no gryphon boss folder
+npc	8518	poh_hydra_pet_electric	minigames/minigame_hydra	hydra.npc	medium	hydra boss pet
+npc	8520	poh_hydra_pet_extinguished	minigames/minigame_hydra	hydra.npc	medium	hydra boss pet
+npc	8519	poh_hydra_pet_fire	minigames/minigame_hydra	hydra.npc	medium	hydra boss pet
+npc	10620	poh_jadpet_inferno	minigames/minigame_inferno	inferno.npc	medium	inferno jad pet
+npc	6653	poh_kq_pet_flying	areas/area_kalphite	kalphite.npc	medium	kalphite queen pet
+npc	11158	poh_menagerie_sarachnispet_blue	minigames/minigame_sarachnis	sarachnis.npc	medium	sarachnis boss pet
+npc	11157	poh_menagerie_sarachnispet_orange	minigames/minigame_sarachnis	sarachnis.npc	medium	sarachnis boss pet
+npc	10650	poh_mole_pet_naked	bosses/boss_giantmole	giantmole.npc	medium	giant mole pet
+npc	14175	poh_mounted_abyssaldemon_gilded	skill_construction	poh_mounted.npc	medium	poh mounted head
+npc	14174	poh_mounted_abyssaldemon_mahogany	skill_construction	poh_mounted.npc	medium	poh mounted head
+npc	14170	poh_mounted_basilisk_gilded	skill_construction	poh_mounted.npc	medium	poh mounted head
+npc	14168	poh_mounted_basilisk_mahogany	skill_construction	poh_mounted.npc	medium	poh mounted head
+npc	14166	poh_mounted_basilisk_teak	skill_construction	poh_mounted.npc	medium	poh mounted head
+npc	14164	poh_mounted_cockatrice_gilded	skill_construction	poh_mounted.npc	medium	poh mounted head
+npc	14162	poh_mounted_cockatrice_mahogany	skill_construction	poh_mounted.npc	medium	poh mounted head
+npc	14161	poh_mounted_cockatrice_teak	skill_construction	poh_mounted.npc	medium	poh mounted head
+npc	8634	poh_mounted_hydra	skill_construction	poh_mounted.npc	medium	poh mounted head
+npc	128	poh_mounted_kq	skill_construction	poh_mounted.npc	medium	poh mounted head
+loc	14940	rooftops_pollnivneach_wallclimb	skill_agility	agility.loc	high	agility obstacle; single script skill_agility
+npc	12006	poh_muspah_pet_melee	bosses/boss_muspah	muspah.npc	medium	phantom muspah pet
+npc	12007	poh_muspah_pet_shielded	bosses/boss_muspah	muspah.npc	medium	phantom muspah pet
+npc	8183	poh_nightmare_pet_parasite	bosses/boss_nightmare	nightmare.npc	medium	nightmare parasite pet
+npc	136	poh_ogre	areas/area_yanille	ogre.npc	medium	lostcity yanille ogre display
+npc	3078	poh_phoenix_pet_blue	minigames/minigame_wintertodt	wintertodt.npc	medium	phoenix wintertodt pet
+npc	3077	poh_phoenix_pet_green	minigames/minigame_wintertodt	wintertodt.npc	medium	phoenix wintertodt pet
+npc	3080	poh_phoenix_pet_purple	minigames/minigame_wintertodt	wintertodt.npc	medium	phoenix wintertodt pet
+npc	3079	poh_phoenix_pet_white	minigames/minigame_wintertodt	wintertodt.npc	medium	phoenix wintertodt pet
+npc	12592	poh_rteldric_pet	skill_construction	poh_pets.npc	low	poh pet; no royal titans folder
+npc	3101	poh_sawmill_opp	skill_construction	construction.npc	medium	plank seller; scripts skill_construction
+npc	7331	poh_servant_demon_cutscene	skill_construction	poh_servant.npc	high	poh servant; existing poh_servant files
+npc	15711	poh_servant_demon_leagues_6	skill_construction	poh_servant.npc	high	poh servant; existing poh_servant files
+npc	7327	poh_servant_dogsbody_cutscene	skill_construction	poh_servant.npc	high	poh servant; existing poh_servant files
+npc	7330	poh_servant_maitre_d_man_cutscene	skill_construction	poh_servant.npc	high	poh servant; existing poh_servant files
+npc	7328	poh_servant_waiter_woman_cutscene	skill_construction	poh_servant.npc	high	poh servant; existing poh_servant files
+npc	14032	poh_skillpet_agility_bone	skill_agility	agility.npc	medium	agility skill pet
+npc	9638	poh_skillpet_agility_dark	skill_agility	agility.npc	medium	agility skill pet
+npc	9492	poh_skillpet_farming_crystal	skill_farming	farming.npc	medium	farming skill pet
+npc	9493	poh_skillpet_farming_dragon	skill_farming	farming.npc	medium	farming skill pet
+npc	9494	poh_skillpet_farming_herb	skill_farming	farming.npc	medium	farming skill pet
+npc	9495	poh_skillpet_farming_lily	skill_farming	farming.npc	medium	farming skill pet
+npc	9496	poh_skillpet_farming_redwood	skill_farming	farming.npc	medium	farming skill pet
+npc	6817	poh_skillpet_fish_tempoross	skill_fishing	fishing.npc	medium	fishing skill pet
+npc	6720	poh_skillpet_hunter_black	skill_hunter	hunter.npc	medium	hunter skill pet
+npc	6721	poh_skillpet_hunter_gold	skill_hunter	hunter.npc	medium	hunter skill pet
+npc	6719	poh_skillpet_hunter_grey	skill_hunter	hunter.npc	medium	hunter skill pet
+npc	7449	poh_skillpet_mining_adamantite	skill_mining	mining.npc	medium	mining skill pet
+npc	2182	poh_skillpet_mining_amethyst	skill_mining	mining.npc	medium	mining skill pet
+npc	7443	poh_skillpet_mining_blurite	skill_mining	mining.npc	medium	mining skill pet
+npc	7445	poh_skillpet_mining_coal	skill_mining	mining.npc	medium	mining skill pet
+npc	7441	poh_skillpet_mining_copper	skill_mining	mining.npc	medium	mining skill pet
+npc	7738	poh_skillpet_mining_daeyalt	skill_mining	mining.npc	medium	mining skill pet
+npc	7737	poh_skillpet_mining_elemental	skill_mining	mining.npc	medium	mining skill pet
+varp	1274	varp_xpdrops_construction_end	interface_chrome	xpdrops.varp	high	name family xpdrops; existing xpdrops file
+npc	7446	poh_skillpet_mining_gold	skill_mining	mining.npc	medium	mining skill pet
+npc	7448	poh_skillpet_mining_granite	skill_mining	mining.npc	medium	mining skill pet
+npc	7442	poh_skillpet_mining_iron	skill_mining	mining.npc	medium	mining skill pet
+npc	15051	poh_skillpet_mining_lead	skill_mining	mining.npc	medium	mining skill pet
+npc	7736	poh_skillpet_mining_lovakite	skill_mining	mining.npc	medium	mining skill pet
+npc	7447	poh_skillpet_mining_mithril	skill_mining	mining.npc	medium	mining skill pet
+npc	15053	poh_skillpet_mining_nickel	skill_mining	mining.npc	medium	mining skill pet
+npc	15052	poh_skillpet_mining_rubium	skill_mining	mining.npc	medium	mining skill pet
+npc	7450	poh_skillpet_mining_runite	skill_mining	mining.npc	medium	mining skill pet
+npc	7444	poh_skillpet_mining_silver	skill_mining	mining.npc	medium	mining skill pet
+npc	7440	poh_skillpet_mining_tin	skill_mining	mining.npc	medium	mining skill pet
+npc	7338	poh_skillpet_runecrafting_air	skill_runecraft	runecraft.npc	medium	runecraft skill pet
+npc	7349	poh_skillpet_runecrafting_astral	skill_runecraft	runecraft.npc	medium	runecraft skill pet
+npc	7350	poh_skillpet_runecrafting_blood	skill_runecraft	runecraft.npc	medium	runecraft skill pet
+npc	7342	poh_skillpet_runecrafting_body	skill_runecraft	runecraft.npc	medium	runecraft skill pet
+npc	7344	poh_skillpet_runecrafting_chaos	skill_runecraft	runecraft.npc	medium	runecraft skill pet
+npc	7343	poh_skillpet_runecrafting_cosmic	skill_runecraft	runecraft.npc	medium	runecraft skill pet
+npc	7347	poh_skillpet_runecrafting_death	skill_runecraft	runecraft.npc	medium	runecraft skill pet
+npc	7341	poh_skillpet_runecrafting_earth	skill_runecraft	runecraft.npc	medium	runecraft skill pet
+npc	11401	poh_skillpet_runecrafting_gotr	skill_runecraft	runecraft.npc	medium	runecraft skill pet; guardian
+npc	7346	poh_skillpet_runecrafting_law	skill_runecraft	runecraft.npc	medium	runecraft skill pet
+npc	7339	poh_skillpet_runecrafting_mind	skill_runecraft	runecraft.npc	medium	runecraft skill pet
+npc	7345	poh_skillpet_runecrafting_nature	skill_runecraft	runecraft.npc	medium	runecraft skill pet
+npc	7348	poh_skillpet_runecrafting_soul	skill_runecraft	runecraft.npc	medium	runecraft skill pet
+npc	7340	poh_skillpet_runecrafting_water	skill_runecraft	runecraft.npc	medium	runecraft skill pet
+npc	8024	poh_skillpet_runecrafting_wrath	skill_runecraft	runecraft.npc	medium	runecraft skill pet
+npc	9850	poh_skillpet_thieving_panda	skill_thieving	thieving.npc	medium	thieving skill pet
+npc	9851	poh_skillpet_thieving_tanuki	skill_thieving	thieving.npc	medium	thieving skill pet
+npc	12178	poh_skillpet_wc_arctic	skill_woodcutting	woodcutting.npc	medium	woodcutting skill pet
+npc	15054	poh_skillpet_wc_camphor	skill_woodcutting	woodcutting.npc	medium	woodcutting skill pet
+npc	12548	poh_skillpet_wc_fox	forestry	forestry.npc	medium	forestry fox pet
+npc	15055	poh_skillpet_wc_ironwood	skill_woodcutting	woodcutting.npc	medium	woodcutting skill pet
+npc	15056	poh_skillpet_wc_jatoba	skill_woodcutting	woodcutting.npc	medium	woodcutting skill pet
+inv	261	keldagrim_warhammer_shop	shop/keldagrim	keldagrim_warhammer_shop.inv	high	scripts shop/keldagrim; stem keldagrim
+npc	12174	poh_skillpet_wc_magic	skill_woodcutting	woodcutting.npc	medium	woodcutting skill pet
+npc	12177	poh_skillpet_wc_mahogany	skill_woodcutting	woodcutting.npc	medium	woodcutting skill pet
+npc	12172	poh_skillpet_wc_maple	skill_woodcutting	woodcutting.npc	medium	woodcutting skill pet
+npc	12170	poh_skillpet_wc_oak	skill_woodcutting	woodcutting.npc	medium	woodcutting skill pet
+npc	12547	poh_skillpet_wc_pheasant	forestry	forestry.npc	medium	forestry pheasant pet
+npc	12175	poh_skillpet_wc_redwood	skill_woodcutting	woodcutting.npc	medium	woodcutting skill pet
+npc	15057	poh_skillpet_wc_rosewood	skill_woodcutting	woodcutting.npc	medium	woodcutting skill pet
+npc	12176	poh_skillpet_wc_teak	skill_woodcutting	woodcutting.npc	medium	woodcutting skill pet
+npc	12171	poh_skillpet_wc_willow	skill_woodcutting	woodcutting.npc	medium	woodcutting skill pet
+npc	12173	poh_skillpet_wc_yew	skill_woodcutting	woodcutting.npc	medium	woodcutting skill pet
+npc	6655	poh_smoke_pet	minigames/minigame_thermy	thermy.npc	medium	thermonuclear smoke devil pet
+npc	8482	poh_smoke_pet_old	minigames/minigame_thermy	thermy.npc	medium	thermonuclear smoke devil pet
+npc	2129	poh_snake_pet_blue	minigames/minigame_zulrah	zulrah.npc	medium	zulrah snakeling pet
+npc	2128	poh_snake_pet_orange	minigames/minigame_zulrah	zulrah.npc	medium	zulrah snakeling pet
+npc	3564	poh_soulwars_pet_red	skill_construction	poh_pets.npc	low	poh pet; no soul wars folder
+npc	3098	poh_stonemason	skill_construction	construction.npc	medium	stem poh; construction supplier
+npc	3096	poh_taxidermist	skill_construction	construction.npc	medium	stem poh; taxidermy trophies

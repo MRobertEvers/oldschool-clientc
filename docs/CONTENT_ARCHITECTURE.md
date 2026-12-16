@@ -1,7 +1,7 @@
 # Content architecture — unifying the cache tools and the server tree
 
 > **Layout note (2026-12-15).** Parts of this page predate the current content layout: every
-> record is now authored whole in one home under `server/scripts/<rev>/<area or feature>/configs/`,
+> record is now authored whole in one home under `scripts/<area or feature>/<rev>/`,
 > named by `pack/<world>/<type>.packsources` (docs/PACK_REVCONFIG.md, "The content layout as it is").
 > Where it names a `configs/<rev>/all.<type>` export, a `*.generated.<type>` layer or a tracked
 > `_unpack`, read the record in its home; a server-only param is a `server_param=` line.
@@ -11,7 +11,7 @@ Two lines of work landed in `OSRS-Content/osrs-content/` from opposite ends:
 - **`cachepack`** (`3rd/rscache/tools/cachepack/`) turns a cache into an editable
   tree and back. It owns `pack/`, `configs/`, and the asset directories.
 - **The mock server** (`src/torirsserver/`, `src/serverscript/`) reads a LostCity
-  content tree. It owns `server/pack/` and `server/scripts/`.
+  content tree. It owns `server/pack/` and `scripts/`.
 
 They now share one directory and one id namespace, and nothing states the
 contract between them. This document is that contract: what the split *should*
@@ -258,7 +258,7 @@ For npc 3028 there is:
    `torirs_server_npcinfo.c` decodes at boot for combat params and wear positions;
 2. `configs/osrs243/all.npc`'s `[goblin]` block — 8.6 MB of cachepack text that **no
    runtime reads**; its only consumer is `cachepack pack`;
-3. `server/scripts/osrs243/areas/area_lumbridge/configs/lumbridge.npc`'s `[goblin]` overlay —
+3. `scripts/areas/area_lumbridge/osrs243/lumbridge.npc`'s `[goblin]` overlay —
    a different key set in a different grammar, read by `torirs_server_content.c`.
 
 Two independent paths wrote a derived cache — `cachepack pack` (from 2) and
@@ -521,7 +521,7 @@ two repos, and a small ini parser is already vendored at `3rd/ini`.
   `EXCEPTIONS.md` A5 argument is unaffected by any of this.
 - **`configs/osrs243/all.<type>` stays one file per type.** Per-record files are right
   for authored content and wrong for 16,292 machine-written blocks.
-- **`server/scripts/` keeps LostCity's grammar exactly.** The value of matching
+- **`scripts/` keeps LostCity's grammar exactly.** The value of matching
   the reference is that a config pastes in either direction; a field register
   changes who *reads* a key, not how it is spelled.
 - **`cachepack` never reads `server/`.** "Server scripts do not get encoded into
@@ -849,7 +849,7 @@ and `pack/*.client` must be empty. It fails on the tree this section replaced.
 The pure server loop is now:
 
 ```sh
-$EDITOR server/scripts/...           # scripts, db tables, params, varps
+$EDITOR scripts/...           # scripts, db tables, params, varps
 make -C src torirsserver-scripts          # ss_allocate (writes pack/<ns>.alloc) + sscompile
 make -C src torirsserver-servpack         # the band; opens no cache
 src/build/torirsserver <port>             # boots from the pristine cache + tree + band
@@ -934,7 +934,7 @@ When a port hands something back to the engine, name it in a test the same day.
 
 **(e) Naming the constant you are duplicating does not stop it being a
 duplicate.** `TORIRSSERVER_LOOT_TICKS = 200` carried the comment "LostCity's
-`^lootdrop_duration`" while `drop_tables/configs/lootdrop.constant` stated
+`^lootdrop_duration`" while `drop_tables/osrs243/lootdrop.constant` stated
 `^lootdrop_duration = 200` three directories away. Content set the number for
 every script that dropped loot and the engine used its own copy for every drop it
 made itself, and the two agreed only because nobody had edited either. A comment
@@ -949,7 +949,7 @@ a comment explaining that only the *name* was needed and the ids still came from
 C, twenty-three of them, so no tree could rename or translate a skill without a
 compiler. The pack states the symbols (`0=attack`) but not the display form,
 which is a real gap — and the answer to a gap in content is to fill it, not to
-keep a copy in the engine (§8.2(c) again). `general/configs/stat.enum` states the
+keep a copy in the engine (§8.2(c) again). `general/osrs243/stat.enum` states the
 words, `[proc,stat_name]` reads them, and the engine passes the `stat` id, which
 is a first-class RuneScript type. The refusal reaching the player is now asserted
 off the wire in the selftest, because a chain like that is only as connected as

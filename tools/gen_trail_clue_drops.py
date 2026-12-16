@@ -8,7 +8,7 @@ Writes  the osrs243 world's trail_clue_drops.dbrow (minigames/game_trail), the f
 
 WHY THIS EXISTS
 ---------------
-`drop_tables/scripts/shared_droptables.rs2` §2 records that `~trail_*cluedrop`
+`drop_tables/osrs243/shared_droptables.rs2` §2 records that `~trail_*cluedrop`
 was deleted from all 21 LostCity sites, deliberately: "a stub that drops a clue
 scroll nothing can read is worse than no clue at all", with a note that the
 sites are recoverable. Clues are readable now (queue slices A1-A5), so the

@@ -1,14 +1,14 @@
 # Fishing Contest modernization audit
 
 > **Layout note (2026-12-15).** Parts of this page predate the current content layout: every
-> record is now authored whole in one home under `server/scripts/<rev>/<area or feature>/configs/`,
+> record is now authored whole in one home under `scripts/<area or feature>/<rev>/`,
 > named by `pack/<world>/<type>.packsources` (docs/PACK_REVCONFIG.md, "The content layout as it is").
 > Where it names a `configs/<rev>/all.<type>` export, a `*.generated.<type>` layer or a tracked
 > `_unpack`, read the record in its home; a server-only param is a `server_param=` line.
 
 Status: `verified-modern` (2026-09-09, gp-fish-t1) — P0 shipped-but-shit gaps
 are closed and 10 named BMPs are on disk under
-`OSRS-Content/osrs-content/server/scripts/osrs243/selftest/quests/quest_fishingcompo/scenes/`
+`OSRS-Content/osrs-content/selftest/osrs243/quests/quest_fishingcompo/scenes/`
 (see §10). Native `%fishingcompo` 0–5 plus `garlicpipe` bits are the only
 progress carriers. Garlic no longer teleports the shared Sinister Stranger.
 The White Wolf Tunnel stays closed until state 5. The live contract is one
@@ -137,9 +137,9 @@ Mandatory shared/cache surfaces:
 
 | Path / subsystem | Relationship | Audit result / required ownership |
 | --- | --- | --- |
-| `areas/area_white_wolf_mountain/scripts/mountain_dwarf.rs2` | Both start/recovery/completion actors | Missing base-level and speedrun checks, current start confirmation, capacity-safe pass grants, exact re-talks, full trophy conversation, and post-quest trophy use |
-| `areas/area_seers/scripts/hemenster/{bonzo,grandpa_jack,sinister_stranger,fishermen}.rs2` | Contest transaction and shared characters | Bonzo omits native Pay; Jack omits sale/help and most hints; Dave/Joshua/Morris are placeholders; Stranger text and actor lifecycle are stale |
-| `areas/area_seers/scripts/mcgrubors_wood.rs2` | Eight vine locs and worm acquisition | Functional and stack-aware, but misspells “amongst”; shared guard-dog/railing behavior needs route verification |
+| `areas/area_white_wolf_mountain/osrs243/mountain_dwarf.rs2` | Both start/recovery/completion actors | Missing base-level and speedrun checks, current start confirmation, capacity-safe pass grants, exact re-talks, full trophy conversation, and post-quest trophy use |
+| `areas/area_seers/osrs243/hemenster/{bonzo,grandpa_jack,sinister_stranger,fishermen}.rs2` | Contest transaction and shared characters | Bonzo omits native Pay; Jack omits sale/help and most hints; Dave/Joshua/Morris are placeholders; Stranger text and actor lifecycle are stale |
+| `areas/area_seers/osrs243/mcgrubors_wood.rs2` | Eight vine locs and worm acquisition | Functional and stack-aware, but misspells “amongst”; shared guard-dog/railing behavior needs route verification |
 | `configs/osrs243/all.dbrow`, `all.varp`, `all.varbit` | Metadata and state schema | Correct row, rewards, primary and `garlicpipe` fields exist; current quest ignores every native secondary bit |
 | `configs/osrs243/all.npc`, world spawns, fishing configs | Competitors and four named spots | All actors/spots are present at the expected Hemenster coordinates; the shared Stranger parent makes global teleport unsafe |
 | shared ladder/maplink system | Four surface entries and four underground exits | Destinations are correct, but generic `_climb_down` calls `~maplink_try` without a quest predicate, making the reward tunnel public at state 0 |
@@ -147,7 +147,7 @@ Mandatory shared/cache surfaces:
 | shared quest completion API | XP, QP/count, jingle, scroll | Modern presentation exists, but callers must make it exactly-once; current queue does not |
 | quest journal dispatcher / quest cheat | UI and admin adapters | Row 27 dispatches correctly; `::complete` writes state 5 and awards QP/count once but intentionally does not grant route rewards |
 | `quest_betweenarock` / `quest_forgettabletale` / `quest_landofthegoblins` | Direct prerequisite consumers | Each explicitly checks `%fishingcompo >= 5`; preserve and test these predicates |
-| `quest_recipefordisaster/scripts/recipefordisaster_dwarf.rs2` | Mountain Dwarf subquest and Rohak | Native dbrow lists Fishing Contest, but local start checks only the RFD introduction; the subquest is startable without this quest |
+| `quest_recipefordisaster/osrs243/recipefordisaster_dwarf.rs2` | Mountain Dwarf subquest and Rohak | Native dbrow lists Fishing Contest, but local start checks only the RFD introduction; the subquest is startable without this quest |
 | Kylie/minnow cache, spawns, and fishing configs | Advertised post-quest unlock | Locked/unlocked Kylie, access varbit, rowboats, four spots, and minnows exist; no Talk/Trade/boat/catch/movement/flying-fish implementation exists |
 
 No legacy IF1 quest panel or raw numeric entity reference remains in the
@@ -600,19 +600,19 @@ PASS fishingcontest start-to-complete via real triggers
 Headless client captures (`SDL_VIDEODRIVER=dummy`,
 `TORIRSSERVER_SAVES=$(mktemp -d)`, `--soft3d`, `TORIRS_EXIT_BMP` /
 `TORIRS_NET_CHEAT=fishbmp_*`). 10 named BMPs under
-`OSRS-Content/osrs-content/server/scripts/osrs243/selftest/quests/quest_fishingcompo/scenes/`
+`OSRS-Content/osrs-content/selftest/osrs243/quests/quest_fishingcompo/scenes/`
 (paths relative to `OSRS-Content/`):
 
-- `osrs-content/server/scripts/osrs243/selftest/quests/quest_fishingcompo/scenes/01_talk_austri.png`
-- `osrs-content/server/scripts/osrs243/selftest/quests/quest_fishingcompo/scenes/02_choice_accept.png`
-- `osrs-content/server/scripts/osrs243/selftest/quests/quest_fishingcompo/scenes/03_morris_gate.png`
-- `osrs-content/server/scripts/osrs243/selftest/quests/quest_fishingcompo/scenes/04_grandpa_jack.png`
-- `osrs-content/server/scripts/osrs243/selftest/quests/quest_fishingcompo/scenes/05_vine_worms.png`
-- `osrs-content/server/scripts/osrs243/selftest/quests/quest_fishingcompo/scenes/06_garlic_pipe.png`
-- `osrs-content/server/scripts/osrs243/selftest/quests/quest_fishingcompo/scenes/07_catch_carp.png`
-- `osrs-content/server/scripts/osrs243/selftest/quests/quest_fishingcompo/scenes/08_bonzo_handin.png`
-- `osrs-content/server/scripts/osrs243/selftest/quests/quest_fishingcompo/scenes/09_reward_scroll.png`
-- `osrs-content/server/scripts/osrs243/selftest/quests/quest_fishingcompo/scenes/10_postquest.png`
+- `osrs-content/selftest/osrs243/quests/quest_fishingcompo/scenes/01_talk_austri.png`
+- `osrs-content/selftest/osrs243/quests/quest_fishingcompo/scenes/02_choice_accept.png`
+- `osrs-content/selftest/osrs243/quests/quest_fishingcompo/scenes/03_morris_gate.png`
+- `osrs-content/selftest/osrs243/quests/quest_fishingcompo/scenes/04_grandpa_jack.png`
+- `osrs-content/selftest/osrs243/quests/quest_fishingcompo/scenes/05_vine_worms.png`
+- `osrs-content/selftest/osrs243/quests/quest_fishingcompo/scenes/06_garlic_pipe.png`
+- `osrs-content/selftest/osrs243/quests/quest_fishingcompo/scenes/07_catch_carp.png`
+- `osrs-content/selftest/osrs243/quests/quest_fishingcompo/scenes/08_bonzo_handin.png`
+- `osrs-content/selftest/osrs243/quests/quest_fishingcompo/scenes/09_reward_scroll.png`
+- `osrs-content/selftest/osrs243/quests/quest_fishingcompo/scenes/10_postquest.png`
 
 No `TORIRS_BMP_SERIES`, `frame_NNNNN.bmp`, or `exit.png`. Ten unique MD5s;
 mean luma 77–100 (not black/login).

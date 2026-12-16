@@ -1,7 +1,7 @@
 # Traps 13-22 (section 5)
 
 > **Layout note (2026-12-15).** Parts of this page predate the current content layout: every
-> record is now authored whole in one home under `server/scripts/<rev>/<area or feature>/configs/`,
+> record is now authored whole in one home under `scripts/<area or feature>/<rev>/`,
 > named by `pack/<world>/<type>.packsources` (docs/PACK_REVCONFIG.md, "The content layout as it is").
 > Where it names a `configs/<rev>/all.<type>` export, a `*.generated.<type>` layer or a tracked
 > `_unpack`, read the record in its home; a server-only param is a `server_param=` line.
@@ -11,9 +11,9 @@ Section 5 of the manual, traps 13-22.
 ## Trap 13. Finding an npc: use `*.spawn` rows, not just Quest Helper.
 
 If `talk_to`/an npc lookup still answers `screen_position`/`no_row` at the WorldPoint tile,
-`grep -rn --include='*.spawn' "<symbol>" OSRS-Content/osrs-content/server/scripts/` -- each hit
+`grep -rn --include='*.spawn' "<symbol>" OSRS-Content/osrs-content/scripts/` -- each hit
 is `symbol  x  z  level`, whitespace-separated, under an `==== NPC ====` header, one file per map
-square. Search the WHOLE of `server/scripts` as above, not just `areas/`: 972 of the 984 `*.spawn`
+square. Search the WHOLE of `scripts` as above, not just `areas/`: 972 of the 984 `*.spawn`
 files are `areas/world/configs`'s map squares but twelve are not, and a quest's own npcs are exactly
 what lives in those (`quests/quest_demon/configs`, `minigames/...`). `"location unknown"` is never a
 blocker -- the coordinate is in the tree.
@@ -257,7 +257,7 @@ bug is a whole verb upstream of the row that prints it.
 `facesquare(npc_coord)` pair is gone, as in LostCity `chat.rs2:393-401`), so they are the named-chat
 form for any trigger. A `[softtimer]` holds no protected player, so a page opened from one can never
 resume either: queue the dialogue (`queue(x,0,0)` -> `[queue,x]`). The plain
-`~chatnpc`/`~chatnpc_anim` (`interface_chat/scripts/chat.rs2:59`) still need an npc: they read
+`~chatnpc`/`~chatnpc_anim` (`interface_chat/osrs243/chat.rs2:59`) still need an npc: they read
 `npc_type`/`npc_name`/`npc_coord` and hang the identical way from a bare
 `[oploc*]`/`[opheld*]`/`[queue]`/`[proc]` (Mountain Daughter's Shining Pool until seam23).
 

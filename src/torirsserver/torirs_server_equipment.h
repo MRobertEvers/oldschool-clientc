@@ -23,7 +23,7 @@ struct ToriRSServer;
  *
  * Reads the `worn_slots` enum, because the mapping is not the component's
  * position: the tab draws eleven slots and the wear positions they stand for
- * skip 6, 8 and 11. See player/configs/worn.enum.
+ * skip 6, 8 and 11. See player/osrs243/worn.enum.
  */
 int
 ToriRSServer_EquipmentWornSlot(int component);

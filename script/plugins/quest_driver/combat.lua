@@ -2235,7 +2235,7 @@ end
 --
 -- THE CONTENT IT DRIVES.  A potion is one obj per dose, `<N>dose<stem>`, and
 -- the vial is `vial_empty`; Drink is op 1 on every family this seam names:
---   prayer potion   [opheld1,4doseprayerrestore]  player/scripts/consumption/prayer_potion.rs2:7
+--   prayer potion   [opheld1,4doseprayerrestore]  player/osrs243/consumption/prayer_potion.rs2:7
 --   super restore   [opheld1,4dose2restore]       prayer_potion.rs2:19
 --   saradomin brew  [opheld1,4dosepotionofsaradomin] sara_brew.rs2:9
 --   ranging potion  [opheld1,4doserangerspotion]  ranging_potion.rs2:5

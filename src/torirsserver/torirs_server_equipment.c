@@ -10,7 +10,7 @@
 /*
  * The screen itself is not here any more.
  *
- * interface_equipment/scripts/equipment.rs2 owns all of it: the mount, the
+ * interface_equipment/osrs243/equipment.rs2 owns all of it: the mount, the
  * eighteen component names, the labels, the "+0" convention, the column order
  * and the tick-to-seconds conversion. Every one of those is a wording or a
  * layout decision, and the eighteen `ToriRSServer_SendIfSettext` calls that used
@@ -30,10 +30,10 @@
  * said OldSchool's two sentences. It went on 2026-08-02 with
  * TORIRSSERVER_FALLBACK_OPHELD, being reachable only from it.
  *
- * The rule is `~levelrequire_check` in skill_combat/scripts/levelrequire.rs2
+ * The rule is `~levelrequire_check` in skill_combat/osrs243/levelrequire.rs2
  * now, called from `~equip`. A refusal-with-a-message is a rule and rules are
  * content's; what kept this in C was that nothing could read the data from a
- * script, and `skill_combat/configs/levelrequire.dbtable` plus `oc_param` on the
+ * script, and `skill_combat/osrs243/levelrequire.dbtable` plus `oc_param` on the
  * cache's own `skillrequire`/`levelrequire` closed that.
  *
  * `ToriRSServer_ObjRequire` and the `.obj` loader behind it STAY. `ToriRSServer_Pack`

@@ -1,4 +1,4 @@
--- Crop disease and the allotment / hops gardeners (skill_farming/scripts/
+-- Crop disease and the allotment / hops gardeners (skill_farming/osrs243/
 -- farming_disease.rs2, farming_gardener.rs2). Disease is a roll, so the test
 -- sets the flags word by hand where it needs one (8 diseased, 32 protected) and
 -- grows a stage with ::farmtick; the protected flag keeps the plain stages from

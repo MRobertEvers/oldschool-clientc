@@ -1,251 +1,251 @@
 type	id	name	home_folder	home_file	confidence	reason
-seq	3691	human_picklock_chest	minigames/minigame_pyramidplunder	configs/minigame_pyramidplunder.seq	medium	single script folder
-seq	881	human_pickpocket	skill_thieving	configs/skill_thieving.seq	medium	lostcity name skill
-seq	827	human_pickupfloor	general	configs/human.seq	medium	generic human animation, many users
-seq	832	human_pickuptable	general	configs/human.seq	medium	generic human animation, many users
-seq	9401	human_pickuptable_walkmerge	general	configs/human.seq	medium	generic human animation, many users
-seq	1486	human_pickuptrollweiss_down	quests/quest_troll_love	configs/quest_troll_love.seq	medium	single script folder
-seq	1487	human_pickuptrollweiss_up	quests/quest_troll_love	configs/quest_troll_love.seq	medium	single script folder
-seq	746	human_pipesqueeze	general	configs/human.seq	medium	generic human animation, many users
-seq	748	human_pipeunsqueeze	general	configs/human.seq	medium	generic human animation, many users
-seq	920	human_playhorsey_black	areas/draynor	configs/draynor.seq	medium	single script folder
-seq	918	human_playhorsey_brown	areas/draynor	configs/draynor.seq	medium	single script folder
-seq	921	human_playhorsey_grey	areas/draynor	configs/draynor.seq	medium	single script folder
-seq	919	human_playhorsey_white	areas/draynor	configs/draynor.seq	medium	single script folder
-seq	3676	human_poh_build	general	configs/human.seq	medium	generic human animation, many users
-seq	3683	human_poh_build_floor	general	configs/human.seq	medium	generic human animation, many users
-seq	3684	human_poh_build_wall	quests/quest_daddyshome	configs/quest_daddyshome.seq	medium	single script folder
-seq	883	human_potterywheel	skill_crafting	configs/skill_crafting.seq	medium	script skill_crafting; lostcity says cooking
-seq	645	human_pray	general	configs/human.seq	medium	generic human animation, many users
-seq	9454	human_preform_lift_loop	quests/quest_sleepinggiants	configs/quest_sleepinggiants.seq	medium	single script folder
-seq	9455	human_preform_lift_loop02	quests/quest_sleepinggiants	configs/quest_sleepinggiants.seq	medium	single script folder
-seq	9452	human_preform_lift_start	quests/quest_sleepinggiants	configs/quest_sleepinggiants.seq	medium	single script folder
-seq	9453	human_preform_lift_start02	quests/quest_sleepinggiants	configs/quest_sleepinggiants.seq	medium	single script folder
-seq	5206	human_priority_stumble_back	quests/quest_eaglepeak	configs/quest_eaglepeak.seq	medium	single script folder
-seq	3611	human_pull_lever	general	configs/human.seq	medium	generic human animation, many users
-seq	810	human_push	general	configs/human.seq	medium	generic human animation, many users
-seq	11103	human_pushup_01	minigames/minigame_colosseum	configs/minigame_colosseum.seq	medium	follows owner
-seq	11122	human_quetzal_headpat	skill_hunter	configs/skill_hunter.seq	medium	single script folder
-seq	10939	human_quetzal_tame	quests/quest_twilightspromise	configs/quest_twilightspromise.seq	medium	single script folder
-seq	10944	human_quetzal_whistle	skill_hunter	configs/skill_hunter.seq	medium	single script folder
-seq	828	human_reachforladder	general	configs/human.seq	medium	generic human animation, many users
-seq	833	human_reachforladdertop	general	configs/human.seq	medium	generic human animation, many users
-seq	1350	human_readbook	general	configs/human.seq	medium	generic human animation, many users
-seq	3141	human_readbook_turnleft	general	configs/human.seq	medium	generic human animation, many users
-seq	3140	human_readbook_turnright	general	configs/human.seq	medium	generic human animation, many users
-seq	808	human_ready	general	configs/human.seq	medium	generic human animation, many users
+seq	3691	human_picklock_chest	minigames/minigame_pyramidplunder	minigame_pyramidplunder.seq	medium	single script folder
+seq	881	human_pickpocket	skill_thieving	skill_thieving.seq	medium	lostcity name skill
+seq	827	human_pickupfloor	general	human.seq	medium	generic human animation, many users
+seq	832	human_pickuptable	general	human.seq	medium	generic human animation, many users
+seq	9401	human_pickuptable_walkmerge	general	human.seq	medium	generic human animation, many users
+seq	1486	human_pickuptrollweiss_down	quests/quest_troll_love	quest_troll_love.seq	medium	single script folder
+seq	1487	human_pickuptrollweiss_up	quests/quest_troll_love	quest_troll_love.seq	medium	single script folder
+seq	746	human_pipesqueeze	general	human.seq	medium	generic human animation, many users
+seq	748	human_pipeunsqueeze	general	human.seq	medium	generic human animation, many users
+seq	920	human_playhorsey_black	areas/draynor	draynor.seq	medium	single script folder
+seq	918	human_playhorsey_brown	areas/draynor	draynor.seq	medium	single script folder
+seq	921	human_playhorsey_grey	areas/draynor	draynor.seq	medium	single script folder
+seq	919	human_playhorsey_white	areas/draynor	draynor.seq	medium	single script folder
+seq	3676	human_poh_build	general	human.seq	medium	generic human animation, many users
+seq	3683	human_poh_build_floor	general	human.seq	medium	generic human animation, many users
+seq	3684	human_poh_build_wall	quests/quest_daddyshome	quest_daddyshome.seq	medium	single script folder
+seq	883	human_potterywheel	skill_crafting	skill_crafting.seq	medium	script skill_crafting; lostcity says cooking
+seq	645	human_pray	general	human.seq	medium	generic human animation, many users
+seq	9454	human_preform_lift_loop	quests/quest_sleepinggiants	quest_sleepinggiants.seq	medium	single script folder
+seq	9455	human_preform_lift_loop02	quests/quest_sleepinggiants	quest_sleepinggiants.seq	medium	single script folder
+seq	9452	human_preform_lift_start	quests/quest_sleepinggiants	quest_sleepinggiants.seq	medium	single script folder
+seq	9453	human_preform_lift_start02	quests/quest_sleepinggiants	quest_sleepinggiants.seq	medium	single script folder
+seq	5206	human_priority_stumble_back	quests/quest_eaglepeak	quest_eaglepeak.seq	medium	single script folder
+seq	3611	human_pull_lever	general	human.seq	medium	generic human animation, many users
+seq	810	human_push	general	human.seq	medium	generic human animation, many users
+seq	11103	human_pushup_01	minigames/minigame_colosseum	minigame_colosseum.seq	medium	follows owner
+seq	11122	human_quetzal_headpat	skill_hunter	skill_hunter.seq	medium	single script folder
+seq	10939	human_quetzal_tame	quests/quest_twilightspromise	quest_twilightspromise.seq	medium	single script folder
+seq	10944	human_quetzal_whistle	skill_hunter	skill_hunter.seq	medium	single script folder
+seq	828	human_reachforladder	general	human.seq	medium	generic human animation, many users
+seq	833	human_reachforladdertop	general	human.seq	medium	generic human animation, many users
+seq	1350	human_readbook	general	human.seq	medium	generic human animation, many users
+seq	3141	human_readbook_turnleft	general	human.seq	medium	generic human animation, many users
+seq	3140	human_readbook_turnright	general	human.seq	medium	generic human animation, many users
+seq	808	human_ready	general	human.seq	medium	generic human animation, many users
 seq	11092	human_ready_alt	stay	-	medium	only npcs without home use it
 seq	6297	human_ready_fan	stay	-	medium	only npcs without home use it
 seq	8050	human_ready_loop	stay	-	medium	only npcs without home use it
-seq	5246	human_ready_salamander	skill_combat	configs/skill_combat.seq	medium	weapon style animation
-seq	847	human_ready_scythe	skill_combat	configs/skill_combat.seq	medium	weapon style animation
+seq	5246	human_ready_salamander	skill_combat	skill_combat.seq	medium	weapon style animation
+seq	847	human_ready_scythe	skill_combat	skill_combat.seq	medium	weapon style animation
 seq	7332	human_ready_sheathed	stay	-	medium	only npcs without home use it
-seq	755	human_ready_sidestep	general	configs/human.seq	medium	generic human animation, many users
-seq	757	human_ready_sidestepl	general	configs/human.seq	medium	generic human animation, many users
-seq	3415	human_real_swimming	macro_count_check	configs/macro_count_check.seq	medium	follows owner
-seq	3420	human_real_swimming_pickup_floor	skill_hunter	configs/skill_hunter.seq	medium	single script folder
-seq	3418	human_real_swimming_ready	macro_count_check	configs/macro_count_check.seq	medium	follows owner
-seq	892	human_redtopazcutting	skill_crafting	configs/skill_crafting.seq	medium	lostcity name skill
-seq	751	human_ropeswing_long	general	configs/human.seq	medium	generic human animation, many users
-seq	1833	human_rubber_chicken_attack	skill_combat	configs/skill_combat.seq	medium	weapon style animation
-seq	1834	human_rubber_chicken_block	skill_combat	configs/skill_combat.seq	medium	weapon style animation
-seq	1832	human_rubber_chicken_ready	skill_combat	configs/skill_combat.seq	medium	weapon style animation
-seq	1830	human_rubber_chicken_walk	skill_combat	configs/skill_combat.seq	medium	weapon style animation
-seq	887	human_rubycutting	skill_crafting	configs/skill_crafting.seq	medium	lostcity name skill
-seq	791	human_runecraft	skill_runecraft	configs/skill_runecraft.seq	medium	single script folder
-seq	824	human_running	player	configs/player.seq	medium	single script folder
-seq	13340	human_sailing_alpha_helm_raft01_active01	sailing	configs/sailing.seq	medium	single script folder
-seq	13341	human_sailing_alpha_helm_raft01_active01_loop	sailing	configs/sailing.seq	medium	single script folder
-seq	13351	human_sailing_alpha_helm_small01_active01	sailing	configs/sailing.seq	medium	follows owner
-seq	13352	human_sailing_alpha_helm_small01_active01_loop	sailing	configs/sailing.seq	medium	single script folder
-seq	13353	human_sailing_alpha_helm_small01_trim_sails01	sailing	configs/sailing.seq	medium	single script folder
-seq	13326	human_sailing_cannon01_small01_attack01	sailing	configs/sailing.seq	medium	follows owner
-seq	13364	human_sailing_helm_3x8_trim_sails01	sailing	configs/sailing.seq	medium	single script folder
-seq	5249	human_salamander_tar_grind	skill_herblore	configs/skill_herblore.seq	medium	single script folder
-seq	888	human_sapphirecutting	skill_crafting	configs/skill_crafting.seq	medium	lostcity name skill
-seq	435	human_scythe_block	skill_combat	configs/skill_combat.seq	medium	weapon style animation
-seq	438	human_scythe_lunge	skill_combat	configs/skill_combat.seq	medium	weapon style animation
-seq	437	human_scythe_slash	skill_combat	configs/skill_combat.seq	medium	weapon style animation
-seq	440	human_scythe_sweep	skill_combat	configs/skill_combat.seq	medium	weapon style animation
-seq	2334	human_secret_ghost_transready	quests/quest_curseoftheemptylord	configs/quest_curseoftheemptylord.seq	medium	secret_ghost npc stem
-seq	2333	human_secret_ghost_transwalk_f	quests/quest_curseoftheemptylord	configs/quest_curseoftheemptylord.seq	medium	secret_ghost npc stem
-seq	1307	human_shade_defence	minigames/game_mortton	configs/game_mortton.seq	medium	single script folder
-seq	893	human_shearing	general	configs/human.seq	medium	generic human animation, many users
-seq	2695	human_shearing_unferth	quests/quest_atailoftwocats	configs/quest_atailoftwocats.seq	medium	single script folder
+seq	755	human_ready_sidestep	general	human.seq	medium	generic human animation, many users
+seq	757	human_ready_sidestepl	general	human.seq	medium	generic human animation, many users
+seq	3415	human_real_swimming	macro_count_check	macro_count_check.seq	medium	follows owner
+seq	3420	human_real_swimming_pickup_floor	skill_hunter	skill_hunter.seq	medium	single script folder
+seq	3418	human_real_swimming_ready	macro_count_check	macro_count_check.seq	medium	follows owner
+seq	892	human_redtopazcutting	skill_crafting	skill_crafting.seq	medium	lostcity name skill
+seq	751	human_ropeswing_long	general	human.seq	medium	generic human animation, many users
+seq	1833	human_rubber_chicken_attack	skill_combat	skill_combat.seq	medium	weapon style animation
+seq	1834	human_rubber_chicken_block	skill_combat	skill_combat.seq	medium	weapon style animation
+seq	1832	human_rubber_chicken_ready	skill_combat	skill_combat.seq	medium	weapon style animation
+seq	1830	human_rubber_chicken_walk	skill_combat	skill_combat.seq	medium	weapon style animation
+seq	887	human_rubycutting	skill_crafting	skill_crafting.seq	medium	lostcity name skill
+seq	791	human_runecraft	skill_runecraft	skill_runecraft.seq	medium	single script folder
+seq	824	human_running	player	player.seq	medium	single script folder
+seq	13340	human_sailing_alpha_helm_raft01_active01	sailing	sailing.seq	medium	single script folder
+seq	13341	human_sailing_alpha_helm_raft01_active01_loop	sailing	sailing.seq	medium	single script folder
+seq	13351	human_sailing_alpha_helm_small01_active01	sailing	sailing.seq	medium	follows owner
+seq	13352	human_sailing_alpha_helm_small01_active01_loop	sailing	sailing.seq	medium	single script folder
+seq	13353	human_sailing_alpha_helm_small01_trim_sails01	sailing	sailing.seq	medium	single script folder
+seq	13326	human_sailing_cannon01_small01_attack01	sailing	sailing.seq	medium	follows owner
+seq	13364	human_sailing_helm_3x8_trim_sails01	sailing	sailing.seq	medium	single script folder
+seq	5249	human_salamander_tar_grind	skill_herblore	skill_herblore.seq	medium	single script folder
+seq	888	human_sapphirecutting	skill_crafting	skill_crafting.seq	medium	lostcity name skill
+seq	435	human_scythe_block	skill_combat	skill_combat.seq	medium	weapon style animation
+seq	438	human_scythe_lunge	skill_combat	skill_combat.seq	medium	weapon style animation
+seq	437	human_scythe_slash	skill_combat	skill_combat.seq	medium	weapon style animation
+seq	440	human_scythe_sweep	skill_combat	skill_combat.seq	medium	weapon style animation
+seq	2334	human_secret_ghost_transready	quests/quest_curseoftheemptylord	quest_curseoftheemptylord.seq	medium	secret_ghost npc stem
+seq	2333	human_secret_ghost_transwalk_f	quests/quest_curseoftheemptylord	quest_curseoftheemptylord.seq	medium	secret_ghost npc stem
+seq	1307	human_shade_defence	minigames/game_mortton	game_mortton.seq	medium	single script folder
+seq	893	human_shearing	general	human.seq	medium	generic human animation, many users
+seq	2695	human_shearing_unferth	quests/quest_atailoftwocats	quest_atailoftwocats.seq	medium	single script folder
 seq	10872	human_shield_combatant_idle	stay	-	medium	only npcs without home use it
-seq	1156	human_shield_defence	general	configs/human.seq	medium	generic human animation, many users
-seq	2442	human_shovel_coke_down	minigames/minigame_blastfurnace	configs/minigame_blastfurnace.seq	medium	single script folder
-seq	2443	human_shovel_coke_fin	minigames/minigame_blastfurnace	configs/minigame_blastfurnace.seq	medium	single script folder
-seq	2441	human_shovel_coke_up	minigames/minigame_blastfurnace	configs/minigame_blastfurnace.seq	medium	single script folder
-seq	760	human_sidestep_fall	quests/quest_zombiequeen	configs/quest_zombiequeen.seq	medium	single script folder
+seq	1156	human_shield_defence	general	human.seq	medium	generic human animation, many users
+seq	2442	human_shovel_coke_down	minigames/minigame_blastfurnace	minigame_blastfurnace.seq	medium	single script folder
+seq	2443	human_shovel_coke_fin	minigames/minigame_blastfurnace	minigame_blastfurnace.seq	medium	single script folder
+seq	2441	human_shovel_coke_up	minigames/minigame_blastfurnace	minigame_blastfurnace.seq	medium	single script folder
+seq	760	human_sidestep_fall	quests/quest_zombiequeen	quest_zombiequeen.seq	medium	single script folder
 seq	14534	human_sit_recovering	stay	-	medium	only npcs without home use it
 seq	1137	human_sitting_chair	stay	-	medium	only npcs without home use it
-seq	2340	human_sitting_drunk_fall	quests/quest_forgettabletale	configs/quest_forgettabletale.seq	medium	single script folder
-seq	2339	human_sitting_drunk_ready	quests/quest_forgettabletale	configs/quest_forgettabletale.seq	medium	single script folder
+seq	2340	human_sitting_drunk_fall	quests/quest_forgettabletale	quest_forgettabletale.seq	medium	single script folder
+seq	2339	human_sitting_drunk_ready	quests/quest_forgettabletale	quest_forgettabletale.seq	medium	single script folder
 seq	1351	human_sittingdown_ready	stay	-	medium	only npcs without home use it
-seq	9347	human_ski_attack	skill_combat	configs/skill_combat.seq	medium	weapon style animation
-seq	9348	human_ski_defend	skill_combat	configs/skill_combat.seq	medium	weapon style animation
-seq	9341	human_ski_idle	skill_combat	configs/skill_combat.seq	medium	weapon style animation
-seq	9346	human_ski_run	skill_combat	configs/skill_combat.seq	medium	weapon style animation
-seq	9342	human_ski_walk	skill_combat	configs/skill_combat.seq	medium	weapon style animation
-seq	9343	human_ski_walk_left	skill_combat	configs/skill_combat.seq	medium	weapon style animation
-seq	9344	human_ski_walk_right	skill_combat	configs/skill_combat.seq	medium	weapon style animation
-seq	9345	human_ski_walk_backwards	skill_combat	configs/skill_combat.seq	medium	weapon style animation
-seq	1837	human_skipping_ready	skill_combat	configs/skill_combat.seq	medium	weapon style animation
-seq	1836	human_skipping_walk	skill_combat	configs/skill_combat.seq	medium	weapon style animation
-seq	621	human_smallnet	skill_fishing	configs/skill_fishing.seq	medium	lostcity name skill
-seq	898	human_smithing	skill_smithing	configs/skill_smithing.seq	medium	lostcity name skill
-seq	803	human_smokepuff_tele_appear	quests/quest_ikov	configs/quest_ikov.seq	medium	single script folder
-seq	804	human_smokepuff_tele_disappear	quests/quest_ikov	configs/quest_ikov.seq	medium	single script folder
-seq	9960	human_smokepuff_tele_disappear_quick	quests/quest_whileguthixsleeps	configs/quest_whileguthixsleeps.seq	medium	single script folder
-seq	1280	human_snailshellcutting	skill_crafting	configs/skill_crafting.seq	medium	single script folder
-seq	430	human_spear_block	skill_combat	configs/skill_combat.seq	medium	weapon style animation
-seq	431	human_spear_def	skill_combat	configs/skill_combat.seq	medium	weapon style animation
-seq	429	human_spear_lunge	skill_combat	configs/skill_combat.seq	medium	weapon style animation
-seq	428	human_spear_spike	skill_combat	configs/skill_combat.seq	medium	weapon style animation
-seq	432	human_spear_throw	skill_combat	configs/skill_combat.seq	medium	weapon style animation
-seq	11275	human_special02_voidwaker	skill_combat	configs/skill_combat.seq	medium	weapon style animation
-seq	11240	human_special_voidwaker	skill_combat	configs/skill_combat.seq	medium	weapon style animation
-seq	8977	human_spellcast_demonbane	skill_combat	configs/skill_combat.seq	medium	follows owner
-seq	8972	human_spellcast_grasp	skill_combat	configs/skill_combat.seq	medium	follows owner
-seq	8973	human_spellcast_resurrect	skill_magic	configs/skill_magic.seq	medium	single script folder
-seq	13138	human_spinningwheel_90	skill_crafting	configs/skill_crafting.seq	medium	single script folder
-seq	13139	human_spinningwheel_60	skill_crafting	configs/skill_crafting.seq	medium	single script folder
-seq	741	human_spot_jump	general	configs/human.seq	medium	generic human animation, many users
-seq	415	human_staff_block	skill_combat	configs/skill_combat.seq	medium	weapon style animation
-seq	413	human_staff_pound	skill_combat	configs/skill_combat.seq	medium	weapon style animation
-seq	414	human_staff_pummel	skill_combat	configs/skill_combat.seq	medium	weapon style animation
-seq	412	human_staff_spike	skill_combat	configs/skill_combat.seq	medium	weapon style animation
-seq	420	human_stafforb_block	skill_combat	configs/skill_combat.seq	medium	weapon style animation
-seq	419	human_stafforb_pummel	skill_combat	configs/skill_combat.seq	medium	weapon style animation
-seq	813	human_staffready	skill_combat	configs/skill_combat.seq	medium	weapon style animation
-seq	7526	human_staffready_statue	skill_combat	configs/skill_combat.seq	medium	weapon style animation
-seq	806	human_stake	skill_combat	configs/skill_combat.seq	medium	weapon style animation
-seq	929	human_stake2	skill_combat	configs/skill_combat.seq	medium	weapon style animation
-seq	7617	human_stake2_pvn	skill_combat	configs/skill_combat.seq	medium	weapon style animation
-seq	794	human_stamp	general	configs/human.seq	medium	generic human animation, many users
-seq	769	human_steppingstonejump	general	configs/human.seq	medium	generic human animation, many users
-seq	795	human_stumble_and_hang	quests/quest_legends	configs/quest_legends.seq	medium	single script folder
-seq	797	human_stumble_and_hang_climbup	quests/quest_legends	configs/quest_legends.seq	medium	single script folder
-seq	796	human_stumble_and_hang_ready	quests/quest_legends	configs/quest_legends.seq	medium	single script folder
-seq	846	human_stumble_back	general	configs/human.seq	medium	generic human animation, many users
-seq	1441	human_stumble_back_continuous	quests/quest_hauntedmine	configs/quest_hauntedmine.seq	medium	single script folder
-seq	848	human_stunned	general	configs/human.seq	medium	generic human animation, many users
-seq	14284	human_stymphike_rustle	skill_hunter	configs/skill_hunter.seq	medium	single script folder
-seq	772	human_swim	quests/quest_enlightenedjourney	configs/quest_enlightenedjourney.seq	medium	follows owner
-seq	773	human_swim_ready	quests/quest_enlightenedjourney	configs/quest_enlightenedjourney.seq	medium	follows owner
-seq	7707	human_swim_steal	skill_hunter	configs/skill_hunter.seq	medium	single script folder
-seq	387	human_sword_block	skill_combat	configs/skill_combat.seq	medium	weapon style animation
-seq	388	human_sword_def	skill_combat	configs/skill_combat.seq	medium	weapon style animation
-seq	390	human_sword_slash	skill_combat	configs/skill_combat.seq	medium	weapon style animation
-seq	386	human_sword_stab	skill_combat	configs/skill_combat.seq	medium	weapon style animation
-seq	389	human_sword_transdef	skill_combat	configs/skill_combat.seq	medium	weapon style animation
-seq	391	human_sword_transslash	skill_combat	configs/skill_combat.seq	medium	weapon style animation
-seq	1818	human_teleport_other_casting	general	configs/human.seq	medium	generic human animation, many users
-seq	1816	human_teleport_other_impact	general	configs/human.seq	medium	generic human animation, many users
-seq	15103	human_tfa_small_chest_open	areas/area_guthixian_archive	configs/area_guthixian_archive.seq	medium	single script folder
-seq	385	human_throw	minigames/game_trail	configs/game_trail.seq	medium	follows owner
-seq	3608	human_throw_arrow1	skill_construction	configs/skill_construction.seq	medium	single script folder
-seq	3609	human_throw_arrow2	skill_construction	configs/skill_construction.seq	medium	single script folder
-seq	3685	human_throw_away	quests/quest_daddyshome	configs/quest_daddyshome.seq	medium	single script folder
-seq	3605	human_throw_dart1	skill_construction	configs/skill_construction.seq	medium	single script folder
-seq	3606	human_throw_dart2	skill_construction	configs/skill_construction.seq	medium	single script folder
-seq	3602	human_throw_hoop1	skill_construction	configs/skill_construction.seq	medium	single script folder
-seq	3603	human_throw_hoop2	skill_construction	configs/skill_construction.seq	medium	single script folder
-seq	774	human_throwrope	quests/quest_waterfall	configs/quest_waterfall.seq	medium	single script folder
-seq	775	human_throwrope_up	general	configs/human.seq	medium	generic human animation, many users
-seq	2323	human_toadcannon_attack	skill_combat	configs/skill_combat.seq	medium	weapon style animation
-seq	2324	human_toadcannon_parry	skill_combat	configs/skill_combat.seq	medium	weapon style animation
-seq	2316	human_toadcannon_ready	skill_combat	configs/skill_combat.seq	medium	weapon style animation
-seq	2322	human_toadcannon_running	skill_combat	configs/skill_combat.seq	medium	weapon style animation
-seq	2321	human_toadcannon_turnonspot	skill_combat	configs/skill_combat.seq	medium	weapon style animation
-seq	2317	human_toadcannon_walk_f	skill_combat	configs/skill_combat.seq	medium	weapon style animation
-seq	2318	human_toadcannon_walk_b	skill_combat	configs/skill_combat.seq	medium	weapon style animation
-seq	2319	human_toadcannon_walk_l	skill_combat	configs/skill_combat.seq	medium	weapon style animation
-seq	2320	human_toadcannon_walk_r	skill_combat	configs/skill_combat.seq	medium	weapon style animation
-seq	394	human_trans_axe_chop	skill_combat	configs/skill_combat.seq	medium	weapon style animation
-seq	399	human_trans_axe_def	skill_combat	configs/skill_combat.seq	medium	weapon style animation
-seq	843	human_transdeath	quests/quest_deserttreasure	configs/quest_deserttreasure.seq	medium	single script folder
-seq	842	human_transready	areas/area_camdozaal	configs/area_camdozaal.seq	medium	camdozaal ghost npcs
-seq	841	human_transwalk_f	areas/area_camdozaal	configs/area_camdozaal.seq	medium	camdozaal ghost npcs
-seq	3741	human_trek_bridge_repair_axe	quests/quest_sinsofthefather	configs/quest_sinsofthefather.seq	medium	single script folder
-seq	1157	human_troll_flyback	general	configs/human.seq	medium	generic human animation, many users
-seq	9799	human_troll_flyback_merge	minigames/minigame_toa	configs/minigame_toa.seq	medium	single script folder
-seq	4506	human_turn_iron_winch	minigames/minigame_cerberus	configs/minigame_cerberus.seq	medium	single script folder
-seq	823	human_turnonspot	general	configs/human.seq	medium	generic human animation, many users
-seq	2697	human_twocats_got_wood	quests/quest_atailoftwocats	configs/quest_atailoftwocats.seq	medium	single script folder
-seq	2698	human_twocats_ignite_wood	quests/quest_atailoftwocats	configs/quest_atailoftwocats.seq	medium	single script folder
-seq	425	human_unarmed_def	skill_combat	configs/skill_combat.seq	medium	weapon style animation
-seq	424	human_unarmedblock	skill_combat	configs/skill_combat.seq	medium	weapon style animation
-seq	423	human_unarmedkick	skill_combat	configs/skill_combat.seq	medium	weapon style animation
-seq	11737	human_unarmedkick_quick	skill_combat	configs/skill_combat.seq	medium	weapon style animation
-seq	422	human_unarmedpunch	skill_combat	configs/skill_combat.seq	medium	weapon style animation
-seq	838	human_unconscious	general	configs/human.seq	medium	generic human animation, many users
+seq	9347	human_ski_attack	skill_combat	skill_combat.seq	medium	weapon style animation
+seq	9348	human_ski_defend	skill_combat	skill_combat.seq	medium	weapon style animation
+seq	9341	human_ski_idle	skill_combat	skill_combat.seq	medium	weapon style animation
+seq	9346	human_ski_run	skill_combat	skill_combat.seq	medium	weapon style animation
+seq	9342	human_ski_walk	skill_combat	skill_combat.seq	medium	weapon style animation
+seq	9343	human_ski_walk_left	skill_combat	skill_combat.seq	medium	weapon style animation
+seq	9344	human_ski_walk_right	skill_combat	skill_combat.seq	medium	weapon style animation
+seq	9345	human_ski_walk_backwards	skill_combat	skill_combat.seq	medium	weapon style animation
+seq	1837	human_skipping_ready	skill_combat	skill_combat.seq	medium	weapon style animation
+seq	1836	human_skipping_walk	skill_combat	skill_combat.seq	medium	weapon style animation
+seq	621	human_smallnet	skill_fishing	skill_fishing.seq	medium	lostcity name skill
+seq	898	human_smithing	skill_smithing	skill_smithing.seq	medium	lostcity name skill
+seq	803	human_smokepuff_tele_appear	quests/quest_ikov	quest_ikov.seq	medium	single script folder
+seq	804	human_smokepuff_tele_disappear	quests/quest_ikov	quest_ikov.seq	medium	single script folder
+seq	9960	human_smokepuff_tele_disappear_quick	quests/quest_whileguthixsleeps	quest_whileguthixsleeps.seq	medium	single script folder
+seq	1280	human_snailshellcutting	skill_crafting	skill_crafting.seq	medium	single script folder
+seq	430	human_spear_block	skill_combat	skill_combat.seq	medium	weapon style animation
+seq	431	human_spear_def	skill_combat	skill_combat.seq	medium	weapon style animation
+seq	429	human_spear_lunge	skill_combat	skill_combat.seq	medium	weapon style animation
+seq	428	human_spear_spike	skill_combat	skill_combat.seq	medium	weapon style animation
+seq	432	human_spear_throw	skill_combat	skill_combat.seq	medium	weapon style animation
+seq	11275	human_special02_voidwaker	skill_combat	skill_combat.seq	medium	weapon style animation
+seq	11240	human_special_voidwaker	skill_combat	skill_combat.seq	medium	weapon style animation
+seq	8977	human_spellcast_demonbane	skill_combat	skill_combat.seq	medium	follows owner
+seq	8972	human_spellcast_grasp	skill_combat	skill_combat.seq	medium	follows owner
+seq	8973	human_spellcast_resurrect	skill_magic	skill_magic.seq	medium	single script folder
+seq	13138	human_spinningwheel_90	skill_crafting	skill_crafting.seq	medium	single script folder
+seq	13139	human_spinningwheel_60	skill_crafting	skill_crafting.seq	medium	single script folder
+seq	741	human_spot_jump	general	human.seq	medium	generic human animation, many users
+seq	415	human_staff_block	skill_combat	skill_combat.seq	medium	weapon style animation
+seq	413	human_staff_pound	skill_combat	skill_combat.seq	medium	weapon style animation
+seq	414	human_staff_pummel	skill_combat	skill_combat.seq	medium	weapon style animation
+seq	412	human_staff_spike	skill_combat	skill_combat.seq	medium	weapon style animation
+seq	420	human_stafforb_block	skill_combat	skill_combat.seq	medium	weapon style animation
+seq	419	human_stafforb_pummel	skill_combat	skill_combat.seq	medium	weapon style animation
+seq	813	human_staffready	skill_combat	skill_combat.seq	medium	weapon style animation
+seq	7526	human_staffready_statue	skill_combat	skill_combat.seq	medium	weapon style animation
+seq	806	human_stake	skill_combat	skill_combat.seq	medium	weapon style animation
+seq	929	human_stake2	skill_combat	skill_combat.seq	medium	weapon style animation
+seq	7617	human_stake2_pvn	skill_combat	skill_combat.seq	medium	weapon style animation
+seq	794	human_stamp	general	human.seq	medium	generic human animation, many users
+seq	769	human_steppingstonejump	general	human.seq	medium	generic human animation, many users
+seq	795	human_stumble_and_hang	quests/quest_legends	quest_legends.seq	medium	single script folder
+seq	797	human_stumble_and_hang_climbup	quests/quest_legends	quest_legends.seq	medium	single script folder
+seq	796	human_stumble_and_hang_ready	quests/quest_legends	quest_legends.seq	medium	single script folder
+seq	846	human_stumble_back	general	human.seq	medium	generic human animation, many users
+seq	1441	human_stumble_back_continuous	quests/quest_hauntedmine	quest_hauntedmine.seq	medium	single script folder
+seq	848	human_stunned	general	human.seq	medium	generic human animation, many users
+seq	14284	human_stymphike_rustle	skill_hunter	skill_hunter.seq	medium	single script folder
+seq	772	human_swim	quests/quest_enlightenedjourney	quest_enlightenedjourney.seq	medium	follows owner
+seq	773	human_swim_ready	quests/quest_enlightenedjourney	quest_enlightenedjourney.seq	medium	follows owner
+seq	7707	human_swim_steal	skill_hunter	skill_hunter.seq	medium	single script folder
+seq	387	human_sword_block	skill_combat	skill_combat.seq	medium	weapon style animation
+seq	388	human_sword_def	skill_combat	skill_combat.seq	medium	weapon style animation
+seq	390	human_sword_slash	skill_combat	skill_combat.seq	medium	weapon style animation
+seq	386	human_sword_stab	skill_combat	skill_combat.seq	medium	weapon style animation
+seq	389	human_sword_transdef	skill_combat	skill_combat.seq	medium	weapon style animation
+seq	391	human_sword_transslash	skill_combat	skill_combat.seq	medium	weapon style animation
+seq	1818	human_teleport_other_casting	general	human.seq	medium	generic human animation, many users
+seq	1816	human_teleport_other_impact	general	human.seq	medium	generic human animation, many users
+seq	15103	human_tfa_small_chest_open	areas/area_guthixian_archive	area_guthixian_archive.seq	medium	single script folder
+seq	385	human_throw	minigames/game_trail	game_trail.seq	medium	follows owner
+seq	3608	human_throw_arrow1	skill_construction	skill_construction.seq	medium	single script folder
+seq	3609	human_throw_arrow2	skill_construction	skill_construction.seq	medium	single script folder
+seq	3685	human_throw_away	quests/quest_daddyshome	quest_daddyshome.seq	medium	single script folder
+seq	3605	human_throw_dart1	skill_construction	skill_construction.seq	medium	single script folder
+seq	3606	human_throw_dart2	skill_construction	skill_construction.seq	medium	single script folder
+seq	3602	human_throw_hoop1	skill_construction	skill_construction.seq	medium	single script folder
+seq	3603	human_throw_hoop2	skill_construction	skill_construction.seq	medium	single script folder
+seq	774	human_throwrope	quests/quest_waterfall	quest_waterfall.seq	medium	single script folder
+seq	775	human_throwrope_up	general	human.seq	medium	generic human animation, many users
+seq	2323	human_toadcannon_attack	skill_combat	skill_combat.seq	medium	weapon style animation
+seq	2324	human_toadcannon_parry	skill_combat	skill_combat.seq	medium	weapon style animation
+seq	2316	human_toadcannon_ready	skill_combat	skill_combat.seq	medium	weapon style animation
+seq	2322	human_toadcannon_running	skill_combat	skill_combat.seq	medium	weapon style animation
+seq	2321	human_toadcannon_turnonspot	skill_combat	skill_combat.seq	medium	weapon style animation
+seq	2317	human_toadcannon_walk_f	skill_combat	skill_combat.seq	medium	weapon style animation
+seq	2318	human_toadcannon_walk_b	skill_combat	skill_combat.seq	medium	weapon style animation
+seq	2319	human_toadcannon_walk_l	skill_combat	skill_combat.seq	medium	weapon style animation
+seq	2320	human_toadcannon_walk_r	skill_combat	skill_combat.seq	medium	weapon style animation
+seq	394	human_trans_axe_chop	skill_combat	skill_combat.seq	medium	weapon style animation
+seq	399	human_trans_axe_def	skill_combat	skill_combat.seq	medium	weapon style animation
+seq	843	human_transdeath	quests/quest_deserttreasure	quest_deserttreasure.seq	medium	single script folder
+seq	842	human_transready	areas/area_camdozaal	area_camdozaal.seq	medium	camdozaal ghost npcs
+seq	841	human_transwalk_f	areas/area_camdozaal	area_camdozaal.seq	medium	camdozaal ghost npcs
+seq	3741	human_trek_bridge_repair_axe	quests/quest_sinsofthefather	quest_sinsofthefather.seq	medium	single script folder
+seq	1157	human_troll_flyback	general	human.seq	medium	generic human animation, many users
+seq	9799	human_troll_flyback_merge	minigames/minigame_toa	minigame_toa.seq	medium	single script folder
+seq	4506	human_turn_iron_winch	minigames/minigame_cerberus	minigame_cerberus.seq	medium	single script folder
+seq	823	human_turnonspot	general	human.seq	medium	generic human animation, many users
+seq	2697	human_twocats_got_wood	quests/quest_atailoftwocats	quest_atailoftwocats.seq	medium	single script folder
+seq	2698	human_twocats_ignite_wood	quests/quest_atailoftwocats	quest_atailoftwocats.seq	medium	single script folder
+seq	425	human_unarmed_def	skill_combat	skill_combat.seq	medium	weapon style animation
+seq	424	human_unarmedblock	skill_combat	skill_combat.seq	medium	weapon style animation
+seq	423	human_unarmedkick	skill_combat	skill_combat.seq	medium	weapon style animation
+seq	11737	human_unarmedkick_quick	skill_combat	skill_combat.seq	medium	weapon style animation
+seq	422	human_unarmedpunch	skill_combat	skill_combat.seq	medium	weapon style animation
+seq	838	human_unconscious	general	human.seq	medium	generic human animation, many users
 seq	9056	human_unconscious_loop	stay	-	medium	only npcs without home use it
-seq	3675	human_use_chapel_organ	skill_construction	configs/skill_construction.seq	medium	single script folder
-seq	3645	human_use_scrying_pool	skill_construction	configs/skill_construction.seq	medium	single script folder
-seq	4043	human_use_staff_with_crystalball1_air	skill_construction	configs/skill_construction.seq	medium	single script folder
-seq	4051	human_use_staff_with_crystalball1_air_battlestaff	skill_construction	configs/skill_construction.seq	medium	single script folder
-seq	4045	human_use_staff_with_crystalball1_earth	skill_construction	configs/skill_construction.seq	medium	single script folder
-seq	4053	human_use_staff_with_crystalball1_earth_battlestaff	skill_construction	configs/skill_construction.seq	medium	single script folder
-seq	4049	human_use_staff_with_crystalball1_fire	skill_construction	configs/skill_construction.seq	medium	single script folder
-seq	4057	human_use_staff_with_crystalball1_fire_battlestaff	skill_construction	configs/skill_construction.seq	medium	single script folder
-seq	4059	human_use_staff_with_crystalball1_mystic_air_staff	skill_construction	configs/skill_construction.seq	medium	single script folder
-seq	4061	human_use_staff_with_crystalball1_mystic_earth_staff	skill_construction	configs/skill_construction.seq	medium	single script folder
-seq	4065	human_use_staff_with_crystalball1_mystic_fire_staff	skill_construction	configs/skill_construction.seq	medium	single script folder
-seq	4063	human_use_staff_with_crystalball1_mystic_water_staff	skill_construction	configs/skill_construction.seq	medium	single script folder
-seq	4047	human_use_staff_with_crystalball1_water	skill_construction	configs/skill_construction.seq	medium	single script folder
-seq	4055	human_use_staff_with_crystalball1_water_battlestaff	skill_construction	configs/skill_construction.seq	medium	single script folder
-seq	4044	human_use_staff_with_crystalball2_air	skill_construction	configs/skill_construction.seq	medium	single script folder
-seq	4052	human_use_staff_with_crystalball2_air_battlestaff	skill_construction	configs/skill_construction.seq	medium	single script folder
-seq	4046	human_use_staff_with_crystalball2_earth	skill_construction	configs/skill_construction.seq	medium	single script folder
-seq	4054	human_use_staff_with_crystalball2_earth_battlestaff	skill_construction	configs/skill_construction.seq	medium	single script folder
-seq	4050	human_use_staff_with_crystalball2_fire	skill_construction	configs/skill_construction.seq	medium	single script folder
-seq	4058	human_use_staff_with_crystalball2_fire_battlestaff	skill_construction	configs/skill_construction.seq	medium	single script folder
-seq	4060	human_use_staff_with_crystalball2_mystic_air_staff	skill_construction	configs/skill_construction.seq	medium	single script folder
-seq	4062	human_use_staff_with_crystalball2_mystic_earth_staff	skill_construction	configs/skill_construction.seq	medium	single script folder
-seq	4066	human_use_staff_with_crystalball2_mystic_fire_staff	skill_construction	configs/skill_construction.seq	medium	single script folder
-seq	4064	human_use_staff_with_crystalball2_mystic_water_staff	skill_construction	configs/skill_construction.seq	medium	single script folder
-seq	4048	human_use_staff_with_crystalball2_water	skill_construction	configs/skill_construction.seq	medium	single script folder
-seq	4056	human_use_staff_with_crystalball2_water_battlestaff	skill_construction	configs/skill_construction.seq	medium	single script folder
-seq	3674	human_use_windchimes	skill_construction	configs/skill_construction.seq	medium	single script folder
-seq	2171	human_use_wom_telecope	quests/quest_corsaircurse	configs/quest_corsaircurse.seq	medium	single script folder
-seq	7827	human_use_wom_telecope_end	quests/quest_corsaircurse	configs/quest_corsaircurse.seq	medium	single script folder
-seq	7826	human_use_wom_telecope_middle	quests/quest_corsaircurse	configs/quest_corsaircurse.seq	medium	follows owner
-seq	7825	human_use_wom_telecope_start	quests/quest_corsaircurse	configs/quest_corsaircurse.seq	medium	single script folder
-seq	776	human_wading	quests/quest_waterfall	configs/quest_waterfall.seq	medium	single script folder
-seq	777	human_wading_ready	quests/quest_waterfall	configs/quest_waterfall.seq	medium	single script folder
-seq	819	human_walk_f	general	configs/human.seq	medium	generic human animation, many users
-seq	9425	human_walk_appear_long	quests/quest_beneathcursedsands	configs/quest_beneathcursedsands.seq	medium	owner bcs cutscene npc
-seq	820	human_walk_b	general	configs/human.seq	medium	generic human animation, many users
+seq	3675	human_use_chapel_organ	skill_construction	skill_construction.seq	medium	single script folder
+seq	3645	human_use_scrying_pool	skill_construction	skill_construction.seq	medium	single script folder
+seq	4043	human_use_staff_with_crystalball1_air	skill_construction	skill_construction.seq	medium	single script folder
+seq	4051	human_use_staff_with_crystalball1_air_battlestaff	skill_construction	skill_construction.seq	medium	single script folder
+seq	4045	human_use_staff_with_crystalball1_earth	skill_construction	skill_construction.seq	medium	single script folder
+seq	4053	human_use_staff_with_crystalball1_earth_battlestaff	skill_construction	skill_construction.seq	medium	single script folder
+seq	4049	human_use_staff_with_crystalball1_fire	skill_construction	skill_construction.seq	medium	single script folder
+seq	4057	human_use_staff_with_crystalball1_fire_battlestaff	skill_construction	skill_construction.seq	medium	single script folder
+seq	4059	human_use_staff_with_crystalball1_mystic_air_staff	skill_construction	skill_construction.seq	medium	single script folder
+seq	4061	human_use_staff_with_crystalball1_mystic_earth_staff	skill_construction	skill_construction.seq	medium	single script folder
+seq	4065	human_use_staff_with_crystalball1_mystic_fire_staff	skill_construction	skill_construction.seq	medium	single script folder
+seq	4063	human_use_staff_with_crystalball1_mystic_water_staff	skill_construction	skill_construction.seq	medium	single script folder
+seq	4047	human_use_staff_with_crystalball1_water	skill_construction	skill_construction.seq	medium	single script folder
+seq	4055	human_use_staff_with_crystalball1_water_battlestaff	skill_construction	skill_construction.seq	medium	single script folder
+seq	4044	human_use_staff_with_crystalball2_air	skill_construction	skill_construction.seq	medium	single script folder
+seq	4052	human_use_staff_with_crystalball2_air_battlestaff	skill_construction	skill_construction.seq	medium	single script folder
+seq	4046	human_use_staff_with_crystalball2_earth	skill_construction	skill_construction.seq	medium	single script folder
+seq	4054	human_use_staff_with_crystalball2_earth_battlestaff	skill_construction	skill_construction.seq	medium	single script folder
+seq	4050	human_use_staff_with_crystalball2_fire	skill_construction	skill_construction.seq	medium	single script folder
+seq	4058	human_use_staff_with_crystalball2_fire_battlestaff	skill_construction	skill_construction.seq	medium	single script folder
+seq	4060	human_use_staff_with_crystalball2_mystic_air_staff	skill_construction	skill_construction.seq	medium	single script folder
+seq	4062	human_use_staff_with_crystalball2_mystic_earth_staff	skill_construction	skill_construction.seq	medium	single script folder
+seq	4066	human_use_staff_with_crystalball2_mystic_fire_staff	skill_construction	skill_construction.seq	medium	single script folder
+seq	4064	human_use_staff_with_crystalball2_mystic_water_staff	skill_construction	skill_construction.seq	medium	single script folder
+seq	4048	human_use_staff_with_crystalball2_water	skill_construction	skill_construction.seq	medium	single script folder
+seq	4056	human_use_staff_with_crystalball2_water_battlestaff	skill_construction	skill_construction.seq	medium	single script folder
+seq	3674	human_use_windchimes	skill_construction	skill_construction.seq	medium	single script folder
+seq	2171	human_use_wom_telecope	quests/quest_corsaircurse	quest_corsaircurse.seq	medium	single script folder
+seq	7827	human_use_wom_telecope_end	quests/quest_corsaircurse	quest_corsaircurse.seq	medium	single script folder
+seq	7826	human_use_wom_telecope_middle	quests/quest_corsaircurse	quest_corsaircurse.seq	medium	follows owner
+seq	7825	human_use_wom_telecope_start	quests/quest_corsaircurse	quest_corsaircurse.seq	medium	single script folder
+seq	776	human_wading	quests/quest_waterfall	quest_waterfall.seq	medium	single script folder
+seq	777	human_wading_ready	quests/quest_waterfall	quest_waterfall.seq	medium	single script folder
+seq	819	human_walk_f	general	human.seq	medium	generic human animation, many users
+seq	9425	human_walk_appear_long	quests/quest_beneathcursedsands	quest_beneathcursedsands.seq	medium	owner bcs cutscene npc
+seq	820	human_walk_b	general	human.seq	medium	generic human animation, many users
 seq	7630	human_walk_b_fan	stay	-	medium	only npcs without home use it
-seq	11090	human_walk_b_quick	areas/area_varlamore	configs/area_varlamore.seq	medium	varlamore child npcs
-seq	840	human_walk_crumbledwall	general	configs/human.seq	medium	generic human animation, many users
+seq	11090	human_walk_b_quick	areas/area_varlamore	area_varlamore.seq	medium	varlamore child npcs
+seq	840	human_walk_crumbledwall	general	human.seq	medium	generic human animation, many users
 seq	7629	human_walk_f_fan	stay	-	medium	only npcs without home use it
-seq	11089	human_walk_f_quick	areas/area_varlamore	configs/area_varlamore.seq	medium	varlamore child npcs
-seq	882	human_walk_fence_north	quests/quest_fluffs	configs/quest_fluffs.seq	medium	single script folder
-seq	821	human_walk_l	general	configs/human.seq	medium	generic human animation, many users
+seq	11089	human_walk_f_quick	areas/area_varlamore	area_varlamore.seq	medium	varlamore child npcs
+seq	882	human_walk_fence_north	quests/quest_fluffs	quest_fluffs.seq	medium	single script folder
+seq	821	human_walk_l	general	human.seq	medium	generic human animation, many users
 seq	7631	human_walk_l_fan	stay	-	medium	only npcs without home use it
-seq	762	human_walk_logbalance	general	configs/human.seq	medium	generic human animation, many users
-seq	7134	human_walk_logbalance_loop	skill_agility	configs/skill_agility.seq	medium	single script folder
-seq	763	human_walk_logbalance_ready	general	configs/human.seq	medium	generic human animation, many users
-seq	764	human_walk_logbalance_stumble	general	configs/human.seq	medium	generic human animation, many users
-seq	822	human_walk_r	general	configs/human.seq	medium	generic human animation, many users
+seq	762	human_walk_logbalance	general	human.seq	medium	generic human animation, many users
+seq	7134	human_walk_logbalance_loop	skill_agility	skill_agility.seq	medium	single script folder
+seq	763	human_walk_logbalance_ready	general	human.seq	medium	generic human animation, many users
+seq	764	human_walk_logbalance_stumble	general	human.seq	medium	generic human animation, many users
+seq	822	human_walk_r	general	human.seq	medium	generic human animation, many users
 seq	7632	human_walk_r_fan	stay	-	medium	only npcs without home use it
-seq	754	human_walk_sidestep	general	configs/human.seq	medium	generic human animation, many users
-seq	756	human_walk_sidestepl	general	configs/human.seq	medium	generic human animation, many users
-seq	839	human_walk_style	general	configs/human.seq	medium	generic human animation, many users
-seq	1323	human_walk_tankard_f	quests/quest_viking	configs/quest_viking.seq	medium	lostcity name skill
-seq	1324	human_walk_tankard_b	quests/quest_viking	configs/quest_viking.seq	medium	lostcity name skill
-seq	1325	human_walk_tankard_l	quests/quest_viking	configs/quest_viking.seq	medium	lostcity name skill
-seq	1326	human_walk_tankard_r	quests/quest_viking	configs/quest_viking.seq	medium	lostcity name skill
-seq	5245	human_walkforward_salamander	skill_combat	configs/skill_combat.seq	medium	weapon style animation
-seq	11133	human_weapon_bow_scorched_01_spec	skill_combat	configs/skill_combat.seq	medium	weapon style animation
-seq	9857	human_weapon_bow_venator01_ready	skill_combat	configs/skill_combat.seq	medium	weapon style animation
-seq	9860	human_weapon_bow_venator01_run	skill_combat	configs/skill_combat.seq	medium	weapon style animation
-seq	9858	human_weapon_bow_venator01_shoot	skill_combat	configs/skill_combat.seq	medium	weapon style animation
-seq	9861	human_weapon_bow_venator01_stepleft	skill_combat	configs/skill_combat.seq	medium	weapon style animation
-seq	9862	human_weapon_bow_venator01_stepright	skill_combat	configs/skill_combat.seq	medium	weapon style animation
-seq	9863	human_weapon_bow_venator01_turn	skill_combat	configs/skill_combat.seq	medium	weapon style animation
-seq	9859	human_weapon_bow_venator01_walk	skill_combat	configs/skill_combat.seq	medium	weapon style animation
-seq	11140	human_weapon_burning_claws_02_spec	skill_combat	configs/skill_combat.seq	medium	weapon style animation
+seq	754	human_walk_sidestep	general	human.seq	medium	generic human animation, many users
+seq	756	human_walk_sidestepl	general	human.seq	medium	generic human animation, many users
+seq	839	human_walk_style	general	human.seq	medium	generic human animation, many users
+seq	1323	human_walk_tankard_f	quests/quest_viking	quest_viking.seq	medium	lostcity name skill
+seq	1324	human_walk_tankard_b	quests/quest_viking	quest_viking.seq	medium	lostcity name skill
+seq	1325	human_walk_tankard_l	quests/quest_viking	quest_viking.seq	medium	lostcity name skill
+seq	1326	human_walk_tankard_r	quests/quest_viking	quest_viking.seq	medium	lostcity name skill
+seq	5245	human_walkforward_salamander	skill_combat	skill_combat.seq	medium	weapon style animation
+seq	11133	human_weapon_bow_scorched_01_spec	skill_combat	skill_combat.seq	medium	weapon style animation
+seq	9857	human_weapon_bow_venator01_ready	skill_combat	skill_combat.seq	medium	weapon style animation
+seq	9860	human_weapon_bow_venator01_run	skill_combat	skill_combat.seq	medium	weapon style animation
+seq	9858	human_weapon_bow_venator01_shoot	skill_combat	skill_combat.seq	medium	weapon style animation
+seq	9861	human_weapon_bow_venator01_stepleft	skill_combat	skill_combat.seq	medium	weapon style animation
+seq	9862	human_weapon_bow_venator01_stepright	skill_combat	skill_combat.seq	medium	weapon style animation
+seq	9863	human_weapon_bow_venator01_turn	skill_combat	skill_combat.seq	medium	weapon style animation
+seq	9859	human_weapon_bow_venator01_walk	skill_combat	skill_combat.seq	medium	weapon style animation
+seq	11140	human_weapon_burning_claws_02_spec	skill_combat	skill_combat.seq	medium	weapon style animation

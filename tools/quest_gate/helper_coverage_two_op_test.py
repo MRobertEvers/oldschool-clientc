@@ -13,7 +13,7 @@ was credited to a Pick-Lock press while the test then ::goto'd into the lair
 
 The fixture is that accepted-then-reverted run: the Lua at 65ce7e0e1 (read
 from git) and its published ledger (OSRS-Content
-selftest/quests/quest_losttribe/play/ledger.tsv at d2b3188d1e, also read from
+selftest/osrs243/quests/quest_losttribe/play/ledger.tsv at d2b3188d1e, also read from
 git: later runs republish that file), graded against the real guide and
 content. Each case edits the pair and checks enterHamLair:
 

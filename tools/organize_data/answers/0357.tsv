@@ -3,10 +3,10 @@ enum	27	enum_27	stay	-	high	only other enums or structs name it
 enum	28	enum_28	stay	-	high	only other enums or structs name it
 enum	29	enum_29	stay	-	high	only other enums or structs name it
 enum	30	enum_30	stay	-	high	only other enums or structs name it
-enum	49	enum_49	minigames/minigame_grotesque	configs/grotesque.enum	medium	pet obj family enum
+enum	49	enum_49	minigames/minigame_grotesque	grotesque.enum	medium	pet obj family enum
 enum	83	enum_83	stay	-	high	only other enums or structs name it
 enum	133	enum_133	stay	-	high	only other enums or structs name it
-enum	136	enum_136	interface_farming	configs/farming.enum	medium	single script folder interface_farming
+enum	136	enum_136	interface_farming	farming.enum	medium	single script folder interface_farming
 enum	144	enum_144	stay	-	high	only other enums or structs name it
 enum	185	enum_185	stay	-	high	only other enums or structs name it
 enum	242	enum_242	stay	-	high	only other enums or structs name it
@@ -15,7 +15,7 @@ enum	249	enum_249	stay	-	high	only other enums or structs name it
 enum	250	enum_250	stay	-	high	only other enums or structs name it
 enum	251	enum_251	stay	-	high	only other enums or structs name it
 enum	284	enum_284	stay	-	high	only other enums or structs name it
-enum	285	enum_285	bosses/boss_corp	configs/corp.enum	medium	pet obj family enum
+enum	285	enum_285	bosses/boss_corp	corp.enum	medium	pet obj family enum
 enum	316	enum_316	stay	-	high	only other enums or structs name it
 enum	334	enum_334	stay	-	high	only other enums or structs name it
 enum	335	enum_335	stay	-	high	only other enums or structs name it
@@ -26,10 +26,10 @@ enum	378	enum_378	stay	-	high	only other enums or structs name it
 enum	383	enum_383	stay	-	high	only other enums or structs name it
 enum	424	enum_424	stay	-	high	only other enums or structs name it
 enum	425	enum_425	stay	-	high	only other enums or structs name it
-enum	496	enum_496	player	configs/player.enum	medium	single script folder player
-enum	595	enum_595	interface_diaries	configs/diaries.enum	medium	single script folder interface_diaries
+enum	496	enum_496	player	player.enum	medium	single script folder player
+enum	595	enum_595	interface_diaries	diaries.enum	medium	single script folder interface_diaries
 enum	616	enum_616	stay	-	high	only other enums or structs name it
-enum	680	enum_680	minigames/minigame_pestcontrol	configs/pestcontrol.enum	medium	single script folder minigame_pestcontrol
+enum	680	enum_680	minigames/minigame_pestcontrol	pestcontrol.enum	medium	single script folder minigame_pestcontrol
 enum	681	enum_681	stay	-	high	only other enums or structs name it
 enum	684	enum_684	stay	-	high	only other enums or structs name it
 enum	706	enum_706	stay	-	high	only other enums or structs name it
@@ -85,15 +85,15 @@ enum	760	enum_760	stay	-	high	only other enums or structs name it
 enum	761	enum_761	stay	-	high	only other enums or structs name it
 enum	762	enum_762	stay	-	high	only other enums or structs name it
 enum	763	enum_763	stay	-	high	only other enums or structs name it
-enum	767	enum_767	shop/lost_property	configs/lost_property.enum	medium	single script folder lost_property
-enum	768	enum_768	shop/lost_property	configs/lost_property.enum	medium	single script folder lost_property
-enum	789	enum_789	general	configs/general.enum	medium	single script folder general
-enum	791	enum_791	general	configs/general.enum	medium	single script folder general
+enum	767	enum_767	shop/lost_property	lost_property.enum	medium	single script folder lost_property
+enum	768	enum_768	shop/lost_property	lost_property.enum	medium	single script folder lost_property
+enum	789	enum_789	general	general.enum	medium	single script folder general
+enum	791	enum_791	general	general.enum	medium	single script folder general
 enum	793	enum_793	stay	-	high	only other enums or structs name it
 enum	794	enum_794	stay	-	high	only other enums or structs name it
 enum	795	enum_795	stay	-	high	only other enums or structs name it
 enum	796	enum_796	stay	-	high	only other enums or structs name it
-enum	817	enum_817	forestry	configs/forestry.enum	medium	single script folder forestry
+enum	817	enum_817	forestry	forestry.enum	medium	single script folder forestry
 enum	824	enum_824	stay	-	high	only other enums or structs name it
 enum	839	enum_839	stay	-	high	only other enums or structs name it
 enum	854	enum_854	stay	-	high	only other enums or structs name it
@@ -101,11 +101,11 @@ enum	878	enum_878	stay	-	high	only other enums or structs name it
 enum	882	enum_882	stay	-	high	only other enums or structs name it
 enum	883	enum_883	stay	-	high	only other enums or structs name it
 enum	884	enum_884	stay	-	high	only other enums or structs name it
-enum	890	enum_890	general	configs/general.enum	medium	single script folder general
+enum	890	enum_890	general	general.enum	medium	single script folder general
 enum	893	enum_893	stay	-	high	only other enums or structs name it
 enum	894	enum_894	stay	-	high	only other enums or structs name it
 enum	899	enum_899	stay	-	high	only other enums or structs name it
-enum	904	enum_904	interface_equipment	configs/equipment.enum	medium	single script folder interface_equipment
+enum	904	enum_904	interface_equipment	equipment.enum	medium	single script folder interface_equipment
 enum	905	enum_905	stay	-	high	only other enums or structs name it
 enum	907	enum_907	stay	-	high	only other enums or structs name it
 enum	909	enum_909	stay	-	high	only other enums or structs name it
@@ -132,10 +132,10 @@ enum	932	enum_932	stay	-	high	only other enums or structs name it
 enum	973	enum_973	stay	-	high	only other enums or structs name it
 enum	974	enum_974	stay	-	high	only other enums or structs name it
 enum	984	enum_984	stay	-	high	only other enums or structs name it
-enum	985	enum_985	skill_construction	configs/construction.enum	medium	single script folder skill_construction
+enum	985	enum_985	skill_construction	construction.enum	medium	single script folder skill_construction
 enum	991	enum_991	stay	-	high	only other enums or structs name it
-enum	995	enum_995	minigames/minigame_thermy	configs/thermy.enum	medium	pet obj family enum
-enum	1000	enum_1000	interface_emote	configs/emote.enum	medium	single script folder interface_emote
+enum	995	enum_995	minigames/minigame_thermy	thermy.enum	medium	pet obj family enum
+enum	1000	enum_1000	interface_emote	emote.enum	medium	single script folder interface_emote
 enum	1004	enum_1004	stay	-	high	only other enums or structs name it
 enum	1005	enum_1005	stay	-	high	only other enums or structs name it
 enum	1006	enum_1006	stay	-	high	only other enums or structs name it
@@ -211,7 +211,7 @@ enum	1085	enum_1085	stay	-	high	only other enums or structs name it
 enum	1086	enum_1086	stay	-	high	only other enums or structs name it
 enum	1087	enum_1087	stay	-	high	only other enums or structs name it
 enum	1088	enum_1088	stay	-	high	only other enums or structs name it
-enum	1101	enum_1101	skill_smithing	configs/smithing.enum	medium	single script folder skill_smithing
+enum	1101	enum_1101	skill_smithing	smithing.enum	medium	single script folder skill_smithing
 enum	1105	enum_1105	stay	-	high	only other enums or structs name it
 enum	1106	enum_1106	stay	-	high	only other enums or structs name it
 enum	1107	enum_1107	stay	-	high	only other enums or structs name it
@@ -228,14 +228,14 @@ enum	1117	enum_1117	stay	-	high	only other enums or structs name it
 enum	1118	enum_1118	stay	-	high	only other enums or structs name it
 enum	1130	enum_1130	stay	-	high	only other enums or structs name it
 enum	1131	enum_1131	stay	-	high	only other enums or structs name it
-enum	1140	enum_1140	interface_chrome	configs/chrome.enum	medium	single script folder interface_chrome
-enum	1159	enum_1159	interface_settings_side	configs/settings_side.enum	medium	single script folder interface_settings_side
-enum	1164	enum_1164	interface_chrome	configs/chrome.enum	medium	single script folder interface_chrome
-enum	1165	enum_1165	interface_chrome	configs/chrome.enum	medium	single script folder interface_chrome
-enum	1166	enum_1166	interface_chrome	configs/chrome.enum	medium	single script folder interface_chrome
-enum	1168	enum_1168	interface_chrome	configs/chrome.enum	medium	single script folder interface_chrome
-enum	1170	enum_1170	interface_chrome	configs/chrome.enum	medium	single script folder interface_chrome
-enum	1253	enum_1253	skill_smithing	configs/smithing.enum	medium	single script folder skill_smithing
+enum	1140	enum_1140	interface_chrome	chrome.enum	medium	single script folder interface_chrome
+enum	1159	enum_1159	interface_settings_side	settings_side.enum	medium	single script folder interface_settings_side
+enum	1164	enum_1164	interface_chrome	chrome.enum	medium	single script folder interface_chrome
+enum	1165	enum_1165	interface_chrome	chrome.enum	medium	single script folder interface_chrome
+enum	1166	enum_1166	interface_chrome	chrome.enum	medium	single script folder interface_chrome
+enum	1168	enum_1168	interface_chrome	chrome.enum	medium	single script folder interface_chrome
+enum	1170	enum_1170	interface_chrome	chrome.enum	medium	single script folder interface_chrome
+enum	1253	enum_1253	skill_smithing	smithing.enum	medium	single script folder skill_smithing
 enum	1266	enum_1266	stay	-	high	only other enums or structs name it
 enum	1267	enum_1267	stay	-	high	only other enums or structs name it
 enum	1285	enum_1285	stay	-	high	only other enums or structs name it

@@ -138,7 +138,7 @@ coordinates":
 
 ```bash
 TORIRSSERVER_SAVES=$SCRATCH/saves \
-TORIRSSERVER_SCRIPTS=OSRS-Content/osrs-content/server/scripts/build_summoning \
+TORIRSSERVER_SCRIPTS=OSRS-Content/osrs-content/build/scripts/summoning \
 TORIRSSERVER_CACHE=$PWD/<the torirs_extras cache> \
 SDL_VIDEODRIVER=dummy TORIRS_NET_CHEAT="summoning_unlock;summoning_demo" \
 TORIRS_MAX_FRAMES=420 \

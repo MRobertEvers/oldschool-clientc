@@ -1,251 +1,251 @@
 type	id	name	home_folder	home_file	confidence	reason
-loc	18285	loc_18285	quests/quest_theslugmenace	configs/theslugmenace.loc	medium	near slug2 locs; placed witchaven
-loc	18286	loc_18286	quests/quest_theslugmenace	configs/theslugmenace.loc	medium	near slug2 locs; placed witchaven
-loc	18287	loc_18287	quests/quest_theslugmenace	configs/theslugmenace.loc	medium	near slug2 locs; placed witchaven
-loc	18288	loc_18288	quests/quest_theslugmenace	configs/theslugmenace.loc	medium	near slug2 locs; placed witchaven
-loc	18289	loc_18289	quests/quest_theslugmenace	configs/theslugmenace.loc	medium	near slug2 locs; placed witchaven
-loc	18290	loc_18290	quests/quest_theslugmenace	configs/theslugmenace.loc	medium	near slug2 locs; placed witchaven
-loc	18291	loc_18291	quests/quest_theslugmenace	configs/theslugmenace.loc	medium	near slug2 locs; placed witchaven
-loc	18292	loc_18292	quests/quest_theslugmenace	configs/theslugmenace.loc	medium	near slug2 locs; placed witchaven
-loc	18293	loc_18293	quests/quest_theslugmenace	configs/theslugmenace.loc	medium	near slug2 locs; placed witchaven
-loc	18294	loc_18294	quests/quest_theslugmenace	configs/theslugmenace.loc	medium	near slug2 locs; placed witchaven
-loc	18295	loc_18295	quests/quest_theslugmenace	configs/theslugmenace.loc	medium	near slug2 locs; placed witchaven
-loc	18296	loc_18296	quests/quest_theslugmenace	configs/theslugmenace.loc	medium	near slug2 locs; placed witchaven
-loc	18297	loc_18297	quests/quest_theslugmenace	configs/theslugmenace.loc	medium	near slug2 locs; placed witchaven
-loc	18298	loc_18298	quests/quest_theslugmenace	configs/theslugmenace.loc	medium	near slug2 locs; placed witchaven
-loc	18299	loc_18299	quests/quest_theslugmenace	configs/theslugmenace.loc	medium	near slug2 locs; placed witchaven
-loc	18300	loc_18300	quests/quest_theslugmenace	configs/theslugmenace.loc	medium	near slug2 locs; placed witchaven
-loc	18301	loc_18301	quests/quest_theslugmenace	configs/theslugmenace.loc	medium	near slug2 locs; placed witchaven
-loc	18302	loc_18302	quests/quest_theslugmenace	configs/theslugmenace.loc	medium	near slug2 locs; placed witchaven
-loc	18303	loc_18303	quests/quest_theslugmenace	configs/theslugmenace.loc	medium	near slug2 locs; placed witchaven
-loc	18305	loc_18305	quests/quest_theslugmenace	configs/theslugmenace.loc	medium	near slug2 locs; placed witchaven
-loc	18306	loc_18306	quests/quest_theslugmenace	configs/theslugmenace.loc	medium	near slug2 locs; placed witchaven
-loc	18307	loc_18307	quests/quest_theslugmenace	configs/theslugmenace.loc	medium	near slug2 locs; placed witchaven
-loc	18308	loc_18308	quests/quest_theslugmenace	configs/theslugmenace.loc	medium	near slug2 locs; placed witchaven
-loc	18309	loc_18309	quests/quest_theslugmenace	configs/theslugmenace.loc	medium	near slug2 locs; placed witchaven
-loc	18310	loc_18310	quests/quest_theslugmenace	configs/theslugmenace.loc	medium	near slug2 locs; placed witchaven
-loc	18311	loc_18311	quests/quest_theslugmenace	configs/theslugmenace.loc	medium	near slug2 locs; placed witchaven
-loc	18313	loc_18313	quests/quest_theslugmenace	configs/theslugmenace.loc	low	near mixed varrock/slug2
-loc	18315	loc_18315	quests/quest_theslugmenace	configs/theslugmenace.loc	low	near mixed varrock/slug2
-loc	18319	loc_18319	quests/quest_theslugmenace	configs/theslugmenace.loc	low	near mixed varrock/slug2
-loc	18320	loc_18320	quests/quest_theslugmenace	configs/theslugmenace.loc	low	near mixed varrock/slug2
-loc	18323	loc_18323	quests/quest_theslugmenace	configs/theslugmenace.loc	medium	anim slug2_bobbing
-loc	18328	loc_18328	quests/quest_seaslug	configs/seaslug.loc	medium	near seaslug; fishing platform
-loc	18329	loc_18329	quests/quest_seaslug	configs/seaslug.loc	medium	near seaslug; fishing platform
-loc	18330	loc_18330	quests/quest_seaslug	configs/seaslug.loc	medium	near seaslug; fishing platform
-loc	18331	loc_18331	quests/quest_seaslug	configs/seaslug.loc	medium	near seaslug; fishing platform
-loc	18332	loc_18332	quests/quest_seaslug	configs/seaslug.loc	medium	near seaslug; fishing platform
-loc	18333	loc_18333	quests/quest_seaslug	configs/seaslug.loc	medium	near seaslug; fishing platform
-loc	18334	loc_18334	quests/quest_seaslug	configs/seaslug.loc	medium	near seaslug; fishing platform
-loc	18335	loc_18335	quests/quest_seaslug	configs/seaslug.loc	medium	near seaslug; fishing platform
-loc	18336	loc_18336	quests/quest_seaslug	configs/seaslug.loc	medium	near seaslug; fishing platform
-loc	18337	loc_18337	quests/quest_seaslug	configs/seaslug.loc	medium	near seaslug; fishing platform
-loc	18338	loc_18338	quests/quest_seaslug	configs/seaslug.loc	medium	near seaslug; fishing platform
-loc	18339	loc_18339	quests/quest_seaslug	configs/seaslug.loc	medium	near seaslug; fishing platform
-loc	18340	loc_18340	quests/quest_seaslug	configs/seaslug.loc	medium	near seaslug; fishing platform
-loc	18347	loc_18347	quests/quest_seaslug	configs/seaslug.loc	medium	near seaslug; fishing platform
-loc	18348	loc_18348	quests/quest_seaslug	configs/seaslug.loc	low	boat ripples; witchaven/platform
-loc	18349	loc_18349	quests/quest_seaslug	configs/seaslug.loc	low	boat ripples; witchaven/platform
-loc	18350	loc_18350	quests/quest_seaslug	configs/seaslug.loc	low	boat ripples; witchaven/platform
-loc	18358	loc_18358	quests/quest_theslugmenace	configs/theslugmenace.loc	medium	anim slug2_cave_torch_flame
-loc	18359	loc_18359	quests/quest_theslugmenace	configs/theslugmenace.loc	medium	near slug2 locs
-loc	18360	loc_18360	quests/quest_theslugmenace	configs/theslugmenace.loc	medium	near slug2 locs
-loc	18369	loc_18369	quests/quest_seaslug	configs/seaslug.loc	medium	near seaslug; fishing platform
-loc	18370	loc_18370	quests/quest_seaslug	configs/seaslug.loc	medium	near seaslug; fishing platform
-loc	18371	loc_18371	quests/quest_seaslug	configs/seaslug.loc	medium	near seaslug; fishing platform
-loc	18372	loc_18372	quests/quest_seaslug	configs/seaslug.loc	medium	near seaslug; fishing platform
-loc	18373	loc_18373	quests/quest_seaslug	configs/seaslug.loc	medium	near seaslug; fishing platform
-loc	18374	loc_18374	quests/quest_seaslug	configs/seaslug.loc	medium	near seaslug; fishing platform
-loc	18375	loc_18375	quests/quest_seaslug	configs/seaslug.loc	medium	near seaslug; fishing platform
-loc	18376	loc_18376	quests/quest_seaslug	configs/seaslug.loc	medium	near seaslug; fishing platform
-loc	18377	loc_18377	quests/quest_seaslug	configs/seaslug.loc	medium	near seaslug; fishing platform
-loc	18378	loc_18378	quests/quest_seaslug	configs/seaslug.loc	medium	near seaslug; fishing platform
-loc	18379	loc_18379	quests/quest_seaslug	configs/seaslug.loc	medium	near seaslug; fishing platform
-loc	18382	loc_18382	quests/quest_seaslug	configs/seaslug.loc	medium	near seaslug; fishing platform
-loc	18383	loc_18383	quests/quest_seaslug	configs/seaslug.loc	medium	near seaslug; fishing platform
-loc	18384	loc_18384	quests/quest_seaslug	configs/seaslug.loc	medium	near seaslug; fishing platform
-loc	18385	loc_18385	quests/quest_seaslug	configs/seaslug.loc	medium	near seaslug; fishing platform
-loc	18387	loc_18387	quests/quest_seaslug	configs/seaslug.loc	medium	near seaslug; fishing platform
-loc	18388	loc_18388	quests/quest_seaslug	configs/seaslug.loc	medium	near seaslug; fishing platform
-loc	18389	loc_18389	quests/quest_seaslug	configs/seaslug.loc	medium	near seaslug; fishing platform
-loc	18391	loc_18391	quests/quest_seaslug	configs/seaslug.loc	medium	near seaslug; fishing platform
-loc	18393	loc_18393	quests/quest_seaslug	configs/seaslug.loc	medium	near seaslug; fishing platform
-loc	18394	loc_18394	quests/quest_seaslug	configs/seaslug.loc	medium	near seaslug; fishing platform
-loc	18395	loc_18395	quests/quest_seaslug	configs/seaslug.loc	medium	near seaslug; fishing platform
-loc	18396	loc_18396	quests/quest_seaslug	configs/seaslug.loc	medium	near seaslug; fishing platform
-loc	18397	loc_18397	quests/quest_seaslug	configs/seaslug.loc	medium	near seaslug; fishing platform
-loc	18398	loc_18398	quests/quest_seaslug	configs/seaslug.loc	medium	near seaslug; fishing platform
-loc	18399	loc_18399	quests/quest_seaslug	configs/seaslug.loc	medium	bone barrel; fishing platform
-loc	18401	loc_18401	quests/quest_seaslug	configs/seaslug.loc	medium	near seaslug; fishing platform
-loc	18402	loc_18402	quests/quest_theslugmenace	configs/theslugmenace.loc	medium	anim slug2_bobbing
-loc	18405	loc_18405	areas/area_lostcity	configs/lostcity.loc	low	placed lostcity; near mixed
-loc	18406	loc_18406	minigames/minigame_barbarianassault	configs/barbarianassault.loc	low	placed barbassault; near mixed
-loc	18407	loc_18407	quests/quest_theslugmenace	configs/theslugmenace.loc	low	near ids only
-loc	18408	loc_18408	quests/quest_theslugmenace	configs/theslugmenace.loc	low	near ids only
-loc	18409	loc_18409	quests/quest_theslugmenace	configs/theslugmenace.loc	low	near ids only
-loc	18410	loc_18410	quests/quest_theslugmenace	configs/theslugmenace.loc	low	near ids only
-loc	18413	loc_18413	quests/quest_theslugmenace	configs/theslugmenace.loc	medium	near slug menace; square 36_79
-loc	18414	loc_18414	quests/quest_theslugmenace	configs/theslugmenace.loc	medium	near slug menace; square 36_79
-loc	18415	loc_18415	quests/quest_theslugmenace	configs/theslugmenace.loc	medium	near slug menace; square 36_79
-loc	18416	loc_18416	quests/quest_theslugmenace	configs/theslugmenace.loc	medium	near slug menace; square 36_79
-loc	18417	loc_18417	quests/quest_theslugmenace	configs/theslugmenace.loc	medium	near slug menace; square 36_79
-loc	18419	loc_18419	quests/quest_theslugmenace	configs/theslugmenace.loc	medium	near slug menace; square 36_79
-loc	18420	loc_18420	quests/quest_theslugmenace	configs/theslugmenace.loc	medium	near slug menace; square 36_79
-loc	18421	loc_18421	quests/quest_theslugmenace	configs/theslugmenace.loc	medium	near slug menace; square 36_79
-loc	18422	loc_18422	quests/quest_theslugmenace	configs/theslugmenace.loc	medium	near slug menace; square 36_79
-loc	18428	loc_18428	quests/quest_theslugmenace	configs/theslugmenace.loc	low	near slug menace; placed yanille
-loc	18429	loc_18429	quests/quest_theslugmenace	configs/theslugmenace.loc	low	near slug menace; placed yanille
-loc	18432	loc_18432	quests/quest_theslugmenace	configs/theslugmenace.loc	low	near slug menace; placed yanille
-loc	18433	loc_18433	quests/quest_theslugmenace	configs/theslugmenace.loc	low	near slug menace; placed yanille
-loc	18434	loc_18434	quests/quest_theslugmenace	configs/theslugmenace.loc	low	near slug menace; placed yanille
-loc	18435	loc_18435	quests/quest_theslugmenace	configs/theslugmenace.loc	low	near slug menace; placed yanille
-loc	18436	loc_18436	quests/quest_theslugmenace	configs/theslugmenace.loc	medium	near slug menace; square 36_79
-loc	18437	loc_18437	quests/quest_theslugmenace	configs/theslugmenace.loc	medium	near slug menace; square 36_79
-loc	18438	loc_18438	quests/quest_theslugmenace	configs/theslugmenace.loc	medium	near slug menace; square 36_79
-loc	18439	loc_18439	quests/quest_theslugmenace	configs/theslugmenace.loc	medium	near slug menace; square 36_79
-loc	18449	loc_18449	quests/quest_theslugmenace	configs/theslugmenace.loc	medium	near slug menace; square 36_79
-loc	18450	loc_18450	quests/quest_theslugmenace	configs/theslugmenace.loc	medium	near slug menace; square 36_79
-loc	18451	loc_18451	quests/quest_theslugmenace	configs/theslugmenace.loc	medium	near slug menace; square 36_79
-loc	18453	loc_18453	quests/quest_theslugmenace	configs/theslugmenace.loc	medium	near slug menace; square 36_79
-loc	18454	loc_18454	quests/quest_theslugmenace	configs/theslugmenace.loc	medium	near slug menace; square 36_79
-loc	18455	loc_18455	quests/quest_theslugmenace	configs/theslugmenace.loc	medium	near slug menace; square 36_79
-loc	18460	loc_18460	quests/quest_theslugmenace	configs/theslugmenace.loc	medium	near slug menace; square 36_79
-loc	18461	loc_18461	quests/quest_theslugmenace	configs/theslugmenace.loc	medium	near slug menace; square 36_79
-loc	18463	loc_18463	quests/quest_theslugmenace	configs/theslugmenace.loc	medium	near slug menace; square 36_79
-loc	18464	loc_18464	quests/quest_theslugmenace	configs/theslugmenace.loc	medium	near slug menace; square 36_79
-loc	18465	loc_18465	quests/quest_theslugmenace	configs/theslugmenace.loc	medium	near slug menace; square 36_79
-loc	18466	loc_18466	quests/quest_theslugmenace	configs/theslugmenace.loc	medium	near slug menace; square 36_79
-loc	18467	loc_18467	quests/quest_theslugmenace	configs/theslugmenace.loc	medium	near slug menace; square 36_79
-loc	18468	loc_18468	quests/quest_theslugmenace	configs/theslugmenace.loc	medium	near slug menace; square 36_79
-loc	18469	loc_18469	quests/quest_theslugmenace	configs/theslugmenace.loc	medium	near slug menace; square 36_79
-loc	18470	loc_18470	quests/quest_theslugmenace	configs/theslugmenace.loc	medium	near slug menace; square 36_79
-loc	18471	loc_18471	quests/quest_theslugmenace	configs/theslugmenace.loc	low	near only; placed elsewhere
-loc	18473	loc_18473	quests/quest_theslugmenace	configs/theslugmenace.loc	medium	near slug menace; square 36_79
-loc	18474	loc_18474	quests/quest_theslugmenace	configs/theslugmenace.loc	low	near only; placed elsewhere
-loc	18475	loc_18475	quests/quest_theslugmenace	configs/theslugmenace.loc	medium	near slug menace; square 36_79
-loc	18476	loc_18476	quests/quest_theslugmenace	configs/theslugmenace.loc	medium	near slug menace; square 36_79
-loc	18477	loc_18477	quests/quest_theslugmenace	configs/theslugmenace.loc	medium	near slug menace; square 36_79
-loc	18478	loc_18478	quests/quest_theslugmenace	configs/theslugmenace.loc	low	near only; placed elsewhere
-loc	18479	loc_18479	quests/quest_theslugmenace	configs/theslugmenace.loc	medium	near slug menace; square 36_79
-loc	18480	loc_18480	quests/quest_theslugmenace	configs/theslugmenace.loc	medium	near slug menace; square 36_79
-loc	18481	loc_18481	quests/quest_theslugmenace	configs/theslugmenace.loc	medium	near slug menace; square 36_79
-loc	18484	loc_18484	areas/area_varrock	configs/varrock.loc	low	placed varrock; near mixed
-loc	18487	loc_18487	areas/area_varrock	configs/varrock.loc	low	placed varrock; near mixed
-loc	18496	loc_18496	quests/quest_elemental_workshop	configs/elemental_workshop.loc	low	near elem workshop; anim elem1
-loc	18500	loc_18500	quests/quest_elemental_workshop	configs/elemental_workshop.loc	low	near elem workshop; anim elem1
-loc	18513	loc_18513	quests/quest_elemental_workshop	configs/elemental_workshop.loc	medium	square 42_154; near elem workshop
-loc	18514	loc_18514	quests/quest_elemental_workshop	configs/elemental_workshop.loc	medium	square 42_154; near elem workshop
-loc	18517	loc_18517	quests/quest_elemental_workshop	configs/elemental_workshop.loc	medium	square 42_154; near elem workshop
-loc	18518	loc_18518	quests/quest_elemental_workshop	configs/elemental_workshop.loc	medium	square 42_154; near elem workshop
-loc	18524	loc_18524	quests/quest_elemental_workshop	configs/elemental_workshop.loc	medium	square 42_154; near elem workshop
-loc	18527	loc_18527	quests/quest_elementalworkshopii	configs/elementalworkshopii.loc	medium	square 30_80; near ewii
-loc	18528	loc_18528	quests/quest_elemental_workshop	configs/elemental_workshop.loc	medium	square 42_154; near elem workshop
-loc	18529	loc_18529	quests/quest_elemental_workshop	configs/elemental_workshop.loc	medium	square 42_154; near elem workshop
-loc	18531	loc_18531	quests/quest_elemental_workshop	configs/elemental_workshop.loc	low	both squares; near mixed
-loc	18532	loc_18532	quests/quest_elemental_workshop	configs/elemental_workshop.loc	medium	square 42_154; near elem workshop
-loc	18533	loc_18533	quests/quest_elemental_workshop	configs/elemental_workshop.loc	medium	square 42_154; near elem workshop
-loc	18534	loc_18534	quests/quest_elemental_workshop	configs/elemental_workshop.loc	medium	square 42_154; near elem workshop
-loc	18535	loc_18535	quests/quest_elemental_workshop	configs/elemental_workshop.loc	medium	square 42_154; near elem workshop
-loc	18536	loc_18536	quests/quest_elemental_workshop	configs/elemental_workshop.loc	medium	square 42_154; near elem workshop
-loc	18537	loc_18537	quests/quest_elemental_workshop	configs/elemental_workshop.loc	medium	square 42_154; near elem workshop
-loc	18538	loc_18538	quests/quest_elemental_workshop	configs/elemental_workshop.loc	low	both squares; near mixed
-loc	18539	loc_18539	quests/quest_elemental_workshop	configs/elemental_workshop.loc	low	both squares; near mixed
-loc	18540	loc_18540	quests/quest_elementalworkshopii	configs/elementalworkshopii.loc	low	both squares; near mixed
-loc	18541	loc_18541	quests/quest_elementalworkshopii	configs/elementalworkshopii.loc	low	both squares; near mixed
-loc	18542	loc_18542	quests/quest_elementalworkshopii	configs/elementalworkshopii.loc	low	both squares; near mixed
-loc	18543	loc_18543	quests/quest_elemental_workshop	configs/elemental_workshop.loc	low	both squares; near mixed
-loc	18544	loc_18544	quests/quest_elemental_workshop	configs/elemental_workshop.loc	low	both squares; near mixed
-loc	18545	loc_18545	quests/quest_elemental_workshop	configs/elemental_workshop.loc	low	both squares; near mixed
-loc	18546	loc_18546	quests/quest_elementalworkshopii	configs/elementalworkshopii.loc	medium	square 30_80; near ewii
-loc	18547	loc_18547	quests/quest_elemental_workshop	configs/elemental_workshop.loc	low	both squares; near mixed
-loc	18548	loc_18548	quests/quest_elemental_workshop	configs/elemental_workshop.loc	low	both squares; near mixed
-loc	18549	loc_18549	quests/quest_elemental_workshop	configs/elemental_workshop.loc	medium	square 42_154; near elem workshop
-loc	18550	loc_18550	quests/quest_elementalworkshopii	configs/elementalworkshopii.loc	low	both squares; near mixed
-loc	18551	loc_18551	quests/quest_elemental_workshop	configs/elemental_workshop.loc	medium	square 42_154; near elem workshop
-loc	18552	loc_18552	quests/quest_elemental_workshop	configs/elemental_workshop.loc	low	both squares; near mixed
-loc	18553	loc_18553	quests/quest_elemental_workshop	configs/elemental_workshop.loc	low	both squares; near mixed
-loc	18554	loc_18554	quests/quest_elementalworkshopii	configs/elementalworkshopii.loc	low	both squares; near mixed
-loc	18555	loc_18555	quests/quest_elemental_workshop	configs/elemental_workshop.loc	low	both squares; near mixed
-loc	18556	loc_18556	quests/quest_elementalworkshopii	configs/elementalworkshopii.loc	low	both squares; near mixed
-loc	18557	loc_18557	quests/quest_elemental_workshop	configs/elemental_workshop.loc	medium	square 42_154; near elem workshop
-loc	18558	loc_18558	quests/quest_elemental_workshop	configs/elemental_workshop.loc	medium	square 42_154; near elem workshop
-loc	18559	loc_18559	quests/quest_elemental_workshop	configs/elemental_workshop.loc	medium	square 42_154; near elem workshop
-loc	18560	loc_18560	quests/quest_elemental_workshop	configs/elemental_workshop.loc	medium	square 42_154; near elem workshop
-loc	18561	loc_18561	quests/quest_elementalworkshopii	configs/elementalworkshopii.loc	medium	square 30_80; near ewii
-loc	18562	loc_18562	quests/quest_elementalworkshopii	configs/elementalworkshopii.loc	medium	square 30_80; near ewii
-loc	18563	loc_18563	quests/quest_elementalworkshopii	configs/elementalworkshopii.loc	medium	square 30_80; near ewii
-loc	18564	loc_18564	quests/quest_elementalworkshopii	configs/elementalworkshopii.loc	medium	square 30_80; near ewii
-loc	18565	loc_18565	quests/quest_elemental_workshop	configs/elemental_workshop.loc	medium	square 42_154; near elem workshop
-loc	18567	loc_18567	quests/quest_elemental_workshop	configs/elemental_workshop.loc	low	both squares; near mixed
-loc	18568	loc_18568	quests/quest_elemental_workshop	configs/elemental_workshop.loc	low	both squares; near mixed
-loc	18569	loc_18569	quests/quest_elementalworkshopii	configs/elementalworkshopii.loc	medium	square 30_80; near ewii
-loc	18570	loc_18570	quests/quest_elemental_workshop	configs/elemental_workshop.loc	low	both squares; near mixed
-loc	18571	loc_18571	quests/quest_elemental_workshop	configs/elemental_workshop.loc	low	both squares; near mixed
-loc	18572	loc_18572	quests/quest_elementalworkshopii	configs/elementalworkshopii.loc	low	both squares; near mixed
-loc	18573	loc_18573	quests/quest_elementalworkshopii	configs/elementalworkshopii.loc	low	both squares; near mixed
-loc	18574	loc_18574	quests/quest_elemental_workshop	configs/elemental_workshop.loc	medium	square 42_154; near elem workshop
-loc	18575	loc_18575	quests/quest_elementalworkshopii	configs/elementalworkshopii.loc	low	both squares; near mixed
-loc	18576	loc_18576	quests/quest_elemental_workshop	configs/elemental_workshop.loc	low	both squares; near mixed
-loc	18577	loc_18577	quests/quest_elemental_workshop	configs/elemental_workshop.loc	medium	square 42_154; near elem workshop
-loc	18578	loc_18578	quests/quest_elementalworkshopii	configs/elementalworkshopii.loc	medium	square 30_80; near ewii
-loc	18579	loc_18579	quests/quest_elementalworkshopii	configs/elementalworkshopii.loc	low	both squares; near mixed
-loc	18580	loc_18580	quests/quest_elemental_workshop	configs/elemental_workshop.loc	medium	square 42_154; near elem workshop
-loc	18581	loc_18581	quests/quest_elemental_workshop	configs/elemental_workshop.loc	medium	square 42_154; near elem workshop
-loc	18582	loc_18582	quests/quest_elemental_workshop	configs/elemental_workshop.loc	medium	square 42_154; near elem workshop
-loc	18583	loc_18583	quests/quest_elemental_workshop	configs/elemental_workshop.loc	medium	square 42_154; near elem workshop
-loc	18584	loc_18584	quests/quest_elemental_workshop	configs/elemental_workshop.loc	medium	square 42_154; near elem workshop
-loc	18585	loc_18585	quests/quest_elemental_workshop	configs/elemental_workshop.loc	medium	square 42_154; near elem workshop
-loc	18586	loc_18586	quests/quest_elementalworkshopii	configs/elementalworkshopii.loc	medium	square 30_80; near ewii
-loc	18588	loc_18588	quests/quest_elementalworkshopii	configs/elementalworkshopii.loc	medium	near ewii; square 30_80/42_154
-loc	18589	loc_18589	quests/quest_elementalworkshopii	configs/elementalworkshopii.loc	medium	near ewii; square 30_80/42_154
-loc	18590	loc_18590	quests/quest_elementalworkshopii	configs/elementalworkshopii.loc	medium	near ewii; square 30_80/42_154
-loc	18591	loc_18591	quests/quest_elementalworkshopii	configs/elementalworkshopii.loc	medium	near ewii; square 30_80/42_154
-loc	18592	loc_18592	quests/quest_elementalworkshopii	configs/elementalworkshopii.loc	medium	near ewii; square 30_80/42_154
-loc	18593	loc_18593	quests/quest_elementalworkshopii	configs/elementalworkshopii.loc	medium	near ewii; square 30_80/42_154
-loc	18604	loc_18604	quests/quest_elementalworkshopii	configs/elementalworkshopii.loc	medium	near ewii; square 30_80/42_154
-loc	18605	loc_18605	quests/quest_elementalworkshopii	configs/elementalworkshopii.loc	medium	near ewii; square 30_80/42_154
-loc	18607	loc_18607	quests/quest_elementalworkshopii	configs/elementalworkshopii.loc	medium	near ewii; square 30_80/42_154
-loc	18608	loc_18608	quests/quest_elementalworkshopii	configs/elementalworkshopii.loc	low	near ewii; square 30_80/42_154
-loc	18609	loc_18609	quests/quest_elementalworkshopii	configs/elementalworkshopii.loc	medium	near ewii; square 30_80/42_154
-loc	18662	loc_18662	quests/quest_elementalworkshopii	configs/elementalworkshopii.loc	medium	near ewii; square 30_80/42_154
-loc	18688	loc_18688	quests/quest_elementalworkshopii	configs/elementalworkshopii.loc	medium	near ewii; square 30_80/42_154
-loc	18689	loc_18689	quests/quest_elementalworkshopii	configs/elementalworkshopii.loc	medium	near ewii; square 30_80/42_154
-loc	18697	loc_18697	quests/quest_elementalworkshopii	configs/elementalworkshopii.loc	medium	near ewii; square 30_80/42_154
-loc	18708	loc_18708	quests/quest_elementalworkshopii	configs/elementalworkshopii.loc	medium	near ewii; square 30_80/42_154
-loc	18712	loc_18712	quests/quest_elementalworkshopii	configs/elementalworkshopii.loc	medium	near ewii; square 30_80/42_154
-loc	18713	loc_18713	quests/quest_elementalworkshopii	configs/elementalworkshopii.loc	medium	near ewii; square 30_80/42_154
-loc	18714	loc_18714	quests/quest_elementalworkshopii	configs/elementalworkshopii.loc	medium	near ewii; square 30_80/42_154
-loc	18715	loc_18715	quests/quest_elementalworkshopii	configs/elementalworkshopii.loc	medium	near ewii; square 30_80/42_154
-loc	18716	loc_18716	quests/quest_elementalworkshopii	configs/elementalworkshopii.loc	medium	near ewii; square 30_80/42_154
-loc	18717	loc_18717	quests/quest_elementalworkshopii	configs/elementalworkshopii.loc	medium	near ewii; square 30_80/42_154
-loc	18718	loc_18718	quests/quest_elementalworkshopii	configs/elementalworkshopii.loc	medium	near ewii; square 30_80/42_154
-loc	18719	loc_18719	quests/quest_elementalworkshopii	configs/elementalworkshopii.loc	medium	near ewii; square 30_80/42_154
-loc	18720	loc_18720	quests/quest_elementalworkshopii	configs/elementalworkshopii.loc	medium	near ewii; square 30_80/42_154
-loc	18721	loc_18721	quests/quest_elementalworkshopii	configs/elementalworkshopii.loc	medium	near ewii; square 30_80/42_154
-loc	18722	loc_18722	quests/quest_elementalworkshopii	configs/elementalworkshopii.loc	medium	near ewii; square 30_80/42_154
-loc	18723	loc_18723	quests/quest_elementalworkshopii	configs/elementalworkshopii.loc	medium	near ewii; square 30_80/42_154
-loc	18724	loc_18724	quests/quest_elementalworkshopii	configs/elementalworkshopii.loc	medium	near ewii; square 30_80/42_154
-loc	18725	loc_18725	quests/quest_elementalworkshopii	configs/elementalworkshopii.loc	medium	near ewii; square 30_80/42_154
-loc	18727	loc_18727	quests/quest_elementalworkshopii	configs/elementalworkshopii.loc	medium	near ewii; square 30_80/42_154
-loc	18728	loc_18728	quests/quest_elementalworkshopii	configs/elementalworkshopii.loc	medium	near ewii; square 30_80/42_154
-loc	18729	loc_18729	quests/quest_elementalworkshopii	configs/elementalworkshopii.loc	medium	near ewii; square 30_80/42_154
-loc	18730	loc_18730	quests/quest_elementalworkshopii	configs/elementalworkshopii.loc	medium	near ewii; square 30_80/42_154
-loc	18731	loc_18731	quests/quest_elementalworkshopii	configs/elementalworkshopii.loc	medium	near ewii; square 30_80/42_154
-loc	18732	loc_18732	quests/quest_elementalworkshopii	configs/elementalworkshopii.loc	medium	near ewii; square 30_80/42_154
-loc	18733	loc_18733	quests/quest_elementalworkshopii	configs/elementalworkshopii.loc	medium	near ewii; square 30_80/42_154
-loc	18734	loc_18734	quests/quest_elementalworkshopii	configs/elementalworkshopii.loc	medium	near ewii; square 30_80/42_154
-loc	18735	loc_18735	quests/quest_elementalworkshopii	configs/elementalworkshopii.loc	medium	near ewii; square 30_80/42_154
-loc	18736	loc_18736	quests/quest_elementalworkshopii	configs/elementalworkshopii.loc	medium	near ewii; square 30_80/42_154
-loc	18737	loc_18737	quests/quest_elementalworkshopii	configs/elementalworkshopii.loc	medium	near ewii; square 30_80/42_154
-loc	18738	loc_18738	quests/quest_elementalworkshopii	configs/elementalworkshopii.loc	medium	near ewii; square 30_80/42_154
-loc	18739	loc_18739	quests/quest_elementalworkshopii	configs/elementalworkshopii.loc	medium	near ewii; square 30_80/42_154
-loc	18740	loc_18740	quests/quest_elementalworkshopii	configs/elementalworkshopii.loc	medium	near ewii; square 30_80/42_154
-loc	18741	loc_18741	quests/quest_elementalworkshopii	configs/elementalworkshopii.loc	medium	near ewii; square 30_80/42_154
-loc	18742	loc_18742	quests/quest_elementalworkshopii	configs/elementalworkshopii.loc	medium	near ewii; square 30_80/42_154
-loc	18743	loc_18743	quests/quest_elementalworkshopii	configs/elementalworkshopii.loc	medium	near ewii; square 30_80/42_154
-loc	18744	loc_18744	quests/quest_elementalworkshopii	configs/elementalworkshopii.loc	medium	near ewii; square 30_80/42_154
-loc	18745	loc_18745	quests/quest_elementalworkshopii	configs/elementalworkshopii.loc	medium	near ewii; square 30_80/42_154
-loc	18748	loc_18748	quests/quest_elementalworkshopii	configs/elementalworkshopii.loc	medium	near ewii; square 30_80/42_154
-loc	18749	loc_18749	quests/quest_elementalworkshopii	configs/elementalworkshopii.loc	medium	near ewii; square 30_80/42_154
-loc	18752	loc_18752	quests/quest_elementalworkshopii	configs/elementalworkshopii.loc	medium	near ewii; square 30_80/42_154
-loc	18753	loc_18753	quests/quest_elementalworkshopii	configs/elementalworkshopii.loc	medium	near ewii; square 30_80/42_154
+loc	18285	loc_18285	quests/quest_theslugmenace	theslugmenace.loc	medium	near slug2 locs; placed witchaven
+loc	18286	loc_18286	quests/quest_theslugmenace	theslugmenace.loc	medium	near slug2 locs; placed witchaven
+loc	18287	loc_18287	quests/quest_theslugmenace	theslugmenace.loc	medium	near slug2 locs; placed witchaven
+loc	18288	loc_18288	quests/quest_theslugmenace	theslugmenace.loc	medium	near slug2 locs; placed witchaven
+loc	18289	loc_18289	quests/quest_theslugmenace	theslugmenace.loc	medium	near slug2 locs; placed witchaven
+loc	18290	loc_18290	quests/quest_theslugmenace	theslugmenace.loc	medium	near slug2 locs; placed witchaven
+loc	18291	loc_18291	quests/quest_theslugmenace	theslugmenace.loc	medium	near slug2 locs; placed witchaven
+loc	18292	loc_18292	quests/quest_theslugmenace	theslugmenace.loc	medium	near slug2 locs; placed witchaven
+loc	18293	loc_18293	quests/quest_theslugmenace	theslugmenace.loc	medium	near slug2 locs; placed witchaven
+loc	18294	loc_18294	quests/quest_theslugmenace	theslugmenace.loc	medium	near slug2 locs; placed witchaven
+loc	18295	loc_18295	quests/quest_theslugmenace	theslugmenace.loc	medium	near slug2 locs; placed witchaven
+loc	18296	loc_18296	quests/quest_theslugmenace	theslugmenace.loc	medium	near slug2 locs; placed witchaven
+loc	18297	loc_18297	quests/quest_theslugmenace	theslugmenace.loc	medium	near slug2 locs; placed witchaven
+loc	18298	loc_18298	quests/quest_theslugmenace	theslugmenace.loc	medium	near slug2 locs; placed witchaven
+loc	18299	loc_18299	quests/quest_theslugmenace	theslugmenace.loc	medium	near slug2 locs; placed witchaven
+loc	18300	loc_18300	quests/quest_theslugmenace	theslugmenace.loc	medium	near slug2 locs; placed witchaven
+loc	18301	loc_18301	quests/quest_theslugmenace	theslugmenace.loc	medium	near slug2 locs; placed witchaven
+loc	18302	loc_18302	quests/quest_theslugmenace	theslugmenace.loc	medium	near slug2 locs; placed witchaven
+loc	18303	loc_18303	quests/quest_theslugmenace	theslugmenace.loc	medium	near slug2 locs; placed witchaven
+loc	18305	loc_18305	quests/quest_theslugmenace	theslugmenace.loc	medium	near slug2 locs; placed witchaven
+loc	18306	loc_18306	quests/quest_theslugmenace	theslugmenace.loc	medium	near slug2 locs; placed witchaven
+loc	18307	loc_18307	quests/quest_theslugmenace	theslugmenace.loc	medium	near slug2 locs; placed witchaven
+loc	18308	loc_18308	quests/quest_theslugmenace	theslugmenace.loc	medium	near slug2 locs; placed witchaven
+loc	18309	loc_18309	quests/quest_theslugmenace	theslugmenace.loc	medium	near slug2 locs; placed witchaven
+loc	18310	loc_18310	quests/quest_theslugmenace	theslugmenace.loc	medium	near slug2 locs; placed witchaven
+loc	18311	loc_18311	quests/quest_theslugmenace	theslugmenace.loc	medium	near slug2 locs; placed witchaven
+loc	18313	loc_18313	quests/quest_theslugmenace	theslugmenace.loc	low	near mixed varrock/slug2
+loc	18315	loc_18315	quests/quest_theslugmenace	theslugmenace.loc	low	near mixed varrock/slug2
+loc	18319	loc_18319	quests/quest_theslugmenace	theslugmenace.loc	low	near mixed varrock/slug2
+loc	18320	loc_18320	quests/quest_theslugmenace	theslugmenace.loc	low	near mixed varrock/slug2
+loc	18323	loc_18323	quests/quest_theslugmenace	theslugmenace.loc	medium	anim slug2_bobbing
+loc	18328	loc_18328	quests/quest_seaslug	seaslug.loc	medium	near seaslug; fishing platform
+loc	18329	loc_18329	quests/quest_seaslug	seaslug.loc	medium	near seaslug; fishing platform
+loc	18330	loc_18330	quests/quest_seaslug	seaslug.loc	medium	near seaslug; fishing platform
+loc	18331	loc_18331	quests/quest_seaslug	seaslug.loc	medium	near seaslug; fishing platform
+loc	18332	loc_18332	quests/quest_seaslug	seaslug.loc	medium	near seaslug; fishing platform
+loc	18333	loc_18333	quests/quest_seaslug	seaslug.loc	medium	near seaslug; fishing platform
+loc	18334	loc_18334	quests/quest_seaslug	seaslug.loc	medium	near seaslug; fishing platform
+loc	18335	loc_18335	quests/quest_seaslug	seaslug.loc	medium	near seaslug; fishing platform
+loc	18336	loc_18336	quests/quest_seaslug	seaslug.loc	medium	near seaslug; fishing platform
+loc	18337	loc_18337	quests/quest_seaslug	seaslug.loc	medium	near seaslug; fishing platform
+loc	18338	loc_18338	quests/quest_seaslug	seaslug.loc	medium	near seaslug; fishing platform
+loc	18339	loc_18339	quests/quest_seaslug	seaslug.loc	medium	near seaslug; fishing platform
+loc	18340	loc_18340	quests/quest_seaslug	seaslug.loc	medium	near seaslug; fishing platform
+loc	18347	loc_18347	quests/quest_seaslug	seaslug.loc	medium	near seaslug; fishing platform
+loc	18348	loc_18348	quests/quest_seaslug	seaslug.loc	low	boat ripples; witchaven/platform
+loc	18349	loc_18349	quests/quest_seaslug	seaslug.loc	low	boat ripples; witchaven/platform
+loc	18350	loc_18350	quests/quest_seaslug	seaslug.loc	low	boat ripples; witchaven/platform
+loc	18358	loc_18358	quests/quest_theslugmenace	theslugmenace.loc	medium	anim slug2_cave_torch_flame
+loc	18359	loc_18359	quests/quest_theslugmenace	theslugmenace.loc	medium	near slug2 locs
+loc	18360	loc_18360	quests/quest_theslugmenace	theslugmenace.loc	medium	near slug2 locs
+loc	18369	loc_18369	quests/quest_seaslug	seaslug.loc	medium	near seaslug; fishing platform
+loc	18370	loc_18370	quests/quest_seaslug	seaslug.loc	medium	near seaslug; fishing platform
+loc	18371	loc_18371	quests/quest_seaslug	seaslug.loc	medium	near seaslug; fishing platform
+loc	18372	loc_18372	quests/quest_seaslug	seaslug.loc	medium	near seaslug; fishing platform
+loc	18373	loc_18373	quests/quest_seaslug	seaslug.loc	medium	near seaslug; fishing platform
+loc	18374	loc_18374	quests/quest_seaslug	seaslug.loc	medium	near seaslug; fishing platform
+loc	18375	loc_18375	quests/quest_seaslug	seaslug.loc	medium	near seaslug; fishing platform
+loc	18376	loc_18376	quests/quest_seaslug	seaslug.loc	medium	near seaslug; fishing platform
+loc	18377	loc_18377	quests/quest_seaslug	seaslug.loc	medium	near seaslug; fishing platform
+loc	18378	loc_18378	quests/quest_seaslug	seaslug.loc	medium	near seaslug; fishing platform
+loc	18379	loc_18379	quests/quest_seaslug	seaslug.loc	medium	near seaslug; fishing platform
+loc	18382	loc_18382	quests/quest_seaslug	seaslug.loc	medium	near seaslug; fishing platform
+loc	18383	loc_18383	quests/quest_seaslug	seaslug.loc	medium	near seaslug; fishing platform
+loc	18384	loc_18384	quests/quest_seaslug	seaslug.loc	medium	near seaslug; fishing platform
+loc	18385	loc_18385	quests/quest_seaslug	seaslug.loc	medium	near seaslug; fishing platform
+loc	18387	loc_18387	quests/quest_seaslug	seaslug.loc	medium	near seaslug; fishing platform
+loc	18388	loc_18388	quests/quest_seaslug	seaslug.loc	medium	near seaslug; fishing platform
+loc	18389	loc_18389	quests/quest_seaslug	seaslug.loc	medium	near seaslug; fishing platform
+loc	18391	loc_18391	quests/quest_seaslug	seaslug.loc	medium	near seaslug; fishing platform
+loc	18393	loc_18393	quests/quest_seaslug	seaslug.loc	medium	near seaslug; fishing platform
+loc	18394	loc_18394	quests/quest_seaslug	seaslug.loc	medium	near seaslug; fishing platform
+loc	18395	loc_18395	quests/quest_seaslug	seaslug.loc	medium	near seaslug; fishing platform
+loc	18396	loc_18396	quests/quest_seaslug	seaslug.loc	medium	near seaslug; fishing platform
+loc	18397	loc_18397	quests/quest_seaslug	seaslug.loc	medium	near seaslug; fishing platform
+loc	18398	loc_18398	quests/quest_seaslug	seaslug.loc	medium	near seaslug; fishing platform
+loc	18399	loc_18399	quests/quest_seaslug	seaslug.loc	medium	bone barrel; fishing platform
+loc	18401	loc_18401	quests/quest_seaslug	seaslug.loc	medium	near seaslug; fishing platform
+loc	18402	loc_18402	quests/quest_theslugmenace	theslugmenace.loc	medium	anim slug2_bobbing
+loc	18405	loc_18405	areas/area_lostcity	lostcity.loc	low	placed lostcity; near mixed
+loc	18406	loc_18406	minigames/minigame_barbarianassault	barbarianassault.loc	low	placed barbassault; near mixed
+loc	18407	loc_18407	quests/quest_theslugmenace	theslugmenace.loc	low	near ids only
+loc	18408	loc_18408	quests/quest_theslugmenace	theslugmenace.loc	low	near ids only
+loc	18409	loc_18409	quests/quest_theslugmenace	theslugmenace.loc	low	near ids only
+loc	18410	loc_18410	quests/quest_theslugmenace	theslugmenace.loc	low	near ids only
+loc	18413	loc_18413	quests/quest_theslugmenace	theslugmenace.loc	medium	near slug menace; square 36_79
+loc	18414	loc_18414	quests/quest_theslugmenace	theslugmenace.loc	medium	near slug menace; square 36_79
+loc	18415	loc_18415	quests/quest_theslugmenace	theslugmenace.loc	medium	near slug menace; square 36_79
+loc	18416	loc_18416	quests/quest_theslugmenace	theslugmenace.loc	medium	near slug menace; square 36_79
+loc	18417	loc_18417	quests/quest_theslugmenace	theslugmenace.loc	medium	near slug menace; square 36_79
+loc	18419	loc_18419	quests/quest_theslugmenace	theslugmenace.loc	medium	near slug menace; square 36_79
+loc	18420	loc_18420	quests/quest_theslugmenace	theslugmenace.loc	medium	near slug menace; square 36_79
+loc	18421	loc_18421	quests/quest_theslugmenace	theslugmenace.loc	medium	near slug menace; square 36_79
+loc	18422	loc_18422	quests/quest_theslugmenace	theslugmenace.loc	medium	near slug menace; square 36_79
+loc	18428	loc_18428	quests/quest_theslugmenace	theslugmenace.loc	low	near slug menace; placed yanille
+loc	18429	loc_18429	quests/quest_theslugmenace	theslugmenace.loc	low	near slug menace; placed yanille
+loc	18432	loc_18432	quests/quest_theslugmenace	theslugmenace.loc	low	near slug menace; placed yanille
+loc	18433	loc_18433	quests/quest_theslugmenace	theslugmenace.loc	low	near slug menace; placed yanille
+loc	18434	loc_18434	quests/quest_theslugmenace	theslugmenace.loc	low	near slug menace; placed yanille
+loc	18435	loc_18435	quests/quest_theslugmenace	theslugmenace.loc	low	near slug menace; placed yanille
+loc	18436	loc_18436	quests/quest_theslugmenace	theslugmenace.loc	medium	near slug menace; square 36_79
+loc	18437	loc_18437	quests/quest_theslugmenace	theslugmenace.loc	medium	near slug menace; square 36_79
+loc	18438	loc_18438	quests/quest_theslugmenace	theslugmenace.loc	medium	near slug menace; square 36_79
+loc	18439	loc_18439	quests/quest_theslugmenace	theslugmenace.loc	medium	near slug menace; square 36_79
+loc	18449	loc_18449	quests/quest_theslugmenace	theslugmenace.loc	medium	near slug menace; square 36_79
+loc	18450	loc_18450	quests/quest_theslugmenace	theslugmenace.loc	medium	near slug menace; square 36_79
+loc	18451	loc_18451	quests/quest_theslugmenace	theslugmenace.loc	medium	near slug menace; square 36_79
+loc	18453	loc_18453	quests/quest_theslugmenace	theslugmenace.loc	medium	near slug menace; square 36_79
+loc	18454	loc_18454	quests/quest_theslugmenace	theslugmenace.loc	medium	near slug menace; square 36_79
+loc	18455	loc_18455	quests/quest_theslugmenace	theslugmenace.loc	medium	near slug menace; square 36_79
+loc	18460	loc_18460	quests/quest_theslugmenace	theslugmenace.loc	medium	near slug menace; square 36_79
+loc	18461	loc_18461	quests/quest_theslugmenace	theslugmenace.loc	medium	near slug menace; square 36_79
+loc	18463	loc_18463	quests/quest_theslugmenace	theslugmenace.loc	medium	near slug menace; square 36_79
+loc	18464	loc_18464	quests/quest_theslugmenace	theslugmenace.loc	medium	near slug menace; square 36_79
+loc	18465	loc_18465	quests/quest_theslugmenace	theslugmenace.loc	medium	near slug menace; square 36_79
+loc	18466	loc_18466	quests/quest_theslugmenace	theslugmenace.loc	medium	near slug menace; square 36_79
+loc	18467	loc_18467	quests/quest_theslugmenace	theslugmenace.loc	medium	near slug menace; square 36_79
+loc	18468	loc_18468	quests/quest_theslugmenace	theslugmenace.loc	medium	near slug menace; square 36_79
+loc	18469	loc_18469	quests/quest_theslugmenace	theslugmenace.loc	medium	near slug menace; square 36_79
+loc	18470	loc_18470	quests/quest_theslugmenace	theslugmenace.loc	medium	near slug menace; square 36_79
+loc	18471	loc_18471	quests/quest_theslugmenace	theslugmenace.loc	low	near only; placed elsewhere
+loc	18473	loc_18473	quests/quest_theslugmenace	theslugmenace.loc	medium	near slug menace; square 36_79
+loc	18474	loc_18474	quests/quest_theslugmenace	theslugmenace.loc	low	near only; placed elsewhere
+loc	18475	loc_18475	quests/quest_theslugmenace	theslugmenace.loc	medium	near slug menace; square 36_79
+loc	18476	loc_18476	quests/quest_theslugmenace	theslugmenace.loc	medium	near slug menace; square 36_79
+loc	18477	loc_18477	quests/quest_theslugmenace	theslugmenace.loc	medium	near slug menace; square 36_79
+loc	18478	loc_18478	quests/quest_theslugmenace	theslugmenace.loc	low	near only; placed elsewhere
+loc	18479	loc_18479	quests/quest_theslugmenace	theslugmenace.loc	medium	near slug menace; square 36_79
+loc	18480	loc_18480	quests/quest_theslugmenace	theslugmenace.loc	medium	near slug menace; square 36_79
+loc	18481	loc_18481	quests/quest_theslugmenace	theslugmenace.loc	medium	near slug menace; square 36_79
+loc	18484	loc_18484	areas/area_varrock	varrock.loc	low	placed varrock; near mixed
+loc	18487	loc_18487	areas/area_varrock	varrock.loc	low	placed varrock; near mixed
+loc	18496	loc_18496	quests/quest_elemental_workshop	elemental_workshop.loc	low	near elem workshop; anim elem1
+loc	18500	loc_18500	quests/quest_elemental_workshop	elemental_workshop.loc	low	near elem workshop; anim elem1
+loc	18513	loc_18513	quests/quest_elemental_workshop	elemental_workshop.loc	medium	square 42_154; near elem workshop
+loc	18514	loc_18514	quests/quest_elemental_workshop	elemental_workshop.loc	medium	square 42_154; near elem workshop
+loc	18517	loc_18517	quests/quest_elemental_workshop	elemental_workshop.loc	medium	square 42_154; near elem workshop
+loc	18518	loc_18518	quests/quest_elemental_workshop	elemental_workshop.loc	medium	square 42_154; near elem workshop
+loc	18524	loc_18524	quests/quest_elemental_workshop	elemental_workshop.loc	medium	square 42_154; near elem workshop
+loc	18527	loc_18527	quests/quest_elementalworkshopii	elementalworkshopii.loc	medium	square 30_80; near ewii
+loc	18528	loc_18528	quests/quest_elemental_workshop	elemental_workshop.loc	medium	square 42_154; near elem workshop
+loc	18529	loc_18529	quests/quest_elemental_workshop	elemental_workshop.loc	medium	square 42_154; near elem workshop
+loc	18531	loc_18531	quests/quest_elemental_workshop	elemental_workshop.loc	low	both squares; near mixed
+loc	18532	loc_18532	quests/quest_elemental_workshop	elemental_workshop.loc	medium	square 42_154; near elem workshop
+loc	18533	loc_18533	quests/quest_elemental_workshop	elemental_workshop.loc	medium	square 42_154; near elem workshop
+loc	18534	loc_18534	quests/quest_elemental_workshop	elemental_workshop.loc	medium	square 42_154; near elem workshop
+loc	18535	loc_18535	quests/quest_elemental_workshop	elemental_workshop.loc	medium	square 42_154; near elem workshop
+loc	18536	loc_18536	quests/quest_elemental_workshop	elemental_workshop.loc	medium	square 42_154; near elem workshop
+loc	18537	loc_18537	quests/quest_elemental_workshop	elemental_workshop.loc	medium	square 42_154; near elem workshop
+loc	18538	loc_18538	quests/quest_elemental_workshop	elemental_workshop.loc	low	both squares; near mixed
+loc	18539	loc_18539	quests/quest_elemental_workshop	elemental_workshop.loc	low	both squares; near mixed
+loc	18540	loc_18540	quests/quest_elementalworkshopii	elementalworkshopii.loc	low	both squares; near mixed
+loc	18541	loc_18541	quests/quest_elementalworkshopii	elementalworkshopii.loc	low	both squares; near mixed
+loc	18542	loc_18542	quests/quest_elementalworkshopii	elementalworkshopii.loc	low	both squares; near mixed
+loc	18543	loc_18543	quests/quest_elemental_workshop	elemental_workshop.loc	low	both squares; near mixed
+loc	18544	loc_18544	quests/quest_elemental_workshop	elemental_workshop.loc	low	both squares; near mixed
+loc	18545	loc_18545	quests/quest_elemental_workshop	elemental_workshop.loc	low	both squares; near mixed
+loc	18546	loc_18546	quests/quest_elementalworkshopii	elementalworkshopii.loc	medium	square 30_80; near ewii
+loc	18547	loc_18547	quests/quest_elemental_workshop	elemental_workshop.loc	low	both squares; near mixed
+loc	18548	loc_18548	quests/quest_elemental_workshop	elemental_workshop.loc	low	both squares; near mixed
+loc	18549	loc_18549	quests/quest_elemental_workshop	elemental_workshop.loc	medium	square 42_154; near elem workshop
+loc	18550	loc_18550	quests/quest_elementalworkshopii	elementalworkshopii.loc	low	both squares; near mixed
+loc	18551	loc_18551	quests/quest_elemental_workshop	elemental_workshop.loc	medium	square 42_154; near elem workshop
+loc	18552	loc_18552	quests/quest_elemental_workshop	elemental_workshop.loc	low	both squares; near mixed
+loc	18553	loc_18553	quests/quest_elemental_workshop	elemental_workshop.loc	low	both squares; near mixed
+loc	18554	loc_18554	quests/quest_elementalworkshopii	elementalworkshopii.loc	low	both squares; near mixed
+loc	18555	loc_18555	quests/quest_elemental_workshop	elemental_workshop.loc	low	both squares; near mixed
+loc	18556	loc_18556	quests/quest_elementalworkshopii	elementalworkshopii.loc	low	both squares; near mixed
+loc	18557	loc_18557	quests/quest_elemental_workshop	elemental_workshop.loc	medium	square 42_154; near elem workshop
+loc	18558	loc_18558	quests/quest_elemental_workshop	elemental_workshop.loc	medium	square 42_154; near elem workshop
+loc	18559	loc_18559	quests/quest_elemental_workshop	elemental_workshop.loc	medium	square 42_154; near elem workshop
+loc	18560	loc_18560	quests/quest_elemental_workshop	elemental_workshop.loc	medium	square 42_154; near elem workshop
+loc	18561	loc_18561	quests/quest_elementalworkshopii	elementalworkshopii.loc	medium	square 30_80; near ewii
+loc	18562	loc_18562	quests/quest_elementalworkshopii	elementalworkshopii.loc	medium	square 30_80; near ewii
+loc	18563	loc_18563	quests/quest_elementalworkshopii	elementalworkshopii.loc	medium	square 30_80; near ewii
+loc	18564	loc_18564	quests/quest_elementalworkshopii	elementalworkshopii.loc	medium	square 30_80; near ewii
+loc	18565	loc_18565	quests/quest_elemental_workshop	elemental_workshop.loc	medium	square 42_154; near elem workshop
+loc	18567	loc_18567	quests/quest_elemental_workshop	elemental_workshop.loc	low	both squares; near mixed
+loc	18568	loc_18568	quests/quest_elemental_workshop	elemental_workshop.loc	low	both squares; near mixed
+loc	18569	loc_18569	quests/quest_elementalworkshopii	elementalworkshopii.loc	medium	square 30_80; near ewii
+loc	18570	loc_18570	quests/quest_elemental_workshop	elemental_workshop.loc	low	both squares; near mixed
+loc	18571	loc_18571	quests/quest_elemental_workshop	elemental_workshop.loc	low	both squares; near mixed
+loc	18572	loc_18572	quests/quest_elementalworkshopii	elementalworkshopii.loc	low	both squares; near mixed
+loc	18573	loc_18573	quests/quest_elementalworkshopii	elementalworkshopii.loc	low	both squares; near mixed
+loc	18574	loc_18574	quests/quest_elemental_workshop	elemental_workshop.loc	medium	square 42_154; near elem workshop
+loc	18575	loc_18575	quests/quest_elementalworkshopii	elementalworkshopii.loc	low	both squares; near mixed
+loc	18576	loc_18576	quests/quest_elemental_workshop	elemental_workshop.loc	low	both squares; near mixed
+loc	18577	loc_18577	quests/quest_elemental_workshop	elemental_workshop.loc	medium	square 42_154; near elem workshop
+loc	18578	loc_18578	quests/quest_elementalworkshopii	elementalworkshopii.loc	medium	square 30_80; near ewii
+loc	18579	loc_18579	quests/quest_elementalworkshopii	elementalworkshopii.loc	low	both squares; near mixed
+loc	18580	loc_18580	quests/quest_elemental_workshop	elemental_workshop.loc	medium	square 42_154; near elem workshop
+loc	18581	loc_18581	quests/quest_elemental_workshop	elemental_workshop.loc	medium	square 42_154; near elem workshop
+loc	18582	loc_18582	quests/quest_elemental_workshop	elemental_workshop.loc	medium	square 42_154; near elem workshop
+loc	18583	loc_18583	quests/quest_elemental_workshop	elemental_workshop.loc	medium	square 42_154; near elem workshop
+loc	18584	loc_18584	quests/quest_elemental_workshop	elemental_workshop.loc	medium	square 42_154; near elem workshop
+loc	18585	loc_18585	quests/quest_elemental_workshop	elemental_workshop.loc	medium	square 42_154; near elem workshop
+loc	18586	loc_18586	quests/quest_elementalworkshopii	elementalworkshopii.loc	medium	square 30_80; near ewii
+loc	18588	loc_18588	quests/quest_elementalworkshopii	elementalworkshopii.loc	medium	near ewii; square 30_80/42_154
+loc	18589	loc_18589	quests/quest_elementalworkshopii	elementalworkshopii.loc	medium	near ewii; square 30_80/42_154
+loc	18590	loc_18590	quests/quest_elementalworkshopii	elementalworkshopii.loc	medium	near ewii; square 30_80/42_154
+loc	18591	loc_18591	quests/quest_elementalworkshopii	elementalworkshopii.loc	medium	near ewii; square 30_80/42_154
+loc	18592	loc_18592	quests/quest_elementalworkshopii	elementalworkshopii.loc	medium	near ewii; square 30_80/42_154
+loc	18593	loc_18593	quests/quest_elementalworkshopii	elementalworkshopii.loc	medium	near ewii; square 30_80/42_154
+loc	18604	loc_18604	quests/quest_elementalworkshopii	elementalworkshopii.loc	medium	near ewii; square 30_80/42_154
+loc	18605	loc_18605	quests/quest_elementalworkshopii	elementalworkshopii.loc	medium	near ewii; square 30_80/42_154
+loc	18607	loc_18607	quests/quest_elementalworkshopii	elementalworkshopii.loc	medium	near ewii; square 30_80/42_154
+loc	18608	loc_18608	quests/quest_elementalworkshopii	elementalworkshopii.loc	low	near ewii; square 30_80/42_154
+loc	18609	loc_18609	quests/quest_elementalworkshopii	elementalworkshopii.loc	medium	near ewii; square 30_80/42_154
+loc	18662	loc_18662	quests/quest_elementalworkshopii	elementalworkshopii.loc	medium	near ewii; square 30_80/42_154
+loc	18688	loc_18688	quests/quest_elementalworkshopii	elementalworkshopii.loc	medium	near ewii; square 30_80/42_154
+loc	18689	loc_18689	quests/quest_elementalworkshopii	elementalworkshopii.loc	medium	near ewii; square 30_80/42_154
+loc	18697	loc_18697	quests/quest_elementalworkshopii	elementalworkshopii.loc	medium	near ewii; square 30_80/42_154
+loc	18708	loc_18708	quests/quest_elementalworkshopii	elementalworkshopii.loc	medium	near ewii; square 30_80/42_154
+loc	18712	loc_18712	quests/quest_elementalworkshopii	elementalworkshopii.loc	medium	near ewii; square 30_80/42_154
+loc	18713	loc_18713	quests/quest_elementalworkshopii	elementalworkshopii.loc	medium	near ewii; square 30_80/42_154
+loc	18714	loc_18714	quests/quest_elementalworkshopii	elementalworkshopii.loc	medium	near ewii; square 30_80/42_154
+loc	18715	loc_18715	quests/quest_elementalworkshopii	elementalworkshopii.loc	medium	near ewii; square 30_80/42_154
+loc	18716	loc_18716	quests/quest_elementalworkshopii	elementalworkshopii.loc	medium	near ewii; square 30_80/42_154
+loc	18717	loc_18717	quests/quest_elementalworkshopii	elementalworkshopii.loc	medium	near ewii; square 30_80/42_154
+loc	18718	loc_18718	quests/quest_elementalworkshopii	elementalworkshopii.loc	medium	near ewii; square 30_80/42_154
+loc	18719	loc_18719	quests/quest_elementalworkshopii	elementalworkshopii.loc	medium	near ewii; square 30_80/42_154
+loc	18720	loc_18720	quests/quest_elementalworkshopii	elementalworkshopii.loc	medium	near ewii; square 30_80/42_154
+loc	18721	loc_18721	quests/quest_elementalworkshopii	elementalworkshopii.loc	medium	near ewii; square 30_80/42_154
+loc	18722	loc_18722	quests/quest_elementalworkshopii	elementalworkshopii.loc	medium	near ewii; square 30_80/42_154
+loc	18723	loc_18723	quests/quest_elementalworkshopii	elementalworkshopii.loc	medium	near ewii; square 30_80/42_154
+loc	18724	loc_18724	quests/quest_elementalworkshopii	elementalworkshopii.loc	medium	near ewii; square 30_80/42_154
+loc	18725	loc_18725	quests/quest_elementalworkshopii	elementalworkshopii.loc	medium	near ewii; square 30_80/42_154
+loc	18727	loc_18727	quests/quest_elementalworkshopii	elementalworkshopii.loc	medium	near ewii; square 30_80/42_154
+loc	18728	loc_18728	quests/quest_elementalworkshopii	elementalworkshopii.loc	medium	near ewii; square 30_80/42_154
+loc	18729	loc_18729	quests/quest_elementalworkshopii	elementalworkshopii.loc	medium	near ewii; square 30_80/42_154
+loc	18730	loc_18730	quests/quest_elementalworkshopii	elementalworkshopii.loc	medium	near ewii; square 30_80/42_154
+loc	18731	loc_18731	quests/quest_elementalworkshopii	elementalworkshopii.loc	medium	near ewii; square 30_80/42_154
+loc	18732	loc_18732	quests/quest_elementalworkshopii	elementalworkshopii.loc	medium	near ewii; square 30_80/42_154
+loc	18733	loc_18733	quests/quest_elementalworkshopii	elementalworkshopii.loc	medium	near ewii; square 30_80/42_154
+loc	18734	loc_18734	quests/quest_elementalworkshopii	elementalworkshopii.loc	medium	near ewii; square 30_80/42_154
+loc	18735	loc_18735	quests/quest_elementalworkshopii	elementalworkshopii.loc	medium	near ewii; square 30_80/42_154
+loc	18736	loc_18736	quests/quest_elementalworkshopii	elementalworkshopii.loc	medium	near ewii; square 30_80/42_154
+loc	18737	loc_18737	quests/quest_elementalworkshopii	elementalworkshopii.loc	medium	near ewii; square 30_80/42_154
+loc	18738	loc_18738	quests/quest_elementalworkshopii	elementalworkshopii.loc	medium	near ewii; square 30_80/42_154
+loc	18739	loc_18739	quests/quest_elementalworkshopii	elementalworkshopii.loc	medium	near ewii; square 30_80/42_154
+loc	18740	loc_18740	quests/quest_elementalworkshopii	elementalworkshopii.loc	medium	near ewii; square 30_80/42_154
+loc	18741	loc_18741	quests/quest_elementalworkshopii	elementalworkshopii.loc	medium	near ewii; square 30_80/42_154
+loc	18742	loc_18742	quests/quest_elementalworkshopii	elementalworkshopii.loc	medium	near ewii; square 30_80/42_154
+loc	18743	loc_18743	quests/quest_elementalworkshopii	elementalworkshopii.loc	medium	near ewii; square 30_80/42_154
+loc	18744	loc_18744	quests/quest_elementalworkshopii	elementalworkshopii.loc	medium	near ewii; square 30_80/42_154
+loc	18745	loc_18745	quests/quest_elementalworkshopii	elementalworkshopii.loc	medium	near ewii; square 30_80/42_154
+loc	18748	loc_18748	quests/quest_elementalworkshopii	elementalworkshopii.loc	medium	near ewii; square 30_80/42_154
+loc	18749	loc_18749	quests/quest_elementalworkshopii	elementalworkshopii.loc	medium	near ewii; square 30_80/42_154
+loc	18752	loc_18752	quests/quest_elementalworkshopii	elementalworkshopii.loc	medium	near ewii; square 30_80/42_154
+loc	18753	loc_18753	quests/quest_elementalworkshopii	elementalworkshopii.loc	medium	near ewii; square 30_80/42_154

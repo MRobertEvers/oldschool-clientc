@@ -1,7 +1,7 @@
 type	id	name	home_folder	home_file	confidence	reason
 struct	991	struct_991	stay	-	high	only unnamed enum users; no home
 struct	994	struct_994	stay	-	high	only unnamed enum users; no home
-struct	995	struct_995	interface_collection	configs/collection_mailbox.struct	medium	used by collection mailbox enum
+struct	995	struct_995	interface_collection	collection_mailbox.struct	medium	used by collection mailbox enum
 struct	996	struct_996	stay	-	high	only unnamed enum users; no home
 struct	997	struct_997	stay	-	high	only unnamed enum users; no home
 struct	998	struct_998	stay	-	high	only unnamed enum users; no home
@@ -21,9 +21,9 @@ struct	1011	struct_1011	stay	-	high	only unnamed enum users; no home
 struct	1012	struct_1012	stay	-	high	only unnamed enum users; no home
 struct	1013	struct_1013	stay	-	high	only unnamed enum users; no home
 struct	1014	struct_1014	stay	-	high	only unnamed enum users; no home
-struct	1015	struct_1015	interface_collection	configs/collection_mailbox.struct	medium	used by collection mailbox enum
-struct	1016	struct_1016	interface_collection	configs/collection_mailbox.struct	medium	used by collection mailbox enum
-struct	1017	struct_1017	interface_collection	configs/collection_mailbox.struct	medium	used by collection mailbox enum
+struct	1015	struct_1015	interface_collection	collection_mailbox.struct	medium	used by collection mailbox enum
+struct	1016	struct_1016	interface_collection	collection_mailbox.struct	medium	used by collection mailbox enum
+struct	1017	struct_1017	interface_collection	collection_mailbox.struct	medium	used by collection mailbox enum
 struct	1018	struct_1018	stay	-	high	only unnamed enum users; no home
 struct	1019	struct_1019	stay	-	high	only unnamed enum users; no home
 struct	1020	struct_1020	stay	-	high	user dbrow/param has no known home
@@ -88,7 +88,7 @@ struct	1079	struct_1079	stay	-	high	only unnamed enum users; no home
 struct	1080	struct_1080	stay	-	high	only unnamed enum users; no home
 struct	1081	struct_1081	stay	-	high	only unnamed enum users; no home
 struct	1082	struct_1082	stay	-	high	only unnamed enum users; no home
-struct	1083	struct_1083	interface_hiscores	configs/hiscores.struct	medium	script only in interface_hiscores
+struct	1083	struct_1083	interface_hiscores	hiscores.struct	medium	script only in interface_hiscores
 struct	1084	struct_1084	stay	-	high	only unnamed enum users; no home
 struct	1085	struct_1085	stay	-	high	only unnamed enum users; no home
 struct	1086	struct_1086	stay	-	high	only unnamed enum users; no home
@@ -105,7 +105,7 @@ struct	1103	struct_1103	stay	-	high	only unnamed enum users; no home
 struct	1104	struct_1104	stay	-	high	only unnamed enum users; no home
 struct	1105	struct_1105	stay	-	high	only unnamed enum users; no home
 struct	1106	struct_1106	stay	-	high	only unnamed enum users; no home
-struct	1107	struct_1107	interface_chrome	configs/chrome.struct	medium	script only in interface_chrome
+struct	1107	struct_1107	interface_chrome	chrome.struct	medium	script only in interface_chrome
 struct	1108	struct_1108	stay	-	high	only unnamed enum users; no home
 struct	1109	struct_1109	stay	-	high	only unnamed enum users; no home
 struct	1110	struct_1110	stay	-	high	only unnamed enum users; no home
@@ -183,7 +183,7 @@ struct	1185	struct_1185	stay	-	high	only unnamed enum users; no home
 struct	1186	struct_1186	stay	-	high	only unnamed enum users; no home
 struct	1187	struct_1187	stay	-	high	only unnamed enum users; no home
 struct	1188	struct_1188	stay	-	high	only unnamed enum users; no home
-struct	1189	struct_1189	interface_collection	configs/collection_mailbox.struct	medium	used by collection mailbox enum
+struct	1189	struct_1189	interface_collection	collection_mailbox.struct	medium	used by collection mailbox enum
 struct	1190	struct_1190	stay	-	high	only unnamed enum users; no home
 struct	1192	struct_1192	stay	-	high	only unnamed enum users; no home
 struct	1193	struct_1193	stay	-	high	only unnamed enum users; no home
@@ -239,7 +239,7 @@ struct	1259	struct_1259	stay	-	high	only unnamed enum users; no home
 struct	1260	struct_1260	stay	-	high	only unnamed enum users; no home
 struct	1261	struct_1261	stay	-	high	only unnamed enum users; no home
 struct	1262	struct_1262	stay	-	high	only unnamed enum users; no home
-struct	1263	struct_1263	interface_collection	configs/collection_mailbox.struct	medium	used by collection mailbox enum
+struct	1263	struct_1263	interface_collection	collection_mailbox.struct	medium	used by collection mailbox enum
 struct	1264	struct_1264	stay	-	high	only unnamed enum users; no home
 struct	1265	struct_1265	stay	-	high	only unnamed enum users; no home
 struct	1266	struct_1266	stay	-	high	only unnamed enum users; no home
@@ -247,5 +247,5 @@ struct	1267	struct_1267	stay	-	high	only unnamed enum users; no home
 struct	1275	struct_1275	stay	-	high	only unnamed enum users; no home
 struct	1276	struct_1276	stay	-	high	only unnamed enum users; no home
 struct	1278	struct_1278	stay	-	high	only unnamed enum users; no home
-struct	1279	struct_1279	interface_collection	configs/collection_mailbox.struct	medium	used by collection mailbox enum
+struct	1279	struct_1279	interface_collection	collection_mailbox.struct	medium	used by collection mailbox enum
 struct	1383	struct_1383	stay	-	high	only unnamed enum users; no home

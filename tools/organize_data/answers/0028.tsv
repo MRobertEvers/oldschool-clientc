@@ -1,257 +1,257 @@
 type	id	name	home_folder	home_file	confidence	reason
-npc	13089	cam_torum_worker_m_1	areas/area_cam_torum	configs/cam_torum.npc	high	stem cam_torum; placed cam torum
-npc	13090	cam_torum_worker_m_2	areas/area_cam_torum	configs/cam_torum.npc	medium	stem cam_torum
-npc	13091	cam_torum_worker_f_1	areas/area_cam_torum	configs/cam_torum.npc	medium	stem cam_torum
-npc	13092	cam_torum_worker_f_2	areas/area_cam_torum	configs/cam_torum.npc	medium	stem cam_torum
-npc	13095	cam_torum_worker_f_1_pickaxe	areas/area_cam_torum	configs/cam_torum.npc	medium	stem cam_torum
-npc	13096	cam_torum_worker_f_2_pickaxe	areas/area_cam_torum	configs/cam_torum.npc	medium	stem cam_torum
-npc	13093	cam_torum_worker_m_1_pickaxe	areas/area_cam_torum	configs/cam_torum.npc	medium	stem cam_torum
-npc	13094	cam_torum_worker_m_2_pickaxe	areas/area_cam_torum	configs/cam_torum.npc	medium	stem cam_torum
-npc	10704	camdozaal_ghost_1	areas/area_camdozaal	configs/camdozaal.npc	high	stem camdozaal; placed 45_90
-npc	10705	camdozaal_ghost_2	areas/area_camdozaal	configs/camdozaal.npc	high	stem camdozaal; placed 46_90
-npc	10706	camdozaal_ghost_3	areas/area_camdozaal	configs/camdozaal.npc	high	stem camdozaal; placed 47_90
-npc	15450	captain_reuben	sailing	configs/sailing.npc	medium	sailing helm animation
-npc	1506	0_37_53_freshfish	skill_fishing	configs/fishing.npc	high	fishing spot; lostcity skill_fishing
-npc	11650	castlewars_judge_model	minigames/minigame_castlewars	configs/castlewars.npc	high	stem castlewars; used_by castlewars_judge
-npc	7280	cata_adventurer1	minigames/minigame_catacombs	configs/catacombs.npc	high	stem cata; placed kourend catacombs
-npc	7281	cata_man	minigames/minigame_catacombs	configs/catacombs.npc	high	stem cata; placed kourend catacombs
-npc	7282	cata_pirate	minigames/minigame_catacombs	configs/catacombs.npc	high	stem cata; placed kourend catacombs
-npc	4531	caveguide5	quests/quest_upass	configs/quest_upass.npc	high	family_home upass; lostcity upass.npc
-npc	4532	caveguide6	quests/quest_upass	configs/quest_upass.npc	medium	family_home upass; lostcity regicide
-npc	3321	champions_doorman	quests/quest_championschallenge	configs/championschallenge.npc	high	stem champions; challenge cast
-npc	3322	champions_human_champofchamps	quests/quest_championschallenge	configs/championschallenge.npc	high	stem champions; challenge cast
-npc	3327	champions_woodelf_champofchamps	quests/quest_championschallenge	configs/championschallenge.npc	high	stem champions; challenge cast
-npc	14202	chasm_smithing_imp_cloth	minigames/minigame_chasm_of_fire	configs/yama.npc	medium	stem chasm; yama folder
-npc	14201	chasm_smithing_imp_named	minigames/minigame_chasm_of_fire	configs/yama.npc	medium	stem chasm; yama folder
-npc	14200	chasm_smithing_imp_noname	minigames/minigame_chasm_of_fire	configs/yama.npc	medium	stem chasm; yama folder
-npc	16416	chihuahua_shelter	quests/quest_dogq	configs/dogq.npc	medium	shelter dogs of dogq quest
-npc	16364	chihuahua_tan	quests/quest_dogq	configs/dogq.npc	medium	adoptable dog pets of dogq
-npc	16439	chihuahua_tan_puppy	quests/quest_dogq	configs/dogq.npc	medium	adoptable dog pets of dogq
-npc	16366	chihuahua_toasted	quests/quest_dogq	configs/dogq.npc	medium	adoptable dog pets of dogq
-npc	16441	chihuahua_toasted_puppy	quests/quest_dogq	configs/dogq.npc	medium	adoptable dog pets of dogq
-npc	16398	chihuahua_wander	quests/quest_dogq	configs/dogq.npc	medium	rescue dog of dogq shelter
-npc	16365	chihuahua_white	quests/quest_dogq	configs/dogq.npc	medium	adoptable dog pets of dogq
-npc	16440	chihuahua_white_puppy	quests/quest_dogq	configs/dogq.npc	medium	adoptable dog pets of dogq
-npc	5529	chinchompa_area_guide	skill_hunter	configs/hunter.npc	medium	hunting expert guide
-loc	8464	oak_tree_2	skill_farming	configs/farming.loc	high	farming tree patch states; family farming
-npc	10734	clan_hall_banker_0	areas/area_clan_hall	configs/clan_hall.npc	medium	stem clan_hall
-npc	10735	clan_hall_banker_1	areas/area_clan_hall	configs/clan_hall.npc	medium	stem clan_hall
-npc	10736	clan_hall_banker_2	areas/area_clan_hall	configs/clan_hall.npc	medium	stem clan_hall
-npc	10737	clan_hall_banker_3	areas/area_clan_hall	configs/clan_hall.npc	medium	stem clan_hall
-npc	10756	clan_hall_gardener	areas/area_clan_hall	configs/clan_hall.npc	medium	stem clan_hall
-npc	10757	clan_hall_gardener_rake	areas/area_clan_hall	configs/clan_hall.npc	medium	stem clan_hall
-npc	10758	clan_hall_gardener_wateringcan	areas/area_clan_hall	configs/clan_hall.npc	medium	stem clan_hall
-npc	10748	clan_hall_gem_black	areas/area_clan_hall	configs/clan_hall.npc	medium	stem clan_hall; bartender variant
-npc	10750	clan_hall_gem_blue	areas/area_clan_hall	configs/clan_hall.npc	medium	stem clan_hall; bartender variant
-npc	10752	clan_hall_gem_green	areas/area_clan_hall	configs/clan_hall.npc	medium	stem clan_hall; bartender variant
-npc	10754	clan_hall_gem_lightblue	areas/area_clan_hall	configs/clan_hall.npc	medium	stem clan_hall; bartender variant
-npc	10749	clan_hall_gem_orange	areas/area_clan_hall	configs/clan_hall.npc	medium	stem clan_hall; bartender variant
-npc	10755	clan_hall_gem_pink	areas/area_clan_hall	configs/clan_hall.npc	medium	stem clan_hall; bartender variant
-npc	10751	clan_hall_gem_red	areas/area_clan_hall	configs/clan_hall.npc	medium	stem clan_hall; bartender variant
-npc	10753	clan_hall_gem_yellow	areas/area_clan_hall	configs/clan_hall.npc	medium	stem clan_hall; bartender variant
-npc	10739	clan_hall_raqueel_black	areas/area_clan_hall	configs/clan_hall.npc	medium	stem clan_hall; bartender variant
-npc	10741	clan_hall_raqueel_blue	areas/area_clan_hall	configs/clan_hall.npc	medium	stem clan_hall; bartender variant
-npc	10743	clan_hall_raqueel_green	areas/area_clan_hall	configs/clan_hall.npc	medium	stem clan_hall; bartender variant
-npc	10745	clan_hall_raqueel_lightblue	areas/area_clan_hall	configs/clan_hall.npc	medium	stem clan_hall; bartender variant
-npc	10740	clan_hall_raqueel_orange	areas/area_clan_hall	configs/clan_hall.npc	medium	stem clan_hall; bartender variant
-npc	10746	clan_hall_raqueel_pink	areas/area_clan_hall	configs/clan_hall.npc	medium	stem clan_hall; bartender variant
-obj	2611	adamant_kiteshield_gold	skill_combat	configs/combat.obj	medium	lostcity skill_combat trails.obj
-npc	10742	clan_hall_raqueel_red	areas/area_clan_hall	configs/clan_hall.npc	medium	stem clan_hall; bartender variant
-npc	10744	clan_hall_raqueel_yellow	areas/area_clan_hall	configs/clan_hall.npc	medium	stem clan_hall; bartender variant
-npc	4187	clanwars_oddskull	minigames/game_clanwars	configs/clanwars.npc	high	stem clanwars; folder name
-npc	14130	coa_arrav_cutscene	quests/quest_curseofarrav	configs/curseofarrav.npc	high	stem coa; Arrav cutscene model
-npc	14131	coa_arrav_injured_cutscene	quests/quest_curseofarrav	configs/curseofarrav.npc	high	stem coa; Arrav cutscene model
+npc	13089	cam_torum_worker_m_1	areas/area_cam_torum	cam_torum.npc	high	stem cam_torum; placed cam torum
+npc	13090	cam_torum_worker_m_2	areas/area_cam_torum	cam_torum.npc	medium	stem cam_torum
+npc	13091	cam_torum_worker_f_1	areas/area_cam_torum	cam_torum.npc	medium	stem cam_torum
+npc	13092	cam_torum_worker_f_2	areas/area_cam_torum	cam_torum.npc	medium	stem cam_torum
+npc	13095	cam_torum_worker_f_1_pickaxe	areas/area_cam_torum	cam_torum.npc	medium	stem cam_torum
+npc	13096	cam_torum_worker_f_2_pickaxe	areas/area_cam_torum	cam_torum.npc	medium	stem cam_torum
+npc	13093	cam_torum_worker_m_1_pickaxe	areas/area_cam_torum	cam_torum.npc	medium	stem cam_torum
+npc	13094	cam_torum_worker_m_2_pickaxe	areas/area_cam_torum	cam_torum.npc	medium	stem cam_torum
+npc	10704	camdozaal_ghost_1	areas/area_camdozaal	camdozaal.npc	high	stem camdozaal; placed 45_90
+npc	10705	camdozaal_ghost_2	areas/area_camdozaal	camdozaal.npc	high	stem camdozaal; placed 46_90
+npc	10706	camdozaal_ghost_3	areas/area_camdozaal	camdozaal.npc	high	stem camdozaal; placed 47_90
+npc	15450	captain_reuben	sailing	sailing.npc	medium	sailing helm animation
+npc	1506	0_37_53_freshfish	skill_fishing	fishing.npc	high	fishing spot; lostcity skill_fishing
+npc	11650	castlewars_judge_model	minigames/minigame_castlewars	castlewars.npc	high	stem castlewars; used_by castlewars_judge
+npc	7280	cata_adventurer1	minigames/minigame_catacombs	catacombs.npc	high	stem cata; placed kourend catacombs
+npc	7281	cata_man	minigames/minigame_catacombs	catacombs.npc	high	stem cata; placed kourend catacombs
+npc	7282	cata_pirate	minigames/minigame_catacombs	catacombs.npc	high	stem cata; placed kourend catacombs
+npc	4531	caveguide5	quests/quest_upass	quest_upass.npc	high	family_home upass; lostcity upass.npc
+npc	4532	caveguide6	quests/quest_upass	quest_upass.npc	medium	family_home upass; lostcity regicide
+npc	3321	champions_doorman	quests/quest_championschallenge	championschallenge.npc	high	stem champions; challenge cast
+npc	3322	champions_human_champofchamps	quests/quest_championschallenge	championschallenge.npc	high	stem champions; challenge cast
+npc	3327	champions_woodelf_champofchamps	quests/quest_championschallenge	championschallenge.npc	high	stem champions; challenge cast
+npc	14202	chasm_smithing_imp_cloth	minigames/minigame_chasm_of_fire	yama.npc	medium	stem chasm; yama folder
+npc	14201	chasm_smithing_imp_named	minigames/minigame_chasm_of_fire	yama.npc	medium	stem chasm; yama folder
+npc	14200	chasm_smithing_imp_noname	minigames/minigame_chasm_of_fire	yama.npc	medium	stem chasm; yama folder
+npc	16416	chihuahua_shelter	quests/quest_dogq	dogq.npc	medium	shelter dogs of dogq quest
+npc	16364	chihuahua_tan	quests/quest_dogq	dogq.npc	medium	adoptable dog pets of dogq
+npc	16439	chihuahua_tan_puppy	quests/quest_dogq	dogq.npc	medium	adoptable dog pets of dogq
+npc	16366	chihuahua_toasted	quests/quest_dogq	dogq.npc	medium	adoptable dog pets of dogq
+npc	16441	chihuahua_toasted_puppy	quests/quest_dogq	dogq.npc	medium	adoptable dog pets of dogq
+npc	16398	chihuahua_wander	quests/quest_dogq	dogq.npc	medium	rescue dog of dogq shelter
+npc	16365	chihuahua_white	quests/quest_dogq	dogq.npc	medium	adoptable dog pets of dogq
+npc	16440	chihuahua_white_puppy	quests/quest_dogq	dogq.npc	medium	adoptable dog pets of dogq
+npc	5529	chinchompa_area_guide	skill_hunter	hunter.npc	medium	hunting expert guide
+loc	8464	oak_tree_2	skill_farming	farming.loc	high	farming tree patch states; family farming
+npc	10734	clan_hall_banker_0	areas/area_clan_hall	clan_hall.npc	medium	stem clan_hall
+npc	10735	clan_hall_banker_1	areas/area_clan_hall	clan_hall.npc	medium	stem clan_hall
+npc	10736	clan_hall_banker_2	areas/area_clan_hall	clan_hall.npc	medium	stem clan_hall
+npc	10737	clan_hall_banker_3	areas/area_clan_hall	clan_hall.npc	medium	stem clan_hall
+npc	10756	clan_hall_gardener	areas/area_clan_hall	clan_hall.npc	medium	stem clan_hall
+npc	10757	clan_hall_gardener_rake	areas/area_clan_hall	clan_hall.npc	medium	stem clan_hall
+npc	10758	clan_hall_gardener_wateringcan	areas/area_clan_hall	clan_hall.npc	medium	stem clan_hall
+npc	10748	clan_hall_gem_black	areas/area_clan_hall	clan_hall.npc	medium	stem clan_hall; bartender variant
+npc	10750	clan_hall_gem_blue	areas/area_clan_hall	clan_hall.npc	medium	stem clan_hall; bartender variant
+npc	10752	clan_hall_gem_green	areas/area_clan_hall	clan_hall.npc	medium	stem clan_hall; bartender variant
+npc	10754	clan_hall_gem_lightblue	areas/area_clan_hall	clan_hall.npc	medium	stem clan_hall; bartender variant
+npc	10749	clan_hall_gem_orange	areas/area_clan_hall	clan_hall.npc	medium	stem clan_hall; bartender variant
+npc	10755	clan_hall_gem_pink	areas/area_clan_hall	clan_hall.npc	medium	stem clan_hall; bartender variant
+npc	10751	clan_hall_gem_red	areas/area_clan_hall	clan_hall.npc	medium	stem clan_hall; bartender variant
+npc	10753	clan_hall_gem_yellow	areas/area_clan_hall	clan_hall.npc	medium	stem clan_hall; bartender variant
+npc	10739	clan_hall_raqueel_black	areas/area_clan_hall	clan_hall.npc	medium	stem clan_hall; bartender variant
+npc	10741	clan_hall_raqueel_blue	areas/area_clan_hall	clan_hall.npc	medium	stem clan_hall; bartender variant
+npc	10743	clan_hall_raqueel_green	areas/area_clan_hall	clan_hall.npc	medium	stem clan_hall; bartender variant
+npc	10745	clan_hall_raqueel_lightblue	areas/area_clan_hall	clan_hall.npc	medium	stem clan_hall; bartender variant
+npc	10740	clan_hall_raqueel_orange	areas/area_clan_hall	clan_hall.npc	medium	stem clan_hall; bartender variant
+npc	10746	clan_hall_raqueel_pink	areas/area_clan_hall	clan_hall.npc	medium	stem clan_hall; bartender variant
+obj	2611	adamant_kiteshield_gold	skill_combat	combat.obj	medium	lostcity skill_combat trails.obj
+npc	10742	clan_hall_raqueel_red	areas/area_clan_hall	clan_hall.npc	medium	stem clan_hall; bartender variant
+npc	10744	clan_hall_raqueel_yellow	areas/area_clan_hall	clan_hall.npc	medium	stem clan_hall; bartender variant
+npc	4187	clanwars_oddskull	minigames/game_clanwars	clanwars.npc	high	stem clanwars; folder name
+npc	14130	coa_arrav_cutscene	quests/quest_curseofarrav	curseofarrav.npc	high	stem coa; Arrav cutscene model
+npc	14131	coa_arrav_injured_cutscene	quests/quest_curseofarrav	curseofarrav.npc	high	stem coa; Arrav cutscene model
 npc	7315	coins_transmog	stay	-	high	silly test transmog npc
-npc	16369	collie_bw	quests/quest_dogq	configs/dogq.npc	medium	adoptable dog pets of dogq
-npc	16444	collie_bw_puppy	quests/quest_dogq	configs/dogq.npc	medium	adoptable dog pets of dogq
-npc	16367	collie_choco	quests/quest_dogq	configs/dogq.npc	medium	adoptable dog pets of dogq
-npc	16442	collie_choco_puppy	quests/quest_dogq	configs/dogq.npc	medium	adoptable dog pets of dogq
-npc	16368	collie_merle	quests/quest_dogq	configs/dogq.npc	medium	adoptable dog pets of dogq
-npc	16443	collie_merle_puppy	quests/quest_dogq	configs/dogq.npc	medium	adoptable dog pets of dogq
-npc	16418	collie_shelter	quests/quest_dogq	configs/dogq.npc	medium	shelter dogs of dogq quest
-npc	16400	collie_wander	quests/quest_dogq	configs/dogq.npc	medium	rescue dog of dogq shelter
-npc	6439	con_contractor_1op	skill_construction	configs/construction.npc	high	stem con_contractor; house contractor
-npc	7417	con_contractor_3op	skill_construction	configs/construction.npc	high	stem con_contractor; house contractor
-npc	10410	con_contractor_ardougne_1op	skill_construction	configs/construction.npc	high	stem con_contractor; house contractor
-npc	10411	con_contractor_ardougne_2op	skill_construction	configs/construction.npc	high	stem con_contractor; house contractor
-npc	10412	con_contractor_hosidius_1op	skill_construction	configs/construction.npc	high	stem con_contractor; house contractor
-npc	10413	con_contractor_hosidius_2op	skill_construction	configs/construction.npc	high	stem con_contractor; house contractor
-npc	10408	con_contractor_varrock_1op	skill_construction	configs/construction.npc	high	stem con_contractor; house contractor
-npc	10409	con_contractor_varrock_2op	skill_construction	configs/construction.npc	high	stem con_contractor; house contractor
-npc	6511	contact_banker_deadman	minigames/minigame_deadman	configs/deadman.npc	medium	deadman banker; used by deadman_banker_grey_2
-npc	6167	contact_guard_female_01_multi	quests/quest_contact	configs/contact.npc	medium	stem contact; placed sophanem
-npc	6168	contact_guard_female_02_multi	quests/quest_contact	configs/contact.npc	medium	stem contact; placed sophanem
-npc	6169	contact_guard_male_01_multi	quests/quest_contact	configs/contact.npc	medium	stem contact; placed sophanem
-npc	6170	contact_guard_male_02_multi	quests/quest_contact	configs/contact.npc	medium	stem contact; placed sophanem
-npc	11562	contact_jex_cutscene	quests/quest_contact	configs/contact.npc	medium	stem contact
-npc	11563	contact_jex_nospots	quests/quest_contact	configs/contact.npc	medium	stem contact
-npc	11564	contact_maisa_cutscene	quests/quest_contact	configs/contact.npc	medium	stem contact
-npc	3890	contact_market_baker	quests/quest_contact	configs/contact.npc	medium	stem contact
-npc	3891	contact_market_dagger	quests/quest_contact	configs/contact.npc	medium	stem contact
-npc	11570	contact_menaphos_guard_01_mask	quests/quest_contact	configs/contact.npc	medium	stem contact
-npc	11571	contact_menaphos_guard_01_nomask	quests/quest_contact	configs/contact.npc	medium	stem contact
-npc	11572	contact_menaphos_guard_02_mask	quests/quest_contact	configs/contact.npc	medium	stem contact
-npc	11573	contact_menaphos_guard_02_nomask	quests/quest_contact	configs/contact.npc	medium	stem contact
-npc	11574	contact_menaphos_guard_03_mask	quests/quest_contact	configs/contact.npc	medium	stem contact
-npc	11575	contact_menaphos_guard_03_nomask	quests/quest_contact	configs/contact.npc	medium	stem contact
-npc	11576	contact_menaphos_guard_head	quests/quest_contact	configs/contact.npc	medium	stem contact
-npc	3881	contact_sophanem_guard_female_01	quests/quest_contact	configs/contact.npc	medium	stem contact; placed sophanem
-npc	3882	contact_sophanem_guard_female_02	quests/quest_contact	configs/contact.npc	medium	stem contact
-npc	3883	contact_sophanem_guard_male_01	quests/quest_contact	configs/contact.npc	medium	stem contact; placed sophanem
-npc	3884	contact_sophanem_guard_male_02	quests/quest_contact	configs/contact.npc	medium	stem contact
-npc	3889	contact_stone_mason	quests/quest_contact	configs/contact.npc	medium	stem contact
-npc	16420	corgi_shelter	quests/quest_dogq	configs/dogq.npc	medium	shelter dogs of dogq quest
-npc	16370	corgi_tan	quests/quest_dogq	configs/dogq.npc	medium	adoptable dog pets of dogq
-npc	16445	corgi_tan_puppy	quests/quest_dogq	configs/dogq.npc	medium	adoptable dog pets of dogq
-npc	16372	corgi_toasted	quests/quest_dogq	configs/dogq.npc	medium	adoptable dog pets of dogq
-npc	16447	corgi_toasted_puppy	quests/quest_dogq	configs/dogq.npc	medium	adoptable dog pets of dogq
-npc	16402	corgi_wander	quests/quest_dogq	configs/dogq.npc	medium	rescue dog of dogq shelter
-npc	16371	corgi_yellow	quests/quest_dogq	configs/dogq.npc	medium	adoptable dog pets of dogq
-npc	16446	corgi_yellow_puppy	quests/quest_dogq	configs/dogq.npc	medium	adoptable dog pets of dogq
+npc	16369	collie_bw	quests/quest_dogq	dogq.npc	medium	adoptable dog pets of dogq
+npc	16444	collie_bw_puppy	quests/quest_dogq	dogq.npc	medium	adoptable dog pets of dogq
+npc	16367	collie_choco	quests/quest_dogq	dogq.npc	medium	adoptable dog pets of dogq
+npc	16442	collie_choco_puppy	quests/quest_dogq	dogq.npc	medium	adoptable dog pets of dogq
+npc	16368	collie_merle	quests/quest_dogq	dogq.npc	medium	adoptable dog pets of dogq
+npc	16443	collie_merle_puppy	quests/quest_dogq	dogq.npc	medium	adoptable dog pets of dogq
+npc	16418	collie_shelter	quests/quest_dogq	dogq.npc	medium	shelter dogs of dogq quest
+npc	16400	collie_wander	quests/quest_dogq	dogq.npc	medium	rescue dog of dogq shelter
+npc	6439	con_contractor_1op	skill_construction	construction.npc	high	stem con_contractor; house contractor
+npc	7417	con_contractor_3op	skill_construction	construction.npc	high	stem con_contractor; house contractor
+npc	10410	con_contractor_ardougne_1op	skill_construction	construction.npc	high	stem con_contractor; house contractor
+npc	10411	con_contractor_ardougne_2op	skill_construction	construction.npc	high	stem con_contractor; house contractor
+npc	10412	con_contractor_hosidius_1op	skill_construction	construction.npc	high	stem con_contractor; house contractor
+npc	10413	con_contractor_hosidius_2op	skill_construction	construction.npc	high	stem con_contractor; house contractor
+npc	10408	con_contractor_varrock_1op	skill_construction	construction.npc	high	stem con_contractor; house contractor
+npc	10409	con_contractor_varrock_2op	skill_construction	construction.npc	high	stem con_contractor; house contractor
+npc	6511	contact_banker_deadman	minigames/minigame_deadman	deadman.npc	medium	deadman banker; used by deadman_banker_grey_2
+npc	6167	contact_guard_female_01_multi	quests/quest_contact	contact.npc	medium	stem contact; placed sophanem
+npc	6168	contact_guard_female_02_multi	quests/quest_contact	contact.npc	medium	stem contact; placed sophanem
+npc	6169	contact_guard_male_01_multi	quests/quest_contact	contact.npc	medium	stem contact; placed sophanem
+npc	6170	contact_guard_male_02_multi	quests/quest_contact	contact.npc	medium	stem contact; placed sophanem
+npc	11562	contact_jex_cutscene	quests/quest_contact	contact.npc	medium	stem contact
+npc	11563	contact_jex_nospots	quests/quest_contact	contact.npc	medium	stem contact
+npc	11564	contact_maisa_cutscene	quests/quest_contact	contact.npc	medium	stem contact
+npc	3890	contact_market_baker	quests/quest_contact	contact.npc	medium	stem contact
+npc	3891	contact_market_dagger	quests/quest_contact	contact.npc	medium	stem contact
+npc	11570	contact_menaphos_guard_01_mask	quests/quest_contact	contact.npc	medium	stem contact
+npc	11571	contact_menaphos_guard_01_nomask	quests/quest_contact	contact.npc	medium	stem contact
+npc	11572	contact_menaphos_guard_02_mask	quests/quest_contact	contact.npc	medium	stem contact
+npc	11573	contact_menaphos_guard_02_nomask	quests/quest_contact	contact.npc	medium	stem contact
+npc	11574	contact_menaphos_guard_03_mask	quests/quest_contact	contact.npc	medium	stem contact
+npc	11575	contact_menaphos_guard_03_nomask	quests/quest_contact	contact.npc	medium	stem contact
+npc	11576	contact_menaphos_guard_head	quests/quest_contact	contact.npc	medium	stem contact
+npc	3881	contact_sophanem_guard_female_01	quests/quest_contact	contact.npc	medium	stem contact; placed sophanem
+npc	3882	contact_sophanem_guard_female_02	quests/quest_contact	contact.npc	medium	stem contact
+npc	3883	contact_sophanem_guard_male_01	quests/quest_contact	contact.npc	medium	stem contact; placed sophanem
+npc	3884	contact_sophanem_guard_male_02	quests/quest_contact	contact.npc	medium	stem contact
+npc	3889	contact_stone_mason	quests/quest_contact	contact.npc	medium	stem contact
+npc	16420	corgi_shelter	quests/quest_dogq	dogq.npc	medium	shelter dogs of dogq quest
+npc	16370	corgi_tan	quests/quest_dogq	dogq.npc	medium	adoptable dog pets of dogq
+npc	16445	corgi_tan_puppy	quests/quest_dogq	dogq.npc	medium	adoptable dog pets of dogq
+npc	16372	corgi_toasted	quests/quest_dogq	dogq.npc	medium	adoptable dog pets of dogq
+npc	16447	corgi_toasted_puppy	quests/quest_dogq	dogq.npc	medium	adoptable dog pets of dogq
+npc	16402	corgi_wander	quests/quest_dogq	dogq.npc	medium	rescue dog of dogq shelter
+npc	16371	corgi_yellow	quests/quest_dogq	dogq.npc	medium	adoptable dog pets of dogq
+npc	16446	corgi_yellow_puppy	quests/quest_dogq	dogq.npc	medium	adoptable dog pets of dogq
 npc	16318	cormac	stay	-	medium	single npc of unfoldered quest fallenfromgrace
-npc	7958	corsair_captain_2ops	quests/quest_corsaircurse	configs/corsaircurse.npc	medium	corsair ferry captain; stem corsair
-npc	7957	corsair_captain_throne_child	quests/quest_corsaircurse	configs/corsaircurse.npc	medium	corsair ferry captain; stem corsair
-npc	7981	corscurs_banker_1op	quests/quest_corsaircurse	configs/corsaircurse.npc	high	stem corscurs quest folder
-npc	7982	corscurs_banker_allops	quests/quest_corsaircurse	configs/corsaircurse.npc	high	stem corscurs quest folder
-npc	7974	corscurs_cook_postquest	quests/quest_corsaircurse	configs/corsaircurse.npc	high	stem corscurs quest folder
-npc	7961	corscurs_navigator	quests/quest_corsaircurse	configs/corsaircurse.npc	high	stem corscurs quest folder
-npc	7976	corscurs_thief	quests/quest_corsaircurse	configs/corsaircurse.npc	high	stem corscurs; owner corsaircurse
-npc	1115	councillor_halgrive	quests/quest_sheepherder	configs/quest_sheepherder.npc	high	script and lostcity sheepherder
-npc	16483	crab_bandcrab	quests/quest_crab	configs/crab.npc	medium	stem crab quest cast
-npc	16480	crab_crab_cutscene	quests/quest_crab	configs/crab.npc	medium	stem crab quest cast
-npc	16482	crab_crab_cutscene_dancing	quests/quest_crab	configs/crab.npc	medium	stem crab quest cast
-npc	16481	crab_crab_cutscene_endcrab	quests/quest_crab	configs/crab.npc	medium	stem crab quest cast
-npc	16817	crab_flotsam_1	quests/quest_crab	configs/crab.npc	medium	stem crab quest cast
-npc	16818	crab_flotsam_2	quests/quest_crab	configs/crab.npc	medium	stem crab quest cast
-npc	16819	crab_flotsam_3	quests/quest_crab	configs/crab.npc	medium	stem crab quest cast
-npc	16472	crab_maincrab_blushing	quests/quest_crab	configs/crab.npc	medium	stem crab quest cast
-npc	16479	crab_maincrab_cutscene	quests/quest_crab	configs/crab.npc	medium	stem crab quest cast
-npc	16474	crab_maincrab_end	quests/quest_crab	configs/crab.npc	medium	stem crab quest cast
-npc	16471	crab_maincrab_start	quests/quest_crab	configs/crab.npc	medium	stem crab quest cast
-npc	16473	crab_maincrab_start_nomove	quests/quest_crab	configs/crab.npc	medium	stem crab quest cast
-npc	16485	crab_penguin	quests/quest_crab	configs/crab.npc	medium	stem crab quest cast
-npc	8142	crandor_lab_egg	quests/quest_dragonslayer2	configs/dragonslayer2.npc	medium	crandor lab; ids beside zorgoth
-npc	5214	curator	areas/varrock	configs/varrock.npc	high	placed varrock; lostcity varrock.npc
-npc	3648	customs_officer	areas/area_karamja	configs/karamja.npc	medium	lostcity karamja.npc; karamja scripts
-npc	15587	dagannoth_dungeon_pressure_pet_easter26_egg	areas/area_waterbirth_island	configs/waterbirth_island.npc	medium	stem dagannoth_dungeon pressure pets
-npc	15590	dagannoth_dungeon_pressure_pet_easter26_egg_02	areas/area_waterbirth_island	configs/waterbirth_island.npc	medium	stem dagannoth_dungeon pressure pets
-npc	15592	dagannoth_dungeon_pressure_pet_easter26_egg_03	areas/area_waterbirth_island	configs/waterbirth_island.npc	medium	stem dagannoth_dungeon pressure pets
-npc	15594	dagannoth_dungeon_pressure_pet_easter26_egg_04	areas/area_waterbirth_island	configs/waterbirth_island.npc	medium	stem dagannoth_dungeon pressure pets
-npc	15596	dagannoth_dungeon_pressure_pet_easter26_egg_05	areas/area_waterbirth_island	configs/waterbirth_island.npc	medium	stem dagannoth_dungeon pressure pets
-npc	15598	dagannoth_dungeon_pressure_pet_easter26_egg_06	areas/area_waterbirth_island	configs/waterbirth_island.npc	medium	stem dagannoth_dungeon pressure pets
-npc	15600	dagannoth_dungeon_pressure_pet_easter26_egg_07	areas/area_waterbirth_island	configs/waterbirth_island.npc	medium	stem dagannoth_dungeon pressure pets
-npc	14518	dagannoth_dungeon_pressure_pet_egg	areas/area_waterbirth_island	configs/waterbirth_island.npc	medium	stem dagannoth_dungeon pressure pets
-npc	5983	dagannoth_dungeon_pressure_pet_rock	areas/area_waterbirth_island	configs/waterbirth_island.npc	medium	stem dagannoth_dungeon pressure pets
+npc	7958	corsair_captain_2ops	quests/quest_corsaircurse	corsaircurse.npc	medium	corsair ferry captain; stem corsair
+npc	7957	corsair_captain_throne_child	quests/quest_corsaircurse	corsaircurse.npc	medium	corsair ferry captain; stem corsair
+npc	7981	corscurs_banker_1op	quests/quest_corsaircurse	corsaircurse.npc	high	stem corscurs quest folder
+npc	7982	corscurs_banker_allops	quests/quest_corsaircurse	corsaircurse.npc	high	stem corscurs quest folder
+npc	7974	corscurs_cook_postquest	quests/quest_corsaircurse	corsaircurse.npc	high	stem corscurs quest folder
+npc	7961	corscurs_navigator	quests/quest_corsaircurse	corsaircurse.npc	high	stem corscurs quest folder
+npc	7976	corscurs_thief	quests/quest_corsaircurse	corsaircurse.npc	high	stem corscurs; owner corsaircurse
+npc	1115	councillor_halgrive	quests/quest_sheepherder	quest_sheepherder.npc	high	script and lostcity sheepherder
+npc	16483	crab_bandcrab	quests/quest_crab	crab.npc	medium	stem crab quest cast
+npc	16480	crab_crab_cutscene	quests/quest_crab	crab.npc	medium	stem crab quest cast
+npc	16482	crab_crab_cutscene_dancing	quests/quest_crab	crab.npc	medium	stem crab quest cast
+npc	16481	crab_crab_cutscene_endcrab	quests/quest_crab	crab.npc	medium	stem crab quest cast
+npc	16817	crab_flotsam_1	quests/quest_crab	crab.npc	medium	stem crab quest cast
+npc	16818	crab_flotsam_2	quests/quest_crab	crab.npc	medium	stem crab quest cast
+npc	16819	crab_flotsam_3	quests/quest_crab	crab.npc	medium	stem crab quest cast
+npc	16472	crab_maincrab_blushing	quests/quest_crab	crab.npc	medium	stem crab quest cast
+npc	16479	crab_maincrab_cutscene	quests/quest_crab	crab.npc	medium	stem crab quest cast
+npc	16474	crab_maincrab_end	quests/quest_crab	crab.npc	medium	stem crab quest cast
+npc	16471	crab_maincrab_start	quests/quest_crab	crab.npc	medium	stem crab quest cast
+npc	16473	crab_maincrab_start_nomove	quests/quest_crab	crab.npc	medium	stem crab quest cast
+npc	16485	crab_penguin	quests/quest_crab	crab.npc	medium	stem crab quest cast
+npc	8142	crandor_lab_egg	quests/quest_dragonslayer2	dragonslayer2.npc	medium	crandor lab; ids beside zorgoth
+npc	5214	curator	areas/varrock	varrock.npc	high	placed varrock; lostcity varrock.npc
+npc	3648	customs_officer	areas/area_karamja	karamja.npc	medium	lostcity karamja.npc; karamja scripts
+npc	15587	dagannoth_dungeon_pressure_pet_easter26_egg	areas/area_waterbirth_island	waterbirth_island.npc	medium	stem dagannoth_dungeon pressure pets
+npc	15590	dagannoth_dungeon_pressure_pet_easter26_egg_02	areas/area_waterbirth_island	waterbirth_island.npc	medium	stem dagannoth_dungeon pressure pets
+npc	15592	dagannoth_dungeon_pressure_pet_easter26_egg_03	areas/area_waterbirth_island	waterbirth_island.npc	medium	stem dagannoth_dungeon pressure pets
+npc	15594	dagannoth_dungeon_pressure_pet_easter26_egg_04	areas/area_waterbirth_island	waterbirth_island.npc	medium	stem dagannoth_dungeon pressure pets
+npc	15596	dagannoth_dungeon_pressure_pet_easter26_egg_05	areas/area_waterbirth_island	waterbirth_island.npc	medium	stem dagannoth_dungeon pressure pets
+npc	15598	dagannoth_dungeon_pressure_pet_easter26_egg_06	areas/area_waterbirth_island	waterbirth_island.npc	medium	stem dagannoth_dungeon pressure pets
+npc	15600	dagannoth_dungeon_pressure_pet_easter26_egg_07	areas/area_waterbirth_island	waterbirth_island.npc	medium	stem dagannoth_dungeon pressure pets
+npc	14518	dagannoth_dungeon_pressure_pet_egg	areas/area_waterbirth_island	waterbirth_island.npc	medium	stem dagannoth_dungeon pressure pets
+npc	5983	dagannoth_dungeon_pressure_pet_rock	areas/area_waterbirth_island	waterbirth_island.npc	medium	stem dagannoth_dungeon pressure pets
 npc	16636	dagonhai_pet	stay	-	medium	boss pet; no home
-npc	8101	dallas_jones_cat	quests/quest_coldwar	configs/coldwar.npc	medium	dallas jones; penguin models cold war
-npc	8104	dallas_jones_cutscene	quests/quest_coldwar	configs/coldwar.npc	medium	dallas jones; penguin models cold war
+npc	8101	dallas_jones_cat	quests/quest_coldwar	coldwar.npc	medium	dallas jones; penguin models cold war
+npc	8104	dallas_jones_cutscene	quests/quest_coldwar	coldwar.npc	medium	dallas jones; penguin models cold war
 npc	2588	damp_skippy	stay	-	medium	skippy mogres miniquest; no folder
-npc	2664	dantaera	skill_farming	configs/farming.npc	medium	patch protection gardener; farming scripts
-npc	9725	darkm_prisoner_01	areas/area_darkmeyer	configs/darkmeyer.npc	high	stem darkm; placed darkmeyer
-npc	9726	darkm_prisoner_02	areas/area_darkmeyer	configs/darkmeyer.npc	high	stem darkm; placed darkmeyer
-npc	6515	deadman_banker_blue_1	minigames/minigame_deadman	configs/deadman.npc	high	stem deadman; folder
-npc	6516	deadman_banker_blue_2	minigames/minigame_deadman	configs/deadman.npc	high	stem deadman; folder
-npc	10391	deadman_banker_enclave	minigames/minigame_deadman	configs/deadman.npc	high	stem deadman; folder
-npc	6517	deadman_banker_grey_1	minigames/minigame_deadman	configs/deadman.npc	high	stem deadman; folder
-npc	6518	deadman_banker_grey_2	minigames/minigame_deadman	configs/deadman.npc	high	stem deadman; folder
-npc	10396	deadman_banker_wildy	minigames/minigame_deadman	configs/deadman.npc	high	stem deadman; folder
-npc	6484	deadman_gelin	minigames/minigame_deadman	configs/deadman.npc	high	stem deadman; insurance broker
-npc	11200	deadman_guard_ardougne_range_vis	minigames/minigame_deadman	configs/deadman.npc	high	stem deadman; folder
-npc	6579	deadman_guard_ardougne_vis	minigames/minigame_deadman	configs/deadman.npc	high	stem deadman; folder
-npc	6576	deadman_guard_catherby_vis	minigames/minigame_deadman	configs/deadman.npc	high	stem deadman; folder
-npc	11202	deadman_guard_falador_range_vis	minigames/minigame_deadman	configs/deadman.npc	high	stem deadman; folder
-npc	6581	deadman_guard_falador_vis	minigames/minigame_deadman	configs/deadman.npc	high	stem deadman; folder
-npc	11207	deadman_guard_ja_range_vis	minigames/minigame_deadman	configs/deadman.npc	high	stem deadman; folder
-npc	6700	deadman_guard_ja_vis	minigames/minigame_deadman	configs/deadman.npc	high	stem deadman; folder
-npc	11204	deadman_guard_lumbridge_range_vis	minigames/minigame_deadman	configs/deadman.npc	high	stem deadman; folder
-npc	6583	deadman_guard_lumbridge_vis	minigames/minigame_deadman	configs/deadman.npc	high	stem deadman; folder
-npc	11205	deadman_guard_portphas_range_vis	minigames/minigame_deadman	configs/deadman.npc	high	stem deadman; folder
-npc	6698	deadman_guard_portphas_vis	minigames/minigame_deadman	configs/deadman.npc	high	stem deadman; folder
-npc	11211	deadman_guard_prif_range_vis	minigames/minigame_deadman	configs/deadman.npc	high	stem deadman; folder
-npc	6595	deadman_guard_prif_vis	minigames/minigame_deadman	configs/deadman.npc	high	stem deadman; folder
-npc	11209	deadman_guard_rellekka_range_vis	minigames/minigame_deadman	configs/deadman.npc	high	stem deadman; folder
-npc	6702	deadman_guard_rellekka_vis	minigames/minigame_deadman	configs/deadman.npc	high	stem deadman; folder
-npc	6575	deadman_guard_seers_vis	minigames/minigame_deadman	configs/deadman.npc	high	stem deadman; folder
-npc	11206	deadman_guard_sophanem_range_vis	minigames/minigame_deadman	configs/deadman.npc	high	stem deadman; folder
-npc	6699	deadman_guard_sophanem_vis	minigames/minigame_deadman	configs/deadman.npc	high	stem deadman; folder
-npc	15566	deadman_guard_unkah_vis	minigames/minigame_deadman	configs/deadman.npc	high	stem deadman; folder
-npc	11203	deadman_guard_varrock_range_vis	minigames/minigame_deadman	configs/deadman.npc	high	stem deadman; folder
-npc	6582	deadman_guard_varrock_vis	minigames/minigame_deadman	configs/deadman.npc	high	stem deadman; folder
-npc	11208	deadman_guard_voidknight_range_vis	minigames/minigame_deadman	configs/deadman.npc	high	stem deadman; folder
-npc	6701	deadman_guard_voidknight_vis	minigames/minigame_deadman	configs/deadman.npc	high	stem deadman; folder
-npc	12461	deadman_guard_warguild_range_vis	minigames/minigame_deadman	configs/deadman.npc	high	stem deadman; folder
-npc	12460	deadman_guard_warguild_vis	minigames/minigame_deadman	configs/deadman.npc	high	stem deadman; folder
-npc	15568	deadman_guard_wintertodt_vis	minigames/minigame_deadman	configs/deadman.npc	high	stem deadman; folder
-npc	14792	deadman_guard_wizard	minigames/minigame_deadman	configs/deadman.npc	high	stem deadman; folder
-npc	11201	deadman_guard_yanille_range_vis	minigames/minigame_deadman	configs/deadman.npc	high	stem deadman; folder
-npc	6580	deadman_guard_yanille_vis	minigames/minigame_deadman	configs/deadman.npc	high	stem deadman; folder
-npc	11210	deadman_guard_zeah_range_vis	minigames/minigame_deadman	configs/deadman.npc	high	stem deadman; folder
-npc	3361	deadman_guard_zeah_vis	minigames/minigame_deadman	configs/deadman.npc	high	stem deadman; folder
-npc	6487	deadman_insurancebroker	minigames/minigame_deadman	configs/deadman.npc	high	stem deadman; placed lumbridge
-npc	8390	deadman_nigel_dmm	minigames/minigame_deadman	configs/deadman.npc	high	stem deadman; dmm nigel
-npc	8391	deadman_nigel_regular	areas/varrock	configs/varrock.npc	medium	follows owner deadman_nigel_varrock in varrock
-npc	6703	deadman_wizard	minigames/minigame_deadman	configs/deadman.npc	high	stem deadman; financial wizard
-npc	631	deal_brewer_5	quests/quest_rumdeal	configs/rumdeal.npc	high	family_home rumdeal; placed braindeath island
-npc	633	deal_brewer_7	quests/quest_rumdeal	configs/rumdeal.npc	high	family_home rumdeal; placed braindeath island
-npc	634	deal_brewer_8	quests/quest_rumdeal	configs/rumdeal.npc	high	family_home rumdeal; placed braindeath island
+npc	2664	dantaera	skill_farming	farming.npc	medium	patch protection gardener; farming scripts
+npc	9725	darkm_prisoner_01	areas/area_darkmeyer	darkmeyer.npc	high	stem darkm; placed darkmeyer
+npc	9726	darkm_prisoner_02	areas/area_darkmeyer	darkmeyer.npc	high	stem darkm; placed darkmeyer
+npc	6515	deadman_banker_blue_1	minigames/minigame_deadman	deadman.npc	high	stem deadman; folder
+npc	6516	deadman_banker_blue_2	minigames/minigame_deadman	deadman.npc	high	stem deadman; folder
+npc	10391	deadman_banker_enclave	minigames/minigame_deadman	deadman.npc	high	stem deadman; folder
+npc	6517	deadman_banker_grey_1	minigames/minigame_deadman	deadman.npc	high	stem deadman; folder
+npc	6518	deadman_banker_grey_2	minigames/minigame_deadman	deadman.npc	high	stem deadman; folder
+npc	10396	deadman_banker_wildy	minigames/minigame_deadman	deadman.npc	high	stem deadman; folder
+npc	6484	deadman_gelin	minigames/minigame_deadman	deadman.npc	high	stem deadman; insurance broker
+npc	11200	deadman_guard_ardougne_range_vis	minigames/minigame_deadman	deadman.npc	high	stem deadman; folder
+npc	6579	deadman_guard_ardougne_vis	minigames/minigame_deadman	deadman.npc	high	stem deadman; folder
+npc	6576	deadman_guard_catherby_vis	minigames/minigame_deadman	deadman.npc	high	stem deadman; folder
+npc	11202	deadman_guard_falador_range_vis	minigames/minigame_deadman	deadman.npc	high	stem deadman; folder
+npc	6581	deadman_guard_falador_vis	minigames/minigame_deadman	deadman.npc	high	stem deadman; folder
+npc	11207	deadman_guard_ja_range_vis	minigames/minigame_deadman	deadman.npc	high	stem deadman; folder
+npc	6700	deadman_guard_ja_vis	minigames/minigame_deadman	deadman.npc	high	stem deadman; folder
+npc	11204	deadman_guard_lumbridge_range_vis	minigames/minigame_deadman	deadman.npc	high	stem deadman; folder
+npc	6583	deadman_guard_lumbridge_vis	minigames/minigame_deadman	deadman.npc	high	stem deadman; folder
+npc	11205	deadman_guard_portphas_range_vis	minigames/minigame_deadman	deadman.npc	high	stem deadman; folder
+npc	6698	deadman_guard_portphas_vis	minigames/minigame_deadman	deadman.npc	high	stem deadman; folder
+npc	11211	deadman_guard_prif_range_vis	minigames/minigame_deadman	deadman.npc	high	stem deadman; folder
+npc	6595	deadman_guard_prif_vis	minigames/minigame_deadman	deadman.npc	high	stem deadman; folder
+npc	11209	deadman_guard_rellekka_range_vis	minigames/minigame_deadman	deadman.npc	high	stem deadman; folder
+npc	6702	deadman_guard_rellekka_vis	minigames/minigame_deadman	deadman.npc	high	stem deadman; folder
+npc	6575	deadman_guard_seers_vis	minigames/minigame_deadman	deadman.npc	high	stem deadman; folder
+npc	11206	deadman_guard_sophanem_range_vis	minigames/minigame_deadman	deadman.npc	high	stem deadman; folder
+npc	6699	deadman_guard_sophanem_vis	minigames/minigame_deadman	deadman.npc	high	stem deadman; folder
+npc	15566	deadman_guard_unkah_vis	minigames/minigame_deadman	deadman.npc	high	stem deadman; folder
+npc	11203	deadman_guard_varrock_range_vis	minigames/minigame_deadman	deadman.npc	high	stem deadman; folder
+npc	6582	deadman_guard_varrock_vis	minigames/minigame_deadman	deadman.npc	high	stem deadman; folder
+npc	11208	deadman_guard_voidknight_range_vis	minigames/minigame_deadman	deadman.npc	high	stem deadman; folder
+npc	6701	deadman_guard_voidknight_vis	minigames/minigame_deadman	deadman.npc	high	stem deadman; folder
+npc	12461	deadman_guard_warguild_range_vis	minigames/minigame_deadman	deadman.npc	high	stem deadman; folder
+npc	12460	deadman_guard_warguild_vis	minigames/minigame_deadman	deadman.npc	high	stem deadman; folder
+npc	15568	deadman_guard_wintertodt_vis	minigames/minigame_deadman	deadman.npc	high	stem deadman; folder
+npc	14792	deadman_guard_wizard	minigames/minigame_deadman	deadman.npc	high	stem deadman; folder
+npc	11201	deadman_guard_yanille_range_vis	minigames/minigame_deadman	deadman.npc	high	stem deadman; folder
+npc	6580	deadman_guard_yanille_vis	minigames/minigame_deadman	deadman.npc	high	stem deadman; folder
+npc	11210	deadman_guard_zeah_range_vis	minigames/minigame_deadman	deadman.npc	high	stem deadman; folder
+npc	3361	deadman_guard_zeah_vis	minigames/minigame_deadman	deadman.npc	high	stem deadman; folder
+npc	6487	deadman_insurancebroker	minigames/minigame_deadman	deadman.npc	high	stem deadman; placed lumbridge
+npc	8390	deadman_nigel_dmm	minigames/minigame_deadman	deadman.npc	high	stem deadman; dmm nigel
+npc	8391	deadman_nigel_regular	areas/varrock	varrock.npc	medium	follows owner deadman_nigel_varrock in varrock
+npc	6703	deadman_wizard	minigames/minigame_deadman	deadman.npc	high	stem deadman; financial wizard
+npc	631	deal_brewer_5	quests/quest_rumdeal	rumdeal.npc	high	family_home rumdeal; placed braindeath island
+npc	633	deal_brewer_7	quests/quest_rumdeal	rumdeal.npc	high	family_home rumdeal; placed braindeath island
+npc	634	deal_brewer_8	quests/quest_rumdeal	rumdeal.npc	high	family_home rumdeal; placed braindeath island
 npc	16813	deaths_delegate	stay	-	medium	single new npc; no refs
 npc	13611	debug_man	stay	-	high	debug test npc
 npc	16291	debug_man_red	stay	-	high	debug test npc
 npc	13612	debug_woman	stay	-	high	debug test npc
 npc	16292	debug_woman_red	stay	-	high	debug test npc
-loc	11632	rooftops_draynor_crate	skill_agility	configs/agility.loc	high	rooftop course; script skill_agility
-npc	15396	deepfin_dwarf_m_1	areas/area_deepfin_point	configs/deepfin_point.npc	medium	stem deepfin
-npc	15397	deepfin_dwarf_m_2	areas/area_deepfin_point	configs/deepfin_point.npc	medium	stem deepfin
-npc	15398	deepfin_dwarf_m_3	areas/area_deepfin_point	configs/deepfin_point.npc	medium	stem deepfin
-npc	15399	deepfin_dwarf_m_4	areas/area_deepfin_point	configs/deepfin_point.npc	medium	stem deepfin; square 30_43
-npc	15400	deepfin_dwarf_f_1	areas/area_deepfin_point	configs/deepfin_point.npc	medium	stem deepfin
-npc	15401	deepfin_dwarf_f_2	areas/area_deepfin_point	configs/deepfin_point.npc	medium	stem deepfin
-npc	15402	deepfin_dwarf_f_3	areas/area_deepfin_point	configs/deepfin_point.npc	medium	stem deepfin; square 30_43
-npc	15403	deepfin_dwarf_f_4	areas/area_deepfin_point	configs/deepfin_point.npc	medium	stem deepfin
-npc	15407	deepfin_dwarf_brikka	areas/area_deepfin_point	configs/deepfin_point.npc	medium	stem deepfin; square 30_43
-npc	15404	deepfin_dwarf_diver_m_1	areas/area_deepfin_point	configs/deepfin_point.npc	medium	stem deepfin
-npc	15405	deepfin_dwarf_diver_m_2	areas/area_deepfin_point	configs/deepfin_point.npc	medium	stem deepfin
-npc	15406	deepfin_dwarf_diver_f	areas/area_deepfin_point	configs/deepfin_point.npc	medium	stem deepfin
-npc	15410	deepfin_dwarf_durrik_1op	areas/area_deepfin_point	configs/deepfin_point.npc	medium	stem deepfin
-npc	15411	deepfin_dwarf_durrik_2op	areas/area_deepfin_point	configs/deepfin_point.npc	medium	stem deepfin
-npc	716	desert_treasure_invisible_npc	npc	configs/invisible.npc	medium	shared invisible helper used by many quests
-npc	4564	devious_monk_dead_visable	quests/quest_deviousminds	configs/deviousminds.npc	high	stem devious; quest folder
-npc	4563	devious_monk_hooded_visable	quests/quest_deviousminds	configs/deviousminds.npc	medium	stem devious; lostcity lumbridge generic
-npc	14186	disciple_of_yama_entrance_1op	minigames/minigame_chasm_of_fire	configs/yama.npc	high	disciple of yama; yama folder
-npc	14187	disciple_of_yama_entrance_2op	minigames/minigame_chasm_of_fire	configs/yama.npc	high	disciple of yama; yama folder
-npc	9677	dmine_miner_1	areas/area_daeyalt_mine	configs/daeyalt_mine.npc	high	stem dmine; placed 57_152
-npc	9678	dmine_miner_2	areas/area_daeyalt_mine	configs/daeyalt_mine.npc	high	stem dmine; placed 57_152
-npc	9679	dmine_miner_3	areas/area_daeyalt_mine	configs/daeyalt_mine.npc	high	stem dmine; placed 57_152
-obj	4961	barrows_torag_weapon_25	skill_combat	configs/combat.obj	medium	family barrows weapons in skill_combat
-npc	9680	dmine_miner_4	areas/area_daeyalt_mine	configs/daeyalt_mine.npc	high	stem dmine; placed 57_152
-npc	9681	dmine_miner_5	areas/area_daeyalt_mine	configs/daeyalt_mine.npc	high	stem dmine; placed 57_152
-npc	9682	dmine_miner_6	areas/area_daeyalt_mine	configs/daeyalt_mine.npc	high	stem dmine; placed 57_152
-npc	15692	dmm_all_star_friends_npc	minigames/minigame_deadman	configs/deadman.npc	high	stem dmm; deadman all star
-npc	15690	dmm_all_star_nuggets_npc	minigames/minigame_deadman	configs/deadman.npc	high	stem dmm; deadman all star
-npc	15694	dmm_all_star_rebels_npc	minigames/minigame_deadman	configs/deadman.npc	high	stem dmm; deadman all star
-npc	15691	dmm_all_star_rhinos_npc	minigames/minigame_deadman	configs/deadman.npc	high	stem dmm; deadman all star
-npc	15693	dmm_all_star_weasels_npc	minigames/minigame_deadman	configs/deadman.npc	high	stem dmm; deadman all star
-npc	16495	dog_stray_clean	quests/quest_dogq	configs/dogq.npc	high	used_by dogq stray dog multi
-npc	16525	dogq_banker	quests/quest_dogq	configs/dogq.npc	high	stem dogq
-npc	16490	dogq_black_lab	quests/quest_dogq	configs/dogq.npc	high	stem dogq
-npc	16488	dogq_chase	quests/quest_dogq	configs/dogq.npc	high	stem dogq
-npc	16538	dogq_chase_cutscene	quests/quest_dogq	configs/dogq.npc	high	stem dogq
-npc	16489	dogq_chase_post	quests/quest_dogq	configs/dogq.npc	high	stem dogq
-npc	16504	dogq_dog_stray	quests/quest_dogq	configs/dogq.npc	high	stem dogq
-npc	16529	dogq_dog_stray_combat	quests/quest_dogq	configs/dogq.npc	high	stem dogq
-npc	16530	dogq_dog_stray_cutscene	quests/quest_dogq	configs/dogq.npc	high	stem dogq
-npc	16526	dogq_ge_guard	quests/quest_dogq	configs/dogq.npc	high	stem dogq
-npc	16534	dogq_goblin_cutscene	quests/quest_dogq	configs/dogq.npc	high	stem dogq
-npc	16523	dogq_goblin_picklenose	quests/quest_dogq	configs/dogq.npc	high	stem dogq
-npc	16524	dogq_goblin_toetaller	quests/quest_dogq	configs/dogq.npc	high	stem dogq
-npc	16527	dogq_outlaw1	quests/quest_dogq	configs/dogq.npc	high	stem dogq
+loc	11632	rooftops_draynor_crate	skill_agility	agility.loc	high	rooftop course; script skill_agility
+npc	15396	deepfin_dwarf_m_1	areas/area_deepfin_point	deepfin_point.npc	medium	stem deepfin
+npc	15397	deepfin_dwarf_m_2	areas/area_deepfin_point	deepfin_point.npc	medium	stem deepfin
+npc	15398	deepfin_dwarf_m_3	areas/area_deepfin_point	deepfin_point.npc	medium	stem deepfin
+npc	15399	deepfin_dwarf_m_4	areas/area_deepfin_point	deepfin_point.npc	medium	stem deepfin; square 30_43
+npc	15400	deepfin_dwarf_f_1	areas/area_deepfin_point	deepfin_point.npc	medium	stem deepfin
+npc	15401	deepfin_dwarf_f_2	areas/area_deepfin_point	deepfin_point.npc	medium	stem deepfin
+npc	15402	deepfin_dwarf_f_3	areas/area_deepfin_point	deepfin_point.npc	medium	stem deepfin; square 30_43
+npc	15403	deepfin_dwarf_f_4	areas/area_deepfin_point	deepfin_point.npc	medium	stem deepfin
+npc	15407	deepfin_dwarf_brikka	areas/area_deepfin_point	deepfin_point.npc	medium	stem deepfin; square 30_43
+npc	15404	deepfin_dwarf_diver_m_1	areas/area_deepfin_point	deepfin_point.npc	medium	stem deepfin
+npc	15405	deepfin_dwarf_diver_m_2	areas/area_deepfin_point	deepfin_point.npc	medium	stem deepfin
+npc	15406	deepfin_dwarf_diver_f	areas/area_deepfin_point	deepfin_point.npc	medium	stem deepfin
+npc	15410	deepfin_dwarf_durrik_1op	areas/area_deepfin_point	deepfin_point.npc	medium	stem deepfin
+npc	15411	deepfin_dwarf_durrik_2op	areas/area_deepfin_point	deepfin_point.npc	medium	stem deepfin
+npc	716	desert_treasure_invisible_npc	npc	invisible.npc	medium	shared invisible helper used by many quests
+npc	4564	devious_monk_dead_visable	quests/quest_deviousminds	deviousminds.npc	high	stem devious; quest folder
+npc	4563	devious_monk_hooded_visable	quests/quest_deviousminds	deviousminds.npc	medium	stem devious; lostcity lumbridge generic
+npc	14186	disciple_of_yama_entrance_1op	minigames/minigame_chasm_of_fire	yama.npc	high	disciple of yama; yama folder
+npc	14187	disciple_of_yama_entrance_2op	minigames/minigame_chasm_of_fire	yama.npc	high	disciple of yama; yama folder
+npc	9677	dmine_miner_1	areas/area_daeyalt_mine	daeyalt_mine.npc	high	stem dmine; placed 57_152
+npc	9678	dmine_miner_2	areas/area_daeyalt_mine	daeyalt_mine.npc	high	stem dmine; placed 57_152
+npc	9679	dmine_miner_3	areas/area_daeyalt_mine	daeyalt_mine.npc	high	stem dmine; placed 57_152
+obj	4961	barrows_torag_weapon_25	skill_combat	combat.obj	medium	family barrows weapons in skill_combat
+npc	9680	dmine_miner_4	areas/area_daeyalt_mine	daeyalt_mine.npc	high	stem dmine; placed 57_152
+npc	9681	dmine_miner_5	areas/area_daeyalt_mine	daeyalt_mine.npc	high	stem dmine; placed 57_152
+npc	9682	dmine_miner_6	areas/area_daeyalt_mine	daeyalt_mine.npc	high	stem dmine; placed 57_152
+npc	15692	dmm_all_star_friends_npc	minigames/minigame_deadman	deadman.npc	high	stem dmm; deadman all star
+npc	15690	dmm_all_star_nuggets_npc	minigames/minigame_deadman	deadman.npc	high	stem dmm; deadman all star
+npc	15694	dmm_all_star_rebels_npc	minigames/minigame_deadman	deadman.npc	high	stem dmm; deadman all star
+npc	15691	dmm_all_star_rhinos_npc	minigames/minigame_deadman	deadman.npc	high	stem dmm; deadman all star
+npc	15693	dmm_all_star_weasels_npc	minigames/minigame_deadman	deadman.npc	high	stem dmm; deadman all star
+npc	16495	dog_stray_clean	quests/quest_dogq	dogq.npc	high	used_by dogq stray dog multi
+npc	16525	dogq_banker	quests/quest_dogq	dogq.npc	high	stem dogq
+npc	16490	dogq_black_lab	quests/quest_dogq	dogq.npc	high	stem dogq
+npc	16488	dogq_chase	quests/quest_dogq	dogq.npc	high	stem dogq
+npc	16538	dogq_chase_cutscene	quests/quest_dogq	dogq.npc	high	stem dogq
+npc	16489	dogq_chase_post	quests/quest_dogq	dogq.npc	high	stem dogq
+npc	16504	dogq_dog_stray	quests/quest_dogq	dogq.npc	high	stem dogq
+npc	16529	dogq_dog_stray_combat	quests/quest_dogq	dogq.npc	high	stem dogq
+npc	16530	dogq_dog_stray_cutscene	quests/quest_dogq	dogq.npc	high	stem dogq
+npc	16526	dogq_ge_guard	quests/quest_dogq	dogq.npc	high	stem dogq
+npc	16534	dogq_goblin_cutscene	quests/quest_dogq	dogq.npc	high	stem dogq
+npc	16523	dogq_goblin_picklenose	quests/quest_dogq	dogq.npc	high	stem dogq
+npc	16524	dogq_goblin_toetaller	quests/quest_dogq	dogq.npc	high	stem dogq
+npc	16527	dogq_outlaw1	quests/quest_dogq	dogq.npc	high	stem dogq
 obj	5635	bronze_dart_p++	stay	-	medium	no refs; no placement
-npc	16528	dogq_outlaw2	quests/quest_dogq	configs/dogq.npc	high	stem dogq
-npc	16535	dogq_outlaw1_cutscene	quests/quest_dogq	configs/dogq.npc	high	stem dogq
-npc	16536	dogq_outlaw2_cutscene	quests/quest_dogq	configs/dogq.npc	high	stem dogq
-npc	16515	dogq_puppy_one	quests/quest_dogq	configs/dogq.npc	high	stem dogq
-npc	16531	dogq_puppy_one_cutscene	quests/quest_dogq	configs/dogq.npc	high	stem dogq
-npc	16518	dogq_puppy_one_noop	quests/quest_dogq	configs/dogq.npc	high	stem dogq
-npc	16517	dogq_puppy_three	quests/quest_dogq	configs/dogq.npc	high	stem dogq
-npc	16533	dogq_puppy_three_cutscene	quests/quest_dogq	configs/dogq.npc	high	stem dogq
-npc	16520	dogq_puppy_three_noop	quests/quest_dogq	configs/dogq.npc	high	stem dogq
+npc	16528	dogq_outlaw2	quests/quest_dogq	dogq.npc	high	stem dogq
+npc	16535	dogq_outlaw1_cutscene	quests/quest_dogq	dogq.npc	high	stem dogq
+npc	16536	dogq_outlaw2_cutscene	quests/quest_dogq	dogq.npc	high	stem dogq
+npc	16515	dogq_puppy_one	quests/quest_dogq	dogq.npc	high	stem dogq
+npc	16531	dogq_puppy_one_cutscene	quests/quest_dogq	dogq.npc	high	stem dogq
+npc	16518	dogq_puppy_one_noop	quests/quest_dogq	dogq.npc	high	stem dogq
+npc	16517	dogq_puppy_three	quests/quest_dogq	dogq.npc	high	stem dogq
+npc	16533	dogq_puppy_three_cutscene	quests/quest_dogq	dogq.npc	high	stem dogq
+npc	16520	dogq_puppy_three_noop	quests/quest_dogq	dogq.npc	high	stem dogq

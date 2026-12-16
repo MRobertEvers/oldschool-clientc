@@ -1,219 +1,219 @@
 type	id	name	home_folder	home_file	confidence	reason
-loc	54499	vmq3_ruins_wall_clue_earth_op	quests/quest_heartofdarkness	configs/heartofdarkness.loc	high	ruling hint; stem vmq3
-loc	54494	vmq3_ruins_wall_clue_fire_noop	quests/quest_heartofdarkness	configs/heartofdarkness.loc	high	ruling hint; stem vmq3
-loc	54493	vmq3_ruins_wall_clue_fire_op	quests/quest_heartofdarkness	configs/heartofdarkness.loc	high	ruling hint; stem vmq3
-loc	54496	vmq3_ruins_wall_clue_water_noop	quests/quest_heartofdarkness	configs/heartofdarkness.loc	high	ruling hint; stem vmq3
-loc	54495	vmq3_ruins_wall_clue_water_op	quests/quest_heartofdarkness	configs/heartofdarkness.loc	high	ruling hint; stem vmq3
-loc	54506	vmq3_ruins_wall_lever_off	quests/quest_heartofdarkness	configs/heartofdarkness.loc	high	ruling hint; stem vmq3
-loc	54507	vmq3_ruins_wall_lever_on	quests/quest_heartofdarkness	configs/heartofdarkness.loc	high	ruling hint; stem vmq3
-loc	54460	vmq3_ruins_water_statue_broken	quests/quest_heartofdarkness	configs/heartofdarkness.loc	high	ruling hint; stem vmq3
-loc	54462	vmq3_ruins_water_statue_icon	quests/quest_heartofdarkness	configs/heartofdarkness.loc	high	ruling hint; stem vmq3
-loc	54464	vmq3_ruins_water_statue_icon_lit	quests/quest_heartofdarkness	configs/heartofdarkness.loc	high	ruling hint; stem vmq3
-loc	54461	vmq3_ruins_water_statue_icon_inspect	quests/quest_heartofdarkness	configs/heartofdarkness.loc	high	ruling hint; stem vmq3
-loc	54463	vmq3_ruins_water_statue_icon_noop	quests/quest_heartofdarkness	configs/heartofdarkness.loc	high	ruling hint; stem vmq3
-loc	54483	vmq3_ruins_water_urn_empty	quests/quest_heartofdarkness	configs/heartofdarkness.loc	high	ruling hint; stem vmq3
-loc	55357	vmq3_ruins_water_urn	quests/quest_heartofdarkness	configs/heartofdarkness.loc	high	ruling hint; stem vmq3
-loc	54482	vmq3_ruins_water_urn_noop	quests/quest_heartofdarkness	configs/heartofdarkness.loc	high	ruling hint; stem vmq3
-loc	54481	vmq3_ruins_water_urn_op	quests/quest_heartofdarkness	configs/heartofdarkness.loc	high	ruling hint; stem vmq3
-loc	56915	vmq3_temple_cultist_pedestal	quests/quest_heartofdarkness	configs/heartofdarkness.loc	high	ruling hint; stem vmq3
-loc	56916	vmq3_temple_cultist_pedestal_vis	quests/quest_heartofdarkness	configs/heartofdarkness.loc	high	ruling hint; stem vmq3
-loc	54368	vmq3_tower_bars	quests/quest_heartofdarkness	configs/heartofdarkness.loc	high	ruling hint; stem vmq3
-loc	54373	vmq3_tower_chest_book_open	quests/quest_heartofdarkness	configs/heartofdarkness.loc	high	ruling hint; stem vmq3
-loc	54375	vmq3_tower_chest_direction_open	quests/quest_heartofdarkness	configs/heartofdarkness.loc	high	ruling hint; stem vmq3
-loc	54377	vmq3_tower_chest_letters_open	quests/quest_heartofdarkness	configs/heartofdarkness.loc	high	ruling hint; stem vmq3
-loc	54378	vmq3_tower_crate_bandages_5	quests/quest_heartofdarkness	configs/heartofdarkness.loc	high	ruling hint; stem vmq3
-loc	54379	vmq3_tower_crate_bandages_4	quests/quest_heartofdarkness	configs/heartofdarkness.loc	high	ruling hint; stem vmq3
-loc	54380	vmq3_tower_crate_bandages_3	quests/quest_heartofdarkness	configs/heartofdarkness.loc	high	ruling hint; stem vmq3
-loc	54381	vmq3_tower_crate_bandages_2	quests/quest_heartofdarkness	configs/heartofdarkness.loc	high	ruling hint; stem vmq3
-loc	54382	vmq3_tower_crate_bandages_1	quests/quest_heartofdarkness	configs/heartofdarkness.loc	high	ruling hint; stem vmq3
-loc	54383	vmq3_tower_crate_bandages_empty	quests/quest_heartofdarkness	configs/heartofdarkness.loc	high	ruling hint; stem vmq3
-loc	54367	vmq3_tower_door_open	quests/quest_heartofdarkness	configs/heartofdarkness.loc	high	ruling hint; stem vmq3
-loc	54364	vmq3_tower_door_locked_1op	quests/quest_heartofdarkness	configs/heartofdarkness.loc	high	ruling hint; stem vmq3
-loc	54365	vmq3_tower_door_locked_2op	quests/quest_heartofdarkness	configs/heartofdarkness.loc	high	ruling hint; stem vmq3
-loc	54366	vmq3_tower_door_noop	quests/quest_heartofdarkness	configs/heartofdarkness.loc	high	ruling hint; stem vmq3
-loc	54370	vmq3_tower_stairs_exit	quests/quest_heartofdarkness	configs/heartofdarkness.loc	high	ruling hint; stem vmq3
-loc	54371	vmq3_tower_stairs_exit_top	quests/quest_heartofdarkness	configs/heartofdarkness.loc	high	ruling hint; stem vmq3
-loc	56517	vmq4_bucket_wooden01	quests/quest_finaldawn	configs/finaldawn.loc	high	ruling hint; stem vmq4
-loc	56516	vmq4_chair_wooden01	quests/quest_finaldawn	configs/finaldawn.loc	high	ruling hint; stem vmq4
-loc	56500	vmq4_civitas_janus_window_open	quests/quest_finaldawn	configs/finaldawn.loc	high	ruling hint; stem vmq4
-loc	56501	vmq4_civitas_janus_window_closed	quests/quest_finaldawn	configs/finaldawn.loc	high	ruling hint; stem vmq4
-loc	56505	vmq4_civitas_janus_window_decoy	quests/quest_finaldawn	configs/finaldawn.loc	high	ruling hint; stem vmq4
-loc	56506	vmq4_civitas_janus_window_decoy_with_op	quests/quest_finaldawn	configs/finaldawn.loc	high	ruling hint; stem vmq4
-loc	56499	vmq4_civitas_janus_window_loose	quests/quest_finaldawn	configs/finaldawn.loc	high	ruling hint; stem vmq4
-loc	56502	vmq4_civitas_janus_window_shutters	quests/quest_finaldawn	configs/finaldawn.loc	high	ruling hint; stem vmq4
-loc	56503	vmq4_civitas_janus_window_shutters_closed	quests/quest_finaldawn	configs/finaldawn.loc	high	ruling hint; stem vmq4
-loc	56504	vmq4_civitas_janus_window_shutters_open	quests/quest_finaldawn	configs/finaldawn.loc	high	ruling hint; stem vmq4
-loc	56638	vmq4_crypt_assault_fire	quests/quest_finaldawn	configs/finaldawn.loc	high	ruling hint; stem vmq4
-loc	56661	vmq4_crypt_ennius_exit	quests/quest_finaldawn	configs/finaldawn.loc	high	ruling hint; stem vmq4
-loc	56662	vmq4_crypt_ennius_itzla_blockage	quests/quest_finaldawn	configs/finaldawn.loc	high	ruling hint; stem vmq4
-loc	56648	vmq4_crypt_lift_active	quests/quest_finaldawn	configs/finaldawn.loc	high	ruling hint; stem vmq4
-loc	56649	vmq4_crypt_lift_inactive	quests/quest_finaldawn	configs/finaldawn.loc	high	ruling hint; stem vmq4
-loc	56652	vmq4_crypt_lift_surface_noop	quests/quest_finaldawn	configs/finaldawn.loc	high	ruling hint; stem vmq4
-loc	56651	vmq4_crypt_lift_surface_op	quests/quest_finaldawn	configs/finaldawn.loc	high	ruling hint; stem vmq4
-loc	56718	vmq4_crypt_log_balance_1	quests/quest_finaldawn	configs/finaldawn.loc	high	ruling hint; stem vmq4
-loc	56719	vmq4_crypt_log_balance_2	quests/quest_finaldawn	configs/finaldawn.loc	high	ruling hint; stem vmq4
-loc	56639	vmq4_crypt_of_tonali_door_1	quests/quest_finaldawn	configs/finaldawn.loc	high	ruling hint; stem vmq4
-loc	56640	vmq4_crypt_of_tonali_door_open01	quests/quest_finaldawn	configs/finaldawn.loc	high	ruling hint; stem vmq4
-loc	56641	vmq4_crypt_of_tonali_door_open02	quests/quest_finaldawn	configs/finaldawn.loc	high	ruling hint; stem vmq4
-loc	56637	vmq4_crypt_of_tonali_exit	quests/quest_finaldawn	configs/finaldawn.loc	high	ruling hint; stem vmq4
-loc	56668	vmq4_crypt_stairs_wide_top_noop	quests/quest_finaldawn	configs/finaldawn.loc	high	ruling hint; stem vmq4
-loc	56472	vmq4_janus_house_empty_pot	quests/quest_finaldawn	configs/finaldawn.loc	high	ruling hint; stem vmq4
-loc	56473	vmq4_janus_house_empty_pot_noop	quests/quest_finaldawn	configs/finaldawn.loc	high	ruling hint; stem vmq4
-loc	56470	vmq4_janus_house_plant	quests/quest_finaldawn	configs/finaldawn.loc	high	ruling hint; stem vmq4
-loc	56471	vmq4_janus_house_plant_noop	quests/quest_finaldawn	configs/finaldawn.loc	high	ruling hint; stem vmq4
-loc	56624	vmq4_keystone	quests/quest_finaldawn	configs/finaldawn.loc	high	ruling hint; stem vmq4
-loc	56625	vmq4_keystone_broken01	quests/quest_finaldawn	configs/finaldawn.loc	high	ruling hint; stem vmq4
-loc	56626	vmq4_keystone_broken02	quests/quest_finaldawn	configs/finaldawn.loc	high	ruling hint; stem vmq4
-loc	56627	vmq4_keystone_broken03	quests/quest_finaldawn	configs/finaldawn.loc	high	ruling hint; stem vmq4
-loc	56628	vmq4_keystone_broken04	quests/quest_finaldawn	configs/finaldawn.loc	high	ruling hint; stem vmq4
-loc	56629	vmq4_keystone_broken05	quests/quest_finaldawn	configs/finaldawn.loc	high	ruling hint; stem vmq4
-loc	56621	vmq4_keystone_chamber_entrance_open	quests/quest_finaldawn	configs/finaldawn.loc	high	ruling hint; stem vmq4
-loc	56623	vmq4_keystone_chamber_escape	quests/quest_finaldawn	configs/finaldawn.loc	high	ruling hint; stem vmq4
-loc	56622	vmq4_keystone_chamber_exit	quests/quest_finaldawn	configs/finaldawn.loc	high	ruling hint; stem vmq4
-loc	56752	vmq4_log_balance_01	quests/quest_finaldawn	configs/finaldawn.loc	high	ruling hint; stem vmq4
-loc	56753	vmq4_log_balance_02	quests/quest_finaldawn	configs/finaldawn.loc	high	ruling hint; stem vmq4
-loc	56754	vmq4_log_balance_03	quests/quest_finaldawn	configs/finaldawn.loc	high	ruling hint; stem vmq4
-loc	56755	vmq4_log_balance_04	quests/quest_finaldawn	configs/finaldawn.loc	high	ruling hint; stem vmq4
-loc	56599	vmq4_metzli_boss_final_section_border	quests/quest_finaldawn	configs/finaldawn.loc	high	ruling hint; stem vmq4
-loc	56646	vmq4_metzli_exit	quests/quest_finaldawn	configs/finaldawn.loc	high	ruling hint; stem vmq4
-loc	56672	vmq4_metzli_moon_teleport	quests/quest_finaldawn	configs/finaldawn.loc	high	ruling hint; stem vmq4
-loc	56671	vmq4_metzli_sun_teleport	quests/quest_finaldawn	configs/finaldawn.loc	high	ruling hint; stem vmq4
-loc	56729	vmq4_moki_arch01_door01_left	quests/quest_finaldawn	configs/finaldawn.loc	high	ruling hint; stem vmq4
-loc	56730	vmq4_moki_arch01_door01_right	quests/quest_finaldawn	configs/finaldawn.loc	high	ruling hint; stem vmq4
-loc	56733	vmq4_moki_arch01_door02_left	quests/quest_finaldawn	configs/finaldawn.loc	high	ruling hint; stem vmq4
-loc	56734	vmq4_moki_arch01_door02_right	quests/quest_finaldawn	configs/finaldawn.loc	high	ruling hint; stem vmq4
-loc	56735	vmq4_moki_arch02_door02	quests/quest_finaldawn	configs/finaldawn.loc	high	ruling hint; stem vmq4
-loc	56731	vmq4_moki_arch02_door01_left	quests/quest_finaldawn	configs/finaldawn.loc	high	ruling hint; stem vmq4
-loc	56732	vmq4_moki_arch02_door01_right	quests/quest_finaldawn	configs/finaldawn.loc	high	ruling hint; stem vmq4
-loc	56728	vmq4_moki_door_tile_corner_inactive	quests/quest_finaldawn	configs/finaldawn.loc	high	ruling hint; stem vmq4
-loc	56727	vmq4_moki_door_tile_edge_inactive	quests/quest_finaldawn	configs/finaldawn.loc	high	ruling hint; stem vmq4
-loc	56724	vmq4_moki_door_tile_moon_active	quests/quest_finaldawn	configs/finaldawn.loc	high	ruling hint; stem vmq4
-loc	56725	vmq4_moki_door_tile_moon_active_enabled	quests/quest_finaldawn	configs/finaldawn.loc	high	ruling hint; stem vmq4
-loc	56723	vmq4_moki_door_tile_moon_inactive	quests/quest_finaldawn	configs/finaldawn.loc	high	ruling hint; stem vmq4
-loc	56726	vmq4_moki_door_tile_newmoon_inactive	quests/quest_finaldawn	configs/finaldawn.loc	high	ruling hint; stem vmq4
-loc	56721	vmq4_moki_door_tile_sun_active	quests/quest_finaldawn	configs/finaldawn.loc	high	ruling hint; stem vmq4
-loc	56722	vmq4_moki_door_tile_sun_active_enabled	quests/quest_finaldawn	configs/finaldawn.loc	high	ruling hint; stem vmq4
-loc	56720	vmq4_moki_door_tile_sun_inactive	quests/quest_finaldawn	configs/finaldawn.loc	high	ruling hint; stem vmq4
-loc	56676	vmq4_moki_entrance_statue_moon	quests/quest_finaldawn	configs/finaldawn.loc	high	ruling hint; stem vmq4
-loc	56678	vmq4_moki_entrance_statue_moon_activated	quests/quest_finaldawn	configs/finaldawn.loc	high	ruling hint; stem vmq4
-loc	56677	vmq4_moki_entrance_statue_moon_inactive	quests/quest_finaldawn	configs/finaldawn.loc	high	ruling hint; stem vmq4
-loc	56673	vmq4_moki_entrance_statue_sun	quests/quest_finaldawn	configs/finaldawn.loc	high	ruling hint; stem vmq4
-loc	56675	vmq4_moki_entrance_statue_sun_activated	quests/quest_finaldawn	configs/finaldawn.loc	high	ruling hint; stem vmq4
-loc	56674	vmq4_moki_entrance_statue_sun_inactive	quests/quest_finaldawn	configs/finaldawn.loc	high	ruling hint; stem vmq4
-loc	56602	vmq4_moki_memorial_ralos_noop	quests/quest_finaldawn	configs/finaldawn.loc	high	ruling hint; stem vmq4
-loc	56601	vmq4_moki_memorial_ralos_op	quests/quest_finaldawn	configs/finaldawn.loc	high	ruling hint; stem vmq4
-loc	56605	vmq4_moki_memorial_ranul_noop	quests/quest_finaldawn	configs/finaldawn.loc	high	ruling hint; stem vmq4
-loc	56604	vmq4_moki_memorial_ranul_op	quests/quest_finaldawn	configs/finaldawn.loc	high	ruling hint; stem vmq4
-loc	56767	vmq4_moki_pillar01_moon01	quests/quest_finaldawn	configs/finaldawn.loc	high	ruling hint; stem vmq4
-loc	56768	vmq4_moki_pillar01_shape01	quests/quest_finaldawn	configs/finaldawn.loc	high	ruling hint; stem vmq4
-loc	56766	vmq4_moki_pillar01_sun01	quests/quest_finaldawn	configs/finaldawn.loc	high	ruling hint; stem vmq4
-loc	56769	vmq4_moki_pillar02_shape01	quests/quest_finaldawn	configs/finaldawn.loc	high	ruling hint; stem vmq4
-loc	56770	vmq4_moki_pillar03_shape01	quests/quest_finaldawn	configs/finaldawn.loc	high	ruling hint; stem vmq4
-loc	56748	vmq4_moki_rock01_corner03	quests/quest_finaldawn	configs/finaldawn.loc	high	ruling hint; stem vmq4
-loc	56749	vmq4_moki_rock01_corner01	quests/quest_finaldawn	configs/finaldawn.loc	high	ruling hint; stem vmq4
-loc	56747	vmq4_moki_rock01_edge01	quests/quest_finaldawn	configs/finaldawn.loc	high	ruling hint; stem vmq4
-loc	56750	vmq4_moki_rock01_middle01	quests/quest_finaldawn	configs/finaldawn.loc	high	ruling hint; stem vmq4
-loc	56741	vmq4_moki_rubble01_large01	quests/quest_finaldawn	configs/finaldawn.loc	high	ruling hint; stem vmq4
-loc	56742	vmq4_moki_rubble01_medium01	quests/quest_finaldawn	configs/finaldawn.loc	high	ruling hint; stem vmq4
-loc	56743	vmq4_moki_rubble01_small01	quests/quest_finaldawn	configs/finaldawn.loc	high	ruling hint; stem vmq4
-loc	56740	vmq4_moki_short	quests/quest_finaldawn	configs/finaldawn.loc	high	ruling hint; stem vmq4
-loc	56597	vmq4_moki_skeleton_tablet_noop	quests/quest_finaldawn	configs/finaldawn.loc	high	ruling hint; stem vmq4
-loc	56596	vmq4_moki_skeleton_tablet_op	quests/quest_finaldawn	configs/finaldawn.loc	high	ruling hint; stem vmq4
-loc	56744	vmq4_moki_stalagmite_rock01_default01	quests/quest_finaldawn	configs/finaldawn.loc	high	ruling hint; stem vmq4
-loc	56745	vmq4_moki_stalagmite_rock01_default02	quests/quest_finaldawn	configs/finaldawn.loc	high	ruling hint; stem vmq4
-loc	56746	vmq4_moki_stalagmite_rock01_falloff01	quests/quest_finaldawn	configs/finaldawn.loc	high	ruling hint; stem vmq4
-loc	56760	vmq4_moki_steps_corner01	quests/quest_finaldawn	configs/finaldawn.loc	high	ruling hint; stem vmq4
-loc	56763	vmq4_moki_steps_corner02	quests/quest_finaldawn	configs/finaldawn.loc	high	ruling hint; stem vmq4
-loc	56761	vmq4_moki_steps_corner01_dark01	quests/quest_finaldawn	configs/finaldawn.loc	high	ruling hint; stem vmq4
-loc	56762	vmq4_moki_steps_corner01_dark02	quests/quest_finaldawn	configs/finaldawn.loc	high	ruling hint; stem vmq4
-loc	56764	vmq4_moki_steps_corner02_dark01	quests/quest_finaldawn	configs/finaldawn.loc	high	ruling hint; stem vmq4
-loc	56765	vmq4_moki_steps_corner02_dark02	quests/quest_finaldawn	configs/finaldawn.loc	high	ruling hint; stem vmq4
-loc	56757	vmq4_moki_steps_default01	quests/quest_finaldawn	configs/finaldawn.loc	high	ruling hint; stem vmq4
-loc	56758	vmq4_moki_steps_default01_dark01	quests/quest_finaldawn	configs/finaldawn.loc	high	ruling hint; stem vmq4
-loc	56759	vmq4_moki_steps_default01_dark02	quests/quest_finaldawn	configs/finaldawn.loc	high	ruling hint; stem vmq4
-loc	56738	vmq4_moki_tall	quests/quest_finaldawn	configs/finaldawn.loc	high	ruling hint; stem vmq4
-loc	56736	vmq4_moki_tall_arch01	quests/quest_finaldawn	configs/finaldawn.loc	high	ruling hint; stem vmq4
-loc	56737	vmq4_moki_tall_arch01_darker	quests/quest_finaldawn	configs/finaldawn.loc	high	ruling hint; stem vmq4
-loc	56739	vmq4_moki_tall_darker	quests/quest_finaldawn	configs/finaldawn.loc	high	ruling hint; stem vmq4
-loc	56751	vmq4_moki_temple_tall_pillar	quests/quest_finaldawn	configs/finaldawn.loc	high	ruling hint; stem vmq4
-loc	56709	vmq4_moon_puzzle_brazier_unlit	quests/quest_finaldawn	configs/finaldawn.loc	high	ruling hint; stem vmq4
-loc	56710	vmq4_moon_puzzle_brazier_lit	quests/quest_finaldawn	configs/finaldawn.loc	high	ruling hint; stem vmq4
-loc	56707	vmq4_moon_puzzle_fire_1	quests/quest_finaldawn	configs/finaldawn.loc	high	ruling hint; stem vmq4
-loc	56708	vmq4_moon_puzzle_fire_2	quests/quest_finaldawn	configs/finaldawn.loc	high	ruling hint; stem vmq4
-loc	56697	vmq4_moon_puzzle_old_tools	quests/quest_finaldawn	configs/finaldawn.loc	high	ruling hint; stem vmq4
-loc	56699	vmq4_moon_puzzle_old_tools_noop	quests/quest_finaldawn	configs/finaldawn.loc	high	ruling hint; stem vmq4
-loc	56698	vmq4_moon_puzzle_old_tools_op	quests/quest_finaldawn	configs/finaldawn.loc	high	ruling hint; stem vmq4
-loc	56700	vmq4_moon_puzzle_platform_1	quests/quest_finaldawn	configs/finaldawn.loc	high	ruling hint; stem vmq4
-loc	56703	vmq4_moon_puzzle_platform_2	quests/quest_finaldawn	configs/finaldawn.loc	high	ruling hint; stem vmq4
-loc	56702	vmq4_moon_puzzle_platform_1_noops	quests/quest_finaldawn	configs/finaldawn.loc	high	ruling hint; stem vmq4
-loc	56701	vmq4_moon_puzzle_platform_1_ops	quests/quest_finaldawn	configs/finaldawn.loc	high	ruling hint; stem vmq4
-loc	56705	vmq4_moon_puzzle_platform_2_noops	quests/quest_finaldawn	configs/finaldawn.loc	high	ruling hint; stem vmq4
-loc	56704	vmq4_moon_puzzle_platform_2_ops	quests/quest_finaldawn	configs/finaldawn.loc	high	ruling hint; stem vmq4
-loc	56693	vmq4_moon_puzzle_root	quests/quest_finaldawn	configs/finaldawn.loc	high	ruling hint; stem vmq4
-loc	56696	vmq4_moon_puzzle_root_empty	quests/quest_finaldawn	configs/finaldawn.loc	high	ruling hint; stem vmq4
-loc	56695	vmq4_moon_puzzle_root_noops	quests/quest_finaldawn	configs/finaldawn.loc	high	ruling hint; stem vmq4
-loc	56694	vmq4_moon_puzzle_root_ops	quests/quest_finaldawn	configs/finaldawn.loc	high	ruling hint; stem vmq4
-loc	56690	vmq4_moon_puzzle_statue	quests/quest_finaldawn	configs/finaldawn.loc	high	ruling hint; stem vmq4
-loc	56691	vmq4_moon_puzzle_statue_noops	quests/quest_finaldawn	configs/finaldawn.loc	high	ruling hint; stem vmq4
-loc	56692	vmq4_moon_puzzle_statue_ops	quests/quest_finaldawn	configs/finaldawn.loc	high	ruling hint; stem vmq4
-loc	56515	vmq4_potted01_fan03	quests/quest_finaldawn	configs/finaldawn.loc	high	ruling hint; stem vmq4
-loc	56630	vmq4_queen_throne	quests/quest_finaldawn	configs/finaldawn.loc	high	ruling hint; stem vmq4
-loc	56631	vmq4_queen_throne_vis	quests/quest_finaldawn	configs/finaldawn.loc	high	ruling hint; stem vmq4
-loc	56756	vmq4_rope_shortcut_mid	quests/quest_finaldawn	configs/finaldawn.loc	high	ruling hint; stem vmq4
-loc	56687	vmq4_sun_altar	quests/quest_finaldawn	configs/finaldawn.loc	high	ruling hint; stem vmq4
-loc	56689	vmq4_sun_altar_noops	quests/quest_finaldawn	configs/finaldawn.loc	high	ruling hint; stem vmq4
-loc	56688	vmq4_sun_altar_ops	quests/quest_finaldawn	configs/finaldawn.loc	high	ruling hint; stem vmq4
-loc	56679	vmq4_sun_puzzle_statue	quests/quest_finaldawn	configs/finaldawn.loc	high	ruling hint; stem vmq4
-loc	56680	vmq4_sun_puzzle_statue_noops	quests/quest_finaldawn	configs/finaldawn.loc	high	ruling hint; stem vmq4
-loc	56681	vmq4_sun_puzzle_statue_ops	quests/quest_finaldawn	configs/finaldawn.loc	high	ruling hint; stem vmq4
-loc	56682	vmq4_sun_puzzle_urn	quests/quest_finaldawn	configs/finaldawn.loc	high	ruling hint; stem vmq4
-loc	56685	vmq4_sun_puzzle_urn_empty	quests/quest_finaldawn	configs/finaldawn.loc	high	ruling hint; stem vmq4
-loc	56684	vmq4_sun_puzzle_urn_noop	quests/quest_finaldawn	configs/finaldawn.loc	high	ruling hint; stem vmq4
-loc	56683	vmq4_sun_puzzle_urn_op	quests/quest_finaldawn	configs/finaldawn.loc	high	ruling hint; stem vmq4
-loc	56686	vmq4_sun_puzzle_urn_smashed	quests/quest_finaldawn	configs/finaldawn.loc	high	ruling hint; stem vmq4
-loc	56771	vmq4_sun_urn01	quests/quest_finaldawn	configs/finaldawn.loc	high	ruling hint; stem vmq4
-loc	56772	vmq4_sun_urn02_broken01	quests/quest_finaldawn	configs/finaldawn.loc	high	ruling hint; stem vmq4
-loc	56773	vmq4_sun_urn03_broken01	quests/quest_finaldawn	configs/finaldawn.loc	high	ruling hint; stem vmq4
-loc	56774	vmq4_sun_urn04_broken01	quests/quest_finaldawn	configs/finaldawn.loc	high	ruling hint; stem vmq4
-loc	56775	vmq4_sun_urn05_broken01	quests/quest_finaldawn	configs/finaldawn.loc	high	ruling hint; stem vmq4
-loc	56535	vmq4_temple_bed_with_key_1_op	quests/quest_finaldawn	configs/finaldawn.loc	high	ruling hint; stem vmq4
-loc	56536	vmq4_temple_bed_with_key_no_op	quests/quest_finaldawn	configs/finaldawn.loc	high	ruling hint; stem vmq4
-loc	56530	vmq4_temple_canvas_draw_1_closed	quests/quest_finaldawn	configs/finaldawn.loc	high	ruling hint; stem vmq4
-loc	56532	vmq4_temple_canvas_draw_1_open	quests/quest_finaldawn	configs/finaldawn.loc	high	ruling hint; stem vmq4
-loc	56531	vmq4_temple_canvas_draw_2_closed	quests/quest_finaldawn	configs/finaldawn.loc	high	ruling hint; stem vmq4
-loc	56490	vmq4_teumo_basement_barrel_1	quests/quest_finaldawn	configs/finaldawn.loc	high	ruling hint; stem vmq4
-loc	56491	vmq4_teumo_basement_barrel_2	quests/quest_finaldawn	configs/finaldawn.loc	high	ruling hint; stem vmq4
-loc	56492	vmq4_teumo_basement_barrel_3	quests/quest_finaldawn	configs/finaldawn.loc	high	ruling hint; stem vmq4
-loc	56493	vmq4_teumo_basement_barrel_4	quests/quest_finaldawn	configs/finaldawn.loc	high	ruling hint; stem vmq4
-loc	56494	vmq4_teumo_basement_barrel_5	quests/quest_finaldawn	configs/finaldawn.loc	high	ruling hint; stem vmq4
-loc	56495	vmq4_teumo_basement_barrel	quests/quest_finaldawn	configs/finaldawn.loc	high	ruling hint; stem vmq4
-loc	56497	vmq4_teumo_basement_fire_lit	quests/quest_finaldawn	configs/finaldawn.loc	high	ruling hint; stem vmq4
-loc	56496	vmq4_teumo_basement_fire_out	quests/quest_finaldawn	configs/finaldawn.loc	high	ruling hint; stem vmq4
-loc	56480	vmq4_teumo_basement_secret_passage_open	quests/quest_finaldawn	configs/finaldawn.loc	high	ruling hint; stem vmq4
-loc	56478	vmq4_teumo_basement_secret_passage_entry	quests/quest_finaldawn	configs/finaldawn.loc	high	ruling hint; stem vmq4
-loc	56484	vmq4_teumo_basement_secret_passage_exit	quests/quest_finaldawn	configs/finaldawn.loc	high	ruling hint; stem vmq4
-loc	56485	vmq4_teumo_basement_secret_passage_exit_no_ops	quests/quest_finaldawn	configs/finaldawn.loc	high	ruling hint; stem vmq4
-loc	56486	vmq4_teumo_basement_secret_passage_exit_ops	quests/quest_finaldawn	configs/finaldawn.loc	high	ruling hint; stem vmq4
-loc	56483	vmq4_teumo_basement_secret_passage_hole	quests/quest_finaldawn	configs/finaldawn.loc	high	ruling hint; stem vmq4
-loc	56479	vmq4_teumo_basement_secret_passage_opened	quests/quest_finaldawn	configs/finaldawn.loc	high	ruling hint; stem vmq4
-loc	56487	vmq4_teumo_basement_shelf	quests/quest_finaldawn	configs/finaldawn.loc	high	ruling hint; stem vmq4
-loc	56475	vmq4_teumo_house_door	quests/quest_finaldawn	configs/finaldawn.loc	high	ruling hint; stem vmq4
-loc	56706	vmq4_trap_emitter01_fire01	quests/quest_finaldawn	configs/finaldawn.loc	high	ruling hint; stem vmq4
-loc	32000	vorkath_acid	minigames/minigame_vorkath	configs/vorkath.loc	medium	stem vorkath
-loc	60926	voros_cliff_shortcut_middle	areas/area_vampyrium	configs/vampyrium.loc	medium	placed area_vampyrium
-loc	60924	voros_rockslide02_shortcut_down_big	areas/area_vampyrium	configs/vampyrium.loc	medium	placed area_vampyrium
-loc	60921	voros_rockslide02_shortcut_up	areas/area_vampyrium	configs/vampyrium.loc	medium	placed area_vampyrium
-loc	61144	voros_waterfall01_foam01	areas/area_vampyrium	configs/vampyrium.loc	medium	placed area_vampyrium
-loc	35935	w_ardougnedoubledoorl_noop	areas/area_ardougne_west	configs/ardougne_west.loc	medium	stem w_ardougne west Ardougne doors
-loc	35936	w_ardougnedoubledoorr_noop	areas/area_ardougne_west	configs/ardougne_west.loc	medium	stem w_ardougne west Ardougne doors
-loc	11656	waa_cavewall_skullhole	areas/area_morytania_underground	configs/morytania_underground.loc	medium	placed morytania underground
-loc	11658	waa_spikes_1	areas/area_morytania_underground	configs/morytania_underground.loc	medium	placed morytania underground
-loc	11659	waa_spikes_2	areas/area_morytania_underground	configs/morytania_underground.loc	medium	placed morytania underground
-loc	11660	waa_spikes_3	areas/area_morytania_underground	configs/morytania_underground.loc	medium	placed morytania underground
+loc	54499	vmq3_ruins_wall_clue_earth_op	quests/quest_heartofdarkness	heartofdarkness.loc	high	ruling hint; stem vmq3
+loc	54494	vmq3_ruins_wall_clue_fire_noop	quests/quest_heartofdarkness	heartofdarkness.loc	high	ruling hint; stem vmq3
+loc	54493	vmq3_ruins_wall_clue_fire_op	quests/quest_heartofdarkness	heartofdarkness.loc	high	ruling hint; stem vmq3
+loc	54496	vmq3_ruins_wall_clue_water_noop	quests/quest_heartofdarkness	heartofdarkness.loc	high	ruling hint; stem vmq3
+loc	54495	vmq3_ruins_wall_clue_water_op	quests/quest_heartofdarkness	heartofdarkness.loc	high	ruling hint; stem vmq3
+loc	54506	vmq3_ruins_wall_lever_off	quests/quest_heartofdarkness	heartofdarkness.loc	high	ruling hint; stem vmq3
+loc	54507	vmq3_ruins_wall_lever_on	quests/quest_heartofdarkness	heartofdarkness.loc	high	ruling hint; stem vmq3
+loc	54460	vmq3_ruins_water_statue_broken	quests/quest_heartofdarkness	heartofdarkness.loc	high	ruling hint; stem vmq3
+loc	54462	vmq3_ruins_water_statue_icon	quests/quest_heartofdarkness	heartofdarkness.loc	high	ruling hint; stem vmq3
+loc	54464	vmq3_ruins_water_statue_icon_lit	quests/quest_heartofdarkness	heartofdarkness.loc	high	ruling hint; stem vmq3
+loc	54461	vmq3_ruins_water_statue_icon_inspect	quests/quest_heartofdarkness	heartofdarkness.loc	high	ruling hint; stem vmq3
+loc	54463	vmq3_ruins_water_statue_icon_noop	quests/quest_heartofdarkness	heartofdarkness.loc	high	ruling hint; stem vmq3
+loc	54483	vmq3_ruins_water_urn_empty	quests/quest_heartofdarkness	heartofdarkness.loc	high	ruling hint; stem vmq3
+loc	55357	vmq3_ruins_water_urn	quests/quest_heartofdarkness	heartofdarkness.loc	high	ruling hint; stem vmq3
+loc	54482	vmq3_ruins_water_urn_noop	quests/quest_heartofdarkness	heartofdarkness.loc	high	ruling hint; stem vmq3
+loc	54481	vmq3_ruins_water_urn_op	quests/quest_heartofdarkness	heartofdarkness.loc	high	ruling hint; stem vmq3
+loc	56915	vmq3_temple_cultist_pedestal	quests/quest_heartofdarkness	heartofdarkness.loc	high	ruling hint; stem vmq3
+loc	56916	vmq3_temple_cultist_pedestal_vis	quests/quest_heartofdarkness	heartofdarkness.loc	high	ruling hint; stem vmq3
+loc	54368	vmq3_tower_bars	quests/quest_heartofdarkness	heartofdarkness.loc	high	ruling hint; stem vmq3
+loc	54373	vmq3_tower_chest_book_open	quests/quest_heartofdarkness	heartofdarkness.loc	high	ruling hint; stem vmq3
+loc	54375	vmq3_tower_chest_direction_open	quests/quest_heartofdarkness	heartofdarkness.loc	high	ruling hint; stem vmq3
+loc	54377	vmq3_tower_chest_letters_open	quests/quest_heartofdarkness	heartofdarkness.loc	high	ruling hint; stem vmq3
+loc	54378	vmq3_tower_crate_bandages_5	quests/quest_heartofdarkness	heartofdarkness.loc	high	ruling hint; stem vmq3
+loc	54379	vmq3_tower_crate_bandages_4	quests/quest_heartofdarkness	heartofdarkness.loc	high	ruling hint; stem vmq3
+loc	54380	vmq3_tower_crate_bandages_3	quests/quest_heartofdarkness	heartofdarkness.loc	high	ruling hint; stem vmq3
+loc	54381	vmq3_tower_crate_bandages_2	quests/quest_heartofdarkness	heartofdarkness.loc	high	ruling hint; stem vmq3
+loc	54382	vmq3_tower_crate_bandages_1	quests/quest_heartofdarkness	heartofdarkness.loc	high	ruling hint; stem vmq3
+loc	54383	vmq3_tower_crate_bandages_empty	quests/quest_heartofdarkness	heartofdarkness.loc	high	ruling hint; stem vmq3
+loc	54367	vmq3_tower_door_open	quests/quest_heartofdarkness	heartofdarkness.loc	high	ruling hint; stem vmq3
+loc	54364	vmq3_tower_door_locked_1op	quests/quest_heartofdarkness	heartofdarkness.loc	high	ruling hint; stem vmq3
+loc	54365	vmq3_tower_door_locked_2op	quests/quest_heartofdarkness	heartofdarkness.loc	high	ruling hint; stem vmq3
+loc	54366	vmq3_tower_door_noop	quests/quest_heartofdarkness	heartofdarkness.loc	high	ruling hint; stem vmq3
+loc	54370	vmq3_tower_stairs_exit	quests/quest_heartofdarkness	heartofdarkness.loc	high	ruling hint; stem vmq3
+loc	54371	vmq3_tower_stairs_exit_top	quests/quest_heartofdarkness	heartofdarkness.loc	high	ruling hint; stem vmq3
+loc	56517	vmq4_bucket_wooden01	quests/quest_finaldawn	finaldawn.loc	high	ruling hint; stem vmq4
+loc	56516	vmq4_chair_wooden01	quests/quest_finaldawn	finaldawn.loc	high	ruling hint; stem vmq4
+loc	56500	vmq4_civitas_janus_window_open	quests/quest_finaldawn	finaldawn.loc	high	ruling hint; stem vmq4
+loc	56501	vmq4_civitas_janus_window_closed	quests/quest_finaldawn	finaldawn.loc	high	ruling hint; stem vmq4
+loc	56505	vmq4_civitas_janus_window_decoy	quests/quest_finaldawn	finaldawn.loc	high	ruling hint; stem vmq4
+loc	56506	vmq4_civitas_janus_window_decoy_with_op	quests/quest_finaldawn	finaldawn.loc	high	ruling hint; stem vmq4
+loc	56499	vmq4_civitas_janus_window_loose	quests/quest_finaldawn	finaldawn.loc	high	ruling hint; stem vmq4
+loc	56502	vmq4_civitas_janus_window_shutters	quests/quest_finaldawn	finaldawn.loc	high	ruling hint; stem vmq4
+loc	56503	vmq4_civitas_janus_window_shutters_closed	quests/quest_finaldawn	finaldawn.loc	high	ruling hint; stem vmq4
+loc	56504	vmq4_civitas_janus_window_shutters_open	quests/quest_finaldawn	finaldawn.loc	high	ruling hint; stem vmq4
+loc	56638	vmq4_crypt_assault_fire	quests/quest_finaldawn	finaldawn.loc	high	ruling hint; stem vmq4
+loc	56661	vmq4_crypt_ennius_exit	quests/quest_finaldawn	finaldawn.loc	high	ruling hint; stem vmq4
+loc	56662	vmq4_crypt_ennius_itzla_blockage	quests/quest_finaldawn	finaldawn.loc	high	ruling hint; stem vmq4
+loc	56648	vmq4_crypt_lift_active	quests/quest_finaldawn	finaldawn.loc	high	ruling hint; stem vmq4
+loc	56649	vmq4_crypt_lift_inactive	quests/quest_finaldawn	finaldawn.loc	high	ruling hint; stem vmq4
+loc	56652	vmq4_crypt_lift_surface_noop	quests/quest_finaldawn	finaldawn.loc	high	ruling hint; stem vmq4
+loc	56651	vmq4_crypt_lift_surface_op	quests/quest_finaldawn	finaldawn.loc	high	ruling hint; stem vmq4
+loc	56718	vmq4_crypt_log_balance_1	quests/quest_finaldawn	finaldawn.loc	high	ruling hint; stem vmq4
+loc	56719	vmq4_crypt_log_balance_2	quests/quest_finaldawn	finaldawn.loc	high	ruling hint; stem vmq4
+loc	56639	vmq4_crypt_of_tonali_door_1	quests/quest_finaldawn	finaldawn.loc	high	ruling hint; stem vmq4
+loc	56640	vmq4_crypt_of_tonali_door_open01	quests/quest_finaldawn	finaldawn.loc	high	ruling hint; stem vmq4
+loc	56641	vmq4_crypt_of_tonali_door_open02	quests/quest_finaldawn	finaldawn.loc	high	ruling hint; stem vmq4
+loc	56637	vmq4_crypt_of_tonali_exit	quests/quest_finaldawn	finaldawn.loc	high	ruling hint; stem vmq4
+loc	56668	vmq4_crypt_stairs_wide_top_noop	quests/quest_finaldawn	finaldawn.loc	high	ruling hint; stem vmq4
+loc	56472	vmq4_janus_house_empty_pot	quests/quest_finaldawn	finaldawn.loc	high	ruling hint; stem vmq4
+loc	56473	vmq4_janus_house_empty_pot_noop	quests/quest_finaldawn	finaldawn.loc	high	ruling hint; stem vmq4
+loc	56470	vmq4_janus_house_plant	quests/quest_finaldawn	finaldawn.loc	high	ruling hint; stem vmq4
+loc	56471	vmq4_janus_house_plant_noop	quests/quest_finaldawn	finaldawn.loc	high	ruling hint; stem vmq4
+loc	56624	vmq4_keystone	quests/quest_finaldawn	finaldawn.loc	high	ruling hint; stem vmq4
+loc	56625	vmq4_keystone_broken01	quests/quest_finaldawn	finaldawn.loc	high	ruling hint; stem vmq4
+loc	56626	vmq4_keystone_broken02	quests/quest_finaldawn	finaldawn.loc	high	ruling hint; stem vmq4
+loc	56627	vmq4_keystone_broken03	quests/quest_finaldawn	finaldawn.loc	high	ruling hint; stem vmq4
+loc	56628	vmq4_keystone_broken04	quests/quest_finaldawn	finaldawn.loc	high	ruling hint; stem vmq4
+loc	56629	vmq4_keystone_broken05	quests/quest_finaldawn	finaldawn.loc	high	ruling hint; stem vmq4
+loc	56621	vmq4_keystone_chamber_entrance_open	quests/quest_finaldawn	finaldawn.loc	high	ruling hint; stem vmq4
+loc	56623	vmq4_keystone_chamber_escape	quests/quest_finaldawn	finaldawn.loc	high	ruling hint; stem vmq4
+loc	56622	vmq4_keystone_chamber_exit	quests/quest_finaldawn	finaldawn.loc	high	ruling hint; stem vmq4
+loc	56752	vmq4_log_balance_01	quests/quest_finaldawn	finaldawn.loc	high	ruling hint; stem vmq4
+loc	56753	vmq4_log_balance_02	quests/quest_finaldawn	finaldawn.loc	high	ruling hint; stem vmq4
+loc	56754	vmq4_log_balance_03	quests/quest_finaldawn	finaldawn.loc	high	ruling hint; stem vmq4
+loc	56755	vmq4_log_balance_04	quests/quest_finaldawn	finaldawn.loc	high	ruling hint; stem vmq4
+loc	56599	vmq4_metzli_boss_final_section_border	quests/quest_finaldawn	finaldawn.loc	high	ruling hint; stem vmq4
+loc	56646	vmq4_metzli_exit	quests/quest_finaldawn	finaldawn.loc	high	ruling hint; stem vmq4
+loc	56672	vmq4_metzli_moon_teleport	quests/quest_finaldawn	finaldawn.loc	high	ruling hint; stem vmq4
+loc	56671	vmq4_metzli_sun_teleport	quests/quest_finaldawn	finaldawn.loc	high	ruling hint; stem vmq4
+loc	56729	vmq4_moki_arch01_door01_left	quests/quest_finaldawn	finaldawn.loc	high	ruling hint; stem vmq4
+loc	56730	vmq4_moki_arch01_door01_right	quests/quest_finaldawn	finaldawn.loc	high	ruling hint; stem vmq4
+loc	56733	vmq4_moki_arch01_door02_left	quests/quest_finaldawn	finaldawn.loc	high	ruling hint; stem vmq4
+loc	56734	vmq4_moki_arch01_door02_right	quests/quest_finaldawn	finaldawn.loc	high	ruling hint; stem vmq4
+loc	56735	vmq4_moki_arch02_door02	quests/quest_finaldawn	finaldawn.loc	high	ruling hint; stem vmq4
+loc	56731	vmq4_moki_arch02_door01_left	quests/quest_finaldawn	finaldawn.loc	high	ruling hint; stem vmq4
+loc	56732	vmq4_moki_arch02_door01_right	quests/quest_finaldawn	finaldawn.loc	high	ruling hint; stem vmq4
+loc	56728	vmq4_moki_door_tile_corner_inactive	quests/quest_finaldawn	finaldawn.loc	high	ruling hint; stem vmq4
+loc	56727	vmq4_moki_door_tile_edge_inactive	quests/quest_finaldawn	finaldawn.loc	high	ruling hint; stem vmq4
+loc	56724	vmq4_moki_door_tile_moon_active	quests/quest_finaldawn	finaldawn.loc	high	ruling hint; stem vmq4
+loc	56725	vmq4_moki_door_tile_moon_active_enabled	quests/quest_finaldawn	finaldawn.loc	high	ruling hint; stem vmq4
+loc	56723	vmq4_moki_door_tile_moon_inactive	quests/quest_finaldawn	finaldawn.loc	high	ruling hint; stem vmq4
+loc	56726	vmq4_moki_door_tile_newmoon_inactive	quests/quest_finaldawn	finaldawn.loc	high	ruling hint; stem vmq4
+loc	56721	vmq4_moki_door_tile_sun_active	quests/quest_finaldawn	finaldawn.loc	high	ruling hint; stem vmq4
+loc	56722	vmq4_moki_door_tile_sun_active_enabled	quests/quest_finaldawn	finaldawn.loc	high	ruling hint; stem vmq4
+loc	56720	vmq4_moki_door_tile_sun_inactive	quests/quest_finaldawn	finaldawn.loc	high	ruling hint; stem vmq4
+loc	56676	vmq4_moki_entrance_statue_moon	quests/quest_finaldawn	finaldawn.loc	high	ruling hint; stem vmq4
+loc	56678	vmq4_moki_entrance_statue_moon_activated	quests/quest_finaldawn	finaldawn.loc	high	ruling hint; stem vmq4
+loc	56677	vmq4_moki_entrance_statue_moon_inactive	quests/quest_finaldawn	finaldawn.loc	high	ruling hint; stem vmq4
+loc	56673	vmq4_moki_entrance_statue_sun	quests/quest_finaldawn	finaldawn.loc	high	ruling hint; stem vmq4
+loc	56675	vmq4_moki_entrance_statue_sun_activated	quests/quest_finaldawn	finaldawn.loc	high	ruling hint; stem vmq4
+loc	56674	vmq4_moki_entrance_statue_sun_inactive	quests/quest_finaldawn	finaldawn.loc	high	ruling hint; stem vmq4
+loc	56602	vmq4_moki_memorial_ralos_noop	quests/quest_finaldawn	finaldawn.loc	high	ruling hint; stem vmq4
+loc	56601	vmq4_moki_memorial_ralos_op	quests/quest_finaldawn	finaldawn.loc	high	ruling hint; stem vmq4
+loc	56605	vmq4_moki_memorial_ranul_noop	quests/quest_finaldawn	finaldawn.loc	high	ruling hint; stem vmq4
+loc	56604	vmq4_moki_memorial_ranul_op	quests/quest_finaldawn	finaldawn.loc	high	ruling hint; stem vmq4
+loc	56767	vmq4_moki_pillar01_moon01	quests/quest_finaldawn	finaldawn.loc	high	ruling hint; stem vmq4
+loc	56768	vmq4_moki_pillar01_shape01	quests/quest_finaldawn	finaldawn.loc	high	ruling hint; stem vmq4
+loc	56766	vmq4_moki_pillar01_sun01	quests/quest_finaldawn	finaldawn.loc	high	ruling hint; stem vmq4
+loc	56769	vmq4_moki_pillar02_shape01	quests/quest_finaldawn	finaldawn.loc	high	ruling hint; stem vmq4
+loc	56770	vmq4_moki_pillar03_shape01	quests/quest_finaldawn	finaldawn.loc	high	ruling hint; stem vmq4
+loc	56748	vmq4_moki_rock01_corner03	quests/quest_finaldawn	finaldawn.loc	high	ruling hint; stem vmq4
+loc	56749	vmq4_moki_rock01_corner01	quests/quest_finaldawn	finaldawn.loc	high	ruling hint; stem vmq4
+loc	56747	vmq4_moki_rock01_edge01	quests/quest_finaldawn	finaldawn.loc	high	ruling hint; stem vmq4
+loc	56750	vmq4_moki_rock01_middle01	quests/quest_finaldawn	finaldawn.loc	high	ruling hint; stem vmq4
+loc	56741	vmq4_moki_rubble01_large01	quests/quest_finaldawn	finaldawn.loc	high	ruling hint; stem vmq4
+loc	56742	vmq4_moki_rubble01_medium01	quests/quest_finaldawn	finaldawn.loc	high	ruling hint; stem vmq4
+loc	56743	vmq4_moki_rubble01_small01	quests/quest_finaldawn	finaldawn.loc	high	ruling hint; stem vmq4
+loc	56740	vmq4_moki_short	quests/quest_finaldawn	finaldawn.loc	high	ruling hint; stem vmq4
+loc	56597	vmq4_moki_skeleton_tablet_noop	quests/quest_finaldawn	finaldawn.loc	high	ruling hint; stem vmq4
+loc	56596	vmq4_moki_skeleton_tablet_op	quests/quest_finaldawn	finaldawn.loc	high	ruling hint; stem vmq4
+loc	56744	vmq4_moki_stalagmite_rock01_default01	quests/quest_finaldawn	finaldawn.loc	high	ruling hint; stem vmq4
+loc	56745	vmq4_moki_stalagmite_rock01_default02	quests/quest_finaldawn	finaldawn.loc	high	ruling hint; stem vmq4
+loc	56746	vmq4_moki_stalagmite_rock01_falloff01	quests/quest_finaldawn	finaldawn.loc	high	ruling hint; stem vmq4
+loc	56760	vmq4_moki_steps_corner01	quests/quest_finaldawn	finaldawn.loc	high	ruling hint; stem vmq4
+loc	56763	vmq4_moki_steps_corner02	quests/quest_finaldawn	finaldawn.loc	high	ruling hint; stem vmq4
+loc	56761	vmq4_moki_steps_corner01_dark01	quests/quest_finaldawn	finaldawn.loc	high	ruling hint; stem vmq4
+loc	56762	vmq4_moki_steps_corner01_dark02	quests/quest_finaldawn	finaldawn.loc	high	ruling hint; stem vmq4
+loc	56764	vmq4_moki_steps_corner02_dark01	quests/quest_finaldawn	finaldawn.loc	high	ruling hint; stem vmq4
+loc	56765	vmq4_moki_steps_corner02_dark02	quests/quest_finaldawn	finaldawn.loc	high	ruling hint; stem vmq4
+loc	56757	vmq4_moki_steps_default01	quests/quest_finaldawn	finaldawn.loc	high	ruling hint; stem vmq4
+loc	56758	vmq4_moki_steps_default01_dark01	quests/quest_finaldawn	finaldawn.loc	high	ruling hint; stem vmq4
+loc	56759	vmq4_moki_steps_default01_dark02	quests/quest_finaldawn	finaldawn.loc	high	ruling hint; stem vmq4
+loc	56738	vmq4_moki_tall	quests/quest_finaldawn	finaldawn.loc	high	ruling hint; stem vmq4
+loc	56736	vmq4_moki_tall_arch01	quests/quest_finaldawn	finaldawn.loc	high	ruling hint; stem vmq4
+loc	56737	vmq4_moki_tall_arch01_darker	quests/quest_finaldawn	finaldawn.loc	high	ruling hint; stem vmq4
+loc	56739	vmq4_moki_tall_darker	quests/quest_finaldawn	finaldawn.loc	high	ruling hint; stem vmq4
+loc	56751	vmq4_moki_temple_tall_pillar	quests/quest_finaldawn	finaldawn.loc	high	ruling hint; stem vmq4
+loc	56709	vmq4_moon_puzzle_brazier_unlit	quests/quest_finaldawn	finaldawn.loc	high	ruling hint; stem vmq4
+loc	56710	vmq4_moon_puzzle_brazier_lit	quests/quest_finaldawn	finaldawn.loc	high	ruling hint; stem vmq4
+loc	56707	vmq4_moon_puzzle_fire_1	quests/quest_finaldawn	finaldawn.loc	high	ruling hint; stem vmq4
+loc	56708	vmq4_moon_puzzle_fire_2	quests/quest_finaldawn	finaldawn.loc	high	ruling hint; stem vmq4
+loc	56697	vmq4_moon_puzzle_old_tools	quests/quest_finaldawn	finaldawn.loc	high	ruling hint; stem vmq4
+loc	56699	vmq4_moon_puzzle_old_tools_noop	quests/quest_finaldawn	finaldawn.loc	high	ruling hint; stem vmq4
+loc	56698	vmq4_moon_puzzle_old_tools_op	quests/quest_finaldawn	finaldawn.loc	high	ruling hint; stem vmq4
+loc	56700	vmq4_moon_puzzle_platform_1	quests/quest_finaldawn	finaldawn.loc	high	ruling hint; stem vmq4
+loc	56703	vmq4_moon_puzzle_platform_2	quests/quest_finaldawn	finaldawn.loc	high	ruling hint; stem vmq4
+loc	56702	vmq4_moon_puzzle_platform_1_noops	quests/quest_finaldawn	finaldawn.loc	high	ruling hint; stem vmq4
+loc	56701	vmq4_moon_puzzle_platform_1_ops	quests/quest_finaldawn	finaldawn.loc	high	ruling hint; stem vmq4
+loc	56705	vmq4_moon_puzzle_platform_2_noops	quests/quest_finaldawn	finaldawn.loc	high	ruling hint; stem vmq4
+loc	56704	vmq4_moon_puzzle_platform_2_ops	quests/quest_finaldawn	finaldawn.loc	high	ruling hint; stem vmq4
+loc	56693	vmq4_moon_puzzle_root	quests/quest_finaldawn	finaldawn.loc	high	ruling hint; stem vmq4
+loc	56696	vmq4_moon_puzzle_root_empty	quests/quest_finaldawn	finaldawn.loc	high	ruling hint; stem vmq4
+loc	56695	vmq4_moon_puzzle_root_noops	quests/quest_finaldawn	finaldawn.loc	high	ruling hint; stem vmq4
+loc	56694	vmq4_moon_puzzle_root_ops	quests/quest_finaldawn	finaldawn.loc	high	ruling hint; stem vmq4
+loc	56690	vmq4_moon_puzzle_statue	quests/quest_finaldawn	finaldawn.loc	high	ruling hint; stem vmq4
+loc	56691	vmq4_moon_puzzle_statue_noops	quests/quest_finaldawn	finaldawn.loc	high	ruling hint; stem vmq4
+loc	56692	vmq4_moon_puzzle_statue_ops	quests/quest_finaldawn	finaldawn.loc	high	ruling hint; stem vmq4
+loc	56515	vmq4_potted01_fan03	quests/quest_finaldawn	finaldawn.loc	high	ruling hint; stem vmq4
+loc	56630	vmq4_queen_throne	quests/quest_finaldawn	finaldawn.loc	high	ruling hint; stem vmq4
+loc	56631	vmq4_queen_throne_vis	quests/quest_finaldawn	finaldawn.loc	high	ruling hint; stem vmq4
+loc	56756	vmq4_rope_shortcut_mid	quests/quest_finaldawn	finaldawn.loc	high	ruling hint; stem vmq4
+loc	56687	vmq4_sun_altar	quests/quest_finaldawn	finaldawn.loc	high	ruling hint; stem vmq4
+loc	56689	vmq4_sun_altar_noops	quests/quest_finaldawn	finaldawn.loc	high	ruling hint; stem vmq4
+loc	56688	vmq4_sun_altar_ops	quests/quest_finaldawn	finaldawn.loc	high	ruling hint; stem vmq4
+loc	56679	vmq4_sun_puzzle_statue	quests/quest_finaldawn	finaldawn.loc	high	ruling hint; stem vmq4
+loc	56680	vmq4_sun_puzzle_statue_noops	quests/quest_finaldawn	finaldawn.loc	high	ruling hint; stem vmq4
+loc	56681	vmq4_sun_puzzle_statue_ops	quests/quest_finaldawn	finaldawn.loc	high	ruling hint; stem vmq4
+loc	56682	vmq4_sun_puzzle_urn	quests/quest_finaldawn	finaldawn.loc	high	ruling hint; stem vmq4
+loc	56685	vmq4_sun_puzzle_urn_empty	quests/quest_finaldawn	finaldawn.loc	high	ruling hint; stem vmq4
+loc	56684	vmq4_sun_puzzle_urn_noop	quests/quest_finaldawn	finaldawn.loc	high	ruling hint; stem vmq4
+loc	56683	vmq4_sun_puzzle_urn_op	quests/quest_finaldawn	finaldawn.loc	high	ruling hint; stem vmq4
+loc	56686	vmq4_sun_puzzle_urn_smashed	quests/quest_finaldawn	finaldawn.loc	high	ruling hint; stem vmq4
+loc	56771	vmq4_sun_urn01	quests/quest_finaldawn	finaldawn.loc	high	ruling hint; stem vmq4
+loc	56772	vmq4_sun_urn02_broken01	quests/quest_finaldawn	finaldawn.loc	high	ruling hint; stem vmq4
+loc	56773	vmq4_sun_urn03_broken01	quests/quest_finaldawn	finaldawn.loc	high	ruling hint; stem vmq4
+loc	56774	vmq4_sun_urn04_broken01	quests/quest_finaldawn	finaldawn.loc	high	ruling hint; stem vmq4
+loc	56775	vmq4_sun_urn05_broken01	quests/quest_finaldawn	finaldawn.loc	high	ruling hint; stem vmq4
+loc	56535	vmq4_temple_bed_with_key_1_op	quests/quest_finaldawn	finaldawn.loc	high	ruling hint; stem vmq4
+loc	56536	vmq4_temple_bed_with_key_no_op	quests/quest_finaldawn	finaldawn.loc	high	ruling hint; stem vmq4
+loc	56530	vmq4_temple_canvas_draw_1_closed	quests/quest_finaldawn	finaldawn.loc	high	ruling hint; stem vmq4
+loc	56532	vmq4_temple_canvas_draw_1_open	quests/quest_finaldawn	finaldawn.loc	high	ruling hint; stem vmq4
+loc	56531	vmq4_temple_canvas_draw_2_closed	quests/quest_finaldawn	finaldawn.loc	high	ruling hint; stem vmq4
+loc	56490	vmq4_teumo_basement_barrel_1	quests/quest_finaldawn	finaldawn.loc	high	ruling hint; stem vmq4
+loc	56491	vmq4_teumo_basement_barrel_2	quests/quest_finaldawn	finaldawn.loc	high	ruling hint; stem vmq4
+loc	56492	vmq4_teumo_basement_barrel_3	quests/quest_finaldawn	finaldawn.loc	high	ruling hint; stem vmq4
+loc	56493	vmq4_teumo_basement_barrel_4	quests/quest_finaldawn	finaldawn.loc	high	ruling hint; stem vmq4
+loc	56494	vmq4_teumo_basement_barrel_5	quests/quest_finaldawn	finaldawn.loc	high	ruling hint; stem vmq4
+loc	56495	vmq4_teumo_basement_barrel	quests/quest_finaldawn	finaldawn.loc	high	ruling hint; stem vmq4
+loc	56497	vmq4_teumo_basement_fire_lit	quests/quest_finaldawn	finaldawn.loc	high	ruling hint; stem vmq4
+loc	56496	vmq4_teumo_basement_fire_out	quests/quest_finaldawn	finaldawn.loc	high	ruling hint; stem vmq4
+loc	56480	vmq4_teumo_basement_secret_passage_open	quests/quest_finaldawn	finaldawn.loc	high	ruling hint; stem vmq4
+loc	56478	vmq4_teumo_basement_secret_passage_entry	quests/quest_finaldawn	finaldawn.loc	high	ruling hint; stem vmq4
+loc	56484	vmq4_teumo_basement_secret_passage_exit	quests/quest_finaldawn	finaldawn.loc	high	ruling hint; stem vmq4
+loc	56485	vmq4_teumo_basement_secret_passage_exit_no_ops	quests/quest_finaldawn	finaldawn.loc	high	ruling hint; stem vmq4
+loc	56486	vmq4_teumo_basement_secret_passage_exit_ops	quests/quest_finaldawn	finaldawn.loc	high	ruling hint; stem vmq4
+loc	56483	vmq4_teumo_basement_secret_passage_hole	quests/quest_finaldawn	finaldawn.loc	high	ruling hint; stem vmq4
+loc	56479	vmq4_teumo_basement_secret_passage_opened	quests/quest_finaldawn	finaldawn.loc	high	ruling hint; stem vmq4
+loc	56487	vmq4_teumo_basement_shelf	quests/quest_finaldawn	finaldawn.loc	high	ruling hint; stem vmq4
+loc	56475	vmq4_teumo_house_door	quests/quest_finaldawn	finaldawn.loc	high	ruling hint; stem vmq4
+loc	56706	vmq4_trap_emitter01_fire01	quests/quest_finaldawn	finaldawn.loc	high	ruling hint; stem vmq4
+loc	32000	vorkath_acid	minigames/minigame_vorkath	vorkath.loc	medium	stem vorkath
+loc	60926	voros_cliff_shortcut_middle	areas/area_vampyrium	vampyrium.loc	medium	placed area_vampyrium
+loc	60924	voros_rockslide02_shortcut_down_big	areas/area_vampyrium	vampyrium.loc	medium	placed area_vampyrium
+loc	60921	voros_rockslide02_shortcut_up	areas/area_vampyrium	vampyrium.loc	medium	placed area_vampyrium
+loc	61144	voros_waterfall01_foam01	areas/area_vampyrium	vampyrium.loc	medium	placed area_vampyrium
+loc	35935	w_ardougnedoubledoorl_noop	areas/area_ardougne_west	ardougne_west.loc	medium	stem w_ardougne west Ardougne doors
+loc	35936	w_ardougnedoubledoorr_noop	areas/area_ardougne_west	ardougne_west.loc	medium	stem w_ardougne west Ardougne doors
+loc	11656	waa_cavewall_skullhole	areas/area_morytania_underground	morytania_underground.loc	medium	placed morytania underground
+loc	11658	waa_spikes_1	areas/area_morytania_underground	morytania_underground.loc	medium	placed morytania underground
+loc	11659	waa_spikes_2	areas/area_morytania_underground	morytania_underground.loc	medium	placed morytania underground
+loc	11660	waa_spikes_3	areas/area_morytania_underground	morytania_underground.loc	medium	placed morytania underground
 loc	288	wake	stay	-	high	generic water wake, no area
 loc	289	wake2	stay	-	high	generic water wake, no area
 loc	290	wake2_left	stay	-	high	generic water wake, no area
-loc	5066	walkway_upass_tjunction	quests/quest_upass	configs/upass.loc	medium	stem upass; placed near upass
+loc	5066	walkway_upass_tjunction	quests/quest_upass	upass.loc	medium	stem upass; placed near upass
 loc	21775	wall_of_souls_01	stay	-	medium	no area evidence
 loc	21776	wall_of_souls_02	stay	-	medium	no area evidence
 loc	21777	wall_of_souls_03	stay	-	medium	no area evidence
@@ -222,25 +222,25 @@ loc	21780	wall_of_souls_06	stay	-	medium	no area evidence
 loc	21946	wall_of_souls_07	stay	-	medium	no area evidence
 loc	21947	wall_of_souls_curved_01	stay	-	medium	no area evidence
 loc	22494	wall_of_souls_end_01	stay	-	medium	no area evidence
-loc	1107	wallbench	general	configs/wallbench.loc	medium	scenery placed in several areas
-loc	1873	wallgrill	general	configs/wallgrill.loc	medium	scenery placed in several areas
-loc	54865	wallkit_alchemist01_bars01	areas/area_varlamore_underground	configs/varlamore_underground.loc	medium	placed varlamore underground
-loc	54866	wallkit_alchemist01_bars01_m	areas/area_varlamore_underground	configs/varlamore_underground.loc	medium	placed varlamore underground
-loc	54860	wallkit_alchemist01_default01	areas/area_varlamore_underground	configs/varlamore_underground.loc	medium	placed varlamore underground
-loc	54861	wallkit_alchemist01_default02	areas/area_varlamore_underground	configs/varlamore_underground.loc	medium	placed varlamore underground
-loc	54864	wallkit_alchemist01_entrance01	areas/area_varlamore_underground	configs/varlamore_underground.loc	medium	placed varlamore underground
-loc	54862	wallkit_alchemist01_join01	areas/area_varlamore_underground	configs/varlamore_underground.loc	medium	placed varlamore underground
-loc	54863	wallkit_alchemist01_join02	areas/area_varlamore_underground	configs/varlamore_underground.loc	medium	placed varlamore underground
-loc	54802	wallkit_aldarin01_doorway01	areas/area_varlamore	configs/varlamore.loc	medium	Aldarin kit placed area_varlamore
-loc	54798	wallkit_aldarin01_end01_left01	areas/area_varlamore	configs/varlamore.loc	medium	Aldarin kit placed area_varlamore
-loc	54799	wallkit_aldarin01_end01_left02	areas/area_varlamore	configs/varlamore.loc	medium	Aldarin kit placed area_varlamore
-loc	54801	wallkit_aldarin01_end01_right02	areas/area_varlamore	configs/varlamore.loc	medium	Aldarin kit placed area_varlamore
-loc	54829	wallkit_aldarin01_fence01	areas/area_varlamore	configs/varlamore.loc	medium	Aldarin kit placed area_varlamore
-loc	54832	wallkit_aldarin01_glass01	areas/area_varlamore	configs/varlamore.loc	medium	Aldarin kit placed area_varlamore
-loc	54806	wallkit_aldarin01_interior01	areas/area_varlamore	configs/varlamore.loc	medium	Aldarin kit placed area_varlamore
-loc	54807	wallkit_aldarin01_interior02	areas/area_varlamore	configs/varlamore.loc	medium	Aldarin kit placed area_varlamore
-loc	54805	wallkit_aldarin01_interior01_doorway01	areas/area_varlamore	configs/varlamore.loc	medium	Aldarin kit placed area_varlamore
-loc	54808	wallkit_aldarin01_junction01	areas/area_varlamore	configs/varlamore.loc	medium	Aldarin kit placed area_varlamore
-loc	54810	wallkit_aldarin01_junction02	areas/area_varlamore	configs/varlamore.loc	medium	Aldarin kit placed area_varlamore
-loc	54809	wallkit_aldarin01_junction01_m	areas/area_varlamore	configs/varlamore.loc	medium	Aldarin kit placed area_varlamore
-loc	54811	wallkit_aldarin01_junction02_m	areas/area_varlamore	configs/varlamore.loc	medium	Aldarin kit placed area_varlamore
+loc	1107	wallbench	general	wallbench.loc	medium	scenery placed in several areas
+loc	1873	wallgrill	general	wallgrill.loc	medium	scenery placed in several areas
+loc	54865	wallkit_alchemist01_bars01	areas/area_varlamore_underground	varlamore_underground.loc	medium	placed varlamore underground
+loc	54866	wallkit_alchemist01_bars01_m	areas/area_varlamore_underground	varlamore_underground.loc	medium	placed varlamore underground
+loc	54860	wallkit_alchemist01_default01	areas/area_varlamore_underground	varlamore_underground.loc	medium	placed varlamore underground
+loc	54861	wallkit_alchemist01_default02	areas/area_varlamore_underground	varlamore_underground.loc	medium	placed varlamore underground
+loc	54864	wallkit_alchemist01_entrance01	areas/area_varlamore_underground	varlamore_underground.loc	medium	placed varlamore underground
+loc	54862	wallkit_alchemist01_join01	areas/area_varlamore_underground	varlamore_underground.loc	medium	placed varlamore underground
+loc	54863	wallkit_alchemist01_join02	areas/area_varlamore_underground	varlamore_underground.loc	medium	placed varlamore underground
+loc	54802	wallkit_aldarin01_doorway01	areas/area_varlamore	varlamore.loc	medium	Aldarin kit placed area_varlamore
+loc	54798	wallkit_aldarin01_end01_left01	areas/area_varlamore	varlamore.loc	medium	Aldarin kit placed area_varlamore
+loc	54799	wallkit_aldarin01_end01_left02	areas/area_varlamore	varlamore.loc	medium	Aldarin kit placed area_varlamore
+loc	54801	wallkit_aldarin01_end01_right02	areas/area_varlamore	varlamore.loc	medium	Aldarin kit placed area_varlamore
+loc	54829	wallkit_aldarin01_fence01	areas/area_varlamore	varlamore.loc	medium	Aldarin kit placed area_varlamore
+loc	54832	wallkit_aldarin01_glass01	areas/area_varlamore	varlamore.loc	medium	Aldarin kit placed area_varlamore
+loc	54806	wallkit_aldarin01_interior01	areas/area_varlamore	varlamore.loc	medium	Aldarin kit placed area_varlamore
+loc	54807	wallkit_aldarin01_interior02	areas/area_varlamore	varlamore.loc	medium	Aldarin kit placed area_varlamore
+loc	54805	wallkit_aldarin01_interior01_doorway01	areas/area_varlamore	varlamore.loc	medium	Aldarin kit placed area_varlamore
+loc	54808	wallkit_aldarin01_junction01	areas/area_varlamore	varlamore.loc	medium	Aldarin kit placed area_varlamore
+loc	54810	wallkit_aldarin01_junction02	areas/area_varlamore	varlamore.loc	medium	Aldarin kit placed area_varlamore
+loc	54809	wallkit_aldarin01_junction01_m	areas/area_varlamore	varlamore.loc	medium	Aldarin kit placed area_varlamore
+loc	54811	wallkit_aldarin01_junction02_m	areas/area_varlamore	varlamore.loc	medium	Aldarin kit placed area_varlamore

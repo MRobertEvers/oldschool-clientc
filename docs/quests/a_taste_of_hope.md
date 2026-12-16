@@ -82,9 +82,9 @@ Paths below are relative to `OSRS-Content/osrs-content/`.
 
 | Path | Present responsibility | Audit result |
 | --- | --- | --- |
-| `server/scripts/osrs243/quests/quest_tasteofhope/configs/tasteofhope.constant` | Named primary values and three coordinates | Values broadly mirror the native route, but several names mean “completed checkpoint” while the native value means “perform checkpoint”; no side-state constants exist |
-| `server/scripts/osrs243/quests/quest_tasteofhope/configs/tasteofhope.varp` | Configures cache carrier `myq4_main` as permanent/transmitted | Correct carrier ownership; native side bits are never used |
-| `server/scripts/osrs243/quests/quest_tasteofhope/scripts/tasteofhope.rs2` | Entire quest scaffold, journal, completion, shared NPC dispatch, and debug runner | 307 lines; explicit soft-skips replace the route, puzzle, crafting, combat, instances, and cutscenes |
+| `scripts/quests/quest_tasteofhope/osrs243/tasteofhope.constant` | Named primary values and three coordinates | Values broadly mirror the native route, but several names mean “completed checkpoint” while the native value means “perform checkpoint”; no side-state constants exist |
+| `scripts/quests/quest_tasteofhope/osrs243/tasteofhope.varp` | Configures cache carrier `myq4_main` as permanent/transmitted | Correct carrier ownership; native side bits are never used |
+| `scripts/quests/quest_tasteofhope/osrs243/tasteofhope.rs2` | Entire quest scaffold, journal, completion, shared NPC dispatch, and debug runner | 307 lines; explicit soft-skips replace the route, puzzle, crafting, combat, instances, and cutscenes |
 
 The header openly defers Meiyerditch traversal, the Serafina matrix,
 Abomination, flail crafting, Ranis, medallion UI, and Tome use. These are not
@@ -94,18 +94,18 @@ optional polish: together they are almost the entire quest.
 
 | Path | Relationship | Audit result / required ownership |
 | --- | --- | --- |
-| `server/scripts/osrs243/interface_questjournal/scripts/quest_journal.rs2` | Dbrow dispatcher | Correctly calls `~tasteofhope_journal`, but the journal collapses dozens of meaningful substates |
-| `server/scripts/osrs243/quests/scripts/quest_cheat.rs2` | `::complete` adapter | Writes only 165; no side-state, world, reward, music, or downstream coherence is established |
+| `scripts/interface_questjournal/osrs243/quest_journal.rs2` | Dbrow dispatcher | Correctly calls `~tasteofhope_journal`, but the journal collapses dozens of meaningful substates |
+| `scripts/quests/osrs243/quest_cheat.rs2` | `::complete` adapter | Writes only 165; no side-state, world, reward, music, or downstream coherence is established |
 | `server/scripts/osrs243/quests/quest_darknessofhallowvale/scripts/{doh_castle,doh_meiyerditch}.rs2` | Earlier Safalaan and Vertida dialogue | A Taste owns the live triggers and delegates DoH's active range to procs; retain one canonical trigger per transformed NPC |
-| `server/scripts/osrs243/quests/quest_sinsofthefather/scripts/sinsofthefather.rs2` | Later Vertida dialogue and reward-era ownership | A Taste delegates the Sins flail range, but no A Taste completion prerequisite is enforced in Sins |
-| `server/scripts/osrs243/quests/quest_nightatthetheatre/` | Downstream quest | No `%myq4`/A Taste prerequisite enforcement was found |
+| `scripts/quests/quest_sinsofthefather/osrs243/sinsofthefather.rs2` | Later Vertida dialogue and reward-era ownership | A Taste delegates the Sins flail range, but no A Taste completion prerequisite is enforced in Sins |
+| `scripts/quests/quest_nightatthetheatre/osrs243/` | Downstream quest | No `%myq4`/A Taste prerequisite enforcement was found |
 | `server/scripts/osrs243/areas/world/configs/{m56_50,m57_50,m56_150,m56_151}.spawn` | Harpert/guard, Garth/mercenaries/Kael, both bases, Serafina basement | Cache carriers are spawned; several live transformed click targets have no matching handler |
-| `server/scripts/osrs243/ladders_stairs/configs/ladders.loc` | Generic stair/ladder categories | Categorizes several quest locs, but categories do not implement stateful movement, steam, or instance safety |
-| `server/scripts/osrs243/doors/configs/doors.loc` | Generic Serafina door and Ral trapdoor stages | Generic toggling must not bypass the blood-potion lock or quest access rules |
-| `server/scripts/osrs243/skill_herblore/scripts/brew_potion.rs2` and `configs/brewing/brew.dbrow` | Generic potion dispatcher/data | Recognizes `myq4_blood_vial`, but no complete quest-specific two-recipe contract is connected |
-| `server/scripts/osrs243/skill_combat/scripts/player/specs/pvm_ivandis_flail.rs2` | Retainer special | Performs a normal crush hit; explicitly lacks target eligibility and 30-second retaliation suppression |
+| `scripts/ladders_stairs/osrs243/ladders.loc` | Generic stair/ladder categories | Categorizes several quest locs, but categories do not implement stateful movement, steam, or instance safety |
+| `scripts/doors/osrs243/doors.loc` | Generic Serafina door and Ral trapdoor stages | Generic toggling must not bypass the blood-potion lock or quest access rules |
+| `scripts/skill_herblore/osrs243/brew_potion.rs2` and `configs/brewing/brew.dbrow` | Generic potion dispatcher/data | Recognizes `myq4_blood_vial`, but no complete quest-specific two-recipe contract is connected |
+| `scripts/skill_combat/osrs243/player/specs/pvm_ivandis_flail.rs2` | Retainer special | Performs a normal crush hit; explicitly lacks target eligibility and 30-second retaliation suppression |
 | `server/scripts/osrs243/skill_combat/configs/{special_attack.obj,bas/*}` | Flail energy, weapon animations, and sounds | Baseline weapon data exists; vampyre affinity, Bloom, autocast, and full Retainer behavior are not proved |
-| `server/scripts/osrs243/interface_music/scripts/music.rs2` | Shared music unlock system | All five cache music rows exist, but quest content unlocks none of them |
+| `scripts/interface_music/osrs243/music.rs2` | Shared music unlock system | All five cache music rows exist, but quest content unlocks none of them |
 | `configs/osrs243/all.{dbrow,varp,varbit,obj,npc,loc,seq,spotanim}` | Native identity and assets | The intended state, transforms, items, actors, sequences, and locations are substantially present but unused |
 
 ### Cache-native content already available

@@ -1,112 +1,112 @@
 type	id	name	home_folder	home_file	confidence	reason
-obj	17320	placeholder_eadgar_dirty_druid_robe	quests/quest_eadgar	configs/quest_eadgar.obj	high	stem eadgar_
-obj	17316	placeholder_eadgar_dried_troll_thistle	quests/quest_eadgar	configs/quest_eadgar.obj	high	stem eadgar_
-obj	17319	placeholder_eadgar_drunk_parrot	quests/quest_eadgar	configs/quest_eadgar.obj	high	stem eadgar_
-obj	17321	placeholder_eadgar_fake_man	quests/quest_eadgar	configs/quest_eadgar.obj	high	stem eadgar_
-obj	17314	placeholder_eadgar_goutweed_herb	quests/quest_eadgar	configs/quest_eadgar.obj	high	stem eadgar_
-obj	17317	placeholder_eadgar_ground_troll_thistle	quests/quest_eadgar	configs/quest_eadgar.obj	high	stem eadgar_
-obj	17318	placeholder_eadgar_ground_troll_thistle_potion	quests/quest_eadgar	configs/quest_eadgar.obj	high	stem eadgar_
-obj	17322	placeholder_eadgar_troll_storeroom_key	quests/quest_eadgar	configs/quest_eadgar.obj	high	stem eadgar_
-obj	17315	placeholder_eadgar_troll_thistle	quests/quest_eadgar	configs/quest_eadgar.obj	high	stem eadgar_
-obj	18004	placeholder_eaglepeak_bird_seed	quests/quest_eaglepeak	configs/eaglepeak.obj	high	stem eaglepeak_
-obj	18001	placeholder_eaglepeak_crystal_feather1	quests/quest_eaglepeak	configs/eaglepeak.obj	high	stem eaglepeak_
-obj	18002	placeholder_eaglepeak_crystal_feather2	quests/quest_eaglepeak	configs/eaglepeak.obj	high	stem eaglepeak_
-obj	18003	placeholder_eaglepeak_crystal_feather3	quests/quest_eaglepeak	configs/eaglepeak.obj	high	stem eaglepeak_
-obj	18000	placeholder_eaglepeak_metal_feather	quests/quest_eaglepeak	configs/eaglepeak.obj	high	stem eaglepeak_
+obj	17320	placeholder_eadgar_dirty_druid_robe	quests/quest_eadgar	quest_eadgar.obj	high	stem eadgar_
+obj	17316	placeholder_eadgar_dried_troll_thistle	quests/quest_eadgar	quest_eadgar.obj	high	stem eadgar_
+obj	17319	placeholder_eadgar_drunk_parrot	quests/quest_eadgar	quest_eadgar.obj	high	stem eadgar_
+obj	17321	placeholder_eadgar_fake_man	quests/quest_eadgar	quest_eadgar.obj	high	stem eadgar_
+obj	17314	placeholder_eadgar_goutweed_herb	quests/quest_eadgar	quest_eadgar.obj	high	stem eadgar_
+obj	17317	placeholder_eadgar_ground_troll_thistle	quests/quest_eadgar	quest_eadgar.obj	high	stem eadgar_
+obj	17318	placeholder_eadgar_ground_troll_thistle_potion	quests/quest_eadgar	quest_eadgar.obj	high	stem eadgar_
+obj	17322	placeholder_eadgar_troll_storeroom_key	quests/quest_eadgar	quest_eadgar.obj	high	stem eadgar_
+obj	17315	placeholder_eadgar_troll_thistle	quests/quest_eadgar	quest_eadgar.obj	high	stem eadgar_
+obj	18004	placeholder_eaglepeak_bird_seed	quests/quest_eaglepeak	eaglepeak.obj	high	stem eaglepeak_
+obj	18001	placeholder_eaglepeak_crystal_feather1	quests/quest_eaglepeak	eaglepeak.obj	high	stem eaglepeak_
+obj	18002	placeholder_eaglepeak_crystal_feather2	quests/quest_eaglepeak	eaglepeak.obj	high	stem eaglepeak_
+obj	18003	placeholder_eaglepeak_crystal_feather3	quests/quest_eaglepeak	eaglepeak.obj	high	stem eaglepeak_
+obj	18000	placeholder_eaglepeak_metal_feather	quests/quest_eaglepeak	eaglepeak.obj	high	stem eaglepeak_
 obj	34418	placeholder_earth_emerald	stay	-	high	placeholder; no stem or evidence
 obj	13698	placeholder_earth_orb	stay	-	high	placeholder; no stem or evidence
 obj	30959	placeholder_earthbound_tecpatl	stay	-	high	placeholder; no stem or evidence
 obj	13702	placeholder_earthrune	stay	-	high	placeholder; no stem or evidence
-obj	18103	placeholder_easter06_ring_of_egg	seasonal	configs/seasonal.obj	medium	Easter event item
-obj	18127	placeholder_easter07_chicken_feet	seasonal	configs/seasonal.obj	medium	Easter event item
-obj	18129	placeholder_easter07_chicken_head	seasonal	configs/seasonal.obj	medium	Easter event item
-obj	18130	placeholder_easter07_chicken_legs	seasonal	configs/seasonal.obj	medium	Easter event item
-obj	18128	placeholder_easter07_chicken_wings	seasonal	configs/seasonal.obj	medium	Easter event item
-obj	18151	placeholder_easter16_onsie_bottom	seasonal	configs/seasonal.obj	medium	Easter event item
-obj	18152	placeholder_easter16_onsie_gloves	seasonal	configs/seasonal.obj	medium	Easter event item
-obj	18150	placeholder_easter16_onsie_top	seasonal	configs/seasonal.obj	medium	Easter event item
-obj	21215	placeholder_easter17_head	seasonal	configs/seasonal.obj	medium	Easter event item
-obj	22352	placeholder_easter18_eggshell_body	seasonal	configs/seasonal.obj	medium	Easter event item
-obj	22354	placeholder_easter18_eggshell_legs	seasonal	configs/seasonal.obj	medium	Easter event item
-obj	22360	placeholder_easter18_handegg_balance	seasonal	configs/seasonal.obj	medium	Easter event item
-obj	22363	placeholder_easter18_handegg_chaos	seasonal	configs/seasonal.obj	medium	Easter event item
-obj	22357	placeholder_easter18_handegg_light	seasonal	configs/seasonal.obj	medium	Easter event item
-obj	23449	placeholder_easter19_bunny_mask	seasonal	configs/seasonal.obj	medium	Easter event item
-obj	24550	placeholder_easter20_cake	seasonal	configs/seasonal.obj	medium	Easter event item
-obj	24548	placeholder_easter20_goat_horn	seasonal	configs/seasonal.obj	medium	Easter event item
-obj	24536	placeholder_easter20_magic_egg	seasonal	configs/seasonal.obj	medium	Easter event item
-obj	25607	placeholder_easter21_hat	seasonal	configs/seasonal.obj	medium	Easter event item
-obj	26940	placeholder_easter22_reward_crate	seasonal	configs/seasonal.obj	medium	Easter event item
-obj	26938	placeholder_easter22_reward_hat	seasonal	configs/seasonal.obj	medium	Easter event item
-obj	27893	placeholder_easter23_chocolate_dust	seasonal	configs/seasonal.obj	medium	Easter event item
-obj	27879	placeholder_easter23_egg	seasonal	configs/seasonal.obj	medium	Easter event item
-obj	27883	placeholder_easter23_egg_half	seasonal	configs/seasonal.obj	medium	Easter event item
-obj	27881	placeholder_easter23_egg_hot	seasonal	configs/seasonal.obj	medium	Easter event item
-obj	27885	placeholder_easter23_egg_mould	seasonal	configs/seasonal.obj	medium	Easter event item
-obj	27889	placeholder_easter23_egg_mould_cooked	seasonal	configs/seasonal.obj	medium	Easter event item
-obj	27887	placeholder_easter23_egg_mould_dusted	seasonal	configs/seasonal.obj	medium	Easter event item
-obj	27891	placeholder_easter23_frozen_milk	seasonal	configs/seasonal.obj	medium	Easter event item
-obj	27876	placeholder_easter23_nest_hat_egg	seasonal	configs/seasonal.obj	medium	Easter event item
-obj	27874	placeholder_easter23_spade	seasonal	configs/seasonal.obj	medium	Easter event item
-obj	29444	placeholder_easter24_egg_mitre	seasonal	configs/seasonal.obj	medium	Easter event item
-obj	29442	placeholder_easter24_egg_necklace	seasonal	configs/seasonal.obj	medium	Easter event item
-obj	29438	placeholder_easter24_egg_robe_bottom	seasonal	configs/seasonal.obj	medium	Easter event item
-obj	29440	placeholder_easter24_egg_robe_top	seasonal	configs/seasonal.obj	medium	Easter event item
-obj	29447	placeholder_easter24_egg_sack	seasonal	configs/seasonal.obj	medium	Easter event item
-obj	29432	placeholder_easter24_event_book_ayaster	seasonal	configs/seasonal.obj	medium	Easter event item
-obj	29434	placeholder_easter24_reward_book_easter	seasonal	configs/seasonal.obj	medium	Easter event item
-obj	29436	placeholder_easter24_reward_book_easter_open	seasonal	configs/seasonal.obj	medium	Easter event item
-obj	30737	placeholder_easter25_bun	seasonal	configs/seasonal.obj	medium	Easter event item
-obj	30736	placeholder_easter25_bun_raw	seasonal	configs/seasonal.obj	medium	Easter event item
-obj	30731	placeholder_easter25_bun_recipe	seasonal	configs/seasonal.obj	medium	Easter event item
-obj	30727	placeholder_easter25_carrot_hands	seasonal	configs/seasonal.obj	medium	Easter event item
-obj	30721	placeholder_easter25_carrot_hat	seasonal	configs/seasonal.obj	medium	Easter event item
-obj	30725	placeholder_easter25_carrot_legs	seasonal	configs/seasonal.obj	medium	Easter event item
-obj	30723	placeholder_easter25_carrot_torso	seasonal	configs/seasonal.obj	medium	Easter event item
-obj	30730	placeholder_easter25_carrotjuice_glass	seasonal	configs/seasonal.obj	medium	Easter event item
-obj	30734	placeholder_easter25_dough	seasonal	configs/seasonal.obj	medium	Easter event item
-obj	30735	placeholder_easter25_egg	seasonal	configs/seasonal.obj	medium	Easter event item
-obj	30728	placeholder_easter25_fancy_carrot	seasonal	configs/seasonal.obj	medium	Easter event item
-obj	30729	placeholder_easter25_fancy_carrotjuice	seasonal	configs/seasonal.obj	medium	Easter event item
-obj	30738	placeholder_easter25_grapes_cutscene	seasonal	configs/seasonal.obj	medium	Easter event item
-obj	30740	placeholder_easter25_performance_script	seasonal	configs/seasonal.obj	medium	Easter event item
-obj	30741	placeholder_easter25_performance_script_sort	seasonal	configs/seasonal.obj	medium	Easter event item
-obj	30733	placeholder_easter25_raisins	seasonal	configs/seasonal.obj	medium	Easter event item
-obj	30739	placeholder_easter25_raisins_cutscene	seasonal	configs/seasonal.obj	medium	Easter event item
-obj	30732	placeholder_easter25_spices	seasonal	configs/seasonal.obj	medium	Easter event item
-obj	33152	placeholder_easter26_egg_companion	seasonal	configs/seasonal.obj	medium	Easter event item
-obj	33154	placeholder_easter26_egg_companion02	seasonal	configs/seasonal.obj	medium	Easter event item
-obj	33156	placeholder_easter26_egg_companion03	seasonal	configs/seasonal.obj	medium	Easter event item
-obj	33158	placeholder_easter26_egg_companion04	seasonal	configs/seasonal.obj	medium	Easter event item
-obj	33160	placeholder_easter26_egg_companion05	seasonal	configs/seasonal.obj	medium	Easter event item
-obj	33162	placeholder_easter26_egg_companion06	seasonal	configs/seasonal.obj	medium	Easter event item
-obj	33164	placeholder_easter26_egg_companion07	seasonal	configs/seasonal.obj	medium	Easter event item
-obj	33150	placeholder_easter26_runaway_egg	seasonal	configs/seasonal.obj	medium	Easter event item
-obj	18943	placeholder_easter_egg	seasonal	configs/seasonal.obj	medium	Easter event item
-obj	18107	placeholder_easter_egg_2005_darkblue	seasonal	configs/seasonal.obj	medium	Easter event item
-obj	18111	placeholder_easter_egg_2005_green	seasonal	configs/seasonal.obj	medium	Easter event item
-obj	18106	placeholder_easter_egg_2005_lightblue	seasonal	configs/seasonal.obj	medium	Easter event item
-obj	18112	placeholder_easter_egg_2005_pink	seasonal	configs/seasonal.obj	medium	Easter event item
-obj	18109	placeholder_easter_egg_2005_purple	seasonal	configs/seasonal.obj	medium	Easter event item
-obj	18110	placeholder_easter_egg_2005_red	seasonal	configs/seasonal.obj	medium	Easter event item
-obj	18108	placeholder_easter_egg_2005_white	seasonal	configs/seasonal.obj	medium	Easter event item
+obj	18103	placeholder_easter06_ring_of_egg	seasonal	seasonal.obj	medium	Easter event item
+obj	18127	placeholder_easter07_chicken_feet	seasonal	seasonal.obj	medium	Easter event item
+obj	18129	placeholder_easter07_chicken_head	seasonal	seasonal.obj	medium	Easter event item
+obj	18130	placeholder_easter07_chicken_legs	seasonal	seasonal.obj	medium	Easter event item
+obj	18128	placeholder_easter07_chicken_wings	seasonal	seasonal.obj	medium	Easter event item
+obj	18151	placeholder_easter16_onsie_bottom	seasonal	seasonal.obj	medium	Easter event item
+obj	18152	placeholder_easter16_onsie_gloves	seasonal	seasonal.obj	medium	Easter event item
+obj	18150	placeholder_easter16_onsie_top	seasonal	seasonal.obj	medium	Easter event item
+obj	21215	placeholder_easter17_head	seasonal	seasonal.obj	medium	Easter event item
+obj	22352	placeholder_easter18_eggshell_body	seasonal	seasonal.obj	medium	Easter event item
+obj	22354	placeholder_easter18_eggshell_legs	seasonal	seasonal.obj	medium	Easter event item
+obj	22360	placeholder_easter18_handegg_balance	seasonal	seasonal.obj	medium	Easter event item
+obj	22363	placeholder_easter18_handegg_chaos	seasonal	seasonal.obj	medium	Easter event item
+obj	22357	placeholder_easter18_handegg_light	seasonal	seasonal.obj	medium	Easter event item
+obj	23449	placeholder_easter19_bunny_mask	seasonal	seasonal.obj	medium	Easter event item
+obj	24550	placeholder_easter20_cake	seasonal	seasonal.obj	medium	Easter event item
+obj	24548	placeholder_easter20_goat_horn	seasonal	seasonal.obj	medium	Easter event item
+obj	24536	placeholder_easter20_magic_egg	seasonal	seasonal.obj	medium	Easter event item
+obj	25607	placeholder_easter21_hat	seasonal	seasonal.obj	medium	Easter event item
+obj	26940	placeholder_easter22_reward_crate	seasonal	seasonal.obj	medium	Easter event item
+obj	26938	placeholder_easter22_reward_hat	seasonal	seasonal.obj	medium	Easter event item
+obj	27893	placeholder_easter23_chocolate_dust	seasonal	seasonal.obj	medium	Easter event item
+obj	27879	placeholder_easter23_egg	seasonal	seasonal.obj	medium	Easter event item
+obj	27883	placeholder_easter23_egg_half	seasonal	seasonal.obj	medium	Easter event item
+obj	27881	placeholder_easter23_egg_hot	seasonal	seasonal.obj	medium	Easter event item
+obj	27885	placeholder_easter23_egg_mould	seasonal	seasonal.obj	medium	Easter event item
+obj	27889	placeholder_easter23_egg_mould_cooked	seasonal	seasonal.obj	medium	Easter event item
+obj	27887	placeholder_easter23_egg_mould_dusted	seasonal	seasonal.obj	medium	Easter event item
+obj	27891	placeholder_easter23_frozen_milk	seasonal	seasonal.obj	medium	Easter event item
+obj	27876	placeholder_easter23_nest_hat_egg	seasonal	seasonal.obj	medium	Easter event item
+obj	27874	placeholder_easter23_spade	seasonal	seasonal.obj	medium	Easter event item
+obj	29444	placeholder_easter24_egg_mitre	seasonal	seasonal.obj	medium	Easter event item
+obj	29442	placeholder_easter24_egg_necklace	seasonal	seasonal.obj	medium	Easter event item
+obj	29438	placeholder_easter24_egg_robe_bottom	seasonal	seasonal.obj	medium	Easter event item
+obj	29440	placeholder_easter24_egg_robe_top	seasonal	seasonal.obj	medium	Easter event item
+obj	29447	placeholder_easter24_egg_sack	seasonal	seasonal.obj	medium	Easter event item
+obj	29432	placeholder_easter24_event_book_ayaster	seasonal	seasonal.obj	medium	Easter event item
+obj	29434	placeholder_easter24_reward_book_easter	seasonal	seasonal.obj	medium	Easter event item
+obj	29436	placeholder_easter24_reward_book_easter_open	seasonal	seasonal.obj	medium	Easter event item
+obj	30737	placeholder_easter25_bun	seasonal	seasonal.obj	medium	Easter event item
+obj	30736	placeholder_easter25_bun_raw	seasonal	seasonal.obj	medium	Easter event item
+obj	30731	placeholder_easter25_bun_recipe	seasonal	seasonal.obj	medium	Easter event item
+obj	30727	placeholder_easter25_carrot_hands	seasonal	seasonal.obj	medium	Easter event item
+obj	30721	placeholder_easter25_carrot_hat	seasonal	seasonal.obj	medium	Easter event item
+obj	30725	placeholder_easter25_carrot_legs	seasonal	seasonal.obj	medium	Easter event item
+obj	30723	placeholder_easter25_carrot_torso	seasonal	seasonal.obj	medium	Easter event item
+obj	30730	placeholder_easter25_carrotjuice_glass	seasonal	seasonal.obj	medium	Easter event item
+obj	30734	placeholder_easter25_dough	seasonal	seasonal.obj	medium	Easter event item
+obj	30735	placeholder_easter25_egg	seasonal	seasonal.obj	medium	Easter event item
+obj	30728	placeholder_easter25_fancy_carrot	seasonal	seasonal.obj	medium	Easter event item
+obj	30729	placeholder_easter25_fancy_carrotjuice	seasonal	seasonal.obj	medium	Easter event item
+obj	30738	placeholder_easter25_grapes_cutscene	seasonal	seasonal.obj	medium	Easter event item
+obj	30740	placeholder_easter25_performance_script	seasonal	seasonal.obj	medium	Easter event item
+obj	30741	placeholder_easter25_performance_script_sort	seasonal	seasonal.obj	medium	Easter event item
+obj	30733	placeholder_easter25_raisins	seasonal	seasonal.obj	medium	Easter event item
+obj	30739	placeholder_easter25_raisins_cutscene	seasonal	seasonal.obj	medium	Easter event item
+obj	30732	placeholder_easter25_spices	seasonal	seasonal.obj	medium	Easter event item
+obj	33152	placeholder_easter26_egg_companion	seasonal	seasonal.obj	medium	Easter event item
+obj	33154	placeholder_easter26_egg_companion02	seasonal	seasonal.obj	medium	Easter event item
+obj	33156	placeholder_easter26_egg_companion03	seasonal	seasonal.obj	medium	Easter event item
+obj	33158	placeholder_easter26_egg_companion04	seasonal	seasonal.obj	medium	Easter event item
+obj	33160	placeholder_easter26_egg_companion05	seasonal	seasonal.obj	medium	Easter event item
+obj	33162	placeholder_easter26_egg_companion06	seasonal	seasonal.obj	medium	Easter event item
+obj	33164	placeholder_easter26_egg_companion07	seasonal	seasonal.obj	medium	Easter event item
+obj	33150	placeholder_easter26_runaway_egg	seasonal	seasonal.obj	medium	Easter event item
+obj	18943	placeholder_easter_egg	seasonal	seasonal.obj	medium	Easter event item
+obj	18107	placeholder_easter_egg_2005_darkblue	seasonal	seasonal.obj	medium	Easter event item
+obj	18111	placeholder_easter_egg_2005_green	seasonal	seasonal.obj	medium	Easter event item
+obj	18106	placeholder_easter_egg_2005_lightblue	seasonal	seasonal.obj	medium	Easter event item
+obj	18112	placeholder_easter_egg_2005_pink	seasonal	seasonal.obj	medium	Easter event item
+obj	18109	placeholder_easter_egg_2005_purple	seasonal	seasonal.obj	medium	Easter event item
+obj	18110	placeholder_easter_egg_2005_red	seasonal	seasonal.obj	medium	Easter event item
+obj	18108	placeholder_easter_egg_2005_white	seasonal	seasonal.obj	medium	Easter event item
 obj	28946	placeholder_echo_boots	stay	-	high	placeholder; no stem or evidence
 obj	28944	placeholder_echo_crystal	stay	-	high	placeholder; no stem or evidence
 obj	30341	placeholder_echo_gauntlet_crystal_dagger_t3	stay	-	high	placeholder; no stem or evidence
 obj	30368	placeholder_echo_godsword	stay	-	high	placeholder; no stem or evidence
 obj	31948	placeholder_echo_pearl	stay	-	high	placeholder; no stem or evidence
-obj	29006	placeholder_eclipse_moon_chestplate	quests/quest_perilousmoons	configs/perilousmoons.obj	medium	Moons of Peril set
-obj	29051	placeholder_eclipse_moon_chestplate_broken	quests/quest_perilousmoons	configs/perilousmoons.obj	medium	Moons of Peril set
-obj	29032	placeholder_eclipse_moon_chestplate_degraded	quests/quest_perilousmoons	configs/perilousmoons.obj	medium	Moons of Peril set
-obj	29012	placeholder_eclipse_moon_helm	quests/quest_perilousmoons	configs/perilousmoons.obj	medium	Moons of Peril set
-obj	29057	placeholder_eclipse_moon_helm_broken	quests/quest_perilousmoons	configs/perilousmoons.obj	medium	Moons of Peril set
-obj	29036	placeholder_eclipse_moon_helm_degraded	quests/quest_perilousmoons	configs/perilousmoons.obj	medium	Moons of Peril set
-obj	29009	placeholder_eclipse_moon_tassets	quests/quest_perilousmoons	configs/perilousmoons.obj	medium	Moons of Peril set
-obj	29054	placeholder_eclipse_moon_tassets_broken	quests/quest_perilousmoons	configs/perilousmoons.obj	medium	Moons of Peril set
-obj	29034	placeholder_eclipse_moon_tassets_degraded	quests/quest_perilousmoons	configs/perilousmoons.obj	medium	Moons of Peril set
-obj	29417	placeholder_eclipse_wine	quests/quest_perilousmoons	configs/perilousmoons.obj	medium	Moons of Peril set
-obj	17772	placeholder_ectophial	quests/quest_ghostsahoy	configs/ghostsahoy.obj	low	Ghosts Ahoy reward
-obj	17781	placeholder_ectotoken	areas/area_port_phasmatys	configs/port_phasmatys.obj	medium	Ectofuntus token
+obj	29006	placeholder_eclipse_moon_chestplate	quests/quest_perilousmoons	perilousmoons.obj	medium	Moons of Peril set
+obj	29051	placeholder_eclipse_moon_chestplate_broken	quests/quest_perilousmoons	perilousmoons.obj	medium	Moons of Peril set
+obj	29032	placeholder_eclipse_moon_chestplate_degraded	quests/quest_perilousmoons	perilousmoons.obj	medium	Moons of Peril set
+obj	29012	placeholder_eclipse_moon_helm	quests/quest_perilousmoons	perilousmoons.obj	medium	Moons of Peril set
+obj	29057	placeholder_eclipse_moon_helm_broken	quests/quest_perilousmoons	perilousmoons.obj	medium	Moons of Peril set
+obj	29036	placeholder_eclipse_moon_helm_degraded	quests/quest_perilousmoons	perilousmoons.obj	medium	Moons of Peril set
+obj	29009	placeholder_eclipse_moon_tassets	quests/quest_perilousmoons	perilousmoons.obj	medium	Moons of Peril set
+obj	29054	placeholder_eclipse_moon_tassets_broken	quests/quest_perilousmoons	perilousmoons.obj	medium	Moons of Peril set
+obj	29034	placeholder_eclipse_moon_tassets_degraded	quests/quest_perilousmoons	perilousmoons.obj	medium	Moons of Peril set
+obj	29417	placeholder_eclipse_wine	quests/quest_perilousmoons	perilousmoons.obj	medium	Moons of Peril set
+obj	17772	placeholder_ectophial	quests/quest_ghostsahoy	ghostsahoy.obj	low	Ghosts Ahoy reward
+obj	17781	placeholder_ectotoken	areas/area_port_phasmatys	port_phasmatys.obj	medium	Ectofuntus token
 obj	18284	placeholder_ecumenical_key	stay	-	high	placeholder; no stem or evidence
 obj	26389	placeholder_ecumenical_key_shard	stay	-	high	placeholder; no stem or evidence
 obj	14614	placeholder_edgevilledungeonkey	stay	-	high	placeholder; no stem or evidence
@@ -114,7 +114,7 @@ obj	15475	placeholder_edible_seaweed	stay	-	high	placeholder; no stem or evidenc
 obj	18937	placeholder_egg	stay	-	high	placeholder; no stem or evidence
 obj	23799	placeholder_elder_cadantine	stay	-	high	placeholder; no stem or evidence
 obj	23801	placeholder_elder_cadantine_vial	stay	-	high	placeholder; no stem or evidence
-obj	33635	placeholder_elder_venator_fang	areas/area_castle_drakan	configs/castle_drakan.obj	low	venator items; Castle Drakan declared
+obj	33635	placeholder_elder_venator_fang	areas/area_castle_drakan	castle_drakan.obj	low	venator items; Castle Drakan declared
 obj	20522	placeholder_elderchaos_bottom	stay	-	high	placeholder; no stem or evidence
 obj	27118	placeholder_elderchaos_bottom_pretty	stay	-	high	placeholder; no stem or evidence
 obj	20597	placeholder_elderchaos_hood	stay	-	high	placeholder; no stem or evidence
@@ -122,57 +122,57 @@ obj	27120	placeholder_elderchaos_hood_pretty	stay	-	high	placeholder; no stem or
 obj	20519	placeholder_elderchaos_top	stay	-	high	placeholder; no stem or evidence
 obj	27116	placeholder_elderchaos_top_pretty	stay	-	high	placeholder; no stem or evidence
 obj	24519	placeholder_eldritch_orb	stay	-	high	placeholder; no stem or evidence
-obj	17713	placeholder_elem1_qip_rockremains	quests/quest_elemental_workshop	configs/elemental_workshop.obj	medium	Elemental Workshop I items
-obj	17897	placeholder_elem2_biggear	quests/quest_elementalworkshopii	configs/elementalworkshopii.obj	medium	Elemental Workshop II items
-obj	17898	placeholder_elem2_medgear	quests/quest_elementalworkshopii	configs/elementalworkshopii.obj	medium	Elemental Workshop II items
-obj	17899	placeholder_elem2_smallgear	quests/quest_elementalworkshopii	configs/elementalworkshopii.obj	medium	Elemental Workshop II items
-obj	17896	placeholder_elem2_spare_pipe	quests/quest_elementalworkshopii	configs/elementalworkshopii.obj	medium	Elemental Workshop II items
-loc	18087	myq3_agil_10_shelf_climb_down	areas/area_meiyerditch	configs/meiyerditch.loc	medium	placed Meiyerditch; myq3 stem
-obj	17893	placeholder_elem_broken_finger	quests/quest_elementalworkshopii	configs/elementalworkshopii.obj	medium	Elemental Workshop II items
-obj	17902	placeholder_elem_elemental_helm	quests/quest_elementalworkshopii	configs/elementalworkshopii.obj	medium	Elemental Workshop II items
-obj	17901	placeholder_elem_mind_bar	quests/quest_elementalworkshopii	configs/elementalworkshopii.obj	medium	Elemental Workshop II items
-obj	17904	placeholder_elem_mind_helm	quests/quest_elementalworkshopii	configs/elementalworkshopii.obj	medium	Elemental Workshop II items
-obj	17900	placeholder_elem_primed_bar	quests/quest_elementalworkshopii	configs/elementalworkshopii.obj	medium	Elemental Workshop II items
+obj	17713	placeholder_elem1_qip_rockremains	quests/quest_elemental_workshop	elemental_workshop.obj	medium	Elemental Workshop I items
+obj	17897	placeholder_elem2_biggear	quests/quest_elementalworkshopii	elementalworkshopii.obj	medium	Elemental Workshop II items
+obj	17898	placeholder_elem2_medgear	quests/quest_elementalworkshopii	elementalworkshopii.obj	medium	Elemental Workshop II items
+obj	17899	placeholder_elem2_smallgear	quests/quest_elementalworkshopii	elementalworkshopii.obj	medium	Elemental Workshop II items
+obj	17896	placeholder_elem2_spare_pipe	quests/quest_elementalworkshopii	elementalworkshopii.obj	medium	Elemental Workshop II items
+loc	18087	myq3_agil_10_shelf_climb_down	areas/area_meiyerditch	meiyerditch.loc	medium	placed Meiyerditch; myq3 stem
+obj	17893	placeholder_elem_broken_finger	quests/quest_elementalworkshopii	elementalworkshopii.obj	medium	Elemental Workshop II items
+obj	17902	placeholder_elem_elemental_helm	quests/quest_elementalworkshopii	elementalworkshopii.obj	medium	Elemental Workshop II items
+obj	17901	placeholder_elem_mind_bar	quests/quest_elementalworkshopii	elementalworkshopii.obj	medium	Elemental Workshop II items
+obj	17904	placeholder_elem_mind_helm	quests/quest_elementalworkshopii	elementalworkshopii.obj	medium	Elemental Workshop II items
+obj	17900	placeholder_elem_primed_bar	quests/quest_elementalworkshopii	elementalworkshopii.obj	medium	Elemental Workshop II items
 obj	34430	placeholder_elemental_amulet	stay	-	high	placeholder; no stem or evidence
-obj	17895	placeholder_elemental_workshop_2_key	quests/quest_elementalworkshopii	configs/elementalworkshopii.obj	medium	Elemental Workshop II items
-obj	17894	placeholder_elemental_workshop_2_note	quests/quest_elementalworkshopii	configs/elementalworkshopii.obj	medium	Elemental Workshop II items
-obj	17712	placeholder_elemental_workshop_bar	quests/quest_elemental_workshop	configs/elemental_workshop.obj	medium	Elemental Workshop I items
-obj	17891	placeholder_elemental_workshop_claw_book	quests/quest_elementalworkshopii	configs/elementalworkshopii.obj	medium	Elemental Workshop II items
-obj	17890	placeholder_elemental_workshop_helm_book	quests/quest_elementalworkshopii	configs/elementalworkshopii.obj	medium	Elemental Workshop II items
-obj	17707	placeholder_elemental_workshop_key	quests/quest_elemental_workshop	configs/elemental_workshop.obj	medium	Elemental Workshop I items
-obj	17708	placeholder_elemental_workshop_lava_bowl	quests/quest_elemental_workshop	configs/elemental_workshop.obj	medium	Elemental Workshop I items
-obj	17709	placeholder_elemental_workshop_lava_bowl_full	quests/quest_elemental_workshop	configs/elemental_workshop.obj	medium	Elemental Workshop I items
-obj	17892	placeholder_elemental_workshop_lever_book	quests/quest_elementalworkshopii	configs/elementalworkshopii.obj	medium	Elemental Workshop II items
-obj	17711	placeholder_elemental_workshop_ore	quests/quest_elemental_workshop	configs/elemental_workshop.obj	medium	Elemental Workshop I items
-obj	17705	placeholder_elemental_workshop_shield_book	quests/quest_elemental_workshop	configs/elemental_workshop.obj	medium	Elemental Workshop I items
-obj	17706	placeholder_elemental_workshop_shield_book_slashed	quests/quest_elemental_workshop	configs/elemental_workshop.obj	medium	Elemental Workshop I items
-obj	17055	placeholder_elena_picture	quests/quest_elena	configs/elena.obj	high	stem elena (Plague City)
-obj	17052	placeholder_elenakey	quests/quest_elena	configs/elena.obj	high	stem elena (Plague City)
+obj	17895	placeholder_elemental_workshop_2_key	quests/quest_elementalworkshopii	elementalworkshopii.obj	medium	Elemental Workshop II items
+obj	17894	placeholder_elemental_workshop_2_note	quests/quest_elementalworkshopii	elementalworkshopii.obj	medium	Elemental Workshop II items
+obj	17712	placeholder_elemental_workshop_bar	quests/quest_elemental_workshop	elemental_workshop.obj	medium	Elemental Workshop I items
+obj	17891	placeholder_elemental_workshop_claw_book	quests/quest_elementalworkshopii	elementalworkshopii.obj	medium	Elemental Workshop II items
+obj	17890	placeholder_elemental_workshop_helm_book	quests/quest_elementalworkshopii	elementalworkshopii.obj	medium	Elemental Workshop II items
+obj	17707	placeholder_elemental_workshop_key	quests/quest_elemental_workshop	elemental_workshop.obj	medium	Elemental Workshop I items
+obj	17708	placeholder_elemental_workshop_lava_bowl	quests/quest_elemental_workshop	elemental_workshop.obj	medium	Elemental Workshop I items
+obj	17709	placeholder_elemental_workshop_lava_bowl_full	quests/quest_elemental_workshop	elemental_workshop.obj	medium	Elemental Workshop I items
+obj	17892	placeholder_elemental_workshop_lever_book	quests/quest_elementalworkshopii	elementalworkshopii.obj	medium	Elemental Workshop II items
+obj	17711	placeholder_elemental_workshop_ore	quests/quest_elemental_workshop	elemental_workshop.obj	medium	Elemental Workshop I items
+obj	17705	placeholder_elemental_workshop_shield_book	quests/quest_elemental_workshop	elemental_workshop.obj	medium	Elemental Workshop I items
+obj	17706	placeholder_elemental_workshop_shield_book_slashed	quests/quest_elemental_workshop	elemental_workshop.obj	medium	Elemental Workshop I items
+obj	17055	placeholder_elena_picture	quests/quest_elena	elena.obj	high	stem elena (Plague City)
+obj	17052	placeholder_elenakey	quests/quest_elena	elena.obj	high	stem elena (Plague City)
 varp	318	varp_troll_varbit	stay	-	high	varbits across many areas
 obj	21467	placeholder_elf_crystal_tiny	stay	-	high	placeholder; no stem or evidence
-obj	17311	placeholder_elid_ballad	quests/quest_spiritsoftheelid	configs/spiritsoftheelid.obj	high	stem elid_
-obj	17312	placeholder_elid_choc_ice	quests/quest_spiritsoftheelid	configs/spiritsoftheelid.obj	high	stem elid_
-obj	17313	placeholder_elid_genilamp	quests/quest_spiritsoftheelid	configs/spiritsoftheelid.obj	high	stem elid_
-obj	17310	placeholder_elid_key	quests/quest_spiritsoftheelid	configs/spiritsoftheelid.obj	high	stem elid_
-obj	17305	placeholder_elid_robebottoms	quests/quest_spiritsoftheelid	configs/spiritsoftheelid.obj	high	stem elid_
-obj	17307	placeholder_elid_robebottoms_torn	quests/quest_spiritsoftheelid	configs/spiritsoftheelid.obj	high	stem elid_
-obj	17304	placeholder_elid_robetop	quests/quest_spiritsoftheelid	configs/spiritsoftheelid.obj	high	stem elid_
-obj	17306	placeholder_elid_robetop_torn	quests/quest_spiritsoftheelid	configs/spiritsoftheelid.obj	high	stem elid_
-obj	17308	placeholder_elid_shoes	quests/quest_spiritsoftheelid	configs/spiritsoftheelid.obj	high	stem elid_
-obj	17309	placeholder_elid_sole	quests/quest_spiritsoftheelid	configs/spiritsoftheelid.obj	high	stem elid_
-obj	17303	placeholder_elid_statuette	quests/quest_spiritsoftheelid	configs/spiritsoftheelid.obj	high	stem elid_
-obj	25984	placeholder_elidinis_broken_ward	minigames/minigame_toa	configs/toa.obj	medium	Elidinis ward (Tombs of Amascut)
-obj	27256	placeholder_elidinis_ward_ornament_kit	minigames/minigame_toa	configs/toa.obj	medium	Elidinis ward (Tombs of Amascut)
+obj	17311	placeholder_elid_ballad	quests/quest_spiritsoftheelid	spiritsoftheelid.obj	high	stem elid_
+obj	17312	placeholder_elid_choc_ice	quests/quest_spiritsoftheelid	spiritsoftheelid.obj	high	stem elid_
+obj	17313	placeholder_elid_genilamp	quests/quest_spiritsoftheelid	spiritsoftheelid.obj	high	stem elid_
+obj	17310	placeholder_elid_key	quests/quest_spiritsoftheelid	spiritsoftheelid.obj	high	stem elid_
+obj	17305	placeholder_elid_robebottoms	quests/quest_spiritsoftheelid	spiritsoftheelid.obj	high	stem elid_
+obj	17307	placeholder_elid_robebottoms_torn	quests/quest_spiritsoftheelid	spiritsoftheelid.obj	high	stem elid_
+obj	17304	placeholder_elid_robetop	quests/quest_spiritsoftheelid	spiritsoftheelid.obj	high	stem elid_
+obj	17306	placeholder_elid_robetop_torn	quests/quest_spiritsoftheelid	spiritsoftheelid.obj	high	stem elid_
+obj	17308	placeholder_elid_shoes	quests/quest_spiritsoftheelid	spiritsoftheelid.obj	high	stem elid_
+obj	17309	placeholder_elid_sole	quests/quest_spiritsoftheelid	spiritsoftheelid.obj	high	stem elid_
+obj	17303	placeholder_elid_statuette	quests/quest_spiritsoftheelid	spiritsoftheelid.obj	high	stem elid_
+obj	25984	placeholder_elidinis_broken_ward	minigames/minigame_toa	toa.obj	medium	Elidinis ward (Tombs of Amascut)
+obj	27256	placeholder_elidinis_ward_ornament_kit	minigames/minigame_toa	toa.obj	medium	Elidinis ward (Tombs of Amascut)
 obj	29561	placeholder_elite_black_full_helm	stay	-	high	placeholder; no stem or evidence
 obj	29563	placeholder_elite_black_platebody	stay	-	high	placeholder; no stem or evidence
 obj	29565	placeholder_elite_black_platelegs	stay	-	high	placeholder; no stem or evidence
-obj	20472	placeholder_elite_void_knight_robes_broken	minigames/minigame_pestcontrol	configs/pestcontrol.obj	medium	Void Knight set (Pest Control)
-obj	33489	placeholder_elite_void_knight_robes_trouver_broken	minigames/minigame_pestcontrol	configs/pestcontrol.obj	medium	Void Knight set (Pest Control)
-obj	33491	placeholder_elite_void_knight_robes_trouver_mangled	minigames/minigame_pestcontrol	configs/pestcontrol.obj	medium	Void Knight set (Pest Control)
-loc	8246	jute_2_watered	skill_farming	configs/farming.loc	high	hops patch crop stage
-obj	20468	placeholder_elite_void_knight_top_broken	minigames/minigame_pestcontrol	configs/pestcontrol.obj	medium	Void Knight set (Pest Control)
-obj	33481	placeholder_elite_void_knight_top_trouver_broken	minigames/minigame_pestcontrol	configs/pestcontrol.obj	medium	Void Knight set (Pest Control)
-obj	33483	placeholder_elite_void_knight_top_trouver_mangled	minigames/minigame_pestcontrol	configs/pestcontrol.obj	medium	Void Knight set (Pest Control)
+obj	20472	placeholder_elite_void_knight_robes_broken	minigames/minigame_pestcontrol	pestcontrol.obj	medium	Void Knight set (Pest Control)
+obj	33489	placeholder_elite_void_knight_robes_trouver_broken	minigames/minigame_pestcontrol	pestcontrol.obj	medium	Void Knight set (Pest Control)
+obj	33491	placeholder_elite_void_knight_robes_trouver_mangled	minigames/minigame_pestcontrol	pestcontrol.obj	medium	Void Knight set (Pest Control)
+loc	8246	jute_2_watered	skill_farming	farming.loc	high	hops patch crop stage
+obj	20468	placeholder_elite_void_knight_top_broken	minigames/minigame_pestcontrol	pestcontrol.obj	medium	Void Knight set (Pest Control)
+obj	33481	placeholder_elite_void_knight_top_trouver_broken	minigames/minigame_pestcontrol	pestcontrol.obj	medium	Void Knight set (Pest Control)
+obj	33483	placeholder_elite_void_knight_top_trouver_mangled	minigames/minigame_pestcontrol	pestcontrol.obj	medium	Void Knight set (Pest Control)
 obj	31664	placeholder_elkhornvial	stay	-	high	placeholder; no stem or evidence
 obj	23945	placeholder_elven_signet	stay	-	high	placeholder; no stem or evidence
 obj	15332	placeholder_elysian_sigil	stay	-	high	placeholder; no stem or evidence
@@ -181,61 +181,61 @@ obj	16330	placeholder_emerald_necklace	stay	-	high	placeholder; no stem or evide
 obj	16324	placeholder_emerald_ring	stay	-	high	placeholder; no stem or evidence
 obj	18879	placeholder_empty_dye_bottle	stay	-	high	placeholder; no stem or evidence
 obj	18804	placeholder_empty_fishfood_box	stay	-	high	placeholder; no stem or evidence
-obj	17953	placeholder_empty_ogre_bellows	quests/quest_chompybird	configs/chompybird.obj	medium	ogre bellows (chompy bird)
-obj	16573	placeholder_enakh_arm_left	quests/quest_enakhraslament	configs/enakhraslament.obj	high	stem enakh_
-obj	16574	placeholder_enakh_arm_right	quests/quest_enakhraslament	configs/enakhraslament.obj	high	stem enakh_
-obj	16579	placeholder_enakh_camel_mask	quests/quest_enakhraslament	configs/enakhraslament.obj	high	stem enakh_
-obj	16577	placeholder_enakh_camel_mould_positive	quests/quest_enakhraslament	configs/enakhraslament.obj	high	stem enakh_
-obj	16560	placeholder_enakh_granite_medium	quests/quest_enakhraslament	configs/enakhraslament.obj	high	stem enakh_
-obj	16559	placeholder_enakh_granite_small	quests/quest_enakhraslament	configs/enakhraslament.obj	high	stem enakh_
-obj	16558	placeholder_enakh_granite_tiny	quests/quest_enakhraslament	configs/enakhraslament.obj	high	stem enakh_
-obj	16575	placeholder_enakh_leg_left	quests/quest_enakhraslament	configs/enakhraslament.obj	high	stem enakh_
-obj	12414	dragon_chainbody_gold	skill_combat	configs/combat.obj	medium	owner enum/dbrow in skill_combat
-obj	16576	placeholder_enakh_leg_right	quests/quest_enakhraslament	configs/enakhraslament.obj	high	stem enakh_
-obj	16563	placeholder_enakh_sandstone_crafted_body	quests/quest_enakhraslament	configs/enakhraslament.obj	high	stem enakh_
-obj	16561	placeholder_enakh_sandstone_huge_body	quests/quest_enakhraslament	configs/enakhraslament.obj	high	stem enakh_
-obj	16557	placeholder_enakh_sandstone_large	quests/quest_enakhraslament	configs/enakhraslament.obj	high	stem enakh_
-obj	16556	placeholder_enakh_sandstone_medium	quests/quest_enakhraslament	configs/enakhraslament.obj	high	stem enakh_
-obj	16555	placeholder_enakh_sandstone_small	quests/quest_enakhraslament	configs/enakhraslament.obj	high	stem enakh_
-obj	16554	placeholder_enakh_sandstone_tiny	quests/quest_enakhraslament	configs/enakhraslament.obj	high	stem enakh_
-obj	16570	placeholder_enakh_sigil_m	quests/quest_enakhraslament	configs/enakhraslament.obj	high	stem enakh_
-obj	16572	placeholder_enakh_sigil_k	quests/quest_enakhraslament	configs/enakhraslament.obj	high	stem enakh_
-obj	16571	placeholder_enakh_sigil_r	quests/quest_enakhraslament	configs/enakhraslament.obj	high	stem enakh_
-obj	16569	placeholder_enakh_sigil_z	quests/quest_enakhraslament	configs/enakhraslament.obj	high	stem enakh_
-obj	16568	placeholder_enakh_statue_head_camel	quests/quest_enakhraslament	configs/enakhraslament.obj	high	stem enakh_
-obj	16567	placeholder_enakh_statue_head_icthlarin	quests/quest_enakhraslament	configs/enakhraslament.obj	high	stem enakh_
-obj	16565	placeholder_enakh_statue_head_lazim	quests/quest_enakhraslament	configs/enakhraslament.obj	high	stem enakh_
-obj	16566	placeholder_enakh_statue_head_zamorak	quests/quest_enakhraslament	configs/enakhraslament.obj	high	stem enakh_
-obj	16578	placeholder_enakh_stone_head_akthanakos	quests/quest_enakhraslament	configs/enakhraslament.obj	high	stem enakh_
+obj	17953	placeholder_empty_ogre_bellows	quests/quest_chompybird	chompybird.obj	medium	ogre bellows (chompy bird)
+obj	16573	placeholder_enakh_arm_left	quests/quest_enakhraslament	enakhraslament.obj	high	stem enakh_
+obj	16574	placeholder_enakh_arm_right	quests/quest_enakhraslament	enakhraslament.obj	high	stem enakh_
+obj	16579	placeholder_enakh_camel_mask	quests/quest_enakhraslament	enakhraslament.obj	high	stem enakh_
+obj	16577	placeholder_enakh_camel_mould_positive	quests/quest_enakhraslament	enakhraslament.obj	high	stem enakh_
+obj	16560	placeholder_enakh_granite_medium	quests/quest_enakhraslament	enakhraslament.obj	high	stem enakh_
+obj	16559	placeholder_enakh_granite_small	quests/quest_enakhraslament	enakhraslament.obj	high	stem enakh_
+obj	16558	placeholder_enakh_granite_tiny	quests/quest_enakhraslament	enakhraslament.obj	high	stem enakh_
+obj	16575	placeholder_enakh_leg_left	quests/quest_enakhraslament	enakhraslament.obj	high	stem enakh_
+obj	12414	dragon_chainbody_gold	skill_combat	combat.obj	medium	owner enum/dbrow in skill_combat
+obj	16576	placeholder_enakh_leg_right	quests/quest_enakhraslament	enakhraslament.obj	high	stem enakh_
+obj	16563	placeholder_enakh_sandstone_crafted_body	quests/quest_enakhraslament	enakhraslament.obj	high	stem enakh_
+obj	16561	placeholder_enakh_sandstone_huge_body	quests/quest_enakhraslament	enakhraslament.obj	high	stem enakh_
+obj	16557	placeholder_enakh_sandstone_large	quests/quest_enakhraslament	enakhraslament.obj	high	stem enakh_
+obj	16556	placeholder_enakh_sandstone_medium	quests/quest_enakhraslament	enakhraslament.obj	high	stem enakh_
+obj	16555	placeholder_enakh_sandstone_small	quests/quest_enakhraslament	enakhraslament.obj	high	stem enakh_
+obj	16554	placeholder_enakh_sandstone_tiny	quests/quest_enakhraslament	enakhraslament.obj	high	stem enakh_
+obj	16570	placeholder_enakh_sigil_m	quests/quest_enakhraslament	enakhraslament.obj	high	stem enakh_
+obj	16572	placeholder_enakh_sigil_k	quests/quest_enakhraslament	enakhraslament.obj	high	stem enakh_
+obj	16571	placeholder_enakh_sigil_r	quests/quest_enakhraslament	enakhraslament.obj	high	stem enakh_
+obj	16569	placeholder_enakh_sigil_z	quests/quest_enakhraslament	enakhraslament.obj	high	stem enakh_
+obj	16568	placeholder_enakh_statue_head_camel	quests/quest_enakhraslament	enakhraslament.obj	high	stem enakh_
+obj	16567	placeholder_enakh_statue_head_icthlarin	quests/quest_enakhraslament	enakhraslament.obj	high	stem enakh_
+obj	16565	placeholder_enakh_statue_head_lazim	quests/quest_enakhraslament	enakhraslament.obj	high	stem enakh_
+obj	16566	placeholder_enakh_statue_head_zamorak	quests/quest_enakhraslament	enakhraslament.obj	high	stem enakh_
+obj	16578	placeholder_enakh_stone_head_akthanakos	quests/quest_enakhraslament	enakhraslament.obj	high	stem enakh_
 obj	17745	placeholder_enchanted_bear_meat	stay	-	high	placeholder; no stem or evidence
 obj	17743	placeholder_enchanted_beef	stay	-	high	placeholder; no stem or evidence
 obj	17746	placeholder_enchanted_chicken	stay	-	high	placeholder; no stem or evidence
-obj	16051	placeholder_enchanted_hat	minigames/minigame_mta	configs/mta.obj	medium	MTA enchantment rewards
-obj	32738	cargo_crate_fish_rellekka	sailing	configs/cargo_crates_bas.obj	medium	port task cargo crate
+obj	16051	placeholder_enchanted_hat	minigames/minigame_mta	mta.obj	medium	MTA enchantment rewards
+obj	32738	cargo_crate_fish_rellekka	sailing	cargo_crates_bas.obj	medium	port task cargo crate
 obj	18252	placeholder_enchanted_onyx_amulet	stay	-	high	placeholder; no stem or evidence
 obj	18251	placeholder_enchanted_onyx_ring	stay	-	high	placeholder; no stem or evidence
 obj	17744	placeholder_enchanted_rat_meat	stay	-	high	placeholder; no stem or evidence
-obj	16049	placeholder_enchanted_robelegs	minigames/minigame_mta	configs/mta.obj	medium	MTA enchantment rewards
-obj	16050	placeholder_enchanted_robetop	minigames/minigame_mta	configs/mta.obj	medium	MTA enchantment rewards
-obj	31033	placeholder_ent_branch	minigames/minigame_ent_totems	configs/ent_totems.obj	medium	stem ent_ (Ent totems)
-obj	31019	placeholder_ent_seed	minigames/minigame_ent_totems	configs/ent_totems.obj	medium	stem ent_ (Ent totems)
-obj	31017	placeholder_ent_totems_intro_book	minigames/minigame_ent_totems	configs/ent_totems.obj	medium	stem ent_ (Ent totems)
-obj	31055	placeholder_ent_totems_loot	minigames/minigame_ent_totems	configs/ent_totems.obj	medium	stem ent_ (Ent totems)
+obj	16049	placeholder_enchanted_robelegs	minigames/minigame_mta	mta.obj	medium	MTA enchantment rewards
+obj	16050	placeholder_enchanted_robetop	minigames/minigame_mta	mta.obj	medium	MTA enchantment rewards
+obj	31033	placeholder_ent_branch	minigames/minigame_ent_totems	ent_totems.obj	medium	stem ent_ (Ent totems)
+obj	31019	placeholder_ent_seed	minigames/minigame_ent_totems	ent_totems.obj	medium	stem ent_ (Ent totems)
+obj	31017	placeholder_ent_totems_intro_book	minigames/minigame_ent_totems	ent_totems.obj	medium	stem ent_ (Ent totems)
+obj	31055	placeholder_ent_totems_loot	minigames/minigame_ent_totems	ent_totems.obj	medium	stem ent_ (Ent totems)
 obj	18105	placeholder_eoc_book	stay	-	high	placeholder; no stem or evidence
 obj	18005	placeholder_ep_transport_book01	stay	-	high	placeholder; no stem or evidence
-obj	33536	placeholder_etched_araxyte_fang	bosses/boss_araxxor	configs/araxxor.obj	medium	araxyte fang (Araxxor)
-obj	33638	placeholder_etched_elder_venator_fang	areas/area_castle_drakan	configs/castle_drakan.obj	low	venator items; Castle Drakan declared
+obj	33536	placeholder_etched_araxyte_fang	bosses/boss_araxxor	araxxor.obj	medium	araxyte fang (Araxxor)
+obj	33638	placeholder_etched_elder_venator_fang	areas/area_castle_drakan	castle_drakan.obj	low	venator items; Castle Drakan declared
 obj	14025	placeholder_eternal_boots	stay	-	high	placeholder; no stem or evidence
 obj	14021	placeholder_eternal_crystal	stay	-	high	placeholder; no stem or evidence
 obj	17271	placeholder_ethenea	stay	-	high	placeholder; no stem or evidence
 obj	31173	placeholder_event_battlehat	stay	-	high	placeholder; no stem or evidence
 obj	31175	placeholder_event_corrupted_shark	stay	-	high	placeholder; no stem or evidence
-obj	18082	placeholder_evil_bob_cooked_fish_correct	macro_evil_bob_island	configs/macro_evil_bob_island.obj	high	stem evil_bob_
-obj	18084	placeholder_evil_bob_cooked_fish_incorrect	macro_evil_bob_island	configs/macro_evil_bob_island.obj	high	stem evil_bob_
-npc	11724	toa_kephri_guardian_melee	minigames/minigame_toa	configs/toa.npc	high	stem toa_; script minigame_toa
-obj	18085	placeholder_evil_bob_net	macro_evil_bob_island	configs/macro_evil_bob_island.obj	high	stem evil_bob_
-obj	18081	placeholder_evil_bob_uncooked_fish_correct	macro_evil_bob_island	configs/macro_evil_bob_island.obj	high	stem evil_bob_
-obj	18083	placeholder_evil_bob_uncooked_fish_incorrect	macro_evil_bob_island	configs/macro_evil_bob_island.obj	high	stem evil_bob_
+obj	18082	placeholder_evil_bob_cooked_fish_correct	macro_evil_bob_island	macro_evil_bob_island.obj	high	stem evil_bob_
+obj	18084	placeholder_evil_bob_cooked_fish_incorrect	macro_evil_bob_island	macro_evil_bob_island.obj	high	stem evil_bob_
+npc	11724	toa_kephri_guardian_melee	minigames/minigame_toa	toa.npc	high	stem toa_; script minigame_toa
+obj	18085	placeholder_evil_bob_net	macro_evil_bob_island	macro_evil_bob_island.obj	high	stem evil_bob_
+obj	18081	placeholder_evil_bob_uncooked_fish_correct	macro_evil_bob_island	macro_evil_bob_island.obj	high	stem evil_bob_
+obj	18083	placeholder_evil_bob_uncooked_fish_incorrect	macro_evil_bob_island	macro_evil_bob_island.obj	high	stem evil_bob_
 obj	20435	placeholder_evil_chicken_feet	stay	-	high	placeholder; no stem or evidence
 obj	20441	placeholder_evil_chicken_head	stay	-	high	placeholder; no stem or evidence
 obj	20444	placeholder_evil_chicken_legs	stay	-	high	placeholder; no stem or evidence
@@ -246,12 +246,12 @@ obj	15241	placeholder_eye_of_newt	stay	-	high	placeholder; no stem or evidence
 obj	27286	placeholder_eye_of_the_corruptor	stay	-	high	placeholder; no stem or evidence
 obj	14380	placeholder_eye_patch	stay	-	high	placeholder; no stem or evidence
 obj	19726	placeholder_eye_patch_02	stay	-	high	placeholder; no stem or evidence
-obj	17450	placeholder_eyeglo_crystal_book	quests/quest_theeyesofglouphrie	configs/theeyesofglouphrie.obj	medium	stem eyeglo_
-obj	17448	placeholder_eyeglo_crystal_saw	quests/quest_theeyesofglouphrie	configs/theeyesofglouphrie.obj	medium	stem eyeglo_
-obj	17446	placeholder_eyeglo_ground_mud_runes	quests/quest_theeyesofglouphrie	configs/theeyesofglouphrie.obj	medium	stem eyeglo_
-obj	17447	placeholder_eyeglo_hazelmeres_book	quests/quest_theeyesofglouphrie	configs/theeyesofglouphrie.obj	medium	stem eyeglo_
-obj	17444	placeholder_eyeglo_magic_glue	quests/quest_theeyesofglouphrie	configs/theeyesofglouphrie.obj	medium	stem eyeglo_
-obj	17445	placeholder_eyeglo_magic_glue_incorrect	quests/quest_theeyesofglouphrie	configs/theeyesofglouphrie.obj	medium	stem eyeglo_
-obj	17202	placeholder_fairy_queen_secateurs2	quests/quest_fairytale2	configs/fairytale2.obj	high	stem fairytale2_
-obj	17729	placeholder_fairy_queen_secateurs	quests/quest_fairytale1	configs/fairytale1.obj	medium	Fairytale I items
-obj	17727	placeholder_fairy_skull	quests/quest_fairytale1	configs/fairytale1.obj	medium	Fairytale I items
+obj	17450	placeholder_eyeglo_crystal_book	quests/quest_theeyesofglouphrie	theeyesofglouphrie.obj	medium	stem eyeglo_
+obj	17448	placeholder_eyeglo_crystal_saw	quests/quest_theeyesofglouphrie	theeyesofglouphrie.obj	medium	stem eyeglo_
+obj	17446	placeholder_eyeglo_ground_mud_runes	quests/quest_theeyesofglouphrie	theeyesofglouphrie.obj	medium	stem eyeglo_
+obj	17447	placeholder_eyeglo_hazelmeres_book	quests/quest_theeyesofglouphrie	theeyesofglouphrie.obj	medium	stem eyeglo_
+obj	17444	placeholder_eyeglo_magic_glue	quests/quest_theeyesofglouphrie	theeyesofglouphrie.obj	medium	stem eyeglo_
+obj	17445	placeholder_eyeglo_magic_glue_incorrect	quests/quest_theeyesofglouphrie	theeyesofglouphrie.obj	medium	stem eyeglo_
+obj	17202	placeholder_fairy_queen_secateurs2	quests/quest_fairytale2	fairytale2.obj	high	stem fairytale2_
+obj	17729	placeholder_fairy_queen_secateurs	quests/quest_fairytale1	fairytale1.obj	medium	Fairytale I items
+obj	17727	placeholder_fairy_skull	quests/quest_fairytale1	fairytale1.obj	medium	Fairytale I items

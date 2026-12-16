@@ -12,7 +12,7 @@ Pooled for the marks of grace: index 1707 (Leagues V, rev 227, 247 course
 clicks) and 213 (Leagues V, laps 11..13). Index 3137 and 338 pass the course
 with no mark.
 
-Ours: `skill_agility/scripts/rooftop_varrock.rs2`, test
+Ours: `skill_agility/osrs243/rooftop_varrock.rs2`, test
 `test/agility/varrock_rooftop.lua` (scriptrun, two laps, 23/23 PASS,
 2026-11-22). The wire was read from the tick log and
 `TORIRS_SCRIPTRUN_WIRELOG` (wirelog ticks are the tick log's minus 1).

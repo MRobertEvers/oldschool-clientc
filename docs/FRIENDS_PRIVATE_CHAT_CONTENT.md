@@ -58,7 +58,7 @@ does not have.
 
 ## 2. The four files
 
-### 2.1 New — `server/scripts/osrs243/interface_friends/scripts/friends.rs2`
+### 2.1 New — `scripts/interface_friends/osrs243/friends.rs2`
 
 ```
 // The friends and ignore side panels (429 `friends`, 432 `ignore`).
@@ -72,7 +72,7 @@ does not have.
 //
 // Two things are the server's, and both are here:
 //
-//   1. `ignore` is mounted by nobody. player/configs/gameframe.enum gives side9
+//   1. `ignore` is mounted by nobody. player/osrs243/gameframe.enum gives side9
 //      to `friends` and never names 432, and no clientscript in the cache
 //      references it either. The two panels swap through a pair of *server*
 //      buttons: `friends:ignore` carries op1 "View Ignore List" with no onop=,
@@ -93,7 +93,7 @@ if_setevents(friends:ignore, 0, 0, ^if_event_op1);
 if_setevents(ignore:friends, 0, 0, ^if_event_op1);
 
 // Swap what side9 holds. if_opensub over a slot that already has an interface in
-// it is the shape the journal tab strip uses (interface_journal/scripts/
+// it is the shape the journal tab strip uses (interface_journal/osrs243/
 // journal.rs2); an if_closesub here would hide the *slot* rather than the group
 // and leave the sidebar tab dark -- see the if-closesub-slot-poison note.
 [if_button,friends:ignore]
@@ -112,7 +112,7 @@ against a client that does not behave that way. Removing one of the two
 `if_setevents` lines and recompiling makes the embed test go red (§5), which is
 what makes this an assertion rather than a claim.
 
-### 2.2 New — `server/scripts/osrs243/interface_friends/configs/social.constant`
+### 2.2 New — `scripts/interface_friends/osrs243/social.constant`
 
 ```
 // How much of each list a player may have, and how long a private message may
@@ -167,7 +167,7 @@ characters, in C (`CHAT_HUFFMAN_TEXT_MAX`, `src/net/chat_huffman.h`), where a
 longer line is cut as the rev-239 client's reader cuts its own. The snippet
 above is kept as the record of what was first written.
 
-### 2.3 Append to `server/scripts/osrs243/player/messages.rs2`
+### 2.3 Append to `scripts/player/osrs243/messages.rs2`
 
 ```
 // ------------------------------------------------------------------
@@ -210,7 +210,7 @@ point of it. The alternative — keeping the feature in one directory so an
 operator can delete it wholesale — is defensible; it was not chosen because the
 caps would stay behind anyway.
 
-### 2.4 One line in `server/scripts/osrs243/player/login.rs2`
+### 2.4 One line in `scripts/player/osrs243/login.rs2`
 
 Beside the other `~*_login` arming calls at the end of `[login,_]`:
 
@@ -294,8 +294,8 @@ done
 #    `make -C src torirsserver-scripts`, which writes the shared tree.
 make -C src PLATFORM_OBJ_BASE=build_lane2 sscompile
 python3 tools/ss_allocate.py --tree $DST
-./src/build_lane2/sscompile --src $DST/server/scripts \
-    --out $DST/server/scripts/build --pack $DST/pack --pack $DST/configs
+./src/build_lane2/sscompile --src $DST/scripts \
+    --out $DST/build/scripts/osrs243 --pack $DST/pack --pack $DST/configs
 
 # 3. Run everything against it.
 TORIRSSERVER_CONTENT=$DST ./src/build_lane2/ToriRSServer_EmbedTest

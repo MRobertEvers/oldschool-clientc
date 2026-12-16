@@ -22,7 +22,7 @@ gb = {(i, g): body(d) for i, g, s, d in dat2hash.groups(cb, diff)}
 OLD = ["alkharid", "ardougne_east", "barbarian_village", "draynor", "edgeville", "entrana", "heroes_guild", "karamja",
        "lumbridge", "monastery", "port_sarim", "rimmington", "varrock", "wilderness", "wizard_tower"]
 def back(x):
-    x = x.replace(b"areas/area_wizard_tower/scripts/wizard_wizard_tower.rs2", b"areas/wizard_tower/scripts/wizard.rs2")
+    x = x.replace(b"areas/area_wizard_tower/osrs243/wizard_wizard_tower.rs2", b"areas/wizard_tower/scripts/wizard.rs2")
     for o in OLD:
         x = x.replace(b"/areas/area_%s/" % o.encode(), b"/areas/%s/" % o.encode())
     return x

@@ -1,5 +1,5 @@
 -- strange_plant: the Strange plant random event
--- (macro_strange_plant/scripts/macro_strange_plant.rs2): picked too early,
+-- (macro_strange_plant/osrs243/macro_strange_plant.rs2): picked too early,
 -- picked grown, eaten, left alone. To diff against RSProx index 4512
 -- [500..631] and 4075 [1000..1131].
 --

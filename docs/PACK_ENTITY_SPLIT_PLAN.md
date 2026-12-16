@@ -1,7 +1,7 @@
 # Two pack files per namespace, entity-level routing — the plan, and what it did
 
 > **Layout note (2026-12-15).** Parts of this page predate the current content layout: every
-> record is now authored whole in one home under `server/scripts/<rev>/<area or feature>/configs/`,
+> record is now authored whole in one home under `scripts/<area or feature>/<rev>/`,
 > named by `pack/<world>/<type>.packsources` (docs/PACK_REVCONFIG.md, "The content layout as it is").
 > Where it names a `configs/<rev>/all.<type>` export, a `*.generated.<type>` layer or a tracked
 > `_unpack`, read the record in its home; a server-only param is a `server_param=` line.
@@ -85,7 +85,7 @@ carry `server = opcode:`. The original "9" was `grep`'s count of one-word `clien
 ### The override rule, as built
 
 `cp_merge.c` merges per key. Rank 0 is the machine export from the cache, rank 1
-is authored under `server/scripts`, and a rank-1 line *replaces* the rank-0 line
+is authored under `scripts`, and a rank-1 line *replaces* the rank-0 line
 for the same key. That is already "the server-specified value is the one packed".
 
 **One subtlety to preserve, not rediscover.** Arity — whether a key holds one
@@ -138,7 +138,7 @@ if( rec->origin_rank > 0 && !fields.records_client )
 }
 ```
 
-That asks *"was this block authored under `server/scripts`"* — provenance — and
+That asks *"was this block authored under `scripts`"* — provenance — and
 consults one boolean per **type** (`records = client|server`). Two types declared
 it: `enum = server`, `param = client`.
 
@@ -156,7 +156,7 @@ Three consequences, all live at the time:
 3. Provenance and id range are *correlated but uncoupled*. `ids = server` means
    "ours, from one past the largest id the cache states", and it governs
    **allocation only** — nothing reads it at pack time. A record authored under
-   `server/scripts` that somehow landed on a cache-range id is skipped silently
+   `scripts` that somehow landed on a cache-range id is skipped silently
    and plausibly.
 
 (3) is the shape of defect this tree has already paid for twice: `rock_sample1`
@@ -636,7 +636,7 @@ record must be present in the base cache, and no rank-1-only record may be.
 ### 8.3 Which namespaces, and what an absence means
 
 A pair is written where either gate has something to say. Twelve of the twenty
-config types have no `server/scripts` file and no server band at all — forty
+config types have no `scripts` file and no server band at all — forty
 files would make the absence of a file mean nothing. Both halves of a pair are
 written even when one is empty, so "npc adds nothing to the client" is a
 statement rather than a missing file.
@@ -827,8 +827,8 @@ Per namespace with a pair, and per record:
 |---|---|---:|
 | a name in either file that no config layer states | **error** | 0 |
 | a name in `<ns>.server` with no authored block *and* no server band | **error** | 0 |
-| a record stated only under `server/scripts` that neither file names — §2's cell (c) | **error** | 0 |
-| a record only under `server/scripts` in a namespace with no pair at all | **error** | 0 |
+| a record stated only under `scripts` that neither file names — §2's cell (c) | **error** | 0 |
+| a record only under `scripts` in a namespace with no pair at all | **error** | 0 |
 | a name in `<ns>.client` the live client gate refuses | **error** | 0 |
 | a duplicate or unreadable line in a membership file | **error** | 0 |
 | a name in `<ns>.server` with no authored block whose **band gate** accepts it | counted | 2,158 |

@@ -65,8 +65,8 @@ far as pushing it. If it did not, assume these items are still open:
    asset against the earlier revisions' folders, and write only new bytes to
    `<asset>/<newrev>/`. Document it in OSRS-Content docs/CACHE_UPGRADE.md.
 3. **Authored content.**
-   - Move official scripts and spawns from `server/scripts/` to
-     `server/scripts/osrs243/`.
+   - Move official scripts and spawns from `scripts/` to
+     `scripts/<feature>/osrs243/`.
    - Move the authored files at the top of `configs/` to the osrs243 folder.
    - Update torirs' and torirs_extras' `script.packsources`, including their
      `-> copy` lines.
@@ -207,7 +207,7 @@ Decisions:
   --earlier-cache <old>=<old cache>` (same revision: `--changed-from`).
   The CS2 step and the removed-scripts step read scripts through pack
   file(); an unchanged script whose name changed gets a copy in
-  `scripts/<new>/` and its line is repointed. Hermetic test:
+  `clientscripts/<new>/` and its line is repointed. Hermetic test:
   `tools/test_cache_upgrade_first_seen.py`. Not run end to end: there is no
   cache newer than 243.
 - **map_port** (`3rd/rscache/tools/map_port`) `--apply` now needs `--world
@@ -283,7 +283,7 @@ torirs-world editor (private binary, settings and lane, under Xvfb) through
 the agent API: Kind interface lists 994 (the world's pack lines), Find
 peng_emote finds it (id 223), interface_3 (an OS1-only file) and the
 removed hosidius_strip_rewards find nothing; Kind cs2 finds the world's own
-torirs_settings_get (scripts/torirs/, not listed before). No chrome
+torirs_settings_get (clientscripts/torirs/, not listed before). No chrome
 truncation lines. Interfaces are not opened from the Catalog, so the open
 path was not driven; the instance helper's world folder for `.wma` was not
 driven either. `editor_if_test` read `interfaces/` (after step 1 only the
@@ -295,10 +295,10 @@ interfaces round-tripped, 0 failed.
 Branch `wip/worlds-phase4-p4b` in both repos.
 
 Moved (git renames, 6689 files):
-- `server/scripts/<x>` to `server/scripts/osrs243/<x>`: all 113 top-level items,
+- `scripts/<feature>/<x>` to `server/scripts/osrs243/<x>`: all 113 top-level items,
   6605 files (3432 .rs2, 1035 .spawn, 532 .constant, 422 .varp, 345 .inv,
   203 .npc, the rest the other server sections). Nothing official is left at the
-  top; `server/scripts/` now holds only the revision and world folders (osrs1,
+  top; `scripts/` now holds only the revision and world folders (osrs1,
   osrs243, torirs, torirs_extras) and the untracked build output.
 - `configs/<file>` to `configs/osrs243/<file>`: the 84 authored files
   (20 all.<type>, their 20 .compack indexes, 42 raw config groups,
@@ -310,29 +310,29 @@ Moved (git renames, 6689 files):
 
 Decisions:
 - **Everything official is 243's.** No official script, spawn or record was
-  checked against OS1: osrs1 compiles its own `server/scripts/osrs1/`. The
+  checked against OS1: osrs1 compiles its own `scripts/<feature>/osrs1/`. The
   first-seen rule for scripts starts at 243.
 - **osrs243 has no `.revision`.** It is the tree's revision; its folders are
   walked like the old top level. Readers find the tree's records through
   meta.ini `[cache] rev_name` (C: `RSCache_TreeConfigsDir`; Python:
   `name_ids.tree_configs`), never a literal `configs/`.
-- **Keys under server/scripts keep their root.** Editor document keys and
-  overlay keys stay relative to `server/scripts/`, so an official file is now
-  `osrs243/areas/...`. The editor's spawn files (`osrs243/areas/edited/`) and
+- **Keys under scripts keep their root.** Editor document keys and
+  overlay keys stay relative to `scripts/`, so an official file is now
+  `osrs243/areas/...`. The editor's spawn files (`areas/edited/osrs243/`) and
   new quests (`osrs243/quests/<dir>`) land in osrs243 as they used to land in
   every world's walk.
 - **Copies.** Every `<official> -> <copy>` line names the official side under
-  `server/scripts/osrs243/`. The copies did not move (they are a world's own).
+  `scripts/<feature>/osrs243/`. The copies did not move (they are a world's own).
   torirspack's mapspawns now honours `.spawn -> copy` lines read from the
   script.packsources beside the layout (it ignored them before).
 - **New-revision tool:** `tools/new_revision_scripts.py --content <root> --old
   <rev> --new <rev> <path>...` copies each named script or spawn the new
-  revision changes into `server/scripts/<new>/`, at its path below its revision
+  revision changes into `scripts/<feature>/<new>/`, at its path below its revision
   folder, and writes `pack/<new>/script.packsources` from the old world's list with
   a dir line for the new folder (after the last revision line) and
   `<every older version> -> <copy>` lines. It refuses (exit 2, nothing written)
   a file the old world does not compile, a non-script, a path outside
-  server/scripts, or old == new. A second run extends the list it wrote. Test:
+  scripts, or old == new. A second run extends the list it wrote. Test:
   tools/test_new_revision_scripts.py, run by `test-pack-revconfig-init`.
   Documented in OSRS-Content docs/CACHE_UPGRADE.md, "3b. The new revision's
   scripts, spawns and records".
@@ -349,7 +349,7 @@ Not done:
 - Literal `osrs243` remains in C where the editor reads official files
   (torirs_maped_accounts.c: quest_cheat.rs2, appearance.enum) and in comments;
   the editor's writers take theirs from the tree's rev_name now.
-- Python tools that join `server/scripts` with a relative path were fixed where
+- Python tools that join `scripts` with a relative path were fixed where
   a test or audit reads them (gen_dbindex, pack_names_migrate,
   agility_xp_audit, check_quest_journal_banner); the rest were
   not audited.
@@ -407,7 +407,7 @@ Refiled (the new key found these and nothing else):
   file("osrs1/script_25")`, the closebutton/scrollbar/swapper/inv-drag
   helpers). 243 stores these scripts with the newer trailer, but they
   decompile to OS1's exact text. Their `osrs243/` copies are deleted (99
-  files). The 23 scripts' curated text in `scripts/osrs243/` (headers such as
+  files). The 23 scripts' curated text in `clientscripts/osrs243/` (headers such as
   `[clientscript,closebutton]`, callee names, `$parent_*` locals) went with
   them; it is in git history. The lines keep their curated names.
 - sprites 56 more lines now name OS1's file of the SAME id instead of a lower
@@ -444,8 +444,8 @@ file.** Only the file is shared: every group keeps its own pack line and is
 packed as its own group. And **a shared file keeps curated text.**
 
 - **Restored.** The 23 clientscripts the value refile moved to osrs1 had
-  lost the de-obfuscated text of their deleted `scripts/osrs243/` copies.
-  `scripts/osrs1/script_<id>.cs2` now carries it (`[clientscript,closebutton]`,
+  lost the de-obfuscated text of their deleted `clientscripts/osrs243/` copies.
+  `clientscripts/osrs1/script_<id>.cs2` now carries it (`[clientscript,closebutton]`,
   `~closebutton_action`, `$parent_*` / `$scrollbar_component0` locals ...),
   carried by the tool itself: content_assets.py run with 243's old seed
   lines and the restored files moved each text into the shared file. All 23

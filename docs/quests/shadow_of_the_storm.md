@@ -1,7 +1,7 @@
 # Shadow of the Storm (shadowstorm) -- content brief (wiki-sourced)
 
 > **Layout note (2026-12-15).** Parts of this page predate the current content layout: every
-> record is now authored whole in one home under `server/scripts/<rev>/<area or feature>/configs/`,
+> record is now authored whole in one home under `scripts/<area or feature>/<rev>/`,
 > named by `pack/<world>/<type>.packsources` (docs/PACK_REVCONFIG.md, "The content layout as it is").
 > Where it names a `configs/<rev>/all.<type>` export, a `*.generated.<type>` layer or a tracked
 > `_unpack`, read the record in its home; a server-only param is a `server_param=` line.
@@ -52,14 +52,14 @@ The port's constants equal Quest Helper's keys. The port never writes 80,
 | 20 -> 30 `sots_denath` | 20 -> 30 goTalkToDenath | Evil Dave lets you through the portal; Denath tells you the incantation | `shadowstorm_ritual.rs2 [opnpc1,agrith_dave_at_portal]` |
 | 30 -> 40 `sots_sigil_tasks` | 40 completeSubTasks | Jennifer gives the demonic sigil mould | `shadowstorm_dye.rs2 [opnpc1,agrith_jennifer_sigil]` |
 | 40 -> 50 `sots_matthew` | 50 completeSubTasks | Matthew: find Josef's book | `shadowstorm_ritual.rs2 [label,sots_matthew_talk]` |
-| 50 -> 60 `sots_golem_ask` | 60 completeSubTasks | The clay golem: Denath killed Josef, the book is in a kiln (rolls `%agrith_kiln` 0..3) | `quest_golem/scripts/golem.rs2 [label,golem_talk]` |
+| 50 -> 60 `sots_golem_ask` | 60 completeSubTasks | The clay golem: Denath killed Josef, the book is in a kiln (rolls `%agrith_kiln` 0..3) | `quest_golem/osrs243/golem.rs2 [label,golem_talk]` |
 | 60 -> 70 `sots_ritual` | 70 startRitual | Search the 4 kilns around Uzer; the rolled one holds the demonic tome | `shadowstorm_ritual.rs2 [oploc1,agrith_kiln_1..4]` -> `[label,sots_kiln_search]` |
-| 70 (sigil) | 70 startRitual | Silver bar at a furnace with the mould -> demonic sigil (allowed from 40) | `skill_crafting/scripts/jewellery/jewellery_if.rs2` |
+| 70 (sigil) | 70 startRitual | Silver bar at a furnace with the mould -> demonic sigil (allowed from 40) | `skill_crafting/osrs243/jewellery/jewellery_if.rs2` |
 | 70 -> 90 `sots_ritual_done` | 80 performRitual -> 90 | Hand Matthew the book; the FIRST ritual (you chant Denath's order; Denath walks into the portal); pick up his sigil | `shadowstorm_ritual.rs2 [label,sots_matthew_talk]` (narrated, section 7) |
-| 90 (recruit) | 90, 100 prepareForSecondRitual | Chase Evil Dave / Eric / Tanya (Tanya's sigil); Dave returns and gives Eric's sigil; Badden and Reen each take a sigil; strange implement on the golem, then talk | `%agrith_convinced_dave`, `%agrith_badden_uzer`, `%agrith_reen_uzer`, `%agrith_convinced_golem` (`shadowstorm.rs2`, `quest_golem/scripts/golem_portal.rs2`) |
+| 90 (recruit) | 90, 100 prepareForSecondRitual | Chase Evil Dave / Eric / Tanya (Tanya's sigil); Dave returns and gives Eric's sigil; Badden and Reen each take a sigil; strange implement on the golem, then talk | `%agrith_convinced_dave`, `%agrith_badden_uzer`, `%agrith_reen_uzer`, `%agrith_convinced_golem` (`shadowstorm.rs2`, `quest_golem/osrs243/golem_portal.rs2`) |
 | 90 -> 120 `sots_fight` | 110 summonAgrith -> 120 defeatAgrith | Matthew gathers everyone; chant the BOOK's order; Agrith-Naar appears | `shadowstorm_ritual.rs2 [label,sots_matthew_talk]` (5-way choice, answer 2) |
 | 120 -> 124 `sots_unequip` | 124 unequipDarklight | Final blow with Silverlight worn; it becomes Darklight | `shadowstorm_ritual.rs2 [ai_queue3,agrith_naar]` |
-| 124 -> 125 `sots_complete` | complete | Automatic on the kill; the fallback is unequipping Darklight | `[proc,sots_try_complete]` (from `[ai_queue3,agrith_naar]`; `player/scripts/equip.rs2 [proc,unequip]`) |
+| 124 -> 125 `sots_complete` | complete | Automatic on the kill; the fallback is unequipping Darklight | `[proc,sots_try_complete]` (from `[ai_queue3,agrith_naar]`; `player/osrs243/equip.rs2 [proc,unequip]`) |
 
 ## 4. The boss fight: Agrith-Naar
 
@@ -135,4 +135,4 @@ Verbatim:
 - **The throne gems are handed over.** The port gives the six gems at
   completion if `%golem_throne_gems` is 0. The wiki gives them only for a
   hammer and chisel used on the throne. That action already exists at
-  `quest_golem/scripts/golem_portal.rs2 [oplocu,golem_throne_withgems]`.
+  `quest_golem/osrs243/golem_portal.rs2 [oplocu,golem_throne_withgems]`.

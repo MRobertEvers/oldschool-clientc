@@ -1,9 +1,9 @@
 type	id	name	home_folder	home_file	confidence	reason
-enum	208	enum_208	interface_questjournal	configs/questjournal.enum	medium	questlist components; used by build cs2
-enum	209	enum_209	interface_questjournal	configs/questjournal.enum	medium	questlist components; used by build cs2
-enum	579	enum_579	interface_chat	configs/chat.enum	medium	chatbox components
-enum	580	enum_580	interface_chrome	configs/chrome.enum	medium	toplevel components
-enum	616	enum_616	skill_runecraft	configs/runecraft.enum	low	obj list mixed; runecraft 7 of 15
-enum	683	enum_683	interface_chrome	configs/chrome.enum	medium	toplevel components
-enum	684	enum_684	interface_chrome	configs/chrome.enum	medium	toplevel components
-enum	688	enum_688	interface_chrome	configs/chrome.enum	low	cws warning screen; build script only
+enum	208	enum_208	interface_questjournal	questjournal.enum	medium	questlist components; used by build cs2
+enum	209	enum_209	interface_questjournal	questjournal.enum	medium	questlist components; used by build cs2
+enum	579	enum_579	interface_chat	chat.enum	medium	chatbox components
+enum	580	enum_580	interface_chrome	chrome.enum	medium	toplevel components
+enum	616	enum_616	skill_runecraft	runecraft.enum	low	obj list mixed; runecraft 7 of 15
+enum	683	enum_683	interface_chrome	chrome.enum	medium	toplevel components
+enum	684	enum_684	interface_chrome	chrome.enum	medium	toplevel components
+enum	688	enum_688	interface_chrome	chrome.enum	low	cws warning screen; build script only

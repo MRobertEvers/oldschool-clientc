@@ -562,7 +562,7 @@ Editor_CamPathCoordText(
  * `cam_unlock(true);` before the first keyframe and `cam_unlock(false);`
  * before the reset: the caller passes 1 when a keyframe's pitch is outside
  * the locked range (or cannot be measured). A path with `frame` set is
- * wrapped in the tree's cutscene frame (general/scripts/cutscene_frame.rs2:
+ * wrapped in the tree's cutscene frame (general/osrs243/cutscene_frame.rs2:
  * fade out, lock, HUD lock, the first keyframe, fade in ... fade out, unlock,
  * HUD unlock -- which resets the camera itself -- fade in). snprintf's
  * contract; EDITOR_CAMPATH_SCRIPT_MAX always holds it.
@@ -580,7 +580,7 @@ int
 Editor_CamPathTicks(const struct Editor_CamPath* path);
 
 /** The `::cam` cheat that holds keyframe `key` on the play client
- *  (general/scripts/misc/cheat_cam.rs2), without the "::": "cam 0_50_50_22_18
+ *  (general/osrs243/misc/cheat_cam.rs2), without the "::": "cam 0_50_50_22_18
  *  900 0_50_50_25_30 120 232 232". A glide sends its eye pair for both
  *  halves: the cheat takes one. */
 void

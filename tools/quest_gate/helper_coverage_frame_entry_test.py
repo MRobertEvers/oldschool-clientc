@@ -12,7 +12,7 @@ then came back into Brimstail's cave three times by goto_tile (ledger rows 76,
 row. `frame_entries` reads the goto row's departure stamp.
 
 The fixture is that accepted-then-reverted run: the Lua at 9813e5044 and its
-published ledger (OSRS-Content selftest/quests/quest_theeyesofglouphrie/play/
+published ledger (OSRS-Content selftest/osrs243/quests/quest_theeyesofglouphrie/play/
 ledger.tsv at 30d5622731), both read from git, graded against the real guide
 and content. Each case edits the ledger and checks `enterCave`:
 

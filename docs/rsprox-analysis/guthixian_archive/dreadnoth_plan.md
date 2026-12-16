@@ -257,7 +257,7 @@ Third pass (2026-10-21), `test/guthixian_archive/tfa_dreadnoth_freeze.lua`
 | target under him | a random cardinal step (2/2) | stood | a random cardinal step | fixed |
 
 The freeze rules are the combat code's, not this room's: `freeze_resistance`
-and `demon` are npc params (`skill_combat/configs/npc_combat.param`),
+and `demon` are npc params (`skill_combat/osrs243/npc_combat.param`),
 `~npc_freeze_resisted` applies the first to every player freeze (ice spells,
 the ZGS, jade bolts, the scorching bow), the ancient sceptres' 10% is in
 `~pvm_freeze_effect`, and the scorching bow's bind is the new engine command

@@ -147,7 +147,7 @@ obj	23296	placeholder_demon_slippers	stay	-	high	placeholder obj; no authored da
 obj	31112	placeholder_demon_tear	stay	-	high	placeholder obj; no authored data
 obj	33307	placeholder_demonic_axe_ornament_kit	stay	-	high	placeholder obj; no authored data
 obj	33119	placeholder_demonic_potato	stay	-	high	placeholder obj; no authored data
-obj	32439	cargo_crate_dyes_aldarin	sailing	configs/cargo_crates_bas.obj	high	cargo crate; sailing courier task
+obj	32439	cargo_crate_dyes_aldarin	sailing	cargo_crates_bas.obj	high	cargo crate; sailing courier task
 obj	33304	placeholder_demonic_skin_ornament_kit	stay	-	high	placeholder obj; no authored data
 obj	33310	placeholder_demonic_staff_ornament_kit	stay	-	high	placeholder obj; no authored data
 obj	30802	placeholder_demonic_tallow	stay	-	high	placeholder obj; no authored data
@@ -166,7 +166,7 @@ obj	30641	placeholder_desiccated_page	stay	-	high	placeholder obj; no authored d
 obj	30372	placeholder_devils_element	stay	-	high	placeholder obj; no authored data
 obj	17177	placeholder_devious_bowsword	stay	-	high	placeholder obj; no authored data
 obj	17180	placeholder_devious_glowingorb	stay	-	high	placeholder obj; no authored data
-varp	4617	varp_collection_count_clues	interface_collection	configs/collection.varp	high	collection interface script
+varp	4617	varp_collection_count_clues	interface_collection	collection.varp	high	collection interface script
 obj	17178	placeholder_devious_glowingpouch	stay	-	high	placeholder obj; no authored data
 obj	26907	placeholder_devious_glowingpouch_colossal	stay	-	high	placeholder obj; no authored data
 obj	17179	placeholder_devious_relic_fragment_saradomin	stay	-	high	placeholder obj; no authored data
@@ -185,7 +185,7 @@ obj	16638	placeholder_digsitearmour1	stay	-	high	placeholder obj; no authored da
 obj	16639	placeholder_digsitearmour2	stay	-	high	placeholder obj; no authored data
 obj	16629	placeholder_digsitearrow	stay	-	high	placeholder obj; no authored data
 obj	16652	placeholder_digsitebook	stay	-	high	placeholder obj; no authored data
-obj	157	3dose2strength	skill_herblore	configs/brewing/potions.obj	high	potion; lostcity herblore potions
+obj	157	3dose2strength	skill_herblore	brewing/potions.obj	high	potion; lostcity herblore potions
 obj	16626	placeholder_digsitebuckle	stay	-	high	placeholder obj; no authored data
 obj	16630	placeholder_digsitebuttons	stay	-	high	placeholder obj; no authored data
 obj	16635	placeholder_digsitepottery	stay	-	high	placeholder obj; no authored data
@@ -204,7 +204,7 @@ obj	28827	placeholder_dizanas_quiver_broken	stay	-	high	placeholder obj; no auth
 obj	28952	placeholder_dizanas_quiver_charged	stay	-	high	placeholder obj; no authored data
 obj	28954	placeholder_dizanas_quiver_charged_trouver	stay	-	high	placeholder obj; no authored data
 obj	28956	placeholder_dizanas_quiver_infinite	stay	-	high	placeholder obj; no authored data
-loc	5270	harmless_spiral_steps_hole	areas/area_mos_leharmless	configs/mos_leharmless.loc	medium	stem harmless; staircase on island
+loc	5270	harmless_spiral_steps_hole	areas/area_mos_leharmless	mos_leharmless.loc	medium	stem harmless; staircase on island
 obj	28829	placeholder_dizanas_quiver_infinite_broken	stay	-	high	placeholder obj; no authored data
 obj	33529	placeholder_dizanas_quiver_infinite_trouver_broken	stay	-	high	placeholder obj; no authored data
 obj	33531	placeholder_dizanas_quiver_infinite_trouver_mangled	stay	-	high	placeholder obj; no authored data
@@ -223,7 +223,7 @@ obj	29725	placeholder_dni23_arms_princely	stay	-	high	placeholder obj; no author
 obj	29729	placeholder_dni23_arms_ripped	stay	-	high	placeholder obj; no authored data
 obj	29719	placeholder_dni23_arms_shoulderpads	stay	-	high	placeholder obj; no authored data
 obj	29727	placeholder_dni23_arms_tattylong	stay	-	high	placeholder obj; no authored data
-obj	6217	broodoo_poisonshield_9	skill_combat	configs/combat.obj	medium	broodoo shield; name family skill_combat
+obj	6217	broodoo_poisonshield_9	skill_combat	combat.obj	medium	broodoo shield; name family skill_combat
 obj	29735	placeholder_dni23_arms_tattyshort	stay	-	high	placeholder obj; no authored data
 obj	29721	placeholder_dni23_arms_thickstripe	stay	-	high	placeholder obj; no authored data
 obj	29717	placeholder_dni23_arms_thin	stay	-	high	placeholder obj; no authored data
@@ -242,7 +242,7 @@ obj	29763	placeholder_dni23_legs_sashdots	stay	-	high	placeholder obj; no author
 obj	29767	placeholder_dni23_legs_sashtrousers	stay	-	high	placeholder obj; no authored data
 obj	29739	placeholder_dni23_legs_shorts	stay	-	high	placeholder obj; no authored data
 obj	29759	placeholder_dni23_legs_shortskirt	stay	-	high	placeholder obj; no authored data
-npc	11731	toa_zebak_tail	minigames/minigame_toa	configs/toa.npc	high	stem toa; toa script
+npc	11731	toa_zebak_tail	minigames/minigame_toa	toa.npc	high	stem toa; toa script
 obj	29747	placeholder_dni23_legs_sidestripes	stay	-	high	placeholder obj; no authored data
 obj	29753	placeholder_dni23_legs_skirt	stay	-	high	placeholder obj; no authored data
 obj	29771	placeholder_dni23_legs_tornskirt	stay	-	high	placeholder obj; no authored data

@@ -8,7 +8,7 @@ The map editor ("maped": the `torirs` client on an editor manifest + the editor 
 `torirsmaped`) bit-rotted when content was restructured into "worlds" (the owner also calls a
 world a "revconfig"): `OSRS-Content/osrs-content/pack/<world>/` lists what a world builds
 (`pack_revconfig_<world>.ini`, `server_revconfig_<world>.ini`, `scripts.sources`, name tables);
-a world's own content lives in `<kind>/<world>/`, `configs/<world>/`, `server/scripts/<world>/`;
+a world's own content lives in `<kind>/<world>/`, `configs/<world>/`, `scripts/<feature>/<world>/`;
 revisions (`osrs1`, `osrs243`) are Jagex's caches and are "labelled revisions" (client-side
 edits refused). Worlds today: `osrs1`, `osrs243`, `torirs`, `torirs_extras`. Design docs in the
 repo: docs/PACK_REVCONFIG.md, OSRS-Content/README.md, docs/SCRIPT_DEBUGGER.md,
@@ -674,7 +674,7 @@ Step 1 of the redesign only REPAIRS what loses work today. Do not start later st
   for worlds". The measurements behind it (p8, Windows, quiet machine):
     * The torirs client cache is 121,674 groups; 121,661 (212.3 MB) are BYTE-IDENTICAL to
       cache.osrs243; 8 differ (4 config groups, 4 cs2 groups, 2.0 MB); 5 are new (map squares).
-    * Server cache: 57,253 script blobs, nearly all compiled from server/scripts/osrs243 (3,432
+    * Server cache: 57,253 script blobs, nearly all compiled from scripts/<feature>/osrs243 (3,432
       files, 33.5 MB); the world adds 8 script files and 11 config files.
     * A one-loc-field build is 9.0-9.6 s of which under 0.5 s belongs to the change; a
       one-script build 4.9-5.4 s (+1.5 s sscompile) of which under 0.2 s does. The rest is
@@ -871,7 +871,7 @@ Step 1 of the redesign only REPAIRS what loses work today. Do not start later st
       revconfig names a different file. Nothing is merged, ranked or replaced.
     * The asset packs already work this way (one line per group, each naming its file). Three
       inputs do not yet: (1) pack/<name>/scripts.sources: today folder lines such as
-      server/scripts/osrs243/ and server/scripts/torirs/, then `<official> -> <copy>` lines
+      scripts/<feature>/osrs243/ and scripts/<feature>/torirs/, then `<official> -> <copy>` lines
       that swap one file for another; BECOMES one line per script file; a revconfig with its
       own version of a script names that file; arrow lines go. (2) `[sources] configs` in the
       pack revconfig: today folder roots read whole, the packer builds each record key by key
@@ -1046,7 +1046,7 @@ Step 1 of the redesign only REPAIRS what loses work today. Do not start later st
   ports 50000-50099; objdir stems bpu / build_mipu.
   WORK = PLAN2 section 2: LostCity's `_unpack` process adopted (study tools/unpack/config/
   Unpack.ts and how its output is used): `cachepack unpack <revision> <cache> [previous
-  cache]` writes server/scripts/<rev>/_unpack/all.<type> as the RAW dump of that cache (pk's
+  cache]` writes scripts/_unpack/<rev>/all.<type> as the RAW dump of that cache (pk's
   step 3 depends on the dump's exact form: agree it with pk through main in your first
   interim: key order, `key=default` lines or not, names), registers names for new ids (from
   gamevals where the cache has them, else `type_id` placeholders) in the pack id tables,
@@ -1162,7 +1162,7 @@ Step 1 of the redesign only REPAIRS what loses work today. Do not start later st
   (src world/map/collision_map.c, engine/world_builder/world_collision.u.c), the server's
   collision and pathing, loc/npc multi resolution, npc turning (engine/
   torirs_npctype_from_rscache.c and the server side), and the scripts of those features
-  under OSRS-Content server/scripts/osrs243.
+  under OSRS-Content scripts/<feature>/osrs243.
 - DELIVER per behaviour: what the official game does (file:line in the deob, or the
   recording); why ours needed the override; the fix in OUR implementation (engine or script;
   never a new key, never a different value for a client key; a server-only field only if the
@@ -1277,7 +1277,7 @@ Step 1 of the redesign only REPAIRS what loses work today. Do not start later st
        no dbtable column resolves.
     B. (about 26 of the 31, from "RUN (copy) finishes every step" on): the e2e's Make copy
        (npc thistle_elder -> thistle_elder_e2e) writes configs/torirs/thistle_elder_e2e.npc
-       and server/scripts/torirs/edited/thistle_elder_e2e/configs/thistle_elder_e2e.npc and
+       and scripts/edited/thistle_elder_e2e/torirs/thistle_elder_e2e.npc and
        adds the name to configs/torirs/npc.names, but adds NO line to pack/torirs/
        npc.packsources; every later build stops ("pack_revconfig_init: design gap:
        --world-client: npc.names names record(s) no file of the world states:
@@ -1393,7 +1393,7 @@ Step 1 of the redesign only REPAIRS what loses work today. Do not start later st
   ONLY for you; ...\impl\wp_pk4\NOTES.md says how it was made: `bash step5.sh <label>`).
 - THE PROBLEM: when organize is applied, configs/<rev>/all.<type> (the export) and the
   generated record files go; a record lives in its HOME file (any file its type's
-  `.packsources` names) or in server/scripts/<rev>/_unpack/all.<type>. Many editor and editor-
+  `.packsources` names) or in scripts/_unpack/<rev>/all.<type>. Many editor and editor-
   server readers still assume the export's fixed path: ...\impl\wp_ew\AFTER_ORGANIZE.md lists
   each (file:function, what it reads, what it needs instead). If the apply ran today, the
   Catalog, record documents, Copy to new, the Variables index, the Accounts panel's quests and
@@ -1409,7 +1409,7 @@ Step 1 of the redesign only REPAIRS what loses work today. Do not start later st
     * the organized layout (lists name home files + `_unpack/all.<type>`): the same editor
       opens, edits, copies and saves records in their homes; a record still in `_unpack` is
       edited by "organize then edit": the save moves its whole block (every field stated) to a
-      home file the user picks or the default the mapping rule gives (general/configs/
+      home file the user picks or the default the mapping rule gives (general/osrs243/
       <family>.<type>, npc/configs/<family>.npc), adds the list line, and leaves `_unpack` to
       be regenerated; a world changes a revision's record by naming its own copy of the home
       file (never by editing the revision's file).
@@ -1477,7 +1477,7 @@ Step 1 of the redesign only REPAIRS what loses work today. Do not start later st
         block) fails ("npc [er_guide_copy] failed to encode"): the packer projects a world's
         record to its client keys for the client cache, exactly as a revision's is; the
         editor keeps writing whole blocks. With it, a world's existing two-file records
-        (configs/<world>/x.<type> + server/scripts/<world>/.../x.<type>) can become one block:
+        (configs/<world>/x.<type> + scripts/.../<world>/x.<type>) can become one block:
         organize the worlds' own records too (PLAN2: torirs 41, torirs_extras 2,488).
     A3. er's gap 3: the torirs world build opens configs/osrs243/all.varc; and any other
         reader the trace shows: after A1-A3 an strace/LD_PRELOAD trace of every world's

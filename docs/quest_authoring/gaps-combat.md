@@ -1,7 +1,7 @@
 # Section 8 gaps: fights, vars, shops, budgets and cheats
 
 > **Layout note (2026-12-15).** Parts of this page predate the current content layout: every
-> record is now authored whole in one home under `server/scripts/<rev>/<area or feature>/configs/`,
+> record is now authored whole in one home under `scripts/<area or feature>/<rev>/`,
 > named by `pack/<world>/<type>.packsources` (docs/PACK_REVCONFIG.md, "The content layout as it is").
 > Where it names a `configs/<rev>/all.<type>` export, a `*.generated.<type>` layer or a tracked
 > `_unpack`, read the record in its home; a server-only param is a `server_param=` line.
@@ -210,7 +210,7 @@ Declare the carrier `protect=no / transmit=yes / scope=perm` in the quest's own 
 (`quest_pryingtimes` is the worked example), then re-drive the quest end to end -- see trap 28, the
 declaration is what makes a wrong multinpc table visible too.
 `make -C src check-quest-contract-sweeps` now fails when a quest's progress varp (or its varbit's
-basevar) has no transmit=yes scope=perm declaration under `server/scripts` -- `configs/osrs243/all.varp` is
+basevar) has no transmit=yes scope=perm declaration under `scripts` -- `configs/osrs243/all.varp` is
 symbol-only and is never loaded as a def (seam20 declared six).
 
 ## A run has about 2,000 server ticks; `[debugproc]` grind hooks; `max_frames`
@@ -297,7 +297,7 @@ looking like a content bug (Heroes' Quest lost its entire Herblore leg to it).
 The Dig Site is the same trap: its folder is `quest_itexam` and its dbrow is `quest_digsite`.
 Bone Voyage's first run (matthew-mbp-m4-b54) staged `::complete quest_itexam`, got no line back,
 and the dig-site gate stayed shut; `::complete quest_digsite` works. The arm list in
-`quests/scripts/quest_cheat.rs2` names every dbrow that has one.
+`quests/osrs243/quest_cheat.rs2` names every dbrow that has one.
 
 ## `::complete has no arm for that quest.`: Tourist Trap, Temple of Ikov, Troll Stronghold and Wanted! have arms now
 
@@ -306,7 +306,7 @@ and the dig-site gate stayed shut; `::complete quest_digsite` works. The arm lis
 
 A prerequisite quest's state comes ONLY from `::complete <dbrow>` (owner rule (e)): never
 `::setvar` a prerequisite's progress varp. As of seam33 (2026-09-30) these arms exist in
-`[proc,quest_cheat_complete]` (`quests/scripts/quest_cheat.rs2`), each writing what the quest's own
+`[proc,quest_cheat_complete]` (`quests/osrs243/quest_cheat.rs2`), each writing what the quest's own
 completion script writes, and the cheat pays the row's quest points:
 
 - `::complete quest_touristtrap` -- `%desertrescue` = 30 (`^desertrescue_complete`), +2 QP.
@@ -334,7 +334,7 @@ committed `eadgar.lua` predates the arm and still `::setvar`s it).
 An arm writes the stage that the quest's own completion script writes: its `^*_complete`
 constant (QUEST_SERVER_CHEATS.md, `::complete <quest row>`). It writes no later optional stage.
 `::complete quest_priestinperil` sets `%varp_priestperil = ^priestperil_complete` (60) and
-mausoleum bit 20 (`quests/scripts/quest_cheat.rs2:993-1003`). Stage 61,
+mausoleum bit 20 (`quests/osrs243/quest_cheat.rs2:993-1003`). Stage 61,
 `^priestperil_access_holy_barrier`, comes only from Drezel's optional Morytania warning
 (`mausoleum_drezel.rs2:147`). Animal Magnetism has `^anma_pip_gate = 61` (`anma.constant:37`), so
 Ava refuses (`anma.rs2:30`) a player who finished Priest in Peril, with or without the cheat.
@@ -403,7 +403,7 @@ spawn is a multinpc parent needs its stats on the parent; the client only draws 
 *Origin: sampler matthew-mbp-m4-b53, round 3 (contact sent back).*
 
 **FIXED for Contact! by seam pass matthew-mbp-m4-b53-seam4 (OSRS-Content 4fa2748185).** The new
-`quest_contact/configs/contact.npc` carries the wiki block (oldid 15328051) and the Contact!
+`quest_contact/osrs243/contact.npc` carries the wiki block (oldid 15328051) and the Contact!
 summons (`_b`, levels 66/68). Proof: `b53s4_scarab_fight_e` read 130/130 from the server, 108/130
 after 8 ticks, dead after 131 ticks with 13 sharks eaten. The check below still applies to any other
 `npc_add` boss. How to stage the fight now: "A real level-191 boss beats a whip" (end of this file).
@@ -532,7 +532,7 @@ worst run you saw (Contact!: 25 sharks), or add prayer. Take the gear from the g
 
 A ranged hit that poisons is queued. If the player dies before it lands, it lands after the
 respawn: `b53s4_scarab_fight_b` printed "You have been poisoned!" in Lumbridge. Death does not clear
-the queue (`skill_combat/scripts/poison.rs2`, engine/shared). If a row after a death reads poison or
+the queue (`skill_combat/osrs243/poison.rs2`, engine/shared). If a row after a death reads poison or
 hp, expect it. The fix is an engine/shared seam.
 
 ## A boss you cannot reach on foot drains 21 Prayer a swing at range, and outlasts the food (Swan Song's Sea Troll Queen, b54-seam3)
@@ -563,7 +563,7 @@ range. Fight from the open beach tile `goto_tile(2347, 3701, 0)`.
 The verbs live on batch branch matthew-mbp-m4-b56 and reach v3 with its PR.*
 
 - **Stock the bank in `setup`, never in `run()`.** `::bankgive <obj> <n>`
-  (`general/scripts/misc/cheat_bank.rs2`) puts objs straight into the bank and replies `Banked N x
+  (`general/osrs243/misc/cheat_bank.rs2`) puts objs straight into the bank and replies `Banked N x
   Shark; the bank holds N.` It is the bank-side twin of a setup `::give`: only what the guide lists as
   brought along. `t.cheat("::bankgive ...")` after `t.quest.bind` answers `refused ... SETUP cheat`
   and sends nothing (core.lua `QD.cheat`).
@@ -637,7 +637,7 @@ The verbs live on batch branch matthew-mbp-m4-b56 and reach v3 with its PR.*
 
 The reviewers wrote that Evil Creatures are 30 hp here, against the wiki's 1 hp. Half of that is
 wrong. `30/30` is the health bar, which is 30 units wide whatever the npc's hitpoints (see "A
-boss's first bar reading" above). All twelve blocks in `quest_theeyesofglouphrie/configs/eyeglo.npc`
+boss's first bar reading" above). All twelve blocks in `quest_theeyesofglouphrie/osrs243/eyeglo.npc`
 say `hitpoints=1`. The fights took 4 to 24 ticks only because the staged player had Strength 1:
 a bronze sword's max hit is then 1, and half the rolls are 0.
 
@@ -768,7 +768,7 @@ Defence 1 showed them landing hits.
 A quest boss with no `hitpoints=` in any `.npc` section fights on the engine default (10 hp, stats
 1). The ledger tell is the first bar reading: `hp no bar -> 24/30` after one ordinary hit on a boss
 the wiki gives 90 hp, and a kill in a handful of ticks. **FIXED for both in b67-seam1:**
-`quest_rumdeal/configs/rumdeal.npc [deal_evil_spirit]` (wiki Evil_spirit oldid 15199641: hp 90,
+`quest_rumdeal/osrs243/rumdeal.npc [deal_evil_spirit]` (wiki Evil_spirit oldid 15199641: hp 90,
 170/146/100, crush, speed 4, aggressive, 30% Air weakness) and `wanted.npc [solus]` (wiki
 Solus_Dellagar oldid 15204754: hp 40, 25/25/25, strbns 16, magic def 72, speed 3). The spirit now
 reads `27/30, hitsplat 7` after the first hit and dies in 56 ticks (was 16); Solus in 36 (was 8).
@@ -788,7 +788,7 @@ the page and `docs/quests/rum_deal.md` section 4 say it negates the swing).
 (wiki oldid and `configs/osrs243/all.npc` line in the block's header; `tools/check_quest_combat_contract.py`
 `check_test_fought_npc_blocks` pins every line and the manifest row pins the oldid): the Elid golems
 (`spiritsoftheelid.npc`), the Feud's Tough Guy and Bandit champion (`thefeud.npc`), both Mourners on
-their multinpc ROOT records (`area_ardougne_west/configs/mourner.npc` `mournerstew2`, `mend1.npc`
+their multinpc ROOT records (`area_ardougne_west/osrs243/mourner.npc` `mournerstew2`, `mend1.npc`
 `mourning_overpass_mourner`), Sir Leye, the drink troll, the Ancient Guardian, Cuthbert, the Sand
 Snake, Ulfric, the Sourhog, A Soul's Bane's ten (`soulbane_confu_creeper` is cache id 1067, the page's
 version 2, STAB; the four fakes are version 1, crush), Twig and Berry (merged into the existing

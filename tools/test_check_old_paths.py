@@ -61,7 +61,7 @@ class OldPaths(unittest.TestCase):
                      "roots = ['server', 'scripts']\n",
                      "# see %s\n" % OLD,
                      'p = "configs/torirs_extras/curses/curses.obj"\n',
-                     'p = "configs/torirs/halloween2026.npc"\n',
+                     'p = "scripts/seasonal/halloween2026/torirs/halloween2026.npc"\n',
                      'p = "configs/osrs239/all.npc"\n',
                      'p = "configs/torirs_extras/summoning/"\n'):
             self.assertEqual(len(self.hits(line)), 1, line)

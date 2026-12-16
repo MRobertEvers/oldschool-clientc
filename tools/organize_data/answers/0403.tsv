@@ -1,47 +1,47 @@
 type	id	name	home_folder	home_file	confidence	reason
-seq	5356	qip_watchtower_skavid_hit_by_ogre	quests/quest_itwatchtower	configs/itwatchtower.seq	high	stem qip_watchtower; quest scripts
-seq	7551	qip_watchtower_stop_reading_scroll	quests/quest_itwatchtower	configs/itwatchtower.seq	medium	stem qip_watchtower
-seq	5352	qip_watchtower_wizard_relic	quests/quest_itwatchtower	configs/itwatchtower.seq	high	stem qip_watchtower; quest scripts
-seq	5353	qip_watchtower_wizard_relic_spotanim	quests/quest_itwatchtower	configs/itwatchtower.seq	high	stem qip_watchtower; quest scripts
-seq	4471	quest_ahoy_human_filling_bucket	quests/quest_ghostsahoy	configs/ghostsahoy.seq	medium	stem quest_ahoy; ectophial bucket
-seq	10331	quest_dt2_leviathan_sea_snake	bosses/boss_dt2	configs/dt2.seq	high	owner npc leviathan is dt2
+seq	5356	qip_watchtower_skavid_hit_by_ogre	quests/quest_itwatchtower	itwatchtower.seq	high	stem qip_watchtower; quest scripts
+seq	7551	qip_watchtower_stop_reading_scroll	quests/quest_itwatchtower	itwatchtower.seq	medium	stem qip_watchtower
+seq	5352	qip_watchtower_wizard_relic	quests/quest_itwatchtower	itwatchtower.seq	high	stem qip_watchtower; quest scripts
+seq	5353	qip_watchtower_wizard_relic_spotanim	quests/quest_itwatchtower	itwatchtower.seq	high	stem qip_watchtower; quest scripts
+seq	4471	quest_ahoy_human_filling_bucket	quests/quest_ghostsahoy	ghostsahoy.seq	medium	stem quest_ahoy; ectophial bucket
+seq	10331	quest_dt2_leviathan_sea_snake	bosses/boss_dt2	dt2.seq	high	owner npc leviathan is dt2
 seq	6094	quest_fairy_cow_wheel_walk	stay	-	medium	no clear owner; shared anim
-seq	5797	quest_hundred_100_osman_fountain_water	quests/quest_recipefordisaster	configs/recipefordisaster.seq	high	stem 100_ cast; loc osman fountain
-seq	4422	quest_lunar_bakepie	skill_magic	configs/skill_magic.seq	medium	lunar spellbook spell effect
-seq	4395	quest_lunar_bouncing_clothes_rack	quests/quest_lunardiplomacy	configs/lunardiplomacy.seq	medium	stem quest_lunar; moonclan/dreamland locs
-seq	4394	quest_lunar_bouncing_kettle	quests/quest_lunardiplomacy	configs/lunardiplomacy.seq	medium	stem quest_lunar; moonclan/dreamland locs
-seq	4398	quest_lunar_bouncing_spoons	quests/quest_lunardiplomacy	configs/lunardiplomacy.seq	medium	stem quest_lunar; moonclan/dreamland locs
-seq	4396	quest_lunar_bouncing_stool	quests/quest_lunardiplomacy	configs/lunardiplomacy.seq	medium	stem quest_lunar; moonclan/dreamland locs
-seq	4397	quest_lunar_bouncing_table	quests/quest_lunardiplomacy	configs/lunardiplomacy.seq	medium	stem quest_lunar; moonclan/dreamland locs
-seq	4372	quest_lunar_broom_sweep	quests/quest_lunardiplomacy	configs/lunardiplomacy.seq	medium	stem quest_lunar; moonclan/dreamland locs
-seq	4374	quest_lunar_bucket_full_walk	quests/quest_lunardiplomacy	configs/lunardiplomacy.seq	high	follows owner npc; stem quest_lunar
-seq	4432	quest_lunar_cure_plant	skill_magic	configs/skill_magic.seq	medium	lunar spellbook spell effect
-seq	4361	quest_lunar_dice_settle	quests/quest_lunardiplomacy	configs/lunardiplomacy.seq	medium	stem quest_lunar; moonclan/dreamland locs
-seq	4360	quest_lunar_dice_shake	quests/quest_lunardiplomacy	configs/lunardiplomacy.seq	medium	stem quest_lunar; moonclan/dreamland locs
-seq	4382	quest_lunar_dreamland_hurdle_shock_spotanimation	quests/quest_lunardiplomacy	configs/lunardiplomacy.seq	medium	stem quest_lunar; moonclan/dreamland locs
-seq	4359	quest_lunar_ejector_platform	quests/quest_lunardiplomacy	configs/lunardiplomacy.seq	medium	stem quest_lunar; moonclan/dreamland locs
-seq	4358	quest_lunar_ejector_platform_start	quests/quest_lunardiplomacy	configs/lunardiplomacy.seq	medium	stem quest_lunar; moonclan/dreamland locs
-seq	4366	quest_lunar_falling_on_platform	quests/quest_lunardiplomacy	configs/lunardiplomacy.seq	medium	stem quest_lunar; moonclan/dreamland locs
-seq	4367	quest_lunar_landing_on_face	quests/quest_lunardiplomacy	configs/lunardiplomacy.seq	medium	stem quest_lunar; moonclan/dreamland locs
-seq	4420	quest_lunar_magic_spot1	skill_magic	configs/skill_magic.seq	medium	lunar spellbook spell effect
-seq	4421	quest_lunar_magic_spot2	skill_magic	configs/skill_magic.seq	medium	lunar spellbook spell effect
-seq	4408	quest_lunar_moonclan_brazier_flames	quests/quest_lunardiplomacy	configs/lunardiplomacy.seq	medium	stem quest_lunar; moonclan/dreamland locs
-seq	4377	quest_lunar_moonclan_teaset_dance	quests/quest_lunardiplomacy	configs/lunardiplomacy.seq	medium	stem quest_lunar; moonclan/dreamland locs
-seq	4363	quest_lunar_puff_platform_fall	quests/quest_lunardiplomacy	configs/lunardiplomacy.seq	medium	stem quest_lunar; moonclan/dreamland locs
-seq	4364	quest_lunar_puff_platform_return	quests/quest_lunardiplomacy	configs/lunardiplomacy.seq	medium	stem quest_lunar; moonclan/dreamland locs
-seq	4419	quest_lunar_pushing_magic_animation_spot	quests/quest_lunardiplomacy	configs/lunardiplomacy.seq	medium	stem quest_lunar; moonclan/dreamland locs
-seq	4414	quest_lunar_spell_energy_exchange	skill_magic	configs/skill_magic.seq	medium	lunar spellbook spell effect
-seq	4418	quest_lunar_spell_energy_sparkle	skill_magic	configs/skill_magic.seq	medium	lunar spellbook spell effect
-seq	4415	quest_lunar_spell_raining_cloud	skill_magic	configs/skill_magic.seq	medium	lunar spellbook spell effect
-seq	4416	quest_lunar_spell_raining_fertile_soil	skill_magic	configs/skill_magic.seq	medium	lunar spellbook spell effect
-seq	4417	quest_lunar_spell_skull_swoop	skill_magic	configs/skill_magic.seq	medium	lunar spellbook spell effect
+seq	5797	quest_hundred_100_osman_fountain_water	quests/quest_recipefordisaster	recipefordisaster.seq	high	stem 100_ cast; loc osman fountain
+seq	4422	quest_lunar_bakepie	skill_magic	skill_magic.seq	medium	lunar spellbook spell effect
+seq	4395	quest_lunar_bouncing_clothes_rack	quests/quest_lunardiplomacy	lunardiplomacy.seq	medium	stem quest_lunar; moonclan/dreamland locs
+seq	4394	quest_lunar_bouncing_kettle	quests/quest_lunardiplomacy	lunardiplomacy.seq	medium	stem quest_lunar; moonclan/dreamland locs
+seq	4398	quest_lunar_bouncing_spoons	quests/quest_lunardiplomacy	lunardiplomacy.seq	medium	stem quest_lunar; moonclan/dreamland locs
+seq	4396	quest_lunar_bouncing_stool	quests/quest_lunardiplomacy	lunardiplomacy.seq	medium	stem quest_lunar; moonclan/dreamland locs
+seq	4397	quest_lunar_bouncing_table	quests/quest_lunardiplomacy	lunardiplomacy.seq	medium	stem quest_lunar; moonclan/dreamland locs
+seq	4372	quest_lunar_broom_sweep	quests/quest_lunardiplomacy	lunardiplomacy.seq	medium	stem quest_lunar; moonclan/dreamland locs
+seq	4374	quest_lunar_bucket_full_walk	quests/quest_lunardiplomacy	lunardiplomacy.seq	high	follows owner npc; stem quest_lunar
+seq	4432	quest_lunar_cure_plant	skill_magic	skill_magic.seq	medium	lunar spellbook spell effect
+seq	4361	quest_lunar_dice_settle	quests/quest_lunardiplomacy	lunardiplomacy.seq	medium	stem quest_lunar; moonclan/dreamland locs
+seq	4360	quest_lunar_dice_shake	quests/quest_lunardiplomacy	lunardiplomacy.seq	medium	stem quest_lunar; moonclan/dreamland locs
+seq	4382	quest_lunar_dreamland_hurdle_shock_spotanimation	quests/quest_lunardiplomacy	lunardiplomacy.seq	medium	stem quest_lunar; moonclan/dreamland locs
+seq	4359	quest_lunar_ejector_platform	quests/quest_lunardiplomacy	lunardiplomacy.seq	medium	stem quest_lunar; moonclan/dreamland locs
+seq	4358	quest_lunar_ejector_platform_start	quests/quest_lunardiplomacy	lunardiplomacy.seq	medium	stem quest_lunar; moonclan/dreamland locs
+seq	4366	quest_lunar_falling_on_platform	quests/quest_lunardiplomacy	lunardiplomacy.seq	medium	stem quest_lunar; moonclan/dreamland locs
+seq	4367	quest_lunar_landing_on_face	quests/quest_lunardiplomacy	lunardiplomacy.seq	medium	stem quest_lunar; moonclan/dreamland locs
+seq	4420	quest_lunar_magic_spot1	skill_magic	skill_magic.seq	medium	lunar spellbook spell effect
+seq	4421	quest_lunar_magic_spot2	skill_magic	skill_magic.seq	medium	lunar spellbook spell effect
+seq	4408	quest_lunar_moonclan_brazier_flames	quests/quest_lunardiplomacy	lunardiplomacy.seq	medium	stem quest_lunar; moonclan/dreamland locs
+seq	4377	quest_lunar_moonclan_teaset_dance	quests/quest_lunardiplomacy	lunardiplomacy.seq	medium	stem quest_lunar; moonclan/dreamland locs
+seq	4363	quest_lunar_puff_platform_fall	quests/quest_lunardiplomacy	lunardiplomacy.seq	medium	stem quest_lunar; moonclan/dreamland locs
+seq	4364	quest_lunar_puff_platform_return	quests/quest_lunardiplomacy	lunardiplomacy.seq	medium	stem quest_lunar; moonclan/dreamland locs
+seq	4419	quest_lunar_pushing_magic_animation_spot	quests/quest_lunardiplomacy	lunardiplomacy.seq	medium	stem quest_lunar; moonclan/dreamland locs
+seq	4414	quest_lunar_spell_energy_exchange	skill_magic	skill_magic.seq	medium	lunar spellbook spell effect
+seq	4418	quest_lunar_spell_energy_sparkle	skill_magic	skill_magic.seq	medium	lunar spellbook spell effect
+seq	4415	quest_lunar_spell_raining_cloud	skill_magic	skill_magic.seq	medium	lunar spellbook spell effect
+seq	4416	quest_lunar_spell_raining_fertile_soil	skill_magic	skill_magic.seq	medium	lunar spellbook spell effect
+seq	4417	quest_lunar_spell_skull_swoop	skill_magic	skill_magic.seq	medium	lunar spellbook spell effect
 seq	4191	quest_lunar_stand_from_face_down	stay	-	medium	no clear owner; shared anim
-seq	3206	quest_mcannon_crate_shake	quests/quest_mcannon	configs/mcannon.seq	high	stem quest_mcannon; mcannon locs
+seq	3206	quest_mcannon_crate_shake	quests/quest_mcannon	mcannon.seq	high	stem quest_mcannon; mcannon locs
 seq	5055	quest_tourtrap_qip_cactus_animation	stay	-	medium	no clear owner; shared anim
-seq	2378	quiz_sit	macro_quiz_master	configs/macro_quiz_master.seq	high	script macro_quiz_master
+seq	2378	quiz_sit	macro_quiz_master	macro_quiz_master.seq	high	script macro_quiz_master
 seq	1245	rabbit_attack	stay	-	medium	no clear owner; shared anim
 seq	1244	rabbit_block	stay	-	medium	no clear owner; shared anim
-seq	5239	rabbit_caughtintrap_ready	skill_hunter	configs/skill_hunter.seq	medium	hunting snare/trap loc use
+seq	5239	rabbit_caughtintrap_ready	skill_hunter	skill_hunter.seq	medium	hunting snare/trap loc use
 seq	1246	rabbit_death	stay	-	medium	no clear owner; shared anim
 seq	1242	rabbit_ready	stay	-	medium	no clear owner; shared anim
 seq	6090	rabbit_update_attack	stay	-	medium	no clear owner; shared anim
@@ -49,7 +49,7 @@ seq	6092	rabbit_update_death	stay	-	medium	no clear owner; shared anim
 seq	6091	rabbit_update_defend	stay	-	medium	no clear owner; shared anim
 seq	6089	rabbit_update_ready	stay	-	medium	no clear owner; shared anim
 seq	6088	rabbit_update_walk	stay	-	medium	no clear owner; shared anim
-seq	6093	rabbit_update_walk_projanim	skill_hunter	configs/skill_hunter.seq	medium	hunting snare/trap loc use
+seq	6093	rabbit_update_walk_projanim	skill_hunter	skill_hunter.seq	medium	hunting snare/trap loc use
 seq	1243	rabbit_walk	stay	-	medium	no clear owner; shared anim
 seq	7318	raccoon_attack	stay	-	medium	no clear owner; shared anim
 seq	7315	raccoon_idle	stay	-	medium	no clear owner; shared anim
@@ -57,124 +57,124 @@ seq	11751	raccoon_idle_slow	stay	-	medium	no clear owner; shared anim
 seq	7316	raccoon_walk	stay	-	medium	no clear owner; shared anim
 seq	11752	raccoon_walk_slow	stay	-	medium	no clear owner; shared anim
 seq	2768	raceflag_flutter	stay	-	medium	no clear owner; shared anim
-seq	15199	rag2_skeletal_beast_ready_a	quests/quest_ragandboneman	configs/ragandboneman.seq	high	stem rag2_/rag3_; owner npcs
-seq	15203	rag2_skeletal_beast_walk_b	quests/quest_ragandboneman	configs/ragandboneman.seq	high	stem rag2_/rag3_; owner npcs
-seq	15225	rag2_tail_npc_proj	quests/quest_ragandboneman	configs/ragandboneman.seq	high	stem rag2_/rag3_; owner npcs
-seq	15249	rag3_rift_appear	quests/quest_ragandboneman	configs/ragandboneman.seq	high	stem rag2_/rag3_; owner npcs
-seq	15251	rag3_rift_disappear	quests/quest_ragandboneman	configs/ragandboneman.seq	high	stem rag2_/rag3_; owner npcs
-seq	15250	rag3_rift_idle	quests/quest_ragandboneman	configs/ragandboneman.seq	high	stem rag2_/rag3_; owner npcs
-seq	7528	raids_barehanded_batcatch	minigames/minigame_cox	configs/cox.seq	high	stem raids_; cox scripts and npcs
-seq	8641	raids_boss_1_swirl	minigames/minigame_cox	configs/cox.seq	high	stem raids_; cox scripts and npcs
-seq	8643	raids_boss_swirl_1_fast	minigames/minigame_cox	configs/cox.seq	high	stem raids_; cox scripts and npcs
-seq	7502	raids_central_crystal_shatter	minigames/minigame_cox	configs/cox.seq	high	stem raids_; cox scripts and npcs
-seq	7506	raids_crystal_smashing	minigames/minigame_cox	configs/cox.seq	high	stem raids_; cox scripts and npcs
-seq	7503	raids_olms_lair_entrance	minigames/minigame_cox	configs/cox.seq	high	stem raids_; cox scripts and npcs
-seq	7496	raids_thievingchests_eat	minigames/minigame_cox	configs/cox.seq	high	stem raids_; cox scripts and npcs
-seq	7498	raids_thievingchests_sleeping	minigames/minigame_cox	configs/cox.seq	high	stem raids_; cox scripts and npcs
-seq	7497	raids_thievingchests_tired	minigames/minigame_cox	configs/cox.seq	high	stem raids_; cox scripts and npcs
-seq	7501	raids_vespular_portal_closed	minigames/minigame_cox	configs/cox.seq	high	stem raids_; cox scripts and npcs
-seq	7499	raids_vespular_portal_active	minigames/minigame_cox	configs/cox.seq	high	stem raids_; cox scripts and npcs
-seq	7500	raids_vespular_portal_closing	minigames/minigame_cox	configs/cox.seq	high	stem raids_; cox scripts and npcs
+seq	15199	rag2_skeletal_beast_ready_a	quests/quest_ragandboneman	ragandboneman.seq	high	stem rag2_/rag3_; owner npcs
+seq	15203	rag2_skeletal_beast_walk_b	quests/quest_ragandboneman	ragandboneman.seq	high	stem rag2_/rag3_; owner npcs
+seq	15225	rag2_tail_npc_proj	quests/quest_ragandboneman	ragandboneman.seq	high	stem rag2_/rag3_; owner npcs
+seq	15249	rag3_rift_appear	quests/quest_ragandboneman	ragandboneman.seq	high	stem rag2_/rag3_; owner npcs
+seq	15251	rag3_rift_disappear	quests/quest_ragandboneman	ragandboneman.seq	high	stem rag2_/rag3_; owner npcs
+seq	15250	rag3_rift_idle	quests/quest_ragandboneman	ragandboneman.seq	high	stem rag2_/rag3_; owner npcs
+seq	7528	raids_barehanded_batcatch	minigames/minigame_cox	cox.seq	high	stem raids_; cox scripts and npcs
+seq	8641	raids_boss_1_swirl	minigames/minigame_cox	cox.seq	high	stem raids_; cox scripts and npcs
+seq	8643	raids_boss_swirl_1_fast	minigames/minigame_cox	cox.seq	high	stem raids_; cox scripts and npcs
+seq	7502	raids_central_crystal_shatter	minigames/minigame_cox	cox.seq	high	stem raids_; cox scripts and npcs
+seq	7506	raids_crystal_smashing	minigames/minigame_cox	cox.seq	high	stem raids_; cox scripts and npcs
+seq	7503	raids_olms_lair_entrance	minigames/minigame_cox	cox.seq	high	stem raids_; cox scripts and npcs
+seq	7496	raids_thievingchests_eat	minigames/minigame_cox	cox.seq	high	stem raids_; cox scripts and npcs
+seq	7498	raids_thievingchests_sleeping	minigames/minigame_cox	cox.seq	high	stem raids_; cox scripts and npcs
+seq	7497	raids_thievingchests_tired	minigames/minigame_cox	cox.seq	high	stem raids_; cox scripts and npcs
+seq	7501	raids_vespular_portal_closed	minigames/minigame_cox	cox.seq	high	stem raids_; cox scripts and npcs
+seq	7499	raids_vespular_portal_active	minigames/minigame_cox	cox.seq	high	stem raids_; cox scripts and npcs
+seq	7500	raids_vespular_portal_closing	minigames/minigame_cox	cox.seq	high	stem raids_; cox scripts and npcs
 seq	3844	railing_squeeze	stay	-	medium	no clear owner; shared anim
-seq	5983	ramble_2nd_stage_to_healthy	minigames/minigame_templetrek	configs/templetrek.seq	high	stem ramble_; ttrek locs and npcs
-seq	5984	ramble_3rd_stage_to_healthy	minigames/minigame_templetrek	configs/templetrek.seq	high	stem ramble_; ttrek locs and npcs
-seq	5985	ramble_4th_stage_to_healthy	minigames/minigame_templetrek	configs/templetrek.seq	high	stem ramble_; ttrek locs and npcs
-seq	5974	ramble_sick_folk_healthy_ready	minigames/minigame_templetrek	configs/templetrek.seq	high	stem ramble_; ttrek locs and npcs
-seq	5975	ramble_sick_folk_stage_1_ready	minigames/minigame_templetrek	configs/templetrek.seq	high	stem ramble_; ttrek locs and npcs
-seq	5976	ramble_sick_folk_stage_2_ready	minigames/minigame_templetrek	configs/templetrek.seq	high	stem ramble_; ttrek locs and npcs
-seq	5977	ramble_sick_folk_stage_3_ready	minigames/minigame_templetrek	configs/templetrek.seq	high	stem ramble_; ttrek locs and npcs
-seq	5970	ramble_zombie_attack	minigames/minigame_templetrek	configs/templetrek.seq	high	stem ramble_; ttrek locs and npcs
-seq	5972	ramble_zombie_death	minigames/minigame_templetrek	configs/templetrek.seq	high	stem ramble_; ttrek locs and npcs
-seq	5971	ramble_zombie_defend	minigames/minigame_templetrek	configs/templetrek.seq	high	stem ramble_; ttrek locs and npcs
-seq	5965	ramble_zombie_emerge_head	minigames/minigame_templetrek	configs/templetrek.seq	high	stem ramble_; ttrek locs and npcs
-seq	5967	ramble_zombie_emerge_thighs	minigames/minigame_templetrek	configs/templetrek.seq	high	stem ramble_; ttrek locs and npcs
-seq	5966	ramble_zombie_emerge_torso	minigames/minigame_templetrek	configs/templetrek.seq	high	stem ramble_; ttrek locs and npcs
-seq	5973	ramble_zombie_ready	minigames/minigame_templetrek	configs/templetrek.seq	high	stem ramble_; ttrek locs and npcs
-seq	5969	ramble_zombie_walk_land	minigames/minigame_templetrek	configs/templetrek.seq	high	stem ramble_; ttrek locs and npcs
+seq	5983	ramble_2nd_stage_to_healthy	minigames/minigame_templetrek	templetrek.seq	high	stem ramble_; ttrek locs and npcs
+seq	5984	ramble_3rd_stage_to_healthy	minigames/minigame_templetrek	templetrek.seq	high	stem ramble_; ttrek locs and npcs
+seq	5985	ramble_4th_stage_to_healthy	minigames/minigame_templetrek	templetrek.seq	high	stem ramble_; ttrek locs and npcs
+seq	5974	ramble_sick_folk_healthy_ready	minigames/minigame_templetrek	templetrek.seq	high	stem ramble_; ttrek locs and npcs
+seq	5975	ramble_sick_folk_stage_1_ready	minigames/minigame_templetrek	templetrek.seq	high	stem ramble_; ttrek locs and npcs
+seq	5976	ramble_sick_folk_stage_2_ready	minigames/minigame_templetrek	templetrek.seq	high	stem ramble_; ttrek locs and npcs
+seq	5977	ramble_sick_folk_stage_3_ready	minigames/minigame_templetrek	templetrek.seq	high	stem ramble_; ttrek locs and npcs
+seq	5970	ramble_zombie_attack	minigames/minigame_templetrek	templetrek.seq	high	stem ramble_; ttrek locs and npcs
+seq	5972	ramble_zombie_death	minigames/minigame_templetrek	templetrek.seq	high	stem ramble_; ttrek locs and npcs
+seq	5971	ramble_zombie_defend	minigames/minigame_templetrek	templetrek.seq	high	stem ramble_; ttrek locs and npcs
+seq	5965	ramble_zombie_emerge_head	minigames/minigame_templetrek	templetrek.seq	high	stem ramble_; ttrek locs and npcs
+seq	5967	ramble_zombie_emerge_thighs	minigames/minigame_templetrek	templetrek.seq	high	stem ramble_; ttrek locs and npcs
+seq	5966	ramble_zombie_emerge_torso	minigames/minigame_templetrek	templetrek.seq	high	stem ramble_; ttrek locs and npcs
+seq	5973	ramble_zombie_ready	minigames/minigame_templetrek	templetrek.seq	high	stem ramble_; ttrek locs and npcs
+seq	5969	ramble_zombie_walk_land	minigames/minigame_templetrek	templetrek.seq	high	stem ramble_; ttrek locs and npcs
 seq	1056	rampage	stay	-	medium	no clear owner; shared anim
-seq	15248	rand_eyesplosion_ready_no_lick	quests/quest_ragandboneman	configs/ragandboneman.seq	high	stem rag2_/rag3_; owner npcs
-seq	15231	rand_eyesplosion_walk	quests/quest_ragandboneman	configs/ragandboneman.seq	high	stem rag2_/rag3_; owner npcs
-seq	13558	random_event_glow01	sailing	configs/sailing.seq	high	follows owner sailing npc
-seq	13560	random_event_glow_despawn01	sailing	configs/sailing.seq	high	follows owner sailing npc
-seq	13559	random_event_glow_spawn01	sailing	configs/sailing.seq	high	follows owner sailing npc
+seq	15248	rand_eyesplosion_ready_no_lick	quests/quest_ragandboneman	ragandboneman.seq	high	stem rag2_/rag3_; owner npcs
+seq	15231	rand_eyesplosion_walk	quests/quest_ragandboneman	ragandboneman.seq	high	stem rag2_/rag3_; owner npcs
+seq	13558	random_event_glow01	sailing	sailing.seq	high	follows owner sailing npc
+seq	13560	random_event_glow_despawn01	sailing	sailing.seq	high	follows owner sailing npc
+seq	13559	random_event_glow_spawn01	sailing	sailing.seq	high	follows owner sailing npc
 seq	240	rat_attack	stay	-	medium	no clear owner; shared anim
 seq	241	rat_block	stay	-	medium	no clear owner; shared anim
 seq	243	rat_death	stay	-	medium	no clear owner; shared anim
 seq	3557	rat_eat_ready	stay	-	medium	no clear owner; shared anim
-seq	2894	rat_pier_death	quests/quest_ratcatchers	configs/ratcatchers.seq	high	stem rat_pier/ratcatcher; quest scripts
+seq	2894	rat_pier_death	quests/quest_ratcatchers	ratcatchers.seq	high	stem rat_pier/ratcatcher; quest scripts
 seq	242	rat_ready	stay	-	medium	no clear owner; shared anim
 seq	239	rat_walk	stay	-	medium	no clear owner; shared anim
-seq	2902	ratcatcher_create_smoke	quests/quest_ratcatchers	configs/ratcatchers.seq	high	stem rat_pier/ratcatcher; quest scripts
-seq	2896	ratcatcher_smokes	quests/quest_ratcatchers	configs/ratcatchers.seq	high	stem rat_pier/ratcatcher; quest scripts
-seq	2903	ratcatcher_walk_with_flute	quests/quest_ratcatchers	configs/ratcatchers.seq	high	stem rat_pier/ratcatcher; quest scripts
+seq	2902	ratcatcher_create_smoke	quests/quest_ratcatchers	ratcatchers.seq	high	stem rat_pier/ratcatcher; quest scripts
+seq	2896	ratcatcher_smokes	quests/quest_ratcatchers	ratcatchers.seq	high	stem rat_pier/ratcatcher; quest scripts
+seq	2903	ratcatcher_walk_with_flute	quests/quest_ratcatchers	ratcatchers.seq	high	stem rat_pier/ratcatcher; quest scripts
 seq	3230	ratwheel	stay	-	medium	no clear owner; shared anim
-seq	3231	ratwheel_barberspole	areas/area_falador	configs/falador.seq	medium	loc fai_falador_barberspole
-seq	3915	ravager_attack	minigames/minigame_pestcontrol	configs/pestcontrol.seq	high	pest_ravager npcs
-seq	3917	ravager_death	minigames/minigame_pestcontrol	configs/pestcontrol.seq	high	pest_ravager npcs
-seq	3916	ravager_defend	minigames/minigame_pestcontrol	configs/pestcontrol.seq	high	pest_ravager npcs
-seq	3913	ravager_ready	minigames/minigame_pestcontrol	configs/pestcontrol.seq	high	pest_ravager npcs
-seq	3914	ravager_walk	minigames/minigame_pestcontrol	configs/pestcontrol.seq	high	pest_ravager npcs
-seq	3855	rc_zmi_lizard_attack	skill_runecraft	configs/skill_runecraft.seq	medium	stem rc_zmi/rcu; runecraft locs
-seq	3856	rc_zmi_lizard_defend	skill_runecraft	configs/skill_runecraft.seq	medium	stem rc_zmi/rcu; runecraft locs
-seq	7324	rc_zmi_lizard_ready	skill_runecraft	configs/skill_runecraft.seq	medium	stem rc_zmi/rcu; runecraft locs
-seq	7325	rc_zmi_lizard_walk	skill_runecraft	configs/skill_runecraft.seq	medium	stem rc_zmi/rcu; runecraft locs
-seq	7326	rc_zmi_lizzard_death	skill_runecraft	configs/skill_runecraft.seq	medium	stem rc_zmi/rcu; runecraft locs
-seq	2174	rcu_abyssal_hole_open	skill_runecraft	configs/skill_runecraft.seq	medium	stem rc_zmi/rcu; runecraft locs
-seq	2173	rcu_abyssal_tendrils	skill_runecraft	configs/skill_runecraft.seq	medium	stem rc_zmi/rcu; runecraft locs
-seq	2260	rcu_apocalypse_spins	skill_runecraft	configs/skill_runecraft.seq	medium	stem rc_zmi/rcu; runecraft locs
-seq	2178	rcu_rune_icon_float	skill_runecraft	configs/skill_runecraft.seq	medium	stem rc_zmi/rcu; runecraft locs
-seq	2256	rd_knight_crossed_arms	quests/quest_recruitmentdrive	configs/recruitmentdrive.seq	medium	stem rd_; recruitment drive observers
-seq	2253	rd_knight_relaxed_ready	quests/quest_recruitmentdrive	configs/recruitmentdrive.seq	medium	stem rd_; recruitment drive observers
-seq	2259	rd_pour_vial	quests/quest_recruitmentdrive	configs/recruitmentdrive.seq	medium	stem rd_; recruitment drive observers
-seq	2252	rd_sitting_at_bench	quests/quest_corsaircurse	configs/corsaircurse.seq	medium	follows owner corsair captain throne
-seq	2255	rd_throne_sit	quests/quest_recruitmentdrive	configs/recruitmentdrive.seq	medium	stem rd_; recruitment drive observers
-seq	3621	reach_forward_high	quests/quest_misthalinmystery	configs/misthalinmystery.seq	high	single script folder
+seq	3231	ratwheel_barberspole	areas/area_falador	falador.seq	medium	loc fai_falador_barberspole
+seq	3915	ravager_attack	minigames/minigame_pestcontrol	pestcontrol.seq	high	pest_ravager npcs
+seq	3917	ravager_death	minigames/minigame_pestcontrol	pestcontrol.seq	high	pest_ravager npcs
+seq	3916	ravager_defend	minigames/minigame_pestcontrol	pestcontrol.seq	high	pest_ravager npcs
+seq	3913	ravager_ready	minigames/minigame_pestcontrol	pestcontrol.seq	high	pest_ravager npcs
+seq	3914	ravager_walk	minigames/minigame_pestcontrol	pestcontrol.seq	high	pest_ravager npcs
+seq	3855	rc_zmi_lizard_attack	skill_runecraft	skill_runecraft.seq	medium	stem rc_zmi/rcu; runecraft locs
+seq	3856	rc_zmi_lizard_defend	skill_runecraft	skill_runecraft.seq	medium	stem rc_zmi/rcu; runecraft locs
+seq	7324	rc_zmi_lizard_ready	skill_runecraft	skill_runecraft.seq	medium	stem rc_zmi/rcu; runecraft locs
+seq	7325	rc_zmi_lizard_walk	skill_runecraft	skill_runecraft.seq	medium	stem rc_zmi/rcu; runecraft locs
+seq	7326	rc_zmi_lizzard_death	skill_runecraft	skill_runecraft.seq	medium	stem rc_zmi/rcu; runecraft locs
+seq	2174	rcu_abyssal_hole_open	skill_runecraft	skill_runecraft.seq	medium	stem rc_zmi/rcu; runecraft locs
+seq	2173	rcu_abyssal_tendrils	skill_runecraft	skill_runecraft.seq	medium	stem rc_zmi/rcu; runecraft locs
+seq	2260	rcu_apocalypse_spins	skill_runecraft	skill_runecraft.seq	medium	stem rc_zmi/rcu; runecraft locs
+seq	2178	rcu_rune_icon_float	skill_runecraft	skill_runecraft.seq	medium	stem rc_zmi/rcu; runecraft locs
+seq	2256	rd_knight_crossed_arms	quests/quest_recruitmentdrive	recruitmentdrive.seq	medium	stem rd_; recruitment drive observers
+seq	2253	rd_knight_relaxed_ready	quests/quest_recruitmentdrive	recruitmentdrive.seq	medium	stem rd_; recruitment drive observers
+seq	2259	rd_pour_vial	quests/quest_recruitmentdrive	recruitmentdrive.seq	medium	stem rd_; recruitment drive observers
+seq	2252	rd_sitting_at_bench	quests/quest_corsaircurse	corsaircurse.seq	medium	follows owner corsair captain throne
+seq	2255	rd_throne_sit	quests/quest_recruitmentdrive	recruitmentdrive.seq	medium	stem rd_; recruitment drive observers
+seq	3621	reach_forward_high	quests/quest_misthalinmystery	misthalinmystery.seq	high	single script folder
 seq	3139	readbook_turnleft	stay	-	medium	no clear owner; shared anim
 seq	3138	readbook_turnright	stay	-	medium	no clear owner; shared anim
 seq	7271	ready_clue_scroll	stay	-	medium	no clear owner; shared anim
 seq	2712	ready_drinking	stay	-	medium	no clear owner; shared anim
 seq	2713	ready_playing_cards	stay	-	medium	no clear owner; shared anim
-seq	2596	redemption_spotanim	skill_prayer	configs/skill_prayer.seq	medium	prayer spotanim scripts
-seq	1240	regicide_catapault_trigger	quests/quest_regicide	configs/regicide.seq	high	stem regicide_; quest scripts
-seq	1239	regicide_catapultwind	quests/quest_regicide	configs/regicide.seq	high	stem regicide_; quest scripts
-seq	1241	regicide_player_vanish	quests/quest_regicide	configs/regicide.seq	high	stem regicide_; quest scripts
-seq	1236	regicide_stepover	quests/quest_regicide	configs/regicide.seq	medium	stem regicide_; shared scripts
-seq	1237	regicide_tightfit	quests/quest_regicide	configs/regicide.seq	medium	stem regicide_; shared scripts
-seq	1238	regicide_useloom	quests/quest_regicide	configs/regicide.seq	medium	stem regicide_; shared scripts
+seq	2596	redemption_spotanim	skill_prayer	skill_prayer.seq	medium	prayer spotanim scripts
+seq	1240	regicide_catapault_trigger	quests/quest_regicide	regicide.seq	high	stem regicide_; quest scripts
+seq	1239	regicide_catapultwind	quests/quest_regicide	regicide.seq	high	stem regicide_; quest scripts
+seq	1241	regicide_player_vanish	quests/quest_regicide	regicide.seq	high	stem regicide_; quest scripts
+seq	1236	regicide_stepover	quests/quest_regicide	regicide.seq	medium	stem regicide_; shared scripts
+seq	1237	regicide_tightfit	quests/quest_regicide	regicide.seq	medium	stem regicide_; shared scripts
+seq	1238	regicide_useloom	quests/quest_regicide	regicide.seq	medium	stem regicide_; shared scripts
 seq	10653	relics_executioner_projanim	stay	-	medium	no clear owner; shared anim
-seq	7164	res_necromancy_float_mud	skill_magic	configs/skill_magic.seq	medium	lunar spellbook spell effect
-seq	4019	restless_ghost_appear	quests/quest_priest	configs/priest.seq	high	restless ghost; priest scripts
-seq	4020	restless_ghost_travel	quests/quest_priest	configs/priest.seq	medium	restless ghost travel anim
-seq	4018	restless_ghost_vanish	quests/quest_priest	configs/priest.seq	high	restless ghost; priest scripts
-seq	4017	restless_skeleton_get_up	quests/quest_priest	configs/priest.seq	high	restless ghost; priest scripts
-seq	2597	retribution_spotanim	skill_prayer	configs/skill_prayer.seq	medium	prayer spotanim scripts
-seq	7308	rift_guardian_attack	minigames/minigame_gotr	configs/gotr.seq	medium	rift guardian; gotr guardian npcs
-seq	9383	rift_guardian_attack_melee	minigames/minigame_gotr	configs/gotr.seq	medium	rift guardian; gotr guardian npcs
-seq	9381	rift_guardian_death	minigames/minigame_gotr	configs/gotr.seq	medium	rift guardian; gotr guardian npcs
-seq	9384	rift_guardian_defend_melee	minigames/minigame_gotr	configs/gotr.seq	medium	rift guardian; gotr guardian npcs
-seq	7307	rift_guardian_idle	minigames/minigame_gotr	configs/gotr.seq	medium	rift guardian; gotr guardian npcs
-seq	9386	rift_guardian_inactive	minigames/minigame_gotr	configs/gotr.seq	medium	rift guardian; gotr guardian npcs
-seq	9379	rift_guardian_ready	minigames/minigame_gotr	configs/gotr.seq	medium	rift guardian; gotr guardian npcs
-seq	9397	rift_guardian_sit	minigames/minigame_gotr	configs/gotr.seq	medium	rift guardian; gotr guardian npcs
-seq	7306	rift_guardian_walk	minigames/minigame_gotr	configs/gotr.seq	medium	rift guardian; gotr guardian npcs
-seq	9377	rift_guardian_walk_large	minigames/minigame_gotr	configs/gotr.seq	medium	rift guardian; gotr guardian npcs
-seq	9378	rift_guardian_walk_small	minigames/minigame_gotr	configs/gotr.seq	medium	rift guardian; gotr guardian npcs
-seq	3352	ringfroze	quests/quest_recipefordisaster	configs/recipefordisaster.seq	high	stem 100_ cast; loc osman fountain
+seq	7164	res_necromancy_float_mud	skill_magic	skill_magic.seq	medium	lunar spellbook spell effect
+seq	4019	restless_ghost_appear	quests/quest_priest	priest.seq	high	restless ghost; priest scripts
+seq	4020	restless_ghost_travel	quests/quest_priest	priest.seq	medium	restless ghost travel anim
+seq	4018	restless_ghost_vanish	quests/quest_priest	priest.seq	high	restless ghost; priest scripts
+seq	4017	restless_skeleton_get_up	quests/quest_priest	priest.seq	high	restless ghost; priest scripts
+seq	2597	retribution_spotanim	skill_prayer	skill_prayer.seq	medium	prayer spotanim scripts
+seq	7308	rift_guardian_attack	minigames/minigame_gotr	gotr.seq	medium	rift guardian; gotr guardian npcs
+seq	9383	rift_guardian_attack_melee	minigames/minigame_gotr	gotr.seq	medium	rift guardian; gotr guardian npcs
+seq	9381	rift_guardian_death	minigames/minigame_gotr	gotr.seq	medium	rift guardian; gotr guardian npcs
+seq	9384	rift_guardian_defend_melee	minigames/minigame_gotr	gotr.seq	medium	rift guardian; gotr guardian npcs
+seq	7307	rift_guardian_idle	minigames/minigame_gotr	gotr.seq	medium	rift guardian; gotr guardian npcs
+seq	9386	rift_guardian_inactive	minigames/minigame_gotr	gotr.seq	medium	rift guardian; gotr guardian npcs
+seq	9379	rift_guardian_ready	minigames/minigame_gotr	gotr.seq	medium	rift guardian; gotr guardian npcs
+seq	9397	rift_guardian_sit	minigames/minigame_gotr	gotr.seq	medium	rift guardian; gotr guardian npcs
+seq	7306	rift_guardian_walk	minigames/minigame_gotr	gotr.seq	medium	rift guardian; gotr guardian npcs
+seq	9377	rift_guardian_walk_large	minigames/minigame_gotr	gotr.seq	medium	rift guardian; gotr guardian npcs
+seq	9378	rift_guardian_walk_small	minigames/minigame_gotr	gotr.seq	medium	rift guardian; gotr guardian npcs
+seq	3352	ringfroze	quests/quest_recipefordisaster	recipefordisaster.seq	high	stem 100_ cast; loc osman fountain
 seq	3350	rings	stay	-	medium	no clear owner; shared anim
-seq	3351	ringstart	quests/quest_recipefordisaster	configs/recipefordisaster.seq	medium	100_ portal locs use it
+seq	3351	ringstart	quests/quest_recipefordisaster	recipefordisaster.seq	medium	100_ portal locs use it
 seq	1017	roast	stay	-	medium	no clear owner; shared anim
 seq	1750	rock_attack	stay	-	medium	no clear owner; shared anim
-seq	1840	rock_avatar_attack	quests/quest_betweenarock	configs/betweenarock.seq	high	rock_avatar; between a rock npcs
-seq	1842	rock_avatar_block	quests/quest_betweenarock	configs/betweenarock.seq	high	rock_avatar; between a rock npcs
-seq	1841	rock_avatar_death	quests/quest_betweenarock	configs/betweenarock.seq	high	rock_avatar; between a rock npcs
-seq	1844	rock_avatar_mage_attack	quests/quest_betweenarock	configs/betweenarock.seq	high	rock_avatar; between a rock npcs
-seq	1838	rock_avatar_ready	quests/quest_betweenarock	configs/betweenarock.seq	high	rock_avatar; between a rock npcs
-seq	1839	rock_avatar_walk	quests/quest_betweenarock	configs/betweenarock.seq	high	rock_avatar; between a rock npcs
-seq	1753	rock_birth	areas/area_ardougne_underground	configs/ardougne_underground.seq	medium	follows owner slagilith npcs
+seq	1840	rock_avatar_attack	quests/quest_betweenarock	betweenarock.seq	high	rock_avatar; between a rock npcs
+seq	1842	rock_avatar_block	quests/quest_betweenarock	betweenarock.seq	high	rock_avatar; between a rock npcs
+seq	1841	rock_avatar_death	quests/quest_betweenarock	betweenarock.seq	high	rock_avatar; between a rock npcs
+seq	1844	rock_avatar_mage_attack	quests/quest_betweenarock	betweenarock.seq	high	rock_avatar; between a rock npcs
+seq	1838	rock_avatar_ready	quests/quest_betweenarock	betweenarock.seq	high	rock_avatar; between a rock npcs
+seq	1839	rock_avatar_walk	quests/quest_betweenarock	betweenarock.seq	high	rock_avatar; between a rock npcs
+seq	1753	rock_birth	areas/area_ardougne_underground	ardougne_underground.seq	medium	follows owner slagilith npcs
 seq	1752	rock_death	stay	-	medium	no clear owner; shared anim
 seq	7180	rock_golem_idle	stay	-	medium	no clear owner; shared anim
 seq	7181	rock_golem_walk	stay	-	medium	no clear owner; shared anim
-seq	1754	rock_hybernate	areas/area_ardougne_underground	configs/ardougne_underground.seq	medium	follows owner slagilith npcs
+seq	1754	rock_hybernate	areas/area_ardougne_underground	ardougne_underground.seq	medium	follows owner slagilith npcs
 seq	1751	rock_parry	stay	-	medium	no clear owner; shared anim
 seq	1727	rock_pool	stay	-	medium	no clear owner; shared anim
 seq	10408	rock_pool_slow	stay	-	medium	no clear owner; shared anim
@@ -183,69 +183,69 @@ seq	1748	rock_walk	stay	-	medium	no clear owner; shared anim
 seq	457	rockfall	stay	-	medium	no clear owner; shared anim
 seq	13121	rocko_player_tap_pipe	stay	-	medium	no clear owner; shared anim
 seq	13096	rocko_seagull_on_rock	stay	-	medium	no clear owner; shared anim
-seq	1567	rockslug_attack	skill_slayer	configs/skill_slayer.seq	medium	rockslug slayer npcs
-seq	1568	rockslug_death	skill_slayer	configs/skill_slayer.seq	medium	rockslug slayer npcs
-seq	1565	rockslug_defend	skill_slayer	configs/skill_slayer.seq	medium	rockslug slayer npcs
-seq	1566	rockslug_ready	skill_slayer	configs/skill_slayer.seq	medium	rockslug slayer npcs
-seq	1564	rockslug_walk	skill_slayer	configs/skill_slayer.seq	medium	rockslug slayer npcs
-seq	2203	rogue_explosion_non_active	minigames/minigame_roguesden	configs/roguesden.seq	medium	stem rogue_; roguesden trap locs
-seq	2199	rogue_floor_scythe	minigames/minigame_roguesden	configs/roguesden.seq	medium	stem rogue_; roguesden trap locs
-seq	2205	rogue_magic_door	minigames/minigame_roguesden	configs/roguesden.seq	medium	stem rogue_; roguesden trap locs
-seq	2204	rogue_pendulum_swings	minigames/minigame_roguesden	configs/roguesden.seq	medium	stem rogue_; roguesden trap locs
-seq	2201	rogue_poison_gas_non_active	minigames/minigame_roguesden	configs/roguesden.seq	medium	stem rogue_; roguesden trap locs
-seq	2212	rogue_spinblades	minigames/minigame_roguesden	configs/roguesden.seq	medium	stem rogue_; roguesden trap locs
-seq	2210	rogue_timedblade_non_active	minigames/minigame_roguesden	configs/roguesden.seq	medium	stem rogue_; roguesden trap locs
-seq	2209	rogue_wall_saw_non_active	minigames/minigame_roguesden	configs/roguesden.seq	medium	stem rogue_; roguesden trap locs
-seq	2198	rogue_wall_scythe_non_active	minigames/minigame_roguesden	configs/roguesden.seq	medium	stem rogue_; roguesden trap locs
-seq	2196	rogue_wall_spikes_non_active	minigames/minigame_roguesden	configs/roguesden.seq	medium	stem rogue_; roguesden trap locs
-seq	3281	romeo_juliet_pew_ready	quests/quest_romeojuliet	configs/romeojuliet.seq	high	romeo_juliet pew npcs
-seq	3282	romeo_juliet_pew_ready2	quests/quest_romeojuliet	configs/romeojuliet.seq	high	romeo_juliet pew npcs
-seq	7132	rooftops_pole_vault	skill_agility	configs/skill_agility.seq	high	agility scripts
+seq	1567	rockslug_attack	skill_slayer	skill_slayer.seq	medium	rockslug slayer npcs
+seq	1568	rockslug_death	skill_slayer	skill_slayer.seq	medium	rockslug slayer npcs
+seq	1565	rockslug_defend	skill_slayer	skill_slayer.seq	medium	rockslug slayer npcs
+seq	1566	rockslug_ready	skill_slayer	skill_slayer.seq	medium	rockslug slayer npcs
+seq	1564	rockslug_walk	skill_slayer	skill_slayer.seq	medium	rockslug slayer npcs
+seq	2203	rogue_explosion_non_active	minigames/minigame_roguesden	roguesden.seq	medium	stem rogue_; roguesden trap locs
+seq	2199	rogue_floor_scythe	minigames/minigame_roguesden	roguesden.seq	medium	stem rogue_; roguesden trap locs
+seq	2205	rogue_magic_door	minigames/minigame_roguesden	roguesden.seq	medium	stem rogue_; roguesden trap locs
+seq	2204	rogue_pendulum_swings	minigames/minigame_roguesden	roguesden.seq	medium	stem rogue_; roguesden trap locs
+seq	2201	rogue_poison_gas_non_active	minigames/minigame_roguesden	roguesden.seq	medium	stem rogue_; roguesden trap locs
+seq	2212	rogue_spinblades	minigames/minigame_roguesden	roguesden.seq	medium	stem rogue_; roguesden trap locs
+seq	2210	rogue_timedblade_non_active	minigames/minigame_roguesden	roguesden.seq	medium	stem rogue_; roguesden trap locs
+seq	2209	rogue_wall_saw_non_active	minigames/minigame_roguesden	roguesden.seq	medium	stem rogue_; roguesden trap locs
+seq	2198	rogue_wall_scythe_non_active	minigames/minigame_roguesden	roguesden.seq	medium	stem rogue_; roguesden trap locs
+seq	2196	rogue_wall_spikes_non_active	minigames/minigame_roguesden	roguesden.seq	medium	stem rogue_; roguesden trap locs
+seq	3281	romeo_juliet_pew_ready	quests/quest_romeojuliet	romeojuliet.seq	high	romeo_juliet pew npcs
+seq	3282	romeo_juliet_pew_ready2	quests/quest_romeojuliet	romeojuliet.seq	high	romeo_juliet pew npcs
+seq	7132	rooftops_pole_vault	skill_agility	skill_agility.seq	high	agility scripts
 seq	2299	roosterattack	stay	-	medium	no clear owner; shared anim
 seq	2301	roosterdeath	stay	-	medium	no clear owner; shared anim
 seq	2300	roosterparry	stay	-	medium	no clear owner; shared anim
 seq	2298	roosterready	stay	-	medium	no clear owner; shared anim
 seq	2297	roosterwalk	stay	-	medium	no clear owner; shared anim
-seq	452	rootdoor_open	quests/quest_grandtree	configs/grandtree.seq	high	single script folder
-seq	453	rootdoor_close	quests/quest_grandtree	configs/grandtree.seq	high	single script folder
-seq	489	rope_piece	quests/quest_waterfall	configs/waterfall.seq	high	single script folder
-seq	3191	rope_tie	quests/quest_elena	configs/elena.seq	high	single script folder
-seq	497	ropeswing_long	skill_agility	configs/skill_agility.seq	medium	agility scripts dominate
-seq	1636	roving_crystal_growth_start	quests/quest_rovingelves	configs/rovingelves.seq	medium	roving crystal growth loc
-seq	4022	royal_coal_engine_activated	quests/quest_royaltrouble	configs/royaltrouble.seq	medium	stem royal_; royal trouble content
-seq	4021	royal_dwarf_mining	quests/quest_royaltrouble	configs/royaltrouble.seq	medium	stem royal_; royal trouble content
-seq	4030	royal_human_slip_fall	quests/quest_royaltrouble	configs/royaltrouble.seq	medium	stem royal_; royal trouble content
-seq	4032	royal_rock_fall_east	quests/quest_royaltrouble	configs/royaltrouble.seq	medium	stem royal_; royal trouble content
-seq	4035	royal_rock_fall_north	quests/quest_royaltrouble	configs/royaltrouble.seq	medium	stem royal_; royal trouble content
-seq	4033	royal_rock_fall_south	quests/quest_royaltrouble	configs/royaltrouble.seq	medium	stem royal_; royal trouble content
-seq	4034	royal_rock_fall_west	quests/quest_royaltrouble	configs/royaltrouble.seq	medium	stem royal_; royal trouble content
-seq	3538	royal_sea_snake_attack	minigames/minigame_ent_totems	configs/ent_totems.seq	medium	owner ent_totems animal npcs
-seq	3540	royal_sea_snake_death	minigames/minigame_ent_totems	configs/ent_totems.seq	medium	owner ent_totems animal npcs
-seq	3539	royal_sea_snake_defend	minigames/minigame_ent_totems	configs/ent_totems.seq	medium	owner ent_totems animal npcs
-seq	4040	royal_sea_snake_mother_attack	quests/quest_royaltrouble	configs/royaltrouble.seq	medium	stem royal_; royal trouble content
-seq	4039	royal_sea_snake_mother_death	quests/quest_royaltrouble	configs/royaltrouble.seq	medium	stem royal_; royal trouble content
-seq	4038	royal_sea_snake_mother_defend	quests/quest_royaltrouble	configs/royaltrouble.seq	medium	stem royal_; royal trouble content
-seq	7333	royal_sea_snake_mother_emergeandstrike	quests/quest_royaltrouble	configs/royaltrouble.seq	medium	stem royal_; royal trouble content
-seq	4037	royal_sea_snake_mother_ready	quests/quest_royaltrouble	configs/royaltrouble.seq	medium	stem royal_; royal trouble content
-seq	3535	royal_sea_snake_ready	minigames/minigame_ent_totems	configs/ent_totems.seq	medium	owner ent_totems animal npcs
-seq	3537	royal_sea_snake_walk_baby	minigames/minigame_ent_totems	configs/ent_totems.seq	medium	owner ent_totems animal npcs
-seq	4025	royal_spotanim_platform_lift	quests/quest_royaltrouble	configs/royaltrouble.seq	medium	stem royal_; royal trouble content
-seq	4026	royal_spotanim_platform_lift_reversed	quests/quest_royaltrouble	configs/royaltrouble.seq	medium	stem royal_; royal trouble content
-seq	4027	royal_steam_plume	quests/quest_royaltrouble	configs/royaltrouble.seq	medium	stem royal_; royal trouble content
-seq	8928	rps_human	quests/quest_belowicemountain	configs/belowicemountain.seq	high	single script folder
+seq	452	rootdoor_open	quests/quest_grandtree	grandtree.seq	high	single script folder
+seq	453	rootdoor_close	quests/quest_grandtree	grandtree.seq	high	single script folder
+seq	489	rope_piece	quests/quest_waterfall	waterfall.seq	high	single script folder
+seq	3191	rope_tie	quests/quest_elena	elena.seq	high	single script folder
+seq	497	ropeswing_long	skill_agility	skill_agility.seq	medium	agility scripts dominate
+seq	1636	roving_crystal_growth_start	quests/quest_rovingelves	rovingelves.seq	medium	roving crystal growth loc
+seq	4022	royal_coal_engine_activated	quests/quest_royaltrouble	royaltrouble.seq	medium	stem royal_; royal trouble content
+seq	4021	royal_dwarf_mining	quests/quest_royaltrouble	royaltrouble.seq	medium	stem royal_; royal trouble content
+seq	4030	royal_human_slip_fall	quests/quest_royaltrouble	royaltrouble.seq	medium	stem royal_; royal trouble content
+seq	4032	royal_rock_fall_east	quests/quest_royaltrouble	royaltrouble.seq	medium	stem royal_; royal trouble content
+seq	4035	royal_rock_fall_north	quests/quest_royaltrouble	royaltrouble.seq	medium	stem royal_; royal trouble content
+seq	4033	royal_rock_fall_south	quests/quest_royaltrouble	royaltrouble.seq	medium	stem royal_; royal trouble content
+seq	4034	royal_rock_fall_west	quests/quest_royaltrouble	royaltrouble.seq	medium	stem royal_; royal trouble content
+seq	3538	royal_sea_snake_attack	minigames/minigame_ent_totems	ent_totems.seq	medium	owner ent_totems animal npcs
+seq	3540	royal_sea_snake_death	minigames/minigame_ent_totems	ent_totems.seq	medium	owner ent_totems animal npcs
+seq	3539	royal_sea_snake_defend	minigames/minigame_ent_totems	ent_totems.seq	medium	owner ent_totems animal npcs
+seq	4040	royal_sea_snake_mother_attack	quests/quest_royaltrouble	royaltrouble.seq	medium	stem royal_; royal trouble content
+seq	4039	royal_sea_snake_mother_death	quests/quest_royaltrouble	royaltrouble.seq	medium	stem royal_; royal trouble content
+seq	4038	royal_sea_snake_mother_defend	quests/quest_royaltrouble	royaltrouble.seq	medium	stem royal_; royal trouble content
+seq	7333	royal_sea_snake_mother_emergeandstrike	quests/quest_royaltrouble	royaltrouble.seq	medium	stem royal_; royal trouble content
+seq	4037	royal_sea_snake_mother_ready	quests/quest_royaltrouble	royaltrouble.seq	medium	stem royal_; royal trouble content
+seq	3535	royal_sea_snake_ready	minigames/minigame_ent_totems	ent_totems.seq	medium	owner ent_totems animal npcs
+seq	3537	royal_sea_snake_walk_baby	minigames/minigame_ent_totems	ent_totems.seq	medium	owner ent_totems animal npcs
+seq	4025	royal_spotanim_platform_lift	quests/quest_royaltrouble	royaltrouble.seq	medium	stem royal_; royal trouble content
+seq	4026	royal_spotanim_platform_lift_reversed	quests/quest_royaltrouble	royaltrouble.seq	medium	stem royal_; royal trouble content
+seq	4027	royal_steam_plume	quests/quest_royaltrouble	royaltrouble.seq	medium	stem royal_; royal trouble content
+seq	8928	rps_human	quests/quest_belowicemountain	belowicemountain.seq	high	single script folder
 seq	4241	rum_bottle	stay	-	medium	no clear owner; shared anim
 seq	4240	rum_bottle_smash	stay	-	medium	no clear owner; shared anim
-seq	1195	rum_stuffing	quests/quest_tbwt	configs/tbwt.seq	high	single script folder
-seq	2764	run_on_spot	macro_drill_demon	configs/macro_drill_demon.seq	high	single script folder
-seq	503	rune_altar	skill_runecraft	configs/skill_runecraft.seq	medium	stem rc_zmi/rcu; runecraft locs
-seq	790	runecrafting	skill_runecraft	configs/skill_runecraft.seq	medium	stem rc_zmi/rcu; runecraft locs
-seq	7274	running_casket	sailing	configs/sailing.seq	medium	sailing crew cargo npcs
-seq	5798	s_fireplace	skill_thieving	configs/skill_thieving.seq	medium	sorceress garden fireplace
+seq	1195	rum_stuffing	quests/quest_tbwt	tbwt.seq	high	single script folder
+seq	2764	run_on_spot	macro_drill_demon	macro_drill_demon.seq	high	single script folder
+seq	503	rune_altar	skill_runecraft	skill_runecraft.seq	medium	stem rc_zmi/rcu; runecraft locs
+seq	790	runecrafting	skill_runecraft	skill_runecraft.seq	medium	stem rc_zmi/rcu; runecraft locs
+seq	7274	running_casket	sailing	sailing.seq	medium	sailing crew cargo npcs
+seq	5798	s_fireplace	skill_thieving	skill_thieving.seq	medium	sorceress garden fireplace
 seq	150	s_teleport	stay	-	medium	no clear owner; shared anim
 seq	151	s_teleport_reverse	stay	-	medium	no clear owner; shared anim
-seq	7561	safe_spot_distructible_pillar_collapse	minigames/minigame_inferno	configs/inferno.seq	high	single script folder
+seq	7561	safe_spot_distructible_pillar_collapse	minigames/minigame_inferno	inferno.seq	high	single script folder
 seq	9258	sage_idle_01	stay	-	medium	no clear owner; shared anim
-seq	2978	sage_idle_cage_01	seasonal	configs/seasonal.seq	medium	follows owner league sage
-seq	2979	sage_idle_cage_02	seasonal	configs/seasonal.seq	medium	follows owner league sage
-seq	13335	sailing_alpha_helm_raft01_active01	sailing	configs/sailing.seq	high	single script folder sailing
-seq	13336	sailing_alpha_helm_raft01_active01_loop	sailing	configs/sailing.seq	high	single script folder sailing
+seq	2978	sage_idle_cage_01	seasonal	seasonal.seq	medium	follows owner league sage
+seq	2979	sage_idle_cage_02	seasonal	seasonal.seq	medium	follows owner league sage
+seq	13335	sailing_alpha_helm_raft01_active01	sailing	sailing.seq	high	single script folder sailing
+seq	13336	sailing_alpha_helm_raft01_active01_loop	sailing	sailing.seq	high	single script folder sailing

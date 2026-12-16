@@ -4,7 +4,7 @@ Source of truth for behaviour: LostCity_Content2 `scripts/quests/quest_itgronige
 (`quest_itgronigen.rs2`, `observatory_professor.rs2`, `observatory_assistant.rs2`,
 `goblin_guard.rs2`, `book_of_astrology.rs2`, `spirit_of_scorpius.rs2`,
 `grave_of_scorpius.rs2`, `ghost_grave_of_scorpius.rs2`) plus
-`skill_crafting/scripts/glass/glass.rs2`. Where OSRS changed something, the OSRS
+`skill_crafting/osrs243/glass/glass.rs2`. Where OSRS changed something, the OSRS
 form wins. Wiki: [Observatory Quest](https://oldschool.runescape.wiki/w/Observatory_Quest),
 [Transcript:Observatory Quest](https://oldschool.runescape.wiki/w/Transcript:Observatory_Quest)
 (revision not pinned: no network in the parity pass; the Transcript text was read from

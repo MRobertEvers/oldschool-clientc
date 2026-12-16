@@ -97,7 +97,7 @@ obj	19192	placeholder_half_summer_pie	stay	-	high	placeholder or null; no data
 obj	19189	placeholder_half_wild_pie	stay	-	high	placeholder or null; no data
 obj	32338	placeholder_halibut	stay	-	high	placeholder or null; no data
 obj	24764	placeholder_hallowed_floor1_page	stay	-	high	placeholder or null; no data
-obj	21033	infernal_harpoon_empty	skill_fishing	configs/fishing.obj	medium	tool; scripts skill_fishing; alt skill_combat
+obj	21033	infernal_harpoon_empty	skill_fishing	fishing.obj	medium	tool; scripts skill_fishing; alt skill_combat
 obj	24766	placeholder_hallowed_floor2_page	stay	-	high	placeholder or null; no data
 obj	24768	placeholder_hallowed_floor3_page	stay	-	high	placeholder or null; no data
 obj	24770	placeholder_hallowed_floor4_page	stay	-	high	placeholder or null; no data
@@ -121,7 +121,7 @@ obj	18700	placeholder_ham_boots	stay	-	high	placeholder or null; no data
 obj	18697	placeholder_ham_cloak	stay	-	high	placeholder or null; no data
 obj	18699	placeholder_ham_gloves	stay	-	high	placeholder or null; no data
 obj	18696	placeholder_ham_hood	stay	-	high	placeholder or null; no data
-loc	8620	sweetcorn_2	skill_farming	configs/skill_farming.loc	high	sweetcorn farming patch crop
+loc	8620	sweetcorn_2	skill_farming	skill_farming.loc	high	sweetcorn farming patch crop
 obj	18695	placeholder_ham_robe	stay	-	high	placeholder or null; no data
 obj	18694	placeholder_ham_shirt	stay	-	high	placeholder or null; no data
 obj	13884	placeholder_hammer	stay	-	high	placeholder or null; no data
@@ -145,7 +145,7 @@ obj	18055	placeholder_handsand_wizhead	stay	-	high	placeholder or null; no data
 obj	17049	placeholder_hangover_cure	stay	-	high	placeholder or null; no data
 obj	16276	placeholder_hard_leather	stay	-	high	placeholder or null; no data
 obj	26183	placeholder_hardcore_group_ironman_gloves	stay	-	high	placeholder or null; no data
-obj	32518	cargo_crate_vegetables_civitas_illa_fortis	sailing	configs/cargo_crates_bas.obj	medium	cargo crate family; port task
+obj	32518	cargo_crate_vegetables_civitas_illa_fortis	sailing	cargo_crates_bas.obj	medium	cargo crate family; port task
 obj	26171	placeholder_hardcore_group_ironman_helm	stay	-	high	placeholder or null; no data
 obj	26173	placeholder_hardcore_group_ironman_platebody02	stay	-	high	placeholder or null; no data
 obj	26175	placeholder_hardcore_group_ironman_platebody03	stay	-	high	placeholder or null; no data
@@ -169,7 +169,7 @@ obj	16606	placeholder_hauntedmine_reward_key	stay	-	high	placeholder or null; no
 obj	17423	placeholder_hazeel_scroll	stay	-	high	placeholder or null; no data
 obj	15787	placeholder_headband_black	stay	-	high	placeholder or null; no data
 obj	15891	placeholder_headband_blue	stay	-	high	placeholder or null; no data
-loc	23545	faladorshortcutrocks	skill_agility	configs/shortcuts.loc	high	lostcity shortcuts.loc; climbing rocks
+loc	23545	faladorshortcutrocks	skill_agility	shortcuts.loc	high	lostcity shortcuts.loc; climbing rocks
 obj	15788	placeholder_headband_brown	stay	-	high	placeholder or null; no data
 obj	15892	placeholder_headband_gold	stay	-	high	placeholder or null; no data
 obj	15894	placeholder_headband_green	stay	-	high	placeholder or null; no data
@@ -193,7 +193,7 @@ obj	21510	placeholder_herbiboarpet	stay	-	high	placeholder or null; no data
 obj	15455	placeholder_herring	stay	-	high	placeholder or null; no data
 obj	22876	placeholder_hespori_seed	stay	-	high	placeholder or null; no data
 obj	29304	placeholder_hg_furpouch_large	stay	-	high	placeholder or null; no data
-obj	13142	western_banner_medium	shop/lost_property	configs/lost_property.obj	medium	script shop/lost_property only
+obj	13142	western_banner_medium	shop/lost_property	lost_property.obj	medium	script shop/lost_property only
 obj	29471	placeholder_hg_furpouch_large_open	stay	-	high	placeholder or null; no data
 obj	29302	placeholder_hg_furpouch_med	stay	-	high	placeholder or null; no data
 obj	29469	placeholder_hg_furpouch_med_open	stay	-	high	placeholder or null; no data
@@ -217,7 +217,7 @@ obj	29100	placeholder_hg_meat_nodrop	stay	-	high	placeholder or null; no data
 obj	29298	placeholder_hg_meatpouch_large	stay	-	high	placeholder or null; no data
 obj	29465	placeholder_hg_meatpouch_large_open	stay	-	high	placeholder or null; no data
 obj	29296	placeholder_hg_meatpouch_small	stay	-	high	placeholder or null; no data
-loc	8663	watermelon_7	skill_farming	configs/skill_farming.loc	high	watermelon farming patch crop
+loc	8663	watermelon_7	skill_farming	skill_farming.loc	high	watermelon farming patch crop
 obj	29463	placeholder_hg_meatpouch_small_open	stay	-	high	placeholder or null; no data
 obj	29294	placeholder_hg_mixedhide_base	stay	-	high	placeholder or null; no data
 obj	29272	placeholder_hg_quetzalwhistle_basic	stay	-	high	placeholder or null; no data

@@ -16,7 +16,7 @@ no barcrawl requirement.
 
 **Ours:** `quests/quest_scorpcatcher/` (`scorpcatcher_scorpions.rs2`: the wall, the
 sting, the catch, the completion; `scorpcatcher_journal.rs2`),
-`areas/area_seers/scripts/thormac.rs2`, `areas/area_seers/scripts/seer.rs2`.
+`areas/area_seers/osrs243/thormac.rs2`, `areas/area_seers/osrs243/seer.rs2`.
 
 **Tests** (scriptrun, private packs, `src/build_sc_opt/torirsserver`):
 
@@ -196,7 +196,7 @@ the recorded way.
 | R | ours | verdict |
 |---|---|---|
 | "How goes your quest?" chatquiz1 / "I have retrieved all your scorpions." chathap1 / "Aha, my little scorpions home at last!" chathap1 | same | matched |
-| on that page's click [2145]: varp 76 2→6, **varp 77 (barcrawl) 2→0**, qp +1, quests completed +1, the line, disease -50/0, the cage gone, `midi_jingle 154` (`quest_complete_3`), the scroll | same tick, same writes, jingle 154 | fixed: was queued, kept varp 77, played `quest_complete_2` (difficulty 1); a row in `quests/scripts/questpoints.rs2` |
+| on that page's click [2145]: varp 76 2→6, **varp 77 (barcrawl) 2→0**, qp +1, quests completed +1, the line, disease -50/0, the cage gone, `midi_jingle 154` (`quest_complete_3`), the scroll | same tick, same writes, jingle 154 | fixed: was queued, kept varp 77, played `quest_complete_2` (difficulty 1); a row in `quests/osrs243/questpoints.rs2` |
 | scroll: "You have completed Scorpion Catcher!", model **scorpioncagea** (457) zoom 400 at 78,128, "1 Quest Point", "6,625 Strength XP" | same | fixed (model was the full cage) |
 | [2148] close → [2149] the Strength level-up (jingle 65) | the level-up after the close, jingle 65 | matched |
 

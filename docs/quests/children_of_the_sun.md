@@ -1,7 +1,7 @@
 # Children of the Sun modernization audit
 
 > **Layout note (2026-12-15).** Parts of this page predate the current content layout: every
-> record is now authored whole in one home under `server/scripts/<rev>/<area or feature>/configs/`,
+> record is now authored whole in one home under `scripts/<area or feature>/<rev>/`,
 > named by `pack/<world>/<type>.packsources` (docs/PACK_REVCONFIG.md, "The content layout as it is").
 > Where it names a `configs/<rev>/all.<type>` export, a `*.generated.<type>` layer or a tracked
 > `_unpack`, read the record in its home; a server-only param is a `server_param=` line.
@@ -145,7 +145,7 @@ varp overlay, and a 290-line script.
 
 | Path | Present responsibility | Audit result |
 | --- | --- | --- |
-| `server/scripts/osrs243/quests/quest_childrenofthesun/configs/childrenofthesun.constant` | Primary values, guard values, and five coordinates | Correct broad values; names 2/4/18/20/22 generically and cannot establish their narrative ownership |
+| `scripts/quests/quest_childrenofthesun/osrs243/childrenofthesun.constant` | Primary values, guard values, and five coordinates | Correct broad values; names 2/4/18/20/22 generically and cannot establish their narrative ownership |
 | `configs/childrenofthesun.varp` | Native carrier overlay | Correct transmitted permanent carrier and bit ranges |
 | `scripts/childrenofthesun.rs2` | Entire route, journal, completion, puzzle, navigation, and debug | Broad outline only; absent world actors, three soft/collapsed critical paths, broken puzzle, missing unlock, and unsafe shared-loc overrides |
 
@@ -157,14 +157,14 @@ varp overlay, and a 290-line script.
 | `configs/osrs243/all.varp`, `configs/osrs243/all.varbit` | `vmq1_primary`, `vmq2_primary`, and native fields | Layout is available and should remain the source of truth |
 | `configs/osrs243/all.npc` | Start actors, delegation, guard, bandits, Tobyn, Itzla, ten marking wrappers | Rich native transforms and cutscene leaves exist but are not placed or fully handled |
 | `configs/osrs243/all.loc` | Bandit door and Castle navigation | Door exists in the map; exact quest stair handlers currently shadow modern category/map-link behavior |
-| `areas/world/configs/m50_53.spawn` | Varrock Square and south-east route | Contains no `vmq1_*` actor despite all core ground-floor coordinates being in this square |
-| `areas/world/configs/m50_54.spawn` | Varrock Castle and roof | Contains no `vmq1_*` Tobyn, Itzla, bandit, delegation, or knight wrapper |
+| `areas/world/osrs243/m50_53.spawn` | Varrock Square and south-east route | Contains no `vmq1_*` actor despite all core ground-floor coordinates being in this square |
+| `areas/world/osrs243/m50_54.spawn` | Varrock Castle and roof | Contains no `vmq1_*` Tobyn, Itzla, bandit, delegation, or knight wrapper |
 | `areas/world/spawn_report.txt` | Rejected source-dump placements | Correctly rejects several stale ids whose source names became unrelated VMQ1 actors; rejected coordinates are not authoritative replacements |
-| `interface_questjournal/scripts/quest_journal.rs2` | Journal dispatcher | Correctly calls `~childrenofthesun_journal` |
-| `quests/scripts/quest_cheat.rs2` | Generic completion adapter | Writes only `%vmq1=24`; misses completion type, first-flight entitlement, guard normalization, and met-Alina policy |
-| `ladders_stairs/scripts/ladders.rs2` and `maplink.rs2` | Modern generic climb and exact destination routing | Quest's exact-name handlers take precedence and fail to fall through outside states 16–23 |
+| `interface_questjournal/osrs243/quest_journal.rs2` | Journal dispatcher | Correctly calls `~childrenofthesun_journal` |
+| `quests/osrs243/quest_cheat.rs2` | Generic completion adapter | Writes only `%vmq1=24`; misses completion type, first-flight entitlement, guard normalization, and met-Alina policy |
+| `ladders_stairs/osrs243/ladders.rs2` and `maplink.rs2` | Modern generic climb and exact destination routing | Quest's exact-name handlers take precedence and fail to fall through outside states 16–23 |
 | `quest_twilightspromise` | First flight and immediate sequel | Varrock Regulus handler lacks Children completion/first-travel gates and conflates first arrival with starting the sequel |
-| `skill_hunter/scripts/quetzal_transport.rs2` and related Quetzal content | Permanent travel network | Must consume the shared Varlamore/transport predicates rather than infer access from incidental location |
+| `skill_hunter/osrs243/quetzal_transport.rs2` and related Quetzal content | Permanent travel network | Must consume the shared Varlamore/transport predicates rather than infer access from incidental location |
 | Downstream quest roots | Required-for contract | Only Ribbiting Tale has an explicit `%vmq1>=24` production start check; several starts explicitly defer or omit it |
 
 ### Cache-native assets already available
@@ -329,7 +329,7 @@ Varrock Regulus/Quetzal wrappers hidden at selector value 0. The world spawn
 search also finds no Varrock Regulus wrapper, so both the entitlement and its
 actor must be restored.
 
-Conversely, `quest_twilightspromise/scripts/twilightspromise.rs2` handles
+Conversely, `quest_twilightspromise/osrs243/twilightspromise.rs2` handles
 `vmq2_quetzal_keeper_1op` without checking `%vmq1` or
 `%vmq2_first_travel`. At Twilight's Promise state 0/2 it immediately says
 “Let's do it!”, writes `%varlamore_visited=1`, teleports to Civitas illa

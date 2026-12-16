@@ -583,20 +583,20 @@ enum
      * and the then-lanes' own varps that 241 reached were re-minted from 9000
      * (tools/alloc_rebase.py --lane-floor), clear of the main block's growth.
      *
-     * Raised 3072 -> 3200 when the world grave (player/configs/gravestone.varp,
+     * Raised 3072 -> 3200 when the world grave (player/osrs243/gravestone.varp,
      * 9472..9474) followed the Colosseum's 9454..9471 to the old ceiling.
      *
      * Raised 3200 -> 3328 when Forestry's tree timer
-     * (skill_woodcutting/configs/tree_timer.varp, 9599..9601) reached it.
+     * (skill_woodcutting/osrs243/tree_timer.varp, 9599..9601) reached it.
      *
      * Raised 3328 -> 3456 when the farming patches' flags words
-     * (skill_farming/configs/farming_state.varp, 9720..9752) passed 9728: the
+     * (skill_farming/osrs243/farming_state.varp, 9720..9752) passed 9728: the
      * special trees' disease rolls and the cactus, mushroom and belladonna
      * patches aborted on PUSH_VARP ("varp 9742 is outside the mock's range").
      *
      * Raised 3456 -> 3584 when the quest-XP ledger took 9855, the last id
      * below the old ceiling, and the thieving stun's movement clock
-     * (skill_thieving/configs/thieving_stunned.varp) was allocated 9856.
+     * (skill_thieving/osrs243/thieving_stunned.varp) was allocated 9856.
      */
     TORIRSSERVER_VARP_SERVER_HEADROOM = 3584,
     TORIRSSERVER_VARP_COUNT = TORIRSSERVER_VARP_CACHE_MAX + TORIRSSERVER_VARP_SERVER_HEADROOM,
@@ -669,7 +669,7 @@ enum
     /* Slots 0..15 are established runtime state; slot 16 is the
      * GiantChinchompa post-special dismissal latch, slot 17 retains the Spirit
      * Graahk's generation-safe normal-combat target, and 62 is npc-side poison
-     * severity (`^npc_poison_var_slot`, skill_combat/configs/combat.constant).
+     * severity (`^npc_poison_var_slot`, skill_combat/osrs243/combat.constant).
      *
      * 64 rather than one past the highest slot in use, because content picks
      * these numbers and nothing checks them at compile time: `npc_var_get`
@@ -1732,7 +1732,7 @@ ToriRSServer_ObjCategoryMembers(int category);
  *     Room for exactly two, and only trustworthy for a *combat* skill: the same
  *     pair states the requirement to *make* a record, so a fire battlestaff
  *     reads Crafting 62 and a wearable obj is not enough to tell the two apart.
- *   - `skill_combat/configs/equipment.obj`, which fills in the ~790 the cache is
+ *   - `skill_combat/osrs243/equipment.obj`, which fills in the ~790 the cache is
  *     silent about and can state more than two.
  */
 enum
@@ -5600,7 +5600,7 @@ struct ToriRSServerPlayer
 
     /**
      * The character's own body, one identity kit per wear position, or -1 for
-     * "whatever `player/configs/appearance.enum` deals".
+     * "whatever `player/osrs243/appearance.enum` deals".
      *
      * -1 rather than the default copied in at init, and that is the whole
      * point: idk 0 is a real kit (`hair0`), so a zero could not mean "unset",
@@ -7519,7 +7519,7 @@ enum ToriRSServerTicklogSoundSource
     /* A plain `sound_synth` to the active player. e/f = -1. */
     TORIRSSERVER_TICKLOG_SOUND_SYNTH = 0,
     /* `sound_synth` inside `[proc,sound_area]` / `[proc,.sound_area]`
-     * (general/scripts/misc/sound.rs2: huntall + sound_synth per player):
+     * (general/osrs243/misc/sound.rs2: huntall + sound_synth per player):
      * e = the proc's coord, f = its distance. */
     TORIRSSERVER_TICKLOG_SOUND_AREA,
     /* `sound_synth` inside `[proc,sound_within_distance]`: e/f as AREA. */
@@ -10718,7 +10718,7 @@ ToriRSServer_NoteModalMount(
     int uid,
     int group);
 /** Cache clientscript `messagebox_bind_actions` (content's
- *  ^clientscript_messagebox_bind_actions, interface_chat/configs/chat.constant). */
+ *  ^clientscript_messagebox_bind_actions, interface_chat/osrs243/chat.constant). */
 #define TORIRSSERVER_CLIENTSCRIPT_MESSAGEBOX_BIND_ACTIONS 1508
 
 /** A messagebox leaving the chat modal: clientscript 1508

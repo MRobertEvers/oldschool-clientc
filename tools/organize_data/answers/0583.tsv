@@ -1,257 +1,257 @@
 type	id	name	home_folder	home_file	confidence	reason
-seq	1141	troll_walk_sword+shield	quests/quest_death	configs/death.seq	medium	near death troll anims
-seq	13131	trr_slash	sailing	configs/sailing.seq	low	near rocko ids
-seq	9472	tumekans_light_cast	minigames/minigame_toa	configs/toa.seq	medium	near toa ids
-seq	6860	twinkling_stars	general	configs/general.seq	low	near ids only
-seq	2617	tzhaar_fire_floor	minigames/minigame_fightcave	configs/fightcave.seq	low	tzhaar fight cave guess
-seq	2616	tzhaar_firebreath_attack	minigames/minigame_fightcave	configs/fightcave.seq	low	tzhaar fight cave guess
-seq	2719	tzhaar_inferno	minigames/minigame_inferno	configs/inferno.seq	low	tzhaar inferno
-seq	8860	tzhaar_ket_rak_chathead	minigames/minigame_fightcave	configs/fightcave.seq	low	tzhaar fight cave guess
-seq	2660	tzhaar_rock_smash	minigames/minigame_fightcave	configs/fightcave.seq	medium	used by fightcave scripts
-seq	10372	ui_vardorvis_qte_background_despawn01	bosses/boss_dt2	configs/dt2.seq	high	vardorvis dt2 boss
-seq	10371	ui_vardorvis_qte_background_idle01	bosses/boss_dt2	configs/dt2.seq	high	vardorvis dt2 boss
-seq	10370	ui_vardorvis_qte_background_spawn01	bosses/boss_dt2	configs/dt2.seq	high	vardorvis dt2 boss
-seq	10374	ui_vardorvis_qte_spore_idle01	bosses/boss_dt2	configs/dt2.seq	high	vardorvis dt2 boss
-seq	10373	ui_vardorvis_qte_spore_spawn01	bosses/boss_dt2	configs/dt2.seq	high	vardorvis dt2 boss
-seq	10375	ui_vardorvis_qte_sport_death01	bosses/boss_dt2	configs/dt2.seq	high	vardorvis dt2 boss
-seq	10876	npc_colossi_finalboss_01_arena_jump	minigames/minigame_colosseum	configs/colosseum.seq	high	colosseum stem
-seq	10369	ui_vardorvis_qte_tentacles_despawn01	bosses/boss_dt2	configs/dt2.seq	high	vardorvis dt2 boss
-seq	10368	ui_vardorvis_qte_tentacles_idle01	bosses/boss_dt2	configs/dt2.seq	high	vardorvis dt2 boss
-seq	10367	ui_vardorvis_qte_tentacles_spawn01	bosses/boss_dt2	configs/dt2.seq	high	vardorvis dt2 boss
-seq	7699	ultracompost_make	skill_farming	configs/farming.seq	medium	compost
-seq	2751	underlog	skill_agility	configs/agility.seq	medium	gnome agility obstacle guess
-seq	2752	undernet	skill_agility	configs/agility.seq	medium	gnome agility obstacle guess
-seq	10929	unicorn_rework_leap_npc	skill_hunter	configs/hunter.seq	medium	near hunter ids
-seq	10932	unicorn_rework_pitfall_dead	skill_hunter	configs/hunter.seq	medium	near hunter ids
-seq	13914	ur_maggot_larvae_fly	quests/quest_bloodmoonrises	configs/bloodmoonrises.seq	medium	near bloodmoonrises ids
-seq	11749	urn_search_reverse	quests/quest_forgettabletale	configs/forgettabletale.seq	low	near ids only
-seq	1263	vamp_bite	quests/quest_deserttreasure	configs/deserttreasure.seq	medium	desert treasure vampires
-seq	1265	vamp_land	quests/quest_deserttreasure	configs/deserttreasure.seq	medium	desert treasure vampires
-seq	1266	vamp_lifedrain	quests/quest_deserttreasure	configs/deserttreasure.seq	medium	desert treasure vampires
-seq	1268	vamp_mistappear	quests/quest_deserttreasure	configs/deserttreasure.seq	medium	desert treasure vampires
-seq	1267	vamp_weaken	quests/quest_deserttreasure	configs/deserttreasure.seq	medium	desert treasure vampires
-seq	1917	vampire_rise1	quests/quest_deserttreasure	configs/deserttreasure.seq	medium	desert treasure vampires
-seq	1918	vampire_rise2	quests/quest_deserttreasure	configs/deserttreasure.seq	medium	desert treasure vampires
-seq	1919	vampire_rise	quests/quest_deserttreasure	configs/deserttreasure.seq	medium	desert treasure vampires
-seq	3116	vampireslayer_give_beer	quests/quest_vampire	configs/vampire.seq	high	stem vampireslayer
-seq	11075	varlamore_thieving_search	skill_thieving	configs/thieving.seq	medium	name thieving
-seq	11648	varlamore_wyrm_agility_longjump	skill_agility	configs/agility.seq	medium	wyrm agility course
-seq	6483	varrock_heavybag_attack	areas/varrock	configs/varrock.seq	medium	stem varrock
-seq	6482	varrock_heavybag_defend	areas/varrock	configs/varrock.seq	medium	stem varrock
-seq	6480	varrock_tramp_ready	areas/varrock	configs/varrock.seq	medium	stem varrock
-seq	6479	varrock_tramp_walk	areas/varrock	configs/varrock.seq	medium	stem varrock
-seq	3009	venetatis_talk	bosses/boss_wilderness_singles	configs/wilderness_singles.seq	medium	wilderness boss
-seq	8316	vengeance_spell_anim_nostalling	skill_magic	configs/magic.seq	medium	spell anim
-seq	8317	vengeance_spell_anim_stalling	skill_magic	configs/magic.seq	medium	spell anim
-seq	11538	vfx_amoxliatl_ice_block_projectile_01	bosses/boss_amoxliatl	configs/amoxliatl.seq	medium	amoxliatl boss; near homes
-seq	11537	vfx_amoxliatl_ice_block_projectile_impact_01	bosses/boss_amoxliatl	configs/amoxliatl.seq	medium	amoxliatl boss; near homes
-seq	11542	vfx_amoxliatl_ice_floor_despawn_01	bosses/boss_amoxliatl	configs/amoxliatl.seq	medium	amoxliatl boss; near homes
-seq	11550	vfx_amoxliatl_ice_floor_single	bosses/boss_amoxliatl	configs/amoxliatl.seq	medium	amoxliatl boss; near homes
-seq	11541	vfx_amoxliatl_ice_floor_spawn_01	bosses/boss_amoxliatl	configs/amoxliatl.seq	medium	amoxliatl boss; near homes
-seq	14074	vfx_aranei_magic_cast	quests/quest_bloodmoonrises	configs/bloodmoonrises.seq	medium	myq6 stem; near ids
-seq	14076	vfx_aranei_magic_impact	quests/quest_bloodmoonrises	configs/bloodmoonrises.seq	medium	myq6 stem; near ids
-seq	14075	vfx_aranei_magic_projectile	quests/quest_bloodmoonrises	configs/bloodmoonrises.seq	medium	myq6 stem; near ids
-seq	12443	vfx_area_slam_01	minigames/minigame_dom	configs/dom.seq	high	doom of mokhaiotl vfx
-seq	12444	vfx_area_slam_02	minigames/minigame_dom	configs/dom.seq	high	doom of mokhaiotl vfx
-seq	12445	vfx_area_slam_03	minigames/minigame_dom	configs/dom.seq	high	doom of mokhaiotl vfx
-seq	12446	vfx_area_slam_04	minigames/minigame_dom	configs/dom.seq	high	doom of mokhaiotl vfx
-seq	11059	vfx_atlatl_impact_01	skill_combat	configs/combat.seq	medium	weapon vfx
-seq	13731	vfx_bank_heist_teleport01	seasonal	configs/seasonal.seq	medium	league vfx; near ids
-seq	12447	vfx_beam_attack_head_01	minigames/minigame_dom	configs/dom.seq	high	doom of mokhaiotl vfx
-seq	12451	vfx_beam_charge_up_01	minigames/minigame_dom	configs/dom.seq	high	doom of mokhaiotl vfx
-seq	12452	vfx_beam_charge_up_burrow_01	minigames/minigame_dom	configs/dom.seq	high	doom of mokhaiotl vfx
-seq	12449	vfx_beam_end_segment_01	minigames/minigame_dom	configs/dom.seq	high	doom of mokhaiotl vfx
-seq	12450	vfx_beam_impact_01	minigames/minigame_dom	configs/dom.seq	high	doom of mokhaiotl vfx
-seq	12448	vfx_beam_middle_segment_01	minigames/minigame_dom	configs/dom.seq	high	doom of mokhaiotl vfx
-seq	14130	vfx_blood_magic_bolt_impact01	quests/quest_bloodmoonrises	configs/bloodmoonrises.seq	medium	myq6 stem; near ids
-seq	14123	vfx_blood_magic_bolt_projectile_left01	quests/quest_bloodmoonrises	configs/bloodmoonrises.seq	medium	myq6 stem; near ids
-seq	14124	vfx_blood_magic_bolt_projectile_left02	quests/quest_bloodmoonrises	configs/bloodmoonrises.seq	medium	myq6 stem; near ids
-seq	14125	vfx_blood_magic_bolt_projectile_left03	quests/quest_bloodmoonrises	configs/bloodmoonrises.seq	medium	myq6 stem; near ids
-seq	14126	vfx_blood_magic_bolt_projectile_right01	quests/quest_bloodmoonrises	configs/bloodmoonrises.seq	medium	myq6 stem; near ids
-seq	14127	vfx_blood_magic_bolt_projectile_right02	quests/quest_bloodmoonrises	configs/bloodmoonrises.seq	medium	myq6 stem; near ids
-seq	14128	vfx_blood_magic_bolt_projectile_right03	quests/quest_bloodmoonrises	configs/bloodmoonrises.seq	medium	myq6 stem; near ids
-seq	14122	vfx_blood_magic_bolt_projectile_base01	quests/quest_bloodmoonrises	configs/bloodmoonrises.seq	medium	myq6 stem; near ids
-seq	14129	vfx_blood_magic_bolt_projectile_overhead01	quests/quest_bloodmoonrises	configs/bloodmoonrises.seq	medium	myq6 stem; near ids
-seq	14115	vfx_blood_magic_bolt_spawn_left01	quests/quest_bloodmoonrises	configs/bloodmoonrises.seq	medium	myq6 stem; near ids
-seq	14116	vfx_blood_magic_bolt_spawn_left02	quests/quest_bloodmoonrises	configs/bloodmoonrises.seq	medium	myq6 stem; near ids
-seq	14117	vfx_blood_magic_bolt_spawn_left03	quests/quest_bloodmoonrises	configs/bloodmoonrises.seq	medium	myq6 stem; near ids
-seq	14118	vfx_blood_magic_bolt_spawn_right01	quests/quest_bloodmoonrises	configs/bloodmoonrises.seq	medium	myq6 stem; near ids
-seq	13616	mercenary_shipwreck_full_idle	sailing	configs/sailing.seq	high	sailing shipwreck loc
-seq	14119	vfx_blood_magic_bolt_spawn_right02	quests/quest_bloodmoonrises	configs/bloodmoonrises.seq	medium	myq6 stem; near ids
-seq	14120	vfx_blood_magic_bolt_spawn_right03	quests/quest_bloodmoonrises	configs/bloodmoonrises.seq	medium	myq6 stem; near ids
-seq	14121	vfx_blood_magic_bolt_spawn_overhead01	quests/quest_bloodmoonrises	configs/bloodmoonrises.seq	medium	myq6 stem; near ids
-seq	12013	vfx_branda_queen_aoe_loc01	bosses/boss_royal_titans	configs/royal_titans.seq	medium	royal titans vfx
-seq	12006	vfx_branda_queen_loc01_attack01	bosses/boss_royal_titans	configs/royal_titans.seq	medium	royal titans vfx
-seq	12007	vfx_branda_queen_loc01_despawn01	bosses/boss_royal_titans	configs/royal_titans.seq	medium	royal titans vfx
-seq	12003	vfx_branda_queen_loc01_spawn01	bosses/boss_royal_titans	configs/royal_titans.seq	medium	royal titans vfx
-seq	12004	vfx_branda_queen_loc01_spawn02	bosses/boss_royal_titans	configs/royal_titans.seq	medium	royal titans vfx
-seq	6772	bird_flying_update_ready_and_extra_toucan_and_cormarant	general	configs/general.seq	medium	used by several homes
-seq	10027	vfx_callisto_enrage	minigames/minigame_wildy_bosses	configs/wildy_bosses.seq	medium	callisto wilderness boss
-seq	10025	vfx_callisto_ranged_impact	minigames/minigame_wildy_bosses	configs/wildy_bosses.seq	medium	callisto wilderness boss
-seq	10024	vfx_callisto_ranged_projectile	minigames/minigame_wildy_bosses	configs/wildy_bosses.seq	medium	callisto wilderness boss
-seq	10026	vfx_callisto_ranged_spotanim	minigames/minigame_wildy_bosses	configs/wildy_bosses.seq	medium	callisto wilderness boss
-seq	10904	vfx_colossi_shockwave_clap_proj	minigames/minigame_colosseum	configs/colosseum.seq	high	colosseum stem
-seq	13810	vfx_cowboss_stomp_impact03	quests/quest_idesofmilk	configs/idesofmilk.seq	high	cow boss ides of milk
-seq	12489	vfx_crab_boss_disintegrate	areas/area_varlamore	configs/gemstone_crab.seq	medium	near varlamore crab boss
-seq	12487	vfx_crab_boss_spawn	areas/area_varlamore	configs/gemstone_crab.seq	medium	near varlamore crab boss
-seq	12460	vfx_demonic_grub_explosion01	minigames/minigame_dom	configs/dom.seq	high	doom of mokhaiotl vfx
-seq	12461	vfx_demonic_grub_explosion02	minigames/minigame_dom	configs/dom.seq	high	doom of mokhaiotl vfx
-seq	12462	vfx_demonic_grub_explosion03	minigames/minigame_dom	configs/dom.seq	high	doom of mokhaiotl vfx
-seq	12463	vfx_demonic_grub_explosion04	minigames/minigame_dom	configs/dom.seq	high	doom of mokhaiotl vfx
-seq	12464	vfx_demonic_grub_explosion05	minigames/minigame_dom	configs/dom.seq	high	doom of mokhaiotl vfx
-seq	12465	vfx_demonic_grub_explosion06	minigames/minigame_dom	configs/dom.seq	high	doom of mokhaiotl vfx
-seq	12466	vfx_demonic_grub_explosion07	minigames/minigame_dom	configs/dom.seq	high	doom of mokhaiotl vfx
-seq	12467	vfx_demonic_grub_explosion08	minigames/minigame_dom	configs/dom.seq	high	doom of mokhaiotl vfx
-seq	12468	vfx_demonic_grub_player_impact02	minigames/minigame_dom	configs/dom.seq	high	doom of mokhaiotl vfx
-seq	12457	vfx_demonic_grub_spawn	minigames/minigame_dom	configs/dom.seq	high	doom of mokhaiotl vfx
-seq	10424	vfx_dm_boss_combined	minigames/minigame_deadman	configs/deadman.seq	high	dm stem; near deadman
-seq	10422	vfx_dm_boss_despawn	minigames/minigame_deadman	configs/deadman.seq	high	dm stem; near deadman
-seq	10421	vfx_dm_boss_loop	minigames/minigame_deadman	configs/deadman.seq	high	dm stem; near deadman
-seq	10420	vfx_dm_boss_spawn	minigames/minigame_deadman	configs/deadman.seq	high	dm stem; near deadman
-seq	10417	vfx_dm_breach_spawn	minigames/minigame_deadman	configs/deadman.seq	high	dm stem; near deadman
-seq	12428	vfx_dom_burrow	minigames/minigame_dom	configs/dom.seq	high	doom of mokhaiotl vfx
-seq	12429	vfx_dom_burrow_idle	minigames/minigame_dom	configs/dom.seq	high	doom of mokhaiotl vfx
-seq	12425	vfx_dom_burrowed_emerge	minigames/minigame_dom	configs/dom.seq	high	doom of mokhaiotl vfx
-seq	12426	vfx_dom_burrowed_explosion	minigames/minigame_dom	configs/dom.seq	high	doom of mokhaiotl vfx
-seq	12427	vfx_dom_burrowed_explosion_aoe	minigames/minigame_dom	configs/dom.seq	high	doom of mokhaiotl vfx
-seq	12424	vfx_dom_burrowed_movement	minigames/minigame_dom	configs/dom.seq	high	doom of mokhaiotl vfx
-seq	12430	vfx_dom_despawn	minigames/minigame_dom	configs/dom.seq	high	doom of mokhaiotl vfx
-seq	12423	vfx_doom_area_slam	minigames/minigame_dom	configs/dom.seq	high	doom of mokhaiotl vfx
-seq	12454	vfx_doom_boss_burrowed_movement_telegraph	minigames/minigame_dom	configs/dom.seq	high	doom of mokhaiotl vfx
-seq	12455	vfx_doom_boss_burrowed_telegraph_spawn	minigames/minigame_dom	configs/dom.seq	high	doom of mokhaiotl vfx
-seq	12477	vfx_doom_hole_spawn	minigames/minigame_dom	configs/dom.seq	high	doom of mokhaiotl vfx
-seq	12471	vfx_doom_mound	minigames/minigame_dom	configs/dom.seq	high	doom of mokhaiotl vfx
-seq	12472	vfx_doom_mound_beam_cancel	minigames/minigame_dom	configs/dom.seq	high	doom of mokhaiotl vfx
-seq	12475	vfx_doom_mound_burrow	minigames/minigame_dom	configs/dom.seq	high	doom of mokhaiotl vfx
-seq	12474	vfx_doom_mound_burrowed_emerge	minigames/minigame_dom	configs/dom.seq	high	doom of mokhaiotl vfx
-seq	12476	vfx_doom_mound_despawn	minigames/minigame_dom	configs/dom.seq	high	doom of mokhaiotl vfx
-seq	12473	vfx_doom_mound_melee_attack	minigames/minigame_dom	configs/dom.seq	high	doom of mokhaiotl vfx
-seq	14533	vfx_doom_scorpion_01_player_death_01_fast	minigames/minigame_dom	configs/dom.seq	high	doom of mokhaiotl vfx
-seq	14135	vfx_drakan_blood_combo_left_old	areas/area_castle_drakan	configs/castle_drakan.seq	medium	near castle_drakan ids
-seq	14136	vfx_drakan_blood_combo_right_old	areas/area_castle_drakan	configs/castle_drakan.seq	medium	near castle_drakan ids
-seq	14197	vfx_drakan_underglow	areas/area_castle_drakan	configs/castle_drakan.seq	medium	near castle_drakan ids
-seq	14198	vfx_drakan_underglow_45	areas/area_castle_drakan	configs/castle_drakan.seq	medium	near castle_drakan ids
-seq	14199	vfx_drakan_underglow_30	areas/area_castle_drakan	configs/castle_drakan.seq	medium	near castle_drakan ids
-seq	14289	vfx_drakan_wing_cutscene	quests/quest_bloodmoonrises	configs/bloodmoonrises.seq	medium	myq6 stem; near ids
-seq	10205	vfx_duke_sucellus_attack_magic_projectile_01	bosses/boss_dt2	configs/dt2.seq	medium	dt2 boss vfx
-seq	10206	vfx_duke_sucellus_attack_magic_projectile_impact_01	bosses/boss_dt2	configs/dt2.seq	medium	dt2 boss vfx
-seq	10209	vfx_duke_sucellus_attack_melee_spotanim_npc_01	bosses/boss_dt2	configs/dt2.seq	medium	dt2 boss vfx
-seq	10210	vfx_duke_sucellus_attack_melee_spotanim_tile_01	bosses/boss_dt2	configs/dt2.seq	medium	dt2 boss vfx
-seq	10211	vfx_duke_sucellus_attack_melee_spotanim_tile_02	bosses/boss_dt2	configs/dt2.seq	medium	dt2 boss vfx
-seq	10212	vfx_duke_sucellus_attack_melee_spotanim_tile_03	bosses/boss_dt2	configs/dt2.seq	medium	dt2 boss vfx
-seq	10213	vfx_duke_sucellus_attack_melee_spotanim_tile_04	bosses/boss_dt2	configs/dt2.seq	medium	dt2 boss vfx
-seq	13741	vfx_echo_arrow	seasonal	configs/seasonal.seq	medium	league vfx; near ids
-seq	14061	vfx_efaritay_hallow_attack_magic_01	quests/quest_deserttreasureii	configs/deserttreasureii.seq	medium	near dt2 ids
-seq	14071	vfx_efaritay_hallow_summon_portal_01	quests/quest_deserttreasureii	configs/deserttreasureii.seq	medium	near dt2 ids
-seq	10392	vfx_elder_horn_teleport_end	quests/quest_deserttreasureii	configs/deserttreasureii.seq	medium	near dt2 ids
-seq	12014	vfx_eldric_king_aoe_loc01	bosses/boss_royal_titans	configs/royal_titans.seq	medium	royal titans vfx
-seq	11139	vfx_emberlight_spec_02	skill_combat	configs/combat.seq	high	weapon spec
-seq	12512	vfx_ent_auburn_reward_spawn_01	minigames/minigame_ent_totems	configs/ent_totems.seq	medium	ent totems
-seq	10531	vfx_ent_stump_dust	forestry	configs/forestry.seq	medium	near forestry ids
-seq	13728	vfx_evil_eye01	seasonal	configs/seasonal.seq	medium	league vfx; near ids
-seq	12000	vfx_fire_giant_branda_queen_attack_aoe02	bosses/boss_royal_titans	configs/royal_titans.seq	medium	royal titans vfx
-seq	11996	vfx_fire_giant_branda_queen_attack_summon01	bosses/boss_royal_titans	configs/royal_titans.seq	medium	royal titans vfx
-seq	11997	vfx_fire_giant_branda_queen_attack_summon02	bosses/boss_royal_titans	configs/royal_titans.seq	medium	royal titans vfx
-seq	11995	vfx_fire_giant_branda_queen_spawn01	bosses/boss_royal_titans	configs/royal_titans.seq	medium	royal titans vfx
-seq	11998	vfx_fire_giant_branda_queen_teleport01	bosses/boss_royal_titans	configs/royal_titans.seq	medium	royal titans vfx
-seq	12126	vfx_fire_wall_02	minigames/minigame_chasm_of_fire	configs/chasm_of_fire.seq	medium	near chasm of fire
-seq	12127	vfx_fire_wall_03	minigames/minigame_chasm_of_fire	configs/chasm_of_fire.seq	medium	near chasm of fire
-seq	13723	vfx_hotfoot01	seasonal	configs/seasonal.seq	medium	league vfx; near ids
-seq	11714	vfx_huey_attack_magic_impactanim_01	bosses/boss_hueycoatl	configs/hueycoatl.seq	high	stem huey
-seq	11715	vfx_huey_attack_magic_impactanim_02	bosses/boss_hueycoatl	configs/hueycoatl.seq	high	stem huey
-seq	11713	vfx_huey_attack_magic_projanim_01	bosses/boss_hueycoatl	configs/hueycoatl.seq	high	stem huey
-seq	11712	vfx_huey_attack_magic_spotanim_01	bosses/boss_hueycoatl	configs/hueycoatl.seq	high	stem huey
-seq	11710	vfx_huey_attack_melee_impactanim_01	bosses/boss_hueycoatl	configs/hueycoatl.seq	high	stem huey
-seq	11711	vfx_huey_attack_melee_impactanim_02	bosses/boss_hueycoatl	configs/hueycoatl.seq	high	stem huey
-seq	11709	vfx_huey_attack_melee_projanim_01	bosses/boss_hueycoatl	configs/hueycoatl.seq	high	stem huey
-seq	11708	vfx_huey_attack_melee_spotanim_01	bosses/boss_hueycoatl	configs/hueycoatl.seq	high	stem huey
-seq	11718	vfx_huey_attack_ranged_impactanim_01	bosses/boss_hueycoatl	configs/hueycoatl.seq	high	stem huey
-seq	11719	vfx_huey_attack_ranged_impactanim_02	bosses/boss_hueycoatl	configs/hueycoatl.seq	high	stem huey
-seq	11717	vfx_huey_attack_ranged_projanim_01	bosses/boss_hueycoatl	configs/hueycoatl.seq	high	stem huey
-seq	11716	vfx_huey_attack_ranged_spotanim_01	bosses/boss_hueycoatl	configs/hueycoatl.seq	high	stem huey
-seq	453	rootdoor_close	quests/quest_grandtree	configs/grandtree.seq	high	used by grandtree scripts
-seq	11731	vfx_hueycoatl_prayer_02	bosses/boss_hueycoatl	configs/hueycoatl.seq	high	stem huey
-seq	13814	vfx_human_cowboss_teleport_exit	quests/quest_idesofmilk	configs/idesofmilk.seq	high	cow boss ides of milk
-seq	11519	vfx_human_craft_rancor_01	skill_combat	configs/combat.seq	medium	araxxor weapon spec
-seq	11521	vfx_human_craft_rancor_end	skill_combat	configs/combat.seq	medium	araxxor weapon spec
-seq	11520	vfx_human_craft_rancor_start	skill_combat	configs/combat.seq	medium	araxxor weapon spec
-seq	12021	vfx_human_prayer_scroll_read_01_deadeye	skill_prayer	configs/prayer.seq	medium	prayer scroll read
-seq	12024	vfx_human_prayer_scroll_read_02_mystic_vigour	skill_prayer	configs/prayer.seq	medium	prayer scroll read
-seq	12017	vfx_human_teleport_giantsoul_amulet_01	bosses/boss_royal_titans	configs/royal_titans.seq	medium	royal titans vfx
-seq	12018	vfx_human_twin_flame_craft01	bosses/boss_royal_titans	configs/royal_titans.seq	medium	royal titans vfx
-seq	12012	vfx_ice_giant_eldric_king_melee01_proj01	bosses/boss_royal_titans	configs/royal_titans.seq	medium	royal titans vfx
-seq	13725	vfx_impersonation_mark01	seasonal	configs/seasonal.seq	medium	league vfx; near ids
-seq	13751	vfx_kings_barrage_impact	seasonal	configs/seasonal.seq	medium	league vfx; near ids
-seq	13750	vfx_kings_barrage_projectile	seasonal	configs/seasonal.seq	medium	league vfx; near ids
-seq	13752	vfx_kings_barrage_projectile_single	seasonal	configs/seasonal.seq	medium	league vfx; near ids
-seq	11903	vfx_league_05_echo_trail_death	seasonal	configs/seasonal.seq	medium	league vfx; near ids
-seq	11901	vfx_league_05_echo_trail_longer_death	seasonal	configs/seasonal.seq	medium	league vfx; near ids
-seq	10323	vfx_leviathan_01_projectile_spotanim_magic_01	bosses/boss_dt2	configs/dt2.seq	medium	dt2 boss vfx
-seq	10326	vfx_leviathan_01_projectile_spotanim_magic_02	bosses/boss_dt2	configs/dt2.seq	medium	dt2 boss vfx
-seq	10322	vfx_leviathan_01_projectile_spotanim_melee_01	bosses/boss_dt2	configs/dt2.seq	medium	dt2 boss vfx
-seq	10325	vfx_leviathan_01_projectile_spotanim_melee_02	bosses/boss_dt2	configs/dt2.seq	medium	dt2 boss vfx
-seq	10321	vfx_leviathan_01_projectile_spotanim_ranged_01	bosses/boss_dt2	configs/dt2.seq	medium	dt2 boss vfx
-seq	10324	vfx_leviathan_01_projectile_spotanim_ranged_02	bosses/boss_dt2	configs/dt2.seq	medium	dt2 boss vfx
-seq	12521	vfx_lightning_flicker	skill_hunter	configs/hunter.seq	low	magic_hunter locs
-seq	14371	vfx_lowerniel_drakan_lame_wing_dodge_left	quests/quest_bloodmoonrises	configs/bloodmoonrises.seq	medium	myq6 stem; near ids
-seq	14372	vfx_lowerniel_drakan_lame_wing_dodge_right	quests/quest_bloodmoonrises	configs/bloodmoonrises.seq	medium	myq6 stem; near ids
-seq	14373	vfx_lowerniel_drakan_lame_wing_dodge_back	quests/quest_bloodmoonrises	configs/bloodmoonrises.seq	medium	myq6 stem; near ids
-seq	14131	vfx_lowerniel_drakan_spotanim_test_left	quests/quest_bloodmoonrises	configs/bloodmoonrises.seq	medium	myq6 stem; near ids
-seq	14132	vfx_lowerniel_drakan_spotanim_test_right	quests/quest_bloodmoonrises	configs/bloodmoonrises.seq	medium	myq6 stem; near ids
-seq	11635	vfx_machinery_alchemy01_agitator01	minigames/minigame_mastering_mixology	configs/mastering_mixology.seq	high	mixology machinery
-seq	11640	vfx_machinery_alchemy01_alembic01	minigames/minigame_mastering_mixology	configs/mastering_mixology.seq	high	mixology machinery
-seq	14444	vfx_mad_angel_attack_bomb_throw	general	configs/general.seq	low	near ids only
-seq	14446	vfx_mad_angel_attack_bomb_throw_impact_01	general	configs/general.seq	low	near ids only
-seq	14447	vfx_mad_angel_attack_bomb_throw_impact_02	general	configs/general.seq	low	near ids only
-seq	14445	vfx_mad_angel_attack_bomb_throw_projectile	general	configs/general.seq	low	near ids only
-seq	8747	poh_portal_shrinkunshrinkloop	skill_construction	configs/construction.seq	high	poh portal
-seq	8542	vfx_mad_angel_attack_smite	general	configs/general.seq	low	near ids only
-seq	8544	vfx_mad_angel_attack_smite_enraged	general	configs/general.seq	low	near ids only
-seq	4587	vfx_mad_angel_spawn	general	configs/general.seq	low	near ids only
-seq	13939	vfx_maggot_king_death_01	quests/quest_bloodmoonrises	configs/bloodmoonrises.seq	medium	myq6 stem; near ids
-seq	13923	vfx_maggot_king_screech_01	quests/quest_bloodmoonrises	configs/bloodmoonrises.seq	medium	myq6 stem; near ids
-seq	13924	vfx_maggot_king_screech_02	quests/quest_bloodmoonrises	configs/bloodmoonrises.seq	medium	myq6 stem; near ids
-seq	9903	vfx_mahjarrat_attack_magic	quests/quest_whileguthixsleeps	configs/whileguthixsleeps.seq	low	mahjarrat; near wgs ids
-seq	10131	vfx_mahjarrat_attack_magic_02	quests/quest_whileguthixsleeps	configs/whileguthixsleeps.seq	low	mahjarrat; near wgs ids
-seq	9904	vfx_mahjarrat_attack_magic_impact	quests/quest_whileguthixsleeps	configs/whileguthixsleeps.seq	low	mahjarrat; near wgs ids
-seq	10138	vfx_mahjarrat_ketla_smoke	quests/quest_whileguthixsleeps	configs/whileguthixsleeps.seq	low	mahjarrat; near wgs ids
-seq	10139	vfx_mahjarrat_ketla_smoke_quick	quests/quest_whileguthixsleeps	configs/whileguthixsleeps.seq	low	mahjarrat; near wgs ids
-seq	4866	earth_elemental_rework_ready	quests/quest_elemental_workshop	configs/elemental_workshop.seq	high	used by elemental workshop npcs
-seq	9905	vfx_mahjarrat_magic_sword	quests/quest_whileguthixsleeps	configs/whileguthixsleeps.seq	low	mahjarrat; near wgs ids
-seq	9912	vfx_mahjarrat_shapeshift_human_01	quests/quest_whileguthixsleeps	configs/whileguthixsleeps.seq	low	mahjarrat; near wgs ids
-seq	10137	vfx_mahjarrat_shapeshift_human_quick	quests/quest_whileguthixsleeps	configs/whileguthixsleeps.seq	low	mahjarrat; near wgs ids
-seq	9907	vfx_mahjarrat_shapeshift_muspah_01	bosses/boss_muspah	configs/muspah.seq	medium	muspah shapeshift
-seq	10157	vfx_mahjarrat_sliske_reveal	quests/quest_deserttreasureii	configs/deserttreasureii.seq	medium	near dt2 mahjarrat ids
-seq	9873	vfx_mahjarrat_teleport_01	quests/quest_whileguthixsleeps	configs/whileguthixsleeps.seq	low	mahjarrat; near wgs ids
-seq	9891	vfx_mahjarrat_teleport_03	quests/quest_whileguthixsleeps	configs/whileguthixsleeps.seq	low	mahjarrat; near wgs ids
-seq	10129	vfx_mahjarrat_teleport_06	quests/quest_whileguthixsleeps	configs/whileguthixsleeps.seq	low	mahjarrat; near wgs ids
-seq	9910	vfx_mahjarrat_teleport_human_01	quests/quest_whileguthixsleeps	configs/whileguthixsleeps.seq	low	mahjarrat; near wgs ids
-seq	10154	vfx_mahjarrat_teleport_item_end	quests/quest_deserttreasureii	configs/deserttreasureii.seq	medium	near dt2 mahjarrat ids
-seq	10152	vfx_mahjarrat_teleport_item_idle	quests/quest_deserttreasureii	configs/deserttreasureii.seq	medium	near dt2 mahjarrat ids
-seq	10151	vfx_mahjarrat_teleport_item_spawn	quests/quest_deserttreasureii	configs/deserttreasureii.seq	medium	near dt2 mahjarrat ids
-seq	14400	vfx_maiden_spawn	quests/quest_bloodmoonrises	configs/bloodmoonrises.seq	medium	myq6 stem; near ids
-seq	13739	vfx_mastery_health_regen	seasonal	configs/seasonal.seq	medium	league vfx; near ids
-seq	13737	vfx_mastery_regenerating_runes01	seasonal	configs/seasonal.seq	medium	league vfx; near ids
-seq	13740	vfx_mastery_shield	seasonal	configs/seasonal.seq	medium	league vfx; near ids
-seq	13736	vfx_mastery_ui_scroll_putaway01	seasonal	configs/seasonal.seq	medium	league vfx; near ids
-seq	13734	vfx_mastery_ui_scroll_reading01	seasonal	configs/seasonal.seq	medium	league vfx; near ids
-seq	11588	vfx_minotaur_roar	quests/quest_meatandgreet	configs/meatandgreet.seq	medium	near meatandgreet
-seq	9926	vfx_muspah_attack_explosion_01	bosses/boss_muspah	configs/muspah.seq	high	stem muspah
-seq	9927	vfx_muspah_attack_explosion_02	bosses/boss_muspah	configs/muspah.seq	high	stem muspah
-seq	9919	vfx_muspah_attack_magic_01	bosses/boss_muspah	configs/muspah.seq	high	stem muspah
-seq	9921	vfx_muspah_attack_melee_01	bosses/boss_muspah	configs/muspah.seq	high	stem muspah
-seq	9924	vfx_muspah_attack_summon_01	bosses/boss_muspah	configs/muspah.seq	high	stem muspah
-seq	9940	vfx_muspah_death_01	bosses/boss_muspah	configs/muspah.seq	high	stem muspah
-seq	9956	vfx_muspah_spike_despawn_01	bosses/boss_muspah	configs/muspah.seq	high	stem muspah
-seq	9955	vfx_muspah_spike_spawn_01	bosses/boss_muspah	configs/muspah.seq	high	stem muspah
-seq	9933	vfx_muspah_teleport_appear_01	bosses/boss_muspah	configs/muspah.seq	high	stem muspah
-seq	9931	vfx_muspah_teleport_attack_01	bosses/boss_muspah	configs/muspah.seq	high	stem muspah
-seq	9929	vfx_muspah_teleport_disappear_01	bosses/boss_muspah	configs/muspah.seq	high	stem muspah
-seq	14403	vfx_myq6_tob_maiden_pool_well_spawn_01	quests/quest_bloodmoonrises	configs/bloodmoonrises.seq	medium	myq6 stem; near ids
-seq	12350	vfx_nature_spirit_bison_despawn	minigames/minigame_ent_totems	configs/ent_totems.seq	medium	near ent totems
-seq	12349	vfx_nature_spirit_bison_spawn	minigames/minigame_ent_totems	configs/ent_totems.seq	medium	near ent totems
-seq	12354	vfx_nature_spirit_eagle_despawn	minigames/minigame_ent_totems	configs/ent_totems.seq	medium	near ent totems
-seq	12353	vfx_nature_spirit_eagle_spawn	minigames/minigame_ent_totems	configs/ent_totems.seq	medium	near ent totems
-seq	12352	vfx_nature_spirit_jaguar_despawn	minigames/minigame_ent_totems	configs/ent_totems.seq	medium	near ent totems
-seq	12351	vfx_nature_spirit_jaguar_spawn	minigames/minigame_ent_totems	configs/ent_totems.seq	medium	near ent totems
-seq	12360	vfx_nature_spirit_scorpion_despawn	minigames/minigame_ent_totems	configs/ent_totems.seq	medium	near ent totems
+seq	1141	troll_walk_sword+shield	quests/quest_death	death.seq	medium	near death troll anims
+seq	13131	trr_slash	sailing	sailing.seq	low	near rocko ids
+seq	9472	tumekans_light_cast	minigames/minigame_toa	toa.seq	medium	near toa ids
+seq	6860	twinkling_stars	general	general.seq	low	near ids only
+seq	2617	tzhaar_fire_floor	minigames/minigame_fightcave	fightcave.seq	low	tzhaar fight cave guess
+seq	2616	tzhaar_firebreath_attack	minigames/minigame_fightcave	fightcave.seq	low	tzhaar fight cave guess
+seq	2719	tzhaar_inferno	minigames/minigame_inferno	inferno.seq	low	tzhaar inferno
+seq	8860	tzhaar_ket_rak_chathead	minigames/minigame_fightcave	fightcave.seq	low	tzhaar fight cave guess
+seq	2660	tzhaar_rock_smash	minigames/minigame_fightcave	fightcave.seq	medium	used by fightcave scripts
+seq	10372	ui_vardorvis_qte_background_despawn01	bosses/boss_dt2	dt2.seq	high	vardorvis dt2 boss
+seq	10371	ui_vardorvis_qte_background_idle01	bosses/boss_dt2	dt2.seq	high	vardorvis dt2 boss
+seq	10370	ui_vardorvis_qte_background_spawn01	bosses/boss_dt2	dt2.seq	high	vardorvis dt2 boss
+seq	10374	ui_vardorvis_qte_spore_idle01	bosses/boss_dt2	dt2.seq	high	vardorvis dt2 boss
+seq	10373	ui_vardorvis_qte_spore_spawn01	bosses/boss_dt2	dt2.seq	high	vardorvis dt2 boss
+seq	10375	ui_vardorvis_qte_sport_death01	bosses/boss_dt2	dt2.seq	high	vardorvis dt2 boss
+seq	10876	npc_colossi_finalboss_01_arena_jump	minigames/minigame_colosseum	colosseum.seq	high	colosseum stem
+seq	10369	ui_vardorvis_qte_tentacles_despawn01	bosses/boss_dt2	dt2.seq	high	vardorvis dt2 boss
+seq	10368	ui_vardorvis_qte_tentacles_idle01	bosses/boss_dt2	dt2.seq	high	vardorvis dt2 boss
+seq	10367	ui_vardorvis_qte_tentacles_spawn01	bosses/boss_dt2	dt2.seq	high	vardorvis dt2 boss
+seq	7699	ultracompost_make	skill_farming	farming.seq	medium	compost
+seq	2751	underlog	skill_agility	agility.seq	medium	gnome agility obstacle guess
+seq	2752	undernet	skill_agility	agility.seq	medium	gnome agility obstacle guess
+seq	10929	unicorn_rework_leap_npc	skill_hunter	hunter.seq	medium	near hunter ids
+seq	10932	unicorn_rework_pitfall_dead	skill_hunter	hunter.seq	medium	near hunter ids
+seq	13914	ur_maggot_larvae_fly	quests/quest_bloodmoonrises	bloodmoonrises.seq	medium	near bloodmoonrises ids
+seq	11749	urn_search_reverse	quests/quest_forgettabletale	forgettabletale.seq	low	near ids only
+seq	1263	vamp_bite	quests/quest_deserttreasure	deserttreasure.seq	medium	desert treasure vampires
+seq	1265	vamp_land	quests/quest_deserttreasure	deserttreasure.seq	medium	desert treasure vampires
+seq	1266	vamp_lifedrain	quests/quest_deserttreasure	deserttreasure.seq	medium	desert treasure vampires
+seq	1268	vamp_mistappear	quests/quest_deserttreasure	deserttreasure.seq	medium	desert treasure vampires
+seq	1267	vamp_weaken	quests/quest_deserttreasure	deserttreasure.seq	medium	desert treasure vampires
+seq	1917	vampire_rise1	quests/quest_deserttreasure	deserttreasure.seq	medium	desert treasure vampires
+seq	1918	vampire_rise2	quests/quest_deserttreasure	deserttreasure.seq	medium	desert treasure vampires
+seq	1919	vampire_rise	quests/quest_deserttreasure	deserttreasure.seq	medium	desert treasure vampires
+seq	3116	vampireslayer_give_beer	quests/quest_vampire	vampire.seq	high	stem vampireslayer
+seq	11075	varlamore_thieving_search	skill_thieving	thieving.seq	medium	name thieving
+seq	11648	varlamore_wyrm_agility_longjump	skill_agility	agility.seq	medium	wyrm agility course
+seq	6483	varrock_heavybag_attack	areas/varrock	varrock.seq	medium	stem varrock
+seq	6482	varrock_heavybag_defend	areas/varrock	varrock.seq	medium	stem varrock
+seq	6480	varrock_tramp_ready	areas/varrock	varrock.seq	medium	stem varrock
+seq	6479	varrock_tramp_walk	areas/varrock	varrock.seq	medium	stem varrock
+seq	3009	venetatis_talk	bosses/boss_wilderness_singles	wilderness_singles.seq	medium	wilderness boss
+seq	8316	vengeance_spell_anim_nostalling	skill_magic	magic.seq	medium	spell anim
+seq	8317	vengeance_spell_anim_stalling	skill_magic	magic.seq	medium	spell anim
+seq	11538	vfx_amoxliatl_ice_block_projectile_01	bosses/boss_amoxliatl	amoxliatl.seq	medium	amoxliatl boss; near homes
+seq	11537	vfx_amoxliatl_ice_block_projectile_impact_01	bosses/boss_amoxliatl	amoxliatl.seq	medium	amoxliatl boss; near homes
+seq	11542	vfx_amoxliatl_ice_floor_despawn_01	bosses/boss_amoxliatl	amoxliatl.seq	medium	amoxliatl boss; near homes
+seq	11550	vfx_amoxliatl_ice_floor_single	bosses/boss_amoxliatl	amoxliatl.seq	medium	amoxliatl boss; near homes
+seq	11541	vfx_amoxliatl_ice_floor_spawn_01	bosses/boss_amoxliatl	amoxliatl.seq	medium	amoxliatl boss; near homes
+seq	14074	vfx_aranei_magic_cast	quests/quest_bloodmoonrises	bloodmoonrises.seq	medium	myq6 stem; near ids
+seq	14076	vfx_aranei_magic_impact	quests/quest_bloodmoonrises	bloodmoonrises.seq	medium	myq6 stem; near ids
+seq	14075	vfx_aranei_magic_projectile	quests/quest_bloodmoonrises	bloodmoonrises.seq	medium	myq6 stem; near ids
+seq	12443	vfx_area_slam_01	minigames/minigame_dom	dom.seq	high	doom of mokhaiotl vfx
+seq	12444	vfx_area_slam_02	minigames/minigame_dom	dom.seq	high	doom of mokhaiotl vfx
+seq	12445	vfx_area_slam_03	minigames/minigame_dom	dom.seq	high	doom of mokhaiotl vfx
+seq	12446	vfx_area_slam_04	minigames/minigame_dom	dom.seq	high	doom of mokhaiotl vfx
+seq	11059	vfx_atlatl_impact_01	skill_combat	combat.seq	medium	weapon vfx
+seq	13731	vfx_bank_heist_teleport01	seasonal	seasonal.seq	medium	league vfx; near ids
+seq	12447	vfx_beam_attack_head_01	minigames/minigame_dom	dom.seq	high	doom of mokhaiotl vfx
+seq	12451	vfx_beam_charge_up_01	minigames/minigame_dom	dom.seq	high	doom of mokhaiotl vfx
+seq	12452	vfx_beam_charge_up_burrow_01	minigames/minigame_dom	dom.seq	high	doom of mokhaiotl vfx
+seq	12449	vfx_beam_end_segment_01	minigames/minigame_dom	dom.seq	high	doom of mokhaiotl vfx
+seq	12450	vfx_beam_impact_01	minigames/minigame_dom	dom.seq	high	doom of mokhaiotl vfx
+seq	12448	vfx_beam_middle_segment_01	minigames/minigame_dom	dom.seq	high	doom of mokhaiotl vfx
+seq	14130	vfx_blood_magic_bolt_impact01	quests/quest_bloodmoonrises	bloodmoonrises.seq	medium	myq6 stem; near ids
+seq	14123	vfx_blood_magic_bolt_projectile_left01	quests/quest_bloodmoonrises	bloodmoonrises.seq	medium	myq6 stem; near ids
+seq	14124	vfx_blood_magic_bolt_projectile_left02	quests/quest_bloodmoonrises	bloodmoonrises.seq	medium	myq6 stem; near ids
+seq	14125	vfx_blood_magic_bolt_projectile_left03	quests/quest_bloodmoonrises	bloodmoonrises.seq	medium	myq6 stem; near ids
+seq	14126	vfx_blood_magic_bolt_projectile_right01	quests/quest_bloodmoonrises	bloodmoonrises.seq	medium	myq6 stem; near ids
+seq	14127	vfx_blood_magic_bolt_projectile_right02	quests/quest_bloodmoonrises	bloodmoonrises.seq	medium	myq6 stem; near ids
+seq	14128	vfx_blood_magic_bolt_projectile_right03	quests/quest_bloodmoonrises	bloodmoonrises.seq	medium	myq6 stem; near ids
+seq	14122	vfx_blood_magic_bolt_projectile_base01	quests/quest_bloodmoonrises	bloodmoonrises.seq	medium	myq6 stem; near ids
+seq	14129	vfx_blood_magic_bolt_projectile_overhead01	quests/quest_bloodmoonrises	bloodmoonrises.seq	medium	myq6 stem; near ids
+seq	14115	vfx_blood_magic_bolt_spawn_left01	quests/quest_bloodmoonrises	bloodmoonrises.seq	medium	myq6 stem; near ids
+seq	14116	vfx_blood_magic_bolt_spawn_left02	quests/quest_bloodmoonrises	bloodmoonrises.seq	medium	myq6 stem; near ids
+seq	14117	vfx_blood_magic_bolt_spawn_left03	quests/quest_bloodmoonrises	bloodmoonrises.seq	medium	myq6 stem; near ids
+seq	14118	vfx_blood_magic_bolt_spawn_right01	quests/quest_bloodmoonrises	bloodmoonrises.seq	medium	myq6 stem; near ids
+seq	13616	mercenary_shipwreck_full_idle	sailing	sailing.seq	high	sailing shipwreck loc
+seq	14119	vfx_blood_magic_bolt_spawn_right02	quests/quest_bloodmoonrises	bloodmoonrises.seq	medium	myq6 stem; near ids
+seq	14120	vfx_blood_magic_bolt_spawn_right03	quests/quest_bloodmoonrises	bloodmoonrises.seq	medium	myq6 stem; near ids
+seq	14121	vfx_blood_magic_bolt_spawn_overhead01	quests/quest_bloodmoonrises	bloodmoonrises.seq	medium	myq6 stem; near ids
+seq	12013	vfx_branda_queen_aoe_loc01	bosses/boss_royal_titans	royal_titans.seq	medium	royal titans vfx
+seq	12006	vfx_branda_queen_loc01_attack01	bosses/boss_royal_titans	royal_titans.seq	medium	royal titans vfx
+seq	12007	vfx_branda_queen_loc01_despawn01	bosses/boss_royal_titans	royal_titans.seq	medium	royal titans vfx
+seq	12003	vfx_branda_queen_loc01_spawn01	bosses/boss_royal_titans	royal_titans.seq	medium	royal titans vfx
+seq	12004	vfx_branda_queen_loc01_spawn02	bosses/boss_royal_titans	royal_titans.seq	medium	royal titans vfx
+seq	6772	bird_flying_update_ready_and_extra_toucan_and_cormarant	general	general.seq	medium	used by several homes
+seq	10027	vfx_callisto_enrage	minigames/minigame_wildy_bosses	wildy_bosses.seq	medium	callisto wilderness boss
+seq	10025	vfx_callisto_ranged_impact	minigames/minigame_wildy_bosses	wildy_bosses.seq	medium	callisto wilderness boss
+seq	10024	vfx_callisto_ranged_projectile	minigames/minigame_wildy_bosses	wildy_bosses.seq	medium	callisto wilderness boss
+seq	10026	vfx_callisto_ranged_spotanim	minigames/minigame_wildy_bosses	wildy_bosses.seq	medium	callisto wilderness boss
+seq	10904	vfx_colossi_shockwave_clap_proj	minigames/minigame_colosseum	colosseum.seq	high	colosseum stem
+seq	13810	vfx_cowboss_stomp_impact03	quests/quest_idesofmilk	idesofmilk.seq	high	cow boss ides of milk
+seq	12489	vfx_crab_boss_disintegrate	areas/area_varlamore	gemstone_crab.seq	medium	near varlamore crab boss
+seq	12487	vfx_crab_boss_spawn	areas/area_varlamore	gemstone_crab.seq	medium	near varlamore crab boss
+seq	12460	vfx_demonic_grub_explosion01	minigames/minigame_dom	dom.seq	high	doom of mokhaiotl vfx
+seq	12461	vfx_demonic_grub_explosion02	minigames/minigame_dom	dom.seq	high	doom of mokhaiotl vfx
+seq	12462	vfx_demonic_grub_explosion03	minigames/minigame_dom	dom.seq	high	doom of mokhaiotl vfx
+seq	12463	vfx_demonic_grub_explosion04	minigames/minigame_dom	dom.seq	high	doom of mokhaiotl vfx
+seq	12464	vfx_demonic_grub_explosion05	minigames/minigame_dom	dom.seq	high	doom of mokhaiotl vfx
+seq	12465	vfx_demonic_grub_explosion06	minigames/minigame_dom	dom.seq	high	doom of mokhaiotl vfx
+seq	12466	vfx_demonic_grub_explosion07	minigames/minigame_dom	dom.seq	high	doom of mokhaiotl vfx
+seq	12467	vfx_demonic_grub_explosion08	minigames/minigame_dom	dom.seq	high	doom of mokhaiotl vfx
+seq	12468	vfx_demonic_grub_player_impact02	minigames/minigame_dom	dom.seq	high	doom of mokhaiotl vfx
+seq	12457	vfx_demonic_grub_spawn	minigames/minigame_dom	dom.seq	high	doom of mokhaiotl vfx
+seq	10424	vfx_dm_boss_combined	minigames/minigame_deadman	deadman.seq	high	dm stem; near deadman
+seq	10422	vfx_dm_boss_despawn	minigames/minigame_deadman	deadman.seq	high	dm stem; near deadman
+seq	10421	vfx_dm_boss_loop	minigames/minigame_deadman	deadman.seq	high	dm stem; near deadman
+seq	10420	vfx_dm_boss_spawn	minigames/minigame_deadman	deadman.seq	high	dm stem; near deadman
+seq	10417	vfx_dm_breach_spawn	minigames/minigame_deadman	deadman.seq	high	dm stem; near deadman
+seq	12428	vfx_dom_burrow	minigames/minigame_dom	dom.seq	high	doom of mokhaiotl vfx
+seq	12429	vfx_dom_burrow_idle	minigames/minigame_dom	dom.seq	high	doom of mokhaiotl vfx
+seq	12425	vfx_dom_burrowed_emerge	minigames/minigame_dom	dom.seq	high	doom of mokhaiotl vfx
+seq	12426	vfx_dom_burrowed_explosion	minigames/minigame_dom	dom.seq	high	doom of mokhaiotl vfx
+seq	12427	vfx_dom_burrowed_explosion_aoe	minigames/minigame_dom	dom.seq	high	doom of mokhaiotl vfx
+seq	12424	vfx_dom_burrowed_movement	minigames/minigame_dom	dom.seq	high	doom of mokhaiotl vfx
+seq	12430	vfx_dom_despawn	minigames/minigame_dom	dom.seq	high	doom of mokhaiotl vfx
+seq	12423	vfx_doom_area_slam	minigames/minigame_dom	dom.seq	high	doom of mokhaiotl vfx
+seq	12454	vfx_doom_boss_burrowed_movement_telegraph	minigames/minigame_dom	dom.seq	high	doom of mokhaiotl vfx
+seq	12455	vfx_doom_boss_burrowed_telegraph_spawn	minigames/minigame_dom	dom.seq	high	doom of mokhaiotl vfx
+seq	12477	vfx_doom_hole_spawn	minigames/minigame_dom	dom.seq	high	doom of mokhaiotl vfx
+seq	12471	vfx_doom_mound	minigames/minigame_dom	dom.seq	high	doom of mokhaiotl vfx
+seq	12472	vfx_doom_mound_beam_cancel	minigames/minigame_dom	dom.seq	high	doom of mokhaiotl vfx
+seq	12475	vfx_doom_mound_burrow	minigames/minigame_dom	dom.seq	high	doom of mokhaiotl vfx
+seq	12474	vfx_doom_mound_burrowed_emerge	minigames/minigame_dom	dom.seq	high	doom of mokhaiotl vfx
+seq	12476	vfx_doom_mound_despawn	minigames/minigame_dom	dom.seq	high	doom of mokhaiotl vfx
+seq	12473	vfx_doom_mound_melee_attack	minigames/minigame_dom	dom.seq	high	doom of mokhaiotl vfx
+seq	14533	vfx_doom_scorpion_01_player_death_01_fast	minigames/minigame_dom	dom.seq	high	doom of mokhaiotl vfx
+seq	14135	vfx_drakan_blood_combo_left_old	areas/area_castle_drakan	castle_drakan.seq	medium	near castle_drakan ids
+seq	14136	vfx_drakan_blood_combo_right_old	areas/area_castle_drakan	castle_drakan.seq	medium	near castle_drakan ids
+seq	14197	vfx_drakan_underglow	areas/area_castle_drakan	castle_drakan.seq	medium	near castle_drakan ids
+seq	14198	vfx_drakan_underglow_45	areas/area_castle_drakan	castle_drakan.seq	medium	near castle_drakan ids
+seq	14199	vfx_drakan_underglow_30	areas/area_castle_drakan	castle_drakan.seq	medium	near castle_drakan ids
+seq	14289	vfx_drakan_wing_cutscene	quests/quest_bloodmoonrises	bloodmoonrises.seq	medium	myq6 stem; near ids
+seq	10205	vfx_duke_sucellus_attack_magic_projectile_01	bosses/boss_dt2	dt2.seq	medium	dt2 boss vfx
+seq	10206	vfx_duke_sucellus_attack_magic_projectile_impact_01	bosses/boss_dt2	dt2.seq	medium	dt2 boss vfx
+seq	10209	vfx_duke_sucellus_attack_melee_spotanim_npc_01	bosses/boss_dt2	dt2.seq	medium	dt2 boss vfx
+seq	10210	vfx_duke_sucellus_attack_melee_spotanim_tile_01	bosses/boss_dt2	dt2.seq	medium	dt2 boss vfx
+seq	10211	vfx_duke_sucellus_attack_melee_spotanim_tile_02	bosses/boss_dt2	dt2.seq	medium	dt2 boss vfx
+seq	10212	vfx_duke_sucellus_attack_melee_spotanim_tile_03	bosses/boss_dt2	dt2.seq	medium	dt2 boss vfx
+seq	10213	vfx_duke_sucellus_attack_melee_spotanim_tile_04	bosses/boss_dt2	dt2.seq	medium	dt2 boss vfx
+seq	13741	vfx_echo_arrow	seasonal	seasonal.seq	medium	league vfx; near ids
+seq	14061	vfx_efaritay_hallow_attack_magic_01	quests/quest_deserttreasureii	deserttreasureii.seq	medium	near dt2 ids
+seq	14071	vfx_efaritay_hallow_summon_portal_01	quests/quest_deserttreasureii	deserttreasureii.seq	medium	near dt2 ids
+seq	10392	vfx_elder_horn_teleport_end	quests/quest_deserttreasureii	deserttreasureii.seq	medium	near dt2 ids
+seq	12014	vfx_eldric_king_aoe_loc01	bosses/boss_royal_titans	royal_titans.seq	medium	royal titans vfx
+seq	11139	vfx_emberlight_spec_02	skill_combat	combat.seq	high	weapon spec
+seq	12512	vfx_ent_auburn_reward_spawn_01	minigames/minigame_ent_totems	ent_totems.seq	medium	ent totems
+seq	10531	vfx_ent_stump_dust	forestry	forestry.seq	medium	near forestry ids
+seq	13728	vfx_evil_eye01	seasonal	seasonal.seq	medium	league vfx; near ids
+seq	12000	vfx_fire_giant_branda_queen_attack_aoe02	bosses/boss_royal_titans	royal_titans.seq	medium	royal titans vfx
+seq	11996	vfx_fire_giant_branda_queen_attack_summon01	bosses/boss_royal_titans	royal_titans.seq	medium	royal titans vfx
+seq	11997	vfx_fire_giant_branda_queen_attack_summon02	bosses/boss_royal_titans	royal_titans.seq	medium	royal titans vfx
+seq	11995	vfx_fire_giant_branda_queen_spawn01	bosses/boss_royal_titans	royal_titans.seq	medium	royal titans vfx
+seq	11998	vfx_fire_giant_branda_queen_teleport01	bosses/boss_royal_titans	royal_titans.seq	medium	royal titans vfx
+seq	12126	vfx_fire_wall_02	minigames/minigame_chasm_of_fire	chasm_of_fire.seq	medium	near chasm of fire
+seq	12127	vfx_fire_wall_03	minigames/minigame_chasm_of_fire	chasm_of_fire.seq	medium	near chasm of fire
+seq	13723	vfx_hotfoot01	seasonal	seasonal.seq	medium	league vfx; near ids
+seq	11714	vfx_huey_attack_magic_impactanim_01	bosses/boss_hueycoatl	hueycoatl.seq	high	stem huey
+seq	11715	vfx_huey_attack_magic_impactanim_02	bosses/boss_hueycoatl	hueycoatl.seq	high	stem huey
+seq	11713	vfx_huey_attack_magic_projanim_01	bosses/boss_hueycoatl	hueycoatl.seq	high	stem huey
+seq	11712	vfx_huey_attack_magic_spotanim_01	bosses/boss_hueycoatl	hueycoatl.seq	high	stem huey
+seq	11710	vfx_huey_attack_melee_impactanim_01	bosses/boss_hueycoatl	hueycoatl.seq	high	stem huey
+seq	11711	vfx_huey_attack_melee_impactanim_02	bosses/boss_hueycoatl	hueycoatl.seq	high	stem huey
+seq	11709	vfx_huey_attack_melee_projanim_01	bosses/boss_hueycoatl	hueycoatl.seq	high	stem huey
+seq	11708	vfx_huey_attack_melee_spotanim_01	bosses/boss_hueycoatl	hueycoatl.seq	high	stem huey
+seq	11718	vfx_huey_attack_ranged_impactanim_01	bosses/boss_hueycoatl	hueycoatl.seq	high	stem huey
+seq	11719	vfx_huey_attack_ranged_impactanim_02	bosses/boss_hueycoatl	hueycoatl.seq	high	stem huey
+seq	11717	vfx_huey_attack_ranged_projanim_01	bosses/boss_hueycoatl	hueycoatl.seq	high	stem huey
+seq	11716	vfx_huey_attack_ranged_spotanim_01	bosses/boss_hueycoatl	hueycoatl.seq	high	stem huey
+seq	453	rootdoor_close	quests/quest_grandtree	grandtree.seq	high	used by grandtree scripts
+seq	11731	vfx_hueycoatl_prayer_02	bosses/boss_hueycoatl	hueycoatl.seq	high	stem huey
+seq	13814	vfx_human_cowboss_teleport_exit	quests/quest_idesofmilk	idesofmilk.seq	high	cow boss ides of milk
+seq	11519	vfx_human_craft_rancor_01	skill_combat	combat.seq	medium	araxxor weapon spec
+seq	11521	vfx_human_craft_rancor_end	skill_combat	combat.seq	medium	araxxor weapon spec
+seq	11520	vfx_human_craft_rancor_start	skill_combat	combat.seq	medium	araxxor weapon spec
+seq	12021	vfx_human_prayer_scroll_read_01_deadeye	skill_prayer	prayer.seq	medium	prayer scroll read
+seq	12024	vfx_human_prayer_scroll_read_02_mystic_vigour	skill_prayer	prayer.seq	medium	prayer scroll read
+seq	12017	vfx_human_teleport_giantsoul_amulet_01	bosses/boss_royal_titans	royal_titans.seq	medium	royal titans vfx
+seq	12018	vfx_human_twin_flame_craft01	bosses/boss_royal_titans	royal_titans.seq	medium	royal titans vfx
+seq	12012	vfx_ice_giant_eldric_king_melee01_proj01	bosses/boss_royal_titans	royal_titans.seq	medium	royal titans vfx
+seq	13725	vfx_impersonation_mark01	seasonal	seasonal.seq	medium	league vfx; near ids
+seq	13751	vfx_kings_barrage_impact	seasonal	seasonal.seq	medium	league vfx; near ids
+seq	13750	vfx_kings_barrage_projectile	seasonal	seasonal.seq	medium	league vfx; near ids
+seq	13752	vfx_kings_barrage_projectile_single	seasonal	seasonal.seq	medium	league vfx; near ids
+seq	11903	vfx_league_05_echo_trail_death	seasonal	seasonal.seq	medium	league vfx; near ids
+seq	11901	vfx_league_05_echo_trail_longer_death	seasonal	seasonal.seq	medium	league vfx; near ids
+seq	10323	vfx_leviathan_01_projectile_spotanim_magic_01	bosses/boss_dt2	dt2.seq	medium	dt2 boss vfx
+seq	10326	vfx_leviathan_01_projectile_spotanim_magic_02	bosses/boss_dt2	dt2.seq	medium	dt2 boss vfx
+seq	10322	vfx_leviathan_01_projectile_spotanim_melee_01	bosses/boss_dt2	dt2.seq	medium	dt2 boss vfx
+seq	10325	vfx_leviathan_01_projectile_spotanim_melee_02	bosses/boss_dt2	dt2.seq	medium	dt2 boss vfx
+seq	10321	vfx_leviathan_01_projectile_spotanim_ranged_01	bosses/boss_dt2	dt2.seq	medium	dt2 boss vfx
+seq	10324	vfx_leviathan_01_projectile_spotanim_ranged_02	bosses/boss_dt2	dt2.seq	medium	dt2 boss vfx
+seq	12521	vfx_lightning_flicker	skill_hunter	hunter.seq	low	magic_hunter locs
+seq	14371	vfx_lowerniel_drakan_lame_wing_dodge_left	quests/quest_bloodmoonrises	bloodmoonrises.seq	medium	myq6 stem; near ids
+seq	14372	vfx_lowerniel_drakan_lame_wing_dodge_right	quests/quest_bloodmoonrises	bloodmoonrises.seq	medium	myq6 stem; near ids
+seq	14373	vfx_lowerniel_drakan_lame_wing_dodge_back	quests/quest_bloodmoonrises	bloodmoonrises.seq	medium	myq6 stem; near ids
+seq	14131	vfx_lowerniel_drakan_spotanim_test_left	quests/quest_bloodmoonrises	bloodmoonrises.seq	medium	myq6 stem; near ids
+seq	14132	vfx_lowerniel_drakan_spotanim_test_right	quests/quest_bloodmoonrises	bloodmoonrises.seq	medium	myq6 stem; near ids
+seq	11635	vfx_machinery_alchemy01_agitator01	minigames/minigame_mastering_mixology	mastering_mixology.seq	high	mixology machinery
+seq	11640	vfx_machinery_alchemy01_alembic01	minigames/minigame_mastering_mixology	mastering_mixology.seq	high	mixology machinery
+seq	14444	vfx_mad_angel_attack_bomb_throw	general	general.seq	low	near ids only
+seq	14446	vfx_mad_angel_attack_bomb_throw_impact_01	general	general.seq	low	near ids only
+seq	14447	vfx_mad_angel_attack_bomb_throw_impact_02	general	general.seq	low	near ids only
+seq	14445	vfx_mad_angel_attack_bomb_throw_projectile	general	general.seq	low	near ids only
+seq	8747	poh_portal_shrinkunshrinkloop	skill_construction	construction.seq	high	poh portal
+seq	8542	vfx_mad_angel_attack_smite	general	general.seq	low	near ids only
+seq	8544	vfx_mad_angel_attack_smite_enraged	general	general.seq	low	near ids only
+seq	4587	vfx_mad_angel_spawn	general	general.seq	low	near ids only
+seq	13939	vfx_maggot_king_death_01	quests/quest_bloodmoonrises	bloodmoonrises.seq	medium	myq6 stem; near ids
+seq	13923	vfx_maggot_king_screech_01	quests/quest_bloodmoonrises	bloodmoonrises.seq	medium	myq6 stem; near ids
+seq	13924	vfx_maggot_king_screech_02	quests/quest_bloodmoonrises	bloodmoonrises.seq	medium	myq6 stem; near ids
+seq	9903	vfx_mahjarrat_attack_magic	quests/quest_whileguthixsleeps	whileguthixsleeps.seq	low	mahjarrat; near wgs ids
+seq	10131	vfx_mahjarrat_attack_magic_02	quests/quest_whileguthixsleeps	whileguthixsleeps.seq	low	mahjarrat; near wgs ids
+seq	9904	vfx_mahjarrat_attack_magic_impact	quests/quest_whileguthixsleeps	whileguthixsleeps.seq	low	mahjarrat; near wgs ids
+seq	10138	vfx_mahjarrat_ketla_smoke	quests/quest_whileguthixsleeps	whileguthixsleeps.seq	low	mahjarrat; near wgs ids
+seq	10139	vfx_mahjarrat_ketla_smoke_quick	quests/quest_whileguthixsleeps	whileguthixsleeps.seq	low	mahjarrat; near wgs ids
+seq	4866	earth_elemental_rework_ready	quests/quest_elemental_workshop	elemental_workshop.seq	high	used by elemental workshop npcs
+seq	9905	vfx_mahjarrat_magic_sword	quests/quest_whileguthixsleeps	whileguthixsleeps.seq	low	mahjarrat; near wgs ids
+seq	9912	vfx_mahjarrat_shapeshift_human_01	quests/quest_whileguthixsleeps	whileguthixsleeps.seq	low	mahjarrat; near wgs ids
+seq	10137	vfx_mahjarrat_shapeshift_human_quick	quests/quest_whileguthixsleeps	whileguthixsleeps.seq	low	mahjarrat; near wgs ids
+seq	9907	vfx_mahjarrat_shapeshift_muspah_01	bosses/boss_muspah	muspah.seq	medium	muspah shapeshift
+seq	10157	vfx_mahjarrat_sliske_reveal	quests/quest_deserttreasureii	deserttreasureii.seq	medium	near dt2 mahjarrat ids
+seq	9873	vfx_mahjarrat_teleport_01	quests/quest_whileguthixsleeps	whileguthixsleeps.seq	low	mahjarrat; near wgs ids
+seq	9891	vfx_mahjarrat_teleport_03	quests/quest_whileguthixsleeps	whileguthixsleeps.seq	low	mahjarrat; near wgs ids
+seq	10129	vfx_mahjarrat_teleport_06	quests/quest_whileguthixsleeps	whileguthixsleeps.seq	low	mahjarrat; near wgs ids
+seq	9910	vfx_mahjarrat_teleport_human_01	quests/quest_whileguthixsleeps	whileguthixsleeps.seq	low	mahjarrat; near wgs ids
+seq	10154	vfx_mahjarrat_teleport_item_end	quests/quest_deserttreasureii	deserttreasureii.seq	medium	near dt2 mahjarrat ids
+seq	10152	vfx_mahjarrat_teleport_item_idle	quests/quest_deserttreasureii	deserttreasureii.seq	medium	near dt2 mahjarrat ids
+seq	10151	vfx_mahjarrat_teleport_item_spawn	quests/quest_deserttreasureii	deserttreasureii.seq	medium	near dt2 mahjarrat ids
+seq	14400	vfx_maiden_spawn	quests/quest_bloodmoonrises	bloodmoonrises.seq	medium	myq6 stem; near ids
+seq	13739	vfx_mastery_health_regen	seasonal	seasonal.seq	medium	league vfx; near ids
+seq	13737	vfx_mastery_regenerating_runes01	seasonal	seasonal.seq	medium	league vfx; near ids
+seq	13740	vfx_mastery_shield	seasonal	seasonal.seq	medium	league vfx; near ids
+seq	13736	vfx_mastery_ui_scroll_putaway01	seasonal	seasonal.seq	medium	league vfx; near ids
+seq	13734	vfx_mastery_ui_scroll_reading01	seasonal	seasonal.seq	medium	league vfx; near ids
+seq	11588	vfx_minotaur_roar	quests/quest_meatandgreet	meatandgreet.seq	medium	near meatandgreet
+seq	9926	vfx_muspah_attack_explosion_01	bosses/boss_muspah	muspah.seq	high	stem muspah
+seq	9927	vfx_muspah_attack_explosion_02	bosses/boss_muspah	muspah.seq	high	stem muspah
+seq	9919	vfx_muspah_attack_magic_01	bosses/boss_muspah	muspah.seq	high	stem muspah
+seq	9921	vfx_muspah_attack_melee_01	bosses/boss_muspah	muspah.seq	high	stem muspah
+seq	9924	vfx_muspah_attack_summon_01	bosses/boss_muspah	muspah.seq	high	stem muspah
+seq	9940	vfx_muspah_death_01	bosses/boss_muspah	muspah.seq	high	stem muspah
+seq	9956	vfx_muspah_spike_despawn_01	bosses/boss_muspah	muspah.seq	high	stem muspah
+seq	9955	vfx_muspah_spike_spawn_01	bosses/boss_muspah	muspah.seq	high	stem muspah
+seq	9933	vfx_muspah_teleport_appear_01	bosses/boss_muspah	muspah.seq	high	stem muspah
+seq	9931	vfx_muspah_teleport_attack_01	bosses/boss_muspah	muspah.seq	high	stem muspah
+seq	9929	vfx_muspah_teleport_disappear_01	bosses/boss_muspah	muspah.seq	high	stem muspah
+seq	14403	vfx_myq6_tob_maiden_pool_well_spawn_01	quests/quest_bloodmoonrises	bloodmoonrises.seq	medium	myq6 stem; near ids
+seq	12350	vfx_nature_spirit_bison_despawn	minigames/minigame_ent_totems	ent_totems.seq	medium	near ent totems
+seq	12349	vfx_nature_spirit_bison_spawn	minigames/minigame_ent_totems	ent_totems.seq	medium	near ent totems
+seq	12354	vfx_nature_spirit_eagle_despawn	minigames/minigame_ent_totems	ent_totems.seq	medium	near ent totems
+seq	12353	vfx_nature_spirit_eagle_spawn	minigames/minigame_ent_totems	ent_totems.seq	medium	near ent totems
+seq	12352	vfx_nature_spirit_jaguar_despawn	minigames/minigame_ent_totems	ent_totems.seq	medium	near ent totems
+seq	12351	vfx_nature_spirit_jaguar_spawn	minigames/minigame_ent_totems	ent_totems.seq	medium	near ent totems
+seq	12360	vfx_nature_spirit_scorpion_despawn	minigames/minigame_ent_totems	ent_totems.seq	medium	near ent totems

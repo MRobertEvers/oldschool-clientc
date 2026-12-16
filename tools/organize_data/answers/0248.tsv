@@ -1,204 +1,204 @@
 type	id	name	home_folder	home_file	confidence	reason
-loc	16743	lunar_moonclan_chair_2	areas/area_lunar_isle	configs/lunar_isle.loc	medium	stem lunar; placed Lunar Isle squares
-loc	16744	lunar_moonclan_chair	areas/area_lunar_isle	configs/lunar_isle.loc	medium	stem lunar; placed Lunar Isle squares
-loc	32440	lunar_moonclan_chest	areas/area_lunar_isle	configs/lunar_isle.loc	medium	stem lunar; placed Lunar Isle squares
-loc	16693	lunar_moonclan_clothes_rack	areas/area_lunar_isle	configs/lunar_isle.loc	medium	stem lunar; placed Lunar Isle squares
-loc	16702	lunar_moonclan_cooker_small	areas/area_lunar_isle	configs/lunar_isle.loc	medium	stem lunar; placed Lunar Isle squares
-loc	16703	lunar_moonclan_cooker_with_kettle	areas/area_lunar_isle	configs/lunar_isle.loc	medium	stem lunar; placed Lunar Isle squares
-loc	16775	lunar_moonclan_door_baba_yaga_inac	areas/area_lunar_isle	configs/lunar_isle.loc	medium	stem lunar; placed Lunar Isle squares
-loc	16767	lunar_moonclan_door_low	areas/area_lunar_isle	configs/lunar_isle.loc	medium	stem lunar; placed Lunar Isle squares
-loc	16748	lunar_moonclan_door_support	areas/area_lunar_isle	configs/lunar_isle.loc	medium	stem lunar; placed Lunar Isle squares
-loc	16761	lunar_moonclan_fence_low	areas/area_lunar_isle	configs/lunar_isle.loc	medium	stem lunar; placed Lunar Isle squares
-loc	23637	championdoor_open	areas/varrock	configs/varrock.loc	medium	varrock scripts; Champions Guild door
-loc	16762	lunar_moonclan_fence_low_end	areas/area_lunar_isle	configs/lunar_isle.loc	medium	stem lunar; placed Lunar Isle squares
-loc	16763	lunar_moonclan_fence_low_end_mirror	areas/area_lunar_isle	configs/lunar_isle.loc	medium	stem lunar; placed Lunar Isle squares
-loc	16808	lunar_moonclan_fire_base	areas/area_lunar_isle	configs/lunar_isle.loc	medium	stem lunar; placed Lunar Isle squares
-loc	16809	lunar_moonclan_fire_lid	areas/area_lunar_isle	configs/lunar_isle.loc	medium	stem lunar; placed Lunar Isle squares
-loc	16773	lunar_moonclan_firstfloor_balcony	areas/area_lunar_isle	configs/lunar_isle.loc	medium	stem lunar; placed Lunar Isle squares
-loc	16771	lunar_moonclan_firstfloor_wall	areas/area_lunar_isle	configs/lunar_isle.loc	medium	stem lunar; placed Lunar Isle squares
-loc	16770	lunar_moonclan_firstfloor_wall_basic	areas/area_lunar_isle	configs/lunar_isle.loc	medium	stem lunar; placed Lunar Isle squares
-loc	16772	lunar_moonclan_firstfloor_wall_flush	areas/area_lunar_isle	configs/lunar_isle.loc	medium	stem lunar; placed Lunar Isle squares
-loc	16769	lunar_moonclan_firstfloor_wall_window_open	areas/area_lunar_isle	configs/lunar_isle.loc	medium	stem lunar; placed Lunar Isle squares
-loc	16768	lunar_moonclan_firstfloor_wall_window_hole	areas/area_lunar_isle	configs/lunar_isle.loc	medium	stem lunar; placed Lunar Isle squares
-loc	16729	lunar_moonclan_flowers_hanging_1	areas/area_lunar_isle	configs/lunar_isle.loc	medium	stem lunar; placed Lunar Isle squares
-loc	16730	lunar_moonclan_flowers_hanging_2	areas/area_lunar_isle	configs/lunar_isle.loc	medium	stem lunar; placed Lunar Isle squares
-loc	16731	lunar_moonclan_flowers_hanging_3	areas/area_lunar_isle	configs/lunar_isle.loc	medium	stem lunar; placed Lunar Isle squares
-loc	16721	lunar_moonclan_futon	areas/area_lunar_isle	configs/lunar_isle.loc	medium	stem lunar; placed Lunar Isle squares
-loc	16785	lunar_moonclan_gate_rooftop	areas/area_lunar_isle	configs/lunar_isle.loc	medium	stem lunar; placed Lunar Isle squares
-loc	16806	lunar_moonclan_gate_wall	areas/area_lunar_isle	configs/lunar_isle.loc	medium	stem lunar; placed Lunar Isle squares
-loc	16805	lunar_moonclan_gate_wall_mirror	areas/area_lunar_isle	configs/lunar_isle.loc	medium	stem lunar; placed Lunar Isle squares
-loc	16711	lunar_moonclan_hanger	areas/area_lunar_isle	configs/lunar_isle.loc	medium	stem lunar; placed Lunar Isle squares
-loc	16714	lunar_moonclan_hanging_bags	areas/area_lunar_isle	configs/lunar_isle.loc	medium	stem lunar; placed Lunar Isle squares
-loc	16715	lunar_moonclan_hanging_bags_high	areas/area_lunar_isle	configs/lunar_isle.loc	medium	stem lunar; placed Lunar Isle squares
-loc	16712	lunar_moonclan_hanging_coat	areas/area_lunar_isle	configs/lunar_isle.loc	medium	stem lunar; placed Lunar Isle squares
-loc	20283	contact_ug_ladder_incative2	quests/quest_contact	configs/contact.loc	medium	stem contact_ug; Contact quest underground
-loc	16713	lunar_moonclan_hanging_trousers	areas/area_lunar_isle	configs/lunar_isle.loc	medium	stem lunar; placed Lunar Isle squares
-loc	16692	lunar_moonclan_hat_empty	areas/area_lunar_isle	configs/lunar_isle.loc	medium	stem lunar; placed Lunar Isle squares
-loc	16691	lunar_moonclan_hat_rack	areas/area_lunar_isle	configs/lunar_isle.loc	medium	stem lunar; placed Lunar Isle squares
-loc	40358	lunar_moonclan_lectern	areas/area_lunar_isle	configs/lunar_isle.loc	medium	stem lunar; placed Lunar Isle squares
-loc	16701	lunar_moonclan_light_hanging	areas/area_lunar_isle	configs/lunar_isle.loc	medium	stem lunar; placed Lunar Isle squares
-loc	16759	lunar_moonclan_linking_corner_raised	areas/area_lunar_isle	configs/lunar_isle.loc	medium	stem lunar; placed Lunar Isle squares
-loc	16760	lunar_moonclan_linking_corner_raised_mirror	areas/area_lunar_isle	configs/lunar_isle.loc	medium	stem lunar; placed Lunar Isle squares
-loc	16780	lunar_moonclan_linking_wall	areas/area_lunar_isle	configs/lunar_isle.loc	medium	stem lunar; placed Lunar Isle squares
-loc	16781	lunar_moonclan_linking_wall_mirror	areas/area_lunar_isle	configs/lunar_isle.loc	medium	stem lunar; placed Lunar Isle squares
-loc	14997	lunar_moonclan_mine_roof	areas/area_lunar_isle	configs/lunar_isle.loc	medium	stem lunar; placed Lunar Isle squares
-loc	16708	lunar_moonclan_mirror	areas/area_lunar_isle	configs/lunar_isle.loc	medium	stem lunar; placed Lunar Isle squares
-loc	16695	lunar_moonclan_open_chest	areas/area_lunar_isle	configs/lunar_isle.loc	medium	stem lunar; placed Lunar Isle squares
-loc	16792	lunar_moonclan_roofend2	areas/area_lunar_isle	configs/lunar_isle.loc	medium	stem lunar; placed Lunar Isle squares
-loc	16793	lunar_moonclan_roofend1	areas/area_lunar_isle	configs/lunar_isle.loc	medium	stem lunar; placed Lunar Isle squares
-loc	16794	lunar_moonclan_roofend3	areas/area_lunar_isle	configs/lunar_isle.loc	medium	stem lunar; placed Lunar Isle squares
-loc	16795	lunar_moonclan_roofend4	areas/area_lunar_isle	configs/lunar_isle.loc	medium	stem lunar; placed Lunar Isle squares
-loc	16800	lunar_moonclan_roofend1_mirror	areas/area_lunar_isle	configs/lunar_isle.loc	medium	stem lunar; placed Lunar Isle squares
-loc	16799	lunar_moonclan_roofend2_mirror	areas/area_lunar_isle	configs/lunar_isle.loc	medium	stem lunar; placed Lunar Isle squares
-loc	16802	lunar_moonclan_roofend3_mirror	areas/area_lunar_isle	configs/lunar_isle.loc	medium	stem lunar; placed Lunar Isle squares
-loc	16803	lunar_moonclan_roofend3_steep	areas/area_lunar_isle	configs/lunar_isle.loc	medium	stem lunar; placed Lunar Isle squares
-loc	16804	lunar_moonclan_roofend3_steep_mirror	areas/area_lunar_isle	configs/lunar_isle.loc	medium	stem lunar; placed Lunar Isle squares
-loc	16796	lunar_moonclan_roofend4_mirror	areas/area_lunar_isle	configs/lunar_isle.loc	medium	stem lunar; placed Lunar Isle squares
-loc	16797	lunar_moonclan_roofend_edge	areas/area_lunar_isle	configs/lunar_isle.loc	medium	stem lunar; placed Lunar Isle squares
-loc	16801	lunar_moonclan_roofend_edge_mirror	areas/area_lunar_isle	configs/lunar_isle.loc	medium	stem lunar; placed Lunar Isle squares
-loc	16798	lunar_moonclan_roofend_guttering	areas/area_lunar_isle	configs/lunar_isle.loc	medium	stem lunar; placed Lunar Isle squares
-loc	16787	lunar_moonclan_rooftop1	areas/area_lunar_isle	configs/lunar_isle.loc	medium	stem lunar; placed Lunar Isle squares
-loc	16788	lunar_moonclan_rooftop2	areas/area_lunar_isle	configs/lunar_isle.loc	medium	stem lunar; placed Lunar Isle squares
-loc	16790	lunar_moonclan_rooftop3	areas/area_lunar_isle	configs/lunar_isle.loc	medium	stem lunar; placed Lunar Isle squares
-loc	16791	lunar_moonclan_rooftop4	areas/area_lunar_isle	configs/lunar_isle.loc	medium	stem lunar; placed Lunar Isle squares
-loc	16789	lunar_moonclan_rooftop2_flat	areas/area_lunar_isle	configs/lunar_isle.loc	medium	stem lunar; placed Lunar Isle squares
-loc	16710	lunar_moonclan_rug	areas/area_lunar_isle	configs/lunar_isle.loc	medium	stem lunar; placed Lunar Isle squares
-loc	16718	lunar_moonclan_rug_mirror	areas/area_lunar_isle	configs/lunar_isle.loc	medium	stem lunar; placed Lunar Isle squares
-loc	16709	lunar_moonclan_rug_pink	areas/area_lunar_isle	configs/lunar_isle.loc	medium	stem lunar; placed Lunar Isle squares
-loc	16690	lunar_moonclan_sandals	areas/area_lunar_isle	configs/lunar_isle.loc	medium	stem lunar; placed Lunar Isle squares
-loc	11992	lunar_moonclan_shadow_on_ground	areas/area_lunar_isle	configs/lunar_isle.loc	medium	stem lunar; placed Lunar Isle squares
-loc	16725	lunar_moonclan_shelf_empty	areas/area_lunar_isle	configs/lunar_isle.loc	medium	stem lunar; placed Lunar Isle squares
-loc	16724	lunar_moonclan_shelf_books	areas/area_lunar_isle	configs/lunar_isle.loc	medium	stem lunar; placed Lunar Isle squares
-loc	16723	lunar_moonclan_shelf_pots	areas/area_lunar_isle	configs/lunar_isle.loc	medium	stem lunar; placed Lunar Isle squares
-loc	16722	lunar_moonclan_shelf_spoons	areas/area_lunar_isle	configs/lunar_isle.loc	medium	stem lunar; placed Lunar Isle squares
-loc	16728	lunar_moonclan_shelf_thin_empty	areas/area_lunar_isle	configs/lunar_isle.loc	medium	stem lunar; placed Lunar Isle squares
-loc	16717	lunar_moonclan_skin	areas/area_lunar_isle	configs/lunar_isle.loc	medium	stem lunar; placed Lunar Isle squares
-loc	16694	lunar_moonclan_skin_hanging	areas/area_lunar_isle	configs/lunar_isle.loc	medium	stem lunar; placed Lunar Isle squares
-loc	16745	lunar_moonclan_stool	areas/area_lunar_isle	configs/lunar_isle.loc	medium	stem lunar; placed Lunar Isle squares
-loc	16741	lunar_moonclan_table_long	areas/area_lunar_isle	configs/lunar_isle.loc	medium	stem lunar; placed Lunar Isle squares
-loc	16828	lunar_moonclan_table_long_tea	areas/area_lunar_isle	configs/lunar_isle.loc	medium	stem lunar; placed Lunar Isle squares
-loc	16737	lunar_moonclan_table_rectangle	areas/area_lunar_isle	configs/lunar_isle.loc	medium	stem lunar; placed Lunar Isle squares
-loc	16740	lunar_moonclan_table_rectangle_cloths	areas/area_lunar_isle	configs/lunar_isle.loc	medium	stem lunar; placed Lunar Isle squares
-loc	16738	lunar_moonclan_table_rectangle_scales	areas/area_lunar_isle	configs/lunar_isle.loc	medium	stem lunar; placed Lunar Isle squares
-loc	16739	lunar_moonclan_table_rectangle_skins	areas/area_lunar_isle	configs/lunar_isle.loc	medium	stem lunar; placed Lunar Isle squares
-loc	16742	lunar_moonclan_table_round	areas/area_lunar_isle	configs/lunar_isle.loc	medium	stem lunar; placed Lunar Isle squares
-loc	16827	lunar_moonclan_table_round_tea	areas/area_lunar_isle	configs/lunar_isle.loc	medium	stem lunar; placed Lunar Isle squares
-loc	16765	lunar_moonclan_town_gate_full	areas/area_lunar_isle	configs/lunar_isle.loc	medium	stem lunar; placed Lunar Isle squares
-loc	16766	lunar_moonclan_town_gate_full_mirror	areas/area_lunar_isle	configs/lunar_isle.loc	medium	stem lunar; placed Lunar Isle squares
-loc	16783	lunar_moonclan_town_wall	areas/area_lunar_isle	configs/lunar_isle.loc	medium	stem lunar; placed Lunar Isle squares
-loc	16782	lunar_moonclan_town_wall_basic	areas/area_lunar_isle	configs/lunar_isle.loc	medium	stem lunar; placed Lunar Isle squares
-loc	16786	lunar_moonclan_upper_corner	areas/area_lunar_isle	configs/lunar_isle.loc	medium	stem lunar; placed Lunar Isle squares
-loc	16699	lunar_moonclan_vault_box	areas/area_lunar_isle	configs/lunar_isle.loc	medium	stem lunar; placed Lunar Isle squares
-loc	16747	lunar_moonclan_wall	areas/area_lunar_isle	configs/lunar_isle.loc	medium	stem lunar; placed Lunar Isle squares
-loc	16753	lunar_moonclan_wall_closed_window	areas/area_lunar_isle	configs/lunar_isle.loc	medium	stem lunar; placed Lunar Isle squares
-loc	16749	lunar_moonclan_wall_flush	areas/area_lunar_isle	configs/lunar_isle.loc	medium	stem lunar; placed Lunar Isle squares
-loc	16754	lunar_moonclan_wall_meets_balcony	areas/area_lunar_isle	configs/lunar_isle.loc	medium	stem lunar; placed Lunar Isle squares
-loc	16752	lunar_moonclan_wall_open_window	areas/area_lunar_isle	configs/lunar_isle.loc	medium	stem lunar; placed Lunar Isle squares
-loc	16764	lunar_moonclan_wall_over_water	areas/area_lunar_isle	configs/lunar_isle.loc	medium	stem lunar; placed Lunar Isle squares
-loc	16726	lunar_moonclan_wall_painting	areas/area_lunar_isle	configs/lunar_isle.loc	medium	stem lunar; placed Lunar Isle squares
-loc	16784	lunar_moonclan_wall_rooftop	areas/area_lunar_isle	configs/lunar_isle.loc	medium	stem lunar; placed Lunar Isle squares
-loc	16751	lunar_moonclan_wall_window	areas/area_lunar_isle	configs/lunar_isle.loc	medium	stem lunar; placed Lunar Isle squares
-loc	16750	lunar_moonclan_wall_with_support	areas/area_lunar_isle	configs/lunar_isle.loc	medium	stem lunar; placed Lunar Isle squares
-loc	16716	lunar_moonclan_wallmounted_necklace	areas/area_lunar_isle	configs/lunar_isle.loc	medium	stem lunar; placed Lunar Isle squares
-obj	25884	bow_of_faerdhinen_infinite_ithell	skill_combat	configs/combat.obj	high	skill_combat scripts and dbrow
-loc	14998	lunar_moonclan_well	areas/area_lunar_isle	configs/lunar_isle.loc	medium	stem lunar; placed Lunar Isle squares
-loc	16817	lunar_old_hollowed_tree_base	areas/area_lunar_isle	configs/lunar_isle.loc	medium	stem lunar; placed Lunar Isle squares
-loc	16818	lunar_old_hollowed_tree_upper	areas/area_lunar_isle	configs/lunar_isle.loc	medium	stem lunar; placed Lunar Isle squares
-loc	16886	lunar_pirate_apple_barrel_empty	quests/quest_lunardiplomacy	configs/lunardiplomacy.loc	medium	pirate ship props; quest_lunar symbol locs
-loc	16885	lunar_pirate_apple_barrel_apples	quests/quest_lunardiplomacy	configs/lunardiplomacy.loc	medium	pirate ship props; quest_lunar symbol locs
-loc	16884	lunar_pirate_apple_barrel_brownstuff	quests/quest_lunardiplomacy	configs/lunardiplomacy.loc	medium	pirate ship props; quest_lunar symbol locs
-loc	16877	lunar_pirate_barrel_closed	quests/quest_lunardiplomacy	configs/lunardiplomacy.loc	medium	pirate ship props; quest_lunar symbol locs
-loc	16876	lunar_pirate_barrel_fish	quests/quest_lunardiplomacy	configs/lunardiplomacy.loc	medium	pirate ship props; quest_lunar symbol locs
-loc	16881	lunar_pirate_barrel_rack	quests/quest_lunardiplomacy	configs/lunardiplomacy.loc	medium	pirate ship props; quest_lunar symbol locs
-loc	16882	lunar_pirate_barrel_rack_offset	quests/quest_lunardiplomacy	configs/lunardiplomacy.loc	medium	pirate ship props; quest_lunar symbol locs
-loc	16883	lunar_pirate_barrel_rack_withtaps	quests/quest_lunardiplomacy	configs/lunardiplomacy.loc	medium	pirate ship props; quest_lunar symbol locs
-loc	16895	lunar_pirate_chain	quests/quest_lunardiplomacy	configs/lunardiplomacy.loc	medium	pirate ship props; quest_lunar symbol locs
-loc	16890	lunar_pirate_chest_open	quests/quest_lunardiplomacy	configs/lunardiplomacy.loc	medium	pirate ship props; quest_lunar symbol locs
-loc	16891	lunar_pirate_chest_closed	quests/quest_lunardiplomacy	configs/lunardiplomacy.loc	medium	pirate ship props; quest_lunar symbol locs
-loc	16862	lunar_pirate_crate_high	quests/quest_lunardiplomacy	configs/lunardiplomacy.loc	medium	pirate ship props; quest_lunar symbol locs
-loc	16865	lunar_pirate_crate_long	quests/quest_lunardiplomacy	configs/lunardiplomacy.loc	medium	pirate ship props; quest_lunar symbol locs
-loc	16863	lunar_pirate_crate_long_high	quests/quest_lunardiplomacy	configs/lunardiplomacy.loc	medium	pirate ship props; quest_lunar symbol locs
-loc	16864	lunar_pirate_crate_long_small_ontop	quests/quest_lunardiplomacy	configs/lunardiplomacy.loc	medium	pirate ship props; quest_lunar symbol locs
-loc	16872	lunar_pirate_floor_fish_bits	quests/quest_lunardiplomacy	configs/lunardiplomacy.loc	medium	pirate ship props; quest_lunar symbol locs
-loc	16873	lunar_pirate_floor_fish_knife	quests/quest_lunardiplomacy	configs/lunardiplomacy.loc	medium	pirate ship props; quest_lunar symbol locs
-loc	16859	lunar_pirate_hanging	quests/quest_lunardiplomacy	configs/lunardiplomacy.loc	medium	pirate ship props; quest_lunar symbol locs
-loc	16894	lunar_pirate_leaning_anchor	quests/quest_lunardiplomacy	configs/lunardiplomacy.loc	medium	pirate ship props; quest_lunar symbol locs
-loc	16875	lunar_pirate_low_stool	quests/quest_lunardiplomacy	configs/lunardiplomacy.loc	medium	pirate ship props; quest_lunar symbol locs
-loc	16874	lunar_pirate_low_table	quests/quest_lunardiplomacy	configs/lunardiplomacy.loc	medium	pirate ship props; quest_lunar symbol locs
-loc	16870	lunar_pirate_sack_pile_large	quests/quest_lunardiplomacy	configs/lunardiplomacy.loc	medium	pirate ship props; quest_lunar symbol locs
-loc	7259	roguesden_door_to_pub	minigames/minigame_roguesden	configs/roguesden.loc	high	stem roguesden; declared minigame
-loc	16871	lunar_pirate_sack_pile_large_knife	quests/quest_lunardiplomacy	configs/lunardiplomacy.loc	medium	pirate ship props; quest_lunar symbol locs
-loc	16867	lunar_pirate_sack_pile_small2	quests/quest_lunardiplomacy	configs/lunardiplomacy.loc	medium	pirate ship props; quest_lunar symbol locs
-loc	16868	lunar_pirate_sack_pile_small	quests/quest_lunardiplomacy	configs/lunardiplomacy.loc	medium	pirate ship props; quest_lunar symbol locs
-loc	16866	lunar_pirate_sack_pile_small2_knife	quests/quest_lunardiplomacy	configs/lunardiplomacy.loc	medium	pirate ship props; quest_lunar symbol locs
-loc	16869	lunar_pirate_sack_pile_small_knife	quests/quest_lunardiplomacy	configs/lunardiplomacy.loc	medium	pirate ship props; quest_lunar symbol locs
-loc	16688	lunar_pirate_small_tar_barrel_empty	quests/quest_lunardiplomacy	configs/lunardiplomacy.loc	medium	pirate ship props; quest_lunar symbol locs
-loc	16860	lunar_pirate_small_tar_barrel	quests/quest_lunardiplomacy	configs/lunardiplomacy.loc	medium	pirate ship props; quest_lunar symbol locs
-loc	16892	lunar_pirate_wall_skeleton	quests/quest_lunardiplomacy	configs/lunardiplomacy.loc	medium	pirate ship props; quest_lunar symbol locs
-loc	16887	lunar_pirate_woodenchest	quests/quest_lunardiplomacy	configs/lunardiplomacy.loc	medium	pirate ship props; quest_lunar symbol locs
-loc	16888	lunar_pirate_woodenchest_open	quests/quest_lunardiplomacy	configs/lunardiplomacy.loc	medium	pirate ship props; quest_lunar symbol locs
-loc	15254	lunar_runestone_base	areas/area_lunar_isle	configs/lunar_isle.loc	medium	stem lunar; placed Lunar Isle squares
-loc	15255	lunar_runestone_mid	areas/area_lunar_isle	configs/lunar_isle.loc	medium	stem lunar; placed Lunar Isle squares
-loc	15411	lunar_runestone_mine_helper	areas/area_lunar_isle	configs/lunar_isle.loc	medium	stem lunar; placed Lunar Isle squares
-loc	34783	lunar_runetemple_pillar_bright1	areas/area_lunar_isle	configs/lunar_isle.loc	medium	stem lunar; placed Lunar Isle squares
-loc	34784	lunar_runetemple_pillar_bright2	areas/area_lunar_isle	configs/lunar_isle.loc	medium	stem lunar; placed Lunar Isle squares
-loc	34785	lunar_runetemple_pillar_bright_top	areas/area_lunar_isle	configs/lunar_isle.loc	medium	stem lunar; placed Lunar Isle squares
-loc	34787	lunar_runetemple_standingstone_bright	areas/area_lunar_isle	configs/lunar_isle.loc	medium	stem lunar; placed Lunar Isle squares
-loc	16639	lunar_windswept_tree	areas/area_lunar_isle	configs/lunar_isle.loc	medium	stem lunar; placed Lunar Isle squares
-loc	2765	mace_store_icon	general	configs/map_icons.loc	medium	map icon placed in several areas
+loc	16743	lunar_moonclan_chair_2	areas/area_lunar_isle	lunar_isle.loc	medium	stem lunar; placed Lunar Isle squares
+loc	16744	lunar_moonclan_chair	areas/area_lunar_isle	lunar_isle.loc	medium	stem lunar; placed Lunar Isle squares
+loc	32440	lunar_moonclan_chest	areas/area_lunar_isle	lunar_isle.loc	medium	stem lunar; placed Lunar Isle squares
+loc	16693	lunar_moonclan_clothes_rack	areas/area_lunar_isle	lunar_isle.loc	medium	stem lunar; placed Lunar Isle squares
+loc	16702	lunar_moonclan_cooker_small	areas/area_lunar_isle	lunar_isle.loc	medium	stem lunar; placed Lunar Isle squares
+loc	16703	lunar_moonclan_cooker_with_kettle	areas/area_lunar_isle	lunar_isle.loc	medium	stem lunar; placed Lunar Isle squares
+loc	16775	lunar_moonclan_door_baba_yaga_inac	areas/area_lunar_isle	lunar_isle.loc	medium	stem lunar; placed Lunar Isle squares
+loc	16767	lunar_moonclan_door_low	areas/area_lunar_isle	lunar_isle.loc	medium	stem lunar; placed Lunar Isle squares
+loc	16748	lunar_moonclan_door_support	areas/area_lunar_isle	lunar_isle.loc	medium	stem lunar; placed Lunar Isle squares
+loc	16761	lunar_moonclan_fence_low	areas/area_lunar_isle	lunar_isle.loc	medium	stem lunar; placed Lunar Isle squares
+loc	23637	championdoor_open	areas/varrock	varrock.loc	medium	varrock scripts; Champions Guild door
+loc	16762	lunar_moonclan_fence_low_end	areas/area_lunar_isle	lunar_isle.loc	medium	stem lunar; placed Lunar Isle squares
+loc	16763	lunar_moonclan_fence_low_end_mirror	areas/area_lunar_isle	lunar_isle.loc	medium	stem lunar; placed Lunar Isle squares
+loc	16808	lunar_moonclan_fire_base	areas/area_lunar_isle	lunar_isle.loc	medium	stem lunar; placed Lunar Isle squares
+loc	16809	lunar_moonclan_fire_lid	areas/area_lunar_isle	lunar_isle.loc	medium	stem lunar; placed Lunar Isle squares
+loc	16773	lunar_moonclan_firstfloor_balcony	areas/area_lunar_isle	lunar_isle.loc	medium	stem lunar; placed Lunar Isle squares
+loc	16771	lunar_moonclan_firstfloor_wall	areas/area_lunar_isle	lunar_isle.loc	medium	stem lunar; placed Lunar Isle squares
+loc	16770	lunar_moonclan_firstfloor_wall_basic	areas/area_lunar_isle	lunar_isle.loc	medium	stem lunar; placed Lunar Isle squares
+loc	16772	lunar_moonclan_firstfloor_wall_flush	areas/area_lunar_isle	lunar_isle.loc	medium	stem lunar; placed Lunar Isle squares
+loc	16769	lunar_moonclan_firstfloor_wall_window_open	areas/area_lunar_isle	lunar_isle.loc	medium	stem lunar; placed Lunar Isle squares
+loc	16768	lunar_moonclan_firstfloor_wall_window_hole	areas/area_lunar_isle	lunar_isle.loc	medium	stem lunar; placed Lunar Isle squares
+loc	16729	lunar_moonclan_flowers_hanging_1	areas/area_lunar_isle	lunar_isle.loc	medium	stem lunar; placed Lunar Isle squares
+loc	16730	lunar_moonclan_flowers_hanging_2	areas/area_lunar_isle	lunar_isle.loc	medium	stem lunar; placed Lunar Isle squares
+loc	16731	lunar_moonclan_flowers_hanging_3	areas/area_lunar_isle	lunar_isle.loc	medium	stem lunar; placed Lunar Isle squares
+loc	16721	lunar_moonclan_futon	areas/area_lunar_isle	lunar_isle.loc	medium	stem lunar; placed Lunar Isle squares
+loc	16785	lunar_moonclan_gate_rooftop	areas/area_lunar_isle	lunar_isle.loc	medium	stem lunar; placed Lunar Isle squares
+loc	16806	lunar_moonclan_gate_wall	areas/area_lunar_isle	lunar_isle.loc	medium	stem lunar; placed Lunar Isle squares
+loc	16805	lunar_moonclan_gate_wall_mirror	areas/area_lunar_isle	lunar_isle.loc	medium	stem lunar; placed Lunar Isle squares
+loc	16711	lunar_moonclan_hanger	areas/area_lunar_isle	lunar_isle.loc	medium	stem lunar; placed Lunar Isle squares
+loc	16714	lunar_moonclan_hanging_bags	areas/area_lunar_isle	lunar_isle.loc	medium	stem lunar; placed Lunar Isle squares
+loc	16715	lunar_moonclan_hanging_bags_high	areas/area_lunar_isle	lunar_isle.loc	medium	stem lunar; placed Lunar Isle squares
+loc	16712	lunar_moonclan_hanging_coat	areas/area_lunar_isle	lunar_isle.loc	medium	stem lunar; placed Lunar Isle squares
+loc	20283	contact_ug_ladder_incative2	quests/quest_contact	contact.loc	medium	stem contact_ug; Contact quest underground
+loc	16713	lunar_moonclan_hanging_trousers	areas/area_lunar_isle	lunar_isle.loc	medium	stem lunar; placed Lunar Isle squares
+loc	16692	lunar_moonclan_hat_empty	areas/area_lunar_isle	lunar_isle.loc	medium	stem lunar; placed Lunar Isle squares
+loc	16691	lunar_moonclan_hat_rack	areas/area_lunar_isle	lunar_isle.loc	medium	stem lunar; placed Lunar Isle squares
+loc	40358	lunar_moonclan_lectern	areas/area_lunar_isle	lunar_isle.loc	medium	stem lunar; placed Lunar Isle squares
+loc	16701	lunar_moonclan_light_hanging	areas/area_lunar_isle	lunar_isle.loc	medium	stem lunar; placed Lunar Isle squares
+loc	16759	lunar_moonclan_linking_corner_raised	areas/area_lunar_isle	lunar_isle.loc	medium	stem lunar; placed Lunar Isle squares
+loc	16760	lunar_moonclan_linking_corner_raised_mirror	areas/area_lunar_isle	lunar_isle.loc	medium	stem lunar; placed Lunar Isle squares
+loc	16780	lunar_moonclan_linking_wall	areas/area_lunar_isle	lunar_isle.loc	medium	stem lunar; placed Lunar Isle squares
+loc	16781	lunar_moonclan_linking_wall_mirror	areas/area_lunar_isle	lunar_isle.loc	medium	stem lunar; placed Lunar Isle squares
+loc	14997	lunar_moonclan_mine_roof	areas/area_lunar_isle	lunar_isle.loc	medium	stem lunar; placed Lunar Isle squares
+loc	16708	lunar_moonclan_mirror	areas/area_lunar_isle	lunar_isle.loc	medium	stem lunar; placed Lunar Isle squares
+loc	16695	lunar_moonclan_open_chest	areas/area_lunar_isle	lunar_isle.loc	medium	stem lunar; placed Lunar Isle squares
+loc	16792	lunar_moonclan_roofend2	areas/area_lunar_isle	lunar_isle.loc	medium	stem lunar; placed Lunar Isle squares
+loc	16793	lunar_moonclan_roofend1	areas/area_lunar_isle	lunar_isle.loc	medium	stem lunar; placed Lunar Isle squares
+loc	16794	lunar_moonclan_roofend3	areas/area_lunar_isle	lunar_isle.loc	medium	stem lunar; placed Lunar Isle squares
+loc	16795	lunar_moonclan_roofend4	areas/area_lunar_isle	lunar_isle.loc	medium	stem lunar; placed Lunar Isle squares
+loc	16800	lunar_moonclan_roofend1_mirror	areas/area_lunar_isle	lunar_isle.loc	medium	stem lunar; placed Lunar Isle squares
+loc	16799	lunar_moonclan_roofend2_mirror	areas/area_lunar_isle	lunar_isle.loc	medium	stem lunar; placed Lunar Isle squares
+loc	16802	lunar_moonclan_roofend3_mirror	areas/area_lunar_isle	lunar_isle.loc	medium	stem lunar; placed Lunar Isle squares
+loc	16803	lunar_moonclan_roofend3_steep	areas/area_lunar_isle	lunar_isle.loc	medium	stem lunar; placed Lunar Isle squares
+loc	16804	lunar_moonclan_roofend3_steep_mirror	areas/area_lunar_isle	lunar_isle.loc	medium	stem lunar; placed Lunar Isle squares
+loc	16796	lunar_moonclan_roofend4_mirror	areas/area_lunar_isle	lunar_isle.loc	medium	stem lunar; placed Lunar Isle squares
+loc	16797	lunar_moonclan_roofend_edge	areas/area_lunar_isle	lunar_isle.loc	medium	stem lunar; placed Lunar Isle squares
+loc	16801	lunar_moonclan_roofend_edge_mirror	areas/area_lunar_isle	lunar_isle.loc	medium	stem lunar; placed Lunar Isle squares
+loc	16798	lunar_moonclan_roofend_guttering	areas/area_lunar_isle	lunar_isle.loc	medium	stem lunar; placed Lunar Isle squares
+loc	16787	lunar_moonclan_rooftop1	areas/area_lunar_isle	lunar_isle.loc	medium	stem lunar; placed Lunar Isle squares
+loc	16788	lunar_moonclan_rooftop2	areas/area_lunar_isle	lunar_isle.loc	medium	stem lunar; placed Lunar Isle squares
+loc	16790	lunar_moonclan_rooftop3	areas/area_lunar_isle	lunar_isle.loc	medium	stem lunar; placed Lunar Isle squares
+loc	16791	lunar_moonclan_rooftop4	areas/area_lunar_isle	lunar_isle.loc	medium	stem lunar; placed Lunar Isle squares
+loc	16789	lunar_moonclan_rooftop2_flat	areas/area_lunar_isle	lunar_isle.loc	medium	stem lunar; placed Lunar Isle squares
+loc	16710	lunar_moonclan_rug	areas/area_lunar_isle	lunar_isle.loc	medium	stem lunar; placed Lunar Isle squares
+loc	16718	lunar_moonclan_rug_mirror	areas/area_lunar_isle	lunar_isle.loc	medium	stem lunar; placed Lunar Isle squares
+loc	16709	lunar_moonclan_rug_pink	areas/area_lunar_isle	lunar_isle.loc	medium	stem lunar; placed Lunar Isle squares
+loc	16690	lunar_moonclan_sandals	areas/area_lunar_isle	lunar_isle.loc	medium	stem lunar; placed Lunar Isle squares
+loc	11992	lunar_moonclan_shadow_on_ground	areas/area_lunar_isle	lunar_isle.loc	medium	stem lunar; placed Lunar Isle squares
+loc	16725	lunar_moonclan_shelf_empty	areas/area_lunar_isle	lunar_isle.loc	medium	stem lunar; placed Lunar Isle squares
+loc	16724	lunar_moonclan_shelf_books	areas/area_lunar_isle	lunar_isle.loc	medium	stem lunar; placed Lunar Isle squares
+loc	16723	lunar_moonclan_shelf_pots	areas/area_lunar_isle	lunar_isle.loc	medium	stem lunar; placed Lunar Isle squares
+loc	16722	lunar_moonclan_shelf_spoons	areas/area_lunar_isle	lunar_isle.loc	medium	stem lunar; placed Lunar Isle squares
+loc	16728	lunar_moonclan_shelf_thin_empty	areas/area_lunar_isle	lunar_isle.loc	medium	stem lunar; placed Lunar Isle squares
+loc	16717	lunar_moonclan_skin	areas/area_lunar_isle	lunar_isle.loc	medium	stem lunar; placed Lunar Isle squares
+loc	16694	lunar_moonclan_skin_hanging	areas/area_lunar_isle	lunar_isle.loc	medium	stem lunar; placed Lunar Isle squares
+loc	16745	lunar_moonclan_stool	areas/area_lunar_isle	lunar_isle.loc	medium	stem lunar; placed Lunar Isle squares
+loc	16741	lunar_moonclan_table_long	areas/area_lunar_isle	lunar_isle.loc	medium	stem lunar; placed Lunar Isle squares
+loc	16828	lunar_moonclan_table_long_tea	areas/area_lunar_isle	lunar_isle.loc	medium	stem lunar; placed Lunar Isle squares
+loc	16737	lunar_moonclan_table_rectangle	areas/area_lunar_isle	lunar_isle.loc	medium	stem lunar; placed Lunar Isle squares
+loc	16740	lunar_moonclan_table_rectangle_cloths	areas/area_lunar_isle	lunar_isle.loc	medium	stem lunar; placed Lunar Isle squares
+loc	16738	lunar_moonclan_table_rectangle_scales	areas/area_lunar_isle	lunar_isle.loc	medium	stem lunar; placed Lunar Isle squares
+loc	16739	lunar_moonclan_table_rectangle_skins	areas/area_lunar_isle	lunar_isle.loc	medium	stem lunar; placed Lunar Isle squares
+loc	16742	lunar_moonclan_table_round	areas/area_lunar_isle	lunar_isle.loc	medium	stem lunar; placed Lunar Isle squares
+loc	16827	lunar_moonclan_table_round_tea	areas/area_lunar_isle	lunar_isle.loc	medium	stem lunar; placed Lunar Isle squares
+loc	16765	lunar_moonclan_town_gate_full	areas/area_lunar_isle	lunar_isle.loc	medium	stem lunar; placed Lunar Isle squares
+loc	16766	lunar_moonclan_town_gate_full_mirror	areas/area_lunar_isle	lunar_isle.loc	medium	stem lunar; placed Lunar Isle squares
+loc	16783	lunar_moonclan_town_wall	areas/area_lunar_isle	lunar_isle.loc	medium	stem lunar; placed Lunar Isle squares
+loc	16782	lunar_moonclan_town_wall_basic	areas/area_lunar_isle	lunar_isle.loc	medium	stem lunar; placed Lunar Isle squares
+loc	16786	lunar_moonclan_upper_corner	areas/area_lunar_isle	lunar_isle.loc	medium	stem lunar; placed Lunar Isle squares
+loc	16699	lunar_moonclan_vault_box	areas/area_lunar_isle	lunar_isle.loc	medium	stem lunar; placed Lunar Isle squares
+loc	16747	lunar_moonclan_wall	areas/area_lunar_isle	lunar_isle.loc	medium	stem lunar; placed Lunar Isle squares
+loc	16753	lunar_moonclan_wall_closed_window	areas/area_lunar_isle	lunar_isle.loc	medium	stem lunar; placed Lunar Isle squares
+loc	16749	lunar_moonclan_wall_flush	areas/area_lunar_isle	lunar_isle.loc	medium	stem lunar; placed Lunar Isle squares
+loc	16754	lunar_moonclan_wall_meets_balcony	areas/area_lunar_isle	lunar_isle.loc	medium	stem lunar; placed Lunar Isle squares
+loc	16752	lunar_moonclan_wall_open_window	areas/area_lunar_isle	lunar_isle.loc	medium	stem lunar; placed Lunar Isle squares
+loc	16764	lunar_moonclan_wall_over_water	areas/area_lunar_isle	lunar_isle.loc	medium	stem lunar; placed Lunar Isle squares
+loc	16726	lunar_moonclan_wall_painting	areas/area_lunar_isle	lunar_isle.loc	medium	stem lunar; placed Lunar Isle squares
+loc	16784	lunar_moonclan_wall_rooftop	areas/area_lunar_isle	lunar_isle.loc	medium	stem lunar; placed Lunar Isle squares
+loc	16751	lunar_moonclan_wall_window	areas/area_lunar_isle	lunar_isle.loc	medium	stem lunar; placed Lunar Isle squares
+loc	16750	lunar_moonclan_wall_with_support	areas/area_lunar_isle	lunar_isle.loc	medium	stem lunar; placed Lunar Isle squares
+loc	16716	lunar_moonclan_wallmounted_necklace	areas/area_lunar_isle	lunar_isle.loc	medium	stem lunar; placed Lunar Isle squares
+obj	25884	bow_of_faerdhinen_infinite_ithell	skill_combat	combat.obj	high	skill_combat scripts and dbrow
+loc	14998	lunar_moonclan_well	areas/area_lunar_isle	lunar_isle.loc	medium	stem lunar; placed Lunar Isle squares
+loc	16817	lunar_old_hollowed_tree_base	areas/area_lunar_isle	lunar_isle.loc	medium	stem lunar; placed Lunar Isle squares
+loc	16818	lunar_old_hollowed_tree_upper	areas/area_lunar_isle	lunar_isle.loc	medium	stem lunar; placed Lunar Isle squares
+loc	16886	lunar_pirate_apple_barrel_empty	quests/quest_lunardiplomacy	lunardiplomacy.loc	medium	pirate ship props; quest_lunar symbol locs
+loc	16885	lunar_pirate_apple_barrel_apples	quests/quest_lunardiplomacy	lunardiplomacy.loc	medium	pirate ship props; quest_lunar symbol locs
+loc	16884	lunar_pirate_apple_barrel_brownstuff	quests/quest_lunardiplomacy	lunardiplomacy.loc	medium	pirate ship props; quest_lunar symbol locs
+loc	16877	lunar_pirate_barrel_closed	quests/quest_lunardiplomacy	lunardiplomacy.loc	medium	pirate ship props; quest_lunar symbol locs
+loc	16876	lunar_pirate_barrel_fish	quests/quest_lunardiplomacy	lunardiplomacy.loc	medium	pirate ship props; quest_lunar symbol locs
+loc	16881	lunar_pirate_barrel_rack	quests/quest_lunardiplomacy	lunardiplomacy.loc	medium	pirate ship props; quest_lunar symbol locs
+loc	16882	lunar_pirate_barrel_rack_offset	quests/quest_lunardiplomacy	lunardiplomacy.loc	medium	pirate ship props; quest_lunar symbol locs
+loc	16883	lunar_pirate_barrel_rack_withtaps	quests/quest_lunardiplomacy	lunardiplomacy.loc	medium	pirate ship props; quest_lunar symbol locs
+loc	16895	lunar_pirate_chain	quests/quest_lunardiplomacy	lunardiplomacy.loc	medium	pirate ship props; quest_lunar symbol locs
+loc	16890	lunar_pirate_chest_open	quests/quest_lunardiplomacy	lunardiplomacy.loc	medium	pirate ship props; quest_lunar symbol locs
+loc	16891	lunar_pirate_chest_closed	quests/quest_lunardiplomacy	lunardiplomacy.loc	medium	pirate ship props; quest_lunar symbol locs
+loc	16862	lunar_pirate_crate_high	quests/quest_lunardiplomacy	lunardiplomacy.loc	medium	pirate ship props; quest_lunar symbol locs
+loc	16865	lunar_pirate_crate_long	quests/quest_lunardiplomacy	lunardiplomacy.loc	medium	pirate ship props; quest_lunar symbol locs
+loc	16863	lunar_pirate_crate_long_high	quests/quest_lunardiplomacy	lunardiplomacy.loc	medium	pirate ship props; quest_lunar symbol locs
+loc	16864	lunar_pirate_crate_long_small_ontop	quests/quest_lunardiplomacy	lunardiplomacy.loc	medium	pirate ship props; quest_lunar symbol locs
+loc	16872	lunar_pirate_floor_fish_bits	quests/quest_lunardiplomacy	lunardiplomacy.loc	medium	pirate ship props; quest_lunar symbol locs
+loc	16873	lunar_pirate_floor_fish_knife	quests/quest_lunardiplomacy	lunardiplomacy.loc	medium	pirate ship props; quest_lunar symbol locs
+loc	16859	lunar_pirate_hanging	quests/quest_lunardiplomacy	lunardiplomacy.loc	medium	pirate ship props; quest_lunar symbol locs
+loc	16894	lunar_pirate_leaning_anchor	quests/quest_lunardiplomacy	lunardiplomacy.loc	medium	pirate ship props; quest_lunar symbol locs
+loc	16875	lunar_pirate_low_stool	quests/quest_lunardiplomacy	lunardiplomacy.loc	medium	pirate ship props; quest_lunar symbol locs
+loc	16874	lunar_pirate_low_table	quests/quest_lunardiplomacy	lunardiplomacy.loc	medium	pirate ship props; quest_lunar symbol locs
+loc	16870	lunar_pirate_sack_pile_large	quests/quest_lunardiplomacy	lunardiplomacy.loc	medium	pirate ship props; quest_lunar symbol locs
+loc	7259	roguesden_door_to_pub	minigames/minigame_roguesden	roguesden.loc	high	stem roguesden; declared minigame
+loc	16871	lunar_pirate_sack_pile_large_knife	quests/quest_lunardiplomacy	lunardiplomacy.loc	medium	pirate ship props; quest_lunar symbol locs
+loc	16867	lunar_pirate_sack_pile_small2	quests/quest_lunardiplomacy	lunardiplomacy.loc	medium	pirate ship props; quest_lunar symbol locs
+loc	16868	lunar_pirate_sack_pile_small	quests/quest_lunardiplomacy	lunardiplomacy.loc	medium	pirate ship props; quest_lunar symbol locs
+loc	16866	lunar_pirate_sack_pile_small2_knife	quests/quest_lunardiplomacy	lunardiplomacy.loc	medium	pirate ship props; quest_lunar symbol locs
+loc	16869	lunar_pirate_sack_pile_small_knife	quests/quest_lunardiplomacy	lunardiplomacy.loc	medium	pirate ship props; quest_lunar symbol locs
+loc	16688	lunar_pirate_small_tar_barrel_empty	quests/quest_lunardiplomacy	lunardiplomacy.loc	medium	pirate ship props; quest_lunar symbol locs
+loc	16860	lunar_pirate_small_tar_barrel	quests/quest_lunardiplomacy	lunardiplomacy.loc	medium	pirate ship props; quest_lunar symbol locs
+loc	16892	lunar_pirate_wall_skeleton	quests/quest_lunardiplomacy	lunardiplomacy.loc	medium	pirate ship props; quest_lunar symbol locs
+loc	16887	lunar_pirate_woodenchest	quests/quest_lunardiplomacy	lunardiplomacy.loc	medium	pirate ship props; quest_lunar symbol locs
+loc	16888	lunar_pirate_woodenchest_open	quests/quest_lunardiplomacy	lunardiplomacy.loc	medium	pirate ship props; quest_lunar symbol locs
+loc	15254	lunar_runestone_base	areas/area_lunar_isle	lunar_isle.loc	medium	stem lunar; placed Lunar Isle squares
+loc	15255	lunar_runestone_mid	areas/area_lunar_isle	lunar_isle.loc	medium	stem lunar; placed Lunar Isle squares
+loc	15411	lunar_runestone_mine_helper	areas/area_lunar_isle	lunar_isle.loc	medium	stem lunar; placed Lunar Isle squares
+loc	34783	lunar_runetemple_pillar_bright1	areas/area_lunar_isle	lunar_isle.loc	medium	stem lunar; placed Lunar Isle squares
+loc	34784	lunar_runetemple_pillar_bright2	areas/area_lunar_isle	lunar_isle.loc	medium	stem lunar; placed Lunar Isle squares
+loc	34785	lunar_runetemple_pillar_bright_top	areas/area_lunar_isle	lunar_isle.loc	medium	stem lunar; placed Lunar Isle squares
+loc	34787	lunar_runetemple_standingstone_bright	areas/area_lunar_isle	lunar_isle.loc	medium	stem lunar; placed Lunar Isle squares
+loc	16639	lunar_windswept_tree	areas/area_lunar_isle	lunar_isle.loc	medium	stem lunar; placed Lunar Isle squares
+loc	2765	mace_store_icon	general	map_icons.loc	medium	map icon placed in several areas
 loc	20857	macro_bee_fencing	stay	-	medium	no folder or placement evidence
-loc	15633	macro_dark_fade	macro_mime	configs/macro_mime.loc	medium	mime random event theatre set
-loc	9359	macro_digger_gravestone_1	macro_gravedigger	configs/macro_gravedigger.loc	medium	Gravedigger random event grave props
-loc	9360	macro_digger_gravestone_2	macro_gravedigger	configs/macro_gravedigger.loc	medium	Gravedigger random event grave props
-loc	9361	macro_digger_gravestone_3	macro_gravedigger	configs/macro_gravedigger.loc	medium	Gravedigger random event grave props
-loc	9362	macro_digger_gravestone_4	macro_gravedigger	configs/macro_gravedigger.loc	medium	Gravedigger random event grave props
-loc	9363	macro_digger_gravestone_5	macro_gravedigger	configs/macro_gravedigger.loc	medium	Gravedigger random event grave props
-loc	10050	macro_digger_open_grave_empty_1	macro_gravedigger	configs/macro_gravedigger.loc	medium	Gravedigger random event grave props
-loc	10051	macro_digger_open_grave_empty_2	macro_gravedigger	configs/macro_gravedigger.loc	medium	Gravedigger random event grave props
-loc	10052	macro_digger_open_grave_empty_3	macro_gravedigger	configs/macro_gravedigger.loc	medium	Gravedigger random event grave props
-loc	10053	macro_digger_open_grave_empty_4	macro_gravedigger	configs/macro_gravedigger.loc	medium	Gravedigger random event grave props
-loc	10054	macro_digger_open_grave_empty_5	macro_gravedigger	configs/macro_gravedigger.loc	medium	Gravedigger random event grave props
-loc	9364	macro_digger_open_grave_coffin_1	macro_gravedigger	configs/macro_gravedigger.loc	medium	Gravedigger random event grave props
-loc	9365	macro_digger_open_grave_coffin_2	macro_gravedigger	configs/macro_gravedigger.loc	medium	Gravedigger random event grave props
-loc	9366	macro_digger_open_grave_coffin_3	macro_gravedigger	configs/macro_gravedigger.loc	medium	Gravedigger random event grave props
-loc	9367	macro_digger_open_grave_coffin_4	macro_gravedigger	configs/macro_gravedigger.loc	medium	Gravedigger random event grave props
-loc	10049	macro_digger_open_grave_coffin_5	macro_gravedigger	configs/macro_gravedigger.loc	medium	Gravedigger random event grave props
-loc	10056	macro_digger_tree	macro_gravedigger	configs/macro_gravedigger.loc	medium	Gravedigger random event grave props
-loc	23118	macro_evil_bob_statue_1	macro_evil_bob_island	configs/macro_evil_bob_island.loc	high	stem macro_evil_bob; existing folder
-loc	23119	macro_evil_bob_statue_3	macro_evil_bob_island	configs/macro_evil_bob_island.loc	high	stem macro_evil_bob; existing folder
-loc	23120	macro_evil_bob_statue_2	macro_evil_bob_island	configs/macro_evil_bob_island.loc	high	stem macro_evil_bob; existing folder
-loc	23121	macro_evil_bob_statue_4	macro_evil_bob_island	configs/macro_evil_bob_island.loc	high	stem macro_evil_bob; existing folder
-loc	15626	macro_exitsign	macro_mime	configs/macro_mime.loc	medium	mime random event theatre set
-loc	20844	macro_forester_tree	macro_freaky_forester	configs/macro_freaky_forester.loc	high	stem macro_forester; Freaky Forester folder
-loc	20845	macro_forestertree2	macro_freaky_forester	configs/macro_freaky_forester.loc	high	stem macro_forester; Freaky Forester folder
+loc	15633	macro_dark_fade	macro_mime	macro_mime.loc	medium	mime random event theatre set
+loc	9359	macro_digger_gravestone_1	macro_gravedigger	macro_gravedigger.loc	medium	Gravedigger random event grave props
+loc	9360	macro_digger_gravestone_2	macro_gravedigger	macro_gravedigger.loc	medium	Gravedigger random event grave props
+loc	9361	macro_digger_gravestone_3	macro_gravedigger	macro_gravedigger.loc	medium	Gravedigger random event grave props
+loc	9362	macro_digger_gravestone_4	macro_gravedigger	macro_gravedigger.loc	medium	Gravedigger random event grave props
+loc	9363	macro_digger_gravestone_5	macro_gravedigger	macro_gravedigger.loc	medium	Gravedigger random event grave props
+loc	10050	macro_digger_open_grave_empty_1	macro_gravedigger	macro_gravedigger.loc	medium	Gravedigger random event grave props
+loc	10051	macro_digger_open_grave_empty_2	macro_gravedigger	macro_gravedigger.loc	medium	Gravedigger random event grave props
+loc	10052	macro_digger_open_grave_empty_3	macro_gravedigger	macro_gravedigger.loc	medium	Gravedigger random event grave props
+loc	10053	macro_digger_open_grave_empty_4	macro_gravedigger	macro_gravedigger.loc	medium	Gravedigger random event grave props
+loc	10054	macro_digger_open_grave_empty_5	macro_gravedigger	macro_gravedigger.loc	medium	Gravedigger random event grave props
+loc	9364	macro_digger_open_grave_coffin_1	macro_gravedigger	macro_gravedigger.loc	medium	Gravedigger random event grave props
+loc	9365	macro_digger_open_grave_coffin_2	macro_gravedigger	macro_gravedigger.loc	medium	Gravedigger random event grave props
+loc	9366	macro_digger_open_grave_coffin_3	macro_gravedigger	macro_gravedigger.loc	medium	Gravedigger random event grave props
+loc	9367	macro_digger_open_grave_coffin_4	macro_gravedigger	macro_gravedigger.loc	medium	Gravedigger random event grave props
+loc	10049	macro_digger_open_grave_coffin_5	macro_gravedigger	macro_gravedigger.loc	medium	Gravedigger random event grave props
+loc	10056	macro_digger_tree	macro_gravedigger	macro_gravedigger.loc	medium	Gravedigger random event grave props
+loc	23118	macro_evil_bob_statue_1	macro_evil_bob_island	macro_evil_bob_island.loc	high	stem macro_evil_bob; existing folder
+loc	23119	macro_evil_bob_statue_3	macro_evil_bob_island	macro_evil_bob_island.loc	high	stem macro_evil_bob; existing folder
+loc	23120	macro_evil_bob_statue_2	macro_evil_bob_island	macro_evil_bob_island.loc	high	stem macro_evil_bob; existing folder
+loc	23121	macro_evil_bob_statue_4	macro_evil_bob_island	macro_evil_bob_island.loc	high	stem macro_evil_bob; existing folder
+loc	15626	macro_exitsign	macro_mime	macro_mime.loc	medium	mime random event theatre set
+loc	20844	macro_forester_tree	macro_freaky_forester	macro_freaky_forester.loc	high	stem macro_forester; Freaky Forester folder
+loc	20845	macro_forestertree2	macro_freaky_forester	macro_freaky_forester.loc	high	stem macro_forester; Freaky Forester folder
 loc	20859	macro_inactive_beehive	stay	-	medium	no folder or placement evidence
-loc	14988	macro_maze_chestempty	macro_maze	configs/macro_maze.loc	high	stem macro_maze; existing folder
-loc	14977	macro_maze_wallhigh	macro_maze	configs/macro_maze.loc	high	stem macro_maze; existing folder
+loc	14988	macro_maze_chestempty	macro_maze	macro_maze.loc	high	stem macro_maze; existing folder
+loc	14977	macro_maze_wallhigh	macro_maze	macro_maze.loc	high	stem macro_maze; existing folder
 loc	20862	macro_mind_chair_left	stay	-	medium	no folder or placement evidence
 loc	20863	macro_mind_chair_right	stay	-	medium	no folder or placement evidence
 loc	20860	macro_mind_chair_back	stay	-	medium	no folder or placement evidence
 loc	20861	macro_mind_chair_base	stay	-	medium	no folder or placement evidence
-loc	15632	macro_simplewall_theatre	macro_mime	configs/macro_mime.loc	medium	mime random event theatre set
-loc	15628	macro_theatre_chair	macro_mime	configs/macro_mime.loc	medium	mime random event theatre set
-loc	15620	macro_theatre_curtains_right	macro_mime	configs/macro_mime.loc	medium	mime random event theatre set
-loc	15621	macro_theatre_curtains_left	macro_mime	configs/macro_mime.loc	medium	mime random event theatre set
-loc	15623	macro_theatre_curtains_corner_left	macro_mime	configs/macro_mime.loc	medium	mime random event theatre set
-loc	15624	macro_theatre_curtains_corner_right	macro_mime	configs/macro_mime.loc	medium	mime random event theatre set
-loc	15622	macro_theatre_curtains_side	macro_mime	configs/macro_mime.loc	medium	mime random event theatre set
-loc	15627	macro_theatre_floor	macro_mime	configs/macro_mime.loc	medium	mime random event theatre set
-loc	15619	macro_theatrewall	macro_mime	configs/macro_mime.loc	medium	mime random event theatre set
+loc	15632	macro_simplewall_theatre	macro_mime	macro_mime.loc	medium	mime random event theatre set
+loc	15628	macro_theatre_chair	macro_mime	macro_mime.loc	medium	mime random event theatre set
+loc	15620	macro_theatre_curtains_right	macro_mime	macro_mime.loc	medium	mime random event theatre set
+loc	15621	macro_theatre_curtains_left	macro_mime	macro_mime.loc	medium	mime random event theatre set
+loc	15623	macro_theatre_curtains_corner_left	macro_mime	macro_mime.loc	medium	mime random event theatre set
+loc	15624	macro_theatre_curtains_corner_right	macro_mime	macro_mime.loc	medium	mime random event theatre set
+loc	15622	macro_theatre_curtains_side	macro_mime	macro_mime.loc	medium	mime random event theatre set
+loc	15627	macro_theatre_floor	macro_mime	macro_mime.loc	medium	mime random event theatre set
+loc	15619	macro_theatrewall	macro_mime	macro_mime.loc	medium	mime random event theatre set
 loc	62368	mad_angel_catherdral_doorl	stay	-	medium	no folder or placement evidence
 loc	62369	mad_angel_catherdral_doorr	stay	-	medium	no folder or placement evidence
 loc	54689	mag_combat_leave	stay	-	medium	no folder or placement evidence
-loc	9706	magearena_lever_in	areas/area_mage_arena	configs/mage_arena.loc	high	stem magearena; placed Mage Arena high
-loc	9707	magearena_lever_out	areas/area_mage_arena	configs/mage_arena.loc	high	stem magearena; placed Mage Arena high
-loc	760	magearena_side_a	areas/area_mage_arena	configs/mage_arena.loc	high	stem magearena; placed Mage Arena high
-loc	30388	castlewars_doubledoorr	minigames/minigame_castlewars	configs/castlewars.loc	high	stem castlewars; placed Castle Wars
-loc	761	magearena_side_b	areas/area_mage_arena	configs/mage_arena.loc	high	stem magearena; placed Mage Arena high
-loc	763	magearena_side_c_l	areas/area_mage_arena	configs/mage_arena.loc	high	stem magearena; placed Mage Arena high
-loc	762	magearena_side_c_r	areas/area_mage_arena	configs/mage_arena.loc	high	stem magearena; placed Mage Arena high
-loc	765	magearena_side_d_l	areas/area_mage_arena	configs/mage_arena.loc	high	stem magearena; placed Mage Arena high
-loc	764	magearena_side_d_r	areas/area_mage_arena	configs/mage_arena.loc	high	stem magearena; placed Mage Arena high
+loc	9706	magearena_lever_in	areas/area_mage_arena	mage_arena.loc	high	stem magearena; placed Mage Arena high
+loc	9707	magearena_lever_out	areas/area_mage_arena	mage_arena.loc	high	stem magearena; placed Mage Arena high
+loc	760	magearena_side_a	areas/area_mage_arena	mage_arena.loc	high	stem magearena; placed Mage Arena high
+loc	30388	castlewars_doubledoorr	minigames/minigame_castlewars	castlewars.loc	high	stem castlewars; placed Castle Wars
+loc	761	magearena_side_b	areas/area_mage_arena	mage_arena.loc	high	stem magearena; placed Mage Arena high
+loc	763	magearena_side_c_l	areas/area_mage_arena	mage_arena.loc	high	stem magearena; placed Mage Arena high
+loc	762	magearena_side_c_r	areas/area_mage_arena	mage_arena.loc	high	stem magearena; placed Mage Arena high
+loc	765	magearena_side_d_l	areas/area_mage_arena	mage_arena.loc	high	stem magearena; placed Mage Arena high
+loc	764	magearena_side_d_r	areas/area_mage_arena	mage_arena.loc	high	stem magearena; placed Mage Arena high
 loc	33425	maggot_king_blood	stay	-	medium	no folder or placement evidence
 loc	33426	maggot_king_head_clickbox	stay	-	medium	no folder or placement evidence
 loc	33423	maggot_king_poisonous_bile	stay	-	medium	no folder or placement evidence
@@ -211,47 +211,47 @@ loc	56400	magic_hunter_lightning_flicker_offset01	stay	-	medium	no folder or pla
 loc	56401	magic_hunter_lightning_flicker_offset02	stay	-	medium	no folder or placement evidence
 loc	56393	magic_hunter_rune_inactive	stay	-	medium	no folder or placement evidence
 loc	56396	magic_hunter_start	stay	-	medium	no folder or placement evidence
-loc	739	magic_portal	areas/area_yanille	configs/yanille.loc	medium	placed Yanille high
-loc	2735	magic_store_icon	general	configs/map_icons.loc	medium	map icon placed in several areas
+loc	739	magic_portal	areas/area_yanille	yanille.loc	medium	placed Yanille high
+loc	2735	magic_store_icon	general	map_icons.loc	medium	map icon placed in several areas
 loc	2842	magicalshield	stay	-	medium	no folder or placement evidence
-loc	10768	magictraining_bank_wall	minigames/minigame_mta	configs/mta.loc	medium	Magic Training Arena stem; placed MTA
-loc	10722	magictraining_bookshelf_old_tall_double	minigames/minigame_mta	configs/mta.loc	medium	Magic Training Arena stem; placed MTA
-loc	10723	magictraining_bookshelf_old_tall_double2	minigames/minigame_mta	configs/mta.loc	medium	Magic Training Arena stem; placed MTA
-loc	10720	magictraining_candle_stand	minigames/minigame_mta	configs/mta.loc	medium	Magic Training Arena stem; placed MTA
-loc	10743	magictraining_doorway_l	minigames/minigame_mta	configs/mta.loc	medium	Magic Training Arena stem; placed MTA
-loc	10744	magictraining_doorway_r	minigames/minigame_mta	configs/mta.loc	medium	Magic Training Arena stem; placed MTA
-loc	10762	magictraining_dungeonwall	minigames/minigame_mta	configs/mta.loc	medium	Magic Training Arena stem; placed MTA
-loc	10765	magictraining_dungeonwall_bones	minigames/minigame_mta	configs/mta.loc	medium	Magic Training Arena stem; placed MTA
-loc	10766	magictraining_dungeonwall_bones_light	minigames/minigame_mta	configs/mta.loc	medium	Magic Training Arena stem; placed MTA
-npc	12919	vmq2_cultist_m_2	quests/quest_twilightspromise	configs/twilightspromise.npc	high	stem vmq2_cultist; twilightspromise scripts
-loc	10760	magictraining_dungeonwall_light	minigames/minigame_mta	configs/mta.loc	medium	Magic Training Arena stem; placed MTA
-loc	10761	magictraining_dungeonwall_lighting	minigames/minigame_mta	configs/mta.loc	medium	Magic Training Arena stem; placed MTA
-loc	10763	magictraining_dungeonwall_top	minigames/minigame_mta	configs/mta.loc	medium	Magic Training Arena stem; placed MTA
-loc	10764	magictraining_dungeonwall_top_bones	minigames/minigame_mta	configs/mta.loc	medium	Magic Training Arena stem; placed MTA
-loc	10733	magictraining_hidden_portal_entrance1	minigames/minigame_mta	configs/mta.loc	medium	Magic Training Arena stem; placed MTA
-loc	10740	magictraining_mage_rail	minigames/minigame_mta	configs/mta.loc	medium	Magic Training Arena stem; placed MTA
-loc	10741	magictraining_mage_rail_end	minigames/minigame_mta	configs/mta.loc	medium	Magic Training Arena stem; placed MTA
-loc	10742	magictraining_mage_rail_end_mirror	minigames/minigame_mta	configs/mta.loc	medium	Magic Training Arena stem; placed MTA
-loc	10756	magictraining_mini_mat	minigames/minigame_mta	configs/mta.loc	medium	Magic Training Arena stem; placed MTA
-loc	10757	magictraining_mini_mat2	minigames/minigame_mta	configs/mta.loc	medium	Magic Training Arena stem; placed MTA
-loc	10758	magictraining_mini_mat3	minigames/minigame_mta	configs/mta.loc	medium	Magic Training Arena stem; placed MTA
-loc	10759	magictraining_mini_mat4	minigames/minigame_mta	configs/mta.loc	medium	Magic Training Arena stem; placed MTA
-loc	23672	magictraining_mini_statue_pitfall	minigames/minigame_mta	configs/mta.loc	medium	Magic Training Arena stem; placed MTA
-loc	10755	magictraining_miniwall	minigames/minigame_mta	configs/mta.loc	medium	Magic Training Arena stem; placed MTA
-loc	10724	magictraining_ornatechair	minigames/minigame_mta	configs/mta.loc	medium	Magic Training Arena stem; placed MTA
-loc	10749	magictraining_outer_wall_end	minigames/minigame_mta	configs/mta.loc	medium	Magic Training Arena stem; placed MTA
-loc	10750	magictraining_outer_wall_end_mirror	minigames/minigame_mta	configs/mta.loc	medium	Magic Training Arena stem; placed MTA
-loc	10748	magictraining_outer_wall_one	minigames/minigame_mta	configs/mta.loc	medium	Magic Training Arena stem; placed MTA
-loc	10715	magictraining_painting1	minigames/minigame_mta	configs/mta.loc	medium	Magic Training Arena stem; placed MTA
-loc	10716	magictraining_painting2	minigames/minigame_mta	configs/mta.loc	medium	Magic Training Arena stem; placed MTA
-loc	10717	magictraining_painting3	minigames/minigame_mta	configs/mta.loc	medium	Magic Training Arena stem; placed MTA
-loc	10718	magictraining_painting4	minigames/minigame_mta	configs/mta.loc	medium	Magic Training Arena stem; placed MTA
-loc	10745	magictraining_roof	minigames/minigame_mta	configs/mta.loc	medium	Magic Training Arena stem; placed MTA
-loc	10746	magictraining_roof_edge	minigames/minigame_mta	configs/mta.loc	medium	Magic Training Arena stem; placed MTA
-loc	10747	magictraining_roof_edge_mirror	minigames/minigame_mta	configs/mta.loc	medium	Magic Training Arena stem; placed MTA
-loc	10729	magictraining_skewsteps1	minigames/minigame_mta	configs/mta.loc	medium	Magic Training Arena stem; placed MTA
-loc	10732	magictraining_skewsteps_diag	minigames/minigame_mta	configs/mta.loc	medium	Magic Training Arena stem; placed MTA
-loc	10739	magictraining_statue_air	minigames/minigame_mta	configs/mta.loc	medium	Magic Training Arena stem; placed MTA
-loc	10738	magictraining_statue_water	minigames/minigame_mta	configs/mta.loc	medium	Magic Training Arena stem; placed MTA
-loc	10736	magictraining_statue_wizard	minigames/minigame_mta	configs/mta.loc	medium	Magic Training Arena stem; placed MTA
-loc	10737	magictraining_statue_wizard_mirror	minigames/minigame_mta	configs/mta.loc	medium	Magic Training Arena stem; placed MTA
+loc	10768	magictraining_bank_wall	minigames/minigame_mta	mta.loc	medium	Magic Training Arena stem; placed MTA
+loc	10722	magictraining_bookshelf_old_tall_double	minigames/minigame_mta	mta.loc	medium	Magic Training Arena stem; placed MTA
+loc	10723	magictraining_bookshelf_old_tall_double2	minigames/minigame_mta	mta.loc	medium	Magic Training Arena stem; placed MTA
+loc	10720	magictraining_candle_stand	minigames/minigame_mta	mta.loc	medium	Magic Training Arena stem; placed MTA
+loc	10743	magictraining_doorway_l	minigames/minigame_mta	mta.loc	medium	Magic Training Arena stem; placed MTA
+loc	10744	magictraining_doorway_r	minigames/minigame_mta	mta.loc	medium	Magic Training Arena stem; placed MTA
+loc	10762	magictraining_dungeonwall	minigames/minigame_mta	mta.loc	medium	Magic Training Arena stem; placed MTA
+loc	10765	magictraining_dungeonwall_bones	minigames/minigame_mta	mta.loc	medium	Magic Training Arena stem; placed MTA
+loc	10766	magictraining_dungeonwall_bones_light	minigames/minigame_mta	mta.loc	medium	Magic Training Arena stem; placed MTA
+npc	12919	vmq2_cultist_m_2	quests/quest_twilightspromise	twilightspromise.npc	high	stem vmq2_cultist; twilightspromise scripts
+loc	10760	magictraining_dungeonwall_light	minigames/minigame_mta	mta.loc	medium	Magic Training Arena stem; placed MTA
+loc	10761	magictraining_dungeonwall_lighting	minigames/minigame_mta	mta.loc	medium	Magic Training Arena stem; placed MTA
+loc	10763	magictraining_dungeonwall_top	minigames/minigame_mta	mta.loc	medium	Magic Training Arena stem; placed MTA
+loc	10764	magictraining_dungeonwall_top_bones	minigames/minigame_mta	mta.loc	medium	Magic Training Arena stem; placed MTA
+loc	10733	magictraining_hidden_portal_entrance1	minigames/minigame_mta	mta.loc	medium	Magic Training Arena stem; placed MTA
+loc	10740	magictraining_mage_rail	minigames/minigame_mta	mta.loc	medium	Magic Training Arena stem; placed MTA
+loc	10741	magictraining_mage_rail_end	minigames/minigame_mta	mta.loc	medium	Magic Training Arena stem; placed MTA
+loc	10742	magictraining_mage_rail_end_mirror	minigames/minigame_mta	mta.loc	medium	Magic Training Arena stem; placed MTA
+loc	10756	magictraining_mini_mat	minigames/minigame_mta	mta.loc	medium	Magic Training Arena stem; placed MTA
+loc	10757	magictraining_mini_mat2	minigames/minigame_mta	mta.loc	medium	Magic Training Arena stem; placed MTA
+loc	10758	magictraining_mini_mat3	minigames/minigame_mta	mta.loc	medium	Magic Training Arena stem; placed MTA
+loc	10759	magictraining_mini_mat4	minigames/minigame_mta	mta.loc	medium	Magic Training Arena stem; placed MTA
+loc	23672	magictraining_mini_statue_pitfall	minigames/minigame_mta	mta.loc	medium	Magic Training Arena stem; placed MTA
+loc	10755	magictraining_miniwall	minigames/minigame_mta	mta.loc	medium	Magic Training Arena stem; placed MTA
+loc	10724	magictraining_ornatechair	minigames/minigame_mta	mta.loc	medium	Magic Training Arena stem; placed MTA
+loc	10749	magictraining_outer_wall_end	minigames/minigame_mta	mta.loc	medium	Magic Training Arena stem; placed MTA
+loc	10750	magictraining_outer_wall_end_mirror	minigames/minigame_mta	mta.loc	medium	Magic Training Arena stem; placed MTA
+loc	10748	magictraining_outer_wall_one	minigames/minigame_mta	mta.loc	medium	Magic Training Arena stem; placed MTA
+loc	10715	magictraining_painting1	minigames/minigame_mta	mta.loc	medium	Magic Training Arena stem; placed MTA
+loc	10716	magictraining_painting2	minigames/minigame_mta	mta.loc	medium	Magic Training Arena stem; placed MTA
+loc	10717	magictraining_painting3	minigames/minigame_mta	mta.loc	medium	Magic Training Arena stem; placed MTA
+loc	10718	magictraining_painting4	minigames/minigame_mta	mta.loc	medium	Magic Training Arena stem; placed MTA
+loc	10745	magictraining_roof	minigames/minigame_mta	mta.loc	medium	Magic Training Arena stem; placed MTA
+loc	10746	magictraining_roof_edge	minigames/minigame_mta	mta.loc	medium	Magic Training Arena stem; placed MTA
+loc	10747	magictraining_roof_edge_mirror	minigames/minigame_mta	mta.loc	medium	Magic Training Arena stem; placed MTA
+loc	10729	magictraining_skewsteps1	minigames/minigame_mta	mta.loc	medium	Magic Training Arena stem; placed MTA
+loc	10732	magictraining_skewsteps_diag	minigames/minigame_mta	mta.loc	medium	Magic Training Arena stem; placed MTA
+loc	10739	magictraining_statue_air	minigames/minigame_mta	mta.loc	medium	Magic Training Arena stem; placed MTA
+loc	10738	magictraining_statue_water	minigames/minigame_mta	mta.loc	medium	Magic Training Arena stem; placed MTA
+loc	10736	magictraining_statue_wizard	minigames/minigame_mta	mta.loc	medium	Magic Training Arena stem; placed MTA
+loc	10737	magictraining_statue_wizard_mirror	minigames/minigame_mta	mta.loc	medium	Magic Training Arena stem; placed MTA

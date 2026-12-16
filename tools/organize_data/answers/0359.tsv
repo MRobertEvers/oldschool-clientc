@@ -42,9 +42,9 @@ enum	2173	enum_2173	stay	-	high	only unhomed struct/enum/pet owners
 enum	2174	enum_2174	stay	-	high	only unhomed struct/enum/pet owners
 enum	2175	enum_2175	stay	-	high	only unhomed struct/enum/pet owners
 enum	2176	enum_2176	stay	-	high	only unhomed struct/enum/pet owners
-enum	2193	enum_2193	interface_farming	configs/farming.enum	medium	single script folder hint
-enum	2285	enum_2285	minigames/minigame_pestcontrol	configs/pestcontrol.enum	medium	single script folder hint
-enum	2286	enum_2286	minigames/minigame_pestcontrol	configs/pestcontrol.enum	medium	single script folder hint
+enum	2193	enum_2193	interface_farming	farming.enum	medium	single script folder hint
+enum	2285	enum_2285	minigames/minigame_pestcontrol	pestcontrol.enum	medium	single script folder hint
+enum	2286	enum_2286	minigames/minigame_pestcontrol	pestcontrol.enum	medium	single script folder hint
 enum	2289	enum_2289	stay	-	high	only unhomed struct/enum/pet owners
 enum	2290	enum_2290	stay	-	high	only unhomed struct/enum/pet owners
 enum	2291	enum_2291	stay	-	high	only unhomed struct/enum/pet owners
@@ -57,7 +57,7 @@ enum	2306	enum_2306	stay	-	high	only unhomed struct/enum/pet owners
 enum	2318	enum_2318	stay	-	high	only unhomed struct/enum/pet owners
 enum	2319	enum_2319	stay	-	high	only unhomed struct/enum/pet owners
 enum	2322	enum_2322	stay	-	high	only unhomed struct/enum/pet owners
-enum	2323	enum_2323	skill_cooking	configs/cooking.enum	medium	single script folder hint
+enum	2323	enum_2323	skill_cooking	cooking.enum	medium	single script folder hint
 enum	2336	enum_2336	stay	-	high	only unhomed struct/enum/pet owners
 enum	2337	enum_2337	stay	-	high	only unhomed struct/enum/pet owners
 enum	2338	enum_2338	stay	-	high	only unhomed struct/enum/pet owners
@@ -78,7 +78,7 @@ enum	2358	enum_2358	stay	-	high	only unhomed struct/enum/pet owners
 enum	2359	enum_2359	stay	-	high	only unhomed struct/enum/pet owners
 enum	2360	enum_2360	stay	-	high	only unhomed struct/enum/pet owners
 enum	2361	enum_2361	stay	-	high	only unhomed struct/enum/pet owners
-enum	2364	enum_2364	minigames/minigame_gauntlet	configs/gauntlet.enum	high	follows owner hint
+enum	2364	enum_2364	minigames/minigame_gauntlet	gauntlet.enum	high	follows owner hint
 enum	2389	enum_2389	stay	-	high	only unhomed struct/enum/pet owners
 enum	2390	enum_2390	stay	-	high	only unhomed struct/enum/pet owners
 enum	2450	enum_2450	stay	-	high	only unhomed struct/enum/pet owners
@@ -188,7 +188,7 @@ enum	2616	enum_2616	stay	-	high	only unhomed struct/enum/pet owners
 enum	2617	enum_2617	stay	-	high	only unhomed struct/enum/pet owners
 enum	2622	enum_2622	stay	-	high	only unhomed struct/enum/pet owners
 enum	2629	enum_2629	stay	-	high	only unhomed struct/enum/pet owners
-enum	2630	enum_2630	general	configs/general.enum	medium	single script folder general
+enum	2630	enum_2630	general	general.enum	medium	single script folder general
 enum	2727	enum_2727	stay	-	high	only unhomed struct/enum/pet owners
 enum	2728	enum_2728	stay	-	high	only unhomed struct/enum/pet owners
 enum	2738	enum_2738	stay	-	high	only unhomed struct/enum/pet owners
@@ -197,15 +197,15 @@ enum	2740	enum_2740	stay	-	high	only unhomed struct/enum/pet owners
 enum	2741	enum_2741	stay	-	high	only unhomed struct/enum/pet owners
 enum	2746	enum_2746	stay	-	high	only unhomed struct/enum/pet owners
 enum	2747	enum_2747	stay	-	high	only unhomed struct/enum/pet owners
-enum	2753	enum_2753	minigames/minigame_mta	configs/mta.enum	medium	single script folder hint
-enum	2755	enum_2755	minigames/minigame_mta	configs/mta.enum	medium	single script folder hint
-enum	2756	enum_2756	minigames/minigame_mta	configs/mta.enum	medium	single script folder hint
-enum	2757	enum_2757	minigames/minigame_mta	configs/mta.enum	medium	single script folder hint
-enum	2758	enum_2758	minigames/minigame_mta	configs/mta.enum	medium	single script folder hint
-enum	2759	enum_2759	minigames/minigame_mta	configs/mta.enum	medium	single script folder hint
+enum	2753	enum_2753	minigames/minigame_mta	mta.enum	medium	single script folder hint
+enum	2755	enum_2755	minigames/minigame_mta	mta.enum	medium	single script folder hint
+enum	2756	enum_2756	minigames/minigame_mta	mta.enum	medium	single script folder hint
+enum	2757	enum_2757	minigames/minigame_mta	mta.enum	medium	single script folder hint
+enum	2758	enum_2758	minigames/minigame_mta	mta.enum	medium	single script folder hint
+enum	2759	enum_2759	minigames/minigame_mta	mta.enum	medium	single script folder hint
 enum	2760	enum_2760	stay	-	high	only unhomed struct/enum/pet owners
 enum	2766	enum_2766	stay	-	high	only unhomed struct/enum/pet owners
-enum	2767	enum_2767	minigames/minigame_deadman	configs/deadman.enum	high	used by dbrow deadman_skull_shop
+enum	2767	enum_2767	minigames/minigame_deadman	deadman.enum	high	used by dbrow deadman_skull_shop
 enum	2772	enum_2772	stay	-	high	only unhomed struct/enum/pet owners
 enum	2773	enum_2773	stay	-	high	only unhomed struct/enum/pet owners
 enum	2779	enum_2779	stay	-	high	only unhomed struct/enum/pet owners
@@ -237,7 +237,7 @@ enum	2835	enum_2835	stay	-	high	only unhomed struct/enum/pet owners
 enum	2836	enum_2836	stay	-	high	only unhomed struct/enum/pet owners
 enum	2838	enum_2838	stay	-	high	only unhomed struct/enum/pet owners
 enum	2849	enum_2849	stay	-	high	only unhomed struct/enum/pet owners
-enum	2850	enum_2850	minigames/minigame_puropuro	configs/puropuro.enum	medium	single script folder hint
+enum	2850	enum_2850	minigames/minigame_puropuro	puropuro.enum	medium	single script folder hint
 enum	2854	enum_2854	stay	-	high	only unhomed struct/enum/pet owners
 enum	2855	enum_2855	stay	-	high	only unhomed struct/enum/pet owners
 enum	2856	enum_2856	stay	-	high	only unhomed struct/enum/pet owners

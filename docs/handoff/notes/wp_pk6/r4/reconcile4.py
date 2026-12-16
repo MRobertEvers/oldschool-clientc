@@ -173,7 +173,7 @@ with open(c.HERE + "/out/folders4.tsv", "w", encoding="utf-8", newline="\n") as 
             "(both in the tree: 77 and 67 tourtrap_ records); round 4 files new tourtrap_ records to "
             "quest_desertrescue; a folder rename (touristtrap -> desertrescue) is recommended\t%d\tproposal 0550\t"
             "duplicate of quests/quest_desertrescue\n" % count["quests/quest_touristtrap"])
-    f.write("areas/area_world\tnot a place: kingdom/region map labels go to general/configs/map_labels.mapelement"
+    f.write("areas/area_world\tnot a place: kingdom/region map labels go to general/osrs243/map_labels.mapelement"
             "\t0\tanswers 0552-0555\trejected\n")
 
 with open(c.HERE + "/out/stem_rulings4.tsv", "w", encoding="utf-8", newline="\n") as f:

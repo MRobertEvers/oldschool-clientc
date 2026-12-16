@@ -1,257 +1,257 @@
 type	id	name	home_folder	home_file	confidence	reason
-loc	60416	rock_crystal01_flecked01	areas/area_prifddinas	configs/prifddinas.loc	medium	crystal rock; placed prifddinas
-loc	60417	rock_crystal01_flecked02	areas/area_prifddinas	configs/prifddinas.loc	medium	crystal rock; placed prifddinas
-loc	60418	rock_crystal01_flecked03	areas/area_prifddinas	configs/prifddinas.loc	medium	crystal rock; placed prifddinas
-loc	60419	rock_crystal01_flecked04	areas/area_prifddinas	configs/prifddinas.loc	medium	crystal rock; placed prifddinas
-loc	60420	rock_crystal01_flecked05	areas/area_prifddinas	configs/prifddinas.loc	medium	crystal rock; placed prifddinas
-loc	60415	rock_crystal02_flecked01	areas/area_prifddinas	configs/prifddinas.loc	medium	crystal rock; placed prifddinas
-loc	44083	rock_desert_01	areas/area_desert	configs/desert.loc	medium	family desert; near desert
-loc	44084	rock_desert_02	areas/area_desert	configs/desert.loc	medium	family desert; near desert
-loc	44085	rock_desert_03	areas/area_desert	configs/desert.loc	medium	family desert; near desert
-loc	44086	rock_desert_04	areas/area_desert	configs/desert.loc	medium	family desert; near desert
-loc	44087	rock_desert_05	areas/area_desert	configs/desert.loc	medium	family desert; near desert
-loc	44088	rock_desert_06	areas/area_desert	configs/desert.loc	medium	family desert; near desert
-loc	44089	rock_desert_07	areas/area_desert	configs/desert.loc	medium	family desert; near desert
-loc	44090	rock_desert_08	areas/area_desert	configs/desert.loc	medium	family desert; near desert
-loc	42511	rock_devil_default01	skill_agility	configs/agility.loc	low	near agility only; Rocks scenery
-loc	15396	poh_hall2_6	skill_construction	configs/construction.loc	high	poh stem; construction scripts
-loc	42508	rock_devil_group01	skill_agility	configs/agility.loc	low	near agility only; Rocks scenery
-loc	42509	rock_devil_group02	skill_agility	configs/agility.loc	low	near agility only; Rocks scenery
-loc	42510	rock_devil_group03	skill_agility	configs/agility.loc	low	near agility only; Rocks scenery
-loc	42512	rock_devil_lava01	skill_agility	configs/agility.loc	low	near agility only; Rocks scenery
-loc	42513	rock_devil_lava02	skill_agility	configs/agility.loc	low	near agility only; Rocks scenery
-loc	54330	rock_ice01_medium01	areas/area_tapoyauik	configs/tapoyauik.loc	medium	tapoyauik family and near
-loc	54331	rock_ice01_medium02	areas/area_tapoyauik	configs/tapoyauik.loc	medium	tapoyauik family and near
-loc	54328	rock_ice01_small01	areas/area_tapoyauik	configs/tapoyauik.loc	medium	tapoyauik family and near
-loc	54329	rock_ice01_small02	areas/area_tapoyauik	configs/tapoyauik.loc	medium	tapoyauik family and near
-loc	54335	rock_ice02_diagonal01	areas/area_tapoyauik	configs/tapoyauik.loc	medium	tapoyauik family and near
-loc	54336	rock_ice02_diagonal02	areas/area_tapoyauik	configs/tapoyauik.loc	medium	tapoyauik family and near
-loc	54337	rock_ice02_diagonal03	areas/area_tapoyauik	configs/tapoyauik.loc	medium	tapoyauik family and near
-loc	48601	wallkit_zema_city03	areas/area_stranglewood	configs/stranglewood.loc	medium	family stranglewood; near
-loc	54338	rock_ice02_diagonal04	areas/area_tapoyauik	configs/tapoyauik.loc	medium	tapoyauik family and near
-loc	54332	rock_ice02_small01	areas/area_tapoyauik	configs/tapoyauik.loc	medium	tapoyauik family and near
-loc	54333	rock_ice02_small02	areas/area_tapoyauik	configs/tapoyauik.loc	medium	tapoyauik family and near
-loc	54334	rock_ice02_small03	areas/area_tapoyauik	configs/tapoyauik.loc	medium	tapoyauik family and near
-loc	58322	rocko_boat_hull_floor_edge	general	configs/rocko.loc	low	rocko kit scenery; near general
-loc	58323	rocko_boat_hull_floor_edge_mirror	general	configs/rocko.loc	low	rocko kit scenery; near general
-loc	58305	rocko_bubbles	quests/quest_recipefordisaster	configs/recipefordisaster.loc	medium	anim 100_pirate_bubbles; names RFD
-loc	58296	rocko_cavewall_face1	general	configs/rocko.loc	low	rocko kit scenery; near general
-loc	58295	rocko_cavewall_top	general	configs/rocko.loc	low	rocko kit scenery; near general
-loc	58357	rocko_coral_disc_corner1	general	configs/rocko.loc	low	rocko kit scenery; near general
-loc	36420	crystal_tower_top_roof_e2	areas/area_prifddinas	configs/prifddinas.loc	high	family prifddinas; near same
-loc	58358	rocko_coral_disc_corner2	general	configs/rocko.loc	low	rocko kit scenery; near general
-loc	58359	rocko_coral_disc_inverse	general	configs/rocko.loc	low	rocko kit scenery; near general
-loc	58362	rocko_coral_disc_rock1	general	configs/rocko.loc	low	rocko kit scenery; near general
-loc	58363	rocko_coral_disc_rock2	general	configs/rocko.loc	low	rocko kit scenery; near general
-loc	58355	rocko_coral_disc_side1	general	configs/rocko.loc	low	rocko kit scenery; near general
-loc	58356	rocko_coral_disc_side2	general	configs/rocko.loc	low	rocko kit scenery; near general
-loc	58360	rocko_coral_disc_top1	general	configs/rocko.loc	low	rocko kit scenery; near general
-loc	58361	rocko_coral_disc_top3	general	configs/rocko.loc	low	rocko kit scenery; near general
-loc	55353	poh_aldarin_portal	skill_construction	configs/construction.loc	high	poh stem; construction scripts
-loc	58341	rocko_coral_elk_corner1	general	configs/rocko.loc	low	rocko kit scenery; near general
-loc	58342	rocko_coral_elk_corner2	general	configs/rocko.loc	low	rocko kit scenery; near general
-loc	58343	rocko_coral_elk_inverse	general	configs/rocko.loc	low	rocko kit scenery; near general
-loc	58344	rocko_coral_elk_rock1	general	configs/rocko.loc	low	rocko kit scenery; near general
-loc	58345	rocko_coral_elk_rock2	general	configs/rocko.loc	low	rocko kit scenery; near general
-loc	58339	rocko_coral_elk_side1	general	configs/rocko.loc	low	rocko kit scenery; near general
-loc	58340	rocko_coral_elk_side2	general	configs/rocko.loc	low	rocko kit scenery; near general
-loc	58348	rocko_coral_lace_corner1	general	configs/rocko.loc	low	rocko kit scenery; near general
-loc	58349	rocko_coral_lace_corner2	general	configs/rocko.loc	low	rocko kit scenery; near general
-loc	58350	rocko_coral_lace_inverse	general	configs/rocko.loc	low	rocko kit scenery; near general
-loc	58353	rocko_coral_lace_rock1	general	configs/rocko.loc	low	rocko kit scenery; near general
-loc	58354	rocko_coral_lace_rock2	general	configs/rocko.loc	low	rocko kit scenery; near general
-loc	58346	rocko_coral_lace_side1	general	configs/rocko.loc	low	rocko kit scenery; near general
-loc	58347	rocko_coral_lace_side2	general	configs/rocko.loc	low	rocko kit scenery; near general
-loc	58351	rocko_coral_lace_top2	general	configs/rocko.loc	low	rocko kit scenery; near general
-loc	58352	rocko_coral_lace_top3	general	configs/rocko.loc	low	rocko kit scenery; near general
-loc	58333	rocko_coral_plain_corner1	general	configs/rocko.loc	low	rocko kit scenery; near general
-loc	58334	rocko_coral_plain_corner2	general	configs/rocko.loc	low	rocko kit scenery; near general
-loc	58335	rocko_coral_plain_inverse	general	configs/rocko.loc	low	rocko kit scenery; near general
-loc	58337	rocko_coral_plain_rock1	general	configs/rocko.loc	low	rocko kit scenery; near general
-loc	58338	rocko_coral_plain_rock2	general	configs/rocko.loc	low	rocko kit scenery; near general
-loc	58331	rocko_coral_plain_side1	general	configs/rocko.loc	low	rocko kit scenery; near general
-loc	58332	rocko_coral_plain_side2	general	configs/rocko.loc	low	rocko kit scenery; near general
-loc	58336	rocko_coral_plain_top3	general	configs/rocko.loc	low	rocko kit scenery; near general
-loc	58804	rosewood_tree_9_dead	skill_farming	configs/farming.loc	high	farming tree patch; ops Clear/Prune
-loc	58366	rocko_coral_tube_corner1	general	configs/rocko.loc	low	rocko kit scenery; near general
-loc	58367	rocko_coral_tube_corner2	general	configs/rocko.loc	low	rocko kit scenery; near general
-loc	58368	rocko_coral_tube_inverse	general	configs/rocko.loc	low	rocko kit scenery; near general
-loc	58369	rocko_coral_tube_rock1	general	configs/rocko.loc	low	rocko kit scenery; near general
-loc	58370	rocko_coral_tube_rock2	general	configs/rocko.loc	low	rocko kit scenery; near general
-loc	58364	rocko_coral_tube_side1	general	configs/rocko.loc	low	rocko kit scenery; near general
-loc	58365	rocko_coral_tube_side2	general	configs/rocko.loc	low	rocko kit scenery; near general
-loc	58401	rocko_cutscene_ship_arrows01	quests/quest_pryingtimes	configs/pryingtimes.loc	low	rocko cutscene ship; near pryingtimes
-loc	58402	rocko_cutscene_ship_arrows02	quests/quest_pryingtimes	configs/pryingtimes.loc	low	rocko cutscene ship; near pryingtimes
-loc	58398	rocko_cutscene_ship_bottom02	quests/quest_pryingtimes	configs/pryingtimes.loc	low	rocko cutscene ship; near pryingtimes
-loc	58399	rocko_cutscene_ship_bottom03	quests/quest_pryingtimes	configs/pryingtimes.loc	low	rocko cutscene ship; near pryingtimes
-loc	58376	rocko_cutscene_ship_floor01	quests/quest_pryingtimes	configs/pryingtimes.loc	low	rocko cutscene ship; near pryingtimes
-loc	58378	rocko_cutscene_ship_floor04	quests/quest_pryingtimes	configs/pryingtimes.loc	low	rocko cutscene ship; near pryingtimes
-loc	58379	rocko_cutscene_ship_floor05	quests/quest_pryingtimes	configs/pryingtimes.loc	low	rocko cutscene ship; near pryingtimes
-loc	58380	rocko_cutscene_ship_floor06	quests/quest_pryingtimes	configs/pryingtimes.loc	low	rocko cutscene ship; near pryingtimes
-loc	58381	rocko_cutscene_ship_floor07	quests/quest_pryingtimes	configs/pryingtimes.loc	low	rocko cutscene ship; near pryingtimes
-loc	58384	rocko_cutscene_ship_floor08	quests/quest_pryingtimes	configs/pryingtimes.loc	low	rocko cutscene ship; near pryingtimes
-loc	58385	rocko_cutscene_ship_floor10	quests/quest_pryingtimes	configs/pryingtimes.loc	low	rocko cutscene ship; near pryingtimes
-loc	58382	rocko_cutscene_ship_floor07_mirror	quests/quest_pryingtimes	configs/pryingtimes.loc	low	rocko cutscene ship; near pryingtimes
-loc	58388	rocko_cutscene_ship_mast01	quests/quest_pryingtimes	configs/pryingtimes.loc	low	rocko cutscene ship; near pryingtimes
-loc	58383	rocko_cutscene_ship_railing01	quests/quest_pryingtimes	configs/pryingtimes.loc	low	rocko cutscene ship; near pryingtimes
-loc	58386	rocko_cutscene_ship_railing02	quests/quest_pryingtimes	configs/pryingtimes.loc	low	rocko cutscene ship; near pryingtimes
-loc	58387	rocko_cutscene_ship_railing05	quests/quest_pryingtimes	configs/pryingtimes.loc	low	rocko cutscene ship; near pryingtimes
-loc	58396	rocko_cutscene_ship_seabox01	quests/quest_pryingtimes	configs/pryingtimes.loc	low	rocko cutscene ship; near pryingtimes
-loc	58392	rocko_cutscene_ship_skybox01	quests/quest_pryingtimes	configs/pryingtimes.loc	low	rocko cutscene ship; near pryingtimes
-loc	58393	rocko_cutscene_ship_skybox02	quests/quest_pryingtimes	configs/pryingtimes.loc	low	rocko cutscene ship; near pryingtimes
-loc	58394	rocko_cutscene_ship_skybox03	quests/quest_pryingtimes	configs/pryingtimes.loc	low	rocko cutscene ship; near pryingtimes
-loc	58395	rocko_cutscene_ship_skybox04	quests/quest_pryingtimes	configs/pryingtimes.loc	low	rocko cutscene ship; near pryingtimes
-loc	58397	rocko_cutscene_ship_skybox_ultra	quests/quest_pryingtimes	configs/pryingtimes.loc	low	rocko cutscene ship; near pryingtimes
-loc	58390	rocko_cutscene_ship_stairs01	quests/quest_pryingtimes	configs/pryingtimes.loc	low	rocko cutscene ship; near pryingtimes
-loc	58389	rocko_cutscene_ship_steering01	quests/quest_pryingtimes	configs/pryingtimes.loc	low	rocko cutscene ship; near pryingtimes
-loc	58400	rocko_cutscene_ship_treasure_chest01	quests/quest_pryingtimes	configs/pryingtimes.loc	low	rocko cutscene ship; near pryingtimes
-loc	58391	rocko_cutscene_ship_wall01	quests/quest_pryingtimes	configs/pryingtimes.loc	low	rocko cutscene ship; near pryingtimes
-loc	58330	rocko_kelp	sailing	configs/sailing.loc	low	kelp anim; sailing user
-loc	58255	rocko_prison_ground_rocks01	general	configs/rocko.loc	low	rocko kit scenery; near general
-loc	58256	rocko_prison_ground_rocks02	general	configs/rocko.loc	low	rocko kit scenery; near general
-loc	58257	rocko_prison_ground_rocks03	general	configs/rocko.loc	low	rocko kit scenery; near general
-loc	58372	rocko_prison_pier	general	configs/rocko.loc	low	rocko kit scenery; near general
-loc	58258	rocko_rock_kit_1x1_01	general	configs/rocko.loc	low	rocko kit scenery; near general
-loc	58262	rocko_rock_kit_1x1_03	general	configs/rocko.loc	low	rocko kit scenery; near general
-loc	58259	rocko_rock_kit_1x1_01_icon	general	configs/rocko.loc	low	rocko kit scenery; near general
-loc	58261	rocko_rock_kit_1x1_02_icon	general	configs/rocko.loc	low	rocko kit scenery; near general
-loc	58263	rocko_rock_kit_1x1_03_icon	general	configs/rocko.loc	low	rocko kit scenery; near general
-loc	58264	rocko_rock_kit_3x3_a_01	general	configs/rocko.loc	low	rocko kit scenery; near general
-loc	58265	rocko_rock_kit_3x3_a_02	general	configs/rocko.loc	low	rocko kit scenery; near general
-loc	58266	rocko_rock_kit_3x3_a_03	general	configs/rocko.loc	low	rocko kit scenery; near general
-loc	58267	rocko_rock_kit_3x3_a_04	general	configs/rocko.loc	low	rocko kit scenery; near general
-loc	58268	rocko_rock_kit_3x3_a_05	general	configs/rocko.loc	low	rocko kit scenery; near general
-loc	58269	rocko_rock_kit_3x3_a_06	general	configs/rocko.loc	low	rocko kit scenery; near general
-loc	58270	rocko_rock_kit_3x3_a_07	general	configs/rocko.loc	low	rocko kit scenery; near general
-loc	58271	rocko_rock_kit_3x3_a_08	general	configs/rocko.loc	low	rocko kit scenery; near general
-loc	58310	rocko_water_rock_kit_1x1_01	general	configs/rocko.loc	low	rocko kit scenery; near general
-loc	58311	rocko_water_rock_kit_1x1_02	general	configs/rocko.loc	low	rocko kit scenery; near general
-loc	58312	rocko_water_rock_kit_1x1_03	general	configs/rocko.loc	low	rocko kit scenery; near general
-loc	58306	rocko_water_rock_kit_2x2_a_01	general	configs/rocko.loc	low	rocko kit scenery; near general
-loc	58307	rocko_water_rock_kit_2x2_a_02	general	configs/rocko.loc	low	rocko kit scenery; near general
-loc	58308	rocko_water_rock_kit_2x2_a_03	general	configs/rocko.loc	low	rocko kit scenery; near general
-loc	58309	rocko_water_rock_kit_2x2_a_04	general	configs/rocko.loc	low	rocko kit scenery; near general
-loc	58313	rocko_water_rock_kit_3x3_b_01	general	configs/rocko.loc	low	rocko kit scenery; near general
-loc	58314	rocko_water_rock_kit_3x3_b_02	general	configs/rocko.loc	low	rocko kit scenery; near general
-loc	58315	rocko_water_rock_kit_3x3_b_03	general	configs/rocko.loc	low	rocko kit scenery; near general
-loc	58316	rocko_water_rock_kit_3x3_b_04	general	configs/rocko.loc	low	rocko kit scenery; near general
-loc	58317	rocko_water_rock_kit_3x3_b_05	general	configs/rocko.loc	low	rocko kit scenery; near general
-loc	58318	rocko_water_rock_kit_3x3_b_06	general	configs/rocko.loc	low	rocko kit scenery; near general
-loc	58319	rocko_water_rock_kit_3x3_b_07	general	configs/rocko.loc	low	rocko kit scenery; near general
-loc	58320	rocko_water_rock_kit_3x3_b_08	general	configs/rocko.loc	low	rocko kit scenery; near general
-loc	58321	rocko_water_rock_kit_3x3_b_09	general	configs/rocko.loc	low	rocko kit scenery; near general
-loc	42372	rocks_searock_bare01	general	configs/searock.loc	low	sea rock scenery; near general
-loc	42374	rocks_searock_bare02	general	configs/searock.loc	low	sea rock scenery; near general
-loc	42376	rocks_searock_bare03	general	configs/searock.loc	low	sea rock scenery; near general
-loc	42371	rocks_searock_seaweed01	general	configs/searock.loc	low	sea rock scenery; near general
-loc	42373	rocks_searock_seaweed02	general	configs/searock.loc	low	sea rock scenery; near general
-loc	42375	rocks_searock_seaweed03	general	configs/searock.loc	low	sea rock scenery; near general
-loc	46797	rockslide5_oasis	areas/area_desert	configs/desert.loc	medium	family desert; near desert
-loc	46798	rockslide6_oasis	areas/area_desert	configs/desert.loc	medium	family desert; near desert
-loc	47363	rockslide_cliff02_soil01	general	configs/rockslide.loc	low	rockslide scenery; near general
-loc	47364	rockslide_cliff02_soil02	general	configs/rockslide.loc	low	rockslide scenery; near general
-loc	47365	rockslide_cliff02_soil03	general	configs/rockslide.loc	low	rockslide scenery; near general
-loc	7201	roguesden_cavewall_top5	minigames/minigame_roguesden	configs/roguesden.loc	high	stem roguesden
-loc	7202	roguesden_cavewall_top_higher	minigames/minigame_roguesden	configs/roguesden.loc	high	stem roguesden
-loc	7215	roguesden_wall_missing_brick	minigames/minigame_roguesden	configs/roguesden.loc	high	stem roguesden
-loc	7238	roguesden_walldecor_safe_open	minigames/minigame_roguesden	configs/roguesden.loc	high	stem roguesden
-loc	5660	roofedgeoutsidewall_al	general	configs/roof.loc	low	generic roof kit; near general
-loc	5684	roofedgeoutsidewall_al_greyslate	general	configs/roof.loc	low	generic roof kit; near general
-loc	5706	roofedgeoutsidewall_al_thatched	general	configs/roof.loc	low	generic roof kit; near general
-loc	5661	roofedgeoutsidewall_ar	general	configs/roof.loc	low	generic roof kit; near general
-loc	5685	roofedgeoutsidewall_ar_greyslate	general	configs/roof.loc	low	generic roof kit; near general
-loc	5707	roofedgeoutsidewall_ar_thatched	general	configs/roof.loc	low	generic roof kit; near general
-loc	5658	roofedgeoutsidewalll	general	configs/roof.loc	low	generic roof kit; near general
-loc	5682	roofedgeoutsidewalll_greyslate	general	configs/roof.loc	low	generic roof kit; near general
-loc	5659	roofedgeoutsidewallr	general	configs/roof.loc	low	generic roof kit; near general
-loc	5683	roofedgeoutsidewallr_greyslate	general	configs/roof.loc	low	generic roof kit; near general
-loc	52498	roofkit_colosseum_emperor01	areas/area_varlamore	configs/varlamore.loc	medium	varlamore kit stem; near varlamore
-loc	52499	roofkit_colosseum_emperor02	areas/area_varlamore	configs/varlamore.loc	medium	varlamore kit stem; near varlamore
-loc	52500	roofkit_colosseum_emperor03	areas/area_varlamore	configs/varlamore.loc	medium	varlamore kit stem; near varlamore
-loc	52501	roofkit_colosseum_emperor04	areas/area_varlamore	configs/varlamore.loc	medium	varlamore kit stem; near varlamore
-loc	61889	roofkit_sangvesti01_broken01_m	areas/area_vampyrium	configs/vampyrium.loc	medium	sangvesti/jovkai stem; near vampyrium
-loc	61891	roofkit_sangvesti01_broken02_m	areas/area_vampyrium	configs/vampyrium.loc	medium	sangvesti/jovkai stem; near vampyrium
-loc	61893	roofkit_sangvesti01_broken03_m	areas/area_vampyrium	configs/vampyrium.loc	medium	sangvesti/jovkai stem; near vampyrium
-loc	57413	roofkit_talkasti01_roof01_corner01	areas/area_varlamore	configs/varlamore.loc	medium	varlamore kit stem; near varlamore
-loc	5655	roofoutsidewall_a	general	configs/roof.loc	low	generic roof kit; near general
-loc	5679	roofoutsidewall_a_greyslate	general	configs/roof.loc	low	generic roof kit; near general
-loc	5703	roofoutsidewall_a_thatched	general	configs/roof.loc	low	generic roof kit; near general
-loc	5656	roofoutsidewall_al	general	configs/roof.loc	low	generic roof kit; near general
-loc	5680	roofoutsidewall_al_greyslate	general	configs/roof.loc	low	generic roof kit; near general
-loc	5704	roofoutsidewall_al_thatched	general	configs/roof.loc	low	generic roof kit; near general
-loc	5657	roofoutsidewall_ar	general	configs/roof.loc	low	generic roof kit; near general
-loc	5681	roofoutsidewall_ar_greyslate	general	configs/roof.loc	low	generic roof kit; near general
-loc	21004	peng_steam_pipe01	quests/quest_coldwar	configs/coldwar.loc	high	family peng coldwar; near
-loc	5705	roofoutsidewall_ar_thatched	general	configs/roof.loc	low	generic roof kit; near general
-loc	1932	roofoutsidewallr_thatched	general	configs/roof.loc	low	generic roof kit; near general
-loc	39634	rooftop_footprints_diagonal_falloff_l_brown	skill_agility	configs/agility.loc	high	rooftop course stem; near agility
-loc	39635	rooftop_seers_footstep	skill_agility	configs/agility.loc	high	rooftop course stem; near agility
-loc	39636	rooftop_seers_footstep_diagonal	skill_agility	configs/agility.loc	high	rooftop course stem; near agility
-loc	14893	rooftops_canifis_tightrope_end	skill_agility	configs/agility.loc	high	rooftop course stem; near agility
-loc	14906	rooftops_falador_tightrope_fordiagonal	skill_agility	configs/agility.loc	high	rooftop course stem; near agility
-loc	15220	royal_ropeswing_end	quests/quest_royaltrouble	configs/royaltrouble.loc	medium	stem royal; near royaltrouble
-loc	15221	royal_ropeswing_end_mirror	quests/quest_royaltrouble	configs/royaltrouble.loc	medium	stem royal; near royaltrouble
-loc	1062	rpdtsign	general	configs/sign.loc	low	sign scenery; near mixed
-loc	9164	rugmiddle_dark_red	general	configs/rug.loc	low	rug scenery; near general
-loc	11925	runestonebarriers	skill_mining	configs/mining.loc	low	near mining; placed 45_75
-loc	1885	runetemple	skill_runecraft	configs/runecraft.loc	high	runecraft temple; near runecraft
-loc	1887	runetemple_altar_new	skill_runecraft	configs/runecraft.loc	high	runecraft temple; near runecraft
-loc	1888	runetemple_altar_old	skill_runecraft	configs/runecraft.loc	high	runecraft temple; near runecraft
-loc	1884	runetemple_ruined	skill_runecraft	configs/runecraft.loc	high	runecraft temple; near runecraft
-loc	61318	safalaan_blood_rain	quests/quest_sinsofthefather	configs/sinsofthefather.loc	high	names sinsofthefather; near
-loc	29410	sage_cage	seasonal	configs/seasonal.loc	low	near seasonal; Gibbet
-loc	265	sail1_l	general	configs/ship.loc	low	ship parts; near general
-loc	266	sail1_r	general	configs/ship.loc	low	ship parts; near general
-loc	267	sail2_l	general	configs/ship.loc	low	ship parts; near general
-loc	268	sail2_r	general	configs/ship.loc	low	ship parts; near general
-loc	2374	samplecupboardopen	quests/quest_itexam	configs/itexam.loc	medium	sample cupboard; near itexam
-loc	2373	samplecupboardshut	quests/quest_itexam	configs/itexam.loc	medium	sample cupboard; near itexam
-loc	728	sand_detail1	general	configs/sand.loc	medium	scenery in many areas
-loc	729	sand_detail2	general	configs/sand.loc	medium	scenery in many areas
-loc	730	sand_detail3	general	configs/sand.loc	medium	scenery in many areas
-loc	20989	sandpit_icon	general	configs/sandpit.loc	low	icon in many areas
-loc	61036	sangvesti01_shield01	areas/area_vampyrium	configs/vampyrium.loc	medium	sangvesti/jovkai stem; near vampyrium
-loc	61809	sangvesti_pub_barrel_1	areas/area_vampyrium	configs/vampyrium.loc	medium	sangvesti/jovkai stem; near vampyrium
-loc	61810	sangvesti_pub_barrel_2	areas/area_vampyrium	configs/vampyrium.loc	medium	sangvesti/jovkai stem; near vampyrium
-loc	61811	sangvesti_pub_barrel_3	areas/area_vampyrium	configs/vampyrium.loc	medium	sangvesti/jovkai stem; near vampyrium
-loc	34895	sarachnis_web	minigames/minigame_sarachnis	configs/sarachnis.loc	medium	stem sarachnis
-loc	9456	sarim_shipfloor_sunk	areas/port_sarim	configs/port_sarim.loc	medium	sarim stem; near port_sarim
-loc	9450	sarim_shiphigherwall_back	areas/port_sarim	configs/port_sarim.loc	medium	sarim stem; near port_sarim
-loc	9451	sarim_shiphigherwall_backedgel	areas/port_sarim	configs/port_sarim.loc	medium	sarim stem; near port_sarim
-loc	9452	sarim_shiphigherwall_backedger	areas/port_sarim	configs/port_sarim.loc	medium	sarim stem; near port_sarim
-loc	9449	sarim_shiphigherwall_low	areas/port_sarim	configs/port_sarim.loc	medium	sarim stem; near port_sarim
-loc	9444	sarim_shiphull	areas/port_sarim	configs/port_sarim.loc	medium	sarim stem; near port_sarim
-loc	9445	sarim_shiphull+porthole	areas/port_sarim	configs/port_sarim.loc	medium	sarim stem; near port_sarim
-loc	9446	sarim_shiphull_cannon_open	areas/port_sarim	configs/port_sarim.loc	medium	sarim stem; near port_sarim
-loc	9448	sarim_shiprail	areas/port_sarim	configs/port_sarim.loc	medium	sarim stem; near port_sarim
-loc	14286	sarim_shiprail_lowered_for_gangplank	areas/port_sarim	configs/port_sarim.loc	low	sarim stem; near pestcontrol
-loc	50392	scab_dungeon_pile_dung01	quests/quest_curseofarrav	configs/curseofarrav.loc	medium	scab dungeon; near curseofarrav
-loc	50393	scab_dungeon_pile_dung02	quests/quest_curseofarrav	configs/curseofarrav.loc	medium	scab dungeon; near curseofarrav
-loc	50394	scab_dungeon_pile_dung03	quests/quest_curseofarrav	configs/curseofarrav.loc	medium	scab dungeon; near curseofarrav
-loc	50395	scab_dungeon_pile_dung04	quests/quest_curseofarrav	configs/curseofarrav.loc	medium	scab dungeon; near curseofarrav
-loc	50396	scab_dungeon_pile_dung05	quests/quest_curseofarrav	configs/curseofarrav.loc	medium	scab dungeon; near curseofarrav
-loc	50389	scab_dungeon_pile_dung_ground01	quests/quest_curseofarrav	configs/curseofarrav.loc	medium	scab dungeon; near curseofarrav
-loc	50390	scab_dungeon_pile_dung_ground02	quests/quest_curseofarrav	configs/curseofarrav.loc	medium	scab dungeon; near curseofarrav
-loc	50391	scab_dungeon_pile_dung_ground03	quests/quest_curseofarrav	configs/curseofarrav.loc	medium	scab dungeon; near curseofarrav
-loc	44149	scaffold_wooden01_retaining01	areas/area_desert	configs/desert.loc	medium	family desert; near desert
-loc	44155	scaffold_wooden01_retaining07	areas/area_desert	configs/desert.loc	medium	family desert; near desert
-loc	41634	scotia_wood01_default	areas/area_clan_hall	configs/clan_hall.loc	low	near clan_hall only
-loc	60971	scroll_sangvesti01_default01	areas/area_vampyrium	configs/vampyrium.loc	medium	sangvesti/jovkai stem; near vampyrium
-loc	12456	seabed2_cavewall_face1	areas/area_falador	configs/falador.loc	low	near falador; placed 46_148
-loc	12457	seabed2_cavewall_top	areas/area_falador	configs/falador.loc	low	near falador; placed 46_148
-loc	12464	seabed3_cavewall_above_caveentrancel	areas/area_falador	configs/falador.loc	low	near falador; placed 46_148
-loc	12465	seabed3_cavewall_above_caveentrancer	areas/area_falador	configs/falador.loc	low	near falador; placed 46_148
-loc	12458	seabed3_cavewall_face1	areas/area_falador	configs/falador.loc	low	near falador; placed 46_148
-loc	12459	seabed3_cavewall_top	areas/area_falador	configs/falador.loc	low	near falador; placed 46_148
-loc	12454	seabed_cavewall_face1	areas/area_falador	configs/falador.loc	low	near falador; placed 46_148
-loc	12455	seabed_cavewall_top	areas/area_falador	configs/falador.loc	low	near falador; placed 46_148
-loc	38690	sepulchre_bridge_edge_01	minigames/minigame_sepulchre	configs/sepulchre.loc	high	stem sepulchre; near
-loc	38691	sepulchre_bridge_edge_01_m	minigames/minigame_sepulchre	configs/sepulchre.loc	high	stem sepulchre; near
-loc	38692	sepulchre_bridge_edge_dk_01	minigames/minigame_sepulchre	configs/sepulchre.loc	high	stem sepulchre; near
-loc	38693	sepulchre_bridge_edge_dk_01_m	minigames/minigame_sepulchre	configs/sepulchre.loc	high	stem sepulchre; near
-loc	38698	sepulchre_cave_tall	minigames/minigame_sepulchre	configs/sepulchre.loc	high	stem sepulchre; near
-loc	38699	sepulchre_cave_tall_top	minigames/minigame_sepulchre	configs/sepulchre.loc	high	stem sepulchre; near
-loc	38706	sepulchre_falloff	minigames/minigame_sepulchre	configs/sepulchre.loc	high	stem sepulchre; near
-loc	38709	sepulchre_falloff_block	minigames/minigame_sepulchre	configs/sepulchre.loc	high	stem sepulchre; near
-loc	38713	sepulchre_falloff_corner	minigames/minigame_sepulchre	configs/sepulchre.loc	high	stem sepulchre; near
-loc	38707	sepulchre_falloff_dk	minigames/minigame_sepulchre	configs/sepulchre.loc	high	stem sepulchre; near
+loc	60416	rock_crystal01_flecked01	areas/area_prifddinas	prifddinas.loc	medium	crystal rock; placed prifddinas
+loc	60417	rock_crystal01_flecked02	areas/area_prifddinas	prifddinas.loc	medium	crystal rock; placed prifddinas
+loc	60418	rock_crystal01_flecked03	areas/area_prifddinas	prifddinas.loc	medium	crystal rock; placed prifddinas
+loc	60419	rock_crystal01_flecked04	areas/area_prifddinas	prifddinas.loc	medium	crystal rock; placed prifddinas
+loc	60420	rock_crystal01_flecked05	areas/area_prifddinas	prifddinas.loc	medium	crystal rock; placed prifddinas
+loc	60415	rock_crystal02_flecked01	areas/area_prifddinas	prifddinas.loc	medium	crystal rock; placed prifddinas
+loc	44083	rock_desert_01	areas/area_desert	desert.loc	medium	family desert; near desert
+loc	44084	rock_desert_02	areas/area_desert	desert.loc	medium	family desert; near desert
+loc	44085	rock_desert_03	areas/area_desert	desert.loc	medium	family desert; near desert
+loc	44086	rock_desert_04	areas/area_desert	desert.loc	medium	family desert; near desert
+loc	44087	rock_desert_05	areas/area_desert	desert.loc	medium	family desert; near desert
+loc	44088	rock_desert_06	areas/area_desert	desert.loc	medium	family desert; near desert
+loc	44089	rock_desert_07	areas/area_desert	desert.loc	medium	family desert; near desert
+loc	44090	rock_desert_08	areas/area_desert	desert.loc	medium	family desert; near desert
+loc	42511	rock_devil_default01	skill_agility	agility.loc	low	near agility only; Rocks scenery
+loc	15396	poh_hall2_6	skill_construction	construction.loc	high	poh stem; construction scripts
+loc	42508	rock_devil_group01	skill_agility	agility.loc	low	near agility only; Rocks scenery
+loc	42509	rock_devil_group02	skill_agility	agility.loc	low	near agility only; Rocks scenery
+loc	42510	rock_devil_group03	skill_agility	agility.loc	low	near agility only; Rocks scenery
+loc	42512	rock_devil_lava01	skill_agility	agility.loc	low	near agility only; Rocks scenery
+loc	42513	rock_devil_lava02	skill_agility	agility.loc	low	near agility only; Rocks scenery
+loc	54330	rock_ice01_medium01	areas/area_tapoyauik	tapoyauik.loc	medium	tapoyauik family and near
+loc	54331	rock_ice01_medium02	areas/area_tapoyauik	tapoyauik.loc	medium	tapoyauik family and near
+loc	54328	rock_ice01_small01	areas/area_tapoyauik	tapoyauik.loc	medium	tapoyauik family and near
+loc	54329	rock_ice01_small02	areas/area_tapoyauik	tapoyauik.loc	medium	tapoyauik family and near
+loc	54335	rock_ice02_diagonal01	areas/area_tapoyauik	tapoyauik.loc	medium	tapoyauik family and near
+loc	54336	rock_ice02_diagonal02	areas/area_tapoyauik	tapoyauik.loc	medium	tapoyauik family and near
+loc	54337	rock_ice02_diagonal03	areas/area_tapoyauik	tapoyauik.loc	medium	tapoyauik family and near
+loc	48601	wallkit_zema_city03	areas/area_stranglewood	stranglewood.loc	medium	family stranglewood; near
+loc	54338	rock_ice02_diagonal04	areas/area_tapoyauik	tapoyauik.loc	medium	tapoyauik family and near
+loc	54332	rock_ice02_small01	areas/area_tapoyauik	tapoyauik.loc	medium	tapoyauik family and near
+loc	54333	rock_ice02_small02	areas/area_tapoyauik	tapoyauik.loc	medium	tapoyauik family and near
+loc	54334	rock_ice02_small03	areas/area_tapoyauik	tapoyauik.loc	medium	tapoyauik family and near
+loc	58322	rocko_boat_hull_floor_edge	general	rocko.loc	low	rocko kit scenery; near general
+loc	58323	rocko_boat_hull_floor_edge_mirror	general	rocko.loc	low	rocko kit scenery; near general
+loc	58305	rocko_bubbles	quests/quest_recipefordisaster	recipefordisaster.loc	medium	anim 100_pirate_bubbles; names RFD
+loc	58296	rocko_cavewall_face1	general	rocko.loc	low	rocko kit scenery; near general
+loc	58295	rocko_cavewall_top	general	rocko.loc	low	rocko kit scenery; near general
+loc	58357	rocko_coral_disc_corner1	general	rocko.loc	low	rocko kit scenery; near general
+loc	36420	crystal_tower_top_roof_e2	areas/area_prifddinas	prifddinas.loc	high	family prifddinas; near same
+loc	58358	rocko_coral_disc_corner2	general	rocko.loc	low	rocko kit scenery; near general
+loc	58359	rocko_coral_disc_inverse	general	rocko.loc	low	rocko kit scenery; near general
+loc	58362	rocko_coral_disc_rock1	general	rocko.loc	low	rocko kit scenery; near general
+loc	58363	rocko_coral_disc_rock2	general	rocko.loc	low	rocko kit scenery; near general
+loc	58355	rocko_coral_disc_side1	general	rocko.loc	low	rocko kit scenery; near general
+loc	58356	rocko_coral_disc_side2	general	rocko.loc	low	rocko kit scenery; near general
+loc	58360	rocko_coral_disc_top1	general	rocko.loc	low	rocko kit scenery; near general
+loc	58361	rocko_coral_disc_top3	general	rocko.loc	low	rocko kit scenery; near general
+loc	55353	poh_aldarin_portal	skill_construction	construction.loc	high	poh stem; construction scripts
+loc	58341	rocko_coral_elk_corner1	general	rocko.loc	low	rocko kit scenery; near general
+loc	58342	rocko_coral_elk_corner2	general	rocko.loc	low	rocko kit scenery; near general
+loc	58343	rocko_coral_elk_inverse	general	rocko.loc	low	rocko kit scenery; near general
+loc	58344	rocko_coral_elk_rock1	general	rocko.loc	low	rocko kit scenery; near general
+loc	58345	rocko_coral_elk_rock2	general	rocko.loc	low	rocko kit scenery; near general
+loc	58339	rocko_coral_elk_side1	general	rocko.loc	low	rocko kit scenery; near general
+loc	58340	rocko_coral_elk_side2	general	rocko.loc	low	rocko kit scenery; near general
+loc	58348	rocko_coral_lace_corner1	general	rocko.loc	low	rocko kit scenery; near general
+loc	58349	rocko_coral_lace_corner2	general	rocko.loc	low	rocko kit scenery; near general
+loc	58350	rocko_coral_lace_inverse	general	rocko.loc	low	rocko kit scenery; near general
+loc	58353	rocko_coral_lace_rock1	general	rocko.loc	low	rocko kit scenery; near general
+loc	58354	rocko_coral_lace_rock2	general	rocko.loc	low	rocko kit scenery; near general
+loc	58346	rocko_coral_lace_side1	general	rocko.loc	low	rocko kit scenery; near general
+loc	58347	rocko_coral_lace_side2	general	rocko.loc	low	rocko kit scenery; near general
+loc	58351	rocko_coral_lace_top2	general	rocko.loc	low	rocko kit scenery; near general
+loc	58352	rocko_coral_lace_top3	general	rocko.loc	low	rocko kit scenery; near general
+loc	58333	rocko_coral_plain_corner1	general	rocko.loc	low	rocko kit scenery; near general
+loc	58334	rocko_coral_plain_corner2	general	rocko.loc	low	rocko kit scenery; near general
+loc	58335	rocko_coral_plain_inverse	general	rocko.loc	low	rocko kit scenery; near general
+loc	58337	rocko_coral_plain_rock1	general	rocko.loc	low	rocko kit scenery; near general
+loc	58338	rocko_coral_plain_rock2	general	rocko.loc	low	rocko kit scenery; near general
+loc	58331	rocko_coral_plain_side1	general	rocko.loc	low	rocko kit scenery; near general
+loc	58332	rocko_coral_plain_side2	general	rocko.loc	low	rocko kit scenery; near general
+loc	58336	rocko_coral_plain_top3	general	rocko.loc	low	rocko kit scenery; near general
+loc	58804	rosewood_tree_9_dead	skill_farming	farming.loc	high	farming tree patch; ops Clear/Prune
+loc	58366	rocko_coral_tube_corner1	general	rocko.loc	low	rocko kit scenery; near general
+loc	58367	rocko_coral_tube_corner2	general	rocko.loc	low	rocko kit scenery; near general
+loc	58368	rocko_coral_tube_inverse	general	rocko.loc	low	rocko kit scenery; near general
+loc	58369	rocko_coral_tube_rock1	general	rocko.loc	low	rocko kit scenery; near general
+loc	58370	rocko_coral_tube_rock2	general	rocko.loc	low	rocko kit scenery; near general
+loc	58364	rocko_coral_tube_side1	general	rocko.loc	low	rocko kit scenery; near general
+loc	58365	rocko_coral_tube_side2	general	rocko.loc	low	rocko kit scenery; near general
+loc	58401	rocko_cutscene_ship_arrows01	quests/quest_pryingtimes	pryingtimes.loc	low	rocko cutscene ship; near pryingtimes
+loc	58402	rocko_cutscene_ship_arrows02	quests/quest_pryingtimes	pryingtimes.loc	low	rocko cutscene ship; near pryingtimes
+loc	58398	rocko_cutscene_ship_bottom02	quests/quest_pryingtimes	pryingtimes.loc	low	rocko cutscene ship; near pryingtimes
+loc	58399	rocko_cutscene_ship_bottom03	quests/quest_pryingtimes	pryingtimes.loc	low	rocko cutscene ship; near pryingtimes
+loc	58376	rocko_cutscene_ship_floor01	quests/quest_pryingtimes	pryingtimes.loc	low	rocko cutscene ship; near pryingtimes
+loc	58378	rocko_cutscene_ship_floor04	quests/quest_pryingtimes	pryingtimes.loc	low	rocko cutscene ship; near pryingtimes
+loc	58379	rocko_cutscene_ship_floor05	quests/quest_pryingtimes	pryingtimes.loc	low	rocko cutscene ship; near pryingtimes
+loc	58380	rocko_cutscene_ship_floor06	quests/quest_pryingtimes	pryingtimes.loc	low	rocko cutscene ship; near pryingtimes
+loc	58381	rocko_cutscene_ship_floor07	quests/quest_pryingtimes	pryingtimes.loc	low	rocko cutscene ship; near pryingtimes
+loc	58384	rocko_cutscene_ship_floor08	quests/quest_pryingtimes	pryingtimes.loc	low	rocko cutscene ship; near pryingtimes
+loc	58385	rocko_cutscene_ship_floor10	quests/quest_pryingtimes	pryingtimes.loc	low	rocko cutscene ship; near pryingtimes
+loc	58382	rocko_cutscene_ship_floor07_mirror	quests/quest_pryingtimes	pryingtimes.loc	low	rocko cutscene ship; near pryingtimes
+loc	58388	rocko_cutscene_ship_mast01	quests/quest_pryingtimes	pryingtimes.loc	low	rocko cutscene ship; near pryingtimes
+loc	58383	rocko_cutscene_ship_railing01	quests/quest_pryingtimes	pryingtimes.loc	low	rocko cutscene ship; near pryingtimes
+loc	58386	rocko_cutscene_ship_railing02	quests/quest_pryingtimes	pryingtimes.loc	low	rocko cutscene ship; near pryingtimes
+loc	58387	rocko_cutscene_ship_railing05	quests/quest_pryingtimes	pryingtimes.loc	low	rocko cutscene ship; near pryingtimes
+loc	58396	rocko_cutscene_ship_seabox01	quests/quest_pryingtimes	pryingtimes.loc	low	rocko cutscene ship; near pryingtimes
+loc	58392	rocko_cutscene_ship_skybox01	quests/quest_pryingtimes	pryingtimes.loc	low	rocko cutscene ship; near pryingtimes
+loc	58393	rocko_cutscene_ship_skybox02	quests/quest_pryingtimes	pryingtimes.loc	low	rocko cutscene ship; near pryingtimes
+loc	58394	rocko_cutscene_ship_skybox03	quests/quest_pryingtimes	pryingtimes.loc	low	rocko cutscene ship; near pryingtimes
+loc	58395	rocko_cutscene_ship_skybox04	quests/quest_pryingtimes	pryingtimes.loc	low	rocko cutscene ship; near pryingtimes
+loc	58397	rocko_cutscene_ship_skybox_ultra	quests/quest_pryingtimes	pryingtimes.loc	low	rocko cutscene ship; near pryingtimes
+loc	58390	rocko_cutscene_ship_stairs01	quests/quest_pryingtimes	pryingtimes.loc	low	rocko cutscene ship; near pryingtimes
+loc	58389	rocko_cutscene_ship_steering01	quests/quest_pryingtimes	pryingtimes.loc	low	rocko cutscene ship; near pryingtimes
+loc	58400	rocko_cutscene_ship_treasure_chest01	quests/quest_pryingtimes	pryingtimes.loc	low	rocko cutscene ship; near pryingtimes
+loc	58391	rocko_cutscene_ship_wall01	quests/quest_pryingtimes	pryingtimes.loc	low	rocko cutscene ship; near pryingtimes
+loc	58330	rocko_kelp	sailing	sailing.loc	low	kelp anim; sailing user
+loc	58255	rocko_prison_ground_rocks01	general	rocko.loc	low	rocko kit scenery; near general
+loc	58256	rocko_prison_ground_rocks02	general	rocko.loc	low	rocko kit scenery; near general
+loc	58257	rocko_prison_ground_rocks03	general	rocko.loc	low	rocko kit scenery; near general
+loc	58372	rocko_prison_pier	general	rocko.loc	low	rocko kit scenery; near general
+loc	58258	rocko_rock_kit_1x1_01	general	rocko.loc	low	rocko kit scenery; near general
+loc	58262	rocko_rock_kit_1x1_03	general	rocko.loc	low	rocko kit scenery; near general
+loc	58259	rocko_rock_kit_1x1_01_icon	general	rocko.loc	low	rocko kit scenery; near general
+loc	58261	rocko_rock_kit_1x1_02_icon	general	rocko.loc	low	rocko kit scenery; near general
+loc	58263	rocko_rock_kit_1x1_03_icon	general	rocko.loc	low	rocko kit scenery; near general
+loc	58264	rocko_rock_kit_3x3_a_01	general	rocko.loc	low	rocko kit scenery; near general
+loc	58265	rocko_rock_kit_3x3_a_02	general	rocko.loc	low	rocko kit scenery; near general
+loc	58266	rocko_rock_kit_3x3_a_03	general	rocko.loc	low	rocko kit scenery; near general
+loc	58267	rocko_rock_kit_3x3_a_04	general	rocko.loc	low	rocko kit scenery; near general
+loc	58268	rocko_rock_kit_3x3_a_05	general	rocko.loc	low	rocko kit scenery; near general
+loc	58269	rocko_rock_kit_3x3_a_06	general	rocko.loc	low	rocko kit scenery; near general
+loc	58270	rocko_rock_kit_3x3_a_07	general	rocko.loc	low	rocko kit scenery; near general
+loc	58271	rocko_rock_kit_3x3_a_08	general	rocko.loc	low	rocko kit scenery; near general
+loc	58310	rocko_water_rock_kit_1x1_01	general	rocko.loc	low	rocko kit scenery; near general
+loc	58311	rocko_water_rock_kit_1x1_02	general	rocko.loc	low	rocko kit scenery; near general
+loc	58312	rocko_water_rock_kit_1x1_03	general	rocko.loc	low	rocko kit scenery; near general
+loc	58306	rocko_water_rock_kit_2x2_a_01	general	rocko.loc	low	rocko kit scenery; near general
+loc	58307	rocko_water_rock_kit_2x2_a_02	general	rocko.loc	low	rocko kit scenery; near general
+loc	58308	rocko_water_rock_kit_2x2_a_03	general	rocko.loc	low	rocko kit scenery; near general
+loc	58309	rocko_water_rock_kit_2x2_a_04	general	rocko.loc	low	rocko kit scenery; near general
+loc	58313	rocko_water_rock_kit_3x3_b_01	general	rocko.loc	low	rocko kit scenery; near general
+loc	58314	rocko_water_rock_kit_3x3_b_02	general	rocko.loc	low	rocko kit scenery; near general
+loc	58315	rocko_water_rock_kit_3x3_b_03	general	rocko.loc	low	rocko kit scenery; near general
+loc	58316	rocko_water_rock_kit_3x3_b_04	general	rocko.loc	low	rocko kit scenery; near general
+loc	58317	rocko_water_rock_kit_3x3_b_05	general	rocko.loc	low	rocko kit scenery; near general
+loc	58318	rocko_water_rock_kit_3x3_b_06	general	rocko.loc	low	rocko kit scenery; near general
+loc	58319	rocko_water_rock_kit_3x3_b_07	general	rocko.loc	low	rocko kit scenery; near general
+loc	58320	rocko_water_rock_kit_3x3_b_08	general	rocko.loc	low	rocko kit scenery; near general
+loc	58321	rocko_water_rock_kit_3x3_b_09	general	rocko.loc	low	rocko kit scenery; near general
+loc	42372	rocks_searock_bare01	general	searock.loc	low	sea rock scenery; near general
+loc	42374	rocks_searock_bare02	general	searock.loc	low	sea rock scenery; near general
+loc	42376	rocks_searock_bare03	general	searock.loc	low	sea rock scenery; near general
+loc	42371	rocks_searock_seaweed01	general	searock.loc	low	sea rock scenery; near general
+loc	42373	rocks_searock_seaweed02	general	searock.loc	low	sea rock scenery; near general
+loc	42375	rocks_searock_seaweed03	general	searock.loc	low	sea rock scenery; near general
+loc	46797	rockslide5_oasis	areas/area_desert	desert.loc	medium	family desert; near desert
+loc	46798	rockslide6_oasis	areas/area_desert	desert.loc	medium	family desert; near desert
+loc	47363	rockslide_cliff02_soil01	general	rockslide.loc	low	rockslide scenery; near general
+loc	47364	rockslide_cliff02_soil02	general	rockslide.loc	low	rockslide scenery; near general
+loc	47365	rockslide_cliff02_soil03	general	rockslide.loc	low	rockslide scenery; near general
+loc	7201	roguesden_cavewall_top5	minigames/minigame_roguesden	roguesden.loc	high	stem roguesden
+loc	7202	roguesden_cavewall_top_higher	minigames/minigame_roguesden	roguesden.loc	high	stem roguesden
+loc	7215	roguesden_wall_missing_brick	minigames/minigame_roguesden	roguesden.loc	high	stem roguesden
+loc	7238	roguesden_walldecor_safe_open	minigames/minigame_roguesden	roguesden.loc	high	stem roguesden
+loc	5660	roofedgeoutsidewall_al	general	roof.loc	low	generic roof kit; near general
+loc	5684	roofedgeoutsidewall_al_greyslate	general	roof.loc	low	generic roof kit; near general
+loc	5706	roofedgeoutsidewall_al_thatched	general	roof.loc	low	generic roof kit; near general
+loc	5661	roofedgeoutsidewall_ar	general	roof.loc	low	generic roof kit; near general
+loc	5685	roofedgeoutsidewall_ar_greyslate	general	roof.loc	low	generic roof kit; near general
+loc	5707	roofedgeoutsidewall_ar_thatched	general	roof.loc	low	generic roof kit; near general
+loc	5658	roofedgeoutsidewalll	general	roof.loc	low	generic roof kit; near general
+loc	5682	roofedgeoutsidewalll_greyslate	general	roof.loc	low	generic roof kit; near general
+loc	5659	roofedgeoutsidewallr	general	roof.loc	low	generic roof kit; near general
+loc	5683	roofedgeoutsidewallr_greyslate	general	roof.loc	low	generic roof kit; near general
+loc	52498	roofkit_colosseum_emperor01	areas/area_varlamore	varlamore.loc	medium	varlamore kit stem; near varlamore
+loc	52499	roofkit_colosseum_emperor02	areas/area_varlamore	varlamore.loc	medium	varlamore kit stem; near varlamore
+loc	52500	roofkit_colosseum_emperor03	areas/area_varlamore	varlamore.loc	medium	varlamore kit stem; near varlamore
+loc	52501	roofkit_colosseum_emperor04	areas/area_varlamore	varlamore.loc	medium	varlamore kit stem; near varlamore
+loc	61889	roofkit_sangvesti01_broken01_m	areas/area_vampyrium	vampyrium.loc	medium	sangvesti/jovkai stem; near vampyrium
+loc	61891	roofkit_sangvesti01_broken02_m	areas/area_vampyrium	vampyrium.loc	medium	sangvesti/jovkai stem; near vampyrium
+loc	61893	roofkit_sangvesti01_broken03_m	areas/area_vampyrium	vampyrium.loc	medium	sangvesti/jovkai stem; near vampyrium
+loc	57413	roofkit_talkasti01_roof01_corner01	areas/area_varlamore	varlamore.loc	medium	varlamore kit stem; near varlamore
+loc	5655	roofoutsidewall_a	general	roof.loc	low	generic roof kit; near general
+loc	5679	roofoutsidewall_a_greyslate	general	roof.loc	low	generic roof kit; near general
+loc	5703	roofoutsidewall_a_thatched	general	roof.loc	low	generic roof kit; near general
+loc	5656	roofoutsidewall_al	general	roof.loc	low	generic roof kit; near general
+loc	5680	roofoutsidewall_al_greyslate	general	roof.loc	low	generic roof kit; near general
+loc	5704	roofoutsidewall_al_thatched	general	roof.loc	low	generic roof kit; near general
+loc	5657	roofoutsidewall_ar	general	roof.loc	low	generic roof kit; near general
+loc	5681	roofoutsidewall_ar_greyslate	general	roof.loc	low	generic roof kit; near general
+loc	21004	peng_steam_pipe01	quests/quest_coldwar	coldwar.loc	high	family peng coldwar; near
+loc	5705	roofoutsidewall_ar_thatched	general	roof.loc	low	generic roof kit; near general
+loc	1932	roofoutsidewallr_thatched	general	roof.loc	low	generic roof kit; near general
+loc	39634	rooftop_footprints_diagonal_falloff_l_brown	skill_agility	agility.loc	high	rooftop course stem; near agility
+loc	39635	rooftop_seers_footstep	skill_agility	agility.loc	high	rooftop course stem; near agility
+loc	39636	rooftop_seers_footstep_diagonal	skill_agility	agility.loc	high	rooftop course stem; near agility
+loc	14893	rooftops_canifis_tightrope_end	skill_agility	agility.loc	high	rooftop course stem; near agility
+loc	14906	rooftops_falador_tightrope_fordiagonal	skill_agility	agility.loc	high	rooftop course stem; near agility
+loc	15220	royal_ropeswing_end	quests/quest_royaltrouble	royaltrouble.loc	medium	stem royal; near royaltrouble
+loc	15221	royal_ropeswing_end_mirror	quests/quest_royaltrouble	royaltrouble.loc	medium	stem royal; near royaltrouble
+loc	1062	rpdtsign	general	sign.loc	low	sign scenery; near mixed
+loc	9164	rugmiddle_dark_red	general	rug.loc	low	rug scenery; near general
+loc	11925	runestonebarriers	skill_mining	mining.loc	low	near mining; placed 45_75
+loc	1885	runetemple	skill_runecraft	runecraft.loc	high	runecraft temple; near runecraft
+loc	1887	runetemple_altar_new	skill_runecraft	runecraft.loc	high	runecraft temple; near runecraft
+loc	1888	runetemple_altar_old	skill_runecraft	runecraft.loc	high	runecraft temple; near runecraft
+loc	1884	runetemple_ruined	skill_runecraft	runecraft.loc	high	runecraft temple; near runecraft
+loc	61318	safalaan_blood_rain	quests/quest_sinsofthefather	sinsofthefather.loc	high	names sinsofthefather; near
+loc	29410	sage_cage	seasonal	seasonal.loc	low	near seasonal; Gibbet
+loc	265	sail1_l	general	ship.loc	low	ship parts; near general
+loc	266	sail1_r	general	ship.loc	low	ship parts; near general
+loc	267	sail2_l	general	ship.loc	low	ship parts; near general
+loc	268	sail2_r	general	ship.loc	low	ship parts; near general
+loc	2374	samplecupboardopen	quests/quest_itexam	itexam.loc	medium	sample cupboard; near itexam
+loc	2373	samplecupboardshut	quests/quest_itexam	itexam.loc	medium	sample cupboard; near itexam
+loc	728	sand_detail1	general	sand.loc	medium	scenery in many areas
+loc	729	sand_detail2	general	sand.loc	medium	scenery in many areas
+loc	730	sand_detail3	general	sand.loc	medium	scenery in many areas
+loc	20989	sandpit_icon	general	sandpit.loc	low	icon in many areas
+loc	61036	sangvesti01_shield01	areas/area_vampyrium	vampyrium.loc	medium	sangvesti/jovkai stem; near vampyrium
+loc	61809	sangvesti_pub_barrel_1	areas/area_vampyrium	vampyrium.loc	medium	sangvesti/jovkai stem; near vampyrium
+loc	61810	sangvesti_pub_barrel_2	areas/area_vampyrium	vampyrium.loc	medium	sangvesti/jovkai stem; near vampyrium
+loc	61811	sangvesti_pub_barrel_3	areas/area_vampyrium	vampyrium.loc	medium	sangvesti/jovkai stem; near vampyrium
+loc	34895	sarachnis_web	minigames/minigame_sarachnis	sarachnis.loc	medium	stem sarachnis
+loc	9456	sarim_shipfloor_sunk	areas/port_sarim	port_sarim.loc	medium	sarim stem; near port_sarim
+loc	9450	sarim_shiphigherwall_back	areas/port_sarim	port_sarim.loc	medium	sarim stem; near port_sarim
+loc	9451	sarim_shiphigherwall_backedgel	areas/port_sarim	port_sarim.loc	medium	sarim stem; near port_sarim
+loc	9452	sarim_shiphigherwall_backedger	areas/port_sarim	port_sarim.loc	medium	sarim stem; near port_sarim
+loc	9449	sarim_shiphigherwall_low	areas/port_sarim	port_sarim.loc	medium	sarim stem; near port_sarim
+loc	9444	sarim_shiphull	areas/port_sarim	port_sarim.loc	medium	sarim stem; near port_sarim
+loc	9445	sarim_shiphull+porthole	areas/port_sarim	port_sarim.loc	medium	sarim stem; near port_sarim
+loc	9446	sarim_shiphull_cannon_open	areas/port_sarim	port_sarim.loc	medium	sarim stem; near port_sarim
+loc	9448	sarim_shiprail	areas/port_sarim	port_sarim.loc	medium	sarim stem; near port_sarim
+loc	14286	sarim_shiprail_lowered_for_gangplank	areas/port_sarim	port_sarim.loc	low	sarim stem; near pestcontrol
+loc	50392	scab_dungeon_pile_dung01	quests/quest_curseofarrav	curseofarrav.loc	medium	scab dungeon; near curseofarrav
+loc	50393	scab_dungeon_pile_dung02	quests/quest_curseofarrav	curseofarrav.loc	medium	scab dungeon; near curseofarrav
+loc	50394	scab_dungeon_pile_dung03	quests/quest_curseofarrav	curseofarrav.loc	medium	scab dungeon; near curseofarrav
+loc	50395	scab_dungeon_pile_dung04	quests/quest_curseofarrav	curseofarrav.loc	medium	scab dungeon; near curseofarrav
+loc	50396	scab_dungeon_pile_dung05	quests/quest_curseofarrav	curseofarrav.loc	medium	scab dungeon; near curseofarrav
+loc	50389	scab_dungeon_pile_dung_ground01	quests/quest_curseofarrav	curseofarrav.loc	medium	scab dungeon; near curseofarrav
+loc	50390	scab_dungeon_pile_dung_ground02	quests/quest_curseofarrav	curseofarrav.loc	medium	scab dungeon; near curseofarrav
+loc	50391	scab_dungeon_pile_dung_ground03	quests/quest_curseofarrav	curseofarrav.loc	medium	scab dungeon; near curseofarrav
+loc	44149	scaffold_wooden01_retaining01	areas/area_desert	desert.loc	medium	family desert; near desert
+loc	44155	scaffold_wooden01_retaining07	areas/area_desert	desert.loc	medium	family desert; near desert
+loc	41634	scotia_wood01_default	areas/area_clan_hall	clan_hall.loc	low	near clan_hall only
+loc	60971	scroll_sangvesti01_default01	areas/area_vampyrium	vampyrium.loc	medium	sangvesti/jovkai stem; near vampyrium
+loc	12456	seabed2_cavewall_face1	areas/area_falador	falador.loc	low	near falador; placed 46_148
+loc	12457	seabed2_cavewall_top	areas/area_falador	falador.loc	low	near falador; placed 46_148
+loc	12464	seabed3_cavewall_above_caveentrancel	areas/area_falador	falador.loc	low	near falador; placed 46_148
+loc	12465	seabed3_cavewall_above_caveentrancer	areas/area_falador	falador.loc	low	near falador; placed 46_148
+loc	12458	seabed3_cavewall_face1	areas/area_falador	falador.loc	low	near falador; placed 46_148
+loc	12459	seabed3_cavewall_top	areas/area_falador	falador.loc	low	near falador; placed 46_148
+loc	12454	seabed_cavewall_face1	areas/area_falador	falador.loc	low	near falador; placed 46_148
+loc	12455	seabed_cavewall_top	areas/area_falador	falador.loc	low	near falador; placed 46_148
+loc	38690	sepulchre_bridge_edge_01	minigames/minigame_sepulchre	sepulchre.loc	high	stem sepulchre; near
+loc	38691	sepulchre_bridge_edge_01_m	minigames/minigame_sepulchre	sepulchre.loc	high	stem sepulchre; near
+loc	38692	sepulchre_bridge_edge_dk_01	minigames/minigame_sepulchre	sepulchre.loc	high	stem sepulchre; near
+loc	38693	sepulchre_bridge_edge_dk_01_m	minigames/minigame_sepulchre	sepulchre.loc	high	stem sepulchre; near
+loc	38698	sepulchre_cave_tall	minigames/minigame_sepulchre	sepulchre.loc	high	stem sepulchre; near
+loc	38699	sepulchre_cave_tall_top	minigames/minigame_sepulchre	sepulchre.loc	high	stem sepulchre; near
+loc	38706	sepulchre_falloff	minigames/minigame_sepulchre	sepulchre.loc	high	stem sepulchre; near
+loc	38709	sepulchre_falloff_block	minigames/minigame_sepulchre	sepulchre.loc	high	stem sepulchre; near
+loc	38713	sepulchre_falloff_corner	minigames/minigame_sepulchre	sepulchre.loc	high	stem sepulchre; near
+loc	38707	sepulchre_falloff_dk	minigames/minigame_sepulchre	sepulchre.loc	high	stem sepulchre; near

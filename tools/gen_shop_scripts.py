@@ -139,14 +139,14 @@ CATALOG_OVERRIDES: dict[str, dict] = {
                "location": "Burthorpe"},
     # Thessalia (Varrock): clotheshop is LostCity's binding for her, 14 slots.
     # The spawned npc is the multinpc base `thessalia`, which the rest of her
-    # dialogue (areas/area_varrock/scripts/thessalia.rs2) binds as well.
+    # dialogue (areas/area_varrock/osrs243/thessalia.rs2) binds as well.
     "thessalias_fine_clothes": {"inv": "clotheshop", "owners": ["thessalia"], "location": "Varrock"},
     # "Beach boxing gloves (pink)" is beachparty_boxinggloves_purple in this
     # cache (11706, displayed pink); the yellow line resolved correctly.
     "diangos_toy_store": {"stock_obj": {6: "beachparty_boxinggloves_yellow", 7: "beachparty_boxinggloves_purple"}},
     # wine_merchant is 4 slots; the wiki's 5th line, the jug of vinegar, is
     # sold during Rag and Bone Man II by Fortunato's own dialogue
-    # (quest_ragandboneman/scripts/ragandboneman_fortunato.rs2).
+    # (quest_ragandboneman/osrs243/ragandboneman_fortunato.rs2).
     "wine_shop": {"drop_slots": {5}},
 }
 

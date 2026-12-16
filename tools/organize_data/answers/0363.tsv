@@ -17,12 +17,12 @@ enum	4656	enum_4656	stay	-	high	unnamed enum, only unfiled records use it
 enum	4657	enum_4657	stay	-	high	unnamed enum, only unfiled records use it
 enum	4658	enum_4658	stay	-	high	unnamed enum, only unfiled records use it
 enum	4659	enum_4659	stay	-	high	unnamed enum, only unfiled records use it
-enum	4664	enum_4664	minigames/minigame_toa	configs/toa.enum	medium	only script folder names it
+enum	4664	enum_4664	minigames/minigame_toa	toa.enum	medium	only script folder names it
 enum	4670	enum_4670	stay	-	high	unnamed enum, only unfiled records use it
 enum	4671	enum_4671	stay	-	high	unnamed enum, only unfiled records use it
-enum	4794	enum_4794	minigames/minigame_toa	configs/toa.enum	medium	only script folder names it
+enum	4794	enum_4794	minigames/minigame_toa	toa.enum	medium	only script folder names it
 enum	4796	enum_4796	stay	-	high	unnamed enum, only unfiled records use it
-enum	4802	enum_4802	minigames/minigame_toa	configs/toa.enum	medium	used by that boss pet/shop record
+enum	4802	enum_4802	minigames/minigame_toa	toa.enum	medium	used by that boss pet/shop record
 enum	4804	enum_4804	stay	-	high	unnamed enum, only unfiled records use it
 enum	4805	enum_4805	stay	-	high	unnamed enum, only unfiled records use it
 enum	4811	enum_4811	stay	-	high	unnamed enum, only unfiled records use it
@@ -31,7 +31,7 @@ enum	4813	enum_4813	stay	-	high	unnamed enum, only unfiled records use it
 enum	4819	enum_4819	stay	-	high	unnamed enum, only unfiled records use it
 enum	4820	enum_4820	stay	-	high	unnamed enum, only unfiled records use it
 enum	4822	enum_4822	stay	-	high	unnamed enum, only unfiled records use it
-enum	4823	enum_4823	bosses/boss_araxxor	configs/araxxor.enum	medium	used by that boss pet/shop record
+enum	4823	enum_4823	bosses/boss_araxxor	araxxor.enum	medium	used by that boss pet/shop record
 enum	4830	enum_4830	stay	-	high	unnamed enum, only unfiled records use it
 enum	4834	enum_4834	stay	-	high	unnamed enum, only unfiled records use it
 enum	4835	enum_4835	stay	-	high	unnamed enum, only unfiled records use it
@@ -41,29 +41,29 @@ enum	4840	enum_4840	stay	-	high	unnamed enum, only unfiled records use it
 enum	4841	enum_4841	stay	-	high	unnamed enum, only unfiled records use it
 enum	4862	enum_4862	stay	-	high	unnamed enum, only unfiled records use it
 enum	4863	enum_4863	stay	-	high	unnamed enum, only unfiled records use it
-enum	4904	enum_4904	minigames/minigame_wildy_bosses	configs/wildy_bosses.enum	medium	used by that boss pet/shop record
-enum	4905	enum_4905	minigames/minigame_wildy_bosses	configs/wildy_bosses.enum	medium	used by that boss pet/shop record
+enum	4904	enum_4904	minigames/minigame_wildy_bosses	wildy_bosses.enum	medium	used by that boss pet/shop record
+enum	4905	enum_4905	minigames/minigame_wildy_bosses	wildy_bosses.enum	medium	used by that boss pet/shop record
 enum	4916	enum_4916	stay	-	high	unnamed enum, only unfiled records use it
 enum	4917	enum_4917	stay	-	high	unnamed enum, only unfiled records use it
-enum	4918	enum_4918	bosses/boss_muspah	configs/muspah.enum	medium	used by that boss pet/shop record
+enum	4918	enum_4918	bosses/boss_muspah	muspah.enum	medium	used by that boss pet/shop record
 enum	4929	enum_4929	stay	-	high	unnamed enum, only unfiled records use it
-enum	4948	enum_4948	quests/quest_totem	configs/totem.enum	medium	only script folder names it
+enum	4948	enum_4948	quests/quest_totem	totem.enum	medium	only script folder names it
 enum	4949	enum_4949	stay	-	high	unnamed enum, only unfiled records use it
 enum	4950	enum_4950	stay	-	high	unnamed enum, only unfiled records use it
-enum	4967	enum_4967	interface_settings_side	configs/settings_side.enum	medium	only script folder names it
+enum	4967	enum_4967	interface_settings_side	settings_side.enum	medium	only script folder names it
 enum	4968	enum_4968	stay	-	high	unnamed enum, only unfiled records use it
 enum	4972	enum_4972	stay	-	high	unnamed enum, only unfiled records use it
 enum	4973	enum_4973	stay	-	high	unnamed enum, only unfiled records use it
 enum	4985	enum_4985	stay	-	high	unnamed enum, only unfiled records use it
-enum	4987	enum_4987	minigames/game_bountyhunter	configs/bountyhunter.enum	medium	used by that boss pet/shop record
+enum	4987	enum_4987	minigames/game_bountyhunter	bountyhunter.enum	medium	used by that boss pet/shop record
 enum	4989	enum_4989	stay	-	high	unnamed enum, only unfiled records use it
 enum	4990	enum_4990	stay	-	high	unnamed enum, only unfiled records use it
 enum	4991	enum_4991	stay	-	high	unnamed enum, only unfiled records use it
 enum	4995	enum_4995	stay	-	high	unnamed enum, only unfiled records use it
 enum	4996	enum_4996	stay	-	high	unnamed enum, only unfiled records use it
 enum	4997	enum_4997	stay	-	high	unnamed enum, only unfiled records use it
-enum	4998	enum_4998	interface_emote	configs/emote.enum	medium	only script folder names it
-enum	4999	enum_4999	interface_emote	configs/emote.enum	medium	only script folder names it
+enum	4998	enum_4998	interface_emote	emote.enum	medium	only script folder names it
+enum	4999	enum_4999	interface_emote	emote.enum	medium	only script folder names it
 enum	5121	enum_5121	stay	-	high	unnamed enum, only unfiled records use it
 enum	5122	enum_5122	stay	-	high	unnamed enum, only unfiled records use it
 enum	5123	enum_5123	stay	-	high	unnamed enum, only unfiled records use it
@@ -77,7 +77,7 @@ enum	5149	enum_5149	stay	-	high	unnamed enum, only unfiled records use it
 enum	5150	enum_5150	stay	-	high	unnamed enum, only unfiled records use it
 enum	5151	enum_5151	stay	-	high	unnamed enum, only unfiled records use it
 enum	5156	enum_5156	stay	-	high	unnamed enum, only unfiled records use it
-enum	5178	enum_5178	interface_skillmulti	configs/skillmulti.enum	medium	only script folder names it
+enum	5178	enum_5178	interface_skillmulti	skillmulti.enum	medium	only script folder names it
 enum	5189	enum_5189	stay	-	high	unnamed enum, only unfiled records use it
 enum	5190	enum_5190	stay	-	high	unnamed enum, only unfiled records use it
 enum	5191	enum_5191	stay	-	high	unnamed enum, only unfiled records use it
@@ -118,7 +118,7 @@ enum	5284	enum_5284	stay	-	high	unnamed enum, only unfiled records use it
 enum	5285	enum_5285	stay	-	high	unnamed enum, only unfiled records use it
 enum	5287	enum_5287	stay	-	high	unnamed enum, only unfiled records use it
 enum	5288	enum_5288	stay	-	high	unnamed enum, only unfiled records use it
-enum	5290	enum_5290	general	configs/general.enum	medium	only script folder names it
+enum	5290	enum_5290	general	general.enum	medium	only script folder names it
 enum	5292	enum_5292	stay	-	high	unnamed enum, only unfiled records use it
 enum	5293	enum_5293	stay	-	high	unnamed enum, only unfiled records use it
 enum	5294	enum_5294	stay	-	high	unnamed enum, only unfiled records use it
@@ -126,11 +126,11 @@ enum	5295	enum_5295	stay	-	high	unnamed enum, only unfiled records use it
 enum	5296	enum_5296	stay	-	high	unnamed enum, only unfiled records use it
 enum	5297	enum_5297	stay	-	high	unnamed enum, only unfiled records use it
 enum	5298	enum_5298	stay	-	high	unnamed enum, only unfiled records use it
-enum	5312	enum_5312	minigames/minigame_colosseum	configs/colosseum.enum	medium	only script folder names it
+enum	5312	enum_5312	minigames/minigame_colosseum	colosseum.enum	medium	only script folder names it
 enum	5360	enum_5360	stay	-	high	unnamed enum, only unfiled records use it
 enum	5361	enum_5361	stay	-	high	unnamed enum, only unfiled records use it
 enum	5362	enum_5362	stay	-	high	unnamed enum, only unfiled records use it
-enum	5397	enum_5397	skill_hunter	configs/hunter.enum	medium	only script folder names it
+enum	5397	enum_5397	skill_hunter	hunter.enum	medium	only script folder names it
 enum	5411	enum_5411	stay	-	high	unnamed enum, only unfiled records use it
 enum	5413	enum_5413	stay	-	high	unnamed enum, only unfiled records use it
 enum	5414	enum_5414	stay	-	high	unnamed enum, only unfiled records use it
@@ -147,11 +147,11 @@ enum	5490	enum_5490	stay	-	high	unnamed enum, only unfiled records use it
 enum	5492	enum_5492	stay	-	high	unnamed enum, only unfiled records use it
 enum	5493	enum_5493	stay	-	high	unnamed enum, only unfiled records use it
 enum	5494	enum_5494	stay	-	high	unnamed enum, only unfiled records use it
-enum	5495	enum_5495	general	configs/general.enum	medium	only script folder names it
-enum	5496	enum_5496	general	configs/general.enum	medium	only script folder names it
-enum	5497	enum_5497	general	configs/general.enum	medium	only script folder names it
-enum	5498	enum_5498	general	configs/general.enum	medium	only script folder names it
-enum	5499	enum_5499	general	configs/general.enum	medium	only script folder names it
+enum	5495	enum_5495	general	general.enum	medium	only script folder names it
+enum	5496	enum_5496	general	general.enum	medium	only script folder names it
+enum	5497	enum_5497	general	general.enum	medium	only script folder names it
+enum	5498	enum_5498	general	general.enum	medium	only script folder names it
+enum	5499	enum_5499	general	general.enum	medium	only script folder names it
 enum	5500	enum_5500	stay	-	high	unnamed enum, only unfiled records use it
 enum	5501	enum_5501	stay	-	high	unnamed enum, only unfiled records use it
 enum	5502	enum_5502	stay	-	high	unnamed enum, only unfiled records use it
@@ -180,7 +180,7 @@ enum	5587	enum_5587	stay	-	high	unnamed enum, only unfiled records use it
 enum	5588	enum_5588	stay	-	high	unnamed enum, only unfiled records use it
 enum	5589	enum_5589	stay	-	high	unnamed enum, only unfiled records use it
 enum	5593	enum_5593	stay	-	high	unnamed enum, only unfiled records use it
-enum	5607	enum_5607	player	configs/player.enum	medium	only script folder names it
+enum	5607	enum_5607	player	player.enum	medium	only script folder names it
 enum	5614	enum_5614	stay	-	high	unnamed enum, only unfiled records use it
 enum	5615	enum_5615	stay	-	high	unnamed enum, only unfiled records use it
 enum	5616	enum_5616	stay	-	high	unnamed enum, only unfiled records use it

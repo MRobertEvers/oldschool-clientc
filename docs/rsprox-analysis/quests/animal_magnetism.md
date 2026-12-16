@@ -93,7 +93,7 @@ The 15 left are all accounted for:
 
 Drafted with `rsprox_cutscene.py` (origin 3584,3520), then cut into ten click segments.
 It is queued from Malcolm's talk: a scene run from the npc op itself was dropped once the player was moved into the copy (the first test run).
-The frame uses `general/scripts/cutscene_frame.rs2`: fov 1, the farm square's copy, the player at (46,13), and the camera at rate 90.
+The frame uses `general/osrs243/cutscene_frame.rs2`: fov 1, the farm square's copy, the player at (46,13), and the camera at rate 90.
 The jingles are `here_chicky_chicky_animal_magnetism` and `chicken_grabbed_animal_magnetism`, with morytania on the way out.
 The chatbox closes on the 7 clicks the recording closes it on.
 
@@ -149,7 +149,7 @@ The format is the older one: no blank rows, every row opens its colour, finished
 ## Verification
 
 - `sscompile`: whole tree, 0 errors, no ambiguity warnings in the touched files.
-- `run.py animalmagnetism`: PASS, every row from start to completion, including the chicken scene's nine pages. Published to selftest/quests/quest_animalmagnetism/play.
+- `run.py animalmagnetism`: PASS, every row from start to completion, including the chicken scene's nine pages. Published to selftest/osrs243/quests/quest_animalmagnetism/play.
 - Not run: no test exercises the ectophial, the lamp, the wheelbarrow, the nest drop or the bank/stamina lines.
 
 ## Open

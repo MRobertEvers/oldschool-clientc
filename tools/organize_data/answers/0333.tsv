@@ -1,251 +1,251 @@
 type	id	name	home_folder	home_file	confidence	reason
-dbrow	6912	bingo_rs_7x7_row_5_col_0	general	configs/bingo.dbrow	medium	bingo grid reward selection, event1_grid1
-dbrow	6913	bingo_rs_7x7_row_5_col_1	general	configs/bingo.dbrow	medium	bingo grid reward selection, event1_grid1
-dbrow	6914	bingo_rs_7x7_row_5_col_2	general	configs/bingo.dbrow	medium	bingo grid reward selection, event1_grid1
-dbrow	6915	bingo_rs_7x7_row_5_col_3	general	configs/bingo.dbrow	medium	bingo grid reward selection, event1_grid1
-dbrow	6916	bingo_rs_7x7_row_5_col_4	general	configs/bingo.dbrow	medium	bingo grid reward selection, event1_grid1
-dbrow	6917	bingo_rs_7x7_row_5_col_5	general	configs/bingo.dbrow	medium	bingo grid reward selection, event1_grid1
-dbrow	6918	bingo_rs_7x7_row_5_col_6	general	configs/bingo.dbrow	medium	bingo grid reward selection, event1_grid1
-dbrow	6919	bingo_rs_7x7_row_6_col_0	general	configs/bingo.dbrow	medium	bingo grid reward selection, event1_grid1
-dbrow	6920	bingo_rs_7x7_row_6_col_1	general	configs/bingo.dbrow	medium	bingo grid reward selection, event1_grid1
-dbrow	6921	bingo_rs_7x7_row_6_col_2	general	configs/bingo.dbrow	medium	bingo grid reward selection, event1_grid1
-dbrow	6922	bingo_rs_7x7_row_6_col_3	general	configs/bingo.dbrow	medium	bingo grid reward selection, event1_grid1
-dbrow	6923	bingo_rs_7x7_row_6_col_4	general	configs/bingo.dbrow	medium	bingo grid reward selection, event1_grid1
-dbrow	6924	bingo_rs_7x7_row_6_col_5	general	configs/bingo.dbrow	medium	bingo grid reward selection, event1_grid1
-dbrow	6925	bingo_rs_7x7_row_6_col_6	general	configs/bingo.dbrow	medium	bingo grid reward selection, event1_grid1
-dbrow	3633	bob	player	configs/hair_styles.dbrow	medium	player hair style rows
-dbrow	6032	bookcase_hotspot	skill_construction	configs/poh_hotspots.dbrow	high	poh hotspot; single script folder
-dbrow	15892	boss_abyssal_sire_teleport	seasonal	configs/leagues.dbrow	medium	league map coordinate rows
-dbrow	15893	boss_alchemical_hydra_teleport	seasonal	configs/leagues.dbrow	medium	league map coordinate rows
-dbrow	15894	boss_amoxliatl_teleport	seasonal	configs/leagues.dbrow	medium	league map coordinate rows
-dbrow	15895	boss_araxxor_teleport	seasonal	configs/leagues.dbrow	medium	league map coordinate rows
-dbrow	15896	boss_artio_teleport	seasonal	configs/leagues.dbrow	medium	league map coordinate rows
-dbrow	15897	boss_barrows_chest_teleport	seasonal	configs/leagues.dbrow	medium	league map coordinate rows
-dbrow	15898	boss_barrows_surface_teleport	seasonal	configs/leagues.dbrow	medium	league map coordinate rows
-dbrow	15899	boss_bryophyta_teleport	seasonal	configs/leagues.dbrow	medium	league map coordinate rows
-dbrow	15900	boss_callisto_teleport	seasonal	configs/leagues.dbrow	medium	league map coordinate rows
-dbrow	15901	boss_calvarion_teleport	seasonal	configs/leagues.dbrow	medium	league map coordinate rows
-dbrow	15902	boss_cerberus_teleport	seasonal	configs/leagues.dbrow	medium	league map coordinate rows
-dbrow	15903	boss_chambers_of_xeric_teleport	seasonal	configs/leagues.dbrow	medium	league map coordinate rows
-dbrow	15904	boss_chaos_elemental_teleport	seasonal	configs/leagues.dbrow	medium	league map coordinate rows
-dbrow	15905	boss_chaos_fanatic_teleport	seasonal	configs/leagues.dbrow	medium	league map coordinate rows
-dbrow	15906	boss_commander_zilyana_teleport	seasonal	configs/leagues.dbrow	medium	league map coordinate rows
-dbrow	15907	boss_corporeal_beast_teleport	seasonal	configs/leagues.dbrow	medium	league map coordinate rows
-dbrow	15908	boss_crazy_archaeologist_teleport	seasonal	configs/leagues.dbrow	medium	league map coordinate rows
-dbrow	15909	boss_dagannoth_kings_teleport	seasonal	configs/leagues.dbrow	medium	league map coordinate rows
-dbrow	15910	boss_deranged_archaeologist_teleport	seasonal	configs/leagues.dbrow	medium	league map coordinate rows
-dbrow	15911	boss_doom_of_mokhaiotl_teleport	seasonal	configs/leagues.dbrow	medium	league map coordinate rows
-dbrow	15912	boss_duke_sucellus_teleport	seasonal	configs/leagues.dbrow	medium	league map coordinate rows
-dbrow	15913	boss_fight_caves_teleport	seasonal	configs/leagues.dbrow	medium	league map coordinate rows
-dbrow	15914	boss_fortis_colosseum_teleport	seasonal	configs/leagues.dbrow	medium	league map coordinate rows
-dbrow	15940	boss_gauntlet_teleport	seasonal	configs/leagues.dbrow	medium	league map coordinate rows
-dbrow	15915	boss_general_graardor_teleport	seasonal	configs/leagues.dbrow	medium	league map coordinate rows
-dbrow	15916	boss_giant_mole_teleport	seasonal	configs/leagues.dbrow	medium	league map coordinate rows
-dbrow	15917	boss_grotesque_guardians_teleport	seasonal	configs/leagues.dbrow	medium	league map coordinate rows
-dbrow	15918	boss_hespori_teleport	seasonal	configs/leagues.dbrow	medium	league map coordinate rows
-dbrow	15919	boss_hueycoatl_teleport	seasonal	configs/leagues.dbrow	medium	league map coordinate rows
-dbrow	15920	boss_inferno_teleport	seasonal	configs/leagues.dbrow	medium	league map coordinate rows
-dbrow	15921	boss_kalphite_queen_teleport	seasonal	configs/leagues.dbrow	medium	league map coordinate rows
-dbrow	15922	boss_king_black_dragon_teleport	seasonal	configs/leagues.dbrow	medium	league map coordinate rows
-dbrow	15923	boss_kraken_teleport	seasonal	configs/leagues.dbrow	medium	league map coordinate rows
-dbrow	15924	boss_kreearra_teleport	seasonal	configs/leagues.dbrow	medium	league map coordinate rows
-dbrow	15925	boss_kril_tsutsaroth_teleport	seasonal	configs/leagues.dbrow	medium	league map coordinate rows
-dbrow	15941	boss_leviathan_teleport	seasonal	configs/leagues.dbrow	medium	league map coordinate rows
-dbrow	15953	boss_mimic_teleport	seasonal	configs/leagues.dbrow	medium	league map coordinate rows
-dbrow	15926	boss_moon_blood_teleport	seasonal	configs/leagues.dbrow	medium	league map coordinate rows
-dbrow	15928	boss_moon_blue_teleport	seasonal	configs/leagues.dbrow	medium	league map coordinate rows
-dbrow	15927	boss_moon_eclipse_teleport	seasonal	configs/leagues.dbrow	medium	league map coordinate rows
-dbrow	15929	boss_nex_teleport	seasonal	configs/leagues.dbrow	medium	league map coordinate rows
-dbrow	15942	boss_nightmare_teleport	seasonal	configs/leagues.dbrow	medium	league map coordinate rows
-dbrow	15930	boss_obor_teleport	seasonal	configs/leagues.dbrow	medium	league map coordinate rows
-dbrow	15931	boss_phantom_muspah_teleport	seasonal	configs/leagues.dbrow	medium	league map coordinate rows
-dbrow	15932	boss_royal_titans_teleport	seasonal	configs/leagues.dbrow	medium	league map coordinate rows
-dbrow	15933	boss_sarachnis_teleport	seasonal	configs/leagues.dbrow	medium	league map coordinate rows
-dbrow	15934	boss_scorpia_teleport	seasonal	configs/leagues.dbrow	medium	league map coordinate rows
-dbrow	15935	boss_scurrius_teleport	seasonal	configs/leagues.dbrow	medium	league map coordinate rows
-dbrow	15937	boss_skotizo_teleport	seasonal	configs/leagues.dbrow	medium	league map coordinate rows
-dbrow	15938	boss_spindel_teleport	seasonal	configs/leagues.dbrow	medium	league map coordinate rows
-dbrow	15939	boss_tempoross_teleport	seasonal	configs/leagues.dbrow	medium	league map coordinate rows
-dbrow	15944	boss_theatre_of_blood_teleport	seasonal	configs/leagues.dbrow	medium	league map coordinate rows
-dbrow	15945	boss_thermonuclear_smoke_devil_teleport	seasonal	configs/leagues.dbrow	medium	league map coordinate rows
-dbrow	15946	boss_tombs_of_amascut_teleport	seasonal	configs/leagues.dbrow	medium	league map coordinate rows
-dbrow	15956	boss_tzhaar_ket_rak_teleport	seasonal	configs/leagues.dbrow	medium	league map coordinate rows
-dbrow	15947	boss_vardorvis_teleport	seasonal	configs/leagues.dbrow	medium	league map coordinate rows
-dbrow	15948	boss_venanatis_teleport	seasonal	configs/leagues.dbrow	medium	league map coordinate rows
-dbrow	15949	boss_vetion_teleport	seasonal	configs/leagues.dbrow	medium	league map coordinate rows
-dbrow	15950	boss_vorkath_teleport	seasonal	configs/leagues.dbrow	medium	league map coordinate rows
-dbrow	15943	boss_whisperer_teleport	seasonal	configs/leagues.dbrow	medium	league map coordinate rows
-dbrow	15951	boss_wintertodt_teleport	seasonal	configs/leagues.dbrow	medium	league map coordinate rows
-dbrow	15952	boss_yama_teleport	seasonal	configs/leagues.dbrow	medium	league map coordinate rows
-dbrow	15954	boss_zalcano_teleport	seasonal	configs/leagues.dbrow	medium	league map coordinate rows
-dbrow	15955	boss_zulrah_teleport	seasonal	configs/leagues.dbrow	medium	league map coordinate rows
-dbrow	6142	bosslair_hotspot	skill_construction	configs/poh_hotspots.dbrow	high	poh hotspot; single script folder
-dbrow	3631	braids	player	configs/hair_styles.dbrow	medium	player hair style rows
-dbrow	3575	brew_shop_brew_blue_rum	minigames/minigame_trouble_brewing	configs/brew_shop.dbrow	medium	brew shop stock; Trouble Brewing items
-dbrow	3567	brew_shop_brew_flag_1	minigames/minigame_trouble_brewing	configs/brew_shop.dbrow	medium	brew shop stock; Trouble Brewing items
-dbrow	3568	brew_shop_brew_flag_2	minigames/minigame_trouble_brewing	configs/brew_shop.dbrow	medium	brew shop stock; Trouble Brewing items
-dbrow	3569	brew_shop_brew_flag_3	minigames/minigame_trouble_brewing	configs/brew_shop.dbrow	medium	brew shop stock; Trouble Brewing items
-dbrow	3570	brew_shop_brew_flag_4	minigames/minigame_trouble_brewing	configs/brew_shop.dbrow	medium	brew shop stock; Trouble Brewing items
-dbrow	3571	brew_shop_brew_flag_5	minigames/minigame_trouble_brewing	configs/brew_shop.dbrow	medium	brew shop stock; Trouble Brewing items
-dbrow	3572	brew_shop_brew_flag_6	minigames/minigame_trouble_brewing	configs/brew_shop.dbrow	medium	brew shop stock; Trouble Brewing items
-dbrow	3573	brew_shop_brew_hyper_yeast	minigames/minigame_trouble_brewing	configs/brew_shop.dbrow	medium	brew shop stock; Trouble Brewing items
-dbrow	3560	brew_shop_brew_navy_slacks_black	minigames/minigame_trouble_brewing	configs/brew_shop.dbrow	medium	brew shop stock; Trouble Brewing items
-dbrow	3548	brew_shop_brew_navy_slacks_blue	minigames/minigame_trouble_brewing	configs/brew_shop.dbrow	medium	brew shop stock; Trouble Brewing items
-dbrow	3557	brew_shop_brew_navy_slacks_brown	minigames/minigame_trouble_brewing	configs/brew_shop.dbrow	medium	brew shop stock; Trouble Brewing items
-dbrow	3551	brew_shop_brew_navy_slacks_green	minigames/minigame_trouble_brewing	configs/brew_shop.dbrow	medium	brew shop stock; Trouble Brewing items
-dbrow	3566	brew_shop_brew_navy_slacks_grey	minigames/minigame_trouble_brewing	configs/brew_shop.dbrow	medium	brew shop stock; Trouble Brewing items
-dbrow	3563	brew_shop_brew_navy_slacks_purple	minigames/minigame_trouble_brewing	configs/brew_shop.dbrow	medium	brew shop stock; Trouble Brewing items
-dbrow	3554	brew_shop_brew_navy_slacks_red	minigames/minigame_trouble_brewing	configs/brew_shop.dbrow	medium	brew shop stock; Trouble Brewing items
-dbrow	3574	brew_shop_brew_red_rum	minigames/minigame_trouble_brewing	configs/brew_shop.dbrow	medium	brew shop stock; Trouble Brewing items
-dbrow	3559	brew_shop_brew_tricorn_black	minigames/minigame_trouble_brewing	configs/brew_shop.dbrow	medium	brew shop stock; Trouble Brewing items
-dbrow	3547	brew_shop_brew_tricorn_blue	minigames/minigame_trouble_brewing	configs/brew_shop.dbrow	medium	brew shop stock; Trouble Brewing items
-dbrow	3556	brew_shop_brew_tricorn_brown	minigames/minigame_trouble_brewing	configs/brew_shop.dbrow	medium	brew shop stock; Trouble Brewing items
-dbrow	3550	brew_shop_brew_tricorn_green	minigames/minigame_trouble_brewing	configs/brew_shop.dbrow	medium	brew shop stock; Trouble Brewing items
-dbrow	3565	brew_shop_brew_tricorn_grey	minigames/minigame_trouble_brewing	configs/brew_shop.dbrow	medium	brew shop stock; Trouble Brewing items
-dbrow	3562	brew_shop_brew_tricorn_purple	minigames/minigame_trouble_brewing	configs/brew_shop.dbrow	medium	brew shop stock; Trouble Brewing items
-dbrow	3553	brew_shop_brew_tricorn_red	minigames/minigame_trouble_brewing	configs/brew_shop.dbrow	medium	brew shop stock; Trouble Brewing items
-dbrow	3558	brew_shop_brew_uniform_black	minigames/minigame_trouble_brewing	configs/brew_shop.dbrow	medium	brew shop stock; Trouble Brewing items
-dbrow	3546	brew_shop_brew_uniform_blue	minigames/minigame_trouble_brewing	configs/brew_shop.dbrow	medium	brew shop stock; Trouble Brewing items
-dbrow	3555	brew_shop_brew_uniform_brown	minigames/minigame_trouble_brewing	configs/brew_shop.dbrow	medium	brew shop stock; Trouble Brewing items
-dbrow	3549	brew_shop_brew_uniform_green	minigames/minigame_trouble_brewing	configs/brew_shop.dbrow	medium	brew shop stock; Trouble Brewing items
-dbrow	3564	brew_shop_brew_uniform_grey	minigames/minigame_trouble_brewing	configs/brew_shop.dbrow	medium	brew shop stock; Trouble Brewing items
-dbrow	3561	brew_shop_brew_uniform_purple	minigames/minigame_trouble_brewing	configs/brew_shop.dbrow	medium	brew shop stock; Trouble Brewing items
-dbrow	3552	brew_shop_brew_uniform_red	minigames/minigame_trouble_brewing	configs/brew_shop.dbrow	medium	brew shop stock; Trouble Brewing items
-dbrow	16924	bronze_arrows	skill_fletching	configs/arrow_fletching.dbrow	medium	arrow fletching table
-dbrow	3623	bun	player	configs/hair_styles.dbrow	medium	player hair style rows
-dbrow	3632	bunches	player	configs/hair_styles.dbrow	medium	player hair style rows
-dbrow	16205	butlers_bell_fish	skill_construction	configs/butlers_bell.dbrow	medium	butler bell, POH servant
-dbrow	16203	butlers_bell_flax	skill_construction	configs/butlers_bell.dbrow	medium	butler bell, POH servant
-dbrow	16204	butlers_bell_herbs	skill_construction	configs/butlers_bell.dbrow	medium	butler bell, POH servant
-dbrow	16202	butlers_bell_ore	skill_construction	configs/butlers_bell.dbrow	medium	butler bell, POH servant
-dbrow	16201	butlers_bell_wood	skill_construction	configs/butlers_bell.dbrow	medium	butler bell, POH servant
-dbrow	7001	camelot_teleport	skill_magic	configs/teleport_generic.dbrow	high	spell teleport; magic spell dbrow refs
-dbrow	6121	cape_rack_hotspot	skill_construction	configs/poh_hotspots.dbrow	high	poh hotspot; single script folder
-dbrow	7023	carrallangar_teleport	skill_magic	configs/teleport_generic.dbrow	high	spell teleport; magic spell dbrow refs
-dbrow	6038	cat_basket_hotspot	skill_construction	configs/poh_hotspots.dbrow	high	poh hotspot; single script folder
-dbrow	7021	catherby_teleport	seasonal	configs/leagues.dbrow	medium	league map coordinate rows
-dbrow	6078	chapel_instrument_hotspot	skill_construction	configs/poh_hotspots.dbrow	high	poh hotspot; single script folder
-dbrow	6076	chapel_window_hotspot	skill_construction	configs/poh_hotspots.dbrow	high	poh hotspot; single script folder
-dbrow	4362	charges_alchemist_amulet	skill_combat/scripts/player/gear	configs/charges.dbrow	medium	item charges; gear folder holds charges
-dbrow	4356	charges_amulet_of_blood_fury	skill_combat/scripts/player/gear	configs/charges.dbrow	medium	item charges; gear folder holds charges
-dbrow	17019	charges_archivists_folio	skill_combat/scripts/player/gear	configs/charges.dbrow	medium	item charges; gear folder holds charges
-dbrow	4339	charges_arclight	skill_combat/scripts/player/gear	configs/charges.dbrow	medium	item charges; gear folder holds charges
-dbrow	4342	charges_ash_sanctifier	skill_combat/scripts/player/gear	configs/charges.dbrow	medium	item charges; gear folder holds charges
-dbrow	4336	charges_blade_of_saeldor	skill_combat/scripts/player/gear	configs/charges.dbrow	medium	item charges; gear folder holds charges
-dbrow	4341	charges_bonecrusher	skill_combat/scripts/player/gear	configs/charges.dbrow	medium	item charges; gear folder holds charges
-dbrow	4335	charges_bow_of_faerdhinen	skill_combat/scripts/player/gear	configs/charges.dbrow	medium	item charges; gear folder holds charges
-dbrow	4347	charges_bracelet_of_ethereum	skill_combat/scripts/player/gear	configs/charges.dbrow	medium	item charges; gear folder holds charges
-dbrow	4340	charges_bryophytas_staff	skill_combat/scripts/player/gear	configs/charges.dbrow	medium	item charges; gear folder holds charges
-dbrow	4345	charges_celestial_ring	skill_combat/scripts/player/gear	configs/charges.dbrow	medium	item charges; gear folder holds charges
-dbrow	4343	charges_circlet_of_water	skill_combat/scripts/player/gear	configs/charges.dbrow	medium	item charges; gear folder holds charges
-dbrow	9644	charges_cowbell_amulet	skill_combat/scripts/player/gear	configs/charges.dbrow	medium	item charges; gear folder holds charges
-dbrow	4337	charges_crystal_armour	skill_combat/scripts/player/gear	configs/charges.dbrow	medium	item charges; gear folder holds charges
-dbrow	4338	charges_crystal_tools	skill_combat/scripts/player/gear	configs/charges.dbrow	medium	item charges; gear folder holds charges
-dbrow	4361	charges_crystal_weak	skill_combat/scripts/player/gear	configs/charges.dbrow	medium	item charges; gear folder holds charges
-dbrow	4354	charges_dizanas_quiver	skill_combat/scripts/player/gear	configs/charges.dbrow	medium	item charges; gear folder holds charges
-dbrow	4355	charges_echo_boots	skill_combat/scripts/player/gear	configs/charges.dbrow	medium	item charges; gear folder holds charges
-dbrow	5188	charges_eye_of_ayak_runes	skill_combat/scripts/player/gear	configs/charges.dbrow	medium	item charges; gear folder holds charges
-dbrow	5187	charges_eye_of_ayak_tears	skill_combat/scripts/player/gear	configs/charges.dbrow	medium	item charges; gear folder holds charges
-dbrow	4363	charges_giantsoul_amulet	skill_combat/scripts/player/gear	configs/charges.dbrow	medium	item charges; gear folder holds charges
-dbrow	7039	charges_horn_of_plenty	skill_combat/scripts/player/gear	configs/charges.dbrow	medium	item charges; gear folder holds charges
-dbrow	17020	charges_obligator	skill_combat/scripts/player/gear	configs/charges.dbrow	medium	item charges; gear folder holds charges
-dbrow	4364	charges_pendant_of_ates	skill_combat/scripts/player/gear	configs/charges.dbrow	medium	item charges; gear folder holds charges
-dbrow	4351	charges_ring_of_shadows	skill_combat/scripts/player/gear	configs/charges.dbrow	medium	item charges; gear folder holds charges
-dbrow	4349	charges_ring_of_suffering	skill_combat/scripts/player/gear	configs/charges.dbrow	medium	item charges; gear folder holds charges
-dbrow	7040	charges_sailors_amulet	skill_combat/scripts/player/gear	configs/charges.dbrow	medium	item charges; gear folder holds charges
-dbrow	4348	charges_sanguinesti_staff	skill_combat/scripts/player/gear	configs/charges.dbrow	medium	item charges; gear folder holds charges
-dbrow	4333	charges_serpentine_helm	skill_combat/scripts/player/gear	configs/charges.dbrow	medium	item charges; gear folder holds charges
-dbrow	4344	charges_soul_bearer	skill_combat/scripts/player/gear	configs/charges.dbrow	medium	item charges; gear folder holds charges
-dbrow	4360	charges_tome_of_earth	skill_combat/scripts/player/gear	configs/charges.dbrow	medium	item charges; gear folder holds charges
-dbrow	4358	charges_tome_of_fire	skill_combat/scripts/player/gear	configs/charges.dbrow	medium	item charges; gear folder holds charges
-dbrow	4359	charges_tome_of_fire_searing	skill_combat/scripts/player/gear	configs/charges.dbrow	medium	item charges; gear folder holds charges
-dbrow	4357	charges_tome_of_water	skill_combat/scripts/player/gear	configs/charges.dbrow	medium	item charges; gear folder holds charges
-dbrow	4353	charges_tonalztics_of_ralos	skill_combat/scripts/player/gear	configs/charges.dbrow	medium	item charges; gear folder holds charges
-dbrow	4332	charges_toxic_blowpipe	skill_combat/scripts/player/gear	configs/charges.dbrow	medium	item charges; gear folder holds charges
-dbrow	4334	charges_toxic_staff_of_the_dead	skill_combat/scripts/player/gear	configs/charges.dbrow	medium	item charges; gear folder holds charges
-dbrow	4326	charges_trident_of_the_seas	skill_combat/scripts/player/gear	configs/charges.dbrow	medium	item charges; gear folder holds charges
-dbrow	4327	charges_trident_of_the_seas_e	skill_combat/scripts/player/gear	configs/charges.dbrow	medium	item charges; gear folder holds charges
-dbrow	4330	charges_trident_of_the_swamp	skill_combat/scripts/player/gear	configs/charges.dbrow	medium	item charges; gear folder holds charges
-dbrow	4331	charges_trident_of_the_swamp_e	skill_combat/scripts/player/gear	configs/charges.dbrow	medium	item charges; gear folder holds charges
-dbrow	4329	charges_tumekens_shadow	skill_combat/scripts/player/gear	configs/charges.dbrow	medium	item charges; gear folder holds charges
-dbrow	4352	charges_venator_bow	skill_combat/scripts/player/gear	configs/charges.dbrow	medium	item charges; gear folder holds charges
-dbrow	4328	charges_warped_sceptre	skill_combat/scripts/player/gear	configs/charges.dbrow	medium	item charges; gear folder holds charges
-dbrow	4346	charges_wilderness_weapon	skill_combat/scripts/player/gear	configs/charges.dbrow	medium	item charges; gear folder holds charges
-dbrow	4350	charges_xerics_talisman	skill_combat/scripts/player/gear	configs/charges.dbrow	medium	item charges; gear folder holds charges
-dbrow	17021	charges_zoryas_tome	skill_combat/scripts/player/gear	configs/charges.dbrow	medium	item charges; gear folder holds charges
-dbrow	16965	chihuahua	quests/quest_ruffsituation	configs/puppy_colours.dbrow	low	dog pet colours; dogq pets ruling
-dbrow	2406	choppy	player	configs/hair_styles.dbrow	medium	player hair style rows
-dbrow	6053	clock_hotspot	skill_construction	configs/poh_hotspots.dbrow	high	poh hotspot; single script folder
-dbrow	15776	clue_agility_pyramid_teleport	seasonal	configs/leagues.dbrow	medium	league map coordinate rows
-dbrow	15777	clue_al_kharid_mine_teleport	seasonal	configs/leagues.dbrow	medium	league map coordinate rows
-dbrow	15778	clue_ancient_cavern_teleport	seasonal	configs/leagues.dbrow	medium	league map coordinate rows
-dbrow	15779	clue_arceuus_library_teleport	seasonal	configs/leagues.dbrow	medium	league map coordinate rows
-dbrow	15780	clue_ardougne_market_teleport	seasonal	configs/leagues.dbrow	medium	league map coordinate rows
-dbrow	15781	clue_ardougne_training_camp_teleport	seasonal	configs/leagues.dbrow	medium	league map coordinate rows
-dbrow	15782	clue_ardougne_west_chapel_teleport	seasonal	configs/leagues.dbrow	medium	league map coordinate rows
-dbrow	15783	clue_ardougne_windmill_teleport	seasonal	configs/leagues.dbrow	medium	league map coordinate rows
-dbrow	15784	clue_ardougne_zoo_teleport	seasonal	configs/leagues.dbrow	medium	league map coordinate rows
-dbrow	15786	clue_barbarian_outpost_agility_course_teleport	seasonal	configs/leagues.dbrow	medium	league map coordinate rows
-dbrow	15787	clue_barbarian_village_teleport	seasonal	configs/leagues.dbrow	medium	league map coordinate rows
-dbrow	15788	clue_barrows_chest_teleport	seasonal	configs/leagues.dbrow	medium	league map coordinate rows
-dbrow	15789	clue_cam_torum_entrance_teleport	seasonal	configs/leagues.dbrow	medium	league map coordinate rows
-dbrow	15790	clue_canifis_teleport	seasonal	configs/leagues.dbrow	medium	league map coordinate rows
-dbrow	15791	clue_castle_drakan_teleport	seasonal	configs/leagues.dbrow	medium	league map coordinate rows
-dbrow	15792	clue_castle_wars_teleport	seasonal	configs/leagues.dbrow	medium	league map coordinate rows
-dbrow	15793	clue_catacombs_of_kourend_teleport	seasonal	configs/leagues.dbrow	medium	league map coordinate rows
-dbrow	15794	clue_catherby_archery_shop_teleport	seasonal	configs/leagues.dbrow	medium	league map coordinate rows
-dbrow	15795	clue_catherby_bank_teleport	seasonal	configs/leagues.dbrow	medium	league map coordinate rows
-dbrow	15796	clue_catherby_beehive_teleport	seasonal	configs/leagues.dbrow	medium	league map coordinate rows
-dbrow	15797	clue_catherby_fishing_shop_teleport	seasonal	configs/leagues.dbrow	medium	league map coordinate rows
-dbrow	15798	clue_chaos_temple_teleport	seasonal	configs/leagues.dbrow	medium	league map coordinate rows
-dbrow	15799	clue_civitas_illa_fortis_grand_museum_teleport	seasonal	configs/leagues.dbrow	medium	league map coordinate rows
-dbrow	15800	clue_civitas_illa_fortis_temple_teleport	seasonal	configs/leagues.dbrow	medium	league map coordinate rows
-dbrow	15801	clue_death_altar_teleport	seasonal	configs/leagues.dbrow	medium	league map coordinate rows
-dbrow	15803	clue_digsite_exam_centre_teleport	seasonal	configs/leagues.dbrow	medium	league map coordinate rows
-dbrow	15802	clue_digsite_teleport	seasonal	configs/leagues.dbrow	medium	league map coordinate rows
-dbrow	15804	clue_draynor_manor_teleport	seasonal	configs/leagues.dbrow	medium	league map coordinate rows
-dbrow	15805	clue_draynor_village_crossroads_teleport	seasonal	configs/leagues.dbrow	medium	league map coordinate rows
-dbrow	15806	clue_draynor_village_jail_teleport	seasonal	configs/leagues.dbrow	medium	league map coordinate rows
-dbrow	15807	clue_draynor_village_market_teleport	seasonal	configs/leagues.dbrow	medium	league map coordinate rows
-dbrow	15808	clue_draynor_village_miss_schism_teleport	seasonal	configs/leagues.dbrow	medium	league map coordinate rows
-dbrow	15810	clue_edgeville_monestary_teleport	seasonal	configs/leagues.dbrow	medium	league map coordinate rows
-dbrow	15809	clue_edgeville_teleport	seasonal	configs/leagues.dbrow	medium	league map coordinate rows
-dbrow	15811	clue_emirs_arena_teleport	seasonal	configs/leagues.dbrow	medium	league map coordinate rows
-dbrow	15812	clue_enchanted_valley_teleport	seasonal	configs/leagues.dbrow	medium	league map coordinate rows
-dbrow	15813	clue_entrana_teleport	seasonal	configs/leagues.dbrow	medium	league map coordinate rows
-dbrow	15814	clue_falador_gem_shop_teleport	seasonal	configs/leagues.dbrow	medium	league map coordinate rows
-dbrow	15815	clue_falador_party_room_teleport	seasonal	configs/leagues.dbrow	medium	league map coordinate rows
-dbrow	15816	clue_falo_the_bard_teleport	seasonal	configs/leagues.dbrow	medium	league map coordinate rows
-dbrow	15817	clue_fight_arena_teleport	seasonal	configs/leagues.dbrow	medium	league map coordinate rows
-dbrow	15818	clue_fishing_guild_inside_teleport	seasonal	configs/leagues.dbrow	medium	league map coordinate rows
-dbrow	15819	clue_fishing_guild_outside_teleport	seasonal	configs/leagues.dbrow	medium	league map coordinate rows
-dbrow	15820	clue_fishing_platform_teleport	seasonal	configs/leagues.dbrow	medium	league map coordinate rows
-dbrow	15821	clue_fremennik_isles_mine_teleport	seasonal	configs/leagues.dbrow	medium	league map coordinate rows
-dbrow	15822	clue_gnome_agility_course_teleport	seasonal	configs/leagues.dbrow	medium	league map coordinate rows
-dbrow	15823	clue_goblin_village_teleport	seasonal	configs/leagues.dbrow	medium	league map coordinate rows
-dbrow	15824	clue_god_wars_dungeon_krils_room_teleport	seasonal	configs/leagues.dbrow	medium	league map coordinate rows
-dbrow	15825	clue_heroes_guild_teleport	seasonal	configs/leagues.dbrow	medium	league map coordinate rows
-dbrow	15826	clue_hosidius_charcoal_burners_teleport	seasonal	configs/leagues.dbrow	medium	league map coordinate rows
-dbrow	15827	clue_hosidius_mess_teleport	seasonal	configs/leagues.dbrow	medium	league map coordinate rows
-dbrow	15828	clue_jiggig_teleport	seasonal	configs/leagues.dbrow	medium	league map coordinate rows
-dbrow	15829	clue_keep_le_faye_teleport	seasonal	configs/leagues.dbrow	medium	league map coordinate rows
-dbrow	15830	clue_kharazi_jungle_teleport	seasonal	configs/leagues.dbrow	medium	league map coordinate rows
-dbrow	15831	clue_king_black_dragon_teleport	seasonal	configs/leagues.dbrow	medium	league map coordinate rows
-dbrow	15832	clue_lava_dragon_isle_teleport	seasonal	configs/leagues.dbrow	medium	league map coordinate rows
-dbrow	15833	clue_lava_maze_teleport	seasonal	configs/leagues.dbrow	medium	league map coordinate rows
-dbrow	15834	clue_legends_guild_inside_teleport	seasonal	configs/leagues.dbrow	medium	league map coordinate rows
-dbrow	15835	clue_legends_guild_outside_teleport	seasonal	configs/leagues.dbrow	medium	league map coordinate rows
-dbrow	15836	clue_lighthouse_teleport	seasonal	configs/leagues.dbrow	medium	league map coordinate rows
-dbrow	15837	clue_limestone_mine_teleport	seasonal	configs/leagues.dbrow	medium	league map coordinate rows
-dbrow	15838	clue_lord_iorwerths_encampment_teleport	seasonal	configs/leagues.dbrow	medium	league map coordinate rows
-dbrow	15839	clue_lumber_yard_sawmill_teleport	seasonal	configs/leagues.dbrow	medium	league map coordinate rows
-dbrow	15840	clue_lumbridge_bobs_axes_teleport	seasonal	configs/leagues.dbrow	medium	league map coordinate rows
-dbrow	15841	clue_lumbridge_swamp_caves_teleport	seasonal	configs/leagues.dbrow	medium	league map coordinate rows
-dbrow	15842	clue_lumbridge_swamp_teleport	seasonal	configs/leagues.dbrow	medium	league map coordinate rows
-dbrow	15843	clue_lumbridge_windmill_teleport	seasonal	configs/leagues.dbrow	medium	league map coordinate rows
-dbrow	15844	clue_morytania_mausoleum_teleport	seasonal	configs/leagues.dbrow	medium	league map coordinate rows
-dbrow	15845	clue_mount_karuulm_teleport	seasonal	configs/leagues.dbrow	medium	league map coordinate rows
-dbrow	15846	clue_mountain_camp_teleport	seasonal	configs/leagues.dbrow	medium	league map coordinate rows
-dbrow	15847	clue_mudskipper_point_teleport	seasonal	configs/leagues.dbrow	medium	league map coordinate rows
-dbrow	15848	clue_musa_point_teleport	seasonal	configs/leagues.dbrow	medium	league map coordinate rows
-dbrow	15849	clue_observatory_teleport	seasonal	configs/leagues.dbrow	medium	league map coordinate rows
+dbrow	6912	bingo_rs_7x7_row_5_col_0	general	bingo.dbrow	medium	bingo grid reward selection, event1_grid1
+dbrow	6913	bingo_rs_7x7_row_5_col_1	general	bingo.dbrow	medium	bingo grid reward selection, event1_grid1
+dbrow	6914	bingo_rs_7x7_row_5_col_2	general	bingo.dbrow	medium	bingo grid reward selection, event1_grid1
+dbrow	6915	bingo_rs_7x7_row_5_col_3	general	bingo.dbrow	medium	bingo grid reward selection, event1_grid1
+dbrow	6916	bingo_rs_7x7_row_5_col_4	general	bingo.dbrow	medium	bingo grid reward selection, event1_grid1
+dbrow	6917	bingo_rs_7x7_row_5_col_5	general	bingo.dbrow	medium	bingo grid reward selection, event1_grid1
+dbrow	6918	bingo_rs_7x7_row_5_col_6	general	bingo.dbrow	medium	bingo grid reward selection, event1_grid1
+dbrow	6919	bingo_rs_7x7_row_6_col_0	general	bingo.dbrow	medium	bingo grid reward selection, event1_grid1
+dbrow	6920	bingo_rs_7x7_row_6_col_1	general	bingo.dbrow	medium	bingo grid reward selection, event1_grid1
+dbrow	6921	bingo_rs_7x7_row_6_col_2	general	bingo.dbrow	medium	bingo grid reward selection, event1_grid1
+dbrow	6922	bingo_rs_7x7_row_6_col_3	general	bingo.dbrow	medium	bingo grid reward selection, event1_grid1
+dbrow	6923	bingo_rs_7x7_row_6_col_4	general	bingo.dbrow	medium	bingo grid reward selection, event1_grid1
+dbrow	6924	bingo_rs_7x7_row_6_col_5	general	bingo.dbrow	medium	bingo grid reward selection, event1_grid1
+dbrow	6925	bingo_rs_7x7_row_6_col_6	general	bingo.dbrow	medium	bingo grid reward selection, event1_grid1
+dbrow	3633	bob	player	hair_styles.dbrow	medium	player hair style rows
+dbrow	6032	bookcase_hotspot	skill_construction	poh_hotspots.dbrow	high	poh hotspot; single script folder
+dbrow	15892	boss_abyssal_sire_teleport	seasonal	leagues.dbrow	medium	league map coordinate rows
+dbrow	15893	boss_alchemical_hydra_teleport	seasonal	leagues.dbrow	medium	league map coordinate rows
+dbrow	15894	boss_amoxliatl_teleport	seasonal	leagues.dbrow	medium	league map coordinate rows
+dbrow	15895	boss_araxxor_teleport	seasonal	leagues.dbrow	medium	league map coordinate rows
+dbrow	15896	boss_artio_teleport	seasonal	leagues.dbrow	medium	league map coordinate rows
+dbrow	15897	boss_barrows_chest_teleport	seasonal	leagues.dbrow	medium	league map coordinate rows
+dbrow	15898	boss_barrows_surface_teleport	seasonal	leagues.dbrow	medium	league map coordinate rows
+dbrow	15899	boss_bryophyta_teleport	seasonal	leagues.dbrow	medium	league map coordinate rows
+dbrow	15900	boss_callisto_teleport	seasonal	leagues.dbrow	medium	league map coordinate rows
+dbrow	15901	boss_calvarion_teleport	seasonal	leagues.dbrow	medium	league map coordinate rows
+dbrow	15902	boss_cerberus_teleport	seasonal	leagues.dbrow	medium	league map coordinate rows
+dbrow	15903	boss_chambers_of_xeric_teleport	seasonal	leagues.dbrow	medium	league map coordinate rows
+dbrow	15904	boss_chaos_elemental_teleport	seasonal	leagues.dbrow	medium	league map coordinate rows
+dbrow	15905	boss_chaos_fanatic_teleport	seasonal	leagues.dbrow	medium	league map coordinate rows
+dbrow	15906	boss_commander_zilyana_teleport	seasonal	leagues.dbrow	medium	league map coordinate rows
+dbrow	15907	boss_corporeal_beast_teleport	seasonal	leagues.dbrow	medium	league map coordinate rows
+dbrow	15908	boss_crazy_archaeologist_teleport	seasonal	leagues.dbrow	medium	league map coordinate rows
+dbrow	15909	boss_dagannoth_kings_teleport	seasonal	leagues.dbrow	medium	league map coordinate rows
+dbrow	15910	boss_deranged_archaeologist_teleport	seasonal	leagues.dbrow	medium	league map coordinate rows
+dbrow	15911	boss_doom_of_mokhaiotl_teleport	seasonal	leagues.dbrow	medium	league map coordinate rows
+dbrow	15912	boss_duke_sucellus_teleport	seasonal	leagues.dbrow	medium	league map coordinate rows
+dbrow	15913	boss_fight_caves_teleport	seasonal	leagues.dbrow	medium	league map coordinate rows
+dbrow	15914	boss_fortis_colosseum_teleport	seasonal	leagues.dbrow	medium	league map coordinate rows
+dbrow	15940	boss_gauntlet_teleport	seasonal	leagues.dbrow	medium	league map coordinate rows
+dbrow	15915	boss_general_graardor_teleport	seasonal	leagues.dbrow	medium	league map coordinate rows
+dbrow	15916	boss_giant_mole_teleport	seasonal	leagues.dbrow	medium	league map coordinate rows
+dbrow	15917	boss_grotesque_guardians_teleport	seasonal	leagues.dbrow	medium	league map coordinate rows
+dbrow	15918	boss_hespori_teleport	seasonal	leagues.dbrow	medium	league map coordinate rows
+dbrow	15919	boss_hueycoatl_teleport	seasonal	leagues.dbrow	medium	league map coordinate rows
+dbrow	15920	boss_inferno_teleport	seasonal	leagues.dbrow	medium	league map coordinate rows
+dbrow	15921	boss_kalphite_queen_teleport	seasonal	leagues.dbrow	medium	league map coordinate rows
+dbrow	15922	boss_king_black_dragon_teleport	seasonal	leagues.dbrow	medium	league map coordinate rows
+dbrow	15923	boss_kraken_teleport	seasonal	leagues.dbrow	medium	league map coordinate rows
+dbrow	15924	boss_kreearra_teleport	seasonal	leagues.dbrow	medium	league map coordinate rows
+dbrow	15925	boss_kril_tsutsaroth_teleport	seasonal	leagues.dbrow	medium	league map coordinate rows
+dbrow	15941	boss_leviathan_teleport	seasonal	leagues.dbrow	medium	league map coordinate rows
+dbrow	15953	boss_mimic_teleport	seasonal	leagues.dbrow	medium	league map coordinate rows
+dbrow	15926	boss_moon_blood_teleport	seasonal	leagues.dbrow	medium	league map coordinate rows
+dbrow	15928	boss_moon_blue_teleport	seasonal	leagues.dbrow	medium	league map coordinate rows
+dbrow	15927	boss_moon_eclipse_teleport	seasonal	leagues.dbrow	medium	league map coordinate rows
+dbrow	15929	boss_nex_teleport	seasonal	leagues.dbrow	medium	league map coordinate rows
+dbrow	15942	boss_nightmare_teleport	seasonal	leagues.dbrow	medium	league map coordinate rows
+dbrow	15930	boss_obor_teleport	seasonal	leagues.dbrow	medium	league map coordinate rows
+dbrow	15931	boss_phantom_muspah_teleport	seasonal	leagues.dbrow	medium	league map coordinate rows
+dbrow	15932	boss_royal_titans_teleport	seasonal	leagues.dbrow	medium	league map coordinate rows
+dbrow	15933	boss_sarachnis_teleport	seasonal	leagues.dbrow	medium	league map coordinate rows
+dbrow	15934	boss_scorpia_teleport	seasonal	leagues.dbrow	medium	league map coordinate rows
+dbrow	15935	boss_scurrius_teleport	seasonal	leagues.dbrow	medium	league map coordinate rows
+dbrow	15937	boss_skotizo_teleport	seasonal	leagues.dbrow	medium	league map coordinate rows
+dbrow	15938	boss_spindel_teleport	seasonal	leagues.dbrow	medium	league map coordinate rows
+dbrow	15939	boss_tempoross_teleport	seasonal	leagues.dbrow	medium	league map coordinate rows
+dbrow	15944	boss_theatre_of_blood_teleport	seasonal	leagues.dbrow	medium	league map coordinate rows
+dbrow	15945	boss_thermonuclear_smoke_devil_teleport	seasonal	leagues.dbrow	medium	league map coordinate rows
+dbrow	15946	boss_tombs_of_amascut_teleport	seasonal	leagues.dbrow	medium	league map coordinate rows
+dbrow	15956	boss_tzhaar_ket_rak_teleport	seasonal	leagues.dbrow	medium	league map coordinate rows
+dbrow	15947	boss_vardorvis_teleport	seasonal	leagues.dbrow	medium	league map coordinate rows
+dbrow	15948	boss_venanatis_teleport	seasonal	leagues.dbrow	medium	league map coordinate rows
+dbrow	15949	boss_vetion_teleport	seasonal	leagues.dbrow	medium	league map coordinate rows
+dbrow	15950	boss_vorkath_teleport	seasonal	leagues.dbrow	medium	league map coordinate rows
+dbrow	15943	boss_whisperer_teleport	seasonal	leagues.dbrow	medium	league map coordinate rows
+dbrow	15951	boss_wintertodt_teleport	seasonal	leagues.dbrow	medium	league map coordinate rows
+dbrow	15952	boss_yama_teleport	seasonal	leagues.dbrow	medium	league map coordinate rows
+dbrow	15954	boss_zalcano_teleport	seasonal	leagues.dbrow	medium	league map coordinate rows
+dbrow	15955	boss_zulrah_teleport	seasonal	leagues.dbrow	medium	league map coordinate rows
+dbrow	6142	bosslair_hotspot	skill_construction	poh_hotspots.dbrow	high	poh hotspot; single script folder
+dbrow	3631	braids	player	hair_styles.dbrow	medium	player hair style rows
+dbrow	3575	brew_shop_brew_blue_rum	minigames/minigame_trouble_brewing	brew_shop.dbrow	medium	brew shop stock; Trouble Brewing items
+dbrow	3567	brew_shop_brew_flag_1	minigames/minigame_trouble_brewing	brew_shop.dbrow	medium	brew shop stock; Trouble Brewing items
+dbrow	3568	brew_shop_brew_flag_2	minigames/minigame_trouble_brewing	brew_shop.dbrow	medium	brew shop stock; Trouble Brewing items
+dbrow	3569	brew_shop_brew_flag_3	minigames/minigame_trouble_brewing	brew_shop.dbrow	medium	brew shop stock; Trouble Brewing items
+dbrow	3570	brew_shop_brew_flag_4	minigames/minigame_trouble_brewing	brew_shop.dbrow	medium	brew shop stock; Trouble Brewing items
+dbrow	3571	brew_shop_brew_flag_5	minigames/minigame_trouble_brewing	brew_shop.dbrow	medium	brew shop stock; Trouble Brewing items
+dbrow	3572	brew_shop_brew_flag_6	minigames/minigame_trouble_brewing	brew_shop.dbrow	medium	brew shop stock; Trouble Brewing items
+dbrow	3573	brew_shop_brew_hyper_yeast	minigames/minigame_trouble_brewing	brew_shop.dbrow	medium	brew shop stock; Trouble Brewing items
+dbrow	3560	brew_shop_brew_navy_slacks_black	minigames/minigame_trouble_brewing	brew_shop.dbrow	medium	brew shop stock; Trouble Brewing items
+dbrow	3548	brew_shop_brew_navy_slacks_blue	minigames/minigame_trouble_brewing	brew_shop.dbrow	medium	brew shop stock; Trouble Brewing items
+dbrow	3557	brew_shop_brew_navy_slacks_brown	minigames/minigame_trouble_brewing	brew_shop.dbrow	medium	brew shop stock; Trouble Brewing items
+dbrow	3551	brew_shop_brew_navy_slacks_green	minigames/minigame_trouble_brewing	brew_shop.dbrow	medium	brew shop stock; Trouble Brewing items
+dbrow	3566	brew_shop_brew_navy_slacks_grey	minigames/minigame_trouble_brewing	brew_shop.dbrow	medium	brew shop stock; Trouble Brewing items
+dbrow	3563	brew_shop_brew_navy_slacks_purple	minigames/minigame_trouble_brewing	brew_shop.dbrow	medium	brew shop stock; Trouble Brewing items
+dbrow	3554	brew_shop_brew_navy_slacks_red	minigames/minigame_trouble_brewing	brew_shop.dbrow	medium	brew shop stock; Trouble Brewing items
+dbrow	3574	brew_shop_brew_red_rum	minigames/minigame_trouble_brewing	brew_shop.dbrow	medium	brew shop stock; Trouble Brewing items
+dbrow	3559	brew_shop_brew_tricorn_black	minigames/minigame_trouble_brewing	brew_shop.dbrow	medium	brew shop stock; Trouble Brewing items
+dbrow	3547	brew_shop_brew_tricorn_blue	minigames/minigame_trouble_brewing	brew_shop.dbrow	medium	brew shop stock; Trouble Brewing items
+dbrow	3556	brew_shop_brew_tricorn_brown	minigames/minigame_trouble_brewing	brew_shop.dbrow	medium	brew shop stock; Trouble Brewing items
+dbrow	3550	brew_shop_brew_tricorn_green	minigames/minigame_trouble_brewing	brew_shop.dbrow	medium	brew shop stock; Trouble Brewing items
+dbrow	3565	brew_shop_brew_tricorn_grey	minigames/minigame_trouble_brewing	brew_shop.dbrow	medium	brew shop stock; Trouble Brewing items
+dbrow	3562	brew_shop_brew_tricorn_purple	minigames/minigame_trouble_brewing	brew_shop.dbrow	medium	brew shop stock; Trouble Brewing items
+dbrow	3553	brew_shop_brew_tricorn_red	minigames/minigame_trouble_brewing	brew_shop.dbrow	medium	brew shop stock; Trouble Brewing items
+dbrow	3558	brew_shop_brew_uniform_black	minigames/minigame_trouble_brewing	brew_shop.dbrow	medium	brew shop stock; Trouble Brewing items
+dbrow	3546	brew_shop_brew_uniform_blue	minigames/minigame_trouble_brewing	brew_shop.dbrow	medium	brew shop stock; Trouble Brewing items
+dbrow	3555	brew_shop_brew_uniform_brown	minigames/minigame_trouble_brewing	brew_shop.dbrow	medium	brew shop stock; Trouble Brewing items
+dbrow	3549	brew_shop_brew_uniform_green	minigames/minigame_trouble_brewing	brew_shop.dbrow	medium	brew shop stock; Trouble Brewing items
+dbrow	3564	brew_shop_brew_uniform_grey	minigames/minigame_trouble_brewing	brew_shop.dbrow	medium	brew shop stock; Trouble Brewing items
+dbrow	3561	brew_shop_brew_uniform_purple	minigames/minigame_trouble_brewing	brew_shop.dbrow	medium	brew shop stock; Trouble Brewing items
+dbrow	3552	brew_shop_brew_uniform_red	minigames/minigame_trouble_brewing	brew_shop.dbrow	medium	brew shop stock; Trouble Brewing items
+dbrow	16924	bronze_arrows	skill_fletching	arrow_fletching.dbrow	medium	arrow fletching table
+dbrow	3623	bun	player	hair_styles.dbrow	medium	player hair style rows
+dbrow	3632	bunches	player	hair_styles.dbrow	medium	player hair style rows
+dbrow	16205	butlers_bell_fish	skill_construction	butlers_bell.dbrow	medium	butler bell, POH servant
+dbrow	16203	butlers_bell_flax	skill_construction	butlers_bell.dbrow	medium	butler bell, POH servant
+dbrow	16204	butlers_bell_herbs	skill_construction	butlers_bell.dbrow	medium	butler bell, POH servant
+dbrow	16202	butlers_bell_ore	skill_construction	butlers_bell.dbrow	medium	butler bell, POH servant
+dbrow	16201	butlers_bell_wood	skill_construction	butlers_bell.dbrow	medium	butler bell, POH servant
+dbrow	7001	camelot_teleport	skill_magic	teleport_generic.dbrow	high	spell teleport; magic spell dbrow refs
+dbrow	6121	cape_rack_hotspot	skill_construction	poh_hotspots.dbrow	high	poh hotspot; single script folder
+dbrow	7023	carrallangar_teleport	skill_magic	teleport_generic.dbrow	high	spell teleport; magic spell dbrow refs
+dbrow	6038	cat_basket_hotspot	skill_construction	poh_hotspots.dbrow	high	poh hotspot; single script folder
+dbrow	7021	catherby_teleport	seasonal	leagues.dbrow	medium	league map coordinate rows
+dbrow	6078	chapel_instrument_hotspot	skill_construction	poh_hotspots.dbrow	high	poh hotspot; single script folder
+dbrow	6076	chapel_window_hotspot	skill_construction	poh_hotspots.dbrow	high	poh hotspot; single script folder
+dbrow	4362	charges_alchemist_amulet	skill_combat	player/gear/charges.dbrow	medium	item charges; gear folder holds charges
+dbrow	4356	charges_amulet_of_blood_fury	skill_combat	player/gear/charges.dbrow	medium	item charges; gear folder holds charges
+dbrow	17019	charges_archivists_folio	skill_combat	player/gear/charges.dbrow	medium	item charges; gear folder holds charges
+dbrow	4339	charges_arclight	skill_combat	player/gear/charges.dbrow	medium	item charges; gear folder holds charges
+dbrow	4342	charges_ash_sanctifier	skill_combat	player/gear/charges.dbrow	medium	item charges; gear folder holds charges
+dbrow	4336	charges_blade_of_saeldor	skill_combat	player/gear/charges.dbrow	medium	item charges; gear folder holds charges
+dbrow	4341	charges_bonecrusher	skill_combat	player/gear/charges.dbrow	medium	item charges; gear folder holds charges
+dbrow	4335	charges_bow_of_faerdhinen	skill_combat	player/gear/charges.dbrow	medium	item charges; gear folder holds charges
+dbrow	4347	charges_bracelet_of_ethereum	skill_combat	player/gear/charges.dbrow	medium	item charges; gear folder holds charges
+dbrow	4340	charges_bryophytas_staff	skill_combat	player/gear/charges.dbrow	medium	item charges; gear folder holds charges
+dbrow	4345	charges_celestial_ring	skill_combat	player/gear/charges.dbrow	medium	item charges; gear folder holds charges
+dbrow	4343	charges_circlet_of_water	skill_combat	player/gear/charges.dbrow	medium	item charges; gear folder holds charges
+dbrow	9644	charges_cowbell_amulet	skill_combat	player/gear/charges.dbrow	medium	item charges; gear folder holds charges
+dbrow	4337	charges_crystal_armour	skill_combat	player/gear/charges.dbrow	medium	item charges; gear folder holds charges
+dbrow	4338	charges_crystal_tools	skill_combat	player/gear/charges.dbrow	medium	item charges; gear folder holds charges
+dbrow	4361	charges_crystal_weak	skill_combat	player/gear/charges.dbrow	medium	item charges; gear folder holds charges
+dbrow	4354	charges_dizanas_quiver	skill_combat	player/gear/charges.dbrow	medium	item charges; gear folder holds charges
+dbrow	4355	charges_echo_boots	skill_combat	player/gear/charges.dbrow	medium	item charges; gear folder holds charges
+dbrow	5188	charges_eye_of_ayak_runes	skill_combat	player/gear/charges.dbrow	medium	item charges; gear folder holds charges
+dbrow	5187	charges_eye_of_ayak_tears	skill_combat	player/gear/charges.dbrow	medium	item charges; gear folder holds charges
+dbrow	4363	charges_giantsoul_amulet	skill_combat	player/gear/charges.dbrow	medium	item charges; gear folder holds charges
+dbrow	7039	charges_horn_of_plenty	skill_combat	player/gear/charges.dbrow	medium	item charges; gear folder holds charges
+dbrow	17020	charges_obligator	skill_combat	player/gear/charges.dbrow	medium	item charges; gear folder holds charges
+dbrow	4364	charges_pendant_of_ates	skill_combat	player/gear/charges.dbrow	medium	item charges; gear folder holds charges
+dbrow	4351	charges_ring_of_shadows	skill_combat	player/gear/charges.dbrow	medium	item charges; gear folder holds charges
+dbrow	4349	charges_ring_of_suffering	skill_combat	player/gear/charges.dbrow	medium	item charges; gear folder holds charges
+dbrow	7040	charges_sailors_amulet	skill_combat	player/gear/charges.dbrow	medium	item charges; gear folder holds charges
+dbrow	4348	charges_sanguinesti_staff	skill_combat	player/gear/charges.dbrow	medium	item charges; gear folder holds charges
+dbrow	4333	charges_serpentine_helm	skill_combat	player/gear/charges.dbrow	medium	item charges; gear folder holds charges
+dbrow	4344	charges_soul_bearer	skill_combat	player/gear/charges.dbrow	medium	item charges; gear folder holds charges
+dbrow	4360	charges_tome_of_earth	skill_combat	player/gear/charges.dbrow	medium	item charges; gear folder holds charges
+dbrow	4358	charges_tome_of_fire	skill_combat	player/gear/charges.dbrow	medium	item charges; gear folder holds charges
+dbrow	4359	charges_tome_of_fire_searing	skill_combat	player/gear/charges.dbrow	medium	item charges; gear folder holds charges
+dbrow	4357	charges_tome_of_water	skill_combat	player/gear/charges.dbrow	medium	item charges; gear folder holds charges
+dbrow	4353	charges_tonalztics_of_ralos	skill_combat	player/gear/charges.dbrow	medium	item charges; gear folder holds charges
+dbrow	4332	charges_toxic_blowpipe	skill_combat	player/gear/charges.dbrow	medium	item charges; gear folder holds charges
+dbrow	4334	charges_toxic_staff_of_the_dead	skill_combat	player/gear/charges.dbrow	medium	item charges; gear folder holds charges
+dbrow	4326	charges_trident_of_the_seas	skill_combat	player/gear/charges.dbrow	medium	item charges; gear folder holds charges
+dbrow	4327	charges_trident_of_the_seas_e	skill_combat	player/gear/charges.dbrow	medium	item charges; gear folder holds charges
+dbrow	4330	charges_trident_of_the_swamp	skill_combat	player/gear/charges.dbrow	medium	item charges; gear folder holds charges
+dbrow	4331	charges_trident_of_the_swamp_e	skill_combat	player/gear/charges.dbrow	medium	item charges; gear folder holds charges
+dbrow	4329	charges_tumekens_shadow	skill_combat	player/gear/charges.dbrow	medium	item charges; gear folder holds charges
+dbrow	4352	charges_venator_bow	skill_combat	player/gear/charges.dbrow	medium	item charges; gear folder holds charges
+dbrow	4328	charges_warped_sceptre	skill_combat	player/gear/charges.dbrow	medium	item charges; gear folder holds charges
+dbrow	4346	charges_wilderness_weapon	skill_combat	player/gear/charges.dbrow	medium	item charges; gear folder holds charges
+dbrow	4350	charges_xerics_talisman	skill_combat	player/gear/charges.dbrow	medium	item charges; gear folder holds charges
+dbrow	17021	charges_zoryas_tome	skill_combat	player/gear/charges.dbrow	medium	item charges; gear folder holds charges
+dbrow	16965	chihuahua	quests/quest_ruffsituation	puppy_colours.dbrow	low	dog pet colours; dogq pets ruling
+dbrow	2406	choppy	player	hair_styles.dbrow	medium	player hair style rows
+dbrow	6053	clock_hotspot	skill_construction	poh_hotspots.dbrow	high	poh hotspot; single script folder
+dbrow	15776	clue_agility_pyramid_teleport	seasonal	leagues.dbrow	medium	league map coordinate rows
+dbrow	15777	clue_al_kharid_mine_teleport	seasonal	leagues.dbrow	medium	league map coordinate rows
+dbrow	15778	clue_ancient_cavern_teleport	seasonal	leagues.dbrow	medium	league map coordinate rows
+dbrow	15779	clue_arceuus_library_teleport	seasonal	leagues.dbrow	medium	league map coordinate rows
+dbrow	15780	clue_ardougne_market_teleport	seasonal	leagues.dbrow	medium	league map coordinate rows
+dbrow	15781	clue_ardougne_training_camp_teleport	seasonal	leagues.dbrow	medium	league map coordinate rows
+dbrow	15782	clue_ardougne_west_chapel_teleport	seasonal	leagues.dbrow	medium	league map coordinate rows
+dbrow	15783	clue_ardougne_windmill_teleport	seasonal	leagues.dbrow	medium	league map coordinate rows
+dbrow	15784	clue_ardougne_zoo_teleport	seasonal	leagues.dbrow	medium	league map coordinate rows
+dbrow	15786	clue_barbarian_outpost_agility_course_teleport	seasonal	leagues.dbrow	medium	league map coordinate rows
+dbrow	15787	clue_barbarian_village_teleport	seasonal	leagues.dbrow	medium	league map coordinate rows
+dbrow	15788	clue_barrows_chest_teleport	seasonal	leagues.dbrow	medium	league map coordinate rows
+dbrow	15789	clue_cam_torum_entrance_teleport	seasonal	leagues.dbrow	medium	league map coordinate rows
+dbrow	15790	clue_canifis_teleport	seasonal	leagues.dbrow	medium	league map coordinate rows
+dbrow	15791	clue_castle_drakan_teleport	seasonal	leagues.dbrow	medium	league map coordinate rows
+dbrow	15792	clue_castle_wars_teleport	seasonal	leagues.dbrow	medium	league map coordinate rows
+dbrow	15793	clue_catacombs_of_kourend_teleport	seasonal	leagues.dbrow	medium	league map coordinate rows
+dbrow	15794	clue_catherby_archery_shop_teleport	seasonal	leagues.dbrow	medium	league map coordinate rows
+dbrow	15795	clue_catherby_bank_teleport	seasonal	leagues.dbrow	medium	league map coordinate rows
+dbrow	15796	clue_catherby_beehive_teleport	seasonal	leagues.dbrow	medium	league map coordinate rows
+dbrow	15797	clue_catherby_fishing_shop_teleport	seasonal	leagues.dbrow	medium	league map coordinate rows
+dbrow	15798	clue_chaos_temple_teleport	seasonal	leagues.dbrow	medium	league map coordinate rows
+dbrow	15799	clue_civitas_illa_fortis_grand_museum_teleport	seasonal	leagues.dbrow	medium	league map coordinate rows
+dbrow	15800	clue_civitas_illa_fortis_temple_teleport	seasonal	leagues.dbrow	medium	league map coordinate rows
+dbrow	15801	clue_death_altar_teleport	seasonal	leagues.dbrow	medium	league map coordinate rows
+dbrow	15803	clue_digsite_exam_centre_teleport	seasonal	leagues.dbrow	medium	league map coordinate rows
+dbrow	15802	clue_digsite_teleport	seasonal	leagues.dbrow	medium	league map coordinate rows
+dbrow	15804	clue_draynor_manor_teleport	seasonal	leagues.dbrow	medium	league map coordinate rows
+dbrow	15805	clue_draynor_village_crossroads_teleport	seasonal	leagues.dbrow	medium	league map coordinate rows
+dbrow	15806	clue_draynor_village_jail_teleport	seasonal	leagues.dbrow	medium	league map coordinate rows
+dbrow	15807	clue_draynor_village_market_teleport	seasonal	leagues.dbrow	medium	league map coordinate rows
+dbrow	15808	clue_draynor_village_miss_schism_teleport	seasonal	leagues.dbrow	medium	league map coordinate rows
+dbrow	15810	clue_edgeville_monestary_teleport	seasonal	leagues.dbrow	medium	league map coordinate rows
+dbrow	15809	clue_edgeville_teleport	seasonal	leagues.dbrow	medium	league map coordinate rows
+dbrow	15811	clue_emirs_arena_teleport	seasonal	leagues.dbrow	medium	league map coordinate rows
+dbrow	15812	clue_enchanted_valley_teleport	seasonal	leagues.dbrow	medium	league map coordinate rows
+dbrow	15813	clue_entrana_teleport	seasonal	leagues.dbrow	medium	league map coordinate rows
+dbrow	15814	clue_falador_gem_shop_teleport	seasonal	leagues.dbrow	medium	league map coordinate rows
+dbrow	15815	clue_falador_party_room_teleport	seasonal	leagues.dbrow	medium	league map coordinate rows
+dbrow	15816	clue_falo_the_bard_teleport	seasonal	leagues.dbrow	medium	league map coordinate rows
+dbrow	15817	clue_fight_arena_teleport	seasonal	leagues.dbrow	medium	league map coordinate rows
+dbrow	15818	clue_fishing_guild_inside_teleport	seasonal	leagues.dbrow	medium	league map coordinate rows
+dbrow	15819	clue_fishing_guild_outside_teleport	seasonal	leagues.dbrow	medium	league map coordinate rows
+dbrow	15820	clue_fishing_platform_teleport	seasonal	leagues.dbrow	medium	league map coordinate rows
+dbrow	15821	clue_fremennik_isles_mine_teleport	seasonal	leagues.dbrow	medium	league map coordinate rows
+dbrow	15822	clue_gnome_agility_course_teleport	seasonal	leagues.dbrow	medium	league map coordinate rows
+dbrow	15823	clue_goblin_village_teleport	seasonal	leagues.dbrow	medium	league map coordinate rows
+dbrow	15824	clue_god_wars_dungeon_krils_room_teleport	seasonal	leagues.dbrow	medium	league map coordinate rows
+dbrow	15825	clue_heroes_guild_teleport	seasonal	leagues.dbrow	medium	league map coordinate rows
+dbrow	15826	clue_hosidius_charcoal_burners_teleport	seasonal	leagues.dbrow	medium	league map coordinate rows
+dbrow	15827	clue_hosidius_mess_teleport	seasonal	leagues.dbrow	medium	league map coordinate rows
+dbrow	15828	clue_jiggig_teleport	seasonal	leagues.dbrow	medium	league map coordinate rows
+dbrow	15829	clue_keep_le_faye_teleport	seasonal	leagues.dbrow	medium	league map coordinate rows
+dbrow	15830	clue_kharazi_jungle_teleport	seasonal	leagues.dbrow	medium	league map coordinate rows
+dbrow	15831	clue_king_black_dragon_teleport	seasonal	leagues.dbrow	medium	league map coordinate rows
+dbrow	15832	clue_lava_dragon_isle_teleport	seasonal	leagues.dbrow	medium	league map coordinate rows
+dbrow	15833	clue_lava_maze_teleport	seasonal	leagues.dbrow	medium	league map coordinate rows
+dbrow	15834	clue_legends_guild_inside_teleport	seasonal	leagues.dbrow	medium	league map coordinate rows
+dbrow	15835	clue_legends_guild_outside_teleport	seasonal	leagues.dbrow	medium	league map coordinate rows
+dbrow	15836	clue_lighthouse_teleport	seasonal	leagues.dbrow	medium	league map coordinate rows
+dbrow	15837	clue_limestone_mine_teleport	seasonal	leagues.dbrow	medium	league map coordinate rows
+dbrow	15838	clue_lord_iorwerths_encampment_teleport	seasonal	leagues.dbrow	medium	league map coordinate rows
+dbrow	15839	clue_lumber_yard_sawmill_teleport	seasonal	leagues.dbrow	medium	league map coordinate rows
+dbrow	15840	clue_lumbridge_bobs_axes_teleport	seasonal	leagues.dbrow	medium	league map coordinate rows
+dbrow	15841	clue_lumbridge_swamp_caves_teleport	seasonal	leagues.dbrow	medium	league map coordinate rows
+dbrow	15842	clue_lumbridge_swamp_teleport	seasonal	leagues.dbrow	medium	league map coordinate rows
+dbrow	15843	clue_lumbridge_windmill_teleport	seasonal	leagues.dbrow	medium	league map coordinate rows
+dbrow	15844	clue_morytania_mausoleum_teleport	seasonal	leagues.dbrow	medium	league map coordinate rows
+dbrow	15845	clue_mount_karuulm_teleport	seasonal	leagues.dbrow	medium	league map coordinate rows
+dbrow	15846	clue_mountain_camp_teleport	seasonal	leagues.dbrow	medium	league map coordinate rows
+dbrow	15847	clue_mudskipper_point_teleport	seasonal	leagues.dbrow	medium	league map coordinate rows
+dbrow	15848	clue_musa_point_teleport	seasonal	leagues.dbrow	medium	league map coordinate rows
+dbrow	15849	clue_observatory_teleport	seasonal	leagues.dbrow	medium	league map coordinate rows

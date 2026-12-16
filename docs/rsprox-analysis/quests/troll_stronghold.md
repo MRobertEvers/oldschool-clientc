@@ -1,7 +1,7 @@
 # Troll Stronghold — RSProx index 4455
 
 > **Layout note (2026-12-15).** Parts of this page predate the current content layout: every
-> record is now authored whole in one home under `server/scripts/<rev>/<area or feature>/configs/`,
+> record is now authored whole in one home under `scripts/<area or feature>/<rev>/`,
 > named by `pack/<world>/<type>.packsources` (docs/PACK_REVCONFIG.md, "The content layout as it is").
 > Where it names a `configs/<rev>/all.<type>` export, a `*.generated.<type>` layer or a tracked
 > `_unpack`, read the record in its home; a server-only param is a `server_param=` line.
@@ -24,15 +24,15 @@ prison, the 2004 journal, no diary task, the snore as an area sound with no Zzz,
 standing still and silent, the quest's varbits never sent.
 
 **Ours:** `quests/quest_troll/` (quest_troll.rs2, troll_journal.rs2, troll_stronghold_camp_guard.rs2,
-quest_troll.npc, quest_troll.varp new), `quests/quest_death/scripts/` (death_denulth.rs2,
-death_dunstan.rs2, death_tenzing.rs2, death_saba_eohric.rs2), `skill_agility/scripts/stiles.rs2`,
-`doors/scripts/door_procs.rs2`, `general_use/scripts/haybales.rs2`, `general_use/scripts/chests.rs2`,
-`quests/quest_eadgar/scripts/eadgar_troll_chief_cook.rs2` (the drawers, the rack),
-`quests/quest_monkeymadnessii/scripts/monkeymadnessii.rs2` (Kob),
-`quests/quest_myarmsbigadventure/scripts/maba_travel.rs2` (the roof ladder),
-`quests/quest_whileguthixsleeps/scripts/wgs_warguild.rs2` (Ghommal's shell),
-`drop_tables/scripts/troll_commander.rs2`, `drop_tables/scripts/mountain_troll.rs2`,
-`interface_diaries/configs/diary_claim.constant`, the generated blocks of varp 318 and the three
+quest_troll.npc, quest_troll.varp new), `quests/quest_death/osrs243/` (death_denulth.rs2,
+death_dunstan.rs2, death_tenzing.rs2, death_saba_eohric.rs2), `skill_agility/osrs243/stiles.rs2`,
+`doors/osrs243/door_procs.rs2`, `general_use/osrs243/haybales.rs2`, `general_use/osrs243/chests.rs2`,
+`quests/quest_eadgar/osrs243/eadgar_troll_chief_cook.rs2` (the drawers, the rack),
+`quests/quest_monkeymadnessii/osrs243/monkeymadnessii.rs2` (Kob),
+`quests/quest_myarmsbigadventure/osrs243/maba_travel.rs2` (the roof ladder),
+`quests/quest_whileguthixsleeps/osrs243/wgs_warguild.rs2` (Ghommal's shell),
+`drop_tables/osrs243/troll_commander.rs2`, `drop_tables/osrs243/mountain_troll.rs2`,
+`interface_diaries/osrs243/diary_claim.constant`, the generated blocks of varp 318 and the three
 generals (`server_fields.generated.varp/.npc`, `npc_movement.generated.npc`,
 `npc_movement/t/troll_general*.move`). Dad and the spectators: `troll_stronghold_dad.md`.
 

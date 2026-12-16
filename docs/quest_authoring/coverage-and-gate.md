@@ -1,7 +1,7 @@
 # Definition of done: `gate.py` and `helper_coverage.py` (section 7)
 
 > **Layout note (2026-12-15).** Parts of this page predate the current content layout: every
-> record is now authored whole in one home under `server/scripts/<rev>/<area or feature>/configs/`,
+> record is now authored whole in one home under `scripts/<area or feature>/<rev>/`,
 > named by `pack/<world>/<type>.packsources` (docs/PACK_REVCONFIG.md, "The content layout as it is").
 > Where it names a `configs/<rev>/all.<type>` export, a `*.generated.<type>` layer or a tracked
 > `_unpack`, read the record in its home; a server-only param is a `server_param=` line.
@@ -278,7 +278,7 @@ Proof (`--ledger` grades another run's ledger):
 
 ```sh
 git show 2c35057c6:test/quests/regicide.lua > /tmp/r.lua
-git -C OSRS-Content show 5f4908df1:osrs-content/server/scripts/osrs243/selftest/quests/quest_regicide/play/ledger.tsv > /tmp/r.tsv
+git -C OSRS-Content show 5f4908df1:osrs-content/selftest/osrs243/quests/quest_regicide/play/ledger.tsv > /tmp/r.tsv
 python3 tools/quest_gate/helper_coverage.py regicide --lua /tmp/r.lua --ledger /tmp/r.tsv
 ```
 
@@ -383,7 +383,7 @@ its published ledger, 208 grades, `PYTHONHASHSEED=0`):
 
 The one green that changes is a real cheat: mourningsendparti row 172 `goto-cookToxin` goes from
 Rimmington (2927,3211,0) into the Mourner HQ (2547,3323,0) to use its range. The HQ door
-`mournerstewdoor` is quest-gated: area_ardougne_west/scripts/doors.rs2:19 checks the full mourner
+`mournerstewdoor` is quest-gated: area_ardougne_west/osrs243/doors.rs2:19 checks the full mourner
 disguise (mend1_disguise.rs2:335). Re-author that hop: go to the door, wear the gear, and press it.
 Evidence: `build/seam_state/matthew-mbp-m4-b51-seam1/fix_guarded/` (`sweep_diff.txt`,
 `synthetic/`: a landing outside the door, a door press before an unstamped goto, a hop to the
@@ -586,7 +586,7 @@ Meat and Greet's `leaveColosseumToReturnToEmelio` names `colosseum_exit_lobby`. 
 with one `goto_tile` from 1819,9485 to Emelio and helper_coverage still read FULL. Two holes, both closed:
 
 - **A plain exit in another quest's file serves every quest.** The only `[oploc1,colosseum_exit_lobby]`
-  lives in `quest_twilightspromise/scripts/twilightspromise.rs2:367`, and `relevant_triggers` counted
+  lives in `quest_twilightspromise/osrs243/twilightspromise.rs2:367`, and `relevant_triggers` counted
   another quest's loc only when that quest is a prerequisite, so the step read CONTENT_GAP ("no trigger
   serves this quest (only ..., another quest's)") and then ALTERNATIVE. A trigger whose body reads no
   `%variable` (`trigger_is_unconditional`) does the same thing for everyone and now counts.

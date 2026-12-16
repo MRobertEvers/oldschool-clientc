@@ -1,251 +1,251 @@
 type	id	name	home_folder	home_file	confidence	reason
-loc	19587	loc_19587	skill_hunter	configs/hunter.loc	medium	near hunter; names hunter record
-loc	19588	loc_19588	skill_hunter	configs/hunter.loc	high	trap/footprint props; near hunter
-loc	19589	loc_19589	skill_hunter	configs/hunter.loc	high	trap/footprint props; near hunter
-loc	19590	loc_19590	skill_hunter	configs/hunter.loc	medium	near hunter; names hunter record
-loc	19591	loc_19591	skill_hunter	configs/hunter.loc	high	trap/footprint props; near hunter
-loc	19592	loc_19592	skill_hunter	configs/hunter.loc	high	trap/footprint props; near hunter
-loc	19594	loc_19594	skill_hunter	configs/hunter.loc	high	trap/footprint props; near hunter
-loc	19595	loc_19595	skill_hunter	configs/hunter.loc	medium	near hunter; names hunter record
-loc	19596	loc_19596	skill_hunter	configs/hunter.loc	medium	near hunter; names hunter record
-loc	19597	loc_19597	skill_hunter	configs/hunter.loc	medium	near hunter; names hunter record
-loc	19598	loc_19598	skill_hunter	configs/hunter.loc	medium	near hunter; names hunter record
-loc	19599	loc_19599	skill_hunter	configs/hunter.loc	medium	near hunter; names hunter record
-loc	19600	loc_19600	skill_hunter	configs/hunter.loc	medium	near hunter; names hunter record
-loc	19601	loc_19601	skill_hunter	configs/hunter.loc	medium	near hunter; names hunter record
-loc	19602	loc_19602	skill_hunter	configs/hunter.loc	medium	near hunter; names hunter record
-loc	19603	loc_19603	skill_hunter	configs/hunter.loc	medium	near hunter; names hunter record
-loc	19604	loc_19604	skill_hunter	configs/hunter.loc	medium	near hunter; names hunter record
-loc	19605	loc_19605	skill_hunter	configs/hunter.loc	medium	near hunter; names hunter record
-loc	19606	loc_19606	skill_hunter	configs/hunter.loc	medium	near hunter; names hunter record
-loc	19607	loc_19607	skill_hunter	configs/hunter.loc	medium	near hunter; names hunter record
-loc	19608	loc_19608	skill_hunter	configs/hunter.loc	medium	near hunter; names hunter record
-loc	19609	loc_19609	skill_hunter	configs/hunter.loc	medium	near hunter; names hunter record
-loc	19610	loc_19610	skill_hunter	configs/hunter.loc	medium	near hunter; names hunter record
-loc	19611	loc_19611	skill_hunter	configs/hunter.loc	medium	near hunter; names hunter record
-loc	19612	loc_19612	skill_hunter	configs/hunter.loc	medium	near hunter; names hunter record
-loc	19613	loc_19613	skill_hunter	configs/hunter.loc	medium	near hunter; names hunter record
-loc	19614	loc_19614	skill_hunter	configs/hunter.loc	medium	near hunter; names hunter record
-loc	19615	loc_19615	skill_hunter	configs/hunter.loc	medium	near hunter; names hunter record
-loc	19616	loc_19616	skill_hunter	configs/hunter.loc	medium	near hunter; names hunter record
-loc	19617	loc_19617	skill_hunter	configs/hunter.loc	medium	near hunter; names hunter record
-loc	19618	loc_19618	skill_hunter	configs/hunter.loc	medium	near hunter; names hunter record
-loc	19619	loc_19619	skill_hunter	configs/hunter.loc	medium	near hunter; names hunter record
-loc	19620	loc_19620	skill_hunter	configs/hunter.loc	medium	near hunter; names hunter record
-loc	19621	loc_19621	skill_hunter	configs/hunter.loc	medium	near hunter; names hunter record
-loc	19622	loc_19622	skill_hunter	configs/hunter.loc	medium	near hunter; names hunter record
-loc	19623	loc_19623	skill_hunter	configs/hunter.loc	medium	near hunter; names hunter record
-loc	19624	loc_19624	skill_hunter	configs/hunter.loc	medium	near hunter; names hunter record
-loc	19625	loc_19625	skill_hunter	configs/hunter.loc	medium	near hunter; names hunter record
-loc	19626	loc_19626	skill_hunter	configs/hunter.loc	medium	near hunter; names hunter record
-loc	19627	loc_19627	skill_hunter	configs/hunter.loc	medium	near hunter; names hunter record
-loc	19628	loc_19628	skill_hunter	configs/hunter.loc	medium	near hunter; names hunter record
-loc	19629	loc_19629	skill_hunter	configs/hunter.loc	medium	near hunter; names hunter record
-loc	19630	loc_19630	skill_hunter	configs/hunter.loc	medium	near hunter; names hunter record
-loc	19631	loc_19631	skill_hunter	configs/hunter.loc	medium	near hunter; names hunter record
-loc	19632	loc_19632	skill_hunter	configs/hunter.loc	medium	near hunter; names hunter record
-loc	19633	loc_19633	skill_hunter	configs/hunter.loc	medium	near hunter; names hunter record
-loc	19634	loc_19634	skill_hunter	configs/hunter.loc	medium	near hunter; names hunter record
-loc	19635	loc_19635	skill_hunter	configs/hunter.loc	medium	near hunter; names hunter record
-loc	19636	loc_19636	skill_hunter	configs/hunter.loc	medium	near hunter; names hunter record
-loc	19637	loc_19637	skill_hunter	configs/hunter.loc	medium	near hunter; names hunter record
-loc	19638	loc_19638	skill_hunter	configs/hunter.loc	medium	near hunter; names hunter record
-loc	19639	loc_19639	skill_hunter	configs/hunter.loc	medium	near hunter; names hunter record
-loc	19642	loc_19642	skill_hunter	configs/hunter.loc	high	trap/footprint props; near hunter
-loc	19643	loc_19643	skill_hunter	configs/hunter.loc	high	trap/footprint props; near hunter
-loc	19644	loc_19644	skill_hunter	configs/hunter.loc	high	trap/footprint props; near hunter
-loc	19645	loc_19645	skill_hunter	configs/hunter.loc	high	trap/footprint props; near hunter
-loc	19646	loc_19646	skill_hunter	configs/hunter.loc	high	trap/footprint props; near hunter
-loc	19647	loc_19647	skill_hunter	configs/hunter.loc	high	trap/footprint props; near hunter
-loc	19648	loc_19648	skill_hunter	configs/hunter.loc	high	trap/footprint props; near hunter
-loc	19649	loc_19649	skill_hunter	configs/hunter.loc	high	trap/footprint props; near hunter
-loc	19650	loc_19650	skill_hunter	configs/hunter.loc	high	trap/footprint props; near hunter
-loc	19652	loc_19652	skill_hunter	configs/hunter.loc	high	trap/footprint props; near hunter
-loc	19654	loc_19654	skill_hunter	configs/hunter.loc	high	trap/footprint props; near hunter
-loc	19655	loc_19655	skill_hunter	configs/hunter.loc	high	trap/footprint props; near hunter
-loc	19656	loc_19656	skill_hunter	configs/hunter.loc	high	trap/footprint props; near hunter
-loc	19657	loc_19657	skill_hunter	configs/hunter.loc	high	trap/footprint props; near hunter
-loc	19658	loc_19658	skill_hunter	configs/hunter.loc	high	trap/footprint props; near hunter
-loc	19659	loc_19659	skill_hunter	configs/hunter.loc	high	trap/footprint props; near hunter
-loc	19660	loc_19660	skill_hunter	configs/hunter.loc	high	trap/footprint props; near hunter
-loc	19661	loc_19661	skill_hunter	configs/hunter.loc	high	trap/footprint props; near hunter
-loc	19662	loc_19662	skill_hunter	configs/hunter.loc	high	trap/footprint props; near hunter
-loc	19663	loc_19663	skill_hunter	configs/hunter.loc	high	trap/footprint props; near hunter
-loc	19666	loc_19666	skill_hunter	configs/hunter.loc	high	trap/footprint props; near hunter
-loc	19667	loc_19667	skill_hunter	configs/hunter.loc	high	trap/footprint props; near hunter
-loc	19668	loc_19668	skill_hunter	configs/hunter.loc	high	trap/footprint props; near hunter
-loc	19669	loc_19669	skill_hunter	configs/hunter.loc	high	trap/footprint props; near hunter
-loc	19670	loc_19670	skill_hunter	configs/hunter.loc	high	trap/footprint props; near hunter
-loc	19671	loc_19671	skill_hunter	configs/hunter.loc	high	trap/footprint props; near hunter
-loc	19674	loc_19674	skill_hunter	configs/hunter.loc	high	trap/footprint props; near hunter
-loc	19675	loc_19675	skill_hunter	configs/hunter.loc	high	trap/footprint props; near hunter
-loc	19676	loc_19676	skill_hunter	configs/hunter.loc	high	trap/footprint props; near hunter
-loc	19677	loc_19677	skill_hunter	configs/hunter.loc	high	trap/footprint props; near hunter
-loc	19678	loc_19678	skill_hunter	configs/hunter.loc	high	trap/footprint props; near hunter
-loc	19679	loc_19679	skill_hunter	configs/hunter.loc	high	trap/footprint props; near hunter
-loc	19682	loc_19682	skill_hunter	configs/hunter.loc	medium	near hunter; names hunter record
-loc	19683	loc_19683	skill_hunter	configs/hunter.loc	medium	near hunter; names hunter record
-loc	19684	loc_19684	skill_hunter	configs/hunter.loc	medium	near hunter; names hunter record
-loc	19685	loc_19685	skill_hunter	configs/hunter.loc	medium	near hunter; names hunter record
-loc	19686	loc_19686	skill_hunter	configs/hunter.loc	medium	near hunter; names hunter record
-loc	19687	loc_19687	skill_hunter	configs/hunter.loc	medium	near hunter; names hunter record
-loc	19688	loc_19688	skill_hunter	configs/hunter.loc	medium	near hunter; names hunter record
-loc	19689	loc_19689	skill_hunter	configs/hunter.loc	medium	near hunter; names hunter record
-loc	19692	loc_19692	skill_hunter	configs/hunter.loc	medium	near hunter; names hunter record
-loc	19693	loc_19693	skill_hunter	configs/hunter.loc	medium	near hunter; names hunter record
-loc	19694	loc_19694	skill_hunter	configs/hunter.loc	medium	near hunter; names hunter record
-loc	19697	loc_19697	skill_hunter	configs/hunter.loc	medium	near hunter; names hunter record
-loc	19698	loc_19698	skill_hunter	configs/hunter.loc	medium	near hunter; names hunter record
-loc	19700	loc_19700	skill_hunter	configs/hunter.loc	medium	near hunter; names hunter record
-loc	19701	loc_19701	skill_hunter	configs/hunter.loc	medium	near hunter; names hunter record
-loc	19702	loc_19702	skill_hunter	configs/hunter.loc	medium	near hunter; names hunter record
-loc	19703	loc_19703	skill_hunter	configs/hunter.loc	medium	near hunter; names hunter record
-loc	19704	loc_19704	skill_hunter	configs/hunter.loc	medium	near hunter; names hunter record
-loc	19705	loc_19705	skill_hunter	configs/hunter.loc	medium	near hunter; names hunter record
-loc	19706	loc_19706	skill_hunter	configs/hunter.loc	medium	near hunter; names hunter record
-loc	19707	loc_19707	skill_hunter	configs/hunter.loc	medium	near hunter; names hunter record
-loc	19708	loc_19708	skill_hunter	configs/hunter.loc	medium	near hunter; names hunter record
-loc	19709	loc_19709	skill_hunter	configs/hunter.loc	medium	near hunter; names hunter record
-loc	19710	loc_19710	skill_hunter	configs/hunter.loc	medium	near hunter; names hunter record
-loc	19711	loc_19711	skill_hunter	configs/hunter.loc	medium	near hunter; names hunter record
-loc	19712	loc_19712	skill_hunter	configs/hunter.loc	medium	near hunter; names hunter record
-loc	19713	loc_19713	skill_hunter	configs/hunter.loc	medium	near hunter; names hunter record
-loc	19714	loc_19714	skill_hunter	configs/hunter.loc	medium	near hunter; names hunter record
-loc	19715	loc_19715	skill_hunter	configs/hunter.loc	medium	near hunter; names hunter record
-loc	19716	loc_19716	skill_hunter	configs/hunter.loc	medium	near hunter; names hunter record
-loc	19717	loc_19717	skill_hunter	configs/hunter.loc	medium	near hunter; names hunter record
-loc	19718	loc_19718	skill_hunter	configs/hunter.loc	medium	near hunter; names hunter record
-loc	19719	loc_19719	skill_hunter	configs/hunter.loc	medium	near hunter; names hunter record
-loc	19720	loc_19720	skill_hunter	configs/hunter.loc	medium	near hunter; names hunter record
-loc	19721	loc_19721	skill_hunter	configs/hunter.loc	medium	near hunter; names hunter record
-loc	19722	loc_19722	skill_hunter	configs/hunter.loc	medium	near hunter; names hunter record
-loc	19723	loc_19723	skill_hunter	configs/hunter.loc	medium	near hunter; names hunter record
-loc	19724	loc_19724	skill_hunter	configs/hunter.loc	medium	near hunter; names hunter record
-loc	19725	loc_19725	skill_hunter	configs/hunter.loc	medium	near hunter; names hunter record
-loc	19726	loc_19726	skill_hunter	configs/hunter.loc	medium	near hunter; names hunter record
-loc	19727	loc_19727	skill_hunter	configs/hunter.loc	medium	near hunter; names hunter record
-loc	19728	loc_19728	skill_hunter	configs/hunter.loc	medium	near hunter; names hunter record
-loc	19729	loc_19729	skill_hunter	configs/hunter.loc	medium	near hunter; names hunter record
-loc	19730	loc_19730	skill_hunter	configs/hunter.loc	medium	near hunter; names hunter record
-loc	19731	loc_19731	skill_hunter	configs/hunter.loc	medium	near hunter; names hunter record
-loc	19732	loc_19732	skill_hunter	configs/hunter.loc	medium	near hunter; names hunter record
-loc	19733	loc_19733	skill_hunter	configs/hunter.loc	medium	names hunter record; square 42_59
-loc	19734	loc_19734	skill_hunter	configs/hunter.loc	medium	names hunter record; square 42_59
-loc	19735	loc_19735	skill_hunter	configs/hunter.loc	medium	names hunter record; square 42_59
-loc	19736	loc_19736	skill_hunter	configs/hunter.loc	medium	names hunter record; square 42_59
-loc	19737	loc_19737	skill_hunter	configs/hunter.loc	medium	names hunter record; square 42_59
-loc	19738	loc_19738	skill_hunter	configs/hunter.loc	medium	names hunter record; square 42_59
-loc	19739	loc_19739	skill_hunter	configs/hunter.loc	medium	names hunter record; square 42_59
-loc	19740	loc_19740	skill_hunter	configs/hunter.loc	medium	names hunter record; square 42_59
-loc	19741	loc_19741	skill_hunter	configs/hunter.loc	medium	names hunter record; square 42_59
-loc	19742	loc_19742	skill_hunter	configs/hunter.loc	medium	names hunter record; square 42_59
-loc	19743	loc_19743	skill_hunter	configs/hunter.loc	medium	names hunter record; square 42_59
-loc	19744	loc_19744	skill_hunter	configs/hunter.loc	medium	names hunter record; square 42_59
-loc	19745	loc_19745	skill_hunter	configs/hunter.loc	medium	names hunter record; square 42_59
-loc	19746	loc_19746	skill_hunter	configs/hunter.loc	medium	names hunter record; square 42_59
-loc	19747	loc_19747	skill_hunter	configs/hunter.loc	medium	names hunter record; square 42_59
-loc	19748	loc_19748	skill_hunter	configs/hunter.loc	medium	names hunter record; square 42_59
-loc	19749	loc_19749	skill_hunter	configs/hunter.loc	medium	names hunter record; square 42_59
-loc	19750	loc_19750	skill_hunter	configs/hunter.loc	low	placed hunter areas; near eaglepeak
-loc	19751	loc_19751	skill_hunter	configs/hunter.loc	low	placed hunter areas; near eaglepeak
-loc	19755	loc_19755	quests/quest_eaglepeak	configs/eaglepeak.loc	medium	near eaglepeak; placed feldip underground
-loc	19756	loc_19756	quests/quest_eaglepeak	configs/eaglepeak.loc	medium	near eaglepeak; placed feldip underground
-loc	19758	loc_19758	quests/quest_eaglepeak	configs/eaglepeak.loc	medium	near eaglepeak; placed feldip underground
-loc	19765	loc_19765	quests/quest_eaglepeak	configs/eaglepeak.loc	medium	near eaglepeak; underground squares
-loc	19766	loc_19766	quests/quest_eaglepeak	configs/eaglepeak.loc	medium	near eaglepeak; underground squares
-loc	19767	loc_19767	quests/quest_eaglepeak	configs/eaglepeak.loc	medium	near eaglepeak; underground squares
-loc	19768	loc_19768	quests/quest_eaglepeak	configs/eaglepeak.loc	medium	near eaglepeak; underground squares
-loc	19769	loc_19769	quests/quest_eaglepeak	configs/eaglepeak.loc	medium	near eaglepeak; underground squares
-loc	19770	loc_19770	quests/quest_eaglepeak	configs/eaglepeak.loc	medium	near eaglepeak; underground squares
-loc	19771	loc_19771	quests/quest_eaglepeak	configs/eaglepeak.loc	medium	near eaglepeak; underground squares
-loc	19772	loc_19772	quests/quest_eaglepeak	configs/eaglepeak.loc	medium	near eaglepeak; underground squares
-loc	19773	loc_19773	quests/quest_eaglepeak	configs/eaglepeak.loc	medium	near eaglepeak; underground squares
-loc	19774	loc_19774	quests/quest_eaglepeak	configs/eaglepeak.loc	medium	near eaglepeak; underground squares
-loc	19775	loc_19775	quests/quest_eaglepeak	configs/eaglepeak.loc	medium	near eaglepeak; underground squares
-loc	19776	loc_19776	quests/quest_eaglepeak	configs/eaglepeak.loc	medium	near eaglepeak; underground squares
-loc	19777	loc_19777	quests/quest_eaglepeak	configs/eaglepeak.loc	medium	near eaglepeak; underground squares
-loc	19778	loc_19778	quests/quest_eaglepeak	configs/eaglepeak.loc	medium	near eaglepeak; underground squares
-loc	19779	loc_19779	quests/quest_eaglepeak	configs/eaglepeak.loc	medium	near eaglepeak; underground squares
-loc	19780	loc_19780	quests/quest_eaglepeak	configs/eaglepeak.loc	medium	near eaglepeak; underground squares
-loc	19781	loc_19781	quests/quest_eaglepeak	configs/eaglepeak.loc	medium	near eaglepeak; underground squares
-loc	19782	loc_19782	quests/quest_eaglepeak	configs/eaglepeak.loc	medium	near eaglepeak; underground squares
-loc	19783	loc_19783	quests/quest_eaglepeak	configs/eaglepeak.loc	medium	near eaglepeak; underground squares
-loc	19784	loc_19784	quests/quest_eaglepeak	configs/eaglepeak.loc	high	placed eagles_peak; names eaglepeak
-loc	19785	loc_19785	quests/quest_eaglepeak	configs/eaglepeak.loc	high	placed eagles_peak; names eaglepeak
-loc	19786	loc_19786	quests/quest_eaglepeak	configs/eaglepeak.loc	high	placed eagles_peak; names eaglepeak
-loc	19787	loc_19787	quests/quest_eaglepeak	configs/eaglepeak.loc	high	placed eagles_peak; names eaglepeak
-loc	19788	loc_19788	quests/quest_eaglepeak	configs/eaglepeak.loc	high	placed eagles_peak; names eaglepeak
-loc	19789	loc_19789	quests/quest_eaglepeak	configs/eaglepeak.loc	high	placed eagles_peak; names eaglepeak
-loc	19790	loc_19790	quests/quest_eaglepeak	configs/eaglepeak.loc	high	placed eagles_peak; names eaglepeak
-loc	19793	loc_19793	quests/quest_eaglepeak	configs/eaglepeak.loc	medium	near eaglepeak ids
-loc	19794	loc_19794	quests/quest_eaglepeak	configs/eaglepeak.loc	medium	near eaglepeak ids
-loc	19796	loc_19796	quests/quest_eaglepeak	configs/eaglepeak.loc	medium	near eaglepeak ids
-loc	19799	loc_19799	quests/quest_eaglepeak	configs/eaglepeak.loc	medium	near eaglepeak; placed feldip underground
-loc	19800	loc_19800	quests/quest_eaglepeak	configs/eaglepeak.loc	medium	near eaglepeak; placed feldip underground
-loc	19801	loc_19801	quests/quest_eaglepeak	configs/eaglepeak.loc	medium	near eaglepeak; placed feldip underground
-loc	19802	loc_19802	quests/quest_eaglepeak	configs/eaglepeak.loc	high	placed eagles_peak; names eaglepeak
-loc	19803	loc_19803	quests/quest_eaglepeak	configs/eaglepeak.loc	high	placed eagles_peak; names eaglepeak
-loc	19804	loc_19804	quests/quest_eaglepeak	configs/eaglepeak.loc	high	placed eagles_peak; names eaglepeak
-loc	19805	loc_19805	quests/quest_eaglepeak	configs/eaglepeak.loc	high	placed eagles_peak; names eaglepeak
-loc	19806	loc_19806	quests/quest_eaglepeak	configs/eaglepeak.loc	high	placed eagles_peak; names eaglepeak
-loc	19807	loc_19807	quests/quest_eaglepeak	configs/eaglepeak.loc	high	placed eagles_peak; names eaglepeak
-loc	19813	loc_19813	quests/quest_eaglepeak	configs/eaglepeak.loc	medium	placed eagles_peak; near eaglepeak
-loc	19814	loc_19814	quests/quest_eaglepeak	configs/eaglepeak.loc	medium	placed eagles_peak; near eaglepeak
-loc	19815	loc_19815	quests/quest_eaglepeak	configs/eaglepeak.loc	medium	placed eagles_peak; near eaglepeak
-loc	19816	loc_19816	quests/quest_eaglepeak	configs/eaglepeak.loc	medium	placed eagles_peak; near eaglepeak
-loc	19819	loc_19819	quests/quest_eaglepeak	configs/eaglepeak.loc	medium	placed eagles_peak; near eaglepeak
-loc	19820	loc_19820	quests/quest_eaglepeak	configs/eaglepeak.loc	medium	placed eagles_peak; near eaglepeak
-loc	19821	loc_19821	quests/quest_eaglepeak	configs/eaglepeak.loc	medium	placed eagles_peak; near eaglepeak
-loc	19822	loc_19822	quests/quest_eaglepeak	configs/eaglepeak.loc	medium	placed eagles_peak; near eaglepeak
-loc	19823	loc_19823	quests/quest_eaglepeak	configs/eaglepeak.loc	medium	placed eagles_peak; near eaglepeak
-loc	19824	loc_19824	quests/quest_eaglepeak	configs/eaglepeak.loc	low	Feldip squares; near eaglepeak/hunter
-loc	19825	loc_19825	quests/quest_eaglepeak	configs/eaglepeak.loc	low	Feldip squares; near eaglepeak/hunter
-loc	19826	loc_19826	quests/quest_eaglepeak	configs/eaglepeak.loc	low	Feldip squares; near eaglepeak/hunter
-loc	19827	loc_19827	quests/quest_eaglepeak	configs/eaglepeak.loc	low	Feldip squares; near eaglepeak/hunter
-loc	19828	loc_19828	quests/quest_eaglepeak	configs/eaglepeak.loc	low	Feldip squares; near eaglepeak/hunter
-loc	19829	loc_19829	quests/quest_eaglepeak	configs/eaglepeak.loc	low	Feldip squares; near eaglepeak/hunter
-loc	19830	loc_19830	quests/quest_eaglepeak	configs/eaglepeak.loc	low	Feldip squares; near eaglepeak/hunter
-loc	19831	loc_19831	quests/quest_eaglepeak	configs/eaglepeak.loc	low	Feldip squares; near eaglepeak/hunter
-loc	19832	loc_19832	quests/quest_eaglepeak	configs/eaglepeak.loc	low	Feldip squares; near eaglepeak/hunter
-loc	19833	loc_19833	quests/quest_eaglepeak	configs/eaglepeak.loc	low	Feldip squares; near eaglepeak/hunter
-loc	19834	loc_19834	quests/quest_eaglepeak	configs/eaglepeak.loc	low	Feldip squares; near eaglepeak/hunter
-loc	19835	loc_19835	quests/quest_eaglepeak	configs/eaglepeak.loc	low	Feldip squares; near eaglepeak/hunter
-loc	19836	loc_19836	quests/quest_eaglepeak	configs/eaglepeak.loc	low	Feldip squares; near eaglepeak/hunter
-loc	19837	loc_19837	quests/quest_eaglepeak	configs/eaglepeak.loc	low	Feldip squares; near eaglepeak/hunter
-loc	19838	loc_19838	quests/quest_eaglepeak	configs/eaglepeak.loc	low	Feldip squares; near eaglepeak/hunter
-loc	19841	loc_19841	skill_hunter	configs/hunter.loc	low	square 42_59; near hunter
-loc	19842	loc_19842	skill_hunter	configs/hunter.loc	low	square 42_59; near hunter
-loc	19843	loc_19843	quests/quest_eaglepeak	configs/eaglepeak.loc	medium	placed eagles_peak; near eaglepeak
-loc	19844	loc_19844	quests/quest_eaglepeak	configs/eaglepeak.loc	medium	placed eagles_peak; near eaglepeak
-loc	19845	loc_19845	quests/quest_eaglepeak	configs/eaglepeak.loc	medium	placed eagles_peak; near eaglepeak
-loc	19848	loc_19848	skill_hunter	configs/hunter.loc	low	square 42_59; near hunter
-loc	19850	loc_19850	quests/quest_eaglepeak	configs/eaglepeak.loc	medium	placed eagles_peak; near eaglepeak
-loc	19851	loc_19851	skill_hunter	configs/hunter.loc	high	Boulder deadfall anim; near hunter
-loc	19853	loc_19853	quests/quest_eaglepeak	configs/eaglepeak.loc	low	square 42_159; near eaglepeak
-loc	19854	loc_19854	quests/quest_eaglepeak	configs/eaglepeak.loc	low	square 42_159; near eaglepeak
-loc	19855	loc_19855	quests/quest_eaglepeak	configs/eaglepeak.loc	low	square 42_159; near eaglepeak
-loc	19856	loc_19856	quests/quest_eaglepeak	configs/eaglepeak.loc	medium	near eaglepeak; used by eaglepeak loc
-loc	19857	loc_19857	quests/quest_eaglepeak	configs/eaglepeak.loc	medium	near eaglepeak; used by eaglepeak loc
-loc	19858	loc_19858	quests/quest_eaglepeak	configs/eaglepeak.loc	medium	near eaglepeak; used by eaglepeak loc
-loc	19859	loc_19859	quests/quest_eaglepeak	configs/eaglepeak.loc	medium	near eaglepeak; used by eaglepeak loc
-loc	19860	loc_19860	quests/quest_eaglepeak	configs/eaglepeak.loc	medium	near eaglepeak; used by eaglepeak loc
-loc	19861	loc_19861	quests/quest_eaglepeak	configs/eaglepeak.loc	medium	near eaglepeak; used by eaglepeak loc
-loc	19862	loc_19862	quests/quest_eaglepeak	configs/eaglepeak.loc	medium	near eaglepeak; used by eaglepeak loc
-loc	19863	loc_19863	quests/quest_eaglepeak	configs/eaglepeak.loc	medium	near eaglepeak; used by eaglepeak loc
-loc	19864	loc_19864	quests/quest_eaglepeak	configs/eaglepeak.loc	medium	near eaglepeak; used by eaglepeak loc
-loc	19865	loc_19865	quests/quest_eaglepeak	configs/eaglepeak.loc	medium	near eaglepeak; used by eaglepeak loc
-loc	19866	loc_19866	quests/quest_eaglepeak	configs/eaglepeak.loc	medium	near eaglepeak; used by eaglepeak loc
-loc	19867	loc_19867	quests/quest_eaglepeak	configs/eaglepeak.loc	medium	near eaglepeak; used by eaglepeak loc
-loc	19868	loc_19868	quests/quest_eaglepeak	configs/eaglepeak.loc	medium	near eaglepeak; used by eaglepeak loc
-loc	19869	loc_19869	quests/quest_eaglepeak	configs/eaglepeak.loc	medium	near eaglepeak; used by eaglepeak loc
-loc	19872	loc_19872	quests/quest_eaglepeak	configs/eaglepeak.loc	medium	near eaglepeak; used by eaglepeak loc
-loc	19873	loc_19873	quests/quest_eaglepeak	configs/eaglepeak.loc	medium	near eaglepeak; used by eaglepeak loc
-loc	19874	loc_19874	quests/quest_eaglepeak	configs/eaglepeak.loc	medium	near eaglepeak; used by eaglepeak loc
-loc	19875	loc_19875	quests/quest_eaglepeak	configs/eaglepeak.loc	medium	near eaglepeak; used by eaglepeak loc
-loc	19876	loc_19876	quests/quest_eaglepeak	configs/eaglepeak.loc	medium	near eaglepeak; used by eaglepeak loc
-loc	19879	loc_19879	quests/quest_eaglepeak	configs/eaglepeak.loc	medium	near eaglepeak; used by eaglepeak loc
-loc	19880	loc_19880	quests/quest_eaglepeak	configs/eaglepeak.loc	medium	near eaglepeak; used by eaglepeak loc
-loc	19882	loc_19882	quests/quest_eaglepeak	configs/eaglepeak.loc	medium	near eaglepeak; used by eaglepeak loc
-loc	19883	loc_19883	quests/quest_eaglepeak	configs/eaglepeak.loc	medium	near eaglepeak; used by eaglepeak loc
-loc	19889	loc_19889	quests/quest_eaglepeak	configs/eaglepeak.loc	medium	near eaglepeak; used by eaglepeak loc
-loc	19890	loc_19890	quests/quest_eaglepeak	configs/eaglepeak.loc	medium	near eaglepeak; used by eaglepeak loc
+loc	19587	loc_19587	skill_hunter	hunter.loc	medium	near hunter; names hunter record
+loc	19588	loc_19588	skill_hunter	hunter.loc	high	trap/footprint props; near hunter
+loc	19589	loc_19589	skill_hunter	hunter.loc	high	trap/footprint props; near hunter
+loc	19590	loc_19590	skill_hunter	hunter.loc	medium	near hunter; names hunter record
+loc	19591	loc_19591	skill_hunter	hunter.loc	high	trap/footprint props; near hunter
+loc	19592	loc_19592	skill_hunter	hunter.loc	high	trap/footprint props; near hunter
+loc	19594	loc_19594	skill_hunter	hunter.loc	high	trap/footprint props; near hunter
+loc	19595	loc_19595	skill_hunter	hunter.loc	medium	near hunter; names hunter record
+loc	19596	loc_19596	skill_hunter	hunter.loc	medium	near hunter; names hunter record
+loc	19597	loc_19597	skill_hunter	hunter.loc	medium	near hunter; names hunter record
+loc	19598	loc_19598	skill_hunter	hunter.loc	medium	near hunter; names hunter record
+loc	19599	loc_19599	skill_hunter	hunter.loc	medium	near hunter; names hunter record
+loc	19600	loc_19600	skill_hunter	hunter.loc	medium	near hunter; names hunter record
+loc	19601	loc_19601	skill_hunter	hunter.loc	medium	near hunter; names hunter record
+loc	19602	loc_19602	skill_hunter	hunter.loc	medium	near hunter; names hunter record
+loc	19603	loc_19603	skill_hunter	hunter.loc	medium	near hunter; names hunter record
+loc	19604	loc_19604	skill_hunter	hunter.loc	medium	near hunter; names hunter record
+loc	19605	loc_19605	skill_hunter	hunter.loc	medium	near hunter; names hunter record
+loc	19606	loc_19606	skill_hunter	hunter.loc	medium	near hunter; names hunter record
+loc	19607	loc_19607	skill_hunter	hunter.loc	medium	near hunter; names hunter record
+loc	19608	loc_19608	skill_hunter	hunter.loc	medium	near hunter; names hunter record
+loc	19609	loc_19609	skill_hunter	hunter.loc	medium	near hunter; names hunter record
+loc	19610	loc_19610	skill_hunter	hunter.loc	medium	near hunter; names hunter record
+loc	19611	loc_19611	skill_hunter	hunter.loc	medium	near hunter; names hunter record
+loc	19612	loc_19612	skill_hunter	hunter.loc	medium	near hunter; names hunter record
+loc	19613	loc_19613	skill_hunter	hunter.loc	medium	near hunter; names hunter record
+loc	19614	loc_19614	skill_hunter	hunter.loc	medium	near hunter; names hunter record
+loc	19615	loc_19615	skill_hunter	hunter.loc	medium	near hunter; names hunter record
+loc	19616	loc_19616	skill_hunter	hunter.loc	medium	near hunter; names hunter record
+loc	19617	loc_19617	skill_hunter	hunter.loc	medium	near hunter; names hunter record
+loc	19618	loc_19618	skill_hunter	hunter.loc	medium	near hunter; names hunter record
+loc	19619	loc_19619	skill_hunter	hunter.loc	medium	near hunter; names hunter record
+loc	19620	loc_19620	skill_hunter	hunter.loc	medium	near hunter; names hunter record
+loc	19621	loc_19621	skill_hunter	hunter.loc	medium	near hunter; names hunter record
+loc	19622	loc_19622	skill_hunter	hunter.loc	medium	near hunter; names hunter record
+loc	19623	loc_19623	skill_hunter	hunter.loc	medium	near hunter; names hunter record
+loc	19624	loc_19624	skill_hunter	hunter.loc	medium	near hunter; names hunter record
+loc	19625	loc_19625	skill_hunter	hunter.loc	medium	near hunter; names hunter record
+loc	19626	loc_19626	skill_hunter	hunter.loc	medium	near hunter; names hunter record
+loc	19627	loc_19627	skill_hunter	hunter.loc	medium	near hunter; names hunter record
+loc	19628	loc_19628	skill_hunter	hunter.loc	medium	near hunter; names hunter record
+loc	19629	loc_19629	skill_hunter	hunter.loc	medium	near hunter; names hunter record
+loc	19630	loc_19630	skill_hunter	hunter.loc	medium	near hunter; names hunter record
+loc	19631	loc_19631	skill_hunter	hunter.loc	medium	near hunter; names hunter record
+loc	19632	loc_19632	skill_hunter	hunter.loc	medium	near hunter; names hunter record
+loc	19633	loc_19633	skill_hunter	hunter.loc	medium	near hunter; names hunter record
+loc	19634	loc_19634	skill_hunter	hunter.loc	medium	near hunter; names hunter record
+loc	19635	loc_19635	skill_hunter	hunter.loc	medium	near hunter; names hunter record
+loc	19636	loc_19636	skill_hunter	hunter.loc	medium	near hunter; names hunter record
+loc	19637	loc_19637	skill_hunter	hunter.loc	medium	near hunter; names hunter record
+loc	19638	loc_19638	skill_hunter	hunter.loc	medium	near hunter; names hunter record
+loc	19639	loc_19639	skill_hunter	hunter.loc	medium	near hunter; names hunter record
+loc	19642	loc_19642	skill_hunter	hunter.loc	high	trap/footprint props; near hunter
+loc	19643	loc_19643	skill_hunter	hunter.loc	high	trap/footprint props; near hunter
+loc	19644	loc_19644	skill_hunter	hunter.loc	high	trap/footprint props; near hunter
+loc	19645	loc_19645	skill_hunter	hunter.loc	high	trap/footprint props; near hunter
+loc	19646	loc_19646	skill_hunter	hunter.loc	high	trap/footprint props; near hunter
+loc	19647	loc_19647	skill_hunter	hunter.loc	high	trap/footprint props; near hunter
+loc	19648	loc_19648	skill_hunter	hunter.loc	high	trap/footprint props; near hunter
+loc	19649	loc_19649	skill_hunter	hunter.loc	high	trap/footprint props; near hunter
+loc	19650	loc_19650	skill_hunter	hunter.loc	high	trap/footprint props; near hunter
+loc	19652	loc_19652	skill_hunter	hunter.loc	high	trap/footprint props; near hunter
+loc	19654	loc_19654	skill_hunter	hunter.loc	high	trap/footprint props; near hunter
+loc	19655	loc_19655	skill_hunter	hunter.loc	high	trap/footprint props; near hunter
+loc	19656	loc_19656	skill_hunter	hunter.loc	high	trap/footprint props; near hunter
+loc	19657	loc_19657	skill_hunter	hunter.loc	high	trap/footprint props; near hunter
+loc	19658	loc_19658	skill_hunter	hunter.loc	high	trap/footprint props; near hunter
+loc	19659	loc_19659	skill_hunter	hunter.loc	high	trap/footprint props; near hunter
+loc	19660	loc_19660	skill_hunter	hunter.loc	high	trap/footprint props; near hunter
+loc	19661	loc_19661	skill_hunter	hunter.loc	high	trap/footprint props; near hunter
+loc	19662	loc_19662	skill_hunter	hunter.loc	high	trap/footprint props; near hunter
+loc	19663	loc_19663	skill_hunter	hunter.loc	high	trap/footprint props; near hunter
+loc	19666	loc_19666	skill_hunter	hunter.loc	high	trap/footprint props; near hunter
+loc	19667	loc_19667	skill_hunter	hunter.loc	high	trap/footprint props; near hunter
+loc	19668	loc_19668	skill_hunter	hunter.loc	high	trap/footprint props; near hunter
+loc	19669	loc_19669	skill_hunter	hunter.loc	high	trap/footprint props; near hunter
+loc	19670	loc_19670	skill_hunter	hunter.loc	high	trap/footprint props; near hunter
+loc	19671	loc_19671	skill_hunter	hunter.loc	high	trap/footprint props; near hunter
+loc	19674	loc_19674	skill_hunter	hunter.loc	high	trap/footprint props; near hunter
+loc	19675	loc_19675	skill_hunter	hunter.loc	high	trap/footprint props; near hunter
+loc	19676	loc_19676	skill_hunter	hunter.loc	high	trap/footprint props; near hunter
+loc	19677	loc_19677	skill_hunter	hunter.loc	high	trap/footprint props; near hunter
+loc	19678	loc_19678	skill_hunter	hunter.loc	high	trap/footprint props; near hunter
+loc	19679	loc_19679	skill_hunter	hunter.loc	high	trap/footprint props; near hunter
+loc	19682	loc_19682	skill_hunter	hunter.loc	medium	near hunter; names hunter record
+loc	19683	loc_19683	skill_hunter	hunter.loc	medium	near hunter; names hunter record
+loc	19684	loc_19684	skill_hunter	hunter.loc	medium	near hunter; names hunter record
+loc	19685	loc_19685	skill_hunter	hunter.loc	medium	near hunter; names hunter record
+loc	19686	loc_19686	skill_hunter	hunter.loc	medium	near hunter; names hunter record
+loc	19687	loc_19687	skill_hunter	hunter.loc	medium	near hunter; names hunter record
+loc	19688	loc_19688	skill_hunter	hunter.loc	medium	near hunter; names hunter record
+loc	19689	loc_19689	skill_hunter	hunter.loc	medium	near hunter; names hunter record
+loc	19692	loc_19692	skill_hunter	hunter.loc	medium	near hunter; names hunter record
+loc	19693	loc_19693	skill_hunter	hunter.loc	medium	near hunter; names hunter record
+loc	19694	loc_19694	skill_hunter	hunter.loc	medium	near hunter; names hunter record
+loc	19697	loc_19697	skill_hunter	hunter.loc	medium	near hunter; names hunter record
+loc	19698	loc_19698	skill_hunter	hunter.loc	medium	near hunter; names hunter record
+loc	19700	loc_19700	skill_hunter	hunter.loc	medium	near hunter; names hunter record
+loc	19701	loc_19701	skill_hunter	hunter.loc	medium	near hunter; names hunter record
+loc	19702	loc_19702	skill_hunter	hunter.loc	medium	near hunter; names hunter record
+loc	19703	loc_19703	skill_hunter	hunter.loc	medium	near hunter; names hunter record
+loc	19704	loc_19704	skill_hunter	hunter.loc	medium	near hunter; names hunter record
+loc	19705	loc_19705	skill_hunter	hunter.loc	medium	near hunter; names hunter record
+loc	19706	loc_19706	skill_hunter	hunter.loc	medium	near hunter; names hunter record
+loc	19707	loc_19707	skill_hunter	hunter.loc	medium	near hunter; names hunter record
+loc	19708	loc_19708	skill_hunter	hunter.loc	medium	near hunter; names hunter record
+loc	19709	loc_19709	skill_hunter	hunter.loc	medium	near hunter; names hunter record
+loc	19710	loc_19710	skill_hunter	hunter.loc	medium	near hunter; names hunter record
+loc	19711	loc_19711	skill_hunter	hunter.loc	medium	near hunter; names hunter record
+loc	19712	loc_19712	skill_hunter	hunter.loc	medium	near hunter; names hunter record
+loc	19713	loc_19713	skill_hunter	hunter.loc	medium	near hunter; names hunter record
+loc	19714	loc_19714	skill_hunter	hunter.loc	medium	near hunter; names hunter record
+loc	19715	loc_19715	skill_hunter	hunter.loc	medium	near hunter; names hunter record
+loc	19716	loc_19716	skill_hunter	hunter.loc	medium	near hunter; names hunter record
+loc	19717	loc_19717	skill_hunter	hunter.loc	medium	near hunter; names hunter record
+loc	19718	loc_19718	skill_hunter	hunter.loc	medium	near hunter; names hunter record
+loc	19719	loc_19719	skill_hunter	hunter.loc	medium	near hunter; names hunter record
+loc	19720	loc_19720	skill_hunter	hunter.loc	medium	near hunter; names hunter record
+loc	19721	loc_19721	skill_hunter	hunter.loc	medium	near hunter; names hunter record
+loc	19722	loc_19722	skill_hunter	hunter.loc	medium	near hunter; names hunter record
+loc	19723	loc_19723	skill_hunter	hunter.loc	medium	near hunter; names hunter record
+loc	19724	loc_19724	skill_hunter	hunter.loc	medium	near hunter; names hunter record
+loc	19725	loc_19725	skill_hunter	hunter.loc	medium	near hunter; names hunter record
+loc	19726	loc_19726	skill_hunter	hunter.loc	medium	near hunter; names hunter record
+loc	19727	loc_19727	skill_hunter	hunter.loc	medium	near hunter; names hunter record
+loc	19728	loc_19728	skill_hunter	hunter.loc	medium	near hunter; names hunter record
+loc	19729	loc_19729	skill_hunter	hunter.loc	medium	near hunter; names hunter record
+loc	19730	loc_19730	skill_hunter	hunter.loc	medium	near hunter; names hunter record
+loc	19731	loc_19731	skill_hunter	hunter.loc	medium	near hunter; names hunter record
+loc	19732	loc_19732	skill_hunter	hunter.loc	medium	near hunter; names hunter record
+loc	19733	loc_19733	skill_hunter	hunter.loc	medium	names hunter record; square 42_59
+loc	19734	loc_19734	skill_hunter	hunter.loc	medium	names hunter record; square 42_59
+loc	19735	loc_19735	skill_hunter	hunter.loc	medium	names hunter record; square 42_59
+loc	19736	loc_19736	skill_hunter	hunter.loc	medium	names hunter record; square 42_59
+loc	19737	loc_19737	skill_hunter	hunter.loc	medium	names hunter record; square 42_59
+loc	19738	loc_19738	skill_hunter	hunter.loc	medium	names hunter record; square 42_59
+loc	19739	loc_19739	skill_hunter	hunter.loc	medium	names hunter record; square 42_59
+loc	19740	loc_19740	skill_hunter	hunter.loc	medium	names hunter record; square 42_59
+loc	19741	loc_19741	skill_hunter	hunter.loc	medium	names hunter record; square 42_59
+loc	19742	loc_19742	skill_hunter	hunter.loc	medium	names hunter record; square 42_59
+loc	19743	loc_19743	skill_hunter	hunter.loc	medium	names hunter record; square 42_59
+loc	19744	loc_19744	skill_hunter	hunter.loc	medium	names hunter record; square 42_59
+loc	19745	loc_19745	skill_hunter	hunter.loc	medium	names hunter record; square 42_59
+loc	19746	loc_19746	skill_hunter	hunter.loc	medium	names hunter record; square 42_59
+loc	19747	loc_19747	skill_hunter	hunter.loc	medium	names hunter record; square 42_59
+loc	19748	loc_19748	skill_hunter	hunter.loc	medium	names hunter record; square 42_59
+loc	19749	loc_19749	skill_hunter	hunter.loc	medium	names hunter record; square 42_59
+loc	19750	loc_19750	skill_hunter	hunter.loc	low	placed hunter areas; near eaglepeak
+loc	19751	loc_19751	skill_hunter	hunter.loc	low	placed hunter areas; near eaglepeak
+loc	19755	loc_19755	quests/quest_eaglepeak	eaglepeak.loc	medium	near eaglepeak; placed feldip underground
+loc	19756	loc_19756	quests/quest_eaglepeak	eaglepeak.loc	medium	near eaglepeak; placed feldip underground
+loc	19758	loc_19758	quests/quest_eaglepeak	eaglepeak.loc	medium	near eaglepeak; placed feldip underground
+loc	19765	loc_19765	quests/quest_eaglepeak	eaglepeak.loc	medium	near eaglepeak; underground squares
+loc	19766	loc_19766	quests/quest_eaglepeak	eaglepeak.loc	medium	near eaglepeak; underground squares
+loc	19767	loc_19767	quests/quest_eaglepeak	eaglepeak.loc	medium	near eaglepeak; underground squares
+loc	19768	loc_19768	quests/quest_eaglepeak	eaglepeak.loc	medium	near eaglepeak; underground squares
+loc	19769	loc_19769	quests/quest_eaglepeak	eaglepeak.loc	medium	near eaglepeak; underground squares
+loc	19770	loc_19770	quests/quest_eaglepeak	eaglepeak.loc	medium	near eaglepeak; underground squares
+loc	19771	loc_19771	quests/quest_eaglepeak	eaglepeak.loc	medium	near eaglepeak; underground squares
+loc	19772	loc_19772	quests/quest_eaglepeak	eaglepeak.loc	medium	near eaglepeak; underground squares
+loc	19773	loc_19773	quests/quest_eaglepeak	eaglepeak.loc	medium	near eaglepeak; underground squares
+loc	19774	loc_19774	quests/quest_eaglepeak	eaglepeak.loc	medium	near eaglepeak; underground squares
+loc	19775	loc_19775	quests/quest_eaglepeak	eaglepeak.loc	medium	near eaglepeak; underground squares
+loc	19776	loc_19776	quests/quest_eaglepeak	eaglepeak.loc	medium	near eaglepeak; underground squares
+loc	19777	loc_19777	quests/quest_eaglepeak	eaglepeak.loc	medium	near eaglepeak; underground squares
+loc	19778	loc_19778	quests/quest_eaglepeak	eaglepeak.loc	medium	near eaglepeak; underground squares
+loc	19779	loc_19779	quests/quest_eaglepeak	eaglepeak.loc	medium	near eaglepeak; underground squares
+loc	19780	loc_19780	quests/quest_eaglepeak	eaglepeak.loc	medium	near eaglepeak; underground squares
+loc	19781	loc_19781	quests/quest_eaglepeak	eaglepeak.loc	medium	near eaglepeak; underground squares
+loc	19782	loc_19782	quests/quest_eaglepeak	eaglepeak.loc	medium	near eaglepeak; underground squares
+loc	19783	loc_19783	quests/quest_eaglepeak	eaglepeak.loc	medium	near eaglepeak; underground squares
+loc	19784	loc_19784	quests/quest_eaglepeak	eaglepeak.loc	high	placed eagles_peak; names eaglepeak
+loc	19785	loc_19785	quests/quest_eaglepeak	eaglepeak.loc	high	placed eagles_peak; names eaglepeak
+loc	19786	loc_19786	quests/quest_eaglepeak	eaglepeak.loc	high	placed eagles_peak; names eaglepeak
+loc	19787	loc_19787	quests/quest_eaglepeak	eaglepeak.loc	high	placed eagles_peak; names eaglepeak
+loc	19788	loc_19788	quests/quest_eaglepeak	eaglepeak.loc	high	placed eagles_peak; names eaglepeak
+loc	19789	loc_19789	quests/quest_eaglepeak	eaglepeak.loc	high	placed eagles_peak; names eaglepeak
+loc	19790	loc_19790	quests/quest_eaglepeak	eaglepeak.loc	high	placed eagles_peak; names eaglepeak
+loc	19793	loc_19793	quests/quest_eaglepeak	eaglepeak.loc	medium	near eaglepeak ids
+loc	19794	loc_19794	quests/quest_eaglepeak	eaglepeak.loc	medium	near eaglepeak ids
+loc	19796	loc_19796	quests/quest_eaglepeak	eaglepeak.loc	medium	near eaglepeak ids
+loc	19799	loc_19799	quests/quest_eaglepeak	eaglepeak.loc	medium	near eaglepeak; placed feldip underground
+loc	19800	loc_19800	quests/quest_eaglepeak	eaglepeak.loc	medium	near eaglepeak; placed feldip underground
+loc	19801	loc_19801	quests/quest_eaglepeak	eaglepeak.loc	medium	near eaglepeak; placed feldip underground
+loc	19802	loc_19802	quests/quest_eaglepeak	eaglepeak.loc	high	placed eagles_peak; names eaglepeak
+loc	19803	loc_19803	quests/quest_eaglepeak	eaglepeak.loc	high	placed eagles_peak; names eaglepeak
+loc	19804	loc_19804	quests/quest_eaglepeak	eaglepeak.loc	high	placed eagles_peak; names eaglepeak
+loc	19805	loc_19805	quests/quest_eaglepeak	eaglepeak.loc	high	placed eagles_peak; names eaglepeak
+loc	19806	loc_19806	quests/quest_eaglepeak	eaglepeak.loc	high	placed eagles_peak; names eaglepeak
+loc	19807	loc_19807	quests/quest_eaglepeak	eaglepeak.loc	high	placed eagles_peak; names eaglepeak
+loc	19813	loc_19813	quests/quest_eaglepeak	eaglepeak.loc	medium	placed eagles_peak; near eaglepeak
+loc	19814	loc_19814	quests/quest_eaglepeak	eaglepeak.loc	medium	placed eagles_peak; near eaglepeak
+loc	19815	loc_19815	quests/quest_eaglepeak	eaglepeak.loc	medium	placed eagles_peak; near eaglepeak
+loc	19816	loc_19816	quests/quest_eaglepeak	eaglepeak.loc	medium	placed eagles_peak; near eaglepeak
+loc	19819	loc_19819	quests/quest_eaglepeak	eaglepeak.loc	medium	placed eagles_peak; near eaglepeak
+loc	19820	loc_19820	quests/quest_eaglepeak	eaglepeak.loc	medium	placed eagles_peak; near eaglepeak
+loc	19821	loc_19821	quests/quest_eaglepeak	eaglepeak.loc	medium	placed eagles_peak; near eaglepeak
+loc	19822	loc_19822	quests/quest_eaglepeak	eaglepeak.loc	medium	placed eagles_peak; near eaglepeak
+loc	19823	loc_19823	quests/quest_eaglepeak	eaglepeak.loc	medium	placed eagles_peak; near eaglepeak
+loc	19824	loc_19824	quests/quest_eaglepeak	eaglepeak.loc	low	Feldip squares; near eaglepeak/hunter
+loc	19825	loc_19825	quests/quest_eaglepeak	eaglepeak.loc	low	Feldip squares; near eaglepeak/hunter
+loc	19826	loc_19826	quests/quest_eaglepeak	eaglepeak.loc	low	Feldip squares; near eaglepeak/hunter
+loc	19827	loc_19827	quests/quest_eaglepeak	eaglepeak.loc	low	Feldip squares; near eaglepeak/hunter
+loc	19828	loc_19828	quests/quest_eaglepeak	eaglepeak.loc	low	Feldip squares; near eaglepeak/hunter
+loc	19829	loc_19829	quests/quest_eaglepeak	eaglepeak.loc	low	Feldip squares; near eaglepeak/hunter
+loc	19830	loc_19830	quests/quest_eaglepeak	eaglepeak.loc	low	Feldip squares; near eaglepeak/hunter
+loc	19831	loc_19831	quests/quest_eaglepeak	eaglepeak.loc	low	Feldip squares; near eaglepeak/hunter
+loc	19832	loc_19832	quests/quest_eaglepeak	eaglepeak.loc	low	Feldip squares; near eaglepeak/hunter
+loc	19833	loc_19833	quests/quest_eaglepeak	eaglepeak.loc	low	Feldip squares; near eaglepeak/hunter
+loc	19834	loc_19834	quests/quest_eaglepeak	eaglepeak.loc	low	Feldip squares; near eaglepeak/hunter
+loc	19835	loc_19835	quests/quest_eaglepeak	eaglepeak.loc	low	Feldip squares; near eaglepeak/hunter
+loc	19836	loc_19836	quests/quest_eaglepeak	eaglepeak.loc	low	Feldip squares; near eaglepeak/hunter
+loc	19837	loc_19837	quests/quest_eaglepeak	eaglepeak.loc	low	Feldip squares; near eaglepeak/hunter
+loc	19838	loc_19838	quests/quest_eaglepeak	eaglepeak.loc	low	Feldip squares; near eaglepeak/hunter
+loc	19841	loc_19841	skill_hunter	hunter.loc	low	square 42_59; near hunter
+loc	19842	loc_19842	skill_hunter	hunter.loc	low	square 42_59; near hunter
+loc	19843	loc_19843	quests/quest_eaglepeak	eaglepeak.loc	medium	placed eagles_peak; near eaglepeak
+loc	19844	loc_19844	quests/quest_eaglepeak	eaglepeak.loc	medium	placed eagles_peak; near eaglepeak
+loc	19845	loc_19845	quests/quest_eaglepeak	eaglepeak.loc	medium	placed eagles_peak; near eaglepeak
+loc	19848	loc_19848	skill_hunter	hunter.loc	low	square 42_59; near hunter
+loc	19850	loc_19850	quests/quest_eaglepeak	eaglepeak.loc	medium	placed eagles_peak; near eaglepeak
+loc	19851	loc_19851	skill_hunter	hunter.loc	high	Boulder deadfall anim; near hunter
+loc	19853	loc_19853	quests/quest_eaglepeak	eaglepeak.loc	low	square 42_159; near eaglepeak
+loc	19854	loc_19854	quests/quest_eaglepeak	eaglepeak.loc	low	square 42_159; near eaglepeak
+loc	19855	loc_19855	quests/quest_eaglepeak	eaglepeak.loc	low	square 42_159; near eaglepeak
+loc	19856	loc_19856	quests/quest_eaglepeak	eaglepeak.loc	medium	near eaglepeak; used by eaglepeak loc
+loc	19857	loc_19857	quests/quest_eaglepeak	eaglepeak.loc	medium	near eaglepeak; used by eaglepeak loc
+loc	19858	loc_19858	quests/quest_eaglepeak	eaglepeak.loc	medium	near eaglepeak; used by eaglepeak loc
+loc	19859	loc_19859	quests/quest_eaglepeak	eaglepeak.loc	medium	near eaglepeak; used by eaglepeak loc
+loc	19860	loc_19860	quests/quest_eaglepeak	eaglepeak.loc	medium	near eaglepeak; used by eaglepeak loc
+loc	19861	loc_19861	quests/quest_eaglepeak	eaglepeak.loc	medium	near eaglepeak; used by eaglepeak loc
+loc	19862	loc_19862	quests/quest_eaglepeak	eaglepeak.loc	medium	near eaglepeak; used by eaglepeak loc
+loc	19863	loc_19863	quests/quest_eaglepeak	eaglepeak.loc	medium	near eaglepeak; used by eaglepeak loc
+loc	19864	loc_19864	quests/quest_eaglepeak	eaglepeak.loc	medium	near eaglepeak; used by eaglepeak loc
+loc	19865	loc_19865	quests/quest_eaglepeak	eaglepeak.loc	medium	near eaglepeak; used by eaglepeak loc
+loc	19866	loc_19866	quests/quest_eaglepeak	eaglepeak.loc	medium	near eaglepeak; used by eaglepeak loc
+loc	19867	loc_19867	quests/quest_eaglepeak	eaglepeak.loc	medium	near eaglepeak; used by eaglepeak loc
+loc	19868	loc_19868	quests/quest_eaglepeak	eaglepeak.loc	medium	near eaglepeak; used by eaglepeak loc
+loc	19869	loc_19869	quests/quest_eaglepeak	eaglepeak.loc	medium	near eaglepeak; used by eaglepeak loc
+loc	19872	loc_19872	quests/quest_eaglepeak	eaglepeak.loc	medium	near eaglepeak; used by eaglepeak loc
+loc	19873	loc_19873	quests/quest_eaglepeak	eaglepeak.loc	medium	near eaglepeak; used by eaglepeak loc
+loc	19874	loc_19874	quests/quest_eaglepeak	eaglepeak.loc	medium	near eaglepeak; used by eaglepeak loc
+loc	19875	loc_19875	quests/quest_eaglepeak	eaglepeak.loc	medium	near eaglepeak; used by eaglepeak loc
+loc	19876	loc_19876	quests/quest_eaglepeak	eaglepeak.loc	medium	near eaglepeak; used by eaglepeak loc
+loc	19879	loc_19879	quests/quest_eaglepeak	eaglepeak.loc	medium	near eaglepeak; used by eaglepeak loc
+loc	19880	loc_19880	quests/quest_eaglepeak	eaglepeak.loc	medium	near eaglepeak; used by eaglepeak loc
+loc	19882	loc_19882	quests/quest_eaglepeak	eaglepeak.loc	medium	near eaglepeak; used by eaglepeak loc
+loc	19883	loc_19883	quests/quest_eaglepeak	eaglepeak.loc	medium	near eaglepeak; used by eaglepeak loc
+loc	19889	loc_19889	quests/quest_eaglepeak	eaglepeak.loc	medium	near eaglepeak; used by eaglepeak loc
+loc	19890	loc_19890	quests/quest_eaglepeak	eaglepeak.loc	medium	near eaglepeak; used by eaglepeak loc

@@ -6,7 +6,7 @@ member of Eo-Lahallia's party in 1845 and 1852. No recording shows a leader's
 view of an applicant arriving, a kick, a disband, a preset load or the Nexus
 exit.
 
-**Ours:** `minigame_toa/scripts/toa_party.rs2` (the party record),
+**Ours:** `minigame_toa/osrs243/toa_party.rs2` (the party record),
 `toa_lobby.rs2` (the overlay, 772, 774, presets, the entrance),
 `toa_presets.rs2`, `toa_nexus.rs2` (`toa_door_exit`), `configs/toa_party.*`.
 Tests: `test/raids/toa_lobby_tells.lua` (solo, all of it) and

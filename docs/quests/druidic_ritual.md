@@ -3,7 +3,7 @@
 Status: `in-progress` — 2026-09-09 parent reopen. gp-druid-t1 selftest
 claimed 14 PASS lines, but Gate D is not closed: the nine listed BMPs are
 absent from
-`OSRS-Content/osrs-content/server/scripts/osrs243/selftest/quests/quest_druid/scenes/`
+`OSRS-Content/osrs-content/selftest/osrs243/quests/quest_druid/scenes/`
 (directory empty / missing). A green selftest with missing interaction
 shots is not done. Do not double-claim; leave this row until a later
 worker writes named BMPs (`NN_<verb>_<subject>.bmp`) that actually show
@@ -167,13 +167,13 @@ Herblore consumers exposed by its reward.
 
 | File | Lines | Current responsibility |
 | --- | ---: | --- |
-| `quest_druid/configs/quest_druid.constant` | 10 | Native 0–4 constants and stale hand-authored QP constant |
-| `quest_druid/configs/quest_druid.varp` | 8 | Native varp-80 declaration |
-| `quest_druid/scripts/druid_journal.rs2` | 95 | Dynamic journal for the four active stages and completion |
-| `quest_druid/scripts/quest_druid.rs2` | 46 | Completion queues and four cauldron conversions |
-| `area_taverly/scripts/kaqemeex.rs2` | 136 | Start, lore, completion owner, obsolete lesson, and post-quest dialogue |
-| `area_taverly/scripts/sanfew.rs2` | 194 | Assignment/hand-in plus One Small Favour and Eadgar's Ruse routing |
-| `areas/area_dungeon/scripts/prison_doors.rs2` | 50 | Two suit transforms/spawns and prison-door traversal |
+| `quest_druid/osrs243/quest_druid.constant` | 10 | Native 0–4 constants and stale hand-authored QP constant |
+| `quest_druid/osrs243/quest_druid.varp` | 8 | Native varp-80 declaration |
+| `quest_druid/osrs243/druid_journal.rs2` | 95 | Dynamic journal for the four active stages and completion |
+| `quest_druid/osrs243/quest_druid.rs2` | 46 | Completion queues and four cauldron conversions |
+| `area_taverly/osrs243/kaqemeex.rs2` | 136 | Start, lore, completion owner, obsolete lesson, and post-quest dialogue |
+| `area_taverly/osrs243/sanfew.rs2` | 194 | Assignment/hand-in plus One Small Favour and Eadgar's Ruse routing |
+| `areas/area_dungeon/osrs243/prison_doors.rs2` | 50 | Two suit transforms/spawns and prison-door traversal |
 
 Gate A also owns or consumes:
 
@@ -542,7 +542,7 @@ pack path.
 
 Headless BMPs (`SDL_VIDEODRIVER=dummy`, `TORIRSSERVER_SAVES=$(mktemp -d)`,
 `TORIRS_NET_CHEAT=tele 0_45_54_45_30`, `TORIRS_BMP_SERIES` + `TORIRS_EXIT_BMP`):
-9 files under `OSRS-Content/osrs-content/server/scripts/osrs243/selftest/quests/quest_druid/scenes/`
+9 files under `OSRS-Content/osrs-content/selftest/osrs243/quests/quest_druid/scenes/`
 
 - `frame_00150.png`
 - `frame_00190.png`

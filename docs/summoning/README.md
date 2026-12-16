@@ -155,7 +155,7 @@ make -C src torirs EMBED_SERVER=1
 ```
 
 then launch the client against a manifest that selects the torirs_extras world
-(its server scripts are `server/scripts/build_torirs_extras`, its client
+(its server scripts are `build/scripts/torirs_extras`, its client
 revconfig `revconfig/torirs_extras/client_revconfig_torirs_extras.ini`). The
 old per-lane manifest and overlay cache are gone, and the original osrs243 and
 torirs worlds, caches and content trees are not modified by this selection.

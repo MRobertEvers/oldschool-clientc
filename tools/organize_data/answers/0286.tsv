@@ -7,63 +7,63 @@ loc	50396	scab_dungeon_pile_dung05	stay	-	medium	no folder; unnamed placed piles
 loc	50389	scab_dungeon_pile_dung_ground01	stay	-	medium	no folder; unnamed placed piles
 loc	50390	scab_dungeon_pile_dung_ground02	stay	-	medium	no folder; unnamed placed piles
 loc	50391	scab_dungeon_pile_dung_ground03	stay	-	medium	no folder; unnamed placed piles
-loc	744	scaffold	general	configs/scaffold.loc	medium	scaffold scenery in several areas
-loc	3122	scaffold_high	general	configs/scaffold.loc	medium	scaffold scenery in several areas
-loc	44150	scaffold_wooden01_retaining02	areas/area_desert	configs/desert.loc	medium	placed area_desert high; wooden scaffolds
-loc	44151	scaffold_wooden01_retaining03	areas/area_desert	configs/desert.loc	medium	placed area_desert high; wooden scaffolds
-loc	44152	scaffold_wooden01_retaining04	areas/area_desert	configs/desert.loc	medium	placed area_desert high; wooden scaffolds
-loc	44153	scaffold_wooden01_retaining05	areas/area_desert	configs/desert.loc	medium	placed area_desert high; wooden scaffolds
-loc	44154	scaffold_wooden01_retaining06	areas/area_desert	configs/desert.loc	medium	placed area_desert high; wooden scaffolds
-loc	44156	scaffold_wooden01_retaining08	areas/area_desert	configs/desert.loc	medium	placed area_desert high; wooden scaffolds
-loc	44264	scaffold_wooden02_default01	areas/area_desert	configs/desert.loc	medium	placed area_desert high; wooden scaffolds
-loc	44267	scaffold_wooden02_default02	areas/area_desert	configs/desert.loc	medium	placed area_desert high; wooden scaffolds
-loc	44270	scaffold_wooden02_default03	areas/area_desert	configs/desert.loc	medium	placed area_desert high; wooden scaffolds
-loc	44273	scaffold_wooden02_default04	areas/area_desert	configs/desert.loc	medium	placed area_desert high; wooden scaffolds
-loc	44265	scaffold_wooden02_default01_decorated01	areas/area_desert	configs/desert.loc	medium	placed area_desert high; wooden scaffolds
-loc	44266	scaffold_wooden02_default01_decorated02	areas/area_desert	configs/desert.loc	medium	placed area_desert high; wooden scaffolds
-loc	44268	scaffold_wooden02_default02_decorated01	areas/area_desert	configs/desert.loc	medium	placed area_desert high; wooden scaffolds
-loc	44269	scaffold_wooden02_default02_decorated02	areas/area_desert	configs/desert.loc	medium	placed area_desert high; wooden scaffolds
-loc	44271	scaffold_wooden02_default03_decorated01	areas/area_desert	configs/desert.loc	medium	placed area_desert high; wooden scaffolds
-loc	44272	scaffold_wooden02_default03_decorated02	areas/area_desert	configs/desert.loc	medium	placed area_desert high; wooden scaffolds
-loc	44274	scaffold_wooden02_default04_decorated01	areas/area_desert	configs/desert.loc	medium	placed area_desert high; wooden scaffolds
-loc	44275	scaffold_wooden02_default04_decorated02	areas/area_desert	configs/desert.loc	medium	placed area_desert high; wooden scaffolds
-loc	49912	scar_amalgamation	areas/area_scar_essence_mine	configs/scar_essence_mine.loc	medium	stem scar_; Scar essence mine
-loc	49915	scar_amalgamation_empty	areas/area_scar_essence_mine	configs/scar_essence_mine.loc	medium	stem scar_; Scar essence mine
-loc	49913	scar_amalgamation_2x2	areas/area_scar_essence_mine	configs/scar_essence_mine.loc	medium	stem scar_; Scar essence mine
-loc	49916	scar_amalgamation_2x2_empty	areas/area_scar_essence_mine	configs/scar_essence_mine.loc	medium	stem scar_; Scar essence mine
-loc	49914	scar_amalgamation_3x3	areas/area_scar_essence_mine	configs/scar_essence_mine.loc	medium	stem scar_; Scar essence mine
-loc	49917	scar_amalgamation_3x3_empty	areas/area_scar_essence_mine	configs/scar_essence_mine.loc	medium	stem scar_; Scar essence mine
-loc	49921	scar_coffer	areas/area_scar_essence_mine	configs/scar_essence_mine.loc	medium	stem scar_; Scar essence mine
-loc	49369	scar_dugupsoil01	areas/area_scar_essence_mine	configs/scar_essence_mine.loc	medium	stem scar_; Scar essence mine
-loc	49370	scar_dugupsoil02	areas/area_scar_essence_mine	configs/scar_essence_mine.loc	medium	stem scar_; Scar essence mine
-loc	49371	scar_dugupsoil03	areas/area_scar_essence_mine	configs/scar_essence_mine.loc	medium	stem scar_; Scar essence mine
-loc	49372	scar_dugupsoil04	areas/area_scar_essence_mine	configs/scar_essence_mine.loc	medium	stem scar_; Scar essence mine
-loc	49922	scar_exit	areas/area_scar_essence_mine	configs/scar_essence_mine.loc	medium	stem scar_; Scar essence mine
-loc	90	ikov_mendedleverdoorr	quests/quest_ikov	configs/quest_ikov.loc	high	stem ikov_; lostcity quest_ikov
-loc	49926	scar_ventriculus_entry	areas/area_scar_essence_mine	configs/scar_essence_mine.loc	medium	stem scar_; Scar essence mine
-loc	49925	scar_ventriculus_entry_with_op	areas/area_scar_essence_mine	configs/scar_essence_mine.loc	medium	stem scar_; Scar essence mine
-loc	49918	scar_ventriculus_input	areas/area_scar_essence_mine	configs/scar_essence_mine.loc	medium	stem scar_; Scar essence mine
-loc	49920	scar_ventriculus_output_essence	areas/area_scar_essence_mine	configs/scar_essence_mine.loc	medium	stem scar_; Scar essence mine
-loc	49919	scar_ventriculus_output_extracts	areas/area_scar_essence_mine	configs/scar_essence_mine.loc	medium	stem scar_; Scar essence mine
-loc	49923	scar_ventriculus_stepping_stone	areas/area_scar_essence_mine	configs/scar_essence_mine.loc	medium	stem scar_; Scar essence mine
-loc	2749	scimitar_store_icon	areas/area_alkharid	configs/alkharid.loc	low	map icon; placed Al Kharid
+loc	744	scaffold	general	scaffold.loc	medium	scaffold scenery in several areas
+loc	3122	scaffold_high	general	scaffold.loc	medium	scaffold scenery in several areas
+loc	44150	scaffold_wooden01_retaining02	areas/area_desert	desert.loc	medium	placed area_desert high; wooden scaffolds
+loc	44151	scaffold_wooden01_retaining03	areas/area_desert	desert.loc	medium	placed area_desert high; wooden scaffolds
+loc	44152	scaffold_wooden01_retaining04	areas/area_desert	desert.loc	medium	placed area_desert high; wooden scaffolds
+loc	44153	scaffold_wooden01_retaining05	areas/area_desert	desert.loc	medium	placed area_desert high; wooden scaffolds
+loc	44154	scaffold_wooden01_retaining06	areas/area_desert	desert.loc	medium	placed area_desert high; wooden scaffolds
+loc	44156	scaffold_wooden01_retaining08	areas/area_desert	desert.loc	medium	placed area_desert high; wooden scaffolds
+loc	44264	scaffold_wooden02_default01	areas/area_desert	desert.loc	medium	placed area_desert high; wooden scaffolds
+loc	44267	scaffold_wooden02_default02	areas/area_desert	desert.loc	medium	placed area_desert high; wooden scaffolds
+loc	44270	scaffold_wooden02_default03	areas/area_desert	desert.loc	medium	placed area_desert high; wooden scaffolds
+loc	44273	scaffold_wooden02_default04	areas/area_desert	desert.loc	medium	placed area_desert high; wooden scaffolds
+loc	44265	scaffold_wooden02_default01_decorated01	areas/area_desert	desert.loc	medium	placed area_desert high; wooden scaffolds
+loc	44266	scaffold_wooden02_default01_decorated02	areas/area_desert	desert.loc	medium	placed area_desert high; wooden scaffolds
+loc	44268	scaffold_wooden02_default02_decorated01	areas/area_desert	desert.loc	medium	placed area_desert high; wooden scaffolds
+loc	44269	scaffold_wooden02_default02_decorated02	areas/area_desert	desert.loc	medium	placed area_desert high; wooden scaffolds
+loc	44271	scaffold_wooden02_default03_decorated01	areas/area_desert	desert.loc	medium	placed area_desert high; wooden scaffolds
+loc	44272	scaffold_wooden02_default03_decorated02	areas/area_desert	desert.loc	medium	placed area_desert high; wooden scaffolds
+loc	44274	scaffold_wooden02_default04_decorated01	areas/area_desert	desert.loc	medium	placed area_desert high; wooden scaffolds
+loc	44275	scaffold_wooden02_default04_decorated02	areas/area_desert	desert.loc	medium	placed area_desert high; wooden scaffolds
+loc	49912	scar_amalgamation	areas/area_scar_essence_mine	scar_essence_mine.loc	medium	stem scar_; Scar essence mine
+loc	49915	scar_amalgamation_empty	areas/area_scar_essence_mine	scar_essence_mine.loc	medium	stem scar_; Scar essence mine
+loc	49913	scar_amalgamation_2x2	areas/area_scar_essence_mine	scar_essence_mine.loc	medium	stem scar_; Scar essence mine
+loc	49916	scar_amalgamation_2x2_empty	areas/area_scar_essence_mine	scar_essence_mine.loc	medium	stem scar_; Scar essence mine
+loc	49914	scar_amalgamation_3x3	areas/area_scar_essence_mine	scar_essence_mine.loc	medium	stem scar_; Scar essence mine
+loc	49917	scar_amalgamation_3x3_empty	areas/area_scar_essence_mine	scar_essence_mine.loc	medium	stem scar_; Scar essence mine
+loc	49921	scar_coffer	areas/area_scar_essence_mine	scar_essence_mine.loc	medium	stem scar_; Scar essence mine
+loc	49369	scar_dugupsoil01	areas/area_scar_essence_mine	scar_essence_mine.loc	medium	stem scar_; Scar essence mine
+loc	49370	scar_dugupsoil02	areas/area_scar_essence_mine	scar_essence_mine.loc	medium	stem scar_; Scar essence mine
+loc	49371	scar_dugupsoil03	areas/area_scar_essence_mine	scar_essence_mine.loc	medium	stem scar_; Scar essence mine
+loc	49372	scar_dugupsoil04	areas/area_scar_essence_mine	scar_essence_mine.loc	medium	stem scar_; Scar essence mine
+loc	49922	scar_exit	areas/area_scar_essence_mine	scar_essence_mine.loc	medium	stem scar_; Scar essence mine
+loc	90	ikov_mendedleverdoorr	quests/quest_ikov	quest_ikov.loc	high	stem ikov_; lostcity quest_ikov
+loc	49926	scar_ventriculus_entry	areas/area_scar_essence_mine	scar_essence_mine.loc	medium	stem scar_; Scar essence mine
+loc	49925	scar_ventriculus_entry_with_op	areas/area_scar_essence_mine	scar_essence_mine.loc	medium	stem scar_; Scar essence mine
+loc	49918	scar_ventriculus_input	areas/area_scar_essence_mine	scar_essence_mine.loc	medium	stem scar_; Scar essence mine
+loc	49920	scar_ventriculus_output_essence	areas/area_scar_essence_mine	scar_essence_mine.loc	medium	stem scar_; Scar essence mine
+loc	49919	scar_ventriculus_output_extracts	areas/area_scar_essence_mine	scar_essence_mine.loc	medium	stem scar_; Scar essence mine
+loc	49923	scar_ventriculus_stepping_stone	areas/area_scar_essence_mine	scar_essence_mine.loc	medium	stem scar_; Scar essence mine
+loc	2749	scimitar_store_icon	areas/area_alkharid	alkharid.loc	low	map icon; placed Al Kharid
 loc	41634	scotia_wood01_default	stay	-	medium	no placement evidence for Scotia
-loc	56941	scrambled_cart	quests/quest_scrambled	configs/quest_scrambled.loc	high	stem scrambled_; quest folder
-loc	56942	scrambled_cart_broken	quests/quest_scrambled	configs/quest_scrambled.loc	high	stem scrambled_; quest folder
-loc	56926	scrambled_chicken_eggs	quests/quest_scrambled	configs/quest_scrambled.loc	high	stem scrambled_; quest folder
-loc	56929	scrambled_dragon_eggs	quests/quest_scrambled	configs/quest_scrambled.loc	high	stem scrambled_; quest folder
-loc	56946	scrambled_food_1	quests/quest_scrambled	configs/quest_scrambled.loc	high	stem scrambled_; quest folder
-loc	56949	scrambled_food_2	quests/quest_scrambled	configs/quest_scrambled.loc	high	stem scrambled_; quest folder
-loc	56948	scrambled_food_1_vis	quests/quest_scrambled	configs/quest_scrambled.loc	high	stem scrambled_; quest folder
-loc	56950	scrambled_food_2_hidden	quests/quest_scrambled	configs/quest_scrambled.loc	high	stem scrambled_; quest folder
-loc	56951	scrambled_food_2_vis	quests/quest_scrambled	configs/quest_scrambled.loc	high	stem scrambled_; quest folder
-loc	56932	scrambled_jaguar_eggs	quests/quest_scrambled	configs/quest_scrambled.loc	high	stem scrambled_; quest folder
-loc	56923	scrambled_wall	quests/quest_scrambled	configs/quest_scrambled.loc	high	stem scrambled_; quest folder
-loc	56924	scrambled_wall_end	quests/quest_scrambled	configs/quest_scrambled.loc	high	stem scrambled_; quest folder
-loc	56925	scrambled_wall_end_mirror	quests/quest_scrambled	configs/quest_scrambled.loc	high	stem scrambled_; quest folder
-loc	56936	scrambled_whetstone	quests/quest_scrambled	configs/quest_scrambled.loc	high	stem scrambled_; quest folder
-loc	56937	scrambled_whetstone_broken_noop	quests/quest_scrambled	configs/quest_scrambled.loc	high	stem scrambled_; quest folder
-loc	56940	scrambled_whetstone_fixed_noop	quests/quest_scrambled	configs/quest_scrambled.loc	high	stem scrambled_; quest folder
+loc	56941	scrambled_cart	quests/quest_scrambled	quest_scrambled.loc	high	stem scrambled_; quest folder
+loc	56942	scrambled_cart_broken	quests/quest_scrambled	quest_scrambled.loc	high	stem scrambled_; quest folder
+loc	56926	scrambled_chicken_eggs	quests/quest_scrambled	quest_scrambled.loc	high	stem scrambled_; quest folder
+loc	56929	scrambled_dragon_eggs	quests/quest_scrambled	quest_scrambled.loc	high	stem scrambled_; quest folder
+loc	56946	scrambled_food_1	quests/quest_scrambled	quest_scrambled.loc	high	stem scrambled_; quest folder
+loc	56949	scrambled_food_2	quests/quest_scrambled	quest_scrambled.loc	high	stem scrambled_; quest folder
+loc	56948	scrambled_food_1_vis	quests/quest_scrambled	quest_scrambled.loc	high	stem scrambled_; quest folder
+loc	56950	scrambled_food_2_hidden	quests/quest_scrambled	quest_scrambled.loc	high	stem scrambled_; quest folder
+loc	56951	scrambled_food_2_vis	quests/quest_scrambled	quest_scrambled.loc	high	stem scrambled_; quest folder
+loc	56932	scrambled_jaguar_eggs	quests/quest_scrambled	quest_scrambled.loc	high	stem scrambled_; quest folder
+loc	56923	scrambled_wall	quests/quest_scrambled	quest_scrambled.loc	high	stem scrambled_; quest folder
+loc	56924	scrambled_wall_end	quests/quest_scrambled	quest_scrambled.loc	high	stem scrambled_; quest folder
+loc	56925	scrambled_wall_end_mirror	quests/quest_scrambled	quest_scrambled.loc	high	stem scrambled_; quest folder
+loc	56936	scrambled_whetstone	quests/quest_scrambled	quest_scrambled.loc	high	stem scrambled_; quest folder
+loc	56937	scrambled_whetstone_broken_noop	quests/quest_scrambled	quest_scrambled.loc	high	stem scrambled_; quest folder
+loc	56940	scrambled_whetstone_fixed_noop	quests/quest_scrambled	quest_scrambled.loc	high	stem scrambled_; quest folder
 loc	12456	seabed2_cavewall_face1	stay	-	high	unnamed cave wall pieces
 loc	12457	seabed2_cavewall_top	stay	-	high	unnamed cave wall pieces
 loc	12464	seabed3_cavewall_above_caveentrancel	stay	-	high	unnamed cave wall pieces
@@ -71,187 +71,187 @@ loc	12465	seabed3_cavewall_above_caveentrancer	stay	-	high	unnamed cave wall pie
 loc	12458	seabed3_cavewall_face1	stay	-	high	unnamed cave wall pieces
 loc	12459	seabed3_cavewall_top	stay	-	high	unnamed cave wall pieces
 loc	12454	seabed_cavewall_face1	stay	-	high	unnamed cave wall pieces
-loc	24085	fai_falador_ladder_top_forceapproach_north	areas/area_falador	configs/falador.loc	high	stem fai_falador; placed Falador
+loc	24085	fai_falador_ladder_top_forceapproach_north	areas/area_falador	falador.loc	high	stem fai_falador; placed Falador
 loc	12455	seabed_cavewall_top	stay	-	high	unnamed cave wall pieces
-loc	18399	seaslug_barrel_fishbones	quests/quest_seaslug	configs/quest_seaslug.loc	high	stem seaslug_; fishing platform quest
-loc	18462	seaslug_crate_in_water	quests/quest_seaslug	configs/quest_seaslug.loc	high	stem seaslug_; fishing platform quest
-loc	18463	seaslug_crate_in_water2	quests/quest_seaslug	configs/quest_seaslug.loc	high	stem seaslug_; fishing platform quest
-loc	18401	seaslug_floater	quests/quest_seaslug	configs/quest_seaslug.loc	high	stem seaslug_; fishing platform quest
-loc	18403	seaslug_footbal	quests/quest_seaslug	configs/quest_seaslug.loc	high	stem seaslug_; fishing platform quest
-loc	18404	seaslug_messgae_bottle	quests/quest_seaslug	configs/quest_seaslug.loc	high	stem seaslug_; fishing platform quest
-loc	18335	seaslug_pier	quests/quest_seaslug	configs/quest_seaslug.loc	high	stem seaslug_; fishing platform quest
-loc	18338	seaslug_pier_left_corner_left	quests/quest_seaslug	configs/quest_seaslug.loc	high	stem seaslug_; fishing platform quest
-loc	18336	seaslug_pier_left_edge	quests/quest_seaslug	configs/quest_seaslug.loc	high	stem seaslug_; fishing platform quest
-loc	18371	seaslug_pier_left_edge_trim	quests/quest_seaslug	configs/quest_seaslug.loc	high	stem seaslug_; fishing platform quest
-loc	18339	seaslug_pier_right_corner_right	quests/quest_seaslug	configs/quest_seaslug.loc	high	stem seaslug_; fishing platform quest
-loc	18370	seaslug_pier_right_corner_left_rev	quests/quest_seaslug	configs/quest_seaslug.loc	high	stem seaslug_; fishing platform quest
-loc	18369	seaslug_pier_right_corner_right_rev	quests/quest_seaslug	configs/quest_seaslug.loc	high	stem seaslug_; fishing platform quest
-loc	18337	seaslug_pier_right_edge	quests/quest_seaslug	configs/quest_seaslug.loc	high	stem seaslug_; fishing platform quest
-loc	18373	seaslug_pier_right_edge_reverse_trim	quests/quest_seaslug	configs/quest_seaslug.loc	high	stem seaslug_; fishing platform quest
-loc	18372	seaslug_pier_right_edge_trim	quests/quest_seaslug	configs/quest_seaslug.loc	high	stem seaslug_; fishing platform quest
-loc	18332	seaslug_railing	quests/quest_seaslug	configs/quest_seaslug.loc	high	stem seaslug_; fishing platform quest
-loc	18333	seaslug_railing_end	quests/quest_seaslug	configs/quest_seaslug.loc	high	stem seaslug_; fishing platform quest
-loc	18334	seaslug_railing_end_mirror	quests/quest_seaslug	configs/quest_seaslug.loc	high	stem seaslug_; fishing platform quest
-loc	18502	seaslug_rowboat	quests/quest_seaslug	configs/quest_seaslug.loc	high	stem seaslug_; fishing platform quest
-loc	18328	seaslug_support_base	quests/quest_seaslug	configs/quest_seaslug.loc	high	stem seaslug_; fishing platform quest
-loc	18330	seaslug_support_base_two	quests/quest_seaslug	configs/quest_seaslug.loc	high	stem seaslug_; fishing platform quest
-loc	18329	seaslug_support_base_whole	quests/quest_seaslug	configs/quest_seaslug.loc	high	stem seaslug_; fishing platform quest
-loc	18331	seaslug_support_middle	quests/quest_seaslug	configs/quest_seaslug.loc	high	stem seaslug_; fishing platform quest
-loc	18400	seaslug_table_ice	quests/quest_seaslug	configs/quest_seaslug.loc	high	stem seaslug_; fishing platform quest
-loc	18374	seaslug_wall	quests/quest_seaslug	configs/quest_seaslug.loc	high	stem seaslug_; fishing platform quest
-loc	3883	regicide_tree_small	skill_woodcutting	configs/trees.loc	medium	normal tree; lostcity skill_woodcutting
-loc	18378	seaslug_wall_end	quests/quest_seaslug	configs/quest_seaslug.loc	high	stem seaslug_; fishing platform quest
-loc	18379	seaslug_wall_end_mirror	quests/quest_seaslug	configs/quest_seaslug.loc	high	stem seaslug_; fishing platform quest
-loc	18377	seaslug_wall_window	quests/quest_seaslug	configs/quest_seaslug.loc	high	stem seaslug_; fishing platform quest
-loc	18375	seaslug_window_end	quests/quest_seaslug	configs/quest_seaslug.loc	high	stem seaslug_; fishing platform quest
-loc	18376	seaslug_window_end_mirror	quests/quest_seaslug	configs/quest_seaslug.loc	high	stem seaslug_; fishing platform quest
-loc	18395	seaslug_wooden_roof_lev_two_type_2a	quests/quest_seaslug	configs/quest_seaslug.loc	high	stem seaslug_; fishing platform quest
-loc	18396	seaslug_wooden_roof_lev_two_type_2h	quests/quest_seaslug	configs/quest_seaslug.loc	high	stem seaslug_; fishing platform quest
-loc	18389	seaslug_wooden_roof_lev_twoa	quests/quest_seaslug	configs/quest_seaslug.loc	high	stem seaslug_; fishing platform quest
-loc	18391	seaslug_wooden_roof_type_2a	quests/quest_seaslug	configs/quest_seaslug.loc	high	stem seaslug_; fishing platform quest
-loc	18393	seaslug_wooden_roof_type_2v	quests/quest_seaslug	configs/quest_seaslug.loc	high	stem seaslug_; fishing platform quest
-loc	18394	seaslug_wooden_roof_type_2x	quests/quest_seaslug	configs/quest_seaslug.loc	high	stem seaslug_; fishing platform quest
-loc	18397	seaslug_wooden_roof_window	quests/quest_seaslug	configs/quest_seaslug.loc	high	stem seaslug_; fishing platform quest
-loc	18398	seaslug_wooden_roof_window_two	quests/quest_seaslug	configs/quest_seaslug.loc	high	stem seaslug_; fishing platform quest
-loc	18382	seaslug_wooden_roofa	quests/quest_seaslug	configs/quest_seaslug.loc	high	stem seaslug_; fishing platform quest
-loc	18383	seaslug_wooden_rooff	quests/quest_seaslug	configs/quest_seaslug.loc	high	stem seaslug_; fishing platform quest
-loc	18384	seaslug_wooden_roofh	quests/quest_seaslug	configs/quest_seaslug.loc	high	stem seaslug_; fishing platform quest
-loc	18385	seaslug_wooden_roofs	quests/quest_seaslug	configs/quest_seaslug.loc	high	stem seaslug_; fishing platform quest
-loc	18387	seaslug_wooden_roofx	quests/quest_seaslug	configs/quest_seaslug.loc	high	stem seaslug_; fishing platform quest
-loc	18388	seaslug_wooden_roofz	quests/quest_seaslug	configs/quest_seaslug.loc	high	stem seaslug_; fishing platform quest
-loc	51527	seating_armchair_velvet01_imcando01	general	configs/seating.loc	medium	seating scenery in several areas
-loc	47317	seating_bench01_museum01	general	configs/seating.loc	medium	seating scenery in several areas
-loc	47318	seating_bench01_museum02	general	configs/seating.loc	medium	seating scenery in several areas
-loc	47949	seating_stool01_lassar01_shadow	areas/area_lassar_undercity	configs/lassar_undercity.loc	medium	stem lassar; Lassar stool
-loc	30488	seaweed_1	skill_farming	configs/farming_patches.loc	high	used by farming seaweed patches
-loc	30489	seaweed_2	skill_farming	configs/farming_patches.loc	high	used by farming seaweed patches
-loc	2	mcannoncave	quests/quest_mcannon	configs/quest_mcannon.loc	high	scripts mcannon; lostcity quest_mcannon
-loc	30490	seaweed_3	skill_farming	configs/farming_patches.loc	high	used by farming seaweed patches
-loc	30497	seaweed_1_dead	skill_farming	configs/farming_patches.loc	high	used by farming seaweed patches
-loc	30494	seaweed_1_diseased	skill_farming	configs/farming_patches.loc	high	used by farming seaweed patches
-loc	30498	seaweed_2_dead	skill_farming	configs/farming_patches.loc	high	used by farming seaweed patches
-loc	30495	seaweed_2_diseased	skill_farming	configs/farming_patches.loc	high	used by farming seaweed patches
-loc	30499	seaweed_3_dead	skill_farming	configs/farming_patches.loc	high	used by farming seaweed patches
-loc	30496	seaweed_3_diseased	skill_farming	configs/farming_patches.loc	high	used by farming seaweed patches
-loc	30491	seaweed_fullygrown_3	skill_farming	configs/farming_patches.loc	high	used by farming seaweed patches
-loc	30492	seaweed_fullygrown_2	skill_farming	configs/farming_patches.loc	high	used by farming seaweed patches
-loc	30493	seaweed_fullygrown_1	skill_farming	configs/farming_patches.loc	high	used by farming seaweed patches
-loc	30483	seaweed_patch_weeded	skill_farming	configs/farming_patches.loc	high	used by farming seaweed patches
-loc	30484	seaweed_patch_weeds_1	skill_farming	configs/farming_patches.loc	high	used by farming seaweed patches
-loc	30485	seaweed_patch_weeds_2	skill_farming	configs/farming_patches.loc	high	used by farming seaweed patches
-loc	30486	seaweed_patch_weeds_3	skill_farming	configs/farming_patches.loc	high	used by farming seaweed patches
-loc	30487	seaweed_seed	skill_farming	configs/farming_patches.loc	high	used by farming seaweed patches
-loc	10787	seaweedrock_1	general	configs/seaweedrock.loc	low	rock scenery in several areas
-loc	10788	seaweedrock_2	general	configs/seaweedrock.loc	low	rock scenery in several areas
-loc	10786	seaweedrock_large	general	configs/seaweedrock.loc	low	rock scenery in several areas
-loc	1594	secretdoor	quests/quest_hero	configs/quest_hero.loc	medium	lostcity quest_hero secret wall
-loc	1595	secretdooropen	quests/quest_hero	configs/quest_hero.loc	medium	lostcity quest_hero secret wall
-loc	1598	secretdooropen2	quests/quest_hero	configs/quest_hero.loc	medium	lostcity quest_hero secret wall
-loc	33639	seed_stall_nothieving	skill_thieving	configs/thieving.loc	medium	seed stall variant
-loc	38622	sepulchre_bank_icon	minigames/minigame_sepulchre	configs/sepulchre.loc	high	stem sepulchre_
-loc	38721	sepulchre_coffin	minigames/minigame_sepulchre	configs/sepulchre.loc	high	stem sepulchre_
-loc	38708	sepulchre_falloff_top	minigames/minigame_sepulchre	configs/sepulchre.loc	high	stem sepulchre_
-loc	38621	sepulchre_minigame_icon	minigames/minigame_sepulchre	configs/sepulchre.loc	high	stem sepulchre_
-loc	38593	sepulchre_ow_fence	minigames/minigame_sepulchre	configs/sepulchre.loc	high	stem sepulchre_
-loc	38594	sepulchre_ow_gate_open	minigames/minigame_sepulchre	configs/sepulchre.loc	high	stem sepulchre_
-loc	38595	sepulchre_ow_gate_open_m	minigames/minigame_sepulchre	configs/sepulchre.loc	high	stem sepulchre_
-loc	38579	sepulchre_ow_ivy_large	minigames/minigame_sepulchre	configs/sepulchre.loc	high	stem sepulchre_
-loc	38580	sepulchre_ow_ivy_medium	minigames/minigame_sepulchre	configs/sepulchre.loc	high	stem sepulchre_
-loc	38583	sepulchre_ow_ivy_short_upper	minigames/minigame_sepulchre	configs/sepulchre.loc	high	stem sepulchre_
-loc	38585	sepulchre_ow_ivy_short_upper_m	minigames/minigame_sepulchre	configs/sepulchre.loc	high	stem sepulchre_
-loc	38581	sepulchre_ow_ivy_small	minigames/minigame_sepulchre	configs/sepulchre.loc	high	stem sepulchre_
-loc	38582	sepulchre_ow_ivy_tall_upper	minigames/minigame_sepulchre	configs/sepulchre.loc	high	stem sepulchre_
-loc	38584	sepulchre_ow_ivy_tall_upper_m	minigames/minigame_sepulchre	configs/sepulchre.loc	high	stem sepulchre_
-loc	38588	sepulchre_ow_plant_dm_leaves	minigames/minigame_sepulchre	configs/sepulchre.loc	high	stem sepulchre_
-loc	38587	sepulchre_ow_plant_dm_leaves_corner	minigames/minigame_sepulchre	configs/sepulchre.loc	high	stem sepulchre_
-loc	38586	sepulchre_ow_plant_dm_leaves_edge	minigames/minigame_sepulchre	configs/sepulchre.loc	high	stem sepulchre_
-loc	38589	sepulchre_ow_plant_dm_thinner	minigames/minigame_sepulchre	configs/sepulchre.loc	high	stem sepulchre_
-loc	38597	sepulchre_ow_roof_arch	minigames/minigame_sepulchre	configs/sepulchre.loc	high	stem sepulchre_
-loc	38598	sepulchre_ow_roof_center	minigames/minigame_sepulchre	configs/sepulchre.loc	high	stem sepulchre_
-loc	38599	sepulchre_ow_roof_corner	minigames/minigame_sepulchre	configs/sepulchre.loc	high	stem sepulchre_
-loc	38600	sepulchre_ow_roof_edge	minigames/minigame_sepulchre	configs/sepulchre.loc	high	stem sepulchre_
-loc	38590	sepulchre_ow_statue_01	minigames/minigame_sepulchre	configs/sepulchre.loc	high	stem sepulchre_
-loc	38591	sepulchre_ow_statue_02	minigames/minigame_sepulchre	configs/sepulchre.loc	high	stem sepulchre_
-loc	38592	sepulchre_ow_statue_03	minigames/minigame_sepulchre	configs/sepulchre.loc	high	stem sepulchre_
-loc	38596	sepulchre_ow_steps	minigames/minigame_sepulchre	configs/sepulchre.loc	high	stem sepulchre_
-loc	38575	sepulchre_ow_wall	minigames/minigame_sepulchre	configs/sepulchre.loc	high	stem sepulchre_
-loc	38576	sepulchre_ow_wall_corner	minigames/minigame_sepulchre	configs/sepulchre.loc	high	stem sepulchre_
-loc	38578	sepulchre_ow_wall_edge_l	minigames/minigame_sepulchre	configs/sepulchre.loc	high	stem sepulchre_
-loc	38577	sepulchre_ow_wall_edge_r	minigames/minigame_sepulchre	configs/sepulchre.loc	high	stem sepulchre_
-loc	38614	sepulchre_pillar_02	minigames/minigame_sepulchre	configs/sepulchre.loc	high	stem sepulchre_
-loc	38615	sepulchre_pillar_03	minigames/minigame_sepulchre	configs/sepulchre.loc	high	stem sepulchre_
-loc	56	tunnelstairs2	quests/quest_fishingcompo	configs/quest_fishingcompo.loc	medium	scripts quest_fishingcompo; tunnel stairs
-loc	38616	sepulchre_statue_lobby_01	minigames/minigame_sepulchre	configs/sepulchre.loc	high	stem sepulchre_
-loc	38617	sepulchre_statue_lobby_02	minigames/minigame_sepulchre	configs/sepulchre.loc	high	stem sepulchre_
-loc	38618	sepulchre_statue_lobby_03	minigames/minigame_sepulchre	configs/sepulchre.loc	high	stem sepulchre_
-loc	38619	sepulchre_statue_lobby_platform	minigames/minigame_sepulchre	configs/sepulchre.loc	high	stem sepulchre_
-loc	38714	sepulchre_statue_shield_fire	minigames/minigame_sepulchre	configs/sepulchre.loc	high	stem sepulchre_
-loc	38715	sepulchre_statue_shield_lightning	minigames/minigame_sepulchre	configs/sepulchre.loc	high	stem sepulchre_
-loc	38716	sepulchre_statue_shield_projectile	minigames/minigame_sepulchre	configs/sepulchre.loc	high	stem sepulchre_
-loc	38611	sepulchre_steps_broken_down	minigames/minigame_sepulchre	configs/sepulchre.loc	high	stem sepulchre_
-loc	38612	sepulchre_steps_broken_up	minigames/minigame_sepulchre	configs/sepulchre.loc	high	stem sepulchre_
-loc	38724	sepulchre_torch_pillar	minigames/minigame_sepulchre	configs/sepulchre.loc	high	stem sepulchre_
-loc	38718	sepulchre_urn	minigames/minigame_sepulchre	configs/sepulchre.loc	high	stem sepulchre_
-loc	38719	sepulchre_vase_01	minigames/minigame_sepulchre	configs/sepulchre.loc	high	stem sepulchre_
-loc	38720	sepulchre_vase_broken_01	minigames/minigame_sepulchre	configs/sepulchre.loc	high	stem sepulchre_
-loc	38671	sepulchre_wall_f0	minigames/minigame_sepulchre	configs/sepulchre.loc	high	stem sepulchre_
-loc	38672	sepulchre_wall_f1	minigames/minigame_sepulchre	configs/sepulchre.loc	high	stem sepulchre_
-loc	38684	sepulchre_wall_f2	minigames/minigame_sepulchre	configs/sepulchre.loc	high	stem sepulchre_
-loc	38730	sepulchre_wall_brick_01	minigames/minigame_sepulchre	configs/sepulchre.loc	high	stem sepulchre_
-loc	38731	sepulchre_wall_brick_02	minigames/minigame_sepulchre	configs/sepulchre.loc	high	stem sepulchre_
-loc	38732	sepulchre_wall_brick_03	minigames/minigame_sepulchre	configs/sepulchre.loc	high	stem sepulchre_
-loc	38733	sepulchre_wall_brick_04	minigames/minigame_sepulchre	configs/sepulchre.loc	high	stem sepulchre_
-loc	38677	sepulchre_wall_f1_niche_med_center_empty	minigames/minigame_sepulchre	configs/sepulchre.loc	high	stem sepulchre_
-loc	38686	sepulchre_wall_f3_top	minigames/minigame_sepulchre	configs/sepulchre.loc	high	stem sepulchre_
-loc	38670	sepulchre_walll_top	minigames/minigame_sepulchre	configs/sepulchre.loc	high	stem sepulchre_
-loc	9541	serim_pier	areas/port_sarim	configs/port_sarim.loc	medium	stem serim_; Port Sarim pier
-loc	9542	serim_pier_join_corner	areas/port_sarim	configs/port_sarim.loc	medium	stem serim_; Port Sarim pier
-loc	9543	serim_pier_join_corner_mirror	areas/port_sarim	configs/port_sarim.loc	medium	stem serim_; Port Sarim pier
-loc	9539	serim_pier_rail	areas/port_sarim	configs/port_sarim.loc	medium	stem serim_; Port Sarim pier
-loc	9538	serim_rowboat	areas/port_sarim	configs/port_sarim.loc	medium	stem serim_; Port Sarim pier
-loc	10250	sez_agrith_rubble_wiz	quests/quest_shadowstorm	configs/quest_shadowstorm.loc	low	Agrith wizard rubble; Agrith-Naar quest
-loc	10619	shadechestopen_black_black	minigames/game_mortton	configs/mortton.loc	high	Shades of Morton chests
-loc	10616	shadechestopen_black_bloodred	minigames/game_mortton	configs/mortton.loc	high	Shades of Morton chests
-loc	10617	shadechestopen_black_brown	minigames/game_mortton	configs/mortton.loc	high	Shades of Morton chests
-loc	10618	shadechestopen_black_crimson	minigames/game_mortton	configs/mortton.loc	high	Shades of Morton chests
-loc	10620	shadechestopen_black_purple	minigames/game_mortton	configs/mortton.loc	high	Shades of Morton chests
-loc	10609	shadechestopen_bronze_black	minigames/game_mortton	configs/mortton.loc	high	Shades of Morton chests
-loc	10607	shadechestopen_bronze_brown	minigames/game_mortton	configs/mortton.loc	high	Shades of Morton chests
-loc	10608	shadechestopen_bronze_crimson	minigames/game_mortton	configs/mortton.loc	high	Shades of Morton chests
-loc	10610	shadechestopen_bronze_purple	minigames/game_mortton	configs/mortton.loc	high	Shades of Morton chests
-loc	41220	shadechestopen_gold_black	minigames/game_mortton	configs/mortton.loc	high	Shades of Morton chests
-loc	41217	shadechestopen_gold_bloodred	minigames/game_mortton	configs/mortton.loc	high	Shades of Morton chests
-loc	41218	shadechestopen_gold_brown	minigames/game_mortton	configs/mortton.loc	high	Shades of Morton chests
-loc	41219	shadechestopen_gold_crimson	minigames/game_mortton	configs/mortton.loc	high	Shades of Morton chests
-loc	41221	shadechestopen_gold_purple	minigames/game_mortton	configs/mortton.loc	high	Shades of Morton chests
-loc	10624	shadechestopen_silver_black	minigames/game_mortton	configs/mortton.loc	high	Shades of Morton chests
-loc	10621	shadechestopen_silver_bloodred	minigames/game_mortton	configs/mortton.loc	high	Shades of Morton chests
-loc	10622	shadechestopen_silver_brown	minigames/game_mortton	configs/mortton.loc	high	Shades of Morton chests
-loc	10623	shadechestopen_silver_crimson	minigames/game_mortton	configs/mortton.loc	high	Shades of Morton chests
-loc	10625	shadechestopen_silver_purple	minigames/game_mortton	configs/mortton.loc	high	Shades of Morton chests
-loc	10614	shadechestopen_steel_black	minigames/game_mortton	configs/mortton.loc	high	Shades of Morton chests
-loc	10611	shadechestopen_steel_bloodred	minigames/game_mortton	configs/mortton.loc	high	Shades of Morton chests
-loc	10612	shadechestopen_steel_brown	minigames/game_mortton	configs/mortton.loc	high	Shades of Morton chests
-loc	10613	shadechestopen_steel_crimson	minigames/game_mortton	configs/mortton.loc	high	Shades of Morton chests
-loc	10615	shadechestopen_steel_purple	minigames/game_mortton	configs/mortton.loc	high	Shades of Morton chests
-loc	21802	shadow_maj_corpse	quests/quest_generalsshadow	configs/quest_generalsshadow.loc	high	stem shadow_maj_; declared quest
-loc	21803	shadow_maj_corpse2	quests/quest_generalsshadow	configs/quest_generalsshadow.loc	high	stem shadow_maj_; declared quest
+loc	18399	seaslug_barrel_fishbones	quests/quest_seaslug	quest_seaslug.loc	high	stem seaslug_; fishing platform quest
+loc	18462	seaslug_crate_in_water	quests/quest_seaslug	quest_seaslug.loc	high	stem seaslug_; fishing platform quest
+loc	18463	seaslug_crate_in_water2	quests/quest_seaslug	quest_seaslug.loc	high	stem seaslug_; fishing platform quest
+loc	18401	seaslug_floater	quests/quest_seaslug	quest_seaslug.loc	high	stem seaslug_; fishing platform quest
+loc	18403	seaslug_footbal	quests/quest_seaslug	quest_seaslug.loc	high	stem seaslug_; fishing platform quest
+loc	18404	seaslug_messgae_bottle	quests/quest_seaslug	quest_seaslug.loc	high	stem seaslug_; fishing platform quest
+loc	18335	seaslug_pier	quests/quest_seaslug	quest_seaslug.loc	high	stem seaslug_; fishing platform quest
+loc	18338	seaslug_pier_left_corner_left	quests/quest_seaslug	quest_seaslug.loc	high	stem seaslug_; fishing platform quest
+loc	18336	seaslug_pier_left_edge	quests/quest_seaslug	quest_seaslug.loc	high	stem seaslug_; fishing platform quest
+loc	18371	seaslug_pier_left_edge_trim	quests/quest_seaslug	quest_seaslug.loc	high	stem seaslug_; fishing platform quest
+loc	18339	seaslug_pier_right_corner_right	quests/quest_seaslug	quest_seaslug.loc	high	stem seaslug_; fishing platform quest
+loc	18370	seaslug_pier_right_corner_left_rev	quests/quest_seaslug	quest_seaslug.loc	high	stem seaslug_; fishing platform quest
+loc	18369	seaslug_pier_right_corner_right_rev	quests/quest_seaslug	quest_seaslug.loc	high	stem seaslug_; fishing platform quest
+loc	18337	seaslug_pier_right_edge	quests/quest_seaslug	quest_seaslug.loc	high	stem seaslug_; fishing platform quest
+loc	18373	seaslug_pier_right_edge_reverse_trim	quests/quest_seaslug	quest_seaslug.loc	high	stem seaslug_; fishing platform quest
+loc	18372	seaslug_pier_right_edge_trim	quests/quest_seaslug	quest_seaslug.loc	high	stem seaslug_; fishing platform quest
+loc	18332	seaslug_railing	quests/quest_seaslug	quest_seaslug.loc	high	stem seaslug_; fishing platform quest
+loc	18333	seaslug_railing_end	quests/quest_seaslug	quest_seaslug.loc	high	stem seaslug_; fishing platform quest
+loc	18334	seaslug_railing_end_mirror	quests/quest_seaslug	quest_seaslug.loc	high	stem seaslug_; fishing platform quest
+loc	18502	seaslug_rowboat	quests/quest_seaslug	quest_seaslug.loc	high	stem seaslug_; fishing platform quest
+loc	18328	seaslug_support_base	quests/quest_seaslug	quest_seaslug.loc	high	stem seaslug_; fishing platform quest
+loc	18330	seaslug_support_base_two	quests/quest_seaslug	quest_seaslug.loc	high	stem seaslug_; fishing platform quest
+loc	18329	seaslug_support_base_whole	quests/quest_seaslug	quest_seaslug.loc	high	stem seaslug_; fishing platform quest
+loc	18331	seaslug_support_middle	quests/quest_seaslug	quest_seaslug.loc	high	stem seaslug_; fishing platform quest
+loc	18400	seaslug_table_ice	quests/quest_seaslug	quest_seaslug.loc	high	stem seaslug_; fishing platform quest
+loc	18374	seaslug_wall	quests/quest_seaslug	quest_seaslug.loc	high	stem seaslug_; fishing platform quest
+loc	3883	regicide_tree_small	skill_woodcutting	trees.loc	medium	normal tree; lostcity skill_woodcutting
+loc	18378	seaslug_wall_end	quests/quest_seaslug	quest_seaslug.loc	high	stem seaslug_; fishing platform quest
+loc	18379	seaslug_wall_end_mirror	quests/quest_seaslug	quest_seaslug.loc	high	stem seaslug_; fishing platform quest
+loc	18377	seaslug_wall_window	quests/quest_seaslug	quest_seaslug.loc	high	stem seaslug_; fishing platform quest
+loc	18375	seaslug_window_end	quests/quest_seaslug	quest_seaslug.loc	high	stem seaslug_; fishing platform quest
+loc	18376	seaslug_window_end_mirror	quests/quest_seaslug	quest_seaslug.loc	high	stem seaslug_; fishing platform quest
+loc	18395	seaslug_wooden_roof_lev_two_type_2a	quests/quest_seaslug	quest_seaslug.loc	high	stem seaslug_; fishing platform quest
+loc	18396	seaslug_wooden_roof_lev_two_type_2h	quests/quest_seaslug	quest_seaslug.loc	high	stem seaslug_; fishing platform quest
+loc	18389	seaslug_wooden_roof_lev_twoa	quests/quest_seaslug	quest_seaslug.loc	high	stem seaslug_; fishing platform quest
+loc	18391	seaslug_wooden_roof_type_2a	quests/quest_seaslug	quest_seaslug.loc	high	stem seaslug_; fishing platform quest
+loc	18393	seaslug_wooden_roof_type_2v	quests/quest_seaslug	quest_seaslug.loc	high	stem seaslug_; fishing platform quest
+loc	18394	seaslug_wooden_roof_type_2x	quests/quest_seaslug	quest_seaslug.loc	high	stem seaslug_; fishing platform quest
+loc	18397	seaslug_wooden_roof_window	quests/quest_seaslug	quest_seaslug.loc	high	stem seaslug_; fishing platform quest
+loc	18398	seaslug_wooden_roof_window_two	quests/quest_seaslug	quest_seaslug.loc	high	stem seaslug_; fishing platform quest
+loc	18382	seaslug_wooden_roofa	quests/quest_seaslug	quest_seaslug.loc	high	stem seaslug_; fishing platform quest
+loc	18383	seaslug_wooden_rooff	quests/quest_seaslug	quest_seaslug.loc	high	stem seaslug_; fishing platform quest
+loc	18384	seaslug_wooden_roofh	quests/quest_seaslug	quest_seaslug.loc	high	stem seaslug_; fishing platform quest
+loc	18385	seaslug_wooden_roofs	quests/quest_seaslug	quest_seaslug.loc	high	stem seaslug_; fishing platform quest
+loc	18387	seaslug_wooden_roofx	quests/quest_seaslug	quest_seaslug.loc	high	stem seaslug_; fishing platform quest
+loc	18388	seaslug_wooden_roofz	quests/quest_seaslug	quest_seaslug.loc	high	stem seaslug_; fishing platform quest
+loc	51527	seating_armchair_velvet01_imcando01	general	seating.loc	medium	seating scenery in several areas
+loc	47317	seating_bench01_museum01	general	seating.loc	medium	seating scenery in several areas
+loc	47318	seating_bench01_museum02	general	seating.loc	medium	seating scenery in several areas
+loc	47949	seating_stool01_lassar01_shadow	areas/area_lassar_undercity	lassar_undercity.loc	medium	stem lassar; Lassar stool
+loc	30488	seaweed_1	skill_farming	farming_patches.loc	high	used by farming seaweed patches
+loc	30489	seaweed_2	skill_farming	farming_patches.loc	high	used by farming seaweed patches
+loc	2	mcannoncave	quests/quest_mcannon	quest_mcannon.loc	high	scripts mcannon; lostcity quest_mcannon
+loc	30490	seaweed_3	skill_farming	farming_patches.loc	high	used by farming seaweed patches
+loc	30497	seaweed_1_dead	skill_farming	farming_patches.loc	high	used by farming seaweed patches
+loc	30494	seaweed_1_diseased	skill_farming	farming_patches.loc	high	used by farming seaweed patches
+loc	30498	seaweed_2_dead	skill_farming	farming_patches.loc	high	used by farming seaweed patches
+loc	30495	seaweed_2_diseased	skill_farming	farming_patches.loc	high	used by farming seaweed patches
+loc	30499	seaweed_3_dead	skill_farming	farming_patches.loc	high	used by farming seaweed patches
+loc	30496	seaweed_3_diseased	skill_farming	farming_patches.loc	high	used by farming seaweed patches
+loc	30491	seaweed_fullygrown_3	skill_farming	farming_patches.loc	high	used by farming seaweed patches
+loc	30492	seaweed_fullygrown_2	skill_farming	farming_patches.loc	high	used by farming seaweed patches
+loc	30493	seaweed_fullygrown_1	skill_farming	farming_patches.loc	high	used by farming seaweed patches
+loc	30483	seaweed_patch_weeded	skill_farming	farming_patches.loc	high	used by farming seaweed patches
+loc	30484	seaweed_patch_weeds_1	skill_farming	farming_patches.loc	high	used by farming seaweed patches
+loc	30485	seaweed_patch_weeds_2	skill_farming	farming_patches.loc	high	used by farming seaweed patches
+loc	30486	seaweed_patch_weeds_3	skill_farming	farming_patches.loc	high	used by farming seaweed patches
+loc	30487	seaweed_seed	skill_farming	farming_patches.loc	high	used by farming seaweed patches
+loc	10787	seaweedrock_1	general	seaweedrock.loc	low	rock scenery in several areas
+loc	10788	seaweedrock_2	general	seaweedrock.loc	low	rock scenery in several areas
+loc	10786	seaweedrock_large	general	seaweedrock.loc	low	rock scenery in several areas
+loc	1594	secretdoor	quests/quest_hero	quest_hero.loc	medium	lostcity quest_hero secret wall
+loc	1595	secretdooropen	quests/quest_hero	quest_hero.loc	medium	lostcity quest_hero secret wall
+loc	1598	secretdooropen2	quests/quest_hero	quest_hero.loc	medium	lostcity quest_hero secret wall
+loc	33639	seed_stall_nothieving	skill_thieving	thieving.loc	medium	seed stall variant
+loc	38622	sepulchre_bank_icon	minigames/minigame_sepulchre	sepulchre.loc	high	stem sepulchre_
+loc	38721	sepulchre_coffin	minigames/minigame_sepulchre	sepulchre.loc	high	stem sepulchre_
+loc	38708	sepulchre_falloff_top	minigames/minigame_sepulchre	sepulchre.loc	high	stem sepulchre_
+loc	38621	sepulchre_minigame_icon	minigames/minigame_sepulchre	sepulchre.loc	high	stem sepulchre_
+loc	38593	sepulchre_ow_fence	minigames/minigame_sepulchre	sepulchre.loc	high	stem sepulchre_
+loc	38594	sepulchre_ow_gate_open	minigames/minigame_sepulchre	sepulchre.loc	high	stem sepulchre_
+loc	38595	sepulchre_ow_gate_open_m	minigames/minigame_sepulchre	sepulchre.loc	high	stem sepulchre_
+loc	38579	sepulchre_ow_ivy_large	minigames/minigame_sepulchre	sepulchre.loc	high	stem sepulchre_
+loc	38580	sepulchre_ow_ivy_medium	minigames/minigame_sepulchre	sepulchre.loc	high	stem sepulchre_
+loc	38583	sepulchre_ow_ivy_short_upper	minigames/minigame_sepulchre	sepulchre.loc	high	stem sepulchre_
+loc	38585	sepulchre_ow_ivy_short_upper_m	minigames/minigame_sepulchre	sepulchre.loc	high	stem sepulchre_
+loc	38581	sepulchre_ow_ivy_small	minigames/minigame_sepulchre	sepulchre.loc	high	stem sepulchre_
+loc	38582	sepulchre_ow_ivy_tall_upper	minigames/minigame_sepulchre	sepulchre.loc	high	stem sepulchre_
+loc	38584	sepulchre_ow_ivy_tall_upper_m	minigames/minigame_sepulchre	sepulchre.loc	high	stem sepulchre_
+loc	38588	sepulchre_ow_plant_dm_leaves	minigames/minigame_sepulchre	sepulchre.loc	high	stem sepulchre_
+loc	38587	sepulchre_ow_plant_dm_leaves_corner	minigames/minigame_sepulchre	sepulchre.loc	high	stem sepulchre_
+loc	38586	sepulchre_ow_plant_dm_leaves_edge	minigames/minigame_sepulchre	sepulchre.loc	high	stem sepulchre_
+loc	38589	sepulchre_ow_plant_dm_thinner	minigames/minigame_sepulchre	sepulchre.loc	high	stem sepulchre_
+loc	38597	sepulchre_ow_roof_arch	minigames/minigame_sepulchre	sepulchre.loc	high	stem sepulchre_
+loc	38598	sepulchre_ow_roof_center	minigames/minigame_sepulchre	sepulchre.loc	high	stem sepulchre_
+loc	38599	sepulchre_ow_roof_corner	minigames/minigame_sepulchre	sepulchre.loc	high	stem sepulchre_
+loc	38600	sepulchre_ow_roof_edge	minigames/minigame_sepulchre	sepulchre.loc	high	stem sepulchre_
+loc	38590	sepulchre_ow_statue_01	minigames/minigame_sepulchre	sepulchre.loc	high	stem sepulchre_
+loc	38591	sepulchre_ow_statue_02	minigames/minigame_sepulchre	sepulchre.loc	high	stem sepulchre_
+loc	38592	sepulchre_ow_statue_03	minigames/minigame_sepulchre	sepulchre.loc	high	stem sepulchre_
+loc	38596	sepulchre_ow_steps	minigames/minigame_sepulchre	sepulchre.loc	high	stem sepulchre_
+loc	38575	sepulchre_ow_wall	minigames/minigame_sepulchre	sepulchre.loc	high	stem sepulchre_
+loc	38576	sepulchre_ow_wall_corner	minigames/minigame_sepulchre	sepulchre.loc	high	stem sepulchre_
+loc	38578	sepulchre_ow_wall_edge_l	minigames/minigame_sepulchre	sepulchre.loc	high	stem sepulchre_
+loc	38577	sepulchre_ow_wall_edge_r	minigames/minigame_sepulchre	sepulchre.loc	high	stem sepulchre_
+loc	38614	sepulchre_pillar_02	minigames/minigame_sepulchre	sepulchre.loc	high	stem sepulchre_
+loc	38615	sepulchre_pillar_03	minigames/minigame_sepulchre	sepulchre.loc	high	stem sepulchre_
+loc	56	tunnelstairs2	quests/quest_fishingcompo	quest_fishingcompo.loc	medium	scripts quest_fishingcompo; tunnel stairs
+loc	38616	sepulchre_statue_lobby_01	minigames/minigame_sepulchre	sepulchre.loc	high	stem sepulchre_
+loc	38617	sepulchre_statue_lobby_02	minigames/minigame_sepulchre	sepulchre.loc	high	stem sepulchre_
+loc	38618	sepulchre_statue_lobby_03	minigames/minigame_sepulchre	sepulchre.loc	high	stem sepulchre_
+loc	38619	sepulchre_statue_lobby_platform	minigames/minigame_sepulchre	sepulchre.loc	high	stem sepulchre_
+loc	38714	sepulchre_statue_shield_fire	minigames/minigame_sepulchre	sepulchre.loc	high	stem sepulchre_
+loc	38715	sepulchre_statue_shield_lightning	minigames/minigame_sepulchre	sepulchre.loc	high	stem sepulchre_
+loc	38716	sepulchre_statue_shield_projectile	minigames/minigame_sepulchre	sepulchre.loc	high	stem sepulchre_
+loc	38611	sepulchre_steps_broken_down	minigames/minigame_sepulchre	sepulchre.loc	high	stem sepulchre_
+loc	38612	sepulchre_steps_broken_up	minigames/minigame_sepulchre	sepulchre.loc	high	stem sepulchre_
+loc	38724	sepulchre_torch_pillar	minigames/minigame_sepulchre	sepulchre.loc	high	stem sepulchre_
+loc	38718	sepulchre_urn	minigames/minigame_sepulchre	sepulchre.loc	high	stem sepulchre_
+loc	38719	sepulchre_vase_01	minigames/minigame_sepulchre	sepulchre.loc	high	stem sepulchre_
+loc	38720	sepulchre_vase_broken_01	minigames/minigame_sepulchre	sepulchre.loc	high	stem sepulchre_
+loc	38671	sepulchre_wall_f0	minigames/minigame_sepulchre	sepulchre.loc	high	stem sepulchre_
+loc	38672	sepulchre_wall_f1	minigames/minigame_sepulchre	sepulchre.loc	high	stem sepulchre_
+loc	38684	sepulchre_wall_f2	minigames/minigame_sepulchre	sepulchre.loc	high	stem sepulchre_
+loc	38730	sepulchre_wall_brick_01	minigames/minigame_sepulchre	sepulchre.loc	high	stem sepulchre_
+loc	38731	sepulchre_wall_brick_02	minigames/minigame_sepulchre	sepulchre.loc	high	stem sepulchre_
+loc	38732	sepulchre_wall_brick_03	minigames/minigame_sepulchre	sepulchre.loc	high	stem sepulchre_
+loc	38733	sepulchre_wall_brick_04	minigames/minigame_sepulchre	sepulchre.loc	high	stem sepulchre_
+loc	38677	sepulchre_wall_f1_niche_med_center_empty	minigames/minigame_sepulchre	sepulchre.loc	high	stem sepulchre_
+loc	38686	sepulchre_wall_f3_top	minigames/minigame_sepulchre	sepulchre.loc	high	stem sepulchre_
+loc	38670	sepulchre_walll_top	minigames/minigame_sepulchre	sepulchre.loc	high	stem sepulchre_
+loc	9541	serim_pier	areas/port_sarim	port_sarim.loc	medium	stem serim_; Port Sarim pier
+loc	9542	serim_pier_join_corner	areas/port_sarim	port_sarim.loc	medium	stem serim_; Port Sarim pier
+loc	9543	serim_pier_join_corner_mirror	areas/port_sarim	port_sarim.loc	medium	stem serim_; Port Sarim pier
+loc	9539	serim_pier_rail	areas/port_sarim	port_sarim.loc	medium	stem serim_; Port Sarim pier
+loc	9538	serim_rowboat	areas/port_sarim	port_sarim.loc	medium	stem serim_; Port Sarim pier
+loc	10250	sez_agrith_rubble_wiz	quests/quest_shadowstorm	quest_shadowstorm.loc	low	Agrith wizard rubble; Agrith-Naar quest
+loc	10619	shadechestopen_black_black	minigames/game_mortton	mortton.loc	high	Shades of Morton chests
+loc	10616	shadechestopen_black_bloodred	minigames/game_mortton	mortton.loc	high	Shades of Morton chests
+loc	10617	shadechestopen_black_brown	minigames/game_mortton	mortton.loc	high	Shades of Morton chests
+loc	10618	shadechestopen_black_crimson	minigames/game_mortton	mortton.loc	high	Shades of Morton chests
+loc	10620	shadechestopen_black_purple	minigames/game_mortton	mortton.loc	high	Shades of Morton chests
+loc	10609	shadechestopen_bronze_black	minigames/game_mortton	mortton.loc	high	Shades of Morton chests
+loc	10607	shadechestopen_bronze_brown	minigames/game_mortton	mortton.loc	high	Shades of Morton chests
+loc	10608	shadechestopen_bronze_crimson	minigames/game_mortton	mortton.loc	high	Shades of Morton chests
+loc	10610	shadechestopen_bronze_purple	minigames/game_mortton	mortton.loc	high	Shades of Morton chests
+loc	41220	shadechestopen_gold_black	minigames/game_mortton	mortton.loc	high	Shades of Morton chests
+loc	41217	shadechestopen_gold_bloodred	minigames/game_mortton	mortton.loc	high	Shades of Morton chests
+loc	41218	shadechestopen_gold_brown	minigames/game_mortton	mortton.loc	high	Shades of Morton chests
+loc	41219	shadechestopen_gold_crimson	minigames/game_mortton	mortton.loc	high	Shades of Morton chests
+loc	41221	shadechestopen_gold_purple	minigames/game_mortton	mortton.loc	high	Shades of Morton chests
+loc	10624	shadechestopen_silver_black	minigames/game_mortton	mortton.loc	high	Shades of Morton chests
+loc	10621	shadechestopen_silver_bloodred	minigames/game_mortton	mortton.loc	high	Shades of Morton chests
+loc	10622	shadechestopen_silver_brown	minigames/game_mortton	mortton.loc	high	Shades of Morton chests
+loc	10623	shadechestopen_silver_crimson	minigames/game_mortton	mortton.loc	high	Shades of Morton chests
+loc	10625	shadechestopen_silver_purple	minigames/game_mortton	mortton.loc	high	Shades of Morton chests
+loc	10614	shadechestopen_steel_black	minigames/game_mortton	mortton.loc	high	Shades of Morton chests
+loc	10611	shadechestopen_steel_bloodred	minigames/game_mortton	mortton.loc	high	Shades of Morton chests
+loc	10612	shadechestopen_steel_brown	minigames/game_mortton	mortton.loc	high	Shades of Morton chests
+loc	10613	shadechestopen_steel_crimson	minigames/game_mortton	mortton.loc	high	Shades of Morton chests
+loc	10615	shadechestopen_steel_purple	minigames/game_mortton	mortton.loc	high	Shades of Morton chests
+loc	21802	shadow_maj_corpse	quests/quest_generalsshadow	quest_generalsshadow.loc	high	stem shadow_maj_; declared quest
+loc	21803	shadow_maj_corpse2	quests/quest_generalsshadow	quest_generalsshadow.loc	high	stem shadow_maj_; declared quest
 loc	23911	shaggy_grass1	stay	-	high	unnamed grass scenery
-loc	43959	bcs_tomb_stairs_top_mirror	quests/quest_beneathcursedsands	configs/quest_beneathcursedsands.loc	medium	stem bcs_; cursed sands tomb
+loc	43959	bcs_tomb_stairs_top_mirror	quests/quest_beneathcursedsands	quest_beneathcursedsands.loc	medium	stem bcs_; cursed sands tomb
 loc	23912	shaggy_grass2	stay	-	high	unnamed grass scenery
 loc	23913	shaggy_grass3	stay	-	high	unnamed grass scenery
-loc	29920	shay_beacon	areas/area_shayzien	configs/shayzien.loc	medium	stem shay_; Shayzien beacon and cave
-loc	32530	shay_cave_floor_corner_o	areas/area_shayzien	configs/shayzien.loc	medium	stem shay_; Shayzien beacon and cave
-loc	32529	shay_cave_floor_edge	areas/area_shayzien	configs/shayzien.loc	medium	stem shay_; Shayzien beacon and cave
-loc	32531	shay_cave_floor_edge_corner_i	areas/area_shayzien	configs/shayzien.loc	medium	stem shay_; Shayzien beacon and cave
-loc	32526	shay_cave_floor_pit_corner1	areas/area_shayzien	configs/shayzien.loc	medium	stem shay_; Shayzien beacon and cave
-loc	32527	shay_cave_floor_pit_corner2	areas/area_shayzien	configs/shayzien.loc	medium	stem shay_; Shayzien beacon and cave
-loc	32528	shay_cave_floor_pit_edge1	areas/area_shayzien	configs/shayzien.loc	medium	stem shay_; Shayzien beacon and cave
-loc	32499	shay_cave_floor_pit_plane	areas/area_shayzien	configs/shayzien.loc	medium	stem shay_; Shayzien beacon and cave
-loc	32523	shay_cave_magic_circle_corner	areas/area_shayzien	configs/shayzien.loc	medium	stem shay_; Shayzien beacon and cave
-loc	32519	shay_cave_magic_circle_inner	areas/area_shayzien	configs/shayzien.loc	medium	stem shay_; Shayzien beacon and cave
-loc	32520	shay_cave_magic_circle_inner_m	areas/area_shayzien	configs/shayzien.loc	medium	stem shay_; Shayzien beacon and cave
-loc	32521	shay_cave_magic_circle_outer	areas/area_shayzien	configs/shayzien.loc	medium	stem shay_; Shayzien beacon and cave
-loc	32522	shay_cave_magic_circle_outer_m	areas/area_shayzien	configs/shayzien.loc	medium	stem shay_; Shayzien beacon and cave
-loc	32493	shay_cave_wall_1	areas/area_shayzien	configs/shayzien.loc	medium	stem shay_; Shayzien beacon and cave
-loc	32494	shay_cave_wall_2	areas/area_shayzien	configs/shayzien.loc	medium	stem shay_; Shayzien beacon and cave
+loc	29920	shay_beacon	areas/area_shayzien	shayzien.loc	medium	stem shay_; Shayzien beacon and cave
+loc	32530	shay_cave_floor_corner_o	areas/area_shayzien	shayzien.loc	medium	stem shay_; Shayzien beacon and cave
+loc	32529	shay_cave_floor_edge	areas/area_shayzien	shayzien.loc	medium	stem shay_; Shayzien beacon and cave
+loc	32531	shay_cave_floor_edge_corner_i	areas/area_shayzien	shayzien.loc	medium	stem shay_; Shayzien beacon and cave
+loc	32526	shay_cave_floor_pit_corner1	areas/area_shayzien	shayzien.loc	medium	stem shay_; Shayzien beacon and cave
+loc	32527	shay_cave_floor_pit_corner2	areas/area_shayzien	shayzien.loc	medium	stem shay_; Shayzien beacon and cave
+loc	32528	shay_cave_floor_pit_edge1	areas/area_shayzien	shayzien.loc	medium	stem shay_; Shayzien beacon and cave
+loc	32499	shay_cave_floor_pit_plane	areas/area_shayzien	shayzien.loc	medium	stem shay_; Shayzien beacon and cave
+loc	32523	shay_cave_magic_circle_corner	areas/area_shayzien	shayzien.loc	medium	stem shay_; Shayzien beacon and cave
+loc	32519	shay_cave_magic_circle_inner	areas/area_shayzien	shayzien.loc	medium	stem shay_; Shayzien beacon and cave
+loc	32520	shay_cave_magic_circle_inner_m	areas/area_shayzien	shayzien.loc	medium	stem shay_; Shayzien beacon and cave
+loc	32521	shay_cave_magic_circle_outer	areas/area_shayzien	shayzien.loc	medium	stem shay_; Shayzien beacon and cave
+loc	32522	shay_cave_magic_circle_outer_m	areas/area_shayzien	shayzien.loc	medium	stem shay_; Shayzien beacon and cave
+loc	32493	shay_cave_wall_1	areas/area_shayzien	shayzien.loc	medium	stem shay_; Shayzien beacon and cave
+loc	32494	shay_cave_wall_2	areas/area_shayzien	shayzien.loc	medium	stem shay_; Shayzien beacon and cave

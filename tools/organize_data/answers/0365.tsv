@@ -1,158 +1,158 @@
 type	id	name	home_folder	home_file	confidence	reason
-inv	691	hundred_foodchest4_uim	quests/quest_recipefordisaster	configs/recipefordisaster.inv	high	ruling recipefordisaster
-inv	694	hundred_foodchest5_gim	quests/quest_recipefordisaster	configs/recipefordisaster.inv	high	ruling recipefordisaster
-inv	693	hundred_foodchest5_uim	quests/quest_recipefordisaster	configs/recipefordisaster.inv	high	ruling recipefordisaster
-inv	696	hundred_foodchest6_gim	quests/quest_recipefordisaster	configs/recipefordisaster.inv	high	ruling recipefordisaster
-inv	695	hundred_foodchest6_uim	quests/quest_recipefordisaster	configs/recipefordisaster.inv	high	ruling recipefordisaster
-inv	698	hundred_foodchest7_gim	quests/quest_recipefordisaster	configs/recipefordisaster.inv	high	ruling recipefordisaster
-inv	697	hundred_foodchest7_uim	quests/quest_recipefordisaster	configs/recipefordisaster.inv	high	ruling recipefordisaster
-inv	700	hundred_foodchest8_gim	quests/quest_recipefordisaster	configs/recipefordisaster.inv	high	ruling recipefordisaster
-inv	699	hundred_foodchest8_uim	quests/quest_recipefordisaster	configs/recipefordisaster.inv	high	ruling recipefordisaster
-inv	702	hundred_foodchest9_gim	quests/quest_recipefordisaster	configs/recipefordisaster.inv	high	ruling recipefordisaster
-inv	701	hundred_foodchest9_uim	quests/quest_recipefordisaster	configs/recipefordisaster.inv	high	ruling recipefordisaster
-inv	376	hundred_quest_journal	quests/quest_recipefordisaster	configs/recipefordisaster.inv	high	ruling recipefordisaster
-inv	366	hundred_rewardchest1	quests/quest_recipefordisaster	configs/recipefordisaster.inv	high	ruling recipefordisaster
-inv	367	hundred_rewardchest2	quests/quest_recipefordisaster	configs/recipefordisaster.inv	high	ruling recipefordisaster
-inv	368	hundred_rewardchest3	quests/quest_recipefordisaster	configs/recipefordisaster.inv	high	ruling recipefordisaster
-inv	369	hundred_rewardchest4	quests/quest_recipefordisaster	configs/recipefordisaster.inv	high	ruling recipefordisaster
-inv	370	hundred_rewardchest5	quests/quest_recipefordisaster	configs/recipefordisaster.inv	high	ruling recipefordisaster
-inv	371	hundred_rewardchest6	quests/quest_recipefordisaster	configs/recipefordisaster.inv	high	ruling recipefordisaster
-inv	372	hundred_rewardchest7	quests/quest_recipefordisaster	configs/recipefordisaster.inv	high	ruling recipefordisaster
-inv	373	hundred_rewardchest8	quests/quest_recipefordisaster	configs/recipefordisaster.inv	high	ruling recipefordisaster
-inv	374	hundred_rewardchest9	quests/quest_recipefordisaster	configs/recipefordisaster.inv	high	ruling recipefordisaster
-inv	375	hundred_rewardchest10	quests/quest_recipefordisaster	configs/recipefordisaster.inv	high	ruling recipefordisaster
-inv	855	huntsmans_kit	skill_hunter	configs/hunter.inv	high	hunter script; hunter record
+inv	691	hundred_foodchest4_uim	quests/quest_recipefordisaster	recipefordisaster.inv	high	ruling recipefordisaster
+inv	694	hundred_foodchest5_gim	quests/quest_recipefordisaster	recipefordisaster.inv	high	ruling recipefordisaster
+inv	693	hundred_foodchest5_uim	quests/quest_recipefordisaster	recipefordisaster.inv	high	ruling recipefordisaster
+inv	696	hundred_foodchest6_gim	quests/quest_recipefordisaster	recipefordisaster.inv	high	ruling recipefordisaster
+inv	695	hundred_foodchest6_uim	quests/quest_recipefordisaster	recipefordisaster.inv	high	ruling recipefordisaster
+inv	698	hundred_foodchest7_gim	quests/quest_recipefordisaster	recipefordisaster.inv	high	ruling recipefordisaster
+inv	697	hundred_foodchest7_uim	quests/quest_recipefordisaster	recipefordisaster.inv	high	ruling recipefordisaster
+inv	700	hundred_foodchest8_gim	quests/quest_recipefordisaster	recipefordisaster.inv	high	ruling recipefordisaster
+inv	699	hundred_foodchest8_uim	quests/quest_recipefordisaster	recipefordisaster.inv	high	ruling recipefordisaster
+inv	702	hundred_foodchest9_gim	quests/quest_recipefordisaster	recipefordisaster.inv	high	ruling recipefordisaster
+inv	701	hundred_foodchest9_uim	quests/quest_recipefordisaster	recipefordisaster.inv	high	ruling recipefordisaster
+inv	376	hundred_quest_journal	quests/quest_recipefordisaster	recipefordisaster.inv	high	ruling recipefordisaster
+inv	366	hundred_rewardchest1	quests/quest_recipefordisaster	recipefordisaster.inv	high	ruling recipefordisaster
+inv	367	hundred_rewardchest2	quests/quest_recipefordisaster	recipefordisaster.inv	high	ruling recipefordisaster
+inv	368	hundred_rewardchest3	quests/quest_recipefordisaster	recipefordisaster.inv	high	ruling recipefordisaster
+inv	369	hundred_rewardchest4	quests/quest_recipefordisaster	recipefordisaster.inv	high	ruling recipefordisaster
+inv	370	hundred_rewardchest5	quests/quest_recipefordisaster	recipefordisaster.inv	high	ruling recipefordisaster
+inv	371	hundred_rewardchest6	quests/quest_recipefordisaster	recipefordisaster.inv	high	ruling recipefordisaster
+inv	372	hundred_rewardchest7	quests/quest_recipefordisaster	recipefordisaster.inv	high	ruling recipefordisaster
+inv	373	hundred_rewardchest8	quests/quest_recipefordisaster	recipefordisaster.inv	high	ruling recipefordisaster
+inv	374	hundred_rewardchest9	quests/quest_recipefordisaster	recipefordisaster.inv	high	ruling recipefordisaster
+inv	375	hundred_rewardchest10	quests/quest_recipefordisaster	recipefordisaster.inv	high	ruling recipefordisaster
+inv	855	huntsmans_kit	skill_hunter	hunter.inv	high	hunter script; hunter record
 inv	93	inv	stay	-	medium	no single home in evidence
-inv	796	league_3_generalshop1	seasonal	configs/seasonal.inv	medium	stem league_; seasonal
-inv	646	league_secondinv	seasonal	configs/seasonal.inv	medium	stem league_; seasonal
-inv	643	league_trailblazer_catherby_charter	seasonal	configs/seasonal.inv	medium	stem league_; seasonal
-inv	640	league_trailblazer_generalshop1	seasonal	configs/seasonal.inv	medium	stem league_; seasonal
-inv	644	league_trailblazer_port_khazard_charter	seasonal	configs/seasonal.inv	medium	stem league_; seasonal
-inv	641	league_trailblazer_slayershop	seasonal	configs/seasonal.inv	medium	stem league_; seasonal
-inv	642	league_trailblazer_slayershop_preporcine	seasonal	configs/seasonal.inv	medium	stem league_; seasonal
-inv	645	league_trailblazer_varrock_armour_shop	seasonal	configs/seasonal.inv	medium	stem league_; seasonal
+inv	796	league_3_generalshop1	seasonal	seasonal.inv	medium	stem league_; seasonal
+inv	646	league_secondinv	seasonal	seasonal.inv	medium	stem league_; seasonal
+inv	643	league_trailblazer_catherby_charter	seasonal	seasonal.inv	medium	stem league_; seasonal
+inv	640	league_trailblazer_generalshop1	seasonal	seasonal.inv	medium	stem league_; seasonal
+inv	644	league_trailblazer_port_khazard_charter	seasonal	seasonal.inv	medium	stem league_; seasonal
+inv	641	league_trailblazer_slayershop	seasonal	seasonal.inv	medium	stem league_; seasonal
+inv	642	league_trailblazer_slayershop_preporcine	seasonal	seasonal.inv	medium	stem league_; seasonal
+inv	645	league_trailblazer_varrock_armour_shop	seasonal	seasonal.inv	medium	stem league_; seasonal
 inv	516	looting_bag	stay	-	medium	no single home in evidence
-inv	1032	lumbridge_blacksmith	areas/lumbridge	configs/lumbridge.inv	medium	lumbridge script; name
-inv	419	lunar_runeshop_compl	areas/area_lunar_isle	configs/lunar_isle.inv	medium	stem lunar_runeshop
-inv	710	lunar_runeshop_compl_gim	areas/area_lunar_isle	configs/lunar_isle.inv	medium	stem lunar_runeshop
-inv	709	lunar_runeshop_compl_uim	areas/area_lunar_isle	configs/lunar_isle.inv	medium	stem lunar_runeshop
-inv	708	lunar_runeshop_gim	areas/area_lunar_isle	configs/lunar_isle.inv	medium	stem lunar_runeshop
-inv	707	lunar_runeshop_uim	areas/area_lunar_isle	configs/lunar_isle.inv	medium	stem lunar_runeshop
-inv	307	macro_certer	macro_certer	configs/macro_certer.inv	high	macro_certer script
+inv	1032	lumbridge_blacksmith	areas/lumbridge	lumbridge.inv	medium	lumbridge script; name
+inv	419	lunar_runeshop_compl	areas/area_lunar_isle	lunar_isle.inv	medium	stem lunar_runeshop
+inv	710	lunar_runeshop_compl_gim	areas/area_lunar_isle	lunar_isle.inv	medium	stem lunar_runeshop
+inv	709	lunar_runeshop_compl_uim	areas/area_lunar_isle	lunar_isle.inv	medium	stem lunar_runeshop
+inv	708	lunar_runeshop_gim	areas/area_lunar_isle	lunar_isle.inv	medium	stem lunar_runeshop
+inv	707	lunar_runeshop_uim	areas/area_lunar_isle	lunar_isle.inv	medium	stem lunar_runeshop
+inv	307	macro_certer	macro_certer	macro_certer.inv	high	macro_certer script
 inv	589	mguild_rewardshop	stay	-	medium	no single home in evidence
 inv	272	minecart_temp_inv	stay	-	medium	no single home in evidence
-inv	390	misc_resources_collected	areas/area_miscellania	configs/miscellania.inv	medium	stem misc; miscellania
-inv	566	piscarilius_fish_trader_250	areas/area_piscarilius	configs/piscarilius.inv	medium	stem piscarilius_
-inv	567	piscarilius_fish_trader_500	areas/area_piscarilius	configs/piscarilius.inv	medium	stem piscarilius_
-inv	568	piscarilius_fish_trader_750	areas/area_piscarilius	configs/piscarilius.inv	medium	stem piscarilius_
-inv	569	piscarilius_fish_trader_1000	areas/area_piscarilius	configs/piscarilius.inv	medium	stem piscarilius_
-inv	722	piscarilius_fish_trader_0_gim	areas/area_piscarilius	configs/piscarilius.inv	medium	stem piscarilius_
-inv	721	piscarilius_fish_trader_0_uim	areas/area_piscarilius	configs/piscarilius.inv	medium	stem piscarilius_
-inv	730	piscarilius_fish_trader_1000_gim	areas/area_piscarilius	configs/piscarilius.inv	medium	stem piscarilius_
-inv	729	piscarilius_fish_trader_1000_uim	areas/area_piscarilius	configs/piscarilius.inv	medium	stem piscarilius_
-inv	724	piscarilius_fish_trader_250_gim	areas/area_piscarilius	configs/piscarilius.inv	medium	stem piscarilius_
-inv	723	piscarilius_fish_trader_250_uim	areas/area_piscarilius	configs/piscarilius.inv	medium	stem piscarilius_
-inv	726	piscarilius_fish_trader_500_gim	areas/area_piscarilius	configs/piscarilius.inv	medium	stem piscarilius_
-inv	725	piscarilius_fish_trader_500_uim	areas/area_piscarilius	configs/piscarilius.inv	medium	stem piscarilius_
-inv	728	piscarilius_fish_trader_750_gim	areas/area_piscarilius	configs/piscarilius.inv	medium	stem piscarilius_
-inv	727	piscarilius_fish_trader_750_uim	areas/area_piscarilius	configs/piscarilius.inv	medium	stem piscarilius_
-inv	885	piscarilius_generalstore_gim	areas/area_piscarilius	configs/piscarilius.inv	medium	stem piscarilius_
-inv	883	piscarilius_generalstore_iron	areas/area_piscarilius	configs/piscarilius.inv	medium	stem piscarilius_
-inv	884	piscarilius_generalstore_uim	areas/area_piscarilius	configs/piscarilius.inv	medium	stem piscarilius_
-inv	847	pmoon_rewardinv	quests/quest_perilousmoons	configs/perilousmoons.inv	medium	stem pmoon_
-inv	445	poh_costume_menu_inv	skill_construction	configs/construction.inv	high	ruling skill_construction
-inv	448	poh_costume_room_ame_inv	skill_construction	configs/construction.inv	high	ruling skill_construction
-inv	447	poh_costume_room_armour_inv	skill_construction	configs/construction.inv	high	ruling skill_construction
-inv	452	poh_costume_room_capes_inv	skill_construction	configs/construction.inv	high	ruling skill_construction
-inv	488	poh_costume_room_capes_inv_page2	skill_construction	configs/construction.inv	high	ruling skill_construction
-inv	453	poh_costume_room_holiday_items_inv	skill_construction	configs/construction.inv	high	ruling skill_construction
-inv	446	poh_costume_room_magic_wardrobe_inv	skill_construction	configs/construction.inv	high	ruling skill_construction
-inv	627	poh_costume_room_treasure_trail_0_inv	skill_construction	configs/construction.inv	high	ruling skill_construction
-inv	449	poh_costume_room_treasure_trail_1_inv	skill_construction	configs/construction.inv	high	ruling skill_construction
-inv	496	poh_costume_room_treasure_trail_1_inv_check	skill_construction	configs/construction.inv	high	ruling skill_construction
-inv	485	poh_costume_room_treasure_trail_1a_inv	skill_construction	configs/construction.inv	high	ruling skill_construction
-inv	497	poh_costume_room_treasure_trail_1a_inv_check	skill_construction	configs/construction.inv	high	ruling skill_construction
-inv	450	poh_costume_room_treasure_trail_2_inv	skill_construction	configs/construction.inv	high	ruling skill_construction
-inv	498	poh_costume_room_treasure_trail_2_inv_check	skill_construction	configs/construction.inv	high	ruling skill_construction
-inv	486	poh_costume_room_treasure_trail_2a_inv	skill_construction	configs/construction.inv	high	ruling skill_construction
-inv	499	poh_costume_room_treasure_trail_2a_inv_check	skill_construction	configs/construction.inv	high	ruling skill_construction
-inv	451	poh_costume_room_treasure_trail_3_inv	skill_construction	configs/construction.inv	high	ruling skill_construction
-inv	500	poh_costume_room_treasure_trail_3_inv_check	skill_construction	configs/construction.inv	high	ruling skill_construction
-inv	487	poh_costume_room_treasure_trail_3a_inv	skill_construction	configs/construction.inv	high	ruling skill_construction
-inv	501	poh_costume_room_treasure_trail_3a_inv_check	skill_construction	configs/construction.inv	high	ruling skill_construction
-inv	637	poh_costumes	skill_construction	configs/construction.inv	high	ruling skill_construction
-inv	398	poh_furniture_menu_inv	skill_construction	configs/construction.inv	high	ruling skill_construction
-inv	397	poh_garden_centre	skill_construction	configs/construction.inv	high	ruling skill_construction
-inv	517	poh_menagerie_pets	skill_construction	configs/construction.inv	high	ruling skill_construction
-inv	882	poh_sawmill_shop_gim	skill_construction	configs/construction.inv	high	ruling skill_construction
-inv	880	poh_sawmill_shop_iron	skill_construction	configs/construction.inv	high	ruling skill_construction
-inv	881	poh_sawmill_shop_uim	skill_construction	configs/construction.inv	high	ruling skill_construction
-inv	959	port_roberts_cannonball_trader_gim	areas/area_port_roberts	configs/port_roberts.inv	medium	stem port_roberts_
-inv	957	port_roberts_cannonball_trader_iron	areas/area_port_roberts	configs/port_roberts.inv	medium	stem port_roberts_
-inv	958	port_roberts_cannonball_trader_uim	areas/area_port_roberts	configs/port_roberts.inv	medium	stem port_roberts_
-inv	950	port_roberts_gem_trader_gim	areas/area_port_roberts	configs/port_roberts.inv	medium	stem port_roberts_
-inv	948	port_roberts_gem_trader_iron	areas/area_port_roberts	configs/port_roberts.inv	medium	stem port_roberts_
-inv	949	port_roberts_gem_trader_uim	areas/area_port_roberts	configs/port_roberts.inv	medium	stem port_roberts_
-inv	892	pub_aldarin	shop/aldarin	configs/aldarin.inv	low	pub of aldarin; no area folder
-inv	933	pub_auburnvale	shop/auburnvale	configs/auburnvale.inv	low	pub of auburnvale; no area folder
-inv	1025	pub_burgh_de_rott	areas/area_burgh_de_rott	configs/burgh_de_rott.inv	medium	pub of burgh de rott
-inv	878	pub_cam_torum	areas/area_cam_torum	configs/cam_torum.inv	medium	pub of cam torum
-inv	977	pub_deepfin	areas/area_deepfin_point	configs/deepfin_point.inv	medium	pub of deepfin
+inv	390	misc_resources_collected	areas/area_miscellania	miscellania.inv	medium	stem misc; miscellania
+inv	566	piscarilius_fish_trader_250	areas/area_piscarilius	piscarilius.inv	medium	stem piscarilius_
+inv	567	piscarilius_fish_trader_500	areas/area_piscarilius	piscarilius.inv	medium	stem piscarilius_
+inv	568	piscarilius_fish_trader_750	areas/area_piscarilius	piscarilius.inv	medium	stem piscarilius_
+inv	569	piscarilius_fish_trader_1000	areas/area_piscarilius	piscarilius.inv	medium	stem piscarilius_
+inv	722	piscarilius_fish_trader_0_gim	areas/area_piscarilius	piscarilius.inv	medium	stem piscarilius_
+inv	721	piscarilius_fish_trader_0_uim	areas/area_piscarilius	piscarilius.inv	medium	stem piscarilius_
+inv	730	piscarilius_fish_trader_1000_gim	areas/area_piscarilius	piscarilius.inv	medium	stem piscarilius_
+inv	729	piscarilius_fish_trader_1000_uim	areas/area_piscarilius	piscarilius.inv	medium	stem piscarilius_
+inv	724	piscarilius_fish_trader_250_gim	areas/area_piscarilius	piscarilius.inv	medium	stem piscarilius_
+inv	723	piscarilius_fish_trader_250_uim	areas/area_piscarilius	piscarilius.inv	medium	stem piscarilius_
+inv	726	piscarilius_fish_trader_500_gim	areas/area_piscarilius	piscarilius.inv	medium	stem piscarilius_
+inv	725	piscarilius_fish_trader_500_uim	areas/area_piscarilius	piscarilius.inv	medium	stem piscarilius_
+inv	728	piscarilius_fish_trader_750_gim	areas/area_piscarilius	piscarilius.inv	medium	stem piscarilius_
+inv	727	piscarilius_fish_trader_750_uim	areas/area_piscarilius	piscarilius.inv	medium	stem piscarilius_
+inv	885	piscarilius_generalstore_gim	areas/area_piscarilius	piscarilius.inv	medium	stem piscarilius_
+inv	883	piscarilius_generalstore_iron	areas/area_piscarilius	piscarilius.inv	medium	stem piscarilius_
+inv	884	piscarilius_generalstore_uim	areas/area_piscarilius	piscarilius.inv	medium	stem piscarilius_
+inv	847	pmoon_rewardinv	quests/quest_perilousmoons	perilousmoons.inv	medium	stem pmoon_
+inv	445	poh_costume_menu_inv	skill_construction	construction.inv	high	ruling skill_construction
+inv	448	poh_costume_room_ame_inv	skill_construction	construction.inv	high	ruling skill_construction
+inv	447	poh_costume_room_armour_inv	skill_construction	construction.inv	high	ruling skill_construction
+inv	452	poh_costume_room_capes_inv	skill_construction	construction.inv	high	ruling skill_construction
+inv	488	poh_costume_room_capes_inv_page2	skill_construction	construction.inv	high	ruling skill_construction
+inv	453	poh_costume_room_holiday_items_inv	skill_construction	construction.inv	high	ruling skill_construction
+inv	446	poh_costume_room_magic_wardrobe_inv	skill_construction	construction.inv	high	ruling skill_construction
+inv	627	poh_costume_room_treasure_trail_0_inv	skill_construction	construction.inv	high	ruling skill_construction
+inv	449	poh_costume_room_treasure_trail_1_inv	skill_construction	construction.inv	high	ruling skill_construction
+inv	496	poh_costume_room_treasure_trail_1_inv_check	skill_construction	construction.inv	high	ruling skill_construction
+inv	485	poh_costume_room_treasure_trail_1a_inv	skill_construction	construction.inv	high	ruling skill_construction
+inv	497	poh_costume_room_treasure_trail_1a_inv_check	skill_construction	construction.inv	high	ruling skill_construction
+inv	450	poh_costume_room_treasure_trail_2_inv	skill_construction	construction.inv	high	ruling skill_construction
+inv	498	poh_costume_room_treasure_trail_2_inv_check	skill_construction	construction.inv	high	ruling skill_construction
+inv	486	poh_costume_room_treasure_trail_2a_inv	skill_construction	construction.inv	high	ruling skill_construction
+inv	499	poh_costume_room_treasure_trail_2a_inv_check	skill_construction	construction.inv	high	ruling skill_construction
+inv	451	poh_costume_room_treasure_trail_3_inv	skill_construction	construction.inv	high	ruling skill_construction
+inv	500	poh_costume_room_treasure_trail_3_inv_check	skill_construction	construction.inv	high	ruling skill_construction
+inv	487	poh_costume_room_treasure_trail_3a_inv	skill_construction	construction.inv	high	ruling skill_construction
+inv	501	poh_costume_room_treasure_trail_3a_inv_check	skill_construction	construction.inv	high	ruling skill_construction
+inv	637	poh_costumes	skill_construction	construction.inv	high	ruling skill_construction
+inv	398	poh_furniture_menu_inv	skill_construction	construction.inv	high	ruling skill_construction
+inv	397	poh_garden_centre	skill_construction	construction.inv	high	ruling skill_construction
+inv	517	poh_menagerie_pets	skill_construction	construction.inv	high	ruling skill_construction
+inv	882	poh_sawmill_shop_gim	skill_construction	construction.inv	high	ruling skill_construction
+inv	880	poh_sawmill_shop_iron	skill_construction	construction.inv	high	ruling skill_construction
+inv	881	poh_sawmill_shop_uim	skill_construction	construction.inv	high	ruling skill_construction
+inv	959	port_roberts_cannonball_trader_gim	areas/area_port_roberts	port_roberts.inv	medium	stem port_roberts_
+inv	957	port_roberts_cannonball_trader_iron	areas/area_port_roberts	port_roberts.inv	medium	stem port_roberts_
+inv	958	port_roberts_cannonball_trader_uim	areas/area_port_roberts	port_roberts.inv	medium	stem port_roberts_
+inv	950	port_roberts_gem_trader_gim	areas/area_port_roberts	port_roberts.inv	medium	stem port_roberts_
+inv	948	port_roberts_gem_trader_iron	areas/area_port_roberts	port_roberts.inv	medium	stem port_roberts_
+inv	949	port_roberts_gem_trader_uim	areas/area_port_roberts	port_roberts.inv	medium	stem port_roberts_
+inv	892	pub_aldarin	shop/aldarin	aldarin.inv	low	pub of aldarin; no area folder
+inv	933	pub_auburnvale	shop/auburnvale	auburnvale.inv	low	pub of auburnvale; no area folder
+inv	1025	pub_burgh_de_rott	areas/area_burgh_de_rott	burgh_de_rott.inv	medium	pub of burgh de rott
+inv	878	pub_cam_torum	areas/area_cam_torum	cam_torum.inv	medium	pub of cam torum
+inv	977	pub_deepfin	areas/area_deepfin_point	deepfin_point.inv	medium	pub of deepfin
 inv	873	pub_default_1	stay	-	medium	no single home in evidence
 inv	874	pub_default_2	stay	-	medium	no single home in evidence
 inv	875	pub_default_3	stay	-	medium	no single home in evidence
-inv	876	pub_fortis_1	shop/civitas_illa_fortis	configs/civitas_illa_fortis.inv	low	pub of fortis
-inv	877	pub_fortis_2	shop/civitas_illa_fortis	configs/civitas_illa_fortis.inv	low	pub of fortis
-inv	1034	pub_lumbridge	areas/lumbridge	configs/lumbridge.inv	medium	pub of lumbridge
-inv	893	pub_mistrock	shop/mistrock	configs/mistrock.inv	low	pub of mistrock; no area folder
+inv	876	pub_fortis_1	shop/civitas_illa_fortis	civitas_illa_fortis.inv	low	pub of fortis
+inv	877	pub_fortis_2	shop/civitas_illa_fortis	civitas_illa_fortis.inv	low	pub of fortis
+inv	1034	pub_lumbridge	areas/lumbridge	lumbridge.inv	medium	pub of lumbridge
+inv	893	pub_mistrock	shop/mistrock	mistrock.inv	low	pub of mistrock; no area folder
 inv	934	pub_nemus	stay	-	medium	no single home in evidence
-inv	975	pub_pandemonium	shop/the_pandemonium	configs/the_pandemonium.inv	low	pub of the pandemonium
-inv	976	pub_pandemonium_2	shop/the_pandemonium	configs/the_pandemonium.inv	low	pub of the pandemonium
-inv	978	pub_port_roberts	areas/area_port_roberts	configs/port_roberts.inv	medium	pub of port roberts
+inv	975	pub_pandemonium	shop/the_pandemonium	the_pandemonium.inv	low	pub of the pandemonium
+inv	976	pub_pandemonium_2	shop/the_pandemonium	the_pandemonium.inv	low	pub of the pandemonium
+inv	978	pub_port_roberts	areas/area_port_roberts	port_roberts.inv	medium	pub of port roberts
 inv	891	pub_quetzacalli	stay	-	medium	no single home in evidence
-inv	932	pub_tal_teklan	shop/tal_teklan	configs/tal_teklan.inv	low	pub of tal teklan; no area folder
-inv	798	pvpa_shop_inv	minigames/game_pvparena	configs/pvparena.inv	medium	stem pvpa_
-inv	910	quetzacalli_general_store	quests/quest_heartofdarkness	configs/heartofdarkness.inv	medium	only heartofdarkness script names it
-inv	583	raids_privatestorage	minigames/minigame_cox	configs/cox.inv	high	raids_ is CoX; cox scripts
-inv	581	raids_rewards	minigames/minigame_cox	configs/cox.inv	high	raids_ is CoX; cox scripts
-inv	582	raids_sharedstorage	minigames/minigame_cox	configs/cox.inv	high	raids_ is CoX; cox scripts
-inv	159	regicide_general_shop	quests/quest_regicide	configs/regicide.inv	high	lostcity regicide; stem
-inv	221	reinitialisation_inv	quests/quest_mm	configs/mm.inv	high	lostcity quest_mm; quest script
-inv	222	reinitialisation_inv_inactive	quests/quest_mm	configs/mm.inv	high	lostcity quest_mm; quest script
-inv	315	roguetrader_alim_runedump	quests/quest_thefeud	configs/thefeud.inv	medium	only thefeud script names it
-inv	968	sailing_trawling_net	sailing	configs/sailing.inv	high	sailing script; name
-inv	573	seed_box	skill_farming	configs/farming.inv	medium	only farming script names it
-inv	162	skill_guide_agility	interface_skill_guide	configs/guide.inv	medium	skill guide script; lostcity skill_guide
-inv	161	skill_guide_firemaking	interface_skill_guide	configs/guide.inv	medium	skill guide script; lostcity skill_guide
-inv	180	skill_guide_fishing	interface_skill_guide	configs/guide.inv	medium	skill guide script; lostcity skill_guide
-inv	275	skill_guide_prayer	interface_skill_guide	configs/guide.inv	medium	skill guide script; lostcity skill_guide
-inv	415	skill_guide_thieving_other	interface_skill_guide	configs/guide.inv	medium	skill guide script; lostcity skill_guide
-inv	200	skill_guide_thieving_stalls	interface_skill_guide	configs/guide.inv	medium	skill guide script; lostcity skill_guide
-inv	203	skill_guide_woodcutting	interface_skill_guide	configs/guide.inv	medium	skill guide script; lostcity skill_guide
-inv	258	sophanem_cloth_store	quests/quest_icthlarin	configs/icthlarin.inv	medium	only icthlarin script names it
-inv	859	stonecutter_stonemason	minigames/game_trail	configs/trail.inv	low	trail script; cluehelper dbrow
-inv	651	tackle_box	minigames/minigame_tempoross	configs/tempoross.inv	medium	tempoross tackle box shop dbrow
-inv	619	telenexus_cost	skill_construction	configs/construction.inv	medium	only construction script names it
-inv	1029	tfa_chests	areas/area_guthixian_archive	configs/guthixian_archive.inv	high	stem tfa_; archive script
-inv	1030	tfa_midraid_supplies_shop	areas/area_guthixian_archive	configs/guthixian_archive.inv	medium	stem tfa_
-inv	1031	tfa_supplies_snapshot_inv	areas/area_guthixian_archive	configs/guthixian_archive.inv	medium	stem tfa_
-inv	811	toa_chests	minigames/minigame_toa	configs/toa.inv	high	stem toa_; toa script
-inv	810	toa_midraidloot_bag	minigames/minigame_toa	configs/toa.inv	high	stem toa_; toa script
-inv	612	tob_chests	minigames/minigame_tob	configs/tob.inv	medium	tob scripts; stem tob_
-inv	90	tradeoffer	player	configs/player.inv	medium	lostcity player.inv
-inv	518	tradingpost_sell_0	interface_grandexchange	configs/grandexchange.inv	medium	grandexchange script; enum_150
-inv	519	tradingpost_sell_1	interface_grandexchange	configs/grandexchange.inv	medium	grandexchange script; enum_150
-inv	520	tradingpost_sell_2	interface_grandexchange	configs/grandexchange.inv	medium	grandexchange script; enum_150
-inv	521	tradingpost_sell_3	interface_grandexchange	configs/grandexchange.inv	medium	grandexchange script; enum_150
-inv	522	tradingpost_sell_4	interface_grandexchange	configs/grandexchange.inv	medium	grandexchange script; enum_150
-inv	523	tradingpost_sell_5	interface_grandexchange	configs/grandexchange.inv	medium	grandexchange script; enum_150
-inv	207	trail_puzzlehintinv	minigames/game_trail	configs/trail.inv	high	lostcity game_trail; stem trail_
-inv	140	trail_puzzleinv	minigames/game_trail	configs/trail.inv	high	lostcity game_trail; stem trail_
-inv	141	trail_rewardinv	minigames/game_trail	configs/trail.inv	high	lostcity game_trail; stem trail_
-inv	0	trawler_rewardinv	minigames/game_trawler	configs/trawler.inv	high	trawler script; name
-inv	509	ttrek_follower_inv	minigames/minigame_templetrek	configs/templetrek.inv	high	templetrek script; stem ttrek_
-inv	658	warguild_food_shop_gim	minigames/minigame_warriorsguild	configs/warriorsguild.inv	medium	stem warguild_
-inv	657	warguild_food_shop_uim	minigames/minigame_warriorsguild	configs/warriorsguild.inv	medium	stem warguild_
+inv	932	pub_tal_teklan	shop/tal_teklan	tal_teklan.inv	low	pub of tal teklan; no area folder
+inv	798	pvpa_shop_inv	minigames/game_pvparena	pvparena.inv	medium	stem pvpa_
+inv	910	quetzacalli_general_store	quests/quest_heartofdarkness	heartofdarkness.inv	medium	only heartofdarkness script names it
+inv	583	raids_privatestorage	minigames/minigame_cox	cox.inv	high	raids_ is CoX; cox scripts
+inv	581	raids_rewards	minigames/minigame_cox	cox.inv	high	raids_ is CoX; cox scripts
+inv	582	raids_sharedstorage	minigames/minigame_cox	cox.inv	high	raids_ is CoX; cox scripts
+inv	159	regicide_general_shop	quests/quest_regicide	regicide.inv	high	lostcity regicide; stem
+inv	221	reinitialisation_inv	quests/quest_mm	mm.inv	high	lostcity quest_mm; quest script
+inv	222	reinitialisation_inv_inactive	quests/quest_mm	mm.inv	high	lostcity quest_mm; quest script
+inv	315	roguetrader_alim_runedump	quests/quest_thefeud	thefeud.inv	medium	only thefeud script names it
+inv	968	sailing_trawling_net	sailing	sailing.inv	high	sailing script; name
+inv	573	seed_box	skill_farming	farming.inv	medium	only farming script names it
+inv	162	skill_guide_agility	interface_skill_guide	guide.inv	medium	skill guide script; lostcity skill_guide
+inv	161	skill_guide_firemaking	interface_skill_guide	guide.inv	medium	skill guide script; lostcity skill_guide
+inv	180	skill_guide_fishing	interface_skill_guide	guide.inv	medium	skill guide script; lostcity skill_guide
+inv	275	skill_guide_prayer	interface_skill_guide	guide.inv	medium	skill guide script; lostcity skill_guide
+inv	415	skill_guide_thieving_other	interface_skill_guide	guide.inv	medium	skill guide script; lostcity skill_guide
+inv	200	skill_guide_thieving_stalls	interface_skill_guide	guide.inv	medium	skill guide script; lostcity skill_guide
+inv	203	skill_guide_woodcutting	interface_skill_guide	guide.inv	medium	skill guide script; lostcity skill_guide
+inv	258	sophanem_cloth_store	quests/quest_icthlarin	icthlarin.inv	medium	only icthlarin script names it
+inv	859	stonecutter_stonemason	minigames/game_trail	trail.inv	low	trail script; cluehelper dbrow
+inv	651	tackle_box	minigames/minigame_tempoross	tempoross.inv	medium	tempoross tackle box shop dbrow
+inv	619	telenexus_cost	skill_construction	construction.inv	medium	only construction script names it
+inv	1029	tfa_chests	areas/area_guthixian_archive	guthixian_archive.inv	high	stem tfa_; archive script
+inv	1030	tfa_midraid_supplies_shop	areas/area_guthixian_archive	guthixian_archive.inv	medium	stem tfa_
+inv	1031	tfa_supplies_snapshot_inv	areas/area_guthixian_archive	guthixian_archive.inv	medium	stem tfa_
+inv	811	toa_chests	minigames/minigame_toa	toa.inv	high	stem toa_; toa script
+inv	810	toa_midraidloot_bag	minigames/minigame_toa	toa.inv	high	stem toa_; toa script
+inv	612	tob_chests	minigames/minigame_tob	tob.inv	medium	tob scripts; stem tob_
+inv	90	tradeoffer	player	player.inv	medium	lostcity player.inv
+inv	518	tradingpost_sell_0	interface_grandexchange	grandexchange.inv	medium	grandexchange script; enum_150
+inv	519	tradingpost_sell_1	interface_grandexchange	grandexchange.inv	medium	grandexchange script; enum_150
+inv	520	tradingpost_sell_2	interface_grandexchange	grandexchange.inv	medium	grandexchange script; enum_150
+inv	521	tradingpost_sell_3	interface_grandexchange	grandexchange.inv	medium	grandexchange script; enum_150
+inv	522	tradingpost_sell_4	interface_grandexchange	grandexchange.inv	medium	grandexchange script; enum_150
+inv	523	tradingpost_sell_5	interface_grandexchange	grandexchange.inv	medium	grandexchange script; enum_150
+inv	207	trail_puzzlehintinv	minigames/game_trail	trail.inv	high	lostcity game_trail; stem trail_
+inv	140	trail_puzzleinv	minigames/game_trail	trail.inv	high	lostcity game_trail; stem trail_
+inv	141	trail_rewardinv	minigames/game_trail	trail.inv	high	lostcity game_trail; stem trail_
+inv	0	trawler_rewardinv	minigames/game_trawler	trawler.inv	high	trawler script; name
+inv	509	ttrek_follower_inv	minigames/minigame_templetrek	templetrek.inv	high	templetrek script; stem ttrek_
+inv	658	warguild_food_shop_gim	minigames/minigame_warriorsguild	warriorsguild.inv	medium	stem warguild_
+inv	657	warguild_food_shop_uim	minigames/minigame_warriorsguild	warriorsguild.inv	medium	stem warguild_
 inv	94	worn	stay	-	medium	no single home in evidence
-inv	1027	wyrmscraig_clothes_shop	areas/area_wyrmscraig	configs/wyrmscraig.inv	medium	stem wyrmscraig_
-inv	1026	wyrmscraig_general_shop	areas/area_wyrmscraig	configs/wyrmscraig.inv	medium	stem wyrmscraig_
+inv	1027	wyrmscraig_clothes_shop	areas/area_wyrmscraig	wyrmscraig.inv	medium	stem wyrmscraig_
+inv	1026	wyrmscraig_general_shop	areas/area_wyrmscraig	wyrmscraig.inv	medium	stem wyrmscraig_

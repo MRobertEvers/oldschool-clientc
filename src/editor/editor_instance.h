@@ -74,7 +74,7 @@ enum Editor_InstanceEntry
     EDITOR_INSTANCE_ENTRY_TELEPORT = 0,
     /** The same trigger stamping a private copy of the destination first:
      *  ~map_instance_from_square_block (the content tree's
-     *  general/scripts/misc/map_instance_procs.rs2; docs/map_instances.md). */
+     *  general/osrs243/misc/map_instance_procs.rs2; docs/map_instances.md). */
     EDITOR_INSTANCE_ENTRY_RUNTIME,
     /** No script. */
     EDITOR_INSTANCE_ENTRY_NONE,

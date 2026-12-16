@@ -1,7 +1,7 @@
 # Notes, batches 0139-0142 (least sure decisions)
 
-- Armour/GE `set_*` items (about 90): filed to `general/configs/item_sets.obj` (medium). Alternative: skill_combat, where the gear lives, or stay. League relic sets included.
-- `skillcape_*`, `skillcapes_*` (max capes, trouver variants): all `general/configs/skillcape.obj`; only sailing capes went to `sailing`. Alternative: each cape to its skill.
+- Armour/GE `set_*` items (about 90): filed to `general/osrs243/item_sets.obj` (medium). Alternative: skill_combat, where the gear lives, or stay. League relic sets included.
+- `skillcape_*`, `skillcapes_*` (max capes, trouver variants): all `general/osrs243/skillcape.obj`; only sailing capes went to `sailing`. Alternative: each cape to its skill.
 - `seeking_*` arrows and `sap_treated_*` logs: skill_fletching (medium) on name and knowledge only; no refs. Alternative: woodcutting or stay.
 - `snailquest_*`: proposed `quests/quest_snailquest` (5 records, content code only); `snelm_vampyre` left in stay.
 - `secret_ghost_*` outfit: curseoftheemptylord (stem, declared folder) rather than quest_shadowstorm (the scripts naming them).

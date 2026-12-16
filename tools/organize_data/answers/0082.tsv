@@ -1,254 +1,254 @@
 type	id	name	home_folder	home_file	confidence	reason
-obj	4190	fenk_brush0	quests/quest_fenkenstrain	configs/fenkenstrain.obj	high	stem and quest scripts
-obj	4191	fenk_brush1	quests/quest_fenkenstrain	configs/fenkenstrain.obj	high	stem and quest scripts
-obj	4192	fenk_brush2	quests/quest_fenkenstrain	configs/fenkenstrain.obj	high	stem and quest scripts
-obj	4193	fenk_brush3	quests/quest_fenkenstrain	configs/fenkenstrain.obj	high	stem and quest scripts
-obj	4189	fenk_cane	quests/quest_fenkenstrain	configs/fenkenstrain.obj	high	stem and quest scripts
-obj	4201	fenk_conductor	quests/quest_fenkenstrain	configs/fenkenstrain.obj	high	stem and quest scripts
-obj	4197	fenk_head_empty	quests/quest_fenkenstrain	configs/fenkenstrain.obj	high	stem and quest scripts
-obj	4198	fenk_head_full	quests/quest_fenkenstrain	configs/fenkenstrain.obj	high	stem and quest scripts
-obj	4203	fenk_journal	quests/quest_fenkenstrain	configs/fenkenstrain.obj	high	stem and quest scripts
-obj	4196	fenk_legs	quests/quest_fenkenstrain	configs/fenkenstrain.obj	high	stem and quest scripts
-obj	4204	fenk_letter	quests/quest_fenkenstrain	configs/fenkenstrain.obj	high	stem and quest scripts
-obj	4200	fenk_lightning_mould	quests/quest_fenkenstrain	configs/fenkenstrain.obj	high	stem and quest scripts
-obj	4187	fenk_marble_amulet	quests/quest_fenkenstrain	configs/fenkenstrain.obj	high	stem and quest scripts
-obj	4184	fenk_mausoleum_key	quests/quest_fenkenstrain	configs/fenkenstrain.obj	high	stem and quest scripts
-obj	4188	fenk_obsidian_amulet	quests/quest_fenkenstrain	configs/fenkenstrain.obj	high	stem and quest scripts
-obj	4186	fenk_shed_key	quests/quest_fenkenstrain	configs/fenkenstrain.obj	high	stem and quest scripts
-obj	4183	fenk_star_amulet	quests/quest_fenkenstrain	configs/fenkenstrain.obj	high	stem and quest scripts
-obj	4194	fenk_torso	quests/quest_fenkenstrain	configs/fenkenstrain.obj	high	stem and quest scripts
-obj	4185	fenk_tower_key	quests/quest_fenkenstrain	configs/fenkenstrain.obj	high	stem and quest scripts
-obj	29137	fennecfox_cooked	skill_cooking	configs/cooking.obj	medium	cooked food; cooking dbrows
-obj	31744	fetid_key	sailing	configs/sailing.obj	medium	sailing jubbly jive reward
-obj	4602	feud_camel_poison_pooh_bucket	quests/quest_thefeud	configs/thefeud.obj	high	stem and quest scripts
-obj	4601	feud_camel_pooh_bucket	quests/quest_thefeud	configs/thefeud.obj	high	stem and quest scripts
-obj	4603	feud_camel_receipt	quests/quest_thefeud	configs/thefeud.obj	high	stem and quest scripts
-obj	4611	feud_desert_disguise	quests/quest_thefeud	configs/thefeud.obj	high	stem and quest scripts
-obj	4597	feud_fib_hint	quests/quest_thefeud	configs/thefeud.obj	high	stem and quest scripts
-obj	4593	feud_karidian_fakebeard	quests/quest_thefeud	configs/thefeud.obj	high	stem and quest scripts
-obj	4595	feud_karidian_fakebeard_and_hat	quests/quest_thefeud	configs/thefeud.obj	high	stem and quest scripts
-obj	4591	feud_karidian_turban	quests/quest_thefeud	configs/thefeud.obj	high	stem and quest scripts
-obj	4589	feud_mayors_house_keys	quests/quest_thefeud	configs/thefeud.obj	high	stem and quest scripts
-obj	4590	feud_mayors_jewels	quests/quest_thefeud	configs/thefeud.obj	high	stem and quest scripts
-obj	4598	feud_nos_note	quests/quest_thefeud	configs/thefeud.obj	high	stem and quest scripts
-obj	7146	fever_broken_cannon	quests/quest_cabinfever	configs/cabinfever.obj	high	stem fever_; enum_2006; quest scripts
-obj	7149	fever_cannister	quests/quest_cabinfever	configs/cabinfever.obj	high	stem fever_; enum_2006; quest scripts
-obj	7118	fever_cannister_load	quests/quest_cabinfever	configs/cabinfever.obj	high	stem fever_; enum_2006; quest scripts
-obj	7145	fever_cannon	quests/quest_cabinfever	configs/cabinfever.obj	high	stem fever_; enum_2006; quest scripts
-obj	7119	fever_cannon_ball	quests/quest_cabinfever	configs/cabinfever.obj	high	stem fever_; enum_2006; quest scripts
-obj	7147	fever_cannon_balls	quests/quest_cabinfever	configs/cabinfever.obj	high	stem fever_; enum_2006; quest scripts
-obj	7120	fever_cannon_prod	quests/quest_cabinfever	configs/cabinfever.obj	high	stem fever_; enum_2006; quest scripts
-obj	7109	fever_fuse	quests/quest_cabinfever	configs/cabinfever.obj	high	stem fever_; enum_2006; quest scripts
-obj	7108	fever_gunpowder	quests/quest_cabinfever	configs/cabinfever.obj	high	stem fever_; enum_2006; quest scripts
-obj	7121	fever_nail_plank	quests/quest_cabinfever	configs/cabinfever.obj	high	stem fever_; enum_2006; quest scripts
-obj	7144	fever_piracy_book	quests/quest_cabinfever	configs/cabinfever.obj	high	stem fever_; enum_2006; quest scripts
-obj	7143	fever_plunder	quests/quest_cabinfever	configs/cabinfever.obj	high	stem fever_; enum_2006; quest scripts
-obj	7148	fever_repair_plank	quests/quest_cabinfever	configs/cabinfever.obj	high	stem fever_; enum_2006; quest scripts
-obj	7155	fever_rope	quests/quest_cabinfever	configs/cabinfever.obj	high	stem fever_; enum_2006; quest scripts
-obj	7157	fever_rum	quests/quest_cabinfever	configs/cabinfever.obj	high	stem fever_; enum_2006; quest scripts
-obj	7150	fever_tack	quests/quest_cabinfever	configs/cabinfever.obj	high	stem fever_; enum_2006; quest scripts
-obj	7151	fever_tack_2_inv	quests/quest_cabinfever	configs/cabinfever.obj	high	stem fever_; enum_2006; quest scripts
-obj	7152	fever_tack_3_inv	quests/quest_cabinfever	configs/cabinfever.obj	high	stem fever_; enum_2006; quest scripts
-obj	7153	fever_tack_4_inv	quests/quest_cabinfever	configs/cabinfever.obj	high	stem fever_; enum_2006; quest scripts
-obj	7154	fever_tack_5_inv	quests/quest_cabinfever	configs/cabinfever.obj	high	stem fever_; enum_2006; quest scripts
-obj	7156	fever_tinderbox	quests/quest_cabinfever	configs/cabinfever.obj	high	stem fever_; enum_2006; quest scripts
-obj	34057	ffg_final_note	areas/area_wyrmscraig	configs/wyrmscraig.obj	medium	Wyrmscraig notes, keys, golem core
-obj	34047	ffg_golem_chisel_dummy	areas/area_wyrmscraig	configs/wyrmscraig.obj	medium	Wyrmscraig notes, keys, golem core
-obj	34045	ffg_history_book	areas/area_wyrmscraig	configs/wyrmscraig.obj	medium	Wyrmscraig notes, keys, golem core
-obj	34044	ffg_keenans_hat	areas/area_wyrmscraig	configs/wyrmscraig.obj	medium	Wyrmscraig notes, keys, golem core
-obj	34046	ffg_keenans_notes	areas/area_wyrmscraig	configs/wyrmscraig.obj	medium	Wyrmscraig notes, keys, golem core
-obj	34054	ffg_old_golem_core	areas/area_wyrmscraig	configs/wyrmscraig.obj	medium	Wyrmscraig notes, keys, golem core
-obj	34055	ffg_staircase_key	areas/area_wyrmscraig	configs/wyrmscraig.obj	medium	Wyrmscraig notes, keys, golem core
-obj	34052	ffg_warning_note	areas/area_wyrmscraig	configs/wyrmscraig.obj	medium	Wyrmscraig notes, keys, golem core
-obj	23015	fguild_book_allotments	skill_farming	configs/farming.obj	medium	Farming Guild books
-obj	23011	fguild_book_bushes	skill_farming	configs/farming.obj	medium	Farming Guild books
-obj	23009	fguild_book_flowers	skill_farming	configs/farming.obj	medium	Farming Guild books
-obj	23021	fguild_book_fruit	skill_farming	configs/farming.obj	medium	Farming Guild books
-obj	23017	fguild_book_herbs	skill_farming	configs/farming.obj	medium	Farming Guild books
-obj	23013	fguild_book_hops	skill_farming	configs/farming.obj	medium	Farming Guild books
-obj	23019	fguild_book_trees	skill_farming	configs/farming.obj	medium	Farming Guild books
-obj	25766	fiendish_ashes	skill_prayer	configs/prayer.obj	medium	ashes; prayer scripts
-obj	3470	fine_cloth	general	configs/fine_cloth.obj	medium	used by crafting, mortton, tower
-obj	4653	fire_object	quests/quest_deserttreasure	configs/deserttreasure.obj	medium	enum_1989 desert treasure set
+obj	4190	fenk_brush0	quests/quest_fenkenstrain	fenkenstrain.obj	high	stem and quest scripts
+obj	4191	fenk_brush1	quests/quest_fenkenstrain	fenkenstrain.obj	high	stem and quest scripts
+obj	4192	fenk_brush2	quests/quest_fenkenstrain	fenkenstrain.obj	high	stem and quest scripts
+obj	4193	fenk_brush3	quests/quest_fenkenstrain	fenkenstrain.obj	high	stem and quest scripts
+obj	4189	fenk_cane	quests/quest_fenkenstrain	fenkenstrain.obj	high	stem and quest scripts
+obj	4201	fenk_conductor	quests/quest_fenkenstrain	fenkenstrain.obj	high	stem and quest scripts
+obj	4197	fenk_head_empty	quests/quest_fenkenstrain	fenkenstrain.obj	high	stem and quest scripts
+obj	4198	fenk_head_full	quests/quest_fenkenstrain	fenkenstrain.obj	high	stem and quest scripts
+obj	4203	fenk_journal	quests/quest_fenkenstrain	fenkenstrain.obj	high	stem and quest scripts
+obj	4196	fenk_legs	quests/quest_fenkenstrain	fenkenstrain.obj	high	stem and quest scripts
+obj	4204	fenk_letter	quests/quest_fenkenstrain	fenkenstrain.obj	high	stem and quest scripts
+obj	4200	fenk_lightning_mould	quests/quest_fenkenstrain	fenkenstrain.obj	high	stem and quest scripts
+obj	4187	fenk_marble_amulet	quests/quest_fenkenstrain	fenkenstrain.obj	high	stem and quest scripts
+obj	4184	fenk_mausoleum_key	quests/quest_fenkenstrain	fenkenstrain.obj	high	stem and quest scripts
+obj	4188	fenk_obsidian_amulet	quests/quest_fenkenstrain	fenkenstrain.obj	high	stem and quest scripts
+obj	4186	fenk_shed_key	quests/quest_fenkenstrain	fenkenstrain.obj	high	stem and quest scripts
+obj	4183	fenk_star_amulet	quests/quest_fenkenstrain	fenkenstrain.obj	high	stem and quest scripts
+obj	4194	fenk_torso	quests/quest_fenkenstrain	fenkenstrain.obj	high	stem and quest scripts
+obj	4185	fenk_tower_key	quests/quest_fenkenstrain	fenkenstrain.obj	high	stem and quest scripts
+obj	29137	fennecfox_cooked	skill_cooking	cooking.obj	medium	cooked food; cooking dbrows
+obj	31744	fetid_key	sailing	sailing.obj	medium	sailing jubbly jive reward
+obj	4602	feud_camel_poison_pooh_bucket	quests/quest_thefeud	thefeud.obj	high	stem and quest scripts
+obj	4601	feud_camel_pooh_bucket	quests/quest_thefeud	thefeud.obj	high	stem and quest scripts
+obj	4603	feud_camel_receipt	quests/quest_thefeud	thefeud.obj	high	stem and quest scripts
+obj	4611	feud_desert_disguise	quests/quest_thefeud	thefeud.obj	high	stem and quest scripts
+obj	4597	feud_fib_hint	quests/quest_thefeud	thefeud.obj	high	stem and quest scripts
+obj	4593	feud_karidian_fakebeard	quests/quest_thefeud	thefeud.obj	high	stem and quest scripts
+obj	4595	feud_karidian_fakebeard_and_hat	quests/quest_thefeud	thefeud.obj	high	stem and quest scripts
+obj	4591	feud_karidian_turban	quests/quest_thefeud	thefeud.obj	high	stem and quest scripts
+obj	4589	feud_mayors_house_keys	quests/quest_thefeud	thefeud.obj	high	stem and quest scripts
+obj	4590	feud_mayors_jewels	quests/quest_thefeud	thefeud.obj	high	stem and quest scripts
+obj	4598	feud_nos_note	quests/quest_thefeud	thefeud.obj	high	stem and quest scripts
+obj	7146	fever_broken_cannon	quests/quest_cabinfever	cabinfever.obj	high	stem fever_; enum_2006; quest scripts
+obj	7149	fever_cannister	quests/quest_cabinfever	cabinfever.obj	high	stem fever_; enum_2006; quest scripts
+obj	7118	fever_cannister_load	quests/quest_cabinfever	cabinfever.obj	high	stem fever_; enum_2006; quest scripts
+obj	7145	fever_cannon	quests/quest_cabinfever	cabinfever.obj	high	stem fever_; enum_2006; quest scripts
+obj	7119	fever_cannon_ball	quests/quest_cabinfever	cabinfever.obj	high	stem fever_; enum_2006; quest scripts
+obj	7147	fever_cannon_balls	quests/quest_cabinfever	cabinfever.obj	high	stem fever_; enum_2006; quest scripts
+obj	7120	fever_cannon_prod	quests/quest_cabinfever	cabinfever.obj	high	stem fever_; enum_2006; quest scripts
+obj	7109	fever_fuse	quests/quest_cabinfever	cabinfever.obj	high	stem fever_; enum_2006; quest scripts
+obj	7108	fever_gunpowder	quests/quest_cabinfever	cabinfever.obj	high	stem fever_; enum_2006; quest scripts
+obj	7121	fever_nail_plank	quests/quest_cabinfever	cabinfever.obj	high	stem fever_; enum_2006; quest scripts
+obj	7144	fever_piracy_book	quests/quest_cabinfever	cabinfever.obj	high	stem fever_; enum_2006; quest scripts
+obj	7143	fever_plunder	quests/quest_cabinfever	cabinfever.obj	high	stem fever_; enum_2006; quest scripts
+obj	7148	fever_repair_plank	quests/quest_cabinfever	cabinfever.obj	high	stem fever_; enum_2006; quest scripts
+obj	7155	fever_rope	quests/quest_cabinfever	cabinfever.obj	high	stem fever_; enum_2006; quest scripts
+obj	7157	fever_rum	quests/quest_cabinfever	cabinfever.obj	high	stem fever_; enum_2006; quest scripts
+obj	7150	fever_tack	quests/quest_cabinfever	cabinfever.obj	high	stem fever_; enum_2006; quest scripts
+obj	7151	fever_tack_2_inv	quests/quest_cabinfever	cabinfever.obj	high	stem fever_; enum_2006; quest scripts
+obj	7152	fever_tack_3_inv	quests/quest_cabinfever	cabinfever.obj	high	stem fever_; enum_2006; quest scripts
+obj	7153	fever_tack_4_inv	quests/quest_cabinfever	cabinfever.obj	high	stem fever_; enum_2006; quest scripts
+obj	7154	fever_tack_5_inv	quests/quest_cabinfever	cabinfever.obj	high	stem fever_; enum_2006; quest scripts
+obj	7156	fever_tinderbox	quests/quest_cabinfever	cabinfever.obj	high	stem fever_; enum_2006; quest scripts
+obj	34057	ffg_final_note	areas/area_wyrmscraig	wyrmscraig.obj	medium	Wyrmscraig notes, keys, golem core
+obj	34047	ffg_golem_chisel_dummy	areas/area_wyrmscraig	wyrmscraig.obj	medium	Wyrmscraig notes, keys, golem core
+obj	34045	ffg_history_book	areas/area_wyrmscraig	wyrmscraig.obj	medium	Wyrmscraig notes, keys, golem core
+obj	34044	ffg_keenans_hat	areas/area_wyrmscraig	wyrmscraig.obj	medium	Wyrmscraig notes, keys, golem core
+obj	34046	ffg_keenans_notes	areas/area_wyrmscraig	wyrmscraig.obj	medium	Wyrmscraig notes, keys, golem core
+obj	34054	ffg_old_golem_core	areas/area_wyrmscraig	wyrmscraig.obj	medium	Wyrmscraig notes, keys, golem core
+obj	34055	ffg_staircase_key	areas/area_wyrmscraig	wyrmscraig.obj	medium	Wyrmscraig notes, keys, golem core
+obj	34052	ffg_warning_note	areas/area_wyrmscraig	wyrmscraig.obj	medium	Wyrmscraig notes, keys, golem core
+obj	23015	fguild_book_allotments	skill_farming	farming.obj	medium	Farming Guild books
+obj	23011	fguild_book_bushes	skill_farming	farming.obj	medium	Farming Guild books
+obj	23009	fguild_book_flowers	skill_farming	farming.obj	medium	Farming Guild books
+obj	23021	fguild_book_fruit	skill_farming	farming.obj	medium	Farming Guild books
+obj	23017	fguild_book_herbs	skill_farming	farming.obj	medium	Farming Guild books
+obj	23013	fguild_book_hops	skill_farming	farming.obj	medium	Farming Guild books
+obj	23019	fguild_book_trees	skill_farming	farming.obj	medium	Farming Guild books
+obj	25766	fiendish_ashes	skill_prayer	prayer.obj	medium	ashes; prayer scripts
+obj	3470	fine_cloth	general	fine_cloth.obj	medium	used by crafting, mortton, tower
+obj	4653	fire_object	quests/quest_deserttreasure	deserttreasure.obj	medium	enum_1989 desert treasure set
 obj	34422	fire_ruby	stay	-	medium	gem; enum only
-obj	25582	fish_barrel_closed	minigames/minigame_tempoross	configs/tempoross.obj	medium	tempoross shop fish barrel
-obj	25584	fish_barrel_open	minigames/minigame_tempoross	configs/tempoross.obj	medium	tempoross shop fish barrel
+obj	25582	fish_barrel_closed	minigames/minigame_tempoross	tempoross.obj	medium	tempoross shop fish barrel
+obj	25584	fish_barrel_open	minigames/minigame_tempoross	tempoross.obj	medium	tempoross shop fish barrel
 obj	22818	fish_chunks	stay	-	medium	no refs
-obj	32366	fish_crate_empty	sailing	configs/cargo_crates_bas.obj	high	sailing cargohold crates
-obj	32380	fish_crate_bluefin	sailing	configs/cargo_crates_bas.obj	high	sailing cargohold crates
-obj	32382	fish_crate_bluefin_var	sailing	configs/cargo_crates_bas.obj	high	sailing cargohold crates
-obj	32368	fish_crate_giant_krill	sailing	configs/cargo_crates_bas.obj	high	sailing cargohold crates
-obj	32370	fish_crate_giant_krill_var	sailing	configs/cargo_crates_bas.obj	high	sailing cargohold crates
-obj	32371	fish_crate_haddock	sailing	configs/cargo_crates_bas.obj	high	sailing cargohold crates
-obj	32373	fish_crate_haddock_var	sailing	configs/cargo_crates_bas.obj	high	sailing cargohold crates
-obj	32377	fish_crate_halibut	sailing	configs/cargo_crates_bas.obj	high	sailing cargohold crates
-obj	32379	fish_crate_halibut_var	sailing	configs/cargo_crates_bas.obj	high	sailing cargohold crates
-obj	32383	fish_crate_marlin	sailing	configs/cargo_crates_bas.obj	high	sailing cargohold crates
-obj	32385	fish_crate_marlin_var	sailing	configs/cargo_crates_bas.obj	high	sailing cargohold crates
-obj	32374	fish_crate_yellowfin	sailing	configs/cargo_crates_bas.obj	high	sailing cargohold crates
-obj	32376	fish_crate_yellowfin_var	sailing	configs/cargo_crates_bas.obj	high	sailing cargohold crates
-obj	7188	fish_pie	skill_cooking	configs/cooking.obj	medium	cooking product dbrow
-obj	22838	fish_sack	skill_fishing	configs/fishing.obj	high	script skill_fishing
-obj	25585	fish_sack_barrel_closed	skill_fishing	configs/fishing.obj	high	script skill_fishing
-obj	25587	fish_sack_barrel_open	skill_fishing	configs/fishing.obj	high	script skill_fishing
-obj	6667	fishbowl_empty	general	configs/fishbowl.obj	medium	shared by crafting, construction, quest
-obj	6670	fishbowl_bluefish	general	configs/fishbowl.obj	medium	shared by crafting, construction, quest
-obj	6671	fishbowl_greenfish	general	configs/fishbowl.obj	medium	shared by crafting, construction, quest
-obj	6673	fishbowl_net	general	configs/fishbowl.obj	medium	shared by crafting, construction, quest
-obj	6672	fishbowl_spinefish	general	configs/fishbowl.obj	medium	shared by crafting, construction, quest
-obj	6668	fishbowl_water	general	configs/fishbowl.obj	medium	shared by crafting, construction, quest
-obj	6669	fishbowl_water_weed	general	configs/fishbowl.obj	medium	shared by crafting, construction, quest
-obj	23129	fishing_clue_bottle_beginner	skill_fishing	configs/fishing.obj	medium	fishing item; fishing scripts
-obj	13648	fishing_clue_bottle_easy	skill_fishing	configs/fishing.obj	medium	fishing item; fishing scripts
-obj	13651	fishing_clue_bottle_elite	skill_fishing	configs/fishing.obj	medium	fishing item; fishing scripts
-obj	13650	fishing_clue_bottle_hard	skill_fishing	configs/fishing.obj	medium	fishing item; fishing scripts
-obj	13649	fishing_clue_bottle_medium	skill_fishing	configs/fishing.obj	medium	fishing item; fishing scripts
+obj	32366	fish_crate_empty	sailing	cargo_crates_bas.obj	high	sailing cargohold crates
+obj	32380	fish_crate_bluefin	sailing	cargo_crates_bas.obj	high	sailing cargohold crates
+obj	32382	fish_crate_bluefin_var	sailing	cargo_crates_bas.obj	high	sailing cargohold crates
+obj	32368	fish_crate_giant_krill	sailing	cargo_crates_bas.obj	high	sailing cargohold crates
+obj	32370	fish_crate_giant_krill_var	sailing	cargo_crates_bas.obj	high	sailing cargohold crates
+obj	32371	fish_crate_haddock	sailing	cargo_crates_bas.obj	high	sailing cargohold crates
+obj	32373	fish_crate_haddock_var	sailing	cargo_crates_bas.obj	high	sailing cargohold crates
+obj	32377	fish_crate_halibut	sailing	cargo_crates_bas.obj	high	sailing cargohold crates
+obj	32379	fish_crate_halibut_var	sailing	cargo_crates_bas.obj	high	sailing cargohold crates
+obj	32383	fish_crate_marlin	sailing	cargo_crates_bas.obj	high	sailing cargohold crates
+obj	32385	fish_crate_marlin_var	sailing	cargo_crates_bas.obj	high	sailing cargohold crates
+obj	32374	fish_crate_yellowfin	sailing	cargo_crates_bas.obj	high	sailing cargohold crates
+obj	32376	fish_crate_yellowfin_var	sailing	cargo_crates_bas.obj	high	sailing cargohold crates
+obj	7188	fish_pie	skill_cooking	cooking.obj	medium	cooking product dbrow
+obj	22838	fish_sack	skill_fishing	fishing.obj	high	script skill_fishing
+obj	25585	fish_sack_barrel_closed	skill_fishing	fishing.obj	high	script skill_fishing
+obj	25587	fish_sack_barrel_open	skill_fishing	fishing.obj	high	script skill_fishing
+obj	6667	fishbowl_empty	general	fishbowl.obj	medium	shared by crafting, construction, quest
+obj	6670	fishbowl_bluefish	general	fishbowl.obj	medium	shared by crafting, construction, quest
+obj	6671	fishbowl_greenfish	general	fishbowl.obj	medium	shared by crafting, construction, quest
+obj	6673	fishbowl_net	general	fishbowl.obj	medium	shared by crafting, construction, quest
+obj	6672	fishbowl_spinefish	general	fishbowl.obj	medium	shared by crafting, construction, quest
+obj	6668	fishbowl_water	general	fishbowl.obj	medium	shared by crafting, construction, quest
+obj	6669	fishbowl_water_weed	general	fishbowl.obj	medium	shared by crafting, construction, quest
+obj	23129	fishing_clue_bottle_beginner	skill_fishing	fishing.obj	medium	fishing item; fishing scripts
+obj	13648	fishing_clue_bottle_easy	skill_fishing	fishing.obj	medium	fishing item; fishing scripts
+obj	13651	fishing_clue_bottle_elite	skill_fishing	fishing.obj	medium	fishing item; fishing scripts
+obj	13650	fishing_clue_bottle_hard	skill_fishing	fishing.obj	medium	fishing item; fishing scripts
+obj	13649	fishing_clue_bottle_medium	skill_fishing	fishing.obj	medium	fishing item; fishing scripts
 obj	6664	fishing_explosive	stay	-	medium	shop-only item
-obj	22846	fishingrod_pearl	skill_fishing	configs/fishing.obj	high	script skill_fishing
-obj	22842	fishingrod_pearl_brut	skill_fishing	configs/fishing.obj	high	script skill_fishing
-obj	22844	fishingrod_pearl_fly	skill_fishing	configs/fishing.obj	high	script skill_fishing
-obj	23122	fishingrod_pearl_oily	skill_fishing	configs/fishing.obj	high	script skill_fishing
-obj	12854	flamtaer_bag	minigames/game_mortton	configs/mortton.obj	high	stem flamtaer_; script game_mortton
-obj	25630	flamtaer_bag_dummy	minigames/game_mortton	configs/mortton.obj	high	stem flamtaer_; script game_mortton
-obj	21180	flamtaer_bracelet	minigames/game_mortton	configs/mortton.obj	high	stem flamtaer_; script game_mortton
-obj	3678	flamtaer_hammer	minigames/game_mortton	configs/mortton.obj	high	stem flamtaer_; script game_mortton
+obj	22846	fishingrod_pearl	skill_fishing	fishing.obj	high	script skill_fishing
+obj	22842	fishingrod_pearl_brut	skill_fishing	fishing.obj	high	script skill_fishing
+obj	22844	fishingrod_pearl_fly	skill_fishing	fishing.obj	high	script skill_fishing
+obj	23122	fishingrod_pearl_oily	skill_fishing	fishing.obj	high	script skill_fishing
+obj	12854	flamtaer_bag	minigames/game_mortton	mortton.obj	high	stem flamtaer_; script game_mortton
+obj	25630	flamtaer_bag_dummy	minigames/game_mortton	mortton.obj	high	stem flamtaer_; script game_mortton
+obj	21180	flamtaer_bracelet	minigames/game_mortton	mortton.obj	high	stem flamtaer_; script game_mortton
+obj	3678	flamtaer_hammer	minigames/game_mortton	mortton.obj	high	stem flamtaer_; script game_mortton
 obj	31045	flax_bale	stay	-	medium	no refs beyond placeholder
-obj	31517	flax_seed_2	skill_farming	configs/farming.obj	high	seed; farming dbrow
-obj	31518	flax_seed_3	skill_farming	configs/farming.obj	high	seed; farming dbrow
-obj	31519	flax_seed_4	skill_farming	configs/farming.obj	high	seed; farming dbrow
-obj	31520	flax_seed_5	skill_farming	configs/farming.obj	high	seed; farming dbrow
-obj	31541	flax_seed	skill_farming	configs/farming.obj	high	seed; farming dbrow
-obj	24106	fletching_arrow_shaft	skill_fletching	configs/fletching.obj	medium	fletching anim prop items
-obj	24107	fletching_arrow_shaft_flightless	skill_fletching	configs/fletching.obj	medium	fletching anim prop items
-obj	24095	fletching_bolt_shaft_adamant	skill_fletching	configs/fletching.obj	medium	fletching anim prop items
-obj	24090	fletching_bolt_shaft_blurite	skill_fletching	configs/fletching.obj	medium	fletching anim prop items
-obj	24089	fletching_bolt_shaft_bronze	skill_fletching	configs/fletching.obj	medium	fletching anim prop items
-obj	24097	fletching_bolt_shaft_dragon	skill_fletching	configs/fletching.obj	medium	fletching anim prop items
-obj	24103	fletching_bolt_shaft_flighted_adamant	skill_fletching	configs/fletching.obj	medium	fletching anim prop items
-obj	34731	fletching_bolt_shaft_flighted_ascension	skill_fletching	configs/fletching.obj	medium	fletching anim prop items
-obj	24099	fletching_bolt_shaft_flighted_blurite	skill_fletching	configs/fletching.obj	medium	fletching anim prop items
-obj	24098	fletching_bolt_shaft_flighted_bronze	skill_fletching	configs/fletching.obj	medium	fletching anim prop items
-obj	24105	fletching_bolt_shaft_flighted_dragon	skill_fletching	configs/fletching.obj	medium	fletching anim prop items
-obj	24100	fletching_bolt_shaft_flighted_iron	skill_fletching	configs/fletching.obj	medium	fletching anim prop items
-obj	24102	fletching_bolt_shaft_flighted_mithril	skill_fletching	configs/fletching.obj	medium	fletching anim prop items
-obj	24104	fletching_bolt_shaft_flighted_runite	skill_fletching	configs/fletching.obj	medium	fletching anim prop items
-obj	24101	fletching_bolt_shaft_flighted_steel	skill_fletching	configs/fletching.obj	medium	fletching anim prop items
-obj	24092	fletching_bolt_shaft_iron	skill_fletching	configs/fletching.obj	medium	fletching anim prop items
-obj	24094	fletching_bolt_shaft_mithril	skill_fletching	configs/fletching.obj	medium	fletching anim prop items
-obj	24096	fletching_bolt_shaft_runite	skill_fletching	configs/fletching.obj	medium	fletching anim prop items
-obj	24091	fletching_bolt_shaft_silver	skill_fletching	configs/fletching.obj	medium	fletching anim prop items
-obj	24093	fletching_bolt_shaft_steel	skill_fletching	configs/fletching.obj	medium	fletching anim prop items
-obj	24120	fletching_dart_adamant	skill_fletching	configs/fletching.obj	medium	fletching anim prop items
-obj	25848	fletching_dart_amethyst	skill_fletching	configs/fletching.obj	medium	fletching anim prop items
-obj	24116	fletching_dart_bronze	skill_fletching	configs/fletching.obj	medium	fletching anim prop items
-obj	24122	fletching_dart_dragon	skill_fletching	configs/fletching.obj	medium	fletching anim prop items
-obj	24117	fletching_dart_iron	skill_fletching	configs/fletching.obj	medium	fletching anim prop items
-obj	34805	fletching_dart_killer_wasp	skill_fletching	configs/fletching.obj	medium	fletching anim prop items
-obj	24119	fletching_dart_mithril	skill_fletching	configs/fletching.obj	medium	fletching anim prop items
-obj	24121	fletching_dart_rune	skill_fletching	configs/fletching.obj	medium	fletching anim prop items
-obj	24118	fletching_dart_steel	skill_fletching	configs/fletching.obj	medium	fletching anim prop items
-obj	34804	fletching_dart_wasp	skill_fletching	configs/fletching.obj	medium	fletching anim prop items
-obj	31043	fletching_knife	skill_fletching	configs/fletching.obj	medium	knife; fletching stem
-obj	956	flier	general	configs/flier.obj	medium	flyer used by many features
-obj	23670	flier_prif	general	configs/flier.obj	medium	flyer used by many features
+obj	31517	flax_seed_2	skill_farming	farming.obj	high	seed; farming dbrow
+obj	31518	flax_seed_3	skill_farming	farming.obj	high	seed; farming dbrow
+obj	31519	flax_seed_4	skill_farming	farming.obj	high	seed; farming dbrow
+obj	31520	flax_seed_5	skill_farming	farming.obj	high	seed; farming dbrow
+obj	31541	flax_seed	skill_farming	farming.obj	high	seed; farming dbrow
+obj	24106	fletching_arrow_shaft	skill_fletching	fletching.obj	medium	fletching anim prop items
+obj	24107	fletching_arrow_shaft_flightless	skill_fletching	fletching.obj	medium	fletching anim prop items
+obj	24095	fletching_bolt_shaft_adamant	skill_fletching	fletching.obj	medium	fletching anim prop items
+obj	24090	fletching_bolt_shaft_blurite	skill_fletching	fletching.obj	medium	fletching anim prop items
+obj	24089	fletching_bolt_shaft_bronze	skill_fletching	fletching.obj	medium	fletching anim prop items
+obj	24097	fletching_bolt_shaft_dragon	skill_fletching	fletching.obj	medium	fletching anim prop items
+obj	24103	fletching_bolt_shaft_flighted_adamant	skill_fletching	fletching.obj	medium	fletching anim prop items
+obj	34731	fletching_bolt_shaft_flighted_ascension	skill_fletching	fletching.obj	medium	fletching anim prop items
+obj	24099	fletching_bolt_shaft_flighted_blurite	skill_fletching	fletching.obj	medium	fletching anim prop items
+obj	24098	fletching_bolt_shaft_flighted_bronze	skill_fletching	fletching.obj	medium	fletching anim prop items
+obj	24105	fletching_bolt_shaft_flighted_dragon	skill_fletching	fletching.obj	medium	fletching anim prop items
+obj	24100	fletching_bolt_shaft_flighted_iron	skill_fletching	fletching.obj	medium	fletching anim prop items
+obj	24102	fletching_bolt_shaft_flighted_mithril	skill_fletching	fletching.obj	medium	fletching anim prop items
+obj	24104	fletching_bolt_shaft_flighted_runite	skill_fletching	fletching.obj	medium	fletching anim prop items
+obj	24101	fletching_bolt_shaft_flighted_steel	skill_fletching	fletching.obj	medium	fletching anim prop items
+obj	24092	fletching_bolt_shaft_iron	skill_fletching	fletching.obj	medium	fletching anim prop items
+obj	24094	fletching_bolt_shaft_mithril	skill_fletching	fletching.obj	medium	fletching anim prop items
+obj	24096	fletching_bolt_shaft_runite	skill_fletching	fletching.obj	medium	fletching anim prop items
+obj	24091	fletching_bolt_shaft_silver	skill_fletching	fletching.obj	medium	fletching anim prop items
+obj	24093	fletching_bolt_shaft_steel	skill_fletching	fletching.obj	medium	fletching anim prop items
+obj	24120	fletching_dart_adamant	skill_fletching	fletching.obj	medium	fletching anim prop items
+obj	25848	fletching_dart_amethyst	skill_fletching	fletching.obj	medium	fletching anim prop items
+obj	24116	fletching_dart_bronze	skill_fletching	fletching.obj	medium	fletching anim prop items
+obj	24122	fletching_dart_dragon	skill_fletching	fletching.obj	medium	fletching anim prop items
+obj	24117	fletching_dart_iron	skill_fletching	fletching.obj	medium	fletching anim prop items
+obj	34805	fletching_dart_killer_wasp	skill_fletching	fletching.obj	medium	fletching anim prop items
+obj	24119	fletching_dart_mithril	skill_fletching	fletching.obj	medium	fletching anim prop items
+obj	24121	fletching_dart_rune	skill_fletching	fletching.obj	medium	fletching anim prop items
+obj	24118	fletching_dart_steel	skill_fletching	fletching.obj	medium	fletching anim prop items
+obj	34804	fletching_dart_wasp	skill_fletching	fletching.obj	medium	fletching anim prop items
+obj	31043	fletching_knife	skill_fletching	fletching.obj	medium	knife; fletching stem
+obj	956	flier	general	flier.obj	medium	flyer used by many features
+obj	23670	flier_prif	general	flier.obj	medium	flyer used by many features
 obj	30357	foragers_pouch	stay	-	medium	struct ref only
-obj	28177	forestry_2h_axe_handle	forestry	configs/forestry.obj	high	stem forestry_; forestry folder
-obj	28143	forestry_basket_closed	forestry	configs/forestry.obj	high	stem forestry_; forestry folder
-obj	28145	forestry_basket_open	forestry	configs/forestry.obj	high	stem forestry_; forestry folder
-obj	28613	forestry_cape_pouch	forestry	configs/forestry.obj	high	stem forestry_; forestry folder
-obj	28163	forestry_clothes_pouch	forestry	configs/forestry.obj	high	stem forestry_; forestry folder
-obj	28166	forestry_clothes_pouch_blueprint	forestry	configs/forestry.obj	high	stem forestry_; forestry folder
-obj	28134	forestry_currency	forestry	configs/forestry.obj	high	stem forestry_; forestry folder
-obj	28632	forestry_fire_achey_tree_logs	forestry	configs/forestry.obj	high	stem forestry_; forestry folder
-obj	28633	forestry_fire_arctic_pine_log	forestry	configs/forestry.obj	high	stem forestry_; forestry folder
-obj	28634	forestry_fire_blisterwood_logs	forestry	configs/forestry.obj	high	stem forestry_; forestry folder
-obj	32899	forestry_fire_camphor_logs	forestry	configs/forestry.obj	high	stem forestry_; forestry folder
-obj	32900	forestry_fire_ironwood_logs	forestry	configs/forestry.obj	high	stem forestry_; forestry folder
-obj	32898	forestry_fire_jatoba_logs	forestry	configs/forestry.obj	high	stem forestry_; forestry folder
-obj	28635	forestry_fire_logs	forestry	configs/forestry.obj	high	stem forestry_; forestry folder
-obj	28636	forestry_fire_magic_logs	forestry	configs/forestry.obj	high	stem forestry_; forestry folder
-obj	28637	forestry_fire_mahogany_logs	forestry	configs/forestry.obj	high	stem forestry_; forestry folder
-obj	28638	forestry_fire_maple_logs	forestry	configs/forestry.obj	high	stem forestry_; forestry folder
-obj	28639	forestry_fire_oak_logs	forestry	configs/forestry.obj	high	stem forestry_; forestry folder
-obj	28640	forestry_fire_redwood_logs	forestry	configs/forestry.obj	high	stem forestry_; forestry folder
-obj	32901	forestry_fire_rosewood_logs	forestry	configs/forestry.obj	high	stem forestry_; forestry folder
-obj	28641	forestry_fire_teak_logs	forestry	configs/forestry.obj	high	stem forestry_; forestry folder
-obj	28642	forestry_fire_willow_logs	forestry	configs/forestry.obj	high	stem forestry_; forestry folder
-obj	28643	forestry_fire_yew_logs	forestry	configs/forestry.obj	high	stem forestry_; forestry folder
-obj	28626	forestry_fox_pet_whistle	forestry	configs/forestry.obj	high	stem forestry_; forestry folder
-obj	28138	forestry_funky_shaped_log	forestry	configs/forestry.obj	high	stem forestry_; forestry folder
-obj	28630	forestry_gloves	forestry	configs/forestry.obj	high	stem forestry_; forestry folder
-obj	28136	forestry_kit	forestry	configs/forestry.obj	high	stem forestry_; forestry folder
-obj	28146	forestry_log_brace	forestry	configs/forestry.obj	high	stem forestry_; forestry folder
-obj	28175	forestry_lumberjack_boots	forestry	configs/forestry.obj	high	stem forestry_; forestry folder
-obj	28173	forestry_lumberjack_hat	forestry	configs/forestry.obj	high	stem forestry_; forestry folder
-obj	28171	forestry_lumberjack_legs	forestry	configs/forestry.obj	high	stem forestry_; forestry folder
-obj	28169	forestry_lumberjack_top	forestry	configs/forestry.obj	high	stem forestry_; forestry folder
-obj	28618	forestry_pheasant_boots	forestry	configs/forestry.obj	high	stem forestry_; forestry folder
-obj	28616	forestry_pheasant_cape	forestry	configs/forestry.obj	high	stem forestry_; forestry folder
-obj	28624	forestry_pheasant_feathers	forestry	configs/forestry.obj	high	stem forestry_; forestry folder
-obj	28620	forestry_pheasant_hat	forestry	configs/forestry.obj	high	stem forestry_; forestry folder
-obj	28622	forestry_pheasant_legs	forestry	configs/forestry.obj	high	stem forestry_; forestry folder
-obj	28663	forestry_pheasant_pet_egg	forestry	configs/forestry.obj	high	stem forestry_; forestry folder
-obj	28676	forestry_poh_beehive01	forestry	configs/forestry.obj	high	stem forestry_; forestry folder
-obj	28677	forestry_poh_beehive02	forestry	configs/forestry.obj	high	stem forestry_; forestry folder
-obj	28674	forestry_poh_beehive_part	forestry	configs/forestry.obj	high	stem forestry_; forestry folder
-obj	28157	forestry_ration	forestry	configs/forestry.obj	high	stem forestry_; forestry folder
-obj	28628	forestry_sawmill_voucher	forestry	configs/forestry.obj	high	stem forestry_; forestry folder
-obj	28161	forestry_secateurs_attachment	forestry	configs/forestry.obj	high	stem forestry_; forestry folder
-obj	28159	forestry_secateurs_blade	forestry	configs/forestry.obj	high	stem forestry_; forestry folder
-obj	28149	forestry_sturdy_harness	forestry	configs/forestry.obj	high	stem forestry_; forestry folder
-obj	6123	forget_cutscene_beer	quests/quest_forgettabletale	configs/forgettabletale.obj	high	stem and quest scripts
-obj	6122	forget_cutscene_chair	quests/quest_forgettabletale	configs/forgettabletale.obj	high	stem and quest scripts
-obj	6121	forget_gardener_letter	quests/quest_forgettabletale	configs/forgettabletale.obj	high	stem and quest scripts
-obj	30763	forgotten_lockbox	minigames/minigame_chasm_of_fire	configs/chasm_of_fire.obj	high	script minigame_chasm_of_fire
+obj	28177	forestry_2h_axe_handle	forestry	forestry.obj	high	stem forestry_; forestry folder
+obj	28143	forestry_basket_closed	forestry	forestry.obj	high	stem forestry_; forestry folder
+obj	28145	forestry_basket_open	forestry	forestry.obj	high	stem forestry_; forestry folder
+obj	28613	forestry_cape_pouch	forestry	forestry.obj	high	stem forestry_; forestry folder
+obj	28163	forestry_clothes_pouch	forestry	forestry.obj	high	stem forestry_; forestry folder
+obj	28166	forestry_clothes_pouch_blueprint	forestry	forestry.obj	high	stem forestry_; forestry folder
+obj	28134	forestry_currency	forestry	forestry.obj	high	stem forestry_; forestry folder
+obj	28632	forestry_fire_achey_tree_logs	forestry	forestry.obj	high	stem forestry_; forestry folder
+obj	28633	forestry_fire_arctic_pine_log	forestry	forestry.obj	high	stem forestry_; forestry folder
+obj	28634	forestry_fire_blisterwood_logs	forestry	forestry.obj	high	stem forestry_; forestry folder
+obj	32899	forestry_fire_camphor_logs	forestry	forestry.obj	high	stem forestry_; forestry folder
+obj	32900	forestry_fire_ironwood_logs	forestry	forestry.obj	high	stem forestry_; forestry folder
+obj	32898	forestry_fire_jatoba_logs	forestry	forestry.obj	high	stem forestry_; forestry folder
+obj	28635	forestry_fire_logs	forestry	forestry.obj	high	stem forestry_; forestry folder
+obj	28636	forestry_fire_magic_logs	forestry	forestry.obj	high	stem forestry_; forestry folder
+obj	28637	forestry_fire_mahogany_logs	forestry	forestry.obj	high	stem forestry_; forestry folder
+obj	28638	forestry_fire_maple_logs	forestry	forestry.obj	high	stem forestry_; forestry folder
+obj	28639	forestry_fire_oak_logs	forestry	forestry.obj	high	stem forestry_; forestry folder
+obj	28640	forestry_fire_redwood_logs	forestry	forestry.obj	high	stem forestry_; forestry folder
+obj	32901	forestry_fire_rosewood_logs	forestry	forestry.obj	high	stem forestry_; forestry folder
+obj	28641	forestry_fire_teak_logs	forestry	forestry.obj	high	stem forestry_; forestry folder
+obj	28642	forestry_fire_willow_logs	forestry	forestry.obj	high	stem forestry_; forestry folder
+obj	28643	forestry_fire_yew_logs	forestry	forestry.obj	high	stem forestry_; forestry folder
+obj	28626	forestry_fox_pet_whistle	forestry	forestry.obj	high	stem forestry_; forestry folder
+obj	28138	forestry_funky_shaped_log	forestry	forestry.obj	high	stem forestry_; forestry folder
+obj	28630	forestry_gloves	forestry	forestry.obj	high	stem forestry_; forestry folder
+obj	28136	forestry_kit	forestry	forestry.obj	high	stem forestry_; forestry folder
+obj	28146	forestry_log_brace	forestry	forestry.obj	high	stem forestry_; forestry folder
+obj	28175	forestry_lumberjack_boots	forestry	forestry.obj	high	stem forestry_; forestry folder
+obj	28173	forestry_lumberjack_hat	forestry	forestry.obj	high	stem forestry_; forestry folder
+obj	28171	forestry_lumberjack_legs	forestry	forestry.obj	high	stem forestry_; forestry folder
+obj	28169	forestry_lumberjack_top	forestry	forestry.obj	high	stem forestry_; forestry folder
+obj	28618	forestry_pheasant_boots	forestry	forestry.obj	high	stem forestry_; forestry folder
+obj	28616	forestry_pheasant_cape	forestry	forestry.obj	high	stem forestry_; forestry folder
+obj	28624	forestry_pheasant_feathers	forestry	forestry.obj	high	stem forestry_; forestry folder
+obj	28620	forestry_pheasant_hat	forestry	forestry.obj	high	stem forestry_; forestry folder
+obj	28622	forestry_pheasant_legs	forestry	forestry.obj	high	stem forestry_; forestry folder
+obj	28663	forestry_pheasant_pet_egg	forestry	forestry.obj	high	stem forestry_; forestry folder
+obj	28676	forestry_poh_beehive01	forestry	forestry.obj	high	stem forestry_; forestry folder
+obj	28677	forestry_poh_beehive02	forestry	forestry.obj	high	stem forestry_; forestry folder
+obj	28674	forestry_poh_beehive_part	forestry	forestry.obj	high	stem forestry_; forestry folder
+obj	28157	forestry_ration	forestry	forestry.obj	high	stem forestry_; forestry folder
+obj	28628	forestry_sawmill_voucher	forestry	forestry.obj	high	stem forestry_; forestry folder
+obj	28161	forestry_secateurs_attachment	forestry	forestry.obj	high	stem forestry_; forestry folder
+obj	28159	forestry_secateurs_blade	forestry	forestry.obj	high	stem forestry_; forestry folder
+obj	28149	forestry_sturdy_harness	forestry	forestry.obj	high	stem forestry_; forestry folder
+obj	6123	forget_cutscene_beer	quests/quest_forgettabletale	forgettabletale.obj	high	stem and quest scripts
+obj	6122	forget_cutscene_chair	quests/quest_forgettabletale	forgettabletale.obj	high	stem and quest scripts
+obj	6121	forget_gardener_letter	quests/quest_forgettabletale	forgettabletale.obj	high	stem and quest scripts
+obj	30763	forgotten_lockbox	minigames/minigame_chasm_of_fire	chasm_of_fire.obj	high	script minigame_chasm_of_fire
 obj	6663	forlorn_boot	stay	-	medium	no refs
 obj	29961	fortis_ash_white	stay	-	medium	no refs
-obj	21543	fossil_calcite	areas/area_fossil_island	configs/fossil_island.obj	medium	stem fossil_; accepted Fossil Island
-obj	21642	fossil_display_reward_lamp_large	areas/area_fossil_island	configs/fossil_island.obj	medium	stem fossil_; accepted Fossil Island
-loc	6189	dwarf_keldagrim_furnace	skill_smithing	configs/smithing_sources.loc	high	furnace; script skill_smithing
-loc	8534	yew_tree_dead_fullygrown	skill_farming	configs/farming.loc	high	dead tree patch loc; farming
-loc	3759	troll_mad_eadgar_entrance	quests/quest_troll	configs/troll.loc	high	script quest_troll; belongs to quest
-obj	6605	white_sword	skill_combat	configs/combat.obj	medium	weapon; levelrequire dbrows
-obj	20977	raids_vial_xericaid_1	minigames/minigame_cox	configs/cox.obj	medium	stem raids_; Xeric aid potion
-varp	3870	varp_omnishop_selected_side_id	shop	configs/omnishop.varp	medium	script folder shop
-obj	21641	fossil_display_reward_lamp_medium	areas/area_fossil_island	configs/fossil_island.obj	medium	stem fossil_; accepted Fossil Island
-obj	21640	fossil_display_reward_lamp_small	areas/area_fossil_island	configs/fossil_island.obj	medium	stem fossil_; accepted Fossil Island
-obj	21631	fossil_dragonkin_diary	areas/area_fossil_island	configs/fossil_island.obj	medium	stem fossil_; accepted Fossil Island
-obj	21652	fossil_drift_net	skill_hunter	configs/hunter.obj	medium	drift net; hunter scripts
-obj	21551	fossil_enriched_bone_large	areas/area_fossil_island	configs/fossil_island.obj	medium	stem fossil_; accepted Fossil Island
-obj	21549	fossil_enriched_bone_medium	areas/area_fossil_island	configs/fossil_island.obj	medium	stem fossil_; accepted Fossil Island
-obj	21553	fossil_enriched_bone_rare	areas/area_fossil_island	configs/fossil_island.obj	medium	stem fossil_; accepted Fossil Island
-obj	21547	fossil_enriched_bone_small	areas/area_fossil_island	configs/fossil_island.obj	medium	stem fossil_; accepted Fossil Island
-obj	22207	fossil_glistening_tear	areas/area_fossil_island	configs/fossil_island.obj	medium	stem fossil_; accepted Fossil Island
-obj	21624	fossil_hoopsnake	areas/area_fossil_island	configs/fossil_island.obj	medium	stem fossil_; accepted Fossil Island
-obj	21600	fossil_large_1	areas/area_fossil_island	configs/fossil_island.obj	medium	stem fossil_; accepted Fossil Island
-obj	21602	fossil_large_2	areas/area_fossil_island	configs/fossil_island.obj	medium	stem fossil_; accepted Fossil Island
-obj	21604	fossil_large_3	areas/area_fossil_island	configs/fossil_island.obj	medium	stem fossil_; accepted Fossil Island
-obj	21606	fossil_large_4	areas/area_fossil_island	configs/fossil_island.obj	medium	stem fossil_; accepted Fossil Island
-obj	21608	fossil_large_5	areas/area_fossil_island	configs/fossil_island.obj	medium	stem fossil_; accepted Fossil Island
-obj	21566	fossil_large_unid	areas/area_fossil_island	configs/fossil_island.obj	medium	stem fossil_; accepted Fossil Island
-obj	22029	fossil_map_piece_f2	quests/quest_dragonslayer2	configs/dragonslayer2.obj	high	map pieces; quest scripts
-obj	22030	fossil_map_piece_f4	quests/quest_dragonslayer2	configs/dragonslayer2.obj	high	map pieces; quest scripts
-obj	22031	fossil_map_piece_f5	quests/quest_dragonslayer2	configs/dragonslayer2.obj	high	map pieces; quest scripts
-obj	22032	fossil_map_piece_f6	quests/quest_dragonslayer2	configs/dragonslayer2.obj	high	map pieces; quest scripts
-obj	22009	fossil_map_piece_a1	quests/quest_dragonslayer2	configs/dragonslayer2.obj	high	map pieces; quest scripts
-obj	22010	fossil_map_piece_a3	quests/quest_dragonslayer2	configs/dragonslayer2.obj	high	map pieces; quest scripts
-obj	22011	fossil_map_piece_a4	quests/quest_dragonslayer2	configs/dragonslayer2.obj	high	map pieces; quest scripts
-obj	22012	fossil_map_piece_a6	quests/quest_dragonslayer2	configs/dragonslayer2.obj	high	map pieces; quest scripts
-obj	22013	fossil_map_piece_b1	quests/quest_dragonslayer2	configs/dragonslayer2.obj	high	map pieces; quest scripts
-obj	22014	fossil_map_piece_b2	quests/quest_dragonslayer2	configs/dragonslayer2.obj	high	map pieces; quest scripts
-obj	22015	fossil_map_piece_b4	quests/quest_dragonslayer2	configs/dragonslayer2.obj	high	map pieces; quest scripts
-obj	22016	fossil_map_piece_b5	quests/quest_dragonslayer2	configs/dragonslayer2.obj	high	map pieces; quest scripts
-obj	22017	fossil_map_piece_c1	quests/quest_dragonslayer2	configs/dragonslayer2.obj	high	map pieces; quest scripts
-obj	22018	fossil_map_piece_c3	quests/quest_dragonslayer2	configs/dragonslayer2.obj	high	map pieces; quest scripts
-obj	22019	fossil_map_piece_c4	quests/quest_dragonslayer2	configs/dragonslayer2.obj	high	map pieces; quest scripts
-obj	22020	fossil_map_piece_c5	quests/quest_dragonslayer2	configs/dragonslayer2.obj	high	map pieces; quest scripts
-obj	22021	fossil_map_piece_d2	quests/quest_dragonslayer2	configs/dragonslayer2.obj	high	map pieces; quest scripts
-obj	22022	fossil_map_piece_d4	quests/quest_dragonslayer2	configs/dragonslayer2.obj	high	map pieces; quest scripts
-obj	22023	fossil_map_piece_d5	quests/quest_dragonslayer2	configs/dragonslayer2.obj	high	map pieces; quest scripts
-obj	22024	fossil_map_piece_d6	quests/quest_dragonslayer2	configs/dragonslayer2.obj	high	map pieces; quest scripts
-obj	22025	fossil_map_piece_e1	quests/quest_dragonslayer2	configs/dragonslayer2.obj	high	map pieces; quest scripts
-obj	22026	fossil_map_piece_e2	quests/quest_dragonslayer2	configs/dragonslayer2.obj	high	map pieces; quest scripts
-obj	22027	fossil_map_piece_e3	quests/quest_dragonslayer2	configs/dragonslayer2.obj	high	map pieces; quest scripts
-obj	22028	fossil_map_piece_e5	quests/quest_dragonslayer2	configs/dragonslayer2.obj	high	map pieces; quest scripts
+obj	21543	fossil_calcite	areas/area_fossil_island	fossil_island.obj	medium	stem fossil_; accepted Fossil Island
+obj	21642	fossil_display_reward_lamp_large	areas/area_fossil_island	fossil_island.obj	medium	stem fossil_; accepted Fossil Island
+loc	6189	dwarf_keldagrim_furnace	skill_smithing	smithing_sources.loc	high	furnace; script skill_smithing
+loc	8534	yew_tree_dead_fullygrown	skill_farming	farming.loc	high	dead tree patch loc; farming
+loc	3759	troll_mad_eadgar_entrance	quests/quest_troll	troll.loc	high	script quest_troll; belongs to quest
+obj	6605	white_sword	skill_combat	combat.obj	medium	weapon; levelrequire dbrows
+obj	20977	raids_vial_xericaid_1	minigames/minigame_cox	cox.obj	medium	stem raids_; Xeric aid potion
+varp	3870	varp_omnishop_selected_side_id	shop	omnishop.varp	medium	script folder shop
+obj	21641	fossil_display_reward_lamp_medium	areas/area_fossil_island	fossil_island.obj	medium	stem fossil_; accepted Fossil Island
+obj	21640	fossil_display_reward_lamp_small	areas/area_fossil_island	fossil_island.obj	medium	stem fossil_; accepted Fossil Island
+obj	21631	fossil_dragonkin_diary	areas/area_fossil_island	fossil_island.obj	medium	stem fossil_; accepted Fossil Island
+obj	21652	fossil_drift_net	skill_hunter	hunter.obj	medium	drift net; hunter scripts
+obj	21551	fossil_enriched_bone_large	areas/area_fossil_island	fossil_island.obj	medium	stem fossil_; accepted Fossil Island
+obj	21549	fossil_enriched_bone_medium	areas/area_fossil_island	fossil_island.obj	medium	stem fossil_; accepted Fossil Island
+obj	21553	fossil_enriched_bone_rare	areas/area_fossil_island	fossil_island.obj	medium	stem fossil_; accepted Fossil Island
+obj	21547	fossil_enriched_bone_small	areas/area_fossil_island	fossil_island.obj	medium	stem fossil_; accepted Fossil Island
+obj	22207	fossil_glistening_tear	areas/area_fossil_island	fossil_island.obj	medium	stem fossil_; accepted Fossil Island
+obj	21624	fossil_hoopsnake	areas/area_fossil_island	fossil_island.obj	medium	stem fossil_; accepted Fossil Island
+obj	21600	fossil_large_1	areas/area_fossil_island	fossil_island.obj	medium	stem fossil_; accepted Fossil Island
+obj	21602	fossil_large_2	areas/area_fossil_island	fossil_island.obj	medium	stem fossil_; accepted Fossil Island
+obj	21604	fossil_large_3	areas/area_fossil_island	fossil_island.obj	medium	stem fossil_; accepted Fossil Island
+obj	21606	fossil_large_4	areas/area_fossil_island	fossil_island.obj	medium	stem fossil_; accepted Fossil Island
+obj	21608	fossil_large_5	areas/area_fossil_island	fossil_island.obj	medium	stem fossil_; accepted Fossil Island
+obj	21566	fossil_large_unid	areas/area_fossil_island	fossil_island.obj	medium	stem fossil_; accepted Fossil Island
+obj	22029	fossil_map_piece_f2	quests/quest_dragonslayer2	dragonslayer2.obj	high	map pieces; quest scripts
+obj	22030	fossil_map_piece_f4	quests/quest_dragonslayer2	dragonslayer2.obj	high	map pieces; quest scripts
+obj	22031	fossil_map_piece_f5	quests/quest_dragonslayer2	dragonslayer2.obj	high	map pieces; quest scripts
+obj	22032	fossil_map_piece_f6	quests/quest_dragonslayer2	dragonslayer2.obj	high	map pieces; quest scripts
+obj	22009	fossil_map_piece_a1	quests/quest_dragonslayer2	dragonslayer2.obj	high	map pieces; quest scripts
+obj	22010	fossil_map_piece_a3	quests/quest_dragonslayer2	dragonslayer2.obj	high	map pieces; quest scripts
+obj	22011	fossil_map_piece_a4	quests/quest_dragonslayer2	dragonslayer2.obj	high	map pieces; quest scripts
+obj	22012	fossil_map_piece_a6	quests/quest_dragonslayer2	dragonslayer2.obj	high	map pieces; quest scripts
+obj	22013	fossil_map_piece_b1	quests/quest_dragonslayer2	dragonslayer2.obj	high	map pieces; quest scripts
+obj	22014	fossil_map_piece_b2	quests/quest_dragonslayer2	dragonslayer2.obj	high	map pieces; quest scripts
+obj	22015	fossil_map_piece_b4	quests/quest_dragonslayer2	dragonslayer2.obj	high	map pieces; quest scripts
+obj	22016	fossil_map_piece_b5	quests/quest_dragonslayer2	dragonslayer2.obj	high	map pieces; quest scripts
+obj	22017	fossil_map_piece_c1	quests/quest_dragonslayer2	dragonslayer2.obj	high	map pieces; quest scripts
+obj	22018	fossil_map_piece_c3	quests/quest_dragonslayer2	dragonslayer2.obj	high	map pieces; quest scripts
+obj	22019	fossil_map_piece_c4	quests/quest_dragonslayer2	dragonslayer2.obj	high	map pieces; quest scripts
+obj	22020	fossil_map_piece_c5	quests/quest_dragonslayer2	dragonslayer2.obj	high	map pieces; quest scripts
+obj	22021	fossil_map_piece_d2	quests/quest_dragonslayer2	dragonslayer2.obj	high	map pieces; quest scripts
+obj	22022	fossil_map_piece_d4	quests/quest_dragonslayer2	dragonslayer2.obj	high	map pieces; quest scripts
+obj	22023	fossil_map_piece_d5	quests/quest_dragonslayer2	dragonslayer2.obj	high	map pieces; quest scripts
+obj	22024	fossil_map_piece_d6	quests/quest_dragonslayer2	dragonslayer2.obj	high	map pieces; quest scripts
+obj	22025	fossil_map_piece_e1	quests/quest_dragonslayer2	dragonslayer2.obj	high	map pieces; quest scripts
+obj	22026	fossil_map_piece_e2	quests/quest_dragonslayer2	dragonslayer2.obj	high	map pieces; quest scripts
+obj	22027	fossil_map_piece_e3	quests/quest_dragonslayer2	dragonslayer2.obj	high	map pieces; quest scripts
+obj	22028	fossil_map_piece_e5	quests/quest_dragonslayer2	dragonslayer2.obj	high	map pieces; quest scripts

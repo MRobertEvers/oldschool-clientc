@@ -1,112 +1,112 @@
 type	id	name	home_folder	home_file	confidence	reason
-loc	7789	loc_7789	skill_farming	configs/farming.loc	high	Calquat Tree patch Inspect Guide
-loc	7790	loc_7790	skill_farming	configs/farming.loc	high	Calquat Tree patch Inspect Guide
-loc	7791	loc_7791	skill_farming	configs/farming.loc	high	Calquat Tree patch Inspect Guide
-loc	7807	loc_7807	skill_farming	configs/farming.loc	high	calquat tree stump; nro skill_farming
-loc	7819	loc_7819	skill_farming	configs/farming.loc	high	compost bins; nro skill_farming
-loc	7820	loc_7820	skill_farming	configs/farming.loc	high	compost bins; nro skill_farming
-loc	7836	loc_7836	skill_farming	configs/farming.loc	high	compost bins; nro skill_farming
-loc	7837	loc_7837	skill_farming	configs/farming.loc	high	compost bins; nro skill_farming
-loc	7838	loc_7838	skill_farming	configs/farming.loc	high	compost bins; nro skill_farming
-loc	7839	loc_7839	skill_farming	configs/farming.loc	high	compost bins; nro skill_farming
-loc	7847	loc_7847	skill_farming	configs/farming.loc	high	flower patch weeds; nro skill_farming
-loc	7848	loc_7848	skill_farming	configs/farming.loc	high	flower patch weeds; nro skill_farming
-loc	7849	loc_7849	skill_farming	configs/farming.loc	high	flower patch weeds; nro skill_farming
-loc	7850	loc_7850	skill_farming	configs/farming.loc	high	flower patch weeds; nro skill_farming
-loc	7962	loc_7962	skill_farming	configs/farming.loc	high	apple tree stumps; nro skill_farming
-loc	7963	loc_7963	skill_farming	configs/farming.loc	high	apple tree stumps; nro skill_farming
-loc	7964	loc_7964	skill_farming	configs/farming.loc	high	apple tree stumps; nro skill_farming
-loc	7965	loc_7965	skill_farming	configs/farming.loc	high	apple tree stumps; nro skill_farming
-loc	8139	loc_8139	skill_farming	configs/farming.loc	high	herb patch; nro skill_farming
-loc	8140	loc_8140	skill_farming	configs/farming.loc	high	herb patch; nro skill_farming
-loc	8141	loc_8141	skill_farming	configs/farming.loc	high	herb patch; nro skill_farming
-loc	8142	loc_8142	skill_farming	configs/farming.loc	high	herb patch; nro skill_farming
-loc	8143	loc_8143	skill_farming	configs/farming.loc	high	herb patch; nro skill_farming
-loc	8150	loc_8150	skill_farming	configs/farming.loc	high	herb patch; nro skill_farming
-loc	8151	loc_8151	skill_farming	configs/farming.loc	high	herb patch; nro skill_farming
-loc	8152	loc_8152	skill_farming	configs/farming.loc	high	herb patch; nro skill_farming
-loc	8153	loc_8153	skill_farming	configs/farming.loc	high	herb patch; nro skill_farming
-loc	8173	loc_8173	skill_farming	configs/farming.loc	high	hops patch; nro skill_farming
-loc	8174	loc_8174	skill_farming	configs/farming.loc	high	hops patch; nro skill_farming
-loc	8175	loc_8175	skill_farming	configs/farming.loc	high	hops patch; nro skill_farming
-loc	8176	loc_8176	skill_farming	configs/farming.loc	high	hops patch; nro skill_farming
-loc	8337	loc_8337	skill_farming	configs/farming.loc	high	bittercap patch; nro skill_farming
-loc	8338	loc_8338	skill_farming	configs/farming.loc	high	bittercap patch; nro skill_farming
-loc	8382	loc_8382	skill_farming	configs/farming.loc	high	spirit tree patch; nro skill_farming
-loc	8383	loc_8383	skill_farming	configs/farming.loc	high	spirit tree patch; nro skill_farming
-loc	8384	loc_8384	skill_farming	configs/farming.loc	high	spirit tree patch; nro skill_farming
-loc	8385	loc_8385	skill_farming	configs/farming.loc	high	spirit tree patch; nro skill_farming
-loc	8386	loc_8386	skill_farming	configs/farming.loc	high	spirit tree patch; nro skill_farming
-loc	8387	loc_8387	skill_farming	configs/farming.loc	high	spirit tree patch; nro skill_farming
-loc	8388	loc_8388	skill_farming	configs/farming.loc	high	spirit tree patch; nro skill_farming
-loc	8389	loc_8389	skill_farming	configs/farming.loc	high	spirit tree patch; nro skill_farming
-loc	8390	loc_8390	skill_farming	configs/farming.loc	high	spirit tree patch; nro skill_farming
-loc	8391	loc_8391	skill_farming	configs/farming.loc	high	spirit tree patch; nro skill_farming
-loc	8396	loc_8396	skill_farming	configs/farming.loc	high	tree patch Inspect Guide
-loc	8397	loc_8397	skill_farming	configs/farming.loc	high	tree patch Inspect Guide
-loc	8398	loc_8398	skill_farming	configs/farming.loc	high	tree patch Inspect Guide
-loc	8399	loc_8399	skill_farming	configs/farming.loc	high	tree patch Inspect Guide
-loc	8400	loc_8400	skill_farming	configs/farming.loc	high	tree patch Inspect Guide
-loc	8401	loc_8401	skill_farming	configs/farming.loc	high	tree patch Inspect Guide
-loc	8402	loc_8402	skill_farming	configs/farming.loc	high	tree patch Inspect Guide
-loc	8403	loc_8403	skill_farming	configs/farming.loc	high	tree patch Inspect Guide
-loc	8404	loc_8404	skill_farming	configs/farming.loc	high	tree patch Inspect Guide
-loc	8405	loc_8405	skill_farming	configs/farming.loc	high	tree patch Inspect Guide
-loc	8406	loc_8406	skill_farming	configs/farming.loc	high	tree patch Inspect Guide
-loc	8407	loc_8407	skill_farming	configs/farming.loc	high	tree patch Inspect Guide
-loc	8408	loc_8408	skill_farming	configs/farming.loc	high	tree patch Inspect Guide
-loc	8409	loc_8409	skill_farming	configs/farming.loc	high	tree patch Inspect Guide
-loc	8410	loc_8410	skill_farming	configs/farming.loc	high	tree patch Inspect Guide
-loc	8435	loc_8435	skill_farming	configs/farming.loc	high	tree patch Inspect Guide
-loc	8436	loc_8436	skill_farming	configs/farming.loc	high	tree patch Inspect Guide
-loc	8437	loc_8437	skill_farming	configs/farming.loc	high	tree patch Inspect Guide
-loc	8438	loc_8438	skill_farming	configs/farming.loc	high	tree patch Inspect Guide
-loc	8439	loc_8439	skill_farming	configs/farming.loc	high	tree patch Inspect Guide
-loc	8440	loc_8440	skill_farming	configs/farming.loc	high	tree patch Inspect Guide
-loc	8441	loc_8441	skill_farming	configs/farming.loc	high	tree patch Inspect Guide
-loc	8442	loc_8442	skill_farming	configs/farming.loc	high	tree patch Inspect Guide
-loc	8443	loc_8443	skill_farming	configs/farming.loc	high	tree patch Inspect Guide
-loc	8444	loc_8444	skill_farming	configs/farming.loc	high	tree patch Inspect Guide
-loc	8462	loc_8462	skill_farming	configs/farming.loc	high	tree patch Inspect Guide
-loc	8463	loc_8463	skill_farming	configs/farming.loc	high	tree patch Inspect Guide
-loc	8464	loc_8464	skill_farming	configs/farming.loc	high	tree patch Inspect Guide
-loc	8465	loc_8465	skill_farming	configs/farming.loc	high	tree patch Inspect Guide
-loc	8466	loc_8466	skill_farming	configs/farming.loc	high	tree patch Inspect Guide
-loc	8467	loc_8467	skill_farming	configs/farming.loc	high	tree patch Inspect Guide
-loc	8469	loc_8469	skill_farming	configs/farming.loc	high	tree patch Inspect Guide
-loc	8470	loc_8470	skill_farming	configs/farming.loc	high	tree patch Inspect Guide
-loc	8471	loc_8471	skill_farming	configs/farming.loc	high	tree patch Inspect Guide
-loc	8472	loc_8472	skill_farming	configs/farming.loc	high	tree patch Inspect Guide
-loc	8481	loc_8481	skill_farming	configs/farming.loc	high	tree patch Inspect Guide
-loc	8482	loc_8482	skill_farming	configs/farming.loc	high	tree patch Inspect Guide
-loc	8483	loc_8483	skill_farming	configs/farming.loc	high	tree patch Inspect Guide
-loc	8484	loc_8484	skill_farming	configs/farming.loc	high	tree patch Inspect Guide
-loc	8485	loc_8485	skill_farming	configs/farming.loc	high	tree patch Inspect Guide
-loc	8486	loc_8486	skill_farming	configs/farming.loc	high	tree patch Inspect Guide
-loc	8487	loc_8487	skill_farming	configs/farming.loc	high	tree patch Inspect Guide
-loc	8488	loc_8488	skill_farming	configs/farming.loc	high	tree patch Inspect Guide
-loc	8550	loc_8550	skill_farming	configs/farming.loc	high	cabbage patch; nro skill_farming
-loc	8551	loc_8551	skill_farming	configs/farming.loc	high	cabbage patch; nro skill_farming
-loc	8552	loc_8552	skill_farming	configs/farming.loc	high	cabbage patch; nro skill_farming
-loc	8553	loc_8553	skill_farming	configs/farming.loc	high	cabbage patch; nro skill_farming
-loc	8554	loc_8554	skill_farming	configs/farming.loc	high	cabbage patch; nro skill_farming
-loc	8555	loc_8555	skill_farming	configs/farming.loc	high	cabbage patch; nro skill_farming
-loc	8556	loc_8556	skill_farming	configs/farming.loc	high	cabbage patch; nro skill_farming
-loc	8557	loc_8557	skill_farming	configs/farming.loc	high	cabbage patch; nro skill_farming
-loc	8687	loc_8687	skill_farming	configs/farming.loc	medium	near watermelon dead patch
+loc	7789	loc_7789	skill_farming	farming.loc	high	Calquat Tree patch Inspect Guide
+loc	7790	loc_7790	skill_farming	farming.loc	high	Calquat Tree patch Inspect Guide
+loc	7791	loc_7791	skill_farming	farming.loc	high	Calquat Tree patch Inspect Guide
+loc	7807	loc_7807	skill_farming	farming.loc	high	calquat tree stump; nro skill_farming
+loc	7819	loc_7819	skill_farming	farming.loc	high	compost bins; nro skill_farming
+loc	7820	loc_7820	skill_farming	farming.loc	high	compost bins; nro skill_farming
+loc	7836	loc_7836	skill_farming	farming.loc	high	compost bins; nro skill_farming
+loc	7837	loc_7837	skill_farming	farming.loc	high	compost bins; nro skill_farming
+loc	7838	loc_7838	skill_farming	farming.loc	high	compost bins; nro skill_farming
+loc	7839	loc_7839	skill_farming	farming.loc	high	compost bins; nro skill_farming
+loc	7847	loc_7847	skill_farming	farming.loc	high	flower patch weeds; nro skill_farming
+loc	7848	loc_7848	skill_farming	farming.loc	high	flower patch weeds; nro skill_farming
+loc	7849	loc_7849	skill_farming	farming.loc	high	flower patch weeds; nro skill_farming
+loc	7850	loc_7850	skill_farming	farming.loc	high	flower patch weeds; nro skill_farming
+loc	7962	loc_7962	skill_farming	farming.loc	high	apple tree stumps; nro skill_farming
+loc	7963	loc_7963	skill_farming	farming.loc	high	apple tree stumps; nro skill_farming
+loc	7964	loc_7964	skill_farming	farming.loc	high	apple tree stumps; nro skill_farming
+loc	7965	loc_7965	skill_farming	farming.loc	high	apple tree stumps; nro skill_farming
+loc	8139	loc_8139	skill_farming	farming.loc	high	herb patch; nro skill_farming
+loc	8140	loc_8140	skill_farming	farming.loc	high	herb patch; nro skill_farming
+loc	8141	loc_8141	skill_farming	farming.loc	high	herb patch; nro skill_farming
+loc	8142	loc_8142	skill_farming	farming.loc	high	herb patch; nro skill_farming
+loc	8143	loc_8143	skill_farming	farming.loc	high	herb patch; nro skill_farming
+loc	8150	loc_8150	skill_farming	farming.loc	high	herb patch; nro skill_farming
+loc	8151	loc_8151	skill_farming	farming.loc	high	herb patch; nro skill_farming
+loc	8152	loc_8152	skill_farming	farming.loc	high	herb patch; nro skill_farming
+loc	8153	loc_8153	skill_farming	farming.loc	high	herb patch; nro skill_farming
+loc	8173	loc_8173	skill_farming	farming.loc	high	hops patch; nro skill_farming
+loc	8174	loc_8174	skill_farming	farming.loc	high	hops patch; nro skill_farming
+loc	8175	loc_8175	skill_farming	farming.loc	high	hops patch; nro skill_farming
+loc	8176	loc_8176	skill_farming	farming.loc	high	hops patch; nro skill_farming
+loc	8337	loc_8337	skill_farming	farming.loc	high	bittercap patch; nro skill_farming
+loc	8338	loc_8338	skill_farming	farming.loc	high	bittercap patch; nro skill_farming
+loc	8382	loc_8382	skill_farming	farming.loc	high	spirit tree patch; nro skill_farming
+loc	8383	loc_8383	skill_farming	farming.loc	high	spirit tree patch; nro skill_farming
+loc	8384	loc_8384	skill_farming	farming.loc	high	spirit tree patch; nro skill_farming
+loc	8385	loc_8385	skill_farming	farming.loc	high	spirit tree patch; nro skill_farming
+loc	8386	loc_8386	skill_farming	farming.loc	high	spirit tree patch; nro skill_farming
+loc	8387	loc_8387	skill_farming	farming.loc	high	spirit tree patch; nro skill_farming
+loc	8388	loc_8388	skill_farming	farming.loc	high	spirit tree patch; nro skill_farming
+loc	8389	loc_8389	skill_farming	farming.loc	high	spirit tree patch; nro skill_farming
+loc	8390	loc_8390	skill_farming	farming.loc	high	spirit tree patch; nro skill_farming
+loc	8391	loc_8391	skill_farming	farming.loc	high	spirit tree patch; nro skill_farming
+loc	8396	loc_8396	skill_farming	farming.loc	high	tree patch Inspect Guide
+loc	8397	loc_8397	skill_farming	farming.loc	high	tree patch Inspect Guide
+loc	8398	loc_8398	skill_farming	farming.loc	high	tree patch Inspect Guide
+loc	8399	loc_8399	skill_farming	farming.loc	high	tree patch Inspect Guide
+loc	8400	loc_8400	skill_farming	farming.loc	high	tree patch Inspect Guide
+loc	8401	loc_8401	skill_farming	farming.loc	high	tree patch Inspect Guide
+loc	8402	loc_8402	skill_farming	farming.loc	high	tree patch Inspect Guide
+loc	8403	loc_8403	skill_farming	farming.loc	high	tree patch Inspect Guide
+loc	8404	loc_8404	skill_farming	farming.loc	high	tree patch Inspect Guide
+loc	8405	loc_8405	skill_farming	farming.loc	high	tree patch Inspect Guide
+loc	8406	loc_8406	skill_farming	farming.loc	high	tree patch Inspect Guide
+loc	8407	loc_8407	skill_farming	farming.loc	high	tree patch Inspect Guide
+loc	8408	loc_8408	skill_farming	farming.loc	high	tree patch Inspect Guide
+loc	8409	loc_8409	skill_farming	farming.loc	high	tree patch Inspect Guide
+loc	8410	loc_8410	skill_farming	farming.loc	high	tree patch Inspect Guide
+loc	8435	loc_8435	skill_farming	farming.loc	high	tree patch Inspect Guide
+loc	8436	loc_8436	skill_farming	farming.loc	high	tree patch Inspect Guide
+loc	8437	loc_8437	skill_farming	farming.loc	high	tree patch Inspect Guide
+loc	8438	loc_8438	skill_farming	farming.loc	high	tree patch Inspect Guide
+loc	8439	loc_8439	skill_farming	farming.loc	high	tree patch Inspect Guide
+loc	8440	loc_8440	skill_farming	farming.loc	high	tree patch Inspect Guide
+loc	8441	loc_8441	skill_farming	farming.loc	high	tree patch Inspect Guide
+loc	8442	loc_8442	skill_farming	farming.loc	high	tree patch Inspect Guide
+loc	8443	loc_8443	skill_farming	farming.loc	high	tree patch Inspect Guide
+loc	8444	loc_8444	skill_farming	farming.loc	high	tree patch Inspect Guide
+loc	8462	loc_8462	skill_farming	farming.loc	high	tree patch Inspect Guide
+loc	8463	loc_8463	skill_farming	farming.loc	high	tree patch Inspect Guide
+loc	8464	loc_8464	skill_farming	farming.loc	high	tree patch Inspect Guide
+loc	8465	loc_8465	skill_farming	farming.loc	high	tree patch Inspect Guide
+loc	8466	loc_8466	skill_farming	farming.loc	high	tree patch Inspect Guide
+loc	8467	loc_8467	skill_farming	farming.loc	high	tree patch Inspect Guide
+loc	8469	loc_8469	skill_farming	farming.loc	high	tree patch Inspect Guide
+loc	8470	loc_8470	skill_farming	farming.loc	high	tree patch Inspect Guide
+loc	8471	loc_8471	skill_farming	farming.loc	high	tree patch Inspect Guide
+loc	8472	loc_8472	skill_farming	farming.loc	high	tree patch Inspect Guide
+loc	8481	loc_8481	skill_farming	farming.loc	high	tree patch Inspect Guide
+loc	8482	loc_8482	skill_farming	farming.loc	high	tree patch Inspect Guide
+loc	8483	loc_8483	skill_farming	farming.loc	high	tree patch Inspect Guide
+loc	8484	loc_8484	skill_farming	farming.loc	high	tree patch Inspect Guide
+loc	8485	loc_8485	skill_farming	farming.loc	high	tree patch Inspect Guide
+loc	8486	loc_8486	skill_farming	farming.loc	high	tree patch Inspect Guide
+loc	8487	loc_8487	skill_farming	farming.loc	high	tree patch Inspect Guide
+loc	8488	loc_8488	skill_farming	farming.loc	high	tree patch Inspect Guide
+loc	8550	loc_8550	skill_farming	farming.loc	high	cabbage patch; nro skill_farming
+loc	8551	loc_8551	skill_farming	farming.loc	high	cabbage patch; nro skill_farming
+loc	8552	loc_8552	skill_farming	farming.loc	high	cabbage patch; nro skill_farming
+loc	8553	loc_8553	skill_farming	farming.loc	high	cabbage patch; nro skill_farming
+loc	8554	loc_8554	skill_farming	farming.loc	high	cabbage patch; nro skill_farming
+loc	8555	loc_8555	skill_farming	farming.loc	high	cabbage patch; nro skill_farming
+loc	8556	loc_8556	skill_farming	farming.loc	high	cabbage patch; nro skill_farming
+loc	8557	loc_8557	skill_farming	farming.loc	high	cabbage patch; nro skill_farming
+loc	8687	loc_8687	skill_farming	farming.loc	medium	near watermelon dead patch
 loc	8692	loc_8692	general	milk_urns	low	near milk_urns; unplaced
 loc	8693	loc_8693	general	milk_urns	low	near milk_urns; unplaced
 loc	8694	loc_8694	general	milk_urns	low	near milk_urns; unplaced
-loc	8697	loc_8697	doors	configs/doors.loc	low	near farmdoor; unplaced
-loc	8698	loc_8698	doors	configs/doors.loc	low	near farmdoor; unplaced
-loc	8704	loc_8704	areas/area_falador	configs/falador.loc	low	near farm_water_barrel; unplaced
-loc	8705	loc_8705	areas/area_falador	configs/falador.loc	low	near farm_water_barrel; unplaced
-loc	8706	loc_8706	areas/area_falador	configs/falador.loc	low	near farm_water_barrel; unplaced
-loc	8707	loc_8707	areas/area_falador	configs/falador.loc	low	near farm_water_barrel; unplaced
-loc	8708	loc_8708	areas/area_falador	configs/falador.loc	low	near farm_water_barrel; unplaced
-loc	8709	loc_8709	areas/area_falador	configs/falador.loc	low	near farm_water_barrel; unplaced
-loc	8710	loc_8710	areas/area_falador	configs/falador.loc	low	near farm_water_barrel; unplaced
-loc	8711	loc_8711	areas/area_falador	configs/falador.loc	low	near farm_water_barrel; unplaced
+loc	8697	loc_8697	doors	doors.loc	low	near farmdoor; unplaced
+loc	8698	loc_8698	doors	doors.loc	low	near farmdoor; unplaced
+loc	8704	loc_8704	areas/area_falador	falador.loc	low	near farm_water_barrel; unplaced
+loc	8705	loc_8705	areas/area_falador	falador.loc	low	near farm_water_barrel; unplaced
+loc	8706	loc_8706	areas/area_falador	falador.loc	low	near farm_water_barrel; unplaced
+loc	8707	loc_8707	areas/area_falador	falador.loc	low	near farm_water_barrel; unplaced
+loc	8708	loc_8708	areas/area_falador	falador.loc	low	near farm_water_barrel; unplaced
+loc	8709	loc_8709	areas/area_falador	falador.loc	low	near farm_water_barrel; unplaced
+loc	8710	loc_8710	areas/area_falador	falador.loc	low	near farm_water_barrel; unplaced
+loc	8711	loc_8711	areas/area_falador	falador.loc	low	near farm_water_barrel; unplaced
 loc	8718	loc_8718	general	hay_bale	low	near loom hay_bale; placed many areas
 loc	8719	loc_8719	general	hay_bale	low	near loom hay_bale; placed many areas
 loc	8721	loc_8721	general	hay_bale	low	near loom hay_bale; placed many areas
@@ -115,137 +115,137 @@ loc	8723	loc_8723	general	hay_bale	low	near loom hay_bale; placed many areas
 loc	8724	loc_8724	general	hay_bale	low	near loom hay_bale; placed many areas
 loc	8725	loc_8725	general	rock	low	Rock in two areas; rock_pool anim
 loc	8726	loc_8726	general	rock	low	Rock in two areas; rock_pool anim
-loc	8732	loc_8732	areas/area_mortmyre	configs/mortmyre.loc	low	near rockslide; placed mortmyre
-loc	8733	loc_8733	areas/area_mortmyre	configs/mortmyre.loc	low	near rockslide; placed mortmyre
-loc	8734	loc_8734	areas/area_mortmyre	configs/mortmyre.loc	low	near rockslide; placed mortmyre
-loc	8737	loc_8737	skill_cooking	configs/cooking.loc	low	Barrel Tap; like cider barrels
-loc	8755	loc_8755	areas/area_tirannwn	configs/tirannwn.loc	medium	near elf_village; placed tirannwn
-loc	8756	loc_8756	areas/area_tirannwn	configs/tirannwn.loc	medium	near elf_village; placed tirannwn
-loc	8758	loc_8758	areas/area_tirannwn	configs/tirannwn.loc	medium	near elf_village; placed tirannwn
-loc	8759	loc_8759	areas/area_tirannwn	configs/tirannwn.loc	medium	near elf_village; placed tirannwn
-loc	8763	loc_8763	areas/area_tirannwn	configs/tirannwn.loc	medium	near elf_village; placed tirannwn
-loc	8764	loc_8764	areas/area_tirannwn	configs/tirannwn.loc	medium	near elf_village; placed tirannwn
-loc	8765	loc_8765	areas/area_tirannwn	configs/tirannwn.loc	medium	near elf_village; placed tirannwn
-loc	8766	loc_8766	areas/area_tirannwn	configs/tirannwn.loc	medium	near elf_village; placed tirannwn
-loc	8774	loc_8774	areas/area_tirannwn	configs/tirannwn.loc	medium	near elf_village; placed tirannwn
-loc	8780	loc_8780	areas/area_tirannwn	configs/tirannwn.loc	medium	near elf_village; placed tirannwn
-loc	8781	loc_8781	areas/area_tirannwn	configs/tirannwn.loc	medium	near elf_village; placed tirannwn
-loc	8782	loc_8782	areas/area_tirannwn	configs/tirannwn.loc	medium	near elf_village; placed tirannwn
-loc	8794	loc_8794	quests/quest_mourningsendparti	configs/mourningsendparti.loc	medium	nro mourningsendparti; hideout rack
-loc	8795	loc_8795	quests/quest_mourningsendparti	configs/mourningsendparti.loc	medium	nro mourningsendparti; hideout rack
-loc	8796	loc_8796	quests/quest_mourningsendparti	configs/mourningsendparti.loc	medium	nro mourningsendparti; hideout rack
-loc	8797	loc_8797	quests/quest_mourningsendparti	configs/mourningsendparti.loc	medium	nro mourningsendparti; hideout rack
-loc	8801	loc_8801	quests/quest_mourningsendparti	configs/mourningsendparti.loc	low	near mourning_office_table; Grain sacks
-loc	8802	loc_8802	quests/quest_mourningsendparti	configs/mourningsendparti.loc	low	near mourning_office_table; Grain sacks
-loc	8803	loc_8803	quests/quest_mourningsendparti	configs/mourningsendparti.loc	low	near mourning_office_table; Grain sacks
-loc	8804	loc_8804	quests/quest_mourningsendparti	configs/mourningsendparti.loc	low	near mourning_office_table; Grain sacks
-loc	8805	loc_8805	quests/quest_mourningsendparti	configs/mourningsendparti.loc	low	near mourning_office_table; Grain sacks
-loc	8806	loc_8806	quests/quest_mourningsendparti	configs/mourningsendparti.loc	low	near mourning_office_table; Grain sacks
-loc	8807	loc_8807	skill_cooking	configs/cooking.loc	low	Apple Barrel; like cider barrels
-loc	8822	loc_8822	quests/quest_mourningsendparti	configs/mourningsendparti.loc	low	near mourning_prisondoor
-loc	8823	loc_8823	quests/quest_mourningsendparti	configs/mourningsendparti.loc	low	near mourning_prisondoor
-loc	8836	loc_8836	quests/quest_mourningsendpartii	configs/mourningsendpartii.loc	medium	near mourning_ part II locs
-loc	8837	loc_8837	quests/quest_mourningsendpartii	configs/mourningsendpartii.loc	medium	near mourning_ part II locs
-loc	8838	loc_8838	quests/quest_mourningsendpartii	configs/mourningsendpartii.loc	medium	near mourning_ part II locs
-loc	8839	loc_8839	quests/quest_mourningsendpartii	configs/mourningsendpartii.loc	medium	near mourning_ part II locs
-loc	8841	loc_8841	quests/quest_mourningsendpartii	configs/mourningsendpartii.loc	medium	near mourning_ part II locs
-loc	8844	loc_8844	quests/quest_mourningsendpartii	configs/mourningsendpartii.loc	medium	near mourning_ part II locs
-loc	8845	loc_8845	quests/quest_mourningsendpartii	configs/mourningsendpartii.loc	medium	near mourning_ part II locs
-loc	8846	loc_8846	quests/quest_mourningsendpartii	configs/mourningsendpartii.loc	medium	near mourning_ part II locs
-loc	8847	loc_8847	quests/quest_mourningsendpartii	configs/mourningsendpartii.loc	medium	near mourning_ part II locs
-loc	8848	loc_8848	quests/quest_mourningsendpartii	configs/mourningsendpartii.loc	medium	near mourning_ part II locs
-loc	8849	loc_8849	quests/quest_mourningsendpartii	configs/mourningsendpartii.loc	medium	near mourning_ part II locs
-loc	8850	loc_8850	quests/quest_mourningsendpartii	configs/mourningsendpartii.loc	medium	near mourning_ part II locs
-loc	8852	loc_8852	quests/quest_mourningsendpartii	configs/mourningsendpartii.loc	medium	near mourning_ part II locs
-loc	8853	loc_8853	quests/quest_mourningsendpartii	configs/mourningsendpartii.loc	medium	near mourning_ part II locs
-loc	8854	loc_8854	quests/quest_mourningsendpartii	configs/mourningsendpartii.loc	medium	near mourning_ part II locs
-loc	8855	loc_8855	quests/quest_mourningsendpartii	configs/mourningsendpartii.loc	medium	near mourning_ part II locs
-loc	8856	loc_8856	quests/quest_mourningsendpartii	configs/mourningsendpartii.loc	medium	near mourning_ part II locs
-loc	8857	loc_8857	quests/quest_mourningsendpartii	configs/mourningsendpartii.loc	medium	near mourning_ part II locs
-loc	8858	loc_8858	quests/quest_mourningsendpartii	configs/mourningsendpartii.loc	medium	near mourning_ part II locs
-loc	8859	loc_8859	quests/quest_mourningsendpartii	configs/mourningsendpartii.loc	medium	near mourning_ part II locs
-loc	8860	loc_8860	areas/area_keldagrim	configs/keldagrim.loc	low	placed keldagrim; near mourning orchard
-loc	8875	loc_8875	skill_herblore	configs/herblore.loc	medium	near vat_kelda_stout; placed keldagrim
-loc	8876	loc_8876	skill_herblore	configs/herblore.loc	medium	near vat_kelda_stout; placed keldagrim
-loc	8877	loc_8877	quests/quest_forgettabletale	configs/forgettabletale.loc	low	nro forgettabletale; kelda stout vat
-loc	8885	loc_8885	quests/quest_forgettabletale	configs/forgettabletale.loc	medium	near forget_story_exit; nro forgettabletale
-loc	8905	loc_8905	quests/quest_forgettabletale	configs/forgettabletale.loc	medium	near forget_/keldagrim_track_sub
-loc	8907	loc_8907	quests/quest_forgettabletale	configs/forgettabletale.loc	medium	near forget_/keldagrim_track_sub
-loc	8909	loc_8909	quests/quest_forgettabletale	configs/forgettabletale.loc	medium	near forget_/keldagrim_track_sub
-loc	8917	loc_8917	quests/quest_forgettabletale	configs/forgettabletale.loc	medium	near forget_/keldagrim_track_sub
-loc	8919	loc_8919	quests/quest_forgettabletale	configs/forgettabletale.loc	medium	near forget_/keldagrim_track_sub
-loc	8920	loc_8920	quests/quest_forgettabletale	configs/forgettabletale.loc	medium	near forget_/keldagrim_track_sub
-loc	8922	loc_8922	quests/quest_forgettabletale	configs/forgettabletale.loc	medium	near forget_/keldagrim_track_sub
-loc	8923	loc_8923	quests/quest_forgettabletale	configs/forgettabletale.loc	medium	near forget_/keldagrim_track_sub
-loc	8926	loc_8926	areas/area_waterbirth_island	configs/waterbirth_island.loc	medium	Viking Boat dagannoth sail; waterbirth
-loc	8928	loc_8928	areas/area_waterbirth_island	configs/waterbirth_island.loc	low	placed waterbirth; near forget_train
-loc	8931	loc_8931	areas/area_waterbirth_island	configs/waterbirth_island.loc	medium	near dagannoth_cave/seaweed; placed waterbirth
-loc	8932	loc_8932	areas/area_waterbirth_island	configs/waterbirth_island.loc	medium	near dagannoth_cave/seaweed; placed waterbirth
-loc	8933	loc_8933	areas/area_waterbirth_island	configs/waterbirth_island.loc	medium	near dagannoth_cave/seaweed; placed waterbirth
-loc	8935	loc_8935	areas/area_waterbirth_island	configs/waterbirth_island.loc	medium	near dagannoth_cave/seaweed; placed waterbirth
-loc	8939	loc_8939	areas/area_waterbirth_island	configs/waterbirth_island.loc	medium	near dagannoth_cave/seaweed; placed waterbirth
-loc	8940	loc_8940	areas/area_waterbirth_island	configs/waterbirth_island.loc	medium	near dagannoth_cave/seaweed; placed waterbirth
-loc	8941	loc_8941	areas/area_waterbirth_island	configs/waterbirth_island.loc	medium	near dagannoth_cave/seaweed; placed waterbirth
-loc	8944	loc_8944	areas/area_waterbirth_island	configs/waterbirth_island.loc	medium	near dagannoth_cave/seaweed; placed waterbirth
-loc	8945	loc_8945	areas/area_waterbirth_island	configs/waterbirth_island.loc	medium	near dagannoth_cave/seaweed; placed waterbirth
-loc	8946	loc_8946	areas/area_waterbirth_island	configs/waterbirth_island.loc	medium	near dagannoth_cave/seaweed; placed waterbirth
-loc	8947	loc_8947	areas/area_waterbirth_island	configs/waterbirth_island.loc	medium	near dagannoth_cave/seaweed; placed waterbirth
-loc	8948	loc_8948	areas/area_waterbirth_island	configs/waterbirth_island.loc	medium	near dagannoth_cave/seaweed; placed waterbirth
-loc	8949	loc_8949	areas/area_waterbirth_island	configs/waterbirth_island.loc	low	near dagannoth_cave; unplaced
-loc	8953	loc_8953	areas/area_waterbirth_island	configs/waterbirth_island.loc	medium	near dagannoth_cave/seaweed; placed waterbirth
-loc	8957	loc_8957	areas/area_waterbirth_island	configs/waterbirth_island.loc	medium	near dagannoth_cave/seaweed; placed waterbirth
-loc	8961	loc_8961	areas/area_waterbirth_island	configs/waterbirth_island.loc	medium	near dagannoth_pressure; nro waterbirth
-loc	8962	loc_8962	areas/area_waterbirth_island	configs/waterbirth_island.loc	medium	near dagannoth_pressure; nro waterbirth
-loc	8964	loc_8964	areas/area_waterbirth_island	configs/waterbirth_island.loc	medium	near dagannoth_pressure; nro waterbirth
-loc	8965	loc_8965	areas/area_waterbirth_island	configs/waterbirth_island.loc	medium	near dagannoth_pressure; nro waterbirth
-loc	8969	loc_8969	areas/area_waterbirth_island	configs/waterbirth_island.loc	medium	near dagcave_invisible; placed waterbirth
-loc	8970	loc_8970	areas/area_waterbirth_island	configs/waterbirth_island.loc	medium	near dagcave_invisible; placed waterbirth
-loc	8971	loc_8971	areas/area_waterbirth_island	configs/waterbirth_island.loc	medium	near dagcave_invisible; placed waterbirth
-loc	8972	loc_8972	areas/area_waterbirth_island	configs/waterbirth_island.loc	low	near dagcave_; unplaced cave scenery
-loc	8973	loc_8973	areas/area_waterbirth_island	configs/waterbirth_island.loc	low	near dagcave_; unplaced cave scenery
-loc	8974	loc_8974	areas/area_waterbirth_island	configs/waterbirth_island.loc	low	near dagcave_; unplaced cave scenery
-loc	8975	loc_8975	areas/area_waterbirth_island	configs/waterbirth_island.loc	low	near dagcave_; unplaced cave scenery
-loc	8976	loc_8976	areas/area_waterbirth_island	configs/waterbirth_island.loc	low	near dagcave_; unplaced cave scenery
-loc	8977	loc_8977	areas/area_waterbirth_island	configs/waterbirth_island.loc	low	near dagcave_; unplaced cave scenery
-loc	8978	loc_8978	areas/area_waterbirth_island	configs/waterbirth_island.loc	low	near dagcave_; unplaced cave scenery
-loc	8982	loc_8982	areas/area_waterbirth_island	configs/waterbirth_island.loc	low	near dagcave_; unplaced cave scenery
-loc	8983	loc_8983	areas/area_waterbirth_island	configs/waterbirth_island.loc	low	near dagcave_; unplaced cave scenery
-loc	8984	loc_8984	areas/area_waterbirth_island	configs/waterbirth_island.loc	low	near dagcave_; unplaced cave scenery
-loc	8986	loc_8986	skill_fishing	configs/fishing.loc	low	Fishing spot Net; skill resource
-loc	8987	loc_8987	macro_evil_bob_island	configs/macro_evil_bob_island.loc	low	near macro_evil_bob; portal
-loc	8990	loc_8990	quests/quest_mourningsendparti	configs/mourningsendparti.loc	low	near mourning_office_ch; Appendage
-loc	8991	loc_8991	quests/quest_mourningsendparti	configs/mourningsendparti.loc	low	near mourning_office_ch; Appendage
-loc	8992	loc_8992	quests/quest_mourningsendparti	configs/mourningsendparti.loc	low	near mourning_office_ch; Appendage
-loc	8993	loc_8993	quests/quest_mourningsendparti	configs/mourningsendparti.loc	low	near mourning_office_ch; Appendage
-loc	8994	loc_8994	quests/quest_mourningsendparti	configs/mourningsendparti.loc	low	near mourning_office_ch; Appendage
-loc	8995	loc_8995	quests/quest_mourningsendparti	configs/mourningsendparti.loc	low	near mourning_office_ch; Appendage
-loc	8996	loc_8996	quests/quest_mourningsendparti	configs/mourningsendparti.loc	low	near mourning_office_ch; Appendage
-loc	8997	loc_8997	quests/quest_mourningsendparti	configs/mourningsendparti.loc	low	near mourning_office_ch; Appendage
-loc	8998	loc_8998	quests/quest_mourningsendparti	configs/mourningsendparti.loc	low	near mourning_office_ch; Appendage
-loc	8999	loc_8999	quests/quest_mourningsendparti	configs/mourningsendparti.loc	low	near mourning_office_ch; Appendage
-loc	9000	loc_9000	quests/quest_mourningsendparti	configs/mourningsendparti.loc	low	near mourning_office_ch; Appendage
-loc	9001	loc_9001	quests/quest_mourningsendparti	configs/mourningsendparti.loc	low	near mourning_office_ch; Appendage
-loc	9002	loc_9002	quests/quest_mourningsendparti	configs/mourningsendparti.loc	low	near mourning_office_ch; Appendage
-loc	9003	loc_9003	quests/quest_mourningsendparti	configs/mourningsendparti.loc	low	near mourning_office_ch; Appendage
-loc	9004	loc_9004	quests/quest_mourningsendparti	configs/mourningsendparti.loc	low	near mourning_office_ch; Appendage
-loc	9005	loc_9005	quests/quest_mourningsendparti	configs/mourningsendparti.loc	low	near mourning_office_ch; Appendage
-loc	9006	loc_9006	minigames/game_mortton	configs/mortton.loc	medium	Funeral Pyre; nro game_mortton
-loc	9007	loc_9007	minigames/game_mortton	configs/mortton.loc	medium	Funeral Pyre; nro game_mortton
-loc	9034	loc_9034	skill_woodcutting	configs/woodcutting.loc	medium	Mahogany/Teak Chop down
-loc	9036	loc_9036	skill_woodcutting	configs/woodcutting.loc	medium	Mahogany/Teak Chop down
-loc	9042	loc_9042	quests/quest_tbwt	configs/tbwt.loc	medium	near tbwcu_bamboo_door
-loc	9043	loc_9043	quests/quest_tbwt	configs/tbwt.loc	medium	near tbwcu_bamboo_door
-loc	9057	loc_9057	skill_farming	configs/farming.loc	high	goutweed dead; nro skill_farming
-loc	9065	loc_9065	areas/area_alkharid	configs/alkharid.loc	medium	near roguetrader_ali; placed alkharid
-loc	9067	loc_9067	areas/area_alkharid	configs/alkharid.loc	medium	near roguetrader_ali; placed alkharid
-loc	9069	loc_9069	areas/area_alkharid	configs/alkharid.loc	medium	near roguetrader_ali; placed alkharid
-loc	9079	loc_9079	areas/area_desert	configs/desert.loc	medium	Dyed fabric; placed desert
-loc	9081	loc_9081	areas/area_desert	configs/desert.loc	medium	Dyed fabric; placed desert
-loc	9083	loc_9083	quests/quest_thefeud	configs/thefeud.loc	low	Dye Pots near feud_clothes
-loc	9092	loc_9092	minigames/minigame_blastfurnace	configs/blastfurnace.loc	medium	near blast_furnace_ locs
-loc	9109	loc_9109	minigames/minigame_blastfurnace	configs/blastfurnace.loc	medium	near blast_furnace_ locs
-loc	9110	loc_9110	minigames/minigame_blastfurnace	configs/blastfurnace.loc	medium	near blast_furnace_ locs
-loc	9111	loc_9111	minigames/minigame_blastfurnace	configs/blastfurnace.loc	medium	near blast_furnace_ locs
-loc	9112	loc_9112	minigames/minigame_blastfurnace	configs/blastfurnace.loc	medium	near blast_furnace_ locs
-loc	9113	loc_9113	minigames/minigame_blastfurnace	configs/blastfurnace.loc	medium	near blast_furnace_ locs
-loc	9114	loc_9114	minigames/minigame_blastfurnace	configs/blastfurnace.loc	medium	near blast_furnace_ locs
+loc	8732	loc_8732	areas/area_mortmyre	mortmyre.loc	low	near rockslide; placed mortmyre
+loc	8733	loc_8733	areas/area_mortmyre	mortmyre.loc	low	near rockslide; placed mortmyre
+loc	8734	loc_8734	areas/area_mortmyre	mortmyre.loc	low	near rockslide; placed mortmyre
+loc	8737	loc_8737	skill_cooking	cooking.loc	low	Barrel Tap; like cider barrels
+loc	8755	loc_8755	areas/area_tirannwn	tirannwn.loc	medium	near elf_village; placed tirannwn
+loc	8756	loc_8756	areas/area_tirannwn	tirannwn.loc	medium	near elf_village; placed tirannwn
+loc	8758	loc_8758	areas/area_tirannwn	tirannwn.loc	medium	near elf_village; placed tirannwn
+loc	8759	loc_8759	areas/area_tirannwn	tirannwn.loc	medium	near elf_village; placed tirannwn
+loc	8763	loc_8763	areas/area_tirannwn	tirannwn.loc	medium	near elf_village; placed tirannwn
+loc	8764	loc_8764	areas/area_tirannwn	tirannwn.loc	medium	near elf_village; placed tirannwn
+loc	8765	loc_8765	areas/area_tirannwn	tirannwn.loc	medium	near elf_village; placed tirannwn
+loc	8766	loc_8766	areas/area_tirannwn	tirannwn.loc	medium	near elf_village; placed tirannwn
+loc	8774	loc_8774	areas/area_tirannwn	tirannwn.loc	medium	near elf_village; placed tirannwn
+loc	8780	loc_8780	areas/area_tirannwn	tirannwn.loc	medium	near elf_village; placed tirannwn
+loc	8781	loc_8781	areas/area_tirannwn	tirannwn.loc	medium	near elf_village; placed tirannwn
+loc	8782	loc_8782	areas/area_tirannwn	tirannwn.loc	medium	near elf_village; placed tirannwn
+loc	8794	loc_8794	quests/quest_mourningsendparti	mourningsendparti.loc	medium	nro mourningsendparti; hideout rack
+loc	8795	loc_8795	quests/quest_mourningsendparti	mourningsendparti.loc	medium	nro mourningsendparti; hideout rack
+loc	8796	loc_8796	quests/quest_mourningsendparti	mourningsendparti.loc	medium	nro mourningsendparti; hideout rack
+loc	8797	loc_8797	quests/quest_mourningsendparti	mourningsendparti.loc	medium	nro mourningsendparti; hideout rack
+loc	8801	loc_8801	quests/quest_mourningsendparti	mourningsendparti.loc	low	near mourning_office_table; Grain sacks
+loc	8802	loc_8802	quests/quest_mourningsendparti	mourningsendparti.loc	low	near mourning_office_table; Grain sacks
+loc	8803	loc_8803	quests/quest_mourningsendparti	mourningsendparti.loc	low	near mourning_office_table; Grain sacks
+loc	8804	loc_8804	quests/quest_mourningsendparti	mourningsendparti.loc	low	near mourning_office_table; Grain sacks
+loc	8805	loc_8805	quests/quest_mourningsendparti	mourningsendparti.loc	low	near mourning_office_table; Grain sacks
+loc	8806	loc_8806	quests/quest_mourningsendparti	mourningsendparti.loc	low	near mourning_office_table; Grain sacks
+loc	8807	loc_8807	skill_cooking	cooking.loc	low	Apple Barrel; like cider barrels
+loc	8822	loc_8822	quests/quest_mourningsendparti	mourningsendparti.loc	low	near mourning_prisondoor
+loc	8823	loc_8823	quests/quest_mourningsendparti	mourningsendparti.loc	low	near mourning_prisondoor
+loc	8836	loc_8836	quests/quest_mourningsendpartii	mourningsendpartii.loc	medium	near mourning_ part II locs
+loc	8837	loc_8837	quests/quest_mourningsendpartii	mourningsendpartii.loc	medium	near mourning_ part II locs
+loc	8838	loc_8838	quests/quest_mourningsendpartii	mourningsendpartii.loc	medium	near mourning_ part II locs
+loc	8839	loc_8839	quests/quest_mourningsendpartii	mourningsendpartii.loc	medium	near mourning_ part II locs
+loc	8841	loc_8841	quests/quest_mourningsendpartii	mourningsendpartii.loc	medium	near mourning_ part II locs
+loc	8844	loc_8844	quests/quest_mourningsendpartii	mourningsendpartii.loc	medium	near mourning_ part II locs
+loc	8845	loc_8845	quests/quest_mourningsendpartii	mourningsendpartii.loc	medium	near mourning_ part II locs
+loc	8846	loc_8846	quests/quest_mourningsendpartii	mourningsendpartii.loc	medium	near mourning_ part II locs
+loc	8847	loc_8847	quests/quest_mourningsendpartii	mourningsendpartii.loc	medium	near mourning_ part II locs
+loc	8848	loc_8848	quests/quest_mourningsendpartii	mourningsendpartii.loc	medium	near mourning_ part II locs
+loc	8849	loc_8849	quests/quest_mourningsendpartii	mourningsendpartii.loc	medium	near mourning_ part II locs
+loc	8850	loc_8850	quests/quest_mourningsendpartii	mourningsendpartii.loc	medium	near mourning_ part II locs
+loc	8852	loc_8852	quests/quest_mourningsendpartii	mourningsendpartii.loc	medium	near mourning_ part II locs
+loc	8853	loc_8853	quests/quest_mourningsendpartii	mourningsendpartii.loc	medium	near mourning_ part II locs
+loc	8854	loc_8854	quests/quest_mourningsendpartii	mourningsendpartii.loc	medium	near mourning_ part II locs
+loc	8855	loc_8855	quests/quest_mourningsendpartii	mourningsendpartii.loc	medium	near mourning_ part II locs
+loc	8856	loc_8856	quests/quest_mourningsendpartii	mourningsendpartii.loc	medium	near mourning_ part II locs
+loc	8857	loc_8857	quests/quest_mourningsendpartii	mourningsendpartii.loc	medium	near mourning_ part II locs
+loc	8858	loc_8858	quests/quest_mourningsendpartii	mourningsendpartii.loc	medium	near mourning_ part II locs
+loc	8859	loc_8859	quests/quest_mourningsendpartii	mourningsendpartii.loc	medium	near mourning_ part II locs
+loc	8860	loc_8860	areas/area_keldagrim	keldagrim.loc	low	placed keldagrim; near mourning orchard
+loc	8875	loc_8875	skill_herblore	herblore.loc	medium	near vat_kelda_stout; placed keldagrim
+loc	8876	loc_8876	skill_herblore	herblore.loc	medium	near vat_kelda_stout; placed keldagrim
+loc	8877	loc_8877	quests/quest_forgettabletale	forgettabletale.loc	low	nro forgettabletale; kelda stout vat
+loc	8885	loc_8885	quests/quest_forgettabletale	forgettabletale.loc	medium	near forget_story_exit; nro forgettabletale
+loc	8905	loc_8905	quests/quest_forgettabletale	forgettabletale.loc	medium	near forget_/keldagrim_track_sub
+loc	8907	loc_8907	quests/quest_forgettabletale	forgettabletale.loc	medium	near forget_/keldagrim_track_sub
+loc	8909	loc_8909	quests/quest_forgettabletale	forgettabletale.loc	medium	near forget_/keldagrim_track_sub
+loc	8917	loc_8917	quests/quest_forgettabletale	forgettabletale.loc	medium	near forget_/keldagrim_track_sub
+loc	8919	loc_8919	quests/quest_forgettabletale	forgettabletale.loc	medium	near forget_/keldagrim_track_sub
+loc	8920	loc_8920	quests/quest_forgettabletale	forgettabletale.loc	medium	near forget_/keldagrim_track_sub
+loc	8922	loc_8922	quests/quest_forgettabletale	forgettabletale.loc	medium	near forget_/keldagrim_track_sub
+loc	8923	loc_8923	quests/quest_forgettabletale	forgettabletale.loc	medium	near forget_/keldagrim_track_sub
+loc	8926	loc_8926	areas/area_waterbirth_island	waterbirth_island.loc	medium	Viking Boat dagannoth sail; waterbirth
+loc	8928	loc_8928	areas/area_waterbirth_island	waterbirth_island.loc	low	placed waterbirth; near forget_train
+loc	8931	loc_8931	areas/area_waterbirth_island	waterbirth_island.loc	medium	near dagannoth_cave/seaweed; placed waterbirth
+loc	8932	loc_8932	areas/area_waterbirth_island	waterbirth_island.loc	medium	near dagannoth_cave/seaweed; placed waterbirth
+loc	8933	loc_8933	areas/area_waterbirth_island	waterbirth_island.loc	medium	near dagannoth_cave/seaweed; placed waterbirth
+loc	8935	loc_8935	areas/area_waterbirth_island	waterbirth_island.loc	medium	near dagannoth_cave/seaweed; placed waterbirth
+loc	8939	loc_8939	areas/area_waterbirth_island	waterbirth_island.loc	medium	near dagannoth_cave/seaweed; placed waterbirth
+loc	8940	loc_8940	areas/area_waterbirth_island	waterbirth_island.loc	medium	near dagannoth_cave/seaweed; placed waterbirth
+loc	8941	loc_8941	areas/area_waterbirth_island	waterbirth_island.loc	medium	near dagannoth_cave/seaweed; placed waterbirth
+loc	8944	loc_8944	areas/area_waterbirth_island	waterbirth_island.loc	medium	near dagannoth_cave/seaweed; placed waterbirth
+loc	8945	loc_8945	areas/area_waterbirth_island	waterbirth_island.loc	medium	near dagannoth_cave/seaweed; placed waterbirth
+loc	8946	loc_8946	areas/area_waterbirth_island	waterbirth_island.loc	medium	near dagannoth_cave/seaweed; placed waterbirth
+loc	8947	loc_8947	areas/area_waterbirth_island	waterbirth_island.loc	medium	near dagannoth_cave/seaweed; placed waterbirth
+loc	8948	loc_8948	areas/area_waterbirth_island	waterbirth_island.loc	medium	near dagannoth_cave/seaweed; placed waterbirth
+loc	8949	loc_8949	areas/area_waterbirth_island	waterbirth_island.loc	low	near dagannoth_cave; unplaced
+loc	8953	loc_8953	areas/area_waterbirth_island	waterbirth_island.loc	medium	near dagannoth_cave/seaweed; placed waterbirth
+loc	8957	loc_8957	areas/area_waterbirth_island	waterbirth_island.loc	medium	near dagannoth_cave/seaweed; placed waterbirth
+loc	8961	loc_8961	areas/area_waterbirth_island	waterbirth_island.loc	medium	near dagannoth_pressure; nro waterbirth
+loc	8962	loc_8962	areas/area_waterbirth_island	waterbirth_island.loc	medium	near dagannoth_pressure; nro waterbirth
+loc	8964	loc_8964	areas/area_waterbirth_island	waterbirth_island.loc	medium	near dagannoth_pressure; nro waterbirth
+loc	8965	loc_8965	areas/area_waterbirth_island	waterbirth_island.loc	medium	near dagannoth_pressure; nro waterbirth
+loc	8969	loc_8969	areas/area_waterbirth_island	waterbirth_island.loc	medium	near dagcave_invisible; placed waterbirth
+loc	8970	loc_8970	areas/area_waterbirth_island	waterbirth_island.loc	medium	near dagcave_invisible; placed waterbirth
+loc	8971	loc_8971	areas/area_waterbirth_island	waterbirth_island.loc	medium	near dagcave_invisible; placed waterbirth
+loc	8972	loc_8972	areas/area_waterbirth_island	waterbirth_island.loc	low	near dagcave_; unplaced cave scenery
+loc	8973	loc_8973	areas/area_waterbirth_island	waterbirth_island.loc	low	near dagcave_; unplaced cave scenery
+loc	8974	loc_8974	areas/area_waterbirth_island	waterbirth_island.loc	low	near dagcave_; unplaced cave scenery
+loc	8975	loc_8975	areas/area_waterbirth_island	waterbirth_island.loc	low	near dagcave_; unplaced cave scenery
+loc	8976	loc_8976	areas/area_waterbirth_island	waterbirth_island.loc	low	near dagcave_; unplaced cave scenery
+loc	8977	loc_8977	areas/area_waterbirth_island	waterbirth_island.loc	low	near dagcave_; unplaced cave scenery
+loc	8978	loc_8978	areas/area_waterbirth_island	waterbirth_island.loc	low	near dagcave_; unplaced cave scenery
+loc	8982	loc_8982	areas/area_waterbirth_island	waterbirth_island.loc	low	near dagcave_; unplaced cave scenery
+loc	8983	loc_8983	areas/area_waterbirth_island	waterbirth_island.loc	low	near dagcave_; unplaced cave scenery
+loc	8984	loc_8984	areas/area_waterbirth_island	waterbirth_island.loc	low	near dagcave_; unplaced cave scenery
+loc	8986	loc_8986	skill_fishing	fishing.loc	low	Fishing spot Net; skill resource
+loc	8987	loc_8987	macro_evil_bob_island	macro_evil_bob_island.loc	low	near macro_evil_bob; portal
+loc	8990	loc_8990	quests/quest_mourningsendparti	mourningsendparti.loc	low	near mourning_office_ch; Appendage
+loc	8991	loc_8991	quests/quest_mourningsendparti	mourningsendparti.loc	low	near mourning_office_ch; Appendage
+loc	8992	loc_8992	quests/quest_mourningsendparti	mourningsendparti.loc	low	near mourning_office_ch; Appendage
+loc	8993	loc_8993	quests/quest_mourningsendparti	mourningsendparti.loc	low	near mourning_office_ch; Appendage
+loc	8994	loc_8994	quests/quest_mourningsendparti	mourningsendparti.loc	low	near mourning_office_ch; Appendage
+loc	8995	loc_8995	quests/quest_mourningsendparti	mourningsendparti.loc	low	near mourning_office_ch; Appendage
+loc	8996	loc_8996	quests/quest_mourningsendparti	mourningsendparti.loc	low	near mourning_office_ch; Appendage
+loc	8997	loc_8997	quests/quest_mourningsendparti	mourningsendparti.loc	low	near mourning_office_ch; Appendage
+loc	8998	loc_8998	quests/quest_mourningsendparti	mourningsendparti.loc	low	near mourning_office_ch; Appendage
+loc	8999	loc_8999	quests/quest_mourningsendparti	mourningsendparti.loc	low	near mourning_office_ch; Appendage
+loc	9000	loc_9000	quests/quest_mourningsendparti	mourningsendparti.loc	low	near mourning_office_ch; Appendage
+loc	9001	loc_9001	quests/quest_mourningsendparti	mourningsendparti.loc	low	near mourning_office_ch; Appendage
+loc	9002	loc_9002	quests/quest_mourningsendparti	mourningsendparti.loc	low	near mourning_office_ch; Appendage
+loc	9003	loc_9003	quests/quest_mourningsendparti	mourningsendparti.loc	low	near mourning_office_ch; Appendage
+loc	9004	loc_9004	quests/quest_mourningsendparti	mourningsendparti.loc	low	near mourning_office_ch; Appendage
+loc	9005	loc_9005	quests/quest_mourningsendparti	mourningsendparti.loc	low	near mourning_office_ch; Appendage
+loc	9006	loc_9006	minigames/game_mortton	mortton.loc	medium	Funeral Pyre; nro game_mortton
+loc	9007	loc_9007	minigames/game_mortton	mortton.loc	medium	Funeral Pyre; nro game_mortton
+loc	9034	loc_9034	skill_woodcutting	woodcutting.loc	medium	Mahogany/Teak Chop down
+loc	9036	loc_9036	skill_woodcutting	woodcutting.loc	medium	Mahogany/Teak Chop down
+loc	9042	loc_9042	quests/quest_tbwt	tbwt.loc	medium	near tbwcu_bamboo_door
+loc	9043	loc_9043	quests/quest_tbwt	tbwt.loc	medium	near tbwcu_bamboo_door
+loc	9057	loc_9057	skill_farming	farming.loc	high	goutweed dead; nro skill_farming
+loc	9065	loc_9065	areas/area_alkharid	alkharid.loc	medium	near roguetrader_ali; placed alkharid
+loc	9067	loc_9067	areas/area_alkharid	alkharid.loc	medium	near roguetrader_ali; placed alkharid
+loc	9069	loc_9069	areas/area_alkharid	alkharid.loc	medium	near roguetrader_ali; placed alkharid
+loc	9079	loc_9079	areas/area_desert	desert.loc	medium	Dyed fabric; placed desert
+loc	9081	loc_9081	areas/area_desert	desert.loc	medium	Dyed fabric; placed desert
+loc	9083	loc_9083	quests/quest_thefeud	thefeud.loc	low	Dye Pots near feud_clothes
+loc	9092	loc_9092	minigames/minigame_blastfurnace	blastfurnace.loc	medium	near blast_furnace_ locs
+loc	9109	loc_9109	minigames/minigame_blastfurnace	blastfurnace.loc	medium	near blast_furnace_ locs
+loc	9110	loc_9110	minigames/minigame_blastfurnace	blastfurnace.loc	medium	near blast_furnace_ locs
+loc	9111	loc_9111	minigames/minigame_blastfurnace	blastfurnace.loc	medium	near blast_furnace_ locs
+loc	9112	loc_9112	minigames/minigame_blastfurnace	blastfurnace.loc	medium	near blast_furnace_ locs
+loc	9113	loc_9113	minigames/minigame_blastfurnace	blastfurnace.loc	medium	near blast_furnace_ locs
+loc	9114	loc_9114	minigames/minigame_blastfurnace	blastfurnace.loc	medium	near blast_furnace_ locs

@@ -26,7 +26,7 @@
  *              tiles, or Instance-relative to the Template square's
  *              south-west tile, for a path that plays inside a runtime map
  *              instance); Wrap in a cutscene frame (the proc fades, locks
- *              and unlocks as general/scripts/cutscene_frame.rs2
+ *              and unlocks as general/osrs243/cutscene_frame.rs2
  *              prescribes); Show the path in the World
  *   Script     the proc as Copy script will put it on the clipboard, in a
  *              read-only view; Send to play client: the path played on the

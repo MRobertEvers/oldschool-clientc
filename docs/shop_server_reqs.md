@@ -1,7 +1,7 @@
 # `shopmain`/`shopside` (300/301): what the server owes
 
 > **Layout note (2026-12-15).** Parts of this page predate the current content layout: every
-> record is now authored whole in one home under `server/scripts/<rev>/<area or feature>/configs/`,
+> record is now authored whole in one home under `scripts/<area or feature>/<rev>/`,
 > named by `pack/<world>/<type>.packsources` (docs/PACK_REVCONFIG.md, "The content layout as it is").
 > Where it names a `configs/<rev>/all.<type>` export, a `*.generated.<type>` layer or a tracked
 > `_unpack`, read the record in its home; a server-only param is a `server_param=` line.
@@ -170,7 +170,7 @@ load-bearing**, don't port it blind.
 > nine-op variant of the same thing.
 >
 > So shopside's sell ladder is not something to re-decompile for: **the op text
-> is the server's to choose.** `server/scripts/osrs243/shop/scripts/shop.rs2` passes
+> is the server's to choose.** `scripts/shop/osrs243/shop.rs2` passes
 > Value / Sell 1 / Sell 5 / Sell 10 — LostCity's `shop_template_side.if` ladder
 > verbatim — and binds `[if_button1..4,shopside:items]` to match.
 >
@@ -263,9 +263,9 @@ anywhere in the interface or the container.
 | Buy-op handler keyed on (op index, `%varbit6348` mode, slot) | op1/op6 change meaning with the client's quantity-mode varbit; index alone is ambiguous | **not implemented** |
 | Custom "Buy X" prompt + remembered-obj threading | op9 and `shop_main_init`'s `$int1`/`$int2` need session state (which obj, what amount) | **not implemented**; likely reuses `P_COUNTDIALOG` (already built for bank) |
 | Sell-op handler on shopside's `items` grid | Corpus gap (§2, §3) — shopside's own script isn't in this decompile; re-decompile before scoping precisely | **not implemented**, exact op shape unconfirmed |
-| A `.varp` overlay declaring `bank_closing` (backs `shop_quantity`) `transmit=yes` | Without it the quantity-mode selector resets every session; any write must be read-modify-write since the varp is shared with bank's own bit ranges | **not declared** anywhere — `server/scripts/osrs243/interface_bank/configs/bank.varp` doesn't mention it |
+| A `.varp` overlay declaring `bank_closing` (backs `shop_quantity`) `transmit=yes` | Without it the quantity-mode selector resets every session; any write must be read-modify-write since the varp is shared with bank's own bit ranges | **not declared** anywhere — `scripts/interface_bank/osrs243/bank.varp` doesn't mention it |
 | Restock-over-time mechanism | LostCity ticks stock back toward a baseline every world tick (§6) | **not implemented** — no restock concept exists in ToriRSServer at all |
-| `[opnpc]` triggers that call an actual `openshop` | Currently stubbed on purpose: `generalshopkeeper1`'s op3 just says "I've nothing to trade just now" (`areas/area_lumbridge/scripts/tutors.rs2`); `bob.rs2` states outright the shop container/`oc_cost`/`oc_param` machinery doesn't exist yet | **stubbed, acknowledged in-content** |
+| `[opnpc]` triggers that call an actual `openshop` | Currently stubbed on purpose: `generalshopkeeper1`'s op3 just says "I've nothing to trade just now" (`areas/area_lumbridge/osrs243/tutors.rs2`); `bob.rs2` states outright the shop container/`oc_cost`/`oc_param` machinery doesn't exist yet | **stubbed, acknowledged in-content** |
 
 ---
 

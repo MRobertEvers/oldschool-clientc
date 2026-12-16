@@ -41,7 +41,7 @@
   path-independent (1b52abbb03): editor path + another path in the world's tree. Expected to FAIL until PK10.
 - Where the editor / editor server give replaces/ (or a mirrored path) a meaning today (NOT changed):
   * src/editor/editor_host_local.c cfg_base_files (~1880-1940): a world's save of a revision-home record writes
-    the world's WHOLE copy at server/scripts/<world>/replaces/<path below server/scripts/<rev>/> (whole_copy);
+    the world's WHOLE copy at server/scripts/<world>/replaces/<path below scripts/<feature>/<rev>/> (whole_copy);
     cfg_world_own (~1846): configs/<world>/ or replaces/ = the world's own record file.
   * editor_host_local.c list_note_file (~818-900): a created replaces/ file takes the official file's list
     line (mirrored path server/scripts/<rev>/<rest>) with `// official-hash <h> of <official>`; its removal gives
@@ -50,7 +50,7 @@
   * src/editor/panels/edpanel_record.c:~565: layer label "in <world>'s copy of <file>".
   * src/torirsmaped/torirs_maped_links.c: arrows (official -> copy) from list lines under /replaces/ (~360-420,
     official-hash read), LinksOfficialChanged (~1521, "changed upstream": official hash vs now), LinksPlanCopy /
-    Make copy (~1590-1600 writes server/scripts/<world>/replaces/<p>), the world's first feature folder skips
+    Make copy (~1590-1600 writes scripts/<p>/<world>), the world's first feature folder skips
     replaces (~1452-1461), the copy label "<world>'s copy under replaces/" (~649), compile sets (~329).
     torirs_maped_links.h:32,70,303-305,510,539.
   * src/agent/agent_verbs_links.c:661 (Make copy verb text); edpanel_triggers.c:4848 (tooltip).

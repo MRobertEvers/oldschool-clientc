@@ -1,251 +1,251 @@
 type	id	name	home_folder	home_file	confidence	reason
-varp	3278	varp_league_reusable_protected_1	minigames/minigame_leagues	configs/leagues.varp	high	stem league
-varp	3279	varp_league_reusable_protected_2	minigames/minigame_leagues	configs/leagues.varp	high	stem league
-varp	3280	varp_league_reusable_protected_3	minigames/minigame_leagues	configs/leagues.varp	high	stem league
-varp	3281	varp_league_reusable_protected_4	minigames/minigame_leagues	configs/leagues.varp	high	stem league
-varp	3282	varp_league_reusable_protected_5	minigames/minigame_leagues	configs/leagues.varp	high	stem league
-varp	3283	varp_league_reusable_protected_6	minigames/minigame_leagues	configs/leagues.varp	high	stem league
-varp	3284	varp_league_reusable_protected_7	minigames/minigame_leagues	configs/leagues.varp	high	stem league
-varp	3285	varp_league_reusable_protected_8	minigames/minigame_leagues	configs/leagues.varp	high	stem league
-varp	3286	varp_league_reusable_protected_9	minigames/minigame_leagues	configs/leagues.varp	high	stem league
-varp	3287	varp_league_reusable_protected_10	minigames/minigame_leagues	configs/leagues.varp	high	stem league
-varp	3288	varp_league_reusable_protected_11	minigames/minigame_leagues	configs/leagues.varp	high	stem league
-varp	3289	varp_league_reusable_protected_12	minigames/minigame_leagues	configs/leagues.varp	high	stem league
-varp	3290	varp_league_reusable_protected_13	minigames/minigame_leagues	configs/leagues.varp	high	stem league
-varp	3291	varp_league_reusable_protected_14	minigames/minigame_leagues	configs/leagues.varp	high	stem league
-varp	3292	varp_league_reusable_protected_15	minigames/minigame_leagues	configs/leagues.varp	high	stem league
-varp	3293	varp_league_reusable_protected_16	minigames/minigame_leagues	configs/leagues.varp	high	stem league
-varp	3294	varp_league_reusable_protected_17	minigames/minigame_leagues	configs/leagues.varp	high	stem league
-varp	3295	varp_league_reusable_protected_18	minigames/minigame_leagues	configs/leagues.varp	high	stem league
-varp	3296	varp_league_reusable_protected_19	minigames/minigame_leagues	configs/leagues.varp	high	stem league
-varp	3297	varp_league_reusable_protected_20	minigames/minigame_leagues	configs/leagues.varp	high	stem league
-varp	3298	varp_league_reusable_protected_21	minigames/minigame_leagues	configs/leagues.varp	high	stem league
-varp	3299	varp_league_reusable_protected_22	minigames/minigame_leagues	configs/leagues.varp	high	stem league
-varp	3300	varp_league_reusable_protected_23	minigames/minigame_leagues	configs/leagues.varp	high	stem league
-varp	3301	varp_league_reusable_protected_24	minigames/minigame_leagues	configs/leagues.varp	high	stem league
-varp	3302	varp_league_reusable_protected_25	minigames/minigame_leagues	configs/leagues.varp	high	stem league
-varp	3303	varp_league_reusable_protected_26	minigames/minigame_leagues	configs/leagues.varp	high	stem league
-varp	3304	varp_league_reusable_protected_27	minigames/minigame_leagues	configs/leagues.varp	high	stem league
-varp	3305	varp_league_reusable_protected_28	minigames/minigame_leagues	configs/leagues.varp	high	stem league
-varp	3306	varp_league_reusable_protected_29	minigames/minigame_leagues	configs/leagues.varp	high	stem league
-varp	3307	varp_league_reusable_protected_30	minigames/minigame_leagues	configs/leagues.varp	high	stem league
-varp	3308	varp_league_reusable_protected_31	minigames/minigame_leagues	configs/leagues.varp	high	stem league
-varp	3309	varp_league_reusable_protected_32	minigames/minigame_leagues	configs/leagues.varp	high	stem league
-varp	3323	varp_league_reusable_protected_46	minigames/minigame_leagues	configs/leagues.varp	high	stem league
-varp	3324	varp_league_reusable_protected_47	minigames/minigame_leagues	configs/leagues.varp	high	stem league
-varp	4034	varp_league_reusable_protected_obj	minigames/minigame_leagues	configs/leagues.varp	high	stem league
-varp	2639	varp_league_rewards	minigames/minigame_leagues	configs/leagues.varp	high	stem league
-varp	2611	varp_league_temp	minigames/minigame_leagues	configs/leagues.varp	high	stem league
-varp	2806	varp_league_temp_noprotect	minigames/minigame_leagues	configs/leagues.varp	high	stem league
-varp	4031	varp_league_temp_noprotect_extra	minigames/minigame_leagues	configs/leagues.varp	high	stem league
-varp	3325	varp_league_temp_reusable_protected_1	minigames/minigame_leagues	configs/leagues.varp	high	stem league
-varp	3326	varp_league_temp_reusable_protected_2	minigames/minigame_leagues	configs/leagues.varp	high	stem league
-varp	3327	varp_league_temp_reusable_protected_3	minigames/minigame_leagues	configs/leagues.varp	high	stem league
-varp	3328	varp_league_temp_reusable_protected_4	minigames/minigame_leagues	configs/leagues.varp	high	stem league
-varp	3329	varp_league_temp_reusable_protected_5	minigames/minigame_leagues	configs/leagues.varp	high	stem league
-varp	3330	varp_league_temp_reusable_protected_6	minigames/minigame_leagues	configs/leagues.varp	high	stem league
-varp	3331	varp_league_temp_reusable_protected_7	minigames/minigame_leagues	configs/leagues.varp	high	stem league
-varp	3332	varp_league_temp_reusable_protected_8	minigames/minigame_leagues	configs/leagues.varp	high	stem league
-varp	3333	varp_league_temp_reusable_protected_9	minigames/minigame_leagues	configs/leagues.varp	high	stem league
-varp	3334	varp_league_temp_reusable_protected_10	minigames/minigame_leagues	configs/leagues.varp	high	stem league
-varp	3335	varp_league_temp_reusable_protected_11	minigames/minigame_leagues	configs/leagues.varp	high	stem league
-varp	3336	varp_league_temp_reusable_protected_12	minigames/minigame_leagues	configs/leagues.varp	high	stem league
-varp	3337	varp_league_temp_reusable_protected_13	minigames/minigame_leagues	configs/leagues.varp	high	stem league
-varp	3338	varp_league_temp_reusable_protected_14	minigames/minigame_leagues	configs/leagues.varp	high	stem league
-varp	2804	varp_league_trailblazer_general	minigames/minigame_leagues	configs/leagues.varp	high	stem league
-varp	2772	varp_league_trailblazer_points	minigames/minigame_leagues	configs/leagues.varp	high	stem league
-varp	4032	varp_league_trailblazer_reloaded_points	minigames/minigame_leagues	configs/leagues.varp	high	stem league
-varp	4059	varp_league_trailblazer_reloaded_rewards	minigames/minigame_leagues	configs/leagues.varp	high	stem league
-varp	2771	varp_league_twisted_points	minigames/minigame_leagues	configs/leagues.varp	high	stem league
-varp	4594	varp_leagues_5_relic_int	minigames/minigame_leagues	configs/leagues.varp	high	stem league
-varp	5459	varp_levelup_lists_a	levelup	configs/levelup.varp	high	stem levelup; existing folder
-varp	5460	varp_levelup_lists_b	levelup	configs/levelup.varp	high	stem levelup; existing folder
-varp	5461	varp_levelup_lists_c	levelup	configs/levelup.varp	high	stem levelup; existing folder
-varp	5462	varp_levelup_lists_d	levelup	configs/levelup.varp	high	stem levelup; existing folder
-varp	3941	varp_leviathan	bosses/boss_dt2	configs/dt2.varp	medium	Leviathan is a DT2 boss
+varp	3278	varp_league_reusable_protected_1	minigames/minigame_leagues	leagues.varp	high	stem league
+varp	3279	varp_league_reusable_protected_2	minigames/minigame_leagues	leagues.varp	high	stem league
+varp	3280	varp_league_reusable_protected_3	minigames/minigame_leagues	leagues.varp	high	stem league
+varp	3281	varp_league_reusable_protected_4	minigames/minigame_leagues	leagues.varp	high	stem league
+varp	3282	varp_league_reusable_protected_5	minigames/minigame_leagues	leagues.varp	high	stem league
+varp	3283	varp_league_reusable_protected_6	minigames/minigame_leagues	leagues.varp	high	stem league
+varp	3284	varp_league_reusable_protected_7	minigames/minigame_leagues	leagues.varp	high	stem league
+varp	3285	varp_league_reusable_protected_8	minigames/minigame_leagues	leagues.varp	high	stem league
+varp	3286	varp_league_reusable_protected_9	minigames/minigame_leagues	leagues.varp	high	stem league
+varp	3287	varp_league_reusable_protected_10	minigames/minigame_leagues	leagues.varp	high	stem league
+varp	3288	varp_league_reusable_protected_11	minigames/minigame_leagues	leagues.varp	high	stem league
+varp	3289	varp_league_reusable_protected_12	minigames/minigame_leagues	leagues.varp	high	stem league
+varp	3290	varp_league_reusable_protected_13	minigames/minigame_leagues	leagues.varp	high	stem league
+varp	3291	varp_league_reusable_protected_14	minigames/minigame_leagues	leagues.varp	high	stem league
+varp	3292	varp_league_reusable_protected_15	minigames/minigame_leagues	leagues.varp	high	stem league
+varp	3293	varp_league_reusable_protected_16	minigames/minigame_leagues	leagues.varp	high	stem league
+varp	3294	varp_league_reusable_protected_17	minigames/minigame_leagues	leagues.varp	high	stem league
+varp	3295	varp_league_reusable_protected_18	minigames/minigame_leagues	leagues.varp	high	stem league
+varp	3296	varp_league_reusable_protected_19	minigames/minigame_leagues	leagues.varp	high	stem league
+varp	3297	varp_league_reusable_protected_20	minigames/minigame_leagues	leagues.varp	high	stem league
+varp	3298	varp_league_reusable_protected_21	minigames/minigame_leagues	leagues.varp	high	stem league
+varp	3299	varp_league_reusable_protected_22	minigames/minigame_leagues	leagues.varp	high	stem league
+varp	3300	varp_league_reusable_protected_23	minigames/minigame_leagues	leagues.varp	high	stem league
+varp	3301	varp_league_reusable_protected_24	minigames/minigame_leagues	leagues.varp	high	stem league
+varp	3302	varp_league_reusable_protected_25	minigames/minigame_leagues	leagues.varp	high	stem league
+varp	3303	varp_league_reusable_protected_26	minigames/minigame_leagues	leagues.varp	high	stem league
+varp	3304	varp_league_reusable_protected_27	minigames/minigame_leagues	leagues.varp	high	stem league
+varp	3305	varp_league_reusable_protected_28	minigames/minigame_leagues	leagues.varp	high	stem league
+varp	3306	varp_league_reusable_protected_29	minigames/minigame_leagues	leagues.varp	high	stem league
+varp	3307	varp_league_reusable_protected_30	minigames/minigame_leagues	leagues.varp	high	stem league
+varp	3308	varp_league_reusable_protected_31	minigames/minigame_leagues	leagues.varp	high	stem league
+varp	3309	varp_league_reusable_protected_32	minigames/minigame_leagues	leagues.varp	high	stem league
+varp	3323	varp_league_reusable_protected_46	minigames/minigame_leagues	leagues.varp	high	stem league
+varp	3324	varp_league_reusable_protected_47	minigames/minigame_leagues	leagues.varp	high	stem league
+varp	4034	varp_league_reusable_protected_obj	minigames/minigame_leagues	leagues.varp	high	stem league
+varp	2639	varp_league_rewards	minigames/minigame_leagues	leagues.varp	high	stem league
+varp	2611	varp_league_temp	minigames/minigame_leagues	leagues.varp	high	stem league
+varp	2806	varp_league_temp_noprotect	minigames/minigame_leagues	leagues.varp	high	stem league
+varp	4031	varp_league_temp_noprotect_extra	minigames/minigame_leagues	leagues.varp	high	stem league
+varp	3325	varp_league_temp_reusable_protected_1	minigames/minigame_leagues	leagues.varp	high	stem league
+varp	3326	varp_league_temp_reusable_protected_2	minigames/minigame_leagues	leagues.varp	high	stem league
+varp	3327	varp_league_temp_reusable_protected_3	minigames/minigame_leagues	leagues.varp	high	stem league
+varp	3328	varp_league_temp_reusable_protected_4	minigames/minigame_leagues	leagues.varp	high	stem league
+varp	3329	varp_league_temp_reusable_protected_5	minigames/minigame_leagues	leagues.varp	high	stem league
+varp	3330	varp_league_temp_reusable_protected_6	minigames/minigame_leagues	leagues.varp	high	stem league
+varp	3331	varp_league_temp_reusable_protected_7	minigames/minigame_leagues	leagues.varp	high	stem league
+varp	3332	varp_league_temp_reusable_protected_8	minigames/minigame_leagues	leagues.varp	high	stem league
+varp	3333	varp_league_temp_reusable_protected_9	minigames/minigame_leagues	leagues.varp	high	stem league
+varp	3334	varp_league_temp_reusable_protected_10	minigames/minigame_leagues	leagues.varp	high	stem league
+varp	3335	varp_league_temp_reusable_protected_11	minigames/minigame_leagues	leagues.varp	high	stem league
+varp	3336	varp_league_temp_reusable_protected_12	minigames/minigame_leagues	leagues.varp	high	stem league
+varp	3337	varp_league_temp_reusable_protected_13	minigames/minigame_leagues	leagues.varp	high	stem league
+varp	3338	varp_league_temp_reusable_protected_14	minigames/minigame_leagues	leagues.varp	high	stem league
+varp	2804	varp_league_trailblazer_general	minigames/minigame_leagues	leagues.varp	high	stem league
+varp	2772	varp_league_trailblazer_points	minigames/minigame_leagues	leagues.varp	high	stem league
+varp	4032	varp_league_trailblazer_reloaded_points	minigames/minigame_leagues	leagues.varp	high	stem league
+varp	4059	varp_league_trailblazer_reloaded_rewards	minigames/minigame_leagues	leagues.varp	high	stem league
+varp	2771	varp_league_twisted_points	minigames/minigame_leagues	leagues.varp	high	stem league
+varp	4594	varp_leagues_5_relic_int	minigames/minigame_leagues	leagues.varp	high	stem league
+varp	5459	varp_levelup_lists_a	levelup	levelup.varp	high	stem levelup; existing folder
+varp	5460	varp_levelup_lists_b	levelup	levelup.varp	high	stem levelup; existing folder
+varp	5461	varp_levelup_lists_c	levelup	levelup.varp	high	stem levelup; existing folder
+varp	5462	varp_levelup_lists_d	levelup	levelup.varp	high	stem levelup; existing folder
+varp	3941	varp_leviathan	bosses/boss_dt2	dt2.varp	medium	Leviathan is a DT2 boss
 varp	805	varp_macro_bee_pos_1	stay	-	medium	macro event under five records
 varp	696	varp_macro_digger_var	stay	-	medium	macro event under five records
 varp	697	varp_macro_digger_var_2	stay	-	medium	macro event under five records
 varp	698	varp_macro_digger_var_3	stay	-	medium	macro event under five records
 varp	699	varp_macro_digger_var_4	stay	-	medium	macro event under five records
 varp	6240	varp_mba_primary	stay	-	medium	unknown code mba; weak script hint
-varp	1668	varp_mcannon_data	cannon	configs/cannon.varp	high	stem mcannon; cannon
-varp	1416	varp_menagerie_contents2	general	configs/pets.varp	medium	pet menagerie and insurance; shared
-varp	4718	varp_menagerie_contents3	general	configs/pets.varp	medium	pet menagerie and insurance; shared
-varp	1340	varp_mm2_quest_temp	quests/quest_monkeymadnessii	configs/monkeymadnessii.varp	high	stem mm2
-varp	4422	varp_mm_lab_mixer	minigames/minigame_mastering_mixology	configs/mastering_mixology.varp	high	stem mm; declared folder
-varp	4423	varp_mm_lab_mixer_2	minigames/minigame_mastering_mixology	configs/mastering_mixology.varp	high	stem mm; declared folder
-varp	4424	varp_mm_lab_mixer_3	minigames/minigame_mastering_mixology	configs/mastering_mixology.varp	high	stem mm; declared folder
-varp	4486	varp_mm_lab_mixer_4	minigames/minigame_mastering_mixology	configs/mastering_mixology.varp	high	stem mm; declared folder
-varp	4421	varp_mm_lab_orders	minigames/minigame_mastering_mixology	configs/mastering_mixology.varp	high	stem mm; declared folder
-varp	4413	varp_mm_rewards_transmit	minigames/minigame_mastering_mixology	configs/mastering_mixology.varp	high	stem mm; declared folder
-varp	4412	varp_mm_rewards_varp_1	minigames/minigame_mastering_mixology	configs/mastering_mixology.varp	high	stem mm; declared folder
+varp	1668	varp_mcannon_data	cannon	cannon.varp	high	stem mcannon; cannon
+varp	1416	varp_menagerie_contents2	general	pets.varp	medium	pet menagerie and insurance; shared
+varp	4718	varp_menagerie_contents3	general	pets.varp	medium	pet menagerie and insurance; shared
+varp	1340	varp_mm2_quest_temp	quests/quest_monkeymadnessii	monkeymadnessii.varp	high	stem mm2
+varp	4422	varp_mm_lab_mixer	minigames/minigame_mastering_mixology	mastering_mixology.varp	high	stem mm; declared folder
+varp	4423	varp_mm_lab_mixer_2	minigames/minigame_mastering_mixology	mastering_mixology.varp	high	stem mm; declared folder
+varp	4424	varp_mm_lab_mixer_3	minigames/minigame_mastering_mixology	mastering_mixology.varp	high	stem mm; declared folder
+varp	4486	varp_mm_lab_mixer_4	minigames/minigame_mastering_mixology	mastering_mixology.varp	high	stem mm; declared folder
+varp	4421	varp_mm_lab_orders	minigames/minigame_mastering_mixology	mastering_mixology.varp	high	stem mm; declared folder
+varp	4413	varp_mm_rewards_transmit	minigames/minigame_mastering_mixology	mastering_mixology.varp	high	stem mm; declared folder
+varp	4412	varp_mm_rewards_varp_1	minigames/minigame_mastering_mixology	mastering_mixology.varp	high	stem mm; declared folder
 varp	2090	varp_molch_barriers	stay	-	medium	molch barriers; unclear area
-varp	2975	varp_music_current_id	interface_music	configs/music.varp	high	stem music
-varp	2978	varp_music_current_id_remembered	interface_music	configs/music.varp	high	stem music
-varp	3885	varp_music_last_track	interface_music	configs/music.varp	high	stem music
-varp	2979	varp_music_next_id_remembered	interface_music	configs/music.varp	high	stem music
-varp	3886	varp_music_override_track	interface_music	configs/music.varp	high	stem music
-varp	19	varp_musicloop	interface_music	configs/music.varp	high	stem music
-varp	5621	varp_myq6_ivandis_writings	quests/quest_bloodmoonrises	configs/bloodmoonrises.varp	high	stem myq6; declared
-varp	5620	varp_myq6_noprotect	quests/quest_bloodmoonrises	configs/bloodmoonrises.varp	high	stem myq6; declared
-varp	5619	varp_myq6_secondary	quests/quest_bloodmoonrises	configs/bloodmoonrises.varp	high	stem myq6; declared
-varp	3264	varp_nex_perm	areas/area_godwars	configs/godwars.varp	medium	Nex in God Wars
-varp	3150	varp_nightmare_killtime_4	bosses/boss_nightmare	configs/nightmare.varp	high	stem nightmare
-varp	2647	varp_nightmare_main	bosses/boss_nightmare	configs/nightmare.varp	high	stem nightmare
-varp	2648	varp_nightmare_temp	bosses/boss_nightmare	configs/nightmare.varp	high	stem nightmare
-varp	2656	varp_nightmare_totem_1_hud_info	bosses/boss_nightmare	configs/nightmare.varp	high	stem nightmare
-varp	2657	varp_nightmare_totem_1_hud_npc	bosses/boss_nightmare	configs/nightmare.varp	high	stem nightmare
-varp	2658	varp_nightmare_totem_2_hud_info	bosses/boss_nightmare	configs/nightmare.varp	high	stem nightmare
-varp	2659	varp_nightmare_totem_2_hud_npc	bosses/boss_nightmare	configs/nightmare.varp	high	stem nightmare
-varp	2660	varp_nightmare_totem_3_hud_info	bosses/boss_nightmare	configs/nightmare.varp	high	stem nightmare
-varp	2661	varp_nightmare_totem_3_hud_npc	bosses/boss_nightmare	configs/nightmare.varp	high	stem nightmare
-varp	2662	varp_nightmare_totem_4_hud_info	bosses/boss_nightmare	configs/nightmare.varp	high	stem nightmare
-varp	2663	varp_nightmare_totem_4_hud_npc	bosses/boss_nightmare	configs/nightmare.varp	high	stem nightmare
-varp	1065	varp_nzone_controller_uid	minigames/minigame_nightmarezone	configs/nightmarezone.varp	high	stem nzone
-varp	1066	varp_nzone_potion_1_2_3_4	minigames/minigame_nightmarezone	configs/nightmarezone.varp	high	stem nzone
-varp	1067	varp_nzone_potion_effects	minigames/minigame_nightmarezone	configs/nightmarezone.varp	high	stem nzone
+varp	2975	varp_music_current_id	interface_music	music.varp	high	stem music
+varp	2978	varp_music_current_id_remembered	interface_music	music.varp	high	stem music
+varp	3885	varp_music_last_track	interface_music	music.varp	high	stem music
+varp	2979	varp_music_next_id_remembered	interface_music	music.varp	high	stem music
+varp	3886	varp_music_override_track	interface_music	music.varp	high	stem music
+varp	19	varp_musicloop	interface_music	music.varp	high	stem music
+varp	5621	varp_myq6_ivandis_writings	quests/quest_bloodmoonrises	bloodmoonrises.varp	high	stem myq6; declared
+varp	5620	varp_myq6_noprotect	quests/quest_bloodmoonrises	bloodmoonrises.varp	high	stem myq6; declared
+varp	5619	varp_myq6_secondary	quests/quest_bloodmoonrises	bloodmoonrises.varp	high	stem myq6; declared
+varp	3264	varp_nex_perm	areas/area_godwars	godwars.varp	medium	Nex in God Wars
+varp	3150	varp_nightmare_killtime_4	bosses/boss_nightmare	nightmare.varp	high	stem nightmare
+varp	2647	varp_nightmare_main	bosses/boss_nightmare	nightmare.varp	high	stem nightmare
+varp	2648	varp_nightmare_temp	bosses/boss_nightmare	nightmare.varp	high	stem nightmare
+varp	2656	varp_nightmare_totem_1_hud_info	bosses/boss_nightmare	nightmare.varp	high	stem nightmare
+varp	2657	varp_nightmare_totem_1_hud_npc	bosses/boss_nightmare	nightmare.varp	high	stem nightmare
+varp	2658	varp_nightmare_totem_2_hud_info	bosses/boss_nightmare	nightmare.varp	high	stem nightmare
+varp	2659	varp_nightmare_totem_2_hud_npc	bosses/boss_nightmare	nightmare.varp	high	stem nightmare
+varp	2660	varp_nightmare_totem_3_hud_info	bosses/boss_nightmare	nightmare.varp	high	stem nightmare
+varp	2661	varp_nightmare_totem_3_hud_npc	bosses/boss_nightmare	nightmare.varp	high	stem nightmare
+varp	2662	varp_nightmare_totem_4_hud_info	bosses/boss_nightmare	nightmare.varp	high	stem nightmare
+varp	2663	varp_nightmare_totem_4_hud_npc	bosses/boss_nightmare	nightmare.varp	high	stem nightmare
+varp	1065	varp_nzone_controller_uid	minigames/minigame_nightmarezone	nightmarezone.varp	high	stem nzone
+varp	1066	varp_nzone_potion_1_2_3_4	minigames/minigame_nightmarezone	nightmarezone.varp	high	stem nzone
+varp	1067	varp_nzone_potion_effects	minigames/minigame_nightmarezone	nightmarezone.varp	high	stem nzone
 varp	1796	varp_oge	stay	-	medium	unknown code oge
-varp	665	varp_ogre_area_extra	quests/quest_chompybird	configs/quest_chompybird.varp	low	ogre spit roaster; chompy hunting
-varp	171	varp_option_chat	interface_settings_side	configs/settings_side.varp	high	stem option; settings
-varp	1074	varp_option_chatfilter_disabled	interface_settings_side	configs/settings_side.varp	high	stem option; settings
-varp	287	varp_option_pm	interface_settings_side	configs/settings_side.varp	high	stem option; settings
-varp	1734	varp_options_mobile	interface_settings_side	configs/settings_side.varp	high	stem option; settings
-varp	5396	varp_options_volumes_saved_desktop_1	interface_settings_side	configs/settings_side.varp	high	stem option; settings
-varp	5397	varp_options_volumes_saved_desktop_2	interface_settings_side	configs/settings_side.varp	high	stem option; settings
-varp	5398	varp_options_volumes_saved_mobile_1	interface_settings_side	configs/settings_side.varp	high	stem option; settings
-varp	5399	varp_options_volumes_saved_mobile_2	interface_settings_side	configs/settings_side.varp	high	stem option; settings
-varp	3770	varp_osb10_general	seasonal	configs/osb.varp	medium	anniversary event varps
-varp	3771	varp_osb10_post_general	seasonal	configs/osb.varp	medium	anniversary event varps
-varp	2902	varp_osb8_general	seasonal	configs/osb.varp	medium	anniversary event varps
-varp	3379	varp_osb9_general	seasonal	configs/osb.varp	medium	anniversary event varps
-varp	4	varp_ownedmcannon	cannon	configs/cannon.varp	high	stem mcannon; cannon
+varp	665	varp_ogre_area_extra	quests/quest_chompybird	quest_chompybird.varp	low	ogre spit roaster; chompy hunting
+varp	171	varp_option_chat	interface_settings_side	settings_side.varp	high	stem option; settings
+varp	1074	varp_option_chatfilter_disabled	interface_settings_side	settings_side.varp	high	stem option; settings
+varp	287	varp_option_pm	interface_settings_side	settings_side.varp	high	stem option; settings
+varp	1734	varp_options_mobile	interface_settings_side	settings_side.varp	high	stem option; settings
+varp	5396	varp_options_volumes_saved_desktop_1	interface_settings_side	settings_side.varp	high	stem option; settings
+varp	5397	varp_options_volumes_saved_desktop_2	interface_settings_side	settings_side.varp	high	stem option; settings
+varp	5398	varp_options_volumes_saved_mobile_1	interface_settings_side	settings_side.varp	high	stem option; settings
+varp	5399	varp_options_volumes_saved_mobile_2	interface_settings_side	settings_side.varp	high	stem option; settings
+varp	3770	varp_osb10_general	seasonal	osb.varp	medium	anniversary event varps
+varp	3771	varp_osb10_post_general	seasonal	osb.varp	medium	anniversary event varps
+varp	2902	varp_osb8_general	seasonal	osb.varp	medium	anniversary event varps
+varp	3379	varp_osb9_general	seasonal	osb.varp	medium	anniversary event varps
+varp	4	varp_ownedmcannon	cannon	cannon.varp	high	stem mcannon; cannon
 varp	1037	varp_pattern_varp	stay	-	medium	unknown pattern code
-varp	718	varp_pest_instance	minigames/minigame_pestcontrol	configs/pestcontrol.varp	medium	stem pest_instance
-varp	1417	varp_pet_insurance2	general	configs/pets.varp	medium	pet menagerie and insurance; shared
-varp	4719	varp_pet_insurance3	general	configs/pets.varp	medium	pet menagerie and insurance; shared
-varp	3444	varp_pet_insurance_perm_transmit	general	configs/pets.varp	medium	pet menagerie and insurance; shared
-varp	3420	varp_pharaohs_sceptre	minigames/minigame_pyramidplunder	configs/plunder.varp	medium	Pharaoh sceptre item
-varp	1075	varp_playertarget	player	configs/playertarget.varp	medium	player target; real
-varp	4157	varp_pmoon_boss_player_perm_transmit	quests/quest_perilousmoons	configs/perilousmoons.varp	high	stem pmoon
-varp	4153	varp_pmoon_boss_player_temp_transmit	quests/quest_perilousmoons	configs/perilousmoons.varp	high	stem pmoon
-varp	4154	varp_pmoon_boss_player_temp_transmit2	quests/quest_perilousmoons	configs/perilousmoons.varp	high	stem pmoon
-varp	4161	varp_pmoon_dungeon_temp_transmit	quests/quest_perilousmoons	configs/perilousmoons.varp	high	stem pmoon
-varp	3994	varp_pog_coin_display1_obj	quests/quest_pathofglouphrie	configs/pathofglouphrie.varp	medium	stem pog; coin puzzle
-varp	3995	varp_pog_coin_display2_1_obj	quests/quest_pathofglouphrie	configs/pathofglouphrie.varp	medium	stem pog; coin puzzle
-varp	3996	varp_pog_coin_display2_2_obj	quests/quest_pathofglouphrie	configs/pathofglouphrie.varp	medium	stem pog; coin puzzle
-varp	3997	varp_pog_coin_target1_1_obj	quests/quest_pathofglouphrie	configs/pathofglouphrie.varp	medium	stem pog; coin puzzle
-varp	3998	varp_pog_coin_target1_2_obj	quests/quest_pathofglouphrie	configs/pathofglouphrie.varp	medium	stem pog; coin puzzle
-varp	3999	varp_pog_coin_target2_obj	quests/quest_pathofglouphrie	configs/pathofglouphrie.varp	medium	stem pog; coin puzzle
-varp	5584	varp_poh_butler_cosmetics	skill_construction	configs/construction.varp	high	stem poh
-varp	4016	varp_poh_decor_1	skill_construction	configs/construction.varp	high	stem poh
-varp	2885	varp_poh_leaguehall_1	skill_construction	configs/construction.varp	high	stem poh
-varp	2886	varp_poh_leaguehall_2	skill_construction	configs/construction.varp	high	stem poh
-varp	1798	varp_poh_nexus_amulets	skill_construction	configs/construction.varp	high	stem poh
-varp	4495	varp_poh_noprotect	skill_construction	configs/construction.varp	high	stem poh
-varp	4268	varp_poh_pet_multiforms	general	configs/pets.varp	medium	pet menagerie and insurance; shared
-varp	783	varp_poh_scry_coord1	general	configs/pets.varp	medium	pet menagerie and insurance; shared
-varp	2675	varp_poh_scry_coord3	skill_construction	configs/construction.varp	high	stem poh
-varp	4451	varp_poh_scry_coord4	general	configs/pets.varp	medium	pet menagerie and insurance; shared
+varp	718	varp_pest_instance	minigames/minigame_pestcontrol	pestcontrol.varp	medium	stem pest_instance
+varp	1417	varp_pet_insurance2	general	pets.varp	medium	pet menagerie and insurance; shared
+varp	4719	varp_pet_insurance3	general	pets.varp	medium	pet menagerie and insurance; shared
+varp	3444	varp_pet_insurance_perm_transmit	general	pets.varp	medium	pet menagerie and insurance; shared
+varp	3420	varp_pharaohs_sceptre	minigames/minigame_pyramidplunder	plunder.varp	medium	Pharaoh sceptre item
+varp	1075	varp_playertarget	player	playertarget.varp	medium	player target; real
+varp	4157	varp_pmoon_boss_player_perm_transmit	quests/quest_perilousmoons	perilousmoons.varp	high	stem pmoon
+varp	4153	varp_pmoon_boss_player_temp_transmit	quests/quest_perilousmoons	perilousmoons.varp	high	stem pmoon
+varp	4154	varp_pmoon_boss_player_temp_transmit2	quests/quest_perilousmoons	perilousmoons.varp	high	stem pmoon
+varp	4161	varp_pmoon_dungeon_temp_transmit	quests/quest_perilousmoons	perilousmoons.varp	high	stem pmoon
+varp	3994	varp_pog_coin_display1_obj	quests/quest_pathofglouphrie	pathofglouphrie.varp	medium	stem pog; coin puzzle
+varp	3995	varp_pog_coin_display2_1_obj	quests/quest_pathofglouphrie	pathofglouphrie.varp	medium	stem pog; coin puzzle
+varp	3996	varp_pog_coin_display2_2_obj	quests/quest_pathofglouphrie	pathofglouphrie.varp	medium	stem pog; coin puzzle
+varp	3997	varp_pog_coin_target1_1_obj	quests/quest_pathofglouphrie	pathofglouphrie.varp	medium	stem pog; coin puzzle
+varp	3998	varp_pog_coin_target1_2_obj	quests/quest_pathofglouphrie	pathofglouphrie.varp	medium	stem pog; coin puzzle
+varp	3999	varp_pog_coin_target2_obj	quests/quest_pathofglouphrie	pathofglouphrie.varp	medium	stem pog; coin puzzle
+varp	5584	varp_poh_butler_cosmetics	skill_construction	construction.varp	high	stem poh
+varp	4016	varp_poh_decor_1	skill_construction	construction.varp	high	stem poh
+varp	2885	varp_poh_leaguehall_1	skill_construction	construction.varp	high	stem poh
+varp	2886	varp_poh_leaguehall_2	skill_construction	construction.varp	high	stem poh
+varp	1798	varp_poh_nexus_amulets	skill_construction	construction.varp	high	stem poh
+varp	4495	varp_poh_noprotect	skill_construction	construction.varp	high	stem poh
+varp	4268	varp_poh_pet_multiforms	general	pets.varp	medium	pet menagerie and insurance; shared
+varp	783	varp_poh_scry_coord1	general	pets.varp	medium	pet menagerie and insurance; shared
+varp	2675	varp_poh_scry_coord3	skill_construction	construction.varp	high	stem poh
+varp	4451	varp_poh_scry_coord4	general	pets.varp	medium	pet menagerie and insurance; shared
 varp	6262	varp_por_advanced_steppingstones_1	stay	-	medium	unknown code por
 varp	6263	varp_por_advanced_steppingstones_2	stay	-	medium	unknown code por
 varp	6258	varp_por_general_transmit	stay	-	medium	unknown code por
-varp	4928	varp_port_roberts_general	areas/area_port_roberts	configs/port_roberts.varp	high	stem port_roberts; declared
-varp	5586	varp_port_tasks_bounty_item_counter	sailing	configs/sailing.varp	medium	port bounty tasks
-varp	4272	varp_potionstore_base_var_1	skill_herblore	configs/herblore.varp	medium	potion storage and devices
-varp	4273	varp_potionstore_base_var_2	skill_herblore	configs/herblore.varp	medium	potion storage and devices
-varp	4274	varp_potionstore_base_var_3	skill_herblore	configs/herblore.varp	medium	potion storage and devices
-varp	4275	varp_potionstore_base_var_4	skill_herblore	configs/herblore.varp	medium	potion storage and devices
-varp	4276	varp_potionstore_base_var_5	skill_herblore	configs/herblore.varp	medium	potion storage and devices
-varp	4277	varp_potionstore_base_var_6	skill_herblore	configs/herblore.varp	medium	potion storage and devices
-varp	4278	varp_potionstore_favourite_1	skill_herblore	configs/herblore.varp	medium	potion storage and devices
-varp	4279	varp_potionstore_favourite_2	skill_herblore	configs/herblore.varp	medium	potion storage and devices
-varp	4280	varp_potionstore_favourite_3	skill_herblore	configs/herblore.varp	medium	potion storage and devices
-varp	4281	varp_potionstore_favourite_4	skill_herblore	configs/herblore.varp	medium	potion storage and devices
-varp	4282	varp_potionstore_favourite_5	skill_herblore	configs/herblore.varp	medium	potion storage and devices
-varp	4283	varp_potionstore_favourite_6	skill_herblore	configs/herblore.varp	medium	potion storage and devices
-varp	4284	varp_potionstore_favourite_7	skill_herblore	configs/herblore.varp	medium	potion storage and devices
-varp	4285	varp_potionstore_favourite_8	skill_herblore	configs/herblore.varp	medium	potion storage and devices
-varp	92	varp_prayer9	minigames/game_clanwars	configs/clanwars.varp	medium	varbits clanwars
-varp	93	varp_prayer10	minigames/game_clanwars	configs/clanwars.varp	medium	varbits clanwars
-varp	94	varp_prayer11	minigames/game_clanwars	configs/clanwars.varp	medium	varbits clanwars
-varp	95	varp_prayer12	minigames/game_clanwars	configs/clanwars.varp	medium	varbits clanwars
-varp	98	varp_prayer15	minigames/game_clanwars	configs/clanwars.varp	medium	varbits clanwars
-varp	864	varp_prayer20	general	configs/pets.varp	medium	pet menagerie and insurance; shared
-varp	866	varp_prayer22	general	configs/pets.varp	medium	pet menagerie and insurance; shared
-varp	4655	varp_prayer30	skill_prayer	configs/prayer.varp	high	stem prayer
-varp	5994	varp_prayer_allactive_alternate_0	skill_prayer	configs/prayer.varp	high	stem prayer
-varp	5995	varp_prayer_alternate_unlock_0	skill_prayer	configs/prayer.varp	high	stem prayer
-varp	3380	varp_prayer_general	skill_prayer	configs/prayer.varp	high	stem prayer
-varp	3782	varp_prayer_general2	skill_prayer	configs/prayer.varp	high	stem prayer
-varp	3780	varp_prayer_ruinous_0	skill_prayer	configs/prayer.varp	high	stem prayer
-varp	3781	varp_prayer_ruinous_1	skill_prayer	configs/prayer.varp	high	stem prayer
-varp	190	varp_prayguild	areas/monastery	configs/prayer_guild.varp	high	stem prayguild; monastery
-varp	4458	varp_prepot_device_loadout_0_slot_0_potion	skill_herblore	configs/herblore.varp	medium	potion storage and devices
-varp	4459	varp_prepot_device_loadout_0_slot_1_potion	skill_herblore	configs/herblore.varp	medium	potion storage and devices
-varp	4460	varp_prepot_device_loadout_0_slot_2_potion	skill_herblore	configs/herblore.varp	medium	potion storage and devices
-varp	4461	varp_prepot_device_loadout_0_slot_3_potion	skill_herblore	configs/herblore.varp	medium	potion storage and devices
-varp	4462	varp_prepot_device_loadout_0_slot_4_potion	skill_herblore	configs/herblore.varp	medium	potion storage and devices
-varp	4463	varp_prepot_device_loadout_1_slot_0_potion	skill_herblore	configs/herblore.varp	medium	potion storage and devices
-varp	4464	varp_prepot_device_loadout_1_slot_1_potion	skill_herblore	configs/herblore.varp	medium	potion storage and devices
-varp	4465	varp_prepot_device_loadout_1_slot_2_potion	skill_herblore	configs/herblore.varp	medium	potion storage and devices
-varp	4466	varp_prepot_device_loadout_1_slot_3_potion	skill_herblore	configs/herblore.varp	medium	potion storage and devices
-varp	4467	varp_prepot_device_loadout_1_slot_4_potion	skill_herblore	configs/herblore.varp	medium	potion storage and devices
-varp	4468	varp_prepot_device_loadout_2_slot_0_potion	skill_herblore	configs/herblore.varp	medium	potion storage and devices
-varp	4469	varp_prepot_device_loadout_2_slot_1_potion	skill_herblore	configs/herblore.varp	medium	potion storage and devices
-varp	4470	varp_prepot_device_loadout_2_slot_2_potion	skill_herblore	configs/herblore.varp	medium	potion storage and devices
-varp	4471	varp_prepot_device_loadout_2_slot_3_potion	skill_herblore	configs/herblore.varp	medium	potion storage and devices
-varp	4472	varp_prepot_device_loadout_2_slot_4_potion	skill_herblore	configs/herblore.varp	medium	potion storage and devices
-varp	4473	varp_prepot_device_loadout_3_slot_0_potion	skill_herblore	configs/herblore.varp	medium	potion storage and devices
-varp	4474	varp_prepot_device_loadout_3_slot_1_potion	skill_herblore	configs/herblore.varp	medium	potion storage and devices
-varp	4475	varp_prepot_device_loadout_3_slot_2_potion	skill_herblore	configs/herblore.varp	medium	potion storage and devices
-varp	4476	varp_prepot_device_loadout_3_slot_3_potion	skill_herblore	configs/herblore.varp	medium	potion storage and devices
-varp	4477	varp_prepot_device_loadout_3_slot_4_potion	skill_herblore	configs/herblore.varp	medium	potion storage and devices
-varp	4453	varp_prepot_device_loadouts_1	skill_herblore	configs/herblore.varp	medium	potion storage and devices
-varp	4454	varp_prepot_device_loadouts_2	skill_herblore	configs/herblore.varp	medium	potion storage and devices
-varp	4455	varp_prepot_device_loadouts_3	skill_herblore	configs/herblore.varp	medium	potion storage and devices
-varp	4456	varp_prepot_device_loadouts_4	skill_herblore	configs/herblore.varp	medium	potion storage and devices
-varp	4457	varp_prepot_device_loadouts_5	skill_herblore	configs/herblore.varp	medium	potion storage and devices
-varp	4219	varp_pride24	seasonal	configs/pride.varp	medium	pride event varps
-varp	3443	varp_pride22_main_varp	seasonal	configs/pride.varp	medium	pride event varps
-varp	3882	varp_pride23_general	seasonal	configs/pride.varp	medium	pride event varps
-varp	2340	varp_prif_transmit	areas/area_prifddinas	configs/prifddinas.varp	high	stem prif
-varp	3469	varp_pvpa_loadouts_00	minigames/game_pvparena	configs/pvparena.varp	high	stem pvpa; loadouts
-varp	3470	varp_pvpa_loadouts_01	minigames/game_pvparena	configs/pvparena.varp	high	stem pvpa; loadouts
-varp	3471	varp_pvpa_loadouts_02	minigames/game_pvparena	configs/pvparena.varp	high	stem pvpa; loadouts
-varp	3472	varp_pvpa_loadouts_03	minigames/game_pvparena	configs/pvparena.varp	high	stem pvpa; loadouts
-varp	3473	varp_pvpa_loadouts_04	minigames/game_pvparena	configs/pvparena.varp	high	stem pvpa; loadouts
-varp	3474	varp_pvpa_loadouts_05	minigames/game_pvparena	configs/pvparena.varp	high	stem pvpa; loadouts
-varp	3475	varp_pvpa_loadouts_06	minigames/game_pvparena	configs/pvparena.varp	high	stem pvpa; loadouts
-varp	3476	varp_pvpa_loadouts_07	minigames/game_pvparena	configs/pvparena.varp	high	stem pvpa; loadouts
-varp	3477	varp_pvpa_loadouts_08	minigames/game_pvparena	configs/pvparena.varp	high	stem pvpa; loadouts
-varp	3478	varp_pvpa_loadouts_09	minigames/game_pvparena	configs/pvparena.varp	high	stem pvpa; loadouts
-varp	3479	varp_pvpa_loadouts_10	minigames/game_pvparena	configs/pvparena.varp	high	stem pvpa; loadouts
-varp	3480	varp_pvpa_loadouts_11	minigames/game_pvparena	configs/pvparena.varp	high	stem pvpa; loadouts
-varp	3481	varp_pvpa_loadouts_12	minigames/game_pvparena	configs/pvparena.varp	high	stem pvpa; loadouts
-varp	3482	varp_pvpa_loadouts_13	minigames/game_pvparena	configs/pvparena.varp	high	stem pvpa; loadouts
-varp	3483	varp_pvpa_loadouts_14	minigames/game_pvparena	configs/pvparena.varp	high	stem pvpa; loadouts
-varp	3484	varp_pvpa_loadouts_15	minigames/game_pvparena	configs/pvparena.varp	high	stem pvpa; loadouts
-varp	3485	varp_pvpa_loadouts_16	minigames/game_pvparena	configs/pvparena.varp	high	stem pvpa; loadouts
-varp	3486	varp_pvpa_loadouts_17	minigames/game_pvparena	configs/pvparena.varp	high	stem pvpa; loadouts
-varp	3487	varp_pvpa_loadouts_18	minigames/game_pvparena	configs/pvparena.varp	high	stem pvpa; loadouts
-varp	3488	varp_pvpa_loadouts_19	minigames/game_pvparena	configs/pvparena.varp	high	stem pvpa; loadouts
-varp	3489	varp_pvpa_loadouts_20	minigames/game_pvparena	configs/pvparena.varp	high	stem pvpa; loadouts
-varp	3490	varp_pvpa_loadouts_21	minigames/game_pvparena	configs/pvparena.varp	high	stem pvpa; loadouts
-varp	3491	varp_pvpa_loadouts_22	minigames/game_pvparena	configs/pvparena.varp	high	stem pvpa; loadouts
-varp	3492	varp_pvpa_loadouts_23	minigames/game_pvparena	configs/pvparena.varp	high	stem pvpa; loadouts
-varp	3493	varp_pvpa_loadouts_24	minigames/game_pvparena	configs/pvparena.varp	high	stem pvpa; loadouts
-varp	3494	varp_pvpa_loadouts_25	minigames/game_pvparena	configs/pvparena.varp	high	stem pvpa; loadouts
-varp	3495	varp_pvpa_loadouts_26	minigames/game_pvparena	configs/pvparena.varp	high	stem pvpa; loadouts
-varp	3496	varp_pvpa_loadouts_27	minigames/game_pvparena	configs/pvparena.varp	high	stem pvpa; loadouts
-varp	3497	varp_pvpa_loadouts_28	minigames/game_pvparena	configs/pvparena.varp	high	stem pvpa; loadouts
-varp	3498	varp_pvpa_loadouts_29	minigames/game_pvparena	configs/pvparena.varp	high	stem pvpa; loadouts
-varp	3499	varp_pvpa_loadouts_30	minigames/game_pvparena	configs/pvparena.varp	high	stem pvpa; loadouts
-varp	3500	varp_pvpa_loadouts_31	minigames/game_pvparena	configs/pvparena.varp	high	stem pvpa; loadouts
-varp	3501	varp_pvpa_loadouts_32	minigames/game_pvparena	configs/pvparena.varp	high	stem pvpa; loadouts
-varp	3502	varp_pvpa_loadouts_33	minigames/game_pvparena	configs/pvparena.varp	high	stem pvpa; loadouts
-varp	3503	varp_pvpa_loadouts_34	minigames/game_pvparena	configs/pvparena.varp	high	stem pvpa; loadouts
-varp	3504	varp_pvpa_loadouts_35	minigames/game_pvparena	configs/pvparena.varp	high	stem pvpa; loadouts
-varp	3505	varp_pvpa_loadouts_36	minigames/game_pvparena	configs/pvparena.varp	high	stem pvpa; loadouts
-varp	3506	varp_pvpa_loadouts_37	minigames/game_pvparena	configs/pvparena.varp	high	stem pvpa; loadouts
-varp	3507	varp_pvpa_loadouts_38	minigames/game_pvparena	configs/pvparena.varp	high	stem pvpa; loadouts
+varp	4928	varp_port_roberts_general	areas/area_port_roberts	port_roberts.varp	high	stem port_roberts; declared
+varp	5586	varp_port_tasks_bounty_item_counter	sailing	sailing.varp	medium	port bounty tasks
+varp	4272	varp_potionstore_base_var_1	skill_herblore	herblore.varp	medium	potion storage and devices
+varp	4273	varp_potionstore_base_var_2	skill_herblore	herblore.varp	medium	potion storage and devices
+varp	4274	varp_potionstore_base_var_3	skill_herblore	herblore.varp	medium	potion storage and devices
+varp	4275	varp_potionstore_base_var_4	skill_herblore	herblore.varp	medium	potion storage and devices
+varp	4276	varp_potionstore_base_var_5	skill_herblore	herblore.varp	medium	potion storage and devices
+varp	4277	varp_potionstore_base_var_6	skill_herblore	herblore.varp	medium	potion storage and devices
+varp	4278	varp_potionstore_favourite_1	skill_herblore	herblore.varp	medium	potion storage and devices
+varp	4279	varp_potionstore_favourite_2	skill_herblore	herblore.varp	medium	potion storage and devices
+varp	4280	varp_potionstore_favourite_3	skill_herblore	herblore.varp	medium	potion storage and devices
+varp	4281	varp_potionstore_favourite_4	skill_herblore	herblore.varp	medium	potion storage and devices
+varp	4282	varp_potionstore_favourite_5	skill_herblore	herblore.varp	medium	potion storage and devices
+varp	4283	varp_potionstore_favourite_6	skill_herblore	herblore.varp	medium	potion storage and devices
+varp	4284	varp_potionstore_favourite_7	skill_herblore	herblore.varp	medium	potion storage and devices
+varp	4285	varp_potionstore_favourite_8	skill_herblore	herblore.varp	medium	potion storage and devices
+varp	92	varp_prayer9	minigames/game_clanwars	clanwars.varp	medium	varbits clanwars
+varp	93	varp_prayer10	minigames/game_clanwars	clanwars.varp	medium	varbits clanwars
+varp	94	varp_prayer11	minigames/game_clanwars	clanwars.varp	medium	varbits clanwars
+varp	95	varp_prayer12	minigames/game_clanwars	clanwars.varp	medium	varbits clanwars
+varp	98	varp_prayer15	minigames/game_clanwars	clanwars.varp	medium	varbits clanwars
+varp	864	varp_prayer20	general	pets.varp	medium	pet menagerie and insurance; shared
+varp	866	varp_prayer22	general	pets.varp	medium	pet menagerie and insurance; shared
+varp	4655	varp_prayer30	skill_prayer	prayer.varp	high	stem prayer
+varp	5994	varp_prayer_allactive_alternate_0	skill_prayer	prayer.varp	high	stem prayer
+varp	5995	varp_prayer_alternate_unlock_0	skill_prayer	prayer.varp	high	stem prayer
+varp	3380	varp_prayer_general	skill_prayer	prayer.varp	high	stem prayer
+varp	3782	varp_prayer_general2	skill_prayer	prayer.varp	high	stem prayer
+varp	3780	varp_prayer_ruinous_0	skill_prayer	prayer.varp	high	stem prayer
+varp	3781	varp_prayer_ruinous_1	skill_prayer	prayer.varp	high	stem prayer
+varp	190	varp_prayguild	areas/monastery	prayer_guild.varp	high	stem prayguild; monastery
+varp	4458	varp_prepot_device_loadout_0_slot_0_potion	skill_herblore	herblore.varp	medium	potion storage and devices
+varp	4459	varp_prepot_device_loadout_0_slot_1_potion	skill_herblore	herblore.varp	medium	potion storage and devices
+varp	4460	varp_prepot_device_loadout_0_slot_2_potion	skill_herblore	herblore.varp	medium	potion storage and devices
+varp	4461	varp_prepot_device_loadout_0_slot_3_potion	skill_herblore	herblore.varp	medium	potion storage and devices
+varp	4462	varp_prepot_device_loadout_0_slot_4_potion	skill_herblore	herblore.varp	medium	potion storage and devices
+varp	4463	varp_prepot_device_loadout_1_slot_0_potion	skill_herblore	herblore.varp	medium	potion storage and devices
+varp	4464	varp_prepot_device_loadout_1_slot_1_potion	skill_herblore	herblore.varp	medium	potion storage and devices
+varp	4465	varp_prepot_device_loadout_1_slot_2_potion	skill_herblore	herblore.varp	medium	potion storage and devices
+varp	4466	varp_prepot_device_loadout_1_slot_3_potion	skill_herblore	herblore.varp	medium	potion storage and devices
+varp	4467	varp_prepot_device_loadout_1_slot_4_potion	skill_herblore	herblore.varp	medium	potion storage and devices
+varp	4468	varp_prepot_device_loadout_2_slot_0_potion	skill_herblore	herblore.varp	medium	potion storage and devices
+varp	4469	varp_prepot_device_loadout_2_slot_1_potion	skill_herblore	herblore.varp	medium	potion storage and devices
+varp	4470	varp_prepot_device_loadout_2_slot_2_potion	skill_herblore	herblore.varp	medium	potion storage and devices
+varp	4471	varp_prepot_device_loadout_2_slot_3_potion	skill_herblore	herblore.varp	medium	potion storage and devices
+varp	4472	varp_prepot_device_loadout_2_slot_4_potion	skill_herblore	herblore.varp	medium	potion storage and devices
+varp	4473	varp_prepot_device_loadout_3_slot_0_potion	skill_herblore	herblore.varp	medium	potion storage and devices
+varp	4474	varp_prepot_device_loadout_3_slot_1_potion	skill_herblore	herblore.varp	medium	potion storage and devices
+varp	4475	varp_prepot_device_loadout_3_slot_2_potion	skill_herblore	herblore.varp	medium	potion storage and devices
+varp	4476	varp_prepot_device_loadout_3_slot_3_potion	skill_herblore	herblore.varp	medium	potion storage and devices
+varp	4477	varp_prepot_device_loadout_3_slot_4_potion	skill_herblore	herblore.varp	medium	potion storage and devices
+varp	4453	varp_prepot_device_loadouts_1	skill_herblore	herblore.varp	medium	potion storage and devices
+varp	4454	varp_prepot_device_loadouts_2	skill_herblore	herblore.varp	medium	potion storage and devices
+varp	4455	varp_prepot_device_loadouts_3	skill_herblore	herblore.varp	medium	potion storage and devices
+varp	4456	varp_prepot_device_loadouts_4	skill_herblore	herblore.varp	medium	potion storage and devices
+varp	4457	varp_prepot_device_loadouts_5	skill_herblore	herblore.varp	medium	potion storage and devices
+varp	4219	varp_pride24	seasonal	pride.varp	medium	pride event varps
+varp	3443	varp_pride22_main_varp	seasonal	pride.varp	medium	pride event varps
+varp	3882	varp_pride23_general	seasonal	pride.varp	medium	pride event varps
+varp	2340	varp_prif_transmit	areas/area_prifddinas	prifddinas.varp	high	stem prif
+varp	3469	varp_pvpa_loadouts_00	minigames/game_pvparena	pvparena.varp	high	stem pvpa; loadouts
+varp	3470	varp_pvpa_loadouts_01	minigames/game_pvparena	pvparena.varp	high	stem pvpa; loadouts
+varp	3471	varp_pvpa_loadouts_02	minigames/game_pvparena	pvparena.varp	high	stem pvpa; loadouts
+varp	3472	varp_pvpa_loadouts_03	minigames/game_pvparena	pvparena.varp	high	stem pvpa; loadouts
+varp	3473	varp_pvpa_loadouts_04	minigames/game_pvparena	pvparena.varp	high	stem pvpa; loadouts
+varp	3474	varp_pvpa_loadouts_05	minigames/game_pvparena	pvparena.varp	high	stem pvpa; loadouts
+varp	3475	varp_pvpa_loadouts_06	minigames/game_pvparena	pvparena.varp	high	stem pvpa; loadouts
+varp	3476	varp_pvpa_loadouts_07	minigames/game_pvparena	pvparena.varp	high	stem pvpa; loadouts
+varp	3477	varp_pvpa_loadouts_08	minigames/game_pvparena	pvparena.varp	high	stem pvpa; loadouts
+varp	3478	varp_pvpa_loadouts_09	minigames/game_pvparena	pvparena.varp	high	stem pvpa; loadouts
+varp	3479	varp_pvpa_loadouts_10	minigames/game_pvparena	pvparena.varp	high	stem pvpa; loadouts
+varp	3480	varp_pvpa_loadouts_11	minigames/game_pvparena	pvparena.varp	high	stem pvpa; loadouts
+varp	3481	varp_pvpa_loadouts_12	minigames/game_pvparena	pvparena.varp	high	stem pvpa; loadouts
+varp	3482	varp_pvpa_loadouts_13	minigames/game_pvparena	pvparena.varp	high	stem pvpa; loadouts
+varp	3483	varp_pvpa_loadouts_14	minigames/game_pvparena	pvparena.varp	high	stem pvpa; loadouts
+varp	3484	varp_pvpa_loadouts_15	minigames/game_pvparena	pvparena.varp	high	stem pvpa; loadouts
+varp	3485	varp_pvpa_loadouts_16	minigames/game_pvparena	pvparena.varp	high	stem pvpa; loadouts
+varp	3486	varp_pvpa_loadouts_17	minigames/game_pvparena	pvparena.varp	high	stem pvpa; loadouts
+varp	3487	varp_pvpa_loadouts_18	minigames/game_pvparena	pvparena.varp	high	stem pvpa; loadouts
+varp	3488	varp_pvpa_loadouts_19	minigames/game_pvparena	pvparena.varp	high	stem pvpa; loadouts
+varp	3489	varp_pvpa_loadouts_20	minigames/game_pvparena	pvparena.varp	high	stem pvpa; loadouts
+varp	3490	varp_pvpa_loadouts_21	minigames/game_pvparena	pvparena.varp	high	stem pvpa; loadouts
+varp	3491	varp_pvpa_loadouts_22	minigames/game_pvparena	pvparena.varp	high	stem pvpa; loadouts
+varp	3492	varp_pvpa_loadouts_23	minigames/game_pvparena	pvparena.varp	high	stem pvpa; loadouts
+varp	3493	varp_pvpa_loadouts_24	minigames/game_pvparena	pvparena.varp	high	stem pvpa; loadouts
+varp	3494	varp_pvpa_loadouts_25	minigames/game_pvparena	pvparena.varp	high	stem pvpa; loadouts
+varp	3495	varp_pvpa_loadouts_26	minigames/game_pvparena	pvparena.varp	high	stem pvpa; loadouts
+varp	3496	varp_pvpa_loadouts_27	minigames/game_pvparena	pvparena.varp	high	stem pvpa; loadouts
+varp	3497	varp_pvpa_loadouts_28	minigames/game_pvparena	pvparena.varp	high	stem pvpa; loadouts
+varp	3498	varp_pvpa_loadouts_29	minigames/game_pvparena	pvparena.varp	high	stem pvpa; loadouts
+varp	3499	varp_pvpa_loadouts_30	minigames/game_pvparena	pvparena.varp	high	stem pvpa; loadouts
+varp	3500	varp_pvpa_loadouts_31	minigames/game_pvparena	pvparena.varp	high	stem pvpa; loadouts
+varp	3501	varp_pvpa_loadouts_32	minigames/game_pvparena	pvparena.varp	high	stem pvpa; loadouts
+varp	3502	varp_pvpa_loadouts_33	minigames/game_pvparena	pvparena.varp	high	stem pvpa; loadouts
+varp	3503	varp_pvpa_loadouts_34	minigames/game_pvparena	pvparena.varp	high	stem pvpa; loadouts
+varp	3504	varp_pvpa_loadouts_35	minigames/game_pvparena	pvparena.varp	high	stem pvpa; loadouts
+varp	3505	varp_pvpa_loadouts_36	minigames/game_pvparena	pvparena.varp	high	stem pvpa; loadouts
+varp	3506	varp_pvpa_loadouts_37	minigames/game_pvparena	pvparena.varp	high	stem pvpa; loadouts
+varp	3507	varp_pvpa_loadouts_38	minigames/game_pvparena	pvparena.varp	high	stem pvpa; loadouts

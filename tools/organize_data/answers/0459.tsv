@@ -1,251 +1,251 @@
 type	id	name	home_folder	home_file	confidence	reason
-varbit	12269	varbit_tob_sotetseg_hard_tiles_visible	minigames/minigame_tob	configs/tob.varbit	high	tob stem; tob scripts and locs
-varbit	6450	varbit_tob_treasureroom_chest_0	minigames/minigame_tob	configs/tob.varbit	high	tob stem; tob scripts and locs
-varbit	6451	varbit_tob_treasureroom_chest_1	minigames/minigame_tob	configs/tob.varbit	high	tob stem; tob scripts and locs
-varbit	6452	varbit_tob_treasureroom_chest_2	minigames/minigame_tob	configs/tob.varbit	high	tob stem; tob scripts and locs
-varbit	6453	varbit_tob_treasureroom_chest_3	minigames/minigame_tob	configs/tob.varbit	high	tob stem; tob scripts and locs
-varbit	6454	varbit_tob_treasureroom_chest_4	minigames/minigame_tob	configs/tob.varbit	high	tob stem; tob scripts and locs
-varbit	6400	varbit_tob_verzik_throne_visible	minigames/minigame_tob	configs/tob.varbit	high	tob stem; tob scripts and locs
-varbit	12276	varbit_tobquest	quests/quest_nightatthetheatre	configs/nightatthetheatre.varbit	high	tobquest stem; nightatthetheatre scripts
-varbit	14610	varbit_tobquest_bonus_lamps	quests/quest_nightatthetheatre	configs/nightatthetheatre.varbit	high	tobquest stem; nightatthetheatre scripts
-varbit	12972	varbit_tobquest_done_tob	quests/quest_nightatthetheatre	configs/nightatthetheatre.varbit	high	tobquest stem; nightatthetheatre scripts
-varbit	12974	varbit_tobquest_given_acid	quests/quest_nightatthetheatre	configs/nightatthetheatre.varbit	high	tobquest stem; nightatthetheatre scripts
-varbit	10996	varbit_tobquest_in_instanced_cave	quests/quest_nightatthetheatre	configs/nightatthetheatre.varbit	high	tobquest stem; nightatthetheatre scripts
-varbit	12277	varbit_tobquest_lamps	quests/quest_nightatthetheatre	configs/nightatthetheatre.varbit	high	tobquest stem; nightatthetheatre scripts
-varbit	12973	varbit_tobquest_stranger_op	minigames/minigame_tob	configs/tob.varbit	medium	tob npc/script; tobquest stranger
-varbit	15607	varbit_tobquest_stranger_vis	minigames/minigame_tob	configs/tob.varbit	medium	tob npc/script; tobquest stranger
-varbit	6573	varbit_tobquest_used_notice_board	minigames/minigame_tob	configs/tob.varbit	medium	tob npc/script; tobquest stranger
-varbit	5099	varbit_tog_countdown	minigames/game_tearsofguthix	configs/tog.varbit	medium	tog stem; tears of guthix minigame
-varbit	451	varbit_tog_juna_bowl	minigames/game_tearsofguthix	configs/tog.varbit	medium	tog stem; tears of guthix minigame
-varbit	453	varbit_tog_minigame_collecting	minigames/game_tearsofguthix	configs/tog.varbit	medium	tog stem; tears of guthix minigame
-varbit	455	varbit_tog_tears_collected	minigames/game_tearsofguthix	configs/tog.varbit	medium	tog stem; tears of guthix minigame
-varbit	3340	varbit_tol_cage_prog	quests/quest_toweroflife	configs/toweroflife.varbit	high	tol stem; toweroflife scripts
-varbit	3354	varbit_tol_cage_state	quests/quest_toweroflife	configs/toweroflife.varbit	high	tol stem; toweroflife scripts
-varbit	3358	varbit_tol_homon_align	quests/quest_toweroflife	configs/toweroflife.varbit	high	tol stem; toweroflife scripts
-varbit	3359	varbit_tol_homonc_pres	quests/quest_toweroflife	configs/toweroflife.varbit	high	tol stem; toweroflife scripts
-varbit	3356	varbit_tol_lever1	quests/quest_toweroflife	configs/toweroflife.varbit	high	tol stem; toweroflife scripts
-varbit	3357	varbit_tol_lever2	quests/quest_toweroflife	configs/toweroflife.varbit	high	tol stem; toweroflife scripts
-varbit	3376	varbit_tol_nofingers_asked	quests/quest_toweroflife	configs/toweroflife.varbit	high	tol stem; toweroflife scripts
-varbit	7981	varbit_tol_pipe5_rot	quests/quest_toweroflife	configs/toweroflife.varbit	high	tol stem; toweroflife scripts
-varbit	3341	varbit_tol_pipe_piece1_active	quests/quest_toweroflife	configs/toweroflife.varbit	high	tol stem; toweroflife scripts
-varbit	3342	varbit_tol_pipe_piece2_active	quests/quest_toweroflife	configs/toweroflife.varbit	high	tol stem; toweroflife scripts
-varbit	3343	varbit_tol_pipe_piece3_active	quests/quest_toweroflife	configs/toweroflife.varbit	high	tol stem; toweroflife scripts
-varbit	3344	varbit_tol_pipe_piece4_active	quests/quest_toweroflife	configs/toweroflife.varbit	high	tol stem; toweroflife scripts
-varbit	3345	varbit_tol_pipe_piece5_active	quests/quest_toweroflife	configs/toweroflife.varbit	high	tol stem; toweroflife scripts
-varbit	3339	varbit_tol_pipe_prog	quests/quest_toweroflife	configs/toweroflife.varbit	high	tol stem; toweroflife scripts
-varbit	3351	varbit_tol_pres1_level	quests/quest_toweroflife	configs/toweroflife.varbit	high	tol stem; toweroflife scripts
-varbit	3352	varbit_tol_pres2_level	quests/quest_toweroflife	configs/toweroflife.varbit	high	tol stem; toweroflife scripts
-varbit	3353	varbit_tol_pres3_level	quests/quest_toweroflife	configs/toweroflife.varbit	high	tol stem; toweroflife scripts
-varbit	3355	varbit_tol_pres4_level	quests/quest_toweroflife	configs/toweroflife.varbit	high	tol stem; toweroflife scripts
-varbit	7982	varbit_tol_pres_initpuzzle	quests/quest_toweroflife	configs/toweroflife.varbit	high	tol stem; toweroflife scripts
-varbit	3338	varbit_tol_pres_prog	quests/quest_toweroflife	configs/toweroflife.varbit	high	tol stem; toweroflife scripts
-varbit	3347	varbit_tol_pres_solved1	quests/quest_toweroflife	configs/toweroflife.varbit	high	tol stem; toweroflife scripts
-varbit	3348	varbit_tol_pres_solved2	quests/quest_toweroflife	configs/toweroflife.varbit	high	tol stem; toweroflife scripts
-varbit	3349	varbit_tol_pres_solved3	quests/quest_toweroflife	configs/toweroflife.varbit	high	tol stem; toweroflife scripts
-varbit	3350	varbit_tol_pres_solved4	quests/quest_toweroflife	configs/toweroflife.varbit	high	tol stem; toweroflife scripts
-varbit	3337	varbit_tol_prog	quests/quest_toweroflife	configs/toweroflife.varbit	high	tol stem; toweroflife scripts
-varbit	3372	varbit_tol_trapdoor_open	quests/quest_toweroflife	configs/toweroflife.varbit	high	tol stem; toweroflife scripts
-varbit	12144	varbit_tomas_lawry_location	quests/quest_kingdomdivided	configs/kingdomdivided.varbit	low	akd npc tomas lawry
-varbit	3844	varbit_torirs_pest_lander_difficulty	minigames/minigame_pestcontrol	configs/pestcontrol.varbit	medium	pest lander banner locs
-varbit	13738	varbit_tote	quests/quest_templeoftheeye	configs/templeoftheeye.varbit	high	tote stem; templeoftheeye scripts
-varbit	13740	varbit_tote_abyss_teleport_used	quests/quest_templeoftheeye	configs/templeoftheeye.varbit	high	tote stem; templeoftheeye scripts
-varbit	13748	varbit_tote_abyssal_energy_cosmic	quests/quest_templeoftheeye	configs/templeoftheeye.varbit	high	tote stem; templeoftheeye scripts
-varbit	13749	varbit_tote_abyssal_energy_death	quests/quest_templeoftheeye	configs/templeoftheeye.varbit	high	tote stem; templeoftheeye scripts
-varbit	13747	varbit_tote_abyssal_energy_earth	quests/quest_templeoftheeye	configs/templeoftheeye.varbit	high	tote stem; templeoftheeye scripts
-varbit	13752	varbit_tote_abyssal_energy_fire	quests/quest_templeoftheeye	configs/templeoftheeye.varbit	high	tote stem; templeoftheeye scripts
-varbit	13751	varbit_tote_abyssal_energy_law	quests/quest_templeoftheeye	configs/templeoftheeye.varbit	high	tote stem; templeoftheeye scripts
-varbit	13750	varbit_tote_abyssal_energy_nature	quests/quest_templeoftheeye	configs/templeoftheeye.varbit	high	tote stem; templeoftheeye scripts
-varbit	13739	varbit_tote_received_amulet_before	quests/quest_templeoftheeye	configs/templeoftheeye.varbit	high	tote stem; templeoftheeye scripts
-varbit	13746	varbit_tote_received_incantation_before	quests/quest_templeoftheeye	configs/templeoftheeye.varbit	high	tote stem; templeoftheeye scripts
-varbit	13744	varbit_tote_spoken_to_cordelia	quests/quest_templeoftheeye	configs/templeoftheeye.varbit	high	tote stem; templeoftheeye scripts
-varbit	13743	varbit_tote_spoken_to_felix	quests/quest_templeoftheeye	configs/templeoftheeye.varbit	high	tote stem; templeoftheeye scripts
-varbit	13742	varbit_tote_spoken_to_tamara	quests/quest_templeoftheeye	configs/templeoftheeye.varbit	high	tote stem; templeoftheeye scripts
-varbit	13756	varbit_tote_temple_cordelia	quests/quest_templeoftheeye	configs/templeoftheeye.varbit	high	tote stem; templeoftheeye scripts
-varbit	13755	varbit_tote_temple_felix	quests/quest_templeoftheeye	configs/templeoftheeye.varbit	high	tote stem; templeoftheeye scripts
-varbit	13754	varbit_tote_temple_tamara	quests/quest_templeoftheeye	configs/templeoftheeye.varbit	high	tote stem; templeoftheeye scripts
-varbit	13753	varbit_tote_tower_teleport_used	quests/quest_templeoftheeye	configs/templeoftheeye.varbit	high	tote stem; templeoftheeye scripts
-varbit	14807	varbit_totemquest_combodoor_code1	quests/quest_totem	configs/totem.varbit	high	totemquest stem; quest_totem scripts
-varbit	14808	varbit_totemquest_combodoor_code2	quests/quest_totem	configs/totem.varbit	high	totemquest stem; quest_totem scripts
-varbit	14809	varbit_totemquest_combodoor_code3	quests/quest_totem	configs/totem.varbit	high	totemquest stem; quest_totem scripts
-varbit	14810	varbit_totemquest_combodoor_code4	quests/quest_totem	configs/totem.varbit	high	totemquest stem; quest_totem scripts
-varbit	3733	varbit_tourtrap_ana_visible_shanty_pass	quests/quest_desertrescue	configs/desertrescue.varbit	high	tourtrap stem; desertrescue scripts
-varbit	2805	varbit_tourtrap_qip_ana_state	quests/quest_desertrescue	configs/desertrescue.varbit	high	tourtrap stem; desertrescue scripts
-varbit	2808	varbit_tourtrap_qip_ana_winchside_barrel	quests/quest_desertrescue	configs/desertrescue.varbit	high	tourtrap stem; desertrescue scripts
-varbit	2804	varbit_tourtrap_qip_bronze_used	quests/quest_desertrescue	configs/desertrescue.varbit	high	tourtrap stem; desertrescue scripts
-varbit	2801	varbit_tourtrap_qip_cell_wall	quests/quest_desertrescue	configs/desertrescue.varbit	high	tourtrap stem; desertrescue scripts
-varbit	2809	varbit_tourtrap_qip_flatback_cart_ana	quests/quest_desertrescue	configs/desertrescue.varbit	high	tourtrap stem; desertrescue scripts
-varbit	2807	varbit_tourtrap_qip_irena_state	quests/quest_desertrescue	configs/desertrescue.varbit	high	tourtrap stem; desertrescue scripts
-varbit	2803	varbit_tourtrap_qip_mineslave	quests/quest_desertrescue	configs/desertrescue.varbit	high	tourtrap stem; desertrescue scripts
-varbit	13736	varbit_tower_burning_zam_story	quests/quest_entertheabyss	configs/entertheabyss.varbit	medium	entertheabyss script
-varbit	5195	varbit_trail_watson_spoken	minigames/game_trail	configs/trail.varbit	medium	trail stem; trail_watson npc
-varbit	9347	varbit_trawler_hull_00	minigames/game_trawler	configs/trawler.varbit	high	trawler stem; trawler locs and script
-varbit	9348	varbit_trawler_hull_01	minigames/game_trawler	configs/trawler.varbit	high	trawler stem; trawler locs and script
-varbit	9349	varbit_trawler_hull_02	minigames/game_trawler	configs/trawler.varbit	high	trawler stem; trawler locs and script
-varbit	9350	varbit_trawler_hull_03	minigames/game_trawler	configs/trawler.varbit	high	trawler stem; trawler locs and script
-varbit	9351	varbit_trawler_hull_04	minigames/game_trawler	configs/trawler.varbit	high	trawler stem; trawler locs and script
-varbit	9352	varbit_trawler_hull_05	minigames/game_trawler	configs/trawler.varbit	high	trawler stem; trawler locs and script
-varbit	9353	varbit_trawler_hull_06	minigames/game_trawler	configs/trawler.varbit	high	trawler stem; trawler locs and script
-varbit	9354	varbit_trawler_hull_07	minigames/game_trawler	configs/trawler.varbit	high	trawler stem; trawler locs and script
-varbit	9355	varbit_trawler_hull_08	minigames/game_trawler	configs/trawler.varbit	high	trawler stem; trawler locs and script
-varbit	9356	varbit_trawler_hull_09	minigames/game_trawler	configs/trawler.varbit	high	trawler stem; trawler locs and script
-varbit	9357	varbit_trawler_hull_10	minigames/game_trawler	configs/trawler.varbit	high	trawler stem; trawler locs and script
-varbit	9358	varbit_trawler_hull_11	minigames/game_trawler	configs/trawler.varbit	high	trawler stem; trawler locs and script
-varbit	9359	varbit_trawler_hull_12	minigames/game_trawler	configs/trawler.varbit	high	trawler stem; trawler locs and script
-varbit	9360	varbit_trawler_hull_13	minigames/game_trawler	configs/trawler.varbit	high	trawler stem; trawler locs and script
-varbit	9361	varbit_trawler_hull_14	minigames/game_trawler	configs/trawler.varbit	high	trawler stem; trawler locs and script
-varbit	9362	varbit_trawler_hull_15	minigames/game_trawler	configs/trawler.varbit	high	trawler stem; trawler locs and script
-varbit	12117	varbit_trawler_status	minigames/game_trawler	configs/trawler.varbit	high	trawler stem; trawler locs and script
-varbit	12147	varbit_trobin_arceuus_tower_vis	quests/quest_ascentofarceuus	configs/ascentofarceuus.varbit	high	trobin npc owned by ascentofarceuus
-varbit	3	varbit_troll_accepted_challenge	quests/quest_troll	configs/troll.varbit	high	troll stem; quest_troll scripts
-varbit	2	varbit_troll_entered_stronghold	quests/quest_troll	configs/troll.varbit	high	troll stem; quest_troll scripts
-varbit	0	varbit_troll_freed_eadgar	quests/quest_troll	configs/troll.varbit	high	troll stem; quest_troll scripts
-varbit	1	varbit_troll_opened_back_exit	quests/quest_troll	configs/troll.varbit	high	troll stem; quest_troll scripts
-varbit	5	varbit_troll_to_the_death	quests/quest_troll	configs/troll.varbit	high	troll stem; quest_troll scripts
-varbit	4	varbit_troll_told	quests/quest_troll	configs/troll.varbit	high	troll stem; quest_troll scripts
-varbit	18335	varbit_trr	quests/quest_redreef	configs/redreef.varbit	high	trr stem; redreef scripts
-varbit	18338	varbit_trr_display_case_1	quests/quest_redreef	configs/redreef.varbit	high	trr stem; redreef scripts
-varbit	18339	varbit_trr_display_case_2	quests/quest_redreef	configs/redreef.varbit	high	trr stem; redreef scripts
-varbit	18340	varbit_trr_display_case_3	quests/quest_redreef	configs/redreef.varbit	high	trr stem; redreef scripts
-varbit	18341	varbit_trr_display_case_4	quests/quest_redreef	configs/redreef.varbit	high	trr stem; redreef scripts
-varbit	18342	varbit_trr_parrot	sailing	configs/sailing.varbit	medium	npc owned by sailing; last light parrot
-varbit	13219	varbit_trr_pirate_ships_slain	quests/quest_redreef	configs/redreef.varbit	high	trr stem; redreef scripts
-varbit	18321	varbit_tt	quests/quest_troubledtortugans	configs/troubledtortugans.varbit	high	tt stem; troubledtortugans scripts
-varbit	18333	varbit_tt_free_shield	quests/quest_troubledtortugans	configs/troubledtortugans.varbit	high	tt stem; troubledtortugans scripts
-varbit	18322	varbit_tt_hunting_trail_1	quests/quest_troubledtortugans	configs/troubledtortugans.varbit	high	tt stem; troubledtortugans scripts
-varbit	18323	varbit_tt_hunting_trail_2	quests/quest_troubledtortugans	configs/troubledtortugans.varbit	high	tt stem; troubledtortugans scripts
-varbit	18324	varbit_tt_hunting_trail_3	quests/quest_troubledtortugans	configs/troubledtortugans.varbit	high	tt stem; troubledtortugans scripts
-varbit	18325	varbit_tt_hunting_trail_4	quests/quest_troubledtortugans	configs/troubledtortugans.varbit	high	tt stem; troubledtortugans scripts
-varbit	18326	varbit_tt_hunting_trail_5	quests/quest_troubledtortugans	configs/troubledtortugans.varbit	high	tt stem; troubledtortugans scripts
-varbit	18332	varbit_tt_repair_coco_crates	quests/quest_troubledtortugans	configs/troubledtortugans.varbit	high	tt stem; troubledtortugans scripts
-varbit	18331	varbit_tt_repair_coco_stall	quests/quest_troubledtortugans	configs/troubledtortugans.varbit	high	tt stem; troubledtortugans scripts
-varbit	18327	varbit_tt_repair_krill_stall	quests/quest_troubledtortugans	configs/troubledtortugans.varbit	high	tt stem; troubledtortugans scripts
-varbit	18328	varbit_tt_repair_krill_wall	quests/quest_troubledtortugans	configs/troubledtortugans.varbit	high	tt stem; troubledtortugans scripts
-varbit	18330	varbit_tt_repair_strom_crates	quests/quest_troubledtortugans	configs/troubledtortugans.varbit	high	tt stem; troubledtortugans scripts
-varbit	18329	varbit_tt_repair_strom_wall	quests/quest_troubledtortugans	configs/troubledtortugans.varbit	high	tt stem; troubledtortugans scripts
-varbit	1031	varbit_twocats_chores_feedhuman	quests/quest_atailoftwocats	configs/atailoftwocats.varbit	high	twocats stem; scripts agree
-varbit	1033	varbit_twocats_chores_tidygarden	quests/quest_atailoftwocats	configs/atailoftwocats.varbit	high	twocats stem; scripts agree
-varbit	1029	varbit_twocats_chores_tidyhouse	quests/quest_atailoftwocats	configs/atailoftwocats.varbit	high	twocats stem; scripts agree
-varbit	1032	varbit_twocats_chores_tidyhuman	quests/quest_atailoftwocats	configs/atailoftwocats.varbit	high	twocats stem; scripts agree
-varbit	1030	varbit_twocats_chores_warmhuman	quests/quest_atailoftwocats	configs/atailoftwocats.varbit	high	twocats stem; scripts agree
-varbit	1034	varbit_twocats_locator_direction	quests/quest_atailoftwocats	configs/atailoftwocats.varbit	high	twocats stem; scripts agree
-varbit	1028	varbit_twocats_quest	quests/quest_atailoftwocats	configs/atailoftwocats.varbit	high	twocats stem; scripts agree
-varbit	1036	varbit_twocats_reldo	quests/quest_atailoftwocats	configs/atailoftwocats.varbit	high	twocats stem; scripts agree
-varbit	1548	varbit_tzhaar_fightcave_logout	minigames/minigame_fightcave	configs/fightcave.varbit	medium	fightcave and inferno scripts
-varbit	9117	varbit_upass_ashes_on_doll	quests/quest_upass	configs/upass.varbit	high	upass stem; quest_upass scripts
-varbit	9134	varbit_upass_brew_tomb	quests/quest_upass	configs/upass.varbit	high	upass stem; quest_upass scripts
-varbit	9136	varbit_upass_cave_unicorn	quests/quest_upass	configs/upass.varbit	high	upass stem; quest_upass scripts
-varbit	9119	varbit_upass_caveorb_1	quests/quest_upass	configs/upass.varbit	high	upass stem; quest_upass scripts
-varbit	9120	varbit_upass_caveorb_2	quests/quest_upass	configs/upass.varbit	high	upass stem; quest_upass scripts
-varbit	9121	varbit_upass_caveorb_3	quests/quest_upass	configs/upass.varbit	high	upass stem; quest_upass scripts
-varbit	9122	varbit_upass_caveorb_4	quests/quest_upass	configs/upass.varbit	high	upass stem; quest_upass scripts
-varbit	9126	varbit_upass_crate_food	quests/quest_upass	configs/upass.varbit	high	upass stem; quest_upass scripts
-varbit	9116	varbit_upass_dove_on_doll	quests/quest_upass	configs/upass.varbit	high	upass stem; quest_upass scripts
-varbit	9123	varbit_upass_gavecat	quests/quest_upass	configs/upass.varbit	high	upass stem; quest_upass scripts
-varbit	9139	varbit_upass_koftik_bridge	quests/quest_upass	configs/upass.varbit	high	upass stem; quest_upass scripts
-varbit	9135	varbit_upass_koftik_chat	quests/quest_upass	configs/upass.varbit	high	upass stem; quest_upass scripts
-varbit	9143	varbit_upass_koftik_end	quests/quest_upass	configs/upass.varbit	high	upass stem; quest_upass scripts
-varbit	9140	varbit_upass_koftik_grid	quests/quest_upass	configs/upass.varbit	high	upass stem; quest_upass scripts
-varbit	9141	varbit_upass_koftik_maze	quests/quest_upass	configs/upass.varbit	high	upass stem; quest_upass scripts
-varbit	9138	varbit_upass_koftik_outside	quests/quest_upass	configs/upass.varbit	high	upass stem; quest_upass scripts
-varbit	9142	varbit_upass_koftik_temple	quests/quest_upass	configs/upass.varbit	high	upass stem; quest_upass scripts
-varbit	9125	varbit_upass_lathas_met	quests/quest_upass	configs/upass.varbit	high	upass stem; quest_upass scripts
-varbit	9127	varbit_upass_paladin_food	quests/quest_upass	configs/upass.varbit	high	upass stem; quest_upass scripts
-varbit	9128	varbit_upass_paladinbadge_1	quests/quest_upass	configs/upass.varbit	high	upass stem; quest_upass scripts
-varbit	9129	varbit_upass_paladinbadge_2	quests/quest_upass	configs/upass.varbit	high	upass stem; quest_upass scripts
-varbit	9130	varbit_upass_paladinbadge_3	quests/quest_upass	configs/upass.varbit	high	upass stem; quest_upass scripts
-varbit	9133	varbit_upass_read_iban_book	quests/quest_upass	configs/upass.varbit	high	upass stem; quest_upass scripts
-varbit	9131	varbit_upass_read_journal	quests/quest_upass	configs/upass.varbit	high	upass stem; quest_upass scripts
-varbit	9132	varbit_upass_read_well	quests/quest_upass	configs/upass.varbit	high	upass stem; quest_upass scripts
-varbit	9118	varbit_upass_shadow_on_doll	quests/quest_upass	configs/upass.varbit	high	upass stem; quest_upass scripts
-varbit	9115	varbit_upass_venom_on_doll	quests/quest_upass	configs/upass.varbit	high	upass stem; quest_upass scripts
-varbit	15448	varbit_vampyrium_gravestone_aranei_met	areas/area_vampyrium	configs/vampyrium.varbit	medium	vampyrium stem; area folder
-varbit	15446	varbit_vampyrium_traversal_aranei_saved	areas/area_vampyrium	configs/vampyrium.varbit	medium	vampyrium stem; area folder
-varbit	15445	varbit_vampyrium_traversal_rock_mined	areas/area_vampyrium	configs/vampyrium.varbit	medium	vampyrium stem; area folder
-varbit	15450	varbit_vampyrium_venator_aranei_met	areas/area_vampyrium	configs/vampyrium.varbit	medium	vampyrium stem; area folder
-varbit	9945	varbit_varlamore_prayer_winequant	skill_prayer	configs/skill_prayer.varbit	medium	libation bowl prayer locs
-varbit	8409	varbit_varlamore_sun_knight	areas/area_varlamore	configs/varlamore.varbit	medium	varlamore stem; area folder
-varbit	9928	varbit_varlamore_thieving_house_broke_in	skill_thieving	configs/skill_thieving.varbit	medium	varlamore thieving house locs
-varbit	9940	varbit_varlamore_thieving_house_stranger_met	skill_thieving	configs/skill_thieving.varbit	medium	varlamore thieving house locs
-varbit	9650	varbit_varlamore_visited	areas/area_varlamore	configs/varlamore.varbit	medium	varlamore stem; area folder
-varbit	11354	varbit_varlamore_wyrm_agility_met_guide	skill_agility	configs/skill_agility.varbit	medium	wyrm agility course
-varbit	11412	varbit_varlamore_wyrm_agility_termite_obstacle	skill_agility	configs/skill_agility.varbit	medium	wyrm agility course
-varbit	4479	varbit_varrock_diary_easy_complete	interface_diaries	configs/diary_varrock.varbit	high	varrock diary; interface_diaries scripts
-varbit	4482	varbit_varrock_diary_elite_complete	interface_diaries	configs/diary_varrock.varbit	high	varrock diary; interface_diaries scripts
-varbit	4481	varbit_varrock_diary_hard_complete	interface_diaries	configs/diary_varrock.varbit	high	varrock diary; interface_diaries scripts
-varbit	4480	varbit_varrock_diary_medium_complete	interface_diaries	configs/diary_varrock.varbit	high	varrock diary; interface_diaries scripts
-varbit	6319	varbit_varrock_easy_count	interface_diaries	configs/diary_varrock.varbit	high	varrock diary; interface_diaries scripts
-varbit	4519	varbit_varrock_easy_reward	interface_diaries	configs/diary_varrock.varbit	high	varrock diary; interface_diaries scripts
-varbit	6322	varbit_varrock_elite_count	interface_diaries	configs/diary_varrock.varbit	high	varrock diary; interface_diaries scripts
-varbit	4522	varbit_varrock_elite_reward	interface_diaries	configs/diary_varrock.varbit	high	varrock diary; interface_diaries scripts
-varbit	4585	varbit_varrock_ge_teleport	skill_construction	configs/skill_construction.varbit	medium	poh portal locs; construction scripts
-varbit	6321	varbit_varrock_hard_count	interface_diaries	configs/diary_varrock.varbit	high	varrock diary; interface_diaries scripts
-varbit	4521	varbit_varrock_hard_reward	interface_diaries	configs/diary_varrock.varbit	high	varrock diary; interface_diaries scripts
-varbit	6320	varbit_varrock_med_count	interface_diaries	configs/diary_varrock.varbit	high	varrock diary; interface_diaries scripts
-varbit	4520	varbit_varrock_medium_reward	interface_diaries	configs/diary_varrock.varbit	high	varrock diary; interface_diaries scripts
-varbit	1395	varbit_vc_note1	quests/quest_ratcatchers	configs/ratcatchers.varbit	high	vc stem; ratcatchers scripts
-varbit	1396	varbit_vc_note2	quests/quest_ratcatchers	configs/ratcatchers.varbit	high	vc stem; ratcatchers scripts
-varbit	1397	varbit_vc_note3	quests/quest_ratcatchers	configs/ratcatchers.varbit	high	vc stem; ratcatchers scripts
-varbit	1398	varbit_vc_note4	quests/quest_ratcatchers	configs/ratcatchers.varbit	high	vc stem; ratcatchers scripts
-varbit	1399	varbit_vc_note5	quests/quest_ratcatchers	configs/ratcatchers.varbit	high	vc stem; ratcatchers scripts
-varbit	1400	varbit_vc_note6	quests/quest_ratcatchers	configs/ratcatchers.varbit	high	vc stem; ratcatchers scripts
-varbit	1401	varbit_vc_note7	quests/quest_ratcatchers	configs/ratcatchers.varbit	high	vc stem; ratcatchers scripts
-varbit	1402	varbit_vc_note8	quests/quest_ratcatchers	configs/ratcatchers.varbit	high	vc stem; ratcatchers scripts
-varbit	1411	varbit_vc_note_current	quests/quest_ratcatchers	configs/ratcatchers.varbit	high	vc stem; ratcatchers scripts
-varbit	1413	varbit_vc_note_current_hi	quests/quest_ratcatchers	configs/ratcatchers.varbit	high	vc stem; ratcatchers scripts
-varbit	1420	varbit_vc_note_number	quests/quest_ratcatchers	configs/ratcatchers.varbit	high	vc stem; ratcatchers scripts
-varbit	1424	varbit_vc_raton_off1	quests/quest_ratcatchers	configs/ratcatchers.varbit	high	vc stem; ratcatchers scripts
-varbit	1425	varbit_vc_raton_off2	quests/quest_ratcatchers	configs/ratcatchers.varbit	high	vc stem; ratcatchers scripts
-varbit	1426	varbit_vc_raton_off3	quests/quest_ratcatchers	configs/ratcatchers.varbit	high	vc stem; ratcatchers scripts
-varbit	1427	varbit_vc_raton_off4	quests/quest_ratcatchers	configs/ratcatchers.varbit	high	vc stem; ratcatchers scripts
-varbit	1428	varbit_vc_raton_off5	quests/quest_ratcatchers	configs/ratcatchers.varbit	high	vc stem; ratcatchers scripts
-varbit	1429	varbit_vc_raton_off6	quests/quest_ratcatchers	configs/ratcatchers.varbit	high	vc stem; ratcatchers scripts
-varbit	15468	varbit_veliaf_paterdomus_vis	quests/quest_sinsofthefather	configs/sinsofthefather.varbit	high	myq5 npc; sinsofthefather script
-varbit	12150	varbit_veos_amulet	quests/quest_clientofkourend	configs/clientofkourend.varbit	high	veos stem; clientofkourend scripts
-varbit	5621	varbit_veos_arceuus	quests/quest_clientofkourend	configs/clientofkourend.varbit	high	veos stem; clientofkourend scripts
-varbit	5624	varbit_veos_hosidius	quests/quest_clientofkourend	configs/clientofkourend.varbit	high	veos stem; clientofkourend scripts
-varbit	5622	varbit_veos_lovakengj	quests/quest_clientofkourend	configs/clientofkourend.varbit	high	veos stem; clientofkourend scripts
-varbit	12151	varbit_veos_lumbridge_vis	quests/quest_xmarksthespot	configs/xmarksthespot.varbit	high	xmarksthespot scripts; sarim owner
-varbit	6035	varbit_veos_memoir_charges	general	configs/general.varbit	medium	general scripts only
-varbit	12146	varbit_veos_pisc_vis	quests/quest_clientofkourend	configs/clientofkourend.varbit	high	veos stem; clientofkourend scripts
-varbit	5620	varbit_veos_piscarilius	quests/quest_clientofkourend	configs/clientofkourend.varbit	high	veos stem; clientofkourend scripts
-varbit	5619	varbit_veos_progress	quests/quest_clientofkourend	configs/clientofkourend.varbit	high	veos stem; clientofkourend scripts
-varbit	12148	varbit_veos_sarim_vis	quests/quest_xmarksthespot	configs/xmarksthespot.varbit	high	xmarksthespot scripts; sarim owner
-varbit	5623	varbit_veos_shayzien	quests/quest_clientofkourend	configs/clientofkourend.varbit	high	veos stem; clientofkourend scripts
-varbit	9459	varbit_vikingexile	quests/quest_fremennikexiles	configs/fremennikexiles.varbit	high	vikingexile stem; scripts agree
-varbit	9467	varbit_vikingexile_freygerd_told	quests/quest_fremennikexiles	configs/fremennikexiles.varbit	high	vikingexile stem; scripts agree
-varbit	9463	varbit_vikingexile_glass_info	quests/quest_fremennikexiles	configs/fremennikexiles.varbit	high	vikingexile stem; scripts agree
-varbit	9472	varbit_vikingexile_helm_unlock	quests/quest_fremennikexiles	configs/fremennikexiles.varbit	high	vikingexile stem; scripts agree
-varbit	9461	varbit_vikingexile_letter_read	quests/quest_fremennikexiles	configs/fremennikexiles.varbit	high	vikingexile stem; scripts agree
-varbit	9470	varbit_vikingexile_rock_gone	quests/quest_fremennikexiles	configs/fremennikexiles.varbit	high	vikingexile stem; scripts agree
-varbit	9464	varbit_vikingexile_rock_info	quests/quest_fremennikexiles	configs/fremennikexiles.varbit	high	vikingexile stem; scripts agree
-varbit	9462	varbit_vikingexile_shield_info	quests/quest_fremennikexiles	configs/fremennikexiles.varbit	high	vikingexile stem; scripts agree
-varbit	9465	varbit_vikingexile_sigil_info	quests/quest_fremennikexiles	configs/fremennikexiles.varbit	high	vikingexile stem; scripts agree
-varbit	9468	varbit_vikingexile_youngling_found	quests/quest_fremennikexiles	configs/fremennikexiles.varbit	high	vikingexile stem; scripts agree
-varbit	9460	varbit_vikingexile_youngling_killed	quests/quest_fremennikexiles	configs/fremennikexiles.varbit	high	vikingexile stem; scripts agree
-varbit	1996	varbit_villager_blood_tithe_chat	quests/quest_inaidofthemyreque	configs/inaidofthemyreque.varbit	medium	script inaidofthemyreque
-varbit	11799	varbit_viyeldi_shortcut	skill_agility	configs/skill_agility.varbit	low	shortcut locs, no scripts
-varbit	3659	varbit_vm_ardy	areas/varrock	configs/varrock.varbit	medium	vm museum stem; areas/varrock scripts
-varbit	3648	varbit_vm_digsite_coin_sara	areas/varrock	configs/varrock.varbit	medium	vm museum stem; areas/varrock scripts
-varbit	3647	varbit_vm_digsite_coin_senn	areas/varrock	configs/varrock.varbit	medium	vm museum stem; areas/varrock scripts
-varbit	3649	varbit_vm_digsite_pottery	areas/varrock	configs/varrock.varbit	medium	vm museum stem; areas/varrock scripts
-varbit	3645	varbit_vm_digsite_symbol_anc	areas/varrock	configs/varrock.varbit	medium	vm museum stem; areas/varrock scripts
-varbit	3646	varbit_vm_digsite_symbol_old	areas/varrock	configs/varrock.varbit	medium	vm museum stem; areas/varrock scripts
-varbit	3643	varbit_vm_digsite_tablet	quests/quest_itexam	configs/itexam.varbit	medium	itexam scripts; digsite finds
-varbit	3644	varbit_vm_digsite_talisman	quests/quest_itexam	configs/itexam.varbit	medium	itexam scripts; digsite finds
-varbit	9678	varbit_vm_dov	areas/varrock	configs/varrock.varbit	medium	vm museum stem; areas/varrock scripts
-varbit	3655	varbit_vm_excalibur	areas/varrock	configs/varrock.varbit	medium	vm museum stem; areas/varrock scripts
-varbit	3658	varbit_vm_glider	areas/varrock	configs/varrock.varbit	medium	vm museum stem; areas/varrock scripts
-varbit	3637	varbit_vm_kudos	areas/varrock	configs/varrock.varbit	medium	vm museum stem; areas/varrock scripts
-varbit	3654	varbit_vm_lathas	areas/varrock	configs/varrock.varbit	medium	vm museum stem; areas/varrock scripts
-varbit	3671	varbit_vm_nathis_agreed	areas/varrock	configs/varrock.varbit	medium	vm museum stem; areas/varrock scripts
-varbit	3679	varbit_vm_nathis_camel_display	areas/varrock	configs/varrock.varbit	medium	vm museum stem; areas/varrock scripts
-varbit	3686	varbit_vm_nathis_display_alldone	areas/varrock	configs/varrock.varbit	medium	vm museum stem; areas/varrock scripts
-varbit	3672	varbit_vm_nathis_dragon_display	areas/varrock	configs/varrock.varbit	medium	vm museum stem; areas/varrock scripts
-varbit	3687	varbit_vm_nathis_got_spiel	areas/varrock	configs/varrock.varbit	medium	vm museum stem; areas/varrock scripts
-varbit	3684	varbit_vm_nathis_kalphite_display	areas/varrock	configs/varrock.varbit	medium	vm museum stem; areas/varrock scripts
-varbit	3685	varbit_vm_nathis_leech_display	areas/varrock	configs/varrock.varbit	medium	vm museum stem; areas/varrock scripts
-varbit	3675	varbit_vm_nathis_lizard_display	areas/varrock	configs/varrock.varbit	medium	vm museum stem; areas/varrock scripts
-varbit	3678	varbit_vm_nathis_mole_display	areas/varrock	configs/varrock.varbit	medium	vm museum stem; areas/varrock scripts
-varbit	3676	varbit_vm_nathis_monkey_display	areas/varrock	configs/varrock.varbit	medium	vm museum stem; areas/varrock scripts
-varbit	3673	varbit_vm_nathis_penguin_display	areas/varrock	configs/varrock.varbit	medium	vm museum stem; areas/varrock scripts
-varbit	3688	varbit_vm_nathis_reward_given	areas/varrock	configs/varrock.varbit	medium	vm museum stem; areas/varrock scripts
+varbit	12269	varbit_tob_sotetseg_hard_tiles_visible	minigames/minigame_tob	tob.varbit	high	tob stem; tob scripts and locs
+varbit	6450	varbit_tob_treasureroom_chest_0	minigames/minigame_tob	tob.varbit	high	tob stem; tob scripts and locs
+varbit	6451	varbit_tob_treasureroom_chest_1	minigames/minigame_tob	tob.varbit	high	tob stem; tob scripts and locs
+varbit	6452	varbit_tob_treasureroom_chest_2	minigames/minigame_tob	tob.varbit	high	tob stem; tob scripts and locs
+varbit	6453	varbit_tob_treasureroom_chest_3	minigames/minigame_tob	tob.varbit	high	tob stem; tob scripts and locs
+varbit	6454	varbit_tob_treasureroom_chest_4	minigames/minigame_tob	tob.varbit	high	tob stem; tob scripts and locs
+varbit	6400	varbit_tob_verzik_throne_visible	minigames/minigame_tob	tob.varbit	high	tob stem; tob scripts and locs
+varbit	12276	varbit_tobquest	quests/quest_nightatthetheatre	nightatthetheatre.varbit	high	tobquest stem; nightatthetheatre scripts
+varbit	14610	varbit_tobquest_bonus_lamps	quests/quest_nightatthetheatre	nightatthetheatre.varbit	high	tobquest stem; nightatthetheatre scripts
+varbit	12972	varbit_tobquest_done_tob	quests/quest_nightatthetheatre	nightatthetheatre.varbit	high	tobquest stem; nightatthetheatre scripts
+varbit	12974	varbit_tobquest_given_acid	quests/quest_nightatthetheatre	nightatthetheatre.varbit	high	tobquest stem; nightatthetheatre scripts
+varbit	10996	varbit_tobquest_in_instanced_cave	quests/quest_nightatthetheatre	nightatthetheatre.varbit	high	tobquest stem; nightatthetheatre scripts
+varbit	12277	varbit_tobquest_lamps	quests/quest_nightatthetheatre	nightatthetheatre.varbit	high	tobquest stem; nightatthetheatre scripts
+varbit	12973	varbit_tobquest_stranger_op	minigames/minigame_tob	tob.varbit	medium	tob npc/script; tobquest stranger
+varbit	15607	varbit_tobquest_stranger_vis	minigames/minigame_tob	tob.varbit	medium	tob npc/script; tobquest stranger
+varbit	6573	varbit_tobquest_used_notice_board	minigames/minigame_tob	tob.varbit	medium	tob npc/script; tobquest stranger
+varbit	5099	varbit_tog_countdown	minigames/game_tearsofguthix	tog.varbit	medium	tog stem; tears of guthix minigame
+varbit	451	varbit_tog_juna_bowl	minigames/game_tearsofguthix	tog.varbit	medium	tog stem; tears of guthix minigame
+varbit	453	varbit_tog_minigame_collecting	minigames/game_tearsofguthix	tog.varbit	medium	tog stem; tears of guthix minigame
+varbit	455	varbit_tog_tears_collected	minigames/game_tearsofguthix	tog.varbit	medium	tog stem; tears of guthix minigame
+varbit	3340	varbit_tol_cage_prog	quests/quest_toweroflife	toweroflife.varbit	high	tol stem; toweroflife scripts
+varbit	3354	varbit_tol_cage_state	quests/quest_toweroflife	toweroflife.varbit	high	tol stem; toweroflife scripts
+varbit	3358	varbit_tol_homon_align	quests/quest_toweroflife	toweroflife.varbit	high	tol stem; toweroflife scripts
+varbit	3359	varbit_tol_homonc_pres	quests/quest_toweroflife	toweroflife.varbit	high	tol stem; toweroflife scripts
+varbit	3356	varbit_tol_lever1	quests/quest_toweroflife	toweroflife.varbit	high	tol stem; toweroflife scripts
+varbit	3357	varbit_tol_lever2	quests/quest_toweroflife	toweroflife.varbit	high	tol stem; toweroflife scripts
+varbit	3376	varbit_tol_nofingers_asked	quests/quest_toweroflife	toweroflife.varbit	high	tol stem; toweroflife scripts
+varbit	7981	varbit_tol_pipe5_rot	quests/quest_toweroflife	toweroflife.varbit	high	tol stem; toweroflife scripts
+varbit	3341	varbit_tol_pipe_piece1_active	quests/quest_toweroflife	toweroflife.varbit	high	tol stem; toweroflife scripts
+varbit	3342	varbit_tol_pipe_piece2_active	quests/quest_toweroflife	toweroflife.varbit	high	tol stem; toweroflife scripts
+varbit	3343	varbit_tol_pipe_piece3_active	quests/quest_toweroflife	toweroflife.varbit	high	tol stem; toweroflife scripts
+varbit	3344	varbit_tol_pipe_piece4_active	quests/quest_toweroflife	toweroflife.varbit	high	tol stem; toweroflife scripts
+varbit	3345	varbit_tol_pipe_piece5_active	quests/quest_toweroflife	toweroflife.varbit	high	tol stem; toweroflife scripts
+varbit	3339	varbit_tol_pipe_prog	quests/quest_toweroflife	toweroflife.varbit	high	tol stem; toweroflife scripts
+varbit	3351	varbit_tol_pres1_level	quests/quest_toweroflife	toweroflife.varbit	high	tol stem; toweroflife scripts
+varbit	3352	varbit_tol_pres2_level	quests/quest_toweroflife	toweroflife.varbit	high	tol stem; toweroflife scripts
+varbit	3353	varbit_tol_pres3_level	quests/quest_toweroflife	toweroflife.varbit	high	tol stem; toweroflife scripts
+varbit	3355	varbit_tol_pres4_level	quests/quest_toweroflife	toweroflife.varbit	high	tol stem; toweroflife scripts
+varbit	7982	varbit_tol_pres_initpuzzle	quests/quest_toweroflife	toweroflife.varbit	high	tol stem; toweroflife scripts
+varbit	3338	varbit_tol_pres_prog	quests/quest_toweroflife	toweroflife.varbit	high	tol stem; toweroflife scripts
+varbit	3347	varbit_tol_pres_solved1	quests/quest_toweroflife	toweroflife.varbit	high	tol stem; toweroflife scripts
+varbit	3348	varbit_tol_pres_solved2	quests/quest_toweroflife	toweroflife.varbit	high	tol stem; toweroflife scripts
+varbit	3349	varbit_tol_pres_solved3	quests/quest_toweroflife	toweroflife.varbit	high	tol stem; toweroflife scripts
+varbit	3350	varbit_tol_pres_solved4	quests/quest_toweroflife	toweroflife.varbit	high	tol stem; toweroflife scripts
+varbit	3337	varbit_tol_prog	quests/quest_toweroflife	toweroflife.varbit	high	tol stem; toweroflife scripts
+varbit	3372	varbit_tol_trapdoor_open	quests/quest_toweroflife	toweroflife.varbit	high	tol stem; toweroflife scripts
+varbit	12144	varbit_tomas_lawry_location	quests/quest_kingdomdivided	kingdomdivided.varbit	low	akd npc tomas lawry
+varbit	3844	varbit_torirs_pest_lander_difficulty	minigames/minigame_pestcontrol	pestcontrol.varbit	medium	pest lander banner locs
+varbit	13738	varbit_tote	quests/quest_templeoftheeye	templeoftheeye.varbit	high	tote stem; templeoftheeye scripts
+varbit	13740	varbit_tote_abyss_teleport_used	quests/quest_templeoftheeye	templeoftheeye.varbit	high	tote stem; templeoftheeye scripts
+varbit	13748	varbit_tote_abyssal_energy_cosmic	quests/quest_templeoftheeye	templeoftheeye.varbit	high	tote stem; templeoftheeye scripts
+varbit	13749	varbit_tote_abyssal_energy_death	quests/quest_templeoftheeye	templeoftheeye.varbit	high	tote stem; templeoftheeye scripts
+varbit	13747	varbit_tote_abyssal_energy_earth	quests/quest_templeoftheeye	templeoftheeye.varbit	high	tote stem; templeoftheeye scripts
+varbit	13752	varbit_tote_abyssal_energy_fire	quests/quest_templeoftheeye	templeoftheeye.varbit	high	tote stem; templeoftheeye scripts
+varbit	13751	varbit_tote_abyssal_energy_law	quests/quest_templeoftheeye	templeoftheeye.varbit	high	tote stem; templeoftheeye scripts
+varbit	13750	varbit_tote_abyssal_energy_nature	quests/quest_templeoftheeye	templeoftheeye.varbit	high	tote stem; templeoftheeye scripts
+varbit	13739	varbit_tote_received_amulet_before	quests/quest_templeoftheeye	templeoftheeye.varbit	high	tote stem; templeoftheeye scripts
+varbit	13746	varbit_tote_received_incantation_before	quests/quest_templeoftheeye	templeoftheeye.varbit	high	tote stem; templeoftheeye scripts
+varbit	13744	varbit_tote_spoken_to_cordelia	quests/quest_templeoftheeye	templeoftheeye.varbit	high	tote stem; templeoftheeye scripts
+varbit	13743	varbit_tote_spoken_to_felix	quests/quest_templeoftheeye	templeoftheeye.varbit	high	tote stem; templeoftheeye scripts
+varbit	13742	varbit_tote_spoken_to_tamara	quests/quest_templeoftheeye	templeoftheeye.varbit	high	tote stem; templeoftheeye scripts
+varbit	13756	varbit_tote_temple_cordelia	quests/quest_templeoftheeye	templeoftheeye.varbit	high	tote stem; templeoftheeye scripts
+varbit	13755	varbit_tote_temple_felix	quests/quest_templeoftheeye	templeoftheeye.varbit	high	tote stem; templeoftheeye scripts
+varbit	13754	varbit_tote_temple_tamara	quests/quest_templeoftheeye	templeoftheeye.varbit	high	tote stem; templeoftheeye scripts
+varbit	13753	varbit_tote_tower_teleport_used	quests/quest_templeoftheeye	templeoftheeye.varbit	high	tote stem; templeoftheeye scripts
+varbit	14807	varbit_totemquest_combodoor_code1	quests/quest_totem	totem.varbit	high	totemquest stem; quest_totem scripts
+varbit	14808	varbit_totemquest_combodoor_code2	quests/quest_totem	totem.varbit	high	totemquest stem; quest_totem scripts
+varbit	14809	varbit_totemquest_combodoor_code3	quests/quest_totem	totem.varbit	high	totemquest stem; quest_totem scripts
+varbit	14810	varbit_totemquest_combodoor_code4	quests/quest_totem	totem.varbit	high	totemquest stem; quest_totem scripts
+varbit	3733	varbit_tourtrap_ana_visible_shanty_pass	quests/quest_desertrescue	desertrescue.varbit	high	tourtrap stem; desertrescue scripts
+varbit	2805	varbit_tourtrap_qip_ana_state	quests/quest_desertrescue	desertrescue.varbit	high	tourtrap stem; desertrescue scripts
+varbit	2808	varbit_tourtrap_qip_ana_winchside_barrel	quests/quest_desertrescue	desertrescue.varbit	high	tourtrap stem; desertrescue scripts
+varbit	2804	varbit_tourtrap_qip_bronze_used	quests/quest_desertrescue	desertrescue.varbit	high	tourtrap stem; desertrescue scripts
+varbit	2801	varbit_tourtrap_qip_cell_wall	quests/quest_desertrescue	desertrescue.varbit	high	tourtrap stem; desertrescue scripts
+varbit	2809	varbit_tourtrap_qip_flatback_cart_ana	quests/quest_desertrescue	desertrescue.varbit	high	tourtrap stem; desertrescue scripts
+varbit	2807	varbit_tourtrap_qip_irena_state	quests/quest_desertrescue	desertrescue.varbit	high	tourtrap stem; desertrescue scripts
+varbit	2803	varbit_tourtrap_qip_mineslave	quests/quest_desertrescue	desertrescue.varbit	high	tourtrap stem; desertrescue scripts
+varbit	13736	varbit_tower_burning_zam_story	quests/quest_entertheabyss	entertheabyss.varbit	medium	entertheabyss script
+varbit	5195	varbit_trail_watson_spoken	minigames/game_trail	trail.varbit	medium	trail stem; trail_watson npc
+varbit	9347	varbit_trawler_hull_00	minigames/game_trawler	trawler.varbit	high	trawler stem; trawler locs and script
+varbit	9348	varbit_trawler_hull_01	minigames/game_trawler	trawler.varbit	high	trawler stem; trawler locs and script
+varbit	9349	varbit_trawler_hull_02	minigames/game_trawler	trawler.varbit	high	trawler stem; trawler locs and script
+varbit	9350	varbit_trawler_hull_03	minigames/game_trawler	trawler.varbit	high	trawler stem; trawler locs and script
+varbit	9351	varbit_trawler_hull_04	minigames/game_trawler	trawler.varbit	high	trawler stem; trawler locs and script
+varbit	9352	varbit_trawler_hull_05	minigames/game_trawler	trawler.varbit	high	trawler stem; trawler locs and script
+varbit	9353	varbit_trawler_hull_06	minigames/game_trawler	trawler.varbit	high	trawler stem; trawler locs and script
+varbit	9354	varbit_trawler_hull_07	minigames/game_trawler	trawler.varbit	high	trawler stem; trawler locs and script
+varbit	9355	varbit_trawler_hull_08	minigames/game_trawler	trawler.varbit	high	trawler stem; trawler locs and script
+varbit	9356	varbit_trawler_hull_09	minigames/game_trawler	trawler.varbit	high	trawler stem; trawler locs and script
+varbit	9357	varbit_trawler_hull_10	minigames/game_trawler	trawler.varbit	high	trawler stem; trawler locs and script
+varbit	9358	varbit_trawler_hull_11	minigames/game_trawler	trawler.varbit	high	trawler stem; trawler locs and script
+varbit	9359	varbit_trawler_hull_12	minigames/game_trawler	trawler.varbit	high	trawler stem; trawler locs and script
+varbit	9360	varbit_trawler_hull_13	minigames/game_trawler	trawler.varbit	high	trawler stem; trawler locs and script
+varbit	9361	varbit_trawler_hull_14	minigames/game_trawler	trawler.varbit	high	trawler stem; trawler locs and script
+varbit	9362	varbit_trawler_hull_15	minigames/game_trawler	trawler.varbit	high	trawler stem; trawler locs and script
+varbit	12117	varbit_trawler_status	minigames/game_trawler	trawler.varbit	high	trawler stem; trawler locs and script
+varbit	12147	varbit_trobin_arceuus_tower_vis	quests/quest_ascentofarceuus	ascentofarceuus.varbit	high	trobin npc owned by ascentofarceuus
+varbit	3	varbit_troll_accepted_challenge	quests/quest_troll	troll.varbit	high	troll stem; quest_troll scripts
+varbit	2	varbit_troll_entered_stronghold	quests/quest_troll	troll.varbit	high	troll stem; quest_troll scripts
+varbit	0	varbit_troll_freed_eadgar	quests/quest_troll	troll.varbit	high	troll stem; quest_troll scripts
+varbit	1	varbit_troll_opened_back_exit	quests/quest_troll	troll.varbit	high	troll stem; quest_troll scripts
+varbit	5	varbit_troll_to_the_death	quests/quest_troll	troll.varbit	high	troll stem; quest_troll scripts
+varbit	4	varbit_troll_told	quests/quest_troll	troll.varbit	high	troll stem; quest_troll scripts
+varbit	18335	varbit_trr	quests/quest_redreef	redreef.varbit	high	trr stem; redreef scripts
+varbit	18338	varbit_trr_display_case_1	quests/quest_redreef	redreef.varbit	high	trr stem; redreef scripts
+varbit	18339	varbit_trr_display_case_2	quests/quest_redreef	redreef.varbit	high	trr stem; redreef scripts
+varbit	18340	varbit_trr_display_case_3	quests/quest_redreef	redreef.varbit	high	trr stem; redreef scripts
+varbit	18341	varbit_trr_display_case_4	quests/quest_redreef	redreef.varbit	high	trr stem; redreef scripts
+varbit	18342	varbit_trr_parrot	sailing	sailing.varbit	medium	npc owned by sailing; last light parrot
+varbit	13219	varbit_trr_pirate_ships_slain	quests/quest_redreef	redreef.varbit	high	trr stem; redreef scripts
+varbit	18321	varbit_tt	quests/quest_troubledtortugans	troubledtortugans.varbit	high	tt stem; troubledtortugans scripts
+varbit	18333	varbit_tt_free_shield	quests/quest_troubledtortugans	troubledtortugans.varbit	high	tt stem; troubledtortugans scripts
+varbit	18322	varbit_tt_hunting_trail_1	quests/quest_troubledtortugans	troubledtortugans.varbit	high	tt stem; troubledtortugans scripts
+varbit	18323	varbit_tt_hunting_trail_2	quests/quest_troubledtortugans	troubledtortugans.varbit	high	tt stem; troubledtortugans scripts
+varbit	18324	varbit_tt_hunting_trail_3	quests/quest_troubledtortugans	troubledtortugans.varbit	high	tt stem; troubledtortugans scripts
+varbit	18325	varbit_tt_hunting_trail_4	quests/quest_troubledtortugans	troubledtortugans.varbit	high	tt stem; troubledtortugans scripts
+varbit	18326	varbit_tt_hunting_trail_5	quests/quest_troubledtortugans	troubledtortugans.varbit	high	tt stem; troubledtortugans scripts
+varbit	18332	varbit_tt_repair_coco_crates	quests/quest_troubledtortugans	troubledtortugans.varbit	high	tt stem; troubledtortugans scripts
+varbit	18331	varbit_tt_repair_coco_stall	quests/quest_troubledtortugans	troubledtortugans.varbit	high	tt stem; troubledtortugans scripts
+varbit	18327	varbit_tt_repair_krill_stall	quests/quest_troubledtortugans	troubledtortugans.varbit	high	tt stem; troubledtortugans scripts
+varbit	18328	varbit_tt_repair_krill_wall	quests/quest_troubledtortugans	troubledtortugans.varbit	high	tt stem; troubledtortugans scripts
+varbit	18330	varbit_tt_repair_strom_crates	quests/quest_troubledtortugans	troubledtortugans.varbit	high	tt stem; troubledtortugans scripts
+varbit	18329	varbit_tt_repair_strom_wall	quests/quest_troubledtortugans	troubledtortugans.varbit	high	tt stem; troubledtortugans scripts
+varbit	1031	varbit_twocats_chores_feedhuman	quests/quest_atailoftwocats	atailoftwocats.varbit	high	twocats stem; scripts agree
+varbit	1033	varbit_twocats_chores_tidygarden	quests/quest_atailoftwocats	atailoftwocats.varbit	high	twocats stem; scripts agree
+varbit	1029	varbit_twocats_chores_tidyhouse	quests/quest_atailoftwocats	atailoftwocats.varbit	high	twocats stem; scripts agree
+varbit	1032	varbit_twocats_chores_tidyhuman	quests/quest_atailoftwocats	atailoftwocats.varbit	high	twocats stem; scripts agree
+varbit	1030	varbit_twocats_chores_warmhuman	quests/quest_atailoftwocats	atailoftwocats.varbit	high	twocats stem; scripts agree
+varbit	1034	varbit_twocats_locator_direction	quests/quest_atailoftwocats	atailoftwocats.varbit	high	twocats stem; scripts agree
+varbit	1028	varbit_twocats_quest	quests/quest_atailoftwocats	atailoftwocats.varbit	high	twocats stem; scripts agree
+varbit	1036	varbit_twocats_reldo	quests/quest_atailoftwocats	atailoftwocats.varbit	high	twocats stem; scripts agree
+varbit	1548	varbit_tzhaar_fightcave_logout	minigames/minigame_fightcave	fightcave.varbit	medium	fightcave and inferno scripts
+varbit	9117	varbit_upass_ashes_on_doll	quests/quest_upass	upass.varbit	high	upass stem; quest_upass scripts
+varbit	9134	varbit_upass_brew_tomb	quests/quest_upass	upass.varbit	high	upass stem; quest_upass scripts
+varbit	9136	varbit_upass_cave_unicorn	quests/quest_upass	upass.varbit	high	upass stem; quest_upass scripts
+varbit	9119	varbit_upass_caveorb_1	quests/quest_upass	upass.varbit	high	upass stem; quest_upass scripts
+varbit	9120	varbit_upass_caveorb_2	quests/quest_upass	upass.varbit	high	upass stem; quest_upass scripts
+varbit	9121	varbit_upass_caveorb_3	quests/quest_upass	upass.varbit	high	upass stem; quest_upass scripts
+varbit	9122	varbit_upass_caveorb_4	quests/quest_upass	upass.varbit	high	upass stem; quest_upass scripts
+varbit	9126	varbit_upass_crate_food	quests/quest_upass	upass.varbit	high	upass stem; quest_upass scripts
+varbit	9116	varbit_upass_dove_on_doll	quests/quest_upass	upass.varbit	high	upass stem; quest_upass scripts
+varbit	9123	varbit_upass_gavecat	quests/quest_upass	upass.varbit	high	upass stem; quest_upass scripts
+varbit	9139	varbit_upass_koftik_bridge	quests/quest_upass	upass.varbit	high	upass stem; quest_upass scripts
+varbit	9135	varbit_upass_koftik_chat	quests/quest_upass	upass.varbit	high	upass stem; quest_upass scripts
+varbit	9143	varbit_upass_koftik_end	quests/quest_upass	upass.varbit	high	upass stem; quest_upass scripts
+varbit	9140	varbit_upass_koftik_grid	quests/quest_upass	upass.varbit	high	upass stem; quest_upass scripts
+varbit	9141	varbit_upass_koftik_maze	quests/quest_upass	upass.varbit	high	upass stem; quest_upass scripts
+varbit	9138	varbit_upass_koftik_outside	quests/quest_upass	upass.varbit	high	upass stem; quest_upass scripts
+varbit	9142	varbit_upass_koftik_temple	quests/quest_upass	upass.varbit	high	upass stem; quest_upass scripts
+varbit	9125	varbit_upass_lathas_met	quests/quest_upass	upass.varbit	high	upass stem; quest_upass scripts
+varbit	9127	varbit_upass_paladin_food	quests/quest_upass	upass.varbit	high	upass stem; quest_upass scripts
+varbit	9128	varbit_upass_paladinbadge_1	quests/quest_upass	upass.varbit	high	upass stem; quest_upass scripts
+varbit	9129	varbit_upass_paladinbadge_2	quests/quest_upass	upass.varbit	high	upass stem; quest_upass scripts
+varbit	9130	varbit_upass_paladinbadge_3	quests/quest_upass	upass.varbit	high	upass stem; quest_upass scripts
+varbit	9133	varbit_upass_read_iban_book	quests/quest_upass	upass.varbit	high	upass stem; quest_upass scripts
+varbit	9131	varbit_upass_read_journal	quests/quest_upass	upass.varbit	high	upass stem; quest_upass scripts
+varbit	9132	varbit_upass_read_well	quests/quest_upass	upass.varbit	high	upass stem; quest_upass scripts
+varbit	9118	varbit_upass_shadow_on_doll	quests/quest_upass	upass.varbit	high	upass stem; quest_upass scripts
+varbit	9115	varbit_upass_venom_on_doll	quests/quest_upass	upass.varbit	high	upass stem; quest_upass scripts
+varbit	15448	varbit_vampyrium_gravestone_aranei_met	areas/area_vampyrium	vampyrium.varbit	medium	vampyrium stem; area folder
+varbit	15446	varbit_vampyrium_traversal_aranei_saved	areas/area_vampyrium	vampyrium.varbit	medium	vampyrium stem; area folder
+varbit	15445	varbit_vampyrium_traversal_rock_mined	areas/area_vampyrium	vampyrium.varbit	medium	vampyrium stem; area folder
+varbit	15450	varbit_vampyrium_venator_aranei_met	areas/area_vampyrium	vampyrium.varbit	medium	vampyrium stem; area folder
+varbit	9945	varbit_varlamore_prayer_winequant	skill_prayer	skill_prayer.varbit	medium	libation bowl prayer locs
+varbit	8409	varbit_varlamore_sun_knight	areas/area_varlamore	varlamore.varbit	medium	varlamore stem; area folder
+varbit	9928	varbit_varlamore_thieving_house_broke_in	skill_thieving	skill_thieving.varbit	medium	varlamore thieving house locs
+varbit	9940	varbit_varlamore_thieving_house_stranger_met	skill_thieving	skill_thieving.varbit	medium	varlamore thieving house locs
+varbit	9650	varbit_varlamore_visited	areas/area_varlamore	varlamore.varbit	medium	varlamore stem; area folder
+varbit	11354	varbit_varlamore_wyrm_agility_met_guide	skill_agility	skill_agility.varbit	medium	wyrm agility course
+varbit	11412	varbit_varlamore_wyrm_agility_termite_obstacle	skill_agility	skill_agility.varbit	medium	wyrm agility course
+varbit	4479	varbit_varrock_diary_easy_complete	interface_diaries	diary_varrock.varbit	high	varrock diary; interface_diaries scripts
+varbit	4482	varbit_varrock_diary_elite_complete	interface_diaries	diary_varrock.varbit	high	varrock diary; interface_diaries scripts
+varbit	4481	varbit_varrock_diary_hard_complete	interface_diaries	diary_varrock.varbit	high	varrock diary; interface_diaries scripts
+varbit	4480	varbit_varrock_diary_medium_complete	interface_diaries	diary_varrock.varbit	high	varrock diary; interface_diaries scripts
+varbit	6319	varbit_varrock_easy_count	interface_diaries	diary_varrock.varbit	high	varrock diary; interface_diaries scripts
+varbit	4519	varbit_varrock_easy_reward	interface_diaries	diary_varrock.varbit	high	varrock diary; interface_diaries scripts
+varbit	6322	varbit_varrock_elite_count	interface_diaries	diary_varrock.varbit	high	varrock diary; interface_diaries scripts
+varbit	4522	varbit_varrock_elite_reward	interface_diaries	diary_varrock.varbit	high	varrock diary; interface_diaries scripts
+varbit	4585	varbit_varrock_ge_teleport	skill_construction	skill_construction.varbit	medium	poh portal locs; construction scripts
+varbit	6321	varbit_varrock_hard_count	interface_diaries	diary_varrock.varbit	high	varrock diary; interface_diaries scripts
+varbit	4521	varbit_varrock_hard_reward	interface_diaries	diary_varrock.varbit	high	varrock diary; interface_diaries scripts
+varbit	6320	varbit_varrock_med_count	interface_diaries	diary_varrock.varbit	high	varrock diary; interface_diaries scripts
+varbit	4520	varbit_varrock_medium_reward	interface_diaries	diary_varrock.varbit	high	varrock diary; interface_diaries scripts
+varbit	1395	varbit_vc_note1	quests/quest_ratcatchers	ratcatchers.varbit	high	vc stem; ratcatchers scripts
+varbit	1396	varbit_vc_note2	quests/quest_ratcatchers	ratcatchers.varbit	high	vc stem; ratcatchers scripts
+varbit	1397	varbit_vc_note3	quests/quest_ratcatchers	ratcatchers.varbit	high	vc stem; ratcatchers scripts
+varbit	1398	varbit_vc_note4	quests/quest_ratcatchers	ratcatchers.varbit	high	vc stem; ratcatchers scripts
+varbit	1399	varbit_vc_note5	quests/quest_ratcatchers	ratcatchers.varbit	high	vc stem; ratcatchers scripts
+varbit	1400	varbit_vc_note6	quests/quest_ratcatchers	ratcatchers.varbit	high	vc stem; ratcatchers scripts
+varbit	1401	varbit_vc_note7	quests/quest_ratcatchers	ratcatchers.varbit	high	vc stem; ratcatchers scripts
+varbit	1402	varbit_vc_note8	quests/quest_ratcatchers	ratcatchers.varbit	high	vc stem; ratcatchers scripts
+varbit	1411	varbit_vc_note_current	quests/quest_ratcatchers	ratcatchers.varbit	high	vc stem; ratcatchers scripts
+varbit	1413	varbit_vc_note_current_hi	quests/quest_ratcatchers	ratcatchers.varbit	high	vc stem; ratcatchers scripts
+varbit	1420	varbit_vc_note_number	quests/quest_ratcatchers	ratcatchers.varbit	high	vc stem; ratcatchers scripts
+varbit	1424	varbit_vc_raton_off1	quests/quest_ratcatchers	ratcatchers.varbit	high	vc stem; ratcatchers scripts
+varbit	1425	varbit_vc_raton_off2	quests/quest_ratcatchers	ratcatchers.varbit	high	vc stem; ratcatchers scripts
+varbit	1426	varbit_vc_raton_off3	quests/quest_ratcatchers	ratcatchers.varbit	high	vc stem; ratcatchers scripts
+varbit	1427	varbit_vc_raton_off4	quests/quest_ratcatchers	ratcatchers.varbit	high	vc stem; ratcatchers scripts
+varbit	1428	varbit_vc_raton_off5	quests/quest_ratcatchers	ratcatchers.varbit	high	vc stem; ratcatchers scripts
+varbit	1429	varbit_vc_raton_off6	quests/quest_ratcatchers	ratcatchers.varbit	high	vc stem; ratcatchers scripts
+varbit	15468	varbit_veliaf_paterdomus_vis	quests/quest_sinsofthefather	sinsofthefather.varbit	high	myq5 npc; sinsofthefather script
+varbit	12150	varbit_veos_amulet	quests/quest_clientofkourend	clientofkourend.varbit	high	veos stem; clientofkourend scripts
+varbit	5621	varbit_veos_arceuus	quests/quest_clientofkourend	clientofkourend.varbit	high	veos stem; clientofkourend scripts
+varbit	5624	varbit_veos_hosidius	quests/quest_clientofkourend	clientofkourend.varbit	high	veos stem; clientofkourend scripts
+varbit	5622	varbit_veos_lovakengj	quests/quest_clientofkourend	clientofkourend.varbit	high	veos stem; clientofkourend scripts
+varbit	12151	varbit_veos_lumbridge_vis	quests/quest_xmarksthespot	xmarksthespot.varbit	high	xmarksthespot scripts; sarim owner
+varbit	6035	varbit_veos_memoir_charges	general	general.varbit	medium	general scripts only
+varbit	12146	varbit_veos_pisc_vis	quests/quest_clientofkourend	clientofkourend.varbit	high	veos stem; clientofkourend scripts
+varbit	5620	varbit_veos_piscarilius	quests/quest_clientofkourend	clientofkourend.varbit	high	veos stem; clientofkourend scripts
+varbit	5619	varbit_veos_progress	quests/quest_clientofkourend	clientofkourend.varbit	high	veos stem; clientofkourend scripts
+varbit	12148	varbit_veos_sarim_vis	quests/quest_xmarksthespot	xmarksthespot.varbit	high	xmarksthespot scripts; sarim owner
+varbit	5623	varbit_veos_shayzien	quests/quest_clientofkourend	clientofkourend.varbit	high	veos stem; clientofkourend scripts
+varbit	9459	varbit_vikingexile	quests/quest_fremennikexiles	fremennikexiles.varbit	high	vikingexile stem; scripts agree
+varbit	9467	varbit_vikingexile_freygerd_told	quests/quest_fremennikexiles	fremennikexiles.varbit	high	vikingexile stem; scripts agree
+varbit	9463	varbit_vikingexile_glass_info	quests/quest_fremennikexiles	fremennikexiles.varbit	high	vikingexile stem; scripts agree
+varbit	9472	varbit_vikingexile_helm_unlock	quests/quest_fremennikexiles	fremennikexiles.varbit	high	vikingexile stem; scripts agree
+varbit	9461	varbit_vikingexile_letter_read	quests/quest_fremennikexiles	fremennikexiles.varbit	high	vikingexile stem; scripts agree
+varbit	9470	varbit_vikingexile_rock_gone	quests/quest_fremennikexiles	fremennikexiles.varbit	high	vikingexile stem; scripts agree
+varbit	9464	varbit_vikingexile_rock_info	quests/quest_fremennikexiles	fremennikexiles.varbit	high	vikingexile stem; scripts agree
+varbit	9462	varbit_vikingexile_shield_info	quests/quest_fremennikexiles	fremennikexiles.varbit	high	vikingexile stem; scripts agree
+varbit	9465	varbit_vikingexile_sigil_info	quests/quest_fremennikexiles	fremennikexiles.varbit	high	vikingexile stem; scripts agree
+varbit	9468	varbit_vikingexile_youngling_found	quests/quest_fremennikexiles	fremennikexiles.varbit	high	vikingexile stem; scripts agree
+varbit	9460	varbit_vikingexile_youngling_killed	quests/quest_fremennikexiles	fremennikexiles.varbit	high	vikingexile stem; scripts agree
+varbit	1996	varbit_villager_blood_tithe_chat	quests/quest_inaidofthemyreque	inaidofthemyreque.varbit	medium	script inaidofthemyreque
+varbit	11799	varbit_viyeldi_shortcut	skill_agility	skill_agility.varbit	low	shortcut locs, no scripts
+varbit	3659	varbit_vm_ardy	areas/varrock	varrock.varbit	medium	vm museum stem; areas/varrock scripts
+varbit	3648	varbit_vm_digsite_coin_sara	areas/varrock	varrock.varbit	medium	vm museum stem; areas/varrock scripts
+varbit	3647	varbit_vm_digsite_coin_senn	areas/varrock	varrock.varbit	medium	vm museum stem; areas/varrock scripts
+varbit	3649	varbit_vm_digsite_pottery	areas/varrock	varrock.varbit	medium	vm museum stem; areas/varrock scripts
+varbit	3645	varbit_vm_digsite_symbol_anc	areas/varrock	varrock.varbit	medium	vm museum stem; areas/varrock scripts
+varbit	3646	varbit_vm_digsite_symbol_old	areas/varrock	varrock.varbit	medium	vm museum stem; areas/varrock scripts
+varbit	3643	varbit_vm_digsite_tablet	quests/quest_itexam	itexam.varbit	medium	itexam scripts; digsite finds
+varbit	3644	varbit_vm_digsite_talisman	quests/quest_itexam	itexam.varbit	medium	itexam scripts; digsite finds
+varbit	9678	varbit_vm_dov	areas/varrock	varrock.varbit	medium	vm museum stem; areas/varrock scripts
+varbit	3655	varbit_vm_excalibur	areas/varrock	varrock.varbit	medium	vm museum stem; areas/varrock scripts
+varbit	3658	varbit_vm_glider	areas/varrock	varrock.varbit	medium	vm museum stem; areas/varrock scripts
+varbit	3637	varbit_vm_kudos	areas/varrock	varrock.varbit	medium	vm museum stem; areas/varrock scripts
+varbit	3654	varbit_vm_lathas	areas/varrock	varrock.varbit	medium	vm museum stem; areas/varrock scripts
+varbit	3671	varbit_vm_nathis_agreed	areas/varrock	varrock.varbit	medium	vm museum stem; areas/varrock scripts
+varbit	3679	varbit_vm_nathis_camel_display	areas/varrock	varrock.varbit	medium	vm museum stem; areas/varrock scripts
+varbit	3686	varbit_vm_nathis_display_alldone	areas/varrock	varrock.varbit	medium	vm museum stem; areas/varrock scripts
+varbit	3672	varbit_vm_nathis_dragon_display	areas/varrock	varrock.varbit	medium	vm museum stem; areas/varrock scripts
+varbit	3687	varbit_vm_nathis_got_spiel	areas/varrock	varrock.varbit	medium	vm museum stem; areas/varrock scripts
+varbit	3684	varbit_vm_nathis_kalphite_display	areas/varrock	varrock.varbit	medium	vm museum stem; areas/varrock scripts
+varbit	3685	varbit_vm_nathis_leech_display	areas/varrock	varrock.varbit	medium	vm museum stem; areas/varrock scripts
+varbit	3675	varbit_vm_nathis_lizard_display	areas/varrock	varrock.varbit	medium	vm museum stem; areas/varrock scripts
+varbit	3678	varbit_vm_nathis_mole_display	areas/varrock	varrock.varbit	medium	vm museum stem; areas/varrock scripts
+varbit	3676	varbit_vm_nathis_monkey_display	areas/varrock	varrock.varbit	medium	vm museum stem; areas/varrock scripts
+varbit	3673	varbit_vm_nathis_penguin_display	areas/varrock	varrock.varbit	medium	vm museum stem; areas/varrock scripts
+varbit	3688	varbit_vm_nathis_reward_given	areas/varrock	varrock.varbit	medium	vm museum stem; areas/varrock scripts

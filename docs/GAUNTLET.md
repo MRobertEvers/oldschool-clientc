@@ -23,7 +23,7 @@
 > system) the wiki wins; where it has an outright bug it is not copied, and the
 > one that matters is noted under "Boss encounter" below.
 
-Content lives under `OSRS-Content/.../server/scripts/osrs243/minigames/minigame_gauntlet/`.
+Content lives under `OSRS-Content/.../scripts/minigames/minigame_gauntlet/osrs243/`.
 
 ## Placement (engine vs content)
 
@@ -123,7 +123,7 @@ by singing / drain paths.
 - `::~crystalsing` — shards/seeds/tools + tele near Prif bowl
 
 `::~crystal_set` deliberately does **not** live in Gauntlet. It is owned once by
-`skill_combat/scripts/player/crystal_set.rs2`; a former duplicate here made the
+`skill_combat/osrs243/player/crystal_set.rs2`; a former duplicate here made the
 effective command depend on compile order. The compiler now rejects duplicate
 debug commands. See [`CRYSTAL_SET_COMMAND.md`](CRYSTAL_SET_COMMAND.md) for the
 client-side `cry` prefix collision, pristine-cache escape, and all permanent

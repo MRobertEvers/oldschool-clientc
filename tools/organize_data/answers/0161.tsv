@@ -1,257 +1,257 @@
 type	id	name	home_folder	home_file	confidence	reason
-loc	28248	archeuus_library_bookcase_g2_middle_door_11_green	areas/area_arceuus	configs/arceuus.loc	high	stem archeuus; placed area_arceuus
-loc	28250	archeuus_library_bookcase_g2_middle_door_11_red	areas/area_arceuus	configs/arceuus.loc	high	stem archeuus; placed area_arceuus
-loc	28247	archeuus_library_bookcase_g2_middle_door_11_turquoise	areas/area_arceuus	configs/arceuus.loc	high	stem archeuus; placed area_arceuus
-loc	28253	archeuus_library_bookcase_g2_middle_door_12_blue	areas/area_arceuus	configs/arceuus.loc	high	stem archeuus; placed area_arceuus
-loc	28252	archeuus_library_bookcase_g2_middle_door_12_green	areas/area_arceuus	configs/arceuus.loc	high	stem archeuus; placed area_arceuus
-loc	28254	archeuus_library_bookcase_g2_middle_door_12_red	areas/area_arceuus	configs/arceuus.loc	high	stem archeuus; placed area_arceuus
-loc	28251	archeuus_library_bookcase_g2_middle_door_12_turquoise	areas/area_arceuus	configs/arceuus.loc	high	stem archeuus; placed area_arceuus
-loc	28257	archeuus_library_bookcase_g2_middle_door_13_blue	areas/area_arceuus	configs/arceuus.loc	high	stem archeuus; placed area_arceuus
-loc	28256	archeuus_library_bookcase_g2_middle_door_13_green	areas/area_arceuus	configs/arceuus.loc	high	stem archeuus; placed area_arceuus
-loc	28258	archeuus_library_bookcase_g2_middle_door_13_red	areas/area_arceuus	configs/arceuus.loc	high	stem archeuus; placed area_arceuus
-loc	28255	archeuus_library_bookcase_g2_middle_door_13_turquoise	areas/area_arceuus	configs/arceuus.loc	high	stem archeuus; placed area_arceuus
-loc	28261	archeuus_library_bookcase_g2_middle_door_14_blue	areas/area_arceuus	configs/arceuus.loc	high	stem archeuus; placed area_arceuus
-loc	28260	archeuus_library_bookcase_g2_middle_door_14_green	areas/area_arceuus	configs/arceuus.loc	high	stem archeuus; placed area_arceuus
-loc	28262	archeuus_library_bookcase_g2_middle_door_14_red	areas/area_arceuus	configs/arceuus.loc	high	stem archeuus; placed area_arceuus
-loc	28259	archeuus_library_bookcase_g2_middle_door_14_turquoise	areas/area_arceuus	configs/arceuus.loc	high	stem archeuus; placed area_arceuus
-loc	28265	archeuus_library_bookcase_g2_middle_door_15_blue	areas/area_arceuus	configs/arceuus.loc	high	stem archeuus; placed area_arceuus
-loc	28264	archeuus_library_bookcase_g2_middle_door_15_green	areas/area_arceuus	configs/arceuus.loc	high	stem archeuus; placed area_arceuus
-loc	28266	archeuus_library_bookcase_g2_middle_door_15_red	areas/area_arceuus	configs/arceuus.loc	high	stem archeuus; placed area_arceuus
-loc	28263	archeuus_library_bookcase_g2_middle_door_15_turquoise	areas/area_arceuus	configs/arceuus.loc	high	stem archeuus; placed area_arceuus
-loc	28269	archeuus_library_bookcase_g2_middle_door_16_blue	areas/area_arceuus	configs/arceuus.loc	high	stem archeuus; placed area_arceuus
-loc	28268	archeuus_library_bookcase_g2_middle_door_16_green	areas/area_arceuus	configs/arceuus.loc	high	stem archeuus; placed area_arceuus
-loc	28270	archeuus_library_bookcase_g2_middle_door_16_red	areas/area_arceuus	configs/arceuus.loc	high	stem archeuus; placed area_arceuus
-loc	28267	archeuus_library_bookcase_g2_middle_door_16_turquoise	areas/area_arceuus	configs/arceuus.loc	high	stem archeuus; placed area_arceuus
-loc	28351	archeuus_library_bookcase_green_book	areas/area_arceuus	configs/arceuus.loc	high	stem archeuus; placed area_arceuus
-loc	28354	archeuus_library_bookcase_yellow_book	areas/area_arceuus	configs/arceuus.loc	high	stem archeuus; placed area_arceuus
-loc	28371	archeuus_library_railing_03	areas/area_arceuus	configs/arceuus.loc	high	stem archeuus; placed area_arceuus
-loc	28373	archeuus_library_railing_05	areas/area_arceuus	configs/arceuus.loc	high	stem archeuus; placed area_arceuus
-loc	28374	archeuus_library_railing_06	areas/area_arceuus	configs/arceuus.loc	high	stem archeuus; placed area_arceuus
-loc	28377	archeuus_library_railing_study_03	areas/area_arceuus	configs/arceuus.loc	high	stem archeuus; placed area_arceuus
-loc	28378	archeuus_library_railing_study_04	areas/area_arceuus	configs/arceuus.loc	high	stem archeuus; placed area_arceuus
-loc	28379	archeuus_library_railing_study_05	areas/area_arceuus	configs/arceuus.loc	high	stem archeuus; placed area_arceuus
-loc	28380	archeuus_library_railing_study_06	areas/area_arceuus	configs/arceuus.loc	high	stem archeuus; placed area_arceuus
-loc	28381	archeuus_library_railing_study_07	areas/area_arceuus	configs/arceuus.loc	high	stem archeuus; placed area_arceuus
-loc	28382	archeuus_library_study_floor_01	areas/area_arceuus	configs/arceuus.loc	high	stem archeuus; placed area_arceuus
-loc	28383	archeuus_library_study_floor_02	areas/area_arceuus	configs/arceuus.loc	high	stem archeuus; placed area_arceuus
-loc	28384	archeuus_library_study_floor_03	areas/area_arceuus	configs/arceuus.loc	high	stem archeuus; placed area_arceuus
-loc	28363	archeuus_library_table_large_01	areas/area_arceuus	configs/arceuus.loc	high	stem archeuus; placed area_arceuus
-loc	28364	archeuus_library_table_large_02	areas/area_arceuus	configs/arceuus.loc	high	stem archeuus; placed area_arceuus
-loc	28365	archeuus_library_table_small_01	areas/area_arceuus	configs/arceuus.loc	high	stem archeuus; placed area_arceuus
-loc	28366	archeuus_library_table_small_02	areas/area_arceuus	configs/arceuus.loc	high	stem archeuus; placed area_arceuus
-loc	28367	archeuus_library_table_small_03	areas/area_arceuus	configs/arceuus.loc	high	stem archeuus; placed area_arceuus
-loc	28368	archeuus_library_table_small_04	areas/area_arceuus	configs/arceuus.loc	high	stem archeuus; placed area_arceuus
-obj	32597	cargo_crate_mahogany_logs_musa_point	sailing	configs/cargo_crates_bas.obj	high	cargo crate family; sailing
-loc	28450	archeuus_long_grave_01	areas/area_arceuus	configs/arceuus.loc	high	stem archeuus; placed area_arceuus
-loc	28451	archeuus_long_grave_02	areas/area_arceuus	configs/arceuus.loc	high	stem archeuus; placed area_arceuus
-loc	27898	archeuus_rocks_01	areas/area_arceuus	configs/arceuus.loc	medium	stem archeuus; placed area_arceuus
-loc	27900	archeuus_rocks_02	areas/area_arceuus	configs/arceuus.loc	medium	stem archeuus; placed area_arceuus
-loc	27902	archeuus_rocks_03	areas/area_arceuus	configs/arceuus.loc	medium	stem archeuus; placed area_arceuus
-loc	27904	archeuus_rocks_04	areas/area_arceuus	configs/arceuus.loc	medium	stem archeuus; placed area_arceuus
-loc	27899	archeuus_rocks_green_01	areas/area_arceuus	configs/arceuus.loc	medium	stem archeuus; placed area_arceuus
-loc	27901	archeuus_rocks_green_02	areas/area_arceuus	configs/arceuus.loc	medium	stem archeuus; placed area_arceuus
-loc	27903	archeuus_rocks_green_03	areas/area_arceuus	configs/arceuus.loc	medium	stem archeuus; placed area_arceuus
-loc	27905	archeuus_rocks_green_04	areas/area_arceuus	configs/arceuus.loc	medium	stem archeuus; placed area_arceuus
-loc	27906	archeuus_rocks_large_01	areas/area_arceuus	configs/arceuus.loc	medium	stem archeuus; placed area_arceuus
-loc	27908	archeuus_rocks_large_02	areas/area_arceuus	configs/arceuus.loc	medium	stem archeuus; placed area_arceuus
-loc	27910	archeuus_rocks_large_03	areas/area_arceuus	configs/arceuus.loc	medium	stem archeuus; placed area_arceuus
-loc	27912	archeuus_rocks_large_04	areas/area_arceuus	configs/arceuus.loc	medium	stem archeuus; placed area_arceuus
-loc	27907	archeuus_rocks_large_green_01	areas/area_arceuus	configs/arceuus.loc	medium	stem archeuus; placed area_arceuus
-loc	27909	archeuus_rocks_large_green_02	areas/area_arceuus	configs/arceuus.loc	medium	stem archeuus; placed area_arceuus
-loc	27911	archeuus_rocks_large_green_03	areas/area_arceuus	configs/arceuus.loc	medium	stem archeuus; placed area_arceuus
-loc	27913	archeuus_rocks_large_green_04	areas/area_arceuus	configs/arceuus.loc	medium	stem archeuus; placed area_arceuus
-loc	27857	archeuus_roof_tile_01	areas/area_arceuus	configs/arceuus.loc	high	stem archeuus; placed area_arceuus
-loc	27858	archeuus_roof_tile_02	areas/area_arceuus	configs/arceuus.loc	high	stem archeuus; placed area_arceuus
-loc	27859	archeuus_roof_tile_03	areas/area_arceuus	configs/arceuus.loc	high	stem archeuus; placed area_arceuus
-loc	27860	archeuus_roof_tile_04	areas/area_arceuus	configs/arceuus.loc	high	stem archeuus; placed area_arceuus
-loc	27861	archeuus_roof_tile_05	areas/area_arceuus	configs/arceuus.loc	high	stem archeuus; placed area_arceuus
-loc	27862	archeuus_roof_tile_06	areas/area_arceuus	configs/arceuus.loc	high	stem archeuus; placed area_arceuus
-loc	27863	archeuus_roof_tile_07	areas/area_arceuus	configs/arceuus.loc	high	stem archeuus; placed area_arceuus
-loc	27864	archeuus_roof_wall_01	areas/area_arceuus	configs/arceuus.loc	high	stem archeuus; placed area_arceuus
-loc	27865	archeuus_roof_wall_02	areas/area_arceuus	configs/arceuus.loc	high	stem archeuus; placed area_arceuus
-loc	14236	pest_wall_gate_fixed_mirror_open	minigames/minigame_pestcontrol	configs/pestcontrol.loc	medium	pest stem; pestcontrol script
-loc	27866	archeuus_roof_wall_03	areas/area_arceuus	configs/arceuus.loc	high	stem archeuus; placed area_arceuus
-loc	27867	archeuus_roof_wall_04	areas/area_arceuus	configs/arceuus.loc	high	stem archeuus; placed area_arceuus
-loc	27868	archeuus_roof_wall_05	areas/area_arceuus	configs/arceuus.loc	high	stem archeuus; placed area_arceuus
-loc	27869	archeuus_roof_wall_06	areas/area_arceuus	configs/arceuus.loc	high	stem archeuus; placed area_arceuus
-loc	27870	archeuus_roof_wall_07	areas/area_arceuus	configs/arceuus.loc	high	stem archeuus; placed area_arceuus
-loc	27871	archeuus_roof_wall_08	areas/area_arceuus	configs/arceuus.loc	high	stem archeuus; placed area_arceuus
-loc	27872	archeuus_roof_wall_09	areas/area_arceuus	configs/arceuus.loc	high	stem archeuus; placed area_arceuus
-loc	27873	archeuus_roof_wall_10	areas/area_arceuus	configs/arceuus.loc	high	stem archeuus; placed area_arceuus
-loc	27874	archeuus_roof_wall_doorarch_left_01	areas/area_arceuus	configs/arceuus.loc	high	stem archeuus; placed area_arceuus
-loc	27875	archeuus_roof_wall_doorarch_left_02	areas/area_arceuus	configs/arceuus.loc	high	stem archeuus; placed area_arceuus
-loc	27876	archeuus_roof_wall_doorarch_right_01	areas/area_arceuus	configs/arceuus.loc	high	stem archeuus; placed area_arceuus
-loc	27877	archeuus_roof_wall_doorarch_right_02	areas/area_arceuus	configs/arceuus.loc	high	stem archeuus; placed area_arceuus
-loc	30405	archeuus_runestone_boulder	areas/area_arceuus	configs/arceuus.loc	high	stem archeuus; placed area_arceuus
-loc	30404	archeuus_runestone_rocks_grey	areas/area_arceuus	configs/arceuus.loc	high	stem archeuus; placed area_arceuus
-loc	27986	archeuus_runestone_shortcut_grey_middle	areas/area_arceuus	configs/arceuus.loc	high	stem archeuus; placed area_arceuus
-loc	27989	archeuus_runestone_shortcut_midgrey_middle	areas/area_arceuus	configs/arceuus.loc	high	stem archeuus; placed area_arceuus
-loc	27914	archeuus_skull_01	areas/area_arceuus	configs/arceuus.loc	medium	stem archeuus; placed area_arceuus
-loc	27915	archeuus_skull_02	areas/area_arceuus	configs/arceuus.loc	medium	stem archeuus; placed area_arceuus
-loc	27916	archeuus_skull_03	areas/area_arceuus	configs/arceuus.loc	medium	stem archeuus; placed area_arceuus
-loc	27917	archeuus_skull_04	areas/area_arceuus	configs/arceuus.loc	medium	stem archeuus; placed area_arceuus
-loc	27918	archeuus_skull_05	areas/area_arceuus	configs/arceuus.loc	medium	stem archeuus; placed area_arceuus
-loc	27919	archeuus_skull_06	areas/area_arceuus	configs/arceuus.loc	medium	stem archeuus; placed area_arceuus
-loc	27920	archeuus_skull_07	areas/area_arceuus	configs/arceuus.loc	medium	stem archeuus; placed area_arceuus
-loc	27921	archeuus_skull_08	areas/area_arceuus	configs/arceuus.loc	medium	stem archeuus; placed area_arceuus
-loc	27922	archeuus_skull_09	areas/area_arceuus	configs/arceuus.loc	medium	stem archeuus; placed area_arceuus
-loc	27923	archeuus_skull_10	areas/area_arceuus	configs/arceuus.loc	medium	stem archeuus; placed area_arceuus
-loc	27925	archeuus_snow_large_01	areas/area_arceuus	configs/arceuus.loc	high	stem archeuus; placed area_arceuus
-loc	27808	archeuus_wall_doorarch_upper_left_01	areas/area_arceuus	configs/arceuus.loc	high	stem archeuus; placed area_arceuus
-loc	27809	archeuus_wall_doorarch_upper_left_02	areas/area_arceuus	configs/arceuus.loc	high	stem archeuus; placed area_arceuus
-loc	27810	archeuus_wall_doorarch_upper_right_01	areas/area_arceuus	configs/arceuus.loc	high	stem archeuus; placed area_arceuus
-loc	27811	archeuus_wall_doorarch_upper_right_02	areas/area_arceuus	configs/arceuus.loc	high	stem archeuus; placed area_arceuus
-loc	27798	archeuus_wall_end_left_lower	areas/area_arceuus	configs/arceuus.loc	high	stem archeuus; placed area_arceuus
-loc	27799	archeuus_wall_end_right_lower	areas/area_arceuus	configs/arceuus.loc	high	stem archeuus; placed area_arceuus
-loc	27812	archeuus_wall_end_upper_left_01	areas/area_arceuus	configs/arceuus.loc	high	stem archeuus; placed area_arceuus
-loc	27813	archeuus_wall_end_upper_left_02	areas/area_arceuus	configs/arceuus.loc	high	stem archeuus; placed area_arceuus
-loc	27814	archeuus_wall_end_upper_right_01	areas/area_arceuus	configs/arceuus.loc	high	stem archeuus; placed area_arceuus
-loc	27815	archeuus_wall_end_upper_right_02	areas/area_arceuus	configs/arceuus.loc	high	stem archeuus; placed area_arceuus
-loc	27788	archeuus_wall_lower_01	areas/area_arceuus	configs/arceuus.loc	high	stem archeuus; placed area_arceuus
-loc	27789	archeuus_wall_lower_02	areas/area_arceuus	configs/arceuus.loc	high	stem archeuus; placed area_arceuus
-loc	27790	archeuus_wall_lower_03	areas/area_arceuus	configs/arceuus.loc	high	stem archeuus; placed area_arceuus
-loc	27791	archeuus_wall_lower_04	areas/area_arceuus	configs/arceuus.loc	high	stem archeuus; placed area_arceuus
-loc	27792	archeuus_wall_lower_05	areas/area_arceuus	configs/arceuus.loc	high	stem archeuus; placed area_arceuus
-loc	27793	archeuus_wall_lower_06	areas/area_arceuus	configs/arceuus.loc	high	stem archeuus; placed area_arceuus
-loc	27794	archeuus_wall_lower_07	areas/area_arceuus	configs/arceuus.loc	high	stem archeuus; placed area_arceuus
-loc	30088	archeuus_wall_lower_08	areas/area_arceuus	configs/arceuus.loc	high	stem archeuus; placed area_arceuus
-loc	30089	archeuus_wall_lower_09	areas/area_arceuus	configs/arceuus.loc	high	stem archeuus; placed area_arceuus
-loc	27795	archeuus_wall_lower_corner_01	areas/area_arceuus	configs/arceuus.loc	high	stem archeuus; placed area_arceuus
-loc	27796	archeuus_wall_lower_corner_02	areas/area_arceuus	configs/arceuus.loc	high	stem archeuus; placed area_arceuus
-loc	27797	archeuus_wall_lower_corner_03	areas/area_arceuus	configs/arceuus.loc	high	stem archeuus; placed area_arceuus
-obj	23563	br_sanfew_salve_2_dose	skill_herblore	configs/herblore.obj	medium	potion dose enum in herblore
-loc	27800	archeuus_wall_upper_01	areas/area_arceuus	configs/arceuus.loc	high	stem archeuus; placed area_arceuus
-loc	27801	archeuus_wall_upper_02	areas/area_arceuus	configs/arceuus.loc	high	stem archeuus; placed area_arceuus
-loc	27802	archeuus_wall_upper_03	areas/area_arceuus	configs/arceuus.loc	high	stem archeuus; placed area_arceuus
-loc	27803	archeuus_wall_upper_04	areas/area_arceuus	configs/arceuus.loc	high	stem archeuus; placed area_arceuus
-loc	27804	archeuus_wall_upper_05	areas/area_arceuus	configs/arceuus.loc	high	stem archeuus; placed area_arceuus
-loc	27805	archeuus_wall_upper_06	areas/area_arceuus	configs/arceuus.loc	high	stem archeuus; placed area_arceuus
-loc	27806	archeuus_wall_upper_corner_01	areas/area_arceuus	configs/arceuus.loc	high	stem archeuus; placed area_arceuus
-loc	27807	archeuus_wall_upper_corner_02	areas/area_arceuus	configs/arceuus.loc	high	stem archeuus; placed area_arceuus
-loc	27843	archeuus_wall_window_large_01_blue	areas/area_arceuus	configs/arceuus.loc	high	stem archeuus; placed area_arceuus
-loc	27841	archeuus_wall_window_large_01_green	areas/area_arceuus	configs/arceuus.loc	high	stem archeuus; placed area_arceuus
-loc	27842	archeuus_wall_window_large_01_red	areas/area_arceuus	configs/arceuus.loc	high	stem archeuus; placed area_arceuus
-loc	27840	archeuus_wall_window_large_01_turquoise	areas/area_arceuus	configs/arceuus.loc	high	stem archeuus; placed area_arceuus
-loc	27847	archeuus_wall_window_large_02_blue	areas/area_arceuus	configs/arceuus.loc	high	stem archeuus; placed area_arceuus
-loc	27845	archeuus_wall_window_large_02_green	areas/area_arceuus	configs/arceuus.loc	high	stem archeuus; placed area_arceuus
-loc	27846	archeuus_wall_window_large_02_red	areas/area_arceuus	configs/arceuus.loc	high	stem archeuus; placed area_arceuus
-loc	27844	archeuus_wall_window_large_02_turquoise	areas/area_arceuus	configs/arceuus.loc	high	stem archeuus; placed area_arceuus
-loc	27825	archeuus_wall_window_large_lower_01_green	areas/area_arceuus	configs/arceuus.loc	high	stem archeuus; placed area_arceuus
-loc	27824	archeuus_wall_window_large_lower_01_turquoise	areas/area_arceuus	configs/arceuus.loc	high	stem archeuus; placed area_arceuus
-loc	27829	archeuus_wall_window_large_lower_02_green	areas/area_arceuus	configs/arceuus.loc	high	stem archeuus; placed area_arceuus
-loc	27828	archeuus_wall_window_large_lower_02_turquoise	areas/area_arceuus	configs/arceuus.loc	high	stem archeuus; placed area_arceuus
-loc	27819	archeuus_wall_window_lower_01_blue	areas/area_arceuus	configs/arceuus.loc	high	stem archeuus; placed area_arceuus
-loc	27817	archeuus_wall_window_lower_01_green	areas/area_arceuus	configs/arceuus.loc	high	stem archeuus; placed area_arceuus
-loc	27818	archeuus_wall_window_lower_01_red	areas/area_arceuus	configs/arceuus.loc	high	stem archeuus; placed area_arceuus
-loc	27816	archeuus_wall_window_lower_01_turquoise	areas/area_arceuus	configs/arceuus.loc	high	stem archeuus; placed area_arceuus
-loc	27823	archeuus_wall_window_lower_02_blue	areas/area_arceuus	configs/arceuus.loc	high	stem archeuus; placed area_arceuus
-npc	11790	akkha_melee	minigames/minigame_toa	configs/toa.npc	high	Akkha toa script folder
-loc	27821	archeuus_wall_window_lower_02_green	areas/area_arceuus	configs/arceuus.loc	high	stem archeuus; placed area_arceuus
-loc	27822	archeuus_wall_window_lower_02_red	areas/area_arceuus	configs/arceuus.loc	high	stem archeuus; placed area_arceuus
-loc	27820	archeuus_wall_window_lower_02_turquoise	areas/area_arceuus	configs/arceuus.loc	high	stem archeuus; placed area_arceuus
-loc	27835	archeuus_wall_window_upper_01_blue	areas/area_arceuus	configs/arceuus.loc	high	stem archeuus; placed area_arceuus
-loc	27833	archeuus_wall_window_upper_01_green	areas/area_arceuus	configs/arceuus.loc	high	stem archeuus; placed area_arceuus
-loc	27834	archeuus_wall_window_upper_01_red	areas/area_arceuus	configs/arceuus.loc	high	stem archeuus; placed area_arceuus
-loc	27832	archeuus_wall_window_upper_01_turquoise	areas/area_arceuus	configs/arceuus.loc	high	stem archeuus; placed area_arceuus
-loc	27839	archeuus_wall_window_upper_02_blue	areas/area_arceuus	configs/arceuus.loc	high	stem archeuus; placed area_arceuus
-loc	27837	archeuus_wall_window_upper_02_green	areas/area_arceuus	configs/arceuus.loc	high	stem archeuus; placed area_arceuus
-loc	27838	archeuus_wall_window_upper_02_red	areas/area_arceuus	configs/arceuus.loc	high	stem archeuus; placed area_arceuus
-loc	27836	archeuus_wall_window_upper_02_turquoise	areas/area_arceuus	configs/arceuus.loc	high	stem archeuus; placed area_arceuus
-loc	51028	architecture_aqueduct_imcando01	areas/area_cam_torum	configs/cam_torum.loc	medium	imcando aqueduct; placed cam_torum
-loc	51030	architecture_aqueduct_imcando02	areas/area_cam_torum	configs/cam_torum.loc	medium	imcando aqueduct; placed cam_torum
-loc	51033	architecture_aqueduct_imcando03	areas/area_cam_torum	configs/cam_torum.loc	medium	imcando aqueduct; placed cam_torum
-loc	51031	architecture_block_imcando02	areas/area_cam_torum	configs/cam_torum.loc	medium	imcando aqueduct; placed cam_torum
-loc	57182	archway_auburn01_wood01	areas/area_varlamore	configs/varlamore.loc	medium	Auburnvale square; stem auburn
-loc	57183	archway_auburn02_wood01	areas/area_varlamore	configs/varlamore.loc	medium	Auburnvale square; stem auburn
-loc	60906	archway_drakan01_ruined01	areas/area_vampyrium	configs/vampyrium.loc	medium	archway placed vampyrium
-loc	61043	archway_sangvesti01_left01	areas/area_vampyrium	configs/vampyrium.loc	medium	archway placed vampyrium
-loc	61044	archway_sangvesti01_right01	areas/area_vampyrium	configs/vampyrium.loc	medium	archway placed vampyrium
-loc	34601	arcquest_body	quests/quest_ascentofarceuus	configs/ascentofarceuus.loc	medium	stem arcquest; Arceuus quest scenery
-loc	33569	arcquest_body_gone	quests/quest_ascentofarceuus	configs/ascentofarceuus.loc	medium	stem arcquest; Arceuus quest scenery
-loc	33568	arcquest_body_named	quests/quest_ascentofarceuus	configs/ascentofarceuus.loc	medium	stem arcquest; Arceuus quest scenery
-loc	33567	arcquest_body_visible	quests/quest_ascentofarceuus	configs/ascentofarceuus.loc	medium	stem arcquest; Arceuus quest scenery
-loc	33597	arcquest_bookcase_1	quests/quest_ascentofarceuus	configs/ascentofarceuus.loc	medium	stem arcquest; Arceuus quest scenery
-loc	33598	arcquest_bookcase_2	quests/quest_ascentofarceuus	configs/ascentofarceuus.loc	medium	stem arcquest; Arceuus quest scenery
-loc	33599	arcquest_bookcase_3	quests/quest_ascentofarceuus	configs/ascentofarceuus.loc	medium	stem arcquest; Arceuus quest scenery
-loc	33600	arcquest_bookcase_4	quests/quest_ascentofarceuus	configs/ascentofarceuus.loc	medium	stem arcquest; Arceuus quest scenery
-loc	33601	arcquest_bookcase_5	quests/quest_ascentofarceuus	configs/ascentofarceuus.loc	medium	stem arcquest; Arceuus quest scenery
-loc	33602	arcquest_bookcase_6	quests/quest_ascentofarceuus	configs/ascentofarceuus.loc	medium	stem arcquest; Arceuus quest scenery
-loc	33603	arcquest_bookcase_7	quests/quest_ascentofarceuus	configs/ascentofarceuus.loc	medium	stem arcquest; Arceuus quest scenery
-loc	33604	arcquest_bookcase_8	quests/quest_ascentofarceuus	configs/ascentofarceuus.loc	medium	stem arcquest; Arceuus quest scenery
-loc	33605	arcquest_bookcase_9	quests/quest_ascentofarceuus	configs/ascentofarceuus.loc	medium	stem arcquest; Arceuus quest scenery
-loc	33606	arcquest_bookcase_10	quests/quest_ascentofarceuus	configs/ascentofarceuus.loc	medium	stem arcquest; Arceuus quest scenery
-loc	33607	arcquest_bookcase_11	quests/quest_ascentofarceuus	configs/ascentofarceuus.loc	medium	stem arcquest; Arceuus quest scenery
-loc	33579	arcquest_grave_noop	quests/quest_ascentofarceuus	configs/ascentofarceuus.loc	medium	stem arcquest; Arceuus quest scenery
-loc	33586	arcquest_hunting_bush_noop	quests/quest_ascentofarceuus	configs/ascentofarceuus.loc	medium	stem arcquest; Arceuus quest scenery
-loc	33592	arcquest_hunting_end_noop	quests/quest_ascentofarceuus	configs/ascentofarceuus.loc	medium	stem arcquest; Arceuus quest scenery
-loc	33590	arcquest_hunting_plant2_noop	quests/quest_ascentofarceuus	configs/ascentofarceuus.loc	medium	stem arcquest; Arceuus quest scenery
-loc	33588	arcquest_hunting_plant_noop	quests/quest_ascentofarceuus	configs/ascentofarceuus.loc	medium	stem arcquest; Arceuus quest scenery
-loc	33580	arcquest_hunting_trail	quests/quest_ascentofarceuus	configs/ascentofarceuus.loc	medium	stem arcquest; Arceuus quest scenery
-loc	34603	arcquest_hunting_trail_1	quests/quest_ascentofarceuus	configs/ascentofarceuus.loc	medium	stem arcquest; Arceuus quest scenery
-loc	34606	arcquest_hunting_trail_2	quests/quest_ascentofarceuus	configs/ascentofarceuus.loc	medium	stem arcquest; Arceuus quest scenery
-loc	34609	arcquest_hunting_trail_3	quests/quest_ascentofarceuus	configs/ascentofarceuus.loc	medium	stem arcquest; Arceuus quest scenery
-loc	34612	arcquest_hunting_trail_4	quests/quest_ascentofarceuus	configs/ascentofarceuus.loc	medium	stem arcquest; Arceuus quest scenery
-loc	34615	arcquest_hunting_trail_5	quests/quest_ascentofarceuus	configs/ascentofarceuus.loc	medium	stem arcquest; Arceuus quest scenery
-loc	34618	arcquest_hunting_trail_6	quests/quest_ascentofarceuus	configs/ascentofarceuus.loc	medium	stem arcquest; Arceuus quest scenery
-loc	34604	arcquest_hunting_trail_1_corner	quests/quest_ascentofarceuus	configs/ascentofarceuus.loc	medium	stem arcquest; Arceuus quest scenery
-loc	34605	arcquest_hunting_trail_1_corner_mirror	quests/quest_ascentofarceuus	configs/ascentofarceuus.loc	medium	stem arcquest; Arceuus quest scenery
-loc	34607	arcquest_hunting_trail_2_corner	quests/quest_ascentofarceuus	configs/ascentofarceuus.loc	medium	stem arcquest; Arceuus quest scenery
-loc	34608	arcquest_hunting_trail_2_corner_mirror	quests/quest_ascentofarceuus	configs/ascentofarceuus.loc	medium	stem arcquest; Arceuus quest scenery
-obj	19936	blessed_boots_zamorak	skill_combat	configs/combat.obj	medium	armour; combat level requirement
-loc	34610	arcquest_hunting_trail_3_corner	quests/quest_ascentofarceuus	configs/ascentofarceuus.loc	medium	stem arcquest; Arceuus quest scenery
-loc	34611	arcquest_hunting_trail_3_corner_mirror	quests/quest_ascentofarceuus	configs/ascentofarceuus.loc	medium	stem arcquest; Arceuus quest scenery
-loc	34613	arcquest_hunting_trail_4_corner	quests/quest_ascentofarceuus	configs/ascentofarceuus.loc	medium	stem arcquest; Arceuus quest scenery
-loc	34614	arcquest_hunting_trail_4_corner_mirror	quests/quest_ascentofarceuus	configs/ascentofarceuus.loc	medium	stem arcquest; Arceuus quest scenery
-loc	34616	arcquest_hunting_trail_5_corner	quests/quest_ascentofarceuus	configs/ascentofarceuus.loc	medium	stem arcquest; Arceuus quest scenery
-loc	34617	arcquest_hunting_trail_5_corner_mirror	quests/quest_ascentofarceuus	configs/ascentofarceuus.loc	medium	stem arcquest; Arceuus quest scenery
-loc	34619	arcquest_hunting_trail_6_corner	quests/quest_ascentofarceuus	configs/ascentofarceuus.loc	medium	stem arcquest; Arceuus quest scenery
-loc	34620	arcquest_hunting_trail_6_corner_mirror	quests/quest_ascentofarceuus	configs/ascentofarceuus.loc	medium	stem arcquest; Arceuus quest scenery
-loc	33581	arcquest_hunting_trail_corner	quests/quest_ascentofarceuus	configs/ascentofarceuus.loc	medium	stem arcquest; Arceuus quest scenery
-loc	33582	arcquest_hunting_trail_corner_mirror	quests/quest_ascentofarceuus	configs/ascentofarceuus.loc	medium	stem arcquest; Arceuus quest scenery
-loc	33594	arcquest_rocks_1_noop	quests/quest_ascentofarceuus	configs/ascentofarceuus.loc	medium	stem arcquest; Arceuus quest scenery
-loc	33596	arcquest_rocks_2_noop	quests/quest_ascentofarceuus	configs/ascentofarceuus.loc	medium	stem arcquest; Arceuus quest scenery
-loc	33178	arctic_pine_snowy	areas/area_trollweiss	configs/trollweiss.loc	medium	snowy pine placed trollweiss
+loc	28248	archeuus_library_bookcase_g2_middle_door_11_green	areas/area_arceuus	arceuus.loc	high	stem archeuus; placed area_arceuus
+loc	28250	archeuus_library_bookcase_g2_middle_door_11_red	areas/area_arceuus	arceuus.loc	high	stem archeuus; placed area_arceuus
+loc	28247	archeuus_library_bookcase_g2_middle_door_11_turquoise	areas/area_arceuus	arceuus.loc	high	stem archeuus; placed area_arceuus
+loc	28253	archeuus_library_bookcase_g2_middle_door_12_blue	areas/area_arceuus	arceuus.loc	high	stem archeuus; placed area_arceuus
+loc	28252	archeuus_library_bookcase_g2_middle_door_12_green	areas/area_arceuus	arceuus.loc	high	stem archeuus; placed area_arceuus
+loc	28254	archeuus_library_bookcase_g2_middle_door_12_red	areas/area_arceuus	arceuus.loc	high	stem archeuus; placed area_arceuus
+loc	28251	archeuus_library_bookcase_g2_middle_door_12_turquoise	areas/area_arceuus	arceuus.loc	high	stem archeuus; placed area_arceuus
+loc	28257	archeuus_library_bookcase_g2_middle_door_13_blue	areas/area_arceuus	arceuus.loc	high	stem archeuus; placed area_arceuus
+loc	28256	archeuus_library_bookcase_g2_middle_door_13_green	areas/area_arceuus	arceuus.loc	high	stem archeuus; placed area_arceuus
+loc	28258	archeuus_library_bookcase_g2_middle_door_13_red	areas/area_arceuus	arceuus.loc	high	stem archeuus; placed area_arceuus
+loc	28255	archeuus_library_bookcase_g2_middle_door_13_turquoise	areas/area_arceuus	arceuus.loc	high	stem archeuus; placed area_arceuus
+loc	28261	archeuus_library_bookcase_g2_middle_door_14_blue	areas/area_arceuus	arceuus.loc	high	stem archeuus; placed area_arceuus
+loc	28260	archeuus_library_bookcase_g2_middle_door_14_green	areas/area_arceuus	arceuus.loc	high	stem archeuus; placed area_arceuus
+loc	28262	archeuus_library_bookcase_g2_middle_door_14_red	areas/area_arceuus	arceuus.loc	high	stem archeuus; placed area_arceuus
+loc	28259	archeuus_library_bookcase_g2_middle_door_14_turquoise	areas/area_arceuus	arceuus.loc	high	stem archeuus; placed area_arceuus
+loc	28265	archeuus_library_bookcase_g2_middle_door_15_blue	areas/area_arceuus	arceuus.loc	high	stem archeuus; placed area_arceuus
+loc	28264	archeuus_library_bookcase_g2_middle_door_15_green	areas/area_arceuus	arceuus.loc	high	stem archeuus; placed area_arceuus
+loc	28266	archeuus_library_bookcase_g2_middle_door_15_red	areas/area_arceuus	arceuus.loc	high	stem archeuus; placed area_arceuus
+loc	28263	archeuus_library_bookcase_g2_middle_door_15_turquoise	areas/area_arceuus	arceuus.loc	high	stem archeuus; placed area_arceuus
+loc	28269	archeuus_library_bookcase_g2_middle_door_16_blue	areas/area_arceuus	arceuus.loc	high	stem archeuus; placed area_arceuus
+loc	28268	archeuus_library_bookcase_g2_middle_door_16_green	areas/area_arceuus	arceuus.loc	high	stem archeuus; placed area_arceuus
+loc	28270	archeuus_library_bookcase_g2_middle_door_16_red	areas/area_arceuus	arceuus.loc	high	stem archeuus; placed area_arceuus
+loc	28267	archeuus_library_bookcase_g2_middle_door_16_turquoise	areas/area_arceuus	arceuus.loc	high	stem archeuus; placed area_arceuus
+loc	28351	archeuus_library_bookcase_green_book	areas/area_arceuus	arceuus.loc	high	stem archeuus; placed area_arceuus
+loc	28354	archeuus_library_bookcase_yellow_book	areas/area_arceuus	arceuus.loc	high	stem archeuus; placed area_arceuus
+loc	28371	archeuus_library_railing_03	areas/area_arceuus	arceuus.loc	high	stem archeuus; placed area_arceuus
+loc	28373	archeuus_library_railing_05	areas/area_arceuus	arceuus.loc	high	stem archeuus; placed area_arceuus
+loc	28374	archeuus_library_railing_06	areas/area_arceuus	arceuus.loc	high	stem archeuus; placed area_arceuus
+loc	28377	archeuus_library_railing_study_03	areas/area_arceuus	arceuus.loc	high	stem archeuus; placed area_arceuus
+loc	28378	archeuus_library_railing_study_04	areas/area_arceuus	arceuus.loc	high	stem archeuus; placed area_arceuus
+loc	28379	archeuus_library_railing_study_05	areas/area_arceuus	arceuus.loc	high	stem archeuus; placed area_arceuus
+loc	28380	archeuus_library_railing_study_06	areas/area_arceuus	arceuus.loc	high	stem archeuus; placed area_arceuus
+loc	28381	archeuus_library_railing_study_07	areas/area_arceuus	arceuus.loc	high	stem archeuus; placed area_arceuus
+loc	28382	archeuus_library_study_floor_01	areas/area_arceuus	arceuus.loc	high	stem archeuus; placed area_arceuus
+loc	28383	archeuus_library_study_floor_02	areas/area_arceuus	arceuus.loc	high	stem archeuus; placed area_arceuus
+loc	28384	archeuus_library_study_floor_03	areas/area_arceuus	arceuus.loc	high	stem archeuus; placed area_arceuus
+loc	28363	archeuus_library_table_large_01	areas/area_arceuus	arceuus.loc	high	stem archeuus; placed area_arceuus
+loc	28364	archeuus_library_table_large_02	areas/area_arceuus	arceuus.loc	high	stem archeuus; placed area_arceuus
+loc	28365	archeuus_library_table_small_01	areas/area_arceuus	arceuus.loc	high	stem archeuus; placed area_arceuus
+loc	28366	archeuus_library_table_small_02	areas/area_arceuus	arceuus.loc	high	stem archeuus; placed area_arceuus
+loc	28367	archeuus_library_table_small_03	areas/area_arceuus	arceuus.loc	high	stem archeuus; placed area_arceuus
+loc	28368	archeuus_library_table_small_04	areas/area_arceuus	arceuus.loc	high	stem archeuus; placed area_arceuus
+obj	32597	cargo_crate_mahogany_logs_musa_point	sailing	cargo_crates_bas.obj	high	cargo crate family; sailing
+loc	28450	archeuus_long_grave_01	areas/area_arceuus	arceuus.loc	high	stem archeuus; placed area_arceuus
+loc	28451	archeuus_long_grave_02	areas/area_arceuus	arceuus.loc	high	stem archeuus; placed area_arceuus
+loc	27898	archeuus_rocks_01	areas/area_arceuus	arceuus.loc	medium	stem archeuus; placed area_arceuus
+loc	27900	archeuus_rocks_02	areas/area_arceuus	arceuus.loc	medium	stem archeuus; placed area_arceuus
+loc	27902	archeuus_rocks_03	areas/area_arceuus	arceuus.loc	medium	stem archeuus; placed area_arceuus
+loc	27904	archeuus_rocks_04	areas/area_arceuus	arceuus.loc	medium	stem archeuus; placed area_arceuus
+loc	27899	archeuus_rocks_green_01	areas/area_arceuus	arceuus.loc	medium	stem archeuus; placed area_arceuus
+loc	27901	archeuus_rocks_green_02	areas/area_arceuus	arceuus.loc	medium	stem archeuus; placed area_arceuus
+loc	27903	archeuus_rocks_green_03	areas/area_arceuus	arceuus.loc	medium	stem archeuus; placed area_arceuus
+loc	27905	archeuus_rocks_green_04	areas/area_arceuus	arceuus.loc	medium	stem archeuus; placed area_arceuus
+loc	27906	archeuus_rocks_large_01	areas/area_arceuus	arceuus.loc	medium	stem archeuus; placed area_arceuus
+loc	27908	archeuus_rocks_large_02	areas/area_arceuus	arceuus.loc	medium	stem archeuus; placed area_arceuus
+loc	27910	archeuus_rocks_large_03	areas/area_arceuus	arceuus.loc	medium	stem archeuus; placed area_arceuus
+loc	27912	archeuus_rocks_large_04	areas/area_arceuus	arceuus.loc	medium	stem archeuus; placed area_arceuus
+loc	27907	archeuus_rocks_large_green_01	areas/area_arceuus	arceuus.loc	medium	stem archeuus; placed area_arceuus
+loc	27909	archeuus_rocks_large_green_02	areas/area_arceuus	arceuus.loc	medium	stem archeuus; placed area_arceuus
+loc	27911	archeuus_rocks_large_green_03	areas/area_arceuus	arceuus.loc	medium	stem archeuus; placed area_arceuus
+loc	27913	archeuus_rocks_large_green_04	areas/area_arceuus	arceuus.loc	medium	stem archeuus; placed area_arceuus
+loc	27857	archeuus_roof_tile_01	areas/area_arceuus	arceuus.loc	high	stem archeuus; placed area_arceuus
+loc	27858	archeuus_roof_tile_02	areas/area_arceuus	arceuus.loc	high	stem archeuus; placed area_arceuus
+loc	27859	archeuus_roof_tile_03	areas/area_arceuus	arceuus.loc	high	stem archeuus; placed area_arceuus
+loc	27860	archeuus_roof_tile_04	areas/area_arceuus	arceuus.loc	high	stem archeuus; placed area_arceuus
+loc	27861	archeuus_roof_tile_05	areas/area_arceuus	arceuus.loc	high	stem archeuus; placed area_arceuus
+loc	27862	archeuus_roof_tile_06	areas/area_arceuus	arceuus.loc	high	stem archeuus; placed area_arceuus
+loc	27863	archeuus_roof_tile_07	areas/area_arceuus	arceuus.loc	high	stem archeuus; placed area_arceuus
+loc	27864	archeuus_roof_wall_01	areas/area_arceuus	arceuus.loc	high	stem archeuus; placed area_arceuus
+loc	27865	archeuus_roof_wall_02	areas/area_arceuus	arceuus.loc	high	stem archeuus; placed area_arceuus
+loc	14236	pest_wall_gate_fixed_mirror_open	minigames/minigame_pestcontrol	pestcontrol.loc	medium	pest stem; pestcontrol script
+loc	27866	archeuus_roof_wall_03	areas/area_arceuus	arceuus.loc	high	stem archeuus; placed area_arceuus
+loc	27867	archeuus_roof_wall_04	areas/area_arceuus	arceuus.loc	high	stem archeuus; placed area_arceuus
+loc	27868	archeuus_roof_wall_05	areas/area_arceuus	arceuus.loc	high	stem archeuus; placed area_arceuus
+loc	27869	archeuus_roof_wall_06	areas/area_arceuus	arceuus.loc	high	stem archeuus; placed area_arceuus
+loc	27870	archeuus_roof_wall_07	areas/area_arceuus	arceuus.loc	high	stem archeuus; placed area_arceuus
+loc	27871	archeuus_roof_wall_08	areas/area_arceuus	arceuus.loc	high	stem archeuus; placed area_arceuus
+loc	27872	archeuus_roof_wall_09	areas/area_arceuus	arceuus.loc	high	stem archeuus; placed area_arceuus
+loc	27873	archeuus_roof_wall_10	areas/area_arceuus	arceuus.loc	high	stem archeuus; placed area_arceuus
+loc	27874	archeuus_roof_wall_doorarch_left_01	areas/area_arceuus	arceuus.loc	high	stem archeuus; placed area_arceuus
+loc	27875	archeuus_roof_wall_doorarch_left_02	areas/area_arceuus	arceuus.loc	high	stem archeuus; placed area_arceuus
+loc	27876	archeuus_roof_wall_doorarch_right_01	areas/area_arceuus	arceuus.loc	high	stem archeuus; placed area_arceuus
+loc	27877	archeuus_roof_wall_doorarch_right_02	areas/area_arceuus	arceuus.loc	high	stem archeuus; placed area_arceuus
+loc	30405	archeuus_runestone_boulder	areas/area_arceuus	arceuus.loc	high	stem archeuus; placed area_arceuus
+loc	30404	archeuus_runestone_rocks_grey	areas/area_arceuus	arceuus.loc	high	stem archeuus; placed area_arceuus
+loc	27986	archeuus_runestone_shortcut_grey_middle	areas/area_arceuus	arceuus.loc	high	stem archeuus; placed area_arceuus
+loc	27989	archeuus_runestone_shortcut_midgrey_middle	areas/area_arceuus	arceuus.loc	high	stem archeuus; placed area_arceuus
+loc	27914	archeuus_skull_01	areas/area_arceuus	arceuus.loc	medium	stem archeuus; placed area_arceuus
+loc	27915	archeuus_skull_02	areas/area_arceuus	arceuus.loc	medium	stem archeuus; placed area_arceuus
+loc	27916	archeuus_skull_03	areas/area_arceuus	arceuus.loc	medium	stem archeuus; placed area_arceuus
+loc	27917	archeuus_skull_04	areas/area_arceuus	arceuus.loc	medium	stem archeuus; placed area_arceuus
+loc	27918	archeuus_skull_05	areas/area_arceuus	arceuus.loc	medium	stem archeuus; placed area_arceuus
+loc	27919	archeuus_skull_06	areas/area_arceuus	arceuus.loc	medium	stem archeuus; placed area_arceuus
+loc	27920	archeuus_skull_07	areas/area_arceuus	arceuus.loc	medium	stem archeuus; placed area_arceuus
+loc	27921	archeuus_skull_08	areas/area_arceuus	arceuus.loc	medium	stem archeuus; placed area_arceuus
+loc	27922	archeuus_skull_09	areas/area_arceuus	arceuus.loc	medium	stem archeuus; placed area_arceuus
+loc	27923	archeuus_skull_10	areas/area_arceuus	arceuus.loc	medium	stem archeuus; placed area_arceuus
+loc	27925	archeuus_snow_large_01	areas/area_arceuus	arceuus.loc	high	stem archeuus; placed area_arceuus
+loc	27808	archeuus_wall_doorarch_upper_left_01	areas/area_arceuus	arceuus.loc	high	stem archeuus; placed area_arceuus
+loc	27809	archeuus_wall_doorarch_upper_left_02	areas/area_arceuus	arceuus.loc	high	stem archeuus; placed area_arceuus
+loc	27810	archeuus_wall_doorarch_upper_right_01	areas/area_arceuus	arceuus.loc	high	stem archeuus; placed area_arceuus
+loc	27811	archeuus_wall_doorarch_upper_right_02	areas/area_arceuus	arceuus.loc	high	stem archeuus; placed area_arceuus
+loc	27798	archeuus_wall_end_left_lower	areas/area_arceuus	arceuus.loc	high	stem archeuus; placed area_arceuus
+loc	27799	archeuus_wall_end_right_lower	areas/area_arceuus	arceuus.loc	high	stem archeuus; placed area_arceuus
+loc	27812	archeuus_wall_end_upper_left_01	areas/area_arceuus	arceuus.loc	high	stem archeuus; placed area_arceuus
+loc	27813	archeuus_wall_end_upper_left_02	areas/area_arceuus	arceuus.loc	high	stem archeuus; placed area_arceuus
+loc	27814	archeuus_wall_end_upper_right_01	areas/area_arceuus	arceuus.loc	high	stem archeuus; placed area_arceuus
+loc	27815	archeuus_wall_end_upper_right_02	areas/area_arceuus	arceuus.loc	high	stem archeuus; placed area_arceuus
+loc	27788	archeuus_wall_lower_01	areas/area_arceuus	arceuus.loc	high	stem archeuus; placed area_arceuus
+loc	27789	archeuus_wall_lower_02	areas/area_arceuus	arceuus.loc	high	stem archeuus; placed area_arceuus
+loc	27790	archeuus_wall_lower_03	areas/area_arceuus	arceuus.loc	high	stem archeuus; placed area_arceuus
+loc	27791	archeuus_wall_lower_04	areas/area_arceuus	arceuus.loc	high	stem archeuus; placed area_arceuus
+loc	27792	archeuus_wall_lower_05	areas/area_arceuus	arceuus.loc	high	stem archeuus; placed area_arceuus
+loc	27793	archeuus_wall_lower_06	areas/area_arceuus	arceuus.loc	high	stem archeuus; placed area_arceuus
+loc	27794	archeuus_wall_lower_07	areas/area_arceuus	arceuus.loc	high	stem archeuus; placed area_arceuus
+loc	30088	archeuus_wall_lower_08	areas/area_arceuus	arceuus.loc	high	stem archeuus; placed area_arceuus
+loc	30089	archeuus_wall_lower_09	areas/area_arceuus	arceuus.loc	high	stem archeuus; placed area_arceuus
+loc	27795	archeuus_wall_lower_corner_01	areas/area_arceuus	arceuus.loc	high	stem archeuus; placed area_arceuus
+loc	27796	archeuus_wall_lower_corner_02	areas/area_arceuus	arceuus.loc	high	stem archeuus; placed area_arceuus
+loc	27797	archeuus_wall_lower_corner_03	areas/area_arceuus	arceuus.loc	high	stem archeuus; placed area_arceuus
+obj	23563	br_sanfew_salve_2_dose	skill_herblore	herblore.obj	medium	potion dose enum in herblore
+loc	27800	archeuus_wall_upper_01	areas/area_arceuus	arceuus.loc	high	stem archeuus; placed area_arceuus
+loc	27801	archeuus_wall_upper_02	areas/area_arceuus	arceuus.loc	high	stem archeuus; placed area_arceuus
+loc	27802	archeuus_wall_upper_03	areas/area_arceuus	arceuus.loc	high	stem archeuus; placed area_arceuus
+loc	27803	archeuus_wall_upper_04	areas/area_arceuus	arceuus.loc	high	stem archeuus; placed area_arceuus
+loc	27804	archeuus_wall_upper_05	areas/area_arceuus	arceuus.loc	high	stem archeuus; placed area_arceuus
+loc	27805	archeuus_wall_upper_06	areas/area_arceuus	arceuus.loc	high	stem archeuus; placed area_arceuus
+loc	27806	archeuus_wall_upper_corner_01	areas/area_arceuus	arceuus.loc	high	stem archeuus; placed area_arceuus
+loc	27807	archeuus_wall_upper_corner_02	areas/area_arceuus	arceuus.loc	high	stem archeuus; placed area_arceuus
+loc	27843	archeuus_wall_window_large_01_blue	areas/area_arceuus	arceuus.loc	high	stem archeuus; placed area_arceuus
+loc	27841	archeuus_wall_window_large_01_green	areas/area_arceuus	arceuus.loc	high	stem archeuus; placed area_arceuus
+loc	27842	archeuus_wall_window_large_01_red	areas/area_arceuus	arceuus.loc	high	stem archeuus; placed area_arceuus
+loc	27840	archeuus_wall_window_large_01_turquoise	areas/area_arceuus	arceuus.loc	high	stem archeuus; placed area_arceuus
+loc	27847	archeuus_wall_window_large_02_blue	areas/area_arceuus	arceuus.loc	high	stem archeuus; placed area_arceuus
+loc	27845	archeuus_wall_window_large_02_green	areas/area_arceuus	arceuus.loc	high	stem archeuus; placed area_arceuus
+loc	27846	archeuus_wall_window_large_02_red	areas/area_arceuus	arceuus.loc	high	stem archeuus; placed area_arceuus
+loc	27844	archeuus_wall_window_large_02_turquoise	areas/area_arceuus	arceuus.loc	high	stem archeuus; placed area_arceuus
+loc	27825	archeuus_wall_window_large_lower_01_green	areas/area_arceuus	arceuus.loc	high	stem archeuus; placed area_arceuus
+loc	27824	archeuus_wall_window_large_lower_01_turquoise	areas/area_arceuus	arceuus.loc	high	stem archeuus; placed area_arceuus
+loc	27829	archeuus_wall_window_large_lower_02_green	areas/area_arceuus	arceuus.loc	high	stem archeuus; placed area_arceuus
+loc	27828	archeuus_wall_window_large_lower_02_turquoise	areas/area_arceuus	arceuus.loc	high	stem archeuus; placed area_arceuus
+loc	27819	archeuus_wall_window_lower_01_blue	areas/area_arceuus	arceuus.loc	high	stem archeuus; placed area_arceuus
+loc	27817	archeuus_wall_window_lower_01_green	areas/area_arceuus	arceuus.loc	high	stem archeuus; placed area_arceuus
+loc	27818	archeuus_wall_window_lower_01_red	areas/area_arceuus	arceuus.loc	high	stem archeuus; placed area_arceuus
+loc	27816	archeuus_wall_window_lower_01_turquoise	areas/area_arceuus	arceuus.loc	high	stem archeuus; placed area_arceuus
+loc	27823	archeuus_wall_window_lower_02_blue	areas/area_arceuus	arceuus.loc	high	stem archeuus; placed area_arceuus
+npc	11790	akkha_melee	minigames/minigame_toa	toa.npc	high	Akkha toa script folder
+loc	27821	archeuus_wall_window_lower_02_green	areas/area_arceuus	arceuus.loc	high	stem archeuus; placed area_arceuus
+loc	27822	archeuus_wall_window_lower_02_red	areas/area_arceuus	arceuus.loc	high	stem archeuus; placed area_arceuus
+loc	27820	archeuus_wall_window_lower_02_turquoise	areas/area_arceuus	arceuus.loc	high	stem archeuus; placed area_arceuus
+loc	27835	archeuus_wall_window_upper_01_blue	areas/area_arceuus	arceuus.loc	high	stem archeuus; placed area_arceuus
+loc	27833	archeuus_wall_window_upper_01_green	areas/area_arceuus	arceuus.loc	high	stem archeuus; placed area_arceuus
+loc	27834	archeuus_wall_window_upper_01_red	areas/area_arceuus	arceuus.loc	high	stem archeuus; placed area_arceuus
+loc	27832	archeuus_wall_window_upper_01_turquoise	areas/area_arceuus	arceuus.loc	high	stem archeuus; placed area_arceuus
+loc	27839	archeuus_wall_window_upper_02_blue	areas/area_arceuus	arceuus.loc	high	stem archeuus; placed area_arceuus
+loc	27837	archeuus_wall_window_upper_02_green	areas/area_arceuus	arceuus.loc	high	stem archeuus; placed area_arceuus
+loc	27838	archeuus_wall_window_upper_02_red	areas/area_arceuus	arceuus.loc	high	stem archeuus; placed area_arceuus
+loc	27836	archeuus_wall_window_upper_02_turquoise	areas/area_arceuus	arceuus.loc	high	stem archeuus; placed area_arceuus
+loc	51028	architecture_aqueduct_imcando01	areas/area_cam_torum	cam_torum.loc	medium	imcando aqueduct; placed cam_torum
+loc	51030	architecture_aqueduct_imcando02	areas/area_cam_torum	cam_torum.loc	medium	imcando aqueduct; placed cam_torum
+loc	51033	architecture_aqueduct_imcando03	areas/area_cam_torum	cam_torum.loc	medium	imcando aqueduct; placed cam_torum
+loc	51031	architecture_block_imcando02	areas/area_cam_torum	cam_torum.loc	medium	imcando aqueduct; placed cam_torum
+loc	57182	archway_auburn01_wood01	areas/area_varlamore	varlamore.loc	medium	Auburnvale square; stem auburn
+loc	57183	archway_auburn02_wood01	areas/area_varlamore	varlamore.loc	medium	Auburnvale square; stem auburn
+loc	60906	archway_drakan01_ruined01	areas/area_vampyrium	vampyrium.loc	medium	archway placed vampyrium
+loc	61043	archway_sangvesti01_left01	areas/area_vampyrium	vampyrium.loc	medium	archway placed vampyrium
+loc	61044	archway_sangvesti01_right01	areas/area_vampyrium	vampyrium.loc	medium	archway placed vampyrium
+loc	34601	arcquest_body	quests/quest_ascentofarceuus	ascentofarceuus.loc	medium	stem arcquest; Arceuus quest scenery
+loc	33569	arcquest_body_gone	quests/quest_ascentofarceuus	ascentofarceuus.loc	medium	stem arcquest; Arceuus quest scenery
+loc	33568	arcquest_body_named	quests/quest_ascentofarceuus	ascentofarceuus.loc	medium	stem arcquest; Arceuus quest scenery
+loc	33567	arcquest_body_visible	quests/quest_ascentofarceuus	ascentofarceuus.loc	medium	stem arcquest; Arceuus quest scenery
+loc	33597	arcquest_bookcase_1	quests/quest_ascentofarceuus	ascentofarceuus.loc	medium	stem arcquest; Arceuus quest scenery
+loc	33598	arcquest_bookcase_2	quests/quest_ascentofarceuus	ascentofarceuus.loc	medium	stem arcquest; Arceuus quest scenery
+loc	33599	arcquest_bookcase_3	quests/quest_ascentofarceuus	ascentofarceuus.loc	medium	stem arcquest; Arceuus quest scenery
+loc	33600	arcquest_bookcase_4	quests/quest_ascentofarceuus	ascentofarceuus.loc	medium	stem arcquest; Arceuus quest scenery
+loc	33601	arcquest_bookcase_5	quests/quest_ascentofarceuus	ascentofarceuus.loc	medium	stem arcquest; Arceuus quest scenery
+loc	33602	arcquest_bookcase_6	quests/quest_ascentofarceuus	ascentofarceuus.loc	medium	stem arcquest; Arceuus quest scenery
+loc	33603	arcquest_bookcase_7	quests/quest_ascentofarceuus	ascentofarceuus.loc	medium	stem arcquest; Arceuus quest scenery
+loc	33604	arcquest_bookcase_8	quests/quest_ascentofarceuus	ascentofarceuus.loc	medium	stem arcquest; Arceuus quest scenery
+loc	33605	arcquest_bookcase_9	quests/quest_ascentofarceuus	ascentofarceuus.loc	medium	stem arcquest; Arceuus quest scenery
+loc	33606	arcquest_bookcase_10	quests/quest_ascentofarceuus	ascentofarceuus.loc	medium	stem arcquest; Arceuus quest scenery
+loc	33607	arcquest_bookcase_11	quests/quest_ascentofarceuus	ascentofarceuus.loc	medium	stem arcquest; Arceuus quest scenery
+loc	33579	arcquest_grave_noop	quests/quest_ascentofarceuus	ascentofarceuus.loc	medium	stem arcquest; Arceuus quest scenery
+loc	33586	arcquest_hunting_bush_noop	quests/quest_ascentofarceuus	ascentofarceuus.loc	medium	stem arcquest; Arceuus quest scenery
+loc	33592	arcquest_hunting_end_noop	quests/quest_ascentofarceuus	ascentofarceuus.loc	medium	stem arcquest; Arceuus quest scenery
+loc	33590	arcquest_hunting_plant2_noop	quests/quest_ascentofarceuus	ascentofarceuus.loc	medium	stem arcquest; Arceuus quest scenery
+loc	33588	arcquest_hunting_plant_noop	quests/quest_ascentofarceuus	ascentofarceuus.loc	medium	stem arcquest; Arceuus quest scenery
+loc	33580	arcquest_hunting_trail	quests/quest_ascentofarceuus	ascentofarceuus.loc	medium	stem arcquest; Arceuus quest scenery
+loc	34603	arcquest_hunting_trail_1	quests/quest_ascentofarceuus	ascentofarceuus.loc	medium	stem arcquest; Arceuus quest scenery
+loc	34606	arcquest_hunting_trail_2	quests/quest_ascentofarceuus	ascentofarceuus.loc	medium	stem arcquest; Arceuus quest scenery
+loc	34609	arcquest_hunting_trail_3	quests/quest_ascentofarceuus	ascentofarceuus.loc	medium	stem arcquest; Arceuus quest scenery
+loc	34612	arcquest_hunting_trail_4	quests/quest_ascentofarceuus	ascentofarceuus.loc	medium	stem arcquest; Arceuus quest scenery
+loc	34615	arcquest_hunting_trail_5	quests/quest_ascentofarceuus	ascentofarceuus.loc	medium	stem arcquest; Arceuus quest scenery
+loc	34618	arcquest_hunting_trail_6	quests/quest_ascentofarceuus	ascentofarceuus.loc	medium	stem arcquest; Arceuus quest scenery
+loc	34604	arcquest_hunting_trail_1_corner	quests/quest_ascentofarceuus	ascentofarceuus.loc	medium	stem arcquest; Arceuus quest scenery
+loc	34605	arcquest_hunting_trail_1_corner_mirror	quests/quest_ascentofarceuus	ascentofarceuus.loc	medium	stem arcquest; Arceuus quest scenery
+loc	34607	arcquest_hunting_trail_2_corner	quests/quest_ascentofarceuus	ascentofarceuus.loc	medium	stem arcquest; Arceuus quest scenery
+loc	34608	arcquest_hunting_trail_2_corner_mirror	quests/quest_ascentofarceuus	ascentofarceuus.loc	medium	stem arcquest; Arceuus quest scenery
+obj	19936	blessed_boots_zamorak	skill_combat	combat.obj	medium	armour; combat level requirement
+loc	34610	arcquest_hunting_trail_3_corner	quests/quest_ascentofarceuus	ascentofarceuus.loc	medium	stem arcquest; Arceuus quest scenery
+loc	34611	arcquest_hunting_trail_3_corner_mirror	quests/quest_ascentofarceuus	ascentofarceuus.loc	medium	stem arcquest; Arceuus quest scenery
+loc	34613	arcquest_hunting_trail_4_corner	quests/quest_ascentofarceuus	ascentofarceuus.loc	medium	stem arcquest; Arceuus quest scenery
+loc	34614	arcquest_hunting_trail_4_corner_mirror	quests/quest_ascentofarceuus	ascentofarceuus.loc	medium	stem arcquest; Arceuus quest scenery
+loc	34616	arcquest_hunting_trail_5_corner	quests/quest_ascentofarceuus	ascentofarceuus.loc	medium	stem arcquest; Arceuus quest scenery
+loc	34617	arcquest_hunting_trail_5_corner_mirror	quests/quest_ascentofarceuus	ascentofarceuus.loc	medium	stem arcquest; Arceuus quest scenery
+loc	34619	arcquest_hunting_trail_6_corner	quests/quest_ascentofarceuus	ascentofarceuus.loc	medium	stem arcquest; Arceuus quest scenery
+loc	34620	arcquest_hunting_trail_6_corner_mirror	quests/quest_ascentofarceuus	ascentofarceuus.loc	medium	stem arcquest; Arceuus quest scenery
+loc	33581	arcquest_hunting_trail_corner	quests/quest_ascentofarceuus	ascentofarceuus.loc	medium	stem arcquest; Arceuus quest scenery
+loc	33582	arcquest_hunting_trail_corner_mirror	quests/quest_ascentofarceuus	ascentofarceuus.loc	medium	stem arcquest; Arceuus quest scenery
+loc	33594	arcquest_rocks_1_noop	quests/quest_ascentofarceuus	ascentofarceuus.loc	medium	stem arcquest; Arceuus quest scenery
+loc	33596	arcquest_rocks_2_noop	quests/quest_ascentofarceuus	ascentofarceuus.loc	medium	stem arcquest; Arceuus quest scenery
+loc	33178	arctic_pine_snowy	areas/area_trollweiss	trollweiss.loc	medium	snowy pine placed trollweiss
 loc	33213	arctic_squirrel	stay	-	high	unplaced creature loc
-loc	16546	ardougne_log_balance_left_sc	skill_agility	configs/agility.loc	medium	log balance walk-across obstacle
-loc	16547	ardougne_log_balance_mid_sc	skill_agility	configs/agility.loc	medium	log balance walk-across obstacle
-loc	16548	ardougne_log_balance_right_sc	skill_agility	configs/agility.loc	medium	log balance walk-across obstacle
-loc	1934	ardoungewall	areas/area_ardougne_west	configs/ardougne_west.loc	medium	ardougne wall; placed ardougne west
-loc	1935	ardoungewallinsidecorner	areas/area_ardougne_west	configs/ardougne_west.loc	medium	ardougne wall; placed ardougne west
-loc	1936	ardoungewalloutsidecorner	areas/area_ardougne_west	configs/ardougne_west.loc	medium	ardougne wall; placed ardougne west
-loc	60843	ardy_bedsideshelf	areas/area_ardougne_east	configs/ardougne_east.loc	medium	ardy furniture placed ardougne east
-loc	60842	ardy_bigbed3	areas/area_ardougne_east	configs/ardougne_east.loc	medium	ardy furniture placed ardougne east
+loc	16546	ardougne_log_balance_left_sc	skill_agility	agility.loc	medium	log balance walk-across obstacle
+loc	16547	ardougne_log_balance_mid_sc	skill_agility	agility.loc	medium	log balance walk-across obstacle
+loc	16548	ardougne_log_balance_right_sc	skill_agility	agility.loc	medium	log balance walk-across obstacle
+loc	1934	ardoungewall	areas/area_ardougne_west	ardougne_west.loc	medium	ardougne wall; placed ardougne west
+loc	1935	ardoungewallinsidecorner	areas/area_ardougne_west	ardougne_west.loc	medium	ardougne wall; placed ardougne west
+loc	1936	ardoungewalloutsidecorner	areas/area_ardougne_west	ardougne_west.loc	medium	ardougne wall; placed ardougne west
+loc	60843	ardy_bedsideshelf	areas/area_ardougne_east	ardougne_east.loc	medium	ardy furniture placed ardougne east
+loc	60842	ardy_bigbed3	areas/area_ardougne_east	ardougne_east.loc	medium	ardy furniture placed ardougne east
 loc	60068	area_lighthouse_ghetto_shelf5	stay	-	medium	unnamed shelf, no area evidence
-loc	8023	curry_tree_3	skill_farming	configs/farming.loc	high	fruit tree patch stage
-loc	17970	area_sanguine_boat_jump_rock	areas/area_meiyerditch	configs/meiyerditch.loc	medium	sanguine ghetto/castle; placed meiyerditch
-loc	17488	area_sanguine_castle_door	areas/area_meiyerditch	configs/meiyerditch.loc	medium	sanguine ghetto/castle; placed meiyerditch
-loc	17502	area_sanguine_castle_fence_end_left1	areas/area_meiyerditch	configs/meiyerditch.loc	medium	sanguine ghetto/castle; placed meiyerditch
-loc	17503	area_sanguine_castle_fence_end_right1	areas/area_meiyerditch	configs/meiyerditch.loc	medium	sanguine ghetto/castle; placed meiyerditch
-loc	17504	area_sanguine_castle_fence_middle1	areas/area_meiyerditch	configs/meiyerditch.loc	medium	sanguine ghetto/castle; placed meiyerditch
-loc	17505	area_sanguine_castle_fence_middle2	areas/area_meiyerditch	configs/meiyerditch.loc	medium	sanguine ghetto/castle; placed meiyerditch
-loc	17489	area_sanguine_castle_l2_wall1	areas/area_meiyerditch	configs/meiyerditch.loc	medium	sanguine ghetto/castle; placed meiyerditch
-loc	17490	area_sanguine_castle_l3_wall1	areas/area_meiyerditch	configs/meiyerditch.loc	medium	sanguine ghetto/castle; placed meiyerditch
-loc	17487	area_sanguine_castle_lower_wall1	areas/area_meiyerditch	configs/meiyerditch.loc	medium	sanguine ghetto/castle; placed meiyerditch
-loc	17492	area_sanguine_castle_wall1	areas/area_meiyerditch	configs/meiyerditch.loc	medium	sanguine ghetto/castle; placed meiyerditch
-loc	17499	area_sanguine_castle_wall_arch_left1	areas/area_meiyerditch	configs/meiyerditch.loc	medium	sanguine ghetto/castle; placed meiyerditch
-loc	17501	area_sanguine_castle_wall_arch_right1	areas/area_meiyerditch	configs/meiyerditch.loc	medium	sanguine ghetto/castle; placed meiyerditch
-loc	17500	area_sanguine_castle_wall_arch_spikes	areas/area_meiyerditch	configs/meiyerditch.loc	medium	sanguine ghetto/castle; placed meiyerditch
-loc	17497	area_sanguine_castle_wall_join1	areas/area_meiyerditch	configs/meiyerditch.loc	medium	sanguine ghetto/castle; placed meiyerditch
-loc	17498	area_sanguine_castle_wall_join1_mirror	areas/area_meiyerditch	configs/meiyerditch.loc	medium	sanguine ghetto/castle; placed meiyerditch
-loc	17553	area_sanguine_ghetto_bed1	areas/area_meiyerditch	configs/meiyerditch.loc	medium	sanguine ghetto/castle; placed meiyerditch
-loc	17554	area_sanguine_ghetto_bed2	areas/area_meiyerditch	configs/meiyerditch.loc	medium	sanguine ghetto/castle; placed meiyerditch
-loc	17555	area_sanguine_ghetto_bed3	areas/area_meiyerditch	configs/meiyerditch.loc	medium	sanguine ghetto/castle; placed meiyerditch
-loc	17556	area_sanguine_ghetto_bucket1	areas/area_meiyerditch	configs/meiyerditch.loc	medium	sanguine ghetto/castle; placed meiyerditch
-loc	17557	area_sanguine_ghetto_bucket2	areas/area_meiyerditch	configs/meiyerditch.loc	medium	sanguine ghetto/castle; placed meiyerditch
-loc	17558	area_sanguine_ghetto_bucket3	areas/area_meiyerditch	configs/meiyerditch.loc	medium	sanguine ghetto/castle; placed meiyerditch
-loc	17547	area_sanguine_ghetto_chair1	areas/area_meiyerditch	configs/meiyerditch.loc	medium	sanguine ghetto/castle; placed meiyerditch
-loc	17548	area_sanguine_ghetto_chair2	areas/area_meiyerditch	configs/meiyerditch.loc	medium	sanguine ghetto/castle; placed meiyerditch
-loc	17549	area_sanguine_ghetto_chair3	areas/area_meiyerditch	configs/meiyerditch.loc	medium	sanguine ghetto/castle; placed meiyerditch
-loc	17550	area_sanguine_ghetto_chair4	areas/area_meiyerditch	configs/meiyerditch.loc	medium	sanguine ghetto/castle; placed meiyerditch
-loc	17543	area_sanguine_ghetto_cup1	areas/area_meiyerditch	configs/meiyerditch.loc	medium	sanguine ghetto/castle; placed meiyerditch
-loc	17544	area_sanguine_ghetto_cup2	areas/area_meiyerditch	configs/meiyerditch.loc	medium	sanguine ghetto/castle; placed meiyerditch
-loc	17689	area_sanguine_ghetto_floor1	areas/area_meiyerditch	configs/meiyerditch.loc	medium	sanguine ghetto/castle; placed meiyerditch
-loc	17690	area_sanguine_ghetto_floor2	areas/area_meiyerditch	configs/meiyerditch.loc	medium	sanguine ghetto/castle; placed meiyerditch
-loc	17691	area_sanguine_ghetto_floor3	areas/area_meiyerditch	configs/meiyerditch.loc	medium	sanguine ghetto/castle; placed meiyerditch
-loc	17569	area_sanguine_ghetto_floor1_interior_f	areas/area_meiyerditch	configs/meiyerditch.loc	medium	sanguine ghetto/castle; placed meiyerditch
-loc	17576	area_sanguine_ghetto_floor1_interior_m	areas/area_meiyerditch	configs/meiyerditch.loc	medium	sanguine ghetto/castle; placed meiyerditch
-loc	17564	area_sanguine_ghetto_floor1_interior_a	areas/area_meiyerditch	configs/meiyerditch.loc	medium	sanguine ghetto/castle; placed meiyerditch
+loc	8023	curry_tree_3	skill_farming	farming.loc	high	fruit tree patch stage
+loc	17970	area_sanguine_boat_jump_rock	areas/area_meiyerditch	meiyerditch.loc	medium	sanguine ghetto/castle; placed meiyerditch
+loc	17488	area_sanguine_castle_door	areas/area_meiyerditch	meiyerditch.loc	medium	sanguine ghetto/castle; placed meiyerditch
+loc	17502	area_sanguine_castle_fence_end_left1	areas/area_meiyerditch	meiyerditch.loc	medium	sanguine ghetto/castle; placed meiyerditch
+loc	17503	area_sanguine_castle_fence_end_right1	areas/area_meiyerditch	meiyerditch.loc	medium	sanguine ghetto/castle; placed meiyerditch
+loc	17504	area_sanguine_castle_fence_middle1	areas/area_meiyerditch	meiyerditch.loc	medium	sanguine ghetto/castle; placed meiyerditch
+loc	17505	area_sanguine_castle_fence_middle2	areas/area_meiyerditch	meiyerditch.loc	medium	sanguine ghetto/castle; placed meiyerditch
+loc	17489	area_sanguine_castle_l2_wall1	areas/area_meiyerditch	meiyerditch.loc	medium	sanguine ghetto/castle; placed meiyerditch
+loc	17490	area_sanguine_castle_l3_wall1	areas/area_meiyerditch	meiyerditch.loc	medium	sanguine ghetto/castle; placed meiyerditch
+loc	17487	area_sanguine_castle_lower_wall1	areas/area_meiyerditch	meiyerditch.loc	medium	sanguine ghetto/castle; placed meiyerditch
+loc	17492	area_sanguine_castle_wall1	areas/area_meiyerditch	meiyerditch.loc	medium	sanguine ghetto/castle; placed meiyerditch
+loc	17499	area_sanguine_castle_wall_arch_left1	areas/area_meiyerditch	meiyerditch.loc	medium	sanguine ghetto/castle; placed meiyerditch
+loc	17501	area_sanguine_castle_wall_arch_right1	areas/area_meiyerditch	meiyerditch.loc	medium	sanguine ghetto/castle; placed meiyerditch
+loc	17500	area_sanguine_castle_wall_arch_spikes	areas/area_meiyerditch	meiyerditch.loc	medium	sanguine ghetto/castle; placed meiyerditch
+loc	17497	area_sanguine_castle_wall_join1	areas/area_meiyerditch	meiyerditch.loc	medium	sanguine ghetto/castle; placed meiyerditch
+loc	17498	area_sanguine_castle_wall_join1_mirror	areas/area_meiyerditch	meiyerditch.loc	medium	sanguine ghetto/castle; placed meiyerditch
+loc	17553	area_sanguine_ghetto_bed1	areas/area_meiyerditch	meiyerditch.loc	medium	sanguine ghetto/castle; placed meiyerditch
+loc	17554	area_sanguine_ghetto_bed2	areas/area_meiyerditch	meiyerditch.loc	medium	sanguine ghetto/castle; placed meiyerditch
+loc	17555	area_sanguine_ghetto_bed3	areas/area_meiyerditch	meiyerditch.loc	medium	sanguine ghetto/castle; placed meiyerditch
+loc	17556	area_sanguine_ghetto_bucket1	areas/area_meiyerditch	meiyerditch.loc	medium	sanguine ghetto/castle; placed meiyerditch
+loc	17557	area_sanguine_ghetto_bucket2	areas/area_meiyerditch	meiyerditch.loc	medium	sanguine ghetto/castle; placed meiyerditch
+loc	17558	area_sanguine_ghetto_bucket3	areas/area_meiyerditch	meiyerditch.loc	medium	sanguine ghetto/castle; placed meiyerditch
+loc	17547	area_sanguine_ghetto_chair1	areas/area_meiyerditch	meiyerditch.loc	medium	sanguine ghetto/castle; placed meiyerditch
+loc	17548	area_sanguine_ghetto_chair2	areas/area_meiyerditch	meiyerditch.loc	medium	sanguine ghetto/castle; placed meiyerditch
+loc	17549	area_sanguine_ghetto_chair3	areas/area_meiyerditch	meiyerditch.loc	medium	sanguine ghetto/castle; placed meiyerditch
+loc	17550	area_sanguine_ghetto_chair4	areas/area_meiyerditch	meiyerditch.loc	medium	sanguine ghetto/castle; placed meiyerditch
+loc	17543	area_sanguine_ghetto_cup1	areas/area_meiyerditch	meiyerditch.loc	medium	sanguine ghetto/castle; placed meiyerditch
+loc	17544	area_sanguine_ghetto_cup2	areas/area_meiyerditch	meiyerditch.loc	medium	sanguine ghetto/castle; placed meiyerditch
+loc	17689	area_sanguine_ghetto_floor1	areas/area_meiyerditch	meiyerditch.loc	medium	sanguine ghetto/castle; placed meiyerditch
+loc	17690	area_sanguine_ghetto_floor2	areas/area_meiyerditch	meiyerditch.loc	medium	sanguine ghetto/castle; placed meiyerditch
+loc	17691	area_sanguine_ghetto_floor3	areas/area_meiyerditch	meiyerditch.loc	medium	sanguine ghetto/castle; placed meiyerditch
+loc	17569	area_sanguine_ghetto_floor1_interior_f	areas/area_meiyerditch	meiyerditch.loc	medium	sanguine ghetto/castle; placed meiyerditch
+loc	17576	area_sanguine_ghetto_floor1_interior_m	areas/area_meiyerditch	meiyerditch.loc	medium	sanguine ghetto/castle; placed meiyerditch
+loc	17564	area_sanguine_ghetto_floor1_interior_a	areas/area_meiyerditch	meiyerditch.loc	medium	sanguine ghetto/castle; placed meiyerditch

@@ -1,7 +1,7 @@
 # Enlightened Journey modernization audit
 
 > **Layout note (2026-12-15).** Parts of this page predate the current content layout: every
-> record is now authored whole in one home under `server/scripts/<rev>/<area or feature>/configs/`,
+> record is now authored whole in one home under `scripts/<area or feature>/<rev>/`,
 > named by `pack/<world>/<type>.packsources` (docs/PACK_REVCONFIG.md, "The content layout as it is").
 > Where it names a `configs/<rev>/all.<type>` export, a `*.generated.<type>` layer or a tracked
 > `_unpack`, read the record in its home; a server-only param is a `server_param=` line.
@@ -125,14 +125,14 @@ Mandatory shared/cache surfaces:
 | `interfaces/zep_balloon_map.if` | Six-destination map | Cache has destination buttons and hover behavior; current scripts substitute five-choice dialogue menus |
 | `configs/osrs243/all.loc` and world placements | Balloon, basket, and log-storage transforms at all six sites | Required visual assets/placements exist and are driven by native route/basket/pilot fields; `zep_storage` has Store/Preferences/Check but no runtime handler |
 | `areas/world/configs/*.spawn` | Auguste, assistants, crash actor | Entrana Auguste, Taverley wrapper, Castle/Crafting/Varrock assistants, Grand Tree wrappers, and `zep_piccard_crash` are placed; Grand Tree assistant visibility also interacts with `%mm2_zep_gnome_pilot` |
-| `quest_golem/scripts/golem_portal.rs2` and Crafting stringing | Papyrus/wool shared use-on ownership | Existing handlers correctly delegate to `~ej_make_structure`; that proc must enforce canonical stage/skill/XP and both item-use directions |
-| `skill_crafting/scripts/glass/glass.rs2` | Shared sandpit ownership | Delegates to `~ej_fill_sandbag`; filling is broadly correct but quest phase and empty/full lifecycle need exact tests |
+| `quest_golem/osrs243/golem_portal.rs2` and Crafting stringing | Papyrus/wool shared use-on ownership | Existing handlers correctly delegate to `~ej_make_structure`; that proc must enforce canonical stage/skill/XP and both item-use directions |
+| `skill_crafting/osrs243/glass/glass.rs2` | Shared sandpit ownership | Delegates to `~ej_fill_sandbag`; filling is broadly correct but quest phase and empty/full lifecycle need exact tests |
 | `skill_farming/` | Auguste's sapling, tree growth, protection, branches | Generic willow sapling row exists, but special sapling is not registered and repository search finds no branch-cutting or special replacement integration |
-| `areas/area_port_sarim/scripts/monk_of_entrana.rs2` and Entrana return monk | Entrana access | Boat travel works, but the script explicitly defers the weapon/armour search and therefore permits restricted items despite its dialogue |
-| `quests/scripts/questpoints.rs2` | Completion UI/QP/count | Correct shared presentation, but cannot make the preceding two-item reward/state transaction atomic |
-| `interface_questjournal/scripts/quest_journal.rs2` | Quest-list dispatch | Correctly calls `~ej_journal` for the native row |
-| `quests/scripts/quest_cheat.rs2` | `::complete` adapter | Writes state 200 only; does not establish route bits, pilot transforms, reward ownership, or consumer state |
-| `quest_monkeymadnessii/scripts/monkeymadnessii.rs2` | Shared Auguste and Grand Tree route prerequisite | Incorrectly advances MM2 and sets `%zep_multi_gno=1` as a side effect without verifying EJ completion or the earned route |
+| `areas/area_port_sarim/osrs243/monk_of_entrana.rs2` and Entrana return monk | Entrana access | Boat travel works, but the script explicitly defers the weapon/armour search and therefore permits restricted items despite its dialogue |
+| `quests/osrs243/questpoints.rs2` | Completion UI/QP/count | Correct shared presentation, but cannot make the preceding two-item reward/state transaction atomic |
+| `interface_questjournal/osrs243/quest_journal.rs2` | Quest-list dispatch | Correctly calls `~ej_journal` for the native row |
+| `quests/osrs243/quest_cheat.rs2` | `::complete` adapter | Writes state 200 only; does not establish route bits, pilot transforms, reward ownership, or consumer state |
+| `quest_monkeymadnessii/osrs243/monkeymadnessii.rs2` | Shared Auguste and Grand Tree route prerequisite | Incorrectly advances MM2 and sets `%zep_multi_gno=1` as a side effect without verifying EJ completion or the earned route |
 | `interface_diaries/` | Ardougne/Varrock medium tasks | Diary framework exists, but no balloon arrival/departure event hook is present |
 | `quest_coldwar/` | Conditional KGP dialogue | Local report sequence lacks the transcript's Enlightened Journey completion branch |
 

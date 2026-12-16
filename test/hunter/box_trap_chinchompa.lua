@@ -1,5 +1,5 @@
 -- box_trap_chinchompa: grey chinchompas on the Isle of Souls, as RSProx index 1855 and
--- 3980 recorded box traps (skill_hunter/scripts/box_trap.rs2's header):
+-- 3980 recorded box traps (skill_hunter/osrs243/box_trap.rs2's header):
 --   - the lay: the box on the floor on the click, the empty trap 3 ticks on, the
 --     player left standing on it [937..940];
 --   - a chinchompa walks to a side, tries the trap 2 ticks after its last step,

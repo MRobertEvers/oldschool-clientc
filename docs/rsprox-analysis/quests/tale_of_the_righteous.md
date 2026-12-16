@@ -28,7 +28,7 @@ so every roll in it is a single sample.
 - `macro_quiz_master/` (new): the event, the Mystery box, `::quizmaster`,
   `::quizodd` and `::quizanswer`.
 - `areas/area_quidamortem/`: the guides, and Gnosi's and the historian's talks.
-- `areas/area_shayzien/scripts/shayzien_bosstent.rs2` (new): General Salara.
+- `areas/area_shayzien/osrs243/shayzien_bosstent.rs2` (new): General Salara.
 - `skill_fishing/.../memberfish.rs2`: the casket's sound.
 
 Before this port the quest was built from the wiki and Quest Helper:

@@ -7,7 +7,7 @@ Teleport into Lumbridge: ticks [0]..[1407]. The index failed to index it
 it. Tick numbers below are the transcript's `[n]`. **L** is the player's last step of a walk, and
 a loc or npc op fires at L+1 (`tools/rsprox/rsprox_interact.py` labels both).
 
-Content: `OSRS-Content/osrs-content/server/scripts/osrs243/tutorial/`. Test:
+Content: `OSRS-Content/osrs-content/scripts/tutorial/osrs243/`. Test:
 `test/quests/tutorialisland.lua`.
 
 ## The step varp (281): Jagex's own values
@@ -170,7 +170,7 @@ Walking away closes it ([290]). The text is ours already. Any tree after step 13
 
 Three clicks played pieces 2, 1, 2. That fits the reference's `random(2)`.
 
-**Implemented:** `general_use/scripts/organs.rs2` (`~church_organ` through the music dbrow: `music_organ_1`/`_2`) and `~music_unlock_silent`. It used to print the invented line "The organ plays a haunting melody."
+**Implemented:** `general_use/osrs243/organs.rs2` (`~church_organ` through the music dbrow: `music_organ_1`/`_2`) and `~music_unlock_silent`. It used to print the invented line "The organ plays a haunting melody."
 
 ## 3. Doors, gates, ladders and stairs
 

@@ -2258,7 +2258,7 @@ ToriRSServer_ContentRenamed(
  *
  * The numbering is the classic one and this cache still uses it (checked by
  * reading the cache's idk records: idk 0/10/18/26/33/36/42 are bodyparts 0..6, which
- * are the seven ids `player/configs/appearance.enum` deals a new character):
+ * are the seven ids `player/osrs243/appearance.enum` deals a new character):
  *
  *     0 hair   1 jaw   2 torso   3 arms   4 hands   5 legs   6 feet
  *
@@ -2280,7 +2280,7 @@ static struct ToriRSServerIdSlots g_idk_slots;
  * bodypart -> wear position, for both bodies.
  *
  * The seven are the reference's own (`Player.body = [0, 10, 18, 26, 33, 36,
- * 42]` paired with `player/configs/appearance.enum`'s keys) and the 239
+ * 42]` paired with `player/osrs243/appearance.enum`'s keys) and the 239
  * client's own (`Statics.method8884`'s design-part table, transcribed in
  * app.c as `app_ifplayer_design_slots`). Both agree, which is the check worth
  * recording: the two were derived from different sources.

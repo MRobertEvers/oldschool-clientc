@@ -1,251 +1,251 @@
 type	id	name	home_folder	home_file	confidence	reason
-loc	48347	temple_lassar02_tentacle01	areas/area_lassar_undercity	configs/lassar_undercity.loc	medium	stem lassar; vines placed lassar undercity
-loc	48346	temple_lassar02_vine01_corner01	areas/area_lassar_undercity	configs/lassar_undercity.loc	medium	stem lassar; vines placed lassar undercity
-loc	48332	temple_lassar02_wall02	areas/area_lassar_undercity	configs/lassar_undercity.loc	medium	stem lassar; vines placed lassar undercity
-loc	48333	temple_lassar02_wall03	areas/area_lassar_undercity	configs/lassar_undercity.loc	medium	stem lassar; vines placed lassar undercity
-loc	48334	temple_lassar02_wallpinnacle01	areas/area_lassar_undercity	configs/lassar_undercity.loc	medium	stem lassar; vines placed lassar undercity
-loc	41202	temple_vine_corner	general	configs/temple_vine.loc	medium	same vines in mortton, kourend, ocean
-loc	41204	temple_vine_diag1	general	configs/temple_vine.loc	medium	same vines in mortton, kourend, ocean
-loc	41205	temple_vine_diag2	general	configs/temple_vine.loc	medium	same vines in mortton, kourend, ocean
-loc	41206	temple_vine_diag3	general	configs/temple_vine.loc	medium	same vines in mortton, kourend, ocean
-loc	41207	temple_vine_diagfiller	general	configs/temple_vine.loc	medium	same vines in mortton, kourend, ocean
-loc	41208	temple_vine_end	general	configs/temple_vine.loc	medium	same vines in mortton, kourend, ocean
-loc	41209	temple_vine_end_diag	general	configs/temple_vine.loc	medium	same vines in mortton, kourend, ocean
-loc	41203	temple_vine_junction	general	configs/temple_vine.loc	medium	same vines in mortton, kourend, ocean
-loc	41201	temple_vine_straight	general	configs/temple_vine.loc	medium	same vines in mortton, kourend, ocean
-loc	13864	templetrek_boat_dummy_poly	minigames/minigame_templetrek	configs/templetrek.loc	high	stem templetrek_; templetrek scripts
-loc	13834	templetrek_bridge_broken	minigames/minigame_templetrek	configs/templetrek.loc	high	stem templetrek_; templetrek scripts
-loc	13835	templetrek_bridge_fixed_1	minigames/minigame_templetrek	configs/templetrek.loc	high	stem templetrek_; templetrek scripts
-loc	13836	templetrek_bridge_fixed_2	minigames/minigame_templetrek	configs/templetrek.loc	high	stem templetrek_; templetrek scripts
-loc	13837	templetrek_bridge_fixed_3	minigames/minigame_templetrek	configs/templetrek.loc	high	stem templetrek_; templetrek scripts
-loc	13861	templetrek_grass1	minigames/minigame_templetrek	configs/templetrek.loc	high	stem templetrek_; templetrek scripts
-loc	13862	templetrek_grass2	minigames/minigame_templetrek	configs/templetrek.loc	high	stem templetrek_; templetrek scripts
-loc	13863	templetrek_grass3	minigames/minigame_templetrek	configs/templetrek.loc	high	stem templetrek_; templetrek scripts
-loc	13857	templetrek_pier_rail_high	minigames/minigame_templetrek	configs/templetrek.loc	high	stem templetrek_; templetrek scripts
-loc	13856	templetrek_pier_rail_medium	minigames/minigame_templetrek	configs/templetrek.loc	high	stem templetrek_; templetrek scripts
-loc	13841	templetrek_rowboat	minigames/minigame_templetrek	configs/templetrek.loc	high	stem templetrek_; templetrek scripts
-loc	13842	templetrek_rowboat_ripples	minigames/minigame_templetrek	configs/templetrek.loc	high	stem templetrek_; templetrek scripts
-loc	13858	templetrek_swamp_bubbles	minigames/minigame_templetrek	configs/templetrek.loc	high	stem templetrek_; templetrek scripts
-loc	13859	templetrek_swamp_bubbles_large	minigames/minigame_templetrek	configs/templetrek.loc	high	stem templetrek_; templetrek scripts
-loc	13860	templetrek_swamp_bubbles_small	minigames/minigame_templetrek	configs/templetrek.loc	high	stem templetrek_; templetrek scripts
-loc	13851	templetrek_swamp_plant1	minigames/minigame_templetrek	configs/templetrek.loc	high	stem templetrek_; templetrek scripts
-loc	13852	templetrek_swamp_plant2	minigames/minigame_templetrek	configs/templetrek.loc	high	stem templetrek_; templetrek scripts
-loc	13853	templetrek_swamp_plant3	minigames/minigame_templetrek	configs/templetrek.loc	high	stem templetrek_; templetrek scripts
-loc	13854	templetrek_swamp_plant4	minigames/minigame_templetrek	configs/templetrek.loc	high	stem templetrek_; templetrek scripts
-loc	13855	templetrek_swamp_plant5	minigames/minigame_templetrek	configs/templetrek.loc	high	stem templetrek_; templetrek scripts
-loc	13843	templetrek_swamptree_base	minigames/minigame_templetrek	configs/templetrek.loc	high	stem templetrek_; templetrek scripts
-loc	13847	templetrek_swamptree_small_vines	minigames/minigame_templetrek	configs/templetrek.loc	high	stem templetrek_; templetrek scripts
-loc	13872	templetrek_swing_rucksack	minigames/minigame_templetrek	configs/templetrek.loc	high	stem templetrek_; templetrek scripts
-loc	41246	tempoross_anchor_01	minigames/minigame_tempoross	configs/tempoross.loc	high	stem tempoross_; ruling hint
-loc	41247	tempoross_anchor_02	minigames/minigame_tempoross	configs/tempoross.loc	high	stem tempoross_; ruling hint
-loc	41248	tempoross_anchor_03	minigames/minigame_tempoross	configs/tempoross.loc	high	stem tempoross_; ruling hint
-loc	41249	tempoross_anchor_04	minigames/minigame_tempoross	configs/tempoross.loc	high	stem tempoross_; ruling hint
-loc	41250	tempoross_anchor_05	minigames/minigame_tempoross	configs/tempoross.loc	high	stem tempoross_; ruling hint
-loc	41251	tempoross_anchor_06	minigames/minigame_tempoross	configs/tempoross.loc	high	stem tempoross_; ruling hint
-loc	41252	tempoross_anchor_07	minigames/minigame_tempoross	configs/tempoross.loc	high	stem tempoross_; ruling hint
-loc	41253	tempoross_anchor_08	minigames/minigame_tempoross	configs/tempoross.loc	high	stem tempoross_; ruling hint
-loc	41254	tempoross_anchor_09	minigames/minigame_tempoross	configs/tempoross.loc	high	stem tempoross_; ruling hint
-loc	41255	tempoross_anchor_10	minigames/minigame_tempoross	configs/tempoross.loc	high	stem tempoross_; ruling hint
-loc	41256	tempoross_anchor_11	minigames/minigame_tempoross	configs/tempoross.loc	high	stem tempoross_; ruling hint
-loc	41257	tempoross_anchor_12	minigames/minigame_tempoross	configs/tempoross.loc	high	stem tempoross_; ruling hint
-loc	41258	tempoross_anchor_13	minigames/minigame_tempoross	configs/tempoross.loc	high	stem tempoross_; ruling hint
-loc	41259	tempoross_anchor_14	minigames/minigame_tempoross	configs/tempoross.loc	high	stem tempoross_; ruling hint
-loc	41260	tempoross_anchor_15	minigames/minigame_tempoross	configs/tempoross.loc	high	stem tempoross_; ruling hint
-loc	41261	tempoross_anchor_16	minigames/minigame_tempoross	configs/tempoross.loc	high	stem tempoross_; ruling hint
-loc	41262	tempoross_anchor_17	minigames/minigame_tempoross	configs/tempoross.loc	high	stem tempoross_; ruling hint
-loc	41263	tempoross_anchor_18	minigames/minigame_tempoross	configs/tempoross.loc	high	stem tempoross_; ruling hint
-loc	41264	tempoross_anchor_19	minigames/minigame_tempoross	configs/tempoross.loc	high	stem tempoross_; ruling hint
-loc	41265	tempoross_anchor_20	minigames/minigame_tempoross	configs/tempoross.loc	high	stem tempoross_; ruling hint
-loc	41266	tempoross_anchor_21	minigames/minigame_tempoross	configs/tempoross.loc	high	stem tempoross_; ruling hint
-loc	41267	tempoross_anchor_22	minigames/minigame_tempoross	configs/tempoross.loc	high	stem tempoross_; ruling hint
-loc	40994	tempoross_barrel	minigames/minigame_tempoross	configs/tempoross.loc	high	stem tempoross_; ruling hint
-loc	40995	tempoross_barrel_stacked	minigames/minigame_tempoross	configs/tempoross.loc	high	stem tempoross_; ruling hint
-loc	41238	tempoross_cannon_1	minigames/minigame_tempoross	configs/tempoross.loc	high	stem tempoross_; ruling hint
-loc	41239	tempoross_cannon_2	minigames/minigame_tempoross	configs/tempoross.loc	high	stem tempoross_; ruling hint
-loc	41240	tempoross_cannon_3	minigames/minigame_tempoross	configs/tempoross.loc	high	stem tempoross_; ruling hint
-loc	41241	tempoross_cannon_4	minigames/minigame_tempoross	configs/tempoross.loc	high	stem tempoross_; ruling hint
-loc	41242	tempoross_cannon_1_disabled	minigames/minigame_tempoross	configs/tempoross.loc	high	stem tempoross_; ruling hint
-loc	41243	tempoross_cannon_2_disabled	minigames/minigame_tempoross	configs/tempoross.loc	high	stem tempoross_; ruling hint
-loc	41244	tempoross_cannon_3_disabled	minigames/minigame_tempoross	configs/tempoross.loc	high	stem tempoross_; ruling hint
-loc	41245	tempoross_cannon_4_disabled	minigames/minigame_tempoross	configs/tempoross.loc	high	stem tempoross_; ruling hint
-loc	40993	tempoross_crate	minigames/minigame_tempoross	configs/tempoross.loc	high	stem tempoross_; ruling hint
-loc	40968	tempoross_crate_ammunition_empty_1	minigames/minigame_tempoross	configs/tempoross.loc	high	stem tempoross_; ruling hint
-loc	40969	tempoross_crate_ammunition_empty_2	minigames/minigame_tempoross	configs/tempoross.loc	high	stem tempoross_; ruling hint
-loc	40970	tempoross_crate_ammunition_empty_3	minigames/minigame_tempoross	configs/tempoross.loc	high	stem tempoross_; ruling hint
-loc	40971	tempoross_crate_ammunition_empty_4	minigames/minigame_tempoross	configs/tempoross.loc	high	stem tempoross_; ruling hint
-loc	40972	tempoross_crate_ammunition_50_1	minigames/minigame_tempoross	configs/tempoross.loc	high	stem tempoross_; ruling hint
-loc	40973	tempoross_crate_ammunition_50_2	minigames/minigame_tempoross	configs/tempoross.loc	high	stem tempoross_; ruling hint
-loc	40974	tempoross_crate_ammunition_50_3	minigames/minigame_tempoross	configs/tempoross.loc	high	stem tempoross_; ruling hint
-loc	40975	tempoross_crate_ammunition_50_4	minigames/minigame_tempoross	configs/tempoross.loc	high	stem tempoross_; ruling hint
-loc	40976	tempoross_crate_ammunition_100_1	minigames/minigame_tempoross	configs/tempoross.loc	high	stem tempoross_; ruling hint
-loc	40977	tempoross_crate_ammunition_100_2	minigames/minigame_tempoross	configs/tempoross.loc	high	stem tempoross_; ruling hint
-loc	40978	tempoross_crate_ammunition_100_3	minigames/minigame_tempoross	configs/tempoross.loc	high	stem tempoross_; ruling hint
-loc	40979	tempoross_crate_ammunition_100_4	minigames/minigame_tempoross	configs/tempoross.loc	high	stem tempoross_; ruling hint
-loc	40966	tempoross_crate_bucket	minigames/minigame_tempoross	configs/tempoross.loc	high	stem tempoross_; ruling hint
-loc	40964	tempoross_crate_hammer	minigames/minigame_tempoross	configs/tempoross.loc	high	stem tempoross_; ruling hint
-loc	40967	tempoross_crate_harpoon	minigames/minigame_tempoross	configs/tempoross.loc	high	stem tempoross_; ruling hint
-loc	40965	tempoross_crate_rope	minigames/minigame_tempoross	configs/tempoross.loc	high	stem tempoross_; ruling hint
-loc	41292	tempoross_debris_1	minigames/minigame_tempoross	configs/tempoross.loc	high	stem tempoross_; ruling hint
-loc	41293	tempoross_debris_2	minigames/minigame_tempoross	configs/tempoross.loc	high	stem tempoross_; ruling hint
-loc	41294	tempoross_debris_3	minigames/minigame_tempoross	configs/tempoross.loc	high	stem tempoross_; ruling hint
-loc	41295	tempoross_debris_4	minigames/minigame_tempoross	configs/tempoross.loc	high	stem tempoross_; ruling hint
-loc	41237	tempoross_decorative_boat	minigames/minigame_tempoross	configs/tempoross.loc	high	stem tempoross_; ruling hint
-loc	41268	tempoross_dock_01	minigames/minigame_tempoross	configs/tempoross.loc	high	stem tempoross_; ruling hint
-loc	41269	tempoross_dock_02	minigames/minigame_tempoross	configs/tempoross.loc	high	stem tempoross_; ruling hint
-loc	41270	tempoross_dock_03	minigames/minigame_tempoross	configs/tempoross.loc	high	stem tempoross_; ruling hint
-loc	41271	tempoross_dock_04	minigames/minigame_tempoross	configs/tempoross.loc	high	stem tempoross_; ruling hint
-loc	41272	tempoross_dock_05	minigames/minigame_tempoross	configs/tempoross.loc	high	stem tempoross_; ruling hint
-loc	41273	tempoross_dock_06	minigames/minigame_tempoross	configs/tempoross.loc	high	stem tempoross_; ruling hint
-loc	41274	tempoross_dock_07	minigames/minigame_tempoross	configs/tempoross.loc	high	stem tempoross_; ruling hint
-loc	41275	tempoross_dock_08	minigames/minigame_tempoross	configs/tempoross.loc	high	stem tempoross_; ruling hint
-loc	41276	tempoross_dock_09	minigames/minigame_tempoross	configs/tempoross.loc	high	stem tempoross_; ruling hint
-loc	41277	tempoross_dock_10	minigames/minigame_tempoross	configs/tempoross.loc	high	stem tempoross_; ruling hint
-loc	41278	tempoross_dock_11	minigames/minigame_tempoross	configs/tempoross.loc	high	stem tempoross_; ruling hint
-loc	41279	tempoross_dock_12	minigames/minigame_tempoross	configs/tempoross.loc	high	stem tempoross_; ruling hint
-loc	41280	tempoross_dock_13	minigames/minigame_tempoross	configs/tempoross.loc	high	stem tempoross_; ruling hint
-loc	41281	tempoross_dock_14	minigames/minigame_tempoross	configs/tempoross.loc	high	stem tempoross_; ruling hint
-loc	41282	tempoross_dock_15	minigames/minigame_tempoross	configs/tempoross.loc	high	stem tempoross_; ruling hint
-loc	41283	tempoross_dock_16	minigames/minigame_tempoross	configs/tempoross.loc	high	stem tempoross_; ruling hint
-loc	41284	tempoross_dock_17	minigames/minigame_tempoross	configs/tempoross.loc	high	stem tempoross_; ruling hint
-loc	41285	tempoross_dock_18	minigames/minigame_tempoross	configs/tempoross.loc	high	stem tempoross_; ruling hint
-loc	41286	tempoross_dock_19	minigames/minigame_tempoross	configs/tempoross.loc	high	stem tempoross_; ruling hint
-loc	41287	tempoross_dock_20	minigames/minigame_tempoross	configs/tempoross.loc	high	stem tempoross_; ruling hint
-loc	41288	tempoross_dock_21	minigames/minigame_tempoross	configs/tempoross.loc	high	stem tempoross_; ruling hint
-loc	41289	tempoross_dock_22	minigames/minigame_tempoross	configs/tempoross.loc	high	stem tempoross_; ruling hint
-loc	41290	tempoross_dock_23	minigames/minigame_tempoross	configs/tempoross.loc	high	stem tempoross_; ruling hint
-loc	41291	tempoross_dock_24	minigames/minigame_tempoross	configs/tempoross.loc	high	stem tempoross_; ruling hint
-loc	37582	tempoross_fire_visuals	minigames/minigame_tempoross	configs/tempoross.loc	high	stem tempoross_; ruling hint
-loc	41006	tempoross_lightning_shadow	minigames/minigame_tempoross	configs/tempoross.loc	high	stem tempoross_; ruling hint
-loc	41007	tempoross_lightning_shadow_short	minigames/minigame_tempoross	configs/tempoross.loc	high	stem tempoross_; ruling hint
-loc	41319	tempoross_lobby_altar	minigames/minigame_tempoross	configs/tempoross.loc	high	stem tempoross_; ruling hint
-loc	41308	tempoross_lobby_banner	minigames/minigame_tempoross	configs/tempoross.loc	high	stem tempoross_; ruling hint
-loc	41324	tempoross_lobby_banner_lower_left	minigames/minigame_tempoross	configs/tempoross.loc	high	stem tempoross_; ruling hint
-loc	41325	tempoross_lobby_banner_lower_right	minigames/minigame_tempoross	configs/tempoross.loc	high	stem tempoross_; ruling hint
-loc	41329	tempoross_lobby_barrel	minigames/minigame_tempoross	configs/tempoross.loc	high	stem tempoross_; ruling hint
-loc	41312	tempoross_lobby_barrier	minigames/minigame_tempoross	configs/tempoross.loc	high	stem tempoross_; ruling hint
-loc	41313	tempoross_lobby_barrier_top	minigames/minigame_tempoross	configs/tempoross.loc	high	stem tempoross_; ruling hint
-loc	41311	tempoross_lobby_boat	minigames/minigame_tempoross	configs/tempoross.loc	high	stem tempoross_; ruling hint
-loc	41309	tempoross_lobby_booktable	minigames/minigame_tempoross	configs/tempoross.loc	high	stem tempoross_; ruling hint
-loc	41322	tempoross_lobby_dock_pillar	minigames/minigame_tempoross	configs/tempoross.loc	high	stem tempoross_; ruling hint
-loc	41323	tempoross_lobby_dock_rail	minigames/minigame_tempoross	configs/tempoross.loc	high	stem tempoross_; ruling hint
-loc	41330	tempoross_lobby_fishing_rod	minigames/minigame_tempoross	configs/tempoross.loc	high	stem tempoross_; ruling hint
-loc	41331	tempoross_lobby_mast_bottom	minigames/minigame_tempoross	configs/tempoross.loc	high	stem tempoross_; ruling hint
-loc	41318	tempoross_lobby_mining_stone	minigames/minigame_tempoross	configs/tempoross.loc	high	stem tempoross_; ruling hint
-loc	41317	tempoross_lobby_mining_stone_pick	minigames/minigame_tempoross	configs/tempoross.loc	high	stem tempoross_; ruling hint
-loc	41321	tempoross_lobby_pier	minigames/minigame_tempoross	configs/tempoross.loc	high	stem tempoross_; ruling hint
-loc	41320	tempoross_lobby_pier_broken	minigames/minigame_tempoross	configs/tempoross.loc	high	stem tempoross_; ruling hint
-loc	58882	tempoross_lobby_pier_ledger_table_icon	minigames/minigame_tempoross	configs/tempoross.loc	high	stem tempoross_; ruling hint
-loc	58881	tempoross_lobby_pier_port_task_board_icon	minigames/minigame_tempoross	configs/tempoross.loc	high	stem tempoross_; ruling hint
-loc	41334	tempoross_lobby_roof_01	minigames/minigame_tempoross	configs/tempoross.loc	high	stem tempoross_; ruling hint
-loc	41335	tempoross_lobby_roof_02	minigames/minigame_tempoross	configs/tempoross.loc	high	stem tempoross_; ruling hint
-loc	41336	tempoross_lobby_roof_03	minigames/minigame_tempoross	configs/tempoross.loc	high	stem tempoross_; ruling hint
-loc	41337	tempoross_lobby_roof_04	minigames/minigame_tempoross	configs/tempoross.loc	high	stem tempoross_; ruling hint
-loc	41338	tempoross_lobby_roof_05	minigames/minigame_tempoross	configs/tempoross.loc	high	stem tempoross_; ruling hint
-loc	41339	tempoross_lobby_roof_06	minigames/minigame_tempoross	configs/tempoross.loc	high	stem tempoross_; ruling hint
-loc	41340	tempoross_lobby_roof_07	minigames/minigame_tempoross	configs/tempoross.loc	high	stem tempoross_; ruling hint
-loc	41341	tempoross_lobby_roof_08	minigames/minigame_tempoross	configs/tempoross.loc	high	stem tempoross_; ruling hint
-loc	41342	tempoross_lobby_roof_09	minigames/minigame_tempoross	configs/tempoross.loc	high	stem tempoross_; ruling hint
-loc	41343	tempoross_lobby_roof_10	minigames/minigame_tempoross	configs/tempoross.loc	high	stem tempoross_; ruling hint
-loc	41344	tempoross_lobby_roof_11	minigames/minigame_tempoross	configs/tempoross.loc	high	stem tempoross_; ruling hint
-loc	41345	tempoross_lobby_roof_12	minigames/minigame_tempoross	configs/tempoross.loc	high	stem tempoross_; ruling hint
-loc	41346	tempoross_lobby_roof_13	minigames/minigame_tempoross	configs/tempoross.loc	high	stem tempoross_; ruling hint
-loc	41347	tempoross_lobby_roof_14	minigames/minigame_tempoross	configs/tempoross.loc	high	stem tempoross_; ruling hint
-loc	41348	tempoross_lobby_roof_15	minigames/minigame_tempoross	configs/tempoross.loc	high	stem tempoross_; ruling hint
-loc	41349	tempoross_lobby_roof_16	minigames/minigame_tempoross	configs/tempoross.loc	high	stem tempoross_; ruling hint
-loc	41350	tempoross_lobby_roof_17	minigames/minigame_tempoross	configs/tempoross.loc	high	stem tempoross_; ruling hint
-loc	41351	tempoross_lobby_roof_18	minigames/minigame_tempoross	configs/tempoross.loc	high	stem tempoross_; ruling hint
-loc	41328	tempoross_lobby_shop_table	minigames/minigame_tempoross	configs/tempoross.loc	high	stem tempoross_; ruling hint
-loc	41327	tempoross_lobby_sleepingbag	minigames/minigame_tempoross	configs/tempoross.loc	high	stem tempoross_; ruling hint
-loc	41314	tempoross_lobby_stats_board	minigames/minigame_tempoross	configs/tempoross.loc	high	stem tempoross_; ruling hint
-loc	41310	tempoross_lobby_table	minigames/minigame_tempoross	configs/tempoross.loc	high	stem tempoross_; ruling hint
-loc	41353	tempoross_mast_bottom_east	minigames/minigame_tempoross	configs/tempoross.loc	high	stem tempoross_; ruling hint
-loc	40997	tempoross_mast_bottom_east_broken	minigames/minigame_tempoross	configs/tempoross.loc	high	stem tempoross_; ruling hint
-loc	41352	tempoross_mast_bottom_west	minigames/minigame_tempoross	configs/tempoross.loc	high	stem tempoross_; ruling hint
-loc	40996	tempoross_mast_bottom_west_broken	minigames/minigame_tempoross	configs/tempoross.loc	high	stem tempoross_; ruling hint
-loc	41296	tempoross_rewardpool_0	minigames/minigame_tempoross	configs/tempoross.loc	high	stem tempoross_; ruling hint
-loc	41297	tempoross_rewardpool_1	minigames/minigame_tempoross	configs/tempoross.loc	high	stem tempoross_; ruling hint
-loc	41298	tempoross_rewardpool_2	minigames/minigame_tempoross	configs/tempoross.loc	high	stem tempoross_; ruling hint
-loc	41299	tempoross_rewardpool_3	minigames/minigame_tempoross	configs/tempoross.loc	high	stem tempoross_; ruling hint
-loc	41300	tempoross_rewardpool_4	minigames/minigame_tempoross	configs/tempoross.loc	high	stem tempoross_; ruling hint
-loc	41301	tempoross_rewardpool_5	minigames/minigame_tempoross	configs/tempoross.loc	high	stem tempoross_; ruling hint
-loc	41302	tempoross_rewardpool_6	minigames/minigame_tempoross	configs/tempoross.loc	high	stem tempoross_; ruling hint
-loc	41303	tempoross_rewardpool_7	minigames/minigame_tempoross	configs/tempoross.loc	high	stem tempoross_; ruling hint
-loc	41304	tempoross_rewardpool_8	minigames/minigame_tempoross	configs/tempoross.loc	high	stem tempoross_; ruling hint
-loc	41356	tempoross_rewardpool	minigames/minigame_tempoross	configs/tempoross.loc	high	stem tempoross_; ruling hint
-loc	41008	tempoross_ripple_1_noshadow	minigames/minigame_tempoross	configs/tempoross.loc	high	stem tempoross_; ruling hint
-loc	41009	tempoross_ripple_3_noshadow	minigames/minigame_tempoross	configs/tempoross.loc	high	stem tempoross_; ruling hint
-loc	40991	tempoross_ship_edge_02	minigames/minigame_tempoross	configs/tempoross.loc	high	stem tempoross_; ruling hint
-loc	40992	tempoross_ship_edge_front_2_b	minigames/minigame_tempoross	configs/tempoross.loc	high	stem tempoross_; ruling hint
-loc	40980	tempoross_ship_hull_front_bottom	minigames/minigame_tempoross	configs/tempoross.loc	high	stem tempoross_; ruling hint
-loc	40981	tempoross_ship_hull_front_top	minigames/minigame_tempoross	configs/tempoross.loc	high	stem tempoross_; ruling hint
-loc	40982	tempoross_ship_room_03	minigames/minigame_tempoross	configs/tempoross.loc	high	stem tempoross_; ruling hint
-loc	40983	tempoross_ship_room_03_mirror	minigames/minigame_tempoross	configs/tempoross.loc	high	stem tempoross_; ruling hint
-loc	40984	tempoross_ship_room_rear_01	minigames/minigame_tempoross	configs/tempoross.loc	high	stem tempoross_; ruling hint
-loc	40985	tempoross_ship_room_rear_02	minigames/minigame_tempoross	configs/tempoross.loc	high	stem tempoross_; ruling hint
-loc	40986	tempoross_ship_room_rear_03	minigames/minigame_tempoross	configs/tempoross.loc	high	stem tempoross_; ruling hint
-loc	40987	tempoross_ship_room_rear_04	minigames/minigame_tempoross	configs/tempoross.loc	high	stem tempoross_; ruling hint
-loc	40988	tempoross_ship_room_rear_05	minigames/minigame_tempoross	configs/tempoross.loc	high	stem tempoross_; ruling hint
-loc	40989	tempoross_ship_room_rear_06	minigames/minigame_tempoross	configs/tempoross.loc	high	stem tempoross_; ruling hint
-loc	40990	tempoross_ship_room_rear_07	minigames/minigame_tempoross	configs/tempoross.loc	high	stem tempoross_; ruling hint
-loc	41236	tempoross_shrine_fire	minigames/minigame_tempoross	configs/tempoross.loc	high	stem tempoross_; ruling hint
-loc	41354	tempoross_totem_north	minigames/minigame_tempoross	configs/tempoross.loc	high	stem tempoross_; ruling hint
-loc	41010	tempoross_totem_north_broken	minigames/minigame_tempoross	configs/tempoross.loc	high	stem tempoross_; ruling hint
-loc	41355	tempoross_totem_south	minigames/minigame_tempoross	configs/tempoross.loc	high	stem tempoross_; ruling hint
-loc	41011	tempoross_totem_south_broken	minigames/minigame_tempoross	configs/tempoross.loc	high	stem tempoross_; ruling hint
-loc	41012	tempoross_totem_tethered	minigames/minigame_tempoross	configs/tempoross.loc	high	stem tempoross_; ruling hint
-loc	41233	tempoross_totem_untethered	minigames/minigame_tempoross	configs/tempoross.loc	high	stem tempoross_; ruling hint
-loc	41000	tempoross_water_pump	minigames/minigame_tempoross	configs/tempoross.loc	high	stem tempoross_; ruling hint
-loc	41001	tempoross_water_pump_2	minigames/minigame_tempoross	configs/tempoross.loc	high	stem tempoross_; ruling hint
-loc	41002	tempoross_water_pump_bottom_1	minigames/minigame_tempoross	configs/tempoross.loc	high	stem tempoross_; ruling hint
-loc	41003	tempoross_water_pump_bottom_2	minigames/minigame_tempoross	configs/tempoross.loc	high	stem tempoross_; ruling hint
-loc	41004	tempoross_water_pump_dock	minigames/minigame_tempoross	configs/tempoross.loc	high	stem tempoross_; ruling hint
-loc	51940	tent_bazaar01_corner01	areas/area_varlamore	configs/varlamore.loc	medium	placed area_varlamore
-loc	51944	tent_bazaar01_cover01	areas/area_varlamore	configs/varlamore.loc	medium	placed area_varlamore
-loc	54846	tent_bazaar01_cover01_aldarin01	areas/area_varlamore	configs/varlamore.loc	medium	placed area_varlamore
-loc	57195	tent_bazaar01_cover01_auburnvale01	areas/area_varlamore	configs/varlamore.loc	medium	placed area_varlamore
-loc	51943	tent_bazaar01_middle01	areas/area_varlamore	configs/varlamore.loc	medium	placed area_varlamore
-loc	51942	tent_bazaar01_side01	areas/area_varlamore	configs/varlamore.loc	medium	placed area_varlamore
-loc	51946	tent_bazaar01_wall02	areas/area_varlamore	configs/varlamore.loc	medium	placed area_varlamore
-loc	51948	tent_bazaar01_wall03	areas/area_varlamore	configs/varlamore.loc	medium	placed area_varlamore
-loc	51947	tent_bazaar01_wall02_offset	areas/area_varlamore	configs/varlamore.loc	medium	placed area_varlamore
-loc	46807	tent_oasis	areas/area_desert	configs/desert.loc	medium	placement high area_desert
-loc	44278	tent_square01_default01	areas/area_desert	configs/desert.loc	medium	placement high area_desert
-loc	704	tentacles	general	configs/tentacles.loc	low	scripts in five unrelated folders
-loc	1675	tentdoor1	areas/entrana	configs/entrana.loc	medium	placed Entrana only
-loc	1676	tentdoor2	areas/area_desert	configs/desert.loc	medium	placement high area_desert
-loc	1677	tentdoor3	areas/area_catherby	configs/catherby.loc	medium	placed Catherby only
-loc	1678	tentdoor4	areas/area_alkharid	configs/alkharid.loc	medium	placement high area_alkharid
-loc	1670	tentroof2	general	configs/tent.loc	medium	tent scenery in desert, alkharid, seers
-loc	1683	tentroofcentre2	general	configs/tent.loc	medium	tent scenery in desert, alkharid, seers
-loc	1686	tentroofold	general	configs/tent.loc	medium	tent scenery in desert, alkharid, seers
-loc	1673	tentwall2	general	configs/tent.loc	medium	tent scenery in desert, alkharid, seers
-loc	1674	tentwall3	areas/area_desert	configs/desert.loc	medium	placement high area_desert
-loc	1684	tentwall0ld	areas/area_seers	configs/seers.loc	medium	placement high area_seers
-loc	52811	teomat_pipes01_across01	areas/area_varlamore	configs/varlamore.loc	medium	placed area_varlamore
-loc	52810	teomat_pipes01_corner01	areas/area_varlamore	configs/varlamore.loc	medium	placed area_varlamore
-loc	52809	teomat_pipes01_up01	areas/area_varlamore	configs/varlamore.loc	medium	placed area_varlamore
-loc	42352	terrain_rock_cliff_1	general	configs/terrain_rock_cliff.loc	medium	cliffs in shayzien and lovakengj
-loc	42353	terrain_rock_cliff_2	general	configs/terrain_rock_cliff.loc	medium	cliffs in shayzien and lovakengj
-loc	42354	terrain_rock_cliff_3	general	configs/terrain_rock_cliff.loc	medium	cliffs in shayzien and lovakengj
-loc	42355	terrain_rock_cliff_4	general	configs/terrain_rock_cliff.loc	medium	cliffs in shayzien and lovakengj
-loc	42356	terrain_rock_cliff_5	general	configs/terrain_rock_cliff.loc	medium	cliffs in shayzien and lovakengj
-loc	42364	terrain_rock_cliff_2x2	general	configs/terrain_rock_cliff.loc	medium	cliffs in shayzien and lovakengj
-loc	42359	terrain_rock_cliff_q	general	configs/terrain_rock_cliff.loc	medium	cliffs in shayzien and lovakengj
-loc	42361	terrain_rock_cliff_r	general	configs/terrain_rock_cliff.loc	medium	cliffs in shayzien and lovakengj
-loc	42362	terrain_rock_cliff_t	general	configs/terrain_rock_cliff.loc	medium	cliffs in shayzien and lovakengj
-loc	42360	terrain_rock_cliff_w	general	configs/terrain_rock_cliff.loc	medium	cliffs in shayzien and lovakengj
-loc	62631	tfa_archive01_moia01_pillar01	areas/area_guthixian_archive	configs/guthixian_archive.loc	high	stem tfa_; stem table archive
-loc	62632	tfa_archive01_moia01_pillar02	areas/area_guthixian_archive	configs/guthixian_archive.loc	high	stem tfa_; stem table archive
-loc	62633	tfa_archive01_moia01_pillar03	areas/area_guthixian_archive	configs/guthixian_archive.loc	high	stem tfa_; stem table archive
-loc	62634	tfa_archive01_moia01_pillar04	areas/area_guthixian_archive	configs/guthixian_archive.loc	high	stem tfa_; stem table archive
-loc	62964	tfa_artefact_guthixian01	areas/area_guthixian_archive	configs/guthixian_archive.loc	high	stem tfa_; stem table archive
-loc	62965	tfa_artefact_guthixian02	areas/area_guthixian_archive	configs/guthixian_archive.loc	high	stem tfa_; stem table archive
-loc	62966	tfa_artefact_guthixian03	areas/area_guthixian_archive	configs/guthixian_archive.loc	high	stem tfa_; stem table archive
-loc	62967	tfa_artefact_guthixian04	areas/area_guthixian_archive	configs/guthixian_archive.loc	high	stem tfa_; stem table archive
-loc	62968	tfa_artefact_guthixian05	areas/area_guthixian_archive	configs/guthixian_archive.loc	high	stem tfa_; stem table archive
-loc	62969	tfa_artefact_guthixian06	areas/area_guthixian_archive	configs/guthixian_archive.loc	high	stem tfa_; stem table archive
-loc	62795	tfa_barrel_nexus01_empty01	areas/area_guthixian_archive	configs/guthixian_archive.loc	high	stem tfa_; stem table archive
-loc	62794	tfa_barrel_nexus01_runes01	areas/area_guthixian_archive	configs/guthixian_archive.loc	high	stem tfa_; stem table archive
-loc	62809	tfa_barricade_nexus01_planks01	areas/area_guthixian_archive	configs/guthixian_archive.loc	high	stem tfa_; stem table archive
-loc	62810	tfa_barricade_nexus01_planks02a	areas/area_guthixian_archive	configs/guthixian_archive.loc	high	stem tfa_; stem table archive
-loc	62811	tfa_barricade_nexus01_planks02b	areas/area_guthixian_archive	configs/guthixian_archive.loc	high	stem tfa_; stem table archive
+loc	48347	temple_lassar02_tentacle01	areas/area_lassar_undercity	lassar_undercity.loc	medium	stem lassar; vines placed lassar undercity
+loc	48346	temple_lassar02_vine01_corner01	areas/area_lassar_undercity	lassar_undercity.loc	medium	stem lassar; vines placed lassar undercity
+loc	48332	temple_lassar02_wall02	areas/area_lassar_undercity	lassar_undercity.loc	medium	stem lassar; vines placed lassar undercity
+loc	48333	temple_lassar02_wall03	areas/area_lassar_undercity	lassar_undercity.loc	medium	stem lassar; vines placed lassar undercity
+loc	48334	temple_lassar02_wallpinnacle01	areas/area_lassar_undercity	lassar_undercity.loc	medium	stem lassar; vines placed lassar undercity
+loc	41202	temple_vine_corner	general	temple_vine.loc	medium	same vines in mortton, kourend, ocean
+loc	41204	temple_vine_diag1	general	temple_vine.loc	medium	same vines in mortton, kourend, ocean
+loc	41205	temple_vine_diag2	general	temple_vine.loc	medium	same vines in mortton, kourend, ocean
+loc	41206	temple_vine_diag3	general	temple_vine.loc	medium	same vines in mortton, kourend, ocean
+loc	41207	temple_vine_diagfiller	general	temple_vine.loc	medium	same vines in mortton, kourend, ocean
+loc	41208	temple_vine_end	general	temple_vine.loc	medium	same vines in mortton, kourend, ocean
+loc	41209	temple_vine_end_diag	general	temple_vine.loc	medium	same vines in mortton, kourend, ocean
+loc	41203	temple_vine_junction	general	temple_vine.loc	medium	same vines in mortton, kourend, ocean
+loc	41201	temple_vine_straight	general	temple_vine.loc	medium	same vines in mortton, kourend, ocean
+loc	13864	templetrek_boat_dummy_poly	minigames/minigame_templetrek	templetrek.loc	high	stem templetrek_; templetrek scripts
+loc	13834	templetrek_bridge_broken	minigames/minigame_templetrek	templetrek.loc	high	stem templetrek_; templetrek scripts
+loc	13835	templetrek_bridge_fixed_1	minigames/minigame_templetrek	templetrek.loc	high	stem templetrek_; templetrek scripts
+loc	13836	templetrek_bridge_fixed_2	minigames/minigame_templetrek	templetrek.loc	high	stem templetrek_; templetrek scripts
+loc	13837	templetrek_bridge_fixed_3	minigames/minigame_templetrek	templetrek.loc	high	stem templetrek_; templetrek scripts
+loc	13861	templetrek_grass1	minigames/minigame_templetrek	templetrek.loc	high	stem templetrek_; templetrek scripts
+loc	13862	templetrek_grass2	minigames/minigame_templetrek	templetrek.loc	high	stem templetrek_; templetrek scripts
+loc	13863	templetrek_grass3	minigames/minigame_templetrek	templetrek.loc	high	stem templetrek_; templetrek scripts
+loc	13857	templetrek_pier_rail_high	minigames/minigame_templetrek	templetrek.loc	high	stem templetrek_; templetrek scripts
+loc	13856	templetrek_pier_rail_medium	minigames/minigame_templetrek	templetrek.loc	high	stem templetrek_; templetrek scripts
+loc	13841	templetrek_rowboat	minigames/minigame_templetrek	templetrek.loc	high	stem templetrek_; templetrek scripts
+loc	13842	templetrek_rowboat_ripples	minigames/minigame_templetrek	templetrek.loc	high	stem templetrek_; templetrek scripts
+loc	13858	templetrek_swamp_bubbles	minigames/minigame_templetrek	templetrek.loc	high	stem templetrek_; templetrek scripts
+loc	13859	templetrek_swamp_bubbles_large	minigames/minigame_templetrek	templetrek.loc	high	stem templetrek_; templetrek scripts
+loc	13860	templetrek_swamp_bubbles_small	minigames/minigame_templetrek	templetrek.loc	high	stem templetrek_; templetrek scripts
+loc	13851	templetrek_swamp_plant1	minigames/minigame_templetrek	templetrek.loc	high	stem templetrek_; templetrek scripts
+loc	13852	templetrek_swamp_plant2	minigames/minigame_templetrek	templetrek.loc	high	stem templetrek_; templetrek scripts
+loc	13853	templetrek_swamp_plant3	minigames/minigame_templetrek	templetrek.loc	high	stem templetrek_; templetrek scripts
+loc	13854	templetrek_swamp_plant4	minigames/minigame_templetrek	templetrek.loc	high	stem templetrek_; templetrek scripts
+loc	13855	templetrek_swamp_plant5	minigames/minigame_templetrek	templetrek.loc	high	stem templetrek_; templetrek scripts
+loc	13843	templetrek_swamptree_base	minigames/minigame_templetrek	templetrek.loc	high	stem templetrek_; templetrek scripts
+loc	13847	templetrek_swamptree_small_vines	minigames/minigame_templetrek	templetrek.loc	high	stem templetrek_; templetrek scripts
+loc	13872	templetrek_swing_rucksack	minigames/minigame_templetrek	templetrek.loc	high	stem templetrek_; templetrek scripts
+loc	41246	tempoross_anchor_01	minigames/minigame_tempoross	tempoross.loc	high	stem tempoross_; ruling hint
+loc	41247	tempoross_anchor_02	minigames/minigame_tempoross	tempoross.loc	high	stem tempoross_; ruling hint
+loc	41248	tempoross_anchor_03	minigames/minigame_tempoross	tempoross.loc	high	stem tempoross_; ruling hint
+loc	41249	tempoross_anchor_04	minigames/minigame_tempoross	tempoross.loc	high	stem tempoross_; ruling hint
+loc	41250	tempoross_anchor_05	minigames/minigame_tempoross	tempoross.loc	high	stem tempoross_; ruling hint
+loc	41251	tempoross_anchor_06	minigames/minigame_tempoross	tempoross.loc	high	stem tempoross_; ruling hint
+loc	41252	tempoross_anchor_07	minigames/minigame_tempoross	tempoross.loc	high	stem tempoross_; ruling hint
+loc	41253	tempoross_anchor_08	minigames/minigame_tempoross	tempoross.loc	high	stem tempoross_; ruling hint
+loc	41254	tempoross_anchor_09	minigames/minigame_tempoross	tempoross.loc	high	stem tempoross_; ruling hint
+loc	41255	tempoross_anchor_10	minigames/minigame_tempoross	tempoross.loc	high	stem tempoross_; ruling hint
+loc	41256	tempoross_anchor_11	minigames/minigame_tempoross	tempoross.loc	high	stem tempoross_; ruling hint
+loc	41257	tempoross_anchor_12	minigames/minigame_tempoross	tempoross.loc	high	stem tempoross_; ruling hint
+loc	41258	tempoross_anchor_13	minigames/minigame_tempoross	tempoross.loc	high	stem tempoross_; ruling hint
+loc	41259	tempoross_anchor_14	minigames/minigame_tempoross	tempoross.loc	high	stem tempoross_; ruling hint
+loc	41260	tempoross_anchor_15	minigames/minigame_tempoross	tempoross.loc	high	stem tempoross_; ruling hint
+loc	41261	tempoross_anchor_16	minigames/minigame_tempoross	tempoross.loc	high	stem tempoross_; ruling hint
+loc	41262	tempoross_anchor_17	minigames/minigame_tempoross	tempoross.loc	high	stem tempoross_; ruling hint
+loc	41263	tempoross_anchor_18	minigames/minigame_tempoross	tempoross.loc	high	stem tempoross_; ruling hint
+loc	41264	tempoross_anchor_19	minigames/minigame_tempoross	tempoross.loc	high	stem tempoross_; ruling hint
+loc	41265	tempoross_anchor_20	minigames/minigame_tempoross	tempoross.loc	high	stem tempoross_; ruling hint
+loc	41266	tempoross_anchor_21	minigames/minigame_tempoross	tempoross.loc	high	stem tempoross_; ruling hint
+loc	41267	tempoross_anchor_22	minigames/minigame_tempoross	tempoross.loc	high	stem tempoross_; ruling hint
+loc	40994	tempoross_barrel	minigames/minigame_tempoross	tempoross.loc	high	stem tempoross_; ruling hint
+loc	40995	tempoross_barrel_stacked	minigames/minigame_tempoross	tempoross.loc	high	stem tempoross_; ruling hint
+loc	41238	tempoross_cannon_1	minigames/minigame_tempoross	tempoross.loc	high	stem tempoross_; ruling hint
+loc	41239	tempoross_cannon_2	minigames/minigame_tempoross	tempoross.loc	high	stem tempoross_; ruling hint
+loc	41240	tempoross_cannon_3	minigames/minigame_tempoross	tempoross.loc	high	stem tempoross_; ruling hint
+loc	41241	tempoross_cannon_4	minigames/minigame_tempoross	tempoross.loc	high	stem tempoross_; ruling hint
+loc	41242	tempoross_cannon_1_disabled	minigames/minigame_tempoross	tempoross.loc	high	stem tempoross_; ruling hint
+loc	41243	tempoross_cannon_2_disabled	minigames/minigame_tempoross	tempoross.loc	high	stem tempoross_; ruling hint
+loc	41244	tempoross_cannon_3_disabled	minigames/minigame_tempoross	tempoross.loc	high	stem tempoross_; ruling hint
+loc	41245	tempoross_cannon_4_disabled	minigames/minigame_tempoross	tempoross.loc	high	stem tempoross_; ruling hint
+loc	40993	tempoross_crate	minigames/minigame_tempoross	tempoross.loc	high	stem tempoross_; ruling hint
+loc	40968	tempoross_crate_ammunition_empty_1	minigames/minigame_tempoross	tempoross.loc	high	stem tempoross_; ruling hint
+loc	40969	tempoross_crate_ammunition_empty_2	minigames/minigame_tempoross	tempoross.loc	high	stem tempoross_; ruling hint
+loc	40970	tempoross_crate_ammunition_empty_3	minigames/minigame_tempoross	tempoross.loc	high	stem tempoross_; ruling hint
+loc	40971	tempoross_crate_ammunition_empty_4	minigames/minigame_tempoross	tempoross.loc	high	stem tempoross_; ruling hint
+loc	40972	tempoross_crate_ammunition_50_1	minigames/minigame_tempoross	tempoross.loc	high	stem tempoross_; ruling hint
+loc	40973	tempoross_crate_ammunition_50_2	minigames/minigame_tempoross	tempoross.loc	high	stem tempoross_; ruling hint
+loc	40974	tempoross_crate_ammunition_50_3	minigames/minigame_tempoross	tempoross.loc	high	stem tempoross_; ruling hint
+loc	40975	tempoross_crate_ammunition_50_4	minigames/minigame_tempoross	tempoross.loc	high	stem tempoross_; ruling hint
+loc	40976	tempoross_crate_ammunition_100_1	minigames/minigame_tempoross	tempoross.loc	high	stem tempoross_; ruling hint
+loc	40977	tempoross_crate_ammunition_100_2	minigames/minigame_tempoross	tempoross.loc	high	stem tempoross_; ruling hint
+loc	40978	tempoross_crate_ammunition_100_3	minigames/minigame_tempoross	tempoross.loc	high	stem tempoross_; ruling hint
+loc	40979	tempoross_crate_ammunition_100_4	minigames/minigame_tempoross	tempoross.loc	high	stem tempoross_; ruling hint
+loc	40966	tempoross_crate_bucket	minigames/minigame_tempoross	tempoross.loc	high	stem tempoross_; ruling hint
+loc	40964	tempoross_crate_hammer	minigames/minigame_tempoross	tempoross.loc	high	stem tempoross_; ruling hint
+loc	40967	tempoross_crate_harpoon	minigames/minigame_tempoross	tempoross.loc	high	stem tempoross_; ruling hint
+loc	40965	tempoross_crate_rope	minigames/minigame_tempoross	tempoross.loc	high	stem tempoross_; ruling hint
+loc	41292	tempoross_debris_1	minigames/minigame_tempoross	tempoross.loc	high	stem tempoross_; ruling hint
+loc	41293	tempoross_debris_2	minigames/minigame_tempoross	tempoross.loc	high	stem tempoross_; ruling hint
+loc	41294	tempoross_debris_3	minigames/minigame_tempoross	tempoross.loc	high	stem tempoross_; ruling hint
+loc	41295	tempoross_debris_4	minigames/minigame_tempoross	tempoross.loc	high	stem tempoross_; ruling hint
+loc	41237	tempoross_decorative_boat	minigames/minigame_tempoross	tempoross.loc	high	stem tempoross_; ruling hint
+loc	41268	tempoross_dock_01	minigames/minigame_tempoross	tempoross.loc	high	stem tempoross_; ruling hint
+loc	41269	tempoross_dock_02	minigames/minigame_tempoross	tempoross.loc	high	stem tempoross_; ruling hint
+loc	41270	tempoross_dock_03	minigames/minigame_tempoross	tempoross.loc	high	stem tempoross_; ruling hint
+loc	41271	tempoross_dock_04	minigames/minigame_tempoross	tempoross.loc	high	stem tempoross_; ruling hint
+loc	41272	tempoross_dock_05	minigames/minigame_tempoross	tempoross.loc	high	stem tempoross_; ruling hint
+loc	41273	tempoross_dock_06	minigames/minigame_tempoross	tempoross.loc	high	stem tempoross_; ruling hint
+loc	41274	tempoross_dock_07	minigames/minigame_tempoross	tempoross.loc	high	stem tempoross_; ruling hint
+loc	41275	tempoross_dock_08	minigames/minigame_tempoross	tempoross.loc	high	stem tempoross_; ruling hint
+loc	41276	tempoross_dock_09	minigames/minigame_tempoross	tempoross.loc	high	stem tempoross_; ruling hint
+loc	41277	tempoross_dock_10	minigames/minigame_tempoross	tempoross.loc	high	stem tempoross_; ruling hint
+loc	41278	tempoross_dock_11	minigames/minigame_tempoross	tempoross.loc	high	stem tempoross_; ruling hint
+loc	41279	tempoross_dock_12	minigames/minigame_tempoross	tempoross.loc	high	stem tempoross_; ruling hint
+loc	41280	tempoross_dock_13	minigames/minigame_tempoross	tempoross.loc	high	stem tempoross_; ruling hint
+loc	41281	tempoross_dock_14	minigames/minigame_tempoross	tempoross.loc	high	stem tempoross_; ruling hint
+loc	41282	tempoross_dock_15	minigames/minigame_tempoross	tempoross.loc	high	stem tempoross_; ruling hint
+loc	41283	tempoross_dock_16	minigames/minigame_tempoross	tempoross.loc	high	stem tempoross_; ruling hint
+loc	41284	tempoross_dock_17	minigames/minigame_tempoross	tempoross.loc	high	stem tempoross_; ruling hint
+loc	41285	tempoross_dock_18	minigames/minigame_tempoross	tempoross.loc	high	stem tempoross_; ruling hint
+loc	41286	tempoross_dock_19	minigames/minigame_tempoross	tempoross.loc	high	stem tempoross_; ruling hint
+loc	41287	tempoross_dock_20	minigames/minigame_tempoross	tempoross.loc	high	stem tempoross_; ruling hint
+loc	41288	tempoross_dock_21	minigames/minigame_tempoross	tempoross.loc	high	stem tempoross_; ruling hint
+loc	41289	tempoross_dock_22	minigames/minigame_tempoross	tempoross.loc	high	stem tempoross_; ruling hint
+loc	41290	tempoross_dock_23	minigames/minigame_tempoross	tempoross.loc	high	stem tempoross_; ruling hint
+loc	41291	tempoross_dock_24	minigames/minigame_tempoross	tempoross.loc	high	stem tempoross_; ruling hint
+loc	37582	tempoross_fire_visuals	minigames/minigame_tempoross	tempoross.loc	high	stem tempoross_; ruling hint
+loc	41006	tempoross_lightning_shadow	minigames/minigame_tempoross	tempoross.loc	high	stem tempoross_; ruling hint
+loc	41007	tempoross_lightning_shadow_short	minigames/minigame_tempoross	tempoross.loc	high	stem tempoross_; ruling hint
+loc	41319	tempoross_lobby_altar	minigames/minigame_tempoross	tempoross.loc	high	stem tempoross_; ruling hint
+loc	41308	tempoross_lobby_banner	minigames/minigame_tempoross	tempoross.loc	high	stem tempoross_; ruling hint
+loc	41324	tempoross_lobby_banner_lower_left	minigames/minigame_tempoross	tempoross.loc	high	stem tempoross_; ruling hint
+loc	41325	tempoross_lobby_banner_lower_right	minigames/minigame_tempoross	tempoross.loc	high	stem tempoross_; ruling hint
+loc	41329	tempoross_lobby_barrel	minigames/minigame_tempoross	tempoross.loc	high	stem tempoross_; ruling hint
+loc	41312	tempoross_lobby_barrier	minigames/minigame_tempoross	tempoross.loc	high	stem tempoross_; ruling hint
+loc	41313	tempoross_lobby_barrier_top	minigames/minigame_tempoross	tempoross.loc	high	stem tempoross_; ruling hint
+loc	41311	tempoross_lobby_boat	minigames/minigame_tempoross	tempoross.loc	high	stem tempoross_; ruling hint
+loc	41309	tempoross_lobby_booktable	minigames/minigame_tempoross	tempoross.loc	high	stem tempoross_; ruling hint
+loc	41322	tempoross_lobby_dock_pillar	minigames/minigame_tempoross	tempoross.loc	high	stem tempoross_; ruling hint
+loc	41323	tempoross_lobby_dock_rail	minigames/minigame_tempoross	tempoross.loc	high	stem tempoross_; ruling hint
+loc	41330	tempoross_lobby_fishing_rod	minigames/minigame_tempoross	tempoross.loc	high	stem tempoross_; ruling hint
+loc	41331	tempoross_lobby_mast_bottom	minigames/minigame_tempoross	tempoross.loc	high	stem tempoross_; ruling hint
+loc	41318	tempoross_lobby_mining_stone	minigames/minigame_tempoross	tempoross.loc	high	stem tempoross_; ruling hint
+loc	41317	tempoross_lobby_mining_stone_pick	minigames/minigame_tempoross	tempoross.loc	high	stem tempoross_; ruling hint
+loc	41321	tempoross_lobby_pier	minigames/minigame_tempoross	tempoross.loc	high	stem tempoross_; ruling hint
+loc	41320	tempoross_lobby_pier_broken	minigames/minigame_tempoross	tempoross.loc	high	stem tempoross_; ruling hint
+loc	58882	tempoross_lobby_pier_ledger_table_icon	minigames/minigame_tempoross	tempoross.loc	high	stem tempoross_; ruling hint
+loc	58881	tempoross_lobby_pier_port_task_board_icon	minigames/minigame_tempoross	tempoross.loc	high	stem tempoross_; ruling hint
+loc	41334	tempoross_lobby_roof_01	minigames/minigame_tempoross	tempoross.loc	high	stem tempoross_; ruling hint
+loc	41335	tempoross_lobby_roof_02	minigames/minigame_tempoross	tempoross.loc	high	stem tempoross_; ruling hint
+loc	41336	tempoross_lobby_roof_03	minigames/minigame_tempoross	tempoross.loc	high	stem tempoross_; ruling hint
+loc	41337	tempoross_lobby_roof_04	minigames/minigame_tempoross	tempoross.loc	high	stem tempoross_; ruling hint
+loc	41338	tempoross_lobby_roof_05	minigames/minigame_tempoross	tempoross.loc	high	stem tempoross_; ruling hint
+loc	41339	tempoross_lobby_roof_06	minigames/minigame_tempoross	tempoross.loc	high	stem tempoross_; ruling hint
+loc	41340	tempoross_lobby_roof_07	minigames/minigame_tempoross	tempoross.loc	high	stem tempoross_; ruling hint
+loc	41341	tempoross_lobby_roof_08	minigames/minigame_tempoross	tempoross.loc	high	stem tempoross_; ruling hint
+loc	41342	tempoross_lobby_roof_09	minigames/minigame_tempoross	tempoross.loc	high	stem tempoross_; ruling hint
+loc	41343	tempoross_lobby_roof_10	minigames/minigame_tempoross	tempoross.loc	high	stem tempoross_; ruling hint
+loc	41344	tempoross_lobby_roof_11	minigames/minigame_tempoross	tempoross.loc	high	stem tempoross_; ruling hint
+loc	41345	tempoross_lobby_roof_12	minigames/minigame_tempoross	tempoross.loc	high	stem tempoross_; ruling hint
+loc	41346	tempoross_lobby_roof_13	minigames/minigame_tempoross	tempoross.loc	high	stem tempoross_; ruling hint
+loc	41347	tempoross_lobby_roof_14	minigames/minigame_tempoross	tempoross.loc	high	stem tempoross_; ruling hint
+loc	41348	tempoross_lobby_roof_15	minigames/minigame_tempoross	tempoross.loc	high	stem tempoross_; ruling hint
+loc	41349	tempoross_lobby_roof_16	minigames/minigame_tempoross	tempoross.loc	high	stem tempoross_; ruling hint
+loc	41350	tempoross_lobby_roof_17	minigames/minigame_tempoross	tempoross.loc	high	stem tempoross_; ruling hint
+loc	41351	tempoross_lobby_roof_18	minigames/minigame_tempoross	tempoross.loc	high	stem tempoross_; ruling hint
+loc	41328	tempoross_lobby_shop_table	minigames/minigame_tempoross	tempoross.loc	high	stem tempoross_; ruling hint
+loc	41327	tempoross_lobby_sleepingbag	minigames/minigame_tempoross	tempoross.loc	high	stem tempoross_; ruling hint
+loc	41314	tempoross_lobby_stats_board	minigames/minigame_tempoross	tempoross.loc	high	stem tempoross_; ruling hint
+loc	41310	tempoross_lobby_table	minigames/minigame_tempoross	tempoross.loc	high	stem tempoross_; ruling hint
+loc	41353	tempoross_mast_bottom_east	minigames/minigame_tempoross	tempoross.loc	high	stem tempoross_; ruling hint
+loc	40997	tempoross_mast_bottom_east_broken	minigames/minigame_tempoross	tempoross.loc	high	stem tempoross_; ruling hint
+loc	41352	tempoross_mast_bottom_west	minigames/minigame_tempoross	tempoross.loc	high	stem tempoross_; ruling hint
+loc	40996	tempoross_mast_bottom_west_broken	minigames/minigame_tempoross	tempoross.loc	high	stem tempoross_; ruling hint
+loc	41296	tempoross_rewardpool_0	minigames/minigame_tempoross	tempoross.loc	high	stem tempoross_; ruling hint
+loc	41297	tempoross_rewardpool_1	minigames/minigame_tempoross	tempoross.loc	high	stem tempoross_; ruling hint
+loc	41298	tempoross_rewardpool_2	minigames/minigame_tempoross	tempoross.loc	high	stem tempoross_; ruling hint
+loc	41299	tempoross_rewardpool_3	minigames/minigame_tempoross	tempoross.loc	high	stem tempoross_; ruling hint
+loc	41300	tempoross_rewardpool_4	minigames/minigame_tempoross	tempoross.loc	high	stem tempoross_; ruling hint
+loc	41301	tempoross_rewardpool_5	minigames/minigame_tempoross	tempoross.loc	high	stem tempoross_; ruling hint
+loc	41302	tempoross_rewardpool_6	minigames/minigame_tempoross	tempoross.loc	high	stem tempoross_; ruling hint
+loc	41303	tempoross_rewardpool_7	minigames/minigame_tempoross	tempoross.loc	high	stem tempoross_; ruling hint
+loc	41304	tempoross_rewardpool_8	minigames/minigame_tempoross	tempoross.loc	high	stem tempoross_; ruling hint
+loc	41356	tempoross_rewardpool	minigames/minigame_tempoross	tempoross.loc	high	stem tempoross_; ruling hint
+loc	41008	tempoross_ripple_1_noshadow	minigames/minigame_tempoross	tempoross.loc	high	stem tempoross_; ruling hint
+loc	41009	tempoross_ripple_3_noshadow	minigames/minigame_tempoross	tempoross.loc	high	stem tempoross_; ruling hint
+loc	40991	tempoross_ship_edge_02	minigames/minigame_tempoross	tempoross.loc	high	stem tempoross_; ruling hint
+loc	40992	tempoross_ship_edge_front_2_b	minigames/minigame_tempoross	tempoross.loc	high	stem tempoross_; ruling hint
+loc	40980	tempoross_ship_hull_front_bottom	minigames/minigame_tempoross	tempoross.loc	high	stem tempoross_; ruling hint
+loc	40981	tempoross_ship_hull_front_top	minigames/minigame_tempoross	tempoross.loc	high	stem tempoross_; ruling hint
+loc	40982	tempoross_ship_room_03	minigames/minigame_tempoross	tempoross.loc	high	stem tempoross_; ruling hint
+loc	40983	tempoross_ship_room_03_mirror	minigames/minigame_tempoross	tempoross.loc	high	stem tempoross_; ruling hint
+loc	40984	tempoross_ship_room_rear_01	minigames/minigame_tempoross	tempoross.loc	high	stem tempoross_; ruling hint
+loc	40985	tempoross_ship_room_rear_02	minigames/minigame_tempoross	tempoross.loc	high	stem tempoross_; ruling hint
+loc	40986	tempoross_ship_room_rear_03	minigames/minigame_tempoross	tempoross.loc	high	stem tempoross_; ruling hint
+loc	40987	tempoross_ship_room_rear_04	minigames/minigame_tempoross	tempoross.loc	high	stem tempoross_; ruling hint
+loc	40988	tempoross_ship_room_rear_05	minigames/minigame_tempoross	tempoross.loc	high	stem tempoross_; ruling hint
+loc	40989	tempoross_ship_room_rear_06	minigames/minigame_tempoross	tempoross.loc	high	stem tempoross_; ruling hint
+loc	40990	tempoross_ship_room_rear_07	minigames/minigame_tempoross	tempoross.loc	high	stem tempoross_; ruling hint
+loc	41236	tempoross_shrine_fire	minigames/minigame_tempoross	tempoross.loc	high	stem tempoross_; ruling hint
+loc	41354	tempoross_totem_north	minigames/minigame_tempoross	tempoross.loc	high	stem tempoross_; ruling hint
+loc	41010	tempoross_totem_north_broken	minigames/minigame_tempoross	tempoross.loc	high	stem tempoross_; ruling hint
+loc	41355	tempoross_totem_south	minigames/minigame_tempoross	tempoross.loc	high	stem tempoross_; ruling hint
+loc	41011	tempoross_totem_south_broken	minigames/minigame_tempoross	tempoross.loc	high	stem tempoross_; ruling hint
+loc	41012	tempoross_totem_tethered	minigames/minigame_tempoross	tempoross.loc	high	stem tempoross_; ruling hint
+loc	41233	tempoross_totem_untethered	minigames/minigame_tempoross	tempoross.loc	high	stem tempoross_; ruling hint
+loc	41000	tempoross_water_pump	minigames/minigame_tempoross	tempoross.loc	high	stem tempoross_; ruling hint
+loc	41001	tempoross_water_pump_2	minigames/minigame_tempoross	tempoross.loc	high	stem tempoross_; ruling hint
+loc	41002	tempoross_water_pump_bottom_1	minigames/minigame_tempoross	tempoross.loc	high	stem tempoross_; ruling hint
+loc	41003	tempoross_water_pump_bottom_2	minigames/minigame_tempoross	tempoross.loc	high	stem tempoross_; ruling hint
+loc	41004	tempoross_water_pump_dock	minigames/minigame_tempoross	tempoross.loc	high	stem tempoross_; ruling hint
+loc	51940	tent_bazaar01_corner01	areas/area_varlamore	varlamore.loc	medium	placed area_varlamore
+loc	51944	tent_bazaar01_cover01	areas/area_varlamore	varlamore.loc	medium	placed area_varlamore
+loc	54846	tent_bazaar01_cover01_aldarin01	areas/area_varlamore	varlamore.loc	medium	placed area_varlamore
+loc	57195	tent_bazaar01_cover01_auburnvale01	areas/area_varlamore	varlamore.loc	medium	placed area_varlamore
+loc	51943	tent_bazaar01_middle01	areas/area_varlamore	varlamore.loc	medium	placed area_varlamore
+loc	51942	tent_bazaar01_side01	areas/area_varlamore	varlamore.loc	medium	placed area_varlamore
+loc	51946	tent_bazaar01_wall02	areas/area_varlamore	varlamore.loc	medium	placed area_varlamore
+loc	51948	tent_bazaar01_wall03	areas/area_varlamore	varlamore.loc	medium	placed area_varlamore
+loc	51947	tent_bazaar01_wall02_offset	areas/area_varlamore	varlamore.loc	medium	placed area_varlamore
+loc	46807	tent_oasis	areas/area_desert	desert.loc	medium	placement high area_desert
+loc	44278	tent_square01_default01	areas/area_desert	desert.loc	medium	placement high area_desert
+loc	704	tentacles	general	tentacles.loc	low	scripts in five unrelated folders
+loc	1675	tentdoor1	areas/entrana	entrana.loc	medium	placed Entrana only
+loc	1676	tentdoor2	areas/area_desert	desert.loc	medium	placement high area_desert
+loc	1677	tentdoor3	areas/area_catherby	catherby.loc	medium	placed Catherby only
+loc	1678	tentdoor4	areas/area_alkharid	alkharid.loc	medium	placement high area_alkharid
+loc	1670	tentroof2	general	tent.loc	medium	tent scenery in desert, alkharid, seers
+loc	1683	tentroofcentre2	general	tent.loc	medium	tent scenery in desert, alkharid, seers
+loc	1686	tentroofold	general	tent.loc	medium	tent scenery in desert, alkharid, seers
+loc	1673	tentwall2	general	tent.loc	medium	tent scenery in desert, alkharid, seers
+loc	1674	tentwall3	areas/area_desert	desert.loc	medium	placement high area_desert
+loc	1684	tentwall0ld	areas/area_seers	seers.loc	medium	placement high area_seers
+loc	52811	teomat_pipes01_across01	areas/area_varlamore	varlamore.loc	medium	placed area_varlamore
+loc	52810	teomat_pipes01_corner01	areas/area_varlamore	varlamore.loc	medium	placed area_varlamore
+loc	52809	teomat_pipes01_up01	areas/area_varlamore	varlamore.loc	medium	placed area_varlamore
+loc	42352	terrain_rock_cliff_1	general	terrain_rock_cliff.loc	medium	cliffs in shayzien and lovakengj
+loc	42353	terrain_rock_cliff_2	general	terrain_rock_cliff.loc	medium	cliffs in shayzien and lovakengj
+loc	42354	terrain_rock_cliff_3	general	terrain_rock_cliff.loc	medium	cliffs in shayzien and lovakengj
+loc	42355	terrain_rock_cliff_4	general	terrain_rock_cliff.loc	medium	cliffs in shayzien and lovakengj
+loc	42356	terrain_rock_cliff_5	general	terrain_rock_cliff.loc	medium	cliffs in shayzien and lovakengj
+loc	42364	terrain_rock_cliff_2x2	general	terrain_rock_cliff.loc	medium	cliffs in shayzien and lovakengj
+loc	42359	terrain_rock_cliff_q	general	terrain_rock_cliff.loc	medium	cliffs in shayzien and lovakengj
+loc	42361	terrain_rock_cliff_r	general	terrain_rock_cliff.loc	medium	cliffs in shayzien and lovakengj
+loc	42362	terrain_rock_cliff_t	general	terrain_rock_cliff.loc	medium	cliffs in shayzien and lovakengj
+loc	42360	terrain_rock_cliff_w	general	terrain_rock_cliff.loc	medium	cliffs in shayzien and lovakengj
+loc	62631	tfa_archive01_moia01_pillar01	areas/area_guthixian_archive	guthixian_archive.loc	high	stem tfa_; stem table archive
+loc	62632	tfa_archive01_moia01_pillar02	areas/area_guthixian_archive	guthixian_archive.loc	high	stem tfa_; stem table archive
+loc	62633	tfa_archive01_moia01_pillar03	areas/area_guthixian_archive	guthixian_archive.loc	high	stem tfa_; stem table archive
+loc	62634	tfa_archive01_moia01_pillar04	areas/area_guthixian_archive	guthixian_archive.loc	high	stem tfa_; stem table archive
+loc	62964	tfa_artefact_guthixian01	areas/area_guthixian_archive	guthixian_archive.loc	high	stem tfa_; stem table archive
+loc	62965	tfa_artefact_guthixian02	areas/area_guthixian_archive	guthixian_archive.loc	high	stem tfa_; stem table archive
+loc	62966	tfa_artefact_guthixian03	areas/area_guthixian_archive	guthixian_archive.loc	high	stem tfa_; stem table archive
+loc	62967	tfa_artefact_guthixian04	areas/area_guthixian_archive	guthixian_archive.loc	high	stem tfa_; stem table archive
+loc	62968	tfa_artefact_guthixian05	areas/area_guthixian_archive	guthixian_archive.loc	high	stem tfa_; stem table archive
+loc	62969	tfa_artefact_guthixian06	areas/area_guthixian_archive	guthixian_archive.loc	high	stem tfa_; stem table archive
+loc	62795	tfa_barrel_nexus01_empty01	areas/area_guthixian_archive	guthixian_archive.loc	high	stem tfa_; stem table archive
+loc	62794	tfa_barrel_nexus01_runes01	areas/area_guthixian_archive	guthixian_archive.loc	high	stem tfa_; stem table archive
+loc	62809	tfa_barricade_nexus01_planks01	areas/area_guthixian_archive	guthixian_archive.loc	high	stem tfa_; stem table archive
+loc	62810	tfa_barricade_nexus01_planks02a	areas/area_guthixian_archive	guthixian_archive.loc	high	stem tfa_; stem table archive
+loc	62811	tfa_barricade_nexus01_planks02b	areas/area_guthixian_archive	guthixian_archive.loc	high	stem tfa_; stem table archive

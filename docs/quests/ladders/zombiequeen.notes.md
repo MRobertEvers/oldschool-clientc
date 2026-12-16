@@ -51,5 +51,5 @@ Ported differently:
   the third bone never wrote stage 12 otherwise. LC writes after.
 - Chisel on pommel / bone shard is dispatched from uncut_gem.rs2 (chisel preempts opheldu).
 - Scroll interface: zq_scroll_blank (rs2:1739) does if_close first or the chatmenu lingers.
-- Mound dig hook lives in general_use/scripts/spade.rs2; Shilo arms in trufitus.rs2.
+- Mound dig hook lives in general_use/osrs243/spade.rs2; Shilo arms in trufitus.rs2.
 - Not driven: raft exit (zqtableraft, rs2:671), fake_coins opobj3 (rs2:1361), Shanks sail.

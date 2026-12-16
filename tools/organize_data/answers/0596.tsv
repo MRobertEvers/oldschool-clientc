@@ -1,257 +1,257 @@
 type	id	name	home_folder	home_file	confidence	reason
-struct	1182	struct_1182	seasonal	configs/seasonal.struct	low	echo boss tasks (league)
-struct	1183	struct_1183	seasonal	configs/seasonal.struct	low	echo boss tasks (league)
-struct	1184	struct_1184	seasonal	configs/seasonal.struct	low	echo boss tasks (league)
-struct	1185	struct_1185	seasonal	configs/seasonal.struct	low	echo boss tasks (league)
-struct	1186	struct_1186	seasonal	configs/seasonal.struct	low	echo boss tasks (league)
-struct	6320	struct_6320	interface_settings_side	configs/settings_side.struct	medium	settings entry; many users
-struct	1192	struct_1192	interface_chrome	configs/chrome.struct	low	status effect timer icon; no folder
-struct	1193	struct_1193	interface_chrome	configs/chrome.struct	low	status effect timer icon; no folder
-struct	1202	struct_1202	interface_combat_achievements	configs/ca.struct	low	boss page; enum beside CA enums
-struct	1213	struct_1213	interface_settings_side	configs/settings_side.struct	medium	settings entry; many users
-struct	1214	struct_1214	interface_settings_side	configs/settings_side.struct	medium	settings entry; many users
-struct	1219	struct_1219	interface_collection	configs/collection.struct	low	near ids only
-struct	1233	struct_1233	interface_settings_side	configs/settings_side.struct	medium	settings entry; many users
-struct	1235	struct_1235	interface_settings_side	configs/settings_side.struct	medium	settings entry; many users
-struct	1236	struct_1236	interface_settings_side	configs/settings_side.struct	medium	settings entry; many users
-struct	1237	struct_1237	interface_settings_side	configs/settings_side.struct	medium	settings entry; many users
-struct	1238	struct_1238	interface_settings_side	configs/settings_side.struct	medium	settings entry; many users
-struct	1239	struct_1239	interface_combat_achievements	configs/ca.struct	low	near ids only
-struct	1243	struct_1243	interface_collection	configs/collection.struct	low	near ids only
-struct	1244	struct_1244	interface_account	configs/account.struct	low	account menu titles enum
-struct	1264	struct_1264	tutorial	configs/tutorial.struct	low	getting-started path tasks; no better folder
-struct	1265	struct_1265	tutorial	configs/tutorial.struct	low	getting-started path tasks; no better folder
-struct	1266	struct_1266	tutorial	configs/tutorial.struct	low	getting-started path tasks; no better folder
-struct	1267	struct_1267	tutorial	configs/tutorial.struct	low	getting-started path tasks; no better folder
-struct	1383	struct_1383	tutorial	configs/tutorial.struct	low	getting-started path tasks; no better folder
-struct	1384	struct_1384	tutorial	configs/tutorial.struct	low	getting-started path tasks; no better folder
-struct	1385	struct_1385	tutorial	configs/tutorial.struct	low	getting-started path tasks; no better folder
-struct	1386	struct_1386	tutorial	configs/tutorial.struct	low	getting-started path tasks; no better folder
-struct	1387	struct_1387	tutorial	configs/tutorial.struct	low	getting-started path tasks; no better folder
-struct	1388	struct_1388	tutorial	configs/tutorial.struct	low	getting-started path tasks; no better folder
-struct	1389	struct_1389	tutorial	configs/tutorial.struct	low	getting-started path tasks; no better folder
-struct	1390	struct_1390	tutorial	configs/tutorial.struct	low	getting-started path tasks; no better folder
-struct	1391	struct_1391	tutorial	configs/tutorial.struct	low	getting-started path tasks; no better folder
-struct	1392	struct_1392	tutorial	configs/tutorial.struct	low	getting-started path tasks; no better folder
-struct	1393	struct_1393	tutorial	configs/tutorial.struct	low	getting-started path tasks; no better folder
-struct	1394	struct_1394	tutorial	configs/tutorial.struct	low	getting-started path tasks; no better folder
-struct	1711	struct_1711	interface_settings_side	configs/settings_side.struct	medium	settings entry; many users
-struct	532	struct_532	interface_collection	configs/collection.struct	medium	collection log category; users there
-struct	1713	struct_1713	interface_settings_side	configs/settings_side.struct	medium	settings entry; many users
-struct	1723	struct_1723	seasonal	configs/seasonal.struct	medium	league relic description
-struct	1724	struct_1724	seasonal	configs/seasonal.struct	medium	league relic description
-struct	1726	struct_1726	seasonal	configs/seasonal.struct	medium	league relic description
-struct	1728	struct_1728	seasonal	configs/seasonal.struct	medium	league relic description
-struct	1729	struct_1729	seasonal	configs/seasonal.struct	medium	league relic description
-struct	1730	struct_1730	seasonal	configs/seasonal.struct	medium	league relic description
-struct	1731	struct_1731	seasonal	configs/seasonal.struct	medium	league relic description
-struct	1732	struct_1732	seasonal	configs/seasonal.struct	medium	league relic description
-struct	1733	struct_1733	seasonal	configs/seasonal.struct	medium	league relic description
-struct	1734	struct_1734	seasonal	configs/seasonal.struct	medium	league relic description
-struct	1735	struct_1735	seasonal	configs/seasonal.struct	medium	league relic description
-struct	1736	struct_1736	seasonal	configs/seasonal.struct	medium	league relic description
-struct	1737	struct_1737	seasonal	configs/seasonal.struct	medium	league relic description
-struct	1738	struct_1738	seasonal	configs/seasonal.struct	medium	league relic description
-struct	1739	struct_1739	seasonal	configs/seasonal.struct	medium	league relic description
-struct	1775	struct_1775	interface_account	configs/account.struct	low	account menu titles enum
-struct	1776	struct_1776	interface_settings_side	configs/settings_side.struct	medium	settings entry; many users
-struct	1777	struct_1777	interface_settings_side	configs/settings_side.struct	medium	settings entry; many users
-struct	1778	struct_1778	interface_settings_side	configs/settings_side.struct	medium	settings entry; many users
-struct	1779	struct_1779	interface_logout	configs/logout.struct	low	world switcher filters
-struct	1780	struct_1780	interface_settings_side	configs/settings_side.struct	medium	settings entry; many users
-struct	2154	struct_2154	interface_settings_side	configs/settings_side.struct	medium	settings entry; many users
-struct	2232	struct_2232	interface_settings_side	configs/settings_side.struct	medium	settings entry; many users
-struct	2255	struct_2255	interface_settings_side	configs/settings_side.struct	medium	settings entry; many users
-struct	2711	struct_2711	seasonal	configs/seasonal.struct	medium	league first-completion list
-struct	2712	struct_2712	seasonal	configs/seasonal.struct	medium	league first-completion list
-struct	2713	struct_2713	seasonal	configs/seasonal.struct	medium	league first-completion list
-struct	2714	struct_2714	seasonal	configs/seasonal.struct	medium	league first-completion list
-struct	2715	struct_2715	seasonal	configs/seasonal.struct	medium	league first-completion list
-struct	2716	struct_2716	seasonal	configs/seasonal.struct	medium	league first-completion list
-struct	2717	struct_2717	seasonal	configs/seasonal.struct	medium	league first-completion list
-struct	2718	struct_2718	seasonal	configs/seasonal.struct	medium	league first-completion list
-struct	2719	struct_2719	seasonal	configs/seasonal.struct	medium	league first-completion list
-struct	2720	struct_2720	seasonal	configs/seasonal.struct	medium	league first-completion list
-struct	2721	struct_2721	seasonal	configs/seasonal.struct	medium	league first-completion list
-struct	2722	struct_2722	seasonal	configs/seasonal.struct	medium	league first-completion list
-struct	2723	struct_2723	seasonal	configs/seasonal.struct	medium	league first-completion list
-struct	2724	struct_2724	seasonal	configs/seasonal.struct	medium	league first-completion list
-struct	2725	struct_2725	seasonal	configs/seasonal.struct	medium	league first-completion list
-struct	2731	struct_2731	interface_settings_side	configs/settings_side.struct	medium	settings entry; many users
-struct	2735	struct_2735	interface_settings_side	configs/settings_side.struct	medium	settings entry; many users
-struct	2765	struct_2765	interface_settings_side	configs/settings_side.struct	medium	settings entry; many users
-struct	2766	struct_2766	interface_settings_side	configs/settings_side.struct	medium	settings entry; many users
-struct	2774	struct_2774	interface_settings_side	configs/settings_side.struct	medium	settings entry; many users
-struct	2778	struct_2778	interface_settings_side	configs/settings_side.struct	medium	settings entry; many users
-struct	2779	struct_2779	interface_settings_side	configs/settings_side.struct	medium	settings entry; many users
-struct	2780	struct_2780	interface_settings_side	configs/settings_side.struct	low	zone box near warning settings ids
-struct	2781	struct_2781	interface_settings_side	configs/settings_side.struct	medium	settings entry; many users
-struct	2782	struct_2782	interface_settings_side	configs/settings_side.struct	medium	settings entry; many users
-struct	2783	struct_2783	interface_settings_side	configs/settings_side.struct	medium	settings entry; many users
-struct	2784	struct_2784	interface_settings_side	configs/settings_side.struct	medium	settings entry; many users
-struct	2785	struct_2785	interface_settings_side	configs/settings_side.struct	medium	settings entry; many users
-struct	2786	struct_2786	interface_settings_side	configs/settings_side.struct	medium	settings entry; many users
-struct	2787	struct_2787	interface_settings_side	configs/settings_side.struct	medium	settings entry; many users
-struct	2788	struct_2788	interface_settings_side	configs/settings_side.struct	medium	settings entry; many users
-struct	2789	struct_2789	interface_settings_side	configs/settings_side.struct	low	zone box near warning settings ids
-struct	2790	struct_2790	interface_settings_side	configs/settings_side.struct	medium	settings entry; many users
-struct	911	struct_911	interface_collection	configs/collection.struct	medium	collection log category; users there
-struct	2791	struct_2791	interface_settings_side	configs/settings_side.struct	medium	settings entry; many users
-struct	2792	struct_2792	interface_settings_side	configs/settings_side.struct	medium	settings entry; many users
-struct	2793	struct_2793	interface_settings_side	configs/settings_side.struct	medium	settings entry; many users
-struct	2794	struct_2794	interface_settings_side	configs/settings_side.struct	medium	settings entry; many users
-struct	2795	struct_2795	interface_settings_side	configs/settings_side.struct	medium	settings entry; many users
-struct	2797	struct_2797	interface_settings_side	configs/settings_side.struct	medium	settings entry; many users
-struct	2798	struct_2798	interface_settings_side	configs/settings_side.struct	medium	settings entry; many users
-struct	2799	struct_2799	interface_settings_side	configs/settings_side.struct	low	zone box near warning settings ids
-struct	2800	struct_2800	interface_settings_side	configs/settings_side.struct	low	zone box near warning settings ids
-struct	2801	struct_2801	interface_settings_side	configs/settings_side.struct	low	zone box near warning settings ids
-struct	2802	struct_2802	interface_settings_side	configs/settings_side.struct	low	zone box near warning settings ids
-struct	2803	struct_2803	interface_settings_side	configs/settings_side.struct	low	zone box near warning settings ids
-struct	2804	struct_2804	interface_settings_side	configs/settings_side.struct	low	zone box near warning settings ids
-struct	2805	struct_2805	interface_settings_side	configs/settings_side.struct	low	zone box near warning settings ids
-struct	2806	struct_2806	interface_settings_side	configs/settings_side.struct	low	zone box near warning settings ids
-struct	2807	struct_2807	interface_settings_side	configs/settings_side.struct	low	zone box near warning settings ids
-struct	2808	struct_2808	interface_settings_side	configs/settings_side.struct	low	zone box near warning settings ids
-struct	2809	struct_2809	interface_settings_side	configs/settings_side.struct	low	zone box near warning settings ids
-struct	2810	struct_2810	interface_settings_side	configs/settings_side.struct	low	zone box near warning settings ids
-struct	2811	struct_2811	interface_settings_side	configs/settings_side.struct	low	zone box near warning settings ids
-struct	2812	struct_2812	interface_settings_side	configs/settings_side.struct	low	zone box near warning settings ids
-struct	2813	struct_2813	interface_settings_side	configs/settings_side.struct	low	zone box near warning settings ids
-struct	2814	struct_2814	interface_settings_side	configs/settings_side.struct	low	zone box near warning settings ids
-struct	2815	struct_2815	interface_settings_side	configs/settings_side.struct	low	zone box near warning settings ids
-struct	2816	struct_2816	interface_settings_side	configs/settings_side.struct	low	zone box near warning settings ids
-struct	2817	struct_2817	interface_settings_side	configs/settings_side.struct	low	zone box near warning settings ids
-struct	835	struct_835	interface_combat_achievements	configs/ca.struct	high	combat achievement tier/boss; users there
-struct	2818	struct_2818	interface_settings_side	configs/settings_side.struct	low	zone box near warning settings ids
-struct	2819	struct_2819	interface_settings_side	configs/settings_side.struct	low	zone box near warning settings ids
-struct	2820	struct_2820	interface_settings_side	configs/settings_side.struct	low	zone box near warning settings ids
-struct	2821	struct_2821	interface_settings_side	configs/settings_side.struct	low	zone box near warning settings ids
-struct	2822	struct_2822	interface_settings_side	configs/settings_side.struct	low	zone box near warning settings ids
-struct	2823	struct_2823	interface_settings_side	configs/settings_side.struct	low	zone box near warning settings ids
-struct	2824	struct_2824	interface_settings_side	configs/settings_side.struct	low	zone box near warning settings ids
-struct	2826	struct_2826	seasonal	configs/seasonal.struct	medium	league first-completion list
-struct	2827	struct_2827	seasonal	configs/seasonal.struct	medium	league first-completion list
-struct	2828	struct_2828	seasonal	configs/seasonal.struct	medium	league first-completion list
-struct	2829	struct_2829	seasonal	configs/seasonal.struct	medium	league first-completion list
-struct	2830	struct_2830	seasonal	configs/seasonal.struct	medium	league first-completion list
-struct	2831	struct_2831	seasonal	configs/seasonal.struct	medium	league first-completion list
-struct	2832	struct_2832	seasonal	configs/seasonal.struct	medium	league first-completion list
-struct	2833	struct_2833	seasonal	configs/seasonal.struct	medium	league first-completion list
-struct	2834	struct_2834	seasonal	configs/seasonal.struct	medium	league first-completion list
-struct	2835	struct_2835	seasonal	configs/seasonal.struct	medium	league first-completion list
-struct	2836	struct_2836	seasonal	configs/seasonal.struct	medium	league first-completion list
-struct	2837	struct_2837	seasonal	configs/seasonal.struct	medium	league first-completion list
-struct	2838	struct_2838	seasonal	configs/seasonal.struct	medium	league first-completion list
-struct	2839	struct_2839	seasonal	configs/seasonal.struct	medium	league first-completion list
-struct	2840	struct_2840	seasonal	configs/seasonal.struct	medium	league first-completion list
-struct	2841	struct_2841	seasonal	configs/seasonal.struct	medium	league first-completion list
-struct	2842	struct_2842	seasonal	configs/seasonal.struct	medium	league first-completion list
-struct	2843	struct_2843	seasonal	configs/seasonal.struct	medium	league first-completion list
-struct	2844	struct_2844	seasonal	configs/seasonal.struct	medium	league first-completion list
-struct	2845	struct_2845	seasonal	configs/seasonal.struct	medium	league first-completion list
-struct	2846	struct_2846	seasonal	configs/seasonal.struct	medium	league first-completion list
-struct	2847	struct_2847	seasonal	configs/seasonal.struct	medium	league first-completion list
-struct	2848	struct_2848	seasonal	configs/seasonal.struct	medium	league first-completion list
-struct	2849	struct_2849	seasonal	configs/seasonal.struct	medium	league first-completion list
-struct	2850	struct_2850	seasonal	configs/seasonal.struct	medium	league first-completion list
-struct	2854	struct_2854	interface_settings_side	configs/settings_side.struct	medium	settings entry; many users
-struct	2868	struct_2868	interface_combat_achievements	configs/ca.struct	low	boss page; enum beside CA enums
-struct	2917	struct_2917	areas/area_clan_hall	configs/clan_hall.struct	medium	clan hall settings
-struct	2918	struct_2918	areas/area_clan_hall	configs/clan_hall.struct	medium	clan hall settings
-struct	2919	struct_2919	areas/area_clan_hall	configs/clan_hall.struct	medium	clan hall settings
-struct	2921	struct_2921	areas/area_clan_hall	configs/clan_hall.struct	low	clan piano keys
-struct	2922	struct_2922	areas/area_clan_hall	configs/clan_hall.struct	low	clan piano keys
-struct	2923	struct_2923	areas/area_clan_hall	configs/clan_hall.struct	low	clan piano keys
-struct	2924	struct_2924	areas/area_clan_hall	configs/clan_hall.struct	low	clan piano keys
-struct	2925	struct_2925	areas/area_clan_hall	configs/clan_hall.struct	low	clan piano keys
-struct	2926	struct_2926	areas/area_clan_hall	configs/clan_hall.struct	low	clan piano keys
-struct	2927	struct_2927	areas/area_clan_hall	configs/clan_hall.struct	low	clan piano keys
-struct	2928	struct_2928	areas/area_clan_hall	configs/clan_hall.struct	low	clan piano keys
-struct	2929	struct_2929	areas/area_clan_hall	configs/clan_hall.struct	low	clan piano keys
-struct	2930	struct_2930	areas/area_clan_hall	configs/clan_hall.struct	low	clan piano keys
-struct	2931	struct_2931	areas/area_clan_hall	configs/clan_hall.struct	low	clan piano keys
-struct	2932	struct_2932	areas/area_clan_hall	configs/clan_hall.struct	low	clan piano keys
-struct	2935	struct_2935	interface_friends	configs/friends.struct	low	clan settings/broadcasts; no clan folder
-struct	2936	struct_2936	interface_friends	configs/friends.struct	low	clan settings/broadcasts; no clan folder
-struct	2937	struct_2937	interface_friends	configs/friends.struct	low	clan settings/broadcasts; no clan folder
-struct	2938	struct_2938	interface_friends	configs/friends.struct	low	clan settings/broadcasts; no clan folder
-struct	2939	struct_2939	interface_friends	configs/friends.struct	low	clan settings/broadcasts; no clan folder
-struct	2940	struct_2940	interface_friends	configs/friends.struct	low	clan settings/broadcasts; no clan folder
-struct	2941	struct_2941	interface_friends	configs/friends.struct	low	clan settings/broadcasts; no clan folder
-struct	2942	struct_2942	interface_friends	configs/friends.struct	low	clan settings/broadcasts; no clan folder
-struct	2946	struct_2946	interface_friends	configs/friends.struct	low	clan settings/broadcasts; no clan folder
-struct	2947	struct_2947	interface_friends	configs/friends.struct	low	clan settings/broadcasts; no clan folder
-struct	2948	struct_2948	interface_friends	configs/friends.struct	low	clan settings/broadcasts; no clan folder
-struct	2949	struct_2949	interface_friends	configs/friends.struct	low	clan settings/broadcasts; no clan folder
-struct	2950	struct_2950	interface_friends	configs/friends.struct	low	clan settings/broadcasts; no clan folder
-struct	2951	struct_2951	interface_friends	configs/friends.struct	low	clan settings/broadcasts; no clan folder
-struct	2952	struct_2952	interface_friends	configs/friends.struct	low	clan settings/broadcasts; no clan folder
-struct	2953	struct_2953	interface_friends	configs/friends.struct	low	clan settings/broadcasts; no clan folder
-struct	2954	struct_2954	interface_friends	configs/friends.struct	low	clan settings/broadcasts; no clan folder
-struct	2955	struct_2955	interface_friends	configs/friends.struct	low	clan settings/broadcasts; no clan folder
-struct	2956	struct_2956	interface_friends	configs/friends.struct	low	clan settings/broadcasts; no clan folder
-struct	2957	struct_2957	interface_friends	configs/friends.struct	low	clan settings/broadcasts; no clan folder
-struct	2958	struct_2958	interface_friends	configs/friends.struct	low	clan settings/broadcasts; no clan folder
-struct	2959	struct_2959	interface_friends	configs/friends.struct	low	clan settings/broadcasts; no clan folder
-struct	4555	struct_4555	interface_settings_side	configs/settings_side.struct	medium	settings entry; many users
-struct	2960	struct_2960	interface_friends	configs/friends.struct	low	clan settings/broadcasts; no clan folder
-struct	2961	struct_2961	interface_friends	configs/friends.struct	low	clan settings/broadcasts; no clan folder
-struct	2962	struct_2962	interface_friends	configs/friends.struct	low	clan settings/broadcasts; no clan folder
-struct	2963	struct_2963	interface_friends	configs/friends.struct	low	clan settings/broadcasts; no clan folder
-struct	2964	struct_2964	interface_friends	configs/friends.struct	low	clan settings/broadcasts; no clan folder
-struct	2965	struct_2965	interface_friends	configs/friends.struct	low	clan settings/broadcasts; no clan folder
-struct	2966	struct_2966	interface_friends	configs/friends.struct	low	clan settings/broadcasts; no clan folder
-struct	2967	struct_2967	interface_friends	configs/friends.struct	low	clan settings/broadcasts; no clan folder
-struct	2968	struct_2968	interface_friends	configs/friends.struct	low	clan settings/broadcasts; no clan folder
-struct	2969	struct_2969	interface_friends	configs/friends.struct	low	clan settings/broadcasts; no clan folder
-struct	2970	struct_2970	interface_friends	configs/friends.struct	low	clan settings/broadcasts; no clan folder
-struct	2972	struct_2972	minigames/minigame_deadman	configs/deadman.struct	medium	deadman sigil; names deadman records
-struct	2989	struct_2989	skill_fishing	configs/fishing.struct	medium	fishing catch rod/product
-struct	2991	struct_2991	skill_fishing	configs/fishing.struct	medium	fishing catch rod/product
-struct	2994	struct_2994	skill_fishing	configs/fishing.struct	medium	fishing catch rod/product
-struct	3000	struct_3000	interface_settings_side	configs/settings_side.struct	medium	settings entry; many users
-struct	3001	struct_3001	interface_settings_side	configs/settings_side.struct	medium	settings entry; many users
-struct	3002	struct_3002	interface_settings_side	configs/settings_side.struct	medium	settings entry; many users
-struct	3003	struct_3003	interface_settings_side	configs/settings_side.struct	medium	settings entry; many users
-struct	3004	struct_3004	interface_settings_side	configs/settings_side.struct	medium	settings entry; many users
-struct	3005	struct_3005	interface_settings_side	configs/settings_side.struct	medium	settings entry; many users
-struct	3006	struct_3006	interface_settings_side	configs/settings_side.struct	medium	settings entry; many users
-struct	3007	struct_3007	interface_settings_side	configs/settings_side.struct	medium	settings entry; many users
-struct	3009	struct_3009	interface_settings_side	configs/settings_side.struct	medium	settings entry; many users
-struct	3010	struct_3010	interface_settings_side	configs/settings_side.struct	medium	settings entry; many users
-struct	3011	struct_3011	interface_settings_side	configs/settings_side.struct	medium	settings entry; many users
-struct	3013	struct_3013	interface_settings_side	configs/settings_side.struct	medium	settings entry; many users
-struct	3014	struct_3014	interface_settings_side	configs/settings_side.struct	medium	settings entry; many users
-struct	3015	struct_3015	interface_settings_side	configs/settings_side.struct	medium	settings entry; many users
-struct	3016	struct_3016	interface_settings_side	configs/settings_side.struct	medium	settings entry; many users
-struct	3017	struct_3017	interface_settings_side	configs/settings_side.struct	medium	settings entry; many users
-struct	3018	struct_3018	interface_settings_side	configs/settings_side.struct	medium	settings entry; many users
-struct	3020	struct_3020	interface_settings_side	configs/settings_side.struct	medium	settings entry; many users
-struct	3021	struct_3021	interface_settings_side	configs/settings_side.struct	medium	settings entry; many users
-struct	3022	struct_3022	interface_settings_side	configs/settings_side.struct	medium	settings entry; many users
-struct	3023	struct_3023	interface_settings_side	configs/settings_side.struct	medium	settings entry; many users
-struct	3024	struct_3024	interface_settings_side	configs/settings_side.struct	medium	settings entry; many users
-struct	3025	struct_3025	interface_settings_side	configs/settings_side.struct	medium	settings entry; many users
-struct	3026	struct_3026	interface_settings_side	configs/settings_side.struct	medium	settings entry; many users
-struct	3027	struct_3027	interface_settings_side	configs/settings_side.struct	medium	settings entry; many users
-struct	3028	struct_3028	interface_settings_side	configs/settings_side.struct	medium	settings entry; many users
-struct	3029	struct_3029	interface_settings_side	configs/settings_side.struct	medium	settings entry; many users
-struct	3030	struct_3030	interface_settings_side	configs/settings_side.struct	medium	settings entry; many users
-struct	3031	struct_3031	interface_settings_side	configs/settings_side.struct	medium	settings entry; many users
-struct	3032	struct_3032	interface_settings_side	configs/settings_side.struct	medium	settings entry; many users
-struct	3033	struct_3033	interface_settings_side	configs/settings_side.struct	medium	settings entry; many users
-struct	3034	struct_3034	interface_settings_side	configs/settings_side.struct	medium	settings entry; many users
-struct	3035	struct_3035	interface_settings_side	configs/settings_side.struct	medium	settings entry; many users
-struct	3036	struct_3036	interface_settings_side	configs/settings_side.struct	medium	settings entry; many users
-struct	3037	struct_3037	interface_settings_side	configs/settings_side.struct	medium	settings entry; many users
-struct	3038	struct_3038	interface_settings_side	configs/settings_side.struct	medium	settings entry; many users
-struct	405	struct_405	interface_combat_achievements	configs/ca.struct	high	combat achievement tier/boss; users there
-struct	3040	struct_3040	interface_settings_side	configs/settings_side.struct	medium	settings entry; many users
-struct	3041	struct_3041	interface_settings_side	configs/settings_side.struct	medium	settings entry; many users
-struct	3042	struct_3042	interface_settings_side	configs/settings_side.struct	medium	settings entry; many users
-struct	3043	struct_3043	interface_settings_side	configs/settings_side.struct	medium	settings entry; many users
-struct	3044	struct_3044	seasonal	configs/seasonal.struct	medium	league relic/perk status icon
-struct	3045	struct_3045	seasonal	configs/seasonal.struct	medium	league relic/perk status icon
-struct	3046	struct_3046	seasonal	configs/seasonal.struct	medium	league relic/perk status icon
-struct	3047	struct_3047	seasonal	configs/seasonal.struct	medium	league relic/perk status icon
+struct	1182	struct_1182	seasonal	seasonal.struct	low	echo boss tasks (league)
+struct	1183	struct_1183	seasonal	seasonal.struct	low	echo boss tasks (league)
+struct	1184	struct_1184	seasonal	seasonal.struct	low	echo boss tasks (league)
+struct	1185	struct_1185	seasonal	seasonal.struct	low	echo boss tasks (league)
+struct	1186	struct_1186	seasonal	seasonal.struct	low	echo boss tasks (league)
+struct	6320	struct_6320	interface_settings_side	settings_side.struct	medium	settings entry; many users
+struct	1192	struct_1192	interface_chrome	chrome.struct	low	status effect timer icon; no folder
+struct	1193	struct_1193	interface_chrome	chrome.struct	low	status effect timer icon; no folder
+struct	1202	struct_1202	interface_combat_achievements	ca.struct	low	boss page; enum beside CA enums
+struct	1213	struct_1213	interface_settings_side	settings_side.struct	medium	settings entry; many users
+struct	1214	struct_1214	interface_settings_side	settings_side.struct	medium	settings entry; many users
+struct	1219	struct_1219	interface_collection	collection.struct	low	near ids only
+struct	1233	struct_1233	interface_settings_side	settings_side.struct	medium	settings entry; many users
+struct	1235	struct_1235	interface_settings_side	settings_side.struct	medium	settings entry; many users
+struct	1236	struct_1236	interface_settings_side	settings_side.struct	medium	settings entry; many users
+struct	1237	struct_1237	interface_settings_side	settings_side.struct	medium	settings entry; many users
+struct	1238	struct_1238	interface_settings_side	settings_side.struct	medium	settings entry; many users
+struct	1239	struct_1239	interface_combat_achievements	ca.struct	low	near ids only
+struct	1243	struct_1243	interface_collection	collection.struct	low	near ids only
+struct	1244	struct_1244	interface_account	account.struct	low	account menu titles enum
+struct	1264	struct_1264	tutorial	tutorial.struct	low	getting-started path tasks; no better folder
+struct	1265	struct_1265	tutorial	tutorial.struct	low	getting-started path tasks; no better folder
+struct	1266	struct_1266	tutorial	tutorial.struct	low	getting-started path tasks; no better folder
+struct	1267	struct_1267	tutorial	tutorial.struct	low	getting-started path tasks; no better folder
+struct	1383	struct_1383	tutorial	tutorial.struct	low	getting-started path tasks; no better folder
+struct	1384	struct_1384	tutorial	tutorial.struct	low	getting-started path tasks; no better folder
+struct	1385	struct_1385	tutorial	tutorial.struct	low	getting-started path tasks; no better folder
+struct	1386	struct_1386	tutorial	tutorial.struct	low	getting-started path tasks; no better folder
+struct	1387	struct_1387	tutorial	tutorial.struct	low	getting-started path tasks; no better folder
+struct	1388	struct_1388	tutorial	tutorial.struct	low	getting-started path tasks; no better folder
+struct	1389	struct_1389	tutorial	tutorial.struct	low	getting-started path tasks; no better folder
+struct	1390	struct_1390	tutorial	tutorial.struct	low	getting-started path tasks; no better folder
+struct	1391	struct_1391	tutorial	tutorial.struct	low	getting-started path tasks; no better folder
+struct	1392	struct_1392	tutorial	tutorial.struct	low	getting-started path tasks; no better folder
+struct	1393	struct_1393	tutorial	tutorial.struct	low	getting-started path tasks; no better folder
+struct	1394	struct_1394	tutorial	tutorial.struct	low	getting-started path tasks; no better folder
+struct	1711	struct_1711	interface_settings_side	settings_side.struct	medium	settings entry; many users
+struct	532	struct_532	interface_collection	collection.struct	medium	collection log category; users there
+struct	1713	struct_1713	interface_settings_side	settings_side.struct	medium	settings entry; many users
+struct	1723	struct_1723	seasonal	seasonal.struct	medium	league relic description
+struct	1724	struct_1724	seasonal	seasonal.struct	medium	league relic description
+struct	1726	struct_1726	seasonal	seasonal.struct	medium	league relic description
+struct	1728	struct_1728	seasonal	seasonal.struct	medium	league relic description
+struct	1729	struct_1729	seasonal	seasonal.struct	medium	league relic description
+struct	1730	struct_1730	seasonal	seasonal.struct	medium	league relic description
+struct	1731	struct_1731	seasonal	seasonal.struct	medium	league relic description
+struct	1732	struct_1732	seasonal	seasonal.struct	medium	league relic description
+struct	1733	struct_1733	seasonal	seasonal.struct	medium	league relic description
+struct	1734	struct_1734	seasonal	seasonal.struct	medium	league relic description
+struct	1735	struct_1735	seasonal	seasonal.struct	medium	league relic description
+struct	1736	struct_1736	seasonal	seasonal.struct	medium	league relic description
+struct	1737	struct_1737	seasonal	seasonal.struct	medium	league relic description
+struct	1738	struct_1738	seasonal	seasonal.struct	medium	league relic description
+struct	1739	struct_1739	seasonal	seasonal.struct	medium	league relic description
+struct	1775	struct_1775	interface_account	account.struct	low	account menu titles enum
+struct	1776	struct_1776	interface_settings_side	settings_side.struct	medium	settings entry; many users
+struct	1777	struct_1777	interface_settings_side	settings_side.struct	medium	settings entry; many users
+struct	1778	struct_1778	interface_settings_side	settings_side.struct	medium	settings entry; many users
+struct	1779	struct_1779	interface_logout	logout.struct	low	world switcher filters
+struct	1780	struct_1780	interface_settings_side	settings_side.struct	medium	settings entry; many users
+struct	2154	struct_2154	interface_settings_side	settings_side.struct	medium	settings entry; many users
+struct	2232	struct_2232	interface_settings_side	settings_side.struct	medium	settings entry; many users
+struct	2255	struct_2255	interface_settings_side	settings_side.struct	medium	settings entry; many users
+struct	2711	struct_2711	seasonal	seasonal.struct	medium	league first-completion list
+struct	2712	struct_2712	seasonal	seasonal.struct	medium	league first-completion list
+struct	2713	struct_2713	seasonal	seasonal.struct	medium	league first-completion list
+struct	2714	struct_2714	seasonal	seasonal.struct	medium	league first-completion list
+struct	2715	struct_2715	seasonal	seasonal.struct	medium	league first-completion list
+struct	2716	struct_2716	seasonal	seasonal.struct	medium	league first-completion list
+struct	2717	struct_2717	seasonal	seasonal.struct	medium	league first-completion list
+struct	2718	struct_2718	seasonal	seasonal.struct	medium	league first-completion list
+struct	2719	struct_2719	seasonal	seasonal.struct	medium	league first-completion list
+struct	2720	struct_2720	seasonal	seasonal.struct	medium	league first-completion list
+struct	2721	struct_2721	seasonal	seasonal.struct	medium	league first-completion list
+struct	2722	struct_2722	seasonal	seasonal.struct	medium	league first-completion list
+struct	2723	struct_2723	seasonal	seasonal.struct	medium	league first-completion list
+struct	2724	struct_2724	seasonal	seasonal.struct	medium	league first-completion list
+struct	2725	struct_2725	seasonal	seasonal.struct	medium	league first-completion list
+struct	2731	struct_2731	interface_settings_side	settings_side.struct	medium	settings entry; many users
+struct	2735	struct_2735	interface_settings_side	settings_side.struct	medium	settings entry; many users
+struct	2765	struct_2765	interface_settings_side	settings_side.struct	medium	settings entry; many users
+struct	2766	struct_2766	interface_settings_side	settings_side.struct	medium	settings entry; many users
+struct	2774	struct_2774	interface_settings_side	settings_side.struct	medium	settings entry; many users
+struct	2778	struct_2778	interface_settings_side	settings_side.struct	medium	settings entry; many users
+struct	2779	struct_2779	interface_settings_side	settings_side.struct	medium	settings entry; many users
+struct	2780	struct_2780	interface_settings_side	settings_side.struct	low	zone box near warning settings ids
+struct	2781	struct_2781	interface_settings_side	settings_side.struct	medium	settings entry; many users
+struct	2782	struct_2782	interface_settings_side	settings_side.struct	medium	settings entry; many users
+struct	2783	struct_2783	interface_settings_side	settings_side.struct	medium	settings entry; many users
+struct	2784	struct_2784	interface_settings_side	settings_side.struct	medium	settings entry; many users
+struct	2785	struct_2785	interface_settings_side	settings_side.struct	medium	settings entry; many users
+struct	2786	struct_2786	interface_settings_side	settings_side.struct	medium	settings entry; many users
+struct	2787	struct_2787	interface_settings_side	settings_side.struct	medium	settings entry; many users
+struct	2788	struct_2788	interface_settings_side	settings_side.struct	medium	settings entry; many users
+struct	2789	struct_2789	interface_settings_side	settings_side.struct	low	zone box near warning settings ids
+struct	2790	struct_2790	interface_settings_side	settings_side.struct	medium	settings entry; many users
+struct	911	struct_911	interface_collection	collection.struct	medium	collection log category; users there
+struct	2791	struct_2791	interface_settings_side	settings_side.struct	medium	settings entry; many users
+struct	2792	struct_2792	interface_settings_side	settings_side.struct	medium	settings entry; many users
+struct	2793	struct_2793	interface_settings_side	settings_side.struct	medium	settings entry; many users
+struct	2794	struct_2794	interface_settings_side	settings_side.struct	medium	settings entry; many users
+struct	2795	struct_2795	interface_settings_side	settings_side.struct	medium	settings entry; many users
+struct	2797	struct_2797	interface_settings_side	settings_side.struct	medium	settings entry; many users
+struct	2798	struct_2798	interface_settings_side	settings_side.struct	medium	settings entry; many users
+struct	2799	struct_2799	interface_settings_side	settings_side.struct	low	zone box near warning settings ids
+struct	2800	struct_2800	interface_settings_side	settings_side.struct	low	zone box near warning settings ids
+struct	2801	struct_2801	interface_settings_side	settings_side.struct	low	zone box near warning settings ids
+struct	2802	struct_2802	interface_settings_side	settings_side.struct	low	zone box near warning settings ids
+struct	2803	struct_2803	interface_settings_side	settings_side.struct	low	zone box near warning settings ids
+struct	2804	struct_2804	interface_settings_side	settings_side.struct	low	zone box near warning settings ids
+struct	2805	struct_2805	interface_settings_side	settings_side.struct	low	zone box near warning settings ids
+struct	2806	struct_2806	interface_settings_side	settings_side.struct	low	zone box near warning settings ids
+struct	2807	struct_2807	interface_settings_side	settings_side.struct	low	zone box near warning settings ids
+struct	2808	struct_2808	interface_settings_side	settings_side.struct	low	zone box near warning settings ids
+struct	2809	struct_2809	interface_settings_side	settings_side.struct	low	zone box near warning settings ids
+struct	2810	struct_2810	interface_settings_side	settings_side.struct	low	zone box near warning settings ids
+struct	2811	struct_2811	interface_settings_side	settings_side.struct	low	zone box near warning settings ids
+struct	2812	struct_2812	interface_settings_side	settings_side.struct	low	zone box near warning settings ids
+struct	2813	struct_2813	interface_settings_side	settings_side.struct	low	zone box near warning settings ids
+struct	2814	struct_2814	interface_settings_side	settings_side.struct	low	zone box near warning settings ids
+struct	2815	struct_2815	interface_settings_side	settings_side.struct	low	zone box near warning settings ids
+struct	2816	struct_2816	interface_settings_side	settings_side.struct	low	zone box near warning settings ids
+struct	2817	struct_2817	interface_settings_side	settings_side.struct	low	zone box near warning settings ids
+struct	835	struct_835	interface_combat_achievements	ca.struct	high	combat achievement tier/boss; users there
+struct	2818	struct_2818	interface_settings_side	settings_side.struct	low	zone box near warning settings ids
+struct	2819	struct_2819	interface_settings_side	settings_side.struct	low	zone box near warning settings ids
+struct	2820	struct_2820	interface_settings_side	settings_side.struct	low	zone box near warning settings ids
+struct	2821	struct_2821	interface_settings_side	settings_side.struct	low	zone box near warning settings ids
+struct	2822	struct_2822	interface_settings_side	settings_side.struct	low	zone box near warning settings ids
+struct	2823	struct_2823	interface_settings_side	settings_side.struct	low	zone box near warning settings ids
+struct	2824	struct_2824	interface_settings_side	settings_side.struct	low	zone box near warning settings ids
+struct	2826	struct_2826	seasonal	seasonal.struct	medium	league first-completion list
+struct	2827	struct_2827	seasonal	seasonal.struct	medium	league first-completion list
+struct	2828	struct_2828	seasonal	seasonal.struct	medium	league first-completion list
+struct	2829	struct_2829	seasonal	seasonal.struct	medium	league first-completion list
+struct	2830	struct_2830	seasonal	seasonal.struct	medium	league first-completion list
+struct	2831	struct_2831	seasonal	seasonal.struct	medium	league first-completion list
+struct	2832	struct_2832	seasonal	seasonal.struct	medium	league first-completion list
+struct	2833	struct_2833	seasonal	seasonal.struct	medium	league first-completion list
+struct	2834	struct_2834	seasonal	seasonal.struct	medium	league first-completion list
+struct	2835	struct_2835	seasonal	seasonal.struct	medium	league first-completion list
+struct	2836	struct_2836	seasonal	seasonal.struct	medium	league first-completion list
+struct	2837	struct_2837	seasonal	seasonal.struct	medium	league first-completion list
+struct	2838	struct_2838	seasonal	seasonal.struct	medium	league first-completion list
+struct	2839	struct_2839	seasonal	seasonal.struct	medium	league first-completion list
+struct	2840	struct_2840	seasonal	seasonal.struct	medium	league first-completion list
+struct	2841	struct_2841	seasonal	seasonal.struct	medium	league first-completion list
+struct	2842	struct_2842	seasonal	seasonal.struct	medium	league first-completion list
+struct	2843	struct_2843	seasonal	seasonal.struct	medium	league first-completion list
+struct	2844	struct_2844	seasonal	seasonal.struct	medium	league first-completion list
+struct	2845	struct_2845	seasonal	seasonal.struct	medium	league first-completion list
+struct	2846	struct_2846	seasonal	seasonal.struct	medium	league first-completion list
+struct	2847	struct_2847	seasonal	seasonal.struct	medium	league first-completion list
+struct	2848	struct_2848	seasonal	seasonal.struct	medium	league first-completion list
+struct	2849	struct_2849	seasonal	seasonal.struct	medium	league first-completion list
+struct	2850	struct_2850	seasonal	seasonal.struct	medium	league first-completion list
+struct	2854	struct_2854	interface_settings_side	settings_side.struct	medium	settings entry; many users
+struct	2868	struct_2868	interface_combat_achievements	ca.struct	low	boss page; enum beside CA enums
+struct	2917	struct_2917	areas/area_clan_hall	clan_hall.struct	medium	clan hall settings
+struct	2918	struct_2918	areas/area_clan_hall	clan_hall.struct	medium	clan hall settings
+struct	2919	struct_2919	areas/area_clan_hall	clan_hall.struct	medium	clan hall settings
+struct	2921	struct_2921	areas/area_clan_hall	clan_hall.struct	low	clan piano keys
+struct	2922	struct_2922	areas/area_clan_hall	clan_hall.struct	low	clan piano keys
+struct	2923	struct_2923	areas/area_clan_hall	clan_hall.struct	low	clan piano keys
+struct	2924	struct_2924	areas/area_clan_hall	clan_hall.struct	low	clan piano keys
+struct	2925	struct_2925	areas/area_clan_hall	clan_hall.struct	low	clan piano keys
+struct	2926	struct_2926	areas/area_clan_hall	clan_hall.struct	low	clan piano keys
+struct	2927	struct_2927	areas/area_clan_hall	clan_hall.struct	low	clan piano keys
+struct	2928	struct_2928	areas/area_clan_hall	clan_hall.struct	low	clan piano keys
+struct	2929	struct_2929	areas/area_clan_hall	clan_hall.struct	low	clan piano keys
+struct	2930	struct_2930	areas/area_clan_hall	clan_hall.struct	low	clan piano keys
+struct	2931	struct_2931	areas/area_clan_hall	clan_hall.struct	low	clan piano keys
+struct	2932	struct_2932	areas/area_clan_hall	clan_hall.struct	low	clan piano keys
+struct	2935	struct_2935	interface_friends	friends.struct	low	clan settings/broadcasts; no clan folder
+struct	2936	struct_2936	interface_friends	friends.struct	low	clan settings/broadcasts; no clan folder
+struct	2937	struct_2937	interface_friends	friends.struct	low	clan settings/broadcasts; no clan folder
+struct	2938	struct_2938	interface_friends	friends.struct	low	clan settings/broadcasts; no clan folder
+struct	2939	struct_2939	interface_friends	friends.struct	low	clan settings/broadcasts; no clan folder
+struct	2940	struct_2940	interface_friends	friends.struct	low	clan settings/broadcasts; no clan folder
+struct	2941	struct_2941	interface_friends	friends.struct	low	clan settings/broadcasts; no clan folder
+struct	2942	struct_2942	interface_friends	friends.struct	low	clan settings/broadcasts; no clan folder
+struct	2946	struct_2946	interface_friends	friends.struct	low	clan settings/broadcasts; no clan folder
+struct	2947	struct_2947	interface_friends	friends.struct	low	clan settings/broadcasts; no clan folder
+struct	2948	struct_2948	interface_friends	friends.struct	low	clan settings/broadcasts; no clan folder
+struct	2949	struct_2949	interface_friends	friends.struct	low	clan settings/broadcasts; no clan folder
+struct	2950	struct_2950	interface_friends	friends.struct	low	clan settings/broadcasts; no clan folder
+struct	2951	struct_2951	interface_friends	friends.struct	low	clan settings/broadcasts; no clan folder
+struct	2952	struct_2952	interface_friends	friends.struct	low	clan settings/broadcasts; no clan folder
+struct	2953	struct_2953	interface_friends	friends.struct	low	clan settings/broadcasts; no clan folder
+struct	2954	struct_2954	interface_friends	friends.struct	low	clan settings/broadcasts; no clan folder
+struct	2955	struct_2955	interface_friends	friends.struct	low	clan settings/broadcasts; no clan folder
+struct	2956	struct_2956	interface_friends	friends.struct	low	clan settings/broadcasts; no clan folder
+struct	2957	struct_2957	interface_friends	friends.struct	low	clan settings/broadcasts; no clan folder
+struct	2958	struct_2958	interface_friends	friends.struct	low	clan settings/broadcasts; no clan folder
+struct	2959	struct_2959	interface_friends	friends.struct	low	clan settings/broadcasts; no clan folder
+struct	4555	struct_4555	interface_settings_side	settings_side.struct	medium	settings entry; many users
+struct	2960	struct_2960	interface_friends	friends.struct	low	clan settings/broadcasts; no clan folder
+struct	2961	struct_2961	interface_friends	friends.struct	low	clan settings/broadcasts; no clan folder
+struct	2962	struct_2962	interface_friends	friends.struct	low	clan settings/broadcasts; no clan folder
+struct	2963	struct_2963	interface_friends	friends.struct	low	clan settings/broadcasts; no clan folder
+struct	2964	struct_2964	interface_friends	friends.struct	low	clan settings/broadcasts; no clan folder
+struct	2965	struct_2965	interface_friends	friends.struct	low	clan settings/broadcasts; no clan folder
+struct	2966	struct_2966	interface_friends	friends.struct	low	clan settings/broadcasts; no clan folder
+struct	2967	struct_2967	interface_friends	friends.struct	low	clan settings/broadcasts; no clan folder
+struct	2968	struct_2968	interface_friends	friends.struct	low	clan settings/broadcasts; no clan folder
+struct	2969	struct_2969	interface_friends	friends.struct	low	clan settings/broadcasts; no clan folder
+struct	2970	struct_2970	interface_friends	friends.struct	low	clan settings/broadcasts; no clan folder
+struct	2972	struct_2972	minigames/minigame_deadman	deadman.struct	medium	deadman sigil; names deadman records
+struct	2989	struct_2989	skill_fishing	fishing.struct	medium	fishing catch rod/product
+struct	2991	struct_2991	skill_fishing	fishing.struct	medium	fishing catch rod/product
+struct	2994	struct_2994	skill_fishing	fishing.struct	medium	fishing catch rod/product
+struct	3000	struct_3000	interface_settings_side	settings_side.struct	medium	settings entry; many users
+struct	3001	struct_3001	interface_settings_side	settings_side.struct	medium	settings entry; many users
+struct	3002	struct_3002	interface_settings_side	settings_side.struct	medium	settings entry; many users
+struct	3003	struct_3003	interface_settings_side	settings_side.struct	medium	settings entry; many users
+struct	3004	struct_3004	interface_settings_side	settings_side.struct	medium	settings entry; many users
+struct	3005	struct_3005	interface_settings_side	settings_side.struct	medium	settings entry; many users
+struct	3006	struct_3006	interface_settings_side	settings_side.struct	medium	settings entry; many users
+struct	3007	struct_3007	interface_settings_side	settings_side.struct	medium	settings entry; many users
+struct	3009	struct_3009	interface_settings_side	settings_side.struct	medium	settings entry; many users
+struct	3010	struct_3010	interface_settings_side	settings_side.struct	medium	settings entry; many users
+struct	3011	struct_3011	interface_settings_side	settings_side.struct	medium	settings entry; many users
+struct	3013	struct_3013	interface_settings_side	settings_side.struct	medium	settings entry; many users
+struct	3014	struct_3014	interface_settings_side	settings_side.struct	medium	settings entry; many users
+struct	3015	struct_3015	interface_settings_side	settings_side.struct	medium	settings entry; many users
+struct	3016	struct_3016	interface_settings_side	settings_side.struct	medium	settings entry; many users
+struct	3017	struct_3017	interface_settings_side	settings_side.struct	medium	settings entry; many users
+struct	3018	struct_3018	interface_settings_side	settings_side.struct	medium	settings entry; many users
+struct	3020	struct_3020	interface_settings_side	settings_side.struct	medium	settings entry; many users
+struct	3021	struct_3021	interface_settings_side	settings_side.struct	medium	settings entry; many users
+struct	3022	struct_3022	interface_settings_side	settings_side.struct	medium	settings entry; many users
+struct	3023	struct_3023	interface_settings_side	settings_side.struct	medium	settings entry; many users
+struct	3024	struct_3024	interface_settings_side	settings_side.struct	medium	settings entry; many users
+struct	3025	struct_3025	interface_settings_side	settings_side.struct	medium	settings entry; many users
+struct	3026	struct_3026	interface_settings_side	settings_side.struct	medium	settings entry; many users
+struct	3027	struct_3027	interface_settings_side	settings_side.struct	medium	settings entry; many users
+struct	3028	struct_3028	interface_settings_side	settings_side.struct	medium	settings entry; many users
+struct	3029	struct_3029	interface_settings_side	settings_side.struct	medium	settings entry; many users
+struct	3030	struct_3030	interface_settings_side	settings_side.struct	medium	settings entry; many users
+struct	3031	struct_3031	interface_settings_side	settings_side.struct	medium	settings entry; many users
+struct	3032	struct_3032	interface_settings_side	settings_side.struct	medium	settings entry; many users
+struct	3033	struct_3033	interface_settings_side	settings_side.struct	medium	settings entry; many users
+struct	3034	struct_3034	interface_settings_side	settings_side.struct	medium	settings entry; many users
+struct	3035	struct_3035	interface_settings_side	settings_side.struct	medium	settings entry; many users
+struct	3036	struct_3036	interface_settings_side	settings_side.struct	medium	settings entry; many users
+struct	3037	struct_3037	interface_settings_side	settings_side.struct	medium	settings entry; many users
+struct	3038	struct_3038	interface_settings_side	settings_side.struct	medium	settings entry; many users
+struct	405	struct_405	interface_combat_achievements	ca.struct	high	combat achievement tier/boss; users there
+struct	3040	struct_3040	interface_settings_side	settings_side.struct	medium	settings entry; many users
+struct	3041	struct_3041	interface_settings_side	settings_side.struct	medium	settings entry; many users
+struct	3042	struct_3042	interface_settings_side	settings_side.struct	medium	settings entry; many users
+struct	3043	struct_3043	interface_settings_side	settings_side.struct	medium	settings entry; many users
+struct	3044	struct_3044	seasonal	seasonal.struct	medium	league relic/perk status icon
+struct	3045	struct_3045	seasonal	seasonal.struct	medium	league relic/perk status icon
+struct	3046	struct_3046	seasonal	seasonal.struct	medium	league relic/perk status icon
+struct	3047	struct_3047	seasonal	seasonal.struct	medium	league relic/perk status icon

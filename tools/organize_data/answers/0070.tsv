@@ -3,10 +3,10 @@ obj	3993	cert_reinitialisation_21_inactive	stay	-	high	noted copy of unfiled bas
 obj	3995	cert_reinitialisation_22_inactive	stay	-	high	noted copy of unfiled base; no home
 obj	3997	cert_reinitialisation_23_inactive	stay	-	high	noted copy of unfiled base; no home
 obj	3999	cert_reinitialisation_24_inactive	stay	-	high	noted copy of unfiled base; no home
-obj	4843	cert_relicyms_balm4	skill_herblore	configs/herblore.obj	medium	follows base herblore home
-obj	4845	cert_relicyms_balm3	skill_herblore	configs/herblore.obj	medium	follows base herblore home
-obj	4847	cert_relicyms_balm2	skill_herblore	configs/herblore.obj	medium	follows base herblore home
-obj	4849	cert_relicyms_balm1	skill_herblore	configs/herblore.obj	medium	follows base herblore home
+obj	4843	cert_relicyms_balm4	skill_herblore	herblore.obj	medium	follows base herblore home
+obj	4845	cert_relicyms_balm3	skill_herblore	herblore.obj	medium	follows base herblore home
+obj	4847	cert_relicyms_balm2	skill_herblore	herblore.obj	medium	follows base herblore home
+obj	4849	cert_relicyms_balm1	skill_herblore	herblore.obj	medium	follows base herblore home
 obj	1593	cert_ring_mould	stay	-	high	noted copy of unfiled base; no home
 obj	23186	cert_ring_of_3rd_age	stay	-	high	noted copy of unfiled base; no home
 obj	20018	cert_ring_of_coins	stay	-	high	noted copy of unfiled base; no home
@@ -39,7 +39,7 @@ obj	11989	cert_ring_of_wealth_1	stay	-	high	noted copy of unfiled base; no home
 obj	2582	cert_robinhoodhat	stay	-	high	noted copy of unfiled base; no home
 obj	969	cert_rock	stay	-	high	noted copy of unfiled base; no home
 obj	4841	cert_rogues_purse_sol	stay	-	high	noted copy of unfiled base; no home
-obj	5573	cert_roguesden_puzzle_rotation	minigames/minigame_roguesden	configs/roguesden.obj	medium	stem roguesden
+obj	5573	cert_roguesden_puzzle_rotation	minigames/minigame_roguesden	roguesden.obj	medium	stem roguesden
 obj	6423	cert_roguetrader_airrune	stay	-	high	noted copy of unfiled base; no home
 obj	6421	cert_roguetrader_bj_defend_maple	stay	-	high	noted copy of unfiled base; no home
 obj	6411	cert_roguetrader_bj_defend_oak	stay	-	high	noted copy of unfiled base; no home
@@ -65,7 +65,7 @@ obj	6395	cert_roguetrader_menaphite_top	stay	-	high	noted copy of unfiled base; 
 obj	6403	cert_roguetrader_menaphite_top_red	stay	-	high	noted copy of unfiled base; no home
 obj	6437	cert_roguetrader_mindrune	stay	-	high	noted copy of unfiled base; no home
 obj	6425	cert_roguetrader_waterrune	stay	-	high	noted copy of unfiled base; no home
-obj	6964	cert_roll	quests/quest_zombiequeen	configs/quest_zombiequeen.obj	low	lostcity quest_zombiequeen
+obj	6964	cert_roll	quests/quest_zombiequeen	quest_zombiequeen.obj	low	lostcity quest_zombiequeen
 obj	967	cert_rooftile	stay	-	high	noted copy of unfiled base; no home
 obj	955	cert_rope	stay	-	high	noted copy of unfiled base; no home
 obj	6015	cert_rosemary	stay	-	high	noted copy of unfiled base; no home
@@ -75,8 +75,8 @@ obj	2960	cert_rotten_food	stay	-	high	noted copy of unfiled base; no home
 obj	2519	cert_rotten_tomato	stay	-	high	noted copy of unfiled base; no home
 obj	4210	cert_roving_cadarn_book	stay	-	high	noted copy of unfiled base; no home
 obj	4314	cert_roving_crystal_book	stay	-	high	noted copy of unfiled base; no home
-obj	4213	cert_roving_crystal_bow_new	quests/quest_rovingelves	configs/quest_rovingelves.obj	medium	stem roving; crystal bow
-obj	4235	cert_roving_crystal_shield_new	quests/quest_rovingelves	configs/quest_rovingelves.obj	medium	stem roving; crystal shield
+obj	4213	cert_roving_crystal_bow_new	quests/quest_rovingelves	quest_rovingelves.obj	medium	stem roving; crystal bow
+obj	4235	cert_roving_crystal_shield_new	quests/quest_rovingelves	quest_rovingelves.obj	medium	stem roving; crystal shield
 obj	12396	cert_royal_bottom	stay	-	high	noted copy of unfiled base; no home
 obj	12398	cert_royal_crown	stay	-	high	noted copy of unfiled base; no home
 obj	12440	cert_royal_sceptre	stay	-	high	noted copy of unfiled base; no home
@@ -89,7 +89,7 @@ obj	28897	cert_rum	stay	-	high	noted copy of unfiled base; no home
 obj	4132	cert_rune_armoured_boots	stay	-	high	noted copy of unfiled base; no home
 obj	12392	cert_rune_boots_gold	stay	-	high	noted copy of unfiled base; no home
 obj	1164	cert_rune_full_helm	stay	-	high	noted copy of unfiled base; no home
-obj	1276	cert_rune_pickaxe	skill_combat	configs/combat.obj	low	follows base rune_pickaxe home
+obj	1276	cert_rune_pickaxe	skill_combat	combat.obj	low	follows base rune_pickaxe home
 obj	1128	cert_rune_platebody	stay	-	high	noted copy of unfiled base; no home
 obj	23210	cert_rune_platebody_h1	stay	-	high	noted copy of unfiled base; no home
 obj	23213	cert_rune_platebody_h2	stay	-	high	noted copy of unfiled base; no home
@@ -98,7 +98,7 @@ obj	23219	cert_rune_platebody_h4	stay	-	high	noted copy of unfiled base; no home
 obj	23222	cert_rune_platebody_h5	stay	-	high	noted copy of unfiled base; no home
 obj	1080	cert_rune_platelegs	stay	-	high	noted copy of unfiled base; no home
 obj	1094	cert_rune_plateskirt	stay	-	high	noted copy of unfiled base; no home
-obj	1334	cert_rune_scimitar	skill_combat	configs/combat.obj	low	follows base rune_scimitar home
+obj	1334	cert_rune_scimitar	skill_combat	combat.obj	low	follows base rune_scimitar home
 obj	23322	cert_rune_scimitar_ornament_kit_guthix	stay	-	high	noted copy of unfiled base; no home
 obj	23325	cert_rune_scimitar_ornament_kit_saradomin	stay	-	high	noted copy of unfiled base; no home
 obj	23328	cert_rune_scimitar_ornament_kit_zamorak	stay	-	high	noted copy of unfiled base; no home
@@ -135,10 +135,10 @@ obj	5433	cert_sack_potato_7	stay	-	high	noted copy of unfiled base; no home
 obj	5435	cert_sack_potato_8	stay	-	high	noted copy of unfiled base; no home
 obj	5437	cert_sack_potato_9	stay	-	high	noted copy of unfiled base; no home
 obj	5439	cert_sack_potato_10	stay	-	high	noted copy of unfiled base; no home
-obj	3431	cert_sacred_oil4	minigames/game_mortton	configs/mortton.obj	medium	follows base sacred_oil home
-obj	3433	cert_sacred_oil3	minigames/game_mortton	configs/mortton.obj	medium	follows base sacred_oil home
-obj	3435	cert_sacred_oil2	minigames/game_mortton	configs/mortton.obj	medium	follows base sacred_oil home
-obj	3437	cert_sacred_oil1	minigames/game_mortton	configs/mortton.obj	medium	follows base sacred_oil home
+obj	3431	cert_sacred_oil4	minigames/game_mortton	mortton.obj	medium	follows base sacred_oil home
+obj	3433	cert_sacred_oil3	minigames/game_mortton	mortton.obj	medium	follows base sacred_oil home
+obj	3435	cert_sacred_oil2	minigames/game_mortton	mortton.obj	medium	follows base sacred_oil home
+obj	3437	cert_sacred_oil1	minigames/game_mortton	mortton.obj	medium	follows base sacred_oil home
 obj	31990	cert_sailing_boat_bottle_empty	stay	-	high	noted copy of unfiled base; no home
 obj	32054	cert_sailing_boat_hull_part_camphor	stay	-	high	noted copy of unfiled base; no home
 obj	32057	cert_sailing_boat_hull_part_ironwood	stay	-	high	noted copy of unfiled base; no home
@@ -146,7 +146,7 @@ obj	32051	cert_sailing_boat_hull_part_mahogany	stay	-	high	noted copy of unfiled
 obj	32045	cert_sailing_boat_hull_part_oak	stay	-	high	noted copy of unfiled base; no home
 obj	32060	cert_sailing_boat_hull_part_rosewood	stay	-	high	noted copy of unfiled base; no home
 obj	32048	cert_sailing_boat_hull_part_teak	stay	-	high	noted copy of unfiled base; no home
-loc	20510	lotr_ruins_door_15b	areas/area_tarn_razorlor	configs/tarn_razorlor.loc	medium	placed area_tarn_razorlor
+loc	20510	lotr_ruins_door_15b	areas/area_tarn_razorlor	tarn_razorlor.loc	medium	placed area_tarn_razorlor
 obj	32042	cert_sailing_boat_hull_part_wooden	stay	-	high	noted copy of unfiled base; no home
 obj	32012	cert_sailing_boat_keel_part_adamant	stay	-	high	noted copy of unfiled base; no home
 obj	32000	cert_sailing_boat_keel_part_bronze	stay	-	high	noted copy of unfiled base; no home
@@ -159,7 +159,7 @@ obj	32075	cert_sailing_boat_large_hull_part_camphor	stay	-	high	noted copy of un
 obj	32078	cert_sailing_boat_large_hull_part_ironwood	stay	-	high	noted copy of unfiled base; no home
 obj	32072	cert_sailing_boat_large_hull_part_mahogany	stay	-	high	noted copy of unfiled base; no home
 obj	32066	cert_sailing_boat_large_hull_part_oak	stay	-	high	noted copy of unfiled base; no home
-loc	34111	redwood_tree_9_0_1_dead	skill_farming	configs/farming.loc	high	farming patch loc; name family
+loc	34111	redwood_tree_9_0_1_dead	skill_farming	farming.loc	high	farming patch loc; name family
 obj	32081	cert_sailing_boat_large_hull_part_rosewood	stay	-	high	noted copy of unfiled base; no home
 obj	32069	cert_sailing_boat_large_hull_part_teak	stay	-	high	noted copy of unfiled base; no home
 obj	32063	cert_sailing_boat_large_hull_part_wooden	stay	-	high	noted copy of unfiled base; no home
@@ -172,7 +172,7 @@ obj	32036	cert_sailing_boat_large_keel_part_rune	stay	-	high	noted copy of unfil
 obj	32027	cert_sailing_boat_large_keel_part_steel	stay	-	high	noted copy of unfiled base; no home
 obj	31771	cert_sailing_chance_encounters_clam_pearl_500	stay	-	high	noted copy of unfiled base; no home
 obj	31774	cert_sailing_chance_encounters_clam_pearl_1000	stay	-	high	noted copy of unfiled base; no home
-obj	3448	magic_logs_pyre	minigames/game_mortton	configs/mortton.obj	high	pyre logs; script game_mortton
+obj	3448	magic_logs_pyre	minigames/game_mortton	mortton.obj	high	pyre logs; script game_mortton
 obj	31777	cert_sailing_chance_encounters_clam_pearl_5000	stay	-	high	noted copy of unfiled base; no home
 obj	31780	cert_sailing_chance_encounters_clam_pearl_10000	stay	-	high	noted copy of unfiled base; no home
 obj	31783	cert_sailing_chance_encounters_clam_pearl_25000	stay	-	high	noted copy of unfiled base; no home
@@ -185,7 +185,7 @@ obj	31801	cert_sailing_chance_encounters_clam_pearl_2500000	stay	-	high	noted co
 obj	33075	cert_sailing_facility_bottle_empty	stay	-	high	noted copy of unfiled base; no home
 obj	32097	cert_sailing_paint_anglers	stay	-	high	noted copy of unfiled base; no home
 obj	32088	cert_sailing_paint_barracuda	stay	-	high	noted copy of unfiled base; no home
-loc	15660	war_strength_door_m	minigames/minigame_warriorsguild	configs/warriorsguild.loc	medium	stem war_strength; placed warriorsguild
+loc	15660	war_strength_door_m	minigames/minigame_warriorsguild	warriorsguild.loc	medium	stem war_strength; placed warriorsguild
 obj	32094	cert_sailing_paint_inky	stay	-	high	noted copy of unfiled base; no home
 obj	32111	cert_sailing_paint_merchants	stay	-	high	noted copy of unfiled base; no home
 obj	32100	cert_sailing_paint_salvors	stay	-	high	noted copy of unfiled base; no home
@@ -198,20 +198,20 @@ obj	20036	cert_samurai_hat	stay	-	high	noted copy of unfiled base; no home
 obj	20045	cert_samurai_legs	stay	-	high	noted copy of unfiled base; no home
 obj	20039	cert_samurai_top	stay	-	high	noted copy of unfiled base; no home
 obj	23319	cert_sandwich_lady_bottom	stay	-	high	noted copy of unfiled base; no home
-loc	10018	mourning_temple_stairs_top	quests/quest_mourningsendpartii	configs/quest_mourningsendpartii.loc	high	stem mourning; script mourningsendpartii
+loc	10018	mourning_temple_stairs_top	quests/quest_mourningsendpartii	quest_mourningsendpartii.loc	high	stem mourning; script mourningsendpartii
 obj	23313	cert_sandwich_lady_hat	stay	-	high	noted copy of unfiled base; no home
 obj	23316	cert_sandwich_lady_top	stay	-	high	noted copy of unfiled base; no home
-obj	10932	cert_sanfew_salve_1_dose	skill_herblore	configs/herblore.obj	medium	follows base herblore home
-obj	10930	cert_sanfew_salve_2_dose	skill_herblore	configs/herblore.obj	medium	follows base herblore home
-obj	10928	cert_sanfew_salve_3_dose	skill_herblore	configs/herblore.obj	medium	follows base herblore home
-obj	10926	cert_sanfew_salve_4_dose	skill_herblore	configs/herblore.obj	medium	follows base herblore home
+obj	10932	cert_sanfew_salve_1_dose	skill_herblore	herblore.obj	medium	follows base herblore home
+obj	10930	cert_sanfew_salve_2_dose	skill_herblore	herblore.obj	medium	follows base herblore home
+obj	10928	cert_sanfew_salve_3_dose	skill_herblore	herblore.obj	medium	follows base herblore home
+obj	10926	cert_sanfew_salve_4_dose	skill_herblore	herblore.obj	medium	follows base herblore home
 obj	1051	cert_santa_hat	stay	-	high	noted copy of unfiled base; no home
 obj	1608	cert_sapphire	stay	-	high	noted copy of unfiled base; no home
 obj	1657	cert_sapphire_necklace	stay	-	high	noted copy of unfiled base; no home
 obj	1638	cert_sapphire_ring	stay	-	high	noted copy of unfiled base; no home
 obj	13257	cert_saradomin_light	stay	-	high	noted copy of unfiled base; no home
 obj	326	cert_sardine	stay	-	high	noted copy of unfiled base; no home
-loc	40756	yewtree_update	skill_woodcutting	configs/woodcutting.loc	high	yew tree; skill_woodcutting script
+loc	40756	yewtree_update	skill_woodcutting	woodcutting.loc	high	yew tree; skill_woodcutting script
 obj	27647	cert_saturated_heart	stay	-	high	noted copy of unfiled base; no home
 obj	27898	cert_scaly_bluehide	stay	-	high	noted copy of unfiled base; no home
 obj	9701	cert_seaslug_torch	stay	-	high	noted copy of unfiled base; no home

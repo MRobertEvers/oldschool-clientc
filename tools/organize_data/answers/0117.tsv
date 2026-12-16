@@ -1,57 +1,57 @@
 type	id	name	home_folder	home_file	confidence	reason
-obj	24070	placeholder_prif_camorra_book	areas/area_prifddinas	configs/prifddinas.obj	medium	stem prif_
-obj	23942	placeholder_prif_clan_crystal_amlodd	areas/area_prifddinas	configs/prifddinas.obj	medium	stem prif_
-obj	23934	placeholder_prif_clan_crystal_cadarn	areas/area_prifddinas	configs/prifddinas.obj	medium	stem prif_
-obj	23936	placeholder_prif_clan_crystal_crwys	areas/area_prifddinas	configs/prifddinas.obj	medium	stem prif_
-obj	23940	placeholder_prif_clan_crystal_hefin	areas/area_prifddinas	configs/prifddinas.obj	medium	stem prif_
-obj	23930	placeholder_prif_clan_crystal_iorwerth	areas/area_prifddinas	configs/prifddinas.obj	medium	stem prif_
-obj	23928	placeholder_prif_clan_crystal_ithell	areas/area_prifddinas	configs/prifddinas.obj	medium	stem prif_
-obj	23938	placeholder_prif_clan_crystal_meilyr	areas/area_prifddinas	configs/prifddinas.obj	medium	stem prif_
-obj	23932	placeholder_prif_clan_crystal_trahaearn	areas/area_prifddinas	configs/prifddinas.obj	medium	stem prif_
-obj	24002	placeholder_prif_crystal_grail	areas/area_prifddinas	configs/prifddinas.obj	medium	stem prif_
-obj	23952	placeholder_prif_crystal_key	areas/area_prifddinas	configs/prifddinas.obj	medium	stem prif_
-obj	23963	placeholder_prif_crystal_shard	areas/area_prifddinas	configs/prifddinas.obj	medium	stem prif_
-obj	23965	placeholder_prif_crystal_shard_crushed	areas/area_prifddinas	configs/prifddinas.obj	medium	stem prif_
-obj	24066	placeholder_prif_ebrill_book	areas/area_prifddinas	configs/prifddinas.obj	medium	stem prif_
-obj	24005	placeholder_prif_elven_boots	areas/area_prifddinas	configs/prifddinas.obj	medium	stem prif_
-obj	24014	placeholder_prif_elven_clothes_bottoms_1	areas/area_prifddinas	configs/prifddinas.obj	medium	stem prif_
-obj	24020	placeholder_prif_elven_clothes_bottoms_2	areas/area_prifddinas	configs/prifddinas.obj	medium	stem prif_
-obj	24026	placeholder_prif_elven_clothes_bottoms_3	areas/area_prifddinas	configs/prifddinas.obj	medium	stem prif_
-obj	24011	placeholder_prif_elven_clothes_top_1	areas/area_prifddinas	configs/prifddinas.obj	medium	stem prif_
-obj	24017	placeholder_prif_elven_clothes_top_2	areas/area_prifddinas	configs/prifddinas.obj	medium	stem prif_
-obj	24023	placeholder_prif_elven_clothes_top_3	areas/area_prifddinas	configs/prifddinas.obj	medium	stem prif_
-obj	24029	placeholder_prif_elven_clothes_top_4	areas/area_prifddinas	configs/prifddinas.obj	medium	stem prif_
-obj	23950	placeholder_prif_elven_dawn	areas/area_prifddinas	configs/prifddinas.obj	medium	stem prif_
-obj	24008	placeholder_prif_elven_gloves	areas/area_prifddinas	configs/prifddinas.obj	medium	stem prif_
-obj	24072	placeholder_prif_gargoyle_book	areas/area_prifddinas	configs/prifddinas.obj	medium	stem prif_
-obj	24060	placeholder_prif_gollwyn_book	areas/area_prifddinas	configs/prifddinas.obj	medium	stem prif_
-obj	24058	placeholder_prif_hymn_scroll	areas/area_prifddinas	configs/prifddinas.obj	medium	stem prif_
-obj	24054	placeholder_prif_leprechaun_book	areas/area_prifddinas	configs/prifddinas.obj	medium	stem prif_
-obj	24076	placeholder_prif_mountain_book	areas/area_prifddinas	configs/prifddinas.obj	medium	stem prif_
-obj	24062	placeholder_prif_poem_scroll	areas/area_prifddinas	configs/prifddinas.obj	medium	stem prif_
-obj	24050	placeholder_prif_randas_book	areas/area_prifddinas	configs/prifddinas.obj	medium	stem prif_
-loc	58850	hemp_3	skill_farming	configs/farming.loc	high	farming patch loc; farming scripts
-obj	24530	placeholder_prif_seren_book	areas/area_prifddinas	configs/prifddinas.obj	medium	stem prif_
-obj	24064	placeholder_prif_soggy_book	areas/area_prifddinas	configs/prifddinas.obj	medium	stem prif_
-obj	23947	placeholder_prif_teleport_crystal	areas/area_prifddinas	configs/prifddinas.obj	medium	stem prif_
-obj	23961	placeholder_prif_teleport_seed	areas/area_prifddinas	configs/prifddinas.obj	medium	stem prif_
-obj	23955	placeholder_prif_tool_seed	areas/area_prifddinas	configs/prifddinas.obj	medium	stem prif_
-obj	25861	placeholder_prif_weapon_seed_enhanced	areas/area_prifddinas	configs/prifddinas.obj	medium	stem prif_
-obj	24074	placeholder_prif_zalcano_book	areas/area_prifddinas	configs/prifddinas.obj	medium	stem prif_
-obj	24068	placeholder_prif_zulrah_book	areas/area_prifddinas	configs/prifddinas.obj	medium	stem prif_
+obj	24070	placeholder_prif_camorra_book	areas/area_prifddinas	prifddinas.obj	medium	stem prif_
+obj	23942	placeholder_prif_clan_crystal_amlodd	areas/area_prifddinas	prifddinas.obj	medium	stem prif_
+obj	23934	placeholder_prif_clan_crystal_cadarn	areas/area_prifddinas	prifddinas.obj	medium	stem prif_
+obj	23936	placeholder_prif_clan_crystal_crwys	areas/area_prifddinas	prifddinas.obj	medium	stem prif_
+obj	23940	placeholder_prif_clan_crystal_hefin	areas/area_prifddinas	prifddinas.obj	medium	stem prif_
+obj	23930	placeholder_prif_clan_crystal_iorwerth	areas/area_prifddinas	prifddinas.obj	medium	stem prif_
+obj	23928	placeholder_prif_clan_crystal_ithell	areas/area_prifddinas	prifddinas.obj	medium	stem prif_
+obj	23938	placeholder_prif_clan_crystal_meilyr	areas/area_prifddinas	prifddinas.obj	medium	stem prif_
+obj	23932	placeholder_prif_clan_crystal_trahaearn	areas/area_prifddinas	prifddinas.obj	medium	stem prif_
+obj	24002	placeholder_prif_crystal_grail	areas/area_prifddinas	prifddinas.obj	medium	stem prif_
+obj	23952	placeholder_prif_crystal_key	areas/area_prifddinas	prifddinas.obj	medium	stem prif_
+obj	23963	placeholder_prif_crystal_shard	areas/area_prifddinas	prifddinas.obj	medium	stem prif_
+obj	23965	placeholder_prif_crystal_shard_crushed	areas/area_prifddinas	prifddinas.obj	medium	stem prif_
+obj	24066	placeholder_prif_ebrill_book	areas/area_prifddinas	prifddinas.obj	medium	stem prif_
+obj	24005	placeholder_prif_elven_boots	areas/area_prifddinas	prifddinas.obj	medium	stem prif_
+obj	24014	placeholder_prif_elven_clothes_bottoms_1	areas/area_prifddinas	prifddinas.obj	medium	stem prif_
+obj	24020	placeholder_prif_elven_clothes_bottoms_2	areas/area_prifddinas	prifddinas.obj	medium	stem prif_
+obj	24026	placeholder_prif_elven_clothes_bottoms_3	areas/area_prifddinas	prifddinas.obj	medium	stem prif_
+obj	24011	placeholder_prif_elven_clothes_top_1	areas/area_prifddinas	prifddinas.obj	medium	stem prif_
+obj	24017	placeholder_prif_elven_clothes_top_2	areas/area_prifddinas	prifddinas.obj	medium	stem prif_
+obj	24023	placeholder_prif_elven_clothes_top_3	areas/area_prifddinas	prifddinas.obj	medium	stem prif_
+obj	24029	placeholder_prif_elven_clothes_top_4	areas/area_prifddinas	prifddinas.obj	medium	stem prif_
+obj	23950	placeholder_prif_elven_dawn	areas/area_prifddinas	prifddinas.obj	medium	stem prif_
+obj	24008	placeholder_prif_elven_gloves	areas/area_prifddinas	prifddinas.obj	medium	stem prif_
+obj	24072	placeholder_prif_gargoyle_book	areas/area_prifddinas	prifddinas.obj	medium	stem prif_
+obj	24060	placeholder_prif_gollwyn_book	areas/area_prifddinas	prifddinas.obj	medium	stem prif_
+obj	24058	placeholder_prif_hymn_scroll	areas/area_prifddinas	prifddinas.obj	medium	stem prif_
+obj	24054	placeholder_prif_leprechaun_book	areas/area_prifddinas	prifddinas.obj	medium	stem prif_
+obj	24076	placeholder_prif_mountain_book	areas/area_prifddinas	prifddinas.obj	medium	stem prif_
+obj	24062	placeholder_prif_poem_scroll	areas/area_prifddinas	prifddinas.obj	medium	stem prif_
+obj	24050	placeholder_prif_randas_book	areas/area_prifddinas	prifddinas.obj	medium	stem prif_
+loc	58850	hemp_3	skill_farming	farming.loc	high	farming patch loc; farming scripts
+obj	24530	placeholder_prif_seren_book	areas/area_prifddinas	prifddinas.obj	medium	stem prif_
+obj	24064	placeholder_prif_soggy_book	areas/area_prifddinas	prifddinas.obj	medium	stem prif_
+obj	23947	placeholder_prif_teleport_crystal	areas/area_prifddinas	prifddinas.obj	medium	stem prif_
+obj	23961	placeholder_prif_teleport_seed	areas/area_prifddinas	prifddinas.obj	medium	stem prif_
+obj	23955	placeholder_prif_tool_seed	areas/area_prifddinas	prifddinas.obj	medium	stem prif_
+obj	25861	placeholder_prif_weapon_seed_enhanced	areas/area_prifddinas	prifddinas.obj	medium	stem prif_
+obj	24074	placeholder_prif_zalcano_book	areas/area_prifddinas	prifddinas.obj	medium	stem prif_
+obj	24068	placeholder_prif_zulrah_book	areas/area_prifddinas	prifddinas.obj	medium	stem prif_
 obj	15288	placeholder_primepet	stay	-	high	placeholder; base home unknown
 obj	14027	placeholder_primordial_boots	stay	-	high	placeholder; base home unknown
 obj	14023	placeholder_primordial_crystal	stay	-	high	placeholder; base home unknown
-obj	17056	placeholder_princeskey	quests/quest_prince	configs/quest_prince.obj	medium	Prince Ali key item
+obj	17056	placeholder_princeskey	quests/quest_prince	quest_prince.obj	medium	Prince Ali key item
 obj	29951	placeholder_principum_red	stay	-	high	placeholder; base home unknown
 obj	24586	placeholder_promissory_note_lootingbag	stay	-	high	placeholder; base home unknown
 obj	24588	placeholder_promissory_note_runepouch	stay	-	high	placeholder; base home unknown
-obj	34472	placeholder_pug_black_object	quests/quest_ruffsituation	configs/quest_ruffsituation.obj	low	adoptable pug pet objects
-obj	34544	placeholder_pug_black_puppy_object	quests/quest_ruffsituation	configs/quest_ruffsituation.obj	low	adoptable pug pet objects
-obj	34470	placeholder_pug_brown_object	quests/quest_ruffsituation	configs/quest_ruffsituation.obj	low	adoptable pug pet objects
-obj	34542	placeholder_pug_brown_puppy_object	quests/quest_ruffsituation	configs/quest_ruffsituation.obj	low	adoptable pug pet objects
-obj	34468	placeholder_pug_fawn_object	quests/quest_ruffsituation	configs/quest_ruffsituation.obj	low	adoptable pug pet objects
-obj	34540	placeholder_pug_fawn_puppy_object	quests/quest_ruffsituation	configs/quest_ruffsituation.obj	low	adoptable pug pet objects
+obj	34472	placeholder_pug_black_object	quests/quest_ruffsituation	quest_ruffsituation.obj	low	adoptable pug pet objects
+obj	34544	placeholder_pug_black_puppy_object	quests/quest_ruffsituation	quest_ruffsituation.obj	low	adoptable pug pet objects
+obj	34470	placeholder_pug_brown_object	quests/quest_ruffsituation	quest_ruffsituation.obj	low	adoptable pug pet objects
+obj	34542	placeholder_pug_brown_puppy_object	quests/quest_ruffsituation	quest_ruffsituation.obj	low	adoptable pug pet objects
+obj	34468	placeholder_pug_fawn_object	quests/quest_ruffsituation	quest_ruffsituation.obj	low	adoptable pug pet objects
+obj	34540	placeholder_pug_fawn_puppy_object	quests/quest_ruffsituation	quest_ruffsituation.obj	low	adoptable pug pet objects
 obj	33672	placeholder_pulsating_maggot_egg	stay	-	high	placeholder; base home unknown
 obj	18942	placeholder_pumpkin	stay	-	medium	generic pumpkin; base unknown
 obj	30784	placeholder_purifying_sigil_left	stay	-	high	placeholder; base home unknown
@@ -63,195 +63,195 @@ obj	30790	placeholder_purifying_sigil_top	stay	-	high	placeholder; base home unk
 obj	14382	placeholder_purple_cape	stay	-	high	placeholder; base home unknown
 obj	14391	placeholder_purple_partyhat	stay	-	high	placeholder; base home unknown
 obj	16294	placeholder_purpledye	stay	-	high	placeholder; base home unknown
-obj	27078	placeholder_pvpa_arena_wristbands_broken	minigames/game_pvparena	configs/pvparena.obj	medium	stem pvpa_ PvP arena
-varp	1516	varp_total_kalphite_kills	interface_collection	configs/collection.varp	low	kill count; collection scripts
-obj	27079	placeholder_pvpa_arena_wristbands_i_broken	minigames/game_pvparena	configs/pvparena.obj	medium	stem pvpa_ PvP arena
-obj	27102	placeholder_pvpa_armadyl_armour_kit	minigames/game_pvparena	configs/pvparena.obj	medium	stem pvpa_ PvP arena
-obj	27106	placeholder_pvpa_bandos_armour_kit	minigames/game_pvparena	configs/pvparena.obj	medium	stem pvpa_ PvP arena
-obj	27138	placeholder_pvpa_berzerker_ring	minigames/game_pvparena	configs/pvparena.obj	medium	stem pvpa_ PvP arena
-obj	27139	placeholder_pvpa_black_mask	minigames/game_pvparena	configs/pvparena.obj	medium	stem pvpa_ PvP arena
-obj	27074	placeholder_pvpa_calamity_breeches_broken	minigames/game_pvparena	configs/pvparena.obj	medium	stem pvpa_ PvP arena
-obj	27071	placeholder_pvpa_calamity_chest_broken	minigames/game_pvparena	configs/pvparena.obj	medium	stem pvpa_ PvP arena
-obj	27077	placeholder_pvpa_centurion_cuirass_broken	minigames/game_pvparena	configs/pvparena.obj	medium	stem pvpa_ PvP arena
-obj	27122	placeholder_pvpa_dagonhai_robes_kit	minigames/game_pvparena	configs/pvparena.obj	medium	stem pvpa_ PvP arena
-obj	27092	placeholder_pvpa_dragon_claws_kit	minigames/game_pvparena	configs/pvparena.obj	medium	stem pvpa_ PvP arena
-obj	27094	placeholder_pvpa_dragon_warhammer_kit	minigames/game_pvparena	configs/pvparena.obj	medium	stem pvpa_ PvP arena
-obj	27099	placeholder_pvpa_elder_maul_kit	minigames/game_pvparena	configs/pvparena.obj	medium	stem pvpa_ PvP arena
-obj	27114	placeholder_pvpa_elderchaos_robes_kit	minigames/game_pvparena	configs/pvparena.obj	medium	stem pvpa_ PvP arena
-obj	27076	placeholder_pvpa_elite_calamity_breeches_broken	minigames/game_pvparena	configs/pvparena.obj	medium	stem pvpa_ PvP arena
-obj	27073	placeholder_pvpa_elite_calamity_chest_broken	minigames/game_pvparena	configs/pvparena.obj	medium	stem pvpa_ PvP arena
-obj	27067	placeholder_pvpa_granite_ring	minigames/game_pvparena	configs/pvparena.obj	medium	stem pvpa_ PvP arena
-obj	27096	placeholder_pvpa_heavy_ballista_kit	minigames/game_pvparena	configs/pvparena.obj	medium	stem pvpa_ PvP arena
-obj	27133	placeholder_pvpa_heavy_ring	minigames/game_pvparena	configs/pvparena.obj	medium	stem pvpa_ PvP arena
-obj	27091	placeholder_pvpa_imbuing_scroll	minigames/game_pvparena	configs/pvparena.obj	medium	stem pvpa_ PvP arena
-obj	27082	placeholder_pvpa_koriffs_coif_broken	minigames/game_pvparena	configs/pvparena.obj	medium	stem pvpa_ PvP arena
-obj	27081	placeholder_pvpa_koriffs_cowl_broken	minigames/game_pvparena	configs/pvparena.obj	medium	stem pvpa_ PvP arena
-obj	27080	placeholder_pvpa_koriffs_headband_broken	minigames/game_pvparena	configs/pvparena.obj	medium	stem pvpa_ PvP arena
-obj	33444	placeholder_pvpa_league_6_slayer_helm1_i	minigames/game_pvparena	configs/pvparena.obj	medium	stem pvpa_ PvP arena
-obj	33450	placeholder_pvpa_league_6_slayer_helm2_i	minigames/game_pvparena	configs/pvparena.obj	medium	stem pvpa_ PvP arena
-obj	27069	placeholder_pvpa_maomas_full_helm_broken	minigames/game_pvparena	configs/pvparena.obj	medium	stem pvpa_ PvP arena
-obj	27070	placeholder_pvpa_maomas_great_helm_broken	minigames/game_pvparena	configs/pvparena.obj	medium	stem pvpa_ PvP arena
-obj	27068	placeholder_pvpa_maomas_med_helm_broken	minigames/game_pvparena	configs/pvparena.obj	medium	stem pvpa_ PvP arena
-obj	27136	placeholder_pvpa_ranger_ring	minigames/game_pvparena	configs/pvparena.obj	medium	stem pvpa_ PvP arena
-obj	27132	placeholder_pvpa_rotg	minigames/game_pvparena	configs/pvparena.obj	medium	stem pvpa_ PvP arena
-obj	27083	placeholder_pvpa_saikas_hood_broken	minigames/game_pvparena	configs/pvparena.obj	medium	stem pvpa_ PvP arena
-obj	27085	placeholder_pvpa_saikas_shroud_broken	minigames/game_pvparena	configs/pvparena.obj	medium	stem pvpa_ PvP arena
-obj	27084	placeholder_pvpa_saikas_veil_broken	minigames/game_pvparena	configs/pvparena.obj	medium	stem pvpa_ PvP arena
-obj	27131	placeholder_pvpa_salve_amulet	minigames/game_pvparena	configs/pvparena.obj	medium	stem pvpa_ PvP arena
-obj	25916	dragonhunter_xbow_vorkath	skill_combat	configs/combat.obj	medium	crossbow weapon variant
-obj	27140	placeholder_pvpa_salve_amulet_e	minigames/game_pvparena	configs/pvparena.obj	medium	stem pvpa_ PvP arena
-obj	27135	placeholder_pvpa_seer_ring	minigames/game_pvparena	configs/pvparena.obj	medium	stem pvpa_ PvP arena
-obj	27134	placeholder_pvpa_sharp_ring	minigames/game_pvparena	configs/pvparena.obj	medium	stem pvpa_ PvP arena
-obj	27056	placeholder_pvpa_slayer_helm_i	minigames/game_pvparena	configs/pvparena.obj	medium	stem pvpa_ PvP arena
-obj	29823	placeholder_pvpa_slayer_helm_i_araxyte	minigames/game_pvparena	configs/pvparena.obj	medium	stem pvpa_ PvP arena
-obj	27057	placeholder_pvpa_slayer_helm_i_black	minigames/game_pvparena	configs/pvparena.obj	medium	stem pvpa_ PvP arena
-obj	27058	placeholder_pvpa_slayer_helm_i_green	minigames/game_pvparena	configs/pvparena.obj	medium	stem pvpa_ PvP arena
-obj	33073	placeholder_pvpa_slayer_helm_i_hooded	minigames/game_pvparena	configs/pvparena.obj	medium	stem pvpa_ PvP arena
-obj	27062	placeholder_pvpa_slayer_helm_i_hydra	minigames/game_pvparena	configs/pvparena.obj	medium	stem pvpa_ PvP arena
-obj	27064	placeholder_pvpa_slayer_helm_i_jad	minigames/game_pvparena	configs/pvparena.obj	medium	stem pvpa_ PvP arena
-obj	27060	placeholder_pvpa_slayer_helm_i_purple	minigames/game_pvparena	configs/pvparena.obj	medium	stem pvpa_ PvP arena
-obj	27059	placeholder_pvpa_slayer_helm_i_red	minigames/game_pvparena	configs/pvparena.obj	medium	stem pvpa_ PvP arena
-obj	27061	placeholder_pvpa_slayer_helm_i_turquoise	minigames/game_pvparena	configs/pvparena.obj	medium	stem pvpa_ PvP arena
-obj	27063	placeholder_pvpa_slayer_helm_i_twisted	minigames/game_pvparena	configs/pvparena.obj	medium	stem pvpa_ PvP arena
-obj	27065	placeholder_pvpa_slayer_helm_i_verzik	minigames/game_pvparena	configs/pvparena.obj	medium	stem pvpa_ PvP arena
-obj	27066	placeholder_pvpa_slayer_helm_i_zuk	minigames/game_pvparena	configs/pvparena.obj	medium	stem pvpa_ PvP arena
-obj	27075	placeholder_pvpa_superior_calamity_breeches_broken	minigames/game_pvparena	configs/pvparena.obj	medium	stem pvpa_ PvP arena
-obj	27072	placeholder_pvpa_superior_calamity_chest_broken	minigames/game_pvparena	configs/pvparena.obj	medium	stem pvpa_ PvP arena
-obj	27137	placeholder_pvpa_warrior_ring	minigames/game_pvparena	configs/pvparena.obj	medium	stem pvpa_ PvP arena
-obj	27129	placeholder_pvpa_zenyte_ring_enchanted	minigames/game_pvparena	configs/pvparena.obj	medium	stem pvpa_ PvP arena
-obj	27130	placeholder_pvpa_zenyte_ring_enchanted_recoil	minigames/game_pvparena	configs/pvparena.obj	medium	stem pvpa_ PvP arena
-obj	34642	placeholder_pvptut_fabric	minigames/minigame_pvptutorial	configs/pvptutorial.obj	high	stem pvptut_
-obj	34645	placeholder_pvptut_reward_voucher	minigames/minigame_pvptutorial	configs/pvptutorial.obj	high	stem pvptut_
-obj	20711	placeholder_pyromancer_boots	minigames/minigame_wintertodt	configs/wintertodt.obj	high	pyromancer outfit; Wintertodt
-obj	20707	placeholder_pyromancer_bottom	minigames/minigame_wintertodt	configs/wintertodt.obj	high	pyromancer outfit; Wintertodt
-obj	20713	placeholder_pyromancer_gloves	minigames/minigame_wintertodt	configs/wintertodt.obj	high	pyromancer outfit; Wintertodt
-obj	20709	placeholder_pyromancer_hood	minigames/minigame_wintertodt	configs/wintertodt.obj	high	pyromancer outfit; Wintertodt
-obj	20705	placeholder_pyromancer_top	minigames/minigame_wintertodt	configs/wintertodt.obj	high	pyromancer outfit; Wintertodt
+obj	27078	placeholder_pvpa_arena_wristbands_broken	minigames/game_pvparena	pvparena.obj	medium	stem pvpa_ PvP arena
+varp	1516	varp_total_kalphite_kills	interface_collection	collection.varp	low	kill count; collection scripts
+obj	27079	placeholder_pvpa_arena_wristbands_i_broken	minigames/game_pvparena	pvparena.obj	medium	stem pvpa_ PvP arena
+obj	27102	placeholder_pvpa_armadyl_armour_kit	minigames/game_pvparena	pvparena.obj	medium	stem pvpa_ PvP arena
+obj	27106	placeholder_pvpa_bandos_armour_kit	minigames/game_pvparena	pvparena.obj	medium	stem pvpa_ PvP arena
+obj	27138	placeholder_pvpa_berzerker_ring	minigames/game_pvparena	pvparena.obj	medium	stem pvpa_ PvP arena
+obj	27139	placeholder_pvpa_black_mask	minigames/game_pvparena	pvparena.obj	medium	stem pvpa_ PvP arena
+obj	27074	placeholder_pvpa_calamity_breeches_broken	minigames/game_pvparena	pvparena.obj	medium	stem pvpa_ PvP arena
+obj	27071	placeholder_pvpa_calamity_chest_broken	minigames/game_pvparena	pvparena.obj	medium	stem pvpa_ PvP arena
+obj	27077	placeholder_pvpa_centurion_cuirass_broken	minigames/game_pvparena	pvparena.obj	medium	stem pvpa_ PvP arena
+obj	27122	placeholder_pvpa_dagonhai_robes_kit	minigames/game_pvparena	pvparena.obj	medium	stem pvpa_ PvP arena
+obj	27092	placeholder_pvpa_dragon_claws_kit	minigames/game_pvparena	pvparena.obj	medium	stem pvpa_ PvP arena
+obj	27094	placeholder_pvpa_dragon_warhammer_kit	minigames/game_pvparena	pvparena.obj	medium	stem pvpa_ PvP arena
+obj	27099	placeholder_pvpa_elder_maul_kit	minigames/game_pvparena	pvparena.obj	medium	stem pvpa_ PvP arena
+obj	27114	placeholder_pvpa_elderchaos_robes_kit	minigames/game_pvparena	pvparena.obj	medium	stem pvpa_ PvP arena
+obj	27076	placeholder_pvpa_elite_calamity_breeches_broken	minigames/game_pvparena	pvparena.obj	medium	stem pvpa_ PvP arena
+obj	27073	placeholder_pvpa_elite_calamity_chest_broken	minigames/game_pvparena	pvparena.obj	medium	stem pvpa_ PvP arena
+obj	27067	placeholder_pvpa_granite_ring	minigames/game_pvparena	pvparena.obj	medium	stem pvpa_ PvP arena
+obj	27096	placeholder_pvpa_heavy_ballista_kit	minigames/game_pvparena	pvparena.obj	medium	stem pvpa_ PvP arena
+obj	27133	placeholder_pvpa_heavy_ring	minigames/game_pvparena	pvparena.obj	medium	stem pvpa_ PvP arena
+obj	27091	placeholder_pvpa_imbuing_scroll	minigames/game_pvparena	pvparena.obj	medium	stem pvpa_ PvP arena
+obj	27082	placeholder_pvpa_koriffs_coif_broken	minigames/game_pvparena	pvparena.obj	medium	stem pvpa_ PvP arena
+obj	27081	placeholder_pvpa_koriffs_cowl_broken	minigames/game_pvparena	pvparena.obj	medium	stem pvpa_ PvP arena
+obj	27080	placeholder_pvpa_koriffs_headband_broken	minigames/game_pvparena	pvparena.obj	medium	stem pvpa_ PvP arena
+obj	33444	placeholder_pvpa_league_6_slayer_helm1_i	minigames/game_pvparena	pvparena.obj	medium	stem pvpa_ PvP arena
+obj	33450	placeholder_pvpa_league_6_slayer_helm2_i	minigames/game_pvparena	pvparena.obj	medium	stem pvpa_ PvP arena
+obj	27069	placeholder_pvpa_maomas_full_helm_broken	minigames/game_pvparena	pvparena.obj	medium	stem pvpa_ PvP arena
+obj	27070	placeholder_pvpa_maomas_great_helm_broken	minigames/game_pvparena	pvparena.obj	medium	stem pvpa_ PvP arena
+obj	27068	placeholder_pvpa_maomas_med_helm_broken	minigames/game_pvparena	pvparena.obj	medium	stem pvpa_ PvP arena
+obj	27136	placeholder_pvpa_ranger_ring	minigames/game_pvparena	pvparena.obj	medium	stem pvpa_ PvP arena
+obj	27132	placeholder_pvpa_rotg	minigames/game_pvparena	pvparena.obj	medium	stem pvpa_ PvP arena
+obj	27083	placeholder_pvpa_saikas_hood_broken	minigames/game_pvparena	pvparena.obj	medium	stem pvpa_ PvP arena
+obj	27085	placeholder_pvpa_saikas_shroud_broken	minigames/game_pvparena	pvparena.obj	medium	stem pvpa_ PvP arena
+obj	27084	placeholder_pvpa_saikas_veil_broken	minigames/game_pvparena	pvparena.obj	medium	stem pvpa_ PvP arena
+obj	27131	placeholder_pvpa_salve_amulet	minigames/game_pvparena	pvparena.obj	medium	stem pvpa_ PvP arena
+obj	25916	dragonhunter_xbow_vorkath	skill_combat	combat.obj	medium	crossbow weapon variant
+obj	27140	placeholder_pvpa_salve_amulet_e	minigames/game_pvparena	pvparena.obj	medium	stem pvpa_ PvP arena
+obj	27135	placeholder_pvpa_seer_ring	minigames/game_pvparena	pvparena.obj	medium	stem pvpa_ PvP arena
+obj	27134	placeholder_pvpa_sharp_ring	minigames/game_pvparena	pvparena.obj	medium	stem pvpa_ PvP arena
+obj	27056	placeholder_pvpa_slayer_helm_i	minigames/game_pvparena	pvparena.obj	medium	stem pvpa_ PvP arena
+obj	29823	placeholder_pvpa_slayer_helm_i_araxyte	minigames/game_pvparena	pvparena.obj	medium	stem pvpa_ PvP arena
+obj	27057	placeholder_pvpa_slayer_helm_i_black	minigames/game_pvparena	pvparena.obj	medium	stem pvpa_ PvP arena
+obj	27058	placeholder_pvpa_slayer_helm_i_green	minigames/game_pvparena	pvparena.obj	medium	stem pvpa_ PvP arena
+obj	33073	placeholder_pvpa_slayer_helm_i_hooded	minigames/game_pvparena	pvparena.obj	medium	stem pvpa_ PvP arena
+obj	27062	placeholder_pvpa_slayer_helm_i_hydra	minigames/game_pvparena	pvparena.obj	medium	stem pvpa_ PvP arena
+obj	27064	placeholder_pvpa_slayer_helm_i_jad	minigames/game_pvparena	pvparena.obj	medium	stem pvpa_ PvP arena
+obj	27060	placeholder_pvpa_slayer_helm_i_purple	minigames/game_pvparena	pvparena.obj	medium	stem pvpa_ PvP arena
+obj	27059	placeholder_pvpa_slayer_helm_i_red	minigames/game_pvparena	pvparena.obj	medium	stem pvpa_ PvP arena
+obj	27061	placeholder_pvpa_slayer_helm_i_turquoise	minigames/game_pvparena	pvparena.obj	medium	stem pvpa_ PvP arena
+obj	27063	placeholder_pvpa_slayer_helm_i_twisted	minigames/game_pvparena	pvparena.obj	medium	stem pvpa_ PvP arena
+obj	27065	placeholder_pvpa_slayer_helm_i_verzik	minigames/game_pvparena	pvparena.obj	medium	stem pvpa_ PvP arena
+obj	27066	placeholder_pvpa_slayer_helm_i_zuk	minigames/game_pvparena	pvparena.obj	medium	stem pvpa_ PvP arena
+obj	27075	placeholder_pvpa_superior_calamity_breeches_broken	minigames/game_pvparena	pvparena.obj	medium	stem pvpa_ PvP arena
+obj	27072	placeholder_pvpa_superior_calamity_chest_broken	minigames/game_pvparena	pvparena.obj	medium	stem pvpa_ PvP arena
+obj	27137	placeholder_pvpa_warrior_ring	minigames/game_pvparena	pvparena.obj	medium	stem pvpa_ PvP arena
+obj	27129	placeholder_pvpa_zenyte_ring_enchanted	minigames/game_pvparena	pvparena.obj	medium	stem pvpa_ PvP arena
+obj	27130	placeholder_pvpa_zenyte_ring_enchanted_recoil	minigames/game_pvparena	pvparena.obj	medium	stem pvpa_ PvP arena
+obj	34642	placeholder_pvptut_fabric	minigames/minigame_pvptutorial	pvptutorial.obj	high	stem pvptut_
+obj	34645	placeholder_pvptut_reward_voucher	minigames/minigame_pvptutorial	pvptutorial.obj	high	stem pvptut_
+obj	20711	placeholder_pyromancer_boots	minigames/minigame_wintertodt	wintertodt.obj	high	pyromancer outfit; Wintertodt
+obj	20707	placeholder_pyromancer_bottom	minigames/minigame_wintertodt	wintertodt.obj	high	pyromancer outfit; Wintertodt
+obj	20713	placeholder_pyromancer_gloves	minigames/minigame_wintertodt	wintertodt.obj	high	pyromancer outfit; Wintertodt
+obj	20709	placeholder_pyromancer_hood	minigames/minigame_wintertodt	wintertodt.obj	high	pyromancer outfit; Wintertodt
+obj	20705	placeholder_pyromancer_top	minigames/minigame_wintertodt	wintertodt.obj	high	pyromancer outfit; Wintertodt
 obj	17868	placeholder_qip_soa_arravshield_complete	stay	-	high	placeholder; base home unknown
 obj	17872	placeholder_qip_soa_newspaper1	stay	-	high	placeholder; base home unknown
 obj	17873	placeholder_qip_soa_newspaper2	stay	-	high	placeholder; base home unknown
-obj	17096	placeholder_qip_watchtower_scroll	quests/quest_itwatchtower	configs/quest_itwatchtower.obj	medium	watchtower quest item
-obj	16689	placeholder_quest_lunar_magic_bar	quests/quest_lunardiplomacy	configs/lunardiplomacy.obj	medium	lunar quest magic bar/ore
-loc	46660	ghorrock_metal_gate_padlock_closed	areas/area_ghorrock_prison	configs/ghorrock_prison.loc	medium	stem ghorrock; gate
-obj	16688	placeholder_quest_lunar_magic_ore	quests/quest_lunardiplomacy	configs/lunardiplomacy.obj	medium	lunar quest magic bar/ore
+obj	17096	placeholder_qip_watchtower_scroll	quests/quest_itwatchtower	quest_itwatchtower.obj	medium	watchtower quest item
+obj	16689	placeholder_quest_lunar_magic_bar	quests/quest_lunardiplomacy	lunardiplomacy.obj	medium	lunar quest magic bar/ore
+loc	46660	ghorrock_metal_gate_padlock_closed	areas/area_ghorrock_prison	ghorrock_prison.loc	medium	stem ghorrock; gate
+obj	16688	placeholder_quest_lunar_magic_ore	quests/quest_lunardiplomacy	lunardiplomacy.obj	medium	lunar quest magic bar/ore
 obj	28963	placeholder_quetzalpet	stay	-	high	placeholder; base home unknown
 obj	30780	placeholder_radiant_oathplate_chest	stay	-	high	placeholder; base home unknown
 obj	30778	placeholder_radiant_oathplate_helm	stay	-	high	placeholder; base home unknown
 obj	30782	placeholder_radiant_oathplate_legs	stay	-	high	placeholder; base home unknown
 obj	19688	placeholder_raedwald_helm	stay	-	high	placeholder; base home unknown
-obj	34967	placeholder_rag3_bone_angry_giant_rat	quests/quest_ragandboneman	configs/ragandboneman.obj	high	stem rag_/rag3_ bones
-obj	34969	placeholder_rag3_bone_ankou	quests/quest_ragandboneman	configs/ragandboneman.obj	high	stem rag_/rag3_ bones
-obj	34971	placeholder_rag3_bone_armoured_zombie	quests/quest_ragandboneman	configs/ragandboneman.obj	high	stem rag_/rag3_ bones
-obj	34973	placeholder_rag3_bone_aviansie	quests/quest_ragandboneman	configs/ragandboneman.obj	high	stem rag_/rag3_ bones
-obj	34975	placeholder_rag3_bone_blue_dragon	quests/quest_ragandboneman	configs/ragandboneman.obj	high	stem rag_/rag3_ bones
-obj	34977	placeholder_rag3_bone_boar	quests/quest_ragandboneman	configs/ragandboneman.obj	high	stem rag_/rag3_ bones
-obj	34979	placeholder_rag3_bone_catablepon	quests/quest_ragandboneman	configs/ragandboneman.obj	high	stem rag_/rag3_ bones
-obj	34981	placeholder_rag3_bone_cave_horror	quests/quest_ragandboneman	configs/ragandboneman.obj	high	stem rag_/rag3_ bones
-obj	34983	placeholder_rag3_bone_chicken	quests/quest_ragandboneman	configs/ragandboneman.obj	high	stem rag_/rag3_ bones
-obj	34985	placeholder_rag3_bone_colonel_radick	quests/quest_ragandboneman	configs/ragandboneman.obj	high	stem rag_/rag3_ bones
-obj	34987	placeholder_rag3_bone_cow	quests/quest_ragandboneman	configs/ragandboneman.obj	high	stem rag_/rag3_ bones
-obj	34989	placeholder_rag3_bone_crawling_hand	quests/quest_ragandboneman	configs/ragandboneman.obj	high	stem rag_/rag3_ bones
-obj	34991	placeholder_rag3_bone_crocodile	quests/quest_ragandboneman	configs/ragandboneman.obj	high	stem rag_/rag3_ bones
-obj	34993	placeholder_rag3_bone_cyclops	quests/quest_ragandboneman	configs/ragandboneman.obj	high	stem rag_/rag3_ bones
-obj	34995	placeholder_rag3_bone_druid	quests/quest_ragandboneman	configs/ragandboneman.obj	high	stem rag_/rag3_ bones
-obj	34997	placeholder_rag3_bone_fox	quests/quest_ragandboneman	configs/ragandboneman.obj	high	stem rag_/rag3_ bones
-obj	34999	placeholder_rag3_bone_frogeel	quests/quest_ragandboneman	configs/ragandboneman.obj	high	stem rag_/rag3_ bones
-obj	35001	placeholder_rag3_bone_gnome_child	quests/quest_ragandboneman	configs/ragandboneman.obj	high	stem rag_/rag3_ bones
-obj	35003	placeholder_rag3_bone_goat	quests/quest_ragandboneman	configs/ragandboneman.obj	high	stem rag_/rag3_ bones
-obj	35005	placeholder_rag3_bone_hill_giant	quests/quest_ragandboneman	configs/ragandboneman.obj	high	stem rag_/rag3_ bones
-obj	35007	placeholder_rag3_bone_infernal_mage	quests/quest_ragandboneman	configs/ragandboneman.obj	high	stem rag_/rag3_ bones
-obj	35009	placeholder_rag3_bone_lizardman	quests/quest_ragandboneman	configs/ragandboneman.obj	high	stem rag_/rag3_ bones
-obj	35011	placeholder_rag3_bone_lynx	quests/quest_ragandboneman	configs/ragandboneman.obj	high	stem rag_/rag3_ bones
-obj	35013	placeholder_rag3_bone_minotaur	quests/quest_ragandboneman	configs/ragandboneman.obj	high	stem rag_/rag3_ bones
-obj	35015	placeholder_rag3_bone_ork	quests/quest_ragandboneman	configs/ragandboneman.obj	high	stem rag_/rag3_ bones
-obj	35017	placeholder_rag3_bone_sorebones	quests/quest_ragandboneman	configs/ragandboneman.obj	high	stem rag_/rag3_ bones
-obj	35019	placeholder_rag3_bone_tortoise	quests/quest_ragandboneman	configs/ragandboneman.obj	high	stem rag_/rag3_ bones
-loc	8512	yew_tree_fullygrown_1	skill_farming	configs/farming.loc	high	farming patch loc; farming scripts
-obj	35021	placeholder_rag3_bone_turoth	quests/quest_ragandboneman	configs/ragandboneman.obj	high	stem rag_/rag3_ bones
-obj	35023	placeholder_rag3_bone_ugthanki	quests/quest_ragandboneman	configs/ragandboneman.obj	high	stem rag_/rag3_ bones
-obj	35025	placeholder_rag3_bone_wallasalki	quests/quest_ragandboneman	configs/ragandboneman.obj	high	stem rag_/rag3_ bones
-obj	34847	placeholder_rag3_bonepot_angry_giant_rat	quests/quest_ragandboneman	configs/ragandboneman.obj	high	stem rag_/rag3_ bones
-obj	34849	placeholder_rag3_bonepot_ankou	quests/quest_ragandboneman	configs/ragandboneman.obj	high	stem rag_/rag3_ bones
-obj	34851	placeholder_rag3_bonepot_armoured_zombie	quests/quest_ragandboneman	configs/ragandboneman.obj	high	stem rag_/rag3_ bones
-obj	34853	placeholder_rag3_bonepot_aviansie	quests/quest_ragandboneman	configs/ragandboneman.obj	high	stem rag_/rag3_ bones
-obj	34855	placeholder_rag3_bonepot_blue_dragon	quests/quest_ragandboneman	configs/ragandboneman.obj	high	stem rag_/rag3_ bones
-obj	34857	placeholder_rag3_bonepot_boar	quests/quest_ragandboneman	configs/ragandboneman.obj	high	stem rag_/rag3_ bones
-obj	34859	placeholder_rag3_bonepot_catablepon	quests/quest_ragandboneman	configs/ragandboneman.obj	high	stem rag_/rag3_ bones
-obj	34861	placeholder_rag3_bonepot_cave_horror	quests/quest_ragandboneman	configs/ragandboneman.obj	high	stem rag_/rag3_ bones
-obj	34863	placeholder_rag3_bonepot_chicken	quests/quest_ragandboneman	configs/ragandboneman.obj	high	stem rag_/rag3_ bones
-obj	34865	placeholder_rag3_bonepot_colonel_radick	quests/quest_ragandboneman	configs/ragandboneman.obj	high	stem rag_/rag3_ bones
-obj	34867	placeholder_rag3_bonepot_cow	quests/quest_ragandboneman	configs/ragandboneman.obj	high	stem rag_/rag3_ bones
-obj	34869	placeholder_rag3_bonepot_crawling_hand	quests/quest_ragandboneman	configs/ragandboneman.obj	high	stem rag_/rag3_ bones
-obj	34871	placeholder_rag3_bonepot_crocodile	quests/quest_ragandboneman	configs/ragandboneman.obj	high	stem rag_/rag3_ bones
-obj	34873	placeholder_rag3_bonepot_cyclops	quests/quest_ragandboneman	configs/ragandboneman.obj	high	stem rag_/rag3_ bones
-obj	34875	placeholder_rag3_bonepot_druid	quests/quest_ragandboneman	configs/ragandboneman.obj	high	stem rag_/rag3_ bones
-obj	34877	placeholder_rag3_bonepot_fox	quests/quest_ragandboneman	configs/ragandboneman.obj	high	stem rag_/rag3_ bones
-obj	34879	placeholder_rag3_bonepot_frogeel	quests/quest_ragandboneman	configs/ragandboneman.obj	high	stem rag_/rag3_ bones
-obj	34881	placeholder_rag3_bonepot_gnome_child	quests/quest_ragandboneman	configs/ragandboneman.obj	high	stem rag_/rag3_ bones
-obj	34883	placeholder_rag3_bonepot_goat	quests/quest_ragandboneman	configs/ragandboneman.obj	high	stem rag_/rag3_ bones
-obj	34885	placeholder_rag3_bonepot_hill_giant	quests/quest_ragandboneman	configs/ragandboneman.obj	high	stem rag_/rag3_ bones
-obj	34887	placeholder_rag3_bonepot_infernal_mage	quests/quest_ragandboneman	configs/ragandboneman.obj	high	stem rag_/rag3_ bones
-obj	34889	placeholder_rag3_bonepot_lizardman	quests/quest_ragandboneman	configs/ragandboneman.obj	high	stem rag_/rag3_ bones
-obj	34891	placeholder_rag3_bonepot_lynx	quests/quest_ragandboneman	configs/ragandboneman.obj	high	stem rag_/rag3_ bones
-obj	34893	placeholder_rag3_bonepot_minotaur	quests/quest_ragandboneman	configs/ragandboneman.obj	high	stem rag_/rag3_ bones
-obj	34895	placeholder_rag3_bonepot_ork	quests/quest_ragandboneman	configs/ragandboneman.obj	high	stem rag_/rag3_ bones
-obj	34897	placeholder_rag3_bonepot_sorebonepots	quests/quest_ragandboneman	configs/ragandboneman.obj	high	stem rag_/rag3_ bones
-obj	34899	placeholder_rag3_bonepot_tortoise	quests/quest_ragandboneman	configs/ragandboneman.obj	high	stem rag_/rag3_ bones
-obj	34901	placeholder_rag3_bonepot_turoth	quests/quest_ragandboneman	configs/ragandboneman.obj	high	stem rag_/rag3_ bones
-obj	34903	placeholder_rag3_bonepot_ugthanki	quests/quest_ragandboneman	configs/ragandboneman.obj	high	stem rag_/rag3_ bones
-obj	34905	placeholder_rag3_bonepot_wallasalki	quests/quest_ragandboneman	configs/ragandboneman.obj	high	stem rag_/rag3_ bones
-obj	34907	placeholder_rag3_clean_bone_angry_giant_rat	quests/quest_ragandboneman	configs/ragandboneman.obj	high	stem rag_/rag3_ bones
-obj	34909	placeholder_rag3_clean_bone_ankou	quests/quest_ragandboneman	configs/ragandboneman.obj	high	stem rag_/rag3_ bones
-obj	34911	placeholder_rag3_clean_bone_armoured_zombie	quests/quest_ragandboneman	configs/ragandboneman.obj	high	stem rag_/rag3_ bones
-obj	34913	placeholder_rag3_clean_bone_aviansie	quests/quest_ragandboneman	configs/ragandboneman.obj	high	stem rag_/rag3_ bones
-obj	34915	placeholder_rag3_clean_bone_blue_dragon	quests/quest_ragandboneman	configs/ragandboneman.obj	high	stem rag_/rag3_ bones
-obj	34917	placeholder_rag3_clean_bone_boar	quests/quest_ragandboneman	configs/ragandboneman.obj	high	stem rag_/rag3_ bones
-obj	34919	placeholder_rag3_clean_bone_catablepon	quests/quest_ragandboneman	configs/ragandboneman.obj	high	stem rag_/rag3_ bones
-obj	34921	placeholder_rag3_clean_bone_cave_horror	quests/quest_ragandboneman	configs/ragandboneman.obj	high	stem rag_/rag3_ bones
-obj	34923	placeholder_rag3_clean_bone_chicken	quests/quest_ragandboneman	configs/ragandboneman.obj	high	stem rag_/rag3_ bones
-obj	34925	placeholder_rag3_clean_bone_colonel_radick	quests/quest_ragandboneman	configs/ragandboneman.obj	high	stem rag_/rag3_ bones
-obj	34927	placeholder_rag3_clean_bone_cow	quests/quest_ragandboneman	configs/ragandboneman.obj	high	stem rag_/rag3_ bones
-obj	34929	placeholder_rag3_clean_bone_crawling_hand	quests/quest_ragandboneman	configs/ragandboneman.obj	high	stem rag_/rag3_ bones
-obj	34931	placeholder_rag3_clean_bone_crocodile	quests/quest_ragandboneman	configs/ragandboneman.obj	high	stem rag_/rag3_ bones
-obj	34933	placeholder_rag3_clean_bone_cyclops	quests/quest_ragandboneman	configs/ragandboneman.obj	high	stem rag_/rag3_ bones
-obj	34935	placeholder_rag3_clean_bone_druid	quests/quest_ragandboneman	configs/ragandboneman.obj	high	stem rag_/rag3_ bones
-obj	34937	placeholder_rag3_clean_bone_fox	quests/quest_ragandboneman	configs/ragandboneman.obj	high	stem rag_/rag3_ bones
-obj	34939	placeholder_rag3_clean_bone_frogeel	quests/quest_ragandboneman	configs/ragandboneman.obj	high	stem rag_/rag3_ bones
-obj	34941	placeholder_rag3_clean_bone_gnome_child	quests/quest_ragandboneman	configs/ragandboneman.obj	high	stem rag_/rag3_ bones
-obj	34943	placeholder_rag3_clean_bone_goat	quests/quest_ragandboneman	configs/ragandboneman.obj	high	stem rag_/rag3_ bones
-obj	34945	placeholder_rag3_clean_bone_hill_giant	quests/quest_ragandboneman	configs/ragandboneman.obj	high	stem rag_/rag3_ bones
-obj	34947	placeholder_rag3_clean_bone_infernal_mage	quests/quest_ragandboneman	configs/ragandboneman.obj	high	stem rag_/rag3_ bones
-obj	34949	placeholder_rag3_clean_bone_lizardman	quests/quest_ragandboneman	configs/ragandboneman.obj	high	stem rag_/rag3_ bones
-obj	34951	placeholder_rag3_clean_bone_lynx	quests/quest_ragandboneman	configs/ragandboneman.obj	high	stem rag_/rag3_ bones
-obj	34953	placeholder_rag3_clean_bone_minotaur	quests/quest_ragandboneman	configs/ragandboneman.obj	high	stem rag_/rag3_ bones
-obj	34955	placeholder_rag3_clean_bone_ork	quests/quest_ragandboneman	configs/ragandboneman.obj	high	stem rag_/rag3_ bones
-obj	34957	placeholder_rag3_clean_bone_sorebones	quests/quest_ragandboneman	configs/ragandboneman.obj	high	stem rag_/rag3_ bones
-obj	34959	placeholder_rag3_clean_bone_tortoise	quests/quest_ragandboneman	configs/ragandboneman.obj	high	stem rag_/rag3_ bones
-obj	34961	placeholder_rag3_clean_bone_turoth	quests/quest_ragandboneman	configs/ragandboneman.obj	high	stem rag_/rag3_ bones
-obj	34963	placeholder_rag3_clean_bone_ugthanki	quests/quest_ragandboneman	configs/ragandboneman.obj	high	stem rag_/rag3_ bones
-obj	34965	placeholder_rag3_clean_bone_wallasalki	quests/quest_ragandboneman	configs/ragandboneman.obj	high	stem rag_/rag3_ bones
-obj	17540	placeholder_rag_baby_basilisk_bone	quests/quest_ragandboneman	configs/ragandboneman.obj	high	stem rag_/rag3_ bones
-obj	17480	placeholder_rag_baby_blue_dragon_bone	quests/quest_ragandboneman	configs/ragandboneman.obj	high	stem rag_/rag3_ bones
-obj	17474	placeholder_rag_bat_bone	quests/quest_ragandboneman	configs/ragandboneman.obj	high	stem rag_/rag3_ bones
-obj	17456	placeholder_rag_bear_bone	quests/quest_ragandboneman	configs/ragandboneman.obj	high	stem rag_/rag3_ bones
-obj	17559	placeholder_rag_bonesack	quests/quest_ragandboneman	configs/ragandboneman.obj	high	stem rag_/rag3_ bones
-obj	17561	placeholder_rag_bottle_empty	quests/quest_ragandboneman	configs/ragandboneman.obj	high	stem rag_/rag3_ bones
-obj	17560	placeholder_rag_bottle_wine	quests/quest_ragandboneman	configs/ragandboneman.obj	high	stem rag_/rag3_ bones
-obj	17546	placeholder_rag_cave_goblin_bone	quests/quest_ragandboneman	configs/ragandboneman.obj	high	stem rag_/rag3_ bones
-obj	17498	placeholder_rag_dagganoth_bone	quests/quest_ragandboneman	configs/ragandboneman.obj	high	stem rag_/rag3_ bones
-obj	17543	placeholder_rag_desert_lizard_bone	quests/quest_ragandboneman	configs/ragandboneman.obj	high	stem rag_/rag3_ bones
-obj	17534	placeholder_rag_experiment_bone	quests/quest_ragandboneman	configs/ragandboneman.obj	high	stem rag_/rag3_ bones
-obj	17513	placeholder_rag_fire_giant_bone	quests/quest_ragandboneman	configs/ragandboneman.obj	high	stem rag_/rag3_ bones
-obj	17522	placeholder_rag_ghoul_bone	quests/quest_ragandboneman	configs/ragandboneman.obj	high	stem rag_/rag3_ bones
-obj	17468	placeholder_rag_giant_bat_bone	quests/quest_ragandboneman	configs/ragandboneman.obj	high	stem rag_/rag3_ bones
-obj	17465	placeholder_rag_giant_rat_bone	quests/quest_ragandboneman	configs/ragandboneman.obj	high	stem rag_/rag3_ bones
-obj	17453	placeholder_rag_goblin_bone	quests/quest_ragandboneman	configs/ragandboneman.obj	high	stem rag_/rag3_ bones
-obj	17516	placeholder_rag_ice_giant_bone	quests/quest_ragandboneman	configs/ragandboneman.obj	high	stem rag_/rag3_ bones
-obj	17555	placeholder_rag_jackal_bone	quests/quest_ragandboneman	configs/ragandboneman.obj	high	stem rag_/rag3_ bones
-obj	17486	placeholder_rag_jogre_bone	quests/quest_ragandboneman	configs/ragandboneman.obj	high	stem rag_/rag3_ bones
-obj	17549	placeholder_rag_medium_frog_bone	quests/quest_ragandboneman	configs/ragandboneman.obj	high	stem rag_/rag3_ bones
-obj	17492	placeholder_rag_mogre_bone	quests/quest_ragandboneman	configs/ragandboneman.obj	high	stem rag_/rag3_ bones
-obj	17495	placeholder_rag_monkey_bone	quests/quest_ragandboneman	configs/ragandboneman.obj	high	stem rag_/rag3_ bones
-obj	17510	placeholder_rag_moss_giant_bone	quests/quest_ragandboneman	configs/ragandboneman.obj	high	stem rag_/rag3_ bones
-varp	5373	varp_music_playlist_3_35	interface_music	configs/music.varp	high	name family music playlist
-obj	17483	placeholder_rag_ogre_bone	quests/quest_ragandboneman	configs/ragandboneman.obj	high	stem rag_/rag3_ bones
+obj	34967	placeholder_rag3_bone_angry_giant_rat	quests/quest_ragandboneman	ragandboneman.obj	high	stem rag_/rag3_ bones
+obj	34969	placeholder_rag3_bone_ankou	quests/quest_ragandboneman	ragandboneman.obj	high	stem rag_/rag3_ bones
+obj	34971	placeholder_rag3_bone_armoured_zombie	quests/quest_ragandboneman	ragandboneman.obj	high	stem rag_/rag3_ bones
+obj	34973	placeholder_rag3_bone_aviansie	quests/quest_ragandboneman	ragandboneman.obj	high	stem rag_/rag3_ bones
+obj	34975	placeholder_rag3_bone_blue_dragon	quests/quest_ragandboneman	ragandboneman.obj	high	stem rag_/rag3_ bones
+obj	34977	placeholder_rag3_bone_boar	quests/quest_ragandboneman	ragandboneman.obj	high	stem rag_/rag3_ bones
+obj	34979	placeholder_rag3_bone_catablepon	quests/quest_ragandboneman	ragandboneman.obj	high	stem rag_/rag3_ bones
+obj	34981	placeholder_rag3_bone_cave_horror	quests/quest_ragandboneman	ragandboneman.obj	high	stem rag_/rag3_ bones
+obj	34983	placeholder_rag3_bone_chicken	quests/quest_ragandboneman	ragandboneman.obj	high	stem rag_/rag3_ bones
+obj	34985	placeholder_rag3_bone_colonel_radick	quests/quest_ragandboneman	ragandboneman.obj	high	stem rag_/rag3_ bones
+obj	34987	placeholder_rag3_bone_cow	quests/quest_ragandboneman	ragandboneman.obj	high	stem rag_/rag3_ bones
+obj	34989	placeholder_rag3_bone_crawling_hand	quests/quest_ragandboneman	ragandboneman.obj	high	stem rag_/rag3_ bones
+obj	34991	placeholder_rag3_bone_crocodile	quests/quest_ragandboneman	ragandboneman.obj	high	stem rag_/rag3_ bones
+obj	34993	placeholder_rag3_bone_cyclops	quests/quest_ragandboneman	ragandboneman.obj	high	stem rag_/rag3_ bones
+obj	34995	placeholder_rag3_bone_druid	quests/quest_ragandboneman	ragandboneman.obj	high	stem rag_/rag3_ bones
+obj	34997	placeholder_rag3_bone_fox	quests/quest_ragandboneman	ragandboneman.obj	high	stem rag_/rag3_ bones
+obj	34999	placeholder_rag3_bone_frogeel	quests/quest_ragandboneman	ragandboneman.obj	high	stem rag_/rag3_ bones
+obj	35001	placeholder_rag3_bone_gnome_child	quests/quest_ragandboneman	ragandboneman.obj	high	stem rag_/rag3_ bones
+obj	35003	placeholder_rag3_bone_goat	quests/quest_ragandboneman	ragandboneman.obj	high	stem rag_/rag3_ bones
+obj	35005	placeholder_rag3_bone_hill_giant	quests/quest_ragandboneman	ragandboneman.obj	high	stem rag_/rag3_ bones
+obj	35007	placeholder_rag3_bone_infernal_mage	quests/quest_ragandboneman	ragandboneman.obj	high	stem rag_/rag3_ bones
+obj	35009	placeholder_rag3_bone_lizardman	quests/quest_ragandboneman	ragandboneman.obj	high	stem rag_/rag3_ bones
+obj	35011	placeholder_rag3_bone_lynx	quests/quest_ragandboneman	ragandboneman.obj	high	stem rag_/rag3_ bones
+obj	35013	placeholder_rag3_bone_minotaur	quests/quest_ragandboneman	ragandboneman.obj	high	stem rag_/rag3_ bones
+obj	35015	placeholder_rag3_bone_ork	quests/quest_ragandboneman	ragandboneman.obj	high	stem rag_/rag3_ bones
+obj	35017	placeholder_rag3_bone_sorebones	quests/quest_ragandboneman	ragandboneman.obj	high	stem rag_/rag3_ bones
+obj	35019	placeholder_rag3_bone_tortoise	quests/quest_ragandboneman	ragandboneman.obj	high	stem rag_/rag3_ bones
+loc	8512	yew_tree_fullygrown_1	skill_farming	farming.loc	high	farming patch loc; farming scripts
+obj	35021	placeholder_rag3_bone_turoth	quests/quest_ragandboneman	ragandboneman.obj	high	stem rag_/rag3_ bones
+obj	35023	placeholder_rag3_bone_ugthanki	quests/quest_ragandboneman	ragandboneman.obj	high	stem rag_/rag3_ bones
+obj	35025	placeholder_rag3_bone_wallasalki	quests/quest_ragandboneman	ragandboneman.obj	high	stem rag_/rag3_ bones
+obj	34847	placeholder_rag3_bonepot_angry_giant_rat	quests/quest_ragandboneman	ragandboneman.obj	high	stem rag_/rag3_ bones
+obj	34849	placeholder_rag3_bonepot_ankou	quests/quest_ragandboneman	ragandboneman.obj	high	stem rag_/rag3_ bones
+obj	34851	placeholder_rag3_bonepot_armoured_zombie	quests/quest_ragandboneman	ragandboneman.obj	high	stem rag_/rag3_ bones
+obj	34853	placeholder_rag3_bonepot_aviansie	quests/quest_ragandboneman	ragandboneman.obj	high	stem rag_/rag3_ bones
+obj	34855	placeholder_rag3_bonepot_blue_dragon	quests/quest_ragandboneman	ragandboneman.obj	high	stem rag_/rag3_ bones
+obj	34857	placeholder_rag3_bonepot_boar	quests/quest_ragandboneman	ragandboneman.obj	high	stem rag_/rag3_ bones
+obj	34859	placeholder_rag3_bonepot_catablepon	quests/quest_ragandboneman	ragandboneman.obj	high	stem rag_/rag3_ bones
+obj	34861	placeholder_rag3_bonepot_cave_horror	quests/quest_ragandboneman	ragandboneman.obj	high	stem rag_/rag3_ bones
+obj	34863	placeholder_rag3_bonepot_chicken	quests/quest_ragandboneman	ragandboneman.obj	high	stem rag_/rag3_ bones
+obj	34865	placeholder_rag3_bonepot_colonel_radick	quests/quest_ragandboneman	ragandboneman.obj	high	stem rag_/rag3_ bones
+obj	34867	placeholder_rag3_bonepot_cow	quests/quest_ragandboneman	ragandboneman.obj	high	stem rag_/rag3_ bones
+obj	34869	placeholder_rag3_bonepot_crawling_hand	quests/quest_ragandboneman	ragandboneman.obj	high	stem rag_/rag3_ bones
+obj	34871	placeholder_rag3_bonepot_crocodile	quests/quest_ragandboneman	ragandboneman.obj	high	stem rag_/rag3_ bones
+obj	34873	placeholder_rag3_bonepot_cyclops	quests/quest_ragandboneman	ragandboneman.obj	high	stem rag_/rag3_ bones
+obj	34875	placeholder_rag3_bonepot_druid	quests/quest_ragandboneman	ragandboneman.obj	high	stem rag_/rag3_ bones
+obj	34877	placeholder_rag3_bonepot_fox	quests/quest_ragandboneman	ragandboneman.obj	high	stem rag_/rag3_ bones
+obj	34879	placeholder_rag3_bonepot_frogeel	quests/quest_ragandboneman	ragandboneman.obj	high	stem rag_/rag3_ bones
+obj	34881	placeholder_rag3_bonepot_gnome_child	quests/quest_ragandboneman	ragandboneman.obj	high	stem rag_/rag3_ bones
+obj	34883	placeholder_rag3_bonepot_goat	quests/quest_ragandboneman	ragandboneman.obj	high	stem rag_/rag3_ bones
+obj	34885	placeholder_rag3_bonepot_hill_giant	quests/quest_ragandboneman	ragandboneman.obj	high	stem rag_/rag3_ bones
+obj	34887	placeholder_rag3_bonepot_infernal_mage	quests/quest_ragandboneman	ragandboneman.obj	high	stem rag_/rag3_ bones
+obj	34889	placeholder_rag3_bonepot_lizardman	quests/quest_ragandboneman	ragandboneman.obj	high	stem rag_/rag3_ bones
+obj	34891	placeholder_rag3_bonepot_lynx	quests/quest_ragandboneman	ragandboneman.obj	high	stem rag_/rag3_ bones
+obj	34893	placeholder_rag3_bonepot_minotaur	quests/quest_ragandboneman	ragandboneman.obj	high	stem rag_/rag3_ bones
+obj	34895	placeholder_rag3_bonepot_ork	quests/quest_ragandboneman	ragandboneman.obj	high	stem rag_/rag3_ bones
+obj	34897	placeholder_rag3_bonepot_sorebonepots	quests/quest_ragandboneman	ragandboneman.obj	high	stem rag_/rag3_ bones
+obj	34899	placeholder_rag3_bonepot_tortoise	quests/quest_ragandboneman	ragandboneman.obj	high	stem rag_/rag3_ bones
+obj	34901	placeholder_rag3_bonepot_turoth	quests/quest_ragandboneman	ragandboneman.obj	high	stem rag_/rag3_ bones
+obj	34903	placeholder_rag3_bonepot_ugthanki	quests/quest_ragandboneman	ragandboneman.obj	high	stem rag_/rag3_ bones
+obj	34905	placeholder_rag3_bonepot_wallasalki	quests/quest_ragandboneman	ragandboneman.obj	high	stem rag_/rag3_ bones
+obj	34907	placeholder_rag3_clean_bone_angry_giant_rat	quests/quest_ragandboneman	ragandboneman.obj	high	stem rag_/rag3_ bones
+obj	34909	placeholder_rag3_clean_bone_ankou	quests/quest_ragandboneman	ragandboneman.obj	high	stem rag_/rag3_ bones
+obj	34911	placeholder_rag3_clean_bone_armoured_zombie	quests/quest_ragandboneman	ragandboneman.obj	high	stem rag_/rag3_ bones
+obj	34913	placeholder_rag3_clean_bone_aviansie	quests/quest_ragandboneman	ragandboneman.obj	high	stem rag_/rag3_ bones
+obj	34915	placeholder_rag3_clean_bone_blue_dragon	quests/quest_ragandboneman	ragandboneman.obj	high	stem rag_/rag3_ bones
+obj	34917	placeholder_rag3_clean_bone_boar	quests/quest_ragandboneman	ragandboneman.obj	high	stem rag_/rag3_ bones
+obj	34919	placeholder_rag3_clean_bone_catablepon	quests/quest_ragandboneman	ragandboneman.obj	high	stem rag_/rag3_ bones
+obj	34921	placeholder_rag3_clean_bone_cave_horror	quests/quest_ragandboneman	ragandboneman.obj	high	stem rag_/rag3_ bones
+obj	34923	placeholder_rag3_clean_bone_chicken	quests/quest_ragandboneman	ragandboneman.obj	high	stem rag_/rag3_ bones
+obj	34925	placeholder_rag3_clean_bone_colonel_radick	quests/quest_ragandboneman	ragandboneman.obj	high	stem rag_/rag3_ bones
+obj	34927	placeholder_rag3_clean_bone_cow	quests/quest_ragandboneman	ragandboneman.obj	high	stem rag_/rag3_ bones
+obj	34929	placeholder_rag3_clean_bone_crawling_hand	quests/quest_ragandboneman	ragandboneman.obj	high	stem rag_/rag3_ bones
+obj	34931	placeholder_rag3_clean_bone_crocodile	quests/quest_ragandboneman	ragandboneman.obj	high	stem rag_/rag3_ bones
+obj	34933	placeholder_rag3_clean_bone_cyclops	quests/quest_ragandboneman	ragandboneman.obj	high	stem rag_/rag3_ bones
+obj	34935	placeholder_rag3_clean_bone_druid	quests/quest_ragandboneman	ragandboneman.obj	high	stem rag_/rag3_ bones
+obj	34937	placeholder_rag3_clean_bone_fox	quests/quest_ragandboneman	ragandboneman.obj	high	stem rag_/rag3_ bones
+obj	34939	placeholder_rag3_clean_bone_frogeel	quests/quest_ragandboneman	ragandboneman.obj	high	stem rag_/rag3_ bones
+obj	34941	placeholder_rag3_clean_bone_gnome_child	quests/quest_ragandboneman	ragandboneman.obj	high	stem rag_/rag3_ bones
+obj	34943	placeholder_rag3_clean_bone_goat	quests/quest_ragandboneman	ragandboneman.obj	high	stem rag_/rag3_ bones
+obj	34945	placeholder_rag3_clean_bone_hill_giant	quests/quest_ragandboneman	ragandboneman.obj	high	stem rag_/rag3_ bones
+obj	34947	placeholder_rag3_clean_bone_infernal_mage	quests/quest_ragandboneman	ragandboneman.obj	high	stem rag_/rag3_ bones
+obj	34949	placeholder_rag3_clean_bone_lizardman	quests/quest_ragandboneman	ragandboneman.obj	high	stem rag_/rag3_ bones
+obj	34951	placeholder_rag3_clean_bone_lynx	quests/quest_ragandboneman	ragandboneman.obj	high	stem rag_/rag3_ bones
+obj	34953	placeholder_rag3_clean_bone_minotaur	quests/quest_ragandboneman	ragandboneman.obj	high	stem rag_/rag3_ bones
+obj	34955	placeholder_rag3_clean_bone_ork	quests/quest_ragandboneman	ragandboneman.obj	high	stem rag_/rag3_ bones
+obj	34957	placeholder_rag3_clean_bone_sorebones	quests/quest_ragandboneman	ragandboneman.obj	high	stem rag_/rag3_ bones
+obj	34959	placeholder_rag3_clean_bone_tortoise	quests/quest_ragandboneman	ragandboneman.obj	high	stem rag_/rag3_ bones
+obj	34961	placeholder_rag3_clean_bone_turoth	quests/quest_ragandboneman	ragandboneman.obj	high	stem rag_/rag3_ bones
+obj	34963	placeholder_rag3_clean_bone_ugthanki	quests/quest_ragandboneman	ragandboneman.obj	high	stem rag_/rag3_ bones
+obj	34965	placeholder_rag3_clean_bone_wallasalki	quests/quest_ragandboneman	ragandboneman.obj	high	stem rag_/rag3_ bones
+obj	17540	placeholder_rag_baby_basilisk_bone	quests/quest_ragandboneman	ragandboneman.obj	high	stem rag_/rag3_ bones
+obj	17480	placeholder_rag_baby_blue_dragon_bone	quests/quest_ragandboneman	ragandboneman.obj	high	stem rag_/rag3_ bones
+obj	17474	placeholder_rag_bat_bone	quests/quest_ragandboneman	ragandboneman.obj	high	stem rag_/rag3_ bones
+obj	17456	placeholder_rag_bear_bone	quests/quest_ragandboneman	ragandboneman.obj	high	stem rag_/rag3_ bones
+obj	17559	placeholder_rag_bonesack	quests/quest_ragandboneman	ragandboneman.obj	high	stem rag_/rag3_ bones
+obj	17561	placeholder_rag_bottle_empty	quests/quest_ragandboneman	ragandboneman.obj	high	stem rag_/rag3_ bones
+obj	17560	placeholder_rag_bottle_wine	quests/quest_ragandboneman	ragandboneman.obj	high	stem rag_/rag3_ bones
+obj	17546	placeholder_rag_cave_goblin_bone	quests/quest_ragandboneman	ragandboneman.obj	high	stem rag_/rag3_ bones
+obj	17498	placeholder_rag_dagganoth_bone	quests/quest_ragandboneman	ragandboneman.obj	high	stem rag_/rag3_ bones
+obj	17543	placeholder_rag_desert_lizard_bone	quests/quest_ragandboneman	ragandboneman.obj	high	stem rag_/rag3_ bones
+obj	17534	placeholder_rag_experiment_bone	quests/quest_ragandboneman	ragandboneman.obj	high	stem rag_/rag3_ bones
+obj	17513	placeholder_rag_fire_giant_bone	quests/quest_ragandboneman	ragandboneman.obj	high	stem rag_/rag3_ bones
+obj	17522	placeholder_rag_ghoul_bone	quests/quest_ragandboneman	ragandboneman.obj	high	stem rag_/rag3_ bones
+obj	17468	placeholder_rag_giant_bat_bone	quests/quest_ragandboneman	ragandboneman.obj	high	stem rag_/rag3_ bones
+obj	17465	placeholder_rag_giant_rat_bone	quests/quest_ragandboneman	ragandboneman.obj	high	stem rag_/rag3_ bones
+obj	17453	placeholder_rag_goblin_bone	quests/quest_ragandboneman	ragandboneman.obj	high	stem rag_/rag3_ bones
+obj	17516	placeholder_rag_ice_giant_bone	quests/quest_ragandboneman	ragandboneman.obj	high	stem rag_/rag3_ bones
+obj	17555	placeholder_rag_jackal_bone	quests/quest_ragandboneman	ragandboneman.obj	high	stem rag_/rag3_ bones
+obj	17486	placeholder_rag_jogre_bone	quests/quest_ragandboneman	ragandboneman.obj	high	stem rag_/rag3_ bones
+obj	17549	placeholder_rag_medium_frog_bone	quests/quest_ragandboneman	ragandboneman.obj	high	stem rag_/rag3_ bones
+obj	17492	placeholder_rag_mogre_bone	quests/quest_ragandboneman	ragandboneman.obj	high	stem rag_/rag3_ bones
+obj	17495	placeholder_rag_monkey_bone	quests/quest_ragandboneman	ragandboneman.obj	high	stem rag_/rag3_ bones
+obj	17510	placeholder_rag_moss_giant_bone	quests/quest_ragandboneman	ragandboneman.obj	high	stem rag_/rag3_ bones
+varp	5373	varp_music_playlist_3_35	interface_music	music.varp	high	name family music playlist
+obj	17483	placeholder_rag_ogre_bone	quests/quest_ragandboneman	ragandboneman.obj	high	stem rag_/rag3_ bones

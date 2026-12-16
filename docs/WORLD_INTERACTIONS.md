@@ -1,7 +1,7 @@
 # World interactions — audit of cache-declared ops with no working script
 
 > **Layout note (2026-12-15).** Parts of this page predate the current content layout: every
-> record is now authored whole in one home under `server/scripts/<rev>/<area or feature>/configs/`,
+> record is now authored whole in one home under `scripts/<area or feature>/<rev>/`,
 > named by `pack/<world>/<type>.packsources` (docs/PACK_REVCONFIG.md, "The content layout as it is").
 > Where it names a `configs/<rev>/all.<type>` export, a `*.generated.<type>` layer or a tracked
 > `_unpack`, read the record in its home; a server-only param is a `server_param=` line.
@@ -58,7 +58,7 @@ loc definitions. `loc_coord` yields the anchor at runtime but not the span or
 direction of the gap. Guessing a landing tile is worse than a dead click: it
 drops the player into a wall. The machinery is already present and proven by
 the Barbarian Outpost swing (`obstical_ropeswing1` in
-`skill_agility/scripts/barbarian_course.rs2`), so unblocking needs only the
+`skill_agility/osrs243/barbarian_course.rs2`), so unblocking needs only the
 seven placements measured in-world, or a loc-placement dumper.
 
 ---
@@ -88,9 +88,9 @@ fallthrough, "Nothing interesting happens.", and the canonical
 Cook's Assistant milk route could not be completed at all.
 
 - Fix: cowbell theft moved to `[oploc2,fat_cow]`
-  (`server/scripts/osrs243/quests/quest_coldwar/scripts/coldwar_lumbridge.rs2:66`).
+  (`scripts/quests/quest_coldwar/osrs243/coldwar_lumbridge.rs2:66`).
 - Fix: `Milk` implemented in
-  `server/scripts/osrs243/general_use/scripts/dairy_cow.rs2` for `fat_cow`,
+  `scripts/general_use/osrs243/dairy_cow.rs2` for `fat_cow`,
   `fat_cow_fawest` (op1) and `fairy_fat_cow` (op2 — Zanaris's variant carries
   `op1=Talk-to`, so the op number genuinely differs per loc).
 - Wiki: [Dairy cow](https://oldschool.runescape.wiki/w/Dairy_cow),
@@ -102,7 +102,7 @@ Cook's Assistant milk route could not be completed at all.
 
 `loom` and `regicide_loom` declare exactly one option, **`op2=Weave`**, and both
 carry category 2299 (`pack/category.pack:700` — `2299=loom`).
-`skill_crafting/scripts/weaving/weaving.rs2:17` binds **`[oploc1,_loom]`**.
+`skill_crafting/osrs243/weaving/weaving.rs2:17` binds **`[oploc1,_loom]`**.
 
 No loom declares an `op1`. Nothing anywhere calls `p_oploc` on a loom, so there
 is no internal resume path either. **Clicking "Weave" on a loom does nothing,
@@ -131,7 +131,7 @@ backport to an earlier lane.
 ### 2.3 Sheep `Shear` is never bound — **FIXED**
 
 `sheepunsheered` and its ten variants declare **`op1=Shear`**
-(`configs/osrs243/all.npc`, category 507). `general_use/scripts/shear_sheep.rs2` binds
+(`configs/osrs243/all.npc`, category 507). `general_use/osrs243/shear_sheep.rs2` binds
 only **`[opnpcu,sheepunsheered]`** — *use shears on the sheep*.
 
 Category 507 is not in `pack/category.pack`, so no category binding reaches
@@ -162,7 +162,7 @@ menu option was added in Dec 2006 and use-shears-on-sheep predates it.
 
 ### 2.4 Furnaces outside category 215 cannot smelt — **FIXED**
 
-`skill_smithing/scripts/smelting/smelting.rs2:16` binds
+`skill_smithing/osrs243/smelting/smelting.rs2:16` binds
 `[oploc2,_smithing_furnace]` (category 215). Only **27** locs in this cache
 carry `category=215`, but many furnaces declare `op2=Smelt` with **no category
 at all**:
@@ -197,7 +197,7 @@ script tree: `dairy_churn`, `dairy_churn_metal`, `kr_sin_dairy_churn`,
 `kr_sin_dairy_churn_north`.
 
 This is the natural sequel to §2.1 — the churn is what a Bucket of milk is
-*for*. Implemented in `general_use/scripts/dairy_churn.rs2`; category 1175
+*for*. Implemented in `general_use/osrs243/dairy_churn.rs2`; category 1175
 is now named `dairy_churn` in `pack/category.pack`, so one category head
 reaches all four records. Six recipes, because the xp depends on which
 input you churn forward from:
@@ -274,11 +274,11 @@ seven split three ways:
   siblings, direction from `loc_angle` and the file's own two-tile traverse.
 - `obstical_rockswing_withrope` — Underground Pass's tied rope. Its start and
   landing were already written down in the tie flow directly above it in
-  `quest_upass/scripts/upass_obstacles.rs2`; for the five ticks the tied rope
+  `quest_upass/osrs243/upass_obstacles.rs2`; for the five ticks the tied rope
   stands, its one option did nothing.
 - `tree_ropeswing1..4` and `royal_ropeswing_mid` — the two 10-Agility
   shortcuts (Brimhaven to Moss Giant Island, Ogre island west of Yanille) and
-  Royal Trouble's cave swing, in `skill_agility/scripts/rope_swings.rs2`.
+  Royal Trouble's cave swing, in `skill_agility/osrs243/rope_swings.rs2`.
 
 **The landing tiles came out of the cache, not out of a guess**, which is the
 part worth reusing. No wiki page publishes them. `make -C src
@@ -305,7 +305,7 @@ The old note below is kept because its warning still stands:
 
 This one was *known* deferred — `quests/quest_itwatchtower/…:15` says
 "tree_ropeswing deferred". Underground Pass has its own bespoke swing
-(`quest_upass/scripts/upass_obstacles.rs2:116`), so the machinery
+(`quest_upass/osrs243/upass_obstacles.rs2:116`), so the machinery
 (`~agility_exactmove`, `loc_anim(ropeswing_long)`, `human_ropeswing_long`)
 already exists and can be reused.
 
@@ -363,13 +363,13 @@ five others the scan turns up (`barbassault_natural_spring`,
 recorded rather than merely never made.
 
 The one Drink-from with a real mechanic behind it — Witch's Potion's
-`hettycauldron` — was already bound (`quest_hetty/scripts/quest_hetty.rs2:6`).
+`hettycauldron` — was already bound (`quest_hetty/osrs243/quest_hetty.rs2:6`).
 `cauldron_generic_drink` is the *decorative* cauldron, a different record.
 
 > Scope this narrowly. **Ordinary fountains and wells have no `Drink-from`
 > option at all** — the wiki lists their options as *None*, and the only way to
 > use them is to use a container on them, which **is** already implemented
-> (`general_use/scripts/water_sources.rs2`, categories `_watersource` 244 and
+> (`general_use/osrs243/water_sources.rs2`, categories `_watersource` 244 and
 > `_well` 245). `Drink-from` exists only on specific quest/minigame objects
 > such as the Witch's Potion cauldron and the Sorceress's Garden fountain.
 > Adding a generic drink handler would be inventing content.
@@ -397,8 +397,8 @@ from the outside:
 | Symbol | Op | What it actually was |
 | --- | --- | --- |
 | `tgod_vines_cut` | `op1=Cut` | **The loom defect again, in ported quest content.** The Garden of Death binds `[oploc1,tgod_vines]` — the multiloc *shell*. The server resolves a multiloc **before** it dispatches (`ToriRSServer_LocResolveTransform`, `torirs_server_world.c:1631`), so the trigger only ever fires on the resolved rung and the shell binding never ran once. The whole vine step of the quest was a dead click. Now bound to `tgod_vines_inspect` / `_cut` / `_squeeze`, whose ladder the quest's own `^god_vines`=22 already matched. |
-| `elid_herbalist` (Zahur) | `op4=Clean` | Only `op1=Talk-to` was bound, by Beneath Cursed Sands. The 200-coin herb-cleaning service — the thing most players know her for — did nothing. `areas/area_desert/scripts/zahur_services.rs2`. Her `op3=Decant` and `op5=Make unfinished potion(s)` stay unbound on purpose; both are noted in that file. |
-| `fossil_cep_grown` | `op1=Cut` | The **Sulliuscep**, and the cache ships all of it: six `fossil_cep_multi1..6` placements keyed on the `fossil_cep` varbit, `fossil_cep_sprout` for the five that are not grown, and all three yields. Woodcutting 65 for 127 xp; `skill_woodcutting/scripts/sulliuscep.rs2`. It could not be another `woodcutting_trees` row like redwood because its yield is three-way and it does not deplete into a loc — the varbit moves and the *next* mushroom grows, which is why players run a circuit. |
+| `elid_herbalist` (Zahur) | `op4=Clean` | Only `op1=Talk-to` was bound, by Beneath Cursed Sands. The 200-coin herb-cleaning service — the thing most players know her for — did nothing. `areas/area_desert/osrs243/zahur_services.rs2`. Her `op3=Decant` and `op5=Make unfinished potion(s)` stay unbound on purpose; both are noted in that file. |
+| `fossil_cep_grown` | `op1=Cut` | The **Sulliuscep**, and the cache ships all of it: six `fossil_cep_multi1..6` placements keyed on the `fossil_cep` varbit, `fossil_cep_sprout` for the five that are not grown, and all three yields. Woodcutting 65 for 127 xp; `skill_woodcutting/osrs243/sulliuscep.rs2`. It could not be another `woodcutting_trees` row like redwood because its yield is three-way and it does not deplete into a loc — the varbit moves and the *next* mushroom grows, which is why players run a circuit. |
 
 ---
 
@@ -456,7 +456,7 @@ Three authorities, and they disagree; use the right one:
 | --- | --- |
 | What options does this object offer, on which op number? | the record in its home (`pack/osrs243/loc.packsources` / `npc` / `obj` name them; `opN=` / `ifopN=`); `tools/cache_find.py` finds one by name |
 | What id does a category name compile to? | `pack/category.pack` |
-| What does the server actually bind? | `[oplocN,…]` / `[opnpcN,…]` / `[opheldN,…]` heads under `server/scripts/` |
+| What does the server actually bind? | `[oplocN,…]` / `[opnpcN,…]` / `[opheldN,…]` heads under `scripts/` |
 
 The scan is two passes:
 

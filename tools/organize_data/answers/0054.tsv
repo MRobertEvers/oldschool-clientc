@@ -1,257 +1,257 @@
 type	id	name	home_folder	home_file	confidence	reason
-obj	4740	barrows_karil_ammo	minigames/minigame_barrows	configs/barrows.obj	medium	barrows stem family
-obj	4741	barrows_karil_ammo_2	minigames/minigame_barrows	configs/barrows.obj	medium	barrows stem family
-obj	4742	barrows_karil_ammo_3	minigames/minigame_barrows	configs/barrows.obj	medium	barrows stem family
-obj	4743	barrows_karil_ammo_4	minigames/minigame_barrows	configs/barrows.obj	medium	barrows stem family
-npc	15023	trr_pirate_3	quests/quest_redreef	configs/redreef.npc	high	single script; name family redreef
-obj	4744	barrows_karil_ammo_5	minigames/minigame_barrows	configs/barrows.obj	medium	barrows stem family
-obj	4940	barrows_karil_body_100	minigames/minigame_barrows	configs/barrows.obj	medium	barrows stem family
-obj	4941	barrows_karil_body_75	minigames/minigame_barrows	configs/barrows.obj	medium	barrows stem family
-obj	4942	barrows_karil_body_50	minigames/minigame_barrows	configs/barrows.obj	medium	barrows stem family
-obj	4943	barrows_karil_body_25	minigames/minigame_barrows	configs/barrows.obj	medium	barrows stem family
-obj	4944	barrows_karil_body_broken	minigames/minigame_barrows	configs/barrows.obj	medium	barrows stem family
-obj	4932	barrows_karil_head_broken	minigames/minigame_barrows	configs/barrows.obj	medium	barrows stem family
-obj	4946	barrows_karil_legs_100	minigames/minigame_barrows	configs/barrows.obj	medium	barrows stem family
-obj	4947	barrows_karil_legs_75	minigames/minigame_barrows	configs/barrows.obj	medium	barrows stem family
-obj	4948	barrows_karil_legs_50	minigames/minigame_barrows	configs/barrows.obj	medium	barrows stem family
-obj	4949	barrows_karil_legs_25	minigames/minigame_barrows	configs/barrows.obj	medium	barrows stem family
-obj	4950	barrows_karil_legs_broken	minigames/minigame_barrows	configs/barrows.obj	medium	barrows stem family
-obj	4938	barrows_karil_weapon_broken	minigames/minigame_barrows	configs/barrows.obj	medium	barrows stem family
-obj	28133	barrows_map	minigames/minigame_barrows	configs/barrows.obj	medium	barrows stem family
-obj	4968	barrows_torag_body_broken	minigames/minigame_barrows	configs/barrows.obj	medium	barrows stem family
-obj	4956	barrows_torag_head_broken	minigames/minigame_barrows	configs/barrows.obj	medium	barrows stem family
-obj	4974	barrows_torag_legs_broken	minigames/minigame_barrows	configs/barrows.obj	medium	barrows stem family
-obj	4962	barrows_torag_weapon_broken	minigames/minigame_barrows	configs/barrows.obj	medium	barrows stem family
-obj	4992	barrows_verac_body_broken	minigames/minigame_barrows	configs/barrows.obj	medium	barrows stem family
-obj	4980	barrows_verac_head_broken	minigames/minigame_barrows	configs/barrows.obj	medium	barrows stem family
-obj	4998	barrows_verac_legs_broken	minigames/minigame_barrows	configs/barrows.obj	medium	barrows stem family
-obj	4986	barrows_verac_weapon_broken	minigames/minigame_barrows	configs/barrows.obj	medium	barrows stem family
-obj	31296	bas_diving_backpack_unfinished	sailing	configs/sailing.obj	medium	bas stem; sailing cargo family
-obj	31295	bas_diving_helmet_unfinished	sailing	configs/sailing.obj	medium	bas stem; sailing cargo family
-obj	31297	bas_medallion	sailing	configs/sailing.obj	medium	bas stem; sailing cargo family
-obj	31302	bas_puzzle_tile_00	sailing	configs/sailing.obj	medium	bas stem; sailing cargo family
-obj	31303	bas_puzzle_tile_10	sailing	configs/sailing.obj	medium	bas stem; sailing cargo family
-npc	4479	burgh_villager_tithe_multinpc	quests/quest_inaidofthemyreque	configs/inaidofthemyreque.npc	medium	single script folder; real npc
-obj	31304	bas_puzzle_tile_20	sailing	configs/sailing.obj	medium	bas stem; sailing cargo family
-obj	31305	bas_puzzle_tile_30	sailing	configs/sailing.obj	medium	bas stem; sailing cargo family
-obj	31306	bas_puzzle_tile_40	sailing	configs/sailing.obj	medium	bas stem; sailing cargo family
-obj	31307	bas_puzzle_tile_01	sailing	configs/sailing.obj	medium	bas stem; sailing cargo family
-obj	31308	bas_puzzle_tile_11	sailing	configs/sailing.obj	medium	bas stem; sailing cargo family
-obj	31309	bas_puzzle_tile_21	sailing	configs/sailing.obj	medium	bas stem; sailing cargo family
-obj	31310	bas_puzzle_tile_31	sailing	configs/sailing.obj	medium	bas stem; sailing cargo family
-obj	31311	bas_puzzle_tile_41	sailing	configs/sailing.obj	medium	bas stem; sailing cargo family
-obj	31312	bas_puzzle_tile_02	sailing	configs/sailing.obj	medium	bas stem; sailing cargo family
-obj	31313	bas_puzzle_tile_12	sailing	configs/sailing.obj	medium	bas stem; sailing cargo family
-obj	31314	bas_puzzle_tile_22	sailing	configs/sailing.obj	medium	bas stem; sailing cargo family
-obj	31315	bas_puzzle_tile_32	sailing	configs/sailing.obj	medium	bas stem; sailing cargo family
-obj	31316	bas_puzzle_tile_42	sailing	configs/sailing.obj	medium	bas stem; sailing cargo family
-obj	31317	bas_puzzle_tile_03	sailing	configs/sailing.obj	medium	bas stem; sailing cargo family
-obj	31318	bas_puzzle_tile_13	sailing	configs/sailing.obj	medium	bas stem; sailing cargo family
-obj	31319	bas_puzzle_tile_23	sailing	configs/sailing.obj	medium	bas stem; sailing cargo family
-obj	31320	bas_puzzle_tile_33	sailing	configs/sailing.obj	medium	bas stem; sailing cargo family
-obj	31321	bas_puzzle_tile_43	sailing	configs/sailing.obj	medium	bas stem; sailing cargo family
-obj	31322	bas_puzzle_tile_04	sailing	configs/sailing.obj	medium	bas stem; sailing cargo family
-obj	31323	bas_puzzle_tile_14	sailing	configs/sailing.obj	medium	bas stem; sailing cargo family
-obj	31324	bas_puzzle_tile_24	sailing	configs/sailing.obj	medium	bas stem; sailing cargo family
-obj	31325	bas_puzzle_tile_34	sailing	configs/sailing.obj	medium	bas stem; sailing cargo family
-obj	31326	bas_puzzle_tile_44	sailing	configs/sailing.obj	medium	bas stem; sailing cargo family
+obj	4740	barrows_karil_ammo	minigames/minigame_barrows	barrows.obj	medium	barrows stem family
+obj	4741	barrows_karil_ammo_2	minigames/minigame_barrows	barrows.obj	medium	barrows stem family
+obj	4742	barrows_karil_ammo_3	minigames/minigame_barrows	barrows.obj	medium	barrows stem family
+obj	4743	barrows_karil_ammo_4	minigames/minigame_barrows	barrows.obj	medium	barrows stem family
+npc	15023	trr_pirate_3	quests/quest_redreef	redreef.npc	high	single script; name family redreef
+obj	4744	barrows_karil_ammo_5	minigames/minigame_barrows	barrows.obj	medium	barrows stem family
+obj	4940	barrows_karil_body_100	minigames/minigame_barrows	barrows.obj	medium	barrows stem family
+obj	4941	barrows_karil_body_75	minigames/minigame_barrows	barrows.obj	medium	barrows stem family
+obj	4942	barrows_karil_body_50	minigames/minigame_barrows	barrows.obj	medium	barrows stem family
+obj	4943	barrows_karil_body_25	minigames/minigame_barrows	barrows.obj	medium	barrows stem family
+obj	4944	barrows_karil_body_broken	minigames/minigame_barrows	barrows.obj	medium	barrows stem family
+obj	4932	barrows_karil_head_broken	minigames/minigame_barrows	barrows.obj	medium	barrows stem family
+obj	4946	barrows_karil_legs_100	minigames/minigame_barrows	barrows.obj	medium	barrows stem family
+obj	4947	barrows_karil_legs_75	minigames/minigame_barrows	barrows.obj	medium	barrows stem family
+obj	4948	barrows_karil_legs_50	minigames/minigame_barrows	barrows.obj	medium	barrows stem family
+obj	4949	barrows_karil_legs_25	minigames/minigame_barrows	barrows.obj	medium	barrows stem family
+obj	4950	barrows_karil_legs_broken	minigames/minigame_barrows	barrows.obj	medium	barrows stem family
+obj	4938	barrows_karil_weapon_broken	minigames/minigame_barrows	barrows.obj	medium	barrows stem family
+obj	28133	barrows_map	minigames/minigame_barrows	barrows.obj	medium	barrows stem family
+obj	4968	barrows_torag_body_broken	minigames/minigame_barrows	barrows.obj	medium	barrows stem family
+obj	4956	barrows_torag_head_broken	minigames/minigame_barrows	barrows.obj	medium	barrows stem family
+obj	4974	barrows_torag_legs_broken	minigames/minigame_barrows	barrows.obj	medium	barrows stem family
+obj	4962	barrows_torag_weapon_broken	minigames/minigame_barrows	barrows.obj	medium	barrows stem family
+obj	4992	barrows_verac_body_broken	minigames/minigame_barrows	barrows.obj	medium	barrows stem family
+obj	4980	barrows_verac_head_broken	minigames/minigame_barrows	barrows.obj	medium	barrows stem family
+obj	4998	barrows_verac_legs_broken	minigames/minigame_barrows	barrows.obj	medium	barrows stem family
+obj	4986	barrows_verac_weapon_broken	minigames/minigame_barrows	barrows.obj	medium	barrows stem family
+obj	31296	bas_diving_backpack_unfinished	sailing	sailing.obj	medium	bas stem; sailing cargo family
+obj	31295	bas_diving_helmet_unfinished	sailing	sailing.obj	medium	bas stem; sailing cargo family
+obj	31297	bas_medallion	sailing	sailing.obj	medium	bas stem; sailing cargo family
+obj	31302	bas_puzzle_tile_00	sailing	sailing.obj	medium	bas stem; sailing cargo family
+obj	31303	bas_puzzle_tile_10	sailing	sailing.obj	medium	bas stem; sailing cargo family
+npc	4479	burgh_villager_tithe_multinpc	quests/quest_inaidofthemyreque	inaidofthemyreque.npc	medium	single script folder; real npc
+obj	31304	bas_puzzle_tile_20	sailing	sailing.obj	medium	bas stem; sailing cargo family
+obj	31305	bas_puzzle_tile_30	sailing	sailing.obj	medium	bas stem; sailing cargo family
+obj	31306	bas_puzzle_tile_40	sailing	sailing.obj	medium	bas stem; sailing cargo family
+obj	31307	bas_puzzle_tile_01	sailing	sailing.obj	medium	bas stem; sailing cargo family
+obj	31308	bas_puzzle_tile_11	sailing	sailing.obj	medium	bas stem; sailing cargo family
+obj	31309	bas_puzzle_tile_21	sailing	sailing.obj	medium	bas stem; sailing cargo family
+obj	31310	bas_puzzle_tile_31	sailing	sailing.obj	medium	bas stem; sailing cargo family
+obj	31311	bas_puzzle_tile_41	sailing	sailing.obj	medium	bas stem; sailing cargo family
+obj	31312	bas_puzzle_tile_02	sailing	sailing.obj	medium	bas stem; sailing cargo family
+obj	31313	bas_puzzle_tile_12	sailing	sailing.obj	medium	bas stem; sailing cargo family
+obj	31314	bas_puzzle_tile_22	sailing	sailing.obj	medium	bas stem; sailing cargo family
+obj	31315	bas_puzzle_tile_32	sailing	sailing.obj	medium	bas stem; sailing cargo family
+obj	31316	bas_puzzle_tile_42	sailing	sailing.obj	medium	bas stem; sailing cargo family
+obj	31317	bas_puzzle_tile_03	sailing	sailing.obj	medium	bas stem; sailing cargo family
+obj	31318	bas_puzzle_tile_13	sailing	sailing.obj	medium	bas stem; sailing cargo family
+obj	31319	bas_puzzle_tile_23	sailing	sailing.obj	medium	bas stem; sailing cargo family
+obj	31320	bas_puzzle_tile_33	sailing	sailing.obj	medium	bas stem; sailing cargo family
+obj	31321	bas_puzzle_tile_43	sailing	sailing.obj	medium	bas stem; sailing cargo family
+obj	31322	bas_puzzle_tile_04	sailing	sailing.obj	medium	bas stem; sailing cargo family
+obj	31323	bas_puzzle_tile_14	sailing	sailing.obj	medium	bas stem; sailing cargo family
+obj	31324	bas_puzzle_tile_24	sailing	sailing.obj	medium	bas stem; sailing cargo family
+obj	31325	bas_puzzle_tile_34	sailing	sailing.obj	medium	bas stem; sailing cargo family
+obj	31326	bas_puzzle_tile_44	sailing	sailing.obj	medium	bas stem; sailing cargo family
 obj	22603	basalt	stay	-	high	no evidence points anywhere
-obj	9670	basic_tk_pack_female	areas/area_falador	configs/falador.obj	medium	falador park temple knight shop
-obj	9666	basic_tk_pack_orange	areas/area_falador	configs/falador.obj	medium	falador park temple knight shop
-obj	9668	basic_tk_pack_yellow	areas/area_falador	configs/falador.obj	medium	falador park temple knight shop
-obj	4566	rubber_chicken	minigames/game_duelarena	configs/duelarena.obj	medium	single script folder
+obj	9670	basic_tk_pack_female	areas/area_falador	falador.obj	medium	falador park temple knight shop
+obj	9666	basic_tk_pack_orange	areas/area_falador	falador.obj	medium	falador park temple knight shop
+obj	9668	basic_tk_pack_yellow	areas/area_falador	falador.obj	medium	falador park temple knight shop
+obj	4566	rubber_chicken	minigames/game_duelarena	duelarena.obj	medium	single script folder
 obj	24268	basilisk_jaw	stay	-	high	no evidence points anywhere
-obj	5376	basket_empty	skill_crafting	configs/crafting.obj	medium	weaving dbrows and script
-obj	5378	basket_apple_1	skill_farming	configs/farming.obj	medium	fruit basket; farming scripts
-obj	5380	basket_apple_2	skill_farming	configs/farming.obj	medium	fruit basket; farming scripts
-obj	5382	basket_apple_3	skill_farming	configs/farming.obj	medium	fruit basket; farming scripts
-obj	5384	basket_apple_4	skill_farming	configs/farming.obj	medium	fruit basket; farming scripts
-obj	5386	basket_apple_5	skill_farming	configs/farming.obj	medium	fruit basket; farming scripts
-obj	5408	basket_banana_1	skill_farming	configs/farming.obj	medium	fruit basket; farming scripts
-obj	5410	basket_banana_2	skill_farming	configs/farming.obj	medium	fruit basket; farming scripts
-obj	5412	basket_banana_3	skill_farming	configs/farming.obj	medium	fruit basket; farming scripts
-obj	5414	basket_banana_4	skill_farming	configs/farming.obj	medium	fruit basket; farming scripts
-obj	5416	basket_banana_5	skill_farming	configs/farming.obj	medium	fruit basket; farming scripts
-obj	4606	basket_for_snake	quests/quest_thefeud	configs/thefeud.obj	medium	thefeud and ratcatchers scripts
-obj	5388	basket_orange_1	skill_farming	configs/farming.obj	medium	fruit basket; farming scripts
-obj	5390	basket_orange_2	skill_farming	configs/farming.obj	medium	fruit basket; farming scripts
-obj	5392	basket_orange_3	skill_farming	configs/farming.obj	medium	fruit basket; farming scripts
-obj	5394	basket_orange_4	skill_farming	configs/farming.obj	medium	fruit basket; farming scripts
-obj	5396	basket_orange_5	skill_farming	configs/farming.obj	medium	fruit basket; farming scripts
-obj	5398	basket_strawberry_1	skill_farming	configs/farming.obj	medium	fruit basket; farming scripts
-obj	5400	basket_strawberry_2	skill_farming	configs/farming.obj	medium	fruit basket; farming scripts
-obj	5402	basket_strawberry_3	skill_farming	configs/farming.obj	medium	fruit basket; farming scripts
-obj	5404	basket_strawberry_4	skill_farming	configs/farming.obj	medium	fruit basket; farming scripts
-obj	5406	basket_strawberry_5	skill_farming	configs/farming.obj	medium	fruit basket; farming scripts
-obj	5960	basket_tomato_1	skill_farming	configs/farming.obj	medium	fruit basket; farming scripts
-obj	5962	basket_tomato_2	skill_farming	configs/farming.obj	medium	fruit basket; farming scripts
-obj	5964	basket_tomato_3	skill_farming	configs/farming.obj	medium	fruit basket; farming scripts
-obj	5966	basket_tomato_4	skill_farming	configs/farming.obj	medium	fruit basket; farming scripts
-obj	32583	cargo_crate_furs_lunar_isle	sailing	configs/cargo_crates_bas.obj	medium	sailing cargo crate
-obj	5968	basket_tomato_5	skill_farming	configs/farming.obj	medium	fruit basket; farming scripts
-obj	4607	basket_with_snake	quests/quest_thefeud	configs/thefeud.obj	medium	thefeud and ratcatchers scripts
+obj	5376	basket_empty	skill_crafting	crafting.obj	medium	weaving dbrows and script
+obj	5378	basket_apple_1	skill_farming	farming.obj	medium	fruit basket; farming scripts
+obj	5380	basket_apple_2	skill_farming	farming.obj	medium	fruit basket; farming scripts
+obj	5382	basket_apple_3	skill_farming	farming.obj	medium	fruit basket; farming scripts
+obj	5384	basket_apple_4	skill_farming	farming.obj	medium	fruit basket; farming scripts
+obj	5386	basket_apple_5	skill_farming	farming.obj	medium	fruit basket; farming scripts
+obj	5408	basket_banana_1	skill_farming	farming.obj	medium	fruit basket; farming scripts
+obj	5410	basket_banana_2	skill_farming	farming.obj	medium	fruit basket; farming scripts
+obj	5412	basket_banana_3	skill_farming	farming.obj	medium	fruit basket; farming scripts
+obj	5414	basket_banana_4	skill_farming	farming.obj	medium	fruit basket; farming scripts
+obj	5416	basket_banana_5	skill_farming	farming.obj	medium	fruit basket; farming scripts
+obj	4606	basket_for_snake	quests/quest_thefeud	thefeud.obj	medium	thefeud and ratcatchers scripts
+obj	5388	basket_orange_1	skill_farming	farming.obj	medium	fruit basket; farming scripts
+obj	5390	basket_orange_2	skill_farming	farming.obj	medium	fruit basket; farming scripts
+obj	5392	basket_orange_3	skill_farming	farming.obj	medium	fruit basket; farming scripts
+obj	5394	basket_orange_4	skill_farming	farming.obj	medium	fruit basket; farming scripts
+obj	5396	basket_orange_5	skill_farming	farming.obj	medium	fruit basket; farming scripts
+obj	5398	basket_strawberry_1	skill_farming	farming.obj	medium	fruit basket; farming scripts
+obj	5400	basket_strawberry_2	skill_farming	farming.obj	medium	fruit basket; farming scripts
+obj	5402	basket_strawberry_3	skill_farming	farming.obj	medium	fruit basket; farming scripts
+obj	5404	basket_strawberry_4	skill_farming	farming.obj	medium	fruit basket; farming scripts
+obj	5406	basket_strawberry_5	skill_farming	farming.obj	medium	fruit basket; farming scripts
+obj	5960	basket_tomato_1	skill_farming	farming.obj	medium	fruit basket; farming scripts
+obj	5962	basket_tomato_2	skill_farming	farming.obj	medium	fruit basket; farming scripts
+obj	5964	basket_tomato_3	skill_farming	farming.obj	medium	fruit basket; farming scripts
+obj	5966	basket_tomato_4	skill_farming	farming.obj	medium	fruit basket; farming scripts
+obj	32583	cargo_crate_furs_lunar_isle	sailing	cargo_crates_bas.obj	medium	sailing cargo crate
+obj	5968	basket_tomato_5	skill_farming	farming.obj	medium	fruit basket; farming scripts
+obj	4607	basket_with_snake	quests/quest_thefeud	thefeud.obj	medium	thefeud and ratcatchers scripts
 obj	7939	battle_tortoise_shell	stay	-	high	no evidence points anywhere
-obj	34775	baw_bee_box	quests/quest_birdsandthewasps	configs/birdsandthewasps.obj	high	declared folder; stem baw
-obj	34777	baw_bee_hunter_hat	quests/quest_birdsandthewasps	configs/birdsandthewasps.obj	high	declared folder; stem baw
-obj	34785	baw_black_feather	quests/quest_birdsandthewasps	configs/birdsandthewasps.obj	high	declared folder; stem baw
-obj	34783	baw_brown_feather	quests/quest_birdsandthewasps	configs/birdsandthewasps.obj	high	declared folder; stem baw
-obj	34789	baw_killer_wasp_dart	quests/quest_birdsandthewasps	configs/birdsandthewasps.obj	high	declared folder; stem baw
-obj	34781	baw_killer_wasp_sting	quests/quest_birdsandthewasps	configs/birdsandthewasps.obj	high	declared folder; stem baw
-obj	34791	baw_supply_sack	quests/quest_birdsandthewasps	configs/birdsandthewasps.obj	high	declared folder; stem baw
-obj	34787	baw_wasp_dart	quests/quest_birdsandthewasps	configs/birdsandthewasps.obj	high	declared folder; stem baw
-obj	34779	baw_wasp_sting	quests/quest_birdsandthewasps	configs/birdsandthewasps.obj	high	declared folder; stem baw
-obj	26965	bcs_bottle	quests/quest_beneathcursedsands	configs/beneathcursedsands.obj	high	stem bcs; quest scripts
-obj	26955	bcs_chest	quests/quest_beneathcursedsands	configs/beneathcursedsands.obj	high	stem bcs; quest scripts
-obj	26962	bcs_cure_crate	quests/quest_beneathcursedsands	configs/beneathcursedsands.obj	high	stem bcs; quest scripts
-obj	26953	bcs_emblem	quests/quest_beneathcursedsands	configs/beneathcursedsands.obj	high	stem bcs; quest scripts
-obj	26952	bcs_emblem_mould	quests/quest_beneathcursedsands	configs/beneathcursedsands.obj	high	stem bcs; quest scripts
-obj	26961	bcs_lily	quests/quest_beneathcursedsands	configs/beneathcursedsands.obj	high	stem bcs; quest scripts
-obj	26942	bcs_maisa_message	quests/quest_beneathcursedsands	configs/beneathcursedsands.obj	high	stem bcs; quest scripts
-obj	26958	bcs_riddle_emblem_baboon	quests/quest_beneathcursedsands	configs/beneathcursedsands.obj	high	stem bcs; quest scripts
-obj	26959	bcs_riddle_emblem_crocodile	quests/quest_beneathcursedsands	configs/beneathcursedsands.obj	high	stem bcs; quest scripts
-obj	26957	bcs_riddle_emblem_human	quests/quest_beneathcursedsands	configs/beneathcursedsands.obj	high	stem bcs; quest scripts
-obj	26956	bcs_riddle_emblem_scarab	quests/quest_beneathcursedsands	configs/beneathcursedsands.obj	high	stem bcs; quest scripts
-obj	26963	bcs_spectacles	quests/quest_beneathcursedsands	configs/beneathcursedsands.obj	high	stem bcs; quest scripts
-obj	26954	bcs_tablet	quests/quest_beneathcursedsands	configs/beneathcursedsands.obj	high	stem bcs; quest scripts
-obj	26960	bcs_tomb_key	quests/quest_beneathcursedsands	configs/beneathcursedsands.obj	high	stem bcs; quest scripts
-obj	12245	beanie_hat	minigames/game_trail	configs/trail.obj	medium	clue reward dbrows or trail script
-loc	33658	lily_3_watered	skill_farming	configs/farming.loc	high	farming patch loc stem
-obj	23291	bear_slippers	minigames/game_trail	configs/trail.obj	medium	clue reward dbrows or trail script
+obj	34775	baw_bee_box	quests/quest_birdsandthewasps	birdsandthewasps.obj	high	declared folder; stem baw
+obj	34777	baw_bee_hunter_hat	quests/quest_birdsandthewasps	birdsandthewasps.obj	high	declared folder; stem baw
+obj	34785	baw_black_feather	quests/quest_birdsandthewasps	birdsandthewasps.obj	high	declared folder; stem baw
+obj	34783	baw_brown_feather	quests/quest_birdsandthewasps	birdsandthewasps.obj	high	declared folder; stem baw
+obj	34789	baw_killer_wasp_dart	quests/quest_birdsandthewasps	birdsandthewasps.obj	high	declared folder; stem baw
+obj	34781	baw_killer_wasp_sting	quests/quest_birdsandthewasps	birdsandthewasps.obj	high	declared folder; stem baw
+obj	34791	baw_supply_sack	quests/quest_birdsandthewasps	birdsandthewasps.obj	high	declared folder; stem baw
+obj	34787	baw_wasp_dart	quests/quest_birdsandthewasps	birdsandthewasps.obj	high	declared folder; stem baw
+obj	34779	baw_wasp_sting	quests/quest_birdsandthewasps	birdsandthewasps.obj	high	declared folder; stem baw
+obj	26965	bcs_bottle	quests/quest_beneathcursedsands	beneathcursedsands.obj	high	stem bcs; quest scripts
+obj	26955	bcs_chest	quests/quest_beneathcursedsands	beneathcursedsands.obj	high	stem bcs; quest scripts
+obj	26962	bcs_cure_crate	quests/quest_beneathcursedsands	beneathcursedsands.obj	high	stem bcs; quest scripts
+obj	26953	bcs_emblem	quests/quest_beneathcursedsands	beneathcursedsands.obj	high	stem bcs; quest scripts
+obj	26952	bcs_emblem_mould	quests/quest_beneathcursedsands	beneathcursedsands.obj	high	stem bcs; quest scripts
+obj	26961	bcs_lily	quests/quest_beneathcursedsands	beneathcursedsands.obj	high	stem bcs; quest scripts
+obj	26942	bcs_maisa_message	quests/quest_beneathcursedsands	beneathcursedsands.obj	high	stem bcs; quest scripts
+obj	26958	bcs_riddle_emblem_baboon	quests/quest_beneathcursedsands	beneathcursedsands.obj	high	stem bcs; quest scripts
+obj	26959	bcs_riddle_emblem_crocodile	quests/quest_beneathcursedsands	beneathcursedsands.obj	high	stem bcs; quest scripts
+obj	26957	bcs_riddle_emblem_human	quests/quest_beneathcursedsands	beneathcursedsands.obj	high	stem bcs; quest scripts
+obj	26956	bcs_riddle_emblem_scarab	quests/quest_beneathcursedsands	beneathcursedsands.obj	high	stem bcs; quest scripts
+obj	26963	bcs_spectacles	quests/quest_beneathcursedsands	beneathcursedsands.obj	high	stem bcs; quest scripts
+obj	26954	bcs_tablet	quests/quest_beneathcursedsands	beneathcursedsands.obj	high	stem bcs; quest scripts
+obj	26960	bcs_tomb_key	quests/quest_beneathcursedsands	beneathcursedsands.obj	high	stem bcs; quest scripts
+obj	12245	beanie_hat	minigames/game_trail	trail.obj	medium	clue reward dbrows or trail script
+loc	33658	lily_3_watered	skill_farming	farming.loc	high	farming patch loc stem
+obj	23291	bear_slippers	minigames/game_trail	trail.obj	medium	clue reward dbrows or trail script
 obj	25137	beekeeper_boots	stay	-	high	no evidence points anywhere
 obj	25135	beekeeper_gloves	stay	-	high	no evidence points anywhere
 obj	25129	beekeeper_hat	stay	-	high	no evidence points anywhere
 obj	25133	beekeeper_legs	stay	-	high	no evidence points anywhere
 obj	25131	beekeeper_top	stay	-	high	no evidence points anywhere
-obj	23183	beginner_device	minigames/game_trail	configs/trail.obj	medium	clue reward dbrows or trail script
-obj	5272	belladonna_seed_2	skill_farming	configs/farming.obj	medium	seed; farming dbrow
-obj	5273	belladonna_seed_3	skill_farming	configs/farming.obj	medium	seed; farming dbrow
-obj	5274	belladonna_seed_4	skill_farming	configs/farming.obj	medium	seed; farming dbrow
-obj	5275	belladonna_seed_5	skill_farming	configs/farming.obj	medium	seed; farming dbrow
-obj	5281	belladonna_seed	skill_farming	configs/farming.obj	medium	seed; farming dbrow
-obj	28293	bellator_icon	skill_crafting	configs/crafting.obj	low	icon family; berserker icon crafting dbrow
-obj	28316	bellator_ring	bosses/boss_dt2	configs/dt2.obj	medium	DT2 ring and vestige
-obj	28279	bellator_vestige	bosses/boss_dt2	configs/dt2.obj	medium	DT2 ring and vestige
+obj	23183	beginner_device	minigames/game_trail	trail.obj	medium	clue reward dbrows or trail script
+obj	5272	belladonna_seed_2	skill_farming	farming.obj	medium	seed; farming dbrow
+obj	5273	belladonna_seed_3	skill_farming	farming.obj	medium	seed; farming dbrow
+obj	5274	belladonna_seed_4	skill_farming	farming.obj	medium	seed; farming dbrow
+obj	5275	belladonna_seed_5	skill_farming	farming.obj	medium	seed; farming dbrow
+obj	5281	belladonna_seed	skill_farming	farming.obj	medium	seed; farming dbrow
+obj	28293	bellator_icon	skill_crafting	crafting.obj	low	icon family; berserker icon crafting dbrow
+obj	28316	bellator_ring	bosses/boss_dt2	dt2.obj	medium	DT2 ring and vestige
+obj	28279	bellator_vestige	bosses/boss_dt2	dt2.obj	medium	DT2 ring and vestige
 obj	31245	belles_folly_tarnished	stay	-	high	no evidence points anywhere
-obj	12247	berret_red	minigames/game_trail	configs/trail.obj	medium	clue reward dbrows or trail script
-obj	28295	berserker_icon	skill_crafting	configs/crafting.obj	low	icon family; berserker icon crafting dbrow
+obj	12247	berret_red	minigames/game_trail	trail.obj	medium	clue reward dbrows or trail script
+obj	28295	berserker_icon	skill_crafting	crafting.obj	low	icon family; berserker icon crafting dbrow
 obj	6737	berzerker_ring	stay	-	high	no evidence points anywhere
-obj	23237	beserker_necklace_ornament_kit	minigames/game_trail	configs/trail.obj	medium	clue reward dbrows or trail script
-obj	30398	bestial_echoing_orb	minigames/minigame_gauntlet	configs/gauntlet.obj	medium	hunllef echo dbrow
-obj	20601	beta_elder_maul	quests/quest_daddyshome	configs/daddyshome.obj	medium	single script folder
-obj	20604	beta_elder_wand	quests/quest_daddyshome	configs/daddyshome.obj	medium	single script folder
-obj	20071	bgs_ornament_kit	minigames/game_trail	configs/trail.obj	medium	clue reward dbrows or trail script
-obj	24565	bh_2020_emblem_1	minigames/game_bountyhunter	configs/bountyhunter.obj	medium	bh stem; bounty hunter shop dbrows
-obj	24567	bh_2020_emblem_2	minigames/game_bountyhunter	configs/bountyhunter.obj	medium	bh stem; bounty hunter shop dbrows
-obj	24569	bh_2020_emblem_3	minigames/game_bountyhunter	configs/bountyhunter.obj	medium	bh stem; bounty hunter shop dbrows
-obj	24571	bh_2020_emblem_4	minigames/game_bountyhunter	configs/bountyhunter.obj	medium	bh stem; bounty hunter shop dbrows
-obj	24573	bh_2020_emblem_5	minigames/game_bountyhunter	configs/bountyhunter.obj	medium	bh stem; bounty hunter shop dbrows
-obj	24575	bh_2020_emblem_6	minigames/game_bountyhunter	configs/bountyhunter.obj	medium	bh stem; bounty hunter shop dbrows
-obj	24577	bh_2020_emblem_7	minigames/game_bountyhunter	configs/bountyhunter.obj	medium	bh stem; bounty hunter shop dbrows
-obj	24579	bh_2020_emblem_8	minigames/game_bountyhunter	configs/bountyhunter.obj	medium	bh stem; bounty hunter shop dbrows
-obj	24581	bh_2020_emblem_9	minigames/game_bountyhunter	configs/bountyhunter.obj	medium	bh stem; bounty hunter shop dbrows
-obj	24583	bh_2020_emblem_10	minigames/game_bountyhunter	configs/bountyhunter.obj	medium	bh stem; bounty hunter shop dbrows
-obj	27997	bh_2023_emblem_1	minigames/game_bountyhunter	configs/bountyhunter.obj	medium	bh stem; bounty hunter shop dbrows
-obj	27999	bh_2023_emblem_2	minigames/game_bountyhunter	configs/bountyhunter.obj	medium	bh stem; bounty hunter shop dbrows
-obj	28001	bh_2023_emblem_3	minigames/game_bountyhunter	configs/bountyhunter.obj	medium	bh stem; bounty hunter shop dbrows
-obj	28003	bh_2023_emblem_4	minigames/game_bountyhunter	configs/bountyhunter.obj	medium	bh stem; bounty hunter shop dbrows
-obj	28005	bh_2023_emblem_5	minigames/game_bountyhunter	configs/bountyhunter.obj	medium	bh stem; bounty hunter shop dbrows
-obj	28007	bh_2023_emblem_6	minigames/game_bountyhunter	configs/bountyhunter.obj	medium	bh stem; bounty hunter shop dbrows
-obj	28009	bh_2023_emblem_7	minigames/game_bountyhunter	configs/bountyhunter.obj	medium	bh stem; bounty hunter shop dbrows
-obj	28011	bh_2023_emblem_8	minigames/game_bountyhunter	configs/bountyhunter.obj	medium	bh stem; bounty hunter shop dbrows
-obj	28013	bh_2023_emblem_9	minigames/game_bountyhunter	configs/bountyhunter.obj	medium	bh stem; bounty hunter shop dbrows
-obj	28015	bh_2023_emblem_10	minigames/game_bountyhunter	configs/bountyhunter.obj	medium	bh stem; bounty hunter shop dbrows
-obj	28080	bh_abyssal_dagger_imbue_scroll	minigames/game_bountyhunter	configs/bountyhunter.obj	medium	bh stem; bounty hunter shop dbrows
-obj	24868	bh_ags_spec	minigames/game_bountyhunter	configs/bountyhunter.obj	medium	bh stem; bounty hunter shop dbrows
-obj	24869	bh_bgs_spec	minigames/game_bountyhunter	configs/bountyhunter.obj	medium	bh stem; bounty hunter shop dbrows
-obj	12757	bh_blue_paint	minigames/game_bountyhunter	configs/bountyhunter.obj	medium	bh stem; bounty hunter shop dbrows
-obj	28074	bh_brain_anchor_imbue_scroll	minigames/game_bountyhunter	configs/bountyhunter.obj	medium	bh stem; bounty hunter shop dbrows
-obj	12789	bh_clue_box	minigames/game_bountyhunter	configs/bountyhunter.obj	medium	bh stem; bounty hunter shop dbrows
-obj	24329	bh_crate	minigames/game_bountyhunter	configs/bountyhunter.obj	medium	bh stem; bounty hunter shop dbrows
-obj	28072	bh_darkbow_imbue_scroll	minigames/game_bountyhunter	configs/bountyhunter.obj	medium	bh stem; bounty hunter shop dbrows
-obj	24287	bh_decorative_emblem_10	minigames/game_bountyhunter	configs/bountyhunter.obj	medium	bh stem; bounty hunter shop dbrows
-obj	28055	bh_dragon_boots_corrupted	minigames/game_bountyhunter	configs/bountyhunter.obj	medium	bh stem; bounty hunter shop dbrows
-obj	28065	bh_dragon_chainbody_corrupted	minigames/game_bountyhunter	configs/bountyhunter.obj	medium	bh stem; bounty hunter shop dbrows
-obj	28078	bh_dragon_longsword_imbue_scroll	minigames/game_bountyhunter	configs/bountyhunter.obj	medium	bh stem; bounty hunter shop dbrows
-obj	28076	bh_dragon_mace_imbue_scroll	minigames/game_bountyhunter	configs/bountyhunter.obj	medium	bh stem; bounty hunter shop dbrows
-obj	28061	bh_dragon_platelegs_corrupted	minigames/game_bountyhunter	configs/bountyhunter.obj	medium	bh stem; bounty hunter shop dbrows
-obj	12746	bh_emblem	minigames/game_bountyhunter	configs/bountyhunter.obj	medium	bh stem; bounty hunter shop dbrows
-obj	12748	bh_emblem_2	minigames/game_bountyhunter	configs/bountyhunter.obj	medium	bh stem; bounty hunter shop dbrows
-obj	12749	bh_emblem_3	minigames/game_bountyhunter	configs/bountyhunter.obj	medium	bh stem; bounty hunter shop dbrows
-obj	12750	bh_emblem_4	minigames/game_bountyhunter	configs/bountyhunter.obj	medium	bh stem; bounty hunter shop dbrows
-obj	12751	bh_emblem_5	minigames/game_bountyhunter	configs/bountyhunter.obj	medium	bh stem; bounty hunter shop dbrows
-obj	12752	bh_emblem_6	minigames/game_bountyhunter	configs/bountyhunter.obj	medium	bh stem; bounty hunter shop dbrows
-obj	12753	bh_emblem_7	minigames/game_bountyhunter	configs/bountyhunter.obj	medium	bh stem; bounty hunter shop dbrows
-obj	12754	bh_emblem_8	minigames/game_bountyhunter	configs/bountyhunter.obj	medium	bh stem; bounty hunter shop dbrows
-obj	12755	bh_emblem_9	minigames/game_bountyhunter	configs/bountyhunter.obj	medium	bh stem; bounty hunter shop dbrows
-obj	12756	bh_emblem_10	minigames/game_bountyhunter	configs/bountyhunter.obj	medium	bh stem; bounty hunter shop dbrows
-obj	28082	bh_ep_crate_2	minigames/game_bountyhunter	configs/bountyhunter.obj	medium	bh stem; bounty hunter shop dbrows
-obj	28084	bh_ep_crate_3	minigames/game_bountyhunter	configs/bountyhunter.obj	medium	bh stem; bounty hunter shop dbrows
-obj	28086	bh_ep_crate_4	minigames/game_bountyhunter	configs/bountyhunter.obj	medium	bh stem; bounty hunter shop dbrows
-obj	28088	bh_ep_crate_5	minigames/game_bountyhunter	configs/bountyhunter.obj	medium	bh stem; bounty hunter shop dbrows
-obj	28090	bh_ep_crate_6	minigames/game_bountyhunter	configs/bountyhunter.obj	medium	bh stem; bounty hunter shop dbrows
-obj	28092	bh_ep_crate_7	minigames/game_bountyhunter	configs/bountyhunter.obj	medium	bh stem; bounty hunter shop dbrows
-obj	28094	bh_ep_crate_8	minigames/game_bountyhunter	configs/bountyhunter.obj	medium	bh stem; bounty hunter shop dbrows
-obj	28096	bh_ep_crate_9	minigames/game_bountyhunter	configs/bountyhunter.obj	medium	bh stem; bounty hunter shop dbrows
-obj	28098	bh_ep_crate_10	minigames/game_bountyhunter	configs/bountyhunter.obj	medium	bh stem; bounty hunter shop dbrows
-obj	12759	bh_green_paint	minigames/game_bountyhunter	configs/bountyhunter.obj	medium	bh stem; bounty hunter shop dbrows
-obj	24338	bh_hat_tier1	minigames/game_bountyhunter	configs/bountyhunter.obj	medium	bh stem; bounty hunter shop dbrows
-obj	24340	bh_hat_tier2	minigames/game_bountyhunter	configs/bountyhunter.obj	medium	bh stem; bounty hunter shop dbrows
-obj	24342	bh_hat_tier3	minigames/game_bountyhunter	configs/bountyhunter.obj	medium	bh stem; bounty hunter shop dbrows
-obj	24344	bh_hat_tier4	minigames/game_bountyhunter	configs/bountyhunter.obj	medium	bh stem; bounty hunter shop dbrows
-obj	24346	bh_hat_tier5	minigames/game_bountyhunter	configs/bountyhunter.obj	medium	bh stem; bounty hunter shop dbrows
-obj	24348	bh_hat_tier6	minigames/game_bountyhunter	configs/bountyhunter.obj	medium	bh stem; bounty hunter shop dbrows
-obj	12769	bh_ice_paint	minigames/game_bountyhunter	configs/bountyhunter.obj	medium	bh stem; bounty hunter shop dbrows
-obj	12786	bh_imbue_magicshortbow	minigames/game_bountyhunter	configs/bountyhunter.obj	medium	bh stem; bounty hunter shop dbrows
-obj	12783	bh_imbue_ringofwealth	minigames/game_bountyhunter	configs/bountyhunter.obj	medium	bh stem; bounty hunter shop dbrows
-obj	12771	bh_lava_paint	minigames/game_bountyhunter	configs/bountyhunter.obj	medium	bh stem; bounty hunter shop dbrows
-obj	27836	bh_morrigans_coif	minigames/game_bountyhunter	configs/bountyhunter.obj	medium	bh stem; bounty hunter shop dbrows
-obj	27847	bh_morrigans_coif_corrupt	minigames/game_bountyhunter	configs/bountyhunter.obj	medium	bh stem; bounty hunter shop dbrows
-obj	27980	bh_morrigans_coif_corrupt_inactive	minigames/game_bountyhunter	configs/bountyhunter.obj	medium	bh stem; bounty hunter shop dbrows
-obj	27940	bh_morrigans_coif_inactive	minigames/game_bountyhunter	configs/bountyhunter.obj	medium	bh stem; bounty hunter shop dbrows
-obj	27837	bh_morrigans_leather_body	minigames/game_bountyhunter	configs/bountyhunter.obj	medium	bh stem; bounty hunter shop dbrows
-obj	27848	bh_morrigans_leather_body_corrupt	minigames/game_bountyhunter	configs/bountyhunter.obj	medium	bh stem; bounty hunter shop dbrows
-obj	27983	bh_morrigans_leather_body_corrupt_inactive	minigames/game_bountyhunter	configs/bountyhunter.obj	medium	bh stem; bounty hunter shop dbrows
-obj	27943	bh_morrigans_leather_body_inactive	minigames/game_bountyhunter	configs/bountyhunter.obj	medium	bh stem; bounty hunter shop dbrows
-obj	27838	bh_morrigans_leather_chaps	minigames/game_bountyhunter	configs/bountyhunter.obj	medium	bh stem; bounty hunter shop dbrows
-obj	27849	bh_morrigans_leather_chaps_corrupt	minigames/game_bountyhunter	configs/bountyhunter.obj	medium	bh stem; bounty hunter shop dbrows
-obj	27986	bh_morrigans_leather_chaps_corrupt_inactive	minigames/game_bountyhunter	configs/bountyhunter.obj	medium	bh stem; bounty hunter shop dbrows
-obj	27946	bh_morrigans_leather_chaps_inactive	minigames/game_bountyhunter	configs/bountyhunter.obj	medium	bh stem; bounty hunter shop dbrows
-obj	24277	bh_mysterious_emblem_1	minigames/game_bountyhunter	configs/bountyhunter.obj	medium	bh stem; bounty hunter shop dbrows
-obj	24279	bh_mysterious_emblem_2	minigames/game_bountyhunter	configs/bountyhunter.obj	medium	bh stem; bounty hunter shop dbrows
-obj	24281	bh_mysterious_emblem_3	minigames/game_bountyhunter	configs/bountyhunter.obj	medium	bh stem; bounty hunter shop dbrows
-obj	24283	bh_mysterious_emblem_4	minigames/game_bountyhunter	configs/bountyhunter.obj	medium	bh stem; bounty hunter shop dbrows
-obj	24285	bh_mysterious_emblem_5	minigames/game_bountyhunter	configs/bountyhunter.obj	medium	bh stem; bounty hunter shop dbrows
-obj	28017	bh_ornament_kit	minigames/game_bountyhunter	configs/bountyhunter.obj	medium	bh stem; bounty hunter shop dbrows
-obj	12791	bh_rune_pouch	minigames/game_bountyhunter	configs/bountyhunter.obj	medium	bh stem; bounty hunter shop dbrows
-obj	24416	bh_rune_pouch_trouver	minigames/game_bountyhunter	configs/bountyhunter.obj	medium	bh stem; bounty hunter shop dbrows
-obj	24870	bh_sgs_spec	minigames/game_bountyhunter	configs/bountyhunter.obj	medium	bh stem; bounty hunter shop dbrows
-obj	27833	bh_statius_full_helm	minigames/game_bountyhunter	configs/bountyhunter.obj	medium	bh stem; bounty hunter shop dbrows
-obj	27844	bh_statius_full_helm_corrupt	minigames/game_bountyhunter	configs/bountyhunter.obj	medium	bh stem; bounty hunter shop dbrows
-obj	27971	bh_statius_full_helm_corrupt_inactive	minigames/game_bountyhunter	configs/bountyhunter.obj	medium	bh stem; bounty hunter shop dbrows
-obj	27931	bh_statius_full_helm_inactive	minigames/game_bountyhunter	configs/bountyhunter.obj	medium	bh stem; bounty hunter shop dbrows
-obj	27834	bh_statius_platebody	minigames/game_bountyhunter	configs/bountyhunter.obj	medium	bh stem; bounty hunter shop dbrows
-obj	27845	bh_statius_platebody_corrupt	minigames/game_bountyhunter	configs/bountyhunter.obj	medium	bh stem; bounty hunter shop dbrows
-npc	528	chaosmonk2	areas/varrock	configs/varrock.npc	medium	real npc; placed in varrock
-obj	27974	bh_statius_platebody_corrupt_inactive	minigames/game_bountyhunter	configs/bountyhunter.obj	medium	bh stem; bounty hunter shop dbrows
-obj	27934	bh_statius_platebody_inactive	minigames/game_bountyhunter	configs/bountyhunter.obj	medium	bh stem; bounty hunter shop dbrows
-obj	27835	bh_statius_platelegs	minigames/game_bountyhunter	configs/bountyhunter.obj	medium	bh stem; bounty hunter shop dbrows
-obj	27846	bh_statius_platelegs_corrupt	minigames/game_bountyhunter	configs/bountyhunter.obj	medium	bh stem; bounty hunter shop dbrows
-obj	27977	bh_statius_platelegs_corrupt_inactive	minigames/game_bountyhunter	configs/bountyhunter.obj	medium	bh stem; bounty hunter shop dbrows
-obj	27937	bh_statius_platelegs_inactive	minigames/game_bountyhunter	configs/bountyhunter.obj	medium	bh stem; bounty hunter shop dbrows
-obj	30576	bh_supply_crate	minigames/game_bountyhunter	configs/bountyhunter.obj	medium	bh stem; bounty hunter shop dbrows
-obj	30619	bh_supply_crate_anglerfish	minigames/game_bountyhunter	configs/bountyhunter.obj	medium	bh stem; bounty hunter shop dbrows
-obj	30616	bh_supply_crate_manta_ray	minigames/game_bountyhunter	configs/bountyhunter.obj	medium	bh stem; bounty hunter shop dbrows
-obj	27831	bh_vestas_chainbody	minigames/game_bountyhunter	configs/bountyhunter.obj	medium	bh stem; bounty hunter shop dbrows
-obj	27842	bh_vestas_chainbody_corrupt	minigames/game_bountyhunter	configs/bountyhunter.obj	medium	bh stem; bounty hunter shop dbrows
-obj	27965	bh_vestas_chainbody_corrupt_inactive	minigames/game_bountyhunter	configs/bountyhunter.obj	medium	bh stem; bounty hunter shop dbrows
-obj	27925	bh_vestas_chainbody_inactive	minigames/game_bountyhunter	configs/bountyhunter.obj	medium	bh stem; bounty hunter shop dbrows
-obj	24619	bh_vestas_longsword_inactive	minigames/game_bountyhunter	configs/bountyhunter.obj	medium	bh stem; bounty hunter shop dbrows
-obj	27832	bh_vestas_plateskirt	minigames/game_bountyhunter	configs/bountyhunter.obj	medium	bh stem; bounty hunter shop dbrows
-obj	27843	bh_vestas_plateskirt_corrupt	minigames/game_bountyhunter	configs/bountyhunter.obj	medium	bh stem; bounty hunter shop dbrows
-obj	27968	bh_vestas_plateskirt_corrupt_inactive	minigames/game_bountyhunter	configs/bountyhunter.obj	medium	bh stem; bounty hunter shop dbrows
-obj	27928	bh_vestas_plateskirt_inactive	minigames/game_bountyhunter	configs/bountyhunter.obj	medium	bh stem; bounty hunter shop dbrows
-obj	12763	bh_white_paint	minigames/game_bountyhunter	configs/bountyhunter.obj	medium	bh stem; bounty hunter shop dbrows
-obj	27957	bh_xp_attack	minigames/game_bountyhunter	configs/bountyhunter.obj	medium	bh stem; bounty hunter shop dbrows
-obj	27959	bh_xp_defence	minigames/game_bountyhunter	configs/bountyhunter.obj	medium	bh stem; bounty hunter shop dbrows
-obj	27960	bh_xp_hitpoints	minigames/game_bountyhunter	configs/bountyhunter.obj	medium	bh stem; bounty hunter shop dbrows
-obj	27961	bh_xp_magic	minigames/game_bountyhunter	configs/bountyhunter.obj	medium	bh stem; bounty hunter shop dbrows
+obj	23237	beserker_necklace_ornament_kit	minigames/game_trail	trail.obj	medium	clue reward dbrows or trail script
+obj	30398	bestial_echoing_orb	minigames/minigame_gauntlet	gauntlet.obj	medium	hunllef echo dbrow
+obj	20601	beta_elder_maul	quests/quest_daddyshome	daddyshome.obj	medium	single script folder
+obj	20604	beta_elder_wand	quests/quest_daddyshome	daddyshome.obj	medium	single script folder
+obj	20071	bgs_ornament_kit	minigames/game_trail	trail.obj	medium	clue reward dbrows or trail script
+obj	24565	bh_2020_emblem_1	minigames/game_bountyhunter	bountyhunter.obj	medium	bh stem; bounty hunter shop dbrows
+obj	24567	bh_2020_emblem_2	minigames/game_bountyhunter	bountyhunter.obj	medium	bh stem; bounty hunter shop dbrows
+obj	24569	bh_2020_emblem_3	minigames/game_bountyhunter	bountyhunter.obj	medium	bh stem; bounty hunter shop dbrows
+obj	24571	bh_2020_emblem_4	minigames/game_bountyhunter	bountyhunter.obj	medium	bh stem; bounty hunter shop dbrows
+obj	24573	bh_2020_emblem_5	minigames/game_bountyhunter	bountyhunter.obj	medium	bh stem; bounty hunter shop dbrows
+obj	24575	bh_2020_emblem_6	minigames/game_bountyhunter	bountyhunter.obj	medium	bh stem; bounty hunter shop dbrows
+obj	24577	bh_2020_emblem_7	minigames/game_bountyhunter	bountyhunter.obj	medium	bh stem; bounty hunter shop dbrows
+obj	24579	bh_2020_emblem_8	minigames/game_bountyhunter	bountyhunter.obj	medium	bh stem; bounty hunter shop dbrows
+obj	24581	bh_2020_emblem_9	minigames/game_bountyhunter	bountyhunter.obj	medium	bh stem; bounty hunter shop dbrows
+obj	24583	bh_2020_emblem_10	minigames/game_bountyhunter	bountyhunter.obj	medium	bh stem; bounty hunter shop dbrows
+obj	27997	bh_2023_emblem_1	minigames/game_bountyhunter	bountyhunter.obj	medium	bh stem; bounty hunter shop dbrows
+obj	27999	bh_2023_emblem_2	minigames/game_bountyhunter	bountyhunter.obj	medium	bh stem; bounty hunter shop dbrows
+obj	28001	bh_2023_emblem_3	minigames/game_bountyhunter	bountyhunter.obj	medium	bh stem; bounty hunter shop dbrows
+obj	28003	bh_2023_emblem_4	minigames/game_bountyhunter	bountyhunter.obj	medium	bh stem; bounty hunter shop dbrows
+obj	28005	bh_2023_emblem_5	minigames/game_bountyhunter	bountyhunter.obj	medium	bh stem; bounty hunter shop dbrows
+obj	28007	bh_2023_emblem_6	minigames/game_bountyhunter	bountyhunter.obj	medium	bh stem; bounty hunter shop dbrows
+obj	28009	bh_2023_emblem_7	minigames/game_bountyhunter	bountyhunter.obj	medium	bh stem; bounty hunter shop dbrows
+obj	28011	bh_2023_emblem_8	minigames/game_bountyhunter	bountyhunter.obj	medium	bh stem; bounty hunter shop dbrows
+obj	28013	bh_2023_emblem_9	minigames/game_bountyhunter	bountyhunter.obj	medium	bh stem; bounty hunter shop dbrows
+obj	28015	bh_2023_emblem_10	minigames/game_bountyhunter	bountyhunter.obj	medium	bh stem; bounty hunter shop dbrows
+obj	28080	bh_abyssal_dagger_imbue_scroll	minigames/game_bountyhunter	bountyhunter.obj	medium	bh stem; bounty hunter shop dbrows
+obj	24868	bh_ags_spec	minigames/game_bountyhunter	bountyhunter.obj	medium	bh stem; bounty hunter shop dbrows
+obj	24869	bh_bgs_spec	minigames/game_bountyhunter	bountyhunter.obj	medium	bh stem; bounty hunter shop dbrows
+obj	12757	bh_blue_paint	minigames/game_bountyhunter	bountyhunter.obj	medium	bh stem; bounty hunter shop dbrows
+obj	28074	bh_brain_anchor_imbue_scroll	minigames/game_bountyhunter	bountyhunter.obj	medium	bh stem; bounty hunter shop dbrows
+obj	12789	bh_clue_box	minigames/game_bountyhunter	bountyhunter.obj	medium	bh stem; bounty hunter shop dbrows
+obj	24329	bh_crate	minigames/game_bountyhunter	bountyhunter.obj	medium	bh stem; bounty hunter shop dbrows
+obj	28072	bh_darkbow_imbue_scroll	minigames/game_bountyhunter	bountyhunter.obj	medium	bh stem; bounty hunter shop dbrows
+obj	24287	bh_decorative_emblem_10	minigames/game_bountyhunter	bountyhunter.obj	medium	bh stem; bounty hunter shop dbrows
+obj	28055	bh_dragon_boots_corrupted	minigames/game_bountyhunter	bountyhunter.obj	medium	bh stem; bounty hunter shop dbrows
+obj	28065	bh_dragon_chainbody_corrupted	minigames/game_bountyhunter	bountyhunter.obj	medium	bh stem; bounty hunter shop dbrows
+obj	28078	bh_dragon_longsword_imbue_scroll	minigames/game_bountyhunter	bountyhunter.obj	medium	bh stem; bounty hunter shop dbrows
+obj	28076	bh_dragon_mace_imbue_scroll	minigames/game_bountyhunter	bountyhunter.obj	medium	bh stem; bounty hunter shop dbrows
+obj	28061	bh_dragon_platelegs_corrupted	minigames/game_bountyhunter	bountyhunter.obj	medium	bh stem; bounty hunter shop dbrows
+obj	12746	bh_emblem	minigames/game_bountyhunter	bountyhunter.obj	medium	bh stem; bounty hunter shop dbrows
+obj	12748	bh_emblem_2	minigames/game_bountyhunter	bountyhunter.obj	medium	bh stem; bounty hunter shop dbrows
+obj	12749	bh_emblem_3	minigames/game_bountyhunter	bountyhunter.obj	medium	bh stem; bounty hunter shop dbrows
+obj	12750	bh_emblem_4	minigames/game_bountyhunter	bountyhunter.obj	medium	bh stem; bounty hunter shop dbrows
+obj	12751	bh_emblem_5	minigames/game_bountyhunter	bountyhunter.obj	medium	bh stem; bounty hunter shop dbrows
+obj	12752	bh_emblem_6	minigames/game_bountyhunter	bountyhunter.obj	medium	bh stem; bounty hunter shop dbrows
+obj	12753	bh_emblem_7	minigames/game_bountyhunter	bountyhunter.obj	medium	bh stem; bounty hunter shop dbrows
+obj	12754	bh_emblem_8	minigames/game_bountyhunter	bountyhunter.obj	medium	bh stem; bounty hunter shop dbrows
+obj	12755	bh_emblem_9	minigames/game_bountyhunter	bountyhunter.obj	medium	bh stem; bounty hunter shop dbrows
+obj	12756	bh_emblem_10	minigames/game_bountyhunter	bountyhunter.obj	medium	bh stem; bounty hunter shop dbrows
+obj	28082	bh_ep_crate_2	minigames/game_bountyhunter	bountyhunter.obj	medium	bh stem; bounty hunter shop dbrows
+obj	28084	bh_ep_crate_3	minigames/game_bountyhunter	bountyhunter.obj	medium	bh stem; bounty hunter shop dbrows
+obj	28086	bh_ep_crate_4	minigames/game_bountyhunter	bountyhunter.obj	medium	bh stem; bounty hunter shop dbrows
+obj	28088	bh_ep_crate_5	minigames/game_bountyhunter	bountyhunter.obj	medium	bh stem; bounty hunter shop dbrows
+obj	28090	bh_ep_crate_6	minigames/game_bountyhunter	bountyhunter.obj	medium	bh stem; bounty hunter shop dbrows
+obj	28092	bh_ep_crate_7	minigames/game_bountyhunter	bountyhunter.obj	medium	bh stem; bounty hunter shop dbrows
+obj	28094	bh_ep_crate_8	minigames/game_bountyhunter	bountyhunter.obj	medium	bh stem; bounty hunter shop dbrows
+obj	28096	bh_ep_crate_9	minigames/game_bountyhunter	bountyhunter.obj	medium	bh stem; bounty hunter shop dbrows
+obj	28098	bh_ep_crate_10	minigames/game_bountyhunter	bountyhunter.obj	medium	bh stem; bounty hunter shop dbrows
+obj	12759	bh_green_paint	minigames/game_bountyhunter	bountyhunter.obj	medium	bh stem; bounty hunter shop dbrows
+obj	24338	bh_hat_tier1	minigames/game_bountyhunter	bountyhunter.obj	medium	bh stem; bounty hunter shop dbrows
+obj	24340	bh_hat_tier2	minigames/game_bountyhunter	bountyhunter.obj	medium	bh stem; bounty hunter shop dbrows
+obj	24342	bh_hat_tier3	minigames/game_bountyhunter	bountyhunter.obj	medium	bh stem; bounty hunter shop dbrows
+obj	24344	bh_hat_tier4	minigames/game_bountyhunter	bountyhunter.obj	medium	bh stem; bounty hunter shop dbrows
+obj	24346	bh_hat_tier5	minigames/game_bountyhunter	bountyhunter.obj	medium	bh stem; bounty hunter shop dbrows
+obj	24348	bh_hat_tier6	minigames/game_bountyhunter	bountyhunter.obj	medium	bh stem; bounty hunter shop dbrows
+obj	12769	bh_ice_paint	minigames/game_bountyhunter	bountyhunter.obj	medium	bh stem; bounty hunter shop dbrows
+obj	12786	bh_imbue_magicshortbow	minigames/game_bountyhunter	bountyhunter.obj	medium	bh stem; bounty hunter shop dbrows
+obj	12783	bh_imbue_ringofwealth	minigames/game_bountyhunter	bountyhunter.obj	medium	bh stem; bounty hunter shop dbrows
+obj	12771	bh_lava_paint	minigames/game_bountyhunter	bountyhunter.obj	medium	bh stem; bounty hunter shop dbrows
+obj	27836	bh_morrigans_coif	minigames/game_bountyhunter	bountyhunter.obj	medium	bh stem; bounty hunter shop dbrows
+obj	27847	bh_morrigans_coif_corrupt	minigames/game_bountyhunter	bountyhunter.obj	medium	bh stem; bounty hunter shop dbrows
+obj	27980	bh_morrigans_coif_corrupt_inactive	minigames/game_bountyhunter	bountyhunter.obj	medium	bh stem; bounty hunter shop dbrows
+obj	27940	bh_morrigans_coif_inactive	minigames/game_bountyhunter	bountyhunter.obj	medium	bh stem; bounty hunter shop dbrows
+obj	27837	bh_morrigans_leather_body	minigames/game_bountyhunter	bountyhunter.obj	medium	bh stem; bounty hunter shop dbrows
+obj	27848	bh_morrigans_leather_body_corrupt	minigames/game_bountyhunter	bountyhunter.obj	medium	bh stem; bounty hunter shop dbrows
+obj	27983	bh_morrigans_leather_body_corrupt_inactive	minigames/game_bountyhunter	bountyhunter.obj	medium	bh stem; bounty hunter shop dbrows
+obj	27943	bh_morrigans_leather_body_inactive	minigames/game_bountyhunter	bountyhunter.obj	medium	bh stem; bounty hunter shop dbrows
+obj	27838	bh_morrigans_leather_chaps	minigames/game_bountyhunter	bountyhunter.obj	medium	bh stem; bounty hunter shop dbrows
+obj	27849	bh_morrigans_leather_chaps_corrupt	minigames/game_bountyhunter	bountyhunter.obj	medium	bh stem; bounty hunter shop dbrows
+obj	27986	bh_morrigans_leather_chaps_corrupt_inactive	minigames/game_bountyhunter	bountyhunter.obj	medium	bh stem; bounty hunter shop dbrows
+obj	27946	bh_morrigans_leather_chaps_inactive	minigames/game_bountyhunter	bountyhunter.obj	medium	bh stem; bounty hunter shop dbrows
+obj	24277	bh_mysterious_emblem_1	minigames/game_bountyhunter	bountyhunter.obj	medium	bh stem; bounty hunter shop dbrows
+obj	24279	bh_mysterious_emblem_2	minigames/game_bountyhunter	bountyhunter.obj	medium	bh stem; bounty hunter shop dbrows
+obj	24281	bh_mysterious_emblem_3	minigames/game_bountyhunter	bountyhunter.obj	medium	bh stem; bounty hunter shop dbrows
+obj	24283	bh_mysterious_emblem_4	minigames/game_bountyhunter	bountyhunter.obj	medium	bh stem; bounty hunter shop dbrows
+obj	24285	bh_mysterious_emblem_5	minigames/game_bountyhunter	bountyhunter.obj	medium	bh stem; bounty hunter shop dbrows
+obj	28017	bh_ornament_kit	minigames/game_bountyhunter	bountyhunter.obj	medium	bh stem; bounty hunter shop dbrows
+obj	12791	bh_rune_pouch	minigames/game_bountyhunter	bountyhunter.obj	medium	bh stem; bounty hunter shop dbrows
+obj	24416	bh_rune_pouch_trouver	minigames/game_bountyhunter	bountyhunter.obj	medium	bh stem; bounty hunter shop dbrows
+obj	24870	bh_sgs_spec	minigames/game_bountyhunter	bountyhunter.obj	medium	bh stem; bounty hunter shop dbrows
+obj	27833	bh_statius_full_helm	minigames/game_bountyhunter	bountyhunter.obj	medium	bh stem; bounty hunter shop dbrows
+obj	27844	bh_statius_full_helm_corrupt	minigames/game_bountyhunter	bountyhunter.obj	medium	bh stem; bounty hunter shop dbrows
+obj	27971	bh_statius_full_helm_corrupt_inactive	minigames/game_bountyhunter	bountyhunter.obj	medium	bh stem; bounty hunter shop dbrows
+obj	27931	bh_statius_full_helm_inactive	minigames/game_bountyhunter	bountyhunter.obj	medium	bh stem; bounty hunter shop dbrows
+obj	27834	bh_statius_platebody	minigames/game_bountyhunter	bountyhunter.obj	medium	bh stem; bounty hunter shop dbrows
+obj	27845	bh_statius_platebody_corrupt	minigames/game_bountyhunter	bountyhunter.obj	medium	bh stem; bounty hunter shop dbrows
+npc	528	chaosmonk2	areas/varrock	varrock.npc	medium	real npc; placed in varrock
+obj	27974	bh_statius_platebody_corrupt_inactive	minigames/game_bountyhunter	bountyhunter.obj	medium	bh stem; bounty hunter shop dbrows
+obj	27934	bh_statius_platebody_inactive	minigames/game_bountyhunter	bountyhunter.obj	medium	bh stem; bounty hunter shop dbrows
+obj	27835	bh_statius_platelegs	minigames/game_bountyhunter	bountyhunter.obj	medium	bh stem; bounty hunter shop dbrows
+obj	27846	bh_statius_platelegs_corrupt	minigames/game_bountyhunter	bountyhunter.obj	medium	bh stem; bounty hunter shop dbrows
+obj	27977	bh_statius_platelegs_corrupt_inactive	minigames/game_bountyhunter	bountyhunter.obj	medium	bh stem; bounty hunter shop dbrows
+obj	27937	bh_statius_platelegs_inactive	minigames/game_bountyhunter	bountyhunter.obj	medium	bh stem; bounty hunter shop dbrows
+obj	30576	bh_supply_crate	minigames/game_bountyhunter	bountyhunter.obj	medium	bh stem; bounty hunter shop dbrows
+obj	30619	bh_supply_crate_anglerfish	minigames/game_bountyhunter	bountyhunter.obj	medium	bh stem; bounty hunter shop dbrows
+obj	30616	bh_supply_crate_manta_ray	minigames/game_bountyhunter	bountyhunter.obj	medium	bh stem; bounty hunter shop dbrows
+obj	27831	bh_vestas_chainbody	minigames/game_bountyhunter	bountyhunter.obj	medium	bh stem; bounty hunter shop dbrows
+obj	27842	bh_vestas_chainbody_corrupt	minigames/game_bountyhunter	bountyhunter.obj	medium	bh stem; bounty hunter shop dbrows
+obj	27965	bh_vestas_chainbody_corrupt_inactive	minigames/game_bountyhunter	bountyhunter.obj	medium	bh stem; bounty hunter shop dbrows
+obj	27925	bh_vestas_chainbody_inactive	minigames/game_bountyhunter	bountyhunter.obj	medium	bh stem; bounty hunter shop dbrows
+obj	24619	bh_vestas_longsword_inactive	minigames/game_bountyhunter	bountyhunter.obj	medium	bh stem; bounty hunter shop dbrows
+obj	27832	bh_vestas_plateskirt	minigames/game_bountyhunter	bountyhunter.obj	medium	bh stem; bounty hunter shop dbrows
+obj	27843	bh_vestas_plateskirt_corrupt	minigames/game_bountyhunter	bountyhunter.obj	medium	bh stem; bounty hunter shop dbrows
+obj	27968	bh_vestas_plateskirt_corrupt_inactive	minigames/game_bountyhunter	bountyhunter.obj	medium	bh stem; bounty hunter shop dbrows
+obj	27928	bh_vestas_plateskirt_inactive	minigames/game_bountyhunter	bountyhunter.obj	medium	bh stem; bounty hunter shop dbrows
+obj	12763	bh_white_paint	minigames/game_bountyhunter	bountyhunter.obj	medium	bh stem; bounty hunter shop dbrows
+obj	27957	bh_xp_attack	minigames/game_bountyhunter	bountyhunter.obj	medium	bh stem; bounty hunter shop dbrows
+obj	27959	bh_xp_defence	minigames/game_bountyhunter	bountyhunter.obj	medium	bh stem; bounty hunter shop dbrows
+obj	27960	bh_xp_hitpoints	minigames/game_bountyhunter	bountyhunter.obj	medium	bh stem; bounty hunter shop dbrows
+obj	27961	bh_xp_magic	minigames/game_bountyhunter	bountyhunter.obj	medium	bh stem; bounty hunter shop dbrows

@@ -30,7 +30,7 @@
 ## Plan (phases)
 - Phase 1 (now, before PK10): `tables` step + every table reader; commit A; `delete` step + proofs; commit B.
 - Phase 2 (after PK10's rank removal is in integration): `order` (.order/.bin/.memberpack/groups.pack -> pack/<rev>/),
-  `configs` (extras index packs -> pack/<world>/own/, docs -> server/scripts/<world>/, .revision out of configs/),
+  `configs` (extras index packs -> pack/<world>/own/, docs -> scripts/<feature>/<world>/, .revision out of configs/),
   roots without configs/<rev>; names = revision deleted. (Ranks read configs/<world>/.revision and roots[0] today.)
 
 ## Phase 1 progress
@@ -53,7 +53,7 @@
 - PK9 MERGED: integration claude/maped-redesign = f551c9d039, content claude/maped-redesign = fe3c716402.
   name_ids.py kept; gen_dbindex reads rows from lists, bare-named row = server-only; check_world_files unchanged by PK9;
   cache_upgrade refuses organized tree; pack_names_migrate kept; PACK_REVCONFIG.md + content README rewritten:
-  give paragraphs against the NEW text. cache familiar seqs -> general/configs/lore.seq.
+  give paragraphs against the NEW text. cache familiar seqs -> general/osrs243/lore.seq.
 - Merge order: PK8, PK10, then me. Re-run world_tables.py on then-current content (agreed plan).
 
 ## Progress (after compaction)

@@ -1,104 +1,104 @@
 type	id	name	home_folder	home_file	confidence	reason
-seq	4	seq_4	macro_events	configs/macro_events.seq	low	near swarm anims; npc_390 unknown
-seq	85	seq_85	npc	configs/dragon_firebreath.seq	low	near dragon_firebreath seqs
-seq	87	seq_87	npc	configs/dragon_firebreath.seq	low	near dragon_firebreath seqs
-seq	88	seq_88	npc	configs/dragon_firebreath.seq	low	near dragon_firebreath seqs
-seq	176	seq_176	general	configs/brownimp.seq	medium	near brownimp seqs; npc_69
-seq	179	seq_179	general	configs/brownimp.seq	medium	near brownimp seqs; npc_69
-seq	189	seq_189	quests/quest_aluftaloft	configs/aluftaloft.seq	low	most users gnomes of aluftaloft
-seq	195	seq_195	quests/quest_aluftaloft	configs/aluftaloft.seq	low	most users gnomes of aluftaloft
-seq	229	seq_229	drop_tables	configs/crawler.seq	medium	near crawler seqs; npc_71
-seq	232	seq_232	drop_tables	configs/crawler.seq	medium	near crawler seqs; npc_71
-seq	367	seq_367	skill_combat	configs/combat.seq	low	near arrow_launch; spotanims only
-seq	368	seq_368	skill_combat	configs/combat.seq	low	near arrow_launch; spotanims only
-seq	451	seq_451	minigames/game_partyroom	configs/partyroom.seq	low	near balloondrop_lever
-seq	491	seq_491	skill_fishing	configs/fishing.seq	low	near fishingcrane seq
-seq	624	seq_624	skill_mining	configs/mining.seq	high	mining anim ids; names mining; tut_mining
-seq	625	seq_625	skill_mining	configs/mining.seq	high	mining anim ids; names mining; tut_mining
-seq	626	seq_626	skill_mining	configs/mining.seq	high	mining anim ids; names mining; tut_mining
-seq	627	seq_627	skill_mining	configs/mining.seq	high	mining anim ids; names mining; tut_mining
-seq	628	seq_628	skill_mining	configs/mining.seq	high	mining anim ids; names mining; tut_mining
-seq	629	seq_629	skill_mining	configs/mining.seq	high	mining anim ids; names mining; tut_mining
-seq	636	seq_636	transport_ship	configs/transport_ship.seq	medium	Karamja-Sarim journey; near ship seqs
-seq	637	seq_637	transport_ship	configs/transport_ship.seq	medium	Karamja-Sarim journey; near ship seqs
-seq	642	seq_642	macro_events	configs/macro_events.seq	medium	names macro_events records
-seq	643	seq_643	transport_ship	configs/transport_ship.seq	low	near ship journey seqs
-seq	644	seq_644	macro_events	configs/macro_events.seq	medium	names macro_events records
-seq	666	seq_666	skill_magic	configs/magic.seq	low	near lowlvlalchemy
-seq	785	seq_785	minigames/game_partyroom	configs/partyroom.seq	low	near partyroom_dance
-seq	786	seq_786	minigames/game_partyroom	configs/partyroom.seq	low	near partyroom_dance
-seq	868	seq_868	skill_woodcutting	configs/woodcutting.seq	high	woodcutting axe anims; near
-seq	870	seq_870	skill_woodcutting	configs/woodcutting.seq	high	woodcutting axe anims; near
-seq	872	seq_872	skill_woodcutting	configs/woodcutting.seq	high	woodcutting axe anims; near
-seq	874	seq_874	skill_woodcutting	configs/woodcutting.seq	high	woodcutting axe anims; near
-seq	876	seq_876	skill_woodcutting	configs/woodcutting.seq	high	woodcutting axe anims; near
-seq	878	seq_878	skill_woodcutting	configs/woodcutting.seq	high	woodcutting axe anims; near
-seq	880	seq_880	skill_woodcutting	configs/woodcutting.seq	high	woodcutting axe anims; near
-seq	1053	seq_1053	quests/quest_elemental_workshop	configs/elemental_workshop.seq	low	near elemental_pipe_end
-seq	1104	seq_1104	minigames/game_agilityarena	configs/agilityarena.seq	low	near agilityarena_timedblades
-seq	1255	seq_1255	skill_agility	configs/agility.seq	low	near human_lowwall
-seq	1364	seq_1364	skill_mining	configs/mining.seq	low	names mining; near misc_ fish
-seq	1376	seq_1376	areas/area_miscellania	configs/miscellania.seq	medium	near misc_shipjourney seq
-seq	1638	seq_1638	general	configs/general.seq	low	near chatchant1 general
-seq	1652	seq_1652	quests/quest_ghostsahoy	configs/ghostsahoy.seq	high	names ghostsahoy; ahoy_ near
-seq	1828	seq_1828	skill_hunter	configs/hunter.seq	high	used by rabbit_2 hunter
-seq	1829	seq_1829	skill_hunter	configs/hunter.seq	high	used by rabbit_2 hunter
-seq	2115	seq_2115	interface_emote	configs/emote.seq	medium	near emote seqs
-seq	2308	seq_2308	skill_farming	configs/farming.seq	low	near applebarrel seq
-seq	2331	seq_2331	areas/area_gnome	configs/gnome.seq	low	near gnome_tickle
-seq	2688	seq_2688	quests/quest_atailoftwocats	configs/atailoftwocats.seq	high	twocats user; near bob_locator
-seq	2689	seq_2689	quests/quest_atailoftwocats	configs/atailoftwocats.seq	high	twocats user; near bob_locator
-seq	2691	seq_2691	quests/quest_atailoftwocats	configs/atailoftwocats.seq	high	twocats user; near bob_locator
-seq	2709	seq_2709	quests/quest_biohazard	configs/biohazard.seq	low	near prison_coals_bucket
-seq	2847	seq_2847	skill_woodcutting	configs/woodcutting.seq	high	woodcutting axe anims; near
-seq	3008	seq_3008	seasonal	configs/seasonal.seq	medium	near marionette seqs
-seq	3012	seq_3012	seasonal	configs/seasonal.seq	medium	near marionette seqs
-seq	3020	seq_3020	seasonal	configs/seasonal.seq	medium	near marionette seqs
-seq	3160	seq_3160	skill_slayer	configs/slayer.seq	high	slayer_killerwatt user
-seq	3161	seq_3161	skill_slayer	configs/slayer.seq	high	slayer_killerwatt user
-seq	3183	seq_3183	skill_cooking	configs/cooking.seq	medium	near spit anims
-seq	3541	seq_3541	minigames/minigame_ent_totems	configs/ent_totems.seq	low	near royal_sea_snake
-seq	3579	seq_3579	skill_construction	configs/construction.seq	medium	poh_globe user; near
-seq	3850	seq_3850	seasonal	configs/seasonal.seq	low	block runs into easter07 seqs
-seq	3851	seq_3851	seasonal	configs/seasonal.seq	low	block runs into easter07 seqs
-seq	3852	seq_3852	seasonal	configs/seasonal.seq	low	block runs into easter07 seqs
-seq	3853	seq_3853	seasonal	configs/seasonal.seq	low	block runs into easter07 seqs
-seq	3854	seq_3854	seasonal	configs/seasonal.seq	low	block runs into easter07 seqs
-seq	3856	seq_3856	seasonal	configs/seasonal.seq	low	block runs into easter07 seqs
-seq	3858	seq_3858	seasonal	configs/seasonal.seq	low	block runs into easter07 seqs
-seq	3860	seq_3860	seasonal	configs/seasonal.seq	medium	names seasonal; near easter07
-seq	3861	seq_3861	seasonal	configs/seasonal.seq	medium	names seasonal; near easter07
-seq	3862	seq_3862	seasonal	configs/seasonal.seq	medium	names seasonal; near easter07
-seq	3863	seq_3863	seasonal	configs/seasonal.seq	medium	names seasonal; near easter07
-seq	3864	seq_3864	seasonal	configs/seasonal.seq	medium	names seasonal; near easter07
-seq	3865	seq_3865	seasonal	configs/seasonal.seq	medium	names seasonal; near easter07
-seq	4310	seq_4310	quests/quest_fairytale2	configs/fairytale2.seq	high	fairy2 centaur users
-seq	4311	seq_4311	quests/quest_fairytale2	configs/fairytale2.seq	high	fairy2 centaur users
-seq	4448	seq_4448	skill_combat	configs/combat.seq	low	near xbows seqs
-seq	4543	seq_4543	quests/quest_aluftaloft	configs/aluftaloft.seq	medium	near aluft_ delivery seqs
-seq	4545	seq_4545	quests/quest_aluftaloft	configs/aluftaloft.seq	medium	near aluft_ delivery seqs
-seq	4757	seq_4757	quests/quest_darknessofhallowvale	configs/darknessofhallowvale.seq	medium	near myq3_boat seqs
-seq	5057	seq_5057	seasonal	configs/seasonal.seq	low	names seasonal; near quest seqs
-seq	5068	seq_5068	seasonal	configs/seasonal.seq	medium	near gub_xmas snowball seqs
-seq	5069	seq_5069	seasonal	configs/seasonal.seq	medium	near gub_xmas snowball seqs
-seq	5070	seq_5070	seasonal	configs/seasonal.seq	medium	near gub_xmas snowball seqs
-seq	5073	seq_5073	seasonal	configs/seasonal.seq	medium	near gub_xmas snowball seqs
-seq	5366	seq_5366	quests/quest_animalmagnetism	configs/animalmagnetism.seq	medium	anma_ stem near
-seq	5367	seq_5367	quests/quest_animalmagnetism	configs/animalmagnetism.seq	medium	anma_ stem near
-seq	5368	seq_5368	quests/quest_animalmagnetism	configs/animalmagnetism.seq	medium	anma_ stem near
-seq	5369	seq_5369	quests/quest_animalmagnetism	configs/animalmagnetism.seq	medium	anma_ stem near
-seq	5416	seq_5416	minigames/minigame_barbarianassault	configs/barbarianassault.seq	medium	near barbassault seqs
-seq	5750	seq_5750	quests/quest_coldwar	configs/coldwar.seq	medium	near peng_snow seqs
-seq	5751	seq_5751	quests/quest_coldwar	configs/coldwar.seq	medium	near peng_snow seqs
-seq	5755	seq_5755	minigames/minigame_barbarianassault	configs/barbarianassault.seq	low	near barb_assault_egg_place
-seq	6108	seq_6108	quests/quest_deathtothedorgeshuun	configs/deathtothedorgeshuun.seq	low	near dttd_ seqs
-seq	6109	seq_6109	quests/quest_deathtothedorgeshuun	configs/deathtothedorgeshuun.seq	low	near dttd_ seqs
-seq	6110	seq_6110	quests/quest_deathtothedorgeshuun	configs/deathtothedorgeshuun.seq	low	near dttd_ seqs
-seq	6746	seq_6746	canoes	configs/canoes.seq	high	canoe carving rig; near canoes
-seq	6747	seq_6747	canoes	configs/canoes.seq	high	canoe carving rig; near canoes
-seq	6748	seq_6748	canoes	configs/canoes.seq	high	canoe carving rig; near canoes
-seq	6749	seq_6749	canoes	configs/canoes.seq	high	canoe carving rig; near canoes
-seq	6750	seq_6750	canoes	configs/canoes.seq	high	canoe carving rig; near canoes
-seq	6751	seq_6751	canoes	configs/canoes.seq	high	canoe carving rig; near canoes
-seq	6932	seq_6932	quests/quest_murder	configs/murder.seq	low	near fly_paper_ready
-seq	6935	seq_6935	areas/area_miscellania	configs/miscellania.seq	high	used by misc_miner
+seq	4	seq_4	macro_events	macro_events.seq	low	near swarm anims; npc_390 unknown
+seq	85	seq_85	npc	dragon_firebreath.seq	low	near dragon_firebreath seqs
+seq	87	seq_87	npc	dragon_firebreath.seq	low	near dragon_firebreath seqs
+seq	88	seq_88	npc	dragon_firebreath.seq	low	near dragon_firebreath seqs
+seq	176	seq_176	general	brownimp.seq	medium	near brownimp seqs; npc_69
+seq	179	seq_179	general	brownimp.seq	medium	near brownimp seqs; npc_69
+seq	189	seq_189	quests/quest_aluftaloft	aluftaloft.seq	low	most users gnomes of aluftaloft
+seq	195	seq_195	quests/quest_aluftaloft	aluftaloft.seq	low	most users gnomes of aluftaloft
+seq	229	seq_229	drop_tables	crawler.seq	medium	near crawler seqs; npc_71
+seq	232	seq_232	drop_tables	crawler.seq	medium	near crawler seqs; npc_71
+seq	367	seq_367	skill_combat	combat.seq	low	near arrow_launch; spotanims only
+seq	368	seq_368	skill_combat	combat.seq	low	near arrow_launch; spotanims only
+seq	451	seq_451	minigames/game_partyroom	partyroom.seq	low	near balloondrop_lever
+seq	491	seq_491	skill_fishing	fishing.seq	low	near fishingcrane seq
+seq	624	seq_624	skill_mining	mining.seq	high	mining anim ids; names mining; tut_mining
+seq	625	seq_625	skill_mining	mining.seq	high	mining anim ids; names mining; tut_mining
+seq	626	seq_626	skill_mining	mining.seq	high	mining anim ids; names mining; tut_mining
+seq	627	seq_627	skill_mining	mining.seq	high	mining anim ids; names mining; tut_mining
+seq	628	seq_628	skill_mining	mining.seq	high	mining anim ids; names mining; tut_mining
+seq	629	seq_629	skill_mining	mining.seq	high	mining anim ids; names mining; tut_mining
+seq	636	seq_636	transport_ship	transport_ship.seq	medium	Karamja-Sarim journey; near ship seqs
+seq	637	seq_637	transport_ship	transport_ship.seq	medium	Karamja-Sarim journey; near ship seqs
+seq	642	seq_642	macro_events	macro_events.seq	medium	names macro_events records
+seq	643	seq_643	transport_ship	transport_ship.seq	low	near ship journey seqs
+seq	644	seq_644	macro_events	macro_events.seq	medium	names macro_events records
+seq	666	seq_666	skill_magic	magic.seq	low	near lowlvlalchemy
+seq	785	seq_785	minigames/game_partyroom	partyroom.seq	low	near partyroom_dance
+seq	786	seq_786	minigames/game_partyroom	partyroom.seq	low	near partyroom_dance
+seq	868	seq_868	skill_woodcutting	woodcutting.seq	high	woodcutting axe anims; near
+seq	870	seq_870	skill_woodcutting	woodcutting.seq	high	woodcutting axe anims; near
+seq	872	seq_872	skill_woodcutting	woodcutting.seq	high	woodcutting axe anims; near
+seq	874	seq_874	skill_woodcutting	woodcutting.seq	high	woodcutting axe anims; near
+seq	876	seq_876	skill_woodcutting	woodcutting.seq	high	woodcutting axe anims; near
+seq	878	seq_878	skill_woodcutting	woodcutting.seq	high	woodcutting axe anims; near
+seq	880	seq_880	skill_woodcutting	woodcutting.seq	high	woodcutting axe anims; near
+seq	1053	seq_1053	quests/quest_elemental_workshop	elemental_workshop.seq	low	near elemental_pipe_end
+seq	1104	seq_1104	minigames/game_agilityarena	agilityarena.seq	low	near agilityarena_timedblades
+seq	1255	seq_1255	skill_agility	agility.seq	low	near human_lowwall
+seq	1364	seq_1364	skill_mining	mining.seq	low	names mining; near misc_ fish
+seq	1376	seq_1376	areas/area_miscellania	miscellania.seq	medium	near misc_shipjourney seq
+seq	1638	seq_1638	general	general.seq	low	near chatchant1 general
+seq	1652	seq_1652	quests/quest_ghostsahoy	ghostsahoy.seq	high	names ghostsahoy; ahoy_ near
+seq	1828	seq_1828	skill_hunter	hunter.seq	high	used by rabbit_2 hunter
+seq	1829	seq_1829	skill_hunter	hunter.seq	high	used by rabbit_2 hunter
+seq	2115	seq_2115	interface_emote	emote.seq	medium	near emote seqs
+seq	2308	seq_2308	skill_farming	farming.seq	low	near applebarrel seq
+seq	2331	seq_2331	areas/area_gnome	gnome.seq	low	near gnome_tickle
+seq	2688	seq_2688	quests/quest_atailoftwocats	atailoftwocats.seq	high	twocats user; near bob_locator
+seq	2689	seq_2689	quests/quest_atailoftwocats	atailoftwocats.seq	high	twocats user; near bob_locator
+seq	2691	seq_2691	quests/quest_atailoftwocats	atailoftwocats.seq	high	twocats user; near bob_locator
+seq	2709	seq_2709	quests/quest_biohazard	biohazard.seq	low	near prison_coals_bucket
+seq	2847	seq_2847	skill_woodcutting	woodcutting.seq	high	woodcutting axe anims; near
+seq	3008	seq_3008	seasonal	seasonal.seq	medium	near marionette seqs
+seq	3012	seq_3012	seasonal	seasonal.seq	medium	near marionette seqs
+seq	3020	seq_3020	seasonal	seasonal.seq	medium	near marionette seqs
+seq	3160	seq_3160	skill_slayer	slayer.seq	high	slayer_killerwatt user
+seq	3161	seq_3161	skill_slayer	slayer.seq	high	slayer_killerwatt user
+seq	3183	seq_3183	skill_cooking	cooking.seq	medium	near spit anims
+seq	3541	seq_3541	minigames/minigame_ent_totems	ent_totems.seq	low	near royal_sea_snake
+seq	3579	seq_3579	skill_construction	construction.seq	medium	poh_globe user; near
+seq	3850	seq_3850	seasonal	seasonal.seq	low	block runs into easter07 seqs
+seq	3851	seq_3851	seasonal	seasonal.seq	low	block runs into easter07 seqs
+seq	3852	seq_3852	seasonal	seasonal.seq	low	block runs into easter07 seqs
+seq	3853	seq_3853	seasonal	seasonal.seq	low	block runs into easter07 seqs
+seq	3854	seq_3854	seasonal	seasonal.seq	low	block runs into easter07 seqs
+seq	3856	seq_3856	seasonal	seasonal.seq	low	block runs into easter07 seqs
+seq	3858	seq_3858	seasonal	seasonal.seq	low	block runs into easter07 seqs
+seq	3860	seq_3860	seasonal	seasonal.seq	medium	names seasonal; near easter07
+seq	3861	seq_3861	seasonal	seasonal.seq	medium	names seasonal; near easter07
+seq	3862	seq_3862	seasonal	seasonal.seq	medium	names seasonal; near easter07
+seq	3863	seq_3863	seasonal	seasonal.seq	medium	names seasonal; near easter07
+seq	3864	seq_3864	seasonal	seasonal.seq	medium	names seasonal; near easter07
+seq	3865	seq_3865	seasonal	seasonal.seq	medium	names seasonal; near easter07
+seq	4310	seq_4310	quests/quest_fairytale2	fairytale2.seq	high	fairy2 centaur users
+seq	4311	seq_4311	quests/quest_fairytale2	fairytale2.seq	high	fairy2 centaur users
+seq	4448	seq_4448	skill_combat	combat.seq	low	near xbows seqs
+seq	4543	seq_4543	quests/quest_aluftaloft	aluftaloft.seq	medium	near aluft_ delivery seqs
+seq	4545	seq_4545	quests/quest_aluftaloft	aluftaloft.seq	medium	near aluft_ delivery seqs
+seq	4757	seq_4757	quests/quest_darknessofhallowvale	darknessofhallowvale.seq	medium	near myq3_boat seqs
+seq	5057	seq_5057	seasonal	seasonal.seq	low	names seasonal; near quest seqs
+seq	5068	seq_5068	seasonal	seasonal.seq	medium	near gub_xmas snowball seqs
+seq	5069	seq_5069	seasonal	seasonal.seq	medium	near gub_xmas snowball seqs
+seq	5070	seq_5070	seasonal	seasonal.seq	medium	near gub_xmas snowball seqs
+seq	5073	seq_5073	seasonal	seasonal.seq	medium	near gub_xmas snowball seqs
+seq	5366	seq_5366	quests/quest_animalmagnetism	animalmagnetism.seq	medium	anma_ stem near
+seq	5367	seq_5367	quests/quest_animalmagnetism	animalmagnetism.seq	medium	anma_ stem near
+seq	5368	seq_5368	quests/quest_animalmagnetism	animalmagnetism.seq	medium	anma_ stem near
+seq	5369	seq_5369	quests/quest_animalmagnetism	animalmagnetism.seq	medium	anma_ stem near
+seq	5416	seq_5416	minigames/minigame_barbarianassault	barbarianassault.seq	medium	near barbassault seqs
+seq	5750	seq_5750	quests/quest_coldwar	coldwar.seq	medium	near peng_snow seqs
+seq	5751	seq_5751	quests/quest_coldwar	coldwar.seq	medium	near peng_snow seqs
+seq	5755	seq_5755	minigames/minigame_barbarianassault	barbarianassault.seq	low	near barb_assault_egg_place
+seq	6108	seq_6108	quests/quest_deathtothedorgeshuun	deathtothedorgeshuun.seq	low	near dttd_ seqs
+seq	6109	seq_6109	quests/quest_deathtothedorgeshuun	deathtothedorgeshuun.seq	low	near dttd_ seqs
+seq	6110	seq_6110	quests/quest_deathtothedorgeshuun	deathtothedorgeshuun.seq	low	near dttd_ seqs
+seq	6746	seq_6746	canoes	canoes.seq	high	canoe carving rig; near canoes
+seq	6747	seq_6747	canoes	canoes.seq	high	canoe carving rig; near canoes
+seq	6748	seq_6748	canoes	canoes.seq	high	canoe carving rig; near canoes
+seq	6749	seq_6749	canoes	canoes.seq	high	canoe carving rig; near canoes
+seq	6750	seq_6750	canoes	canoes.seq	high	canoe carving rig; near canoes
+seq	6751	seq_6751	canoes	canoes.seq	high	canoe carving rig; near canoes
+seq	6932	seq_6932	quests/quest_murder	murder.seq	low	near fly_paper_ready
+seq	6935	seq_6935	areas/area_miscellania	miscellania.seq	high	used by misc_miner

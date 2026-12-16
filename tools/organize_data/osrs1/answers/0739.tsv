@@ -1,251 +1,251 @@
 type	id	name	home_folder	home_file	confidence	reason
-loc	21263	loc_21263	skill_mining	configs/rocks.loc	low	Rocks Mine/Prospect, unplaced
-loc	21264	loc_21264	skill_mining	configs/rocks.loc	low	Rocks Mine/Prospect, unplaced
-loc	21265	loc_21265	skill_mining	configs/rocks.loc	low	Rocks Mine/Prospect, unplaced
-loc	21266	loc_21266	skill_mining	configs/rocks.loc	low	Rocks Mine/Prospect, unplaced
-loc	21267	loc_21267	skill_mining	configs/rocks.loc	low	Rocks Mine/Prospect, unplaced
-loc	21268	loc_21268	skill_mining	configs/rocks.loc	low	Rocks Mine/Prospect, unplaced
-loc	21269	loc_21269	skill_mining	configs/rocks.loc	low	Rocks Mine/Prospect, unplaced
-loc	21270	loc_21270	skill_mining	configs/rocks.loc	low	Rocks Mine/Prospect, unplaced
-loc	21271	loc_21271	minigames/game_mortton	configs/mortton.loc	medium	Funeral Pyre; names mortton
-loc	21273	loc_21273	skill_woodcutting	configs/trees.loc	medium	Arctic Pine Cut down
-loc	21275	loc_21275	skill_mining	configs/rocks.loc	medium	Rocks Mine/Prospect
-loc	21276	loc_21276	skill_mining	configs/rocks.loc	medium	Rocks Mine/Prospect
-loc	21277	loc_21277	skill_mining	configs/rocks.loc	medium	Rocks Mine/Prospect
-loc	21278	loc_21278	skill_mining	configs/rocks.loc	medium	Rocks Mine/Prospect
-loc	21279	loc_21279	skill_mining	configs/rocks.loc	medium	Rocks Mine/Prospect
-loc	21280	loc_21280	skill_mining	configs/rocks.loc	medium	Rocks Mine/Prospect
-loc	21281	loc_21281	skill_mining	configs/rocks.loc	medium	Rocks Mine/Prospect
-loc	21282	loc_21282	skill_mining	configs/rocks.loc	medium	Rocks Mine/Prospect
-loc	21283	loc_21283	skill_mining	configs/rocks.loc	medium	Rocks Mine/Prospect
-loc	21284	loc_21284	skill_mining	configs/rocks.loc	medium	Rocks Mine/Prospect
-loc	21285	loc_21285	skill_mining	configs/rocks.loc	medium	Rocks Mine/Prospect
-loc	21286	loc_21286	skill_mining	configs/rocks.loc	medium	Rocks Mine/Prospect
-loc	21287	loc_21287	skill_mining	configs/rocks.loc	medium	Rocks Mine/Prospect
-loc	21288	loc_21288	skill_mining	configs/rocks.loc	medium	Rocks Mine/Prospect
-loc	21289	loc_21289	skill_mining	configs/rocks.loc	medium	Rocks Mine/Prospect
-loc	21293	loc_21293	skill_mining	configs/rocks.loc	medium	Rocks Mine/Prospect
-loc	21294	loc_21294	skill_mining	configs/rocks.loc	medium	Rocks Mine/Prospect
-loc	21295	loc_21295	skill_mining	configs/rocks.loc	medium	Rocks Mine/Prospect
-loc	21320	loc_21320	quests/quest_thefremennikisles	configs/thefremennikisles.loc	low	near thefremennikisles; square 36_59
-loc	21321	loc_21321	quests/quest_thefremennikisles	configs/thefremennikisles.loc	low	near thefremennikisles; square 36_59
-loc	21323	loc_21323	quests/quest_thefremennikisles	configs/thefremennikisles.loc	low	near thefremennikisles; square 36_59
-loc	21324	loc_21324	quests/quest_thefremennikisles	configs/thefremennikisles.loc	low	near thefremennikisles; square 36_59
-loc	21325	loc_21325	quests/quest_thefremennikisles	configs/thefremennikisles.loc	low	near thefremennikisles; square 36_59
-loc	21326	loc_21326	quests/quest_thefremennikisles	configs/thefremennikisles.loc	low	near thefremennikisles; square 36_59
-loc	21327	loc_21327	quests/quest_thefremennikisles	configs/thefremennikisles.loc	low	near thefremennikisles; square 36_59
-loc	21328	loc_21328	quests/quest_thefremennikisles	configs/thefremennikisles.loc	low	near thefremennikisles; square 36_59
-loc	21329	loc_21329	quests/quest_thefremennikisles	configs/thefremennikisles.loc	low	near thefremennikisles; square 36_59
-loc	21330	loc_21330	quests/quest_thefremennikisles	configs/thefremennikisles.loc	low	near thefremennikisles; square 36_59
-loc	21332	loc_21332	quests/quest_thefremennikisles	configs/thefremennikisles.loc	low	near thefremennikisles; square 36_59
-loc	21333	loc_21333	quests/quest_thefremennikisles	configs/thefremennikisles.loc	low	near thefremennikisles; square 36_59
-loc	21334	loc_21334	quests/quest_thefremennikisles	configs/thefremennikisles.loc	low	near thefremennikisles; square 36_59
-loc	21335	loc_21335	quests/quest_thefremennikisles	configs/thefremennikisles.loc	low	near thefremennikisles; square 36_59
-loc	21336	loc_21336	quests/quest_thefremennikisles	configs/thefremennikisles.loc	low	near thefremennikisles; square 36_59
-loc	21337	loc_21337	quests/quest_thefremennikisles	configs/thefremennikisles.loc	low	near thefremennikisles; square 36_59
-loc	21338	loc_21338	quests/quest_thefremennikisles	configs/thefremennikisles.loc	low	near thefremennikisles; square 36_59
-loc	21339	loc_21339	quests/quest_thefremennikisles	configs/thefremennikisles.loc	low	near thefremennikisles; square 36_59
-loc	21344	loc_21344	areas/area_fremennik_isles	configs/fremennik_isles.loc	medium	Fremennik isles squares; near area
-loc	21345	loc_21345	areas/area_fremennik_isles	configs/fremennik_isles.loc	medium	Fremennik isles squares; near area
-loc	21346	loc_21346	areas/area_fremennik_isles	configs/fremennik_isles.loc	medium	Fremennik isles squares; near area
-loc	21347	loc_21347	areas/area_fremennik_isles	configs/fremennik_isles.loc	medium	Fremennik isles squares; near area
-loc	21348	loc_21348	areas/area_fremennik_isles	configs/fremennik_isles.loc	medium	Fremennik isles squares; near area
-loc	21349	loc_21349	areas/area_fremennik_isles	configs/fremennik_isles.loc	medium	Fremennik isles squares; near area
-loc	21350	loc_21350	areas/area_fremennik_isles	configs/fremennik_isles.loc	medium	Fremennik isles squares; near area
-loc	21351	loc_21351	areas/area_fremennik_isles	configs/fremennik_isles.loc	medium	Fremennik isles squares; near area
-loc	21352	loc_21352	areas/area_fremennik_isles	configs/fremennik_isles.loc	medium	Fremennik isles squares; near area
-loc	21353	loc_21353	areas/area_fremennik_isles	configs/fremennik_isles.loc	medium	Fremennik isles squares; near area
-loc	21357	loc_21357	areas/area_fremennik_isles	configs/fremennik_isles.loc	medium	Fremennik isles squares; near area
-loc	21363	loc_21363	areas/area_fremennik_isles	configs/fremennik_isles.loc	medium	Fremennik isles squares; near area
-loc	21364	loc_21364	areas/area_fremennik_isles	configs/fremennik_isles.loc	medium	Fremennik isles squares; near area
-loc	21365	loc_21365	areas/area_fremennik_isles	configs/fremennik_isles.loc	medium	Fremennik isles squares; near area
-loc	21366	loc_21366	areas/area_fremennik_isles	configs/fremennik_isles.loc	medium	Fremennik isles squares; near area
-loc	21367	loc_21367	areas/area_fremennik_isles	configs/fremennik_isles.loc	medium	Fremennik isles squares; near area
-loc	21368	loc_21368	areas/area_fremennik_isles	configs/fremennik_isles.loc	medium	Fremennik isles squares; near area
-loc	21369	loc_21369	areas/area_fremennik_isles	configs/fremennik_isles.loc	medium	Fremennik isles squares; near area
-loc	21371	loc_21371	areas/area_fremennik_isles	configs/fremennik_isles.loc	medium	Fremennik isles squares; near area
-loc	21372	loc_21372	areas/area_fremennik_isles	configs/fremennik_isles.loc	medium	Fremennik isles squares; near area
-loc	21374	loc_21374	areas/area_fremennik_isles	configs/fremennik_isles.loc	medium	Fremennik isles squares; near area
-loc	21376	loc_21376	areas/area_fremennik_isles	configs/fremennik_isles.loc	medium	Fremennik isles squares; near area
-loc	21378	loc_21378	areas/area_fremennik_isles	configs/fremennik_isles.loc	medium	Fremennik isles squares; near area
-loc	21379	loc_21379	areas/area_fremennik_isles	configs/fremennik_isles.loc	medium	Fremennik isles squares; near area
-loc	21380	loc_21380	areas/area_fremennik_isles	configs/fremennik_isles.loc	medium	Fremennik isles squares; near area
-loc	21381	loc_21381	areas/area_fremennik_isles	configs/fremennik_isles.loc	medium	Fremennik isles squares; near area
-loc	21382	loc_21382	areas/area_fremennik_isles	configs/fremennik_isles.loc	medium	Fremennik isles squares; near area
-loc	21383	loc_21383	areas/area_fremennik_isles	configs/fremennik_isles.loc	medium	Fremennik isles squares; near area
-loc	21384	loc_21384	areas/area_fremennik_isles	configs/fremennik_isles.loc	medium	Fremennik isles squares; near area
-loc	21385	loc_21385	areas/area_fremennik_isles	configs/fremennik_isles.loc	medium	Fremennik isles squares; near area
-loc	21386	loc_21386	areas/area_fremennik_isles	configs/fremennik_isles.loc	medium	Fremennik isles squares; near area
-loc	21387	loc_21387	areas/area_fremennik_isles	configs/fremennik_isles.loc	medium	Fremennik isles squares; near area
-loc	21392	loc_21392	areas/area_fremennik_isles	configs/fremennik_isles.loc	medium	Fremennik isles squares; near area
-loc	21407	loc_21407	areas/area_fremennik_isles	configs/fremennik_isles.loc	medium	Fremennik isles squares; near area
-loc	21408	loc_21408	areas/area_fremennik_isles	configs/fremennik_isles.loc	medium	Fremennik isles squares; near area
-loc	21409	loc_21409	areas/area_fremennik_isles	configs/fremennik_isles.loc	medium	Fremennik isles squares; near area
-loc	21410	loc_21410	areas/area_fremennik_isles	configs/fremennik_isles.loc	medium	Fremennik isles squares; near area
-loc	21413	loc_21413	areas/area_fremennik_isles	configs/fremennik_isles.loc	medium	Fremennik isles squares; near area
-loc	21414	loc_21414	areas/area_fremennik_isles	configs/fremennik_isles.loc	medium	Fremennik isles squares; near area
-loc	21415	loc_21415	areas/area_fremennik_isles	configs/fremennik_isles.loc	medium	Fremennik isles squares; near area
-loc	21416	loc_21416	areas/area_fremennik_isles	configs/fremennik_isles.loc	medium	Fremennik isles squares; near area
-loc	21417	loc_21417	areas/area_fremennik_isles	configs/fremennik_isles.loc	medium	Fremennik isles squares; near area
-loc	21418	loc_21418	areas/area_fremennik_isles	configs/fremennik_isles.loc	medium	Fremennik isles squares; near area
-loc	21419	loc_21419	areas/area_fremennik_isles	configs/fremennik_isles.loc	medium	Fremennik isles squares; near area
-loc	21420	loc_21420	areas/area_fremennik_isles	configs/fremennik_isles.loc	medium	Fremennik isles squares; near area
-loc	21421	loc_21421	areas/area_fremennik_isles	configs/fremennik_isles.loc	medium	Fremennik isles squares; near area
-loc	21422	loc_21422	areas/area_fremennik_isles	configs/fremennik_isles.loc	medium	Fremennik isles squares; near area
-loc	21423	loc_21423	areas/area_fremennik_isles	configs/fremennik_isles.loc	medium	Fremennik isles squares; near area
-loc	21424	loc_21424	areas/area_fremennik_isles	configs/fremennik_isles.loc	medium	Fremennik isles squares; near area
-loc	21426	loc_21426	areas/area_fremennik_isles	configs/fremennik_isles.loc	medium	Fremennik isles squares; near area
-loc	21427	loc_21427	areas/area_fremennik_isles	configs/fremennik_isles.loc	medium	Fremennik isles squares; near area
-loc	21428	loc_21428	areas/area_fremennik_isles	configs/fremennik_isles.loc	medium	Fremennik isles squares; near area
-loc	21429	loc_21429	areas/area_fremennik_isles	configs/fremennik_isles.loc	medium	Fremennik isles squares; near area
-loc	21430	loc_21430	areas/area_fremennik_isles	configs/fremennik_isles.loc	medium	Fremennik isles squares; near area
-loc	21431	loc_21431	areas/area_fremennik_isles	configs/fremennik_isles.loc	medium	Fremennik isles squares; near area
-loc	21433	loc_21433	areas/area_fremennik_isles	configs/fremennik_isles.loc	medium	Fremennik isles squares; near area
-loc	21434	loc_21434	areas/area_fremennik_isles	configs/fremennik_isles.loc	medium	Fremennik isles squares; near area
-loc	21435	loc_21435	areas/area_fremennik_isles	configs/fremennik_isles.loc	medium	Fremennik isles squares; near area
-loc	21436	loc_21436	areas/area_fremennik_isles	configs/fremennik_isles.loc	medium	Fremennik isles squares; near area
-loc	21440	loc_21440	areas/area_fremennik_isles	configs/fremennik_isles.loc	medium	Fremennik isles squares; near area
-loc	21448	loc_21448	areas/area_fremennik_isles	configs/fremennik_isles.loc	medium	Fremennik isles squares; near area
-loc	21449	loc_21449	areas/area_fremennik_isles	configs/fremennik_isles.loc	medium	Fremennik isles squares; near area
-loc	21450	loc_21450	areas/area_fremennik_isles	configs/fremennik_isles.loc	medium	Fremennik isles squares; near area
-loc	21451	loc_21451	areas/area_fremennik_isles	configs/fremennik_isles.loc	medium	Fremennik isles squares; near area
-loc	21452	loc_21452	areas/area_fremennik_isles	configs/fremennik_isles.loc	medium	Fremennik isles squares; near area
-loc	21453	loc_21453	areas/area_fremennik_isles	configs/fremennik_isles.loc	medium	Fremennik isles squares; near area
-loc	21454	loc_21454	areas/area_fremennik_isles	configs/fremennik_isles.loc	medium	Fremennik isles squares; near area
-loc	21456	loc_21456	areas/area_fremennik_isles	configs/fremennik_isles.loc	medium	Fremennik isles squares; near area
-loc	21457	loc_21457	areas/area_fremennik_isles	configs/fremennik_isles.loc	medium	Fremennik isles squares; near area
-loc	21458	loc_21458	areas/area_fremennik_isles	configs/fremennik_isles.loc	medium	Fremennik isles squares; near area
-loc	21462	loc_21462	areas/area_fremennik_isles	configs/fremennik_isles.loc	medium	Fremennik isles squares; near area
-loc	21463	loc_21463	areas/area_fremennik_isles	configs/fremennik_isles.loc	medium	Fremennik isles squares; near area
-loc	21466	loc_21466	areas/area_fremennik_isles	configs/fremennik_isles.loc	medium	Fremennik isles squares; near area
-loc	21467	loc_21467	areas/area_fremennik_isles	configs/fremennik_isles.loc	medium	Fremennik isles squares; near area
-loc	21471	loc_21471	areas/area_fremennik_isles	configs/fremennik_isles.loc	medium	Fremennik isles squares; near area
-loc	21472	loc_21472	areas/area_fremennik_isles	configs/fremennik_isles.loc	medium	Fremennik isles squares; near area
-loc	21473	loc_21473	areas/area_fremennik_isles	configs/fremennik_isles.loc	medium	Fremennik isles squares; near area
-loc	21475	loc_21475	areas/area_fremennik_isles	configs/fremennik_isles.loc	medium	Fremennik isles squares; near area
-loc	21476	loc_21476	areas/area_fremennik_isles	configs/fremennik_isles.loc	medium	Fremennik isles squares; near area
-loc	21477	loc_21477	areas/area_fremennik_isles	configs/fremennik_isles.loc	medium	Fremennik isles squares; near area
-loc	21478	loc_21478	areas/area_fremennik_isles	configs/fremennik_isles.loc	medium	Fremennik isles squares; near area
-loc	21479	loc_21479	areas/area_fremennik_isles	configs/fremennik_isles.loc	medium	Fremennik isles squares; near area
-loc	21480	loc_21480	areas/area_fremennik_isles	configs/fremennik_isles.loc	medium	Fremennik isles squares; near area
-loc	21481	loc_21481	areas/area_fremennik_isles	configs/fremennik_isles.loc	medium	Fremennik isles squares; near area
-loc	21482	loc_21482	areas/area_fremennik_isles	configs/fremennik_isles.loc	medium	Fremennik isles squares; near area
-loc	21484	loc_21484	areas/area_fremennik_isles	configs/fremennik_isles.loc	medium	Fremennik isles squares; near area
-loc	21485	loc_21485	areas/area_fremennik_isles	configs/fremennik_isles.loc	medium	Fremennik isles squares; near area
-loc	21486	loc_21486	areas/area_fremennik_isles	configs/fremennik_isles.loc	medium	Fremennik isles squares; near area
-loc	21487	loc_21487	areas/area_fremennik_isles	configs/fremennik_isles.loc	medium	Fremennik isles squares; near area
-loc	21488	loc_21488	areas/area_fremennik_isles	configs/fremennik_isles.loc	medium	Fremennik isles squares; near area
-loc	21489	loc_21489	areas/area_fremennik_isles	configs/fremennik_isles.loc	medium	Fremennik isles squares; near area
-loc	21490	loc_21490	areas/area_fremennik_isles	configs/fremennik_isles.loc	medium	Fremennik isles squares; near area
-loc	21492	loc_21492	areas/area_fremennik_isles	configs/fremennik_isles.loc	medium	Fremennik isles squares; near area
-loc	21493	loc_21493	areas/area_fremennik_isles	configs/fremennik_isles.loc	medium	Fremennik isles squares; near area
-loc	21494	loc_21494	areas/area_fremennik_isles	configs/fremennik_isles.loc	medium	Fremennik isles squares; near area
-loc	21495	loc_21495	areas/area_fremennik_isles	configs/fremennik_isles.loc	medium	Fremennik isles squares; near area
-loc	21496	loc_21496	areas/area_fremennik_isles	configs/fremennik_isles.loc	medium	Fremennik isles squares; near area
-loc	21497	loc_21497	areas/area_fremennik_isles	configs/fremennik_isles.loc	medium	Fremennik isles squares; near area
-loc	21498	loc_21498	areas/area_fremennik_isles	configs/fremennik_isles.loc	medium	Fremennik isles squares; near area
-loc	21499	loc_21499	areas/area_fremennik_isles	configs/fremennik_isles.loc	medium	Fremennik isles squares; near area
-loc	21504	loc_21504	areas/area_fremennik_isles	configs/fremennik_isles.loc	medium	Fremennik isles squares; near area
-loc	21511	loc_21511	areas/area_fremennik_isles	configs/fremennik_isles.loc	medium	Fremennik isles squares; near area
-loc	21516	loc_21516	areas/area_fremennik_isles	configs/fremennik_isles.loc	medium	Fremennik isles squares; near area
-loc	21518	loc_21518	areas/area_fremennik_isles	configs/fremennik_isles.loc	medium	Fremennik isles squares; near area
-loc	21519	loc_21519	areas/area_fremennik_isles	configs/fremennik_isles.loc	medium	Fremennik isles squares; near area
-loc	21520	loc_21520	areas/area_fremennik_isles	configs/fremennik_isles.loc	medium	Fremennik isles squares; near area
-loc	21526	loc_21526	areas/area_fremennik_isles	configs/fremennik_isles.loc	medium	Fremennik isles squares; near area
-loc	21527	loc_21527	areas/area_fremennik_isles	configs/fremennik_isles.loc	medium	Fremennik isles squares; near area
-loc	21528	loc_21528	areas/area_fremennik_isles	configs/fremennik_isles.loc	medium	Fremennik isles squares; near area
-loc	21540	loc_21540	areas/area_fremennik_isles	configs/fremennik_isles.loc	medium	Fremennik isles squares; near area
-loc	21545	loc_21545	areas/area_fremennik_isles	configs/fremennik_isles.loc	medium	Fremennik isles squares; near area
-loc	21546	loc_21546	areas/area_fremennik_isles	configs/fremennik_isles.loc	medium	Fremennik isles squares; near area
-loc	21547	loc_21547	areas/area_fremennik_isles	configs/fremennik_isles.loc	medium	Fremennik isles squares; near area
-loc	21548	loc_21548	areas/area_fremennik_isles	configs/fremennik_isles.loc	medium	Fremennik isles squares; near area
-loc	21549	loc_21549	areas/area_fremennik_isles	configs/fremennik_isles.loc	medium	Fremennik isles squares; near area
-loc	21550	loc_21550	areas/area_fremennik_isles	configs/fremennik_isles.loc	medium	Fremennik isles squares; near area
-loc	21551	loc_21551	areas/area_fremennik_isles	configs/fremennik_isles.loc	medium	Fremennik isles squares; near area
-loc	21552	loc_21552	areas/area_fremennik_isles	configs/fremennik_isles.loc	medium	Fremennik isles squares; near area
-loc	21553	loc_21553	areas/area_fremennik_isles	configs/fremennik_isles.loc	medium	Fremennik isles squares; near area
-loc	21554	loc_21554	areas/area_fremennik_isles	configs/fremennik_isles.loc	medium	Fremennik isles squares; near area
-loc	21555	loc_21555	areas/area_fremennik_isles	configs/fremennik_isles.loc	medium	Fremennik isles squares; near area
-loc	21557	loc_21557	areas/area_fremennik_isles	configs/fremennik_isles.loc	medium	Fremennik isles squares; near area
-loc	21558	loc_21558	areas/area_fremennik_isles	configs/fremennik_isles.loc	medium	Fremennik isles squares; near area
-loc	21559	loc_21559	areas/area_fremennik_isles	configs/fremennik_isles.loc	medium	Fremennik isles squares; near area
-loc	21561	loc_21561	areas/area_fremennik_isles	configs/fremennik_isles.loc	medium	Fremennik isles squares; near area
-loc	21562	loc_21562	areas/area_fremennik_isles	configs/fremennik_isles.loc	medium	Fremennik isles squares; near area
-loc	21563	loc_21563	areas/area_fremennik_isles	configs/fremennik_isles.loc	medium	Fremennik isles squares; near area
-loc	21564	loc_21564	areas/area_fremennik_isles	configs/fremennik_isles.loc	medium	Fremennik isles squares; near area
-loc	21567	loc_21567	areas/area_fremennik_isles	configs/fremennik_isles.loc	medium	Fremennik isles squares; near area
-loc	21568	loc_21568	areas/area_fremennik_isles	configs/fremennik_isles.loc	medium	Fremennik isles squares; near area
-loc	21576	loc_21576	areas/area_fremennik_isles	configs/fremennik_isles.loc	medium	Fremennik isles squares; near area
-loc	21577	loc_21577	areas/area_fremennik_isles	configs/fremennik_isles.loc	medium	Fremennik isles squares; near area
-loc	21579	loc_21579	areas/area_fremennik_isles	configs/fremennik_isles.loc	medium	Fremennik isles squares; near area
-loc	21604	loc_21604	areas/area_fremennik_isles	configs/fremennik_isles.loc	medium	Fremennik isles squares; near area
-loc	21605	loc_21605	areas/area_fremennik_isles	configs/fremennik_isles.loc	medium	Fremennik isles squares; near area
-loc	21606	loc_21606	areas/area_fremennik_isles	configs/fremennik_isles.loc	medium	Fremennik isles squares; near area
-loc	21613	loc_21613	areas/area_fremennik_isles	configs/fremennik_isles.loc	medium	Fremennik isles squares; near area
-loc	21616	loc_21616	areas/area_fremennik_isles	configs/fremennik_isles.loc	medium	Fremennik isles squares; near area
-loc	21617	loc_21617	areas/area_fremennik_isles	configs/fremennik_isles.loc	medium	Fremennik isles squares; near area
-loc	21618	loc_21618	areas/area_fremennik_isles	configs/fremennik_isles.loc	medium	Fremennik isles squares; near area
-loc	21619	loc_21619	areas/area_fremennik_isles	configs/fremennik_isles.loc	medium	Fremennik isles squares; near area
-loc	21621	loc_21621	areas/area_fremennik_isles	configs/fremennik_isles.loc	low	square 37_160; near area
-loc	21624	loc_21624	quests/quest_thefremennikisles	configs/thefremennikisles.loc	low	square 41_57 Rellekka; near quest
-loc	21625	loc_21625	quests/quest_thefremennikisles	configs/thefremennikisles.loc	low	square 41_57 Rellekka; near quest
-loc	21626	loc_21626	quests/quest_thefremennikisles	configs/thefremennikisles.loc	low	square 41_57 Rellekka; near quest
-loc	21627	loc_21627	quests/quest_thefremennikisles	configs/thefremennikisles.loc	low	square 41_57 Rellekka; near quest
-loc	21628	loc_21628	areas/area_fremennik_isles	configs/fremennik_isles.loc	medium	Fremennik isles squares 36_60/37_59
-loc	21629	loc_21629	areas/area_fremennik_isles	configs/fremennik_isles.loc	medium	Fremennik isles squares 36_60/37_59
-loc	21630	loc_21630	areas/area_fremennik_isles	configs/fremennik_isles.loc	medium	Fremennik isles squares 36_60/37_59
-loc	21631	loc_21631	areas/area_fremennik_isles	configs/fremennik_isles.loc	medium	Fremennik isles squares 36_60/37_59
-loc	21632	loc_21632	areas/area_fremennik_isles	configs/fremennik_isles.loc	medium	Fremennik isles squares 36_60/37_59
-loc	21633	loc_21633	areas/area_fremennik_isles	configs/fremennik_isles.loc	medium	Fremennik isles squares 36_60/37_59
-loc	21638	loc_21638	areas/area_fremennik_isles	configs/fremennik_isles.loc	medium	Fremennik isles squares 36_60/37_59
-loc	21640	loc_21640	areas/area_fremennik_isles	configs/fremennik_isles.loc	medium	Fremennik isles squares 36_60/37_59
-loc	21641	loc_21641	areas/area_fremennik_isles	configs/fremennik_isles.loc	medium	Fremennik isles squares 36_60/37_59
-loc	21644	loc_21644	areas/area_fremennik_isles	configs/fremennik_isles.loc	medium	Fremennik isles squares 36_60/37_59
-loc	21645	loc_21645	areas/area_fremennik_isles	configs/fremennik_isles.loc	medium	Fremennik isles squares 36_60/37_59
-loc	21646	loc_21646	areas/area_fremennik_isles	configs/fremennik_isles.loc	medium	Fremennik isles squares 36_60/37_59
-loc	21647	loc_21647	areas/area_fremennik_isles	configs/fremennik_isles.loc	medium	Fremennik isles squares 36_60/37_59
-loc	21648	loc_21648	areas/area_fremennik_isles	configs/fremennik_isles.loc	medium	Fremennik isles squares 36_60/37_59
-loc	21649	loc_21649	areas/area_fremennik_isles	configs/fremennik_isles.loc	medium	Fremennik isles squares 36_60/37_59
-loc	21650	loc_21650	areas/area_fremennik_isles	configs/fremennik_isles.loc	medium	Fremennik isles squares 36_60/37_59
-loc	21651	loc_21651	areas/area_fremennik_isles	configs/fremennik_isles.loc	medium	Fremennik isles squares 36_60/37_59
-loc	21652	loc_21652	areas/area_fremennik_isles	configs/fremennik_isles.loc	medium	Fremennik isles squares 36_60/37_59
-loc	21653	loc_21653	areas/area_fremennik_isles	configs/fremennik_isles.loc	medium	Fremennik isles squares 36_60/37_59
-loc	21654	loc_21654	areas/area_fremennik_isles	configs/fremennik_isles.loc	medium	Fremennik isles squares 36_60/37_59
-loc	21655	loc_21655	areas/area_fremennik_isles	configs/fremennik_isles.loc	medium	Fremennik isles squares 36_60/37_59
-loc	21657	loc_21657	areas/area_fremennik_isles	configs/fremennik_isles.loc	medium	Fremennik isles squares 36_60/37_59
-loc	21658	loc_21658	areas/area_fremennik_isles	configs/fremennik_isles.loc	medium	Fremennik isles squares 36_60/37_59
-loc	21659	loc_21659	areas/area_fremennik_isles	configs/fremennik_isles.loc	medium	Fremennik isles squares 36_60/37_59
-loc	21660	loc_21660	areas/area_fremennik_isles	configs/fremennik_isles.loc	medium	Fremennik isles squares 36_60/37_59
-loc	21661	loc_21661	areas/area_fremennik_isles	configs/fremennik_isles.loc	medium	Fremennik isles squares 36_60/37_59
-loc	21662	loc_21662	areas/area_fremennik_isles	configs/fremennik_isles.loc	medium	Fremennik isles squares 36_60/37_59
-loc	21663	loc_21663	areas/area_fremennik_isles	configs/fremennik_isles.loc	medium	Fremennik isles squares 36_60/37_59
-loc	21664	loc_21664	areas/area_fremennik_isles	configs/fremennik_isles.loc	medium	Fremennik isles squares 36_60/37_59
-loc	21665	loc_21665	areas/area_fremennik_isles	configs/fremennik_isles.loc	medium	Fremennik isles squares 36_60/37_59
-loc	21666	loc_21666	areas/area_fremennik_isles	configs/fremennik_isles.loc	medium	Fremennik isles squares 36_60/37_59
-loc	21668	loc_21668	quests/quest_coldwar	configs/coldwar.loc	low	square 45_85; near coldwar only
-loc	21669	loc_21669	quests/quest_coldwar	configs/coldwar.loc	low	square 45_85; near coldwar only
-loc	21670	loc_21670	quests/quest_coldwar	configs/coldwar.loc	low	square 45_85; near coldwar only
-loc	21671	loc_21671	quests/quest_coldwar	configs/coldwar.loc	low	square 45_85; near coldwar only
-loc	21676	loc_21676	quests/quest_coldwar	configs/coldwar.loc	low	square 45_85; near coldwar only
-loc	21677	loc_21677	quests/quest_coldwar	configs/coldwar.loc	low	square 45_85; near coldwar only
-loc	21678	loc_21678	quests/quest_coldwar	configs/coldwar.loc	low	square 45_85; near coldwar only
-loc	21679	loc_21679	quests/quest_coldwar	configs/coldwar.loc	low	square 45_85; near coldwar only
-loc	21680	loc_21680	quests/quest_coldwar	configs/coldwar.loc	low	square 45_85; near coldwar only
-loc	21681	loc_21681	quests/quest_coldwar	configs/coldwar.loc	low	square 45_85; near coldwar only
-loc	21682	loc_21682	quests/quest_coldwar	configs/coldwar.loc	low	square 45_85; near coldwar only
-loc	21683	loc_21683	quests/quest_coldwar	configs/coldwar.loc	low	square 45_85; near coldwar only
-loc	21684	loc_21684	quests/quest_coldwar	configs/coldwar.loc	low	square 45_85; near coldwar only
-loc	21685	loc_21685	quests/quest_coldwar	configs/coldwar.loc	low	square 45_85; near coldwar only
-loc	21686	loc_21686	quests/quest_coldwar	configs/coldwar.loc	low	square 45_85; near coldwar only
-loc	21689	loc_21689	quests/quest_coldwar	configs/coldwar.loc	low	square 45_85; near coldwar only
-loc	21690	loc_21690	quests/quest_coldwar	configs/coldwar.loc	low	square 45_85; near coldwar only
-loc	21691	loc_21691	quests/quest_coldwar	configs/coldwar.loc	low	square 45_85; near coldwar only
-loc	21692	loc_21692	quests/quest_coldwar	configs/coldwar.loc	low	square 45_85; near coldwar only
-loc	21693	loc_21693	quests/quest_coldwar	configs/coldwar.loc	low	square 45_85; near coldwar only
-loc	21694	loc_21694	quests/quest_coldwar	configs/coldwar.loc	low	square 45_85; near coldwar only
-loc	21695	loc_21695	quests/quest_coldwar	configs/coldwar.loc	low	square 45_85; near coldwar only
-loc	21696	loc_21696	quests/quest_coldwar	configs/coldwar.loc	low	square 45_85; near coldwar only
-loc	21697	loc_21697	quests/quest_coldwar	configs/coldwar.loc	low	square 45_85; near coldwar only
-loc	21698	loc_21698	quests/quest_coldwar	configs/coldwar.loc	low	square 45_85; near coldwar only
-loc	21699	loc_21699	quests/quest_coldwar	configs/coldwar.loc	low	square 45_85; near coldwar only
-loc	21700	loc_21700	quests/quest_coldwar	configs/coldwar.loc	low	square 45_85; near coldwar only
+loc	21263	loc_21263	skill_mining	rocks.loc	low	Rocks Mine/Prospect, unplaced
+loc	21264	loc_21264	skill_mining	rocks.loc	low	Rocks Mine/Prospect, unplaced
+loc	21265	loc_21265	skill_mining	rocks.loc	low	Rocks Mine/Prospect, unplaced
+loc	21266	loc_21266	skill_mining	rocks.loc	low	Rocks Mine/Prospect, unplaced
+loc	21267	loc_21267	skill_mining	rocks.loc	low	Rocks Mine/Prospect, unplaced
+loc	21268	loc_21268	skill_mining	rocks.loc	low	Rocks Mine/Prospect, unplaced
+loc	21269	loc_21269	skill_mining	rocks.loc	low	Rocks Mine/Prospect, unplaced
+loc	21270	loc_21270	skill_mining	rocks.loc	low	Rocks Mine/Prospect, unplaced
+loc	21271	loc_21271	minigames/game_mortton	mortton.loc	medium	Funeral Pyre; names mortton
+loc	21273	loc_21273	skill_woodcutting	trees.loc	medium	Arctic Pine Cut down
+loc	21275	loc_21275	skill_mining	rocks.loc	medium	Rocks Mine/Prospect
+loc	21276	loc_21276	skill_mining	rocks.loc	medium	Rocks Mine/Prospect
+loc	21277	loc_21277	skill_mining	rocks.loc	medium	Rocks Mine/Prospect
+loc	21278	loc_21278	skill_mining	rocks.loc	medium	Rocks Mine/Prospect
+loc	21279	loc_21279	skill_mining	rocks.loc	medium	Rocks Mine/Prospect
+loc	21280	loc_21280	skill_mining	rocks.loc	medium	Rocks Mine/Prospect
+loc	21281	loc_21281	skill_mining	rocks.loc	medium	Rocks Mine/Prospect
+loc	21282	loc_21282	skill_mining	rocks.loc	medium	Rocks Mine/Prospect
+loc	21283	loc_21283	skill_mining	rocks.loc	medium	Rocks Mine/Prospect
+loc	21284	loc_21284	skill_mining	rocks.loc	medium	Rocks Mine/Prospect
+loc	21285	loc_21285	skill_mining	rocks.loc	medium	Rocks Mine/Prospect
+loc	21286	loc_21286	skill_mining	rocks.loc	medium	Rocks Mine/Prospect
+loc	21287	loc_21287	skill_mining	rocks.loc	medium	Rocks Mine/Prospect
+loc	21288	loc_21288	skill_mining	rocks.loc	medium	Rocks Mine/Prospect
+loc	21289	loc_21289	skill_mining	rocks.loc	medium	Rocks Mine/Prospect
+loc	21293	loc_21293	skill_mining	rocks.loc	medium	Rocks Mine/Prospect
+loc	21294	loc_21294	skill_mining	rocks.loc	medium	Rocks Mine/Prospect
+loc	21295	loc_21295	skill_mining	rocks.loc	medium	Rocks Mine/Prospect
+loc	21320	loc_21320	quests/quest_thefremennikisles	thefremennikisles.loc	low	near thefremennikisles; square 36_59
+loc	21321	loc_21321	quests/quest_thefremennikisles	thefremennikisles.loc	low	near thefremennikisles; square 36_59
+loc	21323	loc_21323	quests/quest_thefremennikisles	thefremennikisles.loc	low	near thefremennikisles; square 36_59
+loc	21324	loc_21324	quests/quest_thefremennikisles	thefremennikisles.loc	low	near thefremennikisles; square 36_59
+loc	21325	loc_21325	quests/quest_thefremennikisles	thefremennikisles.loc	low	near thefremennikisles; square 36_59
+loc	21326	loc_21326	quests/quest_thefremennikisles	thefremennikisles.loc	low	near thefremennikisles; square 36_59
+loc	21327	loc_21327	quests/quest_thefremennikisles	thefremennikisles.loc	low	near thefremennikisles; square 36_59
+loc	21328	loc_21328	quests/quest_thefremennikisles	thefremennikisles.loc	low	near thefremennikisles; square 36_59
+loc	21329	loc_21329	quests/quest_thefremennikisles	thefremennikisles.loc	low	near thefremennikisles; square 36_59
+loc	21330	loc_21330	quests/quest_thefremennikisles	thefremennikisles.loc	low	near thefremennikisles; square 36_59
+loc	21332	loc_21332	quests/quest_thefremennikisles	thefremennikisles.loc	low	near thefremennikisles; square 36_59
+loc	21333	loc_21333	quests/quest_thefremennikisles	thefremennikisles.loc	low	near thefremennikisles; square 36_59
+loc	21334	loc_21334	quests/quest_thefremennikisles	thefremennikisles.loc	low	near thefremennikisles; square 36_59
+loc	21335	loc_21335	quests/quest_thefremennikisles	thefremennikisles.loc	low	near thefremennikisles; square 36_59
+loc	21336	loc_21336	quests/quest_thefremennikisles	thefremennikisles.loc	low	near thefremennikisles; square 36_59
+loc	21337	loc_21337	quests/quest_thefremennikisles	thefremennikisles.loc	low	near thefremennikisles; square 36_59
+loc	21338	loc_21338	quests/quest_thefremennikisles	thefremennikisles.loc	low	near thefremennikisles; square 36_59
+loc	21339	loc_21339	quests/quest_thefremennikisles	thefremennikisles.loc	low	near thefremennikisles; square 36_59
+loc	21344	loc_21344	areas/area_fremennik_isles	fremennik_isles.loc	medium	Fremennik isles squares; near area
+loc	21345	loc_21345	areas/area_fremennik_isles	fremennik_isles.loc	medium	Fremennik isles squares; near area
+loc	21346	loc_21346	areas/area_fremennik_isles	fremennik_isles.loc	medium	Fremennik isles squares; near area
+loc	21347	loc_21347	areas/area_fremennik_isles	fremennik_isles.loc	medium	Fremennik isles squares; near area
+loc	21348	loc_21348	areas/area_fremennik_isles	fremennik_isles.loc	medium	Fremennik isles squares; near area
+loc	21349	loc_21349	areas/area_fremennik_isles	fremennik_isles.loc	medium	Fremennik isles squares; near area
+loc	21350	loc_21350	areas/area_fremennik_isles	fremennik_isles.loc	medium	Fremennik isles squares; near area
+loc	21351	loc_21351	areas/area_fremennik_isles	fremennik_isles.loc	medium	Fremennik isles squares; near area
+loc	21352	loc_21352	areas/area_fremennik_isles	fremennik_isles.loc	medium	Fremennik isles squares; near area
+loc	21353	loc_21353	areas/area_fremennik_isles	fremennik_isles.loc	medium	Fremennik isles squares; near area
+loc	21357	loc_21357	areas/area_fremennik_isles	fremennik_isles.loc	medium	Fremennik isles squares; near area
+loc	21363	loc_21363	areas/area_fremennik_isles	fremennik_isles.loc	medium	Fremennik isles squares; near area
+loc	21364	loc_21364	areas/area_fremennik_isles	fremennik_isles.loc	medium	Fremennik isles squares; near area
+loc	21365	loc_21365	areas/area_fremennik_isles	fremennik_isles.loc	medium	Fremennik isles squares; near area
+loc	21366	loc_21366	areas/area_fremennik_isles	fremennik_isles.loc	medium	Fremennik isles squares; near area
+loc	21367	loc_21367	areas/area_fremennik_isles	fremennik_isles.loc	medium	Fremennik isles squares; near area
+loc	21368	loc_21368	areas/area_fremennik_isles	fremennik_isles.loc	medium	Fremennik isles squares; near area
+loc	21369	loc_21369	areas/area_fremennik_isles	fremennik_isles.loc	medium	Fremennik isles squares; near area
+loc	21371	loc_21371	areas/area_fremennik_isles	fremennik_isles.loc	medium	Fremennik isles squares; near area
+loc	21372	loc_21372	areas/area_fremennik_isles	fremennik_isles.loc	medium	Fremennik isles squares; near area
+loc	21374	loc_21374	areas/area_fremennik_isles	fremennik_isles.loc	medium	Fremennik isles squares; near area
+loc	21376	loc_21376	areas/area_fremennik_isles	fremennik_isles.loc	medium	Fremennik isles squares; near area
+loc	21378	loc_21378	areas/area_fremennik_isles	fremennik_isles.loc	medium	Fremennik isles squares; near area
+loc	21379	loc_21379	areas/area_fremennik_isles	fremennik_isles.loc	medium	Fremennik isles squares; near area
+loc	21380	loc_21380	areas/area_fremennik_isles	fremennik_isles.loc	medium	Fremennik isles squares; near area
+loc	21381	loc_21381	areas/area_fremennik_isles	fremennik_isles.loc	medium	Fremennik isles squares; near area
+loc	21382	loc_21382	areas/area_fremennik_isles	fremennik_isles.loc	medium	Fremennik isles squares; near area
+loc	21383	loc_21383	areas/area_fremennik_isles	fremennik_isles.loc	medium	Fremennik isles squares; near area
+loc	21384	loc_21384	areas/area_fremennik_isles	fremennik_isles.loc	medium	Fremennik isles squares; near area
+loc	21385	loc_21385	areas/area_fremennik_isles	fremennik_isles.loc	medium	Fremennik isles squares; near area
+loc	21386	loc_21386	areas/area_fremennik_isles	fremennik_isles.loc	medium	Fremennik isles squares; near area
+loc	21387	loc_21387	areas/area_fremennik_isles	fremennik_isles.loc	medium	Fremennik isles squares; near area
+loc	21392	loc_21392	areas/area_fremennik_isles	fremennik_isles.loc	medium	Fremennik isles squares; near area
+loc	21407	loc_21407	areas/area_fremennik_isles	fremennik_isles.loc	medium	Fremennik isles squares; near area
+loc	21408	loc_21408	areas/area_fremennik_isles	fremennik_isles.loc	medium	Fremennik isles squares; near area
+loc	21409	loc_21409	areas/area_fremennik_isles	fremennik_isles.loc	medium	Fremennik isles squares; near area
+loc	21410	loc_21410	areas/area_fremennik_isles	fremennik_isles.loc	medium	Fremennik isles squares; near area
+loc	21413	loc_21413	areas/area_fremennik_isles	fremennik_isles.loc	medium	Fremennik isles squares; near area
+loc	21414	loc_21414	areas/area_fremennik_isles	fremennik_isles.loc	medium	Fremennik isles squares; near area
+loc	21415	loc_21415	areas/area_fremennik_isles	fremennik_isles.loc	medium	Fremennik isles squares; near area
+loc	21416	loc_21416	areas/area_fremennik_isles	fremennik_isles.loc	medium	Fremennik isles squares; near area
+loc	21417	loc_21417	areas/area_fremennik_isles	fremennik_isles.loc	medium	Fremennik isles squares; near area
+loc	21418	loc_21418	areas/area_fremennik_isles	fremennik_isles.loc	medium	Fremennik isles squares; near area
+loc	21419	loc_21419	areas/area_fremennik_isles	fremennik_isles.loc	medium	Fremennik isles squares; near area
+loc	21420	loc_21420	areas/area_fremennik_isles	fremennik_isles.loc	medium	Fremennik isles squares; near area
+loc	21421	loc_21421	areas/area_fremennik_isles	fremennik_isles.loc	medium	Fremennik isles squares; near area
+loc	21422	loc_21422	areas/area_fremennik_isles	fremennik_isles.loc	medium	Fremennik isles squares; near area
+loc	21423	loc_21423	areas/area_fremennik_isles	fremennik_isles.loc	medium	Fremennik isles squares; near area
+loc	21424	loc_21424	areas/area_fremennik_isles	fremennik_isles.loc	medium	Fremennik isles squares; near area
+loc	21426	loc_21426	areas/area_fremennik_isles	fremennik_isles.loc	medium	Fremennik isles squares; near area
+loc	21427	loc_21427	areas/area_fremennik_isles	fremennik_isles.loc	medium	Fremennik isles squares; near area
+loc	21428	loc_21428	areas/area_fremennik_isles	fremennik_isles.loc	medium	Fremennik isles squares; near area
+loc	21429	loc_21429	areas/area_fremennik_isles	fremennik_isles.loc	medium	Fremennik isles squares; near area
+loc	21430	loc_21430	areas/area_fremennik_isles	fremennik_isles.loc	medium	Fremennik isles squares; near area
+loc	21431	loc_21431	areas/area_fremennik_isles	fremennik_isles.loc	medium	Fremennik isles squares; near area
+loc	21433	loc_21433	areas/area_fremennik_isles	fremennik_isles.loc	medium	Fremennik isles squares; near area
+loc	21434	loc_21434	areas/area_fremennik_isles	fremennik_isles.loc	medium	Fremennik isles squares; near area
+loc	21435	loc_21435	areas/area_fremennik_isles	fremennik_isles.loc	medium	Fremennik isles squares; near area
+loc	21436	loc_21436	areas/area_fremennik_isles	fremennik_isles.loc	medium	Fremennik isles squares; near area
+loc	21440	loc_21440	areas/area_fremennik_isles	fremennik_isles.loc	medium	Fremennik isles squares; near area
+loc	21448	loc_21448	areas/area_fremennik_isles	fremennik_isles.loc	medium	Fremennik isles squares; near area
+loc	21449	loc_21449	areas/area_fremennik_isles	fremennik_isles.loc	medium	Fremennik isles squares; near area
+loc	21450	loc_21450	areas/area_fremennik_isles	fremennik_isles.loc	medium	Fremennik isles squares; near area
+loc	21451	loc_21451	areas/area_fremennik_isles	fremennik_isles.loc	medium	Fremennik isles squares; near area
+loc	21452	loc_21452	areas/area_fremennik_isles	fremennik_isles.loc	medium	Fremennik isles squares; near area
+loc	21453	loc_21453	areas/area_fremennik_isles	fremennik_isles.loc	medium	Fremennik isles squares; near area
+loc	21454	loc_21454	areas/area_fremennik_isles	fremennik_isles.loc	medium	Fremennik isles squares; near area
+loc	21456	loc_21456	areas/area_fremennik_isles	fremennik_isles.loc	medium	Fremennik isles squares; near area
+loc	21457	loc_21457	areas/area_fremennik_isles	fremennik_isles.loc	medium	Fremennik isles squares; near area
+loc	21458	loc_21458	areas/area_fremennik_isles	fremennik_isles.loc	medium	Fremennik isles squares; near area
+loc	21462	loc_21462	areas/area_fremennik_isles	fremennik_isles.loc	medium	Fremennik isles squares; near area
+loc	21463	loc_21463	areas/area_fremennik_isles	fremennik_isles.loc	medium	Fremennik isles squares; near area
+loc	21466	loc_21466	areas/area_fremennik_isles	fremennik_isles.loc	medium	Fremennik isles squares; near area
+loc	21467	loc_21467	areas/area_fremennik_isles	fremennik_isles.loc	medium	Fremennik isles squares; near area
+loc	21471	loc_21471	areas/area_fremennik_isles	fremennik_isles.loc	medium	Fremennik isles squares; near area
+loc	21472	loc_21472	areas/area_fremennik_isles	fremennik_isles.loc	medium	Fremennik isles squares; near area
+loc	21473	loc_21473	areas/area_fremennik_isles	fremennik_isles.loc	medium	Fremennik isles squares; near area
+loc	21475	loc_21475	areas/area_fremennik_isles	fremennik_isles.loc	medium	Fremennik isles squares; near area
+loc	21476	loc_21476	areas/area_fremennik_isles	fremennik_isles.loc	medium	Fremennik isles squares; near area
+loc	21477	loc_21477	areas/area_fremennik_isles	fremennik_isles.loc	medium	Fremennik isles squares; near area
+loc	21478	loc_21478	areas/area_fremennik_isles	fremennik_isles.loc	medium	Fremennik isles squares; near area
+loc	21479	loc_21479	areas/area_fremennik_isles	fremennik_isles.loc	medium	Fremennik isles squares; near area
+loc	21480	loc_21480	areas/area_fremennik_isles	fremennik_isles.loc	medium	Fremennik isles squares; near area
+loc	21481	loc_21481	areas/area_fremennik_isles	fremennik_isles.loc	medium	Fremennik isles squares; near area
+loc	21482	loc_21482	areas/area_fremennik_isles	fremennik_isles.loc	medium	Fremennik isles squares; near area
+loc	21484	loc_21484	areas/area_fremennik_isles	fremennik_isles.loc	medium	Fremennik isles squares; near area
+loc	21485	loc_21485	areas/area_fremennik_isles	fremennik_isles.loc	medium	Fremennik isles squares; near area
+loc	21486	loc_21486	areas/area_fremennik_isles	fremennik_isles.loc	medium	Fremennik isles squares; near area
+loc	21487	loc_21487	areas/area_fremennik_isles	fremennik_isles.loc	medium	Fremennik isles squares; near area
+loc	21488	loc_21488	areas/area_fremennik_isles	fremennik_isles.loc	medium	Fremennik isles squares; near area
+loc	21489	loc_21489	areas/area_fremennik_isles	fremennik_isles.loc	medium	Fremennik isles squares; near area
+loc	21490	loc_21490	areas/area_fremennik_isles	fremennik_isles.loc	medium	Fremennik isles squares; near area
+loc	21492	loc_21492	areas/area_fremennik_isles	fremennik_isles.loc	medium	Fremennik isles squares; near area
+loc	21493	loc_21493	areas/area_fremennik_isles	fremennik_isles.loc	medium	Fremennik isles squares; near area
+loc	21494	loc_21494	areas/area_fremennik_isles	fremennik_isles.loc	medium	Fremennik isles squares; near area
+loc	21495	loc_21495	areas/area_fremennik_isles	fremennik_isles.loc	medium	Fremennik isles squares; near area
+loc	21496	loc_21496	areas/area_fremennik_isles	fremennik_isles.loc	medium	Fremennik isles squares; near area
+loc	21497	loc_21497	areas/area_fremennik_isles	fremennik_isles.loc	medium	Fremennik isles squares; near area
+loc	21498	loc_21498	areas/area_fremennik_isles	fremennik_isles.loc	medium	Fremennik isles squares; near area
+loc	21499	loc_21499	areas/area_fremennik_isles	fremennik_isles.loc	medium	Fremennik isles squares; near area
+loc	21504	loc_21504	areas/area_fremennik_isles	fremennik_isles.loc	medium	Fremennik isles squares; near area
+loc	21511	loc_21511	areas/area_fremennik_isles	fremennik_isles.loc	medium	Fremennik isles squares; near area
+loc	21516	loc_21516	areas/area_fremennik_isles	fremennik_isles.loc	medium	Fremennik isles squares; near area
+loc	21518	loc_21518	areas/area_fremennik_isles	fremennik_isles.loc	medium	Fremennik isles squares; near area
+loc	21519	loc_21519	areas/area_fremennik_isles	fremennik_isles.loc	medium	Fremennik isles squares; near area
+loc	21520	loc_21520	areas/area_fremennik_isles	fremennik_isles.loc	medium	Fremennik isles squares; near area
+loc	21526	loc_21526	areas/area_fremennik_isles	fremennik_isles.loc	medium	Fremennik isles squares; near area
+loc	21527	loc_21527	areas/area_fremennik_isles	fremennik_isles.loc	medium	Fremennik isles squares; near area
+loc	21528	loc_21528	areas/area_fremennik_isles	fremennik_isles.loc	medium	Fremennik isles squares; near area
+loc	21540	loc_21540	areas/area_fremennik_isles	fremennik_isles.loc	medium	Fremennik isles squares; near area
+loc	21545	loc_21545	areas/area_fremennik_isles	fremennik_isles.loc	medium	Fremennik isles squares; near area
+loc	21546	loc_21546	areas/area_fremennik_isles	fremennik_isles.loc	medium	Fremennik isles squares; near area
+loc	21547	loc_21547	areas/area_fremennik_isles	fremennik_isles.loc	medium	Fremennik isles squares; near area
+loc	21548	loc_21548	areas/area_fremennik_isles	fremennik_isles.loc	medium	Fremennik isles squares; near area
+loc	21549	loc_21549	areas/area_fremennik_isles	fremennik_isles.loc	medium	Fremennik isles squares; near area
+loc	21550	loc_21550	areas/area_fremennik_isles	fremennik_isles.loc	medium	Fremennik isles squares; near area
+loc	21551	loc_21551	areas/area_fremennik_isles	fremennik_isles.loc	medium	Fremennik isles squares; near area
+loc	21552	loc_21552	areas/area_fremennik_isles	fremennik_isles.loc	medium	Fremennik isles squares; near area
+loc	21553	loc_21553	areas/area_fremennik_isles	fremennik_isles.loc	medium	Fremennik isles squares; near area
+loc	21554	loc_21554	areas/area_fremennik_isles	fremennik_isles.loc	medium	Fremennik isles squares; near area
+loc	21555	loc_21555	areas/area_fremennik_isles	fremennik_isles.loc	medium	Fremennik isles squares; near area
+loc	21557	loc_21557	areas/area_fremennik_isles	fremennik_isles.loc	medium	Fremennik isles squares; near area
+loc	21558	loc_21558	areas/area_fremennik_isles	fremennik_isles.loc	medium	Fremennik isles squares; near area
+loc	21559	loc_21559	areas/area_fremennik_isles	fremennik_isles.loc	medium	Fremennik isles squares; near area
+loc	21561	loc_21561	areas/area_fremennik_isles	fremennik_isles.loc	medium	Fremennik isles squares; near area
+loc	21562	loc_21562	areas/area_fremennik_isles	fremennik_isles.loc	medium	Fremennik isles squares; near area
+loc	21563	loc_21563	areas/area_fremennik_isles	fremennik_isles.loc	medium	Fremennik isles squares; near area
+loc	21564	loc_21564	areas/area_fremennik_isles	fremennik_isles.loc	medium	Fremennik isles squares; near area
+loc	21567	loc_21567	areas/area_fremennik_isles	fremennik_isles.loc	medium	Fremennik isles squares; near area
+loc	21568	loc_21568	areas/area_fremennik_isles	fremennik_isles.loc	medium	Fremennik isles squares; near area
+loc	21576	loc_21576	areas/area_fremennik_isles	fremennik_isles.loc	medium	Fremennik isles squares; near area
+loc	21577	loc_21577	areas/area_fremennik_isles	fremennik_isles.loc	medium	Fremennik isles squares; near area
+loc	21579	loc_21579	areas/area_fremennik_isles	fremennik_isles.loc	medium	Fremennik isles squares; near area
+loc	21604	loc_21604	areas/area_fremennik_isles	fremennik_isles.loc	medium	Fremennik isles squares; near area
+loc	21605	loc_21605	areas/area_fremennik_isles	fremennik_isles.loc	medium	Fremennik isles squares; near area
+loc	21606	loc_21606	areas/area_fremennik_isles	fremennik_isles.loc	medium	Fremennik isles squares; near area
+loc	21613	loc_21613	areas/area_fremennik_isles	fremennik_isles.loc	medium	Fremennik isles squares; near area
+loc	21616	loc_21616	areas/area_fremennik_isles	fremennik_isles.loc	medium	Fremennik isles squares; near area
+loc	21617	loc_21617	areas/area_fremennik_isles	fremennik_isles.loc	medium	Fremennik isles squares; near area
+loc	21618	loc_21618	areas/area_fremennik_isles	fremennik_isles.loc	medium	Fremennik isles squares; near area
+loc	21619	loc_21619	areas/area_fremennik_isles	fremennik_isles.loc	medium	Fremennik isles squares; near area
+loc	21621	loc_21621	areas/area_fremennik_isles	fremennik_isles.loc	low	square 37_160; near area
+loc	21624	loc_21624	quests/quest_thefremennikisles	thefremennikisles.loc	low	square 41_57 Rellekka; near quest
+loc	21625	loc_21625	quests/quest_thefremennikisles	thefremennikisles.loc	low	square 41_57 Rellekka; near quest
+loc	21626	loc_21626	quests/quest_thefremennikisles	thefremennikisles.loc	low	square 41_57 Rellekka; near quest
+loc	21627	loc_21627	quests/quest_thefremennikisles	thefremennikisles.loc	low	square 41_57 Rellekka; near quest
+loc	21628	loc_21628	areas/area_fremennik_isles	fremennik_isles.loc	medium	Fremennik isles squares 36_60/37_59
+loc	21629	loc_21629	areas/area_fremennik_isles	fremennik_isles.loc	medium	Fremennik isles squares 36_60/37_59
+loc	21630	loc_21630	areas/area_fremennik_isles	fremennik_isles.loc	medium	Fremennik isles squares 36_60/37_59
+loc	21631	loc_21631	areas/area_fremennik_isles	fremennik_isles.loc	medium	Fremennik isles squares 36_60/37_59
+loc	21632	loc_21632	areas/area_fremennik_isles	fremennik_isles.loc	medium	Fremennik isles squares 36_60/37_59
+loc	21633	loc_21633	areas/area_fremennik_isles	fremennik_isles.loc	medium	Fremennik isles squares 36_60/37_59
+loc	21638	loc_21638	areas/area_fremennik_isles	fremennik_isles.loc	medium	Fremennik isles squares 36_60/37_59
+loc	21640	loc_21640	areas/area_fremennik_isles	fremennik_isles.loc	medium	Fremennik isles squares 36_60/37_59
+loc	21641	loc_21641	areas/area_fremennik_isles	fremennik_isles.loc	medium	Fremennik isles squares 36_60/37_59
+loc	21644	loc_21644	areas/area_fremennik_isles	fremennik_isles.loc	medium	Fremennik isles squares 36_60/37_59
+loc	21645	loc_21645	areas/area_fremennik_isles	fremennik_isles.loc	medium	Fremennik isles squares 36_60/37_59
+loc	21646	loc_21646	areas/area_fremennik_isles	fremennik_isles.loc	medium	Fremennik isles squares 36_60/37_59
+loc	21647	loc_21647	areas/area_fremennik_isles	fremennik_isles.loc	medium	Fremennik isles squares 36_60/37_59
+loc	21648	loc_21648	areas/area_fremennik_isles	fremennik_isles.loc	medium	Fremennik isles squares 36_60/37_59
+loc	21649	loc_21649	areas/area_fremennik_isles	fremennik_isles.loc	medium	Fremennik isles squares 36_60/37_59
+loc	21650	loc_21650	areas/area_fremennik_isles	fremennik_isles.loc	medium	Fremennik isles squares 36_60/37_59
+loc	21651	loc_21651	areas/area_fremennik_isles	fremennik_isles.loc	medium	Fremennik isles squares 36_60/37_59
+loc	21652	loc_21652	areas/area_fremennik_isles	fremennik_isles.loc	medium	Fremennik isles squares 36_60/37_59
+loc	21653	loc_21653	areas/area_fremennik_isles	fremennik_isles.loc	medium	Fremennik isles squares 36_60/37_59
+loc	21654	loc_21654	areas/area_fremennik_isles	fremennik_isles.loc	medium	Fremennik isles squares 36_60/37_59
+loc	21655	loc_21655	areas/area_fremennik_isles	fremennik_isles.loc	medium	Fremennik isles squares 36_60/37_59
+loc	21657	loc_21657	areas/area_fremennik_isles	fremennik_isles.loc	medium	Fremennik isles squares 36_60/37_59
+loc	21658	loc_21658	areas/area_fremennik_isles	fremennik_isles.loc	medium	Fremennik isles squares 36_60/37_59
+loc	21659	loc_21659	areas/area_fremennik_isles	fremennik_isles.loc	medium	Fremennik isles squares 36_60/37_59
+loc	21660	loc_21660	areas/area_fremennik_isles	fremennik_isles.loc	medium	Fremennik isles squares 36_60/37_59
+loc	21661	loc_21661	areas/area_fremennik_isles	fremennik_isles.loc	medium	Fremennik isles squares 36_60/37_59
+loc	21662	loc_21662	areas/area_fremennik_isles	fremennik_isles.loc	medium	Fremennik isles squares 36_60/37_59
+loc	21663	loc_21663	areas/area_fremennik_isles	fremennik_isles.loc	medium	Fremennik isles squares 36_60/37_59
+loc	21664	loc_21664	areas/area_fremennik_isles	fremennik_isles.loc	medium	Fremennik isles squares 36_60/37_59
+loc	21665	loc_21665	areas/area_fremennik_isles	fremennik_isles.loc	medium	Fremennik isles squares 36_60/37_59
+loc	21666	loc_21666	areas/area_fremennik_isles	fremennik_isles.loc	medium	Fremennik isles squares 36_60/37_59
+loc	21668	loc_21668	quests/quest_coldwar	coldwar.loc	low	square 45_85; near coldwar only
+loc	21669	loc_21669	quests/quest_coldwar	coldwar.loc	low	square 45_85; near coldwar only
+loc	21670	loc_21670	quests/quest_coldwar	coldwar.loc	low	square 45_85; near coldwar only
+loc	21671	loc_21671	quests/quest_coldwar	coldwar.loc	low	square 45_85; near coldwar only
+loc	21676	loc_21676	quests/quest_coldwar	coldwar.loc	low	square 45_85; near coldwar only
+loc	21677	loc_21677	quests/quest_coldwar	coldwar.loc	low	square 45_85; near coldwar only
+loc	21678	loc_21678	quests/quest_coldwar	coldwar.loc	low	square 45_85; near coldwar only
+loc	21679	loc_21679	quests/quest_coldwar	coldwar.loc	low	square 45_85; near coldwar only
+loc	21680	loc_21680	quests/quest_coldwar	coldwar.loc	low	square 45_85; near coldwar only
+loc	21681	loc_21681	quests/quest_coldwar	coldwar.loc	low	square 45_85; near coldwar only
+loc	21682	loc_21682	quests/quest_coldwar	coldwar.loc	low	square 45_85; near coldwar only
+loc	21683	loc_21683	quests/quest_coldwar	coldwar.loc	low	square 45_85; near coldwar only
+loc	21684	loc_21684	quests/quest_coldwar	coldwar.loc	low	square 45_85; near coldwar only
+loc	21685	loc_21685	quests/quest_coldwar	coldwar.loc	low	square 45_85; near coldwar only
+loc	21686	loc_21686	quests/quest_coldwar	coldwar.loc	low	square 45_85; near coldwar only
+loc	21689	loc_21689	quests/quest_coldwar	coldwar.loc	low	square 45_85; near coldwar only
+loc	21690	loc_21690	quests/quest_coldwar	coldwar.loc	low	square 45_85; near coldwar only
+loc	21691	loc_21691	quests/quest_coldwar	coldwar.loc	low	square 45_85; near coldwar only
+loc	21692	loc_21692	quests/quest_coldwar	coldwar.loc	low	square 45_85; near coldwar only
+loc	21693	loc_21693	quests/quest_coldwar	coldwar.loc	low	square 45_85; near coldwar only
+loc	21694	loc_21694	quests/quest_coldwar	coldwar.loc	low	square 45_85; near coldwar only
+loc	21695	loc_21695	quests/quest_coldwar	coldwar.loc	low	square 45_85; near coldwar only
+loc	21696	loc_21696	quests/quest_coldwar	coldwar.loc	low	square 45_85; near coldwar only
+loc	21697	loc_21697	quests/quest_coldwar	coldwar.loc	low	square 45_85; near coldwar only
+loc	21698	loc_21698	quests/quest_coldwar	coldwar.loc	low	square 45_85; near coldwar only
+loc	21699	loc_21699	quests/quest_coldwar	coldwar.loc	low	square 45_85; near coldwar only
+loc	21700	loc_21700	quests/quest_coldwar	coldwar.loc	low	square 45_85; near coldwar only

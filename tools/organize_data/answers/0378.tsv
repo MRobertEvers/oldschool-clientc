@@ -1,25 +1,25 @@
 type	id	name	home_folder	home_file	confidence	reason
-seq	4257	brew_jimmy_ready	minigames/minigame_troublebrewing	configs/troublebrewing.seq	medium	stem brew; synth_troublebrewing
-seq	4256	brew_jimmy_walk	minigames/minigame_troublebrewing	configs/troublebrewing.seq	medium	stem brew; synth_troublebrewing
-seq	4246	brew_monkey_climb	minigames/minigame_troublebrewing	configs/troublebrewing.seq	medium	stem brew; synth_troublebrewing
-seq	4252	brew_monkey_climb_spotanim	minigames/minigame_troublebrewing	configs/troublebrewing.seq	medium	stem brew; synth_troublebrewing
-seq	4244	brew_monkey_fight	minigames/minigame_troublebrewing	configs/troublebrewing.seq	medium	stem brew; synth_troublebrewing
-seq	4245	brew_monkey_ready	minigames/minigame_troublebrewing	configs/troublebrewing.seq	medium	stem brew; synth_troublebrewing
-seq	4247	brew_monkey_throw	minigames/minigame_troublebrewing	configs/troublebrewing.seq	medium	stem brew; synth_troublebrewing
-seq	4251	brew_steam_anim	minigames/minigame_troublebrewing	configs/troublebrewing.seq	medium	stem brew; synth_troublebrewing
-seq	11743	brewing_add_ingredient	quests/quest_forgettabletale	configs/forgettabletale.seq	high	script folder forgettabletale
-seq	11741	brewing_fill_glass	quests/quest_forgettabletale	configs/forgettabletale.seq	high	script folder forgettabletale
-seq	11739	brewing_pour_water	quests/quest_forgettabletale	configs/forgettabletale.seq	high	script folder forgettabletale
-seq	11742	brewing_turn_valve	quests/quest_forgettabletale	configs/forgettabletale.seq	high	script folder forgettabletale
+seq	4257	brew_jimmy_ready	minigames/minigame_troublebrewing	troublebrewing.seq	medium	stem brew; synth_troublebrewing
+seq	4256	brew_jimmy_walk	minigames/minigame_troublebrewing	troublebrewing.seq	medium	stem brew; synth_troublebrewing
+seq	4246	brew_monkey_climb	minigames/minigame_troublebrewing	troublebrewing.seq	medium	stem brew; synth_troublebrewing
+seq	4252	brew_monkey_climb_spotanim	minigames/minigame_troublebrewing	troublebrewing.seq	medium	stem brew; synth_troublebrewing
+seq	4244	brew_monkey_fight	minigames/minigame_troublebrewing	troublebrewing.seq	medium	stem brew; synth_troublebrewing
+seq	4245	brew_monkey_ready	minigames/minigame_troublebrewing	troublebrewing.seq	medium	stem brew; synth_troublebrewing
+seq	4247	brew_monkey_throw	minigames/minigame_troublebrewing	troublebrewing.seq	medium	stem brew; synth_troublebrewing
+seq	4251	brew_steam_anim	minigames/minigame_troublebrewing	troublebrewing.seq	medium	stem brew; synth_troublebrewing
+seq	11743	brewing_add_ingredient	quests/quest_forgettabletale	forgettabletale.seq	high	script folder forgettabletale
+seq	11741	brewing_fill_glass	quests/quest_forgettabletale	forgettabletale.seq	high	script folder forgettabletale
+seq	11739	brewing_pour_water	quests/quest_forgettabletale	forgettabletale.seq	high	script folder forgettabletale
+seq	11742	brewing_turn_valve	quests/quest_forgettabletale	forgettabletale.seq	high	script folder forgettabletale
 seq	7277	briefcase_open	stay	-	high	no single owner; generic
 seq	6726	brut_angry_spirit_attack	stay	-	high	no single owner; generic
 seq	6727	brut_angry_spirit_death	stay	-	high	no single owner; generic
 seq	6728	brut_angry_spirit_defend	stay	-	high	no single owner; generic
 seq	6729	brut_angry_spirit_ready	stay	-	high	no single owner; generic
 seq	6730	brut_angry_spirit_walk	stay	-	high	no single owner; generic
-seq	11818	brut_human_canoeing_carve_trailblazer_axe	canoes	configs/canoes.seq	high	script folder canoes
-seq	11819	brut_human_canoeing_carve_trailblazer_reloaded_axe	canoes	configs/canoes.seq	high	script folder canoes
-seq	11820	brut_human_canoeing_carve_trailblazer_reloaded_axe_no_infernal	canoes	configs/canoes.seq	high	script folder canoes
+seq	11818	brut_human_canoeing_carve_trailblazer_axe	canoes	canoes.seq	high	script folder canoes
+seq	11819	brut_human_canoeing_carve_trailblazer_reloaded_axe	canoes	canoes.seq	high	script folder canoes
+seq	11820	brut_human_canoeing_carve_trailblazer_reloaded_axe_no_infernal	canoes	canoes.seq	high	script folder canoes
 seq	6723	brut_player_jump_whirlpool	stay	-	high	no single owner; generic
 seq	6733	brut_pyre_boat_fire	stay	-	high	no single owner; generic
 seq	6734	brut_pyre_boat_launch	stay	-	high	no single owner; generic
@@ -27,81 +27,81 @@ seq	6735	brut_pyre_boat_ready	stay	-	high	no single owner; generic
 seq	6736	brut_pyre_boat_sink	stay	-	high	no single owner; generic
 seq	6731	brut_waterfall_anim	stay	-	high	no single owner; generic
 seq	6732	brut_waterfall_anim_tall	stay	-	high	no single owner; generic
-seq	13163	bt_crystal_mote_idle_01	sailing	configs/sailing.seq	medium	sailing loc
+seq	13163	bt_crystal_mote_idle_01	sailing	sailing.seq	medium	sailing loc
 seq	3349	bubble	stay	-	high	no single owner; generic
-seq	705	bullroarer	quests/quest_legends	configs/legends.seq	medium	legends scripts only
-seq	13563	buoy_dock_idle	sailing	configs/sailing.seq	medium	sailing buoy locs
-seq	13561	buoy_idle	sailing	configs/sailing.seq	medium	sailing buoy locs
-seq	3558	burgh_bucket_drip	areas/area_burgh_de_rott	configs/burgh_de_rott.seq	medium	burgh de rott locs
-seq	3556	burgh_dust_spot_crumble	quests/quest_inaidofthemyreque	configs/inaidofthemyreque.seq	medium	stem burgh; script folder
-seq	3567	burgh_enchanting_rod_spot	quests/quest_inaidofthemyreque	configs/inaidofthemyreque.seq	medium	stem burgh; script folder
-seq	3106	burgh_furnace_lit	areas/area_burgh_de_rott	configs/burgh_de_rott.seq	medium	burgh de rott locs
-seq	3104	burgh_furnace_smoke	areas/area_burgh_de_rott	configs/burgh_de_rott.seq	medium	burgh de rott locs
-seq	2892	burgh_hold_hit	quests/quest_inaidofthemyreque	configs/inaidofthemyreque.seq	medium	stem burgh; script folder
-seq	3549	burgh_hold_launch	quests/quest_inaidofthemyreque	configs/inaidofthemyreque.seq	medium	stem burgh; script folder
-seq	3548	burgh_holding_cast_spot	quests/quest_inaidofthemyreque	configs/inaidofthemyreque.seq	medium	stem burgh; script folder
-seq	3551	burgh_human_holding_capture_loop	quests/quest_inaidofthemyreque	configs/inaidofthemyreque.seq	medium	stem burgh; script folder
-seq	3566	burgh_human_quest_enchanting_rod	quests/quest_inaidofthemyreque	configs/inaidofthemyreque.seq	medium	stem burgh; script folder
-seq	3559	burgh_map_route1_pt1	quests/quest_inaidofthemyreque	configs/inaidofthemyreque.seq	medium	stem burgh; script folder
-seq	3561	burgh_map_route2_pt1	quests/quest_inaidofthemyreque	configs/inaidofthemyreque.seq	medium	stem burgh; script folder
+seq	705	bullroarer	quests/quest_legends	legends.seq	medium	legends scripts only
+seq	13563	buoy_dock_idle	sailing	sailing.seq	medium	sailing buoy locs
+seq	13561	buoy_idle	sailing	sailing.seq	medium	sailing buoy locs
+seq	3558	burgh_bucket_drip	areas/area_burgh_de_rott	burgh_de_rott.seq	medium	burgh de rott locs
+seq	3556	burgh_dust_spot_crumble	quests/quest_inaidofthemyreque	inaidofthemyreque.seq	medium	stem burgh; script folder
+seq	3567	burgh_enchanting_rod_spot	quests/quest_inaidofthemyreque	inaidofthemyreque.seq	medium	stem burgh; script folder
+seq	3106	burgh_furnace_lit	areas/area_burgh_de_rott	burgh_de_rott.seq	medium	burgh de rott locs
+seq	3104	burgh_furnace_smoke	areas/area_burgh_de_rott	burgh_de_rott.seq	medium	burgh de rott locs
+seq	2892	burgh_hold_hit	quests/quest_inaidofthemyreque	inaidofthemyreque.seq	medium	stem burgh; script folder
+seq	3549	burgh_hold_launch	quests/quest_inaidofthemyreque	inaidofthemyreque.seq	medium	stem burgh; script folder
+seq	3548	burgh_holding_cast_spot	quests/quest_inaidofthemyreque	inaidofthemyreque.seq	medium	stem burgh; script folder
+seq	3551	burgh_human_holding_capture_loop	quests/quest_inaidofthemyreque	inaidofthemyreque.seq	medium	stem burgh; script folder
+seq	3566	burgh_human_quest_enchanting_rod	quests/quest_inaidofthemyreque	inaidofthemyreque.seq	medium	stem burgh; script folder
+seq	3559	burgh_map_route1_pt1	quests/quest_inaidofthemyreque	inaidofthemyreque.seq	medium	stem burgh; script folder
+seq	3561	burgh_map_route2_pt1	quests/quest_inaidofthemyreque	inaidofthemyreque.seq	medium	stem burgh; script folder
 seq	1956	burn_firewarrior	stay	-	high	no single owner; generic
 seq	362	butterfly_hover	stay	-	high	no single owner; generic
-seq	10385	cage_sway	areas/area_ghorrock_prison	configs/ghorrock_prison.seq	medium	ghorrock cage locs
+seq	10385	cage_sway	areas/area_ghorrock_prison	ghorrock_prison.seq	medium	ghorrock cage locs
 seq	800	caged	stay	-	high	no single owner; generic
 seq	5856	calf_update_walk	stay	-	high	no single owner; generic
 seq	49	camel_attack	stay	-	high	no single owner; generic
 seq	50	camel_block	stay	-	high	no single owner; generic
 seq	52	camel_death	stay	-	high	no single owner; generic
-seq	1896	camel_eats_from_trough	quests/quest_thefeud	configs/thefeud.seq	high	script folder thefeud
+seq	1896	camel_eats_from_trough	quests/quest_thefeud	thefeud.seq	high	script folder thefeud
 seq	51	camel_ready	stay	-	high	no single owner; generic
 seq	1881	camel_steam	stay	-	high	no single owner; generic
 seq	45	camel_walk	stay	-	high	no single owner; generic
 seq	6853	camp_fire	stay	-	high	no single owner; generic
-seq	6852	camp_fire_burst	quests/quest_itgronigen	configs/itgronigen.seq	medium	script folder itgronigen
+seq	6852	camp_fire_burst	quests/quest_itgronigen	itgronigen.seq	medium	script folder itgronigen
 seq	3107	candle_effect	stay	-	high	no single owner; generic
 seq	2564	candle_flicker	stay	-	high	no single owner; generic
-seq	3124	cannon_blast_spotanim	quests/quest_cabinfever	configs/cabinfever.seq	medium	fever_cannon spotanim
+seq	3124	cannon_blast_spotanim	quests/quest_cabinfever	cabinfever.seq	medium	fever_cannon spotanim
 seq	9255	cannon_league03_idle	stay	-	high	no single owner; generic
-seq	3306	canoeing_bobbing_inwater	canoes	configs/canoes.seq	high	canoe locs; script folder
-seq	3301	canoeing_pushing_into_water	canoes	configs/canoes.seq	high	canoe locs; script folder
-seq	3302	canoeing_rowing	canoes	configs/canoes.seq	high	canoe locs; script folder
-seq	3305	canoeing_sinking	canoes	configs/canoes.seq	high	canoe locs; script folder
-seq	3304	canoeing_station_animations	canoes	configs/canoes.seq	high	canoe locs; script folder
+seq	3306	canoeing_bobbing_inwater	canoes	canoes.seq	high	canoe locs; script folder
+seq	3301	canoeing_pushing_into_water	canoes	canoes.seq	high	canoe locs; script folder
+seq	3302	canoeing_rowing	canoes	canoes.seq	high	canoe locs; script folder
+seq	3305	canoeing_sinking	canoes	canoes.seq	high	canoe locs; script folder
+seq	3304	canoeing_station_animations	canoes	canoes.seq	high	canoe locs; script folder
 seq	1740	cape_seller_ready	stay	-	high	no single owner; generic
 seq	1739	cape_seller_walk	stay	-	high	no single owner; generic
 seq	9846	card_launch	stay	-	high	no single owner; generic
-seq	2264	carpet_bank_right	areas/area_desert	configs/desert.seq	high	script folder area_desert
-seq	2265	carpet_bank_left	areas/area_desert	configs/desert.seq	high	script folder area_desert
-seq	6936	carpet_flying	areas/area_desert	configs/desert.seq	high	script folder area_desert
-seq	2263	carpet_land	areas/area_desert	configs/desert.seq	high	script folder area_desert
-seq	2262	carpet_raise	areas/area_desert	configs/desert.seq	high	script folder area_desert
-seq	2266	carpet_sit_down	areas/area_desert	configs/desert.seq	high	script folder area_desert
-seq	1430	castlewars_banner	minigames/minigame_castlewars	configs/castlewars.seq	high	stem castlewars; script folder
-seq	1433	castlewars_portalglow	minigames/minigame_castlewars	configs/castlewars.seq	high	stem castlewars; script folder
-seq	6938	castlewars_pray_end	minigames/minigame_castlewars	configs/castlewars.seq	high	stem castlewars; script folder
-seq	6937	castlewars_pray_start	minigames/minigame_castlewars	configs/castlewars.seq	high	stem castlewars; script folder
-seq	1432	castlewars_rockfall	minigames/minigame_castlewars	configs/castlewars.seq	high	stem castlewars; script folder
+seq	2264	carpet_bank_right	areas/area_desert	desert.seq	high	script folder area_desert
+seq	2265	carpet_bank_left	areas/area_desert	desert.seq	high	script folder area_desert
+seq	6936	carpet_flying	areas/area_desert	desert.seq	high	script folder area_desert
+seq	2263	carpet_land	areas/area_desert	desert.seq	high	script folder area_desert
+seq	2262	carpet_raise	areas/area_desert	desert.seq	high	script folder area_desert
+seq	2266	carpet_sit_down	areas/area_desert	desert.seq	high	script folder area_desert
+seq	1430	castlewars_banner	minigames/minigame_castlewars	castlewars.seq	high	stem castlewars; script folder
+seq	1433	castlewars_portalglow	minigames/minigame_castlewars	castlewars.seq	high	stem castlewars; script folder
+seq	6938	castlewars_pray_end	minigames/minigame_castlewars	castlewars.seq	high	stem castlewars; script folder
+seq	6937	castlewars_pray_start	minigames/minigame_castlewars	castlewars.seq	high	stem castlewars; script folder
+seq	1432	castlewars_rockfall	minigames/minigame_castlewars	castlewars.seq	high	stem castlewars; script folder
 seq	315	cat_attack	stay	-	high	no single owner; generic
 seq	316	cat_block	stay	-	high	no single owner; generic
 seq	320	cat_death	stay	-	high	no single owner; generic
-seq	2161	cat_get_up	quests/quest_giantdwarf	configs/giantdwarf.seq	medium	script folder giantdwarf
-seq	2134	cat_on_stool_ready	areas/area_keldagrim	configs/keldagrim.seq	low	dwarf_city cat npcs
+seq	2161	cat_get_up	quests/quest_giantdwarf	giantdwarf.seq	medium	script folder giantdwarf
+seq	2134	cat_on_stool_ready	areas/area_keldagrim	keldagrim.seq	low	dwarf_city cat npcs
 seq	319	cat_pounce	stay	-	high	no single owner; generic
 seq	317	cat_ready	stay	-	high	no single owner; generic
 seq	318	cat_rollingover	stay	-	high	no single owner; generic
-seq	2159	cat_sleep_ready	areas/area_keldagrim	configs/keldagrim.seq	low	dwarf_city cat npcs
+seq	2159	cat_sleep_ready	areas/area_keldagrim	keldagrim.seq	low	dwarf_city cat npcs
 seq	314	cat_walk	stay	-	high	no single owner; generic
-seq	732	catabow_end	quests/quest_tree	configs/tree.seq	medium	script folder quest_tree
-seq	730	catabow_launch	quests/quest_tree	configs/tree.seq	medium	script folder quest_tree
-seq	731	catabow_travel	quests/quest_tree	configs/tree.seq	medium	script folder quest_tree
+seq	732	catabow_end	quests/quest_tree	tree.seq	medium	script folder quest_tree
+seq	730	catabow_launch	quests/quest_tree	tree.seq	medium	script folder quest_tree
+seq	731	catabow_travel	quests/quest_tree	tree.seq	medium	script folder quest_tree
 seq	1431	catapult_fire	stay	-	high	no single owner; generic
-seq	443	catapult_release_reset	quests/quest_tree	configs/tree.seq	medium	script folder quest_tree
-seq	4271	catpon_attack	areas/area_stronghold	configs/stronghold.seq	medium	sos_pest npcs; script folder
-seq	4270	catpon_death	areas/area_stronghold	configs/stronghold.seq	medium	sos_pest npcs; script folder
-seq	4273	catpon_parry	areas/area_stronghold	configs/stronghold.seq	medium	sos_pest npcs; script folder
-seq	4269	catpon_ready	areas/area_stronghold	configs/stronghold.seq	medium	sos_pest npcs; script folder
-seq	4268	catpon_walk	areas/area_stronghold	configs/stronghold.seq	medium	sos_pest npcs; script folder
-seq	799	cattleprod	quests/quest_sheepherder	configs/sheepherder.seq	medium	sheepherder scripts
+seq	443	catapult_release_reset	quests/quest_tree	tree.seq	medium	script folder quest_tree
+seq	4271	catpon_attack	areas/area_stronghold	stronghold.seq	medium	sos_pest npcs; script folder
+seq	4270	catpon_death	areas/area_stronghold	stronghold.seq	medium	sos_pest npcs; script folder
+seq	4273	catpon_parry	areas/area_stronghold	stronghold.seq	medium	sos_pest npcs; script folder
+seq	4269	catpon_ready	areas/area_stronghold	stronghold.seq	medium	sos_pest npcs; script folder
+seq	4268	catpon_walk	areas/area_stronghold	stronghold.seq	medium	sos_pest npcs; script folder
+seq	799	cattleprod	quests/quest_sheepherder	sheepherder.seq	medium	sheepherder scripts
 seq	479	cauldron	stay	-	high	no single owner; generic
 seq	1785	cave_goblin_attack	stay	-	high	no single owner; generic
 seq	2123	cave_goblin_bone_club_attack	stay	-	high	no single owner; generic
@@ -114,137 +114,137 @@ seq	1792	cave_slime_death	stay	-	high	no single owner; generic
 seq	1791	cave_slime_defend	stay	-	high	no single owner; generic
 seq	1790	cave_slime_idle	stay	-	high	no single owner; generic
 seq	1788	cave_slime_walks	stay	-	high	no single owner; generic
-seq	4484	cerberus_idle	minigames/minigame_cerberus	configs/cerberus.seq	high	stem cerberus; script
-seq	4485	cerberus_idle_sitting	minigames/minigame_cerberus	configs/cerberus.seq	high	stem cerberus; script
-seq	4501	cerberus_special_attack_flame	minigames/minigame_cerberus	configs/cerberus.seq	high	stem cerberus; script
-seq	4488	cerberus_walk	minigames/minigame_cerberus	configs/cerberus.seq	high	stem cerberus; script
+seq	4484	cerberus_idle	minigames/minigame_cerberus	cerberus.seq	high	stem cerberus; script
+seq	4485	cerberus_idle_sitting	minigames/minigame_cerberus	cerberus.seq	high	stem cerberus; script
+seq	4501	cerberus_special_attack_flame	minigames/minigame_cerberus	cerberus.seq	high	stem cerberus; script
+seq	4488	cerberus_walk	minigames/minigame_cerberus	cerberus.seq	high	stem cerberus; script
 seq	1068	chainhit	stay	-	high	no single owner; generic
-seq	7059	chair_eat_stool_1	areas/area_hosidius	configs/hosidius.seq	medium	hosidius servery diners
-seq	7186	chair_eat_stool_1_delayoffset	areas/area_hosidius	configs/hosidius.seq	medium	hosidius servery diners
+seq	7059	chair_eat_stool_1	areas/area_hosidius	hosidius.seq	medium	hosidius servery diners
+seq	7186	chair_eat_stool_1_delayoffset	areas/area_hosidius	hosidius.seq	medium	hosidius servery diners
 seq	3719	chair_ready_herald	stay	-	high	no single owner; generic
-seq	4073	chair_sit_ready_chair1	skill_construction	configs/construction.seq	high	script folder construction
-seq	4075	chair_sit_ready_chair2	skill_construction	configs/construction.seq	high	script folder construction
-seq	4081	chair_sit_ready_chair4	skill_construction	configs/construction.seq	high	script folder construction
-seq	4083	chair_sit_ready_chair5	skill_construction	configs/construction.seq	high	script folder construction
-seq	4085	chair_sit_ready_chair6	skill_construction	configs/construction.seq	high	script folder construction
-seq	4087	chair_sit_ready_chair7	skill_construction	configs/construction.seq	high	script folder construction
-seq	4089	chair_sit_ready_diningchairs_1	skill_construction	configs/construction.seq	high	script folder construction
-seq	4091	chair_sit_ready_diningchairs_2	skill_construction	configs/construction.seq	high	script folder construction
-seq	4093	chair_sit_ready_diningchairs_3	skill_construction	configs/construction.seq	high	script folder construction
-seq	4095	chair_sit_ready_diningchairs_4	skill_construction	configs/construction.seq	high	script folder construction
-seq	4097	chair_sit_ready_diningchairs_5	skill_construction	configs/construction.seq	high	script folder construction
-seq	4099	chair_sit_ready_diningchairs_6	skill_construction	configs/construction.seq	high	script folder construction
-seq	4101	chair_sit_ready_diningchairs_7	skill_construction	configs/construction.seq	high	script folder construction
-seq	7289	chair_sit_ready_garden_bench_gnome_left	skill_construction	configs/construction.seq	high	script folder construction
-seq	7291	chair_sit_ready_garden_bench_gnome_right	skill_construction	configs/construction.seq	high	script folder construction
-seq	7293	chair_sit_ready_garden_bench_marble_left	skill_construction	configs/construction.seq	high	script folder construction
-seq	7295	chair_sit_ready_garden_bench_marble_right	skill_construction	configs/construction.seq	high	script folder construction
-seq	7297	chair_sit_ready_garden_bench_obsidian_left	skill_construction	configs/construction.seq	high	script folder construction
-seq	7299	chair_sit_ready_garden_bench_obsidian_right	skill_construction	configs/construction.seq	high	script folder construction
-seq	7285	chair_sit_ready_garden_bench_teak_left	skill_construction	configs/construction.seq	high	script folder construction
-seq	7287	chair_sit_ready_garden_bench_teak_right	skill_construction	configs/construction.seq	high	script folder construction
-seq	4079	chair_sit_ready_rocking_chair3	skill_construction	configs/construction.seq	high	script folder construction
-seq	4111	chair_sit_ready_throne_1	skill_construction	configs/construction.seq	high	script folder construction
-seq	4112	chair_sit_ready_throne_2	skill_construction	configs/construction.seq	high	script folder construction
-seq	4113	chair_sit_ready_throne_3	skill_construction	configs/construction.seq	high	script folder construction
-seq	4114	chair_sit_ready_throne_4	skill_construction	configs/construction.seq	high	script folder construction
-seq	4115	chair_sit_ready_throne_5	skill_construction	configs/construction.seq	high	script folder construction
-seq	4116	chair_sit_ready_throne_6	skill_construction	configs/construction.seq	high	script folder construction
-seq	4117	chair_sit_ready_throne_7	skill_construction	configs/construction.seq	high	script folder construction
-seq	12029	chair_sit_ready_throne_1b	skill_construction	configs/construction.seq	high	script folder construction
-seq	12030	chair_sit_ready_throne_2b	skill_construction	configs/construction.seq	high	script folder construction
-seq	12031	chair_sit_ready_throne_3b	skill_construction	configs/construction.seq	high	script folder construction
-seq	12032	chair_sit_ready_throne_4b	skill_construction	configs/construction.seq	high	script folder construction
-seq	12033	chair_sit_ready_throne_5b	skill_construction	configs/construction.seq	high	script folder construction
-seq	12034	chair_sit_ready_throne_6b	skill_construction	configs/construction.seq	high	script folder construction
-seq	12035	chair_sit_ready_throne_7b	skill_construction	configs/construction.seq	high	script folder construction
-seq	2967	champions_ghoul_club	quests/quest_championschallenge	configs/championschallenge.seq	high	stem champions; script folder
-seq	2966	champions_ghoul_ready	quests/quest_championschallenge	configs/championschallenge.seq	high	stem champions; script folder
-seq	2969	champions_ghoul_skull_launch	quests/quest_championschallenge	configs/championschallenge.seq	high	stem champions; script folder
-seq	2970	champions_ghoul_skull_travel	quests/quest_championschallenge	configs/championschallenge.seq	high	stem champions; script folder
-seq	2968	champions_ghoul_throw	quests/quest_championschallenge	configs/championschallenge.seq	high	stem champions; script folder
-seq	2936	champions_giant_attack_horizontal	quests/quest_championschallenge	configs/championschallenge.seq	high	stem champions; script folder
-seq	2935	champions_giant_attack_vertical	quests/quest_championschallenge	configs/championschallenge.seq	high	stem champions; script folder
-seq	2938	champions_giant_death	quests/quest_championschallenge	configs/championschallenge.seq	high	stem champions; script folder
-seq	2937	champions_giant_defend	quests/quest_championschallenge	configs/championschallenge.seq	high	stem champions; script folder
-seq	2933	champions_giant_ready	quests/quest_championschallenge	configs/championschallenge.seq	high	stem champions; script folder
-seq	2934	champions_giant_walk	quests/quest_championschallenge	configs/championschallenge.seq	high	stem champions; script folder
-seq	2965	champions_goblin_casting_glow	quests/quest_championschallenge	configs/championschallenge.seq	high	stem champions; script folder
-seq	2963	champions_goblin_drain	quests/quest_championschallenge	configs/championschallenge.seq	high	stem champions; script folder
-seq	2962	champions_goblin_ready	quests/quest_championschallenge	configs/championschallenge.seq	high	stem champions; script folder
-seq	2964	champions_goblin_spellcast	quests/quest_championschallenge	configs/championschallenge.seq	high	stem champions; script folder
-seq	2976	champions_grill	quests/quest_championschallenge	configs/championschallenge.seq	high	stem champions; script folder
-seq	2961	champions_hobgoblin_drain	quests/quest_championschallenge	configs/championschallenge.seq	high	stem champions; script folder
-seq	2959	champions_hobgoblin_range	quests/quest_championschallenge	configs/championschallenge.seq	high	stem champions; script folder
-seq	2958	champions_hobgoblin_ready	quests/quest_championschallenge	configs/championschallenge.seq	high	stem champions; script folder
-seq	2960	champions_hobgoblin_spear	quests/quest_championschallenge	configs/championschallenge.seq	high	stem champions; script folder
-seq	2956	champions_imp_dagger_launch	quests/quest_championschallenge	configs/championschallenge.seq	high	stem champions; script folder
-seq	2957	champions_imp_dagger_travel	quests/quest_championschallenge	configs/championschallenge.seq	high	stem champions; script folder
-seq	2953	champions_imp_ready	quests/quest_championschallenge	configs/championschallenge.seq	high	stem champions; script folder
-seq	2954	champions_imp_stab	quests/quest_championschallenge	configs/championschallenge.seq	high	stem champions; script folder
-seq	2955	champions_imp_throw	quests/quest_championschallenge	configs/championschallenge.seq	high	stem champions; script folder
-seq	2930	champions_jogre_attack	quests/quest_championschallenge	configs/championschallenge.seq	high	stem champions; script folder
-seq	2931	champions_jogre_ready	quests/quest_championschallenge	configs/championschallenge.seq	high	stem champions; script folder
-seq	2932	champions_jogre_walk	quests/quest_championschallenge	configs/championschallenge.seq	high	stem champions; script folder
-seq	2974	champions_lesserdemon_fire_launch	quests/quest_championschallenge	configs/championschallenge.seq	high	stem champions; script folder
-seq	2975	champions_lesserdemon_fire_travel	quests/quest_championschallenge	configs/championschallenge.seq	high	stem champions; script folder
-seq	2939	champions_throne_sit	quests/quest_championschallenge	configs/championschallenge.seq	high	stem champions; script folder
-seq	2927	champions_zombie_catcrush	quests/quest_championschallenge	configs/championschallenge.seq	high	stem champions; script folder
-seq	2925	champions_zombie_death	quests/quest_championschallenge	configs/championschallenge.seq	high	stem champions; script folder
-seq	2926	champions_zombie_defend	quests/quest_championschallenge	configs/championschallenge.seq	high	stem champions; script folder
-seq	2928	champions_zombie_ready	quests/quest_championschallenge	configs/championschallenge.seq	high	stem champions; script folder
-seq	2929	champions_zombie_walk	quests/quest_championschallenge	configs/championschallenge.seq	high	stem champions; script folder
-seq	3146	chaoselemental_attack	bosses/boss_wilderness_singles	configs/wilderness_singles.seq	medium	chaos elemental boss npcs
-seq	3153	chaoselemental_confusion_travel	bosses/boss_wilderness_singles	configs/wilderness_singles.seq	medium	chaos elemental boss npcs
-seq	3147	chaoselemental_death	bosses/boss_wilderness_singles	configs/wilderness_singles.seq	medium	chaos elemental boss npcs
-seq	3156	chaoselemental_discord_impact	bosses/boss_wilderness_singles	configs/wilderness_singles.seq	medium	chaos elemental boss npcs
-seq	3150	chaoselemental_madness_casting	bosses/boss_wilderness_singles	configs/wilderness_singles.seq	medium	chaos elemental boss npcs
-seq	3152	chaoselemental_madness_impact	bosses/boss_wilderness_singles	configs/wilderness_singles.seq	medium	chaos elemental boss npcs
-seq	3151	chaoselemental_madness_travel	bosses/boss_wilderness_singles	configs/wilderness_singles.seq	medium	chaos elemental boss npcs
-seq	3144	chaoselemental_ready	bosses/boss_wilderness_singles	configs/wilderness_singles.seq	medium	chaos elemental boss npcs
-seq	3145	chaoselemental_walk	bosses/boss_wilderness_singles	configs/wilderness_singles.seq	medium	chaos elemental boss npcs
-seq	688	chargeorb_casting	skill_magic	configs/magic.seq	medium	charge orb spells
-seq	1878	charming_loop	quests/quest_thefeud	configs/thefeud.seq	medium	script folder thefeud
-seq	13192	charting_generic_angler_lure_idle	sailing	configs/sailing.seq	medium	sailing charting locs
-seq	13951	chat_concerned	general	configs/human.seq	medium	shared chat anims; LostCity general
-seq	13954	chat_determined	general	configs/human.seq	medium	shared chat anims; LostCity general
-seq	13956	chat_disgruntled	general	configs/human.seq	medium	shared chat anims; LostCity general
-seq	13963	chat_evillaugh	general	configs/human.seq	medium	shared chat anims; LostCity general
-seq	13980	chat_suspecting	general	configs/human.seq	medium	shared chat anims; LostCity general
-seq	13989	chat_trance	general	configs/human.seq	medium	shared chat anims; LostCity general
-seq	614	chatang1	general	configs/human.seq	medium	shared chat anims; LostCity general
-seq	615	chatang2	general	configs/human.seq	medium	shared chat anims; LostCity general
-seq	616	chatang3	general	configs/human.seq	medium	shared chat anims; LostCity general
-seq	617	chatang4	general	configs/human.seq	medium	shared chat anims; LostCity general
-seq	562	chatbored1	general	configs/human.seq	medium	shared chat anims; LostCity general
-seq	563	chatbored2	general	configs/human.seq	medium	shared chat anims; LostCity general
-seq	564	chatbored3	general	configs/human.seq	medium	shared chat anims; LostCity general
-seq	1637	chatchant1	general	configs/human.seq	medium	shared chat anims; LostCity general
-seq	575	chatcon1	general	configs/human.seq	medium	shared chat anims; LostCity general
-seq	576	chatcon2	general	configs/human.seq	medium	shared chat anims; LostCity general
-seq	577	chatcon3	general	configs/human.seq	medium	shared chat anims; LostCity general
-seq	578	chatcon4	general	configs/human.seq	medium	shared chat anims; LostCity general
-seq	600	chatdrunk1	general	configs/human.seq	medium	shared chat anims; LostCity general
-seq	601	chatdrunk2	general	configs/human.seq	medium	shared chat anims; LostCity general
-seq	602	chatdrunk3	general	configs/human.seq	medium	shared chat anims; LostCity general
-seq	603	chatdrunk4	general	configs/human.seq	medium	shared chat anims; LostCity general
-seq	567	chathap1	general	configs/human.seq	medium	shared chat anims; LostCity general
-seq	568	chathap2	general	configs/human.seq	medium	shared chat anims; LostCity general
-seq	569	chathap3	general	configs/human.seq	medium	shared chat anims; LostCity general
-seq	570	chathap4	general	configs/human.seq	medium	shared chat anims; LostCity general
-seq	605	chatlaugh1	general	configs/human.seq	medium	shared chat anims; LostCity general
-seq	606	chatlaugh2	general	configs/human.seq	medium	shared chat anims; LostCity general
-seq	607	chatlaugh3	general	configs/human.seq	medium	shared chat anims; LostCity general
-seq	588	chatneu1	general	configs/human.seq	medium	shared chat anims; LostCity general
-seq	589	chatneu2	general	configs/human.seq	medium	shared chat anims; LostCity general
-seq	590	chatneu3	general	configs/human.seq	medium	shared chat anims; LostCity general
-seq	591	chatneu4	general	configs/human.seq	medium	shared chat anims; LostCity general
-seq	13967	chatneu_idle	general	configs/human.seq	medium	shared chat anims; LostCity general
-seq	554	chatquiz1	general	configs/human.seq	medium	shared chat anims; LostCity general
-seq	555	chatquiz2	general	configs/human.seq	medium	shared chat anims; LostCity general
-seq	556	chatquiz3	general	configs/human.seq	medium	shared chat anims; LostCity general
-seq	557	chatquiz4	general	configs/human.seq	medium	shared chat anims; LostCity general
-seq	610	chatsad1	general	configs/human.seq	medium	shared chat anims; LostCity general
-seq	611	chatsad2	general	configs/human.seq	medium	shared chat anims; LostCity general
-seq	612	chatsad3	general	configs/human.seq	medium	shared chat anims; LostCity general
-seq	613	chatsad4	general	configs/human.seq	medium	shared chat anims; LostCity general
+seq	4073	chair_sit_ready_chair1	skill_construction	construction.seq	high	script folder construction
+seq	4075	chair_sit_ready_chair2	skill_construction	construction.seq	high	script folder construction
+seq	4081	chair_sit_ready_chair4	skill_construction	construction.seq	high	script folder construction
+seq	4083	chair_sit_ready_chair5	skill_construction	construction.seq	high	script folder construction
+seq	4085	chair_sit_ready_chair6	skill_construction	construction.seq	high	script folder construction
+seq	4087	chair_sit_ready_chair7	skill_construction	construction.seq	high	script folder construction
+seq	4089	chair_sit_ready_diningchairs_1	skill_construction	construction.seq	high	script folder construction
+seq	4091	chair_sit_ready_diningchairs_2	skill_construction	construction.seq	high	script folder construction
+seq	4093	chair_sit_ready_diningchairs_3	skill_construction	construction.seq	high	script folder construction
+seq	4095	chair_sit_ready_diningchairs_4	skill_construction	construction.seq	high	script folder construction
+seq	4097	chair_sit_ready_diningchairs_5	skill_construction	construction.seq	high	script folder construction
+seq	4099	chair_sit_ready_diningchairs_6	skill_construction	construction.seq	high	script folder construction
+seq	4101	chair_sit_ready_diningchairs_7	skill_construction	construction.seq	high	script folder construction
+seq	7289	chair_sit_ready_garden_bench_gnome_left	skill_construction	construction.seq	high	script folder construction
+seq	7291	chair_sit_ready_garden_bench_gnome_right	skill_construction	construction.seq	high	script folder construction
+seq	7293	chair_sit_ready_garden_bench_marble_left	skill_construction	construction.seq	high	script folder construction
+seq	7295	chair_sit_ready_garden_bench_marble_right	skill_construction	construction.seq	high	script folder construction
+seq	7297	chair_sit_ready_garden_bench_obsidian_left	skill_construction	construction.seq	high	script folder construction
+seq	7299	chair_sit_ready_garden_bench_obsidian_right	skill_construction	construction.seq	high	script folder construction
+seq	7285	chair_sit_ready_garden_bench_teak_left	skill_construction	construction.seq	high	script folder construction
+seq	7287	chair_sit_ready_garden_bench_teak_right	skill_construction	construction.seq	high	script folder construction
+seq	4079	chair_sit_ready_rocking_chair3	skill_construction	construction.seq	high	script folder construction
+seq	4111	chair_sit_ready_throne_1	skill_construction	construction.seq	high	script folder construction
+seq	4112	chair_sit_ready_throne_2	skill_construction	construction.seq	high	script folder construction
+seq	4113	chair_sit_ready_throne_3	skill_construction	construction.seq	high	script folder construction
+seq	4114	chair_sit_ready_throne_4	skill_construction	construction.seq	high	script folder construction
+seq	4115	chair_sit_ready_throne_5	skill_construction	construction.seq	high	script folder construction
+seq	4116	chair_sit_ready_throne_6	skill_construction	construction.seq	high	script folder construction
+seq	4117	chair_sit_ready_throne_7	skill_construction	construction.seq	high	script folder construction
+seq	12029	chair_sit_ready_throne_1b	skill_construction	construction.seq	high	script folder construction
+seq	12030	chair_sit_ready_throne_2b	skill_construction	construction.seq	high	script folder construction
+seq	12031	chair_sit_ready_throne_3b	skill_construction	construction.seq	high	script folder construction
+seq	12032	chair_sit_ready_throne_4b	skill_construction	construction.seq	high	script folder construction
+seq	12033	chair_sit_ready_throne_5b	skill_construction	construction.seq	high	script folder construction
+seq	12034	chair_sit_ready_throne_6b	skill_construction	construction.seq	high	script folder construction
+seq	12035	chair_sit_ready_throne_7b	skill_construction	construction.seq	high	script folder construction
+seq	2967	champions_ghoul_club	quests/quest_championschallenge	championschallenge.seq	high	stem champions; script folder
+seq	2966	champions_ghoul_ready	quests/quest_championschallenge	championschallenge.seq	high	stem champions; script folder
+seq	2969	champions_ghoul_skull_launch	quests/quest_championschallenge	championschallenge.seq	high	stem champions; script folder
+seq	2970	champions_ghoul_skull_travel	quests/quest_championschallenge	championschallenge.seq	high	stem champions; script folder
+seq	2968	champions_ghoul_throw	quests/quest_championschallenge	championschallenge.seq	high	stem champions; script folder
+seq	2936	champions_giant_attack_horizontal	quests/quest_championschallenge	championschallenge.seq	high	stem champions; script folder
+seq	2935	champions_giant_attack_vertical	quests/quest_championschallenge	championschallenge.seq	high	stem champions; script folder
+seq	2938	champions_giant_death	quests/quest_championschallenge	championschallenge.seq	high	stem champions; script folder
+seq	2937	champions_giant_defend	quests/quest_championschallenge	championschallenge.seq	high	stem champions; script folder
+seq	2933	champions_giant_ready	quests/quest_championschallenge	championschallenge.seq	high	stem champions; script folder
+seq	2934	champions_giant_walk	quests/quest_championschallenge	championschallenge.seq	high	stem champions; script folder
+seq	2965	champions_goblin_casting_glow	quests/quest_championschallenge	championschallenge.seq	high	stem champions; script folder
+seq	2963	champions_goblin_drain	quests/quest_championschallenge	championschallenge.seq	high	stem champions; script folder
+seq	2962	champions_goblin_ready	quests/quest_championschallenge	championschallenge.seq	high	stem champions; script folder
+seq	2964	champions_goblin_spellcast	quests/quest_championschallenge	championschallenge.seq	high	stem champions; script folder
+seq	2976	champions_grill	quests/quest_championschallenge	championschallenge.seq	high	stem champions; script folder
+seq	2961	champions_hobgoblin_drain	quests/quest_championschallenge	championschallenge.seq	high	stem champions; script folder
+seq	2959	champions_hobgoblin_range	quests/quest_championschallenge	championschallenge.seq	high	stem champions; script folder
+seq	2958	champions_hobgoblin_ready	quests/quest_championschallenge	championschallenge.seq	high	stem champions; script folder
+seq	2960	champions_hobgoblin_spear	quests/quest_championschallenge	championschallenge.seq	high	stem champions; script folder
+seq	2956	champions_imp_dagger_launch	quests/quest_championschallenge	championschallenge.seq	high	stem champions; script folder
+seq	2957	champions_imp_dagger_travel	quests/quest_championschallenge	championschallenge.seq	high	stem champions; script folder
+seq	2953	champions_imp_ready	quests/quest_championschallenge	championschallenge.seq	high	stem champions; script folder
+seq	2954	champions_imp_stab	quests/quest_championschallenge	championschallenge.seq	high	stem champions; script folder
+seq	2955	champions_imp_throw	quests/quest_championschallenge	championschallenge.seq	high	stem champions; script folder
+seq	2930	champions_jogre_attack	quests/quest_championschallenge	championschallenge.seq	high	stem champions; script folder
+seq	2931	champions_jogre_ready	quests/quest_championschallenge	championschallenge.seq	high	stem champions; script folder
+seq	2932	champions_jogre_walk	quests/quest_championschallenge	championschallenge.seq	high	stem champions; script folder
+seq	2974	champions_lesserdemon_fire_launch	quests/quest_championschallenge	championschallenge.seq	high	stem champions; script folder
+seq	2975	champions_lesserdemon_fire_travel	quests/quest_championschallenge	championschallenge.seq	high	stem champions; script folder
+seq	2939	champions_throne_sit	quests/quest_championschallenge	championschallenge.seq	high	stem champions; script folder
+seq	2927	champions_zombie_catcrush	quests/quest_championschallenge	championschallenge.seq	high	stem champions; script folder
+seq	2925	champions_zombie_death	quests/quest_championschallenge	championschallenge.seq	high	stem champions; script folder
+seq	2926	champions_zombie_defend	quests/quest_championschallenge	championschallenge.seq	high	stem champions; script folder
+seq	2928	champions_zombie_ready	quests/quest_championschallenge	championschallenge.seq	high	stem champions; script folder
+seq	2929	champions_zombie_walk	quests/quest_championschallenge	championschallenge.seq	high	stem champions; script folder
+seq	3146	chaoselemental_attack	bosses/boss_wilderness_singles	wilderness_singles.seq	medium	chaos elemental boss npcs
+seq	3153	chaoselemental_confusion_travel	bosses/boss_wilderness_singles	wilderness_singles.seq	medium	chaos elemental boss npcs
+seq	3147	chaoselemental_death	bosses/boss_wilderness_singles	wilderness_singles.seq	medium	chaos elemental boss npcs
+seq	3156	chaoselemental_discord_impact	bosses/boss_wilderness_singles	wilderness_singles.seq	medium	chaos elemental boss npcs
+seq	3150	chaoselemental_madness_casting	bosses/boss_wilderness_singles	wilderness_singles.seq	medium	chaos elemental boss npcs
+seq	3152	chaoselemental_madness_impact	bosses/boss_wilderness_singles	wilderness_singles.seq	medium	chaos elemental boss npcs
+seq	3151	chaoselemental_madness_travel	bosses/boss_wilderness_singles	wilderness_singles.seq	medium	chaos elemental boss npcs
+seq	3144	chaoselemental_ready	bosses/boss_wilderness_singles	wilderness_singles.seq	medium	chaos elemental boss npcs
+seq	3145	chaoselemental_walk	bosses/boss_wilderness_singles	wilderness_singles.seq	medium	chaos elemental boss npcs
+seq	688	chargeorb_casting	skill_magic	magic.seq	medium	charge orb spells
+seq	1878	charming_loop	quests/quest_thefeud	thefeud.seq	medium	script folder thefeud
+seq	13192	charting_generic_angler_lure_idle	sailing	sailing.seq	medium	sailing charting locs
+seq	13951	chat_concerned	general	human.seq	medium	shared chat anims; LostCity general
+seq	13954	chat_determined	general	human.seq	medium	shared chat anims; LostCity general
+seq	13956	chat_disgruntled	general	human.seq	medium	shared chat anims; LostCity general
+seq	13963	chat_evillaugh	general	human.seq	medium	shared chat anims; LostCity general
+seq	13980	chat_suspecting	general	human.seq	medium	shared chat anims; LostCity general
+seq	13989	chat_trance	general	human.seq	medium	shared chat anims; LostCity general
+seq	614	chatang1	general	human.seq	medium	shared chat anims; LostCity general
+seq	615	chatang2	general	human.seq	medium	shared chat anims; LostCity general
+seq	616	chatang3	general	human.seq	medium	shared chat anims; LostCity general
+seq	617	chatang4	general	human.seq	medium	shared chat anims; LostCity general
+seq	562	chatbored1	general	human.seq	medium	shared chat anims; LostCity general
+seq	563	chatbored2	general	human.seq	medium	shared chat anims; LostCity general
+seq	564	chatbored3	general	human.seq	medium	shared chat anims; LostCity general
+seq	1637	chatchant1	general	human.seq	medium	shared chat anims; LostCity general
+seq	575	chatcon1	general	human.seq	medium	shared chat anims; LostCity general
+seq	576	chatcon2	general	human.seq	medium	shared chat anims; LostCity general
+seq	577	chatcon3	general	human.seq	medium	shared chat anims; LostCity general
+seq	578	chatcon4	general	human.seq	medium	shared chat anims; LostCity general
+seq	600	chatdrunk1	general	human.seq	medium	shared chat anims; LostCity general
+seq	601	chatdrunk2	general	human.seq	medium	shared chat anims; LostCity general
+seq	602	chatdrunk3	general	human.seq	medium	shared chat anims; LostCity general
+seq	603	chatdrunk4	general	human.seq	medium	shared chat anims; LostCity general
+seq	567	chathap1	general	human.seq	medium	shared chat anims; LostCity general
+seq	568	chathap2	general	human.seq	medium	shared chat anims; LostCity general
+seq	569	chathap3	general	human.seq	medium	shared chat anims; LostCity general
+seq	570	chathap4	general	human.seq	medium	shared chat anims; LostCity general
+seq	605	chatlaugh1	general	human.seq	medium	shared chat anims; LostCity general
+seq	606	chatlaugh2	general	human.seq	medium	shared chat anims; LostCity general
+seq	607	chatlaugh3	general	human.seq	medium	shared chat anims; LostCity general
+seq	588	chatneu1	general	human.seq	medium	shared chat anims; LostCity general
+seq	589	chatneu2	general	human.seq	medium	shared chat anims; LostCity general
+seq	590	chatneu3	general	human.seq	medium	shared chat anims; LostCity general
+seq	591	chatneu4	general	human.seq	medium	shared chat anims; LostCity general
+seq	13967	chatneu_idle	general	human.seq	medium	shared chat anims; LostCity general
+seq	554	chatquiz1	general	human.seq	medium	shared chat anims; LostCity general
+seq	555	chatquiz2	general	human.seq	medium	shared chat anims; LostCity general
+seq	556	chatquiz3	general	human.seq	medium	shared chat anims; LostCity general
+seq	557	chatquiz4	general	human.seq	medium	shared chat anims; LostCity general
+seq	610	chatsad1	general	human.seq	medium	shared chat anims; LostCity general
+seq	611	chatsad2	general	human.seq	medium	shared chat anims; LostCity general
+seq	612	chatsad3	general	human.seq	medium	shared chat anims; LostCity general
+seq	613	chatsad4	general	human.seq	medium	shared chat anims; LostCity general

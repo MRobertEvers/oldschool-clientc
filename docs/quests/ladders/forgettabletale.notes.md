@@ -15,7 +15,7 @@ your own company director removes the boards and writes stage 100.
 
 Waits are real minutes (4 per kelda stage, 8 per vat stage): t.clock.skip(16) for the patch,
 t.clock.skip(40) for the vat. Vat/barrel varbits sit in farming_varp_9, now transmitted and
-saved (skill_farming/configs/farming_patch.varp). Brewing is use-item-on-vat in order: 2
+saved (skill_farming/osrs243/farming_patch.varp). Brewing is use-item-on-vat in order: 2
 water, 2 malt, kelda hops, yeast (Cooking 22). Blandebir fills a pot for 25 coins; the pot
 is on the table upstairs. Valve is a click; the barrel takes a beer glass.
 

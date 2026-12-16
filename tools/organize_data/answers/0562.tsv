@@ -1,257 +1,257 @@
 type	id	name	home_folder	home_file	confidence	reason
-obj	11564	pattern_apple_pie_dummy	macro_surprise_exam	configs/macro_surprise_exam.obj	medium	surprise exam pattern items; near ids
-obj	11528	pattern_black_battleaxe_dummy	macro_surprise_exam	configs/macro_surprise_exam.obj	medium	surprise exam pattern items; near ids
-obj	11563	pattern_blankrune_dummy	macro_surprise_exam	configs/macro_surprise_exam.obj	medium	surprise exam pattern items; near ids
-obj	11576	pattern_blessedstar_dummy	macro_surprise_exam	configs/macro_surprise_exam.obj	medium	surprise exam pattern items; near ids
-obj	11617	pattern_bones_dummy	macro_surprise_exam	configs/macro_surprise_exam.obj	medium	surprise exam pattern items; near ids
-obj	11618	pattern_boots_ranger_dummy	macro_surprise_exam	configs/macro_surprise_exam.obj	medium	surprise exam pattern items; near ids
-obj	11609	pattern_bowl_empty_dummy	macro_surprise_exam	configs/macro_surprise_exam.obj	medium	surprise exam pattern items; near ids
-obj	11620	pattern_bread_dummy	macro_surprise_exam	configs/macro_surprise_exam.obj	medium	surprise exam pattern items; near ids
-obj	11615	pattern_bronze_arrow_3_dummy	macro_surprise_exam	configs/macro_surprise_exam.obj	medium	surprise exam pattern items; near ids
-obj	11612	pattern_bronze_bar_dummy	macro_surprise_exam	configs/macro_surprise_exam.obj	medium	surprise exam pattern items; near ids
-obj	11596	pattern_bronze_pickaxe_dummy	macro_surprise_exam	configs/macro_surprise_exam.obj	medium	surprise exam pattern items; near ids
-obj	11648	pattern_bronze_platebody_dummy	macro_surprise_exam	configs/macro_surprise_exam.obj	medium	surprise exam pattern items; near ids
-obj	11630	pattern_broodoomask_poison_dummy	macro_surprise_exam	configs/macro_surprise_exam.obj	medium	surprise exam pattern items; near ids
-obj	11616	pattern_cake_dummy	macro_surprise_exam	configs/macro_surprise_exam.obj	medium	surprise exam pattern items; near ids
-obj	14899	placeholder_poh_tablet_telegrab	skill_construction	configs/construction.obj	high	placeholder of poh tablet
-obj	11627	pattern_cape_of_legends_dummy	macro_surprise_exam	configs/macro_surprise_exam.obj	medium	surprise exam pattern items; near ids
-obj	11575	pattern_cheese_dummy	macro_surprise_exam	configs/macro_surprise_exam.obj	medium	surprise exam pattern items; near ids
-obj	11560	pattern_chefshat_dummy	macro_surprise_exam	configs/macro_surprise_exam.obj	medium	surprise exam pattern items; near ids
-obj	11529	pattern_chocolate_cake_dummy	macro_surprise_exam	configs/macro_surprise_exam.obj	medium	surprise exam pattern items; near ids
-obj	11641	pattern_cocktail_shaker_dummy	macro_surprise_exam	configs/macro_surprise_exam.obj	medium	surprise exam pattern items; near ids
-obj	11588	pattern_copper_ore_dummy	macro_surprise_exam	configs/macro_surprise_exam.obj	medium	surprise exam pattern items; near ids
-obj	11567	pattern_earth_battlestaff_dummy	macro_surprise_exam	configs/macro_surprise_exam.obj	medium	surprise exam pattern items; near ids
-obj	11562	pattern_earthrune_dummy	macro_surprise_exam	configs/macro_surprise_exam.obj	medium	surprise exam pattern items; near ids
-obj	11589	pattern_elenakey_dummy	macro_surprise_exam	configs/macro_surprise_exam.obj	medium	surprise exam pattern items; near ids
-obj	11583	pattern_emerald_dummy	macro_surprise_exam	configs/macro_surprise_exam.obj	medium	surprise exam pattern items; near ids
-obj	11572	pattern_emerald_necklace_dummy	macro_surprise_exam	configs/macro_surprise_exam.obj	medium	surprise exam pattern items; near ids
-obj	11652	pattern_emerald_ring_dummy	macro_surprise_exam	configs/macro_surprise_exam.obj	medium	surprise exam pattern items; near ids
-obj	11653	pattern_empty_vial_dummy	macro_surprise_exam	configs/macro_surprise_exam.obj	medium	surprise exam pattern items; near ids
-obj	11570	pattern_eyepatch_dummy	macro_surprise_exam	configs/macro_surprise_exam.obj	medium	surprise exam pattern items; near ids
-obj	11538	pattern_firerune_dummy	macro_surprise_exam	configs/macro_surprise_exam.obj	medium	surprise exam pattern items; near ids
-obj	11544	pattern_gin_dummy	macro_surprise_exam	configs/macro_surprise_exam.obj	medium	surprise exam pattern items; near ids
-obj	11613	pattern_gold_bar_dummy	macro_surprise_exam	configs/macro_surprise_exam.obj	medium	surprise exam pattern items; near ids
-obj	11557	pattern_highwaymanmask_dummy	macro_surprise_exam	configs/macro_surprise_exam.obj	medium	surprise exam pattern items; near ids
-obj	11639	pattern_hundred_knife_dummy	macro_surprise_exam	configs/macro_surprise_exam.obj	medium	surprise exam pattern items; near ids
-obj	11624	pattern_hunting_desert_feather_dummy	macro_surprise_exam	configs/macro_surprise_exam.obj	medium	surprise exam pattern items; near ids
-obj	11611	pattern_iron_bar_dummy	macro_surprise_exam	configs/macro_surprise_exam.obj	medium	surprise exam pattern items; near ids
-obj	11579	pattern_iron_med_helm_dummy	macro_surprise_exam	configs/macro_surprise_exam.obj	medium	surprise exam pattern items; near ids
-obj	11587	pattern_iron_ore_dummy	macro_surprise_exam	configs/macro_surprise_exam.obj	medium	surprise exam pattern items; near ids
-obj	11635	pattern_iron_sq_shield_dummy	macro_surprise_exam	configs/macro_surprise_exam.obj	medium	surprise exam pattern items; near ids
-obj	11637	pattern_jester_hat_dummy	macro_surprise_exam	configs/macro_surprise_exam.obj	medium	surprise exam pattern items; near ids
-obj	11608	pattern_jug_dummy	macro_surprise_exam	configs/macro_surprise_exam.obj	medium	surprise exam pattern items; near ids
-obj	11629	pattern_knife_dummy	macro_surprise_exam	configs/macro_surprise_exam.obj	medium	surprise exam pattern items; near ids
-obj	11632	pattern_laderhosen_hat_dummy	macro_surprise_exam	configs/macro_surprise_exam.obj	medium	surprise exam pattern items; near ids
-obj	11531	pattern_leather_gloves_dummy	macro_surprise_exam	configs/macro_surprise_exam.obj	medium	surprise exam pattern items; near ids
-obj	338	raw_giant_carp	quests/quest_fishingcompo	configs/fishingcompo.obj	medium	fishing competition scripts use it
-obj	11649	pattern_lemon_slices_dummy	macro_surprise_exam	configs/macro_surprise_exam.obj	medium	surprise exam pattern items; near ids
-obj	11526	pattern_lime_dummy	macro_surprise_exam	configs/macro_surprise_exam.obj	medium	surprise exam pattern items; near ids
-obj	11559	pattern_logs_dummy	macro_surprise_exam	configs/macro_surprise_exam.obj	medium	surprise exam pattern items; near ids
-obj	11541	pattern_longbow_dummy	macro_surprise_exam	configs/macro_surprise_exam.obj	medium	surprise exam pattern items; near ids
-obj	11654	pattern_macro_frog_mask_dummy	macro_surprise_exam	configs/macro_surprise_exam.obj	medium	surprise exam pattern items; near ids
-obj	11619	pattern_macro_mime_mask_dummy	macro_surprise_exam	configs/macro_surprise_exam.obj	medium	surprise exam pattern items; near ids
-obj	11643	pattern_mind_talisman_dummy	macro_surprise_exam	configs/macro_surprise_exam.obj	medium	surprise exam pattern items; near ids
-obj	11568	pattern_needle_dummy	macro_surprise_exam	configs/macro_surprise_exam.obj	medium	surprise exam pattern items; near ids
-obj	11535	pattern_oak_logs_dummy	macro_surprise_exam	configs/macro_surprise_exam.obj	medium	surprise exam pattern items; near ids
-obj	11623	pattern_onion_dummy	macro_surprise_exam	configs/macro_surprise_exam.obj	medium	surprise exam pattern items; near ids
-obj	11585	pattern_orangedye_dummy	macro_surprise_exam	configs/macro_surprise_exam.obj	medium	surprise exam pattern items; near ids
-obj	11607	pattern_pineapple_dummy	macro_surprise_exam	configs/macro_surprise_exam.obj	medium	surprise exam pattern items; near ids
-obj	11561	pattern_pirate_boots_dummy	macro_surprise_exam	configs/macro_surprise_exam.obj	medium	surprise exam pattern items; near ids
-obj	11558	pattern_piratehat_dummy	macro_surprise_exam	configs/macro_surprise_exam.obj	medium	surprise exam pattern items; near ids
-obj	11626	pattern_piratehook_dummy	macro_surprise_exam	configs/macro_surprise_exam.obj	medium	surprise exam pattern items; near ids
-obj	19472	placeholder_supercompost_potion_1	skill_herblore	configs/herblore.obj	high	herblore potion or ingredient; near herblore
-obj	11581	pattern_plantpot_empty_dummy	macro_surprise_exam	configs/macro_surprise_exam.obj	medium	surprise exam pattern items; near ids
-obj	11610	pattern_pot_empty_dummy	macro_surprise_exam	configs/macro_surprise_exam.obj	medium	surprise exam pattern items; near ids
-obj	11621	pattern_pumpkin_dummy	macro_surprise_exam	configs/macro_surprise_exam.obj	medium	surprise exam pattern items; near ids
-obj	11556	pattern_rake_dummy	macro_surprise_exam	configs/macro_surprise_exam.obj	medium	surprise exam pattern items; near ids
-obj	11566	pattern_rats_tail_dummy	macro_surprise_exam	configs/macro_surprise_exam.obj	medium	surprise exam pattern items; near ids
-obj	11545	pattern_redberry_pie_dummy	macro_surprise_exam	configs/macro_surprise_exam.obj	medium	surprise exam pattern items; near ids
-obj	11569	pattern_reddye_dummy	macro_surprise_exam	configs/macro_surprise_exam.obj	medium	surprise exam pattern items; near ids
-obj	16991	placeholder_silver_sickle	skill_combat	configs/combat.obj	high	form or family of combat item
-obj	11546	pattern_regicide_cloth_dummy	macro_surprise_exam	configs/macro_surprise_exam.obj	medium	surprise exam pattern items; near ids
-obj	11640	pattern_reward	macro_surprise_exam	configs/macro_surprise_exam.obj	medium	surprise exam pattern items; near ids
-obj	11540	pattern_robinhoodhat_dummy	macro_surprise_exam	configs/macro_surprise_exam.obj	medium	surprise exam pattern items; near ids
-obj	11595	pattern_rune_axe_dummy	macro_surprise_exam	configs/macro_surprise_exam.obj	medium	surprise exam pattern items; near ids
-obj	11592	pattern_rune_battleaxe_dummy	macro_surprise_exam	configs/macro_surprise_exam.obj	medium	surprise exam pattern items; near ids
-obj	11536	pattern_rune_full_helm_dummy	macro_surprise_exam	configs/macro_surprise_exam.obj	medium	surprise exam pattern items; near ids
-obj	11537	pattern_rune_kiteshield_dummy	macro_surprise_exam	configs/macro_surprise_exam.obj	medium	surprise exam pattern items; near ids
-obj	11597	pattern_rune_longsword_dummy	macro_surprise_exam	configs/macro_surprise_exam.obj	medium	surprise exam pattern items; near ids
-obj	11593	pattern_rune_mace_dummy	macro_surprise_exam	configs/macro_surprise_exam.obj	medium	surprise exam pattern items; near ids
-obj	11642	pattern_rune_platebody_dummy	macro_surprise_exam	configs/macro_surprise_exam.obj	medium	surprise exam pattern items; near ids
-obj	11591	pattern_rune_scimitar_dummy	macro_surprise_exam	configs/macro_surprise_exam.obj	medium	surprise exam pattern items; near ids
-obj	11586	pattern_secateurs_dummy	macro_surprise_exam	configs/macro_surprise_exam.obj	medium	surprise exam pattern items; near ids
-obj	11644	pattern_sgg_dummy	macro_surprise_exam	configs/macro_surprise_exam.obj	medium	surprise exam pattern items; near ids
-obj	11571	pattern_shears_dummy	macro_surprise_exam	configs/macro_surprise_exam.obj	medium	surprise exam pattern items; near ids
-obj	11539	pattern_shortbow_dummy	macro_surprise_exam	configs/macro_surprise_exam.obj	medium	surprise exam pattern items; near ids
-obj	11602	pattern_shrimp_dummy	macro_surprise_exam	configs/macro_surprise_exam.obj	medium	surprise exam pattern items; near ids
-obj	11650	pattern_slayer_boots_dummy	macro_surprise_exam	configs/macro_surprise_exam.obj	medium	surprise exam pattern items; near ids
-obj	11651	pattern_sos_boots2_dummy	macro_surprise_exam	configs/macro_surprise_exam.obj	medium	surprise exam pattern items; near ids
-obj	11530	pattern_spade_dummy	macro_surprise_exam	configs/macro_surprise_exam.obj	medium	surprise exam pattern items; near ids
-obj	11614	pattern_steel_arrow_3_dummy	macro_surprise_exam	configs/macro_surprise_exam.obj	medium	surprise exam pattern items; near ids
-obj	11565	pattern_thread_dummy	macro_surprise_exam	configs/macro_surprise_exam.obj	medium	surprise exam pattern items; near ids
-obj	11598	pattern_tiara_dummy	macro_surprise_exam	configs/macro_surprise_exam.obj	medium	surprise exam pattern items; near ids
-obj	11532	pattern_trowel_dummy	macro_surprise_exam	configs/macro_surprise_exam.obj	medium	surprise exam pattern items; near ids
-obj	11625	pattern_tuna_dummy	macro_surprise_exam	configs/macro_surprise_exam.obj	medium	surprise exam pattern items; near ids
-obj	11590	pattern_turnip_book_dummy	macro_surprise_exam	configs/macro_surprise_exam.obj	medium	surprise exam pattern items; near ids
-obj	11577	pattern_uncut_emerald_dummy	macro_surprise_exam	configs/macro_surprise_exam.obj	medium	surprise exam pattern items; near ids
-obj	11554	pattern_watering_can_0_dummy	macro_surprise_exam	configs/macro_surprise_exam.obj	medium	surprise exam pattern items; near ids
-obj	11622	pattern_watermelon_slice_dummy	macro_surprise_exam	configs/macro_surprise_exam.obj	medium	surprise exam pattern items; near ids
-obj	11582	pattern_waterrune_dummy	macro_surprise_exam	configs/macro_surprise_exam.obj	medium	surprise exam pattern items; near ids
-obj	11555	pattern_white_apron_dummy	macro_surprise_exam	configs/macro_surprise_exam.obj	medium	surprise exam pattern items; near ids
-obj	11636	pattern_wooden_shield_dummy	macro_surprise_exam	configs/macro_surprise_exam.obj	medium	surprise exam pattern items; near ids
-obj	11633	pattern_xbows_crossbow_adamantite_dummy	macro_surprise_exam	configs/macro_surprise_exam.obj	medium	surprise exam pattern items; near ids
-obj	11584	pattern_yellowdye_dummy	macro_surprise_exam	configs/macro_surprise_exam.obj	medium	surprise exam pattern items; near ids
-obj	13229	pegasian_crystal	minigames/minigame_cerberus	configs/cerberus.obj	medium	cerberus drop crystals; near hell pet
-obj	8843	pest_interface_staffs	minigames/minigame_pestcontrol	configs/pestcontrol.obj	medium	pest control items near
-obj	20606	placeholder_beta_elder_wand	quests/quest_daddyshome	configs/daddyshome.obj	medium	placeholder; near beta elder wand daddyshome
-obj	24610	placeholder_blighted_sack_bind	areas/area_wilderness	configs/wilderness.obj	medium	blighted sacks near wilderness
-obj	27089	placeholder_blighted_sack_wave	areas/area_wilderness	configs/wilderness.obj	medium	blighted sacks near wilderness
-obj	17152	placeholder_caveorb4dot	skill_magic	configs/magic.obj	low	bounty teleport dbrow user
-obj	16893	placeholder_crystal_halberd_new	minigames/minigame_nightmarezone	configs/nightmarezone.obj	medium	near nzone crystal halberd
-obj	15297	placeholder_kqpet_flying	areas/area_wilderness	configs/wilderness.obj	low	boss pet near wilderness pets
-obj	25974	placeholder_masori_amulet	minigames/minigame_toa	configs/toa.obj	high	placeholder of toa gear; near toa
-obj	25972	placeholder_masori_chainskirt	minigames/minigame_toa	configs/toa.obj	high	placeholder of toa gear; near toa
-obj	25970	placeholder_masori_chestplate	minigames/minigame_toa	configs/toa.obj	high	placeholder of toa gear; near toa
-obj	26218	placeholder_masori_helmet	minigames/minigame_toa	configs/toa.obj	high	placeholder of toa gear; near toa
-obj	27807	placeholder_osb10_bob_slippers	seasonal	configs/seasonal.obj	high	placeholder or echo orb near seasonal items
-obj	27819	placeholder_osb10_plush_gnomechild	seasonal	configs/seasonal.obj	high	placeholder or echo orb near seasonal items
-obj	27817	placeholder_osb10_plush_straydog	seasonal	configs/seasonal.obj	high	placeholder or echo orb near seasonal items
-obj	25978	placeholder_osmumtens_khopesh	minigames/minigame_toa	configs/toa.obj	high	placeholder of toa gear; near toa
-obj	24945	placeholder_porcine_sourhog_trophy	quests/quest_porcineofinterest	configs/porcineofinterest.obj	high	placeholder of porcine trophy
-obj	849	willow_shortbow	skill_combat	configs/combat.obj	medium	combat gear; near combat ids
-obj	17868	placeholder_qip_soa_arravshield_complete	quests/quest_blackarmgang	configs/blackarmgang.obj	medium	arrav shield; near arravshield
-obj	20763	placeholder_skillcape_ardy_hood_firecape	general	configs/general.obj	medium	near skillcape ardy hood in general
-obj	15304	placeholder_snakepet_blue	minigames/minigame_zulrah	configs/zulrah.obj	medium	near zulrah snakepet
-obj	15303	placeholder_snakepet_orange	minigames/minigame_zulrah	configs/zulrah.obj	medium	near zulrah snakepet
-obj	16492	placeholder_stake	quests/quest_vampire	configs/vampire.obj	medium	stake of vampire slayer; near ids differ
-obj	26983	placeholder_temp_lion_helm01	general	configs/placeholder.obj	low	near ids only; enum 4959 placeholders
-obj	33435	placeholder_tots_uncharged_orn	skill_combat	configs/combat.obj	high	form or family of combat item
-obj	25041	placeholder_trailblazer_100_trophy	seasonal	configs/seasonal.obj	high	placeholder or echo orb near seasonal items
-obj	25988	placeholder_tumekens_heka	minigames/minigame_toa	configs/toa.obj	high	placeholder of toa gear; near toa
-obj	15309	placeholder_vetion_pet2	bosses/boss_wilderness_singles	configs/wilderness_singles.obj	high	family vetion pet
-obj	30494	placeholder_xmas24_invites	seasonal	configs/seasonal.obj	high	placeholder or echo orb near seasonal items
-obj	30890	plugin_dev_world_tool	general	configs/dev_tools.obj	low	dev tool; near ids only
-obj	3811	poison_bolt2	skill_combat	configs/combat.obj	high	form or family of combat item
-obj	3812	poison_bolt3	skill_combat	configs/combat.obj	high	form or family of combat item
-obj	3813	poison_bolt4	skill_combat	configs/combat.obj	high	form or family of combat item
-obj	6061	poison_bolt+	skill_combat	configs/combat.obj	medium	combat gear; near combat ids
-obj	6062	poison_bolt++	skill_combat	configs/combat.obj	medium	combat gear; near combat ids
-obj	3814	poison_bolts	skill_combat	configs/combat.obj	high	form or family of combat item
-obj	22561	poll_icon_dummy	general	configs/icon_dummy.obj	low	icon dummy; near ids only
-obj	30947	potato_sack_hat	quests/quest_finaldawn	configs/finaldawn.obj	low	near final dawn ids
-obj	22578	prayer_tutor_icon_dummy	tutorial	configs/tutorial.obj	medium	tutor icon dummy near main tutor icon
-obj	28102	pride23_scrollb	seasonal	configs/seasonal.obj	low	pride 2023 event; near bh crates
-obj	28106	pride23_scrollbh	seasonal	configs/seasonal.obj	low	pride 2023 event; near bh crates
-obj	28101	pride23_scrollg	seasonal	configs/seasonal.obj	low	pride 2023 event; near bh crates
-obj	28105	pride23_scrollgh	seasonal	configs/seasonal.obj	low	pride 2023 event; near bh crates
-obj	28100	pride23_scrollq	seasonal	configs/seasonal.obj	low	pride 2023 event; near bh crates
-obj	28107	pride23_scrollqh	seasonal	configs/seasonal.obj	low	pride 2023 event; near bh crates
-obj	28103	pride23_scrollt	seasonal	configs/seasonal.obj	low	pride 2023 event; near bh crates
-obj	28104	pride23_scrollth	seasonal	configs/seasonal.obj	low	pride 2023 event; near bh crates
-obj	13231	primordial_crystal	minigames/minigame_cerberus	configs/cerberus.obj	medium	cerberus drop crystals; near hell pet
-obj	29950	principum_red	quests/quest_deathontheisle	configs/deathontheisle.obj	medium	wine family near death on the isle
-obj	24585	promissory_note_lootingbag	minigames/game_bountyhunter	configs/bountyhunter.obj	medium	near bh emblems; bh reward notes
-obj	24587	promissory_note_runepouch	minigames/game_bountyhunter	configs/bountyhunter.obj	medium	near bh emblems; bh reward notes
-obj	22560	pub_icon_dummy	general	configs/icon_dummy.obj	low	icon dummy; near ids only
-obj	33671	pulsating_maggot_egg	areas/area_castle_drakan	configs/castle_drakan.obj	medium	near venator items of castle drakan
-obj	22581	pvp_tutor_icon_dummy	tutorial	configs/tutorial.obj	medium	tutor icon dummy near main tutor icon
-obj	11658	qip_obs_tele_book	quests/quest_itgronigen	configs/itgronigen.obj	high	family and near observatory items
-obj	11659	qip_obs_tele_book2	quests/quest_itgronigen	configs/itgronigen.obj	high	family and near observatory items
-obj	11164	qip_soa_arravshield_complete	quests/quest_blackarmgang	configs/blackarmgang.obj	medium	arrav shield; near arravshield
-obj	30394	queenly_echoing_orb	seasonal	configs/seasonal.obj	medium	leagues echo orb; near seasonal orbs
-obj	6513	quest_scroll_icon	interface_questjournal	configs/interface_questjournal.obj	low	quest scroll icon; near ids only
-obj	11863	rainbow_partyhat	general	configs/costume.obj	low	partyhat costume; near ids
-obj	29812	rancor_necklace_fang_dummy	bosses/boss_araxxor	configs/araxxor.obj	medium	rancor necklace craft seqs; near araxxor
-obj	29814	rancor_necklace_rancor01_dummy	bosses/boss_araxxor	configs/araxxor.obj	medium	rancor necklace craft seqs; near araxxor
-obj	29815	rancor_necklace_rancor02_dummy	bosses/boss_araxxor	configs/araxxor.obj	medium	rancor necklace craft seqs; near araxxor
-obj	29813	rancor_necklace_zenyte_dummy	bosses/boss_araxxor	configs/araxxor.obj	medium	rancor necklace craft seqs; near araxxor
-obj	5090	range_icon_dummy	skill_cooking	configs/cooking.obj	medium	range icon dummy; skill icon family
-obj	28800	rat_boss_lamp	skill_combat	configs/combat.obj	low	scurrius items; near rat bone staff
-obj	28798	rat_boss_spine	skill_combat	configs/combat.obj	low	scurrius items; near rat bone staff
-obj	25833	raw_boar_meat	skill_cooking	configs/cooking.obj	low	raw meat; drop table user
-obj	33821	raw_impaler_meat	areas/area_vampyrium	configs/vampyrium.obj	medium	near vampyrium food
-obj	33106	raw_tbone_steak	quests/quest_idesofmilk	configs/idesofmilk.obj	low	near ides of milk ids
-obj	4705	readbook_dummy2	quests/quest_tearsofguthix	configs/tearsofguthix.obj	low	read book seq; near tog ids only
-obj	7404	red_logs	minigames/game_trail	configs/trail.obj	low	near trail ids only
-obj	32882	reef_snake_gland	general	configs/general.obj	low	near general ids only
-obj	31212	reward_combatant	general	configs/reward.obj	medium	reward dbrows in general
-obj	31214	reward_craftsman	general	configs/reward.obj	medium	reward dbrows in general
-obj	31216	reward_gatherer	general	configs/reward.obj	medium	reward dbrows in general
-obj	12645	rexpet	minigames/minigame_dagannothkings	configs/dagannothkings.obj	high	dk pet; near primepet
-obj	30378	ring_of_kings	general	configs/reward.obj	medium	reward dbrows in general
-obj	27432	robesofruin_bottom	minigames/game_trail	configs/trail.obj	low	near clue ids; construction users
-obj	27438	robesofruin_cloak	minigames/game_trail	configs/trail.obj	low	near clue ids; construction users
-obj	27434	robesofruin_gloves	minigames/game_trail	configs/trail.obj	low	near clue ids; construction users
-obj	27428	robesofruin_hood	minigames/game_trail	configs/trail.obj	low	near clue ids; construction users
-obj	27436	robesofruin_socks	minigames/game_trail	configs/trail.obj	low	near clue ids; construction users
-obj	27430	robesofruin_top	minigames/game_trail	configs/trail.obj	low	near clue ids; construction users
-obj	7412	romeo_juliet_pew	quests/quest_romeojuliet	configs/romeojuliet.obj	medium	romeo juliet name
-obj	966	rooftile	skill_construction	configs/construction.obj	low	roof tile; near ids only
-obj	12601	rotg	skill_combat	configs/combat.obj	medium	combat gear; near combat ids
-obj	22665	rotten_ags	general	configs/rotten.obj	medium	rotten item family; near ids differ
-obj	22321	rotten_cabbage	general	configs/rotten.obj	medium	rotten item family; near ids differ
-obj	22437	rotten_carrot	general	configs/rotten.obj	medium	rotten item family; near ids differ
-obj	22666	rotten_chicken	general	configs/rotten.obj	medium	rotten item family; near ids differ
-obj	31132	rotten_dinhs_bulwark	general	configs/rotten.obj	medium	rotten item family; near ids differ
-obj	13205	rotten_egg	general	configs/rotten.obj	medium	rotten item family; near ids differ
-obj	5733	rotten_potato	general	configs/rotten.obj	medium	rotten item family; near ids differ
-obj	22664	rotten_scythe	general	configs/rotten.obj	medium	rotten item family; near ids differ
-obj	22541	rotten_strawberry	general	configs/rotten.obj	medium	rotten item family; near ids differ
-obj	33629	rotten_stymphike_tartare	general	configs/rotten.obj	medium	rotten item family; near ids differ
-obj	31133	rotten_venator_bow	general	configs/rotten.obj	medium	rotten item family; near ids differ
-obj	24629	2dosedivinebattlemage	skill_herblore	configs/herblore.obj	high	herblore potion or ingredient; near herblore
-obj	5621	rune_arrow_p+	skill_combat	configs/combat.obj	medium	combat gear; near combat ids
-obj	5627	rune_arrow_p++	skill_combat	configs/combat.obj	medium	combat gear; near combat ids
-obj	20461	rune_parryingdagger_broken	minigames/minigame_warriorsguild	configs/warriorsguild.obj	medium	near broken parrying daggers
-obj	33647	rupture_necklace_fang_dummy	skill_combat	configs/combat.obj	medium	craft dummies near necklace of rupture
-obj	33649	rupture_necklace_rupture01_dummy	skill_combat	configs/combat.obj	medium	craft dummies near necklace of rupture
-obj	33650	rupture_necklace_rupture02_dummy	skill_combat	configs/combat.obj	medium	craft dummies near necklace of rupture
-obj	33648	rupture_necklace_zenyte_dummy	skill_combat	configs/combat.obj	medium	craft dummies near necklace of rupture
-obj	31261	sailors_mirage	sailing	configs/sailing.obj	medium	sailing family near sailing ids
-obj	32875	salvage_interface_dummy	sailing	configs/sailing.obj	medium	sailing family near sailing ids
-obj	32918	salvage_spot_icon_dummy	sailing	configs/sailing.obj	medium	sailing family near sailing ids
-obj	32919	salvage_table_icon_dummy	sailing	configs/sailing.obj	medium	sailing family near sailing ids
-obj	33787	sangvesti_bolt_cutters	areas/area_castle_drakan	configs/castle_drakan.obj	medium	sangvesti keys near castle drakan items
-obj	33779	sangvesti_cog	areas/area_castle_drakan	configs/castle_drakan.obj	medium	sangvesti keys near castle drakan items
-obj	33788	sangvesti_crank_wheel	areas/area_castle_drakan	configs/castle_drakan.obj	medium	sangvesti keys near castle drakan items
-obj	33780	sangvesti_jovkai_key	areas/area_castle_drakan	configs/castle_drakan.obj	medium	sangvesti keys near castle drakan items
-obj	33783	sangvesti_myrmel_key	areas/area_castle_drakan	configs/castle_drakan.obj	medium	sangvesti keys near castle drakan items
-obj	33781	sangvesti_myrmel_key_loop	areas/area_castle_drakan	configs/castle_drakan.obj	medium	sangvesti keys near castle drakan items
-obj	33782	sangvesti_myrmel_key_tooth	areas/area_castle_drakan	configs/castle_drakan.obj	medium	sangvesti keys near castle drakan items
-obj	33784	sangvesti_shadum_key	areas/area_castle_drakan	configs/castle_drakan.obj	medium	sangvesti keys near castle drakan items
-obj	33786	sangvesti_trapdoor_key	areas/area_castle_drakan	configs/castle_drakan.obj	medium	sangvesti keys near castle drakan items
-obj	33785	sangvesti_vitur_key	areas/area_castle_drakan	configs/castle_drakan.obj	medium	sangvesti keys near castle drakan items
-obj	33789	sangvesti_vitur_key_book	areas/area_castle_drakan	configs/castle_drakan.obj	medium	sangvesti keys near castle drakan items
-obj	27897	scaly_bluehide	skill_combat	configs/combat.obj	low	near virtus; hide
-obj	28801	scurriuspet	skill_combat	configs/combat.obj	low	scurrius items; near rat bone staff
-obj	6679	seaweed_fishfood_box	quests/quest_currentaffairs	configs/currentaffairs.obj	low	fishfood boxes near current affairs net
-obj	22569	security_tutor_icon_dummy	tutorial	configs/tutorial.obj	medium	tutor icon dummy near main tutor icon
-obj	28304	seer_icon	skill_crafting	configs/crafting.obj	medium	icon family near archer icon
-obj	24198	seren_halo	areas/area_godwars	configs/godwars.obj	medium	near halos of godwars
-obj	24151	seren_halo_broken	areas/area_godwars	configs/godwars.obj	medium	near halos of godwars
-obj	25127	sewervalve_obj	seasonal	configs/seasonal.obj	low	near seasonal halloween ids
-obj	30900	shark_lure	general	configs/shark_lure.obj	medium	general_use and zulrah users
-obj	33667	sickly_maggot_egg	areas/area_castle_drakan	configs/castle_drakan.obj	medium	near venator items of castle drakan
-obj	24418	sirens_tome	skill_combat	configs/combat.obj	low	near inquisitor mace only
-obj	22574	smithing_tutor_icon_dummy	tutorial	configs/tutorial.obj	medium	tutor icon dummy near main tutor icon
-obj	30401	solar_echoing_orb	seasonal	configs/seasonal.obj	medium	leagues echo orb; near seasonal orbs
-obj	33427	spectator_oculus	minigames/minigame_deadman	configs/deadman.obj	medium	near deadman all star items
-obj	6053	spirit_roots	skill_herblore	configs/herblore.obj	medium	near magic roots in herblore
-obj	29412	steamforge_brew	areas/area_varlamore	configs/varlamore.obj	low	drinks near varlamore ids
-obj	30895	steel_ring	minigames/minigame_toa	configs/toa.obj	low	near toa ids; collection user
-obj	30397	stonebound_echoing_orb	seasonal	configs/seasonal.obj	medium	leagues echo orb; near seasonal orbs
-obj	22601	stronghold_teleport_basalt	areas/area_trollweiss	configs/trollweiss.obj	low	near weiss teleport basalt
-obj	29087	sulphurous_essence	skill_combat	configs/combat.obj	medium	combat gear; near combat ids
-obj	29409	sunbeam_ale	areas/area_varlamore	configs/varlamore.obj	low	drinks near varlamore ids
-obj	29421	sunshine	quests/quest_perilousmoons	configs/perilousmoons.obj	medium	near moonlite perilous moons
-obj	33630	supply_drop_dummy	skill_hunter	configs/hunter.obj	low	near stymphike ids only
-obj	9081	suqka_hide	areas/area_lunar_isle	configs/lunar_isle.obj	medium	suqah items near lunar isle
-obj	9080	suqka_hide_untanned	areas/area_lunar_isle	configs/lunar_isle.obj	medium	suqah items near lunar isle
-obj	9079	suqka_tooth	areas/area_lunar_isle	configs/lunar_isle.obj	medium	suqah items near lunar isle
-obj	22047	tale_serafina	general	configs/books.obj	medium	book near general books
-obj	33211	talent_melee_range_echo	sailing	configs/sailing.obj	medium	sailing family near sailing ids
-obj	33213	talent_misc_damage	sailing	configs/sailing.obj	medium	sailing family near sailing ids
-obj	33212	talent_thorns	sailing	configs/sailing.obj	medium	sailing family near sailing ids
-obj	31121	talteklan_letter	areas/area_tlati	configs/tlati.obj	medium	near tlati dummy books
-obj	33681	tarnished_2h_sword	areas/area_castle_drakan	configs/castle_drakan.obj	medium	near venator items of castle drakan
-obj	33693	tarnished_amulet	areas/area_castle_drakan	configs/castle_drakan.obj	medium	near venator items of castle drakan
+obj	11564	pattern_apple_pie_dummy	macro_surprise_exam	macro_surprise_exam.obj	medium	surprise exam pattern items; near ids
+obj	11528	pattern_black_battleaxe_dummy	macro_surprise_exam	macro_surprise_exam.obj	medium	surprise exam pattern items; near ids
+obj	11563	pattern_blankrune_dummy	macro_surprise_exam	macro_surprise_exam.obj	medium	surprise exam pattern items; near ids
+obj	11576	pattern_blessedstar_dummy	macro_surprise_exam	macro_surprise_exam.obj	medium	surprise exam pattern items; near ids
+obj	11617	pattern_bones_dummy	macro_surprise_exam	macro_surprise_exam.obj	medium	surprise exam pattern items; near ids
+obj	11618	pattern_boots_ranger_dummy	macro_surprise_exam	macro_surprise_exam.obj	medium	surprise exam pattern items; near ids
+obj	11609	pattern_bowl_empty_dummy	macro_surprise_exam	macro_surprise_exam.obj	medium	surprise exam pattern items; near ids
+obj	11620	pattern_bread_dummy	macro_surprise_exam	macro_surprise_exam.obj	medium	surprise exam pattern items; near ids
+obj	11615	pattern_bronze_arrow_3_dummy	macro_surprise_exam	macro_surprise_exam.obj	medium	surprise exam pattern items; near ids
+obj	11612	pattern_bronze_bar_dummy	macro_surprise_exam	macro_surprise_exam.obj	medium	surprise exam pattern items; near ids
+obj	11596	pattern_bronze_pickaxe_dummy	macro_surprise_exam	macro_surprise_exam.obj	medium	surprise exam pattern items; near ids
+obj	11648	pattern_bronze_platebody_dummy	macro_surprise_exam	macro_surprise_exam.obj	medium	surprise exam pattern items; near ids
+obj	11630	pattern_broodoomask_poison_dummy	macro_surprise_exam	macro_surprise_exam.obj	medium	surprise exam pattern items; near ids
+obj	11616	pattern_cake_dummy	macro_surprise_exam	macro_surprise_exam.obj	medium	surprise exam pattern items; near ids
+obj	14899	placeholder_poh_tablet_telegrab	skill_construction	construction.obj	high	placeholder of poh tablet
+obj	11627	pattern_cape_of_legends_dummy	macro_surprise_exam	macro_surprise_exam.obj	medium	surprise exam pattern items; near ids
+obj	11575	pattern_cheese_dummy	macro_surprise_exam	macro_surprise_exam.obj	medium	surprise exam pattern items; near ids
+obj	11560	pattern_chefshat_dummy	macro_surprise_exam	macro_surprise_exam.obj	medium	surprise exam pattern items; near ids
+obj	11529	pattern_chocolate_cake_dummy	macro_surprise_exam	macro_surprise_exam.obj	medium	surprise exam pattern items; near ids
+obj	11641	pattern_cocktail_shaker_dummy	macro_surprise_exam	macro_surprise_exam.obj	medium	surprise exam pattern items; near ids
+obj	11588	pattern_copper_ore_dummy	macro_surprise_exam	macro_surprise_exam.obj	medium	surprise exam pattern items; near ids
+obj	11567	pattern_earth_battlestaff_dummy	macro_surprise_exam	macro_surprise_exam.obj	medium	surprise exam pattern items; near ids
+obj	11562	pattern_earthrune_dummy	macro_surprise_exam	macro_surprise_exam.obj	medium	surprise exam pattern items; near ids
+obj	11589	pattern_elenakey_dummy	macro_surprise_exam	macro_surprise_exam.obj	medium	surprise exam pattern items; near ids
+obj	11583	pattern_emerald_dummy	macro_surprise_exam	macro_surprise_exam.obj	medium	surprise exam pattern items; near ids
+obj	11572	pattern_emerald_necklace_dummy	macro_surprise_exam	macro_surprise_exam.obj	medium	surprise exam pattern items; near ids
+obj	11652	pattern_emerald_ring_dummy	macro_surprise_exam	macro_surprise_exam.obj	medium	surprise exam pattern items; near ids
+obj	11653	pattern_empty_vial_dummy	macro_surprise_exam	macro_surprise_exam.obj	medium	surprise exam pattern items; near ids
+obj	11570	pattern_eyepatch_dummy	macro_surprise_exam	macro_surprise_exam.obj	medium	surprise exam pattern items; near ids
+obj	11538	pattern_firerune_dummy	macro_surprise_exam	macro_surprise_exam.obj	medium	surprise exam pattern items; near ids
+obj	11544	pattern_gin_dummy	macro_surprise_exam	macro_surprise_exam.obj	medium	surprise exam pattern items; near ids
+obj	11613	pattern_gold_bar_dummy	macro_surprise_exam	macro_surprise_exam.obj	medium	surprise exam pattern items; near ids
+obj	11557	pattern_highwaymanmask_dummy	macro_surprise_exam	macro_surprise_exam.obj	medium	surprise exam pattern items; near ids
+obj	11639	pattern_hundred_knife_dummy	macro_surprise_exam	macro_surprise_exam.obj	medium	surprise exam pattern items; near ids
+obj	11624	pattern_hunting_desert_feather_dummy	macro_surprise_exam	macro_surprise_exam.obj	medium	surprise exam pattern items; near ids
+obj	11611	pattern_iron_bar_dummy	macro_surprise_exam	macro_surprise_exam.obj	medium	surprise exam pattern items; near ids
+obj	11579	pattern_iron_med_helm_dummy	macro_surprise_exam	macro_surprise_exam.obj	medium	surprise exam pattern items; near ids
+obj	11587	pattern_iron_ore_dummy	macro_surprise_exam	macro_surprise_exam.obj	medium	surprise exam pattern items; near ids
+obj	11635	pattern_iron_sq_shield_dummy	macro_surprise_exam	macro_surprise_exam.obj	medium	surprise exam pattern items; near ids
+obj	11637	pattern_jester_hat_dummy	macro_surprise_exam	macro_surprise_exam.obj	medium	surprise exam pattern items; near ids
+obj	11608	pattern_jug_dummy	macro_surprise_exam	macro_surprise_exam.obj	medium	surprise exam pattern items; near ids
+obj	11629	pattern_knife_dummy	macro_surprise_exam	macro_surprise_exam.obj	medium	surprise exam pattern items; near ids
+obj	11632	pattern_laderhosen_hat_dummy	macro_surprise_exam	macro_surprise_exam.obj	medium	surprise exam pattern items; near ids
+obj	11531	pattern_leather_gloves_dummy	macro_surprise_exam	macro_surprise_exam.obj	medium	surprise exam pattern items; near ids
+obj	338	raw_giant_carp	quests/quest_fishingcompo	fishingcompo.obj	medium	fishing competition scripts use it
+obj	11649	pattern_lemon_slices_dummy	macro_surprise_exam	macro_surprise_exam.obj	medium	surprise exam pattern items; near ids
+obj	11526	pattern_lime_dummy	macro_surprise_exam	macro_surprise_exam.obj	medium	surprise exam pattern items; near ids
+obj	11559	pattern_logs_dummy	macro_surprise_exam	macro_surprise_exam.obj	medium	surprise exam pattern items; near ids
+obj	11541	pattern_longbow_dummy	macro_surprise_exam	macro_surprise_exam.obj	medium	surprise exam pattern items; near ids
+obj	11654	pattern_macro_frog_mask_dummy	macro_surprise_exam	macro_surprise_exam.obj	medium	surprise exam pattern items; near ids
+obj	11619	pattern_macro_mime_mask_dummy	macro_surprise_exam	macro_surprise_exam.obj	medium	surprise exam pattern items; near ids
+obj	11643	pattern_mind_talisman_dummy	macro_surprise_exam	macro_surprise_exam.obj	medium	surprise exam pattern items; near ids
+obj	11568	pattern_needle_dummy	macro_surprise_exam	macro_surprise_exam.obj	medium	surprise exam pattern items; near ids
+obj	11535	pattern_oak_logs_dummy	macro_surprise_exam	macro_surprise_exam.obj	medium	surprise exam pattern items; near ids
+obj	11623	pattern_onion_dummy	macro_surprise_exam	macro_surprise_exam.obj	medium	surprise exam pattern items; near ids
+obj	11585	pattern_orangedye_dummy	macro_surprise_exam	macro_surprise_exam.obj	medium	surprise exam pattern items; near ids
+obj	11607	pattern_pineapple_dummy	macro_surprise_exam	macro_surprise_exam.obj	medium	surprise exam pattern items; near ids
+obj	11561	pattern_pirate_boots_dummy	macro_surprise_exam	macro_surprise_exam.obj	medium	surprise exam pattern items; near ids
+obj	11558	pattern_piratehat_dummy	macro_surprise_exam	macro_surprise_exam.obj	medium	surprise exam pattern items; near ids
+obj	11626	pattern_piratehook_dummy	macro_surprise_exam	macro_surprise_exam.obj	medium	surprise exam pattern items; near ids
+obj	19472	placeholder_supercompost_potion_1	skill_herblore	herblore.obj	high	herblore potion or ingredient; near herblore
+obj	11581	pattern_plantpot_empty_dummy	macro_surprise_exam	macro_surprise_exam.obj	medium	surprise exam pattern items; near ids
+obj	11610	pattern_pot_empty_dummy	macro_surprise_exam	macro_surprise_exam.obj	medium	surprise exam pattern items; near ids
+obj	11621	pattern_pumpkin_dummy	macro_surprise_exam	macro_surprise_exam.obj	medium	surprise exam pattern items; near ids
+obj	11556	pattern_rake_dummy	macro_surprise_exam	macro_surprise_exam.obj	medium	surprise exam pattern items; near ids
+obj	11566	pattern_rats_tail_dummy	macro_surprise_exam	macro_surprise_exam.obj	medium	surprise exam pattern items; near ids
+obj	11545	pattern_redberry_pie_dummy	macro_surprise_exam	macro_surprise_exam.obj	medium	surprise exam pattern items; near ids
+obj	11569	pattern_reddye_dummy	macro_surprise_exam	macro_surprise_exam.obj	medium	surprise exam pattern items; near ids
+obj	16991	placeholder_silver_sickle	skill_combat	combat.obj	high	form or family of combat item
+obj	11546	pattern_regicide_cloth_dummy	macro_surprise_exam	macro_surprise_exam.obj	medium	surprise exam pattern items; near ids
+obj	11640	pattern_reward	macro_surprise_exam	macro_surprise_exam.obj	medium	surprise exam pattern items; near ids
+obj	11540	pattern_robinhoodhat_dummy	macro_surprise_exam	macro_surprise_exam.obj	medium	surprise exam pattern items; near ids
+obj	11595	pattern_rune_axe_dummy	macro_surprise_exam	macro_surprise_exam.obj	medium	surprise exam pattern items; near ids
+obj	11592	pattern_rune_battleaxe_dummy	macro_surprise_exam	macro_surprise_exam.obj	medium	surprise exam pattern items; near ids
+obj	11536	pattern_rune_full_helm_dummy	macro_surprise_exam	macro_surprise_exam.obj	medium	surprise exam pattern items; near ids
+obj	11537	pattern_rune_kiteshield_dummy	macro_surprise_exam	macro_surprise_exam.obj	medium	surprise exam pattern items; near ids
+obj	11597	pattern_rune_longsword_dummy	macro_surprise_exam	macro_surprise_exam.obj	medium	surprise exam pattern items; near ids
+obj	11593	pattern_rune_mace_dummy	macro_surprise_exam	macro_surprise_exam.obj	medium	surprise exam pattern items; near ids
+obj	11642	pattern_rune_platebody_dummy	macro_surprise_exam	macro_surprise_exam.obj	medium	surprise exam pattern items; near ids
+obj	11591	pattern_rune_scimitar_dummy	macro_surprise_exam	macro_surprise_exam.obj	medium	surprise exam pattern items; near ids
+obj	11586	pattern_secateurs_dummy	macro_surprise_exam	macro_surprise_exam.obj	medium	surprise exam pattern items; near ids
+obj	11644	pattern_sgg_dummy	macro_surprise_exam	macro_surprise_exam.obj	medium	surprise exam pattern items; near ids
+obj	11571	pattern_shears_dummy	macro_surprise_exam	macro_surprise_exam.obj	medium	surprise exam pattern items; near ids
+obj	11539	pattern_shortbow_dummy	macro_surprise_exam	macro_surprise_exam.obj	medium	surprise exam pattern items; near ids
+obj	11602	pattern_shrimp_dummy	macro_surprise_exam	macro_surprise_exam.obj	medium	surprise exam pattern items; near ids
+obj	11650	pattern_slayer_boots_dummy	macro_surprise_exam	macro_surprise_exam.obj	medium	surprise exam pattern items; near ids
+obj	11651	pattern_sos_boots2_dummy	macro_surprise_exam	macro_surprise_exam.obj	medium	surprise exam pattern items; near ids
+obj	11530	pattern_spade_dummy	macro_surprise_exam	macro_surprise_exam.obj	medium	surprise exam pattern items; near ids
+obj	11614	pattern_steel_arrow_3_dummy	macro_surprise_exam	macro_surprise_exam.obj	medium	surprise exam pattern items; near ids
+obj	11565	pattern_thread_dummy	macro_surprise_exam	macro_surprise_exam.obj	medium	surprise exam pattern items; near ids
+obj	11598	pattern_tiara_dummy	macro_surprise_exam	macro_surprise_exam.obj	medium	surprise exam pattern items; near ids
+obj	11532	pattern_trowel_dummy	macro_surprise_exam	macro_surprise_exam.obj	medium	surprise exam pattern items; near ids
+obj	11625	pattern_tuna_dummy	macro_surprise_exam	macro_surprise_exam.obj	medium	surprise exam pattern items; near ids
+obj	11590	pattern_turnip_book_dummy	macro_surprise_exam	macro_surprise_exam.obj	medium	surprise exam pattern items; near ids
+obj	11577	pattern_uncut_emerald_dummy	macro_surprise_exam	macro_surprise_exam.obj	medium	surprise exam pattern items; near ids
+obj	11554	pattern_watering_can_0_dummy	macro_surprise_exam	macro_surprise_exam.obj	medium	surprise exam pattern items; near ids
+obj	11622	pattern_watermelon_slice_dummy	macro_surprise_exam	macro_surprise_exam.obj	medium	surprise exam pattern items; near ids
+obj	11582	pattern_waterrune_dummy	macro_surprise_exam	macro_surprise_exam.obj	medium	surprise exam pattern items; near ids
+obj	11555	pattern_white_apron_dummy	macro_surprise_exam	macro_surprise_exam.obj	medium	surprise exam pattern items; near ids
+obj	11636	pattern_wooden_shield_dummy	macro_surprise_exam	macro_surprise_exam.obj	medium	surprise exam pattern items; near ids
+obj	11633	pattern_xbows_crossbow_adamantite_dummy	macro_surprise_exam	macro_surprise_exam.obj	medium	surprise exam pattern items; near ids
+obj	11584	pattern_yellowdye_dummy	macro_surprise_exam	macro_surprise_exam.obj	medium	surprise exam pattern items; near ids
+obj	13229	pegasian_crystal	minigames/minigame_cerberus	cerberus.obj	medium	cerberus drop crystals; near hell pet
+obj	8843	pest_interface_staffs	minigames/minigame_pestcontrol	pestcontrol.obj	medium	pest control items near
+obj	20606	placeholder_beta_elder_wand	quests/quest_daddyshome	daddyshome.obj	medium	placeholder; near beta elder wand daddyshome
+obj	24610	placeholder_blighted_sack_bind	areas/area_wilderness	wilderness.obj	medium	blighted sacks near wilderness
+obj	27089	placeholder_blighted_sack_wave	areas/area_wilderness	wilderness.obj	medium	blighted sacks near wilderness
+obj	17152	placeholder_caveorb4dot	skill_magic	magic.obj	low	bounty teleport dbrow user
+obj	16893	placeholder_crystal_halberd_new	minigames/minigame_nightmarezone	nightmarezone.obj	medium	near nzone crystal halberd
+obj	15297	placeholder_kqpet_flying	areas/area_wilderness	wilderness.obj	low	boss pet near wilderness pets
+obj	25974	placeholder_masori_amulet	minigames/minigame_toa	toa.obj	high	placeholder of toa gear; near toa
+obj	25972	placeholder_masori_chainskirt	minigames/minigame_toa	toa.obj	high	placeholder of toa gear; near toa
+obj	25970	placeholder_masori_chestplate	minigames/minigame_toa	toa.obj	high	placeholder of toa gear; near toa
+obj	26218	placeholder_masori_helmet	minigames/minigame_toa	toa.obj	high	placeholder of toa gear; near toa
+obj	27807	placeholder_osb10_bob_slippers	seasonal	seasonal.obj	high	placeholder or echo orb near seasonal items
+obj	27819	placeholder_osb10_plush_gnomechild	seasonal	seasonal.obj	high	placeholder or echo orb near seasonal items
+obj	27817	placeholder_osb10_plush_straydog	seasonal	seasonal.obj	high	placeholder or echo orb near seasonal items
+obj	25978	placeholder_osmumtens_khopesh	minigames/minigame_toa	toa.obj	high	placeholder of toa gear; near toa
+obj	24945	placeholder_porcine_sourhog_trophy	quests/quest_porcineofinterest	porcineofinterest.obj	high	placeholder of porcine trophy
+obj	849	willow_shortbow	skill_combat	combat.obj	medium	combat gear; near combat ids
+obj	17868	placeholder_qip_soa_arravshield_complete	quests/quest_blackarmgang	blackarmgang.obj	medium	arrav shield; near arravshield
+obj	20763	placeholder_skillcape_ardy_hood_firecape	general	general.obj	medium	near skillcape ardy hood in general
+obj	15304	placeholder_snakepet_blue	minigames/minigame_zulrah	zulrah.obj	medium	near zulrah snakepet
+obj	15303	placeholder_snakepet_orange	minigames/minigame_zulrah	zulrah.obj	medium	near zulrah snakepet
+obj	16492	placeholder_stake	quests/quest_vampire	vampire.obj	medium	stake of vampire slayer; near ids differ
+obj	26983	placeholder_temp_lion_helm01	general	placeholder.obj	low	near ids only; enum 4959 placeholders
+obj	33435	placeholder_tots_uncharged_orn	skill_combat	combat.obj	high	form or family of combat item
+obj	25041	placeholder_trailblazer_100_trophy	seasonal	seasonal.obj	high	placeholder or echo orb near seasonal items
+obj	25988	placeholder_tumekens_heka	minigames/minigame_toa	toa.obj	high	placeholder of toa gear; near toa
+obj	15309	placeholder_vetion_pet2	bosses/boss_wilderness_singles	wilderness_singles.obj	high	family vetion pet
+obj	30494	placeholder_xmas24_invites	seasonal	seasonal.obj	high	placeholder or echo orb near seasonal items
+obj	30890	plugin_dev_world_tool	general	dev_tools.obj	low	dev tool; near ids only
+obj	3811	poison_bolt2	skill_combat	combat.obj	high	form or family of combat item
+obj	3812	poison_bolt3	skill_combat	combat.obj	high	form or family of combat item
+obj	3813	poison_bolt4	skill_combat	combat.obj	high	form or family of combat item
+obj	6061	poison_bolt+	skill_combat	combat.obj	medium	combat gear; near combat ids
+obj	6062	poison_bolt++	skill_combat	combat.obj	medium	combat gear; near combat ids
+obj	3814	poison_bolts	skill_combat	combat.obj	high	form or family of combat item
+obj	22561	poll_icon_dummy	general	icon_dummy.obj	low	icon dummy; near ids only
+obj	30947	potato_sack_hat	quests/quest_finaldawn	finaldawn.obj	low	near final dawn ids
+obj	22578	prayer_tutor_icon_dummy	tutorial	tutorial.obj	medium	tutor icon dummy near main tutor icon
+obj	28102	pride23_scrollb	seasonal	seasonal.obj	low	pride 2023 event; near bh crates
+obj	28106	pride23_scrollbh	seasonal	seasonal.obj	low	pride 2023 event; near bh crates
+obj	28101	pride23_scrollg	seasonal	seasonal.obj	low	pride 2023 event; near bh crates
+obj	28105	pride23_scrollgh	seasonal	seasonal.obj	low	pride 2023 event; near bh crates
+obj	28100	pride23_scrollq	seasonal	seasonal.obj	low	pride 2023 event; near bh crates
+obj	28107	pride23_scrollqh	seasonal	seasonal.obj	low	pride 2023 event; near bh crates
+obj	28103	pride23_scrollt	seasonal	seasonal.obj	low	pride 2023 event; near bh crates
+obj	28104	pride23_scrollth	seasonal	seasonal.obj	low	pride 2023 event; near bh crates
+obj	13231	primordial_crystal	minigames/minigame_cerberus	cerberus.obj	medium	cerberus drop crystals; near hell pet
+obj	29950	principum_red	quests/quest_deathontheisle	deathontheisle.obj	medium	wine family near death on the isle
+obj	24585	promissory_note_lootingbag	minigames/game_bountyhunter	bountyhunter.obj	medium	near bh emblems; bh reward notes
+obj	24587	promissory_note_runepouch	minigames/game_bountyhunter	bountyhunter.obj	medium	near bh emblems; bh reward notes
+obj	22560	pub_icon_dummy	general	icon_dummy.obj	low	icon dummy; near ids only
+obj	33671	pulsating_maggot_egg	areas/area_castle_drakan	castle_drakan.obj	medium	near venator items of castle drakan
+obj	22581	pvp_tutor_icon_dummy	tutorial	tutorial.obj	medium	tutor icon dummy near main tutor icon
+obj	11658	qip_obs_tele_book	quests/quest_itgronigen	itgronigen.obj	high	family and near observatory items
+obj	11659	qip_obs_tele_book2	quests/quest_itgronigen	itgronigen.obj	high	family and near observatory items
+obj	11164	qip_soa_arravshield_complete	quests/quest_blackarmgang	blackarmgang.obj	medium	arrav shield; near arravshield
+obj	30394	queenly_echoing_orb	seasonal	seasonal.obj	medium	leagues echo orb; near seasonal orbs
+obj	6513	quest_scroll_icon	interface_questjournal	interface_questjournal.obj	low	quest scroll icon; near ids only
+obj	11863	rainbow_partyhat	general	costume.obj	low	partyhat costume; near ids
+obj	29812	rancor_necklace_fang_dummy	bosses/boss_araxxor	araxxor.obj	medium	rancor necklace craft seqs; near araxxor
+obj	29814	rancor_necklace_rancor01_dummy	bosses/boss_araxxor	araxxor.obj	medium	rancor necklace craft seqs; near araxxor
+obj	29815	rancor_necklace_rancor02_dummy	bosses/boss_araxxor	araxxor.obj	medium	rancor necklace craft seqs; near araxxor
+obj	29813	rancor_necklace_zenyte_dummy	bosses/boss_araxxor	araxxor.obj	medium	rancor necklace craft seqs; near araxxor
+obj	5090	range_icon_dummy	skill_cooking	cooking.obj	medium	range icon dummy; skill icon family
+obj	28800	rat_boss_lamp	skill_combat	combat.obj	low	scurrius items; near rat bone staff
+obj	28798	rat_boss_spine	skill_combat	combat.obj	low	scurrius items; near rat bone staff
+obj	25833	raw_boar_meat	skill_cooking	cooking.obj	low	raw meat; drop table user
+obj	33821	raw_impaler_meat	areas/area_vampyrium	vampyrium.obj	medium	near vampyrium food
+obj	33106	raw_tbone_steak	quests/quest_idesofmilk	idesofmilk.obj	low	near ides of milk ids
+obj	4705	readbook_dummy2	quests/quest_tearsofguthix	tearsofguthix.obj	low	read book seq; near tog ids only
+obj	7404	red_logs	minigames/game_trail	trail.obj	low	near trail ids only
+obj	32882	reef_snake_gland	general	general.obj	low	near general ids only
+obj	31212	reward_combatant	general	reward.obj	medium	reward dbrows in general
+obj	31214	reward_craftsman	general	reward.obj	medium	reward dbrows in general
+obj	31216	reward_gatherer	general	reward.obj	medium	reward dbrows in general
+obj	12645	rexpet	minigames/minigame_dagannothkings	dagannothkings.obj	high	dk pet; near primepet
+obj	30378	ring_of_kings	general	reward.obj	medium	reward dbrows in general
+obj	27432	robesofruin_bottom	minigames/game_trail	trail.obj	low	near clue ids; construction users
+obj	27438	robesofruin_cloak	minigames/game_trail	trail.obj	low	near clue ids; construction users
+obj	27434	robesofruin_gloves	minigames/game_trail	trail.obj	low	near clue ids; construction users
+obj	27428	robesofruin_hood	minigames/game_trail	trail.obj	low	near clue ids; construction users
+obj	27436	robesofruin_socks	minigames/game_trail	trail.obj	low	near clue ids; construction users
+obj	27430	robesofruin_top	minigames/game_trail	trail.obj	low	near clue ids; construction users
+obj	7412	romeo_juliet_pew	quests/quest_romeojuliet	romeojuliet.obj	medium	romeo juliet name
+obj	966	rooftile	skill_construction	construction.obj	low	roof tile; near ids only
+obj	12601	rotg	skill_combat	combat.obj	medium	combat gear; near combat ids
+obj	22665	rotten_ags	general	rotten.obj	medium	rotten item family; near ids differ
+obj	22321	rotten_cabbage	general	rotten.obj	medium	rotten item family; near ids differ
+obj	22437	rotten_carrot	general	rotten.obj	medium	rotten item family; near ids differ
+obj	22666	rotten_chicken	general	rotten.obj	medium	rotten item family; near ids differ
+obj	31132	rotten_dinhs_bulwark	general	rotten.obj	medium	rotten item family; near ids differ
+obj	13205	rotten_egg	general	rotten.obj	medium	rotten item family; near ids differ
+obj	5733	rotten_potato	general	rotten.obj	medium	rotten item family; near ids differ
+obj	22664	rotten_scythe	general	rotten.obj	medium	rotten item family; near ids differ
+obj	22541	rotten_strawberry	general	rotten.obj	medium	rotten item family; near ids differ
+obj	33629	rotten_stymphike_tartare	general	rotten.obj	medium	rotten item family; near ids differ
+obj	31133	rotten_venator_bow	general	rotten.obj	medium	rotten item family; near ids differ
+obj	24629	2dosedivinebattlemage	skill_herblore	herblore.obj	high	herblore potion or ingredient; near herblore
+obj	5621	rune_arrow_p+	skill_combat	combat.obj	medium	combat gear; near combat ids
+obj	5627	rune_arrow_p++	skill_combat	combat.obj	medium	combat gear; near combat ids
+obj	20461	rune_parryingdagger_broken	minigames/minigame_warriorsguild	warriorsguild.obj	medium	near broken parrying daggers
+obj	33647	rupture_necklace_fang_dummy	skill_combat	combat.obj	medium	craft dummies near necklace of rupture
+obj	33649	rupture_necklace_rupture01_dummy	skill_combat	combat.obj	medium	craft dummies near necklace of rupture
+obj	33650	rupture_necklace_rupture02_dummy	skill_combat	combat.obj	medium	craft dummies near necklace of rupture
+obj	33648	rupture_necklace_zenyte_dummy	skill_combat	combat.obj	medium	craft dummies near necklace of rupture
+obj	31261	sailors_mirage	sailing	sailing.obj	medium	sailing family near sailing ids
+obj	32875	salvage_interface_dummy	sailing	sailing.obj	medium	sailing family near sailing ids
+obj	32918	salvage_spot_icon_dummy	sailing	sailing.obj	medium	sailing family near sailing ids
+obj	32919	salvage_table_icon_dummy	sailing	sailing.obj	medium	sailing family near sailing ids
+obj	33787	sangvesti_bolt_cutters	areas/area_castle_drakan	castle_drakan.obj	medium	sangvesti keys near castle drakan items
+obj	33779	sangvesti_cog	areas/area_castle_drakan	castle_drakan.obj	medium	sangvesti keys near castle drakan items
+obj	33788	sangvesti_crank_wheel	areas/area_castle_drakan	castle_drakan.obj	medium	sangvesti keys near castle drakan items
+obj	33780	sangvesti_jovkai_key	areas/area_castle_drakan	castle_drakan.obj	medium	sangvesti keys near castle drakan items
+obj	33783	sangvesti_myrmel_key	areas/area_castle_drakan	castle_drakan.obj	medium	sangvesti keys near castle drakan items
+obj	33781	sangvesti_myrmel_key_loop	areas/area_castle_drakan	castle_drakan.obj	medium	sangvesti keys near castle drakan items
+obj	33782	sangvesti_myrmel_key_tooth	areas/area_castle_drakan	castle_drakan.obj	medium	sangvesti keys near castle drakan items
+obj	33784	sangvesti_shadum_key	areas/area_castle_drakan	castle_drakan.obj	medium	sangvesti keys near castle drakan items
+obj	33786	sangvesti_trapdoor_key	areas/area_castle_drakan	castle_drakan.obj	medium	sangvesti keys near castle drakan items
+obj	33785	sangvesti_vitur_key	areas/area_castle_drakan	castle_drakan.obj	medium	sangvesti keys near castle drakan items
+obj	33789	sangvesti_vitur_key_book	areas/area_castle_drakan	castle_drakan.obj	medium	sangvesti keys near castle drakan items
+obj	27897	scaly_bluehide	skill_combat	combat.obj	low	near virtus; hide
+obj	28801	scurriuspet	skill_combat	combat.obj	low	scurrius items; near rat bone staff
+obj	6679	seaweed_fishfood_box	quests/quest_currentaffairs	currentaffairs.obj	low	fishfood boxes near current affairs net
+obj	22569	security_tutor_icon_dummy	tutorial	tutorial.obj	medium	tutor icon dummy near main tutor icon
+obj	28304	seer_icon	skill_crafting	crafting.obj	medium	icon family near archer icon
+obj	24198	seren_halo	areas/area_godwars	godwars.obj	medium	near halos of godwars
+obj	24151	seren_halo_broken	areas/area_godwars	godwars.obj	medium	near halos of godwars
+obj	25127	sewervalve_obj	seasonal	seasonal.obj	low	near seasonal halloween ids
+obj	30900	shark_lure	general	shark_lure.obj	medium	general_use and zulrah users
+obj	33667	sickly_maggot_egg	areas/area_castle_drakan	castle_drakan.obj	medium	near venator items of castle drakan
+obj	24418	sirens_tome	skill_combat	combat.obj	low	near inquisitor mace only
+obj	22574	smithing_tutor_icon_dummy	tutorial	tutorial.obj	medium	tutor icon dummy near main tutor icon
+obj	30401	solar_echoing_orb	seasonal	seasonal.obj	medium	leagues echo orb; near seasonal orbs
+obj	33427	spectator_oculus	minigames/minigame_deadman	deadman.obj	medium	near deadman all star items
+obj	6053	spirit_roots	skill_herblore	herblore.obj	medium	near magic roots in herblore
+obj	29412	steamforge_brew	areas/area_varlamore	varlamore.obj	low	drinks near varlamore ids
+obj	30895	steel_ring	minigames/minigame_toa	toa.obj	low	near toa ids; collection user
+obj	30397	stonebound_echoing_orb	seasonal	seasonal.obj	medium	leagues echo orb; near seasonal orbs
+obj	22601	stronghold_teleport_basalt	areas/area_trollweiss	trollweiss.obj	low	near weiss teleport basalt
+obj	29087	sulphurous_essence	skill_combat	combat.obj	medium	combat gear; near combat ids
+obj	29409	sunbeam_ale	areas/area_varlamore	varlamore.obj	low	drinks near varlamore ids
+obj	29421	sunshine	quests/quest_perilousmoons	perilousmoons.obj	medium	near moonlite perilous moons
+obj	33630	supply_drop_dummy	skill_hunter	hunter.obj	low	near stymphike ids only
+obj	9081	suqka_hide	areas/area_lunar_isle	lunar_isle.obj	medium	suqah items near lunar isle
+obj	9080	suqka_hide_untanned	areas/area_lunar_isle	lunar_isle.obj	medium	suqah items near lunar isle
+obj	9079	suqka_tooth	areas/area_lunar_isle	lunar_isle.obj	medium	suqah items near lunar isle
+obj	22047	tale_serafina	general	books.obj	medium	book near general books
+obj	33211	talent_melee_range_echo	sailing	sailing.obj	medium	sailing family near sailing ids
+obj	33213	talent_misc_damage	sailing	sailing.obj	medium	sailing family near sailing ids
+obj	33212	talent_thorns	sailing	sailing.obj	medium	sailing family near sailing ids
+obj	31121	talteklan_letter	areas/area_tlati	tlati.obj	medium	near tlati dummy books
+obj	33681	tarnished_2h_sword	areas/area_castle_drakan	castle_drakan.obj	medium	near venator items of castle drakan
+obj	33693	tarnished_amulet	areas/area_castle_drakan	castle_drakan.obj	medium	near venator items of castle drakan

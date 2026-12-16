@@ -1,131 +1,131 @@
 type	id	name	home_folder	home_file	confidence	reason
-loc	51784	plant_bush_clump	areas/area_varlamore	configs/varlamore.loc	medium	placed varlamore
-loc	51777	plant_bush_corner	areas/area_varlamore	configs/varlamore.loc	medium	placed varlamore
-loc	51774	plant_bush_edge	areas/area_varlamore	configs/varlamore.loc	medium	placed varlamore
-loc	51782	plant_bush_eeepeice_	areas/area_varlamore	configs/varlamore.loc	medium	placed varlamore
-loc	51776	plant_bush_mid	areas/area_varlamore	configs/varlamore.loc	medium	placed varlamore
-loc	51780	plant_bush_wwwpeice	areas/area_varlamore	configs/varlamore.loc	medium	placed varlamore
-loc	44068	plant_cactus_01	areas/area_desert	configs/desert.loc	high	desert stem; placed desert
-loc	44069	plant_cactus_02	areas/area_desert	configs/desert.loc	high	desert stem; placed desert
-loc	44070	plant_cactus_03	areas/area_desert	configs/desert.loc	high	desert stem; placed desert
-loc	44071	plant_cactus_04	areas/area_desert	configs/desert.loc	high	desert stem; placed desert
-loc	44072	plant_cactus_05	areas/area_desert	configs/desert.loc	high	desert stem; placed desert
-loc	44073	plant_cactus_06	areas/area_desert	configs/desert.loc	high	desert stem; placed desert
-loc	44074	plant_cactus_07	areas/area_desert	configs/desert.loc	high	desert stem; placed desert
-loc	44075	plant_cactus_08	areas/area_desert	configs/desert.loc	high	desert stem; placed desert
-loc	44076	plant_cactus_09	areas/area_desert	configs/desert.loc	high	desert stem; placed desert
-loc	44077	plant_cactus_10	areas/area_desert	configs/desert.loc	high	desert stem; placed desert
-loc	44078	plant_cactus_11	areas/area_desert	configs/desert.loc	high	desert stem; placed desert
-loc	44079	plant_cactus_12	areas/area_desert	configs/desert.loc	high	desert stem; placed desert
-loc	44080	plant_cactus_13	areas/area_desert	configs/desert.loc	high	desert stem; placed desert
-loc	44081	plant_cactus_14	areas/area_desert	configs/desert.loc	high	desert stem; placed desert
-loc	44082	plant_cactus_15	areas/area_desert	configs/desert.loc	high	desert stem; placed desert
-loc	44013	plant_desert_maisa_01	areas/area_desert	configs/desert.loc	high	desert stem; placed desert
-loc	44014	plant_desert_maisa_02	areas/area_desert	configs/desert.loc	high	desert stem; placed desert
-loc	44015	plant_desert_maisa_03	areas/area_desert	configs/desert.loc	high	desert stem; placed desert
-loc	44016	plant_desert_maisa_04	areas/area_desert	configs/desert.loc	high	desert stem; placed desert
-loc	44017	plant_desert_maisa_05	areas/area_desert	configs/desert.loc	high	desert stem; placed desert
-loc	44018	plant_desert_maisa_06	areas/area_desert	configs/desert.loc	high	desert stem; placed desert
-loc	41581	plant_fern01_cave01	areas/area_stranglewood	configs/stranglewood.loc	medium	placed stranglewood; cave ferns
-loc	41582	plant_fern01_cave02	areas/area_stranglewood	configs/stranglewood.loc	medium	placed stranglewood; cave ferns
-loc	41583	plant_fern01_cave03	areas/area_stranglewood	configs/stranglewood.loc	medium	placed stranglewood; cave ferns
-loc	41584	plant_fern01_cave04	areas/area_stranglewood	configs/stranglewood.loc	medium	placed stranglewood; cave ferns
-loc	49456	plant_fern01_cave01_hillskew	areas/area_stranglewood	configs/stranglewood.loc	medium	placed stranglewood; cave ferns
-loc	49457	plant_fern01_cave02_hillskew	areas/area_stranglewood	configs/stranglewood.loc	medium	placed stranglewood; cave ferns
-loc	49458	plant_fern01_cave03_hillskew	areas/area_stranglewood	configs/stranglewood.loc	medium	placed stranglewood; cave ferns
-loc	49459	plant_fern01_cave04_hillskew	areas/area_stranglewood	configs/stranglewood.loc	medium	placed stranglewood; cave ferns
-loc	55106	plant_fern01_default01	areas/area_varlamore	configs/varlamore.loc	medium	placed varlamore
-loc	55107	plant_fern01_default02	areas/area_varlamore	configs/varlamore.loc	medium	placed varlamore
-loc	55108	plant_fern01_default02_dry01	areas/area_varlamore	configs/varlamore.loc	medium	placed varlamore
-loc	51434	plant_fern01_large01	areas/area_neypotzli	configs/neypotzli.loc	medium	placed neypotzli
-loc	54938	plant_fern01_short01	areas/area_varlamore_underground	configs/varlamore_underground.loc	medium	placed varlamore underground
-loc	54939	plant_fern01_short02	areas/area_varlamore_underground	configs/varlamore_underground.loc	medium	placed varlamore underground
-loc	54940	plant_fern01_short03	areas/area_varlamore_underground	configs/varlamore_underground.loc	medium	placed varlamore underground
-loc	51433	plant_fern01_small01	areas/area_neypotzli	configs/neypotzli.loc	medium	placed neypotzli
-loc	54935	plant_fern01_tall01	areas/area_varlamore_underground	configs/varlamore_underground.loc	medium	placed varlamore underground
-loc	54936	plant_fern01_tall02	areas/area_varlamore_underground	configs/varlamore_underground.loc	medium	placed varlamore underground
-loc	54937	plant_fern01_tall03	areas/area_varlamore_underground	configs/varlamore_underground.loc	medium	placed varlamore underground
-loc	55109	plant_fern02_large01	areas/area_varlamore	configs/varlamore.loc	medium	placed varlamore
-loc	55110	plant_fern02_large02	areas/area_varlamore	configs/varlamore.loc	medium	placed varlamore
-loc	55111	plant_fern02_small01	areas/area_varlamore	configs/varlamore.loc	medium	placed varlamore
-loc	55112	plant_fern02_small02	areas/area_varlamore	configs/varlamore.loc	medium	placed varlamore
-loc	55113	plant_fern02_small03	areas/area_varlamore	configs/varlamore.loc	medium	placed varlamore
-loc	55114	plant_fern02_small04	areas/area_varlamore	configs/varlamore.loc	medium	placed varlamore
-loc	55115	plant_fern02_small04_dry01	areas/area_varlamore	configs/varlamore.loc	medium	placed varlamore
-loc	51056	plant_fern_blood01	areas/area_neypotzli	configs/neypotzli.loc	medium	placed neypotzli
-loc	57604	tlati_tree_area_shortcut_top	areas/area_tlati	configs/tlati.loc	medium	stem tlati; placed tlati
-loc	51057	plant_fern_blood02	areas/area_neypotzli	configs/neypotzli.loc	medium	placed neypotzli
-loc	51058	plant_fern_blood03	areas/area_neypotzli	configs/neypotzli.loc	medium	placed neypotzli
-loc	51059	plant_fern_blood04	areas/area_neypotzli	configs/neypotzli.loc	medium	placed neypotzli
-loc	51063	plant_fern_blue01	areas/area_neypotzli	configs/neypotzli.loc	medium	placed neypotzli
-loc	51064	plant_fern_blue02	areas/area_neypotzli	configs/neypotzli.loc	medium	placed neypotzli
-loc	51065	plant_fern_blue03	areas/area_neypotzli	configs/neypotzli.loc	medium	placed neypotzli
-loc	51066	plant_fern_blue04	areas/area_neypotzli	configs/neypotzli.loc	medium	placed neypotzli
-loc	55295	plant_fern_darkfrost01	areas/area_varlamore	configs/varlamore.loc	medium	placed varlamore
-loc	55296	plant_fern_darkfrost02	areas/area_varlamore	configs/varlamore.loc	medium	placed varlamore
-loc	55297	plant_fern_darkfrost03	areas/area_varlamore	configs/varlamore.loc	medium	placed varlamore
-loc	55298	plant_fern_darkfrost04	areas/area_varlamore	configs/varlamore.loc	medium	placed varlamore
-loc	51070	plant_fern_eclipse01	areas/area_varlamore	configs/varlamore.loc	medium	placed varlamore
-loc	51071	plant_fern_eclipse02	areas/area_varlamore	configs/varlamore.loc	medium	placed varlamore
-loc	51072	plant_fern_eclipse03	areas/area_varlamore	configs/varlamore.loc	medium	placed varlamore
-loc	51073	plant_fern_eclipse04	areas/area_varlamore	configs/varlamore.loc	medium	placed varlamore
-loc	51435	plant_fern_moonlight01	areas/area_neypotzli	configs/neypotzli.loc	medium	placed neypotzli
-loc	51436	plant_fern_moonlight02	areas/area_neypotzli	configs/neypotzli.loc	medium	placed neypotzli
-loc	51437	plant_fern_moonlight03	areas/area_neypotzli	configs/neypotzli.loc	medium	placed neypotzli
-loc	51438	plant_fern_moonlight04	areas/area_neypotzli	configs/neypotzli.loc	medium	placed neypotzli
-loc	28854	wcguild_gater_open	areas/area_woodcutting_guild	configs/woodcutting_guild.loc	medium	stem wcguild; open form of gate
-loc	57582	plant_fern_tlati01	areas/area_tlati	configs/tlati.loc	medium	stem tlati; placed tlati
-loc	57583	plant_fern_tlati02	areas/area_tlati	configs/tlati.loc	medium	stem tlati; placed tlati
-loc	57584	plant_fern_tlati03	areas/area_tlati	configs/tlati.loc	medium	stem tlati; placed tlati
-loc	57585	plant_fern_tlati04	areas/area_tlati	configs/tlati.loc	medium	stem tlati; placed tlati
-loc	57587	plant_flower_tlati01	areas/area_tlati	configs/tlati.loc	medium	stem tlati; placed tlati
-loc	51060	plant_grass_blood01	areas/area_neypotzli	configs/neypotzli.loc	medium	placed neypotzli
-loc	51061	plant_grass_blood02	areas/area_neypotzli	configs/neypotzli.loc	medium	placed neypotzli
-loc	51062	plant_grass_blood03	areas/area_neypotzli	configs/neypotzli.loc	medium	placed neypotzli
-loc	51067	plant_grass_blue01	areas/area_neypotzli	configs/neypotzli.loc	medium	placed neypotzli
-loc	51068	plant_grass_blue02	areas/area_neypotzli	configs/neypotzli.loc	medium	placed neypotzli
-loc	51069	plant_grass_blue03	areas/area_neypotzli	configs/neypotzli.loc	medium	placed neypotzli
-loc	51074	plant_grass_eclipse01	areas/area_neypotzli	configs/neypotzli.loc	medium	placed neypotzli
-loc	51075	plant_grass_eclipse02	areas/area_neypotzli	configs/neypotzli.loc	medium	placed neypotzli
-loc	51076	plant_grass_eclipse03	areas/area_neypotzli	configs/neypotzli.loc	medium	placed neypotzli
+loc	51784	plant_bush_clump	areas/area_varlamore	varlamore.loc	medium	placed varlamore
+loc	51777	plant_bush_corner	areas/area_varlamore	varlamore.loc	medium	placed varlamore
+loc	51774	plant_bush_edge	areas/area_varlamore	varlamore.loc	medium	placed varlamore
+loc	51782	plant_bush_eeepeice_	areas/area_varlamore	varlamore.loc	medium	placed varlamore
+loc	51776	plant_bush_mid	areas/area_varlamore	varlamore.loc	medium	placed varlamore
+loc	51780	plant_bush_wwwpeice	areas/area_varlamore	varlamore.loc	medium	placed varlamore
+loc	44068	plant_cactus_01	areas/area_desert	desert.loc	high	desert stem; placed desert
+loc	44069	plant_cactus_02	areas/area_desert	desert.loc	high	desert stem; placed desert
+loc	44070	plant_cactus_03	areas/area_desert	desert.loc	high	desert stem; placed desert
+loc	44071	plant_cactus_04	areas/area_desert	desert.loc	high	desert stem; placed desert
+loc	44072	plant_cactus_05	areas/area_desert	desert.loc	high	desert stem; placed desert
+loc	44073	plant_cactus_06	areas/area_desert	desert.loc	high	desert stem; placed desert
+loc	44074	plant_cactus_07	areas/area_desert	desert.loc	high	desert stem; placed desert
+loc	44075	plant_cactus_08	areas/area_desert	desert.loc	high	desert stem; placed desert
+loc	44076	plant_cactus_09	areas/area_desert	desert.loc	high	desert stem; placed desert
+loc	44077	plant_cactus_10	areas/area_desert	desert.loc	high	desert stem; placed desert
+loc	44078	plant_cactus_11	areas/area_desert	desert.loc	high	desert stem; placed desert
+loc	44079	plant_cactus_12	areas/area_desert	desert.loc	high	desert stem; placed desert
+loc	44080	plant_cactus_13	areas/area_desert	desert.loc	high	desert stem; placed desert
+loc	44081	plant_cactus_14	areas/area_desert	desert.loc	high	desert stem; placed desert
+loc	44082	plant_cactus_15	areas/area_desert	desert.loc	high	desert stem; placed desert
+loc	44013	plant_desert_maisa_01	areas/area_desert	desert.loc	high	desert stem; placed desert
+loc	44014	plant_desert_maisa_02	areas/area_desert	desert.loc	high	desert stem; placed desert
+loc	44015	plant_desert_maisa_03	areas/area_desert	desert.loc	high	desert stem; placed desert
+loc	44016	plant_desert_maisa_04	areas/area_desert	desert.loc	high	desert stem; placed desert
+loc	44017	plant_desert_maisa_05	areas/area_desert	desert.loc	high	desert stem; placed desert
+loc	44018	plant_desert_maisa_06	areas/area_desert	desert.loc	high	desert stem; placed desert
+loc	41581	plant_fern01_cave01	areas/area_stranglewood	stranglewood.loc	medium	placed stranglewood; cave ferns
+loc	41582	plant_fern01_cave02	areas/area_stranglewood	stranglewood.loc	medium	placed stranglewood; cave ferns
+loc	41583	plant_fern01_cave03	areas/area_stranglewood	stranglewood.loc	medium	placed stranglewood; cave ferns
+loc	41584	plant_fern01_cave04	areas/area_stranglewood	stranglewood.loc	medium	placed stranglewood; cave ferns
+loc	49456	plant_fern01_cave01_hillskew	areas/area_stranglewood	stranglewood.loc	medium	placed stranglewood; cave ferns
+loc	49457	plant_fern01_cave02_hillskew	areas/area_stranglewood	stranglewood.loc	medium	placed stranglewood; cave ferns
+loc	49458	plant_fern01_cave03_hillskew	areas/area_stranglewood	stranglewood.loc	medium	placed stranglewood; cave ferns
+loc	49459	plant_fern01_cave04_hillskew	areas/area_stranglewood	stranglewood.loc	medium	placed stranglewood; cave ferns
+loc	55106	plant_fern01_default01	areas/area_varlamore	varlamore.loc	medium	placed varlamore
+loc	55107	plant_fern01_default02	areas/area_varlamore	varlamore.loc	medium	placed varlamore
+loc	55108	plant_fern01_default02_dry01	areas/area_varlamore	varlamore.loc	medium	placed varlamore
+loc	51434	plant_fern01_large01	areas/area_neypotzli	neypotzli.loc	medium	placed neypotzli
+loc	54938	plant_fern01_short01	areas/area_varlamore_underground	varlamore_underground.loc	medium	placed varlamore underground
+loc	54939	plant_fern01_short02	areas/area_varlamore_underground	varlamore_underground.loc	medium	placed varlamore underground
+loc	54940	plant_fern01_short03	areas/area_varlamore_underground	varlamore_underground.loc	medium	placed varlamore underground
+loc	51433	plant_fern01_small01	areas/area_neypotzli	neypotzli.loc	medium	placed neypotzli
+loc	54935	plant_fern01_tall01	areas/area_varlamore_underground	varlamore_underground.loc	medium	placed varlamore underground
+loc	54936	plant_fern01_tall02	areas/area_varlamore_underground	varlamore_underground.loc	medium	placed varlamore underground
+loc	54937	plant_fern01_tall03	areas/area_varlamore_underground	varlamore_underground.loc	medium	placed varlamore underground
+loc	55109	plant_fern02_large01	areas/area_varlamore	varlamore.loc	medium	placed varlamore
+loc	55110	plant_fern02_large02	areas/area_varlamore	varlamore.loc	medium	placed varlamore
+loc	55111	plant_fern02_small01	areas/area_varlamore	varlamore.loc	medium	placed varlamore
+loc	55112	plant_fern02_small02	areas/area_varlamore	varlamore.loc	medium	placed varlamore
+loc	55113	plant_fern02_small03	areas/area_varlamore	varlamore.loc	medium	placed varlamore
+loc	55114	plant_fern02_small04	areas/area_varlamore	varlamore.loc	medium	placed varlamore
+loc	55115	plant_fern02_small04_dry01	areas/area_varlamore	varlamore.loc	medium	placed varlamore
+loc	51056	plant_fern_blood01	areas/area_neypotzli	neypotzli.loc	medium	placed neypotzli
+loc	57604	tlati_tree_area_shortcut_top	areas/area_tlati	tlati.loc	medium	stem tlati; placed tlati
+loc	51057	plant_fern_blood02	areas/area_neypotzli	neypotzli.loc	medium	placed neypotzli
+loc	51058	plant_fern_blood03	areas/area_neypotzli	neypotzli.loc	medium	placed neypotzli
+loc	51059	plant_fern_blood04	areas/area_neypotzli	neypotzli.loc	medium	placed neypotzli
+loc	51063	plant_fern_blue01	areas/area_neypotzli	neypotzli.loc	medium	placed neypotzli
+loc	51064	plant_fern_blue02	areas/area_neypotzli	neypotzli.loc	medium	placed neypotzli
+loc	51065	plant_fern_blue03	areas/area_neypotzli	neypotzli.loc	medium	placed neypotzli
+loc	51066	plant_fern_blue04	areas/area_neypotzli	neypotzli.loc	medium	placed neypotzli
+loc	55295	plant_fern_darkfrost01	areas/area_varlamore	varlamore.loc	medium	placed varlamore
+loc	55296	plant_fern_darkfrost02	areas/area_varlamore	varlamore.loc	medium	placed varlamore
+loc	55297	plant_fern_darkfrost03	areas/area_varlamore	varlamore.loc	medium	placed varlamore
+loc	55298	plant_fern_darkfrost04	areas/area_varlamore	varlamore.loc	medium	placed varlamore
+loc	51070	plant_fern_eclipse01	areas/area_varlamore	varlamore.loc	medium	placed varlamore
+loc	51071	plant_fern_eclipse02	areas/area_varlamore	varlamore.loc	medium	placed varlamore
+loc	51072	plant_fern_eclipse03	areas/area_varlamore	varlamore.loc	medium	placed varlamore
+loc	51073	plant_fern_eclipse04	areas/area_varlamore	varlamore.loc	medium	placed varlamore
+loc	51435	plant_fern_moonlight01	areas/area_neypotzli	neypotzli.loc	medium	placed neypotzli
+loc	51436	plant_fern_moonlight02	areas/area_neypotzli	neypotzli.loc	medium	placed neypotzli
+loc	51437	plant_fern_moonlight03	areas/area_neypotzli	neypotzli.loc	medium	placed neypotzli
+loc	51438	plant_fern_moonlight04	areas/area_neypotzli	neypotzli.loc	medium	placed neypotzli
+loc	28854	wcguild_gater_open	areas/area_woodcutting_guild	woodcutting_guild.loc	medium	stem wcguild; open form of gate
+loc	57582	plant_fern_tlati01	areas/area_tlati	tlati.loc	medium	stem tlati; placed tlati
+loc	57583	plant_fern_tlati02	areas/area_tlati	tlati.loc	medium	stem tlati; placed tlati
+loc	57584	plant_fern_tlati03	areas/area_tlati	tlati.loc	medium	stem tlati; placed tlati
+loc	57585	plant_fern_tlati04	areas/area_tlati	tlati.loc	medium	stem tlati; placed tlati
+loc	57587	plant_flower_tlati01	areas/area_tlati	tlati.loc	medium	stem tlati; placed tlati
+loc	51060	plant_grass_blood01	areas/area_neypotzli	neypotzli.loc	medium	placed neypotzli
+loc	51061	plant_grass_blood02	areas/area_neypotzli	neypotzli.loc	medium	placed neypotzli
+loc	51062	plant_grass_blood03	areas/area_neypotzli	neypotzli.loc	medium	placed neypotzli
+loc	51067	plant_grass_blue01	areas/area_neypotzli	neypotzli.loc	medium	placed neypotzli
+loc	51068	plant_grass_blue02	areas/area_neypotzli	neypotzli.loc	medium	placed neypotzli
+loc	51069	plant_grass_blue03	areas/area_neypotzli	neypotzli.loc	medium	placed neypotzli
+loc	51074	plant_grass_eclipse01	areas/area_neypotzli	neypotzli.loc	medium	placed neypotzli
+loc	51075	plant_grass_eclipse02	areas/area_neypotzli	neypotzli.loc	medium	placed neypotzli
+loc	51076	plant_grass_eclipse03	areas/area_neypotzli	neypotzli.loc	medium	placed neypotzli
 loc	51081	plant_moss01_sun01	stay	-	medium	one unknown square; no owner
 loc	51082	plant_moss01_sun02	stay	-	medium	one unknown square; no owner
 loc	51083	plant_moss01_sun03	stay	-	medium	one unknown square; no owner
 loc	51084	plant_moss01_sun04	stay	-	medium	one unknown square; no owner
-loc	44141	plant_rocks_swamp01	areas/area_desert	configs/desert.loc	high	desert stem; placed desert
-loc	44142	plant_rocks_swamp02	areas/area_desert	configs/desert.loc	high	desert stem; placed desert
-loc	51439	plant_rocks_swamp01_dark01	areas/area_neypotzli	configs/neypotzli.loc	medium	placed neypotzli
-loc	51440	plant_rocks_swamp02_dark01	areas/area_neypotzli	configs/neypotzli.loc	medium	placed neypotzli
-loc	48533	plant_strangler_default01	areas/area_stranglewood	configs/stranglewood.loc	high	stem strangler; placed stranglewood
-loc	48536	plant_strangler_default02	areas/area_stranglewood	configs/stranglewood.loc	high	stem strangler; placed stranglewood
-loc	48539	plant_strangler_default03	areas/area_stranglewood	configs/stranglewood.loc	high	stem strangler; placed stranglewood
-loc	48542	plant_strangler_default04	areas/area_stranglewood	configs/stranglewood.loc	high	stem strangler; placed stranglewood
-loc	48545	plant_strangler_default05	areas/area_stranglewood	configs/stranglewood.loc	high	stem strangler; placed stranglewood
-loc	48547	plant_strangler_default06	areas/area_stranglewood	configs/stranglewood.loc	high	stem strangler; placed stranglewood
-loc	48550	plant_strangler_default07	areas/area_stranglewood	configs/stranglewood.loc	high	stem strangler; placed stranglewood
-loc	48553	plant_strangler_default08	areas/area_stranglewood	configs/stranglewood.loc	high	stem strangler; placed stranglewood
-loc	48534	plant_strangler_default01_dead01	areas/area_stranglewood	configs/stranglewood.loc	high	stem strangler; placed stranglewood
-loc	48535	plant_strangler_default01_dead02	areas/area_stranglewood	configs/stranglewood.loc	high	stem strangler; placed stranglewood
-loc	48537	plant_strangler_default01_decayed01	areas/area_stranglewood	configs/stranglewood.loc	high	stem strangler; placed stranglewood
-loc	48538	plant_strangler_default02_decayed01	areas/area_stranglewood	configs/stranglewood.loc	high	stem strangler; placed stranglewood
-loc	48540	plant_strangler_default03_dead01	areas/area_stranglewood	configs/stranglewood.loc	high	stem strangler; placed stranglewood
-loc	48541	plant_strangler_default03_dead02	areas/area_stranglewood	configs/stranglewood.loc	high	stem strangler; placed stranglewood
-loc	48543	plant_strangler_default03_decayed01	areas/area_stranglewood	configs/stranglewood.loc	high	stem strangler; placed stranglewood
-loc	48544	plant_strangler_default04_decayed01	areas/area_stranglewood	configs/stranglewood.loc	high	stem strangler; placed stranglewood
-loc	48546	plant_strangler_default05_dead01	areas/area_stranglewood	configs/stranglewood.loc	high	stem strangler; placed stranglewood
-loc	48548	plant_strangler_default05_decayed01	areas/area_stranglewood	configs/stranglewood.loc	high	stem strangler; placed stranglewood
-loc	48549	plant_strangler_default06_decayed01	areas/area_stranglewood	configs/stranglewood.loc	high	stem strangler; placed stranglewood
-loc	48551	plant_strangler_default07_dead01	areas/area_stranglewood	configs/stranglewood.loc	high	stem strangler; placed stranglewood
-loc	48552	plant_strangler_default07_dead02	areas/area_stranglewood	configs/stranglewood.loc	high	stem strangler; placed stranglewood
-loc	48554	plant_strangler_default07_decayed01	areas/area_stranglewood	configs/stranglewood.loc	high	stem strangler; placed stranglewood
-loc	48555	plant_strangler_default08_decayed01	areas/area_stranglewood	configs/stranglewood.loc	high	stem strangler; placed stranglewood
-loc	44128	plant_swamp01_tree01	areas/area_desert	configs/desert.loc	high	desert stem; placed desert
-loc	44147	plant_swamp_medium01	areas/area_desert	configs/desert.loc	high	desert stem; placed desert
-loc	44148	plant_swamp_medium02	areas/area_desert	configs/desert.loc	high	desert stem; placed desert
-loc	44143	plant_swamp_small01	areas/area_desert	configs/desert.loc	high	desert stem; placed desert
-loc	44144	plant_swamp_small02	areas/area_desert	configs/desert.loc	high	desert stem; placed desert
-loc	44145	plant_swamp_small03	areas/area_desert	configs/desert.loc	high	desert stem; placed desert
-loc	44146	plant_swamp_small05	areas/area_desert	configs/desert.loc	high	desert stem; placed desert
+loc	44141	plant_rocks_swamp01	areas/area_desert	desert.loc	high	desert stem; placed desert
+loc	44142	plant_rocks_swamp02	areas/area_desert	desert.loc	high	desert stem; placed desert
+loc	51439	plant_rocks_swamp01_dark01	areas/area_neypotzli	neypotzli.loc	medium	placed neypotzli
+loc	51440	plant_rocks_swamp02_dark01	areas/area_neypotzli	neypotzli.loc	medium	placed neypotzli
+loc	48533	plant_strangler_default01	areas/area_stranglewood	stranglewood.loc	high	stem strangler; placed stranglewood
+loc	48536	plant_strangler_default02	areas/area_stranglewood	stranglewood.loc	high	stem strangler; placed stranglewood
+loc	48539	plant_strangler_default03	areas/area_stranglewood	stranglewood.loc	high	stem strangler; placed stranglewood
+loc	48542	plant_strangler_default04	areas/area_stranglewood	stranglewood.loc	high	stem strangler; placed stranglewood
+loc	48545	plant_strangler_default05	areas/area_stranglewood	stranglewood.loc	high	stem strangler; placed stranglewood
+loc	48547	plant_strangler_default06	areas/area_stranglewood	stranglewood.loc	high	stem strangler; placed stranglewood
+loc	48550	plant_strangler_default07	areas/area_stranglewood	stranglewood.loc	high	stem strangler; placed stranglewood
+loc	48553	plant_strangler_default08	areas/area_stranglewood	stranglewood.loc	high	stem strangler; placed stranglewood
+loc	48534	plant_strangler_default01_dead01	areas/area_stranglewood	stranglewood.loc	high	stem strangler; placed stranglewood
+loc	48535	plant_strangler_default01_dead02	areas/area_stranglewood	stranglewood.loc	high	stem strangler; placed stranglewood
+loc	48537	plant_strangler_default01_decayed01	areas/area_stranglewood	stranglewood.loc	high	stem strangler; placed stranglewood
+loc	48538	plant_strangler_default02_decayed01	areas/area_stranglewood	stranglewood.loc	high	stem strangler; placed stranglewood
+loc	48540	plant_strangler_default03_dead01	areas/area_stranglewood	stranglewood.loc	high	stem strangler; placed stranglewood
+loc	48541	plant_strangler_default03_dead02	areas/area_stranglewood	stranglewood.loc	high	stem strangler; placed stranglewood
+loc	48543	plant_strangler_default03_decayed01	areas/area_stranglewood	stranglewood.loc	high	stem strangler; placed stranglewood
+loc	48544	plant_strangler_default04_decayed01	areas/area_stranglewood	stranglewood.loc	high	stem strangler; placed stranglewood
+loc	48546	plant_strangler_default05_dead01	areas/area_stranglewood	stranglewood.loc	high	stem strangler; placed stranglewood
+loc	48548	plant_strangler_default05_decayed01	areas/area_stranglewood	stranglewood.loc	high	stem strangler; placed stranglewood
+loc	48549	plant_strangler_default06_decayed01	areas/area_stranglewood	stranglewood.loc	high	stem strangler; placed stranglewood
+loc	48551	plant_strangler_default07_dead01	areas/area_stranglewood	stranglewood.loc	high	stem strangler; placed stranglewood
+loc	48552	plant_strangler_default07_dead02	areas/area_stranglewood	stranglewood.loc	high	stem strangler; placed stranglewood
+loc	48554	plant_strangler_default07_decayed01	areas/area_stranglewood	stranglewood.loc	high	stem strangler; placed stranglewood
+loc	48555	plant_strangler_default08_decayed01	areas/area_stranglewood	stranglewood.loc	high	stem strangler; placed stranglewood
+loc	44128	plant_swamp01_tree01	areas/area_desert	desert.loc	high	desert stem; placed desert
+loc	44147	plant_swamp_medium01	areas/area_desert	desert.loc	high	desert stem; placed desert
+loc	44148	plant_swamp_medium02	areas/area_desert	desert.loc	high	desert stem; placed desert
+loc	44143	plant_swamp_small01	areas/area_desert	desert.loc	high	desert stem; placed desert
+loc	44144	plant_swamp_small02	areas/area_desert	desert.loc	high	desert stem; placed desert
+loc	44145	plant_swamp_small03	areas/area_desert	desert.loc	high	desert stem; placed desert
+loc	44146	plant_swamp_small05	areas/area_desert	desert.loc	high	desert stem; placed desert
 loc	57792	plant_tropical_01	stay	-	medium	placement unclear; ocean underground squares
 loc	57793	plant_tropical_02	stay	-	medium	placement unclear; ocean underground squares
 loc	57794	plant_tropical_03	stay	-	medium	placement unclear; ocean underground squares
@@ -150,7 +150,7 @@ loc	57823	plant_tropical_fan04_medium02	stay	-	medium	placement unclear; ocean u
 loc	57820	plant_tropical_fan04_small01	stay	-	medium	placement unclear; ocean underground squares
 loc	57821	plant_tropical_fan04_small02	stay	-	medium	placement unclear; ocean underground squares
 loc	57796	plant_tropical_leafy01	stay	-	medium	placement unclear; ocean underground squares
-npc	7537	raids_vespula_caterpillar_dead	minigames/minigame_cox	configs/cox.npc	high	stem raids_; single script folder cox
+npc	7537	raids_vespula_caterpillar_dead	minigames/minigame_cox	cox.npc	high	stem raids_; single script folder cox
 loc	57797	plant_tropical_leafy02	stay	-	medium	placement unclear; ocean underground squares
 loc	57798	plant_tropical_leafy03	stay	-	medium	placement unclear; ocean underground squares
 loc	57799	plant_tropical_leafy04	stay	-	medium	placement unclear; ocean underground squares
@@ -159,99 +159,99 @@ loc	57801	plant_tropical_leafy06	stay	-	medium	placement unclear; ocean undergro
 loc	57802	plant_tropical_leafy07	stay	-	medium	placement unclear; ocean underground squares
 loc	57803	plant_tropical_leafy08	stay	-	medium	placement unclear; ocean underground squares
 loc	57804	plant_tropical_leafy09	stay	-	medium	placement unclear; ocean underground squares
-loc	60861	plant_vampyrium_bullrush01	areas/area_vampyrium	configs/vampyrium.loc	high	stem vampyrium; placed vampyrium
-loc	60862	plant_vampyrium_bullrush01_inactive	areas/area_vampyrium	configs/vampyrium.loc	high	stem vampyrium; placed vampyrium
-loc	60863	plant_vampyrium_lilypad01	areas/area_vampyrium	configs/vampyrium.loc	high	stem vampyrium; placed vampyrium
-loc	60864	plant_vampyrium_lilypad02	areas/area_vampyrium	configs/vampyrium.loc	high	stem vampyrium; placed vampyrium
-loc	60865	plant_vampyrium_lilypad03	areas/area_vampyrium	configs/vampyrium.loc	high	stem vampyrium; placed vampyrium
-loc	60851	plant_vampyrium_plant01	areas/area_vampyrium	configs/vampyrium.loc	high	stem vampyrium; placed vampyrium
-loc	60853	plant_vampyrium_plant02	areas/area_vampyrium	configs/vampyrium.loc	high	stem vampyrium; placed vampyrium
-loc	60855	plant_vampyrium_plant03	areas/area_vampyrium	configs/vampyrium.loc	high	stem vampyrium; placed vampyrium
-loc	60857	plant_vampyrium_plant04	areas/area_vampyrium	configs/vampyrium.loc	high	stem vampyrium; placed vampyrium
-loc	60859	plant_vampyrium_plant05	areas/area_vampyrium	configs/vampyrium.loc	high	stem vampyrium; placed vampyrium
-loc	60860	plant_vampyrium_plant06	areas/area_vampyrium	configs/vampyrium.loc	high	stem vampyrium; placed vampyrium
-loc	60852	plant_vampyrium_plant01_blockwalk	areas/area_vampyrium	configs/vampyrium.loc	high	stem vampyrium; placed vampyrium
-loc	60854	plant_vampyrium_plant02_blockwalk	areas/area_vampyrium	configs/vampyrium.loc	high	stem vampyrium; placed vampyrium
-loc	60856	plant_vampyrium_plant03_blockwalk	areas/area_vampyrium	configs/vampyrium.loc	high	stem vampyrium; placed vampyrium
-loc	60858	plant_vampyrium_plant04_blockwalk	areas/area_vampyrium	configs/vampyrium.loc	high	stem vampyrium; placed vampyrium
-loc	60866	plant_vampyrium_swamp01	areas/area_vampyrium	configs/vampyrium.loc	high	stem vampyrium; placed vampyrium
-loc	60868	plant_vampyrium_swamp02	areas/area_vampyrium	configs/vampyrium.loc	high	stem vampyrium; placed vampyrium
-loc	60869	plant_vampyrium_swamp03	areas/area_vampyrium	configs/vampyrium.loc	high	stem vampyrium; placed vampyrium
-loc	60874	plant_vampyrium_swamp04	areas/area_vampyrium	configs/vampyrium.loc	high	stem vampyrium; placed vampyrium
-loc	41316	tempoross_lobby_fire	minigames/minigame_tempoross	configs/tempoross.loc	medium	stem tempoross_
-loc	60867	plant_vampyrium_swamp01_inactive	areas/area_vampyrium	configs/vampyrium.loc	high	stem vampyrium; placed vampyrium
-loc	60870	plant_vampyrium_swamp02_noblockrange	areas/area_vampyrium	configs/vampyrium.loc	high	stem vampyrium; placed vampyrium
-loc	60871	plant_vampyrium_swamp02_noblockrange_inactive	areas/area_vampyrium	configs/vampyrium.loc	high	stem vampyrium; placed vampyrium
-loc	60872	plant_vampyrium_swamp03_noblockrange	areas/area_vampyrium	configs/vampyrium.loc	high	stem vampyrium; placed vampyrium
-loc	60873	plant_vampyrium_swamp03_noblockrange_inactive	areas/area_vampyrium	configs/vampyrium.loc	high	stem vampyrium; placed vampyrium
-loc	60875	plant_vampyrium_thorns01	areas/area_vampyrium	configs/vampyrium.loc	high	stem vampyrium; placed vampyrium
-loc	60876	plant_vampyrium_thorns02	areas/area_vampyrium	configs/vampyrium.loc	high	stem vampyrium; placed vampyrium
-loc	60877	plant_vampyrium_thorns03	areas/area_vampyrium	configs/vampyrium.loc	high	stem vampyrium; placed vampyrium
-loc	60878	plant_vampyrium_thorns04	areas/area_vampyrium	configs/vampyrium.loc	high	stem vampyrium; placed vampyrium
-loc	60879	plant_vampyrium_thorns05	areas/area_vampyrium	configs/vampyrium.loc	high	stem vampyrium; placed vampyrium
-loc	60880	plant_vampyrium_thorns06	areas/area_vampyrium	configs/vampyrium.loc	high	stem vampyrium; placed vampyrium
-loc	60881	plant_vampyrium_thorns07	areas/area_vampyrium	configs/vampyrium.loc	high	stem vampyrium; placed vampyrium
-loc	61963	plant_vampyrium_thorns01_darker01	areas/area_vampyrium	configs/vampyrium.loc	high	stem vampyrium; placed vampyrium
-loc	61964	plant_vampyrium_thorns02_darker01	areas/area_vampyrium	configs/vampyrium.loc	high	stem vampyrium; placed vampyrium
-loc	61965	plant_vampyrium_thorns03_darker01	areas/area_vampyrium	configs/vampyrium.loc	high	stem vampyrium; placed vampyrium
-loc	61966	plant_vampyrium_thorns04_darker01	areas/area_vampyrium	configs/vampyrium.loc	high	stem vampyrium; placed vampyrium
-loc	61967	plant_vampyrium_thorns05_darker01	areas/area_vampyrium	configs/vampyrium.loc	high	stem vampyrium; placed vampyrium
-loc	61968	plant_vampyrium_thorns06_darker01	areas/area_vampyrium	configs/vampyrium.loc	high	stem vampyrium; placed vampyrium
-loc	61969	plant_vampyrium_thorns07_darker01	areas/area_vampyrium	configs/vampyrium.loc	high	stem vampyrium; placed vampyrium
-loc	60882	plant_vampyrium_thorns08a	areas/area_vampyrium	configs/vampyrium.loc	high	stem vampyrium; placed vampyrium
-loc	60883	plant_vampyrium_thorns08b	areas/area_vampyrium	configs/vampyrium.loc	high	stem vampyrium; placed vampyrium
-loc	44133	plant_water_bullrush01	areas/area_desert	configs/desert.loc	medium	placed desert
-loc	44134	plant_water_bullrush02	areas/area_desert	configs/desert.loc	medium	placed desert
-loc	44135	plant_water_bullrush03	areas/area_desert	configs/desert.loc	medium	placed desert
-loc	44136	plant_water_bullrush04	areas/area_desert	configs/desert.loc	medium	placed desert
-loc	44137	plant_water_bullrush05	areas/area_desert	configs/desert.loc	medium	placed desert
-loc	44139	plant_water_lilypad02	general	configs/plant_water_lilypad.loc	medium	placed in several areas
-loc	44140	plant_water_lilypad03	general	configs/plant_water_lilypad.loc	medium	placed in several areas
-loc	60187	plant_water_lilypad04	general	configs/plant_water_lilypad.loc	medium	placed in several areas
-loc	60188	plant_water_lilypad05	general	configs/plant_water_lilypad.loc	medium	placed in several areas
-loc	60189	plant_water_lilypad06	general	configs/plant_water_lilypad.loc	medium	placed in several areas
-loc	50932	plant_water_lilypad01_lighter	general	configs/plant_water_lilypad.loc	medium	placed in several areas
-loc	50933	plant_water_lilypad02_lighter	general	configs/plant_water_lilypad.loc	medium	placed in several areas
-loc	50934	plant_water_lilypad03_lighter	general	configs/plant_water_lilypad.loc	medium	placed in several areas
-loc	1182	plantriddenwall	general	configs/plantriddenwall.loc	medium	placed in two areas
-loc	33638	plants_update_small_bush_grassland	general	configs/plant.loc	medium	placed in two areas
-loc	909	plaque	general	configs/plaque.loc	high	placed in many areas; many scripts
-loc	2747	plate_store_icon	general	configs/store_icon.loc	medium	shop icon in two areas
-loc	2748	platelegs_store_icon	general	configs/store_icon.loc	medium	shop icon in two areas
+loc	60861	plant_vampyrium_bullrush01	areas/area_vampyrium	vampyrium.loc	high	stem vampyrium; placed vampyrium
+loc	60862	plant_vampyrium_bullrush01_inactive	areas/area_vampyrium	vampyrium.loc	high	stem vampyrium; placed vampyrium
+loc	60863	plant_vampyrium_lilypad01	areas/area_vampyrium	vampyrium.loc	high	stem vampyrium; placed vampyrium
+loc	60864	plant_vampyrium_lilypad02	areas/area_vampyrium	vampyrium.loc	high	stem vampyrium; placed vampyrium
+loc	60865	plant_vampyrium_lilypad03	areas/area_vampyrium	vampyrium.loc	high	stem vampyrium; placed vampyrium
+loc	60851	plant_vampyrium_plant01	areas/area_vampyrium	vampyrium.loc	high	stem vampyrium; placed vampyrium
+loc	60853	plant_vampyrium_plant02	areas/area_vampyrium	vampyrium.loc	high	stem vampyrium; placed vampyrium
+loc	60855	plant_vampyrium_plant03	areas/area_vampyrium	vampyrium.loc	high	stem vampyrium; placed vampyrium
+loc	60857	plant_vampyrium_plant04	areas/area_vampyrium	vampyrium.loc	high	stem vampyrium; placed vampyrium
+loc	60859	plant_vampyrium_plant05	areas/area_vampyrium	vampyrium.loc	high	stem vampyrium; placed vampyrium
+loc	60860	plant_vampyrium_plant06	areas/area_vampyrium	vampyrium.loc	high	stem vampyrium; placed vampyrium
+loc	60852	plant_vampyrium_plant01_blockwalk	areas/area_vampyrium	vampyrium.loc	high	stem vampyrium; placed vampyrium
+loc	60854	plant_vampyrium_plant02_blockwalk	areas/area_vampyrium	vampyrium.loc	high	stem vampyrium; placed vampyrium
+loc	60856	plant_vampyrium_plant03_blockwalk	areas/area_vampyrium	vampyrium.loc	high	stem vampyrium; placed vampyrium
+loc	60858	plant_vampyrium_plant04_blockwalk	areas/area_vampyrium	vampyrium.loc	high	stem vampyrium; placed vampyrium
+loc	60866	plant_vampyrium_swamp01	areas/area_vampyrium	vampyrium.loc	high	stem vampyrium; placed vampyrium
+loc	60868	plant_vampyrium_swamp02	areas/area_vampyrium	vampyrium.loc	high	stem vampyrium; placed vampyrium
+loc	60869	plant_vampyrium_swamp03	areas/area_vampyrium	vampyrium.loc	high	stem vampyrium; placed vampyrium
+loc	60874	plant_vampyrium_swamp04	areas/area_vampyrium	vampyrium.loc	high	stem vampyrium; placed vampyrium
+loc	41316	tempoross_lobby_fire	minigames/minigame_tempoross	tempoross.loc	medium	stem tempoross_
+loc	60867	plant_vampyrium_swamp01_inactive	areas/area_vampyrium	vampyrium.loc	high	stem vampyrium; placed vampyrium
+loc	60870	plant_vampyrium_swamp02_noblockrange	areas/area_vampyrium	vampyrium.loc	high	stem vampyrium; placed vampyrium
+loc	60871	plant_vampyrium_swamp02_noblockrange_inactive	areas/area_vampyrium	vampyrium.loc	high	stem vampyrium; placed vampyrium
+loc	60872	plant_vampyrium_swamp03_noblockrange	areas/area_vampyrium	vampyrium.loc	high	stem vampyrium; placed vampyrium
+loc	60873	plant_vampyrium_swamp03_noblockrange_inactive	areas/area_vampyrium	vampyrium.loc	high	stem vampyrium; placed vampyrium
+loc	60875	plant_vampyrium_thorns01	areas/area_vampyrium	vampyrium.loc	high	stem vampyrium; placed vampyrium
+loc	60876	plant_vampyrium_thorns02	areas/area_vampyrium	vampyrium.loc	high	stem vampyrium; placed vampyrium
+loc	60877	plant_vampyrium_thorns03	areas/area_vampyrium	vampyrium.loc	high	stem vampyrium; placed vampyrium
+loc	60878	plant_vampyrium_thorns04	areas/area_vampyrium	vampyrium.loc	high	stem vampyrium; placed vampyrium
+loc	60879	plant_vampyrium_thorns05	areas/area_vampyrium	vampyrium.loc	high	stem vampyrium; placed vampyrium
+loc	60880	plant_vampyrium_thorns06	areas/area_vampyrium	vampyrium.loc	high	stem vampyrium; placed vampyrium
+loc	60881	plant_vampyrium_thorns07	areas/area_vampyrium	vampyrium.loc	high	stem vampyrium; placed vampyrium
+loc	61963	plant_vampyrium_thorns01_darker01	areas/area_vampyrium	vampyrium.loc	high	stem vampyrium; placed vampyrium
+loc	61964	plant_vampyrium_thorns02_darker01	areas/area_vampyrium	vampyrium.loc	high	stem vampyrium; placed vampyrium
+loc	61965	plant_vampyrium_thorns03_darker01	areas/area_vampyrium	vampyrium.loc	high	stem vampyrium; placed vampyrium
+loc	61966	plant_vampyrium_thorns04_darker01	areas/area_vampyrium	vampyrium.loc	high	stem vampyrium; placed vampyrium
+loc	61967	plant_vampyrium_thorns05_darker01	areas/area_vampyrium	vampyrium.loc	high	stem vampyrium; placed vampyrium
+loc	61968	plant_vampyrium_thorns06_darker01	areas/area_vampyrium	vampyrium.loc	high	stem vampyrium; placed vampyrium
+loc	61969	plant_vampyrium_thorns07_darker01	areas/area_vampyrium	vampyrium.loc	high	stem vampyrium; placed vampyrium
+loc	60882	plant_vampyrium_thorns08a	areas/area_vampyrium	vampyrium.loc	high	stem vampyrium; placed vampyrium
+loc	60883	plant_vampyrium_thorns08b	areas/area_vampyrium	vampyrium.loc	high	stem vampyrium; placed vampyrium
+loc	44133	plant_water_bullrush01	areas/area_desert	desert.loc	medium	placed desert
+loc	44134	plant_water_bullrush02	areas/area_desert	desert.loc	medium	placed desert
+loc	44135	plant_water_bullrush03	areas/area_desert	desert.loc	medium	placed desert
+loc	44136	plant_water_bullrush04	areas/area_desert	desert.loc	medium	placed desert
+loc	44137	plant_water_bullrush05	areas/area_desert	desert.loc	medium	placed desert
+loc	44139	plant_water_lilypad02	general	plant_water_lilypad.loc	medium	placed in several areas
+loc	44140	plant_water_lilypad03	general	plant_water_lilypad.loc	medium	placed in several areas
+loc	60187	plant_water_lilypad04	general	plant_water_lilypad.loc	medium	placed in several areas
+loc	60188	plant_water_lilypad05	general	plant_water_lilypad.loc	medium	placed in several areas
+loc	60189	plant_water_lilypad06	general	plant_water_lilypad.loc	medium	placed in several areas
+loc	50932	plant_water_lilypad01_lighter	general	plant_water_lilypad.loc	medium	placed in several areas
+loc	50933	plant_water_lilypad02_lighter	general	plant_water_lilypad.loc	medium	placed in several areas
+loc	50934	plant_water_lilypad03_lighter	general	plant_water_lilypad.loc	medium	placed in several areas
+loc	1182	plantriddenwall	general	plantriddenwall.loc	medium	placed in two areas
+loc	33638	plants_update_small_bush_grassland	general	plant.loc	medium	placed in two areas
+loc	909	plaque	general	plaque.loc	high	placed in many areas; many scripts
+loc	2747	plate_store_icon	general	store_icon.loc	medium	shop icon in two areas
+loc	2748	platelegs_store_icon	general	store_icon.loc	medium	shop icon in two areas
 loc	42346	platform_wood01_post01	stay	-	medium	one medium square only
 loc	42348	platform_wood01_post03	stay	-	medium	one medium square only
-loc	51364	pmoon_barrier_fabric01_short01	quests/quest_perilousmoons	configs/perilousmoons.loc	high	stem pmoon_; placed neypotzli
-loc	51268	pmoon_blood_drips01	quests/quest_perilousmoons	configs/perilousmoons.loc	high	stem pmoon_; placed neypotzli
-loc	51266	pmoon_blood_ripple01	quests/quest_perilousmoons	configs/perilousmoons.loc	high	stem pmoon_; placed neypotzli
-loc	51267	pmoon_blood_ripple02	quests/quest_perilousmoons	configs/perilousmoons.loc	high	stem pmoon_; placed neypotzli
-loc	51269	pmoon_blue_drips01	quests/quest_perilousmoons	configs/perilousmoons.loc	high	stem pmoon_; placed neypotzli
-loc	51054	pmoon_boss_blood_fire	quests/quest_perilousmoons	configs/perilousmoons.loc	high	stem pmoon_; placed neypotzli
-loc	51046	pmoon_boss_blood_pool	quests/quest_perilousmoons	configs/perilousmoons.loc	high	stem pmoon_; placed neypotzli
-loc	52991	pmoon_boss_blood_pool_hard	quests/quest_perilousmoons	configs/perilousmoons.loc	high	stem pmoon_; placed neypotzli
-loc	51045	pmoon_boss_blood_rain	quests/quest_perilousmoons	configs/perilousmoons.loc	high	stem pmoon_; placed neypotzli
-obj	11369	brut_iron_spear	skill_smithing	configs/smithing.obj	medium	hasta; smithing dbrow product
-loc	51053	pmoon_boss_blue_fire	quests/quest_perilousmoons	configs/perilousmoons.loc	high	stem pmoon_; placed neypotzli
-loc	51051	pmoon_boss_brazier_unlit	quests/quest_perilousmoons	configs/perilousmoons.loc	high	stem pmoon_; placed neypotzli
-loc	51052	pmoon_boss_brazier_lit	quests/quest_perilousmoons	configs/perilousmoons.loc	high	stem pmoon_; placed neypotzli
-loc	52992	pmoon_boss_brazier_left	quests/quest_perilousmoons	configs/perilousmoons.loc	high	stem pmoon_; placed neypotzli
-loc	52993	pmoon_boss_brazier_right	quests/quest_perilousmoons	configs/perilousmoons.loc	high	stem pmoon_; placed neypotzli
-loc	51048	pmoon_boss_eclipse_blocker	quests/quest_perilousmoons	configs/perilousmoons.loc	high	stem pmoon_; placed neypotzli
-loc	51047	pmoon_boss_eclipse_floorsymbol	quests/quest_perilousmoons	configs/perilousmoons.loc	high	stem pmoon_; placed neypotzli
-loc	51049	pmoon_boss_eclipse_pathing_blocker	quests/quest_perilousmoons	configs/perilousmoons.loc	high	stem pmoon_; placed neypotzli
-loc	53003	pmoon_boss_exit_stairs	quests/quest_perilousmoons	configs/perilousmoons.loc	high	stem pmoon_; placed neypotzli
-loc	53004	pmoon_boss_exit_stairs_2	quests/quest_perilousmoons	configs/perilousmoons.loc	high	stem pmoon_; placed neypotzli
-loc	51055	pmoon_boss_groundice	quests/quest_perilousmoons	configs/perilousmoons.loc	high	stem pmoon_; placed neypotzli
-loc	51050	pmoon_boss_ice_block	quests/quest_perilousmoons	configs/perilousmoons.loc	high	stem pmoon_; placed neypotzli
-loc	51043	pmoon_boss_invis_loc	quests/quest_perilousmoons	configs/perilousmoons.loc	high	stem pmoon_; placed neypotzli
-loc	51044	pmoon_boss_invis_pool	quests/quest_perilousmoons	configs/perilousmoons.loc	high	stem pmoon_; placed neypotzli
-loc	52987	pmoon_boss_overlay_full	quests/quest_perilousmoons	configs/perilousmoons.loc	high	stem pmoon_; placed neypotzli
-loc	52989	pmoon_boss_overlay_half_waning	quests/quest_perilousmoons	configs/perilousmoons.loc	high	stem pmoon_; placed neypotzli
-loc	52984	pmoon_boss_overlay_half_waxing	quests/quest_perilousmoons	configs/perilousmoons.loc	high	stem pmoon_; placed neypotzli
-loc	52985	pmoon_boss_overlay_half_waxing_blocking	quests/quest_perilousmoons	configs/perilousmoons.loc	high	stem pmoon_; placed neypotzli
-loc	52980	pmoon_boss_overlay_new	quests/quest_perilousmoons	configs/perilousmoons.loc	high	stem pmoon_; placed neypotzli
-loc	52981	pmoon_boss_overlay_new_blocking	quests/quest_perilousmoons	configs/perilousmoons.loc	high	stem pmoon_; placed neypotzli
-loc	52990	pmoon_boss_overlay_quarter_waning	quests/quest_perilousmoons	configs/perilousmoons.loc	high	stem pmoon_; placed neypotzli
-loc	52982	pmoon_boss_overlay_quarter_waxing	quests/quest_perilousmoons	configs/perilousmoons.loc	high	stem pmoon_; placed neypotzli
-loc	52983	pmoon_boss_overlay_quarter_waxing_blocking	quests/quest_perilousmoons	configs/perilousmoons.loc	high	stem pmoon_; placed neypotzli
-npc	1239	eyeglo_fluffie_1	quests/quest_theeyesofglouphrie	configs/theeyesofglouphrie.npc	high	eyeglo stem; quest script
-loc	52988	pmoon_boss_overlay_threequarter_waning	quests/quest_perilousmoons	configs/perilousmoons.loc	high	stem pmoon_; placed neypotzli
+loc	51364	pmoon_barrier_fabric01_short01	quests/quest_perilousmoons	perilousmoons.loc	high	stem pmoon_; placed neypotzli
+loc	51268	pmoon_blood_drips01	quests/quest_perilousmoons	perilousmoons.loc	high	stem pmoon_; placed neypotzli
+loc	51266	pmoon_blood_ripple01	quests/quest_perilousmoons	perilousmoons.loc	high	stem pmoon_; placed neypotzli
+loc	51267	pmoon_blood_ripple02	quests/quest_perilousmoons	perilousmoons.loc	high	stem pmoon_; placed neypotzli
+loc	51269	pmoon_blue_drips01	quests/quest_perilousmoons	perilousmoons.loc	high	stem pmoon_; placed neypotzli
+loc	51054	pmoon_boss_blood_fire	quests/quest_perilousmoons	perilousmoons.loc	high	stem pmoon_; placed neypotzli
+loc	51046	pmoon_boss_blood_pool	quests/quest_perilousmoons	perilousmoons.loc	high	stem pmoon_; placed neypotzli
+loc	52991	pmoon_boss_blood_pool_hard	quests/quest_perilousmoons	perilousmoons.loc	high	stem pmoon_; placed neypotzli
+loc	51045	pmoon_boss_blood_rain	quests/quest_perilousmoons	perilousmoons.loc	high	stem pmoon_; placed neypotzli
+obj	11369	brut_iron_spear	skill_smithing	smithing.obj	medium	hasta; smithing dbrow product
+loc	51053	pmoon_boss_blue_fire	quests/quest_perilousmoons	perilousmoons.loc	high	stem pmoon_; placed neypotzli
+loc	51051	pmoon_boss_brazier_unlit	quests/quest_perilousmoons	perilousmoons.loc	high	stem pmoon_; placed neypotzli
+loc	51052	pmoon_boss_brazier_lit	quests/quest_perilousmoons	perilousmoons.loc	high	stem pmoon_; placed neypotzli
+loc	52992	pmoon_boss_brazier_left	quests/quest_perilousmoons	perilousmoons.loc	high	stem pmoon_; placed neypotzli
+loc	52993	pmoon_boss_brazier_right	quests/quest_perilousmoons	perilousmoons.loc	high	stem pmoon_; placed neypotzli
+loc	51048	pmoon_boss_eclipse_blocker	quests/quest_perilousmoons	perilousmoons.loc	high	stem pmoon_; placed neypotzli
+loc	51047	pmoon_boss_eclipse_floorsymbol	quests/quest_perilousmoons	perilousmoons.loc	high	stem pmoon_; placed neypotzli
+loc	51049	pmoon_boss_eclipse_pathing_blocker	quests/quest_perilousmoons	perilousmoons.loc	high	stem pmoon_; placed neypotzli
+loc	53003	pmoon_boss_exit_stairs	quests/quest_perilousmoons	perilousmoons.loc	high	stem pmoon_; placed neypotzli
+loc	53004	pmoon_boss_exit_stairs_2	quests/quest_perilousmoons	perilousmoons.loc	high	stem pmoon_; placed neypotzli
+loc	51055	pmoon_boss_groundice	quests/quest_perilousmoons	perilousmoons.loc	high	stem pmoon_; placed neypotzli
+loc	51050	pmoon_boss_ice_block	quests/quest_perilousmoons	perilousmoons.loc	high	stem pmoon_; placed neypotzli
+loc	51043	pmoon_boss_invis_loc	quests/quest_perilousmoons	perilousmoons.loc	high	stem pmoon_; placed neypotzli
+loc	51044	pmoon_boss_invis_pool	quests/quest_perilousmoons	perilousmoons.loc	high	stem pmoon_; placed neypotzli
+loc	52987	pmoon_boss_overlay_full	quests/quest_perilousmoons	perilousmoons.loc	high	stem pmoon_; placed neypotzli
+loc	52989	pmoon_boss_overlay_half_waning	quests/quest_perilousmoons	perilousmoons.loc	high	stem pmoon_; placed neypotzli
+loc	52984	pmoon_boss_overlay_half_waxing	quests/quest_perilousmoons	perilousmoons.loc	high	stem pmoon_; placed neypotzli
+loc	52985	pmoon_boss_overlay_half_waxing_blocking	quests/quest_perilousmoons	perilousmoons.loc	high	stem pmoon_; placed neypotzli
+loc	52980	pmoon_boss_overlay_new	quests/quest_perilousmoons	perilousmoons.loc	high	stem pmoon_; placed neypotzli
+loc	52981	pmoon_boss_overlay_new_blocking	quests/quest_perilousmoons	perilousmoons.loc	high	stem pmoon_; placed neypotzli
+loc	52990	pmoon_boss_overlay_quarter_waning	quests/quest_perilousmoons	perilousmoons.loc	high	stem pmoon_; placed neypotzli
+loc	52982	pmoon_boss_overlay_quarter_waxing	quests/quest_perilousmoons	perilousmoons.loc	high	stem pmoon_; placed neypotzli
+loc	52983	pmoon_boss_overlay_quarter_waxing_blocking	quests/quest_perilousmoons	perilousmoons.loc	high	stem pmoon_; placed neypotzli
+npc	1239	eyeglo_fluffie_1	quests/quest_theeyesofglouphrie	theeyesofglouphrie.npc	high	eyeglo stem; quest script
+loc	52988	pmoon_boss_overlay_threequarter_waning	quests/quest_perilousmoons	perilousmoons.loc	high	stem pmoon_; placed neypotzli

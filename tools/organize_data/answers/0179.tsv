@@ -1,236 +1,236 @@
 type	id	name	home_folder	home_file	confidence	reason
-loc	55788	coa_mural_left_1	quests/quest_curseofarrav	configs/curseofarrav.loc	high	stem coa_; stem table curseofarrav
-loc	55789	coa_mural_right_1	quests/quest_curseofarrav	configs/curseofarrav.loc	high	stem coa_; stem table curseofarrav
-loc	55791	coa_mural_left_2	quests/quest_curseofarrav	configs/curseofarrav.loc	high	stem coa_; stem table curseofarrav
-loc	55792	coa_mural_right_2	quests/quest_curseofarrav	configs/curseofarrav.loc	high	stem coa_; stem table curseofarrav
-loc	55794	coa_mural_left_3	quests/quest_curseofarrav	configs/curseofarrav.loc	high	stem coa_; stem table curseofarrav
-loc	55795	coa_mural_right_3	quests/quest_curseofarrav	configs/curseofarrav.loc	high	stem coa_; stem table curseofarrav
-loc	55787	coa_mural_middle_1	quests/quest_curseofarrav	configs/curseofarrav.loc	high	stem coa_; stem table curseofarrav
-loc	55790	coa_mural_middle_2	quests/quest_curseofarrav	configs/curseofarrav.loc	high	stem coa_; stem table curseofarrav
-loc	55793	coa_mural_middle_3	quests/quest_curseofarrav	configs/curseofarrav.loc	high	stem coa_; stem table curseofarrav
+loc	55788	coa_mural_left_1	quests/quest_curseofarrav	curseofarrav.loc	high	stem coa_; stem table curseofarrav
+loc	55789	coa_mural_right_1	quests/quest_curseofarrav	curseofarrav.loc	high	stem coa_; stem table curseofarrav
+loc	55791	coa_mural_left_2	quests/quest_curseofarrav	curseofarrav.loc	high	stem coa_; stem table curseofarrav
+loc	55792	coa_mural_right_2	quests/quest_curseofarrav	curseofarrav.loc	high	stem coa_; stem table curseofarrav
+loc	55794	coa_mural_left_3	quests/quest_curseofarrav	curseofarrav.loc	high	stem coa_; stem table curseofarrav
+loc	55795	coa_mural_right_3	quests/quest_curseofarrav	curseofarrav.loc	high	stem coa_; stem table curseofarrav
+loc	55787	coa_mural_middle_1	quests/quest_curseofarrav	curseofarrav.loc	high	stem coa_; stem table curseofarrav
+loc	55790	coa_mural_middle_2	quests/quest_curseofarrav	curseofarrav.loc	high	stem coa_; stem table curseofarrav
+loc	55793	coa_mural_middle_3	quests/quest_curseofarrav	curseofarrav.loc	high	stem coa_; stem table curseofarrav
 loc	9548	coals_bucket	stay	-	medium	no placement or refs
 loc	9549	coals_bucket_large	stay	-	medium	no placement or refs
-loc	56364	cof_dugupsoil01	minigames/minigame_chasm_of_fire	configs/chasm_of_fire.loc	medium	stem cof_; placed Yama lair, underground
-loc	56365	cof_dugupsoil02	minigames/minigame_chasm_of_fire	configs/chasm_of_fire.loc	medium	stem cof_; placed Yama lair, underground
-loc	30202	cof_falloff_1	minigames/minigame_chasm_of_fire	configs/chasm_of_fire.loc	medium	stem cof_; placed Yama lair, underground
-loc	30203	cof_falloff2_1	minigames/minigame_chasm_of_fire	configs/chasm_of_fire.loc	medium	stem cof_; placed Yama lair, underground
-loc	30206	cof_falloff_3	minigames/minigame_chasm_of_fire	configs/chasm_of_fire.loc	medium	stem cof_; placed Yama lair, underground
-loc	30207	cof_falloff_4	minigames/minigame_chasm_of_fire	configs/chasm_of_fire.loc	medium	stem cof_; placed Yama lair, underground
-loc	30208	cof_falloff_5	minigames/minigame_chasm_of_fire	configs/chasm_of_fire.loc	medium	stem cof_; placed Yama lair, underground
-loc	30209	cof_falloff_6	minigames/minigame_chasm_of_fire	configs/chasm_of_fire.loc	medium	stem cof_; placed Yama lair, underground
-loc	30212	cof_falloff_8	minigames/minigame_chasm_of_fire	configs/chasm_of_fire.loc	medium	stem cof_; placed Yama lair, underground
-loc	30213	cof_falloff_9	minigames/minigame_chasm_of_fire	configs/chasm_of_fire.loc	medium	stem cof_; placed Yama lair, underground
-loc	30214	cof_falloff_10	minigames/minigame_chasm_of_fire	configs/chasm_of_fire.loc	medium	stem cof_; placed Yama lair, underground
-loc	30205	cof_falloff_2l	minigames/minigame_chasm_of_fire	configs/chasm_of_fire.loc	medium	stem cof_; placed Yama lair, underground
-loc	30204	cof_falloff_2r	minigames/minigame_chasm_of_fire	configs/chasm_of_fire.loc	medium	stem cof_; placed Yama lair, underground
-loc	30211	cof_falloff_7l	minigames/minigame_chasm_of_fire	configs/chasm_of_fire.loc	medium	stem cof_; placed Yama lair, underground
-loc	30210	cof_falloff_7r	minigames/minigame_chasm_of_fire	configs/chasm_of_fire.loc	medium	stem cof_; placed Yama lair, underground
-loc	56369	cof_firewall	minigames/minigame_chasm_of_fire	configs/chasm_of_fire.loc	medium	stem cof_; placed Yama lair, underground
-loc	56370	cof_firewall_active	minigames/minigame_chasm_of_fire	configs/chasm_of_fire.loc	medium	stem cof_; placed Yama lair, underground
-loc	30260	cof_gibbet	minigames/minigame_chasm_of_fire	configs/chasm_of_fire.loc	medium	stem cof_; placed Yama lair, underground
-loc	30235	cof_over_falloff1	minigames/minigame_chasm_of_fire	configs/chasm_of_fire.loc	medium	stem cof_; placed Yama lair, underground
-loc	30237	cof_over_falloff2	minigames/minigame_chasm_of_fire	configs/chasm_of_fire.loc	medium	stem cof_; placed Yama lair, underground
-loc	30238	cof_over_falloff3	minigames/minigame_chasm_of_fire	configs/chasm_of_fire.loc	medium	stem cof_; placed Yama lair, underground
-loc	30239	cof_over_falloff4	minigames/minigame_chasm_of_fire	configs/chasm_of_fire.loc	medium	stem cof_; placed Yama lair, underground
-loc	30240	cof_over_falloff5	minigames/minigame_chasm_of_fire	configs/chasm_of_fire.loc	medium	stem cof_; placed Yama lair, underground
-loc	30241	cof_over_falloff6	minigames/minigame_chasm_of_fire	configs/chasm_of_fire.loc	medium	stem cof_; placed Yama lair, underground
-loc	30242	cof_over_falloff7	minigames/minigame_chasm_of_fire	configs/chasm_of_fire.loc	medium	stem cof_; placed Yama lair, underground
-loc	30244	cof_over_falloff8	minigames/minigame_chasm_of_fire	configs/chasm_of_fire.loc	medium	stem cof_; placed Yama lair, underground
-loc	30245	cof_over_falloff9	minigames/minigame_chasm_of_fire	configs/chasm_of_fire.loc	medium	stem cof_; placed Yama lair, underground
-loc	30247	cof_over_falloff_11	minigames/minigame_chasm_of_fire	configs/chasm_of_fire.loc	medium	stem cof_; placed Yama lair, underground
-loc	56389	cof_over_falloff_bottom_filler	minigames/minigame_chasm_of_fire	configs/chasm_of_fire.loc	medium	stem cof_; placed Yama lair, underground
-loc	30249	cof_rockcolumn1	minigames/minigame_chasm_of_fire	configs/chasm_of_fire.loc	medium	stem cof_; placed Yama lair, underground
-loc	30250	cof_rockcolumn2	minigames/minigame_chasm_of_fire	configs/chasm_of_fire.loc	medium	stem cof_; placed Yama lair, underground
-loc	30251	cof_rockcolumn3	minigames/minigame_chasm_of_fire	configs/chasm_of_fire.loc	medium	stem cof_; placed Yama lair, underground
-loc	56234	cof_shortcut_bottom	minigames/minigame_chasm_of_fire	configs/chasm_of_fire.loc	medium	stem cof_; placed Yama lair, underground
-loc	56238	cof_shortcut_middle	minigames/minigame_chasm_of_fire	configs/chasm_of_fire.loc	medium	stem cof_; placed Yama lair, underground
-loc	30253	cof_stalagmite2	minigames/minigame_chasm_of_fire	configs/chasm_of_fire.loc	medium	stem cof_; placed Yama lair, underground
-loc	30252	cof_stalagmite_twin	minigames/minigame_chasm_of_fire	configs/chasm_of_fire.loc	medium	stem cof_; placed Yama lair, underground
-loc	30231	cof_wall_top	minigames/minigame_chasm_of_fire	configs/chasm_of_fire.loc	medium	stem cof_; placed Yama lair, underground
-loc	3577	coffin_open	general	configs/coffin.loc	medium	scripts of four quests; coffins generic
-loc	61395	coffin_drakan01_draynor01	areas/area_castle_drakan	configs/castle_drakan.loc	medium	stem drakan; placed 38_115 Darkmeyer area
-loc	61394	coffin_drakan01_lowerniel01	areas/area_castle_drakan	configs/castle_drakan.loc	medium	stem drakan; placed 38_115 Darkmeyer area
-loc	61392	coffin_drakan01_ranis01	areas/area_castle_drakan	configs/castle_drakan.loc	medium	stem drakan; placed 38_115 Darkmeyer area
-loc	61393	coffin_drakan01_vanescula01	areas/area_castle_drakan	configs/castle_drakan.loc	medium	stem drakan; placed 38_115 Darkmeyer area
-loc	28860	coffin_open_inactive	general	configs/coffin.loc	medium	scripts of four quests; coffins generic
-loc	61026	coffin_sangvesti01_open01	areas/area_castle_drakan	configs/castle_drakan.loc	low	vampyre coffin; same 38_115 square
-loc	61037	coffin_sangvesti01_broken01	areas/area_castle_drakan	configs/castle_drakan.loc	low	vampyre coffin; same 38_115 square
-loc	1891	collapsed_floor2_l	areas/area_yanille	configs/yanille.loc	high	placed Yanille high
-loc	1889	collapsed_floor_l	areas/area_yanille	configs/yanille.loc	high	placed Yanille high
-loc	1890	collapsed_floor_r	areas/area_yanille	configs/yanille.loc	high	placed Yanille high
+loc	56364	cof_dugupsoil01	minigames/minigame_chasm_of_fire	chasm_of_fire.loc	medium	stem cof_; placed Yama lair, underground
+loc	56365	cof_dugupsoil02	minigames/minigame_chasm_of_fire	chasm_of_fire.loc	medium	stem cof_; placed Yama lair, underground
+loc	30202	cof_falloff_1	minigames/minigame_chasm_of_fire	chasm_of_fire.loc	medium	stem cof_; placed Yama lair, underground
+loc	30203	cof_falloff2_1	minigames/minigame_chasm_of_fire	chasm_of_fire.loc	medium	stem cof_; placed Yama lair, underground
+loc	30206	cof_falloff_3	minigames/minigame_chasm_of_fire	chasm_of_fire.loc	medium	stem cof_; placed Yama lair, underground
+loc	30207	cof_falloff_4	minigames/minigame_chasm_of_fire	chasm_of_fire.loc	medium	stem cof_; placed Yama lair, underground
+loc	30208	cof_falloff_5	minigames/minigame_chasm_of_fire	chasm_of_fire.loc	medium	stem cof_; placed Yama lair, underground
+loc	30209	cof_falloff_6	minigames/minigame_chasm_of_fire	chasm_of_fire.loc	medium	stem cof_; placed Yama lair, underground
+loc	30212	cof_falloff_8	minigames/minigame_chasm_of_fire	chasm_of_fire.loc	medium	stem cof_; placed Yama lair, underground
+loc	30213	cof_falloff_9	minigames/minigame_chasm_of_fire	chasm_of_fire.loc	medium	stem cof_; placed Yama lair, underground
+loc	30214	cof_falloff_10	minigames/minigame_chasm_of_fire	chasm_of_fire.loc	medium	stem cof_; placed Yama lair, underground
+loc	30205	cof_falloff_2l	minigames/minigame_chasm_of_fire	chasm_of_fire.loc	medium	stem cof_; placed Yama lair, underground
+loc	30204	cof_falloff_2r	minigames/minigame_chasm_of_fire	chasm_of_fire.loc	medium	stem cof_; placed Yama lair, underground
+loc	30211	cof_falloff_7l	minigames/minigame_chasm_of_fire	chasm_of_fire.loc	medium	stem cof_; placed Yama lair, underground
+loc	30210	cof_falloff_7r	minigames/minigame_chasm_of_fire	chasm_of_fire.loc	medium	stem cof_; placed Yama lair, underground
+loc	56369	cof_firewall	minigames/minigame_chasm_of_fire	chasm_of_fire.loc	medium	stem cof_; placed Yama lair, underground
+loc	56370	cof_firewall_active	minigames/minigame_chasm_of_fire	chasm_of_fire.loc	medium	stem cof_; placed Yama lair, underground
+loc	30260	cof_gibbet	minigames/minigame_chasm_of_fire	chasm_of_fire.loc	medium	stem cof_; placed Yama lair, underground
+loc	30235	cof_over_falloff1	minigames/minigame_chasm_of_fire	chasm_of_fire.loc	medium	stem cof_; placed Yama lair, underground
+loc	30237	cof_over_falloff2	minigames/minigame_chasm_of_fire	chasm_of_fire.loc	medium	stem cof_; placed Yama lair, underground
+loc	30238	cof_over_falloff3	minigames/minigame_chasm_of_fire	chasm_of_fire.loc	medium	stem cof_; placed Yama lair, underground
+loc	30239	cof_over_falloff4	minigames/minigame_chasm_of_fire	chasm_of_fire.loc	medium	stem cof_; placed Yama lair, underground
+loc	30240	cof_over_falloff5	minigames/minigame_chasm_of_fire	chasm_of_fire.loc	medium	stem cof_; placed Yama lair, underground
+loc	30241	cof_over_falloff6	minigames/minigame_chasm_of_fire	chasm_of_fire.loc	medium	stem cof_; placed Yama lair, underground
+loc	30242	cof_over_falloff7	minigames/minigame_chasm_of_fire	chasm_of_fire.loc	medium	stem cof_; placed Yama lair, underground
+loc	30244	cof_over_falloff8	minigames/minigame_chasm_of_fire	chasm_of_fire.loc	medium	stem cof_; placed Yama lair, underground
+loc	30245	cof_over_falloff9	minigames/minigame_chasm_of_fire	chasm_of_fire.loc	medium	stem cof_; placed Yama lair, underground
+loc	30247	cof_over_falloff_11	minigames/minigame_chasm_of_fire	chasm_of_fire.loc	medium	stem cof_; placed Yama lair, underground
+loc	56389	cof_over_falloff_bottom_filler	minigames/minigame_chasm_of_fire	chasm_of_fire.loc	medium	stem cof_; placed Yama lair, underground
+loc	30249	cof_rockcolumn1	minigames/minigame_chasm_of_fire	chasm_of_fire.loc	medium	stem cof_; placed Yama lair, underground
+loc	30250	cof_rockcolumn2	minigames/minigame_chasm_of_fire	chasm_of_fire.loc	medium	stem cof_; placed Yama lair, underground
+loc	30251	cof_rockcolumn3	minigames/minigame_chasm_of_fire	chasm_of_fire.loc	medium	stem cof_; placed Yama lair, underground
+loc	56234	cof_shortcut_bottom	minigames/minigame_chasm_of_fire	chasm_of_fire.loc	medium	stem cof_; placed Yama lair, underground
+loc	56238	cof_shortcut_middle	minigames/minigame_chasm_of_fire	chasm_of_fire.loc	medium	stem cof_; placed Yama lair, underground
+loc	30253	cof_stalagmite2	minigames/minigame_chasm_of_fire	chasm_of_fire.loc	medium	stem cof_; placed Yama lair, underground
+loc	30252	cof_stalagmite_twin	minigames/minigame_chasm_of_fire	chasm_of_fire.loc	medium	stem cof_; placed Yama lair, underground
+loc	30231	cof_wall_top	minigames/minigame_chasm_of_fire	chasm_of_fire.loc	medium	stem cof_; placed Yama lair, underground
+loc	3577	coffin_open	general	coffin.loc	medium	scripts of four quests; coffins generic
+loc	61395	coffin_drakan01_draynor01	areas/area_castle_drakan	castle_drakan.loc	medium	stem drakan; placed 38_115 Darkmeyer area
+loc	61394	coffin_drakan01_lowerniel01	areas/area_castle_drakan	castle_drakan.loc	medium	stem drakan; placed 38_115 Darkmeyer area
+loc	61392	coffin_drakan01_ranis01	areas/area_castle_drakan	castle_drakan.loc	medium	stem drakan; placed 38_115 Darkmeyer area
+loc	61393	coffin_drakan01_vanescula01	areas/area_castle_drakan	castle_drakan.loc	medium	stem drakan; placed 38_115 Darkmeyer area
+loc	28860	coffin_open_inactive	general	coffin.loc	medium	scripts of four quests; coffins generic
+loc	61026	coffin_sangvesti01_open01	areas/area_castle_drakan	castle_drakan.loc	low	vampyre coffin; same 38_115 square
+loc	61037	coffin_sangvesti01_broken01	areas/area_castle_drakan	castle_drakan.loc	low	vampyre coffin; same 38_115 square
+loc	1891	collapsed_floor2_l	areas/area_yanille	yanille.loc	high	placed Yanille high
+loc	1889	collapsed_floor_l	areas/area_yanille	yanille.loc	high	placed Yanille high
+loc	1890	collapsed_floor_r	areas/area_yanille	yanille.loc	high	placed Yanille high
 loc	6927	collapsing_roof_location	stay	-	high	no placement or refs
-loc	52571	colosseum_bunk_bed	minigames/minigame_colosseum	configs/colosseum.loc	high	stem colosseum_; placed colosseum
-loc	52572	colosseum_bunk_bed_mirror	minigames/minigame_colosseum	configs/colosseum.loc	high	stem colosseum_; placed colosseum
-loc	50752	colosseum_exit	minigames/minigame_colosseum	configs/colosseum.loc	high	stem colosseum_; placed colosseum
-loc	53002	colosseum_exit_lobby_noop	minigames/minigame_colosseum	configs/colosseum.loc	high	stem colosseum_; placed colosseum
-loc	55865	colosseum_holy_fire_echo	minigames/minigame_colosseum	configs/colosseum.loc	high	stem colosseum_; placed colosseum
-loc	50747	colosseum_scoreboard	minigames/minigame_colosseum	configs/colosseum.loc	high	stem colosseum_; placed colosseum
-loc	52577	colosseum_shelf01_books01	minigames/minigame_colosseum	configs/colosseum.loc	high	stem colosseum_; placed colosseum
-loc	52578	colosseum_shelf01_books02	minigames/minigame_colosseum	configs/colosseum.loc	high	stem colosseum_; placed colosseum
-loc	50828	colosseum_tall_top	minigames/minigame_colosseum	configs/colosseum.loc	high	stem colosseum_; placed colosseum
-loc	42514	combat_achievements_icon	interface_combat_achievements	configs/combat_achievements.loc	low	name combat achievements
-loc	2744	combattraining_store_icon	areas/area_combat_training	configs/combat_training.loc	medium	name combat training; placed Varrock
-loc	42	compofishspot	quests/quest_fishingcompo	configs/fishingcompo.loc	medium	compo fishing spot; quest-specific
-loc	33762	compost_bigbin_empty	skill_farming	configs/compost_bin.loc	high	used by farming_compost_bigbin_guild
-loc	21588	fris_troll_trapdoor_r2_open	quests/quest_thefremennikisles	configs/thefremennikisles.loc	medium	stem fris_; owner trapdoor
-loc	33795	compost_bigbin_compost_01	skill_farming	configs/compost_bin.loc	high	used by farming_compost_bigbin_guild
-loc	33796	compost_bigbin_compost_02	skill_farming	configs/compost_bin.loc	high	used by farming_compost_bigbin_guild
-loc	33797	compost_bigbin_compost_03	skill_farming	configs/compost_bin.loc	high	used by farming_compost_bigbin_guild
-loc	33798	compost_bigbin_compost_04	skill_farming	configs/compost_bin.loc	high	used by farming_compost_bigbin_guild
-loc	33799	compost_bigbin_compost_05	skill_farming	configs/compost_bin.loc	high	used by farming_compost_bigbin_guild
-loc	33800	compost_bigbin_compost_06	skill_farming	configs/compost_bin.loc	high	used by farming_compost_bigbin_guild
-loc	33801	compost_bigbin_compost_07	skill_farming	configs/compost_bin.loc	high	used by farming_compost_bigbin_guild
-loc	33802	compost_bigbin_compost_08	skill_farming	configs/compost_bin.loc	high	used by farming_compost_bigbin_guild
-loc	33803	compost_bigbin_compost_09	skill_farming	configs/compost_bin.loc	high	used by farming_compost_bigbin_guild
-loc	33804	compost_bigbin_compost_10	skill_farming	configs/compost_bin.loc	high	used by farming_compost_bigbin_guild
-loc	33805	compost_bigbin_compost_11	skill_farming	configs/compost_bin.loc	high	used by farming_compost_bigbin_guild
-loc	33806	compost_bigbin_compost_12	skill_farming	configs/compost_bin.loc	high	used by farming_compost_bigbin_guild
-loc	33807	compost_bigbin_compost_13	skill_farming	configs/compost_bin.loc	high	used by farming_compost_bigbin_guild
-loc	33808	compost_bigbin_compost_14	skill_farming	configs/compost_bin.loc	high	used by farming_compost_bigbin_guild
-loc	33809	compost_bigbin_compost_15	skill_farming	configs/compost_bin.loc	high	used by farming_compost_bigbin_guild
-loc	33810	compost_bigbin_compost_16	skill_farming	configs/compost_bin.loc	high	used by farming_compost_bigbin_guild
-loc	33811	compost_bigbin_compost_17	skill_farming	configs/compost_bin.loc	high	used by farming_compost_bigbin_guild
-loc	33812	compost_bigbin_compost_18	skill_farming	configs/compost_bin.loc	high	used by farming_compost_bigbin_guild
-loc	33813	compost_bigbin_compost_19	skill_farming	configs/compost_bin.loc	high	used by farming_compost_bigbin_guild
-loc	33814	compost_bigbin_compost_20	skill_farming	configs/compost_bin.loc	high	used by farming_compost_bigbin_guild
-loc	6648	icthalarins_stairs_lv1	quests/quest_icthlarin	configs/icthlarin.loc	medium	stem icthalarin
-loc	33815	compost_bigbin_compost_21	skill_farming	configs/compost_bin.loc	high	used by farming_compost_bigbin_guild
-loc	33816	compost_bigbin_compost_22	skill_farming	configs/compost_bin.loc	high	used by farming_compost_bigbin_guild
-loc	33817	compost_bigbin_compost_23	skill_farming	configs/compost_bin.loc	high	used by farming_compost_bigbin_guild
-loc	33818	compost_bigbin_compost_24	skill_farming	configs/compost_bin.loc	high	used by farming_compost_bigbin_guild
-loc	33819	compost_bigbin_compost_25	skill_farming	configs/compost_bin.loc	high	used by farming_compost_bigbin_guild
-loc	33820	compost_bigbin_compost_26	skill_farming	configs/compost_bin.loc	high	used by farming_compost_bigbin_guild
-loc	33821	compost_bigbin_compost_27	skill_farming	configs/compost_bin.loc	high	used by farming_compost_bigbin_guild
-loc	33822	compost_bigbin_compost_28	skill_farming	configs/compost_bin.loc	high	used by farming_compost_bigbin_guild
-loc	33823	compost_bigbin_compost_29	skill_farming	configs/compost_bin.loc	high	used by farming_compost_bigbin_guild
-loc	33824	compost_bigbin_compost_30	skill_farming	configs/compost_bin.loc	high	used by farming_compost_bigbin_guild
-loc	33794	compost_bigbin_compost_ready	skill_farming	configs/compost_bin.loc	high	used by farming_compost_bigbin_guild
-loc	33793	compost_bigbin_compost_rotting	skill_farming	configs/compost_bin.loc	high	used by farming_compost_bigbin_guild
-loc	33763	compost_bigbin_compostable_01	skill_farming	configs/compost_bin.loc	high	used by farming_compost_bigbin_guild
-loc	33764	compost_bigbin_compostable_02	skill_farming	configs/compost_bin.loc	high	used by farming_compost_bigbin_guild
-loc	33765	compost_bigbin_compostable_03	skill_farming	configs/compost_bin.loc	high	used by farming_compost_bigbin_guild
-loc	33766	compost_bigbin_compostable_04	skill_farming	configs/compost_bin.loc	high	used by farming_compost_bigbin_guild
-loc	33767	compost_bigbin_compostable_05	skill_farming	configs/compost_bin.loc	high	used by farming_compost_bigbin_guild
-loc	33768	compost_bigbin_compostable_06	skill_farming	configs/compost_bin.loc	high	used by farming_compost_bigbin_guild
-loc	33769	compost_bigbin_compostable_07	skill_farming	configs/compost_bin.loc	high	used by farming_compost_bigbin_guild
-loc	33770	compost_bigbin_compostable_08	skill_farming	configs/compost_bin.loc	high	used by farming_compost_bigbin_guild
-loc	33771	compost_bigbin_compostable_09	skill_farming	configs/compost_bin.loc	high	used by farming_compost_bigbin_guild
-loc	33772	compost_bigbin_compostable_10	skill_farming	configs/compost_bin.loc	high	used by farming_compost_bigbin_guild
-loc	33773	compost_bigbin_compostable_11	skill_farming	configs/compost_bin.loc	high	used by farming_compost_bigbin_guild
-loc	33774	compost_bigbin_compostable_12	skill_farming	configs/compost_bin.loc	high	used by farming_compost_bigbin_guild
-varp	1053	varp_prayer26	interface_bank	configs/bank.varp	medium	used by bank varbits
-loc	33775	compost_bigbin_compostable_13	skill_farming	configs/compost_bin.loc	high	used by farming_compost_bigbin_guild
-loc	33776	compost_bigbin_compostable_14	skill_farming	configs/compost_bin.loc	high	used by farming_compost_bigbin_guild
-loc	33777	compost_bigbin_compostable_15	skill_farming	configs/compost_bin.loc	high	used by farming_compost_bigbin_guild
-loc	33778	compost_bigbin_compostable_16	skill_farming	configs/compost_bin.loc	high	used by farming_compost_bigbin_guild
-loc	33779	compost_bigbin_compostable_17	skill_farming	configs/compost_bin.loc	high	used by farming_compost_bigbin_guild
-loc	33780	compost_bigbin_compostable_18	skill_farming	configs/compost_bin.loc	high	used by farming_compost_bigbin_guild
-loc	33781	compost_bigbin_compostable_19	skill_farming	configs/compost_bin.loc	high	used by farming_compost_bigbin_guild
-loc	33782	compost_bigbin_compostable_20	skill_farming	configs/compost_bin.loc	high	used by farming_compost_bigbin_guild
-loc	33783	compost_bigbin_compostable_21	skill_farming	configs/compost_bin.loc	high	used by farming_compost_bigbin_guild
-loc	33784	compost_bigbin_compostable_22	skill_farming	configs/compost_bin.loc	high	used by farming_compost_bigbin_guild
-loc	33785	compost_bigbin_compostable_23	skill_farming	configs/compost_bin.loc	high	used by farming_compost_bigbin_guild
-loc	33786	compost_bigbin_compostable_24	skill_farming	configs/compost_bin.loc	high	used by farming_compost_bigbin_guild
-loc	33787	compost_bigbin_compostable_25	skill_farming	configs/compost_bin.loc	high	used by farming_compost_bigbin_guild
-loc	33788	compost_bigbin_compostable_26	skill_farming	configs/compost_bin.loc	high	used by farming_compost_bigbin_guild
-loc	33789	compost_bigbin_compostable_27	skill_farming	configs/compost_bin.loc	high	used by farming_compost_bigbin_guild
-loc	33790	compost_bigbin_compostable_28	skill_farming	configs/compost_bin.loc	high	used by farming_compost_bigbin_guild
-loc	33791	compost_bigbin_compostable_29	skill_farming	configs/compost_bin.loc	high	used by farming_compost_bigbin_guild
-loc	33792	compost_bigbin_compostable_30	skill_farming	configs/compost_bin.loc	high	used by farming_compost_bigbin_guild
-loc	33919	compost_bigbin_rottentomatoes_01	skill_farming	configs/compost_bin.loc	high	used by farming_compost_bigbin_guild
-loc	33920	compost_bigbin_rottentomatoes_02	skill_farming	configs/compost_bin.loc	high	used by farming_compost_bigbin_guild
-loc	33921	compost_bigbin_rottentomatoes_03	skill_farming	configs/compost_bin.loc	high	used by farming_compost_bigbin_guild
-loc	33922	compost_bigbin_rottentomatoes_04	skill_farming	configs/compost_bin.loc	high	used by farming_compost_bigbin_guild
-loc	33923	compost_bigbin_rottentomatoes_05	skill_farming	configs/compost_bin.loc	high	used by farming_compost_bigbin_guild
-loc	33924	compost_bigbin_rottentomatoes_06	skill_farming	configs/compost_bin.loc	high	used by farming_compost_bigbin_guild
-loc	33925	compost_bigbin_rottentomatoes_07	skill_farming	configs/compost_bin.loc	high	used by farming_compost_bigbin_guild
-loc	33926	compost_bigbin_rottentomatoes_08	skill_farming	configs/compost_bin.loc	high	used by farming_compost_bigbin_guild
-loc	33927	compost_bigbin_rottentomatoes_09	skill_farming	configs/compost_bin.loc	high	used by farming_compost_bigbin_guild
-loc	33928	compost_bigbin_rottentomatoes_10	skill_farming	configs/compost_bin.loc	high	used by farming_compost_bigbin_guild
-loc	33929	compost_bigbin_rottentomatoes_11	skill_farming	configs/compost_bin.loc	high	used by farming_compost_bigbin_guild
-loc	33930	compost_bigbin_rottentomatoes_12	skill_farming	configs/compost_bin.loc	high	used by farming_compost_bigbin_guild
-loc	33931	compost_bigbin_rottentomatoes_13	skill_farming	configs/compost_bin.loc	high	used by farming_compost_bigbin_guild
-loc	33932	compost_bigbin_rottentomatoes_14	skill_farming	configs/compost_bin.loc	high	used by farming_compost_bigbin_guild
-loc	33933	compost_bigbin_rottentomatoes_15	skill_farming	configs/compost_bin.loc	high	used by farming_compost_bigbin_guild
-loc	33934	compost_bigbin_rottentomatoes_16	skill_farming	configs/compost_bin.loc	high	used by farming_compost_bigbin_guild
-loc	33935	compost_bigbin_rottentomatoes_17	skill_farming	configs/compost_bin.loc	high	used by farming_compost_bigbin_guild
-loc	33936	compost_bigbin_rottentomatoes_18	skill_farming	configs/compost_bin.loc	high	used by farming_compost_bigbin_guild
-loc	33937	compost_bigbin_rottentomatoes_19	skill_farming	configs/compost_bin.loc	high	used by farming_compost_bigbin_guild
-loc	33938	compost_bigbin_rottentomatoes_20	skill_farming	configs/compost_bin.loc	high	used by farming_compost_bigbin_guild
-loc	33939	compost_bigbin_rottentomatoes_21	skill_farming	configs/compost_bin.loc	high	used by farming_compost_bigbin_guild
-loc	33940	compost_bigbin_rottentomatoes_22	skill_farming	configs/compost_bin.loc	high	used by farming_compost_bigbin_guild
-loc	33941	compost_bigbin_rottentomatoes_23	skill_farming	configs/compost_bin.loc	high	used by farming_compost_bigbin_guild
-loc	33942	compost_bigbin_rottentomatoes_24	skill_farming	configs/compost_bin.loc	high	used by farming_compost_bigbin_guild
-loc	33943	compost_bigbin_rottentomatoes_25	skill_farming	configs/compost_bin.loc	high	used by farming_compost_bigbin_guild
-loc	33944	compost_bigbin_rottentomatoes_26	skill_farming	configs/compost_bin.loc	high	used by farming_compost_bigbin_guild
-loc	33945	compost_bigbin_rottentomatoes_27	skill_farming	configs/compost_bin.loc	high	used by farming_compost_bigbin_guild
-loc	33946	compost_bigbin_rottentomatoes_28	skill_farming	configs/compost_bin.loc	high	used by farming_compost_bigbin_guild
-loc	33947	compost_bigbin_rottentomatoes_29	skill_farming	configs/compost_bin.loc	high	used by farming_compost_bigbin_guild
-loc	33948	compost_bigbin_rottentomatoes_30	skill_farming	configs/compost_bin.loc	high	used by farming_compost_bigbin_guild
-loc	33918	compost_bigbin_rottentomatoes_ready	skill_farming	configs/compost_bin.loc	high	used by farming_compost_bigbin_guild
-loc	33917	compost_bigbin_rottentomatoes_rotting	skill_farming	configs/compost_bin.loc	high	used by farming_compost_bigbin_guild
-loc	33857	compost_bigbin_supercompost_01	skill_farming	configs/compost_bin.loc	high	used by farming_compost_bigbin_guild
-loc	33858	compost_bigbin_supercompost_02	skill_farming	configs/compost_bin.loc	high	used by farming_compost_bigbin_guild
-loc	33859	compost_bigbin_supercompost_03	skill_farming	configs/compost_bin.loc	high	used by farming_compost_bigbin_guild
-loc	33860	compost_bigbin_supercompost_04	skill_farming	configs/compost_bin.loc	high	used by farming_compost_bigbin_guild
-loc	33861	compost_bigbin_supercompost_05	skill_farming	configs/compost_bin.loc	high	used by farming_compost_bigbin_guild
-loc	33862	compost_bigbin_supercompost_06	skill_farming	configs/compost_bin.loc	high	used by farming_compost_bigbin_guild
-loc	33863	compost_bigbin_supercompost_07	skill_farming	configs/compost_bin.loc	high	used by farming_compost_bigbin_guild
-loc	33864	compost_bigbin_supercompost_08	skill_farming	configs/compost_bin.loc	high	used by farming_compost_bigbin_guild
-loc	33865	compost_bigbin_supercompost_09	skill_farming	configs/compost_bin.loc	high	used by farming_compost_bigbin_guild
-loc	33866	compost_bigbin_supercompost_10	skill_farming	configs/compost_bin.loc	high	used by farming_compost_bigbin_guild
-loc	33867	compost_bigbin_supercompost_11	skill_farming	configs/compost_bin.loc	high	used by farming_compost_bigbin_guild
-loc	33868	compost_bigbin_supercompost_12	skill_farming	configs/compost_bin.loc	high	used by farming_compost_bigbin_guild
-obj	23675	crystal_axe_inactive	skill_woodcutting	configs/axes.obj	medium	axe; woodcutting script
-loc	33869	compost_bigbin_supercompost_13	skill_farming	configs/compost_bin.loc	high	used by farming_compost_bigbin_guild
-loc	33870	compost_bigbin_supercompost_14	skill_farming	configs/compost_bin.loc	high	used by farming_compost_bigbin_guild
-loc	33871	compost_bigbin_supercompost_15	skill_farming	configs/compost_bin.loc	high	used by farming_compost_bigbin_guild
-loc	33872	compost_bigbin_supercompost_16	skill_farming	configs/compost_bin.loc	high	used by farming_compost_bigbin_guild
-loc	33873	compost_bigbin_supercompost_17	skill_farming	configs/compost_bin.loc	high	used by farming_compost_bigbin_guild
-loc	33874	compost_bigbin_supercompost_18	skill_farming	configs/compost_bin.loc	high	used by farming_compost_bigbin_guild
-loc	33875	compost_bigbin_supercompost_19	skill_farming	configs/compost_bin.loc	high	used by farming_compost_bigbin_guild
-loc	33876	compost_bigbin_supercompost_20	skill_farming	configs/compost_bin.loc	high	used by farming_compost_bigbin_guild
-loc	33877	compost_bigbin_supercompost_21	skill_farming	configs/compost_bin.loc	high	used by farming_compost_bigbin_guild
-loc	33878	compost_bigbin_supercompost_22	skill_farming	configs/compost_bin.loc	high	used by farming_compost_bigbin_guild
-loc	33879	compost_bigbin_supercompost_23	skill_farming	configs/compost_bin.loc	high	used by farming_compost_bigbin_guild
-loc	33880	compost_bigbin_supercompost_24	skill_farming	configs/compost_bin.loc	high	used by farming_compost_bigbin_guild
-loc	33881	compost_bigbin_supercompost_25	skill_farming	configs/compost_bin.loc	high	used by farming_compost_bigbin_guild
-loc	33882	compost_bigbin_supercompost_26	skill_farming	configs/compost_bin.loc	high	used by farming_compost_bigbin_guild
-loc	33883	compost_bigbin_supercompost_27	skill_farming	configs/compost_bin.loc	high	used by farming_compost_bigbin_guild
-loc	33884	compost_bigbin_supercompost_28	skill_farming	configs/compost_bin.loc	high	used by farming_compost_bigbin_guild
-loc	33885	compost_bigbin_supercompost_29	skill_farming	configs/compost_bin.loc	high	used by farming_compost_bigbin_guild
-loc	33886	compost_bigbin_supercompost_30	skill_farming	configs/compost_bin.loc	high	used by farming_compost_bigbin_guild
-obj	747	deathdaggerdone	quests/quest_legends	configs/quest_legends.obj	high	LostCity legends; single script folder
-loc	33856	compost_bigbin_supercompost_ready	skill_farming	configs/compost_bin.loc	high	used by farming_compost_bigbin_guild
-loc	33855	compost_bigbin_supercompost_rotting	skill_farming	configs/compost_bin.loc	high	used by farming_compost_bigbin_guild
-loc	33825	compost_bigbin_supercompostable_01	skill_farming	configs/compost_bin.loc	high	used by farming_compost_bigbin_guild
-loc	33826	compost_bigbin_supercompostable_02	skill_farming	configs/compost_bin.loc	high	used by farming_compost_bigbin_guild
-loc	33827	compost_bigbin_supercompostable_03	skill_farming	configs/compost_bin.loc	high	used by farming_compost_bigbin_guild
-loc	33828	compost_bigbin_supercompostable_04	skill_farming	configs/compost_bin.loc	high	used by farming_compost_bigbin_guild
-loc	33829	compost_bigbin_supercompostable_05	skill_farming	configs/compost_bin.loc	high	used by farming_compost_bigbin_guild
-loc	33830	compost_bigbin_supercompostable_06	skill_farming	configs/compost_bin.loc	high	used by farming_compost_bigbin_guild
-loc	33831	compost_bigbin_supercompostable_07	skill_farming	configs/compost_bin.loc	high	used by farming_compost_bigbin_guild
-loc	33832	compost_bigbin_supercompostable_08	skill_farming	configs/compost_bin.loc	high	used by farming_compost_bigbin_guild
-loc	33833	compost_bigbin_supercompostable_09	skill_farming	configs/compost_bin.loc	high	used by farming_compost_bigbin_guild
-loc	33834	compost_bigbin_supercompostable_10	skill_farming	configs/compost_bin.loc	high	used by farming_compost_bigbin_guild
-loc	33835	compost_bigbin_supercompostable_11	skill_farming	configs/compost_bin.loc	high	used by farming_compost_bigbin_guild
-loc	33836	compost_bigbin_supercompostable_12	skill_farming	configs/compost_bin.loc	high	used by farming_compost_bigbin_guild
-loc	33837	compost_bigbin_supercompostable_13	skill_farming	configs/compost_bin.loc	high	used by farming_compost_bigbin_guild
-loc	33838	compost_bigbin_supercompostable_14	skill_farming	configs/compost_bin.loc	high	used by farming_compost_bigbin_guild
-loc	33839	compost_bigbin_supercompostable_15	skill_farming	configs/compost_bin.loc	high	used by farming_compost_bigbin_guild
-loc	33840	compost_bigbin_supercompostable_16	skill_farming	configs/compost_bin.loc	high	used by farming_compost_bigbin_guild
-loc	33841	compost_bigbin_supercompostable_17	skill_farming	configs/compost_bin.loc	high	used by farming_compost_bigbin_guild
-loc	33842	compost_bigbin_supercompostable_18	skill_farming	configs/compost_bin.loc	high	used by farming_compost_bigbin_guild
-loc	33843	compost_bigbin_supercompostable_19	skill_farming	configs/compost_bin.loc	high	used by farming_compost_bigbin_guild
-loc	33844	compost_bigbin_supercompostable_20	skill_farming	configs/compost_bin.loc	high	used by farming_compost_bigbin_guild
-loc	7860	limpwurt_1_diseased	skill_farming	configs/flower_patch.loc	high	used by farming flower patches
-loc	33845	compost_bigbin_supercompostable_21	skill_farming	configs/compost_bin.loc	high	used by farming_compost_bigbin_guild
-loc	33846	compost_bigbin_supercompostable_22	skill_farming	configs/compost_bin.loc	high	used by farming_compost_bigbin_guild
-loc	33847	compost_bigbin_supercompostable_23	skill_farming	configs/compost_bin.loc	high	used by farming_compost_bigbin_guild
-loc	33848	compost_bigbin_supercompostable_24	skill_farming	configs/compost_bin.loc	high	used by farming_compost_bigbin_guild
-loc	33849	compost_bigbin_supercompostable_25	skill_farming	configs/compost_bin.loc	high	used by farming_compost_bigbin_guild
-loc	33850	compost_bigbin_supercompostable_26	skill_farming	configs/compost_bin.loc	high	used by farming_compost_bigbin_guild
-loc	33851	compost_bigbin_supercompostable_27	skill_farming	configs/compost_bin.loc	high	used by farming_compost_bigbin_guild
-loc	33852	compost_bigbin_supercompostable_28	skill_farming	configs/compost_bin.loc	high	used by farming_compost_bigbin_guild
-loc	33853	compost_bigbin_supercompostable_29	skill_farming	configs/compost_bin.loc	high	used by farming_compost_bigbin_guild
-loc	33854	compost_bigbin_supercompostable_30	skill_farming	configs/compost_bin.loc	high	used by farming_compost_bigbin_guild
+loc	52571	colosseum_bunk_bed	minigames/minigame_colosseum	colosseum.loc	high	stem colosseum_; placed colosseum
+loc	52572	colosseum_bunk_bed_mirror	minigames/minigame_colosseum	colosseum.loc	high	stem colosseum_; placed colosseum
+loc	50752	colosseum_exit	minigames/minigame_colosseum	colosseum.loc	high	stem colosseum_; placed colosseum
+loc	53002	colosseum_exit_lobby_noop	minigames/minigame_colosseum	colosseum.loc	high	stem colosseum_; placed colosseum
+loc	55865	colosseum_holy_fire_echo	minigames/minigame_colosseum	colosseum.loc	high	stem colosseum_; placed colosseum
+loc	50747	colosseum_scoreboard	minigames/minigame_colosseum	colosseum.loc	high	stem colosseum_; placed colosseum
+loc	52577	colosseum_shelf01_books01	minigames/minigame_colosseum	colosseum.loc	high	stem colosseum_; placed colosseum
+loc	52578	colosseum_shelf01_books02	minigames/minigame_colosseum	colosseum.loc	high	stem colosseum_; placed colosseum
+loc	50828	colosseum_tall_top	minigames/minigame_colosseum	colosseum.loc	high	stem colosseum_; placed colosseum
+loc	42514	combat_achievements_icon	interface_combat_achievements	combat_achievements.loc	low	name combat achievements
+loc	2744	combattraining_store_icon	areas/area_combat_training	combat_training.loc	medium	name combat training; placed Varrock
+loc	42	compofishspot	quests/quest_fishingcompo	fishingcompo.loc	medium	compo fishing spot; quest-specific
+loc	33762	compost_bigbin_empty	skill_farming	compost_bin.loc	high	used by farming_compost_bigbin_guild
+loc	21588	fris_troll_trapdoor_r2_open	quests/quest_thefremennikisles	thefremennikisles.loc	medium	stem fris_; owner trapdoor
+loc	33795	compost_bigbin_compost_01	skill_farming	compost_bin.loc	high	used by farming_compost_bigbin_guild
+loc	33796	compost_bigbin_compost_02	skill_farming	compost_bin.loc	high	used by farming_compost_bigbin_guild
+loc	33797	compost_bigbin_compost_03	skill_farming	compost_bin.loc	high	used by farming_compost_bigbin_guild
+loc	33798	compost_bigbin_compost_04	skill_farming	compost_bin.loc	high	used by farming_compost_bigbin_guild
+loc	33799	compost_bigbin_compost_05	skill_farming	compost_bin.loc	high	used by farming_compost_bigbin_guild
+loc	33800	compost_bigbin_compost_06	skill_farming	compost_bin.loc	high	used by farming_compost_bigbin_guild
+loc	33801	compost_bigbin_compost_07	skill_farming	compost_bin.loc	high	used by farming_compost_bigbin_guild
+loc	33802	compost_bigbin_compost_08	skill_farming	compost_bin.loc	high	used by farming_compost_bigbin_guild
+loc	33803	compost_bigbin_compost_09	skill_farming	compost_bin.loc	high	used by farming_compost_bigbin_guild
+loc	33804	compost_bigbin_compost_10	skill_farming	compost_bin.loc	high	used by farming_compost_bigbin_guild
+loc	33805	compost_bigbin_compost_11	skill_farming	compost_bin.loc	high	used by farming_compost_bigbin_guild
+loc	33806	compost_bigbin_compost_12	skill_farming	compost_bin.loc	high	used by farming_compost_bigbin_guild
+loc	33807	compost_bigbin_compost_13	skill_farming	compost_bin.loc	high	used by farming_compost_bigbin_guild
+loc	33808	compost_bigbin_compost_14	skill_farming	compost_bin.loc	high	used by farming_compost_bigbin_guild
+loc	33809	compost_bigbin_compost_15	skill_farming	compost_bin.loc	high	used by farming_compost_bigbin_guild
+loc	33810	compost_bigbin_compost_16	skill_farming	compost_bin.loc	high	used by farming_compost_bigbin_guild
+loc	33811	compost_bigbin_compost_17	skill_farming	compost_bin.loc	high	used by farming_compost_bigbin_guild
+loc	33812	compost_bigbin_compost_18	skill_farming	compost_bin.loc	high	used by farming_compost_bigbin_guild
+loc	33813	compost_bigbin_compost_19	skill_farming	compost_bin.loc	high	used by farming_compost_bigbin_guild
+loc	33814	compost_bigbin_compost_20	skill_farming	compost_bin.loc	high	used by farming_compost_bigbin_guild
+loc	6648	icthalarins_stairs_lv1	quests/quest_icthlarin	icthlarin.loc	medium	stem icthalarin
+loc	33815	compost_bigbin_compost_21	skill_farming	compost_bin.loc	high	used by farming_compost_bigbin_guild
+loc	33816	compost_bigbin_compost_22	skill_farming	compost_bin.loc	high	used by farming_compost_bigbin_guild
+loc	33817	compost_bigbin_compost_23	skill_farming	compost_bin.loc	high	used by farming_compost_bigbin_guild
+loc	33818	compost_bigbin_compost_24	skill_farming	compost_bin.loc	high	used by farming_compost_bigbin_guild
+loc	33819	compost_bigbin_compost_25	skill_farming	compost_bin.loc	high	used by farming_compost_bigbin_guild
+loc	33820	compost_bigbin_compost_26	skill_farming	compost_bin.loc	high	used by farming_compost_bigbin_guild
+loc	33821	compost_bigbin_compost_27	skill_farming	compost_bin.loc	high	used by farming_compost_bigbin_guild
+loc	33822	compost_bigbin_compost_28	skill_farming	compost_bin.loc	high	used by farming_compost_bigbin_guild
+loc	33823	compost_bigbin_compost_29	skill_farming	compost_bin.loc	high	used by farming_compost_bigbin_guild
+loc	33824	compost_bigbin_compost_30	skill_farming	compost_bin.loc	high	used by farming_compost_bigbin_guild
+loc	33794	compost_bigbin_compost_ready	skill_farming	compost_bin.loc	high	used by farming_compost_bigbin_guild
+loc	33793	compost_bigbin_compost_rotting	skill_farming	compost_bin.loc	high	used by farming_compost_bigbin_guild
+loc	33763	compost_bigbin_compostable_01	skill_farming	compost_bin.loc	high	used by farming_compost_bigbin_guild
+loc	33764	compost_bigbin_compostable_02	skill_farming	compost_bin.loc	high	used by farming_compost_bigbin_guild
+loc	33765	compost_bigbin_compostable_03	skill_farming	compost_bin.loc	high	used by farming_compost_bigbin_guild
+loc	33766	compost_bigbin_compostable_04	skill_farming	compost_bin.loc	high	used by farming_compost_bigbin_guild
+loc	33767	compost_bigbin_compostable_05	skill_farming	compost_bin.loc	high	used by farming_compost_bigbin_guild
+loc	33768	compost_bigbin_compostable_06	skill_farming	compost_bin.loc	high	used by farming_compost_bigbin_guild
+loc	33769	compost_bigbin_compostable_07	skill_farming	compost_bin.loc	high	used by farming_compost_bigbin_guild
+loc	33770	compost_bigbin_compostable_08	skill_farming	compost_bin.loc	high	used by farming_compost_bigbin_guild
+loc	33771	compost_bigbin_compostable_09	skill_farming	compost_bin.loc	high	used by farming_compost_bigbin_guild
+loc	33772	compost_bigbin_compostable_10	skill_farming	compost_bin.loc	high	used by farming_compost_bigbin_guild
+loc	33773	compost_bigbin_compostable_11	skill_farming	compost_bin.loc	high	used by farming_compost_bigbin_guild
+loc	33774	compost_bigbin_compostable_12	skill_farming	compost_bin.loc	high	used by farming_compost_bigbin_guild
+varp	1053	varp_prayer26	interface_bank	bank.varp	medium	used by bank varbits
+loc	33775	compost_bigbin_compostable_13	skill_farming	compost_bin.loc	high	used by farming_compost_bigbin_guild
+loc	33776	compost_bigbin_compostable_14	skill_farming	compost_bin.loc	high	used by farming_compost_bigbin_guild
+loc	33777	compost_bigbin_compostable_15	skill_farming	compost_bin.loc	high	used by farming_compost_bigbin_guild
+loc	33778	compost_bigbin_compostable_16	skill_farming	compost_bin.loc	high	used by farming_compost_bigbin_guild
+loc	33779	compost_bigbin_compostable_17	skill_farming	compost_bin.loc	high	used by farming_compost_bigbin_guild
+loc	33780	compost_bigbin_compostable_18	skill_farming	compost_bin.loc	high	used by farming_compost_bigbin_guild
+loc	33781	compost_bigbin_compostable_19	skill_farming	compost_bin.loc	high	used by farming_compost_bigbin_guild
+loc	33782	compost_bigbin_compostable_20	skill_farming	compost_bin.loc	high	used by farming_compost_bigbin_guild
+loc	33783	compost_bigbin_compostable_21	skill_farming	compost_bin.loc	high	used by farming_compost_bigbin_guild
+loc	33784	compost_bigbin_compostable_22	skill_farming	compost_bin.loc	high	used by farming_compost_bigbin_guild
+loc	33785	compost_bigbin_compostable_23	skill_farming	compost_bin.loc	high	used by farming_compost_bigbin_guild
+loc	33786	compost_bigbin_compostable_24	skill_farming	compost_bin.loc	high	used by farming_compost_bigbin_guild
+loc	33787	compost_bigbin_compostable_25	skill_farming	compost_bin.loc	high	used by farming_compost_bigbin_guild
+loc	33788	compost_bigbin_compostable_26	skill_farming	compost_bin.loc	high	used by farming_compost_bigbin_guild
+loc	33789	compost_bigbin_compostable_27	skill_farming	compost_bin.loc	high	used by farming_compost_bigbin_guild
+loc	33790	compost_bigbin_compostable_28	skill_farming	compost_bin.loc	high	used by farming_compost_bigbin_guild
+loc	33791	compost_bigbin_compostable_29	skill_farming	compost_bin.loc	high	used by farming_compost_bigbin_guild
+loc	33792	compost_bigbin_compostable_30	skill_farming	compost_bin.loc	high	used by farming_compost_bigbin_guild
+loc	33919	compost_bigbin_rottentomatoes_01	skill_farming	compost_bin.loc	high	used by farming_compost_bigbin_guild
+loc	33920	compost_bigbin_rottentomatoes_02	skill_farming	compost_bin.loc	high	used by farming_compost_bigbin_guild
+loc	33921	compost_bigbin_rottentomatoes_03	skill_farming	compost_bin.loc	high	used by farming_compost_bigbin_guild
+loc	33922	compost_bigbin_rottentomatoes_04	skill_farming	compost_bin.loc	high	used by farming_compost_bigbin_guild
+loc	33923	compost_bigbin_rottentomatoes_05	skill_farming	compost_bin.loc	high	used by farming_compost_bigbin_guild
+loc	33924	compost_bigbin_rottentomatoes_06	skill_farming	compost_bin.loc	high	used by farming_compost_bigbin_guild
+loc	33925	compost_bigbin_rottentomatoes_07	skill_farming	compost_bin.loc	high	used by farming_compost_bigbin_guild
+loc	33926	compost_bigbin_rottentomatoes_08	skill_farming	compost_bin.loc	high	used by farming_compost_bigbin_guild
+loc	33927	compost_bigbin_rottentomatoes_09	skill_farming	compost_bin.loc	high	used by farming_compost_bigbin_guild
+loc	33928	compost_bigbin_rottentomatoes_10	skill_farming	compost_bin.loc	high	used by farming_compost_bigbin_guild
+loc	33929	compost_bigbin_rottentomatoes_11	skill_farming	compost_bin.loc	high	used by farming_compost_bigbin_guild
+loc	33930	compost_bigbin_rottentomatoes_12	skill_farming	compost_bin.loc	high	used by farming_compost_bigbin_guild
+loc	33931	compost_bigbin_rottentomatoes_13	skill_farming	compost_bin.loc	high	used by farming_compost_bigbin_guild
+loc	33932	compost_bigbin_rottentomatoes_14	skill_farming	compost_bin.loc	high	used by farming_compost_bigbin_guild
+loc	33933	compost_bigbin_rottentomatoes_15	skill_farming	compost_bin.loc	high	used by farming_compost_bigbin_guild
+loc	33934	compost_bigbin_rottentomatoes_16	skill_farming	compost_bin.loc	high	used by farming_compost_bigbin_guild
+loc	33935	compost_bigbin_rottentomatoes_17	skill_farming	compost_bin.loc	high	used by farming_compost_bigbin_guild
+loc	33936	compost_bigbin_rottentomatoes_18	skill_farming	compost_bin.loc	high	used by farming_compost_bigbin_guild
+loc	33937	compost_bigbin_rottentomatoes_19	skill_farming	compost_bin.loc	high	used by farming_compost_bigbin_guild
+loc	33938	compost_bigbin_rottentomatoes_20	skill_farming	compost_bin.loc	high	used by farming_compost_bigbin_guild
+loc	33939	compost_bigbin_rottentomatoes_21	skill_farming	compost_bin.loc	high	used by farming_compost_bigbin_guild
+loc	33940	compost_bigbin_rottentomatoes_22	skill_farming	compost_bin.loc	high	used by farming_compost_bigbin_guild
+loc	33941	compost_bigbin_rottentomatoes_23	skill_farming	compost_bin.loc	high	used by farming_compost_bigbin_guild
+loc	33942	compost_bigbin_rottentomatoes_24	skill_farming	compost_bin.loc	high	used by farming_compost_bigbin_guild
+loc	33943	compost_bigbin_rottentomatoes_25	skill_farming	compost_bin.loc	high	used by farming_compost_bigbin_guild
+loc	33944	compost_bigbin_rottentomatoes_26	skill_farming	compost_bin.loc	high	used by farming_compost_bigbin_guild
+loc	33945	compost_bigbin_rottentomatoes_27	skill_farming	compost_bin.loc	high	used by farming_compost_bigbin_guild
+loc	33946	compost_bigbin_rottentomatoes_28	skill_farming	compost_bin.loc	high	used by farming_compost_bigbin_guild
+loc	33947	compost_bigbin_rottentomatoes_29	skill_farming	compost_bin.loc	high	used by farming_compost_bigbin_guild
+loc	33948	compost_bigbin_rottentomatoes_30	skill_farming	compost_bin.loc	high	used by farming_compost_bigbin_guild
+loc	33918	compost_bigbin_rottentomatoes_ready	skill_farming	compost_bin.loc	high	used by farming_compost_bigbin_guild
+loc	33917	compost_bigbin_rottentomatoes_rotting	skill_farming	compost_bin.loc	high	used by farming_compost_bigbin_guild
+loc	33857	compost_bigbin_supercompost_01	skill_farming	compost_bin.loc	high	used by farming_compost_bigbin_guild
+loc	33858	compost_bigbin_supercompost_02	skill_farming	compost_bin.loc	high	used by farming_compost_bigbin_guild
+loc	33859	compost_bigbin_supercompost_03	skill_farming	compost_bin.loc	high	used by farming_compost_bigbin_guild
+loc	33860	compost_bigbin_supercompost_04	skill_farming	compost_bin.loc	high	used by farming_compost_bigbin_guild
+loc	33861	compost_bigbin_supercompost_05	skill_farming	compost_bin.loc	high	used by farming_compost_bigbin_guild
+loc	33862	compost_bigbin_supercompost_06	skill_farming	compost_bin.loc	high	used by farming_compost_bigbin_guild
+loc	33863	compost_bigbin_supercompost_07	skill_farming	compost_bin.loc	high	used by farming_compost_bigbin_guild
+loc	33864	compost_bigbin_supercompost_08	skill_farming	compost_bin.loc	high	used by farming_compost_bigbin_guild
+loc	33865	compost_bigbin_supercompost_09	skill_farming	compost_bin.loc	high	used by farming_compost_bigbin_guild
+loc	33866	compost_bigbin_supercompost_10	skill_farming	compost_bin.loc	high	used by farming_compost_bigbin_guild
+loc	33867	compost_bigbin_supercompost_11	skill_farming	compost_bin.loc	high	used by farming_compost_bigbin_guild
+loc	33868	compost_bigbin_supercompost_12	skill_farming	compost_bin.loc	high	used by farming_compost_bigbin_guild
+obj	23675	crystal_axe_inactive	skill_woodcutting	axes.obj	medium	axe; woodcutting script
+loc	33869	compost_bigbin_supercompost_13	skill_farming	compost_bin.loc	high	used by farming_compost_bigbin_guild
+loc	33870	compost_bigbin_supercompost_14	skill_farming	compost_bin.loc	high	used by farming_compost_bigbin_guild
+loc	33871	compost_bigbin_supercompost_15	skill_farming	compost_bin.loc	high	used by farming_compost_bigbin_guild
+loc	33872	compost_bigbin_supercompost_16	skill_farming	compost_bin.loc	high	used by farming_compost_bigbin_guild
+loc	33873	compost_bigbin_supercompost_17	skill_farming	compost_bin.loc	high	used by farming_compost_bigbin_guild
+loc	33874	compost_bigbin_supercompost_18	skill_farming	compost_bin.loc	high	used by farming_compost_bigbin_guild
+loc	33875	compost_bigbin_supercompost_19	skill_farming	compost_bin.loc	high	used by farming_compost_bigbin_guild
+loc	33876	compost_bigbin_supercompost_20	skill_farming	compost_bin.loc	high	used by farming_compost_bigbin_guild
+loc	33877	compost_bigbin_supercompost_21	skill_farming	compost_bin.loc	high	used by farming_compost_bigbin_guild
+loc	33878	compost_bigbin_supercompost_22	skill_farming	compost_bin.loc	high	used by farming_compost_bigbin_guild
+loc	33879	compost_bigbin_supercompost_23	skill_farming	compost_bin.loc	high	used by farming_compost_bigbin_guild
+loc	33880	compost_bigbin_supercompost_24	skill_farming	compost_bin.loc	high	used by farming_compost_bigbin_guild
+loc	33881	compost_bigbin_supercompost_25	skill_farming	compost_bin.loc	high	used by farming_compost_bigbin_guild
+loc	33882	compost_bigbin_supercompost_26	skill_farming	compost_bin.loc	high	used by farming_compost_bigbin_guild
+loc	33883	compost_bigbin_supercompost_27	skill_farming	compost_bin.loc	high	used by farming_compost_bigbin_guild
+loc	33884	compost_bigbin_supercompost_28	skill_farming	compost_bin.loc	high	used by farming_compost_bigbin_guild
+loc	33885	compost_bigbin_supercompost_29	skill_farming	compost_bin.loc	high	used by farming_compost_bigbin_guild
+loc	33886	compost_bigbin_supercompost_30	skill_farming	compost_bin.loc	high	used by farming_compost_bigbin_guild
+obj	747	deathdaggerdone	quests/quest_legends	quest_legends.obj	high	LostCity legends; single script folder
+loc	33856	compost_bigbin_supercompost_ready	skill_farming	compost_bin.loc	high	used by farming_compost_bigbin_guild
+loc	33855	compost_bigbin_supercompost_rotting	skill_farming	compost_bin.loc	high	used by farming_compost_bigbin_guild
+loc	33825	compost_bigbin_supercompostable_01	skill_farming	compost_bin.loc	high	used by farming_compost_bigbin_guild
+loc	33826	compost_bigbin_supercompostable_02	skill_farming	compost_bin.loc	high	used by farming_compost_bigbin_guild
+loc	33827	compost_bigbin_supercompostable_03	skill_farming	compost_bin.loc	high	used by farming_compost_bigbin_guild
+loc	33828	compost_bigbin_supercompostable_04	skill_farming	compost_bin.loc	high	used by farming_compost_bigbin_guild
+loc	33829	compost_bigbin_supercompostable_05	skill_farming	compost_bin.loc	high	used by farming_compost_bigbin_guild
+loc	33830	compost_bigbin_supercompostable_06	skill_farming	compost_bin.loc	high	used by farming_compost_bigbin_guild
+loc	33831	compost_bigbin_supercompostable_07	skill_farming	compost_bin.loc	high	used by farming_compost_bigbin_guild
+loc	33832	compost_bigbin_supercompostable_08	skill_farming	compost_bin.loc	high	used by farming_compost_bigbin_guild
+loc	33833	compost_bigbin_supercompostable_09	skill_farming	compost_bin.loc	high	used by farming_compost_bigbin_guild
+loc	33834	compost_bigbin_supercompostable_10	skill_farming	compost_bin.loc	high	used by farming_compost_bigbin_guild
+loc	33835	compost_bigbin_supercompostable_11	skill_farming	compost_bin.loc	high	used by farming_compost_bigbin_guild
+loc	33836	compost_bigbin_supercompostable_12	skill_farming	compost_bin.loc	high	used by farming_compost_bigbin_guild
+loc	33837	compost_bigbin_supercompostable_13	skill_farming	compost_bin.loc	high	used by farming_compost_bigbin_guild
+loc	33838	compost_bigbin_supercompostable_14	skill_farming	compost_bin.loc	high	used by farming_compost_bigbin_guild
+loc	33839	compost_bigbin_supercompostable_15	skill_farming	compost_bin.loc	high	used by farming_compost_bigbin_guild
+loc	33840	compost_bigbin_supercompostable_16	skill_farming	compost_bin.loc	high	used by farming_compost_bigbin_guild
+loc	33841	compost_bigbin_supercompostable_17	skill_farming	compost_bin.loc	high	used by farming_compost_bigbin_guild
+loc	33842	compost_bigbin_supercompostable_18	skill_farming	compost_bin.loc	high	used by farming_compost_bigbin_guild
+loc	33843	compost_bigbin_supercompostable_19	skill_farming	compost_bin.loc	high	used by farming_compost_bigbin_guild
+loc	33844	compost_bigbin_supercompostable_20	skill_farming	compost_bin.loc	high	used by farming_compost_bigbin_guild
+loc	7860	limpwurt_1_diseased	skill_farming	flower_patch.loc	high	used by farming flower patches
+loc	33845	compost_bigbin_supercompostable_21	skill_farming	compost_bin.loc	high	used by farming_compost_bigbin_guild
+loc	33846	compost_bigbin_supercompostable_22	skill_farming	compost_bin.loc	high	used by farming_compost_bigbin_guild
+loc	33847	compost_bigbin_supercompostable_23	skill_farming	compost_bin.loc	high	used by farming_compost_bigbin_guild
+loc	33848	compost_bigbin_supercompostable_24	skill_farming	compost_bin.loc	high	used by farming_compost_bigbin_guild
+loc	33849	compost_bigbin_supercompostable_25	skill_farming	compost_bin.loc	high	used by farming_compost_bigbin_guild
+loc	33850	compost_bigbin_supercompostable_26	skill_farming	compost_bin.loc	high	used by farming_compost_bigbin_guild
+loc	33851	compost_bigbin_supercompostable_27	skill_farming	compost_bin.loc	high	used by farming_compost_bigbin_guild
+loc	33852	compost_bigbin_supercompostable_28	skill_farming	compost_bin.loc	high	used by farming_compost_bigbin_guild
+loc	33853	compost_bigbin_supercompostable_29	skill_farming	compost_bin.loc	high	used by farming_compost_bigbin_guild
+loc	33854	compost_bigbin_supercompostable_30	skill_farming	compost_bin.loc	high	used by farming_compost_bigbin_guild

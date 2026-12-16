@@ -45,12 +45,12 @@ enum	3962	enum_3962	stay	-	high	only unhomed struct/enum/pet owners
 enum	3963	enum_3963	stay	-	high	only unhomed struct/enum/pet owners
 enum	3978	enum_3978	stay	-	high	only unhomed struct/enum/pet owners
 enum	3979	enum_3979	stay	-	high	only unhomed struct/enum/pet owners
-enum	3981	enum_3981	interface_combat_achievements	configs/combat_achievements.enum	medium	single script folder hint
-enum	3982	enum_3982	interface_combat_achievements	configs/combat_achievements.enum	medium	single script folder hint
-enum	3983	enum_3983	interface_combat_achievements	configs/combat_achievements.enum	medium	single script folder hint
-enum	3984	enum_3984	interface_combat_achievements	configs/combat_achievements.enum	medium	single script folder hint
-enum	3985	enum_3985	interface_combat_achievements	configs/combat_achievements.enum	medium	single script folder hint
-enum	3986	enum_3986	interface_combat_achievements	configs/combat_achievements.enum	medium	single script folder hint
+enum	3981	enum_3981	interface_combat_achievements	combat_achievements.enum	medium	single script folder hint
+enum	3982	enum_3982	interface_combat_achievements	combat_achievements.enum	medium	single script folder hint
+enum	3983	enum_3983	interface_combat_achievements	combat_achievements.enum	medium	single script folder hint
+enum	3984	enum_3984	interface_combat_achievements	combat_achievements.enum	medium	single script folder hint
+enum	3985	enum_3985	interface_combat_achievements	combat_achievements.enum	medium	single script folder hint
+enum	3986	enum_3986	interface_combat_achievements	combat_achievements.enum	medium	single script folder hint
 enum	3991	enum_3991	stay	-	high	only unhomed struct/enum/pet owners
 enum	3992	enum_3992	stay	-	high	only unhomed struct/enum/pet owners
 enum	3993	enum_3993	stay	-	high	only unhomed struct/enum/pet owners
@@ -95,7 +95,7 @@ enum	4036	enum_4036	stay	-	high	only unhomed struct/enum/pet owners
 enum	4049	enum_4049	stay	-	high	only unhomed struct/enum/pet owners
 enum	4065	enum_4065	stay	-	high	only unhomed struct/enum/pet owners
 enum	4066	enum_4066	stay	-	high	only unhomed struct/enum/pet owners
-enum	4067	enum_4067	interface_chrome	configs/chrome.enum	medium	single script folder hint
+enum	4067	enum_4067	interface_chrome	chrome.enum	medium	single script folder hint
 enum	4069	enum_4069	stay	-	high	only unhomed struct/enum/pet owners
 enum	4071	enum_4071	stay	-	high	only unhomed struct/enum/pet owners
 enum	4072	enum_4072	stay	-	high	only unhomed struct/enum/pet owners
@@ -176,18 +176,18 @@ enum	4242	enum_4242	stay	-	high	only unhomed struct/enum/pet owners
 enum	4244	enum_4244	stay	-	high	only unhomed struct/enum/pet owners
 enum	4245	enum_4245	stay	-	high	only unhomed struct/enum/pet owners
 enum	4246	enum_4246	stay	-	high	only unhomed struct/enum/pet owners
-enum	4286	enum_4286	skill_runecraft	configs/runecraft.enum	high	follows owner hint
-enum	4287	enum_4287	skill_runecraft	configs/runecraft.enum	high	follows owner hint
-enum	4288	enum_4288	skill_runecraft	configs/runecraft.enum	high	follows owner hint
-enum	4289	enum_4289	skill_runecraft	configs/runecraft.enum	high	follows owner hint
-enum	4290	enum_4290	skill_runecraft	configs/runecraft.enum	high	follows owner hint
-enum	4291	enum_4291	skill_runecraft	configs/runecraft.enum	high	follows owner hint
-enum	4292	enum_4292	skill_runecraft	configs/runecraft.enum	high	follows owner hint
-enum	4293	enum_4293	skill_runecraft	configs/runecraft.enum	high	follows owner hint
-enum	4294	enum_4294	skill_runecraft	configs/runecraft.enum	high	follows owner hint
-enum	4295	enum_4295	skill_runecraft	configs/runecraft.enum	high	follows owner hint
-enum	4296	enum_4296	skill_runecraft	configs/runecraft.enum	high	follows owner hint
-enum	4297	enum_4297	skill_runecraft	configs/runecraft.enum	high	follows owner hint
+enum	4286	enum_4286	skill_runecraft	runecraft.enum	high	follows owner hint
+enum	4287	enum_4287	skill_runecraft	runecraft.enum	high	follows owner hint
+enum	4288	enum_4288	skill_runecraft	runecraft.enum	high	follows owner hint
+enum	4289	enum_4289	skill_runecraft	runecraft.enum	high	follows owner hint
+enum	4290	enum_4290	skill_runecraft	runecraft.enum	high	follows owner hint
+enum	4291	enum_4291	skill_runecraft	runecraft.enum	high	follows owner hint
+enum	4292	enum_4292	skill_runecraft	runecraft.enum	high	follows owner hint
+enum	4293	enum_4293	skill_runecraft	runecraft.enum	high	follows owner hint
+enum	4294	enum_4294	skill_runecraft	runecraft.enum	high	follows owner hint
+enum	4295	enum_4295	skill_runecraft	runecraft.enum	high	follows owner hint
+enum	4296	enum_4296	skill_runecraft	runecraft.enum	high	follows owner hint
+enum	4297	enum_4297	skill_runecraft	runecraft.enum	high	follows owner hint
 enum	4298	enum_4298	stay	-	high	only unhomed struct/enum/pet owners
 enum	4300	enum_4300	stay	-	high	only unhomed struct/enum/pet owners
 enum	4322	enum_4322	stay	-	high	only unhomed struct/enum/pet owners
@@ -234,9 +234,9 @@ enum	4362	enum_4362	stay	-	high	only unhomed struct/enum/pet owners
 enum	4363	enum_4363	stay	-	high	only unhomed struct/enum/pet owners
 enum	4364	enum_4364	stay	-	high	only unhomed struct/enum/pet owners
 enum	4369	enum_4369	stay	-	high	only unhomed struct/enum/pet owners
-enum	4373	enum_4373	quests/quest_sleepinggiants	configs/sleepinggiants.enum	high	single script folder hint
-enum	4374	enum_4374	quests/quest_sleepinggiants	configs/sleepinggiants.enum	high	single script folder hint
-enum	4375	enum_4375	quests/quest_sleepinggiants	configs/sleepinggiants.enum	high	single script folder hint
+enum	4373	enum_4373	quests/quest_sleepinggiants	sleepinggiants.enum	high	single script folder hint
+enum	4374	enum_4374	quests/quest_sleepinggiants	sleepinggiants.enum	high	single script folder hint
+enum	4375	enum_4375	quests/quest_sleepinggiants	sleepinggiants.enum	high	single script folder hint
 enum	4381	enum_4381	stay	-	high	only unhomed struct/enum/pet owners
 enum	4394	enum_4394	stay	-	high	only unhomed struct/enum/pet owners
 enum	4395	enum_4395	stay	-	high	only unhomed struct/enum/pet owners

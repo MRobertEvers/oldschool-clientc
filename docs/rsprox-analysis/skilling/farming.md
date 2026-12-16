@@ -1,7 +1,7 @@
 # Farming against the recordings
 
 > **Layout note (2026-12-15).** Parts of this page predate the current content layout: every
-> record is now authored whole in one home under `server/scripts/<rev>/<area or feature>/configs/`,
+> record is now authored whole in one home under `scripts/<area or feature>/<rev>/`,
 > named by `pack/<world>/<type>.packsources` (docs/PACK_REVCONFIG.md, "The content layout as it is").
 > Where it names a `configs/<rev>/all.<type>` export, a `*.generated.<type>` layer or a tracked
 > `_unpack`, read the record in its home; a server-only param is a `server_param=` line.
@@ -71,7 +71,7 @@ Every objbox in 324 cached transcripts (index 4300..4699) sends
   `farming_harvest.rs2` (`~farming_harvest_start/_next`, the thinning art),
   `farming_patch.rs2` (`~farming_planted_xp`), fruit picking.
 - `farming_transmit.rs2`: `[mapzoneexit]` on every farming square.
-- `interface_chat/configs/chat.constant`: `^objbox_zoom` 400.
+- `interface_chat/osrs243/chat.constant`: `^objbox_zoom` 400.
 - Engine: `p_oploc` that needs no walk does not re-arm the loc face (b65082090);
   scriptrun gained `api_drive.varbit_content` (the server's copy of an unsent
   varbit), so tests read the now-unsent carriers through `t.var.server`.
@@ -120,7 +120,7 @@ player stands on 3609,3522). Searched: `search loc` 7808/7836..7839/20117/
 27112/33762/34631/34920/50694, `search synth` 2428/2429/2436, `search
 message_game` "compost bin", "begun to rot", "You open/close the compost", and
 `farming_compost_bin\|compost_bin_` over every cached transcript: 1842 only.
-Rebuilt in `skill_farming/scripts/farming_compost.rs2`; test
+Rebuilt in `skill_farming/osrs243/farming_compost.rs2`; test
 `test/farming/compost_bin.lua` (47 rows; 24 of them fail on the old content).
 
 **The bin's art** (`farming_transmit_e` 4775, multiloc rung = value + 1, read off

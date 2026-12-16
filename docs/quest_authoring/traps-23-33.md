@@ -161,7 +161,7 @@ the quest's own 100-row route.
 
 A name-specific `[opnpc2,<npc>]` whose body ends in `p_opnpc(2)` (and does not `npc_changetype`
 first) re-queues the same binding and never swings: the same `hp no bar -> no bar` tell. The three
-Mage Arena battle mages did this (areas/area_mage_arena/scripts/battle_mage.rs2); they now end in
+Mage Arena battle mages did this (areas/area_mage_arena/osrs243/battle_mage.rs2); they now end in
 `@player_combat_start` / `@player_combat_start_ap` as LostCity battle_mage.rs2:1-22 does. The sweep
 (`tools/check_quest_combat_contract.py`) flags this shape too since seam30.
 
@@ -171,7 +171,7 @@ Beside it, the other latent shape a content reviewer should know: `.loc_find` DO
 secondary-writing find -- `[command,loc_find]` always writes the PRIMARY active loc, so a
 `.loc_find` + `.loc_change`/`.loc_anim` pair aborts the script with "requires an active entity the
 script does not have" and is dead code until something first reaches it (`flamtaer_temple.rs2` had
-one; `quest_regicide/scripts/regicide_bombcraft.rs2:228,239` still does).
+one; `quest_regicide/osrs243/regicide_bombcraft.rs2:228,239` still does).
 
 A second instance, Prying Times' `[opnpc2,sailing_charting_drink_crate_prying_times_effect_troll]`,
 is FIXED (OSRS-Content 3b41349334, `pryingtimes_locs.rs2:199-201` now ends
@@ -286,7 +286,7 @@ the table"); `-- ANY-OF: <step> <driven step> <reason>` -- a step any of several
 done another way: `<driven step>` is a PASS action row of this run (exact, or
 `<name>.<check>`/`<name>-<n>`) or a guide step graded DRIVEN, and the reason cites the `.rs2` line,
 map square or pinned wiki page saying any way serves (Mourning's End I's cookNaphtha on any range:
-`-- ANY-OF: cookNaphtha cookToxin ... skill_cooking/scripts/cooking.rs2:11`).
+`-- ANY-OF: cookNaphtha cookToxin ... skill_cooking/osrs243/cooking.rs2:11`).
 
 ### Refused markers; grading a proof copy
 

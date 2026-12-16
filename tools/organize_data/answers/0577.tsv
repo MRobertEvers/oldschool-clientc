@@ -1,257 +1,257 @@
 type	id	name	home_folder	home_file	confidence	reason
-seq	12700	lore_wyrm_ready	general	configs/summoning_familiar.seq	medium	lore familiar family; near general
-seq	12705	lore_wyrm_ready_timer	general	configs/summoning_familiar.seq	medium	lore familiar family; near general
-seq	12701	lore_wyrm_summon	general	configs/summoning_familiar.seq	medium	lore familiar family; near general
-seq	12699	lore_wyrm_walk	general	configs/summoning_familiar.seq	medium	lore familiar family; near general
-seq	11214	luc2_book_lever_back	quests/quest_whileguthixsleeps	configs/whileguthixsleeps.seq	high	luc2 stem; near whileguthixsleeps
-seq	11213	luc2_book_lever_out	quests/quest_whileguthixsleeps	configs/whileguthixsleeps.seq	high	luc2 stem; near whileguthixsleeps
-seq	11160	luc2_chasm_cutscene	quests/quest_whileguthixsleeps	configs/whileguthixsleeps.seq	high	luc2 stem; near whileguthixsleeps
-seq	11294	luc2_chasm_cutscene_player_light_spot_reverse	quests/quest_whileguthixsleeps	configs/whileguthixsleeps.seq	high	luc2 stem; near whileguthixsleeps
-seq	11295	luc2_chasm_cutscene_player_reverse	quests/quest_whileguthixsleeps	configs/whileguthixsleeps.seq	high	luc2 stem; near whileguthixsleeps
-seq	11161	luc2_chasm_cutscene_reverse	quests/quest_whileguthixsleeps	configs/whileguthixsleeps.seq	high	luc2 stem; near whileguthixsleeps
-seq	11316	luc2_church_roof_jump	quests/quest_whileguthixsleeps	configs/whileguthixsleeps.seq	high	luc2 stem; near whileguthixsleeps
-seq	11159	luc2_counter_snapdragon_seed	quests/quest_whileguthixsleeps	configs/whileguthixsleeps.seq	high	luc2 stem; near whileguthixsleeps
-seq	11380	luc2_four_armed_skeleton_attack	quests/quest_whileguthixsleeps	configs/whileguthixsleeps.seq	high	luc2 stem; near whileguthixsleeps
-seq	11372	luc2_four_armed_skeleton_break_out_of_ground	quests/quest_whileguthixsleeps	configs/whileguthixsleeps.seq	high	luc2 stem; near whileguthixsleeps
-seq	11377	luc2_four_armed_skeleton_defend	quests/quest_whileguthixsleeps	configs/whileguthixsleeps.seq	high	luc2 stem; near whileguthixsleeps
-seq	11378	luc2_four_armed_skeleton_ready	quests/quest_whileguthixsleeps	configs/whileguthixsleeps.seq	high	luc2 stem; near whileguthixsleeps
-seq	11379	luc2_four_armed_skeleton_walk	quests/quest_whileguthixsleeps	configs/whileguthixsleeps.seq	high	luc2 stem; near whileguthixsleeps
-seq	11247	luc2_hazelmere_seed_spot	quests/quest_whileguthixsleeps	configs/whileguthixsleeps.seq	high	luc2 stem; near whileguthixsleeps
-seq	11245	luc2_henge_door_opening	quests/quest_whileguthixsleeps	configs/whileguthixsleeps.seq	high	luc2 stem; near whileguthixsleeps
-seq	11177	luc2_herb_statue_defence	quests/quest_whileguthixsleeps	configs/whileguthixsleeps.seq	high	luc2 stem; near whileguthixsleeps
-seq	11198	luc2_herb_statue_hunting	quests/quest_whileguthixsleeps	configs/whileguthixsleeps.seq	high	luc2 stem; near whileguthixsleeps
-seq	11201	luc2_herb_statue_magic	quests/quest_whileguthixsleeps	configs/whileguthixsleeps.seq	high	luc2 stem; near whileguthixsleeps
-seq	11204	luc2_herb_statue_prayer	quests/quest_whileguthixsleeps	configs/whileguthixsleeps.seq	high	luc2 stem; near whileguthixsleeps
-seq	11174	luc2_herb_statue_strength	quests/quest_whileguthixsleeps	configs/whileguthixsleeps.seq	high	luc2 stem; near whileguthixsleeps
-seq	11313	luc2_human_axe_def_with_sound	quests/quest_whileguthixsleeps	configs/whileguthixsleeps.seq	high	luc2 stem; near whileguthixsleeps
-seq	11314	luc2_human_axe_hack_with_sound	quests/quest_whileguthixsleeps	configs/whileguthixsleeps.seq	high	luc2 stem; near whileguthixsleeps
-seq	11169	luc2_movario_ticker_stop	quests/quest_whileguthixsleeps	configs/whileguthixsleeps.seq	high	luc2 stem; near whileguthixsleeps
-seq	11310	luc2_player_henge_remove	quests/quest_whileguthixsleeps	configs/whileguthixsleeps.seq	high	luc2 stem; near whileguthixsleeps
-seq	11252	luc2_potion_tray_drop_spotanim_part_one	quests/quest_whileguthixsleeps	configs/whileguthixsleeps.seq	high	luc2 stem; near whileguthixsleeps
-seq	11253	luc2_potion_tray_drop_spotanim_part_two	quests/quest_whileguthixsleeps	configs/whileguthixsleeps.seq	high	luc2 stem; near whileguthixsleeps
-seq	11376	luc2_skeleton_attack	quests/quest_whileguthixsleeps	configs/whileguthixsleeps.seq	high	luc2 stem; near whileguthixsleeps
-seq	11371	luc2_skeleton_break_out_of_ground	quests/quest_whileguthixsleeps	configs/whileguthixsleeps.seq	high	luc2 stem; near whileguthixsleeps
-seq	11385	luc2_skeleton_death	quests/quest_whileguthixsleeps	configs/whileguthixsleeps.seq	high	luc2 stem; near whileguthixsleeps
-seq	11373	luc2_skeleton_defend	quests/quest_whileguthixsleeps	configs/whileguthixsleeps.seq	high	luc2 stem; near whileguthixsleeps
-seq	11374	luc2_skeleton_ready	quests/quest_whileguthixsleeps	configs/whileguthixsleeps.seq	high	luc2 stem; near whileguthixsleeps
-seq	11383	luc2_skeleton_unique_attack	quests/quest_whileguthixsleeps	configs/whileguthixsleeps.seq	high	luc2 stem; near whileguthixsleeps
-seq	11386	luc2_skeleton_unique_death	quests/quest_whileguthixsleeps	configs/whileguthixsleeps.seq	high	luc2 stem; near whileguthixsleeps
-seq	11384	luc2_skeleton_unique_defend	quests/quest_whileguthixsleeps	configs/whileguthixsleeps.seq	high	luc2 stem; near whileguthixsleeps
-seq	11381	luc2_skeleton_unique_ready	quests/quest_whileguthixsleeps	configs/whileguthixsleeps.seq	high	luc2 stem; near whileguthixsleeps
-seq	11382	luc2_skeleton_unique_walk	quests/quest_whileguthixsleeps	configs/whileguthixsleeps.seq	high	luc2 stem; near whileguthixsleeps
-seq	11375	luc2_skeleton_walk	quests/quest_whileguthixsleeps	configs/whileguthixsleeps.seq	high	luc2 stem; near whileguthixsleeps
-seq	11227	luc2_stone_of_jas_energy_forming	quests/quest_whileguthixsleeps	configs/whileguthixsleeps.seq	high	luc2 stem; near whileguthixsleeps
-seq	14537	luc2_undead_demon_shield_deplete_spot	quests/quest_whileguthixsleeps	configs/whileguthixsleeps.seq	medium	luc2 stem; near mixed
-seq	11404	luc2_undead_demon_summon_spotanim_prototype	quests/quest_whileguthixsleeps	configs/whileguthixsleeps.seq	medium	luc2 stem; near mixed
-seq	7083	sotd_special	skill_combat	configs/skill_combat.seq	medium	specwep script; staff of dead spec
-seq	1406	m_gorilla_guard_attack	quests/quest_mm	configs/mm.seq	medium	m_ monkey stem; near quest_mm
-seq	1396	m_monkey_attack_doublescimitar	quests/quest_mm	configs/mm.seq	medium	m_ monkey stem; near quest_mm
-seq	1397	m_monkey_block_doublescimitar	quests/quest_mm	configs/mm.seq	medium	m_ monkey stem; near quest_mm
-seq	1414	m_sapper_wallwipe	quests/quest_mm	configs/mm.seq	medium	m_ monkey stem; near quest_mm
-seq	9422	m_zombie_attack_move	minigames/minigame_toa	configs/toa.seq	low	near toa ids; m_ stem unclear
-seq	4138	macaroni_penguin_ready	areas/varrock	configs/varrock.seq	low	near varrock museum seqs
-seq	4139	macaroni_penguin_ready_shooing	areas/varrock	configs/varrock.seq	low	near varrock museum seqs
-seq	4140	macaroni_penguin_turn_ready	areas/varrock	configs/varrock.seq	low	near varrock museum seqs
-seq	4137	macaroni_penguin_walk	areas/varrock	configs/varrock.seq	low	near varrock museum seqs
-seq	3045	macro_sandwich_lady_attack	macro_sandwich_lady	configs/macro_sandwich_lady.seq	high	stem and near macro_sandwich_lady
-seq	3046	macro_sandwich_lady_death	macro_sandwich_lady	configs/macro_sandwich_lady.seq	high	stem and near macro_sandwich_lady
-seq	2304	macro_sandwich_lady_knockout	macro_sandwich_lady	configs/macro_sandwich_lady.seq	high	stem and near macro_sandwich_lady
-seq	3044	macro_sandwich_lady_parry	macro_sandwich_lady	configs/macro_sandwich_lady.seq	high	stem and near macro_sandwich_lady
-seq	13944	maggot_king_blood_ground_despawn	quests/quest_sinsofthefather	configs/sinsofthefather.seq	medium	spotanim user sinsofthefather
-seq	13942	maggot_king_blood_ground_hit	quests/quest_sinsofthefather	configs/sinsofthefather.seq	medium	spotanim user sinsofthefather
-seq	13943	maggot_king_blood_ground_idle	quests/quest_sinsofthefather	configs/sinsofthefather.seq	medium	spotanim user sinsofthefather
-seq	13940	maggot_king_blood_projectile_big	quests/quest_sinsofthefather	configs/sinsofthefather.seq	medium	spotanim user sinsofthefather
-seq	13941	maggot_king_blood_projectile_small	quests/quest_sinsofthefather	configs/sinsofthefather.seq	medium	spotanim user sinsofthefather
-seq	13925	maggot_king_meleeattack	quests/quest_sinsofthefather	configs/sinsofthefather.seq	low	family; near says bloodmoonrises
-seq	13933	maggot_king_rangeattack	quests/quest_sinsofthefather	configs/sinsofthefather.seq	low	family; near says bloodmoonrises
-seq	13922	maggot_king_screech	quests/quest_sinsofthefather	configs/sinsofthefather.seq	low	family; near says bloodmoonrises
-seq	9303	magic_spell_double_coil_impact_spotanim	quests/quest_landofthegoblins	configs/landofthegoblins.seq	low	near landofthegoblins; spotanim
-seq	182	magicaxe_walkbackwards	general	configs/magicaxe.seq	low	near general ids only
-seq	184	magicaxe_walkleft	general	configs/magicaxe.seq	low	near general ids only
-seq	183	magicaxe_walkright	general	configs/magicaxe.seq	low	near general ids only
-seq	3031	magictraining_door_open	minigames/minigame_mta	configs/mta.seq	medium	magictraining stem; mta near
-seq	7835	magictraining_pizazz_eyepop	minigames/minigame_mta	configs/mta.seq	medium	magictraining stem; mta near
-seq	446	magicwall	skill_magic	configs/skill_magic.seq	low	loc magicalshield; near mixed
-seq	9869	mahjarrat_attack_magic01	quests/quest_deserttreasureii	configs/deserttreasureii.seq	medium	set 01/03 near desert treasure ii
-seq	9878	mahjarrat_attack_magic02	quests/quest_arena	configs/arena.seq	low	set 02 near arena/general
-seq	9887	mahjarrat_attack_magic03	quests/quest_deserttreasureii	configs/deserttreasureii.seq	medium	set 01/03 near desert treasure ii
-seq	9895	mahjarrat_attack_magic04	quests/quest_arena	configs/arena.seq	low	set 04 near arena
-seq	10123	mahjarrat_attack_magic_05	quests/quest_whileguthixsleeps	configs/whileguthixsleeps.seq	low	set 05 near whileguthixsleeps
-seq	10144	mahjarrat_attack_magic06	quests/quest_deserttreasureii	configs/deserttreasureii.seq	medium	set 06 near desert treasure ii
-seq	9868	mahjarrat_attack_melee01	quests/quest_deserttreasureii	configs/deserttreasureii.seq	medium	set 01/03 near desert treasure ii
-seq	9877	mahjarrat_attack_melee02	quests/quest_arena	configs/arena.seq	low	set 02 near arena/general
-seq	9886	mahjarrat_attack_melee03	quests/quest_deserttreasureii	configs/deserttreasureii.seq	medium	set 01/03 near desert treasure ii
-seq	9898	mahjarrat_attack_melee_crush01	quests/quest_arena	configs/arena.seq	low	near arena ids
-seq	10124	mahjarrat_attack_melee_stab_01	quests/quest_whileguthixsleeps	configs/whileguthixsleeps.seq	low	near whileguthixsleeps
-seq	9870	mahjarrat_attack_summon01	quests/quest_deserttreasureii	configs/deserttreasureii.seq	medium	set 01/03 near desert treasure ii
-seq	9879	mahjarrat_attack_summon02	quests/quest_arena	configs/arena.seq	low	set 02 near arena/general
-seq	9888	mahjarrat_attack_summon03	quests/quest_deserttreasureii	configs/deserttreasureii.seq	medium	set 01/03 near desert treasure ii
-seq	9896	mahjarrat_attack_summon04	quests/quest_arena	configs/arena.seq	low	set 04 near arena
-seq	10145	mahjarrat_attack_summon_06	quests/quest_deserttreasureii	configs/deserttreasureii.seq	medium	set 06 near desert treasure ii
-seq	10161	mahjarrat_dwarf_appear_01	quests/quest_deserttreasureii	configs/deserttreasureii.seq	medium	near desert treasure ii; family
-seq	10162	mahjarrat_dwarf_appear_01_quick	quests/quest_deserttreasureii	configs/deserttreasureii.seq	medium	near desert treasure ii; family
-seq	10163	mahjarrat_dwarf_disappear_01	quests/quest_deserttreasureii	configs/deserttreasureii.seq	medium	near desert treasure ii; family
-seq	10164	mahjarrat_dwarf_disappear_01_quick	quests/quest_deserttreasureii	configs/deserttreasureii.seq	medium	near desert treasure ii; family
-seq	9909	mahjarrat_human_appear	quests/quest_whileguthixsleeps	configs/whileguthixsleeps.seq	low	near whileguthixsleeps/arena mixed
-seq	10158	mahjarrat_human_appear_02	quests/quest_deserttreasureii	configs/deserttreasureii.seq	medium	near desert treasure ii
-seq	10159	mahjarrat_human_appear_02_quick	quests/quest_deserttreasureii	configs/deserttreasureii.seq	medium	near desert treasure ii
-seq	10135	mahjarrat_human_appear_quick	quests/quest_deserttreasureii	configs/deserttreasureii.seq	medium	near desert treasure ii
-seq	9908	mahjarrat_human_disappear_01	quests/quest_whileguthixsleeps	configs/whileguthixsleeps.seq	low	near whileguthixsleeps/arena mixed
-seq	9911	mahjarrat_human_disappear_02	quests/quest_whileguthixsleeps	configs/whileguthixsleeps.seq	low	near whileguthixsleeps/arena mixed
-seq	10136	mahjarrat_human_disappear_03	quests/quest_deserttreasureii	configs/deserttreasureii.seq	medium	near desert treasure ii
-seq	10133	mahjarrat_human_disappear_01_noheld	quests/quest_deserttreasureii	configs/deserttreasureii.seq	medium	near desert treasure ii
-seq	10134	mahjarrat_human_disappear_01_noheld_quick	quests/quest_deserttreasureii	configs/deserttreasureii.seq	medium	near desert treasure ii
-seq	10132	mahjarrat_human_disappear_01_quick	quests/quest_deserttreasureii	configs/deserttreasureii.seq	medium	near desert treasure ii
-seq	10160	mahjarrat_human_disappear_02_quick	quests/quest_deserttreasureii	configs/deserttreasureii.seq	medium	near desert treasure ii
-seq	10155	mahjarrat_human_sliske_reveal	quests/quest_deserttreasureii	configs/deserttreasureii.seq	medium	near desert treasure ii; family
-seq	11418	mahjarrat_point05_end	quests/quest_whileguthixsleeps	configs/whileguthixsleeps.seq	medium	near whileguthixsleeps
-seq	11417	mahjarrat_point05_idle	quests/quest_whileguthixsleeps	configs/whileguthixsleeps.seq	medium	near whileguthixsleeps
-seq	11416	mahjarrat_point05_start	quests/quest_whileguthixsleeps	configs/whileguthixsleeps.seq	medium	near whileguthixsleeps
-seq	9906	mahjarrat_shapeshift_muspah_01	quests/quest_deserttreasureii	configs/deserttreasureii.seq	low	near mixed; muspah shapeshift
-seq	10156	mahjarrat_sliske_reveal	quests/quest_deserttreasureii	configs/deserttreasureii.seq	medium	near desert treasure ii; family
-seq	9871	mahjarrat_teleport_appear01	quests/quest_deserttreasureii	configs/deserttreasureii.seq	medium	set 01/03 near desert treasure ii
-seq	9889	mahjarrat_teleport_appear03	quests/quest_deserttreasureii	configs/deserttreasureii.seq	medium	set 01/03 near desert treasure ii
-seq	9899	mahjarrat_teleport_appear04	quests/quest_arena	configs/arena.seq	low	set 04 near arena
-seq	14777	dreadnoth_jump01	areas/area_guthixian_archive	configs/guthixian_archive.seq	high	tfa_dreadnoth script; family
-seq	10146	mahjarrat_teleport_appear06	quests/quest_deserttreasureii	configs/deserttreasureii.seq	medium	set 06 near desert treasure ii
-seq	9872	mahjarrat_teleport_disappear01	quests/quest_deserttreasureii	configs/deserttreasureii.seq	medium	set 01/03 near desert treasure ii
-seq	9890	mahjarrat_teleport_disappear03	quests/quest_deserttreasureii	configs/deserttreasureii.seq	medium	set 01/03 near desert treasure ii
-seq	10147	mahjarrat_teleport_disappear_06	quests/quest_deserttreasureii	configs/deserttreasureii.seq	medium	set 06 near desert treasure ii
-seq	10153	mahjarrat_teleport_item_end	quests/quest_deserttreasureii	configs/deserttreasureii.seq	medium	near desert treasure ii; family
-seq	10148	mahjarrat_teleport_item_idle_full	quests/quest_deserttreasureii	configs/deserttreasureii.seq	medium	near desert treasure ii; family
-seq	10149	mahjarrat_teleport_item_start	quests/quest_deserttreasureii	configs/deserttreasureii.seq	medium	near desert treasure ii; family
-seq	11777	mahjarrat_zemouregal_elias_bind_01	quests/quest_curseofarrav	configs/curseofarrav.seq	medium	near curseofarrav; Zemouregal
-seq	11778	mahjarrat_zemouregal_elias_bind_impactanim_01	quests/quest_curseofarrav	configs/curseofarrav.seq	medium	near curseofarrav; Zemouregal
-seq	11779	mahjarrat_zemouregal_elias_bind_impactanim_02	quests/quest_curseofarrav	configs/curseofarrav.seq	medium	near curseofarrav; Zemouregal
-seq	14399	maiden_spawn	quests/quest_bloodmoonrises	configs/bloodmoonrises.seq	medium	near bloodmoonrises ids
-seq	4189	mail_alert	quests/quest_corsaircurse	configs/corsaircurse.seq	low	near ids only
-seq	13743	mastery_ranged_max_hit_cap_venator_vfx	seasonal	configs/seasonal.seq	high	leagues_6 users; near seasonal
-seq	13742	mastery_ranged_max_hit_cap_vfx	seasonal	configs/seasonal.seq	high	leagues_6 users; near seasonal
-seq	13735	mastery_ui_scroll_putaway01	seasonal	configs/seasonal.seq	high	leagues_6 users; near seasonal
-seq	13733	mastery_ui_scroll_reading01	seasonal	configs/seasonal.seq	high	leagues_6 users; near seasonal
-seq	7121	max_cape_player_anim	general	configs/max_cape.seq	low	max cape; near mixed
-seq	7120	max_cape_spotanim	general	configs/max_cape.seq	low	max cape; near mixed
-seq	7122	max_get_up	general	configs/max_cape.seq	low	max cape; near mixed
-seq	14180	maxilla_beast_attack	quests/quest_sinsofthefather	configs/sinsofthefather.seq	medium	near sinsofthefather
-seq	14181	maxilla_beast_defend	quests/quest_sinsofthefather	configs/sinsofthefather.seq	medium	near sinsofthefather
-seq	3224	mcannon_e_turn_back	cannon	configs/cannon.seq	medium	cannon turn anims; cannon system
-seq	8922	mcannon_hammer_anim_imcando_hammer	quests/quest_mcannon	configs/mcannon.seq	high	mcannon stem; near quest_mcannon
-seq	3202	mcannon_interface_gun_attach_spring	quests/quest_mcannon	configs/mcannon.seq	high	mcannon stem; near quest_mcannon
-seq	5380	anma_chicken_evade	quests/quest_animalmagnetism	configs/animalmagnetism.seq	high	animalmagnetism script user
-seq	3196	mcannon_interface_gun_idle	quests/quest_mcannon	configs/mcannon.seq	high	mcannon stem; near quest_mcannon
-seq	3197	mcannon_interface_gun_idle_with_spring	quests/quest_mcannon	configs/mcannon.seq	high	mcannon stem; near quest_mcannon
-seq	3198	mcannon_interface_gun_safety_off_with_spring	quests/quest_mcannon	configs/mcannon.seq	high	mcannon stem; near quest_mcannon
-seq	3201	mcannon_interface_gun_safety_on	quests/quest_mcannon	configs/mcannon.seq	high	mcannon stem; near quest_mcannon
-seq	3199	mcannon_interface_gun_safety_on_with_spring	quests/quest_mcannon	configs/mcannon.seq	high	mcannon stem; near quest_mcannon
-seq	3203	mcannon_interface_gun_unattach_spring	quests/quest_mcannon	configs/mcannon.seq	high	mcannon stem; near quest_mcannon
-seq	3204	mcannon_interface_gun_work_without_spring	quests/quest_mcannon	configs/mcannon.seq	high	mcannon stem; near quest_mcannon
-seq	4156	mcannon_interface_safety_off_detaching_spring	quests/quest_mcannon	configs/mcannon.seq	high	mcannon stem; near quest_mcannon
-seq	3222	mcannon_n_turn_back	cannon	configs/cannon.seq	medium	cannon turn anims; cannon system
-seq	3223	mcannon_ne_turn_back	cannon	configs/cannon.seq	medium	cannon turn anims; cannon system
-seq	3229	mcannon_nw_turn_back	cannon	configs/cannon.seq	medium	cannon turn anims; cannon system
-seq	3226	mcannon_s_turn_back	cannon	configs/cannon.seq	medium	cannon turn anims; cannon system
-seq	3225	mcannon_se_turn_back	cannon	configs/cannon.seq	medium	cannon turn anims; cannon system
-seq	3227	mcannon_sw_turn_back	cannon	configs/cannon.seq	medium	cannon turn anims; cannon system
-seq	3228	mcannon_w_turn_back	cannon	configs/cannon.seq	medium	cannon turn anims; cannon system
-seq	13619	mercenary_shipwreck_depleted_to_full	sailing	configs/sailing.seq	high	near sailing seqs
-seq	13618	mercenary_shipwreck_full_to_depleted	sailing	configs/sailing.seq	high	near sailing seqs
-seq	13623	merchant_shipwreck_depleted_to_full	sailing	configs/sailing.seq	high	near sailing seqs
-seq	13622	merchant_shipwreck_full_to_depleted	sailing	configs/sailing.seq	high	near sailing seqs
-seq	13191	mermaid_dive	sailing	configs/sailing.seq	high	near sailing seqs
-seq	11086	milk_buffalo	quests/quest_perilousmoons	configs/perilousmoons.seq	low	near perilousmoons ids
-seq	13806	milk_orb_spawn	areas/area_guthixian_archive	configs/guthixian_archive.seq	medium	near guthixian_archive; cowboss vfx
-seq	8309	mimic_charge_ranged	minigames/game_trail	configs/game_trail.seq	medium	clue mimic; near game_trail
-seq	8308	mimic_melee	minigames/game_trail	configs/game_trail.seq	medium	clue mimic; near game_trail
-seq	2138	mini_statue_explodes	quests/quest_giantdwarf	configs/giantdwarf.seq	medium	keldagrim_boatcrash interface; giantdwarf
-seq	1262	mist_disappear	general	configs/mist.seq	low	used by two quests
-seq	10407	misty_long	quests/quest_deserttreasureii	configs/deserttreasureii.seq	medium	near desert treasure ii; spotanim
-seq	4350	mixing_dyes_blue+yellow	areas/draynor	configs/draynor.seq	low	Aggie dyes; near draynor
-seq	4348	mixing_dyes_red+blue	areas/draynor	configs/draynor.seq	low	Aggie dyes; near draynor
-seq	4349	mixing_dyes_red+yellow	areas/draynor	configs/draynor.seq	low	Aggie dyes; near draynor
-seq	8600	nightmare_attack_infection	bosses/boss_nightmare	configs/nightmare.seq	high	nightmare stem and near
-seq	11326	luc2_hazelmere_telescope_ready	quests/quest_whileguthixsleeps	configs/whileguthixsleeps.seq	high	luc2 stem; near whileguthixsleeps
-seq	6019	molanisk_creature_on_wall_jump_east	npc	configs/molanisk.seq	low	molanisk slayer creature; near npc
-seq	6021	molanisk_creature_on_wall_jump_north	npc	configs/molanisk.seq	low	molanisk slayer creature; near npc
-seq	6022	molanisk_creature_on_wall_jump_south	npc	configs/molanisk.seq	low	molanisk slayer creature; near npc
-seq	6020	molanisk_creature_on_wall_jump_west	npc	configs/molanisk.seq	low	molanisk slayer creature; near npc
-seq	6015	molanisk_creature_on_wall_look_east	npc	configs/molanisk.seq	low	molanisk slayer creature; near npc
-seq	6017	molanisk_creature_on_wall_look_north	npc	configs/molanisk.seq	low	molanisk slayer creature; near npc
-seq	6018	molanisk_creature_on_wall_look_south	npc	configs/molanisk.seq	low	molanisk slayer creature; near npc
-seq	6016	molanisk_creature_on_wall_look_west	npc	configs/molanisk.seq	low	molanisk slayer creature; near npc
-seq	6083	molanisk_player_ring_bell	npc	configs/molanisk.seq	low	molanisk slayer creature; near npc
-seq	3320	mole_mud_splat_interface	bosses/boss_giantmole	configs/giantmole.seq	high	giantmole near seqs
-seq	6081	monalisk_giant_cave_bug_death	quests/quest_deathtothedorgeshuun	configs/deathtothedorgeshuun.seq	low	near dorgeshuun; cave bug
-seq	6009	monalisk_giant_cave_bug_explode	quests/quest_deathtothedorgeshuun	configs/deathtothedorgeshuun.seq	low	near dorgeshuun; cave bug
-seq	3510	monkey_chathead_nodding_yes_1	general	configs/monkey.seq	low	monkey stem; near general
-seq	3512	monkey_chathead_nodding_yes_2	general	configs/monkey.seq	low	monkey stem; near general
-seq	3513	monkey_chathead_nodding_yes_3	general	configs/monkey.seq	low	monkey stem; near general
-seq	3514	monkey_chathead_nodding_yes_4	general	configs/monkey.seq	low	monkey stem; near general
-seq	3515	monkey_chathead_shake_no_1	general	configs/monkey.seq	low	monkey stem; near general
-seq	3516	monkey_chathead_shake_no_2	general	configs/monkey.seq	low	monkey stem; near general
-seq	3517	monkey_chathead_shake_no_3	general	configs/monkey.seq	low	monkey stem; near general
-seq	3518	monkey_chathead_shake_no_4	general	configs/monkey.seq	low	monkey stem; near general
-seq	231	monkey_cow_dismount	general	configs/monkey.seq	low	monkey stem; near general
-seq	230	monkey_cow_mount	general	configs/monkey.seq	low	monkey stem; near general
-seq	4643	monkey_human_dismount	general	configs/monkey.seq	low	monkey stem; near general
-seq	4641	monkey_human_mount	general	configs/monkey.seq	low	monkey stem; near general
-seq	4632	monkey_sheep_dismount	general	configs/monkey.seq	low	monkey stem; near general
-seq	491	monkey_sheep_mount	general	configs/monkey.seq	low	monkey stem; near general
-seq	4640	monkey_unicorn_dismount	general	configs/monkey.seq	low	monkey stem; near general
-seq	4639	monkey_unicorn_mount	general	configs/monkey.seq	low	monkey stem; near general
-seq	4378	moonclan_staff_cast	quests/quest_lunardiplomacy	configs/lunardiplomacy.seq	medium	near lunardiplomacy
-seq	11066	moss_lizard_trapped	skill_hunter	configs/skill_hunter.seq	medium	trapped lizard; near hunter
-seq	6759	mounted_terrorbird_gnome_hands_over_food	quests/quest_chompybird	configs/chompybird.seq	low	near chompybird; terrorbird family
-seq	6794	mounted_terrorbird_ready_extra	quests/quest_tree	configs/tree.seq	medium	near quest_tree
-seq	6795	mounted_terrorbird_ready_timer	quests/quest_tree	configs/tree.seq	medium	near quest_tree
-seq	6797	mounted_terrorbird_ready_timer_1x1	quests/quest_tree	configs/tree.seq	medium	near quest_tree
-seq	2748	mourning_light_glow2	quests/quest_mourningsendpartii	configs/mourningsendpartii.seq	medium	mourning stem; family partii
-seq	2332	mourning_player_tickle	quests/quest_mourningsendpartii	configs/mourningsendpartii.seq	medium	mourning stem; family partii
-seq	2734	mourning_temple_lever	quests/quest_mourningsendpartii	configs/mourningsendpartii.seq	medium	mourning stem; family partii
-seq	2693	mousetoy_ready	quests/quest_atailoftwocats	configs/atailoftwocats.seq	medium	near atailoftwocats
-seq	2692	mousetoy_walk	quests/quest_atailoftwocats	configs/atailoftwocats.seq	medium	near atailoftwocats
-seq	5564	mummy_update_ash_breakup	minigames/minigame_pyramidplunder	configs/pyramidplunder.seq	medium	mummy locs; near pyramidplunder
-seq	5561	mummy_update_emerge_east	minigames/minigame_pyramidplunder	configs/pyramidplunder.seq	medium	mummy locs; near pyramidplunder
-seq	5559	mummy_update_emerge_north	minigames/minigame_pyramidplunder	configs/pyramidplunder.seq	medium	mummy locs; near pyramidplunder
-seq	5560	mummy_update_emerge_south	minigames/minigame_pyramidplunder	configs/pyramidplunder.seq	medium	mummy locs; near pyramidplunder
-seq	5562	mummy_update_emerge_west	minigames/minigame_pyramidplunder	configs/pyramidplunder.seq	medium	mummy locs; near pyramidplunder
-seq	4290	mushroom_spin_q1	quests/quest_imp	configs/imp.seq	low	near quest_imp ids
-seq	4291	mushroom_spin_q2	quests/quest_imp	configs/imp.seq	low	near quest_imp ids
-seq	4292	mushroom_spin_q3	quests/quest_imp	configs/imp.seq	low	near quest_imp ids
-seq	4293	mushroom_spin_q4	quests/quest_imp	configs/imp.seq	low	near quest_imp ids
-seq	4294	mushroom_spin_q1_anti	quests/quest_imp	configs/imp.seq	low	near quest_imp ids
-seq	4295	mushroom_spin_q2_anti	quests/quest_imp	configs/imp.seq	low	near quest_imp ids
-seq	4296	mushroom_spin_q3_anti	quests/quest_imp	configs/imp.seq	low	near quest_imp ids
-seq	4297	mushroom_spin_q4_anti	quests/quest_imp	configs/imp.seq	low	near quest_imp ids
-seq	12348	nature_ent01_trail01_active_despawn	minigames/minigame_ent_totems	configs/ent_totems.seq	medium	ent stem; near ent_totems
-seq	12346	nature_ent01_trail01_active_idle	minigames/minigame_ent_totems	configs/ent_totems.seq	medium	ent stem; near ent_totems
-seq	12347	nature_ent01_trail01_inactive_despawn	minigames/minigame_ent_totems	configs/ent_totems.seq	medium	ent stem; near ent_totems
-seq	12345	nature_ent01_trail01_inactive_spawn_to_idle	minigames/minigame_ent_totems	configs/ent_totems.seq	medium	ent stem; near ent_totems
-seq	12343	nature_ent01_trail01_spawn	minigames/minigame_ent_totems	configs/ent_totems.seq	medium	ent stem; near ent_totems
-seq	3461	100_ogre_arrow	quests/quest_recipefordisaster	configs/recipefordisaster.seq	medium	near recipefordisaster; ogre arrow
-seq	7981	nature_staff_make	general	configs/nature_staff.seq	low	near mixed
-seq	3830	neckpoisen	quests/quest_soulsbane	configs/soulsbane.seq	medium	near soulsbane
-seq	3831	neckrange	quests/quest_soulsbane	configs/soulsbane.seq	medium	near soulsbane
-seq	7104	nexus_floor_beat_2	bosses/boss_abyssal_sire	configs/abyssal_sire.seq	high	family nexus_floor_beat; sire
-seq	9173	ngs_special_player_iteration	skill_combat	configs/skill_combat.seq	medium	special attack iteration; near combat
-seq	9174	ngs_special_spotanim_iteration	skill_combat	configs/skill_combat.seq	medium	special attack iteration; near combat
-seq	13228	npc_albatross_flying_idle_01	sailing	configs/sailing.seq	low	near sailing/kraken
-seq	10403	npc_ancient_guardian01_zaros01_attack_melee02	quests/quest_deserttreasureii	configs/deserttreasureii.seq	high	family and near desert treasure ii
-seq	10405	npc_ancient_guardian01_zaros01_awaken01	quests/quest_deserttreasureii	configs/deserttreasureii.seq	high	family and near desert treasure ii
-seq	10406	npc_ancient_guardian01_zaros01_inactive01	quests/quest_deserttreasureii	configs/deserttreasureii.seq	high	family and near desert treasure ii
-seq	10400	npc_ancient_guardian01_zaros01_walk02	quests/quest_deserttreasureii	configs/deserttreasureii.seq	high	family and near desert treasure ii
-seq	11493	npc_araxxor_01_acid_cannon_01	bosses/boss_araxxor	configs/araxxor.seq	high	araxxor stem and near
-seq	11477	npc_araxxor_01_attack_acid_leak_01	bosses/boss_araxxor	configs/araxxor.seq	high	araxxor stem and near
-seq	11478	npc_araxxor_01_attack_acid_spray_01	bosses/boss_araxxor	configs/araxxor.seq	high	araxxor stem and near
-seq	11480	npc_araxxor_01_attack_melee_01	bosses/boss_araxxor	configs/araxxor.seq	high	araxxor stem and near
-seq	11487	npc_araxxor_01_attack_melee_enraged_01	bosses/boss_araxxor	configs/araxxor.seq	high	araxxor stem and near
-seq	11476	npc_araxxor_01_attack_ranged_01	bosses/boss_araxxor	configs/araxxor.seq	high	araxxor stem and near
-seq	11483	npc_araxxor_01_attack_slow_melee_01	bosses/boss_araxxor	configs/araxxor.seq	high	araxxor stem and near
-seq	11484	npc_araxxor_01_attack_slow_ranged_01	bosses/boss_araxxor	configs/araxxor.seq	high	araxxor stem and near
-seq	11486	npc_araxxor_01_death_loot_01	bosses/boss_araxxor	configs/araxxor.seq	high	araxxor stem and near
-seq	11488	npc_araxxor_01_enrage_transition_01	bosses/boss_araxxor	configs/araxxor.seq	high	araxxor stem and near
-seq	11489	npc_araxxor_01_enrage_transition_02	bosses/boss_araxxor	configs/araxxor.seq	high	araxxor stem and near
-seq	11475	npc_araxxor_01_run_01	bosses/boss_araxxor	configs/araxxor.seq	high	araxxor stem and near
-seq	11482	npc_araxxor_01_spawn_01	bosses/boss_araxxor	configs/araxxor.seq	high	araxxor stem and near
-seq	11497	npc_araxyte02_attack	bosses/boss_araxxor	configs/araxxor.seq	high	araxxor stem and near
-seq	11502	npc_araxyte02_death	bosses/boss_araxxor	configs/araxxor.seq	high	araxxor stem and near
-seq	11503	npc_araxyte02_hatch	bosses/boss_araxxor	configs/araxxor.seq	high	araxxor stem and near
+seq	12700	lore_wyrm_ready	general	summoning_familiar.seq	medium	lore familiar family; near general
+seq	12705	lore_wyrm_ready_timer	general	summoning_familiar.seq	medium	lore familiar family; near general
+seq	12701	lore_wyrm_summon	general	summoning_familiar.seq	medium	lore familiar family; near general
+seq	12699	lore_wyrm_walk	general	summoning_familiar.seq	medium	lore familiar family; near general
+seq	11214	luc2_book_lever_back	quests/quest_whileguthixsleeps	whileguthixsleeps.seq	high	luc2 stem; near whileguthixsleeps
+seq	11213	luc2_book_lever_out	quests/quest_whileguthixsleeps	whileguthixsleeps.seq	high	luc2 stem; near whileguthixsleeps
+seq	11160	luc2_chasm_cutscene	quests/quest_whileguthixsleeps	whileguthixsleeps.seq	high	luc2 stem; near whileguthixsleeps
+seq	11294	luc2_chasm_cutscene_player_light_spot_reverse	quests/quest_whileguthixsleeps	whileguthixsleeps.seq	high	luc2 stem; near whileguthixsleeps
+seq	11295	luc2_chasm_cutscene_player_reverse	quests/quest_whileguthixsleeps	whileguthixsleeps.seq	high	luc2 stem; near whileguthixsleeps
+seq	11161	luc2_chasm_cutscene_reverse	quests/quest_whileguthixsleeps	whileguthixsleeps.seq	high	luc2 stem; near whileguthixsleeps
+seq	11316	luc2_church_roof_jump	quests/quest_whileguthixsleeps	whileguthixsleeps.seq	high	luc2 stem; near whileguthixsleeps
+seq	11159	luc2_counter_snapdragon_seed	quests/quest_whileguthixsleeps	whileguthixsleeps.seq	high	luc2 stem; near whileguthixsleeps
+seq	11380	luc2_four_armed_skeleton_attack	quests/quest_whileguthixsleeps	whileguthixsleeps.seq	high	luc2 stem; near whileguthixsleeps
+seq	11372	luc2_four_armed_skeleton_break_out_of_ground	quests/quest_whileguthixsleeps	whileguthixsleeps.seq	high	luc2 stem; near whileguthixsleeps
+seq	11377	luc2_four_armed_skeleton_defend	quests/quest_whileguthixsleeps	whileguthixsleeps.seq	high	luc2 stem; near whileguthixsleeps
+seq	11378	luc2_four_armed_skeleton_ready	quests/quest_whileguthixsleeps	whileguthixsleeps.seq	high	luc2 stem; near whileguthixsleeps
+seq	11379	luc2_four_armed_skeleton_walk	quests/quest_whileguthixsleeps	whileguthixsleeps.seq	high	luc2 stem; near whileguthixsleeps
+seq	11247	luc2_hazelmere_seed_spot	quests/quest_whileguthixsleeps	whileguthixsleeps.seq	high	luc2 stem; near whileguthixsleeps
+seq	11245	luc2_henge_door_opening	quests/quest_whileguthixsleeps	whileguthixsleeps.seq	high	luc2 stem; near whileguthixsleeps
+seq	11177	luc2_herb_statue_defence	quests/quest_whileguthixsleeps	whileguthixsleeps.seq	high	luc2 stem; near whileguthixsleeps
+seq	11198	luc2_herb_statue_hunting	quests/quest_whileguthixsleeps	whileguthixsleeps.seq	high	luc2 stem; near whileguthixsleeps
+seq	11201	luc2_herb_statue_magic	quests/quest_whileguthixsleeps	whileguthixsleeps.seq	high	luc2 stem; near whileguthixsleeps
+seq	11204	luc2_herb_statue_prayer	quests/quest_whileguthixsleeps	whileguthixsleeps.seq	high	luc2 stem; near whileguthixsleeps
+seq	11174	luc2_herb_statue_strength	quests/quest_whileguthixsleeps	whileguthixsleeps.seq	high	luc2 stem; near whileguthixsleeps
+seq	11313	luc2_human_axe_def_with_sound	quests/quest_whileguthixsleeps	whileguthixsleeps.seq	high	luc2 stem; near whileguthixsleeps
+seq	11314	luc2_human_axe_hack_with_sound	quests/quest_whileguthixsleeps	whileguthixsleeps.seq	high	luc2 stem; near whileguthixsleeps
+seq	11169	luc2_movario_ticker_stop	quests/quest_whileguthixsleeps	whileguthixsleeps.seq	high	luc2 stem; near whileguthixsleeps
+seq	11310	luc2_player_henge_remove	quests/quest_whileguthixsleeps	whileguthixsleeps.seq	high	luc2 stem; near whileguthixsleeps
+seq	11252	luc2_potion_tray_drop_spotanim_part_one	quests/quest_whileguthixsleeps	whileguthixsleeps.seq	high	luc2 stem; near whileguthixsleeps
+seq	11253	luc2_potion_tray_drop_spotanim_part_two	quests/quest_whileguthixsleeps	whileguthixsleeps.seq	high	luc2 stem; near whileguthixsleeps
+seq	11376	luc2_skeleton_attack	quests/quest_whileguthixsleeps	whileguthixsleeps.seq	high	luc2 stem; near whileguthixsleeps
+seq	11371	luc2_skeleton_break_out_of_ground	quests/quest_whileguthixsleeps	whileguthixsleeps.seq	high	luc2 stem; near whileguthixsleeps
+seq	11385	luc2_skeleton_death	quests/quest_whileguthixsleeps	whileguthixsleeps.seq	high	luc2 stem; near whileguthixsleeps
+seq	11373	luc2_skeleton_defend	quests/quest_whileguthixsleeps	whileguthixsleeps.seq	high	luc2 stem; near whileguthixsleeps
+seq	11374	luc2_skeleton_ready	quests/quest_whileguthixsleeps	whileguthixsleeps.seq	high	luc2 stem; near whileguthixsleeps
+seq	11383	luc2_skeleton_unique_attack	quests/quest_whileguthixsleeps	whileguthixsleeps.seq	high	luc2 stem; near whileguthixsleeps
+seq	11386	luc2_skeleton_unique_death	quests/quest_whileguthixsleeps	whileguthixsleeps.seq	high	luc2 stem; near whileguthixsleeps
+seq	11384	luc2_skeleton_unique_defend	quests/quest_whileguthixsleeps	whileguthixsleeps.seq	high	luc2 stem; near whileguthixsleeps
+seq	11381	luc2_skeleton_unique_ready	quests/quest_whileguthixsleeps	whileguthixsleeps.seq	high	luc2 stem; near whileguthixsleeps
+seq	11382	luc2_skeleton_unique_walk	quests/quest_whileguthixsleeps	whileguthixsleeps.seq	high	luc2 stem; near whileguthixsleeps
+seq	11375	luc2_skeleton_walk	quests/quest_whileguthixsleeps	whileguthixsleeps.seq	high	luc2 stem; near whileguthixsleeps
+seq	11227	luc2_stone_of_jas_energy_forming	quests/quest_whileguthixsleeps	whileguthixsleeps.seq	high	luc2 stem; near whileguthixsleeps
+seq	14537	luc2_undead_demon_shield_deplete_spot	quests/quest_whileguthixsleeps	whileguthixsleeps.seq	medium	luc2 stem; near mixed
+seq	11404	luc2_undead_demon_summon_spotanim_prototype	quests/quest_whileguthixsleeps	whileguthixsleeps.seq	medium	luc2 stem; near mixed
+seq	7083	sotd_special	skill_combat	skill_combat.seq	medium	specwep script; staff of dead spec
+seq	1406	m_gorilla_guard_attack	quests/quest_mm	mm.seq	medium	m_ monkey stem; near quest_mm
+seq	1396	m_monkey_attack_doublescimitar	quests/quest_mm	mm.seq	medium	m_ monkey stem; near quest_mm
+seq	1397	m_monkey_block_doublescimitar	quests/quest_mm	mm.seq	medium	m_ monkey stem; near quest_mm
+seq	1414	m_sapper_wallwipe	quests/quest_mm	mm.seq	medium	m_ monkey stem; near quest_mm
+seq	9422	m_zombie_attack_move	minigames/minigame_toa	toa.seq	low	near toa ids; m_ stem unclear
+seq	4138	macaroni_penguin_ready	areas/varrock	varrock.seq	low	near varrock museum seqs
+seq	4139	macaroni_penguin_ready_shooing	areas/varrock	varrock.seq	low	near varrock museum seqs
+seq	4140	macaroni_penguin_turn_ready	areas/varrock	varrock.seq	low	near varrock museum seqs
+seq	4137	macaroni_penguin_walk	areas/varrock	varrock.seq	low	near varrock museum seqs
+seq	3045	macro_sandwich_lady_attack	macro_sandwich_lady	macro_sandwich_lady.seq	high	stem and near macro_sandwich_lady
+seq	3046	macro_sandwich_lady_death	macro_sandwich_lady	macro_sandwich_lady.seq	high	stem and near macro_sandwich_lady
+seq	2304	macro_sandwich_lady_knockout	macro_sandwich_lady	macro_sandwich_lady.seq	high	stem and near macro_sandwich_lady
+seq	3044	macro_sandwich_lady_parry	macro_sandwich_lady	macro_sandwich_lady.seq	high	stem and near macro_sandwich_lady
+seq	13944	maggot_king_blood_ground_despawn	quests/quest_sinsofthefather	sinsofthefather.seq	medium	spotanim user sinsofthefather
+seq	13942	maggot_king_blood_ground_hit	quests/quest_sinsofthefather	sinsofthefather.seq	medium	spotanim user sinsofthefather
+seq	13943	maggot_king_blood_ground_idle	quests/quest_sinsofthefather	sinsofthefather.seq	medium	spotanim user sinsofthefather
+seq	13940	maggot_king_blood_projectile_big	quests/quest_sinsofthefather	sinsofthefather.seq	medium	spotanim user sinsofthefather
+seq	13941	maggot_king_blood_projectile_small	quests/quest_sinsofthefather	sinsofthefather.seq	medium	spotanim user sinsofthefather
+seq	13925	maggot_king_meleeattack	quests/quest_sinsofthefather	sinsofthefather.seq	low	family; near says bloodmoonrises
+seq	13933	maggot_king_rangeattack	quests/quest_sinsofthefather	sinsofthefather.seq	low	family; near says bloodmoonrises
+seq	13922	maggot_king_screech	quests/quest_sinsofthefather	sinsofthefather.seq	low	family; near says bloodmoonrises
+seq	9303	magic_spell_double_coil_impact_spotanim	quests/quest_landofthegoblins	landofthegoblins.seq	low	near landofthegoblins; spotanim
+seq	182	magicaxe_walkbackwards	general	magicaxe.seq	low	near general ids only
+seq	184	magicaxe_walkleft	general	magicaxe.seq	low	near general ids only
+seq	183	magicaxe_walkright	general	magicaxe.seq	low	near general ids only
+seq	3031	magictraining_door_open	minigames/minigame_mta	mta.seq	medium	magictraining stem; mta near
+seq	7835	magictraining_pizazz_eyepop	minigames/minigame_mta	mta.seq	medium	magictraining stem; mta near
+seq	446	magicwall	skill_magic	skill_magic.seq	low	loc magicalshield; near mixed
+seq	9869	mahjarrat_attack_magic01	quests/quest_deserttreasureii	deserttreasureii.seq	medium	set 01/03 near desert treasure ii
+seq	9878	mahjarrat_attack_magic02	quests/quest_arena	arena.seq	low	set 02 near arena/general
+seq	9887	mahjarrat_attack_magic03	quests/quest_deserttreasureii	deserttreasureii.seq	medium	set 01/03 near desert treasure ii
+seq	9895	mahjarrat_attack_magic04	quests/quest_arena	arena.seq	low	set 04 near arena
+seq	10123	mahjarrat_attack_magic_05	quests/quest_whileguthixsleeps	whileguthixsleeps.seq	low	set 05 near whileguthixsleeps
+seq	10144	mahjarrat_attack_magic06	quests/quest_deserttreasureii	deserttreasureii.seq	medium	set 06 near desert treasure ii
+seq	9868	mahjarrat_attack_melee01	quests/quest_deserttreasureii	deserttreasureii.seq	medium	set 01/03 near desert treasure ii
+seq	9877	mahjarrat_attack_melee02	quests/quest_arena	arena.seq	low	set 02 near arena/general
+seq	9886	mahjarrat_attack_melee03	quests/quest_deserttreasureii	deserttreasureii.seq	medium	set 01/03 near desert treasure ii
+seq	9898	mahjarrat_attack_melee_crush01	quests/quest_arena	arena.seq	low	near arena ids
+seq	10124	mahjarrat_attack_melee_stab_01	quests/quest_whileguthixsleeps	whileguthixsleeps.seq	low	near whileguthixsleeps
+seq	9870	mahjarrat_attack_summon01	quests/quest_deserttreasureii	deserttreasureii.seq	medium	set 01/03 near desert treasure ii
+seq	9879	mahjarrat_attack_summon02	quests/quest_arena	arena.seq	low	set 02 near arena/general
+seq	9888	mahjarrat_attack_summon03	quests/quest_deserttreasureii	deserttreasureii.seq	medium	set 01/03 near desert treasure ii
+seq	9896	mahjarrat_attack_summon04	quests/quest_arena	arena.seq	low	set 04 near arena
+seq	10145	mahjarrat_attack_summon_06	quests/quest_deserttreasureii	deserttreasureii.seq	medium	set 06 near desert treasure ii
+seq	10161	mahjarrat_dwarf_appear_01	quests/quest_deserttreasureii	deserttreasureii.seq	medium	near desert treasure ii; family
+seq	10162	mahjarrat_dwarf_appear_01_quick	quests/quest_deserttreasureii	deserttreasureii.seq	medium	near desert treasure ii; family
+seq	10163	mahjarrat_dwarf_disappear_01	quests/quest_deserttreasureii	deserttreasureii.seq	medium	near desert treasure ii; family
+seq	10164	mahjarrat_dwarf_disappear_01_quick	quests/quest_deserttreasureii	deserttreasureii.seq	medium	near desert treasure ii; family
+seq	9909	mahjarrat_human_appear	quests/quest_whileguthixsleeps	whileguthixsleeps.seq	low	near whileguthixsleeps/arena mixed
+seq	10158	mahjarrat_human_appear_02	quests/quest_deserttreasureii	deserttreasureii.seq	medium	near desert treasure ii
+seq	10159	mahjarrat_human_appear_02_quick	quests/quest_deserttreasureii	deserttreasureii.seq	medium	near desert treasure ii
+seq	10135	mahjarrat_human_appear_quick	quests/quest_deserttreasureii	deserttreasureii.seq	medium	near desert treasure ii
+seq	9908	mahjarrat_human_disappear_01	quests/quest_whileguthixsleeps	whileguthixsleeps.seq	low	near whileguthixsleeps/arena mixed
+seq	9911	mahjarrat_human_disappear_02	quests/quest_whileguthixsleeps	whileguthixsleeps.seq	low	near whileguthixsleeps/arena mixed
+seq	10136	mahjarrat_human_disappear_03	quests/quest_deserttreasureii	deserttreasureii.seq	medium	near desert treasure ii
+seq	10133	mahjarrat_human_disappear_01_noheld	quests/quest_deserttreasureii	deserttreasureii.seq	medium	near desert treasure ii
+seq	10134	mahjarrat_human_disappear_01_noheld_quick	quests/quest_deserttreasureii	deserttreasureii.seq	medium	near desert treasure ii
+seq	10132	mahjarrat_human_disappear_01_quick	quests/quest_deserttreasureii	deserttreasureii.seq	medium	near desert treasure ii
+seq	10160	mahjarrat_human_disappear_02_quick	quests/quest_deserttreasureii	deserttreasureii.seq	medium	near desert treasure ii
+seq	10155	mahjarrat_human_sliske_reveal	quests/quest_deserttreasureii	deserttreasureii.seq	medium	near desert treasure ii; family
+seq	11418	mahjarrat_point05_end	quests/quest_whileguthixsleeps	whileguthixsleeps.seq	medium	near whileguthixsleeps
+seq	11417	mahjarrat_point05_idle	quests/quest_whileguthixsleeps	whileguthixsleeps.seq	medium	near whileguthixsleeps
+seq	11416	mahjarrat_point05_start	quests/quest_whileguthixsleeps	whileguthixsleeps.seq	medium	near whileguthixsleeps
+seq	9906	mahjarrat_shapeshift_muspah_01	quests/quest_deserttreasureii	deserttreasureii.seq	low	near mixed; muspah shapeshift
+seq	10156	mahjarrat_sliske_reveal	quests/quest_deserttreasureii	deserttreasureii.seq	medium	near desert treasure ii; family
+seq	9871	mahjarrat_teleport_appear01	quests/quest_deserttreasureii	deserttreasureii.seq	medium	set 01/03 near desert treasure ii
+seq	9889	mahjarrat_teleport_appear03	quests/quest_deserttreasureii	deserttreasureii.seq	medium	set 01/03 near desert treasure ii
+seq	9899	mahjarrat_teleport_appear04	quests/quest_arena	arena.seq	low	set 04 near arena
+seq	14777	dreadnoth_jump01	areas/area_guthixian_archive	guthixian_archive.seq	high	tfa_dreadnoth script; family
+seq	10146	mahjarrat_teleport_appear06	quests/quest_deserttreasureii	deserttreasureii.seq	medium	set 06 near desert treasure ii
+seq	9872	mahjarrat_teleport_disappear01	quests/quest_deserttreasureii	deserttreasureii.seq	medium	set 01/03 near desert treasure ii
+seq	9890	mahjarrat_teleport_disappear03	quests/quest_deserttreasureii	deserttreasureii.seq	medium	set 01/03 near desert treasure ii
+seq	10147	mahjarrat_teleport_disappear_06	quests/quest_deserttreasureii	deserttreasureii.seq	medium	set 06 near desert treasure ii
+seq	10153	mahjarrat_teleport_item_end	quests/quest_deserttreasureii	deserttreasureii.seq	medium	near desert treasure ii; family
+seq	10148	mahjarrat_teleport_item_idle_full	quests/quest_deserttreasureii	deserttreasureii.seq	medium	near desert treasure ii; family
+seq	10149	mahjarrat_teleport_item_start	quests/quest_deserttreasureii	deserttreasureii.seq	medium	near desert treasure ii; family
+seq	11777	mahjarrat_zemouregal_elias_bind_01	quests/quest_curseofarrav	curseofarrav.seq	medium	near curseofarrav; Zemouregal
+seq	11778	mahjarrat_zemouregal_elias_bind_impactanim_01	quests/quest_curseofarrav	curseofarrav.seq	medium	near curseofarrav; Zemouregal
+seq	11779	mahjarrat_zemouregal_elias_bind_impactanim_02	quests/quest_curseofarrav	curseofarrav.seq	medium	near curseofarrav; Zemouregal
+seq	14399	maiden_spawn	quests/quest_bloodmoonrises	bloodmoonrises.seq	medium	near bloodmoonrises ids
+seq	4189	mail_alert	quests/quest_corsaircurse	corsaircurse.seq	low	near ids only
+seq	13743	mastery_ranged_max_hit_cap_venator_vfx	seasonal	seasonal.seq	high	leagues_6 users; near seasonal
+seq	13742	mastery_ranged_max_hit_cap_vfx	seasonal	seasonal.seq	high	leagues_6 users; near seasonal
+seq	13735	mastery_ui_scroll_putaway01	seasonal	seasonal.seq	high	leagues_6 users; near seasonal
+seq	13733	mastery_ui_scroll_reading01	seasonal	seasonal.seq	high	leagues_6 users; near seasonal
+seq	7121	max_cape_player_anim	general	max_cape.seq	low	max cape; near mixed
+seq	7120	max_cape_spotanim	general	max_cape.seq	low	max cape; near mixed
+seq	7122	max_get_up	general	max_cape.seq	low	max cape; near mixed
+seq	14180	maxilla_beast_attack	quests/quest_sinsofthefather	sinsofthefather.seq	medium	near sinsofthefather
+seq	14181	maxilla_beast_defend	quests/quest_sinsofthefather	sinsofthefather.seq	medium	near sinsofthefather
+seq	3224	mcannon_e_turn_back	cannon	cannon.seq	medium	cannon turn anims; cannon system
+seq	8922	mcannon_hammer_anim_imcando_hammer	quests/quest_mcannon	mcannon.seq	high	mcannon stem; near quest_mcannon
+seq	3202	mcannon_interface_gun_attach_spring	quests/quest_mcannon	mcannon.seq	high	mcannon stem; near quest_mcannon
+seq	5380	anma_chicken_evade	quests/quest_animalmagnetism	animalmagnetism.seq	high	animalmagnetism script user
+seq	3196	mcannon_interface_gun_idle	quests/quest_mcannon	mcannon.seq	high	mcannon stem; near quest_mcannon
+seq	3197	mcannon_interface_gun_idle_with_spring	quests/quest_mcannon	mcannon.seq	high	mcannon stem; near quest_mcannon
+seq	3198	mcannon_interface_gun_safety_off_with_spring	quests/quest_mcannon	mcannon.seq	high	mcannon stem; near quest_mcannon
+seq	3201	mcannon_interface_gun_safety_on	quests/quest_mcannon	mcannon.seq	high	mcannon stem; near quest_mcannon
+seq	3199	mcannon_interface_gun_safety_on_with_spring	quests/quest_mcannon	mcannon.seq	high	mcannon stem; near quest_mcannon
+seq	3203	mcannon_interface_gun_unattach_spring	quests/quest_mcannon	mcannon.seq	high	mcannon stem; near quest_mcannon
+seq	3204	mcannon_interface_gun_work_without_spring	quests/quest_mcannon	mcannon.seq	high	mcannon stem; near quest_mcannon
+seq	4156	mcannon_interface_safety_off_detaching_spring	quests/quest_mcannon	mcannon.seq	high	mcannon stem; near quest_mcannon
+seq	3222	mcannon_n_turn_back	cannon	cannon.seq	medium	cannon turn anims; cannon system
+seq	3223	mcannon_ne_turn_back	cannon	cannon.seq	medium	cannon turn anims; cannon system
+seq	3229	mcannon_nw_turn_back	cannon	cannon.seq	medium	cannon turn anims; cannon system
+seq	3226	mcannon_s_turn_back	cannon	cannon.seq	medium	cannon turn anims; cannon system
+seq	3225	mcannon_se_turn_back	cannon	cannon.seq	medium	cannon turn anims; cannon system
+seq	3227	mcannon_sw_turn_back	cannon	cannon.seq	medium	cannon turn anims; cannon system
+seq	3228	mcannon_w_turn_back	cannon	cannon.seq	medium	cannon turn anims; cannon system
+seq	13619	mercenary_shipwreck_depleted_to_full	sailing	sailing.seq	high	near sailing seqs
+seq	13618	mercenary_shipwreck_full_to_depleted	sailing	sailing.seq	high	near sailing seqs
+seq	13623	merchant_shipwreck_depleted_to_full	sailing	sailing.seq	high	near sailing seqs
+seq	13622	merchant_shipwreck_full_to_depleted	sailing	sailing.seq	high	near sailing seqs
+seq	13191	mermaid_dive	sailing	sailing.seq	high	near sailing seqs
+seq	11086	milk_buffalo	quests/quest_perilousmoons	perilousmoons.seq	low	near perilousmoons ids
+seq	13806	milk_orb_spawn	areas/area_guthixian_archive	guthixian_archive.seq	medium	near guthixian_archive; cowboss vfx
+seq	8309	mimic_charge_ranged	minigames/game_trail	game_trail.seq	medium	clue mimic; near game_trail
+seq	8308	mimic_melee	minigames/game_trail	game_trail.seq	medium	clue mimic; near game_trail
+seq	2138	mini_statue_explodes	quests/quest_giantdwarf	giantdwarf.seq	medium	keldagrim_boatcrash interface; giantdwarf
+seq	1262	mist_disappear	general	mist.seq	low	used by two quests
+seq	10407	misty_long	quests/quest_deserttreasureii	deserttreasureii.seq	medium	near desert treasure ii; spotanim
+seq	4350	mixing_dyes_blue+yellow	areas/draynor	draynor.seq	low	Aggie dyes; near draynor
+seq	4348	mixing_dyes_red+blue	areas/draynor	draynor.seq	low	Aggie dyes; near draynor
+seq	4349	mixing_dyes_red+yellow	areas/draynor	draynor.seq	low	Aggie dyes; near draynor
+seq	8600	nightmare_attack_infection	bosses/boss_nightmare	nightmare.seq	high	nightmare stem and near
+seq	11326	luc2_hazelmere_telescope_ready	quests/quest_whileguthixsleeps	whileguthixsleeps.seq	high	luc2 stem; near whileguthixsleeps
+seq	6019	molanisk_creature_on_wall_jump_east	npc	molanisk.seq	low	molanisk slayer creature; near npc
+seq	6021	molanisk_creature_on_wall_jump_north	npc	molanisk.seq	low	molanisk slayer creature; near npc
+seq	6022	molanisk_creature_on_wall_jump_south	npc	molanisk.seq	low	molanisk slayer creature; near npc
+seq	6020	molanisk_creature_on_wall_jump_west	npc	molanisk.seq	low	molanisk slayer creature; near npc
+seq	6015	molanisk_creature_on_wall_look_east	npc	molanisk.seq	low	molanisk slayer creature; near npc
+seq	6017	molanisk_creature_on_wall_look_north	npc	molanisk.seq	low	molanisk slayer creature; near npc
+seq	6018	molanisk_creature_on_wall_look_south	npc	molanisk.seq	low	molanisk slayer creature; near npc
+seq	6016	molanisk_creature_on_wall_look_west	npc	molanisk.seq	low	molanisk slayer creature; near npc
+seq	6083	molanisk_player_ring_bell	npc	molanisk.seq	low	molanisk slayer creature; near npc
+seq	3320	mole_mud_splat_interface	bosses/boss_giantmole	giantmole.seq	high	giantmole near seqs
+seq	6081	monalisk_giant_cave_bug_death	quests/quest_deathtothedorgeshuun	deathtothedorgeshuun.seq	low	near dorgeshuun; cave bug
+seq	6009	monalisk_giant_cave_bug_explode	quests/quest_deathtothedorgeshuun	deathtothedorgeshuun.seq	low	near dorgeshuun; cave bug
+seq	3510	monkey_chathead_nodding_yes_1	general	monkey.seq	low	monkey stem; near general
+seq	3512	monkey_chathead_nodding_yes_2	general	monkey.seq	low	monkey stem; near general
+seq	3513	monkey_chathead_nodding_yes_3	general	monkey.seq	low	monkey stem; near general
+seq	3514	monkey_chathead_nodding_yes_4	general	monkey.seq	low	monkey stem; near general
+seq	3515	monkey_chathead_shake_no_1	general	monkey.seq	low	monkey stem; near general
+seq	3516	monkey_chathead_shake_no_2	general	monkey.seq	low	monkey stem; near general
+seq	3517	monkey_chathead_shake_no_3	general	monkey.seq	low	monkey stem; near general
+seq	3518	monkey_chathead_shake_no_4	general	monkey.seq	low	monkey stem; near general
+seq	231	monkey_cow_dismount	general	monkey.seq	low	monkey stem; near general
+seq	230	monkey_cow_mount	general	monkey.seq	low	monkey stem; near general
+seq	4643	monkey_human_dismount	general	monkey.seq	low	monkey stem; near general
+seq	4641	monkey_human_mount	general	monkey.seq	low	monkey stem; near general
+seq	4632	monkey_sheep_dismount	general	monkey.seq	low	monkey stem; near general
+seq	491	monkey_sheep_mount	general	monkey.seq	low	monkey stem; near general
+seq	4640	monkey_unicorn_dismount	general	monkey.seq	low	monkey stem; near general
+seq	4639	monkey_unicorn_mount	general	monkey.seq	low	monkey stem; near general
+seq	4378	moonclan_staff_cast	quests/quest_lunardiplomacy	lunardiplomacy.seq	medium	near lunardiplomacy
+seq	11066	moss_lizard_trapped	skill_hunter	skill_hunter.seq	medium	trapped lizard; near hunter
+seq	6759	mounted_terrorbird_gnome_hands_over_food	quests/quest_chompybird	chompybird.seq	low	near chompybird; terrorbird family
+seq	6794	mounted_terrorbird_ready_extra	quests/quest_tree	tree.seq	medium	near quest_tree
+seq	6795	mounted_terrorbird_ready_timer	quests/quest_tree	tree.seq	medium	near quest_tree
+seq	6797	mounted_terrorbird_ready_timer_1x1	quests/quest_tree	tree.seq	medium	near quest_tree
+seq	2748	mourning_light_glow2	quests/quest_mourningsendpartii	mourningsendpartii.seq	medium	mourning stem; family partii
+seq	2332	mourning_player_tickle	quests/quest_mourningsendpartii	mourningsendpartii.seq	medium	mourning stem; family partii
+seq	2734	mourning_temple_lever	quests/quest_mourningsendpartii	mourningsendpartii.seq	medium	mourning stem; family partii
+seq	2693	mousetoy_ready	quests/quest_atailoftwocats	atailoftwocats.seq	medium	near atailoftwocats
+seq	2692	mousetoy_walk	quests/quest_atailoftwocats	atailoftwocats.seq	medium	near atailoftwocats
+seq	5564	mummy_update_ash_breakup	minigames/minigame_pyramidplunder	pyramidplunder.seq	medium	mummy locs; near pyramidplunder
+seq	5561	mummy_update_emerge_east	minigames/minigame_pyramidplunder	pyramidplunder.seq	medium	mummy locs; near pyramidplunder
+seq	5559	mummy_update_emerge_north	minigames/minigame_pyramidplunder	pyramidplunder.seq	medium	mummy locs; near pyramidplunder
+seq	5560	mummy_update_emerge_south	minigames/minigame_pyramidplunder	pyramidplunder.seq	medium	mummy locs; near pyramidplunder
+seq	5562	mummy_update_emerge_west	minigames/minigame_pyramidplunder	pyramidplunder.seq	medium	mummy locs; near pyramidplunder
+seq	4290	mushroom_spin_q1	quests/quest_imp	imp.seq	low	near quest_imp ids
+seq	4291	mushroom_spin_q2	quests/quest_imp	imp.seq	low	near quest_imp ids
+seq	4292	mushroom_spin_q3	quests/quest_imp	imp.seq	low	near quest_imp ids
+seq	4293	mushroom_spin_q4	quests/quest_imp	imp.seq	low	near quest_imp ids
+seq	4294	mushroom_spin_q1_anti	quests/quest_imp	imp.seq	low	near quest_imp ids
+seq	4295	mushroom_spin_q2_anti	quests/quest_imp	imp.seq	low	near quest_imp ids
+seq	4296	mushroom_spin_q3_anti	quests/quest_imp	imp.seq	low	near quest_imp ids
+seq	4297	mushroom_spin_q4_anti	quests/quest_imp	imp.seq	low	near quest_imp ids
+seq	12348	nature_ent01_trail01_active_despawn	minigames/minigame_ent_totems	ent_totems.seq	medium	ent stem; near ent_totems
+seq	12346	nature_ent01_trail01_active_idle	minigames/minigame_ent_totems	ent_totems.seq	medium	ent stem; near ent_totems
+seq	12347	nature_ent01_trail01_inactive_despawn	minigames/minigame_ent_totems	ent_totems.seq	medium	ent stem; near ent_totems
+seq	12345	nature_ent01_trail01_inactive_spawn_to_idle	minigames/minigame_ent_totems	ent_totems.seq	medium	ent stem; near ent_totems
+seq	12343	nature_ent01_trail01_spawn	minigames/minigame_ent_totems	ent_totems.seq	medium	ent stem; near ent_totems
+seq	3461	100_ogre_arrow	quests/quest_recipefordisaster	recipefordisaster.seq	medium	near recipefordisaster; ogre arrow
+seq	7981	nature_staff_make	general	nature_staff.seq	low	near mixed
+seq	3830	neckpoisen	quests/quest_soulsbane	soulsbane.seq	medium	near soulsbane
+seq	3831	neckrange	quests/quest_soulsbane	soulsbane.seq	medium	near soulsbane
+seq	7104	nexus_floor_beat_2	bosses/boss_abyssal_sire	abyssal_sire.seq	high	family nexus_floor_beat; sire
+seq	9173	ngs_special_player_iteration	skill_combat	skill_combat.seq	medium	special attack iteration; near combat
+seq	9174	ngs_special_spotanim_iteration	skill_combat	skill_combat.seq	medium	special attack iteration; near combat
+seq	13228	npc_albatross_flying_idle_01	sailing	sailing.seq	low	near sailing/kraken
+seq	10403	npc_ancient_guardian01_zaros01_attack_melee02	quests/quest_deserttreasureii	deserttreasureii.seq	high	family and near desert treasure ii
+seq	10405	npc_ancient_guardian01_zaros01_awaken01	quests/quest_deserttreasureii	deserttreasureii.seq	high	family and near desert treasure ii
+seq	10406	npc_ancient_guardian01_zaros01_inactive01	quests/quest_deserttreasureii	deserttreasureii.seq	high	family and near desert treasure ii
+seq	10400	npc_ancient_guardian01_zaros01_walk02	quests/quest_deserttreasureii	deserttreasureii.seq	high	family and near desert treasure ii
+seq	11493	npc_araxxor_01_acid_cannon_01	bosses/boss_araxxor	araxxor.seq	high	araxxor stem and near
+seq	11477	npc_araxxor_01_attack_acid_leak_01	bosses/boss_araxxor	araxxor.seq	high	araxxor stem and near
+seq	11478	npc_araxxor_01_attack_acid_spray_01	bosses/boss_araxxor	araxxor.seq	high	araxxor stem and near
+seq	11480	npc_araxxor_01_attack_melee_01	bosses/boss_araxxor	araxxor.seq	high	araxxor stem and near
+seq	11487	npc_araxxor_01_attack_melee_enraged_01	bosses/boss_araxxor	araxxor.seq	high	araxxor stem and near
+seq	11476	npc_araxxor_01_attack_ranged_01	bosses/boss_araxxor	araxxor.seq	high	araxxor stem and near
+seq	11483	npc_araxxor_01_attack_slow_melee_01	bosses/boss_araxxor	araxxor.seq	high	araxxor stem and near
+seq	11484	npc_araxxor_01_attack_slow_ranged_01	bosses/boss_araxxor	araxxor.seq	high	araxxor stem and near
+seq	11486	npc_araxxor_01_death_loot_01	bosses/boss_araxxor	araxxor.seq	high	araxxor stem and near
+seq	11488	npc_araxxor_01_enrage_transition_01	bosses/boss_araxxor	araxxor.seq	high	araxxor stem and near
+seq	11489	npc_araxxor_01_enrage_transition_02	bosses/boss_araxxor	araxxor.seq	high	araxxor stem and near
+seq	11475	npc_araxxor_01_run_01	bosses/boss_araxxor	araxxor.seq	high	araxxor stem and near
+seq	11482	npc_araxxor_01_spawn_01	bosses/boss_araxxor	araxxor.seq	high	araxxor stem and near
+seq	11497	npc_araxyte02_attack	bosses/boss_araxxor	araxxor.seq	high	araxxor stem and near
+seq	11502	npc_araxyte02_death	bosses/boss_araxxor	araxxor.seq	high	araxxor stem and near
+seq	11503	npc_araxyte02_hatch	bosses/boss_araxxor	araxxor.seq	high	araxxor stem and near

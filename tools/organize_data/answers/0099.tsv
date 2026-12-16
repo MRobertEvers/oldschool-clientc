@@ -1,7 +1,7 @@
 type	id	name	home_folder	home_file	confidence	reason
 obj	29373	placeholder_blessed_raurg_bones	stay	-	high	placeholder obj; no authored data
 obj	31265	placeholder_blessed_strykewyrm_bones	stay	-	high	placeholder obj; no authored data
-loc	30198	brimhaven_slayer_dragon_tunnel	skill_agility	configs/agility.loc	medium	agility maplink owner; Brimhaven crevice
+loc	30198	brimhaven_slayer_dragon_tunnel	skill_agility	agility.loc	medium	agility maplink owner; Brimhaven crevice
 obj	29365	placeholder_blessed_wyrm_bones	stay	-	high	placeholder obj; no authored data
 obj	29361	placeholder_blessed_wyvern_bones	stay	-	high	placeholder obj; no authored data
 obj	29351	placeholder_blessed_zogre_bones	stay	-	high	placeholder obj; no authored data
@@ -177,7 +177,7 @@ obj	16378	placeholder_brain_inv_tongs	stay	-	high	placeholder obj; no authored d
 obj	16376	placeholder_brain_inv_wooden_cat	stay	-	high	placeholder obj; no authored data
 obj	14372	placeholder_brass_necklace	stay	-	high	placeholder obj; no authored data
 obj	24205	placeholder_brassica_halo	stay	-	high	placeholder obj; no authored data
-loc	20524	lotr_ruins_door_22b	areas/area_tarn_razorlor	configs/tarn_razorlor.loc	medium	placed tarn razorlor; ladder maplink
+loc	20524	lotr_ruins_door_22b	areas/area_tarn_razorlor	tarn_razorlor.loc	medium	placed tarn razorlor; ladder maplink
 obj	24156	placeholder_brassica_halo_broken	stay	-	high	placeholder obj; no authored data
 obj	16805	placeholder_bravery_pot	stay	-	high	placeholder obj; no authored data
 obj	27284	placeholder_breach_of_the_scarab	stay	-	high	placeholder obj; no authored data
@@ -193,7 +193,7 @@ obj	16220	placeholder_brew_flag_5	stay	-	high	placeholder obj; no authored data
 obj	16221	placeholder_brew_flag_6	stay	-	high	placeholder obj; no authored data
 obj	16223	placeholder_brew_hyper_yeast	stay	-	high	placeholder obj; no authored data
 obj	16229	placeholder_brew_navy_slacks_black	stay	-	high	placeholder obj; no authored data
-obj	8880	dttd_bone_crossbow	quests/quest_deathtothedorgeshuun	configs/deathtothedorgeshuun.obj	high	stem dttd; quest script names it
+obj	8880	dttd_bone_crossbow	quests/quest_deathtothedorgeshuun	deathtothedorgeshuun.obj	high	stem dttd; quest script names it
 obj	16225	placeholder_brew_navy_slacks_blue	stay	-	high	placeholder obj; no authored data
 obj	16228	placeholder_brew_navy_slacks_brown	stay	-	high	placeholder obj; no authored data
 obj	16226	placeholder_brew_navy_slacks_green	stay	-	high	placeholder obj; no authored data
@@ -209,7 +209,7 @@ obj	16210	placeholder_brew_tricorn_green	stay	-	high	placeholder obj; no authore
 obj	16215	placeholder_brew_tricorn_grey	stay	-	high	placeholder obj; no authored data
 obj	16214	placeholder_brew_tricorn_purple	stay	-	high	placeholder obj; no authored data
 obj	16211	placeholder_brew_tricorn_red	stay	-	high	placeholder obj; no authored data
-npc	13360	quetzal_colossalwyrm	skill_hunter	configs/quetzal_transport.npc	medium	quetzal npc; hunter script; family file
+npc	13360	quetzal_colossalwyrm	skill_hunter	quetzal_transport.npc	medium	quetzal npc; hunter script; family file
 obj	16206	placeholder_brew_uniform_black	stay	-	high	placeholder obj; no authored data
 obj	16202	placeholder_brew_uniform_blue	stay	-	high	placeholder obj; no authored data
 obj	16205	placeholder_brew_uniform_brown	stay	-	high	placeholder obj; no authored data
@@ -225,7 +225,7 @@ obj	33334	placeholder_broken_iban_staff_orn	stay	-	high	placeholder obj; no auth
 obj	26379	placeholder_broken_torva_chest	stay	-	high	placeholder obj; no authored data
 obj	26377	placeholder_broken_torva_helm	stay	-	high	placeholder obj; no authored data
 obj	26381	placeholder_broken_torva_legs	stay	-	high	placeholder obj; no authored data
-loc	17999	myq3_ladder_down	quests/quest_darknessofhallowvale	configs/darknessofhallowvale.loc	medium	stem myq3; placed meiyerditch
+loc	17999	myq3_ladder_down	quests/quest_darknessofhallowvale	darknessofhallowvale.loc	medium	stem myq3; placed meiyerditch
 obj	14692	placeholder_brokenibanstaff	stay	-	high	placeholder obj; no authored data
 obj	14190	placeholder_bronze_armoured_boots	stay	-	high	placeholder obj; no authored data
 obj	14572	placeholder_bronze_arrow	stay	-	high	placeholder obj; no authored data
@@ -241,7 +241,7 @@ obj	15846	placeholder_bronze_full_helm_gold	stay	-	high	placeholder obj; no auth
 obj	15851	placeholder_bronze_full_helm_trim	stay	-	high	placeholder obj; no authored data
 obj	31933	placeholder_bronze_incendiary_cannonball	stay	-	high	placeholder obj; no authored data
 obj	19571	placeholder_bronze_javelin_head	stay	-	high	placeholder obj; no authored data
-loc	4165	viking_seers_door1	quests/quest_viking	configs/quest_viking.loc	high	viking quest script; lostcity quest_viking
+loc	4165	viking_seers_door1	quests/quest_viking	quest_viking.loc	high	viking quest script; lostcity quest_viking
 obj	14448	placeholder_bronze_javelin_p	stay	-	high	placeholder obj; no authored data
 obj	14137	placeholder_bronze_med_helm	stay	-	high	placeholder obj; no authored data
 obj	20450	placeholder_bronze_parryingdagger_broken	stay	-	high	placeholder obj; no authored data

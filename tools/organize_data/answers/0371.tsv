@@ -1,16 +1,16 @@
 type	id	name	home_folder	home_file	confidence	reason
 param	26	param_26	stay	-	high	no evidence points anywhere
-param	40	param_40	skill_combat	configs/combat.param	medium	owners are combat gear items
-param	41	param_41	skill_combat	configs/combat.param	medium	owners are combat gear items
-param	42	param_42	skill_combat	configs/combat.param	medium	owners are combat gear items
+param	40	param_40	skill_combat	combat.param	medium	owners are combat gear items
+param	41	param_41	skill_combat	combat.param	medium	owners are combat gear items
+param	42	param_42	skill_combat	combat.param	medium	owners are combat gear items
 param	46	param_46	stay	-	high	no evidence points anywhere
 param	50	param_50	stay	-	high	no evidence points anywhere
 param	59	param_59	stay	-	high	no evidence points anywhere
 param	65	param_65	stay	-	high	no evidence points anywhere
 param	87	param_87	stay	-	high	no evidence points anywhere
 param	97	param_97	stay	-	high	no evidence points anywhere
-param	123	param_123	skill_mining	configs/mining.param	medium	owners are ores
-param	128	param_128	skill_combat	configs/combat.param	medium	owners are combat gear items
+param	123	param_123	skill_mining	mining.param	medium	owners are ores
+param	128	param_128	skill_combat	combat.param	medium	owners are combat gear items
 param	142	param_142	stay	-	high	no evidence points anywhere
 param	148	param_148	stay	-	high	no evidence points anywhere
 param	149	param_149	stay	-	high	no evidence points anywhere
@@ -18,31 +18,31 @@ param	150	param_150	stay	-	high	no evidence points anywhere
 param	151	param_151	stay	-	high	no evidence points anywhere
 param	152	param_152	stay	-	high	no evidence points anywhere
 param	155	param_155	stay	-	high	no evidence points anywhere
-param	181	param_181	skill_herblore	configs/herblore.param	high	owners are herblore potions
+param	181	param_181	skill_herblore	herblore.param	high	owners are herblore potions
 param	186	param_186	stay	-	high	no evidence points anywhere
 param	190	param_190	stay	-	high	no evidence points anywhere
-param	191	param_191	skill_combat	configs/combat.param	medium	owners are combat gear items
-param	234	param_234	skill_construction	configs/construction.param	medium	poh trophy and hotspot owners
+param	191	param_191	skill_combat	combat.param	medium	owners are combat gear items
+param	234	param_234	skill_construction	construction.param	medium	poh trophy and hotspot owners
 param	295	param_295	stay	-	high	no evidence points anywhere
-param	336	param_336	skill_magic	configs/magic.param	medium	owners are spell records
-param	346	param_346	minigames/minigame_barrows	configs/barrows.param	medium	barrows armour owners
+param	336	param_336	skill_magic	magic.param	medium	owners are spell records
+param	346	param_346	minigames/minigame_barrows	barrows.param	medium	barrows armour owners
 param	363	param_363	stay	-	high	no evidence points anywhere
-param	365	param_365	skill_magic	configs/magic.param	medium	owners are spell records
-param	366	param_366	skill_magic	configs/magic.param	medium	owners are spell records
-param	367	param_367	skill_magic	configs/magic.param	medium	owners are spell records
-param	368	param_368	skill_magic	configs/magic.param	medium	owners are spell records
-param	369	param_369	skill_magic	configs/magic.param	medium	owners are spell records
-param	370	param_370	skill_magic	configs/magic.param	medium	owners are spell records
+param	365	param_365	skill_magic	magic.param	medium	owners are spell records
+param	366	param_366	skill_magic	magic.param	medium	owners are spell records
+param	367	param_367	skill_magic	magic.param	medium	owners are spell records
+param	368	param_368	skill_magic	magic.param	medium	owners are spell records
+param	369	param_369	skill_magic	magic.param	medium	owners are spell records
+param	370	param_370	skill_magic	magic.param	medium	owners are spell records
 param	385	param_385	stay	-	high	no evidence points anywhere
 param	401	param_401	stay	-	high	no evidence points anywhere
-param	403	param_403	skill_herblore	configs/herblore.param	high	owners are herblore potions
-param	429	param_429	skill_construction	configs/construction.param	medium	poh trophy and hotspot owners
-param	430	param_430	minigames/minigame_volcanic_mine	configs/volcanic_mine.param	medium	fossil_mining_boulder owners
-param	446	param_446	skill_construction	configs/construction.param	medium	script skill_construction; shared structs
+param	403	param_403	skill_herblore	herblore.param	high	owners are herblore potions
+param	429	param_429	skill_construction	construction.param	medium	poh trophy and hotspot owners
+param	430	param_430	minigames/minigame_volcanic_mine	volcanic_mine.param	medium	fossil_mining_boulder owners
+param	446	param_446	skill_construction	construction.param	medium	script skill_construction; shared structs
 param	451	param_451	stay	-	high	no evidence points anywhere
-param	452	param_452	general	configs/general.param	medium	script general; amulet of glory
-param	453	param_453	general	configs/general.param	medium	script general; amulet of glory
-param	454	param_454	general	configs/general.param	medium	script general; amulet of glory
+param	452	param_452	general	general.param	medium	script general; amulet of glory
+param	453	param_453	general	general.param	medium	script general; amulet of glory
+param	454	param_454	general	general.param	medium	script general; amulet of glory
 param	455	param_455	stay	-	high	no evidence points anywhere
 param	456	param_456	stay	-	high	no evidence points anywhere
 param	457	param_457	stay	-	high	no evidence points anywhere
@@ -50,7 +50,7 @@ param	459	param_459	stay	-	high	no evidence points anywhere
 param	460	param_460	stay	-	high	no evidence points anywhere
 param	461	param_461	stay	-	high	no evidence points anywhere
 param	465	param_465	stay	-	high	no evidence points anywhere
-param	468	param_468	skill_herblore	configs/herblore.param	high	owners are herblore potions
+param	468	param_468	skill_herblore	herblore.param	high	owners are herblore potions
 param	506	param_506	stay	-	high	no evidence points anywhere
 param	509	param_509	stay	-	high	no evidence points anywhere
 param	510	param_510	stay	-	high	no evidence points anywhere
@@ -62,75 +62,75 @@ param	559	param_559	stay	-	high	no evidence points anywhere
 param	568	param_568	stay	-	high	no evidence points anywhere
 param	569	param_569	stay	-	high	no evidence points anywhere
 param	578	param_578	stay	-	high	no evidence points anywhere
-param	579	param_579	skill_combat	configs/combat.param	medium	owners are combat gear items
+param	579	param_579	skill_combat	combat.param	medium	owners are combat gear items
 param	595	param_595	stay	-	high	no evidence points anywhere
-param	596	param_596	skill_magic	configs/magic.param	medium	owners are spell records
-param	597	param_597	skill_magic	configs/magic.param	medium	owners are spell records
-param	598	param_598	skill_magic	configs/magic.param	medium	owners are spell records
-param	599	param_599	skill_magic	configs/magic.param	medium	owners are spell records
-param	600	param_600	skill_magic	configs/magic.param	medium	owners are spell records
-param	601	param_601	skill_magic	configs/magic.param	medium	owners are spell records
-param	602	param_602	skill_magic	configs/magic.param	medium	owners are spell records
-param	603	param_603	skill_magic	configs/magic.param	medium	owners are spell records
-param	604	param_604	skill_magic	configs/magic.param	medium	owners are spell records
-param	605	param_605	skill_magic	configs/magic.param	medium	owners are spell records
-param	606	param_606	skill_magic	configs/magic.param	medium	owners are spell records
-param	607	param_607	skill_magic	configs/magic.param	medium	owners are spell records
-param	608	param_608	skill_magic	configs/magic.param	low	arceuus corpses reanimation spell
-param	610	param_610	skill_combat	configs/combat.param	high	follows owner skill_combat; void/pest helms
-param	611	param_611	skill_combat	configs/combat.param	high	follows owner skill_combat; void/pest helms
-param	612	param_612	skill_combat	configs/combat.param	high	follows owner skill_combat; void/pest helms
-param	613	param_613	skill_combat	configs/combat.param	medium	owners are combat gear items
-param	614	param_614	skill_combat	configs/combat.param	medium	owners are combat gear items
-param	615	param_615	skill_combat	configs/combat.param	high	follows owner skill_combat; void/pest helms
-param	616	param_616	skill_combat	configs/combat.param	high	follows owner skill_combat; void/pest helms
-param	617	param_617	skill_combat	configs/combat.param	high	follows owner skill_combat; void/pest helms
+param	596	param_596	skill_magic	magic.param	medium	owners are spell records
+param	597	param_597	skill_magic	magic.param	medium	owners are spell records
+param	598	param_598	skill_magic	magic.param	medium	owners are spell records
+param	599	param_599	skill_magic	magic.param	medium	owners are spell records
+param	600	param_600	skill_magic	magic.param	medium	owners are spell records
+param	601	param_601	skill_magic	magic.param	medium	owners are spell records
+param	602	param_602	skill_magic	magic.param	medium	owners are spell records
+param	603	param_603	skill_magic	magic.param	medium	owners are spell records
+param	604	param_604	skill_magic	magic.param	medium	owners are spell records
+param	605	param_605	skill_magic	magic.param	medium	owners are spell records
+param	606	param_606	skill_magic	magic.param	medium	owners are spell records
+param	607	param_607	skill_magic	magic.param	medium	owners are spell records
+param	608	param_608	skill_magic	magic.param	low	arceuus corpses reanimation spell
+param	610	param_610	skill_combat	combat.param	high	follows owner skill_combat; void/pest helms
+param	611	param_611	skill_combat	combat.param	high	follows owner skill_combat; void/pest helms
+param	612	param_612	skill_combat	combat.param	high	follows owner skill_combat; void/pest helms
+param	613	param_613	skill_combat	combat.param	medium	owners are combat gear items
+param	614	param_614	skill_combat	combat.param	medium	owners are combat gear items
+param	615	param_615	skill_combat	combat.param	high	follows owner skill_combat; void/pest helms
+param	616	param_616	skill_combat	combat.param	high	follows owner skill_combat; void/pest helms
+param	617	param_617	skill_combat	combat.param	high	follows owner skill_combat; void/pest helms
 param	618	param_618	stay	-	high	no evidence points anywhere
 param	620	param_620	stay	-	high	no evidence points anywhere
 param	622	param_622	stay	-	high	no evidence points anywhere
 param	624	param_624	stay	-	high	no evidence points anywhere
-param	626	param_626	minigames/game_trail	configs/trail.param	medium	owners trail clue npcs
-param	627	param_627	minigames/game_trail	configs/trail.param	medium	owners trail clue npcs
+param	626	param_626	minigames/game_trail	trail.param	medium	owners trail clue npcs
+param	627	param_627	minigames/game_trail	trail.param	medium	owners trail clue npcs
 param	630	param_630	stay	-	high	no evidence points anywhere
-param	659	param_659	skill_construction	configs/construction.param	medium	script skill_construction; shared structs
-param	660	param_660	skill_construction	configs/construction.param	medium	script skill_construction; shared structs
+param	659	param_659	skill_construction	construction.param	medium	script skill_construction; shared structs
+param	660	param_660	skill_construction	construction.param	medium	script skill_construction; shared structs
 param	661	param_661	stay	-	high	no evidence points anywhere
 param	662	param_662	stay	-	high	no evidence points anywhere
-param	663	param_663	player	configs/player.param	medium	follows owner skillcape_max_worn@player
-param	664	param_664	skill_construction	configs/construction.param	medium	script skill_construction; shared structs
-param	665	param_665	skill_construction	configs/construction.param	medium	script skill_construction; shared structs
-param	666	param_666	skill_construction	configs/construction.param	medium	script skill_construction; shared structs
-param	667	param_667	skill_construction	configs/construction.param	medium	script skill_construction; shared structs
-param	668	param_668	skill_construction	configs/construction.param	medium	script skill_construction; shared structs
-param	669	param_669	skill_construction	configs/construction.param	medium	script skill_construction; shared structs
-param	670	param_670	skill_construction	configs/construction.param	medium	script skill_construction; shared structs
-param	671	param_671	skill_construction	configs/construction.param	medium	script skill_construction; shared structs
-param	672	param_672	skill_construction	configs/construction.param	medium	script skill_construction; shared structs
-param	673	param_673	skill_construction	configs/construction.param	medium	script skill_construction; shared structs
-param	674	param_674	skill_construction	configs/construction.param	medium	script skill_construction; shared structs
-param	675	param_675	skill_construction	configs/construction.param	medium	script skill_construction; shared structs
-param	679	param_679	skill_construction	configs/construction.param	medium	script skill_construction; shared structs
-param	680	param_680	skill_construction	configs/construction.param	medium	script skill_construction; shared structs
-param	681	param_681	skill_construction	configs/construction.param	medium	script skill_construction; shared structs
-param	682	param_682	interface_collection	configs/collection.param	medium	script interface_collection; shared structs
-param	683	param_683	interface_collection	configs/collection.param	medium	script interface_collection; shared structs
-param	684	param_684	interface_collection	configs/collection.param	medium	script interface_collection; shared structs
-param	685	param_685	interface_collection	configs/collection.param	medium	script interface_collection; shared structs
-param	686	param_686	interface_collection	configs/collection.param	medium	script interface_collection; shared structs
-param	687	param_687	interface_collection	configs/collection.param	medium	script interface_collection; shared structs
-param	688	param_688	interface_collection	configs/collection.param	medium	script interface_collection; shared structs
-param	689	param_689	interface_collection	configs/collection.param	medium	script interface_collection; shared structs
-param	690	param_690	interface_collection	configs/collection.param	medium	script interface_collection; shared structs
-param	701	param_701	skill_combat	configs/combat.param	medium	owners are combat gear items
-param	709	param_709	skill_farming	configs/farming.param	medium	owners are seeds
+param	663	param_663	player	player.param	medium	follows owner skillcape_max_worn@player
+param	664	param_664	skill_construction	construction.param	medium	script skill_construction; shared structs
+param	665	param_665	skill_construction	construction.param	medium	script skill_construction; shared structs
+param	666	param_666	skill_construction	construction.param	medium	script skill_construction; shared structs
+param	667	param_667	skill_construction	construction.param	medium	script skill_construction; shared structs
+param	668	param_668	skill_construction	construction.param	medium	script skill_construction; shared structs
+param	669	param_669	skill_construction	construction.param	medium	script skill_construction; shared structs
+param	670	param_670	skill_construction	construction.param	medium	script skill_construction; shared structs
+param	671	param_671	skill_construction	construction.param	medium	script skill_construction; shared structs
+param	672	param_672	skill_construction	construction.param	medium	script skill_construction; shared structs
+param	673	param_673	skill_construction	construction.param	medium	script skill_construction; shared structs
+param	674	param_674	skill_construction	construction.param	medium	script skill_construction; shared structs
+param	675	param_675	skill_construction	construction.param	medium	script skill_construction; shared structs
+param	679	param_679	skill_construction	construction.param	medium	script skill_construction; shared structs
+param	680	param_680	skill_construction	construction.param	medium	script skill_construction; shared structs
+param	681	param_681	skill_construction	construction.param	medium	script skill_construction; shared structs
+param	682	param_682	interface_collection	collection.param	medium	script interface_collection; shared structs
+param	683	param_683	interface_collection	collection.param	medium	script interface_collection; shared structs
+param	684	param_684	interface_collection	collection.param	medium	script interface_collection; shared structs
+param	685	param_685	interface_collection	collection.param	medium	script interface_collection; shared structs
+param	686	param_686	interface_collection	collection.param	medium	script interface_collection; shared structs
+param	687	param_687	interface_collection	collection.param	medium	script interface_collection; shared structs
+param	688	param_688	interface_collection	collection.param	medium	script interface_collection; shared structs
+param	689	param_689	interface_collection	collection.param	medium	script interface_collection; shared structs
+param	690	param_690	interface_collection	collection.param	medium	script interface_collection; shared structs
+param	701	param_701	skill_combat	combat.param	medium	owners are combat gear items
+param	709	param_709	skill_farming	farming.param	medium	owners are seeds
 param	729	param_729	stay	-	high	no evidence points anywhere
-param	732	param_732	shop/hunter_guild	configs/hunter_guild.param	medium	script shop/hunter_guild; shared structs
-param	733	param_733	shop/hunter_guild	configs/hunter_guild.param	medium	script shop/hunter_guild; shared structs
-param	734	param_734	shop/hunter_guild	configs/hunter_guild.param	medium	script shop/hunter_guild; shared structs
-param	735	param_735	shop/hunter_guild	configs/hunter_guild.param	medium	script shop/hunter_guild; shared structs
-param	736	param_736	shop/hunter_guild	configs/hunter_guild.param	medium	script shop/hunter_guild; shared structs
-param	737	param_737	shop/hunter_guild	configs/hunter_guild.param	medium	script shop/hunter_guild; shared structs
-param	738	param_738	shop/hunter_guild	configs/hunter_guild.param	medium	script shop/hunter_guild; shared structs
+param	732	param_732	shop/hunter_guild	hunter_guild.param	medium	script shop/hunter_guild; shared structs
+param	733	param_733	shop/hunter_guild	hunter_guild.param	medium	script shop/hunter_guild; shared structs
+param	734	param_734	shop/hunter_guild	hunter_guild.param	medium	script shop/hunter_guild; shared structs
+param	735	param_735	shop/hunter_guild	hunter_guild.param	medium	script shop/hunter_guild; shared structs
+param	736	param_736	shop/hunter_guild	hunter_guild.param	medium	script shop/hunter_guild; shared structs
+param	737	param_737	shop/hunter_guild	hunter_guild.param	medium	script shop/hunter_guild; shared structs
+param	738	param_738	shop/hunter_guild	hunter_guild.param	medium	script shop/hunter_guild; shared structs
 param	739	param_739	stay	-	high	no evidence points anywhere
 param	740	param_740	stay	-	high	no evidence points anywhere
 param	741	param_741	stay	-	high	no evidence points anywhere
@@ -172,7 +172,7 @@ param	842	param_842	stay	-	high	no evidence points anywhere
 param	843	param_843	stay	-	high	no evidence points anywhere
 param	844	param_844	stay	-	high	no evidence points anywhere
 param	845	param_845	stay	-	high	no evidence points anywhere
-param	852	param_852	skill_combat	configs/combat.param	medium	owners are combat gear items
+param	852	param_852	skill_combat	combat.param	medium	owners are combat gear items
 param	853	param_853	stay	-	high	no evidence points anywhere
 param	854	param_854	stay	-	high	no evidence points anywhere
 param	855	param_855	stay	-	high	no evidence points anywhere
@@ -199,7 +199,7 @@ param	888	param_888	stay	-	high	no evidence points anywhere
 param	889	param_889	stay	-	high	no evidence points anywhere
 param	890	param_890	stay	-	high	no evidence points anywhere
 param	891	param_891	stay	-	high	no evidence points anywhere
-param	895	param_895	skill_farming	configs/farming.param	medium	owners are seeds
+param	895	param_895	skill_farming	farming.param	medium	owners are seeds
 param	901	param_901	stay	-	high	no evidence points anywhere
 param	902	param_902	stay	-	high	no evidence points anywhere
 param	903	param_903	stay	-	high	no evidence points anywhere
@@ -215,10 +215,10 @@ param	912	param_912	stay	-	high	no evidence points anywhere
 param	913	param_913	stay	-	high	no evidence points anywhere
 param	914	param_914	stay	-	high	no evidence points anywhere
 param	915	param_915	stay	-	high	no evidence points anywhere
-param	916	param_916	minigames/minigame_barrows	configs/barrows.param	medium	barrows armour owners
-param	917	param_917	skill_combat	configs/combat.param	medium	owners league trophies in skill_combat
-param	918	param_918	skill_combat	configs/combat.param	medium	owners league trophies in skill_combat
-param	923	param_923	bosses/boss_nightmare	configs/nightmare.param	medium	nightmare totem owners
+param	916	param_916	minigames/minigame_barrows	barrows.param	medium	barrows armour owners
+param	917	param_917	skill_combat	combat.param	medium	owners league trophies in skill_combat
+param	918	param_918	skill_combat	combat.param	medium	owners league trophies in skill_combat
+param	923	param_923	bosses/boss_nightmare	nightmare.param	medium	nightmare totem owners
 param	925	param_925	stay	-	high	no evidence points anywhere
 param	926	param_926	stay	-	high	no evidence points anywhere
 param	927	param_927	stay	-	high	no evidence points anywhere
@@ -233,11 +233,11 @@ param	936	param_936	stay	-	high	no evidence points anywhere
 param	938	param_938	stay	-	high	no evidence points anywhere
 param	943	param_943	stay	-	high	no evidence points anywhere
 param	944	param_944	stay	-	high	no evidence points anywhere
-param	945	param_945	minigames/minigame_cox	configs/cox.param	high	owner and script cox
-param	946	param_946	minigames/minigame_cox	configs/cox.param	high	owner and script cox
-param	947	param_947	minigames/minigame_cox	configs/cox.param	high	owner and script cox
-param	948	param_948	minigames/minigame_cox	configs/cox.param	high	owner and script cox
-param	983	param_983	skill_runecraft	configs/runecraft.param	medium	owners are talismans in skill_runecraft
+param	945	param_945	minigames/minigame_cox	cox.param	high	owner and script cox
+param	946	param_946	minigames/minigame_cox	cox.param	high	owner and script cox
+param	947	param_947	minigames/minigame_cox	cox.param	high	owner and script cox
+param	948	param_948	minigames/minigame_cox	cox.param	high	owner and script cox
+param	983	param_983	skill_runecraft	runecraft.param	medium	owners are talismans in skill_runecraft
 param	985	param_985	stay	-	high	no evidence points anywhere
 param	986	param_986	stay	-	high	no evidence points anywhere
 param	989	param_989	stay	-	high	no evidence points anywhere

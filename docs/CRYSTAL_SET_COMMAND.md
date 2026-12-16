@@ -111,8 +111,8 @@ slot. The final behavior depended on traversal order, with no collision error.
 The obsolete Gauntlet declaration was removed. The sole owner is now:
 
 ```text
-OSRS-Content/osrs-content/server/scripts/
-  skill_combat/scripts/player/crystal_set.rs2
+OSRS-Content/osrs-content/scripts/
+  skill_combat/osrs243/player/crystal_set.rs2
 ```
 
 That command raises its own Ranged and Agility requirements, equips the Crystal

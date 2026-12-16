@@ -55,7 +55,7 @@ Placement as a rule: mapelement 61%, npc 40% -> hints only. lostcity_name: inv 7
 
 ## Step 5: `_unpack` out of git (what reads or lists it once every record has a home)
 
-1. LISTS: every `pack/<world>/<type>.packsources` names `server/scripts/<rev>/_unpack/all.<type>`:
+1. LISTS: every `pack/<world>/<type>.packsources` names `scripts/_unpack/<rev>/all.<type>`:
    pack/osrs243 (20 types), pack/torirs (20, osrs243's dump), pack/torirs_extras (20, osrs243's), pack/osrs1
    (14, osrs1's own). A list naming an untracked file breaks every fresh clone. `cachepack organize` writes the
    list (cp_organize.c rewrite_list ~2214): it lists the dump only when it wrote records to it
@@ -71,7 +71,7 @@ Placement as a rule: mapelement 61%, npc 40% -> hints only. lostcity_name: inv 7
    shows nothing") becomes "`unpack --organized` writes nothing at all" (every record has a home): a flag that
    fails when any record would be written would make it a check; (c) step 7 (new records of a new revision
    land in `_unpack` and are moved out) works locally, but the new revision's lists must not name the dump in a
-   commit: a check in check_world_files.py / the world Check ("a list names server/scripts/*/_unpack").
+   commit: a check in check_world_files.py / the world Check ("a list names scripts/_unpack/*").
 4. `cachepack organize` (cp_organize.c): reads the dump as a source (cache_b ~1595), writes `_unpack` homes
    (~1734, ~1850), keeps `fallback:absent` records in the dump when their block equals it (~1736-1760: the 354
    above). Once rules/answers give them homes their source is `rule:`/`answer:` and they move. After all are
@@ -88,8 +88,8 @@ Placement as a rule: mapelement 61%, npc 40% -> hints only. lostcity_name: inv 7
    pack_client_records_compare.py:260 (old configs/_unpack/<rev> layout in a work dir), port_*.py (LostCity's
    `_unpack`). None needs the content's dump tracked. docs/ORGANIZE.md runbook (`cp -a .../_unpack`,
    `diff -r` organize's dump vs `unpack --organized`): becomes "both empty".
-7. CONTENT: OSRS-Content/.gitignore gains `osrs-content/server/scripts/*/_unpack/`; `git rm -r --cached`
-   server/scripts/osrs243/_unpack and osrs1/_unpack; README/docs that say "commit the dump" change.
+7. CONTENT: OSRS-Content/.gitignore gains `osrs-content/scripts/_unpack/*/`; `git rm -r --cached`
+   scripts/_unpack/osrs243 and osrs1/_unpack; README/docs that say "commit the dump" change.
 8. osrs1: its dump holds ~59k records (loc 26,210, obj 11,686, seq 6,936, npc 6,199, varbit 3,924, varp 1,053,
    spotanim 1,181, enum 689, inv 514, param 290, idk 84, overlay 124, underlay 80, varc 50) and it has no
    mapping (`resolve --mapping none`): untracking `_unpack` repo-wide needs the same exercise for osrs1, or an
@@ -100,9 +100,9 @@ Placement as a rule: mapelement 61%, npc 40% -> hints only. lostcity_name: inv 7
 ## Traps found
 - The explicit dump states every server param at its standard value (`param=next_loc_stage,null`): every loc
   "uses" those params. Skipped (a param value of null/default/the param's default is no use).
-- `_explicit/configs/varc_types.varc` (197 varcs) is a tree home; not used as a folder for evidence.
-- selftest/ scripts name records (e.g. selftest/quests/quest_deserttreasure/play): ignored as users.
-- 202 varbits follow fallback:absent varps: resolve sends them to general/configs/varp.varbit while organize
+- `general/osrs243/varc_types.varc` (197 varcs) is a tree home; not used as a folder for evidence.
+- selftest/ scripts name records (e.g. selftest/osrs243/quests/quest_deserttreasure/play): ignored as users.
+- 202 varbits follow fallback:absent varps: resolve sends them to general/osrs243/varp.varbit while organize
   keeps the varp in the dump, until the varp's batch answer lands (varps are in the batches).
 
 ## Round 4 (answers 0500-0622) and osrs1 — done 2026-12-15
@@ -262,7 +262,7 @@ test_organize.py and test_unpack_dump.py with the new cachepack (WSL ~/pk6code).
     without the dump).
   * test-editor-script, test-editor-records-panels, test-editor-links: OLD-SPELLING mentions the rehearsal
     rewriter missed: after a staged path (`/tmp/work/scripts/areas/lumbridge/`), after `osrs243/` without
-    `server/scripts/`, a path ending at the folder (`"…/areas/alkharid"`, `"first areas/lumbridge"`), and
+    `scripts/`, a path ending at the folder (`"…/areas/alkharid"`, `"first areas/lumbridge"`), and
     replaces/ mirrors (`torirs_extras/replaces/areas/alkharid/`). Half-rewritten fixtures fail.
   * the incremental quick / devstore codec+store of that run are VOID: I reset the rehearsal trees for the
     redo while they still ran (my mistake); rerun below on the final state.
@@ -302,8 +302,8 @@ test_organize.py and test_unpack_dump.py with the new cachepack (WSL ~/pk6code).
 - test-devstore-serve under the open trace: 35 checks 0 failed (1,015 s); 434,342 opens, 0 dump/export/generated.
 - slow tier one at a time: maped-live-e2e FAILED 2 (143 passed): the world's recoloured underlay_63 is no
   longer configs/torirs/underlay_63.underlay but the world's whole copy
-  server/scripts/torirs/replaces/floors/configs/underlay.underlay (+ official-hash note; its list line takes
-  floors/configs/underlay.underlay's) -- the editor's DESIGNED rule for a base in a revision home
+  scripts/floors/torirs/underlay.underlay (+ official-hash note; its list line takes
+  floors/osrs243/underlay.underlay's) -- the editor's DESIGNED rule for a base in a revision home
   (editor_host_local.c cfg_base_files), the test assumed a dump record. Test fixed 263cac6cb4 (both cases).
   maped-live-e2e-revision FAILED 2: `$rev/areas/lumbridge/scripts/hans.rs2` in run_revision.sh, a mention the
   rewriter missed (after `$rev/`); rehearsal 194ffcdd09; organize_folders refs pattern df8d6d92f9.

@@ -1,257 +1,257 @@
 type	id	name	home_folder	home_file	confidence	reason
-dbrow	16820	sangvesti_drakan_patrol_node_01	areas/area_castle_drakan	configs/sangvesti.dbrow	high	sangvesti table; Castle Drakan
-dbrow	16821	sangvesti_drakan_patrol_node_02	areas/area_castle_drakan	configs/sangvesti.dbrow	high	sangvesti table; Castle Drakan
-dbrow	16822	sangvesti_drakan_patrol_node_03	areas/area_castle_drakan	configs/sangvesti.dbrow	high	sangvesti table; Castle Drakan
-dbrow	16823	sangvesti_drakan_patrol_node_04	areas/area_castle_drakan	configs/sangvesti.dbrow	high	sangvesti table; Castle Drakan
-dbrow	16824	sangvesti_drakan_patrol_node_05	areas/area_castle_drakan	configs/sangvesti.dbrow	high	sangvesti table; Castle Drakan
-dbrow	16825	sangvesti_drakan_patrol_node_06	areas/area_castle_drakan	configs/sangvesti.dbrow	high	sangvesti table; Castle Drakan
-dbrow	16826	sangvesti_drakan_patrol_node_07	areas/area_castle_drakan	configs/sangvesti.dbrow	high	sangvesti table; Castle Drakan
-dbrow	16827	sangvesti_drakan_patrol_node_08	areas/area_castle_drakan	configs/sangvesti.dbrow	high	sangvesti table; Castle Drakan
-dbrow	16828	sangvesti_drakan_patrol_node_09	areas/area_castle_drakan	configs/sangvesti.dbrow	high	sangvesti table; Castle Drakan
-dbrow	16829	sangvesti_drakan_patrol_node_10	areas/area_castle_drakan	configs/sangvesti.dbrow	high	sangvesti table; Castle Drakan
-dbrow	16830	sangvesti_drakan_patrol_node_11	areas/area_castle_drakan	configs/sangvesti.dbrow	high	sangvesti table; Castle Drakan
-dbrow	16831	sangvesti_drakan_patrol_node_12	areas/area_castle_drakan	configs/sangvesti.dbrow	high	sangvesti table; Castle Drakan
-dbrow	16832	sangvesti_spawn_0	areas/area_castle_drakan	configs/sangvesti.dbrow	high	sangvesti table; Castle Drakan
-dbrow	16833	sangvesti_spawn_1	areas/area_castle_drakan	configs/sangvesti.dbrow	high	sangvesti table; Castle Drakan
-dbrow	16834	sangvesti_spawn_2	areas/area_castle_drakan	configs/sangvesti.dbrow	high	sangvesti table; Castle Drakan
-dbrow	16835	sangvesti_spawn_3	areas/area_castle_drakan	configs/sangvesti.dbrow	high	sangvesti table; Castle Drakan
-dbrow	16836	sangvesti_spawn_4	areas/area_castle_drakan	configs/sangvesti.dbrow	high	sangvesti table; Castle Drakan
-dbrow	16837	sangvesti_spawn_5	areas/area_castle_drakan	configs/sangvesti.dbrow	high	sangvesti table; Castle Drakan
-dbrow	16838	sangvesti_spawn_6	areas/area_castle_drakan	configs/sangvesti.dbrow	high	sangvesti table; Castle Drakan
-dbrow	16839	sangvesti_spawn_7	areas/area_castle_drakan	configs/sangvesti.dbrow	high	sangvesti table; Castle Drakan
-dbrow	16840	sangvesti_spawn_8	areas/area_castle_drakan	configs/sangvesti.dbrow	high	sangvesti table; Castle Drakan
-dbrow	16841	sangvesti_spawn_9	areas/area_castle_drakan	configs/sangvesti.dbrow	high	sangvesti table; Castle Drakan
-dbrow	16842	sangvesti_spawn_10	areas/area_castle_drakan	configs/sangvesti.dbrow	high	sangvesti table; Castle Drakan
-dbrow	16843	sangvesti_spawn_11	areas/area_castle_drakan	configs/sangvesti.dbrow	high	sangvesti table; Castle Drakan
-dbrow	16844	sangvesti_spawn_12	areas/area_castle_drakan	configs/sangvesti.dbrow	high	sangvesti table; Castle Drakan
-dbrow	16845	sangvesti_spawn_13	areas/area_castle_drakan	configs/sangvesti.dbrow	high	sangvesti table; Castle Drakan
-dbrow	16846	sangvesti_spawn_14	areas/area_castle_drakan	configs/sangvesti.dbrow	high	sangvesti table; Castle Drakan
-dbrow	16847	sangvesti_spawn_15	areas/area_castle_drakan	configs/sangvesti.dbrow	high	sangvesti table; Castle Drakan
-dbrow	16848	sangvesti_spawn_16	areas/area_castle_drakan	configs/sangvesti.dbrow	high	sangvesti table; Castle Drakan
-dbrow	16849	sangvesti_spawn_17	areas/area_castle_drakan	configs/sangvesti.dbrow	high	sangvesti table; Castle Drakan
-dbrow	16850	sangvesti_spawn_18	areas/area_castle_drakan	configs/sangvesti.dbrow	high	sangvesti table; Castle Drakan
-dbrow	16851	sangvesti_spawn_19	areas/area_castle_drakan	configs/sangvesti.dbrow	high	sangvesti table; Castle Drakan
-dbrow	16852	sangvesti_spawn_20	areas/area_castle_drakan	configs/sangvesti.dbrow	high	sangvesti table; Castle Drakan
-dbrow	16853	sangvesti_spawn_21	areas/area_castle_drakan	configs/sangvesti.dbrow	high	sangvesti table; Castle Drakan
-dbrow	16854	sangvesti_spawn_22	areas/area_castle_drakan	configs/sangvesti.dbrow	high	sangvesti table; Castle Drakan
-dbrow	16855	sangvesti_spawn_23	areas/area_castle_drakan	configs/sangvesti.dbrow	high	sangvesti table; Castle Drakan
-dbrow	16856	sangvesti_spawn_24	areas/area_castle_drakan	configs/sangvesti.dbrow	high	sangvesti table; Castle Drakan
-dbrow	16857	sangvesti_spawn_25	areas/area_castle_drakan	configs/sangvesti.dbrow	high	sangvesti table; Castle Drakan
-dbrow	16858	sangvesti_spawn_26	areas/area_castle_drakan	configs/sangvesti.dbrow	high	sangvesti table; Castle Drakan
-dbrow	16859	sangvesti_spawn_27	areas/area_castle_drakan	configs/sangvesti.dbrow	high	sangvesti table; Castle Drakan
-dbrow	16860	sangvesti_spawn_28	areas/area_castle_drakan	configs/sangvesti.dbrow	high	sangvesti table; Castle Drakan
-dbrow	7002	seers_village_teleport	seasonal	configs/teleport_generic.dbrow	low	table seasonal; near magic teleports
-dbrow	7135	skill_feature_agilit_wyrmscraig_cliffside_scramble	skill_agility	configs/skill_features.dbrow	medium	agility skill guide row; skill 8
-dbrow	9701	skill_feature_agility_accessthegodwarsdungeonareaviatheagilityroute	skill_agility	configs/skill_features.dbrow	medium	agility skill guide row; skill 8
-dbrow	9830	skill_feature_agility_adeptasgarnianicedungeonwyverntunnel	skill_agility	configs/skill_features.dbrow	medium	agility skill guide row; skill 8
-dbrow	9673	skill_feature_agility_agilitypyramid	skill_agility	configs/skill_features.dbrow	medium	agility skill guide row; skill 8
-dbrow	9734	skill_feature_agility_alkharidminingpitcliffsidescramble	skill_agility	configs/skill_features.dbrow	medium	agility skill guide row; skill 8
-dbrow	9803	skill_feature_agility_alkharidpalacesouthernwindow	skill_agility	configs/skill_features.dbrow	medium	agility skill guide row; skill 8
-dbrow	9670	skill_feature_agility_alkharidrooftopcourse	skill_agility	configs/skill_features.dbrow	medium	agility skill guide row; skill 8
-dbrow	9760	skill_feature_agility_anglersretreatsteppingstone	skill_agility	configs/skill_features.dbrow	medium	agility skill guide row; skill 8
-dbrow	9680	skill_feature_agility_apeatollagilitycourse	skill_agility	configs/skill_features.dbrow	medium	agility skill guide row; skill 8
-dbrow	7216	skill_feature_agility_arceuus_library_railing	skill_agility	configs/skill_features.dbrow	medium	agility skill guide row; skill 8
-dbrow	7217	skill_feature_agility_arceuus_library_railing2	skill_agility	configs/skill_features.dbrow	medium	agility skill guide row; skill 8
-dbrow	9755	skill_feature_agility_arceuusessencemineboulderleap	skill_agility	configs/skill_features.dbrow	medium	agility skill guide row; skill 8
-dbrow	9759	skill_feature_agility_arceuusessencemineeasternscramble	skill_agility	configs/skill_features.dbrow	medium	agility skill guide row; skill 8
-dbrow	9799	skill_feature_agility_arceuusessenceminenorthernscramble	skill_agility	configs/skill_features.dbrow	medium	agility skill guide row; skill 8
-dbrow	9813	skill_feature_agility_arceuusessenceminewesterndescent	skill_agility	configs/skill_features.dbrow	medium	agility skill guide row; skill 8
-dbrow	3541	agility_arena_shop_stock_4	minigames/game_agilityarena	configs/agilityarena_shop.dbrow	high	agility arena shop stock; all names
-dbrow	9727	skill_feature_agility_ardougnelogbalanceshortcut	skill_agility	configs/skill_features.dbrow	medium	agility skill guide row; skill 8
-dbrow	9691	skill_feature_agility_ardougnerooftopcourse	skill_agility	configs/skill_features.dbrow	medium	agility skill guide row; skill 8
-dbrow	9778	skill_feature_agility_asgarnianicedungeonfrozenthronetunnel	skill_agility	configs/skill_features.dbrow	medium	agility skill guide row; skill 8
-dbrow	9739	skill_feature_agility_auburnvalerockscramble	skill_agility	configs/skill_features.dbrow	medium	agility skill guide row; skill 8
-dbrow		maplink_0_25_53_44_56	areas/area_hosidius	configs/hosidius_maplinks.dbrow	low	hosidiusquest loc; square near woodcutting guild
-dbrow	9747	skill_feature_agility_auburnvalleylogbalances	skill_agility	configs/skill_features.dbrow	medium	agility skill guide row; skill 8
-dbrow	9676	skill_feature_agility_barbarianoutpostagilitycourse	skill_agility	configs/skill_features.dbrow	medium	agility skill guide row; skill 8
-dbrow	9811	skill_feature_agility_barrowswalljump	skill_agility	configs/skill_features.dbrow	medium	agility skill guide row; skill 8
-dbrow	9809	skill_feature_agility_basicasgarnianicedungeonwyverntunnel	skill_agility	configs/skill_features.dbrow	medium	agility skill guide row; skill 8
-dbrow	9856	skill_feature_agility_bowoffaerdhinen	skill_agility	configs/skill_features.dbrow	medium	agility skill guide row; skill 8
-dbrow	9768	skill_feature_agility_brimhavendungeoneasternsteppingstones	skill_agility	configs/skill_features.dbrow	medium	agility skill guide row; skill 8
-dbrow	9840	skill_feature_agility_brimhavendungeonvinetobabygreendragons	skill_agility	configs/skill_features.dbrow	medium	agility skill guide row; skill 8
-dbrow	9719	skill_feature_agility_burghderottfence	skill_agility	configs/skill_features.dbrow	medium	agility skill guide row; skill 8
-dbrow	9677	skill_feature_agility_canifisrooftopcourse	skill_agility	configs/skill_features.dbrow	medium	agility skill guide row; skill 8
-dbrow	9766	skill_feature_agility_capeconchrockscramble	skill_agility	configs/skill_features.dbrow	medium	agility skill guide row; skill 8
-dbrow	9687	skill_feature_agility_cavessouthofdorgeshkaan	skill_agility	configs/skill_features.dbrow	medium	agility skill guide row; skill 8
-dbrow	9773	skill_feature_agility_cavetothestalkerden	skill_agility	configs/skill_features.dbrow	medium	agility skill guide row; skill 8
-dbrow	7218	skill_feature_agility_champions_guild_stepping_stones	skill_agility	configs/skill_features.dbrow	medium	agility skill guide row; skill 8
-dbrow	9810	skill_feature_agility_chaostemplesteppingstone	skill_agility	configs/skill_features.dbrow	medium	agility skill guide row; skill 8
-dbrow	9831	skill_feature_agility_chasmoffirechain	skill_agility	configs/skill_features.dbrow	medium	agility skill guide row; skill 8
-dbrow	9814	skill_feature_agility_chasmoffireplatforms	skill_agility	configs/skill_features.dbrow	medium	agility skill guide row; skill 8
-dbrow	7219	skill_feature_agility_climbcatherbycliff	skill_agility	configs/skill_features.dbrow	medium	agility skill guide row; skill 8
-dbrow	9714	skill_feature_agility_coaltrucklogbalance	skill_agility	configs/skill_features.dbrow	medium	agility skill guide row; skill 8
-dbrow	9686	skill_feature_agility_colossalwyrmadvancedcourse	skill_agility	configs/skill_features.dbrow	medium	agility skill guide row; skill 8
-dbrow	9682	skill_feature_agility_colossalwyrmbasiccourse	skill_agility	configs/skill_features.dbrow	medium	agility skill guide row; skill 8
-dbrow	9699	skill_feature_agility_contortioninyanilledungeonsmallroom	skill_agility	configs/skill_features.dbrow	medium	agility skill guide row; skill 8
-dbrow	9710	skill_feature_agility_corsaircovedungeonshortcut	skill_agility	configs/skill_features.dbrow	medium	agility skill guide row; skill 8
-dbrow	9723	skill_feature_agility_corsaircoveresourceareashortcut	skill_agility	configs/skill_features.dbrow	medium	agility skill guide row; skill 8
-dbrow	9706	skill_feature_agility_corsaircoveshortcut	skill_agility	configs/skill_features.dbrow	medium	agility skill guide row; skill 8
-dbrow	9793	skill_feature_agility_cosmictempleadvancednarrowwalkway	skill_agility	configs/skill_features.dbrow	medium	agility skill guide row; skill 8
-dbrow	9749	skill_feature_agility_cosmictemplemediumnarrowwalkway	skill_agility	configs/skill_features.dbrow	medium	agility skill guide row; skill 8
-dbrow	9834	skill_feature_agility_crandorrockclimb	skill_agility	configs/skill_features.dbrow	medium	agility skill guide row; skill 8
-dbrow	9705	skill_feature_agility_crosstheriverlumtoalkharid	skill_agility	configs/skill_features.dbrow	medium	agility skill guide row; skill 8
-dbrow	9852	skill_feature_agility_crystalbow	skill_agility	configs/skill_features.dbrow	medium	agility skill guide row; skill 8
-dbrow	9851	skill_feature_agility_crystalhalberd	skill_agility	configs/skill_features.dbrow	medium	agility skill guide row; skill 8
-dbrow	9850	skill_feature_agility_crystalweaponry	skill_agility	configs/skill_features.dbrow	medium	agility skill guide row; skill 8
-dbrow	9821	skill_feature_agility_darkfrostcliffscramble	skill_agility	configs/skill_features.dbrow	medium	agility skill guide row; skill 8
-dbrow	9786	skill_feature_agility_darkmeyerwallclimb	skill_agility	configs/skill_features.dbrow	medium	agility skill guide row; skill 8
-dbrow	9839	skill_feature_agility_darkmeyerwalljump	skill_agility	configs/skill_features.dbrow	medium	agility skill guide row; skill 8
-dbrow	9835	skill_feature_agility_deepfinpointdungeoncrevice	skill_agility	configs/skill_features.dbrow	medium	agility skill guide row; skill 8
-dbrow	9750	skill_feature_agility_deepwildernessnarrowtunnel	skill_agility	configs/skill_features.dbrow	medium	agility skill guide row; skill 8
-dbrow	7212	skill_feature_agility_draynor_manor_fence	skill_agility	configs/skill_features.dbrow	medium	agility skill guide row; skill 8
-dbrow	9724	skill_feature_agility_draynormanorstonestochampionsguild	skill_agility	configs/skill_features.dbrow	medium	agility skill guide row; skill 8
-dbrow	9741	skill_feature_agility_draynornarrowtunnel	skill_agility	configs/skill_features.dbrow	medium	agility skill guide row; skill 8
-dbrow	9669	skill_feature_agility_draynorvillagerooftopcourse	skill_agility	configs/skill_features.dbrow	medium	agility skill guide row; skill 8
-dbrow	9740	skill_feature_agility_dwarvenminenarrowcrevice	skill_agility	configs/skill_features.dbrow	medium	agility skill guide row; skill 8
-dbrow	9718	skill_feature_agility_eaglespeakagilityshortcut	skill_agility	configs/skill_features.dbrow	medium	agility skill guide row; skill 8
-dbrow	9698	skill_feature_agility_elfarealogbalance	skill_agility	configs/skill_features.dbrow	medium	agility skill guide row; skill 8
-dbrow	9836	skill_feature_agility_elvenoverpassadvancedcliffsidescramble	skill_agility	configs/skill_features.dbrow	medium	agility skill guide row; skill 8
-dbrow	9772	skill_feature_agility_elvenoverpasseasycliffsidescramble	skill_agility	configs/skill_features.dbrow	medium	agility skill guide row; skill 8
-dbrow	9797	skill_feature_agility_elvenoverpassmediumcliffsidescramble	skill_agility	configs/skill_features.dbrow	medium	agility skill guide row; skill 8
-dbrow	9703	skill_feature_agility_enterthesaradominareaofthegodwarsdungeon	skill_agility	configs/skill_features.dbrow	medium	agility skill guide row; skill 8
-dbrow	9731	skill_feature_agility_escapefromthewaterobeliskisland	skill_agility	configs/skill_features.dbrow	medium	agility skill guide row; skill 8
-dbrow	7220	skill_feature_agility_escapefromthewaterobeliskisland_overlevelled	skill_agility	configs/skill_features.dbrow	medium	agility skill guide row; skill 8
-dbrow	9775	skill_feature_agility_estuarycrossingonmosleharmless	skill_agility	configs/skill_features.dbrow	medium	agility skill guide row; skill 8
-dbrow	9720	skill_feature_agility_faladoragilityshortcut	skill_agility	configs/skill_features.dbrow	medium	agility skill guide row; skill 8
-dbrow	9704	skill_feature_agility_faladorlowwallclimb	skill_agility	configs/skill_features.dbrow	medium	agility skill guide row; skill 8
-dbrow	9681	skill_feature_agility_faladorrooftopcourse	skill_agility	configs/skill_features.dbrow	medium	agility skill guide row; skill 8
-dbrow	7224	skill_feature_agility_faladorwallclimb_overlevelled	skill_agility	configs/skill_features.dbrow	medium	agility skill guide row; skill 8
-dbrow	9787	skill_feature_agility_forthosdungeonspikedbladesjump	skill_agility	configs/skill_features.dbrow	medium	agility skill guide row; skill 8
-dbrow	9802	skill_feature_agility_fossilislandhardwoodshortcut	skill_agility	configs/skill_features.dbrow	medium	agility skill guide row; skill 8
-dbrow	9816	skill_feature_agility_fossilislandzipline	skill_agility	configs/skill_features.dbrow	medium	agility skill guide row; skill 8
-dbrow	9780	skill_feature_agility_fremennikslayerdungeonnarrowcrevice	skill_agility	configs/skill_features.dbrow	medium	agility skill guide row; skill 8
-dbrow	9744	skill_feature_agility_fremennikslayerdungeonspikedbladesjump	skill_agility	configs/skill_features.dbrow	medium	agility skill guide row; skill 8
-dbrow	7213	skill_feature_agility_giants_plateau	skill_agility	configs/skill_features.dbrow	medium	agility skill guide row; skill 8
-dbrow	9666	skill_feature_agility_gnomeballgame	minigames/game_gnomeball	configs/gnomeball.dbrow	medium	gnomeball game; icon owner
-dbrow	9665	skill_feature_agility_gnomestrongholdagilitycourse	skill_agility	configs/skill_features.dbrow	medium	agility skill guide row; skill 8
-dbrow	9733	skill_feature_agility_gnomestrongholdshortcut	skill_agility	configs/skill_features.dbrow	medium	agility skill guide row; skill 8
-dbrow	9715	skill_feature_agility_grandexchangeagilityshortcut	skill_agility	configs/skill_features.dbrow	medium	agility skill guide row; skill 8
-dbrow	9770	skill_feature_agility_greatconcheasternplateaurockscramblenortheastside	skill_agility	configs/skill_features.dbrow	medium	agility skill guide row; skill 8
-dbrow	9761	skill_feature_agility_greatconcheasternplateaurockscramblesouthwestside	skill_agility	configs/skill_features.dbrow	medium	agility skill guide row; skill 8
-dbrow	9781	skill_feature_agility_greatconchsteppingstone	skill_agility	configs/skill_features.dbrow	medium	agility skill guide row; skill 8
-dbrow	9832	skill_feature_agility_grimstoneunevenstoneledgesclimb	skill_agility	configs/skill_features.dbrow	medium	agility skill guide row; skill 8
-dbrow	9805	skill_feature_agility_gutanothwallclimb	skill_agility	configs/skill_features.dbrow	medium	agility skill guide row; skill 8
-dbrow	9853	skill_feature_agility_hallowedsepulchrefloor1	minigames/minigame_sepulchre	configs/sepulchre.dbrow	medium	sepulchre floor guide row; icon owner
-dbrow	9854	skill_feature_agility_hallowedsepulchrefloor2	minigames/minigame_sepulchre	configs/sepulchre.dbrow	medium	sepulchre floor guide row; icon owner
-dbrow	9857	skill_feature_agility_hallowedsepulchrefloor3	minigames/minigame_sepulchre	configs/sepulchre.dbrow	medium	sepulchre floor guide row; icon owner
-dbrow	9858	skill_feature_agility_hallowedsepulchrefloor4	minigames/minigame_sepulchre	configs/sepulchre.dbrow	medium	sepulchre floor guide row; icon owner
-dbrow	9859	skill_feature_agility_hallowedsepulchrefloor5	minigames/minigame_sepulchre	configs/sepulchre.dbrow	medium	sepulchre floor guide row; icon owner
-dbrow	9796	skill_feature_agility_heroesguildtunnel	skill_agility	configs/skill_features.dbrow	medium	agility skill guide row; skill 8
-dbrow	9678	skill_feature_agility_highlevelagilityarenaobstacles	minigames/game_agilityarena	configs/agilityarena.dbrow	medium	agility arena obstacles; icon owner
-dbrow	8912	port_task_port_piscarilius_courier_1	sailing	configs/port_task.dbrow	high	port courier task; family sailing
-dbrow	9736	skill_feature_agility_hosidiuslakeislejump	skill_agility	configs/skill_features.dbrow	medium	agility skill guide row; skill 8
-dbrow	9746	skill_feature_agility_hosidiusriverjump	skill_agility	configs/skill_features.dbrow	medium	agility skill guide row; skill 8
-dbrow	9798	skill_feature_agility_icemountainwesternscramble	skill_agility	configs/skill_features.dbrow	medium	agility skill guide row; skill 8
-dbrow	9823	skill_feature_agility_iorwerthdungeonnorthernshortcut	skill_agility	configs/skill_features.dbrow	medium	agility skill guide row; skill 8
-dbrow	9833	skill_feature_agility_iorwerthdungeonsouthernshortcut	skill_agility	configs/skill_features.dbrow	medium	agility skill guide row; skill 8
-dbrow	9820	skill_feature_agility_islandcrossingnearzulandra	skill_agility	configs/skill_features.dbrow	medium	agility skill guide row; skill 8
-dbrow	7225	skill_feature_agility_jumpacrosstheriverlumtoalkharid	skill_agility	configs/skill_features.dbrow	medium	agility skill guide row; skill 8
-dbrow	9708	skill_feature_agility_jumpfencesouthofvarrock	skill_agility	configs/skill_features.dbrow	medium	agility skill guide row; skill 8
-dbrow	9838	skill_feature_agility_kalphitelairshortcut	skill_agility	configs/skill_features.dbrow	medium	agility skill guide row; skill 8
-dbrow	9762	skill_feature_agility_karamjacrossingsouthofvolcano	skill_agility	configs/skill_features.dbrow	medium	agility skill guide row; skill 8
-dbrow	7221	skill_feature_agility_karamjacrossingsouthofvolcano_overlevelled	skill_agility	configs/skill_features.dbrow	medium	agility skill guide row; skill 8
-dbrow	9841	skill_feature_agility_karuulmdungeonpipe	skill_agility	configs/skill_features.dbrow	medium	agility skill guide row; skill 8
-dbrow	9825	skill_feature_agility_kharazijunglevineclimb	skill_agility	configs/skill_features.dbrow	medium	agility skill guide row; skill 8
-dbrow	9712	skill_feature_agility_kourendcatacombsagilityshortcut	skill_agility	configs/skill_features.dbrow	medium	agility skill guide row; skill 8
-dbrow	9729	skill_feature_agility_kourendcatacombscontortionshortcut	skill_agility	configs/skill_features.dbrow	medium	agility skill guide row; skill 8
-dbrow	9721	skill_feature_agility_kourendcatacombspillarjumpshortcut	skill_agility	configs/skill_features.dbrow	medium	agility skill guide row; skill 8
-dbrow	9782	skill_feature_agility_lagunaauroraesteppingstones	skill_agility	configs/skill_features.dbrow	medium	agility skill guide row; skill 8
-dbrow	9815	skill_feature_agility_lavadragonislejump	skill_agility	configs/skill_features.dbrow	medium	agility skill guide row; skill 8
-dbrow	9829	skill_feature_agility_lavamazenorthernjump	skill_agility	configs/skill_features.dbrow	medium	agility skill guide row; skill 8
-dbrow	16260	skill_feature_agility_leagues_6_yama_stone	seasonal	configs/league_skill_guide.dbrow	medium	Leagues-only stone; names seasonal
-dbrow	9848	skill_feature_agility_leapingsalmon	skill_agility	configs/skill_features.dbrow	low	barbarian fishing row in agility guide
-dbrow	9849	skill_feature_agility_leapingsturgeon	skill_agility	configs/skill_features.dbrow	low	barbarian fishing row in agility guide
-dbrow	9847	skill_feature_agility_leapingtrout	skill_agility	configs/skill_features.dbrow	low	barbarian fishing row in agility guide
-dbrow	9754	skill_feature_agility_logbalancetofremennikprovince	skill_agility	configs/skill_features.dbrow	medium	agility skill guide row; skill 8
-dbrow	9667	skill_feature_agility_lowlevelagilityarenaobstacles	minigames/game_agilityarena	configs/agilityarena.dbrow	medium	agility arena obstacles; icon owner
-dbrow	9794	skill_feature_agility_lumbridgeswamptothedesert	skill_agility	configs/skill_features.dbrow	medium	agility skill guide row; skill 8
-dbrow	9800	skill_feature_agility_mausoleumbridgejump	skill_agility	configs/skill_features.dbrow	medium	agility skill guide row; skill 8
-dbrow	9671	skill_feature_agility_mediumlevelagilityarenaobstacles	minigames/game_agilityarena	configs/agilityarena.dbrow	medium	agility arena obstacles; icon owner
-dbrow	9844	skill_feature_agility_meiyerditchlaboratoriesadvancedshortcut	skill_agility	configs/skill_features.dbrow	medium	agility skill guide row; skill 8
-dbrow	9817	skill_feature_agility_meiyerditchlaboratorytunnels	skill_agility	configs/skill_features.dbrow	medium	agility skill guide row; skill 8
-dbrow	9819	skill_feature_agility_mokhaiotlpitjump	skill_agility	configs/skill_features.dbrow	medium	agility skill guide row; skill 8
-dbrow	9694	skill_feature_agility_monkeybarsunderedgeville	skill_agility	configs/skill_features.dbrow	medium	agility skill guide row; skill 8
-dbrow	9700	skill_feature_agility_monkeybarsunderyanille	skill_agility	configs/skill_features.dbrow	medium	agility skill guide row; skill 8
-dbrow	7214	skill_feature_agility_mos_leharmless_stepping_stones	skill_agility	configs/skill_features.dbrow	medium	agility skill guide row; skill 8
-dbrow	9763	skill_feature_agility_motherlodeminedarktunnel	skill_agility	configs/skill_features.dbrow	medium	agility skill guide row; skill 8
-dbrow	9722	skill_feature_agility_mountkaruulmlowercliffsideclimb	skill_agility	configs/skill_features.dbrow	medium	agility skill guide row; skill 8
-dbrow	9783	skill_feature_agility_mountkaruulmuppercliffsideclimb	skill_agility	configs/skill_features.dbrow	medium	agility skill guide row; skill 8
-dbrow	9732	skill_feature_agility_nemusretreatsteppingstones	skill_agility	configs/skill_features.dbrow	medium	agility skill guide row; skill 8
-dbrow	9728	skill_feature_agility_nemusretreatundergroundtunnel	skill_agility	configs/skill_features.dbrow	medium	agility skill guide row; skill 8
-dbrow	9717	skill_feature_agility_nemusretreatwallclimbs	skill_agility	configs/skill_features.dbrow	medium	agility skill guide row; skill 8
-dbrow	7215	skill_feature_agility_north_sophanem_stepping_stones	skill_agility	configs/skill_features.dbrow	medium	agility skill guide row; skill 8
-dbrow	9662	skill_feature_agility_overview_0	skill_agility	configs/skill_features.dbrow	medium	agility skill guide row; skill 8
-dbrow	9663	skill_feature_agility_overview_1	skill_agility	configs/skill_features.dbrow	medium	agility skill guide row; skill 8
-dbrow	9664	skill_feature_agility_overview_2	skill_agility	configs/skill_features.dbrow	medium	agility skill guide row; skill 8
-dbrow	9675	skill_feature_agility_penguinagilitycourse	skill_agility	configs/skill_features.dbrow	medium	agility skill guide row; skill 8
-dbrow	9776	skill_feature_agility_pillarsinthewintertodtsprison	skill_agility	configs/skill_features.dbrow	medium	agility skill guide row; skill 8
-dbrow	9695	skill_feature_agility_pipecontortioninkaramjadungeon	skill_agility	configs/skill_features.dbrow	medium	agility skill guide row; skill 8
-dbrow	9758	skill_feature_agility_pipefromedgevilledungeontovarrocksewers	skill_agility	configs/skill_features.dbrow	medium	agility skill guide row; skill 8
-dbrow	9697	skill_feature_agility_pipesqueezeinkaramjadungeon	skill_agility	configs/skill_features.dbrow	medium	agility skill guide row; skill 8
-dbrow	7211	skill_feature_agility_pipewithinedgevilledungeon	skill_agility	configs/skill_features.dbrow	medium	agility skill guide row; skill 8
-dbrow	7222	skill_feature_agility_pollnivneach_scramble	skill_agility	configs/skill_features.dbrow	medium	agility skill guide row; skill 8
-dbrow	9688	skill_feature_agility_pollnivneachrooftopcourse	skill_agility	configs/skill_features.dbrow	medium	agility skill guide row; skill 8
-dbrow	9806	skill_feature_agility_pollnivneachsteppingstone	skill_agility	configs/skill_features.dbrow	medium	agility skill guide row; skill 8
-dbrow	9771	skill_feature_agility_portphasmatysectopoolshortcut	skill_agility	configs/skill_features.dbrow	medium	agility skill guide row; skill 8
-dbrow	9689	skill_feature_agility_prifddinasagilitycourse	skill_agility	configs/skill_features.dbrow	medium	agility skill guide row; skill 8
-dbrow	17329	skill_feature_agility_prisonofraeuncourse	skill_agility	configs/skill_features.dbrow	medium	agility skill guide row; skill 8
-dbrow	9748	skill_feature_agility_proudspirelowerscramble	skill_agility	configs/skill_features.dbrow	medium	agility skill guide row; skill 8
-dbrow	9807	skill_feature_agility_proudspireupperscramble	skill_agility	configs/skill_features.dbrow	medium	agility skill guide row; skill 8
-dbrow	9753	skill_feature_agility_ralosriserockclimb	skill_agility	configs/skill_features.dbrow	medium	agility skill guide row; skill 8
-dbrow	9769	skill_feature_agility_rellekkaeastfenceshortcut	skill_agility	configs/skill_features.dbrow	medium	agility skill guide row; skill 8
-dbrow	9690	skill_feature_agility_rellekkarooftopcourse	skill_agility	configs/skill_features.dbrow	medium	agility skill guide row; skill 8
-dbrow	9792	skill_feature_agility_revenantcavejumpeasy	skill_agility	configs/skill_features.dbrow	medium	agility skill guide row; skill 8
-dbrow	3439	forestry_shop_stock_24	forestry	configs/forestry_shop.dbrow	high	forestry shop stock; used by forestry_shop
-dbrow	9842	skill_feature_agility_revenantcavejumphard	skill_agility	configs/skill_features.dbrow	medium	agility skill guide row; skill 8
-dbrow	9818	skill_feature_agility_revenantcavejumpmedium	skill_agility	configs/skill_features.dbrow	medium	agility skill guide row; skill 8
-dbrow	9855	skill_feature_agility_ringofendurance	skill_agility	configs/skill_features.dbrow	medium	agility skill guide row; skill 8
-dbrow	9767	skill_feature_agility_rockclimbinthetempleoftheeye	skill_agility	configs/skill_features.dbrow	medium	agility skill guide row; skill 8
-dbrow	1440	cluehelper_cryptic_elite_boulder4_search	minigames/game_trail	configs/cluehelper.dbrow	high	clue helper; used by trail obj
-dbrow	9692	skill_feature_agility_ropeswingtomossgiantisland	skill_agility	configs/skill_features.dbrow	medium	agility skill guide row; skill 8
-dbrow	9789	skill_feature_agility_ropetothefossilislandvolcano	skill_agility	configs/skill_features.dbrow	medium	agility skill guide row; skill 8
-dbrow	9707	skill_feature_agility_scalefaladorwall	skill_agility	configs/skill_features.dbrow	medium	agility skill guide row; skill 8
-dbrow	9709	skill_feature_agility_scalegoblinvillagewall	skill_agility	configs/skill_features.dbrow	medium	agility skill guide row; skill 8
-dbrow	9725	skill_feature_agility_scalethecatherbycliff	skill_agility	configs/skill_features.dbrow	medium	agility skill guide row; skill 8
-dbrow	9716	skill_feature_agility_scaletheobservatorycliff	skill_agility	configs/skill_features.dbrow	medium	agility skill guide row; skill 8
-dbrow		poh_runtime_furniture_poh_elemental_balance_2	skill_construction	configs/poh_furniture_runtime.dbrow	high	poh furniture runtime table
-dbrow	9735	skill_feature_agility_scaleyanillewall	skill_agility	configs/skill_features.dbrow	medium	agility skill guide row; skill 8
-dbrow	9685	skill_feature_agility_seersvillagerooftopcourse	skill_agility	configs/skill_features.dbrow	medium	agility skill guide row; skill 8
-dbrow	9679	skill_feature_agility_shayzienadvancedcourse	skill_agility	configs/skill_features.dbrow	medium	agility skill guide row; skill 8
-dbrow	9668	skill_feature_agility_shayzienbasiccourse	skill_agility	configs/skill_features.dbrow	medium	agility skill guide row; skill 8
-dbrow	9726	skill_feature_agility_shilovillagerivercrossing	skill_agility	configs/skill_features.dbrow	medium	agility skill guide row; skill 8
-dbrow	9824	skill_feature_agility_shilovillagerockclimb	skill_agility	configs/skill_features.dbrow	medium	agility skill guide row; skill 8
-dbrow	9860	skill_feature_agility_skillcape	skill_agility	configs/skill_features.dbrow	medium	agility skill guide row; skill 8
-dbrow	9804	skill_feature_agility_slayertoweradvancedspikedchainclimb	skill_agility	configs/skill_features.dbrow	medium	agility skill guide row; skill 8
-dbrow	9713	skill_feature_agility_slayertowerbansheeshortcut	skill_agility	configs/skill_features.dbrow	medium	agility skill guide row; skill 8
-dbrow	9828	skill_feature_agility_slayertowerivyclimb	skill_agility	configs/skill_features.dbrow	medium	agility skill guide row; skill 8
-dbrow	9779	skill_feature_agility_slayertowermediumspikedchainclimb	skill_agility	configs/skill_features.dbrow	medium	agility skill guide row; skill 8
-dbrow	9790	skill_feature_agility_stalkerdensteppingstone	skill_agility	configs/skill_features.dbrow	medium	agility skill guide row; skill 8
-dbrow	9765	skill_feature_agility_steppingstonebymiscellaniadocks	skill_agility	configs/skill_features.dbrow	medium	agility skill guide row; skill 8
-dbrow	9777	skill_feature_agility_steppingstoneinthetombsofamascut	skill_agility	configs/skill_features.dbrow	medium	agility skill guide row; skill 8
-dbrow	9756	skill_feature_agility_steppingstoneintomorytanianearthenaturegrotto	skill_agility	configs/skill_features.dbrow	medium	agility skill guide row; skill 8
-dbrow	9693	skill_feature_agility_steppingstonesinkaramjadungeon	skill_agility	configs/skill_features.dbrow	medium	agility skill guide row; skill 8
-dbrow	9696	skill_feature_agility_steppingstonesinsoutheasternkaramja	skill_agility	configs/skill_features.dbrow	medium	agility skill guide row; skill 8
-dbrow	9784	skill_feature_agility_steppingstonesinthenecropolis	skill_agility	configs/skill_features.dbrow	medium	agility skill guide row; skill 8
-dbrow	9808	skill_feature_agility_strongholdslayercavenarrowtunnel	skill_agility	configs/skill_features.dbrow	medium	agility skill guide row; skill 8
-dbrow	9757	skill_feature_agility_summershorerockscramble	skill_agility	configs/skill_features.dbrow	medium	agility skill guide row; skill 8
-dbrow	9785	skill_feature_agility_taverleydungeonlesserdemonfenceshortcut	skill_agility	configs/skill_features.dbrow	medium	agility skill guide row; skill 8
-dbrow	9801	skill_feature_agility_taverleydungeonshortcutstobluedragons	skill_agility	configs/skill_features.dbrow	medium	agility skill guide row; skill 8
-dbrow	9826	skill_feature_agility_taverleydungeonspikedbladesjump	skill_agility	configs/skill_features.dbrow	medium	agility skill guide row; skill 8
-dbrow	9795	skill_feature_agility_taverleywallshortcut	skill_agility	configs/skill_features.dbrow	medium	agility skill guide row; skill 8
-dbrow	9791	skill_feature_agility_templeonthesalvetomorytaniashortcut	skill_agility	configs/skill_features.dbrow	medium	agility skill guide row; skill 8
-dbrow	9743	skill_feature_agility_tlatirainforestcliffsidescramble	skill_agility	configs/skill_features.dbrow	medium	agility skill guide row; skill 8
-dbrow	9737	skill_feature_agility_tlatirainforestlogbalance	skill_agility	configs/skill_features.dbrow	medium	agility skill guide row; skill 8
-dbrow	9751	skill_feature_agility_tonalicavernshortcuts	skill_agility	configs/skill_features.dbrow	medium	agility skill guide row; skill 8
-dbrow	9846	skill_feature_agility_tostartfishinglikeabarbarian	skill_agility	configs/skill_features.dbrow	low	barbarian fishing row in agility guide
-dbrow	9745	skill_feature_agility_trollheimadvancedcliffsidescramble	skill_agility	configs/skill_features.dbrow	medium	agility skill guide row; skill 8
-dbrow	9738	skill_feature_agility_trollheimeasycliffsidescramble	skill_agility	configs/skill_features.dbrow	medium	agility skill guide row; skill 8
-dbrow	9752	skill_feature_agility_trollheimhardcliffsidescramble	skill_agility	configs/skill_features.dbrow	medium	agility skill guide row; skill 8
-dbrow	9742	skill_feature_agility_trollheimmediumcliffsidescramble	skill_agility	configs/skill_features.dbrow	medium	agility skill guide row; skill 8
-dbrow	9788	skill_feature_agility_trollheimwildernessroute	skill_agility	configs/skill_features.dbrow	medium	agility skill guide row; skill 8
-dbrow	9812	skill_feature_agility_trollstrongholdwallclimb	skill_agility	configs/skill_features.dbrow	medium	agility skill guide row; skill 8
-dbrow	16894	skill_feature_agility_vampyrium_climbing	skill_agility	configs/skill_features.dbrow	medium	agility skill guide row; skill 8
-dbrow	16895	skill_feature_agility_vampyrium_crawl	skill_agility	configs/skill_features.dbrow	medium	agility skill guide row; skill 8
-dbrow	16896	skill_feature_agility_vampyrium_pillar_jumps	skill_agility	configs/skill_features.dbrow	medium	agility skill guide row; skill 8
-dbrow	16897	skill_feature_agility_vampyrium_slides	skill_agility	configs/skill_features.dbrow	medium	agility skill guide row; skill 8
-dbrow	9730	skill_feature_agility_varrockpalacegardentrellisshortcut	skill_agility	configs/skill_features.dbrow	medium	agility skill guide row; skill 8
-dbrow	9674	skill_feature_agility_varrockrooftopcourse	skill_agility	configs/skill_features.dbrow	medium	agility skill guide row; skill 8
+dbrow	16820	sangvesti_drakan_patrol_node_01	areas/area_castle_drakan	sangvesti.dbrow	high	sangvesti table; Castle Drakan
+dbrow	16821	sangvesti_drakan_patrol_node_02	areas/area_castle_drakan	sangvesti.dbrow	high	sangvesti table; Castle Drakan
+dbrow	16822	sangvesti_drakan_patrol_node_03	areas/area_castle_drakan	sangvesti.dbrow	high	sangvesti table; Castle Drakan
+dbrow	16823	sangvesti_drakan_patrol_node_04	areas/area_castle_drakan	sangvesti.dbrow	high	sangvesti table; Castle Drakan
+dbrow	16824	sangvesti_drakan_patrol_node_05	areas/area_castle_drakan	sangvesti.dbrow	high	sangvesti table; Castle Drakan
+dbrow	16825	sangvesti_drakan_patrol_node_06	areas/area_castle_drakan	sangvesti.dbrow	high	sangvesti table; Castle Drakan
+dbrow	16826	sangvesti_drakan_patrol_node_07	areas/area_castle_drakan	sangvesti.dbrow	high	sangvesti table; Castle Drakan
+dbrow	16827	sangvesti_drakan_patrol_node_08	areas/area_castle_drakan	sangvesti.dbrow	high	sangvesti table; Castle Drakan
+dbrow	16828	sangvesti_drakan_patrol_node_09	areas/area_castle_drakan	sangvesti.dbrow	high	sangvesti table; Castle Drakan
+dbrow	16829	sangvesti_drakan_patrol_node_10	areas/area_castle_drakan	sangvesti.dbrow	high	sangvesti table; Castle Drakan
+dbrow	16830	sangvesti_drakan_patrol_node_11	areas/area_castle_drakan	sangvesti.dbrow	high	sangvesti table; Castle Drakan
+dbrow	16831	sangvesti_drakan_patrol_node_12	areas/area_castle_drakan	sangvesti.dbrow	high	sangvesti table; Castle Drakan
+dbrow	16832	sangvesti_spawn_0	areas/area_castle_drakan	sangvesti.dbrow	high	sangvesti table; Castle Drakan
+dbrow	16833	sangvesti_spawn_1	areas/area_castle_drakan	sangvesti.dbrow	high	sangvesti table; Castle Drakan
+dbrow	16834	sangvesti_spawn_2	areas/area_castle_drakan	sangvesti.dbrow	high	sangvesti table; Castle Drakan
+dbrow	16835	sangvesti_spawn_3	areas/area_castle_drakan	sangvesti.dbrow	high	sangvesti table; Castle Drakan
+dbrow	16836	sangvesti_spawn_4	areas/area_castle_drakan	sangvesti.dbrow	high	sangvesti table; Castle Drakan
+dbrow	16837	sangvesti_spawn_5	areas/area_castle_drakan	sangvesti.dbrow	high	sangvesti table; Castle Drakan
+dbrow	16838	sangvesti_spawn_6	areas/area_castle_drakan	sangvesti.dbrow	high	sangvesti table; Castle Drakan
+dbrow	16839	sangvesti_spawn_7	areas/area_castle_drakan	sangvesti.dbrow	high	sangvesti table; Castle Drakan
+dbrow	16840	sangvesti_spawn_8	areas/area_castle_drakan	sangvesti.dbrow	high	sangvesti table; Castle Drakan
+dbrow	16841	sangvesti_spawn_9	areas/area_castle_drakan	sangvesti.dbrow	high	sangvesti table; Castle Drakan
+dbrow	16842	sangvesti_spawn_10	areas/area_castle_drakan	sangvesti.dbrow	high	sangvesti table; Castle Drakan
+dbrow	16843	sangvesti_spawn_11	areas/area_castle_drakan	sangvesti.dbrow	high	sangvesti table; Castle Drakan
+dbrow	16844	sangvesti_spawn_12	areas/area_castle_drakan	sangvesti.dbrow	high	sangvesti table; Castle Drakan
+dbrow	16845	sangvesti_spawn_13	areas/area_castle_drakan	sangvesti.dbrow	high	sangvesti table; Castle Drakan
+dbrow	16846	sangvesti_spawn_14	areas/area_castle_drakan	sangvesti.dbrow	high	sangvesti table; Castle Drakan
+dbrow	16847	sangvesti_spawn_15	areas/area_castle_drakan	sangvesti.dbrow	high	sangvesti table; Castle Drakan
+dbrow	16848	sangvesti_spawn_16	areas/area_castle_drakan	sangvesti.dbrow	high	sangvesti table; Castle Drakan
+dbrow	16849	sangvesti_spawn_17	areas/area_castle_drakan	sangvesti.dbrow	high	sangvesti table; Castle Drakan
+dbrow	16850	sangvesti_spawn_18	areas/area_castle_drakan	sangvesti.dbrow	high	sangvesti table; Castle Drakan
+dbrow	16851	sangvesti_spawn_19	areas/area_castle_drakan	sangvesti.dbrow	high	sangvesti table; Castle Drakan
+dbrow	16852	sangvesti_spawn_20	areas/area_castle_drakan	sangvesti.dbrow	high	sangvesti table; Castle Drakan
+dbrow	16853	sangvesti_spawn_21	areas/area_castle_drakan	sangvesti.dbrow	high	sangvesti table; Castle Drakan
+dbrow	16854	sangvesti_spawn_22	areas/area_castle_drakan	sangvesti.dbrow	high	sangvesti table; Castle Drakan
+dbrow	16855	sangvesti_spawn_23	areas/area_castle_drakan	sangvesti.dbrow	high	sangvesti table; Castle Drakan
+dbrow	16856	sangvesti_spawn_24	areas/area_castle_drakan	sangvesti.dbrow	high	sangvesti table; Castle Drakan
+dbrow	16857	sangvesti_spawn_25	areas/area_castle_drakan	sangvesti.dbrow	high	sangvesti table; Castle Drakan
+dbrow	16858	sangvesti_spawn_26	areas/area_castle_drakan	sangvesti.dbrow	high	sangvesti table; Castle Drakan
+dbrow	16859	sangvesti_spawn_27	areas/area_castle_drakan	sangvesti.dbrow	high	sangvesti table; Castle Drakan
+dbrow	16860	sangvesti_spawn_28	areas/area_castle_drakan	sangvesti.dbrow	high	sangvesti table; Castle Drakan
+dbrow	7002	seers_village_teleport	seasonal	teleport_generic.dbrow	low	table seasonal; near magic teleports
+dbrow	7135	skill_feature_agilit_wyrmscraig_cliffside_scramble	skill_agility	skill_features.dbrow	medium	agility skill guide row; skill 8
+dbrow	9701	skill_feature_agility_accessthegodwarsdungeonareaviatheagilityroute	skill_agility	skill_features.dbrow	medium	agility skill guide row; skill 8
+dbrow	9830	skill_feature_agility_adeptasgarnianicedungeonwyverntunnel	skill_agility	skill_features.dbrow	medium	agility skill guide row; skill 8
+dbrow	9673	skill_feature_agility_agilitypyramid	skill_agility	skill_features.dbrow	medium	agility skill guide row; skill 8
+dbrow	9734	skill_feature_agility_alkharidminingpitcliffsidescramble	skill_agility	skill_features.dbrow	medium	agility skill guide row; skill 8
+dbrow	9803	skill_feature_agility_alkharidpalacesouthernwindow	skill_agility	skill_features.dbrow	medium	agility skill guide row; skill 8
+dbrow	9670	skill_feature_agility_alkharidrooftopcourse	skill_agility	skill_features.dbrow	medium	agility skill guide row; skill 8
+dbrow	9760	skill_feature_agility_anglersretreatsteppingstone	skill_agility	skill_features.dbrow	medium	agility skill guide row; skill 8
+dbrow	9680	skill_feature_agility_apeatollagilitycourse	skill_agility	skill_features.dbrow	medium	agility skill guide row; skill 8
+dbrow	7216	skill_feature_agility_arceuus_library_railing	skill_agility	skill_features.dbrow	medium	agility skill guide row; skill 8
+dbrow	7217	skill_feature_agility_arceuus_library_railing2	skill_agility	skill_features.dbrow	medium	agility skill guide row; skill 8
+dbrow	9755	skill_feature_agility_arceuusessencemineboulderleap	skill_agility	skill_features.dbrow	medium	agility skill guide row; skill 8
+dbrow	9759	skill_feature_agility_arceuusessencemineeasternscramble	skill_agility	skill_features.dbrow	medium	agility skill guide row; skill 8
+dbrow	9799	skill_feature_agility_arceuusessenceminenorthernscramble	skill_agility	skill_features.dbrow	medium	agility skill guide row; skill 8
+dbrow	9813	skill_feature_agility_arceuusessenceminewesterndescent	skill_agility	skill_features.dbrow	medium	agility skill guide row; skill 8
+dbrow	3541	agility_arena_shop_stock_4	minigames/game_agilityarena	agilityarena_shop.dbrow	high	agility arena shop stock; all names
+dbrow	9727	skill_feature_agility_ardougnelogbalanceshortcut	skill_agility	skill_features.dbrow	medium	agility skill guide row; skill 8
+dbrow	9691	skill_feature_agility_ardougnerooftopcourse	skill_agility	skill_features.dbrow	medium	agility skill guide row; skill 8
+dbrow	9778	skill_feature_agility_asgarnianicedungeonfrozenthronetunnel	skill_agility	skill_features.dbrow	medium	agility skill guide row; skill 8
+dbrow	9739	skill_feature_agility_auburnvalerockscramble	skill_agility	skill_features.dbrow	medium	agility skill guide row; skill 8
+dbrow		maplink_0_25_53_44_56	areas/area_hosidius	hosidius_maplinks.dbrow	low	hosidiusquest loc; square near woodcutting guild
+dbrow	9747	skill_feature_agility_auburnvalleylogbalances	skill_agility	skill_features.dbrow	medium	agility skill guide row; skill 8
+dbrow	9676	skill_feature_agility_barbarianoutpostagilitycourse	skill_agility	skill_features.dbrow	medium	agility skill guide row; skill 8
+dbrow	9811	skill_feature_agility_barrowswalljump	skill_agility	skill_features.dbrow	medium	agility skill guide row; skill 8
+dbrow	9809	skill_feature_agility_basicasgarnianicedungeonwyverntunnel	skill_agility	skill_features.dbrow	medium	agility skill guide row; skill 8
+dbrow	9856	skill_feature_agility_bowoffaerdhinen	skill_agility	skill_features.dbrow	medium	agility skill guide row; skill 8
+dbrow	9768	skill_feature_agility_brimhavendungeoneasternsteppingstones	skill_agility	skill_features.dbrow	medium	agility skill guide row; skill 8
+dbrow	9840	skill_feature_agility_brimhavendungeonvinetobabygreendragons	skill_agility	skill_features.dbrow	medium	agility skill guide row; skill 8
+dbrow	9719	skill_feature_agility_burghderottfence	skill_agility	skill_features.dbrow	medium	agility skill guide row; skill 8
+dbrow	9677	skill_feature_agility_canifisrooftopcourse	skill_agility	skill_features.dbrow	medium	agility skill guide row; skill 8
+dbrow	9766	skill_feature_agility_capeconchrockscramble	skill_agility	skill_features.dbrow	medium	agility skill guide row; skill 8
+dbrow	9687	skill_feature_agility_cavessouthofdorgeshkaan	skill_agility	skill_features.dbrow	medium	agility skill guide row; skill 8
+dbrow	9773	skill_feature_agility_cavetothestalkerden	skill_agility	skill_features.dbrow	medium	agility skill guide row; skill 8
+dbrow	7218	skill_feature_agility_champions_guild_stepping_stones	skill_agility	skill_features.dbrow	medium	agility skill guide row; skill 8
+dbrow	9810	skill_feature_agility_chaostemplesteppingstone	skill_agility	skill_features.dbrow	medium	agility skill guide row; skill 8
+dbrow	9831	skill_feature_agility_chasmoffirechain	skill_agility	skill_features.dbrow	medium	agility skill guide row; skill 8
+dbrow	9814	skill_feature_agility_chasmoffireplatforms	skill_agility	skill_features.dbrow	medium	agility skill guide row; skill 8
+dbrow	7219	skill_feature_agility_climbcatherbycliff	skill_agility	skill_features.dbrow	medium	agility skill guide row; skill 8
+dbrow	9714	skill_feature_agility_coaltrucklogbalance	skill_agility	skill_features.dbrow	medium	agility skill guide row; skill 8
+dbrow	9686	skill_feature_agility_colossalwyrmadvancedcourse	skill_agility	skill_features.dbrow	medium	agility skill guide row; skill 8
+dbrow	9682	skill_feature_agility_colossalwyrmbasiccourse	skill_agility	skill_features.dbrow	medium	agility skill guide row; skill 8
+dbrow	9699	skill_feature_agility_contortioninyanilledungeonsmallroom	skill_agility	skill_features.dbrow	medium	agility skill guide row; skill 8
+dbrow	9710	skill_feature_agility_corsaircovedungeonshortcut	skill_agility	skill_features.dbrow	medium	agility skill guide row; skill 8
+dbrow	9723	skill_feature_agility_corsaircoveresourceareashortcut	skill_agility	skill_features.dbrow	medium	agility skill guide row; skill 8
+dbrow	9706	skill_feature_agility_corsaircoveshortcut	skill_agility	skill_features.dbrow	medium	agility skill guide row; skill 8
+dbrow	9793	skill_feature_agility_cosmictempleadvancednarrowwalkway	skill_agility	skill_features.dbrow	medium	agility skill guide row; skill 8
+dbrow	9749	skill_feature_agility_cosmictemplemediumnarrowwalkway	skill_agility	skill_features.dbrow	medium	agility skill guide row; skill 8
+dbrow	9834	skill_feature_agility_crandorrockclimb	skill_agility	skill_features.dbrow	medium	agility skill guide row; skill 8
+dbrow	9705	skill_feature_agility_crosstheriverlumtoalkharid	skill_agility	skill_features.dbrow	medium	agility skill guide row; skill 8
+dbrow	9852	skill_feature_agility_crystalbow	skill_agility	skill_features.dbrow	medium	agility skill guide row; skill 8
+dbrow	9851	skill_feature_agility_crystalhalberd	skill_agility	skill_features.dbrow	medium	agility skill guide row; skill 8
+dbrow	9850	skill_feature_agility_crystalweaponry	skill_agility	skill_features.dbrow	medium	agility skill guide row; skill 8
+dbrow	9821	skill_feature_agility_darkfrostcliffscramble	skill_agility	skill_features.dbrow	medium	agility skill guide row; skill 8
+dbrow	9786	skill_feature_agility_darkmeyerwallclimb	skill_agility	skill_features.dbrow	medium	agility skill guide row; skill 8
+dbrow	9839	skill_feature_agility_darkmeyerwalljump	skill_agility	skill_features.dbrow	medium	agility skill guide row; skill 8
+dbrow	9835	skill_feature_agility_deepfinpointdungeoncrevice	skill_agility	skill_features.dbrow	medium	agility skill guide row; skill 8
+dbrow	9750	skill_feature_agility_deepwildernessnarrowtunnel	skill_agility	skill_features.dbrow	medium	agility skill guide row; skill 8
+dbrow	7212	skill_feature_agility_draynor_manor_fence	skill_agility	skill_features.dbrow	medium	agility skill guide row; skill 8
+dbrow	9724	skill_feature_agility_draynormanorstonestochampionsguild	skill_agility	skill_features.dbrow	medium	agility skill guide row; skill 8
+dbrow	9741	skill_feature_agility_draynornarrowtunnel	skill_agility	skill_features.dbrow	medium	agility skill guide row; skill 8
+dbrow	9669	skill_feature_agility_draynorvillagerooftopcourse	skill_agility	skill_features.dbrow	medium	agility skill guide row; skill 8
+dbrow	9740	skill_feature_agility_dwarvenminenarrowcrevice	skill_agility	skill_features.dbrow	medium	agility skill guide row; skill 8
+dbrow	9718	skill_feature_agility_eaglespeakagilityshortcut	skill_agility	skill_features.dbrow	medium	agility skill guide row; skill 8
+dbrow	9698	skill_feature_agility_elfarealogbalance	skill_agility	skill_features.dbrow	medium	agility skill guide row; skill 8
+dbrow	9836	skill_feature_agility_elvenoverpassadvancedcliffsidescramble	skill_agility	skill_features.dbrow	medium	agility skill guide row; skill 8
+dbrow	9772	skill_feature_agility_elvenoverpasseasycliffsidescramble	skill_agility	skill_features.dbrow	medium	agility skill guide row; skill 8
+dbrow	9797	skill_feature_agility_elvenoverpassmediumcliffsidescramble	skill_agility	skill_features.dbrow	medium	agility skill guide row; skill 8
+dbrow	9703	skill_feature_agility_enterthesaradominareaofthegodwarsdungeon	skill_agility	skill_features.dbrow	medium	agility skill guide row; skill 8
+dbrow	9731	skill_feature_agility_escapefromthewaterobeliskisland	skill_agility	skill_features.dbrow	medium	agility skill guide row; skill 8
+dbrow	7220	skill_feature_agility_escapefromthewaterobeliskisland_overlevelled	skill_agility	skill_features.dbrow	medium	agility skill guide row; skill 8
+dbrow	9775	skill_feature_agility_estuarycrossingonmosleharmless	skill_agility	skill_features.dbrow	medium	agility skill guide row; skill 8
+dbrow	9720	skill_feature_agility_faladoragilityshortcut	skill_agility	skill_features.dbrow	medium	agility skill guide row; skill 8
+dbrow	9704	skill_feature_agility_faladorlowwallclimb	skill_agility	skill_features.dbrow	medium	agility skill guide row; skill 8
+dbrow	9681	skill_feature_agility_faladorrooftopcourse	skill_agility	skill_features.dbrow	medium	agility skill guide row; skill 8
+dbrow	7224	skill_feature_agility_faladorwallclimb_overlevelled	skill_agility	skill_features.dbrow	medium	agility skill guide row; skill 8
+dbrow	9787	skill_feature_agility_forthosdungeonspikedbladesjump	skill_agility	skill_features.dbrow	medium	agility skill guide row; skill 8
+dbrow	9802	skill_feature_agility_fossilislandhardwoodshortcut	skill_agility	skill_features.dbrow	medium	agility skill guide row; skill 8
+dbrow	9816	skill_feature_agility_fossilislandzipline	skill_agility	skill_features.dbrow	medium	agility skill guide row; skill 8
+dbrow	9780	skill_feature_agility_fremennikslayerdungeonnarrowcrevice	skill_agility	skill_features.dbrow	medium	agility skill guide row; skill 8
+dbrow	9744	skill_feature_agility_fremennikslayerdungeonspikedbladesjump	skill_agility	skill_features.dbrow	medium	agility skill guide row; skill 8
+dbrow	7213	skill_feature_agility_giants_plateau	skill_agility	skill_features.dbrow	medium	agility skill guide row; skill 8
+dbrow	9666	skill_feature_agility_gnomeballgame	minigames/game_gnomeball	gnomeball.dbrow	medium	gnomeball game; icon owner
+dbrow	9665	skill_feature_agility_gnomestrongholdagilitycourse	skill_agility	skill_features.dbrow	medium	agility skill guide row; skill 8
+dbrow	9733	skill_feature_agility_gnomestrongholdshortcut	skill_agility	skill_features.dbrow	medium	agility skill guide row; skill 8
+dbrow	9715	skill_feature_agility_grandexchangeagilityshortcut	skill_agility	skill_features.dbrow	medium	agility skill guide row; skill 8
+dbrow	9770	skill_feature_agility_greatconcheasternplateaurockscramblenortheastside	skill_agility	skill_features.dbrow	medium	agility skill guide row; skill 8
+dbrow	9761	skill_feature_agility_greatconcheasternplateaurockscramblesouthwestside	skill_agility	skill_features.dbrow	medium	agility skill guide row; skill 8
+dbrow	9781	skill_feature_agility_greatconchsteppingstone	skill_agility	skill_features.dbrow	medium	agility skill guide row; skill 8
+dbrow	9832	skill_feature_agility_grimstoneunevenstoneledgesclimb	skill_agility	skill_features.dbrow	medium	agility skill guide row; skill 8
+dbrow	9805	skill_feature_agility_gutanothwallclimb	skill_agility	skill_features.dbrow	medium	agility skill guide row; skill 8
+dbrow	9853	skill_feature_agility_hallowedsepulchrefloor1	minigames/minigame_sepulchre	sepulchre.dbrow	medium	sepulchre floor guide row; icon owner
+dbrow	9854	skill_feature_agility_hallowedsepulchrefloor2	minigames/minigame_sepulchre	sepulchre.dbrow	medium	sepulchre floor guide row; icon owner
+dbrow	9857	skill_feature_agility_hallowedsepulchrefloor3	minigames/minigame_sepulchre	sepulchre.dbrow	medium	sepulchre floor guide row; icon owner
+dbrow	9858	skill_feature_agility_hallowedsepulchrefloor4	minigames/minigame_sepulchre	sepulchre.dbrow	medium	sepulchre floor guide row; icon owner
+dbrow	9859	skill_feature_agility_hallowedsepulchrefloor5	minigames/minigame_sepulchre	sepulchre.dbrow	medium	sepulchre floor guide row; icon owner
+dbrow	9796	skill_feature_agility_heroesguildtunnel	skill_agility	skill_features.dbrow	medium	agility skill guide row; skill 8
+dbrow	9678	skill_feature_agility_highlevelagilityarenaobstacles	minigames/game_agilityarena	agilityarena.dbrow	medium	agility arena obstacles; icon owner
+dbrow	8912	port_task_port_piscarilius_courier_1	sailing	port_task.dbrow	high	port courier task; family sailing
+dbrow	9736	skill_feature_agility_hosidiuslakeislejump	skill_agility	skill_features.dbrow	medium	agility skill guide row; skill 8
+dbrow	9746	skill_feature_agility_hosidiusriverjump	skill_agility	skill_features.dbrow	medium	agility skill guide row; skill 8
+dbrow	9798	skill_feature_agility_icemountainwesternscramble	skill_agility	skill_features.dbrow	medium	agility skill guide row; skill 8
+dbrow	9823	skill_feature_agility_iorwerthdungeonnorthernshortcut	skill_agility	skill_features.dbrow	medium	agility skill guide row; skill 8
+dbrow	9833	skill_feature_agility_iorwerthdungeonsouthernshortcut	skill_agility	skill_features.dbrow	medium	agility skill guide row; skill 8
+dbrow	9820	skill_feature_agility_islandcrossingnearzulandra	skill_agility	skill_features.dbrow	medium	agility skill guide row; skill 8
+dbrow	7225	skill_feature_agility_jumpacrosstheriverlumtoalkharid	skill_agility	skill_features.dbrow	medium	agility skill guide row; skill 8
+dbrow	9708	skill_feature_agility_jumpfencesouthofvarrock	skill_agility	skill_features.dbrow	medium	agility skill guide row; skill 8
+dbrow	9838	skill_feature_agility_kalphitelairshortcut	skill_agility	skill_features.dbrow	medium	agility skill guide row; skill 8
+dbrow	9762	skill_feature_agility_karamjacrossingsouthofvolcano	skill_agility	skill_features.dbrow	medium	agility skill guide row; skill 8
+dbrow	7221	skill_feature_agility_karamjacrossingsouthofvolcano_overlevelled	skill_agility	skill_features.dbrow	medium	agility skill guide row; skill 8
+dbrow	9841	skill_feature_agility_karuulmdungeonpipe	skill_agility	skill_features.dbrow	medium	agility skill guide row; skill 8
+dbrow	9825	skill_feature_agility_kharazijunglevineclimb	skill_agility	skill_features.dbrow	medium	agility skill guide row; skill 8
+dbrow	9712	skill_feature_agility_kourendcatacombsagilityshortcut	skill_agility	skill_features.dbrow	medium	agility skill guide row; skill 8
+dbrow	9729	skill_feature_agility_kourendcatacombscontortionshortcut	skill_agility	skill_features.dbrow	medium	agility skill guide row; skill 8
+dbrow	9721	skill_feature_agility_kourendcatacombspillarjumpshortcut	skill_agility	skill_features.dbrow	medium	agility skill guide row; skill 8
+dbrow	9782	skill_feature_agility_lagunaauroraesteppingstones	skill_agility	skill_features.dbrow	medium	agility skill guide row; skill 8
+dbrow	9815	skill_feature_agility_lavadragonislejump	skill_agility	skill_features.dbrow	medium	agility skill guide row; skill 8
+dbrow	9829	skill_feature_agility_lavamazenorthernjump	skill_agility	skill_features.dbrow	medium	agility skill guide row; skill 8
+dbrow	16260	skill_feature_agility_leagues_6_yama_stone	seasonal	league_skill_guide.dbrow	medium	Leagues-only stone; names seasonal
+dbrow	9848	skill_feature_agility_leapingsalmon	skill_agility	skill_features.dbrow	low	barbarian fishing row in agility guide
+dbrow	9849	skill_feature_agility_leapingsturgeon	skill_agility	skill_features.dbrow	low	barbarian fishing row in agility guide
+dbrow	9847	skill_feature_agility_leapingtrout	skill_agility	skill_features.dbrow	low	barbarian fishing row in agility guide
+dbrow	9754	skill_feature_agility_logbalancetofremennikprovince	skill_agility	skill_features.dbrow	medium	agility skill guide row; skill 8
+dbrow	9667	skill_feature_agility_lowlevelagilityarenaobstacles	minigames/game_agilityarena	agilityarena.dbrow	medium	agility arena obstacles; icon owner
+dbrow	9794	skill_feature_agility_lumbridgeswamptothedesert	skill_agility	skill_features.dbrow	medium	agility skill guide row; skill 8
+dbrow	9800	skill_feature_agility_mausoleumbridgejump	skill_agility	skill_features.dbrow	medium	agility skill guide row; skill 8
+dbrow	9671	skill_feature_agility_mediumlevelagilityarenaobstacles	minigames/game_agilityarena	agilityarena.dbrow	medium	agility arena obstacles; icon owner
+dbrow	9844	skill_feature_agility_meiyerditchlaboratoriesadvancedshortcut	skill_agility	skill_features.dbrow	medium	agility skill guide row; skill 8
+dbrow	9817	skill_feature_agility_meiyerditchlaboratorytunnels	skill_agility	skill_features.dbrow	medium	agility skill guide row; skill 8
+dbrow	9819	skill_feature_agility_mokhaiotlpitjump	skill_agility	skill_features.dbrow	medium	agility skill guide row; skill 8
+dbrow	9694	skill_feature_agility_monkeybarsunderedgeville	skill_agility	skill_features.dbrow	medium	agility skill guide row; skill 8
+dbrow	9700	skill_feature_agility_monkeybarsunderyanille	skill_agility	skill_features.dbrow	medium	agility skill guide row; skill 8
+dbrow	7214	skill_feature_agility_mos_leharmless_stepping_stones	skill_agility	skill_features.dbrow	medium	agility skill guide row; skill 8
+dbrow	9763	skill_feature_agility_motherlodeminedarktunnel	skill_agility	skill_features.dbrow	medium	agility skill guide row; skill 8
+dbrow	9722	skill_feature_agility_mountkaruulmlowercliffsideclimb	skill_agility	skill_features.dbrow	medium	agility skill guide row; skill 8
+dbrow	9783	skill_feature_agility_mountkaruulmuppercliffsideclimb	skill_agility	skill_features.dbrow	medium	agility skill guide row; skill 8
+dbrow	9732	skill_feature_agility_nemusretreatsteppingstones	skill_agility	skill_features.dbrow	medium	agility skill guide row; skill 8
+dbrow	9728	skill_feature_agility_nemusretreatundergroundtunnel	skill_agility	skill_features.dbrow	medium	agility skill guide row; skill 8
+dbrow	9717	skill_feature_agility_nemusretreatwallclimbs	skill_agility	skill_features.dbrow	medium	agility skill guide row; skill 8
+dbrow	7215	skill_feature_agility_north_sophanem_stepping_stones	skill_agility	skill_features.dbrow	medium	agility skill guide row; skill 8
+dbrow	9662	skill_feature_agility_overview_0	skill_agility	skill_features.dbrow	medium	agility skill guide row; skill 8
+dbrow	9663	skill_feature_agility_overview_1	skill_agility	skill_features.dbrow	medium	agility skill guide row; skill 8
+dbrow	9664	skill_feature_agility_overview_2	skill_agility	skill_features.dbrow	medium	agility skill guide row; skill 8
+dbrow	9675	skill_feature_agility_penguinagilitycourse	skill_agility	skill_features.dbrow	medium	agility skill guide row; skill 8
+dbrow	9776	skill_feature_agility_pillarsinthewintertodtsprison	skill_agility	skill_features.dbrow	medium	agility skill guide row; skill 8
+dbrow	9695	skill_feature_agility_pipecontortioninkaramjadungeon	skill_agility	skill_features.dbrow	medium	agility skill guide row; skill 8
+dbrow	9758	skill_feature_agility_pipefromedgevilledungeontovarrocksewers	skill_agility	skill_features.dbrow	medium	agility skill guide row; skill 8
+dbrow	9697	skill_feature_agility_pipesqueezeinkaramjadungeon	skill_agility	skill_features.dbrow	medium	agility skill guide row; skill 8
+dbrow	7211	skill_feature_agility_pipewithinedgevilledungeon	skill_agility	skill_features.dbrow	medium	agility skill guide row; skill 8
+dbrow	7222	skill_feature_agility_pollnivneach_scramble	skill_agility	skill_features.dbrow	medium	agility skill guide row; skill 8
+dbrow	9688	skill_feature_agility_pollnivneachrooftopcourse	skill_agility	skill_features.dbrow	medium	agility skill guide row; skill 8
+dbrow	9806	skill_feature_agility_pollnivneachsteppingstone	skill_agility	skill_features.dbrow	medium	agility skill guide row; skill 8
+dbrow	9771	skill_feature_agility_portphasmatysectopoolshortcut	skill_agility	skill_features.dbrow	medium	agility skill guide row; skill 8
+dbrow	9689	skill_feature_agility_prifddinasagilitycourse	skill_agility	skill_features.dbrow	medium	agility skill guide row; skill 8
+dbrow	17329	skill_feature_agility_prisonofraeuncourse	skill_agility	skill_features.dbrow	medium	agility skill guide row; skill 8
+dbrow	9748	skill_feature_agility_proudspirelowerscramble	skill_agility	skill_features.dbrow	medium	agility skill guide row; skill 8
+dbrow	9807	skill_feature_agility_proudspireupperscramble	skill_agility	skill_features.dbrow	medium	agility skill guide row; skill 8
+dbrow	9753	skill_feature_agility_ralosriserockclimb	skill_agility	skill_features.dbrow	medium	agility skill guide row; skill 8
+dbrow	9769	skill_feature_agility_rellekkaeastfenceshortcut	skill_agility	skill_features.dbrow	medium	agility skill guide row; skill 8
+dbrow	9690	skill_feature_agility_rellekkarooftopcourse	skill_agility	skill_features.dbrow	medium	agility skill guide row; skill 8
+dbrow	9792	skill_feature_agility_revenantcavejumpeasy	skill_agility	skill_features.dbrow	medium	agility skill guide row; skill 8
+dbrow	3439	forestry_shop_stock_24	forestry	forestry_shop.dbrow	high	forestry shop stock; used by forestry_shop
+dbrow	9842	skill_feature_agility_revenantcavejumphard	skill_agility	skill_features.dbrow	medium	agility skill guide row; skill 8
+dbrow	9818	skill_feature_agility_revenantcavejumpmedium	skill_agility	skill_features.dbrow	medium	agility skill guide row; skill 8
+dbrow	9855	skill_feature_agility_ringofendurance	skill_agility	skill_features.dbrow	medium	agility skill guide row; skill 8
+dbrow	9767	skill_feature_agility_rockclimbinthetempleoftheeye	skill_agility	skill_features.dbrow	medium	agility skill guide row; skill 8
+dbrow	1440	cluehelper_cryptic_elite_boulder4_search	minigames/game_trail	cluehelper.dbrow	high	clue helper; used by trail obj
+dbrow	9692	skill_feature_agility_ropeswingtomossgiantisland	skill_agility	skill_features.dbrow	medium	agility skill guide row; skill 8
+dbrow	9789	skill_feature_agility_ropetothefossilislandvolcano	skill_agility	skill_features.dbrow	medium	agility skill guide row; skill 8
+dbrow	9707	skill_feature_agility_scalefaladorwall	skill_agility	skill_features.dbrow	medium	agility skill guide row; skill 8
+dbrow	9709	skill_feature_agility_scalegoblinvillagewall	skill_agility	skill_features.dbrow	medium	agility skill guide row; skill 8
+dbrow	9725	skill_feature_agility_scalethecatherbycliff	skill_agility	skill_features.dbrow	medium	agility skill guide row; skill 8
+dbrow	9716	skill_feature_agility_scaletheobservatorycliff	skill_agility	skill_features.dbrow	medium	agility skill guide row; skill 8
+dbrow		poh_runtime_furniture_poh_elemental_balance_2	skill_construction	poh_furniture_runtime.dbrow	high	poh furniture runtime table
+dbrow	9735	skill_feature_agility_scaleyanillewall	skill_agility	skill_features.dbrow	medium	agility skill guide row; skill 8
+dbrow	9685	skill_feature_agility_seersvillagerooftopcourse	skill_agility	skill_features.dbrow	medium	agility skill guide row; skill 8
+dbrow	9679	skill_feature_agility_shayzienadvancedcourse	skill_agility	skill_features.dbrow	medium	agility skill guide row; skill 8
+dbrow	9668	skill_feature_agility_shayzienbasiccourse	skill_agility	skill_features.dbrow	medium	agility skill guide row; skill 8
+dbrow	9726	skill_feature_agility_shilovillagerivercrossing	skill_agility	skill_features.dbrow	medium	agility skill guide row; skill 8
+dbrow	9824	skill_feature_agility_shilovillagerockclimb	skill_agility	skill_features.dbrow	medium	agility skill guide row; skill 8
+dbrow	9860	skill_feature_agility_skillcape	skill_agility	skill_features.dbrow	medium	agility skill guide row; skill 8
+dbrow	9804	skill_feature_agility_slayertoweradvancedspikedchainclimb	skill_agility	skill_features.dbrow	medium	agility skill guide row; skill 8
+dbrow	9713	skill_feature_agility_slayertowerbansheeshortcut	skill_agility	skill_features.dbrow	medium	agility skill guide row; skill 8
+dbrow	9828	skill_feature_agility_slayertowerivyclimb	skill_agility	skill_features.dbrow	medium	agility skill guide row; skill 8
+dbrow	9779	skill_feature_agility_slayertowermediumspikedchainclimb	skill_agility	skill_features.dbrow	medium	agility skill guide row; skill 8
+dbrow	9790	skill_feature_agility_stalkerdensteppingstone	skill_agility	skill_features.dbrow	medium	agility skill guide row; skill 8
+dbrow	9765	skill_feature_agility_steppingstonebymiscellaniadocks	skill_agility	skill_features.dbrow	medium	agility skill guide row; skill 8
+dbrow	9777	skill_feature_agility_steppingstoneinthetombsofamascut	skill_agility	skill_features.dbrow	medium	agility skill guide row; skill 8
+dbrow	9756	skill_feature_agility_steppingstoneintomorytanianearthenaturegrotto	skill_agility	skill_features.dbrow	medium	agility skill guide row; skill 8
+dbrow	9693	skill_feature_agility_steppingstonesinkaramjadungeon	skill_agility	skill_features.dbrow	medium	agility skill guide row; skill 8
+dbrow	9696	skill_feature_agility_steppingstonesinsoutheasternkaramja	skill_agility	skill_features.dbrow	medium	agility skill guide row; skill 8
+dbrow	9784	skill_feature_agility_steppingstonesinthenecropolis	skill_agility	skill_features.dbrow	medium	agility skill guide row; skill 8
+dbrow	9808	skill_feature_agility_strongholdslayercavenarrowtunnel	skill_agility	skill_features.dbrow	medium	agility skill guide row; skill 8
+dbrow	9757	skill_feature_agility_summershorerockscramble	skill_agility	skill_features.dbrow	medium	agility skill guide row; skill 8
+dbrow	9785	skill_feature_agility_taverleydungeonlesserdemonfenceshortcut	skill_agility	skill_features.dbrow	medium	agility skill guide row; skill 8
+dbrow	9801	skill_feature_agility_taverleydungeonshortcutstobluedragons	skill_agility	skill_features.dbrow	medium	agility skill guide row; skill 8
+dbrow	9826	skill_feature_agility_taverleydungeonspikedbladesjump	skill_agility	skill_features.dbrow	medium	agility skill guide row; skill 8
+dbrow	9795	skill_feature_agility_taverleywallshortcut	skill_agility	skill_features.dbrow	medium	agility skill guide row; skill 8
+dbrow	9791	skill_feature_agility_templeonthesalvetomorytaniashortcut	skill_agility	skill_features.dbrow	medium	agility skill guide row; skill 8
+dbrow	9743	skill_feature_agility_tlatirainforestcliffsidescramble	skill_agility	skill_features.dbrow	medium	agility skill guide row; skill 8
+dbrow	9737	skill_feature_agility_tlatirainforestlogbalance	skill_agility	skill_features.dbrow	medium	agility skill guide row; skill 8
+dbrow	9751	skill_feature_agility_tonalicavernshortcuts	skill_agility	skill_features.dbrow	medium	agility skill guide row; skill 8
+dbrow	9846	skill_feature_agility_tostartfishinglikeabarbarian	skill_agility	skill_features.dbrow	low	barbarian fishing row in agility guide
+dbrow	9745	skill_feature_agility_trollheimadvancedcliffsidescramble	skill_agility	skill_features.dbrow	medium	agility skill guide row; skill 8
+dbrow	9738	skill_feature_agility_trollheimeasycliffsidescramble	skill_agility	skill_features.dbrow	medium	agility skill guide row; skill 8
+dbrow	9752	skill_feature_agility_trollheimhardcliffsidescramble	skill_agility	skill_features.dbrow	medium	agility skill guide row; skill 8
+dbrow	9742	skill_feature_agility_trollheimmediumcliffsidescramble	skill_agility	skill_features.dbrow	medium	agility skill guide row; skill 8
+dbrow	9788	skill_feature_agility_trollheimwildernessroute	skill_agility	skill_features.dbrow	medium	agility skill guide row; skill 8
+dbrow	9812	skill_feature_agility_trollstrongholdwallclimb	skill_agility	skill_features.dbrow	medium	agility skill guide row; skill 8
+dbrow	16894	skill_feature_agility_vampyrium_climbing	skill_agility	skill_features.dbrow	medium	agility skill guide row; skill 8
+dbrow	16895	skill_feature_agility_vampyrium_crawl	skill_agility	skill_features.dbrow	medium	agility skill guide row; skill 8
+dbrow	16896	skill_feature_agility_vampyrium_pillar_jumps	skill_agility	skill_features.dbrow	medium	agility skill guide row; skill 8
+dbrow	16897	skill_feature_agility_vampyrium_slides	skill_agility	skill_features.dbrow	medium	agility skill guide row; skill 8
+dbrow	9730	skill_feature_agility_varrockpalacegardentrellisshortcut	skill_agility	skill_features.dbrow	medium	agility skill guide row; skill 8
+dbrow	9674	skill_feature_agility_varrockrooftopcourse	skill_agility	skill_features.dbrow	medium	agility skill guide row; skill 8

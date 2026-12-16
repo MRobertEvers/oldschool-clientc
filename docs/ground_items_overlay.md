@@ -47,8 +47,8 @@ The settings it reads:
 | six colours | `ground_items_t1..t5_colour`, `ground_items_custom_colour` (varps 3809..3805, 3810) | rows 326..322, 327 |
 
 The varbits ride two carriers, both already declared server-side:
-`settings_varp_ehc_4` (`interface_hiscores/configs/hiscores.varp`) and
-`settings_varp_ehc_5` (`interface_loottools/configs/loottools.varp`).
+`settings_varp_ehc_4` (`interface_hiscores/osrs243/hiscores.varp`) and
+`settings_varp_ehc_5` (`interface_loottools/osrs243/loottools.varp`).
 
 ---
 
@@ -187,7 +187,7 @@ the box open".
 
 ## 6. Opening values
 
-`~ground_items_login` (`general/scripts/misc/settings_ground_items.rs2`), called
+`~ground_items_login` (`general/osrs243/misc/settings_ground_items.rs2`), called
 from `[login,_]`, seeds once per character behind `%ground_items_seeded`:
 overlay on, six rows, and the price ladder `0 / 25k / 100k / 1M / 10M`. `t1`
 doubles as the visibility floor -- the overlay hides a pile worth less than
@@ -199,7 +199,7 @@ Colours are deliberately not seeded:
 `param_1230`, so the cache already states what each band looks like.
 
 The eleven varps behind the thresholds and colours are declared in
-`general/configs/settings_ground_items.varp` (`transmit=yes scope=perm`).
+`general/osrs243/settings_ground_items.varp` (`transmit=yes scope=perm`).
 Undeclared, `ToriRSServer_WorldMarkVarp` drops the write and
 `ToriRSServer_SaveWrite` skips it, so a threshold would not survive a logout --
 see the memory note `settings-rows-need-a-declared-carrier`.

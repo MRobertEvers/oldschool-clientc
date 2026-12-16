@@ -1,16 +1,16 @@
 type	id	name	home_folder	home_file	confidence	reason
-healthbar	0	healthbar_standard_30	general	configs/healthbar.healthbar	high	shared by everything
-healthbar	17	healthbar_standard_60	general	configs/healthbar.healthbar	medium	shared by many folders
-healthbar	42	healthbar_42	areas/area_guthixian_archive	configs/guthixian_archive.healthbar	high	only archive users
-obj	14057	placeholder_gnome_robetop_turquoise	areas/area_gnome	configs/gnome.obj	high	placeholder of gnome robetop
-healthbar	18	healthbar_standard_80	general	configs/healthbar.healthbar	medium	shared by many folders
-healthbar	20	healthbar_standard_120	general	configs/healthbar.healthbar	medium	shared by many folders
-healthbar	22	healthbar_standard_160	general	configs/healthbar.healthbar	medium	spread over many folders
-healthbar	2	healthbar_2	areas/area_guthixian_archive	configs/guthixian_archive.healthbar	medium	mostly archive users
-healthbar	19	healthbar_19	minigames/minigame_toa	configs/toa.healthbar	medium	toa akkha users
-healthbar	12	healthbar_12	minigames/minigame_toa	configs/toa.healthbar	low	split toa/archive/yama
-npc	4675	tourtrap_qip_minecart_anainabarrel	quests/quest_desertrescue	configs/desertrescue.npc	high	tourtrap_qip family; quest script
-healthbar	66	healthbar_66	quests/quest_whileguthixsleeps	configs/whileguthixsleeps.healthbar	medium	wgs elemental users
-varbit	5219	varbit_hh_constructed_easy026	minigames/game_trail	configs/trail.varbit	high	hh_ family; trail users
-healthbar	75	healthbar_75	areas/area_guthixian_archive	configs/guthixian_archive.healthbar	low	split archive/yama scripts
-healthbar	79	healthbar_79	minigames/minigame_wintertodt	configs/wintertodt.healthbar	high	wintertodt script only
+healthbar	0	healthbar_standard_30	general	healthbar.healthbar	high	shared by everything
+healthbar	17	healthbar_standard_60	general	healthbar.healthbar	medium	shared by many folders
+healthbar	42	healthbar_42	areas/area_guthixian_archive	guthixian_archive.healthbar	high	only archive users
+obj	14057	placeholder_gnome_robetop_turquoise	areas/area_gnome	gnome.obj	high	placeholder of gnome robetop
+healthbar	18	healthbar_standard_80	general	healthbar.healthbar	medium	shared by many folders
+healthbar	20	healthbar_standard_120	general	healthbar.healthbar	medium	shared by many folders
+healthbar	22	healthbar_standard_160	general	healthbar.healthbar	medium	spread over many folders
+healthbar	2	healthbar_2	areas/area_guthixian_archive	guthixian_archive.healthbar	medium	mostly archive users
+healthbar	19	healthbar_19	minigames/minigame_toa	toa.healthbar	medium	toa akkha users
+healthbar	12	healthbar_12	minigames/minigame_toa	toa.healthbar	low	split toa/archive/yama
+npc	4675	tourtrap_qip_minecart_anainabarrel	quests/quest_desertrescue	desertrescue.npc	high	tourtrap_qip family; quest script
+healthbar	66	healthbar_66	quests/quest_whileguthixsleeps	whileguthixsleeps.healthbar	medium	wgs elemental users
+varbit	5219	varbit_hh_constructed_easy026	minigames/game_trail	trail.varbit	high	hh_ family; trail users
+healthbar	75	healthbar_75	areas/area_guthixian_archive	guthixian_archive.healthbar	low	split archive/yama scripts
+healthbar	79	healthbar_79	minigames/minigame_wintertodt	wintertodt.healthbar	high	wintertodt script only

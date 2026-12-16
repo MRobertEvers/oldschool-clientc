@@ -8,7 +8,7 @@ sitting off the edge of the world at `m28_70`.** Nothing in this feature had to
 be invented; it had to be *found* and then driven from the server.
 
 This document is the map of what was found and what the server half has to do
-with it. The implementation is `server/scripts/osrs243/canoes/`.
+with it. The implementation is `scripts/canoes/osrs243/`.
 
 ---
 
@@ -241,7 +241,7 @@ X arrive on. Without it the chatbox cannot accept a key for the rest of the
 session **and** every client-side hotkey stands down with it — this client reads
 varcint11 in `app_iface_text_input_focused` — which is how a canoe trip used to
 leave the arrow-key camera dead. Same bug as the settings search box; see
-`interface_settings_side/scripts/settings_side.rs2` §"Search-box teardown".
+`interface_settings_side/osrs243/settings_side.rs2` §"Search-box teardown".
 
 `universe`'s `onload` runs **clientscript 3099** (`canoe_map_init`), which
 branches on `canoe_river` (varbit 20259): `0` → River Lum wiring (7884), else
@@ -430,7 +430,7 @@ carriers were undeclared:
 in §6 and the station did not: the boat under the player is chosen from the one
 carrier something else had already declared.
 
-They are now declared in `canoes/configs/canoes.varp`, at the default
+They are now declared in `canoes/osrs243/canoes.varp`, at the default
 session scope — "made canoes remain at the station until you log out" is the
 wiki's own wording, so a station state that survived a logout would be wrong.
 
@@ -492,8 +492,8 @@ the default login camera looks past it.
 - The five River Dougne assistants have no entry in the generated world spawn
   roster (`tools/gen_spawns.py` rewrites that directory wholesale from an
   external dump that predates the April 2026 update), so they are spawned from
-  a hand-authored `canoes/configs/canoes.spawn` instead — the same escape hatch
-  `areas/area_lumbridge/configs/lumbridge.spawn` already uses.
+  a hand-authored `canoes/osrs243/canoes.spawn` instead — the same escape hatch
+  `areas/area_lumbridge/osrs243/lumbridge.spawn` already uses.
 - Axe success rates: the wiki publishes a per-axe/per-level probability curve
   for the *chop*. The station chop is modelled on the same `stat_random`
   low/high interpolation woodcutting uses rather than that curve, and

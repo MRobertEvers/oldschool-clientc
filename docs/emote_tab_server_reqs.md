@@ -1,18 +1,18 @@
 # The Emotes tab: what's already landed
 
 > **Layout note (2026-12-15).** Parts of this page predate the current content layout: every
-> record is now authored whole in one home under `server/scripts/<rev>/<area or feature>/configs/`,
+> record is now authored whole in one home under `scripts/<area or feature>/<rev>/`,
 > named by `pack/<world>/<type>.packsources` (docs/PACK_REVCONFIG.md, "The content layout as it is").
 > Where it names a `configs/<rev>/all.<type>` export, a `*.generated.<type>` layer or a tracked
 > `_unpack`, read the record in its home; a server-only param is a `server_param=` line.
 
 > **DONE — landed before this lane, and deliberately left alone by it.**
-> Re-verified 2026-08-02: `interface_emote/scripts/emote.rs2` (134 lines),
+> Re-verified 2026-08-02: `interface_emote/osrs243/emote.rs2` (134 lines),
 > `~emote_login` called from `player/login.rs2:48`, and the permanent check is
 > `ToriRSServer --selftest` section "emotes" — now at `torirs_server_world.c:6993`/`:7143`,
 > not the `:5738` this doc cites (line drift only). §0's remaining content gap
 > stands: nothing writes the unlock bits, and `emote_access` (varp 313) is
-> still undeclared under `server/scripts/`. One comment inside `emote.rs2` was
+> still undeclared under `scripts/`. One comment inside `emote.rs2` was
 > corrected on 2026-08-01 — it claimed `last_verb` carries the op index, which
 > is false: `last_verb` is written by the engine and read by nothing, and there
 > is no `last_verb` command here or in the reference. The op index now arrives
@@ -72,7 +72,7 @@ appears **nowhere in the cache**, as expected: it's server knowledge only.
 
 ## 3. Already landed, end to end
 
-`OSRS-Content/osrs-content/server/scripts/osrs243/interface_emote/` exists and is
+`OSRS-Content/osrs-content/scripts/interface_emote/osrs243/` exists and is
 wired:
 
 ```
@@ -134,7 +134,7 @@ succeeding.
 | item | status |
 |---|---|
 | index → seq, click dispatch, animate, broadcast | **done** |
-| `emote_access` (varp313) `.varp` overlay, `transmit=yes scope=perm` | **not declared** — exists in `all.varp` but no overlay anywhere in `server/scripts` sets the transmit keys |
+| `emote_access` (varp313) `.varp` overlay, `transmit=yes scope=perm` | **not declared** — exists in `all.varp` but no overlay anywhere in `scripts` sets the transmit keys |
 | Something that actually sets the 24 unlock bits (Mime event, Lost Tribe quest, Achievement Diaries, Skill/Max capes) | **not modelled** — no quest/diary/random-event system currently touches any bit; `emote.rs2:33-38` states this is deliberate, not a bug |
 | `last_verb`-based "Loop" op variant | **content gap only** — `last_verb` already exists and is populated (`torirs_server.h:1201`); `emote_perform` just doesn't branch on it yet |
 | `p_finduid` busy-guard / Fishing Trawler swim-check | **not ported** — no Trawler content exists yet, consistent with `emote.rs2`'s own note |

@@ -1,254 +1,254 @@
 type	id	name	home_folder	home_file	confidence	reason
-obj	34690	ascension_bolts_diamond_unenchanted	skill_combat	configs/combat.obj	medium	ranged ammo dbrows
-obj	34692	ascension_bolts_diamond_unenchanted_2	skill_combat	configs/combat.obj	medium	ranged ammo dbrows
-obj	34693	ascension_bolts_diamond_unenchanted_3	skill_combat	configs/combat.obj	medium	ranged ammo dbrows
-obj	34694	ascension_bolts_diamond_unenchanted_4	skill_combat	configs/combat.obj	medium	ranged ammo dbrows
-obj	34695	ascension_bolts_diamond_unenchanted_5	skill_combat	configs/combat.obj	medium	ranged ammo dbrows
-obj	34708	ascension_bolts_onyx_enchanted	skill_combat	configs/combat.obj	medium	ranged ammo dbrows
-obj	34710	ascension_bolts_onyx_enchanted_2	skill_combat	configs/combat.obj	medium	ranged ammo dbrows
-obj	34711	ascension_bolts_onyx_enchanted_3	skill_combat	configs/combat.obj	medium	ranged ammo dbrows
-obj	34712	ascension_bolts_onyx_enchanted_4	skill_combat	configs/combat.obj	medium	ranged ammo dbrows
-obj	34713	ascension_bolts_onyx_enchanted_5	skill_combat	configs/combat.obj	medium	ranged ammo dbrows
-obj	34702	ascension_bolts_onyx_unenchanted	skill_combat	configs/combat.obj	medium	ranged ammo dbrows
-obj	34704	ascension_bolts_onyx_unenchanted_2	skill_combat	configs/combat.obj	medium	ranged ammo dbrows
-obj	34705	ascension_bolts_onyx_unenchanted_3	skill_combat	configs/combat.obj	medium	ranged ammo dbrows
-obj	34706	ascension_bolts_onyx_unenchanted_4	skill_combat	configs/combat.obj	medium	ranged ammo dbrows
-obj	34707	ascension_bolts_onyx_unenchanted_5	skill_combat	configs/combat.obj	medium	ranged ammo dbrows
-obj	34714	ascension_crossbow_dummy	skill_combat	configs/combat.obj	medium	ranged ammo dbrows
-obj	34669	ascension_shards	areas/area_guthixian_archive	configs/guthixian_archive.obj	medium	archive script and enum
-loc	12046	fairy_mushroom_gate_door_l_open	doors	configs/doors.loc	medium	follows owner doors loc
-obj	5180	asgarnian_hop_seed_2	skill_farming	configs/farming.obj	medium	seed or farm crop; farming dbrows
-obj	5181	asgarnian_hop_seed_3	skill_farming	configs/farming.obj	medium	seed or farm crop; farming dbrows
-obj	5182	asgarnian_hop_seed_4	skill_farming	configs/farming.obj	medium	seed or farm crop; farming dbrows
-obj	5183	asgarnian_hop_seed_5	skill_farming	configs/farming.obj	medium	seed or farm crop; farming dbrows
-obj	5308	asgarnian_hop_seed	skill_farming	configs/farming.obj	medium	seed or farm crop; farming dbrows
-obj	5996	asgarnian_hops	skill_farming	configs/farming.obj	medium	seed or farm crop; farming dbrows
-obj	25781	ash_sanctifier	general	configs/ash_sanctifier.obj	medium	single script folder general
-obj	9075	astralrune	general	configs/rune.obj	medium	rune used by many features
-obj	29923	ates_chest_key	quests/quest_deathontheisle	configs/deathontheisle.obj	medium	single script folder
-obj	11137	atjun_easy_lamp	interface_diaries	configs/diaries.obj	medium	karamja diary rewards
-obj	11136	atjun_gloves_easy	interface_diaries	configs/diaries.obj	medium	karamja diary rewards
-obj	13103	atjun_gloves_elite	interface_diaries	configs/diaries.obj	medium	karamja diary rewards
-obj	11140	atjun_gloves_hard	interface_diaries	configs/diaries.obj	medium	karamja diary rewards
-obj	11138	atjun_gloves_med	interface_diaries	configs/diaries.obj	medium	karamja diary rewards
-obj	11141	atjun_hard_lamp	interface_diaries	configs/diaries.obj	medium	karamja diary rewards
-obj	11139	atjun_med_lamp	interface_diaries	configs/diaries.obj	medium	karamja diary rewards
-obj	28991	atlatl_dart	skill_combat	configs/combat.obj	medium	ranged ammo dbrow
-obj	28993	atlatl_dart_2	skill_combat	configs/combat.obj	medium	ranged ammo dbrow
-obj	28994	atlatl_dart_3	skill_combat	configs/combat.obj	medium	ranged ammo dbrow
-obj	28995	atlatl_dart_4	skill_combat	configs/combat.obj	medium	ranged ammo dbrow
-obj	28996	atlatl_dart_5	skill_combat	configs/combat.obj	medium	ranged ammo dbrow
-obj	31004	atlatl_dart_shaft	skill_fletching	configs/fletching.obj	medium	dart parts; fletching family
-obj	31006	atlatl_dart_shaft_2	skill_fletching	configs/fletching.obj	medium	dart parts; fletching family
-obj	31007	atlatl_dart_shaft_3	skill_fletching	configs/fletching.obj	medium	dart parts; fletching family
-obj	31008	atlatl_dart_shaft_4	skill_fletching	configs/fletching.obj	medium	dart parts; fletching family
-obj	31009	atlatl_dart_shaft_5	skill_fletching	configs/fletching.obj	medium	dart parts; fletching family
-obj	30998	atlatl_dart_tips	skill_fletching	configs/fletching.obj	medium	dart parts; fletching family
-obj	31000	atlatl_dart_tips_2	skill_fletching	configs/fletching.obj	medium	dart parts; fletching family
-loc	34396	mount_karuulm_shortcut_rocks	areas/area_kebos	configs/kebos.loc	medium	placed in kebos square
-obj	31001	atlatl_dart_tips_3	skill_fletching	configs/fletching.obj	medium	dart parts; fletching family
-obj	31002	atlatl_dart_tips_4	skill_fletching	configs/fletching.obj	medium	dart parts; fletching family
-obj	31003	atlatl_dart_tips_5	skill_fletching	configs/fletching.obj	medium	dart parts; fletching family
-obj	22881	attas_seed	skill_farming	configs/farming.obj	medium	seed or farm crop; farming dbrows
-obj	22909	attas_seed_2	skill_farming	configs/farming.obj	medium	seed or farm crop; farming dbrows
-obj	22910	attas_seed_3	skill_farming	configs/farming.obj	medium	seed or farm crop; farming dbrows
-obj	22911	attas_seed_4	skill_farming	configs/farming.obj	medium	seed or farm crop; farming dbrows
-obj	22912	attas_seed_5	skill_farming	configs/farming.obj	medium	seed or farm crop; farming dbrows
-obj	31070	auburn_advertisements	areas/area_varlamore	configs/varlamore.obj	medium	Auburnvale is a Varlamore town
-obj	31079	auburn_ecological_reports	areas/area_varlamore	configs/varlamore.obj	medium	Auburnvale is a Varlamore town
-obj	31071	auburnvale_unsent_letter	areas/area_varlamore	configs/varlamore.obj	medium	Auburnvale is a Varlamore town
-obj	31073	auburnvale_unsent_letter_sunset	areas/area_varlamore	configs/varlamore.obj	medium	Auburnvale is a Varlamore town
-obj	5298	avantoe_seed	skill_farming	configs/farming.obj	medium	seed or farm crop; farming dbrows
+obj	34690	ascension_bolts_diamond_unenchanted	skill_combat	combat.obj	medium	ranged ammo dbrows
+obj	34692	ascension_bolts_diamond_unenchanted_2	skill_combat	combat.obj	medium	ranged ammo dbrows
+obj	34693	ascension_bolts_diamond_unenchanted_3	skill_combat	combat.obj	medium	ranged ammo dbrows
+obj	34694	ascension_bolts_diamond_unenchanted_4	skill_combat	combat.obj	medium	ranged ammo dbrows
+obj	34695	ascension_bolts_diamond_unenchanted_5	skill_combat	combat.obj	medium	ranged ammo dbrows
+obj	34708	ascension_bolts_onyx_enchanted	skill_combat	combat.obj	medium	ranged ammo dbrows
+obj	34710	ascension_bolts_onyx_enchanted_2	skill_combat	combat.obj	medium	ranged ammo dbrows
+obj	34711	ascension_bolts_onyx_enchanted_3	skill_combat	combat.obj	medium	ranged ammo dbrows
+obj	34712	ascension_bolts_onyx_enchanted_4	skill_combat	combat.obj	medium	ranged ammo dbrows
+obj	34713	ascension_bolts_onyx_enchanted_5	skill_combat	combat.obj	medium	ranged ammo dbrows
+obj	34702	ascension_bolts_onyx_unenchanted	skill_combat	combat.obj	medium	ranged ammo dbrows
+obj	34704	ascension_bolts_onyx_unenchanted_2	skill_combat	combat.obj	medium	ranged ammo dbrows
+obj	34705	ascension_bolts_onyx_unenchanted_3	skill_combat	combat.obj	medium	ranged ammo dbrows
+obj	34706	ascension_bolts_onyx_unenchanted_4	skill_combat	combat.obj	medium	ranged ammo dbrows
+obj	34707	ascension_bolts_onyx_unenchanted_5	skill_combat	combat.obj	medium	ranged ammo dbrows
+obj	34714	ascension_crossbow_dummy	skill_combat	combat.obj	medium	ranged ammo dbrows
+obj	34669	ascension_shards	areas/area_guthixian_archive	guthixian_archive.obj	medium	archive script and enum
+loc	12046	fairy_mushroom_gate_door_l_open	doors	doors.loc	medium	follows owner doors loc
+obj	5180	asgarnian_hop_seed_2	skill_farming	farming.obj	medium	seed or farm crop; farming dbrows
+obj	5181	asgarnian_hop_seed_3	skill_farming	farming.obj	medium	seed or farm crop; farming dbrows
+obj	5182	asgarnian_hop_seed_4	skill_farming	farming.obj	medium	seed or farm crop; farming dbrows
+obj	5183	asgarnian_hop_seed_5	skill_farming	farming.obj	medium	seed or farm crop; farming dbrows
+obj	5308	asgarnian_hop_seed	skill_farming	farming.obj	medium	seed or farm crop; farming dbrows
+obj	5996	asgarnian_hops	skill_farming	farming.obj	medium	seed or farm crop; farming dbrows
+obj	25781	ash_sanctifier	general	ash_sanctifier.obj	medium	single script folder general
+obj	9075	astralrune	general	rune.obj	medium	rune used by many features
+obj	29923	ates_chest_key	quests/quest_deathontheisle	deathontheisle.obj	medium	single script folder
+obj	11137	atjun_easy_lamp	interface_diaries	diaries.obj	medium	karamja diary rewards
+obj	11136	atjun_gloves_easy	interface_diaries	diaries.obj	medium	karamja diary rewards
+obj	13103	atjun_gloves_elite	interface_diaries	diaries.obj	medium	karamja diary rewards
+obj	11140	atjun_gloves_hard	interface_diaries	diaries.obj	medium	karamja diary rewards
+obj	11138	atjun_gloves_med	interface_diaries	diaries.obj	medium	karamja diary rewards
+obj	11141	atjun_hard_lamp	interface_diaries	diaries.obj	medium	karamja diary rewards
+obj	11139	atjun_med_lamp	interface_diaries	diaries.obj	medium	karamja diary rewards
+obj	28991	atlatl_dart	skill_combat	combat.obj	medium	ranged ammo dbrow
+obj	28993	atlatl_dart_2	skill_combat	combat.obj	medium	ranged ammo dbrow
+obj	28994	atlatl_dart_3	skill_combat	combat.obj	medium	ranged ammo dbrow
+obj	28995	atlatl_dart_4	skill_combat	combat.obj	medium	ranged ammo dbrow
+obj	28996	atlatl_dart_5	skill_combat	combat.obj	medium	ranged ammo dbrow
+obj	31004	atlatl_dart_shaft	skill_fletching	fletching.obj	medium	dart parts; fletching family
+obj	31006	atlatl_dart_shaft_2	skill_fletching	fletching.obj	medium	dart parts; fletching family
+obj	31007	atlatl_dart_shaft_3	skill_fletching	fletching.obj	medium	dart parts; fletching family
+obj	31008	atlatl_dart_shaft_4	skill_fletching	fletching.obj	medium	dart parts; fletching family
+obj	31009	atlatl_dart_shaft_5	skill_fletching	fletching.obj	medium	dart parts; fletching family
+obj	30998	atlatl_dart_tips	skill_fletching	fletching.obj	medium	dart parts; fletching family
+obj	31000	atlatl_dart_tips_2	skill_fletching	fletching.obj	medium	dart parts; fletching family
+loc	34396	mount_karuulm_shortcut_rocks	areas/area_kebos	kebos.loc	medium	placed in kebos square
+obj	31001	atlatl_dart_tips_3	skill_fletching	fletching.obj	medium	dart parts; fletching family
+obj	31002	atlatl_dart_tips_4	skill_fletching	fletching.obj	medium	dart parts; fletching family
+obj	31003	atlatl_dart_tips_5	skill_fletching	fletching.obj	medium	dart parts; fletching family
+obj	22881	attas_seed	skill_farming	farming.obj	medium	seed or farm crop; farming dbrows
+obj	22909	attas_seed_2	skill_farming	farming.obj	medium	seed or farm crop; farming dbrows
+obj	22910	attas_seed_3	skill_farming	farming.obj	medium	seed or farm crop; farming dbrows
+obj	22911	attas_seed_4	skill_farming	farming.obj	medium	seed or farm crop; farming dbrows
+obj	22912	attas_seed_5	skill_farming	farming.obj	medium	seed or farm crop; farming dbrows
+obj	31070	auburn_advertisements	areas/area_varlamore	varlamore.obj	medium	Auburnvale is a Varlamore town
+obj	31079	auburn_ecological_reports	areas/area_varlamore	varlamore.obj	medium	Auburnvale is a Varlamore town
+obj	31071	auburnvale_unsent_letter	areas/area_varlamore	varlamore.obj	medium	Auburnvale is a Varlamore town
+obj	31073	auburnvale_unsent_letter_sunset	areas/area_varlamore	varlamore.obj	medium	Auburnvale is a Varlamore town
+obj	5298	avantoe_seed	skill_farming	farming.obj	medium	seed or farm crop; farming dbrows
 obj	21914	avas_assembler_broken	stay	-	high	no evidence points anywhere
 obj	27359	avas_assembler_masori_broken	stay	-	high	no evidence points anywhere
 obj	27376	avas_assembler_masori_trouver	stay	-	high	no evidence points anywhere
 obj	27372	avas_assembler_ornament_kit	stay	-	high	no evidence points anywhere
 obj	24222	avas_assembler_trouver	stay	-	high	no evidence points anywhere
-obj	5751	axemans_folly	skill_cooking	configs/cooking.obj	medium	cooking dbrow
-obj	28899	babywyrm_bones	general	configs/bones.obj	medium	bones used by prayer and others
-obj	6961	baguette	macro_sandwich_lady	configs/macro_sandwich_lady.obj	medium	sandwich lady script
+obj	5751	axemans_folly	skill_cooking	cooking.obj	medium	cooking dbrow
+obj	28899	babywyrm_bones	general	bones.obj	medium	bones used by prayer and others
+obj	6961	baguette	macro_sandwich_lady	macro_sandwich_lady.obj	medium	sandwich lady script
 obj	31454	ball_of_cotton	stay	-	high	no evidence points anywhere
-obj	19589	ballista_frame_heavy	skill_fletching	configs/fletching.obj	high	fletching scripts
-obj	19586	ballista_frame_light	skill_fletching	configs/fletching.obj	high	fletching scripts
-obj	19598	ballista_incomplete_heavy	skill_fletching	configs/fletching.obj	high	fletching scripts
-obj	19595	ballista_incomplete_light	skill_fletching	configs/fletching.obj	high	fletching scripts
-obj	19592	ballista_limbs	skill_fletching	configs/fletching.obj	high	fletching scripts
-obj	19610	ballista_rope	skill_fletching	configs/fletching.obj	high	fletching scripts
-loc	5206	fenk_stairs_lv1	quests/quest_fenkenstrain	configs/fenkenstrain.loc	medium	fenk stem; fenkenstrain tower
-obj	19601	ballista_spring	skill_fletching	configs/fletching.obj	high	fletching scripts
-obj	19607	ballista_unstrung_heavy	skill_fletching	configs/fletching.obj	high	fletching scripts
-obj	19604	ballista_unstrung_light	skill_fletching	configs/fletching.obj	high	fletching scripts
+obj	19589	ballista_frame_heavy	skill_fletching	fletching.obj	high	fletching scripts
+obj	19586	ballista_frame_light	skill_fletching	fletching.obj	high	fletching scripts
+obj	19598	ballista_incomplete_heavy	skill_fletching	fletching.obj	high	fletching scripts
+obj	19595	ballista_incomplete_light	skill_fletching	fletching.obj	high	fletching scripts
+obj	19592	ballista_limbs	skill_fletching	fletching.obj	high	fletching scripts
+obj	19610	ballista_rope	skill_fletching	fletching.obj	high	fletching scripts
+loc	5206	fenk_stairs_lv1	quests/quest_fenkenstrain	fenkenstrain.loc	medium	fenk stem; fenkenstrain tower
+obj	19601	ballista_spring	skill_fletching	fletching.obj	high	fletching scripts
+obj	19607	ballista_unstrung_heavy	skill_fletching	fletching.obj	high	fletching scripts
+obj	19604	ballista_unstrung_light	skill_fletching	fletching.obj	high	fletching scripts
 obj	3177	banana_left	stay	-	high	no evidence points anywhere
-obj	5232	banana_seed_2	skill_farming	configs/farming.obj	medium	seed or farm crop; farming dbrows
-obj	5233	banana_seed_3	skill_farming	configs/farming.obj	medium	seed or farm crop; farming dbrows
-obj	5234	banana_seed_4	skill_farming	configs/farming.obj	medium	seed or farm crop; farming dbrows
-obj	5235	banana_seed_5	skill_farming	configs/farming.obj	medium	seed or farm crop; farming dbrows
-obj	5284	banana_tree_seed	skill_farming	configs/farming.obj	medium	seed or farm crop; farming dbrows
-obj	4627	bandit_brew	quests/quest_deserttreasure	configs/deserttreasure.obj	medium	desert treasure script
-obj	26720	bandos_boots_ornament	areas/area_godwars	configs/godwars.obj	medium	bandos godwars items
-obj	26718	bandos_chestplate_ornament	areas/area_godwars	configs/godwars.obj	medium	bandos godwars items
-obj	24195	bandos_halo	areas/area_godwars	configs/godwars.obj	medium	bandos godwars items
-obj	24149	bandos_halo_broken	areas/area_godwars	configs/godwars.obj	medium	bandos godwars items
-obj	24197	bandos_halo_trouver	areas/area_godwars	configs/godwars.obj	medium	bandos godwars items
-obj	12613	bandos_page1	areas/area_godwars	configs/godwars.obj	medium	bandos godwars items
-obj	12614	bandos_page2	areas/area_godwars	configs/godwars.obj	medium	bandos godwars items
-obj	12615	bandos_page3	areas/area_godwars	configs/godwars.obj	medium	bandos godwars items
-obj	12616	bandos_page4	areas/area_godwars	configs/godwars.obj	medium	bandos godwars items
-obj	26719	bandos_skirt_ornament	areas/area_godwars	configs/godwars.obj	medium	bandos godwars items
-obj	12608	bandosbook_complete	areas/area_godwars	configs/godwars.obj	medium	bandos godwars items
-obj	26394	bandosian_component	areas/area_godwars	configs/godwars.obj	medium	bandos godwars items
-obj	12650	bandospet	areas/area_godwars	configs/godwars.obj	medium	bandos godwars items
-obj	20594	bank_filler	interface_bank	configs/bank.obj	medium	bank stem
-obj	24941	bankpin_obj	interface_bankpin	configs/bankpin.obj	medium	bankpin stem
+obj	5232	banana_seed_2	skill_farming	farming.obj	medium	seed or farm crop; farming dbrows
+obj	5233	banana_seed_3	skill_farming	farming.obj	medium	seed or farm crop; farming dbrows
+obj	5234	banana_seed_4	skill_farming	farming.obj	medium	seed or farm crop; farming dbrows
+obj	5235	banana_seed_5	skill_farming	farming.obj	medium	seed or farm crop; farming dbrows
+obj	5284	banana_tree_seed	skill_farming	farming.obj	medium	seed or farm crop; farming dbrows
+obj	4627	bandit_brew	quests/quest_deserttreasure	deserttreasure.obj	medium	desert treasure script
+obj	26720	bandos_boots_ornament	areas/area_godwars	godwars.obj	medium	bandos godwars items
+obj	26718	bandos_chestplate_ornament	areas/area_godwars	godwars.obj	medium	bandos godwars items
+obj	24195	bandos_halo	areas/area_godwars	godwars.obj	medium	bandos godwars items
+obj	24149	bandos_halo_broken	areas/area_godwars	godwars.obj	medium	bandos godwars items
+obj	24197	bandos_halo_trouver	areas/area_godwars	godwars.obj	medium	bandos godwars items
+obj	12613	bandos_page1	areas/area_godwars	godwars.obj	medium	bandos godwars items
+obj	12614	bandos_page2	areas/area_godwars	godwars.obj	medium	bandos godwars items
+obj	12615	bandos_page3	areas/area_godwars	godwars.obj	medium	bandos godwars items
+obj	12616	bandos_page4	areas/area_godwars	godwars.obj	medium	bandos godwars items
+obj	26719	bandos_skirt_ornament	areas/area_godwars	godwars.obj	medium	bandos godwars items
+obj	12608	bandosbook_complete	areas/area_godwars	godwars.obj	medium	bandos godwars items
+obj	26394	bandosian_component	areas/area_godwars	godwars.obj	medium	bandos godwars items
+obj	12650	bandospet	areas/area_godwars	godwars.obj	medium	bandos godwars items
+obj	20594	bank_filler	interface_bank	bank.obj	medium	bank stem
+obj	24941	bankpin_obj	interface_bankpin	bankpin.obj	medium	bankpin stem
 obj	33218	barbarian_knapsack	stay	-	high	no evidence points anywhere
 obj	33220	barbarian_knapsack_closed	stay	-	high	no evidence points anywhere
-obj	10516	barbassault_att_horn_01	minigames/minigame_barbarianassault	configs/barbarianassault.obj	high	stem barbassault
-loc	19989	eaglepeak_farming_vines_fullygrown	areas/area_eagles_peak	configs/eagles_peak.loc	medium	eaglepeak stem
-obj	10517	barbassault_att_horn_02	minigames/minigame_barbarianassault	configs/barbarianassault.obj	high	stem barbassault
-obj	10518	barbassault_att_horn_03	minigames/minigame_barbarianassault	configs/barbarianassault.obj	high	stem barbassault
-obj	10519	barbassault_att_horn_04	minigames/minigame_barbarianassault	configs/barbarianassault.obj	high	stem barbassault
-obj	10520	barbassault_att_horn_05	minigames/minigame_barbarianassault	configs/barbarianassault.obj	high	stem barbassault
-obj	22230	barbassault_barbed_arrow	minigames/minigame_barbarianassault	configs/barbarianassault.obj	high	stem barbassault
-obj	22229	barbassault_blunt_arrow	minigames/minigame_barbarianassault	configs/barbarianassault.obj	high	stem barbassault
-obj	22227	barbassault_bullet_arrow	minigames/minigame_barbarianassault	configs/barbarianassault.obj	high	stem barbassault
-obj	10521	barbassault_coll_bag_01	minigames/minigame_barbarianassault	configs/barbarianassault.obj	high	stem barbassault
-obj	10522	barbassault_coll_bag_02	minigames/minigame_barbarianassault	configs/barbarianassault.obj	high	stem barbassault
-obj	10523	barbassault_coll_bag_03	minigames/minigame_barbarianassault	configs/barbarianassault.obj	high	stem barbassault
-obj	10524	barbassault_coll_bag_04	minigames/minigame_barbarianassault	configs/barbarianassault.obj	high	stem barbassault
-obj	10525	barbassault_coll_bag_05	minigames/minigame_barbarianassault	configs/barbarianassault.obj	high	stem barbassault
-obj	10538	barbassault_defender_horn	minigames/minigame_barbarianassault	configs/barbarianassault.obj	high	stem barbassault
-obj	10531	barbassault_egg_01	minigames/minigame_barbarianassault	configs/barbarianassault.obj	high	stem barbassault
-obj	10532	barbassault_egg_02	minigames/minigame_barbarianassault	configs/barbarianassault.obj	high	stem barbassault
-obj	10533	barbassault_egg_03	minigames/minigame_barbarianassault	configs/barbarianassault.obj	high	stem barbassault
-obj	10534	barbassault_egg_04	minigames/minigame_barbarianassault	configs/barbarianassault.obj	high	stem barbassault
-obj	10563	barbassault_egg_blacked_out	minigames/minigame_barbarianassault	configs/barbarianassault.obj	high	stem barbassault
-obj	10537	barbassault_egg_heated_poison_spikes	minigames/minigame_barbarianassault	configs/barbarianassault.obj	high	stem barbassault
-obj	10535	barbassault_egg_poison	minigames/minigame_barbarianassault	configs/barbarianassault.obj	high	stem barbassault
-obj	10536	barbassault_egg_poison_spikes	minigames/minigame_barbarianassault	configs/barbarianassault.obj	high	stem barbassault
-obj	22228	barbassault_field_arrow	minigames/minigame_barbarianassault	configs/barbarianassault.obj	high	stem barbassault
-obj	10526	barbassault_heal_horn_01	minigames/minigame_barbarianassault	configs/barbarianassault.obj	high	stem barbassault
-obj	10527	barbassault_heal_horn_02	minigames/minigame_barbarianassault	configs/barbarianassault.obj	high	stem barbassault
-obj	10528	barbassault_heal_horn_03	minigames/minigame_barbarianassault	configs/barbarianassault.obj	high	stem barbassault
-obj	10529	barbassault_heal_horn_04	minigames/minigame_barbarianassault	configs/barbarianassault.obj	high	stem barbassault
-obj	10530	barbassault_heal_horn_05	minigames/minigame_barbarianassault	configs/barbarianassault.obj	high	stem barbassault
-obj	10560	barbassault_horn_collector	minigames/minigame_barbarianassault	configs/barbarianassault.obj	high	stem barbassault
-obj	724	goldbowl_pure	quests/quest_legends	configs/legends.obj	high	lostcity legends; single script
-obj	23465	barbassault_icon_attacker_dali	minigames/minigame_barbarianassault	configs/barbarianassault.obj	high	stem barbassault
-obj	23460	barbassault_icon_attacker_goaty	minigames/minigame_barbarianassault	configs/barbarianassault.obj	high	stem barbassault
-obj	23461	barbassault_icon_attacker_medium	minigames/minigame_barbarianassault	configs/barbarianassault.obj	high	stem barbassault
-obj	23462	barbassault_icon_attacker_none	minigames/minigame_barbarianassault	configs/barbarianassault.obj	high	stem barbassault
-obj	23463	barbassault_icon_attacker_short	minigames/minigame_barbarianassault	configs/barbarianassault.obj	high	stem barbassault
-obj	23464	barbassault_icon_attacker_split	minigames/minigame_barbarianassault	configs/barbarianassault.obj	high	stem barbassault
-obj	23475	barbassault_icon_collector_handlebar	minigames/minigame_barbarianassault	configs/barbarianassault.obj	high	stem barbassault
-obj	23471	barbassault_icon_collector_long	minigames/minigame_barbarianassault	configs/barbarianassault.obj	high	stem barbassault
-obj	23472	barbassault_icon_collector_medium	minigames/minigame_barbarianassault	configs/barbarianassault.obj	high	stem barbassault
-obj	23476	barbassault_icon_collector_muttonfull	minigames/minigame_barbarianassault	configs/barbarianassault.obj	high	stem barbassault
-obj	23473	barbassault_icon_collector_none	minigames/minigame_barbarianassault	configs/barbarianassault.obj	high	stem barbassault
-obj	23474	barbassault_icon_collector_short2	minigames/minigame_barbarianassault	configs/barbarianassault.obj	high	stem barbassault
-obj	23477	barbassault_icon_collector_vizier	minigames/minigame_barbarianassault	configs/barbarianassault.obj	high	stem barbassault
-obj	23466	barbassault_icon_defender_goaty	minigames/minigame_barbarianassault	configs/barbarianassault.obj	high	stem barbassault
-obj	23470	barbassault_icon_defender_mutton	minigames/minigame_barbarianassault	configs/barbarianassault.obj	high	stem barbassault
-obj	23467	barbassault_icon_defender_none	minigames/minigame_barbarianassault	configs/barbarianassault.obj	high	stem barbassault
-obj	23468	barbassault_icon_defender_short	minigames/minigame_barbarianassault	configs/barbarianassault.obj	high	stem barbassault
-obj	23469	barbassault_icon_defender_split	minigames/minigame_barbarianassault	configs/barbarianassault.obj	high	stem barbassault
-obj	23485	barbassault_icon_healer_dali	minigames/minigame_barbarianassault	configs/barbarianassault.obj	high	stem barbassault
-obj	23478	barbassault_icon_healer_goaty	minigames/minigame_barbarianassault	configs/barbarianassault.obj	high	stem barbassault
-obj	23479	barbassault_icon_healer_medium	minigames/minigame_barbarianassault	configs/barbarianassault.obj	high	stem barbassault
-obj	23484	barbassault_icon_healer_moustache4	minigames/minigame_barbarianassault	configs/barbarianassault.obj	high	stem barbassault
-obj	23483	barbassault_icon_healer_mutton	minigames/minigame_barbarianassault	configs/barbarianassault.obj	high	stem barbassault
-obj	23480	barbassault_icon_healer_none	minigames/minigame_barbarianassault	configs/barbarianassault.obj	high	stem barbassault
-obj	23481	barbassault_icon_healer_short2	minigames/minigame_barbarianassault	configs/barbarianassault.obj	high	stem barbassault
-obj	23482	barbassault_icon_healer_split	minigames/minigame_barbarianassault	configs/barbarianassault.obj	high	stem barbassault
-obj	23486	barbassault_icon_healer_vizier	minigames/minigame_barbarianassault	configs/barbarianassault.obj	high	stem barbassault
-obj	20507	barbassault_penance_fighter_hat_broken	minigames/minigame_barbarianassault	configs/barbarianassault.obj	high	stem barbassault
-loc	37981	slp_church_crypt_south_ladder_down_myq5	quests/quest_sinsofthefather	configs/sinsofthefather.loc	high	sins of the father script
-obj	24173	barbassault_penance_fighter_hat_trouver	minigames/minigame_barbarianassault	configs/barbarianassault.obj	high	stem barbassault
-obj	20513	barbassault_penance_fighter_torso_broken	minigames/minigame_barbarianassault	configs/barbarianassault.obj	high	stem barbassault
-obj	24175	barbassault_penance_fighter_torso_trouver	minigames/minigame_barbarianassault	configs/barbarianassault.obj	high	stem barbassault
-obj	33520	barbassault_penance_fighter_torso_trouver_broken	minigames/minigame_barbarianassault	configs/barbarianassault.obj	high	stem barbassault
-obj	33522	barbassault_penance_fighter_torso_trouver_mangled	minigames/minigame_barbarianassault	configs/barbarianassault.obj	high	stem barbassault
-obj	20511	barbassault_penance_healer_hat_broken	minigames/minigame_barbarianassault	configs/barbarianassault.obj	high	stem barbassault
-obj	24172	barbassault_penance_healer_hat_trouver	minigames/minigame_barbarianassault	configs/barbarianassault.obj	high	stem barbassault
-obj	20509	barbassault_penance_ranger_hat_broken	minigames/minigame_barbarianassault	configs/barbarianassault.obj	high	stem barbassault
-obj	24174	barbassault_penance_ranger_hat_trouver	minigames/minigame_barbarianassault	configs/barbarianassault.obj	high	stem barbassault
-obj	20515	barbassault_penance_ranger_legs_broken	minigames/minigame_barbarianassault	configs/barbarianassault.obj	high	stem barbassault
-obj	24176	barbassault_penance_ranger_legs_trouver	minigames/minigame_barbarianassault	configs/barbarianassault.obj	high	stem barbassault
-obj	24531	barbassault_penance_runner_hat_broken	minigames/minigame_barbarianassault	configs/barbarianassault.obj	high	stem barbassault
-obj	24533	barbassault_penance_runner_hat_trouver	minigames/minigame_barbarianassault	configs/barbarianassault.obj	high	stem barbassault
-obj	10556	barbassault_playericon_attacker	minigames/minigame_barbarianassault	configs/barbarianassault.obj	high	stem barbassault
-obj	10557	barbassault_playericon_collector	minigames/minigame_barbarianassault	configs/barbarianassault.obj	high	stem barbassault
-obj	10558	barbassault_playericon_defender	minigames/minigame_barbarianassault	configs/barbarianassault.obj	high	stem barbassault
-obj	10559	barbassault_playericon_healer	minigames/minigame_barbarianassault	configs/barbarianassault.obj	high	stem barbassault
-obj	10539	barbassault_poision_01	minigames/minigame_barbarianassault	configs/barbarianassault.obj	high	stem barbassault
-obj	10540	barbassault_poision_02	minigames/minigame_barbarianassault	configs/barbarianassault.obj	high	stem barbassault
-obj	10541	barbassault_poision_03	minigames/minigame_barbarianassault	configs/barbarianassault.obj	high	stem barbassault
-obj	10562	barbassault_queen_guidebook	minigames/minigame_barbarianassault	configs/barbarianassault.obj	high	stem barbassault
-obj	10513	barbassault_runner_food	minigames/minigame_barbarianassault	configs/barbarianassault.obj	high	stem barbassault
-obj	10514	barbassault_runner_food2	minigames/minigame_barbarianassault	configs/barbarianassault.obj	high	stem barbassault
-obj	10515	barbassault_runner_food3	minigames/minigame_barbarianassault	configs/barbarianassault.obj	high	stem barbassault
-obj	10512	barbassault_scroll	minigames/minigame_barbarianassault	configs/barbarianassault.obj	high	stem barbassault
-obj	10561	barbassault_spikes	minigames/minigame_barbarianassault	configs/barbarianassault.obj	high	stem barbassault
-obj	10542	barbassault_vial_04_full	minigames/minigame_barbarianassault	configs/barbarianassault.obj	high	stem barbassault
-obj	10546	barbassault_vial_04_empty	minigames/minigame_barbarianassault	configs/barbarianassault.obj	high	stem barbassault
-obj	10545	barbassault_vial_04_1q	minigames/minigame_barbarianassault	configs/barbarianassault.obj	high	stem barbassault
-obj	10543	barbassault_vial_04_3q	minigames/minigame_barbarianassault	configs/barbarianassault.obj	high	stem barbassault
-obj	10544	barbassault_vial_04_half	minigames/minigame_barbarianassault	configs/barbarianassault.obj	high	stem barbassault
-obj	3823	barbed_bolt2	skill_combat	configs/combat.obj	medium	bolt ammo family
-obj	3824	barbed_bolt3	skill_combat	configs/combat.obj	medium	bolt ammo family
-obj	3825	barbed_bolt4	skill_combat	configs/combat.obj	medium	bolt ammo family
-obj	3826	barbed_bolts	skill_combat	configs/combat.obj	medium	bolt ammo family
-obj	29131	barbkebbit_cooked	skill_cooking	configs/cooking.obj	medium	cooking dbrow
-obj	6006	barley	skill_farming	configs/farming.obj	medium	seed or farm crop; farming dbrows
-obj	6008	barley_malt	skill_farming	configs/farming.obj	medium	seed or farm crop; farming dbrows
-obj	5167	barley_seed_2	skill_farming	configs/farming.obj	medium	seed or farm crop; farming dbrows
-obj	5168	barley_seed_3	skill_farming	configs/farming.obj	medium	seed or farm crop; farming dbrows
-obj	5169	barley_seed_4	skill_farming	configs/farming.obj	medium	seed or farm crop; farming dbrows
-obj	5170	barley_seed_5	skill_farming	configs/farming.obj	medium	seed or farm crop; farming dbrows
-obj	5305	barley_seed	skill_farming	configs/farming.obj	medium	seed or farm crop; farming dbrows
+obj	10516	barbassault_att_horn_01	minigames/minigame_barbarianassault	barbarianassault.obj	high	stem barbassault
+loc	19989	eaglepeak_farming_vines_fullygrown	areas/area_eagles_peak	eagles_peak.loc	medium	eaglepeak stem
+obj	10517	barbassault_att_horn_02	minigames/minigame_barbarianassault	barbarianassault.obj	high	stem barbassault
+obj	10518	barbassault_att_horn_03	minigames/minigame_barbarianassault	barbarianassault.obj	high	stem barbassault
+obj	10519	barbassault_att_horn_04	minigames/minigame_barbarianassault	barbarianassault.obj	high	stem barbassault
+obj	10520	barbassault_att_horn_05	minigames/minigame_barbarianassault	barbarianassault.obj	high	stem barbassault
+obj	22230	barbassault_barbed_arrow	minigames/minigame_barbarianassault	barbarianassault.obj	high	stem barbassault
+obj	22229	barbassault_blunt_arrow	minigames/minigame_barbarianassault	barbarianassault.obj	high	stem barbassault
+obj	22227	barbassault_bullet_arrow	minigames/minigame_barbarianassault	barbarianassault.obj	high	stem barbassault
+obj	10521	barbassault_coll_bag_01	minigames/minigame_barbarianassault	barbarianassault.obj	high	stem barbassault
+obj	10522	barbassault_coll_bag_02	minigames/minigame_barbarianassault	barbarianassault.obj	high	stem barbassault
+obj	10523	barbassault_coll_bag_03	minigames/minigame_barbarianassault	barbarianassault.obj	high	stem barbassault
+obj	10524	barbassault_coll_bag_04	minigames/minigame_barbarianassault	barbarianassault.obj	high	stem barbassault
+obj	10525	barbassault_coll_bag_05	minigames/minigame_barbarianassault	barbarianassault.obj	high	stem barbassault
+obj	10538	barbassault_defender_horn	minigames/minigame_barbarianassault	barbarianassault.obj	high	stem barbassault
+obj	10531	barbassault_egg_01	minigames/minigame_barbarianassault	barbarianassault.obj	high	stem barbassault
+obj	10532	barbassault_egg_02	minigames/minigame_barbarianassault	barbarianassault.obj	high	stem barbassault
+obj	10533	barbassault_egg_03	minigames/minigame_barbarianassault	barbarianassault.obj	high	stem barbassault
+obj	10534	barbassault_egg_04	minigames/minigame_barbarianassault	barbarianassault.obj	high	stem barbassault
+obj	10563	barbassault_egg_blacked_out	minigames/minigame_barbarianassault	barbarianassault.obj	high	stem barbassault
+obj	10537	barbassault_egg_heated_poison_spikes	minigames/minigame_barbarianassault	barbarianassault.obj	high	stem barbassault
+obj	10535	barbassault_egg_poison	minigames/minigame_barbarianassault	barbarianassault.obj	high	stem barbassault
+obj	10536	barbassault_egg_poison_spikes	minigames/minigame_barbarianassault	barbarianassault.obj	high	stem barbassault
+obj	22228	barbassault_field_arrow	minigames/minigame_barbarianassault	barbarianassault.obj	high	stem barbassault
+obj	10526	barbassault_heal_horn_01	minigames/minigame_barbarianassault	barbarianassault.obj	high	stem barbassault
+obj	10527	barbassault_heal_horn_02	minigames/minigame_barbarianassault	barbarianassault.obj	high	stem barbassault
+obj	10528	barbassault_heal_horn_03	minigames/minigame_barbarianassault	barbarianassault.obj	high	stem barbassault
+obj	10529	barbassault_heal_horn_04	minigames/minigame_barbarianassault	barbarianassault.obj	high	stem barbassault
+obj	10530	barbassault_heal_horn_05	minigames/minigame_barbarianassault	barbarianassault.obj	high	stem barbassault
+obj	10560	barbassault_horn_collector	minigames/minigame_barbarianassault	barbarianassault.obj	high	stem barbassault
+obj	724	goldbowl_pure	quests/quest_legends	legends.obj	high	lostcity legends; single script
+obj	23465	barbassault_icon_attacker_dali	minigames/minigame_barbarianassault	barbarianassault.obj	high	stem barbassault
+obj	23460	barbassault_icon_attacker_goaty	minigames/minigame_barbarianassault	barbarianassault.obj	high	stem barbassault
+obj	23461	barbassault_icon_attacker_medium	minigames/minigame_barbarianassault	barbarianassault.obj	high	stem barbassault
+obj	23462	barbassault_icon_attacker_none	minigames/minigame_barbarianassault	barbarianassault.obj	high	stem barbassault
+obj	23463	barbassault_icon_attacker_short	minigames/minigame_barbarianassault	barbarianassault.obj	high	stem barbassault
+obj	23464	barbassault_icon_attacker_split	minigames/minigame_barbarianassault	barbarianassault.obj	high	stem barbassault
+obj	23475	barbassault_icon_collector_handlebar	minigames/minigame_barbarianassault	barbarianassault.obj	high	stem barbassault
+obj	23471	barbassault_icon_collector_long	minigames/minigame_barbarianassault	barbarianassault.obj	high	stem barbassault
+obj	23472	barbassault_icon_collector_medium	minigames/minigame_barbarianassault	barbarianassault.obj	high	stem barbassault
+obj	23476	barbassault_icon_collector_muttonfull	minigames/minigame_barbarianassault	barbarianassault.obj	high	stem barbassault
+obj	23473	barbassault_icon_collector_none	minigames/minigame_barbarianassault	barbarianassault.obj	high	stem barbassault
+obj	23474	barbassault_icon_collector_short2	minigames/minigame_barbarianassault	barbarianassault.obj	high	stem barbassault
+obj	23477	barbassault_icon_collector_vizier	minigames/minigame_barbarianassault	barbarianassault.obj	high	stem barbassault
+obj	23466	barbassault_icon_defender_goaty	minigames/minigame_barbarianassault	barbarianassault.obj	high	stem barbassault
+obj	23470	barbassault_icon_defender_mutton	minigames/minigame_barbarianassault	barbarianassault.obj	high	stem barbassault
+obj	23467	barbassault_icon_defender_none	minigames/minigame_barbarianassault	barbarianassault.obj	high	stem barbassault
+obj	23468	barbassault_icon_defender_short	minigames/minigame_barbarianassault	barbarianassault.obj	high	stem barbassault
+obj	23469	barbassault_icon_defender_split	minigames/minigame_barbarianassault	barbarianassault.obj	high	stem barbassault
+obj	23485	barbassault_icon_healer_dali	minigames/minigame_barbarianassault	barbarianassault.obj	high	stem barbassault
+obj	23478	barbassault_icon_healer_goaty	minigames/minigame_barbarianassault	barbarianassault.obj	high	stem barbassault
+obj	23479	barbassault_icon_healer_medium	minigames/minigame_barbarianassault	barbarianassault.obj	high	stem barbassault
+obj	23484	barbassault_icon_healer_moustache4	minigames/minigame_barbarianassault	barbarianassault.obj	high	stem barbassault
+obj	23483	barbassault_icon_healer_mutton	minigames/minigame_barbarianassault	barbarianassault.obj	high	stem barbassault
+obj	23480	barbassault_icon_healer_none	minigames/minigame_barbarianassault	barbarianassault.obj	high	stem barbassault
+obj	23481	barbassault_icon_healer_short2	minigames/minigame_barbarianassault	barbarianassault.obj	high	stem barbassault
+obj	23482	barbassault_icon_healer_split	minigames/minigame_barbarianassault	barbarianassault.obj	high	stem barbassault
+obj	23486	barbassault_icon_healer_vizier	minigames/minigame_barbarianassault	barbarianassault.obj	high	stem barbassault
+obj	20507	barbassault_penance_fighter_hat_broken	minigames/minigame_barbarianassault	barbarianassault.obj	high	stem barbassault
+loc	37981	slp_church_crypt_south_ladder_down_myq5	quests/quest_sinsofthefather	sinsofthefather.loc	high	sins of the father script
+obj	24173	barbassault_penance_fighter_hat_trouver	minigames/minigame_barbarianassault	barbarianassault.obj	high	stem barbassault
+obj	20513	barbassault_penance_fighter_torso_broken	minigames/minigame_barbarianassault	barbarianassault.obj	high	stem barbassault
+obj	24175	barbassault_penance_fighter_torso_trouver	minigames/minigame_barbarianassault	barbarianassault.obj	high	stem barbassault
+obj	33520	barbassault_penance_fighter_torso_trouver_broken	minigames/minigame_barbarianassault	barbarianassault.obj	high	stem barbassault
+obj	33522	barbassault_penance_fighter_torso_trouver_mangled	minigames/minigame_barbarianassault	barbarianassault.obj	high	stem barbassault
+obj	20511	barbassault_penance_healer_hat_broken	minigames/minigame_barbarianassault	barbarianassault.obj	high	stem barbassault
+obj	24172	barbassault_penance_healer_hat_trouver	minigames/minigame_barbarianassault	barbarianassault.obj	high	stem barbassault
+obj	20509	barbassault_penance_ranger_hat_broken	minigames/minigame_barbarianassault	barbarianassault.obj	high	stem barbassault
+obj	24174	barbassault_penance_ranger_hat_trouver	minigames/minigame_barbarianassault	barbarianassault.obj	high	stem barbassault
+obj	20515	barbassault_penance_ranger_legs_broken	minigames/minigame_barbarianassault	barbarianassault.obj	high	stem barbassault
+obj	24176	barbassault_penance_ranger_legs_trouver	minigames/minigame_barbarianassault	barbarianassault.obj	high	stem barbassault
+obj	24531	barbassault_penance_runner_hat_broken	minigames/minigame_barbarianassault	barbarianassault.obj	high	stem barbassault
+obj	24533	barbassault_penance_runner_hat_trouver	minigames/minigame_barbarianassault	barbarianassault.obj	high	stem barbassault
+obj	10556	barbassault_playericon_attacker	minigames/minigame_barbarianassault	barbarianassault.obj	high	stem barbassault
+obj	10557	barbassault_playericon_collector	minigames/minigame_barbarianassault	barbarianassault.obj	high	stem barbassault
+obj	10558	barbassault_playericon_defender	minigames/minigame_barbarianassault	barbarianassault.obj	high	stem barbassault
+obj	10559	barbassault_playericon_healer	minigames/minigame_barbarianassault	barbarianassault.obj	high	stem barbassault
+obj	10539	barbassault_poision_01	minigames/minigame_barbarianassault	barbarianassault.obj	high	stem barbassault
+obj	10540	barbassault_poision_02	minigames/minigame_barbarianassault	barbarianassault.obj	high	stem barbassault
+obj	10541	barbassault_poision_03	minigames/minigame_barbarianassault	barbarianassault.obj	high	stem barbassault
+obj	10562	barbassault_queen_guidebook	minigames/minigame_barbarianassault	barbarianassault.obj	high	stem barbassault
+obj	10513	barbassault_runner_food	minigames/minigame_barbarianassault	barbarianassault.obj	high	stem barbassault
+obj	10514	barbassault_runner_food2	minigames/minigame_barbarianassault	barbarianassault.obj	high	stem barbassault
+obj	10515	barbassault_runner_food3	minigames/minigame_barbarianassault	barbarianassault.obj	high	stem barbassault
+obj	10512	barbassault_scroll	minigames/minigame_barbarianassault	barbarianassault.obj	high	stem barbassault
+obj	10561	barbassault_spikes	minigames/minigame_barbarianassault	barbarianassault.obj	high	stem barbassault
+obj	10542	barbassault_vial_04_full	minigames/minigame_barbarianassault	barbarianassault.obj	high	stem barbassault
+obj	10546	barbassault_vial_04_empty	minigames/minigame_barbarianassault	barbarianassault.obj	high	stem barbassault
+obj	10545	barbassault_vial_04_1q	minigames/minigame_barbarianassault	barbarianassault.obj	high	stem barbassault
+obj	10543	barbassault_vial_04_3q	minigames/minigame_barbarianassault	barbarianassault.obj	high	stem barbassault
+obj	10544	barbassault_vial_04_half	minigames/minigame_barbarianassault	barbarianassault.obj	high	stem barbassault
+obj	3823	barbed_bolt2	skill_combat	combat.obj	medium	bolt ammo family
+obj	3824	barbed_bolt3	skill_combat	combat.obj	medium	bolt ammo family
+obj	3825	barbed_bolt4	skill_combat	combat.obj	medium	bolt ammo family
+obj	3826	barbed_bolts	skill_combat	combat.obj	medium	bolt ammo family
+obj	29131	barbkebbit_cooked	skill_cooking	cooking.obj	medium	cooking dbrow
+obj	6006	barley	skill_farming	farming.obj	medium	seed or farm crop; farming dbrows
+obj	6008	barley_malt	skill_farming	farming.obj	medium	seed or farm crop; farming dbrows
+obj	5167	barley_seed_2	skill_farming	farming.obj	medium	seed or farm crop; farming dbrows
+obj	5168	barley_seed_3	skill_farming	farming.obj	medium	seed or farm crop; farming dbrows
+obj	5169	barley_seed_4	skill_farming	farming.obj	medium	seed or farm crop; farming dbrows
+obj	5170	barley_seed_5	skill_farming	farming.obj	medium	seed or farm crop; farming dbrows
+obj	5305	barley_seed	skill_farming	farming.obj	medium	seed or farm crop; farming dbrows
 obj	31255	barnacle_blaster	stay	-	high	no evidence points anywhere
-obj	32917	barracuda_trial_icon_dummy	sailing	configs/sailing.obj	medium	sailing stem and script
-obj	31733	barrel_stand	sailing	configs/sailing.obj	medium	sailing stem and script
+obj	32917	barracuda_trial_icon_dummy	sailing	sailing.obj	medium	sailing stem and script
+obj	31733	barrel_stand	sailing	sailing.obj	medium	sailing stem and script
 obj	25625	barronite_mace_broken	stay	-	high	no evidence points anywhere
-obj	4868	barrows_ahrim_body_100	minigames/minigame_barrows	configs/barrows.obj	medium	barrows stem family
-obj	4869	barrows_ahrim_body_75	minigames/minigame_barrows	configs/barrows.obj	medium	barrows stem family
-obj	4870	barrows_ahrim_body_50	minigames/minigame_barrows	configs/barrows.obj	medium	barrows stem family
-obj	4871	barrows_ahrim_body_25	minigames/minigame_barrows	configs/barrows.obj	medium	barrows stem family
-obj	4872	barrows_ahrim_body_broken	minigames/minigame_barrows	configs/barrows.obj	medium	barrows stem family
-obj	30545	barrows_ahrim_body_ornament_broken	minigames/minigame_barrows	configs/barrows.obj	medium	barrows stem family
-obj	4860	barrows_ahrim_head_broken	minigames/minigame_barrows	configs/barrows.obj	medium	barrows stem family
-obj	30543	barrows_ahrim_head_ornament_broken	minigames/minigame_barrows	configs/barrows.obj	medium	barrows stem family
-obj	4874	barrows_ahrim_legs_100	minigames/minigame_barrows	configs/barrows.obj	medium	barrows stem family
-obj	4875	barrows_ahrim_legs_75	minigames/minigame_barrows	configs/barrows.obj	medium	barrows stem family
-obj	4876	barrows_ahrim_legs_50	minigames/minigame_barrows	configs/barrows.obj	medium	barrows stem family
-obj	4877	barrows_ahrim_legs_25	minigames/minigame_barrows	configs/barrows.obj	medium	barrows stem family
-obj	4878	barrows_ahrim_legs_broken	minigames/minigame_barrows	configs/barrows.obj	medium	barrows stem family
-obj	30547	barrows_ahrim_legs_ornament_broken	minigames/minigame_barrows	configs/barrows.obj	medium	barrows stem family
-obj	30451	barrows_ahrim_ornament_kit	minigames/minigame_barrows	configs/barrows.obj	medium	barrows stem family
-obj	4866	barrows_ahrim_weapon_broken	minigames/minigame_barrows	configs/barrows.obj	medium	barrows stem family
-obj	30570	barrows_ahrim_weapon_ornament_100	minigames/minigame_barrows	configs/barrows.obj	medium	barrows stem family
-obj	30571	barrows_ahrim_weapon_ornament_75	minigames/minigame_barrows	configs/barrows.obj	medium	barrows stem family
-obj	30572	barrows_ahrim_weapon_ornament_50	minigames/minigame_barrows	configs/barrows.obj	medium	barrows stem family
-obj	30573	barrows_ahrim_weapon_ornament_25	minigames/minigame_barrows	configs/barrows.obj	medium	barrows stem family
-obj	30574	barrows_ahrim_weapon_ornament_broken	minigames/minigame_barrows	configs/barrows.obj	medium	barrows stem family
-obj	4707	barrows_book_history	minigames/minigame_barrows	configs/barrows.obj	medium	barrows stem family
-obj	4896	barrows_dharok_body_broken	minigames/minigame_barrows	configs/barrows.obj	medium	barrows stem family
-obj	4884	barrows_dharok_head_broken	minigames/minigame_barrows	configs/barrows.obj	medium	barrows stem family
-obj	4902	barrows_dharok_legs_broken	minigames/minigame_barrows	configs/barrows.obj	medium	barrows stem family
-obj	4890	barrows_dharok_weapon_broken	minigames/minigame_barrows	configs/barrows.obj	medium	barrows stem family
-obj	4920	barrows_guthan_body_broken	minigames/minigame_barrows	configs/barrows.obj	medium	barrows stem family
-obj	4908	barrows_guthan_head_broken	minigames/minigame_barrows	configs/barrows.obj	medium	barrows stem family
-obj	4926	barrows_guthan_legs_broken	minigames/minigame_barrows	configs/barrows.obj	medium	barrows stem family
-obj	28130	barrows_icon	minigames/minigame_barrows	configs/barrows.obj	medium	barrows stem family
-obj	28131	barrows_icon_dust	minigames/minigame_barrows	configs/barrows.obj	medium	barrows stem family
-obj	4761	barrows_interface_ahrim	minigames/minigame_barrows	configs/barrows.obj	medium	barrows stem family
-obj	4762	barrows_interface_ahrim_green	minigames/minigame_barrows	configs/barrows.obj	medium	barrows stem family
-obj	4763	barrows_interface_dharok	minigames/minigame_barrows	configs/barrows.obj	medium	barrows stem family
-obj	4764	barrows_interface_dharok_green	minigames/minigame_barrows	configs/barrows.obj	medium	barrows stem family
-obj	4765	barrows_interface_guthan	minigames/minigame_barrows	configs/barrows.obj	medium	barrows stem family
-obj	4766	barrows_interface_guthan_green	minigames/minigame_barrows	configs/barrows.obj	medium	barrows stem family
-obj	4767	barrows_interface_karil	minigames/minigame_barrows	configs/barrows.obj	medium	barrows stem family
-obj	4768	barrows_interface_karil_green	minigames/minigame_barrows	configs/barrows.obj	medium	barrows stem family
-obj	4769	barrows_interface_torag	minigames/minigame_barrows	configs/barrows.obj	medium	barrows stem family
-obj	4770	barrows_interface_torag_green	minigames/minigame_barrows	configs/barrows.obj	medium	barrows stem family
-obj	4771	barrows_interface_verac	minigames/minigame_barrows	configs/barrows.obj	medium	barrows stem family
-obj	4772	barrows_interface_verac_green	minigames/minigame_barrows	configs/barrows.obj	medium	barrows stem family
+obj	4868	barrows_ahrim_body_100	minigames/minigame_barrows	barrows.obj	medium	barrows stem family
+obj	4869	barrows_ahrim_body_75	minigames/minigame_barrows	barrows.obj	medium	barrows stem family
+obj	4870	barrows_ahrim_body_50	minigames/minigame_barrows	barrows.obj	medium	barrows stem family
+obj	4871	barrows_ahrim_body_25	minigames/minigame_barrows	barrows.obj	medium	barrows stem family
+obj	4872	barrows_ahrim_body_broken	minigames/minigame_barrows	barrows.obj	medium	barrows stem family
+obj	30545	barrows_ahrim_body_ornament_broken	minigames/minigame_barrows	barrows.obj	medium	barrows stem family
+obj	4860	barrows_ahrim_head_broken	minigames/minigame_barrows	barrows.obj	medium	barrows stem family
+obj	30543	barrows_ahrim_head_ornament_broken	minigames/minigame_barrows	barrows.obj	medium	barrows stem family
+obj	4874	barrows_ahrim_legs_100	minigames/minigame_barrows	barrows.obj	medium	barrows stem family
+obj	4875	barrows_ahrim_legs_75	minigames/minigame_barrows	barrows.obj	medium	barrows stem family
+obj	4876	barrows_ahrim_legs_50	minigames/minigame_barrows	barrows.obj	medium	barrows stem family
+obj	4877	barrows_ahrim_legs_25	minigames/minigame_barrows	barrows.obj	medium	barrows stem family
+obj	4878	barrows_ahrim_legs_broken	minigames/minigame_barrows	barrows.obj	medium	barrows stem family
+obj	30547	barrows_ahrim_legs_ornament_broken	minigames/minigame_barrows	barrows.obj	medium	barrows stem family
+obj	30451	barrows_ahrim_ornament_kit	minigames/minigame_barrows	barrows.obj	medium	barrows stem family
+obj	4866	barrows_ahrim_weapon_broken	minigames/minigame_barrows	barrows.obj	medium	barrows stem family
+obj	30570	barrows_ahrim_weapon_ornament_100	minigames/minigame_barrows	barrows.obj	medium	barrows stem family
+obj	30571	barrows_ahrim_weapon_ornament_75	minigames/minigame_barrows	barrows.obj	medium	barrows stem family
+obj	30572	barrows_ahrim_weapon_ornament_50	minigames/minigame_barrows	barrows.obj	medium	barrows stem family
+obj	30573	barrows_ahrim_weapon_ornament_25	minigames/minigame_barrows	barrows.obj	medium	barrows stem family
+obj	30574	barrows_ahrim_weapon_ornament_broken	minigames/minigame_barrows	barrows.obj	medium	barrows stem family
+obj	4707	barrows_book_history	minigames/minigame_barrows	barrows.obj	medium	barrows stem family
+obj	4896	barrows_dharok_body_broken	minigames/minigame_barrows	barrows.obj	medium	barrows stem family
+obj	4884	barrows_dharok_head_broken	minigames/minigame_barrows	barrows.obj	medium	barrows stem family
+obj	4902	barrows_dharok_legs_broken	minigames/minigame_barrows	barrows.obj	medium	barrows stem family
+obj	4890	barrows_dharok_weapon_broken	minigames/minigame_barrows	barrows.obj	medium	barrows stem family
+obj	4920	barrows_guthan_body_broken	minigames/minigame_barrows	barrows.obj	medium	barrows stem family
+obj	4908	barrows_guthan_head_broken	minigames/minigame_barrows	barrows.obj	medium	barrows stem family
+obj	4926	barrows_guthan_legs_broken	minigames/minigame_barrows	barrows.obj	medium	barrows stem family
+obj	28130	barrows_icon	minigames/minigame_barrows	barrows.obj	medium	barrows stem family
+obj	28131	barrows_icon_dust	minigames/minigame_barrows	barrows.obj	medium	barrows stem family
+obj	4761	barrows_interface_ahrim	minigames/minigame_barrows	barrows.obj	medium	barrows stem family
+obj	4762	barrows_interface_ahrim_green	minigames/minigame_barrows	barrows.obj	medium	barrows stem family
+obj	4763	barrows_interface_dharok	minigames/minigame_barrows	barrows.obj	medium	barrows stem family
+obj	4764	barrows_interface_dharok_green	minigames/minigame_barrows	barrows.obj	medium	barrows stem family
+obj	4765	barrows_interface_guthan	minigames/minigame_barrows	barrows.obj	medium	barrows stem family
+obj	4766	barrows_interface_guthan_green	minigames/minigame_barrows	barrows.obj	medium	barrows stem family
+obj	4767	barrows_interface_karil	minigames/minigame_barrows	barrows.obj	medium	barrows stem family
+obj	4768	barrows_interface_karil_green	minigames/minigame_barrows	barrows.obj	medium	barrows stem family
+obj	4769	barrows_interface_torag	minigames/minigame_barrows	barrows.obj	medium	barrows stem family
+obj	4770	barrows_interface_torag_green	minigames/minigame_barrows	barrows.obj	medium	barrows stem family
+obj	4771	barrows_interface_verac	minigames/minigame_barrows	barrows.obj	medium	barrows stem family
+obj	4772	barrows_interface_verac_green	minigames/minigame_barrows	barrows.obj	medium	barrows stem family

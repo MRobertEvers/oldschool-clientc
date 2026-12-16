@@ -1,257 +1,257 @@
 type	id	name	home_folder	home_file	confidence	reason
-loc	17565	area_sanguine_ghetto_floor1_interior_b	areas/area_meiyerditch	configs/meiyerditch.loc	medium	sanguine ghetto; placed meiyerditch
-loc	17566	area_sanguine_ghetto_floor1_interior_c	areas/area_meiyerditch	configs/meiyerditch.loc	medium	sanguine ghetto; placed meiyerditch
-loc	17567	area_sanguine_ghetto_floor1_interior_d	areas/area_meiyerditch	configs/meiyerditch.loc	medium	sanguine ghetto; placed meiyerditch
-loc	17568	area_sanguine_ghetto_floor1_interior_e	areas/area_meiyerditch	configs/meiyerditch.loc	medium	sanguine ghetto; placed meiyerditch
-loc	17570	area_sanguine_ghetto_floor1_interior_g	areas/area_meiyerditch	configs/meiyerditch.loc	medium	sanguine ghetto; placed meiyerditch
-loc	17571	area_sanguine_ghetto_floor1_interior_h	areas/area_meiyerditch	configs/meiyerditch.loc	medium	sanguine ghetto; placed meiyerditch
-loc	17572	area_sanguine_ghetto_floor1_interior_i	areas/area_meiyerditch	configs/meiyerditch.loc	medium	sanguine ghetto; placed meiyerditch
-loc	17573	area_sanguine_ghetto_floor1_interior_j	areas/area_meiyerditch	configs/meiyerditch.loc	medium	sanguine ghetto; placed meiyerditch
-loc	17574	area_sanguine_ghetto_floor1_interior_k	areas/area_meiyerditch	configs/meiyerditch.loc	medium	sanguine ghetto; placed meiyerditch
-loc	17575	area_sanguine_ghetto_floor1_interior_l	areas/area_meiyerditch	configs/meiyerditch.loc	medium	sanguine ghetto; placed meiyerditch
-loc	17577	area_sanguine_ghetto_floor1_interior_n	areas/area_meiyerditch	configs/meiyerditch.loc	medium	sanguine ghetto; placed meiyerditch
-loc	17578	area_sanguine_ghetto_floor1_interior_o	areas/area_meiyerditch	configs/meiyerditch.loc	medium	sanguine ghetto; placed meiyerditch
-loc	17579	area_sanguine_ghetto_floor1_interior_p	areas/area_meiyerditch	configs/meiyerditch.loc	medium	sanguine ghetto; placed meiyerditch
-loc	17580	area_sanguine_ghetto_floor1_interior_q	areas/area_meiyerditch	configs/meiyerditch.loc	medium	sanguine ghetto; placed meiyerditch
-loc	17581	area_sanguine_ghetto_floor1_interior_r	areas/area_meiyerditch	configs/meiyerditch.loc	medium	sanguine ghetto; placed meiyerditch
-loc	17587	area_sanguine_ghetto_floor2_interior_f	areas/area_meiyerditch	configs/meiyerditch.loc	medium	sanguine ghetto; placed meiyerditch
-loc	17594	area_sanguine_ghetto_floor2_interior_m	areas/area_meiyerditch	configs/meiyerditch.loc	medium	sanguine ghetto; placed meiyerditch
-loc	17582	area_sanguine_ghetto_floor2_interior_a	areas/area_meiyerditch	configs/meiyerditch.loc	medium	sanguine ghetto; placed meiyerditch
-loc	17583	area_sanguine_ghetto_floor2_interior_b	areas/area_meiyerditch	configs/meiyerditch.loc	medium	sanguine ghetto; placed meiyerditch
-loc	17584	area_sanguine_ghetto_floor2_interior_c	areas/area_meiyerditch	configs/meiyerditch.loc	medium	sanguine ghetto; placed meiyerditch
-loc	17585	area_sanguine_ghetto_floor2_interior_d	areas/area_meiyerditch	configs/meiyerditch.loc	medium	sanguine ghetto; placed meiyerditch
-loc	17586	area_sanguine_ghetto_floor2_interior_e	areas/area_meiyerditch	configs/meiyerditch.loc	medium	sanguine ghetto; placed meiyerditch
-loc	17588	area_sanguine_ghetto_floor2_interior_g	areas/area_meiyerditch	configs/meiyerditch.loc	medium	sanguine ghetto; placed meiyerditch
-loc	17589	area_sanguine_ghetto_floor2_interior_h	areas/area_meiyerditch	configs/meiyerditch.loc	medium	sanguine ghetto; placed meiyerditch
-loc	17590	area_sanguine_ghetto_floor2_interior_i	areas/area_meiyerditch	configs/meiyerditch.loc	medium	sanguine ghetto; placed meiyerditch
-loc	17591	area_sanguine_ghetto_floor2_interior_j	areas/area_meiyerditch	configs/meiyerditch.loc	medium	sanguine ghetto; placed meiyerditch
-loc	17592	area_sanguine_ghetto_floor2_interior_k	areas/area_meiyerditch	configs/meiyerditch.loc	medium	sanguine ghetto; placed meiyerditch
-loc	17593	area_sanguine_ghetto_floor2_interior_l	areas/area_meiyerditch	configs/meiyerditch.loc	medium	sanguine ghetto; placed meiyerditch
-loc	17595	area_sanguine_ghetto_floor2_interior_n	areas/area_meiyerditch	configs/meiyerditch.loc	medium	sanguine ghetto; placed meiyerditch
-loc	17596	area_sanguine_ghetto_floor2_interior_o	areas/area_meiyerditch	configs/meiyerditch.loc	medium	sanguine ghetto; placed meiyerditch
-loc	17597	area_sanguine_ghetto_floor2_interior_p	areas/area_meiyerditch	configs/meiyerditch.loc	medium	sanguine ghetto; placed meiyerditch
-loc	17598	area_sanguine_ghetto_floor2_interior_q	areas/area_meiyerditch	configs/meiyerditch.loc	medium	sanguine ghetto; placed meiyerditch
-loc	17599	area_sanguine_ghetto_floor2_interior_r	areas/area_meiyerditch	configs/meiyerditch.loc	medium	sanguine ghetto; placed meiyerditch
-loc	17692	area_sanguine_ghetto_floor_falloff1a	areas/area_meiyerditch	configs/meiyerditch.loc	medium	sanguine ghetto; placed meiyerditch
-loc	17693	area_sanguine_ghetto_floor_falloff1a_mirror	areas/area_meiyerditch	configs/meiyerditch.loc	medium	sanguine ghetto; placed meiyerditch
-npc	12817	colosseum_javelin_colossus	minigames/minigame_colosseum	configs/colosseum.npc	high	colosseum script folder
-loc	17694	area_sanguine_ghetto_floor_falloff2a	areas/area_meiyerditch	configs/meiyerditch.loc	medium	sanguine ghetto; placed meiyerditch
-loc	17695	area_sanguine_ghetto_floor_falloff2a_mirror	areas/area_meiyerditch	configs/meiyerditch.loc	medium	sanguine ghetto; placed meiyerditch
-loc	17696	area_sanguine_ghetto_floor_falloff3a	areas/area_meiyerditch	configs/meiyerditch.loc	medium	sanguine ghetto; placed meiyerditch
-loc	17697	area_sanguine_ghetto_floor_falloff3a_mirror	areas/area_meiyerditch	configs/meiyerditch.loc	medium	sanguine ghetto; placed meiyerditch
-loc	17541	area_sanguine_ghetto_pages1	areas/area_meiyerditch	configs/meiyerditch.loc	medium	sanguine ghetto; placed meiyerditch
-loc	17542	area_sanguine_ghetto_pages2	areas/area_meiyerditch	configs/meiyerditch.loc	medium	sanguine ghetto; placed meiyerditch
-loc	17559	area_sanguine_ghetto_panningtray1	areas/area_meiyerditch	configs/meiyerditch.loc	medium	sanguine ghetto; placed meiyerditch
-loc	17560	area_sanguine_ghetto_panningtray2	areas/area_meiyerditch	configs/meiyerditch.loc	medium	sanguine ghetto; placed meiyerditch
-loc	17534	area_sanguine_ghetto_shelf1	areas/area_meiyerditch	configs/meiyerditch.loc	medium	sanguine ghetto; placed meiyerditch
-loc	17535	area_sanguine_ghetto_shelf2	areas/area_meiyerditch	configs/meiyerditch.loc	medium	sanguine ghetto; placed meiyerditch
-loc	17536	area_sanguine_ghetto_shelf3	areas/area_meiyerditch	configs/meiyerditch.loc	medium	sanguine ghetto; placed meiyerditch
-loc	17537	area_sanguine_ghetto_shelf4	areas/area_meiyerditch	configs/meiyerditch.loc	medium	sanguine ghetto; placed meiyerditch
-loc	17538	area_sanguine_ghetto_shelf5	areas/area_meiyerditch	configs/meiyerditch.loc	medium	sanguine ghetto; placed meiyerditch
-loc	17551	area_sanguine_ghetto_stool1	areas/area_meiyerditch	configs/meiyerditch.loc	medium	sanguine ghetto; placed meiyerditch
-loc	17552	area_sanguine_ghetto_stool2	areas/area_meiyerditch	configs/meiyerditch.loc	medium	sanguine ghetto; placed meiyerditch
-loc	17545	area_sanguine_ghetto_table	areas/area_meiyerditch	configs/meiyerditch.loc	medium	sanguine ghetto; placed meiyerditch
-loc	17546	area_sanguine_ghetto_table1	areas/area_meiyerditch	configs/meiyerditch.loc	medium	sanguine ghetto; placed meiyerditch
-loc	61172	area_sanguine_ghetto_tray1	areas/area_meiyerditch	configs/meiyerditch.loc	medium	sanguine ghetto; placed meiyerditch
-loc	61173	area_sanguine_ghetto_tray2	areas/area_meiyerditch	configs/meiyerditch.loc	medium	sanguine ghetto; placed meiyerditch
-loc	17619	area_sanguine_ghetto_upper_wall1	areas/area_meiyerditch	configs/meiyerditch.loc	medium	sanguine ghetto; placed meiyerditch
-loc	17620	area_sanguine_ghetto_upper_wall2	areas/area_meiyerditch	configs/meiyerditch.loc	medium	sanguine ghetto; placed meiyerditch
-loc	17621	area_sanguine_ghetto_upper_wall3	areas/area_meiyerditch	configs/meiyerditch.loc	medium	sanguine ghetto; placed meiyerditch
-loc	17622	area_sanguine_ghetto_upper_wall4	areas/area_meiyerditch	configs/meiyerditch.loc	medium	sanguine ghetto; placed meiyerditch
-loc	17623	area_sanguine_ghetto_upper_wall5_left	areas/area_meiyerditch	configs/meiyerditch.loc	medium	sanguine ghetto; placed meiyerditch
-loc	25682	murder_qip_spiralstairs	quests/quest_kingsransom	configs/kingsransom.loc	high	kingsransom script; placed seers
-loc	17624	area_sanguine_ghetto_upper_wall5_right	areas/area_meiyerditch	configs/meiyerditch.loc	medium	sanguine ghetto; placed meiyerditch
-loc	17605	area_sanguine_ghetto_upper_window1	areas/area_meiyerditch	configs/meiyerditch.loc	medium	sanguine ghetto; placed meiyerditch
-loc	17606	area_sanguine_ghetto_upper_window2	areas/area_meiyerditch	configs/meiyerditch.loc	medium	sanguine ghetto; placed meiyerditch
-loc	17607	area_sanguine_ghetto_upper_window3	areas/area_meiyerditch	configs/meiyerditch.loc	medium	sanguine ghetto; placed meiyerditch
-loc	17608	area_sanguine_ghetto_wall1	areas/area_meiyerditch	configs/meiyerditch.loc	medium	sanguine ghetto; placed meiyerditch
-loc	17609	area_sanguine_ghetto_wall2	areas/area_meiyerditch	configs/meiyerditch.loc	medium	sanguine ghetto; placed meiyerditch
-loc	17610	area_sanguine_ghetto_wall3	areas/area_meiyerditch	configs/meiyerditch.loc	medium	sanguine ghetto; placed meiyerditch
-loc	17611	area_sanguine_ghetto_wall4	areas/area_meiyerditch	configs/meiyerditch.loc	medium	sanguine ghetto; placed meiyerditch
-loc	17612	area_sanguine_ghetto_wall5	areas/area_meiyerditch	configs/meiyerditch.loc	medium	sanguine ghetto; placed meiyerditch
-loc	17613	area_sanguine_ghetto_wall6	areas/area_meiyerditch	configs/meiyerditch.loc	medium	sanguine ghetto; placed meiyerditch
-loc	17614	area_sanguine_ghetto_wall7	areas/area_meiyerditch	configs/meiyerditch.loc	medium	sanguine ghetto; placed meiyerditch
-loc	17615	area_sanguine_ghetto_wall8_left	areas/area_meiyerditch	configs/meiyerditch.loc	medium	sanguine ghetto; placed meiyerditch
-loc	17616	area_sanguine_ghetto_wall8_right	areas/area_meiyerditch	configs/meiyerditch.loc	medium	sanguine ghetto; placed meiyerditch
-loc	17617	area_sanguine_ghetto_wall9_left	areas/area_meiyerditch	configs/meiyerditch.loc	medium	sanguine ghetto; placed meiyerditch
-loc	17618	area_sanguine_ghetto_wall9_right	areas/area_meiyerditch	configs/meiyerditch.loc	medium	sanguine ghetto; placed meiyerditch
-loc	17530	area_sanguine_ghetto_wall_plant1	areas/area_meiyerditch	configs/meiyerditch.loc	medium	sanguine ghetto; placed meiyerditch
-loc	17531	area_sanguine_ghetto_wall_plant2	areas/area_meiyerditch	configs/meiyerditch.loc	medium	sanguine ghetto; placed meiyerditch
-loc	17532	area_sanguine_ghetto_wall_plant3	areas/area_meiyerditch	configs/meiyerditch.loc	medium	sanguine ghetto; placed meiyerditch
-loc	17533	area_sanguine_ghetto_wall_plant4	areas/area_meiyerditch	configs/meiyerditch.loc	medium	sanguine ghetto; placed meiyerditch
-loc	17602	area_sanguine_ghetto_window1	areas/area_meiyerditch	configs/meiyerditch.loc	medium	sanguine ghetto; placed meiyerditch
-loc	17603	area_sanguine_ghetto_window2	areas/area_meiyerditch	configs/meiyerditch.loc	medium	sanguine ghetto; placed meiyerditch
-loc	17604	area_sanguine_ghetto_window3	areas/area_meiyerditch	configs/meiyerditch.loc	medium	sanguine ghetto; placed meiyerditch
-loc	17764	area_sanguine_gothic_bench	areas/area_slepe	configs/slepe.loc	low	gothic furniture placed 57_52 58_52
-loc	17763	area_sanguine_gothic_bookcase1	areas/area_slepe	configs/slepe.loc	low	gothic furniture placed 57_52 58_52
-loc	17789	area_sanguine_gothic_broken_fence_bits	areas/area_slepe	configs/slepe.loc	low	gothic furniture placed 57_52 58_52
-loc	17788	area_sanguine_gothic_broken_fence_corner	areas/area_slepe	configs/slepe.loc	low	gothic furniture placed 57_52 58_52
-loc	17787	area_sanguine_gothic_broken_fence_mid	areas/area_slepe	configs/slepe.loc	low	gothic furniture placed 57_52 58_52
-loc	17790	area_sanguine_gothic_broken_fence_mid2	areas/area_slepe	configs/slepe.loc	low	gothic furniture placed 57_52 58_52
-loc	17791	area_sanguine_gothic_broken_fence_mid3	areas/area_slepe	configs/slepe.loc	low	gothic furniture placed 57_52 58_52
-loc	17757	area_sanguine_gothic_chair1	areas/area_slepe	configs/slepe.loc	low	gothic furniture placed 57_52 58_52
-loc	17758	area_sanguine_gothic_chair2	areas/area_slepe	configs/slepe.loc	low	gothic furniture placed 57_52 58_52
-loc	17759	area_sanguine_gothic_chair3	areas/area_slepe	configs/slepe.loc	low	gothic furniture placed 57_52 58_52
-loc	17760	area_sanguine_gothic_chair4	areas/area_slepe	configs/slepe.loc	low	gothic furniture placed 57_52 58_52
-loc	17761	area_sanguine_gothic_chair5	areas/area_slepe	configs/slepe.loc	low	gothic furniture placed 57_52 58_52
-loc	17784	area_sanguine_gothic_fence_corner	areas/area_slepe	configs/slepe.loc	low	gothic furniture placed 57_52 58_52
-loc	17782	area_sanguine_gothic_fence_end	areas/area_slepe	configs/slepe.loc	low	gothic furniture placed 57_52 58_52
-loc	17783	area_sanguine_gothic_fence_mid	areas/area_slepe	configs/slepe.loc	low	gothic furniture placed 57_52 58_52
-loc	17786	area_sanguine_gothic_fence_single	areas/area_slepe	configs/slepe.loc	low	gothic furniture placed 57_52 58_52
-loc	17785	area_sanguine_gothic_fence_tpiece	areas/area_slepe	configs/slepe.loc	low	gothic furniture placed 57_52 58_52
-loc	17767	area_sanguine_gothic_fireplace_right	areas/area_slepe	configs/slepe.loc	low	gothic furniture placed 57_52 58_52
-loc	17768	area_sanguine_gothic_fireplace_left	areas/area_slepe	configs/slepe.loc	low	gothic furniture placed 57_52 58_52
-loc	17766	area_sanguine_gothic_fireplace_mid	areas/area_slepe	configs/slepe.loc	low	gothic furniture placed 57_52 58_52
-loc	17769	area_sanguine_gothic_ornate_vase	areas/area_slepe	configs/slepe.loc	low	gothic furniture placed 57_52 58_52
-loc	17762	area_sanguine_gothic_table1	areas/area_slepe	configs/slepe.loc	low	gothic furniture placed 57_52 58_52
-loc	17846	area_sanguine_mine_cliff_edge_1	areas/area_daeyalt_mine	configs/daeyalt_mine.loc	medium	sanguine mine; placed 57_152 Daeyalt
-loc	17847	area_sanguine_mine_cliff_edge_2	areas/area_daeyalt_mine	configs/daeyalt_mine.loc	medium	sanguine mine; placed 57_152 Daeyalt
-loc	17848	area_sanguine_mine_cliff_edge_3	areas/area_daeyalt_mine	configs/daeyalt_mine.loc	medium	sanguine mine; placed 57_152 Daeyalt
-loc	17849	area_sanguine_mine_cliff_edge_4	areas/area_daeyalt_mine	configs/daeyalt_mine.loc	medium	sanguine mine; placed 57_152 Daeyalt
-loc	17850	area_sanguine_mine_cliff_edge_5	areas/area_daeyalt_mine	configs/daeyalt_mine.loc	medium	sanguine mine; placed 57_152 Daeyalt
-loc	17851	area_sanguine_mine_cliff_edge_6	areas/area_daeyalt_mine	configs/daeyalt_mine.loc	medium	sanguine mine; placed 57_152 Daeyalt
-loc	17852	area_sanguine_mine_cliff_edge_7	areas/area_daeyalt_mine	configs/daeyalt_mine.loc	medium	sanguine mine; placed 57_152 Daeyalt
-loc	17853	area_sanguine_mine_cliff_edge_8	areas/area_daeyalt_mine	configs/daeyalt_mine.loc	medium	sanguine mine; placed 57_152 Daeyalt
-loc	17854	area_sanguine_mine_cliff_edge_9	areas/area_daeyalt_mine	configs/daeyalt_mine.loc	medium	sanguine mine; placed 57_152 Daeyalt
-loc	13324	poh_cage_dungeon_steel+spikes_door_open	skill_construction	configs/poh.loc	medium	player-owned house cage door
-loc	17855	area_sanguine_mine_cliff_edge_10	areas/area_daeyalt_mine	configs/daeyalt_mine.loc	medium	sanguine mine; placed 57_152 Daeyalt
-loc	17856	area_sanguine_mine_cliff_edge_11	areas/area_daeyalt_mine	configs/daeyalt_mine.loc	medium	sanguine mine; placed 57_152 Daeyalt
-loc	17864	area_sanguine_mine_dugupsoil_01	areas/area_daeyalt_mine	configs/daeyalt_mine.loc	medium	sanguine mine; placed 57_152 Daeyalt
-loc	17865	area_sanguine_mine_dugupsoil_02	areas/area_daeyalt_mine	configs/daeyalt_mine.loc	medium	sanguine mine; placed 57_152 Daeyalt
-loc	17866	area_sanguine_mine_dugupsoil_03	areas/area_daeyalt_mine	configs/daeyalt_mine.loc	medium	sanguine mine; placed 57_152 Daeyalt
-loc	17867	area_sanguine_mine_dugupsoil_04	areas/area_daeyalt_mine	configs/daeyalt_mine.loc	medium	sanguine mine; placed 57_152 Daeyalt
-loc	17868	area_sanguine_mine_dugupsoil_05	areas/area_daeyalt_mine	configs/daeyalt_mine.loc	medium	sanguine mine; placed 57_152 Daeyalt
-loc	17869	area_sanguine_mine_dugupsoil_06	areas/area_daeyalt_mine	configs/daeyalt_mine.loc	medium	sanguine mine; placed 57_152 Daeyalt
-loc	17870	area_sanguine_mine_dugupsoil_07	areas/area_daeyalt_mine	configs/daeyalt_mine.loc	medium	sanguine mine; placed 57_152 Daeyalt
-loc	17963	area_sanguine_mine_minerocks_02	skill_mining	configs/mining.loc	medium	Daeyalt rocks mining op
-loc	17964	area_sanguine_mine_minerocks_03	skill_mining	configs/mining.loc	medium	Daeyalt rocks mining op
-loc	17873	area_sanguine_mine_rocks_small_01	areas/area_daeyalt_mine	configs/daeyalt_mine.loc	medium	sanguine mine; placed 57_152 Daeyalt
-loc	17874	area_sanguine_mine_rocks_small_02	areas/area_daeyalt_mine	configs/daeyalt_mine.loc	medium	sanguine mine; placed 57_152 Daeyalt
-loc	17875	area_sanguine_mine_rocks_small_03	areas/area_daeyalt_mine	configs/daeyalt_mine.loc	medium	sanguine mine; placed 57_152 Daeyalt
-loc	17876	area_sanguine_mine_stalagtite_01	areas/area_daeyalt_mine	configs/daeyalt_mine.loc	medium	sanguine mine; placed 57_152 Daeyalt
-loc	17877	area_sanguine_mine_stalagtite_02	areas/area_daeyalt_mine	configs/daeyalt_mine.loc	medium	sanguine mine; placed 57_152 Daeyalt
-loc	17878	area_sanguine_mine_stalagtite_falloff	areas/area_daeyalt_mine	configs/daeyalt_mine.loc	medium	sanguine mine; placed 57_152 Daeyalt
-loc	17820	area_sanguine_mine_wall	areas/area_daeyalt_mine	configs/daeyalt_mine.loc	medium	sanguine mine; placed 57_152 Daeyalt
-loc	17822	area_sanguine_mine_wall_end	areas/area_daeyalt_mine	configs/daeyalt_mine.loc	medium	sanguine mine; placed 57_152 Daeyalt
-loc	17823	area_sanguine_mine_wall_end_02	areas/area_daeyalt_mine	configs/daeyalt_mine.loc	medium	sanguine mine; placed 57_152 Daeyalt
-loc	17824	area_sanguine_mine_wall_end_no_map	areas/area_daeyalt_mine	configs/daeyalt_mine.loc	medium	sanguine mine; placed 57_152 Daeyalt
-loc	17828	area_sanguine_mine_wall_for_mining	areas/area_daeyalt_mine	configs/daeyalt_mine.loc	medium	sanguine mine; placed 57_152 Daeyalt
-varp	135	varp_itdigsitemulti	quests/quest_itexam	configs/quest_itexam.varp	medium	itdigsite varbits; Dig Site quest
-loc	17829	area_sanguine_mine_wall_lamp	areas/area_daeyalt_mine	configs/daeyalt_mine.loc	medium	sanguine mine; placed 57_152 Daeyalt
-loc	17821	area_sanguine_mine_wall_rocky	areas/area_daeyalt_mine	configs/daeyalt_mine.loc	medium	sanguine mine; placed 57_152 Daeyalt
-loc	17825	area_sanguine_mine_wall_support_left	areas/area_daeyalt_mine	configs/daeyalt_mine.loc	medium	sanguine mine; placed 57_152 Daeyalt
-loc	17826	area_sanguine_mine_wall_support_right	areas/area_daeyalt_mine	configs/daeyalt_mine.loc	medium	sanguine mine; placed 57_152 Daeyalt
-loc	17827	area_sanguine_mine_wall_support_mid	areas/area_daeyalt_mine	configs/daeyalt_mine.loc	medium	sanguine mine; placed 57_152 Daeyalt
-loc	17871	area_sanguine_mine_wall_top	areas/area_daeyalt_mine	configs/daeyalt_mine.loc	medium	sanguine mine; placed 57_152 Daeyalt
-loc	17966	area_sanguine_minecart_empty	areas/area_daeyalt_mine	configs/daeyalt_mine.loc	medium	sanguine mine; placed 57_152 Daeyalt
-loc	17967	area_sanguine_minecart_load1	areas/area_daeyalt_mine	configs/daeyalt_mine.loc	medium	sanguine mine; placed 57_152 Daeyalt
-loc	17968	area_sanguine_minecart_load2	areas/area_daeyalt_mine	configs/daeyalt_mine.loc	medium	sanguine mine; placed 57_152 Daeyalt
-loc	17969	area_sanguine_minecart_load3	areas/area_daeyalt_mine	configs/daeyalt_mine.loc	medium	sanguine mine; placed 57_152 Daeyalt
-loc	17844	area_sanguine_minecart_support	areas/area_daeyalt_mine	configs/daeyalt_mine.loc	medium	sanguine mine; placed 57_152 Daeyalt
-loc	17845	area_sanguine_minecart_support_dark	areas/area_daeyalt_mine	configs/daeyalt_mine.loc	medium	sanguine mine; placed 57_152 Daeyalt
-loc	17830	area_sanguine_minecart_track_01	areas/area_daeyalt_mine	configs/daeyalt_mine.loc	medium	sanguine mine; placed 57_152 Daeyalt
-loc	17831	area_sanguine_minecart_track_02	areas/area_daeyalt_mine	configs/daeyalt_mine.loc	medium	sanguine mine; placed 57_152 Daeyalt
-loc	17832	area_sanguine_minecart_track_curve_01	areas/area_daeyalt_mine	configs/daeyalt_mine.loc	medium	sanguine mine; placed 57_152 Daeyalt
-loc	17833	area_sanguine_minecart_track_curve_02	areas/area_daeyalt_mine	configs/daeyalt_mine.loc	medium	sanguine mine; placed 57_152 Daeyalt
-loc	17834	area_sanguine_minecart_track_curve_03	areas/area_daeyalt_mine	configs/daeyalt_mine.loc	medium	sanguine mine; placed 57_152 Daeyalt
-loc	17835	area_sanguine_minecart_track_curve_04	areas/area_daeyalt_mine	configs/daeyalt_mine.loc	medium	sanguine mine; placed 57_152 Daeyalt
-loc	17836	area_sanguine_minecart_track_curve_05	areas/area_daeyalt_mine	configs/daeyalt_mine.loc	medium	sanguine mine; placed 57_152 Daeyalt
-loc	17837	area_sanguine_minecart_track_curve_06	areas/area_daeyalt_mine	configs/daeyalt_mine.loc	medium	sanguine mine; placed 57_152 Daeyalt
-loc	17838	area_sanguine_minecart_track_curve_07	areas/area_daeyalt_mine	configs/daeyalt_mine.loc	medium	sanguine mine; placed 57_152 Daeyalt
-loc	17839	area_sanguine_minecart_track_curve_08	areas/area_daeyalt_mine	configs/daeyalt_mine.loc	medium	sanguine mine; placed 57_152 Daeyalt
-loc	17840	area_sanguine_minecart_track_curve_09	areas/area_daeyalt_mine	configs/daeyalt_mine.loc	medium	sanguine mine; placed 57_152 Daeyalt
-loc	17843	area_sanguine_minecart_track_end	areas/area_daeyalt_mine	configs/daeyalt_mine.loc	medium	sanguine mine; placed 57_152 Daeyalt
-loc	17841	area_sanguine_minecart_track_join_01	areas/area_daeyalt_mine	configs/daeyalt_mine.loc	medium	sanguine mine; placed 57_152 Daeyalt
-loc	17842	area_sanguine_minecart_track_join_02	areas/area_daeyalt_mine	configs/daeyalt_mine.loc	medium	sanguine mine; placed 57_152 Daeyalt
-loc	17676	area_sanguine_outer_crumble1	areas/area_meiyerditch	configs/meiyerditch.loc	medium	sanguine ghetto; placed meiyerditch
-loc	17677	area_sanguine_outer_crumble2	areas/area_meiyerditch	configs/meiyerditch.loc	medium	sanguine ghetto; placed meiyerditch
-loc	17678	area_sanguine_outer_crumble3	areas/area_meiyerditch	configs/meiyerditch.loc	medium	sanguine ghetto; placed meiyerditch
-loc	17683	area_sanguine_outer_crumble4	areas/area_meiyerditch	configs/meiyerditch.loc	medium	sanguine ghetto; placed meiyerditch
-loc	17684	area_sanguine_outer_crumble5	areas/area_meiyerditch	configs/meiyerditch.loc	medium	sanguine ghetto; placed meiyerditch
-loc	17685	area_sanguine_outer_crumble6	areas/area_meiyerditch	configs/meiyerditch.loc	medium	sanguine ghetto; placed meiyerditch
-loc	17680	area_sanguine_outer_crumble1_mir	areas/area_meiyerditch	configs/meiyerditch.loc	medium	sanguine ghetto; placed meiyerditch
-loc	17681	area_sanguine_outer_crumble2_mir	areas/area_meiyerditch	configs/meiyerditch.loc	medium	sanguine ghetto; placed meiyerditch
-loc	17679	area_sanguine_outer_crumble3_jump	areas/area_meiyerditch	configs/meiyerditch.loc	medium	sanguine ghetto; placed meiyerditch
-loc	17682	area_sanguine_outer_crumble3_mir	areas/area_meiyerditch	configs/meiyerditch.loc	medium	sanguine ghetto; placed meiyerditch
-loc	17686	area_sanguine_outer_crumble4_mirror	areas/area_meiyerditch	configs/meiyerditch.loc	medium	sanguine ghetto; placed meiyerditch
-loc	17687	area_sanguine_outer_crumble5_mirror	areas/area_meiyerditch	configs/meiyerditch.loc	medium	sanguine ghetto; placed meiyerditch
-loc	17688	area_sanguine_outer_crumble6_mirror	areas/area_meiyerditch	configs/meiyerditch.loc	medium	sanguine ghetto; placed meiyerditch
-loc	17720	area_sanguine_outer_wall1	areas/area_meiyerditch	configs/meiyerditch.loc	medium	sanguine ghetto; placed meiyerditch
-loc	17725	area_sanguine_outer_wall2	areas/area_meiyerditch	configs/meiyerditch.loc	medium	sanguine ghetto; placed meiyerditch
-loc	17726	area_sanguine_outer_wall3	areas/area_meiyerditch	configs/meiyerditch.loc	medium	sanguine ghetto; placed meiyerditch
-loc	17721	area_sanguine_outer_wall1_nominimap	areas/area_meiyerditch	configs/meiyerditch.loc	medium	sanguine ghetto; placed meiyerditch
-loc	17730	area_sanguine_outer_wall_arch_left1	areas/area_meiyerditch	configs/meiyerditch.loc	medium	sanguine ghetto; placed meiyerditch
-loc	17731	area_sanguine_outer_wall_arch_right1	areas/area_meiyerditch	configs/meiyerditch.loc	medium	sanguine ghetto; placed meiyerditch
-loc	17732	area_sanguine_outer_wall_arch_left2	areas/area_meiyerditch	configs/meiyerditch.loc	medium	sanguine ghetto; placed meiyerditch
-loc	17733	area_sanguine_outer_wall_arch_right2	areas/area_meiyerditch	configs/meiyerditch.loc	medium	sanguine ghetto; placed meiyerditch
-loc	17738	area_sanguine_outer_wall_arch_left1_level2	areas/area_meiyerditch	configs/meiyerditch.loc	medium	sanguine ghetto; placed meiyerditch
-loc	17740	area_sanguine_outer_wall_arch_left2_level2	areas/area_meiyerditch	configs/meiyerditch.loc	medium	sanguine ghetto; placed meiyerditch
-loc	17734	area_sanguine_outer_wall_arch_left3_open	areas/area_meiyerditch	configs/meiyerditch.loc	medium	sanguine ghetto; placed meiyerditch
-loc	17723	area_sanguine_outer_wall_arch_left3_open_nominimap	areas/area_meiyerditch	configs/meiyerditch.loc	medium	sanguine ghetto; placed meiyerditch
-loc	17727	area_sanguine_outer_wall_arch_middle1	areas/area_meiyerditch	configs/meiyerditch.loc	medium	sanguine ghetto; placed meiyerditch
-loc	17728	area_sanguine_outer_wall_arch_middle2	areas/area_meiyerditch	configs/meiyerditch.loc	medium	sanguine ghetto; placed meiyerditch
-loc	17743	area_sanguine_outer_wall_arch_middle2_level2	areas/area_meiyerditch	configs/meiyerditch.loc	medium	sanguine ghetto; placed meiyerditch
-loc	17744	area_sanguine_outer_wall_arch_middle2_level2_mir	areas/area_meiyerditch	configs/meiyerditch.loc	medium	sanguine ghetto; placed meiyerditch
-varp	5850	varp_pvptut_active_tutorial	minigames/minigame_pvptutorial	configs/pvptutorial.varp	high	stem pvptut
-loc	17729	area_sanguine_outer_wall_arch_middle3_open	areas/area_meiyerditch	configs/meiyerditch.loc	medium	sanguine ghetto; placed meiyerditch
-loc	17722	area_sanguine_outer_wall_arch_middle3_open_nominimap	areas/area_meiyerditch	configs/meiyerditch.loc	medium	sanguine ghetto; placed meiyerditch
-loc	17742	area_sanguine_outer_wall_arch_middle_level2	areas/area_meiyerditch	configs/meiyerditch.loc	medium	sanguine ghetto; placed meiyerditch
-loc	17739	area_sanguine_outer_wall_arch_right1_level2	areas/area_meiyerditch	configs/meiyerditch.loc	medium	sanguine ghetto; placed meiyerditch
-loc	17741	area_sanguine_outer_wall_arch_right2_level2	areas/area_meiyerditch	configs/meiyerditch.loc	medium	sanguine ghetto; placed meiyerditch
-loc	17735	area_sanguine_outer_wall_arch_right3_open	areas/area_meiyerditch	configs/meiyerditch.loc	medium	sanguine ghetto; placed meiyerditch
-loc	17724	area_sanguine_outer_wall_arch_right3_open_nominimap	areas/area_meiyerditch	configs/meiyerditch.loc	medium	sanguine ghetto; placed meiyerditch
-loc	17736	area_sanguine_outer_wall_plant	areas/area_meiyerditch	configs/meiyerditch.loc	medium	sanguine ghetto; placed meiyerditch
-loc	17737	area_sanguine_outer_wall_plant_offset	areas/area_meiyerditch	configs/meiyerditch.loc	medium	sanguine ghetto; placed meiyerditch
-loc	17713	area_sanguine_outer_wood1	areas/area_meiyerditch	configs/meiyerditch.loc	medium	sanguine ghetto; placed meiyerditch
-loc	17714	area_sanguine_outer_wood2	areas/area_meiyerditch	configs/meiyerditch.loc	medium	sanguine ghetto; placed meiyerditch
-loc	17715	area_sanguine_outer_wood3	areas/area_meiyerditch	configs/meiyerditch.loc	medium	sanguine ghetto; placed meiyerditch
-loc	17716	area_sanguine_outer_wood4	areas/area_meiyerditch	configs/meiyerditch.loc	medium	sanguine ghetto; placed meiyerditch
-loc	17718	area_sanguine_outer_wood5	areas/area_meiyerditch	configs/meiyerditch.loc	medium	sanguine ghetto; placed meiyerditch
-loc	17717	area_sanguine_outer_wood4_mirror	areas/area_meiyerditch	configs/meiyerditch.loc	medium	sanguine ghetto; placed meiyerditch
-loc	17719	area_sanguine_outer_wood5_mirror	areas/area_meiyerditch	configs/meiyerditch.loc	medium	sanguine ghetto; placed meiyerditch
-loc	17699	area_sanguine_pier1	areas/area_meiyerditch	configs/meiyerditch.loc	medium	sanguine ghetto; placed meiyerditch
-loc	17700	area_sanguine_pier2	areas/area_meiyerditch	configs/meiyerditch.loc	medium	sanguine ghetto; placed meiyerditch
-loc	17701	area_sanguine_pier3	areas/area_meiyerditch	configs/meiyerditch.loc	medium	sanguine ghetto; placed meiyerditch
-loc	17754	area_sanguine_poor_roof_corner1_no_sides	areas/area_meiyerditch	configs/meiyerditch.loc	medium	sanguine ghetto; placed meiyerditch
-obj	13265	abyssal_dagger	bosses/boss_abyssal_sire	configs/abyssal_sire.obj	medium	examine names Abyssal Sire
-loc	17755	area_sanguine_poor_roof_corner2_no_sides	areas/area_meiyerditch	configs/meiyerditch.loc	medium	sanguine ghetto; placed meiyerditch
-loc	17747	area_sanguine_poor_roof_edge1	areas/area_meiyerditch	configs/meiyerditch.loc	medium	sanguine ghetto; placed meiyerditch
-loc	17750	area_sanguine_poor_roof_edge_left1	areas/area_meiyerditch	configs/meiyerditch.loc	medium	sanguine ghetto; placed meiyerditch
-loc	17751	area_sanguine_poor_roof_edge_right1	areas/area_meiyerditch	configs/meiyerditch.loc	medium	sanguine ghetto; placed meiyerditch
-loc	17749	area_sanguine_poor_roof_edge1_filled	areas/area_meiyerditch	configs/meiyerditch.loc	medium	sanguine ghetto; placed meiyerditch
-loc	17756	area_sanguine_poor_roof_edge1_higher	areas/area_meiyerditch	configs/meiyerditch.loc	medium	sanguine ghetto; placed meiyerditch
-loc	17752	area_sanguine_poor_roof_edge1_no_sides	areas/area_meiyerditch	configs/meiyerditch.loc	medium	sanguine ghetto; placed meiyerditch
-loc	17753	area_sanguine_poor_roof_edge2_no_sides	areas/area_meiyerditch	configs/meiyerditch.loc	medium	sanguine ghetto; placed meiyerditch
-loc	17748	area_sanguine_poor_roof_middle1	areas/area_meiyerditch	configs/meiyerditch.loc	medium	sanguine ghetto; placed meiyerditch
-loc	17702	area_sanguine_roof_floor1	areas/area_meiyerditch	configs/meiyerditch.loc	medium	sanguine ghetto; placed meiyerditch
-loc	17709	area_sanguine_roof_floor2	areas/area_meiyerditch	configs/meiyerditch.loc	medium	sanguine ghetto; placed meiyerditch
-loc	17711	area_sanguine_roof_floor3	areas/area_meiyerditch	configs/meiyerditch.loc	medium	sanguine ghetto; placed meiyerditch
-loc	17703	area_sanguine_roof_floor1_ground_01	areas/area_meiyerditch	configs/meiyerditch.loc	medium	sanguine ghetto; placed meiyerditch
-loc	17704	area_sanguine_roof_floor1_ground_02	areas/area_meiyerditch	configs/meiyerditch.loc	medium	sanguine ghetto; placed meiyerditch
-loc	17707	area_sanguine_roof_floor1_ground2_01	areas/area_meiyerditch	configs/meiyerditch.loc	medium	sanguine ghetto; placed meiyerditch
-loc	17708	area_sanguine_roof_floor1_ground2_02	areas/area_meiyerditch	configs/meiyerditch.loc	medium	sanguine ghetto; placed meiyerditch
-loc	17705	area_sanguine_roof_floor1_ground_01_mirror	areas/area_meiyerditch	configs/meiyerditch.loc	medium	sanguine ghetto; placed meiyerditch
-loc	17706	area_sanguine_roof_floor1_ground_02_mirror	areas/area_meiyerditch	configs/meiyerditch.loc	medium	sanguine ghetto; placed meiyerditch
-loc	17710	area_sanguine_roof_floor2_mirror	areas/area_meiyerditch	configs/meiyerditch.loc	medium	sanguine ghetto; placed meiyerditch
-loc	17712	area_sanguine_roof_floor3_mirror	areas/area_meiyerditch	configs/meiyerditch.loc	medium	sanguine ghetto; placed meiyerditch
-loc	17745	area_sanguine_wall_lvl2_base	areas/area_meiyerditch	configs/meiyerditch.loc	medium	sanguine ghetto; placed meiyerditch
-loc	17746	area_sanguine_wall_lvl2_base_mirror	areas/area_meiyerditch	configs/meiyerditch.loc	medium	sanguine ghetto; placed meiyerditch
-loc	44842	arena_bloodsplat01_large01	minigames/game_duelarena	configs/duel.loc	medium	arena ruins placed duel arena square
-loc	44843	arena_bloodsplat01_large02	minigames/game_duelarena	configs/duel.loc	medium	arena ruins placed duel arena square
-loc	44844	arena_bloodsplat01_small01	minigames/game_duelarena	configs/duel.loc	medium	arena ruins placed duel arena square
-loc	44845	arena_bloodsplat01_small02	minigames/game_duelarena	configs/duel.loc	medium	arena ruins placed duel arena square
-loc	3175	arena_building_top_damaged	minigames/game_duelarena	configs/duel.loc	medium	arena ruins placed duel arena square
-loc	3176	arena_building_top_damaged2	minigames/game_duelarena	configs/duel.loc	medium	arena ruins placed duel arena square
-loc	3177	arena_building_top_end	minigames/game_duelarena	configs/duel.loc	medium	arena ruins placed duel arena square
-loc	3178	arena_building_top_end_mirror	minigames/game_duelarena	configs/duel.loc	medium	arena ruins placed duel arena square
-loc	3179	arena_building_top_outer_end	minigames/game_duelarena	configs/duel.loc	medium	arena ruins placed duel arena square
-loc	3180	arena_building_top_outer_end_mirror	minigames/game_duelarena	configs/duel.loc	medium	arena ruins placed duel arena square
-loc	3167	arena_buildings_top	minigames/game_duelarena	configs/duel.loc	medium	arena ruins placed duel arena square
-loc	3168	arena_buildings_top_outer	minigames/game_duelarena	configs/duel.loc	medium	arena ruins placed duel arena square
-loc	3204	arena_cliffrock	minigames/game_duelarena	configs/duel.loc	medium	arena ruins placed duel arena square
-loc	3061	arena_column_a_collapsed	minigames/game_duelarena	configs/duel.loc	medium	arena ruins placed duel arena square
-loc	3063	arena_column_a_collapsed2	minigames/game_duelarena	configs/duel.loc	medium	arena ruins placed duel arena square
-loc	3064	arena_column_a_collapsed2l	minigames/game_duelarena	configs/duel.loc	medium	arena ruins placed duel arena square
-loc	3062	arena_column_a_collapsedl	minigames/game_duelarena	configs/duel.loc	medium	arena ruins placed duel arena square
-loc	3053	arena_column_back_statue1	minigames/game_duelarena	configs/duel.loc	medium	arena ruins placed duel arena square
-loc	3054	arena_column_backl_statue1	minigames/game_duelarena	configs/duel.loc	medium	arena ruins placed duel arena square
+loc	17565	area_sanguine_ghetto_floor1_interior_b	areas/area_meiyerditch	meiyerditch.loc	medium	sanguine ghetto; placed meiyerditch
+loc	17566	area_sanguine_ghetto_floor1_interior_c	areas/area_meiyerditch	meiyerditch.loc	medium	sanguine ghetto; placed meiyerditch
+loc	17567	area_sanguine_ghetto_floor1_interior_d	areas/area_meiyerditch	meiyerditch.loc	medium	sanguine ghetto; placed meiyerditch
+loc	17568	area_sanguine_ghetto_floor1_interior_e	areas/area_meiyerditch	meiyerditch.loc	medium	sanguine ghetto; placed meiyerditch
+loc	17570	area_sanguine_ghetto_floor1_interior_g	areas/area_meiyerditch	meiyerditch.loc	medium	sanguine ghetto; placed meiyerditch
+loc	17571	area_sanguine_ghetto_floor1_interior_h	areas/area_meiyerditch	meiyerditch.loc	medium	sanguine ghetto; placed meiyerditch
+loc	17572	area_sanguine_ghetto_floor1_interior_i	areas/area_meiyerditch	meiyerditch.loc	medium	sanguine ghetto; placed meiyerditch
+loc	17573	area_sanguine_ghetto_floor1_interior_j	areas/area_meiyerditch	meiyerditch.loc	medium	sanguine ghetto; placed meiyerditch
+loc	17574	area_sanguine_ghetto_floor1_interior_k	areas/area_meiyerditch	meiyerditch.loc	medium	sanguine ghetto; placed meiyerditch
+loc	17575	area_sanguine_ghetto_floor1_interior_l	areas/area_meiyerditch	meiyerditch.loc	medium	sanguine ghetto; placed meiyerditch
+loc	17577	area_sanguine_ghetto_floor1_interior_n	areas/area_meiyerditch	meiyerditch.loc	medium	sanguine ghetto; placed meiyerditch
+loc	17578	area_sanguine_ghetto_floor1_interior_o	areas/area_meiyerditch	meiyerditch.loc	medium	sanguine ghetto; placed meiyerditch
+loc	17579	area_sanguine_ghetto_floor1_interior_p	areas/area_meiyerditch	meiyerditch.loc	medium	sanguine ghetto; placed meiyerditch
+loc	17580	area_sanguine_ghetto_floor1_interior_q	areas/area_meiyerditch	meiyerditch.loc	medium	sanguine ghetto; placed meiyerditch
+loc	17581	area_sanguine_ghetto_floor1_interior_r	areas/area_meiyerditch	meiyerditch.loc	medium	sanguine ghetto; placed meiyerditch
+loc	17587	area_sanguine_ghetto_floor2_interior_f	areas/area_meiyerditch	meiyerditch.loc	medium	sanguine ghetto; placed meiyerditch
+loc	17594	area_sanguine_ghetto_floor2_interior_m	areas/area_meiyerditch	meiyerditch.loc	medium	sanguine ghetto; placed meiyerditch
+loc	17582	area_sanguine_ghetto_floor2_interior_a	areas/area_meiyerditch	meiyerditch.loc	medium	sanguine ghetto; placed meiyerditch
+loc	17583	area_sanguine_ghetto_floor2_interior_b	areas/area_meiyerditch	meiyerditch.loc	medium	sanguine ghetto; placed meiyerditch
+loc	17584	area_sanguine_ghetto_floor2_interior_c	areas/area_meiyerditch	meiyerditch.loc	medium	sanguine ghetto; placed meiyerditch
+loc	17585	area_sanguine_ghetto_floor2_interior_d	areas/area_meiyerditch	meiyerditch.loc	medium	sanguine ghetto; placed meiyerditch
+loc	17586	area_sanguine_ghetto_floor2_interior_e	areas/area_meiyerditch	meiyerditch.loc	medium	sanguine ghetto; placed meiyerditch
+loc	17588	area_sanguine_ghetto_floor2_interior_g	areas/area_meiyerditch	meiyerditch.loc	medium	sanguine ghetto; placed meiyerditch
+loc	17589	area_sanguine_ghetto_floor2_interior_h	areas/area_meiyerditch	meiyerditch.loc	medium	sanguine ghetto; placed meiyerditch
+loc	17590	area_sanguine_ghetto_floor2_interior_i	areas/area_meiyerditch	meiyerditch.loc	medium	sanguine ghetto; placed meiyerditch
+loc	17591	area_sanguine_ghetto_floor2_interior_j	areas/area_meiyerditch	meiyerditch.loc	medium	sanguine ghetto; placed meiyerditch
+loc	17592	area_sanguine_ghetto_floor2_interior_k	areas/area_meiyerditch	meiyerditch.loc	medium	sanguine ghetto; placed meiyerditch
+loc	17593	area_sanguine_ghetto_floor2_interior_l	areas/area_meiyerditch	meiyerditch.loc	medium	sanguine ghetto; placed meiyerditch
+loc	17595	area_sanguine_ghetto_floor2_interior_n	areas/area_meiyerditch	meiyerditch.loc	medium	sanguine ghetto; placed meiyerditch
+loc	17596	area_sanguine_ghetto_floor2_interior_o	areas/area_meiyerditch	meiyerditch.loc	medium	sanguine ghetto; placed meiyerditch
+loc	17597	area_sanguine_ghetto_floor2_interior_p	areas/area_meiyerditch	meiyerditch.loc	medium	sanguine ghetto; placed meiyerditch
+loc	17598	area_sanguine_ghetto_floor2_interior_q	areas/area_meiyerditch	meiyerditch.loc	medium	sanguine ghetto; placed meiyerditch
+loc	17599	area_sanguine_ghetto_floor2_interior_r	areas/area_meiyerditch	meiyerditch.loc	medium	sanguine ghetto; placed meiyerditch
+loc	17692	area_sanguine_ghetto_floor_falloff1a	areas/area_meiyerditch	meiyerditch.loc	medium	sanguine ghetto; placed meiyerditch
+loc	17693	area_sanguine_ghetto_floor_falloff1a_mirror	areas/area_meiyerditch	meiyerditch.loc	medium	sanguine ghetto; placed meiyerditch
+npc	12817	colosseum_javelin_colossus	minigames/minigame_colosseum	colosseum.npc	high	colosseum script folder
+loc	17694	area_sanguine_ghetto_floor_falloff2a	areas/area_meiyerditch	meiyerditch.loc	medium	sanguine ghetto; placed meiyerditch
+loc	17695	area_sanguine_ghetto_floor_falloff2a_mirror	areas/area_meiyerditch	meiyerditch.loc	medium	sanguine ghetto; placed meiyerditch
+loc	17696	area_sanguine_ghetto_floor_falloff3a	areas/area_meiyerditch	meiyerditch.loc	medium	sanguine ghetto; placed meiyerditch
+loc	17697	area_sanguine_ghetto_floor_falloff3a_mirror	areas/area_meiyerditch	meiyerditch.loc	medium	sanguine ghetto; placed meiyerditch
+loc	17541	area_sanguine_ghetto_pages1	areas/area_meiyerditch	meiyerditch.loc	medium	sanguine ghetto; placed meiyerditch
+loc	17542	area_sanguine_ghetto_pages2	areas/area_meiyerditch	meiyerditch.loc	medium	sanguine ghetto; placed meiyerditch
+loc	17559	area_sanguine_ghetto_panningtray1	areas/area_meiyerditch	meiyerditch.loc	medium	sanguine ghetto; placed meiyerditch
+loc	17560	area_sanguine_ghetto_panningtray2	areas/area_meiyerditch	meiyerditch.loc	medium	sanguine ghetto; placed meiyerditch
+loc	17534	area_sanguine_ghetto_shelf1	areas/area_meiyerditch	meiyerditch.loc	medium	sanguine ghetto; placed meiyerditch
+loc	17535	area_sanguine_ghetto_shelf2	areas/area_meiyerditch	meiyerditch.loc	medium	sanguine ghetto; placed meiyerditch
+loc	17536	area_sanguine_ghetto_shelf3	areas/area_meiyerditch	meiyerditch.loc	medium	sanguine ghetto; placed meiyerditch
+loc	17537	area_sanguine_ghetto_shelf4	areas/area_meiyerditch	meiyerditch.loc	medium	sanguine ghetto; placed meiyerditch
+loc	17538	area_sanguine_ghetto_shelf5	areas/area_meiyerditch	meiyerditch.loc	medium	sanguine ghetto; placed meiyerditch
+loc	17551	area_sanguine_ghetto_stool1	areas/area_meiyerditch	meiyerditch.loc	medium	sanguine ghetto; placed meiyerditch
+loc	17552	area_sanguine_ghetto_stool2	areas/area_meiyerditch	meiyerditch.loc	medium	sanguine ghetto; placed meiyerditch
+loc	17545	area_sanguine_ghetto_table	areas/area_meiyerditch	meiyerditch.loc	medium	sanguine ghetto; placed meiyerditch
+loc	17546	area_sanguine_ghetto_table1	areas/area_meiyerditch	meiyerditch.loc	medium	sanguine ghetto; placed meiyerditch
+loc	61172	area_sanguine_ghetto_tray1	areas/area_meiyerditch	meiyerditch.loc	medium	sanguine ghetto; placed meiyerditch
+loc	61173	area_sanguine_ghetto_tray2	areas/area_meiyerditch	meiyerditch.loc	medium	sanguine ghetto; placed meiyerditch
+loc	17619	area_sanguine_ghetto_upper_wall1	areas/area_meiyerditch	meiyerditch.loc	medium	sanguine ghetto; placed meiyerditch
+loc	17620	area_sanguine_ghetto_upper_wall2	areas/area_meiyerditch	meiyerditch.loc	medium	sanguine ghetto; placed meiyerditch
+loc	17621	area_sanguine_ghetto_upper_wall3	areas/area_meiyerditch	meiyerditch.loc	medium	sanguine ghetto; placed meiyerditch
+loc	17622	area_sanguine_ghetto_upper_wall4	areas/area_meiyerditch	meiyerditch.loc	medium	sanguine ghetto; placed meiyerditch
+loc	17623	area_sanguine_ghetto_upper_wall5_left	areas/area_meiyerditch	meiyerditch.loc	medium	sanguine ghetto; placed meiyerditch
+loc	25682	murder_qip_spiralstairs	quests/quest_kingsransom	kingsransom.loc	high	kingsransom script; placed seers
+loc	17624	area_sanguine_ghetto_upper_wall5_right	areas/area_meiyerditch	meiyerditch.loc	medium	sanguine ghetto; placed meiyerditch
+loc	17605	area_sanguine_ghetto_upper_window1	areas/area_meiyerditch	meiyerditch.loc	medium	sanguine ghetto; placed meiyerditch
+loc	17606	area_sanguine_ghetto_upper_window2	areas/area_meiyerditch	meiyerditch.loc	medium	sanguine ghetto; placed meiyerditch
+loc	17607	area_sanguine_ghetto_upper_window3	areas/area_meiyerditch	meiyerditch.loc	medium	sanguine ghetto; placed meiyerditch
+loc	17608	area_sanguine_ghetto_wall1	areas/area_meiyerditch	meiyerditch.loc	medium	sanguine ghetto; placed meiyerditch
+loc	17609	area_sanguine_ghetto_wall2	areas/area_meiyerditch	meiyerditch.loc	medium	sanguine ghetto; placed meiyerditch
+loc	17610	area_sanguine_ghetto_wall3	areas/area_meiyerditch	meiyerditch.loc	medium	sanguine ghetto; placed meiyerditch
+loc	17611	area_sanguine_ghetto_wall4	areas/area_meiyerditch	meiyerditch.loc	medium	sanguine ghetto; placed meiyerditch
+loc	17612	area_sanguine_ghetto_wall5	areas/area_meiyerditch	meiyerditch.loc	medium	sanguine ghetto; placed meiyerditch
+loc	17613	area_sanguine_ghetto_wall6	areas/area_meiyerditch	meiyerditch.loc	medium	sanguine ghetto; placed meiyerditch
+loc	17614	area_sanguine_ghetto_wall7	areas/area_meiyerditch	meiyerditch.loc	medium	sanguine ghetto; placed meiyerditch
+loc	17615	area_sanguine_ghetto_wall8_left	areas/area_meiyerditch	meiyerditch.loc	medium	sanguine ghetto; placed meiyerditch
+loc	17616	area_sanguine_ghetto_wall8_right	areas/area_meiyerditch	meiyerditch.loc	medium	sanguine ghetto; placed meiyerditch
+loc	17617	area_sanguine_ghetto_wall9_left	areas/area_meiyerditch	meiyerditch.loc	medium	sanguine ghetto; placed meiyerditch
+loc	17618	area_sanguine_ghetto_wall9_right	areas/area_meiyerditch	meiyerditch.loc	medium	sanguine ghetto; placed meiyerditch
+loc	17530	area_sanguine_ghetto_wall_plant1	areas/area_meiyerditch	meiyerditch.loc	medium	sanguine ghetto; placed meiyerditch
+loc	17531	area_sanguine_ghetto_wall_plant2	areas/area_meiyerditch	meiyerditch.loc	medium	sanguine ghetto; placed meiyerditch
+loc	17532	area_sanguine_ghetto_wall_plant3	areas/area_meiyerditch	meiyerditch.loc	medium	sanguine ghetto; placed meiyerditch
+loc	17533	area_sanguine_ghetto_wall_plant4	areas/area_meiyerditch	meiyerditch.loc	medium	sanguine ghetto; placed meiyerditch
+loc	17602	area_sanguine_ghetto_window1	areas/area_meiyerditch	meiyerditch.loc	medium	sanguine ghetto; placed meiyerditch
+loc	17603	area_sanguine_ghetto_window2	areas/area_meiyerditch	meiyerditch.loc	medium	sanguine ghetto; placed meiyerditch
+loc	17604	area_sanguine_ghetto_window3	areas/area_meiyerditch	meiyerditch.loc	medium	sanguine ghetto; placed meiyerditch
+loc	17764	area_sanguine_gothic_bench	areas/area_slepe	slepe.loc	low	gothic furniture placed 57_52 58_52
+loc	17763	area_sanguine_gothic_bookcase1	areas/area_slepe	slepe.loc	low	gothic furniture placed 57_52 58_52
+loc	17789	area_sanguine_gothic_broken_fence_bits	areas/area_slepe	slepe.loc	low	gothic furniture placed 57_52 58_52
+loc	17788	area_sanguine_gothic_broken_fence_corner	areas/area_slepe	slepe.loc	low	gothic furniture placed 57_52 58_52
+loc	17787	area_sanguine_gothic_broken_fence_mid	areas/area_slepe	slepe.loc	low	gothic furniture placed 57_52 58_52
+loc	17790	area_sanguine_gothic_broken_fence_mid2	areas/area_slepe	slepe.loc	low	gothic furniture placed 57_52 58_52
+loc	17791	area_sanguine_gothic_broken_fence_mid3	areas/area_slepe	slepe.loc	low	gothic furniture placed 57_52 58_52
+loc	17757	area_sanguine_gothic_chair1	areas/area_slepe	slepe.loc	low	gothic furniture placed 57_52 58_52
+loc	17758	area_sanguine_gothic_chair2	areas/area_slepe	slepe.loc	low	gothic furniture placed 57_52 58_52
+loc	17759	area_sanguine_gothic_chair3	areas/area_slepe	slepe.loc	low	gothic furniture placed 57_52 58_52
+loc	17760	area_sanguine_gothic_chair4	areas/area_slepe	slepe.loc	low	gothic furniture placed 57_52 58_52
+loc	17761	area_sanguine_gothic_chair5	areas/area_slepe	slepe.loc	low	gothic furniture placed 57_52 58_52
+loc	17784	area_sanguine_gothic_fence_corner	areas/area_slepe	slepe.loc	low	gothic furniture placed 57_52 58_52
+loc	17782	area_sanguine_gothic_fence_end	areas/area_slepe	slepe.loc	low	gothic furniture placed 57_52 58_52
+loc	17783	area_sanguine_gothic_fence_mid	areas/area_slepe	slepe.loc	low	gothic furniture placed 57_52 58_52
+loc	17786	area_sanguine_gothic_fence_single	areas/area_slepe	slepe.loc	low	gothic furniture placed 57_52 58_52
+loc	17785	area_sanguine_gothic_fence_tpiece	areas/area_slepe	slepe.loc	low	gothic furniture placed 57_52 58_52
+loc	17767	area_sanguine_gothic_fireplace_right	areas/area_slepe	slepe.loc	low	gothic furniture placed 57_52 58_52
+loc	17768	area_sanguine_gothic_fireplace_left	areas/area_slepe	slepe.loc	low	gothic furniture placed 57_52 58_52
+loc	17766	area_sanguine_gothic_fireplace_mid	areas/area_slepe	slepe.loc	low	gothic furniture placed 57_52 58_52
+loc	17769	area_sanguine_gothic_ornate_vase	areas/area_slepe	slepe.loc	low	gothic furniture placed 57_52 58_52
+loc	17762	area_sanguine_gothic_table1	areas/area_slepe	slepe.loc	low	gothic furniture placed 57_52 58_52
+loc	17846	area_sanguine_mine_cliff_edge_1	areas/area_daeyalt_mine	daeyalt_mine.loc	medium	sanguine mine; placed 57_152 Daeyalt
+loc	17847	area_sanguine_mine_cliff_edge_2	areas/area_daeyalt_mine	daeyalt_mine.loc	medium	sanguine mine; placed 57_152 Daeyalt
+loc	17848	area_sanguine_mine_cliff_edge_3	areas/area_daeyalt_mine	daeyalt_mine.loc	medium	sanguine mine; placed 57_152 Daeyalt
+loc	17849	area_sanguine_mine_cliff_edge_4	areas/area_daeyalt_mine	daeyalt_mine.loc	medium	sanguine mine; placed 57_152 Daeyalt
+loc	17850	area_sanguine_mine_cliff_edge_5	areas/area_daeyalt_mine	daeyalt_mine.loc	medium	sanguine mine; placed 57_152 Daeyalt
+loc	17851	area_sanguine_mine_cliff_edge_6	areas/area_daeyalt_mine	daeyalt_mine.loc	medium	sanguine mine; placed 57_152 Daeyalt
+loc	17852	area_sanguine_mine_cliff_edge_7	areas/area_daeyalt_mine	daeyalt_mine.loc	medium	sanguine mine; placed 57_152 Daeyalt
+loc	17853	area_sanguine_mine_cliff_edge_8	areas/area_daeyalt_mine	daeyalt_mine.loc	medium	sanguine mine; placed 57_152 Daeyalt
+loc	17854	area_sanguine_mine_cliff_edge_9	areas/area_daeyalt_mine	daeyalt_mine.loc	medium	sanguine mine; placed 57_152 Daeyalt
+loc	13324	poh_cage_dungeon_steel+spikes_door_open	skill_construction	poh.loc	medium	player-owned house cage door
+loc	17855	area_sanguine_mine_cliff_edge_10	areas/area_daeyalt_mine	daeyalt_mine.loc	medium	sanguine mine; placed 57_152 Daeyalt
+loc	17856	area_sanguine_mine_cliff_edge_11	areas/area_daeyalt_mine	daeyalt_mine.loc	medium	sanguine mine; placed 57_152 Daeyalt
+loc	17864	area_sanguine_mine_dugupsoil_01	areas/area_daeyalt_mine	daeyalt_mine.loc	medium	sanguine mine; placed 57_152 Daeyalt
+loc	17865	area_sanguine_mine_dugupsoil_02	areas/area_daeyalt_mine	daeyalt_mine.loc	medium	sanguine mine; placed 57_152 Daeyalt
+loc	17866	area_sanguine_mine_dugupsoil_03	areas/area_daeyalt_mine	daeyalt_mine.loc	medium	sanguine mine; placed 57_152 Daeyalt
+loc	17867	area_sanguine_mine_dugupsoil_04	areas/area_daeyalt_mine	daeyalt_mine.loc	medium	sanguine mine; placed 57_152 Daeyalt
+loc	17868	area_sanguine_mine_dugupsoil_05	areas/area_daeyalt_mine	daeyalt_mine.loc	medium	sanguine mine; placed 57_152 Daeyalt
+loc	17869	area_sanguine_mine_dugupsoil_06	areas/area_daeyalt_mine	daeyalt_mine.loc	medium	sanguine mine; placed 57_152 Daeyalt
+loc	17870	area_sanguine_mine_dugupsoil_07	areas/area_daeyalt_mine	daeyalt_mine.loc	medium	sanguine mine; placed 57_152 Daeyalt
+loc	17963	area_sanguine_mine_minerocks_02	skill_mining	mining.loc	medium	Daeyalt rocks mining op
+loc	17964	area_sanguine_mine_minerocks_03	skill_mining	mining.loc	medium	Daeyalt rocks mining op
+loc	17873	area_sanguine_mine_rocks_small_01	areas/area_daeyalt_mine	daeyalt_mine.loc	medium	sanguine mine; placed 57_152 Daeyalt
+loc	17874	area_sanguine_mine_rocks_small_02	areas/area_daeyalt_mine	daeyalt_mine.loc	medium	sanguine mine; placed 57_152 Daeyalt
+loc	17875	area_sanguine_mine_rocks_small_03	areas/area_daeyalt_mine	daeyalt_mine.loc	medium	sanguine mine; placed 57_152 Daeyalt
+loc	17876	area_sanguine_mine_stalagtite_01	areas/area_daeyalt_mine	daeyalt_mine.loc	medium	sanguine mine; placed 57_152 Daeyalt
+loc	17877	area_sanguine_mine_stalagtite_02	areas/area_daeyalt_mine	daeyalt_mine.loc	medium	sanguine mine; placed 57_152 Daeyalt
+loc	17878	area_sanguine_mine_stalagtite_falloff	areas/area_daeyalt_mine	daeyalt_mine.loc	medium	sanguine mine; placed 57_152 Daeyalt
+loc	17820	area_sanguine_mine_wall	areas/area_daeyalt_mine	daeyalt_mine.loc	medium	sanguine mine; placed 57_152 Daeyalt
+loc	17822	area_sanguine_mine_wall_end	areas/area_daeyalt_mine	daeyalt_mine.loc	medium	sanguine mine; placed 57_152 Daeyalt
+loc	17823	area_sanguine_mine_wall_end_02	areas/area_daeyalt_mine	daeyalt_mine.loc	medium	sanguine mine; placed 57_152 Daeyalt
+loc	17824	area_sanguine_mine_wall_end_no_map	areas/area_daeyalt_mine	daeyalt_mine.loc	medium	sanguine mine; placed 57_152 Daeyalt
+loc	17828	area_sanguine_mine_wall_for_mining	areas/area_daeyalt_mine	daeyalt_mine.loc	medium	sanguine mine; placed 57_152 Daeyalt
+varp	135	varp_itdigsitemulti	quests/quest_itexam	quest_itexam.varp	medium	itdigsite varbits; Dig Site quest
+loc	17829	area_sanguine_mine_wall_lamp	areas/area_daeyalt_mine	daeyalt_mine.loc	medium	sanguine mine; placed 57_152 Daeyalt
+loc	17821	area_sanguine_mine_wall_rocky	areas/area_daeyalt_mine	daeyalt_mine.loc	medium	sanguine mine; placed 57_152 Daeyalt
+loc	17825	area_sanguine_mine_wall_support_left	areas/area_daeyalt_mine	daeyalt_mine.loc	medium	sanguine mine; placed 57_152 Daeyalt
+loc	17826	area_sanguine_mine_wall_support_right	areas/area_daeyalt_mine	daeyalt_mine.loc	medium	sanguine mine; placed 57_152 Daeyalt
+loc	17827	area_sanguine_mine_wall_support_mid	areas/area_daeyalt_mine	daeyalt_mine.loc	medium	sanguine mine; placed 57_152 Daeyalt
+loc	17871	area_sanguine_mine_wall_top	areas/area_daeyalt_mine	daeyalt_mine.loc	medium	sanguine mine; placed 57_152 Daeyalt
+loc	17966	area_sanguine_minecart_empty	areas/area_daeyalt_mine	daeyalt_mine.loc	medium	sanguine mine; placed 57_152 Daeyalt
+loc	17967	area_sanguine_minecart_load1	areas/area_daeyalt_mine	daeyalt_mine.loc	medium	sanguine mine; placed 57_152 Daeyalt
+loc	17968	area_sanguine_minecart_load2	areas/area_daeyalt_mine	daeyalt_mine.loc	medium	sanguine mine; placed 57_152 Daeyalt
+loc	17969	area_sanguine_minecart_load3	areas/area_daeyalt_mine	daeyalt_mine.loc	medium	sanguine mine; placed 57_152 Daeyalt
+loc	17844	area_sanguine_minecart_support	areas/area_daeyalt_mine	daeyalt_mine.loc	medium	sanguine mine; placed 57_152 Daeyalt
+loc	17845	area_sanguine_minecart_support_dark	areas/area_daeyalt_mine	daeyalt_mine.loc	medium	sanguine mine; placed 57_152 Daeyalt
+loc	17830	area_sanguine_minecart_track_01	areas/area_daeyalt_mine	daeyalt_mine.loc	medium	sanguine mine; placed 57_152 Daeyalt
+loc	17831	area_sanguine_minecart_track_02	areas/area_daeyalt_mine	daeyalt_mine.loc	medium	sanguine mine; placed 57_152 Daeyalt
+loc	17832	area_sanguine_minecart_track_curve_01	areas/area_daeyalt_mine	daeyalt_mine.loc	medium	sanguine mine; placed 57_152 Daeyalt
+loc	17833	area_sanguine_minecart_track_curve_02	areas/area_daeyalt_mine	daeyalt_mine.loc	medium	sanguine mine; placed 57_152 Daeyalt
+loc	17834	area_sanguine_minecart_track_curve_03	areas/area_daeyalt_mine	daeyalt_mine.loc	medium	sanguine mine; placed 57_152 Daeyalt
+loc	17835	area_sanguine_minecart_track_curve_04	areas/area_daeyalt_mine	daeyalt_mine.loc	medium	sanguine mine; placed 57_152 Daeyalt
+loc	17836	area_sanguine_minecart_track_curve_05	areas/area_daeyalt_mine	daeyalt_mine.loc	medium	sanguine mine; placed 57_152 Daeyalt
+loc	17837	area_sanguine_minecart_track_curve_06	areas/area_daeyalt_mine	daeyalt_mine.loc	medium	sanguine mine; placed 57_152 Daeyalt
+loc	17838	area_sanguine_minecart_track_curve_07	areas/area_daeyalt_mine	daeyalt_mine.loc	medium	sanguine mine; placed 57_152 Daeyalt
+loc	17839	area_sanguine_minecart_track_curve_08	areas/area_daeyalt_mine	daeyalt_mine.loc	medium	sanguine mine; placed 57_152 Daeyalt
+loc	17840	area_sanguine_minecart_track_curve_09	areas/area_daeyalt_mine	daeyalt_mine.loc	medium	sanguine mine; placed 57_152 Daeyalt
+loc	17843	area_sanguine_minecart_track_end	areas/area_daeyalt_mine	daeyalt_mine.loc	medium	sanguine mine; placed 57_152 Daeyalt
+loc	17841	area_sanguine_minecart_track_join_01	areas/area_daeyalt_mine	daeyalt_mine.loc	medium	sanguine mine; placed 57_152 Daeyalt
+loc	17842	area_sanguine_minecart_track_join_02	areas/area_daeyalt_mine	daeyalt_mine.loc	medium	sanguine mine; placed 57_152 Daeyalt
+loc	17676	area_sanguine_outer_crumble1	areas/area_meiyerditch	meiyerditch.loc	medium	sanguine ghetto; placed meiyerditch
+loc	17677	area_sanguine_outer_crumble2	areas/area_meiyerditch	meiyerditch.loc	medium	sanguine ghetto; placed meiyerditch
+loc	17678	area_sanguine_outer_crumble3	areas/area_meiyerditch	meiyerditch.loc	medium	sanguine ghetto; placed meiyerditch
+loc	17683	area_sanguine_outer_crumble4	areas/area_meiyerditch	meiyerditch.loc	medium	sanguine ghetto; placed meiyerditch
+loc	17684	area_sanguine_outer_crumble5	areas/area_meiyerditch	meiyerditch.loc	medium	sanguine ghetto; placed meiyerditch
+loc	17685	area_sanguine_outer_crumble6	areas/area_meiyerditch	meiyerditch.loc	medium	sanguine ghetto; placed meiyerditch
+loc	17680	area_sanguine_outer_crumble1_mir	areas/area_meiyerditch	meiyerditch.loc	medium	sanguine ghetto; placed meiyerditch
+loc	17681	area_sanguine_outer_crumble2_mir	areas/area_meiyerditch	meiyerditch.loc	medium	sanguine ghetto; placed meiyerditch
+loc	17679	area_sanguine_outer_crumble3_jump	areas/area_meiyerditch	meiyerditch.loc	medium	sanguine ghetto; placed meiyerditch
+loc	17682	area_sanguine_outer_crumble3_mir	areas/area_meiyerditch	meiyerditch.loc	medium	sanguine ghetto; placed meiyerditch
+loc	17686	area_sanguine_outer_crumble4_mirror	areas/area_meiyerditch	meiyerditch.loc	medium	sanguine ghetto; placed meiyerditch
+loc	17687	area_sanguine_outer_crumble5_mirror	areas/area_meiyerditch	meiyerditch.loc	medium	sanguine ghetto; placed meiyerditch
+loc	17688	area_sanguine_outer_crumble6_mirror	areas/area_meiyerditch	meiyerditch.loc	medium	sanguine ghetto; placed meiyerditch
+loc	17720	area_sanguine_outer_wall1	areas/area_meiyerditch	meiyerditch.loc	medium	sanguine ghetto; placed meiyerditch
+loc	17725	area_sanguine_outer_wall2	areas/area_meiyerditch	meiyerditch.loc	medium	sanguine ghetto; placed meiyerditch
+loc	17726	area_sanguine_outer_wall3	areas/area_meiyerditch	meiyerditch.loc	medium	sanguine ghetto; placed meiyerditch
+loc	17721	area_sanguine_outer_wall1_nominimap	areas/area_meiyerditch	meiyerditch.loc	medium	sanguine ghetto; placed meiyerditch
+loc	17730	area_sanguine_outer_wall_arch_left1	areas/area_meiyerditch	meiyerditch.loc	medium	sanguine ghetto; placed meiyerditch
+loc	17731	area_sanguine_outer_wall_arch_right1	areas/area_meiyerditch	meiyerditch.loc	medium	sanguine ghetto; placed meiyerditch
+loc	17732	area_sanguine_outer_wall_arch_left2	areas/area_meiyerditch	meiyerditch.loc	medium	sanguine ghetto; placed meiyerditch
+loc	17733	area_sanguine_outer_wall_arch_right2	areas/area_meiyerditch	meiyerditch.loc	medium	sanguine ghetto; placed meiyerditch
+loc	17738	area_sanguine_outer_wall_arch_left1_level2	areas/area_meiyerditch	meiyerditch.loc	medium	sanguine ghetto; placed meiyerditch
+loc	17740	area_sanguine_outer_wall_arch_left2_level2	areas/area_meiyerditch	meiyerditch.loc	medium	sanguine ghetto; placed meiyerditch
+loc	17734	area_sanguine_outer_wall_arch_left3_open	areas/area_meiyerditch	meiyerditch.loc	medium	sanguine ghetto; placed meiyerditch
+loc	17723	area_sanguine_outer_wall_arch_left3_open_nominimap	areas/area_meiyerditch	meiyerditch.loc	medium	sanguine ghetto; placed meiyerditch
+loc	17727	area_sanguine_outer_wall_arch_middle1	areas/area_meiyerditch	meiyerditch.loc	medium	sanguine ghetto; placed meiyerditch
+loc	17728	area_sanguine_outer_wall_arch_middle2	areas/area_meiyerditch	meiyerditch.loc	medium	sanguine ghetto; placed meiyerditch
+loc	17743	area_sanguine_outer_wall_arch_middle2_level2	areas/area_meiyerditch	meiyerditch.loc	medium	sanguine ghetto; placed meiyerditch
+loc	17744	area_sanguine_outer_wall_arch_middle2_level2_mir	areas/area_meiyerditch	meiyerditch.loc	medium	sanguine ghetto; placed meiyerditch
+varp	5850	varp_pvptut_active_tutorial	minigames/minigame_pvptutorial	pvptutorial.varp	high	stem pvptut
+loc	17729	area_sanguine_outer_wall_arch_middle3_open	areas/area_meiyerditch	meiyerditch.loc	medium	sanguine ghetto; placed meiyerditch
+loc	17722	area_sanguine_outer_wall_arch_middle3_open_nominimap	areas/area_meiyerditch	meiyerditch.loc	medium	sanguine ghetto; placed meiyerditch
+loc	17742	area_sanguine_outer_wall_arch_middle_level2	areas/area_meiyerditch	meiyerditch.loc	medium	sanguine ghetto; placed meiyerditch
+loc	17739	area_sanguine_outer_wall_arch_right1_level2	areas/area_meiyerditch	meiyerditch.loc	medium	sanguine ghetto; placed meiyerditch
+loc	17741	area_sanguine_outer_wall_arch_right2_level2	areas/area_meiyerditch	meiyerditch.loc	medium	sanguine ghetto; placed meiyerditch
+loc	17735	area_sanguine_outer_wall_arch_right3_open	areas/area_meiyerditch	meiyerditch.loc	medium	sanguine ghetto; placed meiyerditch
+loc	17724	area_sanguine_outer_wall_arch_right3_open_nominimap	areas/area_meiyerditch	meiyerditch.loc	medium	sanguine ghetto; placed meiyerditch
+loc	17736	area_sanguine_outer_wall_plant	areas/area_meiyerditch	meiyerditch.loc	medium	sanguine ghetto; placed meiyerditch
+loc	17737	area_sanguine_outer_wall_plant_offset	areas/area_meiyerditch	meiyerditch.loc	medium	sanguine ghetto; placed meiyerditch
+loc	17713	area_sanguine_outer_wood1	areas/area_meiyerditch	meiyerditch.loc	medium	sanguine ghetto; placed meiyerditch
+loc	17714	area_sanguine_outer_wood2	areas/area_meiyerditch	meiyerditch.loc	medium	sanguine ghetto; placed meiyerditch
+loc	17715	area_sanguine_outer_wood3	areas/area_meiyerditch	meiyerditch.loc	medium	sanguine ghetto; placed meiyerditch
+loc	17716	area_sanguine_outer_wood4	areas/area_meiyerditch	meiyerditch.loc	medium	sanguine ghetto; placed meiyerditch
+loc	17718	area_sanguine_outer_wood5	areas/area_meiyerditch	meiyerditch.loc	medium	sanguine ghetto; placed meiyerditch
+loc	17717	area_sanguine_outer_wood4_mirror	areas/area_meiyerditch	meiyerditch.loc	medium	sanguine ghetto; placed meiyerditch
+loc	17719	area_sanguine_outer_wood5_mirror	areas/area_meiyerditch	meiyerditch.loc	medium	sanguine ghetto; placed meiyerditch
+loc	17699	area_sanguine_pier1	areas/area_meiyerditch	meiyerditch.loc	medium	sanguine ghetto; placed meiyerditch
+loc	17700	area_sanguine_pier2	areas/area_meiyerditch	meiyerditch.loc	medium	sanguine ghetto; placed meiyerditch
+loc	17701	area_sanguine_pier3	areas/area_meiyerditch	meiyerditch.loc	medium	sanguine ghetto; placed meiyerditch
+loc	17754	area_sanguine_poor_roof_corner1_no_sides	areas/area_meiyerditch	meiyerditch.loc	medium	sanguine ghetto; placed meiyerditch
+obj	13265	abyssal_dagger	bosses/boss_abyssal_sire	abyssal_sire.obj	medium	examine names Abyssal Sire
+loc	17755	area_sanguine_poor_roof_corner2_no_sides	areas/area_meiyerditch	meiyerditch.loc	medium	sanguine ghetto; placed meiyerditch
+loc	17747	area_sanguine_poor_roof_edge1	areas/area_meiyerditch	meiyerditch.loc	medium	sanguine ghetto; placed meiyerditch
+loc	17750	area_sanguine_poor_roof_edge_left1	areas/area_meiyerditch	meiyerditch.loc	medium	sanguine ghetto; placed meiyerditch
+loc	17751	area_sanguine_poor_roof_edge_right1	areas/area_meiyerditch	meiyerditch.loc	medium	sanguine ghetto; placed meiyerditch
+loc	17749	area_sanguine_poor_roof_edge1_filled	areas/area_meiyerditch	meiyerditch.loc	medium	sanguine ghetto; placed meiyerditch
+loc	17756	area_sanguine_poor_roof_edge1_higher	areas/area_meiyerditch	meiyerditch.loc	medium	sanguine ghetto; placed meiyerditch
+loc	17752	area_sanguine_poor_roof_edge1_no_sides	areas/area_meiyerditch	meiyerditch.loc	medium	sanguine ghetto; placed meiyerditch
+loc	17753	area_sanguine_poor_roof_edge2_no_sides	areas/area_meiyerditch	meiyerditch.loc	medium	sanguine ghetto; placed meiyerditch
+loc	17748	area_sanguine_poor_roof_middle1	areas/area_meiyerditch	meiyerditch.loc	medium	sanguine ghetto; placed meiyerditch
+loc	17702	area_sanguine_roof_floor1	areas/area_meiyerditch	meiyerditch.loc	medium	sanguine ghetto; placed meiyerditch
+loc	17709	area_sanguine_roof_floor2	areas/area_meiyerditch	meiyerditch.loc	medium	sanguine ghetto; placed meiyerditch
+loc	17711	area_sanguine_roof_floor3	areas/area_meiyerditch	meiyerditch.loc	medium	sanguine ghetto; placed meiyerditch
+loc	17703	area_sanguine_roof_floor1_ground_01	areas/area_meiyerditch	meiyerditch.loc	medium	sanguine ghetto; placed meiyerditch
+loc	17704	area_sanguine_roof_floor1_ground_02	areas/area_meiyerditch	meiyerditch.loc	medium	sanguine ghetto; placed meiyerditch
+loc	17707	area_sanguine_roof_floor1_ground2_01	areas/area_meiyerditch	meiyerditch.loc	medium	sanguine ghetto; placed meiyerditch
+loc	17708	area_sanguine_roof_floor1_ground2_02	areas/area_meiyerditch	meiyerditch.loc	medium	sanguine ghetto; placed meiyerditch
+loc	17705	area_sanguine_roof_floor1_ground_01_mirror	areas/area_meiyerditch	meiyerditch.loc	medium	sanguine ghetto; placed meiyerditch
+loc	17706	area_sanguine_roof_floor1_ground_02_mirror	areas/area_meiyerditch	meiyerditch.loc	medium	sanguine ghetto; placed meiyerditch
+loc	17710	area_sanguine_roof_floor2_mirror	areas/area_meiyerditch	meiyerditch.loc	medium	sanguine ghetto; placed meiyerditch
+loc	17712	area_sanguine_roof_floor3_mirror	areas/area_meiyerditch	meiyerditch.loc	medium	sanguine ghetto; placed meiyerditch
+loc	17745	area_sanguine_wall_lvl2_base	areas/area_meiyerditch	meiyerditch.loc	medium	sanguine ghetto; placed meiyerditch
+loc	17746	area_sanguine_wall_lvl2_base_mirror	areas/area_meiyerditch	meiyerditch.loc	medium	sanguine ghetto; placed meiyerditch
+loc	44842	arena_bloodsplat01_large01	minigames/game_duelarena	duel.loc	medium	arena ruins placed duel arena square
+loc	44843	arena_bloodsplat01_large02	minigames/game_duelarena	duel.loc	medium	arena ruins placed duel arena square
+loc	44844	arena_bloodsplat01_small01	minigames/game_duelarena	duel.loc	medium	arena ruins placed duel arena square
+loc	44845	arena_bloodsplat01_small02	minigames/game_duelarena	duel.loc	medium	arena ruins placed duel arena square
+loc	3175	arena_building_top_damaged	minigames/game_duelarena	duel.loc	medium	arena ruins placed duel arena square
+loc	3176	arena_building_top_damaged2	minigames/game_duelarena	duel.loc	medium	arena ruins placed duel arena square
+loc	3177	arena_building_top_end	minigames/game_duelarena	duel.loc	medium	arena ruins placed duel arena square
+loc	3178	arena_building_top_end_mirror	minigames/game_duelarena	duel.loc	medium	arena ruins placed duel arena square
+loc	3179	arena_building_top_outer_end	minigames/game_duelarena	duel.loc	medium	arena ruins placed duel arena square
+loc	3180	arena_building_top_outer_end_mirror	minigames/game_duelarena	duel.loc	medium	arena ruins placed duel arena square
+loc	3167	arena_buildings_top	minigames/game_duelarena	duel.loc	medium	arena ruins placed duel arena square
+loc	3168	arena_buildings_top_outer	minigames/game_duelarena	duel.loc	medium	arena ruins placed duel arena square
+loc	3204	arena_cliffrock	minigames/game_duelarena	duel.loc	medium	arena ruins placed duel arena square
+loc	3061	arena_column_a_collapsed	minigames/game_duelarena	duel.loc	medium	arena ruins placed duel arena square
+loc	3063	arena_column_a_collapsed2	minigames/game_duelarena	duel.loc	medium	arena ruins placed duel arena square
+loc	3064	arena_column_a_collapsed2l	minigames/game_duelarena	duel.loc	medium	arena ruins placed duel arena square
+loc	3062	arena_column_a_collapsedl	minigames/game_duelarena	duel.loc	medium	arena ruins placed duel arena square
+loc	3053	arena_column_back_statue1	minigames/game_duelarena	duel.loc	medium	arena ruins placed duel arena square
+loc	3054	arena_column_backl_statue1	minigames/game_duelarena	duel.loc	medium	arena ruins placed duel arena square

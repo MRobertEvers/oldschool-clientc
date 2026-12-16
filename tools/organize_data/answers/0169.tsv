@@ -1,245 +1,245 @@
 type	id	name	home_folder	home_file	confidence	reason
-loc	42365	boulder_cluster_sharp01	general	configs/boulder.loc	medium	boulders placed shayzien and lovakengj
-loc	42366	boulder_cluster_sharp02	general	configs/boulder.loc	medium	boulders placed shayzien and lovakengj
-loc	42367	boulder_cluster_sharp03	general	configs/boulder.loc	medium	boulders placed shayzien and lovakengj
-loc	42368	boulder_cluster_sharp04	general	configs/boulder.loc	medium	boulders placed shayzien and lovakengj
-loc	42369	boulder_cluster_sharp05	general	configs/boulder.loc	medium	boulders placed shayzien and lovakengj
-loc	42370	boulder_cluster_sharp06	general	configs/boulder.loc	medium	boulders placed shayzien and lovakengj
-loc	61494	bowl_drakan01_blood01	areas/area_castle_drakan	configs/castle_drakan.loc	medium	drakan stem
-loc	61495	bowl_drakan01_blood02	areas/area_castle_drakan	configs/castle_drakan.loc	medium	drakan stem
-loc	61496	bowl_drakan01_blood03	areas/area_castle_drakan	configs/castle_drakan.loc	medium	drakan stem
-loc	61428	bowl_drakan01_torture01	areas/area_castle_drakan	configs/castle_drakan.loc	medium	drakan stem
-loc	40727	br_barrel	areas/area_last_man_standing	configs/last_man_standing.loc	medium	br_ stem; placed last man standing
-loc	29082	br_boat_forfeit	areas/area_last_man_standing	configs/last_man_standing.loc	medium	br_ stem; placed last man standing
-loc	29084	br_campfire	areas/area_last_man_standing	configs/last_man_standing.loc	medium	br_ stem; placed last man standing
-loc	29085	br_campfire_fire	areas/area_last_man_standing	configs/last_man_standing.loc	medium	br_ stem; placed last man standing
-obj	1165	black_full_helm	skill_combat	configs/melee/fullhelms.obj	high	lostcity name match fullhelms.obj
-loc	39639	br_casual_entrance	areas/area_last_man_standing	configs/last_man_standing.loc	medium	br_ stem; placed last man standing
-loc	29087	br_coffer	areas/area_last_man_standing	configs/last_man_standing.loc	medium	br_ stem; placed last man standing
-loc	39640	br_competitive_entrance	areas/area_last_man_standing	configs/last_man_standing.loc	medium	br_ stem; placed last man standing
-loc	40723	br_crate	areas/area_last_man_standing	configs/last_man_standing.loc	medium	br_ stem; placed last man standing
-loc	40726	br_crate_pile	areas/area_last_man_standing	configs/last_man_standing.loc	medium	br_ stem; placed last man standing
-loc	40724	br_crate_small	areas/area_last_man_standing	configs/last_man_standing.loc	medium	br_ stem; placed last man standing
-loc	29102	br_crossing_rock	areas/area_last_man_standing	configs/last_man_standing.loc	medium	br_ stem; placed last man standing
-loc	34954	br_crossing_startpoint	areas/area_last_man_standing	configs/last_man_standing.loc	medium	br_ stem; placed last man standing
-loc	29067	br_door_forfeit	areas/area_last_man_standing	configs/last_man_standing.loc	medium	br_ stem; placed last man standing
-loc	29066	br_door_locked	areas/area_last_man_standing	configs/last_man_standing.loc	medium	br_ stem; placed last man standing
-loc	40949	br_furnace	areas/area_last_man_standing	configs/last_man_standing.loc	medium	br_ stem; placed last man standing
-loc	40943	br_gallows_steps	areas/area_last_man_standing	configs/last_man_standing.loc	medium	br_ stem; placed last man standing
-loc	39641	br_highstake_entrance	areas/area_last_man_standing	configs/last_man_standing.loc	medium	br_ stem; placed last man standing
-loc	29068	br_loadout_customiser	areas/area_last_man_standing	configs/last_man_standing.loc	medium	br_ stem; placed last man standing
-loc	37382	br_loadout_customiser_closed	areas/area_last_man_standing	configs/last_man_standing.loc	medium	br_ stem; placed last man standing
-loc	37383	br_loadout_customiser_open	areas/area_last_man_standing	configs/last_man_standing.loc	medium	br_ stem; placed last man standing
-loc	29110	br_lobby_rail	areas/area_last_man_standing	configs/last_man_standing.loc	medium	br_ stem; placed last man standing
-loc	29069	br_loot_chest_closed	areas/area_last_man_standing	configs/last_man_standing.loc	medium	br_ stem; placed last man standing
-loc	29071	br_loot_chest_looted_closed	areas/area_last_man_standing	configs/last_man_standing.loc	medium	br_ stem; placed last man standing
-loc	29077	br_loot_cupboard_closed	areas/area_last_man_standing	configs/last_man_standing.loc	medium	br_ stem; placed last man standing
-loc	29078	br_loot_cupboard_open	areas/area_last_man_standing	configs/last_man_standing.loc	medium	br_ stem; placed last man standing
-loc	29079	br_loot_cupboard_looted_closed	areas/area_last_man_standing	configs/last_man_standing.loc	medium	br_ stem; placed last man standing
-loc	29080	br_loot_cupboard_looted_open	areas/area_last_man_standing	configs/last_man_standing.loc	medium	br_ stem; placed last man standing
-loc	29073	br_loot_drawer_closed	areas/area_last_man_standing	configs/last_man_standing.loc	medium	br_ stem; placed last man standing
-loc	29074	br_loot_drawer_open	areas/area_last_man_standing	configs/last_man_standing.loc	medium	br_ stem; placed last man standing
-loc	29075	br_loot_drawer_looted_closed	areas/area_last_man_standing	configs/last_man_standing.loc	medium	br_ stem; placed last man standing
-obj	12627	3dosestamina	skill_herblore	configs/herblore.obj	medium	stamina potion dose
-loc	29076	br_loot_drawer_looted_open	areas/area_last_man_standing	configs/last_man_standing.loc	medium	br_ stem; placed last man standing
-loc	1812	br_lootcrate_spawning	areas/area_last_man_standing	configs/last_man_standing.loc	medium	br_ stem; placed last man standing
-loc	40937	br_marketstall_broken	areas/area_last_man_standing	configs/last_man_standing.loc	medium	br_ stem; placed last man standing
-loc	40939	br_planks1	areas/area_last_man_standing	configs/last_man_standing.loc	medium	br_ stem; placed last man standing
-loc	40940	br_planks2	areas/area_last_man_standing	configs/last_man_standing.loc	medium	br_ stem; placed last man standing
-loc	40941	br_planks3	areas/area_last_man_standing	configs/last_man_standing.loc	medium	br_ stem; placed last man standing
-loc	29065	br_plinth	areas/area_last_man_standing	configs/last_man_standing.loc	medium	br_ stem; placed last man standing
-loc	29063	br_reward_chest	areas/area_last_man_standing	configs/last_man_standing.loc	medium	br_ stem; placed last man standing
-loc	40946	br_rock_pool	areas/area_last_man_standing	configs/last_man_standing.loc	medium	br_ stem; placed last man standing
-loc	40948	br_rock_pool_bits	areas/area_last_man_standing	configs/last_man_standing.loc	medium	br_ stem; placed last man standing
-loc	40947	br_rock_pool_small	areas/area_last_man_standing	configs/last_man_standing.loc	medium	br_ stem; placed last man standing
-loc	40952	br_roots01	areas/area_last_man_standing	configs/last_man_standing.loc	medium	br_ stem; placed last man standing
-loc	40953	br_roots02	areas/area_last_man_standing	configs/last_man_standing.loc	medium	br_ stem; placed last man standing
-loc	40954	br_roots03	areas/area_last_man_standing	configs/last_man_standing.loc	medium	br_ stem; placed last man standing
-loc	34955	br_ropepile	areas/area_last_man_standing	configs/last_man_standing.loc	medium	br_ stem; placed last man standing
-loc	34905	br_safezone_indicator	areas/area_last_man_standing	configs/last_man_standing.loc	medium	br_ stem; placed last man standing
-loc	40741	br_shelf1	areas/area_last_man_standing	configs/last_man_standing.loc	medium	br_ stem; placed last man standing
-loc	40918	br_shelf2	areas/area_last_man_standing	configs/last_man_standing.loc	medium	br_ stem; placed last man standing
-loc	40944	br_statue	areas/area_last_man_standing	configs/last_man_standing.loc	medium	br_ stem; placed last man standing
-loc	40945	br_stone_table	areas/area_last_man_standing	configs/last_man_standing.loc	medium	br_ stem; placed last man standing
-loc	40729	br_stool	areas/area_last_man_standing	configs/last_man_standing.loc	medium	br_ stem; placed last man standing
-loc	40919	br_support_wall	areas/area_last_man_standing	configs/last_man_standing.loc	medium	br_ stem; placed last man standing
-loc	40730	br_table	areas/area_last_man_standing	configs/last_man_standing.loc	medium	br_ stem; placed last man standing
-loc	40929	br_timber_scafoldedge	areas/area_last_man_standing	configs/last_man_standing.loc	medium	br_ stem; placed last man standing
-loc	40931	br_timber_scafoldtall	areas/area_last_man_standing	configs/last_man_standing.loc	medium	br_ stem; placed last man standing
-loc	40951	br_tree_dead_1x1	areas/area_last_man_standing	configs/last_man_standing.loc	medium	br_ stem; placed last man standing
-loc	40950	br_tree_dead_2x2	areas/area_last_man_standing	configs/last_man_standing.loc	medium	br_ stem; placed last man standing
-loc	40955	br_unicorn	areas/area_last_man_standing	configs/last_man_standing.loc	medium	br_ stem; placed last man standing
-loc	29093	br_watchtower_ladder_top	areas/area_last_man_standing	configs/last_man_standing.loc	medium	br_ stem; placed last man standing
-loc	40920	br_wood_fence	areas/area_last_man_standing	configs/last_man_standing.loc	medium	br_ stem; placed last man standing
-loc	40923	br_wood_fence_l	areas/area_last_man_standing	configs/last_man_standing.loc	medium	br_ stem; placed last man standing
-loc	40921	br_wood_fence_post	areas/area_last_man_standing	configs/last_man_standing.loc	medium	br_ stem; placed last man standing
-loc	40922	br_wood_fence_r	areas/area_last_man_standing	configs/last_man_standing.loc	medium	br_ stem; placed last man standing
-loc	22081	brain_balcony_flooring	quests/quest_thegreatbrainrobbery	configs/thegreatbrainrobbery.loc	high	brain_ stem; placed harmony island
-loc	22085	brain_balcony_flooring_edge	quests/quest_thegreatbrainrobbery	configs/thegreatbrainrobbery.loc	high	brain_ stem; placed harmony island
-loc	22086	brain_balcony_flooring_filler	quests/quest_thegreatbrainrobbery	configs/thegreatbrainrobbery.loc	high	brain_ stem; placed harmony island
-loc	22082	brain_balcony_flooring_half	quests/quest_thegreatbrainrobbery	configs/thegreatbrainrobbery.loc	high	brain_ stem; placed harmony island
-loc	22083	brain_balcony_flooring_quarter	quests/quest_thegreatbrainrobbery	configs/thegreatbrainrobbery.loc	high	brain_ stem; placed harmony island
-loc	22084	brain_balcony_flooring_walls	quests/quest_thegreatbrainrobbery	configs/thegreatbrainrobbery.loc	high	brain_ stem; placed harmony island
-loc	22483	brain_barrel_fuse_unlit	quests/quest_thegreatbrainrobbery	configs/thegreatbrainrobbery.loc	high	brain_ stem; placed harmony island
-loc	22484	brain_barrel_fuse	quests/quest_thegreatbrainrobbery	configs/thegreatbrainrobbery.loc	high	brain_ stem; placed harmony island
-loc	22079	brain_belltower_bell	quests/quest_thegreatbrainrobbery	configs/thegreatbrainrobbery.loc	high	brain_ stem; placed harmony island
-loc	22080	brain_belltower_bell_floor	quests/quest_thegreatbrainrobbery	configs/thegreatbrainrobbery.loc	high	brain_ stem; placed harmony island
-loc	22059	brain_belltower_lower_corner	quests/quest_thegreatbrainrobbery	configs/thegreatbrainrobbery.loc	high	brain_ stem; placed harmony island
-loc	22060	brain_belltower_lower_corner_mirror	quests/quest_thegreatbrainrobbery	configs/thegreatbrainrobbery.loc	high	brain_ stem; placed harmony island
-loc	22063	brain_belltower_lower_mid_supports	quests/quest_thegreatbrainrobbery	configs/thegreatbrainrobbery.loc	high	brain_ stem; placed harmony island
-loc	22062	brain_belltower_lower_mid_windows	quests/quest_thegreatbrainrobbery	configs/thegreatbrainrobbery.loc	high	brain_ stem; placed harmony island
-loc	22064	brain_belltower_lower_support	quests/quest_thegreatbrainrobbery	configs/thegreatbrainrobbery.loc	high	brain_ stem; placed harmony island
-loc	22061	brain_belltower_lower_window	quests/quest_thegreatbrainrobbery	configs/thegreatbrainrobbery.loc	high	brain_ stem; placed harmony island
-loc	22068	brain_belltower_roof_join_01	quests/quest_thegreatbrainrobbery	configs/thegreatbrainrobbery.loc	high	brain_ stem; placed harmony island
-loc	22069	brain_belltower_roof_join_02	quests/quest_thegreatbrainrobbery	configs/thegreatbrainrobbery.loc	high	brain_ stem; placed harmony island
-loc	22071	brain_belltower_roof_join_03	quests/quest_thegreatbrainrobbery	configs/thegreatbrainrobbery.loc	high	brain_ stem; placed harmony island
-loc	22073	brain_belltower_roof_join_04	quests/quest_thegreatbrainrobbery	configs/thegreatbrainrobbery.loc	high	brain_ stem; placed harmony island
-loc	22075	brain_belltower_roof_join_05	quests/quest_thegreatbrainrobbery	configs/thegreatbrainrobbery.loc	high	brain_ stem; placed harmony island
-loc	22077	brain_belltower_roof_join_06	quests/quest_thegreatbrainrobbery	configs/thegreatbrainrobbery.loc	high	brain_ stem; placed harmony island
-loc	22070	brain_belltower_roof_join_02_mirror	quests/quest_thegreatbrainrobbery	configs/thegreatbrainrobbery.loc	high	brain_ stem; placed harmony island
-loc	22072	brain_belltower_roof_join_03_mirror	quests/quest_thegreatbrainrobbery	configs/thegreatbrainrobbery.loc	high	brain_ stem; placed harmony island
-loc	22074	brain_belltower_roof_join_04_mirror	quests/quest_thegreatbrainrobbery	configs/thegreatbrainrobbery.loc	high	brain_ stem; placed harmony island
-loc	22076	brain_belltower_roof_join_05_mirror	quests/quest_thegreatbrainrobbery	configs/thegreatbrainrobbery.loc	high	brain_ stem; placed harmony island
-loc	22078	brain_belltower_roof_join_06_mirror	quests/quest_thegreatbrainrobbery	configs/thegreatbrainrobbery.loc	high	brain_ stem; placed harmony island
-loc	22065	brain_belltower_upper	quests/quest_thegreatbrainrobbery	configs/thegreatbrainrobbery.loc	high	brain_ stem; placed harmony island
-loc	22066	brain_belltower_upper_clock	quests/quest_thegreatbrainrobbery	configs/thegreatbrainrobbery.loc	high	brain_ stem; placed harmony island
-varp	5136	varp_sailing_sidepanel_ammunition_count_7	sailing	configs/sailing_interfaces.varp	high	sailing script; sidepanel varps
-loc	22067	brain_belltower_upper_corner	quests/quest_thegreatbrainrobbery	configs/thegreatbrainrobbery.loc	high	brain_ stem; placed harmony island
-loc	22191	brain_boat_edge_01	quests/quest_thegreatbrainrobbery	configs/thegreatbrainrobbery.loc	high	brain_ stem; placed harmony island
-loc	22192	brain_boat_edge_02	quests/quest_thegreatbrainrobbery	configs/thegreatbrainrobbery.loc	high	brain_ stem; placed harmony island
-loc	22193	brain_boat_edge_03	quests/quest_thegreatbrainrobbery	configs/thegreatbrainrobbery.loc	high	brain_ stem; placed harmony island
-loc	22194	brain_boat_edge_01_mirror	quests/quest_thegreatbrainrobbery	configs/thegreatbrainrobbery.loc	high	brain_ stem; placed harmony island
-loc	22195	brain_boat_edge_02_mirror	quests/quest_thegreatbrainrobbery	configs/thegreatbrainrobbery.loc	high	brain_ stem; placed harmony island
-loc	22196	brain_boat_edge_03_mirror	quests/quest_thegreatbrainrobbery	configs/thegreatbrainrobbery.loc	high	brain_ stem; placed harmony island
-loc	22197	brain_boat_edge_corner	quests/quest_thegreatbrainrobbery	configs/thegreatbrainrobbery.loc	high	brain_ stem; placed harmony island
-loc	22198	brain_boat_edge_corner_mirror	quests/quest_thegreatbrainrobbery	configs/thegreatbrainrobbery.loc	high	brain_ stem; placed harmony island
-loc	22220	brain_boat_edge_floor	quests/quest_thegreatbrainrobbery	configs/thegreatbrainrobbery.loc	high	brain_ stem; placed harmony island
-loc	22204	brain_boat_edge_front_1_a	quests/quest_thegreatbrainrobbery	configs/thegreatbrainrobbery.loc	high	brain_ stem; placed harmony island
-loc	22207	brain_boat_edge_front_1_a_mirror	quests/quest_thegreatbrainrobbery	configs/thegreatbrainrobbery.loc	high	brain_ stem; placed harmony island
-loc	22205	brain_boat_edge_front_2_a	quests/quest_thegreatbrainrobbery	configs/thegreatbrainrobbery.loc	high	brain_ stem; placed harmony island
-loc	22208	brain_boat_edge_front_2_a_mirror	quests/quest_thegreatbrainrobbery	configs/thegreatbrainrobbery.loc	high	brain_ stem; placed harmony island
-loc	22206	brain_boat_edge_front_2_b	quests/quest_thegreatbrainrobbery	configs/thegreatbrainrobbery.loc	high	brain_ stem; placed harmony island
-loc	22209	brain_boat_edge_front_2_b_mirror	quests/quest_thegreatbrainrobbery	configs/thegreatbrainrobbery.loc	high	brain_ stem; placed harmony island
-loc	22269	brain_boat_edge_front_front	quests/quest_thegreatbrainrobbery	configs/thegreatbrainrobbery.loc	high	brain_ stem; placed harmony island
-loc	22199	brain_boat_edge_lean_01	quests/quest_thegreatbrainrobbery	configs/thegreatbrainrobbery.loc	high	brain_ stem; placed harmony island
-loc	22200	brain_boat_edge_stairs	quests/quest_thegreatbrainrobbery	configs/thegreatbrainrobbery.loc	high	brain_ stem; placed harmony island
-loc	22202	brain_boat_edge_stairs_01	quests/quest_thegreatbrainrobbery	configs/thegreatbrainrobbery.loc	high	brain_ stem; placed harmony island
-loc	22203	brain_boat_edge_stairs_01_mirror	quests/quest_thegreatbrainrobbery	configs/thegreatbrainrobbery.loc	high	brain_ stem; placed harmony island
-loc	22201	brain_boat_edge_stairs_mirror	quests/quest_thegreatbrainrobbery	configs/thegreatbrainrobbery.loc	high	brain_ stem; placed harmony island
-loc	22218	brain_boat_floor_fix	quests/quest_thegreatbrainrobbery	configs/thegreatbrainrobbery.loc	high	brain_ stem; placed harmony island
-loc	22219	brain_boat_floor_fix_mirror	quests/quest_thegreatbrainrobbery	configs/thegreatbrainrobbery.loc	high	brain_ stem; placed harmony island
-loc	22224	brain_boat_front_mast_front	quests/quest_thegreatbrainrobbery	configs/thegreatbrainrobbery.loc	high	brain_ stem; placed harmony island
-loc	22223	brain_boat_front_mast_rear	quests/quest_thegreatbrainrobbery	configs/thegreatbrainrobbery.loc	high	brain_ stem; placed harmony island
-loc	22225	brain_boat_front_mast_sail	quests/quest_thegreatbrainrobbery	configs/thegreatbrainrobbery.loc	high	brain_ stem; placed harmony island
-loc	22174	brain_boat_hull_01	quests/quest_thegreatbrainrobbery	configs/thegreatbrainrobbery.loc	high	brain_ stem; placed harmony island
-loc	58062	pandemonium_door	doors	configs/doors.loc	medium	follows owner doors; door script
-loc	22175	brain_boat_hull_02	quests/quest_thegreatbrainrobbery	configs/thegreatbrainrobbery.loc	high	brain_ stem; placed harmony island
-loc	22178	brain_boat_hull_01_broken	quests/quest_thegreatbrainrobbery	configs/thegreatbrainrobbery.loc	high	brain_ stem; placed harmony island
-loc	22176	brain_boat_hull_01_mirror	quests/quest_thegreatbrainrobbery	configs/thegreatbrainrobbery.loc	high	brain_ stem; placed harmony island
-loc	22180	brain_boat_hull_01_top	quests/quest_thegreatbrainrobbery	configs/thegreatbrainrobbery.loc	high	brain_ stem; placed harmony island
-loc	22179	brain_boat_hull_02_broken	quests/quest_thegreatbrainrobbery	configs/thegreatbrainrobbery.loc	high	brain_ stem; placed harmony island
-loc	22177	brain_boat_hull_02_mirror	quests/quest_thegreatbrainrobbery	configs/thegreatbrainrobbery.loc	high	brain_ stem; placed harmony island
-loc	22181	brain_boat_hull_02_top	quests/quest_thegreatbrainrobbery	configs/thegreatbrainrobbery.loc	high	brain_ stem; placed harmony island
-loc	22186	brain_boat_hull_back_01	quests/quest_thegreatbrainrobbery	configs/thegreatbrainrobbery.loc	high	brain_ stem; placed harmony island
-loc	22188	brain_boat_hull_back_02	quests/quest_thegreatbrainrobbery	configs/thegreatbrainrobbery.loc	high	brain_ stem; placed harmony island
-loc	22190	brain_boat_hull_back_03	quests/quest_thegreatbrainrobbery	configs/thegreatbrainrobbery.loc	high	brain_ stem; placed harmony island
-loc	22187	brain_boat_hull_back_01_mirror	quests/quest_thegreatbrainrobbery	configs/thegreatbrainrobbery.loc	high	brain_ stem; placed harmony island
-loc	22189	brain_boat_hull_back_02_mirror	quests/quest_thegreatbrainrobbery	configs/thegreatbrainrobbery.loc	high	brain_ stem; placed harmony island
-loc	22212	brain_boat_hull_floor_01	quests/quest_thegreatbrainrobbery	configs/thegreatbrainrobbery.loc	high	brain_ stem; placed harmony island
-loc	22213	brain_boat_hull_floor_01_mirror	quests/quest_thegreatbrainrobbery	configs/thegreatbrainrobbery.loc	high	brain_ stem; placed harmony island
-loc	22210	brain_boat_hull_floor_edge	quests/quest_thegreatbrainrobbery	configs/thegreatbrainrobbery.loc	high	brain_ stem; placed harmony island
-loc	22211	brain_boat_hull_floor_edge_mirror	quests/quest_thegreatbrainrobbery	configs/thegreatbrainrobbery.loc	high	brain_ stem; placed harmony island
-loc	22215	brain_boat_hull_floor_edge_top	quests/quest_thegreatbrainrobbery	configs/thegreatbrainrobbery.loc	high	brain_ stem; placed harmony island
-loc	22216	brain_boat_hull_floor_edge_top_mirror	quests/quest_thegreatbrainrobbery	configs/thegreatbrainrobbery.loc	high	brain_ stem; placed harmony island
-loc	22214	brain_boat_hull_floor_mid	quests/quest_thegreatbrainrobbery	configs/thegreatbrainrobbery.loc	high	brain_ stem; placed harmony island
-loc	22217	brain_boat_hull_floor_mid_top	quests/quest_thegreatbrainrobbery	configs/thegreatbrainrobbery.loc	high	brain_ stem; placed harmony island
-loc	22255	brain_boat_hull_front_1_a	quests/quest_thegreatbrainrobbery	configs/thegreatbrainrobbery.loc	high	brain_ stem; placed harmony island
-loc	22262	brain_boat_hull_front_1_a_mirror	quests/quest_thegreatbrainrobbery	configs/thegreatbrainrobbery.loc	high	brain_ stem; placed harmony island
-loc	22256	brain_boat_hull_front_1_b	quests/quest_thegreatbrainrobbery	configs/thegreatbrainrobbery.loc	high	brain_ stem; placed harmony island
-loc	22263	brain_boat_hull_front_1_b_mirror	quests/quest_thegreatbrainrobbery	configs/thegreatbrainrobbery.loc	high	brain_ stem; placed harmony island
-loc	22257	brain_boat_hull_front_2_a	quests/quest_thegreatbrainrobbery	configs/thegreatbrainrobbery.loc	high	brain_ stem; placed harmony island
-loc	22264	brain_boat_hull_front_2_a_mirror	quests/quest_thegreatbrainrobbery	configs/thegreatbrainrobbery.loc	high	brain_ stem; placed harmony island
-loc	22258	brain_boat_hull_front_2_b	quests/quest_thegreatbrainrobbery	configs/thegreatbrainrobbery.loc	high	brain_ stem; placed harmony island
-loc	22265	brain_boat_hull_front_2_b_mirror	quests/quest_thegreatbrainrobbery	configs/thegreatbrainrobbery.loc	high	brain_ stem; placed harmony island
-loc	22259	brain_boat_hull_front_3_a	quests/quest_thegreatbrainrobbery	configs/thegreatbrainrobbery.loc	high	brain_ stem; placed harmony island
-loc	22266	brain_boat_hull_front_3_a_mirror	quests/quest_thegreatbrainrobbery	configs/thegreatbrainrobbery.loc	high	brain_ stem; placed harmony island
-loc	22260	brain_boat_hull_front_3_b	quests/quest_thegreatbrainrobbery	configs/thegreatbrainrobbery.loc	high	brain_ stem; placed harmony island
-loc	22267	brain_boat_hull_front_3_b_mirror	quests/quest_thegreatbrainrobbery	configs/thegreatbrainrobbery.loc	high	brain_ stem; placed harmony island
-loc	22261	brain_boat_hull_front_4_b	quests/quest_thegreatbrainrobbery	configs/thegreatbrainrobbery.loc	high	brain_ stem; placed harmony island
-loc	22268	brain_boat_hull_front_front	quests/quest_thegreatbrainrobbery	configs/thegreatbrainrobbery.loc	high	brain_ stem; placed harmony island
-loc	22182	brain_boat_hull_noarch	quests/quest_thegreatbrainrobbery	configs/thegreatbrainrobbery.loc	high	brain_ stem; placed harmony island
-loc	22183	brain_boat_hull_noarch_mirror	quests/quest_thegreatbrainrobbery	configs/thegreatbrainrobbery.loc	high	brain_ stem; placed harmony island
-loc	22184	brain_boat_hull_rear_corner	quests/quest_thegreatbrainrobbery	configs/thegreatbrainrobbery.loc	high	brain_ stem; placed harmony island
-loc	22185	brain_boat_hull_rear_corner_mirror	quests/quest_thegreatbrainrobbery	configs/thegreatbrainrobbery.loc	high	brain_ stem; placed harmony island
-loc	22278	brain_boat_loc_barrel	quests/quest_thegreatbrainrobbery	configs/thegreatbrainrobbery.loc	high	brain_ stem; placed harmony island
-loc	22280	brain_boat_loc_barrel_stacked	quests/quest_thegreatbrainrobbery	configs/thegreatbrainrobbery.loc	high	brain_ stem; placed harmony island
-loc	22279	brain_boat_loc_barrel_tap	quests/quest_thegreatbrainrobbery	configs/thegreatbrainrobbery.loc	high	brain_ stem; placed harmony island
-loc	22273	brain_boat_loc_cannon_broken	quests/quest_thegreatbrainrobbery	configs/thegreatbrainrobbery.loc	high	brain_ stem; placed harmony island
-loc	22277	brain_boat_loc_crate	quests/quest_thegreatbrainrobbery	configs/thegreatbrainrobbery.loc	high	brain_ stem; placed harmony island
-loc	22276	brain_boat_loc_hull_mast	quests/quest_thegreatbrainrobbery	configs/thegreatbrainrobbery.loc	high	brain_ stem; placed harmony island
-loc	22270	brain_boat_loc_steering_wheel	quests/quest_thegreatbrainrobbery	configs/thegreatbrainrobbery.loc	high	brain_ stem; placed harmony island
-loc	22299	brain_boat_locker_open	quests/quest_thegreatbrainrobbery	configs/thegreatbrainrobbery.loc	high	brain_ stem; placed harmony island
-loc	22221	brain_boat_mast_01_bottom	quests/quest_thegreatbrainrobbery	configs/thegreatbrainrobbery.loc	high	brain_ stem; placed harmony island
-loc	58209	brain_boat_mast_01_bottom_galleon	quests/quest_thegreatbrainrobbery	configs/thegreatbrainrobbery.loc	high	brain_ stem; placed harmony island
-loc	22222	brain_boat_mast_01_top	quests/quest_thegreatbrainrobbery	configs/thegreatbrainrobbery.loc	high	brain_ stem; placed harmony island
-loc	58210	brain_boat_mast_01_top_galleon	quests/quest_thegreatbrainrobbery	configs/thegreatbrainrobbery.loc	high	brain_ stem; placed harmony island
-loc	22281	brain_boat_room_01	quests/quest_thegreatbrainrobbery	configs/thegreatbrainrobbery.loc	high	brain_ stem; placed harmony island
-loc	22282	brain_boat_room_02	quests/quest_thegreatbrainrobbery	configs/thegreatbrainrobbery.loc	high	brain_ stem; placed harmony island
-loc	22284	brain_boat_room_03	quests/quest_thegreatbrainrobbery	configs/thegreatbrainrobbery.loc	high	brain_ stem; placed harmony island
-loc	22286	brain_boat_room_04	quests/quest_thegreatbrainrobbery	configs/thegreatbrainrobbery.loc	high	brain_ stem; placed harmony island
-loc	22288	brain_boat_room_05	quests/quest_thegreatbrainrobbery	configs/thegreatbrainrobbery.loc	high	brain_ stem; placed harmony island
-loc	22290	brain_boat_room_06	quests/quest_thegreatbrainrobbery	configs/thegreatbrainrobbery.loc	high	brain_ stem; placed harmony island
-loc	22292	brain_boat_room_07	quests/quest_thegreatbrainrobbery	configs/thegreatbrainrobbery.loc	high	brain_ stem; placed harmony island
-loc	22294	brain_boat_room_08	quests/quest_thegreatbrainrobbery	configs/thegreatbrainrobbery.loc	high	brain_ stem; placed harmony island
-loc	22296	brain_boat_room_09	quests/quest_thegreatbrainrobbery	configs/thegreatbrainrobbery.loc	high	brain_ stem; placed harmony island
-loc	22283	brain_boat_room_02_mirror	quests/quest_thegreatbrainrobbery	configs/thegreatbrainrobbery.loc	high	brain_ stem; placed harmony island
-obj	1281	steel_sword	skill_combat	configs/melee/swords.obj	high	lostcity name match swords.obj
-loc	22285	brain_boat_room_03_mirror	quests/quest_thegreatbrainrobbery	configs/thegreatbrainrobbery.loc	high	brain_ stem; placed harmony island
-loc	22287	brain_boat_room_04_mirror	quests/quest_thegreatbrainrobbery	configs/thegreatbrainrobbery.loc	high	brain_ stem; placed harmony island
-loc	22289	brain_boat_room_05_mirror	quests/quest_thegreatbrainrobbery	configs/thegreatbrainrobbery.loc	high	brain_ stem; placed harmony island
-loc	22291	brain_boat_room_06_mirror	quests/quest_thegreatbrainrobbery	configs/thegreatbrainrobbery.loc	high	brain_ stem; placed harmony island
-loc	22293	brain_boat_room_07_mirror	quests/quest_thegreatbrainrobbery	configs/thegreatbrainrobbery.loc	high	brain_ stem; placed harmony island
-loc	22295	brain_boat_room_08_mirror	quests/quest_thegreatbrainrobbery	configs/thegreatbrainrobbery.loc	high	brain_ stem; placed harmony island
-loc	22297	brain_boat_room_top	quests/quest_thegreatbrainrobbery	configs/thegreatbrainrobbery.loc	high	brain_ stem; placed harmony island
-loc	22251	brain_boat_stairs_floor	quests/quest_thegreatbrainrobbery	configs/thegreatbrainrobbery.loc	high	brain_ stem; placed harmony island
-loc	22226	brain_boat_upperfloor	quests/quest_thegreatbrainrobbery	configs/thegreatbrainrobbery.loc	high	brain_ stem; placed harmony island
-loc	22240	brain_boat_upperfloor_back_01	quests/quest_thegreatbrainrobbery	configs/thegreatbrainrobbery.loc	high	brain_ stem; placed harmony island
-loc	22242	brain_boat_upperfloor_back_02	quests/quest_thegreatbrainrobbery	configs/thegreatbrainrobbery.loc	high	brain_ stem; placed harmony island
-loc	22241	brain_boat_upperfloor_back_01_mirror	quests/quest_thegreatbrainrobbery	configs/thegreatbrainrobbery.loc	high	brain_ stem; placed harmony island
-loc	22228	brain_boat_upperfloor_corner	quests/quest_thegreatbrainrobbery	configs/thegreatbrainrobbery.loc	high	brain_ stem; placed harmony island
-loc	22229	brain_boat_upperfloor_corner_mirror	quests/quest_thegreatbrainrobbery	configs/thegreatbrainrobbery.loc	high	brain_ stem; placed harmony island
-loc	22227	brain_boat_upperfloor_mirror	quests/quest_thegreatbrainrobbery	configs/thegreatbrainrobbery.loc	high	brain_ stem; placed harmony island
-loc	22230	brain_boat_upperfloor_nowindow	quests/quest_thegreatbrainrobbery	configs/thegreatbrainrobbery.loc	high	brain_ stem; placed harmony island
-loc	22231	brain_boat_upperfloor_nowindow_mirror	quests/quest_thegreatbrainrobbery	configs/thegreatbrainrobbery.loc	high	brain_ stem; placed harmony island
-loc	22236	brain_boat_upperfloor_onewindow	quests/quest_thegreatbrainrobbery	configs/thegreatbrainrobbery.loc	high	brain_ stem; placed harmony island
-loc	22237	brain_boat_upperfloor_onewindow_mirror	quests/quest_thegreatbrainrobbery	configs/thegreatbrainrobbery.loc	high	brain_ stem; placed harmony island
-loc	22232	brain_boat_upperfloor_outside_corner_01	quests/quest_thegreatbrainrobbery	configs/thegreatbrainrobbery.loc	high	brain_ stem; placed harmony island
-loc	22233	brain_boat_upperfloor_outside_corner_02	quests/quest_thegreatbrainrobbery	configs/thegreatbrainrobbery.loc	high	brain_ stem; placed harmony island
-loc	22234	brain_boat_upperfloor_outside_corner_01_mirror	quests/quest_thegreatbrainrobbery	configs/thegreatbrainrobbery.loc	high	brain_ stem; placed harmony island
-loc	22235	brain_boat_upperfloor_outside_corner_02_mirror	quests/quest_thegreatbrainrobbery	configs/thegreatbrainrobbery.loc	high	brain_ stem; placed harmony island
-loc	22238	brain_boat_upperfloor_rear_corner	quests/quest_thegreatbrainrobbery	configs/thegreatbrainrobbery.loc	high	brain_ stem; placed harmony island
-loc	22239	brain_boat_upperfloor_rear_corner_mirror	quests/quest_thegreatbrainrobbery	configs/thegreatbrainrobbery.loc	high	brain_ stem; placed harmony island
-loc	53221	brain_boat_upperfloor_stairs_mid_02_inactive	quests/quest_thegreatbrainrobbery	configs/thegreatbrainrobbery.loc	high	brain_ stem; placed harmony island
-loc	22246	brain_boat_upperfloor_stairs_side_01_mirror	quests/quest_thegreatbrainrobbery	configs/thegreatbrainrobbery.loc	high	brain_ stem; placed harmony island
-loc	53219	brain_boat_upperfloor_stairs_side_02_inactive	quests/quest_thegreatbrainrobbery	configs/thegreatbrainrobbery.loc	high	brain_ stem; placed harmony island
-loc	53220	brain_boat_upperfloor_stairs_side_02_mirror_inactive	quests/quest_thegreatbrainrobbery	configs/thegreatbrainrobbery.loc	high	brain_ stem; placed harmony island
-loc	22243	brain_boat_upperfloor_top_01	quests/quest_thegreatbrainrobbery	configs/thegreatbrainrobbery.loc	high	brain_ stem; placed harmony island
-loc	32321	ds2_boat_kand_agility_climb	quests/quest_dragonslayer2	configs/dragonslayer2.loc	medium	ds2 stem; rope ladder
-loc	22244	brain_boat_upperfloor_top_02	quests/quest_thegreatbrainrobbery	configs/thegreatbrainrobbery.loc	high	brain_ stem; placed harmony island
-loc	22477	brain_collapsed_mon_door	quests/quest_thegreatbrainrobbery	configs/thegreatbrainrobbery.loc	high	brain_ stem; placed harmony island
-loc	22478	brain_collapsed_mon_door_corner_1	quests/quest_thegreatbrainrobbery	configs/thegreatbrainrobbery.loc	high	brain_ stem; placed harmony island
-loc	22479	brain_collapsed_mon_door_corner_2	quests/quest_thegreatbrainrobbery	configs/thegreatbrainrobbery.loc	high	brain_ stem; placed harmony island
-loc	22109	brain_collapsed_mon_entrance_corner_1	quests/quest_thegreatbrainrobbery	configs/thegreatbrainrobbery.loc	high	brain_ stem; placed harmony island
-loc	22110	brain_collapsed_mon_entrance_corner_2	quests/quest_thegreatbrainrobbery	configs/thegreatbrainrobbery.loc	high	brain_ stem; placed harmony island
-loc	22455	brain_crate_no_top_cats	quests/quest_thegreatbrainrobbery	configs/thegreatbrainrobbery.loc	high	brain_ stem; placed harmony island
-loc	22303	brain_farm_fencing	quests/quest_thegreatbrainrobbery	configs/thegreatbrainrobbery.loc	high	brain_ stem; placed harmony island
-loc	22304	brain_farm_gardeningpatch_border	quests/quest_thegreatbrainrobbery	configs/thegreatbrainrobbery.loc	high	brain_ stem; placed harmony island
-loc	22385	brain_granary_roof_1	quests/quest_thegreatbrainrobbery	configs/thegreatbrainrobbery.loc	high	brain_ stem; placed harmony island
-loc	22386	brain_granary_roof_2	quests/quest_thegreatbrainrobbery	configs/thegreatbrainrobbery.loc	high	brain_ stem; placed harmony island
-loc	22387	brain_granary_roof_3	quests/quest_thegreatbrainrobbery	configs/thegreatbrainrobbery.loc	high	brain_ stem; placed harmony island
-loc	22388	brain_granary_roof_4	quests/quest_thegreatbrainrobbery	configs/thegreatbrainrobbery.loc	high	brain_ stem; placed harmony island
-loc	22389	brain_granary_roof_5	quests/quest_thegreatbrainrobbery	configs/thegreatbrainrobbery.loc	high	brain_ stem; placed harmony island
-loc	22390	brain_granary_roof_6	quests/quest_thegreatbrainrobbery	configs/thegreatbrainrobbery.loc	high	brain_ stem; placed harmony island
-loc	22391	brain_granary_roof_7	quests/quest_thegreatbrainrobbery	configs/thegreatbrainrobbery.loc	high	brain_ stem; placed harmony island
-loc	22383	brain_granary_roof_wall	quests/quest_thegreatbrainrobbery	configs/thegreatbrainrobbery.loc	high	brain_ stem; placed harmony island
-loc	22384	brain_granary_roof_wall_2	quests/quest_thegreatbrainrobbery	configs/thegreatbrainrobbery.loc	high	brain_ stem; placed harmony island
+loc	42365	boulder_cluster_sharp01	general	boulder.loc	medium	boulders placed shayzien and lovakengj
+loc	42366	boulder_cluster_sharp02	general	boulder.loc	medium	boulders placed shayzien and lovakengj
+loc	42367	boulder_cluster_sharp03	general	boulder.loc	medium	boulders placed shayzien and lovakengj
+loc	42368	boulder_cluster_sharp04	general	boulder.loc	medium	boulders placed shayzien and lovakengj
+loc	42369	boulder_cluster_sharp05	general	boulder.loc	medium	boulders placed shayzien and lovakengj
+loc	42370	boulder_cluster_sharp06	general	boulder.loc	medium	boulders placed shayzien and lovakengj
+loc	61494	bowl_drakan01_blood01	areas/area_castle_drakan	castle_drakan.loc	medium	drakan stem
+loc	61495	bowl_drakan01_blood02	areas/area_castle_drakan	castle_drakan.loc	medium	drakan stem
+loc	61496	bowl_drakan01_blood03	areas/area_castle_drakan	castle_drakan.loc	medium	drakan stem
+loc	61428	bowl_drakan01_torture01	areas/area_castle_drakan	castle_drakan.loc	medium	drakan stem
+loc	40727	br_barrel	areas/area_last_man_standing	last_man_standing.loc	medium	br_ stem; placed last man standing
+loc	29082	br_boat_forfeit	areas/area_last_man_standing	last_man_standing.loc	medium	br_ stem; placed last man standing
+loc	29084	br_campfire	areas/area_last_man_standing	last_man_standing.loc	medium	br_ stem; placed last man standing
+loc	29085	br_campfire_fire	areas/area_last_man_standing	last_man_standing.loc	medium	br_ stem; placed last man standing
+obj	1165	black_full_helm	skill_combat	melee/fullhelms.obj	high	lostcity name match fullhelms.obj
+loc	39639	br_casual_entrance	areas/area_last_man_standing	last_man_standing.loc	medium	br_ stem; placed last man standing
+loc	29087	br_coffer	areas/area_last_man_standing	last_man_standing.loc	medium	br_ stem; placed last man standing
+loc	39640	br_competitive_entrance	areas/area_last_man_standing	last_man_standing.loc	medium	br_ stem; placed last man standing
+loc	40723	br_crate	areas/area_last_man_standing	last_man_standing.loc	medium	br_ stem; placed last man standing
+loc	40726	br_crate_pile	areas/area_last_man_standing	last_man_standing.loc	medium	br_ stem; placed last man standing
+loc	40724	br_crate_small	areas/area_last_man_standing	last_man_standing.loc	medium	br_ stem; placed last man standing
+loc	29102	br_crossing_rock	areas/area_last_man_standing	last_man_standing.loc	medium	br_ stem; placed last man standing
+loc	34954	br_crossing_startpoint	areas/area_last_man_standing	last_man_standing.loc	medium	br_ stem; placed last man standing
+loc	29067	br_door_forfeit	areas/area_last_man_standing	last_man_standing.loc	medium	br_ stem; placed last man standing
+loc	29066	br_door_locked	areas/area_last_man_standing	last_man_standing.loc	medium	br_ stem; placed last man standing
+loc	40949	br_furnace	areas/area_last_man_standing	last_man_standing.loc	medium	br_ stem; placed last man standing
+loc	40943	br_gallows_steps	areas/area_last_man_standing	last_man_standing.loc	medium	br_ stem; placed last man standing
+loc	39641	br_highstake_entrance	areas/area_last_man_standing	last_man_standing.loc	medium	br_ stem; placed last man standing
+loc	29068	br_loadout_customiser	areas/area_last_man_standing	last_man_standing.loc	medium	br_ stem; placed last man standing
+loc	37382	br_loadout_customiser_closed	areas/area_last_man_standing	last_man_standing.loc	medium	br_ stem; placed last man standing
+loc	37383	br_loadout_customiser_open	areas/area_last_man_standing	last_man_standing.loc	medium	br_ stem; placed last man standing
+loc	29110	br_lobby_rail	areas/area_last_man_standing	last_man_standing.loc	medium	br_ stem; placed last man standing
+loc	29069	br_loot_chest_closed	areas/area_last_man_standing	last_man_standing.loc	medium	br_ stem; placed last man standing
+loc	29071	br_loot_chest_looted_closed	areas/area_last_man_standing	last_man_standing.loc	medium	br_ stem; placed last man standing
+loc	29077	br_loot_cupboard_closed	areas/area_last_man_standing	last_man_standing.loc	medium	br_ stem; placed last man standing
+loc	29078	br_loot_cupboard_open	areas/area_last_man_standing	last_man_standing.loc	medium	br_ stem; placed last man standing
+loc	29079	br_loot_cupboard_looted_closed	areas/area_last_man_standing	last_man_standing.loc	medium	br_ stem; placed last man standing
+loc	29080	br_loot_cupboard_looted_open	areas/area_last_man_standing	last_man_standing.loc	medium	br_ stem; placed last man standing
+loc	29073	br_loot_drawer_closed	areas/area_last_man_standing	last_man_standing.loc	medium	br_ stem; placed last man standing
+loc	29074	br_loot_drawer_open	areas/area_last_man_standing	last_man_standing.loc	medium	br_ stem; placed last man standing
+loc	29075	br_loot_drawer_looted_closed	areas/area_last_man_standing	last_man_standing.loc	medium	br_ stem; placed last man standing
+obj	12627	3dosestamina	skill_herblore	herblore.obj	medium	stamina potion dose
+loc	29076	br_loot_drawer_looted_open	areas/area_last_man_standing	last_man_standing.loc	medium	br_ stem; placed last man standing
+loc	1812	br_lootcrate_spawning	areas/area_last_man_standing	last_man_standing.loc	medium	br_ stem; placed last man standing
+loc	40937	br_marketstall_broken	areas/area_last_man_standing	last_man_standing.loc	medium	br_ stem; placed last man standing
+loc	40939	br_planks1	areas/area_last_man_standing	last_man_standing.loc	medium	br_ stem; placed last man standing
+loc	40940	br_planks2	areas/area_last_man_standing	last_man_standing.loc	medium	br_ stem; placed last man standing
+loc	40941	br_planks3	areas/area_last_man_standing	last_man_standing.loc	medium	br_ stem; placed last man standing
+loc	29065	br_plinth	areas/area_last_man_standing	last_man_standing.loc	medium	br_ stem; placed last man standing
+loc	29063	br_reward_chest	areas/area_last_man_standing	last_man_standing.loc	medium	br_ stem; placed last man standing
+loc	40946	br_rock_pool	areas/area_last_man_standing	last_man_standing.loc	medium	br_ stem; placed last man standing
+loc	40948	br_rock_pool_bits	areas/area_last_man_standing	last_man_standing.loc	medium	br_ stem; placed last man standing
+loc	40947	br_rock_pool_small	areas/area_last_man_standing	last_man_standing.loc	medium	br_ stem; placed last man standing
+loc	40952	br_roots01	areas/area_last_man_standing	last_man_standing.loc	medium	br_ stem; placed last man standing
+loc	40953	br_roots02	areas/area_last_man_standing	last_man_standing.loc	medium	br_ stem; placed last man standing
+loc	40954	br_roots03	areas/area_last_man_standing	last_man_standing.loc	medium	br_ stem; placed last man standing
+loc	34955	br_ropepile	areas/area_last_man_standing	last_man_standing.loc	medium	br_ stem; placed last man standing
+loc	34905	br_safezone_indicator	areas/area_last_man_standing	last_man_standing.loc	medium	br_ stem; placed last man standing
+loc	40741	br_shelf1	areas/area_last_man_standing	last_man_standing.loc	medium	br_ stem; placed last man standing
+loc	40918	br_shelf2	areas/area_last_man_standing	last_man_standing.loc	medium	br_ stem; placed last man standing
+loc	40944	br_statue	areas/area_last_man_standing	last_man_standing.loc	medium	br_ stem; placed last man standing
+loc	40945	br_stone_table	areas/area_last_man_standing	last_man_standing.loc	medium	br_ stem; placed last man standing
+loc	40729	br_stool	areas/area_last_man_standing	last_man_standing.loc	medium	br_ stem; placed last man standing
+loc	40919	br_support_wall	areas/area_last_man_standing	last_man_standing.loc	medium	br_ stem; placed last man standing
+loc	40730	br_table	areas/area_last_man_standing	last_man_standing.loc	medium	br_ stem; placed last man standing
+loc	40929	br_timber_scafoldedge	areas/area_last_man_standing	last_man_standing.loc	medium	br_ stem; placed last man standing
+loc	40931	br_timber_scafoldtall	areas/area_last_man_standing	last_man_standing.loc	medium	br_ stem; placed last man standing
+loc	40951	br_tree_dead_1x1	areas/area_last_man_standing	last_man_standing.loc	medium	br_ stem; placed last man standing
+loc	40950	br_tree_dead_2x2	areas/area_last_man_standing	last_man_standing.loc	medium	br_ stem; placed last man standing
+loc	40955	br_unicorn	areas/area_last_man_standing	last_man_standing.loc	medium	br_ stem; placed last man standing
+loc	29093	br_watchtower_ladder_top	areas/area_last_man_standing	last_man_standing.loc	medium	br_ stem; placed last man standing
+loc	40920	br_wood_fence	areas/area_last_man_standing	last_man_standing.loc	medium	br_ stem; placed last man standing
+loc	40923	br_wood_fence_l	areas/area_last_man_standing	last_man_standing.loc	medium	br_ stem; placed last man standing
+loc	40921	br_wood_fence_post	areas/area_last_man_standing	last_man_standing.loc	medium	br_ stem; placed last man standing
+loc	40922	br_wood_fence_r	areas/area_last_man_standing	last_man_standing.loc	medium	br_ stem; placed last man standing
+loc	22081	brain_balcony_flooring	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.loc	high	brain_ stem; placed harmony island
+loc	22085	brain_balcony_flooring_edge	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.loc	high	brain_ stem; placed harmony island
+loc	22086	brain_balcony_flooring_filler	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.loc	high	brain_ stem; placed harmony island
+loc	22082	brain_balcony_flooring_half	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.loc	high	brain_ stem; placed harmony island
+loc	22083	brain_balcony_flooring_quarter	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.loc	high	brain_ stem; placed harmony island
+loc	22084	brain_balcony_flooring_walls	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.loc	high	brain_ stem; placed harmony island
+loc	22483	brain_barrel_fuse_unlit	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.loc	high	brain_ stem; placed harmony island
+loc	22484	brain_barrel_fuse	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.loc	high	brain_ stem; placed harmony island
+loc	22079	brain_belltower_bell	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.loc	high	brain_ stem; placed harmony island
+loc	22080	brain_belltower_bell_floor	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.loc	high	brain_ stem; placed harmony island
+loc	22059	brain_belltower_lower_corner	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.loc	high	brain_ stem; placed harmony island
+loc	22060	brain_belltower_lower_corner_mirror	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.loc	high	brain_ stem; placed harmony island
+loc	22063	brain_belltower_lower_mid_supports	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.loc	high	brain_ stem; placed harmony island
+loc	22062	brain_belltower_lower_mid_windows	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.loc	high	brain_ stem; placed harmony island
+loc	22064	brain_belltower_lower_support	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.loc	high	brain_ stem; placed harmony island
+loc	22061	brain_belltower_lower_window	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.loc	high	brain_ stem; placed harmony island
+loc	22068	brain_belltower_roof_join_01	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.loc	high	brain_ stem; placed harmony island
+loc	22069	brain_belltower_roof_join_02	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.loc	high	brain_ stem; placed harmony island
+loc	22071	brain_belltower_roof_join_03	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.loc	high	brain_ stem; placed harmony island
+loc	22073	brain_belltower_roof_join_04	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.loc	high	brain_ stem; placed harmony island
+loc	22075	brain_belltower_roof_join_05	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.loc	high	brain_ stem; placed harmony island
+loc	22077	brain_belltower_roof_join_06	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.loc	high	brain_ stem; placed harmony island
+loc	22070	brain_belltower_roof_join_02_mirror	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.loc	high	brain_ stem; placed harmony island
+loc	22072	brain_belltower_roof_join_03_mirror	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.loc	high	brain_ stem; placed harmony island
+loc	22074	brain_belltower_roof_join_04_mirror	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.loc	high	brain_ stem; placed harmony island
+loc	22076	brain_belltower_roof_join_05_mirror	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.loc	high	brain_ stem; placed harmony island
+loc	22078	brain_belltower_roof_join_06_mirror	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.loc	high	brain_ stem; placed harmony island
+loc	22065	brain_belltower_upper	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.loc	high	brain_ stem; placed harmony island
+loc	22066	brain_belltower_upper_clock	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.loc	high	brain_ stem; placed harmony island
+varp	5136	varp_sailing_sidepanel_ammunition_count_7	sailing	sailing_interfaces.varp	high	sailing script; sidepanel varps
+loc	22067	brain_belltower_upper_corner	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.loc	high	brain_ stem; placed harmony island
+loc	22191	brain_boat_edge_01	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.loc	high	brain_ stem; placed harmony island
+loc	22192	brain_boat_edge_02	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.loc	high	brain_ stem; placed harmony island
+loc	22193	brain_boat_edge_03	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.loc	high	brain_ stem; placed harmony island
+loc	22194	brain_boat_edge_01_mirror	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.loc	high	brain_ stem; placed harmony island
+loc	22195	brain_boat_edge_02_mirror	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.loc	high	brain_ stem; placed harmony island
+loc	22196	brain_boat_edge_03_mirror	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.loc	high	brain_ stem; placed harmony island
+loc	22197	brain_boat_edge_corner	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.loc	high	brain_ stem; placed harmony island
+loc	22198	brain_boat_edge_corner_mirror	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.loc	high	brain_ stem; placed harmony island
+loc	22220	brain_boat_edge_floor	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.loc	high	brain_ stem; placed harmony island
+loc	22204	brain_boat_edge_front_1_a	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.loc	high	brain_ stem; placed harmony island
+loc	22207	brain_boat_edge_front_1_a_mirror	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.loc	high	brain_ stem; placed harmony island
+loc	22205	brain_boat_edge_front_2_a	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.loc	high	brain_ stem; placed harmony island
+loc	22208	brain_boat_edge_front_2_a_mirror	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.loc	high	brain_ stem; placed harmony island
+loc	22206	brain_boat_edge_front_2_b	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.loc	high	brain_ stem; placed harmony island
+loc	22209	brain_boat_edge_front_2_b_mirror	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.loc	high	brain_ stem; placed harmony island
+loc	22269	brain_boat_edge_front_front	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.loc	high	brain_ stem; placed harmony island
+loc	22199	brain_boat_edge_lean_01	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.loc	high	brain_ stem; placed harmony island
+loc	22200	brain_boat_edge_stairs	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.loc	high	brain_ stem; placed harmony island
+loc	22202	brain_boat_edge_stairs_01	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.loc	high	brain_ stem; placed harmony island
+loc	22203	brain_boat_edge_stairs_01_mirror	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.loc	high	brain_ stem; placed harmony island
+loc	22201	brain_boat_edge_stairs_mirror	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.loc	high	brain_ stem; placed harmony island
+loc	22218	brain_boat_floor_fix	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.loc	high	brain_ stem; placed harmony island
+loc	22219	brain_boat_floor_fix_mirror	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.loc	high	brain_ stem; placed harmony island
+loc	22224	brain_boat_front_mast_front	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.loc	high	brain_ stem; placed harmony island
+loc	22223	brain_boat_front_mast_rear	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.loc	high	brain_ stem; placed harmony island
+loc	22225	brain_boat_front_mast_sail	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.loc	high	brain_ stem; placed harmony island
+loc	22174	brain_boat_hull_01	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.loc	high	brain_ stem; placed harmony island
+loc	58062	pandemonium_door	doors	doors.loc	medium	follows owner doors; door script
+loc	22175	brain_boat_hull_02	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.loc	high	brain_ stem; placed harmony island
+loc	22178	brain_boat_hull_01_broken	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.loc	high	brain_ stem; placed harmony island
+loc	22176	brain_boat_hull_01_mirror	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.loc	high	brain_ stem; placed harmony island
+loc	22180	brain_boat_hull_01_top	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.loc	high	brain_ stem; placed harmony island
+loc	22179	brain_boat_hull_02_broken	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.loc	high	brain_ stem; placed harmony island
+loc	22177	brain_boat_hull_02_mirror	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.loc	high	brain_ stem; placed harmony island
+loc	22181	brain_boat_hull_02_top	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.loc	high	brain_ stem; placed harmony island
+loc	22186	brain_boat_hull_back_01	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.loc	high	brain_ stem; placed harmony island
+loc	22188	brain_boat_hull_back_02	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.loc	high	brain_ stem; placed harmony island
+loc	22190	brain_boat_hull_back_03	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.loc	high	brain_ stem; placed harmony island
+loc	22187	brain_boat_hull_back_01_mirror	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.loc	high	brain_ stem; placed harmony island
+loc	22189	brain_boat_hull_back_02_mirror	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.loc	high	brain_ stem; placed harmony island
+loc	22212	brain_boat_hull_floor_01	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.loc	high	brain_ stem; placed harmony island
+loc	22213	brain_boat_hull_floor_01_mirror	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.loc	high	brain_ stem; placed harmony island
+loc	22210	brain_boat_hull_floor_edge	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.loc	high	brain_ stem; placed harmony island
+loc	22211	brain_boat_hull_floor_edge_mirror	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.loc	high	brain_ stem; placed harmony island
+loc	22215	brain_boat_hull_floor_edge_top	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.loc	high	brain_ stem; placed harmony island
+loc	22216	brain_boat_hull_floor_edge_top_mirror	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.loc	high	brain_ stem; placed harmony island
+loc	22214	brain_boat_hull_floor_mid	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.loc	high	brain_ stem; placed harmony island
+loc	22217	brain_boat_hull_floor_mid_top	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.loc	high	brain_ stem; placed harmony island
+loc	22255	brain_boat_hull_front_1_a	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.loc	high	brain_ stem; placed harmony island
+loc	22262	brain_boat_hull_front_1_a_mirror	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.loc	high	brain_ stem; placed harmony island
+loc	22256	brain_boat_hull_front_1_b	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.loc	high	brain_ stem; placed harmony island
+loc	22263	brain_boat_hull_front_1_b_mirror	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.loc	high	brain_ stem; placed harmony island
+loc	22257	brain_boat_hull_front_2_a	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.loc	high	brain_ stem; placed harmony island
+loc	22264	brain_boat_hull_front_2_a_mirror	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.loc	high	brain_ stem; placed harmony island
+loc	22258	brain_boat_hull_front_2_b	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.loc	high	brain_ stem; placed harmony island
+loc	22265	brain_boat_hull_front_2_b_mirror	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.loc	high	brain_ stem; placed harmony island
+loc	22259	brain_boat_hull_front_3_a	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.loc	high	brain_ stem; placed harmony island
+loc	22266	brain_boat_hull_front_3_a_mirror	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.loc	high	brain_ stem; placed harmony island
+loc	22260	brain_boat_hull_front_3_b	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.loc	high	brain_ stem; placed harmony island
+loc	22267	brain_boat_hull_front_3_b_mirror	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.loc	high	brain_ stem; placed harmony island
+loc	22261	brain_boat_hull_front_4_b	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.loc	high	brain_ stem; placed harmony island
+loc	22268	brain_boat_hull_front_front	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.loc	high	brain_ stem; placed harmony island
+loc	22182	brain_boat_hull_noarch	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.loc	high	brain_ stem; placed harmony island
+loc	22183	brain_boat_hull_noarch_mirror	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.loc	high	brain_ stem; placed harmony island
+loc	22184	brain_boat_hull_rear_corner	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.loc	high	brain_ stem; placed harmony island
+loc	22185	brain_boat_hull_rear_corner_mirror	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.loc	high	brain_ stem; placed harmony island
+loc	22278	brain_boat_loc_barrel	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.loc	high	brain_ stem; placed harmony island
+loc	22280	brain_boat_loc_barrel_stacked	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.loc	high	brain_ stem; placed harmony island
+loc	22279	brain_boat_loc_barrel_tap	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.loc	high	brain_ stem; placed harmony island
+loc	22273	brain_boat_loc_cannon_broken	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.loc	high	brain_ stem; placed harmony island
+loc	22277	brain_boat_loc_crate	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.loc	high	brain_ stem; placed harmony island
+loc	22276	brain_boat_loc_hull_mast	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.loc	high	brain_ stem; placed harmony island
+loc	22270	brain_boat_loc_steering_wheel	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.loc	high	brain_ stem; placed harmony island
+loc	22299	brain_boat_locker_open	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.loc	high	brain_ stem; placed harmony island
+loc	22221	brain_boat_mast_01_bottom	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.loc	high	brain_ stem; placed harmony island
+loc	58209	brain_boat_mast_01_bottom_galleon	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.loc	high	brain_ stem; placed harmony island
+loc	22222	brain_boat_mast_01_top	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.loc	high	brain_ stem; placed harmony island
+loc	58210	brain_boat_mast_01_top_galleon	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.loc	high	brain_ stem; placed harmony island
+loc	22281	brain_boat_room_01	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.loc	high	brain_ stem; placed harmony island
+loc	22282	brain_boat_room_02	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.loc	high	brain_ stem; placed harmony island
+loc	22284	brain_boat_room_03	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.loc	high	brain_ stem; placed harmony island
+loc	22286	brain_boat_room_04	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.loc	high	brain_ stem; placed harmony island
+loc	22288	brain_boat_room_05	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.loc	high	brain_ stem; placed harmony island
+loc	22290	brain_boat_room_06	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.loc	high	brain_ stem; placed harmony island
+loc	22292	brain_boat_room_07	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.loc	high	brain_ stem; placed harmony island
+loc	22294	brain_boat_room_08	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.loc	high	brain_ stem; placed harmony island
+loc	22296	brain_boat_room_09	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.loc	high	brain_ stem; placed harmony island
+loc	22283	brain_boat_room_02_mirror	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.loc	high	brain_ stem; placed harmony island
+obj	1281	steel_sword	skill_combat	melee/swords.obj	high	lostcity name match swords.obj
+loc	22285	brain_boat_room_03_mirror	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.loc	high	brain_ stem; placed harmony island
+loc	22287	brain_boat_room_04_mirror	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.loc	high	brain_ stem; placed harmony island
+loc	22289	brain_boat_room_05_mirror	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.loc	high	brain_ stem; placed harmony island
+loc	22291	brain_boat_room_06_mirror	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.loc	high	brain_ stem; placed harmony island
+loc	22293	brain_boat_room_07_mirror	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.loc	high	brain_ stem; placed harmony island
+loc	22295	brain_boat_room_08_mirror	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.loc	high	brain_ stem; placed harmony island
+loc	22297	brain_boat_room_top	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.loc	high	brain_ stem; placed harmony island
+loc	22251	brain_boat_stairs_floor	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.loc	high	brain_ stem; placed harmony island
+loc	22226	brain_boat_upperfloor	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.loc	high	brain_ stem; placed harmony island
+loc	22240	brain_boat_upperfloor_back_01	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.loc	high	brain_ stem; placed harmony island
+loc	22242	brain_boat_upperfloor_back_02	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.loc	high	brain_ stem; placed harmony island
+loc	22241	brain_boat_upperfloor_back_01_mirror	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.loc	high	brain_ stem; placed harmony island
+loc	22228	brain_boat_upperfloor_corner	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.loc	high	brain_ stem; placed harmony island
+loc	22229	brain_boat_upperfloor_corner_mirror	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.loc	high	brain_ stem; placed harmony island
+loc	22227	brain_boat_upperfloor_mirror	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.loc	high	brain_ stem; placed harmony island
+loc	22230	brain_boat_upperfloor_nowindow	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.loc	high	brain_ stem; placed harmony island
+loc	22231	brain_boat_upperfloor_nowindow_mirror	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.loc	high	brain_ stem; placed harmony island
+loc	22236	brain_boat_upperfloor_onewindow	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.loc	high	brain_ stem; placed harmony island
+loc	22237	brain_boat_upperfloor_onewindow_mirror	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.loc	high	brain_ stem; placed harmony island
+loc	22232	brain_boat_upperfloor_outside_corner_01	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.loc	high	brain_ stem; placed harmony island
+loc	22233	brain_boat_upperfloor_outside_corner_02	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.loc	high	brain_ stem; placed harmony island
+loc	22234	brain_boat_upperfloor_outside_corner_01_mirror	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.loc	high	brain_ stem; placed harmony island
+loc	22235	brain_boat_upperfloor_outside_corner_02_mirror	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.loc	high	brain_ stem; placed harmony island
+loc	22238	brain_boat_upperfloor_rear_corner	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.loc	high	brain_ stem; placed harmony island
+loc	22239	brain_boat_upperfloor_rear_corner_mirror	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.loc	high	brain_ stem; placed harmony island
+loc	53221	brain_boat_upperfloor_stairs_mid_02_inactive	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.loc	high	brain_ stem; placed harmony island
+loc	22246	brain_boat_upperfloor_stairs_side_01_mirror	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.loc	high	brain_ stem; placed harmony island
+loc	53219	brain_boat_upperfloor_stairs_side_02_inactive	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.loc	high	brain_ stem; placed harmony island
+loc	53220	brain_boat_upperfloor_stairs_side_02_mirror_inactive	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.loc	high	brain_ stem; placed harmony island
+loc	22243	brain_boat_upperfloor_top_01	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.loc	high	brain_ stem; placed harmony island
+loc	32321	ds2_boat_kand_agility_climb	quests/quest_dragonslayer2	dragonslayer2.loc	medium	ds2 stem; rope ladder
+loc	22244	brain_boat_upperfloor_top_02	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.loc	high	brain_ stem; placed harmony island
+loc	22477	brain_collapsed_mon_door	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.loc	high	brain_ stem; placed harmony island
+loc	22478	brain_collapsed_mon_door_corner_1	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.loc	high	brain_ stem; placed harmony island
+loc	22479	brain_collapsed_mon_door_corner_2	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.loc	high	brain_ stem; placed harmony island
+loc	22109	brain_collapsed_mon_entrance_corner_1	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.loc	high	brain_ stem; placed harmony island
+loc	22110	brain_collapsed_mon_entrance_corner_2	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.loc	high	brain_ stem; placed harmony island
+loc	22455	brain_crate_no_top_cats	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.loc	high	brain_ stem; placed harmony island
+loc	22303	brain_farm_fencing	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.loc	high	brain_ stem; placed harmony island
+loc	22304	brain_farm_gardeningpatch_border	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.loc	high	brain_ stem; placed harmony island
+loc	22385	brain_granary_roof_1	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.loc	high	brain_ stem; placed harmony island
+loc	22386	brain_granary_roof_2	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.loc	high	brain_ stem; placed harmony island
+loc	22387	brain_granary_roof_3	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.loc	high	brain_ stem; placed harmony island
+loc	22388	brain_granary_roof_4	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.loc	high	brain_ stem; placed harmony island
+loc	22389	brain_granary_roof_5	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.loc	high	brain_ stem; placed harmony island
+loc	22390	brain_granary_roof_6	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.loc	high	brain_ stem; placed harmony island
+loc	22391	brain_granary_roof_7	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.loc	high	brain_ stem; placed harmony island
+loc	22383	brain_granary_roof_wall	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.loc	high	brain_ stem; placed harmony island
+loc	22384	brain_granary_roof_wall_2	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.loc	high	brain_ stem; placed harmony island

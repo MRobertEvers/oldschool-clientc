@@ -24,7 +24,7 @@ python3 tools/quest_gate/new_quest.py <test_id>
 # Run: first time or after a C change; --no-build for Lua-only iteration
 # (always pass it -- trap 9); --all --no-build --no-publish for every
 # quest without touching OSRS-Content's copy (a seam pass's regression runs too:
-# without it a green run republishes selftest/quests/<dir>/play, vm-b1-seam3 (d)):
+# without it a green run republishes selftest/osrs243/quests/<dir>/play, vm-b1-seam3 (d)):
 python3 tools/quest_gate/run.py <quest>
 python3 tools/quest_gate/gate.py <quest>   # the verdict; read this, not run.py's exit code
 # Report back (status is one of todo green blocked content_bug):
@@ -76,10 +76,10 @@ so; it is for an owner shell or a harness that launches `run.py` itself (a subag
 share no environment, so the workflow prompts carry `--no-publish` on every command line).
 
 To show a content seam's behaviour BEFORE the fix without touching the shared pack, compile a
-scratch pack (seam-facts: Seam pass matthew-mbp-m4-b58-seam1 (i)): copy `server/scripts` without
-`build*/` and `selftest/` into `<scratch>/server/scripts`, symlink every other entry of
+scratch pack (seam-facts: Seam pass matthew-mbp-m4-b58-seam1 (i)): copy `scripts` without
+`build*/` and `selftest/` into `<scratch>/scripts`, symlink every other entry of
 `osrs-content` beside it, put the HEAD copy of the file there, and run
-`src/build_opt/sscompile --src <scratch>/server/scripts --content-root <scratch> --out <pack>`.
+`src/build_opt/sscompile --src <scratch>/scripts --content-root <scratch> --out <pack>`.
 `--content-root` must be the scratch root, not the real tree (the lane-gated rs2012 files fail to
 compile against the real one). Then run with `TORIRSSERVER_SCRIPTS=<pack>
 TORIRSSERVER_ALLOW_STALE_SCRIPTS=1`. The same env runs the server selftest
@@ -266,9 +266,9 @@ green; the fixer's skip-off suite was 1,318 s wall at four at a time (client sum
 Sailing saves least: a hull in the scene draws every frame.
 
 A content fix in a file outside your seam can be proved without touching the shared tree
-(matthew-mbp-m4-b49-seam1, Troll Romance's caves): copy `server/scripts` (without `png`, `bmp` and
+(matthew-mbp-m4-b49-seam1, Troll Romance's caves): copy `scripts` (without `png`, `bmp` and
 `build*`) under a mirror root that symlinks every other content entry, edit the copy, run
-`sscompile --src <mirror>/server/scripts --out <mirror>/server/scripts/build` with the mirror as the
+`sscompile --src <mirror>/scripts --out <mirror>/build/scripts/osrs243` with the mirror as the
 content root (the shared root makes the lane dirs compile as base and fail), then
 `TORIRSSERVER_SCRIPTS=<that build> python3 tools/quest_gate/run.py ...`; `client.log` names the pack
 it loaded. Build a control pack without the edit too: before 12/6, after 18/18, control 12/6 is what

@@ -1,7 +1,7 @@
 # Biohazard modernization audit
 
 > **Layout note (2026-12-15).** Parts of this page predate the current content layout: every
-> record is now authored whole in one home under `server/scripts/<rev>/<area or feature>/configs/`,
+> record is now authored whole in one home under `scripts/<area or feature>/<rev>/`,
 > named by `pack/<world>/<type>.packsources` (docs/PACK_REVCONFIG.md, "The content layout as it is").
 > Where it names a `configs/<rev>/all.<type>` export, a `*.generated.<type>` layer or a tracked
 > `_unpack`, read the record in its home; a server-only param is a `server_param=` line.
@@ -143,7 +143,7 @@ Paths below are relative to `OSRS-Content/osrs-content/`.
 
 | Path | Present responsibility | Audit result |
 | --- | --- | --- |
-| `server/scripts/osrs243/quests/quest_biohazard/configs/quest_biohazard.constant` | Errand bits and wall destinations | Constants exist; primary constants are misleadingly owned by Combat Training Camp |
+| `scripts/quests/quest_biohazard/osrs243/quest_biohazard.constant` | Errand bits and wall destinations | Constants exist; primary constants are misleadingly owned by Combat Training Camp |
 | `configs/quest_biohazard.varp` | Permanent `%bioerrand` carrier | Present, but has no completion/cheat reset policy |
 | `scripts/biohazard_journal.rs2` | Dynamic journal | Covers the main ladder but cannot expose broken interaction leaves, equipment, exact item recovery, or side bits |
 | `scripts/jerico.rs2` | Jerico route and guidance | Broad phase progression exists; dialogue is abbreviated |
@@ -163,19 +163,19 @@ OSRS behavior.
 | Path / subsystem | Relationship | Audit result / required ownership |
 | --- | --- | --- |
 | `configs/osrs243/all.dbrow` | Quest metadata | ID/reward/end state are sound; requirement row is corrupt |
-| `areas/area_combat_training/configs/combat_training.{constant,varp}` | `%biohazard` and primary constants | Correct values, wrong ownership boundary; move or clearly centralize without duplicating symbols |
-| `areas/area_ardougne_east/scripts/elena.rs2` | Start, distillator exchange/recovery, Guidor report | No explicit prerequisite gate; four-item handoff advances with partial grants and uses an incorrect free-space test |
-| `areas/area_ardougne_east/scripts/king_lathas.rs2` | Finale, reward, Underground Pass and other quest dispatch | Finale exists but completion queue is unguarded; Dragon Slayer II, Making History, SOTE, Regicide, and Underground Pass priority needs matrix tests |
-| `areas/area_ardougne_west/scripts/mourner.rs2` | Sick Mourner combat/key | Death callback grants a key without quest-state ownership; full inventory can lose the drop |
-| `areas/area_ardougne_west/scripts/doors.rs2` | West gate and HQ disguise rules | Completion gate exists; gown must remain equipped while infiltrating |
-| `areas/area_varrock/scripts/east_gate.rs2` | Chemical inspection | Entry confiscation exists; exit warning/confirmation is absent and nearby-NPC lookup can make enforcement bypassable |
-| `quests/quest_eaglepeak/scripts/asyff.rs2` | Fancy-clothes shop and Eagle's Peak | No Biohazard subject or free priest outfit despite the native bit and current reference |
-| `skill_magic/scripts/spells/arceuus_teleport.rs2` | West Ardougne spell | Direct dispatch has no Biohazard completion gate |
-| `skill_magic/scripts/spells/teleport_tablet.rs2` | West Ardougne tablet | Direct dispatch has no Biohazard completion gate |
-| `areas/area_combat_training/scripts/combat_training_camp.rs2` | Reward gate and six Attack dummies | Access is gated at 16 and six 50-XP dummy hits are modeled; retain and regression-test |
-| `quests/quest_upass/scripts/upass_entrance.rs2` | Downstream dependency | Correctly blocks before Biohazard 16 |
-| `interface_questjournal/scripts/quest_journal.rs2` | Journal dispatcher | Correctly dispatches to `~biohazard_journal` |
-| `quests/scripts/quest_cheat.rs2` | Completion/test adapter | No Biohazard arm exists |
+| `areas/area_combat_training/osrs243/combat_training.{constant,varp}` | `%biohazard` and primary constants | Correct values, wrong ownership boundary; move or clearly centralize without duplicating symbols |
+| `areas/area_ardougne_east/osrs243/elena.rs2` | Start, distillator exchange/recovery, Guidor report | No explicit prerequisite gate; four-item handoff advances with partial grants and uses an incorrect free-space test |
+| `areas/area_ardougne_east/osrs243/king_lathas.rs2` | Finale, reward, Underground Pass and other quest dispatch | Finale exists but completion queue is unguarded; Dragon Slayer II, Making History, SOTE, Regicide, and Underground Pass priority needs matrix tests |
+| `areas/area_ardougne_west/osrs243/mourner.rs2` | Sick Mourner combat/key | Death callback grants a key without quest-state ownership; full inventory can lose the drop |
+| `areas/area_ardougne_west/osrs243/doors.rs2` | West gate and HQ disguise rules | Completion gate exists; gown must remain equipped while infiltrating |
+| `areas/area_varrock/osrs243/east_gate.rs2` | Chemical inspection | Entry confiscation exists; exit warning/confirmation is absent and nearby-NPC lookup can make enforcement bypassable |
+| `quests/quest_eaglepeak/osrs243/asyff.rs2` | Fancy-clothes shop and Eagle's Peak | No Biohazard subject or free priest outfit despite the native bit and current reference |
+| `skill_magic/osrs243/spells/arceuus_teleport.rs2` | West Ardougne spell | Direct dispatch has no Biohazard completion gate |
+| `skill_magic/osrs243/spells/teleport_tablet.rs2` | West Ardougne tablet | Direct dispatch has no Biohazard completion gate |
+| `areas/area_combat_training/osrs243/combat_training_camp.rs2` | Reward gate and six Attack dummies | Access is gated at 16 and six 50-XP dummy hits are modeled; retain and regression-test |
+| `quests/quest_upass/osrs243/upass_entrance.rs2` | Downstream dependency | Correctly blocks before Biohazard 16 |
+| `interface_questjournal/osrs243/quest_journal.rs2` | Journal dispatcher | Correctly dispatches to `~biohazard_journal` |
+| `quests/osrs243/quest_cheat.rs2` | Completion/test adapter | No Biohazard arm exists |
 | Map spawns and multivar loc/NPC configs | Elena, Jerico, Omart/Kilron, mourners, Chemist/helpers, Guidor/Julie, Asyff, King | All critical public actors exist; interactive leaves and exact crate identity must be validated, not inferred from wrapper names |
 
 Biohazard also shares Elena with Mourning's End Part I, Asyff with Eagle's
@@ -501,7 +501,7 @@ PASS biohazard postquest_elena trigger=opnpc1,elena2 biohazard=16
 PASS biohazard cleanup trigger=WorldNpcFree spawns reaped
 ```
 
-Gate D BMPs (`OSRS-Content/osrs-content/server/scripts/osrs243/selftest/quests/quest_biohazard/scenes/`, 13 unique MD5s):
+Gate D BMPs (`OSRS-Content/osrs-content/selftest/osrs243/quests/quest_biohazard/scenes/`, 13 unique MD5s):
 
 - `01_talk_elena.png`
 - `02_choice_accept.png`

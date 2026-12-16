@@ -1,235 +1,235 @@
 type	id	name	home_folder	home_file	confidence	reason
-npc	737	feud_arabian_guard2_2	quests/quest_thefeud	configs/thefeud.npc	high	stem feud; script thefeud; pollnivneach
-npc	1976	feud_arabian_guard2_multi	quests/quest_thefeud	configs/thefeud.npc	high	stem feud; script thefeud; pollnivneach
-npc	1975	feud_arabian_guard_multi	quests/quest_thefeud	configs/thefeud.npc	high	stem feud; script thefeud; pollnivneach
-npc	6135	feud_black_jack_seller_multi	quests/quest_thefeud	configs/thefeud.npc	high	stem feud; script thefeud; pollnivneach
-npc	3543	feud_camel	quests/quest_thefeud	configs/thefeud.npc	high	stem feud; script thefeud; pollnivneach
-npc	3545	feud_charmers_snake	quests/quest_thefeud	configs/thefeud.npc	high	stem feud; script thefeud; pollnivneach
-npc	15085	0_32_57_lanternfish	skill_fishing	configs/fishing.npc	medium	fishing spot/cormorant; skill fishing
-npc	12084	feud_desert_snake_outside	quests/quest_thefeud	configs/thefeud.npc	high	stem feud; script thefeud; pollnivneach
-npc	3534	feud_drunken_ali	quests/quest_thefeud	configs/thefeud.npc	high	stem feud; script thefeud; pollnivneach
-npc	3442	feud_dye_lady	quests/quest_thefeud	configs/thefeud.npc	high	stem feud; script thefeud; pollnivneach
-npc	3549	feud_egyptian_doorman_1	quests/quest_thefeud	configs/thefeud.npc	high	stem feud; script thefeud; pollnivneach
-npc	6138	feud_egyptian_doorman_multi	quests/quest_thefeud	configs/thefeud.npc	high	stem feud; script thefeud; pollnivneach
-npc	3548	feud_egyptian_minder	quests/quest_thefeud	configs/thefeud.npc	high	stem feud; script thefeud; pollnivneach
-npc	3541	feud_hag	quests/quest_thefeud	configs/thefeud.npc	high	stem feud; script thefeud; pollnivneach
-npc	3542	feud_snakecharmer	quests/quest_thefeud	configs/thefeud.npc	high	stem feud; script thefeud; pollnivneach
-npc	3539	feud_street_urchin	quests/quest_thefeud	configs/thefeud.npc	high	stem feud; script thefeud; pollnivneach
-npc	3552	feud_villager_1_1	quests/quest_thefeud	configs/thefeud.npc	high	stem feud; script thefeud; pollnivneach
-npc	3553	feud_villager_1_2	quests/quest_thefeud	configs/thefeud.npc	high	stem feud; script thefeud; pollnivneach
-npc	3554	feud_villager_1_3	quests/quest_thefeud	configs/thefeud.npc	high	stem feud; script thefeud; pollnivneach
-npc	3555	feud_villager_2_1	quests/quest_thefeud	configs/thefeud.npc	high	stem feud; script thefeud; pollnivneach
-npc	3556	feud_villager_2_2	quests/quest_thefeud	configs/thefeud.npc	high	stem feud; script thefeud; pollnivneach
-npc	3557	feud_villager_2_3	quests/quest_thefeud	configs/thefeud.npc	high	stem feud; script thefeud; pollnivneach
-npc	3558	feud_villager_3_1	quests/quest_thefeud	configs/thefeud.npc	high	stem feud; script thefeud; pollnivneach
-npc	3559	feud_villager_3_2	quests/quest_thefeud	configs/thefeud.npc	high	stem feud; script thefeud; pollnivneach
-npc	3560	feud_villager_3_3	quests/quest_thefeud	configs/thefeud.npc	high	stem feud; script thefeud; pollnivneach
-npc	6139	feud_villager_multi_1	quests/quest_thefeud	configs/thefeud.npc	high	stem feud; script thefeud; pollnivneach
-npc	6140	feud_villager_multi_2	quests/quest_thefeud	configs/thefeud.npc	high	stem feud; script thefeud; pollnivneach
-npc	6141	feud_villager_multi_3	quests/quest_thefeud	configs/thefeud.npc	high	stem feud; script thefeud; pollnivneach
-npc	4054	fever_banker_01	quests/quest_cabinfever	configs/cabinfever.npc	high	stem fever; cabin fever cast
-npc	4055	fever_banker_02	quests/quest_cabinfever	configs/cabinfever.npc	high	stem fever; cabin fever cast
-npc	4022	fever_dodgy_mike	quests/quest_cabinfever	configs/cabinfever.npc	high	stem fever; cabin fever cast
-npc	4015	fever_harmless_teach	quests/quest_cabinfever	configs/cabinfever.npc	high	stem fever; cabin fever cast
-npc	4019	fever_harpoon_joe	quests/quest_cabinfever	configs/cabinfever.npc	high	stem fever; cabin fever cast
-npc	4020	fever_mama_la_fiette	quests/quest_cabinfever	configs/cabinfever.npc	high	stem fever; cabin fever cast
-npc	4043	fever_pirate_enemy_01	quests/quest_cabinfever	configs/cabinfever.npc	high	stem fever; cabin fever cast
-npc	4044	fever_pirate_enemy_02	quests/quest_cabinfever	configs/cabinfever.npc	high	stem fever; cabin fever cast
-npc	4045	fever_pirate_enemy_03	quests/quest_cabinfever	configs/cabinfever.npc	high	stem fever; cabin fever cast
-npc	4046	fever_pirate_enemy_04	quests/quest_cabinfever	configs/cabinfever.npc	high	stem fever; cabin fever cast
-npc	4047	fever_pirate_enemy_05	quests/quest_cabinfever	configs/cabinfever.npc	high	stem fever; cabin fever cast
-npc	4048	fever_pirate_enemy_06	quests/quest_cabinfever	configs/cabinfever.npc	high	stem fever; cabin fever cast
-npc	16665	tfa_jelly_boss	areas/area_guthixian_archive	configs/tfa_atrium.npc	medium	stem tfa; single script folder
-npc	4049	fever_pirate_enemy_07	quests/quest_cabinfever	configs/cabinfever.npc	high	stem fever; cabin fever cast
-npc	4050	fever_pirate_enemy_08	quests/quest_cabinfever	configs/cabinfever.npc	high	stem fever; cabin fever cast
-npc	4051	fever_pirate_enemy_09	quests/quest_cabinfever	configs/cabinfever.npc	high	stem fever; cabin fever cast
-npc	4052	fever_pirate_enemy_10	quests/quest_cabinfever	configs/cabinfever.npc	high	stem fever; cabin fever cast
-npc	4025	fever_pirate_island_03	quests/quest_cabinfever	configs/cabinfever.npc	high	stem fever; cabin fever cast
-npc	4026	fever_pirate_island_04	quests/quest_cabinfever	configs/cabinfever.npc	high	stem fever; cabin fever cast
-npc	4030	fever_pirate_island_08	quests/quest_cabinfever	configs/cabinfever.npc	high	stem fever; cabin fever cast
-npc	4053	fever_seagull	quests/quest_cabinfever	configs/cabinfever.npc	high	stem fever; cabin fever cast
+npc	737	feud_arabian_guard2_2	quests/quest_thefeud	thefeud.npc	high	stem feud; script thefeud; pollnivneach
+npc	1976	feud_arabian_guard2_multi	quests/quest_thefeud	thefeud.npc	high	stem feud; script thefeud; pollnivneach
+npc	1975	feud_arabian_guard_multi	quests/quest_thefeud	thefeud.npc	high	stem feud; script thefeud; pollnivneach
+npc	6135	feud_black_jack_seller_multi	quests/quest_thefeud	thefeud.npc	high	stem feud; script thefeud; pollnivneach
+npc	3543	feud_camel	quests/quest_thefeud	thefeud.npc	high	stem feud; script thefeud; pollnivneach
+npc	3545	feud_charmers_snake	quests/quest_thefeud	thefeud.npc	high	stem feud; script thefeud; pollnivneach
+npc	15085	0_32_57_lanternfish	skill_fishing	fishing.npc	medium	fishing spot/cormorant; skill fishing
+npc	12084	feud_desert_snake_outside	quests/quest_thefeud	thefeud.npc	high	stem feud; script thefeud; pollnivneach
+npc	3534	feud_drunken_ali	quests/quest_thefeud	thefeud.npc	high	stem feud; script thefeud; pollnivneach
+npc	3442	feud_dye_lady	quests/quest_thefeud	thefeud.npc	high	stem feud; script thefeud; pollnivneach
+npc	3549	feud_egyptian_doorman_1	quests/quest_thefeud	thefeud.npc	high	stem feud; script thefeud; pollnivneach
+npc	6138	feud_egyptian_doorman_multi	quests/quest_thefeud	thefeud.npc	high	stem feud; script thefeud; pollnivneach
+npc	3548	feud_egyptian_minder	quests/quest_thefeud	thefeud.npc	high	stem feud; script thefeud; pollnivneach
+npc	3541	feud_hag	quests/quest_thefeud	thefeud.npc	high	stem feud; script thefeud; pollnivneach
+npc	3542	feud_snakecharmer	quests/quest_thefeud	thefeud.npc	high	stem feud; script thefeud; pollnivneach
+npc	3539	feud_street_urchin	quests/quest_thefeud	thefeud.npc	high	stem feud; script thefeud; pollnivneach
+npc	3552	feud_villager_1_1	quests/quest_thefeud	thefeud.npc	high	stem feud; script thefeud; pollnivneach
+npc	3553	feud_villager_1_2	quests/quest_thefeud	thefeud.npc	high	stem feud; script thefeud; pollnivneach
+npc	3554	feud_villager_1_3	quests/quest_thefeud	thefeud.npc	high	stem feud; script thefeud; pollnivneach
+npc	3555	feud_villager_2_1	quests/quest_thefeud	thefeud.npc	high	stem feud; script thefeud; pollnivneach
+npc	3556	feud_villager_2_2	quests/quest_thefeud	thefeud.npc	high	stem feud; script thefeud; pollnivneach
+npc	3557	feud_villager_2_3	quests/quest_thefeud	thefeud.npc	high	stem feud; script thefeud; pollnivneach
+npc	3558	feud_villager_3_1	quests/quest_thefeud	thefeud.npc	high	stem feud; script thefeud; pollnivneach
+npc	3559	feud_villager_3_2	quests/quest_thefeud	thefeud.npc	high	stem feud; script thefeud; pollnivneach
+npc	3560	feud_villager_3_3	quests/quest_thefeud	thefeud.npc	high	stem feud; script thefeud; pollnivneach
+npc	6139	feud_villager_multi_1	quests/quest_thefeud	thefeud.npc	high	stem feud; script thefeud; pollnivneach
+npc	6140	feud_villager_multi_2	quests/quest_thefeud	thefeud.npc	high	stem feud; script thefeud; pollnivneach
+npc	6141	feud_villager_multi_3	quests/quest_thefeud	thefeud.npc	high	stem feud; script thefeud; pollnivneach
+npc	4054	fever_banker_01	quests/quest_cabinfever	cabinfever.npc	high	stem fever; cabin fever cast
+npc	4055	fever_banker_02	quests/quest_cabinfever	cabinfever.npc	high	stem fever; cabin fever cast
+npc	4022	fever_dodgy_mike	quests/quest_cabinfever	cabinfever.npc	high	stem fever; cabin fever cast
+npc	4015	fever_harmless_teach	quests/quest_cabinfever	cabinfever.npc	high	stem fever; cabin fever cast
+npc	4019	fever_harpoon_joe	quests/quest_cabinfever	cabinfever.npc	high	stem fever; cabin fever cast
+npc	4020	fever_mama_la_fiette	quests/quest_cabinfever	cabinfever.npc	high	stem fever; cabin fever cast
+npc	4043	fever_pirate_enemy_01	quests/quest_cabinfever	cabinfever.npc	high	stem fever; cabin fever cast
+npc	4044	fever_pirate_enemy_02	quests/quest_cabinfever	cabinfever.npc	high	stem fever; cabin fever cast
+npc	4045	fever_pirate_enemy_03	quests/quest_cabinfever	cabinfever.npc	high	stem fever; cabin fever cast
+npc	4046	fever_pirate_enemy_04	quests/quest_cabinfever	cabinfever.npc	high	stem fever; cabin fever cast
+npc	4047	fever_pirate_enemy_05	quests/quest_cabinfever	cabinfever.npc	high	stem fever; cabin fever cast
+npc	4048	fever_pirate_enemy_06	quests/quest_cabinfever	cabinfever.npc	high	stem fever; cabin fever cast
+npc	16665	tfa_jelly_boss	areas/area_guthixian_archive	tfa_atrium.npc	medium	stem tfa; single script folder
+npc	4049	fever_pirate_enemy_07	quests/quest_cabinfever	cabinfever.npc	high	stem fever; cabin fever cast
+npc	4050	fever_pirate_enemy_08	quests/quest_cabinfever	cabinfever.npc	high	stem fever; cabin fever cast
+npc	4051	fever_pirate_enemy_09	quests/quest_cabinfever	cabinfever.npc	high	stem fever; cabin fever cast
+npc	4052	fever_pirate_enemy_10	quests/quest_cabinfever	cabinfever.npc	high	stem fever; cabin fever cast
+npc	4025	fever_pirate_island_03	quests/quest_cabinfever	cabinfever.npc	high	stem fever; cabin fever cast
+npc	4026	fever_pirate_island_04	quests/quest_cabinfever	cabinfever.npc	high	stem fever; cabin fever cast
+npc	4030	fever_pirate_island_08	quests/quest_cabinfever	cabinfever.npc	high	stem fever; cabin fever cast
+npc	4053	fever_seagull	quests/quest_cabinfever	cabinfever.npc	high	stem fever; cabin fever cast
 npc	7480	fh_rakkar	stay	-	medium	
-npc	944	filliman_tarlock_ns	quests/quest_druidspirit	configs/quest_druidspirit.npc	high	lostcity druidspirit; scripts
-npc	3960	fionella	areas/area_ardougne_east	configs/ardougne_east.npc	medium	lostcity ardougne east; legends guild
+npc	944	filliman_tarlock_ns	quests/quest_druidspirit	quest_druidspirit.npc	high	lostcity druidspirit; scripts
+npc	3960	fionella	areas/area_ardougne_east	ardougne_east.npc	medium	lostcity ardougne east; legends guild
 npc	1556	fire_wizard	stay	-	medium	generic wizard; no home evidence
-npc	2078	firegiant	npc	configs/npc.npc	low	generic giant; many areas
-npc	2079	firegiant2	npc	configs/npc.npc	low	generic giant; many areas
-npc	2080	firegiant3	npc	configs/npc.npc	low	generic giant; many areas
-npc	2075	firegiant_big	npc	configs/npc.npc	low	generic giant; many areas
-npc	2076	firegiant_big2	npc	configs/npc.npc	low	generic giant; many areas
-npc	2077	firegiant_big3	npc	configs/npc.npc	low	generic giant; many areas
-npc	2081	firegiant_strongholdcave_1	npc	configs/npc.npc	low	generic giant; many areas
-npc	2082	firegiant_strongholdcave_2	npc	configs/npc.npc	low	generic giant; many areas
-npc	2083	firegiant_strongholdcave_3	npc	configs/npc.npc	low	generic giant; many areas
-npc	8684	fishguildshop	skill_fishing	configs/fishing.npc	high	lostcity skill_fishing; fishing guild
-npc	8522	fishing_cormorant_on_perch	skill_fishing	configs/fishing.npc	medium	fishing spot/cormorant; skill fishing
-npc	8128	flashback_aivas	quests/quest_dragonslayer2	configs/dragonslayer2.npc	medium	stem flashback; dragon slayer 2 cast
-npc	8126	flashback_camorra	quests/quest_dragonslayer2	configs/dragonslayer2.npc	medium	stem flashback; dragon slayer 2 cast
-npc	8125	flashback_dragonkin	quests/quest_dragonslayer2	configs/dragonslayer2.npc	medium	stem flashback; dragon slayer 2 cast
-npc	8130	flashback_odysseus	quests/quest_dragonslayer2	configs/dragonslayer2.npc	medium	stem flashback; dragon slayer 2 cast
-npc	8129	flashback_robert	quests/quest_dragonslayer2	configs/dragonslayer2.npc	medium	stem flashback; dragon slayer 2 cast
-npc	8127	flashback_tristan	quests/quest_dragonslayer2	configs/dragonslayer2.npc	medium	stem flashback; dragon slayer 2 cast
-npc	1319	flyinghorse_bartender	areas/area_burthorpe	configs/burthorpe.npc	medium	stem flyinghorse; burthorpe shop
-npc	5896	flynn	areas/area_falador	configs/falador.npc	medium	scripts falador; mace market
-npc	2852	flytrap	areas/area_brimhaven	configs/brimhaven.npc	medium	placed brimhaven; loc flytrap2
-npc	3296	forester	forestry	configs/forester.npc	medium	forestry foresters and gathering events
-npc	16811	clue_hunter_arthur	areas/varrock	configs/varrock.npc	high	script folder varrock; placed varrock
-npc	11427	forestry_forester_nostorage	forestry	configs/forester.npc	medium	forestry foresters and gathering events
-npc	6724	forestry_forester_storage	forestry	configs/forester.npc	medium	forestry foresters and gathering events
-npc	2414	forget_redaxe_henchman2_cutscene	quests/quest_forgettabletale	configs/forgettabletale.npc	high	stem forget; cutscene npcs
-npc	2412	forget_redaxe_henchman_cutscene	quests/quest_forgettabletale	configs/forgettabletale.npc	high	stem forget; cutscene npcs
-npc	2417	forget_redaxe_shaman_cutscene	quests/quest_forgettabletale	configs/forgettabletale.npc	high	stem forget; cutscene npcs
-npc	13344	fortis_bartender_1	areas/area_varlamore	configs/varlamore.npc	medium	civitas illa fortis; varlamore
-npc	13345	fortis_bartender_2	areas/area_varlamore	configs/varlamore.npc	medium	civitas illa fortis; varlamore
-npc	7799	fossil_ammonitecrab	areas/area_fossil_island	configs/fossil_island.npc	medium	stem fossil; placed fossil island
-npc	7800	fossil_ammonitecrab_inactive	areas/area_fossil_island	configs/fossil_island.npc	medium	stem fossil; placed fossil island
-npc	7791	fossil_david_camp	areas/area_fossil_island	configs/fossil_island.npc	medium	stem fossil; placed fossil island
-npc	7771	fossil_dog_tray	areas/area_fossil_island	configs/fossil_island.npc	medium	stem fossil; placed fossil island
-npc	7786	fossil_herbiboar_anim_visible	areas/area_fossil_island	configs/fossil_island.npc	medium	stem fossil; placed fossil island
-npc	7803	fossil_hoopsnake_stunned	areas/area_fossil_island	configs/fossil_island.npc	medium	stem fossil; placed fossil island
-npc	7790	fossil_john_camp	areas/area_fossil_island	configs/fossil_island.npc	medium	stem fossil; placed fossil island
-npc	7796	fossil_lobster	areas/area_fossil_island	configs/fossil_island.npc	medium	stem fossil; placed fossil island
-npc	7784	fossil_mermaid_deepwater	areas/area_fossil_island	configs/fossil_island.npc	medium	stem fossil; placed fossil island
-npc	7817	fossil_mine_lavabeast	minigames/minigame_volcanic_mine	configs/volcanic_mine.npc	medium	volcanic mine boulders and lava beast
-npc	7807	fossil_mining_boulder_attached_breaking	minigames/minigame_volcanic_mine	configs/volcanic_mine.npc	medium	volcanic mine boulders and lava beast
-npc	7809	fossil_mining_boulder_giant_breaking	minigames/minigame_volcanic_mine	configs/volcanic_mine.npc	medium	volcanic mine boulders and lava beast
-npc	7808	fossil_mining_boulder_giant_floating	minigames/minigame_volcanic_mine	configs/volcanic_mine.npc	medium	volcanic mine boulders and lava beast
-npc	7811	fossil_mining_boulder_large_breaking	minigames/minigame_volcanic_mine	configs/volcanic_mine.npc	medium	volcanic mine boulders and lava beast
-npc	7810	fossil_mining_boulder_large_floating	minigames/minigame_volcanic_mine	configs/volcanic_mine.npc	medium	volcanic mine boulders and lava beast
-npc	7813	fossil_mining_boulder_medium_breaking	minigames/minigame_volcanic_mine	configs/volcanic_mine.npc	medium	volcanic mine boulders and lava beast
-npc	7812	fossil_mining_boulder_medium_floating	minigames/minigame_volcanic_mine	configs/volcanic_mine.npc	medium	volcanic mine boulders and lava beast
-npc	7814	fossil_mining_boulder_small_floating	minigames/minigame_volcanic_mine	configs/volcanic_mine.npc	medium	volcanic mine boulders and lava beast
-npc	7816	fossil_mining_boulder_tiny_floating	minigames/minigame_volcanic_mine	configs/volcanic_mine.npc	medium	volcanic mine boulders and lava beast
-npc	7772	fossil_panner	areas/area_fossil_island	configs/fossil_island.npc	medium	stem fossil; placed fossil island
-npc	7779	fossil_pool_bobber	areas/area_fossil_island	configs/fossil_island.npc	medium	stem fossil; placed fossil island
-npc	7823	fossil_pool_bobber_1	areas/area_fossil_island	configs/fossil_island.npc	medium	stem fossil; placed fossil island
-npc	7824	fossil_pool_bobber_2	areas/area_fossil_island	configs/fossil_island.npc	medium	stem fossil; placed fossil island
-npc	7825	fossil_pool_bobber_3	areas/area_fossil_island	configs/fossil_island.npc	medium	stem fossil; placed fossil island
-npc	7826	fossil_pool_bobber_4	areas/area_fossil_island	configs/fossil_island.npc	medium	stem fossil; placed fossil island
-npc	7827	fossil_pool_bobber_5	areas/area_fossil_island	configs/fossil_island.npc	medium	stem fossil; placed fossil island
-obj	35	excalibur	quests/quest_arthur	configs/quest_arthur.obj	high	lostcity quest_arthur; scripts arthur
-npc	7828	fossil_pool_bobber_6	areas/area_fossil_island	configs/fossil_island.npc	medium	stem fossil; placed fossil island
-npc	7829	fossil_pool_bobber_7	areas/area_fossil_island	configs/fossil_island.npc	medium	stem fossil; placed fossil island
-npc	7830	fossil_pool_bobber_8	areas/area_fossil_island	configs/fossil_island.npc	medium	stem fossil; placed fossil island
-npc	8668	fossil_puffer_fish_1	areas/area_fossil_island	configs/fossil_island.npc	medium	stem fossil; placed fossil island
-npc	8669	fossil_puffer_fish_2	areas/area_fossil_island	configs/fossil_island.npc	medium	stem fossil; placed fossil island
-npc	8670	fossil_puffer_fish_3	areas/area_fossil_island	configs/fossil_island.npc	medium	stem fossil; placed fossil island
-npc	8671	fossil_puffer_fish_4	areas/area_fossil_island	configs/fossil_island.npc	medium	stem fossil; placed fossil island
-npc	8672	fossil_puffer_fish_5	areas/area_fossil_island	configs/fossil_island.npc	medium	stem fossil; placed fossil island
-npc	8673	fossil_puffer_fish_6	areas/area_fossil_island	configs/fossil_island.npc	medium	stem fossil; placed fossil island
-npc	8674	fossil_puffer_fish_7	areas/area_fossil_island	configs/fossil_island.npc	medium	stem fossil; placed fossil island
-npc	7781	fossil_puffer_fish_depuffed	areas/area_fossil_island	configs/fossil_island.npc	medium	stem fossil; placed fossil island
-npc	8667	fossil_puffer_fish_model	areas/area_fossil_island	configs/fossil_island.npc	medium	stem fossil; placed fossil island
-npc	7777	fossil_slayerdungeonguard	areas/area_fossil_island	configs/fossil_island.npc	medium	stem fossil; placed fossil island
-npc	7804	fossil_tarmonster	areas/area_fossil_island	configs/fossil_island.npc	medium	stem fossil; placed fossil island
-npc	7801	fossil_tarmonster_bubbles	areas/area_fossil_island	configs/fossil_island.npc	medium	stem fossil; placed fossil island
-npc	7805	fossil_tarmonster_passive	areas/area_fossil_island	configs/fossil_island.npc	medium	stem fossil; placed fossil island
-npc	7787	fossil_twitcher	areas/area_fossil_island	configs/fossil_island.npc	medium	stem fossil; placed fossil island
-npc	7797	fossil_zygomite	areas/area_fossil_island	configs/fossil_island.npc	medium	stem fossil; placed fossil island
-npc	471	fossil_zygomite_cap	areas/area_fossil_island	configs/fossil_island.npc	medium	stem fossil; placed fossil island
-npc	8691	fossil_zygomite_cap_noop	areas/area_fossil_island	configs/fossil_island.npc	medium	stem fossil; placed fossil island
-npc	8690	fossil_zygomite_cap_withop	areas/area_fossil_island	configs/fossil_island.npc	medium	stem fossil; placed fossil island
-npc	7766	fossilquest_david_vis	areas/area_fossil_island	configs/fossil_island.npc	medium	stem fossil; placed fossil island
-npc	687	fourdiamonds_bartender	quests/quest_deserttreasure	configs/deserttreasure.npc	high	stem fourdiamonds; scripts deserttreasure
-npc	690	fourdiamonds_sword_bandit_1	quests/quest_deserttreasure	configs/deserttreasure.npc	high	stem fourdiamonds; scripts deserttreasure
-npc	695	fourdiamonds_sword_bandit_free	quests/quest_deserttreasure	configs/deserttreasure.npc	high	stem fourdiamonds; scripts deserttreasure
+npc	2078	firegiant	npc	npc.npc	low	generic giant; many areas
+npc	2079	firegiant2	npc	npc.npc	low	generic giant; many areas
+npc	2080	firegiant3	npc	npc.npc	low	generic giant; many areas
+npc	2075	firegiant_big	npc	npc.npc	low	generic giant; many areas
+npc	2076	firegiant_big2	npc	npc.npc	low	generic giant; many areas
+npc	2077	firegiant_big3	npc	npc.npc	low	generic giant; many areas
+npc	2081	firegiant_strongholdcave_1	npc	npc.npc	low	generic giant; many areas
+npc	2082	firegiant_strongholdcave_2	npc	npc.npc	low	generic giant; many areas
+npc	2083	firegiant_strongholdcave_3	npc	npc.npc	low	generic giant; many areas
+npc	8684	fishguildshop	skill_fishing	fishing.npc	high	lostcity skill_fishing; fishing guild
+npc	8522	fishing_cormorant_on_perch	skill_fishing	fishing.npc	medium	fishing spot/cormorant; skill fishing
+npc	8128	flashback_aivas	quests/quest_dragonslayer2	dragonslayer2.npc	medium	stem flashback; dragon slayer 2 cast
+npc	8126	flashback_camorra	quests/quest_dragonslayer2	dragonslayer2.npc	medium	stem flashback; dragon slayer 2 cast
+npc	8125	flashback_dragonkin	quests/quest_dragonslayer2	dragonslayer2.npc	medium	stem flashback; dragon slayer 2 cast
+npc	8130	flashback_odysseus	quests/quest_dragonslayer2	dragonslayer2.npc	medium	stem flashback; dragon slayer 2 cast
+npc	8129	flashback_robert	quests/quest_dragonslayer2	dragonslayer2.npc	medium	stem flashback; dragon slayer 2 cast
+npc	8127	flashback_tristan	quests/quest_dragonslayer2	dragonslayer2.npc	medium	stem flashback; dragon slayer 2 cast
+npc	1319	flyinghorse_bartender	areas/area_burthorpe	burthorpe.npc	medium	stem flyinghorse; burthorpe shop
+npc	5896	flynn	areas/area_falador	falador.npc	medium	scripts falador; mace market
+npc	2852	flytrap	areas/area_brimhaven	brimhaven.npc	medium	placed brimhaven; loc flytrap2
+npc	3296	forester	forestry	forester.npc	medium	forestry foresters and gathering events
+npc	16811	clue_hunter_arthur	areas/varrock	varrock.npc	high	script folder varrock; placed varrock
+npc	11427	forestry_forester_nostorage	forestry	forester.npc	medium	forestry foresters and gathering events
+npc	6724	forestry_forester_storage	forestry	forester.npc	medium	forestry foresters and gathering events
+npc	2414	forget_redaxe_henchman2_cutscene	quests/quest_forgettabletale	forgettabletale.npc	high	stem forget; cutscene npcs
+npc	2412	forget_redaxe_henchman_cutscene	quests/quest_forgettabletale	forgettabletale.npc	high	stem forget; cutscene npcs
+npc	2417	forget_redaxe_shaman_cutscene	quests/quest_forgettabletale	forgettabletale.npc	high	stem forget; cutscene npcs
+npc	13344	fortis_bartender_1	areas/area_varlamore	varlamore.npc	medium	civitas illa fortis; varlamore
+npc	13345	fortis_bartender_2	areas/area_varlamore	varlamore.npc	medium	civitas illa fortis; varlamore
+npc	7799	fossil_ammonitecrab	areas/area_fossil_island	fossil_island.npc	medium	stem fossil; placed fossil island
+npc	7800	fossil_ammonitecrab_inactive	areas/area_fossil_island	fossil_island.npc	medium	stem fossil; placed fossil island
+npc	7791	fossil_david_camp	areas/area_fossil_island	fossil_island.npc	medium	stem fossil; placed fossil island
+npc	7771	fossil_dog_tray	areas/area_fossil_island	fossil_island.npc	medium	stem fossil; placed fossil island
+npc	7786	fossil_herbiboar_anim_visible	areas/area_fossil_island	fossil_island.npc	medium	stem fossil; placed fossil island
+npc	7803	fossil_hoopsnake_stunned	areas/area_fossil_island	fossil_island.npc	medium	stem fossil; placed fossil island
+npc	7790	fossil_john_camp	areas/area_fossil_island	fossil_island.npc	medium	stem fossil; placed fossil island
+npc	7796	fossil_lobster	areas/area_fossil_island	fossil_island.npc	medium	stem fossil; placed fossil island
+npc	7784	fossil_mermaid_deepwater	areas/area_fossil_island	fossil_island.npc	medium	stem fossil; placed fossil island
+npc	7817	fossil_mine_lavabeast	minigames/minigame_volcanic_mine	volcanic_mine.npc	medium	volcanic mine boulders and lava beast
+npc	7807	fossil_mining_boulder_attached_breaking	minigames/minigame_volcanic_mine	volcanic_mine.npc	medium	volcanic mine boulders and lava beast
+npc	7809	fossil_mining_boulder_giant_breaking	minigames/minigame_volcanic_mine	volcanic_mine.npc	medium	volcanic mine boulders and lava beast
+npc	7808	fossil_mining_boulder_giant_floating	minigames/minigame_volcanic_mine	volcanic_mine.npc	medium	volcanic mine boulders and lava beast
+npc	7811	fossil_mining_boulder_large_breaking	minigames/minigame_volcanic_mine	volcanic_mine.npc	medium	volcanic mine boulders and lava beast
+npc	7810	fossil_mining_boulder_large_floating	minigames/minigame_volcanic_mine	volcanic_mine.npc	medium	volcanic mine boulders and lava beast
+npc	7813	fossil_mining_boulder_medium_breaking	minigames/minigame_volcanic_mine	volcanic_mine.npc	medium	volcanic mine boulders and lava beast
+npc	7812	fossil_mining_boulder_medium_floating	minigames/minigame_volcanic_mine	volcanic_mine.npc	medium	volcanic mine boulders and lava beast
+npc	7814	fossil_mining_boulder_small_floating	minigames/minigame_volcanic_mine	volcanic_mine.npc	medium	volcanic mine boulders and lava beast
+npc	7816	fossil_mining_boulder_tiny_floating	minigames/minigame_volcanic_mine	volcanic_mine.npc	medium	volcanic mine boulders and lava beast
+npc	7772	fossil_panner	areas/area_fossil_island	fossil_island.npc	medium	stem fossil; placed fossil island
+npc	7779	fossil_pool_bobber	areas/area_fossil_island	fossil_island.npc	medium	stem fossil; placed fossil island
+npc	7823	fossil_pool_bobber_1	areas/area_fossil_island	fossil_island.npc	medium	stem fossil; placed fossil island
+npc	7824	fossil_pool_bobber_2	areas/area_fossil_island	fossil_island.npc	medium	stem fossil; placed fossil island
+npc	7825	fossil_pool_bobber_3	areas/area_fossil_island	fossil_island.npc	medium	stem fossil; placed fossil island
+npc	7826	fossil_pool_bobber_4	areas/area_fossil_island	fossil_island.npc	medium	stem fossil; placed fossil island
+npc	7827	fossil_pool_bobber_5	areas/area_fossil_island	fossil_island.npc	medium	stem fossil; placed fossil island
+obj	35	excalibur	quests/quest_arthur	quest_arthur.obj	high	lostcity quest_arthur; scripts arthur
+npc	7828	fossil_pool_bobber_6	areas/area_fossil_island	fossil_island.npc	medium	stem fossil; placed fossil island
+npc	7829	fossil_pool_bobber_7	areas/area_fossil_island	fossil_island.npc	medium	stem fossil; placed fossil island
+npc	7830	fossil_pool_bobber_8	areas/area_fossil_island	fossil_island.npc	medium	stem fossil; placed fossil island
+npc	8668	fossil_puffer_fish_1	areas/area_fossil_island	fossil_island.npc	medium	stem fossil; placed fossil island
+npc	8669	fossil_puffer_fish_2	areas/area_fossil_island	fossil_island.npc	medium	stem fossil; placed fossil island
+npc	8670	fossil_puffer_fish_3	areas/area_fossil_island	fossil_island.npc	medium	stem fossil; placed fossil island
+npc	8671	fossil_puffer_fish_4	areas/area_fossil_island	fossil_island.npc	medium	stem fossil; placed fossil island
+npc	8672	fossil_puffer_fish_5	areas/area_fossil_island	fossil_island.npc	medium	stem fossil; placed fossil island
+npc	8673	fossil_puffer_fish_6	areas/area_fossil_island	fossil_island.npc	medium	stem fossil; placed fossil island
+npc	8674	fossil_puffer_fish_7	areas/area_fossil_island	fossil_island.npc	medium	stem fossil; placed fossil island
+npc	7781	fossil_puffer_fish_depuffed	areas/area_fossil_island	fossil_island.npc	medium	stem fossil; placed fossil island
+npc	8667	fossil_puffer_fish_model	areas/area_fossil_island	fossil_island.npc	medium	stem fossil; placed fossil island
+npc	7777	fossil_slayerdungeonguard	areas/area_fossil_island	fossil_island.npc	medium	stem fossil; placed fossil island
+npc	7804	fossil_tarmonster	areas/area_fossil_island	fossil_island.npc	medium	stem fossil; placed fossil island
+npc	7801	fossil_tarmonster_bubbles	areas/area_fossil_island	fossil_island.npc	medium	stem fossil; placed fossil island
+npc	7805	fossil_tarmonster_passive	areas/area_fossil_island	fossil_island.npc	medium	stem fossil; placed fossil island
+npc	7787	fossil_twitcher	areas/area_fossil_island	fossil_island.npc	medium	stem fossil; placed fossil island
+npc	7797	fossil_zygomite	areas/area_fossil_island	fossil_island.npc	medium	stem fossil; placed fossil island
+npc	471	fossil_zygomite_cap	areas/area_fossil_island	fossil_island.npc	medium	stem fossil; placed fossil island
+npc	8691	fossil_zygomite_cap_noop	areas/area_fossil_island	fossil_island.npc	medium	stem fossil; placed fossil island
+npc	8690	fossil_zygomite_cap_withop	areas/area_fossil_island	fossil_island.npc	medium	stem fossil; placed fossil island
+npc	7766	fossilquest_david_vis	areas/area_fossil_island	fossil_island.npc	medium	stem fossil; placed fossil island
+npc	687	fourdiamonds_bartender	quests/quest_deserttreasure	deserttreasure.npc	high	stem fourdiamonds; scripts deserttreasure
+npc	690	fourdiamonds_sword_bandit_1	quests/quest_deserttreasure	deserttreasure.npc	high	stem fourdiamonds; scripts deserttreasure
+npc	695	fourdiamonds_sword_bandit_free	quests/quest_deserttreasure	deserttreasure.npc	high	stem fourdiamonds; scripts deserttreasure
 npc	15458	fremennik_melee_crew	stay	-	medium	
-npc	8685	frenita	areas/area_yanille	configs/yanille.npc	high	lostcity yanille; scripts area_yanille
+npc	8685	frenita	areas/area_yanille	yanille.npc	high	lostcity yanille; scripts area_yanille
 npc	3215	frincos	stay	-	medium	entrana shop; no entrana folder
-npc	1874	fris_baby_troll	quests/quest_thefremennikisles	configs/fris.npc	high	stem fris; fremennik isles cast
-npc	5817	fris_ice_chunk_one	quests/quest_thefremennikisles	configs/fris.npc	high	stem fris; fremennik isles cast
-npc	5818	fris_ice_chunk_two	quests/quest_thefremennikisles	configs/fris.npc	high	stem fris; fremennik isles cast
-npc	1998	fris_mine_guard	quests/quest_thefremennikisles	configs/fris.npc	high	stem fris; fremennik isles cast
-npc	7437	fris_r_guard_nvn_1	quests/quest_thefremennikisles	configs/fris.npc	high	stem fris; fremennik isles cast
-obj	185	1dose2antipoison	skill_herblore	configs/herblore.obj	medium	lostcity skill_herblore
-npc	7438	fris_r_guard_nvn_2	quests/quest_thefremennikisles	configs/fris.npc	high	stem fris; fremennik isles cast
-npc	1999	fris_red_axe_secretary	quests/quest_thefremennikisles	configs/fris.npc	high	stem fris; fremennik isles cast
-npc	2000	fris_red_axe_trader	quests/quest_thefremennikisles	configs/fris.npc	high	stem fris; fremennik isles cast
-npc	1877	fris_troll_bodyguard	quests/quest_thefremennikisles	configs/fris.npc	high	stem fris; fremennik isles cast
-npc	5830	fris_trollf_pc	quests/quest_thefremennikisles	configs/fris.npc	high	stem fris; fremennik isles cast
-npc	1875	fris_trollm	quests/quest_thefremennikisles	configs/fris.npc	high	stem fris; fremennik isles cast
-npc	1891	frisb_n_brg_grd_troll	quests/quest_thefremennikisles	configs/fris.npc	high	stem fris; fremennik isles cast
-npc	1943	frisd_armourmerchant	quests/quest_thefremennikisles	configs/fris.npc	high	stem fris; fremennik isles cast
-npc	1946	frisd_banker	quests/quest_thefremennikisles	configs/fris.npc	high	stem fris; fremennik isles cast
-npc	1945	frisd_cook	quests/quest_thefremennikisles	configs/fris.npc	high	stem fris; fremennik isles cast
-npc	1942	frisd_fishmerchant	quests/quest_thefremennikisles	configs/fris.npc	high	stem fris; fremennik isles cast
-npc	1948	frisd_iznot_viking_shouter	quests/quest_thefremennikisles	configs/fris.npc	high	stem fris; fremennik isles cast
-npc	1990	frisd_izso_landlady	quests/quest_thefremennikisles	configs/fris.npc	high	stem fris; fremennik isles cast
-npc	1947	frisd_izso_viking_shouter	quests/quest_thefremennikisles	configs/fris.npc	high	stem fris; fremennik isles cast
-npc	1951	frisd_izso_viking_woman1	quests/quest_thefremennikisles	configs/fris.npc	high	stem fris; fremennik isles cast
-npc	1952	frisd_izso_viking_woman2	quests/quest_thefremennikisles	configs/fris.npc	high	stem fris; fremennik isles cast
-npc	1941	frisd_oremerchant	quests/quest_thefremennikisles	configs/fris.npc	high	stem fris; fremennik isles cast
-npc	1944	frisd_weaponmerchant	quests/quest_thefremennikisles	configs/fris.npc	high	stem fris; fremennik isles cast
-npc	13406	frog_quest_cuthbert	quests/quest_ribbitingtale	configs/ribbitingtale.npc	high	stem frog quest; ribbiting tale
-npc	12956	frog_quest_cuthbert_cutscene	quests/quest_ribbitingtale	configs/ribbitingtale.npc	high	stem frog quest; ribbiting tale
-npc	12953	frog_quest_cuthbert_unnamed_noop	quests/quest_ribbitingtale	configs/ribbitingtale.npc	high	stem frog quest; ribbiting tale
-npc	12944	frog_quest_dave_cutscene	quests/quest_ribbitingtale	configs/ribbitingtale.npc	high	stem frog quest; ribbiting tale
-npc	12941	frog_quest_dave_unnamed_noop	quests/quest_ribbitingtale	configs/ribbitingtale.npc	high	stem frog quest; ribbiting tale
-npc	12940	frog_quest_gary_cutscene	quests/quest_ribbitingtale	configs/ribbitingtale.npc	high	stem frog quest; ribbiting tale
-npc	12937	frog_quest_gary_unnamed_noop	quests/quest_ribbitingtale	configs/ribbitingtale.npc	high	stem frog quest; ribbiting tale
-npc	12952	frog_quest_jane_cutscene	quests/quest_ribbitingtale	configs/ribbitingtale.npc	high	stem frog quest; ribbiting tale
-npc	12949	frog_quest_jane_unnamed_noop	quests/quest_ribbitingtale	configs/ribbitingtale.npc	high	stem frog quest; ribbiting tale
-npc	12948	frog_quest_sue_cutscene	quests/quest_ribbitingtale	configs/ribbitingtale.npc	high	stem frog quest; ribbiting tale
-npc	12945	frog_quest_sue_unnamed_noop	quests/quest_ribbitingtale	configs/ribbitingtale.npc	high	stem frog quest; ribbiting tale
-npc	12958	frogquest_capybara	quests/quest_ribbitingtale	configs/ribbitingtale.npc	high	stem frog quest; ribbiting tale
-npc	12959	frogquest_capybara_orange	quests/quest_ribbitingtale	configs/ribbitingtale.npc	high	stem frog quest; ribbiting tale
-npc	12960	frogquest_capybara_pup	quests/quest_ribbitingtale	configs/ribbitingtale.npc	high	stem frog quest; ribbiting tale
-npc	14922	frost_dragon	npc	configs/dragon.npc	medium	dragon family; slayer dbrow
-obj	817	rune_dart_p	skill_combat	configs/combat.obj	medium	lostcity skill_combat darts
-npc	13788	frost_nagua	areas/area_varlamore	configs/varlamore.npc	low	nagua like earth_nagua; varlamore
-npc	13728	frost_nagua_cutscene	areas/area_varlamore	configs/varlamore.npc	low	nagua like earth_nagua; varlamore
+npc	1874	fris_baby_troll	quests/quest_thefremennikisles	fris.npc	high	stem fris; fremennik isles cast
+npc	5817	fris_ice_chunk_one	quests/quest_thefremennikisles	fris.npc	high	stem fris; fremennik isles cast
+npc	5818	fris_ice_chunk_two	quests/quest_thefremennikisles	fris.npc	high	stem fris; fremennik isles cast
+npc	1998	fris_mine_guard	quests/quest_thefremennikisles	fris.npc	high	stem fris; fremennik isles cast
+npc	7437	fris_r_guard_nvn_1	quests/quest_thefremennikisles	fris.npc	high	stem fris; fremennik isles cast
+obj	185	1dose2antipoison	skill_herblore	herblore.obj	medium	lostcity skill_herblore
+npc	7438	fris_r_guard_nvn_2	quests/quest_thefremennikisles	fris.npc	high	stem fris; fremennik isles cast
+npc	1999	fris_red_axe_secretary	quests/quest_thefremennikisles	fris.npc	high	stem fris; fremennik isles cast
+npc	2000	fris_red_axe_trader	quests/quest_thefremennikisles	fris.npc	high	stem fris; fremennik isles cast
+npc	1877	fris_troll_bodyguard	quests/quest_thefremennikisles	fris.npc	high	stem fris; fremennik isles cast
+npc	5830	fris_trollf_pc	quests/quest_thefremennikisles	fris.npc	high	stem fris; fremennik isles cast
+npc	1875	fris_trollm	quests/quest_thefremennikisles	fris.npc	high	stem fris; fremennik isles cast
+npc	1891	frisb_n_brg_grd_troll	quests/quest_thefremennikisles	fris.npc	high	stem fris; fremennik isles cast
+npc	1943	frisd_armourmerchant	quests/quest_thefremennikisles	fris.npc	high	stem fris; fremennik isles cast
+npc	1946	frisd_banker	quests/quest_thefremennikisles	fris.npc	high	stem fris; fremennik isles cast
+npc	1945	frisd_cook	quests/quest_thefremennikisles	fris.npc	high	stem fris; fremennik isles cast
+npc	1942	frisd_fishmerchant	quests/quest_thefremennikisles	fris.npc	high	stem fris; fremennik isles cast
+npc	1948	frisd_iznot_viking_shouter	quests/quest_thefremennikisles	fris.npc	high	stem fris; fremennik isles cast
+npc	1990	frisd_izso_landlady	quests/quest_thefremennikisles	fris.npc	high	stem fris; fremennik isles cast
+npc	1947	frisd_izso_viking_shouter	quests/quest_thefremennikisles	fris.npc	high	stem fris; fremennik isles cast
+npc	1951	frisd_izso_viking_woman1	quests/quest_thefremennikisles	fris.npc	high	stem fris; fremennik isles cast
+npc	1952	frisd_izso_viking_woman2	quests/quest_thefremennikisles	fris.npc	high	stem fris; fremennik isles cast
+npc	1941	frisd_oremerchant	quests/quest_thefremennikisles	fris.npc	high	stem fris; fremennik isles cast
+npc	1944	frisd_weaponmerchant	quests/quest_thefremennikisles	fris.npc	high	stem fris; fremennik isles cast
+npc	13406	frog_quest_cuthbert	quests/quest_ribbitingtale	ribbitingtale.npc	high	stem frog quest; ribbiting tale
+npc	12956	frog_quest_cuthbert_cutscene	quests/quest_ribbitingtale	ribbitingtale.npc	high	stem frog quest; ribbiting tale
+npc	12953	frog_quest_cuthbert_unnamed_noop	quests/quest_ribbitingtale	ribbitingtale.npc	high	stem frog quest; ribbiting tale
+npc	12944	frog_quest_dave_cutscene	quests/quest_ribbitingtale	ribbitingtale.npc	high	stem frog quest; ribbiting tale
+npc	12941	frog_quest_dave_unnamed_noop	quests/quest_ribbitingtale	ribbitingtale.npc	high	stem frog quest; ribbiting tale
+npc	12940	frog_quest_gary_cutscene	quests/quest_ribbitingtale	ribbitingtale.npc	high	stem frog quest; ribbiting tale
+npc	12937	frog_quest_gary_unnamed_noop	quests/quest_ribbitingtale	ribbitingtale.npc	high	stem frog quest; ribbiting tale
+npc	12952	frog_quest_jane_cutscene	quests/quest_ribbitingtale	ribbitingtale.npc	high	stem frog quest; ribbiting tale
+npc	12949	frog_quest_jane_unnamed_noop	quests/quest_ribbitingtale	ribbitingtale.npc	high	stem frog quest; ribbiting tale
+npc	12948	frog_quest_sue_cutscene	quests/quest_ribbitingtale	ribbitingtale.npc	high	stem frog quest; ribbiting tale
+npc	12945	frog_quest_sue_unnamed_noop	quests/quest_ribbitingtale	ribbitingtale.npc	high	stem frog quest; ribbiting tale
+npc	12958	frogquest_capybara	quests/quest_ribbitingtale	ribbitingtale.npc	high	stem frog quest; ribbiting tale
+npc	12959	frogquest_capybara_orange	quests/quest_ribbitingtale	ribbitingtale.npc	high	stem frog quest; ribbiting tale
+npc	12960	frogquest_capybara_pup	quests/quest_ribbitingtale	ribbitingtale.npc	high	stem frog quest; ribbiting tale
+npc	14922	frost_dragon	npc	dragon.npc	medium	dragon family; slayer dbrow
+obj	817	rune_dart_p	skill_combat	combat.obj	medium	lostcity skill_combat darts
+npc	13788	frost_nagua	areas/area_varlamore	varlamore.npc	low	nagua like earth_nagua; varlamore
+npc	13728	frost_nagua_cutscene	areas/area_varlamore	varlamore.npc	low	nagua like earth_nagua; varlamore
 npc	13789	frostcrab	stay	-	medium	
 npc	13790	frostcrab_inactive	stay	-	medium	
 npc	13791	frostcrab_small	stay	-	medium	
 npc	13792	frostcrab_small_inactive	stay	-	medium	
 npc	15428	fruit_bat	stay	-	medium	no home evidence
-npc	1471	fycie	quests/quest_chompybird	configs/quest_chompybird.npc	high	lostcity chompybird; scripts
+npc	1471	fycie	quests/quest_chompybird	quest_chompybird.npc	high	lostcity chompybird; scripts
 npc	10504	ga_mary_cutscene	stay	-	medium	
 npc	10505	ga_sergeant	stay	-	medium	
 npc	7798	gaius	stay	-	medium	taverley shop; no taverley folder
-npc	8177	galvek_cutscene	quests/quest_dragonslayer2	configs/dragonslayer2.npc	medium	galvek dragon slayer 2 boss
-npc	8178	galvek_earth_cutscene	quests/quest_dragonslayer2	configs/dragonslayer2.npc	medium	galvek dragon slayer 2 boss
-npc	8179	galvek_earth_dead	quests/quest_dragonslayer2	configs/dragonslayer2.npc	medium	galvek dragon slayer 2 boss
-npc	11960	galvek_transmog	quests/quest_dragonslayer2	configs/dragonslayer2.npc	medium	galvek dragon slayer 2 boss
-npc	8099	galvek_tsunami	quests/quest_dragonslayer2	configs/dragonslayer2.npc	medium	galvek dragon slayer 2 boss
-npc	8094	galvek_waves	quests/quest_dragonslayer2	configs/dragonslayer2.npc	medium	galvek dragon slayer 2 boss
+npc	8177	galvek_cutscene	quests/quest_dragonslayer2	dragonslayer2.npc	medium	galvek dragon slayer 2 boss
+npc	8178	galvek_earth_cutscene	quests/quest_dragonslayer2	dragonslayer2.npc	medium	galvek dragon slayer 2 boss
+npc	8179	galvek_earth_dead	quests/quest_dragonslayer2	dragonslayer2.npc	medium	galvek dragon slayer 2 boss
+npc	11960	galvek_transmog	quests/quest_dragonslayer2	dragonslayer2.npc	medium	galvek dragon slayer 2 boss
+npc	8099	galvek_tsunami	quests/quest_dragonslayer2	dragonslayer2.npc	medium	galvek dragon slayer 2 boss
+npc	8094	galvek_waves	quests/quest_dragonslayer2	dragonslayer2.npc	medium	galvek dragon slayer 2 boss
 npc	1827	game_brew_blue_parrot_helper	stay	-	medium	
 npc	1828	game_brew_red_parrot_helper	stay	-	medium	
-npc	1391	garden_trolley_saradomin	quests/quest_gardenoftranquility	configs/gardenoftranquility.npc	high	used by gardenoftranquility npc
-npc	7853	gargboss_dawn_phase1_transition	minigames/minigame_grotesque	configs/grotesque.npc	medium	dawn/dusk grotesque guardians
-npc	7850	gargboss_dawn_spawn	minigames/minigame_grotesque	configs/grotesque.npc	medium	dawn/dusk grotesque guardians
-npc	7855	gargboss_dusk_phase1_flytransition	minigames/minigame_grotesque	configs/grotesque.npc	medium	dawn/dusk grotesque guardians
-npc	7854	gargboss_dusk_phase1_transition	minigames/minigame_grotesque	configs/grotesque.npc	medium	dawn/dusk grotesque guardians
-npc	7886	gargboss_dusk_phase3_transition	minigames/minigame_grotesque	configs/grotesque.npc	medium	dawn/dusk grotesque guardians
-npc	7887	gargboss_dusk_phase4_spawn	minigames/minigame_grotesque	configs/grotesque.npc	medium	dawn/dusk grotesque guardians
-npc	7849	gargboss_dusk_spawn	minigames/minigame_grotesque	configs/grotesque.npc	medium	dawn/dusk grotesque guardians
-npc	4915	garv	quests/quest_hero	configs/quest_hero.npc	high	lostcity quest_hero; scripts
-npc	12520	gathering_event_enchanted_ritual_a_1	forestry	configs/forester.npc	medium	forestry foresters and gathering events
-npc	12521	gathering_event_enchanted_ritual_a_2	forestry	configs/forester.npc	medium	forestry foresters and gathering events
-npc	12522	gathering_event_enchanted_ritual_a_3	forestry	configs/forester.npc	medium	forestry foresters and gathering events
-npc	12523	gathering_event_enchanted_ritual_a_4	forestry	configs/forester.npc	medium	forestry foresters and gathering events
-npc	12524	gathering_event_enchanted_ritual_b_1	forestry	configs/forester.npc	medium	forestry foresters and gathering events
-npc	12525	gathering_event_enchanted_ritual_b_2	forestry	configs/forester.npc	medium	forestry foresters and gathering events
-npc	12526	gathering_event_enchanted_ritual_b_3	forestry	configs/forester.npc	medium	forestry foresters and gathering events
-npc	12527	gathering_event_enchanted_ritual_b_4	forestry	configs/forester.npc	medium	forestry foresters and gathering events
-npc	12528	gathering_event_enchanted_ritual_c_1	forestry	configs/forester.npc	medium	forestry foresters and gathering events
-npc	12529	gathering_event_enchanted_ritual_c_2	forestry	configs/forester.npc	medium	forestry foresters and gathering events
-npc	12530	gathering_event_enchanted_ritual_c_3	forestry	configs/forester.npc	medium	forestry foresters and gathering events
-npc	12531	gathering_event_enchanted_ritual_c_4	forestry	configs/forester.npc	medium	forestry foresters and gathering events
-npc	12532	gathering_event_enchanted_ritual_d_1	forestry	configs/forester.npc	medium	forestry foresters and gathering events
-npc	12533	gathering_event_enchanted_ritual_d_2	forestry	configs/forester.npc	medium	forestry foresters and gathering events
-npc	12534	gathering_event_enchanted_ritual_d_3	forestry	configs/forester.npc	medium	forestry foresters and gathering events
-npc	12535	gathering_event_enchanted_ritual_d_4	forestry	configs/forester.npc	medium	forestry foresters and gathering events
-npc	12519	gathering_event_enchanted_ritual_dryad	forestry	configs/forester.npc	medium	forestry foresters and gathering events
-npc	12545	gathering_event_ent_stump_01	forestry	configs/forester.npc	medium	forestry foresters and gathering events
-npc	12546	gathering_event_ent_stump_02	forestry	configs/forester.npc	medium	forestry foresters and gathering events
-npc	12168	gathering_event_flowering_tree_bees	forestry	configs/forester.npc	medium	forestry foresters and gathering events
-npc	12537	gathering_event_pheasant	forestry	configs/forester.npc	medium	forestry foresters and gathering events
-npc	12536	gathering_event_pheasant_forester	forestry	configs/forester.npc	medium	forestry foresters and gathering events
-npc	12560	gathering_event_poachers_fox_indoors	forestry	configs/forester.npc	medium	forestry foresters and gathering events
-npc	12559	gathering_event_poachers_fox_outdoors	forestry	configs/forester.npc	medium	forestry foresters and gathering events
-npc	12541	gathering_event_poachers_trap	forestry	configs/forester.npc	medium	forestry foresters and gathering events
-npc	12163	gathering_event_woodcutting_leprechaun	forestry	configs/forester.npc	medium	forestry foresters and gathering events
+npc	1391	garden_trolley_saradomin	quests/quest_gardenoftranquility	gardenoftranquility.npc	high	used by gardenoftranquility npc
+npc	7853	gargboss_dawn_phase1_transition	minigames/minigame_grotesque	grotesque.npc	medium	dawn/dusk grotesque guardians
+npc	7850	gargboss_dawn_spawn	minigames/minigame_grotesque	grotesque.npc	medium	dawn/dusk grotesque guardians
+npc	7855	gargboss_dusk_phase1_flytransition	minigames/minigame_grotesque	grotesque.npc	medium	dawn/dusk grotesque guardians
+npc	7854	gargboss_dusk_phase1_transition	minigames/minigame_grotesque	grotesque.npc	medium	dawn/dusk grotesque guardians
+npc	7886	gargboss_dusk_phase3_transition	minigames/minigame_grotesque	grotesque.npc	medium	dawn/dusk grotesque guardians
+npc	7887	gargboss_dusk_phase4_spawn	minigames/minigame_grotesque	grotesque.npc	medium	dawn/dusk grotesque guardians
+npc	7849	gargboss_dusk_spawn	minigames/minigame_grotesque	grotesque.npc	medium	dawn/dusk grotesque guardians
+npc	4915	garv	quests/quest_hero	quest_hero.npc	high	lostcity quest_hero; scripts
+npc	12520	gathering_event_enchanted_ritual_a_1	forestry	forester.npc	medium	forestry foresters and gathering events
+npc	12521	gathering_event_enchanted_ritual_a_2	forestry	forester.npc	medium	forestry foresters and gathering events
+npc	12522	gathering_event_enchanted_ritual_a_3	forestry	forester.npc	medium	forestry foresters and gathering events
+npc	12523	gathering_event_enchanted_ritual_a_4	forestry	forester.npc	medium	forestry foresters and gathering events
+npc	12524	gathering_event_enchanted_ritual_b_1	forestry	forester.npc	medium	forestry foresters and gathering events
+npc	12525	gathering_event_enchanted_ritual_b_2	forestry	forester.npc	medium	forestry foresters and gathering events
+npc	12526	gathering_event_enchanted_ritual_b_3	forestry	forester.npc	medium	forestry foresters and gathering events
+npc	12527	gathering_event_enchanted_ritual_b_4	forestry	forester.npc	medium	forestry foresters and gathering events
+npc	12528	gathering_event_enchanted_ritual_c_1	forestry	forester.npc	medium	forestry foresters and gathering events
+npc	12529	gathering_event_enchanted_ritual_c_2	forestry	forester.npc	medium	forestry foresters and gathering events
+npc	12530	gathering_event_enchanted_ritual_c_3	forestry	forester.npc	medium	forestry foresters and gathering events
+npc	12531	gathering_event_enchanted_ritual_c_4	forestry	forester.npc	medium	forestry foresters and gathering events
+npc	12532	gathering_event_enchanted_ritual_d_1	forestry	forester.npc	medium	forestry foresters and gathering events
+npc	12533	gathering_event_enchanted_ritual_d_2	forestry	forester.npc	medium	forestry foresters and gathering events
+npc	12534	gathering_event_enchanted_ritual_d_3	forestry	forester.npc	medium	forestry foresters and gathering events
+npc	12535	gathering_event_enchanted_ritual_d_4	forestry	forester.npc	medium	forestry foresters and gathering events
+npc	12519	gathering_event_enchanted_ritual_dryad	forestry	forester.npc	medium	forestry foresters and gathering events
+npc	12545	gathering_event_ent_stump_01	forestry	forester.npc	medium	forestry foresters and gathering events
+npc	12546	gathering_event_ent_stump_02	forestry	forester.npc	medium	forestry foresters and gathering events
+npc	12168	gathering_event_flowering_tree_bees	forestry	forester.npc	medium	forestry foresters and gathering events
+npc	12537	gathering_event_pheasant	forestry	forester.npc	medium	forestry foresters and gathering events
+npc	12536	gathering_event_pheasant_forester	forestry	forester.npc	medium	forestry foresters and gathering events
+npc	12560	gathering_event_poachers_fox_indoors	forestry	forester.npc	medium	forestry foresters and gathering events
+npc	12559	gathering_event_poachers_fox_outdoors	forestry	forester.npc	medium	forestry foresters and gathering events
+npc	12541	gathering_event_poachers_trap	forestry	forester.npc	medium	forestry foresters and gathering events
+npc	12163	gathering_event_woodcutting_leprechaun	forestry	forester.npc	medium	forestry foresters and gathering events
 npc	8194	gb_growthling	stay	-	medium	
 npc	15423	gecko_blue_1	stay	-	medium	no home evidence
 npc	15424	gecko_blue_2	stay	-	medium	no home evidence
@@ -238,20 +238,20 @@ npc	15422	gecko_green_2	stay	-	medium	no home evidence
 npc	15419	gecko_orange_1	stay	-	medium	no home evidence
 npc	15420	gecko_orange_2	stay	-	medium	no home evidence
 npc	3207	gem_merchant	stay	-	medium	generic stall merchant
-npc	2874	gem_trader	areas/area_alkharid	configs/alkharid.npc	high	lostcity alkharid; placed al kharid
-npc	675	general_bentnoze	quests/quest_gobdip	configs/quest_gobdip.npc	medium	scripts gobdip; goblin generals
-npc	669	general_bentnoze_red	quests/quest_gobdip	configs/quest_gobdip.npc	medium	scripts gobdip; goblin generals
-npc	12026	general_khazard_vis	quests/quest_arena	configs/quest_arena.npc	medium	used by general_khazard_arena
-npc	676	general_wartface	quests/quest_gobdip	configs/quest_gobdip.npc	medium	scripts gobdip; goblin generals
-npc	670	general_wartface_green	quests/quest_gobdip	configs/quest_gobdip.npc	medium	scripts gobdip; goblin generals
+npc	2874	gem_trader	areas/area_alkharid	alkharid.npc	high	lostcity alkharid; placed al kharid
+npc	675	general_bentnoze	quests/quest_gobdip	quest_gobdip.npc	medium	scripts gobdip; goblin generals
+npc	669	general_bentnoze_red	quests/quest_gobdip	quest_gobdip.npc	medium	scripts gobdip; goblin generals
+npc	12026	general_khazard_vis	quests/quest_arena	quest_arena.npc	medium	used by general_khazard_arena
+npc	676	general_wartface	quests/quest_gobdip	quest_gobdip.npc	medium	scripts gobdip; goblin generals
+npc	670	general_wartface_green	quests/quest_gobdip	quest_gobdip.npc	medium	scripts gobdip; goblin generals
 npc	2891	gerrant	stay	-	medium	port sarim shop; no folder
-npc	7723	gertrude_post	areas/varrock	configs/varrock.npc	low	scripts varrock; gertrude lives varrock
-npc	10374	gh_giant1	areas/area_desert	configs/desert.npc	low	placed desert squares; family gh
-npc	10375	gh_giant2	areas/area_desert	configs/desert.npc	low	placed desert squares; family gh
-npc	10376	gh_giant3	areas/area_desert	configs/desert.npc	low	placed desert squares; family gh
-npc	10393	gh_warrior_1	areas/area_desert	configs/desert.npc	low	placed desert squares; family gh
-npc	10394	gh_warrior_2	areas/area_desert	configs/desert.npc	low	placed desert squares; family gh
-npc	10395	gh_warrior_3	areas/area_desert	configs/desert.npc	low	placed desert squares; family gh
+npc	7723	gertrude_post	areas/varrock	varrock.npc	low	scripts varrock; gertrude lives varrock
+npc	10374	gh_giant1	areas/area_desert	desert.npc	low	placed desert squares; family gh
+npc	10375	gh_giant2	areas/area_desert	desert.npc	low	placed desert squares; family gh
+npc	10376	gh_giant3	areas/area_desert	desert.npc	low	placed desert squares; family gh
+npc	10393	gh_warrior_1	areas/area_desert	desert.npc	low	placed desert squares; family gh
+npc	10394	gh_warrior_2	areas/area_desert	desert.npc	low	placed desert squares; family gh
+npc	10395	gh_warrior_3	areas/area_desert	desert.npc	low	placed desert squares; family gh
 npc	94	ghost2_unaggressive	stay	-	medium	generic ghosts
 npc	95	ghost3_unaggressive	stay	-	medium	generic ghosts
 npc	96	ghost4_unaggressive	stay	-	medium	generic ghosts

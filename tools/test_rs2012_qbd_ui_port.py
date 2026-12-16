@@ -3,7 +3,7 @@
 
 The world's interface, sprite and clientscript rows are its own index packs
 (configs/torirs_extras/{3_interfaces,8_sprites,12_clientscripts}.pack); the
-assets are under interfaces/, sprites/ and scripts/torirs_extras/.
+assets are under interfaces/, sprites/ and clientscripts/torirs_extras/.
 """
 
 from __future__ import annotations

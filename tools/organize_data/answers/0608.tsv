@@ -1,257 +1,257 @@
 type	id	name	home_folder	home_file	confidence	reason
-varbit	13634	varbit_speedrunning_gold_trophies	quests	configs/quests.varbit	medium	speedrun trophy varps in quests
-varbit	13629	varbit_speedrunning_intro	areas/varrock	configs/varrock.varbit	medium	base varp speedrunning_general in varrock
-varbit	13635	varbit_speedrunning_platinum_trophies	quests	configs/quests.varbit	medium	speedrun trophy varps in quests
-varbit	14529	varbit_speedrunning_rewards_shopselection	quests	configs/quests.varbit	medium	speedrun trophy varps in quests
-varbit	14527	varbit_speedrunning_shop_owner_met	areas/varrock	configs/varrock.varbit	medium	base varp speedrunning_general in varrock
-varbit	13633	varbit_speedrunning_silver_trophies	quests	configs/quests.varbit	medium	speedrun trophy varps in quests
-varbit	14528	varbit_speedrunning_teleport_unlocked	areas/varrock	configs/varrock.varbit	medium	base varp speedrunning_general in varrock
-varbit	20252	varbit_spirit_tree_previous	skill_farming	configs/farming.varbit	high	base varp home; users agree
-varbit	16643	varbit_spiritofadventure	quests/quest_shadowsofcustodia	configs/shadowsofcustodia.varbit	high	base varp and npc users
-varbit	15351	varbit_star_bonus_dust	minigames/game_shootingstars	configs/shootingstars.varbit	medium	base varp home; users agree
-varbit	4448	varbit_started_ardougne_diary	interface_diaries	configs/diaries.varbit	high	base varp and diary clientscripts
-varbit	4452	varbit_started_desert_diary	interface_diaries	configs/diaries.varbit	high	base varp and diary clientscripts
-varbit	4449	varbit_started_falador_diary	interface_diaries	configs/diaries.varbit	high	base varp and diary clientscripts
-varbit	4450	varbit_started_fremennik_diary	interface_diaries	configs/diaries.varbit	high	base varp and diary clientscripts
-varbit	4451	varbit_started_kandarin_diary	interface_diaries	configs/diaries.varbit	high	base varp and diary clientscripts
-varbit	4456	varbit_started_western_diary	interface_diaries	configs/diaries.varbit	high	base varp and diary clientscripts
-varbit	4457	varbit_started_wilderness_diary	interface_diaries	configs/diaries.varbit	high	base varp and diary clientscripts
-varbit	12376	varbit_stat_boosts_hud_display_relative	interface_settings_side	configs/settings_side.varbit	high	base varp and settings cs
-varbit	12373	varbit_stat_boosts_hud_hidden	interface_settings_side	configs/settings_side.varbit	high	base varp and settings cs
-varbit	12375	varbit_stat_boosts_hud_num_displays	interface_settings_side	configs/settings_side.varbit	high	base varp and settings cs
-varbit	12374	varbit_stat_boosts_hud_tooltips_hidden	interface_settings_side	configs/settings_side.varbit	high	base varp and settings cs
-varbit	14448	varbit_statrenewal_potion_timer	minigames/minigame_toa	configs/toa.varbit	medium	base varp toa; buff bar
-varbit	11846	varbit_steam_chat_clothing	player	configs/player.varbit	medium	base varp home; users agree
-varbit	11853	varbit_steam_craft_air_runes	player	configs/player.varbit	medium	base varp home; users agree
-varbit	11847	varbit_steam_free_gate_passage	player	configs/player.varbit	medium	base varp home; users agree
-varbit	3980	varbit_dorgesh_zanik_in_city	areas/dorgeshkaan	configs/dorgeshkaan.varbit	high	base varp home; users agree
-varbit	11859	varbit_steam_general_store_alkharid	player	configs/player.varbit	medium	base varp home; users agree
-varbit	11857	varbit_steam_general_store_edgeville	player	configs/player.varbit	medium	base varp home; users agree
-varbit	11855	varbit_steam_general_store_falador	player	configs/player.varbit	medium	base varp home; users agree
-varbit	18504	varbit_sailing_bt_objective56	sailing	configs/sailing.varbit	high	base varp home; users agree
-varbit	11860	varbit_steam_general_store_karamja	player	configs/player.varbit	medium	base varp home; users agree
-varbit	11854	varbit_steam_general_store_lumbridge	player	configs/player.varbit	medium	base varp home; users agree
-varbit	11858	varbit_steam_general_store_rimmington	player	configs/player.varbit	medium	base varp home; users agree
-varbit	11856	varbit_steam_general_store_varrock	player	configs/player.varbit	medium	base varp home; users agree
-varbit	11844	varbit_steam_mithril_scimitar	player	configs/player.varbit	medium	base varp home; users agree
-varbit	11852	varbit_steam_musa_tuna	player	configs/player.varbit	medium	base varp home; users agree
-varbit	11851	varbit_steam_pollbooth	player	configs/player.varbit	medium	base varp home; users agree
-varbit	11843	varbit_steam_ride_lumbridge_canoe	player	configs/player.varbit	medium	base varp home; users agree
-varbit	11848	varbit_steam_stronghold_boots_worn	player	configs/player.varbit	medium	base varp home; users agree
-varbit	11845	varbit_steam_used_home_teleport	player	configs/player.varbit	medium	base varp home; users agree
-varbit	11849	varbit_steam_visited_death	player	configs/player.varbit	medium	base varp home; users agree
-varbit	11850	varbit_steam_wilderness_entered	player	configs/player.varbit	medium	base varp home; users agree
-varbit	6101	varbit_super_antifire_potion	player	configs/player.varbit	high	base varp home; users agree
-varbit	16270	varbit_surge_potion_timer	player	configs/player.varbit	low	potion timer; base weak
-varbit	10599	varbit_tablet_spellbook	skill_magic	configs/magic.varbit	medium	teletab/vengeance spell; base weak
-varbit	10600	varbit_tablet_to_make	skill_magic	configs/magic.varbit	medium	teletab/vengeance spell; base weak
-varbit	5697	varbit_take_ammo_toggle	skill_combat	configs/combat.varbit	medium	base varp home; users agree
-varbit	5698	varbit_take_runes_toggle	skill_combat	configs/combat.varbit	medium	base varp home; users agree
-varbit	20331	varbit_talent_2h_melee_echos	seasonal	configs/seasonal.varbit	low	league effect plugin; league content
-varbit	20343	varbit_talent_air_spell_damage_active_prayers	seasonal	configs/seasonal.varbit	low	league effect plugin; league content
-varbit	20288	varbit_talent_air_spell_damage_high_hp	seasonal	configs/seasonal.varbit	low	league effect plugin; league content
-varbit	20342	varbit_talent_air_spell_max_hit_prayer_bonus	seasonal	configs/seasonal.varbit	low	league effect plugin; league content
-varbit	20341	varbit_talent_airrune_regen_prayer_restore	seasonal	configs/seasonal.varbit	low	league effect plugin; league content
-varbit	20272	varbit_talent_all_style_accuracy	seasonal	configs/seasonal.varbit	low	league effect plugin; league content
-varbit	20262	varbit_talent_ammo_regen_magic_accuracy	seasonal	configs/seasonal.varbit	low	league effect plugin; league content
-varbit	20306	varbit_talent_blood_counts_as_fire	seasonal	configs/seasonal.varbit	low	league effect plugin; league content
-varbit	20269	varbit_talent_bow_echo_pass_accuracy	seasonal	configs/seasonal.varbit	low	league effect plugin; league content
-varbit	20312	varbit_talent_bow_fast_hits	seasonal	configs/seasonal.varbit	low	league effect plugin; league content
-varbit	20319	varbit_talent_bow_max_hit_stacking_increase	seasonal	configs/seasonal.varbit	low	league effect plugin; league content
-varbit	20322	varbit_talent_bow_max_hit_stacks	seasonal	configs/seasonal.varbit	low	league effect plugin; league content
-varbit	20318	varbit_talent_bow_min_hit_stacking_increase	seasonal	configs/seasonal.varbit	low	league effect plugin; league content
-varbit	20321	varbit_talent_bow_min_hit_stacks	seasonal	configs/seasonal.varbit	low	league effect plugin; league content
-varbit	20317	varbit_talent_buffed_ranged_prayers	seasonal	configs/seasonal.varbit	low	league effect plugin; league content
-varbit	20270	varbit_talent_crossbow_double_accuracy_roll	seasonal	configs/seasonal.varbit	low	league effect plugin; league content
-varbit	20268	varbit_talent_crossbow_echo_reproc_chance	seasonal	configs/seasonal.varbit	low	league effect plugin; league content
-varbit	20310	varbit_talent_crossbow_max_hit	seasonal	configs/seasonal.varbit	low	league effect plugin; league content
-varbit	20309	varbit_talent_crossbow_slow_big_hits	seasonal	configs/seasonal.varbit	low	league effect plugin; league content
-varbit	20287	varbit_talent_damage_reduction	seasonal	configs/seasonal.varbit	low	league effect plugin; league content
-varbit	3988	varbit_talent_debug_mode	seasonal	configs/seasonal.varbit	low	league effect plugin; league content
-varbit	20273	varbit_talent_defence_boost	seasonal	configs/seasonal.varbit	low	league effect plugin; league content
-varbit	20325	varbit_talent_defence_recoil_scaling	seasonal	configs/seasonal.varbit	low	league effect plugin; league content
-varbit	20285	varbit_talent_distance_melee_minhit	seasonal	configs/seasonal.varbit	low	league effect plugin; league content
-varbit	13677	varbit_bank_chest_access	interface_bank	configs/bank.varbit	high	base varp home; users agree
-varbit	20301	varbit_talent_earth_reduce_defence	seasonal	configs/seasonal.varbit	low	league effect plugin; league content
-varbit	9265	varbit_gauntlet_room_25_found	minigames/minigame_gauntlet	configs/gauntlet.varbit	high	base varp home; users agree
-varbit	20345	varbit_talent_earth_scale_defence_stat	seasonal	configs/seasonal.varbit	low	league effect plugin; league content
-varbit	20266	varbit_talent_earthrune_regen_defence_boost	seasonal	configs/seasonal.varbit	low	league effect plugin; league content
-varbit	20313	varbit_talent_enchanted_bolts_random_effect	seasonal	configs/seasonal.varbit	low	league effect plugin; league content
-varbit	20292	varbit_talent_fire_hp_consume_for_damage	seasonal	configs/seasonal.varbit	low	league effect plugin; league content
-varbit	20293	varbit_talent_fire_spell_burn_bounce	seasonal	configs/seasonal.varbit	low	league effect plugin; league content
-varbit	20336	varbit_talent_firerune_regen_damage_boost	seasonal	configs/seasonal.varbit	low	league effect plugin; league content
-varbit	20303	varbit_talent_free_random_weapon_attack_chance	seasonal	configs/seasonal.varbit	low	league effect plugin; league content
-varbit	20324	varbit_talent_heal_stood_still	seasonal	configs/seasonal.varbit	low	league effect plugin; league content
-varbit	20335	varbit_talent_hit_autovenge_chance	seasonal	configs/seasonal.varbit	low	league effect plugin; league content
-varbit	20334	varbit_talent_hit_restore_spec_energy	seasonal	configs/seasonal.varbit	low	league effect plugin; league content
-varbit	20305	varbit_talent_ice_counts_as_water	seasonal	configs/seasonal.varbit	low	league effect plugin; league content
-varbit	20302	varbit_talent_light_weapon_doublehit	seasonal	configs/seasonal.varbit	low	league effect plugin; league content
-varbit	20326	varbit_talent_light_weapon_faster	seasonal	configs/seasonal.varbit	low	league effect plugin; league content
-varbit	20340	varbit_talent_magic_attack_speed_powered	seasonal	configs/seasonal.varbit	low	league effect plugin; league content
-varbit	20294	varbit_talent_magic_attack_speed_traditional	seasonal	configs/seasonal.varbit	low	league effect plugin; league content
-varbit	20316	varbit_talent_max_accuracy_roll_from_range	seasonal	configs/seasonal.varbit	low	league effect plugin; league content
-varbit	20265	varbit_talent_max_hit_style_swap	seasonal	configs/seasonal.varbit	low	league effect plugin; league content
-varbit	20337	varbit_talent_max_hit_style_swap_last_maxhit_style	seasonal	configs/seasonal.varbit	low	league effect plugin; league content
-varbit	20286	varbit_talent_melee_distance_healing_chance	seasonal	configs/seasonal.varbit	low	league effect plugin; league content
-varbit	20330	varbit_talent_melee_range_conditional_boost	seasonal	configs/seasonal.varbit	low	league effect plugin; league content
-varbit	20280	varbit_talent_melee_range_multiplier	seasonal	configs/seasonal.varbit	low	league effect plugin; league content
-varbit	20347	varbit_talent_melee_strength_prayer_bonus	seasonal	configs/seasonal.varbit	low	league effect plugin; league content
-varbit	20338	varbit_talent_multi_hit_str_increase	seasonal	configs/seasonal.varbit	low	league effect plugin; league content
-varbit	20276	varbit_talent_offhand_stat_boost	seasonal	configs/seasonal.varbit	low	league effect plugin; league content
-varbit	20328	varbit_talent_overheal_consumption_boost	seasonal	configs/seasonal.varbit	low	league effect plugin; league content
-varbit	20278	varbit_talent_overhealing_via_talents	seasonal	configs/seasonal.varbit	low	league effect plugin; league content
-varbit	5752	varbit_hunting_trail_state11_5	skill_hunter	configs/hunter.varbit	high	base varp home; users agree
-varbit	20267	varbit_talent_percentage_magic_damage	seasonal	configs/seasonal.varbit	low	league effect plugin; league content
-varbit	20274	varbit_talent_percentage_melee_damage	seasonal	configs/seasonal.varbit	low	league effect plugin; league content
-varbit	20333	varbit_talent_percentage_melee_maxhit_distance	seasonal	configs/seasonal.varbit	low	league effect plugin; league content
-varbit	20275	varbit_talent_percentage_ranged_damage	seasonal	configs/seasonal.varbit	low	league effect plugin; league content
-varbit	20281	varbit_talent_poison_chance_from_ranged	seasonal	configs/seasonal.varbit	low	league effect plugin; league content
-varbit	20300	varbit_talent_prayer_pen_all	seasonal	configs/seasonal.varbit	low	league effect plugin; league content
-varbit	20299	varbit_talent_prayer_pen_magic	seasonal	configs/seasonal.varbit	low	league effect plugin; league content
-varbit	20297	varbit_talent_prayer_pen_melee	seasonal	configs/seasonal.varbit	low	league effect plugin; league content
-varbit	20298	varbit_talent_prayer_pen_ranged	seasonal	configs/seasonal.varbit	low	league effect plugin; league content
-varbit	20320	varbit_talent_prayer_restore_no_overhead	seasonal	configs/seasonal.varbit	low	league effect plugin; league content
-varbit	18954	varbit_sailing_sea_bay_of_elidinis_charting_complete	sailing	configs/sailing.varbit	high	base varp home; users agree
-varbit	20311	varbit_talent_ranged_echo_cyclical	seasonal	configs/seasonal.varbit	low	league effect plugin; league content
-varbit	20271	varbit_talent_ranged_regen_echo_chance	seasonal	configs/seasonal.varbit	low	league effect plugin; league content
-varbit	20308	varbit_talent_ranged_strength_hp_difference	seasonal	configs/seasonal.varbit	low	league effect plugin; league content
-varbit	20282	varbit_talent_recoil_heal	seasonal	configs/seasonal.varbit	low	league effect plugin; league content
-varbit	20261	varbit_talent_regen_ammo_chance	seasonal	configs/seasonal.varbit	low	league effect plugin; league content
-varbit	20339	varbit_talent_regen_magic_level_boost	seasonal	configs/seasonal.varbit	low	league effect plugin; league content
-varbit	20263	varbit_talent_regen_stave_charges_air	seasonal	configs/seasonal.varbit	low	league effect plugin; league content
-varbit	20290	varbit_talent_regen_stave_charges_earth	seasonal	configs/seasonal.varbit	low	league effect plugin; league content
-varbit	20296	varbit_talent_regen_stave_charges_fire	seasonal	configs/seasonal.varbit	low	league effect plugin; league content
-varbit	20295	varbit_talent_regen_stave_charges_water	seasonal	configs/seasonal.varbit	low	league effect plugin; league content
-varbit	20260	varbit_talent_resets_available	seasonal	configs/seasonal.varbit	low	league effect plugin; league content
-varbit	20323	varbit_talent_restore_sa_energy_from_distance	seasonal	configs/seasonal.varbit	low	league effect plugin; league content
-varbit	20307	varbit_talent_shadow_counts_as_earth	seasonal	configs/seasonal.varbit	low	league effect plugin; league content
-varbit	20327	varbit_talent_shield_block_heal	seasonal	configs/seasonal.varbit	low	league effect plugin; league content
-varbit	20283	varbit_talent_shield_reflect	seasonal	configs/seasonal.varbit	low	league effect plugin; league content
-varbit	20304	varbit_talent_smoke_counts_as_air	seasonal	configs/seasonal.varbit	low	league effect plugin; league content
-varbit	20284	varbit_talent_spec_for_free	seasonal	configs/seasonal.varbit	low	league effect plugin; league content
-varbit	20279	varbit_talent_thorns_damage	seasonal	configs/seasonal.varbit	low	league effect plugin; league content
-varbit	20348	varbit_talent_thorns_double_hit	seasonal	configs/seasonal.varbit	low	league effect plugin; league content
-varbit	20344	varbit_talent_thrown_maxhit_echoes	seasonal	configs/seasonal.varbit	low	league effect plugin; league content
-varbit	20314	varbit_talent_thrown_weapon_accuracy	seasonal	configs/seasonal.varbit	low	league effect plugin; league content
-varbit	20277	varbit_talent_thrown_weapon_melee_str_scale	seasonal	configs/seasonal.varbit	low	league effect plugin; league content
-varbit	20315	varbit_talent_thrown_weapon_multi	seasonal	configs/seasonal.varbit	low	league effect plugin; league content
-varbit	20332	varbit_talent_unique_blindbag_chance	seasonal	configs/seasonal.varbit	low	league effect plugin; league content
-varbit	20346	varbit_talent_unique_blindbag_damage	seasonal	configs/seasonal.varbit	low	league effect plugin; league content
-varbit	20291	varbit_talent_water_spell_bouce_heal	seasonal	configs/seasonal.varbit	low	league effect plugin; league content
-varbit	20289	varbit_talent_water_spell_damage_high_hp	seasonal	configs/seasonal.varbit	low	league effect plugin; league content
-varbit	20264	varbit_talent_waterrune_regen_healing	seasonal	configs/seasonal.varbit	low	league effect plugin; league content
-varbit	9495	varbit_target_exists	minigames/game_bountyhunter	configs/bountyhunter.varbit	medium	bounty hunter target; bh lobby cs
-varbit	10543	varbit_target_pj_countdown	minigames/game_bountyhunter	configs/bountyhunter.varbit	medium	bounty hunter target; bh lobby cs
-varbit	9493	varbit_target_wildernesslevel	minigames/game_bountyhunter	configs/bountyhunter.varbit	medium	bounty hunter target; bh lobby cs
-varbit	14522	varbit_tasteofhope_speedrun_trophies	quests	configs/quests.varbit	medium	speedrun trophy varps in quests
-varbit	10960	varbit_td_multiway_indicator	interface_chrome	configs/chrome.varbit	medium	chrome frame cs
-varbit	4163	varbit_teleblock_cycles	areas/area_wilderness	configs/wilderness.varbit	low	pvp icons teleblock; base weak
-varbit	10531	varbit_teleblock_tooltip	areas/area_wilderness	configs/wilderness.varbit	low	pvp icons teleblock; base weak
-varbit	14838	varbit_teleport_crystal_afk_mode	areas/area_prifddinas	configs/prifddinas.varbit	low	crystal teleport; base weak
-varbit	2324	varbit_teletab_annakarl_warning	interface_settings_side	configs/settings_side.varbit	medium	settings_warning clientscripts
-varbit	2325	varbit_teletab_carrallangar_warning	interface_settings_side	configs/settings_side.varbit	medium	settings_warning clientscripts
-varbit	2322	varbit_teletab_cemetery_warning	interface_settings_side	configs/settings_side.varbit	medium	settings_warning clientscripts
-varbit	3930	varbit_teletab_dareeyak_warning	interface_settings_side	configs/settings_side.varbit	medium	settings_warning clientscripts
-varbit	3931	varbit_teletab_ghorrock_warning	interface_settings_side	configs/settings_side.varbit	medium	settings_warning clientscripts
-varbit	2323	varbit_teletab_ice_plateau_warning	interface_settings_side	configs/settings_side.varbit	medium	settings_warning clientscripts
-varbit	3932	varbit_teletab_wildycrabs_warning	interface_settings_side	configs/settings_side.varbit	medium	settings_warning clientscripts
-varbit	14525	varbit_templeoftheeye_speedrun_trophies	quests	configs/quests.varbit	medium	speedrun trophy varps in quests
-varbit	12342	varbit_tile_highlighting_disabled	interface_settings_side	configs/settings_side.varbit	high	base varp and settings cs
-varbit	13037	varbit_tli_storebutton_toggle_desktop	interface_chrome	configs/chrome.varbit	medium	chrome frame cs
-varbit	13036	varbit_tli_storebutton_toggle_mobile	interface_chrome	configs/chrome.varbit	medium	chrome frame cs
-varbit	14167	varbit_tog_helper_disabled	minigames/game_tearsofguthix	configs/tearsofguthix.varbit	medium	stem tog_ tears of guthix
-varbit	10730	varbit_tog_max_tears_collected	minigames/game_tearsofguthix	configs/tearsofguthix.varbit	medium	stem tog_ tears of guthix
-varbit	11561	varbit_tracking_highest_hit	seasonal	configs/seasonal.varbit	low	league effect plugin; league content
-varbit	13141	varbit_trade_accept_delay	player	configs/player.varbit	low	trade window; no trade folder
-varbit	13130	varbit_trade_delay_disabled	interface_settings_side	configs/settings_side.varbit	medium	settings toggle
-varbit	4375	varbit_trade_other_player_removed	player	configs/player.varbit	low	trade window; no trade folder
-varbit	4374	varbit_trade_this_player_removed	player	configs/player.varbit	low	trade window; no trade folder
-varbit	6580	varbit_tradeoption_disabled	player	configs/player.varbit	medium	base varp home; users agree
-varbit	2570	varbit_transparent_chatbox_blockclick	interface_chrome	configs/chrome.varbit	medium	chrome frame cs
-varbit	1050	varbit_tzhaar_fightpit_orb	minigames/minigame_fightcave	configs/fightcave.varbit	low	tzhaar fight pit orb; no pit folder
-varbit	14859	varbit_umbras_vow_unlocked	quests/quest_deserttreasureii	configs/deserttreasureii.varbit	medium	DT2 prayer unlock; base
-varbit	19734	varbit_use_previous_music_mode_on_login	interface_music	configs/music.varbit	high	base varp and settings cs
-varbit	19737	varbit_use_shuffle_mode_on_manual_music_selection	interface_music	configs/music.varbit	high	base varp and settings cs
-varbit	14523	varbit_vampyreslayer_speedrun_trophies	quests	configs/quests.varbit	medium	speedrun trophy varps in quests
-varbit	14854	varbit_vaporise_unlocked	quests/quest_deserttreasureii	configs/deserttreasureii.varbit	medium	DT2 prayer unlock; base
-varbit	2450	varbit_vengeance_rebound	skill_magic	configs/magic.varbit	medium	teletab/vengeance spell; base weak
-varbit	2451	varbit_vengeance_timelimit	skill_magic	configs/magic.varbit	medium	teletab/vengeance spell; base weak
-varbit	14861	varbit_vindication_unlocked	quests/quest_deserttreasureii	configs/deserttreasureii.varbit	medium	DT2 prayer unlock; base
-varbit	14692	varbit_wbr_decay_state	seasonal	configs/seasonal.varbit	medium	base varp home; users agree
-varbit	4511	varbit_western_easy_reward	interface_diaries	configs/diaries.varbit	high	base varp and diary clientscripts
-varbit	4514	varbit_western_elite_reward	interface_diaries	configs/diaries.varbit	high	base varp and diary clientscripts
-varbit	4513	varbit_western_hard_reward	interface_diaries	configs/diaries.varbit	high	base varp and diary clientscripts
-varbit	4512	varbit_western_medium_reward	interface_diaries	configs/diaries.varbit	high	base varp and diary clientscripts
-varbit	10113	varbit_wiki_icon_disabled	interface_settings_side	configs/settings_side.varbit	high	base varp and settings cs
-varbit	4470	varbit_wilderness_diary_any_complete	interface_diaries	configs/diaries.varbit	high	base varp and diary clientscripts
-varbit	4507	varbit_wilderness_easy_reward	interface_diaries	configs/diaries.varbit	high	base varp and diary clientscripts
-varbit	4510	varbit_wilderness_elite_reward	interface_diaries	configs/diaries.varbit	high	base varp and diary clientscripts
-varbit	4509	varbit_wilderness_hard_reward	interface_diaries	configs/diaries.varbit	high	base varp and diary clientscripts
-varbit	13986	varbit_wilderness_lever_blockwarning_highrisk	areas/area_wilderness	configs/wilderness.varbit	medium	base varp
-varbit	13985	varbit_wilderness_lever_blockwarning_standard	areas/area_wilderness	configs/wilderness.varbit	medium	base varp
-varbit	14674	varbit_wilderness_lever_first_op	areas/area_wilderness	configs/wilderness.varbit	medium	base varp
-varbit	5618	varbit_wilderness_master_warning	skill_slayer	configs/slayer.varbit	medium	base varp
-varbit	4508	varbit_wilderness_medium_reward	interface_diaries	configs/diaries.varbit	high	base varp and diary clientscripts
-varbit	5706	varbit_wildwars_champion_count_pl	minigames/game_wildyevents	configs/wildyevents.varbit	medium	stem wildwars; family together
-varbit	5703	varbit_wildwars_forcefog	minigames/game_wildyevents	configs/wildyevents.varbit	medium	stem wildwars; family together
-varbit	5704	varbit_wildwars_saferadius	minigames/game_wildyevents	configs/wildyevents.varbit	medium	stem wildwars; family together
-varbit	5710	varbit_wildwars_timer	minigames/game_wildyevents	configs/wildyevents.varbit	medium	stem wildwars; family together
-varbit	13988	varbit_wildy_canoe_warning	canoes	configs/canoes.varbit	medium	canoe warning toggle
-varbit	14804	varbit_wildy_canoe_warning_highrisk	canoes	configs/canoes.varbit	medium	canoe warning toggle
-varbit	10530	varbit_wildy_hub_buffer	areas/area_ferox_enclave	configs/ferox_enclave.varbit	medium	wildy hub is Ferox Enclave
-varbit	14803	varbit_wildy_hub_warning_highrisk	areas/area_ferox_enclave	configs/ferox_enclave.varbit	medium	wildy hub is Ferox Enclave
-varbit	6610	varbit_wom_interface_tab	quests/quest_tree	configs/tree.varbit	low	base varp only; wom unclear
-varbit	13086	varbit_woodcutting_respawn_timer	skill_woodcutting	configs/woodcutting.varbit	medium	woodcutting respawn display
-varbit	10294	varbit_worldmap_disable_key	interface_settings_side	configs/settings_side.varbit	high	base varp and settings cs
-varbit	5640	varbit_worldmap_toggles	interface_settings_side	configs/settings_side.varbit	low	world map toggles; base no home
-varbit	4100	varbit_worldswitcher_disable_confirmation	interface_logout	configs/logout.varbit	medium	world switcher is logout panel
-varbit	4597	varbit_worldswitcher_favourite_1	interface_logout	configs/logout.varbit	medium	world switcher is logout panel
-varbit	4598	varbit_worldswitcher_favourite_2	interface_logout	configs/logout.varbit	medium	world switcher is logout panel
-varbit	14968	varbit_worldswitcher_filter_country	interface_logout	configs/logout.varbit	medium	world switcher is logout panel
-varbit	14967	varbit_worldswitcher_filter_member	interface_logout	configs/logout.varbit	medium	world switcher is logout panel
-varbit	14969	varbit_worldswitcher_filter_theme	interface_logout	configs/logout.varbit	medium	world switcher is logout panel
-varbit	14979	varbit_worldswitcher_filteropen	interface_logout	configs/logout.varbit	medium	world switcher is logout panel
-varbit	14978	varbit_worldswitcher_optionsopen	interface_logout	configs/logout.varbit	medium	world switcher is logout panel
-varbit	4596	varbit_worldswitcher_sort	interface_logout	configs/logout.varbit	medium	world switcher is logout panel
-varbit	17924	varbit_worn_items_bloodbark_body	interface_equipment	configs/equipment.varbit	high	base varp and setbonus cs agree
-varbit	17926	varbit_worn_items_bloodbark_boots	interface_equipment	configs/equipment.varbit	high	base varp and setbonus cs agree
-varbit	17927	varbit_worn_items_bloodbark_gloves	interface_equipment	configs/equipment.varbit	high	base varp and setbonus cs agree
-varbit	17923	varbit_worn_items_bloodbark_head	interface_equipment	configs/equipment.varbit	high	base varp and setbonus cs agree
-varbit	17925	varbit_worn_items_bloodbark_legs	interface_equipment	configs/equipment.varbit	high	base varp and setbonus cs agree
-varbit	11793	varbit_worn_items_bloodbark_set	interface_equipment	configs/equipment.varbit	high	base varp and setbonus cs agree
-varbit	17917	varbit_worn_items_carpenter_body	interface_equipment	configs/equipment.varbit	high	base varp and setbonus cs agree
-varbit	17919	varbit_worn_items_carpenter_boots	interface_equipment	configs/equipment.varbit	high	base varp and setbonus cs agree
-varbit	17916	varbit_worn_items_carpenter_head	interface_equipment	configs/equipment.varbit	high	base varp and setbonus cs agree
-varbit	17918	varbit_worn_items_carpenter_legs	interface_equipment	configs/equipment.varbit	high	base varp and setbonus cs agree
-varbit	17915	varbit_worn_items_carpenter_set	interface_equipment	configs/equipment.varbit	high	base varp and setbonus cs agree
-varbit	9161	varbit_worn_items_crystal_armour	interface_equipment	configs/equipment.varbit	high	base varp and setbonus cs agree
-varbit	12439	varbit_worn_items_crystal_chest	interface_equipment	configs/equipment.varbit	high	base varp and setbonus cs agree
-varbit	12438	varbit_worn_items_crystal_helm	interface_equipment	configs/equipment.varbit	high	base varp and setbonus cs agree
-varbit	12440	varbit_worn_items_crystal_legs	interface_equipment	configs/equipment.varbit	high	base varp and setbonus cs agree
-varbit	9992	varbit_worn_items_dizanas_quiver_charged	interface_equipment	configs/equipment.varbit	high	base varp and setbonus cs agree
-varbit	17895	varbit_worn_items_farming_body	interface_equipment	configs/equipment.varbit	high	base varp and setbonus cs agree
-varbit	17897	varbit_worn_items_farming_boots	interface_equipment	configs/equipment.varbit	high	base varp and setbonus cs agree
-varbit	17894	varbit_worn_items_farming_head	interface_equipment	configs/equipment.varbit	high	base varp and setbonus cs agree
-varbit	17896	varbit_worn_items_farming_legs	interface_equipment	configs/equipment.varbit	high	base varp and setbonus cs agree
-varbit	17893	varbit_worn_items_farming_set	interface_equipment	configs/equipment.varbit	high	base varp and setbonus cs agree
-varbit	16353	varbit_worn_items_flat_armour_magic	interface_equipment	configs/equipment.varbit	high	base varp and setbonus cs agree
-varbit	16352	varbit_worn_items_flat_armour_physical	interface_equipment	configs/equipment.varbit	high	base varp and setbonus cs agree
-varbit	10539	varbit_worn_items_graceful_boots	interface_equipment	configs/equipment.varbit	high	base varp and setbonus cs agree
-varbit	10541	varbit_worn_items_graceful_cape	interface_equipment	configs/equipment.varbit	high	base varp and setbonus cs agree
-varbit	10540	varbit_worn_items_graceful_gloves	interface_equipment	configs/equipment.varbit	high	base varp and setbonus cs agree
-varbit	10536	varbit_worn_items_graceful_hood	interface_equipment	configs/equipment.varbit	high	base varp and setbonus cs agree
-varbit	10538	varbit_worn_items_graceful_legs	interface_equipment	configs/equipment.varbit	high	base varp and setbonus cs agree
-varbit	10542	varbit_worn_items_graceful_set	interface_equipment	configs/equipment.varbit	high	base varp and setbonus cs agree
-varbit	10537	varbit_worn_items_graceful_torso	interface_equipment	configs/equipment.varbit	high	base varp and setbonus cs agree
-varbit	17873	varbit_worn_items_inquisitors_armour	interface_equipment	configs/equipment.varbit	high	base varp and setbonus cs agree
-varbit	14494	varbit_worn_items_kerispartisansun	interface_equipment	configs/equipment.varbit	high	base varp and setbonus cs agree
-varbit	17885	varbit_worn_items_lumberjack_body	interface_equipment	configs/equipment.varbit	high	base varp and setbonus cs agree
-varbit	17887	varbit_worn_items_lumberjack_boots	interface_equipment	configs/equipment.varbit	high	base varp and setbonus cs agree
-varbit	17936	varbit_worn_items_lumberjack_full_outfit	interface_equipment	configs/equipment.varbit	high	base varp and setbonus cs agree
-varbit	17884	varbit_worn_items_lumberjack_head	interface_equipment	configs/equipment.varbit	high	base varp and setbonus cs agree
-varbit	17886	varbit_worn_items_lumberjack_legs	interface_equipment	configs/equipment.varbit	high	base varp and setbonus cs agree
-varbit	16347	varbit_worn_items_obligator	interface_equipment	configs/equipment.varbit	high	base varp and setbonus cs agree
-varbit	16348	varbit_worn_items_obligator_uncharged	interface_equipment	configs/equipment.varbit	high	base varp and setbonus cs agree
-varbit	11794	varbit_worn_items_pados_robes_set	interface_equipment	configs/equipment.varbit	high	base varp and setbonus cs agree
-varbit	17890	varbit_worn_items_prospector_body	interface_equipment	configs/equipment.varbit	high	base varp and setbonus cs agree
-varbit	17892	varbit_worn_items_prospector_boots	interface_equipment	configs/equipment.varbit	high	base varp and setbonus cs agree
+varbit	13634	varbit_speedrunning_gold_trophies	quests	quests.varbit	medium	speedrun trophy varps in quests
+varbit	13629	varbit_speedrunning_intro	areas/varrock	varrock.varbit	medium	base varp speedrunning_general in varrock
+varbit	13635	varbit_speedrunning_platinum_trophies	quests	quests.varbit	medium	speedrun trophy varps in quests
+varbit	14529	varbit_speedrunning_rewards_shopselection	quests	quests.varbit	medium	speedrun trophy varps in quests
+varbit	14527	varbit_speedrunning_shop_owner_met	areas/varrock	varrock.varbit	medium	base varp speedrunning_general in varrock
+varbit	13633	varbit_speedrunning_silver_trophies	quests	quests.varbit	medium	speedrun trophy varps in quests
+varbit	14528	varbit_speedrunning_teleport_unlocked	areas/varrock	varrock.varbit	medium	base varp speedrunning_general in varrock
+varbit	20252	varbit_spirit_tree_previous	skill_farming	farming.varbit	high	base varp home; users agree
+varbit	16643	varbit_spiritofadventure	quests/quest_shadowsofcustodia	shadowsofcustodia.varbit	high	base varp and npc users
+varbit	15351	varbit_star_bonus_dust	minigames/game_shootingstars	shootingstars.varbit	medium	base varp home; users agree
+varbit	4448	varbit_started_ardougne_diary	interface_diaries	diaries.varbit	high	base varp and diary clientscripts
+varbit	4452	varbit_started_desert_diary	interface_diaries	diaries.varbit	high	base varp and diary clientscripts
+varbit	4449	varbit_started_falador_diary	interface_diaries	diaries.varbit	high	base varp and diary clientscripts
+varbit	4450	varbit_started_fremennik_diary	interface_diaries	diaries.varbit	high	base varp and diary clientscripts
+varbit	4451	varbit_started_kandarin_diary	interface_diaries	diaries.varbit	high	base varp and diary clientscripts
+varbit	4456	varbit_started_western_diary	interface_diaries	diaries.varbit	high	base varp and diary clientscripts
+varbit	4457	varbit_started_wilderness_diary	interface_diaries	diaries.varbit	high	base varp and diary clientscripts
+varbit	12376	varbit_stat_boosts_hud_display_relative	interface_settings_side	settings_side.varbit	high	base varp and settings cs
+varbit	12373	varbit_stat_boosts_hud_hidden	interface_settings_side	settings_side.varbit	high	base varp and settings cs
+varbit	12375	varbit_stat_boosts_hud_num_displays	interface_settings_side	settings_side.varbit	high	base varp and settings cs
+varbit	12374	varbit_stat_boosts_hud_tooltips_hidden	interface_settings_side	settings_side.varbit	high	base varp and settings cs
+varbit	14448	varbit_statrenewal_potion_timer	minigames/minigame_toa	toa.varbit	medium	base varp toa; buff bar
+varbit	11846	varbit_steam_chat_clothing	player	player.varbit	medium	base varp home; users agree
+varbit	11853	varbit_steam_craft_air_runes	player	player.varbit	medium	base varp home; users agree
+varbit	11847	varbit_steam_free_gate_passage	player	player.varbit	medium	base varp home; users agree
+varbit	3980	varbit_dorgesh_zanik_in_city	areas/dorgeshkaan	dorgeshkaan.varbit	high	base varp home; users agree
+varbit	11859	varbit_steam_general_store_alkharid	player	player.varbit	medium	base varp home; users agree
+varbit	11857	varbit_steam_general_store_edgeville	player	player.varbit	medium	base varp home; users agree
+varbit	11855	varbit_steam_general_store_falador	player	player.varbit	medium	base varp home; users agree
+varbit	18504	varbit_sailing_bt_objective56	sailing	sailing.varbit	high	base varp home; users agree
+varbit	11860	varbit_steam_general_store_karamja	player	player.varbit	medium	base varp home; users agree
+varbit	11854	varbit_steam_general_store_lumbridge	player	player.varbit	medium	base varp home; users agree
+varbit	11858	varbit_steam_general_store_rimmington	player	player.varbit	medium	base varp home; users agree
+varbit	11856	varbit_steam_general_store_varrock	player	player.varbit	medium	base varp home; users agree
+varbit	11844	varbit_steam_mithril_scimitar	player	player.varbit	medium	base varp home; users agree
+varbit	11852	varbit_steam_musa_tuna	player	player.varbit	medium	base varp home; users agree
+varbit	11851	varbit_steam_pollbooth	player	player.varbit	medium	base varp home; users agree
+varbit	11843	varbit_steam_ride_lumbridge_canoe	player	player.varbit	medium	base varp home; users agree
+varbit	11848	varbit_steam_stronghold_boots_worn	player	player.varbit	medium	base varp home; users agree
+varbit	11845	varbit_steam_used_home_teleport	player	player.varbit	medium	base varp home; users agree
+varbit	11849	varbit_steam_visited_death	player	player.varbit	medium	base varp home; users agree
+varbit	11850	varbit_steam_wilderness_entered	player	player.varbit	medium	base varp home; users agree
+varbit	6101	varbit_super_antifire_potion	player	player.varbit	high	base varp home; users agree
+varbit	16270	varbit_surge_potion_timer	player	player.varbit	low	potion timer; base weak
+varbit	10599	varbit_tablet_spellbook	skill_magic	magic.varbit	medium	teletab/vengeance spell; base weak
+varbit	10600	varbit_tablet_to_make	skill_magic	magic.varbit	medium	teletab/vengeance spell; base weak
+varbit	5697	varbit_take_ammo_toggle	skill_combat	combat.varbit	medium	base varp home; users agree
+varbit	5698	varbit_take_runes_toggle	skill_combat	combat.varbit	medium	base varp home; users agree
+varbit	20331	varbit_talent_2h_melee_echos	seasonal	seasonal.varbit	low	league effect plugin; league content
+varbit	20343	varbit_talent_air_spell_damage_active_prayers	seasonal	seasonal.varbit	low	league effect plugin; league content
+varbit	20288	varbit_talent_air_spell_damage_high_hp	seasonal	seasonal.varbit	low	league effect plugin; league content
+varbit	20342	varbit_talent_air_spell_max_hit_prayer_bonus	seasonal	seasonal.varbit	low	league effect plugin; league content
+varbit	20341	varbit_talent_airrune_regen_prayer_restore	seasonal	seasonal.varbit	low	league effect plugin; league content
+varbit	20272	varbit_talent_all_style_accuracy	seasonal	seasonal.varbit	low	league effect plugin; league content
+varbit	20262	varbit_talent_ammo_regen_magic_accuracy	seasonal	seasonal.varbit	low	league effect plugin; league content
+varbit	20306	varbit_talent_blood_counts_as_fire	seasonal	seasonal.varbit	low	league effect plugin; league content
+varbit	20269	varbit_talent_bow_echo_pass_accuracy	seasonal	seasonal.varbit	low	league effect plugin; league content
+varbit	20312	varbit_talent_bow_fast_hits	seasonal	seasonal.varbit	low	league effect plugin; league content
+varbit	20319	varbit_talent_bow_max_hit_stacking_increase	seasonal	seasonal.varbit	low	league effect plugin; league content
+varbit	20322	varbit_talent_bow_max_hit_stacks	seasonal	seasonal.varbit	low	league effect plugin; league content
+varbit	20318	varbit_talent_bow_min_hit_stacking_increase	seasonal	seasonal.varbit	low	league effect plugin; league content
+varbit	20321	varbit_talent_bow_min_hit_stacks	seasonal	seasonal.varbit	low	league effect plugin; league content
+varbit	20317	varbit_talent_buffed_ranged_prayers	seasonal	seasonal.varbit	low	league effect plugin; league content
+varbit	20270	varbit_talent_crossbow_double_accuracy_roll	seasonal	seasonal.varbit	low	league effect plugin; league content
+varbit	20268	varbit_talent_crossbow_echo_reproc_chance	seasonal	seasonal.varbit	low	league effect plugin; league content
+varbit	20310	varbit_talent_crossbow_max_hit	seasonal	seasonal.varbit	low	league effect plugin; league content
+varbit	20309	varbit_talent_crossbow_slow_big_hits	seasonal	seasonal.varbit	low	league effect plugin; league content
+varbit	20287	varbit_talent_damage_reduction	seasonal	seasonal.varbit	low	league effect plugin; league content
+varbit	3988	varbit_talent_debug_mode	seasonal	seasonal.varbit	low	league effect plugin; league content
+varbit	20273	varbit_talent_defence_boost	seasonal	seasonal.varbit	low	league effect plugin; league content
+varbit	20325	varbit_talent_defence_recoil_scaling	seasonal	seasonal.varbit	low	league effect plugin; league content
+varbit	20285	varbit_talent_distance_melee_minhit	seasonal	seasonal.varbit	low	league effect plugin; league content
+varbit	13677	varbit_bank_chest_access	interface_bank	bank.varbit	high	base varp home; users agree
+varbit	20301	varbit_talent_earth_reduce_defence	seasonal	seasonal.varbit	low	league effect plugin; league content
+varbit	9265	varbit_gauntlet_room_25_found	minigames/minigame_gauntlet	gauntlet.varbit	high	base varp home; users agree
+varbit	20345	varbit_talent_earth_scale_defence_stat	seasonal	seasonal.varbit	low	league effect plugin; league content
+varbit	20266	varbit_talent_earthrune_regen_defence_boost	seasonal	seasonal.varbit	low	league effect plugin; league content
+varbit	20313	varbit_talent_enchanted_bolts_random_effect	seasonal	seasonal.varbit	low	league effect plugin; league content
+varbit	20292	varbit_talent_fire_hp_consume_for_damage	seasonal	seasonal.varbit	low	league effect plugin; league content
+varbit	20293	varbit_talent_fire_spell_burn_bounce	seasonal	seasonal.varbit	low	league effect plugin; league content
+varbit	20336	varbit_talent_firerune_regen_damage_boost	seasonal	seasonal.varbit	low	league effect plugin; league content
+varbit	20303	varbit_talent_free_random_weapon_attack_chance	seasonal	seasonal.varbit	low	league effect plugin; league content
+varbit	20324	varbit_talent_heal_stood_still	seasonal	seasonal.varbit	low	league effect plugin; league content
+varbit	20335	varbit_talent_hit_autovenge_chance	seasonal	seasonal.varbit	low	league effect plugin; league content
+varbit	20334	varbit_talent_hit_restore_spec_energy	seasonal	seasonal.varbit	low	league effect plugin; league content
+varbit	20305	varbit_talent_ice_counts_as_water	seasonal	seasonal.varbit	low	league effect plugin; league content
+varbit	20302	varbit_talent_light_weapon_doublehit	seasonal	seasonal.varbit	low	league effect plugin; league content
+varbit	20326	varbit_talent_light_weapon_faster	seasonal	seasonal.varbit	low	league effect plugin; league content
+varbit	20340	varbit_talent_magic_attack_speed_powered	seasonal	seasonal.varbit	low	league effect plugin; league content
+varbit	20294	varbit_talent_magic_attack_speed_traditional	seasonal	seasonal.varbit	low	league effect plugin; league content
+varbit	20316	varbit_talent_max_accuracy_roll_from_range	seasonal	seasonal.varbit	low	league effect plugin; league content
+varbit	20265	varbit_talent_max_hit_style_swap	seasonal	seasonal.varbit	low	league effect plugin; league content
+varbit	20337	varbit_talent_max_hit_style_swap_last_maxhit_style	seasonal	seasonal.varbit	low	league effect plugin; league content
+varbit	20286	varbit_talent_melee_distance_healing_chance	seasonal	seasonal.varbit	low	league effect plugin; league content
+varbit	20330	varbit_talent_melee_range_conditional_boost	seasonal	seasonal.varbit	low	league effect plugin; league content
+varbit	20280	varbit_talent_melee_range_multiplier	seasonal	seasonal.varbit	low	league effect plugin; league content
+varbit	20347	varbit_talent_melee_strength_prayer_bonus	seasonal	seasonal.varbit	low	league effect plugin; league content
+varbit	20338	varbit_talent_multi_hit_str_increase	seasonal	seasonal.varbit	low	league effect plugin; league content
+varbit	20276	varbit_talent_offhand_stat_boost	seasonal	seasonal.varbit	low	league effect plugin; league content
+varbit	20328	varbit_talent_overheal_consumption_boost	seasonal	seasonal.varbit	low	league effect plugin; league content
+varbit	20278	varbit_talent_overhealing_via_talents	seasonal	seasonal.varbit	low	league effect plugin; league content
+varbit	5752	varbit_hunting_trail_state11_5	skill_hunter	hunter.varbit	high	base varp home; users agree
+varbit	20267	varbit_talent_percentage_magic_damage	seasonal	seasonal.varbit	low	league effect plugin; league content
+varbit	20274	varbit_talent_percentage_melee_damage	seasonal	seasonal.varbit	low	league effect plugin; league content
+varbit	20333	varbit_talent_percentage_melee_maxhit_distance	seasonal	seasonal.varbit	low	league effect plugin; league content
+varbit	20275	varbit_talent_percentage_ranged_damage	seasonal	seasonal.varbit	low	league effect plugin; league content
+varbit	20281	varbit_talent_poison_chance_from_ranged	seasonal	seasonal.varbit	low	league effect plugin; league content
+varbit	20300	varbit_talent_prayer_pen_all	seasonal	seasonal.varbit	low	league effect plugin; league content
+varbit	20299	varbit_talent_prayer_pen_magic	seasonal	seasonal.varbit	low	league effect plugin; league content
+varbit	20297	varbit_talent_prayer_pen_melee	seasonal	seasonal.varbit	low	league effect plugin; league content
+varbit	20298	varbit_talent_prayer_pen_ranged	seasonal	seasonal.varbit	low	league effect plugin; league content
+varbit	20320	varbit_talent_prayer_restore_no_overhead	seasonal	seasonal.varbit	low	league effect plugin; league content
+varbit	18954	varbit_sailing_sea_bay_of_elidinis_charting_complete	sailing	sailing.varbit	high	base varp home; users agree
+varbit	20311	varbit_talent_ranged_echo_cyclical	seasonal	seasonal.varbit	low	league effect plugin; league content
+varbit	20271	varbit_talent_ranged_regen_echo_chance	seasonal	seasonal.varbit	low	league effect plugin; league content
+varbit	20308	varbit_talent_ranged_strength_hp_difference	seasonal	seasonal.varbit	low	league effect plugin; league content
+varbit	20282	varbit_talent_recoil_heal	seasonal	seasonal.varbit	low	league effect plugin; league content
+varbit	20261	varbit_talent_regen_ammo_chance	seasonal	seasonal.varbit	low	league effect plugin; league content
+varbit	20339	varbit_talent_regen_magic_level_boost	seasonal	seasonal.varbit	low	league effect plugin; league content
+varbit	20263	varbit_talent_regen_stave_charges_air	seasonal	seasonal.varbit	low	league effect plugin; league content
+varbit	20290	varbit_talent_regen_stave_charges_earth	seasonal	seasonal.varbit	low	league effect plugin; league content
+varbit	20296	varbit_talent_regen_stave_charges_fire	seasonal	seasonal.varbit	low	league effect plugin; league content
+varbit	20295	varbit_talent_regen_stave_charges_water	seasonal	seasonal.varbit	low	league effect plugin; league content
+varbit	20260	varbit_talent_resets_available	seasonal	seasonal.varbit	low	league effect plugin; league content
+varbit	20323	varbit_talent_restore_sa_energy_from_distance	seasonal	seasonal.varbit	low	league effect plugin; league content
+varbit	20307	varbit_talent_shadow_counts_as_earth	seasonal	seasonal.varbit	low	league effect plugin; league content
+varbit	20327	varbit_talent_shield_block_heal	seasonal	seasonal.varbit	low	league effect plugin; league content
+varbit	20283	varbit_talent_shield_reflect	seasonal	seasonal.varbit	low	league effect plugin; league content
+varbit	20304	varbit_talent_smoke_counts_as_air	seasonal	seasonal.varbit	low	league effect plugin; league content
+varbit	20284	varbit_talent_spec_for_free	seasonal	seasonal.varbit	low	league effect plugin; league content
+varbit	20279	varbit_talent_thorns_damage	seasonal	seasonal.varbit	low	league effect plugin; league content
+varbit	20348	varbit_talent_thorns_double_hit	seasonal	seasonal.varbit	low	league effect plugin; league content
+varbit	20344	varbit_talent_thrown_maxhit_echoes	seasonal	seasonal.varbit	low	league effect plugin; league content
+varbit	20314	varbit_talent_thrown_weapon_accuracy	seasonal	seasonal.varbit	low	league effect plugin; league content
+varbit	20277	varbit_talent_thrown_weapon_melee_str_scale	seasonal	seasonal.varbit	low	league effect plugin; league content
+varbit	20315	varbit_talent_thrown_weapon_multi	seasonal	seasonal.varbit	low	league effect plugin; league content
+varbit	20332	varbit_talent_unique_blindbag_chance	seasonal	seasonal.varbit	low	league effect plugin; league content
+varbit	20346	varbit_talent_unique_blindbag_damage	seasonal	seasonal.varbit	low	league effect plugin; league content
+varbit	20291	varbit_talent_water_spell_bouce_heal	seasonal	seasonal.varbit	low	league effect plugin; league content
+varbit	20289	varbit_talent_water_spell_damage_high_hp	seasonal	seasonal.varbit	low	league effect plugin; league content
+varbit	20264	varbit_talent_waterrune_regen_healing	seasonal	seasonal.varbit	low	league effect plugin; league content
+varbit	9495	varbit_target_exists	minigames/game_bountyhunter	bountyhunter.varbit	medium	bounty hunter target; bh lobby cs
+varbit	10543	varbit_target_pj_countdown	minigames/game_bountyhunter	bountyhunter.varbit	medium	bounty hunter target; bh lobby cs
+varbit	9493	varbit_target_wildernesslevel	minigames/game_bountyhunter	bountyhunter.varbit	medium	bounty hunter target; bh lobby cs
+varbit	14522	varbit_tasteofhope_speedrun_trophies	quests	quests.varbit	medium	speedrun trophy varps in quests
+varbit	10960	varbit_td_multiway_indicator	interface_chrome	chrome.varbit	medium	chrome frame cs
+varbit	4163	varbit_teleblock_cycles	areas/area_wilderness	wilderness.varbit	low	pvp icons teleblock; base weak
+varbit	10531	varbit_teleblock_tooltip	areas/area_wilderness	wilderness.varbit	low	pvp icons teleblock; base weak
+varbit	14838	varbit_teleport_crystal_afk_mode	areas/area_prifddinas	prifddinas.varbit	low	crystal teleport; base weak
+varbit	2324	varbit_teletab_annakarl_warning	interface_settings_side	settings_side.varbit	medium	settings_warning clientscripts
+varbit	2325	varbit_teletab_carrallangar_warning	interface_settings_side	settings_side.varbit	medium	settings_warning clientscripts
+varbit	2322	varbit_teletab_cemetery_warning	interface_settings_side	settings_side.varbit	medium	settings_warning clientscripts
+varbit	3930	varbit_teletab_dareeyak_warning	interface_settings_side	settings_side.varbit	medium	settings_warning clientscripts
+varbit	3931	varbit_teletab_ghorrock_warning	interface_settings_side	settings_side.varbit	medium	settings_warning clientscripts
+varbit	2323	varbit_teletab_ice_plateau_warning	interface_settings_side	settings_side.varbit	medium	settings_warning clientscripts
+varbit	3932	varbit_teletab_wildycrabs_warning	interface_settings_side	settings_side.varbit	medium	settings_warning clientscripts
+varbit	14525	varbit_templeoftheeye_speedrun_trophies	quests	quests.varbit	medium	speedrun trophy varps in quests
+varbit	12342	varbit_tile_highlighting_disabled	interface_settings_side	settings_side.varbit	high	base varp and settings cs
+varbit	13037	varbit_tli_storebutton_toggle_desktop	interface_chrome	chrome.varbit	medium	chrome frame cs
+varbit	13036	varbit_tli_storebutton_toggle_mobile	interface_chrome	chrome.varbit	medium	chrome frame cs
+varbit	14167	varbit_tog_helper_disabled	minigames/game_tearsofguthix	tearsofguthix.varbit	medium	stem tog_ tears of guthix
+varbit	10730	varbit_tog_max_tears_collected	minigames/game_tearsofguthix	tearsofguthix.varbit	medium	stem tog_ tears of guthix
+varbit	11561	varbit_tracking_highest_hit	seasonal	seasonal.varbit	low	league effect plugin; league content
+varbit	13141	varbit_trade_accept_delay	player	player.varbit	low	trade window; no trade folder
+varbit	13130	varbit_trade_delay_disabled	interface_settings_side	settings_side.varbit	medium	settings toggle
+varbit	4375	varbit_trade_other_player_removed	player	player.varbit	low	trade window; no trade folder
+varbit	4374	varbit_trade_this_player_removed	player	player.varbit	low	trade window; no trade folder
+varbit	6580	varbit_tradeoption_disabled	player	player.varbit	medium	base varp home; users agree
+varbit	2570	varbit_transparent_chatbox_blockclick	interface_chrome	chrome.varbit	medium	chrome frame cs
+varbit	1050	varbit_tzhaar_fightpit_orb	minigames/minigame_fightcave	fightcave.varbit	low	tzhaar fight pit orb; no pit folder
+varbit	14859	varbit_umbras_vow_unlocked	quests/quest_deserttreasureii	deserttreasureii.varbit	medium	DT2 prayer unlock; base
+varbit	19734	varbit_use_previous_music_mode_on_login	interface_music	music.varbit	high	base varp and settings cs
+varbit	19737	varbit_use_shuffle_mode_on_manual_music_selection	interface_music	music.varbit	high	base varp and settings cs
+varbit	14523	varbit_vampyreslayer_speedrun_trophies	quests	quests.varbit	medium	speedrun trophy varps in quests
+varbit	14854	varbit_vaporise_unlocked	quests/quest_deserttreasureii	deserttreasureii.varbit	medium	DT2 prayer unlock; base
+varbit	2450	varbit_vengeance_rebound	skill_magic	magic.varbit	medium	teletab/vengeance spell; base weak
+varbit	2451	varbit_vengeance_timelimit	skill_magic	magic.varbit	medium	teletab/vengeance spell; base weak
+varbit	14861	varbit_vindication_unlocked	quests/quest_deserttreasureii	deserttreasureii.varbit	medium	DT2 prayer unlock; base
+varbit	14692	varbit_wbr_decay_state	seasonal	seasonal.varbit	medium	base varp home; users agree
+varbit	4511	varbit_western_easy_reward	interface_diaries	diaries.varbit	high	base varp and diary clientscripts
+varbit	4514	varbit_western_elite_reward	interface_diaries	diaries.varbit	high	base varp and diary clientscripts
+varbit	4513	varbit_western_hard_reward	interface_diaries	diaries.varbit	high	base varp and diary clientscripts
+varbit	4512	varbit_western_medium_reward	interface_diaries	diaries.varbit	high	base varp and diary clientscripts
+varbit	10113	varbit_wiki_icon_disabled	interface_settings_side	settings_side.varbit	high	base varp and settings cs
+varbit	4470	varbit_wilderness_diary_any_complete	interface_diaries	diaries.varbit	high	base varp and diary clientscripts
+varbit	4507	varbit_wilderness_easy_reward	interface_diaries	diaries.varbit	high	base varp and diary clientscripts
+varbit	4510	varbit_wilderness_elite_reward	interface_diaries	diaries.varbit	high	base varp and diary clientscripts
+varbit	4509	varbit_wilderness_hard_reward	interface_diaries	diaries.varbit	high	base varp and diary clientscripts
+varbit	13986	varbit_wilderness_lever_blockwarning_highrisk	areas/area_wilderness	wilderness.varbit	medium	base varp
+varbit	13985	varbit_wilderness_lever_blockwarning_standard	areas/area_wilderness	wilderness.varbit	medium	base varp
+varbit	14674	varbit_wilderness_lever_first_op	areas/area_wilderness	wilderness.varbit	medium	base varp
+varbit	5618	varbit_wilderness_master_warning	skill_slayer	slayer.varbit	medium	base varp
+varbit	4508	varbit_wilderness_medium_reward	interface_diaries	diaries.varbit	high	base varp and diary clientscripts
+varbit	5706	varbit_wildwars_champion_count_pl	minigames/game_wildyevents	wildyevents.varbit	medium	stem wildwars; family together
+varbit	5703	varbit_wildwars_forcefog	minigames/game_wildyevents	wildyevents.varbit	medium	stem wildwars; family together
+varbit	5704	varbit_wildwars_saferadius	minigames/game_wildyevents	wildyevents.varbit	medium	stem wildwars; family together
+varbit	5710	varbit_wildwars_timer	minigames/game_wildyevents	wildyevents.varbit	medium	stem wildwars; family together
+varbit	13988	varbit_wildy_canoe_warning	canoes	canoes.varbit	medium	canoe warning toggle
+varbit	14804	varbit_wildy_canoe_warning_highrisk	canoes	canoes.varbit	medium	canoe warning toggle
+varbit	10530	varbit_wildy_hub_buffer	areas/area_ferox_enclave	ferox_enclave.varbit	medium	wildy hub is Ferox Enclave
+varbit	14803	varbit_wildy_hub_warning_highrisk	areas/area_ferox_enclave	ferox_enclave.varbit	medium	wildy hub is Ferox Enclave
+varbit	6610	varbit_wom_interface_tab	quests/quest_tree	tree.varbit	low	base varp only; wom unclear
+varbit	13086	varbit_woodcutting_respawn_timer	skill_woodcutting	woodcutting.varbit	medium	woodcutting respawn display
+varbit	10294	varbit_worldmap_disable_key	interface_settings_side	settings_side.varbit	high	base varp and settings cs
+varbit	5640	varbit_worldmap_toggles	interface_settings_side	settings_side.varbit	low	world map toggles; base no home
+varbit	4100	varbit_worldswitcher_disable_confirmation	interface_logout	logout.varbit	medium	world switcher is logout panel
+varbit	4597	varbit_worldswitcher_favourite_1	interface_logout	logout.varbit	medium	world switcher is logout panel
+varbit	4598	varbit_worldswitcher_favourite_2	interface_logout	logout.varbit	medium	world switcher is logout panel
+varbit	14968	varbit_worldswitcher_filter_country	interface_logout	logout.varbit	medium	world switcher is logout panel
+varbit	14967	varbit_worldswitcher_filter_member	interface_logout	logout.varbit	medium	world switcher is logout panel
+varbit	14969	varbit_worldswitcher_filter_theme	interface_logout	logout.varbit	medium	world switcher is logout panel
+varbit	14979	varbit_worldswitcher_filteropen	interface_logout	logout.varbit	medium	world switcher is logout panel
+varbit	14978	varbit_worldswitcher_optionsopen	interface_logout	logout.varbit	medium	world switcher is logout panel
+varbit	4596	varbit_worldswitcher_sort	interface_logout	logout.varbit	medium	world switcher is logout panel
+varbit	17924	varbit_worn_items_bloodbark_body	interface_equipment	equipment.varbit	high	base varp and setbonus cs agree
+varbit	17926	varbit_worn_items_bloodbark_boots	interface_equipment	equipment.varbit	high	base varp and setbonus cs agree
+varbit	17927	varbit_worn_items_bloodbark_gloves	interface_equipment	equipment.varbit	high	base varp and setbonus cs agree
+varbit	17923	varbit_worn_items_bloodbark_head	interface_equipment	equipment.varbit	high	base varp and setbonus cs agree
+varbit	17925	varbit_worn_items_bloodbark_legs	interface_equipment	equipment.varbit	high	base varp and setbonus cs agree
+varbit	11793	varbit_worn_items_bloodbark_set	interface_equipment	equipment.varbit	high	base varp and setbonus cs agree
+varbit	17917	varbit_worn_items_carpenter_body	interface_equipment	equipment.varbit	high	base varp and setbonus cs agree
+varbit	17919	varbit_worn_items_carpenter_boots	interface_equipment	equipment.varbit	high	base varp and setbonus cs agree
+varbit	17916	varbit_worn_items_carpenter_head	interface_equipment	equipment.varbit	high	base varp and setbonus cs agree
+varbit	17918	varbit_worn_items_carpenter_legs	interface_equipment	equipment.varbit	high	base varp and setbonus cs agree
+varbit	17915	varbit_worn_items_carpenter_set	interface_equipment	equipment.varbit	high	base varp and setbonus cs agree
+varbit	9161	varbit_worn_items_crystal_armour	interface_equipment	equipment.varbit	high	base varp and setbonus cs agree
+varbit	12439	varbit_worn_items_crystal_chest	interface_equipment	equipment.varbit	high	base varp and setbonus cs agree
+varbit	12438	varbit_worn_items_crystal_helm	interface_equipment	equipment.varbit	high	base varp and setbonus cs agree
+varbit	12440	varbit_worn_items_crystal_legs	interface_equipment	equipment.varbit	high	base varp and setbonus cs agree
+varbit	9992	varbit_worn_items_dizanas_quiver_charged	interface_equipment	equipment.varbit	high	base varp and setbonus cs agree
+varbit	17895	varbit_worn_items_farming_body	interface_equipment	equipment.varbit	high	base varp and setbonus cs agree
+varbit	17897	varbit_worn_items_farming_boots	interface_equipment	equipment.varbit	high	base varp and setbonus cs agree
+varbit	17894	varbit_worn_items_farming_head	interface_equipment	equipment.varbit	high	base varp and setbonus cs agree
+varbit	17896	varbit_worn_items_farming_legs	interface_equipment	equipment.varbit	high	base varp and setbonus cs agree
+varbit	17893	varbit_worn_items_farming_set	interface_equipment	equipment.varbit	high	base varp and setbonus cs agree
+varbit	16353	varbit_worn_items_flat_armour_magic	interface_equipment	equipment.varbit	high	base varp and setbonus cs agree
+varbit	16352	varbit_worn_items_flat_armour_physical	interface_equipment	equipment.varbit	high	base varp and setbonus cs agree
+varbit	10539	varbit_worn_items_graceful_boots	interface_equipment	equipment.varbit	high	base varp and setbonus cs agree
+varbit	10541	varbit_worn_items_graceful_cape	interface_equipment	equipment.varbit	high	base varp and setbonus cs agree
+varbit	10540	varbit_worn_items_graceful_gloves	interface_equipment	equipment.varbit	high	base varp and setbonus cs agree
+varbit	10536	varbit_worn_items_graceful_hood	interface_equipment	equipment.varbit	high	base varp and setbonus cs agree
+varbit	10538	varbit_worn_items_graceful_legs	interface_equipment	equipment.varbit	high	base varp and setbonus cs agree
+varbit	10542	varbit_worn_items_graceful_set	interface_equipment	equipment.varbit	high	base varp and setbonus cs agree
+varbit	10537	varbit_worn_items_graceful_torso	interface_equipment	equipment.varbit	high	base varp and setbonus cs agree
+varbit	17873	varbit_worn_items_inquisitors_armour	interface_equipment	equipment.varbit	high	base varp and setbonus cs agree
+varbit	14494	varbit_worn_items_kerispartisansun	interface_equipment	equipment.varbit	high	base varp and setbonus cs agree
+varbit	17885	varbit_worn_items_lumberjack_body	interface_equipment	equipment.varbit	high	base varp and setbonus cs agree
+varbit	17887	varbit_worn_items_lumberjack_boots	interface_equipment	equipment.varbit	high	base varp and setbonus cs agree
+varbit	17936	varbit_worn_items_lumberjack_full_outfit	interface_equipment	equipment.varbit	high	base varp and setbonus cs agree
+varbit	17884	varbit_worn_items_lumberjack_head	interface_equipment	equipment.varbit	high	base varp and setbonus cs agree
+varbit	17886	varbit_worn_items_lumberjack_legs	interface_equipment	equipment.varbit	high	base varp and setbonus cs agree
+varbit	16347	varbit_worn_items_obligator	interface_equipment	equipment.varbit	high	base varp and setbonus cs agree
+varbit	16348	varbit_worn_items_obligator_uncharged	interface_equipment	equipment.varbit	high	base varp and setbonus cs agree
+varbit	11794	varbit_worn_items_pados_robes_set	interface_equipment	equipment.varbit	high	base varp and setbonus cs agree
+varbit	17890	varbit_worn_items_prospector_body	interface_equipment	equipment.varbit	high	base varp and setbonus cs agree
+varbit	17892	varbit_worn_items_prospector_boots	interface_equipment	equipment.varbit	high	base varp and setbonus cs agree

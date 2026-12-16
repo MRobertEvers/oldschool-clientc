@@ -7,7 +7,7 @@
  *   ops       (slot, label) pairs REPLACING the loctype's own labels
  *
  * Both were written as constants before this — count 0, mask 0x1f — because
- * nothing could say otherwise. `doors/scripts/doors_selfstage.rs2` now does:
+ * nothing could say otherwise. `doors/osrs243/doors_selfstage.rs2` now does:
  * a door with no opened counterpart in the cache swings by re-adding ITSELF at
  * the swung tile with everything hidden and "Close" on op2.
  *

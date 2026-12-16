@@ -9,11 +9,11 @@ test left the Colosseum lobby with one goto_tile from 1819,9485 to Emelio and
 helper_coverage read FULL (the sampler reverted the run). Two rules catch it
 now: an unconditional trigger in another quest's file serves every quest
 (`trigger_is_unconditional`; the exit's only [oploc1] is
-quest_twilightspromise/scripts/twilightspromise.rs2), and the goto row's own
+quest_twilightspromise/osrs243/twilightspromise.rs2), and the goto row's own
 departure stamp is the "before" side in `teleported_across`.
 
 The fixture is that accepted-then-reverted run: the Lua at 171bc81b0 and its
-published ledger (OSRS-Content selftest/quests/quest_meatandgreet/play/
+published ledger (OSRS-Content selftest/osrs243/quests/quest_meatandgreet/play/
 ledger.tsv at 343f1b4163), both read from git, graded against the real guide
 and content. Each case edits the pair and checks the sub-step:
 
@@ -26,7 +26,7 @@ and content. Each case edits the pair and checks the sub-step:
 
 Hops with no on-foot route, and gotos read by what they did (seam
 matthew-mbp-m4-b65-seam1). Each case is a committed Lua and its published
-ledger read from git (OSRS-Content selftest/quests/<quest_dir>/play/), graded
+ledger read from git (OSRS-Content selftest/osrs243/quests/<quest_dir>/play/), graded
 with the new reading and, where the case proves a switch, with it off:
 
   pryingtimes_pre_b65   753ee4a3c / 74e86ee0d4: the ::pryingtimes placement

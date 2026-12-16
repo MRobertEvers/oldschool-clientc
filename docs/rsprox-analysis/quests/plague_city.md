@@ -1,7 +1,7 @@
 # Plague City (quest_elena) vs RSProx index 4360
 
 > **Layout note (2026-12-15).** Parts of this page predate the current content layout: every
-> record is now authored whole in one home under `server/scripts/<rev>/<area or feature>/configs/`,
+> record is now authored whole in one home under `scripts/<area or feature>/<rev>/`,
 > named by `pack/<world>/<type>.packsources` (docs/PACK_REVCONFIG.md, "The content layout as it is").
 > Where it names a `configs/<rev>/all.<type>` export, a `*.generated.<type>` layer or a tracked
 > `_unpack`, read the record in its home; a server-only param is a `server_param=` line.
@@ -43,7 +43,7 @@ stage 8 ([750]).
 
 | area | file |
 |---|---|
-| dig, pour, the hole's Climb-down (bound on the child `plague_hole`: the generated ladders.loc gives it `category=climb_down`, whose generic rung answered "You can't go any further.") | quest_elena/scripts/mud_patch.rs2 |
+| dig, pour, the hole's Climb-down (bound on the child `plague_hole`: the generated ladders.loc gives it `category=climb_down`, whose generic rung answered "You can't go any further.") | quest_elena/osrs243/mud_patch.rs2 |
 | mud pile (ladder shape; no Edmond reset) | mud_pile.rs2 |
 | grill Open, rope on grill, pipe Climb-up, the squeeze and the fade into West Ardougne | sewerpipe.rs2 |
 | the pull scene in a copy, logout backstop | grill_scene.rs2, player/logout.rs2 |
@@ -53,8 +53,8 @@ stage 8 ([750]).
 | manhole down as recorded (fade, move on O+3) | area_ardougne_west manhole.rs2 |
 | completion: scroll on page 1's click, page 2 on its close; rewards text and gas mask model | edmond.rs2 |
 | scroll read: one objbox, wom_bless | elena_teleport_scroll.rs2 |
-| cure mixing: objboxes | skill_cooking/scripts/cakes.rs2 |
-| post-quest Edmond for a player SotE does not admit yet | quest_songoftheelves/scripts/songoftheelves.rs2 |
+| cure mixing: objboxes | skill_cooking/osrs243/cakes.rs2 |
+| post-quest Edmond for a player SotE does not admit yet | quest_songoftheelves/osrs243/songoftheelves.rs2 |
 | saves from before the bits existed | quest_elena.rs2 `~quest_elena_login`, player/login.rs2 |
 
 ## Wire audit (ours vs R, offsets from the op tick O / scene click T)

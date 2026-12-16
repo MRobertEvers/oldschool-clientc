@@ -59,7 +59,7 @@
  *                         then the LOOK and the other containers:
  *                         u32 gender, u32 12, 12 * i32 kit (the save's
  *                         `kit<wearpos>`, else the content default
- *                         `player/configs/appearance.enum`, else -1 -- what
+ *                         `player/osrs243/appearance.enum`, else -1 -- what
  *                         the game server draws), u32 5, 5 * i32 colour,
  *                         u32 container_count, container_count * (u32 inv,
  *                         string inv name, u32 size, u32 item_count,

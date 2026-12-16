@@ -64,7 +64,7 @@ Usage:
   TORIRS_QUEST_NO_PUBLISH=1 tools/quest_gate/run.py <quest> ...
       (as --no-publish on every run.py the environment reaches -- a seam
       pass or any private-binary run must never replace the evidence
-      published under OSRS-Content selftest/quests/<quest_dir>/play/)
+      published under OSRS-Content selftest/osrs243/quests/<quest_dir>/play/)
   tools/quest_gate/run.py <quest> --no-build --no-publish --detach   (then:)
   tools/quest_gate/run.py --wait <quest> [--timeout 540]
       (a run longer than a 10-minute shell call: --detach starts it in the
@@ -176,16 +176,16 @@ DEFAULT_FIXTURE = "fresh_lumbridge.ini"
 # Where a PASSING quest's evidence is kept. build/quest_gate/<quest>/ is
 # deleted on every run, so a screenshot there lives exactly until the next
 # run; this directory is inside the OSRS-Content submodule, under
-# selftest/quests/<quest_dir>/play/, BESIDE selftest/quests/<quest_dir>/scenes/
+# selftest/osrs243/quests/<quest_dir>/play/, BESIDE selftest/osrs243/quests/<quest_dir>/scenes/
 # -- the per-quest Gate D BMP sets the content audits already commit
 # (selftest/osrs243/quests/quest_cook/scenes/01_talk_cook.png, ...) --
 # so the shots a quest test took are versioned with the content they
 # photograph, and everything about one quest's evidence sits under one
-# directory (2026-09-23, selftest/quests/README.md).
+# directory (2026-09-23, selftest/osrs243/quests/README.md).
 PUBLISH_DIR = world_files.evidence("quests", content=os.path.join(REPO_ROOT, "OSRS-Content", "osrs-content"),
                                    world_name=QUEST_REV)
 # tools/raid_gate/run.py moves it (TORIRS_QUEST_PUBLISH_DIR, quest_list.py):
-# a raid room's evidence is kept under selftest/minigames/<raid>/<room>/play/.
+# a raid room's evidence is kept under selftest/osrs243/minigames/<raid>/<room>/play/.
 PUBLISH_DIR_OVERRIDDEN = quest_list.publish_dir_override(REPO_ROOT) is not None
 if PUBLISH_DIR_OVERRIDDEN:
     PUBLISH_DIR = quest_list.publish_dir_override(REPO_ROOT)
@@ -2393,7 +2393,7 @@ def main():
     # regression run) sets TORIRS_QUEST_NO_PUBLISH once instead of trusting
     # every command line it hands out to carry --no-publish: before this a
     # seam fixer's `run.py cooks_assistant --no-build` replaced the committed
-    # evidence under OSRS-Content selftest/quests/quest_cook/play/ with its
+    # evidence under OSRS-Content selftest/osrs243/quests/quest_cook/play/ with its
     # private-binary shots. Any value but empty or "0" means "never publish".
     no_publish_env = os.environ.get("TORIRS_QUEST_NO_PUBLISH", "")
     if no_publish_env not in ("", "0") and not arguments.no_publish:

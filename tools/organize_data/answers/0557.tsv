@@ -1,40 +1,40 @@
 type	id	name	home_folder	home_file	confidence	reason
-npc	2702	test_sillynpc_door	npc	configs/test_silly.npc	low	test npc; near npc ids
-npc	2705	test_sillynpc_zombie	npc	configs/test_silly.npc	low	test npc; near npc ids
-npc	389	test_sillypumpkin	npc	configs/test_silly.npc	low	test npc; near npc ids
-npc	313	test_sillyrat	npc	configs/test_silly.npc	low	test npc; near npc ids
-npc	3336	canoeing_bullrush_leaf	canoes	configs/canoes.npc	high	stem canoeing; canoe script
-npc	5808	test_sillyscroll	npc	configs/test_silly.npc	low	test npc; near npc ids
-npc	2710	test_sillysgs	npc	configs/test_silly.npc	low	test npc; near npc ids
-npc	6671	test_sillysnake2	npc	configs/test_silly.npc	low	test npc; near npc ids
-npc	6672	test_sillysnake3	npc	configs/test_silly.npc	low	test npc; near npc ids
-npc	331	test_sillyspectral	npc	configs/test_silly.npc	low	test npc; near npc ids
-npc	9415	test_sillytwistedbow	npc	configs/test_silly.npc	low	test npc; near npc ids
-npc	6625	test_sillyvisage	npc	configs/test_silly.npc	low	test npc; near npc ids
-npc	2713	test_sillywom	npc	configs/test_silly.npc	low	test npc; near npc ids
-npc	2712	test_sillyzgs	npc	configs/test_silly.npc	low	test npc; near npc ids
-npc	7483	tribes_boatman	areas/area_hosidius	configs/hosidius.npc	medium	sibling tribes_boatman_island hosidius
-npc	2188	tzhaar_morph_rock	areas/area_mor_ul_rek	configs/mor_ul_rek.npc	medium	tzhaar stem mor ul rek
-npc	4808	hundred_dave_mum	quests/quest_recipefordisaster	configs/recipefordisaster.npc	high	recipefordisaster script and dbrow
-npc	7313	uri_emote	minigames/game_trail	configs/trail.npc	high	uri trail neighbours
-npc	13416	varlamore_dodgy_character_multi	areas/area_varlamore	configs/varlamore.npc	high	stem varlamore
-npc	5664	wilderness_lava_source	areas/area_wilderness	configs/wilderness.npc	medium	stem wilderness
-npc	9008	mournerstew2_vis	areas/area_ardougne_west	configs/ardougne_west.npc	high	used_by ardougne_west; placed
-npc	2108	wise_old_man	areas/draynor	configs/draynor.npc	medium	wom family draynor
-npc	8410	wise_young_man	quests/quest_makingfriendswithmyarm	configs/makingfriendswithmyarm.npc	medium	near my arm wom
-npc	8409	wom_dead	quests/quest_makingfriendswithmyarm	configs/makingfriendswithmyarm.npc	medium	near my arm wom
-npc	5311	recruiter	areas/area_ardougne_west	configs/ardougne_west.npc	high	used_by ardougne_west; placed
-npc	2659	wom_fakeplayer1	areas/draynor	configs/draynor.npc	medium	wom family draynor
-npc	2660	wom_fakeplayer2	areas/draynor	configs/draynor.npc	medium	wom family draynor
-npc	2661	wom_fakeplayer3	areas/draynor	configs/draynor.npc	medium	wom family draynor
-npc	2662	wom_fakeplayer4	areas/draynor	configs/draynor.npc	medium	wom family draynor
-npc	2121	wom_olivia	areas/draynor	configs/draynor.npc	medium	wom family draynor
-npc	10580	tempoross_lightning_cloud	minigames/minigame_tempoross	configs/tempoross.npc	high	stem tempoross
-npc	2110	wom_original	areas/draynor	configs/draynor.npc	medium	wom family draynor
-npc	11258	xm21_snowman_ring_tempy	seasonal	configs/seasonal.npc	medium	christmas event; enum_5871
-npc	13761	twilight_cultist_goat_2	quests/quest_twilightspromise	configs/twilightspromise.npc	high	family twilight_cultist_goat
-npc	11257	xm21_snowman_ring_thermy	seasonal	configs/seasonal.npc	medium	christmas event; enum_5871
-npc	11256	xm21_snowman_ring_traditional	seasonal	configs/seasonal.npc	medium	christmas event; enum_5871
-npc	12604	xmas_waitress_transmog	seasonal	configs/seasonal.npc	medium	christmas event; enum_5871
-npc	7481	zeah_defence_pure	areas/area_hosidius	configs/hosidius.npc	low	zeah neighbours hosidius
-npc	13419	zuma_teomat	areas/area_varlamore	configs/varlamore.npc	low	near cam_torum colosseum ids
+npc	2702	test_sillynpc_door	npc	test_silly.npc	low	test npc; near npc ids
+npc	2705	test_sillynpc_zombie	npc	test_silly.npc	low	test npc; near npc ids
+npc	389	test_sillypumpkin	npc	test_silly.npc	low	test npc; near npc ids
+npc	313	test_sillyrat	npc	test_silly.npc	low	test npc; near npc ids
+npc	3336	canoeing_bullrush_leaf	canoes	canoes.npc	high	stem canoeing; canoe script
+npc	5808	test_sillyscroll	npc	test_silly.npc	low	test npc; near npc ids
+npc	2710	test_sillysgs	npc	test_silly.npc	low	test npc; near npc ids
+npc	6671	test_sillysnake2	npc	test_silly.npc	low	test npc; near npc ids
+npc	6672	test_sillysnake3	npc	test_silly.npc	low	test npc; near npc ids
+npc	331	test_sillyspectral	npc	test_silly.npc	low	test npc; near npc ids
+npc	9415	test_sillytwistedbow	npc	test_silly.npc	low	test npc; near npc ids
+npc	6625	test_sillyvisage	npc	test_silly.npc	low	test npc; near npc ids
+npc	2713	test_sillywom	npc	test_silly.npc	low	test npc; near npc ids
+npc	2712	test_sillyzgs	npc	test_silly.npc	low	test npc; near npc ids
+npc	7483	tribes_boatman	areas/area_hosidius	hosidius.npc	medium	sibling tribes_boatman_island hosidius
+npc	2188	tzhaar_morph_rock	areas/area_mor_ul_rek	mor_ul_rek.npc	medium	tzhaar stem mor ul rek
+npc	4808	hundred_dave_mum	quests/quest_recipefordisaster	recipefordisaster.npc	high	recipefordisaster script and dbrow
+npc	7313	uri_emote	minigames/game_trail	trail.npc	high	uri trail neighbours
+npc	13416	varlamore_dodgy_character_multi	areas/area_varlamore	varlamore.npc	high	stem varlamore
+npc	5664	wilderness_lava_source	areas/area_wilderness	wilderness.npc	medium	stem wilderness
+npc	9008	mournerstew2_vis	areas/area_ardougne_west	ardougne_west.npc	high	used_by ardougne_west; placed
+npc	2108	wise_old_man	areas/draynor	draynor.npc	medium	wom family draynor
+npc	8410	wise_young_man	quests/quest_makingfriendswithmyarm	makingfriendswithmyarm.npc	medium	near my arm wom
+npc	8409	wom_dead	quests/quest_makingfriendswithmyarm	makingfriendswithmyarm.npc	medium	near my arm wom
+npc	5311	recruiter	areas/area_ardougne_west	ardougne_west.npc	high	used_by ardougne_west; placed
+npc	2659	wom_fakeplayer1	areas/draynor	draynor.npc	medium	wom family draynor
+npc	2660	wom_fakeplayer2	areas/draynor	draynor.npc	medium	wom family draynor
+npc	2661	wom_fakeplayer3	areas/draynor	draynor.npc	medium	wom family draynor
+npc	2662	wom_fakeplayer4	areas/draynor	draynor.npc	medium	wom family draynor
+npc	2121	wom_olivia	areas/draynor	draynor.npc	medium	wom family draynor
+npc	10580	tempoross_lightning_cloud	minigames/minigame_tempoross	tempoross.npc	high	stem tempoross
+npc	2110	wom_original	areas/draynor	draynor.npc	medium	wom family draynor
+npc	11258	xm21_snowman_ring_tempy	seasonal	seasonal.npc	medium	christmas event; enum_5871
+npc	13761	twilight_cultist_goat_2	quests/quest_twilightspromise	twilightspromise.npc	high	family twilight_cultist_goat
+npc	11257	xm21_snowman_ring_thermy	seasonal	seasonal.npc	medium	christmas event; enum_5871
+npc	11256	xm21_snowman_ring_traditional	seasonal	seasonal.npc	medium	christmas event; enum_5871
+npc	12604	xmas_waitress_transmog	seasonal	seasonal.npc	medium	christmas event; enum_5871
+npc	7481	zeah_defence_pure	areas/area_hosidius	hosidius.npc	low	zeah neighbours hosidius
+npc	13419	zuma_teomat	areas/area_varlamore	varlamore.npc	low	near cam_torum colosseum ids

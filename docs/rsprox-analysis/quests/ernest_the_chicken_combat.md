@@ -1,7 +1,7 @@
 # Ernest the Chicken: the Draynor Manor fights, against RSProx
 
 > **Layout note (2026-12-15).** Parts of this page predate the current content layout: every
-> record is now authored whole in one home under `server/scripts/<rev>/<area or feature>/configs/`,
+> record is now authored whole in one home under `scripts/<area or feature>/<rev>/`,
 > named by `pack/<world>/<type>.packsources` (docs/PACK_REVCONFIG.md, "The content layout as it is").
 > Where it names a `configs/<rev>/all.<type>` export, a `*.generated.<type>` layer or a tracked
 > `_unpack`, read the record in its home; a server-only param is a `server_param=` line.
@@ -135,7 +135,7 @@ counted from the tick log's `hit_player` + `npc_anim` rows directly.
 
 ## Fixed (files)
 
-- `OSRS-Content/osrs-content/server/scripts/osrs243/quests/quest_haunted/configs/quest_haunted.npc`
+- `OSRS-Content/osrs-content/scripts/quests/quest_haunted/osrs243/quest_haunted.npc`
   `[draynor_skeleton]`: strength/defence unswapped, `damagetype=1`, the three
   anims, the three sounds, `huntmode=aggressive`, `huntrange=1`, `respawnrate=59`.
 - `.../quests/quest_haunted/scripts/haunted_skeleton.rs2` (new): the tube take

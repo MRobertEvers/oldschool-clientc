@@ -4,8 +4,8 @@ def wr(p,s):
     if b'\r\n' in subprocess.check_output(['git','show','HEAD:'+p]): s=s.replace('\n','\r\n')
     open(p,'w',newline='',encoding='utf-8').write(s)
 p='tools/devstore_serve_check.py'; s=rd(p)
-fn='''REFUSED_LOC = "server/scripts/osrs243/general/configs/flower.loc"
-REFUSED_SPAWN = "server/scripts/osrs243/areas/area_quidamortem/configs/quidamortem.spawn"
+fn='''REFUSED_LOC = "scripts/general/osrs243/flower.loc"
+REFUSED_SPAWN = "scripts/areas/area_quidamortem/osrs243/quidamortem.spawn"
 
 
 def refused(a, scratch):

@@ -242,7 +242,7 @@ The fix has five parts:
    `::crystal_set` falls through to the general cheat path.
 3. The obsolete Gauntlet `[debugproc,crystal_set]`, which added six charged
    items to the backpack, was removed. The single authoritative definition is
-   `skill_combat/scripts/player/crystal_set.rs2`; it equips the crystal helm,
+   `skill_combat/osrs243/player/crystal_set.rs2`; it equips the crystal helm,
    body, legs, and corrupted Bow of faerdhinen and establishes the required
    stats.
 4. `ToriRSServer_ScriptsRunDebugproc` now returns the three-way

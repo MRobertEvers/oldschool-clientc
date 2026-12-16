@@ -1,251 +1,251 @@
 type	id	name	home_folder	home_file	confidence	reason
-npc	715	npc_715	quests/quest_elena	configs/elena.npc	medium	plague city cast; near elena
-npc	716	npc_716	quests/quest_elena	configs/elena.npc	medium	plague city cast; near elena
-npc	717	npc_717	quests/quest_elena	configs/elena.npc	medium	plague city cast; near elena
-npc	718	npc_718	quests/quest_elena	configs/elena.npc	medium	plague city cast; near elena
-npc	719	npc_719	quests/quest_elena	configs/elena.npc	medium	plague city cast; near elena
-npc	720	npc_720	quests/quest_elena	configs/elena.npc	medium	plague city cast; near elena
-npc	741	npc_741	areas/area_lumbridge	configs/lumbridge.npc	medium	Duke Horacio lumbridge castle
-npc	742	npc_742	quests/quest_dragon	configs/dragon.npc	high	Elvarg
-npc	743	npc_743	areas/draynor	configs/draynor.npc	medium	Ned draynor
-npc	748	npc_748	quests/quest_dragon	configs/dragon.npc	low	names dragon
-npc	759	npc_759	quests/quest_fluffs	configs/quest_fluffs.npc	high	Gertrude cat/kitten
-npc	760	npc_760	quests/quest_fluffs	configs/quest_fluffs.npc	high	Gertrude cat/kitten
-npc	761	npc_761	quests/quest_fluffs	configs/quest_fluffs.npc	high	Gertrude cat/kitten
-npc	803	npc_803	areas/area_monastery	configs/monastery.npc	medium	Monk Talk-to; near monastery
-npc	812	npc_812	quests/quest_murder	configs/sinclair_mansion.npc	high	used_by murder npcs
-npc	814	npc_814	quests/quest_murder	configs/sinclair_mansion.npc	high	used_by murder npcs
-npc	817	npc_817	quests/quest_murder	configs/sinclair_mansion.npc	high	used_by murder npcs
-npc	825	npc_825	quests/quest_desertrescue	configs/desertrescue.npc	medium	near desertrescue ids
-npc	828	npc_828	quests/quest_desertrescue	configs/desertrescue.npc	medium	near desertrescue ids
-npc	835	npc_835	quests/quest_desertrescue	configs/desertrescue.npc	medium	near desertrescue ids
-npc	837	npc_837	areas/area_desert	configs/desert.npc	medium	Shantay guard; near desert
-npc	838	npc_838	areas/area_desert	configs/desert.npc	medium	Shantay guard; near desert
-npc	852	npc_852	quests/quest_itwatchtower	configs/quest_itwatchtower.npc	medium	watchtower ogres/skavids; near yanille
-npc	857	npc_857	quests/quest_itwatchtower	configs/quest_itwatchtower.npc	medium	watchtower ogres/skavids; near yanille
-npc	858	npc_858	quests/quest_itwatchtower	configs/quest_itwatchtower.npc	medium	watchtower ogres/skavids; near yanille
-npc	860	npc_860	quests/quest_itwatchtower	configs/quest_itwatchtower.npc	medium	watchtower ogres/skavids; near yanille
-npc	861	npc_861	quests/quest_itwatchtower	configs/quest_itwatchtower.npc	medium	watchtower ogres/skavids; near yanille
-npc	865	npc_865	quests/quest_itwatchtower	configs/quest_itwatchtower.npc	medium	watchtower ogres/skavids; near yanille
-npc	866	npc_866	quests/quest_itwatchtower	configs/quest_itwatchtower.npc	medium	watchtower ogres/skavids; near yanille
-npc	867	npc_867	quests/quest_itwatchtower	configs/quest_itwatchtower.npc	medium	watchtower ogres/skavids; near yanille
-npc	868	npc_868	quests/quest_itwatchtower	configs/quest_itwatchtower.npc	medium	watchtower ogres/skavids; near yanille
-npc	869	npc_869	quests/quest_itwatchtower	configs/quest_itwatchtower.npc	medium	watchtower ogres/skavids; near yanille
-npc	871	npc_871	quests/quest_itwatchtower	configs/quest_itwatchtower.npc	medium	watchtower ogres/skavids; near yanille
-npc	873	npc_873	quests/quest_itwatchtower	configs/quest_itwatchtower.npc	medium	watchtower ogres/skavids; near yanille
-npc	875	npc_875	quests/quest_itwatchtower	configs/quest_itwatchtower.npc	medium	watchtower ogres/skavids; near yanille
-npc	876	npc_876	quests/quest_itwatchtower	configs/quest_itwatchtower.npc	medium	watchtower ogres/skavids; near yanille
-npc	882	npc_882	quests/quest_demon	configs/demon.npc	high	Demon Slayer cast
-npc	883	npc_883	quests/quest_demon	configs/demon.npc	high	Demon Slayer cast
-npc	884	npc_884	quests/quest_demon	configs/demon.npc	high	Demon Slayer cast
-npc	885	npc_885	quests/quest_hazeelcult	configs/quest_hazeelcult.npc	high	Hazeel cult cast
-npc	887	npc_887	quests/quest_hazeelcult	configs/quest_hazeelcult.npc	high	Hazeel cult cast
-npc	891	npc_891	quests/quest_hazeelcult	configs/quest_hazeelcult.npc	high	Hazeel cult cast
-npc	892	npc_892	quests/quest_hazeelcult	configs/quest_hazeelcult.npc	high	Hazeel cult cast
-npc	893	npc_893	quests/quest_hazeelcult	configs/quest_hazeelcult.npc	high	Hazeel cult cast
-npc	894	npc_894	quests/quest_hazeelcult	configs/quest_hazeelcult.npc	high	Hazeel cult cast
-npc	905	npc_905	areas/area_mage_arena	configs/mage_arena.npc	medium	Kolodion; near mage arena
-npc	906	npc_906	areas/area_mage_arena	configs/mage_arena.npc	medium	Kolodion; near mage arena
-npc	907	npc_907	areas/area_mage_arena	configs/mage_arena.npc	medium	Kolodion; near mage arena
-npc	918	npc_918	areas/draynor	configs/draynor.npc	medium	Ned draynor
-npc	920	npc_920	quests/quest_prince	configs/quest_prince.npc	medium	Prince Ali rescue cast
-npc	921	npc_921	quests/quest_prince	configs/quest_prince.npc	medium	Prince Ali rescue cast
-npc	923	npc_923	quests/quest_prince	configs/quest_prince.npc	medium	Prince Ali rescue cast
-npc	924	npc_924	quests/quest_prince	configs/quest_prince.npc	medium	Prince Ali rescue cast
-npc	925	npc_925	areas/area_alkharid	configs/alkharid.npc	medium	Border Guard al kharid
-npc	926	npc_926	areas/area_alkharid	configs/alkharid.npc	medium	Border Guard al kharid
-npc	927	npc_927	skill_fishing	configs/fishing.npc	high	fishing spot ops Net/Bait/Cage
-npc	939	npc_939	quests/quest_legends	configs/quest_legends.npc	low	Boulder; near legends
-npc	947	npc_947	tutorial	configs/tutorial.npc	high	used_by tutorial
-npc	953	npc_953	tutorial	configs/tutorial.npc	high	used_by tutorial
-npc	956	npc_956	quests/quest_belowicemountain	configs/belowicemountain.npc	medium	Drunken Dwarf; names belowicemountain
-npc	972	npc_972	quests/quest_upass	configs/quest_upass.npc	medium	near upass ids
-npc	973	npc_973	quests/quest_upass	configs/quest_upass.npc	medium	near upass ids
-npc	974	npc_974	quests/quest_upass	configs/quest_upass.npc	medium	near upass ids
-npc	975	npc_975	quests/quest_upass	configs/quest_upass.npc	medium	near upass ids
-npc	976	npc_976	quests/quest_upass	configs/quest_upass.npc	medium	near upass ids
-npc	980	npc_980	quests/quest_upass	configs/quest_upass.npc	medium	near upass ids
-npc	985	npc_985	quests/quest_upass	configs/quest_upass.npc	medium	near upass ids
-npc	986	npc_986	quests/quest_upass	configs/quest_upass.npc	medium	near upass ids
-npc	1001	npc_1001	quests/quest_upass	configs/quest_upass.npc	medium	near upass ids
-npc	1005	npc_1005	npc	configs/giant_bat.npc	medium	generic creature, many areas
-npc	1010	npc_1010	quests/quest_chompybird	configs/chompybird.npc	medium	Rantz; near chompybird
-npc	1015	npc_1015	quests/quest_chompybird	configs/chompybird.npc	high	Chompy bird
-npc	1016	npc_1016	quests/quest_chompybird	configs/chompybird.npc	high	Chompy bird
-npc	1018	npc_1018	npc	configs/chicken.npc	medium	generic creature, many areas
-npc	1023	npc_1023	npc	configs/vampire.npc	low	generic creature, many areas
-npc	1028	npc_1028	skill_hunter	configs/hunter.npc	high	impling Catch op
-npc	1029	npc_1029	skill_hunter	configs/hunter.npc	high	impling Catch op
-npc	1030	npc_1030	skill_hunter	configs/hunter.npc	high	impling Catch op
-npc	1031	npc_1031	skill_hunter	configs/hunter.npc	high	impling Catch op
-npc	1032	npc_1032	skill_hunter	configs/hunter.npc	high	impling Catch op
-npc	1033	npc_1033	skill_hunter	configs/hunter.npc	high	impling Catch op
-npc	1034	npc_1034	skill_hunter	configs/hunter.npc	high	impling Catch op
-npc	1035	npc_1035	skill_hunter	configs/hunter.npc	high	impling Catch op
-npc	1036	npc_1036	interface_bank	configs/bank.npc	medium	Banker Bank op
-npc	1038	npc_1038	areas/area_canifis	configs/canafis_citizen.npc	high	Rufus butcher canifis
-npc	1044	npc_1044	npc	configs/monk_of_zamorak.npc	medium	generic creature, many areas
-npc	1045	npc_1045	npc	configs/monk_of_zamorak.npc	medium	generic creature, many areas
-npc	1046	npc_1046	npc	configs/monk_of_zamorak.npc	medium	generic creature, many areas
-npc	1048	npc_1048	quests/quest_priestperil	configs/quest_priestperil.npc	low	Drezel; near priestperil
-npc	1049	npc_1049	quests/quest_priestperil	configs/quest_priestperil.npc	low	Drezel; near priestperil
-npc	1052	npc_1052	quests/quest_druidspirit	configs/druidspirit.npc	high	Ghast; names druidspirit
-npc	1053	npc_1053	quests/quest_druidspirit	configs/druidspirit.npc	high	Ghast; names druidspirit
-npc	1061	npc_1061	quests/quest_death	configs/quest_death.npc	medium	death plateau troops/trolls; near death
-npc	1062	npc_1062	quests/quest_death	configs/quest_death.npc	medium	death plateau troops/trolls; near death
-npc	1063	npc_1063	quests/quest_death	configs/quest_death.npc	medium	death plateau troops/trolls; near death
-npc	1064	npc_1064	quests/quest_death	configs/quest_death.npc	medium	death plateau troops/trolls; near death
-npc	1065	npc_1065	quests/quest_death	configs/quest_death.npc	medium	death plateau troops/trolls; near death
-npc	1068	npc_1068	quests/quest_death	configs/quest_death.npc	medium	death plateau troops/trolls; near death
-npc	1073	npc_1073	npc	configs/archer.npc	low	generic creature, many areas
-npc	1074	npc_1074	npc	configs/archer.npc	low	generic creature, many areas
-npc	1075	npc_1075	npc	configs/archer.npc	low	generic creature, many areas
-npc	1086	npc_1086	npc	configs/man.npc	medium	generic creature, many areas
-npc	1091	npc_1091	quests/quest_death	configs/quest_death.npc	medium	death plateau troops/trolls; near death
-npc	1092	npc_1092	quests/quest_death	configs/quest_death.npc	medium	death plateau troops/trolls; near death
-npc	1102	npc_1102	quests/quest_death	configs/quest_death.npc	medium	death plateau troops/trolls; near death
-npc	1105	npc_1105	quests/quest_death	configs/quest_death.npc	medium	death plateau troops/trolls; near death
-npc	1112	npc_1112	quests/quest_death	configs/quest_death.npc	medium	death plateau troops/trolls; near death
-npc	1126	npc_1126	quests/quest_troll	configs/quest_troll.npc	medium	Twig/Berry troll stronghold
-npc	1127	npc_1127	quests/quest_troll	configs/quest_troll.npc	medium	Twig/Berry troll stronghold
-npc	1128	npc_1128	quests/quest_troll	configs/quest_troll.npc	medium	Twig/Berry troll stronghold
-npc	1129	npc_1129	quests/quest_troll	configs/quest_troll.npc	medium	Twig/Berry troll stronghold
-npc	1131	npc_1131	quests/quest_death	configs/quest_death.npc	medium	death plateau troops/trolls; near death
-npc	1134	npc_1134	quests/quest_death	configs/quest_death.npc	medium	death plateau troops/trolls; near death
-npc	1138	npc_1138	quests/quest_troll	configs/quest_troll.npc	medium	Twig/Berry troll stronghold
-npc	1140	npc_1140	npc	configs/goat.npc	low	mountain goat; near troll
-npc	1141	npc_1141	npc	configs/goat.npc	low	mountain goat; near troll
-npc	1142	npc_1142	quests/quest_troll	configs/quest_troll.npc	low	Guard; near troll
-npc	1146	npc_1146	quests/quest_eadgar	configs/quest_eadgar.npc	low	Guard; near eadgar
-npc	1148	npc_1148	quests/quest_eadgar	configs/quest_eadgar.npc	low	Guard; near eadgar
-npc	1149	npc_1149	quests/quest_eadgar	configs/quest_eadgar.npc	low	Guard; near eadgar
-npc	1150	npc_1150	quests/quest_eadgar	configs/quest_eadgar.npc	low	Guard; near eadgar
-npc	1153	npc_1153	areas/area_kalphite	configs/kalphite.npc	high	Kalphite; near kalphite
-npc	1155	npc_1155	areas/area_kalphite	configs/kalphite.npc	high	Kalphite; near kalphite
-npc	1156	npc_1156	areas/area_kalphite	configs/kalphite.npc	high	Kalphite; near kalphite
-npc	1157	npc_1157	areas/area_kalphite	configs/kalphite.npc	high	Kalphite; near kalphite
-npc	1158	npc_1158	areas/area_kalphite	configs/kalphite.npc	high	Kalphite; near kalphite
-npc	1159	npc_1159	areas/area_kalphite	configs/kalphite.npc	high	Kalphite; near kalphite
-npc	1160	npc_1160	areas/area_kalphite	configs/kalphite.npc	high	Kalphite; near kalphite
-npc	1163	npc_1163	quests/quest_tbwt	configs/tbwt_npcs.npc	high	Tai Bwo Wannai trio; shaikahan
-npc	1164	npc_1164	quests/quest_tbwt	configs/tbwt_npcs.npc	high	Tai Bwo Wannai trio; shaikahan
-npc	1165	npc_1165	quests/quest_tbwt	configs/tbwt_npcs.npc	high	Tai Bwo Wannai trio; shaikahan
-npc	1166	npc_1166	quests/quest_tbwt	configs/tbwt_npcs.npc	high	Tai Bwo Wannai trio; shaikahan
-npc	1167	npc_1167	quests/quest_tbwt	configs/tbwt_npcs.npc	high	Tai Bwo Wannai trio; shaikahan
-npc	1168	npc_1168	quests/quest_tbwt	configs/tbwt_npcs.npc	high	Tai Bwo Wannai trio; shaikahan
-npc	1169	npc_1169	quests/quest_tbwt	configs/tbwt_npcs.npc	high	Tai Bwo Wannai trio; shaikahan
-npc	1170	npc_1170	quests/quest_tbwt	configs/tbwt_npcs.npc	high	Tai Bwo Wannai trio; shaikahan
-npc	1172	npc_1172	quests/quest_tbwt	configs/tbwt_npcs.npc	high	Tai Bwo Wannai trio; shaikahan
-npc	1173	npc_1173	quests/quest_tbwt	configs/tbwt_npcs.npc	high	Tai Bwo Wannai trio; shaikahan
-npc	1174	npc_1174	skill_fishing	configs/fishing.npc	high	fishing spot ops Net/Bait/Cage
-npc	1175	npc_1175	skill_fishing	configs/fishing.npc	high	fishing spot ops Net/Bait/Cage
-npc	1176	npc_1176	skill_fishing	configs/fishing.npc	high	fishing spot ops Net/Bait/Cage
-npc	1177	npc_1177	skill_fishing	configs/fishing.npc	high	fishing spot ops Net/Bait/Cage
-npc	1178	npc_1178	skill_fishing	configs/fishing.npc	high	fishing spot ops Net/Bait/Cage
-npc	1179	npc_1179	npc	configs/seabird.npc	medium	generic creature, many areas
-npc	1180	npc_1180	npc	configs/seabird.npc	medium	generic creature, many areas
-npc	1181	npc_1181	npc	configs/seabird.npc	medium	generic creature, many areas
-npc	1182	npc_1182	quests/quest_regicide	configs/quest_regicide.npc	medium	elf/tyras cast; near regicide
-npc	1183	npc_1183	quests/quest_regicide	configs/quest_regicide.npc	medium	elf/tyras cast; near regicide
-npc	1184	npc_1184	quests/quest_regicide	configs/quest_regicide.npc	medium	elf/tyras cast; near regicide
-npc	1185	npc_1185	quests/quest_regicide	configs/quest_regicide.npc	medium	elf/tyras cast; near regicide
-npc	1187	npc_1187	quests/quest_regicide	configs/quest_regicide.npc	medium	elf/tyras cast; near regicide
-npc	1188	npc_1188	quests/quest_regicide	configs/quest_regicide.npc	medium	elf/tyras cast; near regicide
-npc	1189	npc_1189	skill_fishing	configs/fishing.npc	high	fishing spot ops Net/Bait/Cage
-npc	1190	npc_1190	skill_fishing	configs/fishing.npc	high	fishing spot ops Net/Bait/Cage
-npc	1191	npc_1191	skill_fishing	configs/fishing.npc	high	fishing spot ops Net/Bait/Cage
-npc	1196	npc_1196	npc	configs/bear.npc	low	generic creature, many areas
-npc	1197	npc_1197	npc	configs/bear.npc	low	generic creature, many areas
-npc	1200	npc_1200	quests/quest_regicide	configs/quest_regicide.npc	medium	elf/tyras cast; near regicide
-npc	1201	npc_1201	quests/quest_regicide	configs/quest_regicide.npc	medium	elf/tyras cast; near regicide
-npc	1202	npc_1202	quests/quest_regicide	configs/quest_regicide.npc	medium	elf/tyras cast; near regicide
-npc	1203	npc_1203	quests/quest_regicide	configs/quest_regicide.npc	medium	elf/tyras cast; near regicide
-npc	1204	npc_1204	quests/quest_regicide	configs/quest_regicide.npc	medium	elf/tyras cast; near regicide
-npc	1205	npc_1205	quests/quest_regicide	configs/quest_regicide.npc	medium	elf/tyras cast; near regicide
-npc	1206	npc_1206	quests/quest_regicide	configs/quest_regicide.npc	medium	elf/tyras cast; near regicide
-npc	1209	npc_1209	quests/quest_regicide	configs/quest_regicide.npc	low	Koftik; near regicide
-npc	1210	npc_1210	quests/quest_regicide	configs/quest_regicide.npc	medium	elf/tyras cast; near regicide
-npc	1211	npc_1211	quests/quest_regicide	configs/quest_regicide.npc	medium	elf/tyras cast; near regicide
-npc	1212	npc_1212	quests/quest_regicide	configs/quest_regicide.npc	medium	elf/tyras cast; near regicide
-npc	1217	npc_1217	areas/area_mortmyre	configs/mortmyre.npc	low	Gardener; near mortmyre
-npc	1220	npc_1220	npc	configs/vampire.npc	low	generic creature, many areas
-npc	1221	npc_1221	npc	configs/spider.npc	medium	generic creature, many areas
-npc	1223	npc_1223	npc	configs/vampire.npc	low	generic creature, many areas
-npc	1236	npc_1236	skill_fishing	configs/fishing.npc	high	fishing spot ops Net/Bait/Cage
-npc	1237	npc_1237	skill_fishing	configs/fishing.npc	high	fishing spot ops Net/Bait/Cage
-npc	1238	npc_1238	skill_fishing	configs/fishing.npc	high	fishing spot ops Net/Bait/Cage
-npc	1265	npc_1265	quests/quest_crabquest	configs/crabquest.npc	high	Rock Crab; names crabquest
-npc	1266	npc_1266	quests/quest_crabquest	configs/crabquest.npc	high	Rock Crab; names crabquest
-npc	1267	npc_1267	quests/quest_crabquest	configs/crabquest.npc	high	Rock Crab; names crabquest
-npc	1268	npc_1268	quests/quest_crabquest	configs/crabquest.npc	high	Rock Crab; names crabquest
-npc	1290	npc_1290	quests/quest_viking	configs/quest_viking.npc	medium	near viking ids
-npc	1293	npc_1293	quests/quest_viking	configs/quest_viking.npc	medium	near viking ids
-npc	1296	npc_1296	quests/quest_viking	configs/quest_viking.npc	medium	near viking ids
-npc	1304	npc_1304	quests/quest_viking	configs/quest_viking.npc	medium	near viking ids
-npc	1310	npc_1310	quests/quest_viking	configs/quest_viking.npc	medium	near viking ids
-npc	1311	npc_1311	quests/quest_viking	configs/quest_viking.npc	medium	near viking ids
-npc	1313	npc_1313	quests/quest_viking	configs/quest_viking.npc	medium	near viking ids
-npc	1320	npc_1320	quests/quest_viking	configs/quest_viking.npc	medium	near viking ids
-npc	1321	npc_1321	quests/quest_viking	configs/quest_viking.npc	medium	near viking ids
-npc	1322	npc_1322	npc	configs/seabird.npc	medium	generic creature, many areas
-npc	1323	npc_1323	npc	configs/seabird.npc	medium	generic creature, many areas
-npc	1324	npc_1324	npc	configs/seabird.npc	medium	generic creature, many areas
-npc	1325	npc_1325	npc	configs/seabird.npc	medium	generic creature, many areas
-npc	1331	npc_1331	skill_fishing	configs/fishing.npc	high	fishing spot ops Net/Bait/Cage
-npc	1332	npc_1332	skill_fishing	configs/fishing.npc	high	fishing spot ops Net/Bait/Cage
-npc	1333	npc_1333	skill_fishing	configs/fishing.npc	high	fishing spot ops Net/Bait/Cage
-npc	1336	npc_1336	quests/quest_horror	configs/horror.npc	high	Horror from the Deep; dagannoth
-npc	1337	npc_1337	quests/quest_horror	configs/horror.npc	high	Horror from the Deep; dagannoth
-npc	1339	npc_1339	quests/quest_horror	configs/horror.npc	high	Horror from the Deep; dagannoth
-npc	1340	npc_1340	quests/quest_horror	configs/horror.npc	high	Horror from the Deep; dagannoth
-npc	1343	npc_1343	quests/quest_horror	configs/horror.npc	high	Horror from the Deep; dagannoth
-npc	1344	npc_1344	quests/quest_horror	configs/horror.npc	high	Horror from the Deep; dagannoth
-npc	1345	npc_1345	quests/quest_horror	configs/horror.npc	high	Horror from the Deep; dagannoth
-npc	1346	npc_1346	quests/quest_horror	configs/horror.npc	high	Horror from the Deep; dagannoth
-npc	1347	npc_1347	quests/quest_horror	configs/horror.npc	high	Horror from the Deep; dagannoth
-npc	1348	npc_1348	quests/quest_horror	configs/horror.npc	high	Horror from the Deep; dagannoth
-npc	1349	npc_1349	quests/quest_horror	configs/horror.npc	high	Horror from the Deep; dagannoth
-npc	1350	npc_1350	quests/quest_horror	configs/horror.npc	high	Horror from the Deep; dagannoth
-npc	1351	npc_1351	quests/quest_horror	configs/horror.npc	high	Horror from the Deep; dagannoth
-npc	1367	npc_1367	areas/area_miscellania	configs/miscellania.npc	high	Miscellania cast; near miscellania
-npc	1368	npc_1368	areas/area_miscellania	configs/miscellania.npc	high	Miscellania cast; near miscellania
-npc	1371	npc_1371	areas/area_miscellania	configs/miscellania.npc	high	Miscellania cast; near miscellania
-npc	1372	npc_1372	areas/area_miscellania	configs/miscellania.npc	high	Miscellania cast; near miscellania
-npc	1374	npc_1374	areas/area_miscellania	configs/miscellania.npc	high	Miscellania cast; near miscellania
-npc	1375	npc_1375	areas/area_miscellania	configs/miscellania.npc	high	Miscellania cast; near miscellania
-npc	1385	npc_1385	areas/area_miscellania	configs/miscellania.npc	high	Miscellania cast; near miscellania
-npc	1399	npc_1399	skill_fishing	configs/fishing.npc	high	fishing spot ops Net/Bait/Cage
-npc	1400	npc_1400	npc	configs/seabird.npc	medium	generic creature, many areas
-npc	1401	npc_1401	npc	configs/chicken.npc	medium	generic creature, many areas
-npc	1402	npc_1402	npc	configs/chicken.npc	medium	generic creature, many areas
-npc	1403	npc_1403	npc	configs/chicken.npc	medium	generic creature, many areas
-npc	1405	npc_1405	skill_fishing	configs/fishing.npc	high	fishing spot ops Net/Bait/Cage
-npc	1406	npc_1406	skill_fishing	configs/fishing.npc	high	fishing spot ops Net/Bait/Cage
-npc	1420	npc_1420	quests/quest_mm	configs/quest_mm.npc	medium	Monkey Madness cast; near mm
-npc	1421	npc_1421	quests/quest_mm	configs/quest_mm.npc	medium	Monkey Madness cast; near mm
-npc	1422	npc_1422	quests/quest_mm	configs/quest_mm.npc	medium	Monkey Madness cast; near mm
-npc	1448	npc_1448	quests/quest_mm	configs/quest_mm.npc	medium	Monkey Madness cast; near mm
-npc	1456	npc_1456	quests/quest_mm	configs/quest_mm.npc	medium	Monkey Madness cast; near mm
-npc	1457	npc_1457	quests/quest_mm	configs/quest_mm.npc	medium	Monkey Madness cast; near mm
-npc	1458	npc_1458	quests/quest_mm	configs/quest_mm.npc	medium	Monkey Madness cast; near mm
-npc	1459	npc_1459	quests/quest_mm	configs/quest_mm.npc	medium	Monkey Madness cast; near mm
-npc	1460	npc_1460	quests/quest_mm	configs/quest_mm.npc	medium	Monkey Madness cast; near mm
-npc	1461	npc_1461	quests/quest_mm	configs/quest_mm.npc	medium	Monkey Madness cast; near mm
-npc	1462	npc_1462	quests/quest_mm	configs/quest_mm.npc	medium	Monkey Madness cast; near mm
-npc	1463	npc_1463	quests/quest_mm	configs/quest_mm.npc	medium	Monkey Madness cast; near mm
-npc	1464	npc_1464	quests/quest_mm	configs/quest_mm.npc	medium	Monkey Madness cast; near mm
-npc	1465	npc_1465	quests/quest_mm	configs/quest_mm.npc	medium	Monkey Madness cast; near mm
-npc	1466	npc_1466	quests/quest_mm	configs/quest_mm.npc	medium	Monkey Madness cast; near mm
-npc	1467	npc_1467	quests/quest_mm	configs/quest_mm.npc	medium	Monkey Madness cast; near mm
-npc	1470	npc_1470	quests/quest_mm	configs/quest_mm.npc	medium	Monkey Madness cast; near mm
-npc	1473	npc_1473	npc	configs/spider.npc	medium	generic creature, many areas
-npc	1474	npc_1474	npc	configs/spider.npc	medium	generic creature, many areas
-npc	1487	npc_1487	quests/quest_mm	configs/quest_mm.npc	medium	Monkey Madness cast; near mm
-npc	1515	npc_1515	minigames/minigame_templetrek	configs/templetrek.npc	low	names templetrek
-npc	1516	npc_1516	minigames/minigame_templetrek	configs/templetrek.npc	low	names templetrek
-npc	1517	npc_1517	minigames/minigame_templetrek	configs/templetrek.npc	low	names templetrek
-npc	1518	npc_1518	minigames/minigame_templetrek	configs/templetrek.npc	low	names templetrek
-npc	1519	npc_1519	minigames/minigame_templetrek	configs/templetrek.npc	low	names templetrek
-npc	1520	npc_1520	minigames/minigame_templetrek	configs/templetrek.npc	low	names templetrek
-npc	1525	npc_1525	minigames/minigame_templetrek	configs/templetrek.npc	low	names templetrek
-npc	1529	npc_1529	npc	configs/sheep.npc	medium	generic creature, many areas
+npc	715	npc_715	quests/quest_elena	elena.npc	medium	plague city cast; near elena
+npc	716	npc_716	quests/quest_elena	elena.npc	medium	plague city cast; near elena
+npc	717	npc_717	quests/quest_elena	elena.npc	medium	plague city cast; near elena
+npc	718	npc_718	quests/quest_elena	elena.npc	medium	plague city cast; near elena
+npc	719	npc_719	quests/quest_elena	elena.npc	medium	plague city cast; near elena
+npc	720	npc_720	quests/quest_elena	elena.npc	medium	plague city cast; near elena
+npc	741	npc_741	areas/area_lumbridge	lumbridge.npc	medium	Duke Horacio lumbridge castle
+npc	742	npc_742	quests/quest_dragon	dragon.npc	high	Elvarg
+npc	743	npc_743	areas/draynor	draynor.npc	medium	Ned draynor
+npc	748	npc_748	quests/quest_dragon	dragon.npc	low	names dragon
+npc	759	npc_759	quests/quest_fluffs	quest_fluffs.npc	high	Gertrude cat/kitten
+npc	760	npc_760	quests/quest_fluffs	quest_fluffs.npc	high	Gertrude cat/kitten
+npc	761	npc_761	quests/quest_fluffs	quest_fluffs.npc	high	Gertrude cat/kitten
+npc	803	npc_803	areas/area_monastery	monastery.npc	medium	Monk Talk-to; near monastery
+npc	812	npc_812	quests/quest_murder	sinclair_mansion.npc	high	used_by murder npcs
+npc	814	npc_814	quests/quest_murder	sinclair_mansion.npc	high	used_by murder npcs
+npc	817	npc_817	quests/quest_murder	sinclair_mansion.npc	high	used_by murder npcs
+npc	825	npc_825	quests/quest_desertrescue	desertrescue.npc	medium	near desertrescue ids
+npc	828	npc_828	quests/quest_desertrescue	desertrescue.npc	medium	near desertrescue ids
+npc	835	npc_835	quests/quest_desertrescue	desertrescue.npc	medium	near desertrescue ids
+npc	837	npc_837	areas/area_desert	desert.npc	medium	Shantay guard; near desert
+npc	838	npc_838	areas/area_desert	desert.npc	medium	Shantay guard; near desert
+npc	852	npc_852	quests/quest_itwatchtower	quest_itwatchtower.npc	medium	watchtower ogres/skavids; near yanille
+npc	857	npc_857	quests/quest_itwatchtower	quest_itwatchtower.npc	medium	watchtower ogres/skavids; near yanille
+npc	858	npc_858	quests/quest_itwatchtower	quest_itwatchtower.npc	medium	watchtower ogres/skavids; near yanille
+npc	860	npc_860	quests/quest_itwatchtower	quest_itwatchtower.npc	medium	watchtower ogres/skavids; near yanille
+npc	861	npc_861	quests/quest_itwatchtower	quest_itwatchtower.npc	medium	watchtower ogres/skavids; near yanille
+npc	865	npc_865	quests/quest_itwatchtower	quest_itwatchtower.npc	medium	watchtower ogres/skavids; near yanille
+npc	866	npc_866	quests/quest_itwatchtower	quest_itwatchtower.npc	medium	watchtower ogres/skavids; near yanille
+npc	867	npc_867	quests/quest_itwatchtower	quest_itwatchtower.npc	medium	watchtower ogres/skavids; near yanille
+npc	868	npc_868	quests/quest_itwatchtower	quest_itwatchtower.npc	medium	watchtower ogres/skavids; near yanille
+npc	869	npc_869	quests/quest_itwatchtower	quest_itwatchtower.npc	medium	watchtower ogres/skavids; near yanille
+npc	871	npc_871	quests/quest_itwatchtower	quest_itwatchtower.npc	medium	watchtower ogres/skavids; near yanille
+npc	873	npc_873	quests/quest_itwatchtower	quest_itwatchtower.npc	medium	watchtower ogres/skavids; near yanille
+npc	875	npc_875	quests/quest_itwatchtower	quest_itwatchtower.npc	medium	watchtower ogres/skavids; near yanille
+npc	876	npc_876	quests/quest_itwatchtower	quest_itwatchtower.npc	medium	watchtower ogres/skavids; near yanille
+npc	882	npc_882	quests/quest_demon	demon.npc	high	Demon Slayer cast
+npc	883	npc_883	quests/quest_demon	demon.npc	high	Demon Slayer cast
+npc	884	npc_884	quests/quest_demon	demon.npc	high	Demon Slayer cast
+npc	885	npc_885	quests/quest_hazeelcult	quest_hazeelcult.npc	high	Hazeel cult cast
+npc	887	npc_887	quests/quest_hazeelcult	quest_hazeelcult.npc	high	Hazeel cult cast
+npc	891	npc_891	quests/quest_hazeelcult	quest_hazeelcult.npc	high	Hazeel cult cast
+npc	892	npc_892	quests/quest_hazeelcult	quest_hazeelcult.npc	high	Hazeel cult cast
+npc	893	npc_893	quests/quest_hazeelcult	quest_hazeelcult.npc	high	Hazeel cult cast
+npc	894	npc_894	quests/quest_hazeelcult	quest_hazeelcult.npc	high	Hazeel cult cast
+npc	905	npc_905	areas/area_mage_arena	mage_arena.npc	medium	Kolodion; near mage arena
+npc	906	npc_906	areas/area_mage_arena	mage_arena.npc	medium	Kolodion; near mage arena
+npc	907	npc_907	areas/area_mage_arena	mage_arena.npc	medium	Kolodion; near mage arena
+npc	918	npc_918	areas/draynor	draynor.npc	medium	Ned draynor
+npc	920	npc_920	quests/quest_prince	quest_prince.npc	medium	Prince Ali rescue cast
+npc	921	npc_921	quests/quest_prince	quest_prince.npc	medium	Prince Ali rescue cast
+npc	923	npc_923	quests/quest_prince	quest_prince.npc	medium	Prince Ali rescue cast
+npc	924	npc_924	quests/quest_prince	quest_prince.npc	medium	Prince Ali rescue cast
+npc	925	npc_925	areas/area_alkharid	alkharid.npc	medium	Border Guard al kharid
+npc	926	npc_926	areas/area_alkharid	alkharid.npc	medium	Border Guard al kharid
+npc	927	npc_927	skill_fishing	fishing.npc	high	fishing spot ops Net/Bait/Cage
+npc	939	npc_939	quests/quest_legends	quest_legends.npc	low	Boulder; near legends
+npc	947	npc_947	tutorial	tutorial.npc	high	used_by tutorial
+npc	953	npc_953	tutorial	tutorial.npc	high	used_by tutorial
+npc	956	npc_956	quests/quest_belowicemountain	belowicemountain.npc	medium	Drunken Dwarf; names belowicemountain
+npc	972	npc_972	quests/quest_upass	quest_upass.npc	medium	near upass ids
+npc	973	npc_973	quests/quest_upass	quest_upass.npc	medium	near upass ids
+npc	974	npc_974	quests/quest_upass	quest_upass.npc	medium	near upass ids
+npc	975	npc_975	quests/quest_upass	quest_upass.npc	medium	near upass ids
+npc	976	npc_976	quests/quest_upass	quest_upass.npc	medium	near upass ids
+npc	980	npc_980	quests/quest_upass	quest_upass.npc	medium	near upass ids
+npc	985	npc_985	quests/quest_upass	quest_upass.npc	medium	near upass ids
+npc	986	npc_986	quests/quest_upass	quest_upass.npc	medium	near upass ids
+npc	1001	npc_1001	quests/quest_upass	quest_upass.npc	medium	near upass ids
+npc	1005	npc_1005	npc	giant_bat.npc	medium	generic creature, many areas
+npc	1010	npc_1010	quests/quest_chompybird	chompybird.npc	medium	Rantz; near chompybird
+npc	1015	npc_1015	quests/quest_chompybird	chompybird.npc	high	Chompy bird
+npc	1016	npc_1016	quests/quest_chompybird	chompybird.npc	high	Chompy bird
+npc	1018	npc_1018	npc	chicken.npc	medium	generic creature, many areas
+npc	1023	npc_1023	npc	vampire.npc	low	generic creature, many areas
+npc	1028	npc_1028	skill_hunter	hunter.npc	high	impling Catch op
+npc	1029	npc_1029	skill_hunter	hunter.npc	high	impling Catch op
+npc	1030	npc_1030	skill_hunter	hunter.npc	high	impling Catch op
+npc	1031	npc_1031	skill_hunter	hunter.npc	high	impling Catch op
+npc	1032	npc_1032	skill_hunter	hunter.npc	high	impling Catch op
+npc	1033	npc_1033	skill_hunter	hunter.npc	high	impling Catch op
+npc	1034	npc_1034	skill_hunter	hunter.npc	high	impling Catch op
+npc	1035	npc_1035	skill_hunter	hunter.npc	high	impling Catch op
+npc	1036	npc_1036	interface_bank	bank.npc	medium	Banker Bank op
+npc	1038	npc_1038	areas/area_canifis	canafis_citizen.npc	high	Rufus butcher canifis
+npc	1044	npc_1044	npc	monk_of_zamorak.npc	medium	generic creature, many areas
+npc	1045	npc_1045	npc	monk_of_zamorak.npc	medium	generic creature, many areas
+npc	1046	npc_1046	npc	monk_of_zamorak.npc	medium	generic creature, many areas
+npc	1048	npc_1048	quests/quest_priestperil	quest_priestperil.npc	low	Drezel; near priestperil
+npc	1049	npc_1049	quests/quest_priestperil	quest_priestperil.npc	low	Drezel; near priestperil
+npc	1052	npc_1052	quests/quest_druidspirit	druidspirit.npc	high	Ghast; names druidspirit
+npc	1053	npc_1053	quests/quest_druidspirit	druidspirit.npc	high	Ghast; names druidspirit
+npc	1061	npc_1061	quests/quest_death	quest_death.npc	medium	death plateau troops/trolls; near death
+npc	1062	npc_1062	quests/quest_death	quest_death.npc	medium	death plateau troops/trolls; near death
+npc	1063	npc_1063	quests/quest_death	quest_death.npc	medium	death plateau troops/trolls; near death
+npc	1064	npc_1064	quests/quest_death	quest_death.npc	medium	death plateau troops/trolls; near death
+npc	1065	npc_1065	quests/quest_death	quest_death.npc	medium	death plateau troops/trolls; near death
+npc	1068	npc_1068	quests/quest_death	quest_death.npc	medium	death plateau troops/trolls; near death
+npc	1073	npc_1073	npc	archer.npc	low	generic creature, many areas
+npc	1074	npc_1074	npc	archer.npc	low	generic creature, many areas
+npc	1075	npc_1075	npc	archer.npc	low	generic creature, many areas
+npc	1086	npc_1086	npc	man.npc	medium	generic creature, many areas
+npc	1091	npc_1091	quests/quest_death	quest_death.npc	medium	death plateau troops/trolls; near death
+npc	1092	npc_1092	quests/quest_death	quest_death.npc	medium	death plateau troops/trolls; near death
+npc	1102	npc_1102	quests/quest_death	quest_death.npc	medium	death plateau troops/trolls; near death
+npc	1105	npc_1105	quests/quest_death	quest_death.npc	medium	death plateau troops/trolls; near death
+npc	1112	npc_1112	quests/quest_death	quest_death.npc	medium	death plateau troops/trolls; near death
+npc	1126	npc_1126	quests/quest_troll	quest_troll.npc	medium	Twig/Berry troll stronghold
+npc	1127	npc_1127	quests/quest_troll	quest_troll.npc	medium	Twig/Berry troll stronghold
+npc	1128	npc_1128	quests/quest_troll	quest_troll.npc	medium	Twig/Berry troll stronghold
+npc	1129	npc_1129	quests/quest_troll	quest_troll.npc	medium	Twig/Berry troll stronghold
+npc	1131	npc_1131	quests/quest_death	quest_death.npc	medium	death plateau troops/trolls; near death
+npc	1134	npc_1134	quests/quest_death	quest_death.npc	medium	death plateau troops/trolls; near death
+npc	1138	npc_1138	quests/quest_troll	quest_troll.npc	medium	Twig/Berry troll stronghold
+npc	1140	npc_1140	npc	goat.npc	low	mountain goat; near troll
+npc	1141	npc_1141	npc	goat.npc	low	mountain goat; near troll
+npc	1142	npc_1142	quests/quest_troll	quest_troll.npc	low	Guard; near troll
+npc	1146	npc_1146	quests/quest_eadgar	quest_eadgar.npc	low	Guard; near eadgar
+npc	1148	npc_1148	quests/quest_eadgar	quest_eadgar.npc	low	Guard; near eadgar
+npc	1149	npc_1149	quests/quest_eadgar	quest_eadgar.npc	low	Guard; near eadgar
+npc	1150	npc_1150	quests/quest_eadgar	quest_eadgar.npc	low	Guard; near eadgar
+npc	1153	npc_1153	areas/area_kalphite	kalphite.npc	high	Kalphite; near kalphite
+npc	1155	npc_1155	areas/area_kalphite	kalphite.npc	high	Kalphite; near kalphite
+npc	1156	npc_1156	areas/area_kalphite	kalphite.npc	high	Kalphite; near kalphite
+npc	1157	npc_1157	areas/area_kalphite	kalphite.npc	high	Kalphite; near kalphite
+npc	1158	npc_1158	areas/area_kalphite	kalphite.npc	high	Kalphite; near kalphite
+npc	1159	npc_1159	areas/area_kalphite	kalphite.npc	high	Kalphite; near kalphite
+npc	1160	npc_1160	areas/area_kalphite	kalphite.npc	high	Kalphite; near kalphite
+npc	1163	npc_1163	quests/quest_tbwt	tbwt_npcs.npc	high	Tai Bwo Wannai trio; shaikahan
+npc	1164	npc_1164	quests/quest_tbwt	tbwt_npcs.npc	high	Tai Bwo Wannai trio; shaikahan
+npc	1165	npc_1165	quests/quest_tbwt	tbwt_npcs.npc	high	Tai Bwo Wannai trio; shaikahan
+npc	1166	npc_1166	quests/quest_tbwt	tbwt_npcs.npc	high	Tai Bwo Wannai trio; shaikahan
+npc	1167	npc_1167	quests/quest_tbwt	tbwt_npcs.npc	high	Tai Bwo Wannai trio; shaikahan
+npc	1168	npc_1168	quests/quest_tbwt	tbwt_npcs.npc	high	Tai Bwo Wannai trio; shaikahan
+npc	1169	npc_1169	quests/quest_tbwt	tbwt_npcs.npc	high	Tai Bwo Wannai trio; shaikahan
+npc	1170	npc_1170	quests/quest_tbwt	tbwt_npcs.npc	high	Tai Bwo Wannai trio; shaikahan
+npc	1172	npc_1172	quests/quest_tbwt	tbwt_npcs.npc	high	Tai Bwo Wannai trio; shaikahan
+npc	1173	npc_1173	quests/quest_tbwt	tbwt_npcs.npc	high	Tai Bwo Wannai trio; shaikahan
+npc	1174	npc_1174	skill_fishing	fishing.npc	high	fishing spot ops Net/Bait/Cage
+npc	1175	npc_1175	skill_fishing	fishing.npc	high	fishing spot ops Net/Bait/Cage
+npc	1176	npc_1176	skill_fishing	fishing.npc	high	fishing spot ops Net/Bait/Cage
+npc	1177	npc_1177	skill_fishing	fishing.npc	high	fishing spot ops Net/Bait/Cage
+npc	1178	npc_1178	skill_fishing	fishing.npc	high	fishing spot ops Net/Bait/Cage
+npc	1179	npc_1179	npc	seabird.npc	medium	generic creature, many areas
+npc	1180	npc_1180	npc	seabird.npc	medium	generic creature, many areas
+npc	1181	npc_1181	npc	seabird.npc	medium	generic creature, many areas
+npc	1182	npc_1182	quests/quest_regicide	quest_regicide.npc	medium	elf/tyras cast; near regicide
+npc	1183	npc_1183	quests/quest_regicide	quest_regicide.npc	medium	elf/tyras cast; near regicide
+npc	1184	npc_1184	quests/quest_regicide	quest_regicide.npc	medium	elf/tyras cast; near regicide
+npc	1185	npc_1185	quests/quest_regicide	quest_regicide.npc	medium	elf/tyras cast; near regicide
+npc	1187	npc_1187	quests/quest_regicide	quest_regicide.npc	medium	elf/tyras cast; near regicide
+npc	1188	npc_1188	quests/quest_regicide	quest_regicide.npc	medium	elf/tyras cast; near regicide
+npc	1189	npc_1189	skill_fishing	fishing.npc	high	fishing spot ops Net/Bait/Cage
+npc	1190	npc_1190	skill_fishing	fishing.npc	high	fishing spot ops Net/Bait/Cage
+npc	1191	npc_1191	skill_fishing	fishing.npc	high	fishing spot ops Net/Bait/Cage
+npc	1196	npc_1196	npc	bear.npc	low	generic creature, many areas
+npc	1197	npc_1197	npc	bear.npc	low	generic creature, many areas
+npc	1200	npc_1200	quests/quest_regicide	quest_regicide.npc	medium	elf/tyras cast; near regicide
+npc	1201	npc_1201	quests/quest_regicide	quest_regicide.npc	medium	elf/tyras cast; near regicide
+npc	1202	npc_1202	quests/quest_regicide	quest_regicide.npc	medium	elf/tyras cast; near regicide
+npc	1203	npc_1203	quests/quest_regicide	quest_regicide.npc	medium	elf/tyras cast; near regicide
+npc	1204	npc_1204	quests/quest_regicide	quest_regicide.npc	medium	elf/tyras cast; near regicide
+npc	1205	npc_1205	quests/quest_regicide	quest_regicide.npc	medium	elf/tyras cast; near regicide
+npc	1206	npc_1206	quests/quest_regicide	quest_regicide.npc	medium	elf/tyras cast; near regicide
+npc	1209	npc_1209	quests/quest_regicide	quest_regicide.npc	low	Koftik; near regicide
+npc	1210	npc_1210	quests/quest_regicide	quest_regicide.npc	medium	elf/tyras cast; near regicide
+npc	1211	npc_1211	quests/quest_regicide	quest_regicide.npc	medium	elf/tyras cast; near regicide
+npc	1212	npc_1212	quests/quest_regicide	quest_regicide.npc	medium	elf/tyras cast; near regicide
+npc	1217	npc_1217	areas/area_mortmyre	mortmyre.npc	low	Gardener; near mortmyre
+npc	1220	npc_1220	npc	vampire.npc	low	generic creature, many areas
+npc	1221	npc_1221	npc	spider.npc	medium	generic creature, many areas
+npc	1223	npc_1223	npc	vampire.npc	low	generic creature, many areas
+npc	1236	npc_1236	skill_fishing	fishing.npc	high	fishing spot ops Net/Bait/Cage
+npc	1237	npc_1237	skill_fishing	fishing.npc	high	fishing spot ops Net/Bait/Cage
+npc	1238	npc_1238	skill_fishing	fishing.npc	high	fishing spot ops Net/Bait/Cage
+npc	1265	npc_1265	quests/quest_crabquest	crabquest.npc	high	Rock Crab; names crabquest
+npc	1266	npc_1266	quests/quest_crabquest	crabquest.npc	high	Rock Crab; names crabquest
+npc	1267	npc_1267	quests/quest_crabquest	crabquest.npc	high	Rock Crab; names crabquest
+npc	1268	npc_1268	quests/quest_crabquest	crabquest.npc	high	Rock Crab; names crabquest
+npc	1290	npc_1290	quests/quest_viking	quest_viking.npc	medium	near viking ids
+npc	1293	npc_1293	quests/quest_viking	quest_viking.npc	medium	near viking ids
+npc	1296	npc_1296	quests/quest_viking	quest_viking.npc	medium	near viking ids
+npc	1304	npc_1304	quests/quest_viking	quest_viking.npc	medium	near viking ids
+npc	1310	npc_1310	quests/quest_viking	quest_viking.npc	medium	near viking ids
+npc	1311	npc_1311	quests/quest_viking	quest_viking.npc	medium	near viking ids
+npc	1313	npc_1313	quests/quest_viking	quest_viking.npc	medium	near viking ids
+npc	1320	npc_1320	quests/quest_viking	quest_viking.npc	medium	near viking ids
+npc	1321	npc_1321	quests/quest_viking	quest_viking.npc	medium	near viking ids
+npc	1322	npc_1322	npc	seabird.npc	medium	generic creature, many areas
+npc	1323	npc_1323	npc	seabird.npc	medium	generic creature, many areas
+npc	1324	npc_1324	npc	seabird.npc	medium	generic creature, many areas
+npc	1325	npc_1325	npc	seabird.npc	medium	generic creature, many areas
+npc	1331	npc_1331	skill_fishing	fishing.npc	high	fishing spot ops Net/Bait/Cage
+npc	1332	npc_1332	skill_fishing	fishing.npc	high	fishing spot ops Net/Bait/Cage
+npc	1333	npc_1333	skill_fishing	fishing.npc	high	fishing spot ops Net/Bait/Cage
+npc	1336	npc_1336	quests/quest_horror	horror.npc	high	Horror from the Deep; dagannoth
+npc	1337	npc_1337	quests/quest_horror	horror.npc	high	Horror from the Deep; dagannoth
+npc	1339	npc_1339	quests/quest_horror	horror.npc	high	Horror from the Deep; dagannoth
+npc	1340	npc_1340	quests/quest_horror	horror.npc	high	Horror from the Deep; dagannoth
+npc	1343	npc_1343	quests/quest_horror	horror.npc	high	Horror from the Deep; dagannoth
+npc	1344	npc_1344	quests/quest_horror	horror.npc	high	Horror from the Deep; dagannoth
+npc	1345	npc_1345	quests/quest_horror	horror.npc	high	Horror from the Deep; dagannoth
+npc	1346	npc_1346	quests/quest_horror	horror.npc	high	Horror from the Deep; dagannoth
+npc	1347	npc_1347	quests/quest_horror	horror.npc	high	Horror from the Deep; dagannoth
+npc	1348	npc_1348	quests/quest_horror	horror.npc	high	Horror from the Deep; dagannoth
+npc	1349	npc_1349	quests/quest_horror	horror.npc	high	Horror from the Deep; dagannoth
+npc	1350	npc_1350	quests/quest_horror	horror.npc	high	Horror from the Deep; dagannoth
+npc	1351	npc_1351	quests/quest_horror	horror.npc	high	Horror from the Deep; dagannoth
+npc	1367	npc_1367	areas/area_miscellania	miscellania.npc	high	Miscellania cast; near miscellania
+npc	1368	npc_1368	areas/area_miscellania	miscellania.npc	high	Miscellania cast; near miscellania
+npc	1371	npc_1371	areas/area_miscellania	miscellania.npc	high	Miscellania cast; near miscellania
+npc	1372	npc_1372	areas/area_miscellania	miscellania.npc	high	Miscellania cast; near miscellania
+npc	1374	npc_1374	areas/area_miscellania	miscellania.npc	high	Miscellania cast; near miscellania
+npc	1375	npc_1375	areas/area_miscellania	miscellania.npc	high	Miscellania cast; near miscellania
+npc	1385	npc_1385	areas/area_miscellania	miscellania.npc	high	Miscellania cast; near miscellania
+npc	1399	npc_1399	skill_fishing	fishing.npc	high	fishing spot ops Net/Bait/Cage
+npc	1400	npc_1400	npc	seabird.npc	medium	generic creature, many areas
+npc	1401	npc_1401	npc	chicken.npc	medium	generic creature, many areas
+npc	1402	npc_1402	npc	chicken.npc	medium	generic creature, many areas
+npc	1403	npc_1403	npc	chicken.npc	medium	generic creature, many areas
+npc	1405	npc_1405	skill_fishing	fishing.npc	high	fishing spot ops Net/Bait/Cage
+npc	1406	npc_1406	skill_fishing	fishing.npc	high	fishing spot ops Net/Bait/Cage
+npc	1420	npc_1420	quests/quest_mm	quest_mm.npc	medium	Monkey Madness cast; near mm
+npc	1421	npc_1421	quests/quest_mm	quest_mm.npc	medium	Monkey Madness cast; near mm
+npc	1422	npc_1422	quests/quest_mm	quest_mm.npc	medium	Monkey Madness cast; near mm
+npc	1448	npc_1448	quests/quest_mm	quest_mm.npc	medium	Monkey Madness cast; near mm
+npc	1456	npc_1456	quests/quest_mm	quest_mm.npc	medium	Monkey Madness cast; near mm
+npc	1457	npc_1457	quests/quest_mm	quest_mm.npc	medium	Monkey Madness cast; near mm
+npc	1458	npc_1458	quests/quest_mm	quest_mm.npc	medium	Monkey Madness cast; near mm
+npc	1459	npc_1459	quests/quest_mm	quest_mm.npc	medium	Monkey Madness cast; near mm
+npc	1460	npc_1460	quests/quest_mm	quest_mm.npc	medium	Monkey Madness cast; near mm
+npc	1461	npc_1461	quests/quest_mm	quest_mm.npc	medium	Monkey Madness cast; near mm
+npc	1462	npc_1462	quests/quest_mm	quest_mm.npc	medium	Monkey Madness cast; near mm
+npc	1463	npc_1463	quests/quest_mm	quest_mm.npc	medium	Monkey Madness cast; near mm
+npc	1464	npc_1464	quests/quest_mm	quest_mm.npc	medium	Monkey Madness cast; near mm
+npc	1465	npc_1465	quests/quest_mm	quest_mm.npc	medium	Monkey Madness cast; near mm
+npc	1466	npc_1466	quests/quest_mm	quest_mm.npc	medium	Monkey Madness cast; near mm
+npc	1467	npc_1467	quests/quest_mm	quest_mm.npc	medium	Monkey Madness cast; near mm
+npc	1470	npc_1470	quests/quest_mm	quest_mm.npc	medium	Monkey Madness cast; near mm
+npc	1473	npc_1473	npc	spider.npc	medium	generic creature, many areas
+npc	1474	npc_1474	npc	spider.npc	medium	generic creature, many areas
+npc	1487	npc_1487	quests/quest_mm	quest_mm.npc	medium	Monkey Madness cast; near mm
+npc	1515	npc_1515	minigames/minigame_templetrek	templetrek.npc	low	names templetrek
+npc	1516	npc_1516	minigames/minigame_templetrek	templetrek.npc	low	names templetrek
+npc	1517	npc_1517	minigames/minigame_templetrek	templetrek.npc	low	names templetrek
+npc	1518	npc_1518	minigames/minigame_templetrek	templetrek.npc	low	names templetrek
+npc	1519	npc_1519	minigames/minigame_templetrek	templetrek.npc	low	names templetrek
+npc	1520	npc_1520	minigames/minigame_templetrek	templetrek.npc	low	names templetrek
+npc	1525	npc_1525	minigames/minigame_templetrek	templetrek.npc	low	names templetrek
+npc	1529	npc_1529	npc	sheep.npc	medium	generic creature, many areas

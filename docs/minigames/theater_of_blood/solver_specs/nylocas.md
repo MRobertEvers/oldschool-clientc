@@ -1,13 +1,13 @@
 # SPEC: The Nylocas, Normal mode, trio (waves 1-31 + Nylocas Vasilias)
 
 > **Layout note (2026-12-15).** Parts of this page predate the current content layout: every
-> record is now authored whole in one home under `server/scripts/<rev>/<area or feature>/configs/`,
+> record is now authored whole in one home under `scripts/<area or feature>/<rev>/`,
 > named by `pack/<world>/<type>.packsources` (docs/PACK_REVCONFIG.md, "The content layout as it is").
 > Where it names a `configs/<rev>/all.<type>` export, a `*.generated.<type>` layer or a tracked
 > `_unpack`, read the record in its home; a server-only param is a `server_param=` line.
 
 Abbreviations for citations:
-- `N:` = OSRS-Content/osrs-content/server/scripts/osrs243/minigames/minigame_tob/scripts/tob_nylocas.rs2
+- `N:` = OSRS-Content/osrs-content/scripts/minigames/minigame_tob/osrs243/tob_nylocas.rs2
 - `B:` = .../scripts/tob_nylocas_boss.rs2
 - `D:` = .../scripts/tob_damage.rs2
 - `P:` = .../scripts/tob_party.rs2
@@ -67,7 +67,7 @@ Lanes run outside the box. A nylo cannot leave a lane except through its mouth (
 
 All names were verified in configs; npc ids are from sources/cache_npc_nylocas.txt.
 
-**npc** (configs/osrs243/all.npc, minigame_tob/configs/tob.npc:1514-2424):
+**npc** (configs/osrs243/all.npc, minigame_tob/osrs243/tob.npc:1514-2424):
 - `tob_nylocas_incoming_melee` 8342, `_incoming_ranged` 8343, `_incoming_magic` 8344. These are small, pillar-bound (category 1238), size 1.
 - `tob_nylocas_big_incoming_melee` 8345, `_ranged` 8346, `_magic` 8347. These are big (size 2).
 - `tob_nylocas_fighting_melee` 8348, `_ranged` 8349, `_magic` 8350. These are aggro or retargeted (category 1239), size 1.

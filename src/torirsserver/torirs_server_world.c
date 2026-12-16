@@ -1876,7 +1876,7 @@ interaction_category(const struct ToriRSServerInteraction* interaction)
  * there, and for the reference's own scripts that is enough because they bind
  * the child. This content pack binds the WRAPPER: 420 loc triggers on 381
  * distinct multiloc bases, of which 274 have no child binding anywhere
- * (`[oplocu,golem_statuettea]` in quest_golem/scripts/golem_portal.rs2:67,
+ * (`[oplocu,golem_statuettea]` in quest_golem/osrs243/golem_portal.rs2:67,
  * `[oploc1,dt2_digsite_crevice]`, the Fremennik Isles rope bridges, Beneath
  * Cursed Sands' plaques and urns). The wrapper is the id an author reads off
  * the cache's loc records; the children are generated art states, and the state test
@@ -2955,7 +2955,7 @@ ToriRSServer_WorldProcessInteraction(struct ToriRSServer* srv)
 
 /*
  * The graceful restore bonus the worn inv earns, in percent: each worn obj's
- * `graceful_energy_restore` param (player/configs/weight_reducing.obj), plus
+ * `graceful_energy_restore` param (player/osrs243/weight_reducing.obj), plus
  * the set's 10 when six slots answer.
  */
 static int
@@ -3115,7 +3115,7 @@ run_energy_tick(
         /*
          * Stamina potion: wiki says drain is cut 70% while `%stamina_active`
          * is armed. Content owns the duration countdown
-         * (player/scripts/consumption/inferno_potions.rs2's
+         * (player/osrs243/consumption/inferno_potions.rs2's
          * `[timer,stamina_expire]`) and only ever writes 0 or 1 here; this is
          * the one piece of the effect a script cannot express, since
          * run-energy drain itself has no content-facing op.
@@ -7673,7 +7673,7 @@ handle_opheld(
      * 2026-08-02 — a verb ladder matching the cache strings "Wear", "Wield" and
      * "Drop" and then `equip_from_slot` — and it is `[opheld2,_] ~equip(last_slot)`
      * and `[opheld5,_] ~dropslot(last_slot)` now, the reference's own two lines,
-     * in `player/scripts/equip.rs2` and `player/scripts/drop.rs2`.
+     * in `player/osrs243/equip.rs2` and `player/osrs243/drop.rs2`.
      *
      * A miss answers the way `[opobj<n>]`'s does and for the same reason: the
      * reference's engine says `Player.defaultOp` and nothing else. That is a
@@ -8241,7 +8241,7 @@ ToriRSServer_WorldPlayerLevelChanged(struct ToriRSServerPlayer* player)
 /*
  * `climb` was here — "move the player a level, which is all a staircase or a
  * ladder does". It is `[proc,climb]` in
- * `ladders_stairs/scripts/ladders.rs2` now, four lines of `p_teleport
+ * `ladders_stairs/osrs243/ladders.rs2` now, four lines of `p_teleport
  * (movecoord(coord, 0, $delta, 0))` behind a plane-range guard, which is where
  * LostCity puts it (`content/scripts/ladders+stairs/`, 607 lines, none of it in
  * that tree's engine). What stayed here is the half that is owed to every
@@ -8264,7 +8264,7 @@ ToriRSServer_WorldPlayerLevelChanged(struct ToriRSServerPlayer* player)
  *
  * There is no engine behaviour behind it any more. `interaction_engine_obj`
  * lived here and was ~39 lines that took the pile whatever op number arrived,
- * because it never read one; `player/scripts/pickup.rs2` binds `[opobj3,_]`
+ * because it never read one; `player/osrs243/pickup.rs2` binds `[opobj3,_]`
  * instead, which is the op the client synthesises Take on and the op the
  * reference binds (43 `[opobj3,*]` scripts in LostCity's content, plus
  * `[opobj1,yommiseeds]` and `[opobj4,_category_22]` — Light on a pile of logs —
@@ -8317,7 +8317,7 @@ handle_opobj(
  * `TORIRSSERVER_FALLBACK_OPLOC` row it was the whole of. It did two things and both
  * are content now, which is where LostCity has always had them:
  *
- * - **the door swap.** `doors/scripts/doors.rs2` — `[oploc1,_door_closed]`,
+ * - **the door swap.** `doors/osrs243/doors.rs2` — `[oploc1,_door_closed]`,
  *   `[oploc1,_door_opened]`, `[oploc2,_door_opened]`, keyed on the category and
  *   reading the pairing out of `loc_param(next_loc_stage)`, the reference's own
  *   file verbatim. The reference's door SWINGS (`loc_del` then `loc_add` on the
@@ -8327,7 +8327,7 @@ handle_opobj(
  *   the player a plane. Content cannot read a menu verb, so each verb became
  *   the list of records carrying it, derived from the cache and checked against
  *   it on every `test-port`: `tools/bank_import.py` -> 78 name bindings in
- *   `interface_bank/scripts/bank_booths.rs2`, `tools/ladder_import.py` -> four
+ *   `interface_bank/osrs243/bank_booths.rs2`, `tools/ladder_import.py` -> four
  *   allocated categories over 1,428 records plus 17 names.
  *   "Use-quickly" matched **zero** records in this cache and moved nowhere.
  *
@@ -11344,7 +11344,7 @@ ToriRSServer_RunCheatLadder(
     }
 
     /* `::equip <slot>` was here and calling `equip_from_slot`. It is
-     * `[debugproc,equip]` in general/scripts/misc/cheat_equip.rs2 now — it went
+     * `[debugproc,equip]` in general/osrs243/misc/cheat_equip.rs2 now — it went
      * with `equip_from_slot`, being one of its four callers, and the cheat
      * handler was already offering the line to a debugproc first, so this
      * branch had been unreachable since that file landed. */
@@ -13348,7 +13348,7 @@ cheat_dispatch(
      * and it is the reference's own -- LostCity has no C-side cheat that a
      * debugproc could not replace, and everything it ships as content is one.
      * `::pray` used to be a branch here; it is
-     * skill_prayer/scripts/cheat_prayer.rs2 now, and it toggles a prayer
+     * skill_prayer/osrs243/cheat_prayer.rs2 now, and it toggles a prayer
      * through the same proc the prayer book's button does.
      */
     /*
@@ -16245,7 +16245,7 @@ ToriRSServer_WorldHandle(
  * Everything else about a death is still engine and stays here: hitpoints, the
  * death animation, the delay and the despawn (PORTING_GUIDE §2.3). That is why
  * all 76 ported drop tables dropped the reference's `gosub(npc_death)` —
- * `drop_tables/scripts/shared_droptables.rs2` note 1.
+ * `drop_tables/osrs243/shared_droptables.rs2` note 1.
  *
  * The reference binds 16 of `drop tables/`'s 94 `[ai_queue3]` triggers to an npc
  * *category* rather than to an npc, so this dispatch has to offer the category
@@ -17716,7 +17716,7 @@ ToriRSServer_WorldPlayerInit(struct ToriRSServerPlayer* player)
     /*
      * -1 at every wear position, which is "no character has been designed yet"
      * and NOT "bald": idk 0 is a real kit, so a memset's 0 would freeze every
-     * new player's hair to `hair0` and make `player/configs/appearance.enum`
+     * new player's hair to `hair0` and make `player/osrs243/appearance.enum`
      * unreadable. The encoder falls through to that enum for any -1.
      *
      * The five design colours need no sentinel and get none — 0 is the first
@@ -18663,7 +18663,7 @@ ToriRSServer_WorldLoginFinish(struct ToriRSServerPlayer* player)
      * The welcome line and a "Did you know?" tip, next on tick 0, before the
      * local actor (index 4696 [0]; "Welcome to Old School RuneScape." as type
      * 108 in 1,211 of 1,215 cached transcripts, a type-117 tip after it in 264
-     * of the newest 300). The tips are content: player/configs/login_tips.enum,
+     * of the newest 300). The tips are content: player/osrs243/login_tips.enum,
      * every distinct one recorded, one picked at random.
      */
     ToriRSServer_SendMessageTyped(player, 108, "Welcome to Old School RuneScape.");
@@ -18754,7 +18754,7 @@ ToriRSServer_WorldLoginFinish(struct ToriRSServerPlayer* player)
         if( varp_client_mobile >= 0 )
             ToriRSServer_WorldSetVarpOn(srv, player, varp_client_mobile, mobile ? 1 : 0);
         /* A person's client starts on the welcome screen's root; its Play
-         * (`[if_button1,welcome_screen:play]`, player/scripts/welcome_screen.rs2)
+         * (`[if_button1,welcome_screen:play]`, player/osrs243/welcome_screen.rs2)
          * switches to `iface`, by the same rule from the same varps. */
         if( login_shows_welcome(player) )
         {
@@ -22025,7 +22025,7 @@ phase_info(struct ToriRSServer* srv)
      * level=1` in a single encode — the climb and the arrival on the new plane
      * in one PLAYER_INFO. Any "the entity did not do the thing" bug in a mask
      * (anim, spotanim, say, hits) is one env var from being answered the same
-     * way. See `~climb_ladder_anim` in ladders_stairs/scripts/ladders.rs2.
+     * way. See `~climb_ladder_anim` in ladders_stairs/osrs243/ladders.rs2.
      */
     {
         static int trace_on = -1;
@@ -22254,7 +22254,7 @@ ToriRSServer_AmbientEnterRegion(
  * 27 `musicmulti_N` words. The cache's own reader says so: clientscript 7305
  * (OSRS-Content scripts/torirs_music_varp_get.cs2) maps variable 1 to
  * %varp_musicmulti_1 ... 27 to %varp_musicmulti_27, and content's shared
- * writer `[proc,music_unlock]` (interface_music/scripts/music.rs2) has the same
+ * writer `[proc,music_unlock]` (interface_music/osrs243/music.rs2) has the same
  * switch. Writing the index as a varp id unlocked nothing and wrote bits into
  * whatever varp shared the number: "Welcome to the Theatre" (variable 18, bit
  * 8) set bit 8 of varp 18, `musicplay`, which the music tab read back as an

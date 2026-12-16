@@ -1,257 +1,257 @@
 type	id	name	home_folder	home_file	confidence	reason
-seq	12359	vfx_nature_spirit_scorpion_spawn	minigames/minigame_ent_totems	configs/ent_totems.seq	medium	spirit animal spawn; near ent_totems
-seq	12356	vfx_nature_spirit_snake_despawn	minigames/minigame_ent_totems	configs/ent_totems.seq	medium	spirit animal spawn; near ent_totems
-seq	12355	vfx_nature_spirit_snake_spawn	minigames/minigame_ent_totems	configs/ent_totems.seq	medium	spirit animal spawn; near ent_totems
-seq	12358	vfx_nature_spirit_wolf_despawn	minigames/minigame_ent_totems	configs/ent_totems.seq	medium	spirit animal spawn; near ent_totems
-seq	12357	vfx_nature_spirit_wolf_spawn	minigames/minigame_ent_totems	configs/ent_totems.seq	medium	spirit animal spawn; near ent_totems
-seq	12101	vfx_npc_yama_fire_skull_spotanim01	minigames/minigame_chasm_of_fire	configs/yama.seq	high	yama stem; near chasm_of_fire
-seq	15124	vfx_obligator_charged_thrust_male_old	areas/area_guthixian_archive	configs/guthixian_archive.seq	low	obligator tfa weapon; near skill_combat
-seq	9541	vfx_pantheon_trapped01	minigames/minigame_toa	configs/toa.seq	medium	pantheon toa; near toa
-seq	10378	vfx_player_vardorvis_spores_despawn	bosses/boss_dt2	configs/dt2.seq	high	dt2 boss stem; near boss_dt2
-seq	10377	vfx_player_vardorvis_spores_idle	bosses/boss_dt2	configs/dt2.seq	high	dt2 boss stem; near boss_dt2
-seq	12120	vfx_player_yama_falling_rock_impact01	minigames/minigame_chasm_of_fire	configs/yama.seq	high	yama stem; near chasm_of_fire
-seq	12102	vfx_proj_yama_fire_skull_01	minigames/minigame_chasm_of_fire	configs/yama.seq	high	yama stem; near chasm_of_fire
-seq	15284	vfx_raeun_chain_attack_hitanim_01	quests/quest_graveyard	configs/graveyard.seq	medium	raeun fremennik echo; near graveyard
-seq	15285	vfx_raeun_chain_attack_hitanim_player	quests/quest_graveyard	configs/graveyard.seq	medium	raeun fremennik echo; near graveyard
-seq	15276	vfx_raeun_chain_rift_01	quests/quest_graveyard	configs/graveyard.seq	medium	raeun fremennik echo; near graveyard
-seq	15281	vfx_raeun_death_wind	quests/quest_graveyard	configs/graveyard.seq	medium	raeun fremennik echo; near graveyard
-seq	15287	vfx_raeun_soul_prison_chain_despawn_01	quests/quest_graveyard	configs/graveyard.seq	medium	raeun fremennik echo; near graveyard
-seq	15290	vfx_raeun_soul_prison_chain_idle_01	quests/quest_graveyard	configs/graveyard.seq	medium	raeun fremennik echo; near graveyard
-seq	15288	vfx_raeun_soul_prison_chain_respawn_01	quests/quest_graveyard	configs/graveyard.seq	medium	raeun fremennik echo; near graveyard
-seq	15282	vfx_raeun_soul_prison_death_01	quests/quest_graveyard	configs/graveyard.seq	medium	raeun fremennik echo; near graveyard
-seq	15289	vfx_raeun_soul_prison_despawn_01	quests/quest_graveyard	configs/graveyard.seq	medium	raeun fremennik echo; near graveyard
-seq	15286	vfx_raeun_soul_prison_spawn_01	quests/quest_graveyard	configs/graveyard.seq	medium	raeun fremennik echo; near graveyard
-seq	15279	vfx_raeun_spawn	quests/quest_graveyard	configs/graveyard.seq	medium	raeun fremennik echo; near graveyard
-seq	15275	vfx_raeun_special_attack_magic	quests/quest_graveyard	configs/graveyard.seq	medium	raeun fremennik echo; near graveyard
-seq	10707	vfx_rat_boss_attack_magic_01	quests/quest_darknessofhallowvale	configs/darknessofhallowvale.seq	low	near hallowvale ids only
-seq	10714	vfx_rat_boss_falling_debris_01	quests/quest_darknessofhallowvale	configs/darknessofhallowvale.seq	low	near hallowvale ids only
-seq	10708	vfx_rat_boss_feeding_attack_magic_01	quests/quest_darknessofhallowvale	configs/darknessofhallowvale.seq	low	near hallowvale ids only
-seq	10709	vfx_rat_boss_proj_ranged_01	quests/quest_darknessofhallowvale	configs/darknessofhallowvale.seq	low	near hallowvale ids only
-seq	10710	vfx_rat_boss_proj_ranged_impact_01	quests/quest_darknessofhallowvale	configs/darknessofhallowvale.seq	low	near hallowvale ids only
-seq	10711	vfx_rat_boss_proj_ranged_impact_02	quests/quest_darknessofhallowvale	configs/darknessofhallowvale.seq	low	near hallowvale ids only
-seq	12442	vfx_rock_impact	minigames/minigame_dom	configs/dom.seq	medium	rock projectiles; near dom
-seq	12438	vfx_rock_projectile_launch	minigames/minigame_dom	configs/dom.seq	medium	rock projectiles; near dom
-seq	12440	vfx_rock_projectile_proj	minigames/minigame_dom	configs/dom.seq	medium	rock projectiles; near dom
-seq	12441	vfx_rock_projectile_proj_alt	minigames/minigame_dom	configs/dom.seq	medium	rock projectiles; near dom
-seq	12439	vfx_rock_split	minigames/minigame_dom	configs/dom.seq	medium	rock projectiles; near dom
-seq	13328	vfx_sailing_cannon01_small01_attack01	sailing	configs/sailing.seq	high	sailing stem; near sailing
-seq	13329	vfx_sailing_cannon01_small01_attack02	sailing	configs/sailing.seq	high	sailing stem; near sailing
-seq	13330	vfx_sailing_cannon01_small01_attack03	sailing	configs/sailing.seq	high	sailing stem; near sailing
-seq	13331	vfx_sailing_cannon01_small01_attack04	sailing	configs/sailing.seq	high	sailing stem; near sailing
-seq	13333	vfx_sailing_cannon01_small01_impact01	sailing	configs/sailing.seq	high	sailing stem; near sailing
-seq	13332	vfx_sailing_cannon01_small01_proj01	sailing	configs/sailing.seq	high	sailing stem; near sailing
-seq	12604	vfx_sailing_skillcape_spotanim	sailing	configs/sailing.seq	high	sailing stem; near sailing
-seq	9614	vfx_scarab_explosion05	minigames/minigame_toa	configs/toa.seq	high	scarab family toa; near toa
-seq	9615	vfx_scarab_explosion06	minigames/minigame_toa	configs/toa.seq	high	scarab family toa; near toa
-seq	9616	vfx_scarab_explosion07	minigames/minigame_toa	configs/toa.seq	high	scarab family toa; near toa
-seq	9617	vfx_scarab_explosion08	minigames/minigame_toa	configs/toa.seq	high	scarab family toa; near toa
-seq	11136	vfx_scorching_bow_end_spotanim	skill_combat	configs/combat.seq	medium	scorching bow in skill_combat
-seq	12122	vfx_shadow_wall01	minigames/minigame_chasm_of_fire	configs/yama.seq	medium	shadow wall family; near chasm_of_fire
-seq	12131	vfx_shadow_wall_original	minigames/minigame_chasm_of_fire	configs/yama.seq	medium	shadow wall family; near chasm_of_fire
-seq	11866	vfx_smoke_devil_pool_shield	seasonal	configs/seasonal.seq	medium	leagues spotanim user; near seasonal
-seq	13724	vfx_soul_harvest01	seasonal	configs/seasonal.seq	medium	leagues spotanim user; near seasonal
-seq	13662	vfx_strykewyrm_burrow_attack02	skill_slayer	configs/slayer.seq	medium	strykewyrm slayer monster; near slayer
-seq	13663	vfx_strykewyrm_burrow_attack01	skill_slayer	configs/slayer.seq	medium	strykewyrm slayer monster; near slayer
-seq	13659	vfx_strykewyrm_burrowed_movement	skill_slayer	configs/slayer.seq	medium	strykewyrm slayer monster; near slayer
-seq	13660	vfx_strykewyrm_death01	skill_slayer	configs/slayer.seq	medium	strykewyrm slayer monster; near slayer
-seq	13665	vfx_strykewyrm_emerged_idle	skill_slayer	configs/slayer.seq	medium	strykewyrm slayer monster; near slayer
-seq	13664	vfx_strykewyrm_emerged_movement	skill_slayer	configs/slayer.seq	medium	strykewyrm slayer monster; near slayer
-seq	13661	vfx_strykewyrm_flaming_rock_impact_01	skill_slayer	configs/slayer.seq	medium	strykewyrm slayer monster; near slayer
-seq	12094	vfx_surge_potion	minigames/minigame_chasm_of_fire	configs/yama.seq	low	surge potion; near chasm_of_fire
-seq	15092	vfx_tfa_crossbows	areas/area_guthixian_archive	configs/guthixian_archive.seq	high	tfa stem; near guthixian_archive
-seq	15093	vfx_tfa_loot_crossbow_01	areas/area_guthixian_archive	configs/guthixian_archive.seq	high	tfa stem; near guthixian_archive
-seq	15094	vfx_tfa_loot_crossbow_02	areas/area_guthixian_archive	configs/guthixian_archive.seq	high	tfa stem; near guthixian_archive
-seq	15082	vfx_tfa_loot_light	areas/area_guthixian_archive	configs/guthixian_archive.seq	high	tfa stem; near guthixian_archive
-seq	15086	vfx_tfa_loot_obligator	areas/area_guthixian_archive	configs/guthixian_archive.seq	high	tfa stem; near guthixian_archive
-seq	15087	vfx_tfa_loot_obligator_01	areas/area_guthixian_archive	configs/guthixian_archive.seq	high	tfa stem; near guthixian_archive
-seq	15088	vfx_tfa_loot_obligator_02	areas/area_guthixian_archive	configs/guthixian_archive.seq	high	tfa stem; near guthixian_archive
-seq	15096	vfx_tfa_loot_rondache_01	areas/area_guthixian_archive	configs/guthixian_archive.seq	high	tfa stem; near guthixian_archive
-seq	15097	vfx_tfa_loot_rondache_02	areas/area_guthixian_archive	configs/guthixian_archive.seq	high	tfa stem; near guthixian_archive
-seq	15083	vfx_tfa_loot_tome	areas/area_guthixian_archive	configs/guthixian_archive.seq	high	tfa stem; near guthixian_archive
-seq	15084	vfx_tfa_loot_tome_01	areas/area_guthixian_archive	configs/guthixian_archive.seq	high	tfa stem; near guthixian_archive
-seq	15085	vfx_tfa_loot_tome_02	areas/area_guthixian_archive	configs/guthixian_archive.seq	high	tfa stem; near guthixian_archive
-seq	15089	vfx_tfa_loot_zeal	areas/area_guthixian_archive	configs/guthixian_archive.seq	high	tfa stem; near guthixian_archive
-seq	15090	vfx_tfa_loot_zeal_01	areas/area_guthixian_archive	configs/guthixian_archive.seq	high	tfa stem; near guthixian_archive
-seq	15091	vfx_tfa_loot_zeal_02	areas/area_guthixian_archive	configs/guthixian_archive.seq	high	tfa stem; near guthixian_archive
-seq	15095	vfx_tfa_rondache	areas/area_guthixian_archive	configs/guthixian_archive.seq	high	tfa stem; near guthixian_archive
-seq	15109	vfx_tfa_rondache_special	areas/area_guthixian_archive	configs/guthixian_archive.seq	high	tfa stem; near guthixian_archive
-seq	15165	vfx_tfa_teleport_end	areas/area_guthixian_archive	configs/guthixian_archive.seq	high	tfa stem; near guthixian_archive
-seq	15164	vfx_tfa_teleport_start	areas/area_guthixian_archive	configs/guthixian_archive.seq	high	tfa stem; near guthixian_archive
-seq	13730	vfx_trailbound_smoke01	seasonal	configs/seasonal.seq	medium	leagues spotanim user; near seasonal
-seq	10349	vfx_vardorvis_01_head_01_scream_01	bosses/boss_dt2	configs/dt2.seq	high	dt2 boss stem; near boss_dt2
-seq	10352	vfx_vardorvis_head_projectile_impact_01	bosses/boss_dt2	configs/dt2.seq	high	dt2 boss stem; near boss_dt2
-seq	9995	vfx_venenatis_web_impact	bosses/boss_araxxor	configs/araxxor.seq	medium	venenatis siblings homed boss_araxxor
-seq	9994	vfx_venenatis_web_projectile	bosses/boss_araxxor	configs/araxxor.seq	medium	venenatis siblings homed boss_araxxor
-seq	12227	vfx_vmq4_cultist_ranged_fire_launch_01	quests/quest_finaldawn	configs/finaldawn.seq	high	vmq4 stem; near finaldawn
-seq	12278	vfx_vmq4_ennius_cast	quests/quest_finaldawn	configs/finaldawn.seq	high	vmq4 stem; near finaldawn
-seq	12279	vfx_vmq4_ennius_fire_loc_marker_spawn	quests/quest_finaldawn	configs/finaldawn.seq	high	vmq4 stem; near finaldawn
-seq	12276	vfx_vmq4_ennius_lines_special	quests/quest_finaldawn	configs/finaldawn.seq	high	vmq4 stem; near finaldawn
-seq	12234	vfx_vmq4_metzli_cast	quests/quest_finaldawn	configs/finaldawn.seq	high	vmq4 stem; near finaldawn
-seq	6951	godwars_zamorak_magic_attack_spotanim	areas/area_godwars	configs/godwars.seq	high	used by godwars script and spotanim
-seq	12235	vfx_vmq4_metzli_fire_wall_cast	quests/quest_finaldawn	configs/finaldawn.seq	high	vmq4 stem; near finaldawn
-seq	12232	vfx_vmq4_metzli_magic_water_cast01	quests/quest_finaldawn	configs/finaldawn.seq	high	vmq4 stem; near finaldawn
-seq	12229	vfx_vmq4_metzli_ranged_fire_launch_enraged_01	quests/quest_finaldawn	configs/finaldawn.seq	high	vmq4 stem; near finaldawn
-seq	12230	vfx_vmq4_metzli_ranged_fire_projectile_enraged_01	quests/quest_finaldawn	configs/finaldawn.seq	high	vmq4 stem; near finaldawn
-seq	12240	vfx_vmq4_metzli_water_wall_cast	quests/quest_finaldawn	configs/finaldawn.seq	high	vmq4 stem; near finaldawn
-seq	12262	vfx_vmq4_projectile_magic_water_cast01	quests/quest_finaldawn	configs/finaldawn.seq	high	vmq4 stem; near finaldawn
-seq	12137	vfx_voidflare_explode	minigames/minigame_chasm_of_fire	configs/yama.seq	medium	voidflare yama; near chasm_of_fire
-seq	12139	vfx_voidflare_human_impact	minigames/minigame_chasm_of_fire	configs/yama.seq	medium	voidflare yama; near chasm_of_fire
-seq	10221	vfx_water_splash_01	general	configs/water_splash.seq	low	shared splash spotanims
-seq	10220	vfx_whisperer_01_attack_screech_01_end	bosses/boss_dt2	configs/dt2.seq	high	dt2 boss stem; near boss_dt2
-seq	10226	vfx_whisperer_column_spawn	bosses/boss_dt2	configs/dt2.seq	high	dt2 boss stem; near boss_dt2
-seq	10224	vfx_whisperer_tentacle_01_attack_01	bosses/boss_dt2	configs/dt2.seq	high	dt2 boss stem; near boss_dt2
-seq	10225	vfx_whisperer_tentacle_01_death_01	bosses/boss_dt2	configs/dt2.seq	high	dt2 boss stem; near boss_dt2
-seq	10223	vfx_whisperer_tentacle_01_idle_01	bosses/boss_dt2	configs/dt2.seq	high	dt2 boss stem; near boss_dt2
-seq	10222	vfx_whisperer_tentacle_01_spawn_01	bosses/boss_dt2	configs/dt2.seq	high	dt2 boss stem; near boss_dt2
-seq	13692	vfx_wind_sail_3x10_01	sailing	configs/sailing.seq	high	sailing stem; near sailing
-seq	13693	vfx_wind_sail_3x10_speedboost01	sailing	configs/sailing.seq	high	sailing stem; near sailing
-seq	13417	vfx_wind_sail_large01_full01	sailing	configs/sailing.seq	high	sailing stem; near sailing
-seq	13415	vfx_wind_sail_large01_down01	sailing	configs/sailing.seq	high	sailing stem; near sailing
-seq	13416	vfx_wind_sail_large01_half01	sailing	configs/sailing.seq	high	sailing stem; near sailing
-seq	13418	vfx_wind_sail_large01_speedboost01	sailing	configs/sailing.seq	high	sailing stem; near sailing
-seq	13409	vfx_wind_sail_raft01_full01	sailing	configs/sailing.seq	high	sailing stem; near sailing
-seq	13407	vfx_wind_sail_raft01_down01	sailing	configs/sailing.seq	high	sailing stem; near sailing
-seq	13408	vfx_wind_sail_raft01_half01	sailing	configs/sailing.seq	high	sailing stem; near sailing
-seq	13410	vfx_wind_sail_raft01_speedboost01	sailing	configs/sailing.seq	high	sailing stem; near sailing
-seq	13413	vfx_wind_sail_small01_full01	sailing	configs/sailing.seq	high	sailing stem; near sailing
-seq	13411	vfx_wind_sail_small01_down01	sailing	configs/sailing.seq	high	sailing stem; near sailing
-seq	13412	vfx_wind_sail_small01_half01	sailing	configs/sailing.seq	high	sailing stem; near sailing
-seq	13414	vfx_wind_sail_small01_speedboost01	sailing	configs/sailing.seq	high	sailing stem; near sailing
-seq	13419	vfx_wind_windcatcher_small01_active	sailing	configs/sailing.seq	high	sailing stem; near sailing
-seq	13420	vfx_wind_windcatcher_small01_release01	sailing	configs/sailing.seq	high	sailing stem; near sailing
-seq	14033	vfx_wyrd_blood_pool_despawn_01	quests/quest_bloodmoonrises	configs/bloodmoonrises.seq	medium	wyrd; near bloodmoonrises
-seq	14034	vfx_wyrd_blood_pool_lightning_strike_01	quests/quest_bloodmoonrises	configs/bloodmoonrises.seq	medium	wyrd; near bloodmoonrises
-seq	14026	vfx_wyrd_magic_shield_01	quests/quest_bloodmoonrises	configs/bloodmoonrises.seq	medium	wyrd; near bloodmoonrises
-seq	14294	vfx_wyrd_portal_cutscene_blood	quests/quest_bloodmoonrises	configs/bloodmoonrises.seq	medium	wyrd; near bloodmoonrises
-seq	14027	vfx_wyrd_tantrum_01	quests/quest_bloodmoonrises	configs/bloodmoonrises.seq	medium	wyrd; near bloodmoonrises
-seq	14029	vfx_wyrd_tantrum_02	quests/quest_bloodmoonrises	configs/bloodmoonrises.seq	medium	wyrd; near bloodmoonrises
-seq	14028	vfx_wyrd_tantrum_mirrored_01	quests/quest_bloodmoonrises	configs/bloodmoonrises.seq	medium	wyrd; near bloodmoonrises
-seq	14030	vfx_wyrd_tantrum_mirrored_02	quests/quest_bloodmoonrises	configs/bloodmoonrises.seq	medium	wyrd; near bloodmoonrises
-seq	15152	vfx_zorya_tome_spec_spotanim	areas/area_guthixian_archive	configs/guthixian_archive.seq	high	tfa stem; near guthixian_archive
-seq	15154	vfx_zorya_tome_spec_spotanim_female	areas/area_guthixian_archive	configs/guthixian_archive.seq	high	tfa stem; near guthixian_archive
-seq	15153	vfx_zorya_tome_standard_spotanim	areas/area_guthixian_archive	configs/guthixian_archive.seq	high	tfa stem; near guthixian_archive
-seq	15155	vfx_zorya_tome_standard_spotanim_female	areas/area_guthixian_archive	configs/guthixian_archive.seq	high	tfa stem; near guthixian_archive
-seq	6463	vm_botton_loc_push	areas/varrock	configs/varrock.seq	medium	varrock museum stem; near varrock
-seq	6387	vm_human_display_case_item_place	areas/varrock	configs/varrock.seq	medium	varrock museum stem; near varrock
-seq	6391	vm_museum_guard_gate	areas/varrock	configs/varrock.seq	medium	varrock museum stem; near varrock
-seq	6394	vm_natural_historian_ready_var	areas/varrock	configs/varrock.seq	medium	varrock museum stem; near varrock
-seq	957	trail_sextant_arm09	minigames/game_trail	configs/trail.seq	high	trail_sextant family 57 game_trail
-seq	6465	vm_outside_gate_guard_shaking_head	areas/varrock	configs/varrock.seq	medium	varrock museum stem; near varrock
-seq	6384	vm_painting_ponder	areas/varrock	configs/varrock.seq	medium	varrock museum stem; near varrock
-seq	6385	vm_painting_ponder_var_1	areas/varrock	configs/varrock.seq	medium	varrock museum stem; near varrock
-seq	6459	vm_player_use_rockpick	areas/varrock	configs/varrock.seq	medium	varrock museum stem; near varrock
-seq	6382	vm_quiz_celebration	areas/varrock	configs/varrock.seq	medium	varrock museum stem; near varrock
-seq	6381	vm_quiz_lost_disappointment	areas/varrock	configs/varrock.seq	medium	varrock museum stem; near varrock
-seq	6380	vm_quiz_ready	areas/varrock	configs/varrock.seq	medium	varrock museum stem; near varrock
-seq	6460	vm_rockpick_dust_spotanim	areas/varrock	configs/varrock.seq	medium	varrock museum stem; near varrock
-seq	7719	vmi_lavabomb_glow	minigames/minigame_volcanic_mine	configs/volcanic_mine.seq	high	vmi stem; near volcanic_mine
-seq	7713	vmi_mining_boulder_giant_breakoff	minigames/minigame_volcanic_mine	configs/volcanic_mine.seq	high	vmi stem; near volcanic_mine
-seq	7714	vmi_mining_boulder_giant_destroy	minigames/minigame_volcanic_mine	configs/volcanic_mine.seq	high	vmi stem; near volcanic_mine
-seq	7715	vmi_mining_boulder_large_destroy	minigames/minigame_volcanic_mine	configs/volcanic_mine.seq	high	vmi stem; near volcanic_mine
-seq	7716	vmi_mining_boulder_medium_destroy	minigames/minigame_volcanic_mine	configs/volcanic_mine.seq	high	vmi stem; near volcanic_mine
-seq	7718	vmi_mining_boulder_tiny_destroy	minigames/minigame_volcanic_mine	configs/volcanic_mine.seq	high	vmi stem; near volcanic_mine
-seq	3546	voidknight_sarim	minigames/minigame_pestcontrol	configs/pestcontrol.seq	low	void knight; pest control guess
-seq	8529	spectre_ghost_mage_attack	minigames/minigame_sepulchre	configs/sepulchre.seq	medium	users mostly sepulchre ghosts
-seq	2019	vulture_ground_attack	interface_diaries	configs/diaries.seq	medium	vulture siblings homed diaries
-seq	2021	vulture_ground_death	interface_diaries	configs/diaries.seq	medium	vulture siblings homed diaries
-seq	2018	vulture_ground_peck	interface_diaries	configs/diaries.seq	medium	vulture siblings homed diaries
-seq	2023	vulture_land	interface_diaries	configs/diaries.seq	medium	vulture siblings homed diaries
-seq	2022	vulture_takeoff	interface_diaries	configs/diaries.seq	medium	vulture siblings homed diaries
-seq	8700	vyrelady_walk	areas/area_darkmeyer	configs/darkmeyer.seq	medium	vyre stem; near darkmeyer
-seq	13916	vyrelord_claw_walkmerged	quests/quest_bloodmoonrises	configs/bloodmoonrises.seq	medium	near bloodmoonrises ids
-seq	8706	vyrelord_feeding_time	areas/area_darkmeyer	configs/darkmeyer.seq	medium	vyre stem; near darkmeyer
-seq	8707	vyrelord_fixed_neck_bite	areas/area_darkmeyer	configs/darkmeyer.seq	medium	vyre stem; near darkmeyer
-seq	8708	vyrelord_ground_defend_female	areas/area_darkmeyer	configs/darkmeyer.seq	medium	vyre stem; near darkmeyer
-seq	8709	vyrelord_ground_defend_male	areas/area_darkmeyer	configs/darkmeyer.seq	medium	vyre stem; near darkmeyer
-seq	8711	vyrelord_head_vamp_spell	areas/area_darkmeyer	configs/darkmeyer.seq	medium	vyre stem; near darkmeyer
-seq	8712	vyrelord_human_to_vampire_fade	areas/area_darkmeyer	configs/darkmeyer.seq	medium	vyre stem; near darkmeyer
-seq	8713	vyrelord_juvenile_juvinate_dust_start	areas/area_darkmeyer	configs/darkmeyer.seq	medium	vyre stem; near darkmeyer
-seq	8714	vyrelord_juvenile_juvinate_hold_capture	areas/area_darkmeyer	configs/darkmeyer.seq	medium	vyre stem; near darkmeyer
-seq	8715	vyrelord_juvinate_tithe_puch_ready	areas/area_darkmeyer	configs/darkmeyer.seq	medium	vyre stem; near darkmeyer
-seq	8716	vyrelord_magic	areas/area_darkmeyer	configs/darkmeyer.seq	medium	vyre stem; near darkmeyer
-seq	8718	vyrelord_orb_to_human_fade	areas/area_darkmeyer	configs/darkmeyer.seq	medium	vyre stem; near darkmeyer
-seq	13917	vyrelord_summon_walkmerge	quests/quest_bloodmoonrises	configs/bloodmoonrises.seq	medium	near bloodmoonrises ids
-seq	13918	vyrelord_trapped_end	quests/quest_bloodmoonrises	configs/bloodmoonrises.seq	medium	near bloodmoonrises ids
-seq	8720	vyrelord_vanstrom_klause_double_punch_kick	quests/quest_sinsofthefather	configs/sinsofthefather.seq	medium	vanstrom klause; sins of the father
-seq	8721	vyrelord_vanstrom_klause_dragon	quests/quest_sinsofthefather	configs/sinsofthefather.seq	medium	vanstrom klause; sins of the father
-seq	1599	waa_goal_backward	skill_agility	configs/agility.seq	low	werewolf agility course guess
-seq	1598	waa_goal_forward	skill_agility	configs/agility.seq	low	werewolf agility course guess
-seq	1619	waa_werewolf_stick_throw	skill_agility	configs/agility.seq	low	werewolf agility course guess
-seq	527	wake2	canoes	configs/canoes.seq	high	used by canoeing and wake loc
-seq	3807	wake_up	quests/quest_mm	configs/mm.seq	medium	mm scripts use it
-seq	6843	walk_up_stairs_static	quests/quest_itgronigen	configs/itgronigen.seq	low	near itgronigen ids only
-seq	1803	wall_beast_specialattack_defend	quests/quest_tearsofguthix	configs/tearsofguthix.seq	medium	wall_beast family siblings homed there
-seq	1808	wall_beast_specialattack_end	quests/quest_tearsofguthix	configs/tearsofguthix.seq	medium	wall_beast family siblings homed there
-seq	1805	wall_beast_specialattack_fail	quests/quest_tearsofguthix	configs/tearsofguthix.seq	medium	wall_beast family siblings homed there
-seq	1807	wall_beast_specialattack_ready	quests/quest_tearsofguthix	configs/tearsofguthix.seq	medium	wall_beast family siblings homed there
-seq	1806	wall_beast_specialattack_start	quests/quest_tearsofguthix	configs/tearsofguthix.seq	medium	wall_beast family siblings homed there
-seq	2558	wall_crush_spell_casting	minigames/minigame_blastfurnace	configs/blastfurnace.seq	low	wom unknown; near blastfurnace ids
-seq	2560	wall_crush_spell_impact	minigames/minigame_blastfurnace	configs/blastfurnace.seq	low	wom unknown; near blastfurnace ids
-seq	2559	wall_crush_spell_travel	minigames/minigame_blastfurnace	configs/blastfurnace.seq	low	wom unknown; near blastfurnace ids
-seq	2723	wanted_fade_to_black_smoke	quests/quest_wanted	configs/wanted.seq	high	wanted stem; near wanted
-seq	7859	wave_impact_galvek	quests/quest_dragonslayer2	configs/dragonslayer2.seq	medium	galvek ds2; near dragonslayer2
-seq	10007	wbr_wakeup	bosses/boss_wilderness_singles	configs/wilderness_singles.seq	medium	wbr wilderness boss rework near ids
-seq	10008	wbr_wakeup2	bosses/boss_wilderness_singles	configs/wilderness_singles.seq	medium	wbr wilderness boss rework near ids
-seq	11467	weapon_morrigans_javelin_special01	skill_combat	configs/combat.seq	medium	weapon special anim
-seq	11468	weapon_morrigans_throwingaxe_special01	skill_combat	configs/combat.seq	medium	weapon special anim
-seq	9816	weapon_speedrunning01_clock01_attack01	seasonal	configs/seasonal.seq	low	speedrunning clock; near seasonal
-seq	9817	weapon_speedrunning01_clock01_block01	seasonal	configs/seasonal.seq	low	speedrunning clock; near seasonal
-seq	9814	weapon_speedrunning01_clock01_ready01	seasonal	configs/seasonal.seq	low	speedrunning clock; near seasonal
-seq	9815	weapon_speedrunning01_clock01_run01	seasonal	configs/seasonal.seq	low	speedrunning clock; near seasonal
-seq	9813	weapon_speedrunning01_clock01_walk01	seasonal	configs/seasonal.seq	low	speedrunning clock; near seasonal
-seq	9818	weapon_speedrunning01_stopwatch01_fx01	seasonal	configs/seasonal.seq	low	speedrunning clock; near seasonal
-seq	1080	werewolf_attack	npc	configs/werewolf.seq	medium	werewolf family many quests
-seq	1081	werewolf_block	npc	configs/werewolf.seq	medium	werewolf family many quests
-seq	1082	werewolf_death	npc	configs/werewolf.seq	medium	werewolf family many quests
-seq	1083	werewolf_ready	npc	configs/werewolf.seq	medium	werewolf family many quests
-seq	2944	werewolf_throne_sit	quests/quest_championschallenge	configs/championschallenge.seq	medium	werewolf champion; near championschallenge
-seq	6540	werewolf_update_ready_extra	npc	configs/werewolf.seq	medium	werewolf family many quests
-seq	6549	werewolf_update_ready_trainer_extra	skill_agility	configs/agility.seq	low	werewolf agility course guess
-seq	6546	werewolf_update_ready_with_stick	skill_agility	configs/agility.seq	low	werewolf agility course guess
-seq	6547	werewolf_update_throw_stick	skill_agility	configs/agility.seq	low	werewolf agility course guess
-seq	6554	werewolf_update_transform_human	npc	configs/werewolf.seq	medium	werewolf family many quests
-seq	1079	werewolf_walk	npc	configs/werewolf.seq	medium	werewolf family many quests
-seq	246	wild_cave_chainmace_stab	skill_combat	configs/combat.seq	medium	chainmace weapon anim; near combat
-seq	14528	wild_zealot_defend_highprio	minigames/minigame_deadman	configs/deadman.seq	low	wild zealot; near deadman
-seq	7963	wild_zealot_magic2	minigames/minigame_deadman	configs/deadman.seq	low	wild zealot; near deadman
-seq	7853	wild_zealot_slash	minigames/minigame_deadman	configs/deadman.seq	low	wild zealot; near deadman
-seq	14527	wild_zealot_slash_restart	minigames/minigame_deadman	configs/deadman.seq	low	wild zealot; near deadman
-seq	7964	wild_zealot_spawn	minigames/minigame_deadman	configs/deadman.seq	low	wild zealot; near deadman
-seq	9864	willowthewisp_fast	quests/quest_deserttreasureii	configs/deserttreasureii.seq	low	near deserttreasureii ids only
-seq	1500	wings_launch	quests/quest_routequest	configs/routequest.seq	low	near routequest ids
-seq	1501	wings_ready	quests/quest_routequest	configs/routequest.seq	low	near routequest ids
-seq	1502	wings_summon	quests/quest_routequest	configs/routequest.seq	low	near routequest ids
-seq	1499	wings_unfold	quests/quest_routequest	configs/routequest.seq	low	near routequest ids
-seq	13061	wolf_giant_wolpertinger_scared	general	configs/wolpertinger.seq	low	familiar; near general
-seq	13059	wolf_wolpertinger_ready	general	configs/wolpertinger.seq	low	familiar; near general
-seq	13060	wolf_wolpertinger_walk	general	configs/wolpertinger.seq	low	familiar; near general
-seq	1234	tent_burn	quests/quest_regicide	configs/regicide.seq	high	used by regicide loc
-seq	2555	wom_kung_fu_attack	minigames/minigame_blastfurnace	configs/blastfurnace.seq	low	wom unknown; near blastfurnace ids
-seq	2556	wom_recoil	minigames/minigame_blastfurnace	configs/blastfurnace.seq	low	wom unknown; near blastfurnace ids
-seq	2557	wom_watchman_death	minigames/minigame_blastfurnace	configs/blastfurnace.seq	low	wom unknown; near blastfurnace ids
-seq	15058	worldentity_testplatform_float	areas/area_guthixian_archive	configs/guthixian_archive.seq	low	near archive ids only
-seq	11667	wyrm_agility_knockdown_loop	skill_agility	configs/agility.seq	high	agility course stem
-seq	11656	wyrm_agility_ledge_off	skill_agility	configs/agility.seq	high	agility course stem
-seq	11655	wyrm_agility_ledge_on	skill_agility	configs/agility.seq	high	agility course stem
-seq	11654	wyrm_agility_ledge_ready	skill_agility	configs/agility.seq	high	agility course stem
-seq	11653	wyrm_agility_ledge_walk	skill_agility	configs/agility.seq	high	agility course stem
-seq	11657	wyrm_agility_longjump	skill_agility	configs/agility.seq	high	agility course stem
-seq	11658	wyrm_agility_shortjump	skill_agility	configs/agility.seq	high	agility course stem
-seq	11661	wyrm_agility_termite_despawn	skill_agility	configs/agility.seq	high	agility course stem
-seq	8802	league_trailblazer_home_teleport_spotanim_3	seasonal	configs/seasonal.seq	medium	leagues spotanim user; near seasonal
-seq	11665	wyrm_agility_tightrope_wobble	skill_agility	configs/agility.seq	high	agility course stem
-seq	11659	wyrm_agility_zipline_cape_drag	skill_agility	configs/agility.seq	high	agility course stem
-seq	11666	wyrm_agility_zipline_jump	skill_agility	configs/agility.seq	high	agility course stem
-seq	11651	wyrm_agility_zipline_off	skill_agility	configs/agility.seq	high	agility course stem
-seq	11650	wyrm_agility_zipline_on	skill_agility	configs/agility.seq	high	agility course stem
-seq	11652	wyrm_agility_zipline_ready	skill_agility	configs/agility.seq	high	agility course stem
-seq	11649	wyrm_agility_zipline_walk	skill_agility	configs/agility.seq	high	agility course stem
-seq	8271	wyrm_attack_magic	minigames/minigame_karuulm	configs/karuulm.seq	low	wyrm slayer monster guess
-seq	8268	wyrm_transition_up	minigames/minigame_karuulm	configs/karuulm.seq	low	wyrm slayer monster guess
-seq	2985	wyvern_skeleton_bite	areas/area_asgarnia_ice_cave	configs/asgarnia_ice_cave.seq	medium	skeletal wyvern; near ice cave
-seq	2988	wyvern_skeleton_ice_breath	areas/area_asgarnia_ice_cave	configs/asgarnia_ice_cave.seq	medium	skeletal wyvern; near ice cave
-seq	2989	wyvern_skeleton_iceball	areas/area_asgarnia_ice_cave	configs/asgarnia_ice_cave.seq	medium	skeletal wyvern; near ice cave
-seq	2990	wyvern_skeleton_launch_iceball	areas/area_asgarnia_ice_cave	configs/asgarnia_ice_cave.seq	medium	skeletal wyvern; near ice cave
-seq	2986	wyvern_skeleton_tail_swipe	areas/area_asgarnia_ice_cave	configs/asgarnia_ice_cave.seq	medium	skeletal wyvern; near ice cave
-seq	2991	wyvern_skeleton_travel_iceball	areas/area_asgarnia_ice_cave	configs/asgarnia_ice_cave.seq	medium	skeletal wyvern; near ice cave
-seq	13556	npc_man_castaway_debris01_idle01	sailing	configs/sailing.seq	high	sailing stem; near sailing
+seq	12359	vfx_nature_spirit_scorpion_spawn	minigames/minigame_ent_totems	ent_totems.seq	medium	spirit animal spawn; near ent_totems
+seq	12356	vfx_nature_spirit_snake_despawn	minigames/minigame_ent_totems	ent_totems.seq	medium	spirit animal spawn; near ent_totems
+seq	12355	vfx_nature_spirit_snake_spawn	minigames/minigame_ent_totems	ent_totems.seq	medium	spirit animal spawn; near ent_totems
+seq	12358	vfx_nature_spirit_wolf_despawn	minigames/minigame_ent_totems	ent_totems.seq	medium	spirit animal spawn; near ent_totems
+seq	12357	vfx_nature_spirit_wolf_spawn	minigames/minigame_ent_totems	ent_totems.seq	medium	spirit animal spawn; near ent_totems
+seq	12101	vfx_npc_yama_fire_skull_spotanim01	minigames/minigame_chasm_of_fire	yama.seq	high	yama stem; near chasm_of_fire
+seq	15124	vfx_obligator_charged_thrust_male_old	areas/area_guthixian_archive	guthixian_archive.seq	low	obligator tfa weapon; near skill_combat
+seq	9541	vfx_pantheon_trapped01	minigames/minigame_toa	toa.seq	medium	pantheon toa; near toa
+seq	10378	vfx_player_vardorvis_spores_despawn	bosses/boss_dt2	dt2.seq	high	dt2 boss stem; near boss_dt2
+seq	10377	vfx_player_vardorvis_spores_idle	bosses/boss_dt2	dt2.seq	high	dt2 boss stem; near boss_dt2
+seq	12120	vfx_player_yama_falling_rock_impact01	minigames/minigame_chasm_of_fire	yama.seq	high	yama stem; near chasm_of_fire
+seq	12102	vfx_proj_yama_fire_skull_01	minigames/minigame_chasm_of_fire	yama.seq	high	yama stem; near chasm_of_fire
+seq	15284	vfx_raeun_chain_attack_hitanim_01	quests/quest_graveyard	graveyard.seq	medium	raeun fremennik echo; near graveyard
+seq	15285	vfx_raeun_chain_attack_hitanim_player	quests/quest_graveyard	graveyard.seq	medium	raeun fremennik echo; near graveyard
+seq	15276	vfx_raeun_chain_rift_01	quests/quest_graveyard	graveyard.seq	medium	raeun fremennik echo; near graveyard
+seq	15281	vfx_raeun_death_wind	quests/quest_graveyard	graveyard.seq	medium	raeun fremennik echo; near graveyard
+seq	15287	vfx_raeun_soul_prison_chain_despawn_01	quests/quest_graveyard	graveyard.seq	medium	raeun fremennik echo; near graveyard
+seq	15290	vfx_raeun_soul_prison_chain_idle_01	quests/quest_graveyard	graveyard.seq	medium	raeun fremennik echo; near graveyard
+seq	15288	vfx_raeun_soul_prison_chain_respawn_01	quests/quest_graveyard	graveyard.seq	medium	raeun fremennik echo; near graveyard
+seq	15282	vfx_raeun_soul_prison_death_01	quests/quest_graveyard	graveyard.seq	medium	raeun fremennik echo; near graveyard
+seq	15289	vfx_raeun_soul_prison_despawn_01	quests/quest_graveyard	graveyard.seq	medium	raeun fremennik echo; near graveyard
+seq	15286	vfx_raeun_soul_prison_spawn_01	quests/quest_graveyard	graveyard.seq	medium	raeun fremennik echo; near graveyard
+seq	15279	vfx_raeun_spawn	quests/quest_graveyard	graveyard.seq	medium	raeun fremennik echo; near graveyard
+seq	15275	vfx_raeun_special_attack_magic	quests/quest_graveyard	graveyard.seq	medium	raeun fremennik echo; near graveyard
+seq	10707	vfx_rat_boss_attack_magic_01	quests/quest_darknessofhallowvale	darknessofhallowvale.seq	low	near hallowvale ids only
+seq	10714	vfx_rat_boss_falling_debris_01	quests/quest_darknessofhallowvale	darknessofhallowvale.seq	low	near hallowvale ids only
+seq	10708	vfx_rat_boss_feeding_attack_magic_01	quests/quest_darknessofhallowvale	darknessofhallowvale.seq	low	near hallowvale ids only
+seq	10709	vfx_rat_boss_proj_ranged_01	quests/quest_darknessofhallowvale	darknessofhallowvale.seq	low	near hallowvale ids only
+seq	10710	vfx_rat_boss_proj_ranged_impact_01	quests/quest_darknessofhallowvale	darknessofhallowvale.seq	low	near hallowvale ids only
+seq	10711	vfx_rat_boss_proj_ranged_impact_02	quests/quest_darknessofhallowvale	darknessofhallowvale.seq	low	near hallowvale ids only
+seq	12442	vfx_rock_impact	minigames/minigame_dom	dom.seq	medium	rock projectiles; near dom
+seq	12438	vfx_rock_projectile_launch	minigames/minigame_dom	dom.seq	medium	rock projectiles; near dom
+seq	12440	vfx_rock_projectile_proj	minigames/minigame_dom	dom.seq	medium	rock projectiles; near dom
+seq	12441	vfx_rock_projectile_proj_alt	minigames/minigame_dom	dom.seq	medium	rock projectiles; near dom
+seq	12439	vfx_rock_split	minigames/minigame_dom	dom.seq	medium	rock projectiles; near dom
+seq	13328	vfx_sailing_cannon01_small01_attack01	sailing	sailing.seq	high	sailing stem; near sailing
+seq	13329	vfx_sailing_cannon01_small01_attack02	sailing	sailing.seq	high	sailing stem; near sailing
+seq	13330	vfx_sailing_cannon01_small01_attack03	sailing	sailing.seq	high	sailing stem; near sailing
+seq	13331	vfx_sailing_cannon01_small01_attack04	sailing	sailing.seq	high	sailing stem; near sailing
+seq	13333	vfx_sailing_cannon01_small01_impact01	sailing	sailing.seq	high	sailing stem; near sailing
+seq	13332	vfx_sailing_cannon01_small01_proj01	sailing	sailing.seq	high	sailing stem; near sailing
+seq	12604	vfx_sailing_skillcape_spotanim	sailing	sailing.seq	high	sailing stem; near sailing
+seq	9614	vfx_scarab_explosion05	minigames/minigame_toa	toa.seq	high	scarab family toa; near toa
+seq	9615	vfx_scarab_explosion06	minigames/minigame_toa	toa.seq	high	scarab family toa; near toa
+seq	9616	vfx_scarab_explosion07	minigames/minigame_toa	toa.seq	high	scarab family toa; near toa
+seq	9617	vfx_scarab_explosion08	minigames/minigame_toa	toa.seq	high	scarab family toa; near toa
+seq	11136	vfx_scorching_bow_end_spotanim	skill_combat	combat.seq	medium	scorching bow in skill_combat
+seq	12122	vfx_shadow_wall01	minigames/minigame_chasm_of_fire	yama.seq	medium	shadow wall family; near chasm_of_fire
+seq	12131	vfx_shadow_wall_original	minigames/minigame_chasm_of_fire	yama.seq	medium	shadow wall family; near chasm_of_fire
+seq	11866	vfx_smoke_devil_pool_shield	seasonal	seasonal.seq	medium	leagues spotanim user; near seasonal
+seq	13724	vfx_soul_harvest01	seasonal	seasonal.seq	medium	leagues spotanim user; near seasonal
+seq	13662	vfx_strykewyrm_burrow_attack02	skill_slayer	slayer.seq	medium	strykewyrm slayer monster; near slayer
+seq	13663	vfx_strykewyrm_burrow_attack01	skill_slayer	slayer.seq	medium	strykewyrm slayer monster; near slayer
+seq	13659	vfx_strykewyrm_burrowed_movement	skill_slayer	slayer.seq	medium	strykewyrm slayer monster; near slayer
+seq	13660	vfx_strykewyrm_death01	skill_slayer	slayer.seq	medium	strykewyrm slayer monster; near slayer
+seq	13665	vfx_strykewyrm_emerged_idle	skill_slayer	slayer.seq	medium	strykewyrm slayer monster; near slayer
+seq	13664	vfx_strykewyrm_emerged_movement	skill_slayer	slayer.seq	medium	strykewyrm slayer monster; near slayer
+seq	13661	vfx_strykewyrm_flaming_rock_impact_01	skill_slayer	slayer.seq	medium	strykewyrm slayer monster; near slayer
+seq	12094	vfx_surge_potion	minigames/minigame_chasm_of_fire	yama.seq	low	surge potion; near chasm_of_fire
+seq	15092	vfx_tfa_crossbows	areas/area_guthixian_archive	guthixian_archive.seq	high	tfa stem; near guthixian_archive
+seq	15093	vfx_tfa_loot_crossbow_01	areas/area_guthixian_archive	guthixian_archive.seq	high	tfa stem; near guthixian_archive
+seq	15094	vfx_tfa_loot_crossbow_02	areas/area_guthixian_archive	guthixian_archive.seq	high	tfa stem; near guthixian_archive
+seq	15082	vfx_tfa_loot_light	areas/area_guthixian_archive	guthixian_archive.seq	high	tfa stem; near guthixian_archive
+seq	15086	vfx_tfa_loot_obligator	areas/area_guthixian_archive	guthixian_archive.seq	high	tfa stem; near guthixian_archive
+seq	15087	vfx_tfa_loot_obligator_01	areas/area_guthixian_archive	guthixian_archive.seq	high	tfa stem; near guthixian_archive
+seq	15088	vfx_tfa_loot_obligator_02	areas/area_guthixian_archive	guthixian_archive.seq	high	tfa stem; near guthixian_archive
+seq	15096	vfx_tfa_loot_rondache_01	areas/area_guthixian_archive	guthixian_archive.seq	high	tfa stem; near guthixian_archive
+seq	15097	vfx_tfa_loot_rondache_02	areas/area_guthixian_archive	guthixian_archive.seq	high	tfa stem; near guthixian_archive
+seq	15083	vfx_tfa_loot_tome	areas/area_guthixian_archive	guthixian_archive.seq	high	tfa stem; near guthixian_archive
+seq	15084	vfx_tfa_loot_tome_01	areas/area_guthixian_archive	guthixian_archive.seq	high	tfa stem; near guthixian_archive
+seq	15085	vfx_tfa_loot_tome_02	areas/area_guthixian_archive	guthixian_archive.seq	high	tfa stem; near guthixian_archive
+seq	15089	vfx_tfa_loot_zeal	areas/area_guthixian_archive	guthixian_archive.seq	high	tfa stem; near guthixian_archive
+seq	15090	vfx_tfa_loot_zeal_01	areas/area_guthixian_archive	guthixian_archive.seq	high	tfa stem; near guthixian_archive
+seq	15091	vfx_tfa_loot_zeal_02	areas/area_guthixian_archive	guthixian_archive.seq	high	tfa stem; near guthixian_archive
+seq	15095	vfx_tfa_rondache	areas/area_guthixian_archive	guthixian_archive.seq	high	tfa stem; near guthixian_archive
+seq	15109	vfx_tfa_rondache_special	areas/area_guthixian_archive	guthixian_archive.seq	high	tfa stem; near guthixian_archive
+seq	15165	vfx_tfa_teleport_end	areas/area_guthixian_archive	guthixian_archive.seq	high	tfa stem; near guthixian_archive
+seq	15164	vfx_tfa_teleport_start	areas/area_guthixian_archive	guthixian_archive.seq	high	tfa stem; near guthixian_archive
+seq	13730	vfx_trailbound_smoke01	seasonal	seasonal.seq	medium	leagues spotanim user; near seasonal
+seq	10349	vfx_vardorvis_01_head_01_scream_01	bosses/boss_dt2	dt2.seq	high	dt2 boss stem; near boss_dt2
+seq	10352	vfx_vardorvis_head_projectile_impact_01	bosses/boss_dt2	dt2.seq	high	dt2 boss stem; near boss_dt2
+seq	9995	vfx_venenatis_web_impact	bosses/boss_araxxor	araxxor.seq	medium	venenatis siblings homed boss_araxxor
+seq	9994	vfx_venenatis_web_projectile	bosses/boss_araxxor	araxxor.seq	medium	venenatis siblings homed boss_araxxor
+seq	12227	vfx_vmq4_cultist_ranged_fire_launch_01	quests/quest_finaldawn	finaldawn.seq	high	vmq4 stem; near finaldawn
+seq	12278	vfx_vmq4_ennius_cast	quests/quest_finaldawn	finaldawn.seq	high	vmq4 stem; near finaldawn
+seq	12279	vfx_vmq4_ennius_fire_loc_marker_spawn	quests/quest_finaldawn	finaldawn.seq	high	vmq4 stem; near finaldawn
+seq	12276	vfx_vmq4_ennius_lines_special	quests/quest_finaldawn	finaldawn.seq	high	vmq4 stem; near finaldawn
+seq	12234	vfx_vmq4_metzli_cast	quests/quest_finaldawn	finaldawn.seq	high	vmq4 stem; near finaldawn
+seq	6951	godwars_zamorak_magic_attack_spotanim	areas/area_godwars	godwars.seq	high	used by godwars script and spotanim
+seq	12235	vfx_vmq4_metzli_fire_wall_cast	quests/quest_finaldawn	finaldawn.seq	high	vmq4 stem; near finaldawn
+seq	12232	vfx_vmq4_metzli_magic_water_cast01	quests/quest_finaldawn	finaldawn.seq	high	vmq4 stem; near finaldawn
+seq	12229	vfx_vmq4_metzli_ranged_fire_launch_enraged_01	quests/quest_finaldawn	finaldawn.seq	high	vmq4 stem; near finaldawn
+seq	12230	vfx_vmq4_metzli_ranged_fire_projectile_enraged_01	quests/quest_finaldawn	finaldawn.seq	high	vmq4 stem; near finaldawn
+seq	12240	vfx_vmq4_metzli_water_wall_cast	quests/quest_finaldawn	finaldawn.seq	high	vmq4 stem; near finaldawn
+seq	12262	vfx_vmq4_projectile_magic_water_cast01	quests/quest_finaldawn	finaldawn.seq	high	vmq4 stem; near finaldawn
+seq	12137	vfx_voidflare_explode	minigames/minigame_chasm_of_fire	yama.seq	medium	voidflare yama; near chasm_of_fire
+seq	12139	vfx_voidflare_human_impact	minigames/minigame_chasm_of_fire	yama.seq	medium	voidflare yama; near chasm_of_fire
+seq	10221	vfx_water_splash_01	general	water_splash.seq	low	shared splash spotanims
+seq	10220	vfx_whisperer_01_attack_screech_01_end	bosses/boss_dt2	dt2.seq	high	dt2 boss stem; near boss_dt2
+seq	10226	vfx_whisperer_column_spawn	bosses/boss_dt2	dt2.seq	high	dt2 boss stem; near boss_dt2
+seq	10224	vfx_whisperer_tentacle_01_attack_01	bosses/boss_dt2	dt2.seq	high	dt2 boss stem; near boss_dt2
+seq	10225	vfx_whisperer_tentacle_01_death_01	bosses/boss_dt2	dt2.seq	high	dt2 boss stem; near boss_dt2
+seq	10223	vfx_whisperer_tentacle_01_idle_01	bosses/boss_dt2	dt2.seq	high	dt2 boss stem; near boss_dt2
+seq	10222	vfx_whisperer_tentacle_01_spawn_01	bosses/boss_dt2	dt2.seq	high	dt2 boss stem; near boss_dt2
+seq	13692	vfx_wind_sail_3x10_01	sailing	sailing.seq	high	sailing stem; near sailing
+seq	13693	vfx_wind_sail_3x10_speedboost01	sailing	sailing.seq	high	sailing stem; near sailing
+seq	13417	vfx_wind_sail_large01_full01	sailing	sailing.seq	high	sailing stem; near sailing
+seq	13415	vfx_wind_sail_large01_down01	sailing	sailing.seq	high	sailing stem; near sailing
+seq	13416	vfx_wind_sail_large01_half01	sailing	sailing.seq	high	sailing stem; near sailing
+seq	13418	vfx_wind_sail_large01_speedboost01	sailing	sailing.seq	high	sailing stem; near sailing
+seq	13409	vfx_wind_sail_raft01_full01	sailing	sailing.seq	high	sailing stem; near sailing
+seq	13407	vfx_wind_sail_raft01_down01	sailing	sailing.seq	high	sailing stem; near sailing
+seq	13408	vfx_wind_sail_raft01_half01	sailing	sailing.seq	high	sailing stem; near sailing
+seq	13410	vfx_wind_sail_raft01_speedboost01	sailing	sailing.seq	high	sailing stem; near sailing
+seq	13413	vfx_wind_sail_small01_full01	sailing	sailing.seq	high	sailing stem; near sailing
+seq	13411	vfx_wind_sail_small01_down01	sailing	sailing.seq	high	sailing stem; near sailing
+seq	13412	vfx_wind_sail_small01_half01	sailing	sailing.seq	high	sailing stem; near sailing
+seq	13414	vfx_wind_sail_small01_speedboost01	sailing	sailing.seq	high	sailing stem; near sailing
+seq	13419	vfx_wind_windcatcher_small01_active	sailing	sailing.seq	high	sailing stem; near sailing
+seq	13420	vfx_wind_windcatcher_small01_release01	sailing	sailing.seq	high	sailing stem; near sailing
+seq	14033	vfx_wyrd_blood_pool_despawn_01	quests/quest_bloodmoonrises	bloodmoonrises.seq	medium	wyrd; near bloodmoonrises
+seq	14034	vfx_wyrd_blood_pool_lightning_strike_01	quests/quest_bloodmoonrises	bloodmoonrises.seq	medium	wyrd; near bloodmoonrises
+seq	14026	vfx_wyrd_magic_shield_01	quests/quest_bloodmoonrises	bloodmoonrises.seq	medium	wyrd; near bloodmoonrises
+seq	14294	vfx_wyrd_portal_cutscene_blood	quests/quest_bloodmoonrises	bloodmoonrises.seq	medium	wyrd; near bloodmoonrises
+seq	14027	vfx_wyrd_tantrum_01	quests/quest_bloodmoonrises	bloodmoonrises.seq	medium	wyrd; near bloodmoonrises
+seq	14029	vfx_wyrd_tantrum_02	quests/quest_bloodmoonrises	bloodmoonrises.seq	medium	wyrd; near bloodmoonrises
+seq	14028	vfx_wyrd_tantrum_mirrored_01	quests/quest_bloodmoonrises	bloodmoonrises.seq	medium	wyrd; near bloodmoonrises
+seq	14030	vfx_wyrd_tantrum_mirrored_02	quests/quest_bloodmoonrises	bloodmoonrises.seq	medium	wyrd; near bloodmoonrises
+seq	15152	vfx_zorya_tome_spec_spotanim	areas/area_guthixian_archive	guthixian_archive.seq	high	tfa stem; near guthixian_archive
+seq	15154	vfx_zorya_tome_spec_spotanim_female	areas/area_guthixian_archive	guthixian_archive.seq	high	tfa stem; near guthixian_archive
+seq	15153	vfx_zorya_tome_standard_spotanim	areas/area_guthixian_archive	guthixian_archive.seq	high	tfa stem; near guthixian_archive
+seq	15155	vfx_zorya_tome_standard_spotanim_female	areas/area_guthixian_archive	guthixian_archive.seq	high	tfa stem; near guthixian_archive
+seq	6463	vm_botton_loc_push	areas/varrock	varrock.seq	medium	varrock museum stem; near varrock
+seq	6387	vm_human_display_case_item_place	areas/varrock	varrock.seq	medium	varrock museum stem; near varrock
+seq	6391	vm_museum_guard_gate	areas/varrock	varrock.seq	medium	varrock museum stem; near varrock
+seq	6394	vm_natural_historian_ready_var	areas/varrock	varrock.seq	medium	varrock museum stem; near varrock
+seq	957	trail_sextant_arm09	minigames/game_trail	trail.seq	high	trail_sextant family 57 game_trail
+seq	6465	vm_outside_gate_guard_shaking_head	areas/varrock	varrock.seq	medium	varrock museum stem; near varrock
+seq	6384	vm_painting_ponder	areas/varrock	varrock.seq	medium	varrock museum stem; near varrock
+seq	6385	vm_painting_ponder_var_1	areas/varrock	varrock.seq	medium	varrock museum stem; near varrock
+seq	6459	vm_player_use_rockpick	areas/varrock	varrock.seq	medium	varrock museum stem; near varrock
+seq	6382	vm_quiz_celebration	areas/varrock	varrock.seq	medium	varrock museum stem; near varrock
+seq	6381	vm_quiz_lost_disappointment	areas/varrock	varrock.seq	medium	varrock museum stem; near varrock
+seq	6380	vm_quiz_ready	areas/varrock	varrock.seq	medium	varrock museum stem; near varrock
+seq	6460	vm_rockpick_dust_spotanim	areas/varrock	varrock.seq	medium	varrock museum stem; near varrock
+seq	7719	vmi_lavabomb_glow	minigames/minigame_volcanic_mine	volcanic_mine.seq	high	vmi stem; near volcanic_mine
+seq	7713	vmi_mining_boulder_giant_breakoff	minigames/minigame_volcanic_mine	volcanic_mine.seq	high	vmi stem; near volcanic_mine
+seq	7714	vmi_mining_boulder_giant_destroy	minigames/minigame_volcanic_mine	volcanic_mine.seq	high	vmi stem; near volcanic_mine
+seq	7715	vmi_mining_boulder_large_destroy	minigames/minigame_volcanic_mine	volcanic_mine.seq	high	vmi stem; near volcanic_mine
+seq	7716	vmi_mining_boulder_medium_destroy	minigames/minigame_volcanic_mine	volcanic_mine.seq	high	vmi stem; near volcanic_mine
+seq	7718	vmi_mining_boulder_tiny_destroy	minigames/minigame_volcanic_mine	volcanic_mine.seq	high	vmi stem; near volcanic_mine
+seq	3546	voidknight_sarim	minigames/minigame_pestcontrol	pestcontrol.seq	low	void knight; pest control guess
+seq	8529	spectre_ghost_mage_attack	minigames/minigame_sepulchre	sepulchre.seq	medium	users mostly sepulchre ghosts
+seq	2019	vulture_ground_attack	interface_diaries	diaries.seq	medium	vulture siblings homed diaries
+seq	2021	vulture_ground_death	interface_diaries	diaries.seq	medium	vulture siblings homed diaries
+seq	2018	vulture_ground_peck	interface_diaries	diaries.seq	medium	vulture siblings homed diaries
+seq	2023	vulture_land	interface_diaries	diaries.seq	medium	vulture siblings homed diaries
+seq	2022	vulture_takeoff	interface_diaries	diaries.seq	medium	vulture siblings homed diaries
+seq	8700	vyrelady_walk	areas/area_darkmeyer	darkmeyer.seq	medium	vyre stem; near darkmeyer
+seq	13916	vyrelord_claw_walkmerged	quests/quest_bloodmoonrises	bloodmoonrises.seq	medium	near bloodmoonrises ids
+seq	8706	vyrelord_feeding_time	areas/area_darkmeyer	darkmeyer.seq	medium	vyre stem; near darkmeyer
+seq	8707	vyrelord_fixed_neck_bite	areas/area_darkmeyer	darkmeyer.seq	medium	vyre stem; near darkmeyer
+seq	8708	vyrelord_ground_defend_female	areas/area_darkmeyer	darkmeyer.seq	medium	vyre stem; near darkmeyer
+seq	8709	vyrelord_ground_defend_male	areas/area_darkmeyer	darkmeyer.seq	medium	vyre stem; near darkmeyer
+seq	8711	vyrelord_head_vamp_spell	areas/area_darkmeyer	darkmeyer.seq	medium	vyre stem; near darkmeyer
+seq	8712	vyrelord_human_to_vampire_fade	areas/area_darkmeyer	darkmeyer.seq	medium	vyre stem; near darkmeyer
+seq	8713	vyrelord_juvenile_juvinate_dust_start	areas/area_darkmeyer	darkmeyer.seq	medium	vyre stem; near darkmeyer
+seq	8714	vyrelord_juvenile_juvinate_hold_capture	areas/area_darkmeyer	darkmeyer.seq	medium	vyre stem; near darkmeyer
+seq	8715	vyrelord_juvinate_tithe_puch_ready	areas/area_darkmeyer	darkmeyer.seq	medium	vyre stem; near darkmeyer
+seq	8716	vyrelord_magic	areas/area_darkmeyer	darkmeyer.seq	medium	vyre stem; near darkmeyer
+seq	8718	vyrelord_orb_to_human_fade	areas/area_darkmeyer	darkmeyer.seq	medium	vyre stem; near darkmeyer
+seq	13917	vyrelord_summon_walkmerge	quests/quest_bloodmoonrises	bloodmoonrises.seq	medium	near bloodmoonrises ids
+seq	13918	vyrelord_trapped_end	quests/quest_bloodmoonrises	bloodmoonrises.seq	medium	near bloodmoonrises ids
+seq	8720	vyrelord_vanstrom_klause_double_punch_kick	quests/quest_sinsofthefather	sinsofthefather.seq	medium	vanstrom klause; sins of the father
+seq	8721	vyrelord_vanstrom_klause_dragon	quests/quest_sinsofthefather	sinsofthefather.seq	medium	vanstrom klause; sins of the father
+seq	1599	waa_goal_backward	skill_agility	agility.seq	low	werewolf agility course guess
+seq	1598	waa_goal_forward	skill_agility	agility.seq	low	werewolf agility course guess
+seq	1619	waa_werewolf_stick_throw	skill_agility	agility.seq	low	werewolf agility course guess
+seq	527	wake2	canoes	canoes.seq	high	used by canoeing and wake loc
+seq	3807	wake_up	quests/quest_mm	mm.seq	medium	mm scripts use it
+seq	6843	walk_up_stairs_static	quests/quest_itgronigen	itgronigen.seq	low	near itgronigen ids only
+seq	1803	wall_beast_specialattack_defend	quests/quest_tearsofguthix	tearsofguthix.seq	medium	wall_beast family siblings homed there
+seq	1808	wall_beast_specialattack_end	quests/quest_tearsofguthix	tearsofguthix.seq	medium	wall_beast family siblings homed there
+seq	1805	wall_beast_specialattack_fail	quests/quest_tearsofguthix	tearsofguthix.seq	medium	wall_beast family siblings homed there
+seq	1807	wall_beast_specialattack_ready	quests/quest_tearsofguthix	tearsofguthix.seq	medium	wall_beast family siblings homed there
+seq	1806	wall_beast_specialattack_start	quests/quest_tearsofguthix	tearsofguthix.seq	medium	wall_beast family siblings homed there
+seq	2558	wall_crush_spell_casting	minigames/minigame_blastfurnace	blastfurnace.seq	low	wom unknown; near blastfurnace ids
+seq	2560	wall_crush_spell_impact	minigames/minigame_blastfurnace	blastfurnace.seq	low	wom unknown; near blastfurnace ids
+seq	2559	wall_crush_spell_travel	minigames/minigame_blastfurnace	blastfurnace.seq	low	wom unknown; near blastfurnace ids
+seq	2723	wanted_fade_to_black_smoke	quests/quest_wanted	wanted.seq	high	wanted stem; near wanted
+seq	7859	wave_impact_galvek	quests/quest_dragonslayer2	dragonslayer2.seq	medium	galvek ds2; near dragonslayer2
+seq	10007	wbr_wakeup	bosses/boss_wilderness_singles	wilderness_singles.seq	medium	wbr wilderness boss rework near ids
+seq	10008	wbr_wakeup2	bosses/boss_wilderness_singles	wilderness_singles.seq	medium	wbr wilderness boss rework near ids
+seq	11467	weapon_morrigans_javelin_special01	skill_combat	combat.seq	medium	weapon special anim
+seq	11468	weapon_morrigans_throwingaxe_special01	skill_combat	combat.seq	medium	weapon special anim
+seq	9816	weapon_speedrunning01_clock01_attack01	seasonal	seasonal.seq	low	speedrunning clock; near seasonal
+seq	9817	weapon_speedrunning01_clock01_block01	seasonal	seasonal.seq	low	speedrunning clock; near seasonal
+seq	9814	weapon_speedrunning01_clock01_ready01	seasonal	seasonal.seq	low	speedrunning clock; near seasonal
+seq	9815	weapon_speedrunning01_clock01_run01	seasonal	seasonal.seq	low	speedrunning clock; near seasonal
+seq	9813	weapon_speedrunning01_clock01_walk01	seasonal	seasonal.seq	low	speedrunning clock; near seasonal
+seq	9818	weapon_speedrunning01_stopwatch01_fx01	seasonal	seasonal.seq	low	speedrunning clock; near seasonal
+seq	1080	werewolf_attack	npc	werewolf.seq	medium	werewolf family many quests
+seq	1081	werewolf_block	npc	werewolf.seq	medium	werewolf family many quests
+seq	1082	werewolf_death	npc	werewolf.seq	medium	werewolf family many quests
+seq	1083	werewolf_ready	npc	werewolf.seq	medium	werewolf family many quests
+seq	2944	werewolf_throne_sit	quests/quest_championschallenge	championschallenge.seq	medium	werewolf champion; near championschallenge
+seq	6540	werewolf_update_ready_extra	npc	werewolf.seq	medium	werewolf family many quests
+seq	6549	werewolf_update_ready_trainer_extra	skill_agility	agility.seq	low	werewolf agility course guess
+seq	6546	werewolf_update_ready_with_stick	skill_agility	agility.seq	low	werewolf agility course guess
+seq	6547	werewolf_update_throw_stick	skill_agility	agility.seq	low	werewolf agility course guess
+seq	6554	werewolf_update_transform_human	npc	werewolf.seq	medium	werewolf family many quests
+seq	1079	werewolf_walk	npc	werewolf.seq	medium	werewolf family many quests
+seq	246	wild_cave_chainmace_stab	skill_combat	combat.seq	medium	chainmace weapon anim; near combat
+seq	14528	wild_zealot_defend_highprio	minigames/minigame_deadman	deadman.seq	low	wild zealot; near deadman
+seq	7963	wild_zealot_magic2	minigames/minigame_deadman	deadman.seq	low	wild zealot; near deadman
+seq	7853	wild_zealot_slash	minigames/minigame_deadman	deadman.seq	low	wild zealot; near deadman
+seq	14527	wild_zealot_slash_restart	minigames/minigame_deadman	deadman.seq	low	wild zealot; near deadman
+seq	7964	wild_zealot_spawn	minigames/minigame_deadman	deadman.seq	low	wild zealot; near deadman
+seq	9864	willowthewisp_fast	quests/quest_deserttreasureii	deserttreasureii.seq	low	near deserttreasureii ids only
+seq	1500	wings_launch	quests/quest_routequest	routequest.seq	low	near routequest ids
+seq	1501	wings_ready	quests/quest_routequest	routequest.seq	low	near routequest ids
+seq	1502	wings_summon	quests/quest_routequest	routequest.seq	low	near routequest ids
+seq	1499	wings_unfold	quests/quest_routequest	routequest.seq	low	near routequest ids
+seq	13061	wolf_giant_wolpertinger_scared	general	wolpertinger.seq	low	familiar; near general
+seq	13059	wolf_wolpertinger_ready	general	wolpertinger.seq	low	familiar; near general
+seq	13060	wolf_wolpertinger_walk	general	wolpertinger.seq	low	familiar; near general
+seq	1234	tent_burn	quests/quest_regicide	regicide.seq	high	used by regicide loc
+seq	2555	wom_kung_fu_attack	minigames/minigame_blastfurnace	blastfurnace.seq	low	wom unknown; near blastfurnace ids
+seq	2556	wom_recoil	minigames/minigame_blastfurnace	blastfurnace.seq	low	wom unknown; near blastfurnace ids
+seq	2557	wom_watchman_death	minigames/minigame_blastfurnace	blastfurnace.seq	low	wom unknown; near blastfurnace ids
+seq	15058	worldentity_testplatform_float	areas/area_guthixian_archive	guthixian_archive.seq	low	near archive ids only
+seq	11667	wyrm_agility_knockdown_loop	skill_agility	agility.seq	high	agility course stem
+seq	11656	wyrm_agility_ledge_off	skill_agility	agility.seq	high	agility course stem
+seq	11655	wyrm_agility_ledge_on	skill_agility	agility.seq	high	agility course stem
+seq	11654	wyrm_agility_ledge_ready	skill_agility	agility.seq	high	agility course stem
+seq	11653	wyrm_agility_ledge_walk	skill_agility	agility.seq	high	agility course stem
+seq	11657	wyrm_agility_longjump	skill_agility	agility.seq	high	agility course stem
+seq	11658	wyrm_agility_shortjump	skill_agility	agility.seq	high	agility course stem
+seq	11661	wyrm_agility_termite_despawn	skill_agility	agility.seq	high	agility course stem
+seq	8802	league_trailblazer_home_teleport_spotanim_3	seasonal	seasonal.seq	medium	leagues spotanim user; near seasonal
+seq	11665	wyrm_agility_tightrope_wobble	skill_agility	agility.seq	high	agility course stem
+seq	11659	wyrm_agility_zipline_cape_drag	skill_agility	agility.seq	high	agility course stem
+seq	11666	wyrm_agility_zipline_jump	skill_agility	agility.seq	high	agility course stem
+seq	11651	wyrm_agility_zipline_off	skill_agility	agility.seq	high	agility course stem
+seq	11650	wyrm_agility_zipline_on	skill_agility	agility.seq	high	agility course stem
+seq	11652	wyrm_agility_zipline_ready	skill_agility	agility.seq	high	agility course stem
+seq	11649	wyrm_agility_zipline_walk	skill_agility	agility.seq	high	agility course stem
+seq	8271	wyrm_attack_magic	minigames/minigame_karuulm	karuulm.seq	low	wyrm slayer monster guess
+seq	8268	wyrm_transition_up	minigames/minigame_karuulm	karuulm.seq	low	wyrm slayer monster guess
+seq	2985	wyvern_skeleton_bite	areas/area_asgarnia_ice_cave	asgarnia_ice_cave.seq	medium	skeletal wyvern; near ice cave
+seq	2988	wyvern_skeleton_ice_breath	areas/area_asgarnia_ice_cave	asgarnia_ice_cave.seq	medium	skeletal wyvern; near ice cave
+seq	2989	wyvern_skeleton_iceball	areas/area_asgarnia_ice_cave	asgarnia_ice_cave.seq	medium	skeletal wyvern; near ice cave
+seq	2990	wyvern_skeleton_launch_iceball	areas/area_asgarnia_ice_cave	asgarnia_ice_cave.seq	medium	skeletal wyvern; near ice cave
+seq	2986	wyvern_skeleton_tail_swipe	areas/area_asgarnia_ice_cave	asgarnia_ice_cave.seq	medium	skeletal wyvern; near ice cave
+seq	2991	wyvern_skeleton_travel_iceball	areas/area_asgarnia_ice_cave	asgarnia_ice_cave.seq	medium	skeletal wyvern; near ice cave
+seq	13556	npc_man_castaway_debris01_idle01	sailing	sailing.seq	high	sailing stem; near sailing

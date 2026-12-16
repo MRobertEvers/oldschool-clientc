@@ -1,6 +1,6 @@
 #!/bin/sh
 # Pinned OSRS Wiki sources for Tutorial Island -- the quest Learning the Ropes,
-# the October 2025 tutorial (server/scripts/osrs243/tutorial/, test/quests/tutorialisland.lua).
+# the October 2025 tutorial (scripts/tutorial/osrs243/, test/quests/tutorialisland.lua).
 # Refresh: sh fetch.sh   (raw wikitext, one file per page)
 UA='3draster-content-port/1.0'
 set -e

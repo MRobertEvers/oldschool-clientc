@@ -1,250 +1,250 @@
 type	id	name	home_folder	home_file	confidence	reason
-dbrow	16014	agility_shortcut_teleport_yanille_dungeon_monkeybars	seasonal	configs/leagues.dbrow	medium	league map coordinate rows
-dbrow	16013	agility_shortcut_teleport_yanille_dungeon_pipe	seasonal	configs/leagues.dbrow	medium	league map coordinate rows
-dbrow	16015	agility_shortcut_teleport_yanille_dungeon_rubble	seasonal	configs/leagues.dbrow	medium	league map coordinate rows
-dbrow	16009	agility_shortcut_teleport_yanille_wall_climb	seasonal	configs/leagues.dbrow	medium	league map coordinate rows
-dbrow	16011	agility_shortcut_teleport_yanille_wall_grapple	seasonal	configs/leagues.dbrow	medium	league map coordinate rows
-dbrow	16010	agility_shortcut_teleport_yanille_wall_tunnel	seasonal	configs/leagues.dbrow	medium	league map coordinate rows
-dbrow	16083	agility_shortcut_teleport_zul_andra_stepping_stone	seasonal	configs/leagues.dbrow	medium	league map coordinate rows
-dbrow	6048	all_wall_crest_hotspot	skill_construction	configs/poh_hotspots.dbrow	high	poh hotspot; single script folder
-dbrow	6074	altar_hotspot	skill_construction	configs/poh_hotspots.dbrow	high	poh hotspot; single script folder
-dbrow	16930	amethyst_arrows	skill_fletching	configs/arrow_fletching.dbrow	medium	arrow fletching table
-dbrow	6092	amulet_hotspot	skill_construction	configs/poh_hotspots.dbrow	high	poh hotspot; single script folder
-dbrow	7007	annakarl_teleport	skill_magic	configs/teleport_generic.dbrow	high	spell teleport; magic spell dbrow refs
-dbrow	7020	ape_atoll_dungeon_teleport	seasonal	configs/leagues.dbrow	medium	league map coordinate rows
-dbrow	16274	ape_atoll_teleport	skill_magic	configs/teleport_generic.dbrow	high	spell teleport; magic spell dbrow refs
-dbrow	6993	ardougne_teleport	skill_magic	configs/teleport_generic.dbrow	high	spell teleport; magic spell dbrow refs
-dbrow	6030	armchair_hotspot	skill_construction	configs/poh_hotspots.dbrow	high	poh hotspot; single script folder
-dbrow	6126	armour_case_box_hotspot	skill_construction	configs/poh_hotspots.dbrow	high	poh hotspot; single script folder
-dbrow	6065	armour_trophy_hotspot	skill_construction	configs/poh_hotspots.dbrow	high	poh hotspot; single script folder
-dbrow	16933	atlatl_dart	skill_fletching	configs/arrow_fletching.dbrow	medium	arrow fletching table
-dbrow	6056	attack_stone_hotspot	skill_construction	configs/poh_hotspots.dbrow	high	poh hotspot; single script folder
-dbrow	3612	bald	player	configs/hair_styles.dbrow	medium	player hair style rows
-dbrow	15655	bank_al_kharid_teleport	seasonal	configs/leagues.dbrow	medium	league map coordinate rows
-dbrow	15656	bank_alchemy_guild_teleport	seasonal	configs/leagues.dbrow	medium	league map coordinate rows
-dbrow	16217	bank_aldarin_dock_teleport	seasonal	configs/leagues.dbrow	medium	league map coordinate rows
-dbrow	15764	bank_aldarin_teleport	seasonal	configs/leagues.dbrow	medium	league map coordinate rows
-dbrow	15657	bank_ancient_prison_teleport	seasonal	configs/leagues.dbrow	medium	league map coordinate rows
-dbrow	15658	bank_ape_atoll_teleport	seasonal	configs/leagues.dbrow	medium	league map coordinate rows
-dbrow	15659	bank_arceuus_teleport	seasonal	configs/leagues.dbrow	medium	league map coordinate rows
-dbrow	13320	bank_ardougne_dock_teleport	seasonal	configs/leagues.dbrow	medium	league map coordinate rows
-dbrow	15660	bank_ardougne_north_teleport	seasonal	configs/leagues.dbrow	medium	league map coordinate rows
-dbrow	15661	bank_ardougne_south_teleport	seasonal	configs/leagues.dbrow	medium	league map coordinate rows
-dbrow	15744	bank_auburnvale_teleport	seasonal	configs/leagues.dbrow	medium	league map coordinate rows
-dbrow	15662	bank_barbarian_outpost_teleport	seasonal	configs/leagues.dbrow	medium	league map coordinate rows
-dbrow	15663	bank_blast_furnace_teleport	seasonal	configs/leagues.dbrow	medium	league map coordinate rows
-dbrow	15664	bank_blast_mine_teleport	seasonal	configs/leagues.dbrow	medium	league map coordinate rows
-dbrow	15665	bank_burgh_de_rott_teleport	seasonal	configs/leagues.dbrow	medium	league map coordinate rows
-dbrow	15666	bank_cam_torum_teleport	seasonal	configs/leagues.dbrow	medium	league map coordinate rows
-dbrow	15667	bank_camdozaal_teleport	seasonal	configs/leagues.dbrow	medium	league map coordinate rows
-dbrow	15668	bank_canifis_teleport	seasonal	configs/leagues.dbrow	medium	league map coordinate rows
-dbrow	15669	bank_castle_wars_teleport	seasonal	configs/leagues.dbrow	medium	league map coordinate rows
-dbrow	16206	bank_catherby_dock_teleport	seasonal	configs/leagues.dbrow	medium	league map coordinate rows
-dbrow	15670	bank_catherby_teleport	seasonal	configs/leagues.dbrow	medium	league map coordinate rows
-dbrow	15671	bank_chambers_of_xeric_teleport	seasonal	configs/leagues.dbrow	medium	league map coordinate rows
-dbrow	15672	bank_charcoal_camp_teleport	seasonal	configs/leagues.dbrow	medium	league map coordinate rows
-dbrow	15673	bank_chest_wreck_teleport	seasonal	configs/leagues.dbrow	medium	league map coordinate rows
-dbrow	15674	bank_civitas_illa_fortis_east_teleport	seasonal	configs/leagues.dbrow	medium	league map coordinate rows
-dbrow	15675	bank_civitas_illa_fortis_west_teleport	seasonal	configs/leagues.dbrow	medium	league map coordinate rows
-dbrow	15676	bank_cooks_guild_teleport	seasonal	configs/leagues.dbrow	medium	league map coordinate rows
-dbrow	15677	bank_corsair_cove_teleport	seasonal	configs/leagues.dbrow	medium	league map coordinate rows
-dbrow	15678	bank_crafting_guild_teleport	seasonal	configs/leagues.dbrow	medium	league map coordinate rows
-dbrow	15679	bank_darkmeyer_teleport	seasonal	configs/leagues.dbrow	medium	league map coordinate rows
-dbrow	15680	bank_dorgesh_kaan_teleport	seasonal	configs/leagues.dbrow	medium	league map coordinate rows
-dbrow	15681	bank_draynor_teleport	seasonal	configs/leagues.dbrow	medium	league map coordinate rows
-dbrow	15682	bank_edgeville_teleport	seasonal	configs/leagues.dbrow	medium	league map coordinate rows
-dbrow	15683	bank_emirs_arena_teleport	seasonal	configs/leagues.dbrow	medium	league map coordinate rows
-dbrow	15684	bank_ent_dungeon_teleport	seasonal	configs/leagues.dbrow	medium	league map coordinate rows
-dbrow	16212	bank_etceteria_dock_teleport	seasonal	configs/leagues.dbrow	medium	league map coordinate rows
-dbrow	15685	bank_etceteria_teleport	seasonal	configs/leagues.dbrow	medium	league map coordinate rows
-dbrow	15686	bank_falador_east_teleport	seasonal	configs/leagues.dbrow	medium	league map coordinate rows
-dbrow	15687	bank_falador_west_teleport	seasonal	configs/leagues.dbrow	medium	league map coordinate rows
-dbrow	15688	bank_farming_guild_teleport	seasonal	configs/leagues.dbrow	medium	league map coordinate rows
-dbrow	15689	bank_ferox_enclave_teleport	seasonal	configs/leagues.dbrow	medium	league map coordinate rows
-dbrow	15690	bank_fishing_guild_teleport	seasonal	configs/leagues.dbrow	medium	league map coordinate rows
-dbrow	15691	bank_fortis_colosseum_teleport	seasonal	configs/leagues.dbrow	medium	league map coordinate rows
-dbrow	15692	bank_fossil_island_teleport	seasonal	configs/leagues.dbrow	medium	league map coordinate rows
-dbrow	15693	bank_gauntlet_teleport	seasonal	configs/leagues.dbrow	medium	league map coordinate rows
-dbrow	15766	bank_giants_foundry_teleport	seasonal	configs/leagues.dbrow	medium	league map coordinate rows
-dbrow	15694	bank_gnome_stronghold_north_teleport	seasonal	configs/leagues.dbrow	medium	league map coordinate rows
-dbrow	15695	bank_gnome_stronghold_south_teleport	seasonal	configs/leagues.dbrow	medium	league map coordinate rows
-dbrow	15696	bank_grand_exchange_teleport	seasonal	configs/leagues.dbrow	medium	league map coordinate rows
-dbrow	15697	bank_guardians_of_the_rift_teleport	seasonal	configs/leagues.dbrow	medium	league map coordinate rows
-dbrow	15698	bank_hallowed_sepulchre_teleport	seasonal	configs/leagues.dbrow	medium	league map coordinate rows
-dbrow	15700	bank_hosidius_kitchen_teleport	seasonal	configs/leagues.dbrow	medium	league map coordinate rows
-dbrow	15699	bank_hosidius_teleport	seasonal	configs/leagues.dbrow	medium	league map coordinate rows
-dbrow	15765	bank_hueycoatl_teleport	seasonal	configs/leagues.dbrow	medium	league map coordinate rows
-dbrow	15701	bank_hunter_guild_teleport	seasonal	configs/leagues.dbrow	medium	league map coordinate rows
-dbrow	15702	bank_isle_of_souls_teleport	seasonal	configs/leagues.dbrow	medium	league map coordinate rows
-dbrow	16213	bank_jatizso_dock_teleport	seasonal	configs/leagues.dbrow	medium	league map coordinate rows
-dbrow	15703	bank_jatizso_teleport	seasonal	configs/leagues.dbrow	medium	league map coordinate rows
-dbrow	15704	bank_keldagrim_teleport	seasonal	configs/leagues.dbrow	medium	league map coordinate rows
-dbrow	15705	bank_kourend_castle_teleport	seasonal	configs/leagues.dbrow	medium	league map coordinate rows
-dbrow	16215	bank_lands_end_dock_teleport	seasonal	configs/leagues.dbrow	medium	league map coordinate rows
-dbrow	15706	bank_lands_end_teleport	seasonal	configs/leagues.dbrow	medium	league map coordinate rows
-dbrow	15707	bank_legends_guild_teleport	seasonal	configs/leagues.dbrow	medium	league map coordinate rows
-dbrow	15708	bank_lletya_teleport	seasonal	configs/leagues.dbrow	medium	league map coordinate rows
-dbrow	15710	bank_lovakengj_mine_teleport	seasonal	configs/leagues.dbrow	medium	league map coordinate rows
-dbrow	15709	bank_lovakengj_teleport	seasonal	configs/leagues.dbrow	medium	league map coordinate rows
-dbrow	15711	bank_lumbridge_basement_teleport	seasonal	configs/leagues.dbrow	medium	league map coordinate rows
-dbrow	15712	bank_lumbridge_castle_teleport	seasonal	configs/leagues.dbrow	medium	league map coordinate rows
-dbrow	16211	bank_lunar_isle_dock_teleport	seasonal	configs/leagues.dbrow	medium	league map coordinate rows
-dbrow	15713	bank_lunar_isle_teleport	seasonal	configs/leagues.dbrow	medium	league map coordinate rows
-dbrow	15714	bank_mage_arena_teleport	seasonal	configs/leagues.dbrow	medium	league map coordinate rows
-dbrow	15715	bank_mage_training_arena_teleport	seasonal	configs/leagues.dbrow	medium	league map coordinate rows
-dbrow	15716	bank_mining_guild_teleport	seasonal	configs/leagues.dbrow	medium	league map coordinate rows
-dbrow	15717	bank_mistrock_teleport	seasonal	configs/leagues.dbrow	medium	league map coordinate rows
-dbrow	15718	bank_mor_ul_rek_teleport	seasonal	configs/leagues.dbrow	medium	league map coordinate rows
-dbrow	15719	bank_mos_leharmless_teleport	seasonal	configs/leagues.dbrow	medium	league map coordinate rows
-dbrow	15720	bank_motherlode_mine_teleport	seasonal	configs/leagues.dbrow	medium	league map coordinate rows
-dbrow	15721	bank_mount_karuulm_teleport	seasonal	configs/leagues.dbrow	medium	league map coordinate rows
-dbrow	15722	bank_myths_guild_teleport	seasonal	configs/leagues.dbrow	medium	league map coordinate rows
-dbrow	15723	bank_nardah_teleport	seasonal	configs/leagues.dbrow	medium	league map coordinate rows
-dbrow	16214	bank_neitiznot_dock_teleport	seasonal	configs/leagues.dbrow	medium	league map coordinate rows
-dbrow	15724	bank_neitiznot_teleport	seasonal	configs/leagues.dbrow	medium	league map coordinate rows
-dbrow	15767	bank_nemus_retreat_teleport	seasonal	configs/leagues.dbrow	medium	league map coordinate rows
-dbrow	15725	bank_ourania_teleport	seasonal	configs/leagues.dbrow	medium	league map coordinate rows
-dbrow	15726	bank_peer_the_seer_teleport	seasonal	configs/leagues.dbrow	medium	league map coordinate rows
-dbrow	15727	bank_piscatoris_teleport	seasonal	configs/leagues.dbrow	medium	league map coordinate rows
-dbrow	15728	bank_port_khazard_teleport	seasonal	configs/leagues.dbrow	medium	league map coordinate rows
-dbrow	15729	bank_port_phasmatys_teleport	seasonal	configs/leagues.dbrow	medium	league map coordinate rows
-dbrow	16216	bank_port_piscarilius_dock_teleport	seasonal	configs/leagues.dbrow	medium	league map coordinate rows
-dbrow	15730	bank_port_piscarilius_teleport	seasonal	configs/leagues.dbrow	medium	league map coordinate rows
-dbrow	16207	bank_port_sarim_dock_south_teleport	seasonal	configs/leagues.dbrow	medium	league map coordinate rows
-dbrow	15731	bank_port_sarim_teleport	seasonal	configs/leagues.dbrow	medium	league map coordinate rows
-dbrow	15732	bank_prifddinas_north_teleport	seasonal	configs/leagues.dbrow	medium	league map coordinate rows
-dbrow	15733	bank_prifddinas_south_teleport	seasonal	configs/leagues.dbrow	medium	league map coordinate rows
-dbrow	16218	bank_priffdinas_dock_teleport	seasonal	configs/leagues.dbrow	medium	league map coordinate rows
-dbrow	15763	bank_quetzacalli_gorge_teleport	seasonal	configs/leagues.dbrow	medium	league map coordinate rows
-dbrow	15734	bank_rionasta_teleport	seasonal	configs/leagues.dbrow	medium	league map coordinate rows
-dbrow	15735	bank_rogues_den_teleport	seasonal	configs/leagues.dbrow	medium	league map coordinate rows
-dbrow	15736	bank_saltpetre_mine_teleport	seasonal	configs/leagues.dbrow	medium	league map coordinate rows
-dbrow	15737	bank_seers_village_teleport	seasonal	configs/leagues.dbrow	medium	league map coordinate rows
-dbrow	15738	bank_shantay_pass_teleport	seasonal	configs/leagues.dbrow	medium	league map coordinate rows
-dbrow	15739	bank_shayzien_teleport	seasonal	configs/leagues.dbrow	medium	league map coordinate rows
-dbrow	15740	bank_shayzien_war_tent_teleport	seasonal	configs/leagues.dbrow	medium	league map coordinate rows
-dbrow	15741	bank_shilo_village_teleport	seasonal	configs/leagues.dbrow	medium	league map coordinate rows
-dbrow	15742	bank_sophanem_teleport	seasonal	configs/leagues.dbrow	medium	league map coordinate rows
-dbrow	15743	bank_sulphur_mine_teleport	seasonal	configs/leagues.dbrow	medium	league map coordinate rows
-dbrow	15745	bank_talteklan_teleport	seasonal	configs/leagues.dbrow	medium	league map coordinate rows
-dbrow	15746	bank_tarns_lair_teleport	seasonal	configs/leagues.dbrow	medium	league map coordinate rows
-dbrow	15747	bank_tombs_of_amascut_teleport	seasonal	configs/leagues.dbrow	medium	league map coordinate rows
-dbrow	15748	bank_trahaearn_mine_teleport	seasonal	configs/leagues.dbrow	medium	league map coordinate rows
-dbrow	15749	bank_trouble_brewing_teleport	seasonal	configs/leagues.dbrow	medium	league map coordinate rows
-dbrow	15750	bank_tzhaar_city_teleport	seasonal	configs/leagues.dbrow	medium	league map coordinate rows
-dbrow	15751	bank_unkah_teleport	seasonal	configs/leagues.dbrow	medium	league map coordinate rows
-dbrow	15752	bank_varrock_east_teleport	seasonal	configs/leagues.dbrow	medium	league map coordinate rows
-dbrow	15753	bank_varrock_west_teleport	seasonal	configs/leagues.dbrow	medium	league map coordinate rows
-dbrow	15754	bank_ver_sinhaza_teleport	seasonal	configs/leagues.dbrow	medium	league map coordinate rows
-dbrow	15755	bank_vinery_teleport	seasonal	configs/leagues.dbrow	medium	league map coordinate rows
-dbrow	16209	bank_void_knights_outpost_dock_teleport	seasonal	configs/leagues.dbrow	medium	league map coordinate rows
-dbrow	15756	bank_void_knights_outpost_teleport	seasonal	configs/leagues.dbrow	medium	league map coordinate rows
-dbrow	15757	bank_volcanic_mine_teleport	seasonal	configs/leagues.dbrow	medium	league map coordinate rows
-dbrow	15758	bank_warriors_guild_teleport	seasonal	configs/leagues.dbrow	medium	league map coordinate rows
-dbrow	15759	bank_wintertodt_teleport	seasonal	configs/leagues.dbrow	medium	league map coordinate rows
-dbrow	15760	bank_woodcutting_guild_teleport	seasonal	configs/leagues.dbrow	medium	league map coordinate rows
-dbrow	15761	bank_yanille_teleport	seasonal	configs/leagues.dbrow	medium	league map coordinate rows
-dbrow	15762	bank_zanaris_teleport	seasonal	configs/leagues.dbrow	medium	league map coordinate rows
-dbrow	6148	bannerstand_hotspot	skill_construction	configs/poh_hotspots.dbrow	high	poh hotspot; single script folder
-dbrow	16268	barbarian_outpost_teleport	seasonal	configs/leagues.dbrow	medium	league map coordinate rows
-dbrow	6037	barrel_hotspot	skill_construction	configs/poh_hotspots.dbrow	high	poh hotspot; single script folder
-dbrow	7013	battlefront_teleport	seasonal	configs/leagues.dbrow	medium	league map coordinate rows
-dbrow	6050	bed_hotspot	skill_construction	configs/poh_hotspots.dbrow	high	poh hotspot; single script folder
-dbrow	6049	bellpull_hotspot	skill_construction	configs/poh_hotspots.dbrow	high	poh hotspot; single script folder
-dbrow	2439	bh_shop_data_abyssal_dagger_imbue_scroll	minigames/game_bountyhunter	configs/bounty_hunter_shop.dbrow	high	bounty hunter shop data
-dbrow	2447	bh_shop_data_blighted_anglerfish	minigames/game_bountyhunter	configs/bounty_hunter_shop.dbrow	high	bounty hunter shop data
-dbrow	2445	bh_shop_data_blighted_karambwan	minigames/game_bountyhunter	configs/bounty_hunter_shop.dbrow	high	bounty hunter shop data
-dbrow	2446	bh_shop_data_blighted_mantaray	minigames/game_bountyhunter	configs/bounty_hunter_shop.dbrow	high	bounty hunter shop data
-dbrow	2448	bh_shop_data_blighted_superrestore	minigames/game_bountyhunter	configs/bounty_hunter_shop.dbrow	high	bounty hunter shop data
-dbrow	2436	bh_shop_data_brain_anchor_imbue_scroll	minigames/game_bountyhunter	configs/bounty_hunter_shop.dbrow	high	bounty hunter shop data
-dbrow	2435	bh_shop_data_darkbow_imbue_scroll	minigames/game_bountyhunter	configs/bounty_hunter_shop.dbrow	high	bounty hunter shop data
-dbrow	2438	bh_shop_data_dragon_longsword_imbue_scroll	minigames/game_bountyhunter	configs/bounty_hunter_shop.dbrow	high	bounty hunter shop data
-dbrow	2437	bh_shop_data_dragon_mace_imbue_scroll	minigames/game_bountyhunter	configs/bounty_hunter_shop.dbrow	high	bounty hunter shop data
-dbrow	2441	bh_shop_data_elder_maul_kit	minigames/game_bountyhunter	configs/bounty_hunter_shop.dbrow	high	bounty hunter shop data
-dbrow	2443	bh_shop_data_elderchaos_robes_kit	minigames/game_bountyhunter	configs/bounty_hunter_shop.dbrow	high	bounty hunter shop data
-dbrow	2449	bh_shop_data_emblem_1	minigames/game_bountyhunter	configs/bounty_hunter_shop.dbrow	high	bounty hunter shop data
-dbrow	2450	bh_shop_data_emblem_2	minigames/game_bountyhunter	configs/bounty_hunter_shop.dbrow	high	bounty hunter shop data
-dbrow	2451	bh_shop_data_emblem_3	minigames/game_bountyhunter	configs/bounty_hunter_shop.dbrow	high	bounty hunter shop data
-dbrow	2452	bh_shop_data_emblem_4	minigames/game_bountyhunter	configs/bounty_hunter_shop.dbrow	high	bounty hunter shop data
-dbrow	2453	bh_shop_data_emblem_5	minigames/game_bountyhunter	configs/bounty_hunter_shop.dbrow	high	bounty hunter shop data
-dbrow	2454	bh_shop_data_emblem_6	minigames/game_bountyhunter	configs/bounty_hunter_shop.dbrow	high	bounty hunter shop data
-dbrow	2455	bh_shop_data_emblem_7	minigames/game_bountyhunter	configs/bounty_hunter_shop.dbrow	high	bounty hunter shop data
-dbrow	2456	bh_shop_data_emblem_8	minigames/game_bountyhunter	configs/bounty_hunter_shop.dbrow	high	bounty hunter shop data
-dbrow	2457	bh_shop_data_emblem_9	minigames/game_bountyhunter	configs/bounty_hunter_shop.dbrow	high	bounty hunter shop data
-dbrow	2458	bh_shop_data_emblem_10	minigames/game_bountyhunter	configs/bounty_hunter_shop.dbrow	high	bounty hunter shop data
-dbrow	2442	bh_shop_data_heavy_ballista_kit	minigames/game_bountyhunter	configs/bounty_hunter_shop.dbrow	high	bounty hunter shop data
-dbrow	2423	bh_shop_data_morrigans_coif	minigames/game_bountyhunter	configs/bounty_hunter_shop.dbrow	high	bounty hunter shop data
-dbrow	2433	bh_shop_data_morrigans_javelin	minigames/game_bountyhunter	configs/bounty_hunter_shop.dbrow	high	bounty hunter shop data
-dbrow	2424	bh_shop_data_morrigans_leather_body	minigames/game_bountyhunter	configs/bounty_hunter_shop.dbrow	high	bounty hunter shop data
-dbrow	2425	bh_shop_data_morrigans_leather_chaps	minigames/game_bountyhunter	configs/bounty_hunter_shop.dbrow	high	bounty hunter shop data
-dbrow	2432	bh_shop_data_morrigans_thrownaxe	minigames/game_bountyhunter	configs/bounty_hunter_shop.dbrow	high	bounty hunter shop data
-dbrow	2440	bh_shop_data_ornament_kit	minigames/game_bountyhunter	configs/bounty_hunter_shop.dbrow	high	bounty hunter shop data
-dbrow	2420	bh_shop_data_statius_full_helm	minigames/game_bountyhunter	configs/bounty_hunter_shop.dbrow	high	bounty hunter shop data
-dbrow	2421	bh_shop_data_statius_platebody	minigames/game_bountyhunter	configs/bounty_hunter_shop.dbrow	high	bounty hunter shop data
-dbrow	2422	bh_shop_data_statius_platelegs	minigames/game_bountyhunter	configs/bounty_hunter_shop.dbrow	high	bounty hunter shop data
-dbrow	2431	bh_shop_data_statius_warhammer	minigames/game_bountyhunter	configs/bounty_hunter_shop.dbrow	high	bounty hunter shop data
-dbrow	2444	bh_shop_data_target_teleport_scroll	minigames/game_bountyhunter	configs/bounty_hunter_shop.dbrow	high	bounty hunter shop data
-dbrow	2418	bh_shop_data_vestas_chainbody	minigames/game_bountyhunter	configs/bounty_hunter_shop.dbrow	high	bounty hunter shop data
-dbrow	2430	bh_shop_data_vestas_longsword	minigames/game_bountyhunter	configs/bounty_hunter_shop.dbrow	high	bounty hunter shop data
-dbrow	2419	bh_shop_data_vestas_plateskirt	minigames/game_bountyhunter	configs/bounty_hunter_shop.dbrow	high	bounty hunter shop data
-dbrow	2429	bh_shop_data_vestas_spear	minigames/game_bountyhunter	configs/bounty_hunter_shop.dbrow	high	bounty hunter shop data
-dbrow	2459	bh_shop_data_xp_attack	minigames/game_bountyhunter	configs/bounty_hunter_shop.dbrow	high	bounty hunter shop data
-dbrow	2461	bh_shop_data_xp_defence	minigames/game_bountyhunter	configs/bounty_hunter_shop.dbrow	high	bounty hunter shop data
-dbrow	2462	bh_shop_data_xp_hitpoints	minigames/game_bountyhunter	configs/bounty_hunter_shop.dbrow	high	bounty hunter shop data
-dbrow	2463	bh_shop_data_xp_magic	minigames/game_bountyhunter	configs/bounty_hunter_shop.dbrow	high	bounty hunter shop data
-dbrow	2465	bh_shop_data_xp_prayer	minigames/game_bountyhunter	configs/bounty_hunter_shop.dbrow	high	bounty hunter shop data
-dbrow	2464	bh_shop_data_xp_ranged	minigames/game_bountyhunter	configs/bounty_hunter_shop.dbrow	high	bounty hunter shop data
-dbrow	2460	bh_shop_data_xp_strength	minigames/game_bountyhunter	configs/bounty_hunter_shop.dbrow	high	bounty hunter shop data
-dbrow	2426	bh_shop_data_zuriels_hood	minigames/game_bountyhunter	configs/bounty_hunter_shop.dbrow	high	bounty hunter shop data
-dbrow	2428	bh_shop_data_zuriels_robe_bottom	minigames/game_bountyhunter	configs/bounty_hunter_shop.dbrow	high	bounty hunter shop data
-dbrow	2427	bh_shop_data_zuriels_robe_top	minigames/game_bountyhunter	configs/bounty_hunter_shop.dbrow	high	bounty hunter shop data
-dbrow	2434	bh_shop_data_zuriels_staff	minigames/game_bountyhunter	configs/bounty_hunter_shop.dbrow	high	bounty hunter shop data
-dbrow	6870	bingo_rs_7x7_col_0	general	configs/bingo.dbrow	medium	bingo grid reward selection, event1_grid1
-dbrow	6871	bingo_rs_7x7_col_1	general	configs/bingo.dbrow	medium	bingo grid reward selection, event1_grid1
-dbrow	6872	bingo_rs_7x7_col_2	general	configs/bingo.dbrow	medium	bingo grid reward selection, event1_grid1
-dbrow	6873	bingo_rs_7x7_col_3	general	configs/bingo.dbrow	medium	bingo grid reward selection, event1_grid1
-dbrow	6874	bingo_rs_7x7_col_4	general	configs/bingo.dbrow	medium	bingo grid reward selection, event1_grid1
-dbrow	6875	bingo_rs_7x7_col_5	general	configs/bingo.dbrow	medium	bingo grid reward selection, event1_grid1
-dbrow	6876	bingo_rs_7x7_col_6	general	configs/bingo.dbrow	medium	bingo grid reward selection, event1_grid1
-dbrow	6863	bingo_rs_7x7_row_0	general	configs/bingo.dbrow	medium	bingo grid reward selection, event1_grid1
-dbrow	6864	bingo_rs_7x7_row_1	general	configs/bingo.dbrow	medium	bingo grid reward selection, event1_grid1
-dbrow	6865	bingo_rs_7x7_row_2	general	configs/bingo.dbrow	medium	bingo grid reward selection, event1_grid1
-dbrow	6866	bingo_rs_7x7_row_3	general	configs/bingo.dbrow	medium	bingo grid reward selection, event1_grid1
-dbrow	6867	bingo_rs_7x7_row_4	general	configs/bingo.dbrow	medium	bingo grid reward selection, event1_grid1
-dbrow	6868	bingo_rs_7x7_row_5	general	configs/bingo.dbrow	medium	bingo grid reward selection, event1_grid1
-dbrow	6869	bingo_rs_7x7_row_6	general	configs/bingo.dbrow	medium	bingo grid reward selection, event1_grid1
-dbrow	6877	bingo_rs_7x7_row_0_col_0	general	configs/bingo.dbrow	medium	bingo grid reward selection, event1_grid1
-dbrow	6878	bingo_rs_7x7_row_0_col_1	general	configs/bingo.dbrow	medium	bingo grid reward selection, event1_grid1
-dbrow	6879	bingo_rs_7x7_row_0_col_2	general	configs/bingo.dbrow	medium	bingo grid reward selection, event1_grid1
-dbrow	6880	bingo_rs_7x7_row_0_col_3	general	configs/bingo.dbrow	medium	bingo grid reward selection, event1_grid1
-dbrow	6881	bingo_rs_7x7_row_0_col_4	general	configs/bingo.dbrow	medium	bingo grid reward selection, event1_grid1
-dbrow	6882	bingo_rs_7x7_row_0_col_5	general	configs/bingo.dbrow	medium	bingo grid reward selection, event1_grid1
-dbrow	6883	bingo_rs_7x7_row_0_col_6	general	configs/bingo.dbrow	medium	bingo grid reward selection, event1_grid1
-dbrow	6884	bingo_rs_7x7_row_1_col_0	general	configs/bingo.dbrow	medium	bingo grid reward selection, event1_grid1
-dbrow	6885	bingo_rs_7x7_row_1_col_1	general	configs/bingo.dbrow	medium	bingo grid reward selection, event1_grid1
-dbrow	6886	bingo_rs_7x7_row_1_col_2	general	configs/bingo.dbrow	medium	bingo grid reward selection, event1_grid1
-dbrow	6887	bingo_rs_7x7_row_1_col_3	general	configs/bingo.dbrow	medium	bingo grid reward selection, event1_grid1
-dbrow	6888	bingo_rs_7x7_row_1_col_4	general	configs/bingo.dbrow	medium	bingo grid reward selection, event1_grid1
-dbrow	6889	bingo_rs_7x7_row_1_col_5	general	configs/bingo.dbrow	medium	bingo grid reward selection, event1_grid1
-dbrow	6890	bingo_rs_7x7_row_1_col_6	general	configs/bingo.dbrow	medium	bingo grid reward selection, event1_grid1
-dbrow	6891	bingo_rs_7x7_row_2_col_0	general	configs/bingo.dbrow	medium	bingo grid reward selection, event1_grid1
-dbrow	6892	bingo_rs_7x7_row_2_col_1	general	configs/bingo.dbrow	medium	bingo grid reward selection, event1_grid1
-dbrow	6893	bingo_rs_7x7_row_2_col_2	general	configs/bingo.dbrow	medium	bingo grid reward selection, event1_grid1
-dbrow	6894	bingo_rs_7x7_row_2_col_3	general	configs/bingo.dbrow	medium	bingo grid reward selection, event1_grid1
-dbrow	6895	bingo_rs_7x7_row_2_col_4	general	configs/bingo.dbrow	medium	bingo grid reward selection, event1_grid1
-dbrow	6896	bingo_rs_7x7_row_2_col_5	general	configs/bingo.dbrow	medium	bingo grid reward selection, event1_grid1
-dbrow	6897	bingo_rs_7x7_row_2_col_6	general	configs/bingo.dbrow	medium	bingo grid reward selection, event1_grid1
-dbrow	6898	bingo_rs_7x7_row_3_col_0	general	configs/bingo.dbrow	medium	bingo grid reward selection, event1_grid1
-dbrow	6899	bingo_rs_7x7_row_3_col_1	general	configs/bingo.dbrow	medium	bingo grid reward selection, event1_grid1
-dbrow	6900	bingo_rs_7x7_row_3_col_2	general	configs/bingo.dbrow	medium	bingo grid reward selection, event1_grid1
-dbrow	6901	bingo_rs_7x7_row_3_col_3	general	configs/bingo.dbrow	medium	bingo grid reward selection, event1_grid1
-dbrow	6902	bingo_rs_7x7_row_3_col_4	general	configs/bingo.dbrow	medium	bingo grid reward selection, event1_grid1
-dbrow	6903	bingo_rs_7x7_row_3_col_5	general	configs/bingo.dbrow	medium	bingo grid reward selection, event1_grid1
-dbrow	6904	bingo_rs_7x7_row_3_col_6	general	configs/bingo.dbrow	medium	bingo grid reward selection, event1_grid1
-dbrow	6905	bingo_rs_7x7_row_4_col_0	general	configs/bingo.dbrow	medium	bingo grid reward selection, event1_grid1
-dbrow	6906	bingo_rs_7x7_row_4_col_1	general	configs/bingo.dbrow	medium	bingo grid reward selection, event1_grid1
-dbrow	6907	bingo_rs_7x7_row_4_col_2	general	configs/bingo.dbrow	medium	bingo grid reward selection, event1_grid1
-dbrow	6908	bingo_rs_7x7_row_4_col_3	general	configs/bingo.dbrow	medium	bingo grid reward selection, event1_grid1
-dbrow	6909	bingo_rs_7x7_row_4_col_4	general	configs/bingo.dbrow	medium	bingo grid reward selection, event1_grid1
-dbrow	6910	bingo_rs_7x7_row_4_col_5	general	configs/bingo.dbrow	medium	bingo grid reward selection, event1_grid1
-dbrow	6911	bingo_rs_7x7_row_4_col_6	general	configs/bingo.dbrow	medium	bingo grid reward selection, event1_grid1
+dbrow	16014	agility_shortcut_teleport_yanille_dungeon_monkeybars	seasonal	leagues.dbrow	medium	league map coordinate rows
+dbrow	16013	agility_shortcut_teleport_yanille_dungeon_pipe	seasonal	leagues.dbrow	medium	league map coordinate rows
+dbrow	16015	agility_shortcut_teleport_yanille_dungeon_rubble	seasonal	leagues.dbrow	medium	league map coordinate rows
+dbrow	16009	agility_shortcut_teleport_yanille_wall_climb	seasonal	leagues.dbrow	medium	league map coordinate rows
+dbrow	16011	agility_shortcut_teleport_yanille_wall_grapple	seasonal	leagues.dbrow	medium	league map coordinate rows
+dbrow	16010	agility_shortcut_teleport_yanille_wall_tunnel	seasonal	leagues.dbrow	medium	league map coordinate rows
+dbrow	16083	agility_shortcut_teleport_zul_andra_stepping_stone	seasonal	leagues.dbrow	medium	league map coordinate rows
+dbrow	6048	all_wall_crest_hotspot	skill_construction	poh_hotspots.dbrow	high	poh hotspot; single script folder
+dbrow	6074	altar_hotspot	skill_construction	poh_hotspots.dbrow	high	poh hotspot; single script folder
+dbrow	16930	amethyst_arrows	skill_fletching	arrow_fletching.dbrow	medium	arrow fletching table
+dbrow	6092	amulet_hotspot	skill_construction	poh_hotspots.dbrow	high	poh hotspot; single script folder
+dbrow	7007	annakarl_teleport	skill_magic	teleport_generic.dbrow	high	spell teleport; magic spell dbrow refs
+dbrow	7020	ape_atoll_dungeon_teleport	seasonal	leagues.dbrow	medium	league map coordinate rows
+dbrow	16274	ape_atoll_teleport	skill_magic	teleport_generic.dbrow	high	spell teleport; magic spell dbrow refs
+dbrow	6993	ardougne_teleport	skill_magic	teleport_generic.dbrow	high	spell teleport; magic spell dbrow refs
+dbrow	6030	armchair_hotspot	skill_construction	poh_hotspots.dbrow	high	poh hotspot; single script folder
+dbrow	6126	armour_case_box_hotspot	skill_construction	poh_hotspots.dbrow	high	poh hotspot; single script folder
+dbrow	6065	armour_trophy_hotspot	skill_construction	poh_hotspots.dbrow	high	poh hotspot; single script folder
+dbrow	16933	atlatl_dart	skill_fletching	arrow_fletching.dbrow	medium	arrow fletching table
+dbrow	6056	attack_stone_hotspot	skill_construction	poh_hotspots.dbrow	high	poh hotspot; single script folder
+dbrow	3612	bald	player	hair_styles.dbrow	medium	player hair style rows
+dbrow	15655	bank_al_kharid_teleport	seasonal	leagues.dbrow	medium	league map coordinate rows
+dbrow	15656	bank_alchemy_guild_teleport	seasonal	leagues.dbrow	medium	league map coordinate rows
+dbrow	16217	bank_aldarin_dock_teleport	seasonal	leagues.dbrow	medium	league map coordinate rows
+dbrow	15764	bank_aldarin_teleport	seasonal	leagues.dbrow	medium	league map coordinate rows
+dbrow	15657	bank_ancient_prison_teleport	seasonal	leagues.dbrow	medium	league map coordinate rows
+dbrow	15658	bank_ape_atoll_teleport	seasonal	leagues.dbrow	medium	league map coordinate rows
+dbrow	15659	bank_arceuus_teleport	seasonal	leagues.dbrow	medium	league map coordinate rows
+dbrow	13320	bank_ardougne_dock_teleport	seasonal	leagues.dbrow	medium	league map coordinate rows
+dbrow	15660	bank_ardougne_north_teleport	seasonal	leagues.dbrow	medium	league map coordinate rows
+dbrow	15661	bank_ardougne_south_teleport	seasonal	leagues.dbrow	medium	league map coordinate rows
+dbrow	15744	bank_auburnvale_teleport	seasonal	leagues.dbrow	medium	league map coordinate rows
+dbrow	15662	bank_barbarian_outpost_teleport	seasonal	leagues.dbrow	medium	league map coordinate rows
+dbrow	15663	bank_blast_furnace_teleport	seasonal	leagues.dbrow	medium	league map coordinate rows
+dbrow	15664	bank_blast_mine_teleport	seasonal	leagues.dbrow	medium	league map coordinate rows
+dbrow	15665	bank_burgh_de_rott_teleport	seasonal	leagues.dbrow	medium	league map coordinate rows
+dbrow	15666	bank_cam_torum_teleport	seasonal	leagues.dbrow	medium	league map coordinate rows
+dbrow	15667	bank_camdozaal_teleport	seasonal	leagues.dbrow	medium	league map coordinate rows
+dbrow	15668	bank_canifis_teleport	seasonal	leagues.dbrow	medium	league map coordinate rows
+dbrow	15669	bank_castle_wars_teleport	seasonal	leagues.dbrow	medium	league map coordinate rows
+dbrow	16206	bank_catherby_dock_teleport	seasonal	leagues.dbrow	medium	league map coordinate rows
+dbrow	15670	bank_catherby_teleport	seasonal	leagues.dbrow	medium	league map coordinate rows
+dbrow	15671	bank_chambers_of_xeric_teleport	seasonal	leagues.dbrow	medium	league map coordinate rows
+dbrow	15672	bank_charcoal_camp_teleport	seasonal	leagues.dbrow	medium	league map coordinate rows
+dbrow	15673	bank_chest_wreck_teleport	seasonal	leagues.dbrow	medium	league map coordinate rows
+dbrow	15674	bank_civitas_illa_fortis_east_teleport	seasonal	leagues.dbrow	medium	league map coordinate rows
+dbrow	15675	bank_civitas_illa_fortis_west_teleport	seasonal	leagues.dbrow	medium	league map coordinate rows
+dbrow	15676	bank_cooks_guild_teleport	seasonal	leagues.dbrow	medium	league map coordinate rows
+dbrow	15677	bank_corsair_cove_teleport	seasonal	leagues.dbrow	medium	league map coordinate rows
+dbrow	15678	bank_crafting_guild_teleport	seasonal	leagues.dbrow	medium	league map coordinate rows
+dbrow	15679	bank_darkmeyer_teleport	seasonal	leagues.dbrow	medium	league map coordinate rows
+dbrow	15680	bank_dorgesh_kaan_teleport	seasonal	leagues.dbrow	medium	league map coordinate rows
+dbrow	15681	bank_draynor_teleport	seasonal	leagues.dbrow	medium	league map coordinate rows
+dbrow	15682	bank_edgeville_teleport	seasonal	leagues.dbrow	medium	league map coordinate rows
+dbrow	15683	bank_emirs_arena_teleport	seasonal	leagues.dbrow	medium	league map coordinate rows
+dbrow	15684	bank_ent_dungeon_teleport	seasonal	leagues.dbrow	medium	league map coordinate rows
+dbrow	16212	bank_etceteria_dock_teleport	seasonal	leagues.dbrow	medium	league map coordinate rows
+dbrow	15685	bank_etceteria_teleport	seasonal	leagues.dbrow	medium	league map coordinate rows
+dbrow	15686	bank_falador_east_teleport	seasonal	leagues.dbrow	medium	league map coordinate rows
+dbrow	15687	bank_falador_west_teleport	seasonal	leagues.dbrow	medium	league map coordinate rows
+dbrow	15688	bank_farming_guild_teleport	seasonal	leagues.dbrow	medium	league map coordinate rows
+dbrow	15689	bank_ferox_enclave_teleport	seasonal	leagues.dbrow	medium	league map coordinate rows
+dbrow	15690	bank_fishing_guild_teleport	seasonal	leagues.dbrow	medium	league map coordinate rows
+dbrow	15691	bank_fortis_colosseum_teleport	seasonal	leagues.dbrow	medium	league map coordinate rows
+dbrow	15692	bank_fossil_island_teleport	seasonal	leagues.dbrow	medium	league map coordinate rows
+dbrow	15693	bank_gauntlet_teleport	seasonal	leagues.dbrow	medium	league map coordinate rows
+dbrow	15766	bank_giants_foundry_teleport	seasonal	leagues.dbrow	medium	league map coordinate rows
+dbrow	15694	bank_gnome_stronghold_north_teleport	seasonal	leagues.dbrow	medium	league map coordinate rows
+dbrow	15695	bank_gnome_stronghold_south_teleport	seasonal	leagues.dbrow	medium	league map coordinate rows
+dbrow	15696	bank_grand_exchange_teleport	seasonal	leagues.dbrow	medium	league map coordinate rows
+dbrow	15697	bank_guardians_of_the_rift_teleport	seasonal	leagues.dbrow	medium	league map coordinate rows
+dbrow	15698	bank_hallowed_sepulchre_teleport	seasonal	leagues.dbrow	medium	league map coordinate rows
+dbrow	15700	bank_hosidius_kitchen_teleport	seasonal	leagues.dbrow	medium	league map coordinate rows
+dbrow	15699	bank_hosidius_teleport	seasonal	leagues.dbrow	medium	league map coordinate rows
+dbrow	15765	bank_hueycoatl_teleport	seasonal	leagues.dbrow	medium	league map coordinate rows
+dbrow	15701	bank_hunter_guild_teleport	seasonal	leagues.dbrow	medium	league map coordinate rows
+dbrow	15702	bank_isle_of_souls_teleport	seasonal	leagues.dbrow	medium	league map coordinate rows
+dbrow	16213	bank_jatizso_dock_teleport	seasonal	leagues.dbrow	medium	league map coordinate rows
+dbrow	15703	bank_jatizso_teleport	seasonal	leagues.dbrow	medium	league map coordinate rows
+dbrow	15704	bank_keldagrim_teleport	seasonal	leagues.dbrow	medium	league map coordinate rows
+dbrow	15705	bank_kourend_castle_teleport	seasonal	leagues.dbrow	medium	league map coordinate rows
+dbrow	16215	bank_lands_end_dock_teleport	seasonal	leagues.dbrow	medium	league map coordinate rows
+dbrow	15706	bank_lands_end_teleport	seasonal	leagues.dbrow	medium	league map coordinate rows
+dbrow	15707	bank_legends_guild_teleport	seasonal	leagues.dbrow	medium	league map coordinate rows
+dbrow	15708	bank_lletya_teleport	seasonal	leagues.dbrow	medium	league map coordinate rows
+dbrow	15710	bank_lovakengj_mine_teleport	seasonal	leagues.dbrow	medium	league map coordinate rows
+dbrow	15709	bank_lovakengj_teleport	seasonal	leagues.dbrow	medium	league map coordinate rows
+dbrow	15711	bank_lumbridge_basement_teleport	seasonal	leagues.dbrow	medium	league map coordinate rows
+dbrow	15712	bank_lumbridge_castle_teleport	seasonal	leagues.dbrow	medium	league map coordinate rows
+dbrow	16211	bank_lunar_isle_dock_teleport	seasonal	leagues.dbrow	medium	league map coordinate rows
+dbrow	15713	bank_lunar_isle_teleport	seasonal	leagues.dbrow	medium	league map coordinate rows
+dbrow	15714	bank_mage_arena_teleport	seasonal	leagues.dbrow	medium	league map coordinate rows
+dbrow	15715	bank_mage_training_arena_teleport	seasonal	leagues.dbrow	medium	league map coordinate rows
+dbrow	15716	bank_mining_guild_teleport	seasonal	leagues.dbrow	medium	league map coordinate rows
+dbrow	15717	bank_mistrock_teleport	seasonal	leagues.dbrow	medium	league map coordinate rows
+dbrow	15718	bank_mor_ul_rek_teleport	seasonal	leagues.dbrow	medium	league map coordinate rows
+dbrow	15719	bank_mos_leharmless_teleport	seasonal	leagues.dbrow	medium	league map coordinate rows
+dbrow	15720	bank_motherlode_mine_teleport	seasonal	leagues.dbrow	medium	league map coordinate rows
+dbrow	15721	bank_mount_karuulm_teleport	seasonal	leagues.dbrow	medium	league map coordinate rows
+dbrow	15722	bank_myths_guild_teleport	seasonal	leagues.dbrow	medium	league map coordinate rows
+dbrow	15723	bank_nardah_teleport	seasonal	leagues.dbrow	medium	league map coordinate rows
+dbrow	16214	bank_neitiznot_dock_teleport	seasonal	leagues.dbrow	medium	league map coordinate rows
+dbrow	15724	bank_neitiznot_teleport	seasonal	leagues.dbrow	medium	league map coordinate rows
+dbrow	15767	bank_nemus_retreat_teleport	seasonal	leagues.dbrow	medium	league map coordinate rows
+dbrow	15725	bank_ourania_teleport	seasonal	leagues.dbrow	medium	league map coordinate rows
+dbrow	15726	bank_peer_the_seer_teleport	seasonal	leagues.dbrow	medium	league map coordinate rows
+dbrow	15727	bank_piscatoris_teleport	seasonal	leagues.dbrow	medium	league map coordinate rows
+dbrow	15728	bank_port_khazard_teleport	seasonal	leagues.dbrow	medium	league map coordinate rows
+dbrow	15729	bank_port_phasmatys_teleport	seasonal	leagues.dbrow	medium	league map coordinate rows
+dbrow	16216	bank_port_piscarilius_dock_teleport	seasonal	leagues.dbrow	medium	league map coordinate rows
+dbrow	15730	bank_port_piscarilius_teleport	seasonal	leagues.dbrow	medium	league map coordinate rows
+dbrow	16207	bank_port_sarim_dock_south_teleport	seasonal	leagues.dbrow	medium	league map coordinate rows
+dbrow	15731	bank_port_sarim_teleport	seasonal	leagues.dbrow	medium	league map coordinate rows
+dbrow	15732	bank_prifddinas_north_teleport	seasonal	leagues.dbrow	medium	league map coordinate rows
+dbrow	15733	bank_prifddinas_south_teleport	seasonal	leagues.dbrow	medium	league map coordinate rows
+dbrow	16218	bank_priffdinas_dock_teleport	seasonal	leagues.dbrow	medium	league map coordinate rows
+dbrow	15763	bank_quetzacalli_gorge_teleport	seasonal	leagues.dbrow	medium	league map coordinate rows
+dbrow	15734	bank_rionasta_teleport	seasonal	leagues.dbrow	medium	league map coordinate rows
+dbrow	15735	bank_rogues_den_teleport	seasonal	leagues.dbrow	medium	league map coordinate rows
+dbrow	15736	bank_saltpetre_mine_teleport	seasonal	leagues.dbrow	medium	league map coordinate rows
+dbrow	15737	bank_seers_village_teleport	seasonal	leagues.dbrow	medium	league map coordinate rows
+dbrow	15738	bank_shantay_pass_teleport	seasonal	leagues.dbrow	medium	league map coordinate rows
+dbrow	15739	bank_shayzien_teleport	seasonal	leagues.dbrow	medium	league map coordinate rows
+dbrow	15740	bank_shayzien_war_tent_teleport	seasonal	leagues.dbrow	medium	league map coordinate rows
+dbrow	15741	bank_shilo_village_teleport	seasonal	leagues.dbrow	medium	league map coordinate rows
+dbrow	15742	bank_sophanem_teleport	seasonal	leagues.dbrow	medium	league map coordinate rows
+dbrow	15743	bank_sulphur_mine_teleport	seasonal	leagues.dbrow	medium	league map coordinate rows
+dbrow	15745	bank_talteklan_teleport	seasonal	leagues.dbrow	medium	league map coordinate rows
+dbrow	15746	bank_tarns_lair_teleport	seasonal	leagues.dbrow	medium	league map coordinate rows
+dbrow	15747	bank_tombs_of_amascut_teleport	seasonal	leagues.dbrow	medium	league map coordinate rows
+dbrow	15748	bank_trahaearn_mine_teleport	seasonal	leagues.dbrow	medium	league map coordinate rows
+dbrow	15749	bank_trouble_brewing_teleport	seasonal	leagues.dbrow	medium	league map coordinate rows
+dbrow	15750	bank_tzhaar_city_teleport	seasonal	leagues.dbrow	medium	league map coordinate rows
+dbrow	15751	bank_unkah_teleport	seasonal	leagues.dbrow	medium	league map coordinate rows
+dbrow	15752	bank_varrock_east_teleport	seasonal	leagues.dbrow	medium	league map coordinate rows
+dbrow	15753	bank_varrock_west_teleport	seasonal	leagues.dbrow	medium	league map coordinate rows
+dbrow	15754	bank_ver_sinhaza_teleport	seasonal	leagues.dbrow	medium	league map coordinate rows
+dbrow	15755	bank_vinery_teleport	seasonal	leagues.dbrow	medium	league map coordinate rows
+dbrow	16209	bank_void_knights_outpost_dock_teleport	seasonal	leagues.dbrow	medium	league map coordinate rows
+dbrow	15756	bank_void_knights_outpost_teleport	seasonal	leagues.dbrow	medium	league map coordinate rows
+dbrow	15757	bank_volcanic_mine_teleport	seasonal	leagues.dbrow	medium	league map coordinate rows
+dbrow	15758	bank_warriors_guild_teleport	seasonal	leagues.dbrow	medium	league map coordinate rows
+dbrow	15759	bank_wintertodt_teleport	seasonal	leagues.dbrow	medium	league map coordinate rows
+dbrow	15760	bank_woodcutting_guild_teleport	seasonal	leagues.dbrow	medium	league map coordinate rows
+dbrow	15761	bank_yanille_teleport	seasonal	leagues.dbrow	medium	league map coordinate rows
+dbrow	15762	bank_zanaris_teleport	seasonal	leagues.dbrow	medium	league map coordinate rows
+dbrow	6148	bannerstand_hotspot	skill_construction	poh_hotspots.dbrow	high	poh hotspot; single script folder
+dbrow	16268	barbarian_outpost_teleport	seasonal	leagues.dbrow	medium	league map coordinate rows
+dbrow	6037	barrel_hotspot	skill_construction	poh_hotspots.dbrow	high	poh hotspot; single script folder
+dbrow	7013	battlefront_teleport	seasonal	leagues.dbrow	medium	league map coordinate rows
+dbrow	6050	bed_hotspot	skill_construction	poh_hotspots.dbrow	high	poh hotspot; single script folder
+dbrow	6049	bellpull_hotspot	skill_construction	poh_hotspots.dbrow	high	poh hotspot; single script folder
+dbrow	2439	bh_shop_data_abyssal_dagger_imbue_scroll	minigames/game_bountyhunter	bounty_hunter_shop.dbrow	high	bounty hunter shop data
+dbrow	2447	bh_shop_data_blighted_anglerfish	minigames/game_bountyhunter	bounty_hunter_shop.dbrow	high	bounty hunter shop data
+dbrow	2445	bh_shop_data_blighted_karambwan	minigames/game_bountyhunter	bounty_hunter_shop.dbrow	high	bounty hunter shop data
+dbrow	2446	bh_shop_data_blighted_mantaray	minigames/game_bountyhunter	bounty_hunter_shop.dbrow	high	bounty hunter shop data
+dbrow	2448	bh_shop_data_blighted_superrestore	minigames/game_bountyhunter	bounty_hunter_shop.dbrow	high	bounty hunter shop data
+dbrow	2436	bh_shop_data_brain_anchor_imbue_scroll	minigames/game_bountyhunter	bounty_hunter_shop.dbrow	high	bounty hunter shop data
+dbrow	2435	bh_shop_data_darkbow_imbue_scroll	minigames/game_bountyhunter	bounty_hunter_shop.dbrow	high	bounty hunter shop data
+dbrow	2438	bh_shop_data_dragon_longsword_imbue_scroll	minigames/game_bountyhunter	bounty_hunter_shop.dbrow	high	bounty hunter shop data
+dbrow	2437	bh_shop_data_dragon_mace_imbue_scroll	minigames/game_bountyhunter	bounty_hunter_shop.dbrow	high	bounty hunter shop data
+dbrow	2441	bh_shop_data_elder_maul_kit	minigames/game_bountyhunter	bounty_hunter_shop.dbrow	high	bounty hunter shop data
+dbrow	2443	bh_shop_data_elderchaos_robes_kit	minigames/game_bountyhunter	bounty_hunter_shop.dbrow	high	bounty hunter shop data
+dbrow	2449	bh_shop_data_emblem_1	minigames/game_bountyhunter	bounty_hunter_shop.dbrow	high	bounty hunter shop data
+dbrow	2450	bh_shop_data_emblem_2	minigames/game_bountyhunter	bounty_hunter_shop.dbrow	high	bounty hunter shop data
+dbrow	2451	bh_shop_data_emblem_3	minigames/game_bountyhunter	bounty_hunter_shop.dbrow	high	bounty hunter shop data
+dbrow	2452	bh_shop_data_emblem_4	minigames/game_bountyhunter	bounty_hunter_shop.dbrow	high	bounty hunter shop data
+dbrow	2453	bh_shop_data_emblem_5	minigames/game_bountyhunter	bounty_hunter_shop.dbrow	high	bounty hunter shop data
+dbrow	2454	bh_shop_data_emblem_6	minigames/game_bountyhunter	bounty_hunter_shop.dbrow	high	bounty hunter shop data
+dbrow	2455	bh_shop_data_emblem_7	minigames/game_bountyhunter	bounty_hunter_shop.dbrow	high	bounty hunter shop data
+dbrow	2456	bh_shop_data_emblem_8	minigames/game_bountyhunter	bounty_hunter_shop.dbrow	high	bounty hunter shop data
+dbrow	2457	bh_shop_data_emblem_9	minigames/game_bountyhunter	bounty_hunter_shop.dbrow	high	bounty hunter shop data
+dbrow	2458	bh_shop_data_emblem_10	minigames/game_bountyhunter	bounty_hunter_shop.dbrow	high	bounty hunter shop data
+dbrow	2442	bh_shop_data_heavy_ballista_kit	minigames/game_bountyhunter	bounty_hunter_shop.dbrow	high	bounty hunter shop data
+dbrow	2423	bh_shop_data_morrigans_coif	minigames/game_bountyhunter	bounty_hunter_shop.dbrow	high	bounty hunter shop data
+dbrow	2433	bh_shop_data_morrigans_javelin	minigames/game_bountyhunter	bounty_hunter_shop.dbrow	high	bounty hunter shop data
+dbrow	2424	bh_shop_data_morrigans_leather_body	minigames/game_bountyhunter	bounty_hunter_shop.dbrow	high	bounty hunter shop data
+dbrow	2425	bh_shop_data_morrigans_leather_chaps	minigames/game_bountyhunter	bounty_hunter_shop.dbrow	high	bounty hunter shop data
+dbrow	2432	bh_shop_data_morrigans_thrownaxe	minigames/game_bountyhunter	bounty_hunter_shop.dbrow	high	bounty hunter shop data
+dbrow	2440	bh_shop_data_ornament_kit	minigames/game_bountyhunter	bounty_hunter_shop.dbrow	high	bounty hunter shop data
+dbrow	2420	bh_shop_data_statius_full_helm	minigames/game_bountyhunter	bounty_hunter_shop.dbrow	high	bounty hunter shop data
+dbrow	2421	bh_shop_data_statius_platebody	minigames/game_bountyhunter	bounty_hunter_shop.dbrow	high	bounty hunter shop data
+dbrow	2422	bh_shop_data_statius_platelegs	minigames/game_bountyhunter	bounty_hunter_shop.dbrow	high	bounty hunter shop data
+dbrow	2431	bh_shop_data_statius_warhammer	minigames/game_bountyhunter	bounty_hunter_shop.dbrow	high	bounty hunter shop data
+dbrow	2444	bh_shop_data_target_teleport_scroll	minigames/game_bountyhunter	bounty_hunter_shop.dbrow	high	bounty hunter shop data
+dbrow	2418	bh_shop_data_vestas_chainbody	minigames/game_bountyhunter	bounty_hunter_shop.dbrow	high	bounty hunter shop data
+dbrow	2430	bh_shop_data_vestas_longsword	minigames/game_bountyhunter	bounty_hunter_shop.dbrow	high	bounty hunter shop data
+dbrow	2419	bh_shop_data_vestas_plateskirt	minigames/game_bountyhunter	bounty_hunter_shop.dbrow	high	bounty hunter shop data
+dbrow	2429	bh_shop_data_vestas_spear	minigames/game_bountyhunter	bounty_hunter_shop.dbrow	high	bounty hunter shop data
+dbrow	2459	bh_shop_data_xp_attack	minigames/game_bountyhunter	bounty_hunter_shop.dbrow	high	bounty hunter shop data
+dbrow	2461	bh_shop_data_xp_defence	minigames/game_bountyhunter	bounty_hunter_shop.dbrow	high	bounty hunter shop data
+dbrow	2462	bh_shop_data_xp_hitpoints	minigames/game_bountyhunter	bounty_hunter_shop.dbrow	high	bounty hunter shop data
+dbrow	2463	bh_shop_data_xp_magic	minigames/game_bountyhunter	bounty_hunter_shop.dbrow	high	bounty hunter shop data
+dbrow	2465	bh_shop_data_xp_prayer	minigames/game_bountyhunter	bounty_hunter_shop.dbrow	high	bounty hunter shop data
+dbrow	2464	bh_shop_data_xp_ranged	minigames/game_bountyhunter	bounty_hunter_shop.dbrow	high	bounty hunter shop data
+dbrow	2460	bh_shop_data_xp_strength	minigames/game_bountyhunter	bounty_hunter_shop.dbrow	high	bounty hunter shop data
+dbrow	2426	bh_shop_data_zuriels_hood	minigames/game_bountyhunter	bounty_hunter_shop.dbrow	high	bounty hunter shop data
+dbrow	2428	bh_shop_data_zuriels_robe_bottom	minigames/game_bountyhunter	bounty_hunter_shop.dbrow	high	bounty hunter shop data
+dbrow	2427	bh_shop_data_zuriels_robe_top	minigames/game_bountyhunter	bounty_hunter_shop.dbrow	high	bounty hunter shop data
+dbrow	2434	bh_shop_data_zuriels_staff	minigames/game_bountyhunter	bounty_hunter_shop.dbrow	high	bounty hunter shop data
+dbrow	6870	bingo_rs_7x7_col_0	general	bingo.dbrow	medium	bingo grid reward selection, event1_grid1
+dbrow	6871	bingo_rs_7x7_col_1	general	bingo.dbrow	medium	bingo grid reward selection, event1_grid1
+dbrow	6872	bingo_rs_7x7_col_2	general	bingo.dbrow	medium	bingo grid reward selection, event1_grid1
+dbrow	6873	bingo_rs_7x7_col_3	general	bingo.dbrow	medium	bingo grid reward selection, event1_grid1
+dbrow	6874	bingo_rs_7x7_col_4	general	bingo.dbrow	medium	bingo grid reward selection, event1_grid1
+dbrow	6875	bingo_rs_7x7_col_5	general	bingo.dbrow	medium	bingo grid reward selection, event1_grid1
+dbrow	6876	bingo_rs_7x7_col_6	general	bingo.dbrow	medium	bingo grid reward selection, event1_grid1
+dbrow	6863	bingo_rs_7x7_row_0	general	bingo.dbrow	medium	bingo grid reward selection, event1_grid1
+dbrow	6864	bingo_rs_7x7_row_1	general	bingo.dbrow	medium	bingo grid reward selection, event1_grid1
+dbrow	6865	bingo_rs_7x7_row_2	general	bingo.dbrow	medium	bingo grid reward selection, event1_grid1
+dbrow	6866	bingo_rs_7x7_row_3	general	bingo.dbrow	medium	bingo grid reward selection, event1_grid1
+dbrow	6867	bingo_rs_7x7_row_4	general	bingo.dbrow	medium	bingo grid reward selection, event1_grid1
+dbrow	6868	bingo_rs_7x7_row_5	general	bingo.dbrow	medium	bingo grid reward selection, event1_grid1
+dbrow	6869	bingo_rs_7x7_row_6	general	bingo.dbrow	medium	bingo grid reward selection, event1_grid1
+dbrow	6877	bingo_rs_7x7_row_0_col_0	general	bingo.dbrow	medium	bingo grid reward selection, event1_grid1
+dbrow	6878	bingo_rs_7x7_row_0_col_1	general	bingo.dbrow	medium	bingo grid reward selection, event1_grid1
+dbrow	6879	bingo_rs_7x7_row_0_col_2	general	bingo.dbrow	medium	bingo grid reward selection, event1_grid1
+dbrow	6880	bingo_rs_7x7_row_0_col_3	general	bingo.dbrow	medium	bingo grid reward selection, event1_grid1
+dbrow	6881	bingo_rs_7x7_row_0_col_4	general	bingo.dbrow	medium	bingo grid reward selection, event1_grid1
+dbrow	6882	bingo_rs_7x7_row_0_col_5	general	bingo.dbrow	medium	bingo grid reward selection, event1_grid1
+dbrow	6883	bingo_rs_7x7_row_0_col_6	general	bingo.dbrow	medium	bingo grid reward selection, event1_grid1
+dbrow	6884	bingo_rs_7x7_row_1_col_0	general	bingo.dbrow	medium	bingo grid reward selection, event1_grid1
+dbrow	6885	bingo_rs_7x7_row_1_col_1	general	bingo.dbrow	medium	bingo grid reward selection, event1_grid1
+dbrow	6886	bingo_rs_7x7_row_1_col_2	general	bingo.dbrow	medium	bingo grid reward selection, event1_grid1
+dbrow	6887	bingo_rs_7x7_row_1_col_3	general	bingo.dbrow	medium	bingo grid reward selection, event1_grid1
+dbrow	6888	bingo_rs_7x7_row_1_col_4	general	bingo.dbrow	medium	bingo grid reward selection, event1_grid1
+dbrow	6889	bingo_rs_7x7_row_1_col_5	general	bingo.dbrow	medium	bingo grid reward selection, event1_grid1
+dbrow	6890	bingo_rs_7x7_row_1_col_6	general	bingo.dbrow	medium	bingo grid reward selection, event1_grid1
+dbrow	6891	bingo_rs_7x7_row_2_col_0	general	bingo.dbrow	medium	bingo grid reward selection, event1_grid1
+dbrow	6892	bingo_rs_7x7_row_2_col_1	general	bingo.dbrow	medium	bingo grid reward selection, event1_grid1
+dbrow	6893	bingo_rs_7x7_row_2_col_2	general	bingo.dbrow	medium	bingo grid reward selection, event1_grid1
+dbrow	6894	bingo_rs_7x7_row_2_col_3	general	bingo.dbrow	medium	bingo grid reward selection, event1_grid1
+dbrow	6895	bingo_rs_7x7_row_2_col_4	general	bingo.dbrow	medium	bingo grid reward selection, event1_grid1
+dbrow	6896	bingo_rs_7x7_row_2_col_5	general	bingo.dbrow	medium	bingo grid reward selection, event1_grid1
+dbrow	6897	bingo_rs_7x7_row_2_col_6	general	bingo.dbrow	medium	bingo grid reward selection, event1_grid1
+dbrow	6898	bingo_rs_7x7_row_3_col_0	general	bingo.dbrow	medium	bingo grid reward selection, event1_grid1
+dbrow	6899	bingo_rs_7x7_row_3_col_1	general	bingo.dbrow	medium	bingo grid reward selection, event1_grid1
+dbrow	6900	bingo_rs_7x7_row_3_col_2	general	bingo.dbrow	medium	bingo grid reward selection, event1_grid1
+dbrow	6901	bingo_rs_7x7_row_3_col_3	general	bingo.dbrow	medium	bingo grid reward selection, event1_grid1
+dbrow	6902	bingo_rs_7x7_row_3_col_4	general	bingo.dbrow	medium	bingo grid reward selection, event1_grid1
+dbrow	6903	bingo_rs_7x7_row_3_col_5	general	bingo.dbrow	medium	bingo grid reward selection, event1_grid1
+dbrow	6904	bingo_rs_7x7_row_3_col_6	general	bingo.dbrow	medium	bingo grid reward selection, event1_grid1
+dbrow	6905	bingo_rs_7x7_row_4_col_0	general	bingo.dbrow	medium	bingo grid reward selection, event1_grid1
+dbrow	6906	bingo_rs_7x7_row_4_col_1	general	bingo.dbrow	medium	bingo grid reward selection, event1_grid1
+dbrow	6907	bingo_rs_7x7_row_4_col_2	general	bingo.dbrow	medium	bingo grid reward selection, event1_grid1
+dbrow	6908	bingo_rs_7x7_row_4_col_3	general	bingo.dbrow	medium	bingo grid reward selection, event1_grid1
+dbrow	6909	bingo_rs_7x7_row_4_col_4	general	bingo.dbrow	medium	bingo grid reward selection, event1_grid1
+dbrow	6910	bingo_rs_7x7_row_4_col_5	general	bingo.dbrow	medium	bingo grid reward selection, event1_grid1
+dbrow	6911	bingo_rs_7x7_row_4_col_6	general	bingo.dbrow	medium	bingo grid reward selection, event1_grid1

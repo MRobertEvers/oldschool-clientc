@@ -1,50 +1,50 @@
 type	id	name	home_folder	home_file	confidence	reason
-loc	47737	wallkit_lassar07_cave01_shadow	areas/area_lassar_undercity	configs/lassar_undercity.loc	medium	stem lassar; placed lassar undercity
-loc	47671	wallkit_lassar07_cave01_upper01	areas/area_lassar_undercity	configs/lassar_undercity.loc	medium	stem lassar; placed lassar undercity
-loc	47672	wallkit_lassar07_cave01_upper01_light01	areas/area_lassar_undercity	configs/lassar_undercity.loc	medium	stem lassar; placed lassar undercity
-loc	47740	wallkit_lassar07_cave01_upper01_light01_shadow	areas/area_lassar_undercity	configs/lassar_undercity.loc	medium	stem lassar; placed lassar undercity
-loc	47739	wallkit_lassar07_cave01_upper01_shadow	areas/area_lassar_undercity	configs/lassar_undercity.loc	medium	stem lassar; placed lassar undercity
-loc	47738	wallkit_lassar07_cave02_shadow	areas/area_lassar_undercity	configs/lassar_undercity.loc	medium	stem lassar; placed lassar undercity
-loc	47623	wallkit_lassar08_combo01	areas/area_lassar_undercity	configs/lassar_undercity.loc	medium	stem lassar; placed lassar undercity
-loc	47624	wallkit_lassar08_combo01_m	areas/area_lassar_undercity	configs/lassar_undercity.loc	medium	stem lassar; placed lassar undercity
-loc	47691	wallkit_lassar08_combo01_m_shadow	areas/area_lassar_undercity	configs/lassar_undercity.loc	medium	stem lassar; placed lassar undercity
-loc	47690	wallkit_lassar08_combo01_shadow	areas/area_lassar_undercity	configs/lassar_undercity.loc	medium	stem lassar; placed lassar undercity
-loc	47618	wallkit_lassar08_fence01	areas/area_lassar_undercity	configs/lassar_undercity.loc	medium	stem lassar; placed lassar undercity
-loc	47685	wallkit_lassar08_fence01_shadow	areas/area_lassar_undercity	configs/lassar_undercity.loc	medium	stem lassar; placed lassar undercity
-loc	47619	wallkit_lassar08_support01	areas/area_lassar_undercity	configs/lassar_undercity.loc	medium	stem lassar; placed lassar undercity
-loc	47620	wallkit_lassar08_support02	areas/area_lassar_undercity	configs/lassar_undercity.loc	medium	stem lassar; placed lassar undercity
-loc	47686	wallkit_lassar08_support01_shadow	areas/area_lassar_undercity	configs/lassar_undercity.loc	medium	stem lassar; placed lassar undercity
-loc	47687	wallkit_lassar08_support02_shadow	areas/area_lassar_undercity	configs/lassar_undercity.loc	medium	stem lassar; placed lassar undercity
-loc	47655	wallkit_lassar_fence01	areas/area_lassar_undercity	configs/lassar_undercity.loc	medium	stem lassar; placed lassar undercity
-loc	47656	wallkit_lassar_fence01_end01	areas/area_lassar_undercity	configs/lassar_undercity.loc	medium	stem lassar; placed lassar undercity
-loc	44183	wallkit_mastaba01_corner01	areas/area_desert	configs/desert.loc	high	stem mastaba; placed area_desert high
-loc	46782	wallkit_mastaba01_corner01_oasis	areas/area_desert	configs/desert.loc	high	stem mastaba; placed area_desert high
-loc	44177	wallkit_mastaba01_damaged02	areas/area_desert	configs/desert.loc	high	stem mastaba; placed area_desert high
-loc	44178	wallkit_mastaba01_damaged03	areas/area_desert	configs/desert.loc	high	stem mastaba; placed area_desert high
-loc	44179	wallkit_mastaba01_damaged04	areas/area_desert	configs/desert.loc	high	stem mastaba; placed area_desert high
-loc	46776	wallkit_mastaba01_damaged02_oasis	areas/area_desert	configs/desert.loc	high	stem mastaba; placed area_desert high
-loc	46777	wallkit_mastaba01_damaged03_oasis	areas/area_desert	configs/desert.loc	high	stem mastaba; placed area_desert high
-loc	46778	wallkit_mastaba01_damaged04_oasis	areas/area_desert	configs/desert.loc	high	stem mastaba; placed area_desert high
-loc	44175	wallkit_mastaba01_default02	areas/area_desert	configs/desert.loc	high	stem mastaba; placed area_desert high
-loc	44184	wallkit_mastaba01_doorway01	areas/area_desert	configs/desert.loc	high	stem mastaba; placed area_desert high
-loc	46783	wallkit_mastaba01_doorway01_oasis	areas/area_desert	configs/desert.loc	high	stem mastaba; placed area_desert high
-loc	44180	wallkit_mastaba01_roof01	areas/area_desert	configs/desert.loc	high	stem mastaba; placed area_desert high
-loc	44181	wallkit_mastaba01_roof02	areas/area_desert	configs/desert.loc	high	stem mastaba; placed area_desert high
-loc	44182	wallkit_mastaba01_roof03	areas/area_desert	configs/desert.loc	high	stem mastaba; placed area_desert high
-loc	46779	wallkit_mastaba01_roof01_oasis	areas/area_desert	configs/desert.loc	high	stem mastaba; placed area_desert high
-loc	44185	wallkit_mastaba01_wall01	areas/area_desert	configs/desert.loc	high	stem mastaba; placed area_desert high
-loc	46784	wallkit_mastaba01_wall01_oasis	areas/area_desert	configs/desert.loc	high	stem mastaba; placed area_desert high
-loc	44187	wallkit_mastaba02_corner01	areas/area_desert	configs/desert.loc	high	stem mastaba; placed area_desert high
-loc	44186	wallkit_mastaba02_damaged01	areas/area_desert	configs/desert.loc	high	stem mastaba; placed area_desert high
-loc	44189	wallkit_mastaba02_roof02	areas/area_desert	configs/desert.loc	high	stem mastaba; placed area_desert high
-loc	46791	wallkit_mastaba_debris01_oasis	areas/area_desert	configs/desert.loc	high	stem mastaba; placed area_desert high
-loc	46792	wallkit_mastaba_debris02_oasis	areas/area_desert	configs/desert.loc	high	stem mastaba; placed area_desert high
-loc	54854	wallkit_mistrock01_lvl0	areas/area_varlamore	configs/varlamore.loc	medium	mistrock wallkit; placed varlamore
-loc	54856	wallkit_mistrock01_post01	areas/area_varlamore	configs/varlamore.loc	medium	mistrock wallkit; placed varlamore
-loc	54857	wallkit_mistrock01_post02	areas/area_varlamore	configs/varlamore.loc	medium	mistrock wallkit; placed varlamore
-loc	54855	wallkit_mistrock01_window01	areas/area_varlamore	configs/varlamore.loc	medium	mistrock wallkit; placed varlamore
-loc	54858	wallkit_mistrock02_default01	areas/area_varlamore	configs/varlamore.loc	medium	mistrock wallkit; placed varlamore
-loc	54859	wallkit_mistrock02_window01	areas/area_varlamore	configs/varlamore.loc	medium	mistrock wallkit; placed varlamore
+loc	47737	wallkit_lassar07_cave01_shadow	areas/area_lassar_undercity	lassar_undercity.loc	medium	stem lassar; placed lassar undercity
+loc	47671	wallkit_lassar07_cave01_upper01	areas/area_lassar_undercity	lassar_undercity.loc	medium	stem lassar; placed lassar undercity
+loc	47672	wallkit_lassar07_cave01_upper01_light01	areas/area_lassar_undercity	lassar_undercity.loc	medium	stem lassar; placed lassar undercity
+loc	47740	wallkit_lassar07_cave01_upper01_light01_shadow	areas/area_lassar_undercity	lassar_undercity.loc	medium	stem lassar; placed lassar undercity
+loc	47739	wallkit_lassar07_cave01_upper01_shadow	areas/area_lassar_undercity	lassar_undercity.loc	medium	stem lassar; placed lassar undercity
+loc	47738	wallkit_lassar07_cave02_shadow	areas/area_lassar_undercity	lassar_undercity.loc	medium	stem lassar; placed lassar undercity
+loc	47623	wallkit_lassar08_combo01	areas/area_lassar_undercity	lassar_undercity.loc	medium	stem lassar; placed lassar undercity
+loc	47624	wallkit_lassar08_combo01_m	areas/area_lassar_undercity	lassar_undercity.loc	medium	stem lassar; placed lassar undercity
+loc	47691	wallkit_lassar08_combo01_m_shadow	areas/area_lassar_undercity	lassar_undercity.loc	medium	stem lassar; placed lassar undercity
+loc	47690	wallkit_lassar08_combo01_shadow	areas/area_lassar_undercity	lassar_undercity.loc	medium	stem lassar; placed lassar undercity
+loc	47618	wallkit_lassar08_fence01	areas/area_lassar_undercity	lassar_undercity.loc	medium	stem lassar; placed lassar undercity
+loc	47685	wallkit_lassar08_fence01_shadow	areas/area_lassar_undercity	lassar_undercity.loc	medium	stem lassar; placed lassar undercity
+loc	47619	wallkit_lassar08_support01	areas/area_lassar_undercity	lassar_undercity.loc	medium	stem lassar; placed lassar undercity
+loc	47620	wallkit_lassar08_support02	areas/area_lassar_undercity	lassar_undercity.loc	medium	stem lassar; placed lassar undercity
+loc	47686	wallkit_lassar08_support01_shadow	areas/area_lassar_undercity	lassar_undercity.loc	medium	stem lassar; placed lassar undercity
+loc	47687	wallkit_lassar08_support02_shadow	areas/area_lassar_undercity	lassar_undercity.loc	medium	stem lassar; placed lassar undercity
+loc	47655	wallkit_lassar_fence01	areas/area_lassar_undercity	lassar_undercity.loc	medium	stem lassar; placed lassar undercity
+loc	47656	wallkit_lassar_fence01_end01	areas/area_lassar_undercity	lassar_undercity.loc	medium	stem lassar; placed lassar undercity
+loc	44183	wallkit_mastaba01_corner01	areas/area_desert	desert.loc	high	stem mastaba; placed area_desert high
+loc	46782	wallkit_mastaba01_corner01_oasis	areas/area_desert	desert.loc	high	stem mastaba; placed area_desert high
+loc	44177	wallkit_mastaba01_damaged02	areas/area_desert	desert.loc	high	stem mastaba; placed area_desert high
+loc	44178	wallkit_mastaba01_damaged03	areas/area_desert	desert.loc	high	stem mastaba; placed area_desert high
+loc	44179	wallkit_mastaba01_damaged04	areas/area_desert	desert.loc	high	stem mastaba; placed area_desert high
+loc	46776	wallkit_mastaba01_damaged02_oasis	areas/area_desert	desert.loc	high	stem mastaba; placed area_desert high
+loc	46777	wallkit_mastaba01_damaged03_oasis	areas/area_desert	desert.loc	high	stem mastaba; placed area_desert high
+loc	46778	wallkit_mastaba01_damaged04_oasis	areas/area_desert	desert.loc	high	stem mastaba; placed area_desert high
+loc	44175	wallkit_mastaba01_default02	areas/area_desert	desert.loc	high	stem mastaba; placed area_desert high
+loc	44184	wallkit_mastaba01_doorway01	areas/area_desert	desert.loc	high	stem mastaba; placed area_desert high
+loc	46783	wallkit_mastaba01_doorway01_oasis	areas/area_desert	desert.loc	high	stem mastaba; placed area_desert high
+loc	44180	wallkit_mastaba01_roof01	areas/area_desert	desert.loc	high	stem mastaba; placed area_desert high
+loc	44181	wallkit_mastaba01_roof02	areas/area_desert	desert.loc	high	stem mastaba; placed area_desert high
+loc	44182	wallkit_mastaba01_roof03	areas/area_desert	desert.loc	high	stem mastaba; placed area_desert high
+loc	46779	wallkit_mastaba01_roof01_oasis	areas/area_desert	desert.loc	high	stem mastaba; placed area_desert high
+loc	44185	wallkit_mastaba01_wall01	areas/area_desert	desert.loc	high	stem mastaba; placed area_desert high
+loc	46784	wallkit_mastaba01_wall01_oasis	areas/area_desert	desert.loc	high	stem mastaba; placed area_desert high
+loc	44187	wallkit_mastaba02_corner01	areas/area_desert	desert.loc	high	stem mastaba; placed area_desert high
+loc	44186	wallkit_mastaba02_damaged01	areas/area_desert	desert.loc	high	stem mastaba; placed area_desert high
+loc	44189	wallkit_mastaba02_roof02	areas/area_desert	desert.loc	high	stem mastaba; placed area_desert high
+loc	46791	wallkit_mastaba_debris01_oasis	areas/area_desert	desert.loc	high	stem mastaba; placed area_desert high
+loc	46792	wallkit_mastaba_debris02_oasis	areas/area_desert	desert.loc	high	stem mastaba; placed area_desert high
+loc	54854	wallkit_mistrock01_lvl0	areas/area_varlamore	varlamore.loc	medium	mistrock wallkit; placed varlamore
+loc	54856	wallkit_mistrock01_post01	areas/area_varlamore	varlamore.loc	medium	mistrock wallkit; placed varlamore
+loc	54857	wallkit_mistrock01_post02	areas/area_varlamore	varlamore.loc	medium	mistrock wallkit; placed varlamore
+loc	54855	wallkit_mistrock01_window01	areas/area_varlamore	varlamore.loc	medium	mistrock wallkit; placed varlamore
+loc	54858	wallkit_mistrock02_default01	areas/area_varlamore	varlamore.loc	medium	mistrock wallkit; placed varlamore
+loc	54859	wallkit_mistrock02_window01	areas/area_varlamore	varlamore.loc	medium	mistrock wallkit; placed varlamore
 loc	47290	wallkit_museum01_default01	stay	-	high	no area or quest evidence
 loc	47291	wallkit_museum01_default01_dark01	stay	-	high	no area or quest evidence
 loc	47297	wallkit_museum01_plain01_black01_middle	stay	-	high	no area or quest evidence
@@ -62,171 +62,171 @@ loc	47309	wallkit_museum01_transition02_black02_left	stay	-	high	no area or ques
 loc	47310	wallkit_museum01_transition02_black02_right	stay	-	high	no area or quest evidence
 loc	47301	wallkit_museum01_upper01	stay	-	high	no area or quest evidence
 loc	47302	wallkit_museum01_upper01_dark01	stay	-	high	no area or quest evidence
-loc	51663	wallkit_palisade01_default01	areas/area_varlamore	configs/varlamore.loc	medium	palisade wallkit; placed varlamore
-loc	51668	wallkit_palisade01_default04	areas/area_varlamore	configs/varlamore.loc	medium	palisade wallkit; placed varlamore
-loc	51672	wallkit_palisade01_tall01	areas/area_varlamore	configs/varlamore.loc	medium	palisade wallkit; placed varlamore
-loc	57002	wallkit_palisade02_default01	areas/area_varlamore	configs/varlamore.loc	medium	palisade wallkit; placed varlamore
-loc	57005	wallkit_palisade02_default03	areas/area_varlamore	configs/varlamore.loc	medium	palisade wallkit; placed varlamore
-loc	57007	wallkit_palisade02_default04	areas/area_varlamore	configs/varlamore.loc	medium	palisade wallkit; placed varlamore
-loc	57008	wallkit_palisade02_default05	areas/area_varlamore	configs/varlamore.loc	medium	palisade wallkit; placed varlamore
-loc	57009	wallkit_palisade02_default05_m	areas/area_varlamore	configs/varlamore.loc	medium	palisade wallkit; placed varlamore
-loc	57500	wallkit_piercing_tree01_back01	areas/area_tlati	configs/tlati.loc	medium	piercing tree wallkit; placed area_tlati
-loc	57501	wallkit_piercing_tree01_back02	areas/area_tlati	configs/tlati.loc	medium	piercing tree wallkit; placed area_tlati
-loc	57495	wallkit_piercing_tree01_default01	areas/area_tlati	configs/tlati.loc	medium	piercing tree wallkit; placed area_tlati
-loc	57497	wallkit_piercing_tree01_entrance01	areas/area_tlati	configs/tlati.loc	medium	piercing tree wallkit; placed area_tlati
-loc	57499	wallkit_piercing_tree01_entrance02	areas/area_tlati	configs/tlati.loc	medium	piercing tree wallkit; placed area_tlati
-loc	57498	wallkit_piercing_tree01_entrance01_1x2	areas/area_tlati	configs/tlati.loc	medium	piercing tree wallkit; placed area_tlati
-loc	57504	wallkit_piercing_tree02_branch01	areas/area_tlati	configs/tlati.loc	medium	piercing tree wallkit; placed area_tlati
-loc	57502	wallkit_piercing_tree02_default02	areas/area_tlati	configs/tlati.loc	medium	piercing tree wallkit; placed area_tlati
-loc	57503	wallkit_piercing_tree02_default01	areas/area_tlati	configs/tlati.loc	medium	piercing tree wallkit; placed area_tlati
-loc	55324	wallkit_quetzacali01_lvl0	areas/area_varlamore	configs/varlamore.loc	medium	quetzacali wallkit; placed varlamore
-loc	55326	wallkit_quetzacali01_post01	areas/area_varlamore	configs/varlamore.loc	medium	quetzacali wallkit; placed varlamore
-loc	55327	wallkit_quetzacali01_post02	areas/area_varlamore	configs/varlamore.loc	medium	quetzacali wallkit; placed varlamore
-loc	55325	wallkit_quetzacali01_window01	areas/area_varlamore	configs/varlamore.loc	medium	quetzacali wallkit; placed varlamore
-loc	55328	wallkit_quetzacali02_default01	areas/area_varlamore	configs/varlamore.loc	medium	quetzacali wallkit; placed varlamore
-loc	55329	wallkit_quetzacali02_window01	areas/area_varlamore	configs/varlamore.loc	medium	quetzacali wallkit; placed varlamore
-loc	55313	wallkit_quetzacalli01_battlement01	areas/area_varlamore	configs/varlamore.loc	medium	quetzacali wallkit; placed varlamore
-loc	55312	wallkit_quetzacalli01_default01	areas/area_varlamore	configs/varlamore.loc	medium	quetzacali wallkit; placed varlamore
+loc	51663	wallkit_palisade01_default01	areas/area_varlamore	varlamore.loc	medium	palisade wallkit; placed varlamore
+loc	51668	wallkit_palisade01_default04	areas/area_varlamore	varlamore.loc	medium	palisade wallkit; placed varlamore
+loc	51672	wallkit_palisade01_tall01	areas/area_varlamore	varlamore.loc	medium	palisade wallkit; placed varlamore
+loc	57002	wallkit_palisade02_default01	areas/area_varlamore	varlamore.loc	medium	palisade wallkit; placed varlamore
+loc	57005	wallkit_palisade02_default03	areas/area_varlamore	varlamore.loc	medium	palisade wallkit; placed varlamore
+loc	57007	wallkit_palisade02_default04	areas/area_varlamore	varlamore.loc	medium	palisade wallkit; placed varlamore
+loc	57008	wallkit_palisade02_default05	areas/area_varlamore	varlamore.loc	medium	palisade wallkit; placed varlamore
+loc	57009	wallkit_palisade02_default05_m	areas/area_varlamore	varlamore.loc	medium	palisade wallkit; placed varlamore
+loc	57500	wallkit_piercing_tree01_back01	areas/area_tlati	tlati.loc	medium	piercing tree wallkit; placed area_tlati
+loc	57501	wallkit_piercing_tree01_back02	areas/area_tlati	tlati.loc	medium	piercing tree wallkit; placed area_tlati
+loc	57495	wallkit_piercing_tree01_default01	areas/area_tlati	tlati.loc	medium	piercing tree wallkit; placed area_tlati
+loc	57497	wallkit_piercing_tree01_entrance01	areas/area_tlati	tlati.loc	medium	piercing tree wallkit; placed area_tlati
+loc	57499	wallkit_piercing_tree01_entrance02	areas/area_tlati	tlati.loc	medium	piercing tree wallkit; placed area_tlati
+loc	57498	wallkit_piercing_tree01_entrance01_1x2	areas/area_tlati	tlati.loc	medium	piercing tree wallkit; placed area_tlati
+loc	57504	wallkit_piercing_tree02_branch01	areas/area_tlati	tlati.loc	medium	piercing tree wallkit; placed area_tlati
+loc	57502	wallkit_piercing_tree02_default02	areas/area_tlati	tlati.loc	medium	piercing tree wallkit; placed area_tlati
+loc	57503	wallkit_piercing_tree02_default01	areas/area_tlati	tlati.loc	medium	piercing tree wallkit; placed area_tlati
+loc	55324	wallkit_quetzacali01_lvl0	areas/area_varlamore	varlamore.loc	medium	quetzacali wallkit; placed varlamore
+loc	55326	wallkit_quetzacali01_post01	areas/area_varlamore	varlamore.loc	medium	quetzacali wallkit; placed varlamore
+loc	55327	wallkit_quetzacali01_post02	areas/area_varlamore	varlamore.loc	medium	quetzacali wallkit; placed varlamore
+loc	55325	wallkit_quetzacali01_window01	areas/area_varlamore	varlamore.loc	medium	quetzacali wallkit; placed varlamore
+loc	55328	wallkit_quetzacali02_default01	areas/area_varlamore	varlamore.loc	medium	quetzacali wallkit; placed varlamore
+loc	55329	wallkit_quetzacali02_window01	areas/area_varlamore	varlamore.loc	medium	quetzacali wallkit; placed varlamore
+loc	55313	wallkit_quetzacalli01_battlement01	areas/area_varlamore	varlamore.loc	medium	quetzacali wallkit; placed varlamore
+loc	55312	wallkit_quetzacalli01_default01	areas/area_varlamore	varlamore.loc	medium	quetzacali wallkit; placed varlamore
 loc	63430	wallkit_rag3_asylum01	stay	-	high	no area or quest evidence
 loc	63431	wallkit_rag3_asylum01_walltop01	stay	-	high	no area or quest evidence
 loc	63432	wallkit_rag3_gate01	stay	-	high	no area or quest evidence
 loc	63433	wallkit_rag3_gate01_padlock01	stay	-	high	no area or quest evidence
-loc	60227	wallkit_red_rock_door01_open_l_noop	areas/area_red_rock	configs/red_rock.loc	medium	stem red_rock; declared folder
-loc	60225	wallkit_red_rock_door01_open_noop	areas/area_red_rock	configs/red_rock.loc	medium	stem red_rock; declared folder
-loc	60226	wallkit_red_rock_door01_open_r_noop	areas/area_red_rock	configs/red_rock.loc	medium	stem red_rock; declared folder
-loc	60231	wallkit_red_rock_internal01_wall01	areas/area_red_rock	configs/red_rock.loc	medium	stem red_rock; declared folder
-loc	60233	wallkit_red_rock_pulley01	areas/area_red_rock	configs/red_rock.loc	medium	stem red_rock; declared folder
-loc	60229	wallkit_red_rock_wall01	areas/area_red_rock	configs/red_rock.loc	medium	stem red_rock; declared folder
-loc	60230	wallkit_red_rock_wall01_resize01	areas/area_red_rock	configs/red_rock.loc	medium	stem red_rock; declared folder
-loc	60232	wallkit_red_rock_window01	areas/area_red_rock	configs/red_rock.loc	medium	stem red_rock; declared folder
-loc	51622	wallkit_rookery01_branch01	areas/area_varlamore	configs/varlamore.loc	medium	rookery wallkit; placed varlamore
-loc	51625	wallkit_rookery01_corner01	areas/area_varlamore	configs/varlamore.loc	medium	rookery wallkit; placed varlamore
-loc	51619	wallkit_rookery01_default01	areas/area_varlamore	configs/varlamore.loc	medium	rookery wallkit; placed varlamore
-loc	51623	wallkit_rookery01_edge01	areas/area_varlamore	configs/varlamore.loc	medium	rookery wallkit; placed varlamore
-loc	51632	wallkit_rookery01_entrance01	areas/area_varlamore	configs/varlamore.loc	medium	rookery wallkit; placed varlamore
-loc	51633	wallkit_rookery01_entrance02	areas/area_varlamore	configs/varlamore.loc	medium	rookery wallkit; placed varlamore
-loc	51634	wallkit_rookery01_entrance03	areas/area_varlamore	configs/varlamore.loc	medium	rookery wallkit; placed varlamore
-loc	51635	wallkit_rookery01_entrance04	areas/area_varlamore	configs/varlamore.loc	medium	rookery wallkit; placed varlamore
-loc	51639	wallkit_rookery01_fence01	areas/area_varlamore	configs/varlamore.loc	medium	rookery wallkit; placed varlamore
-loc	51628	wallkit_rookery01_inner01	areas/area_varlamore	configs/varlamore.loc	medium	rookery wallkit; placed varlamore
-loc	51629	wallkit_rookery01_inner02	areas/area_varlamore	configs/varlamore.loc	medium	rookery wallkit; placed varlamore
-loc	51631	wallkit_rookery01_inner03	areas/area_varlamore	configs/varlamore.loc	medium	rookery wallkit; placed varlamore
-loc	51630	wallkit_rookery01_inner02_fur01	areas/area_varlamore	configs/varlamore.loc	medium	rookery wallkit; placed varlamore
-loc	51621	wallkit_rookery01_root01	areas/area_varlamore	configs/varlamore.loc	medium	rookery wallkit; placed varlamore
-loc	51627	wallkit_rookery02_corner01	areas/area_varlamore	configs/varlamore.loc	medium	rookery wallkit; placed varlamore
-loc	51620	wallkit_rookery02_default01	areas/area_varlamore	configs/varlamore.loc	medium	rookery wallkit; placed varlamore
-loc	51624	wallkit_rookery02_edge01	areas/area_varlamore	configs/varlamore.loc	medium	rookery wallkit; placed varlamore
-loc	51636	wallkit_rookery02_entrance01	areas/area_varlamore	configs/varlamore.loc	medium	rookery wallkit; placed varlamore
-loc	51637	wallkit_rookery02_entrance02	areas/area_varlamore	configs/varlamore.loc	medium	rookery wallkit; placed varlamore
-loc	51638	wallkit_rookery03_pillar01	areas/area_varlamore	configs/varlamore.loc	medium	rookery wallkit; placed varlamore
-loc	61871	wallkit_sangvesti01_corner01	areas/area_vampyrium	configs/vampyrium.loc	medium	sangvesti wallkit; placed vampyrium
-loc	61913	wallkit_sangvesti01_corner01_broken01	areas/area_vampyrium	configs/vampyrium.loc	medium	sangvesti wallkit; placed vampyrium
-loc	61914	wallkit_sangvesti01_corner01_broken01_m	areas/area_vampyrium	configs/vampyrium.loc	medium	sangvesti wallkit; placed vampyrium
-loc	61869	wallkit_sangvesti01_default01	areas/area_vampyrium	configs/vampyrium.loc	medium	sangvesti wallkit; placed vampyrium
-loc	61870	wallkit_sangvesti01_default02	areas/area_vampyrium	configs/vampyrium.loc	medium	sangvesti wallkit; placed vampyrium
-loc	61907	wallkit_sangvesti01_default01_broken01	areas/area_vampyrium	configs/vampyrium.loc	medium	sangvesti wallkit; placed vampyrium
-loc	61909	wallkit_sangvesti01_default01_broken02	areas/area_vampyrium	configs/vampyrium.loc	medium	sangvesti wallkit; placed vampyrium
-loc	61911	wallkit_sangvesti01_default01_broken03	areas/area_vampyrium	configs/vampyrium.loc	medium	sangvesti wallkit; placed vampyrium
-loc	61908	wallkit_sangvesti01_default01_broken01_m	areas/area_vampyrium	configs/vampyrium.loc	medium	sangvesti wallkit; placed vampyrium
-loc	61910	wallkit_sangvesti01_default01_broken02_m	areas/area_vampyrium	configs/vampyrium.loc	medium	sangvesti wallkit; placed vampyrium
-loc	61912	wallkit_sangvesti01_default01_broken03_m	areas/area_vampyrium	configs/vampyrium.loc	medium	sangvesti wallkit; placed vampyrium
-loc	61933	wallkit_sangvesti01_default01_rubble01	areas/area_vampyrium	configs/vampyrium.loc	medium	sangvesti wallkit; placed vampyrium
-loc	61875	wallkit_sangvesti01_fence01	areas/area_vampyrium	configs/vampyrium.loc	medium	sangvesti wallkit; placed vampyrium
-loc	61921	wallkit_sangvesti01_fence01_broken01	areas/area_vampyrium	configs/vampyrium.loc	medium	sangvesti wallkit; placed vampyrium
-loc	61923	wallkit_sangvesti01_fence01_broken02	areas/area_vampyrium	configs/vampyrium.loc	medium	sangvesti wallkit; placed vampyrium
-loc	61925	wallkit_sangvesti01_fence01_broken03	areas/area_vampyrium	configs/vampyrium.loc	medium	sangvesti wallkit; placed vampyrium
-loc	61922	wallkit_sangvesti01_fence01_broken01_m	areas/area_vampyrium	configs/vampyrium.loc	medium	sangvesti wallkit; placed vampyrium
-loc	61924	wallkit_sangvesti01_fence01_broken02_m	areas/area_vampyrium	configs/vampyrium.loc	medium	sangvesti wallkit; placed vampyrium
-loc	61926	wallkit_sangvesti01_fence01_broken03_m	areas/area_vampyrium	configs/vampyrium.loc	medium	sangvesti wallkit; placed vampyrium
-loc	61876	wallkit_sangvesti01_fence01_mirror	areas/area_vampyrium	configs/vampyrium.loc	medium	sangvesti wallkit; placed vampyrium
-loc	61935	wallkit_sangvesti01_fence01_rubble01	areas/area_vampyrium	configs/vampyrium.loc	medium	sangvesti wallkit; placed vampyrium
-loc	61872	wallkit_sangvesti01_frame01	areas/area_vampyrium	configs/vampyrium.loc	medium	sangvesti wallkit; placed vampyrium
-loc	61936	wallkit_sangvesti01_interior01	areas/area_vampyrium	configs/vampyrium.loc	medium	sangvesti wallkit; placed vampyrium
-loc	61937	wallkit_sangvesti01_interior02	areas/area_vampyrium	configs/vampyrium.loc	medium	sangvesti wallkit; placed vampyrium
-loc	61938	wallkit_sangvesti01_interior01_doorway01	areas/area_vampyrium	configs/vampyrium.loc	medium	sangvesti wallkit; placed vampyrium
-loc	61939	wallkit_sangvesti01_junction01	areas/area_vampyrium	configs/vampyrium.loc	medium	sangvesti wallkit; placed vampyrium
-loc	61940	wallkit_sangvesti01_junction01_m	areas/area_vampyrium	configs/vampyrium.loc	medium	sangvesti wallkit; placed vampyrium
-loc	61927	wallkit_sangvesti01_rubble01	areas/area_vampyrium	configs/vampyrium.loc	medium	sangvesti wallkit; placed vampyrium
-loc	61928	wallkit_sangvesti01_rubble02	areas/area_vampyrium	configs/vampyrium.loc	medium	sangvesti wallkit; placed vampyrium
-loc	61929	wallkit_sangvesti01_rubble03	areas/area_vampyrium	configs/vampyrium.loc	medium	sangvesti wallkit; placed vampyrium
-loc	61930	wallkit_sangvesti01_rubble04	areas/area_vampyrium	configs/vampyrium.loc	medium	sangvesti wallkit; placed vampyrium
-loc	61931	wallkit_sangvesti01_rubble05	areas/area_vampyrium	configs/vampyrium.loc	medium	sangvesti wallkit; placed vampyrium
-loc	61932	wallkit_sangvesti01_rubble06	areas/area_vampyrium	configs/vampyrium.loc	medium	sangvesti wallkit; placed vampyrium
-loc	61873	wallkit_sangvesti01_window01	areas/area_vampyrium	configs/vampyrium.loc	medium	sangvesti wallkit; placed vampyrium
-loc	61874	wallkit_sangvesti01_window02	areas/area_vampyrium	configs/vampyrium.loc	medium	sangvesti wallkit; placed vampyrium
-loc	61915	wallkit_sangvesti01_window01_broken01	areas/area_vampyrium	configs/vampyrium.loc	medium	sangvesti wallkit; placed vampyrium
-loc	61917	wallkit_sangvesti01_window01_broken02	areas/area_vampyrium	configs/vampyrium.loc	medium	sangvesti wallkit; placed vampyrium
-loc	61919	wallkit_sangvesti01_window01_broken03	areas/area_vampyrium	configs/vampyrium.loc	medium	sangvesti wallkit; placed vampyrium
-loc	61916	wallkit_sangvesti01_window01_broken01_m	areas/area_vampyrium	configs/vampyrium.loc	medium	sangvesti wallkit; placed vampyrium
-loc	61918	wallkit_sangvesti01_window01_broken02_m	areas/area_vampyrium	configs/vampyrium.loc	medium	sangvesti wallkit; placed vampyrium
-loc	61920	wallkit_sangvesti01_window01_broken03_m	areas/area_vampyrium	configs/vampyrium.loc	medium	sangvesti wallkit; placed vampyrium
-loc	61934	wallkit_sangvesti01_window01_rubble01	areas/area_vampyrium	configs/vampyrium.loc	medium	sangvesti wallkit; placed vampyrium
-loc	61883	wallkit_sangvesti02_default01	areas/area_vampyrium	configs/vampyrium.loc	medium	sangvesti wallkit; placed vampyrium
-loc	61877	wallkit_sangvesti02_fence01	areas/area_vampyrium	configs/vampyrium.loc	medium	sangvesti wallkit; placed vampyrium
-loc	61878	wallkit_sangvesti02_fence02	areas/area_vampyrium	configs/vampyrium.loc	medium	sangvesti wallkit; placed vampyrium
-loc	61881	wallkit_sangvesti02_fence01_broken01	areas/area_vampyrium	configs/vampyrium.loc	medium	sangvesti wallkit; placed vampyrium
-loc	61882	wallkit_sangvesti02_fence01_broken02	areas/area_vampyrium	configs/vampyrium.loc	medium	sangvesti wallkit; placed vampyrium
-loc	55147	wallkit_scaffold01_decking01	areas/area_varlamore	configs/varlamore.loc	medium	scaffold wallkit; placed varlamore
-loc	55148	wallkit_scaffold01_decking03	areas/area_varlamore	configs/varlamore.loc	medium	scaffold wallkit; placed varlamore
-loc	55149	wallkit_scaffold01_default01	areas/area_varlamore	configs/varlamore.loc	medium	scaffold wallkit; placed varlamore
-loc	55152	wallkit_scaffold01_fence01	areas/area_varlamore	configs/varlamore.loc	medium	scaffold wallkit; placed varlamore
-loc	55154	wallkit_scaffold01_fence02	areas/area_varlamore	configs/varlamore.loc	medium	scaffold wallkit; placed varlamore
-loc	55155	wallkit_scaffold01_fence03	areas/area_varlamore	configs/varlamore.loc	medium	scaffold wallkit; placed varlamore
-loc	55153	wallkit_scaffold01_fence01_m	areas/area_varlamore	configs/varlamore.loc	medium	scaffold wallkit; placed varlamore
-loc	62432	wallkit_scaffold01_fence01_lvl1lvloffset	areas/area_varlamore	configs/varlamore.loc	medium	scaffold wallkit; placed varlamore
-loc	62433	wallkit_scaffold01_fence01_m_lvl1lvloffset	areas/area_varlamore	configs/varlamore.loc	medium	scaffold wallkit; placed varlamore
-loc	62434	wallkit_scaffold01_fence02_lvl1lvloffset	areas/area_varlamore	configs/varlamore.loc	medium	scaffold wallkit; placed varlamore
-loc	55156	wallkit_scaffold01_fence03_m	areas/area_varlamore	configs/varlamore.loc	medium	scaffold wallkit; placed varlamore
-loc	55150	wallkit_scaffold01_junction01	areas/area_varlamore	configs/varlamore.loc	medium	scaffold wallkit; placed varlamore
-loc	55151	wallkit_scaffold01_junction01_m	areas/area_varlamore	configs/varlamore.loc	medium	scaffold wallkit; placed varlamore
-loc	55161	wallkit_scaffold01_pillar01	areas/area_varlamore	configs/varlamore.loc	medium	scaffold wallkit; placed varlamore
-loc	55158	wallkit_scaffold01_support01	areas/area_varlamore	configs/varlamore.loc	medium	scaffold wallkit; placed varlamore
-loc	55160	wallkit_scaffold01_support03	areas/area_varlamore	configs/varlamore.loc	medium	scaffold wallkit; placed varlamore
-loc	42110	wallkit_shayzien_church_window01	areas/area_shayzien	configs/shayzien.loc	medium	stem shayzien; placed shayzien
-loc	42111	wallkit_shayzien_church_window02	areas/area_shayzien	configs/shayzien.loc	medium	stem shayzien; placed shayzien
-loc	42128	wallkit_shayzien_door01_double_l_open_noop	areas/area_shayzien	configs/shayzien.loc	medium	stem shayzien; placed shayzien
-loc	42129	wallkit_shayzien_door01_double_r_open_noop	areas/area_shayzien	configs/shayzien.loc	medium	stem shayzien; placed shayzien
-loc	42130	wallkit_shayzien_door01_l_open_noop	areas/area_shayzien	configs/shayzien.loc	medium	stem shayzien; placed shayzien
-loc	42131	wallkit_shayzien_door01_r_open_noop	areas/area_shayzien	configs/shayzien.loc	medium	stem shayzien; placed shayzien
-loc	42113	wallkit_shayzien_fence01	areas/area_shayzien	configs/shayzien.loc	medium	stem shayzien; placed shayzien
-loc	42114	wallkit_shayzien_rail01	areas/area_shayzien	configs/shayzien.loc	medium	stem shayzien; placed shayzien
-loc	42115	wallkit_shayzien_rail02	areas/area_shayzien	configs/shayzien.loc	medium	stem shayzien; placed shayzien
-loc	42107	wallkit_shayzien_residential01	areas/area_shayzien	configs/shayzien.loc	medium	stem shayzien; placed shayzien
-loc	42108	wallkit_shayzien_residential02	areas/area_shayzien	configs/shayzien.loc	medium	stem shayzien; placed shayzien
-loc	42109	wallkit_shayzien_shop01	areas/area_shayzien	configs/shayzien.loc	medium	stem shayzien; placed shayzien
-loc	42112	wallkit_shayzien_support01	areas/area_shayzien	configs/shayzien.loc	medium	stem shayzien; placed shayzien
-loc	57316	wallkit_talkasti01_tower01	areas/area_varlamore	configs/varlamore.loc	medium	talkasti wallkit; placed varlamore
-loc	57317	wallkit_talkasti02_tower01	areas/area_varlamore	configs/varlamore.loc	medium	talkasti wallkit; placed varlamore
-loc	57320	wallkit_talkasti03_tower01_inner01	areas/area_varlamore	configs/varlamore.loc	medium	talkasti wallkit; placed varlamore
-loc	57319	wallkit_talkasti04_middle01	areas/area_varlamore	configs/varlamore.loc	medium	talkasti wallkit; placed varlamore
-loc	57394	wallkit_talteklan01_arch01	areas/area_varlamore	configs/varlamore.loc	medium	Tal Teklan wallkit; placed varlamore
-loc	57395	wallkit_talteklan01_arch02	areas/area_varlamore	configs/varlamore.loc	medium	Tal Teklan wallkit; placed varlamore
-loc	57409	wallkit_talteklan01_fence01	areas/area_varlamore	configs/varlamore.loc	medium	Tal Teklan wallkit; placed varlamore
-loc	57380	wallkit_talteklan01_middle01	areas/area_varlamore	configs/varlamore.loc	medium	Tal Teklan wallkit; placed varlamore
-loc	57381	wallkit_talteklan01_middle02	areas/area_varlamore	configs/varlamore.loc	medium	Tal Teklan wallkit; placed varlamore
-loc	57382	wallkit_talteklan01_middle03	areas/area_varlamore	configs/varlamore.loc	medium	Tal Teklan wallkit; placed varlamore
-loc	57383	wallkit_talteklan01_middle04	areas/area_varlamore	configs/varlamore.loc	medium	Tal Teklan wallkit; placed varlamore
-loc	57384	wallkit_talteklan01_window01	areas/area_varlamore	configs/varlamore.loc	medium	Tal Teklan wallkit; placed varlamore
-loc	57385	wallkit_talteklan01_window02	areas/area_varlamore	configs/varlamore.loc	medium	Tal Teklan wallkit; placed varlamore
-loc	57386	wallkit_talteklan01_window03	areas/area_varlamore	configs/varlamore.loc	medium	Tal Teklan wallkit; placed varlamore
-loc	57398	wallkit_talteklan02_broken01	areas/area_varlamore	configs/varlamore.loc	medium	Tal Teklan wallkit; placed varlamore
-loc	57399	wallkit_talteklan02_broken01_m	areas/area_varlamore	configs/varlamore.loc	medium	Tal Teklan wallkit; placed varlamore
-loc	57402	wallkit_talteklan02_door01	areas/area_varlamore	configs/varlamore.loc	medium	Tal Teklan wallkit; placed varlamore
-loc	57403	wallkit_talteklan02_door01_m	areas/area_varlamore	configs/varlamore.loc	medium	Tal Teklan wallkit; placed varlamore
-loc	57400	wallkit_talteklan02_middle01	areas/area_varlamore	configs/varlamore.loc	medium	Tal Teklan wallkit; placed varlamore
-loc	57401	wallkit_talteklan02_window01	areas/area_varlamore	configs/varlamore.loc	medium	Tal Teklan wallkit; placed varlamore
-loc	57404	wallkit_talteklan03_middle01	areas/area_varlamore	configs/varlamore.loc	medium	Tal Teklan wallkit; placed varlamore
-loc	57406	wallkit_talteklan03_pole01	areas/area_varlamore	configs/varlamore.loc	medium	Tal Teklan wallkit; placed varlamore
-loc	57407	wallkit_talteklan03_pole02	areas/area_varlamore	configs/varlamore.loc	medium	Tal Teklan wallkit; placed varlamore
-loc	57408	wallkit_talteklan03_pole02_m	areas/area_varlamore	configs/varlamore.loc	medium	Tal Teklan wallkit; placed varlamore
-loc	57405	wallkit_talteklan03_window01	areas/area_varlamore	configs/varlamore.loc	medium	Tal Teklan wallkit; placed varlamore
-loc	57410	wallkit_talteklan04_roof01	areas/area_varlamore	configs/varlamore.loc	medium	Tal Teklan wallkit; placed varlamore
-loc	57632	wallkit_tempestus01_dock01	areas/area_varlamore	configs/varlamore.loc	medium	Tempestus wallkit; placed varlamore
-loc	57633	wallkit_tempestus01_dock01_edge01	areas/area_varlamore	configs/varlamore.loc	medium	Tempestus wallkit; placed varlamore
-loc	52802	wallkit_teomat01_stainglass01	areas/area_varlamore	configs/varlamore.loc	medium	teomat wallkit; placed varlamore
-loc	52804	wallkit_teomat01_stainglass02	areas/area_varlamore	configs/varlamore.loc	medium	teomat wallkit; placed varlamore
-loc	52803	wallkit_teomat01_stainglass01_m	areas/area_varlamore	configs/varlamore.loc	medium	teomat wallkit; placed varlamore
-loc	52805	wallkit_teomat01_stainglass02_m	areas/area_varlamore	configs/varlamore.loc	medium	teomat wallkit; placed varlamore
+loc	60227	wallkit_red_rock_door01_open_l_noop	areas/area_red_rock	red_rock.loc	medium	stem red_rock; declared folder
+loc	60225	wallkit_red_rock_door01_open_noop	areas/area_red_rock	red_rock.loc	medium	stem red_rock; declared folder
+loc	60226	wallkit_red_rock_door01_open_r_noop	areas/area_red_rock	red_rock.loc	medium	stem red_rock; declared folder
+loc	60231	wallkit_red_rock_internal01_wall01	areas/area_red_rock	red_rock.loc	medium	stem red_rock; declared folder
+loc	60233	wallkit_red_rock_pulley01	areas/area_red_rock	red_rock.loc	medium	stem red_rock; declared folder
+loc	60229	wallkit_red_rock_wall01	areas/area_red_rock	red_rock.loc	medium	stem red_rock; declared folder
+loc	60230	wallkit_red_rock_wall01_resize01	areas/area_red_rock	red_rock.loc	medium	stem red_rock; declared folder
+loc	60232	wallkit_red_rock_window01	areas/area_red_rock	red_rock.loc	medium	stem red_rock; declared folder
+loc	51622	wallkit_rookery01_branch01	areas/area_varlamore	varlamore.loc	medium	rookery wallkit; placed varlamore
+loc	51625	wallkit_rookery01_corner01	areas/area_varlamore	varlamore.loc	medium	rookery wallkit; placed varlamore
+loc	51619	wallkit_rookery01_default01	areas/area_varlamore	varlamore.loc	medium	rookery wallkit; placed varlamore
+loc	51623	wallkit_rookery01_edge01	areas/area_varlamore	varlamore.loc	medium	rookery wallkit; placed varlamore
+loc	51632	wallkit_rookery01_entrance01	areas/area_varlamore	varlamore.loc	medium	rookery wallkit; placed varlamore
+loc	51633	wallkit_rookery01_entrance02	areas/area_varlamore	varlamore.loc	medium	rookery wallkit; placed varlamore
+loc	51634	wallkit_rookery01_entrance03	areas/area_varlamore	varlamore.loc	medium	rookery wallkit; placed varlamore
+loc	51635	wallkit_rookery01_entrance04	areas/area_varlamore	varlamore.loc	medium	rookery wallkit; placed varlamore
+loc	51639	wallkit_rookery01_fence01	areas/area_varlamore	varlamore.loc	medium	rookery wallkit; placed varlamore
+loc	51628	wallkit_rookery01_inner01	areas/area_varlamore	varlamore.loc	medium	rookery wallkit; placed varlamore
+loc	51629	wallkit_rookery01_inner02	areas/area_varlamore	varlamore.loc	medium	rookery wallkit; placed varlamore
+loc	51631	wallkit_rookery01_inner03	areas/area_varlamore	varlamore.loc	medium	rookery wallkit; placed varlamore
+loc	51630	wallkit_rookery01_inner02_fur01	areas/area_varlamore	varlamore.loc	medium	rookery wallkit; placed varlamore
+loc	51621	wallkit_rookery01_root01	areas/area_varlamore	varlamore.loc	medium	rookery wallkit; placed varlamore
+loc	51627	wallkit_rookery02_corner01	areas/area_varlamore	varlamore.loc	medium	rookery wallkit; placed varlamore
+loc	51620	wallkit_rookery02_default01	areas/area_varlamore	varlamore.loc	medium	rookery wallkit; placed varlamore
+loc	51624	wallkit_rookery02_edge01	areas/area_varlamore	varlamore.loc	medium	rookery wallkit; placed varlamore
+loc	51636	wallkit_rookery02_entrance01	areas/area_varlamore	varlamore.loc	medium	rookery wallkit; placed varlamore
+loc	51637	wallkit_rookery02_entrance02	areas/area_varlamore	varlamore.loc	medium	rookery wallkit; placed varlamore
+loc	51638	wallkit_rookery03_pillar01	areas/area_varlamore	varlamore.loc	medium	rookery wallkit; placed varlamore
+loc	61871	wallkit_sangvesti01_corner01	areas/area_vampyrium	vampyrium.loc	medium	sangvesti wallkit; placed vampyrium
+loc	61913	wallkit_sangvesti01_corner01_broken01	areas/area_vampyrium	vampyrium.loc	medium	sangvesti wallkit; placed vampyrium
+loc	61914	wallkit_sangvesti01_corner01_broken01_m	areas/area_vampyrium	vampyrium.loc	medium	sangvesti wallkit; placed vampyrium
+loc	61869	wallkit_sangvesti01_default01	areas/area_vampyrium	vampyrium.loc	medium	sangvesti wallkit; placed vampyrium
+loc	61870	wallkit_sangvesti01_default02	areas/area_vampyrium	vampyrium.loc	medium	sangvesti wallkit; placed vampyrium
+loc	61907	wallkit_sangvesti01_default01_broken01	areas/area_vampyrium	vampyrium.loc	medium	sangvesti wallkit; placed vampyrium
+loc	61909	wallkit_sangvesti01_default01_broken02	areas/area_vampyrium	vampyrium.loc	medium	sangvesti wallkit; placed vampyrium
+loc	61911	wallkit_sangvesti01_default01_broken03	areas/area_vampyrium	vampyrium.loc	medium	sangvesti wallkit; placed vampyrium
+loc	61908	wallkit_sangvesti01_default01_broken01_m	areas/area_vampyrium	vampyrium.loc	medium	sangvesti wallkit; placed vampyrium
+loc	61910	wallkit_sangvesti01_default01_broken02_m	areas/area_vampyrium	vampyrium.loc	medium	sangvesti wallkit; placed vampyrium
+loc	61912	wallkit_sangvesti01_default01_broken03_m	areas/area_vampyrium	vampyrium.loc	medium	sangvesti wallkit; placed vampyrium
+loc	61933	wallkit_sangvesti01_default01_rubble01	areas/area_vampyrium	vampyrium.loc	medium	sangvesti wallkit; placed vampyrium
+loc	61875	wallkit_sangvesti01_fence01	areas/area_vampyrium	vampyrium.loc	medium	sangvesti wallkit; placed vampyrium
+loc	61921	wallkit_sangvesti01_fence01_broken01	areas/area_vampyrium	vampyrium.loc	medium	sangvesti wallkit; placed vampyrium
+loc	61923	wallkit_sangvesti01_fence01_broken02	areas/area_vampyrium	vampyrium.loc	medium	sangvesti wallkit; placed vampyrium
+loc	61925	wallkit_sangvesti01_fence01_broken03	areas/area_vampyrium	vampyrium.loc	medium	sangvesti wallkit; placed vampyrium
+loc	61922	wallkit_sangvesti01_fence01_broken01_m	areas/area_vampyrium	vampyrium.loc	medium	sangvesti wallkit; placed vampyrium
+loc	61924	wallkit_sangvesti01_fence01_broken02_m	areas/area_vampyrium	vampyrium.loc	medium	sangvesti wallkit; placed vampyrium
+loc	61926	wallkit_sangvesti01_fence01_broken03_m	areas/area_vampyrium	vampyrium.loc	medium	sangvesti wallkit; placed vampyrium
+loc	61876	wallkit_sangvesti01_fence01_mirror	areas/area_vampyrium	vampyrium.loc	medium	sangvesti wallkit; placed vampyrium
+loc	61935	wallkit_sangvesti01_fence01_rubble01	areas/area_vampyrium	vampyrium.loc	medium	sangvesti wallkit; placed vampyrium
+loc	61872	wallkit_sangvesti01_frame01	areas/area_vampyrium	vampyrium.loc	medium	sangvesti wallkit; placed vampyrium
+loc	61936	wallkit_sangvesti01_interior01	areas/area_vampyrium	vampyrium.loc	medium	sangvesti wallkit; placed vampyrium
+loc	61937	wallkit_sangvesti01_interior02	areas/area_vampyrium	vampyrium.loc	medium	sangvesti wallkit; placed vampyrium
+loc	61938	wallkit_sangvesti01_interior01_doorway01	areas/area_vampyrium	vampyrium.loc	medium	sangvesti wallkit; placed vampyrium
+loc	61939	wallkit_sangvesti01_junction01	areas/area_vampyrium	vampyrium.loc	medium	sangvesti wallkit; placed vampyrium
+loc	61940	wallkit_sangvesti01_junction01_m	areas/area_vampyrium	vampyrium.loc	medium	sangvesti wallkit; placed vampyrium
+loc	61927	wallkit_sangvesti01_rubble01	areas/area_vampyrium	vampyrium.loc	medium	sangvesti wallkit; placed vampyrium
+loc	61928	wallkit_sangvesti01_rubble02	areas/area_vampyrium	vampyrium.loc	medium	sangvesti wallkit; placed vampyrium
+loc	61929	wallkit_sangvesti01_rubble03	areas/area_vampyrium	vampyrium.loc	medium	sangvesti wallkit; placed vampyrium
+loc	61930	wallkit_sangvesti01_rubble04	areas/area_vampyrium	vampyrium.loc	medium	sangvesti wallkit; placed vampyrium
+loc	61931	wallkit_sangvesti01_rubble05	areas/area_vampyrium	vampyrium.loc	medium	sangvesti wallkit; placed vampyrium
+loc	61932	wallkit_sangvesti01_rubble06	areas/area_vampyrium	vampyrium.loc	medium	sangvesti wallkit; placed vampyrium
+loc	61873	wallkit_sangvesti01_window01	areas/area_vampyrium	vampyrium.loc	medium	sangvesti wallkit; placed vampyrium
+loc	61874	wallkit_sangvesti01_window02	areas/area_vampyrium	vampyrium.loc	medium	sangvesti wallkit; placed vampyrium
+loc	61915	wallkit_sangvesti01_window01_broken01	areas/area_vampyrium	vampyrium.loc	medium	sangvesti wallkit; placed vampyrium
+loc	61917	wallkit_sangvesti01_window01_broken02	areas/area_vampyrium	vampyrium.loc	medium	sangvesti wallkit; placed vampyrium
+loc	61919	wallkit_sangvesti01_window01_broken03	areas/area_vampyrium	vampyrium.loc	medium	sangvesti wallkit; placed vampyrium
+loc	61916	wallkit_sangvesti01_window01_broken01_m	areas/area_vampyrium	vampyrium.loc	medium	sangvesti wallkit; placed vampyrium
+loc	61918	wallkit_sangvesti01_window01_broken02_m	areas/area_vampyrium	vampyrium.loc	medium	sangvesti wallkit; placed vampyrium
+loc	61920	wallkit_sangvesti01_window01_broken03_m	areas/area_vampyrium	vampyrium.loc	medium	sangvesti wallkit; placed vampyrium
+loc	61934	wallkit_sangvesti01_window01_rubble01	areas/area_vampyrium	vampyrium.loc	medium	sangvesti wallkit; placed vampyrium
+loc	61883	wallkit_sangvesti02_default01	areas/area_vampyrium	vampyrium.loc	medium	sangvesti wallkit; placed vampyrium
+loc	61877	wallkit_sangvesti02_fence01	areas/area_vampyrium	vampyrium.loc	medium	sangvesti wallkit; placed vampyrium
+loc	61878	wallkit_sangvesti02_fence02	areas/area_vampyrium	vampyrium.loc	medium	sangvesti wallkit; placed vampyrium
+loc	61881	wallkit_sangvesti02_fence01_broken01	areas/area_vampyrium	vampyrium.loc	medium	sangvesti wallkit; placed vampyrium
+loc	61882	wallkit_sangvesti02_fence01_broken02	areas/area_vampyrium	vampyrium.loc	medium	sangvesti wallkit; placed vampyrium
+loc	55147	wallkit_scaffold01_decking01	areas/area_varlamore	varlamore.loc	medium	scaffold wallkit; placed varlamore
+loc	55148	wallkit_scaffold01_decking03	areas/area_varlamore	varlamore.loc	medium	scaffold wallkit; placed varlamore
+loc	55149	wallkit_scaffold01_default01	areas/area_varlamore	varlamore.loc	medium	scaffold wallkit; placed varlamore
+loc	55152	wallkit_scaffold01_fence01	areas/area_varlamore	varlamore.loc	medium	scaffold wallkit; placed varlamore
+loc	55154	wallkit_scaffold01_fence02	areas/area_varlamore	varlamore.loc	medium	scaffold wallkit; placed varlamore
+loc	55155	wallkit_scaffold01_fence03	areas/area_varlamore	varlamore.loc	medium	scaffold wallkit; placed varlamore
+loc	55153	wallkit_scaffold01_fence01_m	areas/area_varlamore	varlamore.loc	medium	scaffold wallkit; placed varlamore
+loc	62432	wallkit_scaffold01_fence01_lvl1lvloffset	areas/area_varlamore	varlamore.loc	medium	scaffold wallkit; placed varlamore
+loc	62433	wallkit_scaffold01_fence01_m_lvl1lvloffset	areas/area_varlamore	varlamore.loc	medium	scaffold wallkit; placed varlamore
+loc	62434	wallkit_scaffold01_fence02_lvl1lvloffset	areas/area_varlamore	varlamore.loc	medium	scaffold wallkit; placed varlamore
+loc	55156	wallkit_scaffold01_fence03_m	areas/area_varlamore	varlamore.loc	medium	scaffold wallkit; placed varlamore
+loc	55150	wallkit_scaffold01_junction01	areas/area_varlamore	varlamore.loc	medium	scaffold wallkit; placed varlamore
+loc	55151	wallkit_scaffold01_junction01_m	areas/area_varlamore	varlamore.loc	medium	scaffold wallkit; placed varlamore
+loc	55161	wallkit_scaffold01_pillar01	areas/area_varlamore	varlamore.loc	medium	scaffold wallkit; placed varlamore
+loc	55158	wallkit_scaffold01_support01	areas/area_varlamore	varlamore.loc	medium	scaffold wallkit; placed varlamore
+loc	55160	wallkit_scaffold01_support03	areas/area_varlamore	varlamore.loc	medium	scaffold wallkit; placed varlamore
+loc	42110	wallkit_shayzien_church_window01	areas/area_shayzien	shayzien.loc	medium	stem shayzien; placed shayzien
+loc	42111	wallkit_shayzien_church_window02	areas/area_shayzien	shayzien.loc	medium	stem shayzien; placed shayzien
+loc	42128	wallkit_shayzien_door01_double_l_open_noop	areas/area_shayzien	shayzien.loc	medium	stem shayzien; placed shayzien
+loc	42129	wallkit_shayzien_door01_double_r_open_noop	areas/area_shayzien	shayzien.loc	medium	stem shayzien; placed shayzien
+loc	42130	wallkit_shayzien_door01_l_open_noop	areas/area_shayzien	shayzien.loc	medium	stem shayzien; placed shayzien
+loc	42131	wallkit_shayzien_door01_r_open_noop	areas/area_shayzien	shayzien.loc	medium	stem shayzien; placed shayzien
+loc	42113	wallkit_shayzien_fence01	areas/area_shayzien	shayzien.loc	medium	stem shayzien; placed shayzien
+loc	42114	wallkit_shayzien_rail01	areas/area_shayzien	shayzien.loc	medium	stem shayzien; placed shayzien
+loc	42115	wallkit_shayzien_rail02	areas/area_shayzien	shayzien.loc	medium	stem shayzien; placed shayzien
+loc	42107	wallkit_shayzien_residential01	areas/area_shayzien	shayzien.loc	medium	stem shayzien; placed shayzien
+loc	42108	wallkit_shayzien_residential02	areas/area_shayzien	shayzien.loc	medium	stem shayzien; placed shayzien
+loc	42109	wallkit_shayzien_shop01	areas/area_shayzien	shayzien.loc	medium	stem shayzien; placed shayzien
+loc	42112	wallkit_shayzien_support01	areas/area_shayzien	shayzien.loc	medium	stem shayzien; placed shayzien
+loc	57316	wallkit_talkasti01_tower01	areas/area_varlamore	varlamore.loc	medium	talkasti wallkit; placed varlamore
+loc	57317	wallkit_talkasti02_tower01	areas/area_varlamore	varlamore.loc	medium	talkasti wallkit; placed varlamore
+loc	57320	wallkit_talkasti03_tower01_inner01	areas/area_varlamore	varlamore.loc	medium	talkasti wallkit; placed varlamore
+loc	57319	wallkit_talkasti04_middle01	areas/area_varlamore	varlamore.loc	medium	talkasti wallkit; placed varlamore
+loc	57394	wallkit_talteklan01_arch01	areas/area_varlamore	varlamore.loc	medium	Tal Teklan wallkit; placed varlamore
+loc	57395	wallkit_talteklan01_arch02	areas/area_varlamore	varlamore.loc	medium	Tal Teklan wallkit; placed varlamore
+loc	57409	wallkit_talteklan01_fence01	areas/area_varlamore	varlamore.loc	medium	Tal Teklan wallkit; placed varlamore
+loc	57380	wallkit_talteklan01_middle01	areas/area_varlamore	varlamore.loc	medium	Tal Teklan wallkit; placed varlamore
+loc	57381	wallkit_talteklan01_middle02	areas/area_varlamore	varlamore.loc	medium	Tal Teklan wallkit; placed varlamore
+loc	57382	wallkit_talteklan01_middle03	areas/area_varlamore	varlamore.loc	medium	Tal Teklan wallkit; placed varlamore
+loc	57383	wallkit_talteklan01_middle04	areas/area_varlamore	varlamore.loc	medium	Tal Teklan wallkit; placed varlamore
+loc	57384	wallkit_talteklan01_window01	areas/area_varlamore	varlamore.loc	medium	Tal Teklan wallkit; placed varlamore
+loc	57385	wallkit_talteklan01_window02	areas/area_varlamore	varlamore.loc	medium	Tal Teklan wallkit; placed varlamore
+loc	57386	wallkit_talteklan01_window03	areas/area_varlamore	varlamore.loc	medium	Tal Teklan wallkit; placed varlamore
+loc	57398	wallkit_talteklan02_broken01	areas/area_varlamore	varlamore.loc	medium	Tal Teklan wallkit; placed varlamore
+loc	57399	wallkit_talteklan02_broken01_m	areas/area_varlamore	varlamore.loc	medium	Tal Teklan wallkit; placed varlamore
+loc	57402	wallkit_talteklan02_door01	areas/area_varlamore	varlamore.loc	medium	Tal Teklan wallkit; placed varlamore
+loc	57403	wallkit_talteklan02_door01_m	areas/area_varlamore	varlamore.loc	medium	Tal Teklan wallkit; placed varlamore
+loc	57400	wallkit_talteklan02_middle01	areas/area_varlamore	varlamore.loc	medium	Tal Teklan wallkit; placed varlamore
+loc	57401	wallkit_talteklan02_window01	areas/area_varlamore	varlamore.loc	medium	Tal Teklan wallkit; placed varlamore
+loc	57404	wallkit_talteklan03_middle01	areas/area_varlamore	varlamore.loc	medium	Tal Teklan wallkit; placed varlamore
+loc	57406	wallkit_talteklan03_pole01	areas/area_varlamore	varlamore.loc	medium	Tal Teklan wallkit; placed varlamore
+loc	57407	wallkit_talteklan03_pole02	areas/area_varlamore	varlamore.loc	medium	Tal Teklan wallkit; placed varlamore
+loc	57408	wallkit_talteklan03_pole02_m	areas/area_varlamore	varlamore.loc	medium	Tal Teklan wallkit; placed varlamore
+loc	57405	wallkit_talteklan03_window01	areas/area_varlamore	varlamore.loc	medium	Tal Teklan wallkit; placed varlamore
+loc	57410	wallkit_talteklan04_roof01	areas/area_varlamore	varlamore.loc	medium	Tal Teklan wallkit; placed varlamore
+loc	57632	wallkit_tempestus01_dock01	areas/area_varlamore	varlamore.loc	medium	Tempestus wallkit; placed varlamore
+loc	57633	wallkit_tempestus01_dock01_edge01	areas/area_varlamore	varlamore.loc	medium	Tempestus wallkit; placed varlamore
+loc	52802	wallkit_teomat01_stainglass01	areas/area_varlamore	varlamore.loc	medium	teomat wallkit; placed varlamore
+loc	52804	wallkit_teomat01_stainglass02	areas/area_varlamore	varlamore.loc	medium	teomat wallkit; placed varlamore
+loc	52803	wallkit_teomat01_stainglass01_m	areas/area_varlamore	varlamore.loc	medium	teomat wallkit; placed varlamore
+loc	52805	wallkit_teomat01_stainglass02_m	areas/area_varlamore	varlamore.loc	medium	teomat wallkit; placed varlamore
 loc	45552	wallkit_tomb01_smashed01	stay	-	high	no area or quest evidence
 loc	45553	wallkit_tomb01_smashed02	stay	-	high	no area or quest evidence
 loc	45554	wallkit_tomb01_smashed03	stay	-	high	no area or quest evidence
@@ -244,8 +244,8 @@ loc	45562	wallkit_tomb01_smashed04_mirror	stay	-	high	no area or quest evidence
 loc	45563	wallkit_tomb01_smashed05_mirror	stay	-	high	no area or quest evidence
 loc	45564	wallkit_tomb01_smashed06_mirror	stay	-	high	no area or quest evidence
 loc	45565	wallkit_tomb01_smashed07_mirror	stay	-	high	no area or quest evidence
-loc	56869	wallkit_tonali01_broken01	areas/area_varlamore_underground	configs/varlamore_underground.loc	low	Tonali cavern stem; underground varlamore column
-loc	56871	wallkit_tonali01_broken03	areas/area_varlamore_underground	configs/varlamore_underground.loc	low	Tonali cavern stem; underground varlamore column
-loc	56872	wallkit_tonali01_broken04	areas/area_varlamore_underground	configs/varlamore_underground.loc	low	Tonali cavern stem; underground varlamore column
-loc	56873	wallkit_tonali01_broken04_m	areas/area_varlamore_underground	configs/varlamore_underground.loc	low	Tonali cavern stem; underground varlamore column
-loc	56874	wallkit_tonali01_cave01	areas/area_varlamore_underground	configs/varlamore_underground.loc	low	Tonali cavern stem; underground varlamore column
+loc	56869	wallkit_tonali01_broken01	areas/area_varlamore_underground	varlamore_underground.loc	low	Tonali cavern stem; underground varlamore column
+loc	56871	wallkit_tonali01_broken03	areas/area_varlamore_underground	varlamore_underground.loc	low	Tonali cavern stem; underground varlamore column
+loc	56872	wallkit_tonali01_broken04	areas/area_varlamore_underground	varlamore_underground.loc	low	Tonali cavern stem; underground varlamore column
+loc	56873	wallkit_tonali01_broken04_m	areas/area_varlamore_underground	varlamore_underground.loc	low	Tonali cavern stem; underground varlamore column
+loc	56874	wallkit_tonali01_cave01	areas/area_varlamore_underground	varlamore_underground.loc	low	Tonali cavern stem; underground varlamore column

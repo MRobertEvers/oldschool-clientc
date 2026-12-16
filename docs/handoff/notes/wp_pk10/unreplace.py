@@ -1,14 +1,14 @@
-"""Move the 8 world files out of replaces/: server/scripts/<w>/replaces/<p> -> server/scripts/<w>/<p>; the lists
+"""Move the 8 world files out of replaces/: scripts/<p>/<w> -> server/scripts/<w>/<p>; the lists
 name the new path in its sorted place, without the official-hash note."""
 import os, sys
-FILES = ["server/scripts/torirs/replaces/minigames/minigame_colosseum/configs/colosseum.enum",
- "server/scripts/torirs/replaces/seasonal/configs/halloween.varp",
- "server/scripts/torirs_extras/replaces/general/configs/general.enum",
- "server/scripts/torirs_extras/replaces/interface_chrome/configs/stats.enum",
- "server/scripts/torirs_extras/replaces/interface_skill_guide/configs/skill_guide.enum",
- "server/scripts/torirs_extras/replaces/minigames/minigame_pestcontrol/configs/pestcontrol.enum",
- "server/scripts/torirs_extras/replaces/general/configs/general.varp",
- "server/scripts/torirs_extras/replaces/skill_prayer/configs/prayer.varp"]
+FILES = ["scripts/minigames/minigame_colosseum/torirs/colosseum.enum",
+ "scripts/seasonal/torirs/halloween.varp",
+ "scripts/general/torirs_extras/general.enum",
+ "scripts/interface_chrome/torirs_extras/stats.enum",
+ "scripts/interface_skill_guide/torirs_extras/skill_guide.enum",
+ "scripts/minigames/minigame_pestcontrol/torirs_extras/pestcontrol.enum",
+ "scripts/general/torirs_extras/general.varp",
+ "scripts/skill_prayer/torirs_extras/prayer.varp"]
 new = {}
 for f in FILES:
     n = f.replace("/replaces/", "/", 1)

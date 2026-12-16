@@ -1,251 +1,251 @@
 type	id	name	home_folder	home_file	confidence	reason
-seq	7768	gg_dawn_fly	minigames/minigame_grotesque	configs/grotesque.seq	medium	gg grotesque guardians family
-seq	7763	gg_dawn_lightning_death	minigames/minigame_grotesque	configs/grotesque.seq	medium	gg grotesque guardians family
-seq	7766	gg_dawn_spawn	minigames/minigame_grotesque	configs/grotesque.seq	medium	gg grotesque guardians family
-seq	7816	gg_debris_shadow_90	minigames/minigame_grotesque	configs/grotesque.seq	medium	gg grotesque guardians family
-seq	7817	gg_debris_shadow_120	minigames/minigame_grotesque	configs/grotesque.seq	medium	gg grotesque guardians family
-seq	7818	gg_debris_shadow_150	minigames/minigame_grotesque	configs/grotesque.seq	medium	gg grotesque guardians family
-seq	7819	gg_debris_shadow_180	minigames/minigame_grotesque	configs/grotesque.seq	medium	gg grotesque guardians family
-seq	9026	gg_debris_shadow_210	minigames/minigame_grotesque	configs/grotesque.seq	medium	gg grotesque guardians family
-seq	9027	gg_debris_shadow_240	minigames/minigame_grotesque	configs/grotesque.seq	medium	gg grotesque guardians family
-seq	9109	gg_debris_shadow_270	minigames/minigame_grotesque	configs/grotesque.seq	medium	gg grotesque guardians family
-seq	9110	gg_debris_shadow_300	minigames/minigame_grotesque	configs/grotesque.seq	medium	gg grotesque guardians family
-seq	9470	gg_debris_shadow_60	minigames/minigame_grotesque	configs/grotesque.seq	medium	gg grotesque guardians family
-seq	14428	gg_debris_shadow_30	minigames/minigame_grotesque	configs/grotesque.seq	medium	gg grotesque guardians family
-seq	7803	gg_dusk_death	minigames/minigame_grotesque	configs/grotesque.seq	medium	gg grotesque guardians family
-seq	7794	gg_dusk_defend	minigames/minigame_grotesque	configs/grotesque.seq	medium	gg grotesque guardians family
-seq	7797	gg_dusk_enrage_idle	minigames/minigame_grotesque	configs/grotesque.seq	medium	gg grotesque guardians family
-seq	7798	gg_dusk_enrage_walk	minigames/minigame_grotesque	configs/grotesque.seq	medium	gg grotesque guardians family
-seq	7791	gg_dusk_fly	minigames/minigame_grotesque	configs/grotesque.seq	medium	gg grotesque guardians family
-seq	7779	gg_dusk_idle	minigames/minigame_grotesque	configs/grotesque.seq	medium	gg grotesque guardians family
-seq	7781	gg_dusk_idle_defensive	minigames/minigame_grotesque	configs/grotesque.seq	medium	gg grotesque guardians family
-seq	7764	gg_dusk_lightning_dawn_death	minigames/minigame_grotesque	configs/grotesque.seq	medium	gg grotesque guardians family
-seq	7808	gg_dusk_pet_attack	minigames/minigame_grotesque	configs/grotesque.seq	medium	gg grotesque guardians family
-seq	7807	gg_dusk_pet_idle	minigames/minigame_grotesque	configs/grotesque.seq	medium	gg grotesque guardians family
-seq	7806	gg_dusk_pet_walk	minigames/minigame_grotesque	configs/grotesque.seq	medium	gg grotesque guardians family
-seq	7778	gg_dusk_spawn	minigames/minigame_grotesque	configs/grotesque.seq	medium	gg grotesque guardians family
-seq	7780	gg_dusk_walk	minigames/minigame_grotesque	configs/grotesque.seq	medium	gg grotesque guardians family
-seq	7782	gg_dusk_walk_defensive	minigames/minigame_grotesque	configs/grotesque.seq	medium	gg grotesque guardians family
-seq	7755	gg_projectile_lightning_01	minigames/minigame_grotesque	configs/grotesque.seq	medium	gg grotesque guardians family
-seq	7756	gg_projectile_lightning_02	minigames/minigame_grotesque	configs/grotesque.seq	medium	gg grotesque guardians family
-seq	7757	gg_projectile_lightning_03	minigames/minigame_grotesque	configs/grotesque.seq	medium	gg grotesque guardians family
-seq	7758	gg_projectile_lightning_04	minigames/minigame_grotesque	configs/grotesque.seq	medium	gg grotesque guardians family
-seq	7759	gg_projectile_lightning_05	minigames/minigame_grotesque	configs/grotesque.seq	medium	gg grotesque guardians family
-seq	7760	gg_projectile_lightning_06	minigames/minigame_grotesque	configs/grotesque.seq	medium	gg grotesque guardians family
-seq	7761	gg_projectile_lightning_07	minigames/minigame_grotesque	configs/grotesque.seq	medium	gg grotesque guardians family
-seq	7762	gg_projectile_lightning_08	minigames/minigame_grotesque	configs/grotesque.seq	medium	gg grotesque guardians family
-seq	7765	gg_projectile_lightning_enraged	minigames/minigame_grotesque	configs/grotesque.seq	medium	gg grotesque guardians family
-seq	11845	gg_projectile_lightning_enraged_middle	minigames/minigame_grotesque	configs/grotesque.seq	medium	gg grotesque guardians family
-seq	11844	gg_projectile_lightning_enraged_start	minigames/minigame_grotesque	configs/grotesque.seq	medium	gg grotesque guardians family
-seq	11843	gg_projectile_lightning_fast	minigames/minigame_grotesque	configs/grotesque.seq	medium	gg grotesque guardians family
-seq	10986	gg_rain_shadow_90	minigames/minigame_grotesque	configs/grotesque.seq	medium	gg grotesque guardians family
-seq	1087	ghast_attack	quests/quest_druidspirit	configs/druidspirit.seq	high	ghast npcs; quest scripts
-seq	1088	ghast_block	quests/quest_druidspirit	configs/druidspirit.seq	high	ghast npcs; quest scripts
-seq	1089	ghast_death	quests/quest_druidspirit	configs/druidspirit.seq	high	ghast npcs; quest scripts
-seq	1086	ghast_ready	quests/quest_druidspirit	configs/druidspirit.seq	high	ghast npcs; quest scripts
-seq	1090	ghast_spotdeath	quests/quest_druidspirit	configs/druidspirit.seq	high	ghast npcs; quest scripts
-seq	1085	ghast_walk	quests/quest_druidspirit	configs/druidspirit.seq	high	ghast npcs; quest scripts
-seq	123	ghost_attack	general	configs/ghost.seq	medium	ghost anims shared by many quests
-seq	126	ghost_death	general	configs/ghost.seq	medium	ghost anims shared by many quests
-seq	5478	ghost_summon2	quests/quest_hauntedmine	configs/hauntedmine.seq	high	hauntedmine boss ghost scripts
-seq	9795	ghost_summon2_priority	minigames/minigame_toa	configs/toa.seq	medium	single toa script
-seq	5543	ghost_update_mine_boss_run	quests/quest_hauntedmine	configs/hauntedmine.seq	high	hauntedmine boss ghost scripts
-seq	5532	ghost_update_normal_attack	general	configs/ghost.seq	medium	ghost anims shared by many quests
-seq	5534	ghost_update_normal_death	general	configs/ghost.seq	medium	ghost anims shared by many quests
-seq	5533	ghost_update_normal_defend	general	configs/ghost.seq	medium	ghost anims shared by many quests
-seq	5546	ghost_update_normal_despawn	general	configs/ghost.seq	medium	ghost anims shared by many quests
-seq	5530	ghost_update_normal_ready	general	configs/ghost.seq	medium	ghost anims shared by many quests
-seq	5531	ghost_update_normal_walk	general	configs/ghost.seq	medium	ghost anims shared by many quests
-seq	5540	ghost_update_tendrill_attack	skill_magic	configs/magic_spells.seq	medium	arceuus thrall ghosts
-seq	11101	ghost_update_tendrill_attack_thrall	skill_magic	configs/magic_spells.seq	medium	arceuus thrall ghosts
-seq	5542	ghost_update_tendrill_death	skill_magic	configs/magic_spells.seq	medium	arceuus thrall ghosts
-seq	5541	ghost_update_tendrill_defend	skill_magic	configs/magic_spells.seq	medium	arceuus thrall ghosts
-seq	5538	ghost_update_tendrill_ready	general	configs/ghost.seq	medium	ghost anims shared by many quests
-seq	894	ghost_update_tendrill_ready_thrall	skill_magic	configs/magic_spells.seq	medium	arceuus thrall ghosts
-seq	5545	ghost_update_tendrill_summoning	quests/quest_hauntedmine	configs/hauntedmine.seq	high	hauntedmine boss ghost scripts
-seq	5539	ghost_update_tendrill_walk	general	configs/ghost.seq	medium	ghost anims shared by many quests
-seq	10792	ghost_update_tendrill_walk_thrall	skill_magic	configs/magic_spells.seq	medium	arceuus thrall ghosts
-seq	13683	ghost_update_thrall_spawn_raised	skill_magic	configs/magic_spells.seq	medium	arceuus thrall ghosts
+seq	7768	gg_dawn_fly	minigames/minigame_grotesque	grotesque.seq	medium	gg grotesque guardians family
+seq	7763	gg_dawn_lightning_death	minigames/minigame_grotesque	grotesque.seq	medium	gg grotesque guardians family
+seq	7766	gg_dawn_spawn	minigames/minigame_grotesque	grotesque.seq	medium	gg grotesque guardians family
+seq	7816	gg_debris_shadow_90	minigames/minigame_grotesque	grotesque.seq	medium	gg grotesque guardians family
+seq	7817	gg_debris_shadow_120	minigames/minigame_grotesque	grotesque.seq	medium	gg grotesque guardians family
+seq	7818	gg_debris_shadow_150	minigames/minigame_grotesque	grotesque.seq	medium	gg grotesque guardians family
+seq	7819	gg_debris_shadow_180	minigames/minigame_grotesque	grotesque.seq	medium	gg grotesque guardians family
+seq	9026	gg_debris_shadow_210	minigames/minigame_grotesque	grotesque.seq	medium	gg grotesque guardians family
+seq	9027	gg_debris_shadow_240	minigames/minigame_grotesque	grotesque.seq	medium	gg grotesque guardians family
+seq	9109	gg_debris_shadow_270	minigames/minigame_grotesque	grotesque.seq	medium	gg grotesque guardians family
+seq	9110	gg_debris_shadow_300	minigames/minigame_grotesque	grotesque.seq	medium	gg grotesque guardians family
+seq	9470	gg_debris_shadow_60	minigames/minigame_grotesque	grotesque.seq	medium	gg grotesque guardians family
+seq	14428	gg_debris_shadow_30	minigames/minigame_grotesque	grotesque.seq	medium	gg grotesque guardians family
+seq	7803	gg_dusk_death	minigames/minigame_grotesque	grotesque.seq	medium	gg grotesque guardians family
+seq	7794	gg_dusk_defend	minigames/minigame_grotesque	grotesque.seq	medium	gg grotesque guardians family
+seq	7797	gg_dusk_enrage_idle	minigames/minigame_grotesque	grotesque.seq	medium	gg grotesque guardians family
+seq	7798	gg_dusk_enrage_walk	minigames/minigame_grotesque	grotesque.seq	medium	gg grotesque guardians family
+seq	7791	gg_dusk_fly	minigames/minigame_grotesque	grotesque.seq	medium	gg grotesque guardians family
+seq	7779	gg_dusk_idle	minigames/minigame_grotesque	grotesque.seq	medium	gg grotesque guardians family
+seq	7781	gg_dusk_idle_defensive	minigames/minigame_grotesque	grotesque.seq	medium	gg grotesque guardians family
+seq	7764	gg_dusk_lightning_dawn_death	minigames/minigame_grotesque	grotesque.seq	medium	gg grotesque guardians family
+seq	7808	gg_dusk_pet_attack	minigames/minigame_grotesque	grotesque.seq	medium	gg grotesque guardians family
+seq	7807	gg_dusk_pet_idle	minigames/minigame_grotesque	grotesque.seq	medium	gg grotesque guardians family
+seq	7806	gg_dusk_pet_walk	minigames/minigame_grotesque	grotesque.seq	medium	gg grotesque guardians family
+seq	7778	gg_dusk_spawn	minigames/minigame_grotesque	grotesque.seq	medium	gg grotesque guardians family
+seq	7780	gg_dusk_walk	minigames/minigame_grotesque	grotesque.seq	medium	gg grotesque guardians family
+seq	7782	gg_dusk_walk_defensive	minigames/minigame_grotesque	grotesque.seq	medium	gg grotesque guardians family
+seq	7755	gg_projectile_lightning_01	minigames/minigame_grotesque	grotesque.seq	medium	gg grotesque guardians family
+seq	7756	gg_projectile_lightning_02	minigames/minigame_grotesque	grotesque.seq	medium	gg grotesque guardians family
+seq	7757	gg_projectile_lightning_03	minigames/minigame_grotesque	grotesque.seq	medium	gg grotesque guardians family
+seq	7758	gg_projectile_lightning_04	minigames/minigame_grotesque	grotesque.seq	medium	gg grotesque guardians family
+seq	7759	gg_projectile_lightning_05	minigames/minigame_grotesque	grotesque.seq	medium	gg grotesque guardians family
+seq	7760	gg_projectile_lightning_06	minigames/minigame_grotesque	grotesque.seq	medium	gg grotesque guardians family
+seq	7761	gg_projectile_lightning_07	minigames/minigame_grotesque	grotesque.seq	medium	gg grotesque guardians family
+seq	7762	gg_projectile_lightning_08	minigames/minigame_grotesque	grotesque.seq	medium	gg grotesque guardians family
+seq	7765	gg_projectile_lightning_enraged	minigames/minigame_grotesque	grotesque.seq	medium	gg grotesque guardians family
+seq	11845	gg_projectile_lightning_enraged_middle	minigames/minigame_grotesque	grotesque.seq	medium	gg grotesque guardians family
+seq	11844	gg_projectile_lightning_enraged_start	minigames/minigame_grotesque	grotesque.seq	medium	gg grotesque guardians family
+seq	11843	gg_projectile_lightning_fast	minigames/minigame_grotesque	grotesque.seq	medium	gg grotesque guardians family
+seq	10986	gg_rain_shadow_90	minigames/minigame_grotesque	grotesque.seq	medium	gg grotesque guardians family
+seq	1087	ghast_attack	quests/quest_druidspirit	druidspirit.seq	high	ghast npcs; quest scripts
+seq	1088	ghast_block	quests/quest_druidspirit	druidspirit.seq	high	ghast npcs; quest scripts
+seq	1089	ghast_death	quests/quest_druidspirit	druidspirit.seq	high	ghast npcs; quest scripts
+seq	1086	ghast_ready	quests/quest_druidspirit	druidspirit.seq	high	ghast npcs; quest scripts
+seq	1090	ghast_spotdeath	quests/quest_druidspirit	druidspirit.seq	high	ghast npcs; quest scripts
+seq	1085	ghast_walk	quests/quest_druidspirit	druidspirit.seq	high	ghast npcs; quest scripts
+seq	123	ghost_attack	general	ghost.seq	medium	ghost anims shared by many quests
+seq	126	ghost_death	general	ghost.seq	medium	ghost anims shared by many quests
+seq	5478	ghost_summon2	quests/quest_hauntedmine	hauntedmine.seq	high	hauntedmine boss ghost scripts
+seq	9795	ghost_summon2_priority	minigames/minigame_toa	toa.seq	medium	single toa script
+seq	5543	ghost_update_mine_boss_run	quests/quest_hauntedmine	hauntedmine.seq	high	hauntedmine boss ghost scripts
+seq	5532	ghost_update_normal_attack	general	ghost.seq	medium	ghost anims shared by many quests
+seq	5534	ghost_update_normal_death	general	ghost.seq	medium	ghost anims shared by many quests
+seq	5533	ghost_update_normal_defend	general	ghost.seq	medium	ghost anims shared by many quests
+seq	5546	ghost_update_normal_despawn	general	ghost.seq	medium	ghost anims shared by many quests
+seq	5530	ghost_update_normal_ready	general	ghost.seq	medium	ghost anims shared by many quests
+seq	5531	ghost_update_normal_walk	general	ghost.seq	medium	ghost anims shared by many quests
+seq	5540	ghost_update_tendrill_attack	skill_magic	magic_spells.seq	medium	arceuus thrall ghosts
+seq	11101	ghost_update_tendrill_attack_thrall	skill_magic	magic_spells.seq	medium	arceuus thrall ghosts
+seq	5542	ghost_update_tendrill_death	skill_magic	magic_spells.seq	medium	arceuus thrall ghosts
+seq	5541	ghost_update_tendrill_defend	skill_magic	magic_spells.seq	medium	arceuus thrall ghosts
+seq	5538	ghost_update_tendrill_ready	general	ghost.seq	medium	ghost anims shared by many quests
+seq	894	ghost_update_tendrill_ready_thrall	skill_magic	magic_spells.seq	medium	arceuus thrall ghosts
+seq	5545	ghost_update_tendrill_summoning	quests/quest_hauntedmine	hauntedmine.seq	high	hauntedmine boss ghost scripts
+seq	5539	ghost_update_tendrill_walk	general	ghost.seq	medium	ghost anims shared by many quests
+seq	10792	ghost_update_tendrill_walk_thrall	skill_magic	magic_spells.seq	medium	arceuus thrall ghosts
+seq	13683	ghost_update_thrall_spawn_raised	skill_magic	magic_spells.seq	medium	arceuus thrall ghosts
 seq	15	ghosthuman_ready	stay	-	medium	macro_shade only; no folder
 seq	13	ghosthuman_walk_forward	stay	-	medium	macro_shade only; no folder
-seq	1275	ghoul_ready	general	configs/ghoul.seq	low	champion and normal ghoul share
-seq	8145	ghrazi_rapier_attack	skill_combat	configs/combat.seq	medium	combat obj scripts
-seq	128	giant_attack	general	configs/giant.seq	medium	giant anims shared by many npcs
-seq	129	giant_block	general	configs/giant.seq	medium	giant anims shared by many npcs
-seq	6368	giant_champion_attack	general	configs/giant.seq	medium	giant anims shared by many npcs
-seq	6369	giant_champion_death	general	configs/giant.seq	medium	giant anims shared by many npcs
-seq	6370	giant_champion_defend	general	configs/giant.seq	medium	giant anims shared by many npcs
-seq	6371	giant_champion_ready	general	configs/giant.seq	medium	giant anims shared by many npcs
-seq	6372	giant_champion_walk	general	configs/giant.seq	medium	giant anims shared by many npcs
-seq	15246	giant_crawling_hand_update_ready	quests/quest_ragandboneman	configs/ragandboneman.seq	high	rag3 crawling hand npc
-seq	15247	giant_crawling_hand_update_walk	quests/quest_ragandboneman	configs/ragandboneman.seq	high	rag3 crawling hand npc
-seq	131	giant_death	general	configs/giant.seq	medium	giant anims shared by many npcs
-seq	5281	giant_eagle_attack	general	configs/giant_eagle.seq	medium	eagle npcs of several areas
-seq	5282	giant_eagle_death	general	configs/giant_eagle.seq	medium	eagle npcs of several areas
-seq	1773	giant_eagle_fly	general	configs/giant_eagle.seq	medium	eagle npcs of several areas
-seq	5280	giant_eagle_ready	general	configs/giant_eagle.seq	medium	eagle npcs of several areas
-seq	5279	giant_eagle_walk	general	configs/giant_eagle.seq	medium	eagle npcs of several areas
-seq	1793	giant_frog_attack	general	configs/giant_frog.seq	medium	frog npcs of several areas
-seq	1794	giant_frog_block	general	configs/giant_frog.seq	medium	frog npcs of several areas
-seq	1795	giant_frog_death	general	configs/giant_frog.seq	medium	frog npcs of several areas
-seq	1796	giant_frog_ready	general	configs/giant_frog.seq	medium	frog npcs of several areas
-seq	1797	giant_frog_walk	general	configs/giant_frog.seq	medium	frog npcs of several areas
-seq	4933	giant_rat_update_attack	general	configs/giant_rat.seq	medium	barrows and gauntlet rats
-seq	4935	giant_rat_update_death	general	configs/giant_rat.seq	medium	barrows and gauntlet rats
-seq	8334	giant_rat_update_death_fast	general	configs/giant_rat.seq	medium	barrows and gauntlet rats
-seq	4934	giant_rat_update_defend	general	configs/giant_rat.seq	medium	barrows and gauntlet rats
-seq	4932	giant_rat_update_ready	general	configs/giant_rat.seq	medium	barrows and gauntlet rats
-seq	4931	giant_rat_update_walk	general	configs/giant_rat.seq	medium	barrows and gauntlet rats
-seq	130	giant_ready	general	configs/giant.seq	medium	giant anims shared by many npcs
-seq	4652	giant_update_basic_attack	general	configs/giant.seq	medium	giant anims shared by many npcs
-seq	4653	giant_update_basic_death	general	configs/giant.seq	medium	giant anims shared by many npcs
-seq	4651	giant_update_basic_defend	general	configs/giant.seq	medium	giant anims shared by many npcs
-seq	4650	giant_update_basic_ready	general	configs/giant.seq	medium	giant anims shared by many npcs
-seq	4649	giant_update_basic_walk	general	configs/giant.seq	medium	giant anims shared by many npcs
-seq	4666	giant_update_fire_attack	general	configs/giant.seq	medium	giant anims shared by many npcs
-seq	4668	giant_update_fire_death	general	configs/giant.seq	medium	giant anims shared by many npcs
-seq	4664	giant_update_fire_defend	general	configs/giant.seq	medium	giant anims shared by many npcs
-seq	4662	giant_update_fire_ready	general	configs/giant.seq	medium	giant anims shared by many npcs
-seq	4667	giant_update_fire_sword_attack	general	configs/giant.seq	medium	giant anims shared by many npcs
-seq	4665	giant_update_fire_sword_defend	general	configs/giant.seq	medium	giant anims shared by many npcs
-seq	4663	giant_update_fire_sword_ready	general	configs/giant.seq	medium	giant anims shared by many npcs
-seq	4661	giant_update_fire_sword_walk	general	configs/giant.seq	medium	giant anims shared by many npcs
-seq	4660	giant_update_fire_walk	general	configs/giant.seq	medium	giant anims shared by many npcs
-seq	4670	giant_update_ice_ready	general	configs/giant.seq	medium	giant anims shared by many npcs
-seq	4669	giant_update_ice_walk	general	configs/giant.seq	medium	giant anims shared by many npcs
-seq	4658	giant_update_moss_attack	general	configs/giant.seq	medium	giant anims shared by many npcs
-seq	4659	giant_update_moss_death	general	configs/giant.seq	medium	giant anims shared by many npcs
-seq	4657	giant_update_moss_defend	general	configs/giant.seq	medium	giant anims shared by many npcs
-seq	4655	giant_update_moss_lg_club_walk	general	configs/giant.seq	medium	giant anims shared by many npcs
-seq	4656	giant_update_moss_ready	general	configs/giant.seq	medium	giant anims shared by many npcs
-seq	4654	giant_update_moss_walk	general	configs/giant.seq	medium	giant anims shared by many npcs
-seq	127	giant_walk	general	configs/giant.seq	medium	giant anims shared by many npcs
-seq	9457	giants_foundry_finish_sword	quests/quest_sleepinggiants	configs/sleepinggiants.seq	medium	sleeping giants scripts; foundry locs
-seq	9446	giants_foundry_hammer01	quests/quest_sleepinggiants	configs/sleepinggiants.seq	medium	sleeping giants scripts; foundry locs
-seq	9449	giants_foundry_idle	quests/quest_sleepinggiants	configs/sleepinggiants.seq	medium	sleeping giants scripts; foundry locs
-seq	9445	giants_foundry_polishing_wheel_spin	quests/quest_sleepinggiants	configs/sleepinggiants.seq	medium	sleeping giants scripts; foundry locs
-seq	143	giantspider_attack	quests/quest_toweroflife	configs/toweroflife.seq	medium	tol_spidine npc
-seq	144	giantspider_block	quests/quest_toweroflife	configs/toweroflife.seq	medium	tol_spidine npc
-seq	146	giantspider_death	quests/quest_toweroflife	configs/toweroflife.seq	medium	tol_spidine npc
-seq	145	giantspider_ready	quests/quest_toweroflife	configs/toweroflife.seq	medium	tol_spidine npc
-seq	142	giantspider_walk	quests/quest_toweroflife	configs/toweroflife.seq	medium	tol_spidine npc
+seq	1275	ghoul_ready	general	ghoul.seq	low	champion and normal ghoul share
+seq	8145	ghrazi_rapier_attack	skill_combat	combat.seq	medium	combat obj scripts
+seq	128	giant_attack	general	giant.seq	medium	giant anims shared by many npcs
+seq	129	giant_block	general	giant.seq	medium	giant anims shared by many npcs
+seq	6368	giant_champion_attack	general	giant.seq	medium	giant anims shared by many npcs
+seq	6369	giant_champion_death	general	giant.seq	medium	giant anims shared by many npcs
+seq	6370	giant_champion_defend	general	giant.seq	medium	giant anims shared by many npcs
+seq	6371	giant_champion_ready	general	giant.seq	medium	giant anims shared by many npcs
+seq	6372	giant_champion_walk	general	giant.seq	medium	giant anims shared by many npcs
+seq	15246	giant_crawling_hand_update_ready	quests/quest_ragandboneman	ragandboneman.seq	high	rag3 crawling hand npc
+seq	15247	giant_crawling_hand_update_walk	quests/quest_ragandboneman	ragandboneman.seq	high	rag3 crawling hand npc
+seq	131	giant_death	general	giant.seq	medium	giant anims shared by many npcs
+seq	5281	giant_eagle_attack	general	giant_eagle.seq	medium	eagle npcs of several areas
+seq	5282	giant_eagle_death	general	giant_eagle.seq	medium	eagle npcs of several areas
+seq	1773	giant_eagle_fly	general	giant_eagle.seq	medium	eagle npcs of several areas
+seq	5280	giant_eagle_ready	general	giant_eagle.seq	medium	eagle npcs of several areas
+seq	5279	giant_eagle_walk	general	giant_eagle.seq	medium	eagle npcs of several areas
+seq	1793	giant_frog_attack	general	giant_frog.seq	medium	frog npcs of several areas
+seq	1794	giant_frog_block	general	giant_frog.seq	medium	frog npcs of several areas
+seq	1795	giant_frog_death	general	giant_frog.seq	medium	frog npcs of several areas
+seq	1796	giant_frog_ready	general	giant_frog.seq	medium	frog npcs of several areas
+seq	1797	giant_frog_walk	general	giant_frog.seq	medium	frog npcs of several areas
+seq	4933	giant_rat_update_attack	general	giant_rat.seq	medium	barrows and gauntlet rats
+seq	4935	giant_rat_update_death	general	giant_rat.seq	medium	barrows and gauntlet rats
+seq	8334	giant_rat_update_death_fast	general	giant_rat.seq	medium	barrows and gauntlet rats
+seq	4934	giant_rat_update_defend	general	giant_rat.seq	medium	barrows and gauntlet rats
+seq	4932	giant_rat_update_ready	general	giant_rat.seq	medium	barrows and gauntlet rats
+seq	4931	giant_rat_update_walk	general	giant_rat.seq	medium	barrows and gauntlet rats
+seq	130	giant_ready	general	giant.seq	medium	giant anims shared by many npcs
+seq	4652	giant_update_basic_attack	general	giant.seq	medium	giant anims shared by many npcs
+seq	4653	giant_update_basic_death	general	giant.seq	medium	giant anims shared by many npcs
+seq	4651	giant_update_basic_defend	general	giant.seq	medium	giant anims shared by many npcs
+seq	4650	giant_update_basic_ready	general	giant.seq	medium	giant anims shared by many npcs
+seq	4649	giant_update_basic_walk	general	giant.seq	medium	giant anims shared by many npcs
+seq	4666	giant_update_fire_attack	general	giant.seq	medium	giant anims shared by many npcs
+seq	4668	giant_update_fire_death	general	giant.seq	medium	giant anims shared by many npcs
+seq	4664	giant_update_fire_defend	general	giant.seq	medium	giant anims shared by many npcs
+seq	4662	giant_update_fire_ready	general	giant.seq	medium	giant anims shared by many npcs
+seq	4667	giant_update_fire_sword_attack	general	giant.seq	medium	giant anims shared by many npcs
+seq	4665	giant_update_fire_sword_defend	general	giant.seq	medium	giant anims shared by many npcs
+seq	4663	giant_update_fire_sword_ready	general	giant.seq	medium	giant anims shared by many npcs
+seq	4661	giant_update_fire_sword_walk	general	giant.seq	medium	giant anims shared by many npcs
+seq	4660	giant_update_fire_walk	general	giant.seq	medium	giant anims shared by many npcs
+seq	4670	giant_update_ice_ready	general	giant.seq	medium	giant anims shared by many npcs
+seq	4669	giant_update_ice_walk	general	giant.seq	medium	giant anims shared by many npcs
+seq	4658	giant_update_moss_attack	general	giant.seq	medium	giant anims shared by many npcs
+seq	4659	giant_update_moss_death	general	giant.seq	medium	giant anims shared by many npcs
+seq	4657	giant_update_moss_defend	general	giant.seq	medium	giant anims shared by many npcs
+seq	4655	giant_update_moss_lg_club_walk	general	giant.seq	medium	giant anims shared by many npcs
+seq	4656	giant_update_moss_ready	general	giant.seq	medium	giant anims shared by many npcs
+seq	4654	giant_update_moss_walk	general	giant.seq	medium	giant anims shared by many npcs
+seq	127	giant_walk	general	giant.seq	medium	giant anims shared by many npcs
+seq	9457	giants_foundry_finish_sword	quests/quest_sleepinggiants	sleepinggiants.seq	medium	sleeping giants scripts; foundry locs
+seq	9446	giants_foundry_hammer01	quests/quest_sleepinggiants	sleepinggiants.seq	medium	sleeping giants scripts; foundry locs
+seq	9449	giants_foundry_idle	quests/quest_sleepinggiants	sleepinggiants.seq	medium	sleeping giants scripts; foundry locs
+seq	9445	giants_foundry_polishing_wheel_spin	quests/quest_sleepinggiants	sleepinggiants.seq	medium	sleeping giants scripts; foundry locs
+seq	143	giantspider_attack	quests/quest_toweroflife	toweroflife.seq	medium	tol_spidine npc
+seq	144	giantspider_block	quests/quest_toweroflife	toweroflife.seq	medium	tol_spidine npc
+seq	146	giantspider_death	quests/quest_toweroflife	toweroflife.seq	medium	tol_spidine npc
+seq	145	giantspider_ready	quests/quest_toweroflife	toweroflife.seq	medium	tol_spidine npc
+seq	142	giantspider_walk	quests/quest_toweroflife	toweroflife.seq	medium	tol_spidine npc
 seq	467	glamp	stay	-	medium	single loc; no placement
-seq	4859	glassblowing_ready	areas/entrana	configs/entrana.seq	low	entrana_glassblower npc
-seq	12037	globe_idle	skill_construction	configs/construction.seq	medium	poh statue locs
-seq	12036	globe_spin	skill_construction	configs/construction.seq	medium	poh statue locs
-seq	504	glowingcircle	general	configs/glowingcircle.seq	medium	portal locs of many places
-seq	10984	glowingcircle_30	quests/quest_perilousmoons	configs/perilousmoons.seq	medium	pmoon boss overlays
-seq	10985	glowingcircle_60	quests/quest_perilousmoons	configs/perilousmoons.seq	medium	pmoon boss overlays
-seq	2598	glowy_thing	areas/area_mor_ul_rek	configs/mor_ul_rek.seq	medium	tzhaar cave door locs
-seq	12043	gnome_attackbow	areas/area_gnome	configs/gnome.seq	medium	gnome people anims; area_gnome scripts
-seq	12045	gnome_attacksword	areas/area_gnome	configs/gnome.seq	medium	gnome people anims; area_gnome scripts
-seq	12046	gnome_block	areas/area_gnome	configs/gnome.seq	medium	gnome people anims; area_gnome scripts
-seq	199	gnome_cast_globes	areas/area_gnome	configs/gnome.seq	medium	gnome people anims; area_gnome scripts
-seq	12049	gnome_chanting	areas/area_gnome	configs/gnome.seq	medium	gnome people anims; area_gnome scripts
-seq	211	gnome_cl1	minigames/game_gnomeball	configs/gnomeball.seq	high	gnomeball scripts and npcs
-seq	212	gnome_cl2	minigames/game_gnomeball	configs/gnomeball.seq	high	gnomeball scripts and npcs
-seq	213	gnome_cl3	minigames/game_gnomeball	configs/gnomeball.seq	high	gnomeball scripts and npcs
-seq	214	gnome_cl4	minigames/game_gnomeball	configs/gnomeball.seq	high	gnomeball scripts and npcs
-seq	215	gnome_cl5	minigames/game_gnomeball	configs/gnomeball.seq	high	gnomeball scripts and npcs
-seq	216	gnome_cl6	minigames/game_gnomeball	configs/gnomeball.seq	high	gnomeball scripts and npcs
-seq	217	gnome_cl7	minigames/game_gnomeball	configs/gnomeball.seq	high	gnomeball scripts and npcs
-seq	218	gnome_cl8	minigames/game_gnomeball	configs/gnomeball.seq	high	gnomeball scripts and npcs
-seq	4565	gnome_crowd	quests/quest_theeyesofglouphrie	configs/eyeglo.seq	high	eyeglo crowd locs
-seq	4567	gnome_crowd2	quests/quest_theeyesofglouphrie	configs/eyeglo.seq	high	eyeglo crowd locs
-seq	4569	gnome_crowd3	quests/quest_theeyesofglouphrie	configs/eyeglo.seq	high	eyeglo crowd locs
-seq	12039	gnome_cry	areas/area_gnome	configs/gnome.seq	medium	gnome people anims; area_gnome scripts
-seq	12048	gnome_death	areas/area_gnome	configs/gnome.seq	medium	gnome people anims; area_gnome scripts
-seq	650	gnome_globes	areas/area_gnome	configs/gnome.seq	medium	gnome people anims; area_gnome scripts
-seq	208	gnome_human_tackle_fail_ready	minigames/game_gnomeball	configs/gnomeball.seq	high	gnomeball scripts and npcs
-seq	3968	gnome_mage_attack	areas/area_gnome	configs/gnome.seq	medium	gnome people anims; area_gnome scripts
-seq	205	gnome_onfloor	minigames/game_gnomeball	configs/gnomeball.seq	high	gnomeball scripts and npcs
+seq	4859	glassblowing_ready	areas/entrana	entrana.seq	low	entrana_glassblower npc
+seq	12037	globe_idle	skill_construction	construction.seq	medium	poh statue locs
+seq	12036	globe_spin	skill_construction	construction.seq	medium	poh statue locs
+seq	504	glowingcircle	general	glowingcircle.seq	medium	portal locs of many places
+seq	10984	glowingcircle_30	quests/quest_perilousmoons	perilousmoons.seq	medium	pmoon boss overlays
+seq	10985	glowingcircle_60	quests/quest_perilousmoons	perilousmoons.seq	medium	pmoon boss overlays
+seq	2598	glowy_thing	areas/area_mor_ul_rek	mor_ul_rek.seq	medium	tzhaar cave door locs
+seq	12043	gnome_attackbow	areas/area_gnome	gnome.seq	medium	gnome people anims; area_gnome scripts
+seq	12045	gnome_attacksword	areas/area_gnome	gnome.seq	medium	gnome people anims; area_gnome scripts
+seq	12046	gnome_block	areas/area_gnome	gnome.seq	medium	gnome people anims; area_gnome scripts
+seq	199	gnome_cast_globes	areas/area_gnome	gnome.seq	medium	gnome people anims; area_gnome scripts
+seq	12049	gnome_chanting	areas/area_gnome	gnome.seq	medium	gnome people anims; area_gnome scripts
+seq	211	gnome_cl1	minigames/game_gnomeball	gnomeball.seq	high	gnomeball scripts and npcs
+seq	212	gnome_cl2	minigames/game_gnomeball	gnomeball.seq	high	gnomeball scripts and npcs
+seq	213	gnome_cl3	minigames/game_gnomeball	gnomeball.seq	high	gnomeball scripts and npcs
+seq	214	gnome_cl4	minigames/game_gnomeball	gnomeball.seq	high	gnomeball scripts and npcs
+seq	215	gnome_cl5	minigames/game_gnomeball	gnomeball.seq	high	gnomeball scripts and npcs
+seq	216	gnome_cl6	minigames/game_gnomeball	gnomeball.seq	high	gnomeball scripts and npcs
+seq	217	gnome_cl7	minigames/game_gnomeball	gnomeball.seq	high	gnomeball scripts and npcs
+seq	218	gnome_cl8	minigames/game_gnomeball	gnomeball.seq	high	gnomeball scripts and npcs
+seq	4565	gnome_crowd	quests/quest_theeyesofglouphrie	eyeglo.seq	high	eyeglo crowd locs
+seq	4567	gnome_crowd2	quests/quest_theeyesofglouphrie	eyeglo.seq	high	eyeglo crowd locs
+seq	4569	gnome_crowd3	quests/quest_theeyesofglouphrie	eyeglo.seq	high	eyeglo crowd locs
+seq	12039	gnome_cry	areas/area_gnome	gnome.seq	medium	gnome people anims; area_gnome scripts
+seq	12048	gnome_death	areas/area_gnome	gnome.seq	medium	gnome people anims; area_gnome scripts
+seq	650	gnome_globes	areas/area_gnome	gnome.seq	medium	gnome people anims; area_gnome scripts
+seq	208	gnome_human_tackle_fail_ready	minigames/game_gnomeball	gnomeball.seq	high	gnomeball scripts and npcs
+seq	3968	gnome_mage_attack	areas/area_gnome	gnome.seq	medium	gnome people anims; area_gnome scripts
+seq	205	gnome_onfloor	minigames/game_gnomeball	gnomeball.seq	high	gnomeball scripts and npcs
 seq	12038	gnome_rack_ready	stay	-	medium	mourning loc; part unclear
-seq	2331	gnome_ready	areas/area_gnome	configs/gnome.seq	medium	gnome people anims; area_gnome scripts
-seq	3966	gnome_staff_attack	areas/area_gnome	configs/gnome.seq	medium	gnome people anims; area_gnome scripts
-seq	3964	gnome_staff_block	areas/area_gnome	configs/gnome.seq	medium	gnome people anims; area_gnome scripts
-seq	3967	gnome_staff_death	areas/area_gnome	configs/gnome.seq	medium	gnome people anims; area_gnome scripts
-seq	3965	gnome_staff_ready	areas/area_gnome	configs/gnome.seq	medium	gnome people anims; area_gnome scripts
-seq	3963	gnome_staff_walk	areas/area_gnome	configs/gnome.seq	medium	gnome people anims; area_gnome scripts
-seq	12040	gnome_takes_photographs	quests/quest_atailoftwocats	configs/atailoftwocats.seq	medium	twocats gnome npc
-seq	2943	gnome_throne_sit	quests/quest_championschallenge	configs/championschallenge.seq	medium	champion npc
-seq	3969	gnome_unarmed_attack	areas/area_gnome	configs/gnome.seq	medium	gnome people anims; area_gnome scripts
-seq	12042	gnome_walk	areas/area_gnome	configs/gnome.seq	medium	gnome people anims; area_gnome scripts
-seq	5341	goat_update_attack	general	configs/goat.seq	medium	goat npcs of many places
-seq	5343	goat_update_death	general	configs/goat.seq	medium	goat npcs of many places
-seq	5342	goat_update_defend	general	configs/goat.seq	medium	goat npcs of many places
-seq	5339	goat_update_ready	general	configs/goat.seq	medium	goat npcs of many places
-seq	5340	goat_update_walk	general	configs/goat.seq	medium	goat npcs of many places
-seq	14449	goat_update_walk_merge	general	configs/goat.seq	medium	goat npcs of many places
-seq	310	goblin_attack_armed	areas/area_falador	configs/falador.seq	medium	owner goblin armour npcs
-seq	309	goblin_attack_unarmed	general	configs/goblin.seq	medium	generic goblin anims
-seq	312	goblin_block	general	configs/goblin.seq	medium	generic goblin anims
-seq	4564	goblin_crowd	quests/quest_theeyesofglouphrie	configs/eyeglo.seq	medium	eyeglo crowd locs
-seq	4566	goblin_crowd2	quests/quest_theeyesofglouphrie	configs/eyeglo.seq	medium	eyeglo crowd locs
-seq	4568	goblin_crowd3	quests/quest_theeyesofglouphrie	configs/eyeglo.seq	medium	eyeglo crowd locs
-seq	313	goblin_death	general	configs/goblin.seq	medium	generic goblin anims
-seq	311	goblin_ready	general	configs/goblin.seq	medium	generic goblin anims
-seq	1737	goblin_ready_spear	areas/area_falador	configs/falador.seq	medium	owner goblin armour npcs
-seq	308	goblin_walk	general	configs/goblin.seq	medium	generic goblin anims
-seq	1738	goblin_walk_spear	areas/area_falador	configs/falador.seq	medium	owner goblin armour npcs
-seq	1127	godstatue_spin	macro_maze	configs/macro_maze.seq	medium	macro maze complete loc
-seq	6981	godwars_armadyl_avatar_claw_attack	areas/area_godwars	configs/godwars.seq	high	stem godwars; area scripts
-seq	6979	godwars_armadyl_avatar_death	areas/area_godwars	configs/godwars.seq	high	stem godwars; area scripts
-seq	6978	godwars_armadyl_avatar_defend	areas/area_godwars	configs/godwars.seq	high	stem godwars; area scripts
-seq	6976	godwars_armadyl_avatar_ready	areas/area_godwars	configs/godwars.seq	high	stem godwars; area scripts
-seq	6977	godwars_armadyl_avatar_walk	areas/area_godwars	configs/godwars.seq	high	stem godwars; area scripts
-seq	6980	godwars_armadyl_avatar_wind_attack	areas/area_godwars	configs/godwars.seq	high	stem godwars; area scripts
-seq	6961	godwars_armadyl_axe_travel_spotanim	areas/area_godwars	configs/godwars.seq	high	stem godwars; area scripts
-seq	6963	godwars_armadyl_bolt_attack_projanim	areas/area_godwars	configs/godwars.seq	high	stem godwars; area scripts
-seq	6962	godwars_armadyl_bolt_attack_spotanim	areas/area_godwars	configs/godwars.seq	high	stem godwars; area scripts
-seq	6964	godwars_armadyl_bolt_hit_spotanim	areas/area_godwars	configs/godwars.seq	high	stem godwars; area scripts
-seq	6955	godwars_armadyl_cannon_attack	areas/area_godwars	configs/godwars.seq	high	stem godwars; area scripts
-seq	6959	godwars_armadyl_death	areas/area_godwars	configs/godwars.seq	high	stem godwars; area scripts
-seq	6958	godwars_armadyl_defend	areas/area_godwars	configs/godwars.seq	high	stem godwars; area scripts
-seq	7166	godwars_armadyl_pet_ready	areas/area_godwars	configs/godwars.seq	high	stem godwars; area scripts
-seq	7167	godwars_armadyl_pet_walk	areas/area_godwars	configs/godwars.seq	high	stem godwars; area scripts
-seq	6952	godwars_armadyl_ready	areas/area_godwars	configs/godwars.seq	high	stem godwars; area scripts
-seq	6956	godwars_armadyl_spear_attack	areas/area_godwars	configs/godwars.seq	high	stem godwars; area scripts
-seq	6960	godwars_armadyl_spear_travel_spotanim	areas/area_godwars	configs/godwars.seq	high	stem godwars; area scripts
-seq	6957	godwars_armadyl_sword_attack	areas/area_godwars	configs/godwars.seq	high	stem godwars; area scripts
-seq	6953	godwars_armadyl_walk	areas/area_godwars	configs/godwars.seq	high	stem godwars; area scripts
-seq	7018	godwars_bandos_attack	areas/area_godwars	configs/godwars.seq	high	stem godwars; area scripts
-seq	8765	godwars_bandos_attack_loop	areas/area_godwars	configs/godwars.seq	high	stem godwars; area scripts
-seq	7020	godwars_bandos_death	areas/area_godwars	configs/godwars.seq	high	stem godwars; area scripts
-seq	7019	godwars_bandos_defend	areas/area_godwars	configs/godwars.seq	high	stem godwars; area scripts
-seq	7022	godwars_bandos_proj	areas/area_godwars	configs/godwars.seq	high	stem godwars; area scripts
-seq	7021	godwars_bandos_ranged	areas/area_godwars	configs/godwars.seq	high	stem godwars; area scripts
-seq	7017	godwars_bandos_ready	areas/area_godwars	configs/godwars.seq	high	stem godwars; area scripts
-seq	7016	godwars_bandos_walk	areas/area_godwars	configs/godwars.seq	high	stem godwars; area scripts
-seq	7082	godwars_black_demon_fireball_proj	areas/area_godwars	configs/godwars.seq	high	stem godwars; area scripts
-seq	7081	godwars_black_demon_fireball_spot	areas/area_godwars	configs/godwars.seq	high	stem godwars; area scripts
-seq	7029	godwars_centaur_arrow_launch	areas/area_godwars	configs/godwars.seq	high	stem godwars; area scripts
-seq	7030	godwars_centaur_arrow_proj	areas/area_godwars	configs/godwars.seq	high	stem godwars; area scripts
-seq	7026	godwars_centaur_attack_ranged	areas/area_godwars	configs/godwars.seq	high	stem godwars; area scripts
-seq	7028	godwars_centaur_death	areas/area_godwars	configs/godwars.seq	high	stem godwars; area scripts
-seq	7027	godwars_centaur_defend	areas/area_godwars	configs/godwars.seq	high	stem godwars; area scripts
-seq	7013	godwars_dying_paladin_ready	areas/area_godwars	configs/godwars.seq	high	stem godwars; area scripts
-seq	7069	godwars_goblin2_sonic_attk_proj	areas/area_godwars	configs/godwars.seq	high	stem godwars; area scripts
-seq	7070	godwars_goblin2_sonic_attk_spot	areas/area_godwars	configs/godwars.seq	high	stem godwars; area scripts
-seq	7072	godwars_goblin2_sonic_impact	areas/area_godwars	configs/godwars.seq	high	stem godwars; area scripts
-seq	7074	godwars_goblin3_handaxe_proj	areas/area_godwars	configs/godwars.seq	high	stem godwars; area scripts
-seq	7042	godwars_goblin_update_banner_death	areas/area_godwars	configs/godwars.seq	high	stem godwars; area scripts
-seq	7004	godwars_godsword_zamorak_player	skill_combat	configs/combat.seq	medium	combat obj scripts
-seq	7625	godwars_hammer_gong_adamantwarhammer	areas/area_godwars	configs/godwars.seq	high	stem godwars; area scripts
-seq	7622	godwars_hammer_gong_blackwarhammer	areas/area_godwars	configs/godwars.seq	high	stem godwars; area scripts
-seq	7619	godwars_hammer_gong_bronzewarhammer	areas/area_godwars	configs/godwars.seq	high	stem godwars; area scripts
-seq	7215	godwars_hammer_gong_dwh	areas/area_godwars	configs/godwars.seq	high	stem godwars; area scripts
-seq	10047	godwars_hammer_gong_dwh_bh_corrupted	areas/area_godwars	configs/godwars.seq	high	stem godwars; area scripts
-seq	9352	godwars_hammer_gong_dwh_ornament	areas/area_godwars	configs/godwars.seq	high	stem godwars; area scripts
-seq	11129	godwars_hammer_gong_elder_maul	areas/area_godwars	configs/godwars.seq	high	stem godwars; area scripts
-seq	11130	godwars_hammer_gong_elder_maul_ornament	areas/area_godwars	configs/godwars.seq	high	stem godwars; area scripts
-seq	7214	godwars_hammer_gong_hammer	areas/area_godwars	configs/godwars.seq	high	stem godwars; area scripts
-seq	8949	godwars_hammer_gong_imcando_hammer	areas/area_godwars	configs/godwars.seq	high	stem godwars; area scripts
-seq	7620	godwars_hammer_gong_ironwarhammer	areas/area_godwars	configs/godwars.seq	high	stem godwars; area scripts
-seq	7624	godwars_hammer_gong_mithrilwarhammer	areas/area_godwars	configs/godwars.seq	high	stem godwars; area scripts
-seq	7626	godwars_hammer_gong_runewarhammer	areas/area_godwars	configs/godwars.seq	high	stem godwars; area scripts
-seq	7621	godwars_hammer_gong_steelwarhammer	areas/area_godwars	configs/godwars.seq	high	stem godwars; area scripts
-seq	7623	godwars_hammer_gong_whitewarhammer	areas/area_godwars	configs/godwars.seq	high	stem godwars; area scripts
-seq	6993	godwars_human_swim_double	areas/area_godwars	configs/godwars.seq	high	stem godwars; area scripts
-seq	7036	godwars_lion_attack	areas/area_godwars	configs/godwars.seq	high	stem godwars; area scripts
-seq	7034	godwars_lion_death	areas/area_godwars	configs/godwars.seq	high	stem godwars; area scripts
-seq	7035	godwars_lion_defend	areas/area_godwars	configs/godwars.seq	high	stem godwars; area scripts
+seq	2331	gnome_ready	areas/area_gnome	gnome.seq	medium	gnome people anims; area_gnome scripts
+seq	3966	gnome_staff_attack	areas/area_gnome	gnome.seq	medium	gnome people anims; area_gnome scripts
+seq	3964	gnome_staff_block	areas/area_gnome	gnome.seq	medium	gnome people anims; area_gnome scripts
+seq	3967	gnome_staff_death	areas/area_gnome	gnome.seq	medium	gnome people anims; area_gnome scripts
+seq	3965	gnome_staff_ready	areas/area_gnome	gnome.seq	medium	gnome people anims; area_gnome scripts
+seq	3963	gnome_staff_walk	areas/area_gnome	gnome.seq	medium	gnome people anims; area_gnome scripts
+seq	12040	gnome_takes_photographs	quests/quest_atailoftwocats	atailoftwocats.seq	medium	twocats gnome npc
+seq	2943	gnome_throne_sit	quests/quest_championschallenge	championschallenge.seq	medium	champion npc
+seq	3969	gnome_unarmed_attack	areas/area_gnome	gnome.seq	medium	gnome people anims; area_gnome scripts
+seq	12042	gnome_walk	areas/area_gnome	gnome.seq	medium	gnome people anims; area_gnome scripts
+seq	5341	goat_update_attack	general	goat.seq	medium	goat npcs of many places
+seq	5343	goat_update_death	general	goat.seq	medium	goat npcs of many places
+seq	5342	goat_update_defend	general	goat.seq	medium	goat npcs of many places
+seq	5339	goat_update_ready	general	goat.seq	medium	goat npcs of many places
+seq	5340	goat_update_walk	general	goat.seq	medium	goat npcs of many places
+seq	14449	goat_update_walk_merge	general	goat.seq	medium	goat npcs of many places
+seq	310	goblin_attack_armed	areas/area_falador	falador.seq	medium	owner goblin armour npcs
+seq	309	goblin_attack_unarmed	general	goblin.seq	medium	generic goblin anims
+seq	312	goblin_block	general	goblin.seq	medium	generic goblin anims
+seq	4564	goblin_crowd	quests/quest_theeyesofglouphrie	eyeglo.seq	medium	eyeglo crowd locs
+seq	4566	goblin_crowd2	quests/quest_theeyesofglouphrie	eyeglo.seq	medium	eyeglo crowd locs
+seq	4568	goblin_crowd3	quests/quest_theeyesofglouphrie	eyeglo.seq	medium	eyeglo crowd locs
+seq	313	goblin_death	general	goblin.seq	medium	generic goblin anims
+seq	311	goblin_ready	general	goblin.seq	medium	generic goblin anims
+seq	1737	goblin_ready_spear	areas/area_falador	falador.seq	medium	owner goblin armour npcs
+seq	308	goblin_walk	general	goblin.seq	medium	generic goblin anims
+seq	1738	goblin_walk_spear	areas/area_falador	falador.seq	medium	owner goblin armour npcs
+seq	1127	godstatue_spin	macro_maze	macro_maze.seq	medium	macro maze complete loc
+seq	6981	godwars_armadyl_avatar_claw_attack	areas/area_godwars	godwars.seq	high	stem godwars; area scripts
+seq	6979	godwars_armadyl_avatar_death	areas/area_godwars	godwars.seq	high	stem godwars; area scripts
+seq	6978	godwars_armadyl_avatar_defend	areas/area_godwars	godwars.seq	high	stem godwars; area scripts
+seq	6976	godwars_armadyl_avatar_ready	areas/area_godwars	godwars.seq	high	stem godwars; area scripts
+seq	6977	godwars_armadyl_avatar_walk	areas/area_godwars	godwars.seq	high	stem godwars; area scripts
+seq	6980	godwars_armadyl_avatar_wind_attack	areas/area_godwars	godwars.seq	high	stem godwars; area scripts
+seq	6961	godwars_armadyl_axe_travel_spotanim	areas/area_godwars	godwars.seq	high	stem godwars; area scripts
+seq	6963	godwars_armadyl_bolt_attack_projanim	areas/area_godwars	godwars.seq	high	stem godwars; area scripts
+seq	6962	godwars_armadyl_bolt_attack_spotanim	areas/area_godwars	godwars.seq	high	stem godwars; area scripts
+seq	6964	godwars_armadyl_bolt_hit_spotanim	areas/area_godwars	godwars.seq	high	stem godwars; area scripts
+seq	6955	godwars_armadyl_cannon_attack	areas/area_godwars	godwars.seq	high	stem godwars; area scripts
+seq	6959	godwars_armadyl_death	areas/area_godwars	godwars.seq	high	stem godwars; area scripts
+seq	6958	godwars_armadyl_defend	areas/area_godwars	godwars.seq	high	stem godwars; area scripts
+seq	7166	godwars_armadyl_pet_ready	areas/area_godwars	godwars.seq	high	stem godwars; area scripts
+seq	7167	godwars_armadyl_pet_walk	areas/area_godwars	godwars.seq	high	stem godwars; area scripts
+seq	6952	godwars_armadyl_ready	areas/area_godwars	godwars.seq	high	stem godwars; area scripts
+seq	6956	godwars_armadyl_spear_attack	areas/area_godwars	godwars.seq	high	stem godwars; area scripts
+seq	6960	godwars_armadyl_spear_travel_spotanim	areas/area_godwars	godwars.seq	high	stem godwars; area scripts
+seq	6957	godwars_armadyl_sword_attack	areas/area_godwars	godwars.seq	high	stem godwars; area scripts
+seq	6953	godwars_armadyl_walk	areas/area_godwars	godwars.seq	high	stem godwars; area scripts
+seq	7018	godwars_bandos_attack	areas/area_godwars	godwars.seq	high	stem godwars; area scripts
+seq	8765	godwars_bandos_attack_loop	areas/area_godwars	godwars.seq	high	stem godwars; area scripts
+seq	7020	godwars_bandos_death	areas/area_godwars	godwars.seq	high	stem godwars; area scripts
+seq	7019	godwars_bandos_defend	areas/area_godwars	godwars.seq	high	stem godwars; area scripts
+seq	7022	godwars_bandos_proj	areas/area_godwars	godwars.seq	high	stem godwars; area scripts
+seq	7021	godwars_bandos_ranged	areas/area_godwars	godwars.seq	high	stem godwars; area scripts
+seq	7017	godwars_bandos_ready	areas/area_godwars	godwars.seq	high	stem godwars; area scripts
+seq	7016	godwars_bandos_walk	areas/area_godwars	godwars.seq	high	stem godwars; area scripts
+seq	7082	godwars_black_demon_fireball_proj	areas/area_godwars	godwars.seq	high	stem godwars; area scripts
+seq	7081	godwars_black_demon_fireball_spot	areas/area_godwars	godwars.seq	high	stem godwars; area scripts
+seq	7029	godwars_centaur_arrow_launch	areas/area_godwars	godwars.seq	high	stem godwars; area scripts
+seq	7030	godwars_centaur_arrow_proj	areas/area_godwars	godwars.seq	high	stem godwars; area scripts
+seq	7026	godwars_centaur_attack_ranged	areas/area_godwars	godwars.seq	high	stem godwars; area scripts
+seq	7028	godwars_centaur_death	areas/area_godwars	godwars.seq	high	stem godwars; area scripts
+seq	7027	godwars_centaur_defend	areas/area_godwars	godwars.seq	high	stem godwars; area scripts
+seq	7013	godwars_dying_paladin_ready	areas/area_godwars	godwars.seq	high	stem godwars; area scripts
+seq	7069	godwars_goblin2_sonic_attk_proj	areas/area_godwars	godwars.seq	high	stem godwars; area scripts
+seq	7070	godwars_goblin2_sonic_attk_spot	areas/area_godwars	godwars.seq	high	stem godwars; area scripts
+seq	7072	godwars_goblin2_sonic_impact	areas/area_godwars	godwars.seq	high	stem godwars; area scripts
+seq	7074	godwars_goblin3_handaxe_proj	areas/area_godwars	godwars.seq	high	stem godwars; area scripts
+seq	7042	godwars_goblin_update_banner_death	areas/area_godwars	godwars.seq	high	stem godwars; area scripts
+seq	7004	godwars_godsword_zamorak_player	skill_combat	combat.seq	medium	combat obj scripts
+seq	7625	godwars_hammer_gong_adamantwarhammer	areas/area_godwars	godwars.seq	high	stem godwars; area scripts
+seq	7622	godwars_hammer_gong_blackwarhammer	areas/area_godwars	godwars.seq	high	stem godwars; area scripts
+seq	7619	godwars_hammer_gong_bronzewarhammer	areas/area_godwars	godwars.seq	high	stem godwars; area scripts
+seq	7215	godwars_hammer_gong_dwh	areas/area_godwars	godwars.seq	high	stem godwars; area scripts
+seq	10047	godwars_hammer_gong_dwh_bh_corrupted	areas/area_godwars	godwars.seq	high	stem godwars; area scripts
+seq	9352	godwars_hammer_gong_dwh_ornament	areas/area_godwars	godwars.seq	high	stem godwars; area scripts
+seq	11129	godwars_hammer_gong_elder_maul	areas/area_godwars	godwars.seq	high	stem godwars; area scripts
+seq	11130	godwars_hammer_gong_elder_maul_ornament	areas/area_godwars	godwars.seq	high	stem godwars; area scripts
+seq	7214	godwars_hammer_gong_hammer	areas/area_godwars	godwars.seq	high	stem godwars; area scripts
+seq	8949	godwars_hammer_gong_imcando_hammer	areas/area_godwars	godwars.seq	high	stem godwars; area scripts
+seq	7620	godwars_hammer_gong_ironwarhammer	areas/area_godwars	godwars.seq	high	stem godwars; area scripts
+seq	7624	godwars_hammer_gong_mithrilwarhammer	areas/area_godwars	godwars.seq	high	stem godwars; area scripts
+seq	7626	godwars_hammer_gong_runewarhammer	areas/area_godwars	godwars.seq	high	stem godwars; area scripts
+seq	7621	godwars_hammer_gong_steelwarhammer	areas/area_godwars	godwars.seq	high	stem godwars; area scripts
+seq	7623	godwars_hammer_gong_whitewarhammer	areas/area_godwars	godwars.seq	high	stem godwars; area scripts
+seq	6993	godwars_human_swim_double	areas/area_godwars	godwars.seq	high	stem godwars; area scripts
+seq	7036	godwars_lion_attack	areas/area_godwars	godwars.seq	high	stem godwars; area scripts
+seq	7034	godwars_lion_death	areas/area_godwars	godwars.seq	high	stem godwars; area scripts
+seq	7035	godwars_lion_defend	areas/area_godwars	godwars.seq	high	stem godwars; area scripts

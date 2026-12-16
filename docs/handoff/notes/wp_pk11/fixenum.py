@@ -4,7 +4,7 @@ stat = {}
 for l in open(content + "/pack/osrs1/stat.pack", encoding="utf-8"):
     m = re.match(r"^(\d+)=(\S+)", l.strip())
     if m: stat[int(m.group(1))] = m.group(2)
-p = content + "/server/scripts/osrs1/general/configs/unused.enum"
+p = content + "/scripts/general/osrs1/unused.enum"
 s = open(p, encoding="utf-8", newline="").read()
 a = s.index("[enum_680]\n"); b = s.find("\n[", a + 1); b = len(s) if b < 0 else b
 blk = s[a:b]

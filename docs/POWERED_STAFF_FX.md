@@ -1,7 +1,7 @@
 # Charged (powered) staves: projectiles and attack speed
 
 > **Layout note (2026-12-15).** Parts of this page predate the current content layout: every
-> record is now authored whole in one home under `server/scripts/<rev>/<area or feature>/configs/`,
+> record is now authored whole in one home under `scripts/<area or feature>/<rev>/`,
 > named by `pack/<world>/<type>.packsources` (docs/PACK_REVCONFIG.md, "The content layout as it is").
 > Where it names a `configs/<rev>/all.<type>` export, a `*.generated.<type>` layer or a tracked
 > `_unpack`, read the record in its home; a server-only param is a `server_param=` line.
@@ -13,7 +13,7 @@ charges live).
 A **powered staff** is a weapon that casts its own baked-in spell on every
 attack — no spellbook selection, no autocast toggle, no `magic_spell_table`
 row. In this tree they all run through one dispatch,
-`skill_combat/scripts/player/gear/powered_staff.rs2`, reached from an early
+`skill_combat/osrs243/player/gear/powered_staff.rs2`, reached from an early
 exit in `combat.rs2`'s `[label,player_combat_start]`.
 
 ## The defect this table exists to close

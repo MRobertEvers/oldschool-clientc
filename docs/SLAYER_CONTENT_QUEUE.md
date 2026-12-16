@@ -1,7 +1,7 @@
 # Slayer content queue — monsters, masters, equipment
 
 > **Layout note (2026-12-15).** Parts of this page predate the current content layout: every
-> record is now authored whole in one home under `server/scripts/<rev>/<area or feature>/configs/`,
+> record is now authored whole in one home under `scripts/<area or feature>/<rev>/`,
 > named by `pack/<world>/<type>.packsources` (docs/PACK_REVCONFIG.md, "The content layout as it is").
 > Where it names a `configs/<rev>/all.<type>` export, a `*.generated.<type>` layer or a tracked
 > `_unpack`, read the record in its home; a server-only param is a `server_param=` line.
@@ -295,7 +295,7 @@ level in the low-to-mid range (item requirements cluster there).
 ## Superior slayer monsters
 
 Source: [Superior slayer monster](https://oldschool.runescape.wiki/w/Superior_slayer_monster).
-19 mapped in `skill_slayer/scripts/slayer_superior.rs2`; unique loot is a
+19 mapped in `skill_slayer/osrs243/slayer_superior.rs2`; unique loot is a
 `(Unique loot deferred)` stub for all of them (Phase 6 of the implementation
 plan). Remaining categories to map (`slayer_superior_for_category`), if the
 roster has npcs in them: dark beast, smoke devil, pyrefiend, turoth/kurask.

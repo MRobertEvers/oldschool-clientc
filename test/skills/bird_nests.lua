@@ -1,4 +1,4 @@
--- Bird nests' Search (skill_woodcutting/scripts/bird_nests.rs2), RSProx 1095:
+-- Bird nests' Search (skill_woodcutting/osrs243/bird_nests.rs2), RSProx 1095:
 -- the nest becomes an empty nest in its slot, the find lands beside it, and a
 -- seed nest says "You take <seed> out of the bird's nest." (a ring nest says
 -- nothing). Before 2026-11-17 Search did nothing.

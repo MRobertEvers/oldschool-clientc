@@ -1,7 +1,7 @@
 # Finishing Smithing
 
 > **Layout note (2026-12-15).** Parts of this page predate the current content layout: every
-> record is now authored whole in one home under `server/scripts/<rev>/<area or feature>/configs/`,
+> record is now authored whole in one home under `scripts/<area or feature>/<rev>/`,
 > named by `pack/<world>/<type>.packsources` (docs/PACK_REVCONFIG.md, "The content layout as it is").
 > Where it names a `configs/<rev>/all.<type>` export, a `*.generated.<type>` layer or a tracked
 > `_unpack`, read the record in its home; a server-only param is a `server_param=` line.
@@ -61,7 +61,7 @@ running-tick-cost check, and the castle-door pair — none smithing-related).
   earlier guess that it needed `furnace_legendsquest`.
 - **S12**: dragonfire shield assembly is new (`smithing_assembly.rs2`, level
   90, 200 XP). The godsword blade turned out to **already exist** —
-  `areas/area_godwars/scripts/godwars_godsword.rs2` had the full shard-combine
+  `areas/area_godwars/osrs243/godwars_godsword.rs2` had the full shard-combine
   chain, just missing the wiki's level-80 gate and 100 total XP; those were
   added there instead of building a second, conflicting anvil-side
   implementation.
@@ -102,7 +102,7 @@ Primary wiki sources, all read for this plan:
 `dwarf_keldagrim_anvil`, `lovakengj_anvil`, `darkm_anvil` and nine more carry
 `category=772`. The whole tree defines exactly **one** anvil trigger —
 `[oplocu,_anvil]` at
-[`smithing.rs2:16`](../OSRS-Content/osrs-content/server/scripts/osrs243/skill_smithing/scripts/smithing/smithing.rs2#L16).
+[`smithing.rs2:16`](../OSRS-Content/osrs-content/scripts/skill_smithing/osrs243/smithing/smithing.rs2#L16).
 There is no `[oploc1,_anvil]`. The only way to smith today is to *use a bar on*
 the anvil; the advertised "Smith" option is an inert row. The wiki is explicit
 that both work: *"An anvil can be used to smith items by click on an anvil or
@@ -146,7 +146,7 @@ barbarian hastae hide under a LostCity-style prefix — `brut_bronze_spear`
 - `cannonballs.rs2` gates on members + level 35 + mould, but **not on
   [Dwarf Cannon](https://oldschool.runescape.wiki/w/Dwarf_Cannon)** — even
   though `%mcannonquest` / `^mcannon_complete` are fully ported
-  (`quests/quest_mcannon/configs/quest_mcannon.constant:18`).
+  (`quests/quest_mcannon/osrs243/quest_mcannon.constant:18`).
 
 **6. One mis-categorised loc.** `camdozaal_anvil` carries `category=772` but is
 named **"Barronite Crusher"** — an
@@ -161,7 +161,7 @@ either an overlay dropping the category or an explicit early-out.
 
 ### 1.1 What is wired
 
-`server/scripts/osrs243/skill_smithing/` is **534 lines** across 4 scripts plus 2 dbrow
+`scripts/skill_smithing/osrs243/` is **534 lines** across 4 scripts plus 2 dbrow
 files, 2 dbtables and a loc overlay.
 
 | file | content | notes |
@@ -201,11 +201,11 @@ The XP-per-bar constants the whole table rests on
 | layer | location |
 |---|---|
 | Stat id | `pack/stat.pack` → `13=smithing` |
-| Display name | `general/configs/stat.enum` |
+| Display name | `general/osrs243/stat.enum` |
 | XP curve | generic `g_xp_table`, `src/torirsserver/torirs_server_combat.c:527` |
-| Level-up trigger | `levelup/scripts/levelup.rs2` → `[advancestat,smithing]` |
-| Skill guide | `interface_skill_guide/configs/skill_guide.constant` |
-| XP drops | `interface_chrome/configs/xpdrops.varp` |
+| Level-up trigger | `levelup/osrs243/levelup.rs2` → `[advancestat,smithing]` |
+| Skill guide | `interface_skill_guide/osrs243/skill_guide.constant` |
+| XP drops | `interface_chrome/osrs243/xpdrops.varp` |
 | Cape item | `skillcape_smithing` (9795) / `_trimmed` / `_hood` |
 
 ### 1.3 Adjacent smithing content already done elsewhere in the tree
@@ -215,13 +215,13 @@ Do not re-port any of this.
 | thing | where | wiki |
 |---|---|---|
 | Blast Furnace: enter/fee, pump/pedals/coke/stove/belt/dispenser, breakage | SCAPE2009 queue §13 / 13b / 13c — **done** | [Blast Furnace](https://oldschool.runescape.wiki/w/Blast_Furnace) |
-| Superheat Item (incl. gold-bar gauntlet bonus) | `skill_magic/scripts/spells/superheat.rs2` | [Superheat Item](https://oldschool.runescape.wiki/w/Superheat_Item) |
+| Superheat Item (incl. gold-bar gauntlet bonus) | `skill_magic/osrs243/spells/superheat.rs2` | [Superheat Item](https://oldschool.runescape.wiki/w/Superheat_Item) |
 | Ring of forging charge burn | `~lose_charge_ring_of_forging`, called from `smelt_ore_loop` | [Ring of forging](https://oldschool.runescape.wiki/w/Ring_of_forging) |
 | Goldsmith gauntlets 22.5→56.2 gold XP | `smelting.rs2:146` (`scale(5,2,$xp)`) + `superheat.rs2:47` | [Goldsmith gauntlets](https://oldschool.runescape.wiki/w/Goldsmith_gauntlets) |
-| Family Crest gauntlet award | `quests/quest_crest/scripts/crest_avan.rs2:137` | [Family Crest](https://oldschool.runescape.wiki/w/Family_Crest) |
-| Gold helmet at the Keldagrim anvil | `quest_betweenarock/scripts/betweenarock_schematics.rs2:126` | [Between a Rock...](https://oldschool.runescape.wiki/w/Between_a_Rock...) |
-| Dragon forge anvil | `quest_dragonslayer2/scripts/dragonslayer2.rs2:1300` | [Dragon forge](https://oldschool.runescape.wiki/w/Dragon_forge) |
-| Dragon sq shield repair | `skill_smithing/scripts/dragon_sq.rs2` | [Dragon sq shield](https://oldschool.runescape.wiki/w/Dragon_sq_shield) |
+| Family Crest gauntlet award | `quests/quest_crest/osrs243/crest_avan.rs2:137` | [Family Crest](https://oldschool.runescape.wiki/w/Family_Crest) |
+| Gold helmet at the Keldagrim anvil | `quest_betweenarock/osrs243/betweenarock_schematics.rs2:126` | [Between a Rock...](https://oldschool.runescape.wiki/w/Between_a_Rock...) |
+| Dragon forge anvil | `quest_dragonslayer2/osrs243/dragonslayer2.rs2:1300` | [Dragon forge](https://oldschool.runescape.wiki/w/Dragon_forge) |
+| Dragon sq shield repair | `skill_smithing/osrs243/dragon_sq.rs2` | [Dragon sq shield](https://oldschool.runescape.wiki/w/Dragon_sq_shield) |
 | One Small Favour vane repair | `~osf_repair_vane_part`, dispatched from `[oplocu,_anvil]` | [One Small Favour](https://oldschool.runescape.wiki/w/One_Small_Favour) |
 | Doric's anvil quest gate | `smithing.rs2:17` | [Doric's Quest](https://oldschool.runescape.wiki/w/Doric%27s_Quest) |
 | Silver / gold jewellery furnace redirects | `~craft_silver`, `@craft_gold_menu` (`skill_crafting/jewellery`) | [Crafting](https://oldschool.runescape.wiki/w/Crafting#Silver_jewellery) |
@@ -711,7 +711,7 @@ not, with an overlay file per §3's table. Deliberately excluded:
 
 ## 8. Selftests — land alongside S2, not at the end
 
-`server/scripts/osrs243/selftest.rs2` is the framework; `charges_selftest.rs2` and
+`scripts/selftest/osrs243/selftest.rs2` is the framework; `charges_selftest.rs2` and
 `gauntlet_selftest.rs2` are the per-system pattern to copy. There is no smithing
 selftest today.
 

@@ -1,7 +1,7 @@
 # Object stats audit — tradeable, members, alch, weapon stats, attack speed
 
 > **Layout note (2026-12-15).** Parts of this page predate the current content layout: every
-> record is now authored whole in one home under `server/scripts/<rev>/<area or feature>/configs/`,
+> record is now authored whole in one home under `scripts/<area or feature>/<rev>/`,
 > named by `pack/<world>/<type>.packsources` (docs/PACK_REVCONFIG.md, "The content layout as it is").
 > Where it names a `configs/<rev>/all.<type>` export, a `*.generated.<type>` layer or a tracked
 > `_unpack`, read the record in its home; a server-only param is a `server_param=` line.
@@ -48,13 +48,13 @@ design (an item can be tradeable player-to-player without a GE line).
 
 ```sh
 grep -c "^members=yes" OSRS-Content/osrs-content/configs/osrs243/all.obj
-grep -rn "oc_members(" OSRS-Content/osrs-content/server/scripts | wc -l
+grep -rn "oc_members(" OSRS-Content/osrs-content/scripts | wc -l
 ```
 
 `ToriRSServerObjInfo.members` (`torirs_server.h:859`) is opcode 16. `oc_members` is
 called from real content, not just declared: crafting (jewellery members
 gate), woodcutting, runecraft, cooking (dough/pizza), magic (staff/enchant),
-and `npc/scripts/dragon.rs2`'s dragonfire-weapon check — see
+and `npc/osrs243/dragon.rs2`'s dragonfire-weapon check — see
 `combat.rs2:332`'s own comment: "a members' item cannot be used on a free
 world."
 
@@ -62,7 +62,7 @@ world."
 
 ```sh
 grep -c "^highalch=\|^lowalch=" OSRS-Content/osrs-content/configs/osrs243/all.obj   # 0 — not a stored field, anywhere
-sed -n '40,55p;80,90p' OSRS-Content/osrs-content/server/scripts/osrs243/skill_magic/scripts/spells/alchemy.rs2
+sed -n '40,55p;80,90p' OSRS-Content/osrs-content/scripts/skill_magic/osrs243/spells/alchemy.rs2
 ```
 
 There is no `highalch`/`lowalch` opcode in the OSRS cache format at all —
@@ -70,7 +70,7 @@ confirmed by extracting every unique `key=` across the 33,747-record file and
 finding none. The value is `content`'s to compute, per
 `torirs_server.h:850-851`'s own comment: `"oc_cost returns this; high alch is
 content's calc(oc_cost($obj) * 60 / 100)."`
-`skill_magic/scripts/spells/alchemy.rs2` already does exactly that:
+`skill_magic/osrs243/spells/alchemy.rs2` already does exactly that:
 
 ```
 def_int $profit = max(scale(6, 10, oc_cost($item)), 1);   // high alch, 60%
@@ -82,7 +82,7 @@ Nothing to port.
 ## 4. Weapon attack speed
 
 ```sh
-grep -n "attackrate" OSRS-Content/osrs-content/server/scripts/osrs243/skill_combat/combat.rs2
+grep -n "attackrate" OSRS-Content/osrs-content/scripts/skill_combat/osrs243/combat.rs2
 ```
 
 `param=attackrate` is native to every weapon record (e.g. `bronze_scimitar`

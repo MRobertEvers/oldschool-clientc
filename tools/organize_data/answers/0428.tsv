@@ -50,7 +50,7 @@ struct	1725	struct_1725	stay	-	high	user dbrow/param has no known home
 struct	1740	struct_1740	stay	-	high	only unnamed enum users; no home
 struct	1741	struct_1741	stay	-	high	only unnamed enum users; no home
 struct	1742	struct_1742	stay	-	high	only unnamed enum users; no home
-struct	1743	struct_1743	interface_collection	configs/collection_mailbox.struct	medium	used by collection mailbox enum
+struct	1743	struct_1743	interface_collection	collection_mailbox.struct	medium	used by collection mailbox enum
 struct	1744	struct_1744	stay	-	high	only unnamed enum users; no home
 struct	1745	struct_1745	stay	-	high	only unnamed enum users; no home
 struct	1768	struct_1768	stay	-	high	only unnamed enum users; no home
@@ -220,7 +220,7 @@ struct	2858	struct_2858	stay	-	high	only unnamed enum users; no home
 struct	2859	struct_2859	stay	-	high	only unnamed enum users; no home
 struct	2860	struct_2860	stay	-	high	only unnamed enum users; no home
 struct	2861	struct_2861	stay	-	high	only unnamed enum users; no home
-struct	2867	struct_2867	interface_collection	configs/collection_mailbox.struct	medium	used by collection mailbox enum
+struct	2867	struct_2867	interface_collection	collection_mailbox.struct	medium	used by collection mailbox enum
 struct	2868	struct_2868	stay	-	high	only unnamed enum users; no home
 struct	2869	struct_2869	stay	-	high	only unnamed enum users; no home
 struct	2870	struct_2870	stay	-	high	only unnamed enum users; no home

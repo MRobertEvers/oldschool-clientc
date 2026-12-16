@@ -5028,7 +5028,7 @@ static const struct FallbackBlockingOp k_blocked_opnpc[] = {
  * found the thing every prose account of the data had wrong — the requirement
  * is a MERGE, `.obj` overlay plus the cache's own skillrequire/levelrequire
  * params, and the overlay is 59% of it. See
- * skill_combat/scripts/levelrequire.rs2.
+ * skill_combat/osrs243/levelrequire.rs2.
  */
 
 static const struct FallbackBlockingOp k_blocked_inv_button[] = {
@@ -5082,7 +5082,7 @@ static const struct
           "Bank item ops no longer arrive as INV_BUTTON — the client emits "
           "IF_BUTTON1..10 for IF_SETEVENTS-armed component rows, and content binds "
           "[if_button1..8,bankmain:items] / [if_button2..8,bankside:items] "
-          "(interface_bank/scripts/bank.rs2, bank_deposit.rs2). This row remains for "
+          "(interface_bank/osrs243/bank.rs2, bank_deposit.rs2). This row remains for "
           "any other unbound INV_BUTTON surface (worn tab, shops). The C bank "
           "quantity ladder is deleted; ToriRSServer_BankHandleButton is a no-op stub",
           k_blocked_inv_button },
@@ -5893,7 +5893,7 @@ ToriRSServer_ScriptLocResolve(
  * `loc_del(2)` then `~legends_fire_wall_walk`, which reads loc_type,
  * loc_angle and loc_coord) and its skull-cave barrel (`loc_del(10000)`, then
  * `~legends_barrel_spawn_npc` reads loc_coord after `p_delay(0)`) --
- * quest_legends/scripts/{quest_legends,strange_barrel}.rs2 in
+ * quest_legends/osrs243/{quest_legends,strange_barrel}.rs2 in
  * LostCity_Content2. Here the removal marks the slot inactive (or the zone
  * record's id -1), `ToriRSServer_ScriptLocResolve` answers NULL, and the read
  * aborted "the active loc is gone". The same shape parity3a met in
@@ -7109,7 +7109,7 @@ container_dirty(
  * The tick log's SOUND row for one `sound_synth`, with its source.
  *
  * `sound_area` is not an opcode: it is a content proc
- * (general/scripts/misc/sound.rs2) that hunts every player within a distance
+ * (general/osrs243/misc/sound.rs2) that hunts every player within a distance
  * of a coord and calls `sound_synth` once per player. So the only place the
  * engine can tell an area sound from a plain one is here, by the proc the
  * opcode is running in, and the tile and radius are that proc's own
@@ -7211,7 +7211,7 @@ var_player_missing(
  * script inside the `%var =` of another one, where the debugger could not hold
  * it (docs/SCRIPT_DEBUGGER.md §2.1).
  *
- * Which vars are stages is content's table (quests/configs/quest_progress.enum,
+ * Which vars are stages is content's table (quests/osrs243/quest_progress.enum,
  * generated from the client's quest_progress_get), read once into two dense
  * maps, dbrow + 1 per var. Every %varp and %varbit write asks, so the miss is
  * one array read. Run now, nested, rather than queued: a queue would put the
@@ -7451,7 +7451,7 @@ script_command(
 
     /*
      * Friends chat: the active player's own channel, for the setup panel
-     * (interface_friends/scripts/friendchat.rs2). The service is
+     * (interface_friends/osrs243/friendchat.rs2). The service is
      * torirs_server_friendchat.c; these only ask and tell it. Every one needs
      * the player (the generator's require mask), so `player` is set here.
      */
@@ -11212,7 +11212,7 @@ script_command(
     /*
      * loc_lifetime(coord, shape)(int) -- the ticks left on the tile's timed
      * loc, 0 when none is timed. A Forester's Campfire keeps its burn in this
-     * timer (skill_firemaking/scripts/forestry_campfire.rs2).
+     * timer (skill_firemaking/osrs243/forestry_campfire.rs2).
      */
     case SS_OP_LOC_LIFETIME:
     {
@@ -11678,7 +11678,7 @@ script_command(
      * The three writers behind the rev-239 `player_design` panel (interface
      * 679). Nothing in this server could change what a character looked like
      * before these: `gender` was written nowhere, the body came from
-     * `player/configs/appearance.enum` for everybody, and the five design
+     * `player/osrs243/appearance.enum` for everybody, and the five design
      * colours went out as five zero bytes.
      *
      * The CLIENT needed nothing. `PlayerModel_BuildFromAppearance`
@@ -13935,7 +13935,7 @@ script_command(
      * `World.mapProjAnim` call; the coordinate form uses target 0.
      *
      * This is the arrow, the spell and the dragon's breath — every projectile in
-     * the game. `skill_combat/scripts/projectile.rs2` wraps both, and every
+     * the game. `skill_combat/osrs243/projectile.rs2` wraps both, and every
      * ranged and magic script in the reference goes through that wrapper, which
      * is why the two land together: hosting one would leave half the combat
      * scripts casting invisible spells.
@@ -14049,7 +14049,7 @@ script_command(
         /* TORIRSSERVER_PROJ_DEBUG=1: one line per send. A projectile that never
          * leaves and a projectile the client drops look identical from the
          * outside, and this is the line that separates them — it is how the
-         * commented-out `projanim_pl` in `skill_combat/scripts/projectile.rs2`
+         * commented-out `projanim_pl` in `skill_combat/osrs243/projectile.rs2`
          * was found (0 sends across a whole TzKal-Zuk fight). */
         if( getenv("TORIRSSERVER_PROJ_DEBUG") )
             fprintf(stderr,
@@ -15949,14 +15949,14 @@ script_command(
      * agree for a script that never switches player, and disagree for every
      * script that does, which is all of the social and crew content:
      *
-     *   sailing/scripts/boat_social.rs2   ~sailing_board_friend switches to the
+     *   sailing/osrs243/boat_social.rs2   ~sailing_board_friend switches to the
      *       captain with p_findvisibleplayer and then reads vessel_here /
      *       vessel_slot; its aboard-count loop switches to each uid in turn and
      *       reads vessel_here; ~sailing_player_names_all does the same.
-     *   sailing/scripts/boat_crew_actions.rs2  ~sailing_crew_worker switches to
+     *   sailing/osrs243/boat_crew_actions.rs2  ~sailing_crew_worker switches to
      *       the captain and then asks `vessel_here = $handle` to prove the
      *       captain is aboard.
-     *   sailing/scripts/boat_facility_utilities.rs2  ~sailing_utility_staffed
+     *   sailing/osrs243/boat_facility_utilities.rs2  ~sailing_utility_staffed
      *       switches to the registered operator and asks `vessel_here = $boat`.
      *
      * Read against `srv->active_player` those tests all answered for the
@@ -17148,7 +17148,7 @@ script_command(
         /* The inner `min(current + d, base + d)` is what stops a second dose of
          * the same potion stacking: one boost's worth above base is the ceiling,
          * however many times it is drunk. Without it every consume script in
-         * player/scripts/consumption compounds — four sips of an attack potion
+         * player/osrs243/consumption compounds — four sips of an attack potion
          * read as +12 instead of +3, and an overload's 25-tick re-apply climbs
          * for its whole five minutes. stat_add is the unclamped member of the
          * family for the callers that genuinely want to keep adding. */

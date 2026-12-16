@@ -224,9 +224,9 @@ before shared completion, combat, diary, and downstream quest owners.
 
 | File | Lines | Current responsibility |
 | --- | ---: | --- |
-| `quest_mcannon/configs/cannon.dbrow` | 13 | Historical dwarf-zone coordinate table, currently unused |
-| `quest_mcannon/configs/quest_mcannon.constant` | 18 | Native state 0–11 constants |
-| `quest_mcannon/configs/quest_mcannon.varp` | 5 | Primary varp declaration |
+| `quest_mcannon/osrs243/cannon.dbrow` | 13 | Historical dwarf-zone coordinate table, currently unused |
+| `quest_mcannon/osrs243/quest_mcannon.constant` | 18 | Native state 0–11 constants |
+| `quest_mcannon/osrs243/quest_mcannon.varp` | 5 | Primary varp declaration |
 | `scripts/mcannon_commander.rs2` | 185 | Lawgof/Nulodion route, item grants, broken finale, and shop delegation |
 | `scripts/mcannon_railings.rs2` | 94 | Six railing checks, transforms, failure roll, and item deletion |
 | `scripts/mcannon_ladder.rs2` | 18 | Quest-gated second watchtower ladder |
@@ -237,9 +237,9 @@ before shared completion, combat, diary, and downstream quest owners.
 | `scripts/mcannon_doors.rs2` | 39 | Quest-gated cannon/Nulodion doors |
 | `scripts/nulodions_notes.rs2` | 8 | Legacy notes mesbox |
 | `scripts/mcannon_journal.rs2` | 100 | Dynamic journal for all declared states |
-| `skill_smithing/scripts/smelting/cannonballs.rs2` | 61 | Four steel balls and 25.6 XP per bar, with an unreachable state-11 gate |
-| `shop/misc/configs/nulodion__1.inv` | 13 | Four parts, manual, and mould stock |
-| `shop/misc/scripts/nulodion__1.rs2` | 11 | Unconditional Trade-op shop open |
+| `skill_smithing/osrs243/smelting/cannonballs.rs2` | 61 | Four steel balls and 25.6 XP per bar, with an unreachable state-11 gate |
+| `shop/misc/osrs243/nulodion__1.inv` | 13 | Four parts, manual, and mould stock |
+| `shop/misc/osrs243/nulodion__1.rs2` | 11 | Unconditional Trade-op shop open |
 
 Gate A also owns or consumes:
 
@@ -706,7 +706,7 @@ and idempotent debug completion.
 `verified-modern` for this worker is the visible 0–11 quest, exactly-once
 finale, ammo mould / cannonball recipe unlock, and named BMP evidence. The
 permanent combat cannon extras are leftover (engine exists at
-`cannon/scripts/cannon.rs2`; do not fake CA 35/45/60, targeting wedges,
+`cannon/osrs243/cannon.rs2`; do not fake CA 35/45/60, targeting wedges,
 Nulodion 750k set, or recovery as complete).
 
 ## 15. Gate verdict (2026-09-09, gp-cannon-t1)
@@ -744,21 +744,21 @@ PASS dwarfcannon cleanup trigger=WorldNpcFree spawns reaped
 Headless client captures (`SDL_VIDEODRIVER=dummy`,
 `TORIRSSERVER_SAVES=$(mktemp -d)`, `--soft3d`, `TORIRS_EXIT_BMP` /
 `TORIRS_NET_CHEAT=mcannonbmp_*`). 12 named BMPs under
-`OSRS-Content/osrs-content/server/scripts/osrs243/selftest/quests/quest_mcannon/scenes/`
+`OSRS-Content/osrs-content/selftest/osrs243/quests/quest_mcannon/scenes/`
 (paths relative to `OSRS-Content/`):
 
-- `osrs-content/server/scripts/osrs243/selftest/quests/quest_mcannon/scenes/01_talk_lawgof.png`
-- `osrs-content/server/scripts/osrs243/selftest/quests/quest_mcannon/scenes/02_choice_accept.png`
-- `osrs-content/server/scripts/osrs243/selftest/quests/quest_mcannon/scenes/03_railing_inspect.png`
-- `osrs-content/server/scripts/osrs243/selftest/quests/quest_mcannon/scenes/04_tower_remains.png`
-- `osrs-content/server/scripts/osrs243/selftest/quests/quest_mcannon/scenes/05_cave_enter.png`
-- `osrs-content/server/scripts/osrs243/selftest/quests/quest_mcannon/scenes/06_lollk_crate.png`
-- `osrs-content/server/scripts/osrs243/selftest/quests/quest_mcannon/scenes/07_toolkit_grant.png`
-- `osrs-content/server/scripts/osrs243/selftest/quests/quest_mcannon/scenes/08_cannon_repair.png`
-- `osrs-content/server/scripts/osrs243/selftest/quests/quest_mcannon/scenes/09_talk_nulodion.png`
-- `osrs-content/server/scripts/osrs243/selftest/quests/quest_mcannon/scenes/10_handin_lawgof.png`
-- `osrs-content/server/scripts/osrs243/selftest/quests/quest_mcannon/scenes/11_reward_scroll.png`
-- `osrs-content/server/scripts/osrs243/selftest/quests/quest_mcannon/scenes/12_postquest.png`
+- `osrs-content/selftest/osrs243/quests/quest_mcannon/scenes/01_talk_lawgof.png`
+- `osrs-content/selftest/osrs243/quests/quest_mcannon/scenes/02_choice_accept.png`
+- `osrs-content/selftest/osrs243/quests/quest_mcannon/scenes/03_railing_inspect.png`
+- `osrs-content/selftest/osrs243/quests/quest_mcannon/scenes/04_tower_remains.png`
+- `osrs-content/selftest/osrs243/quests/quest_mcannon/scenes/05_cave_enter.png`
+- `osrs-content/selftest/osrs243/quests/quest_mcannon/scenes/06_lollk_crate.png`
+- `osrs-content/selftest/osrs243/quests/quest_mcannon/scenes/07_toolkit_grant.png`
+- `osrs-content/selftest/osrs243/quests/quest_mcannon/scenes/08_cannon_repair.png`
+- `osrs-content/selftest/osrs243/quests/quest_mcannon/scenes/09_talk_nulodion.png`
+- `osrs-content/selftest/osrs243/quests/quest_mcannon/scenes/10_handin_lawgof.png`
+- `osrs-content/selftest/osrs243/quests/quest_mcannon/scenes/11_reward_scroll.png`
+- `osrs-content/selftest/osrs243/quests/quest_mcannon/scenes/12_postquest.png`
 
 No `TORIRS_BMP_SERIES`, `frame_NNNNN.bmp`, or `exit.png`. Twelve unique MD5s;
 mean luma 120–132 (not black/login).

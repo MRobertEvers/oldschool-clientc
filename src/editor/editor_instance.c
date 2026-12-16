@@ -761,7 +761,7 @@ Editor_InstanceTriggerText(
             "//              it is map_instance_coord($handle, dx, dz, level): dx, dz count tiles\n"
             "//              from the template's south-west corner %s.\n"
             "//   Edits      to the template show on the next entry, after Save and RUN.\n"
-            "//   Reference  general/scripts/misc/map_instance_procs.rs2, docs/map_instances.md.\n",
+            "//   Reference  general/osrs243/misc/map_instance_procs.rs2, docs/map_instances.md.\n",
             script->spawns ? ",\n//              and its npcs (map_instance_spawnnpcs, below)" : "", base);
     else
         instance_emit(&text,

@@ -1,6 +1,6 @@
 # Scorching bow special (Scorching shackles) vs RSProx
 
-Content: `skill_combat/scripts/player/specs/pvm_scorching_bow.rs2` (OSRS-Content).
+Content: `skill_combat/osrs243/player/specs/pvm_scorching_bow.rs2` (OSRS-Content).
 Test: `test/combat/scorching_bow_spec.lua` (scriptrun; marks `sb:man`, `sb:demon`, `sb:second`).
 
 ## Sessions

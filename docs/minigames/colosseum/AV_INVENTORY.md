@@ -1,7 +1,7 @@
 # The Fortis Colosseum: asset inventory
 
 > **Layout note (2026-12-15).** Parts of this page predate the current content layout: every
-> record is now authored whole in one home under `server/scripts/<rev>/<area or feature>/configs/`,
+> record is now authored whole in one home under `scripts/<area or feature>/<rev>/`,
 > named by `pack/<world>/<type>.packsources` (docs/PACK_REVCONFIG.md, "The content layout as it is").
 > Where it names a `configs/<rev>/all.<type>` export, a `*.generated.<type>` layer or a tracked
 > `_unpack`, read the record in its home; a server-only param is a `server_param=` line.
@@ -259,17 +259,17 @@ struct_891 Reentry "Javelins leave a temporary pool of molten sand where they la
 ## 7. What our tree already names (74 rows have a used_by)
 
 - **Entry and exit exist only for two quests:** `[oploc1,colosseum_entrance_outside]` is in
-  `quests/quest_twilightspromise/scripts/twilightspromise.rs2:351-370`: it enters the arena
-  at `^mg_arena_coord` = 0_28_48_31_33 (`quest_meatandgreet/configs/meatandgreet.constant:37`,
+  `quests/quest_twilightspromise/osrs243/twilightspromise.rs2:351-370`: it enters the arena
+  at `^mg_arena_coord` = 0_28_48_31_33 (`quest_meatandgreet/osrs243/meatandgreet.constant:37`,
   inside the walled square of section 1) or the lobby at 0_28_148_13_50 / 0_28_148_27_12 at
   quest stages, and otherwise prints "The Colosseum entrance."; `[oploc1,colosseum_exit_lobby]`
-  (`:372`) teleports to 0_28_48_4_34. `ladders_stairs/configs/maplink.dbrow:445-456` also
+  (`:372`) teleports to 0_28_48_4_34. `ladders_stairs/osrs243/maplink.dbrow:445-456` also
   links 0_28_48_3_34/_3_35 to 0_28_148_7_34 through that loc. `tele_destinations.rs2:848` maps "fortis_colosseum" to
   0_28_48_33_37 (`tele_names.enum:719`). `colosseum_entrance` (the lobby's Enter) and
   `colosseum_master` have no handler.
 - **The rewards are partly built elsewhere:** Dizana's quiver
-  (`interface_equipment/scripts/quiver.rs2`, `quiver.varp`, `player_ranged.rs2:510`), the
-  tonalztics (`skill_combat/scripts/player/gear/tonalztics_of_ralos.rs2`, its special
+  (`interface_equipment/osrs243/quiver.rs2`, `quiver.varp`, `player_ranged.rs2:510`), the
+  tonalztics (`skill_combat/osrs243/player/gear/tonalztics_of_ralos.rs2`, its special
   `pvm_tonalztics_of_ralos_charged.rs2`, `attack_anims_modern.obj`, `attack_sounds.obj`,
   `charges_selftest.rs2`), the pet in the menagerie (`poh_menagerie.rs2:99,146,185`), the
   max cape in the achievement gallery, the jewellery-box teleports

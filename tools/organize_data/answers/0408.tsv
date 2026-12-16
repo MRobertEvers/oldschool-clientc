@@ -1,140 +1,140 @@
 type	id	name	home_folder	home_file	confidence	reason
-seq	682	telegrab_travel	skill_magic	configs/magic.seq	medium	teleport spell/scroll animation
-seq	667	teleport	general	configs/general.seq	medium	used by many scripts and dbrows
-seq	3870	teleport_cabbage_spotanim	skill_magic	configs/magic.seq	medium	teleport spell/scroll animation
-seq	3876	teleport_monastery_spot	skill_magic	configs/magic.seq	medium	teleport spell/scroll animation
-seq	3871	teleport_nardah_spotanim	skill_magic	configs/magic.seq	medium	teleport spell/scroll animation
-seq	1817	teleport_other_casting	skill_magic	configs/magic.seq	medium	teleport spell/scroll animation
-seq	1813	teleport_other_impact	skill_magic	configs/magic.seq	medium	teleport spell/scroll animation
+seq	682	telegrab_travel	skill_magic	magic.seq	medium	teleport spell/scroll animation
+seq	667	teleport	general	general.seq	medium	used by many scripts and dbrows
+seq	3870	teleport_cabbage_spotanim	skill_magic	magic.seq	medium	teleport spell/scroll animation
+seq	3876	teleport_monastery_spot	skill_magic	magic.seq	medium	teleport spell/scroll animation
+seq	3871	teleport_nardah_spotanim	skill_magic	magic.seq	medium	teleport spell/scroll animation
+seq	1817	teleport_other_casting	skill_magic	magic.seq	medium	teleport spell/scroll animation
+seq	1813	teleport_other_impact	skill_magic	magic.seq	medium	teleport spell/scroll animation
 seq	7165	teleport_reverse	stay	-	high	nothing points anywhere
-seq	3868	teleport_rune_spot	skill_magic	configs/magic.seq	medium	teleport spell/scroll animation
-seq	3864	teleport_scroll_open	skill_magic	configs/magic.seq	medium	teleport spell/scroll animation
-seq	7161	teleport_scroll_blue_stars_spotanim	skill_magic	configs/magic.seq	medium	teleport spell/scroll animation
-seq	3875	teleport_slime_spotanim	skill_magic	configs/magic.seq	medium	teleport spell/scroll animation
-seq	15023	teleporter_raids04_guthixian01_idle	areas/area_guthixian_archive	configs/guthixian_archive.seq	medium	tfa teleporter locs
-seq	1293	temple_build1	minigames/game_mortton	configs/mortton.seq	high	mortton locs and script
-seq	1294	temple_build2	minigames/game_mortton	configs/mortton.seq	high	mortton locs and script
-seq	1295	temple_build3	minigames/game_mortton	configs/mortton.seq	high	mortton locs and script
-seq	1296	temple_build4	minigames/game_mortton	configs/mortton.seq	high	mortton locs and script
-seq	1297	temple_build5	minigames/game_mortton	configs/mortton.seq	high	mortton locs and script
-seq	1298	temple_build6	minigames/game_mortton	configs/mortton.seq	high	mortton locs and script
-seq	1299	temple_build7	minigames/game_mortton	configs/mortton.seq	high	mortton locs and script
-seq	1300	temple_build8	minigames/game_mortton	configs/mortton.seq	high	mortton locs and script
-seq	1301	temple_build9	minigames/game_mortton	configs/mortton.seq	high	mortton locs and script
-seq	1302	temple_build10	minigames/game_mortton	configs/mortton.seq	high	mortton locs and script
-seq	1305	temple_pyre_fire	minigames/game_mortton	configs/mortton.seq	high	mortton locs and script
-seq	1304	temple_pyre_nobones	minigames/game_mortton	configs/mortton.seq	high	mortton locs and script
-seq	1303	temple_pyre_nowood	minigames/game_mortton	configs/mortton.seq	high	mortton locs and script
+seq	3868	teleport_rune_spot	skill_magic	magic.seq	medium	teleport spell/scroll animation
+seq	3864	teleport_scroll_open	skill_magic	magic.seq	medium	teleport spell/scroll animation
+seq	7161	teleport_scroll_blue_stars_spotanim	skill_magic	magic.seq	medium	teleport spell/scroll animation
+seq	3875	teleport_slime_spotanim	skill_magic	magic.seq	medium	teleport spell/scroll animation
+seq	15023	teleporter_raids04_guthixian01_idle	areas/area_guthixian_archive	guthixian_archive.seq	medium	tfa teleporter locs
+seq	1293	temple_build1	minigames/game_mortton	mortton.seq	high	mortton locs and script
+seq	1294	temple_build2	minigames/game_mortton	mortton.seq	high	mortton locs and script
+seq	1295	temple_build3	minigames/game_mortton	mortton.seq	high	mortton locs and script
+seq	1296	temple_build4	minigames/game_mortton	mortton.seq	high	mortton locs and script
+seq	1297	temple_build5	minigames/game_mortton	mortton.seq	high	mortton locs and script
+seq	1298	temple_build6	minigames/game_mortton	mortton.seq	high	mortton locs and script
+seq	1299	temple_build7	minigames/game_mortton	mortton.seq	high	mortton locs and script
+seq	1300	temple_build8	minigames/game_mortton	mortton.seq	high	mortton locs and script
+seq	1301	temple_build9	minigames/game_mortton	mortton.seq	high	mortton locs and script
+seq	1302	temple_build10	minigames/game_mortton	mortton.seq	high	mortton locs and script
+seq	1305	temple_pyre_fire	minigames/game_mortton	mortton.seq	high	mortton locs and script
+seq	1304	temple_pyre_nobones	minigames/game_mortton	mortton.seq	high	mortton locs and script
+seq	1303	temple_pyre_nowood	minigames/game_mortton	mortton.seq	high	mortton locs and script
 seq	3742	templetrek_boat_bob	stay	-	high	nothing points anywhere
 seq	3743	templetrek_boat_ripples	stay	-	high	nothing points anywhere
-seq	3723	templetrek_giant_snail_attack	minigames/minigame_templetrek	configs/templetrek.seq	high	templetrek npcs
-seq	3727	templetrek_giant_snail_death	minigames/minigame_templetrek	configs/templetrek.seq	high	templetrek npcs
-seq	3726	templetrek_giant_snail_defend	minigames/minigame_templetrek	configs/templetrek.seq	high	templetrek npcs
-seq	3722	templetrek_giant_snail_ready	minigames/minigame_templetrek	configs/templetrek.seq	high	templetrek npcs
-seq	3721	templetrek_giant_snail_walk	minigames/minigame_templetrek	configs/templetrek.seq	high	templetrek npcs
+seq	3723	templetrek_giant_snail_attack	minigames/minigame_templetrek	templetrek.seq	high	templetrek npcs
+seq	3727	templetrek_giant_snail_death	minigames/minigame_templetrek	templetrek.seq	high	templetrek npcs
+seq	3726	templetrek_giant_snail_defend	minigames/minigame_templetrek	templetrek.seq	high	templetrek npcs
+seq	3722	templetrek_giant_snail_ready	minigames/minigame_templetrek	templetrek.seq	high	templetrek npcs
+seq	3721	templetrek_giant_snail_walk	minigames/minigame_templetrek	templetrek.seq	high	templetrek npcs
 seq	4332	templetrek_girl_unarmed_defend	stay	-	high	nothing points anywhere
-seq	3740	templetrek_making_vine_rope	quests/quest_sinsofthefather	configs/sinsofthefather.seq	medium	single script sinsofthefather
-seq	3739	templetrek_rope_lasso	quests/quest_sinsofthefather	configs/sinsofthefather.seq	medium	single script sinsofthefather
-seq	3736	templetrek_swamp_snake_attack	minigames/minigame_templetrek	configs/templetrek.seq	high	templetrek npcs
-seq	3738	templetrek_swamp_snake_dead	minigames/minigame_templetrek	configs/templetrek.seq	high	templetrek npcs
-seq	3737	templetrek_swamp_snake_death	minigames/minigame_templetrek	configs/templetrek.seq	high	templetrek npcs
-seq	3731	templetrek_tentacle_head_attack	minigames/minigame_templetrek	configs/templetrek.seq	high	templetrek npcs
-seq	3733	templetrek_tentacle_head_death	minigames/minigame_templetrek	configs/templetrek.seq	high	templetrek npcs
-seq	3732	templetrek_tentacle_head_defend	minigames/minigame_templetrek	configs/templetrek.seq	high	templetrek npcs
-seq	3730	templetrek_tentacle_head_ready	minigames/minigame_templetrek	configs/templetrek.seq	high	templetrek npcs
-seq	3729	templetrek_tentacle_spawning	minigames/minigame_templetrek	configs/templetrek.seq	high	templetrek npcs
-seq	8883	tempoross_cannon_disabled	minigames/minigame_tempoross	configs/tempoross.seq	high	tempoross stem
-seq	8884	tempoross_cannon_disabled_mirrored	minigames/minigame_tempoross	configs/tempoross.seq	high	tempoross stem
-seq	8871	tempoross_cannon_firing	minigames/minigame_tempoross	configs/tempoross.seq	high	tempoross stem
-seq	8872	tempoross_cannon_firing_mirror	minigames/minigame_tempoross	configs/tempoross.seq	high	tempoross stem
-seq	8878	tempoross_lightning_cloud_attack	minigames/minigame_tempoross	configs/tempoross.seq	high	tempoross stem
-seq	8877	tempoross_lightning_cloud_charging_idle	minigames/minigame_tempoross	configs/tempoross.seq	high	tempoross stem
-seq	8876	tempoross_lightning_cloud_growing	minigames/minigame_tempoross	configs/tempoross.seq	high	tempoross stem
-seq	8875	tempoross_lightning_cloud_idle	minigames/minigame_tempoross	configs/tempoross.seq	high	tempoross stem
-seq	8880	tempoross_lightning_cloud_shadow	minigames/minigame_tempoross	configs/tempoross.seq	high	tempoross stem
-seq	8881	tempoross_lightning_cloud_shadow_short	minigames/minigame_tempoross	configs/tempoross.seq	high	tempoross stem
-seq	8879	tempoross_lightning_cloud_shrinking	minigames/minigame_tempoross	configs/tempoross.seq	high	tempoross stem
-seq	8874	tempoross_storm_cloud_lightning_spotanim	minigames/minigame_tempoross	configs/tempoross.seq	high	tempoross stem
-seq	8868	tempoross_tether	minigames/minigame_tempoross	configs/tempoross.seq	high	tempoross stem
-seq	8869	tempoross_tether_loop	minigames/minigame_tempoross	configs/tempoross.seq	high	tempoross stem
-seq	8882	tempoross_torrent	minigames/minigame_tempoross	configs/tempoross.seq	high	tempoross stem
-seq	8893	tempoross_torrent_cast	minigames/minigame_tempoross	configs/tempoross.seq	high	tempoross stem
-seq	8870	tempoross_untether	minigames/minigame_tempoross	configs/tempoross.seq	high	tempoross stem
-seq	1234	tent_burn	quests/quest_regicide	configs/regicide.seq	medium	regicide tent loc
+seq	3740	templetrek_making_vine_rope	quests/quest_sinsofthefather	sinsofthefather.seq	medium	single script sinsofthefather
+seq	3739	templetrek_rope_lasso	quests/quest_sinsofthefather	sinsofthefather.seq	medium	single script sinsofthefather
+seq	3736	templetrek_swamp_snake_attack	minigames/minigame_templetrek	templetrek.seq	high	templetrek npcs
+seq	3738	templetrek_swamp_snake_dead	minigames/minigame_templetrek	templetrek.seq	high	templetrek npcs
+seq	3737	templetrek_swamp_snake_death	minigames/minigame_templetrek	templetrek.seq	high	templetrek npcs
+seq	3731	templetrek_tentacle_head_attack	minigames/minigame_templetrek	templetrek.seq	high	templetrek npcs
+seq	3733	templetrek_tentacle_head_death	minigames/minigame_templetrek	templetrek.seq	high	templetrek npcs
+seq	3732	templetrek_tentacle_head_defend	minigames/minigame_templetrek	templetrek.seq	high	templetrek npcs
+seq	3730	templetrek_tentacle_head_ready	minigames/minigame_templetrek	templetrek.seq	high	templetrek npcs
+seq	3729	templetrek_tentacle_spawning	minigames/minigame_templetrek	templetrek.seq	high	templetrek npcs
+seq	8883	tempoross_cannon_disabled	minigames/minigame_tempoross	tempoross.seq	high	tempoross stem
+seq	8884	tempoross_cannon_disabled_mirrored	minigames/minigame_tempoross	tempoross.seq	high	tempoross stem
+seq	8871	tempoross_cannon_firing	minigames/minigame_tempoross	tempoross.seq	high	tempoross stem
+seq	8872	tempoross_cannon_firing_mirror	minigames/minigame_tempoross	tempoross.seq	high	tempoross stem
+seq	8878	tempoross_lightning_cloud_attack	minigames/minigame_tempoross	tempoross.seq	high	tempoross stem
+seq	8877	tempoross_lightning_cloud_charging_idle	minigames/minigame_tempoross	tempoross.seq	high	tempoross stem
+seq	8876	tempoross_lightning_cloud_growing	minigames/minigame_tempoross	tempoross.seq	high	tempoross stem
+seq	8875	tempoross_lightning_cloud_idle	minigames/minigame_tempoross	tempoross.seq	high	tempoross stem
+seq	8880	tempoross_lightning_cloud_shadow	minigames/minigame_tempoross	tempoross.seq	high	tempoross stem
+seq	8881	tempoross_lightning_cloud_shadow_short	minigames/minigame_tempoross	tempoross.seq	high	tempoross stem
+seq	8879	tempoross_lightning_cloud_shrinking	minigames/minigame_tempoross	tempoross.seq	high	tempoross stem
+seq	8874	tempoross_storm_cloud_lightning_spotanim	minigames/minigame_tempoross	tempoross.seq	high	tempoross stem
+seq	8868	tempoross_tether	minigames/minigame_tempoross	tempoross.seq	high	tempoross stem
+seq	8869	tempoross_tether_loop	minigames/minigame_tempoross	tempoross.seq	high	tempoross stem
+seq	8882	tempoross_torrent	minigames/minigame_tempoross	tempoross.seq	high	tempoross stem
+seq	8893	tempoross_torrent_cast	minigames/minigame_tempoross	tempoross.seq	high	tempoross stem
+seq	8870	tempoross_untether	minigames/minigame_tempoross	tempoross.seq	high	tempoross stem
+seq	1234	tent_burn	quests/quest_regicide	regicide.seq	medium	regicide tent loc
 seq	3618	tentacle_monster_attack	stay	-	high	nothing points anywhere
 seq	3619	tentacle_monster_block	stay	-	high	nothing points anywhere
 seq	3620	tentacle_monster_death	stay	-	high	nothing points anywhere
 seq	3617	tentacle_monster_ready	stay	-	high	nothing points anywhere
-seq	8968	tentacle_trawler_monster_invisible	minigames/game_trawler	configs/trawler.seq	medium	follows trawler npcs
+seq	8968	tentacle_trawler_monster_invisible	minigames/game_trawler	trawler.seq	medium	follows trawler npcs
 seq	469	tentacles	stay	-	high	nothing points anywhere
-seq	2836	terrified_emote	quests/quest_recipefordisaster	configs/recipefordisaster.seq	medium	single script rfd
-seq	322	terrorbird_attack	quests/quest_tree	configs/tree.seq	medium	tree quest script; terrorbird
-seq	325	terrorbird_death	quests/quest_tree	configs/tree.seq	medium	tree quest script; terrorbird
-seq	14756	tfa_archive_guardian_mushroom_spawn	areas/area_guthixian_archive	configs/guthixian_archive.seq	high	tfa stem; archive npcs and locs
-seq	14705	tfa_ezekiel_roll	areas/area_guthixian_archive	configs/guthixian_archive.seq	high	tfa stem; archive npcs and locs
-seq	14706	tfa_ezekiel_strafe	areas/area_guthixian_archive	configs/guthixian_archive.seq	high	tfa stem; archive npcs and locs
-seq	15107	tfa_fake_spec	areas/area_guthixian_archive	configs/guthixian_archive.seq	high	tfa stem; archive npcs and locs
-seq	15063	tfa_gathering_sprite_explode	areas/area_guthixian_archive	configs/guthixian_archive.seq	high	tfa stem; archive npcs and locs
-seq	15062	tfa_gathering_sprite_idle	areas/area_guthixian_archive	configs/guthixian_archive.seq	high	tfa stem; archive npcs and locs
-seq	15061	tfa_gathering_sprite_walk	areas/area_guthixian_archive	configs/guthixian_archive.seq	high	tfa stem; archive npcs and locs
-seq	14763	tfa_guardian_groundtoidle_spotanim01	areas/area_guthixian_archive	configs/guthixian_archive.seq	high	tfa stem; archive npcs and locs
-seq	14762	tfa_guardian_idletoground_spotanim01	areas/area_guthixian_archive	configs/guthixian_archive.seq	high	tfa stem; archive npcs and locs
-seq	15113	tfa_human_ascension_crossbow_fire_left	skill_combat	configs/combat.seq	medium	combat script; ascension crossbow obj
-seq	15115	tfa_human_ascension_crossbow_fire_right	skill_combat	configs/combat.seq	medium	combat script; ascension crossbow obj
-seq	15114	tfa_human_ascension_crossbow_fire_left_pvn	skill_combat	configs/combat.seq	medium	combat script; ascension crossbow obj
-seq	15116	tfa_human_ascension_crossbow_fire_right_pvn	skill_combat	configs/combat.seq	medium	combat script; ascension crossbow obj
-seq	15110	tfa_human_ascension_crossbow_ready	skill_combat	configs/combat.seq	medium	combat script; ascension crossbow obj
-seq	15112	tfa_human_ascension_crossbow_run	skill_combat	configs/combat.seq	medium	combat script; ascension crossbow obj
-seq	15111	tfa_human_ascension_crossbow_walk_f	skill_combat	configs/combat.seq	medium	combat script; ascension crossbow obj
-seq	15055	tfa_human_banker_idle01	areas/area_guthixian_archive	configs/guthixian_archive.seq	high	tfa stem; archive npcs and locs
-seq	15163	tfa_human_folio_teleport	areas/area_guthixian_archive	configs/guthixian_archive.seq	high	tfa stem; archive npcs and locs
-seq	15166	tfa_human_folio_teleport_end	areas/area_guthixian_archive	configs/guthixian_archive.seq	high	tfa stem; archive npcs and locs
-seq	15122	tfa_human_obligator_attack	skill_combat	configs/combat.seq	medium	combat script; ascension crossbow obj
-seq	15130	tfa_human_obligator_attack_female	skill_combat	configs/combat.seq	medium	combat script; ascension crossbow obj
-seq	15133	tfa_human_obligator_def	skill_combat	configs/combat.seq	medium	combat script; ascension crossbow obj
-seq	15134	tfa_human_obligator_def_female	skill_combat	configs/combat.seq	medium	combat script; ascension crossbow obj
-seq	15123	tfa_human_obligator_multihit	skill_combat	configs/combat.seq	medium	combat script; ascension crossbow obj
-seq	15131	tfa_human_obligator_multihit_female	skill_combat	configs/combat.seq	medium	combat script; ascension crossbow obj
-seq	15118	tfa_human_obligator_ready	skill_combat	configs/combat.seq	medium	combat script; ascension crossbow obj
-seq	15126	tfa_human_obligator_ready_female	skill_combat	configs/combat.seq	medium	combat script; ascension crossbow obj
-seq	15121	tfa_human_obligator_run_f	skill_combat	configs/combat.seq	medium	combat script; ascension crossbow obj
-seq	15129	tfa_human_obligator_run_f_female	skill_combat	configs/combat.seq	medium	combat script; ascension crossbow obj
-seq	15119	tfa_human_obligator_walk_f	skill_combat	configs/combat.seq	medium	combat script; ascension crossbow obj
-seq	15120	tfa_human_obligator_walk_b	skill_combat	configs/combat.seq	medium	combat script; ascension crossbow obj
-seq	15128	tfa_human_obligator_walk_b_female	skill_combat	configs/combat.seq	medium	combat script; ascension crossbow obj
-seq	15127	tfa_human_obligator_walk_f_female	skill_combat	configs/combat.seq	medium	combat script; ascension crossbow obj
-seq	15057	tfa_human_records_keeper_idle01	areas/area_guthixian_archive	configs/guthixian_archive.seq	high	tfa stem; archive npcs and locs
-seq	15108	tfa_human_rondache_special	areas/area_guthixian_archive	configs/guthixian_archive.seq	high	tfa stem; archive npcs and locs
-seq	15056	tfa_human_strategist_idle01	areas/area_guthixian_archive	configs/guthixian_archive.seq	high	tfa stem; archive npcs and locs
-seq	15139	tfa_human_zorya_tome_attack	areas/area_guthixian_archive	configs/guthixian_archive.seq	high	tfa stem; archive npcs and locs
-seq	15146	tfa_human_zorya_tome_attack_female	areas/area_guthixian_archive	configs/guthixian_archive.seq	high	tfa stem; archive npcs and locs
-seq	15141	tfa_human_zorya_tome_defend	areas/area_guthixian_archive	configs/guthixian_archive.seq	high	tfa stem; archive npcs and locs
-seq	15148	tfa_human_zorya_tome_defend_female	areas/area_guthixian_archive	configs/guthixian_archive.seq	high	tfa stem; archive npcs and locs
-seq	15135	tfa_human_zorya_tome_ready	areas/area_guthixian_archive	configs/guthixian_archive.seq	high	tfa stem; archive npcs and locs
-seq	15142	tfa_human_zorya_tome_ready_female	areas/area_guthixian_archive	configs/guthixian_archive.seq	high	tfa stem; archive npcs and locs
-seq	15138	tfa_human_zorya_tome_run	areas/area_guthixian_archive	configs/guthixian_archive.seq	high	tfa stem; archive npcs and locs
-seq	15145	tfa_human_zorya_tome_run_female	areas/area_guthixian_archive	configs/guthixian_archive.seq	high	tfa stem; archive npcs and locs
-seq	15140	tfa_human_zorya_tome_special_attack	areas/area_guthixian_archive	configs/guthixian_archive.seq	high	tfa stem; archive npcs and locs
-seq	15147	tfa_human_zorya_tome_special_attack_female	areas/area_guthixian_archive	configs/guthixian_archive.seq	high	tfa stem; archive npcs and locs
-seq	15136	tfa_human_zorya_tome_walk_f	areas/area_guthixian_archive	configs/guthixian_archive.seq	high	tfa stem; archive npcs and locs
-seq	15137	tfa_human_zorya_tome_walk_b	areas/area_guthixian_archive	configs/guthixian_archive.seq	high	tfa stem; archive npcs and locs
-seq	15143	tfa_human_zorya_tome_walk_female_f	areas/area_guthixian_archive	configs/guthixian_archive.seq	high	tfa stem; archive npcs and locs
-seq	15144	tfa_human_zorya_tome_walk_female_b	areas/area_guthixian_archive	configs/guthixian_archive.seq	high	tfa stem; archive npcs and locs
-seq	15105	tfa_loot_room_brazier_spawn	areas/area_guthixian_archive	configs/guthixian_archive.seq	high	tfa stem; archive npcs and locs
-seq	15106	tfa_mote_break	areas/area_guthixian_archive	configs/guthixian_archive.seq	high	tfa stem; archive npcs and locs
-seq	14892	tfa_ocellus_void_degen_bomb_despawn	areas/area_guthixian_archive	configs/guthixian_archive.seq	high	tfa stem; archive npcs and locs
-seq	14891	tfa_ocellus_void_degen_bomb_idle	areas/area_guthixian_archive	configs/guthixian_archive.seq	high	tfa stem; archive npcs and locs
-seq	14893	tfa_ocellus_void_player_death	areas/area_guthixian_archive	configs/guthixian_archive.seq	high	tfa stem; archive npcs and locs
-seq	15008	tfa_xarth01_corpse_pile_fire01	areas/area_guthixian_archive	configs/guthixian_archive.seq	high	tfa stem; archive npcs and locs
-seq	15009	tfa_xarth01_corpse_pile_fire02	areas/area_guthixian_archive	configs/guthixian_archive.seq	high	tfa stem; archive npcs and locs
-seq	15010	tfa_xarth01_corpse_pile_fire03	areas/area_guthixian_archive	configs/guthixian_archive.seq	high	tfa stem; archive npcs and locs
-seq	15011	tfa_xarth01_corpse_pile_fire04	areas/area_guthixian_archive	configs/guthixian_archive.seq	high	tfa stem; archive npcs and locs
-seq	15012	tfa_xarth01_corpse_pile_fire05	areas/area_guthixian_archive	configs/guthixian_archive.seq	high	tfa stem; archive npcs and locs
-seq	15013	tfa_xarth01_corpse_pile_fire06	areas/area_guthixian_archive	configs/guthixian_archive.seq	high	tfa stem; archive npcs and locs
-seq	15014	tfa_xarth01_corpse_pile_fire07	areas/area_guthixian_archive	configs/guthixian_archive.seq	high	tfa stem; archive npcs and locs
-seq	15015	tfa_xarth01_corpse_pile_fire08	areas/area_guthixian_archive	configs/guthixian_archive.seq	high	tfa stem; archive npcs and locs
-seq	15016	tfa_xarth01_corpse_pillar_fire01	areas/area_guthixian_archive	configs/guthixian_archive.seq	high	tfa stem; archive npcs and locs
-seq	15117	tfa_zeal_kneel	areas/area_guthixian_archive	configs/guthixian_archive.seq	high	tfa stem; archive npcs and locs
+seq	2836	terrified_emote	quests/quest_recipefordisaster	recipefordisaster.seq	medium	single script rfd
+seq	322	terrorbird_attack	quests/quest_tree	tree.seq	medium	tree quest script; terrorbird
+seq	325	terrorbird_death	quests/quest_tree	tree.seq	medium	tree quest script; terrorbird
+seq	14756	tfa_archive_guardian_mushroom_spawn	areas/area_guthixian_archive	guthixian_archive.seq	high	tfa stem; archive npcs and locs
+seq	14705	tfa_ezekiel_roll	areas/area_guthixian_archive	guthixian_archive.seq	high	tfa stem; archive npcs and locs
+seq	14706	tfa_ezekiel_strafe	areas/area_guthixian_archive	guthixian_archive.seq	high	tfa stem; archive npcs and locs
+seq	15107	tfa_fake_spec	areas/area_guthixian_archive	guthixian_archive.seq	high	tfa stem; archive npcs and locs
+seq	15063	tfa_gathering_sprite_explode	areas/area_guthixian_archive	guthixian_archive.seq	high	tfa stem; archive npcs and locs
+seq	15062	tfa_gathering_sprite_idle	areas/area_guthixian_archive	guthixian_archive.seq	high	tfa stem; archive npcs and locs
+seq	15061	tfa_gathering_sprite_walk	areas/area_guthixian_archive	guthixian_archive.seq	high	tfa stem; archive npcs and locs
+seq	14763	tfa_guardian_groundtoidle_spotanim01	areas/area_guthixian_archive	guthixian_archive.seq	high	tfa stem; archive npcs and locs
+seq	14762	tfa_guardian_idletoground_spotanim01	areas/area_guthixian_archive	guthixian_archive.seq	high	tfa stem; archive npcs and locs
+seq	15113	tfa_human_ascension_crossbow_fire_left	skill_combat	combat.seq	medium	combat script; ascension crossbow obj
+seq	15115	tfa_human_ascension_crossbow_fire_right	skill_combat	combat.seq	medium	combat script; ascension crossbow obj
+seq	15114	tfa_human_ascension_crossbow_fire_left_pvn	skill_combat	combat.seq	medium	combat script; ascension crossbow obj
+seq	15116	tfa_human_ascension_crossbow_fire_right_pvn	skill_combat	combat.seq	medium	combat script; ascension crossbow obj
+seq	15110	tfa_human_ascension_crossbow_ready	skill_combat	combat.seq	medium	combat script; ascension crossbow obj
+seq	15112	tfa_human_ascension_crossbow_run	skill_combat	combat.seq	medium	combat script; ascension crossbow obj
+seq	15111	tfa_human_ascension_crossbow_walk_f	skill_combat	combat.seq	medium	combat script; ascension crossbow obj
+seq	15055	tfa_human_banker_idle01	areas/area_guthixian_archive	guthixian_archive.seq	high	tfa stem; archive npcs and locs
+seq	15163	tfa_human_folio_teleport	areas/area_guthixian_archive	guthixian_archive.seq	high	tfa stem; archive npcs and locs
+seq	15166	tfa_human_folio_teleport_end	areas/area_guthixian_archive	guthixian_archive.seq	high	tfa stem; archive npcs and locs
+seq	15122	tfa_human_obligator_attack	skill_combat	combat.seq	medium	combat script; ascension crossbow obj
+seq	15130	tfa_human_obligator_attack_female	skill_combat	combat.seq	medium	combat script; ascension crossbow obj
+seq	15133	tfa_human_obligator_def	skill_combat	combat.seq	medium	combat script; ascension crossbow obj
+seq	15134	tfa_human_obligator_def_female	skill_combat	combat.seq	medium	combat script; ascension crossbow obj
+seq	15123	tfa_human_obligator_multihit	skill_combat	combat.seq	medium	combat script; ascension crossbow obj
+seq	15131	tfa_human_obligator_multihit_female	skill_combat	combat.seq	medium	combat script; ascension crossbow obj
+seq	15118	tfa_human_obligator_ready	skill_combat	combat.seq	medium	combat script; ascension crossbow obj
+seq	15126	tfa_human_obligator_ready_female	skill_combat	combat.seq	medium	combat script; ascension crossbow obj
+seq	15121	tfa_human_obligator_run_f	skill_combat	combat.seq	medium	combat script; ascension crossbow obj
+seq	15129	tfa_human_obligator_run_f_female	skill_combat	combat.seq	medium	combat script; ascension crossbow obj
+seq	15119	tfa_human_obligator_walk_f	skill_combat	combat.seq	medium	combat script; ascension crossbow obj
+seq	15120	tfa_human_obligator_walk_b	skill_combat	combat.seq	medium	combat script; ascension crossbow obj
+seq	15128	tfa_human_obligator_walk_b_female	skill_combat	combat.seq	medium	combat script; ascension crossbow obj
+seq	15127	tfa_human_obligator_walk_f_female	skill_combat	combat.seq	medium	combat script; ascension crossbow obj
+seq	15057	tfa_human_records_keeper_idle01	areas/area_guthixian_archive	guthixian_archive.seq	high	tfa stem; archive npcs and locs
+seq	15108	tfa_human_rondache_special	areas/area_guthixian_archive	guthixian_archive.seq	high	tfa stem; archive npcs and locs
+seq	15056	tfa_human_strategist_idle01	areas/area_guthixian_archive	guthixian_archive.seq	high	tfa stem; archive npcs and locs
+seq	15139	tfa_human_zorya_tome_attack	areas/area_guthixian_archive	guthixian_archive.seq	high	tfa stem; archive npcs and locs
+seq	15146	tfa_human_zorya_tome_attack_female	areas/area_guthixian_archive	guthixian_archive.seq	high	tfa stem; archive npcs and locs
+seq	15141	tfa_human_zorya_tome_defend	areas/area_guthixian_archive	guthixian_archive.seq	high	tfa stem; archive npcs and locs
+seq	15148	tfa_human_zorya_tome_defend_female	areas/area_guthixian_archive	guthixian_archive.seq	high	tfa stem; archive npcs and locs
+seq	15135	tfa_human_zorya_tome_ready	areas/area_guthixian_archive	guthixian_archive.seq	high	tfa stem; archive npcs and locs
+seq	15142	tfa_human_zorya_tome_ready_female	areas/area_guthixian_archive	guthixian_archive.seq	high	tfa stem; archive npcs and locs
+seq	15138	tfa_human_zorya_tome_run	areas/area_guthixian_archive	guthixian_archive.seq	high	tfa stem; archive npcs and locs
+seq	15145	tfa_human_zorya_tome_run_female	areas/area_guthixian_archive	guthixian_archive.seq	high	tfa stem; archive npcs and locs
+seq	15140	tfa_human_zorya_tome_special_attack	areas/area_guthixian_archive	guthixian_archive.seq	high	tfa stem; archive npcs and locs
+seq	15147	tfa_human_zorya_tome_special_attack_female	areas/area_guthixian_archive	guthixian_archive.seq	high	tfa stem; archive npcs and locs
+seq	15136	tfa_human_zorya_tome_walk_f	areas/area_guthixian_archive	guthixian_archive.seq	high	tfa stem; archive npcs and locs
+seq	15137	tfa_human_zorya_tome_walk_b	areas/area_guthixian_archive	guthixian_archive.seq	high	tfa stem; archive npcs and locs
+seq	15143	tfa_human_zorya_tome_walk_female_f	areas/area_guthixian_archive	guthixian_archive.seq	high	tfa stem; archive npcs and locs
+seq	15144	tfa_human_zorya_tome_walk_female_b	areas/area_guthixian_archive	guthixian_archive.seq	high	tfa stem; archive npcs and locs
+seq	15105	tfa_loot_room_brazier_spawn	areas/area_guthixian_archive	guthixian_archive.seq	high	tfa stem; archive npcs and locs
+seq	15106	tfa_mote_break	areas/area_guthixian_archive	guthixian_archive.seq	high	tfa stem; archive npcs and locs
+seq	14892	tfa_ocellus_void_degen_bomb_despawn	areas/area_guthixian_archive	guthixian_archive.seq	high	tfa stem; archive npcs and locs
+seq	14891	tfa_ocellus_void_degen_bomb_idle	areas/area_guthixian_archive	guthixian_archive.seq	high	tfa stem; archive npcs and locs
+seq	14893	tfa_ocellus_void_player_death	areas/area_guthixian_archive	guthixian_archive.seq	high	tfa stem; archive npcs and locs
+seq	15008	tfa_xarth01_corpse_pile_fire01	areas/area_guthixian_archive	guthixian_archive.seq	high	tfa stem; archive npcs and locs
+seq	15009	tfa_xarth01_corpse_pile_fire02	areas/area_guthixian_archive	guthixian_archive.seq	high	tfa stem; archive npcs and locs
+seq	15010	tfa_xarth01_corpse_pile_fire03	areas/area_guthixian_archive	guthixian_archive.seq	high	tfa stem; archive npcs and locs
+seq	15011	tfa_xarth01_corpse_pile_fire04	areas/area_guthixian_archive	guthixian_archive.seq	high	tfa stem; archive npcs and locs
+seq	15012	tfa_xarth01_corpse_pile_fire05	areas/area_guthixian_archive	guthixian_archive.seq	high	tfa stem; archive npcs and locs
+seq	15013	tfa_xarth01_corpse_pile_fire06	areas/area_guthixian_archive	guthixian_archive.seq	high	tfa stem; archive npcs and locs
+seq	15014	tfa_xarth01_corpse_pile_fire07	areas/area_guthixian_archive	guthixian_archive.seq	high	tfa stem; archive npcs and locs
+seq	15015	tfa_xarth01_corpse_pile_fire08	areas/area_guthixian_archive	guthixian_archive.seq	high	tfa stem; archive npcs and locs
+seq	15016	tfa_xarth01_corpse_pillar_fire01	areas/area_guthixian_archive	guthixian_archive.seq	high	tfa stem; archive npcs and locs
+seq	15117	tfa_zeal_kneel	areas/area_guthixian_archive	guthixian_archive.seq	high	tfa stem; archive npcs and locs
 seq	11888	the_godsword_special_trail_1	stay	-	high	nothing points anywhere
 seq	11889	the_godsword_trail_2	stay	-	high	nothing points anywhere
 seq	11890	the_godsword_trail_3	stay	-	high	nothing points anywhere
@@ -156,7 +156,7 @@ seq	2604	thzaar_staff_ready	stay	-	high	nothing points anywhere
 seq	2602	thzaar_staff_walk	stay	-	high	nothing points anywhere
 seq	2609	thzaar_unarmed_attack	stay	-	high	nothing points anywhere
 seq	2601	thzaar_walk	stay	-	high	nothing points anywhere
-seq	7558	thzarr_ring_chuck_pvn	skill_combat	configs/combat.seq	medium	thrown weapon animation
+seq	7558	thzarr_ring_chuck_pvn	skill_combat	combat.seq	medium	thrown weapon animation
 seq	13487	ti_chameleon_ready	stay	-	high	nothing points anywhere
 seq	13488	ti_chameleon_walk	stay	-	high	nothing points anywhere
 seq	13495	ti_giant_ants_attack	stay	-	high	nothing points anywhere
@@ -168,84 +168,84 @@ seq	13478	ti_giant_wasp_defend	stay	-	high	nothing points anywhere
 seq	13476	ti_giant_wasp_ready_walk	stay	-	high	nothing points anywhere
 seq	13492	ti_lizard_ready	stay	-	high	nothing points anywhere
 seq	13491	ti_lizard_walk	stay	-	high	nothing points anywhere
-seq	13481	ti_mantis_death	sailing	configs/sailing.seq	medium	follows sailing mantis npcs
-seq	13480	ti_mantis_defend	sailing	configs/sailing.seq	medium	follows sailing mantis npcs
-seq	13486	ti_mantis_ready	sailing	configs/sailing.seq	medium	follows sailing mantis npcs
-seq	13483	ti_mantis_stab_attack	sailing	configs/sailing.seq	medium	follows sailing mantis npcs
-seq	13485	ti_mantis_walk	sailing	configs/sailing.seq	medium	follows sailing mantis npcs
+seq	13481	ti_mantis_death	sailing	sailing.seq	medium	follows sailing mantis npcs
+seq	13480	ti_mantis_defend	sailing	sailing.seq	medium	follows sailing mantis npcs
+seq	13486	ti_mantis_ready	sailing	sailing.seq	medium	follows sailing mantis npcs
+seq	13483	ti_mantis_stab_attack	sailing	sailing.seq	medium	follows sailing mantis npcs
+seq	13485	ti_mantis_walk	sailing	sailing.seq	medium	follows sailing mantis npcs
 seq	13494	ti_roots_giant_ants_ready	stay	-	high	nothing points anywhere
 seq	13493	ti_roots_giant_ants_walk	stay	-	high	nothing points anywhere
 seq	13489	ti_toad_ready	stay	-	high	nothing points anywhere
 seq	13490	ti_toad_walk	stay	-	high	nothing points anywhere
 seq	1726	tic_toc	stay	-	high	nothing points anywhere
-seq	369	tknife_launch	skill_combat	configs/combat.seq	medium	thrown weapon animation
-seq	9758	toa_baba_banana_fall	minigames/minigame_toa	configs/toa.seq	high	toa stem
-seq	9518	toa_boulder_rolling	minigames/minigame_toa	configs/toa.seq	high	toa stem
-seq	9519	toa_dung_drop	minigames/minigame_toa	configs/toa.seq	high	toa stem
-seq	9498	toa_dust_falling	minigames/minigame_toa	configs/toa.seq	high	toa stem
-seq	9490	toa_flip_tile	minigames/minigame_toa	configs/toa.seq	high	toa stem
-seq	9542	toa_het_orb_walk01	minigames/minigame_toa	configs/toa.seq	high	toa stem
-seq	9544	toa_keris_partisan_special01	minigames/minigame_toa	configs/toa.seq	high	toa stem
-seq	9545	toa_keris_partisan_special01_fx	minigames/minigame_toa	configs/toa.seq	high	toa stem
-seq	9520	toa_life_leach	minigames/minigame_toa	configs/toa.seq	high	toa stem
-seq	9515	toa_obelisk01_glow	minigames/minigame_toa	configs/toa.seq	high	toa stem
-seq	9504	toa_osmumten_chest_closed	minigames/minigame_toa	configs/toa.seq	high	toa stem
-seq	9506	toa_osmumten_chest_open	minigames/minigame_toa	configs/toa.seq	high	toa stem
-seq	9505	toa_osmumten_chest_reveal	minigames/minigame_toa	configs/toa.seq	high	toa stem
-seq	9503	toa_pillar_idle	minigames/minigame_toa	configs/toa.seq	high	toa stem
-seq	9502	toa_pillar_shake	minigames/minigame_toa	configs/toa.seq	high	toa stem
-seq	9492	toa_sot_cast_a	skill_combat	configs/combat.seq	low	tumekens shadow weapon; combat obj owner
-seq	9493	toa_sot_cast_b	skill_combat	configs/combat.seq	low	tumekens shadow weapon; combat obj owner
-seq	9491	toa_sot_idle	skill_combat	configs/combat.seq	low	tumekens shadow weapon; combat obj owner
-seq	9494	toa_sot_ready	skill_combat	configs/combat.seq	low	tumekens shadow weapon; combat obj owner
-seq	9543	toa_spell_tumeken01_cast01	minigames/minigame_toa	configs/toa.seq	high	toa stem
-seq	9501	toa_teleporter_idle	minigames/minigame_toa	configs/toa.seq	high	toa stem
-seq	9496	toa_tile_glow_idle	minigames/minigame_toa	configs/toa.seq	high	toa stem
-seq	9546	toa_tumekans_light_cast01	minigames/minigame_toa	configs/toa.seq	high	toa stem
-seq	9516	toa_wall_raising	minigames/minigame_toa	configs/toa.seq	high	toa stem
-seq	9517	toa_wall_static	minigames/minigame_toa	configs/toa.seq	high	toa stem
-seq	9525	toa_wardens01_pyarmid_appear	minigames/minigame_toa	configs/toa.seq	high	toa stem
-seq	9526	toa_wardens01_pyarmid_leave	minigames/minigame_toa	configs/toa.seq	high	toa stem
-seq	9524	toa_wardens01_pyramid_attack	minigames/minigame_toa	configs/toa.seq	high	toa stem
-seq	9528	toa_wardens01_pyramid_invisible	minigames/minigame_toa	configs/toa.seq	high	toa stem
-seq	9527	toa_wardens01_pyramid_load	minigames/minigame_toa	configs/toa.seq	high	toa stem
-seq	9648	toa_wardens_buff_spotanim	minigames/minigame_toa	configs/toa.seq	high	toa stem
-seq	9712	toa_wardens_debris_floating	minigames/minigame_toa	configs/toa.seq	high	toa stem
-seq	9713	toa_wardens_entomb	minigames/minigame_toa	configs/toa.seq	high	toa stem
-seq	9715	toa_wardens_entomb_end	minigames/minigame_toa	configs/toa.seq	high	toa stem
-seq	9714	toa_wardens_entomb_loop	minigames/minigame_toa	configs/toa.seq	high	toa stem
-seq	8086	tob_bloat_chamber_idle	minigames/minigame_tob	configs/tob.seq	high	tob stem
-seq	8085	tob_bloat_death	minigames/minigame_tob	configs/tob.seq	high	tob stem
-seq	8088	tob_bloat_falling_flesh	minigames/minigame_tob	configs/tob.seq	high	tob stem
-seq	8083	tob_bloat_flies_large	minigames/minigame_tob	configs/tob.seq	high	tob stem
-seq	8084	tob_bloat_flies_small	minigames/minigame_tob	configs/tob.seq	high	tob stem
-seq	8080	tob_bloat_ready	minigames/minigame_tob	configs/tob.seq	high	tob stem
-seq	8082	tob_bloat_sleep	minigames/minigame_tob	configs/tob.seq	high	tob stem
-seq	8089	tob_bloat_stunned_short	minigames/minigame_tob	configs/tob.seq	high	tob stem
-seq	8087	tob_bloat_swinging_chain	minigames/minigame_tob	configs/tob.seq	high	tob stem
-seq	8081	tob_bloat_walk	minigames/minigame_tob	configs/tob.seq	high	tob stem
-seq	9031	tob_bloat_walk_pet	minigames/minigame_tob	configs/tob.seq	high	tob stem
-seq	8103	tob_blood_spawn_death	minigames/minigame_tob	configs/tob.seq	high	tob stem
-seq	8102	tob_blood_spawn_idle	minigames/minigame_tob	configs/tob.seq	high	tob stem
-seq	8101	tob_blood_spawn_walk	minigames/minigame_tob	configs/tob.seq	high	tob stem
-seq	8099	tob_blood_splat	minigames/minigame_tob	configs/tob.seq	high	tob stem
-seq	8070	tob_purgatory_stance	minigames/minigame_tob	configs/tob.seq	high	tob stem
-seq	8100	tob_shadow_projectile	minigames/minigame_tob	configs/tob.seq	high	tob stem
-seq	9005	tob_shadow_projectile_despawn	minigames/minigame_tob	configs/tob.seq	high	tob stem
-seq	9004	tob_shadow_projectile_spawn	minigames/minigame_tob	configs/tob.seq	high	tob stem
-seq	8138	tob_sotetseg_attack_melee	minigames/minigame_tob	configs/tob.seq	high	tob stem
-seq	8139	tob_sotetseg_attack_ranged	minigames/minigame_tob	configs/tob.seq	high	tob stem
-seq	8140	tob_sotetseg_death	minigames/minigame_tob	configs/tob.seq	high	tob stem
-seq	8137	tob_sotetseg_idle	minigames/minigame_tob	configs/tob.seq	high	tob stem
-seq	8142	tob_sotetseg_shadow_portal	minigames/minigame_tob	configs/tob.seq	high	tob stem
-seq	8144	tob_sotetseg_shared_projectile	minigames/minigame_tob	configs/tob.seq	high	tob stem
-seq	8143	tob_sotetseg_tile_glow	minigames/minigame_tob	configs/tob.seq	high	tob stem
-seq	8136	tob_sotetseg_walk	minigames/minigame_tob	configs/tob.seq	high	tob stem
-seq	9032	tob_sotetseg_walk_pet	minigames/minigame_tob	configs/tob.seq	high	tob stem
-seq	8141	tob_sotetseg_wall_float	minigames/minigame_tob	configs/tob.seq	high	tob stem
-seq	8078	tob_spider_tank_death	minigames/minigame_tob	configs/tob.seq	high	tob stem
-seq	8076	tob_spider_tank_idle	minigames/minigame_tob	configs/tob.seq	high	tob stem
-seq	8079	tob_spider_tank_spawn	minigames/minigame_tob	configs/tob.seq	high	tob stem
-seq	8077	tob_spider_tank_walk	minigames/minigame_tob	configs/tob.seq	high	tob stem
-seq	8106	tob_throne_room_arrow_float	minigames/minigame_tob	configs/tob.seq	high	tob stem
-seq	8105	tob_treasure_room_teleport_crystal	minigames/minigame_tob	configs/tob.seq	high	tob stem
+seq	369	tknife_launch	skill_combat	combat.seq	medium	thrown weapon animation
+seq	9758	toa_baba_banana_fall	minigames/minigame_toa	toa.seq	high	toa stem
+seq	9518	toa_boulder_rolling	minigames/minigame_toa	toa.seq	high	toa stem
+seq	9519	toa_dung_drop	minigames/minigame_toa	toa.seq	high	toa stem
+seq	9498	toa_dust_falling	minigames/minigame_toa	toa.seq	high	toa stem
+seq	9490	toa_flip_tile	minigames/minigame_toa	toa.seq	high	toa stem
+seq	9542	toa_het_orb_walk01	minigames/minigame_toa	toa.seq	high	toa stem
+seq	9544	toa_keris_partisan_special01	minigames/minigame_toa	toa.seq	high	toa stem
+seq	9545	toa_keris_partisan_special01_fx	minigames/minigame_toa	toa.seq	high	toa stem
+seq	9520	toa_life_leach	minigames/minigame_toa	toa.seq	high	toa stem
+seq	9515	toa_obelisk01_glow	minigames/minigame_toa	toa.seq	high	toa stem
+seq	9504	toa_osmumten_chest_closed	minigames/minigame_toa	toa.seq	high	toa stem
+seq	9506	toa_osmumten_chest_open	minigames/minigame_toa	toa.seq	high	toa stem
+seq	9505	toa_osmumten_chest_reveal	minigames/minigame_toa	toa.seq	high	toa stem
+seq	9503	toa_pillar_idle	minigames/minigame_toa	toa.seq	high	toa stem
+seq	9502	toa_pillar_shake	minigames/minigame_toa	toa.seq	high	toa stem
+seq	9492	toa_sot_cast_a	skill_combat	combat.seq	low	tumekens shadow weapon; combat obj owner
+seq	9493	toa_sot_cast_b	skill_combat	combat.seq	low	tumekens shadow weapon; combat obj owner
+seq	9491	toa_sot_idle	skill_combat	combat.seq	low	tumekens shadow weapon; combat obj owner
+seq	9494	toa_sot_ready	skill_combat	combat.seq	low	tumekens shadow weapon; combat obj owner
+seq	9543	toa_spell_tumeken01_cast01	minigames/minigame_toa	toa.seq	high	toa stem
+seq	9501	toa_teleporter_idle	minigames/minigame_toa	toa.seq	high	toa stem
+seq	9496	toa_tile_glow_idle	minigames/minigame_toa	toa.seq	high	toa stem
+seq	9546	toa_tumekans_light_cast01	minigames/minigame_toa	toa.seq	high	toa stem
+seq	9516	toa_wall_raising	minigames/minigame_toa	toa.seq	high	toa stem
+seq	9517	toa_wall_static	minigames/minigame_toa	toa.seq	high	toa stem
+seq	9525	toa_wardens01_pyarmid_appear	minigames/minigame_toa	toa.seq	high	toa stem
+seq	9526	toa_wardens01_pyarmid_leave	minigames/minigame_toa	toa.seq	high	toa stem
+seq	9524	toa_wardens01_pyramid_attack	minigames/minigame_toa	toa.seq	high	toa stem
+seq	9528	toa_wardens01_pyramid_invisible	minigames/minigame_toa	toa.seq	high	toa stem
+seq	9527	toa_wardens01_pyramid_load	minigames/minigame_toa	toa.seq	high	toa stem
+seq	9648	toa_wardens_buff_spotanim	minigames/minigame_toa	toa.seq	high	toa stem
+seq	9712	toa_wardens_debris_floating	minigames/minigame_toa	toa.seq	high	toa stem
+seq	9713	toa_wardens_entomb	minigames/minigame_toa	toa.seq	high	toa stem
+seq	9715	toa_wardens_entomb_end	minigames/minigame_toa	toa.seq	high	toa stem
+seq	9714	toa_wardens_entomb_loop	minigames/minigame_toa	toa.seq	high	toa stem
+seq	8086	tob_bloat_chamber_idle	minigames/minigame_tob	tob.seq	high	tob stem
+seq	8085	tob_bloat_death	minigames/minigame_tob	tob.seq	high	tob stem
+seq	8088	tob_bloat_falling_flesh	minigames/minigame_tob	tob.seq	high	tob stem
+seq	8083	tob_bloat_flies_large	minigames/minigame_tob	tob.seq	high	tob stem
+seq	8084	tob_bloat_flies_small	minigames/minigame_tob	tob.seq	high	tob stem
+seq	8080	tob_bloat_ready	minigames/minigame_tob	tob.seq	high	tob stem
+seq	8082	tob_bloat_sleep	minigames/minigame_tob	tob.seq	high	tob stem
+seq	8089	tob_bloat_stunned_short	minigames/minigame_tob	tob.seq	high	tob stem
+seq	8087	tob_bloat_swinging_chain	minigames/minigame_tob	tob.seq	high	tob stem
+seq	8081	tob_bloat_walk	minigames/minigame_tob	tob.seq	high	tob stem
+seq	9031	tob_bloat_walk_pet	minigames/minigame_tob	tob.seq	high	tob stem
+seq	8103	tob_blood_spawn_death	minigames/minigame_tob	tob.seq	high	tob stem
+seq	8102	tob_blood_spawn_idle	minigames/minigame_tob	tob.seq	high	tob stem
+seq	8101	tob_blood_spawn_walk	minigames/minigame_tob	tob.seq	high	tob stem
+seq	8099	tob_blood_splat	minigames/minigame_tob	tob.seq	high	tob stem
+seq	8070	tob_purgatory_stance	minigames/minigame_tob	tob.seq	high	tob stem
+seq	8100	tob_shadow_projectile	minigames/minigame_tob	tob.seq	high	tob stem
+seq	9005	tob_shadow_projectile_despawn	minigames/minigame_tob	tob.seq	high	tob stem
+seq	9004	tob_shadow_projectile_spawn	minigames/minigame_tob	tob.seq	high	tob stem
+seq	8138	tob_sotetseg_attack_melee	minigames/minigame_tob	tob.seq	high	tob stem
+seq	8139	tob_sotetseg_attack_ranged	minigames/minigame_tob	tob.seq	high	tob stem
+seq	8140	tob_sotetseg_death	minigames/minigame_tob	tob.seq	high	tob stem
+seq	8137	tob_sotetseg_idle	minigames/minigame_tob	tob.seq	high	tob stem
+seq	8142	tob_sotetseg_shadow_portal	minigames/minigame_tob	tob.seq	high	tob stem
+seq	8144	tob_sotetseg_shared_projectile	minigames/minigame_tob	tob.seq	high	tob stem
+seq	8143	tob_sotetseg_tile_glow	minigames/minigame_tob	tob.seq	high	tob stem
+seq	8136	tob_sotetseg_walk	minigames/minigame_tob	tob.seq	high	tob stem
+seq	9032	tob_sotetseg_walk_pet	minigames/minigame_tob	tob.seq	high	tob stem
+seq	8141	tob_sotetseg_wall_float	minigames/minigame_tob	tob.seq	high	tob stem
+seq	8078	tob_spider_tank_death	minigames/minigame_tob	tob.seq	high	tob stem
+seq	8076	tob_spider_tank_idle	minigames/minigame_tob	tob.seq	high	tob stem
+seq	8079	tob_spider_tank_spawn	minigames/minigame_tob	tob.seq	high	tob stem
+seq	8077	tob_spider_tank_walk	minigames/minigame_tob	tob.seq	high	tob stem
+seq	8106	tob_throne_room_arrow_float	minigames/minigame_tob	tob.seq	high	tob stem
+seq	8105	tob_treasure_room_teleport_crystal	minigames/minigame_tob	tob.seq	high	tob stem

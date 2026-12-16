@@ -88,7 +88,7 @@ mapelement	1210	mapelement_1210	stay	-	high	no placement; label only
 mapelement	1211	mapelement_1211	stay	-	high	no placement; label only
 mapelement	1212	mapelement_1212	stay	-	high	no placement; label only
 mapelement	1213	mapelement_1213	stay	-	high	no placement; label only
-mapelement	1214	mapelement_1214	areas/area_kebos	configs/kebos.mapelement	medium	label Kebos swamp/shore
+mapelement	1214	mapelement_1214	areas/area_kebos	kebos.mapelement	medium	label Kebos swamp/shore
 mapelement	1215	mapelement_1215	stay	-	high	no placement; label only
 mapelement	1216	mapelement_1216	stay	-	high	no placement; label only
 mapelement	1217	mapelement_1217	stay	-	high	no placement; label only
@@ -99,7 +99,7 @@ mapelement	1221	mapelement_1221	stay	-	high	no placement; label only
 mapelement	1222	mapelement_1222	stay	-	high	no placement; label only
 mapelement	1223	mapelement_1223	stay	-	high	no placement; label only
 mapelement	1224	mapelement_1224	stay	-	high	no placement; label only
-mapelement	1225	mapelement_1225	areas/area_red_rock	configs/red_rock.mapelement	medium	label Red Rock
+mapelement	1225	mapelement_1225	areas/area_red_rock	red_rock.mapelement	medium	label Red Rock
 mapelement	1226	mapelement_1226	stay	-	high	no placement; label only
 mapelement	1227	mapelement_1227	stay	-	high	no placement; label only
 mapelement	1228	mapelement_1228	stay	-	high	no placement; label only
@@ -109,7 +109,7 @@ mapelement	1231	mapelement_1231	stay	-	high	no placement; label only
 mapelement	1232	mapelement_1232	stay	-	high	no placement; label only
 mapelement	1233	mapelement_1233	stay	-	high	no placement; label only
 mapelement	1234	mapelement_1234	stay	-	high	no placement; label only
-mapelement	1235	mapelement_1235	areas/area_deepfin_point	configs/deepfin_point.mapelement	medium	label Deepfin
+mapelement	1235	mapelement_1235	areas/area_deepfin_point	deepfin_point.mapelement	medium	label Deepfin
 mapelement	1236	mapelement_1236	stay	-	high	no placement; label only
 mapelement	1237	mapelement_1237	stay	-	high	no placement; label only
 mapelement	1238	mapelement_1238	stay	-	high	no placement; label only
@@ -117,7 +117,7 @@ mapelement	1239	mapelement_1239	stay	-	high	no placement; label only
 mapelement	1240	mapelement_1240	stay	-	high	no placement; label only
 mapelement	1241	mapelement_1241	stay	-	high	no placement; label only
 mapelement	1242	mapelement_1242	stay	-	high	no placement; label only
-mapelement	1243	mapelement_1243	areas/area_port_roberts	configs/port_roberts.mapelement	medium	label Port Roberts
+mapelement	1243	mapelement_1243	areas/area_port_roberts	port_roberts.mapelement	medium	label Port Roberts
 mapelement	1244	mapelement_1244	stay	-	high	no placement; label only
 mapelement	1245	mapelement_1245	stay	-	high	no placement; label only
 mapelement	1246	mapelement_1246	stay	-	high	no placement; label only
@@ -125,27 +125,27 @@ mapelement	1247	mapelement_1247	stay	-	high	no placement; label only
 mapelement	1248	mapelement_1248	stay	-	high	no placement; label only
 mapelement	1249	mapelement_1249	stay	-	high	no placement; label only
 mapelement	1250	mapelement_1250	stay	-	high	no placement; label only
-mapelement	1251	mapelement_1251	quests/quest_currentaffairs	configs/currentaffairs.mapelement	high	dbrow quest map link
-mapelement	1252	mapelement_1252	quests/quest_pryingtimes	configs/pryingtimes.mapelement	high	dbrow quest map link
-mapelement	1253	mapelement_1253	quests/quest_troubledtortugans	configs/troubledtortugans.mapelement	high	dbrow quest map link
-mapelement	1254	mapelement_1254	quests/quest_pandemonium	configs/pandemonium.mapelement	high	dbrow quest map link
-mapelement	1255	mapelement_1255	quests/quest_redreef	configs/redreef.mapelement	high	dbrow quest map link
+mapelement	1251	mapelement_1251	quests/quest_currentaffairs	currentaffairs.mapelement	high	dbrow quest map link
+mapelement	1252	mapelement_1252	quests/quest_pryingtimes	pryingtimes.mapelement	high	dbrow quest map link
+mapelement	1253	mapelement_1253	quests/quest_troubledtortugans	troubledtortugans.mapelement	high	dbrow quest map link
+mapelement	1254	mapelement_1254	quests/quest_pandemonium	pandemonium.mapelement	high	dbrow quest map link
+mapelement	1255	mapelement_1255	quests/quest_redreef	redreef.mapelement	high	dbrow quest map link
 mapelement	1256	mapelement_1256	stay	-	medium	quest folder missing: ['quest_burialatsea']
 mapelement	1257	mapelement_1257	stay	-	high	no placement; label only
 mapelement	1258	mapelement_1258	stay	-	high	no placement; label only
 mapelement	1259	mapelement_1259	stay	-	high	no placement; label only
-mapelement	1260	mapelement_1260	quests/quest_bloodmoonrises	configs/bloodmoonrises.mapelement	high	dbrow quest map link
-mapelement	1261	mapelement_1261	areas/area_wyrmscraig	configs/wyrmscraig.mapelement	medium	label Wyrmscraig
-mapelement	1262	mapelement_1262	areas/area_wyrmscraig	configs/wyrmscraig.mapelement	medium	label Wyrmscraig
+mapelement	1260	mapelement_1260	quests/quest_bloodmoonrises	bloodmoonrises.mapelement	high	dbrow quest map link
+mapelement	1261	mapelement_1261	areas/area_wyrmscraig	wyrmscraig.mapelement	medium	label Wyrmscraig
+mapelement	1262	mapelement_1262	areas/area_wyrmscraig	wyrmscraig.mapelement	medium	label Wyrmscraig
 mapelement	1263	mapelement_1263	stay	-	high	no placement; label only
 mapelement	1264	mapelement_1264	stay	-	high	no placement; label only
 mapelement	1265	mapelement_1265	stay	-	medium	quest folder missing: ['quest_fallenfromgrace']
-mapelement	1266	mapelement_1266	quests/quest_ruffsituation	configs/ruffsituation.mapelement	high	dbrow quest map link
-mapelement	1267	mapelement_1267	quests/quest_crabquest	configs/crabquest.mapelement	high	dbrow quest map link
-mapelement	1268	mapelement_1268	bosses/boss_tormented_demons	configs/tormented_demons.mapelement	medium	label Tormented Demons
+mapelement	1266	mapelement_1266	quests/quest_ruffsituation	ruffsituation.mapelement	high	dbrow quest map link
+mapelement	1267	mapelement_1267	quests/quest_crabquest	crabquest.mapelement	high	dbrow quest map link
+mapelement	1268	mapelement_1268	bosses/boss_tormented_demons	tormented_demons.mapelement	medium	label Tormented Demons
 mapelement	1269	mapelement_1269	stay	-	medium	quest folder missing: ['quest_mudfootsbigadventure']
-mapelement	1270	mapelement_1270	quests/quest_writingsonthewall	configs/writingsonthewall.mapelement	high	dbrow quest map link
-mapelement	1271	mapelement_1271	quests/quest_daddyshome	configs/daddyshome.mapelement	high	dbrow quest map link
+mapelement	1270	mapelement_1270	quests/quest_writingsonthewall	writingsonthewall.mapelement	high	dbrow quest map link
+mapelement	1271	mapelement_1271	quests/quest_daddyshome	daddyshome.mapelement	high	dbrow quest map link
 param	23	bow_levelrequire	stay	-	medium	spread over unrelated scripts
-param	437	levelrequire2	skill_combat	configs/combat.param	high	single script folder skill_combat
-param	299	magicdamage	skill_combat	configs/combat.param	medium	combat scripts; npc/obj combat use
+param	437	levelrequire2	skill_combat	combat.param	high	single script folder skill_combat
+param	299	magicdamage	skill_combat	combat.param	medium	combat scripts; npc/obj combat use

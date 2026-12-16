@@ -1,59 +1,59 @@
 type	id	name	home_folder	home_file	confidence	reason
-spotanim	1394	wyvern_cyclone_loop	areas/area_fossil_island	configs/fossil_island.spotanim	medium	names fossil island
-spotanim	1393	wyvern_cyclone_spawn	areas/area_fossil_island	configs/fossil_island.spotanim	medium	names fossil island
-spotanim	1395	wyvern_shield_equip	areas/area_fossil_island	configs/fossil_island.spotanim	low	wyvern shield; fossil island
-spotanim	499	wyvern_skeleton_launch_iceball	areas/area_asgarnia_ice_cave	configs/asgarnia_ice_cave.spotanim	medium	skeletal wyvern family; names ice cave
-spotanim	501	wyvern_skeleton_travel_breath	areas/area_asgarnia_ice_cave	configs/asgarnia_ice_cave.spotanim	medium	skeletal wyvern family; names ice cave
-spotanim	1392	wyvern_skeleton_travel_breath_ancient	areas/area_asgarnia_ice_cave	configs/asgarnia_ice_cave.spotanim	medium	skeletal wyvern family; names ice cave
-spotanim	500	wyvern_skeleton_travel_iceball	areas/area_asgarnia_ice_cave	configs/asgarnia_ice_cave.spotanim	medium	skeletal wyvern family; names ice cave
-spotanim	1916	xamphur_demonbane_cast_spotanim	quests/quest_kingdomdivided	configs/kingdomdivided.spotanim	high	Xamphur; names kingdomdivided
-spotanim	2117	fx_beam_attack06	minigames/minigame_toa	configs/toa.spotanim	high	toa_het script; family
-spotanim	1917	xamphur_demonbane_hit_spotanim	quests/quest_kingdomdivided	configs/kingdomdivided.spotanim	high	Xamphur; names kingdomdivided
-spotanim	1914	xamphur_grasp_hit_spotanim	quests/quest_kingdomdivided	configs/kingdomdivided.spotanim	high	Xamphur; names kingdomdivided
-spotanim	1915	xamphur_grasp_miss_spotanim	quests/quest_kingdomdivided	configs/kingdomdivided.spotanim	high	Xamphur; names kingdomdivided
-spotanim	1920	xamphur_mod_hit_spotanim	quests/quest_kingdomdivided	configs/kingdomdivided.spotanim	high	Xamphur; names kingdomdivided
-spotanim	1762	nightmare_staff_eldritch_cast_spotanim	bosses/boss_nightmare	configs/nightmare.spotanim	high	names boss_nightmare
-spotanim	1918	xamphur_pursuing_hand_spotanim_left	quests/quest_kingdomdivided	configs/kingdomdivided.spotanim	high	Xamphur; names kingdomdivided
-spotanim	1919	xamphur_pursuing_hand_spotanim_right	quests/quest_kingdomdivided	configs/kingdomdivided.spotanim	high	Xamphur; names kingdomdivided
-spotanim	761	xbows_draw_grapple_toshoot_up_cliff_spot_anim	areas/area_godwars	configs/godwars.spotanim	medium	names godwars; grapple cliff
-spotanim	760	xbows_fire_and_climbed_grapple_spot_anim	areas/area_godwars	configs/godwars.spotanim	medium	names godwars; grapple cliff
-spotanim	385	smoke_rush_impact	skill_combat	configs/combat.spotanim	high	dbrow spell in skill_combat
-spotanim	1612	xeric_teleport_spotanim	areas/area_arceuus	configs/arceuus.spotanim	low	names area_arceuus
-spotanim	1728	zalcano_fire_attack	bosses/boss_zalcano	configs/zalcano.spotanim	high	stem zalcano; names boss_zalcano
-spotanim	1729	zalcano_golem_attack	bosses/boss_zalcano	configs/zalcano.spotanim	high	stem zalcano; names boss_zalcano
-spotanim	1730	zalcano_golem_spawn	bosses/boss_zalcano	configs/zalcano.spotanim	high	stem zalcano; names boss_zalcano
-spotanim	1732	zalcano_ore_hit	bosses/boss_zalcano	configs/zalcano.spotanim	high	stem zalcano; names boss_zalcano
-spotanim	1731	zalcano_ore_throw	bosses/boss_zalcano	configs/zalcano.spotanim	high	stem zalcano; names boss_zalcano
-spotanim	1725	zalcano_pentagram_burning	bosses/boss_zalcano	configs/zalcano.spotanim	high	stem zalcano; names boss_zalcano
-spotanim	1726	zalcano_pentagram_empower	bosses/boss_zalcano	configs/zalcano.spotanim	high	stem zalcano; names boss_zalcano
-spotanim	1746	zamorak_special_spotanim_gold	skill_combat	configs/combat.spotanim	medium	weapon special; names combat
-spotanim	392	zaros_teleport	skill_combat	configs/combat.spotanim	low	weapon teleport guess
-spotanim	906	zep_black_balloon_on_fire	quests/quest_enlightenedjourney	configs/enlightenedjourney.spotanim	high	stem zep_; names quest
-spotanim	905	zep_black_balloon_projectile	quests/quest_enlightenedjourney	configs/enlightenedjourney.spotanim	high	stem zep_; names quest
-spotanim	904	zep_black_balloon_setoff	quests/quest_enlightenedjourney	configs/enlightenedjourney.spotanim	high	stem zep_; names quest
-spotanim	1044	snakeboss_orb	minigames/minigame_zulrah	configs/zulrah.spotanim	high	zulrah_combat script
-spotanim	888	zep_blue_balloon_on_fire	quests/quest_enlightenedjourney	configs/enlightenedjourney.spotanim	high	stem zep_; names quest
-spotanim	887	zep_blue_balloon_projectile	quests/quest_enlightenedjourney	configs/enlightenedjourney.spotanim	high	stem zep_; names quest
-spotanim	886	zep_blue_balloon_setoff	quests/quest_enlightenedjourney	configs/enlightenedjourney.spotanim	high	stem zep_; names quest
-spotanim	897	zep_green_balloon_on_fire	quests/quest_enlightenedjourney	configs/enlightenedjourney.spotanim	high	stem zep_; names quest
-spotanim	1669	dream_humidify_spell_projanim	quests/quest_dreammentor	configs/dreammentor.spotanim	medium	stem dream_; names dreammentor
-spotanim	896	zep_green_balloon_projectile	quests/quest_enlightenedjourney	configs/enlightenedjourney.spotanim	high	stem zep_; names quest
-spotanim	895	zep_green_balloon_setoff	quests/quest_enlightenedjourney	configs/enlightenedjourney.spotanim	high	stem zep_; names quest
-spotanim	894	zep_orange_balloon_on_fire	quests/quest_enlightenedjourney	configs/enlightenedjourney.spotanim	high	stem zep_; names quest
-spotanim	893	zep_orange_balloon_projectile	quests/quest_enlightenedjourney	configs/enlightenedjourney.spotanim	high	stem zep_; names quest
-spotanim	892	zep_orange_balloon_setoff	quests/quest_enlightenedjourney	configs/enlightenedjourney.spotanim	high	stem zep_; names quest
-spotanim	903	zep_pink_balloon_on_fire	quests/quest_enlightenedjourney	configs/enlightenedjourney.spotanim	high	stem zep_; names quest
-spotanim	902	zep_pink_balloon_projectile	quests/quest_enlightenedjourney	configs/enlightenedjourney.spotanim	high	stem zep_; names quest
-spotanim	901	zep_pink_balloon_setoff	quests/quest_enlightenedjourney	configs/enlightenedjourney.spotanim	high	stem zep_; names quest
-spotanim	3828	myq6_glint_spot_rotated_offset_e	quests/quest_bloodmoonrises	configs/bloodmoonrises.spotanim	high	stem myq6_
-spotanim	900	zep_purple_balloon_on_fire	quests/quest_enlightenedjourney	configs/enlightenedjourney.spotanim	high	stem zep_; names quest
-spotanim	899	zep_purple_balloon_projectile	quests/quest_enlightenedjourney	configs/enlightenedjourney.spotanim	high	stem zep_; names quest
-spotanim	898	zep_purple_balloon_setoff	quests/quest_enlightenedjourney	configs/enlightenedjourney.spotanim	high	stem zep_; names quest
-spotanim	891	zep_red_balloon_on_fire	quests/quest_enlightenedjourney	configs/enlightenedjourney.spotanim	high	stem zep_; names quest
-spotanim	890	zep_red_balloon_projectile	quests/quest_enlightenedjourney	configs/enlightenedjourney.spotanim	high	stem zep_; names quest
-spotanim	889	zep_red_balloon_setoff	quests/quest_enlightenedjourney	configs/enlightenedjourney.spotanim	high	stem zep_; names quest
-spotanim	885	zep_yel_balloon_on_fire	quests/quest_enlightenedjourney	configs/enlightenedjourney.spotanim	high	stem zep_; names quest
-spotanim	884	zep_yel_balloon_projectile	quests/quest_enlightenedjourney	configs/enlightenedjourney.spotanim	high	stem zep_; names quest
-spotanim	883	zep_yel_balloon_setoff	quests/quest_enlightenedjourney	configs/enlightenedjourney.spotanim	high	stem zep_; names quest
-spotanim	470	zobie_melt	quests/quest_rumdeal	configs/rumdeal.spotanim	low	near rumdeal ids
-spotanim	1469	zombie_taxe_launch	skill_combat	configs/combat.spotanim	low	names combat; no owner
+spotanim	1394	wyvern_cyclone_loop	areas/area_fossil_island	fossil_island.spotanim	medium	names fossil island
+spotanim	1393	wyvern_cyclone_spawn	areas/area_fossil_island	fossil_island.spotanim	medium	names fossil island
+spotanim	1395	wyvern_shield_equip	areas/area_fossil_island	fossil_island.spotanim	low	wyvern shield; fossil island
+spotanim	499	wyvern_skeleton_launch_iceball	areas/area_asgarnia_ice_cave	asgarnia_ice_cave.spotanim	medium	skeletal wyvern family; names ice cave
+spotanim	501	wyvern_skeleton_travel_breath	areas/area_asgarnia_ice_cave	asgarnia_ice_cave.spotanim	medium	skeletal wyvern family; names ice cave
+spotanim	1392	wyvern_skeleton_travel_breath_ancient	areas/area_asgarnia_ice_cave	asgarnia_ice_cave.spotanim	medium	skeletal wyvern family; names ice cave
+spotanim	500	wyvern_skeleton_travel_iceball	areas/area_asgarnia_ice_cave	asgarnia_ice_cave.spotanim	medium	skeletal wyvern family; names ice cave
+spotanim	1916	xamphur_demonbane_cast_spotanim	quests/quest_kingdomdivided	kingdomdivided.spotanim	high	Xamphur; names kingdomdivided
+spotanim	2117	fx_beam_attack06	minigames/minigame_toa	toa.spotanim	high	toa_het script; family
+spotanim	1917	xamphur_demonbane_hit_spotanim	quests/quest_kingdomdivided	kingdomdivided.spotanim	high	Xamphur; names kingdomdivided
+spotanim	1914	xamphur_grasp_hit_spotanim	quests/quest_kingdomdivided	kingdomdivided.spotanim	high	Xamphur; names kingdomdivided
+spotanim	1915	xamphur_grasp_miss_spotanim	quests/quest_kingdomdivided	kingdomdivided.spotanim	high	Xamphur; names kingdomdivided
+spotanim	1920	xamphur_mod_hit_spotanim	quests/quest_kingdomdivided	kingdomdivided.spotanim	high	Xamphur; names kingdomdivided
+spotanim	1762	nightmare_staff_eldritch_cast_spotanim	bosses/boss_nightmare	nightmare.spotanim	high	names boss_nightmare
+spotanim	1918	xamphur_pursuing_hand_spotanim_left	quests/quest_kingdomdivided	kingdomdivided.spotanim	high	Xamphur; names kingdomdivided
+spotanim	1919	xamphur_pursuing_hand_spotanim_right	quests/quest_kingdomdivided	kingdomdivided.spotanim	high	Xamphur; names kingdomdivided
+spotanim	761	xbows_draw_grapple_toshoot_up_cliff_spot_anim	areas/area_godwars	godwars.spotanim	medium	names godwars; grapple cliff
+spotanim	760	xbows_fire_and_climbed_grapple_spot_anim	areas/area_godwars	godwars.spotanim	medium	names godwars; grapple cliff
+spotanim	385	smoke_rush_impact	skill_combat	combat.spotanim	high	dbrow spell in skill_combat
+spotanim	1612	xeric_teleport_spotanim	areas/area_arceuus	arceuus.spotanim	low	names area_arceuus
+spotanim	1728	zalcano_fire_attack	bosses/boss_zalcano	zalcano.spotanim	high	stem zalcano; names boss_zalcano
+spotanim	1729	zalcano_golem_attack	bosses/boss_zalcano	zalcano.spotanim	high	stem zalcano; names boss_zalcano
+spotanim	1730	zalcano_golem_spawn	bosses/boss_zalcano	zalcano.spotanim	high	stem zalcano; names boss_zalcano
+spotanim	1732	zalcano_ore_hit	bosses/boss_zalcano	zalcano.spotanim	high	stem zalcano; names boss_zalcano
+spotanim	1731	zalcano_ore_throw	bosses/boss_zalcano	zalcano.spotanim	high	stem zalcano; names boss_zalcano
+spotanim	1725	zalcano_pentagram_burning	bosses/boss_zalcano	zalcano.spotanim	high	stem zalcano; names boss_zalcano
+spotanim	1726	zalcano_pentagram_empower	bosses/boss_zalcano	zalcano.spotanim	high	stem zalcano; names boss_zalcano
+spotanim	1746	zamorak_special_spotanim_gold	skill_combat	combat.spotanim	medium	weapon special; names combat
+spotanim	392	zaros_teleport	skill_combat	combat.spotanim	low	weapon teleport guess
+spotanim	906	zep_black_balloon_on_fire	quests/quest_enlightenedjourney	enlightenedjourney.spotanim	high	stem zep_; names quest
+spotanim	905	zep_black_balloon_projectile	quests/quest_enlightenedjourney	enlightenedjourney.spotanim	high	stem zep_; names quest
+spotanim	904	zep_black_balloon_setoff	quests/quest_enlightenedjourney	enlightenedjourney.spotanim	high	stem zep_; names quest
+spotanim	1044	snakeboss_orb	minigames/minigame_zulrah	zulrah.spotanim	high	zulrah_combat script
+spotanim	888	zep_blue_balloon_on_fire	quests/quest_enlightenedjourney	enlightenedjourney.spotanim	high	stem zep_; names quest
+spotanim	887	zep_blue_balloon_projectile	quests/quest_enlightenedjourney	enlightenedjourney.spotanim	high	stem zep_; names quest
+spotanim	886	zep_blue_balloon_setoff	quests/quest_enlightenedjourney	enlightenedjourney.spotanim	high	stem zep_; names quest
+spotanim	897	zep_green_balloon_on_fire	quests/quest_enlightenedjourney	enlightenedjourney.spotanim	high	stem zep_; names quest
+spotanim	1669	dream_humidify_spell_projanim	quests/quest_dreammentor	dreammentor.spotanim	medium	stem dream_; names dreammentor
+spotanim	896	zep_green_balloon_projectile	quests/quest_enlightenedjourney	enlightenedjourney.spotanim	high	stem zep_; names quest
+spotanim	895	zep_green_balloon_setoff	quests/quest_enlightenedjourney	enlightenedjourney.spotanim	high	stem zep_; names quest
+spotanim	894	zep_orange_balloon_on_fire	quests/quest_enlightenedjourney	enlightenedjourney.spotanim	high	stem zep_; names quest
+spotanim	893	zep_orange_balloon_projectile	quests/quest_enlightenedjourney	enlightenedjourney.spotanim	high	stem zep_; names quest
+spotanim	892	zep_orange_balloon_setoff	quests/quest_enlightenedjourney	enlightenedjourney.spotanim	high	stem zep_; names quest
+spotanim	903	zep_pink_balloon_on_fire	quests/quest_enlightenedjourney	enlightenedjourney.spotanim	high	stem zep_; names quest
+spotanim	902	zep_pink_balloon_projectile	quests/quest_enlightenedjourney	enlightenedjourney.spotanim	high	stem zep_; names quest
+spotanim	901	zep_pink_balloon_setoff	quests/quest_enlightenedjourney	enlightenedjourney.spotanim	high	stem zep_; names quest
+spotanim	3828	myq6_glint_spot_rotated_offset_e	quests/quest_bloodmoonrises	bloodmoonrises.spotanim	high	stem myq6_
+spotanim	900	zep_purple_balloon_on_fire	quests/quest_enlightenedjourney	enlightenedjourney.spotanim	high	stem zep_; names quest
+spotanim	899	zep_purple_balloon_projectile	quests/quest_enlightenedjourney	enlightenedjourney.spotanim	high	stem zep_; names quest
+spotanim	898	zep_purple_balloon_setoff	quests/quest_enlightenedjourney	enlightenedjourney.spotanim	high	stem zep_; names quest
+spotanim	891	zep_red_balloon_on_fire	quests/quest_enlightenedjourney	enlightenedjourney.spotanim	high	stem zep_; names quest
+spotanim	890	zep_red_balloon_projectile	quests/quest_enlightenedjourney	enlightenedjourney.spotanim	high	stem zep_; names quest
+spotanim	889	zep_red_balloon_setoff	quests/quest_enlightenedjourney	enlightenedjourney.spotanim	high	stem zep_; names quest
+spotanim	885	zep_yel_balloon_on_fire	quests/quest_enlightenedjourney	enlightenedjourney.spotanim	high	stem zep_; names quest
+spotanim	884	zep_yel_balloon_projectile	quests/quest_enlightenedjourney	enlightenedjourney.spotanim	high	stem zep_; names quest
+spotanim	883	zep_yel_balloon_setoff	quests/quest_enlightenedjourney	enlightenedjourney.spotanim	high	stem zep_; names quest
+spotanim	470	zobie_melt	quests/quest_rumdeal	rumdeal.spotanim	low	near rumdeal ids
+spotanim	1469	zombie_taxe_launch	skill_combat	combat.spotanim	low	names combat; no owner

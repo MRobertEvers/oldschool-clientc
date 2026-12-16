@@ -1,255 +1,255 @@
 type	id	name	home_folder	home_file	confidence	reason
-loc	6374	golem_floor_depth1	quests/quest_golem	configs/golem.loc	high	stem golem; quest scripts
-loc	6375	golem_floor_depth3	quests/quest_golem	configs/golem.loc	high	stem golem; quest scripts
-loc	6327	golem_kiln	quests/quest_golem	configs/golem.loc	high	stem golem; quest scripts
-loc	6328	golem_kiln_smashed1	quests/quest_golem	configs/golem.loc	high	stem golem; quest scripts
-loc	6329	golem_kiln_smashed2	quests/quest_golem	configs/golem.loc	high	stem golem; quest scripts
-loc	6330	golem_kiln_smashed3	quests/quest_golem	configs/golem.loc	high	stem golem; quest scripts
-loc	10246	golem_kiln_smashed1_lookin	quests/quest_golem	configs/golem.loc	high	stem golem; quest scripts
-loc	10247	golem_kiln_smashed2_lookin	quests/quest_golem	configs/golem.loc	high	stem golem; quest scripts
-loc	10248	golem_kiln_smashed3_lookin	quests/quest_golem	configs/golem.loc	high	stem golem; quest scripts
-loc	6337	golem_plinth_female	quests/quest_golem	configs/golem.loc	high	stem golem; quest scripts
-loc	6338	golem_plinth	quests/quest_golem	configs/golem.loc	high	stem golem; quest scripts
-loc	6335	golem_plinth_female_turned	quests/quest_golem	configs/golem.loc	high	stem golem; quest scripts
-loc	6336	golem_plinth_female_turned_mirror	quests/quest_golem	configs/golem.loc	high	stem golem; quest scripts
-loc	6310	golem_portal	quests/quest_golem	configs/golem.loc	high	stem golem; quest scripts
-loc	6323	golem_pottery_smashed0	quests/quest_golem	configs/golem.loc	high	stem golem; quest scripts
-loc	6324	golem_pottery_smashed1	quests/quest_golem	configs/golem.loc	high	stem golem; quest scripts
-loc	6325	golem_pottery_smashed2	quests/quest_golem	configs/golem.loc	high	stem golem; quest scripts
-loc	6326	golem_pottery_smashed3	quests/quest_golem	configs/golem.loc	high	stem golem; quest scripts
-loc	62367	golem_rubble	quests/quest_golem	configs/golem.loc	high	stem golem; quest scripts
-loc	62360	golem_rubble_east_1	quests/quest_golem	configs/golem.loc	high	stem golem; quest scripts
-loc	62364	golem_rubble_east_2	quests/quest_golem	configs/golem.loc	high	stem golem; quest scripts
-loc	62359	golem_rubble_north_1	quests/quest_golem	configs/golem.loc	high	stem golem; quest scripts
-loc	62363	golem_rubble_north_2	quests/quest_golem	configs/golem.loc	high	stem golem; quest scripts
-loc	62361	golem_rubble_south_1	quests/quest_golem	configs/golem.loc	high	stem golem; quest scripts
-loc	62365	golem_rubble_south_2	quests/quest_golem	configs/golem.loc	high	stem golem; quest scripts
-loc	62362	golem_rubble_west_1	quests/quest_golem	configs/golem.loc	high	stem golem; quest scripts
-loc	62366	golem_rubble_west_2	quests/quest_golem	configs/golem.loc	high	stem golem; quest scripts
-loc	6297	golem_skeleton_1	quests/quest_golem	configs/golem.loc	high	stem golem; quest scripts
-loc	6298	golem_skeleton_2	quests/quest_golem	configs/golem.loc	high	stem golem; quest scripts
-loc	6299	golem_skeleton_3	quests/quest_golem	configs/golem.loc	high	stem golem; quest scripts
-loc	57680	golem_skeleton_2_offset	quests/quest_golem	configs/golem.loc	high	stem golem; quest scripts
-loc	62351	golem_station_1	quests/quest_golem	configs/golem.loc	high	stem golem; quest scripts
-loc	62352	golem_station_2	quests/quest_golem	configs/golem.loc	high	stem golem; quest scripts
-loc	62353	golem_station_empty	quests/quest_golem	configs/golem.loc	high	stem golem; quest scripts
-loc	62354	golem_station_base	quests/quest_golem	configs/golem.loc	high	stem golem; quest scripts
-loc	62355	golem_station_shaped_1	quests/quest_golem	configs/golem.loc	high	stem golem; quest scripts
-loc	62356	golem_station_shaped_2	quests/quest_golem	configs/golem.loc	high	stem golem; quest scripts
-loc	62357	golem_station_shaped_3	quests/quest_golem	configs/golem.loc	high	stem golem; quest scripts
-loc	62358	golem_station_shaped_4	quests/quest_golem	configs/golem.loc	high	stem golem; quest scripts
-loc	6333	golem_statue_female	quests/quest_golem	configs/golem.loc	high	stem golem; quest scripts
-loc	6334	golem_statue_female_broken	quests/quest_golem	configs/golem.loc	high	stem golem; quest scripts
-loc	6331	golem_statue_hammer	quests/quest_golem	configs/golem.loc	high	stem golem; quest scripts
-loc	6332	golem_statue_hammer_broken	quests/quest_golem	configs/golem.loc	high	stem golem; quest scripts
-loc	6307	golem_statuette_facing_right	quests/quest_golem	configs/golem.loc	high	stem golem; quest scripts
-loc	6308	golem_statuette_facing_left	quests/quest_golem	configs/golem.loc	high	stem golem; quest scripts
-loc	6346	golem_support_arch_l	quests/quest_golem	configs/golem.loc	high	stem golem; quest scripts
-loc	6347	golem_support_arch_r	quests/quest_golem	configs/golem.loc	high	stem golem; quest scripts
-loc	6368	golem_symbol_armadyll	quests/quest_golem	configs/golem.loc	high	stem golem; quest scripts
-loc	6369	golem_symbol_saradomin	quests/quest_golem	configs/golem.loc	high	stem golem; quest scripts
-loc	6370	golem_symbol_thammaron	quests/quest_golem	configs/golem.loc	high	stem golem; quest scripts
-loc	6371	golem_symbol_zamorak	quests/quest_golem	configs/golem.loc	high	stem golem; quest scripts
-loc	6315	golem_temple_floor_depth2	quests/quest_golem	configs/golem.loc	high	stem golem; quest scripts
-loc	6318	golem_temple_floor_depth5	quests/quest_golem	configs/golem.loc	high	stem golem; quest scripts
-loc	6319	golem_temple_floor_depth6	quests/quest_golem	configs/golem.loc	high	stem golem; quest scripts
-loc	6302	golem_throne_nogems	quests/quest_golem	configs/golem.loc	high	stem golem; quest scripts
-loc	6365	golem_torch	quests/quest_golem	configs/golem.loc	high	stem golem; quest scripts
-loc	6342	golem_wall	quests/quest_golem	configs/golem.loc	high	stem golem; quest scripts
-loc	6357	golem_wall_broken_connects_l	quests/quest_golem	configs/golem.loc	high	stem golem; quest scripts
-loc	6356	golem_wall_broken_connects_r	quests/quest_golem	configs/golem.loc	high	stem golem; quest scripts
-loc	6321	golem_wall_crumbly	quests/quest_golem	configs/golem.loc	high	stem golem; quest scripts
-loc	6322	golem_wall_crumbly_mirror	quests/quest_golem	configs/golem.loc	high	stem golem; quest scripts
-loc	6353	golem_wall_smashed_end_l	quests/quest_golem	configs/golem.loc	high	stem golem; quest scripts
-loc	6352	golem_wall_smashed_end_r	quests/quest_golem	configs/golem.loc	high	stem golem; quest scripts
-loc	6355	golem_wall_smashed_low_l	quests/quest_golem	configs/golem.loc	high	stem golem; quest scripts
-loc	6354	golem_wall_smashed_low_r	quests/quest_golem	configs/golem.loc	high	stem golem; quest scripts
-loc	6320	golem_wall_support	quests/quest_golem	configs/golem.loc	high	stem golem; quest scripts
-loc	6339	golem_wall_woman	quests/quest_golem	configs/golem.loc	high	stem golem; quest scripts
-loc	6340	golem_wall_woman_broken	quests/quest_golem	configs/golem.loc	high	stem golem; quest scripts
-loc	30725	fossil_dkl_trapdoor_open	areas/area_fossil_island	configs/fossil_island.loc	medium	stem fossil
-loc	6349	golem_wallarch_broken_l	quests/quest_golem	configs/golem.loc	high	stem golem; quest scripts
-loc	6348	golem_wallarch_broken_r	quests/quest_golem	configs/golem.loc	high	stem golem; quest scripts
-loc	6351	golem_wallarch_lip_l	quests/quest_golem	configs/golem.loc	high	stem golem; quest scripts
-loc	6350	golem_wallarch_lip_r	quests/quest_golem	configs/golem.loc	high	stem golem; quest scripts
-loc	6343	golem_walltop	quests/quest_golem	configs/golem.loc	high	stem golem; quest scripts
-loc	6344	golem_walltop_end_l	quests/quest_golem	configs/golem.loc	high	stem golem; quest scripts
-loc	6345	golem_walltop_end_r	quests/quest_golem	configs/golem.loc	high	stem golem; quest scripts
-loc	6366	golem_window	quests/quest_golem	configs/golem.loc	high	stem golem; quest scripts
-loc	43713	gotr_abyssal_rift	minigames/minigame_gotr	configs/gotr.loc	high	stem gotr
-loc	43714	gotr_abyssal_rift_phase1	minigames/minigame_gotr	configs/gotr.loc	high	stem gotr
-loc	43730	gotr_agility_portal_bottom_child	minigames/minigame_gotr	configs/gotr.loc	high	stem gotr
-loc	38044	gotr_agility_portal_bottom_parent	minigames/minigame_gotr	configs/gotr.loc	high	stem gotr
-loc	43729	gotr_agility_portal_top	minigames/minigame_gotr	configs/gotr.loc	high	stem gotr
-loc	43728	gotr_agility_shortcut_bottom_noop	minigames/minigame_gotr	configs/gotr.loc	high	stem gotr
-loc	43725	gotr_agility_shortcut_middle	minigames/minigame_gotr	configs/gotr.loc	high	stem gotr
-loc	43727	gotr_agility_shortcut_top_noop	minigames/minigame_gotr	configs/gotr.loc	high	stem gotr
-loc	43673	gotr_barnacles_default01	minigames/minigame_gotr	configs/gotr.loc	high	stem gotr
-loc	43674	gotr_barnacles_default02	minigames/minigame_gotr	configs/gotr.loc	high	stem gotr
-npc	1612	guthix_mage	areas/area_mage_arena	configs/mage_arena.npc	high	lostcity mage_arena.npc; placed there
-loc	43700	gotr_barrier	minigames/minigame_gotr	configs/gotr.loc	high	stem gotr
-loc	43849	gotr_barrier_closed	minigames/minigame_gotr	configs/gotr.loc	high	stem gotr
-loc	53263	gotr_barrier_noentry	minigames/minigame_gotr	configs/gotr.loc	high	stem gotr
-loc	43532	gotr_barrier_sword01	minigames/minigame_gotr	configs/gotr.loc	high	stem gotr
-loc	43744	gotr_barrier_tier1	minigames/minigame_gotr	configs/gotr.loc	high	stem gotr
-loc	43746	gotr_barrier_tier2	minigames/minigame_gotr	configs/gotr.loc	high	stem gotr
-loc	43748	gotr_barrier_tier3	minigames/minigame_gotr	configs/gotr.loc	high	stem gotr
-loc	43750	gotr_barrier_tier4	minigames/minigame_gotr	configs/gotr.loc	high	stem gotr
-loc	43745	gotr_barrier_tier1_3x3	minigames/minigame_gotr	configs/gotr.loc	high	stem gotr
-loc	43747	gotr_barrier_tier2_3x3	minigames/minigame_gotr	configs/gotr.loc	high	stem gotr
-loc	43749	gotr_barrier_tier3_3x3	minigames/minigame_gotr	configs/gotr.loc	high	stem gotr
-loc	43751	gotr_barrier_tier4_3x3	minigames/minigame_gotr	configs/gotr.loc	high	stem gotr
-loc	43533	gotr_barrirer_sword02	minigames/minigame_gotr	configs/gotr.loc	high	stem gotr
-loc	43534	gotr_barrirer_sword03	minigames/minigame_gotr	configs/gotr.loc	high	stem gotr
-loc	43734	gotr_batteries_deco01	minigames/minigame_gotr	configs/gotr.loc	high	stem gotr
-loc	43735	gotr_batteries_deco02	minigames/minigame_gotr	configs/gotr.loc	high	stem gotr
-loc	43737	gotr_cell_tile_broken	minigames/minigame_gotr	configs/gotr.loc	high	stem gotr
-loc	43736	gotr_cell_tile_broken_repairable	minigames/minigame_gotr	configs/gotr.loc	high	stem gotr
-loc	43739	gotr_cell_tile_inactive	minigames/minigame_gotr	configs/gotr.loc	high	stem gotr
-loc	43738	gotr_cell_tile_inactive_noop	minigames/minigame_gotr	configs/gotr.loc	high	stem gotr
-loc	43740	gotr_cell_tile_tier1	minigames/minigame_gotr	configs/gotr.loc	high	stem gotr
-loc	43741	gotr_cell_tile_tier2	minigames/minigame_gotr	configs/gotr.loc	high	stem gotr
-obj	20760	skillcape_max_ardy	general	configs/max_cape.obj	medium	used by many skills
-loc	43742	gotr_cell_tile_tier3	minigames/minigame_gotr	configs/gotr.loc	high	stem gotr
-loc	43743	gotr_cell_tile_tier4	minigames/minigame_gotr	configs/gotr.loc	high	stem gotr
-loc	43576	gotr_chasm_combo01	minigames/minigame_gotr	configs/gotr.loc	high	stem gotr
-loc	43575	gotr_chasm_corner01	minigames/minigame_gotr	configs/gotr.loc	high	stem gotr
-loc	43573	gotr_chasm_edge01	minigames/minigame_gotr	configs/gotr.loc	high	stem gotr
-loc	43574	gotr_chasm_edge02	minigames/minigame_gotr	configs/gotr.loc	high	stem gotr
-loc	43696	gotr_depositchest	minigames/minigame_gotr	configs/gotr.loc	high	stem gotr
-loc	43626	gotr_dugupsoil_1	minigames/minigame_gotr	configs/gotr.loc	high	stem gotr
-loc	43627	gotr_dugupsoil_2	minigames/minigame_gotr	configs/gotr.loc	high	stem gotr
-loc	43628	gotr_dugupsoil_3	minigames/minigame_gotr	configs/gotr.loc	high	stem gotr
-loc	43694	gotr_entry_fx	minigames/minigame_gotr	configs/gotr.loc	high	stem gotr
-loc	43693	gotr_entry_noop	minigames/minigame_gotr	configs/gotr.loc	high	stem gotr
-loc	43715	gotr_essence_tier_1	minigames/minigame_gotr	configs/gotr.loc	high	stem gotr
-loc	43719	gotr_essence_tier_2	minigames/minigame_gotr	configs/gotr.loc	high	stem gotr
-loc	43720	gotr_essence_tier_3	minigames/minigame_gotr	configs/gotr.loc	high	stem gotr
-loc	43717	gotr_essence_tier_1_large	minigames/minigame_gotr	configs/gotr.loc	high	stem gotr
-loc	43718	gotr_essence_tier_1_large_b	minigames/minigame_gotr	configs/gotr.loc	high	stem gotr
-loc	43716	gotr_essence_tier_1b	minigames/minigame_gotr	configs/gotr.loc	high	stem gotr
-loc	43721	gotr_fallen_guardian	minigames/minigame_gotr	configs/gotr.loc	high	stem gotr
-loc	43722	gotr_guardian_spawn_east	minigames/minigame_gotr	configs/gotr.loc	high	stem gotr
-loc	43723	gotr_guardian_spawn_west	minigames/minigame_gotr	configs/gotr.loc	high	stem gotr
-loc	43677	gotr_head_house01	minigames/minigame_gotr	configs/gotr.loc	high	stem gotr
-loc	43753	gotr_lane_catalytic01	minigames/minigame_gotr	configs/gotr.loc	high	stem gotr
-loc	43752	gotr_lane_elemental01	minigames/minigame_gotr	configs/gotr.loc	high	stem gotr
-loc	43528	gotr_pillar_broken01	minigames/minigame_gotr	configs/gotr.loc	high	stem gotr
-loc	43529	gotr_pillar_broken02	minigames/minigame_gotr	configs/gotr.loc	high	stem gotr
-loc	43521	gotr_pillar_runestone01	minigames/minigame_gotr	configs/gotr.loc	high	stem gotr
-loc	43522	gotr_pillar_runestone02	minigames/minigame_gotr	configs/gotr.loc	high	stem gotr
-loc	43523	gotr_pillar_runestone03	minigames/minigame_gotr	configs/gotr.loc	high	stem gotr
-loc	43524	gotr_pillar_runestone04	minigames/minigame_gotr	configs/gotr.loc	high	stem gotr
-loc	43525	gotr_pillar_runestone05	minigames/minigame_gotr	configs/gotr.loc	high	stem gotr
-loc	43526	gotr_pillar_runestone06	minigames/minigame_gotr	configs/gotr.loc	high	stem gotr
-loc	43527	gotr_pillar_runestone07	minigames/minigame_gotr	configs/gotr.loc	high	stem gotr
-loc	43530	gotr_pillar_silhouette01	minigames/minigame_gotr	configs/gotr.loc	high	stem gotr
-loc	43531	gotr_pillar_silhouette02	minigames/minigame_gotr	configs/gotr.loc	high	stem gotr
-loc	43632	gotr_plant_elk01_default01	minigames/minigame_gotr	configs/gotr.loc	high	stem gotr
-loc	43633	gotr_plant_elk01_default01_2x2	minigames/minigame_gotr	configs/gotr.loc	high	stem gotr
-loc	43634	gotr_plant_elk01_falloff01	minigames/minigame_gotr	configs/gotr.loc	high	stem gotr
-loc	43641	gotr_plant_elk02_default01	minigames/minigame_gotr	configs/gotr.loc	high	stem gotr
-loc	43642	gotr_plant_elk02_default01_2x2	minigames/minigame_gotr	configs/gotr.loc	high	stem gotr
-loc	43643	gotr_plant_elk02_falloff01	minigames/minigame_gotr	configs/gotr.loc	high	stem gotr
-loc	43650	gotr_plant_elk03_default01	minigames/minigame_gotr	configs/gotr.loc	high	stem gotr
-loc	43651	gotr_plant_elk03_default01_2x2	minigames/minigame_gotr	configs/gotr.loc	high	stem gotr
-loc	43652	gotr_plant_elk03_falloff01	minigames/minigame_gotr	configs/gotr.loc	high	stem gotr
-loc	43635	gotr_plant_lace01_default01	minigames/minigame_gotr	configs/gotr.loc	high	stem gotr
-loc	43636	gotr_plant_lace01_default01_2x2	minigames/minigame_gotr	configs/gotr.loc	high	stem gotr
-loc	43637	gotr_plant_lace01_falloff01	minigames/minigame_gotr	configs/gotr.loc	high	stem gotr
-loc	43630	gotr_plant_lace01_gold01	minigames/minigame_gotr	configs/gotr.loc	high	stem gotr
-loc	43631	gotr_plant_lace01_gold02	minigames/minigame_gotr	configs/gotr.loc	high	stem gotr
-loc	43644	gotr_plant_lace02_default01	minigames/minigame_gotr	configs/gotr.loc	high	stem gotr
-loc	43645	gotr_plant_lace02_default01_2x2	minigames/minigame_gotr	configs/gotr.loc	high	stem gotr
-loc	43646	gotr_plant_lace02_falloff01	minigames/minigame_gotr	configs/gotr.loc	high	stem gotr
-loc	43653	gotr_plant_lace03_default01	minigames/minigame_gotr	configs/gotr.loc	high	stem gotr
-loc	43654	gotr_plant_lace03_default01_2x2	minigames/minigame_gotr	configs/gotr.loc	high	stem gotr
-loc	43655	gotr_plant_lace03_falloff01	minigames/minigame_gotr	configs/gotr.loc	high	stem gotr
-loc	43675	gotr_plant_pineapple	minigames/minigame_gotr	configs/gotr.loc	high	stem gotr
-loc	43664	gotr_plant_shelf01_corner01	minigames/minigame_gotr	configs/gotr.loc	high	stem gotr
-loc	43665	gotr_plant_shelf01_corner02	minigames/minigame_gotr	configs/gotr.loc	high	stem gotr
-loc	43659	gotr_plant_shelf01_default01	minigames/minigame_gotr	configs/gotr.loc	high	stem gotr
-loc	43660	gotr_plant_shelf01_default02	minigames/minigame_gotr	configs/gotr.loc	high	stem gotr
-loc	43661	gotr_plant_shelf01_default03	minigames/minigame_gotr	configs/gotr.loc	high	stem gotr
-loc	43662	gotr_plant_shelf01_falloff01	minigames/minigame_gotr	configs/gotr.loc	high	stem gotr
-loc	43663	gotr_plant_shelf01_falloff02	minigames/minigame_gotr	configs/gotr.loc	high	stem gotr
-loc	43671	gotr_plant_shelf02_corner01	minigames/minigame_gotr	configs/gotr.loc	high	stem gotr
-loc	43672	gotr_plant_shelf02_corner02	minigames/minigame_gotr	configs/gotr.loc	high	stem gotr
-loc	43666	gotr_plant_shelf02_default01	minigames/minigame_gotr	configs/gotr.loc	high	stem gotr
-loc	43667	gotr_plant_shelf02_default02	minigames/minigame_gotr	configs/gotr.loc	high	stem gotr
-loc	43668	gotr_plant_shelf02_default03	minigames/minigame_gotr	configs/gotr.loc	high	stem gotr
-loc	43669	gotr_plant_shelf02_falloff01	minigames/minigame_gotr	configs/gotr.loc	high	stem gotr
-loc	43670	gotr_plant_shelf02_falloff02	minigames/minigame_gotr	configs/gotr.loc	high	stem gotr
-loc	43638	gotr_plant_sponge01_default01	minigames/minigame_gotr	configs/gotr.loc	high	stem gotr
-loc	43639	gotr_plant_sponge01_default01_2x2	minigames/minigame_gotr	configs/gotr.loc	high	stem gotr
-loc	43640	gotr_plant_sponge01_falloff01	minigames/minigame_gotr	configs/gotr.loc	high	stem gotr
-loc	43647	gotr_plant_sponge02_default01	minigames/minigame_gotr	configs/gotr.loc	high	stem gotr
-loc	43648	gotr_plant_sponge02_default01_2x2	minigames/minigame_gotr	configs/gotr.loc	high	stem gotr
-loc	43649	gotr_plant_sponge02_falloff01	minigames/minigame_gotr	configs/gotr.loc	high	stem gotr
-loc	43656	gotr_plant_sponge03_default01	minigames/minigame_gotr	configs/gotr.loc	high	stem gotr
-loc	43657	gotr_plant_sponge03_default01_2x2	minigames/minigame_gotr	configs/gotr.loc	high	stem gotr
-loc	43658	gotr_plant_sponge03_falloff01	minigames/minigame_gotr	configs/gotr.loc	high	stem gotr
-loc	43701	gotr_portal_air	minigames/minigame_gotr	configs/gotr.loc	high	stem gotr
-loc	43708	gotr_portal_blood	minigames/minigame_gotr	configs/gotr.loc	high	stem gotr
-loc	43709	gotr_portal_body	minigames/minigame_gotr	configs/gotr.loc	high	stem gotr
-loc	43706	gotr_portal_chaos	minigames/minigame_gotr	configs/gotr.loc	high	stem gotr
-loc	43710	gotr_portal_cosmic	minigames/minigame_gotr	configs/gotr.loc	high	stem gotr
-loc	43707	gotr_portal_death	minigames/minigame_gotr	configs/gotr.loc	high	stem gotr
-loc	43703	gotr_portal_earth	minigames/minigame_gotr	configs/gotr.loc	high	stem gotr
-loc	43704	gotr_portal_fire	minigames/minigame_gotr	configs/gotr.loc	high	stem gotr
-loc	43712	gotr_portal_law	minigames/minigame_gotr	configs/gotr.loc	high	stem gotr
-loc	43705	gotr_portal_mind	minigames/minigame_gotr	configs/gotr.loc	high	stem gotr
-loc	43711	gotr_portal_nature	minigames/minigame_gotr	configs/gotr.loc	high	stem gotr
-loc	43702	gotr_portal_water	minigames/minigame_gotr	configs/gotr.loc	high	stem gotr
-loc	43695	gotr_reward_rift	minigames/minigame_gotr	configs/gotr.loc	high	stem gotr
-loc	43676	gotr_rock_house01	minigames/minigame_gotr	configs/gotr.loc	high	stem gotr
-obj	12907	antivenom3	skill_herblore	configs/herblore.obj	high	family herblore; dbrow herblore_antivenom
-loc	43684	gotr_rockslide01_default01	minigames/minigame_gotr	configs/gotr.loc	high	stem gotr
-loc	43685	gotr_rockslide01_default02	minigames/minigame_gotr	configs/gotr.loc	high	stem gotr
-loc	43686	gotr_rockslide01_default03	minigames/minigame_gotr	configs/gotr.loc	high	stem gotr
-loc	43687	gotr_rockslide01_default04	minigames/minigame_gotr	configs/gotr.loc	high	stem gotr
-loc	43612	gotr_runestone_entrance_top	minigames/minigame_gotr	configs/gotr.loc	high	stem gotr
-loc	43616	gotr_runestone_rocks02_default01	minigames/minigame_gotr	configs/gotr.loc	high	stem gotr
-loc	43617	gotr_runestone_rocks02_default02	minigames/minigame_gotr	configs/gotr.loc	high	stem gotr
-loc	43618	gotr_runestone_rocks02_large01	minigames/minigame_gotr	configs/gotr.loc	high	stem gotr
-loc	43619	gotr_runestone_rocks02_small01	minigames/minigame_gotr	configs/gotr.loc	high	stem gotr
-loc	43620	gotr_runestone_rocks02_small02	minigames/minigame_gotr	configs/gotr.loc	high	stem gotr
-loc	43621	gotr_runestone_rocks03_default01	minigames/minigame_gotr	configs/gotr.loc	high	stem gotr
-loc	43622	gotr_runestone_rocks03_default02	minigames/minigame_gotr	configs/gotr.loc	high	stem gotr
-loc	43623	gotr_runestone_rocks03_large01	minigames/minigame_gotr	configs/gotr.loc	high	stem gotr
-loc	43624	gotr_runestone_rocks03_small01	minigames/minigame_gotr	configs/gotr.loc	high	stem gotr
-loc	43625	gotr_runestone_rocks03_small02	minigames/minigame_gotr	configs/gotr.loc	high	stem gotr
-loc	43613	gotr_runestone_rocks_default01	minigames/minigame_gotr	configs/gotr.loc	high	stem gotr
-loc	43614	gotr_runestone_rocks_large01	minigames/minigame_gotr	configs/gotr.loc	high	stem gotr
-loc	43615	gotr_runestone_rocks_small01	minigames/minigame_gotr	configs/gotr.loc	high	stem gotr
-loc	43682	gotr_shell01_cone01	minigames/minigame_gotr	configs/gotr.loc	high	stem gotr
-loc	43683	gotr_shell01_cone02	minigames/minigame_gotr	configs/gotr.loc	high	stem gotr
-varp	1229	varp_xpdrops_attack_start	interface_chrome	configs/xpdrops.varp	medium	xpdrops family
-loc	43680	gotr_shell01_flat01	minigames/minigame_gotr	configs/gotr.loc	high	stem gotr
-loc	43681	gotr_shell01_flat02	minigames/minigame_gotr	configs/gotr.loc	high	stem gotr
-loc	43606	gotr_stalagtites01_large01	minigames/minigame_gotr	configs/gotr.loc	high	stem gotr
-loc	43607	gotr_stalagtites01_large02	minigames/minigame_gotr	configs/gotr.loc	high	stem gotr
-loc	43604	gotr_stalagtites01_small01	minigames/minigame_gotr	configs/gotr.loc	high	stem gotr
-loc	43605	gotr_stalagtites01_small02	minigames/minigame_gotr	configs/gotr.loc	high	stem gotr
-loc	43610	gotr_stalagtites02_large01	minigames/minigame_gotr	configs/gotr.loc	high	stem gotr
-loc	43611	gotr_stalagtites02_large02	minigames/minigame_gotr	configs/gotr.loc	high	stem gotr
-loc	43608	gotr_stalagtites02_small01	minigames/minigame_gotr	configs/gotr.loc	high	stem gotr
-loc	43609	gotr_stalagtites02_small02	minigames/minigame_gotr	configs/gotr.loc	high	stem gotr
-loc	43678	gotr_starfish01_default01	minigames/minigame_gotr	configs/gotr.loc	high	stem gotr
-loc	43679	gotr_starfish01_large01	minigames/minigame_gotr	configs/gotr.loc	high	stem gotr
-loc	43698	gotr_statue	minigames/minigame_gotr	configs/gotr.loc	high	stem gotr
-loc	43699	gotr_statue02	minigames/minigame_gotr	configs/gotr.loc	high	stem gotr
-loc	43548	gotr_steps_runestone01_corner01	minigames/minigame_gotr	configs/gotr.loc	high	stem gotr
-loc	43549	gotr_steps_runestone01_corner02	minigames/minigame_gotr	configs/gotr.loc	high	stem gotr
-loc	43550	gotr_steps_runestone01_corner03	minigames/minigame_gotr	configs/gotr.loc	high	stem gotr
-loc	43545	gotr_steps_runestone01_edge01	minigames/minigame_gotr	configs/gotr.loc	high	stem gotr
-loc	43546	gotr_steps_runestone01_edge02	minigames/minigame_gotr	configs/gotr.loc	high	stem gotr
-loc	43547	gotr_steps_runestone01_edge03	minigames/minigame_gotr	configs/gotr.loc	high	stem gotr
-loc	43544	gotr_steps_runestone01_offedge01	minigames/minigame_gotr	configs/gotr.loc	high	stem gotr
-loc	43553	gotr_steps_runestone01_transcorn01	minigames/minigame_gotr	configs/gotr.loc	high	stem gotr
-loc	43554	gotr_steps_runestone01_transcorn02	minigames/minigame_gotr	configs/gotr.loc	high	stem gotr
-loc	43555	gotr_steps_runestone01_transcorn03	minigames/minigame_gotr	configs/gotr.loc	high	stem gotr
-obj	25765	raids_vial_antipoison_strong_4	skill_herblore	configs/herblore.obj	high	family herblore; dbrow noxifer antipoison
-loc	43556	gotr_steps_runestone01_transcorn04	minigames/minigame_gotr	configs/gotr.loc	high	stem gotr
-loc	43551	gotr_steps_runestone01_transition01	minigames/minigame_gotr	configs/gotr.loc	high	stem gotr
-loc	43552	gotr_steps_runestone01_transition02	minigames/minigame_gotr	configs/gotr.loc	high	stem gotr
+loc	6374	golem_floor_depth1	quests/quest_golem	golem.loc	high	stem golem; quest scripts
+loc	6375	golem_floor_depth3	quests/quest_golem	golem.loc	high	stem golem; quest scripts
+loc	6327	golem_kiln	quests/quest_golem	golem.loc	high	stem golem; quest scripts
+loc	6328	golem_kiln_smashed1	quests/quest_golem	golem.loc	high	stem golem; quest scripts
+loc	6329	golem_kiln_smashed2	quests/quest_golem	golem.loc	high	stem golem; quest scripts
+loc	6330	golem_kiln_smashed3	quests/quest_golem	golem.loc	high	stem golem; quest scripts
+loc	10246	golem_kiln_smashed1_lookin	quests/quest_golem	golem.loc	high	stem golem; quest scripts
+loc	10247	golem_kiln_smashed2_lookin	quests/quest_golem	golem.loc	high	stem golem; quest scripts
+loc	10248	golem_kiln_smashed3_lookin	quests/quest_golem	golem.loc	high	stem golem; quest scripts
+loc	6337	golem_plinth_female	quests/quest_golem	golem.loc	high	stem golem; quest scripts
+loc	6338	golem_plinth	quests/quest_golem	golem.loc	high	stem golem; quest scripts
+loc	6335	golem_plinth_female_turned	quests/quest_golem	golem.loc	high	stem golem; quest scripts
+loc	6336	golem_plinth_female_turned_mirror	quests/quest_golem	golem.loc	high	stem golem; quest scripts
+loc	6310	golem_portal	quests/quest_golem	golem.loc	high	stem golem; quest scripts
+loc	6323	golem_pottery_smashed0	quests/quest_golem	golem.loc	high	stem golem; quest scripts
+loc	6324	golem_pottery_smashed1	quests/quest_golem	golem.loc	high	stem golem; quest scripts
+loc	6325	golem_pottery_smashed2	quests/quest_golem	golem.loc	high	stem golem; quest scripts
+loc	6326	golem_pottery_smashed3	quests/quest_golem	golem.loc	high	stem golem; quest scripts
+loc	62367	golem_rubble	quests/quest_golem	golem.loc	high	stem golem; quest scripts
+loc	62360	golem_rubble_east_1	quests/quest_golem	golem.loc	high	stem golem; quest scripts
+loc	62364	golem_rubble_east_2	quests/quest_golem	golem.loc	high	stem golem; quest scripts
+loc	62359	golem_rubble_north_1	quests/quest_golem	golem.loc	high	stem golem; quest scripts
+loc	62363	golem_rubble_north_2	quests/quest_golem	golem.loc	high	stem golem; quest scripts
+loc	62361	golem_rubble_south_1	quests/quest_golem	golem.loc	high	stem golem; quest scripts
+loc	62365	golem_rubble_south_2	quests/quest_golem	golem.loc	high	stem golem; quest scripts
+loc	62362	golem_rubble_west_1	quests/quest_golem	golem.loc	high	stem golem; quest scripts
+loc	62366	golem_rubble_west_2	quests/quest_golem	golem.loc	high	stem golem; quest scripts
+loc	6297	golem_skeleton_1	quests/quest_golem	golem.loc	high	stem golem; quest scripts
+loc	6298	golem_skeleton_2	quests/quest_golem	golem.loc	high	stem golem; quest scripts
+loc	6299	golem_skeleton_3	quests/quest_golem	golem.loc	high	stem golem; quest scripts
+loc	57680	golem_skeleton_2_offset	quests/quest_golem	golem.loc	high	stem golem; quest scripts
+loc	62351	golem_station_1	quests/quest_golem	golem.loc	high	stem golem; quest scripts
+loc	62352	golem_station_2	quests/quest_golem	golem.loc	high	stem golem; quest scripts
+loc	62353	golem_station_empty	quests/quest_golem	golem.loc	high	stem golem; quest scripts
+loc	62354	golem_station_base	quests/quest_golem	golem.loc	high	stem golem; quest scripts
+loc	62355	golem_station_shaped_1	quests/quest_golem	golem.loc	high	stem golem; quest scripts
+loc	62356	golem_station_shaped_2	quests/quest_golem	golem.loc	high	stem golem; quest scripts
+loc	62357	golem_station_shaped_3	quests/quest_golem	golem.loc	high	stem golem; quest scripts
+loc	62358	golem_station_shaped_4	quests/quest_golem	golem.loc	high	stem golem; quest scripts
+loc	6333	golem_statue_female	quests/quest_golem	golem.loc	high	stem golem; quest scripts
+loc	6334	golem_statue_female_broken	quests/quest_golem	golem.loc	high	stem golem; quest scripts
+loc	6331	golem_statue_hammer	quests/quest_golem	golem.loc	high	stem golem; quest scripts
+loc	6332	golem_statue_hammer_broken	quests/quest_golem	golem.loc	high	stem golem; quest scripts
+loc	6307	golem_statuette_facing_right	quests/quest_golem	golem.loc	high	stem golem; quest scripts
+loc	6308	golem_statuette_facing_left	quests/quest_golem	golem.loc	high	stem golem; quest scripts
+loc	6346	golem_support_arch_l	quests/quest_golem	golem.loc	high	stem golem; quest scripts
+loc	6347	golem_support_arch_r	quests/quest_golem	golem.loc	high	stem golem; quest scripts
+loc	6368	golem_symbol_armadyll	quests/quest_golem	golem.loc	high	stem golem; quest scripts
+loc	6369	golem_symbol_saradomin	quests/quest_golem	golem.loc	high	stem golem; quest scripts
+loc	6370	golem_symbol_thammaron	quests/quest_golem	golem.loc	high	stem golem; quest scripts
+loc	6371	golem_symbol_zamorak	quests/quest_golem	golem.loc	high	stem golem; quest scripts
+loc	6315	golem_temple_floor_depth2	quests/quest_golem	golem.loc	high	stem golem; quest scripts
+loc	6318	golem_temple_floor_depth5	quests/quest_golem	golem.loc	high	stem golem; quest scripts
+loc	6319	golem_temple_floor_depth6	quests/quest_golem	golem.loc	high	stem golem; quest scripts
+loc	6302	golem_throne_nogems	quests/quest_golem	golem.loc	high	stem golem; quest scripts
+loc	6365	golem_torch	quests/quest_golem	golem.loc	high	stem golem; quest scripts
+loc	6342	golem_wall	quests/quest_golem	golem.loc	high	stem golem; quest scripts
+loc	6357	golem_wall_broken_connects_l	quests/quest_golem	golem.loc	high	stem golem; quest scripts
+loc	6356	golem_wall_broken_connects_r	quests/quest_golem	golem.loc	high	stem golem; quest scripts
+loc	6321	golem_wall_crumbly	quests/quest_golem	golem.loc	high	stem golem; quest scripts
+loc	6322	golem_wall_crumbly_mirror	quests/quest_golem	golem.loc	high	stem golem; quest scripts
+loc	6353	golem_wall_smashed_end_l	quests/quest_golem	golem.loc	high	stem golem; quest scripts
+loc	6352	golem_wall_smashed_end_r	quests/quest_golem	golem.loc	high	stem golem; quest scripts
+loc	6355	golem_wall_smashed_low_l	quests/quest_golem	golem.loc	high	stem golem; quest scripts
+loc	6354	golem_wall_smashed_low_r	quests/quest_golem	golem.loc	high	stem golem; quest scripts
+loc	6320	golem_wall_support	quests/quest_golem	golem.loc	high	stem golem; quest scripts
+loc	6339	golem_wall_woman	quests/quest_golem	golem.loc	high	stem golem; quest scripts
+loc	6340	golem_wall_woman_broken	quests/quest_golem	golem.loc	high	stem golem; quest scripts
+loc	30725	fossil_dkl_trapdoor_open	areas/area_fossil_island	fossil_island.loc	medium	stem fossil
+loc	6349	golem_wallarch_broken_l	quests/quest_golem	golem.loc	high	stem golem; quest scripts
+loc	6348	golem_wallarch_broken_r	quests/quest_golem	golem.loc	high	stem golem; quest scripts
+loc	6351	golem_wallarch_lip_l	quests/quest_golem	golem.loc	high	stem golem; quest scripts
+loc	6350	golem_wallarch_lip_r	quests/quest_golem	golem.loc	high	stem golem; quest scripts
+loc	6343	golem_walltop	quests/quest_golem	golem.loc	high	stem golem; quest scripts
+loc	6344	golem_walltop_end_l	quests/quest_golem	golem.loc	high	stem golem; quest scripts
+loc	6345	golem_walltop_end_r	quests/quest_golem	golem.loc	high	stem golem; quest scripts
+loc	6366	golem_window	quests/quest_golem	golem.loc	high	stem golem; quest scripts
+loc	43713	gotr_abyssal_rift	minigames/minigame_gotr	gotr.loc	high	stem gotr
+loc	43714	gotr_abyssal_rift_phase1	minigames/minigame_gotr	gotr.loc	high	stem gotr
+loc	43730	gotr_agility_portal_bottom_child	minigames/minigame_gotr	gotr.loc	high	stem gotr
+loc	38044	gotr_agility_portal_bottom_parent	minigames/minigame_gotr	gotr.loc	high	stem gotr
+loc	43729	gotr_agility_portal_top	minigames/minigame_gotr	gotr.loc	high	stem gotr
+loc	43728	gotr_agility_shortcut_bottom_noop	minigames/minigame_gotr	gotr.loc	high	stem gotr
+loc	43725	gotr_agility_shortcut_middle	minigames/minigame_gotr	gotr.loc	high	stem gotr
+loc	43727	gotr_agility_shortcut_top_noop	minigames/minigame_gotr	gotr.loc	high	stem gotr
+loc	43673	gotr_barnacles_default01	minigames/minigame_gotr	gotr.loc	high	stem gotr
+loc	43674	gotr_barnacles_default02	minigames/minigame_gotr	gotr.loc	high	stem gotr
+npc	1612	guthix_mage	areas/area_mage_arena	mage_arena.npc	high	lostcity mage_arena.npc; placed there
+loc	43700	gotr_barrier	minigames/minigame_gotr	gotr.loc	high	stem gotr
+loc	43849	gotr_barrier_closed	minigames/minigame_gotr	gotr.loc	high	stem gotr
+loc	53263	gotr_barrier_noentry	minigames/minigame_gotr	gotr.loc	high	stem gotr
+loc	43532	gotr_barrier_sword01	minigames/minigame_gotr	gotr.loc	high	stem gotr
+loc	43744	gotr_barrier_tier1	minigames/minigame_gotr	gotr.loc	high	stem gotr
+loc	43746	gotr_barrier_tier2	minigames/minigame_gotr	gotr.loc	high	stem gotr
+loc	43748	gotr_barrier_tier3	minigames/minigame_gotr	gotr.loc	high	stem gotr
+loc	43750	gotr_barrier_tier4	minigames/minigame_gotr	gotr.loc	high	stem gotr
+loc	43745	gotr_barrier_tier1_3x3	minigames/minigame_gotr	gotr.loc	high	stem gotr
+loc	43747	gotr_barrier_tier2_3x3	minigames/minigame_gotr	gotr.loc	high	stem gotr
+loc	43749	gotr_barrier_tier3_3x3	minigames/minigame_gotr	gotr.loc	high	stem gotr
+loc	43751	gotr_barrier_tier4_3x3	minigames/minigame_gotr	gotr.loc	high	stem gotr
+loc	43533	gotr_barrirer_sword02	minigames/minigame_gotr	gotr.loc	high	stem gotr
+loc	43534	gotr_barrirer_sword03	minigames/minigame_gotr	gotr.loc	high	stem gotr
+loc	43734	gotr_batteries_deco01	minigames/minigame_gotr	gotr.loc	high	stem gotr
+loc	43735	gotr_batteries_deco02	minigames/minigame_gotr	gotr.loc	high	stem gotr
+loc	43737	gotr_cell_tile_broken	minigames/minigame_gotr	gotr.loc	high	stem gotr
+loc	43736	gotr_cell_tile_broken_repairable	minigames/minigame_gotr	gotr.loc	high	stem gotr
+loc	43739	gotr_cell_tile_inactive	minigames/minigame_gotr	gotr.loc	high	stem gotr
+loc	43738	gotr_cell_tile_inactive_noop	minigames/minigame_gotr	gotr.loc	high	stem gotr
+loc	43740	gotr_cell_tile_tier1	minigames/minigame_gotr	gotr.loc	high	stem gotr
+loc	43741	gotr_cell_tile_tier2	minigames/minigame_gotr	gotr.loc	high	stem gotr
+obj	20760	skillcape_max_ardy	general	max_cape.obj	medium	used by many skills
+loc	43742	gotr_cell_tile_tier3	minigames/minigame_gotr	gotr.loc	high	stem gotr
+loc	43743	gotr_cell_tile_tier4	minigames/minigame_gotr	gotr.loc	high	stem gotr
+loc	43576	gotr_chasm_combo01	minigames/minigame_gotr	gotr.loc	high	stem gotr
+loc	43575	gotr_chasm_corner01	minigames/minigame_gotr	gotr.loc	high	stem gotr
+loc	43573	gotr_chasm_edge01	minigames/minigame_gotr	gotr.loc	high	stem gotr
+loc	43574	gotr_chasm_edge02	minigames/minigame_gotr	gotr.loc	high	stem gotr
+loc	43696	gotr_depositchest	minigames/minigame_gotr	gotr.loc	high	stem gotr
+loc	43626	gotr_dugupsoil_1	minigames/minigame_gotr	gotr.loc	high	stem gotr
+loc	43627	gotr_dugupsoil_2	minigames/minigame_gotr	gotr.loc	high	stem gotr
+loc	43628	gotr_dugupsoil_3	minigames/minigame_gotr	gotr.loc	high	stem gotr
+loc	43694	gotr_entry_fx	minigames/minigame_gotr	gotr.loc	high	stem gotr
+loc	43693	gotr_entry_noop	minigames/minigame_gotr	gotr.loc	high	stem gotr
+loc	43715	gotr_essence_tier_1	minigames/minigame_gotr	gotr.loc	high	stem gotr
+loc	43719	gotr_essence_tier_2	minigames/minigame_gotr	gotr.loc	high	stem gotr
+loc	43720	gotr_essence_tier_3	minigames/minigame_gotr	gotr.loc	high	stem gotr
+loc	43717	gotr_essence_tier_1_large	minigames/minigame_gotr	gotr.loc	high	stem gotr
+loc	43718	gotr_essence_tier_1_large_b	minigames/minigame_gotr	gotr.loc	high	stem gotr
+loc	43716	gotr_essence_tier_1b	minigames/minigame_gotr	gotr.loc	high	stem gotr
+loc	43721	gotr_fallen_guardian	minigames/minigame_gotr	gotr.loc	high	stem gotr
+loc	43722	gotr_guardian_spawn_east	minigames/minigame_gotr	gotr.loc	high	stem gotr
+loc	43723	gotr_guardian_spawn_west	minigames/minigame_gotr	gotr.loc	high	stem gotr
+loc	43677	gotr_head_house01	minigames/minigame_gotr	gotr.loc	high	stem gotr
+loc	43753	gotr_lane_catalytic01	minigames/minigame_gotr	gotr.loc	high	stem gotr
+loc	43752	gotr_lane_elemental01	minigames/minigame_gotr	gotr.loc	high	stem gotr
+loc	43528	gotr_pillar_broken01	minigames/minigame_gotr	gotr.loc	high	stem gotr
+loc	43529	gotr_pillar_broken02	minigames/minigame_gotr	gotr.loc	high	stem gotr
+loc	43521	gotr_pillar_runestone01	minigames/minigame_gotr	gotr.loc	high	stem gotr
+loc	43522	gotr_pillar_runestone02	minigames/minigame_gotr	gotr.loc	high	stem gotr
+loc	43523	gotr_pillar_runestone03	minigames/minigame_gotr	gotr.loc	high	stem gotr
+loc	43524	gotr_pillar_runestone04	minigames/minigame_gotr	gotr.loc	high	stem gotr
+loc	43525	gotr_pillar_runestone05	minigames/minigame_gotr	gotr.loc	high	stem gotr
+loc	43526	gotr_pillar_runestone06	minigames/minigame_gotr	gotr.loc	high	stem gotr
+loc	43527	gotr_pillar_runestone07	minigames/minigame_gotr	gotr.loc	high	stem gotr
+loc	43530	gotr_pillar_silhouette01	minigames/minigame_gotr	gotr.loc	high	stem gotr
+loc	43531	gotr_pillar_silhouette02	minigames/minigame_gotr	gotr.loc	high	stem gotr
+loc	43632	gotr_plant_elk01_default01	minigames/minigame_gotr	gotr.loc	high	stem gotr
+loc	43633	gotr_plant_elk01_default01_2x2	minigames/minigame_gotr	gotr.loc	high	stem gotr
+loc	43634	gotr_plant_elk01_falloff01	minigames/minigame_gotr	gotr.loc	high	stem gotr
+loc	43641	gotr_plant_elk02_default01	minigames/minigame_gotr	gotr.loc	high	stem gotr
+loc	43642	gotr_plant_elk02_default01_2x2	minigames/minigame_gotr	gotr.loc	high	stem gotr
+loc	43643	gotr_plant_elk02_falloff01	minigames/minigame_gotr	gotr.loc	high	stem gotr
+loc	43650	gotr_plant_elk03_default01	minigames/minigame_gotr	gotr.loc	high	stem gotr
+loc	43651	gotr_plant_elk03_default01_2x2	minigames/minigame_gotr	gotr.loc	high	stem gotr
+loc	43652	gotr_plant_elk03_falloff01	minigames/minigame_gotr	gotr.loc	high	stem gotr
+loc	43635	gotr_plant_lace01_default01	minigames/minigame_gotr	gotr.loc	high	stem gotr
+loc	43636	gotr_plant_lace01_default01_2x2	minigames/minigame_gotr	gotr.loc	high	stem gotr
+loc	43637	gotr_plant_lace01_falloff01	minigames/minigame_gotr	gotr.loc	high	stem gotr
+loc	43630	gotr_plant_lace01_gold01	minigames/minigame_gotr	gotr.loc	high	stem gotr
+loc	43631	gotr_plant_lace01_gold02	minigames/minigame_gotr	gotr.loc	high	stem gotr
+loc	43644	gotr_plant_lace02_default01	minigames/minigame_gotr	gotr.loc	high	stem gotr
+loc	43645	gotr_plant_lace02_default01_2x2	minigames/minigame_gotr	gotr.loc	high	stem gotr
+loc	43646	gotr_plant_lace02_falloff01	minigames/minigame_gotr	gotr.loc	high	stem gotr
+loc	43653	gotr_plant_lace03_default01	minigames/minigame_gotr	gotr.loc	high	stem gotr
+loc	43654	gotr_plant_lace03_default01_2x2	minigames/minigame_gotr	gotr.loc	high	stem gotr
+loc	43655	gotr_plant_lace03_falloff01	minigames/minigame_gotr	gotr.loc	high	stem gotr
+loc	43675	gotr_plant_pineapple	minigames/minigame_gotr	gotr.loc	high	stem gotr
+loc	43664	gotr_plant_shelf01_corner01	minigames/minigame_gotr	gotr.loc	high	stem gotr
+loc	43665	gotr_plant_shelf01_corner02	minigames/minigame_gotr	gotr.loc	high	stem gotr
+loc	43659	gotr_plant_shelf01_default01	minigames/minigame_gotr	gotr.loc	high	stem gotr
+loc	43660	gotr_plant_shelf01_default02	minigames/minigame_gotr	gotr.loc	high	stem gotr
+loc	43661	gotr_plant_shelf01_default03	minigames/minigame_gotr	gotr.loc	high	stem gotr
+loc	43662	gotr_plant_shelf01_falloff01	minigames/minigame_gotr	gotr.loc	high	stem gotr
+loc	43663	gotr_plant_shelf01_falloff02	minigames/minigame_gotr	gotr.loc	high	stem gotr
+loc	43671	gotr_plant_shelf02_corner01	minigames/minigame_gotr	gotr.loc	high	stem gotr
+loc	43672	gotr_plant_shelf02_corner02	minigames/minigame_gotr	gotr.loc	high	stem gotr
+loc	43666	gotr_plant_shelf02_default01	minigames/minigame_gotr	gotr.loc	high	stem gotr
+loc	43667	gotr_plant_shelf02_default02	minigames/minigame_gotr	gotr.loc	high	stem gotr
+loc	43668	gotr_plant_shelf02_default03	minigames/minigame_gotr	gotr.loc	high	stem gotr
+loc	43669	gotr_plant_shelf02_falloff01	minigames/minigame_gotr	gotr.loc	high	stem gotr
+loc	43670	gotr_plant_shelf02_falloff02	minigames/minigame_gotr	gotr.loc	high	stem gotr
+loc	43638	gotr_plant_sponge01_default01	minigames/minigame_gotr	gotr.loc	high	stem gotr
+loc	43639	gotr_plant_sponge01_default01_2x2	minigames/minigame_gotr	gotr.loc	high	stem gotr
+loc	43640	gotr_plant_sponge01_falloff01	minigames/minigame_gotr	gotr.loc	high	stem gotr
+loc	43647	gotr_plant_sponge02_default01	minigames/minigame_gotr	gotr.loc	high	stem gotr
+loc	43648	gotr_plant_sponge02_default01_2x2	minigames/minigame_gotr	gotr.loc	high	stem gotr
+loc	43649	gotr_plant_sponge02_falloff01	minigames/minigame_gotr	gotr.loc	high	stem gotr
+loc	43656	gotr_plant_sponge03_default01	minigames/minigame_gotr	gotr.loc	high	stem gotr
+loc	43657	gotr_plant_sponge03_default01_2x2	minigames/minigame_gotr	gotr.loc	high	stem gotr
+loc	43658	gotr_plant_sponge03_falloff01	minigames/minigame_gotr	gotr.loc	high	stem gotr
+loc	43701	gotr_portal_air	minigames/minigame_gotr	gotr.loc	high	stem gotr
+loc	43708	gotr_portal_blood	minigames/minigame_gotr	gotr.loc	high	stem gotr
+loc	43709	gotr_portal_body	minigames/minigame_gotr	gotr.loc	high	stem gotr
+loc	43706	gotr_portal_chaos	minigames/minigame_gotr	gotr.loc	high	stem gotr
+loc	43710	gotr_portal_cosmic	minigames/minigame_gotr	gotr.loc	high	stem gotr
+loc	43707	gotr_portal_death	minigames/minigame_gotr	gotr.loc	high	stem gotr
+loc	43703	gotr_portal_earth	minigames/minigame_gotr	gotr.loc	high	stem gotr
+loc	43704	gotr_portal_fire	minigames/minigame_gotr	gotr.loc	high	stem gotr
+loc	43712	gotr_portal_law	minigames/minigame_gotr	gotr.loc	high	stem gotr
+loc	43705	gotr_portal_mind	minigames/minigame_gotr	gotr.loc	high	stem gotr
+loc	43711	gotr_portal_nature	minigames/minigame_gotr	gotr.loc	high	stem gotr
+loc	43702	gotr_portal_water	minigames/minigame_gotr	gotr.loc	high	stem gotr
+loc	43695	gotr_reward_rift	minigames/minigame_gotr	gotr.loc	high	stem gotr
+loc	43676	gotr_rock_house01	minigames/minigame_gotr	gotr.loc	high	stem gotr
+obj	12907	antivenom3	skill_herblore	herblore.obj	high	family herblore; dbrow herblore_antivenom
+loc	43684	gotr_rockslide01_default01	minigames/minigame_gotr	gotr.loc	high	stem gotr
+loc	43685	gotr_rockslide01_default02	minigames/minigame_gotr	gotr.loc	high	stem gotr
+loc	43686	gotr_rockslide01_default03	minigames/minigame_gotr	gotr.loc	high	stem gotr
+loc	43687	gotr_rockslide01_default04	minigames/minigame_gotr	gotr.loc	high	stem gotr
+loc	43612	gotr_runestone_entrance_top	minigames/minigame_gotr	gotr.loc	high	stem gotr
+loc	43616	gotr_runestone_rocks02_default01	minigames/minigame_gotr	gotr.loc	high	stem gotr
+loc	43617	gotr_runestone_rocks02_default02	minigames/minigame_gotr	gotr.loc	high	stem gotr
+loc	43618	gotr_runestone_rocks02_large01	minigames/minigame_gotr	gotr.loc	high	stem gotr
+loc	43619	gotr_runestone_rocks02_small01	minigames/minigame_gotr	gotr.loc	high	stem gotr
+loc	43620	gotr_runestone_rocks02_small02	minigames/minigame_gotr	gotr.loc	high	stem gotr
+loc	43621	gotr_runestone_rocks03_default01	minigames/minigame_gotr	gotr.loc	high	stem gotr
+loc	43622	gotr_runestone_rocks03_default02	minigames/minigame_gotr	gotr.loc	high	stem gotr
+loc	43623	gotr_runestone_rocks03_large01	minigames/minigame_gotr	gotr.loc	high	stem gotr
+loc	43624	gotr_runestone_rocks03_small01	minigames/minigame_gotr	gotr.loc	high	stem gotr
+loc	43625	gotr_runestone_rocks03_small02	minigames/minigame_gotr	gotr.loc	high	stem gotr
+loc	43613	gotr_runestone_rocks_default01	minigames/minigame_gotr	gotr.loc	high	stem gotr
+loc	43614	gotr_runestone_rocks_large01	minigames/minigame_gotr	gotr.loc	high	stem gotr
+loc	43615	gotr_runestone_rocks_small01	minigames/minigame_gotr	gotr.loc	high	stem gotr
+loc	43682	gotr_shell01_cone01	minigames/minigame_gotr	gotr.loc	high	stem gotr
+loc	43683	gotr_shell01_cone02	minigames/minigame_gotr	gotr.loc	high	stem gotr
+varp	1229	varp_xpdrops_attack_start	interface_chrome	xpdrops.varp	medium	xpdrops family
+loc	43680	gotr_shell01_flat01	minigames/minigame_gotr	gotr.loc	high	stem gotr
+loc	43681	gotr_shell01_flat02	minigames/minigame_gotr	gotr.loc	high	stem gotr
+loc	43606	gotr_stalagtites01_large01	minigames/minigame_gotr	gotr.loc	high	stem gotr
+loc	43607	gotr_stalagtites01_large02	minigames/minigame_gotr	gotr.loc	high	stem gotr
+loc	43604	gotr_stalagtites01_small01	minigames/minigame_gotr	gotr.loc	high	stem gotr
+loc	43605	gotr_stalagtites01_small02	minigames/minigame_gotr	gotr.loc	high	stem gotr
+loc	43610	gotr_stalagtites02_large01	minigames/minigame_gotr	gotr.loc	high	stem gotr
+loc	43611	gotr_stalagtites02_large02	minigames/minigame_gotr	gotr.loc	high	stem gotr
+loc	43608	gotr_stalagtites02_small01	minigames/minigame_gotr	gotr.loc	high	stem gotr
+loc	43609	gotr_stalagtites02_small02	minigames/minigame_gotr	gotr.loc	high	stem gotr
+loc	43678	gotr_starfish01_default01	minigames/minigame_gotr	gotr.loc	high	stem gotr
+loc	43679	gotr_starfish01_large01	minigames/minigame_gotr	gotr.loc	high	stem gotr
+loc	43698	gotr_statue	minigames/minigame_gotr	gotr.loc	high	stem gotr
+loc	43699	gotr_statue02	minigames/minigame_gotr	gotr.loc	high	stem gotr
+loc	43548	gotr_steps_runestone01_corner01	minigames/minigame_gotr	gotr.loc	high	stem gotr
+loc	43549	gotr_steps_runestone01_corner02	minigames/minigame_gotr	gotr.loc	high	stem gotr
+loc	43550	gotr_steps_runestone01_corner03	minigames/minigame_gotr	gotr.loc	high	stem gotr
+loc	43545	gotr_steps_runestone01_edge01	minigames/minigame_gotr	gotr.loc	high	stem gotr
+loc	43546	gotr_steps_runestone01_edge02	minigames/minigame_gotr	gotr.loc	high	stem gotr
+loc	43547	gotr_steps_runestone01_edge03	minigames/minigame_gotr	gotr.loc	high	stem gotr
+loc	43544	gotr_steps_runestone01_offedge01	minigames/minigame_gotr	gotr.loc	high	stem gotr
+loc	43553	gotr_steps_runestone01_transcorn01	minigames/minigame_gotr	gotr.loc	high	stem gotr
+loc	43554	gotr_steps_runestone01_transcorn02	minigames/minigame_gotr	gotr.loc	high	stem gotr
+loc	43555	gotr_steps_runestone01_transcorn03	minigames/minigame_gotr	gotr.loc	high	stem gotr
+obj	25765	raids_vial_antipoison_strong_4	skill_herblore	herblore.obj	high	family herblore; dbrow noxifer antipoison
+loc	43556	gotr_steps_runestone01_transcorn04	minigames/minigame_gotr	gotr.loc	high	stem gotr
+loc	43551	gotr_steps_runestone01_transition01	minigames/minigame_gotr	gotr.loc	high	stem gotr
+loc	43552	gotr_steps_runestone01_transition02	minigames/minigame_gotr	gotr.loc	high	stem gotr

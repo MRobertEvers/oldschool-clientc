@@ -1,151 +1,151 @@
 type	id	name	home_folder	home_file	confidence	reason
-varp	66	varp_66	quests/quest_hetty	configs/hetty.varp	low	near ids only; tie with deserttreasure
-varp	73	varp_73	quests/quest_hunt	configs/hunt.varp	low	near ids only
-varp	79	varp_79	quests/quest_druid	configs/druid.varp	low	near ids only
-varp	85	varp_85	skill_prayer	configs/prayer.varp	medium	read by prayer interface_271
-varp	86	varp_86	skill_prayer	configs/prayer.varp	medium	read by prayer interface_271
-varp	87	varp_87	skill_prayer	configs/prayer.varp	medium	read by prayer interface_271
-varp	88	varp_88	skill_prayer	configs/prayer.varp	medium	read by prayer interface_271
-varp	89	varp_89	skill_prayer	configs/prayer.varp	medium	read by prayer interface_271
-varp	90	varp_90	skill_prayer	configs/prayer.varp	medium	read by prayer interface_271
-varp	91	varp_91	skill_prayer	configs/prayer.varp	medium	read by prayer interface_271
-varp	96	varp_96	skill_prayer	configs/prayer.varp	medium	read by prayer interface_271
-varp	97	varp_97	skill_prayer	configs/prayer.varp	medium	read by prayer interface_271
-varp	99	varp_99	skill_prayer	configs/prayer.varp	medium	read by prayer interface_271
-varp	100	varp_100	skill_prayer	configs/prayer.varp	medium	read by prayer interface_271
-varp	106	varp_106	skill_combat	configs/combat.varp	low	interface_270; near poison
-varp	117	varp_117	quests/quest_zombiequeen	configs/zombiequeen.varp	low	near ids only
-varp	141	varp_141	quests/quest_legends	configs/legends.varp	low	near ids only
-varp	142	varp_142	quests/quest_legends	configs/legends.varp	low	near ids only
-varp	154	varp_154	areas/area_gnome	configs/gnome.varp	low	near pilot_journey
-varp	186	varp_186	quests/quest_hero	configs/hero.varp	low	near ids only
-varp	199	varp_199	quests/quest_totem	configs/totem.varp	low	near totemquest
-varp	201	varp_201	quests/quest_totem	configs/totem.varp	low	near totemquest
-varp	219	varp_219	quests/quest_demon	configs/demon.varp	low	near ids only
-varp	294	varp_294	quests/quest_zogreflesheaters	configs/zogreflesheaters.varp	low	near chompybird
-varp	312	varp_312	interface_music	configs/music.varp	low	near musicmulti_8
-varp	316	varp_316	quests/quest_troll	configs/troll.varp	low	near troll_varbit
-varp	327	varp_327	quests/quest_regicide	configs/regicide.varp	low	near regicide varps
-varp	336	varp_336	quests/quest_eadgar	configs/eadgar.varp	low	near eadgar_quest
-varp	348	varp_348	quests/quest_viking	configs/viking.varp	low	near viking varp
-varp	349	varp_349	quests/quest_viking	configs/viking.varp	low	near viking varp
-varp	350	varp_350	quests/quest_viking	configs/viking.varp	low	near viking varp
-varp	357	varp_357	minigames/game_gamesroom/general	configs/general.varp	low	near boardgames varbits
-varp	371	varp_371	quests/quest_mm	configs/mm.varp	medium	near mm_main, mm_gnomes
-varp	373	varp_373	quests/quest_mm	configs/mm.varp	medium	near mm_main, mm_gnomes
-varp	374	varp_374	quests/quest_mm	configs/mm.varp	medium	near mm_main, mm_gnomes
-varp	396	varp_396	skill_slayer	configs/slayer.varp	low	near slayer target/count
-varp	409	varp_409	general	configs/general.varp	low	near ahoy_varbits_1
-varp	412	varp_412	general	configs/general.varp	low	near ahoy_varbits_1
-varp	413	varp_413	general	configs/general.varp	low	near ahoy_varbits_1
-varp	457	varp_457	skill_combat	configs/combat.varp	low	near disease varp
-varp	458	varp_458	skill_combat	configs/combat.varp	low	near disease varp
-varp	459	varp_459	skill_combat	configs/combat.varp	low	near disease varp
-varp	460	varp_460	skill_combat	configs/combat.varp	low	near disease varp
-varp	461	varp_461	skill_combat	configs/combat.varp	low	near disease varp
-varp	462	varp_462	skill_combat	configs/combat.varp	low	near disease varp
-varp	467	varp_467	areas/area_keldagrim	configs/keldagrim.varp	low	near keldagrim vars
-varp	468	varp_468	areas/area_keldagrim	configs/keldagrim.varp	low	near keldagrim vars
-varp	472	varp_472	areas/area_keldagrim	configs/keldagrim.varp	low	near keldagrim vars
-varp	474	varp_474	areas/area_keldagrim	configs/keldagrim.varp	low	near keldagrim vars
-varp	475	varp_475	areas/area_keldagrim	configs/keldagrim.varp	low	near keldagrim vars
-varp	483	varp_483	quests/quest_giantdwarf	configs/giantdwarf.varp	low	near giantdwarf_main
-varp	495	varp_495	quests/quest_recruitmentdrive	configs/recruitmentdrive.varp	low	near recruitmentdrive
-varp	501	varp_501	skill_farming	configs/farming.varp	medium	run before farming_varp_9
-varp	502	varp_502	skill_farming	configs/farming.varp	medium	run before farming_varp_9
-varp	503	varp_503	skill_farming	configs/farming.varp	medium	run before farming_varp_9
-varp	504	varp_504	skill_farming	configs/farming.varp	medium	run before farming_varp_9
-varp	505	varp_505	skill_farming	configs/farming.varp	medium	run before farming_varp_9
-varp	506	varp_506	skill_farming	configs/farming.varp	medium	run before farming_varp_9
-varp	507	varp_507	skill_farming	configs/farming.varp	medium	run before farming_varp_9
-varp	508	varp_508	skill_farming	configs/farming.varp	medium	run before farming_varp_9
-varp	509	varp_509	skill_farming	configs/farming.varp	medium	run before farming_varp_9
-varp	511	varp_511	skill_farming	configs/farming.varp	medium	run before farming_varp_9
-varp	512	varp_512	skill_farming	configs/farming.varp	medium	run before farming_varp_9
-varp	513	varp_513	skill_farming	configs/farming.varp	medium	run before farming_varp_9
-varp	514	varp_514	skill_farming	configs/farming.varp	medium	run before farming_varp_9
-varp	515	varp_515	skill_farming	configs/farming.varp	medium	run before farming_varp_9
-varp	516	varp_516	skill_farming	configs/farming.varp	medium	run before farming_varp_9
-varp	528	varp_528	quests/quest_forgettabletale	configs/forgettabletale.varp	low	near forget_puzzle vars
-varp	530	varp_530	skill_farming	configs/farming.varp	low	near farming_state_temp_3
-varp	536	varp_536	quests/quest_myarmsbigadventure	configs/myarmsbigadventure.varp	low	near tbw_cleanup_temp
-varp	537	varp_537	quests/quest_myarmsbigadventure	configs/myarmsbigadventure.varp	low	near tbw_cleanup_temp
-varp	542	varp_542	quests/quest_thefeud	configs/thefeud.varp	low	near rogue_suduku1
-varp	555	varp_555	quests/quest_gardenoftranquility	configs/gardenoftranquility.varp	low	near garden_varp
-varp	562	varp_562	minigames/minigame_inferno	configs/inferno.varp	low	near tzhaar_temp
-varp	566	varp_566	minigames/minigame_inferno	configs/inferno.varp	low	near tzhaar_temp
-varp	569	varp_569	quests/quest_atailoftwocats	configs/atailoftwocats.varp	low	near twocats_varbit; name
-varp	575	varp_575	quests/quest_mourningsendpartii	configs/mourningsendpartii.varp	medium	near mourning part2 varps
-varp	576	varp_576	quests/quest_mourningsendpartii	configs/mourningsendpartii.varp	medium	near mourning part2 varps
-varp	577	varp_577	quests/quest_mourningsendpartii	configs/mourningsendpartii.varp	medium	near mourning part2 varps
-varp	578	varp_578	quests/quest_mourningsendpartii	configs/mourningsendpartii.varp	medium	near mourning part2 varps
-varp	593	varp_593	quests/quest_mourningsendpartii	configs/mourningsendpartii.varp	medium	near mourning part2 varps
-varp	605	varp_605	quests/quest_makinghistory	configs/makinghistory.varp	low	near makinghistory
-varp	612	varp_612	quests/quest_ratcatchers	configs/ratcatchers.varp	low	near ratcatch vars
-varp	618	varp_618	quests/quest_championschallenge	configs/championschallenge.varp	low	near champions_defeated
-varp	620	varp_620	general	configs/general.varp	low	interface_63; near general
-varp	621	varp_621	general	configs/general.varp	low	interface_63; near general
-varp	624	varp_624	minigames/minigame_mta	configs/mta.varp	low	near magictraining vars
-varp	625	varp_625	minigames/minigame_mta	configs/mta.varp	low	near magictraining vars
-varp	626	varp_626	minigames/minigame_mta	configs/mta.varp	low	near magictraining vars
-varp	627	varp_627	minigames/minigame_mta	configs/mta.varp	low	near magictraining vars
-varp	631	varp_631	minigames/minigame_mta	configs/mta.varp	low	near magictraining vars
-varp	632	varp_632	minigames/minigame_mta	configs/mta.varp	low	near magictraining vars
-varp	633	varp_633	quests/quest_handinthesand	configs/handinthesand.varp	low	near handsand varps
-varp	634	varp_634	quests/quest_handinthesand	configs/handinthesand.varp	low	near handsand varps
-varp	637	varp_637	quests/quest_handinthesand	configs/handinthesand.varp	low	near handsand varps
-varp	639	varp_639	skill_agility	configs/agility.varp	low	near agility_pyramid
-varp	663	varp_663	interface_music	configs/music.varp	low	near musicmulti_13
-varp	666	varp_666	quests/quest_recipefordisaster	configs/recipefordisaster.varp	low	near ogre_area_extra
-varp	672	varp_672	quests/quest_fairytale1	configs/fairytale1.varp	low	near fairytale_multi
-varp	676	varp_676	canoes	configs/canoes.varp	low	near canoeing varps
-varp	677	varp_677	canoes	configs/canoes.varp	low	near canoeing varps
-varp	708	varp_708	quests/quest_inaidofthemyreque	configs/inaidofthemyreque.varp	low	near myreque2 varps
-varp	715	varp_715	quests/quest_ragandboneman	configs/ragandboneman.varp	low	near rag_quest
-varp	719	varp_719	skill_construction	configs/construction.varp	low	near pest_instance
-varp	722	varp_722	general	configs/general.varp	low	near swansong_quest
-varp	726	varp_726	macro_pinball	configs/macro_pinball.varp	low	near macro_pinball_var
-varp	739	varp_739	skill_construction	configs/construction.varp	medium	near poh_house_data
-varp	740	varp_740	skill_construction	configs/construction.varp	medium	near poh_house_data
-varp	763	varp_763	skill_construction	configs/construction.varp	medium	near poh_house_data
-varp	764	varp_764	skill_construction	configs/construction.varp	medium	near poh_house_data
-varp	765	varp_765	skill_construction	configs/construction.varp	medium	near poh_house_data
-varp	766	varp_766	skill_construction	configs/construction.varp	medium	near poh_house_data
-varp	801	varp_801	minigames/minigame_trouble_brewing	configs/trouble_brewing.varp	low	near brew_var
-varp	806	varp_806	general	configs/general.varp	low	near macro_bee_pos
-varp	809	varp_809	general	configs/general.varp	low	near macro_bee_pos
-varp	830	varp_830	quests/quest_lunardiplomacy	configs/lunardiplomacy.varp	low	near lunar_quest
-varp	862	varp_862	skill_prayer	configs/prayer.varp	medium	read by prayer interface_271
-varp	863	varp_863	skill_prayer	configs/prayer.varp	medium	read by prayer interface_271
-varp	865	varp_865	skill_prayer	configs/prayer.varp	medium	read by prayer interface_271
-varp	873	varp_873	quests/quest_theslugmenace	configs/theslugmenace.varp	low	near slug2 varps
-varp	890	varp_890	quests/quest_theslugmenace	configs/theslugmenace.varp	low	near slug2_frag3_rot
-varp	893	varp_893	player	configs/player.varp	low	near aide_tele_timer
-varp	895	varp_895	quests/quest_elementalworkshopii	configs/elementalworkshopii.varp	low	near elemental_quest_2_temp
-varp	899	varp_899	quests/quest_elementalworkshopii	configs/elementalworkshopii.varp	low	near elemental_quest_2_temp
-varp	900	varp_900	quests/quest_elementalworkshopii	configs/elementalworkshopii.varp	low	near elemental_quest_2_temp
-varp	901	varp_901	quests/quest_elementalworkshopii	configs/elementalworkshopii.varp	low	near elemental_quest_2_temp
-varp	902	varp_902	quests/quest_elementalworkshopii	configs/elementalworkshopii.varp	low	near elemental_quest_2_temp
-varp	903	varp_903	quests/quest_elementalworkshopii	configs/elementalworkshopii.varp	low	near elemental_quest_2_temp
-varp	909	varp_909	quests/quest_desertrescue	configs/desertrescue.varp	low	near tourtrap_qip_var
-varp	910	varp_910	quests/quest_desertrescue	configs/desertrescue.varp	low	near tourtrap_qip_var
-varp	932	varp_932	quests/quest_eaglepeak	configs/eaglepeak.varp	low	near eaglepeak
-varp	937	varp_937	quests/quest_itwatchtower	configs/itwatchtower.varp	low	near watchtower_rework_var
-varp	938	varp_938	quests/quest_itwatchtower	configs/itwatchtower.varp	low	near watchtower_rework_var
-varp	941	varp_941	quests/quest_animalmagnetism	configs/animalmagnetism.varp	low	near anma_base_1
-varp	943	varp_943	areas/area_karamja	configs/karamja.varp	low	near gublinch_event
-varp	944	varp_944	areas/area_karamja	configs/karamja.varp	low	near gublinch_event
-varp	945	varp_945	areas/area_karamja	configs/karamja.varp	low	near gublinch_event
-varp	966	varp_966	interface_skill_guide	configs/skill_guide.varp	low	near skill_guide_v2
-varp	990	varp_990	areas/dorgeshkaan	configs/dorgeshkaan.varp	medium	near dorgesh_kaan varps
-varp	991	varp_991	areas/dorgeshkaan	configs/dorgeshkaan.varp	medium	near dorgesh_kaan varps
-varp	1013	varp_1013	areas/varrock	configs/varrock.varp	low	near vm_nathis varps
-varp	1015	varp_1015	areas/varrock	configs/varrock.varp	low	near vm_nathis varps
-varp	1019	varp_1019	minigames/minigame_puropuro	configs/puropuro.varp	low	near ii_player
-varp	1020	varp_1020	minigames/minigame_puropuro	configs/puropuro.varp	low	near ii_player
-varp	1024	varp_1024	quests/quest_barbariantraining	configs/barbariantraining.varp	low	near brut_base_1
-varp	1036	varp_1036	quests/quest_fenkenstrain	configs/fenkenstrain.varp	low	near pattern_varp
-varp	1038	varp_1038	quests/quest_fenkenstrain	configs/fenkenstrain.varp	low	near pattern_varp
-varp	1039	varp_1039	quests/quest_fenkenstrain	configs/fenkenstrain.varp	low	near pattern_varp
-varp	1040	varp_1040	quests/quest_fenkenstrain	configs/fenkenstrain.varp	low	near pattern_varp
-varp	1044	varp_1044	skill_magic	configs/magic.varp	low	near traderemoved varps
+varp	66	varp_66	quests/quest_hetty	hetty.varp	low	near ids only; tie with deserttreasure
+varp	73	varp_73	quests/quest_hunt	hunt.varp	low	near ids only
+varp	79	varp_79	quests/quest_druid	druid.varp	low	near ids only
+varp	85	varp_85	skill_prayer	prayer.varp	medium	read by prayer interface_271
+varp	86	varp_86	skill_prayer	prayer.varp	medium	read by prayer interface_271
+varp	87	varp_87	skill_prayer	prayer.varp	medium	read by prayer interface_271
+varp	88	varp_88	skill_prayer	prayer.varp	medium	read by prayer interface_271
+varp	89	varp_89	skill_prayer	prayer.varp	medium	read by prayer interface_271
+varp	90	varp_90	skill_prayer	prayer.varp	medium	read by prayer interface_271
+varp	91	varp_91	skill_prayer	prayer.varp	medium	read by prayer interface_271
+varp	96	varp_96	skill_prayer	prayer.varp	medium	read by prayer interface_271
+varp	97	varp_97	skill_prayer	prayer.varp	medium	read by prayer interface_271
+varp	99	varp_99	skill_prayer	prayer.varp	medium	read by prayer interface_271
+varp	100	varp_100	skill_prayer	prayer.varp	medium	read by prayer interface_271
+varp	106	varp_106	skill_combat	combat.varp	low	interface_270; near poison
+varp	117	varp_117	quests/quest_zombiequeen	zombiequeen.varp	low	near ids only
+varp	141	varp_141	quests/quest_legends	legends.varp	low	near ids only
+varp	142	varp_142	quests/quest_legends	legends.varp	low	near ids only
+varp	154	varp_154	areas/area_gnome	gnome.varp	low	near pilot_journey
+varp	186	varp_186	quests/quest_hero	hero.varp	low	near ids only
+varp	199	varp_199	quests/quest_totem	totem.varp	low	near totemquest
+varp	201	varp_201	quests/quest_totem	totem.varp	low	near totemquest
+varp	219	varp_219	quests/quest_demon	demon.varp	low	near ids only
+varp	294	varp_294	quests/quest_zogreflesheaters	zogreflesheaters.varp	low	near chompybird
+varp	312	varp_312	interface_music	music.varp	low	near musicmulti_8
+varp	316	varp_316	quests/quest_troll	troll.varp	low	near troll_varbit
+varp	327	varp_327	quests/quest_regicide	regicide.varp	low	near regicide varps
+varp	336	varp_336	quests/quest_eadgar	eadgar.varp	low	near eadgar_quest
+varp	348	varp_348	quests/quest_viking	viking.varp	low	near viking varp
+varp	349	varp_349	quests/quest_viking	viking.varp	low	near viking varp
+varp	350	varp_350	quests/quest_viking	viking.varp	low	near viking varp
+varp	357	varp_357	minigames/game_gamesroom/general	general.varp	low	near boardgames varbits
+varp	371	varp_371	quests/quest_mm	mm.varp	medium	near mm_main, mm_gnomes
+varp	373	varp_373	quests/quest_mm	mm.varp	medium	near mm_main, mm_gnomes
+varp	374	varp_374	quests/quest_mm	mm.varp	medium	near mm_main, mm_gnomes
+varp	396	varp_396	skill_slayer	slayer.varp	low	near slayer target/count
+varp	409	varp_409	general	general.varp	low	near ahoy_varbits_1
+varp	412	varp_412	general	general.varp	low	near ahoy_varbits_1
+varp	413	varp_413	general	general.varp	low	near ahoy_varbits_1
+varp	457	varp_457	skill_combat	combat.varp	low	near disease varp
+varp	458	varp_458	skill_combat	combat.varp	low	near disease varp
+varp	459	varp_459	skill_combat	combat.varp	low	near disease varp
+varp	460	varp_460	skill_combat	combat.varp	low	near disease varp
+varp	461	varp_461	skill_combat	combat.varp	low	near disease varp
+varp	462	varp_462	skill_combat	combat.varp	low	near disease varp
+varp	467	varp_467	areas/area_keldagrim	keldagrim.varp	low	near keldagrim vars
+varp	468	varp_468	areas/area_keldagrim	keldagrim.varp	low	near keldagrim vars
+varp	472	varp_472	areas/area_keldagrim	keldagrim.varp	low	near keldagrim vars
+varp	474	varp_474	areas/area_keldagrim	keldagrim.varp	low	near keldagrim vars
+varp	475	varp_475	areas/area_keldagrim	keldagrim.varp	low	near keldagrim vars
+varp	483	varp_483	quests/quest_giantdwarf	giantdwarf.varp	low	near giantdwarf_main
+varp	495	varp_495	quests/quest_recruitmentdrive	recruitmentdrive.varp	low	near recruitmentdrive
+varp	501	varp_501	skill_farming	farming.varp	medium	run before farming_varp_9
+varp	502	varp_502	skill_farming	farming.varp	medium	run before farming_varp_9
+varp	503	varp_503	skill_farming	farming.varp	medium	run before farming_varp_9
+varp	504	varp_504	skill_farming	farming.varp	medium	run before farming_varp_9
+varp	505	varp_505	skill_farming	farming.varp	medium	run before farming_varp_9
+varp	506	varp_506	skill_farming	farming.varp	medium	run before farming_varp_9
+varp	507	varp_507	skill_farming	farming.varp	medium	run before farming_varp_9
+varp	508	varp_508	skill_farming	farming.varp	medium	run before farming_varp_9
+varp	509	varp_509	skill_farming	farming.varp	medium	run before farming_varp_9
+varp	511	varp_511	skill_farming	farming.varp	medium	run before farming_varp_9
+varp	512	varp_512	skill_farming	farming.varp	medium	run before farming_varp_9
+varp	513	varp_513	skill_farming	farming.varp	medium	run before farming_varp_9
+varp	514	varp_514	skill_farming	farming.varp	medium	run before farming_varp_9
+varp	515	varp_515	skill_farming	farming.varp	medium	run before farming_varp_9
+varp	516	varp_516	skill_farming	farming.varp	medium	run before farming_varp_9
+varp	528	varp_528	quests/quest_forgettabletale	forgettabletale.varp	low	near forget_puzzle vars
+varp	530	varp_530	skill_farming	farming.varp	low	near farming_state_temp_3
+varp	536	varp_536	quests/quest_myarmsbigadventure	myarmsbigadventure.varp	low	near tbw_cleanup_temp
+varp	537	varp_537	quests/quest_myarmsbigadventure	myarmsbigadventure.varp	low	near tbw_cleanup_temp
+varp	542	varp_542	quests/quest_thefeud	thefeud.varp	low	near rogue_suduku1
+varp	555	varp_555	quests/quest_gardenoftranquility	gardenoftranquility.varp	low	near garden_varp
+varp	562	varp_562	minigames/minigame_inferno	inferno.varp	low	near tzhaar_temp
+varp	566	varp_566	minigames/minigame_inferno	inferno.varp	low	near tzhaar_temp
+varp	569	varp_569	quests/quest_atailoftwocats	atailoftwocats.varp	low	near twocats_varbit; name
+varp	575	varp_575	quests/quest_mourningsendpartii	mourningsendpartii.varp	medium	near mourning part2 varps
+varp	576	varp_576	quests/quest_mourningsendpartii	mourningsendpartii.varp	medium	near mourning part2 varps
+varp	577	varp_577	quests/quest_mourningsendpartii	mourningsendpartii.varp	medium	near mourning part2 varps
+varp	578	varp_578	quests/quest_mourningsendpartii	mourningsendpartii.varp	medium	near mourning part2 varps
+varp	593	varp_593	quests/quest_mourningsendpartii	mourningsendpartii.varp	medium	near mourning part2 varps
+varp	605	varp_605	quests/quest_makinghistory	makinghistory.varp	low	near makinghistory
+varp	612	varp_612	quests/quest_ratcatchers	ratcatchers.varp	low	near ratcatch vars
+varp	618	varp_618	quests/quest_championschallenge	championschallenge.varp	low	near champions_defeated
+varp	620	varp_620	general	general.varp	low	interface_63; near general
+varp	621	varp_621	general	general.varp	low	interface_63; near general
+varp	624	varp_624	minigames/minigame_mta	mta.varp	low	near magictraining vars
+varp	625	varp_625	minigames/minigame_mta	mta.varp	low	near magictraining vars
+varp	626	varp_626	minigames/minigame_mta	mta.varp	low	near magictraining vars
+varp	627	varp_627	minigames/minigame_mta	mta.varp	low	near magictraining vars
+varp	631	varp_631	minigames/minigame_mta	mta.varp	low	near magictraining vars
+varp	632	varp_632	minigames/minigame_mta	mta.varp	low	near magictraining vars
+varp	633	varp_633	quests/quest_handinthesand	handinthesand.varp	low	near handsand varps
+varp	634	varp_634	quests/quest_handinthesand	handinthesand.varp	low	near handsand varps
+varp	637	varp_637	quests/quest_handinthesand	handinthesand.varp	low	near handsand varps
+varp	639	varp_639	skill_agility	agility.varp	low	near agility_pyramid
+varp	663	varp_663	interface_music	music.varp	low	near musicmulti_13
+varp	666	varp_666	quests/quest_recipefordisaster	recipefordisaster.varp	low	near ogre_area_extra
+varp	672	varp_672	quests/quest_fairytale1	fairytale1.varp	low	near fairytale_multi
+varp	676	varp_676	canoes	canoes.varp	low	near canoeing varps
+varp	677	varp_677	canoes	canoes.varp	low	near canoeing varps
+varp	708	varp_708	quests/quest_inaidofthemyreque	inaidofthemyreque.varp	low	near myreque2 varps
+varp	715	varp_715	quests/quest_ragandboneman	ragandboneman.varp	low	near rag_quest
+varp	719	varp_719	skill_construction	construction.varp	low	near pest_instance
+varp	722	varp_722	general	general.varp	low	near swansong_quest
+varp	726	varp_726	macro_pinball	macro_pinball.varp	low	near macro_pinball_var
+varp	739	varp_739	skill_construction	construction.varp	medium	near poh_house_data
+varp	740	varp_740	skill_construction	construction.varp	medium	near poh_house_data
+varp	763	varp_763	skill_construction	construction.varp	medium	near poh_house_data
+varp	764	varp_764	skill_construction	construction.varp	medium	near poh_house_data
+varp	765	varp_765	skill_construction	construction.varp	medium	near poh_house_data
+varp	766	varp_766	skill_construction	construction.varp	medium	near poh_house_data
+varp	801	varp_801	minigames/minigame_trouble_brewing	trouble_brewing.varp	low	near brew_var
+varp	806	varp_806	general	general.varp	low	near macro_bee_pos
+varp	809	varp_809	general	general.varp	low	near macro_bee_pos
+varp	830	varp_830	quests/quest_lunardiplomacy	lunardiplomacy.varp	low	near lunar_quest
+varp	862	varp_862	skill_prayer	prayer.varp	medium	read by prayer interface_271
+varp	863	varp_863	skill_prayer	prayer.varp	medium	read by prayer interface_271
+varp	865	varp_865	skill_prayer	prayer.varp	medium	read by prayer interface_271
+varp	873	varp_873	quests/quest_theslugmenace	theslugmenace.varp	low	near slug2 varps
+varp	890	varp_890	quests/quest_theslugmenace	theslugmenace.varp	low	near slug2_frag3_rot
+varp	893	varp_893	player	player.varp	low	near aide_tele_timer
+varp	895	varp_895	quests/quest_elementalworkshopii	elementalworkshopii.varp	low	near elemental_quest_2_temp
+varp	899	varp_899	quests/quest_elementalworkshopii	elementalworkshopii.varp	low	near elemental_quest_2_temp
+varp	900	varp_900	quests/quest_elementalworkshopii	elementalworkshopii.varp	low	near elemental_quest_2_temp
+varp	901	varp_901	quests/quest_elementalworkshopii	elementalworkshopii.varp	low	near elemental_quest_2_temp
+varp	902	varp_902	quests/quest_elementalworkshopii	elementalworkshopii.varp	low	near elemental_quest_2_temp
+varp	903	varp_903	quests/quest_elementalworkshopii	elementalworkshopii.varp	low	near elemental_quest_2_temp
+varp	909	varp_909	quests/quest_desertrescue	desertrescue.varp	low	near tourtrap_qip_var
+varp	910	varp_910	quests/quest_desertrescue	desertrescue.varp	low	near tourtrap_qip_var
+varp	932	varp_932	quests/quest_eaglepeak	eaglepeak.varp	low	near eaglepeak
+varp	937	varp_937	quests/quest_itwatchtower	itwatchtower.varp	low	near watchtower_rework_var
+varp	938	varp_938	quests/quest_itwatchtower	itwatchtower.varp	low	near watchtower_rework_var
+varp	941	varp_941	quests/quest_animalmagnetism	animalmagnetism.varp	low	near anma_base_1
+varp	943	varp_943	areas/area_karamja	karamja.varp	low	near gublinch_event
+varp	944	varp_944	areas/area_karamja	karamja.varp	low	near gublinch_event
+varp	945	varp_945	areas/area_karamja	karamja.varp	low	near gublinch_event
+varp	966	varp_966	interface_skill_guide	skill_guide.varp	low	near skill_guide_v2
+varp	990	varp_990	areas/dorgeshkaan	dorgeshkaan.varp	medium	near dorgesh_kaan varps
+varp	991	varp_991	areas/dorgeshkaan	dorgeshkaan.varp	medium	near dorgesh_kaan varps
+varp	1013	varp_1013	areas/varrock	varrock.varp	low	near vm_nathis varps
+varp	1015	varp_1015	areas/varrock	varrock.varp	low	near vm_nathis varps
+varp	1019	varp_1019	minigames/minigame_puropuro	puropuro.varp	low	near ii_player
+varp	1020	varp_1020	minigames/minigame_puropuro	puropuro.varp	low	near ii_player
+varp	1024	varp_1024	quests/quest_barbariantraining	barbariantraining.varp	low	near brut_base_1
+varp	1036	varp_1036	quests/quest_fenkenstrain	fenkenstrain.varp	low	near pattern_varp
+varp	1038	varp_1038	quests/quest_fenkenstrain	fenkenstrain.varp	low	near pattern_varp
+varp	1039	varp_1039	quests/quest_fenkenstrain	fenkenstrain.varp	low	near pattern_varp
+varp	1040	varp_1040	quests/quest_fenkenstrain	fenkenstrain.varp	low	near pattern_varp
+varp	1044	varp_1044	skill_magic	magic.varp	low	near traderemoved varps

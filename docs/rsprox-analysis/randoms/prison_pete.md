@@ -1,12 +1,12 @@
 # Evil Bob / Prison Pete (ScapeRune prison) random event
 
 > **Layout note (2026-12-15).** Parts of this page predate the current content layout: every
-> record is now authored whole in one home under `server/scripts/<rev>/<area or feature>/configs/`,
+> record is now authored whole in one home under `scripts/<area or feature>/<rev>/`,
 > named by `pack/<world>/<type>.packsources` (docs/PACK_REVCONFIG.md, "The content layout as it is").
 > Where it names a `configs/<rev>/all.<type>` export, a `*.generated.<type>` layer or a tracked
 > `_unpack`, read the record in its home; a server-only param is a `server_param=` line.
 
-Content: `OSRS-Content/osrs-content/server/scripts/osrs243/macro_prison_pete/` (configs: constant, varp, npc;
+Content: `OSRS-Content/osrs-content/scripts/macro_prison_pete/osrs243/` (configs: constant, varp, npc;
 scripts: `macro_prison_pete.rs2`, `macro_prison_pete_cheat.rs2`). Test: `test/randoms/prison_pete.lua`
 (`::prisonpete` starts it). Nothing decides WHEN the event happens (same as Rick Turpentine / Quiz
 Master: no scheduler in the tree; `~macro_bob_start` is the entry).
@@ -115,8 +115,8 @@ interrupted: not this event.)
 
 ## Files touched outside the new directory
 
-* `OSRS-Content/osrs-content/server/scripts/osrs243/_explicit/configs/server_fields.generated.varp`: removed `scope=temp`, `transmit=no`, `protect=no` from `[varp_macro_transmit]`.
-* `OSRS-Content/osrs-content/server/scripts/osrs243/_explicit/configs/server_fields.generated.npc`: removed `defaultmode=wander` and `wanderrange=5` from `[prisonpete_pete]` (now in `macro_prison_pete.npc`).
+* `OSRS-Content/osrs-content/scripts/general/osrs243/server_fields.generated.varp`: removed `scope=temp`, `transmit=no`, `protect=no` from `[varp_macro_transmit]`.
+* `OSRS-Content/osrs-content/scripts/general/osrs243/server_fields.generated.npc`: removed `defaultmode=wander` and `wanderrange=5` from `[prisonpete_pete]` (now in `macro_prison_pete.npc`).
 * `OSRS-Content/osrs-content/pack/varp.alloc`: `ss_allocate` added 9509..9512.
 
 ## Test

@@ -1,257 +1,257 @@
 type	id	name	home_folder	home_file	confidence	reason
-loc	10003	mourning_temple_light_door_left	quests/quest_mourningsendpartii	configs/mend2.loc	medium	mourning_ stem; temple of light cave
-loc	10011	mourning_temple_light_door_l_blue	quests/quest_mourningsendpartii	configs/mend2.loc	medium	mourning_ stem; temple of light cave
-loc	10009	mourning_temple_light_door_l_green	quests/quest_mourningsendpartii	configs/mend2.loc	medium	mourning_ stem; temple of light cave
-loc	10007	mourning_temple_light_door_l_orange	quests/quest_mourningsendpartii	configs/mend2.loc	medium	mourning_ stem; temple of light cave
-loc	10013	mourning_temple_light_door_l_purple	quests/quest_mourningsendpartii	configs/mend2.loc	medium	mourning_ stem; temple of light cave
-loc	10005	mourning_temple_light_door_l_red	quests/quest_mourningsendpartii	configs/mend2.loc	medium	mourning_ stem; temple of light cave
-loc	10010	mourning_temple_light_door_r_blue	quests/quest_mourningsendpartii	configs/mend2.loc	medium	mourning_ stem; temple of light cave
-loc	10008	mourning_temple_light_door_r_green	quests/quest_mourningsendpartii	configs/mend2.loc	medium	mourning_ stem; temple of light cave
-loc	10006	mourning_temple_light_door_r_orange	quests/quest_mourningsendpartii	configs/mend2.loc	medium	mourning_ stem; temple of light cave
-loc	10012	mourning_temple_light_door_r_purple	quests/quest_mourningsendpartii	configs/mend2.loc	medium	mourning_ stem; temple of light cave
-loc	10004	mourning_temple_light_door_r_red	quests/quest_mourningsendpartii	configs/mend2.loc	medium	mourning_ stem; temple of light cave
-loc	9748	mourning_temple_light_wall_collector	quests/quest_mourningsendpartii	configs/mend2.loc	medium	mourning_ stem; temple of light cave
-loc	9752	mourning_temple_obsidian_crystal_new	quests/quest_mourningsendpartii	configs/mend2.loc	medium	mourning_ stem; temple of light cave
-loc	9957	mourning_temple_pillar_2_10	quests/quest_mourningsendpartii	configs/mend2.loc	medium	mourning_ stem; temple of light cave
-loc	9962	mourning_temple_pillar_3_2	quests/quest_mourningsendpartii	configs/mend2.loc	medium	mourning_ stem; temple of light cave
-loc	10019	mourning_temple_pillar	quests/quest_mourningsendpartii	configs/mend2.loc	medium	mourning_ stem; temple of light cave
-loc	9973	mourning_temple_pillar_3_a	quests/quest_mourningsendpartii	configs/mend2.loc	medium	mourning_ stem; temple of light cave
-loc	10020	mourning_temple_pillar_base	quests/quest_mourningsendpartii	configs/mend2.loc	medium	mourning_ stem; temple of light cave
-loc	9933	mourning_temple_pillar_light_4	quests/quest_mourningsendpartii	configs/mend2.loc	medium	mourning_ stem; temple of light cave
-loc	9934	mourning_temple_pillar_light_3	quests/quest_mourningsendpartii	configs/mend2.loc	medium	mourning_ stem; temple of light cave
-loc	9935	mourning_temple_pillar_light_2	quests/quest_mourningsendpartii	configs/mend2.loc	medium	mourning_ stem; temple of light cave
-loc	9936	mourning_temple_pillar_light_1	quests/quest_mourningsendpartii	configs/mend2.loc	medium	mourning_ stem; temple of light cave
-loc	9923	mourning_temple_pillar_light_up_blue_4	quests/quest_mourningsendpartii	configs/mend2.loc	medium	mourning_ stem; temple of light cave
-loc	9924	mourning_temple_pillar_light_up_blue_3	quests/quest_mourningsendpartii	configs/mend2.loc	medium	mourning_ stem; temple of light cave
-loc	9925	mourning_temple_pillar_light_up_blue_2	quests/quest_mourningsendpartii	configs/mend2.loc	medium	mourning_ stem; temple of light cave
-loc	9926	mourning_temple_pillar_light_up_blue_1	quests/quest_mourningsendpartii	configs/mend2.loc	medium	mourning_ stem; temple of light cave
-loc	9927	mourning_temple_pillar_light_up_blue	quests/quest_mourningsendpartii	configs/mend2.loc	medium	mourning_ stem; temple of light cave
-loc	9918	mourning_temple_pillar_light_up_cyan_4	quests/quest_mourningsendpartii	configs/mend2.loc	medium	mourning_ stem; temple of light cave
-loc	9919	mourning_temple_pillar_light_up_cyan_3	quests/quest_mourningsendpartii	configs/mend2.loc	medium	mourning_ stem; temple of light cave
-loc	9920	mourning_temple_pillar_light_up_cyan_2	quests/quest_mourningsendpartii	configs/mend2.loc	medium	mourning_ stem; temple of light cave
-loc	9921	mourning_temple_pillar_light_up_cyan_1	quests/quest_mourningsendpartii	configs/mend2.loc	medium	mourning_ stem; temple of light cave
-loc	9922	mourning_temple_pillar_light_up_cyan	quests/quest_mourningsendpartii	configs/mend2.loc	medium	mourning_ stem; temple of light cave
-loc	9913	mourning_temple_pillar_light_up_green_4	quests/quest_mourningsendpartii	configs/mend2.loc	medium	mourning_ stem; temple of light cave
-loc	9914	mourning_temple_pillar_light_up_green_3	quests/quest_mourningsendpartii	configs/mend2.loc	medium	mourning_ stem; temple of light cave
-loc	9915	mourning_temple_pillar_light_up_green_2	quests/quest_mourningsendpartii	configs/mend2.loc	medium	mourning_ stem; temple of light cave
-loc	9916	mourning_temple_pillar_light_up_green_1	quests/quest_mourningsendpartii	configs/mend2.loc	medium	mourning_ stem; temple of light cave
-loc	9917	mourning_temple_pillar_light_up_green	quests/quest_mourningsendpartii	configs/mend2.loc	medium	mourning_ stem; temple of light cave
-loc	9928	mourning_temple_pillar_light_up_magenta_4	quests/quest_mourningsendpartii	configs/mend2.loc	medium	mourning_ stem; temple of light cave
-loc	9929	mourning_temple_pillar_light_up_magenta_3	quests/quest_mourningsendpartii	configs/mend2.loc	medium	mourning_ stem; temple of light cave
-loc	9930	mourning_temple_pillar_light_up_magenta_2	quests/quest_mourningsendpartii	configs/mend2.loc	medium	mourning_ stem; temple of light cave
-loc	9931	mourning_temple_pillar_light_up_magenta_1	quests/quest_mourningsendpartii	configs/mend2.loc	medium	mourning_ stem; temple of light cave
-loc	9932	mourning_temple_pillar_light_up_magenta	quests/quest_mourningsendpartii	configs/mend2.loc	medium	mourning_ stem; temple of light cave
-loc	9903	mourning_temple_pillar_light_up_red_4	quests/quest_mourningsendpartii	configs/mend2.loc	medium	mourning_ stem; temple of light cave
-loc	9904	mourning_temple_pillar_light_up_red_3	quests/quest_mourningsendpartii	configs/mend2.loc	medium	mourning_ stem; temple of light cave
-loc	9905	mourning_temple_pillar_light_up_red_2	quests/quest_mourningsendpartii	configs/mend2.loc	medium	mourning_ stem; temple of light cave
-loc	9906	mourning_temple_pillar_light_up_red_1	quests/quest_mourningsendpartii	configs/mend2.loc	medium	mourning_ stem; temple of light cave
-loc	9907	mourning_temple_pillar_light_up_red	quests/quest_mourningsendpartii	configs/mend2.loc	medium	mourning_ stem; temple of light cave
-loc	9898	mourning_temple_pillar_light_up_white_4	quests/quest_mourningsendpartii	configs/mend2.loc	medium	mourning_ stem; temple of light cave
-loc	9899	mourning_temple_pillar_light_up_white_3	quests/quest_mourningsendpartii	configs/mend2.loc	medium	mourning_ stem; temple of light cave
-loc	9900	mourning_temple_pillar_light_up_white_2	quests/quest_mourningsendpartii	configs/mend2.loc	medium	mourning_ stem; temple of light cave
-loc	9901	mourning_temple_pillar_light_up_white_1	quests/quest_mourningsendpartii	configs/mend2.loc	medium	mourning_ stem; temple of light cave
-loc	9902	mourning_temple_pillar_light_up_white	quests/quest_mourningsendpartii	configs/mend2.loc	medium	mourning_ stem; temple of light cave
-loc	9908	mourning_temple_pillar_light_up_yellow_4	quests/quest_mourningsendpartii	configs/mend2.loc	medium	mourning_ stem; temple of light cave
-loc	9909	mourning_temple_pillar_light_up_yellow_3	quests/quest_mourningsendpartii	configs/mend2.loc	medium	mourning_ stem; temple of light cave
-loc	9910	mourning_temple_pillar_light_up_yellow_2	quests/quest_mourningsendpartii	configs/mend2.loc	medium	mourning_ stem; temple of light cave
-loc	9911	mourning_temple_pillar_light_up_yellow_1	quests/quest_mourningsendpartii	configs/mend2.loc	medium	mourning_ stem; temple of light cave
-loc	9912	mourning_temple_pillar_light_up_yellow	quests/quest_mourningsendpartii	configs/mend2.loc	medium	mourning_ stem; temple of light cave
-loc	10021	mourning_temple_pillar_middle	quests/quest_mourningsendpartii	configs/mend2.loc	medium	mourning_ stem; temple of light cave
-loc	9981	mourning_temple_pillar_of_light	quests/quest_mourningsendpartii	configs/mend2.loc	medium	mourning_ stem; temple of light cave
-loc	9982	mourning_temple_pillar_of_light4	quests/quest_mourningsendpartii	configs/mend2.loc	medium	mourning_ stem; temple of light cave
-loc	9983	mourning_temple_pillar_of_light3	quests/quest_mourningsendpartii	configs/mend2.loc	medium	mourning_ stem; temple of light cave
-loc	9984	mourning_temple_pillar_of_light2	quests/quest_mourningsendpartii	configs/mend2.loc	medium	mourning_ stem; temple of light cave
-loc	9985	mourning_temple_pillar_of_light1	quests/quest_mourningsendpartii	configs/mend2.loc	medium	mourning_ stem; temple of light cave
-loc	9986	mourning_temple_pillar_of_light_up	quests/quest_mourningsendpartii	configs/mend2.loc	medium	mourning_ stem; temple of light cave
-npc	4096	death_archer1	quests/quest_death	configs/death_combat.npc	high	LostCity quest_death.npc; death_archer stem
-loc	10022	mourning_temple_pillar_top	quests/quest_mourningsendpartii	configs/mend2.loc	medium	mourning_ stem; temple of light cave
-loc	10000	mourning_temple_wall_m	quests/quest_mourningsendpartii	configs/mend2.loc	medium	mourning_ stem; temple of light cave
-loc	10024	mourning_temple_wall	quests/quest_mourningsendpartii	configs/mend2.loc	medium	mourning_ stem; temple of light cave
-loc	9993	mourning_temple_wall_a	quests/quest_mourningsendpartii	configs/mend2.loc	medium	mourning_ stem; temple of light cave
-loc	9994	mourning_temple_wall_c	quests/quest_mourningsendpartii	configs/mend2.loc	medium	mourning_ stem; temple of light cave
-loc	10027	mourning_temple_wall_damaged	quests/quest_mourningsendpartii	configs/mend2.loc	medium	mourning_ stem; temple of light cave
-loc	9995	mourning_temple_wall_e	quests/quest_mourningsendpartii	configs/mend2.loc	medium	mourning_ stem; temple of light cave
-loc	10023	mourning_temple_wall_hole	quests/quest_mourningsendpartii	configs/mend2.loc	medium	mourning_ stem; temple of light cave
-obj	3393	splitbark_greaves	skill_crafting	configs/fabric_armour/fabric_armour.obj	medium	fabric_splitbark crafting dbrow
-loc	9996	mourning_temple_wall_k	quests/quest_mourningsendpartii	configs/mend2.loc	medium	mourning_ stem; temple of light cave
-loc	9997	mourning_temple_wall_p	quests/quest_mourningsendpartii	configs/mend2.loc	medium	mourning_ stem; temple of light cave
-loc	9998	mourning_temple_wall_r	quests/quest_mourningsendpartii	configs/mend2.loc	medium	mourning_ stem; temple of light cave
-loc	10032	mourning_temple_wall_support	quests/quest_mourningsendpartii	configs/mend2.loc	medium	mourning_ stem; temple of light cave
-loc	9999	mourning_temple_wall_t	quests/quest_mourningsendpartii	configs/mend2.loc	medium	mourning_ stem; temple of light cave
-loc	10025	mourning_temple_wall_tablet	quests/quest_mourningsendpartii	configs/mend2.loc	medium	mourning_ stem; temple of light cave
-loc	10026	mourning_temple_wall_top	quests/quest_mourningsendpartii	configs/mend2.loc	medium	mourning_ stem; temple of light cave
-loc	10001	mourning_temple_wall_w	quests/quest_mourningsendpartii	configs/mend2.loc	medium	mourning_ stem; temple of light cave
-loc	10037	mourning_temple_way_bit	quests/quest_mourningsendpartii	configs/mend2.loc	medium	mourning_ stem; temple of light cave
-loc	10039	mourning_temple_way_bitmulti	quests/quest_mourningsendpartii	configs/mend2.loc	medium	mourning_ stem; temple of light cave
-loc	7045	mourning_track_curve_a	quests/quest_mourningsendpartii	configs/mend2.loc	medium	mourning_ stem; temple of light cave
-loc	7046	mourning_track_curve_b	quests/quest_mourningsendpartii	configs/mend2.loc	medium	mourning_ stem; temple of light cave
-loc	7047	mourning_track_curve_c	quests/quest_mourningsendpartii	configs/mend2.loc	medium	mourning_ stem; temple of light cave
-loc	7048	mourning_track_curve_d	quests/quest_mourningsendpartii	configs/mend2.loc	medium	mourning_ stem; temple of light cave
-loc	8836	mourning_track_points_a_mirrored	quests/quest_mourningsendpartii	configs/mend2.loc	medium	mourning_ stem; temple of light cave
-loc	8837	mourning_track_points_b_mirrored	quests/quest_mourningsendpartii	configs/mend2.loc	medium	mourning_ stem; temple of light cave
-loc	8838	mourning_track_points_c_mirrored	quests/quest_mourningsendpartii	configs/mend2.loc	medium	mourning_ stem; temple of light cave
-loc	8839	mourning_track_points_d_mirrored	quests/quest_mourningsendpartii	configs/mend2.loc	medium	mourning_ stem; temple of light cave
-loc	6210	mourning_trackstraight_gdecor	quests/quest_mourningsendpartii	configs/mend2.loc	medium	mourning_ stem; temple of light cave
-loc	170	muddy_chestclosed	areas/area_wilderness	configs/wilderness.loc	medium	scripts areas/wilderness; placed Wilderness
+loc	10003	mourning_temple_light_door_left	quests/quest_mourningsendpartii	mend2.loc	medium	mourning_ stem; temple of light cave
+loc	10011	mourning_temple_light_door_l_blue	quests/quest_mourningsendpartii	mend2.loc	medium	mourning_ stem; temple of light cave
+loc	10009	mourning_temple_light_door_l_green	quests/quest_mourningsendpartii	mend2.loc	medium	mourning_ stem; temple of light cave
+loc	10007	mourning_temple_light_door_l_orange	quests/quest_mourningsendpartii	mend2.loc	medium	mourning_ stem; temple of light cave
+loc	10013	mourning_temple_light_door_l_purple	quests/quest_mourningsendpartii	mend2.loc	medium	mourning_ stem; temple of light cave
+loc	10005	mourning_temple_light_door_l_red	quests/quest_mourningsendpartii	mend2.loc	medium	mourning_ stem; temple of light cave
+loc	10010	mourning_temple_light_door_r_blue	quests/quest_mourningsendpartii	mend2.loc	medium	mourning_ stem; temple of light cave
+loc	10008	mourning_temple_light_door_r_green	quests/quest_mourningsendpartii	mend2.loc	medium	mourning_ stem; temple of light cave
+loc	10006	mourning_temple_light_door_r_orange	quests/quest_mourningsendpartii	mend2.loc	medium	mourning_ stem; temple of light cave
+loc	10012	mourning_temple_light_door_r_purple	quests/quest_mourningsendpartii	mend2.loc	medium	mourning_ stem; temple of light cave
+loc	10004	mourning_temple_light_door_r_red	quests/quest_mourningsendpartii	mend2.loc	medium	mourning_ stem; temple of light cave
+loc	9748	mourning_temple_light_wall_collector	quests/quest_mourningsendpartii	mend2.loc	medium	mourning_ stem; temple of light cave
+loc	9752	mourning_temple_obsidian_crystal_new	quests/quest_mourningsendpartii	mend2.loc	medium	mourning_ stem; temple of light cave
+loc	9957	mourning_temple_pillar_2_10	quests/quest_mourningsendpartii	mend2.loc	medium	mourning_ stem; temple of light cave
+loc	9962	mourning_temple_pillar_3_2	quests/quest_mourningsendpartii	mend2.loc	medium	mourning_ stem; temple of light cave
+loc	10019	mourning_temple_pillar	quests/quest_mourningsendpartii	mend2.loc	medium	mourning_ stem; temple of light cave
+loc	9973	mourning_temple_pillar_3_a	quests/quest_mourningsendpartii	mend2.loc	medium	mourning_ stem; temple of light cave
+loc	10020	mourning_temple_pillar_base	quests/quest_mourningsendpartii	mend2.loc	medium	mourning_ stem; temple of light cave
+loc	9933	mourning_temple_pillar_light_4	quests/quest_mourningsendpartii	mend2.loc	medium	mourning_ stem; temple of light cave
+loc	9934	mourning_temple_pillar_light_3	quests/quest_mourningsendpartii	mend2.loc	medium	mourning_ stem; temple of light cave
+loc	9935	mourning_temple_pillar_light_2	quests/quest_mourningsendpartii	mend2.loc	medium	mourning_ stem; temple of light cave
+loc	9936	mourning_temple_pillar_light_1	quests/quest_mourningsendpartii	mend2.loc	medium	mourning_ stem; temple of light cave
+loc	9923	mourning_temple_pillar_light_up_blue_4	quests/quest_mourningsendpartii	mend2.loc	medium	mourning_ stem; temple of light cave
+loc	9924	mourning_temple_pillar_light_up_blue_3	quests/quest_mourningsendpartii	mend2.loc	medium	mourning_ stem; temple of light cave
+loc	9925	mourning_temple_pillar_light_up_blue_2	quests/quest_mourningsendpartii	mend2.loc	medium	mourning_ stem; temple of light cave
+loc	9926	mourning_temple_pillar_light_up_blue_1	quests/quest_mourningsendpartii	mend2.loc	medium	mourning_ stem; temple of light cave
+loc	9927	mourning_temple_pillar_light_up_blue	quests/quest_mourningsendpartii	mend2.loc	medium	mourning_ stem; temple of light cave
+loc	9918	mourning_temple_pillar_light_up_cyan_4	quests/quest_mourningsendpartii	mend2.loc	medium	mourning_ stem; temple of light cave
+loc	9919	mourning_temple_pillar_light_up_cyan_3	quests/quest_mourningsendpartii	mend2.loc	medium	mourning_ stem; temple of light cave
+loc	9920	mourning_temple_pillar_light_up_cyan_2	quests/quest_mourningsendpartii	mend2.loc	medium	mourning_ stem; temple of light cave
+loc	9921	mourning_temple_pillar_light_up_cyan_1	quests/quest_mourningsendpartii	mend2.loc	medium	mourning_ stem; temple of light cave
+loc	9922	mourning_temple_pillar_light_up_cyan	quests/quest_mourningsendpartii	mend2.loc	medium	mourning_ stem; temple of light cave
+loc	9913	mourning_temple_pillar_light_up_green_4	quests/quest_mourningsendpartii	mend2.loc	medium	mourning_ stem; temple of light cave
+loc	9914	mourning_temple_pillar_light_up_green_3	quests/quest_mourningsendpartii	mend2.loc	medium	mourning_ stem; temple of light cave
+loc	9915	mourning_temple_pillar_light_up_green_2	quests/quest_mourningsendpartii	mend2.loc	medium	mourning_ stem; temple of light cave
+loc	9916	mourning_temple_pillar_light_up_green_1	quests/quest_mourningsendpartii	mend2.loc	medium	mourning_ stem; temple of light cave
+loc	9917	mourning_temple_pillar_light_up_green	quests/quest_mourningsendpartii	mend2.loc	medium	mourning_ stem; temple of light cave
+loc	9928	mourning_temple_pillar_light_up_magenta_4	quests/quest_mourningsendpartii	mend2.loc	medium	mourning_ stem; temple of light cave
+loc	9929	mourning_temple_pillar_light_up_magenta_3	quests/quest_mourningsendpartii	mend2.loc	medium	mourning_ stem; temple of light cave
+loc	9930	mourning_temple_pillar_light_up_magenta_2	quests/quest_mourningsendpartii	mend2.loc	medium	mourning_ stem; temple of light cave
+loc	9931	mourning_temple_pillar_light_up_magenta_1	quests/quest_mourningsendpartii	mend2.loc	medium	mourning_ stem; temple of light cave
+loc	9932	mourning_temple_pillar_light_up_magenta	quests/quest_mourningsendpartii	mend2.loc	medium	mourning_ stem; temple of light cave
+loc	9903	mourning_temple_pillar_light_up_red_4	quests/quest_mourningsendpartii	mend2.loc	medium	mourning_ stem; temple of light cave
+loc	9904	mourning_temple_pillar_light_up_red_3	quests/quest_mourningsendpartii	mend2.loc	medium	mourning_ stem; temple of light cave
+loc	9905	mourning_temple_pillar_light_up_red_2	quests/quest_mourningsendpartii	mend2.loc	medium	mourning_ stem; temple of light cave
+loc	9906	mourning_temple_pillar_light_up_red_1	quests/quest_mourningsendpartii	mend2.loc	medium	mourning_ stem; temple of light cave
+loc	9907	mourning_temple_pillar_light_up_red	quests/quest_mourningsendpartii	mend2.loc	medium	mourning_ stem; temple of light cave
+loc	9898	mourning_temple_pillar_light_up_white_4	quests/quest_mourningsendpartii	mend2.loc	medium	mourning_ stem; temple of light cave
+loc	9899	mourning_temple_pillar_light_up_white_3	quests/quest_mourningsendpartii	mend2.loc	medium	mourning_ stem; temple of light cave
+loc	9900	mourning_temple_pillar_light_up_white_2	quests/quest_mourningsendpartii	mend2.loc	medium	mourning_ stem; temple of light cave
+loc	9901	mourning_temple_pillar_light_up_white_1	quests/quest_mourningsendpartii	mend2.loc	medium	mourning_ stem; temple of light cave
+loc	9902	mourning_temple_pillar_light_up_white	quests/quest_mourningsendpartii	mend2.loc	medium	mourning_ stem; temple of light cave
+loc	9908	mourning_temple_pillar_light_up_yellow_4	quests/quest_mourningsendpartii	mend2.loc	medium	mourning_ stem; temple of light cave
+loc	9909	mourning_temple_pillar_light_up_yellow_3	quests/quest_mourningsendpartii	mend2.loc	medium	mourning_ stem; temple of light cave
+loc	9910	mourning_temple_pillar_light_up_yellow_2	quests/quest_mourningsendpartii	mend2.loc	medium	mourning_ stem; temple of light cave
+loc	9911	mourning_temple_pillar_light_up_yellow_1	quests/quest_mourningsendpartii	mend2.loc	medium	mourning_ stem; temple of light cave
+loc	9912	mourning_temple_pillar_light_up_yellow	quests/quest_mourningsendpartii	mend2.loc	medium	mourning_ stem; temple of light cave
+loc	10021	mourning_temple_pillar_middle	quests/quest_mourningsendpartii	mend2.loc	medium	mourning_ stem; temple of light cave
+loc	9981	mourning_temple_pillar_of_light	quests/quest_mourningsendpartii	mend2.loc	medium	mourning_ stem; temple of light cave
+loc	9982	mourning_temple_pillar_of_light4	quests/quest_mourningsendpartii	mend2.loc	medium	mourning_ stem; temple of light cave
+loc	9983	mourning_temple_pillar_of_light3	quests/quest_mourningsendpartii	mend2.loc	medium	mourning_ stem; temple of light cave
+loc	9984	mourning_temple_pillar_of_light2	quests/quest_mourningsendpartii	mend2.loc	medium	mourning_ stem; temple of light cave
+loc	9985	mourning_temple_pillar_of_light1	quests/quest_mourningsendpartii	mend2.loc	medium	mourning_ stem; temple of light cave
+loc	9986	mourning_temple_pillar_of_light_up	quests/quest_mourningsendpartii	mend2.loc	medium	mourning_ stem; temple of light cave
+npc	4096	death_archer1	quests/quest_death	death_combat.npc	high	LostCity quest_death.npc; death_archer stem
+loc	10022	mourning_temple_pillar_top	quests/quest_mourningsendpartii	mend2.loc	medium	mourning_ stem; temple of light cave
+loc	10000	mourning_temple_wall_m	quests/quest_mourningsendpartii	mend2.loc	medium	mourning_ stem; temple of light cave
+loc	10024	mourning_temple_wall	quests/quest_mourningsendpartii	mend2.loc	medium	mourning_ stem; temple of light cave
+loc	9993	mourning_temple_wall_a	quests/quest_mourningsendpartii	mend2.loc	medium	mourning_ stem; temple of light cave
+loc	9994	mourning_temple_wall_c	quests/quest_mourningsendpartii	mend2.loc	medium	mourning_ stem; temple of light cave
+loc	10027	mourning_temple_wall_damaged	quests/quest_mourningsendpartii	mend2.loc	medium	mourning_ stem; temple of light cave
+loc	9995	mourning_temple_wall_e	quests/quest_mourningsendpartii	mend2.loc	medium	mourning_ stem; temple of light cave
+loc	10023	mourning_temple_wall_hole	quests/quest_mourningsendpartii	mend2.loc	medium	mourning_ stem; temple of light cave
+obj	3393	splitbark_greaves	skill_crafting	fabric_armour/fabric_armour.obj	medium	fabric_splitbark crafting dbrow
+loc	9996	mourning_temple_wall_k	quests/quest_mourningsendpartii	mend2.loc	medium	mourning_ stem; temple of light cave
+loc	9997	mourning_temple_wall_p	quests/quest_mourningsendpartii	mend2.loc	medium	mourning_ stem; temple of light cave
+loc	9998	mourning_temple_wall_r	quests/quest_mourningsendpartii	mend2.loc	medium	mourning_ stem; temple of light cave
+loc	10032	mourning_temple_wall_support	quests/quest_mourningsendpartii	mend2.loc	medium	mourning_ stem; temple of light cave
+loc	9999	mourning_temple_wall_t	quests/quest_mourningsendpartii	mend2.loc	medium	mourning_ stem; temple of light cave
+loc	10025	mourning_temple_wall_tablet	quests/quest_mourningsendpartii	mend2.loc	medium	mourning_ stem; temple of light cave
+loc	10026	mourning_temple_wall_top	quests/quest_mourningsendpartii	mend2.loc	medium	mourning_ stem; temple of light cave
+loc	10001	mourning_temple_wall_w	quests/quest_mourningsendpartii	mend2.loc	medium	mourning_ stem; temple of light cave
+loc	10037	mourning_temple_way_bit	quests/quest_mourningsendpartii	mend2.loc	medium	mourning_ stem; temple of light cave
+loc	10039	mourning_temple_way_bitmulti	quests/quest_mourningsendpartii	mend2.loc	medium	mourning_ stem; temple of light cave
+loc	7045	mourning_track_curve_a	quests/quest_mourningsendpartii	mend2.loc	medium	mourning_ stem; temple of light cave
+loc	7046	mourning_track_curve_b	quests/quest_mourningsendpartii	mend2.loc	medium	mourning_ stem; temple of light cave
+loc	7047	mourning_track_curve_c	quests/quest_mourningsendpartii	mend2.loc	medium	mourning_ stem; temple of light cave
+loc	7048	mourning_track_curve_d	quests/quest_mourningsendpartii	mend2.loc	medium	mourning_ stem; temple of light cave
+loc	8836	mourning_track_points_a_mirrored	quests/quest_mourningsendpartii	mend2.loc	medium	mourning_ stem; temple of light cave
+loc	8837	mourning_track_points_b_mirrored	quests/quest_mourningsendpartii	mend2.loc	medium	mourning_ stem; temple of light cave
+loc	8838	mourning_track_points_c_mirrored	quests/quest_mourningsendpartii	mend2.loc	medium	mourning_ stem; temple of light cave
+loc	8839	mourning_track_points_d_mirrored	quests/quest_mourningsendpartii	mend2.loc	medium	mourning_ stem; temple of light cave
+loc	6210	mourning_trackstraight_gdecor	quests/quest_mourningsendpartii	mend2.loc	medium	mourning_ stem; temple of light cave
+loc	170	muddy_chestclosed	areas/area_wilderness	wilderness.loc	medium	scripts areas/wilderness; placed Wilderness
 loc	10090	mudskipper_sign	stay	-	medium	one signpost; no area evidence
 loc	20985	mummy_update_ash_breakup_male	stay	-	medium	unplaced mummy variants
 loc	20986	mummy_update_ash_breakup_female	stay	-	medium	unplaced mummy variants
-loc	25681	murder_qip_bed	quests/quest_murder	configs/quest_murder.loc	high	murder_qip stem; placed Seers manor
-loc	26127	murder_qip_bust_01	quests/quest_murder	configs/quest_murder.loc	high	murder_qip stem; placed Seers manor
-loc	26128	murder_qip_bust_02	quests/quest_murder	configs/quest_murder.loc	high	murder_qip stem; placed Seers manor
-loc	26129	murder_qip_bust_03	quests/quest_murder	configs/quest_murder.loc	high	murder_qip stem; placed Seers manor
-loc	25685	murder_qip_chest	quests/quest_murder	configs/quest_murder.loc	high	murder_qip stem; placed Seers manor
-loc	25671	murder_qip_contest_fence	quests/quest_murder	configs/quest_murder.loc	high	murder_qip stem; placed Seers manor
-loc	25674	murder_qip_contest_fence_endl	quests/quest_murder	configs/quest_murder.loc	high	murder_qip stem; placed Seers manor
-loc	25673	murder_qip_contest_fence_endr	quests/quest_murder	configs/quest_murder.loc	high	murder_qip stem; placed Seers manor
-loc	25672	murder_qip_contest_fence_post	quests/quest_murder	configs/quest_murder.loc	high	murder_qip stem; placed Seers manor
-loc	26134	murder_qip_drystonewall	quests/quest_murder	configs/quest_murder.loc	high	murder_qip stem; placed Seers manor
-loc	26135	murder_qip_drystonewall_end	quests/quest_murder	configs/quest_murder.loc	high	murder_qip stem; placed Seers manor
-loc	26136	murder_qip_drystonewall_end_mirror	quests/quest_murder	configs/quest_murder.loc	high	murder_qip stem; placed Seers manor
-loc	26052	murder_qip_floor_thickness_straight	quests/quest_murder	configs/quest_murder.loc	high	murder_qip stem; placed Seers manor
-loc	26137	murder_qip_flypaper	quests/quest_murder	configs/quest_murder.loc	high	murder_qip stem; placed Seers manor
-loc	25675	murder_qip_foodtrough	quests/quest_murder	configs/quest_murder.loc	high	murder_qip stem; placed Seers manor
-loc	25677	murder_qip_gardenfencing	quests/quest_murder	configs/quest_murder.loc	high	murder_qip stem; placed Seers manor
-loc	26140	murder_qip_gramaphone	quests/quest_murder	configs/quest_murder.loc	high	murder_qip stem; placed Seers manor
-loc	26142	murder_qip_poker_table	quests/quest_murder	configs/quest_murder.loc	high	murder_qip stem; placed Seers manor
-loc	25676	murder_qip_posh_bench	quests/quest_murder	configs/quest_murder.loc	high	murder_qip stem; placed Seers manor
-loc	25678	murder_qip_rugcorner	quests/quest_murder	configs/quest_murder.loc	high	murder_qip stem; placed Seers manor
-loc	25680	murder_qip_rugmiddle	quests/quest_murder	configs/quest_murder.loc	high	murder_qip stem; placed Seers manor
-loc	25679	murder_qip_rugside	quests/quest_murder	configs/quest_murder.loc	high	murder_qip stem; placed Seers manor
-loc	26141	murder_qip_tea_pot_drawers	quests/quest_murder	configs/quest_murder.loc	high	murder_qip stem; placed Seers manor
-loc	1000	museumbarriers	general	configs/museumbarriers.loc	medium	barriers placed in several areas
-loc	1001	museumbarriers_withsign1	general	configs/museumbarriers.loc	medium	barriers placed in several areas
-loc	1163	mushroom	general	configs/mushroom.loc	medium	mushroom scenery in many areas
-loc	1165	mushroom2	general	configs/mushroom.loc	medium	mushroom scenery in many areas
-loc	1167	mushroom2_dark	general	configs/mushroom.loc	medium	mushroom scenery in many areas
-loc	1169	mushroom2_large	general	configs/mushroom.loc	medium	mushroom scenery in many areas
-loc	1164	mushroom_dark	general	configs/mushroom.loc	medium	mushroom scenery in many areas
-loc	4055	mushroom_massive1	general	configs/mushroom.loc	medium	mushroom scenery in many areas
-loc	4056	mushroom_massive2	general	configs/mushroom.loc	medium	mushroom scenery in many areas
-loc	4057	mushroom_massive3	general	configs/mushroom.loc	medium	mushroom scenery in many areas
-loc	14446	mushrooms_cold_top	general	configs/mushroom.loc	medium	mushroom scenery in many areas
-loc	14447	mushrooms_cold_top_large	general	configs/mushroom.loc	medium	mushroom scenery in many areas
-loc	14448	mushrooms_long	general	configs/mushroom.loc	medium	mushroom scenery in many areas
-loc	14449	mushrooms_long_large	general	configs/mushroom.loc	medium	mushroom scenery in many areas
-loc	14444	mushrooms_splitter	general	configs/mushroom.loc	medium	mushroom scenery in many areas
-loc	14445	mushrooms_splitter_large	general	configs/mushroom.loc	medium	mushroom scenery in many areas
-loc	14443	mushrooms_tall_cluster	general	configs/mushroom.loc	medium	mushroom scenery in many areas
-loc	46901	muspah_scoreboard_multi	bosses/boss_muspah	configs/muspah.loc	high	muspah_ stem; boss spikes
-loc	46695	muspah_spike	bosses/boss_muspah	configs/muspah.loc	high	muspah_ stem; boss spikes
-loc	46697	muspah_spike_follow	bosses/boss_muspah	configs/muspah.loc	high	muspah_ stem; boss spikes
-loc	46694	muspah_spike_post	bosses/boss_muspah	configs/muspah.loc	high	muspah_ stem; boss spikes
-loc	46693	muspah_spike_pre	bosses/boss_muspah	configs/muspah.loc	high	muspah_ stem; boss spikes
-loc	46696	muspah_spike_surrounded	bosses/boss_muspah	configs/muspah.loc	high	muspah_ stem; boss spikes
-loc	46841	my2arm_bed	quests/quest_makingfriendswithmyarm	configs/makingfriendswithmyarm.loc	high	ruling my2arm_ stem
-loc	33323	my2arm_bones1	quests/quest_makingfriendswithmyarm	configs/makingfriendswithmyarm.loc	high	ruling my2arm_ stem
-loc	33324	my2arm_bones2	quests/quest_makingfriendswithmyarm	configs/makingfriendswithmyarm.loc	high	ruling my2arm_ stem
-loc	33325	my2arm_bones3	quests/quest_makingfriendswithmyarm	configs/makingfriendswithmyarm.loc	high	ruling my2arm_ stem
-loc	33326	my2arm_bones4	quests/quest_makingfriendswithmyarm	configs/makingfriendswithmyarm.loc	high	ruling my2arm_ stem
-loc	33201	my2arm_boulder	quests/quest_makingfriendswithmyarm	configs/makingfriendswithmyarm.loc	high	ruling my2arm_ stem
-loc	33208	my2arm_butterfly	quests/quest_makingfriendswithmyarm	configs/makingfriendswithmyarm.loc	high	ruling my2arm_ stem
-loc	33247	my2arm_cave_exit_blocked	quests/quest_makingfriendswithmyarm	configs/makingfriendswithmyarm.loc	high	ruling my2arm_ stem
-npc	3139	godwars_pyrefiend_1	areas/area_godwars	configs/godwars.npc	high	placed godwars high; real data
-loc	33246	my2arm_cave_exit_unblocked	quests/quest_makingfriendswithmyarm	configs/makingfriendswithmyarm.loc	high	ruling my2arm_ stem
-loc	46824	my2arm_cave_fence	quests/quest_makingfriendswithmyarm	configs/makingfriendswithmyarm.loc	high	ruling my2arm_ stem
-loc	33248	my2arm_cave_ramp_a	quests/quest_makingfriendswithmyarm	configs/makingfriendswithmyarm.loc	high	ruling my2arm_ stem
-loc	33249	my2arm_cave_ramp_b	quests/quest_makingfriendswithmyarm	configs/makingfriendswithmyarm.loc	high	ruling my2arm_ stem
-loc	33250	my2arm_cave_ramp_c	quests/quest_makingfriendswithmyarm	configs/makingfriendswithmyarm.loc	high	ruling my2arm_ stem
-loc	33251	my2arm_cave_ramp_d	quests/quest_makingfriendswithmyarm	configs/makingfriendswithmyarm.loc	high	ruling my2arm_ stem
-loc	46821	my2arm_cave_rocks01	quests/quest_makingfriendswithmyarm	configs/makingfriendswithmyarm.loc	high	ruling my2arm_ stem
-loc	46822	my2arm_cave_rocks02	quests/quest_makingfriendswithmyarm	configs/makingfriendswithmyarm.loc	high	ruling my2arm_ stem
-loc	46823	my2arm_cave_rocks03	quests/quest_makingfriendswithmyarm	configs/makingfriendswithmyarm.loc	high	ruling my2arm_ stem
-loc	46818	my2arm_cave_rocks_small_01	quests/quest_makingfriendswithmyarm	configs/makingfriendswithmyarm.loc	high	ruling my2arm_ stem
-loc	46819	my2arm_cave_rocks_small_02	quests/quest_makingfriendswithmyarm	configs/makingfriendswithmyarm.loc	high	ruling my2arm_ stem
-loc	46820	my2arm_cave_rocks_small_03	quests/quest_makingfriendswithmyarm	configs/makingfriendswithmyarm.loc	high	ruling my2arm_ stem
-loc	8450	maple_tree_diseased_5	skill_farming	configs/farming.loc	high	farming patch product; patch refs
-loc	33238	my2arm_cave_waterline	quests/quest_makingfriendswithmyarm	configs/makingfriendswithmyarm.loc	high	ruling my2arm_ stem
-loc	33239	my2arm_cave_waterline_2ops	quests/quest_makingfriendswithmyarm	configs/makingfriendswithmyarm.loc	high	ruling my2arm_ stem
-loc	33331	my2arm_cave_waterline_forhint	quests/quest_makingfriendswithmyarm	configs/makingfriendswithmyarm.loc	high	ruling my2arm_ stem
-loc	33186	my2arm_cliff_shortcut_3_norope	quests/quest_makingfriendswithmyarm	configs/makingfriendswithmyarm.loc	high	ruling my2arm_ stem
-loc	33189	my2arm_cliff_shortcut_3_ropetrail_invis	quests/quest_makingfriendswithmyarm	configs/makingfriendswithmyarm.loc	high	ruling my2arm_ stem
-loc	33193	my2arm_cliffbottom_caveentrance_blocked	quests/quest_makingfriendswithmyarm	configs/makingfriendswithmyarm.loc	high	ruling my2arm_ stem
-loc	33194	my2arm_cliffbottom_caveentrance_clear	quests/quest_makingfriendswithmyarm	configs/makingfriendswithmyarm.loc	high	ruling my2arm_ stem
-loc	33264	my2arm_coffin_built	quests/quest_makingfriendswithmyarm	configs/makingfriendswithmyarm.loc	high	ruling my2arm_ stem
-loc	33263	my2arm_coffin_hotspot	quests/quest_makingfriendswithmyarm	configs/makingfriendswithmyarm.loc	high	ruling my2arm_ stem
-loc	33265	my2arm_coffin_occupied	quests/quest_makingfriendswithmyarm	configs/makingfriendswithmyarm.loc	high	ruling my2arm_ stem
-loc	33252	my2arm_danger_sign	quests/quest_makingfriendswithmyarm	configs/makingfriendswithmyarm.loc	high	ruling my2arm_ stem
-loc	33260	my2arm_door_open	quests/quest_makingfriendswithmyarm	configs/makingfriendswithmyarm.loc	high	ruling my2arm_ stem
-loc	33204	my2arm_driftwood	quests/quest_makingfriendswithmyarm	configs/makingfriendswithmyarm.loc	high	ruling my2arm_ stem
-loc	33322	my2arm_fire_dehumidification	quests/quest_makingfriendswithmyarm	configs/makingfriendswithmyarm.loc	high	ruling my2arm_ stem
-loc	33320	my2arm_fire_eternallight	quests/quest_makingfriendswithmyarm	configs/makingfriendswithmyarm.loc	high	ruling my2arm_ stem
-loc	33339	my2arm_fire_pit_ghasts	quests/quest_makingfriendswithmyarm	configs/makingfriendswithmyarm.loc	high	ruling my2arm_ stem
-loc	33335	my2arm_fire_pit_gwd	quests/quest_makingfriendswithmyarm	configs/makingfriendswithmyarm.loc	high	ruling my2arm_ stem
-loc	33338	my2arm_fire_pit_horrors	quests/quest_makingfriendswithmyarm	configs/makingfriendswithmyarm.loc	high	ruling my2arm_ stem
-loc	33337	my2arm_fire_pit_lumb	quests/quest_makingfriendswithmyarm	configs/makingfriendswithmyarm.loc	high	ruling my2arm_ stem
-loc	33336	my2arm_fire_pit_mole	quests/quest_makingfriendswithmyarm	configs/makingfriendswithmyarm.loc	high	ruling my2arm_ stem
-loc	33333	my2arm_fire_throne_room	quests/quest_makingfriendswithmyarm	configs/makingfriendswithmyarm.loc	high	ruling my2arm_ stem
-loc	33321	my2arm_fire_unseasonalwarmth	quests/quest_makingfriendswithmyarm	configs/makingfriendswithmyarm.loc	high	ruling my2arm_ stem
-loc	33266	my2arm_fortress_castlewall_bottom	quests/quest_makingfriendswithmyarm	configs/makingfriendswithmyarm.loc	high	ruling my2arm_ stem
-loc	33267	my2arm_fortress_castlewall_bottom_mirror	quests/quest_makingfriendswithmyarm	configs/makingfriendswithmyarm.loc	high	ruling my2arm_ stem
-loc	33273	my2arm_fortress_castlewall_top	quests/quest_makingfriendswithmyarm	configs/makingfriendswithmyarm.loc	high	ruling my2arm_ stem
-loc	33293	my2arm_fortress_floor_clean	quests/quest_makingfriendswithmyarm	configs/makingfriendswithmyarm.loc	high	ruling my2arm_ stem
-loc	33307	my2arm_fortress_mystery_shrine	quests/quest_makingfriendswithmyarm	configs/makingfriendswithmyarm.loc	high	ruling my2arm_ stem
-loc	33291	my2arm_fortress_stairs_bottom_side_short	quests/quest_makingfriendswithmyarm	configs/makingfriendswithmyarm.loc	high	ruling my2arm_ stem
-loc	33292	my2arm_fortress_stairs_bottom_side_short_mirror	quests/quest_makingfriendswithmyarm	configs/makingfriendswithmyarm.loc	high	ruling my2arm_ stem
-loc	33285	my2arm_fortress_stairs_main	quests/quest_makingfriendswithmyarm	configs/makingfriendswithmyarm.loc	high	ruling my2arm_ stem
-loc	33286	my2arm_fortress_stairs_main_mirror	quests/quest_makingfriendswithmyarm	configs/makingfriendswithmyarm.loc	high	ruling my2arm_ stem
-loc	33294	my2arm_fortress_stairs_top_large	quests/quest_makingfriendswithmyarm	configs/makingfriendswithmyarm.loc	high	ruling my2arm_ stem
-loc	33287	my2arm_fortress_stairs_top_longside	quests/quest_makingfriendswithmyarm	configs/makingfriendswithmyarm.loc	high	ruling my2arm_ stem
-loc	33288	my2arm_fortress_stairs_top_longside_mirror	quests/quest_makingfriendswithmyarm	configs/makingfriendswithmyarm.loc	high	ruling my2arm_ stem
-loc	33289	my2arm_fortress_stairs_top_shortside	quests/quest_makingfriendswithmyarm	configs/makingfriendswithmyarm.loc	high	ruling my2arm_ stem
-loc	33290	my2arm_fortress_stairs_top_shortside_mirror	quests/quest_makingfriendswithmyarm	configs/makingfriendswithmyarm.loc	high	ruling my2arm_ stem
-loc	33295	my2arm_fortress_stairs_top_small	quests/quest_makingfriendswithmyarm	configs/makingfriendswithmyarm.loc	high	ruling my2arm_ stem
-loc	33284	my2arm_fortress_wall_bottom_bridge_middle	quests/quest_makingfriendswithmyarm	configs/makingfriendswithmyarm.loc	high	ruling my2arm_ stem
-loc	33278	my2arm_fortress_wall_bottom_bridge_side	quests/quest_makingfriendswithmyarm	configs/makingfriendswithmyarm.loc	high	ruling my2arm_ stem
-loc	33279	my2arm_fortress_wall_bottom_bridge_side_mirror	quests/quest_makingfriendswithmyarm	configs/makingfriendswithmyarm.loc	high	ruling my2arm_ stem
-loc	33268	my2arm_fortress_wall_bottom_door	quests/quest_makingfriendswithmyarm	configs/makingfriendswithmyarm.loc	high	ruling my2arm_ stem
-loc	33271	my2arm_fortress_wall_bottom_grooved	quests/quest_makingfriendswithmyarm	configs/makingfriendswithmyarm.loc	high	ruling my2arm_ stem
-loc	33272	my2arm_fortress_wall_bottom_grooved_mirror	quests/quest_makingfriendswithmyarm	configs/makingfriendswithmyarm.loc	high	ruling my2arm_ stem
-loc	33276	my2arm_fortress_wall_bottom_inside_corner	quests/quest_makingfriendswithmyarm	configs/makingfriendswithmyarm.loc	high	ruling my2arm_ stem
-loc	33274	my2arm_fortress_wall_bottom_outside_corner	quests/quest_makingfriendswithmyarm	configs/makingfriendswithmyarm.loc	high	ruling my2arm_ stem
-loc	33269	my2arm_fortress_wall_bottom_window	quests/quest_makingfriendswithmyarm	configs/makingfriendswithmyarm.loc	high	ruling my2arm_ stem
-loc	33270	my2arm_fortress_wall_bottom_window_mirror	quests/quest_makingfriendswithmyarm	configs/makingfriendswithmyarm.loc	high	ruling my2arm_ stem
-loc	33306	my2arm_fortress_wall_roof_channel	quests/quest_makingfriendswithmyarm	configs/makingfriendswithmyarm.loc	high	ruling my2arm_ stem
-loc	33303	my2arm_fortress_wall_roof_corner	quests/quest_makingfriendswithmyarm	configs/makingfriendswithmyarm.loc	high	ruling my2arm_ stem
-loc	33305	my2arm_fortress_wall_roof_corner_channel	quests/quest_makingfriendswithmyarm	configs/makingfriendswithmyarm.loc	high	ruling my2arm_ stem
-loc	33302	my2arm_fortress_wall_roof_straight	quests/quest_makingfriendswithmyarm	configs/makingfriendswithmyarm.loc	high	ruling my2arm_ stem
-loc	33304	my2arm_fortress_wall_roof_top_filler	quests/quest_makingfriendswithmyarm	configs/makingfriendswithmyarm.loc	high	ruling my2arm_ stem
-loc	33280	my2arm_fortress_wall_top_bridge_middle	quests/quest_makingfriendswithmyarm	configs/makingfriendswithmyarm.loc	high	ruling my2arm_ stem
-loc	33281	my2arm_fortress_wall_top_bridge_middle_mirror	quests/quest_makingfriendswithmyarm	configs/makingfriendswithmyarm.loc	high	ruling my2arm_ stem
-loc	33282	my2arm_fortress_wall_top_bridge_side	quests/quest_makingfriendswithmyarm	configs/makingfriendswithmyarm.loc	high	ruling my2arm_ stem
-loc	33283	my2arm_fortress_wall_top_bridge_side_mirror	quests/quest_makingfriendswithmyarm	configs/makingfriendswithmyarm.loc	high	ruling my2arm_ stem
-loc	33277	my2arm_fortress_wall_top_inside_corner	quests/quest_makingfriendswithmyarm	configs/makingfriendswithmyarm.loc	high	ruling my2arm_ stem
-loc	33275	my2arm_fortress_wall_top_outside_corner	quests/quest_makingfriendswithmyarm	configs/makingfriendswithmyarm.loc	high	ruling my2arm_ stem
-loc	33300	my2arm_fortress_wall_top_upper_door	quests/quest_makingfriendswithmyarm	configs/makingfriendswithmyarm.loc	high	ruling my2arm_ stem
-loc	33296	my2arm_fortress_wall_top_upper_straight	quests/quest_makingfriendswithmyarm	configs/makingfriendswithmyarm.loc	high	ruling my2arm_ stem
-loc	33299	my2arm_fortress_wall_top_upper_straight_blank	quests/quest_makingfriendswithmyarm	configs/makingfriendswithmyarm.loc	high	ruling my2arm_ stem
-loc	33297	my2arm_fortress_wall_top_upper_straight_lower_corner	quests/quest_makingfriendswithmyarm	configs/makingfriendswithmyarm.loc	high	ruling my2arm_ stem
-loc	33298	my2arm_fortress_wall_top_upper_straight_lower_corner_mirror	quests/quest_makingfriendswithmyarm	configs/makingfriendswithmyarm.loc	high	ruling my2arm_ stem
-loc	33301	my2arm_fortress_wall_top_upper_straight_window	quests/quest_makingfriendswithmyarm	configs/makingfriendswithmyarm.loc	high	ruling my2arm_ stem
-loc	33176	my2arm_herbpatch	quests/quest_makingfriendswithmyarm	configs/makingfriendswithmyarm.loc	high	ruling my2arm_ stem
-loc	33312	my2arm_herbpatch_access	quests/quest_makingfriendswithmyarm	configs/makingfriendswithmyarm.loc	high	ruling my2arm_ stem
-loc	33313	my2arm_herbpatch_fake	quests/quest_makingfriendswithmyarm	configs/makingfriendswithmyarm.loc	high	ruling my2arm_ stem
-loc	33314	my2arm_herbpatch_fake_empty	quests/quest_makingfriendswithmyarm	configs/makingfriendswithmyarm.loc	high	ruling my2arm_ stem
-loc	33316	my2arm_herbpatch_fake_growing	quests/quest_makingfriendswithmyarm	configs/makingfriendswithmyarm.loc	high	ruling my2arm_ stem
-loc	33315	my2arm_herbpatch_fake_seed	quests/quest_makingfriendswithmyarm	configs/makingfriendswithmyarm.loc	high	ruling my2arm_ stem
-loc	2596	reddoor	quests/quest_dragon	configs/quest_dragon.loc	high	LostCity quest_dragon name; script quest_dragon
-loc	33334	my2arm_herbpatch_fire	quests/quest_makingfriendswithmyarm	configs/makingfriendswithmyarm.loc	high	ruling my2arm_ stem
-loc	33319	my2arm_herbpatch_fire_special	quests/quest_makingfriendswithmyarm	configs/makingfriendswithmyarm.loc	high	ruling my2arm_ stem
-loc	33203	my2arm_icicle	quests/quest_makingfriendswithmyarm	configs/makingfriendswithmyarm.loc	high	ruling my2arm_ stem
-loc	33259	my2arm_mine_door	quests/quest_makingfriendswithmyarm	configs/makingfriendswithmyarm.loc	high	ruling my2arm_ stem
-obj	32460	cargo_crate_salamanders_ardougne	sailing	configs/cargo_crates_bas.obj	high	cargo crate family; port task refs
-loc	46825	my2arm_mine_wall	quests/quest_makingfriendswithmyarm	configs/makingfriendswithmyarm.loc	high	ruling my2arm_ stem
-loc	46840	my2arm_mine_wall_3wide	quests/quest_makingfriendswithmyarm	configs/makingfriendswithmyarm.loc	high	ruling my2arm_ stem
-loc	46905	my2arm_mine_wall_cave_exit_02	quests/quest_makingfriendswithmyarm	configs/makingfriendswithmyarm.loc	high	ruling my2arm_ stem
-loc	46826	my2arm_mine_wall_snowtop	quests/quest_makingfriendswithmyarm	configs/makingfriendswithmyarm.loc	high	ruling my2arm_ stem
-loc	46827	my2arm_mine_wall_snowtop_transition	quests/quest_makingfriendswithmyarm	configs/makingfriendswithmyarm.loc	high	ruling my2arm_ stem
-loc	46828	my2arm_mine_wall_snowtop_transition_mirror	quests/quest_makingfriendswithmyarm	configs/makingfriendswithmyarm.loc	high	ruling my2arm_ stem
-loc	46829	my2arm_mine_wall_top	quests/quest_makingfriendswithmyarm	configs/makingfriendswithmyarm.loc	high	ruling my2arm_ stem
-loc	46831	my2arm_mine_wall_top_blank	quests/quest_makingfriendswithmyarm	configs/makingfriendswithmyarm.loc	high	ruling my2arm_ stem
-loc	46834	my2arm_mine_wall_top_falloff_inside_corner	quests/quest_makingfriendswithmyarm	configs/makingfriendswithmyarm.loc	high	ruling my2arm_ stem
-loc	46835	my2arm_mine_wall_top_falloff_inside_corner_snow	quests/quest_makingfriendswithmyarm	configs/makingfriendswithmyarm.loc	high	ruling my2arm_ stem
-loc	46836	my2arm_mine_wall_top_falloff_outside_corner	quests/quest_makingfriendswithmyarm	configs/makingfriendswithmyarm.loc	high	ruling my2arm_ stem
-loc	46837	my2arm_mine_wall_top_falloff_outside_corner_snow	quests/quest_makingfriendswithmyarm	configs/makingfriendswithmyarm.loc	high	ruling my2arm_ stem
-loc	46832	my2arm_mine_wall_top_falloff_straight	quests/quest_makingfriendswithmyarm	configs/makingfriendswithmyarm.loc	high	ruling my2arm_ stem
-loc	46833	my2arm_mine_wall_top_falloff_straight_snow	quests/quest_makingfriendswithmyarm	configs/makingfriendswithmyarm.loc	high	ruling my2arm_ stem
-loc	46830	my2arm_mine_wall_top_snow01	quests/quest_makingfriendswithmyarm	configs/makingfriendswithmyarm.loc	high	ruling my2arm_ stem
+loc	25681	murder_qip_bed	quests/quest_murder	quest_murder.loc	high	murder_qip stem; placed Seers manor
+loc	26127	murder_qip_bust_01	quests/quest_murder	quest_murder.loc	high	murder_qip stem; placed Seers manor
+loc	26128	murder_qip_bust_02	quests/quest_murder	quest_murder.loc	high	murder_qip stem; placed Seers manor
+loc	26129	murder_qip_bust_03	quests/quest_murder	quest_murder.loc	high	murder_qip stem; placed Seers manor
+loc	25685	murder_qip_chest	quests/quest_murder	quest_murder.loc	high	murder_qip stem; placed Seers manor
+loc	25671	murder_qip_contest_fence	quests/quest_murder	quest_murder.loc	high	murder_qip stem; placed Seers manor
+loc	25674	murder_qip_contest_fence_endl	quests/quest_murder	quest_murder.loc	high	murder_qip stem; placed Seers manor
+loc	25673	murder_qip_contest_fence_endr	quests/quest_murder	quest_murder.loc	high	murder_qip stem; placed Seers manor
+loc	25672	murder_qip_contest_fence_post	quests/quest_murder	quest_murder.loc	high	murder_qip stem; placed Seers manor
+loc	26134	murder_qip_drystonewall	quests/quest_murder	quest_murder.loc	high	murder_qip stem; placed Seers manor
+loc	26135	murder_qip_drystonewall_end	quests/quest_murder	quest_murder.loc	high	murder_qip stem; placed Seers manor
+loc	26136	murder_qip_drystonewall_end_mirror	quests/quest_murder	quest_murder.loc	high	murder_qip stem; placed Seers manor
+loc	26052	murder_qip_floor_thickness_straight	quests/quest_murder	quest_murder.loc	high	murder_qip stem; placed Seers manor
+loc	26137	murder_qip_flypaper	quests/quest_murder	quest_murder.loc	high	murder_qip stem; placed Seers manor
+loc	25675	murder_qip_foodtrough	quests/quest_murder	quest_murder.loc	high	murder_qip stem; placed Seers manor
+loc	25677	murder_qip_gardenfencing	quests/quest_murder	quest_murder.loc	high	murder_qip stem; placed Seers manor
+loc	26140	murder_qip_gramaphone	quests/quest_murder	quest_murder.loc	high	murder_qip stem; placed Seers manor
+loc	26142	murder_qip_poker_table	quests/quest_murder	quest_murder.loc	high	murder_qip stem; placed Seers manor
+loc	25676	murder_qip_posh_bench	quests/quest_murder	quest_murder.loc	high	murder_qip stem; placed Seers manor
+loc	25678	murder_qip_rugcorner	quests/quest_murder	quest_murder.loc	high	murder_qip stem; placed Seers manor
+loc	25680	murder_qip_rugmiddle	quests/quest_murder	quest_murder.loc	high	murder_qip stem; placed Seers manor
+loc	25679	murder_qip_rugside	quests/quest_murder	quest_murder.loc	high	murder_qip stem; placed Seers manor
+loc	26141	murder_qip_tea_pot_drawers	quests/quest_murder	quest_murder.loc	high	murder_qip stem; placed Seers manor
+loc	1000	museumbarriers	general	museumbarriers.loc	medium	barriers placed in several areas
+loc	1001	museumbarriers_withsign1	general	museumbarriers.loc	medium	barriers placed in several areas
+loc	1163	mushroom	general	mushroom.loc	medium	mushroom scenery in many areas
+loc	1165	mushroom2	general	mushroom.loc	medium	mushroom scenery in many areas
+loc	1167	mushroom2_dark	general	mushroom.loc	medium	mushroom scenery in many areas
+loc	1169	mushroom2_large	general	mushroom.loc	medium	mushroom scenery in many areas
+loc	1164	mushroom_dark	general	mushroom.loc	medium	mushroom scenery in many areas
+loc	4055	mushroom_massive1	general	mushroom.loc	medium	mushroom scenery in many areas
+loc	4056	mushroom_massive2	general	mushroom.loc	medium	mushroom scenery in many areas
+loc	4057	mushroom_massive3	general	mushroom.loc	medium	mushroom scenery in many areas
+loc	14446	mushrooms_cold_top	general	mushroom.loc	medium	mushroom scenery in many areas
+loc	14447	mushrooms_cold_top_large	general	mushroom.loc	medium	mushroom scenery in many areas
+loc	14448	mushrooms_long	general	mushroom.loc	medium	mushroom scenery in many areas
+loc	14449	mushrooms_long_large	general	mushroom.loc	medium	mushroom scenery in many areas
+loc	14444	mushrooms_splitter	general	mushroom.loc	medium	mushroom scenery in many areas
+loc	14445	mushrooms_splitter_large	general	mushroom.loc	medium	mushroom scenery in many areas
+loc	14443	mushrooms_tall_cluster	general	mushroom.loc	medium	mushroom scenery in many areas
+loc	46901	muspah_scoreboard_multi	bosses/boss_muspah	muspah.loc	high	muspah_ stem; boss spikes
+loc	46695	muspah_spike	bosses/boss_muspah	muspah.loc	high	muspah_ stem; boss spikes
+loc	46697	muspah_spike_follow	bosses/boss_muspah	muspah.loc	high	muspah_ stem; boss spikes
+loc	46694	muspah_spike_post	bosses/boss_muspah	muspah.loc	high	muspah_ stem; boss spikes
+loc	46693	muspah_spike_pre	bosses/boss_muspah	muspah.loc	high	muspah_ stem; boss spikes
+loc	46696	muspah_spike_surrounded	bosses/boss_muspah	muspah.loc	high	muspah_ stem; boss spikes
+loc	46841	my2arm_bed	quests/quest_makingfriendswithmyarm	makingfriendswithmyarm.loc	high	ruling my2arm_ stem
+loc	33323	my2arm_bones1	quests/quest_makingfriendswithmyarm	makingfriendswithmyarm.loc	high	ruling my2arm_ stem
+loc	33324	my2arm_bones2	quests/quest_makingfriendswithmyarm	makingfriendswithmyarm.loc	high	ruling my2arm_ stem
+loc	33325	my2arm_bones3	quests/quest_makingfriendswithmyarm	makingfriendswithmyarm.loc	high	ruling my2arm_ stem
+loc	33326	my2arm_bones4	quests/quest_makingfriendswithmyarm	makingfriendswithmyarm.loc	high	ruling my2arm_ stem
+loc	33201	my2arm_boulder	quests/quest_makingfriendswithmyarm	makingfriendswithmyarm.loc	high	ruling my2arm_ stem
+loc	33208	my2arm_butterfly	quests/quest_makingfriendswithmyarm	makingfriendswithmyarm.loc	high	ruling my2arm_ stem
+loc	33247	my2arm_cave_exit_blocked	quests/quest_makingfriendswithmyarm	makingfriendswithmyarm.loc	high	ruling my2arm_ stem
+npc	3139	godwars_pyrefiend_1	areas/area_godwars	godwars.npc	high	placed godwars high; real data
+loc	33246	my2arm_cave_exit_unblocked	quests/quest_makingfriendswithmyarm	makingfriendswithmyarm.loc	high	ruling my2arm_ stem
+loc	46824	my2arm_cave_fence	quests/quest_makingfriendswithmyarm	makingfriendswithmyarm.loc	high	ruling my2arm_ stem
+loc	33248	my2arm_cave_ramp_a	quests/quest_makingfriendswithmyarm	makingfriendswithmyarm.loc	high	ruling my2arm_ stem
+loc	33249	my2arm_cave_ramp_b	quests/quest_makingfriendswithmyarm	makingfriendswithmyarm.loc	high	ruling my2arm_ stem
+loc	33250	my2arm_cave_ramp_c	quests/quest_makingfriendswithmyarm	makingfriendswithmyarm.loc	high	ruling my2arm_ stem
+loc	33251	my2arm_cave_ramp_d	quests/quest_makingfriendswithmyarm	makingfriendswithmyarm.loc	high	ruling my2arm_ stem
+loc	46821	my2arm_cave_rocks01	quests/quest_makingfriendswithmyarm	makingfriendswithmyarm.loc	high	ruling my2arm_ stem
+loc	46822	my2arm_cave_rocks02	quests/quest_makingfriendswithmyarm	makingfriendswithmyarm.loc	high	ruling my2arm_ stem
+loc	46823	my2arm_cave_rocks03	quests/quest_makingfriendswithmyarm	makingfriendswithmyarm.loc	high	ruling my2arm_ stem
+loc	46818	my2arm_cave_rocks_small_01	quests/quest_makingfriendswithmyarm	makingfriendswithmyarm.loc	high	ruling my2arm_ stem
+loc	46819	my2arm_cave_rocks_small_02	quests/quest_makingfriendswithmyarm	makingfriendswithmyarm.loc	high	ruling my2arm_ stem
+loc	46820	my2arm_cave_rocks_small_03	quests/quest_makingfriendswithmyarm	makingfriendswithmyarm.loc	high	ruling my2arm_ stem
+loc	8450	maple_tree_diseased_5	skill_farming	farming.loc	high	farming patch product; patch refs
+loc	33238	my2arm_cave_waterline	quests/quest_makingfriendswithmyarm	makingfriendswithmyarm.loc	high	ruling my2arm_ stem
+loc	33239	my2arm_cave_waterline_2ops	quests/quest_makingfriendswithmyarm	makingfriendswithmyarm.loc	high	ruling my2arm_ stem
+loc	33331	my2arm_cave_waterline_forhint	quests/quest_makingfriendswithmyarm	makingfriendswithmyarm.loc	high	ruling my2arm_ stem
+loc	33186	my2arm_cliff_shortcut_3_norope	quests/quest_makingfriendswithmyarm	makingfriendswithmyarm.loc	high	ruling my2arm_ stem
+loc	33189	my2arm_cliff_shortcut_3_ropetrail_invis	quests/quest_makingfriendswithmyarm	makingfriendswithmyarm.loc	high	ruling my2arm_ stem
+loc	33193	my2arm_cliffbottom_caveentrance_blocked	quests/quest_makingfriendswithmyarm	makingfriendswithmyarm.loc	high	ruling my2arm_ stem
+loc	33194	my2arm_cliffbottom_caveentrance_clear	quests/quest_makingfriendswithmyarm	makingfriendswithmyarm.loc	high	ruling my2arm_ stem
+loc	33264	my2arm_coffin_built	quests/quest_makingfriendswithmyarm	makingfriendswithmyarm.loc	high	ruling my2arm_ stem
+loc	33263	my2arm_coffin_hotspot	quests/quest_makingfriendswithmyarm	makingfriendswithmyarm.loc	high	ruling my2arm_ stem
+loc	33265	my2arm_coffin_occupied	quests/quest_makingfriendswithmyarm	makingfriendswithmyarm.loc	high	ruling my2arm_ stem
+loc	33252	my2arm_danger_sign	quests/quest_makingfriendswithmyarm	makingfriendswithmyarm.loc	high	ruling my2arm_ stem
+loc	33260	my2arm_door_open	quests/quest_makingfriendswithmyarm	makingfriendswithmyarm.loc	high	ruling my2arm_ stem
+loc	33204	my2arm_driftwood	quests/quest_makingfriendswithmyarm	makingfriendswithmyarm.loc	high	ruling my2arm_ stem
+loc	33322	my2arm_fire_dehumidification	quests/quest_makingfriendswithmyarm	makingfriendswithmyarm.loc	high	ruling my2arm_ stem
+loc	33320	my2arm_fire_eternallight	quests/quest_makingfriendswithmyarm	makingfriendswithmyarm.loc	high	ruling my2arm_ stem
+loc	33339	my2arm_fire_pit_ghasts	quests/quest_makingfriendswithmyarm	makingfriendswithmyarm.loc	high	ruling my2arm_ stem
+loc	33335	my2arm_fire_pit_gwd	quests/quest_makingfriendswithmyarm	makingfriendswithmyarm.loc	high	ruling my2arm_ stem
+loc	33338	my2arm_fire_pit_horrors	quests/quest_makingfriendswithmyarm	makingfriendswithmyarm.loc	high	ruling my2arm_ stem
+loc	33337	my2arm_fire_pit_lumb	quests/quest_makingfriendswithmyarm	makingfriendswithmyarm.loc	high	ruling my2arm_ stem
+loc	33336	my2arm_fire_pit_mole	quests/quest_makingfriendswithmyarm	makingfriendswithmyarm.loc	high	ruling my2arm_ stem
+loc	33333	my2arm_fire_throne_room	quests/quest_makingfriendswithmyarm	makingfriendswithmyarm.loc	high	ruling my2arm_ stem
+loc	33321	my2arm_fire_unseasonalwarmth	quests/quest_makingfriendswithmyarm	makingfriendswithmyarm.loc	high	ruling my2arm_ stem
+loc	33266	my2arm_fortress_castlewall_bottom	quests/quest_makingfriendswithmyarm	makingfriendswithmyarm.loc	high	ruling my2arm_ stem
+loc	33267	my2arm_fortress_castlewall_bottom_mirror	quests/quest_makingfriendswithmyarm	makingfriendswithmyarm.loc	high	ruling my2arm_ stem
+loc	33273	my2arm_fortress_castlewall_top	quests/quest_makingfriendswithmyarm	makingfriendswithmyarm.loc	high	ruling my2arm_ stem
+loc	33293	my2arm_fortress_floor_clean	quests/quest_makingfriendswithmyarm	makingfriendswithmyarm.loc	high	ruling my2arm_ stem
+loc	33307	my2arm_fortress_mystery_shrine	quests/quest_makingfriendswithmyarm	makingfriendswithmyarm.loc	high	ruling my2arm_ stem
+loc	33291	my2arm_fortress_stairs_bottom_side_short	quests/quest_makingfriendswithmyarm	makingfriendswithmyarm.loc	high	ruling my2arm_ stem
+loc	33292	my2arm_fortress_stairs_bottom_side_short_mirror	quests/quest_makingfriendswithmyarm	makingfriendswithmyarm.loc	high	ruling my2arm_ stem
+loc	33285	my2arm_fortress_stairs_main	quests/quest_makingfriendswithmyarm	makingfriendswithmyarm.loc	high	ruling my2arm_ stem
+loc	33286	my2arm_fortress_stairs_main_mirror	quests/quest_makingfriendswithmyarm	makingfriendswithmyarm.loc	high	ruling my2arm_ stem
+loc	33294	my2arm_fortress_stairs_top_large	quests/quest_makingfriendswithmyarm	makingfriendswithmyarm.loc	high	ruling my2arm_ stem
+loc	33287	my2arm_fortress_stairs_top_longside	quests/quest_makingfriendswithmyarm	makingfriendswithmyarm.loc	high	ruling my2arm_ stem
+loc	33288	my2arm_fortress_stairs_top_longside_mirror	quests/quest_makingfriendswithmyarm	makingfriendswithmyarm.loc	high	ruling my2arm_ stem
+loc	33289	my2arm_fortress_stairs_top_shortside	quests/quest_makingfriendswithmyarm	makingfriendswithmyarm.loc	high	ruling my2arm_ stem
+loc	33290	my2arm_fortress_stairs_top_shortside_mirror	quests/quest_makingfriendswithmyarm	makingfriendswithmyarm.loc	high	ruling my2arm_ stem
+loc	33295	my2arm_fortress_stairs_top_small	quests/quest_makingfriendswithmyarm	makingfriendswithmyarm.loc	high	ruling my2arm_ stem
+loc	33284	my2arm_fortress_wall_bottom_bridge_middle	quests/quest_makingfriendswithmyarm	makingfriendswithmyarm.loc	high	ruling my2arm_ stem
+loc	33278	my2arm_fortress_wall_bottom_bridge_side	quests/quest_makingfriendswithmyarm	makingfriendswithmyarm.loc	high	ruling my2arm_ stem
+loc	33279	my2arm_fortress_wall_bottom_bridge_side_mirror	quests/quest_makingfriendswithmyarm	makingfriendswithmyarm.loc	high	ruling my2arm_ stem
+loc	33268	my2arm_fortress_wall_bottom_door	quests/quest_makingfriendswithmyarm	makingfriendswithmyarm.loc	high	ruling my2arm_ stem
+loc	33271	my2arm_fortress_wall_bottom_grooved	quests/quest_makingfriendswithmyarm	makingfriendswithmyarm.loc	high	ruling my2arm_ stem
+loc	33272	my2arm_fortress_wall_bottom_grooved_mirror	quests/quest_makingfriendswithmyarm	makingfriendswithmyarm.loc	high	ruling my2arm_ stem
+loc	33276	my2arm_fortress_wall_bottom_inside_corner	quests/quest_makingfriendswithmyarm	makingfriendswithmyarm.loc	high	ruling my2arm_ stem
+loc	33274	my2arm_fortress_wall_bottom_outside_corner	quests/quest_makingfriendswithmyarm	makingfriendswithmyarm.loc	high	ruling my2arm_ stem
+loc	33269	my2arm_fortress_wall_bottom_window	quests/quest_makingfriendswithmyarm	makingfriendswithmyarm.loc	high	ruling my2arm_ stem
+loc	33270	my2arm_fortress_wall_bottom_window_mirror	quests/quest_makingfriendswithmyarm	makingfriendswithmyarm.loc	high	ruling my2arm_ stem
+loc	33306	my2arm_fortress_wall_roof_channel	quests/quest_makingfriendswithmyarm	makingfriendswithmyarm.loc	high	ruling my2arm_ stem
+loc	33303	my2arm_fortress_wall_roof_corner	quests/quest_makingfriendswithmyarm	makingfriendswithmyarm.loc	high	ruling my2arm_ stem
+loc	33305	my2arm_fortress_wall_roof_corner_channel	quests/quest_makingfriendswithmyarm	makingfriendswithmyarm.loc	high	ruling my2arm_ stem
+loc	33302	my2arm_fortress_wall_roof_straight	quests/quest_makingfriendswithmyarm	makingfriendswithmyarm.loc	high	ruling my2arm_ stem
+loc	33304	my2arm_fortress_wall_roof_top_filler	quests/quest_makingfriendswithmyarm	makingfriendswithmyarm.loc	high	ruling my2arm_ stem
+loc	33280	my2arm_fortress_wall_top_bridge_middle	quests/quest_makingfriendswithmyarm	makingfriendswithmyarm.loc	high	ruling my2arm_ stem
+loc	33281	my2arm_fortress_wall_top_bridge_middle_mirror	quests/quest_makingfriendswithmyarm	makingfriendswithmyarm.loc	high	ruling my2arm_ stem
+loc	33282	my2arm_fortress_wall_top_bridge_side	quests/quest_makingfriendswithmyarm	makingfriendswithmyarm.loc	high	ruling my2arm_ stem
+loc	33283	my2arm_fortress_wall_top_bridge_side_mirror	quests/quest_makingfriendswithmyarm	makingfriendswithmyarm.loc	high	ruling my2arm_ stem
+loc	33277	my2arm_fortress_wall_top_inside_corner	quests/quest_makingfriendswithmyarm	makingfriendswithmyarm.loc	high	ruling my2arm_ stem
+loc	33275	my2arm_fortress_wall_top_outside_corner	quests/quest_makingfriendswithmyarm	makingfriendswithmyarm.loc	high	ruling my2arm_ stem
+loc	33300	my2arm_fortress_wall_top_upper_door	quests/quest_makingfriendswithmyarm	makingfriendswithmyarm.loc	high	ruling my2arm_ stem
+loc	33296	my2arm_fortress_wall_top_upper_straight	quests/quest_makingfriendswithmyarm	makingfriendswithmyarm.loc	high	ruling my2arm_ stem
+loc	33299	my2arm_fortress_wall_top_upper_straight_blank	quests/quest_makingfriendswithmyarm	makingfriendswithmyarm.loc	high	ruling my2arm_ stem
+loc	33297	my2arm_fortress_wall_top_upper_straight_lower_corner	quests/quest_makingfriendswithmyarm	makingfriendswithmyarm.loc	high	ruling my2arm_ stem
+loc	33298	my2arm_fortress_wall_top_upper_straight_lower_corner_mirror	quests/quest_makingfriendswithmyarm	makingfriendswithmyarm.loc	high	ruling my2arm_ stem
+loc	33301	my2arm_fortress_wall_top_upper_straight_window	quests/quest_makingfriendswithmyarm	makingfriendswithmyarm.loc	high	ruling my2arm_ stem
+loc	33176	my2arm_herbpatch	quests/quest_makingfriendswithmyarm	makingfriendswithmyarm.loc	high	ruling my2arm_ stem
+loc	33312	my2arm_herbpatch_access	quests/quest_makingfriendswithmyarm	makingfriendswithmyarm.loc	high	ruling my2arm_ stem
+loc	33313	my2arm_herbpatch_fake	quests/quest_makingfriendswithmyarm	makingfriendswithmyarm.loc	high	ruling my2arm_ stem
+loc	33314	my2arm_herbpatch_fake_empty	quests/quest_makingfriendswithmyarm	makingfriendswithmyarm.loc	high	ruling my2arm_ stem
+loc	33316	my2arm_herbpatch_fake_growing	quests/quest_makingfriendswithmyarm	makingfriendswithmyarm.loc	high	ruling my2arm_ stem
+loc	33315	my2arm_herbpatch_fake_seed	quests/quest_makingfriendswithmyarm	makingfriendswithmyarm.loc	high	ruling my2arm_ stem
+loc	2596	reddoor	quests/quest_dragon	quest_dragon.loc	high	LostCity quest_dragon name; script quest_dragon
+loc	33334	my2arm_herbpatch_fire	quests/quest_makingfriendswithmyarm	makingfriendswithmyarm.loc	high	ruling my2arm_ stem
+loc	33319	my2arm_herbpatch_fire_special	quests/quest_makingfriendswithmyarm	makingfriendswithmyarm.loc	high	ruling my2arm_ stem
+loc	33203	my2arm_icicle	quests/quest_makingfriendswithmyarm	makingfriendswithmyarm.loc	high	ruling my2arm_ stem
+loc	33259	my2arm_mine_door	quests/quest_makingfriendswithmyarm	makingfriendswithmyarm.loc	high	ruling my2arm_ stem
+obj	32460	cargo_crate_salamanders_ardougne	sailing	cargo_crates_bas.obj	high	cargo crate family; port task refs
+loc	46825	my2arm_mine_wall	quests/quest_makingfriendswithmyarm	makingfriendswithmyarm.loc	high	ruling my2arm_ stem
+loc	46840	my2arm_mine_wall_3wide	quests/quest_makingfriendswithmyarm	makingfriendswithmyarm.loc	high	ruling my2arm_ stem
+loc	46905	my2arm_mine_wall_cave_exit_02	quests/quest_makingfriendswithmyarm	makingfriendswithmyarm.loc	high	ruling my2arm_ stem
+loc	46826	my2arm_mine_wall_snowtop	quests/quest_makingfriendswithmyarm	makingfriendswithmyarm.loc	high	ruling my2arm_ stem
+loc	46827	my2arm_mine_wall_snowtop_transition	quests/quest_makingfriendswithmyarm	makingfriendswithmyarm.loc	high	ruling my2arm_ stem
+loc	46828	my2arm_mine_wall_snowtop_transition_mirror	quests/quest_makingfriendswithmyarm	makingfriendswithmyarm.loc	high	ruling my2arm_ stem
+loc	46829	my2arm_mine_wall_top	quests/quest_makingfriendswithmyarm	makingfriendswithmyarm.loc	high	ruling my2arm_ stem
+loc	46831	my2arm_mine_wall_top_blank	quests/quest_makingfriendswithmyarm	makingfriendswithmyarm.loc	high	ruling my2arm_ stem
+loc	46834	my2arm_mine_wall_top_falloff_inside_corner	quests/quest_makingfriendswithmyarm	makingfriendswithmyarm.loc	high	ruling my2arm_ stem
+loc	46835	my2arm_mine_wall_top_falloff_inside_corner_snow	quests/quest_makingfriendswithmyarm	makingfriendswithmyarm.loc	high	ruling my2arm_ stem
+loc	46836	my2arm_mine_wall_top_falloff_outside_corner	quests/quest_makingfriendswithmyarm	makingfriendswithmyarm.loc	high	ruling my2arm_ stem
+loc	46837	my2arm_mine_wall_top_falloff_outside_corner_snow	quests/quest_makingfriendswithmyarm	makingfriendswithmyarm.loc	high	ruling my2arm_ stem
+loc	46832	my2arm_mine_wall_top_falloff_straight	quests/quest_makingfriendswithmyarm	makingfriendswithmyarm.loc	high	ruling my2arm_ stem
+loc	46833	my2arm_mine_wall_top_falloff_straight_snow	quests/quest_makingfriendswithmyarm	makingfriendswithmyarm.loc	high	ruling my2arm_ stem
+loc	46830	my2arm_mine_wall_top_snow01	quests/quest_makingfriendswithmyarm	makingfriendswithmyarm.loc	high	ruling my2arm_ stem

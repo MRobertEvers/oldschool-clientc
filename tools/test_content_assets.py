@@ -301,8 +301,8 @@ class ContentAssets(unittest.TestCase):
     def curate_243_script(self, text=CURATED_25):
         """243's tree as a refile left it before the rule kept curated text:
         its own copy of script 25, de-obfuscated, named by its own line."""
-        os.makedirs(os.path.join(self.content, "scripts/osrs243"), exist_ok=True)
-        with open(os.path.join(self.content, "scripts/osrs243/closebutton.cs2"), "w") as f:
+        os.makedirs(os.path.join(self.content, "clientscripts/osrs243"), exist_ok=True)
+        with open(os.path.join(self.content, "clientscripts/osrs243/closebutton.cs2"), "w") as f:
             f.write(text)
         names = os.path.join(self.root, "names243")
         shutil.rmtree(names, ignore_errors=True)
@@ -323,15 +323,15 @@ class ContentAssets(unittest.TestCase):
         names = self.curate_243_script()
         run = self.run_tool("osrs243", "--names", names)
         self.assertEqual(run.returncode, 0, run.stdout)
-        self.assertIn("its curated text goes to scripts/osrs1/script_25", run.stdout)
-        self.assertEqual(self.read("scripts/osrs1/script_25.cs2"), CURATED_25)
-        self.assertFalse(self.exists("scripts/osrs243/closebutton.cs2"))
+        self.assertIn("its curated text goes to clientscripts/osrs1/script_25", run.stdout)
+        self.assertEqual(self.read("clientscripts/osrs1/script_25.cs2"), CURATED_25)
+        self.assertFalse(self.exists("clientscripts/osrs243/closebutton.cs2"))
         self.assertEqual(self.read("pack/osrs243/12_clientscripts.pack"),
                          '25=closebutton file("osrs1/script_25")\n')
         self.assertEqual(self.read("pack/osrs1/12_clientscripts.pack"), osrs1_lines)
         self.assertEqual(self.read("pack/osrs1/assets.manifest"), manifest)
         import hashlib
-        self.assertIn("%s  scripts/osrs1/script_25.cs2" % hashlib.sha256(
+        self.assertIn("%s  clientscripts/osrs1/script_25.cs2" % hashlib.sha256(
             CURATED_25.encode()).hexdigest(), self.read("pack/osrs1/assets.curated"))
         # Reproduced: osrs1 checks and re-unpacks to the same tree (its
         # curated text kept), and so does 243 against it.
@@ -347,27 +347,27 @@ class ContentAssets(unittest.TestCase):
         self.assertIn("unchanged", again.stdout)
         self.assertEqual(before, self.snapshot())
         # A hand edit that is not recorded still stops the run.
-        with open(os.path.join(self.content, "scripts/osrs1/script_25.cs2"), "a") as f:
+        with open(os.path.join(self.content, "clientscripts/osrs1/script_25.cs2"), "a") as f:
             f.write("// more\n")
         self.assertNotEqual(self.run_tool("osrs243", "--names", names).returncode, 0)
 
     def test_curated_both_sides_differently_kept_apart(self):
         self.assertEqual(self.run_tool().returncode, 0)
         self.assertEqual(self.run_tool("osrs243").returncode, 0)
-        with open(os.path.join(self.content, "scripts/osrs1/script_25.cs2"), "w") as f:
+        with open(os.path.join(self.content, "clientscripts/osrs1/script_25.cs2"), "w") as f:
             f.write(UNPACKED_25.replace("$int0", "$button_int0"))
         refused = self.run_tool()
         self.assertNotEqual(refused.returncode, 0)
         recorded = self.run_tool("osrs1", "--curate")
         self.assertEqual(recorded.returncode, 0, recorded.stdout)
-        self.assertIn("button_int0", self.read("scripts/osrs1/script_25.cs2"))
+        self.assertIn("button_int0", self.read("clientscripts/osrs1/script_25.cs2"))
         self.assertEqual(self.run_tool("osrs1", "--check").returncode, 0)
         names = self.curate_243_script()
         run = self.run_tool("osrs243", "--names", names)
         self.assertEqual(run.returncode, 0, run.stdout)
         self.assertIn("kept apart", run.stdout)
-        self.assertEqual(self.read("scripts/osrs243/closebutton.cs2"), CURATED_25)
-        self.assertIn("button_int0", self.read("scripts/osrs1/script_25.cs2"))
+        self.assertEqual(self.read("clientscripts/osrs243/closebutton.cs2"), CURATED_25)
+        self.assertIn("button_int0", self.read("clientscripts/osrs1/script_25.cs2"))
         self.assertEqual(self.read("pack/osrs243/12_clientscripts.pack"),
                          '25=closebutton file("osrs243/closebutton")\n')
 

@@ -1,7 +1,7 @@
 # Sampler findings (section 8)
 
 > **Layout note (2026-12-15).** Parts of this page predate the current content layout: every
-> record is now authored whole in one home under `server/scripts/<rev>/<area or feature>/configs/`,
+> record is now authored whole in one home under `scripts/<area or feature>/<rev>/`,
 > named by `pack/<world>/<type>.packsources` (docs/PACK_REVCONFIG.md, "The content layout as it is").
 > Where it names a `configs/<rev>/all.<type>` export, a `*.generated.<type>` layer or a tracked
 > `_unpack`, read the record in its home; a server-only param is a `server_param=` line.
@@ -65,14 +65,14 @@ branch to a second `expect_complete`. The b34 reviewer accepted this. The debugp
 first branch has already been graded complete. That is the one use of a reset: a debugproc that
 ADVANCES a stage, or a reset before the first completion, is still trap 16.
 
-(b) A `::spawn` DROP HUNT IS UNSOLVED (Imp Catcher, `imp`, gave up). `drop_tables/scripts/imp.rs2`
+(b) A `::spawn` DROP HUNT IS UNSOLVED (Imp Catcher, `imp`, gave up). `drop_tables/osrs243/imp.rs2`
 drops one `death_drop` plus one `random(128)` roll per death, with each bead at 5/128 on
 `npc_coord` for `^lootdrop_duration`. 250 spawned-imp attempts yielded black 1, red 1, white 1 and
 yellow 0 when roughly 10 of each were expected, and the cause was not found. The reviewer's shot
 showed several drops stacked on the kill tile, so a `click_obj` by bead name may face the wrong copy.
 Count only ZERO-BAR deaths as kills, and log `t.world.obj_near` for every colour right after each
 death, before any pickup. Content imps do not teleport when damaged
-(`areas/area_lumbridge/scripts/imp.rs2` has no panic teleport). They only teleport on their idle timer,
+(`areas/area_lumbridge/osrs243/imp.rs2` has no panic teleport). They only teleport on their idle timer,
 and never while in combat.
 
 ## Sample sonnet-b35 (2026-09-29)
@@ -293,7 +293,7 @@ back. All 34 and all 222 shots matched their names.*
 (a) A `goto_tile` INSIDE A DUNGEON CAN JUMP A GATE THAT THE GUIDE NAMES ONLY AS AN ITEM. Bear Your
 Soul went down the Taverley ladder (2884,9796) and then `goto_tile`d to the Cerberus cave mouth at
 2874,9846. That hop skips the dusty-key gate, `deepdungeondoor` at 2924,9803
-(`areas/area_dungeon/scripts/jail_doors.rs2`). QH lists the gate only as the required item
+(`areas/area_dungeon/osrs243/jail_doors.rs2`). QH lists the gate only as the required item
 "Dusty key, or another way to get into the deep Taverley Dungeon", and helper_coverage read FULL.
 The fix is cheap: put `dusty_key` in the setup (it is a required item, not one a guide step has you
 get), use it on the gate, and walk to `hellhound_cave_entrance_a_01`. Before each `goto_tile`, read
@@ -647,7 +647,7 @@ that proves it does not matter.
 (d) TWILIGHT'S PROMISE: A REWARD ROW THAT READS THE WRONG CARRIER. `reward.teleport` asserted
 `varbit_varlamore_visited == 1`. The first Regulus flight already sets that var
 (`twilightspromise.rs2:177`), so the row cannot fail. The spell is gated on `%varbit_vmq2 >=
-^tp_complete` instead (`skill_magic/scripts/spells/teleport.rs2:37-41`). Before you trust a
+^tp_complete` instead (`skill_magic/osrs243/spells/teleport.rs2:37-41`). Before you trust a
 "reward carrier" var, grep where the reward's own use reads it. A var that an earlier step wrote
 proves nothing about the reward.
 
@@ -692,7 +692,7 @@ The Champions' Guild door (`championdoor`) closes behind you as well: walk out t
 
 (e) TWILIGHT'S PROMISE, A CONTENT NOTE. The Fortis Teleport reward is now proved by a real cast that
 gains magic xp and lands on the spell's `tele_coord`. That coordinate, 1735,2965, is marked as an
-ESTIMATE in `skill_magic/configs/magic_spells.dbrow:245-250`. Shot 412 shows a hut in grassland,
+ESTIMATE in `skill_magic/osrs243/magic_spells.dbrow:245-250`. Shot 412 shows a hut in grassland,
 not the Sunrise Palace. It is a skill_magic content gap, not a defect in the quest test.
 
 ## Sample matthew-mbp-m4-b56, round 4 (2026-10-03)

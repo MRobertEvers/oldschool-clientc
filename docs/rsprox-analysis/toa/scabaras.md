@@ -4,7 +4,7 @@ Read from 8 visits: 14 (solo, Entry) and 1852 (7 Expert raids). Ticks are
 relative to entry (E). Full inventory: [scabaras.out](scabaras.out). Common
 entry/leaving: [README](README.md).
 
-**Ours:** `minigame_toa/scripts/toa_scabaras.rs2`, rebuilt to these recordings 2026-10-18; see [Ours vs recorded](#ours-vs-recorded) at the end.
+**Ours:** `minigame_toa/osrs243/toa_scabaras.rs2`, rebuilt to these recordings 2026-10-18; see [Ours vs recorded](#ours-vs-recorded) at the end.
 
 ## Layout
 

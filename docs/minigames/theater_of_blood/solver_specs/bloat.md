@@ -1,19 +1,19 @@
 # SPEC: The Pestilent Bloat, Normal mode, trio (solver input)
 
 > **Layout note (2026-12-15).** Parts of this page predate the current content layout: every
-> record is now authored whole in one home under `server/scripts/<rev>/<area or feature>/configs/`,
+> record is now authored whole in one home under `scripts/<area or feature>/<rev>/`,
 > named by `pack/<world>/<type>.packsources` (docs/PACK_REVCONFIG.md, "The content layout as it is").
 > Where it names a `configs/<rev>/all.<type>` export, a `*.generated.<type>` layer or a tracked
 > `_unpack`, read the record in its home; a server-only param is a `server_param=` line.
 
 Abbreviations (all paths under OSRS-Content/osrs-content/ unless rooted otherwise):
-- B = server/scripts/osrs243/minigames/minigame_tob/scripts/tob_bloat.rs2
-- K = server/scripts/osrs243/minigames/minigame_tob/configs/tob.constant
-- KB = server/scripts/osrs243/minigames/minigame_tob/configs/tob_bloat.constant
-- TT = server/scripts/osrs243/minigames/minigame_tob/scripts/tob_timing.rs2
-- D = server/scripts/osrs243/minigames/minigame_tob/scripts/tob_damage.rs2
-- P = server/scripts/osrs243/minigames/minigame_tob/scripts/tob_party.rs2
-- R = server/scripts/osrs243/minigames/minigame_tob/scripts/tob_raid.rs2
+- B = scripts/minigames/minigame_tob/osrs243/tob_bloat.rs2
+- K = scripts/minigames/minigame_tob/osrs243/tob.constant
+- KB = scripts/minigames/minigame_tob/osrs243/tob_bloat.constant
+- TT = scripts/minigames/minigame_tob/osrs243/tob_timing.rs2
+- D = scripts/minigames/minigame_tob/osrs243/tob_damage.rs2
+- P = scripts/minigames/minigame_tob/osrs243/tob_party.rs2
+- R = scripts/minigames/minigame_tob/osrs243/tob_raid.rs2
 - J = maps/m51_69.jl2 (loc placements, "level x z: id shape angle")
 - SR = src/torirsserver/torirs_server_scriptrun.c; SC = src/scriptrun/scriptrun_core.c (repo root)
 

@@ -3,7 +3,7 @@
 Rebuilt 2026-11-21 from RSProx index 4624 (Rasolo, whole), 4625 (the Bandit Camp chest, whole), 4626
 (the ring, the ladder, the dungeon, Damis's room; the fight itself is `dt_damis.rs2`, not this section) and
 4627 [0..720] (the return). Our port was a 2009scape/wiki one that never saw a recording (see skill §16).
-Code: `quest_deserttreasure/scripts/dt_shadow.rs2`. Not run: the tree was shared and mid-edit, so the only
+Code: `quest_deserttreasure/osrs243/dt_shadow.rs2`. Not run: the tree was shared and mid-edit, so the only
 check is the private `sscompile` (clean); every run row is `-- UNRUN:` in `test/quests/deserttreasure.lua`.
 
 ## 1. Variables (every recorded write)
@@ -37,7 +37,7 @@ dt_journal.rs2 still read `varp6622`; nothing writes it now, so Damis does not s
 | 4625 [1511]..[1514], [1526] `oploc1` after the disarm | search | this content |
 | 4625 [1335],[1341] `opnpct` `cert_lockpick` on Tiles / bandit | noted lockpicks | start section's (camp pages) |
 | 4625 [81],[572] bank chests, [951] GE, [141]/[143]/[153] Shantay + carpet, [280]..[449] camp npcs, [1337] Tiles | camp and bank | camp = start section; the rest generic, bound |
-| 4625 [481] `oploc1` `crate2` | "You search the crate but find nothing." | bound and looked right (`general_use/scripts/crates.rs2:43`) |
+| 4625 [481] `oploc1` `crate2` | "You search the crate but find nothing." | bound and looked right (`general_use/osrs243/crates.rs2:43`) |
 | 4625 [1509],[1535] `opnpct` cross on a bandit / [1520] drop cross, [1533] pickup | "Nothing interesting happens." / put_down / pick2 | generic, bound and looked right |
 | 4626 [376] x2 | Rasolo Talk-to with the cross (stage 2) | this content |
 | 4626 [391] `opnpct` cross on Rasolo | engine "Nothing interesting happens." | generic default, left (no binding) |

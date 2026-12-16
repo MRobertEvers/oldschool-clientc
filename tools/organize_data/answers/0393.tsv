@@ -1,145 +1,145 @@
 type	id	name	home_folder	home_file	confidence	reason
-seq	11932	league_5_spear_shield_slash	seasonal	configs/seasonal.seq	high	league stem; seasonal
-seq	11933	league_5_spear_shield_special	seasonal	configs/seasonal.seq	high	league stem; seasonal
-seq	11934	league_5_spear_shield_special_vfx	seasonal	configs/seasonal.seq	high	league stem; seasonal
-seq	11931	league_5_spear_shield_stab	seasonal	configs/seasonal.seq	high	league stem; seasonal
-seq	11928	league_5_spear_shield_walk	seasonal	configs/seasonal.seq	high	league stem; seasonal
-seq	13902	league_6_home_teleport_scroll_read	seasonal	configs/seasonal.seq	high	league stem; seasonal
-seq	2977	league_mastery_unlock	seasonal	configs/seasonal.seq	high	league stem; seasonal
-seq	8523	league_relic_unlock	seasonal	configs/seasonal.seq	high	league stem; seasonal
-seq	8790	league_trailblazer_archway	seasonal	configs/seasonal.seq	high	league stem; seasonal
-seq	8798	league_trailblazer_home_teleport_human_1	seasonal	configs/seasonal.seq	high	league stem; seasonal
-seq	8799	league_trailblazer_home_teleport_human_2	seasonal	configs/seasonal.seq	high	league stem; seasonal
-seq	8801	league_trailblazer_home_teleport_human_3	seasonal	configs/seasonal.seq	high	league stem; seasonal
-seq	8803	league_trailblazer_home_teleport_human_4	seasonal	configs/seasonal.seq	high	league stem; seasonal
-seq	8805	league_trailblazer_home_teleport_human_5	seasonal	configs/seasonal.seq	high	league stem; seasonal
-seq	8807	league_trailblazer_home_teleport_human_6	seasonal	configs/seasonal.seq	high	league stem; seasonal
-seq	8809	league_trailblazer_home_teleport_human_complete	seasonal	configs/seasonal.seq	high	league stem; seasonal
-seq	8800	league_trailblazer_home_teleport_spotanim_2	seasonal	configs/seasonal.seq	high	league stem; seasonal
-seq	8802	league_trailblazer_home_teleport_spotanim_3	seasonal	configs/seasonal.seq	high	league stem; seasonal
-seq	8804	league_trailblazer_home_teleport_spotanim_4	seasonal	configs/seasonal.seq	high	league stem; seasonal
-seq	8806	league_trailblazer_home_teleport_spotanim_5	seasonal	configs/seasonal.seq	high	league stem; seasonal
-seq	8808	league_trailblazer_home_teleport_spotanim_6	seasonal	configs/seasonal.seq	high	league stem; seasonal
-seq	8810	league_trailblazer_home_teleport_spotanim_complete	seasonal	configs/seasonal.seq	high	league stem; seasonal
-seq	8890	league_trailblazer_scroll_read	seasonal	configs/seasonal.seq	high	league stem; seasonal
-seq	8791	league_trailblazer_waystone	seasonal	configs/seasonal.seq	high	league stem; seasonal
-seq	8540	league_trophy_dragon_firebreath	seasonal	configs/seasonal.seq	high	league stem; seasonal
-seq	8537	league_trophy_emote_large	seasonal	configs/seasonal.seq	high	league stem; seasonal
-seq	8536	league_trophy_emote_small	seasonal	configs/seasonal.seq	high	league stem; seasonal
-seq	8539	league_trophy_glint_long_spot	seasonal	configs/seasonal.seq	high	league stem; seasonal
-seq	8538	league_trophy_glint_spot	seasonal	configs/seasonal.seq	high	league stem; seasonal
-seq	11750	league_trophy_glint_spot_silent	seasonal	configs/seasonal.seq	high	league stem; seasonal
-seq	8525	league_twisted_drawing_chalk_circle	seasonal	configs/seasonal.seq	high	league stem; seasonal
-seq	8535	league_twisted_scroll_read	seasonal	configs/seasonal.seq	high	league stem; seasonal
-seq	11914	leagues_5_godsword_special_vfx	seasonal	configs/seasonal.seq	high	league stem; seasonal
-seq	11881	leagues_5_teleport_vfx_01	seasonal	configs/seasonal.seq	high	league stem; seasonal
-seq	11882	leagues_5_teleport_vfx_02	seasonal	configs/seasonal.seq	high	league stem; seasonal
-seq	11883	leagues_5_teleport_vfx_03	seasonal	configs/seasonal.seq	high	league stem; seasonal
-seq	11884	leagues_5_teleport_vfx_04	seasonal	configs/seasonal.seq	high	league stem; seasonal
-seq	11885	leagues_5_teleport_vfx_05	seasonal	configs/seasonal.seq	high	league stem; seasonal
-seq	2971	leagues_6_hespori_vine_impact_01	seasonal	configs/seasonal.seq	high	league stem; seasonal
-seq	13864	leagues_6_imp_lesser_01_idle_01	seasonal	configs/seasonal.seq	high	league stem; seasonal
-seq	13865	leagues_6_imp_lesser_02_idle_01	seasonal	configs/seasonal.seq	high	league stem; seasonal
-seq	13866	leagues_6_imp_lesser_02_walk_01	seasonal	configs/seasonal.seq	high	league stem; seasonal
-seq	13867	leagues_6_imp_lesser_03_idle_01	seasonal	configs/seasonal.seq	high	league stem; seasonal
-seq	13868	leagues_6_imp_lesser_04_idle_01	seasonal	configs/seasonal.seq	high	league stem; seasonal
-seq	13862	leagues_6_imp_lesser_idle	seasonal	configs/seasonal.seq	high	league stem; seasonal
-seq	13863	leagues_6_imp_lesser_walk	seasonal	configs/seasonal.seq	high	league stem; seasonal
-seq	13748	leagues_6_melee_mastery_vfx_crush	seasonal	configs/seasonal.seq	high	league stem; seasonal
-seq	13747	leagues_6_melee_mastery_vfx_slash	seasonal	configs/seasonal.seq	high	league stem; seasonal
-seq	13749	leagues_6_melee_mastery_vfx_stab	seasonal	configs/seasonal.seq	high	league stem; seasonal
-seq	13744	leagues_6_range_mastery_echo	seasonal	configs/seasonal.seq	high	league stem; seasonal
-seq	13745	leagues_6_range_mastery_echo_left	seasonal	configs/seasonal.seq	high	league stem; seasonal
-seq	13746	leagues_6_range_mastery_echo_right	seasonal	configs/seasonal.seq	high	league stem; seasonal
-seq	13848	leagues_6_thrall_imp_magic_attack	seasonal	configs/seasonal.seq	high	league stem; seasonal
-seq	13839	leagues_6_thrall_imp_magic_idle	seasonal	configs/seasonal.seq	high	league stem; seasonal
-seq	13845	leagues_6_thrall_imp_magic_run	seasonal	configs/seasonal.seq	high	league stem; seasonal
-seq	13842	leagues_6_thrall_imp_magic_walk	seasonal	configs/seasonal.seq	high	league stem; seasonal
-seq	14529	leagues_6_thrall_imp_melee_attack_silent	seasonal	configs/seasonal.seq	high	league stem; seasonal
-seq	14530	leagues_6_thrall_imp_melee_despawn_silent	seasonal	configs/seasonal.seq	high	league stem; seasonal
-seq	13857	leagues_6_thrall_imp_melee_despawn_vfx_spotanim	seasonal	configs/seasonal.seq	high	league stem; seasonal
-seq	13841	leagues_6_thrall_imp_melee_idle	seasonal	configs/seasonal.seq	high	league stem; seasonal
-seq	13847	leagues_6_thrall_imp_melee_run	seasonal	configs/seasonal.seq	high	league stem; seasonal
-seq	13844	leagues_6_thrall_imp_melee_walk	seasonal	configs/seasonal.seq	high	league stem; seasonal
-seq	13840	leagues_6_thrall_imp_ranged_idle	seasonal	configs/seasonal.seq	high	league stem; seasonal
-seq	13846	leagues_6_thrall_imp_ranged_run	seasonal	configs/seasonal.seq	high	league stem; seasonal
-seq	13843	leagues_6_thrall_imp_ranged_walk	seasonal	configs/seasonal.seq	high	league stem; seasonal
-seq	1098	leaves_growing	quests/quest_druidspirit	configs/druidspirit.seq	medium	druidicspirit branch loc owner
-seq	1273	leechattack	areas/area_mortmyre	configs/mortmyre.seq	medium	leech npcs; mortmyre script
-seq	1271	leechblock	areas/area_mortmyre	configs/mortmyre.seq	medium	leech npcs; mortmyre script
-seq	1272	leechdeath	areas/area_mortmyre	configs/mortmyre.seq	medium	leech npcs; mortmyre script
-seq	1270	leechready	areas/area_mortmyre	configs/mortmyre.seq	medium	leech npcs; mortmyre script
-seq	1269	leechwalk	areas/area_mortmyre	configs/mortmyre.seq	medium	leech npcs; mortmyre script
-seq	1924	legend_mirror_beam	quests/quest_deserttreasure	configs/deserttreasure.seq	low	legend mirror; deserttreasure script
-seq	1922	legend_mirror_bling	quests/quest_deserttreasure	configs/deserttreasure.seq	low	legend mirror; deserttreasure script
-seq	1923	legend_mirror_ready	quests/quest_deserttreasure	configs/deserttreasure.seq	low	legend mirror; deserttreasure script
-seq	3823	lessattack	quests/quest_soulsbane	configs/soulsbane.seq	high	soulbane npcs; quest script
-seq	3827	lessdeath	quests/quest_soulsbane	configs/soulsbane.seq	high	soulbane npcs; quest script
-seq	3826	lessparry	quests/quest_soulsbane	configs/soulsbane.seq	high	soulbane npcs; quest script
-seq	3822	lessready	quests/quest_soulsbane	configs/soulsbane.seq	high	soulbane npcs; quest script
-seq	3825	lesswalk	quests/quest_soulsbane	configs/soulsbane.seq	high	soulbane npcs; quest script
-seq	14269	letvek_boxtrap_catching	skill_hunter	configs/hunter.seq	high	letvek boxtrap; hunter locs
-seq	14270	letvek_boxtrap_catching_east	skill_hunter	configs/hunter.seq	high	letvek boxtrap; hunter locs
-seq	14271	letvek_boxtrap_catching_south	skill_hunter	configs/hunter.seq	high	letvek boxtrap; hunter locs
-seq	14272	letvek_boxtrap_catching_west	skill_hunter	configs/hunter.seq	high	letvek boxtrap; hunter locs
-seq	14273	letvek_boxtrap_ready	skill_hunter	configs/hunter.seq	high	letvek boxtrap; hunter locs
-seq	7636	levelup_99_skill	levelup	configs/levelup.seq	high	levelup stem and script
-seq	913	levelup_anim	levelup	configs/levelup.seq	high	levelup stem and script
-seq	7637	levelup_max	levelup	configs/levelup.seq	high	levelup stem and script
-seq	2141	lever_switch_up_down	quests/quest_ikov	configs/ikov.seq	medium	single script folder
-seq	3187	lift_and_pull	quests/quest_elena	configs/elena.seq	medium	single script folder
+seq	11932	league_5_spear_shield_slash	seasonal	seasonal.seq	high	league stem; seasonal
+seq	11933	league_5_spear_shield_special	seasonal	seasonal.seq	high	league stem; seasonal
+seq	11934	league_5_spear_shield_special_vfx	seasonal	seasonal.seq	high	league stem; seasonal
+seq	11931	league_5_spear_shield_stab	seasonal	seasonal.seq	high	league stem; seasonal
+seq	11928	league_5_spear_shield_walk	seasonal	seasonal.seq	high	league stem; seasonal
+seq	13902	league_6_home_teleport_scroll_read	seasonal	seasonal.seq	high	league stem; seasonal
+seq	2977	league_mastery_unlock	seasonal	seasonal.seq	high	league stem; seasonal
+seq	8523	league_relic_unlock	seasonal	seasonal.seq	high	league stem; seasonal
+seq	8790	league_trailblazer_archway	seasonal	seasonal.seq	high	league stem; seasonal
+seq	8798	league_trailblazer_home_teleport_human_1	seasonal	seasonal.seq	high	league stem; seasonal
+seq	8799	league_trailblazer_home_teleport_human_2	seasonal	seasonal.seq	high	league stem; seasonal
+seq	8801	league_trailblazer_home_teleport_human_3	seasonal	seasonal.seq	high	league stem; seasonal
+seq	8803	league_trailblazer_home_teleport_human_4	seasonal	seasonal.seq	high	league stem; seasonal
+seq	8805	league_trailblazer_home_teleport_human_5	seasonal	seasonal.seq	high	league stem; seasonal
+seq	8807	league_trailblazer_home_teleport_human_6	seasonal	seasonal.seq	high	league stem; seasonal
+seq	8809	league_trailblazer_home_teleport_human_complete	seasonal	seasonal.seq	high	league stem; seasonal
+seq	8800	league_trailblazer_home_teleport_spotanim_2	seasonal	seasonal.seq	high	league stem; seasonal
+seq	8802	league_trailblazer_home_teleport_spotanim_3	seasonal	seasonal.seq	high	league stem; seasonal
+seq	8804	league_trailblazer_home_teleport_spotanim_4	seasonal	seasonal.seq	high	league stem; seasonal
+seq	8806	league_trailblazer_home_teleport_spotanim_5	seasonal	seasonal.seq	high	league stem; seasonal
+seq	8808	league_trailblazer_home_teleport_spotanim_6	seasonal	seasonal.seq	high	league stem; seasonal
+seq	8810	league_trailblazer_home_teleport_spotanim_complete	seasonal	seasonal.seq	high	league stem; seasonal
+seq	8890	league_trailblazer_scroll_read	seasonal	seasonal.seq	high	league stem; seasonal
+seq	8791	league_trailblazer_waystone	seasonal	seasonal.seq	high	league stem; seasonal
+seq	8540	league_trophy_dragon_firebreath	seasonal	seasonal.seq	high	league stem; seasonal
+seq	8537	league_trophy_emote_large	seasonal	seasonal.seq	high	league stem; seasonal
+seq	8536	league_trophy_emote_small	seasonal	seasonal.seq	high	league stem; seasonal
+seq	8539	league_trophy_glint_long_spot	seasonal	seasonal.seq	high	league stem; seasonal
+seq	8538	league_trophy_glint_spot	seasonal	seasonal.seq	high	league stem; seasonal
+seq	11750	league_trophy_glint_spot_silent	seasonal	seasonal.seq	high	league stem; seasonal
+seq	8525	league_twisted_drawing_chalk_circle	seasonal	seasonal.seq	high	league stem; seasonal
+seq	8535	league_twisted_scroll_read	seasonal	seasonal.seq	high	league stem; seasonal
+seq	11914	leagues_5_godsword_special_vfx	seasonal	seasonal.seq	high	league stem; seasonal
+seq	11881	leagues_5_teleport_vfx_01	seasonal	seasonal.seq	high	league stem; seasonal
+seq	11882	leagues_5_teleport_vfx_02	seasonal	seasonal.seq	high	league stem; seasonal
+seq	11883	leagues_5_teleport_vfx_03	seasonal	seasonal.seq	high	league stem; seasonal
+seq	11884	leagues_5_teleport_vfx_04	seasonal	seasonal.seq	high	league stem; seasonal
+seq	11885	leagues_5_teleport_vfx_05	seasonal	seasonal.seq	high	league stem; seasonal
+seq	2971	leagues_6_hespori_vine_impact_01	seasonal	seasonal.seq	high	league stem; seasonal
+seq	13864	leagues_6_imp_lesser_01_idle_01	seasonal	seasonal.seq	high	league stem; seasonal
+seq	13865	leagues_6_imp_lesser_02_idle_01	seasonal	seasonal.seq	high	league stem; seasonal
+seq	13866	leagues_6_imp_lesser_02_walk_01	seasonal	seasonal.seq	high	league stem; seasonal
+seq	13867	leagues_6_imp_lesser_03_idle_01	seasonal	seasonal.seq	high	league stem; seasonal
+seq	13868	leagues_6_imp_lesser_04_idle_01	seasonal	seasonal.seq	high	league stem; seasonal
+seq	13862	leagues_6_imp_lesser_idle	seasonal	seasonal.seq	high	league stem; seasonal
+seq	13863	leagues_6_imp_lesser_walk	seasonal	seasonal.seq	high	league stem; seasonal
+seq	13748	leagues_6_melee_mastery_vfx_crush	seasonal	seasonal.seq	high	league stem; seasonal
+seq	13747	leagues_6_melee_mastery_vfx_slash	seasonal	seasonal.seq	high	league stem; seasonal
+seq	13749	leagues_6_melee_mastery_vfx_stab	seasonal	seasonal.seq	high	league stem; seasonal
+seq	13744	leagues_6_range_mastery_echo	seasonal	seasonal.seq	high	league stem; seasonal
+seq	13745	leagues_6_range_mastery_echo_left	seasonal	seasonal.seq	high	league stem; seasonal
+seq	13746	leagues_6_range_mastery_echo_right	seasonal	seasonal.seq	high	league stem; seasonal
+seq	13848	leagues_6_thrall_imp_magic_attack	seasonal	seasonal.seq	high	league stem; seasonal
+seq	13839	leagues_6_thrall_imp_magic_idle	seasonal	seasonal.seq	high	league stem; seasonal
+seq	13845	leagues_6_thrall_imp_magic_run	seasonal	seasonal.seq	high	league stem; seasonal
+seq	13842	leagues_6_thrall_imp_magic_walk	seasonal	seasonal.seq	high	league stem; seasonal
+seq	14529	leagues_6_thrall_imp_melee_attack_silent	seasonal	seasonal.seq	high	league stem; seasonal
+seq	14530	leagues_6_thrall_imp_melee_despawn_silent	seasonal	seasonal.seq	high	league stem; seasonal
+seq	13857	leagues_6_thrall_imp_melee_despawn_vfx_spotanim	seasonal	seasonal.seq	high	league stem; seasonal
+seq	13841	leagues_6_thrall_imp_melee_idle	seasonal	seasonal.seq	high	league stem; seasonal
+seq	13847	leagues_6_thrall_imp_melee_run	seasonal	seasonal.seq	high	league stem; seasonal
+seq	13844	leagues_6_thrall_imp_melee_walk	seasonal	seasonal.seq	high	league stem; seasonal
+seq	13840	leagues_6_thrall_imp_ranged_idle	seasonal	seasonal.seq	high	league stem; seasonal
+seq	13846	leagues_6_thrall_imp_ranged_run	seasonal	seasonal.seq	high	league stem; seasonal
+seq	13843	leagues_6_thrall_imp_ranged_walk	seasonal	seasonal.seq	high	league stem; seasonal
+seq	1098	leaves_growing	quests/quest_druidspirit	druidspirit.seq	medium	druidicspirit branch loc owner
+seq	1273	leechattack	areas/area_mortmyre	mortmyre.seq	medium	leech npcs; mortmyre script
+seq	1271	leechblock	areas/area_mortmyre	mortmyre.seq	medium	leech npcs; mortmyre script
+seq	1272	leechdeath	areas/area_mortmyre	mortmyre.seq	medium	leech npcs; mortmyre script
+seq	1270	leechready	areas/area_mortmyre	mortmyre.seq	medium	leech npcs; mortmyre script
+seq	1269	leechwalk	areas/area_mortmyre	mortmyre.seq	medium	leech npcs; mortmyre script
+seq	1924	legend_mirror_beam	quests/quest_deserttreasure	deserttreasure.seq	low	legend mirror; deserttreasure script
+seq	1922	legend_mirror_bling	quests/quest_deserttreasure	deserttreasure.seq	low	legend mirror; deserttreasure script
+seq	1923	legend_mirror_ready	quests/quest_deserttreasure	deserttreasure.seq	low	legend mirror; deserttreasure script
+seq	3823	lessattack	quests/quest_soulsbane	soulsbane.seq	high	soulbane npcs; quest script
+seq	3827	lessdeath	quests/quest_soulsbane	soulsbane.seq	high	soulbane npcs; quest script
+seq	3826	lessparry	quests/quest_soulsbane	soulsbane.seq	high	soulbane npcs; quest script
+seq	3822	lessready	quests/quest_soulsbane	soulsbane.seq	high	soulbane npcs; quest script
+seq	3825	lesswalk	quests/quest_soulsbane	soulsbane.seq	high	soulbane npcs; quest script
+seq	14269	letvek_boxtrap_catching	skill_hunter	hunter.seq	high	letvek boxtrap; hunter locs
+seq	14270	letvek_boxtrap_catching_east	skill_hunter	hunter.seq	high	letvek boxtrap; hunter locs
+seq	14271	letvek_boxtrap_catching_south	skill_hunter	hunter.seq	high	letvek boxtrap; hunter locs
+seq	14272	letvek_boxtrap_catching_west	skill_hunter	hunter.seq	high	letvek boxtrap; hunter locs
+seq	14273	letvek_boxtrap_ready	skill_hunter	hunter.seq	high	letvek boxtrap; hunter locs
+seq	7636	levelup_99_skill	levelup	levelup.seq	high	levelup stem and script
+seq	913	levelup_anim	levelup	levelup.seq	high	levelup stem and script
+seq	7637	levelup_max	levelup	levelup.seq	high	levelup stem and script
+seq	2141	lever_switch_up_down	quests/quest_ikov	ikov.seq	medium	single script folder
+seq	3187	lift_and_pull	quests/quest_elena	elena.seq	medium	single script folder
 seq	9845	light_beam_butterfly	stay	-	medium	fairy ring locs; no clear home
-seq	2052	light_creature_grow	quests/quest_whileguthixsleeps	configs/whileguthixsleeps.seq	medium	single script folder
-seq	2051	light_creature_ready	minigames/game_tearsofguthix	configs/tearsofguthix.seq	medium	tog_light_creature npcs
-seq	1199	lion_attack	quests/quest_tbwt	configs/tbwt.seq	high	tbwt_beast npcs; quest script
-seq	1200	lion_block	quests/quest_tbwt	configs/tbwt.seq	high	tbwt_beast npcs; quest script
-seq	1201	lion_death	quests/quest_tbwt	configs/tbwt.seq	high	tbwt_beast npcs; quest script
-seq	1198	lion_ready	quests/quest_tbwt	configs/tbwt.seq	high	tbwt_beast npcs; quest script
-seq	1197	lion_walk	quests/quest_tbwt	configs/tbwt.seq	high	tbwt_beast npcs; quest script
-seq	7895	lithkren_brazier	minigames/minigame_lithkren	configs/lithkren.seq	medium	lithkren dungeon locs
-seq	7894	lithkren_torch_small	minigames/minigame_lithkren	configs/lithkren.seq	medium	lithkren dungeon locs
-seq	2637	lizard_cleric_attack	minigames/minigame_fightcave	configs/fightcave.seq	medium	fightcave owners and scripts
-seq	2638	lizard_cleric_death	minigames/minigame_fightcave	configs/fightcave.seq	medium	fightcave owners and scripts
-seq	2635	lizard_cleric_defend	minigames/minigame_fightcave	configs/fightcave.seq	medium	fightcave owners and scripts
-seq	2639	lizard_cleric_heal	minigames/minigame_fightcave	configs/fightcave.seq	medium	fightcave owners and scripts
-seq	2640	lizard_cleric_heal_spot	minigames/minigame_fightcave	configs/fightcave.seq	medium	fightcave owners and scripts
-seq	2636	lizard_cleric_ready	minigames/minigame_fightcave	configs/fightcave.seq	medium	fightcave owners and scripts
-seq	2634	lizard_cleric_walk	minigames/minigame_fightcave	configs/fightcave.seq	medium	fightcave owners and scripts
-seq	6265	lobster_update_attack	quests/quest_ghostsahoy	configs/ghostsahoy.seq	low	lobster; ghostsahoy script
-seq	6267	lobster_update_death	quests/quest_ghostsahoy	configs/ghostsahoy.seq	low	lobster; ghostsahoy script
-seq	6266	lobster_update_defend	quests/quest_ghostsahoy	configs/ghostsahoy.seq	low	lobster; ghostsahoy script
-seq	6263	lobster_update_ready	quests/quest_ghostsahoy	configs/ghostsahoy.seq	low	lobster; ghostsahoy script
-seq	6264	lobster_update_walk	quests/quest_ghostsahoy	configs/ghostsahoy.seq	low	lobster; ghostsahoy script
-seq	14682	loc_dagonhai_spellbook_guthix_open	areas/area_guthixian_archive	configs/guthixian_archive.seq	high	dagonhai stem; archive script
-seq	14681	loc_dagonhai_spellbook_guthix_idle_01	areas/area_guthixian_archive	configs/guthixian_archive.seq	high	dagonhai stem; archive script
-seq	14083	loc_drakan_bridge_barrier_idle	quests/quest_bloodmoonrises	configs/bloodmoonrises.seq	medium	myq6 bridge loc
-seq	14082	loc_drakan_bridge_cutscene_spellcast_barrier	quests/quest_bloodmoonrises	configs/bloodmoonrises.seq	medium	myq6 bridge loc
-seq	11993	loc_fire_giant_branda_queen_death01_floor01	bosses/boss_royal_titans	configs/royal_titans.seq	high	branda and eldric locs
-seq	11994	loc_fire_giant_branda_queen_death01_floor02	bosses/boss_royal_titans	configs/royal_titans.seq	high	branda and eldric locs
-seq	11967	loc_fire_giant_branda_queen_spawn01_floor01	bosses/boss_royal_titans	configs/royal_titans.seq	high	branda and eldric locs
-seq	11968	loc_fire_giant_branda_queen_spawn01_floor02	bosses/boss_royal_titans	configs/royal_titans.seq	high	branda and eldric locs
-seq	11988	loc_ice_giant_eldric_king_death01_floor01	bosses/boss_royal_titans	configs/royal_titans.seq	high	branda and eldric locs
-seq	11989	loc_ice_giant_eldric_king_death01_floor02	bosses/boss_royal_titans	configs/royal_titans.seq	high	branda and eldric locs
-seq	11964	loc_ice_giant_eldric_king_spawn01_floor01	bosses/boss_royal_titans	configs/royal_titans.seq	high	branda and eldric locs
-seq	11965	loc_ice_giant_eldric_king_spawn01_floor02	bosses/boss_royal_titans	configs/royal_titans.seq	high	branda and eldric locs
-seq	9040	loc_spelltrigger_darkmark_spawn_and_idle	quests/quest_kingdomdivided	configs/kingdomdivided.seq	medium	akd_ xamphur loc
-seq	14997	loc_xarth_rubble_collapse_01	areas/area_guthixian_archive	configs/guthixian_archive.seq	medium	archive script
-seq	14039	locanim_wyrd_booth_drakan_idle	quests/quest_bloodmoonrises	configs/bloodmoonrises.seq	medium	myq6 vampyrification loc
-seq	14040	locanim_wyrd_booth_drakan_idle_broken	quests/quest_bloodmoonrises	configs/bloodmoonrises.seq	medium	myq6 vampyrification loc
-seq	2015	locust_attack	quests/quest_icthlarin	configs/icthlarin.seq	medium	ics_ locust npcs
-seq	2013	locust_death	quests/quest_icthlarin	configs/icthlarin.seq	medium	ics_ locust npcs
-seq	2014	locust_parry	quests/quest_icthlarin	configs/icthlarin.seq	medium	ics_ locust npcs
-seq	2012	locust_ready	quests/quest_icthlarin	configs/icthlarin.seq	medium	ics_ locust npcs
-seq	2011	locust_walk	quests/quest_icthlarin	configs/icthlarin.seq	medium	ics_ locust npcs
-seq	1216	logswing_ready	quests/quest_regicide	configs/regicide.seq	medium	regicide trap loc
-seq	6849	look_through_scope	quests/quest_itgronigen	configs/itgronigen.seq	medium	single script folder
-seq	2655	lordmagmus_attack	minigames/minigame_fightcave	configs/fightcave.seq	high	lordmagmus; fightcave script
-seq	2654	lordmagmus_death	minigames/minigame_fightcave	configs/fightcave.seq	high	lordmagmus; fightcave script
-seq	2653	lordmagmus_defend	minigames/minigame_fightcave	configs/fightcave.seq	high	lordmagmus; fightcave script
-seq	2656	lordmagmus_fire	minigames/minigame_fightcave	configs/fightcave.seq	high	lordmagmus; fightcave script
-seq	2650	lordmagmus_ready	minigames/minigame_fightcave	configs/fightcave.seq	high	lordmagmus; fightcave script
-seq	2652	lordmagmus_smash	minigames/minigame_fightcave	configs/fightcave.seq	high	lordmagmus; fightcave script
-seq	2651	lordmagmus_walk	minigames/minigame_fightcave	configs/fightcave.seq	high	lordmagmus; fightcave script
+seq	2052	light_creature_grow	quests/quest_whileguthixsleeps	whileguthixsleeps.seq	medium	single script folder
+seq	2051	light_creature_ready	minigames/game_tearsofguthix	tearsofguthix.seq	medium	tog_light_creature npcs
+seq	1199	lion_attack	quests/quest_tbwt	tbwt.seq	high	tbwt_beast npcs; quest script
+seq	1200	lion_block	quests/quest_tbwt	tbwt.seq	high	tbwt_beast npcs; quest script
+seq	1201	lion_death	quests/quest_tbwt	tbwt.seq	high	tbwt_beast npcs; quest script
+seq	1198	lion_ready	quests/quest_tbwt	tbwt.seq	high	tbwt_beast npcs; quest script
+seq	1197	lion_walk	quests/quest_tbwt	tbwt.seq	high	tbwt_beast npcs; quest script
+seq	7895	lithkren_brazier	minigames/minigame_lithkren	lithkren.seq	medium	lithkren dungeon locs
+seq	7894	lithkren_torch_small	minigames/minigame_lithkren	lithkren.seq	medium	lithkren dungeon locs
+seq	2637	lizard_cleric_attack	minigames/minigame_fightcave	fightcave.seq	medium	fightcave owners and scripts
+seq	2638	lizard_cleric_death	minigames/minigame_fightcave	fightcave.seq	medium	fightcave owners and scripts
+seq	2635	lizard_cleric_defend	minigames/minigame_fightcave	fightcave.seq	medium	fightcave owners and scripts
+seq	2639	lizard_cleric_heal	minigames/minigame_fightcave	fightcave.seq	medium	fightcave owners and scripts
+seq	2640	lizard_cleric_heal_spot	minigames/minigame_fightcave	fightcave.seq	medium	fightcave owners and scripts
+seq	2636	lizard_cleric_ready	minigames/minigame_fightcave	fightcave.seq	medium	fightcave owners and scripts
+seq	2634	lizard_cleric_walk	minigames/minigame_fightcave	fightcave.seq	medium	fightcave owners and scripts
+seq	6265	lobster_update_attack	quests/quest_ghostsahoy	ghostsahoy.seq	low	lobster; ghostsahoy script
+seq	6267	lobster_update_death	quests/quest_ghostsahoy	ghostsahoy.seq	low	lobster; ghostsahoy script
+seq	6266	lobster_update_defend	quests/quest_ghostsahoy	ghostsahoy.seq	low	lobster; ghostsahoy script
+seq	6263	lobster_update_ready	quests/quest_ghostsahoy	ghostsahoy.seq	low	lobster; ghostsahoy script
+seq	6264	lobster_update_walk	quests/quest_ghostsahoy	ghostsahoy.seq	low	lobster; ghostsahoy script
+seq	14682	loc_dagonhai_spellbook_guthix_open	areas/area_guthixian_archive	guthixian_archive.seq	high	dagonhai stem; archive script
+seq	14681	loc_dagonhai_spellbook_guthix_idle_01	areas/area_guthixian_archive	guthixian_archive.seq	high	dagonhai stem; archive script
+seq	14083	loc_drakan_bridge_barrier_idle	quests/quest_bloodmoonrises	bloodmoonrises.seq	medium	myq6 bridge loc
+seq	14082	loc_drakan_bridge_cutscene_spellcast_barrier	quests/quest_bloodmoonrises	bloodmoonrises.seq	medium	myq6 bridge loc
+seq	11993	loc_fire_giant_branda_queen_death01_floor01	bosses/boss_royal_titans	royal_titans.seq	high	branda and eldric locs
+seq	11994	loc_fire_giant_branda_queen_death01_floor02	bosses/boss_royal_titans	royal_titans.seq	high	branda and eldric locs
+seq	11967	loc_fire_giant_branda_queen_spawn01_floor01	bosses/boss_royal_titans	royal_titans.seq	high	branda and eldric locs
+seq	11968	loc_fire_giant_branda_queen_spawn01_floor02	bosses/boss_royal_titans	royal_titans.seq	high	branda and eldric locs
+seq	11988	loc_ice_giant_eldric_king_death01_floor01	bosses/boss_royal_titans	royal_titans.seq	high	branda and eldric locs
+seq	11989	loc_ice_giant_eldric_king_death01_floor02	bosses/boss_royal_titans	royal_titans.seq	high	branda and eldric locs
+seq	11964	loc_ice_giant_eldric_king_spawn01_floor01	bosses/boss_royal_titans	royal_titans.seq	high	branda and eldric locs
+seq	11965	loc_ice_giant_eldric_king_spawn01_floor02	bosses/boss_royal_titans	royal_titans.seq	high	branda and eldric locs
+seq	9040	loc_spelltrigger_darkmark_spawn_and_idle	quests/quest_kingdomdivided	kingdomdivided.seq	medium	akd_ xamphur loc
+seq	14997	loc_xarth_rubble_collapse_01	areas/area_guthixian_archive	guthixian_archive.seq	medium	archive script
+seq	14039	locanim_wyrd_booth_drakan_idle	quests/quest_bloodmoonrises	bloodmoonrises.seq	medium	myq6 vampyrification loc
+seq	14040	locanim_wyrd_booth_drakan_idle_broken	quests/quest_bloodmoonrises	bloodmoonrises.seq	medium	myq6 vampyrification loc
+seq	2015	locust_attack	quests/quest_icthlarin	icthlarin.seq	medium	ics_ locust npcs
+seq	2013	locust_death	quests/quest_icthlarin	icthlarin.seq	medium	ics_ locust npcs
+seq	2014	locust_parry	quests/quest_icthlarin	icthlarin.seq	medium	ics_ locust npcs
+seq	2012	locust_ready	quests/quest_icthlarin	icthlarin.seq	medium	ics_ locust npcs
+seq	2011	locust_walk	quests/quest_icthlarin	icthlarin.seq	medium	ics_ locust npcs
+seq	1216	logswing_ready	quests/quest_regicide	regicide.seq	medium	regicide trap loc
+seq	6849	look_through_scope	quests/quest_itgronigen	itgronigen.seq	medium	single script folder
+seq	2655	lordmagmus_attack	minigames/minigame_fightcave	fightcave.seq	high	lordmagmus; fightcave script
+seq	2654	lordmagmus_death	minigames/minigame_fightcave	fightcave.seq	high	lordmagmus; fightcave script
+seq	2653	lordmagmus_defend	minigames/minigame_fightcave	fightcave.seq	high	lordmagmus; fightcave script
+seq	2656	lordmagmus_fire	minigames/minigame_fightcave	fightcave.seq	high	lordmagmus; fightcave script
+seq	2650	lordmagmus_ready	minigames/minigame_fightcave	fightcave.seq	high	lordmagmus; fightcave script
+seq	2652	lordmagmus_smash	minigames/minigame_fightcave	fightcave.seq	high	lordmagmus; fightcave script
+seq	2651	lordmagmus_walk	minigames/minigame_fightcave	fightcave.seq	high	lordmagmus; fightcave script
 seq	12633	lore_abyssal_titan_attack	stay	-	medium	animal lore anims; no skill or area folder
 seq	12632	lore_abyssal_titan_death	stay	-	medium	animal lore anims; no skill or area folder
 seq	7177	lore_beaver_ready	stay	-	medium	animal lore anims; no skill or area folder
@@ -218,34 +218,34 @@ seq	12979	lore_turtle_death	stay	-	medium	animal lore anims; no skill or area fo
 seq	12981	lore_turtle_defend	stay	-	medium	animal lore anims; no skill or area folder
 seq	12978	lore_turtle_ready	stay	-	medium	animal lore anims; no skill or area folder
 seq	12975	lore_turtle_walk	stay	-	medium	animal lore anims; no skill or area folder
-seq	6555	lore_wolf_chathead_happy	quests/quest_sinsofthefather	configs/sinsofthefather.seq	medium	single script folder
-seq	6551	lore_wolf_chathead_idle	quests/quest_sinsofthefather	configs/sinsofthefather.seq	medium	single script folder
-seq	7270	lore_wolf_readyextra	areas/area_varlamore	configs/varlamore.seq	medium	varlamore dog npc owners
+seq	6555	lore_wolf_chathead_happy	quests/quest_sinsofthefather	sinsofthefather.seq	medium	single script folder
+seq	6551	lore_wolf_chathead_idle	quests/quest_sinsofthefather	sinsofthefather.seq	medium	single script folder
+seq	7270	lore_wolf_readyextra	areas/area_varlamore	varlamore.seq	medium	varlamore dog npc owners
 seq	12987	lore_wolpertinger_death	stay	-	medium	animal lore anims; no home
 seq	10498	lore_wolpertinger_proj	stay	-	medium	animal lore anims; no home
-seq	9299	lotg_bone_shard_attack	quests/quest_landofthegoblins	configs/landofthegoblins.seq	high	lotg stem; quest locs and npcs
-seq	9324	lotg_bone_shards_projectile	quests/quest_landofthegoblins	configs/landofthegoblins.seq	high	lotg stem; quest locs and npcs
-seq	9328	lotg_claw_out_of_ground_dust_spotanim	quests/quest_landofthegoblins	configs/landofthegoblins.seq	high	lotg stem; quest locs and npcs
-seq	9311	lotg_clawing_out_of_the_ground	quests/quest_landofthegoblins	configs/landofthegoblins.seq	high	lotg stem; quest locs and npcs
-seq	9329	lotg_door_closed	quests/quest_landofthegoblins	configs/landofthegoblins.seq	high	lotg stem; quest locs and npcs
-seq	9330	lotg_door_opening	quests/quest_landofthegoblins	configs/landofthegoblins.seq	high	lotg stem; quest locs and npcs
-seq	9302	lotg_double_coil_spotanim	quests/quest_landofthegoblins	configs/landofthegoblins.seq	high	lotg stem; quest locs and npcs
-seq	9290	lotg_goblin_invokes_high_priest	quests/quest_landofthegoblins	configs/landofthegoblins.seq	high	lotg stem; quest locs and npcs
-seq	9291	lotg_goblin_pickpocket	quests/quest_landofthegoblins	configs/landofthegoblins.seq	high	lotg stem; quest locs and npcs
-seq	9292	lotg_goblin_praying_at_altar	quests/quest_landofthegoblins	configs/landofthegoblins.seq	high	lotg stem; quest locs and npcs
-seq	9293	lotg_goblin_searches_crates	quests/quest_landofthegoblins	configs/landofthegoblins.seq	high	lotg stem; quest locs and npcs
-seq	9287	lotg_goblin_to_player_goblin_anim	quests/quest_landofthegoblins	configs/landofthegoblins.seq	high	lotg stem; quest locs and npcs
-seq	9285	lotg_goblin_to_player_player_anim	quests/quest_landofthegoblins	configs/landofthegoblins.seq	high	lotg stem; quest locs and npcs
-seq	9320	lotg_goblins_mixing_dyes	quests/quest_landofthegoblins	configs/landofthegoblins.seq	high	lotg stem; quest locs and npcs
-seq	9336	lotg_hacking_machine_flashing_lights	quests/quest_landofthegoblins	configs/landofthegoblins.seq	high	lotg stem; quest locs and npcs
-seq	9312	lotg_high_priest_giving_up	quests/quest_landofthegoblins	configs/landofthegoblins.seq	high	lotg stem; quest locs and npcs
-seq	9313	lotg_high_priest_giving_up_ready	quests/quest_landofthegoblins	configs/landofthegoblins.seq	high	lotg stem; quest locs and npcs
-seq	9317	lotg_hopespear_ready	quests/quest_landofthegoblins	configs/landofthegoblins.seq	high	lotg stem; quest locs and npcs
-seq	9316	lotg_hopespear_walk	quests/quest_landofthegoblins	configs/landofthegoblins.seq	high	lotg stem; quest locs and npcs
-seq	9308	lotg_light_bow_projectile	quests/quest_landofthegoblins	configs/landofthegoblins.seq	high	lotg stem; quest locs and npcs
-seq	9307	lotg_light_bow_spotanim	quests/quest_landofthegoblins	configs/landofthegoblins.seq	high	lotg stem; quest locs and npcs
-seq	9301	lotg_magic_spell_double_coil	quests/quest_landofthegoblins	configs/landofthegoblins.seq	high	lotg stem; quest locs and npcs
-seq	9306	lotg_magic_spell_light_bow	quests/quest_landofthegoblins	configs/landofthegoblins.seq	high	lotg stem; quest locs and npcs
-seq	9304	lotg_magic_spell_raise_undead	quests/quest_landofthegoblins	configs/landofthegoblins.seq	high	lotg stem; quest locs and npcs
-seq	9318	lotg_oldak_activating_hacking_machine	quests/quest_landofthegoblins	configs/landofthegoblins.seq	high	lotg stem; quest locs and npcs
-seq	9319	lotg_oldak_looking_at_hacking_machine	quests/quest_landofthegoblins	configs/landofthegoblins.seq	high	lotg stem; quest locs and npcs
+seq	9299	lotg_bone_shard_attack	quests/quest_landofthegoblins	landofthegoblins.seq	high	lotg stem; quest locs and npcs
+seq	9324	lotg_bone_shards_projectile	quests/quest_landofthegoblins	landofthegoblins.seq	high	lotg stem; quest locs and npcs
+seq	9328	lotg_claw_out_of_ground_dust_spotanim	quests/quest_landofthegoblins	landofthegoblins.seq	high	lotg stem; quest locs and npcs
+seq	9311	lotg_clawing_out_of_the_ground	quests/quest_landofthegoblins	landofthegoblins.seq	high	lotg stem; quest locs and npcs
+seq	9329	lotg_door_closed	quests/quest_landofthegoblins	landofthegoblins.seq	high	lotg stem; quest locs and npcs
+seq	9330	lotg_door_opening	quests/quest_landofthegoblins	landofthegoblins.seq	high	lotg stem; quest locs and npcs
+seq	9302	lotg_double_coil_spotanim	quests/quest_landofthegoblins	landofthegoblins.seq	high	lotg stem; quest locs and npcs
+seq	9290	lotg_goblin_invokes_high_priest	quests/quest_landofthegoblins	landofthegoblins.seq	high	lotg stem; quest locs and npcs
+seq	9291	lotg_goblin_pickpocket	quests/quest_landofthegoblins	landofthegoblins.seq	high	lotg stem; quest locs and npcs
+seq	9292	lotg_goblin_praying_at_altar	quests/quest_landofthegoblins	landofthegoblins.seq	high	lotg stem; quest locs and npcs
+seq	9293	lotg_goblin_searches_crates	quests/quest_landofthegoblins	landofthegoblins.seq	high	lotg stem; quest locs and npcs
+seq	9287	lotg_goblin_to_player_goblin_anim	quests/quest_landofthegoblins	landofthegoblins.seq	high	lotg stem; quest locs and npcs
+seq	9285	lotg_goblin_to_player_player_anim	quests/quest_landofthegoblins	landofthegoblins.seq	high	lotg stem; quest locs and npcs
+seq	9320	lotg_goblins_mixing_dyes	quests/quest_landofthegoblins	landofthegoblins.seq	high	lotg stem; quest locs and npcs
+seq	9336	lotg_hacking_machine_flashing_lights	quests/quest_landofthegoblins	landofthegoblins.seq	high	lotg stem; quest locs and npcs
+seq	9312	lotg_high_priest_giving_up	quests/quest_landofthegoblins	landofthegoblins.seq	high	lotg stem; quest locs and npcs
+seq	9313	lotg_high_priest_giving_up_ready	quests/quest_landofthegoblins	landofthegoblins.seq	high	lotg stem; quest locs and npcs
+seq	9317	lotg_hopespear_ready	quests/quest_landofthegoblins	landofthegoblins.seq	high	lotg stem; quest locs and npcs
+seq	9316	lotg_hopespear_walk	quests/quest_landofthegoblins	landofthegoblins.seq	high	lotg stem; quest locs and npcs
+seq	9308	lotg_light_bow_projectile	quests/quest_landofthegoblins	landofthegoblins.seq	high	lotg stem; quest locs and npcs
+seq	9307	lotg_light_bow_spotanim	quests/quest_landofthegoblins	landofthegoblins.seq	high	lotg stem; quest locs and npcs
+seq	9301	lotg_magic_spell_double_coil	quests/quest_landofthegoblins	landofthegoblins.seq	high	lotg stem; quest locs and npcs
+seq	9306	lotg_magic_spell_light_bow	quests/quest_landofthegoblins	landofthegoblins.seq	high	lotg stem; quest locs and npcs
+seq	9304	lotg_magic_spell_raise_undead	quests/quest_landofthegoblins	landofthegoblins.seq	high	lotg stem; quest locs and npcs
+seq	9318	lotg_oldak_activating_hacking_machine	quests/quest_landofthegoblins	landofthegoblins.seq	high	lotg stem; quest locs and npcs
+seq	9319	lotg_oldak_looking_at_hacking_machine	quests/quest_landofthegoblins	landofthegoblins.seq	high	lotg stem; quest locs and npcs

@@ -1,5 +1,5 @@
 -- ge_buy_abort: the Grand Exchange buy offer RSProx index 4426 recorded [82..108],
--- step for step (interface_grandexchange/scripts/ge_offers.rs2's header): the
+-- step for step (interface_grandexchange/osrs243/ge_offers.rs2's header): the
 -- clerk's Exchange, slot 3's Buy, the item search answered with bird snares, the
 -- price +5% ten times (each step at least 1: Jagex's guide price 11 went to 21; ours
 -- is high alchemy, 3, so 13), the quantity +1 five times (1 -> 6), Confirm (6 x 13

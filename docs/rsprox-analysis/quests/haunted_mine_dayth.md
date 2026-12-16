@@ -1,7 +1,7 @@
 # Haunted Mine: Treus Dayth (the fight)
 
 > **Layout note (2026-12-15).** Parts of this page predate the current content layout: every
-> record is now authored whole in one home under `server/scripts/<rev>/<area or feature>/configs/`,
+> record is now authored whole in one home under `scripts/<area or feature>/<rev>/`,
 > named by `pack/<world>/<type>.packsources` (docs/PACK_REVCONFIG.md, "The content layout as it is").
 > Where it names a `configs/<rev>/all.<type>` export, a `*.generated.<type>` layer or a tracked
 > `_unpack`, read the record in its home; a server-only param is a `server_param=` line.
@@ -12,7 +12,7 @@ fight 1 [5543..6060] (the recorder Varrock-teleported out at [6053]) and fight 2
 after the kill, the crystal doors) is `docs/rsprox-analysis/quests/haunted_mine.md`.
 
 Files (all new or rewritten for this section):
-- `OSRS-Content/osrs-content/server/scripts/osrs243/quests/quest_hauntedmine/scripts/hauntedmine_dayth_fight.rs2`
+- `OSRS-Content/osrs-content/scripts/quests/quest_hauntedmine/osrs243/hauntedmine_dayth_fight.rs2`
 - `.../quest_hauntedmine/configs/hauntedmine_dayth.constant`, `hauntedmine_dayth.varn` (13 varns,
   `pack/varn.alloc` 71..83)
 - `.../quest_hauntedmine/configs/quest_hauntedmine.npc` (both Dayth forms; the invented

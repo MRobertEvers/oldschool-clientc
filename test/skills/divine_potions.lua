@@ -1,4 +1,4 @@
--- Divine potions (skill_herblore/scripts/divine_potions.rs2): crushed crystal
+-- Divine potions (skill_herblore/osrs243/divine_potions.rs2): crushed crystal
 -- on a super strength(4) opens the upgrade menu and makes a divine super
 -- strength(4) for 4 crystal (RSProx 1104/1105/3257). Nothing answered the
 -- pair before 2026-11-17.

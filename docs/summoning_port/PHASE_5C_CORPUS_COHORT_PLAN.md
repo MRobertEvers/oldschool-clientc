@@ -1,6 +1,6 @@
 # Phase 5c: corpus familiar/pouch cohort — Luna handoff
 
-> **2026-12 note:** the content-lane machinery this document is written against (a per-lane directory with a descriptor, default-definition seams, overlay caches, `stage_summoning_overlay.py`, the `torirsserver-*-summoning` targets) is gone. Summoning is part of the `torirs_extras` world (`configs/torirs_extras/summoning/`, `<kind>/torirs_extras/`, `server/scripts/torirs_extras/summoning/`); read "the ported lane" below as that world. The text is kept as the design history of the port.
+> **2026-12 note:** the content-lane machinery this document is written against (a per-lane directory with a descriptor, default-definition seams, overlay caches, `stage_summoning_overlay.py`, the `torirsserver-*-summoning` targets) is gone. Summoning is part of the `torirs_extras` world (`configs/torirs_extras/summoning/`, `<kind>/torirs_extras/`, `scripts/skill_summoning/torirs_extras/`); read "the ported lane" below as that world. The text is kept as the design history of the port.
 
 **Status:** planned. This is the next Summoning slice; it authorizes no import or runtime change by itself.
 
@@ -183,7 +183,7 @@ Make sanitation deterministic and testable—prefer importer policy or a checked
 
 ### 5. Generate a multi-familiar runtime registry
 
-Refactor the two-familiar dispatch in server/scripts/torirs_extras/summoning/scripts/summoning_spirit_wolf.rs2 into shared lifecycle code plus a checked generated corpus dispatch fragment. Do not create 45 divergent copies of the Dreadfowl script.
+Refactor the two-familiar dispatch in scripts/skill_summoning/torirs_extras/summoning_spirit_wolf.rs2 into shared lifecycle code plus a checked generated corpus dispatch fragment. Do not create 45 divergent copies of the Dreadfowl script.
 
 For each catalog row, generate:
 

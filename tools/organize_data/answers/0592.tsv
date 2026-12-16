@@ -1,257 +1,257 @@
 type	id	name	home_folder	home_file	confidence	reason
-spotanim	3928	vfx_drakan_blood_combo_particle_right_270_slow	areas/area_castle_drakan	configs/castle_drakan.spotanim	medium	drakan combo family; near drakan
-spotanim	3924	vfx_drakan_blood_combo_particle_right_90_slow	areas/area_castle_drakan	configs/castle_drakan.spotanim	medium	drakan combo family; near drakan
-spotanim	3916	vfx_drakan_blood_combo_particle_right_back	areas/area_castle_drakan	configs/castle_drakan.spotanim	medium	drakan combo family; near drakan
-spotanim	3926	vfx_drakan_blood_combo_particle_right_back_slow	areas/area_castle_drakan	configs/castle_drakan.spotanim	medium	drakan combo family; near drakan
-spotanim	3910	vfx_drakan_blood_combo_particle_right_black	areas/area_castle_drakan	configs/castle_drakan.spotanim	medium	drakan combo family; near drakan
-spotanim	3922	vfx_drakan_blood_combo_particle_right_slow	areas/area_castle_drakan	configs/castle_drakan.spotanim	medium	drakan combo family; near drakan
-spotanim	3920	vfx_drakan_blood_combo_particle_right_slow_black	areas/area_castle_drakan	configs/castle_drakan.spotanim	medium	drakan combo family; near drakan
-spotanim	3945	vfx_drakan_blood_combo_particle_spin_fast	areas/area_castle_drakan	configs/castle_drakan.spotanim	medium	drakan combo family; near drakan
-spotanim	3944	vfx_drakan_blood_combo_particle_spin_slow	areas/area_castle_drakan	configs/castle_drakan.spotanim	medium	drakan combo family; near drakan
-spotanim	3905	vfx_drakan_blood_combo_right_back	areas/area_castle_drakan	configs/castle_drakan.spotanim	medium	drakan combo family; near drakan
-spotanim	3907	vfx_drakan_blood_combo_right_old	areas/area_castle_drakan	configs/castle_drakan.spotanim	medium	drakan combo family; near drakan
-spotanim	3942	vfx_drakan_underglow_45	areas/area_castle_drakan	configs/castle_drakan.spotanim	medium	drakan combo family; near drakan
-spotanim	3943	vfx_drakan_underglow_30	areas/area_castle_drakan	configs/castle_drakan.spotanim	medium	drakan combo family; near drakan
-spotanim	3849	vfx_drakan_wing_restore_cutscene_01	quests/quest_bloodmoonrises	configs/bloodmoonrises.spotanim	medium	names bloodmoonrises record
-spotanim	2434	vfx_duke_sucellus_attack_magic_projectile_01	bosses/boss_dt2	configs/dt2.spotanim	high	Duke Sucellus; near boss_dt2
-spotanim	2435	vfx_duke_sucellus_attack_magic_projectile_impact_01	bosses/boss_dt2	configs/dt2.spotanim	high	Duke Sucellus; near boss_dt2
-spotanim	2439	vfx_duke_sucellus_attack_melee_spotanim_npc_01	bosses/boss_dt2	configs/dt2.spotanim	high	Duke Sucellus; near boss_dt2
-spotanim	2440	vfx_duke_sucellus_attack_melee_spotanim_tile_01	bosses/boss_dt2	configs/dt2.spotanim	high	Duke Sucellus; near boss_dt2
-spotanim	2441	vfx_duke_sucellus_attack_melee_spotanim_tile_02	bosses/boss_dt2	configs/dt2.spotanim	high	Duke Sucellus; near boss_dt2
-spotanim	2442	vfx_duke_sucellus_attack_melee_spotanim_tile_03	bosses/boss_dt2	configs/dt2.spotanim	high	Duke Sucellus; near boss_dt2
-spotanim	2443	vfx_duke_sucellus_attack_melee_spotanim_tile_04	bosses/boss_dt2	configs/dt2.spotanim	high	Duke Sucellus; near boss_dt2
-spotanim	3843	vfx_efaritay_hallow_attack_magic_01	quests/quest_darknessofhallowvale	configs/darknessofhallowvale.spotanim	medium	Efaritay; names hallowvale
-spotanim	3845	vfx_efaritay_hallow_attack_magic_01_impactanim_01	quests/quest_darknessofhallowvale	configs/darknessofhallowvale.spotanim	medium	Efaritay; names hallowvale
-spotanim	3844	vfx_efaritay_hallow_attack_magic_01_projanim_01	quests/quest_darknessofhallowvale	configs/darknessofhallowvale.spotanim	medium	Efaritay; names hallowvale
-spotanim	3846	vfx_efaritay_hallow_attack_summon_01	quests/quest_darknessofhallowvale	configs/darknessofhallowvale.spotanim	medium	Efaritay; names hallowvale
-spotanim	3847	vfx_efaritay_hallow_summon_portal_01	quests/quest_darknessofhallowvale	configs/darknessofhallowvale.spotanim	medium	Efaritay; names hallowvale
-spotanim	3972	vfx_efaritay_shield_door_cast	quests/quest_darknessofhallowvale	configs/darknessofhallowvale.spotanim	medium	Efaritay; names hallowvale
-spotanim	3777	vfx_sailing_cannon01_small01_chainshot01_steel_proj01	sailing	configs/sailing.spotanim	high	sailing cannon script
-spotanim	3341	vmq4_puzzle_fire_spawn_02	quests/quest_finaldawn	configs/finaldawn.spotanim	high	family vmq4; finaldawn
-spotanim	3973	vfx_efaritay_shield_door_end	quests/quest_darknessofhallowvale	configs/darknessofhallowvale.spotanim	medium	Efaritay; names hallowvale
-spotanim	3974	vfx_efaritay_shield_door_start	quests/quest_darknessofhallowvale	configs/darknessofhallowvale.spotanim	medium	Efaritay; names hallowvale
-spotanim	2426	vfx_elder_horn_teleport_end	skill_combat	configs/combat.spotanim	low	elder horn effect; no evidence
-spotanim	3223	vfx_eldric_king_loc01_despawn01	bosses/boss_royal_titans	configs/royal_titans.spotanim	high	Eldric; names royal titans
-spotanim	3221	vfx_eldric_king_loc01_spawn01	bosses/boss_royal_titans	configs/royal_titans.spotanim	high	Eldric; names royal titans
-spotanim	3222	vfx_eldric_king_loc01_spawn02	bosses/boss_royal_titans	configs/royal_titans.spotanim	high	Eldric; names royal titans
-spotanim	2810	vfx_emberlight_spec_02	skill_combat	configs/combat.spotanim	medium	player weapon special
-spotanim	3359	vfx_ent_auburn_reward_spawn_01	forestry	configs/forestry.spotanim	low	ent reward; forestry guess
-spotanim	2578	vfx_ent_stump_dust_01	forestry	configs/forestry.spotanim	medium	forestry ent stump
-spotanim	2579	vfx_ent_stump_dust_02	forestry	configs/forestry.spotanim	medium	forestry ent stump
-spotanim	3215	vfx_fire_giant_branda_queen_attack_aoe02	bosses/boss_royal_titans	configs/royal_titans.spotanim	high	Branda fire giant titan
-spotanim	3209	vfx_fire_giant_branda_queen_attack_aoe_proj01	bosses/boss_royal_titans	configs/royal_titans.spotanim	high	Branda fire giant titan
-spotanim	3212	vfx_fire_giant_branda_queen_attack_summon01	bosses/boss_royal_titans	configs/royal_titans.spotanim	high	Branda fire giant titan
-spotanim	3213	vfx_fire_giant_branda_queen_attack_summon02	bosses/boss_royal_titans	configs/royal_titans.spotanim	high	Branda fire giant titan
-spotanim	3217	vfx_fire_giant_branda_queen_spawn01	bosses/boss_royal_titans	configs/royal_titans.spotanim	high	Branda fire giant titan
-spotanim	3216	vfx_fire_giant_branda_queen_teleport01	bosses/boss_royal_titans	configs/royal_titans.spotanim	high	Branda fire giant titan
-spotanim	3268	vfx_fire_wall_02	minigames/minigame_chasm_of_fire	configs/chasm_of_fire.spotanim	high	family vfx_fire_wall
-spotanim	3269	vfx_fire_wall_03	minigames/minigame_chasm_of_fire	configs/chasm_of_fire.spotanim	high	family vfx_fire_wall
-spotanim	3742	vfx_flames_of_cerberus_1x1	minigames/minigame_cerberus	configs/cerberus.spotanim	high	names cerberus record
-spotanim	3743	vfx_flames_of_cerberus_2x2	minigames/minigame_cerberus	configs/cerberus.spotanim	high	names cerberus record
-spotanim	3744	vfx_flames_of_cerberus_3x3	minigames/minigame_cerberus	configs/cerberus.spotanim	high	names cerberus record
-spotanim	3745	vfx_flames_of_cerberus_4x4	minigames/minigame_cerberus	configs/cerberus.spotanim	high	names cerberus record
-spotanim	3746	vfx_flames_of_cerberus_5x5	minigames/minigame_cerberus	configs/cerberus.spotanim	high	names cerberus record
-spotanim	3251	vfx_flaming_skull_fire_impact01	minigames/minigame_chasm_of_fire	configs/chasm_of_fire.spotanim	medium	names chasm of fire
-spotanim	3252	vfx_flaming_skull_shadow_impact01	minigames/minigame_chasm_of_fire	configs/chasm_of_fire.spotanim	medium	names chasm of fire
-spotanim	2948	vfx_frost_nagua_proj	areas/area_varlamore	configs/varlamore.spotanim	low	Amoxliatl boss; no folder
-spotanim	2949	vfx_frost_nagua_proj_impact	areas/area_varlamore	configs/varlamore.spotanim	low	Amoxliatl boss; no folder
-spotanim	2976	vfx_huey_attack_magic_impactanim_01	bosses/boss_hueycoatl	configs/hueycoatl.spotanim	high	Hueycoatl stem huey
-spotanim	2975	vfx_huey_attack_magic_projanim_01	bosses/boss_hueycoatl	configs/hueycoatl.spotanim	high	Hueycoatl stem huey
-spotanim	2974	vfx_huey_attack_magic_spotanim_01	bosses/boss_hueycoatl	configs/hueycoatl.spotanim	high	Hueycoatl stem huey
-spotanim	2970	vfx_huey_attack_melee_impactanim_01	bosses/boss_hueycoatl	configs/hueycoatl.spotanim	high	Hueycoatl stem huey
-spotanim	2969	vfx_huey_attack_melee_projanim_01	bosses/boss_hueycoatl	configs/hueycoatl.spotanim	high	Hueycoatl stem huey
-spotanim	2968	vfx_huey_attack_melee_spotanim_01	bosses/boss_hueycoatl	configs/hueycoatl.spotanim	high	Hueycoatl stem huey
-spotanim	2973	vfx_huey_attack_ranged_impactanim_01	bosses/boss_hueycoatl	configs/hueycoatl.spotanim	high	Hueycoatl stem huey
-spotanim	2972	vfx_huey_attack_ranged_projanim_01	bosses/boss_hueycoatl	configs/hueycoatl.spotanim	high	Hueycoatl stem huey
-spotanim	2971	vfx_huey_attack_ranged_spotanim_01	bosses/boss_hueycoatl	configs/hueycoatl.spotanim	high	Hueycoatl stem huey
-spotanim	3002	vfx_huey_loot_beam	bosses/boss_hueycoatl	configs/hueycoatl.spotanim	high	Hueycoatl stem huey
-spotanim	2980	vfx_huey_tail_slam_shockwave_east	bosses/boss_hueycoatl	configs/hueycoatl.spotanim	high	Hueycoatl stem huey
-spotanim	2996	vfx_huey_tail_slam_shockwave_impact_east	bosses/boss_hueycoatl	configs/hueycoatl.spotanim	high	Hueycoatl stem huey
-spotanim	2995	vfx_huey_tail_slam_shockwave_impact_north	bosses/boss_hueycoatl	configs/hueycoatl.spotanim	high	Hueycoatl stem huey
-spotanim	3000	vfx_huey_tail_slam_shockwave_impact_northeast	bosses/boss_hueycoatl	configs/hueycoatl.spotanim	high	Hueycoatl stem huey
-spotanim	2999	vfx_huey_tail_slam_shockwave_impact_northwest	bosses/boss_hueycoatl	configs/hueycoatl.spotanim	high	Hueycoatl stem huey
-spotanim	2993	vfx_huey_tail_slam_shockwave_impact_south	bosses/boss_hueycoatl	configs/hueycoatl.spotanim	high	Hueycoatl stem huey
-spotanim	2997	vfx_huey_tail_slam_shockwave_impact_southeast	bosses/boss_hueycoatl	configs/hueycoatl.spotanim	high	Hueycoatl stem huey
-spotanim	2998	vfx_huey_tail_slam_shockwave_impact_southwest	bosses/boss_hueycoatl	configs/hueycoatl.spotanim	high	Hueycoatl stem huey
-spotanim	2994	vfx_huey_tail_slam_shockwave_impact_west	bosses/boss_hueycoatl	configs/hueycoatl.spotanim	high	Hueycoatl stem huey
-spotanim	2979	vfx_huey_tail_slam_shockwave_north	bosses/boss_hueycoatl	configs/hueycoatl.spotanim	high	Hueycoatl stem huey
-spotanim	2984	vfx_huey_tail_slam_shockwave_northeast	bosses/boss_hueycoatl	configs/hueycoatl.spotanim	high	Hueycoatl stem huey
-spotanim	2983	vfx_huey_tail_slam_shockwave_northwest	bosses/boss_hueycoatl	configs/hueycoatl.spotanim	high	Hueycoatl stem huey
-spotanim	2988	vfx_huey_tail_slam_shockwave_second_layer_east	bosses/boss_hueycoatl	configs/hueycoatl.spotanim	high	Hueycoatl stem huey
-spotanim	2987	vfx_huey_tail_slam_shockwave_second_layer_north	bosses/boss_hueycoatl	configs/hueycoatl.spotanim	high	Hueycoatl stem huey
-spotanim	2992	vfx_huey_tail_slam_shockwave_second_layer_northeast	bosses/boss_hueycoatl	configs/hueycoatl.spotanim	high	Hueycoatl stem huey
-spotanim	2991	vfx_huey_tail_slam_shockwave_second_layer_northwest	bosses/boss_hueycoatl	configs/hueycoatl.spotanim	high	Hueycoatl stem huey
-spotanim	2985	vfx_huey_tail_slam_shockwave_second_layer_south	bosses/boss_hueycoatl	configs/hueycoatl.spotanim	high	Hueycoatl stem huey
-spotanim	2989	vfx_huey_tail_slam_shockwave_second_layer_southeast	bosses/boss_hueycoatl	configs/hueycoatl.spotanim	high	Hueycoatl stem huey
-spotanim	2990	vfx_huey_tail_slam_shockwave_second_layer_southwest	bosses/boss_hueycoatl	configs/hueycoatl.spotanim	high	Hueycoatl stem huey
-spotanim	2986	vfx_huey_tail_slam_shockwave_second_layer_west	bosses/boss_hueycoatl	configs/hueycoatl.spotanim	high	Hueycoatl stem huey
-spotanim	2977	vfx_huey_tail_slam_shockwave_south	bosses/boss_hueycoatl	configs/hueycoatl.spotanim	high	Hueycoatl stem huey
-spotanim	2981	vfx_huey_tail_slam_shockwave_southeast	bosses/boss_hueycoatl	configs/hueycoatl.spotanim	high	Hueycoatl stem huey
-spotanim	2982	vfx_huey_tail_slam_shockwave_southwest	bosses/boss_hueycoatl	configs/hueycoatl.spotanim	high	Hueycoatl stem huey
-spotanim	2978	vfx_huey_tail_slam_shockwave_west	bosses/boss_hueycoatl	configs/hueycoatl.spotanim	high	Hueycoatl stem huey
-spotanim	3001	vfx_hueycoatl_prayer_02	bosses/boss_hueycoatl	configs/hueycoatl.spotanim	high	Hueycoatl stem huey
-spotanim	3603	vfx_human_cowboss_teleport01	quests/quest_idesofmilk	configs/idesofmilk.spotanim	medium	cow boss; near idesofmilk
-spotanim	2931	vfx_human_craft_rancor_01	skill_combat	configs/combat.spotanim	low	player craft effect guess
-spotanim	2933	vfx_human_craft_rancor_end	skill_combat	configs/combat.spotanim	low	player craft effect guess
-spotanim	2932	vfx_human_craft_rancor_start	skill_combat	configs/combat.spotanim	low	player craft effect guess
-spotanim	3803	vfx_human_craft_rupture_end	skill_combat	configs/combat.spotanim	low	player craft effect guess
-spotanim	3802	vfx_human_craft_rupture_start	skill_combat	configs/combat.spotanim	low	player craft effect guess
-spotanim	3228	vfx_human_prayer_scroll_read_01_deadeye	skill_prayer	configs/prayer.spotanim	medium	prayer scroll read
-spotanim	3229	vfx_human_prayer_scroll_read_02_mystic_vigour	skill_prayer	configs/prayer.spotanim	medium	prayer scroll read
-spotanim	3226	vfx_human_teleport_giantsoul_amulet_01	skill_combat	configs/combat.spotanim	low	amulet teleport effect guess
-spotanim	3227	vfx_human_twin_flame_craft01	skill_combat	configs/combat.spotanim	low	twin flame craft guess
-spotanim	3210	vfx_ice_giant_eldric_king_attack_aoe_proj01	bosses/boss_royal_titans	configs/royal_titans.spotanim	high	Eldric ice giant titan
-spotanim	3211	vfx_ice_giant_eldric_king_melee01_proj01	bosses/boss_royal_titans	configs/royal_titans.spotanim	high	Eldric ice giant titan
-spotanim	3866	vfx_iceyne_lightning_strike01	areas/area_castle_drakan	configs/castle_drakan.spotanim	low	Iceyne vyre; near drakan
-spotanim	2811	vfx_ignite_staff_01_1x1	skill_combat	configs/combat.spotanim	medium	player staff effect
-spotanim	2812	vfx_ignite_staff_01_2x2	skill_combat	configs/combat.spotanim	medium	player staff effect
-spotanim	2813	vfx_ignite_staff_01_3x3	skill_combat	configs/combat.spotanim	medium	player staff effect
-spotanim	3740	vfx_kings_barrage_impact	skill_combat	configs/combat.spotanim	low	barrage spell; best guess
-spotanim	3738	vfx_kings_barrage_projectile	skill_combat	configs/combat.spotanim	low	barrage spell; best guess
-spotanim	3739	vfx_kings_barrage_projectile_single	skill_combat	configs/combat.spotanim	low	barrage spell; best guess
-spotanim	3180	vfx_league_5_home_teleport_01	seasonal	configs/seasonal.spotanim	high	league 5 effect
-spotanim	3181	vfx_league_5_home_teleport_02	seasonal	configs/seasonal.spotanim	high	league 5 effect
-spotanim	3182	vfx_league_5_home_teleport_03	seasonal	configs/seasonal.spotanim	high	league 5 effect
-spotanim	3183	vfx_league_5_home_teleport_04	seasonal	configs/seasonal.spotanim	high	league 5 effect
-spotanim	3184	vfx_league_5_home_teleport_05	seasonal	configs/seasonal.spotanim	high	league 5 effect
-spotanim	3185	vfx_league_5_melee_mastery	seasonal	configs/seasonal.spotanim	high	league 5 effect
-spotanim	3186	vfx_league_5_melee_mastery_left	seasonal	configs/seasonal.spotanim	high	league 5 effect
-spotanim	3187	vfx_league_5_melee_mastery_right	seasonal	configs/seasonal.spotanim	high	league 5 effect
-spotanim	2492	vfx_leviathan_01_projectile_impact_magic_01	bosses/boss_dt2	configs/dt2.spotanim	high	Leviathan; near boss_dt2
-spotanim	4027	vfx_leviathan_01_projectile_impact_magic_01_small	bosses/boss_dt2	configs/dt2.spotanim	high	Leviathan; near boss_dt2
-spotanim	2491	vfx_leviathan_01_projectile_impact_melee_01	bosses/boss_dt2	configs/dt2.spotanim	high	Leviathan; near boss_dt2
-spotanim	2490	vfx_leviathan_01_projectile_impact_ranged_01	bosses/boss_dt2	configs/dt2.spotanim	high	Leviathan; near boss_dt2
-spotanim	4026	vfx_leviathan_01_projectile_magic_01_small	bosses/boss_dt2	configs/dt2.spotanim	high	Leviathan; near boss_dt2
-spotanim	4025	vfx_leviathan_01_projectile_ranged_01_small	bosses/boss_dt2	configs/dt2.spotanim	high	Leviathan; near boss_dt2
-spotanim	2483	vfx_leviathan_01_projectile_spotanim_magic_01	bosses/boss_dt2	configs/dt2.spotanim	high	Leviathan; near boss_dt2
-spotanim	2486	vfx_leviathan_01_projectile_spotanim_magic_02	bosses/boss_dt2	configs/dt2.spotanim	high	Leviathan; near boss_dt2
-spotanim	2482	vfx_leviathan_01_projectile_spotanim_melee_01	bosses/boss_dt2	configs/dt2.spotanim	high	Leviathan; near boss_dt2
-spotanim	2485	vfx_leviathan_01_projectile_spotanim_melee_02	bosses/boss_dt2	configs/dt2.spotanim	high	Leviathan; near boss_dt2
-spotanim	2481	vfx_leviathan_01_projectile_spotanim_ranged_01	bosses/boss_dt2	configs/dt2.spotanim	high	Leviathan; near boss_dt2
-spotanim	2484	vfx_leviathan_01_projectile_spotanim_ranged_02	bosses/boss_dt2	configs/dt2.spotanim	high	Leviathan; near boss_dt2
-spotanim	2503	vfx_leviathan_360_ground	bosses/boss_dt2	configs/dt2.spotanim	high	Leviathan; near boss_dt2
-spotanim	2504	vfx_leviathan_360_lightning	bosses/boss_dt2	configs/dt2.spotanim	high	Leviathan; near boss_dt2
-spotanim	2495	vfx_leviathan_explosion_01	bosses/boss_dt2	configs/dt2.spotanim	high	Leviathan; near boss_dt2
-spotanim	2496	vfx_leviathan_explosion_02	bosses/boss_dt2	configs/dt2.spotanim	high	Leviathan; near boss_dt2
-spotanim	2497	vfx_leviathan_explosion_03	bosses/boss_dt2	configs/dt2.spotanim	high	Leviathan; near boss_dt2
-spotanim	2498	vfx_leviathan_explosion_04	bosses/boss_dt2	configs/dt2.spotanim	high	Leviathan; near boss_dt2
-spotanim	2499	vfx_leviathan_explosion_05	bosses/boss_dt2	configs/dt2.spotanim	high	Leviathan; near boss_dt2
-spotanim	2500	vfx_leviathan_explosion_06	bosses/boss_dt2	configs/dt2.spotanim	high	Leviathan; near boss_dt2
-spotanim	2501	vfx_leviathan_explosion_07	bosses/boss_dt2	configs/dt2.spotanim	high	Leviathan; near boss_dt2
-spotanim	2502	vfx_leviathan_explosion_08	bosses/boss_dt2	configs/dt2.spotanim	high	Leviathan; near boss_dt2
-spotanim	3752	vfx_lithic_sceptre_impact_01	skill_combat	configs/combat.spotanim	medium	player weapon names combat
-spotanim	3751	vfx_lithic_sceptre_projanim_01	skill_combat	configs/combat.spotanim	medium	player weapon names combat
-spotanim	3747	vfx_lithic_sceptre_shatter_01	skill_combat	configs/combat.spotanim	medium	player weapon names combat
-spotanim	3748	vfx_lithic_sceptre_shatter_03	skill_combat	configs/combat.spotanim	medium	player weapon names combat
-spotanim	3749	vfx_lithic_sceptre_shatter_02	skill_combat	configs/combat.spotanim	medium	player weapon names combat
-spotanim	3750	vfx_lithic_sceptre_shatter_human	skill_combat	configs/combat.spotanim	medium	player weapon names combat
-spotanim	3937	vfx_lowerniel_drakan_combo_left_jab	quests/quest_bloodmoonrises	configs/bloodmoonrises.spotanim	medium	names bloodmoonrises records
-spotanim	3938	vfx_lowerniel_drakan_combo_left_jab_lame_wing	quests/quest_bloodmoonrises	configs/bloodmoonrises.spotanim	medium	names bloodmoonrises records
-spotanim	3935	vfx_lowerniel_drakan_combo_right_jab	quests/quest_bloodmoonrises	configs/bloodmoonrises.spotanim	medium	names bloodmoonrises records
-spotanim	3936	vfx_lowerniel_drakan_combo_right_jab_lame_wing	quests/quest_bloodmoonrises	configs/bloodmoonrises.spotanim	medium	names bloodmoonrises records
-spotanim	3939	vfx_lowerniel_drakan_combo_spin	quests/quest_bloodmoonrises	configs/bloodmoonrises.spotanim	medium	names bloodmoonrises records
-spotanim	3940	vfx_lowerniel_drakan_combo_spin_lame_wing	quests/quest_bloodmoonrises	configs/bloodmoonrises.spotanim	medium	names bloodmoonrises records
-spotanim	3933	vfx_lowerniel_drakan_combo_telegraph_to_ready	quests/quest_bloodmoonrises	configs/bloodmoonrises.spotanim	medium	names bloodmoonrises records
-spotanim	3934	vfx_lowerniel_drakan_combo_telegraph_to_ready_lame_wing	quests/quest_bloodmoonrises	configs/bloodmoonrises.spotanim	medium	names bloodmoonrises records
-spotanim	3948	vfx_lowerniel_drakan_cutscene_afterimage01	quests/quest_bloodmoonrises	configs/bloodmoonrises.spotanim	medium	names bloodmoonrises records
-spotanim	3949	vfx_lowerniel_drakan_cutscene_afterimage02	quests/quest_bloodmoonrises	configs/bloodmoonrises.spotanim	medium	names bloodmoonrises records
-spotanim	3950	vfx_lowerniel_drakan_cutscene_barrier_lightning	quests/quest_bloodmoonrises	configs/bloodmoonrises.spotanim	medium	names bloodmoonrises records
-spotanim	3952	vfx_lowerniel_drakan_cutscene_barrier_loop	quests/quest_bloodmoonrises	configs/bloodmoonrises.spotanim	medium	names bloodmoonrises records
-spotanim	667	grab_evil_twin_drop_twin	macro_evil_twin	configs/macro_evil_twin.spotanim	high	script macro_evil_twin
-spotanim	3951	vfx_lowerniel_drakan_cutscene_barrier_stab	quests/quest_bloodmoonrises	configs/bloodmoonrises.spotanim	medium	names bloodmoonrises records
-spotanim	3946	vfx_lowerniel_drakan_cutscene_part01_glow	quests/quest_bloodmoonrises	configs/bloodmoonrises.spotanim	medium	names bloodmoonrises records
-spotanim	3947	vfx_lowerniel_drakan_cutscene_part02_glow	quests/quest_bloodmoonrises	configs/bloodmoonrises.spotanim	medium	names bloodmoonrises records
-spotanim	3953	vfx_lowerniel_drakan_cutscene_portal_summon	quests/quest_bloodmoonrises	configs/bloodmoonrises.spotanim	medium	names bloodmoonrises records
-spotanim	3888	vfx_lowerniel_drakan_injured_dodge_left	quests/quest_bloodmoonrises	configs/bloodmoonrises.spotanim	medium	names bloodmoonrises records
-spotanim	3889	vfx_lowerniel_drakan_injured_dodge_right	quests/quest_bloodmoonrises	configs/bloodmoonrises.spotanim	medium	names bloodmoonrises records
-spotanim	3890	vfx_lowerniel_drakan_injured_dodge_back	quests/quest_bloodmoonrises	configs/bloodmoonrises.spotanim	medium	names bloodmoonrises records
-spotanim	1343	olm_weak_range_proj	minigames/minigame_cox	configs/cox.spotanim	high	used by cox_olm script
-spotanim	3885	vfx_lowerniel_drakan_lame_wing_dodge_left	quests/quest_bloodmoonrises	configs/bloodmoonrises.spotanim	medium	names bloodmoonrises records
-spotanim	3886	vfx_lowerniel_drakan_lame_wing_dodge_right	quests/quest_bloodmoonrises	configs/bloodmoonrises.spotanim	medium	names bloodmoonrises records
-spotanim	3887	vfx_lowerniel_drakan_lame_wing_dodge_back	quests/quest_bloodmoonrises	configs/bloodmoonrises.spotanim	medium	names bloodmoonrises records
-spotanim	3932	vfx_lowerniel_drakan_lame_wing_phase_in_idle	quests/quest_bloodmoonrises	configs/bloodmoonrises.spotanim	medium	names bloodmoonrises records
-spotanim	3931	vfx_lowerniel_drakan_lame_wing_phase_out_idle	quests/quest_bloodmoonrises	configs/bloodmoonrises.spotanim	medium	names bloodmoonrises records
-spotanim	3930	vfx_lowerniel_drakan_phase_in_idle	quests/quest_bloodmoonrises	configs/bloodmoonrises.spotanim	medium	names bloodmoonrises records
-spotanim	3929	vfx_lowerniel_drakan_phase_out_idle	quests/quest_bloodmoonrises	configs/bloodmoonrises.spotanim	medium	names bloodmoonrises records
-spotanim	3896	vfx_lowerniel_drakan_spotanim_test_left	quests/quest_bloodmoonrises	configs/bloodmoonrises.spotanim	medium	names bloodmoonrises records
-spotanim	3897	vfx_lowerniel_drakan_spotanim_test_right	quests/quest_bloodmoonrises	configs/bloodmoonrises.spotanim	medium	names bloodmoonrises records
-spotanim	2954	vfx_machinery_alchemy01_agitator01	quests/quest_deathontheisle	configs/deathontheisle.spotanim	low	near deathontheisle
-spotanim	2955	vfx_machinery_alchemy01_alembic01	quests/quest_deathontheisle	configs/deathontheisle.spotanim	low	near deathontheisle
-spotanim	4014	vfx_mad_angel_attack_bomb_throw	quests/quest_finaldawn	configs/finaldawn.spotanim	low	near finaldawn
-spotanim	2047	lotg_goblin_to_player_goblin_anim6	quests/quest_landofthegoblins	configs/landofthegoblins.spotanim	high	stem lotg_; family quest
-spotanim	4016	vfx_mad_angel_attack_bomb_throw_impact_01	quests/quest_finaldawn	configs/finaldawn.spotanim	low	near finaldawn
-spotanim	764	poh_highlvlalchemy_casting	skill_magic	configs/magic.spotanim	medium	alchemy spell cast
-spotanim	4017	vfx_mad_angel_attack_bomb_throw_impact_02	quests/quest_finaldawn	configs/finaldawn.spotanim	low	near finaldawn
-spotanim	4015	vfx_mad_angel_attack_bomb_throw_projectile	quests/quest_finaldawn	configs/finaldawn.spotanim	low	near finaldawn
-spotanim	4011	vfx_mad_angel_attack_smite	quests/quest_finaldawn	configs/finaldawn.spotanim	low	near finaldawn
-spotanim	4012	vfx_mad_angel_attack_smite_enraged	quests/quest_finaldawn	configs/finaldawn.spotanim	low	near finaldawn
-spotanim	4013	vfx_mad_angel_attack_smite_impact	quests/quest_finaldawn	configs/finaldawn.spotanim	low	near finaldawn
-spotanim	4010	vfx_mad_angel_spawn	quests/quest_finaldawn	configs/finaldawn.spotanim	low	near finaldawn
-spotanim	3795	vfx_maggot_king_death_01	quests/quest_sinsofthefather	configs/sinsofthefather.spotanim	low	near sinsofthefather
-spotanim	3793	vfx_maggot_king_screech_01	quests/quest_sinsofthefather	configs/sinsofthefather.spotanim	low	near sinsofthefather
-spotanim	3794	vfx_maggot_king_screech_02	quests/quest_sinsofthefather	configs/sinsofthefather.spotanim	low	near sinsofthefather
-spotanim	2311	vfx_mahjarrat_blood_impact	quests/quest_deserttreasureii	configs/deserttreasureii.spotanim	medium	mahjarrat family; near dt2
-spotanim	2309	vfx_mahjarrat_blood_magic_01	quests/quest_deserttreasureii	configs/deserttreasureii.spotanim	medium	mahjarrat family; near dt2
-spotanim	2310	vfx_mahjarrat_blood_magic_02	quests/quest_deserttreasureii	configs/deserttreasureii.spotanim	medium	mahjarrat family; near dt2
-spotanim	2396	vfx_mahjarrat_blood_magic_03	quests/quest_deserttreasureii	configs/deserttreasureii.spotanim	medium	mahjarrat family; near dt2
-spotanim	2402	vfx_mahjarrat_human_teleport_assassin	quests/quest_deserttreasureii	configs/deserttreasureii.spotanim	medium	mahjarrat family; near dt2
-spotanim	2414	vfx_mahjarrat_human_teleport_assassin_quick	quests/quest_deserttreasureii	configs/deserttreasureii.spotanim	medium	mahjarrat family; near dt2
-spotanim	2407	vfx_mahjarrat_human_teleport_blood	quests/quest_deserttreasureii	configs/deserttreasureii.spotanim	medium	mahjarrat family; near dt2
-spotanim	2419	vfx_mahjarrat_human_teleport_blood_quick	quests/quest_deserttreasureii	configs/deserttreasureii.spotanim	medium	mahjarrat family; near dt2
-spotanim	2408	vfx_mahjarrat_human_teleport_ice	quests/quest_deserttreasureii	configs/deserttreasureii.spotanim	medium	mahjarrat family; near dt2
-spotanim	2420	vfx_mahjarrat_human_teleport_ice_quick	quests/quest_deserttreasureii	configs/deserttreasureii.spotanim	medium	mahjarrat family; near dt2
-spotanim	2403	vfx_mahjarrat_human_teleport_kasonde	quests/quest_deserttreasureii	configs/deserttreasureii.spotanim	medium	mahjarrat family; near dt2
-spotanim	2415	vfx_mahjarrat_human_teleport_kasonde_quick	quests/quest_deserttreasureii	configs/deserttreasureii.spotanim	medium	mahjarrat family; near dt2
-spotanim	2548	vfx_mahjarrat_human_teleport_kasonde_quick_short	quests/quest_deserttreasureii	configs/deserttreasureii.spotanim	medium	mahjarrat family; near dt2
-spotanim	2547	vfx_mahjarrat_human_teleport_kasonde_short	quests/quest_deserttreasureii	configs/deserttreasureii.spotanim	medium	mahjarrat family; near dt2
-spotanim	2404	vfx_mahjarrat_human_teleport_ketla	quests/quest_deserttreasureii	configs/deserttreasureii.spotanim	medium	mahjarrat family; near dt2
-spotanim	2416	vfx_mahjarrat_human_teleport_ketla_quick	quests/quest_deserttreasureii	configs/deserttreasureii.spotanim	medium	mahjarrat family; near dt2
-spotanim	2417	vfx_mahjarrat_human_teleport_ketla_quick_tall	quests/quest_deserttreasureii	configs/deserttreasureii.spotanim	medium	mahjarrat family; near dt2
-spotanim	2405	vfx_mahjarrat_human_teleport_ketla_tall	quests/quest_deserttreasureii	configs/deserttreasureii.spotanim	medium	mahjarrat family; near dt2
-spotanim	2400	vfx_mahjarrat_human_teleport_ketla_wight	quests/quest_deserttreasureii	configs/deserttreasureii.spotanim	medium	mahjarrat family; near dt2
-spotanim	2412	vfx_mahjarrat_human_teleport_ketla_wight_quick	quests/quest_deserttreasureii	configs/deserttreasureii.spotanim	medium	mahjarrat family; near dt2
-spotanim	2401	vfx_mahjarrat_human_teleport_persten	quests/quest_deserttreasureii	configs/deserttreasureii.spotanim	medium	mahjarrat family; near dt2
-spotanim	2413	vfx_mahjarrat_human_teleport_persten_quick	quests/quest_deserttreasureii	configs/deserttreasureii.spotanim	medium	mahjarrat family; near dt2
-spotanim	2409	vfx_mahjarrat_human_teleport_shadow	quests/quest_deserttreasureii	configs/deserttreasureii.spotanim	medium	mahjarrat family; near dt2
-spotanim	3234	vfx_mahjarrat_human_teleport_shadow_quick_big	quests/quest_deserttreasureii	configs/deserttreasureii.spotanim	medium	mahjarrat family; near dt2
-spotanim	3235	vfx_mahjarrat_human_teleport_shadow_quick_huge	quests/quest_deserttreasureii	configs/deserttreasureii.spotanim	medium	mahjarrat family; near dt2
-spotanim	2406	vfx_mahjarrat_human_teleport_smoke	quests/quest_deserttreasureii	configs/deserttreasureii.spotanim	medium	mahjarrat family; near dt2
-spotanim	2418	vfx_mahjarrat_human_teleport_smoke_quick	quests/quest_deserttreasureii	configs/deserttreasureii.spotanim	medium	mahjarrat family; near dt2
-spotanim	2398	vfx_mahjarrat_human_teleport_wight_a	quests/quest_deserttreasureii	configs/deserttreasureii.spotanim	medium	mahjarrat family; near dt2
-spotanim	2410	vfx_mahjarrat_human_teleport_wight_a_quick	quests/quest_deserttreasureii	configs/deserttreasureii.spotanim	medium	mahjarrat family; near dt2
-spotanim	2399	vfx_mahjarrat_human_teleport_wight_b	quests/quest_deserttreasureii	configs/deserttreasureii.spotanim	medium	mahjarrat family; near dt2
-spotanim	2411	vfx_mahjarrat_human_teleport_wight_b_quick	quests/quest_deserttreasureii	configs/deserttreasureii.spotanim	medium	mahjarrat family; near dt2
-spotanim	2314	vfx_mahjarrat_ice_impact	quests/quest_deserttreasureii	configs/deserttreasureii.spotanim	medium	mahjarrat family; near dt2
-spotanim	2312	vfx_mahjarrat_ice_magic_01	quests/quest_deserttreasureii	configs/deserttreasureii.spotanim	medium	mahjarrat family; near dt2
-spotanim	2313	vfx_mahjarrat_ice_magic_02	quests/quest_deserttreasureii	configs/deserttreasureii.spotanim	medium	mahjarrat family; near dt2
-spotanim	2397	vfx_mahjarrat_ice_magic_03	quests/quest_deserttreasureii	configs/deserttreasureii.spotanim	medium	mahjarrat family; near dt2
-spotanim	2308	vfx_mahjarrat_shadow_impact	quests/quest_deserttreasureii	configs/deserttreasureii.spotanim	medium	mahjarrat family; near dt2
-spotanim	2306	vfx_mahjarrat_shadow_magic_01	quests/quest_deserttreasureii	configs/deserttreasureii.spotanim	medium	mahjarrat family; near dt2
-spotanim	2307	vfx_mahjarrat_shadow_magic_02	quests/quest_deserttreasureii	configs/deserttreasureii.spotanim	medium	mahjarrat family; near dt2
-spotanim	2395	vfx_mahjarrat_shadow_magic_03	quests/quest_deserttreasureii	configs/deserttreasureii.spotanim	medium	mahjarrat family; near dt2
-spotanim	2317	vfx_mahjarrat_shapeshift_muspah_01	quests/quest_deserttreasureii	configs/deserttreasureii.spotanim	medium	mahjarrat family; near dt2
-spotanim	2427	vfx_mahjarrat_sliske_reveal	quests/quest_deserttreasureii	configs/deserttreasureii.spotanim	medium	mahjarrat family; near dt2
-spotanim	2428	vfx_mahjarrat_sliske_reveal02	quests/quest_deserttreasureii	configs/deserttreasureii.spotanim	medium	mahjarrat family; near dt2
-spotanim	2305	vfx_mahjarrat_smoke_impact	quests/quest_deserttreasureii	configs/deserttreasureii.spotanim	medium	mahjarrat family; near dt2
-spotanim	2422	vfx_mahjarrat_smoke_impact_small	quests/quest_deserttreasureii	configs/deserttreasureii.spotanim	medium	mahjarrat family; near dt2
-spotanim	2303	vfx_mahjarrat_smoke_magic_01	quests/quest_deserttreasureii	configs/deserttreasureii.spotanim	medium	mahjarrat family; near dt2
-spotanim	2304	vfx_mahjarrat_smoke_magic_02	quests/quest_deserttreasureii	configs/deserttreasureii.spotanim	medium	mahjarrat family; near dt2
-spotanim	2394	vfx_mahjarrat_smoke_magic_03	quests/quest_deserttreasureii	configs/deserttreasureii.spotanim	medium	mahjarrat family; near dt2
-spotanim	2302	vfx_mahjarrat_summon	quests/quest_deserttreasureii	configs/deserttreasureii.spotanim	medium	mahjarrat family; near dt2
-spotanim	2901	vfx_mahjarrat_summon_zemouregal	quests/quest_whileguthixsleeps	configs/whileguthixsleeps.spotanim	medium	names wgs; near wgs
-spotanim	2391	vfx_mahjarrat_teleport_akthanakos	quests/quest_deserttreasureii	configs/deserttreasureii.spotanim	medium	mahjarrat family; near dt2
-spotanim	2390	vfx_mahjarrat_teleport_azzanadra	quests/quest_deserttreasureii	configs/deserttreasureii.spotanim	medium	mahjarrat family; near dt2
-spotanim	2389	vfx_mahjarrat_teleport_enakhra	quests/quest_deserttreasureii	configs/deserttreasureii.spotanim	medium	mahjarrat family; near dt2
-spotanim	2385	vfx_mahjarrat_teleport_hazeel	quests/quest_deserttreasureii	configs/deserttreasureii.spotanim	medium	mahjarrat family; near dt2
-spotanim	2425	vfx_mahjarrat_teleport_item_end	quests/quest_deserttreasureii	configs/deserttreasureii.spotanim	medium	mahjarrat family; near dt2
-spotanim	2424	vfx_mahjarrat_teleport_item_idle	quests/quest_deserttreasureii	configs/deserttreasureii.spotanim	medium	mahjarrat family; near dt2
-spotanim	2423	vfx_mahjarrat_teleport_item_spawn	quests/quest_deserttreasureii	configs/deserttreasureii.spotanim	medium	mahjarrat family; near dt2
-spotanim	2387	vfx_mahjarrat_teleport_jhallan	quests/quest_deserttreasureii	configs/deserttreasureii.spotanim	medium	mahjarrat family; near dt2
-spotanim	2654	vfx_mahjarrat_teleport_lucien_nostaff	quests/quest_deserttreasureii	configs/deserttreasureii.spotanim	medium	mahjarrat family; near dt2
-spotanim	2392	vfx_mahjarrat_teleport_sliske	quests/quest_deserttreasureii	configs/deserttreasureii.spotanim	medium	mahjarrat family; near dt2
-spotanim	2655	vfx_mahjarrat_teleport_zemouregal	quests/quest_deserttreasureii	configs/deserttreasureii.spotanim	medium	mahjarrat family; near dt2
-spotanim	3985	vfx_maiden_spawn	quests/quest_bloodmoonrises	configs/bloodmoonrises.spotanim	low	near bloodmoonrises
-spotanim	2951	vfx_minotaur_projectile_impact_magic_01	quests/quest_deathontheisle	configs/deathontheisle.spotanim	low	near deathontheisle
-spotanim	2950	vfx_minotaur_projectile_magic_01	quests/quest_deathontheisle	configs/deathontheisle.spotanim	low	near deathontheisle
-spotanim	2322	vfx_muspah_attack_explosion_01	bosses/boss_muspah	configs/muspah.spotanim	high	muspah
-spotanim	2323	vfx_muspah_attack_explosion_02	bosses/boss_muspah	configs/muspah.spotanim	high	muspah
+spotanim	3928	vfx_drakan_blood_combo_particle_right_270_slow	areas/area_castle_drakan	castle_drakan.spotanim	medium	drakan combo family; near drakan
+spotanim	3924	vfx_drakan_blood_combo_particle_right_90_slow	areas/area_castle_drakan	castle_drakan.spotanim	medium	drakan combo family; near drakan
+spotanim	3916	vfx_drakan_blood_combo_particle_right_back	areas/area_castle_drakan	castle_drakan.spotanim	medium	drakan combo family; near drakan
+spotanim	3926	vfx_drakan_blood_combo_particle_right_back_slow	areas/area_castle_drakan	castle_drakan.spotanim	medium	drakan combo family; near drakan
+spotanim	3910	vfx_drakan_blood_combo_particle_right_black	areas/area_castle_drakan	castle_drakan.spotanim	medium	drakan combo family; near drakan
+spotanim	3922	vfx_drakan_blood_combo_particle_right_slow	areas/area_castle_drakan	castle_drakan.spotanim	medium	drakan combo family; near drakan
+spotanim	3920	vfx_drakan_blood_combo_particle_right_slow_black	areas/area_castle_drakan	castle_drakan.spotanim	medium	drakan combo family; near drakan
+spotanim	3945	vfx_drakan_blood_combo_particle_spin_fast	areas/area_castle_drakan	castle_drakan.spotanim	medium	drakan combo family; near drakan
+spotanim	3944	vfx_drakan_blood_combo_particle_spin_slow	areas/area_castle_drakan	castle_drakan.spotanim	medium	drakan combo family; near drakan
+spotanim	3905	vfx_drakan_blood_combo_right_back	areas/area_castle_drakan	castle_drakan.spotanim	medium	drakan combo family; near drakan
+spotanim	3907	vfx_drakan_blood_combo_right_old	areas/area_castle_drakan	castle_drakan.spotanim	medium	drakan combo family; near drakan
+spotanim	3942	vfx_drakan_underglow_45	areas/area_castle_drakan	castle_drakan.spotanim	medium	drakan combo family; near drakan
+spotanim	3943	vfx_drakan_underglow_30	areas/area_castle_drakan	castle_drakan.spotanim	medium	drakan combo family; near drakan
+spotanim	3849	vfx_drakan_wing_restore_cutscene_01	quests/quest_bloodmoonrises	bloodmoonrises.spotanim	medium	names bloodmoonrises record
+spotanim	2434	vfx_duke_sucellus_attack_magic_projectile_01	bosses/boss_dt2	dt2.spotanim	high	Duke Sucellus; near boss_dt2
+spotanim	2435	vfx_duke_sucellus_attack_magic_projectile_impact_01	bosses/boss_dt2	dt2.spotanim	high	Duke Sucellus; near boss_dt2
+spotanim	2439	vfx_duke_sucellus_attack_melee_spotanim_npc_01	bosses/boss_dt2	dt2.spotanim	high	Duke Sucellus; near boss_dt2
+spotanim	2440	vfx_duke_sucellus_attack_melee_spotanim_tile_01	bosses/boss_dt2	dt2.spotanim	high	Duke Sucellus; near boss_dt2
+spotanim	2441	vfx_duke_sucellus_attack_melee_spotanim_tile_02	bosses/boss_dt2	dt2.spotanim	high	Duke Sucellus; near boss_dt2
+spotanim	2442	vfx_duke_sucellus_attack_melee_spotanim_tile_03	bosses/boss_dt2	dt2.spotanim	high	Duke Sucellus; near boss_dt2
+spotanim	2443	vfx_duke_sucellus_attack_melee_spotanim_tile_04	bosses/boss_dt2	dt2.spotanim	high	Duke Sucellus; near boss_dt2
+spotanim	3843	vfx_efaritay_hallow_attack_magic_01	quests/quest_darknessofhallowvale	darknessofhallowvale.spotanim	medium	Efaritay; names hallowvale
+spotanim	3845	vfx_efaritay_hallow_attack_magic_01_impactanim_01	quests/quest_darknessofhallowvale	darknessofhallowvale.spotanim	medium	Efaritay; names hallowvale
+spotanim	3844	vfx_efaritay_hallow_attack_magic_01_projanim_01	quests/quest_darknessofhallowvale	darknessofhallowvale.spotanim	medium	Efaritay; names hallowvale
+spotanim	3846	vfx_efaritay_hallow_attack_summon_01	quests/quest_darknessofhallowvale	darknessofhallowvale.spotanim	medium	Efaritay; names hallowvale
+spotanim	3847	vfx_efaritay_hallow_summon_portal_01	quests/quest_darknessofhallowvale	darknessofhallowvale.spotanim	medium	Efaritay; names hallowvale
+spotanim	3972	vfx_efaritay_shield_door_cast	quests/quest_darknessofhallowvale	darknessofhallowvale.spotanim	medium	Efaritay; names hallowvale
+spotanim	3777	vfx_sailing_cannon01_small01_chainshot01_steel_proj01	sailing	sailing.spotanim	high	sailing cannon script
+spotanim	3341	vmq4_puzzle_fire_spawn_02	quests/quest_finaldawn	finaldawn.spotanim	high	family vmq4; finaldawn
+spotanim	3973	vfx_efaritay_shield_door_end	quests/quest_darknessofhallowvale	darknessofhallowvale.spotanim	medium	Efaritay; names hallowvale
+spotanim	3974	vfx_efaritay_shield_door_start	quests/quest_darknessofhallowvale	darknessofhallowvale.spotanim	medium	Efaritay; names hallowvale
+spotanim	2426	vfx_elder_horn_teleport_end	skill_combat	combat.spotanim	low	elder horn effect; no evidence
+spotanim	3223	vfx_eldric_king_loc01_despawn01	bosses/boss_royal_titans	royal_titans.spotanim	high	Eldric; names royal titans
+spotanim	3221	vfx_eldric_king_loc01_spawn01	bosses/boss_royal_titans	royal_titans.spotanim	high	Eldric; names royal titans
+spotanim	3222	vfx_eldric_king_loc01_spawn02	bosses/boss_royal_titans	royal_titans.spotanim	high	Eldric; names royal titans
+spotanim	2810	vfx_emberlight_spec_02	skill_combat	combat.spotanim	medium	player weapon special
+spotanim	3359	vfx_ent_auburn_reward_spawn_01	forestry	forestry.spotanim	low	ent reward; forestry guess
+spotanim	2578	vfx_ent_stump_dust_01	forestry	forestry.spotanim	medium	forestry ent stump
+spotanim	2579	vfx_ent_stump_dust_02	forestry	forestry.spotanim	medium	forestry ent stump
+spotanim	3215	vfx_fire_giant_branda_queen_attack_aoe02	bosses/boss_royal_titans	royal_titans.spotanim	high	Branda fire giant titan
+spotanim	3209	vfx_fire_giant_branda_queen_attack_aoe_proj01	bosses/boss_royal_titans	royal_titans.spotanim	high	Branda fire giant titan
+spotanim	3212	vfx_fire_giant_branda_queen_attack_summon01	bosses/boss_royal_titans	royal_titans.spotanim	high	Branda fire giant titan
+spotanim	3213	vfx_fire_giant_branda_queen_attack_summon02	bosses/boss_royal_titans	royal_titans.spotanim	high	Branda fire giant titan
+spotanim	3217	vfx_fire_giant_branda_queen_spawn01	bosses/boss_royal_titans	royal_titans.spotanim	high	Branda fire giant titan
+spotanim	3216	vfx_fire_giant_branda_queen_teleport01	bosses/boss_royal_titans	royal_titans.spotanim	high	Branda fire giant titan
+spotanim	3268	vfx_fire_wall_02	minigames/minigame_chasm_of_fire	chasm_of_fire.spotanim	high	family vfx_fire_wall
+spotanim	3269	vfx_fire_wall_03	minigames/minigame_chasm_of_fire	chasm_of_fire.spotanim	high	family vfx_fire_wall
+spotanim	3742	vfx_flames_of_cerberus_1x1	minigames/minigame_cerberus	cerberus.spotanim	high	names cerberus record
+spotanim	3743	vfx_flames_of_cerberus_2x2	minigames/minigame_cerberus	cerberus.spotanim	high	names cerberus record
+spotanim	3744	vfx_flames_of_cerberus_3x3	minigames/minigame_cerberus	cerberus.spotanim	high	names cerberus record
+spotanim	3745	vfx_flames_of_cerberus_4x4	minigames/minigame_cerberus	cerberus.spotanim	high	names cerberus record
+spotanim	3746	vfx_flames_of_cerberus_5x5	minigames/minigame_cerberus	cerberus.spotanim	high	names cerberus record
+spotanim	3251	vfx_flaming_skull_fire_impact01	minigames/minigame_chasm_of_fire	chasm_of_fire.spotanim	medium	names chasm of fire
+spotanim	3252	vfx_flaming_skull_shadow_impact01	minigames/minigame_chasm_of_fire	chasm_of_fire.spotanim	medium	names chasm of fire
+spotanim	2948	vfx_frost_nagua_proj	areas/area_varlamore	varlamore.spotanim	low	Amoxliatl boss; no folder
+spotanim	2949	vfx_frost_nagua_proj_impact	areas/area_varlamore	varlamore.spotanim	low	Amoxliatl boss; no folder
+spotanim	2976	vfx_huey_attack_magic_impactanim_01	bosses/boss_hueycoatl	hueycoatl.spotanim	high	Hueycoatl stem huey
+spotanim	2975	vfx_huey_attack_magic_projanim_01	bosses/boss_hueycoatl	hueycoatl.spotanim	high	Hueycoatl stem huey
+spotanim	2974	vfx_huey_attack_magic_spotanim_01	bosses/boss_hueycoatl	hueycoatl.spotanim	high	Hueycoatl stem huey
+spotanim	2970	vfx_huey_attack_melee_impactanim_01	bosses/boss_hueycoatl	hueycoatl.spotanim	high	Hueycoatl stem huey
+spotanim	2969	vfx_huey_attack_melee_projanim_01	bosses/boss_hueycoatl	hueycoatl.spotanim	high	Hueycoatl stem huey
+spotanim	2968	vfx_huey_attack_melee_spotanim_01	bosses/boss_hueycoatl	hueycoatl.spotanim	high	Hueycoatl stem huey
+spotanim	2973	vfx_huey_attack_ranged_impactanim_01	bosses/boss_hueycoatl	hueycoatl.spotanim	high	Hueycoatl stem huey
+spotanim	2972	vfx_huey_attack_ranged_projanim_01	bosses/boss_hueycoatl	hueycoatl.spotanim	high	Hueycoatl stem huey
+spotanim	2971	vfx_huey_attack_ranged_spotanim_01	bosses/boss_hueycoatl	hueycoatl.spotanim	high	Hueycoatl stem huey
+spotanim	3002	vfx_huey_loot_beam	bosses/boss_hueycoatl	hueycoatl.spotanim	high	Hueycoatl stem huey
+spotanim	2980	vfx_huey_tail_slam_shockwave_east	bosses/boss_hueycoatl	hueycoatl.spotanim	high	Hueycoatl stem huey
+spotanim	2996	vfx_huey_tail_slam_shockwave_impact_east	bosses/boss_hueycoatl	hueycoatl.spotanim	high	Hueycoatl stem huey
+spotanim	2995	vfx_huey_tail_slam_shockwave_impact_north	bosses/boss_hueycoatl	hueycoatl.spotanim	high	Hueycoatl stem huey
+spotanim	3000	vfx_huey_tail_slam_shockwave_impact_northeast	bosses/boss_hueycoatl	hueycoatl.spotanim	high	Hueycoatl stem huey
+spotanim	2999	vfx_huey_tail_slam_shockwave_impact_northwest	bosses/boss_hueycoatl	hueycoatl.spotanim	high	Hueycoatl stem huey
+spotanim	2993	vfx_huey_tail_slam_shockwave_impact_south	bosses/boss_hueycoatl	hueycoatl.spotanim	high	Hueycoatl stem huey
+spotanim	2997	vfx_huey_tail_slam_shockwave_impact_southeast	bosses/boss_hueycoatl	hueycoatl.spotanim	high	Hueycoatl stem huey
+spotanim	2998	vfx_huey_tail_slam_shockwave_impact_southwest	bosses/boss_hueycoatl	hueycoatl.spotanim	high	Hueycoatl stem huey
+spotanim	2994	vfx_huey_tail_slam_shockwave_impact_west	bosses/boss_hueycoatl	hueycoatl.spotanim	high	Hueycoatl stem huey
+spotanim	2979	vfx_huey_tail_slam_shockwave_north	bosses/boss_hueycoatl	hueycoatl.spotanim	high	Hueycoatl stem huey
+spotanim	2984	vfx_huey_tail_slam_shockwave_northeast	bosses/boss_hueycoatl	hueycoatl.spotanim	high	Hueycoatl stem huey
+spotanim	2983	vfx_huey_tail_slam_shockwave_northwest	bosses/boss_hueycoatl	hueycoatl.spotanim	high	Hueycoatl stem huey
+spotanim	2988	vfx_huey_tail_slam_shockwave_second_layer_east	bosses/boss_hueycoatl	hueycoatl.spotanim	high	Hueycoatl stem huey
+spotanim	2987	vfx_huey_tail_slam_shockwave_second_layer_north	bosses/boss_hueycoatl	hueycoatl.spotanim	high	Hueycoatl stem huey
+spotanim	2992	vfx_huey_tail_slam_shockwave_second_layer_northeast	bosses/boss_hueycoatl	hueycoatl.spotanim	high	Hueycoatl stem huey
+spotanim	2991	vfx_huey_tail_slam_shockwave_second_layer_northwest	bosses/boss_hueycoatl	hueycoatl.spotanim	high	Hueycoatl stem huey
+spotanim	2985	vfx_huey_tail_slam_shockwave_second_layer_south	bosses/boss_hueycoatl	hueycoatl.spotanim	high	Hueycoatl stem huey
+spotanim	2989	vfx_huey_tail_slam_shockwave_second_layer_southeast	bosses/boss_hueycoatl	hueycoatl.spotanim	high	Hueycoatl stem huey
+spotanim	2990	vfx_huey_tail_slam_shockwave_second_layer_southwest	bosses/boss_hueycoatl	hueycoatl.spotanim	high	Hueycoatl stem huey
+spotanim	2986	vfx_huey_tail_slam_shockwave_second_layer_west	bosses/boss_hueycoatl	hueycoatl.spotanim	high	Hueycoatl stem huey
+spotanim	2977	vfx_huey_tail_slam_shockwave_south	bosses/boss_hueycoatl	hueycoatl.spotanim	high	Hueycoatl stem huey
+spotanim	2981	vfx_huey_tail_slam_shockwave_southeast	bosses/boss_hueycoatl	hueycoatl.spotanim	high	Hueycoatl stem huey
+spotanim	2982	vfx_huey_tail_slam_shockwave_southwest	bosses/boss_hueycoatl	hueycoatl.spotanim	high	Hueycoatl stem huey
+spotanim	2978	vfx_huey_tail_slam_shockwave_west	bosses/boss_hueycoatl	hueycoatl.spotanim	high	Hueycoatl stem huey
+spotanim	3001	vfx_hueycoatl_prayer_02	bosses/boss_hueycoatl	hueycoatl.spotanim	high	Hueycoatl stem huey
+spotanim	3603	vfx_human_cowboss_teleport01	quests/quest_idesofmilk	idesofmilk.spotanim	medium	cow boss; near idesofmilk
+spotanim	2931	vfx_human_craft_rancor_01	skill_combat	combat.spotanim	low	player craft effect guess
+spotanim	2933	vfx_human_craft_rancor_end	skill_combat	combat.spotanim	low	player craft effect guess
+spotanim	2932	vfx_human_craft_rancor_start	skill_combat	combat.spotanim	low	player craft effect guess
+spotanim	3803	vfx_human_craft_rupture_end	skill_combat	combat.spotanim	low	player craft effect guess
+spotanim	3802	vfx_human_craft_rupture_start	skill_combat	combat.spotanim	low	player craft effect guess
+spotanim	3228	vfx_human_prayer_scroll_read_01_deadeye	skill_prayer	prayer.spotanim	medium	prayer scroll read
+spotanim	3229	vfx_human_prayer_scroll_read_02_mystic_vigour	skill_prayer	prayer.spotanim	medium	prayer scroll read
+spotanim	3226	vfx_human_teleport_giantsoul_amulet_01	skill_combat	combat.spotanim	low	amulet teleport effect guess
+spotanim	3227	vfx_human_twin_flame_craft01	skill_combat	combat.spotanim	low	twin flame craft guess
+spotanim	3210	vfx_ice_giant_eldric_king_attack_aoe_proj01	bosses/boss_royal_titans	royal_titans.spotanim	high	Eldric ice giant titan
+spotanim	3211	vfx_ice_giant_eldric_king_melee01_proj01	bosses/boss_royal_titans	royal_titans.spotanim	high	Eldric ice giant titan
+spotanim	3866	vfx_iceyne_lightning_strike01	areas/area_castle_drakan	castle_drakan.spotanim	low	Iceyne vyre; near drakan
+spotanim	2811	vfx_ignite_staff_01_1x1	skill_combat	combat.spotanim	medium	player staff effect
+spotanim	2812	vfx_ignite_staff_01_2x2	skill_combat	combat.spotanim	medium	player staff effect
+spotanim	2813	vfx_ignite_staff_01_3x3	skill_combat	combat.spotanim	medium	player staff effect
+spotanim	3740	vfx_kings_barrage_impact	skill_combat	combat.spotanim	low	barrage spell; best guess
+spotanim	3738	vfx_kings_barrage_projectile	skill_combat	combat.spotanim	low	barrage spell; best guess
+spotanim	3739	vfx_kings_barrage_projectile_single	skill_combat	combat.spotanim	low	barrage spell; best guess
+spotanim	3180	vfx_league_5_home_teleport_01	seasonal	seasonal.spotanim	high	league 5 effect
+spotanim	3181	vfx_league_5_home_teleport_02	seasonal	seasonal.spotanim	high	league 5 effect
+spotanim	3182	vfx_league_5_home_teleport_03	seasonal	seasonal.spotanim	high	league 5 effect
+spotanim	3183	vfx_league_5_home_teleport_04	seasonal	seasonal.spotanim	high	league 5 effect
+spotanim	3184	vfx_league_5_home_teleport_05	seasonal	seasonal.spotanim	high	league 5 effect
+spotanim	3185	vfx_league_5_melee_mastery	seasonal	seasonal.spotanim	high	league 5 effect
+spotanim	3186	vfx_league_5_melee_mastery_left	seasonal	seasonal.spotanim	high	league 5 effect
+spotanim	3187	vfx_league_5_melee_mastery_right	seasonal	seasonal.spotanim	high	league 5 effect
+spotanim	2492	vfx_leviathan_01_projectile_impact_magic_01	bosses/boss_dt2	dt2.spotanim	high	Leviathan; near boss_dt2
+spotanim	4027	vfx_leviathan_01_projectile_impact_magic_01_small	bosses/boss_dt2	dt2.spotanim	high	Leviathan; near boss_dt2
+spotanim	2491	vfx_leviathan_01_projectile_impact_melee_01	bosses/boss_dt2	dt2.spotanim	high	Leviathan; near boss_dt2
+spotanim	2490	vfx_leviathan_01_projectile_impact_ranged_01	bosses/boss_dt2	dt2.spotanim	high	Leviathan; near boss_dt2
+spotanim	4026	vfx_leviathan_01_projectile_magic_01_small	bosses/boss_dt2	dt2.spotanim	high	Leviathan; near boss_dt2
+spotanim	4025	vfx_leviathan_01_projectile_ranged_01_small	bosses/boss_dt2	dt2.spotanim	high	Leviathan; near boss_dt2
+spotanim	2483	vfx_leviathan_01_projectile_spotanim_magic_01	bosses/boss_dt2	dt2.spotanim	high	Leviathan; near boss_dt2
+spotanim	2486	vfx_leviathan_01_projectile_spotanim_magic_02	bosses/boss_dt2	dt2.spotanim	high	Leviathan; near boss_dt2
+spotanim	2482	vfx_leviathan_01_projectile_spotanim_melee_01	bosses/boss_dt2	dt2.spotanim	high	Leviathan; near boss_dt2
+spotanim	2485	vfx_leviathan_01_projectile_spotanim_melee_02	bosses/boss_dt2	dt2.spotanim	high	Leviathan; near boss_dt2
+spotanim	2481	vfx_leviathan_01_projectile_spotanim_ranged_01	bosses/boss_dt2	dt2.spotanim	high	Leviathan; near boss_dt2
+spotanim	2484	vfx_leviathan_01_projectile_spotanim_ranged_02	bosses/boss_dt2	dt2.spotanim	high	Leviathan; near boss_dt2
+spotanim	2503	vfx_leviathan_360_ground	bosses/boss_dt2	dt2.spotanim	high	Leviathan; near boss_dt2
+spotanim	2504	vfx_leviathan_360_lightning	bosses/boss_dt2	dt2.spotanim	high	Leviathan; near boss_dt2
+spotanim	2495	vfx_leviathan_explosion_01	bosses/boss_dt2	dt2.spotanim	high	Leviathan; near boss_dt2
+spotanim	2496	vfx_leviathan_explosion_02	bosses/boss_dt2	dt2.spotanim	high	Leviathan; near boss_dt2
+spotanim	2497	vfx_leviathan_explosion_03	bosses/boss_dt2	dt2.spotanim	high	Leviathan; near boss_dt2
+spotanim	2498	vfx_leviathan_explosion_04	bosses/boss_dt2	dt2.spotanim	high	Leviathan; near boss_dt2
+spotanim	2499	vfx_leviathan_explosion_05	bosses/boss_dt2	dt2.spotanim	high	Leviathan; near boss_dt2
+spotanim	2500	vfx_leviathan_explosion_06	bosses/boss_dt2	dt2.spotanim	high	Leviathan; near boss_dt2
+spotanim	2501	vfx_leviathan_explosion_07	bosses/boss_dt2	dt2.spotanim	high	Leviathan; near boss_dt2
+spotanim	2502	vfx_leviathan_explosion_08	bosses/boss_dt2	dt2.spotanim	high	Leviathan; near boss_dt2
+spotanim	3752	vfx_lithic_sceptre_impact_01	skill_combat	combat.spotanim	medium	player weapon names combat
+spotanim	3751	vfx_lithic_sceptre_projanim_01	skill_combat	combat.spotanim	medium	player weapon names combat
+spotanim	3747	vfx_lithic_sceptre_shatter_01	skill_combat	combat.spotanim	medium	player weapon names combat
+spotanim	3748	vfx_lithic_sceptre_shatter_03	skill_combat	combat.spotanim	medium	player weapon names combat
+spotanim	3749	vfx_lithic_sceptre_shatter_02	skill_combat	combat.spotanim	medium	player weapon names combat
+spotanim	3750	vfx_lithic_sceptre_shatter_human	skill_combat	combat.spotanim	medium	player weapon names combat
+spotanim	3937	vfx_lowerniel_drakan_combo_left_jab	quests/quest_bloodmoonrises	bloodmoonrises.spotanim	medium	names bloodmoonrises records
+spotanim	3938	vfx_lowerniel_drakan_combo_left_jab_lame_wing	quests/quest_bloodmoonrises	bloodmoonrises.spotanim	medium	names bloodmoonrises records
+spotanim	3935	vfx_lowerniel_drakan_combo_right_jab	quests/quest_bloodmoonrises	bloodmoonrises.spotanim	medium	names bloodmoonrises records
+spotanim	3936	vfx_lowerniel_drakan_combo_right_jab_lame_wing	quests/quest_bloodmoonrises	bloodmoonrises.spotanim	medium	names bloodmoonrises records
+spotanim	3939	vfx_lowerniel_drakan_combo_spin	quests/quest_bloodmoonrises	bloodmoonrises.spotanim	medium	names bloodmoonrises records
+spotanim	3940	vfx_lowerniel_drakan_combo_spin_lame_wing	quests/quest_bloodmoonrises	bloodmoonrises.spotanim	medium	names bloodmoonrises records
+spotanim	3933	vfx_lowerniel_drakan_combo_telegraph_to_ready	quests/quest_bloodmoonrises	bloodmoonrises.spotanim	medium	names bloodmoonrises records
+spotanim	3934	vfx_lowerniel_drakan_combo_telegraph_to_ready_lame_wing	quests/quest_bloodmoonrises	bloodmoonrises.spotanim	medium	names bloodmoonrises records
+spotanim	3948	vfx_lowerniel_drakan_cutscene_afterimage01	quests/quest_bloodmoonrises	bloodmoonrises.spotanim	medium	names bloodmoonrises records
+spotanim	3949	vfx_lowerniel_drakan_cutscene_afterimage02	quests/quest_bloodmoonrises	bloodmoonrises.spotanim	medium	names bloodmoonrises records
+spotanim	3950	vfx_lowerniel_drakan_cutscene_barrier_lightning	quests/quest_bloodmoonrises	bloodmoonrises.spotanim	medium	names bloodmoonrises records
+spotanim	3952	vfx_lowerniel_drakan_cutscene_barrier_loop	quests/quest_bloodmoonrises	bloodmoonrises.spotanim	medium	names bloodmoonrises records
+spotanim	667	grab_evil_twin_drop_twin	macro_evil_twin	macro_evil_twin.spotanim	high	script macro_evil_twin
+spotanim	3951	vfx_lowerniel_drakan_cutscene_barrier_stab	quests/quest_bloodmoonrises	bloodmoonrises.spotanim	medium	names bloodmoonrises records
+spotanim	3946	vfx_lowerniel_drakan_cutscene_part01_glow	quests/quest_bloodmoonrises	bloodmoonrises.spotanim	medium	names bloodmoonrises records
+spotanim	3947	vfx_lowerniel_drakan_cutscene_part02_glow	quests/quest_bloodmoonrises	bloodmoonrises.spotanim	medium	names bloodmoonrises records
+spotanim	3953	vfx_lowerniel_drakan_cutscene_portal_summon	quests/quest_bloodmoonrises	bloodmoonrises.spotanim	medium	names bloodmoonrises records
+spotanim	3888	vfx_lowerniel_drakan_injured_dodge_left	quests/quest_bloodmoonrises	bloodmoonrises.spotanim	medium	names bloodmoonrises records
+spotanim	3889	vfx_lowerniel_drakan_injured_dodge_right	quests/quest_bloodmoonrises	bloodmoonrises.spotanim	medium	names bloodmoonrises records
+spotanim	3890	vfx_lowerniel_drakan_injured_dodge_back	quests/quest_bloodmoonrises	bloodmoonrises.spotanim	medium	names bloodmoonrises records
+spotanim	1343	olm_weak_range_proj	minigames/minigame_cox	cox.spotanim	high	used by cox_olm script
+spotanim	3885	vfx_lowerniel_drakan_lame_wing_dodge_left	quests/quest_bloodmoonrises	bloodmoonrises.spotanim	medium	names bloodmoonrises records
+spotanim	3886	vfx_lowerniel_drakan_lame_wing_dodge_right	quests/quest_bloodmoonrises	bloodmoonrises.spotanim	medium	names bloodmoonrises records
+spotanim	3887	vfx_lowerniel_drakan_lame_wing_dodge_back	quests/quest_bloodmoonrises	bloodmoonrises.spotanim	medium	names bloodmoonrises records
+spotanim	3932	vfx_lowerniel_drakan_lame_wing_phase_in_idle	quests/quest_bloodmoonrises	bloodmoonrises.spotanim	medium	names bloodmoonrises records
+spotanim	3931	vfx_lowerniel_drakan_lame_wing_phase_out_idle	quests/quest_bloodmoonrises	bloodmoonrises.spotanim	medium	names bloodmoonrises records
+spotanim	3930	vfx_lowerniel_drakan_phase_in_idle	quests/quest_bloodmoonrises	bloodmoonrises.spotanim	medium	names bloodmoonrises records
+spotanim	3929	vfx_lowerniel_drakan_phase_out_idle	quests/quest_bloodmoonrises	bloodmoonrises.spotanim	medium	names bloodmoonrises records
+spotanim	3896	vfx_lowerniel_drakan_spotanim_test_left	quests/quest_bloodmoonrises	bloodmoonrises.spotanim	medium	names bloodmoonrises records
+spotanim	3897	vfx_lowerniel_drakan_spotanim_test_right	quests/quest_bloodmoonrises	bloodmoonrises.spotanim	medium	names bloodmoonrises records
+spotanim	2954	vfx_machinery_alchemy01_agitator01	quests/quest_deathontheisle	deathontheisle.spotanim	low	near deathontheisle
+spotanim	2955	vfx_machinery_alchemy01_alembic01	quests/quest_deathontheisle	deathontheisle.spotanim	low	near deathontheisle
+spotanim	4014	vfx_mad_angel_attack_bomb_throw	quests/quest_finaldawn	finaldawn.spotanim	low	near finaldawn
+spotanim	2047	lotg_goblin_to_player_goblin_anim6	quests/quest_landofthegoblins	landofthegoblins.spotanim	high	stem lotg_; family quest
+spotanim	4016	vfx_mad_angel_attack_bomb_throw_impact_01	quests/quest_finaldawn	finaldawn.spotanim	low	near finaldawn
+spotanim	764	poh_highlvlalchemy_casting	skill_magic	magic.spotanim	medium	alchemy spell cast
+spotanim	4017	vfx_mad_angel_attack_bomb_throw_impact_02	quests/quest_finaldawn	finaldawn.spotanim	low	near finaldawn
+spotanim	4015	vfx_mad_angel_attack_bomb_throw_projectile	quests/quest_finaldawn	finaldawn.spotanim	low	near finaldawn
+spotanim	4011	vfx_mad_angel_attack_smite	quests/quest_finaldawn	finaldawn.spotanim	low	near finaldawn
+spotanim	4012	vfx_mad_angel_attack_smite_enraged	quests/quest_finaldawn	finaldawn.spotanim	low	near finaldawn
+spotanim	4013	vfx_mad_angel_attack_smite_impact	quests/quest_finaldawn	finaldawn.spotanim	low	near finaldawn
+spotanim	4010	vfx_mad_angel_spawn	quests/quest_finaldawn	finaldawn.spotanim	low	near finaldawn
+spotanim	3795	vfx_maggot_king_death_01	quests/quest_sinsofthefather	sinsofthefather.spotanim	low	near sinsofthefather
+spotanim	3793	vfx_maggot_king_screech_01	quests/quest_sinsofthefather	sinsofthefather.spotanim	low	near sinsofthefather
+spotanim	3794	vfx_maggot_king_screech_02	quests/quest_sinsofthefather	sinsofthefather.spotanim	low	near sinsofthefather
+spotanim	2311	vfx_mahjarrat_blood_impact	quests/quest_deserttreasureii	deserttreasureii.spotanim	medium	mahjarrat family; near dt2
+spotanim	2309	vfx_mahjarrat_blood_magic_01	quests/quest_deserttreasureii	deserttreasureii.spotanim	medium	mahjarrat family; near dt2
+spotanim	2310	vfx_mahjarrat_blood_magic_02	quests/quest_deserttreasureii	deserttreasureii.spotanim	medium	mahjarrat family; near dt2
+spotanim	2396	vfx_mahjarrat_blood_magic_03	quests/quest_deserttreasureii	deserttreasureii.spotanim	medium	mahjarrat family; near dt2
+spotanim	2402	vfx_mahjarrat_human_teleport_assassin	quests/quest_deserttreasureii	deserttreasureii.spotanim	medium	mahjarrat family; near dt2
+spotanim	2414	vfx_mahjarrat_human_teleport_assassin_quick	quests/quest_deserttreasureii	deserttreasureii.spotanim	medium	mahjarrat family; near dt2
+spotanim	2407	vfx_mahjarrat_human_teleport_blood	quests/quest_deserttreasureii	deserttreasureii.spotanim	medium	mahjarrat family; near dt2
+spotanim	2419	vfx_mahjarrat_human_teleport_blood_quick	quests/quest_deserttreasureii	deserttreasureii.spotanim	medium	mahjarrat family; near dt2
+spotanim	2408	vfx_mahjarrat_human_teleport_ice	quests/quest_deserttreasureii	deserttreasureii.spotanim	medium	mahjarrat family; near dt2
+spotanim	2420	vfx_mahjarrat_human_teleport_ice_quick	quests/quest_deserttreasureii	deserttreasureii.spotanim	medium	mahjarrat family; near dt2
+spotanim	2403	vfx_mahjarrat_human_teleport_kasonde	quests/quest_deserttreasureii	deserttreasureii.spotanim	medium	mahjarrat family; near dt2
+spotanim	2415	vfx_mahjarrat_human_teleport_kasonde_quick	quests/quest_deserttreasureii	deserttreasureii.spotanim	medium	mahjarrat family; near dt2
+spotanim	2548	vfx_mahjarrat_human_teleport_kasonde_quick_short	quests/quest_deserttreasureii	deserttreasureii.spotanim	medium	mahjarrat family; near dt2
+spotanim	2547	vfx_mahjarrat_human_teleport_kasonde_short	quests/quest_deserttreasureii	deserttreasureii.spotanim	medium	mahjarrat family; near dt2
+spotanim	2404	vfx_mahjarrat_human_teleport_ketla	quests/quest_deserttreasureii	deserttreasureii.spotanim	medium	mahjarrat family; near dt2
+spotanim	2416	vfx_mahjarrat_human_teleport_ketla_quick	quests/quest_deserttreasureii	deserttreasureii.spotanim	medium	mahjarrat family; near dt2
+spotanim	2417	vfx_mahjarrat_human_teleport_ketla_quick_tall	quests/quest_deserttreasureii	deserttreasureii.spotanim	medium	mahjarrat family; near dt2
+spotanim	2405	vfx_mahjarrat_human_teleport_ketla_tall	quests/quest_deserttreasureii	deserttreasureii.spotanim	medium	mahjarrat family; near dt2
+spotanim	2400	vfx_mahjarrat_human_teleport_ketla_wight	quests/quest_deserttreasureii	deserttreasureii.spotanim	medium	mahjarrat family; near dt2
+spotanim	2412	vfx_mahjarrat_human_teleport_ketla_wight_quick	quests/quest_deserttreasureii	deserttreasureii.spotanim	medium	mahjarrat family; near dt2
+spotanim	2401	vfx_mahjarrat_human_teleport_persten	quests/quest_deserttreasureii	deserttreasureii.spotanim	medium	mahjarrat family; near dt2
+spotanim	2413	vfx_mahjarrat_human_teleport_persten_quick	quests/quest_deserttreasureii	deserttreasureii.spotanim	medium	mahjarrat family; near dt2
+spotanim	2409	vfx_mahjarrat_human_teleport_shadow	quests/quest_deserttreasureii	deserttreasureii.spotanim	medium	mahjarrat family; near dt2
+spotanim	3234	vfx_mahjarrat_human_teleport_shadow_quick_big	quests/quest_deserttreasureii	deserttreasureii.spotanim	medium	mahjarrat family; near dt2
+spotanim	3235	vfx_mahjarrat_human_teleport_shadow_quick_huge	quests/quest_deserttreasureii	deserttreasureii.spotanim	medium	mahjarrat family; near dt2
+spotanim	2406	vfx_mahjarrat_human_teleport_smoke	quests/quest_deserttreasureii	deserttreasureii.spotanim	medium	mahjarrat family; near dt2
+spotanim	2418	vfx_mahjarrat_human_teleport_smoke_quick	quests/quest_deserttreasureii	deserttreasureii.spotanim	medium	mahjarrat family; near dt2
+spotanim	2398	vfx_mahjarrat_human_teleport_wight_a	quests/quest_deserttreasureii	deserttreasureii.spotanim	medium	mahjarrat family; near dt2
+spotanim	2410	vfx_mahjarrat_human_teleport_wight_a_quick	quests/quest_deserttreasureii	deserttreasureii.spotanim	medium	mahjarrat family; near dt2
+spotanim	2399	vfx_mahjarrat_human_teleport_wight_b	quests/quest_deserttreasureii	deserttreasureii.spotanim	medium	mahjarrat family; near dt2
+spotanim	2411	vfx_mahjarrat_human_teleport_wight_b_quick	quests/quest_deserttreasureii	deserttreasureii.spotanim	medium	mahjarrat family; near dt2
+spotanim	2314	vfx_mahjarrat_ice_impact	quests/quest_deserttreasureii	deserttreasureii.spotanim	medium	mahjarrat family; near dt2
+spotanim	2312	vfx_mahjarrat_ice_magic_01	quests/quest_deserttreasureii	deserttreasureii.spotanim	medium	mahjarrat family; near dt2
+spotanim	2313	vfx_mahjarrat_ice_magic_02	quests/quest_deserttreasureii	deserttreasureii.spotanim	medium	mahjarrat family; near dt2
+spotanim	2397	vfx_mahjarrat_ice_magic_03	quests/quest_deserttreasureii	deserttreasureii.spotanim	medium	mahjarrat family; near dt2
+spotanim	2308	vfx_mahjarrat_shadow_impact	quests/quest_deserttreasureii	deserttreasureii.spotanim	medium	mahjarrat family; near dt2
+spotanim	2306	vfx_mahjarrat_shadow_magic_01	quests/quest_deserttreasureii	deserttreasureii.spotanim	medium	mahjarrat family; near dt2
+spotanim	2307	vfx_mahjarrat_shadow_magic_02	quests/quest_deserttreasureii	deserttreasureii.spotanim	medium	mahjarrat family; near dt2
+spotanim	2395	vfx_mahjarrat_shadow_magic_03	quests/quest_deserttreasureii	deserttreasureii.spotanim	medium	mahjarrat family; near dt2
+spotanim	2317	vfx_mahjarrat_shapeshift_muspah_01	quests/quest_deserttreasureii	deserttreasureii.spotanim	medium	mahjarrat family; near dt2
+spotanim	2427	vfx_mahjarrat_sliske_reveal	quests/quest_deserttreasureii	deserttreasureii.spotanim	medium	mahjarrat family; near dt2
+spotanim	2428	vfx_mahjarrat_sliske_reveal02	quests/quest_deserttreasureii	deserttreasureii.spotanim	medium	mahjarrat family; near dt2
+spotanim	2305	vfx_mahjarrat_smoke_impact	quests/quest_deserttreasureii	deserttreasureii.spotanim	medium	mahjarrat family; near dt2
+spotanim	2422	vfx_mahjarrat_smoke_impact_small	quests/quest_deserttreasureii	deserttreasureii.spotanim	medium	mahjarrat family; near dt2
+spotanim	2303	vfx_mahjarrat_smoke_magic_01	quests/quest_deserttreasureii	deserttreasureii.spotanim	medium	mahjarrat family; near dt2
+spotanim	2304	vfx_mahjarrat_smoke_magic_02	quests/quest_deserttreasureii	deserttreasureii.spotanim	medium	mahjarrat family; near dt2
+spotanim	2394	vfx_mahjarrat_smoke_magic_03	quests/quest_deserttreasureii	deserttreasureii.spotanim	medium	mahjarrat family; near dt2
+spotanim	2302	vfx_mahjarrat_summon	quests/quest_deserttreasureii	deserttreasureii.spotanim	medium	mahjarrat family; near dt2
+spotanim	2901	vfx_mahjarrat_summon_zemouregal	quests/quest_whileguthixsleeps	whileguthixsleeps.spotanim	medium	names wgs; near wgs
+spotanim	2391	vfx_mahjarrat_teleport_akthanakos	quests/quest_deserttreasureii	deserttreasureii.spotanim	medium	mahjarrat family; near dt2
+spotanim	2390	vfx_mahjarrat_teleport_azzanadra	quests/quest_deserttreasureii	deserttreasureii.spotanim	medium	mahjarrat family; near dt2
+spotanim	2389	vfx_mahjarrat_teleport_enakhra	quests/quest_deserttreasureii	deserttreasureii.spotanim	medium	mahjarrat family; near dt2
+spotanim	2385	vfx_mahjarrat_teleport_hazeel	quests/quest_deserttreasureii	deserttreasureii.spotanim	medium	mahjarrat family; near dt2
+spotanim	2425	vfx_mahjarrat_teleport_item_end	quests/quest_deserttreasureii	deserttreasureii.spotanim	medium	mahjarrat family; near dt2
+spotanim	2424	vfx_mahjarrat_teleport_item_idle	quests/quest_deserttreasureii	deserttreasureii.spotanim	medium	mahjarrat family; near dt2
+spotanim	2423	vfx_mahjarrat_teleport_item_spawn	quests/quest_deserttreasureii	deserttreasureii.spotanim	medium	mahjarrat family; near dt2
+spotanim	2387	vfx_mahjarrat_teleport_jhallan	quests/quest_deserttreasureii	deserttreasureii.spotanim	medium	mahjarrat family; near dt2
+spotanim	2654	vfx_mahjarrat_teleport_lucien_nostaff	quests/quest_deserttreasureii	deserttreasureii.spotanim	medium	mahjarrat family; near dt2
+spotanim	2392	vfx_mahjarrat_teleport_sliske	quests/quest_deserttreasureii	deserttreasureii.spotanim	medium	mahjarrat family; near dt2
+spotanim	2655	vfx_mahjarrat_teleport_zemouregal	quests/quest_deserttreasureii	deserttreasureii.spotanim	medium	mahjarrat family; near dt2
+spotanim	3985	vfx_maiden_spawn	quests/quest_bloodmoonrises	bloodmoonrises.spotanim	low	near bloodmoonrises
+spotanim	2951	vfx_minotaur_projectile_impact_magic_01	quests/quest_deathontheisle	deathontheisle.spotanim	low	near deathontheisle
+spotanim	2950	vfx_minotaur_projectile_magic_01	quests/quest_deathontheisle	deathontheisle.spotanim	low	near deathontheisle
+spotanim	2322	vfx_muspah_attack_explosion_01	bosses/boss_muspah	muspah.spotanim	high	muspah
+spotanim	2323	vfx_muspah_attack_explosion_02	bosses/boss_muspah	muspah.spotanim	high	muspah

@@ -1,7 +1,7 @@
 type	id	name	home_folder	home_file	confidence	reason
-npc	5411	eaglepeak_ferret_zoo	quests/quest_eaglepeak	configs/eaglepeak.npc	high	stem eaglepeak; zoo ferret
-npc	14420	earth_nagua	areas/area_varlamore	configs/varlamore.npc	low	placed underground near varlamore
-npc	14421	earth_nagua_reinforced	areas/area_varlamore	configs/varlamore.npc	low	placed underground near varlamore
+npc	5411	eaglepeak_ferret_zoo	quests/quest_eaglepeak	eaglepeak.npc	high	stem eaglepeak; zoo ferret
+npc	14420	earth_nagua	areas/area_varlamore	varlamore.npc	low	placed underground near varlamore
+npc	14421	earth_nagua_reinforced	areas/area_varlamore	varlamore.npc	low	placed underground near varlamore
 npc	1558	earth_wizard	stay	-	medium	no evidence
 npc	11471	easter22_reward_crate_npc	stay	-	medium	no evidence
 npc	5540	easter_egg_rolling_blue	stay	-	medium	no evidence
@@ -10,248 +10,248 @@ npc	5538	easter_egg_rolling_green	stay	-	medium	no evidence
 npc	5541	easter_egg_rolling_orange	stay	-	medium	no evidence
 npc	5542	easter_egg_rolling_pink	stay	-	medium	no evidence
 npc	5543	easter_egg_rolling_yellow	stay	-	medium	no evidence
-npc	12809	colosseum_glory	minigames/minigame_colosseum	configs/colosseum.npc	high	stem colosseum; script folder
-npc	4256	edmond	quests/quest_elena	configs/elena.npc	high	lostcity elena; scripts quest_elena
+npc	12809	colosseum_glory	minigames/minigame_colosseum	colosseum.npc	high	stem colosseum; script folder
+npc	4256	edmond	quests/quest_elena	elena.npc	high	lostcity elena; scripts quest_elena
 npc	14704	elder_custodian_stalker	stay	-	medium	no evidence
-npc	1365	elemental_fire	quests/quest_elemental_workshop	configs/quest_elemental_workshop.npc	high	lostcity home; script elemental workshop
-npc	2011	elena2	quests/quest_elena	configs/elena.npc	medium	lostcity home quest_elena
-npc	9148	elena_prif	areas/area_prifddinas	configs/prifddinas.npc	medium	stem prif; placed prifddinas
-npc	4762	elid_banker	areas/area_desert	configs/desert.npc	high	nardah villagers; placed desert
-npc	4755	elid_general_seller	areas/area_desert	configs/desert.npc	high	nardah villagers; placed desert
-npc	4753	elid_herbalist	areas/area_desert	configs/desert.npc	high	nardah villagers; placed desert
-npc	4757	elid_mayor_guard_1	areas/area_desert	configs/desert.npc	high	nardah villagers; placed desert
-npc	4758	elid_mayor_guard_2	areas/area_desert	configs/desert.npc	high	nardah villagers; placed desert
-npc	4759	elid_mayor_guard_3	areas/area_desert	configs/desert.npc	high	nardah villagers; placed desert
-npc	4747	elid_villager1	areas/area_desert	configs/desert.npc	high	nardah villagers; placed desert
-npc	4751	elid_villager5	areas/area_desert	configs/desert.npc	high	nardah villagers; placed desert
-npc	4752	elid_villager6	areas/area_desert	configs/desert.npc	high	nardah villagers; placed desert
+npc	1365	elemental_fire	quests/quest_elemental_workshop	quest_elemental_workshop.npc	high	lostcity home; script elemental workshop
+npc	2011	elena2	quests/quest_elena	elena.npc	medium	lostcity home quest_elena
+npc	9148	elena_prif	areas/area_prifddinas	prifddinas.npc	medium	stem prif; placed prifddinas
+npc	4762	elid_banker	areas/area_desert	desert.npc	high	nardah villagers; placed desert
+npc	4755	elid_general_seller	areas/area_desert	desert.npc	high	nardah villagers; placed desert
+npc	4753	elid_herbalist	areas/area_desert	desert.npc	high	nardah villagers; placed desert
+npc	4757	elid_mayor_guard_1	areas/area_desert	desert.npc	high	nardah villagers; placed desert
+npc	4758	elid_mayor_guard_2	areas/area_desert	desert.npc	high	nardah villagers; placed desert
+npc	4759	elid_mayor_guard_3	areas/area_desert	desert.npc	high	nardah villagers; placed desert
+npc	4747	elid_villager1	areas/area_desert	desert.npc	high	nardah villagers; placed desert
+npc	4751	elid_villager5	areas/area_desert	desert.npc	high	nardah villagers; placed desert
+npc	4752	elid_villager6	areas/area_desert	desert.npc	high	nardah villagers; placed desert
 npc	6587	elite_npc_1	stay	-	medium	no evidence
 npc	6588	elite_npc_2	stay	-	medium	no evidence
-npc	4967	elkoy_1op	areas/area_gnome	configs/gnome.npc	high	lostcity gnome; script area_gnome
-npc	5950	elly_the_camel	areas/area_alkharid	configs/alkharid.npc	medium	placed al kharid; script alkharid
-npc	3577	enakh_akthanakos_boneguard	quests/quest_enakhraslament	configs/enakhraslament.npc	high	stem enakh; existing file
-npc	3570	enakh_boneguard	quests/quest_enakhraslament	configs/enakhraslament.npc	high	stem enakh; existing file
-npc	3584	enakh_cutscene_skeleton	quests/quest_enakhraslament	configs/enakhraslament.npc	high	stem enakh; existing file
-npc	6145	enakh_dummy_fountain_multinpc	quests/quest_enakhraslament	configs/enakhraslament.npc	high	stem enakh; existing file
-npc	6146	enakh_dummy_furnace_multinpc	quests/quest_enakhraslament	configs/enakhraslament.npc	high	stem enakh; existing file
-npc	3576	enakh_enakhra_mahjarrat	quests/quest_enakhraslament	configs/enakhraslament.npc	high	stem enakh; existing file
-npc	4381	enclave_guard	quests/quest_itwatchtower	configs/quest_itwatchtower.npc	medium	script itwatchtower; ogre enclave
-npc	14589	ent_totems_animal_a	minigames/minigame_ent_totems	configs/ent_totems.npc	medium	stem ent_totems; large family
-npc	14584	ent_totems_animal_a_cs	minigames/minigame_ent_totems	configs/ent_totems.npc	medium	stem ent_totems; large family
-npc	14590	ent_totems_animal_b	minigames/minigame_ent_totems	configs/ent_totems.npc	medium	stem ent_totems; large family
-npc	14585	ent_totems_animal_b_cs	minigames/minigame_ent_totems	configs/ent_totems.npc	medium	stem ent_totems; large family
-npc	14591	ent_totems_animal_c	minigames/minigame_ent_totems	configs/ent_totems.npc	medium	stem ent_totems; large family
-npc	14586	ent_totems_animal_c_cs	minigames/minigame_ent_totems	configs/ent_totems.npc	medium	stem ent_totems; large family
-npc	14592	ent_totems_animal_d	minigames/minigame_ent_totems	configs/ent_totems.npc	medium	stem ent_totems; large family
-npc	14587	ent_totems_animal_d_cs	minigames/minigame_ent_totems	configs/ent_totems.npc	medium	stem ent_totems; large family
-npc	14593	ent_totems_animal_e	minigames/minigame_ent_totems	configs/ent_totems.npc	medium	stem ent_totems; large family
-npc	12918	vmq2_cultist_m_1	quests/quest_twilightspromise	configs/twilightspromise.npc	high	family vmq2_cultist; script twilights
-npc	14588	ent_totems_animal_e_cs	minigames/minigame_ent_totems	configs/ent_totems.npc	medium	stem ent_totems; large family
-npc	14634	ent_totems_ent	minigames/minigame_ent_totems	configs/ent_totems.npc	medium	stem ent_totems; large family
-npc	14583	ent_totems_ent_cs	minigames/minigame_ent_totems	configs/ent_totems.npc	medium	stem ent_totems; large family
-npc	14636	ent_totems_ent_destination_1	minigames/minigame_ent_totems	configs/ent_totems.npc	medium	stem ent_totems; large family
-npc	14637	ent_totems_ent_destination_2	minigames/minigame_ent_totems	configs/ent_totems.npc	medium	stem ent_totems; large family
-npc	14638	ent_totems_ent_destination_3	minigames/minigame_ent_totems	configs/ent_totems.npc	medium	stem ent_totems; large family
-npc	14639	ent_totems_ent_destination_4	minigames/minigame_ent_totems	configs/ent_totems.npc	medium	stem ent_totems; large family
-npc	14640	ent_totems_ent_destination_5	minigames/minigame_ent_totems	configs/ent_totems.npc	medium	stem ent_totems; large family
-npc	14641	ent_totems_ent_destination_6	minigames/minigame_ent_totems	configs/ent_totems.npc	medium	stem ent_totems; large family
-npc	14642	ent_totems_ent_destination_7	minigames/minigame_ent_totems	configs/ent_totems.npc	medium	stem ent_totems; large family
-npc	14643	ent_totems_ent_destination_8	minigames/minigame_ent_totems	configs/ent_totems.npc	medium	stem ent_totems; large family
-npc	14645	ent_totems_entling	minigames/minigame_ent_totems	configs/ent_totems.npc	medium	stem ent_totems; large family
-npc	14594	ent_totems_site_1_animal_a_1	minigames/minigame_ent_totems	configs/ent_totems.npc	medium	stem ent_totems; large family
-npc	14595	ent_totems_site_1_animal_b_1	minigames/minigame_ent_totems	configs/ent_totems.npc	medium	stem ent_totems; large family
-npc	14596	ent_totems_site_1_animal_c_1	minigames/minigame_ent_totems	configs/ent_totems.npc	medium	stem ent_totems; large family
-npc	14597	ent_totems_site_1_animal_d_1	minigames/minigame_ent_totems	configs/ent_totems.npc	medium	stem ent_totems; large family
-npc	14598	ent_totems_site_1_animal_e_1	minigames/minigame_ent_totems	configs/ent_totems.npc	medium	stem ent_totems; large family
-npc	14599	ent_totems_site_2_animal_a_1	minigames/minigame_ent_totems	configs/ent_totems.npc	medium	stem ent_totems; large family
-npc	14600	ent_totems_site_2_animal_b_1	minigames/minigame_ent_totems	configs/ent_totems.npc	medium	stem ent_totems; large family
-npc	14601	ent_totems_site_2_animal_c_1	minigames/minigame_ent_totems	configs/ent_totems.npc	medium	stem ent_totems; large family
-npc	14602	ent_totems_site_2_animal_d_1	minigames/minigame_ent_totems	configs/ent_totems.npc	medium	stem ent_totems; large family
-npc	14603	ent_totems_site_2_animal_e_1	minigames/minigame_ent_totems	configs/ent_totems.npc	medium	stem ent_totems; large family
-npc	14604	ent_totems_site_3_animal_a_1	minigames/minigame_ent_totems	configs/ent_totems.npc	medium	stem ent_totems; large family
-npc	14605	ent_totems_site_3_animal_b_1	minigames/minigame_ent_totems	configs/ent_totems.npc	medium	stem ent_totems; large family
-npc	14606	ent_totems_site_3_animal_c_1	minigames/minigame_ent_totems	configs/ent_totems.npc	medium	stem ent_totems; large family
-npc	14607	ent_totems_site_3_animal_d_1	minigames/minigame_ent_totems	configs/ent_totems.npc	medium	stem ent_totems; large family
-npc	14608	ent_totems_site_3_animal_e_1	minigames/minigame_ent_totems	configs/ent_totems.npc	medium	stem ent_totems; large family
-npc	14609	ent_totems_site_4_animal_a_1	minigames/minigame_ent_totems	configs/ent_totems.npc	medium	stem ent_totems; large family
-npc	14610	ent_totems_site_4_animal_b_1	minigames/minigame_ent_totems	configs/ent_totems.npc	medium	stem ent_totems; large family
-npc	14611	ent_totems_site_4_animal_c_1	minigames/minigame_ent_totems	configs/ent_totems.npc	medium	stem ent_totems; large family
-npc	14612	ent_totems_site_4_animal_d_1	minigames/minigame_ent_totems	configs/ent_totems.npc	medium	stem ent_totems; large family
-npc	14613	ent_totems_site_4_animal_e_1	minigames/minigame_ent_totems	configs/ent_totems.npc	medium	stem ent_totems; large family
-npc	14614	ent_totems_site_5_animal_a_1	minigames/minigame_ent_totems	configs/ent_totems.npc	medium	stem ent_totems; large family
-npc	14615	ent_totems_site_5_animal_b_1	minigames/minigame_ent_totems	configs/ent_totems.npc	medium	stem ent_totems; large family
-npc	13440	wgs_heroes_mazchna_wounded_lying_ready	quests/quest_whileguthixsleeps	configs/wgs.npc	high	stem wgs; single script folder
-npc	14616	ent_totems_site_5_animal_c_1	minigames/minigame_ent_totems	configs/ent_totems.npc	medium	stem ent_totems; large family
-npc	14617	ent_totems_site_5_animal_d_1	minigames/minigame_ent_totems	configs/ent_totems.npc	medium	stem ent_totems; large family
-npc	14618	ent_totems_site_5_animal_e_1	minigames/minigame_ent_totems	configs/ent_totems.npc	medium	stem ent_totems; large family
-npc	14619	ent_totems_site_6_animal_a_1	minigames/minigame_ent_totems	configs/ent_totems.npc	medium	stem ent_totems; large family
-npc	14620	ent_totems_site_6_animal_b_1	minigames/minigame_ent_totems	configs/ent_totems.npc	medium	stem ent_totems; large family
-npc	14621	ent_totems_site_6_animal_c_1	minigames/minigame_ent_totems	configs/ent_totems.npc	medium	stem ent_totems; large family
-npc	14622	ent_totems_site_6_animal_d_1	minigames/minigame_ent_totems	configs/ent_totems.npc	medium	stem ent_totems; large family
-npc	14623	ent_totems_site_6_animal_e_1	minigames/minigame_ent_totems	configs/ent_totems.npc	medium	stem ent_totems; large family
-npc	14624	ent_totems_site_7_animal_a_1	minigames/minigame_ent_totems	configs/ent_totems.npc	medium	stem ent_totems; large family
-npc	14625	ent_totems_site_7_animal_b_1	minigames/minigame_ent_totems	configs/ent_totems.npc	medium	stem ent_totems; large family
-npc	14626	ent_totems_site_7_animal_c_1	minigames/minigame_ent_totems	configs/ent_totems.npc	medium	stem ent_totems; large family
-npc	14627	ent_totems_site_7_animal_d_1	minigames/minigame_ent_totems	configs/ent_totems.npc	medium	stem ent_totems; large family
-npc	14628	ent_totems_site_7_animal_e_1	minigames/minigame_ent_totems	configs/ent_totems.npc	medium	stem ent_totems; large family
-npc	14629	ent_totems_site_8_animal_a_1	minigames/minigame_ent_totems	configs/ent_totems.npc	medium	stem ent_totems; large family
-npc	14630	ent_totems_site_8_animal_b_1	minigames/minigame_ent_totems	configs/ent_totems.npc	medium	stem ent_totems; large family
-npc	14631	ent_totems_site_8_animal_c_1	minigames/minigame_ent_totems	configs/ent_totems.npc	medium	stem ent_totems; large family
-npc	14632	ent_totems_site_8_animal_d_1	minigames/minigame_ent_totems	configs/ent_totems.npc	medium	stem ent_totems; large family
-npc	14633	ent_totems_site_8_animal_e_1	minigames/minigame_ent_totems	configs/ent_totems.npc	medium	stem ent_totems; large family
-npc	9703	episcula_helsing	skill_thieving	configs/thieving.npc	low	pickpocket_vyre dbrow
+npc	4967	elkoy_1op	areas/area_gnome	gnome.npc	high	lostcity gnome; script area_gnome
+npc	5950	elly_the_camel	areas/area_alkharid	alkharid.npc	medium	placed al kharid; script alkharid
+npc	3577	enakh_akthanakos_boneguard	quests/quest_enakhraslament	enakhraslament.npc	high	stem enakh; existing file
+npc	3570	enakh_boneguard	quests/quest_enakhraslament	enakhraslament.npc	high	stem enakh; existing file
+npc	3584	enakh_cutscene_skeleton	quests/quest_enakhraslament	enakhraslament.npc	high	stem enakh; existing file
+npc	6145	enakh_dummy_fountain_multinpc	quests/quest_enakhraslament	enakhraslament.npc	high	stem enakh; existing file
+npc	6146	enakh_dummy_furnace_multinpc	quests/quest_enakhraslament	enakhraslament.npc	high	stem enakh; existing file
+npc	3576	enakh_enakhra_mahjarrat	quests/quest_enakhraslament	enakhraslament.npc	high	stem enakh; existing file
+npc	4381	enclave_guard	quests/quest_itwatchtower	quest_itwatchtower.npc	medium	script itwatchtower; ogre enclave
+npc	14589	ent_totems_animal_a	minigames/minigame_ent_totems	ent_totems.npc	medium	stem ent_totems; large family
+npc	14584	ent_totems_animal_a_cs	minigames/minigame_ent_totems	ent_totems.npc	medium	stem ent_totems; large family
+npc	14590	ent_totems_animal_b	minigames/minigame_ent_totems	ent_totems.npc	medium	stem ent_totems; large family
+npc	14585	ent_totems_animal_b_cs	minigames/minigame_ent_totems	ent_totems.npc	medium	stem ent_totems; large family
+npc	14591	ent_totems_animal_c	minigames/minigame_ent_totems	ent_totems.npc	medium	stem ent_totems; large family
+npc	14586	ent_totems_animal_c_cs	minigames/minigame_ent_totems	ent_totems.npc	medium	stem ent_totems; large family
+npc	14592	ent_totems_animal_d	minigames/minigame_ent_totems	ent_totems.npc	medium	stem ent_totems; large family
+npc	14587	ent_totems_animal_d_cs	minigames/minigame_ent_totems	ent_totems.npc	medium	stem ent_totems; large family
+npc	14593	ent_totems_animal_e	minigames/minigame_ent_totems	ent_totems.npc	medium	stem ent_totems; large family
+npc	12918	vmq2_cultist_m_1	quests/quest_twilightspromise	twilightspromise.npc	high	family vmq2_cultist; script twilights
+npc	14588	ent_totems_animal_e_cs	minigames/minigame_ent_totems	ent_totems.npc	medium	stem ent_totems; large family
+npc	14634	ent_totems_ent	minigames/minigame_ent_totems	ent_totems.npc	medium	stem ent_totems; large family
+npc	14583	ent_totems_ent_cs	minigames/minigame_ent_totems	ent_totems.npc	medium	stem ent_totems; large family
+npc	14636	ent_totems_ent_destination_1	minigames/minigame_ent_totems	ent_totems.npc	medium	stem ent_totems; large family
+npc	14637	ent_totems_ent_destination_2	minigames/minigame_ent_totems	ent_totems.npc	medium	stem ent_totems; large family
+npc	14638	ent_totems_ent_destination_3	minigames/minigame_ent_totems	ent_totems.npc	medium	stem ent_totems; large family
+npc	14639	ent_totems_ent_destination_4	minigames/minigame_ent_totems	ent_totems.npc	medium	stem ent_totems; large family
+npc	14640	ent_totems_ent_destination_5	minigames/minigame_ent_totems	ent_totems.npc	medium	stem ent_totems; large family
+npc	14641	ent_totems_ent_destination_6	minigames/minigame_ent_totems	ent_totems.npc	medium	stem ent_totems; large family
+npc	14642	ent_totems_ent_destination_7	minigames/minigame_ent_totems	ent_totems.npc	medium	stem ent_totems; large family
+npc	14643	ent_totems_ent_destination_8	minigames/minigame_ent_totems	ent_totems.npc	medium	stem ent_totems; large family
+npc	14645	ent_totems_entling	minigames/minigame_ent_totems	ent_totems.npc	medium	stem ent_totems; large family
+npc	14594	ent_totems_site_1_animal_a_1	minigames/minigame_ent_totems	ent_totems.npc	medium	stem ent_totems; large family
+npc	14595	ent_totems_site_1_animal_b_1	minigames/minigame_ent_totems	ent_totems.npc	medium	stem ent_totems; large family
+npc	14596	ent_totems_site_1_animal_c_1	minigames/minigame_ent_totems	ent_totems.npc	medium	stem ent_totems; large family
+npc	14597	ent_totems_site_1_animal_d_1	minigames/minigame_ent_totems	ent_totems.npc	medium	stem ent_totems; large family
+npc	14598	ent_totems_site_1_animal_e_1	minigames/minigame_ent_totems	ent_totems.npc	medium	stem ent_totems; large family
+npc	14599	ent_totems_site_2_animal_a_1	minigames/minigame_ent_totems	ent_totems.npc	medium	stem ent_totems; large family
+npc	14600	ent_totems_site_2_animal_b_1	minigames/minigame_ent_totems	ent_totems.npc	medium	stem ent_totems; large family
+npc	14601	ent_totems_site_2_animal_c_1	minigames/minigame_ent_totems	ent_totems.npc	medium	stem ent_totems; large family
+npc	14602	ent_totems_site_2_animal_d_1	minigames/minigame_ent_totems	ent_totems.npc	medium	stem ent_totems; large family
+npc	14603	ent_totems_site_2_animal_e_1	minigames/minigame_ent_totems	ent_totems.npc	medium	stem ent_totems; large family
+npc	14604	ent_totems_site_3_animal_a_1	minigames/minigame_ent_totems	ent_totems.npc	medium	stem ent_totems; large family
+npc	14605	ent_totems_site_3_animal_b_1	minigames/minigame_ent_totems	ent_totems.npc	medium	stem ent_totems; large family
+npc	14606	ent_totems_site_3_animal_c_1	minigames/minigame_ent_totems	ent_totems.npc	medium	stem ent_totems; large family
+npc	14607	ent_totems_site_3_animal_d_1	minigames/minigame_ent_totems	ent_totems.npc	medium	stem ent_totems; large family
+npc	14608	ent_totems_site_3_animal_e_1	minigames/minigame_ent_totems	ent_totems.npc	medium	stem ent_totems; large family
+npc	14609	ent_totems_site_4_animal_a_1	minigames/minigame_ent_totems	ent_totems.npc	medium	stem ent_totems; large family
+npc	14610	ent_totems_site_4_animal_b_1	minigames/minigame_ent_totems	ent_totems.npc	medium	stem ent_totems; large family
+npc	14611	ent_totems_site_4_animal_c_1	minigames/minigame_ent_totems	ent_totems.npc	medium	stem ent_totems; large family
+npc	14612	ent_totems_site_4_animal_d_1	minigames/minigame_ent_totems	ent_totems.npc	medium	stem ent_totems; large family
+npc	14613	ent_totems_site_4_animal_e_1	minigames/minigame_ent_totems	ent_totems.npc	medium	stem ent_totems; large family
+npc	14614	ent_totems_site_5_animal_a_1	minigames/minigame_ent_totems	ent_totems.npc	medium	stem ent_totems; large family
+npc	14615	ent_totems_site_5_animal_b_1	minigames/minigame_ent_totems	ent_totems.npc	medium	stem ent_totems; large family
+npc	13440	wgs_heroes_mazchna_wounded_lying_ready	quests/quest_whileguthixsleeps	wgs.npc	high	stem wgs; single script folder
+npc	14616	ent_totems_site_5_animal_c_1	minigames/minigame_ent_totems	ent_totems.npc	medium	stem ent_totems; large family
+npc	14617	ent_totems_site_5_animal_d_1	minigames/minigame_ent_totems	ent_totems.npc	medium	stem ent_totems; large family
+npc	14618	ent_totems_site_5_animal_e_1	minigames/minigame_ent_totems	ent_totems.npc	medium	stem ent_totems; large family
+npc	14619	ent_totems_site_6_animal_a_1	minigames/minigame_ent_totems	ent_totems.npc	medium	stem ent_totems; large family
+npc	14620	ent_totems_site_6_animal_b_1	minigames/minigame_ent_totems	ent_totems.npc	medium	stem ent_totems; large family
+npc	14621	ent_totems_site_6_animal_c_1	minigames/minigame_ent_totems	ent_totems.npc	medium	stem ent_totems; large family
+npc	14622	ent_totems_site_6_animal_d_1	minigames/minigame_ent_totems	ent_totems.npc	medium	stem ent_totems; large family
+npc	14623	ent_totems_site_6_animal_e_1	minigames/minigame_ent_totems	ent_totems.npc	medium	stem ent_totems; large family
+npc	14624	ent_totems_site_7_animal_a_1	minigames/minigame_ent_totems	ent_totems.npc	medium	stem ent_totems; large family
+npc	14625	ent_totems_site_7_animal_b_1	minigames/minigame_ent_totems	ent_totems.npc	medium	stem ent_totems; large family
+npc	14626	ent_totems_site_7_animal_c_1	minigames/minigame_ent_totems	ent_totems.npc	medium	stem ent_totems; large family
+npc	14627	ent_totems_site_7_animal_d_1	minigames/minigame_ent_totems	ent_totems.npc	medium	stem ent_totems; large family
+npc	14628	ent_totems_site_7_animal_e_1	minigames/minigame_ent_totems	ent_totems.npc	medium	stem ent_totems; large family
+npc	14629	ent_totems_site_8_animal_a_1	minigames/minigame_ent_totems	ent_totems.npc	medium	stem ent_totems; large family
+npc	14630	ent_totems_site_8_animal_b_1	minigames/minigame_ent_totems	ent_totems.npc	medium	stem ent_totems; large family
+npc	14631	ent_totems_site_8_animal_c_1	minigames/minigame_ent_totems	ent_totems.npc	medium	stem ent_totems; large family
+npc	14632	ent_totems_site_8_animal_d_1	minigames/minigame_ent_totems	ent_totems.npc	medium	stem ent_totems; large family
+npc	14633	ent_totems_site_8_animal_e_1	minigames/minigame_ent_totems	ent_totems.npc	medium	stem ent_totems; large family
+npc	9703	episcula_helsing	skill_thieving	thieving.npc	low	pickpocket_vyre dbrow
 npc	14799	event_sage	stay	-	medium	no evidence
 npc	14804	events_guardian_mage	stay	-	medium	no evidence
 npc	14805	events_guardian_melee	stay	-	medium	no evidence
 npc	14803	events_guardian_range	stay	-	medium	no evidence
 npc	6739	evil_chicken	stay	-	medium	no evidence
-npc	3635	examiner	quests/quest_itexam	configs/quest_itexam.npc	high	lostcity itexam; scripts itexam
-npc	1238	eyeglo_antiques_dealer	quests/quest_theeyesofglouphrie	configs/eyeglo.npc	high	stem eyeglo; existing file
-npc	1258	eyeglo_fluffie_revealed	quests/quest_theeyesofglouphrie	configs/eyeglo.npc	high	stem eyeglo; existing file
-npc	4907	eyeglo_gnome_soldier_1	quests/quest_theeyesofglouphrie	configs/eyeglo.npc	high	stem eyeglo; existing file
-npc	4908	eyeglo_gnome_soldier_2	quests/quest_theeyesofglouphrie	configs/eyeglo.npc	high	stem eyeglo; existing file
-npc	4909	eyeglo_gnome_soldier_3	quests/quest_theeyesofglouphrie	configs/eyeglo.npc	high	stem eyeglo; existing file
-npc	4910	eyeglo_gnome_soldier_4	quests/quest_theeyesofglouphrie	configs/eyeglo.npc	high	stem eyeglo; existing file
-npc	4911	eyeglo_gnome_soldier_5	quests/quest_theeyesofglouphrie	configs/eyeglo.npc	high	stem eyeglo; existing file
-npc	4902	eyeglo_goblin_soldier_1	quests/quest_theeyesofglouphrie	configs/eyeglo.npc	high	stem eyeglo; existing file
-npc	4903	eyeglo_goblin_soldier_2	quests/quest_theeyesofglouphrie	configs/eyeglo.npc	high	stem eyeglo; existing file
-npc	13508	wind_surge_raised	quests/quest_whileguthixsleeps	configs/wgs.npc	high	stem wgs; single script folder
-npc	4904	eyeglo_goblin_soldier_3	quests/quest_theeyesofglouphrie	configs/eyeglo.npc	high	stem eyeglo; existing file
-npc	4905	eyeglo_goblin_soldier_4	quests/quest_theeyesofglouphrie	configs/eyeglo.npc	high	stem eyeglo; existing file
-npc	4906	eyeglo_goblin_soldier_5	quests/quest_theeyesofglouphrie	configs/eyeglo.npc	high	stem eyeglo; existing file
-npc	1237	eyeglo_invisible_glough	quests/quest_theeyesofglouphrie	configs/eyeglo.npc	high	stem eyeglo; existing file
-npc	4646	eyeglo_king_healthorg	quests/quest_theeyesofglouphrie	configs/eyeglo.npc	high	stem eyeglo; existing file
-npc	4912	eyeglo_king_healthorg_tortoise	quests/quest_theeyesofglouphrie	configs/eyeglo.npc	high	stem eyeglo; existing file
-npc	2056	fai_dark_wizard_old_1	areas/area_falador	configs/falador.npc	medium	falador stem/placement family
-npc	2057	fai_dark_wizard_old_2	areas/area_falador	configs/falador.npc	medium	falador stem/placement family
-npc	2058	fai_dark_wizard_young_1	areas/area_falador	configs/falador.npc	medium	falador stem/placement family
-npc	2059	fai_dark_wizard_young_2	areas/area_falador	configs/falador.npc	medium	falador stem/placement family
-npc	1415	fai_dwarf_worker_hammer	areas/area_falador	configs/falador.npc	medium	falador stem/placement family
-npc	1413	fai_dwarf_worker_patrol_01	areas/area_falador	configs/falador.npc	medium	falador stem/placement family
-npc	1414	fai_dwarf_worker_patrol_02	areas/area_falador	configs/falador.npc	medium	falador stem/placement family
-npc	3270	fai_falador_guard2	areas/area_falador	configs/falador.npc	medium	falador stem/placement family
-npc	3272	fai_falador_guard4	areas/area_falador	configs/falador.npc	medium	falador stem/placement family
-npc	3273	fai_falador_guard5	areas/area_falador	configs/falador.npc	medium	falador stem/placement family
-npc	3274	fai_falador_guard6	areas/area_falador	configs/falador.npc	medium	falador stem/placement family
-npc	1419	fai_racoon_01	areas/area_falador	configs/falador.npc	medium	falador stem/placement family
-npc	1420	fai_racoon_02	areas/area_falador	configs/falador.npc	medium	falador stem/placement family
-npc	1421	fai_racoon_03	areas/area_falador	configs/falador.npc	medium	falador stem/placement family
-npc	1416	fai_squirrel_01	areas/area_falador	configs/falador.npc	medium	falador stem/placement family
-npc	1417	fai_squirrel_02	areas/area_falador	configs/falador.npc	medium	falador stem/placement family
-npc	1418	fai_squirrel_03	areas/area_falador	configs/falador.npc	medium	falador stem/placement family
-npc	4178	fai_varrock_bench	areas/varrock	configs/varrock.npc	medium	stem varrock; placed varrock
-npc	3012	fai_varrock_guard_training	areas/varrock	configs/varrock.npc	medium	stem varrock; placed varrock
-npc	11907	fai_varrock_guard_training02	areas/varrock	configs/varrock.npc	medium	stem varrock; placed varrock
-npc	11909	fai_varrock_guard_training02_f	areas/varrock	configs/varrock.npc	medium	stem varrock; placed varrock
-npc	11910	fai_varrock_guard_training02_f_variant01	areas/varrock	configs/varrock.npc	medium	stem varrock; placed varrock
-npc	11908	fai_varrock_guard_training02_variant01	areas/varrock	configs/varrock.npc	medium	stem varrock; placed varrock
-npc	2829	fairy	quests/quest_fairytale1	configs/fairytale1.npc	low	scripts fairytale1; zanaris fairy
-npc	1847	fairy2_advisor	quests/quest_fairytale2	configs/fairytale2.npc	medium	fairytale2 stem family; zanaris
-npc	1848	fairy2_bandages	quests/quest_fairytale2	configs/fairytale2.npc	medium	fairytale2 stem family; zanaris
-npc	1849	fairy2_broken_leg	quests/quest_fairytale2	configs/fairytale2.npc	medium	fairytale2 stem family; zanaris
-npc	1854	fairy2_butterfly1	quests/quest_fairytale2	configs/fairytale2.npc	medium	fairytale2 stem family; zanaris
-npc	13644	ikov_lucien2	quests/quest_ikov	configs/quest_ikov.npc	high	stem ikov; scripts quest_ikov
-npc	1855	fairy2_butterfly2	quests/quest_fairytale2	configs/fairytale2.npc	medium	fairytale2 stem family; zanaris
-npc	1843	fairy2_centaur_male	quests/quest_fairytale2	configs/fairytale2.npc	medium	fairytale2 stem family; zanaris
-npc	1844	fairy2_centaur_female	quests/quest_fairytale2	configs/fairytale2.npc	medium	fairytale2 stem family; zanaris
-npc	1861	fairy2_dryhadguardian_1	quests/quest_fairytale2	configs/fairytale2.npc	medium	fairytale2 stem family; zanaris
-npc	1862	fairy2_dryhadguardian_2	quests/quest_fairytale2	configs/fairytale2.npc	medium	fairytale2 stem family; zanaris
-npc	1863	fairy2_dryhadguardian_3	quests/quest_fairytale2	configs/fairytale2.npc	medium	fairytale2 stem family; zanaris
-npc	1864	fairy2_dryhadguardian_4	quests/quest_fairytale2	configs/fairytale2.npc	medium	fairytale2 stem family; zanaris
-npc	1865	fairy2_dryhadguardian_5	quests/quest_fairytale2	configs/fairytale2.npc	medium	fairytale2 stem family; zanaris
-npc	1866	fairy2_dryhadguardian_6	quests/quest_fairytale2	configs/fairytale2.npc	medium	fairytale2 stem family; zanaris
-npc	6725	fairy2_golemguardian_1	quests/quest_fairytale2	configs/fairytale2.npc	medium	fairytale2 stem family; zanaris
-npc	6726	fairy2_golemguardian_2	quests/quest_fairytale2	configs/fairytale2.npc	medium	fairytale2 stem family; zanaris
-npc	6727	fairy2_golemguardian_3	quests/quest_fairytale2	configs/fairytale2.npc	medium	fairytale2 stem family; zanaris
-npc	6728	fairy2_golemguardian_4	quests/quest_fairytale2	configs/fairytale2.npc	medium	fairytale2 stem family; zanaris
-npc	6729	fairy2_golemguardian_5	quests/quest_fairytale2	configs/fairytale2.npc	medium	fairytale2 stem family; zanaris
-npc	6730	fairy2_golemguardian_6	quests/quest_fairytale2	configs/fairytale2.npc	medium	fairytale2 stem family; zanaris
-npc	1851	fairy2_no_arm	quests/quest_fairytale2	configs/fairytale2.npc	medium	fairytale2 stem family; zanaris
-npc	7332	fairy2_repair_1op	quests/quest_fairytale2	configs/fairytale2.npc	medium	fairytale2 stem family; zanaris
-npc	7333	fairy2_repair_2ops	quests/quest_fairytale2	configs/fairytale2.npc	medium	fairytale2 stem family; zanaris
-npc	6732	fairy2_rivertrollguardian_1	quests/quest_fairytale2	configs/fairytale2.npc	medium	fairytale2 stem family; zanaris
-npc	6733	fairy2_rivertrollguardian_2	quests/quest_fairytale2	configs/fairytale2.npc	medium	fairytale2 stem family; zanaris
-npc	6734	fairy2_rivertrollguardian_3	quests/quest_fairytale2	configs/fairytale2.npc	medium	fairytale2 stem family; zanaris
-npc	6735	fairy2_rivertrollguardian_4	quests/quest_fairytale2	configs/fairytale2.npc	medium	fairytale2 stem family; zanaris
-npc	6736	fairy2_rivertrollguardian_5	quests/quest_fairytale2	configs/fairytale2.npc	medium	fairytale2 stem family; zanaris
-npc	6737	fairy2_rivertrollguardian_6	quests/quest_fairytale2	configs/fairytale2.npc	medium	fairytale2 stem family; zanaris
-npc	1850	fairy2_sling_arm	quests/quest_fairytale2	configs/fairytale2.npc	medium	fairytale2 stem family; zanaris
-npc	1845	fairy2_stag	quests/quest_fairytale2	configs/fairytale2.npc	medium	fairytale2 stem family; zanaris
-npc	5856	fairy_chef	quests/quest_fairytale2	configs/fairytale2.npc	medium	fairytale2 stem family; zanaris
-npc	5835	fairy_coordinator	quests/quest_fairytale2	configs/fairytale2.npc	medium	fairytale2 stem family; zanaris
-npc	5833	fairy_frog	quests/quest_fairytale2	configs/fairytale2.npc	medium	fairytale2 stem family; zanaris
-npc	5847	fairy_greek_choir	quests/quest_fairytale2	configs/fairytale2.npc	medium	fairytale2 stem family; zanaris
-npc	3368	fairy_multi2	quests/quest_fairytale2	configs/fairytale2.npc	medium	fairytale2 stem family; zanaris
-npc	1841	fairy_nuff2	quests/quest_fairytale2	configs/fairytale2.npc	medium	fairytale2 stem family; zanaris
-npc	5836	fairy_nuff	quests/quest_fairytale2	configs/fairytale2.npc	medium	fairytale2 stem family; zanaris
-npc	1842	fairy_queen2	quests/quest_fairytale2	configs/fairytale2.npc	medium	fairytale2 stem family; zanaris
-npc	14781	gemstone_crab_director	areas/area_varlamore	configs/gemstone_crab.npc	high	script area_varlamore; placed varlamore
-npc	5845	fairy_sheepsheered	quests/quest_fairytale2	configs/fairytale2.npc	medium	fairytale2 stem family; zanaris
-npc	5846	fairy_sheepsheered2	quests/quest_fairytale2	configs/fairytale2.npc	medium	fairytale2 stem family; zanaris
-npc	1858	fairyliquid_multi2	quests/quest_fairytale2	configs/fairytale2.npc	medium	fairytale2 stem family; zanaris
-npc	1835	fairytale2_cosmic_entity	quests/quest_fairytale2	configs/fairytale2.npc	medium	fairytale2 stem family; zanaris
-npc	3094	falador_banker	areas/area_falador	configs/falador.npc	medium	falador stem/placement family
-npc	3283	falador_doric_area_guard	areas/area_falador	configs/falador.npc	medium	falador stem/placement family
-npc	3279	falador_doric_area_man1	areas/area_falador	configs/falador.npc	medium	falador stem/placement family
-npc	3280	falador_doric_area_man2	areas/area_falador	configs/falador.npc	medium	falador stem/placement family
-npc	3281	falador_doric_area_man3	areas/area_falador	configs/falador.npc	medium	falador stem/placement family
-npc	3282	falador_doric_area_man4	areas/area_falador	configs/falador.npc	medium	falador stem/placement family
-npc	3275	falador_gardener	areas/area_falador	configs/falador.npc	medium	falador stem/placement family
-npc	5512	falador_gardener_diary	areas/area_falador	configs/falador.npc	medium	falador stem/placement family
-npc	5511	falador_guard_diary	areas/area_falador	configs/falador.npc	medium	falador stem/placement family
-npc	2804	farm_chicken_brown	areas/area_falador	configs/falador.npc	low	placed falador farm square
-npc	10497	farm_chicken_brown_indoors	areas/area_falador	configs/falador.npc	low	placed falador farm square
-npc	10494	farm_chicken_brown_outdoors	areas/area_falador	configs/falador.npc	low	placed falador farm square
-npc	2805	farm_chicken_dark_brown	areas/area_falador	configs/falador.npc	low	placed falador farm square
-npc	10498	farm_chicken_dark_brown_indoors	areas/area_falador	configs/falador.npc	low	placed falador farm square
-npc	10495	farm_chicken_dark_brown_outdoors	areas/area_falador	configs/falador.npc	low	placed falador farm square
-npc	2806	farm_chicken_tan	areas/area_falador	configs/falador.npc	low	placed falador farm square
-npc	10499	farm_chicken_tan_indoors	areas/area_falador	configs/falador.npc	low	placed falador farm square
-npc	10496	farm_chicken_tan_outdoors	areas/area_falador	configs/falador.npc	low	placed falador farm square
-npc	2807	farm_pig_1	areas/area_falador	configs/falador.npc	low	placed falador farm square
-npc	2808	farm_pig_2	areas/area_falador	configs/falador.npc	low	placed falador farm square
-npc	2809	farm_piglet_1	areas/area_falador	configs/falador.npc	low	placed falador farm square
-npc	2810	farm_piglet_2	areas/area_falador	configs/falador.npc	low	placed falador farm square
-npc	2811	farm_piglet_3	areas/area_falador	configs/falador.npc	low	placed falador farm square
-npc	2803	farm_rooster	areas/area_falador	configs/falador.npc	low	placed falador farm square
-npc	3114	farmer1	skill_thieving	configs/thieving.npc	low	pickpocket_farmer dbrow
-npc	3985	farmer_brumty	quests/quest_sheepherder	configs/quest_sheepherder.npc	high	lostcity sheepherder; script
-npc	3245	farmer_farming	skill_farming	configs/farming.npc	medium	stem farming; patch farmer
-npc	3250	farmer_farming_on_49_51	skill_farming	configs/farming.npc	medium	stem farming; patch farmer
-npc	3251	farmer_farming_on_48_51	skill_farming	configs/farming.npc	medium	stem farming; patch farmer
-npc	15064	farming_gardener_calquat_3	skill_farming	configs/farming.npc	medium	stem farming; farming guild/gardeners
-npc	8533	farming_gardener_farmguild_t3	skill_farming	configs/farming.npc	medium	stem farming; farming guild/gardeners
-npc	2682	farming_gardener_fruit_1	skill_farming	configs/farming.npc	medium	stem farming; farming guild/gardeners
-npc	15065	farming_gardener_hardwood_tree_5	skill_farming	configs/farming.npc	medium	stem farming; farming guild/gardeners
-npc	2672	farming_gardener_hops_3	skill_farming	configs/farming.npc	medium	stem farming; farming guild/gardeners
-npc	2684	farming_gardener_spirit_tree_1	skill_farming	configs/farming.npc	medium	stem farming; farming guild/gardeners
-npc	2685	farming_gardener_spirit_tree_2	skill_farming	configs/farming.npc	medium	stem farming; farming guild/gardeners
-npc	2686	farming_gardener_spirit_tree_3	skill_farming	configs/farming.npc	medium	stem farming; farming guild/gardeners
-npc	6814	farming_gardener_spirit_tree_4	skill_farming	configs/farming.npc	medium	stem farming; farming guild/gardeners
-npc	8537	farming_gardener_spirit_tree_5	skill_farming	configs/farming.npc	medium	stem farming; farming guild/gardeners
-npc	2687	farming_gardener_tree_gnome	skill_farming	configs/farming.npc	medium	stem farming; farming guild/gardeners
-npc	8595	farming_guild_anima_gardener	skill_farming	configs/farming.npc	medium	stem farming; farming guild/gardeners
-npc	8589	farming_guild_banker1	skill_farming	configs/farming.npc	medium	stem farming; farming guild/gardeners
-npc	8590	farming_guild_banker2	skill_farming	configs/farming.npc	medium	stem farming; farming guild/gardeners
-npc	8600	farming_guild_guard_2	skill_farming	configs/farming.npc	medium	stem farming; farming guild/gardeners
-npc	10725	farming_guild_guard_2_alt	skill_farming	configs/farming.npc	medium	stem farming; farming guild/gardeners
-npc	8588	farming_guild_hespori_farmer	skill_farming	configs/farming.npc	medium	stem farming; farming guild/gardeners
-npc	8628	farming_guild_master	skill_farming	configs/farming.npc	medium	stem farming; farming guild/gardeners
-npc	8591	farming_guild_rabbit1	skill_farming	configs/farming.npc	medium	stem farming; farming guild/gardeners
-npc	8592	farming_guild_rabbit2	skill_farming	configs/farming.npc	medium	stem farming; farming guild/gardeners
-npc	8593	farming_guild_rabbit3	skill_farming	configs/farming.npc	medium	stem farming; farming guild/gardeners
-npc	5732	farming_market_guard	skill_farming	configs/farming.npc	medium	stem farming; farming guild/gardeners
-npc	501	farming_shopkeeper_1	skill_farming	configs/farming.npc	medium	stem farming; farming guild/gardeners
-npc	504	farming_shopkeeper_4	skill_farming	configs/farming.npc	medium	stem farming; farming guild/gardeners
+npc	3635	examiner	quests/quest_itexam	quest_itexam.npc	high	lostcity itexam; scripts itexam
+npc	1238	eyeglo_antiques_dealer	quests/quest_theeyesofglouphrie	eyeglo.npc	high	stem eyeglo; existing file
+npc	1258	eyeglo_fluffie_revealed	quests/quest_theeyesofglouphrie	eyeglo.npc	high	stem eyeglo; existing file
+npc	4907	eyeglo_gnome_soldier_1	quests/quest_theeyesofglouphrie	eyeglo.npc	high	stem eyeglo; existing file
+npc	4908	eyeglo_gnome_soldier_2	quests/quest_theeyesofglouphrie	eyeglo.npc	high	stem eyeglo; existing file
+npc	4909	eyeglo_gnome_soldier_3	quests/quest_theeyesofglouphrie	eyeglo.npc	high	stem eyeglo; existing file
+npc	4910	eyeglo_gnome_soldier_4	quests/quest_theeyesofglouphrie	eyeglo.npc	high	stem eyeglo; existing file
+npc	4911	eyeglo_gnome_soldier_5	quests/quest_theeyesofglouphrie	eyeglo.npc	high	stem eyeglo; existing file
+npc	4902	eyeglo_goblin_soldier_1	quests/quest_theeyesofglouphrie	eyeglo.npc	high	stem eyeglo; existing file
+npc	4903	eyeglo_goblin_soldier_2	quests/quest_theeyesofglouphrie	eyeglo.npc	high	stem eyeglo; existing file
+npc	13508	wind_surge_raised	quests/quest_whileguthixsleeps	wgs.npc	high	stem wgs; single script folder
+npc	4904	eyeglo_goblin_soldier_3	quests/quest_theeyesofglouphrie	eyeglo.npc	high	stem eyeglo; existing file
+npc	4905	eyeglo_goblin_soldier_4	quests/quest_theeyesofglouphrie	eyeglo.npc	high	stem eyeglo; existing file
+npc	4906	eyeglo_goblin_soldier_5	quests/quest_theeyesofglouphrie	eyeglo.npc	high	stem eyeglo; existing file
+npc	1237	eyeglo_invisible_glough	quests/quest_theeyesofglouphrie	eyeglo.npc	high	stem eyeglo; existing file
+npc	4646	eyeglo_king_healthorg	quests/quest_theeyesofglouphrie	eyeglo.npc	high	stem eyeglo; existing file
+npc	4912	eyeglo_king_healthorg_tortoise	quests/quest_theeyesofglouphrie	eyeglo.npc	high	stem eyeglo; existing file
+npc	2056	fai_dark_wizard_old_1	areas/area_falador	falador.npc	medium	falador stem/placement family
+npc	2057	fai_dark_wizard_old_2	areas/area_falador	falador.npc	medium	falador stem/placement family
+npc	2058	fai_dark_wizard_young_1	areas/area_falador	falador.npc	medium	falador stem/placement family
+npc	2059	fai_dark_wizard_young_2	areas/area_falador	falador.npc	medium	falador stem/placement family
+npc	1415	fai_dwarf_worker_hammer	areas/area_falador	falador.npc	medium	falador stem/placement family
+npc	1413	fai_dwarf_worker_patrol_01	areas/area_falador	falador.npc	medium	falador stem/placement family
+npc	1414	fai_dwarf_worker_patrol_02	areas/area_falador	falador.npc	medium	falador stem/placement family
+npc	3270	fai_falador_guard2	areas/area_falador	falador.npc	medium	falador stem/placement family
+npc	3272	fai_falador_guard4	areas/area_falador	falador.npc	medium	falador stem/placement family
+npc	3273	fai_falador_guard5	areas/area_falador	falador.npc	medium	falador stem/placement family
+npc	3274	fai_falador_guard6	areas/area_falador	falador.npc	medium	falador stem/placement family
+npc	1419	fai_racoon_01	areas/area_falador	falador.npc	medium	falador stem/placement family
+npc	1420	fai_racoon_02	areas/area_falador	falador.npc	medium	falador stem/placement family
+npc	1421	fai_racoon_03	areas/area_falador	falador.npc	medium	falador stem/placement family
+npc	1416	fai_squirrel_01	areas/area_falador	falador.npc	medium	falador stem/placement family
+npc	1417	fai_squirrel_02	areas/area_falador	falador.npc	medium	falador stem/placement family
+npc	1418	fai_squirrel_03	areas/area_falador	falador.npc	medium	falador stem/placement family
+npc	4178	fai_varrock_bench	areas/varrock	varrock.npc	medium	stem varrock; placed varrock
+npc	3012	fai_varrock_guard_training	areas/varrock	varrock.npc	medium	stem varrock; placed varrock
+npc	11907	fai_varrock_guard_training02	areas/varrock	varrock.npc	medium	stem varrock; placed varrock
+npc	11909	fai_varrock_guard_training02_f	areas/varrock	varrock.npc	medium	stem varrock; placed varrock
+npc	11910	fai_varrock_guard_training02_f_variant01	areas/varrock	varrock.npc	medium	stem varrock; placed varrock
+npc	11908	fai_varrock_guard_training02_variant01	areas/varrock	varrock.npc	medium	stem varrock; placed varrock
+npc	2829	fairy	quests/quest_fairytale1	fairytale1.npc	low	scripts fairytale1; zanaris fairy
+npc	1847	fairy2_advisor	quests/quest_fairytale2	fairytale2.npc	medium	fairytale2 stem family; zanaris
+npc	1848	fairy2_bandages	quests/quest_fairytale2	fairytale2.npc	medium	fairytale2 stem family; zanaris
+npc	1849	fairy2_broken_leg	quests/quest_fairytale2	fairytale2.npc	medium	fairytale2 stem family; zanaris
+npc	1854	fairy2_butterfly1	quests/quest_fairytale2	fairytale2.npc	medium	fairytale2 stem family; zanaris
+npc	13644	ikov_lucien2	quests/quest_ikov	quest_ikov.npc	high	stem ikov; scripts quest_ikov
+npc	1855	fairy2_butterfly2	quests/quest_fairytale2	fairytale2.npc	medium	fairytale2 stem family; zanaris
+npc	1843	fairy2_centaur_male	quests/quest_fairytale2	fairytale2.npc	medium	fairytale2 stem family; zanaris
+npc	1844	fairy2_centaur_female	quests/quest_fairytale2	fairytale2.npc	medium	fairytale2 stem family; zanaris
+npc	1861	fairy2_dryhadguardian_1	quests/quest_fairytale2	fairytale2.npc	medium	fairytale2 stem family; zanaris
+npc	1862	fairy2_dryhadguardian_2	quests/quest_fairytale2	fairytale2.npc	medium	fairytale2 stem family; zanaris
+npc	1863	fairy2_dryhadguardian_3	quests/quest_fairytale2	fairytale2.npc	medium	fairytale2 stem family; zanaris
+npc	1864	fairy2_dryhadguardian_4	quests/quest_fairytale2	fairytale2.npc	medium	fairytale2 stem family; zanaris
+npc	1865	fairy2_dryhadguardian_5	quests/quest_fairytale2	fairytale2.npc	medium	fairytale2 stem family; zanaris
+npc	1866	fairy2_dryhadguardian_6	quests/quest_fairytale2	fairytale2.npc	medium	fairytale2 stem family; zanaris
+npc	6725	fairy2_golemguardian_1	quests/quest_fairytale2	fairytale2.npc	medium	fairytale2 stem family; zanaris
+npc	6726	fairy2_golemguardian_2	quests/quest_fairytale2	fairytale2.npc	medium	fairytale2 stem family; zanaris
+npc	6727	fairy2_golemguardian_3	quests/quest_fairytale2	fairytale2.npc	medium	fairytale2 stem family; zanaris
+npc	6728	fairy2_golemguardian_4	quests/quest_fairytale2	fairytale2.npc	medium	fairytale2 stem family; zanaris
+npc	6729	fairy2_golemguardian_5	quests/quest_fairytale2	fairytale2.npc	medium	fairytale2 stem family; zanaris
+npc	6730	fairy2_golemguardian_6	quests/quest_fairytale2	fairytale2.npc	medium	fairytale2 stem family; zanaris
+npc	1851	fairy2_no_arm	quests/quest_fairytale2	fairytale2.npc	medium	fairytale2 stem family; zanaris
+npc	7332	fairy2_repair_1op	quests/quest_fairytale2	fairytale2.npc	medium	fairytale2 stem family; zanaris
+npc	7333	fairy2_repair_2ops	quests/quest_fairytale2	fairytale2.npc	medium	fairytale2 stem family; zanaris
+npc	6732	fairy2_rivertrollguardian_1	quests/quest_fairytale2	fairytale2.npc	medium	fairytale2 stem family; zanaris
+npc	6733	fairy2_rivertrollguardian_2	quests/quest_fairytale2	fairytale2.npc	medium	fairytale2 stem family; zanaris
+npc	6734	fairy2_rivertrollguardian_3	quests/quest_fairytale2	fairytale2.npc	medium	fairytale2 stem family; zanaris
+npc	6735	fairy2_rivertrollguardian_4	quests/quest_fairytale2	fairytale2.npc	medium	fairytale2 stem family; zanaris
+npc	6736	fairy2_rivertrollguardian_5	quests/quest_fairytale2	fairytale2.npc	medium	fairytale2 stem family; zanaris
+npc	6737	fairy2_rivertrollguardian_6	quests/quest_fairytale2	fairytale2.npc	medium	fairytale2 stem family; zanaris
+npc	1850	fairy2_sling_arm	quests/quest_fairytale2	fairytale2.npc	medium	fairytale2 stem family; zanaris
+npc	1845	fairy2_stag	quests/quest_fairytale2	fairytale2.npc	medium	fairytale2 stem family; zanaris
+npc	5856	fairy_chef	quests/quest_fairytale2	fairytale2.npc	medium	fairytale2 stem family; zanaris
+npc	5835	fairy_coordinator	quests/quest_fairytale2	fairytale2.npc	medium	fairytale2 stem family; zanaris
+npc	5833	fairy_frog	quests/quest_fairytale2	fairytale2.npc	medium	fairytale2 stem family; zanaris
+npc	5847	fairy_greek_choir	quests/quest_fairytale2	fairytale2.npc	medium	fairytale2 stem family; zanaris
+npc	3368	fairy_multi2	quests/quest_fairytale2	fairytale2.npc	medium	fairytale2 stem family; zanaris
+npc	1841	fairy_nuff2	quests/quest_fairytale2	fairytale2.npc	medium	fairytale2 stem family; zanaris
+npc	5836	fairy_nuff	quests/quest_fairytale2	fairytale2.npc	medium	fairytale2 stem family; zanaris
+npc	1842	fairy_queen2	quests/quest_fairytale2	fairytale2.npc	medium	fairytale2 stem family; zanaris
+npc	14781	gemstone_crab_director	areas/area_varlamore	gemstone_crab.npc	high	script area_varlamore; placed varlamore
+npc	5845	fairy_sheepsheered	quests/quest_fairytale2	fairytale2.npc	medium	fairytale2 stem family; zanaris
+npc	5846	fairy_sheepsheered2	quests/quest_fairytale2	fairytale2.npc	medium	fairytale2 stem family; zanaris
+npc	1858	fairyliquid_multi2	quests/quest_fairytale2	fairytale2.npc	medium	fairytale2 stem family; zanaris
+npc	1835	fairytale2_cosmic_entity	quests/quest_fairytale2	fairytale2.npc	medium	fairytale2 stem family; zanaris
+npc	3094	falador_banker	areas/area_falador	falador.npc	medium	falador stem/placement family
+npc	3283	falador_doric_area_guard	areas/area_falador	falador.npc	medium	falador stem/placement family
+npc	3279	falador_doric_area_man1	areas/area_falador	falador.npc	medium	falador stem/placement family
+npc	3280	falador_doric_area_man2	areas/area_falador	falador.npc	medium	falador stem/placement family
+npc	3281	falador_doric_area_man3	areas/area_falador	falador.npc	medium	falador stem/placement family
+npc	3282	falador_doric_area_man4	areas/area_falador	falador.npc	medium	falador stem/placement family
+npc	3275	falador_gardener	areas/area_falador	falador.npc	medium	falador stem/placement family
+npc	5512	falador_gardener_diary	areas/area_falador	falador.npc	medium	falador stem/placement family
+npc	5511	falador_guard_diary	areas/area_falador	falador.npc	medium	falador stem/placement family
+npc	2804	farm_chicken_brown	areas/area_falador	falador.npc	low	placed falador farm square
+npc	10497	farm_chicken_brown_indoors	areas/area_falador	falador.npc	low	placed falador farm square
+npc	10494	farm_chicken_brown_outdoors	areas/area_falador	falador.npc	low	placed falador farm square
+npc	2805	farm_chicken_dark_brown	areas/area_falador	falador.npc	low	placed falador farm square
+npc	10498	farm_chicken_dark_brown_indoors	areas/area_falador	falador.npc	low	placed falador farm square
+npc	10495	farm_chicken_dark_brown_outdoors	areas/area_falador	falador.npc	low	placed falador farm square
+npc	2806	farm_chicken_tan	areas/area_falador	falador.npc	low	placed falador farm square
+npc	10499	farm_chicken_tan_indoors	areas/area_falador	falador.npc	low	placed falador farm square
+npc	10496	farm_chicken_tan_outdoors	areas/area_falador	falador.npc	low	placed falador farm square
+npc	2807	farm_pig_1	areas/area_falador	falador.npc	low	placed falador farm square
+npc	2808	farm_pig_2	areas/area_falador	falador.npc	low	placed falador farm square
+npc	2809	farm_piglet_1	areas/area_falador	falador.npc	low	placed falador farm square
+npc	2810	farm_piglet_2	areas/area_falador	falador.npc	low	placed falador farm square
+npc	2811	farm_piglet_3	areas/area_falador	falador.npc	low	placed falador farm square
+npc	2803	farm_rooster	areas/area_falador	falador.npc	low	placed falador farm square
+npc	3114	farmer1	skill_thieving	thieving.npc	low	pickpocket_farmer dbrow
+npc	3985	farmer_brumty	quests/quest_sheepherder	quest_sheepherder.npc	high	lostcity sheepherder; script
+npc	3245	farmer_farming	skill_farming	farming.npc	medium	stem farming; patch farmer
+npc	3250	farmer_farming_on_49_51	skill_farming	farming.npc	medium	stem farming; patch farmer
+npc	3251	farmer_farming_on_48_51	skill_farming	farming.npc	medium	stem farming; patch farmer
+npc	15064	farming_gardener_calquat_3	skill_farming	farming.npc	medium	stem farming; farming guild/gardeners
+npc	8533	farming_gardener_farmguild_t3	skill_farming	farming.npc	medium	stem farming; farming guild/gardeners
+npc	2682	farming_gardener_fruit_1	skill_farming	farming.npc	medium	stem farming; farming guild/gardeners
+npc	15065	farming_gardener_hardwood_tree_5	skill_farming	farming.npc	medium	stem farming; farming guild/gardeners
+npc	2672	farming_gardener_hops_3	skill_farming	farming.npc	medium	stem farming; farming guild/gardeners
+npc	2684	farming_gardener_spirit_tree_1	skill_farming	farming.npc	medium	stem farming; farming guild/gardeners
+npc	2685	farming_gardener_spirit_tree_2	skill_farming	farming.npc	medium	stem farming; farming guild/gardeners
+npc	2686	farming_gardener_spirit_tree_3	skill_farming	farming.npc	medium	stem farming; farming guild/gardeners
+npc	6814	farming_gardener_spirit_tree_4	skill_farming	farming.npc	medium	stem farming; farming guild/gardeners
+npc	8537	farming_gardener_spirit_tree_5	skill_farming	farming.npc	medium	stem farming; farming guild/gardeners
+npc	2687	farming_gardener_tree_gnome	skill_farming	farming.npc	medium	stem farming; farming guild/gardeners
+npc	8595	farming_guild_anima_gardener	skill_farming	farming.npc	medium	stem farming; farming guild/gardeners
+npc	8589	farming_guild_banker1	skill_farming	farming.npc	medium	stem farming; farming guild/gardeners
+npc	8590	farming_guild_banker2	skill_farming	farming.npc	medium	stem farming; farming guild/gardeners
+npc	8600	farming_guild_guard_2	skill_farming	farming.npc	medium	stem farming; farming guild/gardeners
+npc	10725	farming_guild_guard_2_alt	skill_farming	farming.npc	medium	stem farming; farming guild/gardeners
+npc	8588	farming_guild_hespori_farmer	skill_farming	farming.npc	medium	stem farming; farming guild/gardeners
+npc	8628	farming_guild_master	skill_farming	farming.npc	medium	stem farming; farming guild/gardeners
+npc	8591	farming_guild_rabbit1	skill_farming	farming.npc	medium	stem farming; farming guild/gardeners
+npc	8592	farming_guild_rabbit2	skill_farming	farming.npc	medium	stem farming; farming guild/gardeners
+npc	8593	farming_guild_rabbit3	skill_farming	farming.npc	medium	stem farming; farming guild/gardeners
+npc	5732	farming_market_guard	skill_farming	farming.npc	medium	stem farming; farming guild/gardeners
+npc	501	farming_shopkeeper_1	skill_farming	farming.npc	medium	stem farming; farming guild/gardeners
+npc	504	farming_shopkeeper_4	skill_farming	farming.npc	medium	stem farming; farming guild/gardeners
 npc	1172	fat_cow_dumby_npc	stay	-	medium	no evidence
-npc	8688	fat_tony	areas/area_wilderness	configs/bandit_camp.npc	high	lostcity bandit camp; placed wilderness
-npc	5038	father_lawrence	quests/quest_romeojuliet	configs/romeojuliet.npc	high	script quest_romeojuliet
-npc	1354	favour_gangster_dwarf	quests/quest_onesmallfavour	configs/onesmallfavour.npc	high	stem favour; script onesmallfavour
-npc	1355	favour_gangster_dwarf_2	quests/quest_onesmallfavour	configs/onesmallfavour.npc	high	stem favour; script onesmallfavour
-npc	1356	favour_gangster_dwarf_3	quests/quest_onesmallfavour	configs/onesmallfavour.npc	high	stem favour; script onesmallfavour
-npc	2015	fenk_fenkenstrain_in_tower	quests/quest_fenkenstrain	configs/fenkenstrain.npc	high	stem fenk; script fenkenstrain
-npc	3533	feud_ali_m	quests/quest_thefeud	configs/thefeud.npc	high	stem feud; script thefeud
-npc	3538	feud_ali_the_discount_camel_seller	quests/quest_thefeud	configs/thefeud.npc	high	stem feud; script thefeud
-npc	734	feud_arabian_guard1_1	quests/quest_thefeud	configs/thefeud.npc	high	stem feud; script thefeud
-npc	735	feud_arabian_guard1_2	quests/quest_thefeud	configs/thefeud.npc	high	stem feud; script thefeud
-npc	736	feud_arabian_guard2_1	quests/quest_thefeud	configs/thefeud.npc	high	stem feud; script thefeud
+npc	8688	fat_tony	areas/area_wilderness	bandit_camp.npc	high	lostcity bandit camp; placed wilderness
+npc	5038	father_lawrence	quests/quest_romeojuliet	romeojuliet.npc	high	script quest_romeojuliet
+npc	1354	favour_gangster_dwarf	quests/quest_onesmallfavour	onesmallfavour.npc	high	stem favour; script onesmallfavour
+npc	1355	favour_gangster_dwarf_2	quests/quest_onesmallfavour	onesmallfavour.npc	high	stem favour; script onesmallfavour
+npc	1356	favour_gangster_dwarf_3	quests/quest_onesmallfavour	onesmallfavour.npc	high	stem favour; script onesmallfavour
+npc	2015	fenk_fenkenstrain_in_tower	quests/quest_fenkenstrain	fenkenstrain.npc	high	stem fenk; script fenkenstrain
+npc	3533	feud_ali_m	quests/quest_thefeud	thefeud.npc	high	stem feud; script thefeud
+npc	3538	feud_ali_the_discount_camel_seller	quests/quest_thefeud	thefeud.npc	high	stem feud; script thefeud
+npc	734	feud_arabian_guard1_1	quests/quest_thefeud	thefeud.npc	high	stem feud; script thefeud
+npc	735	feud_arabian_guard1_2	quests/quest_thefeud	thefeud.npc	high	stem feud; script thefeud
+npc	736	feud_arabian_guard2_1	quests/quest_thefeud	thefeud.npc	high	stem feud; script thefeud

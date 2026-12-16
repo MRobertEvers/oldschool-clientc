@@ -1598,7 +1598,7 @@ end
 --   t.sail.chart(name, sym)      -> ok once the Captain's log took the chart
 --                                   of the scenery named `name` (loc symbol
 --                                   `sym`: its "Chart" row,
---                                   sailing/scripts/sailing_charting.rs2)
+--                                   sailing/osrs243/sailing_charting.rs2)
 --
 -- A chartable at sea is a ROOT loc reached from the deck at approach
 -- distance, so it is pressed through the deck-row hunt (as Prying Times'

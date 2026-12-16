@@ -1,7 +1,7 @@
 # horror -- relay notes (parity3e, LostCity source, driven leg by leg)
 
 Source: LostCity_Server/content/scripts/quests/quest_horror (LostCity_Content2 has none). Content:
-quest_horror/scripts/horror_interactions.rs2 (route), horror_encounter.rs2 (Jossik, both fights),
+quest_horror/osrs243/horror_interactions.rs2 (route), horror_encounter.rs2 (Jossik, both fights),
 horror_jossik.rs2 (casket), horror_diary.rs2 (books). OSRS wins where the brief says: 30 nails per plank.
 
 - Planks: woodplank spawns 2550-2556,3573-3576 (m39_55). Both sides need plank + hammer + 30 steel nails.

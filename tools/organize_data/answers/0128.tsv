@@ -1,33 +1,33 @@
 type	id	name	home_folder	home_file	confidence	reason
-obj	32931	placeholder_xmas25_beer_belly_sweater	seasonal	configs/seasonal.obj	medium	christmas event stem
-obj	32929	placeholder_xmas25_bib	seasonal	configs/seasonal.obj	medium	christmas event stem
-obj	32935	placeholder_xmas25_christmas_dinner	seasonal	configs/seasonal.obj	medium	christmas event stem
-obj	32933	placeholder_xmas25_contest_jumper	seasonal	configs/seasonal.obj	medium	christmas event stem
+obj	32931	placeholder_xmas25_beer_belly_sweater	seasonal	seasonal.obj	medium	christmas event stem
+obj	32929	placeholder_xmas25_bib	seasonal	seasonal.obj	medium	christmas event stem
+obj	32935	placeholder_xmas25_christmas_dinner	seasonal	seasonal.obj	medium	christmas event stem
+obj	32933	placeholder_xmas25_contest_jumper	seasonal	seasonal.obj	medium	christmas event stem
 obj	32927	placeholder_xmas25_serving_platter	stay	-	high	Null item, no evidence
-obj	18146	placeholder_xmas_yoyo	seasonal	configs/seasonal.obj	medium	christmas event stem
+obj	18146	placeholder_xmas_yoyo	seasonal	seasonal.obj	medium	christmas event stem
 obj	29970	placeholder_xochipaltic_rose	stay	-	high	no evidence of home
 obj	17661	placeholder_yak_hair	stay	-	high	no evidence of home
 obj	17663	placeholder_yak_hide	stay	-	high	no evidence of home
 obj	17666	placeholder_yak_hide_armour_greaves	stay	-	high	no evidence of home
 obj	17664	placeholder_yak_hide_cured	stay	-	high	no evidence of home
 obj	17662	placeholder_yak_meat_raw	stay	-	high	no evidence of home
-obj	30818	placeholder_yama_2h_contract	minigames/minigame_chasm_of_fire	configs/yama.obj	medium	stem yama; yama npc/varp there
-obj	30827	placeholder_yama_armour_contract	minigames/minigame_chasm_of_fire	configs/yama.obj	medium	stem yama; yama npc/varp there
-obj	30824	placeholder_yama_binding_contract	minigames/minigame_chasm_of_fire	configs/yama.obj	medium	stem yama; yama npc/varp there
-obj	30833	placeholder_yama_catalyst_contract	minigames/minigame_chasm_of_fire	configs/yama.obj	medium	stem yama; yama npc/varp there
-obj	30804	placeholder_yama_dossier	minigames/minigame_chasm_of_fire	configs/yama.obj	medium	stem yama; yama npc/varp there
-obj	30821	placeholder_yama_heavyranged_contract	minigames/minigame_chasm_of_fire	configs/yama.obj	medium	stem yama; yama npc/varp there
-obj	30839	placeholder_yama_horn_contract	minigames/minigame_chasm_of_fire	configs/yama.obj	medium	stem yama; yama npc/varp there
-obj	30749	placeholder_yama_loot_poo	minigames/minigame_chasm_of_fire	configs/yama.obj	medium	stem yama; yama npc/varp there
-npc	6180	plaguesheep_2	quests/quest_sheepherder	configs/quest_sheepherder.npc	high	scripts sheepherder; placed 40_52
-obj	30842	placeholder_yama_pet_contract	minigames/minigame_chasm_of_fire	configs/yama.obj	medium	stem yama; yama npc/varp there
-obj	30830	placeholder_yama_shard_contract	minigames/minigame_chasm_of_fire	configs/yama.obj	medium	stem yama; yama npc/varp there
-obj	30812	placeholder_yama_special_contract	minigames/minigame_chasm_of_fire	configs/yama.obj	medium	stem yama; yama npc/varp there
-obj	30815	placeholder_yama_spell_contract	minigames/minigame_chasm_of_fire	configs/yama.obj	medium	stem yama; yama npc/varp there
-obj	30836	placeholder_yama_worm_contract	minigames/minigame_chasm_of_fire	configs/yama.obj	medium	stem yama; yama npc/varp there
-obj	30889	placeholder_yamapet	minigames/minigame_chasm_of_fire	configs/yama.obj	medium	stem yama; yama npc/varp there
-obj	13807	placeholder_yanillian_hop_seed	skill_farming	configs/skill_farming.obj	medium	farming seed or crop
-obj	13864	placeholder_yanillian_hops	skill_farming	configs/skill_farming.obj	medium	farming seed or crop
+obj	30818	placeholder_yama_2h_contract	minigames/minigame_chasm_of_fire	yama.obj	medium	stem yama; yama npc/varp there
+obj	30827	placeholder_yama_armour_contract	minigames/minigame_chasm_of_fire	yama.obj	medium	stem yama; yama npc/varp there
+obj	30824	placeholder_yama_binding_contract	minigames/minigame_chasm_of_fire	yama.obj	medium	stem yama; yama npc/varp there
+obj	30833	placeholder_yama_catalyst_contract	minigames/minigame_chasm_of_fire	yama.obj	medium	stem yama; yama npc/varp there
+obj	30804	placeholder_yama_dossier	minigames/minigame_chasm_of_fire	yama.obj	medium	stem yama; yama npc/varp there
+obj	30821	placeholder_yama_heavyranged_contract	minigames/minigame_chasm_of_fire	yama.obj	medium	stem yama; yama npc/varp there
+obj	30839	placeholder_yama_horn_contract	minigames/minigame_chasm_of_fire	yama.obj	medium	stem yama; yama npc/varp there
+obj	30749	placeholder_yama_loot_poo	minigames/minigame_chasm_of_fire	yama.obj	medium	stem yama; yama npc/varp there
+npc	6180	plaguesheep_2	quests/quest_sheepherder	quest_sheepherder.npc	high	scripts sheepherder; placed 40_52
+obj	30842	placeholder_yama_pet_contract	minigames/minigame_chasm_of_fire	yama.obj	medium	stem yama; yama npc/varp there
+obj	30830	placeholder_yama_shard_contract	minigames/minigame_chasm_of_fire	yama.obj	medium	stem yama; yama npc/varp there
+obj	30812	placeholder_yama_special_contract	minigames/minigame_chasm_of_fire	yama.obj	medium	stem yama; yama npc/varp there
+obj	30815	placeholder_yama_spell_contract	minigames/minigame_chasm_of_fire	yama.obj	medium	stem yama; yama npc/varp there
+obj	30836	placeholder_yama_worm_contract	minigames/minigame_chasm_of_fire	yama.obj	medium	stem yama; yama npc/varp there
+obj	30889	placeholder_yamapet	minigames/minigame_chasm_of_fire	yama.obj	medium	stem yama; yama npc/varp there
+obj	13807	placeholder_yanillian_hop_seed	skill_farming	skill_farming.obj	medium	farming seed or crop
+obj	13864	placeholder_yanillian_hops	skill_farming	skill_farming.obj	medium	farming seed or crop
 obj	17676	placeholder_yellow_bead	stay	-	high	no evidence of home
 obj	14379	placeholder_yellow_cape	stay	-	high	no evidence of home
 obj	32361	placeholder_yellow_fin	stay	-	high	no evidence of home
@@ -36,17 +36,17 @@ obj	16290	placeholder_yellowdye	stay	-	high	no evidence of home
 obj	32330	placeholder_yellowfin	stay	-	high	no evidence of home
 obj	16828	placeholder_yellowkey	stay	-	high	no evidence of home
 obj	13819	placeholder_yew_roots	stay	-	high	no evidence of home
-obj	13762	placeholder_yew_seed	skill_farming	configs/skill_farming.obj	medium	farming seed or crop
+obj	13762	placeholder_yew_seed	skill_farming	skill_farming.obj	medium	farming seed or crop
 obj	16803	placeholder_yommiseeds	stay	-	high	no evidence of home
 obj	16804	placeholder_yommiseeds_germ	stay	-	high	no evidence of home
-obj	34498	placeholder_yorkie_brown_object	quests/quest_ruffsituation	configs/quest_ruffsituation.obj	low	adoptable dog pet object
-obj	34570	placeholder_yorkie_brown_puppy_object	quests/quest_ruffsituation	configs/quest_ruffsituation.obj	low	adoptable dog pet object
-obj	34500	placeholder_yorkie_white_object	quests/quest_ruffsituation	configs/quest_ruffsituation.obj	low	adoptable dog pet object
-obj	34572	placeholder_yorkie_white_puppy_object	quests/quest_ruffsituation	configs/quest_ruffsituation.obj	low	adoptable dog pet object
-obj	34502	placeholder_yorkie_yellow_object	quests/quest_ruffsituation	configs/quest_ruffsituation.obj	low	adoptable dog pet object
-obj	34574	placeholder_yorkie_yellow_puppy_object	quests/quest_ruffsituation	configs/quest_ruffsituation.obj	low	adoptable dog pet object
-obj	23910	placeholder_zalcano_pickaxe_kit	bosses/boss_zalcano	configs/boss_zalcano.obj	medium	stem zalcano
-obj	23761	placeholder_zalcanopet	bosses/boss_zalcano	configs/boss_zalcano.obj	medium	stem zalcano
+obj	34498	placeholder_yorkie_brown_object	quests/quest_ruffsituation	quest_ruffsituation.obj	low	adoptable dog pet object
+obj	34570	placeholder_yorkie_brown_puppy_object	quests/quest_ruffsituation	quest_ruffsituation.obj	low	adoptable dog pet object
+obj	34500	placeholder_yorkie_white_object	quests/quest_ruffsituation	quest_ruffsituation.obj	low	adoptable dog pet object
+obj	34572	placeholder_yorkie_white_puppy_object	quests/quest_ruffsituation	quest_ruffsituation.obj	low	adoptable dog pet object
+obj	34502	placeholder_yorkie_yellow_object	quests/quest_ruffsituation	quest_ruffsituation.obj	low	adoptable dog pet object
+obj	34574	placeholder_yorkie_yellow_puppy_object	quests/quest_ruffsituation	quest_ruffsituation.obj	low	adoptable dog pet object
+obj	23910	placeholder_zalcano_pickaxe_kit	bosses/boss_zalcano	boss_zalcano.obj	medium	stem zalcano
+obj	23761	placeholder_zalcanopet	bosses/boss_zalcano	boss_zalcano.obj	medium	stem zalcano
 obj	15617	placeholder_zamorak_cape	stay	-	high	no evidence of home
 obj	20751	placeholder_zamorak_grapes	stay	-	high	no evidence of home
 obj	15644	placeholder_zamorak_reward_banner	stay	-	high	no evidence of home
@@ -62,54 +62,54 @@ obj	14438	placeholder_zaros_page3	stay	-	high	no evidence of home
 obj	14439	placeholder_zaros_page4	stay	-	high	no evidence of home
 obj	14415	placeholder_zarosbook_complete	stay	-	high	no evidence of home
 obj	16640	placeholder_zarosstonetablet	stay	-	high	no evidence of home
-obj	26238	placeholder_zaryte_bow	areas/area_godwars	configs/area_godwars.obj	medium	Nex zaryte gear; godwars
-obj	26240	placeholder_zaryte_bow_charged	areas/area_godwars	configs/area_godwars.obj	medium	Nex zaryte gear; godwars
-loc	18903	tourtrap_qip_ladder	areas/area_desert	configs/desert.loc	medium	placed 51_47 area_desert
-obj	26236	placeholder_zaryte_vambraces	areas/area_godwars	configs/area_godwars.obj	medium	Nex zaryte gear; godwars
+obj	26238	placeholder_zaryte_bow	areas/area_godwars	area_godwars.obj	medium	Nex zaryte gear; godwars
+obj	26240	placeholder_zaryte_bow_charged	areas/area_godwars	area_godwars.obj	medium	Nex zaryte gear; godwars
+loc	18903	tourtrap_qip_ladder	areas/area_desert	desert.loc	medium	placed 51_47 area_desert
+obj	26236	placeholder_zaryte_vambraces	areas/area_godwars	area_godwars.obj	medium	Nex zaryte gear; godwars
 obj	22942	placeholder_zeah_blessing_easy	stay	-	high	no evidence of home
 obj	22948	placeholder_zeah_blessing_elite	stay	-	high	no evidence of home
 obj	22946	placeholder_zeah_blessing_hard	stay	-	high	no evidence of home
 obj	22944	placeholder_zeah_blessing_medium	stay	-	high	no evidence of home
-obj	18488	placeholder_zeah_graceful_boots_arceuus	skill_agility	configs/skill_agility.obj	medium	graceful outfit recolour
-obj	18512	placeholder_zeah_graceful_boots_hosidius	skill_agility	configs/skill_agility.obj	medium	graceful outfit recolour
-obj	18518	placeholder_zeah_graceful_boots_kourend	skill_agility	configs/skill_agility.obj	medium	graceful outfit recolour
-obj	18500	placeholder_zeah_graceful_boots_lovakengj	skill_agility	configs/skill_agility.obj	medium	graceful outfit recolour
-obj	18494	placeholder_zeah_graceful_boots_piscarilius	skill_agility	configs/skill_agility.obj	medium	graceful outfit recolour
-obj	18506	placeholder_zeah_graceful_boots_shayzien	skill_agility	configs/skill_agility.obj	medium	graceful outfit recolour
-obj	18484	placeholder_zeah_graceful_cape_arceuus	skill_agility	configs/skill_agility.obj	medium	graceful outfit recolour
-obj	18508	placeholder_zeah_graceful_cape_hosidius	skill_agility	configs/skill_agility.obj	medium	graceful outfit recolour
-obj	18514	placeholder_zeah_graceful_cape_kourend	skill_agility	configs/skill_agility.obj	medium	graceful outfit recolour
-obj	18496	placeholder_zeah_graceful_cape_lovakengj	skill_agility	configs/skill_agility.obj	medium	graceful outfit recolour
-obj	18490	placeholder_zeah_graceful_cape_piscarilius	skill_agility	configs/skill_agility.obj	medium	graceful outfit recolour
-obj	18502	placeholder_zeah_graceful_cape_shayzien	skill_agility	configs/skill_agility.obj	medium	graceful outfit recolour
-obj	18487	placeholder_zeah_graceful_gloves_arceuus	skill_agility	configs/skill_agility.obj	medium	graceful outfit recolour
-obj	18511	placeholder_zeah_graceful_gloves_hosidius	skill_agility	configs/skill_agility.obj	medium	graceful outfit recolour
-obj	18517	placeholder_zeah_graceful_gloves_kourend	skill_agility	configs/skill_agility.obj	medium	graceful outfit recolour
-obj	18499	placeholder_zeah_graceful_gloves_lovakengj	skill_agility	configs/skill_agility.obj	medium	graceful outfit recolour
-obj	18493	placeholder_zeah_graceful_gloves_piscarilius	skill_agility	configs/skill_agility.obj	medium	graceful outfit recolour
-obj	18505	placeholder_zeah_graceful_gloves_shayzien	skill_agility	configs/skill_agility.obj	medium	graceful outfit recolour
-obj	18483	placeholder_zeah_graceful_hood_arceuus	skill_agility	configs/skill_agility.obj	medium	graceful outfit recolour
-obj	18507	placeholder_zeah_graceful_hood_hosidius	skill_agility	configs/skill_agility.obj	medium	graceful outfit recolour
-obj	18513	placeholder_zeah_graceful_hood_kourend	skill_agility	configs/skill_agility.obj	medium	graceful outfit recolour
-obj	18495	placeholder_zeah_graceful_hood_lovakengj	skill_agility	configs/skill_agility.obj	medium	graceful outfit recolour
-obj	18489	placeholder_zeah_graceful_hood_piscarilius	skill_agility	configs/skill_agility.obj	medium	graceful outfit recolour
-obj	18501	placeholder_zeah_graceful_hood_shayzien	skill_agility	configs/skill_agility.obj	medium	graceful outfit recolour
-obj	18486	placeholder_zeah_graceful_legs_arceuus	skill_agility	configs/skill_agility.obj	medium	graceful outfit recolour
-obj	18510	placeholder_zeah_graceful_legs_hosidius	skill_agility	configs/skill_agility.obj	medium	graceful outfit recolour
-obj	18516	placeholder_zeah_graceful_legs_kourend	skill_agility	configs/skill_agility.obj	medium	graceful outfit recolour
-obj	18498	placeholder_zeah_graceful_legs_lovakengj	skill_agility	configs/skill_agility.obj	medium	graceful outfit recolour
-obj	18492	placeholder_zeah_graceful_legs_piscarilius	skill_agility	configs/skill_agility.obj	medium	graceful outfit recolour
-obj	18504	placeholder_zeah_graceful_legs_shayzien	skill_agility	configs/skill_agility.obj	medium	graceful outfit recolour
-obj	18485	placeholder_zeah_graceful_top_arceuus	skill_agility	configs/skill_agility.obj	medium	graceful outfit recolour
-obj	18509	placeholder_zeah_graceful_top_hosidius	skill_agility	configs/skill_agility.obj	medium	graceful outfit recolour
-obj	18515	placeholder_zeah_graceful_top_kourend	skill_agility	configs/skill_agility.obj	medium	graceful outfit recolour
-obj	18497	placeholder_zeah_graceful_top_lovakengj	skill_agility	configs/skill_agility.obj	medium	graceful outfit recolour
-obj	18491	placeholder_zeah_graceful_top_piscarilius	skill_agility	configs/skill_agility.obj	medium	graceful outfit recolour
-obj	18503	placeholder_zeah_graceful_top_shayzien	skill_agility	configs/skill_agility.obj	medium	graceful outfit recolour
+obj	18488	placeholder_zeah_graceful_boots_arceuus	skill_agility	skill_agility.obj	medium	graceful outfit recolour
+obj	18512	placeholder_zeah_graceful_boots_hosidius	skill_agility	skill_agility.obj	medium	graceful outfit recolour
+obj	18518	placeholder_zeah_graceful_boots_kourend	skill_agility	skill_agility.obj	medium	graceful outfit recolour
+obj	18500	placeholder_zeah_graceful_boots_lovakengj	skill_agility	skill_agility.obj	medium	graceful outfit recolour
+obj	18494	placeholder_zeah_graceful_boots_piscarilius	skill_agility	skill_agility.obj	medium	graceful outfit recolour
+obj	18506	placeholder_zeah_graceful_boots_shayzien	skill_agility	skill_agility.obj	medium	graceful outfit recolour
+obj	18484	placeholder_zeah_graceful_cape_arceuus	skill_agility	skill_agility.obj	medium	graceful outfit recolour
+obj	18508	placeholder_zeah_graceful_cape_hosidius	skill_agility	skill_agility.obj	medium	graceful outfit recolour
+obj	18514	placeholder_zeah_graceful_cape_kourend	skill_agility	skill_agility.obj	medium	graceful outfit recolour
+obj	18496	placeholder_zeah_graceful_cape_lovakengj	skill_agility	skill_agility.obj	medium	graceful outfit recolour
+obj	18490	placeholder_zeah_graceful_cape_piscarilius	skill_agility	skill_agility.obj	medium	graceful outfit recolour
+obj	18502	placeholder_zeah_graceful_cape_shayzien	skill_agility	skill_agility.obj	medium	graceful outfit recolour
+obj	18487	placeholder_zeah_graceful_gloves_arceuus	skill_agility	skill_agility.obj	medium	graceful outfit recolour
+obj	18511	placeholder_zeah_graceful_gloves_hosidius	skill_agility	skill_agility.obj	medium	graceful outfit recolour
+obj	18517	placeholder_zeah_graceful_gloves_kourend	skill_agility	skill_agility.obj	medium	graceful outfit recolour
+obj	18499	placeholder_zeah_graceful_gloves_lovakengj	skill_agility	skill_agility.obj	medium	graceful outfit recolour
+obj	18493	placeholder_zeah_graceful_gloves_piscarilius	skill_agility	skill_agility.obj	medium	graceful outfit recolour
+obj	18505	placeholder_zeah_graceful_gloves_shayzien	skill_agility	skill_agility.obj	medium	graceful outfit recolour
+obj	18483	placeholder_zeah_graceful_hood_arceuus	skill_agility	skill_agility.obj	medium	graceful outfit recolour
+obj	18507	placeholder_zeah_graceful_hood_hosidius	skill_agility	skill_agility.obj	medium	graceful outfit recolour
+obj	18513	placeholder_zeah_graceful_hood_kourend	skill_agility	skill_agility.obj	medium	graceful outfit recolour
+obj	18495	placeholder_zeah_graceful_hood_lovakengj	skill_agility	skill_agility.obj	medium	graceful outfit recolour
+obj	18489	placeholder_zeah_graceful_hood_piscarilius	skill_agility	skill_agility.obj	medium	graceful outfit recolour
+obj	18501	placeholder_zeah_graceful_hood_shayzien	skill_agility	skill_agility.obj	medium	graceful outfit recolour
+obj	18486	placeholder_zeah_graceful_legs_arceuus	skill_agility	skill_agility.obj	medium	graceful outfit recolour
+obj	18510	placeholder_zeah_graceful_legs_hosidius	skill_agility	skill_agility.obj	medium	graceful outfit recolour
+obj	18516	placeholder_zeah_graceful_legs_kourend	skill_agility	skill_agility.obj	medium	graceful outfit recolour
+obj	18498	placeholder_zeah_graceful_legs_lovakengj	skill_agility	skill_agility.obj	medium	graceful outfit recolour
+obj	18492	placeholder_zeah_graceful_legs_piscarilius	skill_agility	skill_agility.obj	medium	graceful outfit recolour
+obj	18504	placeholder_zeah_graceful_legs_shayzien	skill_agility	skill_agility.obj	medium	graceful outfit recolour
+obj	18485	placeholder_zeah_graceful_top_arceuus	skill_agility	skill_agility.obj	medium	graceful outfit recolour
+obj	18509	placeholder_zeah_graceful_top_hosidius	skill_agility	skill_agility.obj	medium	graceful outfit recolour
+obj	18515	placeholder_zeah_graceful_top_kourend	skill_agility	skill_agility.obj	medium	graceful outfit recolour
+obj	18497	placeholder_zeah_graceful_top_lovakengj	skill_agility	skill_agility.obj	medium	graceful outfit recolour
+obj	18491	placeholder_zeah_graceful_top_piscarilius	skill_agility	skill_agility.obj	medium	graceful outfit recolour
+obj	18503	placeholder_zeah_graceful_top_shayzien	skill_agility	skill_agility.obj	medium	graceful outfit recolour
 obj	20115	placeholder_zeah_hood_arceuus	stay	-	high	no evidence of home
 obj	20118	placeholder_zeah_hood_hosidius	stay	-	high	no evidence of home
 obj	20121	placeholder_zeah_hood_lovakengj	stay	-	high	no evidence of home
-loc	32543	raids_ascentto2	minigames/minigame_cox	configs/cox.loc	high	stem raids; placed in cox
+loc	32543	raids_ascentto2	minigames/minigame_cox	cox.loc	high	stem raids; placed in cox
 obj	20124	placeholder_zeah_hood_piscarilius	stay	-	high	no evidence of home
 obj	20127	placeholder_zeah_hood_shayzien	stay	-	high	no evidence of home
 obj	19945	placeholder_zeah_scarf_arceuus	stay	-	high	no evidence of home
@@ -118,140 +118,140 @@ obj	19951	placeholder_zeah_scarf_lovakengj	stay	-	high	no evidence of home
 obj	19954	placeholder_zeah_scarf_piscarilius	stay	-	high	no evidence of home
 obj	19957	placeholder_zeah_scarf_shayzien	stay	-	high	no evidence of home
 obj	13879	placeholder_zeah_wateringcan	stay	-	high	no evidence of home
-obj	19495	placeholder_zenyte	minigames/minigame_zenyte	configs/minigame_zenyte.obj	medium	stem zenyte; zenyte folder
-obj	19543	placeholder_zenyte_amulet	minigames/minigame_zenyte	configs/minigame_zenyte.obj	medium	stem zenyte; zenyte folder
-obj	19555	placeholder_zenyte_amulet_enchanted	minigames/minigame_zenyte	configs/minigame_zenyte.obj	medium	stem zenyte; zenyte folder
-obj	20367	placeholder_zenyte_amulet_ornament	minigames/minigame_zenyte	configs/minigame_zenyte.obj	medium	stem zenyte; zenyte folder
-obj	19534	placeholder_zenyte_bracelet	minigames/minigame_zenyte	configs/minigame_zenyte.obj	medium	stem zenyte; zenyte folder
-obj	19546	placeholder_zenyte_bracelet_enchanted	minigames/minigame_zenyte	configs/minigame_zenyte.obj	medium	stem zenyte; zenyte folder
-obj	23445	placeholder_zenyte_bracelet_enchanted_ornament	minigames/minigame_zenyte	configs/minigame_zenyte.obj	medium	stem zenyte; zenyte folder
-obj	19537	placeholder_zenyte_necklace	minigames/minigame_zenyte	configs/minigame_zenyte.obj	medium	stem zenyte; zenyte folder
-obj	19549	placeholder_zenyte_necklace_enchanted	minigames/minigame_zenyte	configs/minigame_zenyte.obj	medium	stem zenyte; zenyte folder
-obj	22250	placeholder_zenyte_necklace_ornament	minigames/minigame_zenyte	configs/minigame_zenyte.obj	medium	stem zenyte; zenyte folder
-obj	19540	placeholder_zenyte_ring	minigames/minigame_zenyte	configs/minigame_zenyte.obj	medium	stem zenyte; zenyte folder
-obj	19552	placeholder_zenyte_ring_enchanted	minigames/minigame_zenyte	configs/minigame_zenyte.obj	medium	stem zenyte; zenyte folder
-obj	20656	placeholder_zenyte_ring_enchanted_recoil	minigames/minigame_zenyte	configs/minigame_zenyte.obj	medium	stem zenyte; zenyte folder
-obj	19531	placeholder_zenyte_shard	minigames/minigame_zenyte	configs/minigame_zenyte.obj	medium	stem zenyte; zenyte folder
-obj	17298	placeholder_zep_bomber_cap	quests/quest_enlightenedjourney	configs/enlightenedjourney.obj	medium	stem zep; zeppelin quest
-obj	17299	placeholder_zep_bomber_cap_goggles	quests/quest_enlightenedjourney	configs/enlightenedjourney.obj	medium	stem zep; zeppelin quest
-obj	17297	placeholder_zep_bomber_jacket	quests/quest_enlightenedjourney	configs/enlightenedjourney.obj	medium	stem zep; zeppelin quest
-obj	17285	placeholder_zep_plantpot_willow_sapling	quests/quest_enlightenedjourney	configs/enlightenedjourney.obj	medium	stem zep; zeppelin quest
-obj	17296	placeholder_zep_sandbag	quests/quest_enlightenedjourney	configs/enlightenedjourney.obj	medium	stem zep; zeppelin quest
+obj	19495	placeholder_zenyte	minigames/minigame_zenyte	minigame_zenyte.obj	medium	stem zenyte; zenyte folder
+obj	19543	placeholder_zenyte_amulet	minigames/minigame_zenyte	minigame_zenyte.obj	medium	stem zenyte; zenyte folder
+obj	19555	placeholder_zenyte_amulet_enchanted	minigames/minigame_zenyte	minigame_zenyte.obj	medium	stem zenyte; zenyte folder
+obj	20367	placeholder_zenyte_amulet_ornament	minigames/minigame_zenyte	minigame_zenyte.obj	medium	stem zenyte; zenyte folder
+obj	19534	placeholder_zenyte_bracelet	minigames/minigame_zenyte	minigame_zenyte.obj	medium	stem zenyte; zenyte folder
+obj	19546	placeholder_zenyte_bracelet_enchanted	minigames/minigame_zenyte	minigame_zenyte.obj	medium	stem zenyte; zenyte folder
+obj	23445	placeholder_zenyte_bracelet_enchanted_ornament	minigames/minigame_zenyte	minigame_zenyte.obj	medium	stem zenyte; zenyte folder
+obj	19537	placeholder_zenyte_necklace	minigames/minigame_zenyte	minigame_zenyte.obj	medium	stem zenyte; zenyte folder
+obj	19549	placeholder_zenyte_necklace_enchanted	minigames/minigame_zenyte	minigame_zenyte.obj	medium	stem zenyte; zenyte folder
+obj	22250	placeholder_zenyte_necklace_ornament	minigames/minigame_zenyte	minigame_zenyte.obj	medium	stem zenyte; zenyte folder
+obj	19540	placeholder_zenyte_ring	minigames/minigame_zenyte	minigame_zenyte.obj	medium	stem zenyte; zenyte folder
+obj	19552	placeholder_zenyte_ring_enchanted	minigames/minigame_zenyte	minigame_zenyte.obj	medium	stem zenyte; zenyte folder
+obj	20656	placeholder_zenyte_ring_enchanted_recoil	minigames/minigame_zenyte	minigame_zenyte.obj	medium	stem zenyte; zenyte folder
+obj	19531	placeholder_zenyte_shard	minigames/minigame_zenyte	minigame_zenyte.obj	medium	stem zenyte; zenyte folder
+obj	17298	placeholder_zep_bomber_cap	quests/quest_enlightenedjourney	enlightenedjourney.obj	medium	stem zep; zeppelin quest
+obj	17299	placeholder_zep_bomber_cap_goggles	quests/quest_enlightenedjourney	enlightenedjourney.obj	medium	stem zep; zeppelin quest
+obj	17297	placeholder_zep_bomber_jacket	quests/quest_enlightenedjourney	enlightenedjourney.obj	medium	stem zep; zeppelin quest
+obj	17285	placeholder_zep_plantpot_willow_sapling	quests/quest_enlightenedjourney	enlightenedjourney.obj	medium	stem zep; zeppelin quest
+obj	17296	placeholder_zep_sandbag	quests/quest_enlightenedjourney	enlightenedjourney.obj	medium	stem zep; zeppelin quest
 obj	17287	placeholder_zep_test_balloon	stay	-	high	test record
 obj	17286	placeholder_zep_test_balloon_struc	stay	-	high	test record
-obj	17295	placeholder_zep_toy_balloon_black	quests/quest_enlightenedjourney	configs/enlightenedjourney.obj	medium	stem zep; zeppelin quest
-obj	17289	placeholder_zep_toy_balloon_blue	quests/quest_enlightenedjourney	configs/enlightenedjourney.obj	medium	stem zep; zeppelin quest
-obj	17292	placeholder_zep_toy_balloon_green	quests/quest_enlightenedjourney	configs/enlightenedjourney.obj	medium	stem zep; zeppelin quest
-obj	17291	placeholder_zep_toy_balloon_orange	quests/quest_enlightenedjourney	configs/enlightenedjourney.obj	medium	stem zep; zeppelin quest
-npc	4575	vc_pox_inwarehouse	quests/quest_ratcatchers	configs/ratcatchers.npc	high	single script folder ratcatchers
-obj	17294	placeholder_zep_toy_balloon_pink	quests/quest_enlightenedjourney	configs/enlightenedjourney.obj	medium	stem zep; zeppelin quest
-obj	17293	placeholder_zep_toy_balloon_purple	quests/quest_enlightenedjourney	configs/enlightenedjourney.obj	medium	stem zep; zeppelin quest
-obj	17290	placeholder_zep_toy_balloon_red	quests/quest_enlightenedjourney	configs/enlightenedjourney.obj	medium	stem zep; zeppelin quest
-obj	17288	placeholder_zep_toy_balloon_yel	quests/quest_enlightenedjourney	configs/enlightenedjourney.obj	medium	stem zep; zeppelin quest
+obj	17295	placeholder_zep_toy_balloon_black	quests/quest_enlightenedjourney	enlightenedjourney.obj	medium	stem zep; zeppelin quest
+obj	17289	placeholder_zep_toy_balloon_blue	quests/quest_enlightenedjourney	enlightenedjourney.obj	medium	stem zep; zeppelin quest
+obj	17292	placeholder_zep_toy_balloon_green	quests/quest_enlightenedjourney	enlightenedjourney.obj	medium	stem zep; zeppelin quest
+obj	17291	placeholder_zep_toy_balloon_orange	quests/quest_enlightenedjourney	enlightenedjourney.obj	medium	stem zep; zeppelin quest
+npc	4575	vc_pox_inwarehouse	quests/quest_ratcatchers	ratcatchers.npc	high	single script folder ratcatchers
+obj	17294	placeholder_zep_toy_balloon_pink	quests/quest_enlightenedjourney	enlightenedjourney.obj	medium	stem zep; zeppelin quest
+obj	17293	placeholder_zep_toy_balloon_purple	quests/quest_enlightenedjourney	enlightenedjourney.obj	medium	stem zep; zeppelin quest
+obj	17290	placeholder_zep_toy_balloon_red	quests/quest_enlightenedjourney	enlightenedjourney.obj	medium	stem zep; zeppelin quest
+obj	17288	placeholder_zep_toy_balloon_yel	quests/quest_enlightenedjourney	enlightenedjourney.obj	medium	stem zep; zeppelin quest
 obj	20079	placeholder_zgs_ornament_kit	stay	-	high	no evidence of home
-obj	16863	placeholder_zogre_ancestral_bones_fayg	quests/quest_zogreflesheaters	configs/zogreflesheaters.obj	high	stem zogre; quest items
-obj	16865	placeholder_zogre_ancestral_bones_ourg	quests/quest_zogreflesheaters	configs/zogreflesheaters.obj	high	stem zogre; quest items
-obj	16864	placeholder_zogre_ancestral_bones_raurg	quests/quest_zogreflesheaters	configs/zogreflesheaters.obj	high	stem zogre; quest items
-obj	16853	placeholder_zogre_artifacts	quests/quest_zogreflesheaters	configs/zogreflesheaters.obj	high	stem zogre; quest items
-obj	16844	placeholder_zogre_black_prism	quests/quest_zogreflesheaters	configs/zogreflesheaters.obj	high	stem zogre; quest items
-obj	16848	placeholder_zogre_bones	quests/quest_zogreflesheaters	configs/zogreflesheaters.obj	high	stem zogre; quest items
-obj	16846	placeholder_zogre_brentle_vahn_backpack	quests/quest_zogreflesheaters	configs/zogreflesheaters.obj	high	stem zogre; quest items
-obj	16871	placeholder_zogre_coffinkey	quests/quest_zogreflesheaters	configs/zogreflesheaters.obj	high	stem zogre; quest items
-obj	16868	placeholder_zogre_cup_of_tea_sithix	quests/quest_zogreflesheaters	configs/zogreflesheaters.obj	high	stem zogre; quest items
-obj	16847	placeholder_zogre_dragon_tankard	quests/quest_zogreflesheaters	configs/zogreflesheaters.obj	high	stem zogre; quest items
-obj	16862	placeholder_zogre_hambook	quests/quest_zogreflesheaters	configs/zogreflesheaters.obj	high	stem zogre; quest items
-obj	16867	placeholder_zogre_necrobook	quests/quest_zogreflesheaters	configs/zogreflesheaters.obj	high	stem zogre; quest items
-obj	16845	placeholder_zogre_necromantic_page	quests/quest_zogreflesheaters	configs/zogreflesheaters.obj	high	stem zogre; quest items
-obj	16866	placeholder_zogre_ogre_trans_potion	quests/quest_zogreflesheaters	configs/zogreflesheaters.obj	high	stem zogre; quest items
-obj	16852	placeholder_zogre_portrait_book	quests/quest_zogreflesheaters	configs/zogreflesheaters.obj	high	stem zogre; quest items
-obj	16850	placeholder_zogre_sithik_portrait_bad	quests/quest_zogreflesheaters	configs/zogreflesheaters.obj	high	stem zogre; quest items
-obj	16849	placeholder_zogre_sithik_portrait_good	quests/quest_zogreflesheaters	configs/zogreflesheaters.obj	high	stem zogre; quest items
-obj	16851	placeholder_zogre_sithik_portrait_signed	quests/quest_zogreflesheaters	configs/zogreflesheaters.obj	high	stem zogre; quest items
-obj	16869	placeholder_zogre_tomb_artefact_key	quests/quest_zogreflesheaters	configs/zogreflesheaters.obj	high	stem zogre; quest items
+obj	16863	placeholder_zogre_ancestral_bones_fayg	quests/quest_zogreflesheaters	zogreflesheaters.obj	high	stem zogre; quest items
+obj	16865	placeholder_zogre_ancestral_bones_ourg	quests/quest_zogreflesheaters	zogreflesheaters.obj	high	stem zogre; quest items
+obj	16864	placeholder_zogre_ancestral_bones_raurg	quests/quest_zogreflesheaters	zogreflesheaters.obj	high	stem zogre; quest items
+obj	16853	placeholder_zogre_artifacts	quests/quest_zogreflesheaters	zogreflesheaters.obj	high	stem zogre; quest items
+obj	16844	placeholder_zogre_black_prism	quests/quest_zogreflesheaters	zogreflesheaters.obj	high	stem zogre; quest items
+obj	16848	placeholder_zogre_bones	quests/quest_zogreflesheaters	zogreflesheaters.obj	high	stem zogre; quest items
+obj	16846	placeholder_zogre_brentle_vahn_backpack	quests/quest_zogreflesheaters	zogreflesheaters.obj	high	stem zogre; quest items
+obj	16871	placeholder_zogre_coffinkey	quests/quest_zogreflesheaters	zogreflesheaters.obj	high	stem zogre; quest items
+obj	16868	placeholder_zogre_cup_of_tea_sithix	quests/quest_zogreflesheaters	zogreflesheaters.obj	high	stem zogre; quest items
+obj	16847	placeholder_zogre_dragon_tankard	quests/quest_zogreflesheaters	zogreflesheaters.obj	high	stem zogre; quest items
+obj	16862	placeholder_zogre_hambook	quests/quest_zogreflesheaters	zogreflesheaters.obj	high	stem zogre; quest items
+obj	16867	placeholder_zogre_necrobook	quests/quest_zogreflesheaters	zogreflesheaters.obj	high	stem zogre; quest items
+obj	16845	placeholder_zogre_necromantic_page	quests/quest_zogreflesheaters	zogreflesheaters.obj	high	stem zogre; quest items
+obj	16866	placeholder_zogre_ogre_trans_potion	quests/quest_zogreflesheaters	zogreflesheaters.obj	high	stem zogre; quest items
+obj	16852	placeholder_zogre_portrait_book	quests/quest_zogreflesheaters	zogreflesheaters.obj	high	stem zogre; quest items
+obj	16850	placeholder_zogre_sithik_portrait_bad	quests/quest_zogreflesheaters	zogreflesheaters.obj	high	stem zogre; quest items
+obj	16849	placeholder_zogre_sithik_portrait_good	quests/quest_zogreflesheaters	zogreflesheaters.obj	high	stem zogre; quest items
+obj	16851	placeholder_zogre_sithik_portrait_signed	quests/quest_zogreflesheaters	zogreflesheaters.obj	high	stem zogre; quest items
+obj	16869	placeholder_zogre_tomb_artefact_key	quests/quest_zogreflesheaters	zogreflesheaters.obj	high	stem zogre; quest items
 obj	28815	placeholder_zombie_axe_broken	stay	-	high	no evidence of home
 obj	30323	placeholder_zombie_helmet	stay	-	high	no evidence of home
 obj	30326	placeholder_zombie_helmet_broken	stay	-	high	no evidence of home
-obj	29450	placeholder_zombie_pirate_wildy_key	areas/area_wilderness	configs/area_wilderness.obj	medium	wildy zombie pirate key
+obj	29450	placeholder_zombie_pirate_wildy_key	areas/area_wilderness	area_wilderness.obj	medium	wildy zombie pirate key
 obj	34726	placeholder_zoryas_tome	stay	-	high	no evidence of home
-obj	18018	placeholder_zqberviriusscroll	quests/quest_zombiequeen	configs/quest_zombiequeen.obj	high	stem zq; Rashiliyia quest items
-obj	18033	placeholder_zqberviriusscroll2	quests/quest_zombiequeen	configs/quest_zombiequeen.obj	high	stem zq; Rashiliyia quest items
-obj	18032	placeholder_zqbevsword	quests/quest_zombiequeen	configs/quest_zombiequeen.obj	high	stem zq; Rashiliyia quest items
-obj	18029	placeholder_zqbonebeads	quests/quest_zombiequeen	configs/quest_zombiequeen.obj	high	stem zq; Rashiliyia quest items
-obj	18016	placeholder_zqbonekey	quests/quest_zombiequeen	configs/quest_zombiequeen.obj	high	stem zq; Rashiliyia quest items
-obj	18015	placeholder_zqboneshard	quests/quest_zombiequeen	configs/quest_zombiequeen.obj	high	stem zq; Rashiliyia quest items
-obj	18020	placeholder_zqcorpse	quests/quest_zombiequeen	configs/quest_zombiequeen.obj	high	stem zq; Rashiliyia quest items
-obj	18022	placeholder_zqcrystal	quests/quest_zombiequeen	configs/quest_zombiequeen.obj	high	stem zq; Rashiliyia quest items
-obj	18023	placeholder_zqcrystal_blue	quests/quest_zombiequeen	configs/quest_zombiequeen.obj	high	stem zq; Rashiliyia quest items
-obj	18024	placeholder_zqcrystal_red	quests/quest_zombiequeen	configs/quest_zombiequeen.obj	high	stem zq; Rashiliyia quest items
-obj	18026	placeholder_zqcrystal_white	quests/quest_zombiequeen	configs/quest_zombiequeen.obj	high	stem zq; Rashiliyia quest items
-obj	18025	placeholder_zqcrystal_yellow	quests/quest_zombiequeen	configs/quest_zombiequeen.obj	high	stem zq; Rashiliyia quest items
-obj	18027	placeholder_zqdeadbeads	quests/quest_zombiequeen	configs/quest_zombiequeen.obj	high	stem zq; Rashiliyia quest items
-obj	18017	placeholder_zqplaque	quests/quest_zombiequeen	configs/quest_zombiequeen.obj	high	stem zq; Rashiliyia quest items
-npc	13157	viking_ant_hambling	quests/quest_viking	configs/quest_viking.npc	high	stem viking; script quest_viking
-obj	18019	placeholder_zqrashiliyiascroll	quests/quest_zombiequeen	configs/quest_zombiequeen.obj	high	stem zq; Rashiliyia quest items
-obj	18021	placeholder_zqzadimusbones	quests/quest_zombiequeen	configs/quest_zombiequeen.obj	high	stem zq; Rashiliyia quest items
-obj	27923	placeholder_zuriels_staff_bh_inactive	minigames/game_bountyhunter	configs/game_bountyhunter.obj	medium	bounty hunter staff
-obj	31432	plank_camphor	general	configs/planks.obj	medium	planks shared by sailing, construction, quests
-obj	31435	plank_ironwood	general	configs/planks.obj	medium	planks shared by sailing, construction, quests
-obj	8782	plank_mahogany	general	configs/planks.obj	medium	planks shared by sailing, construction, quests
-obj	8778	plank_oak	general	configs/planks.obj	medium	planks shared by sailing, construction, quests
-obj	31438	plank_rosewood	general	configs/planks.obj	medium	planks shared by sailing, construction, quests
-obj	24882	plank_sack	general	configs/planks.obj	medium	planks shared by sailing, construction, quests
-obj	25629	plank_sack_dummy	general	configs/planks.obj	medium	planks shared by sailing, construction, quests
-obj	8780	plank_teak	general	configs/planks.obj	medium	planks shared by sailing, construction, quests
-obj	6036	plant_cure	skill_farming	configs/skill_farming.obj	high	farming dbrow and scripts
-obj	6468	plant_cure_strong	quests/quest_gardenoftranquility	configs/gardenoftranquility.obj	high	single script gardenoftranquility
-obj	5350	plantpot_empty	skill_farming	configs/skill_farming.obj	medium	farming dbrow and scripts
-obj	5358	plantpot_acorn	skill_farming	configs/skill_farming.obj	high	farming dbrow and scripts
-obj	5364	plantpot_acorn_watered	skill_farming	configs/skill_farming.obj	high	farming dbrow and scripts
-obj	5496	plantpot_apple_sapling	skill_farming	configs/skill_farming.obj	high	farming dbrow and scripts
-obj	5480	plantpot_apple_seed	skill_farming	configs/skill_farming.obj	high	farming dbrow and scripts
-obj	5488	plantpot_apple_seed_watered	skill_farming	configs/skill_farming.obj	high	farming dbrow and scripts
-obj	5497	plantpot_banana_sapling	skill_farming	configs/skill_farming.obj	high	farming dbrow and scripts
-obj	5481	plantpot_banana_seed	skill_farming	configs/skill_farming.obj	high	farming dbrow and scripts
-obj	5489	plantpot_banana_seed_watered	skill_farming	configs/skill_farming.obj	high	farming dbrow and scripts
-obj	5503	plantpot_calquat_sapling	skill_farming	configs/skill_farming.obj	high	farming dbrow and scripts
-obj	5487	plantpot_calquat_seed	skill_farming	configs/skill_farming.obj	high	farming dbrow and scripts
-obj	5495	plantpot_calquat_seed_watered	skill_farming	configs/skill_farming.obj	high	farming dbrow and scripts
-obj	31502	plantpot_camphor_sapling	skill_farming	configs/skill_farming.obj	high	farming dbrow and scripts
-obj	31490	plantpot_camphor_seed	skill_farming	configs/skill_farming.obj	high	farming dbrow and scripts
-obj	31496	plantpot_camphor_seed_watered	skill_farming	configs/skill_farming.obj	high	farming dbrow and scripts
-obj	22856	plantpot_celastrus_tree_sapling	skill_farming	configs/skill_farming.obj	high	farming dbrow and scripts
-obj	22848	plantpot_celastrus_tree_seed	skill_farming	configs/skill_farming.obj	high	farming dbrow and scripts
-obj	22852	plantpot_celastrus_tree_seed_watered	skill_farming	configs/skill_farming.obj	high	farming dbrow and scripts
-obj	5354	plantpot_compost	skill_farming	configs/skill_farming.obj	high	farming dbrow and scripts
-obj	23659	plantpot_crystal_tree_sapling	skill_farming	configs/skill_farming.obj	high	farming dbrow and scripts
-obj	23655	plantpot_crystal_tree_seed	skill_farming	configs/skill_farming.obj	high	farming dbrow and scripts
-obj	23657	plantpot_crystal_tree_seed_watered	skill_farming	configs/skill_farming.obj	high	farming dbrow and scripts
-obj	5499	plantpot_curry_sapling	skill_farming	configs/skill_farming.obj	high	farming dbrow and scripts
-obj	5483	plantpot_curry_seed	skill_farming	configs/skill_farming.obj	high	farming dbrow and scripts
-obj	5491	plantpot_curry_seed_watered	skill_farming	configs/skill_farming.obj	high	farming dbrow and scripts
-obj	22866	plantpot_dragonfruit_sapling	skill_farming	configs/skill_farming.obj	high	farming dbrow and scripts
-obj	22862	plantpot_dragonfruit_seed	skill_farming	configs/skill_farming.obj	high	farming dbrow and scripts
-obj	22864	plantpot_dragonfruit_seed_watered	skill_farming	configs/skill_farming.obj	high	farming dbrow and scripts
-obj	31505	plantpot_ironwood_sapling	skill_farming	configs/skill_farming.obj	high	farming dbrow and scripts
-obj	31492	plantpot_ironwood_seed	skill_farming	configs/skill_farming.obj	high	farming dbrow and scripts
-npc	8369	verzik_initial	minigames/minigame_tob	configs/tob_verzik.npc	high	verzik; script minigame_tob
-obj	31498	plantpot_ironwood_seed_watered	skill_farming	configs/skill_farming.obj	high	farming dbrow and scripts
-obj	5374	plantpot_magic_tree_sapling	skill_farming	configs/skill_farming.obj	high	farming dbrow and scripts
-obj	5362	plantpot_magic_tree_seed	skill_farming	configs/skill_farming.obj	high	farming dbrow and scripts
-obj	5368	plantpot_magic_tree_seed_watered	skill_farming	configs/skill_farming.obj	high	farming dbrow and scripts
-obj	21480	plantpot_mahogany_sapling	skill_farming	configs/skill_farming.obj	high	farming dbrow and scripts
-obj	21471	plantpot_mahogany_seed	skill_farming	configs/skill_farming.obj	high	farming dbrow and scripts
-obj	21475	plantpot_mahogany_seed_watered	skill_farming	configs/skill_farming.obj	high	farming dbrow and scripts
-obj	5372	plantpot_maple_sapling	skill_farming	configs/skill_farming.obj	high	farming dbrow and scripts
-obj	5360	plantpot_maple_seed	skill_farming	configs/skill_farming.obj	high	farming dbrow and scripts
-obj	5366	plantpot_maple_seed_watered	skill_farming	configs/skill_farming.obj	high	farming dbrow and scripts
-obj	5370	plantpot_oak_sapling	skill_farming	configs/skill_farming.obj	high	farming dbrow and scripts
-obj	5498	plantpot_orange_sapling	skill_farming	configs/skill_farming.obj	high	farming dbrow and scripts
-obj	5482	plantpot_orange_seed	skill_farming	configs/skill_farming.obj	high	farming dbrow and scripts
-obj	5490	plantpot_orange_seed_watered	skill_farming	configs/skill_farming.obj	high	farming dbrow and scripts
-obj	5502	plantpot_palm_sapling	skill_farming	configs/skill_farming.obj	high	farming dbrow and scripts
-obj	5486	plantpot_palm_seed	skill_farming	configs/skill_farming.obj	high	farming dbrow and scripts
-obj	5494	plantpot_palm_seed_watered	skill_farming	configs/skill_farming.obj	high	farming dbrow and scripts
-obj	5501	plantpot_papaya_sapling	skill_farming	configs/skill_farming.obj	high	farming dbrow and scripts
-obj	5485	plantpot_papaya_seed	skill_farming	configs/skill_farming.obj	high	farming dbrow and scripts
-obj	5493	plantpot_papaya_seed_watered	skill_farming	configs/skill_farming.obj	high	farming dbrow and scripts
-obj	5500	plantpot_pineapple_sapling	skill_farming	configs/skill_farming.obj	high	farming dbrow and scripts
-obj	5484	plantpot_pineapple_seed	skill_farming	configs/skill_farming.obj	high	farming dbrow and scripts
-obj	5492	plantpot_pineapple_seed_watered	skill_farming	configs/skill_farming.obj	high	farming dbrow and scripts
+obj	18018	placeholder_zqberviriusscroll	quests/quest_zombiequeen	quest_zombiequeen.obj	high	stem zq; Rashiliyia quest items
+obj	18033	placeholder_zqberviriusscroll2	quests/quest_zombiequeen	quest_zombiequeen.obj	high	stem zq; Rashiliyia quest items
+obj	18032	placeholder_zqbevsword	quests/quest_zombiequeen	quest_zombiequeen.obj	high	stem zq; Rashiliyia quest items
+obj	18029	placeholder_zqbonebeads	quests/quest_zombiequeen	quest_zombiequeen.obj	high	stem zq; Rashiliyia quest items
+obj	18016	placeholder_zqbonekey	quests/quest_zombiequeen	quest_zombiequeen.obj	high	stem zq; Rashiliyia quest items
+obj	18015	placeholder_zqboneshard	quests/quest_zombiequeen	quest_zombiequeen.obj	high	stem zq; Rashiliyia quest items
+obj	18020	placeholder_zqcorpse	quests/quest_zombiequeen	quest_zombiequeen.obj	high	stem zq; Rashiliyia quest items
+obj	18022	placeholder_zqcrystal	quests/quest_zombiequeen	quest_zombiequeen.obj	high	stem zq; Rashiliyia quest items
+obj	18023	placeholder_zqcrystal_blue	quests/quest_zombiequeen	quest_zombiequeen.obj	high	stem zq; Rashiliyia quest items
+obj	18024	placeholder_zqcrystal_red	quests/quest_zombiequeen	quest_zombiequeen.obj	high	stem zq; Rashiliyia quest items
+obj	18026	placeholder_zqcrystal_white	quests/quest_zombiequeen	quest_zombiequeen.obj	high	stem zq; Rashiliyia quest items
+obj	18025	placeholder_zqcrystal_yellow	quests/quest_zombiequeen	quest_zombiequeen.obj	high	stem zq; Rashiliyia quest items
+obj	18027	placeholder_zqdeadbeads	quests/quest_zombiequeen	quest_zombiequeen.obj	high	stem zq; Rashiliyia quest items
+obj	18017	placeholder_zqplaque	quests/quest_zombiequeen	quest_zombiequeen.obj	high	stem zq; Rashiliyia quest items
+npc	13157	viking_ant_hambling	quests/quest_viking	quest_viking.npc	high	stem viking; script quest_viking
+obj	18019	placeholder_zqrashiliyiascroll	quests/quest_zombiequeen	quest_zombiequeen.obj	high	stem zq; Rashiliyia quest items
+obj	18021	placeholder_zqzadimusbones	quests/quest_zombiequeen	quest_zombiequeen.obj	high	stem zq; Rashiliyia quest items
+obj	27923	placeholder_zuriels_staff_bh_inactive	minigames/game_bountyhunter	game_bountyhunter.obj	medium	bounty hunter staff
+obj	31432	plank_camphor	general	planks.obj	medium	planks shared by sailing, construction, quests
+obj	31435	plank_ironwood	general	planks.obj	medium	planks shared by sailing, construction, quests
+obj	8782	plank_mahogany	general	planks.obj	medium	planks shared by sailing, construction, quests
+obj	8778	plank_oak	general	planks.obj	medium	planks shared by sailing, construction, quests
+obj	31438	plank_rosewood	general	planks.obj	medium	planks shared by sailing, construction, quests
+obj	24882	plank_sack	general	planks.obj	medium	planks shared by sailing, construction, quests
+obj	25629	plank_sack_dummy	general	planks.obj	medium	planks shared by sailing, construction, quests
+obj	8780	plank_teak	general	planks.obj	medium	planks shared by sailing, construction, quests
+obj	6036	plant_cure	skill_farming	skill_farming.obj	high	farming dbrow and scripts
+obj	6468	plant_cure_strong	quests/quest_gardenoftranquility	gardenoftranquility.obj	high	single script gardenoftranquility
+obj	5350	plantpot_empty	skill_farming	skill_farming.obj	medium	farming dbrow and scripts
+obj	5358	plantpot_acorn	skill_farming	skill_farming.obj	high	farming dbrow and scripts
+obj	5364	plantpot_acorn_watered	skill_farming	skill_farming.obj	high	farming dbrow and scripts
+obj	5496	plantpot_apple_sapling	skill_farming	skill_farming.obj	high	farming dbrow and scripts
+obj	5480	plantpot_apple_seed	skill_farming	skill_farming.obj	high	farming dbrow and scripts
+obj	5488	plantpot_apple_seed_watered	skill_farming	skill_farming.obj	high	farming dbrow and scripts
+obj	5497	plantpot_banana_sapling	skill_farming	skill_farming.obj	high	farming dbrow and scripts
+obj	5481	plantpot_banana_seed	skill_farming	skill_farming.obj	high	farming dbrow and scripts
+obj	5489	plantpot_banana_seed_watered	skill_farming	skill_farming.obj	high	farming dbrow and scripts
+obj	5503	plantpot_calquat_sapling	skill_farming	skill_farming.obj	high	farming dbrow and scripts
+obj	5487	plantpot_calquat_seed	skill_farming	skill_farming.obj	high	farming dbrow and scripts
+obj	5495	plantpot_calquat_seed_watered	skill_farming	skill_farming.obj	high	farming dbrow and scripts
+obj	31502	plantpot_camphor_sapling	skill_farming	skill_farming.obj	high	farming dbrow and scripts
+obj	31490	plantpot_camphor_seed	skill_farming	skill_farming.obj	high	farming dbrow and scripts
+obj	31496	plantpot_camphor_seed_watered	skill_farming	skill_farming.obj	high	farming dbrow and scripts
+obj	22856	plantpot_celastrus_tree_sapling	skill_farming	skill_farming.obj	high	farming dbrow and scripts
+obj	22848	plantpot_celastrus_tree_seed	skill_farming	skill_farming.obj	high	farming dbrow and scripts
+obj	22852	plantpot_celastrus_tree_seed_watered	skill_farming	skill_farming.obj	high	farming dbrow and scripts
+obj	5354	plantpot_compost	skill_farming	skill_farming.obj	high	farming dbrow and scripts
+obj	23659	plantpot_crystal_tree_sapling	skill_farming	skill_farming.obj	high	farming dbrow and scripts
+obj	23655	plantpot_crystal_tree_seed	skill_farming	skill_farming.obj	high	farming dbrow and scripts
+obj	23657	plantpot_crystal_tree_seed_watered	skill_farming	skill_farming.obj	high	farming dbrow and scripts
+obj	5499	plantpot_curry_sapling	skill_farming	skill_farming.obj	high	farming dbrow and scripts
+obj	5483	plantpot_curry_seed	skill_farming	skill_farming.obj	high	farming dbrow and scripts
+obj	5491	plantpot_curry_seed_watered	skill_farming	skill_farming.obj	high	farming dbrow and scripts
+obj	22866	plantpot_dragonfruit_sapling	skill_farming	skill_farming.obj	high	farming dbrow and scripts
+obj	22862	plantpot_dragonfruit_seed	skill_farming	skill_farming.obj	high	farming dbrow and scripts
+obj	22864	plantpot_dragonfruit_seed_watered	skill_farming	skill_farming.obj	high	farming dbrow and scripts
+obj	31505	plantpot_ironwood_sapling	skill_farming	skill_farming.obj	high	farming dbrow and scripts
+obj	31492	plantpot_ironwood_seed	skill_farming	skill_farming.obj	high	farming dbrow and scripts
+npc	8369	verzik_initial	minigames/minigame_tob	tob_verzik.npc	high	verzik; script minigame_tob
+obj	31498	plantpot_ironwood_seed_watered	skill_farming	skill_farming.obj	high	farming dbrow and scripts
+obj	5374	plantpot_magic_tree_sapling	skill_farming	skill_farming.obj	high	farming dbrow and scripts
+obj	5362	plantpot_magic_tree_seed	skill_farming	skill_farming.obj	high	farming dbrow and scripts
+obj	5368	plantpot_magic_tree_seed_watered	skill_farming	skill_farming.obj	high	farming dbrow and scripts
+obj	21480	plantpot_mahogany_sapling	skill_farming	skill_farming.obj	high	farming dbrow and scripts
+obj	21471	plantpot_mahogany_seed	skill_farming	skill_farming.obj	high	farming dbrow and scripts
+obj	21475	plantpot_mahogany_seed_watered	skill_farming	skill_farming.obj	high	farming dbrow and scripts
+obj	5372	plantpot_maple_sapling	skill_farming	skill_farming.obj	high	farming dbrow and scripts
+obj	5360	plantpot_maple_seed	skill_farming	skill_farming.obj	high	farming dbrow and scripts
+obj	5366	plantpot_maple_seed_watered	skill_farming	skill_farming.obj	high	farming dbrow and scripts
+obj	5370	plantpot_oak_sapling	skill_farming	skill_farming.obj	high	farming dbrow and scripts
+obj	5498	plantpot_orange_sapling	skill_farming	skill_farming.obj	high	farming dbrow and scripts
+obj	5482	plantpot_orange_seed	skill_farming	skill_farming.obj	high	farming dbrow and scripts
+obj	5490	plantpot_orange_seed_watered	skill_farming	skill_farming.obj	high	farming dbrow and scripts
+obj	5502	plantpot_palm_sapling	skill_farming	skill_farming.obj	high	farming dbrow and scripts
+obj	5486	plantpot_palm_seed	skill_farming	skill_farming.obj	high	farming dbrow and scripts
+obj	5494	plantpot_palm_seed_watered	skill_farming	skill_farming.obj	high	farming dbrow and scripts
+obj	5501	plantpot_papaya_sapling	skill_farming	skill_farming.obj	high	farming dbrow and scripts
+obj	5485	plantpot_papaya_seed	skill_farming	skill_farming.obj	high	farming dbrow and scripts
+obj	5493	plantpot_papaya_seed_watered	skill_farming	skill_farming.obj	high	farming dbrow and scripts
+obj	5500	plantpot_pineapple_sapling	skill_farming	skill_farming.obj	high	farming dbrow and scripts
+obj	5484	plantpot_pineapple_seed	skill_farming	skill_farming.obj	high	farming dbrow and scripts
+obj	5492	plantpot_pineapple_seed_watered	skill_farming	skill_farming.obj	high	farming dbrow and scripts

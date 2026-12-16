@@ -1,7 +1,7 @@
 # Skilling sound — the table, and the plan to make the skills audible
 
 > **Layout note (2026-12-15).** Parts of this page predate the current content layout: every
-> record is now authored whole in one home under `server/scripts/<rev>/<area or feature>/configs/`,
+> record is now authored whole in one home under `scripts/<area or feature>/<rev>/`,
 > named by `pack/<world>/<type>.packsources` (docs/PACK_REVCONFIG.md, "The content layout as it is").
 > Where it names a `configs/<rev>/all.<type>` export, a `*.generated.<type>` layer or a tracked
 > `_unpack`, read the record in its home; a server-only param is a `server_param=` line.
@@ -48,7 +48,7 @@ was dropped skill-by-skill for a reason that is no longer true.
 ## 1. Why it was dropped, and why that reason is dead
 
 The rationale is written down, in the first script that hit it —
-[`skill_prayer/scripts/bury_bone.rs2:26-29`](../OSRS-Content/osrs-content/server/scripts/osrs243/skill_prayer/scripts/bury_bone.rs2#L26-L29):
+[`skill_prayer/osrs243/bury_bone.rs2:26-29`](../OSRS-Content/osrs-content/scripts/skill_prayer/osrs243/bury_bone.rs2#L26-L29):
 
 > `sound_synth` is dropped, because the synth table in this cache is unnamed —
 > every id in `synth.pack` reads `synth_<n>` — so there is no honest symbol to
@@ -75,7 +75,7 @@ edit whose symbol compiles.
 | `synth` symbol type in the compiler | **works** | [`ssc_symbols.c:504`](../src/serverscript/ssc_symbols.c#L504) |
 | loc ambient sound (`soundid=`) | **works, and already playing** | decode [`torirs_location_from_rscache.c:128`](../src/engine/torirs_location_from_rscache.c#L128) → emitter [`world_scenery.u.c:1993`](../src/engine/world_builder/world_scenery.u.c#L1993) → `rs_audio.c` ambient loops |
 | `huntall` / `huntnext` | **works** — so `~sound_area` is portable as 4 lines of content | [`torirs_server_scripts.c:4740`](../src/torirsserver/torirs_server_scripts.c#L4740) |
-| `~sound_area` / `~sound_within_distance` procs | **already ported — and called by nothing** (0 call sites) | [`general/scripts/misc/sound.rs2`](../OSRS-Content/osrs-content/server/scripts/osrs243/general/scripts/misc/sound.rs2) |
+| `~sound_area` / `~sound_within_distance` procs | **already ported — and called by nothing** (0 call sites) | [`general/osrs243/misc/sound.rs2`](../OSRS-Content/osrs-content/scripts/general/osrs243/misc/sound.rs2) |
 | `MIDI_JINGLE` (level-up jingles) | **opcode declared, server-side unimplemented**, and `11_musicjingles.pack` is entirely unnamed (`jingle_0…`) | [`ss_opcode.h:138`](../src/serverscript/ss_opcode.h#L138) |
 
 The only *blocked* row is the last one (§6). The `~sound_area` row is the
@@ -128,7 +128,7 @@ something else.
 
 ## 4. The tables
 
-### 4.1 Mining — `skill_mining/scripts/mining.rs2`
+### 4.1 Mining — `skill_mining/osrs243/mining.rs2`
 
 | sound | id | when | layer | source |
 |---|---|---|---|---|
@@ -144,7 +144,7 @@ LostCity's comments cite a video for the swing/success split
 (`anim(~mining_pickaxe_anim($pickaxe), 0)`) for the swing, and the `get_ore_*`
 labels at `:95`/`:120` for success.
 
-### 4.2 Woodcutting — `skill_woodcutting/scripts/woodcut.rs2`
+### 4.2 Woodcutting — `skill_woodcutting/osrs243/woodcut.rs2`
 
 | sound | id | when | layer | source |
 |---|---|---|---|---|
@@ -370,7 +370,7 @@ barbarian, wilderness courses and shortcuts) unless marked.
 Our tree's agility is the **rooftop** courses, which LostCity (Sept 2004) does
 not have — so the rooftop obstacles take the layer-**W** rows above, matched by
 obstacle kind. 113 `anim(` call sites across
-[`skill_agility/`](../OSRS-Content/osrs-content/server/scripts/osrs243/skill_agility/)
+[`skill_agility/`](../OSRS-Content/osrs-content/scripts/skill_agility/osrs243/)
 is the size of that job.
 
 ### 4.13 Farming — `skill_farming/` *(all layer W — LostCity has no farming)*
@@ -392,14 +392,14 @@ The 2427–2449 block is farming end-to-end, and the names are unusually literal
 | `pick_cactus` | 2448 | cactus | | `slice_watermelon` | 2449 | watermelon |
 
 69 `anim(` sites in
-[`skill_farming/`](../OSRS-Content/osrs-content/server/scripts/osrs243/skill_farming/);
+[`skill_farming/`](../OSRS-Content/osrs-content/scripts/skill_farming/osrs243/);
 the highest-value four are rake / dib / water / pick, which is the whole loop.
 
 ### 4.14 Hunter — `skill_hunter/` *(all layer W)*
 
 The 2616–2654 block is hunter end-to-end, 32 usable names — the richest
 untouched block in the cache, against 83 `anim(` sites in
-[`skill_hunter/`](../OSRS-Content/osrs-content/server/scripts/osrs243/skill_hunter/):
+[`skill_hunter/`](../OSRS-Content/osrs-content/scripts/skill_hunter/osrs243/):
 
 | trap | set | trigger / catch | dismantle |
 |---|---|---|---|
@@ -454,7 +454,7 @@ Slayer has 0 `anim(` sites in our tree — it is assignment/tracking, so its
 sounds are for the *content* the tasks point at, not for `skill_slayer/` itself.
 Lowest priority.
 
-### 4.18 Summoning — `torirs_extras/summoning/`
+### 4.18 Summoning — `skill_summoning/torirs_extras/`
 
 One row, and it is thin: `lore_craft_pouch` (4671) for infusing a pouch at an
 obelisk. Layer **W** by name. Familiar *combat* audio is a different problem
@@ -523,7 +523,7 @@ be violated:
 ### 5.1 Phase 0 — the shared prerequisite (half a day)
 
 **`~sound_area` is already there — start using it.**
-[`general/scripts/misc/sound.rs2`](../OSRS-Content/osrs-content/server/scripts/osrs243/general/scripts/misc/sound.rs2)
+[`general/osrs243/misc/sound.rs2`](../OSRS-Content/osrs-content/scripts/general/osrs243/misc/sound.rs2)
 already carries `[proc,sound_area]`, `[proc,.sound_area]` and
 `[proc,sound_within_distance]`, all built on `huntall`/`huntnext` (implemented
 at [`torirs_server_scripts.c:4740`](../src/torirsserver/torirs_server_scripts.c#L4740)), and

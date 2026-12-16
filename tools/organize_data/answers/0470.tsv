@@ -1,249 +1,249 @@
 type	id	name	home_folder	home_file	confidence	reason
-varp	3464	varp_pvpa_temp_transmit_0	minigames/game_pvparena	configs/pvparena.varp	high	stem pvpa; pvp arena
-varp	3465	varp_pvpa_temp_transmit_1	minigames/game_pvparena	configs/pvparena.varp	high	stem pvpa; pvp arena
-varp	3461	varp_pvprank	minigames/game_pvparena	configs/pvparena.varp	high	stem pvpa; pvp arena
-varp	5851	varp_pvptut_loadouts_0	minigames/minigame_pvptutorial	configs/pvptutorial.varp	high	stem pvptut; declared
-varp	5852	varp_pvptut_loadouts_1	minigames/minigame_pvptutorial	configs/pvptutorial.varp	high	stem pvptut; declared
-varp	5853	varp_pvptut_loadouts_2	minigames/minigame_pvptutorial	configs/pvptutorial.varp	high	stem pvptut; declared
-varp	5854	varp_pvptut_loadouts_3	minigames/minigame_pvptutorial	configs/pvptutorial.varp	high	stem pvptut; declared
-varp	5855	varp_pvptut_loadouts_4	minigames/minigame_pvptutorial	configs/pvptutorial.varp	high	stem pvptut; declared
-varp	5856	varp_pvptut_loadouts_5	minigames/minigame_pvptutorial	configs/pvptutorial.varp	high	stem pvptut; declared
-varp	5857	varp_pvptut_loadouts_6	minigames/minigame_pvptutorial	configs/pvptutorial.varp	high	stem pvptut; declared
-varp	5858	varp_pvptut_loadouts_7	minigames/minigame_pvptutorial	configs/pvptutorial.varp	high	stem pvptut; declared
-varp	5859	varp_pvptut_loadouts_8	minigames/minigame_pvptutorial	configs/pvptutorial.varp	high	stem pvptut; declared
-varp	5860	varp_pvptut_loadouts_9	minigames/minigame_pvptutorial	configs/pvptutorial.varp	high	stem pvptut; declared
-varp	5861	varp_pvptut_loadouts_10	minigames/minigame_pvptutorial	configs/pvptutorial.varp	high	stem pvptut; declared
-varp	5862	varp_pvptut_loadouts_11	minigames/minigame_pvptutorial	configs/pvptutorial.varp	high	stem pvptut; declared
-varp	5863	varp_pvptut_loadouts_12	minigames/minigame_pvptutorial	configs/pvptutorial.varp	high	stem pvptut; declared
-varp	5864	varp_pvptut_loadouts_13	minigames/minigame_pvptutorial	configs/pvptutorial.varp	high	stem pvptut; declared
-varp	5865	varp_pvptut_loadouts_14	minigames/minigame_pvptutorial	configs/pvptutorial.varp	high	stem pvptut; declared
-varp	5866	varp_pvptut_loadouts_15	minigames/minigame_pvptutorial	configs/pvptutorial.varp	high	stem pvptut; declared
-varp	5867	varp_pvptut_loadouts_16	minigames/minigame_pvptutorial	configs/pvptutorial.varp	high	stem pvptut; declared
-varp	5868	varp_pvptut_loadouts_17	minigames/minigame_pvptutorial	configs/pvptutorial.varp	high	stem pvptut; declared
-varp	5869	varp_pvptut_loadouts_18	minigames/minigame_pvptutorial	configs/pvptutorial.varp	high	stem pvptut; declared
-varp	5870	varp_pvptut_loadouts_19	minigames/minigame_pvptutorial	configs/pvptutorial.varp	high	stem pvptut; declared
-varp	5871	varp_pvptut_loadouts_20	minigames/minigame_pvptutorial	configs/pvptutorial.varp	high	stem pvptut; declared
-varp	5872	varp_pvptut_loadouts_21	minigames/minigame_pvptutorial	configs/pvptutorial.varp	high	stem pvptut; declared
-varp	5873	varp_pvptut_loadouts_22	minigames/minigame_pvptutorial	configs/pvptutorial.varp	high	stem pvptut; declared
-varp	5874	varp_pvptut_loadouts_23	minigames/minigame_pvptutorial	configs/pvptutorial.varp	high	stem pvptut; declared
-varp	5875	varp_pvptut_loadouts_24	minigames/minigame_pvptutorial	configs/pvptutorial.varp	high	stem pvptut; declared
-varp	5876	varp_pvptut_loadouts_25	minigames/minigame_pvptutorial	configs/pvptutorial.varp	high	stem pvptut; declared
-varp	5877	varp_pvptut_loadouts_26	minigames/minigame_pvptutorial	configs/pvptutorial.varp	high	stem pvptut; declared
-varp	5878	varp_pvptut_loadouts_27	minigames/minigame_pvptutorial	configs/pvptutorial.varp	high	stem pvptut; declared
-varp	5879	varp_pvptut_loadouts_28	minigames/minigame_pvptutorial	configs/pvptutorial.varp	high	stem pvptut; declared
-varp	5880	varp_pvptut_loadouts_29	minigames/minigame_pvptutorial	configs/pvptutorial.varp	high	stem pvptut; declared
-varp	5885	varp_pvptut_tutorials_highest_score_perm	minigames/minigame_pvptutorial	configs/pvptutorial.varp	high	stem pvptut; declared
-varp	5886	varp_pvptut_tutorials_highest_score_perm_2	minigames/minigame_pvptutorial	configs/pvptutorial.varp	high	stem pvptut; declared
-varp	5887	varp_pvptut_tutorials_highest_score_perm_boss	minigames/minigame_pvptutorial	configs/pvptutorial.varp	high	stem pvptut; declared
-varp	5888	varp_pvptut_tutorials_score_1	minigames/minigame_pvptutorial	configs/pvptutorial.varp	high	stem pvptut; declared
-varp	5889	varp_pvptut_tutorials_score_2	minigames/minigame_pvptutorial	configs/pvptutorial.varp	high	stem pvptut; declared
-varp	5890	varp_pvptut_tutorials_score_3	minigames/minigame_pvptutorial	configs/pvptutorial.varp	high	stem pvptut; declared
-varp	5881	varp_pvptut_tutorials_varp1	minigames/minigame_pvptutorial	configs/pvptutorial.varp	high	stem pvptut; declared
-varp	5882	varp_pvptut_tutorials_varp2	minigames/minigame_pvptutorial	configs/pvptutorial.varp	high	stem pvptut; declared
-varp	3408	varp_questlist	interface_questjournal	configs/questjournal.varp	high	quest list options
-varp	6265	varp_raeun_player_chained	sailing	configs/sailing.varp	medium	Raeun sailor npcs
-varp	6253	varp_rag_quest_2_primary	quests/quest_ragandboneman	configs/ragandboneman.varp	medium	stem rag_quest
-varp	6254	varp_rag_quest_3_primary	quests/quest_ragandboneman	configs/ragandboneman.varp	medium	stem rag_quest
-varp	6255	varp_rag_quest_3_secondary	quests/quest_ragandboneman	configs/ragandboneman.varp	medium	stem rag_quest
-varp	4609	varp_raids_playerscore	minigames/minigame_cox	configs/cox.varp	high	stem raids; Chambers of Xeric
-varp	1430	varp_raids_temp_transmit1	minigames/minigame_cox	configs/cox.varp	high	stem raids; Chambers of Xeric
-varp	1431	varp_raids_temp_transmit2	minigames/minigame_cox	configs/cox.varp	high	stem raids; Chambers of Xeric
-varp	1432	varp_raids_temp_transmit3	minigames/minigame_cox	configs/cox.varp	high	stem raids; Chambers of Xeric
-varp	3062	varp_raids_temp_transmit4	minigames/minigame_cox	configs/cox.varp	high	stem raids; Chambers of Xeric
-varp	4078	varp_rat_boss_player_eat_from_food_pile	bosses/boss_giantmole	configs/giantmole.varp	medium	varbits giant_mole
-varp	3394	varp_rcu_pouch_degradation_0	skill_runecraft	configs/runecraft.varp	medium	rune pouch degradation
+varp	3464	varp_pvpa_temp_transmit_0	minigames/game_pvparena	pvparena.varp	high	stem pvpa; pvp arena
+varp	3465	varp_pvpa_temp_transmit_1	minigames/game_pvparena	pvparena.varp	high	stem pvpa; pvp arena
+varp	3461	varp_pvprank	minigames/game_pvparena	pvparena.varp	high	stem pvpa; pvp arena
+varp	5851	varp_pvptut_loadouts_0	minigames/minigame_pvptutorial	pvptutorial.varp	high	stem pvptut; declared
+varp	5852	varp_pvptut_loadouts_1	minigames/minigame_pvptutorial	pvptutorial.varp	high	stem pvptut; declared
+varp	5853	varp_pvptut_loadouts_2	minigames/minigame_pvptutorial	pvptutorial.varp	high	stem pvptut; declared
+varp	5854	varp_pvptut_loadouts_3	minigames/minigame_pvptutorial	pvptutorial.varp	high	stem pvptut; declared
+varp	5855	varp_pvptut_loadouts_4	minigames/minigame_pvptutorial	pvptutorial.varp	high	stem pvptut; declared
+varp	5856	varp_pvptut_loadouts_5	minigames/minigame_pvptutorial	pvptutorial.varp	high	stem pvptut; declared
+varp	5857	varp_pvptut_loadouts_6	minigames/minigame_pvptutorial	pvptutorial.varp	high	stem pvptut; declared
+varp	5858	varp_pvptut_loadouts_7	minigames/minigame_pvptutorial	pvptutorial.varp	high	stem pvptut; declared
+varp	5859	varp_pvptut_loadouts_8	minigames/minigame_pvptutorial	pvptutorial.varp	high	stem pvptut; declared
+varp	5860	varp_pvptut_loadouts_9	minigames/minigame_pvptutorial	pvptutorial.varp	high	stem pvptut; declared
+varp	5861	varp_pvptut_loadouts_10	minigames/minigame_pvptutorial	pvptutorial.varp	high	stem pvptut; declared
+varp	5862	varp_pvptut_loadouts_11	minigames/minigame_pvptutorial	pvptutorial.varp	high	stem pvptut; declared
+varp	5863	varp_pvptut_loadouts_12	minigames/minigame_pvptutorial	pvptutorial.varp	high	stem pvptut; declared
+varp	5864	varp_pvptut_loadouts_13	minigames/minigame_pvptutorial	pvptutorial.varp	high	stem pvptut; declared
+varp	5865	varp_pvptut_loadouts_14	minigames/minigame_pvptutorial	pvptutorial.varp	high	stem pvptut; declared
+varp	5866	varp_pvptut_loadouts_15	minigames/minigame_pvptutorial	pvptutorial.varp	high	stem pvptut; declared
+varp	5867	varp_pvptut_loadouts_16	minigames/minigame_pvptutorial	pvptutorial.varp	high	stem pvptut; declared
+varp	5868	varp_pvptut_loadouts_17	minigames/minigame_pvptutorial	pvptutorial.varp	high	stem pvptut; declared
+varp	5869	varp_pvptut_loadouts_18	minigames/minigame_pvptutorial	pvptutorial.varp	high	stem pvptut; declared
+varp	5870	varp_pvptut_loadouts_19	minigames/minigame_pvptutorial	pvptutorial.varp	high	stem pvptut; declared
+varp	5871	varp_pvptut_loadouts_20	minigames/minigame_pvptutorial	pvptutorial.varp	high	stem pvptut; declared
+varp	5872	varp_pvptut_loadouts_21	minigames/minigame_pvptutorial	pvptutorial.varp	high	stem pvptut; declared
+varp	5873	varp_pvptut_loadouts_22	minigames/minigame_pvptutorial	pvptutorial.varp	high	stem pvptut; declared
+varp	5874	varp_pvptut_loadouts_23	minigames/minigame_pvptutorial	pvptutorial.varp	high	stem pvptut; declared
+varp	5875	varp_pvptut_loadouts_24	minigames/minigame_pvptutorial	pvptutorial.varp	high	stem pvptut; declared
+varp	5876	varp_pvptut_loadouts_25	minigames/minigame_pvptutorial	pvptutorial.varp	high	stem pvptut; declared
+varp	5877	varp_pvptut_loadouts_26	minigames/minigame_pvptutorial	pvptutorial.varp	high	stem pvptut; declared
+varp	5878	varp_pvptut_loadouts_27	minigames/minigame_pvptutorial	pvptutorial.varp	high	stem pvptut; declared
+varp	5879	varp_pvptut_loadouts_28	minigames/minigame_pvptutorial	pvptutorial.varp	high	stem pvptut; declared
+varp	5880	varp_pvptut_loadouts_29	minigames/minigame_pvptutorial	pvptutorial.varp	high	stem pvptut; declared
+varp	5885	varp_pvptut_tutorials_highest_score_perm	minigames/minigame_pvptutorial	pvptutorial.varp	high	stem pvptut; declared
+varp	5886	varp_pvptut_tutorials_highest_score_perm_2	minigames/minigame_pvptutorial	pvptutorial.varp	high	stem pvptut; declared
+varp	5887	varp_pvptut_tutorials_highest_score_perm_boss	minigames/minigame_pvptutorial	pvptutorial.varp	high	stem pvptut; declared
+varp	5888	varp_pvptut_tutorials_score_1	minigames/minigame_pvptutorial	pvptutorial.varp	high	stem pvptut; declared
+varp	5889	varp_pvptut_tutorials_score_2	minigames/minigame_pvptutorial	pvptutorial.varp	high	stem pvptut; declared
+varp	5890	varp_pvptut_tutorials_score_3	minigames/minigame_pvptutorial	pvptutorial.varp	high	stem pvptut; declared
+varp	5881	varp_pvptut_tutorials_varp1	minigames/minigame_pvptutorial	pvptutorial.varp	high	stem pvptut; declared
+varp	5882	varp_pvptut_tutorials_varp2	minigames/minigame_pvptutorial	pvptutorial.varp	high	stem pvptut; declared
+varp	3408	varp_questlist	interface_questjournal	questjournal.varp	high	quest list options
+varp	6265	varp_raeun_player_chained	sailing	sailing.varp	medium	Raeun sailor npcs
+varp	6253	varp_rag_quest_2_primary	quests/quest_ragandboneman	ragandboneman.varp	medium	stem rag_quest
+varp	6254	varp_rag_quest_3_primary	quests/quest_ragandboneman	ragandboneman.varp	medium	stem rag_quest
+varp	6255	varp_rag_quest_3_secondary	quests/quest_ragandboneman	ragandboneman.varp	medium	stem rag_quest
+varp	4609	varp_raids_playerscore	minigames/minigame_cox	cox.varp	high	stem raids; Chambers of Xeric
+varp	1430	varp_raids_temp_transmit1	minigames/minigame_cox	cox.varp	high	stem raids; Chambers of Xeric
+varp	1431	varp_raids_temp_transmit2	minigames/minigame_cox	cox.varp	high	stem raids; Chambers of Xeric
+varp	1432	varp_raids_temp_transmit3	minigames/minigame_cox	cox.varp	high	stem raids; Chambers of Xeric
+varp	3062	varp_raids_temp_transmit4	minigames/minigame_cox	cox.varp	high	stem raids; Chambers of Xeric
+varp	4078	varp_rat_boss_player_eat_from_food_pile	bosses/boss_giantmole	giantmole.varp	medium	varbits giant_mole
+varp	3394	varp_rcu_pouch_degradation_0	skill_runecraft	runecraft.varp	medium	rune pouch degradation
 varp	5581	varp_resurrection_cosmetic_toggles	stay	-	medium	resurrection cosmetics; no folder
-varp	3346	varp_revenant_general	minigames/minigame_revcaves	configs/revcaves.varp	high	stem revenant
-varp	597	varp_rimmington_extras_var	areas/rimmington	configs/rimmington.varp	high	stem rimmington
-varp	493	varp_roguesden_puzzle	minigames/minigame_roguesden	configs/roguesden.varp	high	stem roguesden; declared
-varp	6270	varp_rooftop_general	skill_agility	configs/agility.varp	high	rooftop agility
-varp	402	varp_roving_elves_quest	quests/quest_rovingelves	configs/rovingelves.varp	medium	stem roving_elves
-varp	735	varp_royal_armod_uid	quests/quest_royaltrouble	configs/royaltrouble.varp	medium	stem royal; Royal Trouble cast
-varp	736	varp_royal_beigarth_uid	quests/quest_royaltrouble	configs/royaltrouble.varp	medium	stem royal; Royal Trouble cast
-varp	737	varp_royal_reinn_uid	quests/quest_royaltrouble	configs/royaltrouble.varp	medium	stem royal; Royal Trouble cast
-varp	733	varp_royal_signy_uid	quests/quest_royaltrouble	configs/royaltrouble.varp	medium	stem royal; Royal Trouble cast
-varp	4097	varp_rune_pouch_m	interface_loottools	configs/loottools.varp	medium	rune pouch loadouts; loot tool
-varp	4017	varp_rune_pouch_d	interface_loottools	configs/loottools.varp	medium	rune pouch loadouts; loot tool
-varp	4095	varp_rune_pouch_k	interface_loottools	configs/loottools.varp	medium	rune pouch loadouts; loot tool
-varp	4096	varp_rune_pouch_l	interface_loottools	configs/loottools.varp	medium	rune pouch loadouts; loot tool
-varp	4857	varp_rune_pouch_loadout_1	interface_loottools	configs/loottools.varp	medium	rune pouch loadouts; loot tool
-varp	4858	varp_rune_pouch_loadout_2	interface_loottools	configs/loottools.varp	medium	rune pouch loadouts; loot tool
-varp	4859	varp_rune_pouch_loadout_3	interface_loottools	configs/loottools.varp	medium	rune pouch loadouts; loot tool
-varp	4860	varp_rune_pouch_loadout_4	interface_loottools	configs/loottools.varp	medium	rune pouch loadouts; loot tool
-varp	4861	varp_rune_pouch_loadout_5	interface_loottools	configs/loottools.varp	medium	rune pouch loadouts; loot tool
-varp	4862	varp_rune_pouch_loadout_6	interface_loottools	configs/loottools.varp	medium	rune pouch loadouts; loot tool
-varp	4863	varp_rune_pouch_loadout_7	interface_loottools	configs/loottools.varp	medium	rune pouch loadouts; loot tool
-varp	4864	varp_rune_pouch_loadout_8	interface_loottools	configs/loottools.varp	medium	rune pouch loadouts; loot tool
-varp	4865	varp_rune_pouch_loadout_9	interface_loottools	configs/loottools.varp	medium	rune pouch loadouts; loot tool
-varp	4866	varp_rune_pouch_loadout_10	interface_loottools	configs/loottools.varp	medium	rune pouch loadouts; loot tool
-varp	4867	varp_rune_pouch_loadout_11	interface_loottools	configs/loottools.varp	medium	rune pouch loadouts; loot tool
-varp	4868	varp_rune_pouch_loadout_12	interface_loottools	configs/loottools.varp	medium	rune pouch loadouts; loot tool
-varp	4869	varp_rune_pouch_loadout_13	interface_loottools	configs/loottools.varp	medium	rune pouch loadouts; loot tool
-varp	4870	varp_rune_pouch_loadout_14	interface_loottools	configs/loottools.varp	medium	rune pouch loadouts; loot tool
-varp	4871	varp_rune_pouch_loadout_15	interface_loottools	configs/loottools.varp	medium	rune pouch loadouts; loot tool
-varp	4872	varp_rune_pouch_loadout_16	interface_loottools	configs/loottools.varp	medium	rune pouch loadouts; loot tool
-varp	4873	varp_rune_pouch_loadout_name_0	interface_loottools	configs/loottools.varp	medium	rune pouch loadouts; loot tool
-varp	4874	varp_rune_pouch_loadout_name_1	interface_loottools	configs/loottools.varp	medium	rune pouch loadouts; loot tool
-varp	4875	varp_rune_pouch_loadout_name_2	interface_loottools	configs/loottools.varp	medium	rune pouch loadouts; loot tool
-varp	5069	varp_sailing_boat_1_customisation_extra_data_1	sailing	configs/boat_selection.varp	high	stem sailing_boat
-varp	5070	varp_sailing_boat_1_customisation_extra_data_2	sailing	configs/boat_selection.varp	high	stem sailing_boat
-varp	5071	varp_sailing_boat_1_customisation_extra_data_3	sailing	configs/boat_selection.varp	high	stem sailing_boat
-varp	5464	varp_sailing_boat_1_customisation_extra_data_4	sailing	configs/boat_selection.varp	high	stem sailing_boat
-varp	5078	varp_sailing_boat_2_customisation_extra_data_1	sailing	configs/boat_selection.varp	high	stem sailing_boat
-varp	5079	varp_sailing_boat_2_customisation_extra_data_2	sailing	configs/boat_selection.varp	high	stem sailing_boat
-varp	5080	varp_sailing_boat_2_customisation_extra_data_3	sailing	configs/boat_selection.varp	high	stem sailing_boat
-varp	5466	varp_sailing_boat_2_customisation_extra_data_4	sailing	configs/boat_selection.varp	high	stem sailing_boat
-varp	5087	varp_sailing_boat_3_customisation_extra_data_1	sailing	configs/boat_selection.varp	high	stem sailing_boat
-varp	5088	varp_sailing_boat_3_customisation_extra_data_2	sailing	configs/boat_selection.varp	high	stem sailing_boat
-varp	5089	varp_sailing_boat_3_customisation_extra_data_3	sailing	configs/boat_selection.varp	high	stem sailing_boat
-varp	5468	varp_sailing_boat_3_customisation_extra_data_4	sailing	configs/boat_selection.varp	high	stem sailing_boat
-varp	5096	varp_sailing_boat_4_customisation_extra_data_1	sailing	configs/boat_selection.varp	high	stem sailing_boat
-varp	5097	varp_sailing_boat_4_customisation_extra_data_2	sailing	configs/boat_selection.varp	high	stem sailing_boat
-varp	5098	varp_sailing_boat_4_customisation_extra_data_3	sailing	configs/boat_selection.varp	high	stem sailing_boat
-varp	5470	varp_sailing_boat_4_customisation_extra_data_4	sailing	configs/boat_selection.varp	high	stem sailing_boat
-varp	5105	varp_sailing_boat_5_customisation_extra_data_1	sailing	configs/boat_selection.varp	high	stem sailing_boat
-varp	5106	varp_sailing_boat_5_customisation_extra_data_2	sailing	configs/boat_selection.varp	high	stem sailing_boat
-varp	5107	varp_sailing_boat_5_customisation_extra_data_3	sailing	configs/boat_selection.varp	high	stem sailing_boat
-varp	5472	varp_sailing_boat_5_customisation_extra_data_4	sailing	configs/boat_selection.varp	high	stem sailing_boat
-varp	5109	varp_sailing_boat_slot_ids	sailing	configs/boat_selection.varp	high	stem sailing_boat
-varp	4989	varp_sailing_bt_general_perm	sailing	configs/sailing.varp	high	stem sailing
-varp	4988	varp_sailing_bt_general_temp	sailing	configs/sailing.varp	high	stem sailing
-varp	4990	varp_sailing_bt_objectives	sailing	configs/sailing.varp	high	stem sailing
-varp	4991	varp_sailing_bt_objectives2	sailing	configs/sailing.varp	high	stem sailing
-varp	4992	varp_sailing_bt_objectives3	sailing	configs/sailing.varp	high	stem sailing
-varp	4993	varp_sailing_bt_performance_1	sailing	configs/sailing.varp	high	stem sailing
-varp	4994	varp_sailing_bt_performance_2	sailing	configs/sailing.varp	high	stem sailing
-varp	4995	varp_sailing_bt_performance_3	sailing	configs/sailing.varp	high	stem sailing
-varp	4996	varp_sailing_bt_performance_4	sailing	configs/sailing.varp	high	stem sailing
-varp	4997	varp_sailing_bt_performance_5	sailing	configs/sailing.varp	high	stem sailing
-varp	4985	varp_sailing_bt_trial_data_if	sailing	configs/sailing.varp	high	stem sailing
-varp	5010	varp_sailing_chance_encounters_clam	sailing	configs/sailing.varp	high	stem sailing
-varp	5035	varp_sailing_charting	sailing	configs/sailing.varp	high	stem sailing
-varp	5028	varp_sailing_charting_sea_completion_0	sailing	configs/sailing.varp	high	stem sailing
-varp	5030	varp_sailing_charting_sea_completion_1	sailing	configs/sailing.varp	high	stem sailing
-varp	5032	varp_sailing_charting_sea_completion_2	sailing	configs/sailing.varp	high	stem sailing
-varp	5029	varp_sailing_charting_sea_ever_complete_0	sailing	configs/sailing.varp	high	stem sailing
-varp	5031	varp_sailing_charting_sea_ever_complete_1	sailing	configs/sailing.varp	high	stem sailing
-varp	5033	varp_sailing_charting_sea_ever_complete_2	sailing	configs/sailing.varp	high	stem sailing
-varp	5034	varp_sailing_charting_sea_xp_owed_0	sailing	configs/sailing.varp	high	stem sailing
-varp	5042	varp_sailing_combat_facility_in_use	sailing	configs/sailing_cannon_panel.varp	medium	sailing combat facility
-varp	5040	varp_sailing_combat_perm_transmit_no_protect	sailing	configs/sailing.varp	high	stem sailing
-varp	5174	varp_sailing_crew_held_cargo_0	sailing	configs/sailing.varp	high	stem sailing
-varp	5175	varp_sailing_crew_held_cargo_1	sailing	configs/sailing.varp	high	stem sailing
-varp	5176	varp_sailing_crew_held_cargo_2	sailing	configs/sailing.varp	high	stem sailing
-varp	5177	varp_sailing_crew_held_cargo_3	sailing	configs/sailing.varp	high	stem sailing
-varp	5178	varp_sailing_crew_held_cargo_4	sailing	configs/sailing.varp	high	stem sailing
-varp	5179	varp_sailing_crew_held_cargo_boat_inv	sailing	configs/sailing.varp	high	stem sailing
-varp	5180	varp_sailing_crew_other	sailing	configs/sailing.varp	high	stem sailing
-varp	5171	varp_sailing_crew_temp_1	sailing	configs/sailing.varp	high	stem sailing
-varp	5168	varp_sailing_crew_visibility_1	sailing	configs/sailing.varp	high	stem sailing
-varp	5062	varp_sailing_last_dock	sailing	configs/sailing.varp	high	stem sailing
-varp	5208	varp_sailing_shipwreck_rareitems	sailing	configs/sailing.varp	high	stem sailing
-varp	5187	varp_sailing_shipyard_data	sailing	configs/sailing.varp	high	stem sailing
-varp	5562	varp_sailing_sidepanel_facility_orders_f	sailing	configs/sailing_interfaces.varp	high	stem sailing sidepanel
-varp	5569	varp_sailing_sidepanel_facility_orders_m	sailing	configs/sailing_interfaces.varp	high	stem sailing sidepanel
-varp	5557	varp_sailing_sidepanel_facility_orders_a	sailing	configs/sailing_interfaces.varp	high	stem sailing sidepanel
-varp	5558	varp_sailing_sidepanel_facility_orders_b	sailing	configs/sailing_interfaces.varp	high	stem sailing sidepanel
-varp	5559	varp_sailing_sidepanel_facility_orders_c	sailing	configs/sailing_interfaces.varp	high	stem sailing sidepanel
-varp	5560	varp_sailing_sidepanel_facility_orders_d	sailing	configs/sailing_interfaces.varp	high	stem sailing sidepanel
-varp	5561	varp_sailing_sidepanel_facility_orders_e	sailing	configs/sailing_interfaces.varp	high	stem sailing sidepanel
-varp	5563	varp_sailing_sidepanel_facility_orders_g	sailing	configs/sailing_interfaces.varp	high	stem sailing sidepanel
-varp	5564	varp_sailing_sidepanel_facility_orders_h	sailing	configs/sailing_interfaces.varp	high	stem sailing sidepanel
-varp	5565	varp_sailing_sidepanel_facility_orders_i	sailing	configs/sailing_interfaces.varp	high	stem sailing sidepanel
-varp	5566	varp_sailing_sidepanel_facility_orders_j	sailing	configs/sailing_interfaces.varp	high	stem sailing sidepanel
-varp	5567	varp_sailing_sidepanel_facility_orders_k	sailing	configs/sailing_interfaces.varp	high	stem sailing sidepanel
-varp	5568	varp_sailing_sidepanel_facility_orders_l	sailing	configs/sailing_interfaces.varp	high	stem sailing sidepanel
-varp	5573	varp_sailing_sidepanel_facility_states_11	sailing	configs/sailing_interfaces.varp	high	stem sailing sidepanel
-varp	5574	varp_sailing_sidepanel_facility_states_12	sailing	configs/sailing_interfaces.varp	high	stem sailing sidepanel
-varp	5058	varp_sailing_temp_transmit_no_protect_3	sailing	configs/sailing.varp	high	stem sailing
-varp	5644	varp_sangvesti_general	areas/area_vampyrium	configs/vampyrium.varp	medium	sangvesti instance in Vampyrium
-varp	5645	varp_sangvesti_general_2	areas/area_vampyrium	configs/vampyrium.varp	medium	sangvesti instance in Vampyrium
-varp	5668	varp_sangvesti_general_3	areas/area_vampyrium	configs/vampyrium.varp	medium	sangvesti instance in Vampyrium
-varp	5670	varp_sangvesti_player_last_death_pos	areas/area_vampyrium	configs/vampyrium.varp	medium	sangvesti instance in Vampyrium
-varp	5669	varp_sangvesti_player_pos	areas/area_vampyrium	configs/vampyrium.varp	medium	sangvesti instance in Vampyrium
-varp	4000	varp_scar_essencemine_general	skill_mining	configs/mining.varp	medium	scar essence mine
-varp	4730	varp_scroll_case_track	minigames/game_trail	configs/trail.varp	medium	scroll case clue tracking
-varp	2196	varp_seed_vault_favourites1	interface_farming	configs/seed_vault.varp	medium	seed vault interface
-varp	2197	varp_seed_vault_favourites2	interface_farming	configs/seed_vault.varp	medium	seed vault interface
-varp	2194	varp_seed_vault_temp	interface_farming	configs/seed_vault.varp	medium	seed vault interface
-varp	2856	varp_settings_varp_1	interface_settings_side	configs/settings_side.varp	high	stem settings; real
-varp	3074	varp_settings_varp_2	interface_settings_side	configs/settings_side.varp	high	stem settings; real
-varp	3189	varp_settings_varp_4	interface_settings_side	configs/settings_side.varp	high	stem settings; real
-varp	3072	varp_shayzien_general_1	areas/area_shayzien	configs/shayzien.varp	medium	stem shayzien; mixed varbits
-varp	5228	varp_sigil_state_1	minigames/minigame_deadman	configs/deadman.varp	medium	deadman sigils
-varp	5229	varp_sigil_toggle_1	minigames/minigame_deadman	configs/deadman.varp	medium	deadman sigils
-varp	965	varp_skill_guide_v2	interface_skill_guide	configs/skill_guide.varp	high	levelup list varbits; skill guide
-varp	858	varp_skill_int1	quests/quest_dragonslayer2	configs/dragonslayer2.varp	medium	varbits ds2 map
-varp	859	varp_skill_int2	quests/quest_dragonslayer2	configs/dragonslayer2.varp	medium	varbits ds2 map
-varp	860	varp_skill_obj1	quests/quest_dragonslayer2	configs/dragonslayer2.varp	medium	varbits ds2 map
-varp	861	varp_skill_obj2	quests/quest_dragonslayer2	configs/dragonslayer2.varp	medium	varbits ds2 map
-varp	1312	varp_skillcape_perks	general	configs/skillcape.varp	medium	skillcape perks shared
-varp	5725	varp_skillpet_runecrafting_tracking	skill_runecraft	configs/runecraft.varp	high	runecrafting skill pet
-varp	5529	varp_slayer_league_relic_culling_spree	minigames/minigame_leagues	configs/leagues.varp	medium	league relic culling spree
-varp	5722	varp_slayer_misc_perm	skill_slayer	configs/slayer.varp	high	stem slayer
-varp	5723	varp_slayer_misc_perm_2	skill_slayer	configs/slayer.varp	high	stem slayer
-varp	5724	varp_slayer_misc_perm_3	skill_slayer	configs/slayer.varp	high	stem slayer
-varp	5719	varp_slayer_modifiers	skill_slayer	configs/slayer.varp	high	stem slayer
-varp	3113	varp_slayer_stored_varp	skill_slayer	configs/slayer.varp	high	stem slayer
+varp	3346	varp_revenant_general	minigames/minigame_revcaves	revcaves.varp	high	stem revenant
+varp	597	varp_rimmington_extras_var	areas/rimmington	rimmington.varp	high	stem rimmington
+varp	493	varp_roguesden_puzzle	minigames/minigame_roguesden	roguesden.varp	high	stem roguesden; declared
+varp	6270	varp_rooftop_general	skill_agility	agility.varp	high	rooftop agility
+varp	402	varp_roving_elves_quest	quests/quest_rovingelves	rovingelves.varp	medium	stem roving_elves
+varp	735	varp_royal_armod_uid	quests/quest_royaltrouble	royaltrouble.varp	medium	stem royal; Royal Trouble cast
+varp	736	varp_royal_beigarth_uid	quests/quest_royaltrouble	royaltrouble.varp	medium	stem royal; Royal Trouble cast
+varp	737	varp_royal_reinn_uid	quests/quest_royaltrouble	royaltrouble.varp	medium	stem royal; Royal Trouble cast
+varp	733	varp_royal_signy_uid	quests/quest_royaltrouble	royaltrouble.varp	medium	stem royal; Royal Trouble cast
+varp	4097	varp_rune_pouch_m	interface_loottools	loottools.varp	medium	rune pouch loadouts; loot tool
+varp	4017	varp_rune_pouch_d	interface_loottools	loottools.varp	medium	rune pouch loadouts; loot tool
+varp	4095	varp_rune_pouch_k	interface_loottools	loottools.varp	medium	rune pouch loadouts; loot tool
+varp	4096	varp_rune_pouch_l	interface_loottools	loottools.varp	medium	rune pouch loadouts; loot tool
+varp	4857	varp_rune_pouch_loadout_1	interface_loottools	loottools.varp	medium	rune pouch loadouts; loot tool
+varp	4858	varp_rune_pouch_loadout_2	interface_loottools	loottools.varp	medium	rune pouch loadouts; loot tool
+varp	4859	varp_rune_pouch_loadout_3	interface_loottools	loottools.varp	medium	rune pouch loadouts; loot tool
+varp	4860	varp_rune_pouch_loadout_4	interface_loottools	loottools.varp	medium	rune pouch loadouts; loot tool
+varp	4861	varp_rune_pouch_loadout_5	interface_loottools	loottools.varp	medium	rune pouch loadouts; loot tool
+varp	4862	varp_rune_pouch_loadout_6	interface_loottools	loottools.varp	medium	rune pouch loadouts; loot tool
+varp	4863	varp_rune_pouch_loadout_7	interface_loottools	loottools.varp	medium	rune pouch loadouts; loot tool
+varp	4864	varp_rune_pouch_loadout_8	interface_loottools	loottools.varp	medium	rune pouch loadouts; loot tool
+varp	4865	varp_rune_pouch_loadout_9	interface_loottools	loottools.varp	medium	rune pouch loadouts; loot tool
+varp	4866	varp_rune_pouch_loadout_10	interface_loottools	loottools.varp	medium	rune pouch loadouts; loot tool
+varp	4867	varp_rune_pouch_loadout_11	interface_loottools	loottools.varp	medium	rune pouch loadouts; loot tool
+varp	4868	varp_rune_pouch_loadout_12	interface_loottools	loottools.varp	medium	rune pouch loadouts; loot tool
+varp	4869	varp_rune_pouch_loadout_13	interface_loottools	loottools.varp	medium	rune pouch loadouts; loot tool
+varp	4870	varp_rune_pouch_loadout_14	interface_loottools	loottools.varp	medium	rune pouch loadouts; loot tool
+varp	4871	varp_rune_pouch_loadout_15	interface_loottools	loottools.varp	medium	rune pouch loadouts; loot tool
+varp	4872	varp_rune_pouch_loadout_16	interface_loottools	loottools.varp	medium	rune pouch loadouts; loot tool
+varp	4873	varp_rune_pouch_loadout_name_0	interface_loottools	loottools.varp	medium	rune pouch loadouts; loot tool
+varp	4874	varp_rune_pouch_loadout_name_1	interface_loottools	loottools.varp	medium	rune pouch loadouts; loot tool
+varp	4875	varp_rune_pouch_loadout_name_2	interface_loottools	loottools.varp	medium	rune pouch loadouts; loot tool
+varp	5069	varp_sailing_boat_1_customisation_extra_data_1	sailing	boat_selection.varp	high	stem sailing_boat
+varp	5070	varp_sailing_boat_1_customisation_extra_data_2	sailing	boat_selection.varp	high	stem sailing_boat
+varp	5071	varp_sailing_boat_1_customisation_extra_data_3	sailing	boat_selection.varp	high	stem sailing_boat
+varp	5464	varp_sailing_boat_1_customisation_extra_data_4	sailing	boat_selection.varp	high	stem sailing_boat
+varp	5078	varp_sailing_boat_2_customisation_extra_data_1	sailing	boat_selection.varp	high	stem sailing_boat
+varp	5079	varp_sailing_boat_2_customisation_extra_data_2	sailing	boat_selection.varp	high	stem sailing_boat
+varp	5080	varp_sailing_boat_2_customisation_extra_data_3	sailing	boat_selection.varp	high	stem sailing_boat
+varp	5466	varp_sailing_boat_2_customisation_extra_data_4	sailing	boat_selection.varp	high	stem sailing_boat
+varp	5087	varp_sailing_boat_3_customisation_extra_data_1	sailing	boat_selection.varp	high	stem sailing_boat
+varp	5088	varp_sailing_boat_3_customisation_extra_data_2	sailing	boat_selection.varp	high	stem sailing_boat
+varp	5089	varp_sailing_boat_3_customisation_extra_data_3	sailing	boat_selection.varp	high	stem sailing_boat
+varp	5468	varp_sailing_boat_3_customisation_extra_data_4	sailing	boat_selection.varp	high	stem sailing_boat
+varp	5096	varp_sailing_boat_4_customisation_extra_data_1	sailing	boat_selection.varp	high	stem sailing_boat
+varp	5097	varp_sailing_boat_4_customisation_extra_data_2	sailing	boat_selection.varp	high	stem sailing_boat
+varp	5098	varp_sailing_boat_4_customisation_extra_data_3	sailing	boat_selection.varp	high	stem sailing_boat
+varp	5470	varp_sailing_boat_4_customisation_extra_data_4	sailing	boat_selection.varp	high	stem sailing_boat
+varp	5105	varp_sailing_boat_5_customisation_extra_data_1	sailing	boat_selection.varp	high	stem sailing_boat
+varp	5106	varp_sailing_boat_5_customisation_extra_data_2	sailing	boat_selection.varp	high	stem sailing_boat
+varp	5107	varp_sailing_boat_5_customisation_extra_data_3	sailing	boat_selection.varp	high	stem sailing_boat
+varp	5472	varp_sailing_boat_5_customisation_extra_data_4	sailing	boat_selection.varp	high	stem sailing_boat
+varp	5109	varp_sailing_boat_slot_ids	sailing	boat_selection.varp	high	stem sailing_boat
+varp	4989	varp_sailing_bt_general_perm	sailing	sailing.varp	high	stem sailing
+varp	4988	varp_sailing_bt_general_temp	sailing	sailing.varp	high	stem sailing
+varp	4990	varp_sailing_bt_objectives	sailing	sailing.varp	high	stem sailing
+varp	4991	varp_sailing_bt_objectives2	sailing	sailing.varp	high	stem sailing
+varp	4992	varp_sailing_bt_objectives3	sailing	sailing.varp	high	stem sailing
+varp	4993	varp_sailing_bt_performance_1	sailing	sailing.varp	high	stem sailing
+varp	4994	varp_sailing_bt_performance_2	sailing	sailing.varp	high	stem sailing
+varp	4995	varp_sailing_bt_performance_3	sailing	sailing.varp	high	stem sailing
+varp	4996	varp_sailing_bt_performance_4	sailing	sailing.varp	high	stem sailing
+varp	4997	varp_sailing_bt_performance_5	sailing	sailing.varp	high	stem sailing
+varp	4985	varp_sailing_bt_trial_data_if	sailing	sailing.varp	high	stem sailing
+varp	5010	varp_sailing_chance_encounters_clam	sailing	sailing.varp	high	stem sailing
+varp	5035	varp_sailing_charting	sailing	sailing.varp	high	stem sailing
+varp	5028	varp_sailing_charting_sea_completion_0	sailing	sailing.varp	high	stem sailing
+varp	5030	varp_sailing_charting_sea_completion_1	sailing	sailing.varp	high	stem sailing
+varp	5032	varp_sailing_charting_sea_completion_2	sailing	sailing.varp	high	stem sailing
+varp	5029	varp_sailing_charting_sea_ever_complete_0	sailing	sailing.varp	high	stem sailing
+varp	5031	varp_sailing_charting_sea_ever_complete_1	sailing	sailing.varp	high	stem sailing
+varp	5033	varp_sailing_charting_sea_ever_complete_2	sailing	sailing.varp	high	stem sailing
+varp	5034	varp_sailing_charting_sea_xp_owed_0	sailing	sailing.varp	high	stem sailing
+varp	5042	varp_sailing_combat_facility_in_use	sailing	sailing_cannon_panel.varp	medium	sailing combat facility
+varp	5040	varp_sailing_combat_perm_transmit_no_protect	sailing	sailing.varp	high	stem sailing
+varp	5174	varp_sailing_crew_held_cargo_0	sailing	sailing.varp	high	stem sailing
+varp	5175	varp_sailing_crew_held_cargo_1	sailing	sailing.varp	high	stem sailing
+varp	5176	varp_sailing_crew_held_cargo_2	sailing	sailing.varp	high	stem sailing
+varp	5177	varp_sailing_crew_held_cargo_3	sailing	sailing.varp	high	stem sailing
+varp	5178	varp_sailing_crew_held_cargo_4	sailing	sailing.varp	high	stem sailing
+varp	5179	varp_sailing_crew_held_cargo_boat_inv	sailing	sailing.varp	high	stem sailing
+varp	5180	varp_sailing_crew_other	sailing	sailing.varp	high	stem sailing
+varp	5171	varp_sailing_crew_temp_1	sailing	sailing.varp	high	stem sailing
+varp	5168	varp_sailing_crew_visibility_1	sailing	sailing.varp	high	stem sailing
+varp	5062	varp_sailing_last_dock	sailing	sailing.varp	high	stem sailing
+varp	5208	varp_sailing_shipwreck_rareitems	sailing	sailing.varp	high	stem sailing
+varp	5187	varp_sailing_shipyard_data	sailing	sailing.varp	high	stem sailing
+varp	5562	varp_sailing_sidepanel_facility_orders_f	sailing	sailing_interfaces.varp	high	stem sailing sidepanel
+varp	5569	varp_sailing_sidepanel_facility_orders_m	sailing	sailing_interfaces.varp	high	stem sailing sidepanel
+varp	5557	varp_sailing_sidepanel_facility_orders_a	sailing	sailing_interfaces.varp	high	stem sailing sidepanel
+varp	5558	varp_sailing_sidepanel_facility_orders_b	sailing	sailing_interfaces.varp	high	stem sailing sidepanel
+varp	5559	varp_sailing_sidepanel_facility_orders_c	sailing	sailing_interfaces.varp	high	stem sailing sidepanel
+varp	5560	varp_sailing_sidepanel_facility_orders_d	sailing	sailing_interfaces.varp	high	stem sailing sidepanel
+varp	5561	varp_sailing_sidepanel_facility_orders_e	sailing	sailing_interfaces.varp	high	stem sailing sidepanel
+varp	5563	varp_sailing_sidepanel_facility_orders_g	sailing	sailing_interfaces.varp	high	stem sailing sidepanel
+varp	5564	varp_sailing_sidepanel_facility_orders_h	sailing	sailing_interfaces.varp	high	stem sailing sidepanel
+varp	5565	varp_sailing_sidepanel_facility_orders_i	sailing	sailing_interfaces.varp	high	stem sailing sidepanel
+varp	5566	varp_sailing_sidepanel_facility_orders_j	sailing	sailing_interfaces.varp	high	stem sailing sidepanel
+varp	5567	varp_sailing_sidepanel_facility_orders_k	sailing	sailing_interfaces.varp	high	stem sailing sidepanel
+varp	5568	varp_sailing_sidepanel_facility_orders_l	sailing	sailing_interfaces.varp	high	stem sailing sidepanel
+varp	5573	varp_sailing_sidepanel_facility_states_11	sailing	sailing_interfaces.varp	high	stem sailing sidepanel
+varp	5574	varp_sailing_sidepanel_facility_states_12	sailing	sailing_interfaces.varp	high	stem sailing sidepanel
+varp	5058	varp_sailing_temp_transmit_no_protect_3	sailing	sailing.varp	high	stem sailing
+varp	5644	varp_sangvesti_general	areas/area_vampyrium	vampyrium.varp	medium	sangvesti instance in Vampyrium
+varp	5645	varp_sangvesti_general_2	areas/area_vampyrium	vampyrium.varp	medium	sangvesti instance in Vampyrium
+varp	5668	varp_sangvesti_general_3	areas/area_vampyrium	vampyrium.varp	medium	sangvesti instance in Vampyrium
+varp	5670	varp_sangvesti_player_last_death_pos	areas/area_vampyrium	vampyrium.varp	medium	sangvesti instance in Vampyrium
+varp	5669	varp_sangvesti_player_pos	areas/area_vampyrium	vampyrium.varp	medium	sangvesti instance in Vampyrium
+varp	4000	varp_scar_essencemine_general	skill_mining	mining.varp	medium	scar essence mine
+varp	4730	varp_scroll_case_track	minigames/game_trail	trail.varp	medium	scroll case clue tracking
+varp	2196	varp_seed_vault_favourites1	interface_farming	seed_vault.varp	medium	seed vault interface
+varp	2197	varp_seed_vault_favourites2	interface_farming	seed_vault.varp	medium	seed vault interface
+varp	2194	varp_seed_vault_temp	interface_farming	seed_vault.varp	medium	seed vault interface
+varp	2856	varp_settings_varp_1	interface_settings_side	settings_side.varp	high	stem settings; real
+varp	3074	varp_settings_varp_2	interface_settings_side	settings_side.varp	high	stem settings; real
+varp	3189	varp_settings_varp_4	interface_settings_side	settings_side.varp	high	stem settings; real
+varp	3072	varp_shayzien_general_1	areas/area_shayzien	shayzien.varp	medium	stem shayzien; mixed varbits
+varp	5228	varp_sigil_state_1	minigames/minigame_deadman	deadman.varp	medium	deadman sigils
+varp	5229	varp_sigil_toggle_1	minigames/minigame_deadman	deadman.varp	medium	deadman sigils
+varp	965	varp_skill_guide_v2	interface_skill_guide	skill_guide.varp	high	levelup list varbits; skill guide
+varp	858	varp_skill_int1	quests/quest_dragonslayer2	dragonslayer2.varp	medium	varbits ds2 map
+varp	859	varp_skill_int2	quests/quest_dragonslayer2	dragonslayer2.varp	medium	varbits ds2 map
+varp	860	varp_skill_obj1	quests/quest_dragonslayer2	dragonslayer2.varp	medium	varbits ds2 map
+varp	861	varp_skill_obj2	quests/quest_dragonslayer2	dragonslayer2.varp	medium	varbits ds2 map
+varp	1312	varp_skillcape_perks	general	skillcape.varp	medium	skillcape perks shared
+varp	5725	varp_skillpet_runecrafting_tracking	skill_runecraft	runecraft.varp	high	runecrafting skill pet
+varp	5529	varp_slayer_league_relic_culling_spree	minigames/minigame_leagues	leagues.varp	medium	league relic culling spree
+varp	5722	varp_slayer_misc_perm	skill_slayer	slayer.varp	high	stem slayer
+varp	5723	varp_slayer_misc_perm_2	skill_slayer	slayer.varp	high	stem slayer
+varp	5724	varp_slayer_misc_perm_3	skill_slayer	slayer.varp	high	stem slayer
+varp	5719	varp_slayer_modifiers	skill_slayer	slayer.varp	high	stem slayer
+varp	3113	varp_slayer_stored_varp	skill_slayer	slayer.varp	high	stem slayer
 varp	3918	varp_sliding_cipher	stay	-	medium	puzzle; no folder
 varp	6250	varp_snailquest_primary	stay	-	medium	single record quest; no folder
-varp	2301	varp_sote_light_ithell_a	quests/quest_songoftheelves	configs/songoftheelves.varp	high	stem sote
-varp	2302	varp_sote_light_ithell_b	quests/quest_songoftheelves	configs/songoftheelves.varp	high	stem sote
-varp	2303	varp_sote_light_ithell_c	quests/quest_songoftheelves	configs/songoftheelves.varp	high	stem sote
-varp	2255	varp_sote_light_level_0_f	quests/quest_songoftheelves	configs/songoftheelves.varp	high	stem sote
-varp	2250	varp_sote_light_level_0_a	quests/quest_songoftheelves	configs/songoftheelves.varp	high	stem sote
-varp	2251	varp_sote_light_level_0_b	quests/quest_songoftheelves	configs/songoftheelves.varp	high	stem sote
-varp	2252	varp_sote_light_level_0_c	quests/quest_songoftheelves	configs/songoftheelves.varp	high	stem sote
-varp	2253	varp_sote_light_level_0_d	quests/quest_songoftheelves	configs/songoftheelves.varp	high	stem sote
-varp	2254	varp_sote_light_level_0_e	quests/quest_songoftheelves	configs/songoftheelves.varp	high	stem sote
-varp	2274	varp_sote_light_level_1_f	quests/quest_songoftheelves	configs/songoftheelves.varp	high	stem sote
-varp	2269	varp_sote_light_level_1_a	quests/quest_songoftheelves	configs/songoftheelves.varp	high	stem sote
-varp	2270	varp_sote_light_level_1_b	quests/quest_songoftheelves	configs/songoftheelves.varp	high	stem sote
-varp	2271	varp_sote_light_level_1_c	quests/quest_songoftheelves	configs/songoftheelves.varp	high	stem sote
-varp	2272	varp_sote_light_level_1_d	quests/quest_songoftheelves	configs/songoftheelves.varp	high	stem sote
-varp	2273	varp_sote_light_level_1_e	quests/quest_songoftheelves	configs/songoftheelves.varp	high	stem sote
-varp	2275	varp_sote_light_level_1_g	quests/quest_songoftheelves	configs/songoftheelves.varp	high	stem sote
-varp	2276	varp_sote_light_level_1_h	quests/quest_songoftheelves	configs/songoftheelves.varp	high	stem sote
-varp	2277	varp_sote_light_level_1_i	quests/quest_songoftheelves	configs/songoftheelves.varp	high	stem sote
-varp	2290	varp_sote_light_level_2_f	quests/quest_songoftheelves	configs/songoftheelves.varp	high	stem sote
-varp	2285	varp_sote_light_level_2_a	quests/quest_songoftheelves	configs/songoftheelves.varp	high	stem sote
-varp	2286	varp_sote_light_level_2_b	quests/quest_songoftheelves	configs/songoftheelves.varp	high	stem sote
-varp	2287	varp_sote_light_level_2_c	quests/quest_songoftheelves	configs/songoftheelves.varp	high	stem sote
-varp	2288	varp_sote_light_level_2_d	quests/quest_songoftheelves	configs/songoftheelves.varp	high	stem sote
-varp	2289	varp_sote_light_level_2_e	quests/quest_songoftheelves	configs/songoftheelves.varp	high	stem sote
-varp	2291	varp_sote_light_level_2_g	quests/quest_songoftheelves	configs/songoftheelves.varp	high	stem sote
-varp	2292	varp_sote_light_level_2_h	quests/quest_songoftheelves	configs/songoftheelves.varp	high	stem sote
-varp	2293	varp_sote_light_level_2_i	quests/quest_songoftheelves	configs/songoftheelves.varp	high	stem sote
-varp	2294	varp_sote_light_level_2_j	quests/quest_songoftheelves	configs/songoftheelves.varp	high	stem sote
-varp	2295	varp_sote_light_level_2_k	quests/quest_songoftheelves	configs/songoftheelves.varp	high	stem sote
-varp	2296	varp_sote_light_level_2_l	quests/quest_songoftheelves	configs/songoftheelves.varp	high	stem sote
-varp	2247	varp_sote_pillars_light_level_0_a	quests/quest_songoftheelves	configs/songoftheelves.varp	high	stem sote
-varp	2248	varp_sote_pillars_light_level_0_b	quests/quest_songoftheelves	configs/songoftheelves.varp	high	stem sote
-varp	2249	varp_sote_pillars_light_level_0_c	quests/quest_songoftheelves	configs/songoftheelves.varp	high	stem sote
-varp	2265	varp_sote_pillars_light_level_1_a	quests/quest_songoftheelves	configs/songoftheelves.varp	high	stem sote
-varp	2266	varp_sote_pillars_light_level_1_b	quests/quest_songoftheelves	configs/songoftheelves.varp	high	stem sote
-varp	2267	varp_sote_pillars_light_level_1_c	quests/quest_songoftheelves	configs/songoftheelves.varp	high	stem sote
-varp	2268	varp_sote_pillars_light_level_1_d	quests/quest_songoftheelves	configs/songoftheelves.varp	high	stem sote
-varp	2309	varp_sote_recruitment	quests/quest_songoftheelves	configs/songoftheelves.varp	high	stem sote
-varp	2306	varp_sote_secondary	quests/quest_songoftheelves	configs/songoftheelves.varp	high	stem sote
-varp	5661	varp_sotfa_forest_general	quests/quest_sinsofthefather	configs/sinsofthefather.varp	low	stem sotfa; Sins of the Father
-varp	2861	varp_soul_wars_main	minigames/minigame_soul_wars	configs/soul_wars.varp	high	stem soul_wars; declared
-varp	2862	varp_soul_wars_temp_1	minigames/minigame_soul_wars	configs/soul_wars.varp	high	stem soul_wars; declared
-varp	2863	varp_soul_wars_temp_2	minigames/minigame_soul_wars	configs/soul_wars.varp	high	stem soul_wars; declared
-varp	2859	varp_soul_wars_tutorial_temp	minigames/minigame_soul_wars	configs/soul_wars.varp	high	stem soul_wars; declared
-varp	2871	varp_soul_wars_zeal	minigames/minigame_soul_wars	configs/soul_wars.varp	high	stem soul_wars; declared
+varp	2301	varp_sote_light_ithell_a	quests/quest_songoftheelves	songoftheelves.varp	high	stem sote
+varp	2302	varp_sote_light_ithell_b	quests/quest_songoftheelves	songoftheelves.varp	high	stem sote
+varp	2303	varp_sote_light_ithell_c	quests/quest_songoftheelves	songoftheelves.varp	high	stem sote
+varp	2255	varp_sote_light_level_0_f	quests/quest_songoftheelves	songoftheelves.varp	high	stem sote
+varp	2250	varp_sote_light_level_0_a	quests/quest_songoftheelves	songoftheelves.varp	high	stem sote
+varp	2251	varp_sote_light_level_0_b	quests/quest_songoftheelves	songoftheelves.varp	high	stem sote
+varp	2252	varp_sote_light_level_0_c	quests/quest_songoftheelves	songoftheelves.varp	high	stem sote
+varp	2253	varp_sote_light_level_0_d	quests/quest_songoftheelves	songoftheelves.varp	high	stem sote
+varp	2254	varp_sote_light_level_0_e	quests/quest_songoftheelves	songoftheelves.varp	high	stem sote
+varp	2274	varp_sote_light_level_1_f	quests/quest_songoftheelves	songoftheelves.varp	high	stem sote
+varp	2269	varp_sote_light_level_1_a	quests/quest_songoftheelves	songoftheelves.varp	high	stem sote
+varp	2270	varp_sote_light_level_1_b	quests/quest_songoftheelves	songoftheelves.varp	high	stem sote
+varp	2271	varp_sote_light_level_1_c	quests/quest_songoftheelves	songoftheelves.varp	high	stem sote
+varp	2272	varp_sote_light_level_1_d	quests/quest_songoftheelves	songoftheelves.varp	high	stem sote
+varp	2273	varp_sote_light_level_1_e	quests/quest_songoftheelves	songoftheelves.varp	high	stem sote
+varp	2275	varp_sote_light_level_1_g	quests/quest_songoftheelves	songoftheelves.varp	high	stem sote
+varp	2276	varp_sote_light_level_1_h	quests/quest_songoftheelves	songoftheelves.varp	high	stem sote
+varp	2277	varp_sote_light_level_1_i	quests/quest_songoftheelves	songoftheelves.varp	high	stem sote
+varp	2290	varp_sote_light_level_2_f	quests/quest_songoftheelves	songoftheelves.varp	high	stem sote
+varp	2285	varp_sote_light_level_2_a	quests/quest_songoftheelves	songoftheelves.varp	high	stem sote
+varp	2286	varp_sote_light_level_2_b	quests/quest_songoftheelves	songoftheelves.varp	high	stem sote
+varp	2287	varp_sote_light_level_2_c	quests/quest_songoftheelves	songoftheelves.varp	high	stem sote
+varp	2288	varp_sote_light_level_2_d	quests/quest_songoftheelves	songoftheelves.varp	high	stem sote
+varp	2289	varp_sote_light_level_2_e	quests/quest_songoftheelves	songoftheelves.varp	high	stem sote
+varp	2291	varp_sote_light_level_2_g	quests/quest_songoftheelves	songoftheelves.varp	high	stem sote
+varp	2292	varp_sote_light_level_2_h	quests/quest_songoftheelves	songoftheelves.varp	high	stem sote
+varp	2293	varp_sote_light_level_2_i	quests/quest_songoftheelves	songoftheelves.varp	high	stem sote
+varp	2294	varp_sote_light_level_2_j	quests/quest_songoftheelves	songoftheelves.varp	high	stem sote
+varp	2295	varp_sote_light_level_2_k	quests/quest_songoftheelves	songoftheelves.varp	high	stem sote
+varp	2296	varp_sote_light_level_2_l	quests/quest_songoftheelves	songoftheelves.varp	high	stem sote
+varp	2247	varp_sote_pillars_light_level_0_a	quests/quest_songoftheelves	songoftheelves.varp	high	stem sote
+varp	2248	varp_sote_pillars_light_level_0_b	quests/quest_songoftheelves	songoftheelves.varp	high	stem sote
+varp	2249	varp_sote_pillars_light_level_0_c	quests/quest_songoftheelves	songoftheelves.varp	high	stem sote
+varp	2265	varp_sote_pillars_light_level_1_a	quests/quest_songoftheelves	songoftheelves.varp	high	stem sote
+varp	2266	varp_sote_pillars_light_level_1_b	quests/quest_songoftheelves	songoftheelves.varp	high	stem sote
+varp	2267	varp_sote_pillars_light_level_1_c	quests/quest_songoftheelves	songoftheelves.varp	high	stem sote
+varp	2268	varp_sote_pillars_light_level_1_d	quests/quest_songoftheelves	songoftheelves.varp	high	stem sote
+varp	2309	varp_sote_recruitment	quests/quest_songoftheelves	songoftheelves.varp	high	stem sote
+varp	2306	varp_sote_secondary	quests/quest_songoftheelves	songoftheelves.varp	high	stem sote
+varp	5661	varp_sotfa_forest_general	quests/quest_sinsofthefather	sinsofthefather.varp	low	stem sotfa; Sins of the Father
+varp	2861	varp_soul_wars_main	minigames/minigame_soul_wars	soul_wars.varp	high	stem soul_wars; declared
+varp	2862	varp_soul_wars_temp_1	minigames/minigame_soul_wars	soul_wars.varp	high	stem soul_wars; declared
+varp	2863	varp_soul_wars_temp_2	minigames/minigame_soul_wars	soul_wars.varp	high	stem soul_wars; declared
+varp	2859	varp_soul_wars_tutorial_temp	minigames/minigame_soul_wars	soul_wars.varp	high	stem soul_wars; declared
+varp	2871	varp_soul_wars_zeal	minigames/minigame_soul_wars	soul_wars.varp	high	stem soul_wars; declared
 varp	1709	varp_spectator_mode	stay	-	medium	spectator mode; no folder
-varp	3363	varp_speedrun_trophies_1	quests	configs/speedrun.varp	medium	speedrun trophies for quests
-varp	3654	varp_speedrun_trophies_2	quests	configs/speedrun.varp	medium	speedrun trophies for quests
-varp	3655	varp_speedrun_trophies_3	quests	configs/speedrun.varp	medium	speedrun trophies for quests
-varp	3368	varp_speedrun_trophy_totals_1	quests	configs/speedrun.varp	medium	speedrun trophies for quests
-varp	3369	varp_speedrun_trophy_totals_2	quests	configs/speedrun.varp	medium	speedrun trophies for quests
-varp	3766	varp_speedrun_trophy_totals_3	quests	configs/speedrun.varp	medium	speedrun trophies for quests
-varp	3364	varp_speedrunning_general	quests	configs/speedrun.varp	medium	speedrun trophies for quests
-varp	3656	varp_speedrunning_temp	quests	configs/speedrun.varp	medium	speedrun trophies for quests
-varp	4009	varp_star_tracking	minigames/game_shootingstars	configs/star.varp	high	stem star
-varp	2924	varp_star_transmit	minigames/game_shootingstars	configs/star.varp	high	stem star
-varp	2903	varp_steam_achievements1	general	configs/steam_achievements.varp	medium	shared steam achievements
-varp	3951	varp_stranglewood	areas/area_stranglewood	configs/stranglewood.varp	medium	stem stranglewood
-varp	533	varp_tai_bwo_cleanup	areas/area_karamja	configs/karamja.varp	medium	Tai Bwo Wannai village
-varp	534	varp_tai_bwo_villagerchat	areas/area_karamja	configs/karamja.varp	medium	Tai Bwo Wannai village
+varp	3363	varp_speedrun_trophies_1	quests	speedrun.varp	medium	speedrun trophies for quests
+varp	3654	varp_speedrun_trophies_2	quests	speedrun.varp	medium	speedrun trophies for quests
+varp	3655	varp_speedrun_trophies_3	quests	speedrun.varp	medium	speedrun trophies for quests
+varp	3368	varp_speedrun_trophy_totals_1	quests	speedrun.varp	medium	speedrun trophies for quests
+varp	3369	varp_speedrun_trophy_totals_2	quests	speedrun.varp	medium	speedrun trophies for quests
+varp	3766	varp_speedrun_trophy_totals_3	quests	speedrun.varp	medium	speedrun trophies for quests
+varp	3364	varp_speedrunning_general	quests	speedrun.varp	medium	speedrun trophies for quests
+varp	3656	varp_speedrunning_temp	quests	speedrun.varp	medium	speedrun trophies for quests
+varp	4009	varp_star_tracking	minigames/game_shootingstars	star.varp	high	stem star
+varp	2924	varp_star_transmit	minigames/game_shootingstars	star.varp	high	stem star
+varp	2903	varp_steam_achievements1	general	steam_achievements.varp	medium	shared steam achievements
+varp	3951	varp_stranglewood	areas/area_stranglewood	stranglewood.varp	medium	stem stranglewood
+varp	533	varp_tai_bwo_cleanup	areas/area_karamja	karamja.varp	medium	Tai Bwo Wannai village
+varp	534	varp_tai_bwo_villagerchat	areas/area_karamja	karamja.varp	medium	Tai Bwo Wannai village

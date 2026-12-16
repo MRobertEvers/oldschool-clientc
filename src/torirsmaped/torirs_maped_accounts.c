@@ -324,7 +324,7 @@ struct acct_state
     int invs_loaded;
     struct acct_inv* invs;
     int inv_count;
-    /** player/configs/appearance.enum's default kit per wear position. */
+    /** player/osrs243/appearance.enum's default kit per wear position. */
     int kits_loaded;
     int default_kit[TORIRSMAPED_ACCT_LOOK_SLOTS];
 };

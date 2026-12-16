@@ -87,7 +87,7 @@ ToriRSServer_ParamTableRead(
  * record in exactly the sense the cache's own param map is — and until
  * 2026-08-02 it was not: it landed in a private field of
  * `struct ToriRSServerLocDef` that only C could read, so `loc_param(next_loc_stage)`
- * — the reference's own line in `doors/scripts/doors.rs2` — answered the
+ * — the reference's own line in `doors/osrs243/doors.rs2` — answered the
  * declared default instead. An overlay param no script can read is not a param.
  */
 void
