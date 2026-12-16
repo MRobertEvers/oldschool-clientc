@@ -69,7 +69,7 @@ maped-world-named:
 # Every build writes a NEW folder, MAPED_PAIR_OUT (the editor gives
 # <live>/pair/<generation>): client/, server/ and its build state pack.state
 # inside it, nothing outside it but the world's scripts (MAPED_WORLD_SCRIPTS,
-# the session's scripts/) and pack/<world>/'s regenerated files. A cache cannot be
+# the session's scripts/) and the world map's files. A cache cannot be
 # replaced under a running server on Windows; the editor switches the server
 # to the new folder and deletes the old (torirs_maped_live.h). A failed build
 # removes its folder. The folder must not hold a cache yet.
@@ -86,12 +86,12 @@ MAPED_PAIR_PREVIOUS ?=
 # and the game server read them there (--scripts-dir, TORIRSSERVER_SCRIPTS_DIR).
 MAPED_WORLD_SCRIPTS ?= $(if $(MAPED_PAIR_OUT),$(abspath $(MAPED_PAIR_OUT)/../..)/scripts,)
 # The session folder (MAPED_PAIR_OUT is <session>/pair/<generation>): where
-# the pack folder's regeneration keeps what it read (pack_revconfig_init.py
+# the world map's regeneration keeps what it read (worldmap_regen.py
 # --unchanged-stamp: a Submit that moved none of it skips the regeneration).
 MAPED_SESSION_DIR ?= $(if $(MAPED_PAIR_OUT),$(abspath $(MAPED_PAIR_OUT)/../..),$(abspath $(OBJ_DIR))/tmp)
 #
-# The steps (the scripts' compile, the world map's and the pack folder's
-# regeneration, the pair build and its stamp check) are ONE program,
+# The steps (the scripts' compile, the world map's regeneration, the pair
+# build and its stamp check) are ONE program,
 # `torirspack submit` (src/torirspack/torirspack_submit.h), which the editor
 # server runs itself for every Submit after the session's first: on Windows
 # this make's parse, its tools' sub-make and its shell lines were ~7 s of a
@@ -184,9 +184,9 @@ test-maped-world:
 test-editor: test-maped-world
 
 # The Submit driver's two checks against their python twins
-# (tools/test_unchanged_stamp.py): the generators' stamp (held and not held
-# alike, the racy rule) and each world's arguments (tools/revconfig_new.py
-# make-args).
+# (tools/test_unchanged_stamp.py): the generator's stamp (held and not held
+# alike, the racy rule) and each world's scripts arguments
+# (tools/revconfig_new.py make-args).
 .PHONY: test-torirspack-submit
 test-torirspack-submit: torirspack
 	cd $(REPO_ROOT) && $(if $(filter Windows_NT,$(OS)),python,python3) tools/test_unchanged_stamp.py \

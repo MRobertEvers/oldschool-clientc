@@ -129,7 +129,8 @@ def pack_cache(cp, work, rev, number, records, table, out, inv=False):
         write(os.path.join(tree, "pack", rev, "inv.pack"), "0=pu_inv\n")
         types = "npc,inv"
     write_lists(tree, rev, types.split(","))
-    run(cp, ["pack", "--src", tree, "--out", out, "--types", types],
+    run(cp, ["pack", "--revconfig", os.path.join(tree, "pack", rev, "pack_revconfig_%s.ini" % rev),
+             "--out", out, "--types", types],
         "pack the %s test cache%s" % (rev, " (with an inv)" if inv else ""))
 
 
@@ -140,12 +141,26 @@ LIST_TYPES = ("underlay", "overlay", "idk", "inv", "loc", "enum", "npc", "obj", 
               "varbit", "varp", "varc", "hitsplat", "healthbar", "struct", "mapelement", "dbrow", "dbtable")
 
 
+def prev_revconfig(root, rev):
+    """The pack revconfig of the world a new revision is introduced over
+    (`unpack --previous-revconfig`): written when the root has none; its
+    folder holds the world's id tables."""
+    path = os.path.join(root, "pack", rev, "pack_revconfig_%s.ini" % rev)
+    if not os.path.exists(path):
+        write(path, "[sources]\ncontent = ../..\nrev = %s\n\n[statements]\n" % rev)
+    return path
+
+
 def write_lists(tree, rev, types):
     """pack/<rev>/<type>.packsources for every type and script.packsources:
     `types` name configs/<rev>/all.<type>, the rest nothing."""
     for t in LIST_TYPES + ("script",):
         write(os.path.join(tree, "pack", rev, "%s.packsources" % t),
               "configs/%s/all.%s\n" % (rev, t) if t in types else "// nothing\n")
+    # The world's pack revconfig, which a tree command is given: it reads no
+    # statement.
+    write(os.path.join(tree, "pack", rev, "pack_revconfig_%s.ini" % rev),
+          "[sources]\ncontent = ../..\nrev = %s\n\n[statements]\n" % rev)
 
 
 def snapshot(root):
@@ -246,21 +261,22 @@ def main():
         self_root = os.path.join(work, "self")
         shutil.copytree(pristine, self_root)
         out = run(cp, ["unpack", "osrs243", same_cache, prev_cache, "--types", "npc",
+                       "--previous-revconfig", prev_revconfig(self_root, "osrs242"),
                        "--src", self_root], "osrs243 (the same npcs) against osrs242")
         check(unpack_files(self_root, "osrs243") == [],
               "unchanged records: no all.npc, no .merge, no .removed")
         check("0 new, 0 changed, 0 removed" in out, "unchanged records: the counts say nothing")
-        refused(cp, ["unpack", "osrs242", prev_cache, prev_cache, "--src", self_root], self_root,
+        refused(cp, ["unpack", "osrs242", prev_cache, prev_cache, "--previous-revconfig", prev_revconfig(self_root, "osrs242"), "--src", self_root], self_root,
                 "(a) a cache against itself")
         copy_cache = os.path.join(work, "cache_prev_copy")
         shutil.copytree(prev_cache, copy_cache)
-        refused(cp, ["unpack", "osrs242", prev_cache, copy_cache, "--redump", "--src", self_root],
+        refused(cp, ["unpack", "osrs242", prev_cache, copy_cache, "--previous-revconfig", prev_revconfig(self_root, "osrs242"), "--redump", "--src", self_root],
                 self_root, "(a) a cache against a copy of itself, even with --redump")
 
         # ---- 3. one added, one changed
         cmp_root = os.path.join(work, "cmp")
         shutil.copytree(pristine, cmp_root)
-        run(cp, ["unpack", "osrs243", new_cache, prev_cache, "--src", cmp_root],
+        run(cp, ["unpack", "osrs243", new_cache, prev_cache, "--previous-revconfig", prev_revconfig(cmp_root, "osrs242"), "--src", cmp_root],
             "osrs243 against osrs242 (the tree's revision)")
         d = os.path.join(cmp_root, "server", "scripts", "osrs243", "_unpack")
         check(unpack_files(cmp_root, "osrs243") == ["all.npc", "all.npc.merge"],
@@ -281,16 +297,16 @@ def main():
         check(read(os.path.join(cmp_root, "pack", "osrs242", "npc.pack")) == table_242,
               "the previous revision's table is untouched")
         before = snapshot(cmp_root)
-        run(cp, ["unpack", "osrs243", new_cache, prev_cache, "--src", cmp_root], "the comparison again")
+        run(cp, ["unpack", "osrs243", new_cache, prev_cache, "--previous-revconfig", prev_revconfig(cmp_root, "osrs242"), "--src", cmp_root], "the comparison again")
         check(snapshot(cmp_root) == before, "the comparison run twice writes identical files")
         refused(cp, ["unpack", "osrs243", new_cache, "--src", cmp_root], cmp_root,
                 "(b) a full dump into a folder a comparison made")
-        refused(cp, ["unpack", "osrs243", new_cache, same_cache, "--previous-rev", "osrs243",
+        refused(cp, ["unpack", "osrs243", new_cache, same_cache, "--previous-revconfig", prev_revconfig(cmp_root, "osrs243"),
                      "--src", cmp_root], cmp_root,
                 "(b) a comparison against another previous revision")
 
         # ---- removed: the previous cache had a record this one has not
-        run(cp, ["unpack", "osrs242", prev_cache, new_cache, "--previous-rev", "osrs243",
+        run(cp, ["unpack", "osrs242", prev_cache, new_cache, "--previous-revconfig", prev_revconfig(cmp_root, "osrs243"),
                  "--src", cmp_root], "osrs242 against osrs243 (a record removed)")
         d2 = os.path.join(cmp_root, "server", "scripts", "osrs242", "_unpack")
         check(unpack_files(cmp_root, "osrs242") == ["all.npc.merge", "all.npc.removed"],
@@ -304,12 +320,12 @@ def main():
         # ---- (b) a comparison into a full dump: by its marker, and with none
         b_root = os.path.join(work, "b")
         shutil.copytree(root, b_root)
-        refused(cp, ["unpack", "osrs242", prev_cache, new_cache, "--previous-rev", "osrs243",
+        refused(cp, ["unpack", "osrs242", prev_cache, new_cache, "--previous-revconfig", prev_revconfig(b_root, "osrs243"),
                      "--src", b_root], b_root, "(b) a comparison over a full dump")
         os.remove(os.path.join(b_root, "server", "scripts", "osrs242", "_unpack", ".unpacked"))
-        refused(cp, ["unpack", "osrs242", prev_cache, new_cache, "--previous-rev", "osrs243",
+        refused(cp, ["unpack", "osrs242", prev_cache, new_cache, "--previous-revconfig", prev_revconfig(b_root, "osrs243"),
                      "--src", b_root], b_root, "(b) a comparison over a dump with no .unpacked")
-        run(cp, ["unpack", "osrs242", prev_cache, new_cache, "--previous-rev", "osrs243",
+        run(cp, ["unpack", "osrs242", prev_cache, new_cache, "--previous-revconfig", prev_revconfig(b_root, "osrs243"),
                  "--redump", "--src", b_root], "--redump replaces it on purpose")
         check(unpack_files(b_root, "osrs242") == ["all.npc.merge", "all.npc.removed"],
               "--redump: the folder holds the comparison alone")

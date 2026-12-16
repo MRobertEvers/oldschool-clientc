@@ -7,13 +7,24 @@ square: each tile's underlay, its overlays per plane, and the locs the map
 draws as walls, scenery symbols and icons. The build carries the revision's
 geography unchanged (worldmap/geography/<rev>/worldmapgeo_<group>.wmg), so a
 floor painted or a loc or map icon placed in a world's square never reached
-the world map. This tool writes the world's own copy of a square's geography,
-worldmap/geography/<world>/worldmapgeo_<group>.wmg, for every square the world
-edited, and removes a world copy that no longer differs from the revision's.
+the world map. This tool writes the world's geography of a square,
+worldmap/geography/<world>/worldmapgeo_<group>.wmg, for every square whose
+world file differs from the revision's, and removes one that no longer
+differs. It writes the world's line for the group itself (nothing regenerates
+a world's pack files): pack/<world>/18_worldmapgeography.pack's line keeps its
+id, name and hash and says file("<world>/worldmapgeo_<group>") while the
+world's geography file is there, and file("<rev>/worldmapgeo_<group>") again
+when it goes (tools/pack_lines.py set_file: only that field changes).
+
+Which squares. A square's file is the one its pack line names: the world's is
+what pack/<world>/5_maps.pack's line for mX_Z names, the revision's what
+pack/<rev>/5_maps.pack's line names (<rev>: the world's revconfig `[sources]
+rev`). A square whose two lines name the same file is the revision's; the
+folder a file is in means nothing.
 
 How a square is regenerated. Only the tiles that differ between the world's
-square (maps/<world>/mX_Z.jm2/.jl2) and the revision's square it was copied
-from (maps/<rev>/mX_Z) are written again; every other tile keeps the
+square (maps/<its file>.jm2/.jl2) and the revision's (maps/<the revision's
+file>.jm2/.jl2) are written again; every other tile keeps the
 revision's geography text byte for byte. That keeps what Jagex's generator
 decided for untouched tiles (bridges, roofs, the levels it shows) and needs
 only its plain rules for the edited ones, measured against the revision's own
@@ -57,6 +68,10 @@ class Gap(Exception):
     pass
 
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import pack_lines  # noqa: E402
+
+
 # ---- the content tree --------------------------------------------------------
 
 def tree_rev(content):
@@ -67,6 +82,42 @@ def tree_rev(content):
             if m:
                 return m.group(1)
     raise Gap("%s/meta.ini states no rev_name" % content)
+
+
+def world_rev(content, world):
+    """The world's revision: its revconfig's `[sources] rev` (the tree's
+    rev_name when the world has none)."""
+    path = os.path.join(content, "pack", world, "pack_revconfig_%s.ini" % world)
+    section = None
+    if os.path.isfile(path):
+        with open(path, encoding="utf-8") as f:
+            for line in f:
+                s = line.split(";", 1)[0].strip()
+                m = re.match(r'^\[(.+)\]$', s)
+                if m:
+                    section = m.group(1).strip()
+                    continue
+                m = re.match(r'^rev\s*=\s*(\S+)$', s)
+                if section == "sources" and m:
+                    return m.group(1)
+    return tree_rev(content)
+
+
+def square_files(content, world):
+    """{square name mX_Z: (the file the world's line names, the file the
+    revision's line names or None)} for every map square of the world's
+    pack (a line with no file() names its group's name)."""
+    def squares(w):
+        path = os.path.join(content, "pack", w, "5_maps.pack")
+        out = {}
+        for name, (_ident, f) in pack_lines.read_files(path).items():
+            if re.match(r'^m\d+_\d+$', name):
+                out[name] = f if f is not None else name
+        return out
+    rev = world_rev(content, world)
+    mine = squares(world)
+    theirs = squares(rev) if rev != world else mine
+    return {name: (f, theirs.get(name)) for name, f in mine.items()}
 
 
 # Loc names to ids (symbol_locs fills it): a square the editor saved names a
@@ -348,10 +399,11 @@ def file_same(path, stored):
 
 
 def regenerate(content, world, state_path=None, everything=False, quiet=False):
-    rev = tree_rev(content)
+    rev = world_rev(content, world)
     geo_rev = os.path.join(content, "worldmap", "geography", rev)
     geo_world = os.path.join(content, "worldmap", "geography", world)
-    maps_world = os.path.join(content, "maps", world)
+    maps = os.path.join(content, "maps")
+    geo_pack = os.path.join(content, "pack", world, "18_worldmapgeography.pack")
     state = {}
     now = time.time()
     if state_path and not everything and os.path.isfile(state_path):
@@ -364,8 +416,9 @@ def regenerate(content, world, state_path=None, everything=False, quiet=False):
     symbols = None
     report = collections.Counter()
     new_state = {}
-    squares = sorted(set(os.path.basename(p)[1:].split(".")[0]
-                         for p in glob.glob(os.path.join(maps_world, "m*_*.jm2"))))
+    files = square_files(content, world)
+    # The squares whose world file is not the revision's: the world's edits.
+    squares = sorted(name[1:] for name, (mine, theirs) in files.items() if mine != theirs)
     loc_inputs = [os.path.join(content, "pack", world, "loc.packsources"),
                   os.path.join(content, "pack", world, "loc.pack")] + \
         [path for path, _own in loc_files(content, rev, world)]
@@ -375,8 +428,12 @@ def regenerate(content, world, state_path=None, everything=False, quiet=False):
         x, z = (int(v) for v in sq.split("_"))
         group = (x << 8) | z
         name = "worldmapgeo_%d.wmg" % group
-        inputs = [os.path.join(maps_world, "m%s.jm2" % sq), os.path.join(maps_world, "m%s.jl2" % sq),
-                  os.path.join(content, "maps", rev, "m%s.jm2" % sq), os.path.join(content, "maps", rev, "m%s.jl2" % sq),
+        mine, theirs = files["m" + sq]
+        if theirs is None:
+            report["not_on_map"] += 1
+            continue
+        inputs = [os.path.join(maps, mine + ".jm2"), os.path.join(maps, mine + ".jl2"),
+                  os.path.join(maps, theirs + ".jm2"), os.path.join(maps, theirs + ".jl2"),
                   os.path.join(geo_rev, name)]
         if (x, z) not in identity or not all(os.path.isfile(p) for p in inputs):
             report["not_on_map"] += 1
@@ -415,7 +472,8 @@ def regenerate(content, world, state_path=None, everything=False, quiet=False):
                 report["same"] += 1
         new_state[sq] = {"paths": paths, "key": [file_key(p, now) for p in inputs] + loc_key,
                          "out": file_key(out_path, now)}
-    # A world copy whose square is no longer the world's (or no longer on the map).
+    # A world geography file whose square is no longer the world's (or no
+    # longer on the map).
     if os.path.isdir(geo_world):
         for path in glob.glob(os.path.join(geo_world, "worldmapgeo_*.wmg")):
             if os.path.basename(path) not in wanted:
@@ -423,6 +481,7 @@ def regenerate(content, world, state_path=None, everything=False, quiet=False):
                 report["removed"] += 1
         if not os.listdir(geo_world):
             os.rmdir(geo_world)
+    report["lines"] = len(geography_lines(content, world, rev, geo_pack, geo_world))
     if state_path:
         os.makedirs(os.path.dirname(os.path.abspath(state_path)), exist_ok=True)
         with open(state_path + ".tmp", "w", encoding="utf-8") as f:
@@ -430,10 +489,38 @@ def regenerate(content, world, state_path=None, everything=False, quiet=False):
         os.replace(state_path + ".tmp", state_path)
     if not quiet:
         print("worldmap_regen: %s: %d square(s): %d written, %d the same, %d unchanged inputs, %d removed, "
-              "%d not on the map; %d tile(s) regenerated, %d on a bridge left as the revision has them"
+              "%d not on the map; %d tile(s) regenerated, %d on a bridge left as the revision has them; "
+              "%d pack line(s) set"
               % (world, len(squares), report["written"], report["same"], report["unchanged"], report["removed"],
-                 report["not_on_map"], report["tiles"], report["bridge"]))
+                 report["not_on_map"], report["tiles"], report["bridge"], report["lines"]))
     return report
+
+
+def geography_lines(content, world, rev, geo_pack, geo_world):
+    """The world's lines in pack/<world>/18_worldmapgeography.pack agree
+    with its geography files: a group whose file is there names it
+    (`<world>/worldmapgeo_<g>`); a line naming one of the world's that is
+    gone names the revision's again (`<rev>/worldmapgeo_<g>`). Returns the
+    names whose line changed. A group with a file and no line fails (the
+    line is the world's to have)."""
+    have = set()
+    if os.path.isdir(geo_world):
+        have = {os.path.basename(p)[:-len(".wmg")] for p in glob.glob(os.path.join(geo_world, "worldmapgeo_*.wmg"))}
+    if not have and not os.path.isfile(geo_pack):
+        return []
+    lines = pack_lines.read_files(geo_pack) if os.path.isfile(geo_pack) else {}
+    want = {}
+    for name in have:
+        want[name] = "%s/%s" % (world, name)
+    for name, (_ident, f) in lines.items():
+        if name not in have and f == "%s/%s" % (world, name):
+            want[name] = "%s/%s" % (rev, name)
+    if not want:
+        return []
+    try:
+        return pack_lines.set_files(geo_pack, want)
+    except (KeyError, OSError) as e:
+        raise Gap("pack/%s/18_worldmapgeography.pack: %s" % (world, e))
 
 
 def measure(content, count):

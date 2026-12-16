@@ -33,6 +33,26 @@ fi
 rm -rf "$TMP"
 mkdir -p "$TMP/tree/configs/$REV" "$TMP/tree/pack/$REV" "$TMP/tree/server/scripts" "$TMP/un"
 
+# A tree is packed as a world: pack/<rev>/pack_revconfig_<rev>.ini names its
+# content root and profile (kept when an unpack wrote it), and the lists beside
+# it name every record file it builds from -- configs/<rev>/all.<type> where the
+# tree has one -- and its constant files (none here).
+world() {
+    w_tree=$1
+    w_dir="$w_tree/pack/$REV"
+    mkdir -p "$w_dir"
+    [ -f "$w_dir/pack_revconfig_$REV.ini" ] ||
+        printf '[sources]\ncontent = ../..\nrev = %s\n\n[statements]\n' "$REV" >"$w_dir/pack_revconfig_$REV.ini"
+    "$CP" --list | awk 'NR > 1 { print $1 }' | while read -r w_type; do
+        if [ -f "$w_tree/configs/$REV/all.$w_type" ]; then
+            echo "configs/$REV/all.$w_type"
+        else
+            echo "// no $w_type records"
+        fi >"$w_dir/$w_type.packsources"
+    done
+    echo "// no constant files" >"$w_dir/script.packsources"
+}
+
 # Every key of the type, `default` unless the block states it (the packer
 # refuses a record missing one).
 block() {
@@ -61,8 +81,9 @@ printf '0=fairy_recolall\n1=fairy_plain\n' >"$TMP/tree/pack/$REV/npc.pack"
     block fairy_plain "name=Treasure fairy" "model1=2857" "size=1" "vislevel=0" \
         "recol1s=22753" "recol1d=43239" "recol2s=9447" "recol2d=8"
 } >"$TMP/tree/configs/$REV/all.npc"
+world "$TMP/tree"
 
-if ! "$CP" pack --src "$TMP/tree" --out "$TMP/cache" --rev "$REV" --types npc \
+if ! "$CP" pack --revconfig "$TMP/tree/pack/$REV/pack_revconfig_$REV.ini" --out "$TMP/cache" --rev "$REV" --types npc \
     >"$TMP/pack.log" 2>&1; then
     echo "FAIL: the tree did not pack"
     sed 's/^/    /' "$TMP/pack.log"
@@ -70,7 +91,7 @@ if ! "$CP" pack --src "$TMP/tree" --out "$TMP/cache" --rev "$REV" --types npc \
 fi
 
 if [ "$fail" = 0 ]; then
-    "$CP" verify --cache "$TMP/cache" --rev "$REV" --src "$TMP/tree" --types npc \
+    "$CP" verify --cache "$TMP/cache" --rev "$REV" --revconfig "$TMP/tree/pack/$REV/pack_revconfig_$REV.ini" --types npc \
         >"$TMP/verify.log" 2>&1
     status=$?
     # The table row: type, records, exact, same-len, differ, codec-ex, lost-here.
@@ -108,7 +129,8 @@ if [ "$fail" = 0 ]; then
     mkdir -p "$TMP/short/configs/$REV" "$TMP/short/pack/$REV" "$TMP/short/server/scripts"
     cp "$TMP/tree/pack/$REV/npc.pack" "$TMP/short/pack/$REV/"
     grep -v '^recolall=default$' "$TMP/tree/configs/$REV/all.npc" >"$TMP/short/configs/$REV/all.npc"
-    if "$CP" pack --src "$TMP/short" --out "$TMP/short_cache" --rev "$REV" --types npc \
+    world "$TMP/short"
+    if "$CP" pack --revconfig "$TMP/short/pack/$REV/pack_revconfig_$REV.ini" --out "$TMP/short_cache" --rev "$REV" --types npc \
         >"$TMP/short.log" 2>&1; then
         echo "FAIL: a block with no recolall line packed"
         fail=1

@@ -7,8 +7,11 @@ LostCity tool each driver corresponds to, and why the opcode readers are rscache
 rather than this tool's — see the header of `cachepack.h`.
 
     cachepack unpack --cache cache.osrs239 --rev osrs239 --src <tree> --assets
-    cachepack pack   --src <tree> --out cache.mine --base cache.osrs239 --assets
-    cachepack verify --cache cache.osrs239 --rev osrs239 --src <tree> --assets
+    cachepack pack   --revconfig <tree>/pack/osrs239/pack_revconfig_osrs239.ini --out cache.mine --base cache.osrs239 --assets
+    cachepack verify --cache cache.osrs239 --rev osrs239 --revconfig <tree>/pack/osrs239/pack_revconfig_osrs239.ini --assets
+
+Every command but unpack names the world it reads by its pack revconfig; the
+unpack writes that revconfig (its `[statements]`) and the lists beside it.
 
 ### Summoning texture-only reapplication
 
@@ -480,7 +483,7 @@ group's stored container is byte-identical (compression type, compressed bytes,
 the 2-byte version trailer) and so is every reference table, so the master index
 CRCs are the official ones. Sector order in `main_file_cache.dat2` is not part of it.
 
-    cachepack exact --cache DIR --rev NAME --src TREE [--tmp DIR] [--examples N]
+    cachepack exact --cache DIR --revconfig FILE [--rev NAME] [--tmp DIR] [--examples N]
     cachepack exact --cache DIR --revconfig FILE [--output NAME] [--tmp DIR]
     make -C 3rd/rscache test-exact [EXACT_CACHE=... EXACT_REV=...]
 

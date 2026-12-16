@@ -1064,10 +1064,10 @@ Turns an OldSchool cache into an editable tree and back. The bake step of the
 cachepack unpack --cache DIR --rev NAME --src DIR [--types a,b]
                  [--compare DIR] [--compare-rev NAME]
                  [--assets[=models,songs]] [--binary[=1,2]]
-cachepack pack   --src DIR --out DIR [--base DIR] [--rev NAME] [--types a,b]
+cachepack pack   --revconfig FILE --out DIR [--base DIR] [--rev NAME] [--types a,b]
                  [--assets] [--binary] [--gamevals]
-cachepack pack   --src DIR --server-only
-cachepack verify --cache DIR --rev NAME --src DIR [--types a,b] [--assets] [--tmp DIR]
+cachepack pack   --revconfig FILE --server-only
+cachepack verify --cache DIR --rev NAME --revconfig FILE [--types a,b] [--assets] [--tmp DIR]
 cachepack membership --src DIR --rev NAME [--types a,b] [--check-only]
 ```
 

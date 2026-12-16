@@ -753,7 +753,7 @@ world_pair_checks(
     mkdir(path, 0755);
     /* First without its revision: the launch must not guess one. */
     snprintf(path, sizeof(path), "%s/pack/tw/pack_revconfig_tw.ini", content);
-    write_text(path, "[pack]\nepoch = dat2\n\n[sources]\nrev = osrs243\nconfigs = configs/osrs243 configs/tw\n");
+    write_text(path, "[pack]\nepoch = dat2\n\n[sources]\nrev = osrs243\n");
     /* The play client boots the world's client revconfig (play_manifest_write). */
     mkdir(fake_repo, 0755);
     snprintf(path, sizeof(path), "%s/revconfig", fake_repo);
@@ -927,7 +927,7 @@ world_pair_checks(
 
         snprintf(path, sizeof(path), "%s/pack/tw/pack_revconfig_tw.ini", content);
         write_text(path, "[pack]\nrevision = 243\nepoch = dat2\n\n[sources]\nrev = osrs243 ; the profile\n"
-                         "configs = configs/osrs243 configs/tw\n");
+                         "");
         snprintf(server_revconfig, sizeof(server_revconfig), "%s/pack/tw/server_revconfig_tw.ini", content);
         check(!ToriRSMapEd_SetupLaunchRev(&setup, &rev, why, sizeof(why)) && strstr(why, "no server revconfig")
                   && strstr(why, server_revconfig),

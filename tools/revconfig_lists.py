@@ -308,7 +308,7 @@ def converted_lists(content, world):
 
 def convert(content, worlds, only=None):
     """Write each world's lists from the retired forms and delete those (run
-    once; then `make pack-revconfig-<world>` drops `[sources] spawns`)."""
+    once; then delete `[sources] spawns` from the world's revconfig)."""
     plans = {w: converted_lists(content, w) for w in worlds}
     for w, lists in plans.items():
         for name, paths in lists.items():

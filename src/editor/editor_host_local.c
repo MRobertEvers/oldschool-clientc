@@ -2959,6 +2959,471 @@ cfg_base_save(
     return status;
 }
 
+/* ---- a world's own asset file and its pack line --------------------------- */
+
+/*
+ * An asset document (an interface, a clientscript) is saved where the world's
+ * pack line says its bytes are (Editor_DocTreeAssetPath). A file in another
+ * world's place is never written: the world gets its own file in its own
+ * place (Editor_WorldFileNew), made from that file, and in the same save its
+ * line in pack/<world>/<stem>.pack names it -- `file("<path under the kind
+ * folder>")`, the group keeping its id and name -- with the note
+ * `// version of <the file() it named before>` above (editor_worldfile.h).
+ * Removing that file gives the line its old file() back (the note's); a line
+ * with no note is the world's own group, and goes with its file. A group the
+ * world's pack has no line for gets one, after the highest id. Nothing else of
+ * the pack file changes, and no other world's pack is read or written.
+ */
+
+/* The line of group `name` in `text` (`<id> = <name> ...`): its start and end
+ * (newline excluded), the start of the note line above it ((size_t)-1: none),
+ * and the highest id of any line. 0 when no line names it. */
+static int
+pack_line_find(
+    const char* text,
+    size_t size,
+    const char* name,
+    size_t* out_start,
+    size_t* out_end,
+    size_t* out_note,
+    long* out_max_id)
+{
+    size_t const name_length = strlen(name);
+    size_t at = 0;
+    size_t previous = (size_t)-1;
+    int found = 0;
+
+    *out_max_id = -1;
+    *out_note = (size_t)-1;
+    while( at < size )
+    {
+        const char* newline = memchr(text + at, '\n', size - at);
+        size_t const end = newline ? (size_t)(newline - text) : size;
+        size_t content = end;
+        size_t i = at;
+
+        if( content > at && text[content - 1] == '\r' )
+            content--;
+        if( i < content && text[i] >= '0' && text[i] <= '9' )
+        {
+            long const id = strtol(text + i, NULL, 10);
+
+            while( i < content && text[i] >= '0' && text[i] <= '9' )
+                i++;
+            while( i < content && (text[i] == ' ' || text[i] == '\t') )
+                i++;
+            if( id > *out_max_id )
+                *out_max_id = id;
+            if( i < content && text[i] == '=' )
+            {
+                i++;
+                while( i < content && (text[i] == ' ' || text[i] == '\t') )
+                    i++;
+                if( !found && content - i >= name_length && memcmp(text + i, name, name_length) == 0
+                    && (i + name_length == content || text[i + name_length] == ' ' || text[i + name_length] == '\t') )
+                {
+                    char of[EDITOR_RECORDS_PATH_MAX];
+                    char hash[40];
+
+                    found = 1;
+                    *out_start = at;
+                    *out_end = content;
+                    if( previous != (size_t)-1
+                        && Editor_WorldFileNoteParse(text + previous, at - 1 - previous, of, sizeof(of), hash,
+                            sizeof(hash)) )
+                        *out_note = previous;
+                }
+            }
+        }
+        previous = at;
+        at = newline ? end + 1 : size;
+    }
+    return found;
+}
+
+/* The file() value of the line [start, end), else the group's name (a line
+ * with no file() is read at its name, cp_asset_file). */
+static void
+pack_line_file(
+    const char* line,
+    size_t length,
+    const char* name,
+    char* out,
+    size_t out_size)
+{
+    const char* at = NULL;
+    const char* close;
+
+    for( size_t i = 0; i + 6 <= length; i++ )
+        if( memcmp(line + i, "file(\"", 6) == 0 )
+            at = line + i + 6;
+    close = at ? memchr(at, '"', length - (size_t)(at - line)) : NULL;
+    if( close )
+        snprintf(out, out_size, "%.*s", (int)(close - at), at);
+    else
+        snprintf(out, out_size, "%s", name);
+}
+
+/* `line` (no newline) with its file() set to `file`: hashname()/hashcode()
+ * and everything before file() are kept. */
+static int
+pack_line_with_file(
+    const char* line,
+    size_t length,
+    const char* file,
+    char* out,
+    size_t out_size)
+{
+    size_t keep = length;
+    int written;
+
+    for( size_t i = 0; i + 7 <= length; i++ )
+        if( memcmp(line + i, " file(\"", 7) == 0 )
+        {
+            keep = i;
+            break;
+        }
+    while( keep > 0 && (line[keep - 1] == ' ' || line[keep - 1] == '\t') )
+        keep--;
+    written = snprintf(out, out_size, "%.*s file(\"%s\")", (int)keep, line, file);
+    return written > 0 && (size_t)written < out_size;
+}
+
+/* Replace [start, end) of `blob` with `with` (`with_length` bytes) and write
+ * the result to `path`. */
+static enum EditorHost_Status
+pack_write_spliced(
+    struct local_host* host,
+    const char* path,
+    const struct EditorHost_Blob* blob,
+    size_t start,
+    size_t end,
+    const char* with,
+    size_t with_length)
+{
+    size_t const total = blob->size - (end - start) + with_length;
+    char* out = ToriMem_Alloc(ToriMem_Editor(), total + 1);
+    enum EditorHost_Status status;
+
+    assert(out);
+    memcpy(out, blob->data, start);
+    memcpy(out + start, with, with_length);
+    memcpy(out + start + with_length, blob->data + end, blob->size - end);
+    status = write_file_atomic(host, path, out, total);
+    ToriMem_Free(ToriMem_Editor(), out);
+    return status;
+}
+
+/* Set `world`'s line of group `name` in pack/<world>/<stem>.pack to name
+ * `file`; `of` (or NULL) is the file() it named before, kept in the note. */
+static enum EditorHost_Status
+pack_line_set(
+    struct local_host* host,
+    const char* world,
+    const char* stem,
+    const char* name,
+    const char* file,
+    const char* of)
+{
+    char path[1600];
+    char line[1400];
+    char note[EDITOR_RECORDS_PATH_MAX + 64] = "";
+    char with[2900];
+    struct EditorHost_Blob blob;
+    size_t start = 0;
+    size_t end = 0;
+    size_t note_at;
+    long max_id;
+    int length;
+    enum EditorHost_Status status;
+
+    snprintf(path, sizeof(path), "%s/pack/%s/%s.pack", host->content_dir, world, stem);
+    status = read_whole_file(path, &blob);
+    if( status != EDITOR_HOST_OK )
+    {
+        TORIRS_ERR("editor: %s does not read: %s's line for %s is not written\n", path, world, name);
+        return EDITOR_HOST_REFUSED;
+    }
+    if( of && of[0] )
+        (void)Editor_WorldFileNote(of, NULL, note, sizeof(note));
+    if( !pack_line_find(blob.data, blob.size, name, &start, &end, &note_at, &max_id) )
+    {
+        /* A group the world adds: after the highest id, at the end. */
+        int const nl = blob.size > 0 && blob.data[blob.size - 1] != '\n';
+
+        length = snprintf(with, sizeof(with), "%s%ld = %s file(\"%s\")\n", nl ? "\n" : "", max_id + 1, name, file);
+        assert(length > 0 && (size_t)length < sizeof(with));
+        status = pack_write_spliced(host, path, &blob, blob.size, blob.size, with, (size_t)length);
+    }
+    else
+    {
+        if( !pack_line_with_file(blob.data + start, end - start, file, line, sizeof(line)) )
+            status = EDITOR_HOST_REFUSED;
+        else
+        {
+            /* A note already above stays: it names the file the world's line
+             * named first. */
+            if( end - start == strlen(line) && memcmp(blob.data + start, line, end - start) == 0 )
+            {
+                /* The line names it already. */
+                Editor_HostBlobFree(&blob);
+                return EDITOR_HOST_OK;
+            }
+            if( note_at != (size_t)-1 || !note[0] )
+                length = snprintf(with, sizeof(with), "%s", line);
+            else
+                length = snprintf(with, sizeof(with), "%s\n%s", note, line);
+            assert(length > 0 && (size_t)length < sizeof(with));
+            status = pack_write_spliced(host, path, &blob, start, end, with, (size_t)length);
+        }
+    }
+    if( status == EDITOR_HOST_OK )
+        TORIRS_LOG("editor: pack/%s/%s.pack: %s is file(\"%s\")%s%s\n", world, stem, name, file,
+            note[0] ? ", made from " : "", note[0] ? of : "");
+    Editor_HostBlobFree(&blob);
+    return status;
+}
+
+/* The world's file `file` of group `name` is gone: its line takes back the
+ * file() its note names, or, with no note, goes (a group the world added). */
+static void
+pack_line_drop(
+    struct local_host* host,
+    const char* world,
+    const char* stem,
+    const char* name,
+    const char* file)
+{
+    char path[1600];
+    char stated[EDITOR_RECORDS_PATH_MAX];
+    char of[EDITOR_RECORDS_PATH_MAX];
+    char hash[40];
+    char line[1400];
+    struct EditorHost_Blob blob;
+    size_t start = 0;
+    size_t end = 0;
+    size_t note_at;
+    long max_id;
+
+    snprintf(path, sizeof(path), "%s/pack/%s/%s.pack", host->content_dir, world, stem);
+    if( read_whole_file(path, &blob) != EDITOR_HOST_OK )
+        return;
+    if( pack_line_find(blob.data, blob.size, name, &start, &end, &note_at, &max_id) )
+    {
+        pack_line_file(blob.data + start, end - start, name, stated, sizeof(stated));
+        if( strcmp(stated, file) != 0 )
+            ; /* the line names another file: not this removal's */
+        else if( note_at != (size_t)-1
+                 && Editor_WorldFileNoteParse(blob.data + note_at, start - 1 - note_at, of, sizeof(of), hash,
+                     sizeof(hash))
+                 && pack_line_with_file(blob.data + start, end - start, of, line, sizeof(line)) )
+        {
+            if( pack_write_spliced(host, path, &blob, note_at, end, line, strlen(line)) == EDITOR_HOST_OK )
+                TORIRS_LOG("editor: pack/%s/%s.pack: %s is file(\"%s\") again\n", world, stem, name, of);
+        }
+        else
+        {
+            size_t const cut_end = end < blob.size ? end + 1 : end;
+
+            if( pack_write_spliced(host, path, &blob, note_at != (size_t)-1 ? note_at : start, cut_end, "", 0)
+                == EDITOR_HOST_OK )
+                TORIRS_LOG("editor: pack/%s/%s.pack: %s's line goes with its file\n", world, stem, name);
+        }
+    }
+    Editor_HostBlobFree(&blob);
+}
+
+/* An asset document's kind folder and extension ("interfaces", "if"), its
+ * group's name, or 0 for a document that is no asset. */
+static int
+asset_doc(
+    enum Editor_DocKind kind,
+    const char* key,
+    const char** out_dir,
+    const char** out_ext,
+    const char** out_name)
+{
+    if( kind == EDITOR_DOC_IFACE )
+    {
+        *out_dir = "interfaces";
+        *out_ext = "if";
+        *out_name = key + 3;
+        return 1;
+    }
+    if( kind == EDITOR_DOC_TEXT && strncmp(key, "cs2:", 4) == 0 )
+    {
+        *out_dir = "scripts";
+        *out_ext = "cs2";
+        *out_name = key + 4;
+        return 1;
+    }
+    return 0;
+}
+
+/* `rel` (`<dir>/<file>.<ext>`) as its pack line's file() value, `<file>`. */
+static int
+asset_file_value(
+    const char* rel,
+    const char* dir,
+    const char* ext,
+    char* out,
+    size_t out_size)
+{
+    size_t const dir_length = strlen(dir);
+    size_t const ext_length = strlen(ext);
+    size_t const length = strlen(rel);
+    int written;
+
+    if( strncmp(rel, dir, dir_length) != 0 || rel[dir_length] != '/' || length < dir_length + ext_length + 3
+        || rel[length - ext_length - 1] != '.' || strcmp(rel + length - ext_length, ext) != 0 )
+        return 0;
+    written = snprintf(out, out_size, "%.*s", (int)(length - ext_length - 1 - dir_length - 1), rel + dir_length + 1);
+    return written > 0 && (size_t)written < out_size;
+}
+
+/* Copy the file `from` to `to` (both under the content root), when `from`
+ * exists. */
+static enum EditorHost_Status
+asset_copy(
+    struct local_host* host,
+    const char* from,
+    const char* to)
+{
+    char path[2200];
+    struct EditorHost_Blob blob;
+    enum EditorHost_Status status;
+
+    snprintf(path, sizeof(path), "%s/%s", host->content_dir, from);
+    status = read_whole_file(path, &blob);
+    if( status == EDITOR_HOST_ABSENT )
+        return EDITOR_HOST_OK;
+    if( status != EDITOR_HOST_OK )
+        return status;
+    snprintf(path, sizeof(path), "%s/%s", host->content_dir, to);
+    status = write_file_atomic(host, path, blob.data, blob.size);
+    Editor_HostBlobFree(&blob);
+    return status;
+}
+
+/*
+ * Before an asset document's save: on a world, the file the save writes is
+ * the world's own (in `rel`, rewritten when the world gets a new file), and
+ * the world's pack line names it. OK with nothing to do off a world or for a
+ * document that is no asset.
+ */
+static enum EditorHost_Status
+asset_to_world(
+    struct local_host* host,
+    enum Editor_DocKind kind,
+    const char* key,
+    char* rel,
+    size_t rel_size)
+{
+    const char* world = Editor_AllocActiveWorld();
+    const char* dir;
+    const char* ext;
+    const char* name;
+    const char* stem;
+    char of[EDITOR_RECORDS_PATH_MAX];
+    char file[EDITOR_RECORDS_PATH_MAX];
+    char made[1024];
+    enum EditorHost_Status status;
+
+    if( !world || !world[0] || !asset_doc(kind, key, &dir, &ext, &name) )
+        return EDITOR_HOST_OK;
+    stem = Editor_DocTreeAssetPack(dir);
+    assert(stem);
+    if( !asset_file_value(rel, dir, ext, of, sizeof(of)) )
+        return EDITOR_HOST_REFUSED;
+    if( Editor_WorldFileInPlace(rel, world) )
+    {
+        /* The world's own file: edited in place; its line names it already,
+         * unless the group is new (no line yet). */
+        return pack_line_set(host, world, stem, name, of, NULL);
+    }
+    made[0] = '\0';
+    for( int attempt = 0; attempt < 100; attempt++ )
+    {
+        char path[2200];
+
+        if( !Editor_WorldFileNew(world, rel, attempt, made, sizeof(made)) )
+            return EDITOR_HOST_REFUSED;
+        snprintf(path, sizeof(path), "%s/%s", host->content_dir, made);
+        if( access(path, F_OK) != 0 )
+            break;
+        made[0] = '\0';
+    }
+    if( !made[0] || !asset_file_value(made, dir, ext, file, sizeof(file)) )
+        return EDITOR_HOST_REFUSED;
+    status = make_parents(host, made);
+    if( status != EDITOR_HOST_OK )
+        return status;
+    /* The world's file is made from the one its line named (an interface's
+     * .compack beside it too), then the save writes it. */
+    status = asset_copy(host, rel, made);
+    if( status == EDITOR_HOST_OK && kind == EDITOR_DOC_IFACE )
+    {
+        char from[1100];
+        char to[1100];
+
+        snprintf(from, sizeof(from), "%.*s.compack", (int)(strlen(rel) - 3), rel);
+        snprintf(to, sizeof(to), "%.*s.compack", (int)(strlen(made) - 3), made);
+        status = asset_copy(host, from, to);
+    }
+    if( status == EDITOR_HOST_OK )
+        status = pack_line_set(host, world, stem, name, file, of);
+    if( status == EDITOR_HOST_OK )
+    {
+        TORIRS_LOG("editor: %s is %s's own now: %s (made from %s)\n", name, world, made, rel);
+        snprintf(rel, rel_size, "%s", made);
+    }
+    return status;
+}
+
+/* 1 when `rel`, an asset document's file, is another world's on a world:
+ * a delete there removes no file, only the world's line. */
+static int
+asset_elsewhere(
+    enum Editor_DocKind kind,
+    const char* key,
+    const char* rel)
+{
+    const char* world = Editor_AllocActiveWorld();
+    const char* dir;
+    const char* ext;
+    const char* name;
+
+    return world && world[0] && asset_doc(kind, key, &dir, &ext, &name) && !Editor_WorldFileInPlace(rel, world);
+}
+
+/* After an asset document's delete (its file removed when it was the
+ * world's own): the world's line follows. */
+static void
+asset_removed(
+    struct local_host* host,
+    enum Editor_DocKind kind,
+    const char* key,
+    const char* rel)
+{
+    const char* world = Editor_AllocActiveWorld();
+    const char* dir;
+    const char* ext;
+    const char* name;
+    char file[EDITOR_RECORDS_PATH_MAX];
+
+    if( !world || !world[0] || !asset_doc(kind, key, &dir, &ext, &name)
+        || !asset_file_value(rel, dir, ext, file, sizeof(file)) )
+        return;
+    if( kind == EDITOR_DOC_IFACE && Editor_WorldFileInPlace(rel, world) )
+    {
+        char compack[2300];
+
+        snprintf(compack, sizeof(compack), "%s/%.*s.compack", host->content_dir, (int)(strlen(rel) - 3), rel);
+        (void)host_remove(host, compack);
+    }
+    pack_line_drop(host, world, Editor_DocTreeAssetPack(dir), name, file);
+}
+
 static enum EditorHost_Status
 local_doc_save(
     void* user_data,
@@ -2997,11 +3462,26 @@ local_doc_save(
     {
         int const existed = access(path, F_OK) == 0;
 
+        if( asset_elsewhere(kind, key, relative) )
+        {
+            /* Another world's file is never removed: the world drops its
+             * line of the group. */
+            asset_removed(host, kind, key, relative);
+            return EDITOR_HOST_OK;
+        }
         status = host_remove(host, path);
         if( status == EDITOR_HOST_OK && existed )
+        {
             list_note_file(host, relative, 0, NULL);
+            asset_removed(host, kind, key, relative);
+        }
         return status;
     }
+    /* An asset on a world: the world's own file, its pack line naming it. */
+    status = asset_to_world(host, kind, key, relative, sizeof(relative));
+    if( status != EDITOR_HOST_OK )
+        return status;
+    snprintf(path, sizeof(path), "%s/%s", host->content_dir, relative);
     status = make_parents(host, relative);
     if( status != EDITOR_HOST_OK )
         return status;

@@ -26,6 +26,7 @@
 #include "editor/editor_cfg.h"
 #include "editor/editor_doc.h"
 #include "editor/editor_jm2.h"
+#include "editor/editor_worldfile.h"
 #include "mem/torirs_mem.h"
 
 #include <assert.h>
@@ -717,11 +718,26 @@ maped_read_rel(
     return data;
 }
 
+/* 1 when the line before the one at `line_at` is a version note. */
+static int
+maped_line_noted(
+    const char* text,
+    size_t line_at)
+{
+    size_t start = line_at - 1;
+    char of[256];
+    char hash[40];
+
+    while( start > 0 && text[start - 1] != '\n' )
+        start--;
+    return Editor_WorldFileNoteParse(text + start, line_at - 1 - start, of, sizeof(of), hash, sizeof(hash));
+}
+
 /**
  * The world's own pack line for square `bare` (m50_50) in
  * pack/<world>/5_maps.pack: `<gid> = <bare> file("<world>/<bare>")`, the
- * line tools/pack_revconfig_init.py writes for a world's own file of a
- * group the cache has (WORLD_KIND_DIRS). OK when it already says so; a
+ * line for a world's own file of a group the cache has; the file() it named
+ * before is kept in a version note above it. OK when it already says so; a
  * square the cache lacks gets its own line, group (x << 8) | z in id order.
  * ABSENT when that group id is another name's, or there is no such pack.
  */
@@ -807,14 +823,31 @@ maped_world_map_line(
                 status = EDITOR_HOST_REFUSED; /* a line this code cannot read */
             else
             {
+                /* The note above the line keeps the file() it named before
+                 * (editor_worldfile.h): the provenance, and what a removal
+                 * of the world's file gives the line back. */
+                char note[300] = "";
+                size_t const line_at = (size_t)(found - text);
+                int const noted = line_at > 0 && maped_line_noted(text, line_at);
+                size_t note_length;
+                char of[200];
+
+                snprintf(of, sizeof(of), "%.*s", (int)(close - (stated + 7)), stated + 7);
+                if( !noted )
+                    (void)Editor_WorldFileNote(of, NULL, note, sizeof(note) - 1);
+                if( note[0] )
+                    strcat(note, "\n");
+                note_length = strlen(note);
                 cut_from = (size_t)(stated - text);
                 cut_to = (size_t)(close + 2 - text);
-                out_size = size - (cut_to - cut_from) + want_length;
+                out_size = size - (cut_to - cut_from) + want_length + note_length;
                 out = ToriMem_Alloc(ToriMem_Editor(), out_size + 1);
                 assert(out);
-                memcpy(out, text, cut_from);
-                memcpy(out + cut_from, want, want_length);
-                memcpy(out + cut_from + want_length, text + cut_to, size - cut_to);
+                memcpy(out, text, line_at);
+                memcpy(out + line_at, note, note_length);
+                memcpy(out + line_at + note_length, text + line_at, cut_from - line_at);
+                memcpy(out + cut_from + note_length, want, want_length);
+                memcpy(out + cut_from + note_length + want_length, text + cut_to, size - cut_to);
                 status = Editor_HostLocalWriteFile(&maped->files, rel, out, out_size);
                 if( status == EDITOR_HOST_OK )
                     saved_path_add(maped, rel);
@@ -840,8 +873,7 @@ maped_world_map_line(
     else if( !gid_taken )
     {
         /* A square the cache lacks: its own group, numbered as the cache
-         * numbers every map group, (x << 8) | z, in id order -- the line
-         * tools/pack_revconfig_init.py writes for it (MAP_SQUARE). */
+         * numbers every map group, (x << 8) | z, in id order. */
         char line_text[200];
         size_t at = insert_at == (size_t)-1 ? size : insert_at;
         int const n = snprintf(line_text, sizeof(line_text), "%ld = %s file(\"%s/%s\")\n", gid, bare, world, bare);

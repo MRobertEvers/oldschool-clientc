@@ -178,7 +178,8 @@ def tree(root):
               "[sources]\ncontent = ../..\nrev = %s\n%s\n"
               "[dat2_pack:client]\nmaster_index = 255\n2 = 2_configs.client.pack\n\n"
               "[dat2_pack:server]\nmaster_index = 255\n2 = 2_configs.server.pack\n"
-              % (REV, "statements = ../%s\n" % REV if world == "fxw" else ""))
+              % (REV, "\n[statements]\n2_configs.groups = {0}2_configs.groups\n"
+                 "client.crcs = {0}client.crcs\n".format("" if world == REV else "../%s/" % REV)))
     write(os.path.join(root, "server/scripts/fxw/fxw.inv"), "// The world's own bag.\n\n"
                                                          "[fx_world_bag]\nsize=4\nparam=default\n"
                                                          "scope=perm\nrestock=no\nallstock=no\n"
@@ -260,8 +261,11 @@ def main():
         write(os.path.join(src, "configs", REV, "all.inv"), read(os.path.join(root, "configs", REV, "all.inv")))
         write(os.path.join(src, "pack", REV, "inv.pack"), read(os.path.join(root, "pack", REV, "inv.pack")))
         write_lists(src, REV, ("inv",))
+        src_revconfig = os.path.join(src, "pack", REV, "pack_revconfig_%s.ini" % REV)
+        write(src_revconfig, "[sources]\ncontent = ../..\nrev = %s\n\n[statements]\n" % REV)
         cache = os.path.join(work, "cache")
-        run([cp, "pack", "--src", src, "--out", cache, "--types", "inv"], "pack the base cache")
+        run([cp, "pack", "--revconfig", src_revconfig, "--out", cache, "--types", "inv"],
+            "pack the base cache")
         # The revision's statements of how its cache stores its groups (an
         # exact build re-states them): what the old export writes.
         old = os.path.join(work, "old_export")

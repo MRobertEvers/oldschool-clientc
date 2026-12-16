@@ -432,7 +432,6 @@ test_check(const char* scratch)
     put(root, "pack/w/script.packsources", "// w\nserver/scripts/w/a.rs2\n");
     put(root, "pack/w/npc.packsources", "// w\nconfigs/w/w.npc\n// unlisted: configs/w/later.npc a later quest\n");
     put(root, "server/scripts/w/a.rs2", "[proc,a]\n");
-    put(root, "server/scripts/w/.revision", "w\n");
     put(root, "configs/w/w.npc", "[w]\n");
     put(root, "configs/w/later.npc", "[later]\n");
     put(root, "pack/w/npc.pack", "1=w\n");

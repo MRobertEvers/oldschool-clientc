@@ -179,7 +179,7 @@ def main():
         with tempfile.TemporaryDirectory(prefix='plugin-hooks-',dir=args.cache.parent) as temporary:
             stage=Path(temporary)/'stage'
             subprocess.run([sys.executable,__file__,'--spec',str(args.spec),'--base',str(args.base),'--stage',str(stage)],check=True)
-            subprocess.run([str(args.cachepack),'pack','--src',str(stage),'--out',str(args.cache),
+            subprocess.run([str(args.cachepack),'pack','--revconfig',str(stage/'pack/osrs239/pack_revconfig_osrs239.ini'),'--out',str(args.cache),
                 '--base',str(args.base),'--rev','osrs239','--asset-only','--assets=scripts',
                 '--archive-list',str(stage/'archives.txt')],check=True)
         args.check=True
@@ -209,9 +209,11 @@ def main():
         return 0 if args.build else 1
     if not args.stage: parser.error('--stage is required when not checking')
     args.stage.mkdir(parents=True,exist_ok=False)
-    # The stage's names folder is its revision's, pack/<rev>/ (the pack below
-    # runs with --rev osrs239; there is no pack/ root).
+    # The stage's world, pack/osrs239/, named by its pack revconfig (the pack
+    # below is given it): its content root and profile; it reads no statement.
     (args.stage/'scripts').mkdir();(args.stage/'pack'/'osrs239').mkdir(parents=True)
+    (args.stage/'pack/osrs239/pack_revconfig_osrs239.ini').write_text(
+        "[sources]\ncontent = ../..\nrev = osrs239\n\n[statements]\n")
     name='script_'+str(spec['script_id'])
     (args.stage/'scripts'/(name+'.cs2b')).write_bytes(output)
     (args.stage/'pack/osrs239/12_clientscripts.pack').write_text(f"{spec['script_id']}={name}\n")

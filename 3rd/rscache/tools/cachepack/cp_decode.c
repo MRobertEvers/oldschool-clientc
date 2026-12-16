@@ -2765,7 +2765,7 @@ cs2_seed_record_names(struct cp_cs2_state* state)
     memset(&stats, 0, sizeof(stats));
     {
         char pack_dir[1200];
-        cp_tree_dir(pack_dir, sizeof(pack_dir), state->ctx->srcdir, "pack");
+        cp_world_names_dir(pack_dir, sizeof(pack_dir), state->ctx->srcdir);
         snprintf(path, sizeof(path), "%s/stat.pack", pack_dir);
     }
     if( lc_pack_load(&stats, path, "stat", 1) )

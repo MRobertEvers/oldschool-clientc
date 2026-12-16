@@ -179,6 +179,28 @@ RSCache_WorldRev(
     char* out,
     size_t out_size);
 
+/** The file `world`'s pack revconfig (pack/<world>/pack_revconfig_<world>.ini)
+ *  states for `name` in its [statements] section, resolved against the
+ *  revconfig's folder, into `out`. 0 when the world has no revconfig or
+ *  states no such name (no folder is looked in for it). */
+int
+RSCache_WorldStatement(
+    const char* content_root,
+    const char* world,
+    const char* name,
+    char* out,
+    size_t out_size);
+
+/** The ids a `.memberpack` file names (`<id>=<name>` lines; comments as an id
+ *  table's), as a bit set: `*out_bits` (caller frees) holds `*out_count`
+ *  bits, bit `id` set for each id named. 1, or 0 when the file does not
+ *  open. */
+int
+RSCache_MemberIdsLoad(
+    const char* path,
+    uint8_t** out_bits,
+    uint32_t* out_count);
+
 /** The backstop for tables that restate one another: `own` (the table of
  *  `ns` at `own_path`, of `world`) against the same type's table of every
  *  other world meta.ini lists that stands on the same revision

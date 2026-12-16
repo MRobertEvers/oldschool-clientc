@@ -707,48 +707,36 @@ build_inputs_listed(
         }
     }
     /* What the build reads by name beside the lists: the revision's
-     * statements of each index it restates (`<statements>/<n>_<kind>.groups`,
-     * the sprite encodings, the long script vars), and the undecoded config
-     * groups (`configs/<rev>/config_<g>.bin`, `.memberpack`). */
+     * statements (the revconfig's `[statements]` lines, each a file: every
+     * `<n>_<kind>.groups`, the sprite encodings, the long script vars, the
+     * raw groups' `.memberpack`), each interface's component names (the
+     * `.compack` beside the file its line names) and the undecoded config
+     * groups' bytes (the `file("...")` of each `config_<g>` line under
+     * configs/). cp_rev_open refuses a revconfig with no `[statements]`. */
     {
-        int at = RSCache_PackRevValueNext(&s->config, "sources", "statements", -1);
-        char statedir[1100];
-        static const char* const extras[] = { "8_sprites.encoding", "12_clientscripts.long.vars" };
-
-        if( at >= 0 && s->config.values[at].value[0] )
+        for( int v = 0; v < s->config.value_count; v++ )
         {
-            const struct RSCache_PackRevValue* value = &s->config.values[at];
+            const struct RSCache_PackRevValue* value = &s->config.values[v];
 
+            if( strcmp(value->section, "statements") != 0 )
+                continue;
             if( value->value[0] == '/' || (value->value[0] && value->value[1] == ':') )
-                snprintf(statedir, sizeof(statedir), "%s", value->value);
+                snprintf(path, sizeof(path), "%s", value->value);
             else
-                snprintf(statedir, sizeof(statedir), "%s/%s", value->dir, value->value);
+                snprintf(path, sizeof(path), "%s/%s", value->dir, value->value);
+            TorirsPackInputs_AddFile(inputs, path);
         }
-        else
-            snprintf(statedir, sizeof(statedir), "%s", dir);
         for( int i = 0; i < s->config.index_count; i++ )
         {
             const struct RSCache_PackRevIndex* index = &s->config.indexes[i];
 
-            for( int p = 0; p < index->pack_count; p++ )
-            {
-                const char* base = strrchr(index->packs[p].path, '/');
-                const char* dot;
-
-                base = base ? base + 1 : index->packs[p].path;
-                dot = strchr(base, '.');
-                if( !dot )
-                    continue;
-                snprintf(path, sizeof(path), "%s/%.*s.groups", statedir, (int)(dot - base), base);
-                TorirsPackInputs_AddFile(inputs, path); /* only the indexes it states */
-            }
-            /* An interface's component names (interfaces/<rev>/<name>.compack). */
+            /* An interface's component names (interfaces/<file>.compack). */
             for( int g = 0; index->id == 3 && g < index->group_count; g++ )
             {
-                if( !index->groups[g].name )
+                if( !index->groups[g].file )
                     continue;
-                snprintf(path, sizeof(path), "%s/interfaces/%s/%s.compack", sources->content, sources->rev,
-                         index->groups[g].name);
+                snprintf(path, sizeof(path), "%s/interfaces/%s.compack", sources->content,
+                         index->groups[g].file);
                 TorirsPackInputs_AddFile(inputs, path);
             }
             if( index->id != 2 )
@@ -757,19 +745,11 @@ build_inputs_listed(
             {
                 const char* name = index->groups[g].name;
 
-                if( !name || strncmp(name, "config_", 7) != 0 )
-                    continue;
-                snprintf(path, sizeof(path), "%s/configs/%s/%s.bin", sources->content, sources->rev, name);
-                TorirsPackInputs_AddFile(inputs, path);
-                snprintf(path, sizeof(path), "%s/configs/%s/%s.memberpack", sources->content, sources->rev,
-                         name);
+                if( !name || strncmp(name, "config_", 7) != 0 || !index->groups[g].file )
+                    continue; /* a config_ line with no file() is refused by the build */
+                snprintf(path, sizeof(path), "%s/configs/%s.bin", sources->content, index->groups[g].file);
                 TorirsPackInputs_AddFile(inputs, path);
             }
-        }
-        for( size_t e = 0; e < sizeof(extras) / sizeof(extras[0]); e++ )
-        {
-            snprintf(path, sizeof(path), "%s/%s", statedir, extras[e]);
-            TorirsPackInputs_AddFile(inputs, path);
         }
     }
     return ok;
@@ -3038,7 +3018,7 @@ main(
     if( argc >= 2 && strcmp(argv[1], "submit") == 0 )
         return TorirsPack_Submit(argc, argv, torirspack_command);
     if( argc >= 2 && (strcmp(argv[1], "stamp-unchanged") == 0 || strcmp(argv[1], "reads-unchanged") == 0 ||
-                      strcmp(argv[1], "world-args") == 0) )
+                      strcmp(argv[1], "world-args") == 0 || strcmp(argv[1], "compiler-reads") == 0) )
         return TorirsPack_SubmitTool(argc, argv);
     /* The development store's build and its service (torirspack_gen.h). */
     if( argc >= 2 && strcmp(argv[1], "gen") == 0 )

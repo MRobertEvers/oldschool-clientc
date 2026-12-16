@@ -166,6 +166,9 @@ test-maped-world fast
 test-torirspack-submit fast
 
 # ---- the cache, the server pack ----
+# The server output's formats and refusals (a table name with no record, a
+# record no table names), on a revconfig it writes: no cache, no tree.
+test-torirspack-server fast
 test-edit-world full
 test-editor-derive full
 test-live-reload full

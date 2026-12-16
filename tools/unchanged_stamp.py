@@ -1,10 +1,9 @@
 """--unchanged-stamp FILE: skip a generator run whose inputs did not move.
 
-The editor's Submit build runs two python generators before it packs
-(tools/pack_revconfig_init.py, the pack folder; tools/worldmap_regen.py, the
-world map), and most Submits (a script body, a spawn row) change nothing either
-reads: a second of python each on Windows for nothing. With --unchanged-stamp
-the run records every file it opened or stat'ed, every folder it listed and
+The editor's Submit build runs a python generator before it packs
+(tools/worldmap_regen.py, the world map), and most Submits (a script body,
+a spawn row) change nothing it reads: a second of python on Windows for
+nothing. With --unchanged-stamp the run records every file it opened or stat'ed, every folder it listed and
 every path it asked about, as the tree stood when it began; the next run with
 the same arguments is skipped when each is as recorded. The racy rule
 (docs/PACK_REVCONFIG.md): sizes and full-resolution mtimes compared for

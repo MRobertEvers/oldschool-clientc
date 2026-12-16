@@ -5,7 +5,7 @@
 # and its error is a job line with the stage-relative path; the put is gone
 # afterwards; the next run reads the disk's script again and is clean; a work
 # dir inside the content tree is refused. Then a WORLD (--world): the tree's
-# walk never enters its `.revision` folder, so a broken script of the world's
+# list never names the world's own script, so a broken script of the world's
 # own is not compiled; with --world the tool compiles exactly the world's
 # script.packsources, with the world's packs, and its error is a job line; the
 # stage holds exactly the files the world's lists name (the dbtable a record
@@ -47,29 +47,20 @@ printf 'server/scripts/osrs243/areas/x/scripts/hans.rs2\n' > "$t/content/pack/t/
 cat > "$t/fake_sscompile" <<'EOF'
 #!/bin/sh
 # sscompile --sources <list> --content-root <root>: an error for every `mes2`
-# in the list's `.rs2` lines, each read under <root> (the --src walk is kept
-# in the stand-in only to show the tool never uses it).
+# in the list's `.rs2` lines, each read under <root>.
 # Every argument is kept in <stage's parent>/args for the test.
-src=""; sources=""; root=""
+sources=""; root=""
 args="$*"
 while [ $# -gt 0 ]; do
     case "$1" in
-        --src) src=$2; shift ;;
         --sources) sources=$2; shift ;;
         --content-root) root=$2; shift ;;
     esac
     shift
 done
-if [ -n "$sources" ]; then
-    echo "$args" > "$root/args"
-    files=$(grep '\.rs2$' "$sources" | grep -v '^//' | sed "s#^#$root/#")
-else
-    echo "$args" > "$src/../args"
-    files=$(find "$src" -name '*.rs2' | while read -r f; do
-        d=$(dirname "$f"); marked=0
-        while [ "$d" != "$src" ]; do [ -e "$d/.revision" ] && marked=1; d=$(dirname "$d"); done
-        [ $marked = 0 ] && echo "$f"; done)
-fi
+[ -n "$sources" ] || { echo "the stand-in sscompile reads only --sources" >&2; exit 3; }
+echo "$args" > "$root/args"
+files=$(grep '\.rs2$' "$sources" | grep -v '^//' | sed "s#^#$root/#")
 bad=0; n=0
 for f in $files; do
     n=$((n + 1))
@@ -119,8 +110,6 @@ check $? "and nothing is written there"
 # ---- a world ----
 mkdir -p "$t/content/server/scripts/tw/x/scripts" "$t/content/pack/tw" "$t/content/configs/tw" \
     "$t/work/puts/tw/x/scripts"
-echo tw > "$t/content/server/scripts/tw/.revision"
-echo tw > "$t/content/configs/tw/.revision"
 printf '[proc,tw_x]\nmes2("world");\n' > "$t/content/server/scripts/tw/x/scripts/x.rs2"
 printf '[t]\ncolumn=a,int\n' > "$t/content/configs/tw/t.dbtable"
 # Every list a world has, empty but for the two this test names files in.

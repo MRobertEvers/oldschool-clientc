@@ -572,6 +572,8 @@ line_is_prose(const char* line)
         scan++;
     if( !*scan )
         return 1; /* blank */
+    if( scan[0] == ';' || scan[0] == '#' )
+        return 1; /* a comment line, as the packer reads pack files (a world's header) */
     return scan[0] == '/' && scan[1] == '/';
 }
 

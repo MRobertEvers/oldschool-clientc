@@ -396,7 +396,6 @@ test_ranking(const char* scratch)
     write_file(root, "server/scripts/r/a.rs2",
         "[opnpc1,_]\n[opnpc1,_guard]\n[opnpc2,_guard]\n[opnpc1,bob]\n[opheldu,_]\n[opheldu,_tool]\n[ai_timer,_]\n");
     write_file(root, "server/scripts/r/b.rs2", "[opnpc1,bob]\n");
-    write_file(root, "server/scripts/r/other/.revision", "");
     write_file(root, "server/scripts/r/other/c.rs2", "[opnpc3,bob]\n");
     write_file(root, "server/scripts/w/d.rs2", "[opnpc4,bob]\n");
     CHECK(ToriRSMapEd_CompileSetLoad(root, "w", &set, why, sizeof(why)) && set.file_count == 3,

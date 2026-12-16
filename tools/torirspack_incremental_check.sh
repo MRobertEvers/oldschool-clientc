@@ -27,8 +27,8 @@
 # there, 236,000 hard links, took minutes per case): each case keeps a
 # snapshot of the tree as it stood, hard links of every file but the compiled
 # scripts (copied: sscompile rewrites them in place). Every edit and put-back
-# replaces a file (sed -i, cp --remove-destination, `append`; the pack folder
-# is unlinked before it is regenerated), never writing into a linked one. A
+# replaces a file (sed -i, cp --remove-destination, `append`, `pin`), never
+# writing into a linked one. A
 # second run on the same content takes the kept references (REF_CACHE below)
 # and builds nothing from nothing, on every platform. CASES: quick (one case
 # per edit kind and the record cases: the full tier), records (the record
@@ -50,20 +50,27 @@ esac
 [ "$JOBS" -ge 1 ] 2>/dev/null || JOBS=1
 names=()
 
-# The builds from nothing depend on the content and the case list, not on the
-# packer under test (whose job is to write the same bytes): with REF_CACHE (a
-# folder) and REF_KEY (what names the content: the makefile passes its
-# commit, and none when the checkout has changes), each case's reference --
-# a list of its pair's files and their checksums -- and the first pair are
-# kept there and taken by the next run of the same cases on the same content.
-# A packer change that moves the bytes a build from nothing writes FAILS
-# against them: bump REF_EPOCH when that is the intent. 2 (2026-12-14): the
-# kept first pair is rebuilt in the current formats (<state>.reads version 3,
+# The builds from nothing depend on the content, the case list and the
+# programs that build them: with REF_CACHE (a folder) and REF_KEY (what names
+# the content: the makefile passes its commit, and none when the checkout has
+# changes), each case's reference -- a list of its pair's files and their
+# checksums -- and the first pair are kept there and taken by the next run of
+# the same cases on the same content BY THE SAME torirspack and sscompile
+# (their bytes are in the key). A packer built from other code builds its
+# own references: a change that moves the bytes a build from nothing writes
+# never meets references an older packer wrote. 2 (2026-12-14): the kept
+# first pair is rebuilt in the current formats (<state>.reads version 3,
 # <state>.records), so the cases follow it as they follow a fresh one.
 REF_EPOCH=2
 refdir=""
 if [ -n "${REF_CACHE:-}" ] && [ -n "${REF_KEY:-}" ]; then
-	refdir="$REF_CACHE/$(printf '%s %s %s %s\n' "$REF_KEY" "${CASES:-all}" "$REF_EPOCH" "$(cksum < "$0")" | cksum | cut -d' ' -f1)"
+	refdir="$REF_CACHE/$(printf '%s %s %s %s %s %s\n' "$REF_KEY" "${CASES:-all}" "$REF_EPOCH" "$(cksum < "$0")" \
+		"$(cksum < "$TP")" "$(cksum < "$SSC")" | cksum | cut -d' ' -f1)"
+	if [ -f "$refdir/first/pack.state" ]; then
+		echo "     kept references: $refdir (this content, these cases, this torirspack and sscompile)"
+	else
+		echo "     no kept references for this content, these cases and this torirspack and sscompile: $refdir"
+	fi
 	mkdir -p "$refdir"
 fi
 # manifest <pair dir>: its files (inputs.stat aside: a hint holding the
@@ -77,27 +84,6 @@ compile() {
 	"$SSC" --sources "$TREE/pack/$WORLD/script.packsources" --out "$TREE/server/scripts/build_$WORLD" \
 		--pack "$TREE/pack/$WORLD" \
 		--content-root "$TREE" > "$S/ssc.log" 2>&1 || { echo "FAIL: sscompile (see $S/ssc.log)"; exit 1; }
-}
-
-# regen: the world's pack folder regenerated from the tree, as a Submit does
-# before its build (tools/pack_revconfig_init.py): a record's new name, or a
-# world's first copy of a revision record, moves its tables and pack lines.
-# REGEN_REPO is the repository (the makefile passes it); without it the record
-# cases that need it are skipped.
-regen() {
-	local args
-	# The snapshots (pair) hard-link the tree, and the generator writes the
-	# pack folder in place: the folder gets files of its own first.
-	cp -a "$TREE/pack/$WORLD" "$TREE/pack/$WORLD.unlinked"
-	rm -rf "${TREE:?}/pack/${WORLD:?}"
-	mv "$TREE/pack/$WORLD.unlinked" "$TREE/pack/$WORLD"
-	args="$(cd "$REGEN_REPO" && python3 tools/revconfig_new.py --content "$TREE" make-args "$WORLD" pack)" ||
-		{ echo "FAIL: revconfig_new.py make-args"; exit 1; }
-	(cd "$REGEN_REPO" && python3 tools/pack_revconfig_init.py --content "$TREE" --name "$WORLD" --pure \
-		--base "${REGEN_BASE:-$REGEN_REPO/cache.$REV}" \
-		--client-revconfig "$REGEN_REPO/revconfig/$WORLD/client_revconfig_$WORLD.ini" \
-		--scripts "$TREE/server/scripts/build_$WORLD" $args --force) > "$S/regen.log" 2>&1 ||
-		{ echo "FAIL: pack_revconfig_init.py (see $S/regen.log)"; exit 1; }
 }
 
 # pin <id table> <name>: a new record's line, as Copy to new writes it: the
@@ -152,10 +138,6 @@ records() {
 	case_ "a shop's stock (an inv record)" \
 		"server/scripts/$REV/minigames/minigame_motherlode/configs/motherlode_shop.inv" \
 		's/^stock1=motherlode_reward_hat,100,1$/stock1=motherlode_reward_hat,99,1/'
-	if [ -z "${REGEN_REPO:-}" ]; then
-		echo "skip the record cases that regenerate the pack folder: no REGEN_REPO"
-		return
-	fi
 	# Copy to new of an npc as the editor saves it (torirsmapedctl cfg-copy):
 	# the client section a new file of the world's records, the server section
 	# a new file under edited/, the name pinned; the copy renamed; deleted.
@@ -177,15 +159,15 @@ records() {
 	else
 		snew=""
 	fi
-	regen; pair "Copy to new of an npc (a new name, new files)"
+	pair "Copy to new of an npc (a new name, new files)"
 	sed -i 's/^\[thistle_elder_p5\]$/[thistle_elder_p6]/' "$TREE/$cnew" ${snew:+"$TREE/$snew"}
 	sed -i 's/=thistle_elder_p5$/=thistle_elder_p6/' "$TREE/pack/$WORLD/npc.pack"
-	regen; pair "a record renamed"
+	pair "a record renamed"
 	rm -rf "$TREE/$cnew" "$TREE/server/scripts/$WORLD/edited/thistle_elder_p5"
 	list_del "$cnew"; [ -z "$snew" ] || list_del "$snew"
 	rmdir "$TREE/server/scripts/$WORLD/edited" 2>/dev/null
 	cp -p --remove-destination "$S/saved_npc.pack" "$TREE/pack/$WORLD/npc.pack"
-	regen; pair "a record deleted"
+	pair "a record deleted"
 	# Copy to new of a loc, deleted by the next case's put-back: the block in
 	# every file that states it (one whole block once the world's records are
 	# organized, tools/organize_worlds.py; a client and a server section before).
@@ -198,7 +180,7 @@ records() {
 		append "$TREE/$f" "$(echo; block "$TREE/$f" thistle_cellar_door | sed 's/^\[thistle_cellar_door\]$/[thistle_cellar_door_p5]/')"
 	done
 	pin "$TREE/pack/$WORLD/loc.pack" thistle_cellar_door_p5
-	regen; pair "Copy to new of a loc (a new name)"
+	pair "Copy to new of a loc (a new name)"
 	for f in "${holds[@]}" "pack/$WORLD/loc.pack"; do
 		cp -p --remove-destination "$S/saved_$(basename "$f")" "$TREE/$f"
 	done
@@ -217,10 +199,9 @@ records() {
 	awk '/^\[/ { on = $0 == "[underlay_63]" } on && /^colour=/ { print "colour=0x4060E0"; next } { print }' \
 		"$TREE/$official" > "$TREE/$copy"
 	list_del "$official"; list_add "$copy"
-	regen; pair "a floor recoloured (the world's own file of the revision's records)"
+	pair "a floor recoloured (the world's own file of the revision's records)"
 	rm -f "$TREE/$copy"; rmdir -p "$(dirname "$TREE/$copy")" 2>/dev/null
 	list_del "$copy"; list_add "$official"
-	regen
 }
 
 # build <dir> [previous dir] [tree]: the pair into <dir>, timed.

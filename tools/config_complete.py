@@ -7,7 +7,8 @@ asks cachepack which keys are missing -- `cachepack missing` merges the tree
 exactly as `pack` does -- and appends `<key>=default` to the record's block in
 the first file that declares it, leaving every other byte of the file alone.
 
-    python3 tools/config_complete.py --src OSRS-Content/osrs-content [--check]
+    python3 tools/config_complete.py --src OSRS-Content/osrs-content \
+        --revconfig OSRS-Content/osrs-content/pack/osrs243/pack_revconfig_osrs243.ini [--check]
 
 `--check` writes nothing and exits 1 if anything is missing (a gate).
 """
@@ -21,8 +22,8 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 DEFAULT_CACHEPACK = os.path.join(HERE, "..", "3rd", "rscache", "tools", "cachepack", "cachepack")
 
 
-def missing(cachepack, src, rev):
-    argv = [cachepack, "missing", "--src", src, "--rev", rev]
+def missing(cachepack, revconfig, rev):
+    argv = [cachepack, "missing", "--revconfig", revconfig] + (["--rev", rev] if rev else [])
     out = subprocess.run(argv,
                          check=True, capture_output=True, text=True, encoding="latin-1").stdout
     by_file = collections.defaultdict(lambda: collections.defaultdict(list))
@@ -88,12 +89,14 @@ def complete_file(path, records):
 def main():
     parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     parser.add_argument("--src", required=True)
-    parser.add_argument("--rev", default="osrs239")
+    parser.add_argument("--revconfig", required=True,
+                        help="the world's pack revconfig: the world whose records are completed")
+    parser.add_argument("--rev", help="the profile, when not the revconfig's [sources] rev")
     parser.add_argument("--cachepack", default=DEFAULT_CACHEPACK)
     parser.add_argument("--check", action="store_true")
     args = parser.parse_args()
 
-    by_file = missing(args.cachepack, args.src, args.rev)
+    by_file = missing(args.cachepack, args.revconfig, args.rev)
     total = sum(len(k) for r in by_file.values() for k in r.values())
     records = sum(len(r) for r in by_file.values())
     if args.check:

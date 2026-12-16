@@ -2,7 +2,10 @@
 """tools/worldmap_regen.py on a small tree it writes: a world paints a floor and
 places a map icon in one square; only that square's geography is written, only
 the edited tiles change, and a run with state, a run without and `--all` give
-the same bytes.
+the same bytes. The world's line in pack/<world>/18_worldmapgeography.pack
+names the world's file while it is there and the revision's again when it
+goes, every other byte of the pack file kept; a square's files are the ones
+the pack lines name, wherever they are.
 
     python3 tools/test_worldmap_regen.py
 """
@@ -20,6 +23,9 @@ REV = "osrs243"
 WORLD = "w"
 
 HEAD = "==== GEOGRAPHY ====\n// fixture\n\ntiles=4096\n"
+GEO_PACK = ("; The w world's own pack file.\n\n"
+            '12850 = worldmapgeo_12850 hashcode(7) file("osrs243/worldmapgeo_12850")  // a note\n'
+            '12851 = worldmapgeo_12851 file("osrs243/worldmapgeo_12851")\n')
 
 
 def write(path, text):
@@ -76,6 +82,14 @@ class WorldMapRegen(unittest.TestCase):
               "==== LOC ====\n0 5 5: 102 0 1\n0 20 30: 100 22 0\n0 21 30: 101 22 0\n")
         shutil.copy(os.path.join(t, "maps", REV, "m50_51.jm2"), os.path.join(t, "maps", WORLD, "m50_51.jm2"))
         shutil.copy(os.path.join(t, "maps", REV, "m50_51.jl2"), os.path.join(t, "maps", WORLD, "m50_51.jl2"))
+        # The pack lines: each square's file, the world's geography lines.
+        write(os.path.join(t, "pack", REV, "5_maps.pack"),
+              '12850 = m50_50 file("%s/m50_50")\n12851 = m50_51 file("%s/m50_51")\n' % (REV, REV))
+        write(os.path.join(t, "pack", WORLD, "5_maps.pack"),
+              '12850 = m50_50 file("%s/m50_50")\n12851 = m50_51 file("%s/m50_51")\n' % (WORLD, WORLD))
+        write(os.path.join(t, "pack", WORLD, "pack_revconfig_%s.ini" % WORLD), "[sources]\nrev = %s\n" % REV)
+        self.geo_pack = os.path.join(t, "pack", WORLD, "18_worldmapgeography.pack")
+        write(self.geo_pack, GEO_PACK)
         self.out = os.path.join(t, "worldmap", "geography", WORLD)
         self.state = os.path.join(t, "state", "worldmap_regen.state")
 
@@ -127,6 +141,46 @@ class WorldMapRegen(unittest.TestCase):
         report = self.regen(state_path=self.state)
         self.assertEqual(report["removed"], 1, "undone: the world copy goes")
         self.assertNotIn("worldmapgeo_12851.wmg", os.listdir(self.out))
+
+    def test_the_worlds_line_names_its_file_and_the_revisions_again(self):
+        self.regen()
+        self.assertEqual(read(self.geo_pack), GEO_PACK.replace('file("osrs243/worldmapgeo_12850")',
+                                                               'file("w/worldmapgeo_12850")'),
+                         "only the written group's file() changes; its hash and comment stay")
+        jl2 = os.path.join(self.tree, "maps", WORLD, "m50_50.jl2")
+        shutil.copy(os.path.join(self.tree, "maps", REV, "m50_50.jl2"), jl2)
+        shutil.copy(os.path.join(self.tree, "maps", REV, "m50_50.jm2"), jl2[:-4] + ".jm2")
+        report = self.regen()
+        self.assertEqual(report["removed"], 1)
+        self.assertEqual(read(self.geo_pack), GEO_PACK, "undone: the line names the revision's file again")
+        mtime = os.stat(self.geo_pack).st_mtime_ns
+        self.regen()
+        self.assertEqual(os.stat(self.geo_pack).st_mtime_ns, mtime, "nothing to change: the pack file not written")
+
+    def test_a_square_is_the_file_its_line_names(self):
+        """The folder means nothing: the world's line naming a file anywhere
+        is the world's square; naming the revision's file, it is the
+        revision's."""
+        t = self.tree
+        os.makedirs(os.path.join(t, "maps", "elsewhere"))
+        for ext in ("jm2", "jl2"):
+            shutil.move(os.path.join(t, "maps", WORLD, "m50_50.%s" % ext),
+                        os.path.join(t, "maps", "elsewhere", "edit_a.%s" % ext))
+        write(os.path.join(t, "pack", WORLD, "5_maps.pack"),
+              '12850 = m50_50 file("elsewhere/edit_a")\n12851 = m50_51 file("%s/m50_51")\n' % REV)
+        self.regen()
+        self.assertEqual(sorted(os.listdir(self.out)), ["worldmapgeo_12850.wmg"])
+        write(os.path.join(t, "pack", WORLD, "5_maps.pack"),
+              '12850 = m50_50 file("%s/m50_50")\n12851 = m50_51 file("%s/m50_51")\n' % (REV, REV))
+        self.regen()
+        self.assertFalse(os.path.isdir(self.out), "both lines the revision's: no world geography")
+        self.assertEqual(read(self.geo_pack), GEO_PACK)
+
+    def test_a_group_with_no_line_fails(self):
+        write(self.geo_pack, GEO_PACK.replace('12850 = worldmapgeo_12850 hashcode(7) file("osrs243/worldmapgeo_12850")'
+                                              '  // a note\n', ""))
+        with self.assertRaises(worldmap_regen.Gap):
+            self.regen()
 
     def test_records_read_back_as_written(self):
         for text in ("s u48", "s u0 o454", "u59 lv2", "u59 lv2 ov:0", "u63 lv1 ov:14;5;1",

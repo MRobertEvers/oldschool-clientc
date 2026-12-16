@@ -33,6 +33,33 @@ rm -rf "$TMP"
 mkdir -p "$TMP/tree/configs/osrs239" "$TMP/tree/pack/osrs239" "$TMP/tree/server/scripts/t" "$TMP/un/configs/osrs239" \
     "$TMP/un/pack/osrs239" "$TMP/re/configs/osrs239" "$TMP/re/pack/osrs239"
 
+# A tree is packed as a world: pack/<rev>/pack_revconfig_<rev>.ini names its
+# content root and profile (kept when an unpack wrote it), and the lists beside
+# it name every record file it builds from -- configs/<rev>/all.<type> where the
+# tree has one -- and its constant files.  world TREE REV [CONSTANT_FILE...]
+world() {
+    w_tree=$1
+    w_rev=$2
+    shift 2
+    w_dir="$w_tree/pack/$w_rev"
+    mkdir -p "$w_dir"
+    [ -f "$w_dir/pack_revconfig_$w_rev.ini" ] ||
+        printf '[sources]\ncontent = ../..\nrev = %s\n\n[statements]\n' "$w_rev" >"$w_dir/pack_revconfig_$w_rev.ini"
+    "$CP" --list | awk 'NR > 1 { print $1 }' | while read -r w_type; do
+        if [ -f "$w_tree/configs/$w_rev/all.$w_type" ]; then
+            echo "configs/$w_rev/all.$w_type"
+        else
+            echo "// no $w_type records"
+        fi >"$w_dir/$w_type.packsources"
+    done
+    {
+        echo "// the constant files"
+        for w_file in "$@"; do
+            echo "$w_file"
+        done
+    } >"$w_dir/script.packsources"
+}
+
 # ---- synthetic -------------------------------------------------------------
 T="$TMP/tree"
 printf '0=t_test\n' >"$T/pack/osrs239/dbtable.pack"
@@ -67,8 +94,9 @@ EOF
 # Built with printf: an editor would strip the trailing blank a heredoc line needs.
 printf 'data=thing,bones,ends in blanks\\ \\ \n' >>"$T/configs/osrs239/all.dbrow"
 printf '^answer = 42 // the constant\n' >"$T/server/scripts/t/t.constant"
+world "$T" osrs239 server/scripts/t/t.constant
 
-if ! "$CP" pack --src "$T" --out "$TMP/c1" --rev osrs239 --types dbtable,dbrow \
+if ! "$CP" pack --revconfig "$T/pack/osrs239/pack_revconfig_osrs239.ini" --out "$TMP/c1" --rev osrs239 --types dbtable,dbrow \
         >"$TMP/pack1.log" 2>&1; then
     echo "cachepack-db-text: FAILED — the synthetic tree did not pack"
     cat "$TMP/pack1.log"
@@ -103,7 +131,8 @@ expect dbrow 'data=col5,false'
 # And the unpacked text packs to the same bytes: the grammar's fixed point.
 cp "$TMP/un/configs/osrs239/"* "$TMP/re/configs/osrs239/"
 cp "$TMP/un/pack/osrs239/"*.pack "$TMP/re/pack/osrs239/"
-if ! "$CP" pack --src "$TMP/re" --out "$TMP/c2" --rev osrs239 --types dbtable,dbrow \
+world "$TMP/re" osrs239
+if ! "$CP" pack --revconfig "$TMP/re/pack/osrs239/pack_revconfig_osrs239.ini" --out "$TMP/c2" --rev osrs239 --types dbtable,dbrow \
         >"$TMP/pack2.log" 2>&1; then
     echo "cachepack-db-text: FAILED — the unpacked text did not pack"
     cat "$TMP/pack2.log"
@@ -131,7 +160,8 @@ for c in osrs239 osrs230; do
         echo "cachepack-db-text: cache.$c SKIPPED — no cache at $CACHE"
         continue
     fi
-    "$CP" verify --cache "$CACHE" --rev "$c" --src "$TMP/un" --types dbtable,dbrow \
+    world "$TMP/un" "$c"
+    "$CP" verify --cache "$CACHE" --rev "$c" --revconfig "$TMP/un/pack/$c/pack_revconfig_$c.ini" --types dbtable,dbrow \
         --tmp "$TMP/v_$c" >"$TMP/v_$c.log" 2>&1
     rows=$(grep -E '^(dbtable|dbrow) +[0-9]' "$TMP/v_$c.log")
     echo "$rows" | sed "s/^/   cache.$c /"
