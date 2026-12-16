@@ -9563,8 +9563,10 @@ test-torirsserver-servcache-reload: $(TORIRSSERVER_OBJS) $(TORIRSSERVER_LINK_OBJ
 INCREMENTAL_CASES ?= all
 INCREMENTAL_CHECK_DIR = $(abspath $(OBJ_DIR))/tmp/incremental$(if $(filter quick,$(INCREMENTAL_CASES)),_quick)
 INCREMENTAL_CHECK_TREE = $(INCREMENTAL_CHECK_DIR)/tree
-# The builds from nothing, kept per content commit and case list (the
-# script's REF_CACHE): a second run on the same content builds none.
+# The builds from nothing, kept per content commit, case list and
+# torirspack/sscompile bytes (the script's REF_CACHE): a second run on the
+# same content with the same programs builds none; a packer built from other
+# code builds its own.
 INCREMENTAL_REF_CACHE ?= $(abspath $(OBJ_DIR))/tmp/incremental_refs
 INCREMENTAL_CHECK_ARGS ?= $(if $(shell command -v rsync 2>/dev/null),$(INCREMENTAL_CHECK_TREE) \
 	$(INCREMENTAL_CHECK_DIR)/scratch)

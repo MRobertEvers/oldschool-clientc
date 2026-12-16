@@ -50,20 +50,27 @@ esac
 [ "$JOBS" -ge 1 ] 2>/dev/null || JOBS=1
 names=()
 
-# The builds from nothing depend on the content and the case list, not on the
-# packer under test (whose job is to write the same bytes): with REF_CACHE (a
-# folder) and REF_KEY (what names the content: the makefile passes its
-# commit, and none when the checkout has changes), each case's reference --
-# a list of its pair's files and their checksums -- and the first pair are
-# kept there and taken by the next run of the same cases on the same content.
-# A packer change that moves the bytes a build from nothing writes FAILS
-# against them: bump REF_EPOCH when that is the intent. 2 (2026-12-14): the
-# kept first pair is rebuilt in the current formats (<state>.reads version 3,
+# The builds from nothing depend on the content, the case list and the
+# programs that build them: with REF_CACHE (a folder) and REF_KEY (what names
+# the content: the makefile passes its commit, and none when the checkout has
+# changes), each case's reference -- a list of its pair's files and their
+# checksums -- and the first pair are kept there and taken by the next run of
+# the same cases on the same content BY THE SAME torirspack and sscompile
+# (their bytes are in the key). A packer built from other code builds its
+# own references: a change that moves the bytes a build from nothing writes
+# never meets references an older packer wrote. 2 (2026-12-14): the kept
+# first pair is rebuilt in the current formats (<state>.reads version 3,
 # <state>.records), so the cases follow it as they follow a fresh one.
 REF_EPOCH=2
 refdir=""
 if [ -n "${REF_CACHE:-}" ] && [ -n "${REF_KEY:-}" ]; then
-	refdir="$REF_CACHE/$(printf '%s %s %s %s\n' "$REF_KEY" "${CASES:-all}" "$REF_EPOCH" "$(cksum < "$0")" | cksum | cut -d' ' -f1)"
+	refdir="$REF_CACHE/$(printf '%s %s %s %s %s %s\n' "$REF_KEY" "${CASES:-all}" "$REF_EPOCH" "$(cksum < "$0")" \
+		"$(cksum < "$TP")" "$(cksum < "$SSC")" | cksum | cut -d' ' -f1)"
+	if [ -f "$refdir/first/pack.state" ]; then
+		echo "     kept references: $refdir (this content, these cases, this torirspack and sscompile)"
+	else
+		echo "     no kept references for this content, these cases and this torirspack and sscompile: $refdir"
+	fi
 	mkdir -p "$refdir"
 fi
 # manifest <pair dir>: its files (inputs.stat aside: a hint holding the
