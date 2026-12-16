@@ -26,10 +26,38 @@
  * what they hold). A folder made, removed or renamed, or a lost event, asks
  * for a whole sweep. Whatever changed what the catalog or the links answer
  * is broadcast as FACT_CATALOG_CHANGED to every window that asked for it.
+ *
+ * This server's own writes come back as events too, and are not changes made
+ * outside the editor: the file host says each as it does it
+ * (Editor_HostLocalOnTouch) -- a file written or removed, the temporary a
+ * write goes through, a folder made or removed -- and so does a save made
+ * another way (ToriRSMapEd_WatchOwnFile). An event for one of them is left
+ * out while the file is as this server left it (the same size and
+ * full-resolution mtime, or still gone; a temporary gone): an edit made after
+ * it by another program changes that, and shows. A folder this server made
+ * asks for no sweep: what is in it is listed and goes through the same test,
+ * so another program's file put in it still shows. A folder's own "modified"
+ * (a file made in it) names nothing itself and is left out. Each is
+ * remembered for MAPED_WATCH_OWN_MS.
  */
 
 #define MAPED_WATCH_DEBOUNCE_MS 60.0
 #define MAPED_WATCH_MAX_QUEUE 4096
+#define MAPED_WATCH_OWN_MS 30000.0
+#define MAPED_WATCH_OWN_MAX 1024
+
+/** A path this server wrote, removed or made (Editor_HostLocalOnTouch), and
+ *  the state it left the path in. */
+struct ToriRSMapEdWatchOwn
+{
+    char* rel;
+    enum Editor_HostLocalTouch what;
+    /** EDITOR_HOST_TOUCH_FILE: whether it was there after, and its stat. */
+    int present;
+    int64_t size;
+    int64_t mtime_ns;
+    double at_ms;
+};
 
 #if defined(__linux__) && !defined(__EMSCRIPTEN__)
 #include <sys/inotify.h>
@@ -54,6 +82,11 @@ struct ToriRSMapEdWatch
      *  the slow half, and a links question in between is answered first. */
     char** deferred;
     int deferred_count;
+    /** This server's own writes (the service pass's thread only: the file
+     *  host says them on the thread that saves). */
+    struct ToriRSMapEdWatchOwn* own;
+    int own_count;
+    int own_cap;
 #if defined(_WIN32)
     HANDLE dir;
     HANDLE thread;
@@ -266,6 +299,205 @@ watch_inotify_drain(struct ToriRSMapEdWatch* watch)
 }
 #endif
 
+/* ---- this server's own writes ------------------------------------------------ */
+
+static void
+watch_own_note(
+    struct ToriRSMapEd* maped,
+    struct ToriRSMapEdWatch* watch,
+    const char* rel,
+    enum Editor_HostLocalTouch what)
+{
+    struct ToriRSMapEdWatchOwn* own = NULL;
+    double const now = cat_now_ms();
+
+    for( int i = 0; i < watch->own_count && !own; i++ )
+        if( strcmp(watch->own[i].rel, rel) == 0 )
+            own = &watch->own[i];
+    if( !own )
+    {
+        if( watch->own_count == MAPED_WATCH_OWN_MAX )
+        {
+            /* The oldest goes: its events have long been taken. */
+            int oldest = 0;
+            for( int i = 1; i < watch->own_count; i++ )
+                if( watch->own[i].at_ms < watch->own[oldest].at_ms )
+                    oldest = i;
+            ToriMem_Free(ToriMem_Editor(), watch->own[oldest].rel);
+            watch->own[oldest] = watch->own[--watch->own_count];
+        }
+        if( watch->own_count == watch->own_cap )
+        {
+            int const cap = watch->own_cap ? watch->own_cap * 2 : 32;
+            watch->own = ToriMem_Realloc(ToriMem_Editor(), watch->own, (size_t)cap * sizeof(*watch->own));
+            assert(watch->own);
+            watch->own_cap = cap;
+        }
+        own = &watch->own[watch->own_count++];
+        memset(own, 0, sizeof(*own));
+        own->rel = ToriMem_Strdup(ToriMem_Editor(), rel);
+        assert(own->rel);
+    }
+    own->what = what;
+    own->at_ms = now;
+    own->present = 0;
+    own->size = -1;
+    own->mtime_ns = -1;
+    if( what == EDITOR_HOST_TOUCH_FILE )
+    {
+        char full[2200];
+        int is_dir = 0;
+        snprintf(full, sizeof(full), "%s/%s", maped->content_dir, rel);
+        own->present = TRDir_Stat(full, &own->size, &own->mtime_ns, &is_dir);
+    }
+}
+
+/** Editor_HostLocalOnTouch's listener: `user` is the server. */
+static void
+watch_own_touch(
+    void* user,
+    const char* rel,
+    enum Editor_HostLocalTouch what)
+{
+    struct ToriRSMapEd* maped = user;
+    assert(maped);
+    if( maped->watch )
+        watch_own_note(maped, maped->watch, rel, what);
+}
+
+void
+ToriRSMapEd_WatchOwnFile(
+    struct ToriRSMapEd* maped,
+    const char* rel)
+{
+    assert(maped);
+    assert(rel);
+    if( maped->watch )
+        watch_own_note(maped, maped->watch, rel, EDITOR_HOST_TOUCH_FILE);
+}
+
+static void
+watch_own_expire(struct ToriRSMapEdWatch* watch)
+{
+    double const now = cat_now_ms();
+    for( int i = 0; i < watch->own_count; )
+    {
+        if( now - watch->own[i].at_ms < MAPED_WATCH_OWN_MS )
+        {
+            i++;
+            continue;
+        }
+        ToriMem_Free(ToriMem_Editor(), watch->own[i].rel);
+        watch->own[i] = watch->own[--watch->own_count];
+    }
+}
+
+/**
+ * Whether the event for `rel` is this server's own and is left out:
+ *   0  not ours (or no longer as we left it): a change made outside;
+ *   1  ours, or a folder's own "modified": left out;
+ *   2  a folder this server made, there now: left out, and what is in it is
+ *      for the caller to list (no sweep).
+ * `exists`, `is_dir`, `size` and `mtime_ns` are the path's stat now.
+ */
+static int
+watch_own_event(
+    struct ToriRSMapEdWatch* watch,
+    const char* rel,
+    int modified,
+    int exists,
+    int is_dir,
+    int64_t size,
+    int64_t mtime_ns)
+{
+    if( exists && is_dir && modified )
+        return 1;
+    for( int i = 0; i < watch->own_count; i++ )
+    {
+        struct ToriRSMapEdWatchOwn* own = &watch->own[i];
+        if( strcmp(own->rel, rel) != 0 )
+            continue;
+        if( own->what == EDITOR_HOST_TOUCH_FOLDER )
+            return exists && is_dir ? 2 : exists ? 0 : 1;
+        if( own->what == EDITOR_HOST_TOUCH_TEMP )
+            return exists ? 0 : 1;
+        if( exists == own->present && (!exists || (!is_dir && size == own->size && mtime_ns == own->mtime_ns)) )
+            return 1;
+        /* Changed since: another program's edit. Forgotten, so a later
+         * event for it is judged as anyone's. */
+        ToriMem_Free(ToriMem_Editor(), own->rel);
+        watch->own[i] = watch->own[--watch->own_count];
+        return 0;
+    }
+    return 0;
+}
+
+/** Append `rel` to a taken batch (once; a NULL slot is one already left
+ *  out). */
+static void
+watch_batch_add(
+    char*** paths,
+    unsigned char** modified_only,
+    int* count,
+    int* cap,
+    const char* rel)
+{
+    for( int i = 0; i < *count; i++ )
+        if( (*paths)[i] && strcmp((*paths)[i], rel) == 0 )
+            return;
+    if( *count == *cap )
+    {
+        int const grown = *cap ? *cap * 2 : 64;
+        *paths = ToriMem_Realloc(ToriMem_Editor(), *paths, (size_t)grown * sizeof(**paths));
+        *modified_only = ToriMem_Realloc(ToriMem_Editor(), *modified_only, (size_t)grown);
+        assert(*paths);
+        assert(*modified_only);
+        *cap = grown;
+    }
+    (*paths)[*count] = ToriMem_Strdup(ToriMem_Editor(), rel);
+    assert((*paths)[*count]);
+    (*modified_only)[*count] = 0;
+    (*count)++;
+}
+
+/** Every file and folder under `rel` (a folder this server made), appended
+ *  to the batch to be judged like any event. 0 when there were more than
+ *  the queue holds (then a sweep). */
+static int
+watch_batch_list(
+    struct ToriRSMapEd* maped,
+    const char* rel,
+    char*** paths,
+    unsigned char** modified_only,
+    int* count,
+    int* cap)
+{
+    char full[2200];
+    struct TRDirList dir;
+    struct TRDirEntry entry;
+    int ok = 1;
+
+    snprintf(full, sizeof(full), "%s/%s", maped->content_dir, rel);
+    if( !TRDir_Open(&dir, full) )
+        return 1;
+    while( ok && TRDir_Next(&dir, &entry) )
+    {
+        char below[1100];
+        if( entry.name[0] == '.' )
+            continue;
+        if( *count >= MAPED_WATCH_MAX_QUEUE )
+        {
+            ok = 0;
+            break;
+        }
+        snprintf(below, sizeof(below), "%s/%s", rel, entry.name);
+        /* A folder below is judged when its turn comes: ours too, or not. */
+        watch_batch_add(paths, modified_only, count, cap, below);
+    }
+    TRDir_Close(&dir);
+    return ok;
+}
+
 /* ---- the server's side ------------------------------------------------------- */
 
 void
@@ -344,6 +576,8 @@ ToriRSMapEd_WatchStart(struct ToriRSMapEd* maped)
 #endif
     (void)t0;
     maped->watch = watch;
+    /* What the file host writes is this server's own (watch_own_event). */
+    Editor_HostLocalOnTouch(&maped->files, watch_own_touch, maped);
 }
 
 void
@@ -355,6 +589,9 @@ ToriRSMapEd_WatchStop(struct ToriRSMapEd* maped)
     if( !watch )
         return;
     maped->watch = NULL;
+    /* Closed first at the server's close: then nobody is left to say. */
+    if( maped->files.vtable )
+        Editor_HostLocalOnTouch(&maped->files, NULL, NULL);
 #if defined(_WIN32)
     InterlockedExchange(&watch->stop, 1);
     /* The thread blocks in ReadDirectoryChangesW: cancel it. */
@@ -377,6 +614,9 @@ ToriRSMapEd_WatchStop(struct ToriRSMapEd* maped)
     for( int i = 0; i < watch->deferred_count; i++ )
         ToriMem_Free(ToriMem_Editor(), watch->deferred[i]);
     ToriMem_Free(ToriMem_Editor(), watch->deferred);
+    for( int i = 0; i < watch->own_count; i++ )
+        ToriMem_Free(ToriMem_Editor(), watch->own[i].rel);
+    ToriMem_Free(ToriMem_Editor(), watch->own);
     ToriMem_Free(ToriMem_Editor(), watch);
 }
 
@@ -554,6 +794,7 @@ ToriRSMapEd_WatchService(struct ToriRSMapEd* maped)
     char** paths = NULL;
     unsigned char* modified_only = NULL;
     int count = 0;
+    int cap = 0;
     int sweep = 0;
     /* What the catalog took in on this pass (named to the windows: a record
      * file edited outside the editor reaches no links, but the window says
@@ -605,6 +846,7 @@ ToriRSMapEd_WatchService(struct ToriRSMapEd* maped)
             paths = watch->paths;
             modified_only = watch->modified_only;
             count = watch->count;
+            cap = watch->cap;
             sweep = watch->sweep;
             watch->paths = NULL;
             watch->modified_only = NULL;
@@ -615,6 +857,42 @@ ToriRSMapEd_WatchService(struct ToriRSMapEd* maped)
 #if defined(_WIN32)
         LeaveCriticalSection(&watch->lock);
 #endif
+    }
+    /* This server's own writes are left out (watch_own_event); a folder it
+     * made has what is in it judged the same way, in place of a sweep. A
+     * path appended here is judged when the loop reaches it. */
+    if( watch )
+    {
+        int kept = 0;
+        watch_own_expire(watch);
+        for( int i = 0; i < count; i++ )
+        {
+            char full[2200];
+            int64_t size = -1;
+            int64_t mtime = -1;
+            int is_dir = 0;
+            int verdict;
+            snprintf(full, sizeof(full), "%s/%s", maped->content_dir, paths[i]);
+            int const exists = TRDir_Stat(full, &size, &mtime, &is_dir);
+            verdict = watch_own_event(watch, paths[i], modified_only[i], exists, is_dir, size, mtime);
+            if( verdict == 2 && !watch_batch_list(maped, paths[i], &paths, &modified_only, &count, &cap) )
+                sweep = 1;
+            if( verdict != 0 )
+            {
+                maped->watch_own_events++;
+                ToriMem_Free(ToriMem_Editor(), paths[i]);
+                paths[i] = NULL;
+            }
+        }
+        for( int i = 0; i < count; i++ )
+        {
+            if( !paths[i] )
+                continue;
+            paths[kept] = paths[i];
+            modified_only[kept] = modified_only[i];
+            kept++;
+        }
+        count = kept;
     }
     if( count > 0 || sweep )
     {
@@ -743,7 +1021,10 @@ ToriRSMapEd_WatchService(struct ToriRSMapEd* maped)
             maped->watch_catalog_revision = catalog_revision;
             maped->watch_links_revision = maped->links_revision;
             if( !first || count > 0 || doc_count > 0 )
+            {
                 watch_broadcast(maped, paths, count, doc_count > 0 ? &docs : NULL);
+                maped->watch_named_paths += count;
+            }
         }
     }
     ToriRSMapEd_BufFree(&docs);
@@ -795,10 +1076,23 @@ ToriRSMapEd_WatchNoteChanges(struct ToriRSMapEd* maped)
     }
     EnterCriticalSection(&watch->lock);
 #endif
-    /* Folders among them are left to the service pass (it sweeps). */
+    /* Folders among them are left to the service pass (it sweeps); this
+     * server's own writes are in the set already (saved_path_add), and its
+     * temporaries are no change. */
     for( int i = 0; i < watch->count; i++ )
-        if( watch->modified_only[i] || strchr(watch->paths[i], '.') )
+    {
+        char full[2200];
+        int64_t size = -1;
+        int64_t mtime = -1;
+        int is_dir = 0;
+        int exists;
+        if( !watch->modified_only[i] && !strchr(watch->paths[i], '.') )
+            continue;
+        snprintf(full, sizeof(full), "%s/%s", maped->content_dir, watch->paths[i]);
+        exists = TRDir_Stat(full, &size, &mtime, &is_dir);
+        if( watch_own_event(watch, watch->paths[i], watch->modified_only[i], exists, is_dir, size, mtime) == 0 )
             ToriRSMapEdChangeSet_Note(maped->changes, watch->paths[i]);
+    }
     if( watch->sweep )
         ToriRSMapEdChangeSet_Lost(maped->changes);
 #if defined(_WIN32)

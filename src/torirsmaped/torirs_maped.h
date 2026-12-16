@@ -865,6 +865,11 @@ struct ToriRSMapEd
     struct ToriRSMapEdChangeSet* changes;
     uint32_t watch_catalog_revision;
     uint32_t watch_links_revision;
+    /** Counted for the tests (catalog_persist_test.c): the watcher's events
+     *  that were this server's own writes (left out), and the paths named
+     *  to the windows as changed outside the editor. */
+    long watch_own_events;
+    long watch_named_paths;
     /** The content-relative files the saves of the request in hand wrote or
      *  removed (save_doc and the v1 square and spawn saves note them, once
      *  each); catalog_saved hands them to ToriRSMapEdCatalog_RefreshPaths

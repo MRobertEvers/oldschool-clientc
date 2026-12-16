@@ -129,7 +129,27 @@ struct local_host
         char of[EDITOR_RECORDS_PATH_MAX];
     } versions[8];
     int version_count;
+    /** Editor_HostLocalOnTouch: who hears what this binding writes. */
+    Editor_HostLocalTouchFn touch_fn;
+    void* touch_user;
 };
+
+/* `path` (absolute, under the content root) was touched by this binding:
+ * its listener hears it, content-relative. */
+static void
+host_touch(
+    const struct local_host* host,
+    const char* path,
+    enum Editor_HostLocalTouch what)
+{
+    size_t const n = strlen(host->content_dir);
+
+    if( !host->touch_fn )
+        return;
+    if( strncmp(path, host->content_dir, n) != 0 || path[n] != '/' )
+        return;
+    host->touch_fn(host->touch_user, path + n + 1, what);
+}
 
 static void
 scripted_spawns_land(
@@ -319,6 +339,7 @@ host_prune_folders(
             return;
         if( rmdir(dir) != 0 )
             return;
+        host_touch(host, dir, EDITOR_HOST_TOUCH_FOLDER);
     }
 }
 
@@ -333,6 +354,7 @@ host_remove(
         return EDITOR_HOST_OK;
     remove(path);
     host_wrote(host, path);
+    host_touch(host, path, EDITOR_HOST_TOUCH_FILE);
     host_prune_folders(host, path);
     return EDITOR_HOST_OK;
 }
@@ -365,6 +387,7 @@ write_file_atomic(
     assert(text || length == 0);
 
     snprintf(temp_path, sizeof(temp_path), "%s.tmp", path);
+    host_touch(host, temp_path, EDITOR_HOST_TOUCH_TEMP);
 
     /* Read before the temporary exists: the target's own line ending. */
     int const crlf = file_is_crlf(path);
@@ -427,6 +450,7 @@ write_file_atomic(
         return EDITOR_HOST_IO_ERROR;
     }
     host_wrote(host, path);
+    host_touch(host, path, EDITOR_HOST_TOUCH_FILE);
     return EDITOR_HOST_OK;
 }
 
@@ -2605,7 +2629,9 @@ make_parents(
         if( *at != '/' )
             continue;
         snprintf(dir + base, sizeof(dir) - base, "%.*s", (int)(at - relative), relative);
-        if( editor_mkdir(dir) != 0 && errno != EEXIST )
+        if( editor_mkdir(dir) == 0 )
+            host_touch(host, dir, EDITOR_HOST_TOUCH_FOLDER);
+        else if( errno != EEXIST )
         {
             TORIRS_ERR("editor: cannot create %s: %s\n", dir, strerror(errno));
             return EDITOR_HOST_IO_ERROR;
@@ -3474,6 +3500,21 @@ Editor_HostLocalWriteFile(
         return status;
     snprintf(path, sizeof(path), "%s/%s", local->content_dir, relative);
     return write_file_atomic(local, path, data, length);
+}
+
+void
+Editor_HostLocalOnTouch(
+    struct EditorHost* host,
+    Editor_HostLocalTouchFn fn,
+    void* user)
+{
+    struct local_host* local;
+
+    assert(host);
+    assert(host->vtable == &local_vtable);
+    local = host->user_data;
+    local->touch_fn = fn;
+    local->touch_user = user;
 }
 
 void
