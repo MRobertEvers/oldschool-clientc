@@ -230,8 +230,11 @@ STAGE=${STAGE/#\~/$HOME}
 [ -f "$STAGE/VERSION.txt" ] || finish failed "No $STAGE/VERSION.txt after the build."
 STAGED=$(sed -n 's/^commit=//p' "$STAGE/VERSION.txt")
 [ "${STAGED:0:9}" = "${TARGET:0:9}" ] || finish failed "The stage is commit $STAGED, not $TARGET."
+# The content tree's folders are not compared: their shape is the content
+# commit's (a layout change moves them), and build_package.py refuses a stage
+# missing any folder the server opens. Everything else must still be there.
 MISSING=$(comm -23 \
-    <(cd "$LIVE" && find . -maxdepth 3 -type d ! -path './saves*' ! -path './logs*' | sort) \
+    <(cd "$LIVE" && find . -maxdepth 3 -type d ! -path './saves*' ! -path './logs*' ! -path './content/osrs-content/*' | sort) \
     <(cd "$STAGE" && find . -maxdepth 3 -type d | sort))
 [ -z "$MISSING" ] || finish failed "The stage lacks directories live has (a part of the build failed?): $(echo "$MISSING" | head -5 | tr '\n' ' ')"
 LIVE_FILES=$(cd "$LIVE" && find . -path ./saves -prune -o -path ./logs -prune -o -type f -print | wc -l)

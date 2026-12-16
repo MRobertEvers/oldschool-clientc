@@ -72,6 +72,7 @@ import zipfile
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+import content_layout  # noqa: E402  (tools/content_layout.py)
 import world_lists  # noqa: E402  (tools/world_lists.py)
 
 REPO = Path(__file__).resolve().parents[2]
@@ -90,10 +91,12 @@ EXE = ".exe" if IS_WINDOWS else ""
 # The content directories torirsserver opens, relative to the content root
 # (grep torirs_server_content.c for `%s/`): the worlds' tables under configs/,
 # the interface packs, the worlds' lists and pack revconfigs under
-# pack/<world>/ and the pack cache in server/pack. The script sources (every
-# file a world's list names) and the compiled packs are staged by
-# stage_content from the lists and the pack revconfigs.
-CONTENT_DIRS = ("configs", "fields", "interfaces", "pack", "server/pack")
+# pack/<world>/ and the server pack where the tree keeps it
+# (content_layout.server_pack(), build/serverpack: `make torirsserver-servpack`
+# writes it there and the server opens it there, ToriRSServer_ServPackDir).
+# The script sources (every file a world's list names) and the compiled packs
+# are staged by stage_content from the lists and the pack revconfigs.
+CONTENT_DIRS = ("configs", "fields", "interfaces", "pack", content_layout.server_pack())
 
 
 def log(msg: str) -> None:
