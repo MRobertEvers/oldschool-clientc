@@ -1651,18 +1651,15 @@ handle_cmd(
         send_status(session, TORIRSMAPED_REQ_CMD, EDITOR_HOST_ABSENT);
         return;
     }
+    /* A cache record's edit on a world needs no table line: the world's id
+     * table restates every name it packs (docs/PACK_REVCONFIG.md, "One id
+     * table per world and type"). */
+    if( !Editor_CmdApply(&maped->doc, &command, EDITOR_CMD_FORWARD) )
     {
-        /* A cache record's edit on a world needs no table line: the world's id
-         * table restates every name it packs (docs/PACK_REVCONFIG.md, "One id
-         * table per world and type"). */
-        if( !Editor_CmdApply(&maped->doc, &command, EDITOR_CMD_FORWARD) )
-        {
-            send_status(
-                session, TORIRSMAPED_REQ_CMD, v1 ? EDITOR_HOST_IO_ERROR : EDITOR_HOST_REFUSED);
-            return;
-        }
-        Editor_UndoPush(&maped->undo, &command);
+        send_status(session, TORIRSMAPED_REQ_CMD, v1 ? EDITOR_HOST_IO_ERROR : EDITOR_HOST_REFUSED);
+        return;
     }
+    Editor_UndoPush(&maped->undo, &command);
 
     /* Broadcast before the ack: the requester's mirror must have the echo in
      * hand by the time its intent call returns. */

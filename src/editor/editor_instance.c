@@ -1,4 +1,5 @@
 #include "editor_instance.h"
+#include "editor_worldfile.h"
 
 #include "mem/torirs_mem.h"
 
@@ -543,6 +544,8 @@ Editor_InstanceTriggerKey(
     const char* name,
     char out[EDITOR_DOC_KEY_MAX])
 {
+    char path[EDITOR_DOC_KEY_MAX + 32];
+    const char* key;
     int written;
 
     assert(root);
@@ -550,7 +553,14 @@ Editor_InstanceTriggerKey(
     assert(name);
     assert(out);
     assert(Editor_InstanceNameValid(name));
-    written = snprintf(out, EDITOR_DOC_KEY_MAX, "rs2:%s/edited/%s/scripts/%s.rs2", root, name, name);
+    out[0] = '\0';
+    /* The path is editor_worldfile.h's (the one place that knows the layout). */
+    if( !Editor_WorldFile(root, EDITOR_WORLDFILE_EDITED, name, "rs2", path, sizeof(path)) )
+        return 0;
+    key = Editor_WorldFileDocKey(path);
+    if( !key )
+        return 0;
+    written = snprintf(out, EDITOR_DOC_KEY_MAX, "rs2:%s", key);
     return written > 0 && written < EDITOR_DOC_KEY_MAX;
 }
 

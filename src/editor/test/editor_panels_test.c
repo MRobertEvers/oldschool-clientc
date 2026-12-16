@@ -1117,6 +1117,8 @@ write_catalog_fixture(const char* root)
     write_text(root, "meta.ini", "[cache]\nrev_name = t\n"); /* its tables: pack/t/ */
     snprintf(path, sizeof(path), "%s/pack/t", root);
     mkdir(path, 0755);
+    /* The spawn files the tree's revision builds: its list names them. */
+    write_text(root, "pack/t/spawn.packsources", "// t\nserver/scripts/quest_fixture/fixture.spawn\n");
     /* The world's id tables (pack/t/<type>.pack): every record's id. */
     write_text(root, "pack/t/loc.pack", "// our loc ids\n0=test_crate\n1=test_door\n");
     write_text(root, "pack/t/npc.pack", "0=test_guard\n");

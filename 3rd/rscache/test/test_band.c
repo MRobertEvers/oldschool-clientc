@@ -167,6 +167,41 @@ main(void)
         RSCACHE_CHECK_EQ(RSCache_RegisterCheck(&reg), 4); /* the 3, plus the shared opcode */
     }
 
+    RSCACHE_TEST_GROUP("register: a row stated twice for one key is refused; aspects in sections of their own are one declaration");
+    {
+        static const char twice[] = "[npc.desc]\n"
+                                    "scope = client\n"
+                                    "client = native\n"
+                                    "\n"
+                                    "[npc.desc]\n"
+                                    "scope = client\n" /* line 6: restated */
+                                    "server_section = own\n";
+        static const char layered[] = "[npc.hitpoints]\n"
+                                      "scope = server\n"
+                                      "client = drop\n"
+                                      "[npc.hitpoints]\n"
+                                      "server = opcode:77:u2\n";
+        RSCache_RegisterParse(&reg, "npc", twice, sizeof(twice) - 1);
+        RSCACHE_CHECK_EQ(reg.count, 1);
+        RSCACHE_CHECK_EQ(reg.rejected, 1);
+        RSCACHE_CHECK(RSCache_RegisterCheck(&reg) > 0);
+        RSCache_RegisterParse(&reg, "npc", layered, sizeof(layered) - 1);
+        RSCACHE_CHECK_EQ(reg.count, 1);
+        RSCACHE_CHECK_EQ(reg.rejected, 0);
+        RSCACHE_CHECK_EQ(RSCache_RegisterCheck(&reg), 0);
+        /* A file over the engine's defaults: its row overrides theirs. */
+        {
+            static const char base[] = "[npc.desc]\nscope = client\nclient = native\n";
+            static const char file[] = "[npc.desc]\nscope = client\nserver_section = own\n";
+            RSCache_RegisterParseOverlay(&reg, "npc", base, sizeof(base) - 1, file, sizeof(file) - 1);
+            RSCACHE_CHECK_EQ(reg.count, 1);
+            RSCACHE_CHECK_EQ(reg.rejected, 0);
+            RSCACHE_CHECK_EQ(RSCache_RegisterCheck(&reg), 0);
+            RSCache_RegisterParseOverlay(&reg, "npc", base, sizeof(base) - 1, twice, sizeof(twice) - 1);
+            RSCACHE_CHECK_EQ(reg.rejected, 1);
+        }
+    }
+
     RSCACHE_TEST_GROUP("band: strings and lists of typed tuples");
     {
         static const char shop[] = "[inv.owner]\n"

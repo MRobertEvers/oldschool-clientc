@@ -115,7 +115,7 @@
  *       -> FACT_CATALOG_RECORD u32 status, u32 kind, i32 id, string name,
  *                              string display, u32 provenance,
  *                              u32 source_count, source_count * (string path,
- *                              u32 provenance bit, u32 line),
+ *                              u32 provenance bit [| SOURCE_SHARED], u32 line),
  *                              u32 field_count, field_count * (string key,
  *                              string value, u32 source, string
  *                              overridden_value, u32 overridden_source)
@@ -400,6 +400,13 @@ enum ToriRSMapEdCatalogProvenance
     /** maps/ or a world's maps/<world>. */
     TORIRSMAPED_PROV_MAP = 512,
 };
+
+/** On the wire only, OR'd into a CATALOG_RECORD source's provenance bit:
+ *  another revconfig's list (pack/<other>/<type>.packsources) names the file
+ *  too (editor_records.h Editor_RecordsShared), so a world's save writes a
+ *  file of its own instead (editor_host_local.c cfg_base_files). The client
+ *  takes it off into EditorHost_CatalogSource.shared. */
+#define TORIRSMAPED_CATALOG_SOURCE_SHARED 0x80000000u
 
 /** FACT_CATALOG_SQUARES row flags. */
 enum ToriRSMapEdSquareFlag

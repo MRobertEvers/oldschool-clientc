@@ -16,6 +16,7 @@
 
 #include "../devstore/devstore_write.h"
 
+#include "cp_organize.h"
 #include "cp_prevbuild.h"
 
 #include <assert.h>
@@ -631,6 +632,7 @@ gen_build(
             hashed[i] = gen_content_hash(trusted[i], &hashes[i]);
     }
     g_cancel_seen = 0;
+    cp_client_crcs_refusal_clear();
 
     if( from_base )
         TorirsPack_Progress("generation %u: a build from the base (every group: a minute or more)",
@@ -644,7 +646,8 @@ gen_build(
     if( g->resident )
         gen_journal_intent(state, current + 1, req);
     {
-        char* argv[36];
+        char* argv[38];
+        char seed[GEN_PATH + 64];
         int n = 0;
 
         argv[n++] = (char*)g->self;
@@ -659,6 +662,15 @@ gen_build(
         {
             argv[n++] = "--pair-previous";
             argv[n++] = cur;
+        }
+        /* The session's first generation: the repository's pure pair of the
+         * world, when it is a whole seed (torirspack_seed.h); a later build
+         * from the base (the packer changed, a forced one) reads everything. */
+        if( current == DEVSTORE_GEN_NONE )
+        {
+            snprintf(seed, sizeof(seed), "%s/build/servcache/%s", g->repo, g->world);
+            argv[n++] = "--seed";
+            argv[n++] = seed;
         }
         argv[n++] = "--repo";
         argv[n++] = (char*)g->repo;
@@ -709,10 +721,16 @@ gen_build(
     if( rc != 0 && after == current )
     {
         a->outcome = g_cancel_seen ? DEVSTORE_CANCELLED : DEVSTORE_FAILED;
-        snprintf(a->message, sizeof(a->message),
-                 g_cancel_seen ? "cancelled before anything was published: the session stays at %u"
-                               : "the world's build failed (its lines are in the service's log); the session stays at %u",
-                 (unsigned)current);
+        /* A labelled revision's refused client group: its one sentence (which
+         * record, which key, what to do) is the answer, not "see the log". */
+        if( !g_cancel_seen && cp_client_crcs_refusal()[0] )
+            snprintf(a->message, sizeof(a->message), "%s; the session stays at %u", cp_client_crcs_refusal(),
+                     (unsigned)current);
+        else
+            snprintf(a->message, sizeof(a->message),
+                     g_cancel_seen ? "cancelled before anything was published: the session stays at %u"
+                                   : "the world's build failed (its lines are in the service's log); the session stays at %u",
+                     (unsigned)current);
         gen_remove_tree(next);
         a->total_ms = (uint32_t)(gen_now_ms() - t0);
         return;

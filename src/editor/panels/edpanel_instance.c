@@ -45,6 +45,7 @@
 #include "editor/editor_scenes.h"
 #include "editor/editor_view.h"
 #include "editor/editor_wma.h"
+#include "editor/editor_worldfile.h"
 #include "edpanel_ops.h"
 #include "torirsmaped/torirs_maped_catalog.h"
 #include "mem/torirs_mem.h"
@@ -1668,6 +1669,7 @@ instance_documents_free(
     if( form->entry != EDITOR_INSTANCE_ENTRY_NONE )
     {
         char root[EDITOR_HOST_SERVER_ROOT_MAX];
+        char path[512];
 
         if( !Editor_HostServerRoot(NULL, root, sizeof(root)) )
         {
@@ -1675,10 +1677,11 @@ instance_documents_free(
                 "the trigger has no folder: no world is named and the tree's meta.ini names no revision");
             return 0;
         }
+        if( !Editor_WorldFile(root, EDITOR_WORLDFILE_EDITED, form->name, "rs2", path, sizeof(path)) )
+            snprintf(path, sizeof(path), "%s", "its script");
         if( !Editor_InstanceTriggerKey(root, form->name, key) )
         {
-            snprintf(message, message_size, "%s is too long a name for a script under server/scripts/%s/edited",
-                form->name, root);
+            snprintf(message, message_size, "%s is too long a name for a script (%s)", form->name, path);
             return 0;
         }
         if( !instance_text(ui, key, &length) )
@@ -1688,7 +1691,7 @@ instance_documents_free(
         }
         if( length > 0 )
         {
-            snprintf(message, message_size, "server/scripts/%s already exists: pick another name", key + 4);
+            snprintf(message, message_size, "%s already exists: pick another name", path);
             return 0;
         }
     }
@@ -1832,10 +1835,10 @@ instance_finish(
         if( form.entry != EDITOR_INSTANCE_ENTRY_NONE )
         {
             char root[EDITOR_HOST_SERVER_ROOT_MAX];
-            (void)Editor_HostServerRoot(NULL, root, sizeof(root));
-            Editor_UiLog(ui,
-                "Its script: server/scripts/%s/edited/%s/scripts/%s.rs2 (the Triggers panel opens it in your editor)",
-                root, form.name, form.name);
+            char path[512];
+            if( Editor_HostServerRoot(NULL, root, sizeof(root))
+                && Editor_WorldFile(root, EDITOR_WORLDFILE_EDITED, form.name, "rs2", path, sizeof(path)) )
+                Editor_UiLog(ui, "Its script: %s (the Triggers panel opens it in your editor)", path);
         }
         Editor_UiLog(ui, "%s", where);
         Editor_UiLog(ui, "%s", stamp);

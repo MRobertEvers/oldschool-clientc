@@ -424,21 +424,20 @@ Editor_AllocCopyOverlayPlan(
  * Which tree a new record belongs to (docs/PACK_REVCONFIG.md, the owner's
  * ruling of 2026-12-11): the editor makes content for the pack revconfig its
  * client revconfig names, and the world is that pack revconfig's own name
- * (pack_revconfig_torirs_extras.ini -> torirs_extras), whatever other folders
- * its [sources] configs line lists before its own. A world (pack/torirs)
- * states its own records in configs/<world>, a folder a `.revision` file
- * marks: a new client-visible record (Copy to new) goes there, pinned in
- * pack/<world>/<ns>.pack, and so does the world's own server-only name;
- * its squares go to maps/<world>/, its scripts and spawns to
- * server/scripts/<world>/.
+ * (pack_revconfig_torirs_extras.ini -> torirs_extras). A world is one
+ * meta.ini's `[worlds] list` names; no folder or marker file says it. Its
+ * new files go in its place (editor_worldfile.h, the one layout rule): a new
+ * client-visible record (Copy to new), pinned in pack/<world>/<ns>.pack, its
+ * own server-only names, its squares, scripts and spawns.
  *
  * A labelled revision (a name tools/pack_revconfig_init.py's is_labelled
  * matches, ^osrs[0-9]+$: osrs243, osrs1) is FROZEN: its client half is its
  * cache, so nothing that changes the client is saved there. Its server-only
- * saves still go to its own folder when it has one (configs/osrs1/.revision)
- * and to the tree's own files when it has none (osrs243).
+ * saves go to its own files: a listed revision that is not the tree's own
+ * (osrs1) is named as the world; the tree's revision (osrs243) is the tree.
  *
- * Any other name whose pack revconfig or `.revision` the tree lacks is a
+ * Any other name whose pack revconfig the tree lacks, or that meta.ini's
+ * `[worlds] list` does not name, is a
  * world not made yet (EDITOR_ALLOC_WORLD_UNMADE): nothing is served, rather
  * than saving its work into the tree or another world's folders.
  *
@@ -477,13 +476,14 @@ enum Editor_AllocWorldKind
     /** No pack revconfig named: the tree itself, as before worlds. */
     EDITOR_ALLOC_WORLD_TREE,
     /** A world: not a labelled revision, its pack/<name>/pack_revconfig_<name>.ini
-     *  and configs/<name>/.revision both present (`world`). */
+     *  present and meta.ini's `[worlds] list` naming it (`world`). */
     EDITOR_ALLOC_WORLD_OWN,
     /** A labelled revision: its client half is its cache (`label`; `world`
-     *  too when it has a folder of its own, configs/osrs1). */
+     *  too when it is listed and is not the tree's own revision: osrs1). */
     EDITOR_ALLOC_WORLD_FROZEN,
-    /** A name that is neither, its pack revconfig or `.revision` missing
-     *  (`label`): a world not made yet, refused rather than served. */
+    /** A name that is neither, its pack revconfig missing or meta.ini's
+     *  `[worlds] list` not naming it (`label`): a world not made yet,
+     *  refused rather than served. */
     EDITOR_ALLOC_WORLD_UNMADE,
 };
 
@@ -505,11 +505,10 @@ Editor_AllocAdoptWorld(
     const char* world);
 
 /** The world whose folders the editor reads and writes, as
- *  Editor_AllocSetActiveWorld found it: the pack revconfig's name when
- *  configs/<name>/.revision marks a folder of its own ("torirs",
- *  "torirs_extras"; a FROZEN "osrs1" too, whose client saves are refused
- *  elsewhere), NULL for the tree, for a revision with no folder (osrs243) and
- *  for a world not made. */
+ *  Editor_AllocSetActiveWorld found it: the pack revconfig's name for a world
+ *  ("torirs", "torirs_extras"; a FROZEN "osrs1" too, whose client saves are
+ *  refused elsewhere), NULL for the tree, for the tree's own revision
+ *  (osrs243) and for a world not made. */
 const char*
 Editor_AllocActiveWorld(void);
 

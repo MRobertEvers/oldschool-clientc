@@ -79,7 +79,8 @@ class Fixture(unittest.TestCase):
         put(c, "configs/torirs/ours.npc", "[ours]\nname=O\n")
         put(c, "server/scripts/torirs/thistle/scripts/t.rs2", "[proc,t]\n")
         put(c, "pack/torirs/script.packsources",
-            "// torirs\nserver/scripts/torirs/areas/a.rs2\nserver/scripts/torirs/thistle/scripts/t.rs2\n")
+            "// torirs\n// version of server/scripts/osrs243/areas/a.rs2\nserver/scripts/torirs/areas/a.rs2\n"
+            "server/scripts/torirs/thistle/scripts/t.rs2\n")
         put(c, "pack/torirs/spawn.packsources", "// torirs\nserver/scripts/osrs243/areas/m50_50.spawn\n")
         for t in rn.RECORD_TYPES:
             put(c, "pack/torirs/%s.packsources" % t, "// torirs\n")
@@ -283,6 +284,12 @@ class NewFrom(Fixture):
         self.assertIn("scratch_b", rn.worlds(self.c))
         # No content file is made: the record stays torirs's, named by both.
         self.assertFalse(os.path.exists(os.path.join(self.c, "configs/scratch_b")))
+        # The lists: torirs's, every line (its own a.rs2 included).
+        for lst in rn.LISTS:
+            self.assertEqual([l for l in read(self.c, "pack/scratch_b/" + lst).split("\n")
+                              if l and not l.startswith("//")],
+                             [l for l in read(self.c, "pack/torirs/" + lst).split("\n")
+                              if l and not l.startswith("//")])
         self.assertIn("revconfig = pack_revconfig_scratch_b.ini",
                       read(self.repo, "revconfig/scratch_b/client_revconfig_scratch_b.ini"))
         self.assertEqual(rn.world_layout(self.c, "scratch_b"), ("osrs243", "none"))

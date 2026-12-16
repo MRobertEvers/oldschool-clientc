@@ -152,13 +152,6 @@ usage(void)
         "                  cachepack reads the table, so this cannot affect a boot.\n"
         "  --binary        also move the non-config tables, as raw container bytes.\n"
         "                  On unpack, --binary=5,7 limits it to those idx files.\n"
-        "  --incremental   on pack: the client configs IN PLACE in --out (seeded from\n"
-        "                  --base the first time): only the types whose inputs moved\n"
-        "                  repack, only the archives whose records differ are written,\n"
-        "                  and the reference table is bumped. <out>/client.changed\n"
-        "                  lists what was written (cp_incremental.h). With\n"
-        "                  --assets=<kinds> --archive-list F, those archives are then\n"
-        "                  imported into it, as --asset-only would.\n"
         "  --tmp DIR       scratch directory for `verify --assets` (default\n"
         "                  build/cachepack_verify). Never the content tree.\n"
         "  --warn N        cap repeated warnings at N per kind (-1 for no cap, default 20)\n"
@@ -779,7 +772,6 @@ main(int argc, char** argv)
     int check_only = 0;
     int server_only = 0;
     int asset_only = 0;
-    int incremental = 0;
     const char* digest_dir = NULL;
     int warn_limit = 20;
 
@@ -804,8 +796,6 @@ main(int argc, char** argv)
             check_only = 1;
         else if( strcmp(arg, "--server-only") == 0 )
             server_only = 1;
-        else if( strcmp(arg, "--incremental") == 0 )
-            incremental = 1;
         else if( strcmp(arg, "--defaults-report") == 0 && i + 1 < argc )
             defaults_report = argv[++i];
         else if( strcmp(arg, "--server-out") == 0 && i + 1 < argc )
@@ -1136,21 +1126,6 @@ main(int argc, char** argv)
             cp_names_free(&ctx.names);
             return 1;
         }
-        /* An archive overlay (named kinds, an archive list) is the one asset
-         * import an incremental pack takes: the editor's RUN imports the
-         * squares it saved into the cache it just packed, in one process
-         * instead of a second cachepack that loads the names and opens the
-         * cache again. */
-        bool const overlay = want_assets && asset_kinds && archive_list_path;
-        if( incremental && (check_only || server_only || asset_only || (want_assets && !overlay) ||
-                            want_binary || want_gamevals) )
-        {
-            fprintf(stderr, "cachepack: --incremental packs the client configs alone; it cannot be "
-                            "combined with --check-only, --server-only, --asset-only, --assets "
-                            "(but --assets=<kinds> --archive-list F), --binary or --gamevals\n");
-            cp_names_free(&ctx.names);
-            return 1;
-        }
         if( asset_only && !want_assets )
         {
             fprintf(stderr, "cachepack: --asset-only requires --assets or --assets=<kinds>\n");
@@ -1214,20 +1189,6 @@ main(int argc, char** argv)
         }
         else if( server_only )
             rc = cp_pack_server_run(&ctx, &sel) ? 0 : 1;
-        else if( incremental )
-        {
-            /* The client cache in place (cp_incremental.h): only the types
-             * whose inputs moved, only the archives whose records did. The
-             * raw groups and assets are the cache's already. The base is
-             * checked where it is copied, the first build only: a later one
-             * never reads it, and the check is a crc of its whole dat2. */
-            rc = cp_pack_client_incremental(&ctx, &sel, base_dir, out_dir) ? 0 : 1;
-            /* The target is a complete cache whether or not this run changed
-             * an archive of it (seeded from --base, or packed before), as an
-             * --asset-only target is: an overlay may go in. */
-            if( rc == 0 )
-                ctx.cache_committed = true;
-        }
         else
         {
             if( base_dir && !cp_check_base_identity(src_dir, base_dir) )
@@ -1254,7 +1215,7 @@ main(int argc, char** argv)
          * assets so a failure surfaces next to the config report it belongs
          * with; skipped for --asset-only, whose target began as a complete
          * cache and already holds them. */
-        if( !asset_only && !incremental && ctx.cache_open && writable )
+        if( !asset_only && ctx.cache_open && writable )
         {
             if( !cp_raw_groups_import(&ctx, check_only ? NULL : out_dir) )
                 rc = 1;
@@ -1285,8 +1246,8 @@ main(int argc, char** argv)
                 rc = 1;
         }
         /* Only when the import wrote the client scripts: an `--assets=maps`
-         * overlay (the editor's RUN, one square) changes nothing a script
-         * links against, and linking every script in the table is 0.4 s. */
+         * overlay (one square) changes nothing a script links against, and
+         * linking every script in the table is 0.4 s. */
         if( want_assets && ctx.cache_open && writable && !check_only && rc == 0 &&
             cp_assets_selects(asset_kinds, CP_ASSET_SCRIPT) )
         {
@@ -1296,8 +1257,8 @@ main(int argc, char** argv)
         /* Last, after every writer: each group re-stated with the container
          * and version the tree states, and every reference table rebuilt from
          * pack/<index>_<name>.groups (cp_exact.h). Only a whole pack: an
-         * incremental or overlay run edits a cache in place and leaves the
-         * rest of it as it was.
+         * overlay run edits a cache in place and leaves the rest of it as it
+         * was.
          *
          * A PART of the tree packed from nothing (--types, --assets=<kinds>
          * or no --assets, with no --base) is not the cache the statements
@@ -1307,7 +1268,7 @@ main(int argc, char** argv)
          * and the finish runs as for a whole pack. */
         int part_from_nothing = !base_dir && (!sel.all || asset_kinds || !want_assets);
         if( ctx.cache_open && writable && !check_only && !server_only && !asset_only &&
-            !incremental && cp_exact_tree_states(&ctx) )
+            cp_exact_tree_states(&ctx) )
         {
             if( part_from_nothing )
                 printf("Not re-stated from the tree's .groups files: this run packed a part "

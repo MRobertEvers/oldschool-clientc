@@ -143,8 +143,6 @@ ContentFields_FromText(
     size_t size)
 {
     const char* defaults;
-    size_t defaults_size;
-    char* merged;
 
     assert(fields);
     assert(type);
@@ -152,19 +150,11 @@ ContentFields_FromText(
         return ContentFields_Defaults(fields, type);
     assert(text);
 
-    /* The defaults, a line break, then the file: one text, so the grammar's own
-     * section merge is the overlay (content_fields.h). */
+    /* The file over the defaults (content_fields.h): its rows override
+     * theirs; a row the file states twice is refused, naming both lines. */
     defaults = ContentFields_DefaultsText(type);
-    defaults_size = strlen(defaults);
-    merged = ToriMem_Alloc(ToriMem_ServerContent(), defaults_size + 1 + size);
-    assert(merged);
-    memcpy(merged, defaults, defaults_size);
-    merged[defaults_size] = '\n';
-    memcpy(merged + defaults_size + 1, text, size);
-
-    RSCache_RegisterParse(fields, type, merged, defaults_size + 1 + size);
+    RSCache_RegisterParseOverlay(fields, type, defaults, strlen(defaults), text, size);
     fields->from_file = 1;
-    ToriMem_Free(ToriMem_ServerContent(), merged);
     return fields->count;
 }
 

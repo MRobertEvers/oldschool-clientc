@@ -5,6 +5,8 @@
 #include "cp_text.h"
 #include "cp_unpack.h"
 #include "cp_walk.h"
+#include "dat2disk.h"
+#include "filelist.h"
 #include "rscache_register.h"
 #include "tool_posix_compat.h"
 
@@ -2600,6 +2602,262 @@ cp_client_crcs_has(
     return 0;
 }
 
+/* The labelled revision's own cache (cp_client_crcs_official): where a refused
+ * group's records are read back to say which record and which key differ. */
+static char g_crcs_official[4096];
+/* The last refusal's one sentence (cp_client_crcs_refusal). */
+static char g_crcs_refusal[1400];
+
+const char*
+cp_client_crcs_refusal(void)
+{
+    return g_crcs_refusal;
+}
+
+void
+cp_client_crcs_refusal_clear(void)
+{
+    g_crcs_refusal[0] = '\0';
+}
+
+void
+cp_client_crcs_official(const char* cache_dir)
+{
+    snprintf(g_crcs_official, sizeof(g_crcs_official), "%s", cache_dir ? cache_dir : "");
+}
+
+/* One config group's files: its archive (ids) and their bytes. */
+struct crcs_group
+{
+    struct RSCache_Dat2DiskArchive* archive;
+    struct RSCache_FileList* files;
+};
+
+static int
+crcs_group_load(
+    struct Tool_Dat2Cache* cache,
+    int group,
+    struct crcs_group* out)
+{
+    memset(out, 0, sizeof(*out));
+    out->archive = RSCache_Dat2DiskArchiveNewLoad(cache->disk, 2, group);
+    if( !out->archive )
+        return 0;
+    if( !RSCache_Dat2DiskArchiveInitMetadata(cache->disk, out->archive) || out->archive->file_count <= 0 )
+        return 0;
+    out->files = RSCache_FileListNewFromDecode(out->archive->data, out->archive->data_size,
+                                               out->archive->file_count);
+    return out->files != NULL;
+}
+
+static void
+crcs_group_free(struct crcs_group* g)
+{
+    if( g->files )
+        RSCache_FileListFree(g->files);
+    if( g->archive )
+        RSCache_Dat2DiskArchiveFree(g->archive);
+    memset(g, 0, sizeof(*g));
+}
+
+/* A decoded line's key: `key`, or `param:<name>` for a param map entry. */
+static void
+crcs_line_key(
+    const char* line,
+    char* out,
+    size_t out_size)
+{
+    const char* eq = strchr(line, '=');
+    size_t n = eq ? (size_t)(eq - line) : strlen(line);
+
+    if( eq && n == 5 && strncmp(line, "param", 5) == 0 )
+    {
+        const char* comma = strchr(eq + 1, ',');
+        size_t m = comma ? (size_t)(comma - eq - 1) : strlen(eq + 1);
+        snprintf(out, out_size, "param:%.*s", (int)m, eq + 1);
+        return;
+    }
+    snprintf(out, out_size, "%.*s", (int)n, line);
+}
+
+/* Every value `lines` states for `key`, joined with "; " ("" when none). */
+static void
+crcs_key_value(
+    const struct CP_Lines* lines,
+    const char* key,
+    char* out,
+    size_t out_size)
+{
+    size_t at = 0;
+
+    out[0] = '\0';
+    for( int i = 0; i < lines->count; i++ )
+    {
+        char k[128];
+        const char* eq;
+
+        crcs_line_key(lines->lines[i], k, sizeof(k));
+        eq = strchr(lines->lines[i], '=');
+        if( strcmp(k, key) != 0 || !eq )
+            continue;
+        at += (size_t)snprintf(out + at, at < out_size ? out_size - at : 0, "%s%s", at ? "; " : "", eq + 1);
+        if( at >= out_size )
+            break;
+    }
+}
+
+/*
+ * The records of client config group `group` whose bytes in the packed client
+ * at `out_dir` are not the revision's own cache's (g_crcs_official): each
+ * decoded both ways and the keys that differ named, at most a few. The first
+ * difference goes in `first` for the refusal's one sentence. Returns how many
+ * records differ, -1 when the caches do not open.
+ */
+static int
+crcs_name_records(
+    struct CP_Ctx* ctx,
+    const char* out_dir,
+    int group,
+    char* first,
+    size_t first_size)
+{
+    enum
+    {
+        SHOWN_MAX = 5,
+        KEYS_MAX = 4
+    };
+    struct Tool_Dat2Cache theirs;
+    struct Tool_Dat2Cache ours;
+    struct crcs_group a;
+    struct crcs_group b;
+    int type_id = -1;
+    int differ = 0;
+    int i = 0;
+    int j = 0;
+
+    first[0] = '\0';
+    for( int t = 0; t < CP_TYPE_COUNT && type_id < 0; t++ )
+        if( cp_type(t)->config_kind == group )
+            type_id = t;
+    if( !g_crcs_official[0] || type_id < 0 )
+        return -1;
+    memset(&theirs, 0, sizeof(theirs));
+    memset(&ours, 0, sizeof(ours));
+    if( !tool_dat2_open(g_crcs_official, &ctx->profile, &theirs) )
+        return -1;
+    if( !tool_dat2_open(out_dir, &ctx->profile, &ours) )
+    {
+        tool_dat2_close(&theirs);
+        return -1;
+    }
+    if( !crcs_group_load(&theirs, group, &a) || !crcs_group_load(&ours, group, &b) )
+    {
+        crcs_group_free(&a);
+        crcs_group_free(&b);
+        tool_dat2_close(&theirs);
+        tool_dat2_close(&ours);
+        return -1;
+    }
+    /* Both id lists ascend: walk them together. */
+    while( i < a.archive->file_count || j < b.archive->file_count )
+    {
+        int const ia = i < a.archive->file_count ? a.archive->file_ids[i] : 0x7fffffff;
+        int const ib = j < b.archive->file_count ? b.archive->file_ids[j] : 0x7fffffff;
+        int const id = ia < ib ? ia : ib;
+        int const sa = ia == id ? i++ : -1;
+        int const sb = ib == id ? j++ : -1;
+        const char* name;
+        char label[160];
+        struct CP_Lines la;
+        struct CP_Lines lb;
+        int keys = 0;
+
+        if( sa >= 0 && sb >= 0 && a.files->file_sizes[sa] == b.files->file_sizes[sb]
+            && memcmp(a.files->files[sa], b.files->files[sb], (size_t)a.files->file_sizes[sa]) == 0 )
+            continue;
+        differ++;
+        if( differ > SHOWN_MAX )
+            continue;
+        name = cp_name_get(ctx, (enum CP_TypeId)type_id, id);
+        if( name )
+            snprintf(label, sizeof(label), "%s %s (id %d)", cp_type(type_id)->name, name, id);
+        else
+            snprintf(label, sizeof(label), "%s %d", cp_type(type_id)->name, id);
+        if( sa < 0 || sb < 0 )
+        {
+            fprintf(stderr, "cachepack:   %s: %s\n", label,
+                    sa < 0 ? "the tree states a record Jagex's cache does not hold"
+                           : "Jagex's cache holds a record the tree does not state");
+            if( !first[0] )
+                snprintf(first, first_size, "%s %s", label,
+                         sa < 0 ? "is a record Jagex's cache does not hold" : "is missing from the tree");
+            continue;
+        }
+        cp_lines_init(&la);
+        cp_lines_init(&lb);
+        if( cp_type(type_id)->unpack(ctx, id, (const uint8_t*)a.files->files[sa], a.files->file_sizes[sa], &la)
+            && cp_type(type_id)->unpack(ctx, id, (const uint8_t*)b.files->files[sb], b.files->file_sizes[sb], &lb) )
+        {
+            /* Each key either side states, once, in the order they come. */
+            for( int side = 0; side < 2 && keys < KEYS_MAX; side++ )
+            {
+                const struct CP_Lines* lines = side ? &lb : &la;
+                for( int k = 0; k < lines->count && keys < KEYS_MAX; k++ )
+                {
+                    char key[128];
+                    char va[512];
+                    char vb[512];
+                    int seen = 0;
+
+                    crcs_line_key(lines->lines[k], key, sizeof(key));
+                    for( int e = 0; e < k && !seen; e++ )
+                    {
+                        char earlier[128];
+                        crcs_line_key(lines->lines[e], earlier, sizeof(earlier));
+                        seen = strcmp(earlier, key) == 0;
+                    }
+                    if( !seen && side == 1 )
+                    {
+                        for( int e = 0; e < la.count && !seen; e++ )
+                        {
+                            char earlier[128];
+                            crcs_line_key(la.lines[e], earlier, sizeof(earlier));
+                            seen = strcmp(earlier, key) == 0;
+                        }
+                    }
+                    if( seen )
+                        continue;
+                    crcs_key_value(&la, key, va, sizeof(va));
+                    crcs_key_value(&lb, key, vb, sizeof(vb));
+                    if( strcmp(va, vb) == 0 )
+                        continue;
+                    keys++;
+                    fprintf(stderr, "cachepack:   %s: `%s` -- Jagex's cache: `%s`, the tree: `%s`\n", label, key,
+                            va[0] ? va : "(not stated)", vb[0] ? vb : "(not stated)");
+                    if( !first[0] )
+                        snprintf(first, first_size, "%s states `%s` = `%s` where Jagex's cache says `%s`", label,
+                                 key, vb[0] ? vb : "(not stated)", va[0] ? va : "(not stated)");
+                }
+            }
+        }
+        if( keys == 0 )
+        {
+            fprintf(stderr, "cachepack:   %s: its bytes differ (no key of its decoded text does)\n", label);
+            if( !first[0] )
+                snprintf(first, first_size, "%s is encoded otherwise than Jagex's cache", label);
+        }
+        cp_lines_free(&la);
+        cp_lines_free(&lb);
+    }
+    if( differ > SHOWN_MAX )
+        fprintf(stderr, "cachepack:   ... and %d more record(s)\n", differ - SHOWN_MAX);
+    crcs_group_free(&a);
+    crcs_group_free(&b);
+    tool_dat2_close(&theirs);
+    tool_dat2_close(&ours);
+    return differ;
+}
+
 int
 cp_client_crcs_check(
     struct CP_Ctx* ctx,
@@ -2626,6 +2884,11 @@ cp_client_crcs_check(
 
         if( !packed && !g_crcs.has[g] )
             continue;
+        /* A partial generation (a development store's following build) holds
+         * only the groups it wrote; the rest are the previous generation's,
+         * checked when it was built. */
+        if( !packed && ctx->gen_partial )
+            continue;
         if( packed && g_crcs.has[g] && crcs[g] == g_crcs.crc[g] )
             continue;
         for( int t = 0; t < CP_TYPE_COUNT && !type; t++ )
@@ -2633,13 +2896,26 @@ cp_client_crcs_check(
             if( cp_type(t)->config_kind == g )
                 type = cp_type(t)->name;
         }
-        fprintf(stderr,
-                "cachepack: %s is a labelled revision and its client config group %d (%s) is not the "
-                "cache's (crc %08x, %s's %08x): a record of it says something the cache does not; "
-                "`cachepack unpack %s <cache> --src <tree> --organized pack/%s/<type>.packsources...` "
-                "names each block that differs\n",
-                ctx->rev_name, g, type ? type : "undecoded", packed ? crcs[g] : 0, g_crcs.path,
-                g_crcs.has[g] ? g_crcs.crc[g] : 0, ctx->rev_name, ctx->rev_name);
+        {
+            /* Which records, which keys (the revision's own cache read back);
+             * then ONE sentence, last, the line an editor shows its author. */
+            char first[1024];
+            int const differ = packed ? crcs_name_records(ctx, out_dir, g, first, sizeof(first)) : -1;
+
+            if( differ > 0 )
+                snprintf(g_crcs_refusal, sizeof(g_crcs_refusal),
+                         "refused: %s is a labelled revision and its client is Jagex's cache: %s "
+                         "(%d record(s) of client config group %d (%s) differ); make this change in a world",
+                         ctx->rev_name, first, differ, g, type ? type : "undecoded");
+            else
+                snprintf(g_crcs_refusal, sizeof(g_crcs_refusal),
+                         "refused: %s is a labelled revision and its client is Jagex's cache: its "
+                         "client config group %d (%s) is not the cache's (crc %08x, %s's %08x), a record of it "
+                         "says something the cache does not; make this change in a world",
+                         ctx->rev_name, g, type ? type : "undecoded", packed ? crcs[g] : 0, g_crcs.path,
+                         g_crcs.has[g] ? g_crcs.crc[g] : 0);
+            fprintf(stderr, "cachepack: %s\n", g_crcs_refusal);
+        }
         ok = 0;
     }
     return ok;

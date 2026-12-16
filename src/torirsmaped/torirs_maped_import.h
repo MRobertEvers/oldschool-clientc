@@ -353,8 +353,6 @@ struct ToriRSMapEdImportWorld
     char why[TORIRSMAPED_IMPORT_TEXT_MAX];
     /** A labelled revision (^osrs[0-9]+$). */
     int frozen;
-    char configs_roots[8][160];
-    int configs_root_count;
     /** The .spawn files its pack/<name>/spawn.packsources names (every file the
      *  world spawns from), content-relative, in the list's order. */
     char** spawn_files;

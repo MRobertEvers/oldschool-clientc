@@ -536,7 +536,7 @@ links_server_official_of(
     int* out_line)
 {
     for( int i = 0; i < count; i++ )
-        if( rows[i].effective && rows[i].origin == TORIRSMAPED_LINK_OFFICIAL )
+        if( rows[i].effective && rows[i].origin != TORIRSMAPED_LINK_OWN )
         {
             *out_line = rows[i].line;
             return rows[i].rel;
@@ -558,7 +558,7 @@ handle_links(
     int n = 0;
 
     if( !links_query_decode(body, length, &query) || query.op < TORIRSMAPED_LINKS_OP_ENTITY
-        || query.op > TORIRSMAPED_LINKS_OP_PLAN_COPY )
+        || query.op > TORIRSMAPED_LINKS_OP_MAKE_COPY )
     {
         session->alive = 0;
         return;
@@ -610,7 +610,7 @@ handle_links(
         ToriRSMapEd_PutString(&out, plan.copy_of);
         ToriRSMapEd_PutU32(&out, (uint32_t)plan.copy_line);
     }
-    else if( query.op == TORIRSMAPED_LINKS_OP_PLAN_COPY )
+    else if( query.op == TORIRSMAPED_LINKS_OP_PLAN_COPY || query.op == TORIRSMAPED_LINKS_OP_MAKE_COPY )
     {
         struct ToriRSMapEdCopyPlan copy;
         const char* official = query.file[0] ? query.file : NULL;
@@ -629,7 +629,13 @@ handle_links(
         {
             char path[sizeof(maped->content_dir) + TORIRSMAPED_LINKS_PATH_MAX + 8];
             FILE* file;
-            (void)ToriRSMapEd_LinksPlanCopy(maped->content_dir, links_set(maped), official, &copy);
+            /* The plan says, to the host whose save will make the file, that
+             * it is the world's version of `official`: that save's list line
+             * takes `official`'s, with the version note (never worked out
+             * from the path: editor_host.h Editor_HostLocalVersionOf). */
+            if( ToriRSMapEd_LinksPlanCopy(maped->content_dir, links_set(maped), official, &copy) == TORIRSMAPED_COPY_OK
+                && query.op == TORIRSMAPED_LINKS_OP_MAKE_COPY )
+                Editor_HostLocalVersionOf(&maped->files, copy.copy, copy.official);
             snprintf(path, sizeof(path), "%s/%s", maped->content_dir, official);
             file = fopen(path, "rb");
             if( file )
@@ -649,7 +655,7 @@ handle_links(
         {
             copy.status = TORIRSMAPED_COPY_REFUSED;
             snprintf(copy.why, sizeof(copy.why),
-                "no official handler file is effective for %s (name one with file=)",
+                "no effective handler of %s is in a file that is not the world's own (name one with file=)",
                 query.name[0] ? query.name : "the selection");
         }
         ToriRSMapEd_PutU32(&out, (uint32_t)copy.status);

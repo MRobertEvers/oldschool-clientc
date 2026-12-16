@@ -373,7 +373,7 @@ EditorMinimap_RecolourText(
     else
         snprintf(world_part, sizeof(world_part), "every other tile of this world that uses it");
     snprintf(out, out_size,
-        "Recolour %s %c%d (.jm2 id): writes %s= in configs/%s/ (the world's copy of the record); reach: %d tile%s "
+        "Recolour %s %c%d (.jm2 id): writes %s= in %s's file for the record (new if not its own); reach: %d tile%s "
         "in the loaded window and %s; reloads live on Submit",
         is_overlay ? "overlay" : "underlay", is_overlay ? 'o' : 'u', id, is_overlay ? "blendcolour" : "colour",
         world[0] ? world : "<tree>",

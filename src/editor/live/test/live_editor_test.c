@@ -744,8 +744,9 @@ world_pair_checks(
     mkdir(path, 0755);
     snprintf(path, sizeof(path), "%s/configs/tw", content);
     mkdir(path, 0755);
-    snprintf(path, sizeof(path), "%s/configs/tw/.revision", content);
-    write_text(path, "tw\n");
+    /* tw is a world: meta.ini's [worlds] list names it. */
+    snprintf(path, sizeof(path), "%s/meta.ini", content);
+    write_text(path, "[cache]\nrev_name = osrs243\n\n[worlds]\nlist = osrs243 tw\n");
     snprintf(path, sizeof(path), "%s/pack", content);
     mkdir(path, 0755);
     snprintf(path, sizeof(path), "%s/pack/tw", content);
@@ -1619,39 +1620,55 @@ main(
                 "http://127.0.0.1:43622/?args=--manifest,manifests/manifest_%s.ini,"
                 "--connect,127.0.0.1:43620,--user,maped43620,--pass,lane43620run",
                 inside.rev);
-            check(strstr(url, path) && strstr(url, "&ws=ws://127.0.0.1:43620/&js5_url=ws://127.0.0.1:43621/"),
-                "session: the web play URL names io_server, the game port and the JS5");
+            check(strstr(url, path) && strstr(url, "&ws=ws://127.0.0.1:43620/&js5_url=ws://127.0.0.1:43620/"),
+                "session: the web play URL names io_server and the game port, whose JS5 serves the pair");
         }
         {
-            /* What a launch states off a world: the session's revision, its
-             * number for js5_server, no server revconfig; and nothing on a
-             * revision with no number (it used to guess 242). */
+            /* What a launch states for a session that named no pack revconfig:
+             * the pair of the tree's own revision (ToriRSMapEd_PairName), its
+             * pack revconfig's revision and wire and its server revconfig;
+             * nothing for a revision whose pack folder states none (it used to
+             * guess 242), and nothing without a server revconfig. */
             struct ToriRSMapEdLaunchRev rev;
             struct ToriRSMapEdSessionSetup bare = setup;
-            check(ToriRSMapEd_SetupLaunchRev(&setup, &rev, why, sizeof(why)) && strcmp(rev.rev, setup.rev) == 0
-                      && strcmp(rev.rev, "osrs243") == 0 && strcmp(rev.revision, "243") == 0
-                      && rev.server_revconfig[0] == '\0',
-                "launch rev: off a world, the session's revision and its number");
+            char dir[1300];
+            snprintf(dir, sizeof(dir), "%s/pack", content);
+            mkdir(content, 0755);
+            mkdir(dir, 0755);
+            snprintf(dir, sizeof(dir), "%s/pack/%s", content, setup.rev);
+            mkdir(dir, 0755);
+            snprintf(path, sizeof(path), "%s/pack_revconfig_%s.ini", dir, setup.rev);
+            write_text(path, "[pack]\nrevision = 243\n[sources]\nrev = osrs243\n");
+            check(strcmp(ToriRSMapEd_PairName(&setup), setup.rev) == 0,
+                "pair name: a session that named no pack revconfig builds its revision's pair");
+            check(!ToriRSMapEd_SetupLaunchRev(&setup, &rev, why, sizeof(why)) && strstr(why, "no server revconfig"),
+                "launch rev: refused without the pair's server revconfig");
+            snprintf(path, sizeof(path), "%s/server_revconfig_%s.ini", dir, setup.rev);
+            write_text(path, "[wire]\n");
+            check(ToriRSMapEd_SetupLaunchRev(&setup, &rev, why, sizeof(why)) && strcmp(rev.rev, "osrs243") == 0
+                      && strcmp(rev.revision, "243") == 0 && strcmp(rev.server_revconfig, path) == 0,
+                "launch rev: the pair's revision, its number and its server revconfig");
             snprintf(bare.rev, sizeof(bare.rev), "dev");
-            check(!ToriRSMapEd_SetupLaunchRev(&bare, &rev, why, sizeof(why)) && strstr(why, "\"dev\"")
-                      && strstr(why, "not launched on a guessed revision"),
-                "launch rev: a revision with no number is refused, not guessed");
+            check(!ToriRSMapEd_SetupLaunchRev(&bare, &rev, why, sizeof(why)) && strstr(why, "dev"),
+                "launch rev: a revision with no pack folder is refused, not guessed");
         }
         /* This session must never start the real server or client: RUN with it
          * unattached is the "cannot launch" case. */
         setup.server_bin[0] = '\0';
         setup.play_bin[0] = '\0';
 
+        /* Every session builds its pair (maped-world-pair): BUILD packs,
+         * BUILD client cache and RUN name the same make target's outputs. */
         memset(&job, 0, sizeof(job));
         job.what = TORIRSMAPED_BUILD_PACKS;
+        job.pair_generation = 1;
         check(ToriRSMapEd_BuildCommand(&setup, &job, &command), "command: packs");
         ToriRSMapEd_BuildCommandFormat(&command, line, sizeof(line));
         snprintf(path, sizeof(path),
             "make -C %s/src --no-print-directory maped-live-packs TORIRSSERVER_CONTENT_DIR=%s "
-            "TORIRSSERVER_SCRIPT_OUT=%s/scripts "
-            "SERVPACK_OUT=%s/servpack OBJVERIFY_SKIP=1",
-            repo_root, content, live, live);
-        check(strcmp(line, path) == 0, "command: the packs make line");
+            "MAPED_PACK_REVCONFIG=%s TORIRSSERVER_CACHE_BASE=%s/cache.%s MAPED_PAIR_OUT=%s/pair/1 OBJVERIFY_SKIP=1",
+            repo_root, content, setup.rev, repo_root, setup.rev, live);
+        check(strcmp(line, path) == 0, "command: the packs make line is the pair's");
         if( strcmp(line, path) != 0 )
             fprintf(stderr, "  got  %s\n  want %s\n", line, path);
         job.what = TORIRSMAPED_BUILD_CLIENT_CACHE;
@@ -1659,17 +1676,20 @@ main(
         job.square_count = 2;
         check(ToriRSMapEd_BuildCommand(&setup, &job, &command), "command: client cache");
         ToriRSMapEd_BuildCommandFormat(&command, line, sizeof(line));
-        snprintf(path, sizeof(path), "MAPED_LIVE_CACHE=%s/cache", live);
-        check(strstr(line, " maped-client-cache ") && strstr(line, path), "command: the client cache target and cache");
-        snprintf(path, sizeof(path), "MAPED_MAP_ARCHIVES=%s/map_archives.txt", live);
-        check(strstr(line, path) != NULL, "command: the squares' map list");
+        snprintf(path, sizeof(path), "MAPED_PAIR_OUT=%s/pair/1", live);
+        check(strstr(line, " maped-client-cache ") && strstr(line, path) && !strstr(line, "MAPED_LIVE_CACHE")
+                  && !strstr(line, "MAPED_MAP_ARCHIVES"),
+            "command: the client cache is the pair's (no live cache, no map list)");
         job.what = TORIRSMAPED_BUILD_RUN;
+        job.pair_generation = 2;
+        job.pair_previous = 1;
         check(ToriRSMapEd_BuildCommand(&setup, &job, &command), "command: RUN's build");
         ToriRSMapEd_BuildCommandFormat(&command, line, sizeof(line));
-        snprintf(path, sizeof(path), "SERVPACK_OUT=%s/servpack", live);
-        check(strstr(line, " maped-run-build ") && strstr(line, path) && strstr(line, "MAPED_LIVE_CACHE=")
-                  && strstr(line, "MAPED_MAP_ARCHIVES=") && strstr(line, " OBJVERIFY_SKIP=1"),
-            "command: RUN's build names both halves' outputs and skips the object verifier");
+        snprintf(path, sizeof(path), "MAPED_PAIR_OUT=%s/pair/2 MAPED_PAIR_PREVIOUS=%s/pair/1 ", live, live);
+        check(strstr(line, " maped-run-build ") && strstr(line, path) && !strstr(line, "SERVPACK_OUT")
+                  && strstr(line, " OBJVERIFY_SKIP=1"),
+            "command: RUN's build follows the last generation and skips the object verifier");
+        job.pair_previous = 0;
         /* 4 is reserved (the interface editor's CS2 compile until
          * 2026-11-09): no command exists for it, with or without the script
          * name an older window sends, so no runner ever starts one. */
@@ -1682,17 +1702,6 @@ main(
         job.quest[0] = '\0';
 
         mkdir(live, 0755);
-        job.what = TORIRSMAPED_BUILD_CLIENT_CACHE;
-        check(ToriRSMapEd_BuildWriteMapList(&setup, &job), "map list written");
-        {
-            size_t size;
-            char* text;
-            snprintf(path, sizeof(path), "%s/map_archives.txt", live);
-            text = slurp(path, &size);
-            check(text && strstr(text, "maps=12850\n") && strstr(text, "maps=13105\n"),
-                "map list: maps=(x<<8)|z per square");
-            free(text);
-        }
         check(ToriRSMapEd_BuildLineUnit("compiled  server/scripts/a/b.rs2 — edited", unit, sizeof(unit))
                   && strcmp(unit, "server/scripts/a/b.rs2") == 0,
             "unit: an sscompile line");
@@ -1909,9 +1918,9 @@ main(
     }
     check(mock->command_count == 1 && mock->command_whats[0] == TORIRSMAPED_BUILD_PACKS,
         "BUILD: the runner was asked once, for packs");
-    check(strstr(mock->commands[0], "maped-live-packs") && strstr(mock->commands[0], "SERVPACK_OUT=")
+    check(strstr(mock->commands[0], "maped-live-packs") && strstr(mock->commands[0], "MAPED_PAIR_OUT=")
               && strstr(mock->commands[0], live),
-        "BUILD: the recorded command builds into the live dir");
+        "BUILD: the recorded command builds the session's pair into the live dir");
     check(b.model.last_build_status == 0 && b.model.last_build_units == 2 && b.model.log_count >= 5,
         "model: the build folded into the other window's model");
 
@@ -2147,10 +2156,10 @@ main(
         at = wait_run_done(&a, &status, &step);
         check(at >= 0 && status == EDITOR_HOST_BAKE_FAILED && step == TORIRSMAPED_RUN_STEP_BUILD,
             "fail packs: RUN stops at the build");
-        check(strstr(a.model.run_message, "the packs build failed")
+        check(strstr(a.model.run_message, "the pair build (generation ")
                   && strstr(a.model.run_message, "wanted.varp:4: varp9514 lacks clientcode")
-                  && strstr(a.model.run_message, "nothing was launched"),
-            "fail packs: the RUN message names the packs half and the failing line, not make's");
+                  && strstr(a.model.run_message, "nothing was"),
+            "fail packs: the RUN message names the pair build and the failing line, not make's");
         if( !strstr(a.model.run_message, "wanted.varp") )
             fprintf(stderr, "  run: %s\n", a.model.run_message);
         {
@@ -2160,10 +2169,10 @@ main(
             check(Editor_LiveRunOutcomeLine(&a.model, -1, "wanted.varp:4: varp9514 lacks clientcode", said,
                       sizeof(said))
                           == EDITOR_LIVE_RUN_STOPPED
-                      && strcmp(said, "Submit failed: the packs build failed: wanted.varp:4: varp9514 lacks clientcode")
-                             == 0,
+                      && strncmp(said, "Submit failed: the pair build (generation ", 42) == 0
+                      && strstr(said, "failed: wanted.varp:4: varp9514 lacks clientcode"),
                 "outcome: a stopped RUN says what failed and the build's first diagnostic");
-            if( !strstr(said, "the packs build failed: wanted.varp") )
+            if( !strstr(said, "failed: wanted.varp") )
                 fprintf(stderr, "  said: %s\n", said);
         }
         {
@@ -2182,9 +2191,12 @@ main(
         check(a.model.pending_spawns == 1, "fail packs: the spawn file stays pending");
 
         {
-            static const char* const client_failing[] = { "Packing client configs from content",
-                "cachepack: [tree] configs/osrs243/all.loc:12: `shape` is not a loc key",
-                "make[1]: *** [maped-client-cache] Error 1", "make: *** [maped-client-cache] Error 2" };
+            static const char* const client_failing[] = { "Packing configs from content",
+                "cachepack: refused: osrs243 is a labelled revision and its client is Jagex's cache: loc blueflower "
+                "(id 1187) states `name` = `Timing flower` where Jagex's cache says `Flower` (1 record(s) of client "
+                "config group 6 (loc) differ); make this change in a world",
+                "maped-world-pair: the pair did not build: live/pair/7 removed",
+                "make: *** [maped-world-pair] Error 1" };
             mark(&a);
             mock->command_count = 0;
             mock->scripts[TORIRSMAPED_BUILD_RUN].lines = client_failing;
@@ -2193,8 +2205,13 @@ main(
             at = wait_run_done(&a, &status, &step);
             check(at >= 0 && status == EDITOR_HOST_BAKE_FAILED && step == TORIRSMAPED_RUN_STEP_BUILD,
                 "fail client cache: RUN stops at the build");
-            check(strstr(a.model.run_message, "the client cache build failed") != NULL,
-                "fail client cache: the RUN message names the client cache half");
+            check(strstr(a.model.run_message, "the pair build (generation ") != NULL
+                      && strstr(a.model.run_message, "loc blueflower (id 1187) states `name` = `Timing flower`")
+                      && strstr(a.model.run_message, "make this change in a world"),
+                "fail client cache: a labelled revision's refused client group reaches the RUN message, its record "
+                "and key named");
+            if( !strstr(a.model.run_message, "blueflower") )
+                fprintf(stderr, "  run: %s\n", a.model.run_message);
             check(mock->command_count == 1, "fail client cache: the one build");
             pump_for(200);
             check(peer_count("\"reload\"") == reloads_before, "fail client cache: no RELOAD sent");
@@ -2359,7 +2376,8 @@ main(
         mock->scripts[TORIRSMAPED_BUILD_RUN].idle_polls = 0;
     }
 
-    /* ---- scripts only, off a world: handed back to a window, failed to the
+    /* ---- scripts only, with no generation running (attached to a server
+     * the session did not launch): handed back to a window, failed to the
      * command line (nobody to ask) ---- */
     {
         char text[512];
@@ -2370,8 +2388,10 @@ main(
             "scripts only off a world: a window's request is handed back");
         if( at >= 0 )
             submit_message(&a.facts[at], text, sizeof(text));
-        check(at >= 0 && strstr(text, "not a world") && strstr(text, "Submit everything"),
+        check(at >= 0 && strstr(text, "no game server runs a generation") && strstr(text, "Submit everything"),
             "scripts only off a world: it says why and what to do instead");
+        if( !strstr(text, "no game server runs a generation") )
+            fprintf(stderr, "  said: %s\n", text);
         mark(&a);
         send_submit(&a, TORIRSMAPED_SUBMIT_SCRIPTS, TORIRSMAPED_SUBMIT_FROM_AGENT, 0, 6);
         at = submit_wait(&a, 0, TORIRSMAPED_SUBMIT_DONE, 3000);
@@ -2406,31 +2426,26 @@ main(
         check(ToriRSMapEd_LiveLinkNative(&launch_link, &launch_setup), "launch: native link");
         ToriRSMapEd_SetLiveLink(maped, &launch_link);
 
-        /* A session RUN never built is not launched: the server would die at
-         * once on a missing server pack. */
+        /* A session whose pair never built (the mock runner writes no
+         * generation folder) is not launched: the server would die at once
+         * on a missing server cache. */
         mark(&a);
         Editor_LiveEncodeAttach(&payload, 1, "", "");
         send_live(&a, TORIRSMAPED_REQ_LIVE_ATTACH, &payload);
         pump_for(300);
         check(a.model.state != TORIRSMAPED_LIVE_ATTACHED && a.model.state != TORIRSMAPED_LIVE_CONNECTING
-                  && strstr(a.model.message, "the session has not been built") && strstr(a.model.message, "press RUN"),
-            "launch: an unbuilt session is refused with what to do");
-        if( !strstr(a.model.message, "the session has not been built") )
+                  && strstr(a.model.message, "pair has not been built") && strstr(a.model.message, "press RUN"),
+            "launch: a session whose pair never built is refused with what to do");
+        if( !strstr(a.model.message, "pair has not been built") )
             fprintf(stderr, "  status: %s\n", a.model.message);
-        snprintf(path, sizeof(path), "%s/servpack", live);
+        /* Its first generation, as RUN's build leaves it; read when the
+         * session is bound again. */
+        snprintf(path, sizeof(path), "%s/pair", live);
         mkdir(path, 0755);
-        snprintf(path, sizeof(path), "%s/servpack/pack.manifest", live);
-        f = fopen(path, "wb");
-        assert(f);
-        fclose(f);
-        snprintf(path, sizeof(path), "%s/scripts", live);
-        mkdir(path, 0755);
-        snprintf(path, sizeof(path), "%s/scripts/pack.manifest", live);
-        f = fopen(path, "wb");
-        assert(f);
-        fclose(f);
-        snprintf(path, sizeof(path), "%s/cache", live);
-        mkdir(path, 0755);
+        make_generation(live, 1);
+        snprintf(path, sizeof(path), "%s/pair/generations.ini", live);
+        write_text(path, "last = 1\nbuilt = 1\n");
+        (void)f;
 
         /* A launched server that exits before it answers: its log's last
          * lines reach the panel, and the status says why. */
@@ -2450,7 +2465,7 @@ main(
             f = fopen(path, "wb");
             assert(f);
             fputs("#!/bin/sh\necho \"torirsserver: booting on port $1\"\n"
-                  "echo \"torirsserver: no server pack at $TORIRSSERVER_PACK_DIR -- run the packs build\"\nexit 1\n",
+                  "echo \"torirsserver: no server cache at $TORIRSSERVER_SERVER_CACHE -- run the pair build\"\nexit 1\n",
                 f);
             fclose(f);
             chmod(path, 0755);
@@ -2473,9 +2488,9 @@ main(
                 }
             }
             check(a.model.state == TORIRSMAPED_LIVE_FAILED && strstr(a.model.message, "exited (status 1)")
-                      && strstr(a.model.message, "no server pack at"),
+                      && strstr(a.model.message, "no server cache at"),
                 "dying: the status names the exit and the server's own last line");
-            if( !strstr(a.model.message, "no server pack at") )
+            if( !strstr(a.model.message, "no server cache at") )
                 fprintf(stderr, "  status: %s\n", a.model.message);
             {
                 int found = 0;
@@ -2510,40 +2525,31 @@ main(
         peer_last("\"start\"", line, sizeof(line));
         snprintf(path, sizeof(path), "\"argv\": [\"%d\", \"--rev\", \"%s\"]", port, launch_setup.rev);
         check(strstr(line, path) != NULL, "launch: torirsserver <port> --rev <rev>");
-        check(strstr(line, "TORIRSSERVER_SERVER_REVCONFIG") == NULL
-                  && strstr(line, "TORIRSSERVER_SERVER_CACHE") == NULL,
-            "launch: off a world, no server cache and no server revconfig");
-        snprintf(path, sizeof(path), "\"TORIRSSERVER_CACHE\": \"%s/cache\"", live);
-        check(strstr(line, path) != NULL, "launch: TORIRSSERVER_CACHE is the live cache");
-        snprintf(path, sizeof(path), "\"TORIRSSERVER_PACK_DIR\": \"%s/servpack\"", live);
-        check(strstr(line, path) != NULL, "launch: TORIRSSERVER_PACK_DIR is the live server pack");
-        snprintf(path, sizeof(path), "\"TORIRSSERVER_SCRIPTS\": \"%s/scripts\"", live);
-        check(strstr(line, path) != NULL, "launch: TORIRSSERVER_SCRIPTS is the live script pack");
-        {
-            /* The fake js5_server writes its line when it gets to it. */
-            int64_t const deadline = now_ms() + 5000;
-            int found = 0;
-            snprintf(path, sizeof(path), "%s.js5", g_peer_log);
-            snprintf(line, sizeof(line), "--cache %s/cache --revision 243 --port %d --max-pending 65535", live,
-                port + 1);
-            while( !found && now_ms() < deadline )
-            {
-                size_t size;
-                char* js5 = slurp(path, &size);
-                found = js5 && strstr(js5, line);
-                free(js5);
-                if( !found )
-                    usleep(5000);
-            }
-            check(found, "launch: js5_server --cache <live>/cache --revision <the session's revision number> --port ...");
-        }
+        /* The session's pair, as a world's: the generation's server cache,
+         * its client beside it, the pair's server revconfig, the session's
+         * scripts; no server pack, and no js5_server (the game server's own
+         * JS5 serves the generation). */
+        snprintf(path, sizeof(path), "\"TORIRSSERVER_SERVER_CACHE\": \"%s/pair/1/server\"", live);
+        check(strstr(line, path) != NULL, "launch: TORIRSSERVER_SERVER_CACHE is the generation's server cache");
+        snprintf(path, sizeof(path), "\"TORIRSSERVER_CACHE\": \"%s/pair/1/client\"", live);
+        check(strstr(line, path) != NULL, "launch: TORIRSSERVER_CACHE is the generation's client cache");
+        snprintf(path, sizeof(path), "\"TORIRSSERVER_SERVER_REVCONFIG\": \"%s/pack/%s/server_revconfig_%s.ini\"",
+            content, launch_setup.rev, launch_setup.rev);
+        check(strstr(line, path) != NULL, "launch: the pair's server revconfig");
+        snprintf(path, sizeof(path), "\"TORIRSSERVER_SCRIPTS_DIR\": \"%s/scripts\"", live);
+        check(strstr(line, path) != NULL && strstr(line, "TORIRSSERVER_PACK_DIR") == NULL,
+            "launch: the session's scripts, and no server pack");
+        if( !strstr(line, "pair/1/server") )
+            fprintf(stderr, "  start: %s\n", line);
+        snprintf(path, sizeof(path), "%s.js5", g_peer_log);
+        check(access(path, F_OK) != 0, "launch: no js5_server (the game server's own JS5 serves the generation)");
         ToriRSMapEd_LiveLinkNativePids(&launch_link, pids);
-        check(pid_alive(pids[0]) && pid_alive(pids[1]) && pids[2] == 0,
-            "launch: game server and js5 running, no io_server without a manifest");
+        check(pid_alive(pids[0]) && pids[1] == 0 && pids[2] == 0,
+            "launch: the game server running, no js5_server, no io_server without a manifest");
         mark(&a);
         send_live(&a, TORIRSMAPED_REQ_LIVE_DETACH, &payload);
         pump();
-        check(!pid_alive(pids[0]) && !pid_alive(pids[1]), "launch: detach stops what it launched");
+        check(!pid_alive(pids[0]), "launch: detach stops what it launched");
         check(a.model.state == TORIRSMAPED_LIVE_DETACHED, "launch: detached");
     }
 
@@ -2578,7 +2584,7 @@ main(
         f = fopen(play_setup.play_manifest, "wb");
         assert(f);
         fputs("[cache:boot]\ndir=../cache.sparse\n\n[net:boot]\ntransport=embed\nhost=localhost\nport=1\n\n"
-              "[ui:boot]\nclient_revconfig_ui=../revconfig/client_revconfig_x_ui.ini\nkeep=plain\n",
+              "[ui:boot]\nclient_revconfig_ui=../revconfig/client_revconfig_x_ui.ini\nfont_dir=../fonts\nkeep=plain\n",
             f);
         fclose(f);
         snprintf(play_setup.play_fixture, sizeof(play_setup.play_fixture), "%s/play_src/fixture.ini", scratch);
@@ -2646,7 +2652,7 @@ main(
             }
             snprintf(text, sizeof(text), "--manifest %s/play/manifest.ini --js5 --js5-host 127.0.0.1 --js5-port %d "
                                          "--js5-fallback-port 0 --user %s --pass %s",
-                live, port + 1, user, pass);
+                live, port, user, pass);
             check(recorded && strstr(recorded, text), "play: the client's command line (manifest, js5, account)");
             if( !(recorded && strstr(recorded, text)) )
                 fprintf(stderr, "  want %s\n  got  %s\n", text, recorded ? recorded : "(nothing)");
@@ -2670,9 +2676,14 @@ main(
             check(manifest && strstr(manifest, text) && strstr(manifest, "host=127.0.0.1\n")
                       && strstr(manifest, "transport=tcp\n"),
                 "play manifest: tcp to the session's game port");
-            snprintf(text, sizeof(text), "client_revconfig_ui=%s/play_src/../revconfig/client_revconfig_x_ui.ini\n", scratch);
+            snprintf(text, sizeof(text), "font_dir=%s/play_src/../fonts\n", scratch);
             check(manifest && strstr(manifest, text) && strstr(manifest, "keep=plain\n"),
                 "play manifest: relative paths made absolute, the rest kept");
+            /* The client revconfig is the pair's own: the server refuses a
+             * client whose revconfig is not its stamp's. */
+            snprintf(text, sizeof(text), "client_revconfig_ui=%s/revconfig/%s/client_revconfig_%s_ui.ini\n", repo_root,
+                play_setup.rev, play_setup.rev);
+            check(manifest && strstr(manifest, text), "play manifest: the pair's own client revconfig");
             free(manifest);
             snprintf(path, sizeof(path), "%s/saves/%s.ini", live, user);
             manifest = slurp(path, &size);

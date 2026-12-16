@@ -138,7 +138,6 @@ test-editor-world-gesture fast
 test-editor-worldmap fast
 test-spawn-codec fast
 test-spawn-suppress fast
-test-cp-incremental fast
 test-ssc-blobs fast
 test-pack-inputs fast
 check-pt-switch fast
@@ -185,6 +184,10 @@ test-cache-provider-invalidate fast
 # ---- end to end: a world build each ----
 test-torirsserver-servcache-reload slow timeout=1800
 test-torirspack-incremental slow timeout=3600
+# A session's first generation and the repository's seed of its pair: each
+# case held to the from-nothing bytes (five builds, two from nothing).
+test-torirspack-seed slow timeout=1800
+  windows absent
 # Every editor-server request delayed 1.5 s, three Make copy rounds: 15 to 20
 # minutes on a loaded machine, past the 900 s default.
 test-verb-waits slow timeout=1800
@@ -215,6 +218,7 @@ test-devstore-store fast
 test-devstore-serve slow timeout=1800
   windows skip
 test-devstore-serve-pipe slow timeout=5400
+test-devstore-serve-refused slow timeout=1800
 
 # ---- the script compiler kept resident (src/serverscript/ssc_service.h,
 # ---- src/devstore/devstore_scripts.c; append-only) ----
@@ -228,6 +232,7 @@ test-ss-derive fast
 # ---- append-only) ----
 test-revconfig-lists fast
 test-editor-lists fast
+test-editor-worldfile fast
 
 # ---- the _unpack process: cachepack unpack <rev> <cache> [<previous>] (package pu, append-only) ----
 test-unpack-dump fast

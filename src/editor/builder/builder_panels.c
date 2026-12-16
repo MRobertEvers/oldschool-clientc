@@ -5,6 +5,7 @@
 #include "editor/editor.h"
 #include "editor/editor_host.h"
 #include "editor/editor_ui.h"
+#include "editor/editor_worldfile.h"
 #include "editor/map_editor_ghost.h"
 #include "editor/panels/edpanel_common.h"
 #include "editor/panels/edpanels.h"
@@ -2068,15 +2069,26 @@ bp_watch_check(
     if( !self->has_model )
         return;
     {
-        char prefix[EDITOR_DOC_KEY_MAX];
-        size_t prefix_length;
-        snprintf(prefix, sizeof(prefix), "%s/edited/%s/", self->root, self->model->name);
-        prefix_length = strlen(prefix);
+        /* The thing's own files: what its script's and its record's paths
+         * (editor_worldfile.h) have in common, below server/scripts/. */
+        char script[EDITOR_DOC_KEY_MAX + 32];
+        char record[EDITOR_DOC_KEY_MAX + 32];
+        const char* prefix = "";
+        size_t prefix_length = 0;
+        if( Editor_WorldFile(self->root, EDITOR_WORLDFILE_EDITED, self->model->name, "rs2", script, sizeof(script))
+            && Editor_WorldFile(self->root, EDITOR_WORLDFILE_EDITED, self->model->name, "npc", record, sizeof(record))
+            && Editor_WorldFileDocKey(script) )
+        {
+            size_t const below = (size_t)(Editor_WorldFileDocKey(script) - script);
+            prefix = script + below;
+            while( prefix[prefix_length] && prefix[prefix_length] == record[below + prefix_length] )
+                prefix_length++;
+        }
         for( int i = 0; i < self->check->diag_count; i++ )
         {
             const struct Builder_SscDiag* diag = &self->check->diags[i];
             char where[64];
-            if( strncmp(diag->file, prefix, prefix_length) != 0 )
+            if( prefix_length == 0 || strncmp(diag->file, prefix, prefix_length) != 0 )
             {
                 elsewhere += !diag->warning;
                 continue;
@@ -5016,10 +5028,18 @@ bp_mv_refresh(
         else if( self->mv_target[0] )
         {
             size_t const length = strlen(self->mv_target);
-            /* The editor's own: "<root>/edited/..." (or, saved before
-             * worlds, the bare "edited/..."). */
+            /* The editor's own: one of the builder's files of this model
+             * (Builder_FilePath, editor_worldfile.h's place), in a world's
+             * tree or, saved before worlds, the bare server/scripts. */
             const char* const slash = strchr(self->mv_target, '/');
-            int const own = strncmp(self->mv_target, "edited/", 7) == 0 || (slash && strncmp(slash + 1, "edited/", 7) == 0);
+            int own = 0;
+            for( int file = 0; file < BUILDER_FILE_COUNT && !own; file++ )
+            {
+                char mine[EDITOR_DOC_KEY_MAX];
+                if( Builder_FilePath(self->model->subject, self->model->name, (enum Builder_File)file, mine,
+                        sizeof(mine)) )
+                    own = strcmp(self->mv_target, mine) == 0 || (slash && strcmp(slash + 1, mine) == 0);
+            }
             snprintf(line, sizeof(line), "Movement is written to %s:", own ? "the editor's own file" : "its authored file");
             if( length < sizeof(path) )
                 snprintf(path, sizeof(path), "%s", self->mv_target);

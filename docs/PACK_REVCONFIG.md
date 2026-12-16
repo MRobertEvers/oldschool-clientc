@@ -42,15 +42,21 @@ generated layer, a lane, an arrow line in a list), this section is the tree.
   records and name tables are in `configs/<world>/` and `server/scripts/<world>/`,
   its own scripts in `server/scripts/<world>/`, its own assets in `<kind>/<world>/`.
   A world that changes a revision's record or script names its own whole file in
-  its list instead of the revision's file, with a `// official-hash <hash> of
-  <revision path>` note above it (the editor writes both); the revision's file is
-  never edited for a world. Where a listed file lives decides nothing: the packer
-  has no rule based on a folder. A record is in the world's client when the
-  world's id table pins it or the revision's cache holds its id (cp_pack.c
-  `client_member`), and it is encoded from what its block states, wherever the
-  file is. (Some of the worlds' own scripts are still in a folder named
-  `server/scripts/<world>/replaces/`: a name only; the `scripts/` layout move
-  places them.)
+  its list instead of the revision's file, with a `// version of <revision path>
+  hash <hash>` note above it (provenance only; the editor writes both); the
+  revision's file is never edited for a world. The editor's save (the owner's
+  2026-12-15 rule) writes in place into a file in the world's own place, even
+  when other worlds' lists name it (they get the change); a file in another
+  world's place gets the world a new file of its own in its place, the same
+  relative name, and the world's list line is swapped to it (the other world's
+  file and lists never change). Whose place a path is, is decided in one
+  function only, src/editor/editor_worldfile.h Editor_WorldFileInPlace, and
+  only the editor's save uses it. Where a listed file lives decides nothing
+  for the packer: it has no rule based on a folder, and there is no
+  `replaces/` folder. A record is in the world's client
+  when the world's id table pins it or the revision's cache holds its id
+  (cp_pack.c `client_member`), and it is encoded from what its block states,
+  wherever the file is.
 - **`_unpack`: an untracked working dump.** `cachepack unpack` writes the records
   of a cache no home states into `server/scripts/<rev>/_unpack/all.<type>` and its
   origin into `pack/<rev>/unpack.origin`. It is not committed, no list names it,
@@ -1146,18 +1152,20 @@ aa4cd368a^) downloads 25 groups, 2,681,462 bytes, when the world moves:
   revision's script names nothing of ours; a world that changes it writes its
   own whole file, and its `script.packsources` names that file and not the
   revision's (the lists name every file, so the revision's is simply not
-  listed). Where the world's file lives decides nothing; today torirs's are
-  in a folder named `replaces/` (a name only, until the `scripts/` layout
-  move places them):
+  listed). Where the world's file lives decides nothing; the editor's Make
+  copy puts it at the revision's path with the world's folder in place of the
+  revision's (editor_worldfile.h Editor_WorldFileNew), under a version note:
 
   ```
-  // official-hash <hash> of server/scripts/osrs243/skill_cooking/scripts/cooking.rs2 when the copy was made
-  server/scripts/torirs/replaces/skill_cooking/scripts/cooking.rs2
+  // version of server/scripts/osrs243/skill_cooking/scripts/cooking.rs2 hash 42510cd20a6204c3
+  server/scripts/torirs/skill_cooking/scripts/cooking.rs2
   ```
 
   A `.spawn` or a record file works the same way in its own list. The
-  `official-hash` note is how the editor tells that the revision's file
-  changed since (its links' "changed upstream"). A change to the revision's
+  version note is provenance only: its `hash` (FNV-1a 64 of the revision's
+  file when the world's file was made) is how the editor tells that the
+  revision's file changed since (its links' "changed upstream"); nothing that
+  decides a build or where a save goes reads it. A change to the revision's
   script is carried into each world's file by hand.
   torirs has its own `cooking.rs2` and biohazard's `chemist.rs2` (Halloween
   2026's sugar and chemist); torirs_extras's list restates those two and
@@ -1289,9 +1297,8 @@ configs/torirs_extras/            .revision; <ns>.names (one per namespace), the
                                   scripts, synth, textures, ...)
 server/scripts/torirs_extras/     .revision; summoning/, curses/, rs2012_qbd/,
                                   rs2012_tormented_demons/ (scripts and server
-                                  sections), replaces/ (its own files of
-                                  revision scripts: a folder name only),
-                                  torirs_extras.constant
+                                  sections), its own files of revision
+                                  scripts at their own paths, torirs_extras.constant
 pack/torirs_extras/               generated: pack, server and client revconfigs,
                                   script.packsources (hand-written)
 revconfig/torirs_extras/          client_revconfig_torirs_extras.ini (+ _ui), a twin
@@ -1313,7 +1320,7 @@ revconfig/torirs_extras/          client_revconfig_torirs_extras.ini (+ _ui), a 
   `scripts/torirs_extras/torirs_stat23_restricted.cs2`, the 243 script plus
   `case 24`.
 - **Its own files of revision scripts** (named in `script.packsources`
-  instead of the revision's):
+  instead of the revision's, under version notes):
   `areas/area_port_sarim/scripts/thurgo.rs2`,
   `general/scripts/misc/cheat_xp.rs2`,
   `interface_skill_guide/scripts/skill_guide.rs2`,
@@ -1380,8 +1387,8 @@ revconfig/torirs_extras/          client_revconfig_torirs_extras.ini (+ _ui), a 
   db index row ids in 32 bits (`CfgStore_DbFindInt`; it held them in 16, and
   a release build read row 66,557 as 1,021, a clue-helper row).
 - **Royal dragonhide** is tanned by this world's own `tanner.rs2`,
-  `sbott.rs2` and `leatherworker.rs2` (in its `replaces/` folder, listed in
-  `script.packsources`): interface 324 has eight cells, so a player holding
+  `sbott.rs2` and `leatherworker.rs2` (listed in `script.packsources` under
+  version notes): interface 324 has eight cells, so a player holding
   the hide is asked first, then tans it at the dragonhide price.
 - **Constants.** The server reads `.constant` files from `server/scripts/`
   and, on a world's server cache, from every later directory line of
@@ -1430,8 +1437,8 @@ of exactly the folders its `[sources] spawns` names, as the packer does:
 on torirs, osrs243's `areas/edited` (it lists that folder; the editor shows
 its rows read-only, suppressions included) and its own (the document it
 edits); never a folder it does not list. With no pack revconfig the editor
-walks the tree but skips every folder holding a `.revision`, as the
-server's text loader does. What was saved before worlds under the bare
+reads the tree's revision's list (pack/<rev>/spawn.packsources); it walks
+no folder and reads no `.revision` marker. What was saved before worlds under the bare
 `server/scripts/edited/`, `quests/` or `shop/edited/` is still found (the
 catalog lists it; the Quest board, the Shop builder's Open and the Triggers
 panel look there after the world's folder), but no world compiles it until
@@ -3322,7 +3329,7 @@ make -C src torirsserver-servcache-<name>                 # build it: no makefil
 
 - **A name** is lowercase a-z, digits and `_`, starts with a letter, 2 to 40
   characters; not `osrs<number>` (a labelled revision), not a Windows device
-  name, not `build`, `tables`, `replaces` or `edited`, and no folder of a
+  name, not `build`, `tables` or `edited`, and no folder of a
   world or asset kind (`pack/`, `configs/`, `server/scripts/`, every
   `<kind>/`, `revconfig/`) has it, compared without case.
   `revconfig_new.check_name()` is the same rule, for the editor.

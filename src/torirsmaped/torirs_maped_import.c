@@ -14,7 +14,6 @@
 
 #include <assert.h>
 #include <ctype.h>
-#include <dirent.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -300,54 +299,6 @@ ToriRSMapEdImport_WorldId(
 
 /* ---- a world ----------------------------------------------------------------- */
 
-/** "configs = a b c" in [sources] -> out[] ("a", "b", "c"). */
-static int
-imp_ini_list(
-    const char* text,
-    const char* key,
-    char (*out)[160],
-    int max)
-{
-    const char* at = text;
-    int in_sources = 0;
-    size_t const key_length = strlen(key);
-
-    while( *at )
-    {
-        const char* end = strchr(at, '\n');
-        size_t const length = end ? (size_t)(end - at) : strlen(at);
-        char line[2048];
-        char* s;
-
-        snprintf(line, sizeof(line), "%.*s", (int)(length < sizeof(line) ? length : sizeof(line) - 1), at);
-        at = end ? end + 1 : at + length;
-        s = line;
-        while( *s == ' ' || *s == '\t' )
-            s++;
-        if( *s == '[' )
-        {
-            in_sources = strncmp(s, "[sources]", 9) == 0;
-            continue;
-        }
-        if( !in_sources || strncmp(s, key, key_length) != 0 )
-            continue;
-        s += key_length;
-        while( *s == ' ' || *s == '\t' )
-            s++;
-        if( *s != '=' )
-            continue;
-        s++;
-        {
-            int count = 0;
-            char* save;
-            for( char* tok = strtok_r(s, " \t\r", &save); tok && count < max; tok = strtok_r(NULL, " \t\r", &save) )
-                snprintf(out[count++], 160, "%s", tok);
-            return count;
-        }
-    }
-    return 0;
-}
-
 static int
 imp_square_cmp(
     const void* a,
@@ -399,7 +350,6 @@ ToriRSMapEdImport_WorldLoad(
         snprintf(out->why, sizeof(out->why), "%s cannot be read: no such world in this tree", rel);
         return;
     }
-    out->configs_root_count = imp_ini_list(text, "configs", out->configs_roots, 8);
     free(text);
 
     /* The spawn files it builds: its list names every one. */
@@ -684,39 +634,43 @@ imp_scan_file(
     free(text);
 }
 
+/** Scan the record files of `scan->ext` that world `world`'s list
+ *  (pack/<world>/<ext>.packsources) names: the ones outside server/scripts/
+ *  when `server` is 0, the ones under it when 1. The list names every file
+ *  the world builds; no folder is walked. */
 static void
-imp_scan_dir(
+imp_scan_list(
     struct imp_record_scan* scan,
-    const char* dir_path,
-    int depth)
+    const char* content_dir,
+    const char* world,
+    int server)
 {
-    DIR* dir = opendir(dir_path);
-    struct dirent* entry;
-    size_t const ext_length = strlen(scan->ext);
+    static const char k_server[] = "server/scripts/";
+    char rel[400];
+    char* text;
 
-    if( !dir )
+    snprintf(rel, sizeof(rel), "pack/%s/%s.packsources", world, scan->ext);
+    text = imp_read(content_dir, rel, NULL);
+    if( !text )
         return;
-    while( (entry = readdir(dir)) != NULL )
+    for( char* at = text; *at; )
     {
+        char* end = strchr(at, '\n');
+        size_t length = end ? (size_t)(end - at) : strlen(at);
+        char* line = at;
         char path[2048];
-        struct stat st;
-        size_t const name_length = strlen(entry->d_name);
 
-        if( entry->d_name[0] == '.' )
+        at = end ? end + 1 : at + length;
+        while( length > 0 && (line[length - 1] == '\r' || line[length - 1] == ' ' || line[length - 1] == '\t') )
+            length--;
+        if( length == 0 || (length >= 2 && line[0] == '/' && line[1] == '/') )
             continue;
-        snprintf(path, sizeof(path), "%s/%s", dir_path, entry->d_name);
-        if( name_length > ext_length + 1 && entry->d_name[name_length - ext_length - 1] == '.'
-            && strcmp(entry->d_name + name_length - ext_length, scan->ext) == 0 )
-        {
-            imp_scan_file(scan, path);
+        if( (length > sizeof(k_server) - 1 && strncmp(line, k_server, sizeof(k_server) - 1) == 0) != server )
             continue;
-        }
-        /* Directories by stat only when the name has no extension worth a
-         * look: a tree of a few thousand folders. */
-        if( depth < 12 && !strchr(entry->d_name, '.') && stat(path, &st) == 0 && S_ISDIR(st.st_mode) )
-            imp_scan_dir(scan, path, depth + 1);
+        snprintf(path, sizeof(path), "%s/%.*s", content_dir, (int)length, line);
+        imp_scan_file(scan, path);
     }
-    closedir(dir);
+    free(text);
 }
 
 static int
@@ -790,9 +744,9 @@ ToriRSMapEdImport_RecordsRead(
             scan.records[i] = *of_type[i];
         scan.count = n;
         scan.source = source;
-        /* The client roots (configs/...) first: their blocks are what a COPY
-         * writes, as the world's own client record. The server sections
-         * under server/scripts/ count in the comparison only. */
+        /* The listed files outside server/scripts/ first: their blocks are
+         * what a COPY writes, as the world's own client record. The server
+         * sections under server/scripts/ count in the comparison only. */
         {
             size_t* client_length = calloc((size_t)n, sizeof(size_t));
             assert(client_length);
@@ -802,15 +756,7 @@ ToriRSMapEdImport_RecordsRead(
                 snprintf(server_prefix, sizeof(server_prefix), "%s/server/scripts/", content_dir);
                 scan.server_prefix = pass == 1 && source ? server_prefix : NULL;
                 scan.layers_of = pass == 1 && source ? of_type : NULL;
-                for( int r = 0; r < world->configs_root_count; r++ )
-                {
-                    char dir[1400];
-                    int const client_root = strncmp(world->configs_roots[r], "configs/", 8) == 0;
-                    if( client_root != (pass == 0) )
-                        continue;
-                    snprintf(dir, sizeof(dir), "%s/%s", content_dir, world->configs_roots[r]);
-                    imp_scan_dir(&scan, dir, 0);
-                }
+                imp_scan_list(&scan, content_dir, world->name, pass);
                 if( pass == 0 )
                     for( int i = 0; i < n; i++ )
                         client_length[i] = scan.length[i];
@@ -902,13 +848,13 @@ imp_in_rect(
            && row->level >= 0 && row->level < 4 && (walk->levels & (1u << row->level));
 }
 
-/* One listed .spawn file's rows in the walk's rectangle; `in_edited`: a
- * file under an `edited` folder, whose suppression rows hide what they name. */
+/* One listed .spawn file's rows in the walk's rectangle; its suppression
+ * rows hide what they name, from whichever listed file (as the server's
+ * spawn reader: no folder makes a file's rows mean more). */
 static void
 imp_spawn_file(
     struct imp_spawn_walk* walk,
-    const char* path,
-    int in_edited)
+    const char* path)
 {
     size_t size = 0;
     char* text = imp_read("", path, &size);
@@ -926,8 +872,7 @@ imp_spawn_file(
                 continue;
             if( row->suppress )
             {
-                if( in_edited )
-                    imp_spawns_push(&walk->suppress, row, 0);
+                imp_spawns_push(&walk->suppress, row, 0);
             }
             else if( imp_in_rect(walk, row) )
                 imp_spawns_push(walk->rows, row, 0);
@@ -935,16 +880,6 @@ imp_spawn_file(
     }
     Editor_SpawnFree(&file);
     free(text);
-}
-
-/* 1 when a folder of content-relative `rel` is named `edited`. */
-static int
-imp_spawn_in_edited(const char* rel)
-{
-    for( const char* at = strstr(rel, "edited/"); at; at = strstr(at + 1, "edited/") )
-        if( at == rel || at[-1] == '/' )
-            return 1;
-    return 0;
 }
 
 void
@@ -985,9 +920,9 @@ ToriRSMapEdImport_SpawnsRead(
         if( skip[0] && strncmp(rel, skip, strlen(skip)) == 0 )
             continue;
         snprintf(path, sizeof(path), "%s/%s", content_dir, rel);
-        imp_spawn_file(&walk, path, imp_spawn_in_edited(rel));
+        imp_spawn_file(&walk, path);
     }
-    /* A suppression row of an edited file hides the spawn it names. */
+    /* A suppression row hides the spawn it names. */
     for( int s = 0; s < walk.suppress.count; s++ )
     {
         const struct Editor_SpawnRow* hide = &walk.suppress.rows[s].row;
