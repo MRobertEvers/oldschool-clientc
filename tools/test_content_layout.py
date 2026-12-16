@@ -77,7 +77,8 @@ def main():
     print("content_layout: %d rows, %d functions, %d failures" % (len(rows), len(tabled), failures))
 
     if opts.c_test:
-        r = subprocess.run([opts.c_test, TABLE])
+        # Absolute (Windows does not start a relative path spelled with /).
+        r = subprocess.run([os.path.abspath(opts.c_test), TABLE])
         if r.returncode != 0:
             failures += 1
             print("FAIL the C twin (%s) disagrees with the table" % opts.c_test)

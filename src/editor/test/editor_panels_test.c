@@ -9740,7 +9740,7 @@ test_triggers(void)
 #ifdef _WIN32
         /* The absolute path, quoted by the template, then the line. */
         CHECK(wait_file_has(opened_log, "test.rs2\":2", got, sizeof(got)) && got[0] == '"'
-                  && strstr(got, "\\server\\scripts\\areas\\test\\scripts\\test.rs2\":2") != NULL,
+                  && strstr(got, "\\scripts\\areas\\area_test\\t\\test.rs2\":2") != NULL,
             "triggers: Open in editor ran TORIRS_EDITOR_OPEN_CMD with the path and line (%s)", got);
         (void)expect;
 #else

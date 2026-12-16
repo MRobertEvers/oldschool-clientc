@@ -11412,9 +11412,9 @@ test-scripts-move:
 .PHONY: test-treehome
 test-treehome:
 	@mkdir -p $(OBJ_DIR)
-	$(HOST_CC) -std=c11 -D_GNU_SOURCE -g -O1 -I$(RSCACHE_DIR)/src -I$(RSCACHE_DIR)/test -o $(OBJ_DIR)/test_treehome \
+	$(HOST_CC) -std=c11 -D_GNU_SOURCE -g -O1 -I$(RSCACHE_DIR)/src -I$(RSCACHE_DIR)/test -o $(OBJ_DIR)/test_treehome$(PLATFORM_EXE_SUFFIX) \
 		$(RSCACHE_DIR)/test/test_treehome.c $(RSCACHE_DIR)/src/rscache_treehome.c
-	$(UNPACK_TEST_PYTHON) $(REPO_ROOT)/tools/test_content_layout.py --c-test $(OBJ_DIR)/test_treehome
+	$(UNPACK_TEST_PYTHON) $(REPO_ROOT)/tools/test_content_layout.py --c-test $(OBJ_DIR)/test_treehome$(PLATFORM_EXE_SUFFIX)
 
 # tools/check_old_paths.py (package pk12): no reader in src/, 3rd/, tools/ or
 # test/ still spells a place of the content tree's old layout (its docstring
